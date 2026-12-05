@@ -1,0 +1,61 @@
+jiku 2 language
+
+% 0 1 0 1237f89b8efdb19516a5f5c145fb6286
+
+@ 0 1 0 11d8242c08695a7f13ba48b0626d5891
++ 값을 유효한 URL로 파싱할 수 없을 때 발생합니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 4 0 03cb30f1dfc8ad9c1a7a61a728c8a7a5
++ Urticose는 URL 구문을 스킴, 선택적 권한 부분(호스트 이름과 포트 포함), 경로, 쿼리,
++ 프래그먼트라는 예상 구성 요소에 따라 검증합니다. 각 변형은 파싱이 실패한 위치를 정확히
++ 짚어 냅니다. 메시지에는 잘못된 입력과 실패한 오프셋이 들어갑니다: `the URL $text
+
+% 0 1 0 091c8661bf61416c15e5cae3ec8feaa3
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## 변형
+
+% 0 1 0 1758ee91a5dd424a1b775e08fcbdd9a2
+
+@ 0 3 0 12252119d39c31320939a0661421ee82
++ 해당 오프셋에 특정 토큰이 와야 하는데 다른 토큰이 나타났습니다. 기대하는 토큰은 `Colon`,
++ `More`, `LowerCaseLetter`, `PortRange`, `Number` 중 하나입니다.
+
+@ 0 1 0 15d56e3436df08a006e85f6fe6df6abe
++ **예시.** `[↯/s.100.8.1] the URL https://example is not valid: a colon was expected at 14`
+
+@ 0 2 0 10c3272aa1562c8915d0c9eaac21931a
++ **해결 방법.** 표시된 오프셋에 기대하는 토큰이 오도록 URL을 고치십시오.
+
+% 0 1 0 18a057767bd575e715da027b50f507ed
+
+@ 0 1 0 00c1c9e14db511f506652c6b0bd2356c
++ URL의 호스트 이름 구성 요소가 유효한 DNS 호스트 이름이 아닙니다.
+
+@ 0 1 0 0d722ce365183acb04821b7eefdda81b
++ **예시.** `[↯/s.100.8.2] the URL http://exa_mple/ is not valid: exa_mple was not valid because the character _ is not allowed in a hostname at 7`
+
+@ 0 2 0 02efea0dff2882eb0a8c5c774661f6fe
++ **해결 방법.** 호스트 이름을 구문상 유효한 것으로 바꾸십시오. 호스트 이름 규칙은
++ `↯/s.100.10`을 참고하십시오.
+
+% 0 1 0 164c8733ff5d5a2e03de63b52c9f6e7e
+
+@ 0 1 0 1f771bdefda4ce0103a9ab999546ad37
++ 호스트 구성 요소에서 대괄호로 감싼 IPv6 리터럴이 유효하지 않습니다.
+
+@ 0 1 0 0f3989a06481f3a118d88f6dc9e49b92
++ **예시.** `[↯/s.100.8.3] the URL http://[::1::]/ is not valid: the IPv6 address is not valid because :: appears more than once at 7`
+
+@ 0 2 0 18b529b604e8db46137bab70f0eb14cd
++ **해결 방법.** 유효한 IPv6 리터럴을 제공하십시오. IPv6 규칙은 `↯/s.100.2`를
++ 참고하십시오.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 1 0 03ed9d7974daf175016501a1a7064a9d
++ - 소스: `lib/urticose/src/url/urticose.Url.scala`

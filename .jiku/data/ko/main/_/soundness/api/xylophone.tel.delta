@@ -1,0 +1,676 @@
+jiku 2 language
+
+@ 0 13 0 01eed3cefa196aca07a96dab03de32f0
++     선택 패키지들은 이름으로 임포트하는 given인데, `import xylophone.*`(와
++     `import soundness.*`)는 given을 임포트하지 않기 때문입니다. `xmlSchemas.freeformXmlSchema`,
++     `formatting.compactXmlFormatting`과 `formatting.indentedXmlFormatting`,
++     `namespaceOptions.strictNamespaces`와 `namespaceOptions.lenientNamespaces`,
++     `optionalityOptions.strictXmlAbsence`, `lenientXmlAbsence`, `strictXmlFaults`,
++     `lenientXmlFaults`, `dynamicAccess.dynamicXml`, 그리고 HTTP 컴포넌트의
++     `construables.xmlConstruable`, `construables.textXmlConstruable`, `postables.xmlPostable`,
++     `servables.xmlServable`입니다. 각 패키지는 우산 패키지에 있는 같은 이름의 패키지와
++     병합되므로, `import soundness.*` 뒤에도 `import formatting.indentedXmlFormatting`이
++     작동합니다. 코덱 모드 `codecs.direct`, `codecs.derived`, `codecs.strict`는 distillate에서
++     오며, 스코프의 모든 레코드에 대해 `read[T in Xml]`과 `in[Text over Xml]`이 생성된 트리 없는
++     코덱을 쓸지, 파생된 트리 코덱을 쓸지, 아니면 생성된 코덱을 쓰되 생성할 수 없는 곳에서는
++     컴파일 오류를 낼지를 고릅니다.
+
+@ 0 23 0 117c249eca88c0920ae5ac71b0de8815
++       포커스들의 위치는 `Unset`으로 남습니다. `parsing.trackPositions`로 불러온
++       `Document[Xml]`을 `asTracked`를 거쳐 디코딩하면 각 포커스가 소스의 줄과 열을 지닙니다.
++   entry #elements   해석된 이름을 가진 모든 자식 요소, `Fragment`로
++       `xml.elements(Xml.Name(t"urn:a", t"x"))`는 여기 있는 모든 요소 노드의 자식 가운데, 문서가
++       어떤 접두사로 바인딩하든 네임스페이스 URI와 로컬 부분이 그 이름의 것인 모든 자식입니다.
++       `Xml.Name(t"x")`는 네임스페이스가 없는 자식들을 선택합니다. `selectDynamic`과 달리
++       `Dynamical`도 `Scope`도 필요 없습니다.
++   entry #element   서수 위치에 있는, 해석된 이름을 가진 자식 요소, 노드 하나짜리 `Fragment`로
++       `xml.element(name)`은 첫 일치 항목이고 `xml.element(name, Sec)`는 두 번째입니다. 일치
++       항목이 없는 서수는 오류가 아니라 빈 `Fragment`를 줍니다.
++   entry #selectDynamic   `xml.child`: 그 이름을 가진 모든 자식 요소, `Fragment`로
++       소거된 `Xml is Dynamical`(`import dynamicAccess.dynamicXml` 또는
++       `dynamically[Xml]:` 블록)과 스코프에 있는 `Xml.Scope`로 게이트되는 동적 탐색입니다.
++       `xml.book`은 프래그먼트의 모든 요소 노드에서 `book`이라는 레이블의 모든 자식 요소를 문서
++       순서대로 선택합니다. XML 태그는 유일하지 않으므로, 결과는 0개 이상의 `Fragment`입니다.
++       `Scope` given이나 부모 요소 자체의 바인딩으로 접두사가 바인딩된 접두사 붙은
++       이름(`` xml.`a:x` ``)은 자식이 어떤 접두사를 쓰든 해석된 이름으로 선택하며, 바인딩되지
++       않은 접두사는 원시 레이블과 일치합니다.
++   entry #applyDynamic   `xml.child(ordinal)`: 그 이름을 가진 자식 요소 하나, 기본값은 첫 번째
++       `xml.book()`은 `book`이라는 레이블의 첫 자식 요소이고 `xml.book(Sec)`는 두 번째이며, 각각
++       노드 하나짜리 `Fragment`이거나, 그런 자식이 없으면 빈 `Fragment`입니다.
++       `#selectDynamic`과 같이 게이트되므로 단계들이 이어집니다: `data.b().c().as[Int]`.
+
+@ 0 4 0 1bbd3d27d59fec85142f26eea10892e9
++         타입 있는 태그의 요소(`Tag.Container#node`)는 `Xml.Vacuiscible`이 섞인 `Element`이므로
++         자식들에 적용할 수 있습니다. 그 속성들은 `#selectDynamic`과 `#updateDynamic`으로 읽고
++         쓰며, 각각 태그의 `Xml.XmlAttribute` given들에 대해 검사됩니다.
+
+@ 0 42 0 0387b55f25650bf118180f4b06c54b10
++     entry .apply   레이블, 속성, 자식, 그리고 선택적인 스코프로 요소를 만듦
++         `Xml.Element(label, attributes, children)`은 스코프가 비어 있습니다. 쓸 때 접두사(또는
++         기본 네임스페이스)가 선언되어야 하는 요소에는 네 번째 인자로 `Xml.Scope`를 넘기십시오.
++     entry .unapply   패턴 `Xml.Element(label, attributes, children)`: 필드 세 개이며, 스코프는 결코 포함하지 않음
++     entry #label   쓰인 그대로의 요소 이름, 접두사까지 포함
++     entry #attributes   요소의 속성들, 문서 순서대로
++         `xmlns` 선언을 포함하는 `Attributes`로, 문서가 읽힌 그대로 다시 쓰이도록 선언도 속성으로
++         보관됩니다. `attributes(t"id")`는 값이고(없으면 예외를 던짐), `attributes.fetch(t"id")`는
++         `Optional`입니다.
++     entry #children   자식 노드들, 순서대로
++     entry #scope   이 요소에서 유효한 네임스페이스 바인딩들, 조상들과 요소 자신으로부터
++         파서, 리터럴, 인코더가 채운 `Xml.Scope`입니다. 스코프 없이 손으로 만든 요소에서는 비어
++         있습니다. 동등성에 포함되지 않습니다.
++     entry #bindings   이 요소 자신의 속성들 가운데 `xmlns` 선언으로 확장한 스코프
++         속성에 선언이 있지만 스코프는 없는, 손으로 만든 요소에서 선언이 효력을 갖는 곳이
++         이것입니다.
++     entry #prefix   레이블의 접두사, 레이블에 콜론이 없으면 `Unset`
++     entry #localName   접두사를 제거한 레이블
++     entry #resolve   이 요소에서 접두사가 바인딩된 URI, 바인딩되지 않았으면 `Unset`
++         `element.resolve(Unset)`은 기본 네임스페이스입니다. 요소 자신의 속성이 바인딩한 접두사도,
++         조상이 바인딩한 접두사도 해석됩니다.
++     entry #namespace   이 요소 자체 이름의 URI, 네임스페이스에 속하지 않으면 `Unset`
++     entry #qualified   해석된 이름: 네임스페이스 URI와 로컬 부분, `Xml.Name`으로
++         접근자가 `name`이 아니라 `qualified`인 것은 타입 있는 태그가 요소이고 `Format`이 이미
++         그것들에 `name`을 주기 때문입니다. `qualified` 이름이 같은 두 요소는 어떤 접두사를
++         쓰든 같은 요소 이름이며, Clark 표기법 `{urn:a}x`로 표시됩니다.
++     entry #attribute   해석된 이름을 가진 속성의 값, 또는 `Unset`
++         `element.attribute(Xml.Name(t"urn:a", t"id"))`는 접두사가 그 URI로 해석되고 로컬 부분이
++         일치하는 속성을 찾습니다. `Xml.Name(t"id")`는 접두사 없는 속성 `id`를 찾습니다. 접두사
++         없는 속성은 기본 네임스페이스가 무엇이든 네임스페이스에 속하지 않습니다.
++     entry #selectDynamic   `element.attr`: 태그의 속성 given들에 대해 검사된 속성의 값
++         타입 있는 태그에서 `element.href`는 `"href" is Xml.XmlAttribute on element.Topic in
++         element.Form`이 스코프에 있을 때 `href` 속성을 읽으므로, 철자가 틀렸거나 적용할 수
++         없는 속성은 컴파일 오류입니다. 결과는 `Optional[Text]`입니다.
++     entry #updateDynamic   `element.attr = value`: 속성을 설정한 요소의 복사본
++         타입 있는 태그에서, 같은 `Topic`, `Transport`, `Form`을 가지며 속성이 갱신된 새
++         `Element`를 반환하고, 태그의 `Xml.XmlAttribute` given들에 대해 검사됩니다.
++   entry .Text   문자 데이터의 런
+
+@ 0 6 0 0afc5406157c91c8115149f09a855f27
++         `Xml.Text(t"hello")`는 텍스트 노드이며, 그 `Topic`은 `"#text"`입니다. 엔터티는 들어올 때
++         해석되고(`text`에서 `&amp;`는 문자 `&`입니다) 나갈 때 다시 이스케이프됩니다. 캐리지
++         리턴은 `&#xD;`로 쓰므로 줄 끝 정규화가 그것을 바꿔 쓸 수 없습니다. 타입 있는 태그의
++         자식 안에서 텍스트와 `String` 값은 암시적으로 `Xml.Text`로 변환됩니다(`.text`,
++         `.string`).
++     entry #text   엔터티가 해석된 문자들
+
+@ 0 7 0 1bc60f316fbd5ae21246f90c30ee4e24
++         `<not a tag>`를 담은 텍스트가 다른 것으로 이스케이프되지 않고 왕복을 견딥니다. CDATA
++         섹션은 디코딩에서는 텍스트가 아닙니다. 유일한 자식이 `Cdata`인 요소에는 단일 텍스트
++         런이 없으므로, 그것에 대한 `as[Int]`는 `Untextual`을 담은 `Xml.Error`를 일으킵니다.
++         스키마 프로바이더의 리더는 텍스트와 CDATA를 똑같이 이어 붙입니다.
++     entry #text   구분자 사이의 내용, 있는 그대로
++   entry .Comment   어디에 나타나든 `<!-- … -->` 주석
+
+@ 0 4 0 1f5e17c6c8b6274208209246da2cec53
++         프롤로그에서든 요소 사이에서든 유지되며, 있는 그대로 다시 쓰입니다. 파생된 디코더가
++         기대하는 자식들 사이의 주석은 무시됩니다.
++     entry #text   주석의 내용
++   entry .ProcessingInstruction   `<?target data?>` 명령, 데이터가 빈 `<?target?>`도 포함
+
+@ 0 5 0 04237d4e7bbfc48b06f738daa9c8a4bf
++         프롤로그의 스타일시트 명령은 읽기와 쓰기를 거쳐도 살아남습니다. 대상은 대소문자에
++         상관없이 `xml`일 수 없으며, 그것은 선언을 위해 예약되어 있습니다.
++     entry #target   명령의 대상
++     entry #data   명령의 데이터, `<?target?>`에서는 빈 텍스트
++   entry .Doctype   있는 그대로 다시 직렬화되는 `<!DOCTYPE …>` 선언
+
+@ 0 4 0 1ad84e2fdcfab9371feb073252b0d1fa
++         파서는 선언의 텍스트를 보관합니다. DTD 내부 서브셋은 지원하지 않으므로, 그것이 있는
++         선언은 파싱되지 않습니다.
++     entry #text   `DOCTYPE` 뒤의 선언 내용
++   entry .Header   `<?xml …?>` 선언: 버전, 인코딩, standalone, 그리고 위치 인덱스
+
+@ 0 5 0 03f74bba38021533050934d75282e1e2
++         `Document[Xml]`의 메타데이터입니다. `load[Xml]`은 선언에서 이것을 채우며(선언이 없던
++         문서에는 평범한 `1.0` 헤더인 `Xml.header`), `show`와 `emit`는 이것을 다시 씁니다.
++         `positionIndex`는 문서가 `parsing.trackPositions`가 스코프에 있는 상태로 불러와졌을 때
++         존재하며, `equals`와 `hashCode`에서 제외되므로, 같은 소스를 추적하며 불러온 것과 추적하지
++         않고 불러온 것은 같다고 비교됩니다.
+
+@ 0 22 0 1dfb42fb9969cf001feb7ef10757e858
++   entry .loadableData   `data.load[Xml]` 또는 `path.load[Xml]`: 바이트 소스에서 도착하는 대로 파싱한 문서
++       `.loadable`과 같되 바이트에서 읽습니다. 파일, 클래스패스 리소스, HTTP 본문을 `Charset`
++       없이 불러오며, 위치는 바이트를 셉니다.
++   entry .streamable   `Document[Xml]`은 파이버에서 직렬화되어 `Text`로 스트리밍됨
++       `.emit`의 풀 형태 위에 만든 `Streamable by Text over Credit` given입니다. `Monitor`와
++       `Probate`가 필요하므로 `supervise` 아래에서 씁니다. `document.read[Text]`는 스코프에 있는
++       `Xml.Formatting` 아래에서 헤더를 포함한 문서 전체를 렌더링합니다.
++   entry .abstractable   HTTP 본문으로서의 `Xml` 값: `Codepage`의 문자 집합을 쓰는 `application/xml`
++       telekinesis가 `Postable`과 `Servable`을 파생하는 `Abstractable across HttpStreams`
++       given입니다. 본문은 값의 `show`를 스코프에 있는 `Codepage`로 인코딩한 것입니다.
++       `xylophone.http`의 `postables.xmlPostable`과 `servables.xmlServable` given이 직접적인
++       형태입니다.
++   entry .instantiable   `Xml`로 다시 읽어 들인 HTTP 요청이나 응답 본문
++       `Instantiable across HttpRequests from Text` given입니다. 스코프에 있는 파싱 컨텍스트로
++       본문의 텍스트를 파싱하며, 잘못된 형식의 XML에는 `Parse.Error`를 일으킵니다.
++   entry .showable   스코프에 있는 `Xml.Formatting` 아래에서 임의의 `Xml`을 텍스트로 렌더링함
++       `xml.show`는 노드, 프래그먼트, 헤더를 하나의 `Text`로 렌더링합니다. 기본적으로는 한 줄에
++       압축하여, `formatting.indentedXmlFormatting`을 임포트하면 들여쓰기하여 렌더링합니다.
++       문자 데이터는 이스케이프되며(`&`, `<`, `>`, 그리고 `\r`은 `&#xD;`로), 속성 값은 추가로
++       `"`, 탭, 줄 바꿈도 이스케이프되고, 주석, CDATA 섹션, doctype, 처리 명령의 내용은 있는
++       그대로 쓰입니다. 자신이 쓰는 접두사를 스코프가 바인딩하지만 어느 조상도 그것을 선언하지
++       않은 요소에는 `xmlns` 선언이 함께 쓰입니다.
+
+@ 0 8 0 0bd1eabca0505d70128107ca88f11f03
++       자식들 사이에 문자 데이터가 있는 요소는 항상 인라인으로 쓰이므로, 들여쓰기가 그 내용을
++       결코 바꿀 수 없습니다.
++   entry .inspectable   `xml"…"` 리터럴로 된 디버그 표현, 압축형이며 한 줄
++       디버거는 `Formatting`을 제공할 수 없으므로 압축 서식으로 고정하며, 노드 자체의 소스를
++       이스케이프하여 리터럴로 렌더링합니다. `xml"<message>hello</message>"`는 같은 마크업을
++       담은 `Text`나 honeycomb의 `html"…"`과 구별됩니다.
++   entry .Formatting   트리가 직렬화되는 방식: 들여쓰기 단위(있다면)와 줄 바꿈으로 끝나는지 여부
+
+@ 0 21 0 1f2bbcd25bb7bfbc1eab1842aaf86e4c
++         `indent`는 요소만 담은 콘텐츠를 들여 쓸 때 중첩 단계마다 내보내는 공백이며, 모든 것을
++         한 줄에 두려면 `Unset`입니다. `trailingNewline`은 마지막 줄 바꿈을 덧붙입니다.
++         컴패니언의 `default`는 압축형이며, `formatting` 패키지는 `compactXmlFormatting`(같은 것)과
++         `indentedXmlFormatting`(공백 두 칸, 끝에 줄 바꿈)을 묶어 두어 이름으로 임포트하게
++         합니다. 모든 렌더러(`show`, `emit`, `lend`, `Streamable`, `in[Text over Xml]`)가
++         스코프에 있는 `Xml.Formatting`을 따릅니다.
++     entry .apply   선택적인 들여쓰기 단위와 끝 줄 바꿈 플래그로 만든 서식
++     entry .default   압축형: 들여쓰기 없음, 끝 줄 바꿈 없음
++     entry #indent   들여쓰기 단위, 한 줄 출력이면 `Unset`
++     entry #trailingNewline   출력이 줄 바꿈으로 끝나는지 여부
++   entry .emit   `Document[Xml]`을 블록 단위로 직렬화함: 이터레이터로 끌어오거나, 함수로 밀어 넣음
++       두 가지 형태가 있습니다. `Xml.emit(document)`는 파이버에서 직렬화하여 텍스트를
++       `Iterator[Text]`로 내주므로, 큰 문서는 완전히 렌더링되기 전에 소켓이나 파일에 쓰입니다.
++       `Xml.Formatting`, `Monitor`, `Probate`가 필요하므로 `supervise` 아래에서 실행됩니다.
++       `Xml.emit[medium](document, deliver)`는 밀어 넣는 형태입니다. 호출자의 스레드에서
++       직렬화하여 각 블록이 찰 때마다 `deliver`에 넘기며, 파이버도 블록마다의 스레드 전환도
++       없습니다. 파일, 소켓, `OutputStream`에 쓰기에 알맞은 형태입니다. 매체는 타입 인자로
++       `Xml.Emitter`를 통해 고릅니다. `emit[Text]`는 텍스트 블록을 전달하고, `emit[Data]`는
++       직렬화기에서 곧바로 이스케이프하고 인코딩한 UTF-8 바이트를 중간 `Text` 없이 전달합니다.
++       둘 다 `Xml.Formatting`을 받으며, 밀어 넣는 형태는 블록 크기를 위한 `Buffering`도 받습니다.
+
+@ 0 6 0 13d10789d7bf4b150575eebde971225d
++   entry .lend   문서를 UTF-8로 직렬화하여 채워진 블록마다 대여하며, 아무것도 복사하지 않음
++       밀어 넣는 `emit`의 빌려 주는 형태입니다. 소비자는 writer 자체의 버퍼를, 모든 인덱스가
++       범위 안에 있음을 증명하는 브랜드 붙은 구간과 함께 `Region[Data]`로 보며, 이것은 호출이
++       지속되는 동안에만 유효합니다. `Stream.lend`의 규율입니다. 바이트를 보관해야 하는
++       소비자는 스스로 구체화하며, 흔한 경우를 위한 그런 소비자가 `emit[Data]`입니다.
++       `Xml.Formatting`과 `Buffering`이 필요합니다.
+
+@ 0 1 0 18008add0b749b9f1d06902afdfa919e
++   entry .Emitter   밀어 넣는 형태의 `emit`가 소비자에게 닿는 방식: 텍스트 블록 또는 UTF-8 바이트
+
+@ 0 8 0 1e986738b0b6dc381b90e8b968ddae4f
++         매체에 대한 타입클래스입니다. `Emitter[Text]`는 `Producer[Text]`를 거쳐 쓰고,
++         `Emitter[Data]`는 `lend` 뒤의 바이트 수준 UTF-8 writer를 거쳐 쓰며 각 블록을
++         구체화합니다. 두 given 모두 컴패니언에 있으므로 `emit[Text]`와 `emit[Data]`에는 임포트가
++         필요 없습니다.
++     entry .text   텍스트 매체: `Text`의 블록들
++     entry .data   바이트 매체: 직렬화기에서 직접 인코딩한 UTF-8 `Data`의 블록들
++     entry #emit   서식에 따라 문서를 쓰며, 각 블록을 함수에 넘김
++   entry .Out   `Xml.Printable`이 쓰는 출력: 마크업 종류마다 하나씩, 다섯 가지 리프 연산
+
+@ 0 88 0 1b4c9ba304090a13012e90529aa0cd7d
++         직렬화기와 생성된 프린터가 거쳐 쓰는 배타적이고 상태가 있는 케이퍼빌리티이므로, 한 번의
++         순회가 텍스트 출력(`show`, 풀 방식 `emit`)과 바이트 출력(`lend`, `emit[Data]`)을 똑같이
++         처리합니다. 구현은 내부에 있습니다. 손으로 쓴 `Xml.Printable`은 이 메서드들이나
++         `writeLeaf` 같은 `Xml.Printable`의 도우미를 호출합니다.
++     entry #ascii   ASCII임이 알려진 마크업: 구분자와 키워드
++     entry #name   요소나 속성의 이름, 또는 접두사로, 있는 그대로 씀
++         문서는 이름을 반복하므로, 바이트 수준 출력은 그 인코딩을 캐시할 수 있습니다.
++     entry #raw   아무것도 이스케이프하지 않고 있는 그대로 쓰는 텍스트: 주석, CDATA, doctype, 처리 명령
++     entry #text   텍스트 콘텐츠용으로 이스케이프된 문자 데이터
++     entry #attribute   큰따옴표로 감싼 속성용으로 이스케이프된 속성 값
++   entry .header   선언 없이 읽은 문서를 위한 기본 헤더 `<?xml version="1.0"?>`
++   entry .name   `Format`으로서의 이 형식의 이름, `XML`
++   entry .Topic   `Tag.Container`로서의 컴패니언 자신의 토픽, `"xml"`
++       `object Xml` 자체가 `head`와 `body`를 허용하는 `xml` 레이블의 `Tag.Container`이며, 타입
++       있는 태그의 장치가 루트에 도달하는 방식이 이것입니다. 이것은 인스턴스 멤버인 `Xml` 값의
++       `Topic`이 아닙니다.
++   entry .Transport   컨테이너로서 컴패니언 자신이 허용하는 자식들: `"head" | "body"`
++   entry .Integral   쓰이지 않는 표지 트레이트
++   entry .Decimal   쓰이지 않는 표지 트레이트
++   entry .Id   쓰이지 않는 표지 트레이트
++   entry .nodes   `List[Xml]`을 하나의 `Array[Xml.Node]`로 평탄화하며, 프래그먼트를 펼쳐 넣음
++       `List[Xml]`에 대한 확장입니다. 각 `Fragment`는 자신의 노드들을, 각 노드는 자기 자신을
++       내놓으므로, 섞인 값들로 만든 자식 리스트가 `Xml.Element`가 받는 배열이 됩니다.
++   entry .text   타입 있는 태그의 자식을 위해 `Text`를 `Xml.Text`로 변환함
++       `"#text"`를 허용하는 모든 레이블에 대한 `Conversion[Text, Xml of label]`이므로, 타입 있는
++       태그에서 `p(t"hello")`가 작동합니다. 일반 용도가 아닙니다. `Xml of label`이 기대되는
++       곳에서만 컴패니언을 통해 발견됩니다.
++   entry .string   `.text`처럼 `String`을 `Xml.Text`로 변환함
++   entry .conversion3   레이블이 콘텐츠 안에 있을 때 `Xml of label`을 `Xml of content`로 넓힘
++   entry .comment   `Xml.Comment`를 어떤 타입 있는 태그의 자식으로든 허용함
++   entry .lens   요소에서 그 이름의 첫 자식 요소로 가는 렌즈로, 갱신 시 그것을 대체함
++       `Xml` 값을 렌즈를 통해 갱신할 수 있게 하는 given 중 하나로, 컴패니언에 있으므로 임포트
++       없이 발견됩니다. 주어진 이름의 첫 자식 요소로 찾아가 갱신 시 그것을 대체하며, 그런 자식이
++       없으면 새 값을 덧붙입니다. 모든 갱신은 요소를 불변하게 다시 만들며, 텍스트와 주석 노드를
++       제자리에 보존합니다. 스코프에 `Xml.Scope`(컴패니언의 기본값은 `xml`만 바인딩합니다)와
++       `Xml is Dynamical` 허가가 필요합니다.
+
+@ 6 0 0 023911669351045605928555b6e8be2c
++       import dynamicAccess.dynamicXml
+
+@ 7 0 0 00036819a04fb74f01a27ffbffeeaf2c
++       val document = t"<doc><x>1</x><x>2</x><x>3</x></doc>".read[Xml]
++       document.lens(_.x = x"<x>9</x>").show        // the first <x> replaced
++       document.lens(_(Each) = x"<x>0</x>").show    // every <x> replaced
++       document.lens(_(Sec) = x"<x>0</x>").show     // the second <x> replaced
++       ```
++   entry .ordinalOptical   n번째 자식 요소에 대한 옵틱: `_(Sec) = …`
++       요소 자식만 세므로, 그 사이의 텍스트와 주석은 서수를 밀어내지 않습니다.
++   entry .eachOptical   모든 자식 요소에 대한 옵틱: `_(Each) = …`
++   entry .xmlConversion   `Xml`이 기대되는 곳에서 임의의 `Encodable in Xml` 값을 `Xml`로 변환함
++       `document.lens(_.Person = Person(t"Percy", 30))` 뒤의 강제 변환입니다. 렌즈 할당의
++       오른쪽이나 임의의 `Xml` 매개변수는 case 클래스, `Int`, `Text`를 받아 인코딩합니다.
++       컴패니언에 있으므로 임포트가 필요 없습니다.
++   entry .sequences   변환을 `Seq`의 요소들 위로 리프트함
++   entry .interpolator   `x"…"` 보간자의 구현: 컴파일될 때 리터럴을 파싱하고 검사함
++       `StringContext`의 `x` 확장이 쓰는 `Interpolable` given입니다. 그 매크로는 리터럴의
++       부분들을 관대하게 파싱하고, 리터럴이 쓰는 모든 접두사를 스코프에 있는 `Namespace`
++       given들에 대해 검사하며(선언되지도 바인딩되지도 않은 접두사는 컴파일 오류입니다), 잘못된
++       형식의 리터럴을 문제가 있는 정확한 스팬에서 보고하고, 각 구멍을 그 위치에 따라
++       치환합니다. 콘텐츠로서는 `Text`나 임의의 `Encodable in Xml`, 노드로서는 `Xml`, 속성
++       값으로서는 `Text`입니다. `x`를 참조하십시오.
++   entry .extrapolator   `x"…"` 패턴의 구현: 리터럴 모양과 일치시키고 그 구멍들을 바인딩함
++       `case x"<a id=$value>$child</a>"` 뒤의 `Extrapolable` given입니다. 패턴이 취할 수 있는
++       모양과 각 구멍이 바인딩하는 것은 `x`를 참조하십시오.
++   entry .Hole   `x"…"` 리터럴이나 패턴이 구멍을 가질 수 있는 위치
++       `Text`(문자 데이터), `Tagbody`(여는 태그 안, 속성을 위해), `Comment`, `Element(tag)`(요소
++       전체), `Attribute(tag, attribute)`(속성의 값), `Node(parent)`(자식 노드)입니다. 보간자
++       매크로는 각 `$`를 그것이 놓인 컨텍스트로 분류하며, CDATA 안처럼 의미가 없는 위치의 것은
++       `Xml.Issue.BadInsertion`으로 거부합니다.
++   entry .select   이 트리에 대해 XPath를 평가하여 일치하는 노드들을 `Fragment`로 반환함
++       `Xml`에 대한 확장입니다. `xml.select(xp"//book[@id='1']")`는 일치하는 트리 노드들을 문서
++       순서대로 담은 `Fragment`입니다. 속성을 선택하는 경로(`//a/@href`)는 여기서 아무것도 내지
++       않는데, 속성은 노드가 아니기 때문입니다. 그 값은 `selectText`나 `evaluate`로 읽으십시오.
++       값이 노드 집합이 아닌 표현식은 `NotNodeSet`과 함께 `XPath.Error`를 일으킵니다. 엔진이
++       지원하지 않는 표현식이나 주어지지 않은 변수도 `XPath.Error`를 일으킵니다. 접두사 붙은 이름
++       테스트는 경로 자체의 스코프(`XPath#in(scope)`, 또는 `xp"…"` 리터럴이 쓰인 곳의
++       `Namespace` given들)를 통해 해석됩니다.
++   entry .selectText   첫 번째로 일치하는 노드의 문자열 값, 또는 스칼라 표현식의 문자열 값
++       `xml.selectText(xp"//a/@href")`는 속성의 값이며, 일치하는 것이 없으면 `Unset`입니다. 수,
++       불리언, 문자열 표현식에서는 값의 텍스트입니다.
++
++       ```scala
++       import soundness.*
++       import strategies.throwUnsafely
++       import xmlSchemas.freeformXmlSchema
++
+
+@ 0 17 0 0eaff2bf8f6cc45815ab70a2030a1c54
++         자체 네임스페이스가 없는 타입은 문서가 필드의 요소들을 어느 네임스페이스에 두든 로컬
++         이름만으로 그것들과 일치합니다. 직접 파서와 스테이징된 파서(`Xml.Parsable.derived`,
++         `.staged`)는 원시 레이블과 일치하며 애너테이션을 참조하지 않습니다.
++     entry #uri   네임스페이스 URI
++     entry #qualified   필드의 요소들이 네임스페이스를 공유하는지(기본값) 아니면 네임스페이스가 없는지
++   entry .unqualified   필드 하나의 요소를 그 타입의 네임스페이스 밖에 두는 애너테이션
++       `@xmlns` 타입의 필드에 붙은 `@unqualified reference: Text`는 `<reference xmlns="">`를
++       쓰고, 네임스페이스가 없는 요소를 읽습니다. `xylophone.unqualified`와
++       `soundness.unqualified`로 내보내집니다.
++   entry .attribute   필드를 자식 요소가 아닌 속성으로 만드는 애너테이션
++       `case class Play(title: Text, @attribute year: Int)`는
++       `<Play year="1603"><title>Hamlet</title></Play>`로 인코딩되며 속성을 다시 디코딩합니다.
++       `Optional` 속성 필드는 `Unset`일 때 그냥 없습니다. 이 애너테이션에는 우산 패키지의 타입
++       별칭 `soundness.attribute`를 통해 `@attribute`로(`attribute`라는 이름의 항은 galilei와
++       tarantula의 것과 충돌합니다), `@Xml.attribute`로, 또는 `@xylophone.attribute`로
++       접근합니다. 직접 파서와 스테이징된 파서도 이것을 따릅니다.
+
+@ 0 1 0 079e6416d4bd22091174ed14c6606a70
++   entry .XmlAttribute   타입 있는 태그의 속성: 그 레이블, 적용되는 요소들, 또는 `global`
+
+@ 0 41 0 121655ea4a17169705a81acdbb281211
++         타입 있는 태그(`Tag`)가 자신의 속성을 선언하는 데 쓰는 타입클래스입니다.
++         `"href" is Xml.XmlAttribute on "a" in Schema` given은 `href`를 `<a>`에 쓸 수 있다고
++         말하며, `Element#selectDynamic`과 `#updateDynamic`이 이를 해석합니다. 일반적인 XML
++         사용을 위한 것이 아닙니다. honeycomb과 savagery가 이 위에 자신의 어휘를 만듭니다.
++     entry #label   속성의 이름
++     entry #elements   속성이 적용되는 요소 레이블들
++     entry #global   모든 요소에 적용되는지 여부
++     entry #targets   주어진 태그가 이 속성을 가질 수 있는지 여부
++     entry #merge   같은 속성에 대한 두 선언의 합집합
++     entry #Self   리터럴 타입으로 나타낸 속성의 레이블
++     entry #Topic   속성의 값 타입
++     entry #Plane   속성이 선언된 요소 레이블
++   entry .decodable   `Decodable in Xml`의 진입점: 텍스트 디코더가 있으면 그것을, 없으면 파생을 씀
++       어떤 타입에 대해서든, 그 타입에 `Decodable in Text` 브리지가 있으면 그것으로(그래서
++       `Text`, 식별자, 텍스트로 디코딩할 수 있는 모든 타입은 요소의 텍스트에서 읽힘), 없으면 case
++       클래스나 열거형에 대한 Wisteria 파생으로 해석되는 인라인 given입니다. 텍스트 분기는 필드가
++       없으면 `Missing`으로, 텍스트가 없는 요소이면 `Empty`로 `Xml.Error`를 일으키고 빈 텍스트로
++       계속합니다. 기본 타입들에는 이보다 앞서는 전용 given(`.int`, `.boolean`, …)이 있어, 잘못된
++       숫자는 중단하는 대신 `Malformed`를 일으키고 0으로 계속합니다.
++   entry .encodable   `Encodable in Xml`의 진입점: 텍스트 인코더가 있으면 그것을, 없으면 파생을 씀
++       `.decodable`의 거울상입니다. `Encodable in Text`가 있는 타입(`Text`, `Int`, `Long`, …)은
++       리프 `Xml.Text`가 되고, case 클래스나 열거형은 `EncodableDerivation`을 통해 인코딩됩니다.
++   entry .int   요소의 텍스트에서 `Int`를 읽으며, 실패하면 `Xml.Error`를 일으키고 `0`으로 계속함
++       기본 타입 디코더들(`.int`, `.long`, `.short`, `.byte`, `.double`, `.float`, `.boolean`)
++       중 하나로, 각각 오류를 일으키는 통로인 `Tactic[Xml.Error]`를 캡처합니다. 숫자가 아닌
++       텍스트는 `Malformed(text, t"Int")`를 일으키고, 단일 텍스트 런이 없는 요소나 없는 필드는
++       `Untextual(t"Int")`를 일으킵니다. 각각 0 센티널로 계속하므로, 잘못된 필드가 여럿인 레코드는
++       `validate[Xml.Focus]` 아래에서 그 모두를 보고합니다.
++   entry .long   `.int`가 `Int`를 읽듯이 `Long`을 읽음
++   entry .short   `.int`가 `Int`를 읽듯이 `Short`를 읽음
++   entry .byte   `.int`가 `Int`를 읽듯이 `Byte`를 읽음
++   entry .double   `.int`가 `Int`를 읽듯이 `Double`을 읽음
++   entry .float   `.int`가 `Int`를 읽듯이 `Float`를 읽음
++   entry .boolean   텍스트 `true`나 `false`에서 `Boolean`을 읽으며, 실패하면 `false`로 계속함
++   entry .booleanEncodable   `Boolean`을 텍스트 `true`나 `false`로 씀
++       `.encodable` 브리지가 쓸 `Boolean is Encodable in Text`가 없기 때문에 필요합니다. 다른 기본
++       타입들은 자신의 텍스트 인코더를 통해 인코딩됩니다.
++   entry .Repeatable   전송 형식이 첫 번째만이 아니라 같은 이름의 모든 자식인 코덱을 표시함
+
+@ 0 34 0 19139aee901ae0e11b36bc574585530f
++         `Decodable in Xml`이나 `Encodable in Xml`에 섞는 믹스인입니다. 반복 가능한 필드, 즉
++         컬렉션, `Map`, 또는 인코딩 쪽에서는 `Optional`은 필드의 이름을 공유하는 모든 자식 요소로
++         항목마다 하나씩 쓰이고, 문서 순서대로 그 모두에서 읽힙니다(연속해 있을 필요는 없습니다).
++         곱 파생은 이 믹스인을 알아보고 일치하는 자식들의 합성 `Fragment`를 디코더에 건넵니다.
++         믹스인이 없는 코덱은 일치하는 첫 자식만 읽습니다.
++     entry #repeatable   재정의하지 않으면 `true`
++   entry .collectionDecodable   필드의 이름을 가진 모든 요소에서 임의의 `Iterable` 컬렉션을 읽음
++       stdlib `Factory`가 있는 컬렉션 타입과 `Decodable in Xml`이 있는 요소 타입을 위한 것입니다.
++       일치하는 각 자식은 항목 하나로 디코딩되고, 자식이 없으면 빈 컬렉션이 만들어지며(없는 반복
++       필드는 비어 있을 뿐 결코 오류가 아닙니다), 요소가 하나뿐이면 항목 하나짜리 컬렉션으로
++       디코딩됩니다. 이것이 문서 루트에서 `as[List[T]]`가 보는 형태입니다. 반복 가능합니다.
++   entry .listDecodable   `.collectionDecodable`처럼 `List[T]`를 읽음
++       불투명한 Soundness 컬렉션들은 `Iterable`을 따르지 않으므로, `List`, `Set`, `Sequence`는
++       각각 자신의 given을 가집니다.
++   entry .setDecodable   `.collectionDecodable`처럼 `Set[T]`를 읽음
++   entry .seriesDecodable   `.collectionDecodable`처럼 `Sequence[T]`를 읽음
++   entry .collectionEncodable   `Iterable`을 항목마다 노드 하나인 `Fragment`로 쓰며, 곱 인코더가 레이블을 다시 붙임
++       반복 가능합니다. 곱 인코더는 프래그먼트를 같은 이름의 반복된 자식들로 펼칩니다. 항목별
++       요소 형태가 없는 중첩 컬렉션은 이름 없는 요소 아래에 중첩되며, 이를 감싸는 곱이 레이블을
++       다시 붙입니다.
++   entry .listEncodable   `.collectionEncodable`처럼 `List[T]`를 씀
++   entry .setEncodable   `.collectionEncodable`처럼 `Set[T]`를 씀
++   entry .seriesEncodable   `.collectionEncodable`처럼 `Sequence[T]`를 씀
++   entry .optionalDecodable   `Optional[T]` 필드를 읽음: 요소나 속성이 없으면 `Unset`
++       없는 자식 요소(또는 `@attribute` 필드의 경우 없는 속성)는 `Unset`으로 디코딩되거나,
++       `optionalityOptions.strictXmlAbsence` 아래에서는 `Missing`으로 `Xml.Error`를 일으킵니다.
++       있는 요소는 `T`로 디코딩되거나, `optionalityOptions.lenientXmlFaults` 아래에서 안쪽
++       디코더가 이를 거부하면 `Unset`으로 디코딩됩니다. XML에는 null이 없습니다. 빈 요소는 있는
++       값이므로 null 여부에 관한 옵션은 없습니다. 반복 가능하지 않으므로(있는 선택적 값은 일치하는
++       첫 자식임) `Optional[List[T]]`는 지원되는 형태가 아닙니다(`List` 필드는 없을 때 이미
++       비어 있습니다).
+
+@ 0 7 0 1e1976c95e2225f119b8299edd2c5fc7
++   entry .optionalEncodable   `Optional[T]` 필드를 씀: `Unset`이면 요소를 전혀 쓰지 않음
++       `Unset`은 빈 `Fragment`로 인코딩되며, 반복 가능성을 아는 곱 인코더는 이를 자식 요소 없음
++       (또는 속성 없음)으로 펼칩니다. 있는 값은 필수 필드가 만들어 낼 단일 자식으로, 레이블을
++       다시 붙여 인코딩됩니다.
++   entry .mapEncodable   `Map[K, V]`를 항목마다 자식 하나로 쓰며, 각각 `<key>`와 `<value>`를 담음
++       키와 값은 XML로 인코딩할 수 있는 어떤 타입이든 되므로, 키가 유효한 요소 이름일 필요는
++       없습니다. 각 항목 요소에는 곱 인코더가 필드의 이름으로 레이블을 다시 붙입니다.
+
+@ 0 11 0 0a44e53606952370012d152cb66abeb6
++   entry .mapDecodable   필드의 이름을 가진 모든 항목 요소에서 `Map[K, V]`를 읽음
++       모인 각 요소의 `<key>`와 `<value>` 자식은 키 타입과 값 타입으로 디코딩됩니다. 없는 자식에는
++       부재 센티널이 건네지므로, 기본 타입은 포커스된 오류를 등록하고 `Optional` 값은 `Unset`으로
++       읽힙니다.
++   entry .xmlDiscriminable   기본 합 타입 판별자: 요소의 로컬 이름이 변형임
++       `Book`과 `Magazine` 케이스를 가진 봉인된 트레이트는 판별자 필드 없이 레이블에 따라
++       `<book …/>`과 `<magazine …/>`에서 디코딩됩니다. 접두사는 어휘적인 것이므로 `<s:Book>`도
++       여전히 `Book` 변형입니다. 어떤 변형도 지목하지 않는 레이블은 `UnknownVariant`로
++       `Xml.Error`를 일으킵니다. 변형에 붙은 `@name[Xml](t"red")`은 그 요소의 이름을 바꿉니다.
++       `Xml.DiscriminantAttribute` given은 이를 속성으로 대체합니다.
++   entry .DiscriminantAttribute   변형을 속성으로 읽고 쓰는 합 판별자
+
+@ 0 10 0 1abe7f1454b3453e0b85a8e52fc3d214
++         `given Shape is Discriminable in Xml = Xml.DiscriminantAttribute[Shape](t"kind")`는
++         기본 방식인 레이블을 변형으로 삼는 방식(`.xmlDiscriminable`) 대신, 파생된 코덱이 요소에
++         `kind="Circle"` 속성을 쓰고 거기서 변형을 읽게 합니다. 스테이징된 파서도
++         `xylophone.staged`의 스테이징 컴파일러를 통해 이를 알아봅니다.
++     entry #attribute   속성의 이름
++     entry #discriminate   요소에 있는 속성의 값, 또는 `Unset`
++     entry #rewrite   속성을 변형 이름으로 설정한 요소의 사본
++     entry #variant   요소 자체: 변형의 내용이 곧 요소임
++   entry .DecodableDerivation   case 클래스와 봉인된 타입에 대한 `Decodable in Xml`의 Wisteria 파생
+
+@ 0 13 0 0bc07e3d2cb68595007e0d4d4c28c843
++         곱은 필드마다 자식 요소 하나를 가진 요소에서 디코딩되며, 자식은 필드의 전송 이름
++         (`@name`을 반영함)으로 순서와 상관없이 일치시킵니다. `@attribute`로 표시된 필드는 속성에서
++         읽고, 반복 가능한 필드는 일치하는 모든 자식을 모으며, 요소가 없는 필드에는 부재 센티널이
++         건네집니다. 그래서 `Optional`은 `Unset`으로 읽히고, 기본 타입은 오류를 일으키고 계속하며,
++         `Default`가 있는 중첩 레코드는 하위 필드 오류들의 연쇄 대신 단일 `AbsentProduct` 오류와
++         함께 그 기본값으로 대체됩니다. 자식들 사이의 텍스트, 주석, 처리 명령은 무시됩니다. 합은
++         스코프에 있는 `Discriminable in Xml`을 통해 변형을 고릅니다. 각 필드는
++         `validate[Xml.Focus]`를 위해 그 경로를 지목하는 포커스 아래에서 디코딩됩니다. 재귀 타입은
++         자신의 파생을 통해 매듭지어집니다. 직접 호출하지 않으며, `.decodable`이 여기에 이릅니다.
++     entry .conjunction   곱 디코더를 파생함
++     entry .disjunction   합 디코더를 파생함
++   entry .EncodableDerivation   `Encodable in Xml`의 Wisteria 파생: 곱은 필드마다 자식 하나를 가진 요소임
+
+@ 0 24 0 1152fa6e139cf6f71778181f95055178
++         `.DecodableDerivation`의 거울상입니다. 곱은 타입의 짧은 이름으로 레이블을 붙인 요소로
++         인코딩되며, 각 필드는 필드의 전송 이름으로 레이블을 붙인 자식 요소(그 자신의 인코더가
++         만든 것에 레이블을 다시 붙임)가 되고, `@attribute` 필드는 속성이, 반복 가능한 필드는
++         반복된 자식들로 펼쳐지며, `@xmlns`나 `Xml.Namespaced` 타입의 요소들은 그 네임스페이스에
++         놓이고 선언은 루트에 붙습니다. 합은 자신의 변형을 인코딩하고 요소의 레이블을 변형의
++         이름으로 바꾸므로 `.xmlDiscriminable`을 통해 왕복합니다. 직접 호출하지 않으며,
++         `.encodable`이 여기에 이릅니다.
++     entry .conjunction   곱 인코더를 파생함
++     entry .disjunction   합 인코더를 파생함
++   entry .aggregableDerived   `import codecs.derived` 아래에서 `read[T in Xml]`은 직접 파서가 있는 곳에서도 트리 경로를 씀
++       코덱 모드 given 중 하나입니다. `codecs.derived`는 스코프에 있는 모든 레코드에 대해 파생된
++       트리 코덱을 골라 직접 인스턴스를 재정의합니다.
++   entry .aggregableDerivedText   `.aggregableDerived`의 `Text` 형태
++   entry .readableDerived   `.aggregableDerived`의 `Data` 전체 형태
++   entry .readableDerivedText   `.aggregableDerived`의 `Text` 전체 형태
++   entry .encodableOverDerived   `import codecs.derived` 아래에서 `in[Text over Xml]`은 트리를 거쳐 렌더링함
++   entry .aggregableStrict   `import codecs.strict` 아래에서 `read[T in Xml]`은 직접 파싱하거나, 컴파일에 실패함
++       `Xml1#aggregableStrictFailure`와 짝을 이룹니다. 직접 코덱이 있는 타입은 그것을 통해 읽고,
++       없는 타입은 조용히 트리로 대체되는 대신 그 타입을 지목하는 컴파일 오류가 됩니다.
++   entry .aggregableStrictText   `.aggregableStrict`의 `Text` 형태
++   entry .encodableOverStrict   `import codecs.strict` 아래에서 `in[Text over Xml]`은 직접 출력하거나, 컴파일에 실패함
++   entry .Parsing   직접 파서의 기반: 트리를 만들지 않고 `Xml.Reader`에서 값을 읽음
+
+@ 0 8 0 0ed772c9209a34490fff0e575dcb20ec
++         XML 위의 distillate `Parsable`입니다. `parse(reader)`는 현재 요소가 리더에서 막 열린
++         상태(이름과 속성이 소비된 상태)로 호출되며, 리더의 내용 소비자 중 정확히 하나
++         (`Unset`이 될 때까지 `nextChild`, `text`, `skipElement`, `element`)를 통해 요소의 내용과
++         닫는 태그를 전부 소비해야 합니다. `Xml.Parsable`은 명목적인 옵트인 면(명시적 인스턴스,
++         `Xml.Parsable.derived`, `derives Xml.Direct`, `codecs.direct`)이고, `Xml.Field`는 곱
++         파생이 필드마다 해석하는 작동상의 면입니다. jacinta의 `Json.Parsing`과 달리 형태는
++         없습니다. XML 코덱에는 형태론이 없습니다.
+
+@ 0 9 0 19f23cfdfae7981c03507edd19da4463
++     entry #repeatable   컬렉션 파서이면 `true`이며, 출현 하나씩 모음
++     entry #absent   이 타입의 필드에 대해 그 이름을 가진 자식 요소나 속성이 없을 때 내는 것
++         재정의하지 않으면 `Xml.Error(Missing)`으로 중단합니다. 기본 타입들은 오류를 일으키고 0
++         센티널로 계속하며, 브리지는 부재 센티널을 주어 자신의 디코더에 위임하고, 파생된 곱은 하위
++         필드별로 펼쳐집니다. 읽는 지점의 `Foci`를 받습니다.
++     entry #attribute   `@attribute` 필드를 위해, 이 타입의 필드가 속성 값에서 읽는 방식
++         기본값은 `absent()`입니다. 텍스트 리프에서 읽을 수 없는 형태는 트리 경로가 하는 것과
++         똑같이 속성을 형태가 잘못된 입력으로 다루기 때문입니다.
++   entry .Parsable   한 타입을 위한 옵트인 직접 파서: `read[T in Xml]`은 입력에서 `T`를 곧바로 읽음
+
+@ 0 6 0 107c1742e6f8842906494fa6f443de6a
++         명목적인 `Xml.Parsing`입니다. 한 타입에 대해 스코프에 `Xml.Parsable`이 있으면,
++         `source.read[T in Xml]`(`Xml1#aggregableParsed`를 통해)은 `Xml.Reader`를 통해 입력 위에서
++         이를 구동하며, 직접 읽는 값들에 대해서는 결코 `Xml` 트리를 구체화하지 않습니다.
++         `Decodable in Xml`만 가진 필드 타입은 `fromDecodable`을 통해 브리지되며, 이는 요소 하나를
++         구체화합니다. 포괄 given이 없으므로, 타입이 옵트인하기 전까지는 어떤 읽기도 동작이 바뀌지
++         않습니다.
+
+@ 0 8 0 1c5fa5d21519fead0390026c237e9702
++         의미는 트리 경로를 정확히 따릅니다. 전송 이름, `@attribute` 필드, 먼저 일치한 것이 이기는
++         중복 처리, 반복 필드의 수집, 기본값, 없는 필드, 오류 포커스가 모두 같습니다. `Reflection`과
++         직접 작성한 `Decodable in Xml`을 둘 다 가진 case 클래스는 여기서 파생되어 그 디코더와
++         어긋나게 됩니다. 해결책은 한 줄, `given MyType is Xml.Parsable = Xml.Parsable.fromDecodable(summon[MyType is
++         Decodable in Xml])`입니다. `derived`는 given이 아니라 메서드이므로, 타입은 옵트인한
++         뒤에만 직접 파싱됩니다. `derives Xml.Direct`와 `import codecs.direct`가 다른 경로입니다.
++         직접 파서는 원래의 레이블을 일치시키며, `@xmlns`는 참조하지 않습니다.
+
+@ 0 46 0 1e18057e121d72cb0fbd15c2f3ce3f54
++     entry .apply   리더 위의 함수로 만든 파서
++         `Xml.Parsable[T](reader => …)`: 함수는 요소가 열린 상태로 호출되며, `Xml.Parsing#parse`와
++         마찬가지로 그 요소를 소비해야 합니다.
++     entry .fromDecodable   트리 세계에서 오는 브리지: 요소 하나를 구체화하고 디코딩함
++         사용자 정의 디코더가 파생된 직접 파서를 이겨야 할 때 쓰는 한 줄짜리 탈출구입니다. 반복
++         가능한 디코더(사용자 정의 컬렉션)는 수집 의미를 유지합니다. 각 출현은 따로 구체화되고
++         합성 `Fragment`로 함께 디코딩됩니다. 부재와 속성 읽기는 트리 파생이 건넬 것과 같은 센티널
++         입력으로 디코더에 위임합니다.
++     entry .derived   case 클래스나 봉인된 타입을 위해 Wisteria로 파생한 직접 파서로, 명목적으로 감싼 것
++         `given Play is Xml.Parsable = Xml.Parsable.derived`. 각 필드의 파서는 `Xml.Field`를 통해
++         명시적 `Parsable`, 텍스트 코덱, 구조적 파생, 또는 `Decodable in Xml` 위의 브리지로
++         해석되므로, 중첩 레코드도 직접 파싱됩니다.
++     entry .staged   case 클래스를 위해 매크로로 생성한 단형 파서로, `derived`보다 빠름
++         `derived`의 스테이징 버전입니다. 필드 값은 타입 있는 지역 변수에 살고, 자식 요소는
++         패킹된 `Long` 리터럴 비교로 분기되며, 레코드는 직접 생성자 호출로 만들어집니다.
++         `Array[Any]` 버퍼도, `Mirror`도, 필드별 박싱도 없습니다. 의미는 `derived`와 같습니다.
++         매개변수 목록이 하나인, 최상위이거나 객체 안에 중첩된 case 클래스가 필요하며, 합 타입,
++         메서드 지역 클래스 및 그 밖의 형태는 `derived`를 씁니다.
++     entry .fromField   임의의 `Xml.Parsing`(예컨대 `Xml.Field`)을 명목적인 `Parsable`로 감쌈
++     entry .iterable   임의의 `Iterable` 컬렉션을 위한 직접 파서로, 필드의 각 출현을 모음
++         `.fieldCollection`을 뒷받침합니다. 항목은 주어진 요소 파서를 통해 파싱되므로, 중첩된 곱도
++         직접 파싱됩니다.
++     entry .declared   `derives Xml.Direct`하는 타입의 `Parsable`
++         타입의 컴패니언에 있는 `Xml.Direct` 인스턴스를 통해 해석되는 given입니다.
++     entry .Direct   생성된 파서의 기반으로, 리더를 중립적인 캐리어로 받음
++       entry #parse   `parseCarrier`를 통해 읽음
++     entry .parseField   생성된 파서의 필드 위치에서 명목적 파서를 호출함
++         캡처가 소거된 생성 코드를 위한 호출 지점입니다. 파서와 리더는 `AnyRef`로 이동하고
++         케이퍼빌리티는 여기서 다시 단언됩니다. 직접 작성하는 코드용이 아닙니다.
++     entry .absentField   생성된 파서에서 명목적 파서의 `absent()`를 호출함
++     entry .assemble   생성된 파서를 위해, 필드 값 배열로 곱을 만듦
++     entry .wireNames   생성된 파서를 위해, 필드 이름 배열에 `@name` 이름 바꾸기를 적용함
++     entry .missing   생성된 파서를 위해, `Xml.Error(Missing)`을 일으키고 센티널로 계속함
++     entry .focusing   생성된 파서를 위해, 필드를 지목하는 포커스 아래에서 블록을 실행함
++     entry .childIndex   레코드의 속성이 아닌 필드 키들 가운데 자식 레이블의 인덱스, 또는 `-1`
++     entry .repeats   파서가 반복된 출현을 모으는지 여부
++     entry .parseElement   파생된 곱 엔진을 위해, 반복 필드의 출현 하나를 파싱함
++     entry .gathered   모인 출현들로 반복 필드의 값을 만듦
++     entry .product   파생된 곱 엔진: 필드들, 대체 기본값, 생성자를 `Xml.Field`로 나타냄
++         `ParsableDerivation.conjunction`이 만드는 것입니다. 먼저 속성을 읽고, 그다음 각 자식을
++         전송 이름으로 읽으며, 반복 필드를 모으고, 알 수 없는 자식과 중복을 건너뛰고, 없는 필드는
++         그 파서나 레코드의 기본값으로 채웁니다. 직접 쓰기 위한 것이 아닙니다.
++   entry .Field   직접 파싱의 필드별 면으로, 보편적인 대체를 가짐
+
+@ 0 28 0 1dc346bc1d9655241d872af64f06e3d3
++         곱 파생이 각 필드에 대해 해석하는 타입클래스입니다. 그 대체 given(`Xml3`에서 상속한
++         `field`)은 `.decodable`의 순서를 따르므로, 필드의 전송 형식은 직접 경로와 트리 경로에서
++         똑같습니다. 명시적 `Xml.Parsable`, `Decodable in Text` 코덱, 구조적 파생, 또는 남은
++         `Decodable in Xml` 위의 브리지 순입니다. `Xml.Field(parsing)`은 임의의 `Xml.Parsing`을
++         필드 파서로 쓸 수 있게 맞춥니다.
++     entry .apply   캡처를 보존하며 `Xml.Parsing`을 필드 파서로 맞춤
++   entry .intParsable   직접 `Int` 파서: 버퍼링된 바이트에서 내용을 곧바로 읽음
++       직접 기본 타입 파서들(`.intParsable`, `.longParsable`, `.shortParsable`,
++       `.byteParsable`, `.doubleParsable`, `.floatParsable`, `.booleanParsable`) 중 하나로, 트리
++       기본 타입들을 정확히 따릅니다. 없거나 형태가 잘못된 요소와 파싱할 수 없는 값은 (중단하지
++       않고) `Xml.Error`를 일으키고 0 센티널로 계속하므로, `validate[Xml.Focus]` 아래의 누적은 두
++       경로에서 똑같이 동작합니다. `Int`, `Long`, `Double`, `Boolean`은 `Text`를 구체화하지 않고
++       바이트에서 파싱됩니다.
++   entry .longParsable   `.intParsable`과 같은 직접 `Long` 파서
++   entry .shortParsable   `.intParsable`과 같은 직접 `Short` 파서
++   entry .byteParsable   `.intParsable`과 같은 직접 `Byte` 파서
++   entry .doubleParsable   `.intParsable`과 같은 직접 `Double` 파서
++   entry .floatParsable   `.intParsable`과 같은 직접 `Float` 파서
++   entry .booleanParsable   `.intParsable`과 같은 직접 `Boolean` 파서
++   entry .fieldCollection   임의의 `Iterable` 컬렉션을 위한 `Xml.Field`: 같은 이름의 모든 자식을 모음
++       대체보다 위에 선언되어 있으므로, 컬렉션은 결코 `Reflection` 경우에 이르지 않습니다(`List`
++       자신의 미러는 이를 합 타입으로 파생할 것입니다). 항목은 요소 자신의 필드 파서를 통해
++       파싱됩니다.
++   entry .fieldList   `.fieldCollection`과 같은, `List[T]`를 위한 `Xml.Field`
++   entry .fieldSet   `.fieldCollection`과 같은, `Set[T]`를 위한 `Xml.Field`
++   entry .fieldSeries   `.fieldCollection`과 같은, `Sequence[T]`를 위한 `Xml.Field`
++   entry .ParsableDerivation   case 클래스와 봉인된 타입에 대한 `Xml.Field`의 Wisteria 파생
+
+@ 0 7 0 0b61502a8b639bae1db042b81bc2a336
++         곱은 필드들의 전송 이름, 속성 플래그, 필드 파서, 기본값 위에서 직접 엔진
++         (`Xml.Parsable.product`)을 파생합니다. 합은 변형이 요소 레이블로 선택되므로 자신의
++         `Decodable in Xml` 위의 트리 브리지를 통해 파생합니다. `Xml.Parsable.derived`와 `field`
++         대체를 통해 도달합니다.
++     entry .conjunction   곱의 직접 파서를 파생함
++     entry .disjunction   합의 파서를 파생하며, 그 디코더를 통해 브리지됨
++   entry .Parsable2   `Xml.Parsable` 컴패니언의 낮은 우선순위 계층으로, `generated`를 담음
+
+@ 0 6 0 16394314a1f537881d8dbe3b535293ee
++         직접 쓰기 위한 것이 아닙니다. `codecs.direct` given을 컴패니언 자신의 `declared`보다
++         아래에 두므로, `Xml.Direct`를 파생하는 타입은 한 번 생성한 코덱을 씁니다.
++     entry #generated   `import codecs.direct` 아래에서, 필요한 곳의 모든 레코드에 대해 생성된 파서
++         `Xml.Parsable` 자신의 `declared`보다 아래에 있습니다. 레코드가 아닌 타입은
++         `Inlinable.Generates`에 실패하고 파생 경로를 택합니다.
++   entry .Printable2   `Xml.Printable` 컴패니언의 낮은 우선순위 계층으로, `generated`를 담음
+
+@ 0 3 0 10fa3d9b446242481ff38495adaff3ed
++         직접 쓰기 위한 것이 아닙니다. `Xml.Parsable2`의 거울상입니다.
++     entry #generated   `import codecs.direct` 아래에서, 필요한 곳의 모든 레코드에 대해 생성된 프린터
++   entry .Printable   한 타입을 위한 직접 프린터: 트리를 만들지 않고 간결한 XML 텍스트를 씀
+
+@ 0 6 0 1167a7284dd00b5104894f5a4ff3ac2e
++         `Encodable in Xml`의 직접 출력 버전입니다. `write(value, out)`은 값을 그 자신의 요소로,
++         `write(value, label, out)`은 레이블을 붙인 필드의 요소로 `Xml.Out`에 씁니다. 서식이 간결한
++         곳이면 어디서든 `in[Text over Xml]`과 `in[Data over Xml]`
++         (`Xml1#encodableOverPrinted`)을 통해 도달합니다. 들여 쓴 서식은 여전히 트리를 거쳐
++         렌더링됩니다. 그 표면은 명시적 인스턴스, `Inlinable.printable[T]`, `derives Xml.Direct`,
++         `import codecs.direct`입니다.
+
+@ 0 2 0 1d71d6b5549d6cfe0367b196461207e1
++         프린터는 `@name`이나 `@attribute` 애너테이션이 없고 네임스페이스도 없는 레코드에 대해
++         컴파일 타임에 생성됩니다. 다른 레코드는 트리를 거쳐 출력됩니다.
+
+@ 0 23 0 0ce2ee6d528515a81d7859870c5020d2
++     entry .print   `Printable`을 통한, 값의 간결한 XML 텍스트 전체
++     entry .emit   값의 텍스트를 `Buffering` 용량 단위의 블록으로, 각 블록이 찰 때마다 함수에 건넴
++         값 전체의 텍스트는 만들어지지 않습니다. 값의 `Xml.Printable`과 `Buffering`이 필요합니다.
++     entry .fromEncodable   트리 세계에서 오는 브리지: 값을 인코딩하고 그 자리에 트리를 씀
++         중첩된 곳에서는 파생이 레이블을 다시 붙이듯이 요소의 레이블을 다시 붙입니다.
++     entry .declared   `derives Xml.Direct`하는 타입의 `Printable`
++     entry .Direct   생성된 프린터의 기반으로, 작성기를 중립적인 캐리어로 받음
++       entry #write   `writeCarrier`를 통해, 값 자신의 요소로 또는 레이블을 붙인 필드로 씀
++     entry .writeAscii   생성된 프린터에서 ASCII 마크업을 씀
++         생성된 프린터가 호출하는 도우미들(`.writeAscii`, `.writeName`, `.writeLeaf`, `.absent`,
++         `.nodes`, `.some`, `.writeNodes`, `.writeField`)입니다. 작성기는 `AnyRef`로 이동하고
++         여기서 다시 단언됩니다. 생성된 프린터가 사용자 모듈에 스플라이스되므로 공개되어 있지만,
++         직접 작성하는 코드용이 아닙니다.
++     entry .writeName   생성된 프린터에서 이름을 씀
++     entry .writeLeaf   리프 요소를 씀: 이스케이프된 텍스트를 레이블로 감쌈
++     entry .absent   `Optional` 값이 없어서 요소를 쓰지 않는지 여부
++     entry .nodes   `Encodable`을 통해 인코딩된 필드가 기여하는 노드들로, 레이블을 다시 붙이고 펼친 것
++     entry .some   필드가 노드를 하나라도 기여했는지 여부
++     entry .writeNodes   필드의 노드들을 간결하게 씀
++     entry .writeField   생성된 프린터의 필드 위치에서 명목적인 `Printable`을 호출함
++     entry #write   값을 그 자신의 요소로, 또는 레이블을 붙인 필드의 요소로 씀
++   entry .Direct   생성된 파서와 프린터를 위한 `derives` 캐리어: `case class Play(…) derives Xml.Direct`
+
+@ 0 4 0 01fdfd8a851caff7006a9ca87ff319f8
++         `Self` 타입을 쓰는 타입클래스는 타입 매개변수가 없으므로 그 자체로는 `derives` 절에 나올
++         수 없습니다. `Xml.Direct[Play]`는 `derived`가 컴패니언에 한 번 생성한 `Play`의
++         `Xml.Parsable`과 `Xml.Printable`을 담으며, `Xml.Parsable`과 `Xml.Printable`의
++         `declared` given들은 임포트 없이 이를 통해 해석됩니다.
+
+@ 0 24 0 100effd1ad394c580b45c45f70d7b825
++         xylophone의 읽기 경로만 리더를 만듭니다.
++     entry .NameEnd   `-1`: 닫는 태그를 나타내는 `childWord` 센티널
++     entry .NameOpaque   `-2`: `Long`에 패킹할 수 없는 이름을 나타내는 `childWord` 센티널
++     entry #errorTactic   읽는 지점의 `Tactic[Xml.Error]`
++     entry #foci   읽는 지점의 `Foci[Xml.Focus]`
++     entry #attributes   막 열린 요소의 속성들로, 다음 요소가 열릴 때까지 유효함
++     entry #name   스코프에 있는 바인딩을 통해 해석한, 막 열린 요소의 `Xml.Name`
++     entry #nextChild   다음 자식 요소를 열고 그 이름을 줌: 닫는 태그가 소비되면 `Unset`
++         자식 요소들 사이의 문자 데이터, 주석, CDATA 구역, 처리 명령은 투명하게 소비됩니다.
++     entry #childWord   `Long`에 패킹한 다음 자식의 이름, 또는 `NameEnd`나 `NameOpaque`
++         필드 이름을 리터럴 상수로 비교하는 스테이징된 파서를 위한 것입니다. 상위 워드는
++         `childWordHigh`로, 패킹할 수 없는 이름은 `childLabel`로 얻습니다.
++     entry #childWordHigh   패킹된 자식 이름의 상위 워드
++     entry #childLabel   `childWord`가 막 연 자식의 레이블
++     entry #text   닫는 태그와 함께 소비된 요소의 텍스트 내용, 또는 텍스트 런이 정확히 하나가 아니면 `Unset`
++         트리 디코더의 형태 규칙에 맞추어, 여기서 CDATA는 텍스트가 아닙니다.
++     entry #int   바이트에서 곧바로 `Int`로 파싱한 내용으로, 닫는 태그와 함께 소비됨: 또는 `Unset`
++     entry #long   `#int`와 같이 `Long`으로 나타낸 내용
++     entry #double   `#int`와 같이 `Double`로 나타낸 내용
++     entry #boolean   `#int`와 같이 `Boolean`으로 나타낸 내용
++     entry #skipElement   모든 닫는 태그를 검증하며 요소의 하위 트리 전체를 건너뜀: 아무것도 만들지 않음
++     entry #element   `Decodable in Xml`만 가진 타입을 위해 요소를 `Xml` 트리로 구체화함
++     entry #fault   읽는 지점의 전술을 통해 사유와 함께 `Xml.Error`를 일으키고 계속함
+
+@ 0 1 0 1bf7526fd025363f19350d5ea5e22009
++ entry .Xml2   `Xml` 컴패니언의 계층으로, 트리를 구체화하는 읽기 경로와 `in[Text over Xml]`을 담음
+
+@ 0 16 0 1323f2a75e665dbe0b625ffddcd6d9f1
++       직접 쓰기 위한 것이 아닙니다. `object Xml`이 `Xml1`을 통해 이를 확장하므로, `Xml`은 이
++       given들을 상속하고 이들은 그 암시적 스코프를 통해 해석됩니다. 선언과 문서화는 여기서
++       합니다. `Xml1`보다 아래에 있으므로, 직접 코덱이 없는 타입은 직접 파싱이 생기기 전과 정확히
++       같이 여기서 해석됩니다.
++   entry #encodableOver   `value.in[Text over Xml]`: 트리를 거친 값의 XML 텍스트
++       `Encodable in Xml`을 통해 인코딩하고, `show`가 하듯이 스코프에 있는 `Xml.Formatting`
++       아래에서 렌더링합니다. 값에 `Xml.Printable`이 있고 서식이 간결한 곳에서는
++       `Xml1#encodableOverPrinted`가 이보다 우선합니다.
++   entry #encodableOverData   `value.in[Data over Xml]`: 스코프에 있는 `Codepage`로 나타낸, 같은 텍스트의 바이트
++   entry #aggregableIn   바이트에서 `source.read[T in Xml]`: 트리를 파싱하고 한 단계에 디코딩함
++       `Decodable in Xml`이 있는 임의의 `T`에 대한 `source.read[Xml].as[T]`의 줄임 표기입니다.
++       스트림은 도착하는 대로 파싱되며, 앞쪽의 선언은 버려집니다. 파싱 컨텍스트,
++       `Tactic[Parse.Error]`, `Tactic[Xml.Error]`, `Buffering`이 필요합니다. `T`에
++       `Xml.Parsable`이 있으면 `Xml1#aggregableParsed`가 이기며 트리는 만들어지지 않습니다.
++   entry #aggregableInText   텍스트에서 `text.read[T in Xml]`: `#aggregableIn`과 같음

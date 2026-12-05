@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0644bf6da3f3e93e17bcabf3d6907485
++ 매크로는 `Encoding.unapply`로 인코딩을 찾습니다. JVM이 그 이름을
++ 인식하지 못하면 매크로가 중단됩니다.

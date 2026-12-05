@@ -1,0 +1,1236 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0e6a18700ede5e9c11fb68d4cd364ecc
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 00df30d91596154d01a0c47f5cdf92d9
++ info   서수, 구간, 한정된 색인: 정수가 아닌 증명으로 세고 색인하기
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 010b0999f812869310c3b52ae4d039e7
++     _Denominative_는 Soundness가 세고 색인하는 방식입니다. 중심 타입은 `Ordinal`로, 첫째,
++     둘째, 셋째 같은 위치이며, `Int`와는 완전히 다른 타입이므로 하나 차이 오류는 타입
++     오류가 됩니다. 0번째 서수는 없습니다. 첫째는 `Prim`이고, 그다음은 `Sec`, `Ter`, `Quat`,
++     `Quin`, `Sen`, `Sept`이며, 수는 어떤 관례에서 왔는지 밝혀야만 서수로 넘어갑니다(`0.z`는
++     0부터 센 색인을, `1.u`는 1부터 센 개수를 읽으며, 둘 다 `Prim`입니다). 서수의 범위는
++     `Interval`(`Ter thru Sen`, `Ter till Sen`, `Ter span 3`)이고, 소스 안에서 위치가 정해진
++     문자의 범위는 `Span`입니다.
+
+@ 0 7 0 071e39193d913dcf09655bfdf33a7226
++     두 번째 아이디어는 *한정된* 서수 `Ordinal in xs.type`입니다. 이는 자신이 색인한다고
++     증명된 컬렉션을 타입에 기록한 서수입니다. 이미 경계를 확립한 조합자만 이를 발행할 수
++     있습니다. `xs.extent`(브랜드가 붙은 전체 범위), `ordinal
++     .within(xs)`, `xs.spot(p)`,
++     `xs.prefix(p)`, rudiments의 `confine`과 `pick`입니다. 이것으로 읽으면 항상 성공하는
++     `apply`를 거쳐 맨 요소를 얻으며, 증명되지 않은 색인으로 읽으면 `Optional`을 얻습니다.
++     따라서 세는 루프는 카운터 없이, 그리고 어느 쪽에도 경계 검사 없이 작성됩니다:
+
+% 2 1 0 14e6afde004b59000aa8994881f7d3e7
+
+% 3 1 0 120c4e6fcafd5a270af171c92f905608
+
+% 0 1 0 0b2de6d833d1760f0f6091831ca20116
+
+% 1 1 0 03f7be57838835f00bf129ea0b35af3d
+
+% 0 1 0 0ab76ac32925e6c7060738753e0f5fc5
+
+% 1 1 0 1754da86067bea880adfcb28706059f8
+
+@ 0 8 0 15d4d9b82939d7ae1735cec1cdda1fea
++     값을 셀 수 있고 색인할 수 있게 하는 타입클래스들이 여기에 있습니다. `Countable`(그
++     `size`와, 그로부터 파생된 서수들: `gamut`, `extent`, `limit`, `ult`, `pen`, `ant`),
++     `Vacuiscible`(비어 있는지 여부만, `nil`, 어디서나 O(1)), `Applicable`(rudiments의
++     `apply`, `at`, `defines`, `confine`, `pick` 뒤에서 색인이나 키로 하는 `contains`와
++     `access`), `Definable`과 `Omissible`(쓰기 시 복사 방식의 `define`과 `omit`),
++     `Terminable`과 `Truncable`(`last`와 `lead`)입니다. 그 인스턴스는 동결된 `Array[e]^{}`와
++     `Data`, `Sequence`, `Text`, `Set`, `Map`, `Ledger`, 표준 라이브러리의 `IndexedSeq`, 몇몇
++     가변 버퍼를 다루며, 인정을 거치면 `List`와 `Chain`도 다룹니다.
+
+@ 0 10 0 14f9198757ea9a1d06159c03db4824be
++     그 인정이 세 번째 아이디어입니다. 연산의 비용이 그 대상 밖의 데이터에 따라 커지면 그
++     연산은 *비점근적(dysasymptotic)*입니다. `size`는 `Sequence`에서는 공짜이지만 `List`에서는
++     순회이고, `List`의 `last`는 끝까지 걸어가며, `List`의 `at`은 머리부터 걸어가고, `Chain`의
++     `size`는 스트림 전체를 강제하며 결코 반환하지 않을 수도 있습니다. 그런 인스턴스는 `using`
++     자리에 평범한 표지 타입(`Dysasymptotic.LinearSize`, `LinearAccess`, `UnboundedSize`,
++     `LinearScan`)을 받으며, 파일은 `dysasymptotics` 패키지에서 대응하는 given을 *이름으로*
++     임포트해서(`import dysasymptotics.linearSize`, 와일드카드 임포트는 given을 스코프로
++     가져오지 않습니다) 동의합니다. 이상적으로는 비용을 받아들이는 블록 안에서, 왜 받아들일 만한지
++     설명하는 주석과 함께 임포트합니다. 모든 인정은 grep으로 찾을 수 있으며, `nil`은 결코
++     게이트되지 않습니다. 게이트를 피해 가는 `.stdlib.length`는 비용을 숨깁니다. 대신 게이트를
++     엽니다.
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 1 1 0 0a47f914ed53260906bd03717b3d64ff
+
+@ 0 1 0 13c815945e7d47ba0eab1f4334a845be
++       label 리스트의 크기는 순회이므로 그냥 쓸 수 없음
+
+% 1 1 0 1f567df21a737c880037aadc4a8edc8d
+
+% 2 1 0 0ad6aba74b02c0cb160437a87ba3640e
+
+% 1 1 0 163100e11903eb2f1a9a0adb30e5978c
+
+% 0 1 0 0a563b4c95824e4b18938395ae2933c8
+
+% 1 1 0 0e06259b50475e25162c1172c0066835
+
+@ 0 1 0 05a70fbda2bf94aa0065a2ce0c0c563d
++       label 선형 비용을 이름으로 인정하기
+
+% 1 1 0 123e2e1d1e90d58a0616015e9e6bff11
+
+% 2 1 0 0cf7be5a412d713c1bbe818cdb5d9d4e
+
+% 0 1 0 115309b089989daa1e3a1b6760047f5a
+
+% 1 1 0 0d308c06a0a59f8f08d17af79ae3dc63
+
+% 0 1 0 0715c1ef4eb2e72d1927295d3d9d956b
+
+% 1 1 0 02913bf12330089c020fe23815a19145
+
+@ 0 1 0 0869aa5ac88d46871759bd909a82e306
++       label 위치 접근은 별개의 인정
+
+% 1 1 0 1bf46486b3da58a5027bb42eedda2b98
+
+% 2 1 0 17888d0a1d94aadf128941fe49fe1b81
+
+% 0 1 0 052f7c2ab1a2b2de0c688803ab7c55ed
+
+% 1 1 0 1fc5ac85e053ca471b3b6a662e53d0af
+
+% 0 1 0 191b56b0552c67981c67631645a4fb6d
+
+% 0 1 0 1488521b886b63050ef83ac3b04a3954
+
+% 0 1 0 07395a684bb81f3a002df3ecff1d0f89
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 1 1 0 11e767d9efb47d1a0f4b85a0051bf1dd
+
+@ 0 11 0 178365be5c54a48411737795995c0fe4
++     이 라이브러리는 JVM, Scala.js, Scala Native용으로 컴파일되는 소스 집합 `denominative.core`
++     하나로 되어 있으며, vacuous와 prepositional 바로 위, rudiments 아래에 놓입니다.
++     `Optional`을 반환하는 읽기(`at`, `apply`, `pick`, `confine`, `head`, `last`)는 이
++     타입클래스들에 대한 rudiments와 concordance의 확장입니다. 모든 것이 `soundness` 우산
++     패키지로 익스포트되며, 거기서 `dysasymptotics`와 `ordinalTextualizables` 선택 패키지는
++     우산 패키지 자신의 것과 합쳐집니다. `thru`, `till`, `tabulate`는 익스포트되지 않고
++     그곳에서 다시 선언됩니다(`each`는 rudiments의 우산 파일에서). 익스포트는 확장의 오버로드
++     하나만 포워딩하는데, 평범한 오버로드와 한정된 오버로드 모두에 도달할 수 있어야 하기
++     때문입니다. `denominative.*`를 직접 임포트하는 파일은 같은 이름들을 위해 `rudiments.*`까지
++     통째로 임포트해서는 안 됩니다.
+
+% 0 1 0 0d543012a96a5b79082b13071e349205
+
+% 0 1 0 19ceb655aa5e355a0260a4bb658a8f06
+
+% 0 1 0 0020385201e25d0101bf57ffd069e1e3
+
+% 0 1 0 1e652ce139c6bbfc0d8a31b5d83b32e9
+
+% 0 1 0 1937552efbee812107700684c6af4a56
+
+@ 0 5 0 1db78b33ec9e1db719a5566ad12f99f0
++ entry .Prim   첫 번째 서수
++     `Ordinal.zerary(0)`이며, `0.z`와 `1.u`이기도 합니다. "primary"에서 왔습니다. 이름 붙은 일곱
++     서수는 `Prim`, `Sec`, `Ter`, `Quat`, `Quin`, `Sen`, `Sept`이며, 그 너머의 서수는 `7.z`(여덟
++     번째)나 `8.u`로 씁니다. 인라인 정의가 아니라 안정된 값이므로 패턴으로 쓸 수 있습니다:
++     `case Prim => …`.
+
+@ 0 8 0 1733466253f6bb8800b938318c278ac1
++ entry .Sec   두 번째 서수, `1.z`
++ entry .Ter   세 번째 서수, `2.z`
++ entry .Quat   네 번째 서수, `3.z`
++ entry .Quin   다섯 번째 서수, `4.z`
++ entry .Sen   여섯 번째 서수, `5.z`
++ entry .Sept   일곱 번째 서수, `6.z`
++     이름 붙은 서수의 마지막이며, 여덟 번째는 `7.z`입니다. `7.z`는 *여덟 번째* 위치(색인 7)이고
++     `Sept`는 일곱 번째(색인 6)라는 점에 주의하십시오.
+
+@ 0 3 0 1d4e4c77fc40934112cb9264917d128a
++ entry .z   `n.z`: 0부터 센 색인 `n`에 있는 서수, 따라서 `0.z`는 `Prim`
++     `Int`에 대한 인라인 확장으로, 수가 들어오는 지점에서 그 수가 0부터 세는 관례(전송
++     프로토콜, JVM 배열 색인)에서 왔음을 기록합니다. `n.z.n0`은 다시 `n`입니다.
+
+@ 0 3 0 140187907f339caa084b680938d726c4
++ entry .u   `n.u`: 1부터 센 개수 `n`에 있는 서수, 따라서 `1.u`는 `Prim`
++     1부터 세는 관례(명세의 "세 번째 필드", 줄 번호)를 위한 `z`의 짝입니다. `n.u.n1`은 다시
++     `n`입니다.
+
+@ 0 5 0 08c606b4774cb5a901413ba135f6e0b3
++ entry .nil   `xs.nil`: 값이 비어 있는지 여부, 모든 형태에서 O(1)
++     모든 `Countable`이 확장하는 `Vacuiscible`에 대한 것입니다. `List`, `Chain`, `Set`, `Map`,
++     `Text`, 동결된 배열, `Option`, `StringBuilder`, … 결코 게이트되지 않습니다. `List`가 비어
++     있는지는 포인터 검사 한 번이므로, `list.size`에는 인정이 필요한 곳에서도 `list.nil`에는
++     필요 없으며, 표준 라이브러리의 `nonEmpty`는 관용적으로 `!xs.nil`이 됩니다.
+
+@ 0 6 0 0d6d378eb8d2da270442395d28235f96
++ entry .size   `xs.size`: 어떤 `Countable` 값이든 그 요소의 수
++     `Sequence`, `Set`, `Map`, `Ledger`, `Text`, 동결된 배열, 표준 라이브러리의 `IndexedSeq`에서는
++     O(1)입니다. `List`에서는 순회이며 `import
++     dysasymptotics.linearSize` 아래에서만 해석되고, `Chain`에서는 스트림 전체를 강제하며
++     `unboundedSize` 아래에서만 해석됩니다. `Int`는 자기 자신을 세고(`5.size`는 `5`),
++     `Option`의 크기는 0이나 1입니다.
+
+@ 0 4 0 1faf34f890a73cc10f52596c83d4809b
++ entry .gamut   `xs.gamut`: 셀 수 있는 값의 전체 범위를 `Prim`부터 시작하는 `Interval`로
++     `Interval.initial(xs.size)`: `Prim`부터 `xs.limit` 직전까지의 서수입니다. 브랜드가 없는
++     구간이며, `extent`는 같은 범위를 값에 한정한 것으로 루프가 원하는 것은 이쪽입니다.
++     `List`나 `Chain`에서는 `size`처럼 게이트됩니다.
+
+@ 0 8 0 0770b03d95b24a82049352ad69886b40
++ entry .extent   `xs.extent`: 값의 전체 범위를 그 값에 한정된 구간 `Interval in xs.type`으로
++     브랜드가 붙은 `gamut`입니다. 이를 순회하면(`xs.extent.each`, `xs.extent.tabulate`,
++     `xs.extent.all`) 람다에 `Ordinal in xs.type` 타입의 서수가 넘겨지며, 그런 서수에 대한
++     `xs(ordinal)`은 항상 성공합니다. 맨 요소이며, 경계 검사도 `Optional`도 없습니다.
++     `capped(n)`, `beyond(n)`, 그리고 두 한정된 서수로 만든 `start thru end`는 브랜드를 잃지 않고
++     이를 좁힙니다. 안정된 경로(`val`) 위의 불변 수신자에 대해 건전합니다. 브랜드가 발행된 뒤
++     줄어드는 가변 countable은 이를 무효로 만들며, `val`이 아니라 표현식인 수신자에는 브랜드를
++     붙일 안정된 경로가 없습니다.
+
+% 2 1 0 1bc5a71b6f2ad390056c761835f2cfbe
+
+% 3 1 0 06dd3acb941babf60e5f38ebd2fa78ab
+
+% 0 1 0 0b296445d076e13d0ec3a9f2035b4461
+
+% 0 1 0 0c9f20bb747c390f0da236c540a56c00
+
+% 0 1 0 0b3faaf702e39f0613c9780da68932e5
+
+% 0 1 0 16c195155da9b68f1b0e22040a9852a1
+
+% 0 1 0 1275e2316f74c31717fb48e06af39866
+
+% 1 1 0 0427188cd9aa4cea0bc816545ce56f0a
+
+@ 0 5 0 1dfa57916717d9881fd61744e2a229e3
++ entry .iterate   `xs.iterate { i => … }`: 값의, 또는 한정된 하위 구간의 모든 한정된 서수를 방문함
++     `xs.extent.each`의 예전 표기로, 구간이 아니라 수신자를 통해 브랜드를 붙입니다. 동등하며,
++     `xs.iterate(range)`는 일부를 방문하기 위해 `Interval in xs.type`(`extent.capped`,
++     `prefix`, `thru`에서 얻은)을 받습니다. 람다의 서수는 `Ordinal
++     in xs.type`이므로 안에서의 `xs(i)`는 항상 성공합니다. 빈틈없는 정수 루프로 컴파일됩니다.
+
+@ 0 8 0 0c63076a1febf61818212a8d152eac69
++ entry .tabulate   `xs.tabulate { i => … }` 또는 `range.tabulate { i => … }`: 서수마다 요소 하나, `Sequence`로
++     `iterate`와 `each`의 수집하는 짝입니다. 위치마다 요소 하나씩 순서대로 `Sequence`를
++     만들며, 람다의 서수는 값에(또는 브랜드가 붙은 구간의 값에) 한정되므로 안에서의 읽기는 맨
++     요소를 냅니다. `Array(10, 20, 30)`에 대한 `array.tabulate { i => array(i) +
++     i.n0 }`은 `Sequence(10, 21, 32)`이고, `Interval.initial(3).tabulate
++     (_.n1)`은 `Sequence(1, 2, 3)`입니다. `zipWithIndex`(원시 `Int`)와 가변 빌더를
++     대체합니다. 오버로드는 셋입니다. `Countable`에 대한 것, 평범한 `Interval`에 대한 것,
++     `Interval in form`에 대한 것입니다.
+
+@ 0 6 0 1c9cae470cfa632b0f5e930f9fffbf8d
++ entry .spot   `xs.spot(p)`: 술어를 만족하는 첫 한정된 서수, 또는 `Unset`
++     호출자가 멈춘 색인을 소비하는, 보호 조건이 있는 정방향 탐색의 안전한 형태입니다. 술어는
++     `Ordinal in xs.type`을 보고 결과는 `Optional[Ordinal in xs.type]`이므로, `let` 안에서의
++     읽기는 항상 성공합니다. `xs.spot(after)(p)`는 이미 탐색한 브랜드 구간의 한계에서 탐색을
++     재개하며, 두 단계 탐색의 두 번째 단계입니다. `spot(…).or(…)`로부터 저장한 `Ordinal in
++     xs.type`은 브랜드를 유지하므로, `xs(index)`는 계속 항상 성공합니다.
+
+@ 0 6 0 1f63998ec5b2f01e02ce770186ab6abc
++ entry .prefix   `xs.prefix(p)`: 술어를 만족하는 색인들의 가장 긴 앞부분 연속을 한정된 구간으로
++     결과의 `limit`이 멈춘 색인이므로, `xs.prefix(p)`는 호출자가 그 뒤 `i`에서 자르거나
++     재개하는 `while i < size &&
++     p(i) do i += 1` 루프를 대체합니다. 인자가 둘인 형태 `xs.prefix(after)(p)`는 `after`를
++     다음 연속만큼 *확장*합니다. 누적적이어서 빈 연속도 기준점을 잃지 않으며(빈 `Interval`은
++     모두 위치 0으로 정규화됩니다), 한계는 항상 재개 지점입니다. 여러 단계의 탐색은 연이은
++     단계들로 읽힙니다:
+
+% 2 1 0 13319c558f233a5e1ba7d80921a56f78
+
+% 3 1 0 0060fb36f29897041d4eb858a447bc23
+
+% 0 1 0 14025024d404c8ab1cb89da7cb029776
+
+% 0 1 0 158ee10b450971b817c5fed1ef5cbf6d
+
+% 0 1 0 15fb443ff731c335150779f83102a566
+
+% 0 1 0 181e160eeb8db6a913011172c69fba7d
+
+% 1 1 0 079fa4dec8e1868419f3a055f064c922
+
+@ 0 1 0 09836af96632632d15ffbb4af56383f2
++     `last`의 보완인 `lead`가 아니라 `prefix`라는 이름을 붙였습니다.
+
+@ 0 4 0 0b4a2e00c4b33ca61addd033f034aba5
++ entry .pare   `xs.pare(floor)(p)`: 뒤쪽 연속을 잘라 낸 뒤 남는 구간, 결코 `floor`개 요소 아래로 줄지 않음
++     뒤쪽을 잘라 내는 형태입니다. `while count > 1 && xs(count - 1) == 0 do count -= 1`은
++     `xs.pare(1)(xs(_) == 0)`이 되며, 이는 `Prim`부터 잘라 낸 길이까지의 한정된
++     `Interval in xs.type`입니다.
+
+@ 0 1 0 1e45556610cf9f871eb9e7e602112af2
++ entry .retrace   `xs.retrace { i => … }`: 역순의 `iterate`, 마지막 한정된 서수부터 첫 서수까지
+
+@ 0 9 0 05b25086fccde4d908278bfbbac960bf
++ entry .each   `interval.each { i => … }`: 구간의 모든 서수를 순서대로 방문함
++     오버로드는 둘입니다. 평범한 `Interval`에 대해서는 람다가 평범한 `Ordinal`을 받고,
++     한정된 `Interval in form`(`extent`, `capped`, `beyond`, `prefix`, 또는 한정된 끝점에 대한
++     `thru`/`till`에서 얻은)에 대해서는 `Ordinal in form`을 받으므로, 안에서의 읽기는 항상
++     성공하며 맨 요소를 반환합니다. 이것이 `var i = 0; while i < xs.length do
++     … i += 1`을 대체하는 조합자이며, 같은 빈틈없는 루프로 컴파일됩니다. 파일이 임포트한 동반
++     객체를 통해 도달하는, 관련 없는 타입의 같은 이름 `each`는 한정된 오버로드보다 우선할 수
++     있으며 브랜드를 조용히 벗겨 냅니다. 읽기가 오류 없이 다시 `Optional`이 되는 것입니다.
++     그래서 그 이름은 다른 수신자에게 쓰지 않습니다.
+
+@ 0 3 0 0746fe2a4b443ca9165930c577c85b4c
++ entry .all   `interval.all(p)`: 모든 서수가 술어를 만족하는지 여부, 만족하지 않는 첫 서수에서 멈춤
++     `each`와 같은 두 오버로드가 있으므로, `xs.extent.all { i => xs(i) == ys.readUnchecked
++     (i.n0) }`는 항상 성공하는 읽기를 합니다. `xs.stdlib.indices.forall`을 대체합니다.
+
+@ 0 6 0 10206d02eda87617075f6937cf24e00a
++ entry .thru   `start thru end`: 한 서수부터 다른 서수까지의 구간, 끝 포함
++     `Ter thru Sen`은 `Ter, Quat, Quin, Sen`입니다. 같은 값에 한정된 두 서수는 그 값에 한정된
++     구간을 경계 짓습니다. 두 유효한 색인 사이의 모든 서수는 그 자체로 유효하기 때문이며, 이것이
++     `Prim`에서 시작하지 않는 한정된 구간을 만드는 유일한 방법입니다. 두 오버로드 모두 패키지
++     수준이므로, 어느 쪽도 불투명 타입의 암시적 스코프를 통해 다른 쪽보다 우선하지 않습니다.
+
+@ 0 3 0 0c22989d8a108fef0372254d2dda017b
++ entry .till   `start till end`: 한 서수부터 다른 서수까지의 구간, 끝 제외
++     `Ter till Sen`은 `Ter, Quat, Quin`이고, `Sec till Sec`은 비어 있습니다. `thru`와 마찬가지로
++     한정된 끝점은 한정된 구간을 줍니다.
+
+@ 0 4 0 0f84b88d376747f41deba701ca5ee74a
++ entry .capped   `range.capped(n)`: 한정된 구간의 처음 최대 `n`개 서수, 브랜드 유지
++     유효한 범위의 하위 구간은 그 자체로 유효하므로, 잘라 내도 증명이 유지됩니다.
++     `array.extent.capped(2).each { i => … array(i) … }`는 처음 두 위치를 항상 성공하며
++     읽습니다. 음수 `n`은 0으로 취급합니다.
+
+@ 0 4 0 0a808624751b978e027cb78abeba01c9
++ entry .beyond   `range.beyond(n)`: 처음 `n`개 서수를 뺀 한정된 구간, 브랜드 유지
++     `capped`의 보완이며, 둘을 함께 쓰면 `Optional`의 방해 없이 창의 양쪽 끝을 경계 짓습니다.
++     `skip`, `keep`, `after`는 rudiments의 구간 어휘이고 우산 패키지의 최상위 이름은 한
++     모듈만 소유할 수 있으므로 `beyond`라는 이름을 붙였습니다.
+
+@ 0 3 0 1960c6458179a9cb0ea36780eb041f9e
++ entry .limit   `xs.limit`: 셀 수 있는 값의 배타적 상한, 마지막 요소 바로 다음의 서수
++     `xs.size.z`입니다. `List`나 `Chain`에서는 `size`처럼 게이트됩니다. 한정되어 있지 않습니다.
++     유효한 색인은 아니지만, 탐색을 *시작*하기에는 안전한 자리입니다.
+
+@ 0 6 0 0a79089402a557dd0e216b3d7cd59f4c
++ entry .ult   `xs.ult`: 마지막("최후의") 요소의 서수, 값에 한정됨, 또는 `Unset`
++     `Optional[Ordinal in xs.type]`이므로, `xs.ult.let(xs(_))`는 마지막 요소를 항상 성공하며
++     읽습니다. `& Populated`로 타입이 정해진 수신자(`List(a, b)` 리터럴, `occupied` 결과)에서는
++     이에 맞춰 맨 `Ordinal in xs.type`을 반환하므로, `xs(xs.ult)`에는 `let`이 필요 없습니다.
++     요소가 아니라 서수이며, 요소는 rudiments의 `last`입니다. `List`나 `Chain`에서는 `size`처럼
++     게이트됩니다.
+
+@ 0 1 0 090432a4172ad91c06376838eb006433
++ entry .pen   `xs.pen`: 끝에서 두 번째 요소의 서수, 한정됨, 요소가 둘 미만이면 `Unset`
+
+@ 0 1 0 057c43137645545b1f4271d527f52af2
++ entry .ant   `xs.ant`: 끝에서 세 번째 요소의 서수, 한정됨, 요소가 셋 미만이면 `Unset`
+
+@ 0 6 0 0a00e793f086409c08762ef6bfdff4f5
++ entry .coextent   `xs.coextent(ys)`: 두 값의 크기가 같으면 `Coextent` 토큰, 아니면 `Unset`
++     브랜드 하나가 두 수신자를 섬길 수는 없으므로(`Ordinal in xs.type & Ordinal in ys.type`은
++     어느 쪽의 하위 타입도 아닙니다), 병렬 읽기는 대신 토큰을 거칩니다. 토큰은 한 번의 크기
++     검사를 담고 서수를 브랜드 사이로 옮깁니다. `shared(i)`는 `Ordinal
++     in xs.type`을 `Ordinal in ys.type`으로 바꾸고, `shared.each { (i, j) => … }`는 양쪽 모두에
++     대해 증명된 색인으로 순회합니다.
+
+% 2 1 0 1eae585346817fdb125ff587edf79389
+
+% 3 1 0 1b38bf784add09c31bf26521726e45b5
+
+% 5 1 0 02881b7187d161ac175c5c1a0ba3c26f
+
+% 6 1 0 16a4f2af078fa0f4088869f03be3eb0d
+
+% 7 1 0 106f6ce3067d4f2d09e259b58bad223f
+
+% 9 1 0 18910db3ec7f5ebc088d276521b583ba
+
+% 0 1 0 1f1198080af868730b24ff6af063b127
+
+% 1 1 0 1526c5cac34673d20175f764190f627d
+
+@ 0 6 0 0835e8d67813a8961c5bf385f33b1ea5
++ entry .aka   `value.aka["label"]`: 이름 붙은 컨텍스트 매개변수를 위해 레이블 타입으로 태그한 값
++     중위 타입 `subject aka "label"`과 이를 만드는 확장입니다. `(state aka "state", next aka
++     "next") ?=> …`로 작성한 람다는 인자를 `state`와 `next`라는 이름이 고르는 컨텍스트 값으로
++     받으며, `Interval#fuse`와 rudiments의 `fuse`와 `each`가 매개변수 목록 없이 `state`,
++     `next`, `ordinal`을 제공하는 방식이 이것입니다. `()`로 풀어냅니다.
+
+@ 0 8 0 0b495a3e578784cb03d14f2e01b5300f
++ entry .Ordinal   첫째, 둘째, 셋째 같은 위치, `Int`와 구별되는 타입이며 0번째가 없음
++     `Ordinal`은 여기서 익스포트되는 불투명 타입 `denominative.internal.Ordinal`로, 그것이
++     나타내는 0부터 센 `Int`로 표현되지만 결코 정수와 바꿔 쓸 수 없습니다. `Int`는 관례를
++     명시해야만 서수가 됩니다. 0부터 센 색인에는 `n.z`, 1부터 센 개수에는 `n.u`, 또는
++     `Ordinal.zerary(n)`과 `Ordinal.uniary(n)`입니다. 서수는 `n0`이나 `n1`을 거쳐야만 다시
++     `Int`가 되므로, 관례가 양쪽 경계 모두에서 쓰이고 하나 차이 오류가 숨을 곳이 없습니다.
++     처음 일곱은 이름이 있습니다. `Prim`, `Sec`, `Ter`, `Quat`, `Quin`, `Sen`, `Sept`입니다.
+
+% 2 1 0 0d52d03299645b091b0f1c8ca12f541f
+
+% 3 1 0 00476eb079d326710723a162fab644e3
+
+% 0 1 0 021cf0238c36bb4b1dae2ab7a1a60d8e
+
+% 0 1 0 0224c7338109200e1db39d4dc3621daf
+
+% 0 1 0 000291893b38fdd307a5bf76ad2a6453
+
+% 0 1 0 0e2bd832391db2a6170d38fd11a791b3
+
+% 0 1 0 10b40a14c75705ea1457c8a1dd12414e
+
+% 0 1 0 0f29eeebe4e02df81fe9bd476b4ac534
+
+% 0 1 0 1049bdc376f84bc70bd62a3578489e51
+
+% 1 1 0 037fb0d1a78b14e90a90e539f37e6fcf
+
+@ 0 5 0 046423fc6dfaa854038ea9f15efb6e5d
++     산술은 symbolism의 `+`와 `-`를 거칩니다. `Int`를 더하거나 빼면 `Ordinal`이 되고, 한
++     서수에서 다른 서수를 빼면 `Int` 거리가 되며, 서수들은 `Comparable`을 통해(또는
++     타입클래스를 거치지 않고 인라인 `le`, `lt`, `ge`, `gt`로) `<`, `<=` 등으로 비교됩니다.
++     이 모두가 불투명 타입 자신의 암시적 스코프에 있으므로 임포트가 필요 없습니다.
+
+@ 0 5 0 09464e6f2f2408b80de5249431611648
++     *한정된* 서수 `Ordinal in xs.type`은 자신이 `xs`를 색인한다고 증명되었음을 타입에 기록한
++     `Ordinal`입니다. `extent`, `spot`, `prefix`, `ult`, `within`, rudiments의 `confine`이
++     이를 발행하며, 그것으로 `xs`를 읽으면 항상 성공합니다. 한정된 서수에 대한 산술은
++     허용되지만(브랜드가 붙은 `+`와 `-`도 동반 객체에 있습니다), 결과는 증명된 범위를 벗어났을
++     수 있으므로 평범한 `Ordinal`이며, `within`이 다시 한정합니다.
+
+@ 0 3 0 045983dc392443e60ff1d54cda50829c
++     서수는 `ordinalTextualizables` 패키지에서 이름으로 고른 `Textualizable`을 통해서만
++     텍스트로 표시됩니다. `3rd`, `ter`, `2♯` 중 어느 표시도 모든 곳에서 옳지는 않기
++     때문입니다.
+
+@ 0 7 0 187a8644dbd840641e240782a3ee2acf
++ entry .Interval   시작 서수부터 여러 위치에 걸친 서수들의 연속 범위
++     `Interval`은 여기서 익스포트되는 불투명 타입 `denominative.internal.Interval`로, 시작
++     `Ordinal`과 크기를 하나의 `Long`에 채워 넣으므로 구간에는 할당 비용이 없습니다.
++     `Ter thru Sen`(끝 포함), `Ter till Sen`(끝 제외), `Ter span 3`(시작과 크기)으로 쓰거나,
++     정수로부터 `Interval.zerary(start, end)`, `Interval.sized(start, count)`,
++     `Interval.initial(size)`로 만듭니다. 빈 구간은 어떤 시작을 요청했든 위치 0, 크기 0으로
++     정규화됩니다.
+
+% 2 1 0 11486eeb13fb4ccc177053eb99dab545
+
+% 3 1 0 14b9a0471ef2210a0d3bddb2874eabc2
+
+% 0 1 0 12dcfe4e337d785417f3f2c5a6973025
+
+% 0 1 0 187383ccaeb0ffdd1408b584bbbd92c3
+
+% 0 1 0 02fc6c62808fab1801ba8bc3ed73fca5
+
+% 0 1 0 0cc9b510e1238cc706d546afc70aa785
+
+% 0 1 0 0130edd2163366831ac40b3660d37eb3
+
+% 0 1 0 027d640bce5d85271bcc4fa2b66d0973
+
+% 1 1 0 02f874359a36fdda17d23a2d95713d7b
+
+% 0 1 0 196cff232d04662c10581b3569d9847c
+
+% 1 1 0 1457c5b44195281c0a23c85041dee704
+
+@ 0 5 0 03971a41da1836c51e9fe7b3facdd861
++     구간 안의 모든 서수가 `xs`의 유효한 색인이면 그 구간은 *한정될* 수 있으며,
++     `Interval in xs.type`입니다. `xs.extent`, `xs.prefix(…)`, `xs.pare(…)(…)`, `capped`,
++     `beyond`, 그리고 두 한정된 서수 사이의 `thru`나 `till`이 이를 만듭니다. 한정된 구간을
++     `each`, `all`, `tabulate`로 순회하면 람다에 한정된 서수가 넘겨지므로, 안에서의 모든
++     읽기는 항상 성공합니다. 평범한 `xs.gamut`은 브랜드 없는 같은 범위입니다.
+
+@ 0 8 0 11fe6f7321e226bc086ef35a0127d891
++ entry .Span   소스 안에서 위치가 정해진 문자의 범위(오프셋, 한 줄, 여러 줄 또는 영역), 하나의 `Long`으로
++     `Span`은 여기서 익스포트되는 불투명 타입 `denominative.internal.Span`입니다. 소스 텍스트
++     안의 위치를 하나의 `Long`에 채워 넣고 최상위 세 비트에 `Span.Mode`로 태그하므로, 파서는
++     만드는 모든 노드에 할당 비용 없이 위치를 기록할 수 있습니다. 다섯 모드는 `Empty`(위치
++     없음: `Span.empty`, 모두 0이므로 없는 스팬에 `Optional`이 필요 없음), `Offset`(줄이 없는
++     소스를 위한 문자 오프셋과 길이), `Line`(줄, 열, 그 줄 안의 길이), `Lines`(온전한 줄들),
++     `Area`(시작 줄과 열부터 끝 줄과 열까지)입니다.
+
+% 2 1 0 0dfe2020b8004e06045b084f0131bd96
+
+% 3 1 0 0a6929be63be90770ff6c1cf59023789
+
+% 0 1 0 0ce99909bc69a1e71aa90153da020b6f
+
+% 0 1 0 1fc0976654b579b818c98baac3176691
+
+% 0 1 0 0c25b762362fa2ee05cfec6ad75e1fae
+
+% 0 1 0 0e7dce8d4b052ca10e0fe216721f9b3b
+
+% 0 1 0 172b386e1a1352f0156b0f2e852209d8
+
+% 0 1 0 0ceda8ec65ddf4041f290e7907a65bc1
+
+% 1 1 0 1a66f61780ed253108b2991d256856da
+
+@ 0 4 0 1c6c73935332911b0bd2bfc700de7a50
++     모드가 담지 않는 접근자는 모두 `Unset`을 반환합니다. 줄, 열, 오프셋은 0부터 센
++     서수입니다. 필드 폭 때문에 `Offset` 스팬은 2³¹ 미만의 오프셋으로, `Line` 스팬은 2²³ 줄과
++     2¹⁹ 열로, `Area`는 2²² 줄, 2¹⁴ 열, 2¹¹ 줄의 범위로 제한됩니다. XML, TEL, YAML, 소스 코드
++     파서는 노드의 위치를 스팬으로 기록합니다.
+
+@ 0 9 0 0b0a689d0d346ba0135e4454d1ab6ac0
++ entry .Coextent   두 값의 크기가 같다는 증거로, 한정된 서수를 둘 사이에서 옮김
++     `Coextent[form1, form2]`는 여기서 익스포트되는 불투명 타입
++     `denominative.internal.Coextent`이며, 공유하는 크기로 표현됩니다. `xs.coextent(ys)`만이
++     이를 발행하며, 이는 한 번의 크기 검사를 하고 크기가 다르면 `Unset`을 반환합니다. 한정된
++     서수는 한 값의 브랜드만 지닐 수 있으므로(`Ordinal in xs.type & Ordinal in ys.type`은 어느
++     쪽의 하위 타입도 아닙니다), 두 값의 병렬 읽기는 토큰을 거칩니다. 토큰을
++     `Ordinal in xs.type`에 적용하면 `Ordinal in ys.type`을 주고, `invert`는 반대 방향의
++     토큰을 주며, 그 `each`는 각 값에 대해 증명된 서수로 공유 범위를 순회합니다.
+
+% 2 1 0 19caaf096b47292d1da4313cd89cba33
+
+% 3 1 0 106b1e81d41f39520554fc15296a1f25
+
+% 5 1 0 1954d2891d40ac7d1ff478d4ed933c67
+
+% 6 1 0 03f8acc4b900e23f07577d116da4d821
+
+% 7 1 0 0494484a1330d6131c1cebcd1c72a6b5
+
+% 9 1 0 166866b05a0a0b321a9cd901e1e2cb23
+
+% 0 1 0 1b84ed22db5e798117fa07d754798485
+
+% 1 1 0 1f828e4cc99cd1cb07db35c4c5dbddb2
+
+@ 0 1 0 0719b6cbd643bcd413bdf6be0cd26ebc
++ entry .internal   `Ordinal`, `Interval`, `Span`, `Coextent`의 불투명 표현과 그 연산
+
+% 1 1 0 06da1c18ae2b967f037f9774e28bd82d
+
+@ 0 5 0 0a417b2deb1bf15318643a6aab837573
++       네 불투명 타입을 정의하는 객체로, 그 표현(`Int`, `Long`, `Long`, `Int`)이 여기서만
++       보이게 합니다. 타입들은 `denominative` 패키지로 익스포트되고, 그 연산은 이 객체 안의
++       확장 메서드입니다. 이 객체는 각 불투명 타입의 암시적 스코프에 속하므로, 사용자는
++       `internal`을 부를 일이 없고 `ordinal.n0`, `interval.size`, `span.mode`는 임포트 없이
++       해석됩니다.
+
+@ 0 4 0 17906f7664c6487f021f6c08c8addb89
++       브랜드가 붙은 확장(`Ordinal in form`이나 `Interval in form`을 받는)은 일부러 여기에 *두지
++       않았습니다*. 이 객체 안에서 불투명 타입은 곧 그 표현이므로, 그에 대한 세분화가 무너지기
++       때문입니다. 그래서 `thru`, `till`, `capped`, `beyond`, `each`, `all`, `tabulate`는
++       `denominative`의 패키지 수준에 있습니다.
+
+% 0 1 0 1978c32d3ded86ca13590c62411ee981
+
+% 0 1 0 1dcbaec1b9bc56bb09ef9fb3ede7fd1f
+
+% 0 1 0 1fa09e9f459adf540bd607037afd43e8
+
+% 0 1 0 00387bfea269910112522000c9329338
+
+@ 0 1 0 12fde04fa7e7232c0335eea98b97f2d0
++   entry .Ordinal   0부터 센 색인으로 표현되는 불투명 서수
+
+% 1 1 0 139e4f7900add711112a98a5d6ac98a6
+
+@ 0 18 0 0b22d6178d808a5e0a46a2e2529dcf42
++         `denominative.Ordinal`이 익스포트하는 타입과 그 동반 객체입니다. 정수 생성자, 그리고
++         산술과 순서 인스턴스가 모두 암시적 스코프에 있습니다.
++     entry .zerary   `Ordinal.zerary(n)`: 0부터 센 색인 `n`에 있는 서수, `n.z`가 쓰는 것과 같음
++     entry .uniary   `Ordinal.uniary(n)`: 1부터 센 개수 `n`에 있는 서수, `n.u`가 쓰는 것과 같음
++     entry .addable   `ordinal + n`: `Int`개 위치만큼 앞으로 옮긴 `Ordinal`
++     entry .subtractable   `ordinal - other`: 한 서수에서 다른 서수까지의 `Int` 거리
++     entry .subtractable2   `ordinal - n`: `Int`개 위치만큼 뒤로 옮긴 `Ordinal`
++         결과를 제한하지 않습니다. `Prim - 1`은 첫째보다 앞의 서수이며, 어떤 컬렉션도 이를
++         색인으로 받지 않습니다. 대신 `previous`는 `Prim`에서 멈춥니다.
++     entry .comparable   서수는 0부터 센 색인처럼 위치로 비교됨
++         서수에 `<`, `<=`, `>`, `>=`, `max`, `min`과 정렬을 쓸 수 있게 합니다.
++     entry .brandedAddable   한정된 `Ordinal in form`에 대한 `ordinal + n`, 평범한 `Ordinal`을 줌
++         타입클래스의 `Self`는 정확하므로, 한정된 수신자에 대해서는 브랜드 없는 `.addable`을
++         찾지 못합니다. 이 쌍둥이는 찾아지며, 산술이 증명된 범위를 벗어날 수 있으므로 브랜드를
++         버립니다. 결과는 `within`으로 다시 한정합니다.
++     entry .brandedSubtractable   한정된 서수 사이의 `ordinal - other`, `Int` 거리를 줌
++     entry .brandedSubtractable2   한정된 `Ordinal in form`에 대한 `ordinal - n`, 평범한 `Ordinal`을 줌
++   entry .Interval   시작과 크기를 `Long`에 채워 넣은 불투명 구간
+
+% 1 1 0 1a64cf30ef80158f0d6bef8c4db5b396
+
+@ 0 7 0 16dfa358b6b640a91e4a0871db9e9523
++         `denominative.Interval`이 익스포트하는 타입과 생성자들을 담은 동반 객체입니다.
++     entry .sized   `Interval.sized(start, count)`: 0부터 센 `start`부터 `count`개 위치. `count` ≤ 0이면 비어 있음
++     entry .initial   `Interval.initial(size)`: `Prim`부터 처음 `size`개 위치
++         그 크기의 값에서 유효한 모든 색인의 범위이며, `gamut`이 이렇게 만들어집니다.
++     entry .apply   두 서수로 만든 `Interval(start, end)`, 끝 포함. `Interval()`은 비어 있음
++     entry .zerary   `Interval.zerary(start, end)`: 0부터 센 `start`부터 0부터 센 `end`까지, 끝 제외
++   entry .Span   모드와 그 필드들을 `Long`에 채워 넣은 불투명 소스 스팬
+
+% 1 1 0 0292bc7fc0ed5d0017bf3102b3705aa7
+
+@ 0 16 0 1fd1804df83a5bc7149a3101365103e0
++         `denominative.Span`이 익스포트하는 타입과 생성자들을 담은 동반 객체입니다. 각
++         생성자는 필드를 그 폭으로 마스킹하므로, 범위를 벗어난 줄이나 열은 거부되지 않고
++         잘립니다.
++     entry .Mode   `Span`이 담는 필드: `Empty`, `Offset`, `Line`, `Lines` 또는 `Area`
++         `==`로 비교할 수 있는 열거형입니다. `Empty`는 부재, `Offset`은 문자 오프셋과 길이,
++         `Line`은 줄, 열, 길이, `Lines`는 시작 줄과 줄 수, `Area`는 시작 줄과 열, 그리고 끝 줄과
++         열입니다.
++     entry .equality   `CanEqual[Span, Span]`, 그래서 두 스팬을 `==`로 비교함
++     entry .empty   어떤 위치도 기록하지 않는 스팬, 모든 비트가 0
++     entry .offset   `Span.offset(start, length)`: 오프셋 `start`부터 `length`개 문자, 줄이 없는 소스용
++     entry .line   `Span.line(line, column, length)`: 한 줄 안의 `length`개 문자
++     entry .lines   `Span.lines(startLine, lineCount)`: 온전한 줄들의 연속
++     entry .area   `Span.area(startLine, startColumn, endLine, endColumn)`: 여러 줄에 걸친 영역
++         끝 줄은 시작으로부터의 차이로 저장되므로, 시작보다 앞의 끝 줄은 시작 줄로
++         취급됩니다.
++   entry .Coextent   공유하는 크기로 표현되는 불투명 동일 크기 토큰
+
+% 1 1 0 090f35c658a671d8062873febf750c1c
+
+@ 0 33 0 19240578858f24030454740ee6a7646d
++         `denominative.Coextent`가 익스포트하는 타입입니다. `each`와 `size`가 이미
++         `denominative`의 패키지 수준 이름이므로, 그 연산은 패키지 수준이 아니라 동반 객체의
++         확장입니다.
++     entry .apply   `shared(ordinal)`: `Ordinal in form1`을 `Ordinal in form2`로 옮긴 것
++     entry .invert   두 브랜드를 맞바꾼 같은 토큰, 반대 방향으로 옮기기 위함
++     entry .size   두 값이 공유하는 크기
++     entry .each   `shared.each { (i, j) => … }`: 두 값 모두에 대해 증명된 모든 공유 위치
++         빈틈없는 정수 루프이며, 람다는 같은 위치를 각 값에 대해 한 번씩 타입을 붙여 받으므로,
++         `left(i)`와 `right(j)`는 둘 다 항상 성공합니다.
++   entry .span   `start span size`: `start`에서 시작하는 `size`개 위치의 구간
++       `Ter span 3`은 `Ter thru Quin`입니다. 중위 연산자입니다.
++   entry .le   이 서수가 다른 서수와 같거나 앞에 있는지 여부, 타입클래스 없이
++   entry .lt   이 서수가 다른 서수보다 엄격히 앞에 있는지 여부, 타입클래스 없이
++   entry .ge   이 서수가 다른 서수와 같거나 뒤에 있는지 여부, 타입클래스 없이
++   entry .gt   이 서수가 다른 서수보다 엄격히 뒤에 있는지 여부, 타입클래스 없이
++       네 비교는 단일 정수 비교로 컴파일되는 인라인 확장이며, 평범한 서수뿐 아니라 한정된
++       서수에서도 작동합니다.
++   entry .next   이 서수의 다음 서수. 구간에서는 끝 다음의 서수(그 `limit`)
++   entry .previous   이 서수의 앞 서수, `Prim`에서 멈춤. 구간에서는 시작 앞의 서수
++   entry .n0   0부터 센 `Int` 색인으로서의 서수: `Prim.n0`은 `0`
++       0부터 세는 API(JVM 배열, `String` 오프셋, 전송 형식)를 위해 정수로 되돌아가는
++       경계입니다. `n.z.n0 == n`.
++   entry .n1   1부터 센 `Int` 개수로서의 서수: `Prim.n1`은 `1`
++       사람이 보는 수(줄 번호, "세 번째 필드")를 위해 정수로 되돌아가는 경계입니다.
++       `n.u.n1 == n`.
++   entry .subsequent   서수 바로 뒤, 또는 구간의 끝 바로 뒤의 `size`개 위치로 된 구간
++       `Prim.subsequent(3)`은 `Sec thru Quat`입니다.
++   entry .preceding   서수나 구간 바로 앞의 최대 `size`개 위치로 된 구간
++       `Prim`에서 멈춥니다. `Sec.preceding(5)`는 `Prim` 하나뿐입니다.
++   entry .within   `ordinal.within(xs)`: 서수가 그 값을 색인하면 `xs`에 한정된 서수, 아니면 `Unset`
++       평범한 `Ordinal`을 `Ordinal in xs.type`으로 바꾸는 단 한 번의 경계 검사이며, 그 뒤로 그
++       서수로 `xs`를 읽으면 항상 성공합니다. `xs`에는 `Countable` 인스턴스와 안정된
++       경로(`val`)가 필요합니다. 한정된 서수에 대해서는 다른 값으로 다시 한정합니다.
+
+% 2 1 0 0a7fb44eb5e88b0d04888f6a8dba2efe
+
+% 3 1 0 15416e0bb3cb2d1c0ff7a2e62efb8274
+
+% 0 1 0 141059ce271c8ea21d19efe7fb2ce552
+
+% 0 1 0 1915086738f909d407c7e0d7b2c9318c
+
+% 0 1 0 000a6a0ead29da11182bbe452adaff9c
+
+% 1 1 0 0d9c78661a919fdc1cf1494e39eb64ed
+
+@ 0 25 0 150a5573b1b070321f538c3cab0e0f11
++   entry .start   구간의 첫 서수
++   entry .size   구간 안의 서수 개수
++   entry .end   구간의 마지막 서수, 포함
++       빈 구간이면 `Prim` 앞의 서수입니다. 먼저 `nil`을 검사합니다.
++   entry .limit   구간의 끝 바로 다음 서수, 제외
++   entry .contains   서수가 구간 안에 있는지 여부
++   entry .fuse   `interval.fuse(initial)(…)`: `state`와 `next`를 컨텍스트 이름으로 쓰는 구간에 대한 접기
++       람다는 `state`(누적 값)와 `next`(현재 서수)의 컨텍스트 함수이며, 각각 `aka`로 태그되어
++       매개변수 목록 없이 이름이 그것들을 고릅니다. `(Sec span 3).fuse(0)(state + next.n0)`은
++       `1 + 2 + 3`, 즉 `6`입니다.
++   entry .nil   구간이 비어 있는지 여부
++   entry .bits   저장하거나 전송하기 위한, 스팬의 원시 `Long` 인코딩
++   entry .vacant   스팬이 위치를 기록하지 않는 `Span.empty`인지 여부
++   entry .exists   스팬이 어떤 모드로든 위치를 기록하는지 여부
++   entry .mode   스팬이 다섯 `Span.Mode` 중 어느 것인지
++   entry .startLine   스팬이 시작하는 0부터 센 줄, `Offset`이나 `Empty` 스팬이면 `Unset`
++   entry .startColumn   스팬이 시작하는 0부터 센 열, `Line`이나 `Area` 스팬이 아니면 `Unset`
++   entry .endLine   스팬이 끝나는 0부터 센 줄(포함), `Offset`이나 `Empty` 스팬이면 `Unset`
++   entry .endColumn   스팬이 끝나는 열, `Line`이나 `Area` 스팬이 아니면 `Unset`
++       `Line` 스팬에서는 시작 열에 길이를 더한 것, 즉 마지막 문자 바로 다음의 열입니다.
++   entry .length   문자 단위의 스팬 길이, `Offset`이나 `Line` 스팬이 아니면 `Unset`
++   entry .offset   스팬의 0부터 센 문자 오프셋, `Offset` 스팬이 아니면 `Unset`
++   entry .lineCount   스팬이 덮는 줄 수, `Offset`이나 `Empty` 스팬이면 `Unset`
++   entry .singleLine   스팬이 한 줄 위에 있는지 여부: `Line` 스팬, 또는 한 줄 안의 `Area`
+
+@ 0 1 0 005ddd47620431bb1a9411d3b8e32b07
++ entry .protointernal   `aka` 뒤의 불투명 `Tagged` 타입
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 3 0 0c4f9fa5d54c7c720f21f13328531929
++       직접 사용하기 위한 것이 아닙니다. `subject aka label`은 `Tagged[subject, label]`의
++       별칭이며, 태그된 값은 `value.aka["label"]`로 만들고 `()`로 풀어냅니다.
++   entry .Tagged   타입 수준에서 레이블로 태그한 값, `aka`의 표현
+
+% 1 1 0 104bc4658e5b6e3219ed00eb59c4df93
+
+@ 0 3 0 06bce9e857ab773d0be71530688161a1
++         값 자신의 타입의 불투명 별칭이므로, 태그는 런타임에 비용이 없습니다.
++     entry .apply   값을 주어진 레이블의 `Tagged`로 감쌈, `aka`가 호출하는 것
++   entry .apply   `tagged()`: `Tagged` 안의 값, 고유한 순수성이 복원됨
+
+@ 0 1 0 17ec7173ed18c62f1104ad3a608cb8db
++ entry .Zerary   `Int`에 매칭되어 이를 0부터 센 `Ordinal`로 바인딩하는 패턴
+
+% 1 1 0 0683940ca321d3790642e8c0470c76b8
+
+@ 0 4 0 05c9216a7f2b6d7d1ee07e9e801a035b
++       `case Zerary(ordinal) =>`는 어떤 `Int`에든 매칭되어 `ordinal`을 `int.z`로 바인딩합니다.
++       정수 결과(예컨대 검색이 반환한 색인)에 대한 매치가 케이스 본문이 아니라 패턴에서
++       서수로 넘어가는 방식이 이것입니다. 매치는 항상 성공하므로, `Optional[Int]`에 대한
++       매치에서 `Unset` 옆의 한 케이스로 쓸 때 가장 유용합니다.
+
+% 2 1 0 18af995aede6dc1f0f8fcc88771c5fd6
+
+% 3 1 0 1380280204bbb7e51685879c19973695
+
+% 0 1 0 0eb8a4f59348e7050e9967323008c433
+
+% 0 1 0 04b8da1954f5ffb114f357a74e3c41b6
+
+% 0 1 0 0151b68f415deaec08039dac1e05db4c
+
+% 0 1 0 02b915bcfcb1b72a132b4783a927c859
+
+% 1 1 0 0904eba7aa49ff711d5faa2cfdc5c446
+
+@ 0 1 0 13218d978bbf2b5d02f3fcc6b5c592c8
++   entry .Match   항상 성공하고 할당이 없는 `Zerary.unapply`의 결과
+
+% 1 1 0 1a23476db73c48460367ab632dbbc879
+
+@ 0 5 0 0cfff91224adf0160472548105dae173
++         값 클래스이므로, 성공한 매치는 아무것도 할당하지 않습니다.
++     entry #int   매칭된 정수
++     entry #isEmpty   항상 `false`: 매치는 결코 실패하지 않음
++     entry #get   0부터 센 `Ordinal`로서의 매칭된 정수
++   entry .unapply   `Int`에 매칭되어 이를 0부터 센 `Ordinal`로 냄
+
+@ 0 1 0 17f72b7e237e0307196fd7727ac47376
++ entry .Dysasymptotic   대상 밖의 데이터에 따라 비용이 커지는 연산을 게이트하는 표지 타입들
+
+% 1 1 0 0e3f5f6a02e20cd21202d967bd1026e0
+
+@ 0 8 0 00e3e1cc072358060bba77be2f5bb168
++       대상 자체는 유한하게 머무르는데, 데이터 구조에 대한 연산의 비용이 그 대상이 아닌
++       데이터(그것을 담은 구조의 크기, 또는 접근 지점에서 대상까지의 거리)에 따라 (로그보다
++       크게) 커지면 그 연산은 *비점근적(dysasymptotic)*입니다. `List`의 `size`(대상은 수
++       하나이고 비용은 리스트 전체), `List`의 `at(n)`(요소 하나에 `n`만큼 걷기), `Chain`의
++       `size`(수 하나에 끝까지 강제되는 스트림)는 비점근적입니다. `List`에 대한 `fold`는
++       그렇지 않습니다. 그 비용은 아무리 크더라도 대상을 따르기 때문입니다. 이것은 *표현*에 대한
++       연산의 성질입니다. `Sequence`에서 `size`는 공짜입니다.
+
+@ 0 5 0 0b66946d5f1568561cb3670c0a7c5125
++       그래서 그런 연산의 타입클래스 인스턴스는 이 표지 타입 중 하나를 `using` 매개변수로
++       받으며, 프로그램은 `dysasymptotics` 패키지에서 대응하는 given을 이름으로 임포트해서
++       동의합니다. 이것들은 케이퍼빌리티가 아니라 평범한 표지입니다. 아무 권한도 담지 않고
++       해석 외에는 아무것도 제약하지 않으므로, 숨은 비용에 대한 모든 인정은 grep으로 찾을 수
++       있는 임포트이며, 이상적으로는 블록 스코프를 갖고 주석이 달립니다.
+
+% 2 1 0 0b4433b324515b8302bd99bc7b80dfbf
+
+% 3 1 0 0a1ecd78eae7fb3607ac63eb283adda6
+
+% 0 1 0 0dda7cf4052c4d9b0a8306bf742a9dcb
+
+% 0 1 0 03bd7cd25f1d86291b40d00fdbf26901
+
+% 0 1 0 1b08bc52fcaa9e0119e6f4a198a6359f
+
+% 1 1 0 13f57a8309334e5c1ad380d80e6c7211
+
+% 0 1 0 0219c824ef3999b5152964e9a53a2e92
+
+@ 0 17 0 1a10eaaf69f59cbe09eb052dabcad563
++   entry .LinearSize   엄격한 연결 구조의 길이를 구하는 비용, 또는 한정된 변경을 위한 전체 재구성 비용
++       `List`의 `size`와 그로부터 파생된 모든 것(`gamut`, `limit`, `ult`, `pen`, `ant`,
++       `extent`, `iterate`, `retrace`), `List`의 `last`와 `lead`, 그리고 동결된 배열의 쓰기 시
++       복사 편집(`define`, `omit`, `lead`, 요소를 뒤나 앞에 덧붙이기)을 게이트하며, 이 편집들은
++       각각 배열 전체를 복사합니다. `dysasymptotics.linearSize`로 활성화됩니다.
++   entry .LinearAccess   엄격한 연결 구조에서 머리부터 걸어 어떤 위치에 도달하는 비용
++       `List`의 위치 읽기(서수를 쓰는 `at`, `apply`, `confine`)와 접두부를 다시 만드는 `List`의
++       `define`을 게이트합니다. 머리는 공짜입니다. 머리를 읽는 것은 유한한 걷기입니다.
++       `dysasymptotics.linearAccess`로 활성화됩니다.
++   entry .UnboundedSize   지연 구조를 끝까지 강제하는 비용, 무한한 구조에서는 결코 반환하지 않음
++       `Chain`의 `size`, `last`, `lead`를 게이트합니다. `dysasymptotics.unboundedSize`로
++       활성화됩니다. 비어 있는지 여부(`nil`)는 첫 셀만 강제하며 결코 게이트되지 않습니다.
++   entry .LinearScan   대상을 위한 색인을 두지 않는 구조를 훑어서 대상을 찾는 비용
++       예를 들어 후속 노드만 저장하는 그래프에서 어떤 노드의 선행 노드를 찾는 것으로, 선행
++       노드가 아무리 적더라도 그래프 전체에 대해 선형입니다. `dysasymptotics.linearScan`으로
++       활성화됩니다.
+
+@ 0 1 0 16291bbac70fd3280263d044383a63bc
++ entry .dysasymptotics   숨은 비용에 대한 네 가지 인정, 각각 이름으로 임포트하는 given
+
+% 1 1 0 057db32dfc51137615761f01a15065ec
+
+@ 0 7 0 03d814a8f52568c918114c1af043f4c0
++       이 given 중 하나를 임포트하면 그 `Dysasymptotic` 표지로 게이트된 모든 연산이 임포트의
++       스코프 안에서 열립니다. 와일드카드 `import dysasymptotics.*`는 given을 스코프로 가져오지
++       않으므로, 반드시 이름으로 임포트해야 합니다: `import
++       dysasymptotics.linearSize`. 이 패키지는 우산 패키지 자신의 것과 합쳐지므로,
++       `import soundness.*` 뒤에 이름 붙은 임포트만 하면 됩니다. 임포트의 스코프를 비용을
++       받아들이는 블록으로 한정하고, 왜 받아들일 만한지 설명하는 주석을 답니다. 그리고
++       `.stdlib.length` 같은 것으로 게이트를 피해 가지 않습니다. 그렇게 하면 같은 비용을 아무도
++       찾을 수 없는 곳에 숨기게 됩니다.
+
+% 2 1 0 1c4b6d0038fe7cc9149645224c02f467
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 18820354cd6bd0b217ed8692da71eb0d
++         label 게이트 없음: 비어 있는지 여부는 모든 형태에서 O(1)
+
+% 1 1 0 047da9c8193b0465164bc9394aef80b4
+
+% 2 1 0 18c891f5180a72231aca9824859532e6
+
+% 3 1 0 133057d4e3e2514f1db30d95d0960665
+
+% 0 1 0 1d5b3e32dba17a731bbc5af3cb53a329
+
+% 1 1 0 0170f0ad25e89cde09d3a221a8a35ead
+
+@ 0 1 0 076dbd4fc515f9f21f2767e4ff01d526
++         label 게이트됨: 리스트의 크기는 순회
+
+% 1 1 0 05dfe879bb6290711a76523b1a2974a3
+
+% 2 1 0 166375cd8f8f4fa8019439ff22e8c5e2
+
+% 3 1 0 02b69917f4d96c651386a36872bf074f
+
+% 0 1 0 078b7a0b4f5f43b40e29ca31bc676861
+
+% 1 1 0 11d2f838eef484200f5d31e738752a21
+
+@ 0 1 0 1d2f9fee97401b7f01e9a02ebbbfa0eb
++         label 비용을 치르는 블록 안에서 인정함
+
+% 1 1 0 05b885091770902d0c37063bd34386fd
+
+% 2 1 0 1686a4bed667b65e066f573618be1891
+
+% 0 1 0 15c8012edc25dc9f1dd358885bb6076e
+
+% 1 1 0 15384b54c774c2ab1a9f4877c752f51a
+
+% 0 1 0 13a5a08c5a3427f61b2f8289e8dbde15
+
+% 1 1 0 06e9769b55dfc9c70ffc582b7584f70d
+
+% 2 1 0 017d05e4d1d9de9d1a45a446d628db7f
+
+% 0 1 0 14c5992ad5b24cc2093a41162fd31f46
+
+@ 0 4 0 1858080fca084f7f0f6f30753b9712e3
++   entry .linearSize   `List`의 `size`와 크기에서 파생된 연산, 그리고 동결된 배열의 복사 편집을 엶
++   entry .linearAccess   `List`로의 위치 접근을 엶: `at`, 서수 `apply`, `define`
++   entry .unboundedSize   무한한 경우 결코 반환하지 않는 `Chain`의 `size`, `last`, `lead`를 엶
++   entry .linearScan   색인 없는 구조를 훑어 대상을 찾는 연산을 엶
+
+@ 0 1 0 154d5f75b068cf1b0836e80a2bad3090
++ entry .ordinalTextualizables   `Ordinal`을 텍스트로 표시하는 방식들, 각각 이름으로 임포트하는 given
+
+% 1 1 0 00bf97c2f9724d0113f95553d99a9b70
+
+@ 0 5 0 0a9ba704e4d0aec7069e606eb97457ec
++       `Ordinal`에는 암시적 스코프에 있는 표시가 없습니다. 어느 것도 모든 곳에서 옳지 않기
++       때문입니다. 사용자에게 보이는 메시지는 `3rd`를, 디버깅 추적은 두 색인 모두를, 프로토콜은
++       맨 수를 원합니다. 이 given 중 정확히 하나를 이름으로 임포트하면(`import
++       ordinalTextualizables.englishOrdinal`) `ordinal.textual`이 그것을 사용합니다. 와일드카드
++       임포트는 given을 스코프로 가져오지 않습니다.
+
+% 2 1 0 169c63687e8a0f0a1b844c8747a9433f
+
+@ 0 1 0 044f508a5d3d64370ba73cf12cf7d38a
++       alternative 영어
+
+% 1 1 0 029c113f1d5f4f02124d4849f93a72f7
+
+% 2 1 0 064c4ffa113ba0a51d0e9c306c2b8528
+
+% 0 1 0 0c7d67f168bb9bcc02b63498a9f1050c
+
+% 0 1 0 0504d1f24970953613a1a045c254cb55
+
+@ 0 1 0 148c1246d51b5ad60688008c722d9e76
++       alternative 명칭
+
+% 1 1 0 1b605b955660ddd9196bc50d9703cea5
+
+% 2 1 0 00d48b49779ca51d003e09639b5f5221
+
+% 0 1 0 19895ab56945a75d117e7a92720cdc3c
+
+% 0 1 0 12dda54915b58c8b0c984e6b1afec7a3
+
+@ 0 1 0 01afd7c27d606e8106492957d97f7f32
++       alternative 0부터 세기
+
+% 1 1 0 071a1cb0585bc4f01606552f968c3158
+
+% 2 1 0 17ef20536cc24d3c025a29d4f76ce6b3
+
+% 0 1 0 1d07644dc58c93040a004a7ed0b336d4
+
+% 0 1 0 01995c974e9741dc0e07ccb0079570e4
+
+@ 0 1 0 0b86c627a465fabd1dd2cf634be1d98a
++       alternative 두 색인 모두
+
+% 1 1 0 1233beba25a7813d1e2116c75c07aa56
+
+% 2 1 0 04198cf183d19f930dd243aac1dd0691
+
+% 0 1 0 03c2b1c90530108d123e63954924f03a
+
+% 0 1 0 061adc2cbd86a9cb140a4eec62fb739f
+
+% 1 1 0 0f3d19ee18df295101a55b788eedf6f8
+
+% 2 1 0 010e4e3f1c809f7b00da1e3040cf1398
+
+@ 0 12 0 1298d52c9a30c4591394a93b6f3f33af
++   entry .nominalOrdinal   서수의 이름(`prim`, `sec`, … `sept`), 일곱 번째 너머는 `7.z`
++   entry .uniaryOrdinal   `♭`로 표시한 1부터 센 개수: `Prim`은 `1♭`
++   entry .zeraryOrdinal   `♯`로 표시한 0부터 센 색인: `Prim`은 `0♯`
++   entry .unmarkedUniaryOrdinal   표시 없는 1부터 센 개수: `Prim`은 `1`
++   entry .unmarkedZeraryOrdinal   표시 없는 0부터 센 색인: `Prim`은 `0`
++   entry .intermediateOrdinal   두 색인을 한꺼번에, 0부터 센 것 다음 1부터 센 것: `Prim`은 `⌞0⌟|⌞1⌟`
++   entry .englishOrdinal   영어 서수 접미사: `1st`, `2nd`, `3rd`, `4th`, `11th`, `21st`
++   entry .englishSuperscriptOrdinal   위첨자로 쓴 영어 접미사: `1ˢᵗ`, `2ⁿᵈ`, `3ʳᵈ`, `4ᵗʰ`
++   entry .frenchOrdinal   프랑스어 형태: `1ᵉʳ`, 그다음 `2ᵉ`, `3ᵉ`, …
++   entry .italianOrdinal   이탈리아어 형태: `1ᵒ`, `2ᵒ`, …
++   entry .spanishOrdinal   스페인어 형태: `1.ᵒ`, `2.ᵒ`, …
++   entry .russianOrdinal   러시아어 형태: `1-й`, `2-й`, …
+
+@ 0 1 0 0f6b6c2937d39ef908927d323d3aa403
++ entry .Countable   크기가 있어서 서수의 범위를 갖는 값: `Self is Countable`
+
+% 1 1 0 1d81b8626cd3078e0fc914b9bcfa541c
+
+@ 0 5 0 17b7f79d9ada976c1a35ed04cf74e2e7
++       `Countable`은 `size` 뒤의 타입클래스이며, 그것을 통해 크기에서 서수를 파생하는 모든 연산
++       뒤에 있습니다. `gamut`, `extent`, `limit`, `ult`, `pen`, `ant`, `iterate`, `retrace`,
++       `tabulate`, `spot`, `prefix`, `pare`, `coextent`, `within`, 그리고 rudiments의 구간
++       연산입니다. `Vacuiscible`을 확장하므로 셀 수 있는 값은 비어 있는지도 검사할 수 있으며,
++       기본적으로 `size == 0`으로 검사합니다.
+
+% 2 1 0 059eb91216265dc20f564bc02e72c858
+
+% 3 1 0 182e6c276cb3418a0a12ef03d78c10c6
+
+% 0 1 0 04bf20f433268a170a93629761fc256b
+
+% 0 1 0 0afce615c85537e30842024b1bc93118
+
+% 0 1 0 10f377474aa4a9de1d161ae16570e097
+
+% 1 1 0 19fcf93025cf30eb081948455fc745aa
+
+@ 0 7 0 12e00522fb1943de080d5b1317bcc875
++       게이트 없는 인스턴스가 동결된 배열(과 그 `Sized` 형태), `Sequence`, `Set`, `Map`,
++       `Ledger`, `Text`, 표준 라이브러리의 `IndexedSeq`와 `Iterable`, `Option`(0 또는 1),
++       `Int`(자기 자신을 셈), 그리고 가변 `ArrayBuffer`, `HashMap`, `TrieMap`,
++       `StringBuilder`에 있습니다. `List`의 크기는 순회이므로 `.list`에는 `import
++       dysasymptotics.linearSize`가 필요하고, `Chain`의 크기는 스트림 전체를 강제하므로
++       `.chain`에는 `import dysasymptotics.unboundedSize`가 필요합니다. 두 게이트 모두 `nil`에는
++       적용되지 않으며, `Vacuiscible`이 두 경우 모두 O(1)로 답합니다.
+
+@ 0 3 0 19a98e6d59ed075c0ef900057a7edef2
++       가변 countable(`ArrayBuffer`, `StringBuilder`)에 대해 발행된 한정된 서수는 값이 줄어들지
++       않는 동안에만 유효합니다. 브랜드는 `val`에 담긴 불변 값에 대해 건전합니다.
+
+% 0 1 0 17304e2133633ca20f7c3be60665f325
+
+% 0 1 0 08b09680cdc4900d14cb42a0f9aedcba
+
+% 0 1 0 03ab6f91417113c70fee45085ebf0057
+
+@ 0 29 0 03ad7a5f06405e3c175286a920cbf87a
++   entry #size   값 안의 요소 수
++   entry #nil   값이 비어 있는지 여부. 기본적으로는 크기가 0인지 여부
++   entry .frozenArray   동결된 `Array[e]^{}`는 그 길이를 O(1)로 셈
++   entry .sizedFrozenArray   `Sized[length]` 동결된 배열, 고유한 인스턴스로
++       `.frozenArray`를 넓힌 것이 아니라 별도의 인스턴스입니다. 캡처하는 타입으로 상한이 정해진
++       타입 변수는 `array^{any.rd}`로 정교화되어, 순수 배열에 대해 선언된 증거에 실패하기
++       때문입니다.
++   entry .int   `Int`는 자기 자신을 세므로, `5.extent`는 처음 다섯 서수
++   entry .arrayBuffer   가변 `ArrayBuffer`는 현재 길이를 셈
++   entry .option   `Option`의 크기는 0 또는 1
++   entry .list   순회로 구한 `List`의 크기. 스코프에 `dysasymptotics.linearSize`가 필요함
++       `Dysasymptotic.LinearSize`를 `using` 매개변수로 받으므로, `import dysasymptotics.linearSize`가
++       스코프에 있기 전까지 `list.size`, `list.gamut`, `list.extent` 등은 해석되지 않습니다.
++       하위 타입에 대해 매개변수적이므로 `List[e] & Populated`도 매칭됩니다.
++   entry .iterable   표준 라이브러리의 어떤 `Iterable`이든 그 크기를 세며, 비용은 자신의 `size`가 갖는 비용 그대로
++   entry .map   `Map`은 항목을 O(1)로 셈
++   entry .ledger   `Ledger`는 항목을 O(1)로 셈
++   entry .trieMap   동시성 `TrieMap`은 항목을 셈
++   entry .hashMap   가변 `HashMap`은 항목을 셈
++   entry .chain   스트림 전체를 강제해서 구한 `Chain`의 크기. 스코프에 `dysasymptotics.unboundedSize`가 필요함
++       무한한 체인에서는 결코 반환하지 않으며, 그래서 게이트가 `LinearSize`가 아니라 더 강한
++       `Dysasymptotic.UnboundedSize`입니다.
++   entry .stringBuilder   `StringBuilder`는 현재 길이를 셈
++   entry .set   `Set`은 요소를 O(1)로 셈
++   entry .indexedSeq   표준 라이브러리의 `IndexedSeq`는 길이를 O(1)로 셈
++   entry .sequence   `Sequence`는 요소를 O(1)로 셈
++   entry .text   `Text`는 UTF-16 코드 단위를 O(1)로 셈
++       `String#length`와 같은 개수입니다. 기본 다국어 평면 밖의 문자는 둘로 셉니다.
+
+@ 0 1 0 07605388b7e80c17110736e7680ba4d3
++ entry .Vacuiscible   모든 형태에서 O(1)로 비어 있는지 검사할 수 있는 값: `Self is Vacuiscible`
+
+% 1 1 0 1c3a2954fb75bbb71bb1d11c65685de8
+
+@ 0 5 0 1e1e63f96e3708ca1a9208463b30ef09
++       비어 있는지 여부만을 `Countable`에서 떼어 낸 것으로, 크기를 구하는 비용이 큰 형태
++       (`List`, `Chain`)도 `nil`에는 게이트 없이 저렴하게 답할 수 있게 합니다. 값이 비어
++       있는지만 알면 되는 연산은 `Countable`이 아니라 `Vacuiscible`을 요구해야 합니다. 모든
++       `Countable`은 `.countable`을 통해 `Vacuiscible`이며, `List`와 `Chain`에는 고유한
++       인스턴스가 있어 게이트된 것보다 우선합니다.
+
+% 2 1 0 1072245cb3b4726511d73c87faa26f8e
+
+% 3 1 0 1a8d6eff997b9b5315b225f6545a75c2
+
+% 0 1 0 05f269bbc6ee4889048099094e5b9313
+
+% 0 1 0 0a57f57867b08e930e257a8f74b67ce0
+
+% 0 1 0 1ed7ee74a5609eca1d1866fc76c499a3
+
+% 1 1 0 1fb7a83c987434a1123c11b0921a228c
+
+% 0 1 0 0cb729766ae573260a115f7052d606d3
+
+% 1 1 0 066f1eb6c70f31781144d4cde7c7cfc0
+
+@ 0 7 0 15f9c8c56f6e59430aeb438a3843caf5
++   entry #nil   값에 요소가 없는지 여부
++   entry .countable   모든 `Countable`은 `Vacuiscible`이며, 자신의 인스턴스를 통해 `nil`에 답함
++       `X is Vacuiscible`에 대한 암시적 탐색은 `Vacuiscible`과 그 부모들의 동반 객체를
++       참조하고 하위 타입의 동반 객체는 결코 참조하지 않으므로, 이것이 없으면 `Countable`의
++       인스턴스를 찾지 못하기 때문에 필요합니다.
++   entry .list   `List`가 비어 있는지 여부, 포인터 검사 한 번. 크기와 달리 게이트 없음
++   entry .chain   `Chain`이 비어 있는지 여부, 첫 셀만 강제함. 크기와 달리 게이트 없음
+
+@ 0 1 0 1bee944c74b9f3d51cf15f73f3107339
++ entry .Applicable   색인이나 키로 읽을 수 있는 값: `Self is Applicable by Operand to Result`
+
+% 1 1 0 1bdc2f64823e9c4c15e1c95176f19ce3
+
+@ 0 6 0 1e41e4c7171f33e11177067eb887399e
++       `Applicable`은 색인의 읽기 쪽입니다. `#contains`는 색인이 유효한지 알려 주고
++       `#access`는 유효한 색인에서 읽습니다. rudiments의 `xs(index)`, `xs.at(index)`,
++       `xs.defines(key)`, `xs.confine(index)`, `xs.pick(index)`가 해석되는 대상이 이것이며,
++       그 읽기가 한정된 서수에서는 항상 성공하고 그 밖의 경우에는 `Optional`인 이유이기도
++       합니다. `access` 자체는 언제나 `contains`나 증명 뒤에서만 호출됩니다. `Operand`는 위치
++       기반 형태에서는 `Ordinal`이고 키 기반 형태에서는 키 타입입니다.
+
+% 2 1 0 0b5310cb9ff690cd0c0dc10e117a745e
+
+% 3 1 0 03bb85ec446cf6141b8cdb4b316492d0
+
+% 0 1 0 1051055c947de84100c8ac71ad59d4ff
+
+% 0 1 0 05517cde37325f791a2a72919be8fe0a
+
+% 0 1 0 08532d3db73736e41743997af45b0f16
+
+% 0 1 0 1241ffdc2a352dd6168cf10cf2976832
+
+% 0 1 0 1378d42d2ecf777d15f99674c4ca32e3
+
+% 0 1 0 095e40ca3f15bd581da1268736d9e303
+
+% 1 1 0 0c6b22d9dcd0a02d17418bc02117fb56
+
+@ 0 4 0 0e3c6eae40f67a44029e9ed8cf18f457
++       인스턴스: 서수로는 동결된 배열과 그 `Sized` 형태, `Sequence`, 표준 라이브러리의
++       `IndexedSeq`, `Text`(`Char` 단위), 키로는 `Map`, `Ledger`, 가변 `HashMap`, 그리고
++       서수로 읽는 `List`는 위치에 도달하려면 머리부터 걸어야 하므로
++       `import dysasymptotics.linearAccess` 뒤에 있습니다.
+
+% 1 1 0 13e5cf15e820111f007992f454067070
+
+% 1 1 0 124bca232a08373c04fe4fb108ca5476
+
+@ 0 15 0 07e393f1720889c0003e28f90939da9f
++   entry #contains   색인이 그 값에 유효한지 여부: 범위 안이거나, 존재하는 키
++   entry #access   이미 유효하다고 알려진 색인의 요소
++       검사하지 않습니다. 유효하지 않은 색인으로 호출하면 예외를 던질 수 있습니다. 먼저 색인을
++       검사하거나 증명하는 rudiments의 `apply`, `at`, `pick`을 거쳐 도달합니다.
++   entry .frozenArray   서수로 읽는 동결된 `Array[e]^{}`, 경계 검사와 검사 없는 읽기로
++   entry .sizedFrozenArray   변수 서수로 읽는 `Sized[length]` 동결된 배열
++       `Sized` 배열에 대한 리터럴 색인은 컴파일 타임에 검사되어 이 인스턴스에 결코 도달하지
++       않습니다. 변수 서수는 여전히 경계 검사를 거치는 `Optional` 읽기입니다.
++   entry .indexedSeq   서수로 읽는 표준 라이브러리의 `IndexedSeq`
++   entry .sequence   서수로 읽는 `Sequence`, 사실상 상수 시간
++   entry .list   머리부터 걸어 서수로 읽는 `List`. `dysasymptotics.linearAccess`가 필요함
++   entry .text   서수로 읽는 `Text`, `Char`(UTF-16 코드 단위)를 줌
++   entry .map   키로 읽는 `Map`, 그 값을 줌
++   entry .ledger   키로 읽는 `Ledger`, 그 값을 줌
++   entry .hashMap   키로 읽는 가변 `HashMap`, 그 값을 줌
+
+@ 0 1 0 1a616da724bfbb910e8f754faa78f402
++ entry .Definable   색인이나 키에서의 쓰기 시 복사 갱신: `Self is Definable by Operand to Result`
+
+% 1 1 0 142af51097d32ec306fb8f43e69a1929
+
+@ 0 3 0 1427ef8e6e7f9e171b5e77446ee38c3e
++       rudiments의 `xs.define(index, value)` 뒤에 있는 `Applicable`의 쓰기 쪽 쌍둥이로, `index`에서
++       읽으면 `value`를 주는 값의 사본입니다. 항상 성공합니다. 범위를 벗어난 서수는 값을
++       그대로 반환하고, 없는 키는 항목을 추가합니다.
+
+% 2 1 0 15c24e314b6d5b8c19581b6dd28af51e
+
+% 3 1 0 13a2023b9e9deabc0b0db342f3526972
+
+% 0 1 0 1f55967e841a567c1da032b42b7b7a82
+
+% 0 1 0 0923fa53ce8698e71b912ec68dcfd6ad
+
+% 0 1 0 02abf72de2fd00bb0be7aff61231917b
+
+% 1 1 0 1db2a0aa9ba7bf2c006fea5ded3bd8c9
+
+@ 0 4 0 00f3d2d1aa0048b11d5446ca4a6ae304
++       `Sequence`, 표준 라이브러리의 `IndexedSeq`, `Map`, `Ledger`에는 게이트 없는 인스턴스가
++       있습니다. `List`의 인스턴스는 접두부를 다시 만들기 때문에 `dysasymptotics.linearAccess`
++       뒤에, 동결된 배열의 인스턴스는 모든 편집이 배열 전체를 복사하기 때문에
++       `dysasymptotics.linearSize` 뒤에 있습니다.
+
+% 0 1 0 01485a04775768a518a4862baa3424e4
+
+% 0 1 0 0a6eacc9f9812c55023d04a86bea2511
+
+@ 0 8 0 01b4fb3bcdfe9ce40b1357fedeff6f7a
++   entry #define   `index`에 `result`가 있는 값
++   entry .sequence   한 위치를 바꾼 `Sequence`. 서수가 범위를 벗어나면 그대로
++   entry .frozenArray   한 위치를 바꾼 새 동결된 배열. `dysasymptotics.linearSize`가 필요함
++       요소에 대한 `ClassTag`가 필요합니다. 사본은 새것이므로 동결하는 데 증명이 필요 없습니다.
++   entry .list   한 위치를 바꾸고 접두부를 다시 만든 `List`. `dysasymptotics.linearAccess`가 필요함
++   entry .indexedSeq   한 위치를 바꾼 표준 라이브러리의 `IndexedSeq`
++   entry .map   키를 값으로 설정한 `Map`, 없으면 추가함
++   entry .ledger   키를 값으로 설정한 `Ledger`. 새 키는 순서의 끝에 놓임
+
+@ 0 1 0 09b1733f577df5e013cddd2c3e19dec0
++ entry .Omissible   색인이나 키에서의 쓰기 시 복사 제거: `Self is Omissible by Operand`
+
+% 1 1 0 109ad659ebde880d12c3bf92853203cf
+
+@ 0 7 0 003364045204c8790862cb7e7a1bf7ab
++       rudiments의 `xs.omit(index)` 뒤에 있는 `define`의 역입니다. 연결 형태와 순차 형태는 이를
++       정직하게 제공할 수 없으므로 별도의 타입클래스입니다. 위치를 제거하면 뒤의 모든 색인이
++       밀리므로 `List`와 `Sequence`에는 인스턴스가 없으며, 그 위에서 `omit`은 컴파일되지
++       않습니다. 동결된 배열은 예외입니다. 어차피 모든 편집이 배열 전체를 복사하므로 슬롯
++       하나를 제거하는 비용이 `define`과 같습니다. 같은 `dysasymptotics.linearSize`로
++       게이트됩니다. 범위를 벗어난 서수나 없는 키는 값을 그대로 반환합니다.
+
+% 2 1 0 192b8e8f56ac0d7d04fcd39a125cb749
+
+% 3 1 0 03d5d2df901069c61ee651b7cc191408
+
+% 0 1 0 02df009b8cf2873d1a4e4512a194500d
+
+% 1 1 0 01ede67bf1b4b89801c6ff1cb56778f4
+
+% 1 1 0 12c2a55abd022c9615989858803446ff
+
+@ 0 4 0 049d1e27814128241c236939b83e915a
++   entry #omit   `index`의 요소를 뺀 값
++   entry .frozenArray   슬롯 하나가 짧아진 새 동결된 배열. `dysasymptotics.linearSize`와 `ClassTag`가 필요함
++   entry .map   키를 뺀 `Map`
++   entry .ledger   키를 빼고 나머지 순서를 유지한 `Ledger`
+
+@ 0 1 0 1ebc03d75389507711d806873ced8b28
++ entry .Terminable   마지막 요소를 읽을 수 있는 값: `Self is Terminable by Operand`
+
+% 1 1 0 17ea37a6f21a29530a86a38cd049dd07
+
+@ 0 4 0 14b98afa9ede53040ef606b906912dde
++       값의 뒤쪽 끝으로, rudiments의 `xs.last`(빈 값에서는 `Unset`을, `& Populated`로 타입이
++       정해진 값에서는 맨 요소를 반환) 뒤에 있습니다. 두 비용이 다르기 때문에 `Truncable`과는
++       별도의 타입클래스입니다. 배열의 마지막 요소는 한 번의 읽기이지만, 그것을 버리는 것은
++       배열을 복사합니다. `last`는 엿보기가 아닌 곳이면 어디서나 게이트됩니다.
+
+% 2 1 0 0781c3b645adfa2904085848a7a0ef8a
+
+% 3 1 0 135bf61a7d38483a19b6b39b51a901ba
+
+% 0 1 0 022d64aa09c2d11b1697422e0549bd52
+
+% 0 1 0 0a7c92c53206b3ff115b10a5892ac91b
+
+% 1 1 0 007ca953fe9d1eae138ccd627871c947
+
+@ 0 4 0 164efab1e722e9311962933231d123d8
++       인스턴스: `Sequence`, 동결된 배열과 그 `Sized` 형태, `Text`(`Char` 단위), 표준
++       라이브러리의 `IndexedSeq`는 O(1)이고, `List`는 끝까지 걸어가므로
++       `dysasymptotics.linearSize` 뒤에, `Chain`은 스트림 전체를 강제하므로
++       `dysasymptotics.unboundedSize` 뒤에 있습니다.
+
+% 0 1 0 0246b2f72ae5a40e1d2c6df7e219bbaf
+
+@ 0 8 0 096464723a11ad681730838c839addbe
++   entry #last   비어 있지 않은 값의 마지막 요소
++   entry .sequence   `Sequence`의 마지막 요소, O(1)
++   entry .frozenArray   동결된 배열의 마지막 슬롯, O(1)
++   entry .sizedFrozenArray   `Sized[length]` 동결된 배열의 마지막 슬롯, 고유한 인스턴스로
++   entry .text   `Text`의 마지막 `Char`
++   entry .indexedSeq   표준 라이브러리 `IndexedSeq`의 마지막 요소
++   entry .list   끝까지 걸어서 얻은 `List`의 마지막 요소. `dysasymptotics.linearSize`가 필요함
++   entry .chain   끝까지 강제해서 얻은 `Chain`의 마지막 요소. `dysasymptotics.unboundedSize`가 필요함
+
+@ 0 1 0 0dd865f278fb29521fe23852c9e9040d
++ entry .Truncable   마지막 요소를 버릴 수 있는 값: `Self is Truncable to Result`
+
+% 1 1 0 1fbd01058c5220321b16840c809e0f4a
+
+@ 0 4 0 006c0e96adb8f3541e830a6cf1c6216b
++       rudiments의 `xs.lead` 뒤에 있는 `last`의 보완으로, 마지막 요소를 뺀 모든 것이므로
++       `lead` 다음에 `last`를 붙이면 값 전체가 됩니다. `Result`는 `Self`가 아니라 평범한
++       타입입니다. 요소를 버리면 값이 비게 될 수 있으며, `& Populated` 브랜드가 살아남아서는 안
++       되기 때문입니다.
+
+% 2 1 0 174271e1b1f712031548881cf4184ed0
+
+% 3 1 0 022339e09c5443961f53818fe34db71f
+
+% 0 1 0 11834529ba72d02e13e9e21ca51ef1bc
+
+% 0 1 0 043bf8b3cc9ae57b16682c1b008f2887
+
+% 1 1 0 1389b6d2508c0b33067bc78db91c5086
+
+@ 0 3 0 1fdb20d4a7cfb74e04b8d937118744b0
++       인스턴스: `Sequence`(분할 상환 O(1)), `Text`, 표준 라이브러리의 `IndexedSeq`는 게이트가
++       없고, `List`와 동결된 배열은 각각 구조 전체를 복사하므로 `dysasymptotics.linearSize`
++       뒤에, `Chain`은 `dysasymptotics.unboundedSize` 뒤에 있습니다.
+
+% 0 1 0 0a14733a9edca07804241eb55245d180
+
+@ 0 8 0 09c53a65c2aeaa6006019970eee8e07d
++   entry #lead   마지막 요소를 뺀 값
++   entry .sequence   마지막 요소를 뺀 `Sequence`, 분할 상환 O(1)
++   entry .text   마지막 `Char`를 뺀 `Text`
++   entry .indexedSeq   마지막 요소를 뺀 표준 라이브러리의 `IndexedSeq`
++   entry .list   마지막 요소를 빼고 척추를 복사한 `List`. `dysasymptotics.linearSize`가 필요함
++   entry .frozenArray   슬롯 하나가 짧아진 새 동결된 배열. `dysasymptotics.linearSize`와 `ClassTag`가 필요함
++       빈 배열을 자르면 빈 배열이 됩니다.
++   entry .chain   마지막 요소를 뺀 `Chain`. `dysasymptotics.unboundedSize`가 필요함

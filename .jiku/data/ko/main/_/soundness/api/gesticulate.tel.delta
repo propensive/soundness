@@ -1,0 +1,118 @@
+jiku 2 language
+
+@ 0 3 0 1ac9bb86b2f7995318062364861802d9
++       **객체**로서 `Media`는 문법을 담습니다. `MediaType`을 구성하는 열거형 `.Group`,
++       `.Subtype`, `.Suffix`, 그리고 `as[MediaType]`, `MediaType.unapply`, `media"…"` 뒤의
++       파서인 `.parse`입니다.
+
+@ 0 8 0 06e6c932e52d14731fe49e961092d47c
++       암시적 스코프에 있으므로, 서비스하거나 첨부하는 평문은 임포트 없이 `text/plain`으로
++       레이블이 붙습니다.
++   entry .nominable   `Nominable`인 것은 무엇이든 이름의 확장자에 따라 `Media`임
++       이름이 있는 것(파일, 경로, 애셋)에 `Extensions.guess`를 통해 이름의 마지막 `.` 뒤
++       텍스트로 추측한 미디어 타입을 부여하는 given입니다. `report.pdf`는 `application/pdf`이고,
++       확장자를 모르거나 확장자가 없는 이름은 `application/octet-stream`입니다.
++   entry .Group   최상위 타입: 정확히 열한 개 중 하나
+
+@ 0 8 0 0d2f79abe162f83613d5952a0c30c477
++         `Example`, `Model`, `Haptics`로, IANA가 등록하는 최상위 타입이며 `Haptics`가 가장
++         최근 것입니다(RFC 9695). `#name`은 미디어 타입에 쓰는 소문자 형태이며, 그룹은 그
++         형태로 표시되고 디버그 표현됩니다(`.showable`, `.inspectable`). 다른 그룹을 가진 텍스트는
++         `MediaType.Error.Reason.InvalidGroup`으로 파싱에 실패합니다.
++     entry .inspectable   그룹을 소문자로 나타내는 디버그 표현: `application`
++     entry .showable   그룹을 미디어 타입에 쓰는 형태로 렌더링함: `application`
++     entry #name   미디어 타입에 쓰는 형태의 소문자 그룹
++   entry .Subtype   하위 타입, 그리고 그것이 속한 네 등록 트리 중 하나
+
+@ 0 9 0 17be3238b960d5090718a274a0619c5c
++         `Standard(value)`는 IANA에 등록된 표준 트리의 하위 타입(`json`, `html`)이고,
++         `Vendor(value)`는 벤더 고유의 `vnd.value`, `Personal(value)`는 개인 고유의
++         `prs.value`, `X(value)`는 예전 실험용 접두사인 `x-value`입니다(`x.value`도 같은
++         것으로 파싱됩니다). 트리는 값의 일부이므로, `Media.Subtype.Vendor(_)`에 대한 매칭은
++         접두사를 검사하지 않고 벤더 타입을 찾습니다. `#name`은 하위 타입을 접두사와 함께
++         렌더링하며, 파서는 각 접두사를 차례로 받아들입니다.
++     entry .showable   하위 타입을 쓰는 형태로 렌더링함: `vnd.api`, `prs.thing`, `x-tar`
++     entry #name   트리의 접두사를 붙인, 미디어 타입에 쓰는 형태의 하위 타입
++   entry .Suffix   구조화 구문 접미사: `+xml`, `+json`, `+zip`, …
+
+@ 0 22 0 093ee60d9973f8c8119514c9bfbb1e71
++         IANA가 등록하는 접미사로, `Xml`, `Json`, `Ber`, `Cbor`, `Der`, `FastInfoset`,
++         `Wbxml`, `Zip`, `Tlv`, `JsonSeq`, `Sqlite3`, `Jwt`, `Gzip`, `CborSeq`, `Zstd`입니다.
++         미디어 타입은 여러 개를 순서대로 가질 수 있습니다(`application/thing+xml+gzip`).
++         `#name`은 미디어 타입에 쓰는 등록된 형태(`json-seq`, `fastinfoset`)이며, 파서는 그
++         형태를 대소문자 구분 없이 다시 읽습니다. 이 목록에 없는 접미사는
++         `MediaType.Error.Reason.InvalidSuffix`로 파싱에 실패합니다.
++     entry .showable   접미사를 미디어 타입에 쓰는 형태로 렌더링함: `JsonSeq`가 아니라 `json-seq`
++     entry #name   `+` 뒤에 쓰는, 등록된 철자의 접미사
++   entry .unsafeParse   `media"…"` 매크로가 이미 검사한 리터럴을 파싱함
++       보간자의 확장을 위한 것으로, 컴파일 타임에 검증된 텍스트를 런타임에 다시 파싱하므로
++       전술 대신 `Unsafe` 토큰을 받습니다. 애플리케이션 코드용이 아닙니다. `as[MediaType]`이나
++       `MediaType.unapply`를 사용하십시오.
++   entry .parse   텍스트를 미디어 타입으로 파싱하며, 잘못된 부분에 대해 `MediaType.Error`를 발생시킴
++       `as[MediaType]`, `MediaType.unapply`, `media"…"` 뒤의 파서입니다. 매개변수를 위해
++       `;`에서(공백을 다듬으며), 그룹을 위해 `/`에서, 접미사를 위해 `+`에서 나눕니다. 그룹은
++       (대소문자 구분 없이) `Media.Group`이어야 하고, 각 접미사는 케밥 케이스 이름에 따른
++       `Media.Suffix`, 각 매개변수는 `key=value`여야 합니다. `Tactic[MediaType.Error]`가
++       필요합니다. `MissingParam`이나 `NotOneSlash` 결함은 중단하는 대신 *발생*되므로, 관대한
++       전술 아래에서는 파싱이 최선의 추측(그룹은 `text`, 매개변수는 버림)으로 계속됩니다.
++       나머지는 중단합니다.
++   entry #mediaType   타입이 `is Media`인 값의 미디어 타입
++       모든 `Media` 인스턴스가 제공하는 확장입니다. `t"hello".mediaType`,
+
+@ 0 8 0 02371e93ce0cc2571078d19ae033d930
++       파트의 본문은 그 파트가 현재 파트인 동안 입력에서 복사 없이 **대여**됩니다. 다음 파트로
++       넘어가기 전에 본문을 읽으십시오(`part.read[Data]`, 또는 스트림이 필요하면
++       `part.body()`). 다음 파트를 강제하면 이 파트에 남아 있던 것을 건너뛰며, 그 뒤로는 빈
++       것으로 읽히기 때문입니다. `Chain`은 메모이즈하므로, `parts.size` 다음에
++       `parts.head.let(_.read[Data])`를 하면 아무것도 읽지 않습니다. 본문은 구분자를 일괄
++       검색하여 찾으므로, 100 KB 바이너리 본문은 입력이 어떻게 청크로 나뉘든 몇 개의 큰
++       영역으로 도착하며, 본문을 여러 조각으로 읽을 수도 있어 각 `body()`는 앞의 것이 멈춘
++       곳에서 이어집니다.
+
+@ 0 3 0 1f56e81c979e59240fcc374340d292f1
++       잘못된 본문은 `.Error.Reason`과 함께 `Multipart.Error`를 발생시킵니다. scintillate의
++       `Acceptable.multipart`는 요청의 `Content-Type`에서 경계를 읽고, 이것으로 요청 본문을
++       파싱합니다.
+
+@ 0 16 0 02f0dcc386ca6d401d060c35c42b4601
++   entry .Disposition   파트를 표시하는 방식: `Inline`, `Attachment`, `FormData`
++       파트의 `Content-Disposition` 헤더의 토큰입니다. 폼 업로드의 파트는 `FormData`이고,
++       `Inline`과 `Attachment`는 메시지 파트의 표시 방식입니다. 이 밖의 토큰은
++       `Multipart.Error.Reason.BadDisposition`으로 파싱에 실패합니다.
++   entry .parse   임의의 바이트 소스에서 멀티파트 본문을 파싱하며, 각 파트에 도달할 때마다 대여함
++       `Multipart.parse(input)`은 `is Streamable by Data over Credit`인 모든 값(`Chain[Data]`,
++       요청 본문, 파일)을 받아 첫 줄(`--boundary`)에서 경계를 읽으므로, 경계를 미리 알 필요가
++       없습니다. `Content-Type` 헤더에서 경계를 얻은 호출자는 이를 두 번째 매개변수
++       `boundary`로 넘깁니다. 그러면 첫 구분자를 검색하므로 그 앞의 프리앰블은 건너뛰며, 그
++       경계로 구분되지 않는 본문은 `NoBoundary(boundary)`를 발생시킵니다.
++       `Tactic[Multipart.Error]`가 필요하며, 결과가 이를 보관합니다(파트의 본문은 도중에 끊긴
++       읽기를 이를 통해 발생시킵니다). 처음 잘못된 바이트에서 `Multipart.Error`를
++       발생시킵니다. 있어야 할 경계나 줄 끝이 없으면 `Expected(char)`, 읽을 수 없는
++       `Content-Disposition`이면 `BadDisposition`입니다. 헤더는 ASCII로 읽으며,
++       `Content-Disposition`이 없는 파트는 이름 없는 `FormData`입니다.
+
+@ 0 5 0 0db20b645548762207c3ed439ac66514
++         오류 `↯/s.81.2`: _multipart data could not be read because `reason`_.
++         `Multipart.parse`가 결함에 도달할 때 `Tactic[Multipart.Error]`를 통해 발생시키며,
++         파트는 지연 방식으로 읽히므로 그 시점은 호출할 때가 아니라 나중의 파트를 강제할 때일
++         수 있습니다. `.Reason`의 번호는 오류의 하위 번호입니다(937.1부터 937.7까지).
++     entry .Reason   멀티파트 본문을 읽을 수 없었던 이유
+
+@ 0 1 0 07e73a4935603b04152d611a9c615926
++           row  `MediaType`  4  _the media type is invalid_  `Content-Type`이 `boundary`가 있는 `multipart/form-data`가 아닌 요청에 대해 scintillate의 `Acceptable.multipart`가 발생시킴
+
+@ 0 1 0 0f394d2d4ce4fea11b0457a9e5c9a8cd
++           row  `NoBoundary(boundary)`  7  _the boundary `boundary` which was declared does not delimit the body_  `parse`에 경계를 넘긴 경우에만 발생함
+
+@ 0 11 0 1587775f08303a2a0558f76eb56474aa
++       entry #number   사유의 번호, `1`부터 `7`까지, 오류의 하위 번호
++     entry .communicable   각 사유를 그 메시지로 렌더링함
++     entry #reason   본문을 읽을 수 없었던 이유
++   entry #parts   지연 체인으로 나타낸, 순서대로의 파트
++       각 파트는 체인이 강제될 때 파싱되며, 파트의 다음 파트를 강제하면 그 파트의 본문을
++       건너뛰고 닫습니다. 체인은 메모이즈하므로 여러 번 순회할 수 있지만, 본문은 그 파트가
++       가장 최근에 강제된 파트인 동안에만 읽을 수 있습니다.
++   entry #at   필드 이름을 가진 파트, 또는 `Unset`
++       `upload.at(t"avatar")`는 `Content-Disposition`이 그 필드를 가리키는 첫 파트를
++       찾습니다. 찾는 과정에서 그 파트까지의 모든 파트를 강제하므로, 그 앞 파트들의 본문은
++       닫힙니다.

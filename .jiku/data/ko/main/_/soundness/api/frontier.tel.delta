@@ -1,0 +1,31 @@
+jiku 2 language
+
+@ 0 13 0 07bf53af54ef7dfb058d0d7f6911fe89
++   entry .explainMissingContext   실패한 암묵적 탐색을 후보들과 클래스패스 제안들의 트리로 설명함
++       `@scala.annotation.internal.diagnostic`이 붙은 `[any] => any` 타입의
++       `transparent inline given`이므로, 모든 암묵적 탐색의 후보가 됩니다. 시도되면 자신을 뺀
++       채 탐색을 반복합니다. 탐색이 성공하면 포괄 given은 실패하여, 컴파일러가 타입
++       변수가 아직 열린 상태로 인스턴스를 직접 고르게 합니다. 탐색이 실패하면 표현된
++       `Diagnostic` 트리와 함께 중단하며, 다른 어떤 후보도 성공하지 않으면 컴파일러가 이를
++       오류로 보고합니다. case 클래스에 그런 필드가 없을 때 렌즈의 given이 그러하듯,
++       `@scala.annotation.internal.diagnostic`이 붙은 다른 given의 설명과 함께 탐색이
++       실패하는 경우, 포괄 given은 그 설명과 함께 중단하며 트리를 그리지 않습니다.
++       대상이 `NotGiven[X]`이면 자명하게 성공하므로, 컴파일러의 후보별 부정이 이를 실패로 바꾸고
++       `NotGiven` 자신의 인스턴스가 결정하게 되어, `NotGiven[X]`는 정확히 `X`가 없을 때
++       성립합니다.
+
+@ 0 7 0 1b0960efde2b2c321c235d3887d5f90b
++   entry .render   진단 트리를 표제 아래에 ANSI 색상 텍스트로, 최대 줄 수까지 표현함
++       루트는 _■ resolving T_ 줄을 제공하는 `Resolving` 노드여야 하며, 그 밖의 노드는
++       그런 노드 하나로 감쌉니다. `headline`의 기본값은 _contextual value not found_이고,
++       `limit`의 기본값은 100입니다. 트리는 최대 그만큼의 줄까지 쓰이며, 생략된 줄이 있으면 그
++       뒤에 _… n more_가 붙습니다. 이미 쓴 것과 동일한 잎이 아닌 하위 트리는 첫 줄만 쓰고
++       _as above_라는 레이블을 붙입니다. 그렇지 않으면 큰 스코프에서의 설명이 수천 줄에 이를 수
++       있기 때문입니다.
+
+@ 0 5 0 12945470fc64eb0300d17119ca9757c3
++   entry .markup   진단 트리를 의미 마크업으로 표현함: `.render`가 쓰는 텍스트에서 색상을 빼고 구조를 표시한 것
++       `delicious.Markup`이 읽는 방식대로, 트리 전체를 `tree` 표지가 감싸고, 각 노드의 줄과
++       그 자식들의 줄을 `node` 표지가 감쌉니다. 표지를 벗겨 내면 같은 텍스트이므로, 일반
++       텍스트를 읽는 쪽은 잃는 것이 없습니다. 설명하는 매크로는 컴파일러가
++       `-Zsemantic-diagnostics`로 실행될 때 이것을 씁니다.

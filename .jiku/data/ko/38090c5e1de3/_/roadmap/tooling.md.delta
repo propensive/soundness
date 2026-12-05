@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 9 0 1bd7a6beb6e17d6e0b0e8c51346922a0
++ 실행 중인 애플리케이션의 디버깅은 남의 집에 얹혀사는 느낌이 아니라 네이티브처럼 느껴져야
++ 합니다: Debug Adapter Protocol 서버를 통한 중단점, 단계 실행, 값 살펴보기가 있고, 살펴본 값은 그
++ Soundness 타입으로 출력됩니다. `core-5`가 트레이스에 적용하는 Java 인코딩 금지 규율을 실시간
++ 상태에 적용하는 것입니다. vivisection이 그 서버입니다: `vivisection.DapServer`는 요청
++ 집합(launch, attach, breakpoints, threads, stack traces, scopes, variables, evaluate,
++ stepping)을 처리하고, 그 스위트의 `DapClient`는 일반 실행에서 실시간 디버기를 중단점, `next`
++ 단계, 값 살펴보기로 구동하며, 각 지역 변수는 그 `Inspectable` 인스턴스를 통해 출력되고 객체
++ 스냅샷은 JVM 클래스 이름이 아니라 단순 이름과 식별자로 표시됩니다. 주제 문서는
++ `doc/soundness/modules/debugging.md`입니다.

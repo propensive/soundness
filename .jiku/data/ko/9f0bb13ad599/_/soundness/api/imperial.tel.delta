@@ -1,0 +1,55 @@
+jiku 2 language
+
+@ 0 5 0 12f616587e1d40261eaad5c40b24f46b
++     레이아웃은 쓰기 대상인지도 알려 줍니다. `readOnly`는 `/boot`, `/efi`, `/sys`, `/usr`와
++     그 아래의 모든 것, 그리고 `/proc` 아래의 프로세스별 디렉터리에 대해 `true`입니다. XDG
++     Base Directory 명세가 사용자에게 옮길 수 있게 허용하는 다섯 `Home` 레이아웃은 그
++     변수를 따릅니다. `Home.Config`는 `XDG_CONFIG_HOME`이 절대 경로로 설정되어 있으면 그
++     경로이고, 그렇지 않으면 `$HOME/.config`입니다.
+
+@ 0 25 0 00cbd246801ef52a1510286dae4d794c
++         레이아웃의 `BaseLayout.Dir`은 중첩된 레이아웃에 컨텍스트 값으로 전달되며, 이것이
++         중첩된 객체가 자신이 놓인 디렉터리를 아는 방법입니다. 세그먼트는 가장 안쪽 것부터
++         저장됩니다.
++     entry #home   경로가 사용자의 홈 디렉터리에 대한 상대 경로인지 여부
++     entry #path   경로의 세그먼트, 가장 안쪽 것부터
++     entry #/   이름으로 지정한 자식의 디렉터리
++     entry #render   홈 디렉터리의 경로가 주어졌을 때의 절대 경로, 텍스트로
++         홈 상대 경로가 아니고 세그먼트가 없는 `Dir`은 `/`로 렌더링됩니다.
++   entry #readOnly   관례상 프로그램이 쓰지 않는 디렉터리인지 여부
++       `/boot`, `/efi`, `/sys`, `/usr`와 그 아래의 모든 것, 그리고 `/proc`의 디렉터리에
++       대해 `true`이고, `Home` 아래의 모든 레이아웃에 대해 `false`입니다.
++   entry #Topic   이 노드부터 루트까지의 디렉터리 이름, 튜플 타입으로
++   entry #absolutePath   레이아웃의 절대 경로, 텍스트로
++       `Environment`와 `System`이 필요합니다. `#variable`을 지정하는 레이아웃은 그 변수의
++       값이 절대 경로이면 그 값입니다. 그렇지 않으면 `Home` 아래의 레이아웃은 `HOME` 환경
++       변수를 끝의 `/` 없이 읽으며, 설정되어 있지 않으면 `Environment.Error`를
++       발생시킵니다.
++   entry #variable   레이아웃을 옮기는 환경 변수, 있는 경우
++   entry #relocation   `#variable`이 레이아웃을 두는 곳: 절대 경로로 설정되어 있으면 그 값
++   entry #dir   이 레이아웃의 `BaseLayout.Dir`, 그 안에 중첩된 레이아웃에 주어짐
++   entry #apply   호출자가 선택한 경로 타입으로 나타낸 레이아웃의 절대 경로
++       `layout[Path on Linux]()`는 `#absolutePath`로부터 `Instantiable across Paths from
++       Text`인 어떤 타입의 값이든 만듭니다. `Environment`와 `System`이 필요하며,
++       `Environment.Error`(`HOME`이 설정되지 않은 `Home` 레이아웃의 경우)와
++       `Property.Error`를 발생시킵니다.
+
+@ 0 5 0 01aa2e748611aecf137de178c7d6d652
++       `Cache`, `Config`, `Local.Bin`, `Local.Share`, `Local.State`는 XDG Base Directory
++       명세가 사용자에게 옮길 수 있게 허용하는 디렉터리이며, 각각은 해당 변수가 절대 경로로
++       설정되어 있으면 그 변수가 가리키는 곳에 있습니다. `Home.Config`는
++       `$XDG_CONFIG_HOME`이고, 그렇지 않으면 `$HOME/.config`입니다. 명세가 요구하는 대로
++       상대 경로나 빈 값은 무시됩니다. 다른 레이아웃은 고정되어 있습니다.
+
+@ 0 3 0 11d0e7a0fc4ed11505d86722fbaebfdd
++   entry .Cache   사용자의 캐시 디렉터리, `$XDG_CACHE_HOME` 또는 `~/.cache`
++   entry .Config   사용자의 설정 디렉터리, `$XDG_CONFIG_HOME` 또는 `~/.config`
++   entry .Local   사용자의 로컬 설치 접두 경로, `~/.local`
+
+@ 0 6 0 12bb298788522c6106cc24f983f11dce
++         `/usr`에 대응하는 사용자별 디렉터리로, 사용자 자신의 프로그램, 라이브러리, 데이터,
++         상태를 담습니다.
++     entry .Bin   사용자 자신의 실행 파일, `$XDG_BIN_HOME` 또는 `~/.local/bin`
++     entry .Lib   사용자 자신의 라이브러리, `~/.local/lib`
++     entry .Share   사용자 자신의 애플리케이션 데이터, `$XDG_DATA_HOME` 또는 `~/.local/share`
++     entry .State   사용자의 애플리케이션 상태, `$XDG_STATE_HOME` 또는 `~/.local/state`

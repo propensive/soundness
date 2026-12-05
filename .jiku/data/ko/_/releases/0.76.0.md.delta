@@ -1,0 +1,84 @@
+jiku 2 language
+
+% 0 1 0 15e6138b4d17655c05cb116ac5bc40be
+
+@ 0 1 0 0c317f1bccbd5c540db4dc02e817c466
++ 2026년 11월 15일에 릴리스되었으며, 0.75.0 이후 32개의 풀 리퀘스트가 포함되었습니다. 코드를 수정해야 하는 변경 사항은 [마이그레이션 노트](https://github.com/propensive/soundness/blob/main/etc/migration/0.76.0.md)에 나열되어 있습니다.
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## 일반
+
+@ 0 14 0 1e952956f9127589088cf132bee1df78
++ - 오류는 Soundness가 Proscala, TEL, XEK와 공유하는 체계인 볼트 코드로 식별됩니다. `↯/s.100.2.3`은 라이브러리 100의 두 번째 오류의 세 번째 변형입니다. `fulminate.Bolt`가 볼트 코드를 읽고 쓰며, [오류 페이지](../errors/modules.md)는 볼트 코드로 번호가 매겨집니다. ([#2493](https://github.com/propensive/soundness/pull/2493))
++ - 의미보다 많은 것을 주장하던 이름들은 그 소유자 안에 중첩됩니다. `TableCell`, `CompileEvent`, `AcpAgent`는 그 개념의 객체 안으로 옮겨지고, `Frame`, `Pane`, `Image` 같은 한 단어 이름은 특정 소유자 아래로 옮겨지며, 더 이상 두 라이브러리가 같은 이름을 내보내지 않습니다. ([#2484](https://github.com/propensive/soundness/pull/2484))
++ - Soundness는 1.1.1의 인라이너 회귀를 고친 Proscala 1.1.3으로 빌드되므로, 그에 대한 우회책이 사라졌습니다. ([#2494](https://github.com/propensive/soundness/pull/2494))
++ - Soundness는 TASTy로부터 다시 컴파일하는 과정의 결함 세 가지를 고친 Proscala 1.1.4로 빌드되므로, 그에 대한 우회책이 사라졌습니다. ([#2505](https://github.com/propensive/soundness/pull/2505))
++ - 문서, 테스트, 벤치마크의 모든 예는 새로운 [예시 표준](../standards/examples.md)에 따라 셰익스피어에서 가져옵니다. ([#2483](https://github.com/propensive/soundness/pull/2483))
++ - 모든 [튜토리얼](../soundness/modules/overview.md)을 명확하게 다시 썼으며, 각 예제 아래에 그 출력을, 실패하는 예제에는 컴파일러 자신의 메시지를 보여 주고, 용어집을 갖추었습니다. ([#2467](https://github.com/propensive/soundness/pull/2467))
++ - 문서가 프랑스어로 번역되었습니다. ([#2496](https://github.com/propensive/soundness/pull/2496))
++ - 문서의 표는 약 600개의 Fuel 표로 작성되며, 각각 소스와 대조하여 검사됩니다. ([#2439](https://github.com/propensive/soundness/pull/2439))
++ - 달력, 해시, 백엔드처럼 여러 선택지에 따라 보여 주는 코드는 선택지마다 탭이 있는 하나의 블록입니다. ([#2441](https://github.com/propensive/soundness/pull/2441))
++ - API 오버레이는 Fuel로 컴파일되며, Fuel은 오버레이가 문서화하는 모든 컴포넌트를 검사합니다. 여기에는 WASI, OAuth 서버, 폼 컴포넌트도 포함됩니다. ([#2430](https://github.com/propensive/soundness/pull/2430))
++ - 튜토리얼, 표준, 로드맵, 오류 페이지, 마이그레이션 노트는 Fuel로 컴파일되며, Fuel은 이전에 그 안에서 433개의 오류를 보고했고 이후에는 8개를 보고했습니다. ([#2431](https://github.com/propensive/soundness/pull/2431))
++ - [파생](../soundness/modules/derivation.md) 튜토리얼은 규칙의 컬렉션 연산을 다시 인라인 본문 안에 직접 씁니다. ([#2433](https://github.com/propensive/soundness/pull/2433))
++ - 일곱 가지 실패가 고쳐졌습니다. 텍스트 측정, CBOR 진단 표기, `Catalog#apply`, 언어 서버 시작, `Introspect.syntax`, OpenAPI 기본 URL, APK에 관한 컴파일러 메시지에서의 실패입니다. ([#2486](https://github.com/propensive/soundness/pull/2486))
++ - `make test`와 `make bench`는 Mill의 병렬성을 제한하므로, 16 GB 기기에서 가장 큰 테스트 모듈을 빌드하다가 더 이상 메모리가 부족해지지 않습니다. ([#2470](https://github.com/propensive/soundness/pull/2470))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## 코어
+
+@ 0 9 0 1b7c73854f61347f0593941402fb498a
++ - `deferRecover`, `deferMitigate`, `deferHandle`, `deferAccrue`는 `recover`와 그 형제들이 컴파일되지 않던 `inline def`의 본문 안에서 [오류](../soundness/modules/errors.md)를 처리합니다. ([#2440](https://github.com/propensive/soundness/pull/2440))
++ - `join`, `cut`, `to[List]`처럼 컨텍스트 인스턴스가 필요한 연산이 평범한 `def`에서처럼 `inline def` 본문 안에서도 작동하므로, [파생](../soundness/modules/derivation.md) 규칙이 이를 직접 쓸 수 있습니다. ([#2432](https://github.com/propensive/soundness/pull/2432))
++ - 메서드의 반복 매개변수는 `Gatherable` 인스턴스를 통해 `Seq`가 아니라 `List`로 받습니다. ([#2443](https://github.com/propensive/soundness/pull/2443))
++ - `sequence`, `traverse`, `compact`, `entire`는 모든 Soundness [컬렉션](../soundness/modules/collections.md)에서 작동하며, 같은 종류의 컬렉션을 돌려줍니다. ([#2442](https://github.com/propensive/soundness/pull/2442))
++ - [스택 트레이스](../soundness/modules/stack-traces.md)는 하나의 표지 표로부터, 컴파일러가 만들어 내는 모든 이름을 디맹글링합니다. ([#2442](https://github.com/propensive/soundness/pull/2442))
++ - Adversaria는 [애너테이션](../soundness/modules/annotations.md)을 쓰인 그대로 스플라이스하므로, 인자를 다시 구성할 수 없던 애너테이션이 더 이상 누락되지 않습니다. ([#2487](https://github.com/propensive/soundness/pull/2487))
++ - [UUID](../soundness/modules/uuid.md)는 `uuid"…"` 리터럴에서나 `Uuid.parse`에서나 똑같이 정규 형식인 8-4-4-4-12 형식이어야 합니다. ([#2486](https://github.com/propensive/soundness/pull/2486))
++ - `strictLinefeedsLineSeparation`은 줄 바꿈 문자에서 줄을 끝내고 캐리지 리턴은 텍스트로 유지합니다. ([#2486](https://github.com/propensive/soundness/pull/2486))
++ - `entire`, `border`, `dotted`, ISO 8859-1 문자 집합과 코드 페이지, 지수 보정은 `import soundness.*`를 통해 내보내집니다. ([#2486](https://github.com/propensive/soundness/pull/2486))
+
+@ 0 1 0 034acbb803f9ae4110423ae5f2ece6b6
++ ## CLI와 시스템
+
+@ 0 2 0 14ab3b494146357314c9ab694c701abc
++ - `path.mapped`는 JVM과 Scala Native에서 파일 전체를 읽기 전용으로 매핑하고, 캡처 검사로 블록 안에 갇힌 제로 카피 뷰를 빌려줍니다. ([#2474](https://github.com/propensive/soundness/pull/2474))
++ - `path.own`은 [파일](../soundness/modules/filesystem.md) 이름의 배타적 소유권을 가져가 그 불변 버전들을 원자적으로 게시하며, `path.published`는 잠금을 전혀 잡지 않고 현재 버전을 읽습니다. ([#2476](https://github.com/propensive/soundness/pull/2476))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## 데이터
+
+@ 0 10 0 1fe0a693aae1d05c0ba60fa05d1e6958
++ - [TEL](../soundness/modules/tel.md)의 임의 접근 인코딩인 RaTEL은 하나의 이미지로 쓰이고 메모리 매핑된 파일에서 제자리로 읽히므로, 한 프로세스가 문서를 게시하면 다른 프로세스들은 나머지를 디코딩하지 않고 그 레코드를 조회할 수 있습니다. ([#2489](https://github.com/propensive/soundness/pull/2489))
++ - `Ratel.Provider`는 레코드마다 case 클래스를 둘 필요 없이, 스키마에 따라 RaTEL 이미지의 레코드에 타입을 부여합니다. ([#2490](https://github.com/propensive/soundness/pull/2490))
++ - RaTEL 테이블은 렌즈가 갱신 대상을 지정하듯, 할당으로 끝나는 경로를 가진 보조 인덱스로 검색됩니다. ([#2494](https://github.com/propensive/soundness/pull/2494))
++ - 스키마의 스키마인 `tels`가 2.1.0으로 올라가, 스키마가 RaTEL에 필요한 저장 레이아웃, 곧 스칼라의 `width`와 `intern`, 필드의 `index` 경로를 선언할 수 있습니다. ([#2477](https://github.com/propensive/soundness/pull/2477))
++ - [레코드](../soundness/modules/records.md)의 명세는 컨텍스트 안에서 읽을 수 있으며, 그 레코드의 모든 멤버가 그 컨텍스트를 요청합니다. `Ratel.Provider`는 이를 바탕으로 다시 만들어졌습니다. ([#2491](https://github.com/propensive/soundness/pull/2491))
++ - 들여쓰기 뒤에 `!`로 시작하는 TEL 줄은 그 `!`를 유지합니다. ([#2497](https://github.com/propensive/soundness/pull/2497))
++ - 코덱 [파생](../soundness/modules/derivation.md)은 전개될 때 애너테이션을 해석하고 상수를 한 번만 계산하므로, 컴파일이 3분의 1 빨라지고 각 필드에 대해 생성되는 코드가 훨씬 작아집니다. ([#2475](https://github.com/propensive/soundness/pull/2475))
++ - [기수 인코딩](../soundness/modules/base-encoding.md)이 바로잡혔습니다. uuencoding은 64개의 문자를 모두 갖추고, 8진법은 더 이상 `=`를 디코딩하지 않으며, Crockford의 Base32는 `l`을 1로 읽습니다. ([#2486](https://github.com/propensive/soundness/pull/2486))
++ - 다른 청크 바로 뒤에 오는 [diff](../soundness/modules/diffing.md) 청크가 직렬화될 때 올바른 줄 번호를 얻습니다. ([#2486](https://github.com/propensive/soundness/pull/2486))
++ - `lowerDottedRedesignation`과 `lowerSlashedRedesignation`은 [CSV](../soundness/modules/csv.md) 열 헤더에 이름이 약속하는 대로의 이름을 붙입니다. ([#2439](https://github.com/propensive/soundness/pull/2439))
+
+@ 0 1 0 054b0dfa99aa4b250eea7e68995a6f6d
++ ## 테스트
+
+@ 0 2 0 027422e90da61ec60fe286523f4bfdc8
++ - 실패한 단언은 사후에 스위트 자신의 TASTy로부터 진단되며, 실패한 값에 대해 평가한 중간 값들의 트리로 표시됩니다. ([#2485](https://github.com/propensive/soundness/pull/2485))
++ - Probably는 클래스패스에 이미 있는 TASTy로부터 모든 메서드와 분기에 프로브를 넣어 클래스를 다시 컴파일함으로써, 어떤 [테스트](../soundness/modules/testing.md)가 어떤 코드에 닿는지 기록합니다. ([#2488](https://github.com/propensive/soundness/pull/2488))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## 도구
+
+@ 0 3 0 077dc85a0de212e012ea8e827b5b5c71
++ - 새 라이브러리인 Abscission은 클래스패스를 TASTy로부터 다시 컴파일하여 진입점이 닿는 것만으로 축소하고, 더 작은 실행 가능한 JAR를 만듭니다. ([#2495](https://github.com/propensive/soundness/pull/2495))
++ - [컴파일러](../soundness/modules/compiler.md)가 제안하는 각 자동 완성은 소유자로 한정된 이름을 담고 있으므로, REPL이 문서에서 이를 조회할 수 있습니다. ([#2469](https://github.com/propensive/soundness/pull/2469))
++ - [Git](../soundness/modules/git.md) 저장소에서 Octogenarian의 `restore --staged`가 간헐적으로 실패하던 문제가 고쳐졌습니다. ([#2494](https://github.com/propensive/soundness/pull/2494))
+
+@ 0 1 0 099806cd5fa802f10055c6483b64678d
++ ## 웹
+
+@ 0 3 0 16324c5c04d2dbe71ea5a50cafdc9cc6
++ - 스트림의 [미디어 타입](../soundness/modules/media-types.md)은 `case Media["image/png"](png)`처럼 패턴 매칭으로 감지되며, 각 감지의 확실성이 그 타입에 담깁니다. ([#2468](https://github.com/propensive/soundness/pull/2468))
++ - FastInfoset 접미사는 IANA가 등록한 대로 `fastinfoset`으로 씁니다. ([#2486](https://github.com/propensive/soundness/pull/2486))
++ - Savagery의 `lineUp`, `lineDown`, `lineLeft`, `lineRight`는 [SVG](../soundness/modules/svg.md) 경로에서 이름이 가리키는 방향으로 나아갑니다. ([#2486](https://github.com/propensive/soundness/pull/2486))

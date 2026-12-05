@@ -1,0 +1,64 @@
+jiku 2 language
+
+@ 0 1 0 0cba0be7db181e791e642a2b724ac49a
++ # 길이는 넓이가 아니다
+
+@ 0 3 0 00a3008ae6268fdd087f28e1540d430a
++ 같은 차원의 두 물리량이라도 서로 다른 거듭제곱이면 다른 것입니다. 길이와 넓이의 비교는
++ 거부되며, 그 거부는 실수 그 자체를 말하는 문장으로 표현됩니다.
+
+% 2 1 0 090a3ca8434793400f5905bbe2695d03
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 1 1 0 1fd89d0a41d68ae00a7c626c69803bc1
+
+@ 0 1 0 041da816526f52351b684e2655f5643e
++   label 넓이와 비교한 길이
+
+% 0 1 0 1477c34ff41c7c99183443e1d3238ae1
+
+% 1 1 0 0960c596329e4eb20a0b442aaa85c43a
+
+% 0 1 0 17b894c710d0c1a318e4a2d5f8217d45
+
+% 1 1 0 1c40dc56cd7a80f1121b55924afdc6c2
+
+@ 0 2 0 1672ae7a5bede62f1404b6f9b8dba57c
++   label 넓이와 비교한 넓이
++   highlight 7*Metre*Metre  둘 다 제곱미터
+
+% 1 1 0 0ee6eb9d938e958b03bb073b0c7de1b6
+
+% 0 1 0 1493761493d8b4f70868bedca9a45edd
+
+% 1 1 0 0e2f8eab1b9cf4d70c6d1bf6a843d90b
+
+@ 0 2 0 06613a6382254e750f170d8510aae9db
++   label 변환되는 서로 다른 단위
++   highlight 60*Foot*Foot  제곱피트 대 제곱미터
+
+% 1 1 0 06f49e9f4fd3eb0206bef8a6b00d329c
+
+% 0 1 0 09a987b698c642300b558cbf557e4a4f
+
+% 1 1 0 0c3b1a81a722f98209823dbea9e1d3ec
+
+% 1 1 0 136d267ff733a60e0f6246170d49df5f
+
+% 2 1 0 1525a46c87e9e0571e7d21b8e7c42b7a
+
+% 0 1 0 08a86cbdc9b8cb0109ed8ce5b435ce67
+
+% 1 1 0 0cd6459499a6bd5203d659b3bcc1b6aa
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 0 1 0 14d9f126b72791da0d5b138c5b94abe2
+
+% 1 1 0 1fc7b0118defbab914c87a1ad98ac37c
+
+@ 0 3 0 1c85c7dd4cff85e818f1b9cfad7bda2f
++ [비교](../../soundness/modules/quantities.md#comparing)에서 비교할 때 단위가 어떻게 변환되는지를,
++ [표현력 있는 오류](../../philosophy/expressive-errors.md)에서 메시지를 그렇게 표현하는 이유를
++ 설명합니다.

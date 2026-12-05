@@ -1,0 +1,54 @@
+jiku 2 language
+
+@ 0 1 0 19f0031493750d2608d590eb79a51fac
++ # 값으로 읽는 파일
+
+@ 0 3 0 0a6b143eaa4aee71191087713e13ce27
++ 경로, JSON 문서, case 클래스는 세 라이브러리에서 옵니다. 파일은 텍스트로 읽을 때와 같은 `read`로
++ JSON으로 읽고, 그 JSON은 무엇이든 디코딩하는 `as`로 디코딩하므로, 파일이 한 줄 만에 값이 됩니다.
+
+% 0 1 0 12705ff5e291290d17fbc8389d59ef4a
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 1 1 0 1fd89d0a41d68ae00a7c626c69803bc1
+
+@ 0 2 0 161106870f814f6b1f17de647d30c16b
++   label JSON으로서의 파일
++   highlight read[Json]  읽으면서 파싱됨
+
+% 1 1 0 06955152eb7abae61469f1e0874e9854
+
+% 2 1 0 02d6b8bbe180a10911bf3908d6f9f3a0
+
+% 3 1 0 0e4a8b6fa921b7231022fc373e444bb6
+
+% 5 1 0 114488a8738deb310049522654bf20bc
+
+% 0 1 0 1926bc6c4f5a3efc0c1a0ae97359d724
+
+% 1 1 0 1ffadc4e2407b5f5192573068f22401e
+
+@ 0 2 0 03bc984a2de114610e9618c71ccde3e7
++   label 희곡으로서의 JSON
++   highlight as[Play]  필드별로 디코딩됨
+
+% 1 1 0 01dfc1bea1cf23421351d54224d51a28
+
+% 2 1 0 0a9e603c0dfcc0ab0b3190e38ad51caf
+
+% 3 1 0 1c628480fca43c69151318ad3ee4126b
+
+% 5 1 0 110e3c2acbeccefe089ba04b474433ce
+
+% 0 1 0 01582f917b94768c02cd11754ec1319e
+
+% 0 1 0 18eafb32caed3dd50f976e787bd035ca
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 4 0 144e636294ff832719ca813c50671f4e
++ 이 예제는 읽을 파일이 없으므로 컴파일만 하고 실행하지는 않습니다.
++ [읽기와 쓰기](../../soundness/modules/filesystem.md#reading-and-writing)에 `read`가 있고,
++ [JSON](../../soundness/modules/json.md)에 형식이, [조합성](../../philosophy/composability.md)에
++ 이들이 만나는 이유가 있습니다.

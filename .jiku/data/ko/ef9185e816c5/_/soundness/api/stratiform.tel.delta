@@ -1,0 +1,154 @@
+jiku 2 language
+
+@ 0 4 0 06bfb3df7c62ba2607ff2e46b4a75db1
++ entry .TelRevision   편집 로그인 `Tel.Revision`을 담는 트레이트
++   detail
++       `object Tel extends TelRevision`이므로, `Revision`에는 컴패니언을 통해 `Tel.Revision`으로
++       닿습니다.
+
+@ 0 1 0 1509c0b4edc0521e140773335e9e6a24
++   entry #Revision   한 번에 연산 하나씩 문서에 적용되는, 합성 가능한 편집 로그
+
+@ 0 9 0 0f5f6058789e15c31fc20fd869be037c
++         `Revision`은 `Mutation.Op`의 순서 있는 시퀀스입니다. 리비전은 `#++`로 합성되며,
++         `revision(tel)`이나 `Tel#edited` 확장으로 `Tel`에 적용됩니다. 포인터는 적용 시점에
++         해석되므로, 시퀀스의 각 연산은 앞선 연산들이 만든 문서를 가리킵니다. 편집 DSL은
++         `Tel.Pointer`에서 `.at`으로 시작하며, 그 `.Cursor`에는 연산마다 메서드가 하나씩 있고,
++         삽입이나 교체에 필요한 컴파운드는 `.compound`나 `.construct`로 만듭니다. 모든 연산은
++         자신이 지칭하지 않는 표현(주석, 빈 줄, 레이아웃, 관련 없는 자식)을 보존하므로,
++         프로그램이 편집한 설정 파일은 작성자가 쓴 그대로, 값 하나만 바뀐 채 돌아옵니다.
+
+@ 0 1 0 05dff70ef02c8bae02867bc8383dc2aa
++ entry .TelMutation   §22.2의 편집 연산인 `Tel.Mutation`을 담는 트레이트
+
+% 1 1 0 0ebc21e4c5ef6314061c5c48731570de
+
+@ 0 2 0 1cec67b5515628bf1c92261ab21dd98a
++       `object Tel extends TelMutation`이므로, `Mutation`에는 컴패니언을 통해 `Tel.Mutation`으로
++       닿습니다.
+
+@ 0 1 0 011854171f69420718747641930de1a5
++   entry #Mutation   §22.2의 표현을 보존하는 기본 편집 연산들과 그 인터프리터
+
+% 1 1 0 09c5c7c6edcea57318feece1ac127ec6
+
+@ 0 5 0 03a6563a211c058e091aac26e9fa266a
++         각 `.Op`는 `Tel.Pointer`로 지정되는 국소적 재작성입니다. 주변의 아톰, 주석, 빈 줄, 관련
++         없는 자식은 구성상 건드려지지 않으며, 이것이 프로그램이 사람이 쓴 파일의 값 하나를
++         바꾸고 온전하게 다시 쓸 수 있게 합니다. `Mutation(tel, op)`는 연산 하나를,
++         `Mutation(tel, ops)`는 목록을 순서대로 적용해 새 `Tel`을 반환합니다. `Revision`은 같은
++         연산들에 대한 합성 가능한 DSL입니다.
+
+% 2 1 0 15dcab498a62d6ab04dca2c09c057ef6
+
+% 3 1 0 0f61f475068ada7a1a25f8e43bbf6e54
+
+% 4 1 0 09103a44a98e09230e84023593f633f4
+
+% 0 1 0 1df2f2e4ad8c45b2111ad7d8764c6b8b
+
+% 0 1 0 1c3a1ca3db3719c41146c2249bb38397
+
+% 0 1 0 0d8d982018413b051c2ae1c03813af7d
+
+% 1 1 0 0583218765dddcea142c2c301cb59feb
+
+@ 0 7 0 0bdbe28195ed1d45177a037d87ad30fd
++         포인터 단계는 키워드와 출현 색인으로, 연산을 적용하는 문서에 대해 해석되므로, 포인터는
++         관련 없는 편집을 거쳐도 의미를 유지합니다. 하지만 출현 색인을 쓰는 포인터는 같은
++         키워드의 컴파운드를 옮기거나, 더하거나, 제거하는 연산들에 걸쳐 재사용하면 안 됩니다.
++         스키마에 의존하는 사전 조건(삭제한 멤버가 필수가 아니었는지, 설정한 플래그가 선언되어
++         있는지, 교체한 것의 타입이 올바른지)은 참조 구현에서와 마찬가지로 범위 밖입니다.
++         스키마를 아는 계층이 이 기본 연산에 위임하기 전에 이를 검사합니다.
+
+% 0 1 0 1ec63c4308d070021fc5ac25fe4d2369
+
+% 1 1 0 03bf26a2225a06050b9ca458f4d19132
+
+@ 0 20 0 0dcd6706d124251810739b23466f1845
++     entry .Placement   `ReorderGroups`가 그룹을 다른 그룹의 어느 쪽에 놓는지: `Before` 또는 `After`
++     entry .Member   `.construct`를 위한, 스키마 없이 기술한 구조체 멤버 하나
++         `Value(keyword, occurrences)`는 현재 출현들을 가진 스칼라 멤버입니다(단일 멤버이면
++         하나, 반복 가능한 멤버이면 여럿, 인라인 연속을 끝내는 없는 멤버이면 없음).
++         `Flag(keyword)`는 플래그 멤버, `Child(compound)`는 이미 만들어진 자식입니다. 그리고
++         `Break`는 아무것도 기여하지 않고 인라인 연속만 끝내는 없는 멤버로, 아톰 단계는 스칼라
++         위치를 결코 건너뛰지 않으므로 없는 스칼라 멤버가 하는 일과 같습니다.
++     entry .Op   `Tel.Pointer`로 대상을 가리키는 기본 연산 하나
++         대상을 가리키는 연산으로, 포인터가 바꿀 컴파운드를 지명합니다.
++         `UpdateAtom(pointer, atomIndex, text)`는 아톰 하나를 다시 쓰며, 새 값이 그 형태에
++         안전하면 형태를 유지하고 그렇지 않으면 인라인 → 소스 → 리터럴로 올리되 되돌리지는
++         않습니다. `Delete(pointer)`는 컴파운드를 제거하며, 비게 된 블록도 그 주석과 함께
++         제거합니다. `Replace(pointer, compound)`는 원래 컴파운드의 리마크를 유지한 채
++         컴파운드를 바꿉니다. `AttachRemark(pointer, text)`와 `RemoveRemark(pointer)`는
++         리마크를 설정하고 지웁니다. `SetFlag(pointer, keyword)`는 컴파운드에 자식도 소스나
++         리터럴 아톰도 없으면 플래그를 인라인으로, 그렇지 않으면 자식으로 더하며, 이미 있으면
++         `FlagAlreadySet`으로 실패합니다. `UnsetFlag(pointer, keyword)`는 인라인 플래그나
++         키워드만 있는 자식 플래그를 제거하며, 없으면 항등 연산입니다.
++         `InsertBefore(pointer, compound)`와 `InsertAfter(pointer, compound)`는 대상 옆에 형제를
++         놓으며, 대상의 블록이 태뷸레이션되어 있으면 새 컴파운드가 행으로 읽히지 않도록 새
++         블록에 놓습니다.
+
+@ 0 23 0 14ccf0ecaffdade716db7a4078f0c302
++         부모를 가리키는 연산으로, 포인터가 컨테이너를 지명합니다(루트이면 `Tel.Pointer.Empty`).
++         `Insert(pointer, compound)`는 멤버의 자연스러운 위치, 곧 같은 키워드의 마지막 컴파운드
++         뒤나 새로 만든 끝 블록에 덧붙입니다.
++         `InsertIntoBlock(parentPointer, blockIndex, compound)`는 블록에 행을 덧붙이고 블록의
++         태뷸레이션에 맞게 다시 채우며, 열 값이 들어가지 않으면 `TabulationOverflow`로
++         실패합니다. `ReorderWithinGroup(parentPointer, keyword, oldIndex, newIndex)`는 출현
++         하나를 그 키워드의 그룹 안에서 옮깁니다.
++         `ReorderGroups(parentPointer, keyword, otherKeyword, placement)`는 멤버 그룹 전체를 다른
++         그룹 앞이나 뒤로 옮기며, 그룹들의 블록이 서로 겹치지 않으면 블록 전체가 옮겨집니다.
++         `ResizeTabulation(parentPointer, blockIndex, plannedRows)`는 태뷸레이션의 마커 오프셋을
++         기존 행과 계획된 행에 맞게 다시 계산하고 모든 행을 다시 채웁니다. 열의 기하는 코드
++         포인트 단위로 잽니다.
++     entry .apply   문서에 연산 하나, 또는 리스트를 순서대로 적용
++         `Mutation(tel, op)`와 `Mutation(tel, ops)`이며, 각각 `Mutation.Error`를 발생시킵니다.
++         문서 고유의 시길(프래그마에서 오며, 기본값은 `#`)이 인라인 안전성 검사에 쓰이므로,
++         사용자 지정 시길 아래에서 다시 파싱하면 리마크가 될 갱신 값은 형태가 올라갑니다.
++     entry .construct   §22.3의 안전성 규칙으로 각 아톰의 형태를 고른 새 컴파운드
++         `construct(keyword, atoms*)`는 비어 있지 않은 값마다 아톰 하나를 만듭니다. 값에 줄
++         바꿈이 없고, 앞이나 뒤의 공백이나 겹친 공백이 없고, 시길과 공백으로 시작하지 않으면
++         인라인입니다. 그렇지 않고 빈 줄이 없고, 공백으로 끝나는 줄이 없고, 앞 공백이 없으면
++         소스 아톰입니다. 그 밖에는 어떤 줄과도 겹치지 않는 가장 짧은 `---` 구분자 아래의
++         리터럴 아톰입니다. 빈 값은 아톰을 만들지 않습니다. 앞 공백이 키워드 줄의 뒤따르는
++         공백이 될 것이기 때문입니다.
+
+@ 0 7 0 080b2f8885154bc50ebe4864d826f18c
++         `construct(keyword, members)`와 `construct(keyword, members, sigil)`은 `Member`
++         리스트에 대해 정규 표현 알고리즘을 실행합니다. 앞쪽의 출현이 하나이고 인라인에 안전한
++         스칼라와 플래그는 인라인 아톰이 됩니다. 반복 가능한 스칼라는 모든 출현이 인라인에
++         안전하면 모두 인라인이 되고, 그렇지 않으면 모든 출현이 자식이 됩니다. 나머지 멤버는
++         모두 주석, 태뷸레이션, 빈 줄이 없는 블록 하나에 자식으로 들어갑니다. 인라인 아톰은
++         공백이 든 첫 값 전까지는 소프트 스페이스가, 그 뒤로는 하드 스페이스가 앞에 오므로, 만든
++         결과를 다시 파싱하면 같은 아톰이 나옵니다.
+
+% 2 1 0 03db84943a74235b1e0e4183fcf90275
+
+% 3 1 0 1c9d477f6c39100f1fd9e17e1d68d6fa
+
+% 0 1 0 1df6506c2fab041115325346029233e4
+
+% 0 1 0 010838ec3ff3ed2019cdfe509c15f417
+
+% 0 1 0 193c4595813db4071570bfef9726343a
+
+% 0 1 0 0083b990801a573b090d8544a95ceb78
+
+% 1 1 0 0c99a7cdc3e0320d0380e97abc3fcd34
+
+@ 0 1 0 1210220dfccc22b104fd4553a4bc7331
++     entry .Error   포인터가 해석되지 않거나 연산의 불변식이 깨질 때 발생함
+
+% 1 1 0 100c9fd4209bc4850e77c5c1bb963d8c
+
+@ 0 11 0 01151dd09e78d6ca18e924e372da3734
++           오류 `↯/s.118.2`: _the mutation failed because …_. `PointerNotFound`는 컴파운드로
++           해석되지 않는 포인터, 블록 인덱스, 그룹이며, 그룹이 뒤섞였거나 인덱스가 범위를 벗어난
++           재정렬, 그리고 태뷸레이션이 없는 블록에 대한 `ResizeTabulation`을 포함합니다.
++           `AtomIndexOutOfRange`는 대상의 아톰 범위를 넘어서는 `UpdateAtom`, `FlagAlreadySet`은
++           대상이 이미 가진 플래그에 대한 `SetFlag`, `TabulationOverflow`는 열 값이 그 열의
++           용량을 넘는 `InsertIntoBlock`이며, `WriteUnsupported`는 문서의 소스에 다시 쓸 수 없을
++           때 `open[Tel]`이 `Write`와 함께 발생시킵니다.
++       entry .Reason   번호가 붙은 다섯 가지 사유
++         entry .communicable   각 사유를 메시지로 렌더링함
++       entry #reason   변경이 실패한 이유

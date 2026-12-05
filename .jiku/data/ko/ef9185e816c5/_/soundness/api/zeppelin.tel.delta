@@ -1,0 +1,54 @@
+jiku 2 language
+
+% 0 1 0 1e92807b82f5577604b5249266894e8b
+
+% 0 1 0 05ff040bfe78f5271415993bf75baad7
+
+% 0 1 0 0e00b934a7f8f816087014095372b2a0
+
+% 0 1 0 00c656c33ecd08c314e3dbe6ca7f6738
+
+% 1 1 0 0edf7f206965b66a0df978899bccba96
+
+% 1 1 0 0fae3c6f30382f331c525de462f5b9d9
+
+% 0 1 0 009db4f030f20b160b7756359007d789
+
+% 0 1 0 0cf790c1f4817c351bb949c138fae7e5
+
+% 0 1 0 0f2357912fa261db09485031d700763f
+
+% 0 1 0 06858b7f1f9aa30a08faf2fc5113007f
+
+@ 0 1 0 18b718c0089372c71509bcd98d0a1efb
++           row  `CorruptEntry(path)`  12  _the compressed data of `path` could not be read_  항목의 내용을 읽을 때 발생함
+
+@ 0 18 0 194c8b5167bb4ae71264286729f2631e
++       entry .DuplicateEntry   한 아카이브의 두 항목이 경로를 공유함
++         entry #path   중복된 경로
++       entry .NotFound   요청한 경로에 아카이브의 항목이 없음
++         entry #path   요청한 경로
++       entry .InvalidName   항목 이름이 아카이브 안의 유효한 경로가 아님
++         entry #name   아카이브에 적힌 그대로의 이름
++       entry .UnsupportedMethod   항목이 저장이나 deflate 외의 압축 방식을 씀
++         entry #method   항목의 헤더에 있는 방식 번호
++       entry .BadSignature   레코드의 시그니처가 그 위치에서 기대한 것이 아님
++         entry #expected   기대했던 시그니처
++       entry .CannotWrite   아카이브를 쓸 수 없음
++         entry #detail   무엇이 잘못되었는지
++       entry .CorruptEntry   항목의 압축된 데이터를 압축 해제할 수 없음
++         entry #path   항목의 경로
++       entry #number   사유의 하위 코드, 1부터 12까지
++     entry .communicable   각 `Zip.Error.Reason`을 _the ZIP archive ended unexpectedly_ 같은 문장으로 표현함
++     entry #reason   잘못된 것, `Zip.Error.Reason`으로
++   entry .Event   ZIP 아카이브를 읽을 때 로그에 남기는 것
+
+% 0 1 0 0013d9a72fb63abb09136e501b0aa165
+
+% 0 1 0 016c6373fcfbc4fe10f50fda0eef66b8
+
+% 0 1 0 10e892f852badfe815d3e480e964fb09
+
+% 0 1 0 0e7bb95658f880460c4fb26fc7157d99
+
+% 0 1 0 0ea11ee8537b194e0b43ced5524f86a7

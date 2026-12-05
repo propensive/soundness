@@ -1,0 +1,14 @@
+jiku 2 language
+
+% 0 2 0 13cb20562ad12b90122b786e4aeea2b0
+
+@ 0 9 0 08fae36999e3381915e6efdc9645d2ff
++   entry .sha2_224   `0x1013`, `sha2-224`: 봉투 안에서 2바이트 varint가 됨
++   entry .blake3   `0x1e`, `blake3`: 테이블의 초안 항목이지만 모호하지 않고 널리 구현됨
++   entry .md5   `0xd5`, `md5`: 테이블의 초안 항목
++   entry .name   이 라이브러리가 아는 코드의 등록된 이름. 모르면 `Unset`
++       `Multicodec.name(0x12)`는 `t"sha2-256"`이고, `0x00`은 `identity`입니다. 위 집합 밖의
++       코드도 합법적이며 `Multihash`로 표현할 수 있지만, 여기서는 이름이 없습니다.
++   entry .apply   `Multicodec[algorithm](code, name)`: 직접 만든 알고리즘에 대한 인스턴스
++   entry #code   multiformats 테이블에 등록된 알고리즘의 multicodec 코드
++   entry #name   `sha2-256` 같은, 알고리즘의 등록된 multicodec 이름

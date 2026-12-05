@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 8 0 1431c98063de65a00a71fea57e055f77
++ column  시도 순서
++ column  렌더링
++ row  1  타입 자신의 `Inspectable` 인스턴스
++ row  2  그 `Encodable in Text` 인스턴스, `⸤`와 `⸥` 사이에
++ row  3  그 `Showable` 인스턴스, `⸢`와 `⸣` 사이에
++ row  4  `Optional`이라면 그것이 담은 값, `｢`와 `｣` 사이에, 또는 설정되지 않았으면 `○`
++ row  5  그 형태에서 파생한 구조적 렌더링
++ row  6  최후의 수단인 렌더링, `“`와 `”` 사이의 그 `toString`
+
+@ 0 2 0 00ab82423b62806a0907786a980e61f6
++ 괄호는 타입 자신의 것이 아니라 다른 타입클래스나 `toString`에서 빌려 온 렌더링임을
++ 표시합니다.

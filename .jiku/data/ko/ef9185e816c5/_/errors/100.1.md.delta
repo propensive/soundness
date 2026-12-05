@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 18 0 1e3e4b8221b9464206cc708ce6c60555
++ column  코드
++ column  사유
++ column  의미
++ column  메시지
++ column  해결 방법
++ row  `↯/s.100.1.1`  `Truncated`  메시지가 헤더, 이름, 질의, 레코드 데이터 같은 필드 안에서 끝났음.  `↯/s.100.1.1 the DNS message is not valid because the message ends at offset 12, inside a field`  데이터그램 전체를 받았는지 확인함. 수신 버퍼보다 긴 UDP 응답은 잘리므로 버퍼 크기(`Socket.Option.DatagramSize`)를 늘리거나 TCP로 재시도함.
++ row  `↯/s.100.1.2`  `BadPointer`  압축된 이름이 앞쪽이나 자기 자신, 또는 메시지 끝 너머를 가리킴. RFC 1035는 이름의 *이전* 출현을 가리키는 포인터만 허용함.  `↯/s.100.1.2 the DNS message is not valid because the name pointer at offset 12 points forward`  송신자의 압축이 잘못되었으므로 메시지를 읽을 수 없음.
++ row  `↯/s.100.1.3`  `BadLabel`  레이블 바이트가 길이나 포인터가 아닌 예약된 레이블 타입(`0x40` 또는 `0x80`) 중 하나를 씀.  `↯/s.100.1.3 the DNS message is not valid because the label at offset 20 has unsupported type 64`  확장 레이블 타입은 지원되지 않으므로 메시지를 읽을 수 없음.
++ row  `↯/s.100.1.4`  `LongLabel`  레이블이 UTF-8로 63옥텟보다 김. 이름을 생성할 때(`Dns.Name(…)`, `Dns.Name.parse`, `+`, `prefix`) 검사하므로 메시지 인코딩은 항상 성공함.  `↯/s.100.1.4 the DNS message is not valid because the label aaaa… is longer than 63 octets`  레이블을 줄임. DNS-SD 인스턴스 이름은 UTF-8로 63바이트까지임.
++ row  `↯/s.100.1.5`  `LongName`  이름의 레이블이 길이 바이트와 종료 바이트를 포함하여 255옥텟을 넘음.  `↯/s.100.1.5 the DNS message is not valid because the name a.b.c… is longer than 255 octets`  이름을 줄임.
++ row  `↯/s.100.1.6`  `EmptyLabel`  표현 형식의 이름에 `a..b`나 `.a`처럼 빈 레이블이 있음.  `↯/s.100.1.6 the DNS message is not valid because the name a..b contains an empty label`  중복되거나 맨 앞에 있는 점을 제거함. *맨 끝의* 점은 허용되며 루트를 나타냄.
++ row  `↯/s.100.1.7`  `BadEscape`  표현 형식의 이름에서 백슬래시 뒤에 문자나 0–255 범위의 십진수 세 자리가 오지 않음.  `↯/s.100.1.7 the DNS message is not valid because the name a\9b contains a malformed escape sequence`  백슬래시 문자 자체는 `\\`로, 점 문자 자체는 `\.`로, 임의의 문자 코드는 `\DDD`로 씀.
++ row  `↯/s.100.1.8`  `BadRdata`  레코드의 데이터 길이가 타입별 본문과 맞지 않음. 4바이트가 아닌 `A` 레코드, 16바이트가 아닌 `AAAA` 레코드, 선언된 길이를 넘어서는 이름이나 `SRV` 필드 등.  `↯/s.100.1.8 the DNS message is not valid because the A record data at offset 40 is malformed`  송신자의 레코드가 잘못되었으므로 메시지를 읽을 수 없음.
++ row  `↯/s.100.1.9`  `LongString`  `TXT` 문자열이 255옥텟보다 김. `Dns.Rdata.Txt`를 생성할 때 검사함.  `↯/s.100.1.9 the DNS message is not valid because a character-string of 300 octets exceeds 255`  긴 `TXT` 내용을 여러 문자열로 나눔.
++ row  `↯/s.100.1.10`  `Trailing`  메시지의 마지막 섹션 뒤에 바이트가 남아 있음.  `↯/s.100.1.10 the DNS message is not valid because the message has trailing bytes from offset 60`  정확히 데이터그램 하나 분량의 데이터만 디코딩함.
++ row  `↯/s.100.1.11`  `Unresolved`  `Dns.resolve`가 플랫폼 리졸버를 통해 이름을 해석하지 못함.  `↯/s.100.1.11 the DNS message is not valid because the name nonexistent.example could not be resolved`  이름과 머신의 DNS 설정을 확인함.
++ row  `↯/s.100.1.12`  `Timeout`  타임아웃 전에 쿼리에 대한 응답이 도착하지 않음.  `↯/s.100.1.12 the DNS message is not valid because no response arrived before the timeout`  네임서버에 도달할 수 있는지 확인하거나 `Socket.Option.Timeout`을 늘림.
++ row  `↯/s.100.1.13`  `Mismatch`  응답의 ID나 질의가 그 응답을 받은 쿼리와 일치하지 않음.  `↯/s.100.1.13 the DNS message is not valid because the response with ID 4660 does not answer the query`  엉뚱하거나 위조된 데이터그램을 받은 것이므로 쿼리를 재시도함.

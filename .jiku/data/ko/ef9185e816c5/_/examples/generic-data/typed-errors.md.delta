@@ -1,0 +1,46 @@
+jiku 2 language
+
+@ 0 1 0 18716082b1fb6ae81da716992eb23897
++ # 기대한 형태가 아닐 수 있는 데이터
+
+@ 0 3 0 1d7cdf1f07477ae4093ec2e67a685da3
++ `Pojo`는 클래스를 잃어버렸으므로, 받는 쪽은 무엇을 기대하는지 밝혀야 하고 데이터는 그와
++ 맞지 않을 수 있습니다. 그래서 디코딩은 `Pojo.Error`를 발생시키며, 디코딩하는 메서드는
++ 그 사실을 밝히거나 컴파일되지 않습니다.
+
+% 0 1 0 12705ff5e291290d17fbc8389d59ef4a
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 1 1 0 1fd89d0a41d68ae00a7c626c69803bc1
+
+@ 0 1 0 14255b789ce453340ee18d5d47848bc8
++   label 데이터가 맞는다고 가정하는 메서드
+
+% 0 1 0 1477c34ff41c7c99183443e1d3238ae1
+
+% 1 1 0 0960c596329e4eb20a0b442aaa85c43a
+
+% 2 1 0 060951f5a5bdf56b09a4fe1e8668aeb4
+
+% 0 1 0 181ea0293cb5798413ce06d18332f108
+
+% 1 1 0 19e84db6f636876d0b2e7651c6162672
+
+@ 0 2 0 1bcaaff51750eb2100cd4284889e526a
++   label 반환 타입에 드러난 실패
++   highlight raises..Pojo.Error  호출자가 처리해야 함
+
+% 1 1 0 0d522e8ce60dbc800789cc076a347d6c
+
+% 2 1 0 0ccb12d5fe5e2c1e00950c005f7713e8
+
+% 0 1 0 1db9e3b50769954f037c1abb14941579
+
+% 0 1 0 18eafb32caed3dd50f976e787bd035ca
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 2 0 154034f3f0c010e50c9d94867caf5049
++ [인코딩과 디코딩](../../soundness/modules/generic-data.md#encoding-and-decoding)은 `Player`가
++ 아닌 문자열에 대한 오류를 보여 줍니다.

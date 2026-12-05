@@ -1,0 +1,1531 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 16042307d651ed5508cc5040a8d03817
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1e5bb8325dbb8463142e7e843ed26b14
++ info   W3C WebDriver 프로토콜을 통한 브라우저 자동화: 세션, 요소, 동작, 스크린샷
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 039c4f088f1479cb06f47724678906e9
++     _Tarantula_는 [WebDriver](https://www.w3.org/TR/webdriver2/) 프로토콜을 통해 Scala에서 웹
++     브라우저를 구동합니다. 브라우저는 값입니다. `WebDriver.Chrome`, `WebDriver.Firefox`,
++     `WebDriver.Safari`, `WebDriver.Edge`는 각각 해당 브라우저의 표준 드라이버 프로그램이며,
++     이 위에서 세션을 열면 드라이버를 띄우고, 드라이버가 수신 대기할 때까지 기다린 다음 세션을
++     만들고, 블록이 끝나면 블록이 반환했든 예외를 던졌든 세션을 삭제하고 드라이버를 멈춥니다.
++     이미 실행 중인 드라이버나 원격 Selenium 그리드는 `WebDriver(url, capabilities)`로 같은
++     `WebDriver.Session` 인터페이스를 통해 구동합니다.
+
+@ 0 5 0 168d2f70a86f98131b0380f6a71a82c3
++     세션 안에서는 `browser`가 스코프에 있는 핸들입니다. 이것으로 페이지를 이동하고, 제목과
++     소스를 읽고, 타입이 있는 기준(HTML 태그, 검증된 DOM id, 클래스 목록, CSS 선택자 목록,
++     XPath나 링크 텍스트, `Focusable` 인스턴스가 있는 모든 것)으로 요소를 찾고, 창과 프레임을
++     전환하고, 경고 대화 상자를 처리하고, 쿠키와 타임아웃을 관리하고, 키보드와 포인터 동작을
++     수행하고, JavaScript를 실행하고, 페이지를 인쇄하고, 스크린샷을 찍습니다.
+
+% 2 1 0 1c1bdf69fda8a01b059e5cbe24aaf84e
+
+% 3 1 0 0755df3a74dab3680060380ca025906d
+
+% 4 1 0 17d6c98b5abf7c0c1b0d4b69a5843e2f
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 1fc8caa31dddf31c0d4ed3cae383aa63
+
+% 0 1 0 15d9e9539b91fada08baa01cab1bcfc5
+
+% 0 1 0 1e13bb2d27b6fcca0581e75784422724
+
+% 0 1 0 11638efeb008c55609d015e26792ca37
+
+% 0 1 0 03f91ab3dc19c4f9112c539014548423
+
+% 0 1 0 0a521d99b45fc7d610917706d09c2d5c
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 1c1f3e45ded604af0bc729117e24f8f7
+
+% 0 1 0 1daff35678ce6b8600453c8e520497ad
+
+% 1 1 0 06ceab4636d2e5561f158dcde8bc05fa
+
+% 2 1 0 0a8cca522fa4b09d1175af1b76e9dbad
+
+% 3 1 0 180e80c27ca44f83061efdc97160b7ee
+
+% 2 1 0 09f66897003c39d800ab1f949f063544
+
+% 1 1 0 195693bda4cceac80613f9088269e653
+
+@ 0 4 0 1e8e1129596843e71a5359cbc683969e
++     세션에는 인터넷 접근(`internetAccess.online`), 드라이버와 통신할 HTTP 클라이언트
++     (`httpBackends.javaNetHttp`), `Tactic[WebDriver.Error]`와 `Diagnostics`, 그리고
++     `Http.Event`를 위한 로거가 필요합니다. 로컬 드라이버를 띄우려면 추가로 `Monitor`
++     (`supervise` 블록), `WorkingDirectory`, 드라이버 프로세스를 위한 `Environment`,
++     `Exec.Event`를 위한 로거가 필요합니다.
+
+@ 0 7 0 04de9c25f63469e006d2c3e9225d61ed
++     `WebDriver.Session` 핸들은 케이퍼빌리티이며, 캡처 검사에 의해 그것을 소유한 블록 안에
++     갇힙니다. 그것을, 또는 그것을 캡처하는 무엇이든 반환하면 컴파일 오류입니다.
++     `WebDriver.Element` 핸들은 순수한 값이지만, 그에 대한 모든 연산은 세션을 컨텍스트
++     매개변수로 받으므로 핸들은 세션 밖에서는 아무 일도 할 수 없고, 페이지가 바뀐 뒤에 사용한
++     핸들은 사유 `StaleElement`와 함께 `WebDriver.Error`를 발생시킵니다. 모든 실패(접근할 수
++     없는 드라이버, 형태가 잘못된 응답, 드라이버가 보고하는 모든 오류)는 W3C 오류 코드를
++     `WebDriver.Error.Reason`으로 담은 하나의 `WebDriver.Error`로 도착합니다.
+
+@ 0 4 0 0d71c40d7da9afe9173faa8c9a803971
++     요소 선택은 `/`가 아니라 `\`로 표기합니다. `browser \ Li`, `element \ cls"item"`,
++     `shadowRoot \ Button`은 각각 일치하는 모든 것을 반환하고, `element(…)`는 정확히 하나를
++     반환하며 그렇지 않으면 `NoSuchElement`를 발생시킵니다. 백슬래시를 쓰므로 symbolism의
++     산술 `/`는 같은 스코프에서 물리량을 나누는 데 자유롭게 쓸 수 있습니다.
+
+@ 0 1 0 077df09bc24708d50aa8247034b55636
++     라이브러리에는 소스 세트가 둘 있습니다.
+
+@ 0 8 0 0277ff94e0466907131af169257bd96c
++     - `tarantula.core`: `WebDriver`와 그 안에 중첩된 `Session`, `Element`, `ShadowRoot`,
++       `Error`, `Local`, `browser` 접근자, 그리고 요소 확장(`click`, `value`, `innerText`,
++       `attribute`, …)입니다. 브라우저를 띄우려면 경로에 드라이버 바이너리(`chromedriver`,
++       `geckodriver`, `safaridriver` 또는 `msedgedriver`)가 있어야 합니다. 프로토콜 계층
++       자체는 평범한 HTTP이므로 어떤 WebDriver 엔드포인트를 상대로도 실행해 볼 수 있습니다.
++     - `tarantula.image`: 스크린샷을 hallucination을 통해 `Raster in Png`로 디코딩하는
++       `screenshot()` 확장으로, 브라우저 자동화가 이미지 코덱에 의존하지 않도록 따로 둡니다.
+
+@ 0 2 0 1bae0a484bb0a74d190bf26698ca9455
++     모든 것이 `soundness` 우산 패키지로 익스포트되므로, 사용자는 `import soundness.*`라고 쓰고
++     위의 주변 given들을 이름으로 임포트합니다.
+
+% 0 1 0 1de92eea923899891f87ee2d2549fc9f
+
+% 0 1 0 19b732b9b7efa4471d0079e891ac4989
+
+% 0 1 0 03d04ce52428b0dc1cbd321fc1fb3e50
+
+@ 0 1 0 161f825464c05ad41209a2099b285c7f
++ entry .WebDriver   구동할 브라우저: 로컬 드라이버 프로그램, 또는 이미 URL에서 수신 대기 중인 드라이버
+
+% 0 1 0 0d66ee75ebc1a706051aa7278dbe12c1
+
+@ 0 7 0 079fb060952aee8f1305a47d8b25ed9e
++       `WebDriver`는 이름을 공유하는 두 가지입니다. **타입**으로서는 이미 수신 대기 중인
++       드라이버(손으로 시작한 것이나 Selenium 그리드)로, 그 `#base` URL과 요청받을
++       `#capabilities`로 지정되며, `WebDriver(url"http://localhost:4444",
++       capabilities)`로 만듭니다. **객체**로서는 네 가지 로컬 브라우저(`.Chrome`,
++       `.Firefox`, `.Safari`, `.Edge`)의 거처로, 각각 세션이 지속되는 동안 드라이버 프로그램을
++       띄우는 `WebDriver.Local`이며, 또한 모든 세션이 사용하는 타입들인 `Session`, `Element`,
++       `ShadowRoot`, `Error`의 거처입니다.
+
+@ 0 2 0 011389b8975d84ce089a3a2cde4e1508
++       둘 다 `Sessional`이므로 `driver.session: session ?=> …`는 어느 쪽에서든 세션을 열며,
++       블록이 끝나면 `finally` 안에서 세션이 닫히고 띄운 드라이버도 멈춥니다.
+
+% 2 1 0 07268d3e3cd785431b5ec5e9ed2c7f71
+
+% 3 1 0 07bad6332436d64b008af29515d11852
+
+% 4 1 0 0e55d76e344ca0b116a9ae8cd8235fec
+
+% 0 1 0 1dfe7bdbf2cbdaea1da06ac1ccaab8bd
+
+% 0 1 0 00abfc3c0dc8d1e40c575642504c5ed2
+
+% 0 1 0 175d5074f3e6597c0675032ed74d163d
+
+% 0 1 0 014976018f1c004b00d0cf02658b8e6e
+
+% 0 1 0 163dd072280af31914aa9ef6d2b64ce6
+
+% 1 1 0 002e485b7c8088771f223420447f5d0b
+
+% 2 1 0 007b72edda9142a11583d6c606566b91
+
+@ 0 3 0 1ab55cb2b46fffdb1f4701b04052a9ec
++       `apply`로 만든 `WebDriver`는 자신의 `capabilities` JSON을 `POST /session` 페이로드로
++       그대로 보내므로, Selenium 그리드 고유의 확장, 프록시, 타임아웃, 모바일 에뮬레이션을 모두
++       이것을 통해 요청할 수 있습니다.
+
+% 0 1 0 0d45e06297bd6b991d5e7567ce632101
+
+% 0 1 0 0761615d7984f09a0533cb47a4135584
+
+% 0 1 0 03be0b5f6c79342f1cf06afbca556f63
+
+% 0 1 0 1ab8d8eb9b18c99019d257f32a423dd6
+
+@ 0 1 0 02f683e312a26e5812ef0dbf25431f17
++   entry .Driver   W3C 드라이버 프로그램 네 가지: chromedriver, geckodriver, safaridriver, msedgedriver
+
+% 1 1 0 1171ca25bef6605b0e3ef42db75724b9
+
+@ 0 17 0 16b0e459f2a4134d13266142d030096f
++         `WebDriver.Local`이 실행할 수 있는 드라이버 프로그램의 열거형으로, 하위 클래스가 아니라
++         데이터로 나타냅니다: `Chromedriver`, `Geckodriver`, `Safaridriver`, `Edgedriver`. 각각은
++         자신을 포트에서 시작하는 명령, 자신의 브라우저가 응답하는 `browserName` 기능,
++         그 브라우저를 헤드리스 모드로 만드는 인자를 압니다. 프로세스 생명 주기는 모두 같으므로,
++         브라우저를 추가하는 일은 새 케이스 하나를 추가하는 일입니다.
++     entry #command   포트에서 수신하도록 드라이버를 시작하는 셸 명령
++         `chromedriver --port=N`과 `msedgedriver --port=N`은 포트를 등호와 함께 받고,
++         `geckodriver --port N`과 `safaridriver --port N`은 별도의 인자로 받습니다. 드라이버
++         바이너리는 경로(path)에 있어야 합니다.
++     entry #browserName   드라이버의 브라우저가 응답하는 `browserName` 기능
++         W3C 기능 객체가 쓰는 표기대로 `chrome`, `firefox`, `safari`, `MicrosoftEdge`
++         중 하나입니다.
++     entry #headless   브라우저에 헤드리스 모드가 있다면, 그 모드를 선택하는 브라우저 인자
++         Chrome과 Edge에는 `--headless=new`(예전의 `--headless`가 그 별칭이 된 뒤로 지원되는
++         표기), Firefox에는 대시가 하나인 `-headless`이고, 헤드리스 모드가 없는 Safari에는 아무것도
++         없습니다. Safari에 헤드리스 모드를 요청해도 오류가 아니라 아무 일도 일어나지 않습니다.
++   entry .Local   브라우저와 그것을 구동하는 드라이버 프로그램을 나타내는 순수한 값
+
+% 1 1 0 0780e7b4c07d080c17e0c0044272d27e
+
+@ 0 6 0 02d7d3e084a0cba91ca6aac4c11c28a0
++         `WebDriver.Local`은 구동할 브라우저를 그 `WebDriver.Driver`로 지칭하며, 드라이버가
++         수신할 포트(`#on`으로 달리 정하지 않으면 `4444`), 브라우저를 실행할 때 쓰는 인자, 그리고
++         선택적으로 생성된 기능 객체 대신 보낼 객체를 담습니다. 프로세스도, 연결도, 세션
++         id도 담지 않으므로, 테스트 사이에 공유하는 `val`로 두고 여러 세션에 차례로 쓸 수
++         있습니다. `.Chrome`, `.Firefox`, `.Safari`, `.Edge`가 네 가지 표준 값입니다.
+
+% 2 1 0 0a5258bffb3bfa74019029432b16aed9
+
+% 3 1 0 1e759c446bcd4895121d52ed7366967a
+
+% 4 1 0 0af4f944e97e3e42151cccec0676969e
+
+% 0 1 0 010665a457d299ee1483d2a88ce7bbe2
+
+% 2 1 0 12c2b394b112716a17ca302d2c8f3dc6
+
+% 0 1 0 149388f4119b4b04180e8c50f2af55ad
+
+% 1 1 0 03a7596355105d5b1b3198d3afa3e0ca
+
+% 0 1 0 1391a6377a4ce25615ed3bd0a1d0f043
+
+% 1 1 0 077bff8a964b5be91943398aed6236f6
+
+@ 0 6 0 14a001e83c449dd3113c27e85ee12462
++         세션을 열면 드라이버의 명령을 포크하고, 응답할 때까지 최대 5초 동안 50밀리초마다
++         `GET /status` 엔드포인트를 폴링하며, `#capabilities`로 세션을 열고, 블록이 끝나면
++         드라이버를 멈춥니다. 포크할 수 없는 드라이버는 사유가 `SessionNotCreated`인
++         `WebDriver.Error`를 발생시키고, 끝내 수신을 시작하지 않는 드라이버는 사유가 `Timeout`인
++         오류를 발생시킵니다. 같은 포트에서 동시에 두 세션을 열면 충돌하므로, 세션을 병렬로 실행하는
++         테스트 스위트는 `#on`으로 세션마다 자신의 포트를 줍니다.
+
+% 0 1 0 1ad010f6f466c48109f2e4bb51cb9c01
+
+% 1 1 0 1028621768ccd3be06bf335f11646a13
+
+@ 0 1 0 146393cdcde9c2ec0f7f66bdb237d9fb
++     entry .Sessional   `WebDriver.Local`에서 세션을 엶: 드라이버를 포크하고, 기다리고, 구동하고, 멈춤
+
+% 1 1 0 1a99ac5f26d3c98d15948533f4206b14
+
+@ 0 47 0 01cd3622234e90961f4f572efe03f5e9
++           `WebDriver.Local`을 위한 `aperture.Sessional` 인스턴스로, `Self = Local`이고 `Result =
++           Session^`입니다. `Online`, `Http.Backend`, `WorkingDirectory`, (드라이버 프로세스가
++           물려받는) `Environment`, `Monitor`, `Http.Event`와 `Exec.Event`를 위한 로거,
++           `Tactic[WebDriver.Error]`, `Diagnostics`가 필요합니다. `.sessional` given이 이것을
++           만들므로, 호출자는 이 클래스를 이름으로 부를 일이 없습니다.
++       entry #session   드라이버를 포크하고, 수신할 때까지 기다리고, 블록을 실행한 뒤 드라이버를 멈춤
++           새 `WebDriver.Session`을 스코프에 두고 `lambda`를 실행한 뒤, `finally`에서 드라이버의
++           작업을 중단합니다. 포크에 실패하면 사유가 `SessionNotCreated`인 `WebDriver.Error`로,
++           5초 안에 `GET /status`에 응답하지 않는 드라이버는 사유가 `Timeout`인 오류로
++           보고됩니다.
++     entry .sessional   `local.session: session ?=> …`이 해석되게 하는 given
++         `WebDriver.Local`의 컴패니언에 있으므로, 필요한 컨텍스트 값인 `Online`, `Http.Backend`,
++         `WorkingDirectory`, `Environment`, `Monitor`, `Http.Event is Loggable`,
++         `Exec.Event is Loggable`, `Tactic[WebDriver.Error]`, `Diagnostics`가 스코프에 있으면
++         임포트 없이 찾아집니다.
++     entry #driver   이 브라우저를 구동하는 드라이버 프로그램
++     entry #port   드라이버가 수신하는 포트, 기본값은 `4444`
++     entry #arguments   `--headless=new`처럼 브라우저를 실행할 때 쓰는 인자
++     entry #requested   생성된 기능 객체 대신 보낼 객체, 또는 `Unset`
++     entry #on   드라이버가 다른 포트에서 수신하는 같은 브라우저
++         포트 하나의 세션은 그 포트가 비어 있어야 하므로, 동시에 실행되는 세션은 각자 자신의
++         포트를 씁니다: `WebDriver.Chrome.on(4451)`.
++     entry #headless   창 없이 실행되는 같은 브라우저
++         드라이버의 헤드리스 인자(`WebDriver.Driver#headless`)를 `#arguments`에 덧붙입니다.
++         헤드리스 모드가 없는 Safari에서는 아무것도 바꾸지 않습니다.
++     entry #arguing   실행 인자가 더 붙은 같은 브라우저
++         `WebDriver.Chrome.arguing(t"--window-size=1280,800", t"--lang=en")`은 브라우저를 시작할
++         때 쓰는 인자를 `goog:chromeOptions`, `moz:firefoxOptions`, `ms:edgeOptions`가 정하는
++         대로 덧붙입니다.
++     entry #requesting   기능 객체를 통째로 바꾼 같은 브라우저
++         `WebDriver.Local`이 모델링하지 않는 것, 즉 프록시, 타임아웃, 모바일 에뮬레이션, 그리드의
++         확장을 위해, `POST /session` 페이로드 전체를 `Json`으로 제공하여 생성된 `alwaysMatch`
++         객체를 대체할 수 있습니다.
++     entry #capabilities   `POST /session` 페이로드: 브라우저와 그 인자를 지칭하는 `alwaysMatch` 객체
++         W3C 형태인 `{"capabilities": {"alwaysMatch": {…}}}`로, 브라우저의 이름과 그 벤더 옵션
++         객체(`#arguments`를 담은 `goog:chromeOptions`, `moz:firefoxOptions`, `ms:edgeOptions`.
++         Safari는 이름만 받습니다)를 담습니다. `firstMatch`는 요청 하나가 여러 드라이버에 맞도록
++         하기 위해 존재하고 `Local`은 정확히 하나를 지칭하므로, `alwaysMatch`만 생성합니다.
++         `#requested`가 설정되어 있으면 그것을 대신 반환합니다.
++   entry .Chrome   포트 4444의 `chromedriver`를 통한 Chrome
++       `WebDriver.Local(WebDriver.Driver.Chromedriver)`입니다. `WebDriver.Chrome.headless.session: …`은
++       헤드리스 Chrome 세션을 엽니다.
++   entry .Firefox   포트 4444의 `geckodriver`를 통한 Firefox
++   entry .Safari   포트 4444의 `safaridriver`를 통한 Safari
++       Safari에는 헤드리스 모드가 없으므로 `WebDriver.Safari.headless`는 `WebDriver.Safari`와
++       같습니다.
++   entry .Edge   포트 4444의 `msedgedriver`를 통한 Microsoft Edge
++   entry .Sessional   이미 수신 중인 드라이버에서 세션을 엶
+
+% 1 1 0 0618dd3ccad4569d129733786409958a
+
+@ 0 19 0 17bf89f005ec377207cc84c612aacb0c
++         `WebDriver`를 위한 `aperture.Sessional` 인스턴스로, `Self = WebDriver`이고 `Result =
++         Session^`입니다. `POST /session`과 드라이버의 `#capabilities`로 세션을 만들고, 핸들을
++         스코프에 둔 채 블록을 실행한 뒤, `finally`에서 세션을 삭제합니다. 브라우저를 닫는 것이
++         바로 이 삭제입니다. 삭제 실패는 삼킵니다. 이미 죽은 드라이버는 뒷정리를 할 수 없고, 그것을
++         알리면 블록 자체의 오류를 가리게 되기 때문입니다. 로컬 드라이버의 실행
++         (`WebDriver.Local.Sessional`)은 이것 위에 합성한 것입니다. `Online`, `Http.Backend`,
++         `Http.Event`를 위한 로거, `Tactic[WebDriver.Error]`, `Diagnostics`가 필요합니다.
++     entry #session   세션을 만들고, 그것을 스코프에 둔 채 블록을 실행하고, 세션을 삭제함
++         세션의 `Result` 타입은 새로운 `Session^`입니다. 호출마다 핸들이 그 자체의
++         케이퍼빌리티이므로, 블록은 핸들이나 핸들을 캡처한 어떤 것도 반환할 수 없습니다.
++   entry .sessional   `webDriver.session: session ?=> …`이 해석되게 하는 given
++       `WebDriver`의 컴패니언에 있으므로, `Online`, `Http.Backend`, `Http.Event is Loggable`,
++       `Tactic[WebDriver.Error]`, `Diagnostics`가 스코프에 있으면 임포트 없이 찾아집니다.
++   entry .apply   기본 URL에서 이미 수신 중인 드라이버와, 요청할 기능
++       `WebDriver(url"http://localhost:4444", capabilities)`는 직접 시작한 드라이버나 Selenium
++       그리드를 로컬 브라우저와 같은 `Session` 인터페이스로 구동합니다. 기능은
++       `POST /session` 페이로드로 그대로 보내집니다. `WebDriver.Chrome.capabilities`는 미리
++       만들어진 기능이고, 아무것도 필요 없는 드라이버에는 `t"{}".read[Json]`이면
++       충분합니다.
+
+% 2 1 0 07abcf4cbdc8cebb19509f6dd6f6038f
+
+% 3 1 0 0cb4d3e116e9d17817fc31c1688e46d8
+
+% 4 1 0 09d78a55c108f4731688026f4ccf0799
+
+% 0 1 0 1e0ee7bcadecb3de095db31a90514942
+
+% 1 1 0 16cb49d46afb4ab1033e8829e1f0d27e
+
+% 2 1 0 139b826e37699b6300554a99387c3fb5
+
+% 2 1 0 1daa274d18e44b8812a752b2c493c7a2
+
+@ 0 3 0 12b978690826955505d179d7a75a48b6
++   entry #base   드라이버가 수신하는 URL, 명령은 `base/session/id` 아래로 보냄
++   entry #capabilities   `POST /session` 페이로드로 보내는 JSON
++   entry .Error   실패한 WebDriver 동작: W3C 오류 코드, 드라이버의 메시지, 그 스택 트레이스
+
+% 1 1 0 1d447c6664cb49391089f2cf1ba51254
+
+@ 0 7 0 1b328567aaeec5660a787a4114eb1ae2
++         오류 `↯/s.127.1`: _the WebDriver action failed because `reason`: `detail`_이며,
++         `WebDriver.Error.Reason`의 번호를 하위 코드로 씁니다. 세션의 모든 실패는 이 한 타입으로
++         도착합니다: 드라이버가 4xx나 5xx 응답으로 반환한 오류 객체, 연결할 수 없었던 드라이버,
++         명세가 기술하는 JSON이 아니었던 응답(사유 `UnknownError`), 중간에 끊긴 응답, 시작할 수
++         없었던 드라이버(`SessionNotCreated`), 끝내 수신을 시작하지 않은 드라이버(`Timeout`).
++         이 오류는 세션을 열 때 스코프에 있던 `Tactic[WebDriver.Error]`를 통해 발생합니다.
+
+% 2 1 0 0729940f861326ea1292e5863c70589f
+
+% 3 1 0 1d616e4fd5863486176421bde07d67b0
+
+% 4 1 0 044b521d61bed8e3063c152d5c4fafa6
+
+% 5 1 0 01fd9d47d5c5f38c14999750551a7cd0
+
+% 6 1 0 1623210948a4e88b14867892ea0cbd64
+
+% 7 1 0 0f1a8d6cbb7756100be76d02e81fe289
+
+% 0 1 0 0321688c26f738d114ccbc688586487c
+
+% 0 1 0 1224ec73fb658d94072c5b3332649156
+
+% 1 1 0 079415180350de600b311015920aa797
+
+@ 0 4 0 14156377719f19810b7ae3eeb910383f
++         드라이버 자신의 메시지는 `#detail`이고, 한 줄에 요소 하나씩인 그 스택 트레이스는
++         `#browserStacktrace`입니다. `#data`는 명세의 선택적 추가 객체를 보존하는데,
++         `UnexpectedAlertOpen`에서는 이것이 프롬프트의 텍스트를 담습니다. 호출자가 그 프롬프트를
++         수락할지 닫을지 결정하는 데 바로 필요한 정보입니다.
+
+% 0 1 0 01f0919780723a0b17de51ef47c5c435
+
+@ 0 1 0 04f22c6faa79abce06c3bf23e2f9359b
++     entry .Reason   드라이버가 보고한 W3C 오류 코드, 고정된 번호를 가진 열거형
+
+% 1 1 0 0e9572e3f55196c51d54f6cbdedd47c8
+
+@ 0 2 0 19edc9405a758630165f8e036d6f9030
++           WebDriver 명세가 정의하는 오류 코드마다 케이스가 하나씩 있으며, 코드는 드라이버가 오류
++           객체의 `error` 필드에 쓰는 표기 그대로입니다:
+
+% 0 1 0 01eaeca5798d1a3b02d48ba44beec41c
+
+@ 0 4 0 0616fef9283d88c50bc24170ec4af959
++           column  케이스
++           column  코드
++           column  메시지
++           column  W3C 코드
+
+% 0 1 0 0458d02b69b4322211d1a01fcf6e6c0c
+
+% 0 1 0 11a2443379a011fb13c6e45d8d92464b
+
+% 0 1 0 18dc7397e65442e70917437d09a07944
+
+% 0 1 0 1bd3dedeba59b81d0a8cb05d334ccf90
+
+% 0 1 0 0ec2bf10d40815bc031aa5a7a32b5d80
+
+% 0 1 0 050dc488255d9468188c8334c8357c4e
+
+% 0 1 0 044d57a752ba89620fa7baf4d33605f7
+
+@ 0 1 0 1bdba1ac7e334e10156720422eff224b
++           row  `Other(code)`  8  _the WebDriver reported the error code `code`_  그 밖의 모든 코드, `code`로 보존
+
+% 0 1 0 0355f74072fe37680ba8c9871f7579bf
+
+% 0 1 0 0b9bf1d7cda5c17b01462ef3138b3ae8
+
+% 0 1 0 089ed6f2f37ba712044d5f86ba7202b3
+
+% 0 1 0 0b0e92fcca0de24619d4f3e819f1a225
+
+% 0 1 0 111425ea7b8dc9320100fdb126f1ffe0
+
+% 0 1 0 0b52129fdb8130db024c3744016862d9
+
+% 0 1 0 09c0bd7d85e60fc00d456acfe9c24276
+
+% 0 1 0 14305d3f31083e250899460d27fcaa98
+
+% 0 1 0 1c71ceb239adf1860c498b2796ec9864
+
+% 0 1 0 1b300c265a2762f802ba21fcd122a31c
+
+% 0 1 0 0d17cc40666bfb130e43ede97af61bc9
+
+% 0 1 0 00c3a311475de32b0bb686a15b140026
+
+% 0 1 0 1709cafd8af991fa0ab378d61e31c354
+
+% 0 1 0 139d397e704860011e336bfa6dcb661d
+
+% 0 1 0 08db237dc73c30421bce8e6d65858a66
+
+% 0 1 0 068d5f4a78dbb8f20a293ca9f8964a89
+
+% 0 1 0 1c896b919d5d1e110354fe1a0dd2889b
+
+% 0 1 0 09964b440723e3f517861083b42d932a
+
+% 0 1 0 127f717b72e47a4b1ff7b88eb262db60
+
+% 0 1 0 0429902132d3990306cb5eb2a96475ab
+
+% 0 1 0 1da8cf6321c047fd1d36deb5e9c2df9c
+
+% 1 1 0 15e4db487d184958073649684a20edfc
+
+@ 0 4 0 1dfa9e0a1f17e07c1981b9a9f0a81f59
++           번호는 오류의 하위 코드이며 고정되어 있습니다. 1부터 8까지는 처음 공개될 때의 의미를
++           유지하며, `Other`가 알파벳 순서를 벗어나 8에 있는 이유가 이것입니다. 그 뒤에 추가된
++           코드는 모두 9부터 이어 붙습니다. 열거형이 모르는 코드는 `Other`가 되므로, 디코딩은 항상
++           성공하고 드라이버가 보낸 코드는 결코 사라지지 않습니다.
+
+% 2 1 0 0dc8cc4164f76df81c1284a7ea6ffdc7
+
+% 3 1 0 1c978e3a561382171d4c4f10e40e273f
+
+% 4 1 0 17af307283c9cf9b048951511cbe2e81
+
+% 5 1 0 1fc41dd8cbfee9b51a2d0c3ea7a2f33d
+
+% 6 1 0 0b7137f8a518e2af1cd5023b401feeff
+
+% 0 1 0 1ca5903ed5be0b6f0dc7bd6b55ee3e78
+
+% 0 1 0 02b830a610c3a7851f58e1a2c692a14f
+
+% 1 1 0 1896481952ccbd39099a07cb776ae7c0
+
+@ 0 2 0 13ac5d21c8c857ff0bda594f9c5cba4e
++       entry .apply   `no such element` 같은 W3C 오류 코드를 그 `Reason`으로 디코딩
++           항상 성공합니다: 알아보지 못한 코드는 `Other(code)`가 됩니다.
+
+% 2 1 0 05fdc9ff6edd43040bf9756c5db86988
+
+% 3 1 0 12f73c9a9d8c136316e29b20857a9afa
+
+% 0 1 0 11199e623d377f5c069ad3137bb3e6d9
+
+% 1 1 0 0bb7a3ea578283480733dd1907ad17b1
+
+@ 0 13 0 045932373f0732250d1ff0ee3509543f
++       entry .Other   열거형이 이름 붙이지 않은 오류 코드, 드라이버가 보낸 그대로 보존
++         entry #code0   드라이버가 쓴 표기 그대로의 코드
++       entry #number   사유의 고정된 하위 코드, 1부터 29까지
++       entry #code   `no such element`처럼 명세가 쓰는 표기의 코드
++     entry .communicable   각 `Reason`을 _the requested element was not found_ 같은 문장으로 렌더링
++         `WebDriver.Error.Reason`을 위한 `Communicable` given으로, 그 컴패니언의 스코프에
++         있습니다. 오류 메시지의 `reason`을 채우는 것이 이것입니다.
++     entry #reason   드라이버가 보고한 W3C 오류 코드, `WebDriver.Error.Reason`으로 나타냄
++     entry #detail   드라이버의 메시지, 또는 W3C 오류 객체가 아니었을 때는 원시 응답
++     entry #browserStacktrace   드라이버의 스택 트레이스, 한 줄에 요소 하나씩, 보내지 않았으면 비어 있음
++     entry #data   오류 객체의 선택적 `data` 멤버, 열려 있는 프롬프트의 텍스트를 담음
++         `UnexpectedAlertOpen`에서 `data.text`는 프롬프트의 텍스트이므로, 호출자는 그것을 읽고
++         `WebDriver.Session#acceptAlert`와 `WebDriver.Session#dismissAlert` 중에서 고를 수
++         있습니다.
+
+% 2 1 0 13b062223e8b45d31420759f5482c14e
+
+% 3 1 0 1802cafacd3a908a1bc7dd078b92ce48
+
+% 4 1 0 1f8aca460a1045a3181cf9b01a5a6d26
+
+% 5 1 0 108ed5b082a045871264d3d7e2c104f0
+
+% 6 1 0 0b3676ae449f1d5b1cb5601d179654c5
+
+% 0 1 0 058b42b48d82265a0f278871853365f6
+
+% 1 1 0 09549d82c47aa41302437a4880f67ba6
+
+@ 0 1 0 041c4e24ccca76bf163f9bb32784efc7
++   entry .Element   페이지의 노드에 대한 핸들: 세션이 스코프에 있을 때만 쓸 수 있는 순수한 값
+
+% 1 1 0 046b6ffed56b53a9000402e4c1ac94de
+
+@ 0 6 0 0ccf01550a39d2f417d1a3f10e517d62
++         드라이버가 DOM 노드에 대해 반환한 불투명한 참조로, 그것을 만든 세션에만 의미가 있습니다.
++         케이퍼빌리티도 세션도 담지 않는 순수한 값이므로, 이것들의 `List`를 자유롭게 만들고 넘길
++         수 있습니다. 이것에 대한 모든 연산(`click`, `innerText`, `value`, `attribute`,
++         `element`와 `tarantula` 패키지의 다른 확장 메서드)은 `WebDriver.Session`을 컨텍스트
++         매개변수로 받으므로, 요소는 자기 세션의 블록 밖에서는 아무 일도 할 수 없습니다.
+
+% 2 1 0 138f873ceb273f4e041df021a7c5bd82
+
+% 3 1 0 013a2107b00a390819e4eb4f9fb86609
+
+% 4 1 0 044b98343a0491d41cefe5456f9b08ef
+
+% 5 1 0 1ea4be0269e9b0ff1298093d6142ee99
+
+% 6 1 0 07a5a128297af12707ecf2a8be94b71d
+
+% 7 1 0 12cfe3e182b776611a742300fca36bf5
+
+% 0 1 0 1e8aae6d9dd6b3451c8e57d4272f5d87
+
+% 0 1 0 16c9ac6d8f7ae40e0f54cb34fd7268a8
+
+% 0 1 0 09949608108bfe1809a15ad04c54afac
+
+% 1 1 0 1766cf770ca0179d15b23f9ec9bae3e8
+
+@ 0 2 0 1c65fd224ce995cc01f12caa9f2d642f
++         새어 나간 요소는 살아 있는 핸들이 아니라 매달린 id입니다. 페이지가 바뀐 뒤에 쓴 요소는
++         사유가 `StaleElement`인 `WebDriver.Error`를 발생시킵니다.
+
+% 1 1 0 175c4e3d15f5688b1f1032282ff4117f
+
+% 0 1 0 1a11913ce1b1629a127ecbc253effb25
+
+@ 0 12 0 1314a094a6f5579501c7aad3a83b4868
++     entry .encodable   스크립트 인자나 포인터 원점이 받는 전송 형식으로 요소를 인코딩
++         W3C의 _웹 요소 식별자_ 형식인 `{"element-6066-11e4-a52e-4f735466cecf": id}`이므로,
++         요소를 `element.in[Json]`으로 `WebDriver.Session#execute`의 인자에 넘길 수 있고, 스크립트는
++         거기서 살아 있는 DOM 노드를 봅니다.
++     entry .\   한 요소 아래, 또는 요소 목록의 각 요소 아래에서 로케이터와 일치하는 모든 것
++         `element \ Li`는 드라이버에게 어떤 `Focusable` 로케이터(HTML 태그, `cls"…"` 클래스 목록,
++         `Name[DomId]`, `SelectorList`, `XPath`, 링크 텍스트)와 일치하는 모든 자손을 요청하고,
++         그것들을 문서 순서대로, 없으면 빈 리스트로 반환합니다. `List[WebDriver.Element]`에 대한
++         두 번째 형태는 지금까지 찾은 모든 요소에서 선택하므로, 선택을 연쇄할 수 있습니다:
++         `element \ Name[DomId](t"menu") \ Li \ cls"item"`. 프로토콜에는 일괄 찾기가 없으므로
++         연쇄 형태는 요소마다 요청을 하나씩 보내며, 중복은 제거하지 않습니다.
++         `WebDriver.Session`이 스코프에 있어야 합니다.
+
+@ 0 5 0 02ed0c50a57f09c10e6bd5d266651a9d
++         `/`가 아니라 `\`로 쓰는 것은, `soundness`가 내보내는 symbolism의 제네릭 `/`가 모든 수신자에
++         대해 그 이름을 차지하기 때문입니다. 두 형태 모두 `WebDriver.Element`의 컴패니언에 있으므로
++         임포트가 필요 없습니다.
++     entry #elementId   드라이버가 노드에 붙인 불투명한 id
++   entry .ShadowRoot   요소가 품은 열린 섀도 루트, 그 안에서 요소를 찾기 위한 핸들
+
+% 1 1 0 00fc0ac9fa18be3915dd8474d37640f7
+
+@ 0 6 0 062e7e56fadedeba0c61da1e7f9bc83f
++         `element.shadowRoot()`로 얻습니다. 프로토콜은 섀도 루트를 요소와 따로 지칭하며, 섀도
++         루트에 대해서는 찾기만 유효하므로, 이것은 별도의 순수한 핸들입니다. `WebDriver.Session`을
++         스코프에 두고, 모든 일치 항목은 `\`로, 정확히 하나는 `element`로 찾습니다. *열린* 섀도
++         루트만 접근할 수 있습니다. 닫힌 섀도 루트를 요청하면 사유가 `NoSuchShadowRoot`인
++         `WebDriver.Error`가 발생하고, 호스트가 페이지를 떠난 섀도 루트를 쓰면
++         `DetachedShadowRoot`가 발생합니다.
+
+% 2 1 0 0ff176a595d0126d1e8cd4aa6f27d4df
+
+% 3 1 0 0533bca5b1f5d0ae0fa952cff13c026e
+
+% 4 1 0 1322003d3af3fcf91f5b27a5b695f0f7
+
+% 5 1 0 1ee9519ce8bed5b716640d884be9a896
+
+% 6 1 0 0dbad0de67cab3921a1e204d7c5d9491
+
+% 0 1 0 0314158a1abfe6de1df50dd39e1ae058
+
+% 0 1 0 08a46857efed93f402d6471cdbf30b39
+
+% 0 1 0 0944991f00cfc2a1085fdcffc41eecdf
+
+% 1 1 0 077fc631aae46e6c0c26ce723b370fc6
+
+@ 0 6 0 1edfa4c0c5d933da1acc2c6a091f7f4c
++     entry .\   섀도 루트 안에서 로케이터와 일치하는 모든 것, 문서 순서대로
++         `root \ Button`은 섀도 트리에서 어떤 `Focusable` 로케이터와 일치하는 모든 요소를,
++         없으면 빈 리스트를 반환합니다. `WebDriver.Session`이 스코프에 있어야 하며,
++         `WebDriver.ShadowRoot`의 컴패니언에 있으므로 임포트가 필요 없습니다.
++     entry #shadowId   드라이버가 섀도 루트에 붙인 불투명한 id
++   entry .Session   살아 있는 WebDriver 세션: 브라우저 하나와 그 창과 쿠키, 자기 블록에 한정됨
+
+% 1 1 0 112a8d6b356c202516c645971bc813ad
+
+@ 0 4 0 1eace512ca5831df0e5bb09993bb60c7
++         `base/session/id` 아래로 지칭되는, 드라이버와의 대화에서 이쪽 끝입니다. 세션은 직접
++         생성하지 않습니다. `WebDriver`나 `WebDriver.Local`의 `session`이 세션을 열어 블록에
++         컨텍스트 값으로 빌려주고, 블록이 끝나면 세션을 삭제하여 브라우저를 닫습니다. 블록
++         안에서는 `browser`가 세션을 가리킵니다.
+
+@ 0 4 0 0e57c7c672e2fbf8004ab6134e821d4a
++         세션은 케이퍼빌리티이므로, 캡처 검사가 세션과 세션을 닫아 넣은 모든 클로저를 그것을
++         소유한 블록 안에 가둡니다. 세션이나 세션을 쓰는 람다를 반환하면 컴파일 오류입니다.
++         모든 명령은 완결된 왕복이므로, 명령이 반환하는 것(`Text`, `Data`, `Json`,
++         `WebDriver.Element`, 사각형)은 순수한 데이터입니다.
+
+@ 0 2 0 0ae4b24605a8a86113cd344d30074f51
++         스크립트는 한 단계씩 자라납니다: 세션을 열고, 이동하고, 찾고, 동작하고, 결과를 다시
++         읽습니다.
+
+% 2 1 0 1166e742314911670d07d6e794c40789
+
+% 3 1 0 1229cd80e79320430605e6d2e8b48dcf
+
+% 1 1 0 147cde430ef7ec391f9a15f41aff2bcd
+
+@ 0 1 0 11af3d58c187e2061b04261e551d7d75
++           label 세션 열기
+
+% 1 1 0 171a97b7e15aafce1c7185bf227433a4
+
+% 2 1 0 1e8d69c454f2d1561bf42e10570ef3a6
+
+% 3 1 0 0dbd271fc06c90d40660e0f766753e6b
+
+% 1 1 0 1fbc571c49f300e60df56a7a54624c0b
+
+% 2 1 0 156801387e7a22d1045d0f441e3bdfa2
+
+@ 0 1 0 12875ed68ffa23cd004f509225b4363d
++           label 페이지로 이동하기
+
+% 1 1 0 0dfceed57ce96ded123536439c1e56f9
+
+% 2 1 0 0eeb0960a86cd72d1ad954711fbeb166
+
+% 3 1 0 06e427409314871a05903c3e127ce7aa
+
+% 4 1 0 1be29960bfd5a54205a66c2f9ccfbfd9
+
+% 1 1 0 00784074d3baad0a0f3f34db45faa2d1
+
+% 2 1 0 154d5111807cb0eb1d9687cc728d40fe
+
+@ 0 1 0 0c1dbd8bada00ea1004e3b9d1e55774e
++           label 필드를 찾아 입력하기
+
+% 1 1 0 00940c5cb726390709acfe6856133a77
+
+% 2 1 0 086481ce43f2be320706e3195506370e
+
+% 3 1 0 184b19ad07ca9b05049a6b6aaafbedf1
+
+% 4 1 0 19fae91be8e43d961a3c3ef21d2244b1
+
+% 0 1 0 0d533f7c8b7dcff01bd229feb59bf37d
+
+% 0 1 0 035b93ff22e97afd147c8f8d1523b869
+
+% 0 1 0 15f054d1e318983402d68eb4724e59c0
+
+% 1 1 0 151fe02c2b2202c70ea58ca121d6e04f
+
+@ 0 1 0 0f3f2b0234cbad6d0ff74f70e9ebdf06
++           label 제출하고 결과 기다리기
+
+% 1 1 0 0e0d68bba211e49813652bfa2c66c618
+
+% 0 1 0 18a2de4b811ff7d81641b23ff6513453
+
+% 1 1 0 09fc488cfe98061114cb5f1503e280d8
+
+% 2 1 0 01b83d79b7742b381b9db736daa513bf
+
+% 3 1 0 11c7e1cb5eb689a51f60a1ee229127dd
+
+% 0 1 0 03e189da4e1c43071f7de124362b014e
+
+% 0 1 0 02b5341640fefcf106596c631c9784a1
+
+% 0 1 0 167e44fba51333c01c6fae4fcec6bb29
+
+% 1 1 0 127e5273c7cdc2f314f01830af4c9a6d
+
+% 1 1 0 15f916aeae550be3198d58aa0afe3867
+
+@ 0 4 0 15cd5ee019f1896315cae7dd3c09dedc
++         모든 명령은 세션을 열 때 스코프에 있던 `Tactic`을 통해 `WebDriver.Error`를 발생시키며,
++         그 밖에는 아무것도 필요 없습니다. 대기 명령(`#awaitElement`, `#awaitElements`,
++         `#awaitUntil`)은 호출 지점에서 `Tenacity`, `Monitor`, `Tactic[Tenacity.Error]`를 추가로
++         받습니다.
+
+% 0 1 0 1cdb4a832530052101923a6e0586e211
+
+% 0 1 0 1426e38a41ec875f1b64af6556bfa38e
+
+% 0 1 0 0ca07e555fc44cc20aa9c960a8e053a0
+
+@ 0 1 0 0c5b9387a76932d908079c38ea75df26
++     entry .Rect   요소나 창의 경계 상자, CSS 픽셀 단위
+
+% 1 1 0 0a09ea2f5005ee6d0a1d95c08f749b54
+
+@ 0 3 0 0f9cd11b32ad276d0d52c4a09904973e
++           `WebDriver.Session`의 `windowRect`, `maximize`, `minimize`, `fullscreen` 명령과
++           요소의 `rect` 확장 메서드가 반환하며, 창을 옮기고 크기를 바꾸는 `windowRect(rect)`가
++           받습니다.
+
+% 2 1 0 08633a1f5c3fec4803bd0b01bbcd6c40
+
+% 3 1 0 15f3877c87823f8a0d7cafc413e57e2f
+
+% 4 1 0 1581b8763388f9ba0bc2a18c7ed4d294
+
+% 5 1 0 17b62b782085455b0525b3dbab0adb46
+
+% 0 1 0 0f0ff23650bd596b0dbcb0a2d6bb079e
+
+% 0 1 0 0948a3e93215c337130e82185a538e6a
+
+% 0 1 0 1a046e45dc61104e1b0a5fd8bfcd6134
+
+% 1 1 0 0c04bd29c322ff0f0f5d0f9135caca0b
+
+@ 0 8 0 0cea81a2bccccc3b04c9571cc842db5d
++       entry #x   뷰포트나 화면의 원점에서 잰 왼쪽 가장자리
++       entry #y   뷰포트나 화면의 원점에서 잰 위쪽 가장자리
++       entry #width   너비, CSS 픽셀 단위
++       entry #height   높이, CSS 픽셀 단위
++     entry .cm   센티미터 단위의 길이, 인쇄 페이지와 여백이 받는 `Quantity[Metres[1]]`로 나타냄
++         `WebDriver.Session.cm(1.5)`는 15밀리미터입니다. `Page`나 `Margin`에는 어떤 길이
++         물리량이든(`21.0*Centi(Metre)`, `8.5*Inch`) 쓸 수 있으므로, 이것은 편의 기능일 뿐입니다.
++     entry .Page   인쇄 레이아웃의 용지 크기, 기본값은 US Letter
+
+% 1 1 0 079a880c258fc248114d41fa732a7336
+
+@ 0 3 0 07d249bf8878c84c110f76da2624ce57
++           길이는 `Quantity[Metres[1]]`이므로 어떤 단위로든 쓸 수 있고, 프로토콜이 요구하는
++           센티미터로 드라이버에 보내집니다. 기본값은 명세 자체의 값인 21.59cm × 27.94cm입니다.
+
+% 2 1 0 17c1ec4a00e052ac1f75322ddabb2a63
+
+% 3 1 0 09910379a21c0397083cc9b5bfb71fd5
+
+% 0 1 0 1f5a241d45ad8a2f06701af1fb17f975
+
+% 1 1 0 1e85056f7252cbec0378ba6f4ca12f21
+
+@ 0 3 0 0b3d460c6ce7c04506cf3ee6c1a684c2
++       entry #width   페이지의 너비, 길이로 나타냄
++       entry #height   페이지의 높이, 길이로 나타냄
++     entry .Margin   인쇄 페이지의 네 여백, 기본값은 각각 1센티미터
+
+% 1 1 0 165fcbd8264546811816c8fccb019864
+
+@ 0 3 0 06aa9fcbeb9b615008487d1a7ef21a32
++           길이는 `Quantity[Metres[1]]`이며 센티미터로 드라이버에 보내집니다. `.uniform`은 같은
++           여백 네 개를 만듭니다.
++       entry .uniform   주어진 길이의 같은 여백 네 개
+
+% 1 1 0 1ca9ddf99ae8d0f319ca6e1f5f440524
+
+% 2 1 0 04e1bb9d46b1445b0b05a6f557aea5ca
+
+% 0 1 0 18294c8f8712ffbf15cbebed68596caa
+
+% 1 1 0 1b5c8e75968a85f015eaed34525d565a
+
+@ 0 7 0 0f2237ba2ad65b671379820db56c18b1
++       entry #top   위쪽 여백
++       entry #bottom   아래쪽 여백
++       entry #left   왼쪽 여백
++       entry #right   오른쪽 여백
++     entry .Orientation   페이지를 `Portrait`로 인쇄할지 `Landscape`로 인쇄할지
++       entry #name   프로토콜이 쓰는 표기의 방향: `portrait` 또는 `landscape`
++     entry .Print   `WebDriver.Session#printPage`가 받는 옵션: 방향, 배율, 용지, 여백, 페이지
+
+% 1 1 0 1f62a6e433e2f6620e393ef1ab71209c
+
+@ 0 4 0 1dfad21399f731e80f11567bb2405719
++           모든 필드에는 명세의 기본값이 있습니다: `Portrait`, 배율 `1.0`, 배경 그래픽 없음, US
++           Letter `Page`, 1센티미터 `Margin`, 맞춤 축소, 모든 페이지. `pageRanges`는 범위가 한쪽으로
++           열려 있을 수 있으므로 `List(t"1-3", t"5")`처럼 프로토콜 고유의 텍스트 형식을 씁니다.
+
+% 2 1 0 139be46c39cf4e301999a565c040d351
+
+% 3 1 0 1ed840cd9afb53391a124a5b18af564b
+
+% 4 1 0 0cf357c0777f2767049b23fdc41eefef
+
+% 0 1 0 017360e941375dd80ff3d29b79883100
+
+% 2 1 0 1510c277d9fe6df01e981aab15dddeba
+
+% 3 1 0 0ed6fff562beb6971568841f6a57defd
+
+% 0 1 0 0cd4aa0a13026cca10a457077fe5f2cb
+
+% 0 1 0 071248c8298740a303333c875d521121
+
+% 0 1 0 1b0e8bb0a74248580de4c5f5ef66ac83
+
+% 1 1 0 0a575a4b8d09ed9b017d00d3a099b1db
+
+@ 0 8 0 032821cee9d6c9ce05898a866fdbacc8
++       entry #orientation   `Portrait` 또는 `Landscape`
++       entry #scale   배율, 0.1부터 2.0까지, 기본값은 `1.0`
++       entry #background   배경 색과 이미지를 인쇄할지 여부, 기본값은 `false`
++       entry #page   용지 크기, `WebDriver.Session.Page`로 나타냄
++       entry #margin   여백, `WebDriver.Session.Margin`으로 나타냄
++       entry #shrinkToFit   내용을 페이지 너비에 맞게 줄일지 여부, 기본값은 `true`
++       entry #pageRanges   인쇄할 페이지, `1-3`이나 `5` 같은 텍스트로 나타냄, 비어 있으면 모든 페이지
++     entry .Timeouts   세션이 유지하는 세 가지 타임아웃, 밀리초 단위
+
+% 1 1 0 133a92f5975c224308b2d2201dd2d981
+
+@ 0 4 0 11894181b8c3750407708d5e638f5fd4
++           `implicit`는 찾기 명령이 `NoSuchElement`를 보고하기 전까지 재시도하는 시간이며,
++           스크립트가 잠들지 않고 페이지가 안정되기를 기다리는 방법입니다. `pageLoad`는 이동을,
++           `script`는 `WebDriver.Session#execute`와 `WebDriver.Session#executeAsync`를 제한합니다.
++           `Unset`인 필드는 드라이버의 설정 그대로 둡니다.
+
+% 2 1 0 1d5fda7d318793a106ccaa2f82156cf5
+
+% 3 1 0 083e0c960f70e03d0f7c8d3193a3afa2
+
+% 4 1 0 0891427e32cc3dd7089f25ad5ae2207b
+
+% 5 1 0 05d3c54a8d9d8e7b0873f2bfaa2f970b
+
+% 6 1 0 19ad628264a0f26a09a15b45940f90c0
+
+% 0 1 0 050105380e470147037b626914882c3e
+
+% 0 1 0 0c0af9414306a65d12912899c2631a54
+
+% 1 1 0 031a0ea4813ed7261da528d001e83f06
+
+@ 0 6 0 16cefc09e6579dd4006e3b7ddb695e62
++           암시적 타임아웃은 찾기 명령만 다루며 그 밖의 것은 다루지 않습니다. 버튼이 활성화되거나
++           제목의 텍스트가 바뀌기를 기다리는 데는 `WebDriver.Session#awaitUntil`을 씁니다.
++       entry #implicit   찾기가 포기하기 전까지 재시도하는 시간, 또는 그대로 두려면 `Unset`
++       entry #pageLoad   이동에 걸려도 되는 시간, 또는 그대로 두려면 `Unset`
++       entry #script   스크립트가 실행되어도 되는 시간, 또는 그대로 두려면 `Unset`
++     entry .Action   키보드나 포인터 입력 시퀀스의 한 단계, `WebDriver.Session#perform`을 위한 것
+
+% 1 1 0 1738a2c00e045cac15a88de00cfc0f53
+
+@ 0 4 0 0d3a0c903e53e33418ac7e5ad713e40a
++           W3C `/actions` 엔드포인트는 수정자 키, 동시 입력, 호버, 드래그를 보내는 유일한 방법이며,
++           `Action`은 그 한 단계입니다: 키를 누르거나 떼기, 일시 정지, 포인터 버튼을 누르거나
++           떼기, 포인터 이동. 단계 목록은 입력 소스 하나, 즉 `WebDriver.Session.Action.Source`
++           하나에 대해 수행됩니다.
+
+% 2 1 0 10c116a4a74b3840068f3c42767e10a4
+
+% 3 1 0 061f1de970a6689b0eb007776000e9da
+
+% 4 1 0 0315712a1413343a047c30e1fbb2c5af
+
+% 0 1 0 110eef0dd2587103140bb2233ab3fa17
+
+% 2 1 0 1c2030c3232e80600b8806c2c053fc91
+
+% 3 1 0 1237175569cf8e7618ca587b5b9e25c7
+
+% 0 1 0 1add21a3c6b5671e0d998231e61694e9
+
+% 0 1 0 1bfdbf41bb76347415eaa19d418986d8
+
+% 0 1 0 0d2f95c18e96e17f04ccc536af114b33
+
+% 0 1 0 0e1ed13bb4437bf112ff1cede04e58b7
+
+% 1 1 0 0b835eab80d0aa05054638ecdbf3e875
+
+@ 0 4 0 13fc056888277f161db5d4066da95a53
++           필드에 일반 텍스트를 입력하는 일은 요소의 `value` 확장 메서드로 하는 편이 더 간단하고
++           빠르며, 키 입력은 `.steps`로 단계를 만드는 `WebDriver.Session#press`가 가장 간단합니다.
++       entry .Source   일련의 동작이 구동하는 입력 소스: `Key` 또는 `Pointer`
+
+% 1 1 0 0e8098eda548a1c216700ccf992b8a2e
+
+@ 0 14 0 0e02a55f538edb3c196284e41b4a0768
++             `perform` 호출 하나는 소스 하나를 구동합니다. 명세에는 "none" 소스도 있지만 그것은
++             일시 정지만 할 수 있고, 그것은 이 두 소스도 할 수 있습니다. 두 소스를 나란히 맞물려
++             움직이려면 조립한 JSON을 `WebDriver.Session#actions`에 넘겨야 합니다.
++         entry #id   시퀀스에서 소스의 id: `keyboard` 또는 `pointer`
++         entry #kind   소스의 타입: `key` 또는 `pointer`
++       entry .LeftButton   왼쪽 마우스 버튼, 명세의 버튼 번호로 `0`
++       entry .MiddleButton   가운데 마우스 버튼, DOM의 번호로 `1`
++       entry .RightButton   오른쪽 마우스 버튼, 짐작과 달리 `1`이 아니라 DOM의 번호로 `2`
++       entry .codepoint   `Keypress`가 입력하는 문자, 또는 이름 있는 키의 사용자 정의 영역 코드 포인트
++           문자 키는 그 자신입니다. `Enter`, `Tab`, `Backspace`, `Escape`, 화살표 키, `Home`,
++           `End`, `PageUp`, `PageDown`, `Insert`, `Delete`, `F1`부터 `F12`까지는 명세가 유니코드
++           사용자 정의 영역에서 U+E000부터 할당한 코드 포인트입니다. 수정자 키 단독, 1부터 12
++           밖의 기능 키, 터미널 이스케이프 시퀀스는 `Unset`입니다.
++       entry .steps   `Keypress`를 그것을 만들어 내는 키 동작으로 나타냄, 수정자 키를 그 둘레에서 누른 채로
+
+% 1 1 0 0071a5ccab02a992088be0ddc7585a04
+
+@ 0 3 0 174d8aadf35fcf5e129db7b4cc318794
++             수정자 키가 붙은 키 입력은, 수정자 키를 누르고 안쪽 키 입력을 친 뒤 수정자 키를 떼는
++             동작이 되며, 깊이에 제한 없이 중첩됩니다. 프로토콜에는 "control을 누른 채로 이것을
++             입력하라"는 명령이 없기 때문입니다. 브라우저에 대응하는 것이 없는 키 입력은 단계가
++             하나도 없습니다.
+
+% 0 1 0 17e783c4bd3cb224175227ce43b79ad6
+
+% 1 1 0 1745a1123e19efec07fdf7ab02417a61
+
+@ 0 1 0 060260145c9b7b2a0eaed23c3971e5ca
++               label 이름 있는 키
+
+% 1 1 0 10a3dab65d3c6b370e8986db380eaa8e
+
+% 0 1 0 0611c1647660a2a6167994d917dbdd22
+
+% 0 1 0 13d1d2bf743c1896182158bea15a292c
+
+% 1 1 0 019d0195ee44f0df1a406e0555e7819e
+
+@ 0 1 0 09a83cc658dfeba41c043960ad52ff9d
++               label Control을 누른 채로
+
+% 1 1 0 110949f84ced48cc00e23ce4e400970a
+
+% 0 1 0 014db0ad76fadd5500ae892dbc8d8dca
+
+% 0 1 0 101050d2d43c5a42151f4f5d18614685
+
+% 1 1 0 1fe6e4f88c787faf08528046de95b213
+
+@ 0 1 0 1e21b51c6701571b15a55e7f1bd8b053
++               label Control과 Shift를 누른 채로
+
+% 1 1 0 0f300c7d03cf79160df6738b875021bc
+
+% 0 1 0 1b5365f0423930540d25190b90b97a9a
+
+% 0 1 0 0ea4e9d50a4eaa8b13298ea10005b489
+
+% 0 1 0 04359be001a2f6db06dd6a2779db54e3
+
+% 0 1 0 1770f2a480f8390e043db7cf9df77021
+
+% 0 1 0 0886f09d22a849f8174ec96cea203f24
+
+@ 0 34 0 18db5dca9ba0b64f1c3b463d4defd8cc
++       entry .encodable   동작을 `{"type":"keyDown","value":"a"}` 같은 명세의 JSON으로 인코딩
++           판별자가 카멜 케이스 값을 가진 `type` 필드이고 변형마다 고유한 키를 담으므로 직접
++           작성했습니다. 원점이 없는 `PointerMove`는 `viewport`에 대한 상대 이동입니다.
++       entry .KeyDown   입력하는 문자나 코드 포인트로 지정한 키를 누름
++         entry #value   키, 문자 또는 `WebDriver.Session.Action.codepoint`가 주는 사용자 정의 영역 코드 포인트
++       entry .KeyUp   입력하는 문자나 코드 포인트로 지정한 키를 뗌
++         entry #value   키, 문자 또는 `WebDriver.Session.Action.codepoint`가 주는 사용자 정의 영역 코드 포인트
++       entry .Pause   다음 단계 전에 몇 밀리초 동안 기다림
++         entry #duration   일시 정지 시간, 밀리초 단위
++       entry .PointerDown   포인터 버튼을 누름, 기본값은 왼쪽 버튼
++         entry #button   DOM의 번호로 나타낸 버튼: 왼쪽 `0`, 가운데 `1`, 오른쪽 `2`
++       entry .PointerUp   포인터 버튼을 뗌, 기본값은 왼쪽 버튼
++         entry #button   DOM의 번호로 나타낸 버튼: 왼쪽 `0`, 가운데 `1`, 오른쪽 `2`
++       entry .PointerMove   뷰포트나 요소의 중심을 기준으로 포인터를 옮김
++         entry #x   가로 오프셋, CSS 픽셀 단위
++         entry #y   세로 오프셋, CSS 픽셀 단위
++         entry #duration   이동에 걸리는 시간, 밀리초 단위, 기본값은 `100`
++         entry #origin   오프셋의 기준이 되는 중심을 가진 요소, 또는 뷰포트라면 `Unset`
++     entry #sessionId   세션을 만들 때 드라이버가 이 세션에 준 id
++     entry #capabilities   드라이버가 동의한 것, 요청한 것과 다를 수 있음
++         `POST /session`에 대한 드라이버의 응답에 담긴, 협상된 기능 객체입니다. 응답한
++         브라우저와 그 버전을 지칭하고, `setWindowRect`나 `acceptInsecureCerts` 같은 선택적
++         동작을 쓸 수 있는지 알려 줍니다. 벤더 키(`moz:*`, `goog:*`)는 `Json`으로 남겨 두며,
++         `#browserName`, `#browserVersion`, `#platformName`이 공통 키를 읽습니다.
++     entry #browserName   응답한 브라우저의 이름, 협상된 기능에서 읽음
++     entry #browserVersion   응답한 브라우저의 버전, 드라이버가 알려 주지 않았으면 `Unset`
++     entry #platformName   브라우저가 실행되는 운영 체제, 드라이버가 알려 주지 않았으면 `Unset`
++     entry #navigateTo   현재 창에서 URL을 불러오고, 로드가 끝날 때까지 기다림
++         `url"https://…"`의 결과 같은 `HttpUrl`이나, `Abstractable across Urls to Text`인 어떤
++         URL 타입이든 받습니다. `HttpUrl`을 위한 오버로드가 있는 것은 보간자의 결과가 싱글턴
++         타입 `Url["https"]`을 가지는데, `Url["http" | "https"]`에 대해 선언된 제네릭 형태는
++         이것을 거부하기 때문입니다.
+
+% 2 1 0 04b7112f29987b59056b8f5949c03318
+
+% 3 1 0 12e68a88926921120cb475c882bea24e
+
+% 4 1 0 11d26e5e691b04191a209bd73128c41c
+
+% 5 1 0 150ab01fe746374e1bd5ff044ba90c59
+
+% 6 1 0 0e72c4acbbecb7ac01032c6c9783302a
+
+% 7 1 0 0e265cd0b05108c503bf968e26dc8ec8
+
+% 0 1 0 0990e01b944660ee0940d9052533a679
+
+% 1 1 0 16addebd2d85bbf91976c26ff69ca169
+
+@ 0 21 0 1b3bf92d024176a4157ad7498abb2f53
++     entry #url   현재 창의 URL, 호출자가 고른 URL 타입으로 나타냄
++         `browser.url[HttpUrl]()`, 또는 `Instantiable across Urls from Text`인 어떤 타입이든
++         됩니다.
++     entry #back   현재 창의 기록에서 한 페이지 뒤로 감
++     entry #forward   현재 창의 기록에서 한 페이지 앞으로 감
++     entry #refresh   현재 페이지를 다시 불러옴
++     entry #title   현재 페이지의 제목
++     entry #source   현재 페이지의 마크업, 브라우저가 자신의 DOM을 직렬화한 것
++         서버가 보낸 바이트가 아니라 지금 상태 그대로의 DOM을 직렬화한 것입니다. 페이지의
++         스크립트가 바꾼 것은 무엇이든 포함됩니다.
++     entry #screenshotData   현재 뷰포트나 요소 하나의 PNG, 원시 바이트로 나타냄
++         `screenshotData()`는 뷰포트를, `screenshotData(element)`는 요소 하나를 캡처합니다.
++         바이트는 드라이버가 보낸 것을 Base64에서 디코딩한 것입니다. `tarantula.image` 컴포넌트의
++         `screenshot` 확장 메서드는 이것을 더 디코딩하여 `Raster in Png`로 만듭니다.
++     entry #window   현재 창이나 탭의 핸들
++     entry #windows   열려 있는 모든 창과 탭의 핸들, 순서는 정해져 있지 않음
++     entry #closeWindow   현재 창을 닫고, 남은 창들의 핸들을 반환
++         `#switchTo`가 다른 창을 선택할 때까지 명령은 어느 창으로도 가지 않습니다. 마지막 창을
++         닫으면 드라이버 입장에서는 브라우저의 세션이 끝납니다.
++     entry #switchTo   핸들로 지정한 다른 창이나 탭을 모든 명령의 대상으로 만듦
++         명령에는 현재 창만 응답하므로, `#newWindow`나 `#windows`에서 얻은 핸들을 여기에 넘겨야
++         그 창을 쓸 수 있습니다.
+
+% 2 1 0 08d0d3b17bffda000790a8d834d83546
+
+% 3 1 0 0305c37c4c493aee1be90d05fdfead3f
+
+% 4 1 0 19639491cbbf78bd0b5564eafb534ff8
+
+% 5 1 0 1613db3b7ec6ce8b0be822b68bdab811
+
+% 6 1 0 1dfca410de76f2260b719ed7504b499e
+
+% 0 1 0 0e617a0fb5cb0b6804db94b9fa9029d4
+
+% 0 1 0 0c8af247c46e5c86105a1add7d21b582
+
+% 0 1 0 0f06ab0406714996188947d611667009
+
+% 1 1 0 0f61f530d926c67907f925cd3156c5db
+
+% 0 1 0 061a8449fc12c1ce1b95ecd1fbb833fb
+
+% 0 1 0 1d5e18186d29465e13505c9bf14d1cdf
+
+% 1 1 0 1dac21afe45b5de8090603b22d16016c
+
+@ 0 15 0 118c3207dc873e6f15cf072b1b0262c6
++     entry #newWindow   새 탭이나 창을 열고, 그것으로 전환하지 않은 채 핸들을 반환
++         `newWindow()`는 탭을, `newWindow(tab = false)`는 창을 엽니다. 명세가 정한 대로 현재 창은
++         그대로 남습니다. 새 창을 쓰려면 핸들을 `#switchTo`에 넘깁니다.
++     entry #windowRect   현재 창의 위치와 크기, 또는 창을 옮기고 크기를 바꿈
++         `windowRect()`는 창의 `WebDriver.Session.Rect`를 읽고, `windowRect(rect)`는 새 위치와
++         크기를 요청합니다. 창 관리자는 이를 완전히 들어주지 않을 수 있고, 헤드리스 브라우저는
++         무시할 수 있습니다.
++     entry #maximize   현재 창을 최대화하고, 실제로 적용된 위치와 크기를 반환
++     entry #minimize   현재 창을 최소화하고, 실제로 적용된 위치와 크기를 반환
++     entry #fullscreen   현재 창을 전체 화면으로 만들고, 실제로 적용된 위치와 크기를 반환
++     entry #frame   요소나 인덱스로 지정한 프레임에 들어가 모든 명령의 대상으로 삼음
++         명령은 현재 브라우징 컨텍스트를 지칭하므로, 프레임에 들어가는 것은 명령마다 주는 인자가
++         아니라 모드의 변경입니다. `#parentFrame`은 한 단계 바깥으로 나오고, `#topFrame`은 어떤
++         깊이에서든 최상위 문서로 돌아갑니다. 없는 프레임은 사유가 `NoSuchFrame`인
++         `WebDriver.Error`를 발생시킵니다.
+
+% 2 1 0 0f530068a53a4c1901db0174f22e4747
+
+% 3 1 0 1d21e3b513d5d3ed04c9808224de2b15
+
+% 4 1 0 10083954f5cad0d01bf5505bc304d602
+
+% 5 1 0 0a98c00371e53ebb159ef2d7d342b27e
+
+% 6 1 0 1ab360243dbd9d351069c0ef55999779
+
+% 0 1 0 1f8e5c9640e203b10f2bd41d77f8757c
+
+% 0 1 0 1247269ec5990d121c6760ffdc6d4a15
+
+% 0 1 0 09662b3bad2c8e501fa58852258030f2
+
+% 1 1 0 1d3475ea931c957b112e238402c7071e
+
+@ 0 28 0 16507dc4f479f72002223200727566e4
++     entry #parentFrame   현재 프레임을 떠나 그것을 담은 프레임으로 감
++     entry #topFrame   어떤 깊이의 프레임에서든 최상위 문서로 돌아감
++         명시적인 `null` 프레임 id를 보내며, 프로토콜은 이것을 id가 없는 경우와 구별합니다.
++     entry #acceptAlert   열려 있는 alert, confirm, prompt를 OK 버튼을 누른 것처럼 수락
++         프롬프트가 열려 있는 동안에는 다른 모든 명령이 사유가 `UnexpectedAlertOpen`인
++         `WebDriver.Error`로 실패하며, 그 `WebDriver.Error#data`가 프롬프트의 텍스트를 담습니다.
++         열린 프롬프트가 없으면 이 명령은 `NoSuchAlert`를 발생시킵니다.
++     entry #dismissAlert   열려 있는 alert, confirm, prompt를 Cancel 버튼처럼 닫음
++     entry #alertText   열려 있는 프롬프트의 메시지, 또는 그 안에 답을 입력함
++         `alertText()`는 열려 있는 alert, confirm, prompt의 메시지를 읽고, `alertText(text)`는
++         `#acceptAlert`가 제출하기 전에 `prompt`에 입력합니다.
++     entry #timeouts   세션의 타임아웃, 또는 그것을 설정함
++         `timeouts()`는 현재 적용 중인 `WebDriver.Session.Timeouts`를 읽고, `timeouts(timeouts)`는
++         `Unset`이 아닌 것들을 설정하며 나머지는 그대로 둡니다.
++     entry #cookies   현재 페이지에서 보이는 모든 쿠키
++         각각은 telekinesis의 `Cookie.Value`이며, 그 필드는 프로토콜이 쓰는 이름입니다. 여기에는
++         `sameSite`가 없으므로 그 속성은 읽지도 설정하지도 않습니다.
++     entry #cookie   현재 페이지에서 보이는, 주어진 이름의 쿠키
++         없으면 사유가 `NoSuchCookie`인 `WebDriver.Error`를 발생시킵니다.
++     entry #addCookie   현재 페이지의 도메인에 쿠키를 설정
++         `Cookie.Value`를 받습니다. 다른 도메인의 쿠키는 사유가 `InvalidCookieDomain`인
++         `WebDriver.Error`를 발생시키므로, 먼저 그 도메인으로 이동합니다. `sameSite` 속성이
++         필요한 쿠키는 대신 `#execute`로 설정할 수 있습니다.
++     entry #deleteCookie   주어진 이름의 쿠키를 삭제
++     entry #deleteCookies   현재 페이지에서 보이는 모든 쿠키를 삭제
++     entry #perform   입력 소스 하나에 대해 `WebDriver.Session.Action`의 시퀀스를 수행
++         단계들을 키보드나 포인터 소스에 대한 단일 시퀀스로 `/actions` 엔드포인트에 보냅니다.
++         누른 채로 남은 키와 버튼은 `#releaseActions`까지 눌린 상태로 유지됩니다.
+
+% 2 1 0 10e203573dbef0c40f5aaa9f428ae8ae
+
+% 3 1 0 055a838ca19c78f10f06e9bdf8815e14
+
+% 4 1 0 03d73e22e990aad403b07d946ceefdf0
+
+% 0 1 0 1af20e7383fc818f0b91c08d2e608108
+
+% 2 1 0 0f9c560f8f4e83b11e9c5de26197df5a
+
+% 3 1 0 13ea9945dc42538603d469033847369b
+
+% 0 1 0 1800c6d5ac1813130e5ba6a4b92c18bf
+
+% 0 1 0 01d4cab10cc394350085fa0a23da544a
+
+% 0 1 0 173b62f8621adef111c2a56441199517
+
+% 1 1 0 05fcf96238f00be709f4a33f852d7c59
+
+@ 0 9 0 19c351136643020a13e8764207146ad1
++     entry #actions   조립된 `/actions` 페이로드를 보냄, 나란히 맞물려 움직이는 소스들을 위한 것
++         키보드와 포인터에 걸친 드문 동시 입력을 위한, `#perform` 아래의 탈출구입니다. `Json`은
++         요청 본문 `{"actions": […]}`로 변경 없이 보내집니다.
++     entry #press   일련의 키 입력을 그 수정자 키를 둘레에서 누른 채로 입력
++         각 `Keypress`(문자, `Keypress.Enter`나 `Keypress.FunctionKey(3)` 같은 이름 있는 키, 또는
++         `Ctrl`, `Shift`, `Alt`, `Meta`로 감싼 키)는 `WebDriver.Session.Action.steps`의 키
++         동작이 되며, 모두 요청 하나로 키보드 소스에서 수행됩니다. 필드를 일반 텍스트로 채우는
++         일은 요소의 `value` 확장 메서드로 하는 편이 낫습니다. 문자마다 동작 여러 개가 아니라
++         요청 하나로 끝나기 때문입니다.
+
+% 2 1 0 03fe683268a8e43c02989dbfc490bdf9
+
+% 3 1 0 07a5f40e67bc88e1177d5fdac72cf3ee
+
+% 4 1 0 1e796425b205000015c4e822f36a9fb2
+
+% 5 1 0 1a16ca391b339acf187e3a319701d70e
+
+% 6 1 0 0fb6781ee1a4fbc41f9d074ab760004a
+
+% 0 1 0 1a567eaebd33c0e51b3ea30a5949c86f
+
+% 0 1 0 13414d853295eaa90cb81181be17d36e
+
+% 1 1 0 0b69177196ad3ba70b4c54b1ecdc5903
+
+@ 0 12 0 1c7489b6b6fb64b40f5a317e572f3490
++     entry #releaseActions   누른 채로 남은 모든 키와 버튼을 떼고, 입력 상태를 지움
++     entry #printPage   현재 페이지를 PDF로 인쇄한 것, 원시 바이트로 나타냄
++         `WebDriver.Session.Print` 옵션을 받으며, 주지 않으면 명세의 기본값을 씁니다. 이것은
++         렌더링된 모습이 아니라 페이지가 인쇄될 모습입니다. 렌더링된 모습은 `#screenshotData`가
++         캡처합니다. 모든 드라이버가 이것을 구현하지는 않으며(Safari는 구현하지 않습니다),
++         구현하지 않는 드라이버는 사유가 `UnknownCommand`나 `UnsupportedOperation`인
++         `WebDriver.Error`를 발생시킵니다.
++     entry #execute   페이지에서 JavaScript 함수 본문을 실행하고 그 결과를 `Json`으로 반환
++         프로토콜이 모델링하지 않는 모든 것을 위한 탈출구입니다. 스크립트는 함수 본문이므로
++         `return`을 쓰고, 인자는 `arguments[0]`, `arguments[1]` 등입니다. `element.in[Json]`으로
++         넘긴 `WebDriver.Element`는 살아 있는 DOM 노드로 도착하고, 반환된 요소는 전송 형식으로
++         돌아옵니다. 예외를 던지는 스크립트는 사유가 `JavascriptError`인 `WebDriver.Error`를
++         발생시킵니다.
+
+% 2 1 0 082e5c2ffd1d324110d38141793f8aa7
+
+% 3 1 0 1ecd383b4087730607a51ab885e87cd9
+
+% 4 1 0 196448b43e8a12ef0a7de9e8392f45e5
+
+% 5 1 0 034e0f1585fbdd360c041fafe1422474
+
+% 6 1 0 1eabb28706f913841eeabed91a68e831
+
+% 0 1 0 1a7c57efde7b30b80fec863fdb176cd9
+
+% 0 1 0 0f01ae1311bd2e171b44c2e3ffea5a66
+
+% 1 1 0 0b596cf1ed71f4ba0121b465f645ed8f
+
+@ 0 11 0 06204627e59565270f2d1bf3643dd5ea
++     entry #executeAsync   비동기 JavaScript를 실행하고, 그것이 콜백에 넘기는 값을 반환
++         `#execute`와 같지만, 스크립트는 마지막 인자로 콜백을 받고 명령은 스크립트가 그 콜백을
++         호출할 때 완료됩니다. `script` 타임아웃 안에 호출하지 않는 스크립트는 사유가
++         `ScriptTimeout`인 `WebDriver.Error`를 발생시킵니다.
++     entry #element   페이지 스코프에서, 또는 요소나 섀도 루트 아래에서 로케이터와 일치하는 요소 하나
++         `browser.element(H1)`은 드라이버에게 어떤 `Focusable` 로케이터(HTML 태그, `cls"…"` 클래스
++         목록, `Name[DomId]`, `SelectorList`, `XPath`, 또는 링크 텍스트로서의 `Text`)와
++         일치하는 첫 번째 것을 요청합니다. 일치하는 것이 없으면 세션의 암시적 타임아웃이 지난 뒤
++         사유가 `NoSuchElement`인 `WebDriver.Error`가 발생합니다. `WebDriver.Element`나
++         `WebDriver.ShadowRoot`를 받는 형태는 그 아래를 검색하며, 보통 `element` 확장 메서드로
++         씁니다: `menu.element(Li)`.
+
+% 2 1 0 0e518c0f10ac91dc1f8dcb42b134ab25
+
+% 3 1 0 0c6ab1d144eb15361232c80f63b8c58b
+
+% 4 1 0 0a91e5e73444beec17bbd2c737fcefc7
+
+% 5 1 0 15e6ac16d50b62ed033d8ae48f446ba2
+
+% 6 1 0 01495440d730147103391db13461db64
+
+% 0 1 0 1a19e8296eed8f93182828a84905eb72
+
+% 0 1 0 13de9e9731e3a96e1825838968be0184
+
+% 1 1 0 16dfb264f382b6d31b2dc44c2abbd94e
+
+@ 0 15 0 1a3ee3abc726386b10aa3e950b3b2e26
++     entry #elements   페이지 스코프에서, 또는 요소나 섀도 루트 아래에서 로케이터와 일치하는 모든 요소
++         `#element`와 같지만, 모든 일치 항목을 문서 순서대로 반환하며, 없으면 오류 대신 빈
++         리스트를 반환합니다. 페이지 스코프에서는 `browser \ Li`가 이것과 같습니다.
++     entry #\   페이지 스코프에서 로케이터와 일치하는 모든 요소, `browser \ Li`처럼 씀
++         다른 이름의 `#elements`입니다. `soundness`가 내보내는 symbolism의 제네릭 `/`가 모든
++         수신자에 대해 그 이름을 차지하므로, 선택은 `/`가 아니라 `\`입니다. 결과에 다시 `\`를 쓰면
++         찾은 각 요소 아래에서 선택합니다: `browser \ Ul \ Li`.
++     entry #activeElement   포커스를 가진 요소
++     entry #awaitElements   로케이터와 일치하는 모든 것, 적어도 하나가 있을 때까지 폴링
++         프로토콜에는 찾기의 암시적 타임아웃 말고는 대기 명령이 없으므로, 이것은 스코프에 있는
++         `Tenacity`(호출자가 고른 일정) 아래에서 `POST /elements`를 폴링하고, 정책이 포기하면
++         `Tenacity.Error`를 발생시킵니다. `Monitor`도 필요합니다. 일부러 복수형 엔드포인트를
++         폴링합니다. 복수형은 부재를 빈 리스트로 보고하지만, 단수형은 오류를 발생시키며, 그 오류는
++         세션 자체의 전술로 전달되므로 재시도를 위해 여기서 잡을 수 없기 때문입니다.
+
+% 2 1 0 13eef65e8b3407261ba11f550e25f18b
+
+% 3 1 0 0f9c2400c1a89a130e9dbe2416e421bb
+
+% 4 1 0 067aae7bbc686f1a05bfe75d2a609458
+
+% 5 1 0 08cd7aefe2a79bde1d1eabbf22b42418
+
+% 7 1 0 0fd75f3b4e0f996910c7c1ba6b1e5c4d
+
+% 8 1 0 1a4067525ecd0fc905c6e71d90f01102
+
+% 0 1 0 0b4c89af7bce30481890400fe4b38e9e
+
+% 1 1 0 1555b2c1ee6699f51773feb98dd543aa
+
+@ 0 7 0 01879198dd8a6faa1cfcc75d0c207ff6
++     entry #awaitElement   로케이터와 일치하는 첫 번째 것, 하나가 있을 때까지 폴링
++         `#awaitElements`와 같지만 찾은 첫 번째 요소를 반환합니다. `Tenacity`, `Monitor`,
++         `Tactic[Tenacity.Error]`가 필요합니다.
++     entry #awaitUntil   스코프에 있는 `Tenacity` 아래에서 조건이 성립할 때까지 폴링
++         제목, 요소의 개수, 속성, 쿠키처럼 호출자가 오류 없이 평가할 수 있는 모든 것을 위한
++         일반적인 대기입니다. 조건은 시도할 때마다 다시 평가되며, 정책이 포기하면
++         `Tenacity.Error`가 발생합니다.
+
+% 2 1 0 1f6aa92520d79dfa189a16a999ef7de3
+
+% 3 1 0 1042b9311de5599c0e953a6910c0bbf7
+
+% 4 1 0 020e96ac6d91a11c1d59ff477491096d
+
+% 5 1 0 16f561229983049e1d5ec8e9e8d6afc5
+
+% 7 1 0 09303e875f6f9ee919d0950b857071f6
+
+% 8 1 0 14d87c35847b100914314435d835e958
+
+% 0 1 0 00323f5ee9446eac0f0fed255fd96b91
+
+% 0 1 0 1c3a641e6e3c560c094a7e9006f3495b
+
+% 1 1 0 1e0d1fb1745cf7180c5c4547d339246c
+
+@ 0 29 0 0dc5210e56f2ba7d1088e95a7389d90d
++     entry #shadowRoot   요소가 품은 열린 섀도 루트
++         보통 요소의 `shadowRoot` 확장 메서드로 씁니다. 닫혔거나 없는 섀도 루트는 사유가
++         `NoSuchShadowRoot`인 `WebDriver.Error`를 발생시킵니다.
++     entry #click   요소의 중심을 클릭, 먼저 요소가 보이도록 스크롤함
++         보통 `click` 확장 메서드로 씁니다: `button.click()`. 다른 요소에 가려진 요소는 사유가
++         `ElementClickIntercepted`인 `WebDriver.Error`를, 클릭할 수 없는 요소는
++         `ElementNotInteractable`을 발생시킵니다.
++     entry #clear   입력란이나 텍스트 영역처럼 편집 가능한 요소를 비움
++     entry #value   키보드처럼 요소에 텍스트를 입력
++         보통 `value` 확장 메서드로 씁니다: `field.value(t"search terms")`. 텍스트는 이미 있는
++         내용 뒤에 덧붙으므로, 바꾸려면 먼저 `#clear`합니다.
++     entry #innerText   `innerText` 알고리즘에 따른 요소의 렌더링된 텍스트
++         DOM의 `textContent`가 아니라, 숨겨진 텍스트는 빠지고 레이아웃이 놓은 자리에 줄 바꿈이
++         들어간, 독자가 보는 텍스트입니다. `soundness` 우산 패키지에 이미 확장 메서드로 있는
++         `text` 대신 `innerText`라는 이름을 씁니다.
++     entry #tagName   `h1` 같은 요소의 태그 이름
++     entry #role   `button`이나 `heading` 같은 요소의 계산된 ARIA 역할
++     entry #label   스크린 리더가 읽어 줄 요소의 계산된 접근 가능한 이름
++     entry #enabled   폼 컨트롤이 활성화되어 있는지 여부
++     entry #selected   체크박스, 라디오 버튼, 옵션이 선택되어 있는지 여부
++     entry #attribute   마크업에 있는 그대로의 속성, 요소에 그 속성이 없으면 `Unset`
++         스크립트가 노드를 건드리는 순간 `#property`와 달라집니다. 입력란의 `value` 속성은
++         페이지가 제공될 때의 값이고, 그 프로퍼티는 필드가 지금 담고 있는 값입니다.
++     entry #property   요소의 살아 있는 DOM 프로퍼티, 없으면 `Unset`
++     entry #css   요소에 대한 `color` 같은 CSS 속성의 계산된 값
++     entry #rect   요소의 경계 상자, CSS 픽셀 단위의 `WebDriver.Session.Rect`로 나타냄
++     entry #displayed   명세의 표시 여부 검사에 따라 요소가 표시되어 있는지 여부
++         W3C 명세는 JSON Wire Protocol의 `displayed` 명령을 없앴으므로, 이것은 모든 규격 준수
++         클라이언트가 하듯이 요소의 `getClientRects().length > 0`을 스크립트로 실행합니다.
+
+@ 0 5 0 120c0911513e0f2b065d7df19c066080
++ entry .browser   스코프에 있는 `WebDriver.Session`, 명령을 `browser.title()`처럼 읽히게 함
++     `session` 블록 안에서 핸들은 컨텍스트 값이며, `browser`가 그것을 가리킵니다. 그 캡처 집합은
++     세션 자체의 것으로 유지되므로, 이것이 반환하는 것은 무엇이든 같은 블록에 한정됩니다. 이것은
++     세션을 이름 있는 컨텍스트 매개변수로 받는 메서드이며 `summon`이 아닙니다. 그것은 블록이
++     소유한 케이퍼빌리티를 가리키는 대신 새 케이퍼빌리티를 발행할 것이기 때문입니다.
+
+% 2 1 0 07c47f44650ee6ad1fef66883ac9b76c
+
+% 3 1 0 05bcaf69e4f0c19f04da76ecca256f2b
+
+% 4 1 0 116879f4fb62d55f08bf1fb7f4fd6b22
+
+% 5 1 0 02c196a54cbf10df09e5db5687849af2
+
+% 6 1 0 07bc9e430d2b8a74155db6cecd788b1b
+
+% 7 1 0 1c5420126eed9ac31fc801d91fd98e76
+
+% 0 1 0 1e7e289bc95ae2bb1beefd334f52538b
+
+% 1 1 0 1a92ef2e485fd73a19b972be6fa04c00
+
+@ 0 3 0 023af3b21e522e191110e54531791c0b
++ entry .click   스코프에 있는 `WebDriver.Session`을 통해 요소의 중심을 클릭
++     `WebDriver.Element`에 대한 확장 메서드로, `WebDriver.Session#click`에 위임합니다. 다른
++     요소에 가려진 요소는 사유가 `ElementClickIntercepted`인 `WebDriver.Error`를 발생시킵니다.
+
+% 2 1 0 0879055c577bcf7304f6f549083680ff
+
+% 3 1 0 11363a435f62c3cb01339c5d1db1ce0e
+
+% 4 1 0 1208a3c3df48a27c195b5a02f7a10b68
+
+% 5 1 0 1a604b2a108ee4b21be14efdcaab67a8
+
+% 6 1 0 1464894699b2122d18d7f172bb01b96c
+
+% 0 1 0 1917ae27646b72700aff6991dca436da
+
+% 1 1 0 1fbb70079832f71d12c93c717d3ef2d1
+
+@ 0 2 0 004b9345f9ef9e580459938bd2372ba9
++ entry .clear   스코프에 있는 `WebDriver.Session`을 통해 편집 가능한 요소를 비움
++     `WebDriver.Element`에 대한 확장 메서드로, `WebDriver.Session#clear`에 위임합니다.
+
+@ 0 4 0 1974223faa9b7a500dc1ef8d6f771023
++ entry .innerText   스코프에 있는 `WebDriver.Session`을 통해 얻은 요소의 렌더링된 텍스트
++     `WebDriver.Element`에 대한 확장 메서드로, DOM의 `textContent`가 아니라 `innerText`
++     알고리즘에 따라 독자가 보는 텍스트입니다. `text`는 이미 `soundness` 우산 패키지의 확장
++     메서드이므로 `text`라고 부르지 않습니다.
+
+@ 0 2 0 1ac6479be837997311b2eaa422149ee0
++ entry .tagName   스코프에 있는 `WebDriver.Session`을 통해 얻은 `h1` 같은 요소의 태그 이름
++     `WebDriver.Element`에 대한 확장 메서드로, `WebDriver.Session#tagName`에 위임합니다.
+
+@ 0 2 0 0daa16f15ef8a3d702de670903c12693
++ entry .enabled   스코프에 있는 `WebDriver.Session`을 통해 폼 컨트롤이 활성화되어 있는지 여부
++     `WebDriver.Element`에 대한 확장 메서드로, `WebDriver.Session#enabled`에 위임합니다.
+
+@ 0 3 0 01fb7eef921da5bd1493d5b84c5aca59
++ entry .selected   체크박스, 라디오 버튼, 옵션이 선택되어 있는지 여부
++     `WebDriver.Element`에 대한 확장 메서드로, `WebDriver.Session#selected`에 위임하며, 세션이
++     스코프에 있어야 합니다.
+
+@ 0 3 0 1901638394b8e61804b11e973f1afff8
++ entry .displayed   스코프에 있는 `WebDriver.Session`을 통해 요소가 표시되어 있는지 여부
++     `WebDriver.Element`에 대한 확장 메서드입니다. W3C 프로토콜에는 표시 여부 명령이 없으므로,
++     `WebDriver.Session#displayed`가 그것을 스크립트로 평가합니다.
+
+@ 0 2 0 015e9b31001e0d0903da1c4ce90f0d18
++ entry .role   스코프에 있는 `WebDriver.Session`을 통해 얻은 요소의 계산된 ARIA 역할
++     `WebDriver.Element`에 대한 확장 메서드로, `WebDriver.Session#role`에 위임합니다.
+
+@ 0 3 0 19d26a523c8b706506a88bb7f50031d3
++ entry .label   스코프에 있는 `WebDriver.Session`을 통해 얻은 요소의 계산된 접근 가능한 이름
++     `WebDriver.Element`에 대한 확장 메서드로, `WebDriver.Session#label`에 위임합니다. 스크린
++     리더가 요소의 텍스트, `aria-label`, 연결된 `<label>`에서 읽어 줄 이름입니다.
+
+@ 0 4 0 1d08303bbde164df120db14af1581832
++     `soundness` 우산 패키지는 파생 안에서 필드나 케이스의 이름인 wisteria의 `label`도
++     내보내므로, `import soundness.*` 아래에서는 두 이름이 충돌하여 `element.label()`이
++     해석되지 않을 수 있습니다. `browser.label(element)`는 확장 메서드 없이 같은 명령에
++     도달합니다.
+
+@ 0 3 0 11a1d8abba392c3408b36f7dd7f64cad
++ entry .cssValue   요소에 대한 `color` 같은 CSS 속성의 계산된 값
++     `WebDriver.Element`에 대한 확장 메서드로, `WebDriver.Session#css`에 위임하며, 세션이
++     스코프에 있어야 합니다.
+
+% 2 1 0 1354af91a6e2d3b41aa3d133ad900cc2
+
+% 3 1 0 105ce92d3292792613a5abce90dfac2e
+
+% 4 1 0 0717e730048924851e479655f1298933
+
+% 5 1 0 18c43cc7657fd4b20eb1abf8f50c45f8
+
+% 6 1 0 167635ef992f2b6902cabb34096bd614
+
+% 0 1 0 1f69de3b552f5104021066310e4953e9
+
+% 1 1 0 025c417c3e41109d168bf6325b0382ac
+
+@ 0 4 0 01b73c252c0345080b337b9d2116c34e
++ entry .shadowRoot   스코프에 있는 `WebDriver.Session`을 통해 얻은, 요소가 품은 열린 섀도 루트
++     `WebDriver.Element`에 대한 확장 메서드로, `\`나 `element`로 검색할 `WebDriver.ShadowRoot`를
++     반환합니다. 닫혔거나 없는 루트는 사유가 `NoSuchShadowRoot`인 `WebDriver.Error`를
++     발생시킵니다.
+
+@ 0 2 0 1f2679f5f4c9621c1fdcdc6ad8804b5c
++ entry .rect   스코프에 있는 `WebDriver.Session`을 통해 얻은, CSS 픽셀 단위의 요소의 경계 상자
++     `WebDriver.Element`에 대한 확장 메서드로, `WebDriver.Session.Rect`를 반환합니다.
+
+@ 0 4 0 01a1aef68056265b09d9f448b52a1265
++ entry .value   스코프에 있는 `WebDriver.Session`을 통해 요소에 텍스트를 입력
++     `WebDriver.Element`에 대한 확장 메서드로, `WebDriver.Session#value`에 위임합니다. 텍스트는
++     필드가 이미 담고 있는 내용 뒤에 덧붙으며, 길이와 상관없이 요청 하나입니다. 이름 있는 키와
++     동시 입력에는 `WebDriver.Session#press`가 필요합니다.
+
+% 2 1 0 0b8420ac59e5039e01e24fcd0774ccb7
+
+% 3 1 0 08d2ae041fea9dfd0610e58ac7edcbdb
+
+% 4 1 0 1354f9f251a5a4f1010d4db95834523e
+
+% 5 1 0 0f39f803123d30731e62b7f880ad8716
+
+% 6 1 0 117cbf340e2fa9ab1eec6b3a962afd2c
+
+% 0 1 0 134843b65074c1af1ecad3d29b595c43
+
+% 0 1 0 0442255b8ff7f58b0b3c976cc7009cfe
+
+% 0 1 0 0fe2647209d6af5f0a33bd95992dc192
+
+% 0 1 0 134fe6486c7a1c660c81b416d4768a94
+
+% 1 1 0 0f017719092bf5d00860c1994c1a6c9f
+
+@ 0 3 0 0124dde36c3884040b9e6a2ff6a6d0e0
++ entry .screenshotData   스코프에 있는 `WebDriver.Session`을 통해 얻은 요소 하나의 PNG, 원시 바이트로 나타냄
++     `WebDriver.Element`에 대한 확장 메서드입니다. `tarantula.image`에 있는 `screenshot` 확장
++     메서드는 같은 바이트를 `Raster in Png`로 디코딩합니다.
+
+@ 0 4 0 081ec4740481478e15d64361ce899fe5
++ entry .attribute   마크업에 있는 그대로의 요소의 속성, 그 속성이 없으면 `Unset`
++     `WebDriver.Element`에 대한 확장 메서드로, 세션이 스코프에 있어야 합니다. 스크립트가 노드를
++     건드리면 `property`와 달라집니다. 입력란의 `value` 속성은 페이지가 제공될 때의 값이고,
++     `value` 프로퍼티는 필드가 지금 담고 있는 값입니다.
+
+@ 0 2 0 1be74d2a2e652810197fe5ef0cb3bb82
++ entry .property   요소의 살아 있는 DOM 프로퍼티, 없으면 `Unset`
++     `WebDriver.Element`에 대한 확장 메서드로, 세션이 스코프에 있어야 합니다.
+
+% 2 1 0 0b14321ab5ed961b12adceaba6b99c21
+
+% 3 1 0 15052e9de51b95141be5dec00f2f78bd
+
+% 4 1 0 1af7e357d97b82710d1a0c4af25431a9
+
+% 5 1 0 0866a33306e7fa451f767e71a2c2fe1b
+
+% 6 1 0 0ddeb0468b3e15550cb6fc24fc7fbcb8
+
+% 0 1 0 0cea0ffeede83aef0b02b4aa50832888
+
+% 0 1 0 0e0d1e1cc0097ccc09c04c9f5bb8968e
+
+% 0 1 0 1f928ea03d265c3a0c8c18e9c3c1cc35
+
+% 1 1 0 1b2ff60c362a8ef2030ed6ec9684dcd8
+
+@ 0 5 0 0f2d0a50c2d05f811b865cb2f460fbbf
++ entry .element   요소나 섀도 루트 아래에서 로케이터와 일치하는 요소 하나
++     `WebDriver.Element`와 `WebDriver.ShadowRoot`에 대한 확장 메서드로, 어떤 `Focusable`
++     로케이터든 받으며 세션이 스코프에 있어야 합니다: `menu.element(Li)`. 일치하는 것이 없으면
++     사유가 `NoSuchElement`인 `WebDriver.Error`가 발생합니다. `\`는 대신 모든 일치 항목을,
++     없으면 빈 리스트를 반환합니다.
+
+% 2 1 0 0165219911708ad210660c67b1cc682a
+
+% 3 1 0 12e4a058107fa883067d96a49ec097f3
+
+% 4 1 0 0b0a15401ee7989612bd2da6c64ceaab
+
+% 5 1 0 1b9bcb36b4e6a8541760d28585a27ef3
+
+% 6 1 0 15b856436a12c3980511b02df5cbe88b
+
+% 0 1 0 00916b1ebe02deb012168d7752b17d56
+
+% 0 1 0 1fc704690165685e1cc3f4c92e43e2a3
+
+% 1 1 0 17cd2d7448331c151906a65187c0705d
+
+@ 0 5 0 1e0d61bfa80408c80c57fdc5bf09c5b0
++ entry .screenshot   뷰포트나 요소 하나의 스크린숏, `Raster in Png`로 디코딩함
++     `tarantula.image` 컴포넌트에 있는 `WebDriver.Session`과 `WebDriver.Element`에 대한 확장
++     메서드로, 이 컴포넌트가 이미지 코덱을 브라우저 자동화에서 떼어 놓습니다. hallucination의
++     PNG 코덱으로 디코딩한 `screenshotData`입니다. 코덱이 읽지 못하는 스크린숏은 예외로
++     던집니다. 그것은 드라이버가 PNG가 아닌 것을 보냈다는 뜻이기 때문입니다.
+
+% 2 1 0 137b066b948da42b119c9db506fb4de8
+
+% 3 1 0 1d0bb6eb741758691abc8a207573a107
+
+% 4 1 0 179a459f2cd103f208be9234ee788562
+
+% 5 1 0 0e97572254e8917616324afc76ca2869
+
+% 6 1 0 0fa8e6c724d57a250a7bdbe9e81f5812
+
+% 7 1 0 1b3e9cc9442e7e5e1031a86a872f1cd9
+
+% 0 1 0 005266ddb4c8c0f51b2c34cf201a1958
+
+% 0 1 0 13b8951ae283025203374e920ed55633
+
+% 1 1 0 1bf7e46559a177c01f6b861765cf23ae

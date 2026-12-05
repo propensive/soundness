@@ -1,0 +1,1727 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1866150ecbc5dda91e755367aeb0d04c
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1cd8dc1c0400040d07ec64e45739db0b
++ info   값으로서의 TrueType 및 OpenType 글꼴, 그리고 텍스트 조판을 위한 타입이 매겨진 서체, 페이스, 프로비전
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 2 0 14bfe67a88d84b3400f8977d0802f9c7
++     _Phoenicia_는 글꼴 파일을 읽고, 문서가 글꼴을 명명하고 사용하는 방식에 타입을 매깁니다.
++     가운데에서 만나는 두 계층이 있습니다.
+
+@ 0 9 0 1742c8e63e946a03011664ee56254400
++     아래 계층은 **글꼴 파일**입니다. `Sfnt`는 TrueType과 OpenType이 공유하는 테이블
++     컨테이너로, 어떤 바이트 소스에서든 읽습니다. `Truetype`은 윤곽선이 2차 곡선(`glyf`와
++     `loca`)인 것이고, `Opentype`은 윤곽선이 PostScript(`CFF `)인 것이며, `Sfnt(data)`는 어떤
++     테이블이 있는지로 둘을 구별합니다. 테이블은 지연 방식으로, 각각 값으로 파싱됩니다. `cmap`은
++     문자를 그 `Glyph`에 대응시키고, `hmtx`는 전진 폭과 측면 여백을, `head`는 em당 단위와
++     경계 상자를, `name`은 패밀리 이름과 PostScript 이름을, `OS/2`는 굵기, 너비, 임베딩 권한을,
++     `fvar`는 가변 글꼴의 축을, `GSUB`/`GPOS`는 글꼴이 구현하는 레이아웃 기능을 줍니다.
++     `Sfnt#width`는 텍스트를 em 단위로 측정하고, `Truetype#subset`은 어떤 텍스트에 필요한
++     글리프만으로 새 글꼴을 만듭니다.
+
+@ 0 9 0 1970f43a040cecbd022bec103d031176
++     위 계층은 **조판 요청**입니다. `Typeface`는 이름으로 지정된 패밀리이며, 그 이름이 곧 타입이기도
++     합니다(`Typeface["Inter"]`는 `Typeface of "Inter"`). `Face`는 그것을 어떻게 조판할지,
++     즉 `Weight`, `Slant`, `Stretch`, 그 밖의 `Variation` 축 위의 위치, 그리고 켜거나 끌
++     `Face.Feature`들을 말하며, 글꼴이 어디서 오는지는 말하지 않습니다. `Typesettable`
++     프로비전은 `Medium`(웹, 인쇄, 또는 렌더러가 정의하는 어떤 매체)이 서체를 어떻게 얻는지와
++     그 뒤에 어떤 페이스를 조판할 수 있는지를 `Coverage`로 말합니다. `Font`는 페이스를 매체에서
++     그 서체에 대해 스코프에 있는 프로비전과 짝지은 것이며, 렌더러가 글꼴을 받아들이는 유일한
++     형태입니다. 따라서 문서는 자신이 지니지 않은 서체를 명명할 수 없고, 프로비전에 그것이
++     조판할 수 없는 페이스를 요청할 수도 없습니다.
+
+% 0 1 0 0797c6bf77c3030003eb6d7db95ad910
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 14aa36c394dcafe60d01e835074ba4f2
+
+% 0 1 0 10891421cbed82481ae8fac7a21e8b9e
+
+% 1 1 0 1e2995190281206e1fe9d76dbddc58fd
+
+% 2 1 0 04c585ec192223b016fd40b1dd3724e2
+
+% 0 1 0 0d350c7e5e66a51f113866595e1f5456
+
+% 0 1 0 16f500912f13cb8f08eeb14977aa4460
+
+% 0 1 0 0c402fde44414bad06248bef18d0d589
+
+% 0 1 0 13ab6dde57221b8e0ddfd7a0c7b91d14
+
+% 0 1 0 1a33ee6b4a3bba2500aa229743c7c755
+
+@ 0 8 0 12ae2323372107d50640764eeefc1216
++     요청은 두 번 검사됩니다. 글꼴이 만들어질 때 런타임에는 항상 검사하여, 프로비전에 없는
++     굵기, 갖추지 않은 이탤릭, 테이블이 구현하지 않는 기능, 글꼴의 범위를 벗어난 축 값은
++     서체와 문제를 알리는 `Font.Error`를 발생시킵니다. 그리고 프로비전이 클래스패스 파일로부터
++     만들어졌고(`Typesettable.embedded(cp"/fonts/Inter.ttf")`, 그 경로가 프로비전의 `Locus`가
++     됨) 페이스의 요청이 타입에 기록되어 있는 경우(`inter.bold.italic`은 `Weights = 700`과
++     `Slanting = "italic"`을 가짐), 컴파일러가 파일을 읽어 코드가 컴파일되는 동안 같은
++     메시지로 그 짝짓기를 거부합니다.
+
+@ 0 7 0 03b29709a6290b771a7b1635b1608754
++     이 라이브러리는 단일 소스 집합 `phoenicia.core`로, JVM, Scala.js, Scala Native용으로
++     컴파일되며 플랫폼에 특화된 어떤 것에도 의존하지 않습니다. `Sfnt(source)`는
++     `Streamable by Data`인 무엇에서든 읽습니다. 매체와 그 프로비전은 렌더러와 함께 있습니다.
++     cataclysm의 `Web`은 CSS 일반 패밀리와 `Web.linked`, `Web.imported`, `Web.local` 팩토리를
++     담고, facsimile의 `Print`는 PDF의 표준 14개 글꼴을 담습니다. 그 given들은 매체의
++     컴패니언에 있으므로 임포트가 필요하지 않습니다. 프로젝트 자체의 프로비전은 프로젝트가
++     선언하고 이름으로 임포트하는 given인데, `import pkg.*`는 given을 임포트하지 않기
++     때문입니다.
+
+@ 0 1 0 0c179482d8194a6c09efd6d124e0684e
++     모든 것은 `soundness` 우산 패키지로 내보내집니다: `Coverage`, `Face`, `Font`, `Glyph`,
+
+% 0 1 0 0f0656b700a2d25a0f4370e5e9b02a5f
+
+@ 0 1 0 12c18a300624311518eec14cb5b2e39f
++     `Variation`, `Weight`.
+
+% 0 1 0 109fa47ff5f3bd6d0571fce426a43e07
+
+% 0 1 0 0f0b1d6064528d4c10db460412c24385
+
+% 0 1 0 15104d77b892450111a9fd20a13773cc
+
+% 0 1 0 0b3ddc8123ae0d7208516ef15515dab8
+
+% 0 1 0 17e121497a8530891227fd00ebb19157
+
+% 0 1 0 0e23135c50c6b3041b84a24f166220ba
+
+% 0 1 0 028d54a33b69a0541369b63c2b9a0532
+
+@ 0 1 0 0001bfb9f303302f0c82f773be6bf1c9
++ entry .Sfnt   값으로서의 글꼴 파일: TrueType과 OpenType이 공유하는 sfnt 테이블 컨테이너
+
+% 1 1 0 078ca577aad2f05307ec65aa94722b04
+
+@ 0 6 0 11e925aa775bb68a14d1d7b26a7e6ee5
++       `Sfnt`는 `#data`로 보유되고 테이블 단위로 지연 방식으로 읽히는 글꼴 파일입니다. 이름은
++       형식 자체의 것입니다. _sfnt_는 TrueType과 OpenType이 함께 쓰는 컨테이너(헤더, 태그가 붙은
++       테이블의 디렉터리, 그리고 테이블들)이며, 둘은 윤곽선을 저장하는 방식만 다릅니다. 둘이
++       공유하는 모든 것이 여기에 정의됩니다. 문자 맵, 수평 메트릭, 헤더, 이름 테이블, OS/2
++       메트릭, PostScript 메타데이터, 가변 글꼴의 축, 그리고 레이아웃 기능입니다.
+
+@ 0 4 0 116690128ed80f251b3d5f1099aaf80f
++       `Sfnt(source)`는 `Streamable by Data`인 무엇(galilei 경로, 클래스패스 리소스, URL)에서든
++       글꼴을 읽고, `Sfnt(data)`는 이미 손에 있는 바이트를 감쌉니다. 둘 다 디렉터리에 `CFF `
++       테이블이 있으면 `Opentype`을, 그렇지 않으면 `Truetype`을 반환하므로, 매칭으로 TrueType
++       전용 연산이 적용되는 곳에서 이를 쓸 수 있습니다.
+
+% 2 1 0 0458cfbdd150f22b1eeaa197f93ea748
+
+% 3 1 0 0b015a9bc7599c141f3e57e33903e4de
+
+% 4 1 0 01e824b796eff2cb0d05fce3b09fc212
+
+% 0 1 0 01d582a488c5c4e40e69712408c1d2b1
+
+% 0 1 0 02c7ff65c19d25490413248f952c3c41
+
+% 0 1 0 0c02291d1d8f9ce9044d9909f8d08ccf
+
+% 0 1 0 0b1f30df551bfc2414ad1a957135dfc5
+
+% 1 1 0 14b781944cb7957905c51c4b02739cc6
+
+@ 0 9 0 18fb08e1af16ad3516a3336e3df6fa73
++       생성은 항상 성공합니다. 바이트를 감싸는 일은 결코 실패하지 않으며, 읽을 수 없는
++       디렉터리는 `Truetype`을 만듭니다. 각 테이블은 처음 요청될 때 파싱되므로, 글꼴이 아닌
++       파일이나 연산에 필요한 테이블이 없는 파일은 그 읽기에서 `Font.Error`를 발생시킵니다.
++       `Font.Error.Reason.MissingTable`은 그 테이블을 알리고, `MagicNumber`는 검사 상수가 틀린
++       `head` 테이블에, `UnknownFormat`은 라이브러리가 읽지 않는 `cmap` 하위 테이블 형식에,
++       `MissingEncoding`은 쓸 수 있는 문자 맵이 없는 글꼴에 해당합니다. 접근자 `#head`,
++       `#cmap`, `#hhea`, `#hmtx`, `#maxp`, `#post`, `#os2`, `#name`은 모두
++       `Tactic[Font.Error]`를 받으며, `#fontName`, `#familyName`, `#fvar`, `#features`는 오류를
++       흡수하여 `Unset`이나 `Nil`로 답합니다.
+
+@ 0 4 0 013338be52c1b7bb1e6138e37bd4648d
++       조판 코드가 가장 많이 묻는 질문에는 직접 답합니다. `#glyph`는 선호하는 문자 맵을 통해
++       문자를 해석하고, `#advanceWidth`와 `#leftSideBearing`은 문자의 메트릭을 디자인 단위로
++       주며, `#width`는 텍스트를 em 단위로 측정하는데, 이는 포인트 크기를 곱하면 물리적 너비가
++       되는 타입이 매겨진 물리량입니다.
+
+% 2 1 0 13e7f947d5185997005d214326523a8d
+
+% 3 1 0 11778af9a091cadf1f1d4173eaa3cc04
+
+% 4 1 0 08eb928478cb23820b277272794d517f
+
+% 0 1 0 1a335216f558fc410addc81ce8e31847
+
+% 0 1 0 0f591fdb6abba76918920f53298cd19b
+
+% 1 1 0 0f313be179f64f2b0b87f8e4e15ad751
+
+@ 0 4 0 139f3bbe5d90c86a18835bce616f7318
++       글꼴의 테이블은 `Sfnt.Table.Tag`에서 테이블의 `TableOffset`으로 가는 `Map`인 `#tables`를
++       통해 읽습니다. 라이브러리가 이름을 붙이지 않은 태그는 여기서 빠집니다. `Sfnt.assemble`은
++       그 역으로, 테이블 집합을 글꼴 파일로 직렬화하며, `Truetype#subset`이 결과를 쓰는 방식이
++       이것입니다.
+
+% 1 1 0 184de4136bd9bd84034cea2723fbfe38
+
+% 1 1 0 1eadeb55b32c6dbf0417cfc30bec68ab
+
+% 1 1 0 0f766614488e070f0f031dc9a8c8fbd2
+
+% 0 1 0 08f5437fa29f893b030c74eca9fc87ff
+
+@ 0 12 0 10abf26dbd0083821c5419bfd0fd53e8
++   entry .apply   바이트나 스트리밍 가능한 소스에서 글꼴을 `Truetype`이나 `Opentype`으로 읽음
++       `Sfnt(data)`는 `Data` 값을 감싸고, `Sfnt(source)`는 `Streamable by Data over Credit`인
++       소스를 통째로 읽어 결과를 감쌉니다. 둘 다 테이블 디렉터리에서 `CFF ` 테이블(PostScript
++       윤곽선)을 탐지하여, 있으면 `Opentype`을, 없으면 `Truetype`을 반환합니다. 탐지는 `safely`로
++       감싸져 있으므로, 디렉터리를 읽을 수 없는 바이트는 실패하지 않고 `Truetype`이 됩니다.
++       생성은 항상 성공하며, 결함은 테이블을 처음 읽을 때 `Font.Error`로 드러납니다.
++   entry .PlatformId   `cmap`이나 `name` 레코드의 플랫폼: Unicode, Macintosh, Windows 또는 사용자 정의
++       서수가 OpenType 플랫폼 식별자 0~3인 열거형입니다. 라이브러리는
++       `CmapTable.GlyphEncoding`과 `NameTable.Record`에서 플랫폼 식별자를 평범한 `Int`로 읽으며,
++       Windows와 Unicode 레코드를 Macintosh 레코드보다 우선합니다. 이 열거형은 그 값들에 이름을
++       붙입니다.
++   entry .EncodingId   `cmap` 레코드의 Unicode 인코딩 식별자
+
+% 0 1 0 0424093687eb03b9018d7357c7550f4e
+
+@ 0 4 0 1dad303b077e6fd1112ca4c4bd7c5559
++       `UnicodeVariation`, `UnicodeFull`이며, 그 서수는 Unicode 플랫폼의 인코딩 식별자 0~6입니다.
++       `CmapTable#best`는 BMP 전용 인코딩보다 전체 Unicode 인코딩(4와 6)을 선호합니다.
++   entry .NameId   이름 테이블 문자열의 식별자, 각 케이스의 서수가 그 이름 id임
+
+% 0 1 0 0dc32adae6b460cb08307d7c898f1e03
+
+% 0 1 0 1cf697a6ba7e482c0c7406a608e22745
+
+% 0 1 0 0192013f590df4d60a7bb3122becb9b4
+
+% 0 1 0 1737ea417bf499681eeb6b6802b70a11
+
+@ 0 3 0 1bd1296a9fa0004407ab53638fd7100f
++       `WwsFamily`, `WwsSubfamily`, `LightBackgroundPalette`, `DarkBackgroundPalette`,
++       `VariationsPostScriptNamePrefix`이며, OpenType `name` 테이블의 id 0~25 순서입니다.
++       `NameTable#apply`는 이 가운데 하나를 받아 그에 대한 가장 좋은 레코드를 줍니다.
+
+% 2 1 0 0de3995b31de4a100ca7cd2d234cfafc
+
+% 3 1 0 13d2c235fd4698d50e0194aec7f96766
+
+% 4 1 0 14f4c9f3f21e2804123d1ae31deb93f7
+
+% 0 1 0 157aa9d18c6cf6e60b0a1a0e831174ee
+
+% 1 1 0 14389f33fc5b3ef7099c7a757357e55c
+
+@ 0 1 0 0646bfdbf9cdc8c11f65cf95da95f936
++   entry .Table   글꼴이 지닐 수 있는 테이블의 태그, `Ttf`(TrueType)와 `Otf`(OpenType) 열거형으로
+
+% 1 1 0 1c5fa3dac41df3d4111caa166a9ed6b4
+
+@ 0 12 0 1328713b5ea681db15f3c00cda3bcd5a
++         테이블의 네 문자 태그가 디렉터리에서 테이블을 식별합니다. 태그는 TrueType 집합
++         (`Sfnt.Table.Ttf`: `cmap`, `head`, `hhea`, `hmtx`, `maxp`, `name`, `post`, `glyf`,
++         `loca`, `fvar`, …)과 OpenType 집합(`Sfnt.Table.Otf`: `CFF `, `OS/2`, `GSUB`, `GPOS`,
++         `GDEF`, `STAT`, …)으로 나뉘며, 둘 다 `Sfnt.Table.Tag`이고 `Sfnt#tables`의 키입니다. 각
++         컴패니언은 태그의 텍스트에서 추출하는 추출자이므로, 디렉터리 항목은
++         `Sfnt.Table.Otf(tag)`와 `Sfnt.Table.Ttf(tag)`에 매칭하여 분류됩니다. 어느 쪽도 이름을
++         붙이지 않는 태그는 테이블 맵에서 빠집니다.
++     entry .Tag   `Ttf`와 `Otf` 태그의 공통 타입
++       entry #text   파일에 쓰인 그대로의 태그: `cmap`, `OS/2`, `CFF `, `cvt `
++           `CFF `와 `cvt `의 뒤쪽 공백을 포함한 네 문자입니다. TrueType 태그는 소문자이고
++           OpenType 태그는 대문자이며, `OS/2`와 `CFF `가 예외입니다.
++     entry .Ttf   TrueType 테이블: `avar`, `cmap`, `cvar`, `cvt `, `fpgm`, `fvar`, `gasp`, `glyf`, …
+
+% 1 1 0 01fcbbf4cd79c79702882760a3ed10fb
+
+% 0 1 0 04084330bd08b5d40f42d2128de3368d
+
+@ 0 5 0 19822a736b603574149397700cf8bf03
++           `Hhea`, `Hmtx`, `Kern`, `Loca`, `Maxp`, `Meta`, `Name`, `Post`, `Prep`, `Sbix`, `Vhea`,
++           `Vmtx`입니다. 컴패니언은 텍스트에서 케이스를 추출하며(`Sfnt.Table.Ttf(t"cmap")`),
++           `cvt `는 뒤쪽 공백과 함께 씁니다.
++       entry .extract   네 문자 텍스트에 해당하는 `Ttf` 태그, 또는 `Unset`
++     entry .Otf   OpenType 테이블: `BASE`, `CFF `, `CFF2`, `COLR`, `GDEF`, `GPOS`, `GSUB`, `OS/2`, …
+
+% 1 1 0 1cafae1a72627da906a3b22aad2f218d
+
+% 0 1 0 195bd23271ac3356126d6c8e790c19ca
+
+% 0 1 0 17239c2bce2f2a1113cf2b06ad35568d
+
+@ 0 13 0 094de8236bd3ab9b07f6cf83111a74c2
++           `Stat`, `Svg`, `Vdmx`, `Vorg`, `Vvar`입니다. 컴패니언은 텍스트에서 케이스를 추출하며
++           (`Sfnt.Table.Otf(t"OS/2")`), `OS/2`와 `CFF `는 파일에 쓰인 그대로 씁니다.
++       entry .extract   네 문자 텍스트에 해당하는 `Otf` 태그, 또는 `Unset`
++   entry .assemble   태그가 붙은 테이블들을 체크섬과 함께 완전한 sfnt 파일로 직렬화함
++       `Sfnt.assemble(version, tables)`는 4바이트 버전(글꼴의 처음 4바이트, TrueType은
++       `0x00010000`)과 `(tag, bytes)` 쌍의 리스트를 받아, 헤더, 형식이 요구하는 탐색 필드를 갖추고
++       태그순으로 정렬된 디렉터리, 그리고 4바이트 정렬되고 0으로 채워진 테이블들을 씁니다. 각
++       디렉터리 항목은 테이블의 체크섬을 담으며, 그 가운데 `head` 테이블이 있으면 파일 전체의
++       합이 형식의 상수가 되도록 그 체크섬 보정값을 설정합니다. `head` 테이블은 보정값을 0으로
++       둔 채로 제공해야 합니다. `Truetype#subset`은 이렇게 결과를 만듭니다.
++   entry #data   글꼴 파일의 바이트
++   entry #TableOffset   디렉터리 항목: 테이블의 태그, 체크섬, 오프셋, 길이
+
+% 1 1 0 107201dc06eb1e6f1edcf48d2e5a7e6d
+
+@ 0 20 0 1a4b769cdd4b1bf016f8c4a94b36a283
++         `#tables`의 값입니다. 오프셋과 길이는 `#data` 안에서 테이블의 위치를 정하고, 체크섬은
++         파일에 기록된 것으로, 라이브러리는 이를 기록하지만 검증하지는 않습니다.
++     entry #id   테이블의 `Sfnt.Table.Tag`
++     entry #checksum   디렉터리가 기록한 체크섬, `B32`로
++     entry #offset   파일 시작부터 테이블까지의 오프셋
++     entry #length   테이블의 바이트 길이
++   entry #numTables   디렉터리가 선언하는 테이블 수
++   entry #searchRange   디렉터리의 `searchRange` 필드: 개수를 넘지 않는 가장 큰 2의 거듭제곱에 16을 곱한 값
++   entry #entrySelector   디렉터리의 `entrySelector` 필드: `searchRange`를 16으로 나눈 값의 로그
++   entry #rangeShift   디렉터리의 `rangeShift` 필드: 개수에 16을 곱한 값에서 `searchRange`를 뺀 값
++   entry #tables   라이브러리가 이름을 붙이는 모든 테이블, 태그별로, 오프셋과 길이와 함께
++       디렉터리에서 읽은 `Map[Sfnt.Table.Tag, TableOffset]`입니다. `Ttf` 케이스도 `Otf` 케이스도
++       아닌 태그는 빠지므로, 글꼴의 비공개 테이블은 표현되지 않습니다. 맵 읽기는 항상
++       성공합니다. 형식이 잘못된 디렉터리는 맵을 비게 만들며, 그러면 모든 테이블 접근자가
++       `MissingTable`과 함께 `Font.Error`를 발생시킵니다.
++   entry #glyph   글꼴이 선호하는 문자 맵을 통해 얻은 문자의 글리프
++       `cmap.glyph(char)`입니다. 글리프는 이 글꼴에 타입이 맞춰진 `Glyph[this.type]`이므로, 한
++       글꼴의 글리프를 다른 글꼴과 함께 쓸 수 없습니다. 글꼴이 대응시키지 않는 문자는 오류가
++       아니라 누락 글리프인 글리프 0을 냅니다. 글꼴에 쓸 수 있는 `cmap` 하위 테이블이 없으면
++       `MissingEncoding`과 함께, `cmap`이 없으면 `MissingTable`과 함께 `Font.Error`를
++       발생시킵니다.
+
+% 2 1 0 01589e61a9a43eec1b77923bdba4c157
+
+% 3 1 0 1111d550203a46b20ab7a8e3b96581f0
+
+% 4 1 0 1a8292b8723b295f14f4af7248ee7121
+
+% 0 1 0 12322af46b5987e801e328e66d6e8761
+
+% 1 1 0 0f31409e14edba8d1979ce961e592b60
+
+@ 0 9 0 105b0c978c0885e118f08a40d070d393
++   entry #advanceWidth   글꼴의 디자인 단위로 나타낸 문자의 전진 폭
++       `hmtx`에서 얻은 문자 글리프의 수평 전진량으로, em당 `head.unitsPerEm` 단위입니다. 테이블의
++       메트릭 개수를 넘는 글리프는, 형식이 고정폭 꼬리에 대해 규정하는 대로 마지막 전진 폭을
++       반복합니다. `cmap`, `hhea`, `hmtx`가 없으면 `Font.Error`를 발생시킵니다.
++   entry #width   이 글꼴에서 텍스트의 너비, em 단위의 물리량으로
++       문자들의 전진 폭의 합을 em당 단위로 나눈 것으로, `Quantity[Ems[1]]`입니다. em 너비는
++       타입이 매겨진 물리량이므로 픽셀이나 포인트 측정값으로 오인될 수 없으며, 글꼴 크기로
++       배율을 조정하는 것은 명시적인 산술입니다.
+
+% 2 1 0 1b8562d593ca5ac817abd5e390e20023
+
+% 3 1 0 18bb21b93b6fcb741ac84c181afdbede
+
+% 4 1 0 0c43af336724a6f71b688c0b2a045484
+
+% 0 1 0 080d990923bb95ff1e2cdabed7295ca8
+
+% 1 1 0 0b954aa3d20c99cf128da7a0a2d4456d
+
+@ 0 35 0 13de57935fd2f2e20c85dd3a665fe9f0
++   entry #leftSideBearing   글꼴의 디자인 단위로 나타낸 문자의 왼쪽 측면 여백
++       `hmtx`에서 얻은 문자 글리프의 측면 여백으로, 메트릭 개수를 넘는 글리프에 대해서는 별도의
++       배열에서 이어집니다. 필요한 테이블이 없으면 `Font.Error`를 발생시킵니다.
++   entry #head   `head` 테이블: em당 단위, 경계 상자, 생성 날짜, `loca` 형식
++       `HeadTable`로 풀어냅니다. 없으면 `MissingTable`과 함께, 테이블의 검사 상수가 형식의
++       `0x5f0f3cf5`가 아니면 `MagicNumber`와 함께 `Font.Error`를 발생시킵니다.
++   entry #cmap   `cmap` 테이블: 문자에서 글리프로의 대응
++       `CmapTable`로, 그 `best` 하위 테이블은 Unicode 선호도에 따라 선택되고 그 `glyph`는 문자를
++       해석합니다. 없으면 `MissingTable`과 함께 `Font.Error`를 발생시킵니다.
++   entry #hhea   `hhea` 테이블: 어센더, 디센더, 줄 간격, 메트릭 개수
++       `HheaTable`로 풀어냅니다. 없으면 `MissingTable`과 함께 `Font.Error`를 발생시킵니다.
++   entry #hmtx   `hmtx` 테이블: 글리프별 전진 폭과 왼쪽 측면 여백
++       `hhea.numberOfHMetrics`로 크기가 정해지는 `HmtxTable`로, 두 테이블 가운데 하나라도 없으면
++       `Font.Error`를 발생시킵니다.
++   entry #maxp   `maxp` 테이블: 글리프 개수
++       `MaxpTable`로, 없으면 `MissingTable`과 함께 `Font.Error`를 발생시킵니다.
++   entry #post   `post` 테이블: 이탤릭 각도, 밑줄 메트릭, 고정폭 글꼴 여부
++       `PostTable`로, 없으면 `MissingTable`과 함께 `Font.Error`를 발생시킵니다.
++   entry #os2   `OS/2` 테이블: 굵기와 너비 등급, 조판 메트릭, 임베딩 권한
++       `Os2Table`로, 없으면 `MissingTable`과 함께 `Font.Error`를 발생시킵니다.
++   entry #name   `name` 테이블: `Sfnt.NameId`별로 지역화된 글꼴의 이름들
++       `NameTable`로, 없으면 `MissingTable`과 함께 `Font.Error`를 발생시킵니다.
++   entry #fontName   글꼴의 PostScript 이름, 또는 `Unset`
++       모든 `Font.Error`를 흡수한 `name(Sfnt.NameId.PostScriptName)`로, PDF와 PostScript 문서가
++       글꼴을 참조할 때 쓰는 이름입니다. 이를 기록하지 않거나 `name` 테이블이 없는 글꼴이면
++       `Unset`입니다.
++   entry #familyName   글꼴의 패밀리 이름, 또는 `Unset`
++       모든 `Font.Error`를 흡수한 `name(Sfnt.NameId.Family)`입니다.
++   entry #fvar   가변 글꼴의 `fvar` 테이블, 정적 글꼴이면 `Unset`
++       가변 글꼴의 윤곽선이 움직이는 축들로, 각각 범위를 가집니다. 테이블이 있으면
++       `Coverage.of`가 여기서 굵기와 너비의 범위를 읽습니다.
++   entry #features   글꼴이 구현하는 레이아웃 기능, 태그별로, `GSUB`와 `GPOS`에서
++       두 레이아웃 테이블의 기능 목록을 중복 없이 `Face.Feature`로 나타낸 것입니다. 두 테이블이
++       모두 없는 글꼴은 아무 기능도 구현하지 않습니다. `Coverage.of`가 기록하는 것이 이것이므로,
++       글꼴에 없는 기능을 켜는 페이스는 거부됩니다.
+
+% 2 1 0 193d7615390939c91c14cf3b7557fde9
+
+% 3 1 0 0dd9d82342add75d0a21f3be962c06f7
+
+% 0 1 0 023e88caee675ae30c25145143d93c9a
+
+% 1 1 0 1d390aee43c25ddb1d7c5e94c8854bdc
+
+@ 0 1 0 195baa6fd3d260a41f10e2833dcc78e7
++   entry #FvarTable   가변 글꼴의 글꼴 변형 테이블
+
+% 1 1 0 193c9eb7e84c685a06375c7310a770d7
+
+@ 0 13 0 1cec7e728098abc10359e7f5cc9beff4
++         가변 글꼴의 축(`wght`, `wdth`, `ital`, `slnt`, `opsz`, 또는 글꼴 자체의 축)으로, 각각
++         허용하는 최솟값, 기본값, 최댓값을 `Axis` 레코드로 가집니다. `Sfnt#fvar`를 통해 닿습니다.
++     entry #axisCount   축의 개수
++     entry #axisSize   각 축 레코드의 바이트 크기
++     entry #axes   축들, 각각 태그, 범위, 이름 id와 함께
++     entry #Axis   축 하나: 네 문자 태그, 최솟값, 기본값, 최댓값, 그리고 `name` id
++       entry #tag   `wght` 같은 축 태그
++       entry #minimum   축이 허용하는 가장 작은 값
++       entry #default   축의 기본값
++       entry #maximum   축이 허용하는 가장 큰 값
++       entry #nameId   축의 표시 이름에 대한 `name` 테이블 id
++   entry #HeadTable   글꼴 헤더: 버전, 검사 상수, em당 단위, 경계 상자, 플래그
+
+% 1 1 0 058934154e9eb90e16d06afbd0c00de6
+
+@ 0 5 0 0f9bc475c4f5e1900f083d2b341898a6
++         필드별로 형식 자체의 고정 폭 타입(`U16`, `S16`, `B16`, `B32`, `S64`)으로 풀어낸 `head`
++         테이블이므로, 각 필드는 형식이 정의하는 정수나 비트 패턴으로 읽힙니다. `unitsPerEm`은
++         디자인 단위와 em을 연결하는 배율이고, `xMin`, `yMin`, `xMax`, `yMax`는 모든 글리프의 경계
++         상자이며, `indexToLocFormat`은 `loca`가 짧은 오프셋을 쓰는지 긴 오프셋을 쓰는지를
++         말합니다.
+
+% 2 1 0 19ef62565b2fbbd91c8080ba024d0dda
+
+% 3 1 0 0680a632c9ae5d021dcf479880fd454e
+
+% 4 1 0 00113718cebb877a0e98c5151b7e892a
+
+% 0 1 0 128237ade6865a061c6406d0ecfac66b
+
+% 0 1 0 0d4ac6149dae80b7144afc32d0ad1439
+
+% 1 1 0 143d68e7cb1492be1b527236566bed52
+
+@ 0 20 0 067b8f3359954acc1fbc2d2cdfac26e8
++     entry #majorVersion   테이블의 주 버전, 1
++     entry #minorVersion   테이블의 부 버전, 0
++     entry #fontRevisionHigh   글꼴 개정 번호의 정수부
++     entry #fontRevisionLow   글꼴 개정 번호의 소수부
++     entry #checksumAdjustment   파일 전체의 합이 형식의 상수가 되게 하는 값
++     entry #magicNumber   검사 상수 `0x5f0f3cf5`, 다르면 `Sfnt#head`가 `MagicNumber`를 발생시킴
++     entry #flags   헤더의 플래그 비트
++     entry #unitsPerEm   1em 안의 디자인 단위 수, 전진량을 이것으로 나누면 em 너비가 됨
++     entry #created   생성 날짜, 1904년부터의 초 단위
++     entry #modified   수정 날짜, 1904년부터의 초 단위
++     entry #xMin   모든 글리프의 경계 상자의 왼쪽 가장자리
++     entry #yMin   모든 글리프의 경계 상자의 아래쪽 가장자리
++     entry #xMax   모든 글리프의 경계 상자의 오른쪽 가장자리
++     entry #yMax   모든 글리프의 경계 상자의 위쪽 가장자리
++     entry #macStyle   Macintosh 스타일 비트: 굵게, 이탤릭, 밑줄, …
++     entry #lowestRecPpem   읽을 수 있는 가장 작은 크기, em당 픽셀 수로
++     entry #fontDirectionHint   더 이상 쓰이지 않는 방향 힌트
++     entry #indexToLocFormat   짧은 `loca` 오프셋(절반으로 줄인 16비트)이면 0, 긴 오프셋(32비트)이면 1
++     entry #glyphDataFormat   글리프 데이터 형식, 0
++   entry #HheaTable   수평 헤더: 어센더, 디센더, 줄 간격, 캐럿 기울기, 메트릭 개수
+
+% 1 1 0 0812011019a2943e0fc02883d7f1f15f
+
+@ 0 22 0 15978ae2ea5331de124a4f86fe5cb256
++         필드별로 풀어낸 `hhea` 테이블입니다. `ascender`, `descender`, `lineGap`은 줄 레이아웃에
++         필요한 수직 메트릭으로 디자인 단위이고, `numberOfHMetrics`는 `hmtx`가 고정폭 꼬리 앞에
++         담는 완전한 (전진 폭, 측면 여백) 쌍의 개수입니다.
++     entry #majorVersion   테이블의 주 버전
++     entry #minorVersion   테이블의 부 버전
++     entry #ascender   조판 어센더, 디자인 단위로
++     entry #descender   조판 디센더, 디자인 단위로, 기준선 아래는 음수
++     entry #lineGap   조판 줄 간격
++     entry #advanceWidthMax   `hmtx`에서 가장 큰 전진 폭
++     entry #minLeftSideBearing   가장 작은 왼쪽 측면 여백
++     entry #minRightSideBearing   가장 작은 오른쪽 측면 여백
++     entry #xMaxExtent   모든 글리프 가운데 가장 큰 수평 범위
++     entry #caretSlopeRise   캐럿 기울기의 높이, 똑바로 선 캐럿이면 1
++     entry #caretSlopeRun   캐럿 기울기의 밑변, 똑바로 선 캐럿이면 0
++     entry #caretOffset   캐럿의 수평 오프셋
++     entry #reserved0   예약된 필드
++     entry #reserved1   예약된 필드
++     entry #reserved2   예약된 필드
++     entry #reserved4   예약된 필드
++     entry #metricDataFormat   메트릭 데이터 형식, 0
++     entry #numberOfHMetrics   `hmtx`에 있는 완전한 메트릭 쌍의 개수
++   entry #HmtxTable   수평 메트릭: 글리프마다의 전진 폭과 왼쪽 측면 여백
+
+% 1 1 0 169e15ebf15bef1011b21e0c483050f3
+
+@ 0 12 0 010a1181545e1c16093a9184b8a4e237
++         `hhea`가 선언한 개수까지 글리프마다 `HMetrics` 쌍이 하나씩 있고, 그 뒤로는 마지막 전진
++         폭이 반복되며(고정폭 꼬리), 측면 여백은 별도의 배열에서 이어집니다. `Sfnt#advanceWidth`와
++         `Sfnt#leftSideBearing`은 여기서 문자의 글리프를 찾습니다.
++     entry #offset   파일 안에서 테이블의 오프셋
++     entry #count   완전한 메트릭 쌍의 개수, `hhea`에서
++     entry #metrics   완전한 메트릭 쌍들, 한 번만 읽음
++     entry #advanceWidth   id로 지정한 글리프의 전진 폭, 꼬리에서는 마지막 값을 반복함
++     entry #leftSideBearing   id로 지정한 글리프의 왼쪽 측면 여백, 쌍 또는 측면 여백 꼬리에서
++     entry #HMetrics   글리프 하나의 전진 폭과 왼쪽 측면 여백
++       entry #advanceWidth   수평 전진량, 디자인 단위로
++       entry #leftSideBearing   왼쪽 측면 여백, 디자인 단위로
++   entry #MaxpTable   최대 프로필, 글리프 개수만 읽음
+
+% 1 1 0 1de1a7a9f010e8211f95070062b6bf56
+
+@ 0 4 0 177eae10948580a4178b06534de28ea8
++         `maxp` 테이블입니다. `glyphCount`는 `loca` 테이블의 크기를 정하고 모든 글리프 id의
++         범위를 제한합니다.
++     entry #offset   파일 안에서 테이블의 오프셋
++     entry #glyphCount   글꼴 안의 글리프 수
++   entry #PostTable   PostScript 메타데이터: 이탤릭 각도, 밑줄 위치와 두께, 고정폭
+
+% 1 1 0 0819608ec2d75535020ea0466c14e933
+
+@ 0 3 0 1655c1ee0592f93209aa21d44bcc7f3f
++         `post` 테이블입니다. 이탤릭 각도는 도 단위의 고정소수점 수로, 오른쪽으로 기울면
++         음수이며, `Coverage.of`가 파일이 이탤릭이라고 판단하기 위해 읽는 신호 가운데
++         하나입니다.
+
+% 2 1 0 0d8007feb17c29d80633110110991d13
+
+% 3 1 0 1bb832052ec26fed1ca18ace09d9b8d0
+
+% 4 1 0 12910f6aa4bb4a0612b49f226e185336
+
+% 0 1 0 182cc677406fb3f9005bca4610f62a92
+
+% 1 1 0 0ed542def9e6811d027eeeea8067746e
+
+@ 0 6 0 02506cc09eb384340182fef0f64db8a6
++     entry #offset   파일 안에서 테이블의 오프셋
++     entry #italicAngle   도 단위의 이탤릭 각도, 똑바로 서 있으면 0, 16.16 고정소수점에서 디코딩됨
++     entry #underlinePosition   기준선에 대한 밑줄의 위치
++     entry #underlineThickness   밑줄의 두께
++     entry #monospaced   글꼴이 고정폭인지 여부
++   entry #Os2Table   OS/2 및 Windows 메트릭: 굵기와 너비 등급, 임베딩 권한, 조판 메트릭
+
+% 1 1 0 0a9dfe56abbc4d430b4744ccb143107f
+
+@ 0 6 0 0af574572a7fa3f51b6d8c1be46edc09
++         버전이 정의하는 오프셋에서 필드별로 읽는 `OS/2` 테이블입니다. 굵기 등급(1–1000,
++         `Weight`가 쓰는 척도)과 너비 등급(1–9, `Stretch.widthClass`가 이름을 붙임)은 정적 글꼴에
++         대해 `Coverage.of`가 기록하는 것이고, 선택 비트는 페이스가 이탤릭인지를 말하며, 조판
++         어센더, 디센더, 줄 간격, Windows 어센트와 디센트, x-높이, 대문자 높이는 PDF 글꼴 서술자에
++         필요한 것입니다. 테이블의 버전보다 나중에 생긴 필드는 `Unset`입니다.
+
+% 2 1 0 1f3c26e404c5056811b71529abc83609
+
+% 3 1 0 0b41dfb5ba5754301cf4906be14f8b2d
+
+% 4 1 0 1faaf41055f072b810686fd5f69f36dc
+
+% 0 1 0 0d9556c6db19f57c0f556392467fc482
+
+% 1 1 0 19d674a81db981d4004d720453dc7c2b
+
+@ 0 20 0 1407cbc0b9127c3113b64c62ab6e40bd
++     entry #offset   파일 안에서 테이블의 오프셋
++     entry #version   테이블의 버전, 이후의 어떤 필드가 있는지를 결정함
++     entry #weightClass   1–1000 척도의 굵기, `Weight(weightClass)`가 그 `Weight`임
++     entry #widthClass   너비 등급 1~9, `Stretch.widthClass`가 이름을 붙임
++     entry #fsType   임베딩 권한 비트
++     entry #familyClass   IBM 글꼴 등급과 하위 등급
++     entry #selection   `fsSelection` 비트: 이탤릭, 밑줄, 반전, 외곽선, 취소선, 굵게, …
++     entry #typoAscender   조판 어센더
++     entry #typoDescender   조판 디센더
++     entry #typoLineGap   조판 줄 간격
++     entry #winAscent   Windows 어센트: 클리핑 영역의 위쪽
++     entry #winDescent   Windows 디센트: 클리핑 영역의 아래쪽
++     entry #xHeight   x-높이, 테이블 버전 2부터, 그 이전에는 `Unset`
++     entry #capHeight   대문자 높이, 테이블 버전 2부터, 그 이전에는 `Unset`
++     entry #embeddable   글꼴을 문서에 임베딩할 수 있는지 여부
++         설치 가능 임베딩은 0이고, 제한 비트 가운데 `0x0002`만이 임베딩을 완전히 금지하므로,
++         미리 보기 및 인쇄 글꼴과 편집 가능 글꼴은 임베딩 가능한 것으로 칩니다.
++     entry #italic   선택 비트가 페이스를 이탤릭이나 오블리크로 표시하는지 여부
++         `fsSelection`의 비트 0은 이탤릭 페이스를, 비트 9는 오블리크 페이스를 표시하며, 어느
++         쪽이든 기울어 있습니다.
++   entry #NameTable   이름 테이블: 패밀리 이름과 PostScript 이름 같은, 지역화된 플랫폼별 문자열
+
+% 1 1 0 13e7def6a423940d08436c3fb8de6172
+
+@ 0 9 0 1e995057357f21b71e5c520cfc59d7a3
++         `name` 테이블의 레코드들로, 각각 한 플랫폼, 인코딩, 언어에서 이름 id 하나에 대한
++         문자열입니다. `apply`는 `Sfnt.NameId`에 대해 가장 좋은 레코드를 고릅니다. Windows 미국
++         영어가 먼저이고, 다음은 다른 Windows 및 Unicode 레코드, 그다음은 레거시 Macintosh입니다.
++         Windows와 Unicode 문자열은 UTF-16BE에서, Macintosh 문자열은 MacRoman에서 디코딩되며
++         ISO-8859-1이 대체 인코딩입니다.
++     entry #offset   파일 안에서 테이블의 오프셋
++     entry #count   이름 레코드의 개수
++     entry #records   모든 레코드, 플랫폼, 인코딩, 언어, 이름 id, 범위와 함께
++     entry #apply   이름 id에 대한 가장 좋은 문자열, 글꼴이 아무것도 기록하지 않았으면 `Unset`
+
+% 1 1 0 09199ca52fc79c1f06aff5a8509d8145
+
+% 2 1 0 128d011e463d04bf0778473a555495e8
+
+% 3 1 0 118501d041d753f11774bc8293c2de4c
+
+% 0 1 0 17fe423f4b6b726e1936f006fdbeb132
+
+% 1 1 0 19ec48fa56284abc0067fe5fb53d3124
+
+@ 0 9 0 038cb873360cfb9b1701bcf053a6c547
++     entry #Record   이름 레코드 하나: 플랫폼, 인코딩, 언어, 이름 id, 그리고 문자열의 위치
++       entry #platformId   플랫폼: 0 Unicode, 1 Macintosh, 3 Windows
++       entry #encodingId   플랫폼 안의 인코딩
++       entry #languageId   언어, `0x409`가 Windows 미국 영어임
++       entry #nameId   이름 id, `Sfnt.NameId#ordinal`과 대조됨
++       entry #length   문자열의 바이트 길이
++       entry #start   파일 안에서 문자열의 오프셋
++       entry #decode   플랫폼의 인코딩으로 디코딩한 문자열
++   entry #CmapTable   문자에서 글리프로의 대응, 여러 형식의 인코딩 하위 테이블로
+
+% 1 1 0 01b72f255071c2a511efcddc775cace6
+
+@ 0 20 0 117d6773ea55655908939344d0b24f49
++         `cmap` 테이블은 하나 이상의 `GlyphEncoding` 하위 테이블을 담으며, 각각은 한 플랫폼과
++         인코딩을 위한 것이고 라이브러리가 읽는 형식 가운데 하나로 되어 있습니다. 0(바이트
++         인덱스 배열), 4(기본 다국어 평면에 대한 분할된 범위), 6(조밀한 연속), 12(Unicode 전체를
++         덮는 그룹)입니다. `best`는 선호하는 하위 테이블(BMP보다 전체 Unicode, Windows 기호와
++         Macintosh보다 Unicode)을 고르고, `glyph`는 그것을 통해 문자를 해석합니다. 그 밖의 형식의
++         하위 테이블은 그 `format`을 처음 읽을 때 `UnknownFormat`과 함께 `Font.Error`를
++         발생시킵니다.
++     entry #offset   파일 안에서 테이블의 오프셋
++     entry #version   테이블의 버전
++     entry #numTables   인코딩 하위 테이블의 개수
++     entry #glyphEncodings   모든 인코딩 하위 테이블, 플랫폼, 인코딩, 오프셋과 함께
++     entry #best   선호하는 하위 테이블, 없으면 `Unset`
++         (플랫폼, 인코딩)에 따라 순위를 매깁니다. Windows 전체 Unicode (3, 10)가 먼저이고, 그다음
++         Unicode 전체 (0, 4)와 (0, 6), Windows BMP (3, 1), Unicode BMP (0, 3), 기타 Unicode이며,
++         Windows 기호 (3, 0)와 Macintosh Roman (1, 0)이 마지막입니다.
++     entry #glyph   가장 좋은 하위 테이블을 통해 얻은 문자의 글리프
++         하위 테이블이 없으면 `MissingEncoding`과 함께, 가장 좋은 하위 테이블이 라이브러리가 읽지
++         않는 형식이면 `UnknownFormat`과 함께 `Font.Error`를 발생시킵니다. 대응되지 않는 문자는
++         글리프 0입니다.
++     entry #GlyphEncoding   인코딩 하위 테이블 하나: 플랫폼, 인코딩, 오프셋, 파싱된 형식
+
+% 1 1 0 0d8f14ce80a70db50682924a774aff90
+
+@ 0 30 0 1ab351025f728ec2004e474f1fc98f35
++           하위 테이블의 `format`은 처음 쓰일 때 한 번 파싱되어, `glyph`가 조회를 수행하는
++           `Format`이 됩니다. 파싱은 뮤텍스 아래에서 메모이즈되므로 동시 읽기가 이를 공유합니다.
++       entry #platformId   하위 테이블의 플랫폼
++       entry #encodingId   하위 테이블의 인코딩
++       entry #offset   파일 안에서 하위 테이블의 오프셋
++       entry #formatId   하위 테이블의 형식 번호, 즉시 읽음
++       entry #format   파싱된 하위 테이블, 읽지 않는 형식이면 `UnknownFormat`과 함께 `Font.Error`를 발생시킴
++       entry #Segment   형식 4의 세그먼트: 델타와 범위 오프셋을 가진 문자 범위
++         entry #start   세그먼트의 첫 문자
++         entry #end   세그먼트의 마지막 문자
++         entry #delta   범위 오프셋이 0일 때 문자에 더하여 글리프를 얻는 값
++         entry #rangeOffset   세그먼트가 글리프 id 배열을 통해 간접 참조할 때 0이 아님
++       entry #Format   파싱된 모든 하위 테이블이 할 수 있는 일: 문자를 이 글꼴의 글리프에 대응시킴
++         entry #glyph   문자의 글리프, 대응되지 않으면 글리프 0
++       entry #Format0   처음 256개 문자 코드만을 위한, 바이트로 인덱싱되는 글리프 id 배열
++         entry #start   배열의 오프셋
++         entry #glyph   256 미만인 문자의 글리프, 그 밖에는 글리프 0
++       entry #Format4   기본 다국어 평면에 대한 분할된 범위, 델타 또는 간접 참조로
++         entry #idRangeOffsetsStart   범위 오프셋 배열의 오프셋, 간접 참조의 기준이 됨
++         entry #segments   세그먼트들, 끝 문자의 순서로
++         entry #glyph   문자의 글리프: 세그먼트로 찾은 뒤 델타로, 또는 글리프 id 배열을 통해 얻음
++       entry #Format6   연속된 문자 코드 범위에 대한 글리프 id의 조밀한 연속
++         entry #first   연속의 첫 문자 코드
++         entry #count   연속 안의 코드 수
++         entry #start   글리프 id 배열의 오프셋
++         entry #glyph   연속 안에 있는 문자의 글리프, 그 밖에는 글리프 0
++       entry #Format12   Unicode 전체를 덮는 순차 대응의 그룹들, 이진 탐색됨
++         entry #groupCount   그룹의 개수
++         entry #start   그룹 배열의 오프셋
++         entry #glyph   그룹들에 대한 이진 탐색으로 얻은 문자의 글리프
+
+@ 0 1 0 0cdf83def44c05a011e576661ed7a75c
++ entry .Truetype   TrueType 글꼴: 윤곽선이 `glyf`와 `loca`에 있는 2차 곡선이며 부분집합을 만들 수 있는 sfnt
+
+% 1 1 0 0f6d0daaef38c31b1efd2708c5640e10
+
+@ 0 5 0 1f7bfbe93ca6fbe41c407a88cb99acaf
++       `Truetype`은 두 윤곽선 테이블, 즉 각 글리프의 데이터가 있는 위치의 인덱스인 `loca`와
++       데이터 자체인 `glyf`, 그리고 그것들이 필요한 연산을 갖춘 `Sfnt`입니다.
++       `Truetype(source)`는 형식을 탐지하지 않고 스트리밍 가능한 소스에서 하나를 읽습니다.
++       `CFF ` 테이블이 없는 글꼴에 대해 `Truetype`을 반환하므로, 보통은 `Sfnt(source)`로
++       들어옵니다.
+
+@ 0 2 0 0b3dbde7ac8f3f2f191501b4e258ddf1
++       중요한 연산은 `#subset`입니다. 문서에 임베딩하기 위해, 어떤 문자들에 필요한 윤곽선만 담은
++       새 글꼴을 만듭니다.
+
+% 2 1 0 01e34357d1b1ace312bda73e1eccb3bd
+
+% 3 1 0 082f214d778838a10b376348fbbcb81e
+
+% 4 1 0 04bf0752aa0731c81b0a8592033ab19f
+
+% 0 1 0 085ef5989bf2586711352803bcfe1585
+
+% 1 1 0 1f43393010905c2c00b0d29c9ed4bca2
+
+@ 0 7 0 13e15d547801325a1014f3b5778f991d
++       부분집합 만들기는 원래의 글리프 번호를 유지하므로(쓰지 않는 글리프는 빈 윤곽선과 함께
++       번호를 유지함), 문자 맵, 메트릭, 글리프 사이의 모든 참조가 다시 쓰이지 않고도 유효하게
++       남으며, 다른 모든 테이블은 바뀌지 않고 옮겨집니다. 복합 글리프는 따라갑니다. 유지되는
++       집합은 합성에 대한 추이적 폐포(`#glyphClosure`)이므로, 악센트가 붙은 문자는 그것을 그리는
++       구성 요소를 유지합니다. 결과는 체크섬까지 포함한 완전한 파일이며, `head`는 긴 `loca`
++       오프셋으로 전환됩니다.
+
+% 1 1 0 0d0668d2963a5cac1d77311fe281e317
+
+% 1 1 0 03b9109a5c4a70e80bd1193965612465
+
+@ 0 17 0 13d55e93ad58c91418e67185942eebf9
++   entry .apply   스트리밍 가능한 소스에서 TrueType 글꼴을 읽음
++       `Truetype(source)`는 `Streamable by Data over Credit` 소스를 통째로 읽고,
++       `Truetype(data)`는 바이트에 대한 case 클래스 생성자입니다. 둘 다 윤곽선 형식을 검사하지
++       않습니다. 검사는 `Sfnt(…)`가 하며, 파일이 OpenType일 수 있을 때는 이것을 씁니다.
++   entry #data   글꼴 파일의 바이트
++   entry #loca   `loca` 테이블: `glyf` 안에서 각 글리프의 오프셋
++       `maxp.glyphCount`로 크기가 정해지고 `head.indexToLocFormat`이 지정하는 형식으로 읽힙니다.
++       `loca`, `maxp`, `head` 가운데 하나라도 없으면 `MissingTable`과 함께 `Font.Error`를
++       발생시킵니다.
++   entry #glyf   `glyf` 테이블: `loca`를 통해 인덱싱되는 글리프 윤곽선
++       `glyf`나 `loca`가 없으면 `MissingTable`과 함께 `Font.Error`를 발생시킵니다.
++   entry #subset   어떤 문자들에 필요한 글리프만으로 된 새 글꼴, 번호는 보존됨
++       `subset(chars: Set[Char])` 또는 `subset(text: Text)`입니다. 유지되는 글리프는 문자들이
++       대응되는 글리프, 글리프 0, 그리고 복합 구성 요소에 대한 추이적 폐포입니다. 그 밖의 모든
++       글리프는 번호를 유지하고 윤곽선을 잃습니다. `glyf`와 `loca`는 다시 만들어지며(후자는
++       항상 긴 형식이고, `head`는 그렇게 말하도록 조정됨), 그 밖의 모든 테이블은 바이트 단위로
++       그대로 복사됩니다. 파일 전체는 `Sfnt.assemble`로 다시 조립되므로 체크섬이 유효합니다.
++       재구성에 필요한 테이블이 없으면 `Font.Error`를 발생시킵니다.
+
+% 2 1 0 1491c2eb7077bb6f113ebac8c10128e5
+
+% 3 1 0 1c43205d7c84a62d0aabcf5c7ffebea0
+
+% 4 1 0 128150f0a8e57f601696e138a75cc2b1
+
+% 0 1 0 1e54c0e3d5f664e215a06352159ec437
+
+% 1 1 0 094218539787af3605ca9832dcd856d7
+
+@ 0 5 0 1e05bac3a07e98391176986ca47d9db8
++   entry #glyphClosure   복합 구성 요소를 따라가며, 글리프 집합을 렌더링하는 데 필요한 글리프들
++       `GlyphRecord#components`에 대한 글리프 id 집합의 추이적 폐포입니다. 복합 글리프는 다른
++       글리프들로 그려지며, 그 글리프들도 복합일 수 있습니다. `#subset`은 이를 써서 무엇을 유지할지
++       결정합니다. `glyf`나 `loca`가 없으면 `Font.Error`를 발생시킵니다.
++   entry #LocaTable   글리프 위치 인덱스: 각 글리프에 대해 그 데이터가 `glyf` 안에서 시작하는 위치
+
+% 1 1 0 0be39871a176076307e815a4cf7c3890
+
+@ 0 8 0 1dad3bbcb148a6791533d1c867acfae6
++         글리프마다 오프셋이 하나씩 있고 하나가 더 있으므로, 글리프의 범위는 그 오프셋과 다음
++         오프셋의 차이입니다. 짧은 형식에서 오프셋은 절반으로 줄여 16비트에 저장되고, 긴
++         형식에서는 그대로 저장됩니다.
++     entry #offset   파일 안에서 테이블의 오프셋
++     entry #glyphCount   글리프 수, `maxp`에서
++     entry #longFormat   오프셋이 32비트(`true`)인지, 절반으로 줄인 16비트(`false`)인지
++     entry #offsets   절반으로 줄이기 전의 오프셋들, 한 번만 읽음
++   entry #GlyfTable   글리프 윤곽선, 각각 id로 `GlyphRecord`로서 닿음
+
+% 1 1 0 16647e7ae6ed233e183495ec885cdeda
+
+@ 0 7 0 1ae66e92beb693900dc31769f9409964
++         `glyf(id)`는 `loca`를 통해 글리프의 데이터 위치를 찾습니다. 레코드는 원시 바이트, 윤곽
++         개수, 글리프가 복합인지 여부, 그리고 복합이면 그것을 그리는 구성 요소를 드러냅니다.
++         윤곽선 자체는 이 이상 디코딩되지 않습니다.
++     entry #offset   파일 안에서 테이블의 오프셋
++     entry #loca   윤곽선을 인덱싱하는 `loca` 테이블
++     entry #apply   글리프 id에 대한 레코드
++     entry #GlyphRecord   글리프 하나의 원시 데이터: 범위, 윤곽 개수, 복합 구성 요소
+
+% 1 1 0 0e216b8083a71b041f7fc195c58820d0
+
+@ 0 12 0 0a069cfa24b5049c0797d2d3d93fbc72
++           윤곽선이 없는 글리프(공백, 또는 `#subset`이 버린 글리프)의 범위는 0이며, 복합 글리프는
++           윤곽 개수가 음수이고 자신을 조립하는 글리프들을 나열합니다.
++       entry #start   파일 안에서 글리프 데이터의 오프셋
++       entry #length   글리프 데이터의 길이, 윤곽선이 없는 글리프이면 0
++       entry #empty   글리프에 윤곽선이 없는지 여부
++       entry #bytes   글리프의 원시 데이터
++       entry #contourCount   윤곽 개수, 복합 글리프이면 음수 값
++       entry #composite   글리프가 다른 글리프들로 조립되는지 여부
++       entry #components   복합 글리프를 그리는 글리프들의 id, 단순 글리프이면 `Nil`
++           한 번만 읽으며, 구성 요소 레코드를 그 플래그에 따라 훑습니다. 워드 또는 바이트 인자,
++           그리고 단일 배율, x와 y의 별도 배율, 또는 2×2 변환입니다.
+
+@ 0 1 0 182d0e6aa3d51277062e20b4752d43d4
++ entry .Opentype   OpenType 글꼴: 윤곽선이 `CFF ` 테이블에 있는 PostScript인 sfnt
+
+% 1 1 0 1dd00472635714ef1561a03d7f211472
+
+@ 0 5 0 121ca1c72fd327a202a59853e1987736
++       글리프 윤곽선이 `CFF `에 저장된 `Sfnt`입니다. 공유되는 모든 테이블(문자 대응, 메트릭,
++       이름, `OS/2`, `fvar`, 레이아웃 기능)은 동작하지만, 윤곽선 데이터는 아직 파싱되지 않으므로
++       `Truetype#glyf`에 해당하는 것도 부분집합 만들기도 없습니다. `Sfnt(source)`는 `CFF `
++       테이블을 찾으면 `Opentype`을 반환하고, `Opentype(source)`는 검사 없이 하나를 읽습니다.
+
+% 1 1 0 0c4c215b71ade75b0b6d56ebb8f467cc
+
+% 1 1 0 09b149d3fc254bef09ba8abba6758304
+
+@ 0 2 0 0c91981056ea5ecc1f041c6f3a788ea9
++   entry .apply   스트리밍 가능한 소스에서 OpenType 글꼴을 읽음
++   entry #data   글꼴 파일의 바이트
+
+@ 0 1 0 0c5db2110664c2570b4ab363baa721e7
++ entry .Glyph   특정 글꼴 하나의 글리프, 그 id로
+
+% 1 1 0 11b918146ab2279108f4a4429996976c
+
+@ 0 5 0 18e1d59210ffb7b8181885211bffd32d
++       `Glyph[font.type]`은 글리프 id에 대한 불투명 래퍼로, 그것이 해석된 글꼴에 타입이
++       맞춰지므로 한 글꼴의 글리프로 다른 글꼴을 인덱싱할 수 없습니다. `Sfnt#glyph(char)`가
++       글리프를 얻는 방법이며, `internal`에 선언된 확장인 `glyph.id`는 id를 다시 읽습니다(0은
++       누락 글리프). `Glyph(font, id)`는 이미 알고 있는 id를 감쌉니다. 타입은
++       `phoenicia.internal.Glyph`이며 여기서 내보내집니다.
+
+% 2 1 0 052a7e1e06e94e0f056f2e0594b80f82
+
+% 3 1 0 0b8aa9def61b663a1feb47bce5956c14
+
+% 4 1 0 0437f580ddb9394b0e7e2814ea5147d5
+
+% 0 1 0 1ea461913e74a44f1c6eba2654932309
+
+% 1 1 0 06a9444b0df9015216b804848f2c4e9c
+
+@ 0 2 0 07dd1ebec1967310045a30e568b0ac77
++       컴패니언의 멤버는 타입을 내보내는 원래 위치인 `internal.Glyph`에 선언되어 있으며, 문서도
++       그곳에 있습니다.
+
+% 1 1 0 12674fa921ae801c1856518f6b62ffa3
+
+@ 0 1 0 0d00cde479db274807a554a0b3bcdf7a
++ entry .Typeface   이름으로 지정한 글꼴 패밀리, 그 이름이 곧 타입이기도 함: `Typeface["Inter"]`는 `Typeface of "Inter"`
+
+% 1 1 0 00c18c298fa0541d0f3401adfe263f02
+
+@ 0 5 0 1857563d580f4d3d1b4c12f772e2d551
++       `Typeface`는 패밀리, 즉 문서가 서체를 가리키는 곳에 쓰는 이름(CSS `font-family`나 PDF
++       `/BaseFont`)을 명명하며, 그 이름을 `Topic`으로 지니므로, `Typeface["Inter"]`의 타입은
++       `Typeface of "Inter"`이고, 한 서체에 대한 프로비전을 다른 서체에 대한 프로비전과 코드가
++       컴파일되는 동안 구별할 수 있습니다. 글꼴이 어디서 오는지는 말하지 않으며, 그것은
++       `Typesettable` 프로비전이 합니다.
+
+@ 0 3 0 02b07e962b0b2fe902a1e75a96489591
++       서체의 페이스에는 유창한 방식으로 닿습니다. `#face`(또는 `#regular`)는 보통의 똑바로 선
++       페이스이며, `#bold`, `#light`, `#italic` 등은 거기서 고릅니다. 모두 `Face of "Inter"`이며,
++       컴파일 타임 검사를 위해 자신의 요청을 타입에 지닙니다.
+
+% 2 1 0 0e3de47e2ccd08a110fee7d5c02ccfdc
+
+% 3 1 0 0f0502210be118600c016a683d7b3c63
+
+% 0 1 0 1fd77387225ee42216a80fae5635289c
+
+% 0 1 0 0569c5651bd2d5710d79c49a6d57b445
+
+% 0 1 0 0591e0ad8475396a07feb7f5d602e53f
+
+% 0 1 0 042ea1d71f2fedc109f39a620eaa62dc
+
+% 1 1 0 044bc9cfdfb4316c007f6287f5b8305e
+
+@ 0 4 0 07a8f6deb7d9484b0ff0751aa6c41618
++       CSS 일반 패밀리(`.SansSerif`, `.Serif`, `.Monospace`, `.Cursive`, `.Fantasy`,
++       `.SystemUi`)도 서체입니다. 브라우저는 각각을 가진 것으로 조판하므로, cataclysm의 `Web`
++       컴패니언은 아무것도 선언하지 않아도 이것들을 제공합니다. 두 서체는 이름이 같을 때 같으며,
++       서체는 그 이름으로 표시됩니다.
+
+% 1 1 0 029191e12616d51d011f5bcee30664ad
+
+% 2 1 0 0c8cd626203e4d7f1cfb92633fa45ddf
+
+% 2 1 0 16b416dfa30cbdec108782ef3340319b
+
+@ 0 25 0 0af5d7232768e72d03175cc37e6dcdc8
++   entry .apply   `Typeface["Inter"]`: 리터럴 타입으로 된 이름으로부터 얻는 패밀리의 서체
++       타입 인자가 `Label`로서의 패밀리 이름인 인라인 메서드입니다. 이름은 `constValue`로 타입에서
++       읽으므로 리터럴이어야 합니다. 결과는 이름이 값이자 타입인 `Typeface of family`입니다.
++   entry .SansSerif   CSS 일반 `sans-serif` 패밀리, `Typeface of "sans-serif"`
++   entry .Serif   CSS 일반 `serif` 패밀리, `Typeface of "serif"`
++   entry .Monospace   CSS 일반 `monospace` 패밀리, `Typeface of "monospace"`
++   entry .Cursive   CSS 일반 `cursive` 패밀리, `Typeface of "cursive"`
++   entry .Fantasy   CSS 일반 `fantasy` 패밀리, `Typeface of "fantasy"`
++   entry .SystemUi   CSS 일반 `system-ui` 패밀리, `Typeface of "system-ui"`
++   entry .showable   서체를 그 패밀리 이름으로 표시함
++   entry .inspectable   서체를 `Typeface["Inter"]`로 나타낸 디버그 표현
++   entry #name   패밀리 이름, 텍스트로
++   entry #Topic   리터럴 타입으로서의 패밀리 이름: `Typeface["Inter"]`이면 `"Inter"`
++   entry #face   서체의 보통의 똑바로 선 페이스, 다른 페이스는 여기서 고름
++       `Weight.Regular`, `Slant.Upright`, `Stretch.Normal`이고 변형도 기능도 없는
++       `Face of Topic`으로, 그 타입은 `Weights = 400`, `Slanting = "upright"`,
++       `Enabled = Nothing`을 기록합니다. `#regular`도 같은 페이스입니다.
++   entry #regular   보통의 똑바로 선 페이스, `#face`와 같음
++   entry #light   라이트(300) 똑바로 선 페이스
++   entry #medium   미디엄(500) 똑바로 선 페이스
++   entry #semibold   세미볼드(600) 똑바로 선 페이스
++   entry #bold   볼드(700) 똑바로 선 페이스
++   entry #black   블랙(900) 똑바로 선 페이스
++   entry #italic   보통 굵기의 이탤릭 페이스
+
+@ 0 1 0 0772c9b9f4dc08981eb17598a0b450d6
++ entry .Face   서체를 조판하는 방식: 굵기, 기울기, 너비, 변형 축, 레이아웃 기능
+
+% 1 1 0 1b60a2357a29fbf918a49303d16ead1b
+
+@ 0 5 0 017d643ec3b2880b0eaf3c19bd9c3756
++       `Face`는 요청을 기술합니다. `#weight`, `#slant`, `#stretch`의 `#typeface`에, 가변 글꼴의
++       추가 축에 대한 `#variations`와 켜거나 끌 `#features`를 더한 것입니다. 글꼴이 어디서
++       오는지는 말하지 않으며, 이를 `Typesettable` 프로비전과 짝지으면 `Font`가 됩니다. 서체의
++       패밀리가 페이스의 `Topic`이므로, `Typeface["Inter"].bold`는 `Face of "Inter"`입니다.
+
+@ 0 2 0 07ba8bacd63b51dd049fe305f1f7e347
++       페이스는 서체의 `face`에서 유창한 방식으로 만들어지며, 각 메서드는 한 부분을 바꾸고 타입도
++       그에 맞게 갱신한 새 페이스를 반환합니다.
+
+% 2 1 0 150083330a06980c148330eaf92b6044
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 04554ff5aa7fbff011575f4fe320ecd7
++         label 보통 페이스
+
+% 1 1 0 04c62758f4f83ac1153f9fb7ce33b9af
+
+% 0 1 0 0184f8be8bf7a3db003c5c0054d7f08e
+
+% 0 1 0 02de0783f879a54910f30064330e8f62
+
+% 1 1 0 1f7fca2031e3261912e5430dd89e41fb
+
+@ 0 1 0 121c3c927674ac221315e5bd29a3a62c
++         label 볼드
+
+% 1 1 0 1d6e75103b2ce451138ae63de30a7210
+
+% 0 1 0 0d71b14ffd26e3501840c43492c7d6de
+
+% 0 1 0 1be8535929107ef8169e964b530d3074
+
+% 1 1 0 08893dbd810f73c5080ae887ef94bdb8
+
+@ 0 1 0 1effa55a791cc2561b59e3931df954f0
++         label 볼드 이탤릭
+
+% 1 1 0 128ae89ae0a17a080c53be56ca133ec4
+
+% 0 1 0 1d1d0436b816aece0cf422f0fd200839
+
+% 0 1 0 030cb1b67323f5581aeefb5daa8d3223
+
+% 1 1 0 17abffee9f19b9b51227bb572eb61f84
+
+@ 0 1 0 19c61af23a6d01220888c182f086757a
++         label 옛날식 숫자와 함께
+
+% 1 1 0 066baf3fbf40be5e0ec41ef05a4d2ae9
+
+% 0 1 0 0338895b0ad0be5110a2fb002bedd872
+
+% 0 1 0 18a5affb21db0d8306e71d1bbc44b9da
+
+% 1 1 0 03208a2d69f8707a1db07b7af8ea612d
+
+@ 0 1 0 0cf795cd3ff681c00ca1e60da84e84aa
++         label 런타임에 정해지는 굵기
+
+% 1 1 0 0565070e99edbd38189dd18933ec865d
+
+% 0 1 0 0b2fdbff1fe44bc207c1115b13aa6ce6
+
+% 0 1 0 0c0aa6b929b0c0130b682ec920d3f242
+
+% 0 1 0 054a0417a0857ac20b9419f2045bb890
+
+% 1 1 0 0d91bb94e3a6bdc806259c1d088a6784
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 9 0 07345358dec714fe1c5b999b31194c92
++       세 타입 멤버는 코드가 요청한 것을, 코드가 컴파일되는 동안 알려진 경우에 기록합니다.
++       `#Weights`는 리터럴로서의 굵기(`700`)이고, `#Slanting`은 `"upright"`나 `"italic"`이며,
++       `#Enabled`는 켜진 기능 태그들의 유니언(`"onum" | "tnum"`, 없으면 `Nothing`)입니다.
++       런타임에 정해지는 부분(계산된 굵기를 쓰는 `#weighing`, `#slanted`, 태그로 지정한 기능을 쓰는
++       `#featuring`)은 `Face.Runtime`으로 기록됩니다. 파일이 클래스패스에 있는 프로비전으로부터
++       `Font`를 만들 때는 기록된 요청이 코드가 컴파일되는 동안 파일에 대해 검사되고, 나머지는
++       글꼴이 만들어질 때 검사됩니다. 평범한 `Face of "Inter"`로 타입이 표기된 페이스는 그 기록을
++       잃으며, 런타임에만 검사됩니다.
+
+@ 0 2 0 135a63b7af107b8a18c5ad4a75c104f0
++       `Face(typeface, weight, slant, …)`는 런타임 값으로 페이스를 만들며, 모든 타입 멤버가
++       `Runtime`입니다. 페이스는 `Inter 700 italic`으로 표시됩니다.
+
+% 1 1 0 15b5badb1ec0839e10188b1b40403207
+
+% 2 1 0 0daf18bbbf36f6ac13c4eb7e509d7b5c
+
+% 0 1 0 011566bfdd640c841186f1c1dc58fad3
+
+% 0 1 0 0d8247cc4d067a2e1e25d2357ce87338
+
+% 0 1 0 1d813bd53f13f3d308064c2d493b6b86
+
+% 0 1 0 0c8caa14dfa91dfb1ad3ca2bd89b8599
+
+@ 0 14 0 0678009e746a07e804e795f88c2bae3b
++   entry .Runtime   요청 가운데 런타임에 정해지는 부분을 나타내는 표지 타입
++       타입으로만 쓰이는 봉인된 트레이트입니다. `Weights = Face.Runtime`은 굵기가 이름으로
++       골라진 것이 아니라 계산된 것임을 말하므로, 컴파일 타임 검사는 이를 런타임 검사에
++       맡깁니다.
++   entry .Shape   `Face.Shape[family, weights, slanting, enabled]`: 요청 전체를 타입에 담은 페이스
++       세분화 `Face { type Topic = family; type Weights = weights; type Slanting =
++       slanting; type Enabled = enabled }`로, 모든 유창한 메서드가 이를 반환합니다.
++   entry .apply   런타임 값으로 만든 페이스: `Face(typeface, weight, slant, stretch, variations, features)`
++       서체 다음의 모든 매개변수에는 기본값(보통, 똑바로, 보통 너비, 없음, 없음)이 있으며, 결과는
++       `Face.Shape[family, Runtime, Runtime, Runtime]`이므로 이것으로 만든 글꼴은 런타임에만
++       검사됩니다.
++   entry .showable   페이스를 서체, 굵기, 기울기로 표시함: `Inter 700 italic`
++       똑바로 서 있으면 기울기는 생략됩니다: `Inter 400`.
++   entry .inspectable   페이스를 `Face("Inter", Weight(700), Slant.Italic)`로 나타낸 디버그 표현
++   entry .Feature   네 문자 태그로 지정하는 OpenType 레이아웃 기능, 그 태그가 곧 타입이기도 함
+
+% 1 1 0 1d47b1870b7424bf15c82c46d7213a4f
+
+@ 0 5 0 07689c5ef1a1d5751aee5512b31599d2
++         `Face.Feature.OldstyleNumerals`는 `Feature of "onum"`입니다. 태그가 기능의 `Topic`이므로,
++         이를 켜는 페이스는 `Enabled` 타입에 `"onum"`을 기록합니다. 흔히 쓰이는 등록된 기능에는
++         이름이 있고, 스타일 세트와 문자 변형에는 번호가 붙으며(`.stylisticSet(3)`은 `ss03`),
++         `Face.Feature(t"…")`는 그 밖의 어떤 태그든 받아들이되 런타임에만 `Feature of Runtime`으로
++         알려집니다.
+
+@ 0 3 0 1c22c6c81c286f7c1af81b9bf9082b2b
++         기능은 `#enabled`, `#disabled`, `#set(value)`로 `Setting`이 되며, 페이스는
++         `Face#enabling`, `Face#disabling`, `Face#featuring`을 통해 설정을 받습니다. 두 기능은
++         태그가 같을 때 같으며, 기능은 그 태그로 표시됩니다.
+
+% 2 1 0 0889b0e1d22969a71d0e9aefaa7b6c96
+
+% 3 1 0 08d077412ca15afc1a461d852a13b098
+
+% 0 1 0 1769430724898de31be42a7827eae01f
+
+% 0 1 0 10b86447a4f855c910404542c7ca3e48
+
+% 0 1 0 065936e7b4611481136f34010d2ff993
+
+% 0 1 0 119715f7bd03c72a0612a8019b4c38ec
+
+% 1 1 0 02f032f2bd8bcc581c50b694c13481d9
+
+@ 0 25 0 013630e430d8277c0bcd6e5b1b59aa92
++     entry .apply   `Face.Feature(tag)`: 임의의 태그로 지정한 기능, 런타임에만 알려짐
++         결과는 `Feature of Runtime`이므로, 이를 켜면 페이스의 `Enabled` 타입에 태그가 아니라
++         `Face.Runtime`이 추가되며, 컴파일 타임 검사는 이를 건너뜁니다.
++     entry .Ligatures   표준 합자, `liga`
++     entry .DiscretionaryLigatures   임의 합자, `dlig`
++     entry .HistoricalLigatures   역사적 합자, `hlig`
++     entry .ContextualAlternates   문맥 대체 글리프, `calt`
++     entry .Kerning   커닝, `kern`
++     entry .OldstyleNumerals   옛날식 숫자, `onum`
++     entry .LiningNumerals   라이닝 숫자, `lnum`
++     entry .TabularNumerals   표 형식 숫자, `tnum`
++     entry .ProportionalNumerals   비례 숫자, `pnum`
++     entry .SlashedZero   빗금 친 0, `zero`
++     entry .Fractions   분수, `frac`
++     entry .Ordinals   서수 표시, `ordn`
++     entry .SmallCapitals   소문자로부터의 작은 대문자, `smcp`
++     entry .CapitalSmallCapitals   대문자로부터의 작은 대문자, `c2sc`
++     entry .Swashes   스워시 형태, `swsh`
++     entry .Superscript   위 첨자 형태, `sups`
++     entry .Subscript   아래 첨자 형태, `subs`
++     entry .stylisticSet   스타일 세트 _n_, `ss01`부터 `ss20`까지, 런타임 기능으로
++         번호는 두 자리로 0을 채웁니다. 태그가 런타임에 만들어지므로 결과는
++         `Feature of Runtime`입니다.
++     entry .characterVariant   문자 변형 _n_, `cv01`부터 `cv99`까지, 런타임 기능으로
++     entry .Setting   기능과 그것이 설정된 값: 0은 끄고, 1은 켜며, 그보다 크면 대체 글리프를 고름
+
+% 1 1 0 023ef310e079b2031585c9aa0cdb1ac0
+
+@ 0 58 0 0021f1bbcce04e6b187ed3366d466d0c
++           페이스가 `features` 리스트에 담는 것입니다. 대부분의 기능은 켜거나 끄는 것이고, 문자
++           변형과 몇몇 다른 기능은 더 큰 값으로 대체 글리프 가운데 하나를 고릅니다.
++       entry #feature   기능
++       entry #value   값: 0은 꺼짐, 1은 켜짐, 또는 대체 글리프의 번호
++     entry .showable   기능을 그 태그로 표시함
++     entry .inspectable   기능을 `Face.Feature("onum")`으로 나타낸 디버그 표현
++     entry #tag   네 문자 태그
++     entry #enabled   기능을 켜는 설정, 값 1
++     entry #disabled   기능을 끄는 설정, 값 0
++     entry #set   고른 값을 가진 설정, 대체 글리프 가운데 고르는 기능을 위한 것
++   entry #typeface   페이스가 속한 서체
++   entry #weight   1–1000 척도의 굵기
++   entry #slant   똑바로, 이탤릭, 또는 어떤 각도의 오블리크
++   entry #stretch   보통 너비에 대한 백분율로 나타낸 너비
++   entry #variations   가변 글꼴의 추가 축 위의 위치들
++   entry #features   레이아웃 기능 설정들, 추가된 순서로
++   entry #Topic   리터럴 타입으로서의 패밀리 이름
++   entry #Weights   리터럴 타입으로서의 요청된 굵기(`700`), 또는 `Face.Runtime`
++   entry #Slanting   `"upright"`나 `"italic"`으로서의 요청된 기울기, 또는 `Face.Runtime`
++   entry #Enabled   유니언 타입으로서의 켜진 기능들의 태그, 없으면 `Nothing`, 또는 `Face.Runtime` 포함
++   entry #weighing   런타임에 정해지는 임의의 굵기의 페이스
++       `Weights`가 `Face.Runtime`이 되므로, 굵기는 글꼴이 만들어질 때만 검사됩니다. 이름 있는
++       굵기(`#bold`, `#light`, …)는 대신 자신의 리터럴을 기록합니다.
++   entry #thin   굵기 100의 페이스
++   entry #light   굵기 300의 페이스
++   entry #regular   굵기 400의 페이스
++   entry #medium   굵기 500의 페이스
++   entry #semibold   굵기 600의 페이스
++   entry #bold   굵기 700의 페이스
++   entry #black   굵기 900의 페이스
++   entry #slanted   런타임에 정해지는 임의의 기울기의 페이스
++       `Slanting`이 `Face.Runtime`이 됩니다. `#italic`, `#upright`, `#oblique`는 대신 기울기를
++       기록합니다.
++   entry #italic   이탤릭 페이스, `Slanting`이 `"italic"`이 됨
++   entry #upright   똑바로 선 페이스, `Slanting`이 `"upright"`가 됨
++   entry #oblique   도 단위의 각도로 기울어진 페이스, 양수이면 오른쪽으로 기욺
++       오블리크는 따로 그린 이탤릭이 아니라 기울인 똑바로 선 페이스이지만, 이탤릭 페이스를
++       제공하는 프로비전이 이를 조판하므로 지원 범위 검사를 위해 `"italic"`으로 기록됩니다.
++   entry #stretched   임의의 너비의 페이스
++       너비는 타입에 기록되지 않으므로 글꼴이 만들어질 때만 검사됩니다.
++   entry #condensed   보통 너비의 75%인 페이스
++   entry #expanded   보통 너비의 125%인 페이스
++   entry #varying   가변 글꼴의 추가 축 위의 위치를 가진 페이스
++       `varying(Variation.Axis.OpticalSize, 24.0)`은 `Variation`을 추가합니다. 등록된 굵기,
++       너비, 이탤릭, 기울기 축은 대신 굵기, 너비, 기울기를 통해 설정되므로, 정적 글꼴과 가변
++       글꼴을 같은 방식으로 요청합니다. `varying`은 광학 크기와 글꼴 자체의 축을 위한 것입니다.
++       글꼴에 없는 축이나 그 범위를 벗어난 값은 글꼴이 만들어질 때 거부됩니다.
++   entry #featuring   런타임에 만든 기능 설정을 가진 페이스
++       `Face.Feature.Setting`을 추가합니다. 설정은 무엇이든 켤 수 있으므로 `Enabled`에
++       `Face.Runtime`이 더해지고, 컴파일 타임 검사는 볼 수 없는 것을 건너뜁니다.
++   entry #enabling   기능을 켜고 그 태그를 타입에 기록한 페이스
++       `enabling(Face.Feature.OldstyleNumerals)`는 `Enabled`에 `"onum"`을 더하므로, 파일에 그
++       기능이 없는 프로비전은 코드가 컴파일되는 동안 그 글꼴을 거부합니다.
++   entry #disabling   기능을 끈 페이스
++       글꼴에 없는 기능을 끄는 것은 아무것도 바꾸지 않으므로, 아무 요건도 더하지 않고 타입도
++       바뀌지 않습니다.
+
+@ 0 1 0 0d049b2356a65e1b1ccc5e0e48ecf6f3
++ entry .Weight   CSS와 OpenType이 공유하는 1–1000 척도의 굵기, 흔히 쓰는 이름과 함께
+
+% 1 1 0 09eff044f2ccc99f0e9efc84d3c2f83d
+
+@ 0 6 0 1d9f6627f944869015753bd166fddcbd
++       불투명 `Int`(`phoenicia.internal.Weight`, 여기서 내보내짐)입니다. `Weight(value)`는 척도
++       밖의 값을 거부하지 않고 더 가까운 끝으로 가져옵니다. 이름 있는 아홉 굵기는 `.Thin`(100),
++       `.ExtraLight`(200), `.Light`(300), `.Regular`(400), `.Medium`(500), `.Semibold`(600),
++       `.Bold`(700), `.ExtraBold`(800), `.Black`(900)입니다. `.Range`는 가변 글꼴의 `wght` 축이나
++       `@font-face` 선언이 제공하는 것과 같은 양 끝을 포함하는 구간으로, `lower to upper`나
++       `weight.range`로 만듭니다.
+
+% 2 1 0 1ecd1e6b0efe3c8f11f6db5270a8fb8b
+
+% 3 1 0 132e69f2d79997410c2fcf7ca434e4e7
+
+% 0 1 0 042644f2a8dfa05b0810f3ab0e6b7700
+
+% 0 1 0 0eb743b5eedaf65a09612bc077dd7dd1
+
+% 1 1 0 043e0da8ea1c9ec11dc0fdb1ba05b93b
+
+@ 0 2 0 08188797f03da00117d84e37e501b492
++       컴패니언의 멤버는 타입을 내보내는 원래 위치인 `internal.Weight`에 선언되어 있으며, 문서도
++       그곳에 있습니다.
+
+% 2 1 0 1bec525c99cc39040bd1063941c247cc
+
+% 2 1 0 067d5b52c2dc79e0025d4cb595104d4e
+
+@ 0 1 0 1c9672acf789b333099c1f2a3a5b6499
++ entry .Slant   페이스가 기우는지 여부: 똑바로, 진짜 이탤릭, 또는 어떤 각도의 오블리크
+
+% 1 1 0 1c8d022b8beb5c8617eb7646050514a3
+
+@ 0 6 0 094430f8c55a14c504f606c7b5255625
++       `Upright`와 `Italic`은 그려진 두 페이스이고, `Oblique(angle)`은 도 단위의 각도로 기울인
++       똑바로 선 페이스로, 양수이면 오른쪽으로 기웁니다. 지원 범위에서 오블리크는 이탤릭으로
++       칩니다. 기울기는 `upright`, `italic`, `oblique 11.5°`로 표시됩니다.
++   entry .showable   기울기를 `upright`, `italic`, `oblique 11.5°`로 표시함
++   entry .inspectable   기울기를 `Slant.Upright`, `Slant.Italic`, `Slant.Oblique(11.5)`로 나타낸 디버그 표현
++   entry #upright   기울기가 `Upright`인지 여부
+
+@ 0 1 0 1d6f08e8fab9fee5172a95132721e8b0
++ entry .Stretch   보통 너비에 대한 백분율로 나타낸 페이스의 너비, 50%에서 200%까지
+
+% 1 1 0 1b67957a969d3982049c622769fb225a
+
+@ 0 5 0 16e4978ed37437800d16a707a051e10e
++       CSS `font-stretch`가 측정하는 대로의 불투명 `Double`(`phoenicia.internal.Stretch`, 여기서
++       내보내짐)입니다. `Stretch(percentage)`는 50–200으로 제한합니다. `.UltraCondensed`(50%)부터
++       `.Normal`(100%)을 거쳐 `.UltraExpanded`(200%)까지의 이름 있는 아홉 너비는 OS/2 테이블의
++       `usWidthClass`가 1~9로 번호를 매기는 것들이며, `.widthClass`가 이를 대응시킵니다.
++       `.Range`는 가변 글꼴의 `wdth` 축이 제공하는 것과 같은 양 끝을 포함하는 구간입니다.
+
+@ 0 2 0 05b6503d0bee3df803580d5fba17aa62
++       컴패니언의 멤버는 타입을 내보내는 원래 위치인 `internal.Stretch`에 선언되어 있으며, 문서도
++       그곳에 있습니다.
+
+% 2 1 0 08e77ae33884235d0b9f361cfeed72b0
+
+@ 0 1 0 0ff5cf9aad030ea61eff1bfb01e2cdc0
++ entry .Variation   가변 글꼴의 한 축 위의 위치
+
+% 1 1 0 0c18be9fb183f9ea03ab208313f9e44f
+
+@ 0 5 0 0cb7e82dcfbd31091b26cbc372a23707
++       `Variation(axis, value)`는 `Face#varying`이 페이스에 추가하는 것입니다. 등록된 굵기,
++       너비, 이탤릭, 기울기 축은 페이스의 `Weight`, `Stretch`, `Slant`를 통해 설정되므로,
++       `Variation`은 광학 크기와 글꼴 자체의 축을 위한 것입니다. 프로비전은 각 변형을 글꼴의
++       `fvar` 범위에 대해 검사합니다. 글꼴에 없는 축은 `Font.Error.Reason.UnknownAxis`로, 범위
++       밖의 값은 `AxisOutOfRange`로 거부됩니다.
+
+% 2 1 0 0f3c1498ec3ec97c070d06e66ac5f1dd
+
+% 3 1 0 1125ea5ffc3d4f091ac851150b05e94f
+
+% 0 1 0 18d424417af5566f138a0ee981ac6578
+
+% 1 1 0 09545358c386809e14b15dac95bc09ee
+
+% 1 1 0 1b1a18c5db142b161c1b4d29ad292f67
+
+% 2 1 0 017f05980cf9c1380185dd5d7a5482ec
+
+@ 0 1 0 067ae38ffb01d2d40f8525953387402a
++   entry .Axis   네 문자 태그로 지정한 변형 축
+
+% 1 1 0 145f4148020c60a70e49df43c0c48061
+
+@ 0 19 0 04f3aeea0a009413154872e0e0e354eb
++         불투명 `Text`입니다. 등록된 다섯 축에는 이름이 있으며(`.Weight`(`wght`), `.Width`
++         (`wdth`), `.Italic`(`ital`), `.Slant`(`slnt`), `.OpticalSize`(`opsz`)), 글꼴 자체의 축은
++         `Variation.Axis(tag)`로 태그에서 만듭니다.
++     entry .apply   태그로 만든 축
++     entry .Weight   `wght` 축
++     entry .Width   `wdth` 축
++     entry .Italic   `ital` 축
++     entry .Slant   `slnt` 축
++     entry .OpticalSize   `opsz` 축
++     entry .showable   축을 그 태그로 표시함
++     entry .inspectable   축을 `Variation.Axis("opsz")`로 나타낸 디버그 표현
++     entry .tag   네 문자 태그
++   entry .Range   글꼴이 한 축 위에서 허용하는 값들, `fvar` 테이블에서
++     entry #axis   축
++     entry #lower   허용되는 가장 작은 값
++     entry #upper   허용되는 가장 큰 값
++     entry #contains   값이 범위 안에 있는지 여부
++   entry #axis   축
++   entry #value   축 위의 위치
+
+@ 0 1 0 17d8a4db9386a541179f33b124c20c1a
++ entry .Medium   텍스트가 조판되는 매체: 웹, 인쇄, 또는 렌더러가 정의하는 어떤 매체
+
+% 1 1 0 164f3733010e4fa016b730f0fcf058a4
+
+@ 0 5 0 061927d782f5affe0023df31f3f4caab
++       열린 트레이트입니다. `Typesettable` 프로비전은 자신이 제공하는 매체를 `Form`으로
++       명명하며, `Font in Web`은 브라우저를 위한 글꼴이고 `Font in Print`는 PDF를 위한
++       글꼴입니다. `in Medium` 자체인 프로비전(임베딩된 글꼴 파일)은 모든 매체를 제공하는데,
++       파일은 어디로든 옮길 수 있기 때문이며, 이 때문에 요청자는 `in medium`이 아니라
++       `in (? >: medium)`인 프로비전을 요청합니다.
+
+@ 0 4 0 1236a77117f0bec41a71e19796f1eb59
++       각 렌더러는 자신의 매체를 컴패니언이 있는 트레이트로 선언하며, 그 매체가 항상 지킬 수
++       있는 프로비전은 그 컴패니언, 즉 암시적 스코프에 있습니다. cataclysm의 `object Web`은 CSS
++       일반 패밀리를, facsimile의 `object Print`는 PDF의 표준 14개 글꼴을 담습니다. 테스트나
++       자체 렌더러는 한 줄로 매체를 선언합니다.
+
+% 2 1 0 0fd58c4c51e6fcda11c18ba0aaf2cddf
+
+% 3 1 0 136953f30898647d05e0420401af0f1e
+
+% 2 1 0 0c1bd193120172b21ae02cb9f3afbb62
+
+% 1 1 0 12b201685371fa2914380c76084cfdbc
+
+% 2 1 0 1d2357269924b1ac19facc48518da793
+
+% 3 1 0 1df29d565a498ccd057f13efef4f36f5
+
+@ 0 1 0 1afdf3ca45c6c1801cf558ff1403188c
++ entry .Typesettable   매체에서의 서체 프로비전: 글꼴이 어디서 오는지, 그리고 어떤 페이스를 조판하는지
+
+% 1 1 0 16d61dd86bf58055027cfc83fa9ec0d5
+
+@ 0 8 0 0677e2c93a40a4ed01c605619d4df30b
++       `Typeface of "Inter" is Typesettable in Web`은 웹이 Inter를 어떻게 얻는지를 `#sources`로
++       (글꼴 파일 자체, URL, 독자가 설치한 글꼴, 스타일시트, 또는 일반 패밀리이면 아무것도
++       없음), 그리고 그 뒤에 어떤 페이스를 조판할 수 있는지를 `#coverage`로 말합니다. 제공하는
++       매체는 `Formal`에서 상속한 타입 멤버인 `Form`으로, 모든 매체이면 `Medium`, 한 매체이면
++       `Web` 같은 것입니다.
++       이것은 given으로 한 번 선언되며, `Font`는 그 매체에서 그 서체에 대한 프로비전이 스코프에
++       있는 곳에서만 만들 수 있습니다. 이것이 문서가 명명하는 모든 서체에 대해 그 매체가 필요로
++       하는 것을 문서가 지니도록 보장합니다.
+
+% 2 1 0 0e69cfb0089c1e8f0a228523858934ad
+
+% 3 1 0 0694d98170217235132d82443eb6c934
+
+% 4 1 0 09b0dc000b8165860246e3300eceb64d
+
+% 0 1 0 0ec3b16c63b240e905072027e08983c3
+
+% 0 1 0 1d71b97489d920e306751232a49a3683
+
+% 0 1 0 1d66122d61624ee41d9b9d5338d43fdd
+
+% 0 1 0 187acf8f10fb57de0db00dd08059b2a8
+
+% 1 1 0 1fb8b47aa69b73b9092133b6ce155499
+
+@ 0 7 0 04590d238ceedadb161bfee666e5abdd
++       `.embedded`는 모든 매체가 지닐 수 있는 글꼴 파일로부터 프로비전을 만들므로 `in Medium`
++       입니다. 그 지원 범위는 파일에서 읽으며, 여러 파일(보통, 볼드, 이탤릭)은 지원 범위가 그
++       합집합인 하나의 프로비전을 만듭니다. 한 매체에 속한 프로비전은 그 매체를 통해
++       선언합니다. URL에 있는 파일에는 `Web.linked`, 스타일시트에는 `Web.imported`, 설치된
++       글꼴에는 `Web.local`이며, 읽을 파일이 없으므로 각각 선언된 지원 범위를 가집니다.
++       `Print`의 표준 14개 글꼴과 웹의 일반 패밀리는 선언이 필요하지 않습니다.
+
+@ 0 4 0 17b876113cfb0ebe01ddce3f02b2a577
++       요청자는 `in (? >: medium)`인 프로비전을 요청합니다. `in Medium`인 인스턴스는 모든 매체를
++       제공하지만 `in Web`인 인스턴스는 웹만 제공하므로, 스코프에 `Web` 프로비전만 있을 때
++       `Font.of[Print](face)`는 컴파일 오류입니다. `@missingContext` 메시지가 그렇게 말하고,
++       프로비전을 선언하는 두 가지 방법을 알려 줍니다.
+
+@ 0 5 0 0825728665a9f59503055d809b0fd5c6
++       프로비전은 `Locative`입니다. 클래스패스 리소스로부터 만들면
++       (`Typesettable.embedded(cp"/fonts/Inter.ttf")`) 그 경로를 `Locus`로 보존하며, 그것으로
++       만든 `Font`는 코드가 컴파일되는 동안 파일에 대해 검사됩니다. 이때 타입 전체는 이름 있는
++       given 안에서 괄호로 묶는데, 리터럴 타입이 있는 중위 체인은 그렇지 않으면 given의 타입에
++       허용되지 않기 때문입니다.
+
+% 2 1 0 1c6a5435bb0d273f0f3029ff3131fcb7
+
+% 0 1 0 0ff09fd85a6fbb540f3b2a2530c17d7e
+
+% 1 1 0 10f090fe19e7ee750458b0e6da583f6b
+
+% 0 1 0 18d07e8a352d11ed1ecd461c9345d31b
+
+% 0 1 0 088e390e17f4c8ae01c149c44fd1bbad
+
+% 1 1 0 17cf565af6301afc1f1e0ae3951de9b6
+
+@ 0 3 0 0fc6ab032dd5443917bc0b01cf86eed3
++       프로비전은 순수한 데이터이며 매체가 있는 곳에 있습니다. 매체가 항상 가지는 프로비전은
++       `Web`이나 `Print`의 컴패니언에, 프로젝트 자체의 프로비전은 프로젝트가 이름으로 임포트하는
++       객체에 있습니다(`import fonts.inter`, `import fonts.*`는 given을 임포트하지 않기 때문).
+
+% 1 1 0 1616cca3f7c6e3c30048ed2e32dd91ba
+
+% 2 1 0 14afe8ec5325a26e037ce8b0dee74556
+
+% 1 1 0 1c15c96efd7af7af0f0d4109eed1e62e
+
+% 1 1 0 020f1537fe2ce5260d5314a53ad64b86
+
+@ 0 1 0 0a8830c6adfc80e306051fc6c45d10d1
++   entry .Source   매체가 서체를 얻는 방식: 임베딩, 링크, 로컬, 임포트, 또는 일반 패밀리
+
+% 1 1 0 1901000c13a44ec3033defaa75ef7923
+
+@ 0 10 0 1fd60cdfa8c2e8fb029380c0deb87318
++         `Embedded(sfnt)`는 글꼴 파일 자체를 문서 안에 지니고, `Linked(url, format)`은 가져올
++         파일을 알려진 경우 그 `Format`과 함께 명명하며, `Local(name)`은 독자가 이미 설치한
++         글꼴을 명명하고, `Imported(url)`은 서체를 선언하는 스타일시트를 명명하며, `Generic`은
++         모든 매체가 조판할 수 있는 패밀리입니다. 문서는 글꼴들의 소스를 모아 그 매체가 필요로
++         하는 것(`@font-face` 규칙, 임베딩된 프로그램)을 내보냅니다.
++     entry .Format   링크된 글꼴 파일의 형식: `Ttf`, `Otf`, `Woff` 또는 `Woff2`
++         `@font-face`의 `src`가 `format(…)`으로 선언하는 것으로, 브라우저가 읽을 수 없는 파일을
++         건너뛸 수 있게 합니다.
++   entry .Embedding   `.embedded`가 반환하는 프로비전: 문서 안에 지니는 파일들
+
+% 1 1 0 181b1776bf92744e1720a756da1949e9
+
+@ 0 15 0 074ef594c183338e0acb30d11a181a46
++         프로비전이 안정된 타입을 갖도록 하는 이름 있는 클래스입니다. `in Medium`이며, 그 소스는
++         파일마다 `Source.Embedded` 하나씩이고, 그 지원 범위는 파일들의 `Coverage.of`에 대한
++         `Coverage.combine`입니다.
++     entry #Self   제공되는 서체
++     entry #Form   `Medium`: 임베딩된 파일은 모든 매체를 제공함
++     entry #sources   글꼴 파일마다 하나씩인 `Typesettable.Source.Embedded`
++     entry #coverage   파일들의 지원 범위의 합집합, 그 테이블에서 읽음
++   entry .embedded   글꼴 파일로 만든 프로비전, `in Medium`, 지원 범위는 파일에서 읽음
++       오버로드가 두 개 있습니다. `Typesettable.embedded[family](sfnts*)`는 이미 손에 있는
++       `Sfnt`를 몇 개든 받아 `Typeface of family is Typesettable in Medium`을 만듭니다. 패밀리는
++       명시적으로 주거나 given의 선언된 타입에서 추론됩니다. `Typesettable.embedded(source)`는
++       `Locative`인 스트리밍 가능한 소스(`cp"…"` 리소스) 하나를 받아 읽고, 그 경로를 프로비전의
++       `Locus`로 보존하므로, 그 프로비전으로 만든 `Font`는 코드가 컴파일되는 동안 컴파일러의
++       클래스패스에서 그 경로에 있는 파일에 대해 검사됩니다. 파일이 컴파일러의 클래스패스에
++       없으면 검사는 런타임에 맡겨집니다.
+
+% 2 1 0 0ed84d5ccb4d89541ac59b9d374e518d
+
+% 3 1 0 1fca932335e3697a10a2d869321f9a3c
+
+% 4 1 0 1c7a7410d73bf6090737e55738130c5e
+
+% 2 1 0 03264539c79d32080a9a95ea147082e5
+
+% 0 1 0 0f44654b5b4588f20d270017fe412b5f
+
+% 1 1 0 0224dd887c2f602d1dea1aeb2dbc4396
+
+@ 0 3 0 0b351250db6feb9e0f4bff0eb75ee79a
++   entry #Self   제공되는 서체, `Typeface of family`
++   entry #sources   매체가 서체를 얻는 방식, 부분마다 `Typesettable.Source` 하나씩
++   entry #coverage   프로비전이 조판할 수 있는 페이스들
+
+@ 0 1 0 0741e81772fb52580e0e4c00487490cf
++ entry .Coverage   프로비전이 조판할 수 있는 페이스: 굵기, 기울기, 너비, 축, 기능
+
+% 1 1 0 1dc12cc4f9f755c5191d516aa4454bba
+
+@ 0 5 0 17d692121e37018d0d2447b7c54e5053
++       `Coverage`는 `Unknown`(소스가 제공하는 페이스에 대해 알려진 것이 없으므로 모든 페이스를
++       허용함)이거나 `Entries(entries)`, 즉 `Coverage.Entry`의 리스트이며, 각 항목은 프로비전이
++       제공하는 페이스 하나이거나 가변 글꼴이 제공하는 페이스의 범위입니다. `Font`는 지원 범위가
++       허용하는 페이스에 대해서만 만들어집니다. `#complaint`는 허용되지 않는 이유인
++       `Font.Error.Reason`을 주며, 허용되면 `Unset`입니다.
+
+@ 0 5 0 00e0279350c4ccb00988c4cac78247ed
++       지원 범위는 브라우저가 `@font-face` 선언을 매칭하는 방식으로 매칭됩니다. 먼저 굵기를
++       포괄하는 항목들을 찾고, 그 가운데 기울기가 맞는 것, 그다음 너비가 맞는 것을 찾으며,
++       남은 것에 대해 페이스의 변형과 기능을 검사합니다. 처음 실패한 단계가 거부의 이유가
++       됩니다: `UncoveredWeight`, `UncoveredSlant`, `UncoveredStretch`, `UnknownAxis`,
++       `AxisOutOfRange`, `MissingFeature`.
+
+@ 0 7 0 1d1206267dd7c32a1e979523926d98c2
++       `.of(sfnt)`는 글꼴 파일의 지원 범위를 그 테이블에서 읽고(가변 글꼴이면 `fvar` 축, 그렇지
++       않으면 `OS/2` 테이블이 기록하는 단일 굵기와 너비, `OS/2`와 `post`의 이탤릭 비트, 그리고
++       `GSUB`와 `GPOS`의 기능), `.combine`은 여러 파일의 지원 범위를 합칩니다.
++       `Coverage(weights = …, italic = …)`는 파일이 손에 없는 소스(URL이나 설치된 글꼴)의 지원
++       범위를 선언합니다. 선언된 것만 허용되므로, 한 굵기로 선언된 링크 글꼴은 브라우저가 다른
++       굵기를 합성하게 두지 않고 그 요청을 거부합니다.
+
+% 2 1 0 16c1a2cb7e038d260c2fbcb205da06a5
+
+% 3 1 0 197e3704e71f89490385220e29001fd9
+
+% 4 1 0 19caa94135d6b4d31be3128fcca52010
+
+% 0 1 0 041f7ba406b014f41225266f45670872
+
+% 0 1 0 08f91640e7fe16f40c5fec30f9807291
+
+% 0 1 0 18e643efdc9e3b621ee9ab0dc2340cc6
+
+% 0 1 0 0d339d4c183b840704c68660060df84c
+
+% 1 1 0 140583bcad764f6d1a3d3c13f772dde3
+
+% 2 1 0 188700662bb987f0195d0088bf2f59b2
+
+% 3 1 0 1db9a2eef0be519f09285df32996ebaf
+
+% 1 1 0 13c1c9b3c3007e6917b22ce0f7264ca5
+
+@ 0 1 0 0d272a16e1e60a9000c19a3fe7cd534c
++   entry .Entry   프로비전이 제공하는 페이스 하나, 또는 가변 폰트가 제공하는 범위
+
+% 1 1 0 1f9051b251db0cb107afda4d1ac13807
+
+@ 0 3 0 044eb7edef18a5b212155c15f5e8b920
++         포괄하는 굵기와 너비, 항목이 정체인지 이탤릭인지 둘 다인지, 범위와 함께 나타낸 그 밖의
++         축, 구현된 레이아웃 기능을 담습니다. 파일 없이 선언한 페이스의 기능은 `Unset`이며,
++         이때는 어떤 기능이든 허용합니다.
+
+% 2 1 0 18ecba61dae7a5fd17bc504d0149b329
+
+% 3 1 0 159383fb6c6da50318a93ba85fa293e3
+
+% 0 1 0 07fae3b532d799d9037ccf21f667ddde
+
+% 1 1 0 0e1cb3e9d8454f7c0ccb8da1d26aec57
+
+@ 0 29 0 0b3adea0af96d1871ca133ea626f3092
++     entry #weights   굵기의 범위
++     entry #upright   정체 페이스를 제공하는지 여부
++     entry #italic   이탤릭 페이스를 제공하는지 여부
++     entry #stretches   너비의 범위
++     entry #axes   그 밖의 변형 축과 각 축의 범위
++     entry #features   구현된 기능, 알 수 없으면 `Unset`
++     entry #sets   항목의 굵기, 기울기, 너비가 페이스를 허용하는지 여부
++     entry #complaint   항목이 제공할 수 없는 첫 번째 변형 또는 기능 설정, 없으면 `Unset`
++         `complaint(name, variations, settings)`는 각 변형의 축과 값을 `axes`와 대조하고
++         (`UnknownAxis`, `AxisOutOfRange`), 각 설정의 기능을 `features`와 대조하며
++         (`MissingFeature`), 사유에 서체 이름을 밝힙니다. 알 수 없는 기능은 무엇이든
++         허용합니다.
++   entry .apply   파일이 수중에 없는 소스를 위한, 선언된 적용 범위
++       `Coverage(weights, upright, italic, stretches, axes)`이며, 각각 기본값(보통 굵기, 정체만,
++       보통 너비, 축 없음)을 갖고, 기능을 알 수 없는 `Entry` 하나를 만듭니다. 페이스가
++       선언이 말하는 그대로이며 그 이상은 아닌 URL이나 설치된 폰트에 씁니다.
++   entry .of   폰트 파일의 적용 범위, 파일의 테이블에서 읽음
++       가변 폰트의 `fvar`에서는 `wght` 축을 굵기 범위로, `wdth`를 너비 범위로, `ital`이나
++       `slnt` 축을 두 자세를 모두 제공하는 것으로, 모든 축을 `Variation.Range`로 읽습니다.
++       정적 폰트에서는 `OS/2`의 굵기 클래스와 너비 클래스를 단일 굵기와 너비로 읽습니다.
++       `OS/2`의 이탤릭 비트와 0이 아닌 `post` 이탤릭 각도가 있으면 항목은 이탤릭입니다.
++       기능은 `Sfnt#features`입니다. 테이블을 읽을 수 없는 파일은, 충분히 가지고 있을 법한
++       페이스를 거부하는 대신, 모든 것을 허용하는 `Unknown` 적용 범위를 갖습니다.
++   entry .combine   여러 적용 범위의 합집합. 하나라도 `Unknown`이면 전체가 `Unknown`
++   entry #complaint   이 적용 범위로 페이스를 조판할 수 없는 이유, 조판할 수 있으면 `Unset`
++       오버로드가 둘 있습니다. `complaint(face)`는 페이스 전체를 검사합니다.
++       `complaint(name, weight, slant, stretch, variations, features)`는 주어진 것만
++       검사합니다. `Unset`으로 전달한 부분은 검사하지 않으며, 페이스의 굵기나 기울기가
++       런타임에 정해질 때 컴파일 타임 검사가 쓰는 형태가 이것입니다. `Unknown` 적용 범위는
++       결코 이의를 제기하지 않습니다.
+
+@ 0 1 0 0c2244085e8284e712a00e43ffb4b3fe
++ entry .Font   매체 안에서 서체의 프로비전과 짝지은 페이스: 렌더러가 받아들이는 것
+
+% 1 1 0 14a85fce5520f1a102b1beb993b35da8
+
+@ 0 6 0 05e009981d69a23c0e13cf49b47f7482
++       `Font in Web`은 페이스와, 그 서체를 웹에서 쓸 수 있게 하는 `Typesettable` 프로비전을
++       합친 것이고, `Font in Print`는 PDF에 대해 같은 것입니다. 매체는 폰트의 `Form`, 곧
++       `Formal`에서 물려받은 타입 멤버로, `Web`, `Print`, 또는 폰트를 만든 그 밖의 매체입니다.
++       렌더러는 이 형태의 폰트만 받아들이므로, 문서는 프로비전을 지니지 않은 서체를 지명할 수
++       없습니다. 문서는 그다음 폰트들의 프로비전을 모아 매체에 필요한 것을 내보냅니다.
+
+@ 0 6 0 1f7fe236ec8c62b5160fd2efcc19b6eb
++       폰트를 만드는 방법은 두 가지입니다. `Font(face)`는 기대 타입에서 매체를 추론하며,
++       `Font in Web`뿐 아니라 `Optional[Font in Web]`에서도 동작하므로
++       `Lettering(…, font = Font(inter.bold))` 같은 필드에는 애너테이션이 필요 없습니다.
++       `Font.of[Web](face)`는 매체를 명시하며, 추론에 쓸 기대 타입이 없는 곳에 씁니다. 둘 다
++       스코프에 `Typeface of family is Typesettable in (? >: medium)`(그 매체 또는 모든
++       매체에서 그 서체에 대한 프로비전)과 `Tactic[Font.Error]`가 있어야 합니다.
+
+% 2 1 0 125b0bfe28a0eede002b202ace4c0f87
+
+% 3 1 0 1c42b24180ede9de1085b38050d7843d
+
+% 4 1 0 006abfe38fd8410709484402f4cdebf4
+
+% 2 1 0 125872f2f7be30ac107700393afdc178
+
+% 2 1 0 1e3a5fdd1f8219d51307ddf394a88d12
+
+% 2 1 0 101eac0fbc3bb91801c2f7ac6ba22696
+
+% 0 1 0 17dd2c034102d2ee03de10456ee197f4
+
+% 0 1 0 0f155b072f013bfc0a04ba245c6cf25e
+
+% 1 1 0 10f3136a5247606614fcf2298db18f20
+
+@ 0 8 0 0e1f9edb6d01993d0012d3c2e1a7df29
++       프로비전이 조판할 수 없는 페이스(없는 굵기, 갖추지 않은 이탤릭, 파일이 구현하지 않는
++       기능, 범위를 벗어난 축 값)는 합성되거나 조용히 무시되지 않고 거부됩니다. 거부는 폰트를
++       만들 때 서체와 문제를 밝히는 `Font.Error`로 나타납니다. 그리고 프로비전의 파일이
++       클래스패스에 있고(`Typesettable.embedded(cp"…")`에서 얻은 `Locus`) 페이스의 요청이
++       그 타입에 들어 있으면, 거부는 같은 메시지를 지닌 컴파일 오류,
++       _phoenicia: the font at /fonts/Inter.ttf cannot set this face: Inter is not provided at weight 300_가
++       됩니다. 정적으로 알려진 것만 정적으로 검사하며, 런타임 검사는 항상 실행됩니다.
+
+@ 0 1 0 004b61c62a504e291c549425b71844d4
++       폰트는 자신의 페이스로 표시됩니다: `Inter 700 italic`.
+
+% 1 1 0 16037dbbbd1d1b5b0f3d596d4cee9c6f
+
+% 2 1 0 0709d8ac5eba537702ba4141abd86bbc
+
+% 1 1 0 022c7470f76563fe1d1b1998f8a8a4ab
+
+% 1 1 0 00c6d790ce27ec4507d47e05e616c43a
+
+@ 0 1 0 1aa7a474aec88e3b11877786d7fa877c
++   entry .Error   폰트를 읽을 수 없거나 페이스를 조판할 수 없을 때 발생
+
+% 1 1 0 070c11b9b382a52f10ac0012a60c942e
+
+@ 0 4 0 019da1316175b04302682a8c61d77367
++         오류 `↯/s.89.1`, _the font could not be used because …_이며, 번호가 오류의 하위
++         코드인 `Reason`을 함께 지닙니다. 테이블 읽기 사유는 `Sfnt`의 접근자가 발생시키고,
++         적용 범위 사유는 프로비전의 `Coverage`가 페이스를 거부할 때 `Font(…)`,
++         `Font.of[…](…)`, `Font.paired`가 발생시킵니다.
+
+% 2 1 0 1e93e1320fd6713e034c6a69dc493bab
+
+% 3 1 0 0dc8c28f47c5da4f07a3b401b1624d6a
+
+% 0 1 0 0d375dffa5cb104510e1e4be880d77cc
+
+% 0 1 0 107914071670bd261df9fbb8862d6e87
+
+% 0 1 0 0e179f043036efa40dfa965b9dec8eda
+
+% 0 1 0 035922082b4c447c1dcc12eb85a072db
+
+% 1 1 0 03e7fc7e0387bcef0889a2a6c9912504
+
+@ 0 1 0 07b4985405fcfd22113ad33f4438b4cc
++     entry .Reason   이유: 없거나 읽을 수 없는 테이블, 또는 프로비전이 조판할 수 없는 페이스
+
+% 1 1 0 0638f6b27c63fd7616ecf253b017f3ec
+
+@ 0 2 0 0e564163af85634f02392d43a498ec5f
++           케이스 1부터 4는 폰트의 결함이고, 5부터 10은 적용 범위 사유로, 각각 서체를
++           밝힙니다:
+
+% 0 1 0 01eaeca5798d1a3b02d48ba44beec41c
+
+@ 0 4 0 04af6999f7a3c8f2148ac6a8f2bbcb05
++           column  케이스
++           column  코드
++           column  메시지
++           column  비고
+
+% 0 1 0 1c4ad983f4b5fa30181d9ad19cc706a5
+
+@ 0 2 0 0054814f03f3d5fb1a93dd1bb214f017
++           row  `UnknownFormat(format)`  2  _the table contains data in unknown format `format`_  라이브러리가 읽지 않는 `cmap` 하위 테이블 형식
++           row  `MagicNumber`  3  _the font did not contain expected check data_  상수가 잘못된 `head` 테이블
+
+% 0 1 0 1ddf15d6fbb89b70090a67d9323b6f17
+
+% 0 1 0 13f42d1e7aee81791c845d0381cda9a9
+
+% 0 1 0 1a5ab34546c5197f1220c337f331eb81
+
+% 0 1 0 00ab2183a62de84f0a289632e92f0b2d
+
+% 0 1 0 18b39f7e79dfe7e41b5ae69629822f24
+
+% 0 1 0 0c065683cdd6b3ef11b4bc4dbed67f87
+
+% 0 1 0 1e923beff40363a4089e955ee33b00c7
+
+% 0 1 0 1325124b3afc2ca70063c3f620bd5dcc
+
+@ 0 14 0 1fff80839d9997da13f14f30e649ef04
++       entry #number   사유의 번호, 1부터 10까지이며 오류의 하위 코드
++     entry .communicable   각 사유를 그 메시지로 렌더링
++     entry #reason   사유
++   entry .apply   `Font(face)`: 기대 타입이 지명하는 매체 안에서, 페이스를 스코프의 프로비전과 짝지음
++       기대 타입에서 매체를 추론하는 인라인 메서드입니다. `Form`이 타입 멤버이고 기대 타입이
++       이를 고정하므로 `Font in Web`이나 `Optional[Font in Web]`에서 동작합니다.
++       `Typeface of family is Typesettable in (? >: medium)`과 `Tactic[Font.Error]`가
++       필요합니다. 프로비전이 `Locus`를 지니면 페이스에 기록된 요청을 컴파일 타임에
++       검사하며, 런타임 검사는 그와 상관없이 실행됩니다. 기대 타입이 없는 곳에서는 `.of`를
++       씁니다.
++   entry .of   `Font.of[Web](face)`: 매체를 명시한 같은 짝짓기
++       페이스를 받는 `apply`를 가진 `.Of[medium]`을 반환하므로, 매체만 쓰면 되고 패밀리는
++       페이스에서 추론됩니다. Cataclysm의 `Web.font(face)`는 `Font.of[Web](face)`입니다.
++   entry .Of   `.of`가 반환하는 도우미로, 그 `apply`가 페이스를 받음
+
+% 1 1 0 0af5c9210c2d09dd1d95629e46ab13fb
+
+@ 0 14 0 16a55c120b9a73f40a6110c65d862239
++         `Font.of[medium]`은 `Of[medium]`이고, `Font.of[medium](face)`는 그 `apply`입니다. 두
++         절이 분리되어 있으므로 패밀리 없이 매체를 명시할 수 있습니다.
++     entry #apply   이름 붙인 매체 안에서, 페이스를 그 서체에 대해 스코프에 있는 프로비전과 짝지음
++   entry .paired   인라인 형태가 확장되는 런타임 짝짓기: 적용 범위 검사 후 폰트 생성
++       `Font.paired[family, medium](face)`는 `provision.coverage.complaint(face)`를 검사하고,
++       사유가 있으면 그 사유와 함께 `Font.Error`를 발생시키며, 없으면 `Font in medium`을
++       만듭니다. 인라인 `.apply`와 `.of`는 그 앞에 컴파일 타임 검사를 덧붙입니다. 정적
++       검사가 필요 없는 코드나, 요청이 타입에 들어 있지 않은 페이스를 가진 코드는 이것을
++       직접 호출할 수 있습니다.
++   entry .showable   폰트를 그 페이스로 표시: `Inter 700 italic`
++   entry .inspectable   폰트를 `Font(Face("Inter", Weight(700), Slant.Italic))`로 나타낸 디버그 표현
++   entry #face   페이스
++   entry #provision   매체에서 서체를 쓸 수 있게 하는 프로비전
++   entry #typeface   페이스의 서체
+
+@ 0 1 0 0cf5baab85f731440b64b372aa49e5a7
++ entry .internal   불투명 타입 `Glyph`, `Weight`, `Stretch`와 `Font(…)` 뒤의 매크로
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 4 0 086e18a9ada832a01cf705c32199716d
++       직접 쓰기 위한 것이 아닙니다. `Glyph`, `Weight`, `Stretch`는 여기서 컴패니언과 함께
++       불투명 타입으로 선언되어 `phoenicia` 패키지로 익스포트되며, 그 페이지는 그곳에
++       있습니다. 이 객체는 불투명 타입과 `Font` 매크로가 안정된 거처를 갖도록 존재합니다.
++   entry .Glyph   한 폰트의 글리프. `phoenicia.Glyph` 참고
+
+% 1 1 0 1d627a11a94314041be65e496f9e5129
+
+@ 0 3 0 14da46e639e336d4174ab61b53f0904b
++         불투명 타입 `Glyph`의 컴패니언으로, 그 타입과 함께 `phoenicia` 패키지로 익스포트됩니다.
++     entry .apply   `Glyph(font, id)`: 글리프 id를 그 폰트의 글리프로 감쌈
++   entry .Weight   1–1000 척도의 굵기. `phoenicia.Weight` 참고
+
+% 1 1 0 0ef8f8b9044d280e0bf5f1b0c09c9cc4
+
+@ 0 22 0 0b5ebd34e20d2eb2165fc00ac6091f2b
++         불투명 타입 `Weight`의 컴패니언으로, 그 타입과 함께 `phoenicia` 패키지로
++         익스포트됩니다.
++     entry .apply   정수로 만든 굵기, 1–1000으로 제한됨
++     entry .Thin   굵기 100
++     entry .ExtraLight   굵기 200
++     entry .Light   굵기 300
++     entry .Regular   굵기 400
++     entry .Medium   굵기 500
++     entry .Semibold   굵기 600
++     entry .Bold   굵기 700
++     entry .ExtraBold   굵기 800
++     entry .Black   굵기 900
++     entry .Range   양 끝을 포함하는 굵기 범위
++       entry #lower   범위에서 가장 가는 굵기
++       entry #upper   범위에서 가장 굵은 굵기
++       entry #contains   굵기가 범위 안에 있는지 여부
++     entry .showable   굵기를 그 숫자로 표시: `700`
++     entry .inspectable   굵기를 `Weight(700)`으로 나타낸 디버그 표현
++     entry .value   정수로 나타낸 굵기
++     entry .to   `lower to upper`: 두 굵기 사이의 양 끝을 포함하는 범위
++     entry .range   이 굵기 하나만의 범위
++   entry .Stretch   백분율로 나타낸 너비. `phoenicia.Stretch` 참고
+
+% 1 1 0 0428f2bee5250dd801e6371b89b5e1a5
+
+@ 0 3 0 1710d841929ea8b410f97e4d2dbec662
++         불투명 타입 `Stretch`의 컴패니언으로, 그 타입과 함께 `phoenicia` 패키지로
++         익스포트됩니다.
++     entry .apply   백분율로 만든 너비, 50–200으로 제한됨
+
+% 0 1 0 1dc6dc90d21fdf010aa6f9dc5f69d397
+
+% 0 1 0 08d469758f6dd4f91daffd39af248e4f
+
+% 0 1 0 0699a8c2c79ef89f0c27fd14b400230c
+
+% 0 1 0 080b3c0ef8d044b20869433ee9bca0cd
+
+% 0 1 0 147375e30489178d02b8d2e2cd24749d
+
+% 0 1 0 1f20daa655ed25b60a1ec7cecf62ff6f
+
+% 0 1 0 13b3369dc384fd1c1229c72b91260d22
+
+% 0 1 0 167d2d2478be0668074a24f23cee198b
+
+% 0 1 0 08cf05b3dc43292807e370548b988b71
+
+@ 0 17 0 1cd9f63e8eb7f66103b9ab3bcc973586
++     entry .widthClass   OS/2 너비 클래스 1부터 9가 가리키는 너비. 5이거나 알 수 없는 값이면 `Normal`
++     entry .Range   양 끝을 포함하는 너비 범위
++       entry #lower   범위에서 가장 좁은 너비
++       entry #upper   범위에서 가장 넓은 너비
++       entry #contains   너비가 범위 안에 있는지 여부
++     entry .showable   너비를 백분율로 표시: `100.0%`
++     entry .inspectable   너비를 `Stretch(100.0)`으로 나타낸 디버그 표현
++     entry .percentage   보통 너비에 대한 백분율로 나타낸 너비
++     entry .to   `lower to upper`: 두 너비 사이의 양 끝을 포함하는 범위
++     entry .range   이 너비 하나만의 범위
++   entry .id   폰트 안에서 글리프의 id. 0은 누락 글리프
++   entry .font   `Font(face)`와 `Font.of[medium](face)` 뒤의 매크로
++       프로비전의 타입에서 `Locus`를 읽습니다. 그것이 컴파일러의 클래스패스에 있는 리소스를
++       가리키는 문자열 리터럴이면, 폰트를 (경로마다 한 번) 읽고, 그 `Coverage`를 도출하고,
++       페이스의 `Weights`, `Slanting`, `Enabled` 타입 멤버를 그것과 대조하며, 거부할 때는
++       _phoenicia: the font at `path` cannot set this face: …_와 함께 중단합니다. 그런 다음
++       `Font.paired`로 확장됩니다.

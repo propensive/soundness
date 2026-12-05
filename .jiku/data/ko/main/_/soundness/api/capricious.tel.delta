@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 4 0 1d7594fab101ebd20c23499aee0c5825
++       `Random`은 `scala.util.Random`을 감쌉니다. 케이퍼빌리티(`caps.Unscoped`)이므로 여기서
++       뽑는 코드는 이를 캡처 집합에 가지며, `Findable`이므로 컨텍스트 값으로 닿습니다.
++       `stochastic`이나 `Seed#stochastic`이 스코프의 `Randomization`으로 만들거나,
++       `Random.global` 또는 `Random.secure`라는 이름으로 닿습니다.
+
+@ 0 14 0 0babfad4db5352d61a77beae373f1c1d
++   entry .global   스코프 없이 쓰기 위한, 시드 없는 공유 생성기 하나 위의 `Random`
++       각 호출은 `randomization.unseededRandomization`이 지연하여 만든 같은 프로세스 전역
++       생성기를 감싸므로, 여기서 뽑은 값은 결코 재현할 수 없습니다. 이것은
++       `arbitrary[Int]()(using Random.global)`처럼 쓰이는 곳에서 이름으로 지정됩니다. 요청하지
++       않으면 아무것도 여기서 뽑지 않습니다.
++   entry .secure   암호학적으로 안전한 공유 생성기 하나 위의 `Random`
++       `global`과 같되 `randomization.secureUnseededRandomization` 위에 있습니다. 세션
++       식별자처럼 추측하기 어려워야 하고 `Random`이 전달되지 않는 값의 원천입니다.
++   entry .apply   스코프의 `Randomization`에서 만든, 주어진 `Seed`로 시드를 준 새 `Random`
++       `Random(seed)`는 `seed`를 스코프에 둔 채 해석되는 컨텍스트의 `Randomization`으로
++       생성기를 초기화합니다. `seededRandomization` 아래에서 생성기는 `Seed#stochastic`에서처럼
++       `seed`에서 시작하며, 시드 없는 무작위화는 이를 무시합니다.
++   entry .Size   컨텍스트 값으로서의, 무작위 컬렉션이 가지는 요소의 수
+
+@ 0 2 0 0b661e39adf3ac5a18fdae69b6cf4c64
++       변형은 실패할 수 없는 인덱스로 고르므로, 열거형은 스코프에 오류 전략이 없어도 인스턴스를
++       파생합니다.

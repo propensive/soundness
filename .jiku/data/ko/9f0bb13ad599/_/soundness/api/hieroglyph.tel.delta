@@ -1,0 +1,138 @@
+jiku 2 language
+
+@ 0 6 0 18bde842eaafb6c2030a76a358be455a
++     콜레이션 타입을 제외한 모든 것이 `soundness` 우산 패키지로 내보내지며, 다섯 선택 패키지
++     `charsets`, `codepages`, `textSanitizers`, `textMetrics`, `communication`은 우산
++     패키지에 있는 같은 이름의 패키지와 합쳐집니다. `import soundness.*`는 given을 임포트하지
++     않으므로, 프로그램은 원하는 인코딩, 새니타이저, 측정 기준을 이름으로 지정합니다:
++     `import codepages.utf8Codepage`, `import textSanitizers.strictSanitizer`,
++     `import textMetrics.uniformMetric`.
+
+@ 0 23 0 1d873dff0e4308d807341aebad2d1951
++         `encoding`_. `textSanitizers.strictSanitizer`가 디코딩할 수 없는 첫 시퀀스에서,
++         `textSanitizers.accrueSanitizer`가 그런 시퀀스마다(디코딩은 계속하면서)
++         `Tactic[Charset.Error]`를 통해 발생시킵니다. 위치는 입력에서의 바이트 오프셋으로,
++         스트림을 디코딩할 때는 청크에 걸쳐 세며, 입력 끝에서 불완전하게 남은 시퀀스는 입력의
++         길이 위치에서 보고됩니다. 건너뛰는 새니타이저와 대체하는 새니타이저는 결코 이를
++         발생시키지 않습니다.
++     entry #position   디코딩할 수 없는 시퀀스의 바이트 오프셋
++     entry #encoding   그것을 디코딩하지 못한 인코딩
++   entry #encoding   이 문자셋이 디코딩하는 인코딩
++   entry #sanitizer   디코딩할 수 없는 각 바이트 시퀀스에서 조회하는 새니타이저
++       문자셋을 만들 때 스코프에 있던 `TextSanitizer`입니다. `charsets` given은 사용 위치에서
++       이를 가져오므로, 같은 `charsets.utf8Charset`이라도 거기서 어떤 새니타이저를
++       임포트했느냐에 따라 한 블록에서는 엄격하고 다른 블록에서는 관대합니다.
++   entry #Self   이 문자셋이 만들어 내는 것: `Text`
++   entry #Form   이 문자셋이 소비하는 것: `Data`
++   entry #decoded   바이트의 텍스트, 또는 바이트 스트림에서 얻은 텍스트 스트림
++       `decoded(bytes)`는 `Data` 전체를 하나의 `Text`로 디코딩합니다. `decoded(stream)`은
++       `Chain[Data]`를 받아 `Chain[Text]`를 주며, 버퍼 분량이 도착할 때마다 디코딩하고
++       불완전한 멀티바이트 시퀀스는 다음 청크로 넘기므로, 입력을 청크로 나눈 방식이 텍스트에
++       결코 영향을 주지 않습니다. 빈 청크는 출력에서 빠집니다. 둘 다 결함마다 `#sanitizer`를
++       조회하므로, `strictSanitizer`나 `accrueSanitizer` 아래에서는 그 전술을 통해
++       `Charset.Error`를 발생시킬 수 있습니다. 매개변수가 둘인 오버로드
++       `decoded(bytes, omit)`은 `decoded(bytes)`와 같습니다.
+
+@ 0 6 0 027a366880bc28e70fdf77d69d3c289f
++       인코딩이 표현할 수 없는 문자는 기본적으로 (인코딩의 대체 문자, ASCII라면 `?`로)
++       대체됩니다. `encodingSanitizers.strictEncodingSanitizer` 아래에서는 대신
++       `Codepage.Error`를 발생시킵니다. 코드페이지를 소환하는 곳의 스코프에 있는
++       `EncodingSanitizer`가 결정합니다. 스트림의 인코딩은 점진적이며 문자를 버퍼를
++       거쳐 단계적으로 처리하므로, 두 청크에 걸쳐 나뉜 서로게이트 쌍은 하나의 아스트랄 문자로
++       인코딩됩니다. 청크를 각각 따로 인코딩하면 이를 망가뜨렸을 것입니다.
+
+@ 0 20 0 0ccaf61ff7ef5bc905e5ba9b37da6bdb
++         오류 `↯/s.35.1`: _character `char` cannot be encoded with the encoding `encoding`_.
++         인코딩의 레퍼토리 밖에 있는 문자에 대한 오류 타입입니다. `Codepage#encoded`는
++         `encodingSanitizers.strictEncodingSanitizer` 아래에서 이를 발생시킵니다. 기본적으로
++         매핑할 수 없는 문자는 `String#getBytes`가 대체하듯이 대체됩니다.
++     entry #char   인코딩할 수 없었던 문자
++     entry #encoding   그것을 인코딩하지 못한 인코딩
++   entry #encoding   이 코드페이지가 인코딩에 쓰는 인코딩, 인코딩할 수 있음이 알려져 있음
++       `Encoding { type CanEncode = true }` 타입입니다.
++   entry #sanitizer   인코딩할 수 없는 각 문자에서 조회하는 `EncodingSanitizer`
++   entry #sanitized   다른 `EncodingSanitizer`를 쓰는 같은 코드페이지
++   entry #Self   이 코드페이지가 소비하는 것: `Text`
++   entry #Form   이 코드페이지가 만들어 내는 것: `Data`
++   entry #encoded   텍스트의 바이트, 또는 텍스트 스트림에서 얻은 바이트 스트림
++       `encoded(text)`는 해석된 문자셋으로 `String#getBytes`를 통해 `Text` 전체를 하나의
++       `Data`로 인코딩합니다. `encoded(stream)`은 `Chain[Text]`를 받아 `Chain[Data]`를
++       주며, 버퍼 분량씩 인코딩합니다. 두 반쪽이 서로 다른 청크에 놓인 서로게이트 쌍은
++       넘겨져 온전하게 인코딩되고, 상태가 있는 인코딩은 끝에서 한 번 플러시되며, 빈 청크는
++       출력에서 빠집니다. 잘못된 입력이나 매핑할 수 없는 입력은 대체되거나 코드페이지의
++       `EncodingSanitizer`에 보고되며, 엄격한 새니타이저는 이를 `Codepage.Error`로
++       발생시킵니다.
+
+@ 0 5 0 138fc8d8625833211edf37a0e1c0bbaf
++       바이트를 어떤 인코딩으로 읽을지는 스코프에 있는 `Charset` given이 결정하며, 이 선택은
++       결코 암시적이지 않습니다. `import soundness.*`는 이 가운데 아무것도 가져오지 않으므로
++       하나를 이름으로 임포트합니다. 각각은 사용 위치에서 스코프에 있는 `TextSanitizer`를
++       해석하므로, 같은 `utf8Charset`이라도 `strictSanitizer`를 임포트한 곳에서는 엄격하고
++       `skipSanitizer`를 임포트한 곳에서는 관대합니다.
+
+@ 0 9 0 1dda4ae744c35904149839a2db4da54c
++   entry .utf8Charset   UTF-8, 스코프의 새니타이저 사용
++   entry .utf16Charset   UTF-16, 바이트 순서 표시를 읽고 기본은 빅 엔디언, 스코프의 새니타이저 사용
++   entry .utf16LeCharset   UTF-16 리틀 엔디언, 스코프의 새니타이저 사용
++   entry .utf16BeCharset   UTF-16 빅 엔디언, 스코프의 새니타이저 사용
++   entry .asciiCharset   US-ASCII, 스코프의 새니타이저 사용
++       `0x7f`보다 큰 바이트는 결함이며, 새니타이저가 정하는 대로 처리됩니다.
++   entry .iso88591Charset   ISO-8859-1(Latin-1), 스코프의 새니타이저 사용
++       모든 바이트가 유효한 Latin-1 문자이므로 새니타이저는 결코 조회되지 않지만, 다른
++       문자셋과 마찬가지로 스코프에 하나가 있어야 합니다.
+
+@ 0 5 0 0c97b3626f1d4e1c1543be1670b76195
++   entry .utf16Codepage   UTF-16, 바이트 순서 표시와 함께 빅 엔디언으로 씀
++   entry .utf16LeCodepage   UTF-16 리틀 엔디언, 바이트 순서 표시 없음
++   entry .utf16BeCodepage   UTF-16 빅 엔디언, 바이트 순서 표시 없음
++   entry .asciiCodepage   US-ASCII, `0x7f`보다 큰 문자는 `?`로 씀
++   entry .iso88591Codepage   ISO-8859-1(Latin-1), `0xff`보다 큰 문자는 `?`로 씀
+
+@ 0 1 0 1bc692221253160f18d8f7ecab39c967
++ entry .encodingSanitizers   인코딩할 수 없는 문자에 대한 정책, 각각 이름으로 임포트하는 `EncodingSanitizer` given
+
+% 1 1 0 1ab2e89e538479b9199f81ef40088bc0
+
+@ 0 4 0 055f70e00e9156cf02611047e6f9478c
++       `Codepage`는 그 인코딩이 표현할 수 없는 문자마다, 자신이 소환된 곳의 스코프에 있는
++       `EncodingSanitizer`를 조회합니다. `TextSanitizer`와 달리 이것은 항상 하나가 있습니다.
++       `EncodingSanitizer`의 컴패니언에 있는 기본값은 조용히 대체하므로, 엄격하게 하려는
++       경우에만 여기서 임포트하면 됩니다.
+
+% 2 1 0 0d265841fd66f0660ee65995c72b9c46
+
+% 3 1 0 06005ff627f1186c053afedd24b76537
+
+% 4 1 0 03853ef122c99fb50c5e2b25bfa3e36b
+
+% 0 1 0 0c7b755c69ee0d141ba010d0da8a937c
+
+% 0 1 0 0e6e5d8e1e031ce3087b20699ab0bd3f
+
+% 1 1 0 0c530ade344c65d91c67e27daf40aeaf
+
+% 0 1 0 0baccc87ced1e1611112b9893061fec9
+
+% 1 1 0 01ee8f0601beefb10a5954e97f18f3c5
+
+@ 0 2 0 18d3d243c215bd8109ed481526b17f43
++   entry .strictEncodingSanitizer   인코딩할 수 없는 문자는 `Codepage.Error`를 발생시킴, `Tactic[Codepage.Error]`가 필요함
++   entry .substituteEncodingSanitizer   인코딩할 수 없는 문자를 인코딩의 대체 문자로 씀: 기본값을 이름으로 지정한 것
+
+@ 0 1 0 068c32a217fbcc0805caabeb0770c513
++ entry .EncodingSanitizer   `Codepage`가 그 인코딩이 표현할 수 없는 문자로 하는 일
+
+% 1 1 0 0eb394207208d7b719dec6109c4e1d5d
+
+@ 0 5 0 19d8ad7719c3f5bd16cde99f8119495b
++       `TextSanitizer`의 인코딩 쪽 짝입니다. 코드페이지는 인코딩할 수 없는 문자마다
++       `#unmappable`을 호출하며, 그것이 반환하면 그 문자 자리에 인코딩의 대체 문자를 씁니다.
++       `#substitutes`가 `true`인 인스턴스는 결코 호출되지 않고, 대체는 JDK의 인코더에
++       맡겨집니다. 기본값이 택하는 빠른 경로가 이것입니다.
+
+% 0 1 0 14ea65ce9236353e0f565d84047c5f16
+
+@ 0 3 0 0f10f4f4f142417a1415e654ec1b327e
++   entry .substitute   기본값: 조용히 대체함
++   entry #substitutes   `#unmappable`을 호출하지 않고 인코딩할 수 없는 문자를 대체하는지 여부
++   entry #unmappable   인코딩할 수 없는 각 문자와 인코딩으로 호출됨

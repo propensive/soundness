@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 0bd68cccd3db70ec076ff701f9950f8a
++ fume은 probably 프레임워크 위의 프런트엔드이자 러너이며, probably는 여전히 라이브러리로
++ 남습니다. 툴체인 전체가 표준으로 삼는 설정 언어인 TEL은 명세되고 구현되어 있으며, stratiform이
++ 그 참조 구현입니다. 이 트랙 전체의 부트스트랩 시험은 Soundness를 fury로 빌드할 수 있고, 그
++ 결과가 Mill 빌드와 증명이 동일한 것입니다.

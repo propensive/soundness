@@ -1,0 +1,191 @@
+jiku 2 language
+
+@ 0 5 0 026fa92e298c3a1b17e99e70ea9be0f6
++         파서는 버전에 관대하고, `Host` 헤더에 엄격하며(없거나 유효하지 않으면
++         `Http.Request.Error`가 일어남), 한도가 있습니다. 요청 줄은 8 KiB를, 헤더 블록은
++         64 KiB를 넘을 수 없으므로 적대적인 클라이언트가 서버를 끝없이 읽게 만들 수 없습니다.
++         요청은 로깅을 위해 한 줄 요약(메서드, 호스트, 경로, 헤더, 본문 견본)으로 `Showable`입니다.
+
+@ 0 9 0 0af0f619ab482a36100fa94d3ca0ddd5
++     entry .showable   로그를 위한 요청의 한 줄 요약: 콘텐츠 타입, 메서드, 쿼리, 호스트, 경로, 본문 견본, 헤더
++     entry .serialize   HTTP/1.1 전송 바이트로 나타낸 요청: 요청 줄, `Host`, 프레이밍, 헤더, 본문
++         메시지 전체를 담은 새 `Stream[Data] over Credit`으로, 소켓에 직접 쓰는 전송 계층을 위한
++         것입니다(도메인 소켓 클라이언트는 이를 `requestTransmissible`로 감쌈). 본문은 한 번에
++         한 블록씩 살펴봅니다. 첫 블록 안에서 끝나는 본문은 `Content-Length`로 프레이밍되고, 그보다
++         긴 것은 `Transfer-Encoding: chunked`로 스트리밍됩니다. `Buffering`(블록 크기를 위해)과
++         `Tactic[Truncation.Error]`가 필요합니다.
++     entry .Head   본문 앞의, 파싱된 요청 줄과 헤더 블록
+
+@ 0 31 0 0518fccabba17baa02d3a1b08c5f8d9e
++           `Http.Request.Head(method, version, host, target, headers)`: `.parseHead`가 반환하는
++           것으로, 본문을 직접 프레이밍하는 서버를 위한 것입니다.
++       entry #method   요청 메서드
++       entry #version   프로토콜 버전
++       entry #host   파싱된 `Host` 헤더
++       entry #target   쓰인 그대로의 요청 대상, 경로와 쿼리
++       entry #headers   순서대로의 헤더 필드
++     entry .parseHead   커서에서 요청 줄과 헤더를 파싱하고, 커서를 본문에 남겨 둠
++         `Http.Request.parseHead(cursor, maxRequestLine = 8192, maxHeaders = 65536)`는
++         `METHOD SP target SP HTTP-version CRLF`와 헤더 블록을 읽고, 본문의 첫 바이트에서
++         그 너머를 읽지 않고 멈추므로, 본문 없는 `GET`이 서버가 응답하기 전에는 오지 않을
++         바이트를 기다리며 블록하지 않습니다. keep-alive된 연결에 걸쳐 커서 하나를 다루는
++         서버는 이를 `.fixedBody`나 `.chunkedBody`와 함께 써서 본문을 프레이밍합니다. 한도를
++         넘으면 `UriTooLong`이나 `HeadersTooLarge`로, `Host` 헤더가 없거나 유효하지 않으면
++         `Host`로, 줄 끝이 잘못되었으면 `Expectation`으로 `Http.Request.Error`를 일으킵니다.
++     entry .parse   바이트 스트림에서 파싱한 요청
++         두 가지 형태가 있습니다. `parse(stream: Chain[Data])`는 블록들의 지연 연쇄에서 읽고,
++         `parse(input: Stream[Data] over Credit)`는 풀 엔드포인트를 직접 소비합니다. 각각은
++         입력의 나머지를 빌려주는 스프링을 가진 `Flowing` 본문과 함께 요청을 반환하므로,
++         `request.body().memoize`가 본문을 읽습니다. `Tactic[Http.Request.Error]`가
++         필요합니다.
++     entry .fixedBody   커서에서 빌려준 정확히 `length`바이트의 본문으로, 그 뒤에도 커서는 열린 채로 남음
++         `Content-Length`로 프레이밍된 요청을 위한 것입니다. 스트림은 `length`바이트 뒤에 끝나고
++         그 너머는 결코 읽지 않으므로, keep-alive된 연결에서 커서를 다음 파이프라인 요청의
++         시작에 남겨 둡니다.
++     entry .chunkedBody   커서에서 디코딩한 `Transfer-Encoding: chunked` 본문
++         각 청크의 데이터를 내놓으며, 청크 확장과 트레일러는 건너뛰고, 종료하는 `0` 청크와 그
++         빈 줄 뒤에 커서를 남겨 둡니다. 관대합니다: 잘못된 길이나 중간에 끊긴 스트림은 본문을
++         끝냅니다.
++     entry .Error   요청을 파싱할 수 없을 때 일어남
+
+@ 0 3 0 00b4b6bf8cbcd7b418462251d20a4810
++           오류 `↯/s.103.2`: _could not parse HTTP request because `reason`_이며, `.parse`와
++           `.parseHead`가 일으킵니다. `367.1`부터 `367.5`까지 번호가 매겨진 사유는 `Reason`
++           아래 표에 있습니다.
++       entry .Reason   요청을 파싱할 수 없었던 이유
+
+@ 0 5 0 122f4aee2160130b0b108b32c433628b
++           column  케이스
++           column  코드
++           column  메시지
++           column  참고
++           row  `Expectation(expected, found)`  1  _`found` was found when `expected` was expected_  잘못된 줄 끝; 둘 다 `Char`
+
+@ 0 33 0 0609521b7376318b01d45525685eae0a
++       entry .communicable   각 사유를 메시지로 렌더링함
++       entry #reason   `Http.Request.Error.Reason`
++     entry #method   메서드
++     entry #version   프로토콜 버전
++     entry #host   `Host` 헤더에서 얻은, 요청이 향하는 호스트
++     entry #target   쓰인 그대로의 요청 대상: 경로와, 있으면 쿼리
++     entry #textHeaders   순서대로의 모든 헤더 필드, `Http.Header`로
++     entry #body   `Spring[Data]`로 나타낸 본문: 호출하면 새 스트림을 얻음
++         `request.body()`는 스트림을 발행합니다(`Tactic[Truncation.Error]`가 필요함). 파싱된
++         요청에서는 입력의 나머지를 빌려주므로, 한 번만 읽거나 `memoize`하십시오.
++     entry #request   핸들러의 컨텍스트 함수 수신자를 위한, 요청 그 자체
++     entry #path   `%`를 루트로 하는 `Path on Www`로 나타낸 대상의 경로
++         URL 경로 타입인 `Path on Www under %.type`으로 디코딩한 `location`이므로, 세그먼트를
++         `/` 패턴으로 매칭할 수 있습니다.
++     entry #on   출처가 주어졌을 때 요청의 전체 URL: `request.on(origin)`
++         `Origin["http"]`나 `Origin["https"]`에 대한 `Url[scheme](origin, target)`이며,
++         클라이언트가 `Http.Event.Send`에 기록하는 것입니다.
++     entry #query   URL과 폼으로 인코딩된 본문을 합친 쿼리 매개변수
++         대상의 `?…` 부분으로 된 `Query`에, `Content-Type`이 그렇다고 말하면
++         `application/x-www-form-urlencoded`로 디코딩한 본문을 더한 것입니다. 본문을 읽으려면
++         `Tactic[Truncation.Error]`가 필요하며, `Parameter`는 그 필드 하나를 읽습니다.
++     entry #location   쿼리를 뺀 대상: `/path?q=1`에서 `/path`
++     entry #headers   이름으로 헤더에 타입 있게 접근함: `request.headers.contentType`
++         동적 선택자입니다. `request.headers.accept`, `request.headers.cookie`,
++         `request.headers.contentLength`는 각각 그 필드 값들의 `List`이며, 그 이름의
++         `Directive`가 선언하는 타입(`MediaType`, `List[Cookie.Value]`, `Memory`)으로 그
++         `Decodable in Text`를 통해 디코딩됩니다. camelCase 이름은 kebab-case 필드 이름으로
++         바뀝니다.
++     entry #contentType   `MediaType`으로 나타낸 `Content-Type` 헤더, 또는 `Unset`
++     entry #textCookies   이름에서 값으로 가는 `Map`으로 나타낸 요청의 쿠키
++         `Cookie` 헤더에서 파싱됩니다. `Cookie#apply()`는 그중 하나를 그 타입으로 디코딩해
++         읽습니다.
++   entry .Backend   요청 하나를 보내고 그 응답을 반환하는 전송 계층
+
+@ 0 8 0 1577c68874fdba880f9b70aee1f8fb56
++         교체 가능한 전송 계층입니다. `Http.Backend`는 완전히 해석된 URL을 텍스트로 받고(그래서
++         JVM이 아닌 백엔드도 직접 파싱할 수 있음), 메서드, 헤더, 본문 스프링을 받아 응답을
++         반환합니다. 리다이렉트도 로깅도 다루지 않으며, 그것은 그 위의 `Http.Client`가 합니다.
++         백엔드는 플랫폼별이므로 항상 `httpBackends`에서 given을 이름으로 임포트해 고릅니다:
++         `javaNetHttp`(`java.net.http`, `telekinesis.jvm`에 있음), `soundnessHttp`(coaxial
++         소켓 위의 Soundness 자체 전송 코덱, `telekinesis.sockets`에 있으며 JVM과 Native),
++         또는 `wasiHttp`(`wasi:http`, `telekinesis.wasi`에 있음)입니다.
+
+@ 0 8 0 12da8d5833b64c650c30c432207fa1b8
++       컴패니언은 표준 헤더마다 지시자를 선언합니다. 타입 있는 것은 `accept`(`MediaType`,
++       또는 `List[MediaType]`), `authorization`(`Auth`), `contentType`(`MediaType`),
++       `contentLength`(`Memory`), `contentEncoding`(`Encoding`), `cookie`
++       (`List[Cookie.Value]`), `host`(`Host`), `maxForwards`(`Int`), `origin`(모든 URL
++       타입), `range`(`bytes=start-end`로 렌더링되는 `Interval`), `transferEncoding`
++       (`TransferEncoding`)이며, 다른 모든 표준 헤더는 `Text`를 받습니다. 컴패니언이 이름
++       짓지 않은 헤더를 이름으로 넘기려면 지역 given `given ("xRequestId" is
++       Directive of Text) = identity(_)`이 필요합니다.
+
+@ 0 73 0 0941d85f02c0a1920e8c79ddc68dce7c
++   entry #Self   리터럴 타입으로 나타낸 헤더의 이름: `"contentType"`
++   entry #encode   헤더 타입의 값을 필드의 텍스트로 렌더링함
++   entry #key   `Self`에서 얻은, 텍스트로 나타낸 헤더의 이름
++   entry .contentEncoding   `contentEncoding`: 이름으로 렌더링되는 `Encoding`
++   entry .accept   `accept`: `MediaType`
++   entry .accept2   `accept`: 쉼표로 이은 `List[MediaType]`
++   entry .authorization   `authorization`: `Auth`
++   entry .cacheControl   `cacheControl`: 텍스트
++   entry .connection   `connection`: 텍스트
++   entry .contentMd5   `contentMd5`: 텍스트
++   entry .contentType   `contentType`: 매개변수 없이 렌더링되는 `MediaType`
++   entry .contentLength   `contentLength`: 숫자로 렌더링되는 `Memory` 물리량
++   entry .cookie   `cookie`: `; `로 이은 `List[Cookie.Value]`
++   entry .date   `date`: 텍스트
++   entry .expect   `expect`: 텍스트
++   entry .forwarded   `forwarded`: 텍스트
++   entry .from   `from`: 텍스트
++   entry .host   `host`: `Host`
++   entry .http2Settings   `http2Settings`: 텍스트
++   entry .ifMatch   `ifMatch`: 텍스트
++   entry .ifModifiedSince   `ifModifiedSince`: 텍스트
++   entry .ifNoneMatch   `ifNoneMatch`: 텍스트
++   entry .ifRange   `ifRange`: 텍스트
++   entry .ifUnmodifiedSince   `ifUnmodifiedSince`: 텍스트
++   entry .maxForwards   `maxForwards`: `Int`
++   entry .origin   `origin`: `Abstractable across Urls to Text`인 모든 URL 타입
++   entry .pragma   `pragma`: 텍스트
++   entry .prefer   `prefer`: 텍스트
++   entry .proxyAuthorization   `proxyAuthorization`: 텍스트
++   entry .range   `range`: `bytes=start-end`로 렌더링되는 서수의 `Interval`
++   entry .referer   `referer`: 텍스트
++   entry .te   `te`: 텍스트
++   entry .trailer   `trailer`: 텍스트
++   entry .transferEncoding   `transferEncoding`: `TransferEncoding`
++   entry .userAgent   `userAgent`: 텍스트
++   entry .upgrade   `upgrade`: 텍스트
++   entry .via   `via`: 텍스트
++   entry .warning   `warning`: 텍스트
++   entry .acceptCharset   `acceptCharset`: 텍스트
++   entry .accessControlAllowOrigin   `accessControlAllowOrigin`: 텍스트
++   entry .accessControlAllowCredentials   `accessControlAllowCredentials`: 텍스트
++   entry .accessControlExposeHeaders   `accessControlExposeHeaders`: 텍스트
++   entry .accessControlMaxAge   `accessControlMaxAge`: 텍스트
++   entry .accessControlAllowMethods   `accessControlAllowMethods`: 텍스트
++   entry .accessControlAllowHeaders   `accessControlAllowHeaders`: 텍스트
++   entry .acceptPatch   `acceptPatch`: 텍스트
++   entry .acceptRanges   `acceptRanges`: 텍스트
++   entry .age   `age`: 텍스트
++   entry .allow   `allow`: 텍스트
++   entry .altSvc   `altSvc`: 텍스트
++   entry .contentDisposition   `contentDisposition`: 텍스트
++   entry .contentLanguage   `contentLanguage`: 텍스트
++   entry .contentLocation   `contentLocation`: 텍스트
++   entry .contentRange   `contentRange`: 텍스트
++   entry .deltaBase   `deltaBase`: 텍스트
++   entry .eTag   `eTag`: 텍스트
++   entry .expires   `expires`: 텍스트
++   entry .im   `im`: 텍스트
++   entry .lastModified   `lastModified`: 텍스트
++   entry .link   `link`: 텍스트
++   entry .location   `location`: 텍스트
++   entry .p3p   `p3p`: 텍스트
++   entry .preferenceApplied   `preferenceApplied`: 텍스트
++   entry .proxyAuthenticate   `proxyAuthenticate`: 텍스트
++   entry .publicKeyPins   `publicKeyPins`: 텍스트
++   entry .retryAfter   `retryAfter`: 텍스트
++   entry .server   `server`: 텍스트
++   entry .setCookie   `setCookie`: 텍스트
++   entry .strictTransportSecurity   `strictTransportSecurity`: 텍스트
++   entry .tk   `tk`: 텍스트
++   entry .vary   `vary`: 텍스트
++   entry .wwwAuthenticate   `wwwAuthenticate`: 텍스트
++   entry .xFrameOptions   `xFrameOptions`: 텍스트

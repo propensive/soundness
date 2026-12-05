@@ -1,0 +1,604 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1044e12e2eb9decb08cd3fcf95b33c50
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1bb4543327382652151d3b89d68af7c5
++ info   헤드리스 터미널 에뮬레이터: ANSI와 xterm 출력을 받아, 스타일이 입혀진 셀들로 된 살펴볼 수 있는 화면을 내놓음
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 02bf193bae568f891ea13af0b8ce5248
++     _Yossarian_은 창이 없는 터미널입니다. `Pty`는 프로그램이 터미널에 쓰는 텍스트, 즉 ANSI와
++     xterm 이스케이프 시퀀스가 섞인 문자들을 소비하고, 실제 터미널이 보여 줄 것을 계산합니다.
++     셀들의 격자로, 각 셀은 자소 하나와 그 `Style`, 그리고 하이퍼링크가 있다면 그것을 담으며,
++     여기에 커서, 창 제목, 스크롤 영역, 프로그램이 설정한 모드들이 더해집니다. 상태는 불변
++     값이므로, 테스트는 중간 상태를 보관하고 비교하며, 화면을 만든 바이트 스트림이 아니라
++     화면이 *보여 주는 것*에 대해 단언합니다.
+
+% 0 1 0 0797c6bf77c3030003eb6d7db95ad910
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 10c21ad4388cfb8b111cdf3bf32636d3
+
+% 0 1 0 1dcfc42e1c6428f8049bf84be374705e
+
+% 0 1 0 01b431052e46e24a125ea9d29c1502b2
+
+% 0 1 0 1fbe3f2d3b19a34819d74ca0cbf45441
+
+% 0 1 0 14adb7ebb05b90e51e3c099925544d34
+
+% 0 1 0 0399105a6b43ab81118bc9c3dbc31511
+
+% 0 1 0 1a33ee6b4a3bba2500aa229743c7c755
+
+@ 0 9 0 1a345da8105ba76400de1bcd18b2cc1e
++     에뮬레이터는 실제 프로그램과 셸이 쓰는 어휘를 구현합니다. 커서 주소 지정과 이동, 지우기,
++     문자와 줄의 삽입과 삭제, 스크롤 영역, 열여섯 색 팔레트와 256색 큐브와 24비트 색을 쓰는
++     `SGR` 스타일, 대체 화면, 커서 가시성, 포커스와 브래킷 붙여넣기 모드, 창 제목과 `OSC 8`
++     하이퍼링크, 그리고 프로그램이 요청할 수 있는 장치 보고입니다. 유니코드는 자소 클러스터
++     단위로 다룹니다. 넓은 문자는 두 셀을 차지하고, 결합 문자는 왼쪽 셀에 합쳐집니다. 화면에
++     보이는 것에 아무 영향을 주지 않는 시퀀스, 즉 키패드 모드, 문자 집합 지정, 키보드 프로토콜
++     협상, 셸 알림은 받아들이고 무시합니다. 에뮬레이터가 이해할 수 없는 시퀀스는 `Pty.Error`를
++     일으킵니다.
+
+@ 0 3 0 02c7d711869263550361b4452aac29d1
++     터미널에서 읽은 출력은 이스케이프 시퀀스 중간에서 끝날 수 있는 청크로 도착하므로, `Pty`는
++     불완전한 시퀀스를 보관했다가 다음 `consume`에서 이어 갑니다. 입력을 어떻게 나누든 화면은
++     같습니다.
+
+@ 0 3 0 173e7c497c536c001b306591a795cad6
++     스크롤백은 없습니다. 화면(또는 스크롤 영역)의 위로 스크롤되어 나간 줄은 사라지므로, 긴 출력
++     전체를 보아야 하는 테스트는 `Pty`를 그것을 담을 만큼 높게 만들어야 합니다.
+
+@ 0 4 0 1b57dc92f3b3333b1cdd4ef534b1cf27
++     이 라이브러리는 플랫폼 중립적인 소스 집합 하나, `yossarian.core`입니다. `Pty`, `Screen`,
++     `Style`은 `soundness` 우산 패키지로 내보내집니다. `Screen`과 `Style`은
++     `yossarian.internal`에 선언되어 있으며, 거기서 `Style`은 `Long` 위의 불투명 타입입니다. 셀
++     스타일만 다른 같은 `Screen` 버퍼가 ultimatum의 텍스트 사용자 인터페이스를 뒷받침합니다.
+
+% 0 1 0 140984f76c87478615fca0342abdea8a
+
+% 0 1 0 1378e08a59eda7ec03b30888512a70c0
+
+% 0 1 0 0ae3217db960d1780e0752ad98e566cf
+
+@ 0 1 0 0ef3682fd7050c400f6f64459661266d
++ entry .Pty   불변 값으로 나타낸 터미널의 상태: 화면, 커서, 모드, 대기 중인 응답
+
+% 1 1 0 02bf74caa7ad9f481697d1a5c13f5d19
+
+@ 0 4 0 12e970ea6e87832b02d176456eebd644
++       `Pty`는 셀 단위의 크기(너비, 그다음 높이)로 만들어지고, 텍스트와 이스케이프 시퀀스를
++       해석하여 새 터미널을 돌려주는 `#consume`으로 변환됩니다. 원래 것은 손대지 않습니다.
++       `#consume`은 쓰기 전에 화면을 복사하므로, 이전 상태들을 보관하고 비교할 수 있습니다.
+
+% 2 1 0 040b195f27a783ad17826de750978c52
+
+% 3 1 0 14a14899ff0a20251a2d8306d7e9f39f
+
+@ 0 1 0 077ba4401cff9f151f4bb67a3472c878
++         label 빈 터미널
+
+% 1 1 0 0b1ee9aa6f236c7f0f3990fcac86657f
+
+% 2 1 0 08d6612447080f5411280115e745897a
+
+% 3 1 0 10c52040836240ec040c49badc83fa6b
+
+% 5 1 0 063c60bbacc94d3106220e7851fac21b
+
+% 0 1 0 1a7aa7c6e3396f23145c08fa6bd5dd8a
+
+% 0 1 0 05820fda149c49fc0e006f04cf8b8f46
+
+% 1 1 0 099d5cf3a1c7536d0547c244833faebf
+
+@ 0 1 0 1e3321e6d39d1a67029027d674d33a9b
++         label 텍스트 조금, 그다음 캐리지 리턴과 줄 바꿈
+
+% 1 1 0 11b05ab037bcb99c1fcc8d9e46366bf2
+
+% 2 1 0 0d701e3530ed13891107b0827d37959b
+
+% 3 1 0 019d9fa8bb5f92801b88f70997df68d7
+
+% 5 1 0 0078f1abb839e437000165c8ac54b3b2
+
+% 0 1 0 1013711093c130e411806b0d8d9c8f9a
+
+% 0 1 0 050d2de724e2d3fb1ce57090707eeb78
+
+% 1 1 0 1a950d8af5666a1808ba90f1ea68ef2a
+
+@ 0 1 0 0688763eae542dd80c56b3a4f9291172
++         label 커서를 처음 위치로 보내고, h 위에 굵은 X를 씀
+
+% 1 1 0 095002c9e6eb7fa514db75bf6dc4851f
+
+% 2 1 0 0c22b9cadd76434016bf81efe7a92eef
+
+% 3 1 0 130922d7c2a4a4791676c6b5725a93b8
+
+% 5 1 0 024856d1336a1dfd136f158a1de2bdd4
+
+% 0 1 0 0012197edcef19c2054905081e0d1115
+
+% 0 1 0 0dd4a91ece0ee63b16aae76597816309
+
+% 0 1 0 16f4462a3e84423014eb2d78965facf5
+
+% 1 1 0 0070a85a5beed8b105f8033b7cc39542
+
+@ 0 1 0 0d123cf1990adeae0e18525aa4e95bd9
++         label 지워진 두 번째 줄
+
+% 1 1 0 1c4c245a0464433003e76185b31e2e65
+
+% 2 1 0 0bbd96b896e07ba01cb9128b8f27b294
+
+% 3 1 0 07420bb6920d746110b6f43cbdcd28c4
+
+% 5 1 0 1ce954fc7fb96e4c0169181f5d2eac3a
+
+% 0 1 0 00fd699ca4b0c6061beccf85be3b670c
+
+% 0 1 0 0edf4be63af912f90c4068dccf49085c
+
+% 0 1 0 0877af648357c3e703641d369f91589a
+
+% 1 1 0 1c2c9e88e3e6371a19a9ccd6855b53c7
+
+% 2 1 0 065a5ecac8ff4b680dc3f4085060dab0
+
+@ 0 4 0 01709c34e38ead24111d360ab12f9e14
++       줄 바꿈은 평소의 줄 바꿈 모드에 있는 터미널처럼, 커서를 아래로 옮길 뿐 아니라 첫 열로
++       되돌립니다. 오른쪽 가장자리를 넘어 쓰면 지연 방식으로 줄이 바뀝니다. 커서는 마지막 열에서
++       기다리고, 다음 출력 가능한 문자가 다음 줄의 시작으로 갑니다.
+
+@ 0 4 0 188961e399f0a0271f1deccf4f78f318
++       어떤 시퀀스는 터미널이 응답하게 만듭니다. 커서 위치 보고(`CSI 6 n`), 1차 및 2차 장치
++       속성이 그렇습니다. 응답은 `#output`에 놓이고 `#stream`으로 다시 읽히므로, 자신의 터미널에
++       질의하는 프로그램을 실제로 받게 될 응답에 맞추어 테스트할 수 있습니다.
+
+@ 0 1 0 10d4266b16da94a317b6c40d6e13b63d
++       프로그램이 화면 자체 너머로 설정한 모든 것은 `Pty.State`인 `#state`에 있습니다.
+
+% 1 1 0 06bce6adadecd04807ae6b67aa8375e0
+
+% 1 1 0 1cbcc75204aea3111bc4f36b96485776
+
+@ 0 10 0 1887c4e6dfb285b700c54751eb4d03d2
++   entry .apply   기본 스타일을 가진, 주어진 너비와 높이의 빈 터미널
++       `Pty(width, height)`는 모든 셀이 기본 `Style`(검정 바탕에 흰 글자이며, 둘
++       다 터미널의 기본값으로 표시됨)의 공백이고, 커서가 왼쪽 위에 있으며, 스크롤 영역이 화면
++       전체를 덮는 터미널을 만듭니다.
++   entry .stream   청크들의 지연 스트림을 소비하면서 터미널이 거치는 모든 상태
++       `Pty.stream(pty, chunks)`는 `Chain`의 각 `Text`를 차례로 지연 소비하며, 각각의 뒤에
++       터미널을 줍니다. 스트림으로 읽은 프로그램의 출력이 화면들의 스트림이 됩니다. 두 청크에
++       걸쳐 나뉜 이스케이프 시퀀스는 `Pty#consume`에서처럼 이어집니다. 각 청크를 소비하면서
++       `Pty.Error`를 일으킵니다.
++   entry .Error   이스케이프 시퀀스를 해석할 수 없을 때 일어남
+
+% 1 1 0 029f32e989a172561fedd3a0cc8c37e1
+
+@ 0 8 0 1c35111ade6d0e540886ffa134fe8116
++         오류 `↯/s.132.1`: _an ANSI escape code could not be handled because `reason`_이며, 여기서
++         사유는 `Pty.Error.Reason`입니다. `Pty#consume`(그리고 `Pty.stream`)이 인식하지 못하거나
++         매개변수가 유효하지 않은 이스케이프 시퀀스에 대해 일으키므로, 테스트는 실제 터미널이
++         조용히 망가뜨려 버리는 대신 프로그램이 깨진 시퀀스를 내보낸다는 것을 발견합니다. 대부분의
++         결함은 오류를 일으킨 뒤 처리를 계속하므로, 누적형 전략 아래에서는 입력의 나머지도 여전히
++         해석됩니다. 유효하지 않은 `SGR` 매개변수, 숫자가 아닌 매개변수, 범위를 벗어난 색 번호는
++         중단합니다.
++     entry .Reason   `Pty`가 해석할 수 없었던 이스케이프 시퀀스의 결함
+
+% 1 1 0 19e149f83631454b048381349ca3bcd7
+
+@ 0 1 0 1b3fa9829eb6bccd111c77eb8c1db958
++           각 사유는 오류의 두 번째 코드인 자신의 번호를 가집니다.
+
+% 0 1 0 01eaeca5798d1a3b02d48ba44beec41c
+
+@ 0 6 0 01424927abee49c2140071fde56a4a96
++           column  경우
++           column  코드
++           column  메시지
++           column  비고
++           row  `BadSgrParameters(n)`  1  _`n` is not a valid SGR parameter sequence_  에뮬레이터가 모르는 매개변수: `n`은 `;`로 구분된 시퀀스 전체
++           row  `BadCsiParameter(n, command)`  2  _`n` is not a valid CSI parameter for the `command` command_  `ED`나 `EL` 같은 명령에 대해 범위를 벗어남
+
+% 0 1 0 00367a5c48c59fd51c00cf56323fc318
+
+@ 0 5 0 1ef1f2dc4508fa3b19cbddc29f1fa7fe
++           row  `BadColor(n)`  4  _`n` is not a valid color number_  0부터 255 밖의 256색 인덱스
++           row  `BadOscParameter(parameter)`  5  _`parameter` is not a recognized OSC parameter_  제목도, 하이퍼링크도, 무시되는 셸 알림도 아님
++           row  `BadCsiCommand(param, char)`  6  _`char` (with parameter `param`) is not a valid CSI command_  에뮬레이터가 구현하지 않는 마지막 문자
++           row  `BadCsiEscape(char)`  7  _`char` is not valid in a CSI escape sequence_  제어 시퀀스 안에 나올 수 없는 바이트
++           row  `BadFeEscape(char)`  8  _`char` is not a valid Fe escape_  알려진 어떤 시퀀스도 시작하지 않는 문자가 뒤따르는 `ESC`
+
+% 0 1 0 1325124b3afc2ca70063c3f620bd5dcc
+
+@ 0 4 0 0aaf898f66ea89ed05e1d6e496810f48
++       entry .communicable   각 사유를 _x is not a valid Fe escape_ 같은 메시지로 렌더링함
++       entry #number   사유의 번호로, 오류 코드의 두 번째 부분
++     entry #reason   결함을 지목하는 `Pty.Error.Reason`
++   entry .State   터미널이 화면 외에 담는 모든 것: 커서, 저장된 상태, 모드, 제목
+
+% 1 1 0 03df3ebe1c673ecb0303a03f255428f1
+
+@ 0 4 0 15f72d68e071b7291f6f558b16e7101c
++         `Pty#consume`이 화면과 함께 갱신하는, 터미널 설정의 case 클래스입니다. 위치는 화면을 행
++         단위로 읽은 `Ordinal` 셀 인덱스이므로, 너비가 `w`셀인 터미널의 열 `x`, 행 `y`에 대한
++         `cursor`는 `y*w + x`입니다. 스크롤 영역의 경계는 행 서수입니다.
+
+% 2 1 0 108a881af57622391ba2503149479f13
+
+% 3 1 0 048a58373f6657220cd1501c09f03fed
+
+% 4 1 0 16ab275da436986f01d82eb6a5b6c103
+
+% 6 1 0 1a37dc04878a96a60333371358465e13
+
+% 0 1 0 104008882517ee4511364a4ea72c03d6
+
+% 0 1 0 0658854e4fa3d264173e3945ceb8b8d8
+
+% 0 1 0 0a52aab63b8213b603367772bf4920fb
+
+% 0 1 0 09a050c4effdfb38136e579e9b042d64
+
+% 1 1 0 1d68d20075ee2aa118fc4c7626182f1b
+
+@ 0 42 0 07ce7c179458221d0a319096ccd74ba6
++         새 터미널의 상태는 커서가 `Prim`에 있고, 기본 `Style`이며, 포커스가 켜져 있고, 모든
++         모드가 꺼져 있습니다. `Pty.apply`는 `scrollBottom`을 마지막 행으로 설정합니다.
++     entry #cursor               화면을 행 단위로 읽은 셀 인덱스로 나타낸 커서의 위치
++     entry #savedCursor          `CSI s`나 `ESC 7`로 저장되고, `CSI u`나 `ESC 8`로 복원되는 위치
++     entry #savedStyle           `ESC 7`(`DECSC`)로 커서와 함께 저장되고, `ESC 8`로 복원되는 스타일
++     entry #savedLink            `ESC 7`(`DECSC`)로 커서와 함께 저장되고, `ESC 8`로 복원되는 하이퍼링크
++     entry #style                `SGR` 시퀀스가 남긴 대로, 다음에 쓰는 문자가 가질 스타일
++     entry #focusDetectionMode   `CSI ? 1004 h`로, 프로그램이 포커스 변경을 알려 달라고 요청했는지 여부
++     entry #focus                `CSI I`와 `CSI O`로 마지막으로 설정된, 터미널에 포커스가 있는지 여부
++     entry #bracketedPasteMode   `CSI ? 2004 h`로, 브래킷 붙여넣기가 켜져 있는지 여부
++     entry #hideCursor           `CSI ? 25 l`(`DECTCEM`)로, 프로그램이 커서를 숨겼는지 여부
++     entry #title                `OSC 0`이나 `OSC 2`로 마지막으로 설정된 창 제목
++     entry #link                 `OSC 8`로 설정된, 다음에 쓰는 문자가 가질 하이퍼링크
++         열린 링크가 없으면 비어 있습니다. `OSC 8 ; ; url`은 링크를 열고, URL이 없는 `OSC 8`은
++         닫습니다. 링크가 열려 있는 동안 쓰인 모든 셀은 URL을 가지며, `Screen#link`로 읽습니다.
++     entry #scrollTop            `CSI r`(`DECSTBM`)로 설정된 스크롤 영역의 첫 행
++     entry #scrollBottom         `CSI r`(`DECSTBM`)로 설정된 스크롤 영역의 마지막 행
++     entry #pendingWrap          커서가 다음 문자에서 줄을 바꾸려고 마지막 열에서 기다리는지 여부
++     entry #mainScreen           대체 화면이 보이는 동안 따로 보관해 둔 주 화면, 또는 `Unset`
++         대체 화면에 들어가면(`CSI ? 1049 h`, `? 1047 h` 또는 `? 47 h`) 주 화면을 여기에 저장하고
++         표시를 비웁니다. 대체 화면을 떠나면 주 화면을 원래대로 복원합니다. 모드 1049는 커서도
++         `#mainCursor`에 저장하고 복원합니다.
++     entry #mainCursor           모드 1049로 대체 화면에 들어갈 때 저장된 주 화면의 커서
++     entry #pending              지난 입력의 끝에 있던 불완전한 이스케이프 시퀀스로, 다음에 이어짐
++         터미널에서 읽은 출력은 이스케이프 시퀀스 중간에서 끝날 수 있는 청크로 도착합니다.
++         `Pty#consume`은 끝나지 않은 부분을 여기에 보관했다가 다음 입력 앞에 붙이므로, 출력을
++         어떻게 나누든 화면은 같습니다.
++   entry #buffer   화면: 자소, 스타일, 하이퍼링크로 된 셀 단위의 `Screen[Style]`
++       셀은 `char`, `grapheme`, `style`, `link`로 읽으며, 각각 열과 행을 차례로 `Ordinal`로
++       받습니다. 화면 전체는 `render`로 읽습니다. 버퍼는 이 `Pty`와 공유하는 가변 `Screen`입니다.
++       읽기만 하고 `set`이나 `scroll`은 하지 마십시오. 그러면 그것을 담은 `Pty`도 바뀝니다.
++   entry #state    화면 너머의 터미널 설정: `Pty.State`
++   entry #output   터미널이 장치 질의에 대한 응답을 넣는 릴레이
++       커서 위치 보고(`CSI 6 n`)는 `ESC [ row ; column R`을, 1차 장치 속성 질의(`CSI c`)는
++       `ESC [ ? 1 ; 2 c`를, 2차 질의(`CSI > c`)는 `ESC [ > 0 ; 0 ; 0 c`를 넣습니다. 릴레이는 하나의
++       `Pty.apply`에서 유도된 모든 상태가 공유하므로, 지금까지 만든 모든 응답을 담습니다.
++       `#stream`으로 읽으며, 한꺼번에 전부 원하면 먼저 `stop()`합니다.
++   entry #stream   장치 질의에 대한 터미널의 응답들을 텍스트의 지연 스트림으로 나타냄
++       강제될 때 응답을 당겨 오는 `Chain[Text]`로서의 `#output`의 뷰입니다. 지금까지의 모든 응답을
++       읽으려면 먼저 릴레이를 멈추십시오. 그렇지 않으면 체인은 더 많은 응답을 기다립니다.
+
+% 2 1 0 0a9627c4d71f10231c44f3485535d971
+
+% 3 1 0 116c8861eda148371400e17e4a207a83
+
+% 4 1 0 042a47e5fcb3e29d1816bac04b9b7307
+
+% 6 1 0 0ed02eb77d868fc01c89fc84a12c87f6
+
+% 0 1 0 133f80053d32c87e16180e71218a534a
+
+% 0 1 0 12b37fe324dcb3b81c7c8e5b5bb9a1e5
+
+% 0 1 0 02547fcfdca56a430e97c95eb635b256
+
+% 1 1 0 1b8f698042a6a7291b0ec8aea648244c
+
+@ 0 11 0 0c01770181cdc93f04975d76a2a72c85
++   entry #title    프로그램이 `OSC 0`이나 `OSC 2`로 설정한 창 제목, 또는 빈 텍스트
++       프로그램들이 둘 다 쓰므로, 두 종결자, 즉 벨 문자와 문자열 종결자 `ESC \`를 모두
++       받아들입니다.
++   entry #cursor   화면을 행 단위로 읽은 셀 인덱스로 나타낸 커서의 위치
++       너비가 `w`셀인 터미널에서 열 `x`, 행 `y`의 커서는 `Ordinal`로서 `y*w + x`입니다.
++   entry #cursorVisible   커서가 보이는지 여부: `CSI ? 25 l` 뒤에는 false, `CSI ? 25 h` 뒤에는 다시 true
++   entry #consume   텍스트와 이스케이프 시퀀스를 해석하여 터미널의 다음 상태를 줌
++       `pty.consume(text)`는 커서 위치에 각 자소를 쓰고 각 이스케이프 시퀀스를 수행하여 새
++       `Pty`를 돌려줍니다. 수신자는 바뀌지 않습니다. 해석할 수 없는 시퀀스에 대해 오류를 일으킬
++       `Tactic[Pty.Error]`가 필요합니다.
+
+% 2 1 0 1d253e2c4eb2217f052abaa5cc281c47
+
+% 3 1 0 014a064733028a4010ddc6697da74144
+
+% 4 1 0 0860e65de1c6704602098370d2e14791
+
+% 6 1 0 180983073619fb1a01ca99ccee4e5956
+
+% 0 1 0 10262ef16adbefb518e1ed61abb81404
+
+% 0 1 0 1b1fdff82f5ac32e07ab654ae55cb5c7
+
+% 0 1 0 11580f37eed22f610064131fb9f70731
+
+% 0 1 0 02f57f974541d0180f8445af5e46a3b1
+
+% 1 1 0 1f8cd8a2d629458a05ead0b3fe327f38
+
+@ 0 5 0 0037a330176605e11a694aadce5e0546
++       제어 문자는 터미널에서처럼 동작합니다. 백스페이스는 지우지 않고 왼쪽으로 옮기고, 탭은 다음
++       8열 정지점으로 나아가며, 캐리지 리턴은 첫 열로 가고, 줄 바꿈과 폼 피드는 한 줄 아래로
++       옮기면서 영역의 맨 아래에서는 영역을 스크롤합니다. 다른 C0 제어 문자는 무시됩니다.
++       `ESC c`(`RIS`)는 터미널을 초기 상태로 재설정하므로, 한 `Pty` 값으로 새 시나리오를 시작할 수
++       있습니다.
+
+@ 0 1 0 0b7503f64657e29f11c4ec959193c727
++ entry .Screen   셀들의 격자로, 각 셀은 스타일과 하이퍼링크를 가진 자소이며, 셀 단위로 읽을 수 있음
+
+% 1 1 0 0fbddc860584195b18da99c44e0c75b2
+
+@ 0 6 0 1394f8fe65c1a66406a5b315af804a5d
++       `Screen[styling]`은 `Pty` 뒤의 버퍼(`Screen[Style]`로)이자 ultimatum의 텍스트 사용자
++       인터페이스 뒤의 버퍼(escapade의 스타일 워드와 함께)입니다. `Screen`은
++       `yossarian.internal`에 선언되어 여기로 내보내집니다. 각 셀은 자소 클러스터 하나를
++       담습니다. ASCII 문자, 결합 시퀀스, 이모지, 또는 넓은 문자의 앞쪽 절반이며, 넓은 문자의
++       뒤쪽 셀은 빈 자소를 담습니다(`isWideTrailing`). 셀은 열과 행 순으로 주소를 지정하며, 둘 다
++       `Ordinal`입니다.
+
+% 2 1 0 1f6901124fe8bbe61715aaca911aeb9b
+
+% 3 1 0 18a2101a98c18c0609fbd23d6923fbe6
+
+% 4 1 0 060b68c1198e96200f6e67b08087b9b4
+
+% 6 1 0 125badaa61e159870b19fb6318cb3c6f
+
+% 0 1 0 0f142b19a8ec70cf0823634085b5d1ba
+
+% 0 1 0 0e75efbcc67b578703f7905ab2963663
+
+% 0 1 0 0237bb7147ee0aa50cabece1c0d030ac
+
+% 0 1 0 1f7ced5efdbaa5d50291db4ea6da2dc2
+
+% 0 1 0 1c3d217be06730cf15e9995281f4ab66
+
+% 1 1 0 175099cfe0b1ccee010ac24fe81c8a57
+
+@ 0 2 0 05fcba9999ca0f391a0e885f5d3e98da
++       `Pty`와 달리 `Screen`은 가변입니다. `set`과 `scroll`은 이를 제자리에서 바꾸고, `copy`는
++       독립적인 사본을 만듭니다.
+
+% 1 1 0 10b1619b8f862f991e82103b3c7ccc65
+
+% 1 1 0 028a6347af47f6b50726212a5e10673f
+
+@ 0 1 0 109e5eb2d3eb3d0718073f37bf283a59
++ entry .Style   셀의 외모: 여덟 속성 플래그, 두 색, 그리고 각 색이 기본값인지 여부
+
+% 1 1 0 11259ea9084ebc7709dcf9e9e7add467
+
+@ 0 5 0 0c46cdfe19ce10cd14a9f7dfaa407fe2
++       `Style`은 `Long` 위의 불투명 타입으로, `yossarian.internal`에 선언되어 여기로 내보내지며
++       확장 메서드로 읽습니다. `bold`, `faint`, `italic`, `underline`, `blink`, `reverse`,
++       `conceal`, `strike`가 플래그이고, `foreground`와 `background`는 `Chroma`로 나타낸 색이며,
++       `defaultForeground`와 `defaultBackground`는 각 색이 출력이 고른 색이 아니라 터미널 자신의
++       기본값인지를 말합니다.
+
+@ 0 5 0 1118e44e001040c60b671a2485f66f19
++       이 구별은 렌더러에게 중요합니다. 새 셀, 그리고 `SGR 0`, `SGR 39`, `SGR 49` 뒤에 쓴 셀은
++       기본 색을 가집니다. 그 `Chroma`는 이 에뮬레이터가 그 색들을 보여 주는 방식(검정 바탕에 흰
++       글자)일 뿐이며, 자신의 테마로 화면을 그리는 렌더러는 자신의 색을 쓸 수 있습니다. 출력이
++       명시적으로 설정한 색은 기본 chroma와 같더라도 플래그를 지웁니다.
+
+% 2 1 0 053b9a6b81059775030faa6728bdab85
+
+% 3 1 0 1ab9dac2ec0b294a0789714ebd5a1188
+
+@ 0 1 0 1318e27c0cbbfe8109db60be28c36281
++         label 새 셀: 두 색 모두 기본값
+
+% 1 1 0 0c9151406871db7e0e49c98554709f5b
+
+% 2 1 0 1e89e4bc4370448011fce080b348bda0
+
+% 3 1 0 0463f923f01aa62c1cb487ef37108aed
+
+% 5 1 0 0c1f213a7e4bd17311eb14041744d803
+
+% 0 1 0 11eba432a40924ad02a28c9e93f3f642
+
+% 1 1 0 06cf806996ebd7ad0646275b2ec70ee7
+
+% 1 1 0 1d16dbde6b8075481a17f2c292553b35
+
+@ 0 1 0 117c7cca5be37dd309a1519ec609aefc
++         label SGR 31은 빨간 전경을 설정함: 배경만 여전히 기본값
+
+% 1 1 0 181f00514385caf604bbdc039767532a
+
+% 2 1 0 106db708a80f6d1e0fdd45efe83e5beb
+
+% 3 1 0 141bd16c021eeb1c08a481621be5c389
+
+% 5 1 0 08e84f9e80e58d8808550298e07659e3
+
+% 0 1 0 0bfec68f6e1db62b1b7996d464893edb
+
+% 0 1 0 10380c502a94fec40f2b56713a5c3abd
+
+% 0 1 0 0b31bbd480869f171bb821b4e00b9d49
+
+% 1 1 0 167d63b684299de616970d53f9aed742
+
+@ 0 1 0 030ec1c5a2c88c0301073cd3db07adb7
++         label SGR 39는 기본 전경을 복원함
+
+% 1 1 0 17fb5f69960dbbe7000063797f79b816
+
+% 2 1 0 0638e43e43d9c9260b39c00624ee8504
+
+% 3 1 0 0717692cd763bb311d653c6bd713df3d
+
+% 5 1 0 1d631178ea4dd9d20b4bf41c5f9e2b59
+
+% 0 1 0 1cbc0b3209ca5eaa09ee4e4d27e01810
+
+% 1 1 0 1b616dc1ed71598f092e1a10f1f830bb
+
+% 1 1 0 14a009634a3588bb1b451fee212e7e2f
+
+% 2 1 0 05b68d1eda152d7501ad753915abcce1
+
+@ 0 5 0 150194ef63fc7e19069ece57de37f2c6
++       `SGR 30`–`37`과 `40`–`47`은 열여섯 색 팔레트에서, `90`–`97`과 `100`–`107`은 그 밝은
++       절반에서, `38;5;n`과 `48;5;n`은 256색 팔레트(열여섯 색, 6×6×6 큐브, 24단계 회색 램프)에서
++       고르며, `38;2;r;g;b`와 `48;2;r;g;b`는 임의의 24비트 색을 고릅니다. 스타일 변경은
++       터미널에서처럼 이미 화면에 있는 셀이 아니라 그 뒤에 쓰는 셀에 영향을 줍니다.
+
+@ 0 2 0 01f8c27b291a52a01bf99b04cf1e0fe7
++       스타일의 디버그 표현은 간결하게 플래그들(꺼진 것은 이름 앞에 `!`가 붙음)과 두 색으로,
++       `[Bo !F !I … DF DB … …]`처럼 나타납니다.
+
+% 1 1 0 07df072df7e0d8090904a31398fa2067
+
+% 1 1 0 062afa7bcf7a9d77073fe2da263417e4
+
+@ 0 1 0 15acb4d4bc40c88b19a9252aa443208a
++ entry .internal   `Screen`과 `Style`의 선언, 그리고 스타일을 읽는 확장들
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 4 0 04358a69dc939fee09b0771df7921cda
++       접두사로 직접 쓰기 위한 것이 아닙니다. `Screen`과 `Style`은 여기서 `yossarian` 패키지로
++       내보내지며, 스타일 확장(`bold`, `foreground`, …)은 임포트 없이 모든 `Style`에 적용됩니다.
++   entry .Style   불투명한 `Long`으로 나타낸 셀의 외모: `yossarian.Style` 참고
+
+% 1 1 0 0f69ab3fb02d166a04bd825f1bb7e322
+
+@ 0 4 0 1c31a34935e14faa095036e94ca28108
++         불투명 타입 `Style = Long`입니다. `yossarian` 패키지 아래의 해당 페이지에 전체 설명이
++         있으며, 비트를 인코딩하고 디코딩하는 멤버들은 여기에 있습니다.
++     entry .apply   기본 스타일: 검정 바탕에 흰 글자이며, 두 색 모두 기본값으로 표시됨
++     entry .Bits   스타일의 24비트 색 필드 하나를 읽고 씀
+
+% 1 1 0 10cf5e8dd54e68b7035cd4693badcc1e
+
+@ 0 9 0 1ad9bcfe77725dc5188faaca2da9a064
++           색은 `Long`의 한 오프셋에서 24비트를 차지합니다. `Foreground`와 `Background`가 그 두
++           인스턴스입니다.
++       entry #apply    스타일의 필드에 저장된 색을 `Chroma`로 나타냄
++       entry #update   필드를 한 색으로 설정한 스타일의 사본: `Style.Foreground(style) = chroma`
++     entry .Foreground   스타일의 전경색 필드
++     entry .Background   스타일의 배경색 필드
++     entry .chromaInspectable   스타일의 디버그 표현을 위해, `Chroma`를 패킹된 정수로 렌더링함
++     entry .inspectable   스타일을 그 플래그들과 색들로 렌더링함: `[Bo !F … DF DB fg bg]`
++     entry .Bit   스타일의 플래그 하나: 속성, 또는 색이 터미널의 기본값인지 여부
+
+% 1 1 0 0cd55a5cd81eda5a0e84592f0a4c1c2b
+
+@ 0 9 0 10a19b0981c95ee51facf2f5dad861b3
++           속성 플래그 `Bold`, `Faint`, `Italic`, `Strike`, `Blink`, `Underline`, `Conceal`,
++           `Reverse`, 그리고 `DefaultForeground`와 `DefaultBackground`입니다. 뒤의 둘은 색이
++           터미널의 기본값인 동안(재설정 시, 그리고 `SGR 39`나 `49` 뒤) 설정되며, 출력이 설정하는
++           어떤 색이든 이를 지웁니다. 플래그는 `Bit.Bold(style)`로 스타일을 읽고
++           `Bit.Bold(style) = true`로 씁니다.
++       entry #bit      스타일의 `Long` 안에서 플래그의 비트 위치
++       entry #apply    스타일에 플래그가 설정되어 있는지 여부
++       entry #update   플래그를 설정하거나 지운 스타일의 사본
++   entry .Screen   스타일이 입혀진 셀들의 격자: `yossarian.Screen` 참고
+
+% 1 1 0 0bfc62a1819f13660a01fea67a78d9f7
+
+@ 0 26 0 14379de4f99b7def18e4d0c8d9abbe85
++         각 셀이 담는 스타일에 대해 제네릭인 클래스 `Screen[styling]`입니다. `yossarian` 패키지
++         아래의 해당 페이지에 전체 설명이 있으며, 그 멤버들은 여기에 있습니다.
++     entry .apply   주어진 빈 스타일, 또는 기본 `Style`로 채운, 너비와 높이를 가진 빈 화면
++         `Screen(width, height, blank)`는 모든 셀을 스타일 `blank`의 공백으로 채우며, 이는
++         스크롤로 비워진 셀이 가지는 스타일이기도 합니다. 스타일 타입에 대한 `ClassTag`가
++         필요합니다. `Screen(width, height)`는 터미널 에뮬레이터의 화면으로, 기본 `Style`로 비운
++         `Screen[Style]`입니다.
++     entry #width     열의 수
++     entry #capacity  셀의 수: 너비 곱하기 높이
++     entry #height    행의 수
++     entry #offset    열과 행으로 지정한 셀의, 화면을 행 단위로 읽은 인덱스
++     entry #style     한 열과 행에 있는 셀의 스타일
++     entry #link      한 열과 행에 있는 셀의 하이퍼링크, 또는 없으면 빈 텍스트
++     entry #grapheme  한 열과 행에 있는 셀의 자소로, 넓은 자소의 뒤쪽 절반이면 비어 있음
++     entry #char      한 열과 행에 있는 셀의 첫 문자, 또는 넓은 자소의 뒤쪽 절반이면 공백
++         좁은 텍스트에 대해 단언할 때의 편의 기능입니다. 결합 시퀀스나 이모지를 담은 셀은 첫
++         `Char`만 주므로, 그런 경우에는 `#grapheme`을 씁니다.
++     entry #isWideTrailing   셀이 왼쪽 셀에 담긴 넓은 자소의 뒤쪽 절반인지 여부
++     entry #line      이 화면의 셀들을 공유하는, 한 행으로 나타낸 화면 전체
++     entry #render    행들을 줄 바꿈으로 이은 화면의 텍스트로, 넓은 자소는 한 번만 나타남
++         모든 행은 뒤쪽 공백까지 포함하여 전부 렌더링되므로, `hi`를 담은 10열짜리 행은 `hi`
++         뒤에 공백 여덟 개가 붙어 렌더링됩니다.
++     entry #find      화면에 텍스트가 처음 나타나는 셀들을 한 행짜리 화면으로 나타냄, 또는 `Unset`
++         화면을 한 줄로 읽어 검색하므로, 일치가 한 행의 끝에서 다음 행으로 이어질 수 있습니다.
++         결과는 일치한 셀들의 스타일과 링크의 사본을 담으므로, 테스트는 단어를 찾고 그것이 어떻게
++         그려졌는지 확인할 수 있습니다.
+
+% 2 1 0 180441d868421ec10add35d492733d58
+
+% 3 1 0 181a25e21cad5f3109fd0e45590edca2
+
+% 4 1 0 10a0bc6a2ca739df070349b96a0a06dd
+
+% 6 1 0 051696624edea30b08946a11dc5f49e5
+
+% 0 1 0 198e05741935908b15bb04a3bb4841d7
+
+% 0 1 0 1fa95221e0ca385f126e1d84ea63d9f6
+
+% 1 1 0 06ee1cc9b6a7d3581602446faa1e578e
+
+@ 0 28 0 14e87e15fe25692a19eb1a94a6be9f00
++     entry #styles    행 단위로 읽은, 모든 셀 스타일의 동결된 사본
++     entry #scroll    화면이나 영역의 행들을 몇 행 위로, 음수이면 아래로 옮김
++         `scroll(n)`은 화면 전체를, `scroll(n, top, bottom)`은 `top`부터 `bottom`까지(양끝 포함)의
++         행들을 스크롤합니다. 드러난 행들은 빈 셀로 채워집니다. 화면을 제자리에서 바꿉니다.
++         스크롤되어 나간 행은 버려집니다. 스크롤백은 없습니다.
++     entry #set       셀에 자소, 스타일, 하이퍼링크를 제자리에서 씀
++         열과 행, 또는 셀 인덱스로 주소를 지정합니다. 화면은 제자리에서 바뀝니다.
++     entry #copy      화면의 독립적인 사본으로, 이후 어느 쪽에 쓰든 다른 쪽에 영향을 주지 않음
++   entry .bold                스타일이 굵은지 여부: `SGR 1`로 설정되고 `SGR 21`이나 `22`로 지워짐
++   entry .italic              스타일이 기울임인지 여부: `SGR 3`으로 설정되고 `SGR 23`으로 지워짐
++   entry .blink               스타일이 깜박이는지 여부: `SGR 5`로 설정되고 `SGR 25`로 지워짐
++   entry .faint               스타일이 흐린지 여부: `SGR 2`로 설정되고 `SGR 22`로 지워짐
++   entry .conceal             스타일이 감춰졌는지 여부: `SGR 8`로 설정되고 `SGR 28`로 지워짐
++   entry .strike              스타일에 취소선이 있는지 여부: `SGR 9`로 설정되고 `SGR 29`로 지워짐
++   entry .underline           스타일에 밑줄이 있는지 여부: `SGR 4`로 설정되고 `SGR 24`로 지워짐
++   entry .reverse             스타일이 색을 맞바꾸는지 여부: `SGR 7`로 설정되고 `SGR 27`로 지워짐
++   entry .foreground          `Chroma`로 나타낸 스타일의 전경색
++       `defaultForeground`가 참이면, 이는 이 에뮬레이터가 터미널의 기본값으로 보여 주는 색(흰색)일
++       뿐이며, 렌더러는 자신의 색으로 바꿀 수 있습니다.
++   entry .background          `Chroma`로 나타낸 스타일의 배경색
++       `defaultBackground`가 참이면, 이는 이 에뮬레이터가 터미널의 기본값으로 보여 주는 색(검정)일
++       뿐이며, 렌더러는 자신의 색으로 바꿀 수 있습니다.
++   entry .defaultForeground   스타일의 전경이 출력이 설정한 색이 아니라 터미널의 기본값인지 여부
++       새 셀과 `SGR 0`이나 `SGR 39` 뒤에는 참이고, 어떤 전경색이든 설정된 뒤에는 그 색이 기본값의
++       chroma와 같더라도 거짓입니다.
++   entry .defaultBackground   스타일의 배경이 출력이 설정한 색이 아니라 터미널의 기본값인지 여부
++       새 셀과 `SGR 0`이나 `SGR 49` 뒤에는 참이고, 어떤 배경색이든 설정된 뒤에는 그 색이 기본값의
++       chroma와 같더라도 거짓입니다.

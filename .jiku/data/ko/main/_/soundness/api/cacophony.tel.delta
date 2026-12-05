@@ -1,0 +1,30 @@
+jiku 2 language
+
+@ 0 16 0 059b923c79e45ab91838baacad07c9c9
++     entry #audible   기대한 형식, 또는 형식을 감지해야 했으면 `Unset`
++   entry #channels   채널 수: 모노는 1, 스테레오는 2
++   entry #bitsPerSample   각 샘플의 비트 깊이: 8, 16, 24, 32
++   entry #frames   프레임 수, 각 프레임은 채널마다 샘플 하나를 담음
++   entry #sampleRate   주파수로 나타낸 샘플링 레이트: `8000.0*Hertz`
++       `Quantity[Seconds[-1]]`이므로, 맨 숫자가 아니라 다른 물리량과 함께 산술에
++       참여합니다.
++   entry #duration   초 단위의 오디오 길이: 프레임 수를 샘플링 레이트로 나눈 값
++       `Quantity[Seconds[1]]`입니다.
++   entry #apply   채널과 프레임 위치의 샘플, 부호 있는 정수로
++       `audio(channel, frame)`은 형식의 바이트 순서와 부호 여부를 따라 바이트에서 샘플
++       하나를 디코딩하고 부호 확장하므로, 16비트 샘플은 −32768에서 32767 사이에 있습니다.
++       인덱스는 `#channels`와 `#frames`에 대해 검사하지 않습니다.
++   entry #to   다른 형식으로 다시 표현한 같은 오디오: `audio.to[Aiff]`
++       샘플은 복사되지 않고 공유되며, 채널 배치는 유지됩니다. 바뀌는 것은 `Form`뿐이며,
++       그에 따라 값이 읽히는 바이트와 값을 제공할 때의 미디어 타입이 바뀝니다.
+
+@ 0 3 0 05eca15e54a9e708152af602619e27a5
++         사용할 수 없거나 설정을 따를 수 없는 피드에서 녹음하면 `Feed.Error`가 발생합니다.
++         macOS에서는 JVM에 마이크 권한이 주어져 있어야 하며, 그렇지 않으면 `Feed.list`가
++         비어 있습니다.
+
+@ 0 4 0 0b1aa6ca1b9516d81143477a4f0f63f8
++ entry .Aiff   `Audio in Aiff`로 쓰는 AIFF 형식
++     동반 객체에 이름이 `AIFF`이고 미디어 타입이 `audio/x-aiff`인 `Audible` 인스턴스
++     `audibility`를 가진 봉인된 타입이며, `Aiff()`가 그것을 반환합니다. AIFF 파일은 빅
++     엔디언이며, `Audio#apply`는 샘플을 색인할 때 이를 따릅니다.

@@ -1,0 +1,1080 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1eb977bd9176e51c01b1d4c1ae38a604
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 11a1f33127b56fc40a4e716c248db2b6
++ info   타입이 있는 값으로서의 SVG 그림: 도형, 경로, 변환, 그레이디언트, 텍스트를 XML로 렌더링하고 XML에서 파싱함
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 8 0 139cda82622f6c3106cecf60a08c7537
++     _Savagery_는 문자열이 아니라 값으로 SVG를 만듭니다. SVG 문서는 작은 언어들로 가득한
++     XML입니다. 경로의 `d` 속성은 좌표 프로그램이고, `transform`은 함수 파이프라인이며, 색과
++     길이에는 저마다의 구문이 있습니다. 이것들을 이어 붙이는 프로그램은 그 모두를 한꺼번에
++     올바르게 해내야 합니다. 여기서 `Point`는 위치이고 `Delta`는 변위로, 둘은 서로 다른
++     타입이며 그 사이에 벡터 산술이 있습니다. 경로는 이름 붙은 단계로 자라나는
++     `Svg.Outline`이고, 변환은 도형의 좌표에 적용되는 것이 아니라 도형에 기록되는
++     `Transform` 값이며, 각각의 작은 언어는 그것을 이해하는 타입이 `in[Xml]`이나 `encode`로
++     렌더링합니다.
+
+% 2 1 0 16bc3be5b4c2e7841da63d2575d5e190
+
+% 3 1 0 15f8d0a1f9731c2d1a5acccc7072b1fa
+
+% 0 1 0 1c686a28dfb100921079df0c99d85f8d
+
+% 0 1 0 08107ec6440ecda9007dbc44947efd2b
+
+% 0 1 0 059802db1f735e3b051a6f2af34c4d19
+
+% 0 1 0 080a590087f11f1000f3e7c4749ad2dd
+
+% 0 1 0 190676681080aeda1bcff66d68a3b1e1
+
+% 0 1 0 008f28746f575087165d84a9d02e1d3c
+
+% 1 1 0 0f7081b128bb2c090ec3e0a9ff06d942
+
+@ 0 7 0 0a49b890227a0b311c9adfd820fce48a
++     도형은 `Svg.Rectangle`, `Svg.Ellipse`(그리고 이것을 만드는 `Circle`), `Svg.Outline`,
++     `Svg.Polyline`, `Svg.Lettering`, `Svg.Group`이며, 모두 `Svg.Figure`입니다. 각 도형은
++     `id`(`Svg.Id`), 타입이 있는 CSS `style`, `transforms` 목록을 가질 수 있습니다.
++     `Svg.Lettering`의 `font`는 `Font in Web`이며, 이것은 프로비전이 스코프에 있는 서체에
++     대해서만 존재하므로, 텍스트를 담은 `Svg`는 그 서체를 쓸 수 있게 해 주는 `@font-face`도
++     함께 담습니다. 정의는 `Svg.Def`(`Stop`들로 이루어진 `Svg.LinearGradient`)이며, `Svg`는
++     정의와 도형을 크기, `unit`, `viewBox`와 함께 조립합니다.
+
+@ 0 7 0 09ea7095befaab251a665a5e41649487
++     파싱은 반대 방향으로 진행됩니다. `text.read[Svg]`와 `text.load[Svg]`(또는
++     `data.load[Svg]`)는 SVG 텍스트를 타입이 있는 도형으로 다시 읽으며, 루트가 `<svg>`가
++     아니거나, 경로 데이터, 색, 길이, viewBox의 형식이 잘못되었거나, 너비와 높이의 단위가
++     다르면 `Svg.Error`를 발생시킵니다. `XmlSchema`는 필요하지 않습니다. SVG의 어휘는 도형
++     타입들이 검증하므로, 그 아래의 XML은 자유 형식 스키마로 파싱됩니다. `construables`
++     패키지의 `svgConstruable`은 이름으로 임포트하는 given으로, `image/svg+xml` 미디어
++     타입으로부터 `Svg`를 생성할 수 있게 합니다.
+
+@ 0 6 0 10b9cd54309cf07f1c23deb66d28d43a
++     좌표는 SVG 속성에 쓰이는 대로 `Float`이며, 숫자 쌍은 점이 기대되는 곳에서 `Point`로 변환됩니다. 각도는 geodesy의 `Angle`입니다. 이 라이브러리는 하나의 소스 세트
++     `savagery.core`이며, xylophone(XML), cataclysm(CSS와 `Web` 글꼴), phoenicia,
++     mosquito(그 `Affine`을 다시 내보냄), geodesy의 각도, iridescence, cardinality에
++     의존합니다. `Segment`를 제외한 모든 것이 `soundness` 우산 패키지로 내보내지며,
++     `construables` 패키지는 우산 패키지 자체의 같은 이름 패키지와 합쳐집니다.
+
+% 0 1 0 12d688908203c235122f0674a400804e
+
+% 0 1 0 0defe88869fdcb2d1e0b3c32fe34ca7c
+
+% 0 1 0 18c475b5829eed8d1b35d12a1577cfd3
+
+% 0 1 0 016bbca3f65e579a1b3cd7a1a652c505
+
+% 0 1 0 05abc848eede2e6210a27a23a1a67945
+
+% 0 1 0 06f438cba935a186007c8c82e03e2a03
+
+@ 0 1 0 17f160d9938e2e3c08308554244361be
++ entry .Svg   `<svg>` 문서 요소: 크기, 정의, 도형을 XML로 쓰고 XML에서 읽음
+
+% 1 1 0 1af40528c22003a5081467253987170e
+
+% 0 1 0 015d964c3979e2dc004628f8259c7d41
+
+@ 0 7 0 1e14276758fd1b471b14f9c2ab805105
++       Unset)`. `#width`와 `#height`는 `#unit` 단위, 또는 그것이 설정되지 않았으면 사용자 단위로
++       나타낸 뷰포트의 크기입니다. `#viewBox`는 뷰포트가 보여 주는 사용자 공간의 사각형이며,
++       기본값은 원점에서 시작하는 뷰포트 자체의 크기입니다. `svg.in[Xml]`로 렌더링하면 요소는
++       `xmlns`, `viewBox`, `width`, `height` 속성을 가지며, 레터링이 언급하는 모든 서체에 대한
++       `@font-face` 규칙의 `<style>`과 이어서 각 정의를 담은 `<defs>`, 그리고 도형들을 담습니다.
++       `Svg` 자체에 변환이 있으면 도형들은 하나의 `<g transform="…">`로 감싸입니다.
+
+% 2 1 0 13a3ff6b81a3f3d41fceab047471e982
+
+% 3 1 0 129823ae0d2e4d8819a43928e32cf24c
+
+% 0 1 0 0f476bb1bed2e90903b60d2aac27f35e
+
+% 0 1 0 1b264a13c5dada11151154fe838e67de
+
+% 0 1 0 068379e10db15bf91c3d5426ff8ffe9d
+
+% 0 1 0 16710377d55bddf1085ab4a381cb0758
+
+% 1 1 0 1147034b5f4a1fb304b56798bb4ab09f
+
+@ 0 5 0 11905a252a159c480ba5280266e1fbc9
++       `Svg`는 `Documentary`이므로, `Document(svg, enc"UTF-8").show`는 XML 선언을 갖춘 독립된
++       `.svg` 파일입니다. 바탕이 XML이므로 HTML 페이지에 바로 삽입할 수도 있습니다. 파싱은
++       `text.read[Svg]`(요소 앞의 XML 선언과 주석을 받아들이고 버리는 `.aggregable` given),
++       `text.load[Svg]`(선언된 인코딩을 유지하는 `Document[Svg]`), 또는 바이트에서 읽는
++       `data.load[Svg]`입니다:
+
+% 2 1 0 06a2c4172fb5c1cf0d258bb70c4cb3aa
+
+% 3 1 0 165a1f4bc1f603e00013328021be8f0e
+
+% 0 1 0 12a618ab3fc8ab800817fdfca2fcb19c
+
+% 0 1 0 07b35e60826b05000eccca9b33f254a6
+
+% 0 1 0 0071ca290fc5137400722aab45d47eb0
+
+% 0 1 0 030f7b512294885c10d1fb5eff914848
+
+% 0 1 0 1805779925b8ab4809d6380947af3492
+
+% 1 1 0 082fd5dd347592110b20da35811aa891
+
+@ 0 5 0 1303f05152900786154322460f9bb0a5
++       `<g>`는 `Group`으로, `<polyline>`과 `<polygon>`은 `Polyline`으로, `<text>`는
++       `Lettering`으로, `<circle>`과 `<ellipse>`는 `Ellipse`로, `<path>`는 `Outline`으로,
++       `<defs>` 안의 `<linearGradient>`는 `LinearGradient`로 파싱됩니다. `id`, `transform`,
++       `style`은 모든 도형에서 읽으며, 알 수 없는 요소(예를 들어 `<image>`)나 속성은
++       건너뜁니다. 썼다가 다시 읽은 도형은 똑같이 렌더링됩니다.
+
+% 0 1 0 10125a1ff41506be05cb1eadd9796eb7
+
+% 0 1 0 06ae4d247472223e1d344d92b570d5a1
+
+% 0 1 0 11cfb34fc283d1f2117693bdbd374fb8
+
+% 0 1 0 119c813ed6e203f71e51c3357fd9821a
+
+@ 0 11 0 0ac15e7c634ac5311c7ae4e5dc13e74c
++   entry .encodable   정의와 도형을 담은 `<svg>` 요소, `svg.in[Xml]`로
++   entry .aggregable   `text.read[Svg]`: SVG 텍스트를 파싱하며, 요소 앞의 XML 선언은 버림
++       `Tactic[Parse.Error]`, `Tactic[Xml.Error]`, `Tactic[Svg.Error]`가 스코프에 있어야
++       합니다. XML은 `XmlSchema.Freeform`으로 파싱되므로 호출하는 쪽은 스키마를 주지 않습니다.
++   entry .loadable   `text.load[Svg]`: 메타데이터가 선언된 인코딩인 `Document[Svg]`
++       같은 세 전술이 필요합니다. 선언된 인코딩이 없으면 기본값은 UTF-8입니다.
++   entry .loadableData   `data.load[Svg]`: 바이트에서 파싱한 `Document[Svg]`
++       세 전술과 `Buffering`이 스코프에 있어야 합니다.
++   entry .showable   독립된 파일로서의 `Document[Svg]`: XML 선언, 그다음 요소
++       `Document(Svg(10, 10), enc"UTF-8").show`는 `<?xml version="1.0" encoding="UTF-8"?>`로
++       시작합니다.
++   entry .Error   SVG 텍스트를 `Svg`로 읽을 수 없을 때 발생함
+
+% 1 1 0 0ec5f00454840b261e6ca1f2a2c3abe2
+
+@ 0 4 0 14f0872777a2592a187a78253afb4094
++         오류 `↯/s.130.1`: _the SVG could not be parsed because `reason`_이며, 사유 자체의 번호가
++         하위 번호가 됩니다. `read[Svg]`와 `load[Svg]`가 `Tactic[Svg.Error]`를 통해
++         발생시킵니다. 올바른 형식이 아닌 XML은 그 아래의 파서에서 먼저 `Xml.Error`를
++         발생시킵니다.
+
+% 2 1 0 06c8803f0ecd8b3408cecf0884d6959d
+
+% 3 1 0 1208642a4d2069210140916f5b0fc6a2
+
+% 0 1 0 007d86684f8769fe09636d5f556d8a87
+
+% 0 1 0 125026af6512d63601ea36ca5f253e8e
+
+% 1 1 0 064ab119bb9a57891307e525cc56e6f8
+
+@ 0 1 0 08a50e0991d78cc60fcc899291700517
++     entry .Reason   SVG를 읽을 수 없었던 이유, 각각 번호가 있음
+
+% 0 1 0 1682596b9e5a64c91ea7da6dc8713ea7
+
+@ 0 8 0 155e0e6531bd609d0dcf6e3f39c4eec5
++         column  케이스
++         column  코드
++         column  메시지
++         column  비고
++         row  `NotAnSvg(label)`  1  _the root element was `<label>` instead of `<svg>`_  조각의 노드들 가운데 `<svg>`가 없을 때도 해당함
++         row  `MalformedPathData(data)`  2  _the path data `data` could not be parsed_  알 수 없는 명령이 있거나, 숫자가 와야 할 곳에 숫자가 아닌 것이 있는 `d` 속성
++         row  `MalformedColor(color)`  3  _the color `color` could not be parsed_  `#rgb`, `#rrggbb`, `rgb(r, g, b)`, 또는 이름 붙은 색 red, green, blue, black, white, yellow, cyan, magenta 중 어느 것도 아닌 `stop-color`
++         row  `MalformedLength(length)`  4  _the length `length` is not a number with a unit_  루트의 `width` 또는 `height`. 단위는 선택 사항임
+
+% 0 1 0 11ed89446bd4a9aa0f1195b6febde579
+
+% 0 1 0 0b9cee0e9ec04403171762af71ee9d1f
+
+% 1 1 0 03a199cd019c36391d388508c20a3433
+
+@ 0 7 0 02b5b4143c47aeae124b23c4ca0081f3
++     entry .communicable   각 사유를 메시지로 표시함
++     entry #reason   `Svg.Error.Reason`
++   entry .Units   `<svg>` 요소의 `width`와 `height`가 갖는 단위: `Em`, `Ex`, `Px`, `In`, `Cm`, `Mm`, `Pt`, `Pc`, `Percent`
++       각 케이스의 `suffix`는 숫자 뒤에 쓰는 텍스트입니다: `mm`, `%`. `unit = Unset`인 `Svg`는
++       맨 숫자를 쓰며, SVG는 이를 사용자 단위로 읽습니다. `scala.Unit`을 가리게 될 `Unit`이
++       아니라 `Units`라는 이름을 붙였습니다.
++   entry .ViewBox   `viewBox` 속성: 뷰포트가 보여 주는 사용자 공간의 사각형
+
+% 1 1 0 14423505540e9e220a02330aaf3cb303
+
+@ 0 9 0 1d21e2fd3b97f0740b79aaaed44c3e6f
++         `ViewBox(x, y, width, height)`. viewBox가 없는 `Svg`는 원점에서 시작해 자신의 크기로
++         viewBox를 씁니다. 텍스트에서 읽은 viewBox는 유지되어 그대로 다시 쓰이므로, 드로잉
++         도구가 만든 `width="48.5mm" height="20mm" viewBox="0 0 48.5 20"`은 왕복 변환을 거쳐도
++         살아남습니다.
++     entry .showable   속성에 쓰는 대로, 공백으로 구분한 네 개의 숫자
++     entry #x   왼쪽 가장자리, 사용자 단위
++     entry #y   위쪽 가장자리
++     entry #width   보이는 너비
++     entry #height   보이는 높이
++   entry .Parser   `read[Svg]` 아래의 SVG 리더: `<svg>` 요소를 찾아 디코딩함
+
+% 1 1 0 0fae4aa6a61b536d0486f234181092ac
+
+@ 0 18 0 1560d61aa6cf6ecd185f0bb05fc63d6e
++         보통 직접 호출하지 않으며, `read[Svg]`와 `load[Svg]`가 이것을 거칩니다. 공개 메서드는
++         이미 파싱된 `Xml` 값을 받으므로, SVG가 더 큰 문서의 한 요소일 때 유용합니다. 경로
++         데이터는 대소문자 양쪽의 `M`, `L`, `H`, `V`, `C`, `Q`, `Z` 명령을 지원하며, 이동 뒤에는
++         암시적인 선이 따릅니다. 수평 전용이나 수직 전용의 절대 획은 없으므로 `H`와 `V`는
++         대소문자와 관계없이 상대 `Stroke.Draw`가 되며, 이는 절대 형태에 대해 정보 손실을
++         일으킵니다. 변환 목록은 `translate`, `scale`, `rotate`, `skewX`, `skewY`, `matrix`를
++         알아보고 알 수 없는 함수는 건너뜁니다. 인라인 `style`은 `name: value` 선언들로 나뉘며,
++         `points` 속성은 공백이나 쉼표로 구분된 쌍들을 받습니다.
++     entry .labelOf   요소의 레이블, 그 밖의 노드에서는 `<unknown>`
++     entry .findSvg   노드 목록 가운데 `<svg>` 요소, 없으면 `Svg.Error(NotAnSvg)`
++         `Tactic[Svg.Error]`가 필요합니다.
++     entry .rootElement   `Xml` 값의 `<svg>` 요소: 그 자신, 또는 조각의 노드들 가운데 있는 것
++         다른 레이블의 요소에 대해서는 `Svg.Error(NotAnSvg(label))`를 발생시킵니다.
++     entry .decodeSvg   `<svg>` 요소를 정의와 도형까지 디코딩한 `Svg`
++         잘못된 형식의 길이, 일치하지 않는 단위, 잘못된 형식의 viewBox, 잘못된 형식의 경로
++         데이터, 잘못된 형식의 그레이디언트 색에 대해 `Svg.Error`를 발생시킵니다.
++   entry .Id   텍스트와 구별되는 타입으로서의 요소 식별자
+
+% 1 1 0 13d39f2de2bb8e751f60f52a3c5d08b8
+
+@ 0 4 0 19aeeca7c61bf6ca1c04b12cb2a85e42
++         그레이디언트 참조, 애니메이션 대상, `<use>` 요소, 차트 리비전이 도형이나 정의를
++         가리키는 데 필요한 것입니다. `Svg.Id`는 바탕이 `Text`이지만 별개의 불투명 타입이므로,
++         식별자가 그것이 이름 붙이는 텍스트와 혼동되지 않습니다. `Svg.Id(t"logo")`로
++         디버그 표현됩니다.
+
+% 2 1 0 1b34be3dde99a09a08535b4094753241
+
+% 3 1 0 0b55d9b857185983024fd3f258fd4572
+
+% 0 1 0 046f9451295a592e17c561bd1e6b2e08
+
+% 0 1 0 14dba756a1b5722c00356965252503ff
+
+% 1 1 0 0f86a20352a7486414db43eec1ddbe3b
+
+@ 0 4 0 00c5b934a0f3f68f1753fae49069f584
++     entry .apply   `Svg.Id(text)`: 텍스트로부터 만든 식별자
++     entry .text   식별자의 텍스트, `id.text`로
++     entry .inspectable   식별자를 그 타입 이름과 함께 `Svg.Id(t"…")`로 표시함
++   entry .Def   `<defs>` 요소의 항목. `LinearGradient`가 유일한 종류
+
+% 1 1 0 04430ea67453d0ad177d4297f2dfdb28
+
+@ 0 4 0 1d60a408f839db3b00f9d860148932ec
++         봉인된 트레이트로, 그 하위 타입은 savagery 자체의 소스에 고정되어 있습니다. 정의는
++         도형의 스타일에서 그 `Svg.Id`로 참조됩니다.
++     entry .encodable   정의의 요소, `definition.in[Xml]`로
++   entry .LinearGradient   식별자와 타입이 있는 정지점을 가진 `<linearGradient>`
+
+% 1 1 0 087561e8bfb610fd1c4dbfc6fa303988
+
+@ 0 2 0 08186c19f9c54caf0ab1946715f6a510
++         `Svg.LinearGradient(id, stops*)`이며, 각 `Stop`은 `[0, 1]` 범위의 오프셋과 임의의
++         `Chromatic` 타입의 색입니다. 파싱된 그레이디언트의 정지점은 `Color in Srgb`입니다.
+
+% 2 1 0 0ae80f1a524a98df19ad5ac5a4e3b7a3
+
+% 3 1 0 0723bac5298d4d4704e3790c5b86ca38
+
+% 0 1 0 15f8a4db02ca848e16e52aed552d0fc0
+
+% 0 1 0 096f1522cce5f8331222955e3e431a5f
+
+% 1 1 0 0e9efcd945d4bf6c19eeebf1447fdf1b
+
+@ 0 12 0 0772ac678e6dbc361bcaa80ad731a45b
++     entry #id   도형의 `fill`이 참조하는 그레이디언트의 식별자
++     entry #stops   색 정지점들, 순서대로
++   entry #width   뷰포트의 너비, `#unit` 또는 사용자 단위
++   entry #height   뷰포트의 높이
++   entry #defs   정의들, `@font-face` 스타일 다음에 `<defs>` 안에 쓰임
++   entry #figures   도형들, 그리는 순서대로
++   entry #transforms   그림 전체에 적용되는 변환: 도형들이 그 변환을 가진 `<g>`로 감싸임
++       다른 모든 `Transformable`에서처럼 `translate`, `rotate`, `scale`, `skew`, `transform`
++       확장으로 추가합니다.
++   entry #unit   `#width`와 `#height`의 단위, 사용자 단위이면 `Unset`
++   entry #viewBox   보이는 사용자 공간의 사각형, 원점에서 시작하는 뷰포트 크기이면 `Unset`
++   entry #Metadata   `Document[Svg]`가 그림 외에 담는 것: 그 `Encoding`
+
+@ 0 1 0 0b94e382eee646aa02cfb801079e623b
++   entry .Figure   그릴 수 있는 모든 요소의 봉인된 루트: 사각형, 아웃라인, 타원, 그룹, 폴리라인, 레터링
+
+% 1 1 0 1d4ab37b6abd694504267b455d024ce9
+
+@ 0 5 0 0876925f265729dc0cc81f840104acb7
++         모든 도형은 컴패니언의 `.encodable`을 거쳐 `figure.in[Xml]`로 자신의 SVG 요소로
++         렌더링되고, 케이스 이름과 레이블이 붙은 필드로 디버그 표현되며, `id`, 인라인
++         `style`, `transforms` 목록을 가질 수 있습니다. 이것들은 있을 때만 `id`, `style`,
++         `transform` 속성으로 이 순서대로 쓰입니다. `Figure.fonts`는 도형 목록이 텍스트를
++         조판하는 글꼴들을 모으므로, `Svg`가 그 `@font-face` 규칙을 담을 수 있습니다.
+
+% 2 1 0 09ce2c815455a8ef0d6378c12d52cd6a
+
+% 3 1 0 117274e3264c3bc206405d595f07cede
+
+% 0 1 0 0ef5d9b241f3d2dc08402604c884c9c1
+
+% 0 1 0 09f52cc11c8467c10f3d885a12ab3805
+
+% 0 1 0 1c615494544990270908b9a3f3286f99
+
+% 0 1 0 0e7380bb61c5dac21fdc464961bfba74
+
+% 0 1 0 1879adaf78d9a69d1ebc137d5b0d88c6
+
+% 0 1 0 073a3effe2b438640f6f8a948f00c144
+
+% 1 1 0 1863e60bc649e70012988078d9c651a9
+
+@ 0 3 0 1cce422a46d8335f0dfdab8febfe6a12
++         변환은 모든 `Transformable` 도형에 대한 `translate`, `rotate`, `scale`, `skew`,
++         `transform` 확장으로 유창하게 추가되며, 각각 변환이 덧붙여진 새 도형을 반환합니다.
++         도형은 정의될 때의 기하를 그대로 유지합니다.
+
+% 0 1 0 1465dcb7c81c8ae608d7d4d35bdfc449
+
+% 0 1 0 06314687e9dd21a517880acefb632bd7
+
+% 0 1 0 07bb9dd8870b4db005e7df934f11e3dc
+
+% 0 1 0 1531472aec5b3b720a9be5499958e0cf
+
+% 0 1 0 1169c313788515680f37e547c9eea2ed
+
+% 0 1 0 1e56ead9fb2c0ea312ca2c881a73e864
+
+% 0 1 0 037937d755b665c51498128e49be195c
+
+@ 0 9 0 10931fa66134379d19a8702fd5d9acfb
++     entry .encodable   모든 하위 타입에 대한, 도형의 SVG 요소, `figure.in[Xml]`로
++         `Figure`로 상한이 정해져 있으므로 `Figure`뿐 아니라 `Rectangle`이나 `Outline`에도
++         적용됩니다.
++     entry .inspectable   도형을 케이스 이름과 레이블이 붙은 각 필드로 표시하며, 획과 변환을 읽을 수 있게 함
++         `Rectangle(position:Point(x:0.0F ╱ y:0.0F) ╱ width:10.0F ╱ …)`: XML과 달리 경로 연산이
++         하나의 `d` 속성으로 압축되지 않습니다.
++     entry .fonts   도형 목록이 텍스트를 조판하는 글꼴들, 그룹 포함
++     entry #fonts   이 도형이 텍스트를 조판하는 글꼴: `Lettering`의 글꼴, `Group`에 든 레터링들의 글꼴, 그 밖에는 없음
++   entry .Rectangle   `<rect>`: 위치, 너비, 높이
+
+% 1 1 0 1660e1fc5bc37172044d2dbc24b8877f
+
+@ 0 2 0 0bca65c379fcf7c81a5f3ff672412c38
++         `Rectangle(position, width, height, transforms = Nil, style = Unset, id = Unset)`.
++         위치는 왼쪽 위 모서리이며, 숫자 쌍은 `Point`로 변환됩니다.
+
+% 2 1 0 16850180d3a2ab250d3f27fcbbe1604c
+
+% 3 1 0 090e718cb724baf400f9c3e44cddcb72
+
+% 0 1 0 10db5ada497e5b760b43b2e7b968e40e
+
+% 0 1 0 0ce1c4316cccdc001f5d3c1d722dc7ec
+
+% 0 1 0 08484d37cd95b3db027b8585dceb7cc6
+
+% 0 1 0 0b3c242d28f8bd4a0f463ef526666205
+
+% 1 1 0 04eebde1120d541f1f8ef641b25645e6
+
+@ 0 1 0 05d0e62ac8d7e841198948e3dd2f120f
++         추출자 패턴은 여섯 필드를 모두 명시합니다: `case Rectangle(position, width, height,
+
+% 0 1 0 0ae798080ef43f1402405b00f7c186c5
+
+@ 0 7 0 081ca2445d4bb0130f7fd372d91f9a86
++     entry #position   왼쪽 위 모서리
++     entry #width   너비, 사용자 단위
++     entry #height   높이
++     entry #transforms   변환들, 순서대로 `transform` 속성으로 쓰임
++     entry #style   인라인 CSS, 또는 `Unset`
++     entry #id   식별자, 또는 `Unset`
++   entry .Outline   단계별로 만드는 `<path>`: 절대 단계에는 `To`가 붙고, 상대 단계에는 붙지 않음
+
+% 1 1 0 17a30151a4d40789058bf5233c946921
+
+@ 0 6 0 193dfd91ac4f722f0053be6bf1701dbf
++         `Outline(ops = Nil, style = Unset, id = Unset, transforms = Nil)`. `#ops`는
++         **마지막 것이 먼저** 오도록 보관되며(각 단계가 목록 앞에 붙습니다), `d` 속성으로는
++         순서대로 렌더링됩니다. 단계는 `Stroke`의 케이스들입니다. 이동, 선, 3차 또는 2차
++         곡선(부드럽게 이어지도록 첫 번째 제어점을 생략할 수도 있음), 호, 닫기가 있습니다.
++         유창한 메서드는 각각 하나씩 추가하며, 파이 차트가 그 호들에 대해 하듯이 `Stroke` 값을
++         직접 줄 수도 있습니다.
+
+% 0 1 0 0af85d2d4584af9d12bb8605bb68e43c
+
+% 1 1 0 158e85274d8cd94c0c04d4c98d8066a7
+
+@ 0 1 0 105003a32f7278cb035d2dd64bbfa908
++           label 빈 경로
+
+% 1 1 0 1e689bd73ee43be609f7decaef0d1fb0
+
+% 0 1 0 1da4e266630b5b2600e44cafef459048
+
+% 0 1 0 01a845dee6ab13ae1bea424918cceeb5
+
+% 1 1 0 1d9122ad018fabd915ca3a5ff21e06ef
+
+@ 0 1 0 1c0c42635e0f230a0b626af5a3257794
++           label 시작점으로 이동
+
+% 1 1 0 1ff0b9388fdcdf341e09b99c9adc4902
+
+% 0 1 0 091b24e04bc9acfa07b0c025ea083b90
+
+% 0 1 0 0f8084b0ba1099130e9e8fe4ee2dce75
+
+% 1 1 0 0f6db969547369881455bb0ac7c8f5dd
+
+@ 0 1 0 0049a8d68dc3c7d60664db9a7112211c
++           label 다른 점까지의 선
+
+% 1 1 0 1854c300f3a8cf5d1127346a049fecc0
+
+% 0 1 0 03e0a327e9da7ab213ff5de6450eff86
+
+% 0 1 0 1858603df920a6d80578e0c8ca677d25
+
+% 1 1 0 1fd95640572910df15de2b6c91fcbd2c
+
+@ 0 1 0 1cc3c2cbbede206c1cf01f6ab74ae88a
++           label 두 제어점을 가진 3차 곡선
+
+% 1 1 0 00668ba1f67b60731c7bd8a70363c80d
+
+% 0 1 0 11784179cc8f41451a87739d20a72f93
+
+% 0 1 0 1bf812d1fc1c39e61c26321408923659
+
+% 1 1 0 12b881568f4fe9cf08861c99505b9bb8
+
+@ 0 1 0 1d459c4f1cf7dc061b04ed8c9a192509
++           label Delta로 나타낸 상대 단계
+
+% 1 1 0 0821f775e6eddb2f0fda02e61073ecea
+
+% 0 1 0 0ab1fbf50eaeee1e029b1dd323b6b275
+
+% 0 1 0 11ff6739a524b1671927c3d77b907252
+
+% 1 1 0 09d4669147ff2bee0ae9c08d47692bdf
+
+@ 0 1 0 0ed66323eac7e724082346d6d4cd94d8
++           label 시작점으로 되돌아가 닫음
+
+% 1 1 0 09405ffd204edf61002fbd6e46f02db1
+
+% 0 1 0 11382bdc3b7112c611ba9110d884b696
+
+% 0 1 0 1a863cb2af09c9c40ff9fc4c0c10fe07
+
+% 0 1 0 06815e163f7fc80707491a0170cb6846
+
+% 1 1 0 15f916aeae550be3198d58aa0afe3867
+
+@ 0 4 0 12ce468c0b9736171742e8ae1c969da8
++         한 축을 따르는 상대 선은 `h` 또는 `v`로 쓰입니다. 방향 단계 `#lineUp`, `#lineDown`,
++         `#lineLeft`, `#lineRight`와 그 `move…` 쌍둥이는 각각 길이 하나를 받으며, `y`가
++         아래쪽으로 커지는 SVG의 축을 따릅니다. `lineUp(v)`는 `Delta(0, -v)`(`v` 단계)를 긋고,
++         `lineLeft(v)`는 `Delta(-v, 0)`(`h` 단계)을 긋습니다.
+
+% 0 1 0 1dfb5831bdb66a1f1b3c108952c9493e
+
+% 0 1 0 1e1a578846bb0f81055995106fcbd9c9
+
+% 0 1 0 025a632d3f3ae64a1abf37926b1f8e08
+
+@ 0 24 0 05bd8f5ab2e50a031474f6bd73b92d0b
++     entry #ops   경로 연산들, 가장 최근 것이 먼저
++     entry #style   인라인 CSS, 또는 `Unset`
++     entry #id   식별자, 또는 `Unset`
++     entry #transforms   변환들, `transform` 속성으로 쓰임
++     entry #moveTo   `M`: 절대 점으로 이동
++     entry #lineTo   `L`: 절대 점까지의 선
++     entry #move   `m`: `Delta`만큼 이동
++     entry #line   `l`, `h` 또는 `v`: `Delta`만큼의 선, 한 축을 따를 때는 `h` 또는 `v`로 쓰임
++     entry #curve   `c` 또는 `s`: 두 제어점을 모두 갖거나 두 번째 제어점만 갖는 상대 3차 곡선
++         `curve(ctrl1, ctrl2, point)`는 완전한 3차 곡선이고, `curve(ctrl2, point)`는 첫 번째
++         제어점을 반사해 이전 곡선에서 부드럽게 이어집니다.
++     entry #curveTo   `C` 또는 `S`: 두 제어점을 모두 갖거나 두 번째 제어점만 갖는 절대 3차 곡선
++     entry #quadCurve   `q` 또는 `t`: 제어점을 갖거나 부드럽게 이어지는 상대 2차 곡선
++     entry #quadCurveTo   `Q` 또는 `T`: 제어점을 갖거나 부드럽게 이어지는 절대 2차 곡선
++     entry #moveUp   `Move(Delta(0, -value))`로 쓰이는 상대 이동
++     entry #moveDown   `Move(Delta(0, value))`로 쓰이는 상대 이동
++     entry #moveLeft   `Move(Delta(-value, 0))`로 쓰이는 상대 이동
++     entry #moveRight   `Move(Delta(value, 0))`로 쓰이는 상대 이동
++     entry #lineUp   `Draw(Delta(0, -value))`로 쓰이고 `v -value`로 렌더링되는 상대 선
++     entry #lineDown   `Draw(Delta(0, value))`로 쓰이고 `v value`로 렌더링되는 상대 선
++     entry #lineLeft   `Draw(Delta(-value, 0))`로 쓰이고 `h -value`로 렌더링되는 상대 선
++     entry #lineRight   `Draw(Delta(value, 0))`로 쓰이고 `h value`로 렌더링되는 상대 선
++     entry #closed   `Z`: 현재 하위 경로를 시작점으로 되돌려 닫음
++   entry .Ellipse   `<ellipse>`, 또는 두 반지름이 같으면 `<circle>`
+
+% 1 1 0 10c808a32f58064b10342d2c73399624
+
+% 0 1 0 07ed1b52243c562605c5c4aa422c491b
+
+@ 0 3 0 1c874e85682b28af181bf0c3be3fda86
++         `angle`은 값에 보관되지만 아직 요소에 쓰이지 않습니다. 타원은 `cx`, `cy`, `rx`, `ry`로
++         렌더링됩니다(`#circle`이 참이면 `<circle>`로서 `r`로). `Circle`은 반지름이 같고 각도가
++         0인 타원을 만들며, 파싱된 `<circle>`도 `Ellipse`입니다.
+
+% 2 1 0 175672264599232809270886375b4313
+
+% 3 1 0 10fde6e842bc4e30190ddb4e7746c4d1
+
+% 0 1 0 1f283c166c9003a9011a47c33978fe80
+
+% 0 1 0 05d4da257891c8a4010a8099214df18f
+
+% 1 1 0 001acbe931eef65b0b5d58be333c44cd
+
+% 0 1 0 085b3b5b1c55a6511e7eaa55010df8b8
+
+@ 0 9 0 060d67a6c045665d0fbacb85f185753d
++     entry #center   중심
++     entry #xRadius   수평 반지름
++     entry #yRadius   수직 반지름
++     entry #angle   축의 회전, `Angle`. 요소에는 쓰이지 않음
++     entry #transforms   변환들, `transform` 속성으로 쓰임
++     entry #style   인라인 CSS, 또는 `Unset`
++     entry #id   식별자, 또는 `Unset`
++     entry #circle   두 반지름이 같아 요소가 `<circle>`인지 여부
++   entry .Group   `<g>`: 함께 움직이고, 스타일이 적용되고, 식별되는 도형들
+
+% 1 1 0 0378bbfa81493dc111c2d69960918e20
+
+@ 0 4 0 16fe0f4d1968c17012bd8c1ca52dfe31
++         `Group(figures, id = Unset, style = Unset, transforms = Nil)`. 차트의 축이나 그 계열
++         하나가 그룹이므로, 그 부분이 바뀌면 식별자로 그 부분 전체를 찾아 교체할 수 있습니다.
++         그룹의 `fonts`는 그 안에 있는 레터링들의 글꼴이므로, 텍스트가 아무리 깊이 중첩되어
++         있어도 `Svg`는 서체마다 하나의 `@font-face`를 담습니다.
+
+% 2 1 0 124adfa1ee2c3827181d338326f2d362
+
+% 3 1 0 16cd73cedf39c5ae09cea1a523750a1f
+
+% 0 1 0 14904f22ac23f3e01faa62295a70b870
+
+% 0 1 0 0916a8923a79a2d311a9a2c821ab484e
+
+% 0 1 0 0ce0da82d03b821714ddb2607b9141eb
+
+% 1 1 0 09fae7b3cd85b15d1c621b034acbb423
+
+@ 0 6 0 0b0480e805b844131d2ed483eec5f13c
++     entry #figures   도형들, 그리는 순서대로
++     entry #id   식별자, 또는 `Unset`
++     entry #style   인라인 CSS, 또는 `Unset`
++     entry #transforms   변환들, 그 안의 모든 도형에 적용됨
++     entry #fonts   그 안에 있는 모든 레터링의 글꼴, 재귀적으로
++   entry .Polyline   절대 점들을 지나는 `<polyline>`, 또는 닫혀 있으면 `<polygon>`
+
+% 1 1 0 0c4f4bca5ff6c10411bffda11c0ab927
+
+@ 0 4 0 0eb7ef05fe56f7180145354a4900ec7f
++         `Polyline(points, closed = false, id = Unset, style = Unset, transforms = Nil)`.
++         꼭짓점마다 경로 연산을 두지 않고 그린 꺾은선, 그 아래 영역, 또는 막대의 윤곽의
++         형태입니다. 그려진 선과 그 아래를 채운 영역은 플래그 하나만 다른 같은 도형입니다.
+
+% 2 1 0 0fcf2b45370085e110ba3be98d81992e
+
+% 3 1 0 06463abc4bd9cf9005d544abc749fe47
+
+% 0 1 0 1b940cdabc50ac571a1d9401c0ad780e
+
+% 0 1 0 1dcab334f7cdb6ab15a4ec0272b0b753
+
+% 0 1 0 091fabe6c0d27d3f122df07364d544d3
+
+% 0 1 0 0532ac1a8376d4ff07718b9d20094d57
+
+% 1 1 0 1fb3d4f0537c12de11a73acf5b60f24c
+
+@ 0 6 0 071ff754b36f7cd51d156f01a6bc6204
++     entry #points   꼭짓점들, 순서대로
++     entry #closed   마지막 점이 첫 점과 이어지는지 여부: `<polyline>`이 아니라 `<polygon>`
++     entry #id   식별자, 또는 `Unset`
++     entry #style   인라인 CSS, 또는 `Unset`
++     entry #transforms   변환들, `transform` 속성으로 쓰임
++   entry .Lettering   `<text>`: 한 위치에 놓이고 시작, 가운데, 끝 중 하나에 고정되는 문자들의 런
+
+% 1 1 0 1d8ebb267b934356068b5fa77bfbcd3a
+
+% 0 1 0 1412017480ff481e100b5e3ef298ab7d
+
+@ 0 5 0 05cefa34e130fc8f1a4c8bf99aeb6019
++         Unset, font = Unset, transforms = Nil)`. `Text`가 문자열 타입이므로, 그림 속에서의
++         역할을 따라 이름 붙였습니다. `#anchor`는 위치가 런의 시작, 가운데, 끝 중 어디인지를
++         말하고(`text-anchor`, `Start`이면 생략됨), `#baseline`은 글리프의 어느 선이 그 위치에
++         놓이는지를 말합니다(`dominant-baseline`, 설정되지 않으면 렌더러에 맡겨짐). 텍스트는
++         이스케이프됩니다: `a < b`는 `a &lt; b`로 렌더링됩니다.
+
+% 2 1 0 116e80c534a7c84a0014565676f547ad
+
+% 3 1 0 11dab317146828dd1840d8b758ee9161
+
+% 0 1 0 1fc0abf00997532503e7239263ecf14a
+
+% 0 1 0 01d7220d7f0fda1d1e4a0e18f8b1b3be
+
+% 1 1 0 152fc778c9ff6a720c5f9e1eb0ced78d
+
+@ 0 6 0 0eb0b47d435b79cf18707f518fe57fb9
++         `#font`는 `Font in Web`입니다. 페이스와 그 서체에 대한 프로비전을 짝지은 것으로, 그런
++         프로비전이 스코프에 있는 곳에서만 존재하므로, 프로비전이 없는 서체로는 SVG에 글자를 쓸
++         수 없습니다. 글꼴의 선언(`font-family`, `font-weight`, …)은 인라인 스타일에 합류하고,
++         `Svg`는 레터링이 언급하는 모든 서체에 대한 `@font-face` 규칙의 `<style>`을 정의 안에
++         씁니다. `Web.sansSerifFont` 같은 일반 계열은 아무것도 추가하지 않습니다.
+
+% 2 1 0 0aac0b06dd2a5cbe16f1d4cdd9b63a91
+
+% 3 1 0 172102b55709b7721821ab6c1f65e836
+
+% 0 1 0 020998cd3ec9f4781ef2dbe8f889db11
+
+% 0 1 0 1eae9e655630c3df1fc8c5c6173f2efd
+
+% 0 1 0 1b0408c6001ad5aa17177fb893424a4b
+
+% 0 1 0 0a7c319645667e1110c5172d112a4098
+
+% 1 1 0 0106ea91fb634b7b1f91f97935ade059
+
+@ 0 3 0 15fa461afe7622ca0be217e8e7d1ef16
++         `Font(face)`는 자신이 대입되는 `Optional[Font in Web]` 필드로부터 매체를 추론합니다.
++         그 밖의 곳에서는 `Web.font(face)`라고 쓰십시오.
++     entry .Anchor   텍스트가 그 위치에 대해 놓이는 곳: `Start`, `Middle`, `End`
+
+% 1 1 0 0a8fee495b21d3231cfa278ee7cf3b5b
+
+@ 0 3 0 0c6154ee654f8e3e1db832c96d010ea6
++           `text-anchor` 속성으로, `Start`가 아닐 때만 쓰입니다.
++       entry #text   속성 값: `start`, `middle`, `end`
++     entry .Baseline   텍스트의 어느 선이 위치에 놓이는지: `Alphabetic`, `Middle`, `Hanging`
+
+% 1 1 0 0e02dd7a110a0dc4120aca8455a6847e
+
+@ 0 13 0 0beb301bae4755be10aa64af2e213c1e
++           `dominant-baseline` 속성입니다. 기준선이 설정되지 않으면 렌더러에 맡겨지며,
++           렌더러는 알파벳 기준선을 씁니다. `Hanging`은 축 아래의 레이블에 필요한 대로
++           텍스트를 위치 아래에 매답니다.
++       entry #text   속성 값: `alphabetic`, `middle`, `hanging`
++     entry #position   고정점
++     entry #text   문자들, 쓰일 때 이스케이프됨
++     entry #anchor   `Lettering.Anchor`
++     entry #baseline   `Lettering.Baseline`, 또는 `Unset`
++     entry #id   식별자, 또는 `Unset`
++     entry #style   인라인 CSS, 또는 `Unset`. 글꼴의 선언이 여기에 덧붙음
++     entry #font   `Font in Web`, 또는 렌더러의 기본값이면 `Unset`
++     entry #transforms   변환들, `transform` 속성으로 쓰임
++     entry #fonts   글꼴을 요소 하나짜리 목록으로, 또는 없음
+
+@ 0 1 0 12c3d44a6d22bb8b1c385a50bfcc29ae
++ entry .Circle   반지름이 같은 `Ellipse`를 만듦: `<circle>`
+
+% 1 1 0 0bbe356bbac3bc79112fe3ce904925e7
+
+@ 0 3 0 184ed30fead6d0ae1290a8548299a4b5
++       `Circle(center, radius, transforms = Nil, style = Unset, id = Unset)`는 두 반지름이 모두
++       그 반지름이고 각도가 0인 `Svg.Ellipse`입니다. `Circle` 타입은 없습니다. 도형에 대한
++       매치는 `circle`이 참인 `Svg.Ellipse`를 보게 됩니다.
+
+% 2 1 0 07e38f1b433aead3179d765fd75172d2
+
+% 3 1 0 1a7815f28dd35433153120ec4bb22056
+
+% 0 1 0 11494f920618b6b1134cb685c1a6d429
+
+% 0 1 0 155ecfccc7805a841833c4b32b44a400
+
+% 1 1 0 0b44a5571a163fab1515f6d8e116c038
+
+@ 0 1 0 048a99dafddb48470a44e60ce0cf3748
++   entry .apply   `Circle(center, radius, transforms, style, id)`: 그 반지름의 타원
+
+@ 0 1 0 1f5795d2ab5dfadd0cd2a16508e6fa40
++ entry .Stroke   경로 데이터의 연산 하나: 이동, 선, 곡선, 호, 닫기
+
+% 1 1 0 0e9d1cab8e14b90b0335dc9a19f85240
+
+@ 0 9 0 046d430be927464d00cbb6b2002987ab
++       케이스들은 `To`가 붙고 `Point`를 받는 절대 형태와 `Delta`를 받는 상대 형태를 짝짓습니다:
++       `MoveTo(point)` / `Move(shift)`, `DrawTo(point)` / `Draw(shift)`,
++       `CubicTo(ctrl1, ctrl2, point)` / `Cubic(ctrl1, ctrl2, shift)`(첫 번째 제어점은
++       `Optional`이며, `Unset`이면 `S` / `s`처럼 이전 곡선에서 부드럽게 이어짐),
++       `QuadraticTo(ctrl1, point)` / `Quadratic(ctrl1, shift)`(마찬가지로 제어점이 설정되지
++       않으면 `T` / `t`), `ArcTo(rx, ry, angle, largeArc, sweep, point)` / `Arc(…, shift)`, 그리고
++       `Close`입니다. `Svg.Outline`은 이것들의 목록을 가장 최근 것이 먼저 오도록 담고, 그
++       유창한 메서드가 이것들을 만듭니다. 파이 차트의 쐐기는 `MoveTo`, `DrawTo`, `ArcTo`,
++       `Close`로 직접 만들어집니다.
+
+% 2 1 0 0c51cf027029a6741a4ccf08ab6b3bd3
+
+% 3 1 0 130697da9d12d37109df4bc139b0528a
+
+% 0 1 0 16311d6ac92c76a01aace77b4e26e11f
+
+% 0 1 0 195b9d1eee049e791f6a3ecf764ce91f
+
+% 0 1 0 1c9a230863b1995d1e3c095b4ced85b7
+
+% 0 1 0 13dde68271081c2a03a0c080d3ce31b8
+
+% 0 1 0 0ee23ccf614bd01700a9a29310405222
+
+% 0 1 0 03c6a5bb7f218e2412f057a53b18e5dd
+
+% 0 1 0 11a2c465dccb49790b5ff0baa4f3aa22
+
+% 0 1 0 155cf17ec7a35f6a0b4f03be2702ca18
+
+% 1 1 0 0f9583bf3e618a3f01cd45302aaf4876
+
+% 0 1 0 04e908d0172218df0663ca8538622750
+
+% 0 1 0 190997c350639c25183b5b5610166ad7
+
+@ 0 8 0 1f7494430326bd8619e097e9ddf6ef87
++   entry .inspectable   획을 케이스 이름과 필드로 표시함, `MoveTo(Point(x:0.0F ╱ y:0.0F))`
++       경로 데이터 형태(`A 3.0 4.0 0.0 1 0 …`)는 읽는 사람이 소스와 대조할 케이스 이름을
++       버리므로, 파생하지 않고 직접 풀어 썼습니다.
++   entry .encodable   획을 경로 데이터 텍스트로, `stroke.encode`로
++       `M x y`, `m dx dy`, `L x y`, `l dx dy`(또는 이동이 한 축을 따를 때는 `h dx` / `v dy`),
++       `C c1, c2, p` / `S c2, p`, `Q c1, p` / `T p`, 그것들의 소문자 상대 형태, 플래그를 `1`
++       또는 `0`으로 쓰는 `A rx ry angle large sweep p`, 그리고 `Z`입니다. 상대 호는 소스에
++       있는 그대로 `A`와 그 이동의 성분으로 쓰입니다.
+
+@ 0 2 0 087dabc951cce6cb1e3d680f127905d9
++ entry .Sweep   호의 방향: `Clockwise` 또는 `Counterclockwise`
++     `Stroke.ArcTo`와 `Stroke.Arc`의 스윕 플래그입니다. `Clockwise`는 SVG의 스윕 플래그
++     `1`입니다.
+
+@ 0 3 0 06dfd56578205922196b901491e926f6
++ entry .Orientation   기울이기가 작용하는 축: `Horizontal`(`skewX`) 또는 `Vertical`(`skewY`)
++     `Transform.Skew`와 `skew` 확장의 두 번째 인자이며, 기본값은 `Horizontal`입니다.
+
+@ 0 1 0 03fef6c6438371580bf7a950074a1f3d
++ entry .Transform   `transform` 속성의 항목 하나: 평행 이동, 크기 조정, 회전, 기울이기, 행렬
+
+% 1 1 0 1498b184110eb7b703b62db7ea8ed2ca
+
+@ 0 5 0 1294352859177c6a0ce2001752b82f75
++       `Translate(vector: Delta)`, `Scale(x, y: Optional[Float])`(`y`가 설정되지 않으면 균등),
++       `Rotate(angle: Angle)`, `Skew(angle, orientation = Horizontal)`, `Matrix(affine:
++       Affine[Float])`. 도형의 `transforms` 목록은 순서대로 공백으로 구분되어 그 `transform`
++       속성으로 쓰이며, SVG는 그 순서대로 적용합니다. 유창한 확장 `translate`, `scale`,
++       `rotate`, `skew`, `transform`은 각각 하나씩 덧붙입니다.
+
+% 2 1 0 023a89b81086db7b1df79e6b32976db9
+
+% 3 1 0 014c58868652367a07a418a42b84f4ed
+
+% 0 1 0 117eada43ff48ad012a87b516e059f3c
+
+% 0 1 0 0d3f4e8a90633c321b42d30086fb3ad2
+
+% 0 1 0 04212f15c81033400c9bc7d8f22d062c
+
+% 0 1 0 14ee284f379d77a40655e80fa6558ef9
+
+% 0 1 0 1dc97e4e03b663a5090850a8de17402b
+
+% 0 1 0 146104f30392e35b1b27bd0b8a77b242
+
+% 1 1 0 1f6e9f696a3412f21bf5781bc53b663f
+
+% 0 1 0 0252254bbef4119b0256a66c6c1b3896
+
+% 0 1 0 0d2b4b57da1cad0d13760b97f507bcc0
+
+@ 0 6 0 125d2d4a5c230ca30015e6cf0c858d5e
++   entry .inspectable   변환을 케이스 이름과 필드로 표시함
++       `Angle`의 인스턴스가 컴패니언의 given이 아니라 geodesy의 최상위 given이기 때문에
++       케이스별로 직접 작성되어 있습니다.
++   entry .encodable   변환을 그 속성 텍스트로, `transform.encode`로
++       `translate(dx,dy)`, `scale(x)` 또는 `scale(x,y)`, `rotate(degrees)`, `skewX(degrees)`
++       또는 `skewY(degrees)`, 그리고 `matrix(a,b,c,d,e,f)`.
+
+@ 0 1 0 0b538ad661ca262909adfacb7e960111
++ entry .Transformable   변환 목록을 읽고 교체할 수 있어 유창한 변환을 적용할 수 있는 도형
+
+% 1 1 0 01bba03178c0587e1d5982d671092ed1
+
+@ 0 5 0 1ed6229a4f0850bd1fdbbfcfc854164f
++       `value is Transformable`은 `transforms(value)`와 `withTransforms(value, list)`를
++       제공합니다. 컴패니언에는 `Svg.Rectangle`, `Svg.Outline`, `Svg.Ellipse`, `Svg.Group`,
++       `Svg.Polyline`, `Svg.Lettering`, 그리고 `Svg` 자체에 대한 인스턴스가 있으며, 이것이
++       `translate`, `scale`, `rotate`, `skew`, `transform` 확장이 요구하는 것입니다.
++       `Transformable(get, put)`은 순수 함수 한 쌍으로 직접 만든 타입에 대한 인스턴스를
++       만듭니다.
+
+% 0 1 0 0a4dbde89e24e42c14fcc9338d478c14
+
+@ 0 12 0 184e348ced1390bd012fb142f5915720
++   entry .apply   `Transformable(get, put)`: 변환 목록의 게터와 교체 함수로 만든 인스턴스
++       두 함수 모두 순수(`->`)합니다. 인스턴스가 그것들을 보관하므로, 캡처하는 함수라면
++       타입클래스 인스턴스 자체가 케이퍼빌리티가 되어 버립니다.
++   entry .rectangle   `Rectangle`의 변환들
++   entry .outline   `Outline`의 변환들
++   entry .ellipse   `Ellipse`의 변환들
++   entry .svg   `Svg`의 변환들, 그 도형들을 `<g>`로 감쌈
++   entry .group   `Group`의 변환들
++   entry .polyline   `Polyline`의 변환들
++   entry .lettering   `Lettering`의 변환들
++   entry #transforms   값의 변환 목록
++   entry #withTransforms   변환 목록이 교체된 값
+
+@ 0 6 0 074700bdc53f646d0b080bf09b578d48
++ entry .transform   임의의 `Transform`을 도형에 덧붙임: `figure.transform(Transform.Rotate(angle))`
++     모든 `Transformable` 값에 대한 확장으로, 이미 가진 변환들 뒤에 그 변환이 덧붙여진 새
++     값을 반환합니다. 다른 네 확장은 각각 이것의 한 경우입니다. `import soundness.*` 아래에서는
++     이 어휘적 `transform`이 생성된 `Affine`에 대한 mosquito의 `Affine#transform` 확장보다
++     우선합니다. 둘 다 필요한 곳에서는 그것을 이름으로 임포트하십시오
++     (`import mosquito.Affine.transform`).
+
+@ 0 1 0 1f42360db2ee811200694438beced87d
++ entry .translate   `Delta`만큼의 평행 이동을 덧붙임: `figure.translate(Delta(3, 4))`
+
+% 1 1 0 03630288b440356d17053ac4e8c628c3
+
+% 2 1 0 1a16bf03b15040d00b646ac9e83c5256
+
+% 0 1 0 1f24307ede0980ec171023d61ebe95a8
+
+% 0 1 0 124cf80a6e10055914dd3d17f9ee8441
+
+% 0 1 0 14c7b1cf8fb52fa70d2d09c5c78efff4
+
+% 1 1 0 076636c1ae00de2c00314a64a1685382
+
+@ 0 1 0 173aa46c39abb8fc112d0a9be30fee12
++ entry .scale   균등하게, 또는 두 배율로 크기 조정을 덧붙임: `figure.scale(2.0f)` 또는 `figure.scale(2.0f, 3.0f)`
+
+@ 0 1 0 16e5dcc357fc11e607367a0e8a8fc9f3
++ entry .rotate   원점을 중심으로 `Angle`만큼의 회전을 덧붙임: `figure.rotate(Angle.degrees(90))`
+
+% 1 1 0 176592b05e21ab2807d5134d3eae624b
+
+% 2 1 0 1066b6524b9711e51f53b4815173531a
+
+% 0 1 0 12c068f1a94da7521b73dcc4b2d6ccdd
+
+% 0 1 0 04f383fc59b4ec671f048724d59c747b
+
+% 1 1 0 0a68f5353bcad92911ed42b38bd94be8
+
+@ 0 2 0 182a338764615c091b576888f034c7aa
++     변환은 적용한 순서대로 합성됩니다. 여기서는 사각형이 평행 이동된 다음, 그 결과가 원점을
++     중심으로 회전합니다.
+
+@ 0 1 0 157ed0ff2a08852f0f6ca72e596c2fc7
++ entry .skew   `Angle`만큼의 기울이기를 덧붙이며, 기본은 수평: `figure.skew(angle, Orientation.Vertical)`
+
+@ 0 1 0 1c574e5613cb8d661ba8c6779908ee3e
++ entry .Point   위치: `Float`로 나타낸 `x`와 `y`
+
+% 1 1 0 17171eddf4f4cb351bd8fbb7e58f86e7
+
+@ 0 5 0 1f9233b00f1e94ed0f23a7de654e533a
++       `Point(x, y)`이며, mosquito의 `Vector[Float, 2]`로 보관됩니다. `Point`와 `Delta`는 서로
++       다른 것을 위한 서로 다른 타입입니다. 점에 변위를 더하면 점이고, 점에서 점을 빼면
++       변위이며, 두 점은 더할 수 없습니다. 임의의 수치 타입으로 된 숫자 쌍은 점이 기대되는
++       곳에서 `Point`로 변환되므로, `Svg.Rectangle((0, 0), 10, 5)`와
++       `Svg.Outline().moveTo((3, 4))`에는 생성자가 필요 없습니다.
+
+% 2 1 0 1f993c201a76b2fa18ab181fd147745b
+
+% 3 1 0 12c27fc1f1d973d01f1a481ba764cf15
+
+% 0 1 0 168d4c4918f943d00739e139d42c9f0d
+
+% 0 1 0 000290bb8819496f02a59cfeea367290
+
+% 0 1 0 153a50d09b82a0f105e98a6c20afffc5
+
+% 0 1 0 1a876e694a8cbe1600d318c85d59524d
+
+% 0 1 0 0293730ce90e9e990f84f1ea29b4ddc5
+
+% 1 1 0 0da4fd2a3a276e911a2593090aea654f
+
+% 0 1 0 1b620aa02b0638bd088c67ff6b882507
+
+@ 0 10 0 0285acca1e5a3032116b519deafed4f1
++   entry .apply   두 `Float`로 만드는 `Point(x, y)`
++   entry .showable   SVG 경로 데이터 형태: 공백으로 구분한 두 숫자
++   entry .inspectable   `Point(x:3.0F ╱ y:4.0F)`, 점이 `Delta`로 오인되지 않도록
++   entry .fromTuple   `Point`가 기대되는 모든 곳에서, 임의의 수치 타입 쌍을 `Point`로
++   entry .addable   `point + delta`: 변위만큼 옮긴 점
++   entry .subtractableByDelta   `point - delta`: 변위만큼 거꾸로 옮긴 점
++   entry .subtractableByPoint   `point - point`: 두 번째 점에서 첫 번째 점까지의 `Delta`
++   entry #vector   바탕이 되는 `Vector[Float, 2]`
++   entry #x   수평 좌표
++   entry #y   수직 좌표, SVG에서처럼 아래쪽으로 커짐
+
+@ 0 1 0 19675754fbbbde480801a03f16c9cca1
++ entry .Delta   변위: `Float`로 나타낸 `dx`와 `dy`
+
+% 1 1 0 0e7e1a1527b49de4026fe359be4760cd
+
+@ 0 4 0 0b8d38ad27cd16121fe19a24bec7c3b8
++       `Delta(dx, dy)`이며, mosquito의 `Vector[Float, 2]`로 보관됩니다. 변위는 더하고, 빼고,
++       부호를 바꾸고, 어느 쪽에서든 `Int`, `Float`, `Double`로 배율을 곱할 수 있으며, `Point`를
++       옮깁니다. 이름 붙은 방향 `Up`, `Down`, `Left`, `Right`는 단위 변위이므로 변위 산술이
++       평이하게 읽힙니다. 튜플은 단항 `+`나 `-`로 변위가 됩니다.
+
+% 2 1 0 105468fd32782f6509f53fcf6e3b05d9
+
+% 3 1 0 11d75884a8096662024e57c5e0d8a9e8
+
+% 0 1 0 0b37e673495fe2ef18f306a5b47b878a
+
+% 0 1 0 040ee1e9a5f34c411d9d2a940169fe8f
+
+% 0 1 0 09dc78f5d436f22a1000321436c24964
+
+% 0 1 0 1baecd2843c60883055286cb2795261c
+
+% 1 1 0 188e0fb5bb3945c51f679e1d6830ecfa
+
+% 0 1 0 1721fefb328661f51326c57d703470c7
+
+% 0 1 0 0accbaf07b1697841e45e9a4d4dddbae
+
+@ 0 3 0 0ec82b1603ad32f006c4c00228967cb4
++   entry .apply   두 `Float`로 만드는 `Delta(dx, dy)`
++   entry .showable   경로 데이터가 상대 단계를 쓰는 대로, 공백으로 구분한 두 성분
++   entry .inspectable   `Delta(dx:1.0F ╱ dy:-2.0F)`, `Point`와 구별되도록 레이블이 붙음
+
+% 0 1 0 1571a1eeb7a23ddc1cf197f06e18c061
+
+% 0 1 0 041cc920e950d6b709437c0b9b389856
+
+% 0 1 0 02e5c78c518207ea12ea35bf795e1d8a
+
+% 0 1 0 159e8d64ca57acd1031606f8116d4213
+
+@ 0 1 0 09d537106a9102aa1ac8c2610d4c4477
++   entry .multiplicableDouble   `double * delta`, `Float`로 반올림됨
+
+% 0 1 0 0df0932a882e99b5159aa9bc8ec78118
+
+% 0 1 0 1197e0b1064e12250e110e29aa215ba2
+
+@ 0 1 0 0c9866c79635bcff1408e5a039950e1b
++   entry .multiplicableByDouble   `delta * double`, `Float`로 반올림됨
+
+% 0 1 0 06d461a08ce4b3611c90fa7596aac16b
+
+@ 0 3 0 186cd98253a2cb940b073879a98373ad
++   entry #vector   바탕이 되는 `Vector[Float, 2]`
++   entry #dx   수평 성분
++   entry #dy   수직 성분, 아래쪽이 양수
+
+@ 0 5 0 1a1b9b04c7ea836f16c43928fc537815
++   entry .Up   위쪽 단위 변위: SVG의 y축이 아래를 향하므로 `Delta(0, -1)`
++       `7*Up`은 `Delta(0, -7)`입니다.
++   entry .Down   아래쪽 단위 변위: `Delta(0, 1)`
++   entry .Left   왼쪽 단위 변위: `Delta(-1, 0)`
++   entry .Right   오른쪽 단위 변위: `Delta(1, 0)`
+
+@ 0 3 0 102a7baec3dc4b2503afbf1648671dfe
++ entry .unary_+   두 숫자의 튜플을 `Delta`로: `+(3, 4)`는 `Delta(3, 4)`
++     임의의 수치 타입 쌍에 대한 확장이므로, 변위를 생성자 없이 쓸 수 있습니다:
++     `rectangle.translate(+(3, 4))`.
+
+@ 0 2 0 02835127fdfb531e0cc2352fecf74e0b
++ entry .negatableTuple   두 숫자의 튜플의 부호를 바꾼 `Delta`: `-(3, 4)`는 `Delta(-3, -4)`
++     쌍에 대한 단항 `-`를 반대 방향의 변위로 만드는 `Negatable` given입니다.
+
+@ 0 1 0 1b16167e55d302a51d598e7c6d0d6c99
++ entry .Stop   그레이디언트의 색 정지점: `[0, 1]` 범위의 오프셋과 임의의 `Chromatic` 타입의 색
+
+% 1 1 0 1baf7f77cc82eeeb0f9b5eff8fc926c0
+
+@ 0 4 0 1bb153710f68713918b55dee48dff138
++       `Stop(offset, color)`이며, 오프셋은 cardinality의 `0.0 ~ 1.0`, 즉 범위가 정해진 수이므로
++       범위 밖의 오프셋은 컴파일되지 않습니다. 색은 `WebColors` 값이나 `Srgb`처럼 `Chromatic`
++       인스턴스가 있는 임의의 타입입니다. `stop.in[Xml]`로 렌더링하면 색은 여섯 자리의
++       16진수가 됩니다.
+
+% 2 1 0 1591796444acb78d0b6a46ee980b6674
+
+% 3 1 0 085b18e86d4978a215454316c2dfe5f7
+
+% 0 1 0 0fdf8ff4656033091c3b955b61e7b2e9
+
+% 1 1 0 089f9eb470ce1e7f1330d2a6901e2277
+
+% 0 1 0 175f1a93cada7442102b7a5cff901474
+
+@ 0 6 0 13bbd24357e1462607589bd894f52c55
++   entry .encodable   색을 `#rrggbb`로 갖는 `<stop>` 요소, `stop.in[Xml]`로
++       맨 매개변수가 아니라 `stop <: Stop[color]`로 상한이 정해져 있으므로, xylophone의 포괄
++       XML 인코더보다 더 구체적입니다.
++   entry #offset   그레이디언트를 따라 정지점이 놓이는 곳, `0.0`부터 `1.0`까지
++   entry #color   색
++   entry #chromatic   생성 시점에 캡처된, 색 타입의 `Chromatic` 인스턴스
+
+@ 0 1 0 1d3b82048428acb80a8d68ab646a2051
++ entry .Segment   날것의 경로 데이터 명령: 기호와 그 수치 또는 불리언 매개변수를 텍스트로
+
+% 1 1 0 14f3150e4eb72d66138d898a13ad59c0
+
+@ 0 6 0 0e6ad8fe794695af1ac4962ab0af76ed
++       `Segment(symbol, parameters*)`는 기호, 공백 하나, 그리고 공백으로 구분한 매개변수들로
++       렌더링되며, 불리언은 `1` 또는 `0`입니다. `soundness` 우산 패키지로 내보내지지 않는 저수준
++       도우미이며, 타입이 있는 형태는 `Stroke`입니다.
++   entry #symbol   명령 문자
++   entry #parameters   숫자와 플래그
++   entry #text   경로 데이터 텍스트로 나타낸 명령
+
+@ 0 8 0 1eb922ed1471ccad196aa32f22d40864
++ entry .Affine   `Transform.Matrix`를 위해 다시 내보낸, mosquito의 2차원 아핀 행렬
++     `Affine(a, b, c, d, e, f)`는 2D 아핀 변환의 살아 있는 여섯 항목을 SVG의
++     `matrix(a, b, c, d, e, f)`가 받는 순서대로 담으며, savagery는 이것을 `Float`로 씁니다.
++     `Affine.identity[Float]`는 항등 행렬이고, mosquito의 `transform(x, y)`와 `andThen(next)`
++     확장은 행렬을 적용하고 합성합니다. `import soundness.*` 아래에서는 생성된 `Affine`에 대해
++     이 두 이름보다 savagery의 `transform`과 functions의 `andThen`이 우선하므로, 이름으로
++     임포트하십시오: `import mosquito.Affine.{andThen, transform}`.
+
+% 2 1 0 18d00d9e19c666f71a52131a869eb373
+
+% 3 1 0 1091f7143a5ec4a30edc4debbf491e4b
+
+% 0 1 0 13369e175144f8f30193a7762017dfda
+
+% 0 1 0 11d2d3356f39d1bb0fec138ada000dd7
+
+% 0 1 0 1dbfe704cecffbd1015c70abc4549c7c
+
+% 0 1 0 09b184e9ee68a8921a229b220a8fe85f
+
+% 1 1 0 1e7bd80ebda10a7a0add29eec6b27872
+
+@ 0 1 0 18fe6221f62aaad4193d8c75cdef0332
++ entry .construables   `Svg`를 그 미디어 타입으로부터 생성할 수 있게 하는, 이름으로 임포트하는 given
+
+% 1 1 0 0c07f3d7d9a3901c1c82c5c97e26f8d8
+
+% 1 1 0 129f526836097231016708ddcda3f573
+
+% 2 1 0 0bc97b6e16268c230d2159d6da92bed9
+
+% 0 1 0 1162d8fa985e498f135221164936da81
+
+% 1 1 0 1adca76ca22857b6101665ad11eb14a0
+
+% 0 1 0 147329cc30a7830c15ab8ed1c1431ac8
+
+@ 0 3 0 1aa7763bf33dc8ab064a7f8c1d0e707e
++       미디어 타입으로 타입을 고르는 코드 경로(HTTP 응답, 미디어 타입에 따른 파일)를 위해,
++       `image/svg+xml` 본문이 생성하는 타입으로 `Svg`를 지정합니다. `import savagery.*`로는
++       들어오지 않습니다.

@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 3 0 1ce7d49ebce1e98e1165b415a790c7e7
++ CoDL을 구현하던 `cellulose` 모듈은 제거되었습니다. 그 역할은 같은 종류의 스키마 타입
++ 기반, 들여쓰기 기반 데이터 언어인 [TEL](/doc/soundness/modules/tel.md)이 맡습니다.

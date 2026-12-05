@@ -1,0 +1,56 @@
+jiku 2 language
+
+@ 0 6 0 180f15359b93ca3d06aed49479fd5a4b
++     오류 타입에는 볼트 코드가 있습니다. 스물다섯 번째 모듈의 첫 번째 오류인 `Error(25, 1, 0)`은
++     `↯/s.25.1`입니다. 이 코드는 릴리스가 바뀌어도 안정적이고, 결코 재사용되지 않으며,
++     `doc/work/errors/25.1.md`에 문서화되어 있습니다. 오류의 서로 다른 원인들은 `Clarification`을
++     확장하는 `Reason` 열거형의 케이스들이며, 각각 오류 안에서 번호가 매겨지고
++     (`↯/s.25.1.1`), 각자의 `Communicable`을 통해 표현됩니다. 다음은 단계별로 키워 나간 완전한
++     오류입니다(900은 오류가 속한 모듈의 번호를 나타냅니다):
+
+@ 0 11 0 00754b8c838935451e83a02692b7a2af
++       오류는 세 개의 번호로 식별되며, 이 번호들이 볼트 코드를 이룹니다. `module`은 `bolt`
++       레지스트리의 `s.tel`에 기록된, 오류가 속한 라이브러리의 번호입니다. `number`는 그
++       라이브러리 안에서 오류 고유의 번호로, 오류 타입을 작성할 때 비어 있는 다음 번호이며
++       결코 재사용되지 않습니다(폐기된 번호는 그렇게 표시된 채 레지스트리에 남습니다).
++       `variant`는 오류 사유의 번호, 즉 `Clarification`을 확장하는 열거형인 `Reason`의
++       케이스의 `number`이며, 사유가 없는 오류라면 0입니다. 오류는 원인과 일반적인 해결책과
++       함께 `doc/work/errors/<module>.<number>.md`에 문서화되어 있으므로, 사용자의 보고에 나온
++       `↯/s.25.1`은 추측할 필요 없이 찾아볼 수 있습니다. `Error(message)`로 작성한 오류는
++       `module = 0`이어서 코드가 없으며, 대신 `getMessage`가 그 컴포넌트를 접두사로 붙입니다.
++       코드는 `#labelled`, `getMessage`, 컴파일 타임 `halt`의 `[↯/s.25.1.2]` 접두사로
++       표현됩니다.
+
+@ 0 4 0 09841ddff78e3e0f1470142376faa577
++       메시지의 사내 스타일은 `doc/work/standards/messages.md`에 있습니다. 소문자로 쓰고, 끝에
++       마침표를 찍지 않으며, 현재 시제를 쓰고, 문제가 된 구체적인 리소스를 타입 있는 값으로
++       보간하며, *invalid*나 *bad*를 술어 전체로 쓰지 않습니다. 오류는 매칭하라고 있는
++       것입니다. 핸들러는 case 클래스와 그 `Reason`을 분해하며, 텍스트는 결코 분해하지
++       않습니다.
+
+@ 0 1 0 1b00085c23cb817210b7e86018390e25
++     메시지가 무엇을 말할지에 대한 사내 스타일은 `doc/work/standards/messages.md`에 있습니다.
+
+@ 0 8 0 0a1b5cee94d0e9b919081a6989fc0ce7
++ entry .Clarification   `Reason` 열거형이 확장하는 트레이트: 오류의 서로 다른 원인마다 붙는 번호
++     `trait Clarification { def number: Int }`입니다. 오류의 서로 다른 원인들은
++     `Clarification`을 확장하는 `Reason` 열거형의 케이스들이며, 각각 오류 안에서 고유한
++     번호를 가지므로 `Error(25, 1, reason.number)`는 `↯/s.25.1.1`, `↯/s.25.1.2`…로
++     표현되고, 각각 `doc/work/errors`에 있는 오류 페이지의 하위 절을 갖습니다. `Reason`은 진단에
++     필요한 경우 자신의 데이터를 담으며(`Ipv4ByteOutOfRange(byte: Int)`), 각 케이스를
++     문장으로 표현하는 자신의 `Communicable` 인스턴스를 두고, 오류의 메시지는 이를
++     보간합니다. `Clarification`을 받은 `halt`나 `warn`은 그 번호를 진단의 접두사에
++     넣습니다.
+
+@ 0 12 0 1dbf1624ea54f120159469e4d76409eb
++ entry .halt   매크로에서 컴파일 오류를 보고하고 전개를 중단함
++     `Quotes`가 스코프에 있는 매크로 구현을 위한 것입니다. `halt(message)`는
++     `Message`의 텍스트를 `report.errorAndAbort`로 보고하며(컴파일러의 `-color` 설정이
++     켜져 있으면 `Message#colorText`를 통해 색상을 입힘), `halt(message, position)`은 위치를
++     붙입니다. 번호가 있는 오버로드는 진단 앞에 오류의 코드를 `[↯/s.25.1] `로 붙이거나
++     (`halt(module, number, message)`, `halt(module, number, message,
++     position)`), 사유의 번호를 포함해 `[↯/s.25.1.2] `로 붙입니다(`halt(module, number,
++     reason, message)`와 `halt(module, number, reason, message, position)`이며, 여기서
++     `reason`은 `Clarification`입니다). 번호가 있는 형태의 위치 매개변수는 `Matchable`이며,
++     `quotes.reflect.Position`이 아닌 값(또는 `null`)이면 위치 없이 보고합니다. 매크로가
++     발생시키는 모든 코드는 런타임 오류와 마찬가지로 `doc/work/errors`에 페이지가 있습니다.

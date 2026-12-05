@@ -1,0 +1,254 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 190ec4d62720b9ed1208d6feea1b9002
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 195d48afee3c8de11257f1f82abcee2b
++ info   리터럴 타입의 타입 수준 리스트, 집합, 맵을 컴파일 타임에 런타임 값으로 실체화함
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 5 0 1b4a124088e81fc90abb89ed1eba45c9
++     _Typonym_은 정적 데이터를 타입에 실어 나르고 그것을 다시 값으로 바꿉니다. 이름의 리스트,
++     옵션의 집합, 매핑으로 매개변수화된 매크로는 그것들을 평범한 매개변수로 받을 수 없는데,
++     코드가 컴파일되는 동안 그것들을 보아야 하기 때문입니다. 타입은 그것들을 `TypeList`,
++     `TypeSet`, `TypeMap`에 배열된 리터럴 싱글턴 타입으로 실어 나를 수 있으며, `reify`는 그
++     타입을 그것이 기술하는 런타임 값으로 변환합니다.
+
+% 2 1 0 12e4948aa5aabab815b4668a29751538
+
+% 3 1 0 1a148629a407ceed0acb89d5b1468b21
+
+% 0 1 0 0461e7ac6abe697b0206572d417b1620
+
+% 0 1 0 122d6fcd547f71ae0735b4441c645bd8
+
+% 0 1 0 060faa9d3ed44a23084d95e1e8f62687
+
+% 0 1 0 1428f2f9e99543c9005df2dbcb21489e
+
+% 1 1 0 16df10b1b2bfe5600cc9d77294671a2f
+
+@ 0 4 0 1e523100ea9933220ef5b5e93aed6965
++     리터럴의 종류는 `Int`, `Double`, `String`, `Boolean`입니다. `TypeList`는 그것들의 튜플,
++     `TypeSet`은 유니언, `TypeMap`은 쌍들의 튜플이며, 셋은 중첩되므로 맵의 값이 그 자체로
++     `TypeList`일 수 있습니다. 이것들 중 하나가 아닌 타입(예를 들어 `42`가 아닌 `Int`)은 실체화할
++     값이 없으므로 컴파일 오류입니다.
+
+@ 0 5 0 08953af65c3bd59a05bd6656e4073f55
++     `reify`는 transparent이므로 그 결과는 매크로가 만든 정확한 타입을 갖습니다. `reifyAs`는
++     추론에 도움이 필요한 곳에서 결과 타입을 고정하며, `Reifiable` 타입클래스는 메서드가 실체화
++     가능한 타입 매개변수를 컨텍스트 값으로 요구할 수 있게 합니다. 타입을 `Type[T]`로만 들고 있는
++     매크로 구현 안에서는 `reify(Type)` 오버로드가 실체화 결과를 `Expr`로 내놓습니다.
+
+@ 0 2 0 0ae62cf8d9265bbb08bc404ad7dd07a4
++     이 라이브러리에는 모든 작업이 컴파일 타임에 일어나므로 모든 플랫폼용으로 컴파일되는 소스
++     집합 `typonym.core` 하나만 있습니다. 모든 것이 `soundness` 우산 패키지로 내보내집니다.
+
+% 0 1 0 14ec2b79f66c646a06c7ddf542568ae3
+
+% 0 1 0 1640cfdea6d4fbcd179ded34afec07a8
+
+% 0 1 0 13d94057e930e10a1f4268e53c210caa
+
+% 0 1 0 1a9c013efedb6a9916666a23fe0a10be
+
+% 0 1 0 11b5933b1461e9040a13a2fca61a2ef9
+
+@ 0 5 0 1f20ff95d62293a0085ec7285c12433b
++ entry .TypeList   리터럴 타입의 순서 있는 리스트를 튜플로 실어 나르는 팬텀 타입
++     `TypeList[("one", "two", "three")]`는 리스트 `List("one", "two", "three")`를 기술합니다.
++     타입 매개변수는 요소가 리터럴 타입(`Int`, `Double`, `String`, `Boolean`의 싱글턴)이거나
++     중첩된 `TypeList`, `TypeSet`, `TypeMap` 타입인 튜플입니다. 이 트레이트는 봉인되어 있고
++     인스턴스가 없습니다. 타입 안에 쓰여 `reify`에 넘겨지기 위해서만 존재합니다.
+
+% 2 1 0 1ff1ce9ac35535a61de559266823a4f6
+
+% 3 1 0 093f50fd44c6ab161efc779131e17ee2
+
+% 0 1 0 1e4941a57a9b570d0ede73fb7a3776da
+
+% 0 1 0 1946fa559e486b2e0de0d11e095c089a
+
+% 1 1 0 082f1320ff66b0031c3e7d288231d14a
+
+@ 0 4 0 19c7ff95e280e7c304700daaae8137e4
++     각 요소는 따로 실체화되므로, 리스트의 요소 타입은 튜플에서 추론되지 않습니다. `reify`는
++     정적 요소 타입이 `Any`인 `List`를 내놓으며, `List[String]`처럼 더 좁은 요소 타입에서의
++     `reifyAs`는 검사에 실패합니다. `TypeSet`은 자신의 요소 타입으로 실체화되며,
++     `Reifiable.listUnion`이 그것을 거치는 이유가 이것입니다.
+
+@ 0 4 0 078ac74b21c0580d1ec663aae2a9fd53
++ entry .TypeSet   리터럴 타입의 집합을 유니언으로 실어 나르는 팬텀 타입
++     `TypeSet["one" | "two" | "three"]`는 유니언의 멤버들을 기술합니다. 이것은 멤버들의 `List`로,
++     유니언이 쓰인 순서대로(컴파일러가 들고 있는 대로), 유니언의 요소 타입으로 타입이 매겨져
++     실체화되므로 `reifyAs[TypeSet["a" | "b"], List[String]]`은 검사를 통과합니다.
+
+% 2 1 0 14475c9436d97ca80528190336d7a50f
+
+% 3 1 0 1d118ceb3eddbcd4179e0de516404885
+
+% 0 1 0 173473b9aff7bbe508b3a3679b4e89c6
+
+% 1 1 0 1e76c244615d3c9f1b74dc48d329af97
+
+@ 0 3 0 01a121113003a14317b914b55d760455
++     유니언의 각 멤버는 리터럴 타입이어야 합니다. `TypeSet["one" | Int]`는 컴파일 오류입니다.
++     결과는 `Set`이 아니라 `List`이므로, 순서가 필요한 코드를 위해 유니언의 순서가 유지됩니다.
+
+@ 0 4 0 10c76ef242db65cb0f4506efa2194861
++ entry .TypeMap   리터럴 타입의 맵을 쌍들의 튜플로 실어 나르는 팬텀 타입
++     `TypeMap[((1, "one"), (2, "two"))]`는 맵 `Map(1 -> "one", 2 -> "two")`를 기술합니다. 튜플의
++     각 요소는 키와 값이 각각 리터럴 타입이거나 중첩된 `TypeList`, `TypeSet`, `TypeMap`인 쌍
++     타입이므로, 멀티맵은 `TypeList`들의 `TypeMap`입니다.
+
+% 2 1 0 0585edc44a7159080673f73429c76b6e
+
+% 3 1 0 09950bf51064d064015119acd21d3611
+
+% 0 1 0 15c31bc82c5e29750c2f5e7cc7e5c59f
+
+% 0 1 0 14c8d7036ea8f0311926016227543431
+
+% 1 1 0 05b7c91d2066af900af3277e88c34945
+
+@ 0 4 0 053a06346f11d3d60316d3fb90f4091a
++ entry .TypeElement   타입 수준 구조를 위해 단일 타입을 감싸는 봉인된 팬텀 타입
++     `TypeElement[T]`는 인스턴스도 없고 자체 실체화도 없는 표지입니다. `reify`는 `TypeList`,
++     `TypeSet`, `TypeMap`과 맨 리터럴 타입을 다루며 `TypeElement`는 다루지 않습니다. Typonym의
++     어휘 위에 자신만의 타입 수준 인코딩을 쌓는 라이브러리를 위해 제공됩니다.
+
+@ 0 5 0 05fc1bd7e682eeac004844fbf934a8f8
++ entry .reify   리터럴 타입, 또는 그것들의 `TypeList`, `TypeSet`, `TypeMap`을 그 값으로 바꿈
++     `reify[T]`는 transparent 인라인 매크로입니다. 코드가 컴파일되는 동안 `T`를 읽어 그것이
++     기술하는 값을 스플라이스하므로, 결과의 정적 타입은 매크로가 만든 정확한 타입입니다. 리터럴
++     타입은 그 값으로, `TypeList`는 `List`로, `TypeSet`은 유니언 멤버들의 `List`로, `TypeMap`은
++     `Map`으로 실체화되며, 타입이 중첩된 대로 중첩됩니다.
+
+% 2 1 0 12623bbeef718c7e0ac5712a05ee2d46
+
+% 3 1 0 18a8c87e8d145e620676a350209fcb4e
+
+% 0 1 0 1868b81bb9d5cda2084a0d858b07ff21
+
+% 0 1 0 1f9e912266c6bcd61ca051aec19e9b29
+
+% 0 1 0 170408b6f676b3410b1e4bcd91d1ff4f
+
+% 0 1 0 0fe9bb28898c3d7f1e068e5e2ed6fa89
+
+% 0 1 0 146b85be45b02791102067eb94ef657a
+
+% 1 1 0 0539cf22ca11acf70c366046dea71dca
+
+@ 0 2 0 1529f2a4500d5db20cd330649fdfced0
++     매크로에게 리터럴 타입은 `Int`, `Double`, `String`, `Boolean`의 싱글턴뿐입니다. 그 밖의
++     타입은 최상위에서든 컬렉션 안에서든 전개에 실패합니다.
+
+@ 0 3 0 129d6caf834fe017011f3b13a4ea15e8
++     두 번째 오버로드인 `reify(phantomType)`은 `Type[T]`를 받아 `Macro[Any]`(`Quotes`
++     컨텍스트 안의 `Expr`)를 반환하며, 타입을 추상적으로만 아는 다른 매크로의 구현 안에서
++     쓰입니다.
+
+% 2 1 0 106ab90c7b4d7fce02e57332477ef377
+
+% 0 1 0 17aa25563b6ef5f20ef33c4527c8861e
+
+% 1 1 0 03683557f751aba6066aa7200860680a
+
+% 0 1 0 06f8fe8c8e52849d1238b72bd1226af2
+
+% 1 1 0 1bb15b48939503151774da0cd04da7fa
+
+@ 0 4 0 05da8d32784166bf0c295a7635cdb7d2
++ entry .reifyAs   타입 수준 값을 실체화하며, 명시적으로 밝힌 결과 타입에 대해 검사함
++     `reifyAs[T, R]`은 결과 타입이 `R`로 매겨진 `reify[T]`입니다. `reify`의 transparent 결과가
++     주변 코드에 비해 너무 정확하거나 충분히 정확하지 않은 곳에서, 호출자가 원하는 타입을
++     지명하면 매크로의 전개가 그 타입에 대해 검사됩니다.
+
+% 2 1 0 16b877f6884053e50daf5d5a361f212b
+
+% 3 1 0 14816b590e9c43060f89614900ad1f8b
+
+% 0 1 0 19e2828e3a51fff30444101430324ed9
+
+% 0 1 0 05cead7eb9e0424c183f1b7586cf5edd
+
+% 1 1 0 128173f61bfa417217c92cac4817db70
+
+@ 0 2 0 08daf58ad486091c1b094c6454688c13
++     `TypeList`는 요소들을 `Any`에서 독립적으로 실체화하므로, 더 좁은 리스트 타입에서의
++     `reifyAs`는 실패합니다. 요소 타입이 중요한 곳에서는 요소들을 `TypeSet`으로 적으십시오.
+
+@ 0 1 0 01b9f857000014d6047f89cbb015c034
++ entry .Reifiable   컴파일 타임에 값을 복원할 수 있는 타입을 위한 타입클래스
+
+% 1 1 0 1261b25529a086e012fc6b255aafe374
+
+@ 0 3 0 00be826c54f570070b1a7a98fe1b9685
++       `T is Reifiable to R`은 타입 `T`가 `#reify`가 반환하는 `R` 타입의 값을 기술한다는
++       증거입니다. 이것으로 메서드는 자신의 타입 매개변수가 정적 데이터를 지니도록 컨텍스트 값으로
++       요구할 수 있습니다.
+
+% 2 1 0 057483c311d7080d0063191da107b615
+
+% 3 1 0 193f4d439b4e06ac1d6571caceee4a8c
+
+% 0 1 0 119915d467e189bd1c2a22ce7475ae86
+
+% 0 1 0 1b92362d6ae77179107558490c72a1ef
+
+% 0 1 0 13cf391ba530315001eafc7550f77c31
+
+% 1 1 0 198fe8997d5c50820ffc5f5721c84487
+
+@ 0 2 0 0d1cc2c497a49d680c522a9460e80d2b
++       컴패니언의 `.listUnion`은 리스트로 실체화되는 리터럴 타입 유니언을 위한 인스턴스를
++       제공합니다. 다른 인스턴스는 `Reifiable(value)`로 만듭니다.
+
+% 0 1 0 0bd318dc9bea7ac812f6cdfddef70c7d
+
+% 0 1 0 1fc6c0bd7dbfbe4807072ca32bd9cef8
+
+@ 0 9 0 1a2c52bfeb50bc760fb027acca8ca1af
++   entry .listUnion   리터럴 타입의 유니언을 그 멤버들의 `List`로 실체화함
++       암시적 스코프에 있는 transparent 인라인 given으로, 임의의 `phantom`에 대해
++       `phantom is Reifiable to List[value]`를 제공합니다. `reifyAs[TypeSet[phantom], List[value]]`로
++       전개되므로, 유니언 `"yes" | "no"`는 `List("yes", "no")`가 되고, 리터럴의 유니언이 아닌
++       타입은 인스턴스를 요구하는 곳에서 전개에 실패합니다.
++   entry .apply   이미 손에 있는 값을 반환하는 `Reifiable` 인스턴스를 만듦
++       `Reifiable[T, R](value)`는 `#reification`이 `value`인 인스턴스 `T is Reifiable to R`입니다.
++       라이브러리가 매크로가 다루지 않는 타입을 위해 자신만의 실체화를 제공하는 방법입니다.
+
+% 2 1 0 11730b1a5c4835b41dc2d6ab5a82955c
+
+% 3 1 0 177f33c40f7682af1f0a6d5ca62ec133
+
+% 0 1 0 154bf9671b5c4a7a1e0a7a826ac9ca5c
+
+% 1 1 0 168c9a42b81627b601efa9ef08bc3522
+
+@ 0 4 0 1be5818344a364cf1859a620556acee2
++   entry #reification   타입이 기술하는 값을 계산함
++       인스턴스가 구현하는 추상 메서드이며, `#reify`가 이것을 호출합니다.
++   entry #reify   타입이 기술하는 값, `Result`로
++       사용 지점에서 읽기 좋도록 둔 `#reification()`의 별칭입니다.
+
+@ 0 1 0 0b247d65fba3525f0c837ce6884ba4db
++ entry .internal   `reify`와 `reifyAs` 뒤의 매크로 구현
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 7 0 1c17b730a1c3516114f656abb2e3d6a9
++       직접 쓰기 위한 것이 아닙니다. 이 객체는 `reify`와 `reifyAs`가 스플라이스하는 매크로
++       본문을 담고 있습니다.
++   entry .reify   `reify` 뒤의 매크로: 타입을 그 값의 표현식으로
++   entry .reifyAs   `reifyAs` 뒤의 매크로: 밝힌 결과 타입으로 캐스트한 `reify`
++   entry .reflect   `reify`의 역: 값을 그것을 기술하는 타입으로
++       `String`, `Int`, `Double`, `Boolean`을 그 싱글턴 `ConstantType`으로, 그것들의 `List`를
++       튜플의 `TypeList`로 바꾸며, 값을 타입 시스템에 돌려주어야 하는 매크로를 위한 것입니다.

@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 6 0 114ffb1e31937d9c1b9dc25a6280d460
++     **캐시.** 의존성 JAR은 해시별로 `~/.cache/soundness/jars/<sha256>.jar`에 보관됩니다.
++     `externalize` 매크로와 리패키저는 사용자 홈 아래의 이 디렉터리를 씁니다. 부트스트랩은
++     `XDG_CACHE_HOME`을 존중하여, 이 변수가 설정되어 있고 비어 있지 않으면
++     `$XDG_CACHE_HOME/soundness/jars`를 씁니다. 이전 릴리스는 `~/.cache/burdock`을 썼는데,
++     이를 옮겨 주는 것은 없으므로 업그레이드 후 첫 실행은 모든 요구 사항을 다시 내려받으며,
++     예전 디렉터리는 지워도 됩니다.
+
+@ 0 1 0 05851bcbf31da1f210a6d48df75abe0d
++ entry .ProgressBar   리패키저의 진행 막대: 엠버 색상으로 된 40칸 게이지

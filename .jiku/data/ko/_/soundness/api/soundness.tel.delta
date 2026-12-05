@@ -1,0 +1,661 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1db213c190fed19215fd6243300d601f
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1ac7afa3d9bd82550a707a3898a19b3f
++ info   우산 패키지: `import soundness.*` 하나로 모든 Soundness 라이브러리에 닿음
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 5 0 008b538b5ff63612125fabab9b2b446c
++     _Soundness_는 백 개를 훌쩍 넘는 라이브러리의 모음이며, 각 라이브러리는 자신만의
++     패키지에 있습니다(텍스트는 `gossamer`, 파일 시스템은 `galilei`, JSON은 `jacinta`, …).
++     `soundness`는 이들을 모으는 패키지입니다. 프로그램은 와일드카드 임포트 하나를 쓰고,
++     그다음에는 어느 라이브러리에서 왔는지 알 필요 없이 어떤 라이브러리의 것이든 필요한
++     것을 이름으로 부릅니다:
+
+% 2 1 0 1f27894bfa5ee96700974cf2315ab044
+
+% 3 1 0 07d03e053d6dbfa412e64f480fa525ea
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 1411f34d13fb367d1e0236b786102c0b
+
+% 0 1 0 0d23fdfe469a9fb009d07926302e05d2
+
+% 0 1 0 1ea7b92cf800b6e9050c075d7a5aa5a4
+
+% 0 1 0 160d215c046410ab0b4670a71dceb6ad
+
+% 1 1 0 1ad70419275fbe121262246c7ad0e029
+
+@ 0 10 0 109e7b7d381ebf8d195aca70c8bdb572
++     이 패키지 자체에는 거의 아무것도 없습니다. 모든 라이브러리는 각 컴포넌트에
++     `soundness_<library>_<component>.scala`라는 파일을 두며, 이 파일이 그 컴포넌트의
++     공개 이름들을 `package soundness`로 `export`합니다. 따라서 우산 패키지는
++     클래스패스에 있는 컴포넌트에 따라 커집니다. `galilei.jvm`에 의존하는 프로그램은 그
++     안에서 galilei의 파일 시스템 백엔드를 보고, 의존하지 않는 프로그램은 보지 못합니다.
++     이 포워더들은 여기가 아니라 정의된 곳, 즉 각 라이브러리 자신의 페이지에 문서화되어
++     있습니다. `Classloader`는 hellenism의 페이지에, `Json`은 jacinta의 페이지에
++     있습니다. 이 페이지는 우산 패키지가 스스로 *선언하는* 것만 문서화합니다:
++     `export`로는 표현할 수 없어 손으로 쓴 몇몇 포워더, 컬렉션 별칭, 두 가지 애너테이션
++     타입, 포괄적인 `explainMissingContext`, 그리고 `repackage` 진입점입니다.
+
+@ 0 10 0 0503dd47d3c1b0171be895e5f5e242e2
++     **선택 패키지.** 구현을 선택하는 given, 즉 오류 처리 전략, 클래스로더, 코드 페이지,
++     로그 형식, 파일 시스템 백엔드는 그 역할을 이름으로 삼은 작은 패키지에 삽니다:
++     `strategies`, `classloaders`, `codepages`, `logFormats`, `filesystemBackends`. 우산
++     패키지는 각각을 같은 이름의 `package`로 반영하며, 여러 라이브러리의 같은 이름 블록은
++     합쳐집니다. 그래서 `soundness.construables`는 jacinta, xylophone, honeycomb, caesura를
++     비롯한 십여 개 라이브러리의 `Construable` given을 담고, `soundness.wasiApis`는 WASI
++     백엔드가 있는 모든 라이브러리의 given을 담습니다. 우산 패키지를 거치는 경로와
++     라이브러리를 거치는 경로는 같은 given입니다: `import
++     soundness.monthFormats.englishMonths`와 `import aviation.monthFormats.englishMonths`는
++     서로 바꿔 쓸 수 있습니다.
+
+@ 0 7 0 1eaa53881dd3ea8014c4656499ec1423
++     선택 패키지의 given은 언제나 **이름으로 임포트합니다**. `import strategies.*`는 given을
++     임포트하지 않기 때문입니다. Scala의 와일드카드는 평범한 멤버만 선택하며, given에는 그
++     자신의 이름이나 `given` 선택자가 필요합니다. 또한 렉시컬 스코프로 임포트된 given은
++     컴패니언 객체의 어떤 given보다도 우선하며, 바로 이 점 덕분에 선택 패키지가
++     라이브러리의 기본값을 덮어쓸 수 있습니다. 따라서 `import soundness.*` 자체는 어떤
++     선택도 스코프로 가져오지 않습니다. 의도된 예외가 하나 있는데,
++     `explainMissingContext`입니다. 이것은 와일드카드가 이를 포함하도록 일부러 옛 방식의
++     `implicit def`로 되어 있습니다.
+
+@ 0 5 0 15d4e9f0dccd02c11e5356472f4f7c41
++     **빠진 이름.** 타입과 항은 별개의 네임스페이스에 살므로 타입 `via`와 메서드 `via`는
++     공존합니다. 하지만 두 라이브러리가 같은 *항*(또는 같은 *타입*) 하나를
++     `package soundness`로 내보내면 오버로드되지 않습니다. 컴파일러는 하나를 남기고 다른
++     하나를 조용히 버립니다. 그러한 충돌은 모두 판정을 거쳤으며, 진 쪽은 자신의 패키지를
++     통해 접근하고 그곳에서 이름을 유지합니다:
+
+% 0 1 0 1b6bea430224b167173b77cbfa415e01
+
+@ 0 15 0 192a359268eec99603e43374202f6470
++     column  이름
++     column  우산 패키지에 있는 것
++     column  다른 쪽에 접근하는 방법
++     row  `Channel`  perihelion의 WebSocket  `anticipation.Channel`(픽셀 채널)
++     row  `Completion`, `Completions`  exoskeleton의 것  `harlequin.Completion`, `prophesy.Completion`
++     row  `Fragment`  honeycomb의 것  `harlequin.Fragment`
++     row  `Descriptor`  embarcadero의 OCI  `hallucination.Descriptor`
++     row  `Diagnostic`  harlequin의 것  `frontier.Diagnostic`
++     row  `Message`  fulminate의 것  `perihelion.Websocket.Message`(WebSocket 프레임)
++     row  `Tag`  honeycomb의 HTML 태그  `probably.Tag`, `xylophone.Tag`
++     row  `Attributive`, `Renderable`  honeycomb의 것  `xylophone.Attributive`, `xylophone.Renderable`
++     row  `Universe`, `Classfile`  anthology의 것, mandible의 것  `degustation.Universe`, `degustation.Classfile`
++     row  `as`  distillate의 디코딩  `scintillate.as`(요청 본문)
++     row  `teletype`  escapade의 렌더링  `delicious.teletype`
++     row  `apply`로서의 `Kelvin(…)`  rudiments의 역인덱싱 `apply`  `import quantitative.*`
+
+% 1 1 0 1fe05398f31a392a1e01412394c85d10
+
+@ 0 8 0 155650acff16a34118650e7be0c1ea5f
++     몇몇 이름은 다른 이유로 빠져 있습니다. `export`가 그것들을 충실하게 전달할 수 없기
++     때문입니다. rudiments의 `Scribe`/`scribe`와 `Surveyor`/`survey`, zephyrine의
++     `Region`과 `Slate`는 `rudiments`와 `zephyrine`에서 직접 접근하며, perihelion의
++     `wsClient`와 `wsSessional`은 `perihelion`에서 이름으로 임포트합니다. 우산 패키지에서
++     의도적으로 제외한 정의는 소스에 `unexported` 애너테이션을 지니며, 각 라이브러리의
++     페이지는 자신의 이름 중 무엇이 내보내지지 않는지 밝힙니다. MathML 요소 타입들은 최상위가
++     아니라 `Mathml` 안에 있으므로, MathML을 손으로 쓰는 곳에서는
++     `import soundness.Mathml.*`로 맨 요소 이름을 얻습니다.
+
+@ 0 3 0 052eca2412609c460d0a286f753eaa7d
++     알아 둘 만한 가림이 하나 있습니다. ambience의 `System`이 내보내지므로
++     `import soundness.*` 아래에서 맨 `System`은 Soundness의 것이며, JDK의 것은
++     `java.lang.System`이라고 써야 합니다(`System.nanoTime`, `System.arraycopy`, …).
+
+@ 0 3 0 1834630768f344ab010764d96f42bec5
++     **일부 포워더를 손으로 쓰는 이유.** 합성된 `export` 포워더는 평범한 메서드이며, 어떤
++     정의들은 이 전달 과정을 견디지 못합니다. 그래서 우산 패키지는 그것들을 다시
++     선언하고, 각각 라이브러리의 원본에 위임합니다:
+
+@ 0 15 0 1d44b880508c497410578124839d3134
++     - *오버로드된* 확장을 `export`하면 오버로드 하나만 전달되므로, `thru`, `till`,
++       `tabulate`, 그리고 구간의 `each`는 모든 오버로드를 한 컴파일 단위에 담아 여기서
++       선언합니다.
++     - 타입클래스 증거가 의존적인 선행 `using` 절인 확장, 즉 역인덱싱 그룹인 `apply`, `at`,
++       `defines`, `confine`, `pick`, `unsafeAttested`와 `define`, `omit`, `keep`, `skip`은
++       소환이 실패하면 후보를 버리도록 그 절이 필요한데, 포워더는 그 절을 지닐 수
++       없습니다.
++     - 포워더는 캡처 애너테이션이 붙은 세분화를 잃으므로, zephyrine의 `via`와
++       `accepting`, contingency의 `throwUnsafely`, scintillate의 `httpServers` given 네
++       개는 캡처 집합과 함께 직접 써 둡니다.
++     - 객체의 `export`는 `def`, 즉 불투명 타입이 투명하게 보이는 불안정한 접두사이므로,
++       컬렉션 컴패니언은 매개변수화된 타입 별칭(`List`, `Sequence`, `Set`, `Map`,
++       `Chain`) 옆에 안정적인 `val`로 전달합니다.
++     - case 클래스의 `export`는 항인 생성자 프록시를 함께 가져오므로, `assign`과
++       `attribute`는 타입 별칭만으로 두고 항 이름은 anamnesis와 galilei에 남겨 둡니다.
+
+@ 0 6 0 053af8d316cfaf4c12acf92ee06ec896
++     **문서의 구성.** 각 패키지에는 그 이름을 딴 자신의 페이지가 있습니다. `soundness`를
++     통해 접근하는 이름은 그것을 정의하는 패키지의 페이지에 문서화되며, 각 라이브러리의
++     페이지는 어느 컴포넌트가 무엇을 기여하는지, 어떤 선택 패키지를 우산 패키지에
++     반영하는지, 어떤 given을 이름으로 임포트하는지 밝힙니다. 이 페이지에는 우산 패키지
++     자신의 선언마다, 그리고 given이 내보내지지 않고 여기서 선언되는 두 선택 패키지마다
++     항목이 있습니다.
+
+% 0 1 0 1fc842fa91f423f6194eba67aa7a2420
+
+% 0 1 0 13c80a33ef99f3ba0c85db502606332c
+
+% 0 1 0 07e938e88f794de21ee4aef72c4e5da2
+
+% 0 1 0 1dc77c0a102f9b9615298ea68f15e5ec
+
+@ 0 8 0 0d748645130d011b08255a6e39cf8254
++ entry .List   불투명 연결 리스트 `proscenium.List`, 그 컴패니언은 안정적인 값으로
++     `type List[+element] = proscenium.List[element]`와 `val List = proscenium.List`:
++     proscenium의 페이지에 문서화된 Soundness 리스트를 우산 패키지가 부르는 이름입니다.
++     불투명 생성자의 맨 별칭은 꿰뚫어 보이지 않으므로(`::`, `CanEqual`, 확장 메서드가
++     이를 다른 `List`로 취급할 것입니다) 타입은 매개변수화된 별칭입니다. 그리고 `def`
++     접두사를 통해 선택한 컴패니언 멤버는 불투명 타입의 우변을 보고 표준 라이브러리의
++     API 전체를 드러내므로, 컴패니언은 `export`된 `def`가 아니라 `val`입니다. `Nil`,
++     `::`, `#::`도 그 옆에 전달됩니다.
+
+% 2 1 0 1d5458575237339e0b6192668054763e
+
+% 3 1 0 1ba0ccdc08437c4b0602f78537064c92
+
+% 0 1 0 01ed19fed8a88b98057ae194a159bfd5
+
+% 0 1 0 1a2f01312c8454d91137e5ff1bb475d1
+
+% 1 1 0 1c5c4fcaef4011461409f42f2de5e821
+
+@ 0 2 0 0f712a82afe1aaf30255142b969231b3
++     표준 라이브러리 컬렉션으로 만든 리스트는 `xs.to[List]`가 아니라 `List.from(xs)`입니다.
++     stdlib 수신자에서 후자는 Scala 자체의 `to`에 닿아 팩토리가 없어 실패합니다.
+
+@ 0 5 0 078e1935f7885ee811241073ea0350f6
++ entry .Sequence   불투명 인덱스 시퀀스 `proscenium.Sequence`, 그 컴패니언은 안정적인 값으로
++     `type Sequence[+element] = proscenium.Sequence[element]`와 `val Sequence =
++     proscenium.Sequence`: proscenium의 페이지가 설명하듯 불투명 타입 뒤에 있는 불변
++     `Vector`입니다. `List`와 같은 이유로 매개변수화된 별칭과 안정적인 `val`로
++     전달됩니다.
+
+% 2 1 0 00b717e417ffaf26110da6700f447778
+
+% 3 1 0 1a7495fb577f9dd91bcf3e6c76edba7a
+
+% 5 1 0 1a6908132ae54f4b04243fac558fdc41
+
+% 0 1 0 1ee0190c84e7cd800c449cbed5d20051
+
+% 1 1 0 1e458d3b85a3cc8e1575b92ebed5826c
+
+@ 0 4 0 0dde3ee6e89b5ca205ca1edc6487460c
++ entry .Set   불투명 해시 집합 `proscenium.Set`, 그 컴패니언은 안정적인 값으로
++     `type Set[element] = proscenium.Set[element]`와 `val Set = proscenium.Set`이며,
++     `List`와 같은 이유로 별칭과 안정적인 `val`로 전달됩니다. `Set`은 `Reshapable`이지만
++     안정적인 순서가 없으므로 `sort`하지 않습니다.
+
+@ 0 5 0 0a5ebff2da2aaa770652fd051598ffcd
++ entry .Map   불투명 해시 맵 `proscenium.Map`, 그 컴패니언은 안정적인 값으로
++     `type Map[key, +value] = proscenium.Map[key, value]`와 `val Map = proscenium.Map`이며,
++     `List`와 같은 이유로 별칭과 안정적인 `val`로 전달됩니다. `map.confine(key)`,
++     `map(key)`, `map.define(key, value)`, `map.omit(key)`는 우산 패키지의 역인덱싱
++     확장입니다.
+
+% 2 1 0 1dd28fc07ae889150132fb540e89861f
+
+% 3 1 0 1c1bed034ffe626203a924908af8295b
+
+% 5 1 0 1f21e0fb0c508d94064fdff9c530322e
+
+% 6 1 0 15529da984c51c1011b8100801ae3ba3
+
+% 7 1 0 0fa034f4c263ac3f006dd7c9d12a0513
+
+@ 0 5 0 1b7dc9a57d807a2e1de50f1a4cb07b2a
++ entry .Chain   불투명 지연 시퀀스 `proscenium.Chain`, 그 컴패니언은 안정적인 값으로
++     `type Chain[+element] = proscenium.Chain[element]`와 `val Chain = proscenium.Chain`:
++     불투명 타입 뒤에 있는 `LazyList`이며, `List`와 같은 이유로 별칭과 안정적인 `val`로
++     전달됩니다. 그 지연 `keep`과 `skip`은 컴패니언에 있으며, 우산 패키지 자신의
++     `keep`과 `skip`은 `Chain` 수신자가 여전히 그것들에 닿도록 짜여 있습니다.
+
+@ 0 5 0 1facdda4504812290b96edeb704db533
++ entry .infer   `infer[context]`: 인라인 전개 지점에서 컨텍스트 값을 소환함
++     `transparent inline def infer[context]: context = summonInline[context]`이며,
++     `import soundness.*`를 대상으로 쓴 코드가 proscenium의 것과 같은 철자를 갖도록 우산
++     패키지에 선언되어 있습니다. 인라인 메서드 안에서 탐색은 메서드가 정의된 곳이 아니라
++     전개되는 곳에서 일어납니다. 인라인이 아닌 형태는 `summon`입니다.
+
+@ 0 7 0 082797ce229aa68a1a18215ef8aeae99
++ entry .explainMissingContext   실패한 모든 암시적 탐색을 설명함, `import soundness.*`로 들어옴
++     frontier의 포괄적인 `frontier.context.explainMissingContext`의 우산 패키지 형태입니다.
++     모든 암시적 탐색에서 후보가 되며, 탐색이 실패하면 컴파일러는 자신의 간결한 메시지
++     대신 시도한 후보들, 각 후보가 요구한 것, 그리고 클래스패스의 어떤 인스턴스가 그것을
++     충족할지를 렌더링한 트리로 보고합니다. 이것 없이도 탐색이 성공할 때는 비켜서서
++     아무것도 기여하지 않으므로, 프로그램이 쓰는 인스턴스를 결코 바꾸지 않습니다.
+
+% 2 1 0 0d68f2da6f39c8281aea57d204f30184
+
+% 3 1 0 1eb3c5d85c95e3591b3497e278632098
+
+% 0 1 0 12921236bce385d40855562298c83f0e
+
+% 1 1 0 1ce8b8e2cc9e49dd052da87a9b8e52e8
+
+@ 0 5 0 1c568bb050982a781591a1f3f59cdab9
++     와일드카드 임포트는 given을 제외하는데 이것은 `import soundness.*`를 쓰는 누구에게나
++     스코프에 있어야 하므로, `given`이 아니라 옛 방식의 `transparent inline implicit def`로
++     되어 있습니다. `@scala.annotation.internal.diagnostic` 애너테이션이 붙어 있으며,
++     Proscala 컴파일러가 이를 존중합니다. 그 한계와 트리의 형태는 frontier의 페이지가
++     설명합니다.
+
+@ 0 3 0 11e92bcc2ac0b75c1d150d4d557f3cec
++ entry .repackage   burdock 리패키저의 `@main` 진입점: `java -cp app.jar soundness.repackage`
++     명령줄 진입점으로, 모든 Soundness 애플리케이션이 지니는 정규화된 이름으로 실행할 수
++     있도록 `soundness` 패키지에 있습니다:
+
+% 0 1 0 04b53e90373db9ee0dcbb0c2bab35fe3
+
+% 0 1 0 131a1acda8fe5890080ba4c51a9b9971
+
+% 1 1 0 08f7cc58abbb6dca1d9632309e2fd5cd
+
+@ 0 3 0 1b370e4a62f24f2c1aaf9295df56de63
++     인자를 `List[Text]`로 `burdock.repackage`에 넘기며, 이는 실행 중인 애플리케이션의
++     JAR을 제자리에서 다시 쓰면서 그 공개된 의존성들을 외부로 빼냅니다. 인자와 출력은
++     burdock의 페이지가 설명합니다.
+
+@ 0 6 0 0d82d376197d09ee04a32dd17d0918d6
++ entry .assign   stratiform의 `@assign(layer)` 애너테이션, 타입만으로 전달됨
++     `type assign = stratiform.assign`: stratiform의 페이지가 설명하듯 case 클래스 필드를
++     TEL 스키마 계층에 배치하는 필드 애너테이션입니다. 클래스를 내보내면 그 생성자 프록시인
++     항 `assign`도 내보내져 anamnesis의 `assign` 메서드를 가리게 되므로, `export`가 아니라
++     타입 별칭입니다. 애너테이션 `@assign(…)`은 어느 쪽이든 똑같이 읽힙니다.
+
+% 2 1 0 014572436a4986eb154e88c593d9552c
+
+% 3 1 0 11cce612f15effe81e9ff5e6ace44106
+
+% 0 1 0 19bfc4712dbfb1a2148c364ad3079f76
+
+% 0 1 0 1f9ac28a530652d90ffc8d9231c55124
+
+% 1 1 0 1cf7f8ffbe45ff4519ec94c093e0a0b0
+
+@ 0 6 0 1ccbfd64dc4c8501039edc772535c03e
++ entry .attribute   xylophone의 `@attribute` 애너테이션, 타입으로. 항은 galilei의 것
++     `type attribute = xylophone.Xml.attribute`: case 클래스 필드를 자식 요소가 아니라 XML
++     속성으로 표시하는 애너테이션입니다. galilei와 tarantula가 이미 `attribute`라는
++     *항*(경로의 확장 속성이나 요소의 속성을 읽는 것)을 우산 패키지로 내보내고 있어
++     case 클래스의 컴패니언이 그것과 충돌할 것이므로, `export`가 아니라 타입 별칭입니다.
++     애너테이션에는 타입만 있으면 됩니다.
+
+% 2 1 0 16da3c51bf20479d1f2c8b988d1173c4
+
+% 3 1 0 0f823ecd35b01a7d12b0bc9d96343149
+
+% 0 1 0 045ceb6de96059cf17c04afedd43b60d
+
+% 1 1 0 19acb75380c33efa083d5bad022668bc
+
+@ 0 7 0 0d7bf49eee93caa50570c13229d582c9
++ entry .thru   `start thru end`: 끝을 포함하는 두 서수 사이의 구간, 양 끝이 한정되어 있으면 한정됨
++     `Ter thru Sen`은 `Ter`, `Quat`, `Quin`, `Sen`으로 된 구간입니다. 오버로드가 두 개
++     있으며 모두 우산 패키지에 선언되어 있습니다. 평범한 `Ordinal`에 대해서는 결과가 평범한
++     `Interval`이고, 같은 값에 한정된 두 서수(`Ordinal in form`)에 대해서는
++     `Interval in form`이며, 그 모든 서수는 그 값을 항상 성공하는 방식으로 읽습니다.
++     `export`는 오버로드 하나만 전달하고, 그러면 평범한 `Ordinal` 수신자에게 한정된
++     오버로드가 제시되어 실패하므로, denominative에서 내보내지 않고 여기서 선언합니다.
+
+% 2 1 0 09adc7dc5bfc1a1a0d062f6a5f03f247
+
+% 3 1 0 1b48bb1f32a3fc5c0b2c407213f78f92
+
+% 0 1 0 0fd6950ebf8822c90139575f9997b12f
+
+% 1 1 0 12ab99a5f4e041c91dca18df18ddee2d
+
+@ 0 4 0 1f9bdf784bbf10ee087ed62d821eb97c
++ entry .till   `start till end`: 끝을 제외하는 두 서수 사이의 구간, 양 끝이 한정되어 있으면 한정됨
++     `Ter till Sen`은 `Ter`, `Quat`, `Quin`이고, `Sec till Sec`은 비어 있습니다. `thru`와
++     마찬가지로, `export`는 하나만 전달할 것이므로 평범한 것과 한정된 것 두 오버로드를 우산
++     패키지에 함께 선언합니다.
+
+@ 0 6 0 1694799cd12ffffd11363a2c547e845a
++ entry .tabulate   `xs.tabulate { i => … }`: 값이나 구간의 서수마다 요소 하나씩으로 된 `Sequence`
++     `each`의 수집하는 짝으로, 위치마다 요소 하나씩을 순서대로 담은 `Sequence`를 만듭니다.
++     `thru`와 같은 이유로 세 오버로드를 우산 패키지에 함께 선언합니다. `Countable` 값에
++     대해서는 람다가 `Ordinal in value.type`을 받으므로 값을 맨 형태로 읽고, 평범한
++     `Interval`에 대해서는 평범한 `Ordinal`을, `Interval in form`에 대해서는
++     `Ordinal in form`을 받습니다. 각각 `denominative.tabulate`에 위임합니다.
+
+% 2 1 0 1880c967d758dd5c1b4f264f577117b0
+
+% 3 1 0 0aa22d41fc34640f03054059b855fa9a
+
+% 5 1 0 136b082868d7a2aa097853d9bf2f0997
+
+% 0 1 0 16ef06ec0a46527c08432d64a386e767
+
+% 1 1 0 0f9ef1d86bc0edfe03e0faa3de45675c
+
+@ 0 9 0 033400a6c2a7cff111e67a5d163477f6
++ entry .each   `interval.each { i => … }`: 구간의 모든 서수를 순서대로 방문함
++     우산 패키지는 rudiments에서 내보내는 컬렉션 `each` 옆에 `each`의 구간 오버로드 두 개를
++     선언합니다. 평범한 `Interval`에 대해서는 람다가 `Ordinal`을 받고, 한정된
++     `Interval in form`에 대해서는 `Ordinal in form`을 받으므로 안에서의 읽기가 항상
++     성공합니다. 이들은 모두 한 스코프를 공유해야 하며(`package soundness`에서 같은
++     이름의 최상위 정의 둘은 오버로드되지 않고 하나가 조용히 버려집니다), 한정된
++     오버로드는 평범한 오버로드 옆에 있어야 합니다. 그렇지 않으면 한정된 수신자에 대해
++     평범한 것이 이겨서 오류 없이 그 브랜드를 벗겨 냅니다. 컬렉션 형태
++     `xs.each { x => … }`는 rudiments의 페이지에 문서화되어 있습니다.
+
+% 2 1 0 153b3d3649416408196da30b52bc4f27
+
+% 3 1 0 19bba5ce688cc672029f37f307b43b45
+
+% 0 1 0 161651618b79a789158fce49c3020b76
+
+% 0 1 0 0552678106cff1b81283dcaf10ddd11d
+
+% 1 1 0 0ad4724f5a7c13b40d1558b0f8946e14
+
+@ 0 9 0 1d45363e228532f700af66460a323ed0
++ entry .apply   `xs(index)`: 인덱스 위치의 요소, 한정된 인덱스면 맨 값으로, 아니면 `Optional`로
++     `Applicable` 인스턴스가 있는 모든 값(`Ordinal`로 읽는 컬렉션, 키로 읽는 `Map`,
++     `Ordinal`로 읽는 `Text`)에 대한 범용 역인덱싱 읽기입니다. 그 증거가 포워더가 지닐 수
++     없는 의존적인 선행 `using` 절이므로, 내보내지 않고 여기서 다시 선언합니다.
++     `rudiments.apply`에 인라인으로 위임하므로, `Operand in xs.type` 타입의 인덱스
++     (`confine`, `pick`, `each`, …에서 온 것)는 요소를 맨 값으로 읽고, 그 밖의 인덱스는
++     검사를 거쳐 `Optional`을 줍니다. 두 번째 오버로드는 `& Sized[n]` 타입의 동결된 배열을
++     리터럴 서수로 읽으며, 코드가 컴파일될 때 `n`에 대해 검사합니다. 자세한 설명은
++     rudiments의 페이지에 있습니다.
+
+% 2 1 0 112d22a355f79f5c033fb41a8ff74223
+
+% 3 1 0 0393554810a2c50a123a191180104efc
+
+% 5 1 0 14f679673800de550134491034f80566
+
+% 0 1 0 148f7bab0c2baa491d476cf8cc91a95d
+
+% 0 1 0 123c90370b7f934f053a53c5a0039953
+
+% 1 1 0 0149e2b7178398530a10c24f23e59ace
+
+@ 0 4 0 1178d2323c6133bf140fd133c730e7fc
++ entry .at   `xs.at(index)`: `xs(index)`와 같은 읽기, 한정된 인덱스면 맨 값으로, 아니면 `Optional`로
++     `apply`와 동일하며, 우산 패키지에 그것과 함께 다시 선언되고 `rudiments.at`에
++     위임합니다. 위치 접근을 `xs.at(Sec)`로, 키 접근을 `map.at(key)`로 쓰는 코드를 위해
++     남겨 두었습니다.
+
+@ 0 4 0 152b5822d57a6b740c71fa1adae7f186
++ entry .defines   `xs.defines(index)`: 인덱스나 키가 값에 대해 정의되어 있는지 여부
++     값의 `Applicable` 인스턴스가 그 인덱스를 포함하면 참입니다. 컬렉션의 범위 안에 있는
++     서수, 또는 `Map`에 있는 키입니다. 역인덱싱 그룹의 나머지와 함께 우산 패키지에 다시
++     선언되며, 한 줄짜리 본문을 위임하지 않고 복제했습니다.
+
+@ 0 5 0 173813604391eafe13ccab6fb6caeaa3
++ entry .confine   `xs.confine(index)`: 인덱스를 값에 대해 검사하고 그 값의 브랜드를 붙여 반환함
++     인덱스가 값에 대해 정의되어 있지 않으면 `Unset`이고, 그렇지 않으면 인덱스 자체를
++     `Operand in xs.type` 타입으로 돌려주므로 뒤따르는 `xs(i)`는 맨 값이며 아무것도 다시
++     검사하지 않습니다. 서수뿐 아니라 키에도 동작합니다. 역인덱싱 그룹의 나머지와 함께
++     우산 패키지에 다시 선언되어 있습니다.
+
+% 2 1 0 0a69ac665b168dac0f60c7859eb0aabb
+
+% 3 1 0 19467f19d12a97791cf4ae1fa3af3587
+
+% 5 1 0 0a63bf4f20e90a390ec170ebe81048b6
+
+% 6 1 0 0e9e786f724e62d31b38f7bbed843f38
+
+% 7 1 0 11d3f7a712ac1de5042ab5324ddb80b2
+
+@ 0 4 0 0f9b2944b23b47330eb03233f88a82d6
++ entry .pick   `xs.pick(index) { i => … }`: 인덱스를 검사하고 한정된 인덱스로 람다를 실행하거나 `Unset`을 줌
++     `confine`과 `let`을 합친 형태입니다. 람다는 인덱스를 `Operand in
++     xs.type` 타입으로 받으므로 `xs`를 맨 값으로 읽으며, 결과는 `Optional`이고 인덱스가
++     정의되어 있지 않으면 `Unset`입니다. 역인덱싱 그룹의 나머지와 함께 우산 패키지에 다시
++     선언되어 있습니다.
+
+% 2 1 0 1882bca90340f1271d5d8411fdfcde9b
+
+% 3 1 0 089403dade3bbb32091b5b789207fc3a
+
+% 5 1 0 13c41bfc069f06ca1311ab8bba544ce8
+
+% 0 1 0 071c6ed34526443800e7693becbb5d88
+
+% 1 1 0 12ae67c410a162c302a71da2584a3f2d
+
+@ 0 7 0 166762606bb1a6260b0c1a19ab194671
++ entry .unsafeAttested   호출자의 말을 믿고 인덱스나 구간에 값에 대해 유효하다는 브랜드를 붙임
++     `xs.unsafeAttested(index)`는 검사 없는 `confine`으로, `Operand in xs.type`을 곧바로
++     발행합니다. `xs.unsafeAttested(index) { i => … }`는 그 증명의 스코프를 람다로
++     한정합니다. `interval.unsafeAttested(xs)`는 `Interval`에 `Interval in xs.type`
++     브랜드를 붙입니다. 모든 형태가 소거된 `Unsafe` 토큰을 받으므로 호출은 `unsafely`
++     안에 놓이며, 모든 호출에는 한계를 증명하는 구성을 밝히는 주석이 달립니다. 역인덱싱
++     그룹의 나머지와 함께 우산 패키지에 다시 선언되어 있습니다.
+
+% 2 1 0 0e5a676a895e3c8b1169f4cb608a62b6
+
+% 3 1 0 09c8b47f128664fe0b7cbfa99e5856c8
+
+% 0 1 0 11ffb27e0432af721657799d6bedaaa1
+
+% 0 1 0 1ee937620fd36ed00be4b497beef38db
+
+% 0 1 0 04533c7bf32cb0ae13438b2019f825fc
+
+% 0 1 0 1f4851f735ca7cdf1d5f6948c7c02ac4
+
+% 1 1 0 10cd1a69ef614cbe000df8a84294e013
+
+@ 0 5 0 02d835c8cb8d3612059e2466926bff48
++ entry .define   `xs.define(index, value)`: 위치나 키 하나를 설정한 컨테이너의 사본
++     수신자의 `Definable` 인스턴스를 통합니다: `Sequence`에서 `xs.define(Sec, 9)`, `Map`에서
++     `map.define(key, value)`. 범위를 벗어난 서수는 컨테이너를 바꾸지 않고, 없는 키는
++     항목을 추가합니다. 증거가 의존적인 선행 `using` 절이므로 우산 패키지에 다시
++     선언되어 있습니다.
+
+% 2 1 0 0cd3d68fce8db45b002f1e228b3f1e1f
+
+% 3 1 0 1395deafe5e342661f281454d25ab356
+
+% 0 1 0 0b6ee581a3070a66071a154659e36e50
+
+% 1 1 0 15197378eb781c3511dad2148f8e13a4
+
+@ 0 4 0 16051de06086b83c0f553d7fd5345114
++ entry .omit   `xs.omit(index)`: 키나 위치 하나를 뺀 컨테이너의 사본
++     수신자의 `Omissible` 인스턴스를 통합니다. `map.omit(key)`는 항목 하나를 제거하며, 없는
++     키는 맵을 그대로 둡니다. 증거가 의존적인 선행 `using` 절이므로 우산 패키지에 다시
++     선언되어 있습니다.
+
+@ 0 7 0 03ac612c6442982f00fe9c2cdc933261
++ entry .keep   처음(`Bidi.Rtl`이면 마지막) `count`개의 요소, 또는 술어에 맞는 선두 구간
++     `xs.keep(3)`은 요소 세 개를, `xs.keep(3, Bidi.Rtl)`은 마지막 세 개를,
++     `xs.keep(_ < 4)`는 맞는 선두 구간을 취합니다. 필터가 아니라 접두사입니다.
++     `Segmentable`을 통해 모양을 보존하므로 `Text`는 `Text`로 남습니다. `Segmentable`
++     인스턴스가 없는 `Chain` 수신자가 이 후보를 버리고 `Chain`의 컴패니언에 있는 지연
++     `keep`에 닿도록, 내보내지 않고 우산 패키지에 다시 선언합니다. 포워더라면 호출을
++     가로채고 실패할 것입니다.
+
+% 2 1 0 17b4f6f0f71d13971f720d4fd284c764
+
+% 3 1 0 17e4fa1be447729b076fa0b1fd5558b8
+
+% 0 1 0 1c5b47f448c8732b01e88325ac9eb147
+
+% 0 1 0 09e4677c6ad2b13c1ec42e243423942a
+
+% 1 1 0 0214fbb2069a22511571fccf1abbe021
+
+@ 0 4 0 144b7daa5c4f40601509e367a39e657a
++ entry .skip   처음(`Bidi.Rtl`이면 마지막) `count`개를 뺀 모든 요소, 또는 맞는 선두 구간 뒤의 모든 요소
++     `keep`의 여집합입니다. `xs.skip(2)`는 요소 두 개를, `xs.skip(2, Bidi.Rtl)`은 마지막 두
++     개를, `xs.skip(_ == ' ')`는 선두의 공백 구간을 버립니다. `Chain`이 컴패니언의 지연
++     `skip`에 닿도록, `keep`과 같은 이유로 우산 패키지에 다시 선언되어 있습니다.
+
+@ 0 7 0 0556083e6b9a8bcb03fbc875faf6d68e
++ entry .via   `stream.via(stage)`: `Ductile` 인스턴스가 있는 단계를 거쳐 당겨지는 스트림
++     zephyrine의 당기기 합성을 위해 우산 패키지에 손으로 쓴 포워더입니다. 스트림과 단계를
++     소비하고, 단계의 `Transport` 위에서 단계의 `Result` 타입 스트림을 주며, `Buffering`이
++     필요합니다. 합성된 포워더는 캡처 검사에서 의존적인 `ductile.Result` 세분화를 잃을
++     것이므로, 이것은 직접 써 두고 `zephyrine.via`에 위임하며, 동작은 동일합니다. *타입*
++     `via`(로캘 안에서 계산된 값)는 cosmopolite의 것으로, 타입 네임스페이스에 있어
++     충돌하지 않습니다.
+
+% 2 1 0 0583191f97c4728c024a71a148c11579
+
+% 3 1 0 11edfdc66cfa1bff01c176d2a9e8673e
+
+% 0 1 0 1ce543c070756ca7033d2356903af397
+
+% 0 1 0 0b1e22680a708fa418dc46e682b2353f
+
+% 0 1 0 0fa7d1ff594903310b01de83c23aa37e
+
+% 0 1 0 1fe95cbfb72bd37419a1f42d10c935b2
+
+% 1 1 0 0f2697f1eaf1876e0eff40de9d842df4
+
+@ 0 5 0 14b048d2340666bb055d68765460f79c
++ entry .accepting   `intake.accepting(stage)`: `Ductile` 인스턴스가 있는 단계를 거쳐 밀어 넣는 인테이크
++     zephyrine의 밀기 합성을 위해 우산 패키지에 손으로 쓴 포워더입니다. 인테이크와 단계를
++     소비하고, 단계의 `Upstream` 위에서 단계의 `Operand` 타입 인테이크를 주며,
++     `Buffering`이 필요합니다. `via`와 같은 이유로 내보내지 않고 직접 써 두었으며,
++     `zephyrine.accepting`에 위임합니다.
+
+@ 0 6 0 0e705eff31b104850a9a5dc4229c23c1
++ entry .dispose   `handle.dispose()`: Wasm으로 컴파일된 코드에서 WIT 리소스 핸들을 해제함
++     xenophile의 `wasm` 컴포넌트에만 있는, `xenophile.Wasm.Handle`에 대한 인라인
++     확장입니다. `WasmInvoke.dispose`로 전개되며, 이는 리소스의 `[resource-drop]`
++     Component Model 임포트를 내보냅니다. `invoke`처럼 평범한 `inline`이므로, 임포트는
++     하류의 Wasm 링크 호출 지점에서 구체화됩니다. 프로그램은 얻은 핸들을 다 쓰고 나면,
++     보통 `finally`에서, 모두 해제해야 합니다.
+
+@ 0 5 0 110cfbfd7ba1761d0023aeafdea35d19
++ entry .threads   parasite의 스레딩 모델들, 각각 이름으로 임포트할 `Threading` given
++     `parasite.threads`로 가는 포워더들의 객체입니다: `platformThreads`,
++     `virtualThreads`, `adaptiveThreads`, `pooledThreads`, `javascriptThreads`이며,
++     parasite의 페이지에 문서화되어 있습니다. parasite 자신의 것처럼 패키지가 아니라
++     객체입니다. 그 given들은 케이퍼빌리티이며, 케이퍼빌리티는 객체 안에 살아야 합니다.
+
+% 2 1 0 040e53f4eb6fc992064f626e9cfd3198
+
+% 3 1 0 1d07e33a8606e3ee03f423aa8a04e042
+
+% 0 1 0 1c1f3e45ded604af0bc729117e24f8f7
+
+% 1 1 0 1fbd7da930f7d31d0fab2066905f33c7
+
+@ 0 4 0 08fc25de57db6c121570dfee4ddd34de
++ entry .supervisors   parasite의 전역 수퍼바이저, 이름으로 임포트할 given으로
++     `parasite.supervisors.globalSupervisor`, 즉 `PlatformSupervisor`를 `Supervisor`
++     given으로 전달하는 객체로, `Threading`이 아니라 수퍼바이저 자체가 필요한 코드를 위한
++     것입니다.
+
+@ 0 5 0 0ee708c3c0504ce603a16ee9fe99f8b3
++ entry .unsupervised   parasite의 프로세스 수명 모니터, 어떤 `supervise` 스코프 밖에서 블로킹하기 위한 것
++     `parasite.unsupervised.orphanMonitor`를 전달하는 객체로, 호출한 플랫폼 스레드를
++     파킹하고 아무것도 감독하지 않는 `Monitor`입니다. 데몬 생명 주기와 프로세스 수명
++     동안의 대기를 위한 의도된 탈출구입니다. 블로킹 영역이 이미 스코프로 한정되어 있는
++     곳에서는 어디서나 `supervise`를 선호하십시오.
+
+@ 0 1 0 1ad2761431b3688b08d662095e7e8bf6
++ entry .strategies   모든 라이브러리에서 합쳐진 오류 처리 전략들. `throwUnsafely`는 여기서 선언됨
+
+% 1 1 0 0878aa0482e67db11b706d924e0bd498
+
+@ 0 6 0 095d21e12446cde8039b2e76f50467b9
++       우산 패키지의 `strategies` 선택 패키지입니다. 그 given들은 오류가 발생했을 때
++       무슨 일이 일어날지 결정하는 `Tactic`이며, `import strategies.*`는 given을
++       임포트하지 않으므로 각각을 이름으로 임포트합니다. 대부분은
++       `contingency.strategies`로 가는 포워더(`fatalErrors`, `mitigation`,
++       `throwSafely`, `uncheckedErrors`)이며 contingency의 페이지에 문서화되어 있습니다.
++       `throwUnsafely`만 여기서 선언됩니다.
+
+% 0 1 0 18315661a642cc4713beb70855b927f5
+
+% 1 1 0 06e1f9e27e2e381a09e64b718299b319
+
+% 1 1 0 08179c3df5912f8c1f58536a294a48ae
+
+% 0 1 0 19afb8e95c25a4f5044a33e4074e9c21
+
+% 1 1 0 0ef047122ef6aa300ace3e4f0699c88f
+
+% 0 1 0 0e3ef618e488455508792ae085ee09a9
+
+@ 0 7 0 00f18026316b86631c7962cf211dea2e
++   entry .throwUnsafely   모든 오류를 평범한 예외로 던짐, 케이퍼빌리티가 필요 없음
++       `contingency.strategies.throwUnsafely`에 위임하는 순수한 `ThrowTactic[Hazard]^{}`이므로,
++       반공변성에 의해 모든 `Tactic[error]`를 한꺼번에 충족합니다. 익스포트 포워더가 아니라
++       위임하는 given입니다. 포워더는 메서드이며, 값 given의 우산 패키지 이름은 그것을 통해
++       소환된 모든 `^{tactic}` 인스턴스의 캡처 집합에 들어가게 되는데, 메서드는 합법적인
++       캡처 참조가 아니기 때문입니다. 스크립트와 프로그램의 가장 바깥 계층에
++       알맞습니다. 라이브러리는 대신 무엇을 발생시키는지 밝혀야 합니다.
+
+@ 0 1 0 008339a2089dfa9c058050e907dde547
++ entry .httpServers   scintillate의 HTTP 서버들, 각각 이름으로 임포트할 `Protocolic` given
+
+% 1 1 0 086c62bf7392c7701cfad8130309328a
+
+@ 0 7 0 1b76d5e422e43862142131dc1af0c40e
++       우산 패키지의 `httpServers` 선택 패키지입니다. 어느 서버가
++       `tcp"8080".serve[Http]`에 응답할지는 이 중 하나를 이름으로 임포트해서 고릅니다.
++       합성된 익스포트 포워더는 given의 캡처 애너테이션이 붙은 세분화 타입을 잃으므로, 네
++       개 모두 `scintillate.httpServers`로 가는 손으로 쓴 포워더로서 여기 선언되어
++       있습니다. 각각은 포트 80, 443, 8080, 8000에 대해
++       `scintillate.httpServers.HttpdFor[port]` 타입이며, 주어진 `Tactic[Httpd.Error]`와
++       `Monitor`를 캡처하고, 스코프에 `Probate`, `Httpd.Event is Loggable`,
++       `WebserverErrorPage`가 필요합니다.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 0 1 0 0ff09fd85a6fbb540f3b2a2530c17d7e
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 05e58c57513ff4fb1664b4fb5914cddd
+
+% 0 1 0 0b1a7e211e92884b152d013f713fb2b2
+
+% 1 1 0 041863eca0f6d4e71b29eb621b1a83f0
+
+% 0 1 0 0501b13bd2211d43198087765cafdd33
+
+% 0 1 0 11738106f6d88b28149224b62d875beb
+
+% 0 1 0 07aee3a963c81e41082d67adafd250ef
+
+% 0 1 0 1e5e0a61e64bc2840669a827caf48567
+
+% 0 1 0 116b1bd0a8b68ab10d6b03f914f29df8
+
+% 0 1 0 0a2c389b0309ea7915422e5e13a19957
+
+% 1 1 0 04cf7290391dc935025305928ede3a56
+
+% 0 1 0 1f3234416814a8c9156c65143687a776
+
+% 0 1 0 0a31d44dd24d71231cf170324d917bac
+
+% 0 1 0 0db19d4bf145a35613d9ff6dc6aba3c6
+
+@ 0 12 0 0247a1e7202fb7f61cdd06cde7c1af74
++   entry .jdkHttpserver   `localhost`에서 JDK의 `Httpd`가 제공하는 `Http`
++       `scintillate.httpServers.jdkHttpserver`를 전달합니다. JDK의
++       `com.sun.net.httpserver` 위에 만든 서버로, 루프백 인터페이스에만 바인딩됩니다.
++   entry .jdkHttpserverPublic   모든 인터페이스에서 JDK의 `Httpd`가 제공하는 `Http`
++       `scintillate.httpServers.jdkHttpserverPublic`을 전달합니다. `jdkHttpserver`와 같지만
++       모든 네트워크 인터페이스에 바인딩되므로 다른 기기에서 접근할 수 있습니다.
++   entry .soundnessHttpd   `localhost`에서 scintillate 자신의 `SocketServer`가 제공하는 `Http`
++       `scintillate.httpServers.soundnessHttpd`를 전달합니다. TLS 위의 HTTP/2도 말하는
++       Soundness 자신의 서버로, 루프백 인터페이스에만 바인딩됩니다.
++   entry .soundnessHttpdPublic   모든 인터페이스에서 scintillate 자신의 `SocketServer`가 제공하는 `Http`
++       `scintillate.httpServers.soundnessHttpdPublic`을 전달합니다. `soundnessHttpd`와
++       같지만 모든 네트워크 인터페이스에 바인딩됩니다.

@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 4 0 16e0fbc934fe333113463629631cab98
++ 큰 문서나 스트리밍 출력에는 `source`가 `Document[Html]`을 대신 청크 단위의
++ [`Stream[Text]`](streams.md)로 제공합니다. 문서는 동시에 실행되는 작업이 기록하므로, 스트림은
++ [동시성](concurrency.md) 컨텍스트가 스코프에 있는 상태에서 `supervise` 안에서 받아 읽습니다.
+
+% 0 1 0 04e191ce5932bc2417464d0a97340a2d

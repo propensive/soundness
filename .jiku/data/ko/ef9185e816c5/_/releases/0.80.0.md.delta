@@ -1,0 +1,72 @@
+jiku 2 language
+
+% 0 1 0 0b9519dc878b57e5008fe7c2e46fdfac
+
+@ 0 1 0 1c284e1f771309751588e15f65047ea9
++ 2026년 12월 1일에 릴리스되었으며, 0.79.0 이후 19개의 풀 리퀘스트가 포함되었습니다. 코드를 수정해야 하는 변경 사항은 [마이그레이션 노트](https://github.com/propensive/soundness/blob/main/etc/migration/0.80.0.md)에 나열되어 있습니다.
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## 일반
+
+@ 0 15 0 0bfdb714d46afe81139f78a67e5aa593
++ - Soundness는 Proscala 1.2.1과 함께 Scala의 `main` 라인으로 컴파일되며, 이를 대상으로 컴파일하는 프로젝트도 같은 컴파일러를 사용합니다. ([#2568](https://github.com/propensive/soundness/pull/2568))
++ - Soundness는 Proscala 1.3.0으로 옮겨 가며, `-Zdistinct-unions`로 컴파일됩니다. ([#2598](https://github.com/propensive/soundness/pull/2598))
++ - 캡처 검사가 그 보장에서 발견된 틈을 메웁니다. 파일의 내용은 `open`을 벗어날 수 없고, 빌려준 영역이나 커서의 표시는 그 대여보다 오래 살 수 없으며, 캡처 검사가 거부하던 여러 평범한 예제가 이제 컴파일됩니다. ([#2568](https://github.com/propensive/soundness/pull/2568))
++ - 각 번들과 Soundness 전체가 하나의 의존성으로 릴리스되며, 컴파일된 문서는 `soundness-docs` jar로 릴리스됩니다. ([#2568](https://github.com/propensive/soundness/pull/2568))
++ - 어떤 오류 메시지도 라이브러리 이름으로 시작하지 않으며, 볼트 코드는 괄호 없이 씁니다. ([#2598](https://github.com/propensive/soundness/pull/2598))
++ - 이 릴리스는 문서 jar 없이 만들어졌습니다. 릴리스된 어떤 Fuel도 아직 새 컴파일러로 빌드된 jar를 대상으로 문서 jar를 컴파일할 수 없기 때문입니다. ([#2600](https://github.com/propensive/soundness/pull/2600))
++ - 853개의 짧은 예제를 담은 저장소가 각 [튜토리얼](../soundness/modules/overview.md)의 주제를, 검사되는 리터럴, 타입이 있는 오류, 캡처 검사 같은 Soundness의 25가지 아이디어 중 하나에 비추어 보여 줍니다. ([#2566](https://github.com/propensive/soundness/pull/2566))
++ - 발표 자료 하나가 정확한 처리의 원칙 아래, Soundness가 코드가 컴파일될 때 검사하는 리터럴을 설명하며, 함께 읽을 원고가 딸려 있습니다. ([#2579](https://github.com/propensive/soundness/pull/2579))
++ - 검사되는 리터럴에 관한 발표 자료는 Soundness 영상으로 시작합니다. ([#2586](https://github.com/propensive/soundness/pull/2586))
++ - 검사되는 리터럴에 관한 발표 자료의 예제가 절반으로 줄었고, 첫 예제를 쓰이는 대로 한 단계씩 보여 줍니다. ([#2592](https://github.com/propensive/soundness/pull/2592))
++ - 문서가 다시 API와 보조를 맞추게 되었으며, `fuel compile`이 약 310개를 보고하던 결함을 이제 27개 보고합니다. ([#2562](https://github.com/propensive/soundness/pull/2562))
++ - [파생](../soundness/modules/derivation.md) 튜토리얼의 예제가 모두 검사되며, Soundness는 XEK 1.10.0으로 패키징됩니다. ([#2564](https://github.com/propensive/soundness/pull/2564))
++ - 전체 컴파일이 1,703개를 보고하던 경고를 이제 289개 보고합니다. ([#2563](https://github.com/propensive/soundness/pull/2563))
++ - 두 작업이 동시에 빈 캐시로 XEK를 가져올 때 릴리스 빌드를 실패시키던 경쟁 상태가 고쳐졌습니다. ([#2587](https://github.com/propensive/soundness/pull/2587))
++ - 아직 릴리스되지 않은 마이그레이션 항목이 0.80.0 아래에 기록됩니다. ([#2595](https://github.com/propensive/soundness/pull/2595))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## 코어
+
+@ 0 9 0 0cab3af5e994fa9a115a31cb16659220
++ - Frontier가 빠진 컨텍스트 값을 설명할 때, 가장 가까운 후보에게 무엇이 부족한지 밝히고, 모든 컨텍스트 절의 요구 사항을 나열하며, 타입을 코드에서 쓰는 방식대로 씁니다. ([#2598](https://github.com/propensive/soundness/pull/2598))
++ - `soundness.*`를 임포트하는 프로그램은 `-Zdiagnostic-givens`로 컴파일해야 합니다. 이는 [물리량](../soundness/modules/quantities.md) 튜토리얼의 제네릭 공식이 드러낸 것이며, 이제 문서화되었습니다. ([#2583](https://github.com/propensive/soundness/pull/2583))
++ - 작업은 본문이 `Relenting[result]`로서 취소 지점에서 끝날 때에만 `cancel` 메서드를 가지며, [동시성](../soundness/modules/concurrency.md) 튜토리얼의 취소 설명이 바로잡혔습니다. ([#2587](https://github.com/propensive/soundness/pull/2587))
++ - `supervise` 블록은 끝날 때 스코프 안의 유산 처리 방식에 따라 그 아래에서 아직 실행 중인 모든 작업을 정리합니다. 모든 작업 핸들은 캡처 검사로 추적되며, 풀 방식 수퍼바이저의 교착 상태가 고쳐졌습니다. ([#2593](https://github.com/propensive/soundness/pull/2593))
++ - Contingency는 모든 것을 잡지 않고도 실패를 견디기 위한 `harmlessly`, `rescind`, `insulate`를 갖추었으며, 대체할 수 있는 모든 `catch Throwable`이 이를 사용합니다. ([#2587](https://github.com/propensive/soundness/pull/2587))
++ - `url"…"`, `sh"…"`, `v"…"` 리터럴은 코드가 실행될 때 다시 파싱되지 않고 직접 생성되며, 검사되는 모든 리터럴의 오류는 문제가 된 문자 아래에 표시됩니다. ([#2580](https://github.com/propensive/soundness/pull/2580))
++ - 텍스트에서 디코딩한 경로는 이름이 검사되며, 리터럴로 쓴 같은 [경로](../soundness/modules/paths.md)와 같습니다. ([#2589](https://github.com/propensive/soundness/pull/2589))
++ - [로그](../soundness/modules/logging.md)의 타임스탬프는 Aviation으로 쓰이며, 리스트 리터럴의 디버그 표현은 리스트 형태입니다. ([#2589](https://github.com/propensive/soundness/pull/2589))
++ - 압축 해제되지 않는 데이터는 예외를 던지던 대신 사유와 함께 `Compression.Error`를 발생시킵니다. ([#2589](https://github.com/propensive/soundness/pull/2589))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## 데이터
+
+@ 0 2 0 0661f0227749192d17601932f7a94382
++ - 파싱된 [JSON](../soundness/modules/json.md) 값을 파생된 case 클래스로 디코딩할 때 필드 표를 한 번만 만들며, 최대 60배 빨라졌습니다. ([#2587](https://github.com/propensive/soundness/pull/2587))
++ - `distillate.Numerals`는 예외 없이 숫자를 파싱하며, 숫자 디코더는 이를 바탕으로 ASCII 숫자만 읽도록 만들어졌습니다. ([#2587](https://github.com/propensive/soundness/pull/2587))
+
+@ 0 1 0 0fe288c935aac4b20a0607bd55b3db75
++ ## 과학
+
+@ 0 2 0 1994ea5a0f860b790d1b6c4f5eae5505
++ - [물리량](../soundness/modules/quantities.md)이 바로잡혔습니다. 단위 하나와 차원 둘의 차원이 틀렸고, 영국식 단위와 CGS 계수의 유효 숫자가 너무 적었으며, 상수 셋이 2019년 이전 값이었고, 음수 `Quanta`가 잘못된 방향으로 반올림되었습니다. ([#2582](https://github.com/propensive/soundness/pull/2582))
++ - `UnitsNames` given의 `prefix`는 그것이 이름 붙이는 구성 요소 앞에 씁니다. ([#2582](https://github.com/propensive/soundness/pull/2582))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## 도구
+
+@ 0 1 0 096200145ae9afd319ea3f18d14e0d0f
++ - [클래스패스](../soundness/modules/classpath.md)에서, 메모리에 들어 있는 클래스 위에 클래스로더를 만들 수 있습니다. ([#2589](https://github.com/propensive/soundness/pull/2589))
+
+@ 0 1 0 099806cd5fa802f10055c6483b64678d
++ ## 웹
+
+@ 0 7 0 00c31918e95aec711e86659c4cf77294
++ - 새 라이브러리인 Chaparral은 [자동 HTTPS](../soundness/modules/automatic-https.md)를 위해 Let's Encrypt나 다른 ACME 기관에서 인증서를 받고 갱신하며, TLS 서버는 각 클라이언트가 요청하는 이름에 따라 인증서를 고릅니다. ([#2594](https://github.com/propensive/soundness/pull/2594))
++ - [CSS](../soundness/modules/css.md)에서, `css"…"` 리터럴은 코드가 컴파일될 때 검사되며, `@font-face` 같은 at-규칙은 그 자신의 서술자에 비추어 검사됩니다. ([#2568](https://github.com/propensive/soundness/pull/2568))
++ - [HTML](../soundness/modules/html.md) 태그는 자기 것이 아닌 속성을 거부하며, `h"…"` 리터럴은 렌더링 가능한 값을 렌더링합니다. ([#2581](https://github.com/propensive/soundness/pull/2581))
++ - `Noscript`는 투명하므로, 그 컨텍스트의 자식을 담을 수 있습니다. ([#2589](https://github.com/propensive/soundness/pull/2589))
++ - 해석되지 않는 호스트와 거부된 연결은 이전에 알 수 없음으로 처리되던 대신 각자의 [HTTP 클라이언트](../soundness/modules/http-client.md) 오류를 발생시킵니다. ([#2589](https://github.com/propensive/soundness/pull/2589))
++ - 키가 없는 WebSocket 업그레이드는 패닉을 일으키던 대신 `Websocket.Error`를 발생시킵니다. ([#2589](https://github.com/propensive/soundness/pull/2589))
++ - Resend 배달부가 Caduceus에서 제거되었으며, [이메일](../soundness/modules/email.md)을 위해서는 사용자가 `Courier`를 구현합니다. ([#2589](https://github.com/propensive/soundness/pull/2589))

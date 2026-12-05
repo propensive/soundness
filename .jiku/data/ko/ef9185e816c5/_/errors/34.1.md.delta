@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 16 0 1d81068f0f5cf2b018e1db4815f37e1d
++ column  코드
++ column  사유
++ column  의미
++ column  메시지
++ column  해결 방법
++ row  `↯/s.34.1.1`  `UnclosedGroup`  캡처 그룹을 `(`로 열었으나 `)`로 닫지 않음.  `↯/s.34.1.1 the regular expression could not be parsed because a capturing group was not closed at 11`  빠진 `)`를 추가하거나, 괄호 문자 그대로를 의도했다면 `(`를 이스케이프함.
++ row  `↯/s.34.1.2`  `ExpectedGroup`  뒤에 캡처 그룹이 와야 하는 문맥에서 추출자 패턴을 썼으나 그룹이 없음.  `↯/s.34.1.2 the regular expression could not be parsed because a capturing group was expected immediately following an extractor at 0`  패턴에서 추출할 부분을 `(…)`로 감쌈.
++ row  `↯/s.34.1.3`  `BadRepetition`  반복 범위 `{n,m}`에서 `m < n`임.  `↯/s.34.1.3 the regular expression could not be parsed because the maximum number of repetitions is less than the minimum at 5`  경계를 맞바꾸거나, 상한이 필요 없다면 `{n,}`을 사용함.
++ row  `↯/s.34.1.4`  `Uncapturable`  캡처 그룹이 반복되는 그룹 안에 중첩되어 있어 모호함 없이 추출할 수 없음.  `↯/s.34.1.4 the regular expression could not be parsed because a capturing group inside a repeating group can not be extracted at 7`  비캡처 그룹 `(?:…)`으로 바꾸어 캡처를 없애거나, 반복이 캡처 밖이 아니라 안에 오도록 패턴을 재구성함.
++ row  `↯/s.34.1.5`  `UnexpectedChar`  반복 범위에 올 수 없는 문자가 나타남.  `↯/s.34.1.5 the regular expression could not be parsed because the repetition range contained an unexpected character at 9`  `{`와 `}` 사이에는 숫자와 쉼표 하나만 사용함.
++ row  `↯/s.34.1.6`  `NotInGroup`  대응하는 `(` 없이 `)`가 나타남.  `↯/s.34.1.6 the regular expression could not be parsed because a closing parenthesis was found without a corresponding opening parenthesis at 4`  빠진 `(`를 추가하거나, 문자 그대로여야 한다면 `)`를 이스케이프하거나, 남는 닫는 괄호를 제거함.
++ row  `↯/s.34.1.7`  `IncompleteRepetition`  반복 범위를 `{`로 열었으나 `}`로 닫지 않음.  `↯/s.34.1.7 the regular expression could not be parsed because the repetition range was not closed at 8`  빠진 `}`를 추가함.
++ row  `↯/s.34.1.8`  `InvalidPattern`  더 구체적인 어느 변형에도 맞지 않는 이유로 하위 파서가 패턴을 거부함.  `↯/s.34.1.8 the regular expression could not be parsed because the pattern was invalid at 3`  보고된 인덱스 주변의 패턴을 검토하고, 사용 중인 구문에 대한 정규식 문법을 참고함.
++ row  `↯/s.34.1.9`  `UnclosedEscape`  패턴이 이스케이프할 대상이 없는 `\`로 끝남.  `` ↯/s.34.1.9 the regular expression could not be parsed because nothing followed the escape character `\` at 12 ``  끝의 백슬래시를 제거하거나, 그 뒤에 와야 할 문자를 이스케이프함.
++ row  `↯/s.34.1.10`  `EmptyCharClass`  문자 클래스 `[…]`에 문자가 하나도 없음.  `↯/s.34.1.10 the regular expression could not be parsed because the character class is empty at 2`  클래스에 문자를 하나 이상 추가하거나, 빈 `[]`를 제거함.
++ row  `↯/s.34.1.11`  `ZeroMaximum`  반복 범위의 최댓값이 0임. 예: `{0,0}`나 `{0}`.  `↯/s.34.1.11 the regular expression could not be parsed because the maximum number of repetitions must be greater than zero at 6`  0보다 큰 최댓값을 사용하거나, 반복되는 하위 패턴이 결코 일치하지 않아야 한다면 아예 제거함.

@@ -1,0 +1,1400 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0cfdb3519356eea91b1c45598f44d38f
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 03bc31ea70f9b62311eb2862b4e634bf
++ info   코드가 컴파일되는 동안 OpenAPI 명세에서 파생되는 타입 있는 HTTP 클라이언트
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 9 0 07a064638f9600ef11042836d20e29e9
++     _Apoplexy_는 [OpenAPI](https://www.openapis.org/) 문서, 즉 REST API의 경로, 매개변수,
++     요청과 응답의 스키마, 보안 방식을 코드를 전혀 생성하지 않고 **타입 있는 클라이언트**로
++     바꿉니다. `Api(cp"/spec.json")`은 코드가 컴파일되는 동안 클래스패스에서 명세를 읽으며,
++     반환된 값은 경로를 따라 탐색합니다. 각 세그먼트, 각 경로 매개변수, 각 쿼리 또는 헤더
++     매개변수, 각 요청 본문과 각 응답 타입이 문서에 대해 검사되므로, API가 제공하지 않는 호출이나
++     잘못된 타입의 매개변수는 호출을 작성한 곳에서 컴파일 오류가 됩니다. 클라이언트가 곧
++     컴파일러가 해석한 명세 *자체*이며, 코드와 계약 사이의 어긋남은 요청이 아니라 빌드를
++     실패시킵니다.
+
+% 2 1 0 14d1f9abe89e11b1162b5ef7ea856557
+
+% 3 1 0 110adced9c7bca2f084eec061dae2492
+
+% 4 1 0 0c5d5995bfc9612f0324ee3f76731a04
+
+% 0 1 0 11638efeb008c55609d015e26792ca37
+
+% 0 1 0 03f91ab3dc19c4f9112c539014548423
+
+% 0 1 0 14f9c325451410601fe228db57704df4
+
+% 0 1 0 0ce8cde1ff9b0e2a18dad81c1fac9bf2
+
+% 0 1 0 14367c786e279a390474d703d55ee5c0
+
+% 0 1 0 1ce543c070756ca7033d2356903af397
+
+% 0 1 0 0b1e22680a708fa418dc46e682b2353f
+
+% 0 1 0 098392ca96d9bb94167323c7f9c2a04c
+
+% 0 1 0 1e13bb2d27b6fcca0581e75784422724
+
+% 0 1 0 153b22363fcd680c07868dd2050167ea
+
+% 0 1 0 13fd51fc254d98431a3500ba8aa90e10
+
+% 0 1 0 1d3ab3e0abafb2641a7c0ddba7d34126
+
+% 0 1 0 0bbb97ed6571082e120791fcb7c7541b
+
+% 0 1 0 143eebcb0657f2680e2270c9a5c4a4a4
+
+% 0 1 0 1e9af5d44ec24f5a1f3a1618b016c82b
+
+% 0 1 0 10d90a2642483a7911db2314f90c77c5
+
+% 0 1 0 0a7e182ad29e6cc811de67d604b59465
+
+% 1 1 0 16cceecc5a47ceb6097d65ce6ac23d64
+
+@ 0 11 0 12e881cb725c469605e2b655e7b43fd5
++     라이브러리는 세 무리의 타입으로 이루어집니다. `Api`는 탐색 가능한 클라이언트입니다. API
++     안에서의 위치(`Api at "/pets/{petId}"`)와 명세가 선언하는 전송 형식(`Api over Json`)으로
++     세분화된 값이며, 그 `Dynamic` 멤버를 컴파일러가 문서를 기준으로 결정합니다. 거기에 동사를
++     호출하면 `Api.Response`가 나오고, 그 `call`, `attempt`, `record`, `tuple`이 요청을
++     수행합니다. `Api.Error`는 성공 범위 밖의 응답이 일으키는 오류의 계열로, 상태마다 클래스가
++     하나씩 있으며, `Api.Violation`은 명세가 한 번도 선언하지 않은 상태입니다. `OpenApi`는 문서
++     자체를 값으로 나타낸 것으로(정보, 서버, 경로, 연산, 매개변수, 본문, 응답, 컴포넌트, 보안
++     방식), API를 호출하기보다 살펴보는 도구를 위해 `read[OpenApi]`로 JSON이나 YAML에서
++     디코딩됩니다. `OpenApi.Error`는 로드되지 않는 문서의 무엇이 잘못되었는지를 나타냅니다.
+
+@ 0 13 0 1da70653bf38f94613b78f4e81235a8e
++     응답 본문이 어떻게 값이 되는지는 그 **미디어 타입**이 결정합니다. 명세는 각 본문의 미디어
++     타입을 지정하고, `gesticulate.Construable` given(`("application/json"
++     is Construable to Json)`, `("image/png" is Construable to (Raster in Png))`)은 그것을 담는
++     Soundness 타입을 지정합니다. 이런 대응은 모두 `construables` 계열의 given이며, 형식 자신의
++     라이브러리(JSON은 `jacinta.http`, XML은 `xylophone.http`, 래스터 형식은 `hallucination`,
++     일반 텍스트와 옥텟 스트림은 `gesticulate`, …)가 선언하고, `import soundness.*`는 given을
++     임포트하지 않으므로 **이름으로 임포트합니다**. 의도적인 선택 없이는 아무것도 해석되지
++     않으며, 스코프 안의 어떤 것도 미디어 타입을 해석하지 않는 응답은 컴파일 타임 경고와 함께
++     날것의 `Http.Response`로 읽힙니다. 요청 본문은 캐리어의 `telekinesis.Postable`이 쓰며,
++     이것도 마찬가지로 `postables`에서 이름으로 임포트합니다. `Conformant` 타입클래스가 둘을
++     잇습니다. `call[T]()`는 캐리어를 읽고 그로부터 `T`를 디코딩하므로, `Decodable in Json`을
++     가진 어떤 `T`든 JSON 응답에서 요청할 수 있습니다.
+
+@ 0 6 0 0d1ffb53832af57e105876f75b09c81c
++     자격 증명은 `orthodoxy`에서 옵니다. 보안 방식의 이름이 붙은 `Credential`
++     given(`("api_key" is Credential to Text)`, `("basicAuth" is Credential to Auth)`,
++     `("petstore_auth" is Credential to Authorization)`)이 호출을 작성한 곳에서 소환되어, 방식이
++     정하는 대로 헤더, 쿼리 매개변수, 쿠키, 또는 `Bearer` 인가로 제시됩니다. 스코프 안의 어떤
++     자격 증명으로도 요구 사항을 충족하지 못하는 연산은 컴파일되지 않으며, 오류는 그것을 충족할
++     given을 지목합니다.
+
+@ 0 6 0 0b63db0ba6be65370ca8e9d55447a0e5
++     이 라이브러리는 JVM 전용인 단 하나의 소스 세트 `apoplexy.core`를 가집니다. 매크로가
++     컴파일러의 클래스로더를 통해 명세를 읽으므로, 문서는 리터럴만 받는 `cp"…"` 보간자로 지정한
++     클래스패스 리소스여야 합니다. `Api`, `Conformant`, `OpenApi`는 `soundness` 우산으로
++     익스포트되지만, 최상위 given `yamlEncodableInJson`은 그렇지 않으므로 YAML 문서를 손으로
++     JSON처럼 읽어야 하는 곳에서 `apoplexy.yamlEncodableInJson`으로 임포트합니다.
+
+% 0 1 0 1ded61d524e211450c4dd671553c9282
+
+% 0 1 0 0c1d449a434652e307697961dac7f82c
+
+% 0 1 0 01d0b09fceaf81b11b9008c8cb92ec2e
+
+% 0 1 0 15c1b1c4b6e2ac240abc9557159c21b6
+
+% 0 1 0 195ed1605aa4dad0163115ae591e4c48
+
+@ 0 1 0 061a9b059d10a6420d6512f2c2ef98ba
++ entry .Api   경로를 따라 탐색하는 클라이언트, 각 단계가 명세에 대해 검사됨
+
+% 1 1 0 0b00c862eece9d43041dbc7889d2387e
+
+@ 0 8 0 09ebb654f63a7ebf0f8fec5baa771613
++       `Api`는 API 안의 한 위치입니다. 지금까지의 요청(`#request`, 메서드, 기본 URL, 경로 템플릿,
++       치환, 쿼리, 헤더, 본문, `accept` 미디어 타입을 담은 `Api.Request`)과 함께, 위치를 리터럴
++       `Locus`로(`Api at "/pets/{petId}"`), 명세 리소스를 `Source`로, 문서의 응답들이 공유하는
++       전송 형식을 `Transport`로(`Api over Json`, 또는 `over Xml`) 기록하는 세분화된 타입을
++       가집니다. 모든 멤버 접근은 `Dynamic`입니다. `#selectDynamic`, `#applyDynamic`,
++       `#applyDynamicNamed`는 명세를 다시 읽는 매크로이며, 경로나 매개변수, 동사가 거기 없으면
++       컴파일을 중단합니다.
+
+% 2 1 0 0ceeecdd17ab7b7d017815db83025c50
+
+% 3 1 0 1c449c85a857b43c0477e13771d91031
+
+% 0 1 0 0c82f0938af751140b554df1f10c14f3
+
+% 0 1 0 1954188ad5f14e5e1e9c96522a8da2d9
+
+% 0 1 0 16b234eb69c6171715611513af5ed9f0
+
+% 0 1 0 08a402c6ed0ceb9401fb94ac02e87bb8
+
+% 0 1 0 0f179ec955908fff057617933675be82
+
+% 0 1 0 0c62bb0574b802311903a0ff62f66bca
+
+% 1 1 0 10701fafd98eb40e1cfeeba64cf53815
+
+@ 0 15 0 04b7b33b6a8de108059afc58b569eee3
++       탐색은 네 가지 규칙을 따릅니다. **세그먼트**는 멤버 접근 `api.pets`이며, 명세가 Scala
++       식별자에 허용되지 않는 문자로 쓴 세그먼트는 `` api.`museum-hours` ``나
++       `` api.users.`@me` ``처럼 백틱으로 감쌉니다. **경로 매개변수**는 그 앞 세그먼트에 대한 위치
++       인자 `api.pets(42)`이며, 매개변수의 스키마에 따라 타입이 정해집니다. `type: integer`는
++       `Int`, `format: int64`는 `Long`(`Int`도 받아들임), `number`는 `Double`, `boolean`은
++       `Boolean`, 그 밖의 것은 모두 `Text`입니다. 완전한 경로에 대한 **동사**(`get`, `put`, `post`,
++       `delete`, `patch`, `head`, `options`, `trace`)는 연산을 호출하며, 쿼리와 헤더 매개변수는
++       이름 있는 인자로, 요청 본문은 유일한 위치 인자로 받고, `Api.Response`를 냅니다. `DELETE`가
++       아닌 연산을 정확히 하나만 가진 엔드포인트는 동사 없이 세그먼트에 인자를 바로 적용하여
++       호출할 수 있습니다. `api.pets(42).photos(width = 10)`이나 `api.login(credentials)`처럼요.
++       연산이 여럿인 엔드포인트는 동사가 필요하며, `DELETE`는 언제나 명시해야 합니다. 필수
++       매개변수의 누락, 잘못된 타입의 매개변수, 그런 동사가 없는 경로 항목, 연산이 여럿인
++       엔드포인트에 대한 동사 없는 적용은 각각 컴파일 오류입니다.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 0dbda40102bd8bc21591dc12f30aa694
++         label 명세의 루트
+
+% 1 1 0 162b12b86101316b167caddc00596a22
+
+% 0 1 0 05cb51ced590344e15c26b2438d9deaf
+
+% 1 1 0 154001026953d89c1800c98cc18e10d2
+
+@ 0 1 0 039c4367cef149f40c95314374dfb0e0
++         label 경로의 시작인지 검사되는 세그먼트
+
+% 1 1 0 16117c55ca414b911595a8d43c0e0c43
+
+% 0 1 0 0f43ebfab4b39cd402750df091a23849
+
+% 1 1 0 0c34ecb2e0d1d3221f95c7c68548957e
+
+@ 0 1 0 1870ef30e6618ad11a37a02e936c3418
++         label 스키마에 따라 타입이 정해지는 경로 매개변수
+
+% 1 1 0 07e3a17edd4e77b9073a4692dc1607b4
+
+% 0 1 0 1b8c90dd368632e0031a096e919ca081
+
+% 1 1 0 0506c797b5bca20d1b071ee68da5d6e4
+
+@ 0 1 0 0fc45af9f0f7986a0dbf165224b86d90
++         label 매개변수를 받은 동사: `Api.Response`
+
+% 1 1 0 100c7f484eb29c2a0f18e8f55272d41c
+
+% 0 1 0 03a1ae6d26f0ccae065dbfeaf6abb1eb
+
+% 1 1 0 07c5fb70b25457dc1c2684360bd9f0fc
+
+@ 0 1 0 00097a78f13bcb141b03eebd320dbd58
++         label 요청한 타입으로 디코딩되는 호출
+
+% 1 1 0 0c4b825b2d3ef088090bf92542affa49
+
+% 0 1 0 0641cb9fce68cae305a6cce06c25e46b
+
+% 0 1 0 03bdd43102ca49c504fb0a38882b3975
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 5 0 1f40225b8492f4a20b0e3d9512cbef14
++       경로 항목에 선언된 매개변수는 그 위의 모든 연산에 적용되고, 문서의 컴포넌트를 가리키는
++       `$ref`로 작성된 매개변수, 응답, 요청 본문은 따라가며, 쿼리나 헤더 매개변수는 인자의
++       `Showable`로 렌더링됩니다. 연산이 성공 응답을 여럿 선언하면 `200`을 우선하고, 그다음
++       `201`, 그다음 가장 낮은 것을 고릅니다.
+
+@ 0 7 0 12360fde90677287156662b29f2ce986
++       기본 URL은 명세의 첫 번째 서버에서 오며, 그 `{variables}`는 기본값으로 두고, 코드가
++       컴파일되는 동안 URL로 파싱됩니다. 상대 서버(`/api/v3`)이거나 서버가 아예 없으면
++       `Api(resource, base)`가 필요합니다. 명세는 컴파일러의 컨텍스트 클래스로더를 통해
++       클래스패스에서 읽으므로, 리소스는 컴파일러의 클래스패스에 있는 `cp"…"` 리터럴이어야 하며,
++       JSON 또는 YAML, OpenAPI 3.0 또는 3.1이어야 합니다. 쿠키 매개변수, `callbacks`, `links`,
++       `webhooks`, 다른 문서를 가리키는 참조는 처리하지 않으며, `multipart/form-data` 본문은
++       해석하지 않습니다.
+
+% 1 1 0 1e4e0d24b73b9cf61ada2c8a544e54b5
+
+% 0 1 0 1a4776226d3646ef1251a869afd4b5ad
+
+% 0 1 0 19b6567619ee68a10303f618d656ba4c
+
+% 0 1 0 13159d27577b006f199c48f4da5f612d
+
+% 1 1 0 0e78a905f03861fb1f5607c88d59a520
+
+@ 0 8 0 0951acb9537c2238086ae6ec8cdf0d9c
++   entry .apply   `Api(cp"/spec.json")`, 또는 `Api(resource, base)`: 명세 클라이언트의 루트
++       `Resource`의 `Locus`를 읽는 매크로이므로 인자는 `cp"…"` 리터럴이어야 하며, 그 존재는
++       `cp` 보간자가 이미 검사했습니다. 코드가 컴파일되는 동안 문서를 로드하고 검증하며, 탐색
++       매크로가 다시 읽을 수 있도록 리소스의 경로를 `Source` 타입에 실은 `Api at "/"`를
++       반환합니다. 그 `Transport`는 호출 위치의 스코프에 있는 `Construable` given을 통해 모든
++       연산의 성공 응답이 공유하는 캐리어 타입이며, 문서가 형식을 섞어 쓰면 `Json`입니다. 각
++       연산은 자기 것을 다시 계산합니다.
+
+@ 0 6 0 17212cd848649d070623ba291a890a8a
++       인자가 하나인 형태는 명세의 첫 번째 서버에서, 각 `{variable}`을 기본값으로
++       두고(`OpenApi.Server#resolved`) 기본 URL을 가져오며, 그것이 절대 `http` 또는 `https` URL이
++       아니면 컴파일을 중단합니다: _apoplexy: the server URL `/api/v3` is
++       relative; supply a base URL_. 인자가 둘인 형태는 호출자에게서 기본 URL을 받습니다. 상대
++       서버 URL은 `Api.extend`로 그 뒤에 덧붙이고, 절대 서버 URL은 호출자의 것으로 통째로
++       대체합니다.
+
+% 2 1 0 0e73088e66e6913b0ef0d4d1bc906ffe
+
+% 3 1 0 08321f710916ed3f1f0408d25b737908
+
+% 0 1 0 0b2bd616e6a5f10f04ce2b7c933f8a1a
+
+% 0 1 0 045b85fd37e70cf701c4a8fe4364d1fc
+
+% 0 1 0 0f31e28dda02ebe602ab5dc68f15802b
+
+% 1 1 0 080b990651892ce804d506087ba845d8
+
+@ 0 14 0 0eca3131b95c143f06b2f5727ae106d8
++       파싱되지 않거나, 3.x 이외의 버전을 선언하거나, `path`, `query`, `header`, `cookie` 이외의
++       매개변수 위치를 지정하는 문서는 `OpenApi.Error` 메시지를 담은 컴파일 오류입니다.
++   entry .extend   호출자의 기본 URL 뒤에 덧붙인 상대 서버 URL
++       `Api.extend(base, server)`는 출처, 쿼리, 프래그먼트는 `base`의 것이고 위치는 `base`의
++       위치 뒤에 `server`가 오는 `HttpUrl`입니다. 서버가 `/api/v3`인 명세에 대해
++       `Api(resource, base)`가 하는 일이 이것입니다. 서버 텍스트는 그대로 덧붙이므로, `/`로 끝나는
++       기본 URL과 슬래시로 시작하는 서버는 슬래시가 두 번 들어갑니다.
++   entry .make   주어진 `Api.Request` 위의 `Api`
++       탐색 매크로가 생성하는 생성자입니다. `#request`가 주어진 것인 일반 `Api`이며, 그 뒤에
++       세분화된 타입으로 캐스팅됩니다. 그 자체로는 세분화를 갖지 않으므로 손으로 만든 `Api`는
++       탐색할 수 없지만(매크로가 _apoplexy: the receiver has no
++       spec `Source`_로 중단함), `Api.send`로 보낼 수는 있습니다.
++   entry .Records   `record()`와 `tuple()`이 값을 구축하는 바탕인 JSON 읽기 기본 연산
+
+% 0 1 0 1d67946842fbefea114a1c07674d3027
+
+% 1 1 0 02a2f799681a6c9808fd96975d2255e2
+
+@ 0 29 0 1142c2fc2d0fa4f619bbc8ee7079a9ea
++         자기 필드가 없는 `Json.Provider.Primitives`입니다. `record()`와 `tuple()` 매크로가 각
++         응답 스키마의 필드를 제공하고, 각 멤버를 응답의 JSON에서 이 기본 연산을 통해 읽습니다.
++         직접 사용하기 위한 것이 아닙니다.
++     entry .fields   자기 필드는 없음: 매크로가 각 응답의 필드를 스키마에서 제공함
++     entry .list   배열 응답의 레코드들, 요소마다 하나씩
++         `Api.Records.list(json, transform)`은 JSON 배열을 요소마다 하나의 레코드로 나누며, 각
++         레코드는 같은 기본 연산 위에 구축됩니다. `record()`가 객체 배열 응답을 레코드의
++         `List`로 읽는 방법입니다. 배열이 아니면 `Json.Provider.Error`를 일으킵니다.
++   entry .apiKey   방식이 지정하는 헤더로서의 API 키
++       `Api.apiKey(credential, name)`은 `Http.Header(name, credential.value)`입니다. `in`이
++       `header`인 `apiKey` 방식에 대해 호출 매크로가 `Credential to Text`를 제시하는 방법입니다.
++       `in`이 `query`인 방식의 것은 대신 쿼리 매개변수가 되고, `cookie`는 `.cookieKey`가
++       처리합니다.
++   entry .cookieKey   `cookie` 헤더로서의 API 키, `name=value`
++       `Api.cookieKey(credential, name)`은 `Http.Header(t"cookie", t"$name=${credential.value}")`이며,
++       `in`이 `cookie`인 `apiKey` 방식에 대해 `Credential to Text`를 제시하는 방법입니다.
++       `Api.send`는 RFC 6265가 요구하는 대로 모든 `cookie` 헤더를 `; `로 이어 하나로 만듭니다.
++   entry .httpAuth   `authorization` 헤더로서의 HTTP 인증
++       `Api.httpAuth(credential)`은 `http` 방식을 위해 `Credential to Auth`(`Auth.Basic(user, password)`,
++       `Auth.Bearer(token)`)를 `authorization` 헤더로 렌더링합니다. 자격 증명이
++       `Authorization`이 아니라 `Auth`이면, 다른 곳에서 얻은 토큰을 `oauth2`나
++       `openIdConnect` 방식에 대해서도 이렇게 제시할 수 있습니다.
++   entry .tokenAuth   `Bearer` 헤더로서의 OAuth 2 `Authorization`, 필요한 스코프에 대해 검사됨
++       `Api.tokenAuth(credential, scopes)`는 `Credential to Authorization`과 보안 요구 사항이
++       지정하는 스코프를 받아, 요청을 보내기 전에 토큰이 부여하지 않는 첫 번째 스코프에 대해
++       `Reason.InsufficientPrivileges(scope)`를 담은 `OAuth.Error`를 일으킵니다. 그렇지 않으면
++       토큰의 `bearer` 렌더링을 담은 `Http.Header(t"authorization", …)`입니다. 스코프에
++       `Tactic[OAuth.Error]`와 `Diagnostics`가 필요하며, 호출 매크로가 호출을 작성한 곳에서
++       이것들을 소환합니다.
+
+% 2 1 0 1f4fd8103feb3a5200fed53e7ff9a34a
+
+% 3 1 0 14450f21f8dad8650c9e5ef58d9801fe
+
+% 4 1 0 181ecfc4e7a104d51953064fc542cf47
+
+% 0 1 0 08f4de0df4c722d41424191245bca85a
+
+% 0 1 0 16a6c08b1bb39aae017c05a509d88cf0
+
+% 0 1 0 0b2f61399237056703a8b86383d33e46
+
+% 0 1 0 0e1e8e8edae435d617af39b87b472cfe
+
+% 0 1 0 1a517df994be55dd04c424d4ecbcf218
+
+% 1 1 0 0a72c04da62dfd4a1e94decbc4e85650
+
+@ 0 18 0 102c01cecb9e39d104a475cbd5920e97
++   entry .jsonOf   `Json`으로 읽은 응답 본문
++       `Api.jsonOf(response)`는 본문의 스트림을 메모이즈하고 `Json`으로 집계하며, 잘못된 JSON에
++       대해서는 `Parse.Error`를, 중간에 잘린 본문에 대해서는 `Truncation.Error`를 일으킵니다.
++       `record()`와 `tuple()`은 이것을 통해 응답을 읽으며, 레코드인 오류 페이로드도
++       마찬가지입니다.
++   entry .dataOf   메모이즈된 응답 본문의 바이트
++       `Api.dataOf(response)`는 본문 전체를 `Data`로 나타낸 것이며, `Tactic[Truncation.Error]`가
++       필요합니다. 호출 코드는 어떤 스키마도 본문을 기술하지 않는 `Api.Violation`의 페이로드에
++       이것을 사용합니다.
++   entry .send   스코프의 `Http.Client`를 통해 `Api.Request`를 수행하여 날것의 응답을 냄
++       `Api.Response#call`, `#attempt`, `#record`, `#tuple`이 생성하는 런타임 송신입니다. URL은
++       요청의 기본 URL에서 경로 템플릿의 `{name}` 자리 표시자를 치환 값으로 바꾸고(각각 경로
++       세그먼트로서 퍼센트 인코딩되며, 공백은 `%20`), 쿼리를 붙인 것입니다. 요청에 쿼리가 없으면
++       기본 URL 자신의 쿼리를 씁니다. 헤더는 명세가 응답에 대해 선언하는 `accept` 미디어 타입,
++       본문의 `content-type`, 요청 자신의 헤더, 그리고 `; `로 이어 하나로 만든 모든 `cookie`
++       헤더입니다. 그다음 요청은 스코프에 있는 `Http.Client onto Origin["http" |
++       "https"]`를 통해 HTTP/1.1로 나가며, 이 클라이언트는 스코프에 있는 `Http.Backend`를
++       무엇이든 사용하므로 테스트는 네트워크 대신 기록용 백엔드를 끼워 넣을 수 있습니다.
+
+@ 0 4 0 1cfb5ee9ce67b31a0aa51141d1b9f092
++       `Online`(`internetAccess.online`을 임포트), `Http.Event is Loggable`(예:
++       `logging.silentLogging`), 실패한 연결을 위한 `Tactic[Connect.Error]`, 그리고 클라이언트가
++       필요합니다. 여기서는 명세에 대해 아무것도 검사하지 않습니다. 손으로 만든 요청은 있는
++       그대로 보내집니다.
+
+% 2 1 0 0e36688e17b6d8830f00d33699008374
+
+% 3 1 0 1c31cee7faf7fdba099d1706799305c5
+
+% 4 1 0 1887efe275a8e43c05b5d1af03e176b4
+
+% 0 1 0 1884f26bf28188a80dd0c391c47df8c6
+
+% 0 1 0 0b1a7e211e92884b152d013f713fb2b2
+
+% 0 1 0 0d95e158a2e74a4308f5a7dadf486a7f
+
+% 0 1 0 0a9ee7c57fdf311716b4c39b2c6207f4
+
+% 0 1 0 177cfec3e554680516c2881a8a6a9105
+
+% 0 1 0 1f08e53d8dd54a4307bc4b2ef43d52a1
+
+% 1 1 0 0b081aeb16ee223c07c7832626a19455
+
+@ 0 1 0 08a41000af4b8dce00e54755654d7852
++   entry .Body   요청 본문: 없음, 또는 미디어 타입과 송신할 때마다 새로 솟아나는 바이트
+
+% 1 1 0 0bf6023ab89406061365e221b4c1802e
+
+@ 0 4 0 0ed215c7f03722790b9447b70bb87d86
++         `Api.Body`는 두 케이스의 열거형입니다. `Empty`는 본문 없는 요청으로, `Api.Request`의
++         기본값입니다. `Content(mediaType, spring)`은 명세가 선언한 `MediaType`과
++         `Spring[Data]`의 본문이며, 이 스프링은 요청을 보낼 때마다 바이트를 새로 내놓으므로
++         재시도한 요청이 이미 소진된 스트림에서 보내지지 않습니다.
+
+@ 0 8 0 11e7d830f6be0c0c0ea7b045a961efc6
++         호출 매크로는 호출의 위치 인자로부터 `Content`를 만듭니다. 인자는
++         `Encodable in Carrier`를 통해 미디어 타입의 캐리어로 인코딩되거나(`jsonEncodable`로
++         `NewPet`을 `Json`으로), 이미 캐리어라면 그대로 보내집니다(`application/x-www-form-urlencoded`에
++         대한 `Query`, `application/octet-stream`에 대한 `Data`). 그리고 `postables`에서 이름으로
++         임포트한 캐리어의 `Postable`이 바이트를 씁니다. `Postable` 자신의 미디어 매개변수는
++         명세의 미디어 타입에 복사되므로, `jsonPostable`로 보낸 JSON 본문은 스코프의
++         `Codepage`가 주는 문자 집합을 싣습니다.
+
+% 2 1 0 17b2cb15c31096340ecce4dc74bec0a7
+
+% 3 1 0 07629c706287034d08626d0d0fd5f119
+
+% 0 1 0 1308235da0d482ac17f72c3f15b9b366
+
+% 0 1 0 1e4719757030870f193f738649285767
+
+% 0 1 0 1377a07c80d9ad57123e02d286c5430e
+
+% 0 1 0 057704536a8ea39d063bda377c94c7b5
+
+% 0 1 0 1913dcc316693d9b00be63e512e36554
+
+% 1 1 0 04499e5a2368af58037d109e18abe2e5
+
+@ 0 11 0 053a921fb6863d8413b70629bf07c751
++     entry .content   캐리어 값과 그 `Postable`로 만든 본문
++         `Api.Body.content[Carrier](mediaType, value)`는 꺼낼 때마다 `value`에 대해 스코프의
++         `Carrier is Postable`을 실행하는 스프링을 가진 `Content`를 만듭니다. 호출 매크로가
++         부르는 도우미이며, 스트림이 호출 위치의 캡처 검사 바깥에서 만들어지게 합니다.
++     entry .data   동결된 `Data`의 본문, `application/octet-stream` 본문처럼
++         `Api.Body.data(mediaType, value)`는 시그니처가 일반 코드에서 `Data`를 지정하는 메서드를
++         통한 `content[Data](mediaType, value)`입니다. 인용을 통해 스플라이스된 동결 타입은 새로운
++         읽기 케이퍼빌리티로 다시 만들어지므로, 매크로가 직접 `content[Data]`를 쓸 수 없습니다.
++   entry .Request   탐색한 `Api`나 `Api.Response`가 보낼 요청, 값으로서
+
+% 1 1 0 0fc4ae28a15e282714aca943586add96
+
+@ 0 7 0 1f10ef49478d8fdf1803c02665bc41f2
++         모든 `Api`나 `Api.Response`의 `request`가 담는 것입니다. HTTP 메서드, 명세의 서버(또는
++         호출자의 것)에서 온 기본 `HttpUrl`, 아직 템플릿 상태인 경로, 각 `{name}`을 렌더링된
++         인자에 묶는 치환, `Query`, 본문, 헤더(`in: header`로 선언된 매개변수와 헤더나 쿠키로
++         제시되는 자격 증명), 그리고 명세가 응답에 대해 선언하는 `accept` 미디어 타입입니다.
++         탐색은 이를 한 번에 필드 하나씩 복사하고 세분화하므로, 곧 보내질 것을 보내기 전에
++         살펴보거나 테스트할 수 있습니다.
+
+% 2 1 0 1a9bfc5df0993a0001f7ba16ffcb9be7
+
+% 3 1 0 14ecffd80463f6ad0c400077292c057e
+
+% 2 1 0 0256659f6ead2ff50670b507f8854b22
+
+% 0 1 0 0f068c3f0e57f63c1a245bfa64fc8477
+
+% 0 1 0 014ebdffa0eef1310f4fb8fbae6f6479
+
+% 0 1 0 057ff7747cddcfe61dd7576bc467f2ff
+
+% 0 1 0 021707c6977389130d83e9d0d16291c1
+
+% 0 1 0 0e22debfda555c660c21ae05020b03fb
+
+% 0 1 0 1a9cc4b7450aa5ed112680189bcdaa2e
+
+% 1 1 0 1761fab6d4553f4816b9777055d2ad5f
+
+@ 0 12 0 16a826076fc35f930bcccdf88bc01aaf
++     entry #method   HTTP 메서드: 동사가 호출될 때까지 `Http.Get`
++     entry #base   기본 URL: 기본값을 적용한 명세의 첫 번째 서버, 또는 호출자의 것
++     entry #path   명세에 적힌 그대로의 경로 템플릿, `/pets/{petId}`
++     entry #substitutions   경로의 `{name}` 템플릿에 묶인 값, 각각 텍스트로 렌더링됨
++     entry #query   쿼리 매개변수, 이름 있는 인자와 쿼리로 보내는 `apiKey` 방식에서 옴
++     entry #body   요청 본문, 연산이 본문을 받지 않았다면 `Api.Body.Empty`
++     entry #headers   헤더 매개변수와, 헤더나 쿠키로 제시되는 자격 증명
++     entry #accept   응답이 올 것으로 기대하는 미디어 타입, 선언된 것이 없으면 `Unset`
++         명세가 성공 응답에 대해 선언하는 미디어 타입으로, 스코프의 `Construable` given이 해석하는
++         것 중 첫 번째(`application/json`이 먼저, 그다음 이름순)를 고르며, `accept` 헤더로
++         보냅니다.
++   entry .Response   보낼 준비가 된 연산: `call`, `attempt`, `record`, `tuple`이 이를 수행함
+
+% 1 1 0 01f0882c9be7ba0c03379e2914b675c0
+
+@ 0 10 0 12bd78f8e812c30c1ff73b1a299a5707
++         `Api`에 동사를 호출하면 `Api.Response`가 나오며, 이는 `#request`와 연산을 기록하는
++         세분화된 타입을 담습니다. `#Result`는 문서 안에서 성공 응답의 스키마를 가리키는 JSON
++         포인터, `#Form`은 명세 리소스, `#Locus`와 `#Verb`는 경로와 메서드, `Transport`는 성공
++         응답의 미디어 타입이 해석되는 캐리어 타입, `#Failure`는 연산이 선언한 오류 응답들이
++         일으키는 `Api.Error` 타입의 유니언입니다. 아직 아무것도 보내지 않았습니다. `#call`,
++         `#attempt`, `#record`, `#tuple`이 요청을 수행하며, 각각
++         `Online`(`internetAccess.online`), `Http.Event is Loggable`, `Tactic[Connect.Error]`,
++         `Tactic[Api.Violation]`, `Failure`의 각 멤버에 대한 `Tactic` 하나씩, 그리고 스코프의
++         `Http.Client`가 필요합니다.
+
+% 2 1 0 0e0521c550ccabce0fd705445b924074
+
+% 3 1 0 0282dbf3b5d115b51c690acf616965d9
+
+% 4 1 0 1598da4d8979509f0772e67bcd94cad7
+
+% 5 1 0 1964fd0a05fc2dd1112bf2c5ec9fcd80
+
+% 6 1 0 10800d7c6bf80b6904efcc95cffca1a0
+
+% 7 1 0 126b2c55acff00441ccab917d530c16d
+
+% 8 1 0 0e8ca1418441c785196a57fc0ac670cc
+
+% 1 1 0 0fdd28033ca0dd77040f95d7bae36ce2
+
+% 1 1 0 090d8e8c23c3adbe1876f917f2e5d77a
+
+% 0 1 0 099ab4c6d7ada0c909d49b27c850f244
+
+% 0 1 0 17572f6560a33b500cbb1351ed52d0b4
+
+% 0 1 0 1427bcd5d0d78dde1842ff54613acc14
+
+% 0 1 0 0fe4fba37a20ab681d0029daa9dff586
+
+% 0 1 0 06987ac8794dc83a0522a7edb080b8c8
+
+% 1 1 0 1e67828d42aa6c8e0ea682ff72691452
+
+% 0 1 0 05dae990ae7193f30e31ef73f94111c8
+
+% 0 1 0 07f01aa36824dea30adee63c2f34fe82
+
+@ 0 33 0 1683882b6a651fb40a567f5f3e296255
++     entry .make   주어진 `Api.Request` 위의 `Api.Response`
++         호출 매크로가 생성하는 생성자이며, 그 뒤에 세분화된 타입으로 캐스팅됩니다. 손으로 만든
++         응답은 세분화를 갖지 않으므로, 그것에 대한 `call`, `record`, `tuple`은 컴파일을
++         중단합니다. `Api.send(response.request)`는 그것을 검사 없이 보냅니다.
++     entry #Result   명세 안에서 성공 응답의 스키마를 가리키는 JSON 포인터
++         `#/paths/~1pets~1{petId}/get/responses/200/content/application~1json/schema`, 또는
++         응답이 `$ref`이면 컴포넌트를 가리키는 포인터입니다. `call[T]()`는 이것이 가리키는
++         스키마에 대해 `T`를 검사하고, `record()`는 이로부터 필드를 구축합니다.
++     entry #Form   명세 리소스의 클래스패스 경로, 리터럴 타입으로서
++     entry #Locus   명세가 키로 쓰는 연산의 경로, `/pets/{petId}`
++     entry #Verb   연산의 메서드, 소문자: `get`, `post`, …
++     entry #Failure   연산이 선언한 오류 응답들이 일으키는 `Api.Error` 타입의 유니언
++         `Hazard`의 하위 타입입니다. 예를 들어 `Api.NotFound[Unit] | Api.BadRequest[Problem]`이며,
++         각 페이로드는 명세가 그 응답에 대해 선언하는 타입입니다. `#attempt`는 정확히 이 유니언
++         위의 `Attempt`를 내고, `#call`은 각 멤버에 대한 `Tactic`을 요구합니다.
++     entry #request   이 응답이 보낼 요청, `Api.Request`로서
++     entry #ensure   성공 범위 밖의 응답에 대해 선언된 오류를 일으킴
++         `Http.Response`의 상태를 조사하는 매크로입니다. `2xx` 상태는 통과합니다. 명세가 선언한
++         상태는 그 상태의 `Api.Error`를 일으키며(정확한 상태가 먼저, 그다음 `4XX` 형식의 범위,
++         그다음 `default`를 `Api.OtherError`로), 본문은 명세가 부여한 페이로드 타입으로
++         해석됩니다. 그 밖의 상태는 본문의 바이트를 담은 `Api.Violation`을 일으킵니다. 선언된 각
++         오류와 `Violation`에 대한 `Tactic`은 호출을 작성한 곳에서 소환되며, 이 덕분에 처리가
++         빠짐없어집니다. 하나가 빠진 핸들러는 그것을 지목하는 컴파일 오류입니다. `#call`,
++         `#record`, `#tuple`은 모든 응답을 읽기 전에 이것을 실행합니다.
++     entry #call   요청을 수행하고 응답을 요청한 타입으로 읽음
++         `call[T]()`는 먼저 코드가 컴파일되는 동안 `T`가 응답 스키마에 부합하는지 검사합니다.
++         필드가 스키마의 속성과 맞는 case 클래스, 배열이면 `List[T]`, 그리고 아무 검사 없는
++         `Json`이나 날것의 `Http.Response`가 부합합니다. 그다음 요청을 보내고, 응답에 대해
++         `#ensure`를 실행한 뒤, 스코프의 `(T is Conformant) over
++         Transport`를 통해 `T`를 읽습니다. 즉 캐리어 자신의 `Aggregable`과 캐리어 안에서의 `T`의
++         `Decodable in`을 통해 읽으므로, `List[Pet]`은 다른 모든 `Decodable`처럼 디코더를
++         해석합니다. 스키마가 지원하지 않는 `T`는 컴파일 오류입니다.
+
+@ 0 4 0 0802b207aa0e52391f3742d670fb4eef
++         인자 없는 `call()`은 타입을 `Defaulting to Transport`에 맡기며, 이는 타입을 응답 자신의
++         캐리어(`Json`, `Raster in Png`, `text/plain` 응답의 `Text`)로 만들고, `204`처럼 본문을
++         선언하지 않는 응답이면 `Unit`으로, 스코프의 어떤 것도 미디어 타입을 해석하지 않으면
++         날것의 `Http.Response`로 만듭니다.
+
+% 2 1 0 15a03b8bb032b0300bc964e8acedf4f2
+
+% 3 1 0 14dcf5a7c1ec15cf0ad9bbcb7f1da0bf
+
+% 4 1 0 19534ae4c550490609fd266fa41b7fbc
+
+% 5 1 0 07ebe966632821db1ca1eb27e405da61
+
+% 6 1 0 01061ceb317ca7a1124e335f8fbee457
+
+% 0 1 0 1b29067dfd7f6b0904c0880b0c2c025a
+
+% 1 1 0 11eeb07156a7023503153b4a851111bb
+
+% 3 1 0 119b251c2e05338c17b53658e188385a
+
+% 4 1 0 18302b0276fa868c1190152358a95285
+
+% 5 1 0 05f2c7c230a607480e6cd2180d684251
+
+% 0 1 0 1e23f5816342329c134f65134d587993
+
+% 0 1 0 198db9708289360d1b9fc18b58d02d77
+
+% 0 1 0 10e42ae77a34026c19e06bd3c2aaf7bb
+
+% 1 1 0 0360113b10c5e37b17387628f7e4413c
+
+@ 0 13 0 1c3cf3d850ffb2bb1f0082daa5b0aa9d
++         빈 괄호는 부수 효과를 표시합니다. `#request`의 송신에 필요한 given(`Online`,
++         `Http.Event is Loggable`, `Tactic[Connect.Error]`, `Http.Client`) 외에도, `Api.Violation`과
++         `#Failure`의 각 오류에 대한 `Tactic`이 스코프에 있어야 하며, `Conformant`에는 `Charset`과
++         `Tactic[Truncation.Error]`가 필요할 수 있습니다.
++     entry #attempt   선언된 오류 위의 `Attempt`로서의 호출, 빠짐없는 `match`를 위한 것
++         `attempt[T]()`는 `contingency.attempt[Failure]` 안에서 `call[T]()`를 수행하므로, 결과는
++         `Attempt[T, Failure]`입니다. 즉 `Attempt.Success(value)`이거나, `error`가 연산이 선언한
++         `Api.Error` 중 하나인 `Attempt.Failure(error)`입니다. 이에 대한 `match`는 컴파일러가
++         빠짐없는지 검사하며, 명세가 선언하지 않은 상태에 대한 케이스는 컴파일되지 않습니다.
++         `recover`는 부분 함수를 받으며 검사되지 않습니다. `Api.Violation`은 유니언에 없습니다.
++         그것은 계약의 케이스 중 하나가 아니라 계약의 위반으로서 자신의 `Tactic`을 통해
++         일어납니다. 전송 형식이 레코드를 담는 응답이면 타입 인자를 명시해야 합니다.
+
+% 2 1 0 15a264398e56f5bc050b37ae24ab57d4
+
+% 3 1 0 0eec3468c4d1b2cc1471e18b515b2a1b
+
+% 4 1 0 090c2f5635ff34d7104296127fc9f039
+
+% 5 1 0 067cb24ef944731b128489e42f3c3fd4
+
+% 6 1 0 12381d0bb6888a250db3fe7d130afd30
+
+% 7 1 0 17a027c4f812a965052d9195a41caf63
+
+% 8 1 0 074bce3283dcc926095d6336a36f53b8
+
+% 10 1 0 01851f0abb7dd7350c6dd7461da8056e
+
+% 11 1 0 0fb067539d1f7e0a1fd4d1640348ae67
+
+% 12 1 0 1099f20599a7b32f0e3b21bce4822ec4
+
+% 0 1 0 13f579f838d4b3970e95e05123972fb8
+
+% 0 1 0 0e452f8318cb0423054e0a1ae5f13698
+
+% 0 1 0 1386b4d668996e3a020bc40709950424
+
+% 0 1 0 0f4e1eadb6a7d1b315f7e6eb13d0394f
+
+% 1 1 0 0af204e9861127621f61d77911b72fde
+
+@ 0 10 0 1fdf24e43563912e1c91d21e6cbcf1bf
++     entry #record   요청을 수행하고 JSON 응답을 스키마에 따라 타입이 정해진 레코드로 읽음
++         `record()`에는 대응하는 클래스가 필요 없습니다. 결과는 응답 스키마의 속성마다 멤버가
++         하나씩 있는 polyvinyl 레코드이며, 각 멤버는 스키마가 선언하는 타입입니다. `Text`, `Int`,
++         `int64`에 대해서는 `Long`, `Double`, `Boolean`이며, 중첩된 객체와 컴포넌트 스키마를
++         가리키는 `$ref`는 중첩된 레코드로, 배열은 `List`로 나타나고, 객체 배열 응답은 그런
++         레코드의 `List`입니다. 스키마가 객체나 객체 배열을 기술하는 JSON 응답에만 쓸 수 있습니다.
++         다른 것으로 해석되는 응답이나 다른 형태의 스키마는 `call[T]()`를 제안하는 컴파일
++         오류입니다. 송신에 필요한 given 외에 `Tactic[Parse.Error]`와
++         `Tactic[Truncation.Error]`가 필요하며, 멤버 읽기가 스키마에 맞지 않으면
++         `Json.Provider.Error`를 일으킵니다.
+
+% 2 1 0 176a834fa2ef7e5e1cec4b421b69f7a3
+
+% 3 1 0 178d05b91fa784dc0d410d93f6a5ca62
+
+% 4 1 0 0d3b481c873735400877b1965ab4e750
+
+% 5 1 0 086c507665d442550b7c350a222d0139
+
+% 6 1 0 1ec456a03f9b31bd0a219da2811f42f6
+
+% 7 1 0 1cda24f3e5b302d61ab4b4835fb4ef82
+
+% 8 1 0 10921edc0fd5649b12e29f10a6cd0a06
+
+% 10 1 0 172c0accccdb71ab12317b2b4fa4b11e
+
+% 0 1 0 0039cc087d0fd6a5193ccab3c6ea5767
+
+% 0 1 0 1e3beeb01e9c458d0358df1d2bb50297
+
+% 0 1 0 0315182cf586ecaf1583b8f4afd9cd89
+
+% 1 1 0 1251ee66a9ccc8c60b569c64c1957eb9
+
+@ 0 6 0 1fce78b03f1c61d519252caf17a0c52c
++     entry #tuple   요청을 수행하고 JSON 응답을 이름 있는 튜플로 즉시 읽음
++         `#record`와 같지만, 스키마의 속성이 스키마의 순서대로 이름 있는 튜플의 필드가 되며, 모든
++         필드를 접근할 때가 아니라 응답이 도착할 때 읽습니다: `api.pets(42).get.tuple().name`.
++         같은 제약이 적용됩니다. 스키마가 객체나 객체 배열인 JSON 응답이어야 합니다.
++   entry .Error   성공 범위 밖의 응답, 그 상태의 오류 클래스로 일어남
+
+% 1 1 0 015e8ddf2c948b87117e8dd37a98791e
+
+@ 0 10 0 1b26c33be2e7257100095df4736d88d5
++         오류 `↯/s.135.2.1`: _the server responded with an unsuccessful status, `status`_. telekinesis가
++         이름 붙인 상태마다 하나씩 있는 case 클래스(`Api.NotFound`, `Api.BadRequest`,
++         `Api.TooManyRequests`, …)의 봉인된 부모이며, `1XX`–`5XX` 범위 키(그리고 telekinesis가
++         이름 붙이지 않은 번호의 상태)에 대해서는 `Api.Informational`, `Api.Redirection`,
++         `Api.ClientError`, `Api.ServerError`가, `default` 응답에 대해서는 `Api.OtherError`가
++         있습니다. 각각 `#status`와 `#payload`를 가집니다. 페이로드는 명세가 그 응답에 대해
++         선언하는 타입으로 해석한 오류 본문으로, JSON 객체이면 오류 스키마에 따라 타입이 정해진
++         레코드, 아니면 미디어 타입의 캐리어, 아니면 `Text`이며, 본문이 선언되지 않았으면
++         `Unit`입니다. 그래서 `Api.NotFound(())`는 본문 없는 `404`에 매칭되고,
++         `Api.NotFound(problem)`은 스키마가 있는 것에 매칭되며 그 `problem.message`는 타입을
++         가집니다.
+
+@ 0 7 0 18baeef6a78acd570cf924ccda9ac3ea
++         연산이 선언한 오류 응답들은 이 클래스들의 유니언, 즉 그 `Api.Response`의 `Failure`를
++         이룹니다. `attempt`는 정확히 그 유니언 위의 `Attempt`를 내고, `call`은 멤버마다
++         `Tactic`을 하나씩 요구하므로, 선언된 모든 오류가 처리되지 않으면 코드가 컴파일되지
++         않습니다. Contingency는 페이로드 타입이 아니라 클래스로 이들을 구별하며, 그래서 각 상태가
++         자기 클래스를 가집니다. 페이로드는 공변입니다. 오류 페이로드 레코드의 제약된
++         멤버(`string!`, `enum`, `pattern`)는 일반 타입으로 완화되는데, 오류를 일으키는 멤버는
++         오류를 케이퍼빌리티로 만들기 때문입니다.
+
+% 2 1 0 0e95db2e5025ece90f069853c4deae24
+
+% 3 1 0 0ad04c752afd1bd700977c29ae909ff2
+
+% 4 1 0 14a73129a08ddfd8142b01f5cd8a63a6
+
+% 5 1 0 030253cad24da41f03ec18c8050dd940
+
+% 6 1 0 130761f8efe28af912e2fa54e542150c
+
+% 7 1 0 1f703a02e2d142eb17fc99444676ca2f
+
+% 8 1 0 107dc3b4e04136cc1f693443c50b6616
+
+% 10 1 0 1e38e55a808d6ff70f0a421f331def3f
+
+% 11 1 0 1cbf2879a6fb8ac7011cb0328224c825
+
+% 12 1 0 08112ad3bfdf28021ba9bdd13acfd669
+
+% 0 1 0 09e28b7d30dc3ae5043f2b24cfe59730
+
+% 0 1 0 1fe71464b30193680aa1b1a22de7fbf5
+
+% 0 1 0 0579e3cc8c66b5c11f8e4d9d81b59b68
+
+% 1 1 0 0e1d66880395b08308cf5b72a5f70c20
+
+@ 0 2 0 154657b809f5593915d76d476cbb6d32
++         명세가 선언하지 않은 상태는 `Api.Error`가 전혀 아니며 `Api.Violation`입니다.
+
+% 0 1 0 0688eb8e97ab94e10bd292f7e69c24e6
+
+% 0 1 0 15a5912f0c3bb6930c782770b2b5fbbc
+
+@ 0 3 0 133a2c43157680e21999c04ee6e1fdc4
++     entry #status   서버가 응답한 HTTP 상태
++     entry #payload   오류 본문, 명세가 그 응답에 대해 선언하는 타입으로 해석됨
++   entry .Violation   명세가 선언하지 않은 상태의 응답
+
+% 1 1 0 12fa91b968d139070078f5220aed3e1f
+
+@ 0 5 0 0b040fd0acd37a8d0097c76214b45df3
++         오류 `↯/s.135.2.2`: _the server responded with an undeclared status, `status`_. 서버가
++         계약을 어긴 것이며, 모든 호출이 이를 마주칠 수 있고 선언된 오류와 별개로 처리해야
++         합니다. 자신의 `Tactic[Api.Violation]`을 통해 일어나고, 결코 응답의 `Failure`의 멤버가
++         아니며, 어떤 스키마도 기술하지 않으므로 상태와 본문의 날것 바이트를 담습니다.
+
+% 2 1 0 1a4876477d19d9b51b3b80ab7b62a0d7
+
+% 3 1 0 114be42cf14f9196128c220e94735e84
+
+% 4 1 0 0c41c1fa1e7398d9154eada9f5ffa951
+
+% 5 1 0 18ec9293771743fb1b525fdfffaeb0b6
+
+% 6 1 0 07a063c2013c12701210dda35d585530
+
+% 7 1 0 1607240f89fb41820a28f4919af5a5d5
+
+% 8 1 0 03ede6168109992f1d3cb24e80593935
+
+% 10 1 0 09ae3d3d86b9728b0b5324f017b7222a
+
+% 1 1 0 00595ed0339064fc16204767daff7f9f
+
+% 0 1 0 131404d991b5371a05ec9cd6e98f75bd
+
+% 1 1 0 0b2c72c31d062c8b0f3709c08dac0298
+
+@ 0 89 0 0903caf1b7b3ca061bb4a7129453418c
++     entry #status   선언되지 않은 상태
++     entry #body   응답 본문의 바이트
++   entry .Continue   선언된 `100 Continue` 응답, 페이로드가 해석됨
++   entry .SwitchingProtocols   선언된 `101 Switching Protocols` 응답, 페이로드가 해석됨
++   entry .EarlyHints   선언된 `103 Early Hints` 응답, 페이로드가 해석됨
++   entry .MultipleChoices   선언된 `300 Multiple Choices` 응답, 페이로드가 해석됨
++   entry .MovedPermanently   선언된 `301 Moved Permanently` 응답, 페이로드가 해석됨
++   entry .Found   선언된 `302 Found` 응답, 페이로드가 해석됨
++   entry .SeeOther   선언된 `303 See Other` 응답, 페이로드가 해석됨
++   entry .NotModified   선언된 `304 Not Modified` 응답, 페이로드가 해석됨
++   entry .TemporaryRedirect   선언된 `307 Temporary Redirect` 응답, 페이로드가 해석됨
++   entry .PermanentRedirect   선언된 `308 Permanent Redirect` 응답, 페이로드가 해석됨
++   entry .BadRequest   선언된 `400 Bad Request` 응답, 페이로드가 해석됨
++   entry .Unauthorized   선언된 `401 Unauthorized` 응답, 페이로드가 해석됨
++   entry .PaymentRequired   선언된 `402 Payment Required` 응답, 페이로드가 해석됨
++   entry .Forbidden   선언된 `403 Forbidden` 응답, 페이로드가 해석됨
++   entry .NotFound   선언된 `404 Not Found` 응답, 페이로드가 해석됨
++       연산의 `Failure`에서 가장 흔한 멤버입니다. `Api.NotFound(())`는 명세가 본문 없이 선언한
++       `404`이고, `Api.NotFound(problem)`은 선언된 스키마가 본문의 타입을 정하는 것입니다.
++   entry .MethodNotAllowed   선언된 `405 Method Not Allowed` 응답, 페이로드가 해석됨
++   entry .NotAcceptable   선언된 `406 Not Acceptable` 응답, 페이로드가 해석됨
++   entry .ProxyAuthenticationRequired   선언된 `407 Proxy Authentication Required` 응답
++   entry .RequestTimeout   선언된 `408 Request Timeout` 응답, 페이로드가 해석됨
++   entry .Conflict   선언된 `409 Conflict` 응답, 페이로드가 해석됨
++   entry .Gone   선언된 `410 Gone` 응답, 페이로드가 해석됨
++   entry .LengthRequired   선언된 `411 Length Required` 응답, 페이로드가 해석됨
++   entry .PreconditionFailed   선언된 `412 Precondition Failed` 응답, 페이로드가 해석됨
++   entry .PayloadTooLarge   선언된 `413 Payload Too Large` 응답, 페이로드가 해석됨
++   entry .UriTooLong   선언된 `414 URI Too Long` 응답, 페이로드가 해석됨
++   entry .UnsupportedMediaType   선언된 `415 Unsupported Media Type` 응답, 페이로드가 해석됨
++   entry .RangeNotSatisfiable   선언된 `416 Range Not Satisfiable` 응답, 페이로드가 해석됨
++   entry .ExpectationFailed   선언된 `417 Expectation Failed` 응답, 페이로드가 해석됨
++   entry .UnprocessableEntity   선언된 `422 Unprocessable Entity` 응답, 페이로드가 해석됨
++   entry .TooEarly   선언된 `425 Too Early` 응답, 페이로드가 해석됨
++   entry .UpgradeRequired   선언된 `426 Upgrade Required` 응답, 페이로드가 해석됨
++   entry .PreconditionRequired   선언된 `428 Precondition Required` 응답, 페이로드가 해석됨
++   entry .TooManyRequests   선언된 `429 Too Many Requests` 응답, 페이로드가 해석됨
++   entry .RequestHeaderFieldsTooLarge   선언된 `431 Request Header Fields Too Large` 응답
++   entry .UnavailableForLegalReasons   선언된 `451 Unavailable For Legal Reasons` 응답
++   entry .InternalServerError   선언된 `500 Internal Server Error` 응답, 페이로드가 해석됨
++   entry .NotImplemented   선언된 `501 Not Implemented` 응답, 페이로드가 해석됨
++   entry .BadGateway   선언된 `502 Bad Gateway` 응답, 페이로드가 해석됨
++   entry .ServiceUnavailable   선언된 `503 Service Unavailable` 응답, 페이로드가 해석됨
++   entry .GatewayTimeout   선언된 `504 Gateway Timeout` 응답, 페이로드가 해석됨
++   entry .HttpVersionNotSupported   선언된 `505 HTTP Version Not Supported` 응답
++   entry .VariantAlsoNegotiates   선언된 `506 Variant Also Negotiates` 응답, 페이로드가 해석됨
++   entry .InsufficientStorage   선언된 `507 Insufficient Storage` 응답, 페이로드가 해석됨
++   entry .LoopDetected   선언된 `508 Loop Detected` 응답, 페이로드가 해석됨
++   entry .NotExtended   선언된 `510 Not Extended` 응답, 페이로드가 해석됨
++   entry .NetworkAuthenticationRequired   선언된 `511 Network Authentication Required` 응답
++   entry .Informational   선언된 `1XX` 범위 응답, 또는 telekinesis가 이름 붙이지 않은 `1xx` 상태
++       상태별 클래스와 달리, 범위 클래스는 실제 상태를 첫 번째 필드로 받습니다:
++       `Api.Informational(status, payload)`.
++   entry .Redirection   선언된 `3XX` 범위 응답, 또는 telekinesis가 이름 붙이지 않은 `3xx` 상태
++       `Api.Redirection(status, payload)`이며, 실제 상태가 첫 번째 필드입니다.
++   entry .ClientError   선언된 `4XX` 범위 응답, 또는 telekinesis가 이름 붙이지 않은 `4xx` 상태
++       `Api.ClientError(status, payload)`이며, 실제 상태가 첫 번째 필드입니다. 정확히 선언된
++       `404`는 `4XX`도 함께 선언되어 있더라도 이것이 아니라 `Api.NotFound`입니다. 정확한 상태가
++       그 범위보다 먼저 매칭되기 때문입니다.
++   entry .ServerError   선언된 `5XX` 범위 응답, 또는 telekinesis가 이름 붙이지 않은 `5xx` 상태
++       `Api.ServerError(status, payload)`이며, 실제 상태가 첫 번째 필드입니다.
++   entry .OtherError   선언된 `default` 응답: 다른 어떤 선언된 응답도 다루지 않는 모든 상태
++       `Api.OtherError(status, payload)`이며, 실제 상태가 첫 번째 필드입니다. 예를 들어 Stripe의
++       명세는 모든 오류를 `default`로 선언하므로, 거기서 오는 모든 오류는 페이로드가 `error`
++       스키마의 레코드인 `OtherError`입니다.
++   entry #request   지금까지의 요청, `Api.Request`로서
++       탐색이 누적한 메서드, 기본 URL, 경로 템플릿, 치환, 쿼리, 헤더, 본문, `accept` 미디어
++       타입이며, 무엇이든 보내기 전에 살펴볼 수 있습니다.
++   entry #selectDynamic   `api.segment`: 명세의 어떤 경로의 시작인지 검사되는 경로 세그먼트
++       매크로입니다. `api.pets`는 `pets`를 현재 `Locus`에 이어 붙이며, 명세의 어떤 경로도 그
++       결과로 시작하지 않으면 컴파일을 중단합니다(_apoplexy: no path begins with
++       /unicorns_). 결과는 새 위치로 세분화된 `Api`입니다. 현재 경로 항목이 정의하는 동사
++       이름(`get`, `put`, `post`, `delete`, `patch`, `head`, `options`, `trace`)은 대신 그 연산을
++       인자 없이 호출하여 `Api.Response`를 냅니다.
++   entry #applyDynamic   `api.segment(x)`: 경로 매개변수, 또는 위치 인자를 받는 호출
++       매크로입니다. `segment`가 경로 항목이 정의하는 동사이면, 위치 인자는 요청 본문이고
++       결과는 `Api.Response`입니다. 그렇지 않으면 `segment`를 `#selectDynamic`처럼 탐색하며,
++       더 깊은 어떤 경로의 다음 세그먼트가 `{template}`이면 인자가 그것을 채워(매개변수의
++       스키마에 따라 타입이 정해지고 그 `Showable`로 렌더링됨) `Api at "/pets/{petId}"`를
++       냅니다. 그것도 아니면 `api.login(credentials)`처럼 인자가 엔드포인트의 유일한
++       `DELETE` 아닌 연산을 호출합니다.
++   entry #applyDynamicNamed   `api.segment(name = x)`: 쿼리와 헤더 매개변수를 받는 호출
++       매크로입니다. 각 이름 있는 인자는 연산이나 그 경로 항목에 선언된 같은 이름의 쿼리 또는
++       헤더 매개변수를 채우며, 매개변수의 스키마에 대해 타입 검사되고 그 `Showable`로
++       렌더링됩니다. 그 사이에 있는 위치 인자는 요청 본문입니다. 동사는 그 연산을 호출하고,
++       `DELETE` 아닌 연산이 하나뿐인 세그먼트는 그 연산을 호출합니다. 알 수 없는 이름, 잘못된
++       타입, 누락된 필수 매개변수는 컴파일을 중단합니다.
+
+@ 0 1 0 0b26d21d82dc67f81a298efad8230df2
++ entry .OpenApi   값으로서의 OpenAPI 3.x 문서: 정보, 서버, 경로, 컴포넌트, 보안
+
+% 1 1 0 0696ffb659e10f5505f3922b4c5f93bb
+
+@ 0 6 0 17c9234bed5b95900bf81a0d869e2023
++       명세 자체이며, API를 호출하기보다 살펴보는 도구를 위해 `read[OpenApi]`로 JSON이나
++       YAML에서 타입 있는 부분들로 디코딩됩니다. `#info`, `#servers`(변수 포함),
++       `OpenApi.Operation`을 담은 `OpenApi.PathItem`들의 `#paths`, `#components`(스키마,
++       매개변수, 응답, 요청 본문, 보안 방식), 그리고 문서 전체에 걸친 `#security` 요구 사항입니다.
++       `Api` 매크로는 같은 모델을 읽어 각 호출을 검사합니다.
+
+% 2 1 0 1a2c12a5fcc181a90e7d1953e75a6b26
+
+% 3 1 0 1e237a40c4323e26155b709491a778c7
+
+% 4 1 0 1eed692db3ae864305aaf24ee6c3b045
+
+% 5 1 0 01acd58361e8d946068d6571320b94c4
+
+% 6 1 0 1fe3c077466c2ba514b1ad2b98832450
+
+% 0 1 0 011187671dc999341046f5d27424a486
+
+% 0 1 0 13149c062a299ae8009c8a5bfe9d33b7
+
+% 0 1 0 0db457fc9b0cd59a0d84b6618099bbc8
+
+% 0 1 0 1aa4808b6bb4031f07cca53b42d26692
+
+% 1 1 0 0f48874812f37b0e1a05a44deb3bc826
+
+@ 0 10 0 0f94d04b5dc17424153506f26deccb4f
++       YAML 문서는 JSON으로 번역되어(`yamlEncodableInJson`) 단 하나의 디코더로 읽히므로, 두
++       형식이 어긋날 수 없습니다. 텍스트가 어느 형식인지는 첫 문자로 판단하며, `{`이면
++       JSON입니다. `$ref`로 작성된 매개변수, 응답, 요청 본문은 `OpenApi.Referable` 위치에
++       `OpenApi.Ref`로 보존되고, 문서가 주어지면 `apply()`가 필요할 때 따라가 찾습니다.
++       `JsonSchema.Ref`도 같은 방식으로 한 번에 한 단계씩 따라가므로 순환하는 스키마도 유한하게
++       유지됩니다. 연산의 `responses` 맵은 상태 텍스트(`200`, `4XX`, `default`)를 키로 하며,
++       `response`가 이를 구체적인 상태에 대해 해석합니다. 파싱되지 않거나, 3.x 이외의 버전을
++       선언하거나, `path`, `query`, `header`, `cookie` 이외의 매개변수 위치를 쓰는 문서는
++       `OpenApi.Error`를 일으킵니다.
+
+@ 0 5 0 1b3fe0aed7d3cd0b17c99698f1cb1bd6
++       이 모델은 공개된 명세들의 코퍼스(OpenAPI Initiative의 예제, Swagger의 Petstore,
++       Redocly의 Museum, Twilio, Kubernetes, Discord, Box, Stripe(1,538개 스키마))에 대해
++       검증되며, GitHub, OpenAI, Cloudflare의 명세도 로드합니다. `callbacks`, `links`,
++       `webhooks`, 다른 문서를 가리키는 참조는 모델링하지 않습니다.
+
+% 0 1 0 0955f50f0014c6b7107a87a7d8ba17f6
+
+% 0 1 0 1cc7dd3d8c19d0901c068539a1f14cf8
+
+% 0 1 0 0099cccddc5d72c4036095e2719208d4
+
+@ 0 11 0 1fc941042c6e912d1fd7da59a8cfb7a0
++   entry .decodable   `Json`에서 `OpenApi`를 읽으며, 중첩된 각 부분은 자기만의 고정된 디코더를 통함
++       동반 객체의 given `OpenApi is Json.Decodable`이며, `as[OpenApi]`가 호출 위치마다 문서
++       그래프 전체를 인라인하지 않도록 여기서 한 번 파생됩니다. `Tactic[Json.Error]`,
++       `Tactic[JsonPointer.Error]`, `Tactic[OpenApi.Error]`가 필요합니다.
++   entry .aggregable   텍스트, JSON 또는 YAML에서 `OpenApi`를 읽으며, 버전이 3.x인지 검사함
++       `text.read[OpenApi]`와 `url.fetch().receive[Text].read[OpenApi]` 뒤에 있는
++       `OpenApi is Aggregable by Text` given입니다. `{`로 시작하는 텍스트는 JSON으로 파싱하고, 그
++       밖의 것은 YAML로 파싱하여 번역합니다. 파싱, JSON, YAML, 포인터 실패는
++       `OpenApi.Error(Reason.Malformed)`가 되며, `openapi`가 `3.`으로 시작하지 않는 문서는
++       `OpenApi.Error(Reason.UnsupportedVersion(version))`를 일으킵니다. `Tactic[OpenApi.Error]`가
++       필요합니다.
+
+% 2 1 0 031ec4d120ccc5c408a73454c2c2ab36
+
+% 3 1 0 176f55c971785df913a6d480544d2765
+
+% 4 1 0 1311ba15e3f68c9c024b3edc3cf25816
+
+% 0 1 0 093b92bb1a20e9820734fa95037e82a7
+
+% 0 1 0 0cdda8f257d2f18f1e2b23583a2fc44d
+
+% 1 1 0 02aa01556b42a97312f38696497bcd47
+
+@ 0 10 0 01748f881ac2e440119ab4c21e0ec60e
++   entry .Info   문서의 제목, 버전, 설명
++     entry #title   API의 제목
++     entry #version   문서가 기술하는 API의 버전, OpenAPI의 버전이 아님
++     entry #description   설명, 또는 `Unset`
++   entry .ServerVariable   서버 URL의 `{variable}`: 기본값, 허용되는 값, 설명
++     entry .decodable   JSON에서 서버 변수를 읽음
++     entry #default   `OpenApi.Server#resolved`가 치환하는 값
++     entry #enum   변수가 가질 수 있는 값들, 제약이 없으면 `Unset`
++     entry #description   설명, 또는 `Unset`
++   entry .Server   API의 서버: 템플릿일 수 있는 URL과 그 변수들
+
+% 1 1 0 09294f5c2d3b736805b42b80dc8e19c9
+
+@ 0 12 0 028489f8a270013110eb76cfea945815
++         서버 URL은 절대 URL(`https://api.example.com/v1`)이거나, 문서가 제공되는 곳에 대한
++         상대 URL(`/api/v3`)이거나, `{name}`마다 `OpenApi.ServerVariable`을 가진
++         템플릿(`/v{version}`)일 수 있습니다. `Api`는 첫 번째 서버의 `#resolved` 형태에서 기본
++         URL을 가져오며, 그것이 절대 URL이 아니면 호출자의 기본 URL이 필요합니다.
++     entry .decodable   JSON에서 서버를 읽음
++     entry #url   템플릿까지 포함해 적힌 그대로의 URL
++     entry #description   설명, 또는 `Unset`
++     entry #variables   URL의 템플릿이 가리키는 변수들, 이름별로
++     entry #resolved   모든 `{variable}`을 기본값으로 바꾼 URL
++         `version`의 기본값이 `2`이면 `/v{version}`은 `/v2`입니다. 그 이름의 변수가 없는
++         템플릿은 그대로 남습니다.
++   entry .Ref   JSON 포인터로 컴포넌트를 가리키는 `$ref`, 모델에서 따라가지 않은 채 남음
+
+% 1 1 0 16bb0625c461546119d865f3d2b34d7e
+
+@ 0 12 0 14371486110c885f0c922c08e239329b
++         `OpenApi.Ref(pointer)`는 문서가 컴포넌트 자체 대신
++         `{"$ref": "#/components/parameters/limit"}`를 쓴 곳에서 `Referable[value]` 위치가 담는
++         것입니다. 참조 가능 값에 대한 `apply()`가 스코프의 문서에 대해 이를 따라가 찾으며, 문서 자신의
++         `components`를 가리키는 포인터만 따라갈 수 있습니다.
++     entry #pointer   참조가 지정하는 JSON 포인터
++   entry .Referable   제자리에 작성되거나 `$ref`로 참조되는 컴포넌트: `value | OpenApi.Ref`
++       OpenAPI가 `$ref`를 허용하는 모든 위치의 타입입니다. 연산의 매개변수, 요청 본문, 응답,
++       경로 항목의 매개변수, 그리고 컴포넌트 맵입니다. 매칭은 둘 다 처리해야 합니다:
++       `case OpenApi.Ref(pointer) => …`와 `case parameter:
++       OpenApi.Parameter => …`. 또는 `OpenApi`가 주어지면 `referable()`이 어느 쪽이든 컴포넌트로
++       풀어 줍니다.
++   entry .Componental   `OpenApi.Components`의 어느 맵이 어떤 종류의 컴포넌트를 어떤 이름으로 담는지
+
+% 1 1 0 0b6e7ba86eb880530c39637db6030c3f
+
+@ 0 20 0 099cec54d02035860b95054bb322a86b
++         `referable()` 뒤에 있는 타입클래스입니다. `Parameter`, `Response`, `RequestBody`에 대해
++         컴포넌트 맵(`parameters`, `responses`, `requestBodies`)을 지정하고 그 안에서
++         컴포넌트를 찾습니다. 세 given은 동반 객체에 있으므로 참조를 따라가는 데 임포트가
++         필요 없습니다.
++     entry .parameter   매개변수는 `components.parameters`에 있음
++     entry .response   응답은 `components.responses`에 있음
++     entry .requestBody   요청 본문은 `components.requestBodies`에 있음
++     entry .apply   맵의 이름과 `OpenApi.Components`에 대한 선택자로 `Componental`을 만듦
++     entry #kind   포인터에 나타나는 컴포넌트 맵의 이름: `parameters`, `responses`, …
++     entry #lookup   컴포넌트들 중 그 이름의 컴포넌트, 없거나 그 자체가 `Ref`이면 `Unset`
++   entry .apply   `Referable` 컴포넌트나 `JsonSchema`를 스코프의 문서에서 따라가 찾음
++       두 개의 확장이며, 각각 `given OpenApi`가 필요하고 `OpenApi.Error`를 일으킵니다.
++       `Referable[Parameter | Response | RequestBody]`에 대한 `referable()`은 제자리에 작성된
++       경우 컴포넌트 자체이고, 아니면 포인터가 `#/components/parameters/`, `responses/`,
++       `requestBodies/` 아래에서 지정하는 컴포넌트입니다. `JsonSchema`에 대한 `schema()`는
++       `JsonSchema.Ref`를 `#/components/schemas/`에 대해 한 단계 따라가며, 다른 스키마는
++       그대로 둡니다. 결코 인라인하지 않고 한 번에 한 단계씩 따라가므로 순환하는 스키마
++       그래프도 유한하게 유지되며, 순회는 소비자가 이끕니다. 그 밖의 곳을 가리키는 포인터는
++       `Reason.UnsupportedRef(pointer)`를, 문서에 없는 컴포넌트를 지정하는 포인터는
++       `Reason.UnresolvableRef(pointer)`를 일으킵니다.
+
+% 2 1 0 013d407f8c901b3518e617c18e3bff66
+
+% 3 1 0 15d5c2e07aa07d501502b71f6114209b
+
+% 4 1 0 06fc6baf81dfc03609df9d2d9bd09d88
+
+% 5 1 0 1fbb7f1ce2668a13181384d0760692a4
+
+% 6 1 0 048caf70026b0d8f08157f3934b55acc
+
+% 0 1 0 16e6c578e1bea3061ca8013a199e39d2
+
+% 0 1 0 0b207c7bb2020465002b7fcfa69e358e
+
+% 0 1 0 0fc5ae6b61a27d9d1b09b9d719c909c1
+
+% 0 1 0 025df99b30ab57261f957210acc06363
+
+% 1 1 0 1de7bc8270bd80241b684afdece5775e
+
+@ 0 1 0 1b2580b6c2f7e2980691235246f6bfa2
++   entry .Parameter   연산이나 경로 항목의 매개변수: 이름, 위치, 필수 여부, 스키마
+
+% 1 1 0 1ad0375470ccf379023bdcf0919b0fe1
+
+@ 0 8 0 024321ac575d42350220ac28b9efd454
++         `in`은 `OpenApi.Parameter.In`의 `Path`, `Query`, `Header`, `Cookie` 중 하나이며, 문서의
++         텍스트에서 디코딩됩니다. Swagger 2의 `body` 위치는
++         `OpenApi.Error(Reason.BadParameterLocation(t"body"))`를 일으킵니다. 경로 매개변수는
++         언제나 필수이며, 문서가 생략하면 `required`는 `Unset`입니다. `Api` 매크로는 경로
++         매개변수의 인자 타입을 `#schema`로 정하며(`integer`는 `Int`, `int64`는 `Long`, `number`는
++         `Double`, `boolean`은 `Boolean`, 그 밖은 `Text`), 쿼리나 헤더 매개변수도 같은 방식으로
++         정하되 스키마가 없으면 `Text`로 정합니다.
++     entry .In   매개변수를 보내는 곳: 경로, 쿼리, 헤더 또는 쿠키
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 12 0 1d732ed84f019372176ef7d1bf809c0f
++           `Path`, `Query`, `Header`, `Cookie`의 열거형이며, 동반 객체의 `.decodable`이 문서의
++           소문자 텍스트에서 디코딩합니다. `Api` 클라이언트는 경로, 쿼리, 헤더 매개변수를
++           보냅니다. 쿠키 매개변수는 모델로 읽히지만 보내지지는 않습니다.
++       entry .decodable   텍스트에서 `path`, `query`, `header`, `cookie`를 읽으며, 그 밖의 것에는 `OpenApi.Error`를 일으킴
++     entry .decodableJson   JSON에서 매개변수를 읽으며, 경로 항목과 연산이 공유하도록 고정됨
++     entry .referable   매개변수 또는 `$ref` 위치를 읽음: `$ref` 키는 `OpenApi.Ref`를 표시함
++     entry #name   API가 기대하는 매개변수의 이름
++     entry #in   보내는 곳, `OpenApi.Parameter.In`
++     entry #required   반드시 제공해야 하는지 여부, 문서에 언급이 없으면 `Unset`
++     entry #description   설명, 또는 `Unset`
++     entry #schema   값의 `JsonSchema`, 또는 `Unset`
++   entry .MediaTypeObject   `content` 항목의 값: 한 미디어 타입으로 된 본문의 스키마
+
+% 1 1 0 149f8c234f2f36c901cf6ce58d88fdc9
+
+@ 0 16 0 13391d094eaee9b20251fae284347696
++         `content` 맵은 미디어 타입 텍스트(`application/json`, `image/png`)를 키로 하며, 각 값은
++         선언된 경우 본문의 스키마를 담는 `MediaTypeObject`입니다. 그 디코더는 동반 객체의 익명
++         given입니다.
++     entry #schema   본문의 `JsonSchema`, 또는 `Unset`
++   entry .RequestBody   연산의 요청 본문: 미디어 타입별 내용과 필수 여부
++     entry .decodable   JSON에서 요청 본문을 읽음
++     entry .referable   요청 본문 또는 `$ref` 위치를 읽음: `$ref` 키는 `OpenApi.Ref`를 표시함
++     entry #description   설명, 또는 `Unset`
++     entry #required   본문을 반드시 보내야 하는지 여부, 문서에 언급이 없으면 `Unset`
++     entry #content   본문을 보낼 수 있는 각 미디어 타입에서의 본문 스키마
++   entry .Response   선언된 응답: 설명과 미디어 타입별 내용
++     entry .decodable   JSON에서 응답을 읽음
++     entry .referable   응답 또는 `$ref` 위치를 읽음: `$ref` 키는 `OpenApi.Ref`를 표시함
++     entry #description   응답의 설명, 또는 `Unset`
++     entry #content   본문이 올 수 있는 각 미디어 타입에서의 본문 스키마, 본문 없는 응답이면 비어 있음
++   entry .Operation   경로 위의 HTTP 메서드 하나: 매개변수, 요청 본문, 응답, 보안
+
+% 1 1 0 1b3cf4cbe965eeed100f8e0ba8fe5d97
+
+@ 0 18 0 1ec21d74518834bd04ac33534b725589
++         `responses` 맵은 문서에 적힌 대로의 상태 텍스트(`200`, `201`, `4XX`, `default`)를 키로
++         하며, 연산에 대한 `response(status)`는 구체적인 `Http.Status`를 그 키들에 대해
++         해석합니다. `Api` 클라이언트는 성공 응답으로 `200`을, 그다음 `201`을, 그다음 가장 낮은
++         `2xx` 키를 우선하며, 다른 키마다 별개의 `Api.Error`를 일으킵니다. `security`가 있으면
++         문서 자신의 요구 사항을 오버라이드하며, 빈 목록은 연산에 자격 증명이 필요 없음을
++         뜻합니다.
++     entry .decodableJson   JSON에서 연산을 읽으며, 경로 항목의 여덟 동사가 공유하도록 한 번 고정됨
++     entry #operationId   연산의 식별자, 또는 `Unset`
++     entry #summary   짧은 요약, 또는 `Unset`
++     entry #description   설명, 또는 `Unset`
++     entry #parameters   연산 자신의 매개변수, 각각 제자리에 있거나 `OpenApi.Ref`로서
++     entry #requestBody   요청 본문, 제자리에 있거나 `OpenApi.Ref`로서, 또는 `Unset`
++     entry #responses   상태 텍스트별로 선언된 응답, 각각 제자리에 있거나 `OpenApi.Ref`로서
++     entry #security   연산 자신의 보안 요구 사항, 문서의 것을 물려받으려면 `Unset`
++   entry .response   구체적인 상태에 대해 선언된 응답: 정확한 상태, 그다음 범위, 그다음 `default`
++       `OpenApi.Operation`에 대한 확장입니다. `operation.response(Http.NotFound)`는 `404`를 키로
++       하는 항목이고, 없으면 `4XX`, 없으면 `default`, 없으면 `Unset`이며, `Referable[Response]`로
++       나옵니다.
++   entry .PathItem   API의 경로 하나: 동사별 연산과 그것들이 공유하는 매개변수
+
+% 1 1 0 1c5156510b9dd8e7110a02a4859832d6
+
+@ 0 18 0 1b692d01c62931bc10517a969a43af0a
++         경로 항목은 HTTP 메서드 키와 `summary`, `description`, `parameters`가 섞여 있으므로, 각
++         동사는 자기만의 `Optional[Operation]` 필드입니다. `#operations`가 `Http.Method`별로 맵을
++         다시 만듭니다. 여기 선언된 매개변수는 경로 위의 모든 연산에 적용되며, 이름과 위치가 같은
++         연산 자신의 매개변수가 이를 오버라이드합니다. 그 디코더는 동반 객체의 익명 given입니다.
++     entry #summary   짧은 요약, 또는 `Unset`
++     entry #description   설명, 또는 `Unset`
++     entry #get   `GET` 연산, 또는 `Unset`
++     entry #put   `PUT` 연산, 또는 `Unset`
++     entry #post   `POST` 연산, 또는 `Unset`
++     entry #delete   `DELETE` 연산, 또는 `Unset`
++     entry #options   `OPTIONS` 연산, 또는 `Unset`
++     entry #head   `HEAD` 연산, 또는 `Unset`
++     entry #patch   `PATCH` 연산, 또는 `Unset`
++     entry #trace   `TRACE` 연산, 또는 `Unset`
++     entry #parameters   경로 위의 모든 연산이 공유하는 매개변수, 각각 제자리에 있거나 `OpenApi.Ref`로서
++     entry #operations   존재하는 연산들, `Map[Http.Method, OpenApi.Operation]`으로서
++   entry .Components   문서의 재사용 가능한 부분: 스키마, 매개변수, 응답, 요청 본문, 보안 방식
+
+% 1 1 0 0f66ebe2bdf7492d179e9b7e25031443
+
+@ 0 11 0 06577e99a5b00d4e07bc989c0d5eb84e
++         `#/components/…` 포인터가 가리켜 닿는 곳입니다. `schemas`는 `JsonSchema`를 담으며,
++         `JsonSchema.Ref`는 `schema()`로 이 안을 따라가 찾습니다. `parameters`, `responses`,
++         `requestBodies`는 그 자체가 참조일 수 있는 컴포넌트를 담으며, 그 참조는 `referable()`로
++         따라갑니다. `securitySchemes`는 `OpenApi.Requirement`가 가리키는 방식들에 이름을
++         붙입니다. 그 디코더는 동반 객체의 익명 given입니다.
++     entry #schemas   이름별 컴포넌트 스키마, `#/components/schemas/…`의 대상
++     entry #parameters   이름별 컴포넌트 매개변수, 각각 제자리에 있거나 `OpenApi.Ref`로서
++     entry #responses   이름별 컴포넌트 응답, 각각 제자리에 있거나 `OpenApi.Ref`로서
++     entry #requestBodies   이름별 컴포넌트 요청 본문, 각각 제자리에 있거나 `OpenApi.Ref`로서
++     entry #securitySchemes   요구 사항이 사용하는 이름별 보안 방식
++   entry .SecurityScheme   API가 인증하는 방식: API 키, HTTP 인증, OAuth 2, OpenID Connect 또는 상호 TLS
+
+% 1 1 0 1be12f7740e60119089351e217198f03
+
+@ 0 4 0 133a502cd2c2fe301e0b03c955877e0c
++         필드는 OpenAPI 3 §4.8.27이 정의하는 것들이며, 방식의 `type`에 속한 것만 존재합니다.
++         `apiKey`에는 `name`과 `in`, `http`에는 `scheme`과 `bearerFormat`, `oauth2`에는 `flows`,
++         `openIdConnect`에는 `openIdConnectUrl`입니다. `#kind`는 `type`을
++         `OpenApi.SecurityScheme.Kind`로 읽습니다.
+
+@ 0 39 0 1ce55626281d6701066c63de62f9a2ee
++         `Api` 클라이언트는 방식의 이름이 붙은 `orthodoxy.Credential` given으로 방식을
++         충족합니다. API 키에는 `("api_key" is Credential to Text)`를 써서 `in`이 지정하는 헤더,
++         쿼리 매개변수 또는 쿠키로 보내고, HTTP 인증에는 `("basicAuth" is Credential to Auth)`를
++         써서 `authorization` 헤더로 보내며, OAuth 2나 OpenID Connect에는 `("petstore_auth" is Credential
++         to Authorization)`을 써서 `Bearer` 토큰으로 보내고 요구 사항의 스코프에 대해 검사합니다
++         (다른 곳에서 얻은 토큰에는 `Auth`도 쓸 수 있습니다). 방식에 맞지 않는 종류의 자격 증명은
++         컴파일 오류입니다. 상호 TLS는 지원하지 않으며, OpenID Connect 탐색은 수행하지 않습니다.
++     entry .decodable   JSON에서 보안 방식을 읽음
++     entry .Kind   열거형으로서의 방식의 타입: `ApiKey`, `Http`, `OAuth2`, `OpenIdConnect`, `MutualTls` 또는 `Unknown`
++         `Unknown`은 명세가 정의하지 않는 모든 `type` 텍스트이며, `Api` 클라이언트는 그런 방식을
++         충족할 수 없습니다.
++     entry .Flow   OAuth 2 흐름 하나: 엔드포인트와 부여할 수 있는 스코프
++       entry .decodable   JSON에서 흐름을 읽음
++       entry #authorizationUrl   인가 엔드포인트, 암시적 흐름과 인가 코드 흐름을 위한 것
++       entry #tokenUrl   토큰 엔드포인트, 암시적 흐름을 제외한 모든 흐름을 위한 것
++       entry #refreshUrl   갱신 엔드포인트, 또는 `Unset`
++       entry #scopes   흐름이 부여하는 스코프, 각각 설명과 함께
++     entry .Flows   방식이 제공하는 OAuth 2 흐름: 암시적, 비밀번호, 클라이언트 자격 증명, 인가 코드
++       entry .decodable   JSON에서 흐름들을 읽음
++       entry #implicit   암시적 흐름, 또는 `Unset`
++       entry #password   리소스 소유자 비밀번호 흐름, 또는 `Unset`
++       entry #clientCredentials   클라이언트 자격 증명 흐름, 또는 `Unset`
++       entry #authorizationCode   인가 코드 흐름, 또는 `Unset`
++     entry #type   적힌 그대로의 방식의 타입: `apiKey`, `http`, `oauth2`, `openIdConnect` 또는 `mutualTLS`
++     entry #description   설명, 또는 `Unset`
++     entry #name   `apiKey`의 경우, 헤더, 쿼리 매개변수 또는 쿠키의 이름
++     entry #in   `apiKey`의 경우, 보내는 곳: `header`, `query` 또는 `cookie`
++     entry #scheme   `http`의 경우, 인증 방식: `basic`, `bearer`, …
++     entry #bearerFormat   `http` bearer 방식의 경우, 토큰 형식에 대한 힌트
++     entry #flows   `oauth2`의 경우, 방식이 제공하는 흐름
++     entry #openIdConnectUrl   `openIdConnect`의 경우, 탐색 URL
++     entry #kind   `OpenApi.SecurityScheme.Kind`로서의 `type` 텍스트, 정의되지 않은 것은 `Unknown`
++   entry .Requirement   보안 요구 사항: 모두 충족해야 하는 방식들, 각각의 스코프와 함께
++       `Map[Text, List[Text]]`: 방식 이름에서 필요한 스코프로의 맵입니다. 연산의(또는 문서의)
++       `security`는 요구 사항의 목록이며, 그중 어느 하나로 충분한 *대안*들입니다. 빈 요구 사항은
++       자격 증명이 필요 없음을 뜻합니다. `Api` 클라이언트는 모든 방식에 대해 스코프에
++       `Credential`이 있는 첫 번째 대안을 사용합니다.
++   entry .Error   문서가 유효한 OpenAPI 3가 아니거나 참조를 따라갈 수 없을 때 일어남
+
+% 1 1 0 1cfcf1d86bdbdde9186df140ef327920
+
+@ 0 2 0 034e7af6b3c8d1e9100c965e4f9c467a
++         오류 `↯/s.135.1`: _the OpenAPI document was not valid because `reason`_. 다섯 가지 사유
++         중 하나를 가지며, `846.1`에서 `846.5`까지 번호가 붙습니다.
+
+% 0 1 0 1682596b9e5a64c91ea7da6dc8713ea7
+
+@ 0 8 0 0b351047b2c190fb0d587069f3672f62
++         column  케이스
++         column  코드
++         column  메시지
++         column  비고
++         row  `Malformed`  1  _the OpenAPI document could not be parsed_  텍스트가 JSON이나 YAML이 아니었거나, 모델에 맞지 않았음
++         row  `UnsupportedVersion(version)`  2  _the OpenAPI version `version` is not supported; only 3.x is supported_  예를 들어 Swagger 2 문서
++         row  `UnresolvableRef(pointer)`  3  _the reference `pointer` could not be resolved_  문서에 없는 컴포넌트를 가리키는 `$ref`
++         row  `UnsupportedRef(pointer)`  4  _the reference `pointer` is not supported; only #/components/schemas references work_  `#/paths`나 다른 파일처럼 문서의 컴포넌트 바깥을 가리키는 `$ref`
+
+% 0 1 0 00c24ec212d4a56e08d0d58719ce0750
+
+% 1 1 0 1df7c4db5113b89915e35fd2f8f8e293
+
+@ 0 12 0 11e875e69b96b7170dc0eff775e4cb18
++         `read[OpenApi]`는 처음 두 가지와 마지막 것을 일으키고, `referable()`과 `schema()`는
++         참조에 관한 것들을 일으킵니다. `Api(…)`에서는 그중 어느 것이든 컴파일 오류입니다.
++     entry .Reason   문서가 거부된 이유: `Malformed`, `UnsupportedVersion`, `UnresolvableRef`, `UnsupportedRef` 또는 `BadParameterLocation`
++         열거형이며, 각 케이스가 자기 오류의 번호를 매기고 동반 객체의 익명 `Communicable`
++         given이 이를 렌더링합니다.
++     entry #reason   `OpenApi.Error.Reason`
++   entry #openapi   문서가 선언하는 OpenAPI 버전, `3.0.3` 또는 `3.1.0`
++   entry #info   문서의 `OpenApi.Info`: 제목, 버전, 설명
++   entry #servers   문서의 순서대로의 서버들, `Api`는 첫 번째를 사용함
++   entry #paths   경로 템플릿별 경로 항목, `/pets/{petId}`
++   entry #components   재사용 가능한 컴포넌트, 문서가 아무것도 선언하지 않으면 `Unset`
++   entry #security   문서 전체에 걸친 보안 요구 사항, 연산 자신의 것이 이를 오버라이드함
+
+@ 0 1 0 0feaf46f48be49dc0eea0f71ffeeaacf
++ entry .Conformant   `Http.Response`를 그 미디어 타입이 해석되는 캐리어를 통해 값으로 읽는 방법
+
+% 1 1 0 0d07619860a3b3750112fd57a60b1d4e
+
+@ 0 13 0 1438ee40b144bff9113ebef3ca919260
++       `(T is Conformant) over Carrier`는 본문이 `Carrier`인 `Http.Response`를 `T`로 읽습니다.
++       캐리어는 응답의 미디어 타입이 해석되는 타입으로, `application/json`에 대해서는 `Json`,
++       그리고 `Xml`, `Text`, `Raster in Png` 같은 것입니다. 이것은 읽기만 합니다.
++       `Api.Response#call`이 `#read`가 실행되기 전에 상태를, 그리고 스키마에 대해 `T`를 이미
++       검사했습니다. given들은 결과가 결코 모호하지 않도록 우선순위로 계층을 이룹니다. 먼저 날것의
++       `Http.Response`와 `Unit`(`.response`, `.unit`, 어떤 캐리어든), 그다음 바이트에서 읽은
++       캐리어 자체(`.carrier`), 그다음 `Xml`처럼 `Aggregable by Text`인 캐리어를 위해 텍스트에서
++       읽은 캐리어(`Conformant2#carrierText`), 그다음 캐리어 안에서 `Decodable in`인 모든 값으로,
++       바이트로(`Conformant2#decodable`) 그리고 텍스트로(`Conformant3#decodableText`) 읽습니다. 이
++       순서 덕분에 (`Text`처럼) `Aggregable by Data`이면서 `by Text`이기도 한 캐리어가 모호해지지
++       않으며, 캐리어가 자신의 항등 `Decodable`을 통해 디코딩되지 않습니다. 동반 객체는
++       `Conformant2`와 `Conformant3`를 확장하여 그 낮은 우선순위의 given들을 물려받습니다.
+
+% 2 1 0 106785101361ca9f0eb867d5d418b7ef
+
+% 3 1 0 158496939687cd4e0833e0cb03d72823
+
+% 4 1 0 1d6008d75a8fea31096b7a9958b5c61c
+
+% 5 1 0 186dfe5f57bd60830078331fc7d46544
+
+% 0 1 0 0c0218cda5b1b1850bbb411d7f7460a2
+
+% 0 1 0 152a2833f798356c1aebd16c36204c17
+
+% 0 1 0 1f1b7a04c57a8be31f537d543a5fe73e
+
+% 0 1 0 146572b66e8cea1b05f6fb0d38e61347
+
+% 0 1 0 1a0f5b67fa326dfa1b963d8c8fbd2c1a
+
+% 1 1 0 0d979adcfcc39f0e0ca3dd797d6c0dbc
+
+@ 0 5 0 1833c9f52f28159715a50f03e0fff4c1
++       `call[T]()`는 `T`가 구체적인 상태로 호출을 작성한 곳에서 `Conformant`를 소환하므로,
++       `List[Pet]`은 다른 모든 디코딩처럼 `Decodable in Json`을 찾아내며, 요구되는 given은
++       캐리어 자신의 `Aggregable`과 `T`의 `Decodable`뿐입니다. 텍스트 경로에는 바이트를 위한
++       `Charset`도 필요하고, 모든 경로에는 중간에 잘린 본문을 위한 `Tactic[Truncation.Error]`가
++       필요합니다.
+
+% 1 1 0 19346da35c5486e11683bdd64d8e6629
+
+% 1 1 0 17ae992c3b733d8f0a79225f5a867ae8
+
+% 0 1 0 0513750615724a521c1bb2f74e2d8412
+
+@ 0 3 0 0baeeacd691189d80d2197ca16f82467
++   entry .response   어떤 캐리어든 날것의 `Http.Response`: 아무것도 읽지 않는 탈출구
++   entry .unit   어떤 캐리어든 `Unit`: `204`나 `DELETE`에 대한 인자 없는 `call()`처럼 본문을 버림
++   entry .carrier   캐리어 자체, 본문의 바이트에서 그 `Aggregable by Data`를 통해 읽음
+
+% 0 1 0 0832480e820dcd891dcc19ec95e32a7e
+
+@ 0 3 0 14ef57cc1ebc239e02e61651e90ec1d5
++       본문을 메모이즈하고 캐리어 자신의 리더로 집계합니다. `Tactic[Truncation.Error]`가
++       필요합니다.
++   entry #read   응답을 `Self`로 읽음
+
+@ 0 1 0 123404ffa1a0a44f0ff1454fb0474ae1
++ entry .Conformant2   `Conformant` given의 중간 우선순위: 텍스트로 읽은 캐리어와, 바이트로 읽은 캐리어에서 디코딩한 값
+
+% 1 1 0 07537572f022627a19c3917f21bb4dbf
+
+% 2 1 0 1edc52259666290e00057fd5530e5b2e
+
+@ 0 10 0 1131bf2afa09b8e41443d1ac1d1f59c0
++       `Conformant` 동반 객체의 부모이며, 그 given들을 `Conformant.response`, `.unit`,
++       `.carrier`보다 낮은 순위에 두기 위해서만 존재합니다. 그 멤버들은 동반 객체를 통해 찾아지며
++       임포트가 필요 없습니다.
++   entry #decodable   `Aggregable by Data`인 캐리어에서, `Decodable in Carrier`를 가진 모든 `T`
++       `call[Pet]()`이 JSON 응답을 읽는 방법입니다. 바이트를 `Json`으로 집계한 뒤 `Pet`으로
++       디코딩합니다. `Tactic[Truncation.Error]`가 필요합니다.
++   entry #carrierText   캐리어 자체, 본문을 텍스트로 그 `Aggregable by Text`를 통해 읽음
++       리더가 텍스트를 받는 `Xml` 같은 캐리어를 위한 것입니다. 파서가 보기 전에 바이트를 스코프의
++       `Charset`으로 디코딩합니다. `Charset`과 `Tactic[Truncation.Error]`가 필요합니다.
+
+@ 0 1 0 0d2987bd1ce675250bff7b5badd9dc8f
++ entry .Conformant3   `Conformant` given의 가장 낮은 우선순위: 텍스트로 읽은 캐리어에서 디코딩한 값
+
+% 1 1 0 0d197bc7288a68b00f221c3552e35cd3
+
+% 2 1 0 121c54c2d95ef6310c5903625064fd12
+
+@ 0 6 0 02e9cd46d18cc78f00dad1d7ca12edc3
++       `Conformant` 동반 객체의 우선순위 사슬의 뿌리입니다. 그 유일한 given은 동반 객체를 통해
++       찾아지며 임포트가 필요 없습니다.
++   entry #decodableText   `Aggregable by Text`인 캐리어에서, `Decodable in Carrier`를 가진 모든 `T`
++       `call[Note]()`가 XML 응답을 읽는 방법입니다. 바이트를 스코프의 `Charset`으로 디코딩하고,
++       `Xml`로 집계한 뒤, `Note`로 디코딩합니다. `Charset`과 `Tactic[Truncation.Error]`가
++       필요합니다.
+
+@ 0 1 0 041836b7bca37ad0172c0270def12183
++ entry .Executor   전송의 이음매: `Api.Request`를 날것의 `Http.Response`로 바꿈
+
+% 1 1 0 0f48eb842c57cf7c05f6a517da0dca9a
+
+@ 0 7 0 1e960c093177acf306dc1c4d06890872
++       `#execute` 메서드 하나를 가진 트레이트로, 테스트의 기록용 백엔드처럼 네트워크 없이
++       `Api.Request`에 응답하는 구현을 위한 것입니다. `soundness` 우산에서는 이름이
++       superlunary의 `Executor`와 충돌하므로 익스포트되지 않으며, `apoplexy.Executor`로
++       접근합니다. 클라이언트 자체는 `Api.send`와 스코프의 `Http.Client`를 통해 보내므로,
++       요청을 가로채는 통상적인 방법은 `Http.Backend` given을 바꿔 끼우는 것입니다.
++   entry #execute   요청에 대한 응답
+
+@ 0 8 0 1b2842f975b6567f14c5d3c12026802f
++ entry .yamlEncodableInJson   JSON으로서의 YAML 문서, `yaml.in[Json]`처럼
++     최상위 given `Yaml is Encodable in Json`이며, YAML로 작성된 OpenAPI 문서가 모델의 유일한
++     디코더로 가는 길에 거치는 번역입니다. 두 트리를 노드 단위로 순회하며, YAML이 숫자나
++     불리언으로 쓴 매핑 키(`200:`)는 JSON이 요구하는 문자열이 됩니다. `jacinta`와 `ypsiloid`는
++     서로 의존하지 않아 `Yaml`도 `Json`도 이것을 고정할 수 없으므로, 라이브러리 이름으로 한정된
++     이름을 달고 패키지 최상위에 있습니다. `soundness` 우산으로 익스포트되지 않으므로
++     `import apoplexy.yamlEncodableInJson`으로 임포트합니다.
+
+% 2 1 0 14ea6737f474c2b115c595aa678354cc
+
+% 3 1 0 0bfb00676c7404171810141b18f86956
+
+% 4 1 0 056269b7668cb6df16f8eaf219e1d595
+
+% 0 1 0 1f58f2001601d2ff1433745f3bada8b5
+
+% 0 1 0 1dfc155e0824c96c006ded0f7fa8dc6f
+
+% 0 1 0 09e7b0122c1b94d20ecdbba5a0f76243
+
+% 0 1 0 009fff120ccf112e0018ec00f6f9d543
+
+% 0 1 0 16c6dc36a08108881934264001614a83
+
+% 0 1 0 120c70449f5bfb34100cdc65e7d2e52f
+
+% 0 1 0 09518f93c7c9d3d118441ee4119eef5c
+
+% 1 1 0 076603ffd025469118bd637711342108
+
+@ 0 6 0 0b637fee940a50bc09474ee9557ab968
++ entry .unsafeHttpUrl   `Api` 매크로가 이미 URL로 검증한 텍스트를 파싱하며, `Unsafe`로 게이트됨
++     `unsafeHttpUrl(text)(using Unsafe)`는 `Url.Error`를 해소한 `text.as[HttpUrl]`입니다.
++     `Api(resource)`가 생성하는 코드는 매크로가 전개 시점에 이미 파싱한 서버 URL에 대해 이것을
++     호출하며, 스플라이스된 `unsafely`가 아니라 매크로가 제공하는 `Unsafe`로 게이트됩니다.
++     그 컨텍스트 함수는 캡처 검사 아래에서 인용이 매칭할 수 없기 때문입니다. 직접
++     사용하기 위한 것이 아닙니다. 검사되지 않은 URL은 `text.as[HttpUrl]`로 파싱하고 오류를
++     처리합니다.
+
+@ 0 1 0 0c805f15fd2afed612644bc4cc25638a
++ entry .Apoplexy   `Api`, 그 탐색, `Api.Response`의 호출들 뒤에 있는 매크로 구현
+
+% 1 1 0 015b673a4dd01f44045cb2d0f3b347e8
+
+% 2 1 0 0024780503ba8b5f05f2dc91ba88b98d
+
+@ 0 24 0 1cf02df1fbc4b8481013d448a8d20024
++       직접 사용하기 위한 것이 아닙니다. 이 객체는 매크로에 안정된 거처를 주기 위해 존재합니다.
++       로드한 각 명세를 리소스와 내용을 키로 하여 컴파일이 진행되는 동안 캐시합니다.
++   entry .root   `Api(resource)` 뒤의 매크로: 문서를 로드하고 루트의 타입을 정함
++   entry .rootAt   `Api(resource, base)` 뒤의 매크로: `.root`와 같되 호출자의 기본 URL을 씀
++   entry .select   `Api#selectDynamic` 뒤의 매크로: 세그먼트, 또는 인자 없는 동사
++   entry .applied   `Api#applyDynamic` 뒤의 매크로: 경로 매개변수, 본문, 또는 동사 없는 호출
++   entry .appliedNamed   `Api#applyDynamicNamed` 뒤의 매크로: 쿼리와 헤더 매개변수, 본문과 함께
++   entry .ensure   `Api.Response#ensure`의 인라인 진입점
++   entry .ensureMacro   성공 범위 밖의 상태에 대해 선언된 오류나 `Api.Violation`을 일으킴
++       호출을 작성한 곳에서 응답의 `Failure`의 각 멤버와 `Api.Violation`에 대해 하나씩 `Tactic`을
++       소환하고, 정확한 상태, 그다음 선언된 범위, 그다음 `default`로 분기하며, 각
++       페이로드를 명세가 선언하는 대로 해석합니다.
++   entry .record   `Api.Response#record`의 인라인 진입점, 이미 JSON으로 읽은 본문이 주어짐
++   entry .tuple   `Api.Response#tuple`의 인라인 진입점, 이미 JSON으로 읽은 본문이 주어짐
++   entry .recordMacro   응답의 JSON에서 `Api.Records` 위에 스키마에 따라 타입이 정해진 레코드를 구축함
++   entry .tupleMacro   응답의 JSON에서 `Api.Records` 위에 스키마에 따라 타입이 정해진 이름 있는 튜플을 구축함
++   entry .check   `call[T]()`의 `T`를 응답 스키마에 대해 검사하는 인라인 진입점
++   entry .conform   `T`가 응답 스키마에 부합하지 않으면 컴파일을 중단함
++       `Json`과 `Http.Response`는 검사 없이 통과합니다. case 클래스는 객체 스키마의 속성과 필드
++       단위로, `List[T]`는 배열의 항목과, 기본 타입은 그 타입과 매칭되며, `int64`에는 `Int`를,
++       `number`에는 정수 타입을 받아들입니다.

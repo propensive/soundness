@@ -1,0 +1,1344 @@
+jiku 2 language
+
+@ 0 1 0 1c0bf6953362d69700309eb01b8f5d56
++ # 모듈 경계
+
+@ 0 9 0 12ff44dbb5898e6b07601783c5b7f228
++ Soundness에는 134개의 라이브러리가 있으며, 그 하나하나가 이름 붙일 수 있는 단일한 목적을 갖도록
++ 되어 있습니다. 모듈이 커지면서 각 모듈에는 컴파일에 필요했지만 더 이상 그곳에 속하지 않는 코드가
++ 쌓였고, 의존성 그래프는 그 축적을 기록합니다. 빌드의 임계 경로는 열아홉 모듈 깊이이고, 테스트
++ 프레임워크는 단위 라이브러리의 클로저 안에 있으며, CRC-32, 정규 허프만 부호화, varint, 비트 수준
++ I/O 같은 동일한 알고리즘이 최대 여섯 곳에 구현되어 있습니다. 이 트랙(이슈 #1640)은 경계를
++ 복원합니다. 모든 모듈은 자신의 목적을 명시하고 그 목적에 봉사하는 코드만 담으며, 반복은
++ 제거되고, 가벼운 인터페이스로 충분한 곳마다 강한 의존성은 anticipation 방식의 타입클래스
++ 인터페이스나 통합 하위 모듈로 끊기며, 빌드는 더 얕고 넓어집니다.
+
+@ 0 5 0 0d533d15e455afc3014c61e4691fc553
++ 전 과정에 걸친 제약은 **의미와 동작이 바뀌지 않는다**는 것입니다. 코드는 다시 쓰고, 옮기고,
++ 나누고, 합칠 수 있지만, 모든 단계는 관찰 가능한 동작을 동일하게 남겨야 하고, 독립적으로
++ `make attest`를 통과해야 하며, 벤치마크가 계속 컴파일되게 해야 합니다(`make build`). 이 문서는
++ 코드베이스 전체 감사(2026-08)로 작성되었습니다. 파일과 줄 참조는 그 감사 시점의 스냅숏이며, 구현
++ 시점에 다시 검증해야 합니다.
+
+@ 0 1 0 0c0d9dd5db7d32ca0190c6fa32c2b6a2
++ 이 트랙의 항목들과 그 시기 및 필수 의존 관계는 다음과 같으며, [`status.tel`](status.tel)이 각 항목의 진행 상태를 기록합니다.
+
+% 2 1 0 1a49486c3b4d2d2d15f5c2c51b85eebd
+
+@ 0 14 0 0f8604bed22c64d2034dded1ae191393
++ column  항목
++ column  제목
++ column  시기
++ column  선행 항목
++ row  mod-1  죽은 간선과 죽은 코드  단기
++ row  mod-2  given 하나짜리 통합 하위 모듈  단기
++ row  mod-3  모듈 분할  단기 → 중기
++ row  mod-4  코덱별, 형식별 분할  중기
++ row  mod-5  알고리즘 중복 제거  중기  mod-4
++ row  mod-6  스테이징된 파생 커널  중기 → 장기
++ row  mod-7  확장 목표  장기
++ row  mod-8  죽은 간선 2차, 그리고 그것이 감추는 잘못된 선언  단기
++ row  mod-9  임계 경로의 머리  단기
++ row  mod-10  척추 given  단기
+
+% 1 1 0 05a4b136286d643f1087d589f9b9043e
+
+@ 0 1 0 03a72508a020fb7e0ebf064262aeb8c9
++ ## 측정된 기준선 (2026-08)
+
+@ 0 1 0 1de97e98f9dd81521be0ee8cbebb61af
++ 임계 경로는 19개 모듈 깊이입니다. exegesis → obligatory.json → jacinta.schema →
+
+% 0 1 0 1b334e0e4a87f93000102b7c3baad291
+
+% 0 1 0 0abb5c7ac57337d21f9e195d204c4df6
+
+% 0 1 0 0656e890707d9da70ae3ea0bf1fd614d
+
+@ 0 1 0 1d2f4254db8247871568d578de803452
++ 팬인이 가장 높은 모듈:
+
+% 2 1 0 073dfa29635d719f1473e2defc7ab331
+
+@ 0 2 0 1862e1fc01e90c601b205da056fd96a7
++ column  모듈
++ column  의존하는 모듈 수
+
+% 0 1 0 082e5e636ca340fd16ba4ef8ad3c1a8c
+
+% 0 1 0 003d37829c3fedad17628f30c4a928c5
+
+% 0 1 0 0fe2d0d6b9ceb10305f4c42a0b50186e
+
+% 0 1 0 101d8748017db18613d9499338894c96
+
+% 0 1 0 12d8d49bb4e9f8380515adf30c770f9b
+
+% 0 1 0 0f6febac77fc99211a5090d1666aeb41
+
+% 0 1 0 067dcff5451e8bbe01e446c461e31eac
+
+% 1 1 0 02446483d23aeded1cbda7a93cccd3b8
+
+@ 0 1 0 065dd3ac45d21d2c0cf88cfb8f6bb2ec
++ 가장 큰 모듈:
+
+% 2 1 0 1d1c901a2cfe880d1176e91c82d17ee6
+
+@ 0 3 0 1613e10c086d1209047362f879d40508
++ column  모듈
++ column  줄 수
++ column  의존성 수
+
+% 0 1 0 07178ad1a998d69c0d3694aed2c685cb
+
+% 0 1 0 1119539066f94d381442a57071eef21a
+
+% 0 1 0 023b994d758a5245069c2514cac89dee
+
+% 0 1 0 0ed674ac14092ff61bf066c717d642c7
+
+% 0 1 0 0e285cb81088a8320487c9ad06c1ffd9
+
+% 0 1 0 12ff1a36c13343ab04d3f85e4318a99c
+
+% 0 1 0 0a9e9496e4ea18ce042fe343f1f146d3
+
+% 0 1 0 1e2552998794e4aa1c4caa2b24a9e320
+
+% 1 1 0 077d66b92bdc656f02df94146f3c238c
+
+@ 0 1 0 13a1100292722ac61fd153e7b35cebc0
++ ## 모든 단계에 적용되는 절차
+
+@ 0 26 0 1c5c77fe7604294a1b4f3905cb5ae4bf
++ - 새 컴포넌트는 다음을 뜻합니다. `build.mill` 객체, `lib/<name>/src/<sub>/` 디렉터리,
++   `soundness_<lib>_<sub>.scala` 익스포트 파일, 그리고 **정확히 하나의** 번들에 속하는 것입니다.
++   `./mill groupCheck.validate`가 이를 강제합니다. 새 라이브러리에는 추가로 `allLibraries` 항목이
++   필요합니다. #1744 이후로 번들이 게시 단위이고 각 번들은 자신의 클로저에서 POM 의존성을
++   도출하므로, 어떤 번들에도 속하지 않은 컴포넌트는 전혀 게시되지 않고, 두 번들에 속한
++   컴포넌트는 두 번 패키징됩니다. `groupCheck.excluded`는 더 이상 인터페이스 모듈을 나열하지 않으며,
++   독립적인 컴파일러 플러그인 세 개만 담습니다. 컴포넌트의 형제들을 이미 소유한 번들을
++   선호하고(모든 `anticipation.*`은 `base`에 있습니다), 새로운 번들 간 간선이 그래프에 이미 있는
++   간선인지 확인하십시오.
++ - 정의가 컴포넌트 사이에서 옮겨 갈 때는, 이전 `soundness_*.scala` 익스포트 파일에 있던 그 줄을
++   **같은 커밋에서** 삭제해야 합니다. 중복된 최상위 익스포트는 클래스패스 순서에 따라 조용히
++   해석됩니다.
++ - `scalaJs`/`scalaNative` 플래그는 새 의존성 클로저와 일치해야 합니다. 모듈에서 JVM 전용 꼬리를
++   떼어 내면 나머지가 플랫폼을 *얻을* 수 있습니다(예: facsimile.core는 파일 시스템 층을 분리하고 나면
++   `scalaJs = false`를 뺄 수 있습니다). 그런 이득은 `soundness.js`/`soundness.native` 집계를 바꾸므로
++   의도적으로 이루어집니다.
++ - `*.wasi` 컴포넌트(turbulence.wasi, capricious.wasi, …)는 대체 백엔드를 제공합니다. Stdio나
++   엔트로피를 재구성할 때는 반드시 이들의 대상을 바꾸고 `soundness.wasi`를 정상 상태로 유지해야
++   합니다.
++ - `bench.model`은 여섯 개의 `*.staged` 모듈 모두에 의존하며, 벤치마크는 `soundness.all`에서 보이지
++   않습니다. 모든 단계 뒤에 `make build`를 실행하십시오.
++ - 컴패니언 객체 밖으로 옮겨진 given은 암시적 스코프를 떠나므로 하위 모듈의 임포트 정리가
++   필요합니다. 대상 타입의 컴패니언 *안으로* 옮겨진 given은 암시적 스코프에 다시 들어갑니다(간선
++   역전에 선호되며, 정리가 필요 없습니다).
++ - 단계별 검증: `make attest`와 `make build`. 스테이징된 파생이나 형식 파서를 건드리는 단계는
++   영향받는 형식에 대해 `make bench`도 실행합니다. 성능 동등성은 동작 보존의 일부입니다.
+
+@ 0 1 0 0aa20f1db19802d60be28005779a1ca9
++ ## 감사 중에 확인된 정정 사항
+
+@ 0 14 0 0721b74f599bb4721e9dca72fec4cf72
++ 1. "cordillera"는 라이브러리가 아니라 `telekinesis.http2` 안의 패키지였습니다. 이를 인용하는 중복
++    제거 항목은 telekinesis.http2 항목입니다. 그 패키지는 이후 `telekinesis`로 이름이 바뀌었으므로,
++    이 구분은 더 이상 생기지 않습니다.
++ 2. murmuration은 절반만 연결되어 있습니다. `groupCheck.disabledLibraries`에 나열되어 있고
++    `allLibraries`에는 없지만, `rudiments.core`는 이미 `murmuration.core`에 의존합니다. murmuration으로
++    무언가를 옮기려면 먼저 등록에 관한 결정이 필요합니다.
++ 3. scintillate는 청크 전송 감지를 두 번 다시 도출하며, 잠재적 불일치가 있습니다
++    (`== t"chunked"` 대 `.contains(t"chunked")`). 헤더 파싱 통합은 이를 버그까지 그대로 보존하거나,
++    명시적인 승인을 받아 고쳐야 합니다.
++ 4. tarantula의 `screenshot(): Raster in Png`는 공개 API입니다. hallucination 분리는 (통합 하위
++    모듈 안에) 디코딩된 메서드를 유지하고 원시 `Data` 변형을 추가합니다. 기존 반환 타입은 결코
++    바뀌지 않습니다.
++ 5. gossamer는 실제로 kaleidoscope를 사용하지만 전이적으로만 도달합니다. 죽은 의존성을 제거할 때
++    이 의존성을 선언해야 합니다.
+
+@ 0 1 0 1c289e99c8bd54ef10ef66aba138d1de
++ ## mod-1: 죽은 간선과 죽은 코드
+
+@ 2 2 0 05cd6a40c6af8e3618fc57699a3f3ce2
++ 시기: 단기
++ 완료: #1746 (2026-08-08)
+
+@ 0 2 0 0b19bf840edf850f050376f9193f5cb9
++ 존재하지만 쓰이지 않는 빌드 간선과, 아무것도 소비하지 않는 인터페이스 타입입니다. PR 하나이며,
++ 삭제 외의 코드 이동은 없습니다.
+
+@ 0 9 0 06d8692cb3aa9baf1a495db404c119f4
++ - fulminate.core: `anticipation.http` → `anticipation.text` (http는 쓰이지 않습니다. 이 의존성은
++   오직 전이적으로 text에 도달하기 위해 존재했습니다. 그리고 fulminate의 팬인은 사실상 저장소
++   전체이므로, 이것으로 전역 최소 클로저에서 anticipation.codec/generic이 제거됩니다).
++ - urticose.url: `anticipation.html`을 제거합니다. xylophone.core: `urticose.core`는
++   xylophone.test로 옮겨 갑니다. gossamer.core: mercator(테스트 전용)와 contextual(`t"…"` 보간자는
++   단순한 매크로입니다)을 제거하고 kaleidoscope를 선언합니다. turbulence.core: stenography를
++   제거합니다. rudiments.core: `anticipation.http`를 제거합니다(그 김에 `anticipation.path`도
++   확인합니다).
++ - 소비자가 없는 anticipation 타입을 익스포트 줄과 함께 삭제합니다. `Legible`(src/text),
++   `HtmlContent`와 `Sgml`(src/html)입니다.
+
+@ 0 2 0 0427aa4b331e7cdc0536a3527c0fb716
++ 완료 조건: 제거한 각 간선이 grep으로 쓰이지 않음이 검증되고, 삭제 후 컴파일되며, `make attest`가
++ 통과함.
+
+@ 0 1 0 1d478bfd0a1326751f9d7b944e9e5c73
++ ## mod-2: given 하나짜리 통합 하위 모듈
+
+@ 2 2 0 01178d1a1eccf7f11738b1f239139195
++ 시기: 단기
++ 완료: #1746 (2026-08-08)
+
+@ 0 4 0 099b0f71e4a89c9a02e7b38a1307223d
++ 단 하나의 given 인스턴스(또는 작은 파일 하나)를 실어 나르기 위해 존재하는 의존성은
++ `jacinta.time`, `eucalyptus.ansi`, `hallucination.ansi`의 확립된 틀을 따라 통합 하위 모듈로
++ 옮겨 갑니다. 단계들은 언급된 경우를 제외하고 서로 독립적입니다.
+
+@ 0 42 0 1237b70eb3b14ffa12dde42c97a8eb54
++ - **urticose.ansi**: `Url is Teletypeable` given(urticose.Url.scala:61)과 `UrlPalette`는 새로운
++   `urticose.ansi`(의존성: urticose.url, escapade.core)로 옮겨 갑니다. 이로써 모든 URL, JSON, YAML
++   사용자의 클로저에서 escapade와 iridescence가 빠집니다. 함정: 제네릭 대체 given
++   `given showable: [value: Showable] => value is Teletypeable`
++   (escapade.Teletypeable.scala:68) 때문에 새 임포트를 빠뜨린 호출 지점도 여전히 컴파일되고
++   조용히 스타일 없이 렌더링됩니다. 그 given을 `soundness` 최상위에서 내보내고, URL의 내부
++   `e"…"` 보간을 정리하며, 스타일을 단언하는 테스트를 추가하십시오.
++ - **honeycomb → anticipation.url**: 특수한 `HttpUrl is Attributive to Whatwg.Url`
++   given(honeycomb.Attributive.scala:67)은 :64의 제네릭 given(`Url`의 `abstractable = _.show`를
++   거칩니다)과 동작이 동일합니다. 동일한 출력을 증명하는 렌더링 테스트를 추가하고, :67을 삭제하고,
++   honeycomb.core의 의존성을 urticose.url에서 anticipation.url로 바꿉니다.
++ - **anticipation.check** (그 `Commensurable` 경계 때문에 어차피 hypotenuse에 의존하게 되었으므로,
++   이후 패키지 `hypotenuse`의 `hypotenuse.check`로 옮겨졌습니다): probably의 `Checkable`
++   타입클래스를 담는 새 anticipation 하위 모듈(형제들과 함께 `base` 번들에 있음)입니다.
++   probably.core는 이를 다시 내보내고, quantitative.core는 probably.core 의존성을
++   anticipation.check로 바꿉니다(매크로 지점은 quantitative.internal.scala:208과
++   protointernal.scala:790입니다). 이로써 abacist, aviation과 그 위의 모든 것을 포함해 약 40개의
++   모듈이 테스트 프레임워크의 클로저에서 벗어납니다.
++ - **chiaroscuro 분할**: `chiaroscuro.core`는 Contrastable/Decomposable/Similarity를 유지하고, 새로운
++   `chiaroscuro.render`가 Juxtaposition.scala와 그에 딸린 escapade, escritoire, dendrology 의존성을
++   가져갑니다. probably.core는 둘 다에 의존하므로 동작은 바뀌지 않지만, 구조적 대조만 필요한 모든
++   것은 렌더링 스택에서 벗어납니다.
++ - **escapade 분해**: 새로운 `digression.ansi`가 StackTrace/프레임/메서드 Teletypeable given, 스택
++   트레이스 팔레트, `graphical` given(escapade.Teletypeable.scala:75–213)을 가져가며, escapade.core에서
++   escritoire, digression, anticipation.gfx, 그리고 (확인 필요) iridescence를 떼어 냅니다. Stdio에
++   쓸 수 있는 given(escapade.Teletype.scala:71–79, 134, escapade가 turbulence를 쓰는 유일한 곳)은
++   `escapade.io`로 옮겨 갑니다. escapade.core는 csi + gossamer + anticipation.url로 끝납니다. 진정으로
++   ANSI 모양입니다. urticose.ansi와 같은 조용한 대체 함정이 적용됩니다.
++ - **fulminate.print**: `Message is Printable`(fulminate.Message.scala:46, 자신의 termcap을 무시함)은
++   Message의 컴패니언에서 `fulminate.print`로 옮겨 가며, fulminate.core에서 anticipation.print를 떼어
++   냅니다. Message에 대한 Printable을 소환하는 지점을 정리하고, escapade의 선택적
++   `displayableTypes.messagePrintable` 경쟁자와의 상호 작용을 확인하십시오.
++ - **tarantula.image**: 정정 4에 따라, tarantula.core는 브라우저 자동화에서 hallucination(그리고 그
++   gesticulate/pneumatic.flate/iridescence 클로저)을 제거합니다.
++ - **spectacular 역전** (escapade 단계 이후): `Uuid is Showable`은 inimitable에 있는 Uuid의
++   컴패니언으로, `StackTrace is Showable`은 digression에 있는 StackTrace의 컴패니언으로 옮겨 갑니다.
++   각 이동은 같은 커밋에서 빌드 간선을 뒤집습니다(spectacular는 의존성을 잃고, 말단은
++   spectacular.core를 얻습니다. 비순환이 검증되었습니다). 컴패니언에서 컴패니언으로의 이동은 암시적
++   스코프를 보존하므로 임포트 정리가 필요 없습니다. `typeRepr`/`meta` given은 옮겨 가지
++   **않습니다**. 컴파일러가 소유한 타입에는 이들을 담을 컴패니언이 없으며, 암시적 스코프를 잃으면
++   spectacular.Inspectable.scala:241의 `summonFrom` 대체 흐름이 조용히 바뀝니다.
+
+@ 0 6 0 0be87865924c25270b5a86d8830b7f68
++ 현재 상태가 옳은 것으로 기록되어 다시 다투지 않는 것들: fulminate → anticipation.log와
++ gigantism(Communicable이 Transcribable을 확장하는 것은 의도된 설계이며, mod-1이 반영되면
++ anticipation.log의 클로저는 fulminate의 클로저 안에 있습니다), escapade → anticipation.url/gfx,
++ hellenism의 의존성, xylophone → serpentine(XPath는 실제로 경로 대수를 재사용합니다), stratiform의
++ 열네 개 core 의존성(모두 쓰이고, 모두 가볍습니다. panopticon given만 mod-3에서 옮겨 갑니다).
+
+@ 0 2 0 0475c56d88a613f81386694467b5e5a5
++ 완료 조건: 나열된 각 간선이 끊기고, 새 하위 모듈이 번들에 포함되며, 어떤 하위 모듈도 끊긴 클로저를
++ 전이적으로 다시 얻지 않음.
+
+@ 0 1 0 06c7a3615ea4588115c41be6e4c8fe83
++ ## mod-3: 모듈 분할
+
+@ 0 1 0 1be1c26a35f84add18c6be13de5a0e85
++ 시기: 단기–중기
+
+@ 0 29 0 0c4f79c4ebb1847902c246a598428096
++ - **legerdemain.query**: 임계 경로에서 가장 큰 이득입니다. telekinesis는 `Query` 타입 때문에만
++   legerdemain을 사용하며, honeycomb이 필요한 것은 legerdemain의 HTML 위젯 코드입니다. `Query`는
++   honeycomb이 없는 `legerdemain.query`로 분리되고, telekinesis.core는 대상을 그것으로 바꾸어 HTTP
++   클라이언트 경로에서 HTML/XML 스택 전체를 떼어 냅니다. 플랫폼 플래그를 확인하십시오. query는 완전히
++   크로스 플랫폼이 됩니다.
++ - **ethereal.dist**: **명시된 대로는 막혀 있으며, 다시 시도하기 전에 설계 결정이 필요합니다.**
++   의도는 Runners, Assembler, Installer, Upgrade(다운로드/검증/패키징/자체 업데이트 툴체인)를 데몬에서
++   분리하면서 telekinesis.jvm, urticose.url, gastronomy, zeppelin을 함께 가져가는 것이었습니다.
++   살펴보니 데몬과 툴체인은 그 선을 따라 분리할 수 없습니다. `cli`(ethereal_core.scala:88)는 파일의
++   나머지 전체에 걸쳐 있으며 그 *자체가* 데몬이고, 그 `name` 해석은 `ethereal.name` 속성이 없을 때
++   실행 파일을 빌드하는 경로 전체를 실행해 복구하는데, 그 경로는 `Runners.version`,
++   `Runners.download`, `Assembler.PublicKeyLength`, `Assembler.assemble`을 호출합니다. 따라서 core는
++   Runners나 Assembler를 떨쳐 낼 수 없고, 그 둘은 네 개의 무거운 의존성을 모두 필요로 합니다.
++   Installer와 Upgrade(core가 참조하지 않음)만 옮기면 아무것도 끊기지 않는데, 이들은 zeppelin만
++   필요로 하고 Assembler도 어차피 zeppelin이 필요하기 때문입니다. 대신 `cli`를 새 컴포넌트에 넣으면
++   `core`에는 데몬의 지원 타입 외에는 거의 남지 않으며, 실제 외부 소비자 둘, 즉
++   anthology.xeq(`Runners`)와 ziggurat.packager(`Assembler`)는 어차피 새 컴포넌트를 가져갈 것이므로,
++   분할은 그들에게도 아무 이득이 없습니다. 이를 제대로 하려면 실행 파일을 빌드하는 분기를
++   `ethereal.dist`가 제공하는 인터페이스 뒤로 추출해야 하는데, 이는 그 경로에 도달하는 방식을
++   바꾸므로 의미 불변의 선을 넘습니다. `quantitative.units`에 관한 관찰은 그 자체로 유효합니다. 그런
++   리터럴은 둘이 아니라 하나이며(ethereal_core.scala:266의
++   `val idleTimeout = Quantity[Hours[1]](6.0)`), `Long is Abstractable across Durations to Long`이
++   이를 정확히 대체할 것입니다.
++ - **ypsiloid의 jacinta 분리**: `Bcd`(jacinta.internal.scala:284+, `IArray[Double]` 위의 불투명
++   타입)는 **hypotenuse**로 옮겨 가며, ypsiloid → jacinta를 끊습니다. YAML 라이브러리가 JSON
++   라이브러리에 의존하는 것은 그래프에서 가장 잘못된 간선입니다. YamlPath(ypsiloid에서 serpentine,
++   urticose, beneficence, symbolism을 임포트하는 유일한 것)는 `ypsiloid.pointer`로 옮겨 갑니다.
+
+@ 0 2 0 0d149f81a87a3d4c0c1948ce540fb2d4
++   **완료.** 351줄짜리 `Bcd` 블록은 `hypotenuse.Bcd`로 옮겨 가며, ypsiloid의 컴파일 클래스패스에는
++   더 이상 jacinta가 전혀 없습니다.
+
+@ 0 8 0 177aca8cf9202e5f0eaa4e71232eee14
++   이전 시도는 `object internal` 안에서 `Bcd`의 생성자들이 가진 것으로 *추론되었던* 캡처 동작을
++   보존하려 했기 때문에 실패했습니다. 그곳에서 모든 결과는 새로운 `any.rd` 케이퍼빌리티를 지녔고,
++   jacinta의 파서는 이를 `unsafeAssumePure`로 세탁했습니다. 이를 명시적으로 선언하면 jacinta가
++   고쳐지고 ypsiloid가 망가졌으며, 그 반대도 마찬가지였습니다. 해결책은 `Bcd`가 그저 순수한 값이라는
++   것입니다. 불변 `IArray[Double]`에 대한 불투명 별칭이므로, 생성자는 이를 순수하게 반환하고, 그
++   주변의 모든 `unsafeAssumePure`는 사라지며, 진정으로 순수하지 않은 단 하나의 단계, 즉 새로 만든
++   가변 배열을 채택하는 일은 각 호출 지점이 아니라 컴패니언의 `Bcd.adopt`에서 한 번 해소됩니다.
+
+@ 0 6 0 18be91292d999cfa19cbaaef442227a5
++   기록해 둘 만한 함정이 둘 있습니다. `Bcd.fromContent15`는 `private[jacinta]`였고 그 유일한
++   호출자인 `jacinta.Json.Parser`가 이제 다른 라이브러리에 있으므로 공개되었습니다. 이 이동이 요구하는
++   유일한 접근 범위 확대입니다. 그리고 타입을 다시 내보내는 것(패키지 `jacinta`에서
++   `export hypotenuse.Bcd`)은 임포트하는 것과 *동등하지 않습니다*. 별칭은 컴패니언의 암시적 스코프를
++   지니지 않으므로, 이를 사용하는 파일들이 `hypotenuse.Bcd`를 직접 임포트하기 전까지 `bcd.toLong`과
++   `bcd.toDouble`이 해석되지 않았습니다.
+
+@ 0 18 0 04d988bfcbf375011b57a62a233498c1
++   이 단계의 YamlPath 절반은 `Bcd`와 독립적이며, ethereal.dist를 막은 것과 같은 이유로 **역시
++   막혀 있습니다**. YamlPath는 실제로 ypsiloid에서 serpentine, urticose, beneficence, symbolism을
++   임포트하는 유일한 것이지만, `ypsiloid.core`가 이를 광범위하게 사용합니다. `Yaml.Focus`는
++   `pointer: YamlPath`를 지니고, `Yaml is Positionable by YamlPath` given이 있으며, `yp"…"` 보간자와
++   그 매크로가 core에 있습니다. 따라서 core 위의 컴포넌트로 옮길 수 없고, core 아래로 옮기면 core의
++   의존성 클로저는 바뀌지 않습니다. 그 네 의존성을 끊으려면 Yaml AST를 포인터 타입에서 분리해야
++   하며, 이는 이 단계가 설명한 것보다 훨씬 큰 변경입니다.
++ - **jacinta.optics와 JsonPointer의 URL 분리** (ypsiloid 단계 이후. 공개 API이므로 가장 신중해야
++   함): panopticon 렌즈 given은 jacinta.Json.scala를 떠나 `jacinta.optics`로 갑니다. JsonPointer의
++   문서 레지스트리 키는 `HttpUrl`에서 Text나 `Abstractable across Urls`로 바뀌며, 구체적인 HttpUrl
++   편의 기능은 `jacinta.url`에 두고, jacinta.schema는 그것을 통해 URL 방식의 조회를 유지합니다.
++   RFC 6901 포인터 핵심(ypsiloid.YamlPath와 apoplexy.internal에도 손으로 구현되어 있음)은 이 단계의
++   일부로 공유됩니다.
++ - **stratiform 분할** (PR 두 개): (a) `stratiform.base256`은 범용 이진-텍스트 코덱이며
++   **monotonous**로 옮겨 갑니다(`Serializable`을 비ASCII 알파벳으로 확장함). stratiform.binary와
++   revolution은 대상을 바꾸고, bitumen의 손으로 구현한 `decodeOctal`은 monotonous.Octal을 채택하며,
++   turbulence를 향한 given은 `stratiform.io`로 옮겨 갑니다.
+
+@ 0 20 0 07482f063ed96e6c18698cb47992ab55
++   **(a)는 모듈 분할이 아니라 mod-5의 작업이며, 괄호 안의 내용이 작업의 전부입니다.**
++   `monotonous.Alphabet` 자체는 ASCII에 묶여 있지 않습니다. 문자당 비트 수를 `log2(chars.length)`로
++   도출하므로, 256자 알파벳에서는 8이 됩니다. 하지만 `Serializable.base`는 묶여 있습니다.
++   `Array.tabulate(1 << bits)(alphabet(_).toByte)`, 즉 ASCII *바이트* 조회 표를 미리 계산하며, 그
++   주석은 불변식을 분명히 밝힙니다.
++   ("Every alphabet character is ASCII, so decoding the output as Latin-1 yields identical text")
++   이것이 문자별 박싱 없이 Latin-1 바이트로 결과를 만들 수 있게
++   합니다. `Base256`의 알파벳은 단연코 ASCII가 아니므로(`ḀḁЂЃĄą…`), `char.toByte`는 그 안의 모든
++   문자를 잘라 낼 것입니다. 따라서 이 코덱을 통합한다는 것은 monotonous의 문서화된 빠른 경로를
++   바꾼다는 뜻이며, 이는 성능에 민감하므로 mod-5의 코덱 작업에 속하고, 현재의
++   `Base256.encode`/`decode`에 대한 동등성 테스트와 벤치마크를 통과해야 합니다. 또한 stratiform과
++   reliquary의 소비자 파일 13개를 `Base256.encode(data)`에서 `serialize`/`deserialize` 어휘로
++   옮깁니다. `Base256`을 패키지 `monotonous`로 그대로 옮기면 통합은 이루지 못한 채 그 13개 파일만
++   뒤흔들게 되므로, 두 선택지 중 최악이며 실행하지 않았습니다. (b) 표현을 보존하는 편집 층
++   (Mutation, Revision, TelHandle, 약 1,607줄, 그리고 telOpenable given)은 `stratiform.editing`이
++   되어 aperture를 떼어 냅니다. 렌즈 given(Tel2.scala:107–137)은 `stratiform.optics`가 되어
++   panopticon을 떼어 냅니다. 스키마 층(Tels.scala, Tels2.scala)은 `stratiform.schema`가 되며,
++   jacinta.schema의 번들 배치를 그대로 따릅니다.
+
+@ 0 5 0 1dfe4abd8191d79c0830c306b1dd9ce6
++   **상태:** `stratiform.optics`는 **완료되었습니다**. 세 개의 렌즈/옵틱 given은 `trait Tel2`의
++   멤버였으며(따라서 `Tel`의 암시적 스코프로 상속되었습니다), 이제 최상위 given인 `telLens`,
++   `telOrdinalOptical`, `telEachOptical`이 되어 stratiform.core에서 panopticon을 떼어 냅니다.
++   `Tel`은 `Product`가 아닌 평범한 클래스이므로, panopticon의 제네릭 `deref` 렌즈가 빠진 임포트를
++   조용히 대신할 수 없습니다.
+
+@ 0 3 0 121c7106a045edd716f958a155a3e5b5
++   `stratiform.schema`는 **막혀 있습니다**. `Tel.scala`에는 `Tels`에 대한 코드 참조가 51개
++   있습니다(`assign`, `resolveType`, `keywordMap` 등). 따라서 스키마 층은 핵심 AST에 엮여 있어 그
++   위로 옮길 수 없습니다. core가 스키마를 쓰지 않는 jacinta와 달리, stratiform의 core는 씁니다.
+
+@ 0 26 0 107eec50ea0ba64512e5f0dc887ae72d
++   `stratiform.editing`은 **부분적으로 분석되었고 시도되지 않았습니다**. 유용한 발견이 있습니다.
++   `Tel.scala`의 `import aperture.*`는 죽은 코드입니다. 그 파일은 거기서 아무것도 참조하지 않으므로,
++   aperture 간선은 전적으로 `TelHandle.scala`와 두 개의 `Openable` given에 달려 있습니다. 그 둘이
++   걸림돌입니다. `Tel`의 `telOpenable`(Tel.scala:83)은 의도적으로 `Tel2`의
++   `telViewOpenable`(Tel2.scala:100)보다 우선하는데, 객체 안의 given이 트레이트에서 상속된 given을
++   이기기 때문이며, 이것이 쓰기 가능한 소스가 다시 쓰기 인스턴스로 해석되게 합니다. 둘 다 새
++   컴포넌트의 최상위 given으로 평평하게 만들면 그 순서가 무너져, `Readable`이면서 `Writable`인 소스에
++   대해 모호해집니다. 이 단계를 하려면 객체가 트레이트를 확장하는 계층 구조를 `stratiform.editing`
++   안에 의도적으로 재구성하고, 읽기-쓰기 소스가 어떤 인스턴스를 선택하는지 고정하는 테스트를 함께
++   두어야 합니다.
++ - **turbulence.stdio**: "turbulence에는 더 명확한 목적이 필요하다"에 대한 구체적인 답입니다.
++   *스트림*과 *표준 스트림*은 서로 다른 모듈입니다. 검증됨: Stdio, In, Out, Err는 스트리밍 대수를
++   전혀 건드리지 않습니다(java.io, anticipation.print, rudiments, beneficence만 임포트합니다). 이들은
++   turbulence **아래의** 모듈로 옮겨 갑니다
++   (`Component(anticipation.print, rudiments.core, beneficence.core)`, `stdios` given을 포함해 약
++   290줄). turbulence.wasi는 대상을 새 모듈로 바꾸며, 이것은 바로 turbulence.wasi가 대체하기 위해
++   존재하는 것입니다. `Stdio`와 `stdios` 최상위 익스포트는 같은 커밋에서 옮겨 갑니다. 정정 사항과
++   함께 **완료되었습니다**. 예측했던 stdio 전용 소비자 여섯은 틀렸습니다. camouflage는 stdio 타입을
++   전혀 언급하지 않고, dendrology와 escritoire의 클래스패스에는 turbulence가 있었던 적이 없으며,
++   burdock, probably, ultimatum은 각각 zeppelin, eucalyptus, profanity를 통해 실제로 스트리밍 대수에
++   도달하므로, 이들의 대상을 바꾸어도 아무것도 바뀌지 않습니다. turbulence.core를 *선언하면서*
++   스트리밍 이름을 전혀 쓰지 않는 모든 컴포넌트를 열거하면 정확히 둘이 나옵니다. `pneumatic.core`와
++   `dendrology.demo`입니다. pneumatic.core의 대상을 바꾸면(turbulence를 통해 얻고 있던 contingency와
++   zephyrine도 선언해야 했습니다) 그 컴파일 클래스패스가 42개 모듈에서 23개로 줄어들며,
++   turbulence.core, parasite, capricious, hieroglyph가 빠집니다.
+
+@ 0 15 0 0d880753cd0e75230ccb609ee2e91094
++   두 하위 항목은 **연기되었으며, 결정이 필요합니다**. `shred`는 그냥 turbulence의 테스트 스코프로
++   옮길 수 없습니다. zephyrine의 테스트도 이를 사용하며 probably를 통해 전이적으로 도달하기
++   때문입니다. 그 자연스러운 자리는 `capricious`(zephyrine의 `Chain` 위의 무작위 데이터
++   생성기입니다)인데, 그러면 capricious가 zephyrine에 의존하게 됩니다. 옮겨 가기 전까지
++   turbulence.core는 capricious 의존성을 유지합니다. `Document`/`Documentary`는 여전히 새로운
++   `anticipation.document`로 옮겨 가야 합니다. 그 소비자는 "형식 모듈"보다 넓으므로(caduceus,
++   exegesis, archimedes 등), 그것은 별도의 단계입니다.
++ - **rudiments 경량화**: 이 프로그램에서 가장 넓은 정리 작업입니다. 순수하게 기계적으로
++   유지하십시오. 한정된 인덱싱 묶음(Scribe, Grouping, Lattice, Surveyor, Deindex, Segmentable,
++   Populated, 약 730줄, 모두 denominative 바로 위에 있으며, ypsiloid, stratiform, facsimile,
++   escapade가 수렴한 모양)은 denominative와 rudiments 사이의 새 라이브러리(가칭
++   **`concordance`**)가 됩니다. Mutex, Counter, Loop(JVM 동시성)는 parasite로, Exit은 imperial이나
++   ambience로, DecimalConverter는 gossamer로(Decimalizer와 다시 합쳐지고 beneficence를 떼어 냄),
++   Bijection은 정정 2가 결정되면 murmuration으로 옮겨 갑니다.
+
+@ 0 7 0 187ef67c59b80db21ef105e8030df3a6
++   `concordance` 추출은 **완료되었으며**, 간직할 만한 결정이 하나 있습니다. 그 소스는
++   `package rudiments`를 유지합니다. 패키지를 바꾸는 것을 먼저 시도했다가 포기했습니다.
++   `Deindex`의 `apply`, `at`, `prim` 확장은 트리의 인덱싱 어휘이므로, 새 패키지는 무언가를
++   인덱싱하는 거의 모든 파일에 임포트를 강요합니다. 그 연쇄는 여섯 차례에 걸쳐 예순 개 남짓한
++   컴포넌트에 이르렀고 여전히 번지고 있었습니다. 패키지를 유지하자 분할이 보이지 않게 되었습니다.
++   어떤 소스 파일도 바뀌지 않았습니다. `Bijection`은 murmuration이 아니라 그 묶음과 함께 갔습니다.
++   유일한 소비자가 `Deindex.bijection`이고 denominative가 필요한데, murmuration에는 그것이 없기
++   때문입니다.
+
+@ 0 3 0 115d557849c44d7606ce4e9a095f8ea7
++   **나머지 재배치는 명시된 대로 할 수 없으며**, 그 이유는 노력의 문제가 아니라 구조적인 것입니다.
++   제안된 각 자리가 이미 그 코드를 사용하는 모듈보다 *위에* 있습니다. 승인되어 시도했으나 막힌 것으로
++   확인된 것들:
+
+% 2 1 0 12e89c9f9dbba44d0c3a7eca0f749572
+
+@ 0 9 0 1d60853c25d059f70616fcbc55492ac5
++   column  유틸리티
++   column  제안된 자리
++   column  결과
++   column  이유
++   row  `Loop`  parasite  순환  `fulminate.internal`과 `wisteria.internal`이 `loop`를 사용하고, parasite는 둘 다에 전이적으로 의존함 (parasite → digression → spectacular → wisteria, fulminate도 마찬가지)
++   row  `Exit`  imperial 또는 ambience  순환  `contingency.Fatal`이 `Exit`을 사용하고, imperial은 contingency에 의존함
++   row  `DecimalConverter`  gossamer  순환  `spectacular.Showable`이 이를 사용하고, gossamer는 spectacular에 의존함
++   row  `Mutex`  parasite  가능하지만 해로움  `turbulence.Out`과 `turbulence.Err`가 이를 사용하므로, `turbulence.stdio`가 16개 모듈에서 최소 37개로 커짐
++   row  `Counter`  parasite  삭제됨  사용자가 없었고, `rudiments.Atomic`이 이를 대체함
+
+% 1 1 0 04a6dafcab3b1f0700df7ecf3f412401
+
+@ 0 5 0 17e0e9954dc13ea0111da3db739272c5
++   `turbulence.stdio`는 이 트랙이 만든 의도적으로 최소한의 컴포넌트이고, parasite의 클로저는 37개
++   모듈이므로, `Mutex`를 옮기면 표준 스트림을 분리해 얻은 것의 대부분이 되돌려집니다. `Counter`는
++   rudiments 안에도 밖에도 사용자가 없었으며(트리에 있는 다른 유일한 `Counter`는 관련 없는 중첩
++   열거형인 `ultimatum.Reckoning.Counter`입니다), `ere(_ + 1)`을 쓴 `Atomic[Int]`가
++   `getAndIncrement`이므로, 재배치하지 않고 제거했습니다.
+
+@ 0 4 0 05e26c1fcefcc25b1873e545739510d5
++   그러므로 rudiments가 이 유틸리티들을 담고 있는 것은 바로 그것들이 소속된 주제보다 아래에서
++   사용되기 *때문입니다*. 주제별로 재배치하려면 먼저 그 저수준 소비자들을 옮겨야 하며, 이는 이
++   항목이 설명하는 것보다 훨씬 큰 변경입니다. 이전의 측정도 유효합니다. 이 이동 중 어느 것도 어떤
++   클로저도 줄이지 않을 것입니다.
+
+@ 0 2 0 0af9614a2d739fbc06784e964f343b44
++ - **gossamer.lexicon**: Dictionary.scala(434줄)는 하위 모듈로 옮겨 갑니다. 먼저
++   nomenclature.lexicon과의 중복을 확인하십시오.
+
+@ 0 1 0 0019c01d1678ba6f04c58bd1915ffdea
++ 2026-09-25 기준 단계별 진척:
+
+% 2 1 0 035174b7ae3c4d180c9e988279f3920b
+
+@ 0 15 0 1e5b68cb2e7357fa00f95dda0481fe08
++ column  단계
++ column  상태
++ row  legerdemain.query  반영됨
++ row  hypotenuse.Bcd로의 jacinta 분리  반영됨
++ row  jacinta.optics  반영됨
++ row  stratiform.optics  반영됨
++ row  turbulence.stdio  반영됨
++ row  concordance  반영됨
++ row  gossamer.lexicon  반영됨
++ row  ethereal.dist  위에 기록한 대로 막힘
++ row  ypsiloid.pointer  위에 기록한 대로 막힘
++ row  stratiform.schema  위에 기록한 대로 막힘
++ row  jacinta.url  반영되지 않음: `JsonPointer`는 여전히 `HttpUrl`을 키로 사용함
++ row  stratiform.editing  반영되지 않음
++ row  stratiform.base256의 monotonous 이동  반영되지 않음
+
+% 1 1 0 0b4daf3e26ef237f0f8e47279b1c073c
+
+@ 0 2 0 027c26b98f3044d3114ee809badb1d4d
++ 완료 조건: 분할된 각 모듈이 번들에 포함되고, 그 부모의 의존성 목록에는 남은 코드가 사용하는
++ 간선만 있음.
+
+@ 0 1 0 1cd93e78bf22ebf7097e3b73ba3c7f7a
++ ## mod-4: 코덱별, 형식별 분할
+
+@ 0 2 0 028181b7e5c4e45b1bb880ca1a360a78
++ 시기: 중기. 순서: pneumatic, 그다음 hallucination, 그다음 facsimile.
++ 완료: #1748, #1756 (2026-08-09). 아래에 막힌 것으로 기록된 facsimile 단계는 기준의 일부가 아님.
+
+@ 0 9 0 018b8a1dfaa8a7891845bbfd0e326ad1
++ - **pneumatic 코덱별 분할**: 기존 `flate`와 나란히 `pneumatic.{brotli,lzma,lzw}`를 둡니다.
++   BrotliDictionaryData(순수한 표 1,761줄)는 모든 소비자에게 부담을 지우는 대신 brotli와 함께
++   갑니다. 그러면 telekinesis.http2, galilei, zeppelin, facsimile, hallucination은 flate(+lzw)만
++   고릅니다.
++ - **hallucination 형식별 분할**: 다섯 코덱이 약 890줄의 core를 공유합니다. 이들은
++   `hallucination.{jpeg,png,gif,webp,bmp}`가 되고, CanvasHandle/RasterOpenable을 위한
++   `hallucination.aperture`를 둡니다. gesticulate 미디어 타입 기술자는 각자의 형식을 따라가고,
++   pneumatic.flate는 png 컴포넌트로 옮겨 가며, tarantula.image는 대상을 png로 바꿉니다. 중복
++   제거(Crc32, GifLzw)는 mod-5를 기다립니다. 먼저 분할하고, 그다음 중복을 제거하며, PR 하나에
++   목적 하나입니다.
+
+@ 0 6 0 0e0574ff612f14891056b37540f914c1
++   core 크기 추정은 맞습니다. 남는 파일들은 약 880줄입니다. aperture 컴포넌트는 **완료되었지만**,
++   이름은 `hallucination.canvas`입니다. `object hallucination` 안에 중첩된 `aperture`라는 이름의
++   컴포넌트는 자신이 의존하는 `aperture` 라이브러리를 가리며, mill의 빌드 파일은 안쪽 이름을 먼저
++   해석합니다. `Canvas`의 `openable` given은 `CanvasHandle`, `RasterOpenable`과 함께 옮겨 가 `Canvas`의
++   컴패니언을 비웠으므로, 컴패니언은 사라졌고 `Canvas`는 이제 형태를 나타내는 팬텀 타입일 뿐입니다.
+
+@ 0 4 0 1e25b6c51e4b91910156e8192510dcf4
++   **파일 이동이 아니라 백엔드의 재설계로 완료되었습니다.** `Rasterizable`은 이제 단순한 기술자가
++   아니라 코덱 인터페이스입니다. `name`, `mediaType`, `alpha`와 함께 `decode`, `encode`, `sniff`를
++   지니며, 각 형식은 자신의 컴포넌트에서 자신의 인스턴스를 제공합니다. 중앙의 `RasterBackend`는
++   사라졌습니다.
+
+@ 0 2 0 1ca43ea3dcc465aa1b721d422d1354ed
++   이제 각 형식은 `-jvm`/`-native` 소스 디렉터리 패턴을 사용해 플랫폼마다 자신의 구현을 고릅니다.
+
+% 2 1 0 1d8a91771d42b89b098703bbce2f3aaa
+
+@ 0 8 0 1587877699a36381175bb0ddde6d0291
++   column  형식
++   column  JVM에서 디코딩하는 수단
++   column  Scala.js와 WASI에서의 수단
++   row  PNG  `javax.imageio`  자체 순수 코덱
++   row  JPEG  `javax.imageio`  자체 순수 코덱
++   row  GIF  `javax.imageio`  자체 순수 코덱
++   row  BMP  `javax.imageio`  자체 순수 코덱
++   row  WebP  자체 순수 코덱  자체 순수 코덱
+
+% 1 1 0 171027a4c6bd4ec308c1166b1d3162e9
+
+@ 0 4 0 147a87dac42de711074926edfd9d7124
++   표준 JRE 중 WebP 리더를 제공하는 것이 없으므로, WebP는 어디서나 자체 순수 코덱을 사용합니다.
++   이로써 core의 정책처럼 보였던 것이 해소됩니다. 그것은 core가 선택을 하고 있었기 때문에 정책이었을
++   뿐입니다. 순수 코덱은 각 컴포넌트의 공유 디렉터리에 남으므로, 여전히 컴파일되고 JVM에서 ImageIO와
++   대조하는 차등 테스트를 받습니다.
+
+@ 0 5 0 0cc81871dda3f10d0cf1238dbb2620a1
++   스니핑은 후보를 명시적으로 받습니다. `Raster(data)`와 `Aggregable` given은 이제 호출자가 링크한
++   형식을 나열하는 `RasterFormats`를 요구합니다. `hallucination.formats`는 다섯 형식 모두에 의존해
++   모든 형식을 제공하므로, "무엇이든 디코딩"은 여전히 임포트 하나입니다. 대체 코덱을 제공하거나 새
++   형식을 추가하는 것은 이제 새 컴포넌트의 평범한 given이며, core에서는 아무것도 바뀌지 않습니다.
+
+@ 0 1 0 1e5664f909a9482b10cdc73c2e01fbea
++   그 결과의 크기:
+
+% 2 1 0 1c5a8c0eb703f2231802843a3d8c2267
+
+@ 0 2 0 1ebb07d94328d3361140869cbd0dc86b
++   column  컴포넌트
++   column  줄 수
+
+% 0 1 0 0f871560ef4013dd0c0865b41860e5e6
+
+% 0 1 0 14cf32adf71f46f204f71c4ffa6cdf95
+
+% 0 1 0 0cb7ba25752849b2033db2670016e78c
+
+% 0 1 0 0f5b4742d4b42e41002a7cbd3bc13ede
+
+% 0 1 0 08d14909d967537c08bb37e0350e15c2
+
+% 0 1 0 0a18b6323e2a1eb105fba500f50be7f4
+
+% 1 1 0 1efebe0a824f630a1b15638b3a86ad95
+
+@ 0 9 0 0d5aef3a12c3f5020473854c26b0cf02
++   core에는 `Quantization`이 포함되는데, GIF의 팔레트 인코더가 JPEG와 이를 공유하므로 남았습니다.
++   tarantula의 스크린숏 디코더는 이제 `hallucination.core`와 `hallucination.png`만 봅니다.
++ - **facsimile 분할**: Ascii85는 monotonous로, Rc4는 enigmatic으로, Predictor(PNG/TIFF 행 필터,
++   PngCodec 로직을 중복함)는 png 컴포넌트나 pneumatic으로 옮겨 갑니다. `facsimile.crypto`는
++   Guard를 가져가고(core에서 enigmatic과 gastronomy를 떼어 냄), `facsimile.file`은 PdfFile을
++   가져가며(galilei와 ambience를 떼어 내고, core가 `scalaJs = false`를 뺄 수 있게 함),
++   `facsimile.fonts`는 phoenicia를 향한 약 900줄의 글꼴 장치를 가져갑니다. aviation은 PdfInfo와
++   함께 남거나 file 컴포넌트와 함께 갑니다.
+
+@ 0 1 0 193c66f240467c870ce1fb54e0840389
++   각 무거운 의존성을 그것을 임포트하는 파일에 대응시키면 다음과 같습니다.
+
+% 2 1 0 0abd9cc392c059da0a1c1441205170e3
+
+@ 0 2 0 089c2fc114f97250075d8bf8f2939925
++   column  의존성
++   column  임포트하는 파일
+
+% 0 1 0 00ade9ec433ce1351a6c9758ed9eb28e
+
+% 0 1 0 06c3fc9670e6a0dc1b761343f9c979cb
+
+@ 0 1 0 1b9a4e2908595af70708da56d7579863
++   row  galilei와 ambience  PdfFile만
+
+% 0 1 0 05819080335bf65c1e62c856abfd1204
+
+% 0 1 0 0e37e3045d676a6412697391f0b09d80
+
+% 1 1 0 11ece45022b362d91292d2ca3567f788
+
+@ 0 6 0 1ca52501fa1c3d5d0fc99e1e03ebeba8
++   **`facsimile.file`은 완료되었으며**, galilei와 ambience를 함께 가져갑니다. facsimile.core의
++   컴파일 클래스패스는 67개 모듈에서 62개로 줄어듭니다. `PdfFile`은 `Pdf`에 세 개의 `Openable`
++   given으로만 나타났으며, 이들은 `pdfPathOpenable`, `pdfDataOpenable`, `pdfCreatable`로서 함께
++   옮겨 갔습니다. 그 주석은 이들이 "anchored here — the form's companion — so `path.open[Pdf]()`
++   … resolve with no import"라고 기록하고 있었으므로, 이는 알면서 그 편의성을 포기하는 것입니다.
++   `Openable`에는 대체 수단이 없으므로, 임포트를 잊은 호출 지점은 컴파일에 실패합니다.
+
+@ 0 3 0 012515250dedfba404315b7baf3d7773
++   로드맵과 달리 core는 `scalaJs = false`를 유지합니다. 이유는 메모리 매핑 읽기 *그리고* JCE, 두
++   가지였으며, 첫 번째만 `PdfFile`과 함께 떠났습니다. `Pdf` 자체가 사용하므로 `enigmatic`은
++   남습니다.
+
+@ 0 9 0 1dfbe106bbfaa8c409904ade43d68d64
++   **`facsimile.crypto`와 `facsimile.fonts`는 막혀 있습니다**. 둘 다 `Pdf`와 페이지 모델이 이들이
++   가져갈 것에 의존하기 때문입니다. 암호화는 `Pdf`에 엮여 있습니다. `guard`는 `Optional[Guard]`
++   타입의 private var이고, `decryptStrings`는 `Guard`를 받으며, `Guard.Method`가 `cryptMethod`를
++   움직입니다. 글꼴은 페이지 모델에 엮여 있습니다. `Page.fonts`는 `Map[Text, PdfFont]`를 반환하고,
++   `TextExtractor.extract`는 이를 받으며, `TextRun`에는 `font: PdfFont` 필드가 있습니다.
++   `FontEmbedder`만은 분리할 수 있을지도 모르지만, 그것으로 gastronomy가 끊기는 것은 `Guard`도
++   옮겨 갈 때뿐이므로 둘은 결합되어 있습니다. Ascii85, Rc4, Predictor는 분할이 아니라 mod-5의 중복
++   제거 항목이며, 특히 Ascii85는 `monotonous.Serializable.base`를 사용할 수 없습니다. 그 비트 패킹은
++   2의 거듭제곱 크기의 알파벳을 가정하는데, 85진법은 그렇지 않습니다.
+
+@ 0 2 0 170a19735a360d51052f9b635de2ba0b
++ 완료 조건: 한 형식의 소비자가 더 이상 다른 형식의 코드를 컴파일하지 않고, 플랫폼 플래그가 새
++ 클로저를 반영함.
+
+@ 0 1 0 1460eab221a796bf19b6ea6384d445ab
++ ## mod-5: 알고리즘 중복 제거
+
+@ 0 1 0 02cb1cf489ff8832138ebe3d90bd9caf
++ 시기: 중기. mod-4 이후이므로, 아무것도 두 번 옮겨 가지 않음.
+
+@ 0 5 0 0fc9cb6f71acc6c4143b7230295e2f19
++ - **이진 기본 연산 라이브러리** (**`corpuscular`**, 이제 생성됨): varint/LEB128(stratiform.Varint에서
++   시작), 빅 엔디언과 리틀 엔디언 접근자, 나중에 채워 넣을 수 있는 바이트 빌더(hallucination.Binary에서
++   시작), LSB 우선과 MSB 우선 변형의 비트 리더/라이터, 그리고 정규 허프만 표 빌더(넷 중 가장 깔끔한
++   pneumatic.BrotliDecoder의 것에서 시작)를 담습니다. 이 라이브러리는 어떤 소비자가 옮겨 오기 *전에*
++   모든 기증자의 경계 사례를 재현하는 테스트와 함께 반영됩니다.
+
+@ 0 2 0 03b3b29a952fe65906202c681cb72bd7
++   **varint는 로드맵이 가정하는 것처럼 공유할 수 없습니다.** `stratiform.Varint.decode`와
++   locomotion의 `ProtobufParser`는 겉모습만 다른 같은 함수가 아닙니다.
+
+% 2 1 0 1661b3f3790480e71f4d61a21b6ad967
+
+@ 0 1 0 02e58a16872a0b31181438982f1ed8a5
++   column  측면
+
+% 0 1 0 0731529e5afd023302434c236999f23d
+
+% 0 1 0 0c87e91422efe79407f22826120aa4cd
+
+@ 0 3 0 1389366d772cf7ac07e8222ac2147caa
++   row  긴 인코딩  `shift >= 64`이면 중단함  `shift`를 70까지 허용하고 63을 넘는 비트를 *버림* (`if shift < 64 then result |= …`)
++   row  결과  할당된 `Decoded(value, offset)`  파서의 `pos` 필드를 변경하며, 아무것도 할당하지 않음
++   row  오류  `VarintError`  위치를 담은 `ProtobufError`
+
+% 1 1 0 05151a4534aabcaa1619369be1294c60
+
+@ 0 4 0 1bd3dd94aaaea12b0b4419520d62599d
++   상위 비트를 버리는 것은 정규형이 아닌 인코딩에 대한 protobuf의 규칙이므로, 둘을 통합하면 잘못된
++   입력에 대한 어느 한쪽의 동작이 바뀝니다. 공유 디코더는 protobuf의 핫 루프에서 할당을 하거나, 현재
++   어느 제공처에도 없는 커서 스타일 API가 필요합니다. 그리고 위치는 protobuf 진단의 일부입니다.
+
+@ 0 10 0 049c3eb9abe7f78c12f9ec9bc5824499
++   *인코더*는 더 비슷하며, `size`/`write`는 여전히 공유할 가치가 있을 수 있습니다. 진짜로 중복된
++   것은 **locomotion 내부**에 있습니다. `ProtobufParser`에는 같은 디코딩 루프가 두 번 있으며,
++   `data.length`와 `boundary` 중 어느 것을 경계로 삼는지만 다릅니다. 이는 경계를 매개변수화하는
++   국지적 리팩터링으로, 할 가치가 있지만 핫 루프이므로 눈에 띄는 대로 바로 하기보다는 변경 전후로
++   protobuf에 대해 `make bench`를 돌려야 합니다.
++ - **체크섬을 ~~gastronomy~~ `corpuscular`로**: `Digestion`이 아닌 빠른 CRC-32/CRC-64/Adler-32
++   API. **완료** (2026-10-21): `corpuscular_core.scala`가 `lib/`에서 유일한 `Crc32`, `Crc64`,
++   `Adler32` 테이블 생성을 담고 있으며, 이전의 모든 제공처가 그곳에서 이를 읽습니다. zeppelin은
++   아래에서 결정한 대로 `java.util.zip.CRC32`를 유지합니다. Huffman 빌더와 varint 루프는 모두 여전히
++   원래 제공처에 있으며, corpuscular에는 둘 다 없습니다.
+
+% 2 1 0 0c41e5c3524c50f008181ce51b1dbc66
+
+@ 0 5 0 055e81cb37a4673101a34010a5bd5d29
++   column  알고리즘
++   column  여전히 보유한 곳
++   row  Huffman 빌더, 디코딩 측 (다섯)  pneumatic의 Inflater와 Brotli, hallucination의 WebP와 JPEG, telekinesis의 HPACK
++   row  Huffman 빌더, 인코딩 측  넷
++   row  varint 루프  stratiform, locomotion의 세 곳, rudiments의 `Scribe`, degustation, ethereal의 런처, gastronomy의 multihash, pneumatic의 XZ 컨테이너, octogenarian의 팩파일
+
+% 1 1 0 02c0b668bb474eff0e0bf482baac9423
+
+@ 0 4 0 147c27f9fa3880a60eaa1490d3e51a1e
++   gastronomy가 아닌 이유: `pneumatic.core`가 24개 모듈 위에 있는 데 비해 `gastronomy.core`는
++   45개 모듈 위에 있고, pneumatic도 hallucination도 gastronomy에 의존하지 않으므로, 빠른 체크섬을
++   그곳에 두면 테이블 하나와 루프 하나를 아끼려고 이들의 클로저가 거의 두 배가 됩니다.
++   `corpuscular`는 `anticipation.codec` 하나만을 딛고 이들 아래에 있습니다.
+
+@ 0 2 0 014a79df4948999d0f005f0a8f479459
++   "손으로 작성한 CRC-32 네 개"라는 집계는 양방향으로 수정이 필요합니다. 세 알고리즘의 구현이
++   다섯 개 있습니다.
+
+% 2 1 0 1b67e0770464ed701af4399f47aa8ef5
+
+@ 0 8 0 01e7dce719d2e8490b49d35fcd630e61
++   column  구현
++   column  알고리즘
++   column  형태
++   row  pneumatic의 `Crc32`  CRC-32  스트리밍, JZlib 포트
++   row  pneumatic의 `Adler32`  Adler-32  스트리밍, JZlib 포트
++   row  pneumatic의 `Crc64`  CRC-64  XZ 계층 안
++   row  hallucination의 `Crc32`  CRC-32  일회성
++   row  zeppelin의 `crc32`  CRC-32  `java.util.zip.CRC32`에 위임함
+
+% 1 1 0 171deac81d062b5613a42ae135c8eda7
+
+@ 0 5 0 0be10b52b0cc00441e3b28d9a59101f9
++   그러나 **두 CRC-32는 아예 중복 제거하지 말아야 합니다**. `java.util.zip.CRC32`에 위임하는
++   zeppelin의 것과, 마찬가지로 `JavaBaseHashing`을 거치는 gastronomy의 `Digestion` CRC-32입니다.
++   둘 다 JVM 인트린식이므로, 이를 테이블 기반 Scala 루프로 바꾸면 아무 이득 없이 성능이 퇴보합니다.
++   JVM의 pneumatic도 마찬가지인데, 그 `FlateBackend`는 `JavaCrc32`를 사용하며, 순수한 `Crc32`는
++   JS/네이티브 경로 전용입니다.
+
+@ 0 9 0 1683a6b6b7664eb00a020453f6feff9f
++   이 비대칭 자체도 해결할 가치가 있으며, 여기에 미결 결정으로 기록해 둡니다. pneumatic은 플랫폼마다
++   체크섬을 고릅니다. `flate-jvm`은 `JavaCrc32`를, `flate-native`는 순수한 구현을 제공합니다. 반면
++   zeppelin과 gastronomy는 무조건 `java.util.zip`을 사용합니다. zeppelin에게는 그 선택이 JVM에
++   고정된 이유의 일부입니다 (`scalaJs = false`, "zip archives
++   (`java.util.zip`, `galilei`)"). 크로스 컴파일되는 ZIP 라이브러리라면 순수한 체크섬이 필요할
++   것이고, 이제 `corpuscular`가 그것을 제공합니다. 따라서 연결은 가능하며, pneumatic의
++   `<name>-jvm`/`<name>-native` 소스 디렉터리 분할이 그 선례입니다. 결정할 것은 이를 채택할지
++   여부입니다. 플랫폼 선택을 모든 곳에서 일관되게 하거나, 아니면 어떤 라이브러리가 설계상 JVM 전용인지
++   분명히 밝히고 다른 곳에서 추상화의 비용을 치르는 일을 그만두는 것입니다.
+
+@ 0 8 0 13f5d0a4707888b319f3f2b060788e6f
++   **pneumatic의 마이그레이션은 완료되었으며**, 필요했던 캡처 규율은 재작성이 아니라 작은 일 세 가지로
++   드러났습니다. `FlateChecksum`은 이제 `update def` 메서드를 가진 `caps.Mutable` 트레이트로,
++   XzCheck의 검사기들 및 `corpuscular`의 것과 일치합니다. 이것을 컴파일되게 하려면 다음이
++   필요했습니다. 이를 담는 필드를 `FlateChecksum^`로 선언하는 것(평범한 `val`은 신선함을 숨기므로
++   참조가 읽기 전용이 되어 어떤 update 메서드도 호출할 수 없습니다), 두 flate 백엔드의 `crc32()`
++   팩토리에도 똑같이 하는 것, 그리고 `Inflater`의 두 읽기를 손으로 분리된 것으로 표시하는 것입니다.
++   `window`와 `adler`는 둘 다 `this`를 통해 접근되는데, `update`가 버퍼를 읽기 전용으로 받고 그에 대한
++   참조를 보관하지 않음에도 분리 검사기는 이를 거부합니다.
+
+@ 0 5 0 162d9627c3ea0b441a5156886e9639ba
++   pneumatic이
++   "the faithfully-ported, aliasing-heavy zlib machinery does not (yet) satisfy the stricter ruleset"
++   이므로 "compiled with capture checking (not separation checking)"이라고 주장하던 빌드 주석은
++   낡은 것이었습니다. `settings.sep`은 둘 다 적용하며, 이 모듈에도 처음부터 적용되어 있었습니다.
++   이 주석은 수정되었습니다.
++ - 바이너리 프리미티브 라이브러리로의 **소비자 마이그레이션**, 소비자별로 나눔:
+
+% 2 1 0 0978bba7b6b59df71810796b44a0988d
+
+@ 0 5 0 11bc7d78f5061df504a5a5b23307af26
++   column  묶음
++   column  소비자
++   row  (a)  pneumatic 및 hallucination 코덱
++   row  (b)  telekinesis.http2의 Hpack과 FrameReader
++   row  (c)  stratiform, locomotion(내부에 varint 사본이 둘 있음), mandible, breviloquence, phoenicia, anthology, zeppelin
+
+% 1 1 0 16b3cf80618a9a520ec574fc6f3faeea
+
+@ 0 8 0 1e01417cf9d3bc6909a04632274a3bfa
++ - **남은 중복 제거**: JSON 문자열 이스케이프 루틴(jacinta.Json.scala:1247–1279,
++   ypsiloid에 그대로 복사됨)은 gossamer 수준의 헬퍼가 됩니다. escapade.csi의 CSI 토크나이저가
++   yossarian.Pty와 profanity.Keyboard의 비공개 이스케이프 시퀀스 상태 기계를 대체합니다
++   (yossarian의 테스트가 관문입니다). capricious의 `SecureEntropy` 케이퍼빌리티가 perihelion,
++   enigmatic, inimitable에서 `SecureRandom`/`UUID.randomUUID`를 직접 쓰는 곳을 대체합니다
++   (wasi 동등성 회복) — **결정이 필요합니다. 아래를 보십시오**. telekinesis는
++   obligatory.ContentLength와 scintillate를 위해 바이트 수준 헤더 블록 스캐너를 내보냅니다
++   (정정 3이 적용됩니다).
+
+@ 0 1 0 0509974d92157a020cd2911b1b1ef4c6
++   **이 중 처음 두 전제는 살펴보면 성립하지 않습니다.**
+
+@ 0 8 0 1f270dba38f29b86043a016324798c0c
++   문자열 이스케이퍼는 그대로 복사된 것이 *아닙니다*. jacinta는 일곱 가지 이스케이프(따옴표,
++   백슬래시, 백스페이스, 폼피드, 줄바꿈, 캐리지 리턴, 탭)를 지정하고, ypsiloid는 백스페이스와
++   폼피드를 뺀 다섯 가지를 지정하며, 이 둘은 `c < ' '` 분기에서 여섯 글자짜리 유니코드 참조로
++   출력됩니다. 유효한 YAML이지만 바이트는 다릅니다. ypsiloid는 또한 루틴 전체를 `if plainSafe(string)`로
++   감싸는데, YAML은 따옴표 없는 평문 스칼라를 출력할 수 있지만 JSON은 그럴 수 없기 때문입니다. 진짜로
++   공유되는 것은 열두 줄 정도의 슬라이딩 윈도 루프와 `escape` 헬퍼이며, 차이점이 바로 중요한
++   부분들입니다. 이를 공유한다는 것은 두 핫 직렬화기에서 열두 줄을 위해 이스케이프 테이블을
++   매개변수화한다는 뜻입니다. (ypsiloid의 누락이 의도적인지는 물어볼 가치가 있습니다.)
+
+@ 0 9 0 0b87cdad94d1f23e12b6b6a1dac65d50
++   CSI 항목은 애초에 중복 제거가 아닙니다. `escapade.csi`는 *작성기*로서 `cuu`, `cud`, `sgr` 등이
++   시퀀스를 생성하며, 파서는 들어 있지 않으므로, 이것은 토크나이저를 옮기는 것이 아니라 새로 작성하는
++   것을 뜻합니다. 그리고 두 소비자는 토크나이저를 공유하기 어렵게 만드는 방식으로 서로 다릅니다.
++   yossarian은 순수한 상태 기계로 완전한 버퍼를 파싱하고, 터미널 에뮬레이터가 그래야 하듯 잘못된
++   입력에 대해 `Pty.Error`를 *발생시킵니다*. profanity는 파싱이 타이밍과 얽혀 있는 실제 TTY를
++   읽습니다. 그 `Lookahead`는 단독 ESC가 Escape 키인지, 아니면 패킷 경계에 걸쳐 나뉜 시퀀스의
++   시작인지를 판단하기 위해 존재합니다. 그리고 사용자는 무엇이든 입력할 수 있으므로 실패하는 대신
++   `Keypress.Escape`로 격하합니다. 공유 토크나이저는 입력 모델과 오류 정책을 모두 추상화해야 할
++   것입니다.
+
+@ 0 6 0 00b4c6de4aa283021b6985b0560dd46c
++ **SecureEntropy.** 이를 시도하기 전에 사용처 목록을 바로잡아야 합니다. enigmatic의 `SecureRandom`
++ 사용은 모두 JVM 백엔드인 `core-jvm`에 있으며, `core-native` 쌍둥이 및 OpenSSL 프로바이더와 나란히
++ 있습니다. 이는 플랫폼 백엔드 패턴이 의도대로 동작하는 것이지 동등성의 빈틈이 아니며, 그대로 두어야
++ 합니다. perihelion은 `scalaJs = false`이므로, WebSocket 마스킹 키를 위한 연결별 `SecureRandom`은
++ 구조상 JVM 전용입니다. 진짜 사용처는 inimitable의 `Uuid.apply()`로, 모든 플랫폼으로 크로스
++ 컴파일되는 라이브러리 안에서 `ju.UUID.randomUUID()`를 호출합니다.
+
+@ 0 3 0 00492ac0f9d4713c1db5918f12330818
++ capricious는 적합한 자리입니다. `capricious.core`는 크로스 컴파일되며(`scalaNative = false`는
++ `capricious.wasi`에 있습니다), capricious에는 이미 꼭 맞는 선례가 있습니다. `wasi:random/random`
++ 임포트를 바탕으로 한 `Randomization`을 제공하는 `wasi` 컴포넌트입니다.
+
+@ 0 7 0 08cf915f0fd68cca0737629bcff1ce81
++ 이것을 변경이 아니라 결정으로 만드는 것은 그 형태입니다. `Uuid()`는 트리 전체에 호출 지점이 28개
++ 정도 있으므로, `def apply()(using SecureEntropy)`는 모든 곳에서 스코프 안에 케이퍼빌리티를 요구하는
++ 공개 API 변경입니다. 대안은 galilei와 pneumatic이 하듯 inimitable 안에 `core-jvm`/`core-native`
++ 백엔드를 두는 것으로, API 변경 없이 동등성을 해결합니다. 둘 중 무엇을 고를지는
++ `java.util.UUID.randomUUID`가 JS, Native, WASI에서 실제로 부족한지에 달려 있습니다. 이 메서드는
++ 그 모든 플랫폼에서 컴파일되므로, 이는 엔트로피 품질에 관한 질문이며, 가정하기보다는 그 플랫폼들에서
++ 측정해 보아야 합니다.
+
+@ 0 7 0 1b24b0303545910b0aa36d19999c60f5
++ 진행 상황 (2026-09-25): CRC와 Adler 테이블은 corpuscular 안의 단일 구현입니다. pneumatic, XZ의
++ CRC-64 (#2043), gastronomy의 Soundness 해싱, hallucination의 PNG 코덱이 이에 위임하며, JVM
++ 인트린식을 쓰는 두 사용처는 설계상 그대로 둡니다. corpuscular에는 아직 Huffman 빌더도 varint도
++ 없습니다. Huffman 디코딩 테이블 빌더 네 개(Brotli, Inflater, WebP, JPEG)와 인코더들의 트리, HPACK
++ 고유의 테이블이 남아 있고, varint 루프는 열여섯 개 정도가 남아 있습니다. stratiform의 다섯,
++ locomotion의 넷, xenophile, mandible, degustation 아토마이저에 걸친 `uvarint` 사본 일곱, 그리고
++ gastronomy의 multihash입니다.
+
+@ 0 2 0 003706967ab9751809688859992fc6b0
++ 완료 조건: 각 알고리즘의 구현이 정확히 하나이며, 시그니처 패턴(CRC 테이블, Huffman 빌더, varint
++ 루프)에 대한 grep으로 이를 확인합니다.
+
+@ 0 1 0 1e29ef05a59f39df1ae5c12562d2f627
++ ## mod-6: 스테이징 파생 커널
+
+@ 0 1 0 1ab4c6134dcf82e60833eaa1d94025d0
++ 시기: 중기–장기
+
+@ 0 5 0 10c4b1c6a2e5eba3045896cbcaf60b65
++ 여섯 개의 스테이징 파생 엔진(jacinta, breviloquence, locomotion, xylophone, stratiform.staged,
++ stratiform.binaryStaged — 약 7,400줄)은 글자 그대로 동일한 확장 시점 환경을 공유합니다.
++ macroClassloader, currentOutputDirectory, definedInCurrentRun, innerClasspath, TypeShape 전송,
++ `summonViaStaging`, 그리고 캐시입니다. 엔진마다 약 250–300줄이며, prescience.internal.scala에는
++ 이들 모두가 복사해 간 원형 버전이 이미 있습니다.
+
+@ 0 7 0 1d88069719eedbcf1c0690d784ecafcd
++ 새 `prescience.staged`(형제 모듈들과 함께 묶임)는 그 커널을 한 번만 제공하며, 형식 트레이트의
++ `Class`로 매개변수화됩니다(정적인 `TypeRepr.of` 대신 `TypeRepr.typeConstructorOf`). 형식별 생성기,
++ `fieldSeam` 인라인 메서드, `Inlinable` 트레이트, 여섯 개의 `XxxReader` 클래스는 **각자의 형식
++ 패키지에 남습니다**. 생성기는 `private[jacinta]` 방식의 `rawParser`/`rawTactic` 멤버를 인용하는데,
++ 패키지 밖에서 작성한 인용은 이들을 지칭할 수 없으며, 그 케이퍼빌리티 봉인은 핵심적인 역할을
++ 합니다. 예상 중복 제거량: 약 1,600–1,800줄.
+
+@ 0 3 0 11aafb77d44c65531b40ccd05f93e4ad
++ 마이그레이션은 PR 하나에 형식 하나씩입니다. xylophone, locomotion, jacinta, breviloquence, 그다음
++ stratiform(staged와 binaryStaged 함께) 순이며, 각각을 그 형식에 대한 `make attest`, `make build`,
++ `make bench`로 검증합니다.
+
+@ 0 5 0 1c892ac14299257116098d988bc1395e
++ 진행 상황 (2026-10-21): 없음. 여섯 엔진 모두 여전히 `macroClassloader`,
++ `currentOutputDirectory`, `definedInCurrentRun`, `innerClasspath`를 정의합니다. 그중 넷은 이제
++ `*.InlinableStager.scala`(각각 216–265줄)에, stratiform의 둘은 `stagedInternal.scala`와
++ `bintelInternal.scala`(여기에는 `summonViaStaging`도 남아 있습니다)에 있습니다. prescience의 원형
++ 사본이 일곱 번째이며, `prescience.staged`는 존재하지 않습니다.
+
+@ 0 2 0 0ee67e39efac44a613414d9c9a787d98
++ 완료 조건: 어떤 `*.staged` 모듈도 확장 환경의 고유한 사본을 담고 있지 않으며, 벤치마크 코퍼스가
++ 형식별로 성능 동등성을 보여 줍니다.
+
+@ 0 1 0 0f07aa0f86de62551b73a455e333ff8b
++ ## mod-7: 도전 목표
+
+@ 0 2 0 07738317d7525a781d3b2ab3678051fc
++ 시기: 장기. 각각은 시작하기 전에 명시적인 승인이 필요합니다. 각각이 의미 변경 없음의 선을 넘거나
++ 실제 퇴보 위험을 안고 있기 때문입니다.
+
+@ 0 13 0 0113d59f40d4d6ae0219fc147fd1d7da
++ - **스테이징 엔진의 완전한 통합** (mod-6 커널을 넘어서): `rawParser`/`rawTactic`의 봉인을 푸는
++   것(API 및 케이퍼빌리티 봉인 변경)과, 알려진 인용 안 cc 피클링 위험이 도사리는 모듈 경계를 넘어
++   케이퍼빌리티 클래스 타입에 대해 `Expr[Reader]`를 추상화하는 것이 필요합니다. 추가로 약 4,000줄의
++   중복 제거 가능성.
++ - **jacinta와 ypsiloid를 위한 공유 문서 AST 기반** (가칭 **`palimpsest`**): ypsiloid가 jacinta에서
++   본뜬 `Array[Any]` 노드 레이아웃, PositionIndex, NumberMode, 파서 풀, 디스크립터 레이아웃. 감사에서
++   드러난 장애물: ypsiloid의 동일성에 민감한 `arrayPad` 센티널(`eq`로 비교함), 의도적으로 다르게 만든
++   디스크립터 레이아웃, 그리고 핫 파서의 성능 위험. 승인된다면: jacinta에서 그대로 추출하고 jacinta가
++   위임하게 한 뒤(벤치마크로 비교), ypsiloid는 따로 대상을 바꿉니다.
++ - ~~**anticipation.html 접어 넣기**~~ 완료: `anticipation.html`과 `GenericHtmlAttribute`는 유일한 두
++   소비자(gesticulate, telekinesis)에게 그들 자신의 소비자가 없는 것으로 드러나자 통째로
++   삭제되었습니다.
+
+@ 0 1 0 0c1aa529286631ff183e3fb0f90375a7
++ ## 기각된 항목과 그 이유: 다시 논쟁하지 않도록 기록함
+
+@ 0 9 0 0f2dc95f7574a2b604475e7bf274c6a0
++ - fulminate ↔ anticipation.log 뒤집기: 현재 방향은 의도적입니다
++   (`Communicable extends Transcribable` 덕분에 anticipation이 `Message`를 지칭하지 않고도
++   `Loggable.fanOut`이 모든 오류를 로그로 남길 수 있습니다). 그리고 mod-1 이후에는 이 간선의 비용이
++   적습니다.
++ - spectacular의 `typeRepr`/`meta` given 옮기기: 이들을 담을 수 있는 동반 객체가 없으며, 암시적
++   스코프를 잃으면 `summonFrom`의 다음 케이스로 넘어가는 동작이 조용히 바뀝니다.
++ - 여섯 개의 `XxxReader` 클래스 공유하기: 공통인 부분은 약 15줄뿐이며, `private[pkg]` 봉인이 핵심적인
++   역할을 합니다.
++ - zephyrine을 turbulence에 병합하기, gossamer/hieroglyph 경계 다시 긋기, proscenium/rudiments/vacuous
++   병합하기: 감사 결과 문제없음. 계층 구조는 실재합니다.
+
+@ 0 1 0 0da3690fa3085b6a159f26650d478819
++ ## 형태와 기대 결과
+
+@ 0 8 0 0030a332be0492c914ca9e0d217f3f38
++ 단계마다 하나씩, 다섯 개의 PR입니다. mod-1과 mod-2를 함께, 그다음 mod-3, mod-4, mod-5, mod-6을 각각
++ 따로 합니다. 한 단계 안의 각 구간은 여전히 개별적으로 검증할 수 있지만(각 구간은 트리가 컴파일되고
++ 동작이 바뀌지 않은 상태로 남겨야 합니다), PR을 하나씩 만드는 대신 검토 가능한 하나의 변경으로
++ 묶습니다. 한 PR 안에서 독립적인 트랙들은 어떤 순서로 해도 됩니다. escapade 사슬(urticose.ansi →
++ escapade 분해 → spectacular 역전), anticipation.check + chiaroscuro, legerdemain.query,
++ ethereal.dist, ypsiloid → jacinta 사슬, stratiform 분할, turbulence.stdio → rudiments, pneumatic →
++ hallucination → facsimile → 중복 제거 사슬, 그리고 스테이징 커널입니다. mod-7은 따로 승인될 때까지
++ 제외합니다.
+
+@ 0 1 0 0afb682d27cabf921b34144ae5d6adbd
++ 기대 결과:
+
+% 2 1 0 19648c1ca47bf226144143f1ddf34a03
+
+@ 0 5 0 1ba0a16ed39b305019a80067e286e558
++ column  결과
++ column  척도
++ row  임계 경로가 짧아짐  세 병목 지점에서: legerdemain.query, urticose.ansi, escapade 슬림화
++ row  테스트 프레임워크가 다음의 클로저에서 빠짐  약 40개 모듈
++ row  중복된 알고리즘이 사라짐  mod-5에서 약 2,500줄, mod-6에서 약 1,700줄
+
+% 1 1 0 1454c34e7b5dbaed1dd8423001dc2fd7
+
+@ 0 4 0 0abd7ef205a2e24c1537df009de374ad
++ Rudiments와 turbulence, 즉 이슈가 특별히 지목한 두 모듈도 명확한 한 문장짜리 목적을 얻습니다.
++ "핵심 타입에 대한 확장 메서드 유틸리티"와 "풀 스트리밍 대수"이며, 표준 스트림, 동시성 프리미티브,
++ 프로세스 종료, 제한된 인덱싱은 각자 제자리에 놓입니다.
+
+@ 0 1 0 16e98842bd50447f0e09791c259a4fef
++ # 두 번째 감사 (2026-08-09)
+
+@ 0 11 0 02f8aa4af204df740d2316663b14eff7
++ mod-1부터 mod-5까지가 반영된(또는 기록된 사유와 함께 막힌) 상태에서, `modularity/decided-items`의
++ 끝에서 그래프를 다시 측정하고 다시 훑었습니다. 방법: `build.mill`에서 컴포넌트 그래프를 파싱하여
++ *컴포넌트*별로 깊이, 팬인, 클로저를 계산했습니다(첫 기준선은 라이브러리를 셌으므로 두 깊이 수치는
++ 비교할 수 없습니다). 패키지 이름이 소비자의 소스에 한 번도 나타나지 않는 선언된 의존성은 모두
++ 표시했습니다. 그리고 표시된 각 항목을 의존성의 `soundness_*.scala` 내보내기 파일(패키지 이름 없이 쓸
++ 수 있는 최상위 이름에 대해)과 암시적 스코프(언급된 타입의 동반 객체에 있는 given)에 대조하여 손으로
++ 검증했습니다. 파일과 줄 참조는 이 감사 시점의 스냅숏이며 구현할 때 다시 확인해야 합니다. grep
++ 판정은 증거이지 증명이 아닙니다. 아래의 모든 제거에 대한 결정적인 검사는 그 간선 없이 컴포넌트(와
++ 그 의존자들)를 컴파일해 보는 것입니다.
+
+@ 0 1 0 00ad68ddd113ef6215181512757afeae
++ ## 다시 측정한 기준선
+
+@ 0 1 0 0d256cfbca8f67890d8d13152c21aff4
++ 임계 경로의 깊이는 컴포넌트 27개입니다. exegesis.core → obligatory.json → hyperbole.core →
+
+% 0 1 0 0715a7a62fb6f4121d79edc36dfce553
+
+% 0 1 0 11478dd1149dff851846c9dab6c21e13
+
+% 0 1 0 13ace6cf09686e9d0258f75a438feeb6
+
+% 0 1 0 0238e852d1a3caed1c9b6afff1908ef0
+
+% 0 1 0 12b1b71a0eaefdfc000b271cd918e0ca
+
+@ 0 1 0 1972573c9fd51e7c08b4082d93eaf718
++ 팬인이 가장 높은 컴포넌트와 클로저가 가장 큰 컴포넌트:
+
+% 2 1 0 09147ce4096567fd13ef22242f834c0d
+
+@ 0 2 0 0e5e5381ef2800001b81e67cb5b2c1e6
++ column  컴포넌트
++ column  팬인
+
+% 0 1 0 11117353ee417e481b39435ea922a6af
+
+% 0 1 0 053bfe961cb7ba73065212939f557b8a
+
+% 0 1 0 0d885ad4fe56443a1efa56e1f68eade8
+
+% 0 1 0 1056b80e10dd7a000e754de7432c2c39
+
+% 0 1 0 1184b20276e5a75c093ce144acce781b
+
+% 0 1 0 1f6865bde2c59acc0ee24e2c2ca7b490
+
+% 0 1 0 0012d0ccb37e5af311f85f6c4f4d56fe
+
+% 1 1 0 1114192a177b545508d819a01ef41031
+
+% 2 1 0 0d319a2b6604f7aa00c8337e177f9257
+
+@ 0 2 0 0b91ce9bd83d07560b5b69f18988a4f3
++ column  컴포넌트
++ column  클로저 (컴포넌트 수)
+
+% 0 1 0 01779f8f7e7630cc041b9470c967a061
+
+% 0 1 0 00fc44dbda3e359816d4e476b8472bab
+
+% 0 1 0 100d65934ed8390f01a61b8bc9b7b2bb
+
+% 0 1 0 095dc6dfd3179ba31d41b71680be7409
+
+% 0 1 0 1951605f10b35aec1a8f1b800c4e0aca
+
+% 1 1 0 0a31b3bbef903b4511f593f95cba8047
+
+@ 0 1 0 182b6a7a8a900ea81a7e948f8a92922d
++ 아래의 모든 구간을 한꺼번에 적용한 것으로 시뮬레이션하면 다음과 같습니다.
+
+% 2 1 0 0968ace54ef4c0fa16bf58621fa20a0f
+
+@ 0 5 0 0c19b1c4ea3bde5906a1e92519416a77
++ column  척도
++ column  측정값
++ column  시뮬레이션 값
++ row  임계 경로  27  23
++ row  exegesis.core의 클로저  99  59
+
+% 1 1 0 1de1c2042d81fa8502168e712d5a9956
+
+@ 0 1 0 1e167a91790e2596155a67e4174d3787
++   cell  gossamer.core의 클로저
+
+% 1 1 0 157792c62a1ff31609513d6fd4ee45ba
+
+% 0 1 0 146486612fcdc9d916d90ccf49b44acf
+
+% 1 1 0 02461475a35264d50522a6c8dfe082f0
+
+@ 0 1 0 076d78091d87333d1233a0c4ee95cd11
++   cell  pneumatic.core의 클로저
+
+% 1 1 0 1063a56a7a8bce301ba7464a67d52a77
+
+% 0 1 0 146486612fcdc9d716d90ccf49b44acd
+
+% 1 1 0 01bda74d002a835e00e416c942ad5c40
+
+@ 0 2 0 1c59d78497cfe2e8077e0eb8315f037f
++ 남은 척추는 anthology → hellenism.jvm → galilei → turbulence → parasite → nomenclature →
++ gossamer → 기반 모듈들이며, 그중 단 하나의 단단한 연결은 마지막에 기록해 둡니다.
+
+@ 0 3 0 155bd62fc837b7dc09e6730377e5c279
++ 측정된 경로의 양 끝은 모두 무른 것으로 드러났습니다. 머리 부분(exegesis/obligatory에서 harlequin까지)은
++ 대체로 죽은 간선으로 이어져 있고, gossamer 아래의 꼬리 부분은 옮길 수 있는 given 몇 개에 매달려
++ 있습니다.
+
+@ 0 1 0 143193f04542de6f0fc868bb11b42ebb
++ ## mod-8: 죽은 간선, 두 번째 — 그리고 그것이 숨기는 잘못된 선언
+
+@ 0 2 0 0a0f9a960f4eb5981f0af2cf9bd83d1d
++ 시기: 단기. PR 하나, 삭제와 의존성 목록 수정만.
++ 완료: #1758 (2026-08-10)
+
+@ 0 4 0 1136d2db8565e44613c35c26b89fe670
++ 이 스캔은 첫 번째 감사의 mod-1이 찾지 못한 두 가지를 드러냈습니다. 진짜로 죽은 간선의 두 번째 묶음,
++ 그리고 더 시급한 것으로, 선언한 적 없는 의존성을 *다른 누군가의* 죽은 간선을 통해 사용하는
++ 컴포넌트들입니다. 잘못된 선언은 정확성 부채(클래스패스 순서가 한 번만 바뀌어도 빌드가 깨짐)이므로
++ 같은 PR에서 먼저 처리합니다.
+
+@ 0 8 0 1481bfecc7e8a8591ed7a28fe47098a5
++ - **hallucination.png**는 `corpuscular.Crc32.checksum`을 사용하지만
++   (hallucination.PngCodec.scala:84, 360) `core`만 선언하며, core 자신의 corpuscular 간선은 그 밖에는
++   죽어 있습니다. `corpuscular.core` 선언을 core에서 png로 옮깁니다.
++ - **obligatory.grpc**는 spectacular를 선언하지 않고 임포트하며(obligatory.Grpc.scala:44,
++   obligatory.GrpcChannel.scala:47), locomotion.core의 죽은 spectacular 간선을 통해 그것에 닿습니다.
++   그 간선을 자르기 전에 선언합니다.
++ - **ziggurat.packager**는 gastronomy를 선언하지 않은 채 `digest[Sha2[256]]`을 사용하며
++   (ziggurat.Packager.scala:133), 현재는 telekinesis.jvm → coaxial.jvm을 통해 공급받습니다.
++   선언합니다.
+
+@ 0 3 0 0137607c91997fc30343d6b35048c019
++ **도관 간선**: 이름상으로는 죽었지만, 소비자가 실제로 임포트하는 모듈의 유일한 공급처인 간선입니다.
++ 이들은 자를 수 있는 간선이 아니라 잘못 선언된 의존성 목록입니다. 실제로 사용하는 것을 선언한 뒤,
++ 도관을 없앨지는 경우마다 결정합니다.
+
+% 2 1 0 1a0c229f5367e47d00167539abec6842
+
+@ 0 4 0 0ddea31851f5afba0c2874154bb66a52
++ column  도관 간선
++ column  유일하게 공급하는 대상
++ column  비고
++ row  breviloquence.core → urticose.url  gossamer.core  그 소스는 gossamer, spectacular, distillate, wisteria를 임포트하지만 어느 것도 선언하지 않음
+
+% 0 1 0 03c4306e5264bda00dd425b84e5a4708
+
+@ 0 4 0 0d163215d0e30ca715474b257c59ace1
++ row  serpentine.core → ambience.core  anticipation.path 및 anticipation.print  anticipation_serpentine_core.scala의 `textPath` given에 `Paths`가 필요함
++ row  profanity.core → eucalyptus.core  turbulence.core 및 parasite.core
++ row  profanity.core → frontier.core  escapade.core  profanity가 선언한 escapade.csi에는 `Teletype`이 들어 있지 않음
++ row  honeycomb.core → xylophone.core  typonym.core, adversaria.core, wisteria.core  모두 honeycomb가 임포트함
+
+% 1 1 0 1cadea5ff3fe3bae00cd729f3fbc605a
+
+@ 0 2 0 163057ec4390d8e902cf42d0974e6264
++ **죽은 것으로 확인됨** (내보낸 이름을 사용하지 않고, 암시적 스코프 경로도 없으며, 클로저는 선언된
++ 다른 의존성이 다시 공급함):
+
+% 2 1 0 01ee1cd005794210169d9758f02fe20a
+
+@ 0 3 0 0babedd5f255f2150bec8482c7e6faf1
++ column  컴포넌트
++ column  죽은 간선의 대상
++ column  비고
+
+% 0 1 0 13fa7a8ad745340114936a80b98b3547
+
+% 0 1 0 1bf2984c6a5ee1920d0f33f834ad222d
+
+@ 0 1 0 1f5cef08287b134214f44356f8cb4803
++ row  zephyrine.core  hypotenuse.core  anticipation.opaque가 여전히 도달하는지 확인할 것
+
+% 0 1 0 070b0c73cfb02c2a138ba4ffe54180f8
+
+% 0 1 0 05489cffb0c4954119cf4a5b14df084c
+
+% 0 1 0 0779c68d3c02ac1718cb67125d5a044b
+
+% 0 1 0 06854ce9895a550f0a56d8813c9b2478
+
+% 0 1 0 04481a6e713c30c11624896fe610086a
+
+% 0 1 0 065c8b81598fc31e01a99d5f452a00b4
+
+% 0 1 0 1c3083aefebd2dd30f5aee200a071028
+
+@ 0 1 0 0731374a9828f5af1633d8d2aca9339d
++ row  apoplexy.core  legerdemain.core  telekinesis.core를 통해 legerdemain.query에 닿으며, 필요한 것은 그것뿐임
+
+% 0 1 0 16be5f4639d403561eea1bccabe84b87
+
+% 0 1 0 004463021dc8bdfc1180f41134a9f893
+
+% 0 1 0 07886598f195c5b910ba4288017fe50b
+
+% 0 1 0 0b22d0c6dc9f0ee20144969f7cf09424
+
+% 0 1 0 08dc503a58ff8971156537a954fee108
+
+% 0 1 0 01b7757830ceca9a03aa00b9783f054a
+
+% 0 1 0 0fc56cc8595f9c3811359087ab809e5a
+
+% 0 1 0 1093a363e03d7482117962bccf199eb2
+
+% 0 1 0 105e3ff9b3f0c3a50fa39f984675c4ca
+
+% 0 1 0 17b94d1f4207536612694bcb98f9f164
+
+% 0 1 0 137ad45e622d4d721a8358116d57f098
+
+% 0 1 0 033a53f304bbf728134515bde1a55298
+
+% 0 1 0 1e95ecb90c4b10560be7df048049e46c
+
+% 0 1 0 1c69f045cc535c4219c155159dee2052
+
+% 0 1 0 11d71e49a4fd60e4119e9fb5b1ee5ab8
+
+% 0 1 0 11f078a70ef24c8d0c14d69f7ee738b4
+
+% 0 1 0 118963868e1f874f1b6d5f7c66d5babc
+
+@ 0 1 0 030b4a577ccf70741f8f234b5b54cba3
++ row  embarcadero.containerd  coaxial.core  중복: telekinesis.http2 → coaxial.jvm을 통해 다시 공급됨
+
+% 0 1 0 02168908615567301c57ee6f3978fc1d
+
+% 0 1 0 12189922980b02fd10ed30fd285fbf58
+
+% 1 1 0 122335951f09dfb61141fd1bf0268f8f
+
+@ 0 7 0 0637b2b10227d62a163509b647354e44
++ 다음 훑기에서 반복하지 않도록 두 가지 스캔 함정을 기록해 둡니다. telekinesis.http2의 소스는 예전에
++ `package cordillera`에 있었기 때문에, 패키지 이름 grep은 실제로 사용되는 간선(embarcadero.containerd가
++ 임포트함)을 죽었다고 판정했습니다. 그 패키지는 이제 `telekinesis`이지만, 패키지가 라이브러리와 다른
++ 컴포넌트는 같은 함정에 걸릴 것입니다. 그리고
++ `override def sources`가 있는 컴포넌트는 컴포넌트별 스캔이 놓치는 형제 디렉터리를 끌어옵니다.
++ enigmatic.core → aperture.core는 죽은 것처럼 보였지만 `core-jvm`에서 사용됩니다
+
+% 0 1 0 0886111f7a9cac330f2209db8213e4d1
+
+@ 0 2 0 13924ba9e119a27e0d9535a0d1782505
++ 완료 조건: 각 잘못된 선언이 수정되고, 각 죽은 간선이 삭제되며, 영향을 받은 모든 컴포넌트와 그
++ 의존자들이 컴파일됨(`make attest`, `make build`).
+
+@ 0 1 0 02516fbf1a8b64aa14c50ba8681b41bb
++ ## mod-9: 임계 경로의 머리
+
+@ 0 4 0 0f4412c044c803ac0990c823976a3a50
++ 완료: #1759 (2026-08-10). `harlequin.scala`는 따로 승인받을 설계 항목으로 남아 있습니다.
++ 시기: 단기. exegesis → obligatory.json → hyperbole → harlequin → anthology 사슬은 위쪽 연결들이
++ 죽은 간선으로 이어져 있으며, 이들을 끊으면 LSP 및 JSON-RPC 스택이 컴파일러 스택에서 완전히
++ 분리됩니다.
+
+@ 0 26 0 193ab67b39317179095eda03cd428af9
++ - **obligatory.json**은 scintillate.server, hyperbole.core, revolution.core를 제거합니다. 셋 다
++   죽어 있습니다. obligatory.json은 JSON-RPC 피어이자 SSE 코덱입니다. HTTP를 서비스하지 않으며
++   (그 `Servable`은 jacinta.http를 통해 닿는 telekinesis의 것이고, `httpBackends.javaNetHttp`는
++   jacinta.schema를 통해 telekinesis.jvm에서 옵니다), TASTy를 들여다보지 않으며, 매니페스트를 건드리지도
++   않습니다. hyperbole 간선이 harlequin/anthology 스택 전체를 exegesis 아래에 두었던 원인이며, 이를
++   삭제하면 측정된 가장 깊은 경로가 무너집니다. (eucalyptus.core는 실제로 사용됩니다.
++   obligatory.JsonRpc.scala:42.)
++ - **exegesis.core**의 → ethereal.core와 → exoskeleton.completions는 유일한 실제 소비자인
++   **exegesis.demo**로 옮깁니다(exegesis_demoserver.scala:38–53, exegesis_demoproxy.scala:39–59.
++   src/core 아래의 어떤 것도 둘 중 어느 것도 참조하지 않습니다). ethereal은 exegesis가
++   `scalaJs = false`인 것으로 명시된 이유였으므로(build.mill), core는 플랫폼 하나를 얻을 수 있습니다.
++   이는 mod 메커니즘 규칙에 따른 의도적인 플래그 변경이며, obligatory.json 자신의 클로저에 달려
++   있습니다.
++ - **hyperbole.core**는 harlequin.ansi 대신 harlequin.core와 escapade.core를 대상으로 삼습니다.
++   hyperbole의 어떤 것도 `ScalaSyntaxPalette`나 `syntaxHighlighting`(harlequin.ansi의 내용 전부이며,
++   패키지 스코프이므로 암시적 스코프로는 닿을 수 없음)을 지칭하지 않습니다. hyperbole이 사용하는 것은
++   `SourceCode`/`Scala.highlight`(hyperbole.internal.scala:85, 93)와 escapade를 직접
++   (TastySymbol.scala:36, TastyTree.scala:39) 사용하는 것입니다. escritoire와 dendrology.tree는
++   실제로 사용되므로 남습니다.
++ - **mandible.core**는 hyperbole.core 의존성을 실제로 임포트하는 네 모듈로 바꿉니다.
++   anthology.scala(mandible_core.scala:68), hellenism.jvm(mandible.Classfile.scala:43),
++   escritoire.core(mandible.Bytecode.scala:48–57), escapade.core입니다. hyperbole은 도관이었으며,
++   mandible의 어떤 것도 그것을 사용하지 않습니다.
++ - **perihelion.core**는 scintillate.server를 telekinesis.core로 바꾸고(`Servable`, `Http` 등만
++   사용됩니다. perihelion.Websocket.scala:201–202. 함께 딸려 온 telekinesis.http2와 hellenism.core는
++   사용되지 않습니다), eucalyptus.core는 통째로 제거합니다(로깅은 anticipation의 `Log`를 거칩니다.
++   perihelion.WebsocketEvent.scala:35).
+
+@ 0 13 0 01ff6f890767fabc095b57caeac6d989
++ **harlequin.scala (설계 항목, 시작하기 전에 승인 필요).** harlequin에서 Scalac/LocalClasspath의
++ 사용은 `Highlight`, `Diagnostic`(anthology.core의 `Importance`만 필요함), 그리고 약 300줄의
++ `SourceCode`(harlequin.SourceCode.scala:376–689: `resolveTypes`, `frontend`, 완성 기계 장치)에
++ 국한됩니다. `harlequin.scala` 컴포넌트가 있으면 harlequin.core를, 그리고 그와 함께 harlequin.md와
++ Markdown을 렌더링하는 모든 소비자를 anthology.scala, hellenism.jvm, galilei.jvm으로부터 해방시킬
++ 것입니다. scala3-compiler jar 자체로부터 해방시키지는 *못합니다*. 토크나이저가
++ `dotty.tools.dotc.parsing`을 직접 임포트하기 때문입니다(harlequin.SourceCode.scala:41–46). 설계로
++ 피해 가야 할 장애물: `SourceCode.apply`는 `using Highlight`를 받고 그 `scalac`/`classpath` 필드에
++ 대해 패턴 매칭을 하므로(harlequin.SourceCode.scala:73–90), `Highlight`를 `harlequin.scala`가 제공하는
++ 리졸버 인터페이스로 추상화하고, 토큰화 경로를 core의 기본값으로 삼아야 합니다. 비용이 적고 독립적인
++ 것도 있습니다. harlequin.core의 명시적인 hellenism.jvm 의존성은 이미 anthology.scala →
++ anthology.core가 함의합니다.
+
+@ 0 2 0 0e7348d6fa045f53175f8a7dcd460c0e
++ 완료 조건: exegesis.core의 클로저에 컴파일러 스택 모듈이 하나도 없고, obligatory.json을 지나는 가장
++ 깊은 사슬이 jacinta에서 끝남.
+
+@ 0 1 0 0ea6968abf2b063e06f5ad0ba95ef015
++ ## mod-10: 척추의 given들
+
+@ 0 6 0 0d0b11849e39b9be037f46a2e2ba5bd7
++ 시기: 단기. gossamer.core의 팬인은 44이므로, 그 아래에 있는 모든 것은 거의 트리 전체에 부담을 줍니다.
++ 그리고 그 아래에 있는 것은 한 자릿수 개수의 given에 매달려 있습니다. 이것들은 mod-2 방식의 통합
++ 하위 모듈 이동이며, mod-2가 기록한 것과 같은 함정이 있습니다. 동반 객체에서(또는 패키지의 최상위에서)
++ 옮겨진 given은 암시적 스코프를 떠나므로, 각 이동에는 하류 임포트 정리, `soundness` 최상위 내보내기,
++ 그리고 조용한 제네릭 대체 경로가 있는 곳에서는 결정된 인스턴스를 고정하는 테스트가 필요합니다. 각
++ 구간은 아래에서 자세히 설명합니다.
+
+% 2 1 0 04af983ea5076db9112747823da1a828
+
+@ 0 11 0 196212937f54147407ef912e7fed1df6
++ column  간선
++ column  붙잡고 있는 것
++ column  해결책
++ row  gossamer.core → distillate.core  `textDecodable`과 네 개의 `enumIdentification` given  `gossamer.codec` 방식의 하위 모듈
++ row  distillate.core → digression.core  `fqcn` Decodable  digression 쪽 컴포넌트로 뒤집음
++ row  distillate.core → inimitable.core  `uuid` Decodable  같은 방식으로 뒤집음
++ row  distillate.core → wisteria.core  `VariantError`  둘 다 볼 수 있는 곳으로 오류 클래스를 옮김
++ row  digression.core → iridescence.core  `StackTrace.Palette`, `hex`, `defaultPalette`  digression.ansi로 옮김
++ row  digression.core → spectacular.core  `showable` given과 `show` 호출 하나  `digression.show`, 우선순위 최하
++ row  parasite.core → mercator.core  `Monad[Task]`  `parasite.monad` 컴포넌트
++ row  turbulence.core → capricious.core  보류된 `shred` 항목  그 자리에 대한 mod-3의 미결 결정
+
+% 1 1 0 0f02c03fc3f6696c0e8acc01423a3b42
+
+@ 0 34 0 195476f600c0a2b4145db1a497ed8874
++ - **gossamer.core → distillate.core**는 한 파일 안의 given 다섯 개에 기대고 있습니다.
++   `textDecodable`(gossamer_core.scala:124)과 케이스 스타일 `Identifiable` given인 네 개의
++   `enumIdentification`(gossamer_core.scala:614–625)입니다. 후자는 이미 명시적 임포트 뒤에서 선택적으로
++   쓰이므로, 옮겨도 사용자에게 비용이 없습니다. 이들을 `gossamer.codec` 방식의 하위 모듈로 옮깁니다. 이
++   간선 하나를 자르면 임계 경로가 세 단계 줄어듭니다(팬인이 44인 노드 아래에서 distillate → digression →
++   iridescence → geodesy.angle이 제거됩니다).
++ - **distillate.core → digression.core**는 두 줄짜리 given 하나입니다(`fqcn` Decodable,
++   distillate.Decodable.scala:62). 이를 뒤집습니다. `Fqcn`은 digression의 타입이므로, 이 given은
++   distillate에 의존하는 digression 쪽 컴포넌트에 속합니다.
++ - **distillate.core → inimitable.core**는 똑같은 형태이며(`uuid` Decodable,
++   distillate.Decodable.scala:64) 똑같이 뒤집습니다.
++ - **distillate.core → wisteria.core**는 `enumeration` given의 오류 타입으로 `VariantError`만
++   사용합니다(distillate.Decodable.scala:108–114). 오류 클래스(wisteria.VariantError.scala 안의 평범한
++   fulminate `Error`)를 둘 다 볼 수 있는 컴포넌트로 옮기고, `enumeration` given 자체는 동반 객체 스코프에
++   남깁니다. wisteria는 어쨌든 spectacular.core를 통해 클로저에 남는다는 점에 주의하십시오. 이 절단은
++   distillate 자신의 의존자들을 위한 것입니다.
++ - **digression.core → iridescence.core**는 `StackTrace.Palette`, `hex`, `defaultPalette`
++   (digression.StackTrace.scala:135–163)로, 순수한 색상 코드 약 30줄입니다. 이들은 iridescence.core를
++   얻게 되는 **digression.ansi**로 옮기며, 기존의 두 소비자(digression_ansi.scala,
++   probably.AnsiRenderer.scala:137, 355)는 이미 그 하류에 있습니다. 이 한 번의 이동으로 iridescence →
++   geodesy.angle이 척추에서 잘려 나갑니다.
++ - **digression.core → spectacular.core**는 given 하나(`showable`,
++   digression.StackTrace.scala:111–133)와 `Int`에 대한 `.show` 하나(128행, 간단히
++   `int.toString.tt`)입니다. `digression.show`로 옮길 수 있지만 다른 것들보다 우선순위를 낮게 두십시오.
++   이 given은 `StackTrace`의 동반 객체에 있으므로, 옮기면 하류의 모든 `stackTrace.show`에서 암시적
++   스코프 결정을 잃게 되며, spectacular 자신의 클로저(stenography, wisteria)는 척추가 어차피 유지하는
++   모듈들입니다.
++ - **parasite.core → mercator.core**는 given 하나, `Monad[Task]`입니다
++   (parasite.Task.scala:90–99). `parasite.monad` 컴포넌트가 이를 잘라 냅니다. 주의할 점은 늘 같습니다
++   (`Task`에 대한 for 컴프리헨션은 현재 임포트 없이 동반 객체에서 결정됩니다).
++ - **turbulence.core → capricious.core**는 정확히 보류된 `shred` 항목(turbulence_core.scala:319–324)일
++   뿐 그 밖의 것은 아님이 확인되었습니다. `shred`의 자리에 대한 mod-3의 미결 결정은 그대로이며, 다만
++   이제 그것이 간선의 전부입니다.
+
+@ 0 1 0 1ff6bc8bad1b7c7b0fc2f54e8a984280
++ **두 번째 감사에서 무죄로 판정되어 다시 논쟁하지 않는 것들:**
+
+% 2 1 0 151aece8353443051c3d1e824164f600
+
+@ 0 7 0 0c9b220832c9aac51dde494906ce2676
++ column  간선
++ column  유지하는 이유
++ row  gossamer.core → kaleidoscope.core  `Scanner`가 보간자 매크로 확장 안에 있으며(gossamer.internal.scala:239–292), kaleidoscope 자신의 클로저는 contingency 하나뿐임
++ row  digression.core → contingency.core  `raises`가 `Fqcn.apply`의 시그니처에 있음
++ row  parasite.core → anticipation.time  시그니처 사용처가 약 17곳이며, 이 의존성은 깊이 2에 텍스트 스택이 없으므로 비용이 없음
++ row  iridescence.core → geodesy.angle  `Angle`이 `Hsl`/`Hsv`의 공개 필드에 있고, iridescence는 이미 hypotenuse에 직접 의존하므로 이 간선은 얕은 노드 하나만 추가함
++ row  turbulence.core → anticipation.http  사용처는 세 곳이지만, turbulence.Streamable.scala:48–50의 `import zephyrine.{stream as _, *}` 가리기 배치가 `HttpStreams.Body.stream`이 같은 모듈의 형제인 것에 의존하며, 이 의존성은 깊이 3이고 척추에서 벗어나 있으므로 마찰을 감수할 가치가 없음
+
+% 1 1 0 1f99ffa482ccfb511b14a4a7756d6156
+
+@ 0 8 0 19973b9a9f1496cf0356097fdc2dba29
++ **유일한 단단한 간선: parasite.core → nomenclature.core → gossamer.core.** `Name[Async]`는
++ `task`(parasite_core.scala:150), `Task.apply`, `Monitor`, 그리고 두 플랫폼 수퍼바이저의 공개
++ 시그니처에 있으며(약 20곳), `Async is Nominative under Rules`(parasite.Async.scala:47)는
++ nomenclature를 암시적 기계 장치 안에 둡니다. 이를 잘라 낼 수 있는 재배치는 없습니다. 선택지는 동시성
++ API에서 검증된 이름을 쓰느냐 `Text`를 쓰느냐이며, 이는 mod-7급의 설계 결정입니다. 그 결정이 내려질
++ 때까지 gossamer와 그 아래의 모든 것은 parasite, turbulence, 그리고 트리 대부분의 클로저에 남습니다.
++ mod-8/9/10 이후에는 이것이 남은 척추의 유일한 무른 지점입니다.
+
+@ 0 8 0 1482686188fb4295063686354bfba8a5
++ 완료 조건: `parasite.core`가 `mercator.core` 간선을, `turbulence.core`가 `capricious.core` 간선을
++ 선언하지 않고, `gossamer.core`의 클로저가 23개 이하의 컴포넌트를 담음. gossamer, distillate,
++ digression 구간은 #1760 (2026-08-10)에서 반영되었습니다. turbulence 간선은 사라졌습니다.
++ `turbulence.core`는 더 이상 `capricious.core`를 나열하지 않으며, `shred`는 청크 크기를 이름에 의한
++ `Int`로 받습니다 (2026-10-21). 남은 것은 parasite 구간입니다. `parasite.core`는 `Monad[Task]` given을
++ 위해 여전히 `mercator.core`를 선언하며, `build.mill`을 따라가 세면(암시적인 `beneficence.core`와
++ `proscenium.core` 포함) `gossamer.core`의 클로저는 26개입니다. distillate, wisteria, kaleidoscope,
++ spectacular가 모두 여전히 그 안에 있습니다.
+
+@ 0 1 0 1e7c1a3ac299bb6c0caf8967c9ae6fc8
++ ## 두 번째 감사의 형태
+
+@ 0 6 0 0a3d042588f0675d0401be4239c2971f
++ PR 세 개입니다. mod-8(잘못된 선언 먼저, 그다음 죽은 간선), mod-9(비용이 적은 대상 변경을 포함한
++ 임계 경로의 머리. harlequin.scala는 설계가 승인될 때까지 제외), mod-10(척추의 given들. 구간마다 통합
++ 하위 모듈 하나씩, 각각 임포트 정리와 고정 테스트 포함)입니다. 기대 결과는 [다시 측정한
++ 기준선](#the-re-measured-baseline)의 시뮬레이션 수치이며, 남은 깊이는 진짜로 열려 있는 하나의 질문,
++ 즉 parasite의 검증된 작업 이름에 집중됩니다.

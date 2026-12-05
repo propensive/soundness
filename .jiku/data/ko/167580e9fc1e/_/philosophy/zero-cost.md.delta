@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 1331d587038b96e510e95b4bf50eca28
++ [메타프로그래밍](/doc/soundness/modules/metaprogramming.md) 모듈은 부분적으로 이를 가능하게
++ 하려고 존재합니다. 컴파일러가 내보낸 것에 대한 주장이 할 가치가 있다면, 매번 빌드할 때마다
++ 검사할 가치도 있습니다.

@@ -1,0 +1,36 @@
+jiku 2 language
+
+% 0 1 0 10d3212dbae3745504f416304a655074
+
+@ 0 1 0 03923a1d19442abf1fc6a67b4d1b5a98
++ 참조를 해석할 수 없을 때 Gnossienne이 발생시킵니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 5 0 1f5d6c34efb1ce5908532091923ee911
++ 참조 토큰(대개 마크다운이나 다른 구조화된 문서에 들어 있는 것)을
++ 대상으로 해석할 수 없었습니다. 생성자는 문제가 된 `reference` 텍스트와
++ `reason: Reason`을 받으며, 출력되는 메시지는 `the reference $reference
++ could not be resolved because $reason`입니다.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## 변형
+
+% 0 1 0 0f53c8152d7a3a4500198fa24411812b
+
+@ 0 2 0 14db448dfc373e860b8ac1dc9bbc3c49
++ 해석기의 저장소에 주어진 참조를 가진 대상이 없었습니다.
+
+@ 0 1 0 1ac995d0f6dd1ef90b752501d8c9be50
++ **예.** `[↯/s.31.1.1] the reference hamlet.md could not be resolved because no target with that reference was found in the store`
+
+@ 0 2 0 18d1bf9a88eb5e7e0dda30e090516f86
++ **해결 방법.** 대상이 존재하는지, 그리고 참조 텍스트가 대상과
++ 정확히 일치하는지(대소문자 구분, 앵커 등) 확인하십시오.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 1 0 159aae50ba6af4261786590c9bbc8f03
++ - 소스: `lib/gnossienne/src/core/gnossienne.Reference.scala`

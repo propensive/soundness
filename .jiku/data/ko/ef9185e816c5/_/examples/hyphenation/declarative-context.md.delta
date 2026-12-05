@@ -1,0 +1,52 @@
+jiku 2 language
+
+@ 0 1 0 1289827b553fa9841d12c78a808db51c
++ # 하이픈 처리의 언어
+
+@ 0 3 0 004d9c6f4223d8e80b183aa1a8b11851
++ 단어를 어디서 끊을 수 있는지는 언어에 따라 다르며, 언어의 패턴은 임포트로 선택합니다.
++ 스코프 안에 패턴이 없으면 아무것도 끊기지 않습니다. 끊는 위치를 추측하는 일은 없기
++ 때문입니다. 패턴 집합에는 단어 하나를 따로 가르칠 수도 있습니다.
+
+% 0 1 0 12705ff5e291290d17fbc8389d59ef4a
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+@ 0 1 0 09a9e5d7d27cb98e004bdba7e46549c9
++ alternative 패턴 없음
+
+% 1 1 0 1d1735154b4d3f7e03ffa0d97037c802
+
+% 1 1 0 02e437e55167fd9f0479bdbf0cae732f
+
+@ 0 2 0 1965a501e47da66406752657e227800d
++ alternative 영어
++   highlight englishHyphenation  TeX이 쓰는 패턴
+
+% 1 1 0 1a2696f3c0cf4b161134b221510cce0e
+
+% 0 1 0 1d45cd473a7dec810bd056e3b2944fed
+
+% 2 1 0 0a7a3c73c6c895151069718f4bb0699e
+
+@ 0 2 0 14156164c6a195a01fa2da1cbfc757a3
++ alternative 예외 하나를 더한 영어
++   highlight extending  같은 패턴과 단어 하나
+
+% 1 1 0 0ebb691f39e598740b274aa9c0dcd67b
+
+% 0 1 0 0001dcfa954a4e300616d2e4a0d0736d
+
+% 0 1 0 1291aa752e9916431494e4675be810a9
+
+% 2 1 0 14bb085bbdf9d97019af697952e3bed1
+
+% 0 1 0 18eafb32caed3dd50f976e787bd035ca
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 4 0 14cf82824b8e055a001d5b7785d781b1
++ 세 가지는 각각 `presentation`, `pre-sen-ta-tion`, `present-ation`을 줍니다.
++ [패턴 확장하기](../../soundness/modules/hyphenation.md#extending-the-patterns)에 예외에 대한
++ 더 많은 내용이 있고, [선언적 컨텍스트](../../philosophy/declarative-context.md)에 임포트로
++ 선택하는 이유가 있습니다.

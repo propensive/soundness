@@ -1,0 +1,23 @@
+jiku 2 language
+
+% 0 1 0 16e2695959042a4b1f25c082389b1b13
+
+@ 0 18 0 0e290fbe4925fbc71711e1f7087f7bd7
++       `timestampedLogFormat`과 `untimestampedLogFormat`은 모든 `Communicable` 값을
++       형식화하고, `ansiTimestampedLogFormat`과 `googleCloudPlatformLogFormat`은 `Message`만
++       형식화하며, `Logger[…, Message]`가 모든 이벤트를 그 타입으로 전사합니다.
++       `Log.Level`을 렌더링하는 `textLevelLogFormat`과 `teletypeableLogFormat`은 다른 형식들이
++       사용합니다.
++   entry .timestampedLogFormat   텍스트 한 줄: 날짜와 시간, 괄호 안의 수준, 그리고 메시지
++       `2026-11-04 09:30:00.250 [INFO] server listening on 8080`처럼 줄바꿈으로 끝나며, 모든
++       `Communicable` 이벤트에 대해 동작하고, 날짜와 시간은 시스템의 시간대로 표시됩니다.
++   entry .untimestampedLogFormat   텍스트 한 줄: 괄호 안의 수준, 그리고 메시지
++       `[INFO] server listening on 8080`처럼 줄바꿈으로 끝나며, 모든 `Communicable` 이벤트에
++       대해 동작합니다. `Syslog`처럼 자체 타임스탬프를 붙이는 대상에 어울립니다.
++   entry .textLevelLogFormat   `Log.Level`을 `FINE`, `INFO`, `WARN`, `FAIL`로 렌더링함
++       텍스트 형식들이 보간하는 `Log.Level`의 `Showable`입니다.
++   entry .ansiTimestampedLogFormat   텔레타이프: 흐리게 표시한 날짜와 시간, 색 바탕 위의 수준, `>`, 그리고 메시지
++       `eucalyptus.ansi`에 있는, 터미널을 위한 `Message is Inscribable in Teletype`입니다. 색을
++       위해 스코프에 `LogPalette`가 필요합니다. 메시지는 최대 76자의 줄로 잘리며, 이어지는 각
++       줄은 첫 줄의 메시지 아래에 맞추어 들여쓰기됩니다. 대상이 `Out`이면
++       `writables.outTeletypeWritable`과 `Stdio`도 필요합니다.

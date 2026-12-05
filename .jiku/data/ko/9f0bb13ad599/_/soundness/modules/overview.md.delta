@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 15 0 1a577346faef63ba19f24433df1356b1
++ - [JSON](json.md) — 파싱, 타입 있는 접근, 구성, 스키마, 검증
++ - [YAML](yaml.md) — 파싱, 태그, 앵커, 인코딩
++ - [XML](xml.md) — 노드, 네임스페이스, XPath, 스키마
++ - [CBOR](cbor.md) — 태그와 진단 표기법을 갖춘 JSON 비슷한 바이너리 인코딩
++ - [CSV](csv.md) — case 클래스로 디코딩되는 행, 헤더, 형식
++ - [TEL](tel.md) — 들여쓰기 기반 데이터 언어, 그 스키마와 편집
++ - [Protocol Buffers](protobuf.md) — 메시지, 필드, 호환성
++ - [Markdown](markdown.md) — 파싱, 렌더링, 다시 쓰기
++ - [기수 인코딩](base-encoding.md) — Base64, 16진수, 그 밖의 알파벳
++ - [바이너리 데이터](binary-data.md) — 바이너리 레이아웃 기술하고 읽고 쓰기
++ - [압축](compression.md) — 값과 스트림 압축하기
++ - [아카이브](archives.md) — ZIP, tar, ar
++ - [해싱](hashing.md) — 다이제스트, 체크섬, 빠른 해싱
++ - [암호학](cryptography.md) — 암호화, 서명, 키, 인증서
++ - [미디어 타입](media-types.md) — 미디어 타입과 자신의 미디어 타입을 아는 타입

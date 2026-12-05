@@ -1,0 +1,265 @@
+jiku 2 language
+
+@ 0 9 0 190c58db49b8546101908211b33031ca
++       `Long`, `S64`, `U64`에는 변환이 정확하지 않으므로 확대 변환이 없습니다. 이 타입의 값은
++       명시적으로 변환합니다. `F64`의 확장 메서드는 `double`, `**`(확대되는 모든 피연산자를
++       받는 거듭제곱), `mantissa`(`B64`로 나타낸 하위 52비트), `exponent`(`B16`으로),
++       `abs`, `sqrt`, `cbrt`, `ceiling`, `floor`, `increment`와 `successor`(위쪽으로 다음
++       표현 가능한 값), `decrement`와 `predecessor`, `round`(`Long`으로), `scalb`, `signum`,
++       `ulp`, `bits`와 `rawBits`(`NaN`을 정규화한 IEEE 패턴과 정규화하지 않은 IEEE 패턴),
++       그리고 검사 `finite`, `infinite`, `nan`입니다. 삼각 함수와 로그 함수 `sin`, `cos`,
++       `exp`, `ln` 등은 `F64`에 대한 평범한 함수입니다.
+
+@ 0 5 0 02f94410f46a42340c9bde89c373476b
++       직접 사용하지 않습니다. 이 객체는 `Decimal`의 표현(동결된 `Array[Int]^{}`: 부호,
++       스케일, 그 뒤에 10⁹ 진법의 림)을 패키지의 나머지 부분에서도 감추어, 그 밖의 모든 곳에서
++       컴패니언 스코프의 given 해석이 그대로 유지되게 하려고 존재합니다. 이 타입과 컴패니언은
++       `Decimal`로 `hypotenuse`에 내보내집니다.
++   entry .Decimal   임의 정밀도 10진수, `hypotenuse.Decimal` 참고
+
+@ 0 45 0 1b7088b3c28470470453eb47664702ed
++         불투명 타입 `Decimal`의 컴패니언으로, 그 타입과 함께 `hypotenuse` 패키지로
++         내보내집니다.
++     entry .Zero   0의 유일한 표현
++     entry .Rounding   몫을 스케일에 맞춰 반올림하는 방식: `Up`, `Down`, `Ceiling`, `Floor`, `HalfUp`, `HalfDown`, `HalfEven`
++         `Up`은 0에서 멀어지는 쪽으로, `Down`은 0 쪽으로, `Ceiling`은 양의 무한대 쪽으로,
++         `Floor`는 음의 무한대 쪽으로 반올림합니다. 세 가지 `Half` 모드는 가장 가까운 값으로
++         반올림하며, 동률일 때는 각각 0에서 멀어지는 쪽, 0 쪽, 짝수 이웃 쪽을 택합니다. 각각은
++         같은 이름의 `java.math.RoundingMode`와 일치합니다.
++     entry .apply   `Int`, `Long`, 스케일되지 않은 `Long`과 스케일, 또는 `Double`로 만드는 `Decimal`
++         `Decimal(unscaled, scale)`은 `unscaled × 10⁻ˢᶜᵃˡᵉ`이므로 `Decimal(-1234567, 4)`는
++         `-123.4567`이고 `Decimal(42, -3)`은 `42000`입니다. `Decimal(double)`은 유한한
++         `Double`을 왕복 변환이 보장되는 가장 짧은 10진 표현을 통해 변환하므로,
++         `Decimal(0.1)`은 `java.math.BigDecimal`의 `Double` 생성자가 주는 55자리 이진 전개가
++         아니라 정확히 `0.1`입니다. `NaN`이나 무한대에 대해서는 `Decimal.Error`를
++         발생시킵니다.
++     entry .parse   `-12.34e+2` 같은 텍스트로 만드는 `Decimal`, 또는 `Decimal.Error`
++         문법은 선택적인 부호, 선택적인 소수점이 있는 숫자(소수점의 적어도 한쪽에는 숫자가
++         있어야 함), 그리고 자체 부호를 가진 선택적인 지수입니다. 그 밖의 모든 것(`1.2.3`,
++         빈 문자열, 지수만 있는 것)은 `Decimal.Error`를 발생시킵니다.
++     entry .comparison   부호 있는 삼원 비교: `-1`, `0` 또는 `1`
++         먼저 부호로, 다음에 소수점 앞 자릿수로 판정하며, 둘이 같을 때에만 크기를 정렬하므로
++         극단적인 스케일 차이가 전개되는 일은 없습니다.
++     entry .orderable   `Decimal.comparison`에 따른, 10진수에 대한 `<`, `<=`, `>`, `>=`, `min`, `max`
++     entry .fromDigits   `genericNumberLiterals` 아래에서 수 리터럴로 만드는 `Decimal`
++         `val price: Decimal = 12.99`. 리터럴의 숫자는 컴파일러가 검증하므로 파싱이 실패할
++         수 없습니다.
++     entry .negation   부호를 뒤집은 값, 0은 그대로
++     entry .sum   더 큰 스케일에 맞춘, 두 10진수의 정확한 합
++     entry .product   스케일을 더한, 두 10진수의 정확한 곱
++     entry .addable   정확한 `Decimal + Decimal`
++     entry .subtractable   정확한 `Decimal - Decimal`
++     entry .multiplicable   정확한 `Decimal * Decimal`
++     entry .negatable   `Decimal`에 대한 전위 `-`
++     entry .textualizable   `.text`처럼 10진수를 평범한 표기로 렌더링함
++     entry .signum   `Decimal`에 대한 확장: `-1`, `0` 또는 `1`
++     entry .scale   `Decimal`에 대한 확장: 크기를 나누는 10의 거듭제곱
++         정규 형태가 뒤따르는 0을 흡수하므로, 뒤따르는 0이 있는 값에서는 음수입니다.
++         `Decimal(42000).scale`은 `-3`입니다.
++     entry .abs   `Decimal`에 대한 확장: 절댓값
++     entry .divide   `Decimal`에 대한 확장: 지정한 스케일과 반올림 방식에 따른 몫
++         `left.divide(right, scale, rounding)`은 10⁹ 진법의 Knuth 알고리즘 D로 몫을 소수점
++         아래 `scale` 자리까지 계산하고, 나머지를 `Rounding`에 따라 반올림합니다. 제수가 0이면
++         `Tactic[Arithmetic.Error]`를 통해 `Arithmetic.Error`(사유 `DivisionByZero`)를
++         발생시킵니다. 결과는 정규 형태이므로 `scale`보다 적은 자리가 필요한 몫은 자리가 더
++         적습니다.
+
+@ 0 1 0 1ce735205f5b8eda1f33359f06180e4c
++ entry .Q64   `Long` 하나에 담은 정확한 유리수: 정규 형태이고, 나눗셈에 대해 닫혀 있으며, 정의되지 않은 값은 `NaR`
+
+@ 0 7 0 06c1b80698c11ba5042b63ad8bde4bdf
++       `Q64`는 기계어 워드 하나에 담은 유리수이므로, 그 컬렉션은 기본 타입 `long[]`이고
++       산술은 아무것도 할당하지 않습니다. 크기는 값의 연분수를 Elias 감마 부호로 나타낸
++       것으로, 이 덕분에 각 유리수는 정확히 하나의, 이미 기약 형태인 인코딩을 갖습니다.
++       비트가 같으면 값이 같으며, gcd 정규화는 어디에도 없습니다. 부호는 최상위 비트이고,
++       크기가 모두 0이면서 부호가 설정된 것이 `NaR`("not a rational", 유리수가 아님)입니다.
++       이는 0으로 나눈 결과이며, 산술을 거쳐 전파되고 `Double.NaN`처럼 순서가 없는 것으로
++       비교됩니다.
+
+@ 0 5 0 02918418a6fbb8d10ce1ea653a6be06e
++       직접 사용하지 않습니다. 이 객체는 유리수의 표현(Stern–Brocot 트리 안의 위치를 `Long`
++       또는 `Int` 안에 감마 부호화한 연분수로 나타낸 것)을 가두어 패키지의 나머지 부분에서도
++       감춥니다. 두 타입과 컴패니언은 `Q64`와 `Q32`로 `hypotenuse`에 내보내집니다.
++   entry .Q64   64비트 유리수, `hypotenuse.Q64` 참고
+
+@ 0 5 0 0a9c39185996eac71d28672523db748a
++         불투명 타입 `Q64`의 컴패니언으로, 그 타입과 함께 `hypotenuse` 패키지로 내보내집니다.
++     entry .Zero   0, 모든 비트가 0인 워드
++     entry .One   1
++     entry .Nar   유리수가 아님: 0으로 나눈 결과로, 전파되며 순서가 없는 것으로 비교됨
++     entry .Max   가장 큰 정수, `2147483646`
+
+@ 0 21 0 07bbbfa527d9e8ee0028a0640c49efa4
++     entry .underlying   `Q64`의 내부가 `Long`이라는 증거
++     entry .canEqual   `Q64`는 다른 `Q64`와만 `==`로 비교할 수 있음
++     entry .classTag   `Array[Q64]`를 기본 타입 `long[]`으로 만드는 `ClassTag`
++     entry .apply   `Int`나 `Long`, 분자와 분모, 또는 `Double`로 만드는 `Q64`
++         `Q64(numerator, denominator)`는 기약 형태로 약분하고 음의 부호를 분자로 옮깁니다.
++         분모가 0이면 `Nar`이 되고, 표현 한도를 넘는 값은 가장 좋은 근삿값으로 반올림됩니다.
++         `Q64(double)`은 유한한 `Double`의 표현 가능한 가장 좋은 근삿값이며(`Q64(0.375)`는
++         정확히 `3/8`), `NaN`이나 무한대에 대해서는 `Nar`입니다.
++     entry .parse   `7`, `-5/3` 또는 `NaR`로 만드는 `Q64`, 또는 `Rational.Error`
++     entry .comparison   부호 있는 삼원 비교, `NaR`은 모든 값보다 아래
++         관계 연산자 자체는 `NaR`을 순서가 없는 것으로 취급합니다. 이것은 정렬에 필요한 전순서
++         입니다.
++     entry .orderable   유리수에 대한 `<`, `<=`, `>`, `>=`, `min`, `max`, `NaR`과의 모든 비교는 거짓
++     entry .fromDigits   `genericNumberLiterals` 아래에서 정수 또는 소수 리터럴로 만드는 `Q64`
++         `val ratio: Q64 = 0.35`는 정확히 `7/20`입니다. 소수 리터럴은 분수가 페이로드에
++         들어가기만 하면 정확히 변환됩니다.
++     entry .textualizable   유리수를 `7`, `-5/3` 또는 `NaR`로 렌더링함
++     entry .addable   정확한, 또는 들어가는 가장 좋은 근삿값으로 계산한 `Q64 + Q64`
++         인라인 `add`를 가진 인라인 given이므로, 타입 자체에서 사용하면 인스턴스 호출이나
++         박싱 없이 `Long` 산술을 수행합니다. `[self <: Q64]`로 타입이 지정되어 있어, 통계
++         리덕션이 만드는 스콜렘화된 요소 타입도 이를 찾습니다.
+
+@ 0 36 0 136915f80e55836f1b29d39bac798288
++     entry .divisible   `Q64 / Q64`: 항상 정의되며, 제수가 0이면 `Nar`
++     entry .negatable   `Q64`에 대한 전위 `-`, `-Nar`은 `Nar`
++     entry .zeroic   `total`과 `mean`을 위한 덧셈 항등원 `Q64.Zero`
++     entry .unital   곱셈 항등원 `Q64.One`
++     entry .rootable   `Q64`에 대한 `sqrt`: 표현 가능한 유리수의 제곱이면 정확하고, 아니면 가장 좋은 근삿값
++         `Q64(2).sqrt`는 인코딩의 최대 깊이까지 √2를 근사합니다. 음의 피연산자는 `Nar`을
++         줍니다.
++     entry .divisibleDouble   `Q64 / Double`, 제수를 먼저 유리수로 변환함
++         컬렉션 크기와 정확한 절반은 정확히 변환되며, 이 덕분에 `mean`과 `median`이 정확하게
++         유지됩니다.
++     entry .multiplicableDouble   `Q64 * Double`, 승수를 먼저 유리수로 변환함
++     entry .multiplicableInt   `Q64 * Int`, 두 극단값을 제외한 모든 `Int`에 대해 정확하며 극단값은 제한됨
++     entry .multiplicableLong   `Q64 * Long`, `±(2³¹−2)` 안에서 정확하며 더 큰 승수는 제한됨
++     entry .divisibleInt   `Q64 / Int`, 0으로 나누면 `Nar`
++     entry .divisibleLong   `Q64 / Long`, 0으로 나누면 `Nar`
++     entry .quotient   `Q64`를 `case numerator /: denominator`로 분해함, `NaR`은 일치하지 않음
++     entry .intConversion   `Int`는 `Q64`로 암시적으로 변환되며, `Int.MaxValue`와 `Int.MinValue`를 제외하면 정확함
++         두 극단값은 1만큼 반올림되어 `±(2³¹−2)`가 됩니다. `Long`으로부터의 변환은 정확하지
++         않을 것이므로, `F64`로의 변환이 없는 것처럼 없습니다.
++     entry .shortConversion   `Short`는 `Q64`로 암시적으로 변환됨
++     entry .byteConversion   `Byte`는 `Q64`로 암시적으로 변환됨
++     entry .q32Conversion   `Q32`는 `Q64`로 암시적으로, 항상 정확히 변환됨
++     entry .numerator   `Q64`에 대한 확장: 기약 형태의 부호 있는 분자, 0과 `NaR`에 대해서는 `0`
++     entry .denominator   `Q64`에 대한 확장: 기약 형태의 분모, 0에 대해서는 `1`, `NaR`에 대해서만 `0`
++     entry .signum   `Q64`에 대한 확장: `-1`, `0` 또는 `1`, `NaR`에 대해서는 `0`
++     entry .nar   `Q64`에 대한 확장: 값이 `NaR`인지 여부
++     entry .abs   `Q64`에 대한 확장: 절댓값
++     entry .whole   `Q64`에 대한 확장: 분모가 1인지 여부
++     entry .reciprocal   `Q64`에 대한 확장: `1/q`, 0에 대해서는 `Nar`
++     entry .floor   `Q64`에 대한 확장: 값보다 크지 않은 가장 큰 정수, `Q64`로
++     entry .ceiling   `Q64`에 대한 확장: 값보다 작지 않은 가장 작은 정수, `Q64`로
++     entry .round   `Q64`에 대한 확장: `Double`에 대한 `math.round`처럼 절반은 올림한, 가장 가까운 정수를 `Long`으로
++     entry .double   `Q64`에 대한 확장: 올바르게 반올림한 `Double`, `NaR`에 대해서는 `NaN`
++     entry .text   `Q64`에 대한 확장: `Q64.parse`가 다시 읽을 수 있는 `7`, `-5/3`, `0` 또는 `NaR`
++     entry .q32   `Q64`에 대한 확장: 가장 좋은 `Q32` 근삿값, 값이 들어가면 정확함
++   entry .Q32   32비트 유리수, `hypotenuse.Q32` 참고
+
+@ 0 5 0 1ed25c0035b762c012a3bf1bdd38dd7b
++         불투명 타입 `Q32`의 컴패니언으로, 그 타입과 함께 `hypotenuse` 패키지로 내보내집니다.
++     entry .Zero   0
++     entry .One   1
++     entry .Nar   유리수가 아님: 0으로 나눈 결과
++     entry .Max   가장 큰 정수, `32766`
+
+@ 0 10 0 06b4e3cc51241116170af94ae8be8a18
++     entry .underlying   `Q32`의 내부가 `Int`라는 증거
++     entry .canEqual   `Q32`는 다른 `Q32`와만 `==`로 비교할 수 있음
++     entry .classTag   `Array[Q32]`를 기본 타입 `int[]`로 만드는 `ClassTag`
++     entry .apply   `Int`나 `Long`, 분자와 분모, 또는 `Double`로 만드는 `Q32`
++     entry .parse   `7`, `-5/3` 또는 `NaR`로 만드는 `Q32`, 또는 `Rational.Error`
++     entry .comparison   부호 있는 삼원 비교, `NaR`은 모든 값보다 아래
++     entry .orderable   `Q32`에 대한 `<`, `<=`, `>`, `>=`, `min`, `max`, `NaR`과의 모든 비교는 거짓
++     entry .fromDigits   `genericNumberLiterals` 아래에서 정수 또는 소수 리터럴로 만드는 `Q32`
++     entry .textualizable   `Q32`를 `7`, `-5/3` 또는 `NaR`로 렌더링함
++     entry .addable   `Q32 + Q32`, 인라인이며 할당 없음
+
+@ 0 5 0 051775dd10858d500ea06f376cb14d53
++     entry .divisible   `Q32 / Q32`: 항상 정의되며, 제수가 0이면 `Nar`
++     entry .negatable   `Q32`에 대한 전위 `-`
++     entry .zeroic   덧셈 항등원 `Q32.Zero`
++     entry .unital   곱셈 항등원 `Q32.One`
++     entry .rootable   `Q32`에 대한 `sqrt`, 표현 가능한 유리수의 제곱이면 정확함
+
+@ 0 16 0 14d47e764de88168125f69351ffc6988
++     entry .quotient   `Q32`를 `case numerator /: denominator`로 분해함
++     entry .shortConversion   `Short`는 `Q32`로 암시적으로 변환되며, 두 극단값을 제외하면 정확함
++     entry .byteConversion   `Byte`는 `Q32`로 암시적으로 변환됨
++     entry .numerator   `Q32`에 대한 확장: 기약 형태의 부호 있는 분자
++     entry .denominator   `Q32`에 대한 확장: 기약 형태의 분모, `NaR`에 대해서는 `0`
++     entry .signum   `Q32`에 대한 확장: `-1`, `0` 또는 `1`
++     entry .nar   `Q32`에 대한 확장: 값이 `NaR`인지 여부
++     entry .abs   `Q32`에 대한 확장: 절댓값
++     entry .whole   `Q32`에 대한 확장: 분모가 1인지 여부
++     entry .reciprocal   `Q32`에 대한 확장: `1/q`, 0에 대해서는 `Nar`
++     entry .floor   `Q32`에 대한 확장: 값보다 크지 않은 가장 큰 정수
++     entry .ceiling   `Q32`에 대한 확장: 값보다 작지 않은 가장 작은 정수
++     entry .round   `Q32`에 대한 확장: 절반은 올림한, 가장 가까운 정수를 `Long`으로
++     entry .double   `Q32`에 대한 확장: 올바르게 반올림한 `Double`
++     entry .text   `Q32`에 대한 확장: `7`, `-5/3`, `0` 또는 `NaR`
++     entry .q64   `Q32`에 대한 확장: 같은 값을 `Q64`로, 항상 정확함
+
+@ 0 27 0 0d5987e8ba5528371cb5581e99a5fbde
++   entry .adopt   새로 만든 `Array[Double]`을 `Bcd`로 감싸며, 배열의 케이퍼빌리티를 한 번 해제함
++   entry .NibblesPerDouble   16: 데이터 워드 하나가 담는 니블 수
++   entry .MaxBcdLongNibbles   14: 단일 `Long` 패킹이 담는 최대 니블 수
++   entry .packBcdLong   누적된 `content`, 그 니블 수, 부호를 단일 `Long` 형태로 패킹함
++       비트 63은 부호, 비트 56–62는 개수, 비트 0–55는 니블이며, 가장 최근 니블이 하위 4비트에
++       있습니다. 호출자는 개수가 `MaxBcdLongNibbles` 이하인지 검사합니다. 유효한 값에는
++       니블이 적어도 하나 있으므로, `0L`은 초기화되지 않은 슬롯을 위해 예약되어 있습니다.
++   entry .bcdLongNibbleCount   단일 `Long` 값의 니블 수
++   entry .bcdLongNegative   단일 `Long` 값의 부호
++   entry .bcdLongText   단일 `Long` 값의 정규 JSON 수 텍스트
++   entry .bcdLongToDouble   텍스트를 거쳐 `Double`로 나타낸 단일 `Long` 값
++   entry .MaxBcdIntNibbles   7: 단일 `Int` 패킹이 담는 최대 니블 수
++   entry .packBcdInt   누적된 `content`, 그 니블 수, 부호를 단일 `Int` 형태로 패킹함
++       비트 31은 부호, 비트 28–30은 개수, 비트 0–27은 니블입니다.
++   entry .bcdIntNibbleCount   단일 `Int` 값의 니블 수
++   entry .bcdIntNegative   단일 `Int` 값의 부호
++   entry .bcdIntText   단일 `Int` 값의 정규 JSON 수 텍스트
++   entry .bcdIntToDouble   텍스트를 거쳐 `Double`로 나타낸 단일 `Int` 값
++   entry .repackBcdIntAsLong   단일 `Int` 형태를 단일 `Long` 형태로 다시 인코딩한 것
++   entry .packBcdIntFromLong   단일 `Long` 형태를 단일 `Int` 형태로 다시 인코딩한 것, 니블이 일곱 개 이하인 값에 한함
++   entry .fromContent15   파서의 `Long` 누산기에서 바로 만드는, 정확히 니블 열다섯 개짜리 `Bcd`
++   entry .apply   `Bcd(bigDecimal)`: `BigDecimal`의 평범한 문자열의 숫자
++   entry .fromString   양의 크기를 나타내는 수 문자열과 부호 플래그로 만드는 `Bcd`
++       텍스트는 숫자, `.` 하나, 선택적인 부호를 가진 `e`/`E` 지수를 담을 수 있습니다.
++       호출자는 앞의 `-`를 떼어 내어 `negative`로 전달합니다. 앞의 `0.`은 파서가 그러듯이
++       0 없이 저장됩니다.
++   entry .Builder   파서가 니블을 읽는 대로 한 번에 하나씩 `Bcd`를 조립함
+
+@ 0 21 0 188ed2c3579457be09202ebcd158443a
++         가변 누산기입니다. `#add`는 니블을 덧붙이고 16개마다 데이터 워드를 확정하며,
++         `#overwriteLast`는 가장 최근 니블을 다시 쓰고(`-`가 뒤따를 때 `e`가 `e-`가 됨),
++         `#seedFromLong`은 파서의 단일 `Long` 누산기가 넘칠 때 그 내용을 복사해 들이고,
++         `#finish`는 부호와 함께 결과를 동결합니다.
++     entry #add   니블 하나(`0x0`–`0xC`)를 덧붙임
++     entry #overwriteLast   가장 최근에 덧붙인 니블을 대체함
++     entry #seedFromLong   단일 `Long` 누산기에 담긴 `count`개의 니블을 덧붙임
++     entry #nibbleCount   덧붙인 니블의 수
++     entry #finish   주어진 부호를 가진, 완성된 `Bcd`
++   entry .negative   `Bcd`에 대한 확장: 수가 음수인지 여부
++   entry .nibbleCount   `Bcd`에 대한 확장: 수가 가진 니블의 수
++   entry .eachNibble   `Bcd`에 대한 확장: 가장 오래된 것부터 각 니블을 방문함
++       `Bcd`는 컬렉션이 아니라 수이므로 `each`가 아니라 `eachNibble`이라는 이름을 씁니다.
++       그렇지 않으면 `Bcd.*`를 임포트하는 파일에서 모든 수신자에 대해 컬렉션의 `each`가
++       가려질 것입니다.
++   entry .text   `Bcd`에 대한 확장: 쓰인 그대로의 수, 정규 JSON 형태로
++       숫자, 선택적인 소수점과 소수부, 선택적인 `e[-]digits` 지수로 이루어지며, 음수이면
++       `-` 접두사가 붙고 앞에 오는 소수점 앞에는 `0`이 다시 삽입됩니다.
++   entry .toBigDecimal   `Bcd`에 대한 확장: `BigDecimal`로 나타낸 정확한 값
++   entry .toDouble   `Bcd`에 대한 확장: 가장 가까운 `Double`
++   entry .toLong   `Bcd`에 대한 확장: `Long`으로 나타낸 값, 또는 들어가는 정수가 아니면 `Unset`
+
+@ 0 6 0 072c6567faa34d14032052ec1842fc6a
++ entry .bits   기본 타입의 비트 패턴을 그 너비에 맞는 `B8`, `B16`, `B32` 또는 `B64`로 나타낸 값
++     `(0xf0: Byte).bits`는 `B8`, `0xf0.bits`는 `B32`, `0xf0L.bits`는 `B64`이며 비용이 없고,
++     그 반대는 `Short(bits)`, `Int(bits)`, `Long(bits)`입니다. `Float`와 `Double`에서는
++     IEEE 패턴(`floatToIntBits`, `doubleToLongBits`, `NaN`은 정규화됨)이며, `Double`의
++     패턴은 `B64`입니다. `U*`와 `S*` 타입에는 각각 자신의 패턴을 주는 `bits`가 있고,
++     `F64`와 `F32`의 것은 IEEE 패턴을 줍니다.
+
+@ 0 3 0 1a861bf50d3b14db0b476e463aa7121e
++ entry .rawBits   `NaN` 페이로드를 보존한 `Float` 또는 `Double`의 IEEE 패턴
++     확장으로 제공되는 `floatToRawIntBits`와 `doubleToRawLongBits`입니다. `bits`는 모든
++     `NaN`을 하나의 패턴으로 정규화합니다. `F32`와 `F64`에도 있습니다.
+
+@ 0 3 0 02525b8080706e560d72c4aad7028423
++   entry #base   범위의 중심
++   entry #tolerance   범위의 절반 폭
++   entry #covers   값이 경계를 포함한 범위 안에 있는지 여부

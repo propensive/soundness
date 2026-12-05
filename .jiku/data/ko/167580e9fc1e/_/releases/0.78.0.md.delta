@@ -1,0 +1,42 @@
+jiku 2 language
+
+% 0 1 0 03509a883e5a8112049d036dd5d8a5b0
+
+@ 0 1 0 18aac1dcdbb85c3e043ff5e7430ec1ce
++ 2026년 11월 22일에 릴리스되었으며, 0.77.0 이후 8개의 풀 리퀘스트가 포함되었습니다. 코드를 수정해야 하는 변경 사항은 [마이그레이션 노트](https://github.com/propensive/soundness/blob/main/etc/migration/0.78.0.md)에 나열되어 있습니다.
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## 일반
+
+@ 0 4 0 1e9037e25fdfa0d21ddb25356a57328d
++ - 문서는 Jiku 저장소에 보관되며, 이 저장소는 모든 릴리스의 모든 언어로 된 모든 문서를 담습니다. ([#2540](https://github.com/propensive/soundness/pull/2540))
++ - 문서가 독일어, 일본어, 러시아어, 스페인어, 브라질 포르투갈어, 이탈리아어로 번역되었고, 프랑스어 번역이 완성되었습니다. ([#2544](https://github.com/propensive/soundness/pull/2544))
++ - 릴리스는 Jiku 저장소에서 마이그레이션 노트를 읽습니다. ([#2545](https://github.com/propensive/soundness/pull/2545))
++ - 빌드는 Flare, Fume, Flame의 최신 릴리스를 실행합니다. ([#2533](https://github.com/propensive/soundness/pull/2533))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## 코어
+
+@ 0 3 0 134612840ae06706095314c3aacf605e
++ - `Map.build`는 블록에 빌더를 빌려주고 평범한 `Map`을 돌려줍니다. 이 맵은 만들고 읽기가 몇 배 빠른 평평한 해시 테이블에 채워지며, 검사되는 `at`은 한 번의 탐색으로 키를 찾습니다. ([#2531](https://github.com/propensive/soundness/pull/2531))
++ - 맵 리터럴, 변환, 형태를 바꾼 맵, JSON, CBOR, YAML, TEL, XML에서 디코딩한 맵은 모두 `Map.build`로 제자리에서 채워지며, 사용하는 곳에서는 바꿀 것이 없습니다. ([#2532](https://github.com/propensive/soundness/pull/2532))
++ - `PerfectHash`는 키 집합에 대한 완전 해시를 찾습니다. `Map.fixed`는 코드가 컴파일될 때 해시를 찾는 맵을 만들고, `optimize`는 런타임에 해시를 찾습니다. ([#2541](https://github.com/propensive/soundness/pull/2541))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## 데이터
+
+@ 0 2 0 15a2f1ca5a3b93850df3306fe2d60b42
++ - 생성된 [JSON](../soundness/modules/json.md) 파서는 완전 해시를 통해 필드와 열거형 케이스를 조회하며, 컬렉션의 직접 파서는 요소 파서를 요소마다가 아니라 한 번만 평가합니다. ([#2541](https://github.com/propensive/soundness/pull/2541))
++ - [diff](../soundness/modules/diffing.md)는 행을 한 번만 세므로, 역추적 작업이 절반으로 줄어듭니다. ([#2542](https://github.com/propensive/soundness/pull/2542))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## 도구
+
+@ 0 1 0 0bf6fffeea05bf8c1c7b44702c70c919
++ - 네이티브 [Git](../soundness/modules/git.md) 백엔드는 각 팩 인덱스를 객체마다가 아니라 한 번만 읽으므로, 저장소 이력을 순회하는 비용이 순회한 이력에 비례합니다. ([#2542](https://github.com/propensive/soundness/pull/2542))
+
+@ 0 1 0 099806cd5fa802f10055c6483b64678d
++ ## 웹
+
+@ 0 1 0 0de079eb69af030f0d4b37da831a739c
++ - `Dag`를 동심원 띠로 그리는 [차트](../soundness/modules/charts.md) 종류의 이름이 `Doughnut`에서 `Annulus`로 바뀌었습니다. ([#2541](https://github.com/propensive/soundness/pull/2541))

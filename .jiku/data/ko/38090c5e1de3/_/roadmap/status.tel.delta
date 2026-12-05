@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 2 0 0f3d1198b0e978311a11bfe6394f1f89
++   baseline  doc/soundness/modules/에 주제 101개; 라이브러리 145개 중 145개를 다룸 (2026-10-21; 2026-09-25에 144개 중 1개 미포함; 2026-08-01에 주제 91개와 미포함 35개)
++   criterion  python3 etc/check-doc-coverage.py가 모든 라이브러리가 다뤄졌다고 보고하고 0으로 종료함
+
+@ 0 2 0 05558c8a0afe616c19ef03f4c9b525c6
++   baseline  스크립트로 작성된 DAP 스위트가 Inspectable 인스턴스를 통해 중단, 단계 실행, 값을 살펴봄; 주제 doc/soundness/modules/debugging.md (2026-10-21; 2026-09-25에는 객체가 JVM 클래스 이름으로 디버그 표현되고 주제 없음)
++   criterion  스크립트로 작성된 DAP 세션(중단점, 단계 실행, Soundness로 출력된 값 살펴보기)이 CI에서 실행 중인 애플리케이션에 대해 통과함
+
+@ 0 2 0 1ecc3855de818f6814bc9b756c382eb7
++   baseline  etc/migration.md와 0.65.0.md–0.73.0.md가 존재함; etc/release의 마이그레이션 지시문이 릴리스를 게이트함; 풀 리퀘스트 검사 없음 (2026-10-21; 2026-09-25에 0.68.0까지의 노트)
++   criterion  etc/migration.md가 존재함; 릴리스(etc/release의 마이그레이션 지시문)가 etc/migration/<version>.md 없이는 태그를 거부함; CI 검사가 릴리스되지 않은 etc/migration/<version>.md를 건드리지 않고 lib/**/src를 바꾸는 모든 풀 리퀘스트를 실패시킴
+
+@ 0 2 0 174e5970ec87b6671ec8b4594cff11a1
++   baseline  lib/reliquary (7387줄)와 anthology.lira, degustation.lira, mandible.lira, xenophile.lira 및 그 테스트 (2026-09-25)
++   criterion  lib/reliquary가 없고, lib/*/src/lira 디렉터리가 남아 있지 않으며, build.mill, etc/, doc/soundness/modules가 reliquary를 언급하지 않음
+
+@ 0 3 0 1ab90a58f440346102cbf922b597507a
++   status done
++   done  #2530 (2026-11-20)
++   baseline  lib/sigillate: Jws, Jwe, Jwk, Jwt와 `http`, `server` 컴포넌트; RFC 7515 §A.1–A.7, RFC 7516 §A.1–A.5, RFC 7517, RFC 7638, RFC 8037에서 벡터를 가져온 테스트 95개; `↯/s.147.1`; doc/soundness/modules/jose.md (2026-11-20)
+
+@ 0 1 0 04b2a086c09d9a4a0bf490e3f6a25ee5
++   baseline  lib/chatelaine: WebAuthn.registration/register와 authentication/authenticate, `none`과 `packed` 증명, `server` 컴포넌트; W3C 명세의 테스트 벡터(§16.2–16.11)의 등록 및 인증 세리머니가 통과하며, 테스트 소스의 소프트웨어 인증기에 대한 스크립트화된 세리머니도 통과함; 브라우저의 가상 인증기는 아직 구동해 보지 않음; `↯/s.148.1`; doc/soundness/modules/webauthn.md (2026-11-20)

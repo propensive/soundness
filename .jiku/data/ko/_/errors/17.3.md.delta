@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 1 0 17222be26c237d9b0d685d44bf67d932
++ # `↯/s.17.3` — 타입에 `flatMap` 메서드가 여러 개 있음
+
+@ 0 2 0 1f7e9519267c3cd30dca3b05dc014378
++ Mercator의 `monad` 매크로에서 대상 타입에 `flatMap` 오버로드가 둘
++ 이상 있을 때 컴파일 타임에 발생합니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 1 0 140ee65cbcef038b0270bb5dc7a581a0
++ `flatMap` 오버로드가 여러 개 있으면 파생 목적상 모호합니다.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## 메시지 예시
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 1a8da2143086402906e00d6176c3fb0c
+
+% 1 1 0 04c6fa1e32379b73099fb9cf82c92a0f
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## 해결 방법
+
+@ 0 1 0 08318d39875630370c0e182c5cdb480a
++ 오버로드를 제거하거나 이름을 바꾸거나, `Monad` 인스턴스를 직접 제공하십시오.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 1 0 1cb104d057b8971f1427e232956fe585
++ - 소스: `lib/mercator/src/core/mercator.internal.scala`

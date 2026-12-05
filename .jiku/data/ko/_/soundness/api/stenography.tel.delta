@@ -1,0 +1,644 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 14e21a8867c6e7a21db4bf55b994e582
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1447a95b76b921dd031f266e0fadad65
++ info   사용자가 쓸 소스 텍스트로 렌더링한 Scala 타입, 스코프의 임포트에 맞추어 축약됨
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 9 0 1300579f39ef6b100ce93d78d6e63735
++     _Stenography_는 Scala 타입을, 프로그래머가 코드의 특정 지점에서 그 타입에 대해 썼을
++     텍스트로 바꿉니다: `Int | String & Double`, `Addable by Int to Double`,
++     `(e: Enumeration) => e.Value`, `Text^{alpha}`. 컴파일러 자체의 타입 렌더링은 완전히
++     정규화되고, 별칭이 풀려 있으며, 인코딩으로 가득합니다(`scala.collection.immutable.List`,
++     `Addable { type Operand = Int; type Result = Double }`, `ImpureFunction1`). 이는 오류
++     메시지, 생성된 소스 파일, 완성 후보, 진단에 넣기에는 맞지 않습니다. Stenography는
++     타입을 소스 형태로 되돌려 쓰며, 각 이름은 스코프의 임포트가 요구하는 만큼만 한정하고,
++     언어가 제공하는 중위 표기법과 화살표 표기법을 선호합니다.
+
+@ 0 2 0 0b95176a0979e6ba007ba998f33ed679
++     가장 간단한 사용법은 `Syntax.name` 매크로로, 호출된 지점의 임포트에 맞추어 타입을
++     렌더링합니다:
+
+% 0 1 0 0797c6bf77c3030003eb6d7db95ad910
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 1148cd3617ded5031ba322678eba732a
+
+% 0 1 0 1687b3d9b19bc18e0f12bc63f6982c15
+
+% 0 1 0 0bb0505edb40618d0f88611f6df648d0
+
+% 0 1 0 082c09bc7b2014fd0bd8e91364bd8736
+
+% 0 1 0 1a33ee6b4a3bba2500aa229743c7c755
+
+@ 0 9 0 1c81e8f679911e3a06155026f38b6c1a
++     렌더링은 두 단계로 일어나므로, 두 번째 단계를 여러 스코프에 대해 반복할 수 있습니다.
++     먼저 `Syntax(repr)`가 컴파일러의 `TypeRepr`을 타입에만 의존하는 `Syntax` 트리로
++     변환합니다. 그 안의 각 이름 있는 개체는 `Designator`로,
++     `scala.collection.immutable.List` 같은 항 선택과 타입 선택의 경로입니다. 다음으로
++     `Syntax#text`가 트리를 `Imports`에 맞추어 텍스트로 씁니다. 그 임포트 정보는 어떤 스코프가
++     임포트되었는지(그래서 그 멤버들은 한정 없이 쓰임), 어떤 타입이 `export`를 통해 말단
++     이름으로 닿을 수 있는지, 어떤 중위 타입 별칭을 쓸 수 있는지, 그리고 순수 함수가
++     활성화되어 있는지(그래서 애너테이션 없는 함수 타입을 어느 화살표, `->`와 `=>` 중
++     무엇으로 쓸지)를 말합니다. 같은 트리를 `Imports.empty` 아래에서 쓰면 완전히
++     한정되며, `Syntax#qualified`가 그 줄임 형태입니다.
+
+@ 0 7 0 02899eb9619e783a0c928094e88e9d8b
++     이 라이브러리는 Scala 3의 타입 문법 전체를 다룹니다: 괄호를 최소로 쓴 유니언과 교차,
++     적용 타입, 프로젝션 타입, 세분화 타입, 구조적 타입, 이름 있는 튜플과 이름 없는 튜플,
++     함수 타입, 컨텍스트 함수 타입, 의존 함수 타입, 다형 함수 타입, 타입 람다, 매치 타입,
++     이름에 의한 호출 타입, 싱글턴 타입과 상수 타입, 경계가 있는 와일드카드, `into` 타입,
++     (`Bindings`가 바인더에 이름을 붙이는) 재귀 타입, 스콜렘, 그리고 케이퍼빌리티의 모든
++     세분화(`*`, `.rd`, `.only[…]`, `.except[…]`)를 갖춘 캡처 집합입니다.
+
+@ 0 6 0 16ecec08337f58c507902df1286cde62
++     `TypeRepr`은 `Quotes`가 있는 곳에만 존재하므로 `Syntax` 트리는 매크로 안에서
++     만들어집니다. 그런 다음 매크로 밖으로 가지고 나가거나, 여러 스코프에서 쓰거나, 평범한
++     열거형으로 살펴볼 수 있습니다. 오류를 타입의 관점에서 설명하는 라이브러리들(frontier의
++     빠진 given 진단, spectacular의 `Showable` 대체, hyperbole의 트리 뷰어)은 자신의
++     매크로에서 `stenography.internal.name`을 호출하며, 매크로 밖에서 타입을 렌더링하는
++     REPL은 `Imports.resolve`로 `Imports`를 만듭니다.
+
+@ 0 4 0 0f466604e65acc7f11821cc059e9dcd2
++     이 라이브러리는 단일 소스 집합 `stenography.core`로, Scala 컴파일러 자체
++     (`dotty.tools.dotc`)에 의존하므로 매크로와 컴파일러와 함께 실행되는 도구에서만 쓸 수
++     있습니다. `Bindings`, `Designator`, `Imports`, `Syntax`는 `soundness` 우산 패키지로
++     내보내집니다.
+
+% 0 1 0 1cfa1a2310d59d131831e179d184934b
+
+% 0 1 0 0c88889fc7d11e111f531a8adece9aee
+
+% 0 1 0 120a19e4b9a9f0a21f91ffa2cca36d1e
+
+% 0 1 0 0baef3a6c8c706b9171aa3cf9ebba10c
+
+@ 0 1 0 1400eb3874d362891c9948d508f5b6f0
++ entry .Syntax   소스 형태의 트리로 나타낸 Scala 타입, `Imports`에 맞추어 텍스트로 쓰임
+
+% 1 1 0 1cea33b59e91a09d00030d78284f61d3
+
+@ 0 6 0 1dd07cc2965744b413728e633ff51b6c
++       `Syntax`는 타입의 소스 형태로, 케이스가 Scala 타입 문법의 모양들인 열거형입니다.
++       매크로 안에서 `Syntax(repr)`로 컴파일러의 `TypeRepr`로부터 만들어지며, 타입에만
++       의존합니다. `#text`는 이를 `Imports`에 맞추어 쓰는데, 그 임포트 정보가 각 이름을 얼마나
++       한정할지, 어떤 중위 별칭을 쓸지, 어떤 함수 화살표를 쓸지 결정합니다. 매크로
++       `Syntax.name[T]`는 호출된 곳의 임포트에 맞추어 두 단계를 한 번에 수행합니다.
+
+% 2 1 0 1412ac0252058b001636e61c5106cfd4
+
+% 3 1 0 1b39f33a83629c3f029531d9e46169c8
+
+% 0 1 0 089c8ba99d3b004e183c06aed6229d95
+
+% 0 1 0 0ecb0695eabe1c6a1958cbd63f6a00a8
+
+% 0 1 0 19b0d86582df3a801208d9f1230a8076
+
+% 0 1 0 0d4a828c1194bfdb1b444f12709ba13a
+
+% 1 1 0 179364db19e11836006927d6e7a93a13
+
+@ 0 2 0 000c0c9d0f7f6e9e09281bba568ea979
++       트리는 손으로 만들 수도 있으며, 매크로 밖의 코드가 이름으로만 알려진 타입을 쓰는
++       방법이 이것입니다:
+
+% 2 1 0 0f0cd60e399d70e91d3ea857d8c7da70
+
+% 3 1 0 030ae3249bab2d0403c57af8546b71fc
+
+% 5 1 0 098782f3f390dd310fcfdd24672b3871
+
+% 0 1 0 127d84e02523cad916fe396f8a3b095e
+
+% 0 1 0 161acb50fcc5324e1f7e9b753a8b7090
+
+% 0 1 0 1a02613fcef71a1a036280a10b8de8c9
+
+% 1 1 0 0e2f88e9650d0e7a0d1705fc5108cdbd
+
+@ 0 1 0 18de972073b0b30d0648b9e64ed1368e
++       같은 트리는 그 스코프가 더 많이 임포트될수록 더 축약됩니다:
+
+% 2 1 0 0507785a76d733af0d6af8323587d18c
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 0819cf0e426907b71a480e20527d3bd4
++         label 아무것도 임포트하지 않음: 모든 이름이 완전히 한정됨
+
+% 1 1 0 08838cfb32d91b0c11a9671a1b7999d5
+
+% 2 1 0 0e399d7cde3529dc12858604d9543844
+
+% 0 1 0 139075daa21cb9c203cac9a96fc719f5
+
+% 0 1 0 0bd79b32e6a0be4b0dfaf1667643735f
+
+% 1 1 0 0633fbcac5f22dc107377e8bb1ec97ee
+
+@ 0 1 0 1473fe2345915cee14f4f8c58f17a803
++         label 소스에서 언제나 그렇듯 `scala` 패키지를 임포트함
+
+% 1 1 0 0ad86d9418ac983c0dd30d510df4bc49
+
+% 2 1 0 1e676385d3ceb1c40bd4913fb6c27faf
+
+% 3 1 0 1ad827e55ee0c7cc18a45858c4162244
+
+% 0 1 0 00fd9abfd657f31207c485e8028c9921
+
+% 0 1 0 012909aac739213118fee808e10d9d8f
+
+% 1 1 0 188c222fd7471fc804feff1ffbb61881
+
+@ 0 1 0 186777d1d5ac3643068e5ba114ad5a81
++         label `anticipation`도 임포트함: `Text`가 접두사를 잃음
+
+% 1 1 0 1f0d8a6242c3b67e0ccc808dbc4861ff
+
+% 2 1 0 1d6b040b34be9ca611120bf1514d1858
+
+% 3 1 0 13f28ad23f3fd7c505f787fb5f5c8193
+
+% 4 1 0 00b18298e9d23a4e022421e9ec69e098
+
+% 0 1 0 112d48f4f19f7f3a07fe164977d24576
+
+% 1 1 0 1f32b7480fb8a0a80af16c3190eb868a
+
+% 0 1 0 05b6a15d1e793f36154a31e300191648
+
+% 1 1 0 0d3312db0e1f5dcb1c854c3ff0ae4865
+
+@ 0 1 0 18eff3eaa478e5131e5d221054318ee4
++         label `scala.collection.immutable`을 임포트함: 사용자가 쓸 법한 타입
+
+% 1 1 0 1d0845b4c56c192804274987fe5b8afd
+
+% 2 1 0 15d52d71b927bb780b715d3ad207192d
+
+% 3 1 0 0f22fe4ddec1232f006bcdcd583fe2b5
+
+% 4 1 0 0a47a6a7a92affeb05cb5475b84dcc44
+
+% 0 1 0 028ac6950383d03109fde4d64e1ff819
+
+% 0 1 0 099edc09fb47b2ec0ac036cd98188a38
+
+% 0 1 0 178c776c95dc90111c169b65293a9bca
+
+% 0 1 0 09b2733af996417615859ba144e2a9ba
+
+% 1 1 0 0daf58a8b515e39e11d818978090b24d
+
+% 0 1 0 15bbc002e0d3830915c52c7b82d0fde4
+
+% 1 1 0 181a77936f06c76c07bb998cd8942752
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 1 0 06482bc69e0a141315c42611719a975e
++       열거형의 케이스들로, 각각 트리의 노드입니다:
+
+@ 0 32 0 0e896c5e92a41d301df4523e08f29ddc
++       - `Simple(designator)`는 이름 있는 타입으로 `designator.text`로 쓰이고,
++         `Value(designator)`는 안정적인 경로의 싱글턴 타입으로 `.type`과 함께 쓰입니다.
++       - `Symbolic(text)`와 `Primitive(text)`는 그대로 쓰이는 텍스트입니다: 타입 매개변수,
++         캡처 루트, `?`, `42L`이나 `"hello"` 같은 상수 타입.
++       - `Application(left, elements, infix)`는 적용 타입 `List[Int]`입니다. `infix`가
++         설정되어 있고(타입 생성자가 `infix`로 선언됨) 그 이름에 한정 없이 닿을 수 있으면
++         대신 `A op B`로 씁니다.
++       - `Infix(left, middle, right)`는 이항 연산자 타입입니다: `|`, `&`, `is`, `<:`, `>:`,
++         타입 매개변수와 본문 사이의 `=>`와 `=>>`, 그리고 모든 중위 별칭.
++       - `Prefix(middle, right)`와 `Suffix(left, suffix)`: `into T`, 이름에 의한 호출 타입
++         `=> T`와 `-> T`, `case P => R`, 반복 `T *`, 유연한 `T?`, 도달 케이퍼빌리티 `c*`,
++         읽기 전용 `c.rd`.
++       - `Projection(base, text)`는 타입 프로젝션 `A#B`로, 세분화되거나 중위인 기반은
++         괄호로 감쌉니다. `Selection(left, right)`는 경로 선택 `a.B`입니다.
++       - `Structural(syntax, types, terms)`는 세분화 `Play { type A = X; def f: Y }`로, 그
++         별칭 멤버는 대신 중위 별칭으로 쓸 수 있습니다: `Play { type Form = Json }`을
++         `Play in Json`으로. 타입에 경계만 두는 멤버 `type A <: X`는 `Declaration`으로
++         남으며 결코 별칭으로 쓰이지 않습니다.
++       - `Named(isUsing, name, syntax)`는 이름 있는 매개변수나 이름 있는 튜플 요소
++         `x: Int`, 또는 `using x: Int`입니다.
++       - `Sequence(style, syntaxes)`는 `(`, `[` 또는 `{` 괄호 안의 쉼표로 구분된
++         목록입니다: 튜플, 타입 매개변수, 캡처 집합.
++       - `Declaration(method, syntaxes, result)`는 `Syntax.signature`가 만드는 멤버의
++         시그니처 `(x: Int): String`입니다.
++       - `Compound(syntaxes)`는 차례로 이어 쓰는 여러 트리입니다.
++       - `Match(scrutinee, cases)`는 매치 타입으로, 한 줄에
++         `T match { case A => B; case C => D }`로 씁니다.
++       - `Capturing(base, refs)`는 캡처 집합이 있는 타입입니다: `T^{a, b}`, 빈 `refs`에는
++         `T^{}`, 전체 집합인 `Unset`에는 `T^`.
++       - `Function(parameters, contextual, impure, refs, result)`는 함수 타입으로, 그
++         화살표는 컨텍스트 함수인지(`?=>`), 비순수한지(`->`가 아니라 `=>`), 그리고 캡처
++         집합(`->{a}`)을 기록합니다.
+
+@ 0 2 0 005a18451eb6610511caeac328057993
++       케이스들은 평범한 열거형 케이스이므로, delicious가 렌더링된 진단의 자리표시자를
++       치환할 때 하듯 트리를 매칭하고, 다시 쓰고, 다시 만들 수 있습니다.
+
+% 1 1 0 15a086eb44eed6280326b9b636d07031
+
+% 1 1 0 06572ad00e7222ae13e1d3ba157fec9f
+
+% 0 1 0 17d386c15d4a320a02489d2ac1a5f889
+
+@ 0 11 0 1575b55dcdd8937d14bfeb1d32881f24
++   entry .name   `Syntax.name[T]`: 호출된 곳의 임포트에 맞추어 소스 텍스트로 렌더링한 타입
++       타입 `T`를(종류에 상관없으므로 타입 생성자나 타입 람다도 줄 수 있음) 호출 지점에서
++       사용자가 썼을 텍스트로 렌더링하는 매크로입니다. 렌더링의 기준이 되는 임포트는
++       `scala`와 `scala.Predef`, 호출 시점에 스코프에 있는 모든 임포트(REPL이 앞선 줄들에서
++       쌓아 온 것 포함), 그리고 감싸는 컴파일 단위의 패키지와 그 최상위 임포트입니다. 그
++       스코프들 안에서 `export` 별칭의 대상도 수집하므로 `soundness`를 통해 다시 내보낸
++       타입은 `import soundness.*` 아래에서 말단 이름으로 쓰이며, 타입 멤버 하나를
++       세분화하는 중위 타입 별칭도 수집하므로 `by`가 스코프에 있으면
++       `Addable { type Operand = Int }`는 `Addable by Int`로 쓰입니다. 애너테이션 없는 함수
++       타입은 호출 지점에서 순수 함수가 활성화되어 있으면 `->`로, 그렇지 않으면 `=>`로
++       쓰입니다.
+
+% 2 1 0 154014bc00f9524f1c52e8534443356d
+
+% 3 1 0 176a0d5526cf9a011f9d0f707a706f7f
+
+% 0 1 0 0bb37d658f84dca915554b803dc6a7cb
+
+% 0 1 0 08321e15dd62435909c5b13ad6d8da46
+
+% 0 1 0 12f8c6032d99171116ee6c29617584b6
+
+% 0 1 0 1f9fc7e17e14c9101327ccd0c51ddada
+
+% 0 1 0 1a4056dfa3d3038f061c1595d012b195
+
+% 1 1 0 0d528995eba1c2d705461fecf14d2616
+
+@ 0 12 0 05e3d8c59beebb1f193af59635909adf
++       결과는 코드가 컴파일되는 동안 계산된 리터럴 `Text`입니다. 한 번의 컴파일 실행 안에서
++       이미 렌더링한 타입의 트리와 탐색한 스코프의 요약은 캐시되므로, 큰 스코프에 맞추어
++       많은 타입을 렌더링하는 비용은 한 번만 치릅니다.
++   entry .apply   `Syntax(repr)`: 매크로 안에서 컴파일러 타입을 `Syntax` 트리로 변환한 것
++       스코프에 `Quotes`와 `Bindings`가 있는 상태에서(기본값은 새 `Bindings()`)
++       `quotes.reflect.TypeRepr`을 받아 그 트리를 반환합니다. 트리는 어디에 쓰일지가 아니라
++       타입에만 의존합니다. `#text` 전까지는 어떤 이름도 축약되지 않고, 어떤 중위 별칭도
++       치환되지 않으며, 어떤 화살표도 선택되지 않습니다. 결과는 타입을 키로 하여
++       `Bindings`에 캐시되므로, 한 `Bindings`로 두 번 변환한 트리는 한 번만 만들어집니다.
++       메서드가 인식하지 못하는 모양의 타입은 그 타입 심볼의 참조로 다시 시도하고, 그래도
++       안 되면 `Primitive("<unknown>")`이 되므로 변환은 결코 실패하지 않습니다.
+
+% 2 1 0 15c8cc62ebf3272905eb67e4e26ed4a8
+
+% 3 1 0 097ca85afea2127017b35b72c229a830
+
+% 4 1 0 06b1dea1a06c850e16d7caf875d49ed5
+
+% 5 1 0 1af2142bf08d5f5b16ee84be6aab1048
+
+% 6 1 0 0e6607b5a624f4670ef7f72c0928cad4
+
+% 0 1 0 0f74df59b7862a02004c96137f1a6096
+
+% 0 1 0 103c7298589449d91259ffe356e1da39
+
+% 1 1 0 0084c92faaf9e946167101b17569e7ac
+
+@ 0 53 0 17eb79cd2798320a15b8b0a98f49d6a1
++       스콜렘, 즉 의존 메서드의 불안정한 인자에 대한 컴파일러의 `?1`은 그것이 나타내는
++       타입으로 쓰이며, 스콜렘에서 선택한 타입 멤버는 그 타입이 멤버를 별칭으로 정의하면
++       멤버의 별칭으로, 경계만 둔다면 그 타입 위의 프로젝션으로 쓰입니다.
++   entry .term   매크로 안에서 항 참조의 `Designator`
++       `quotes.reflect.TermRef`를 `Syntax(…)`로 변환하고, 그것이 되는 `Value`의 지정자,
++       이를테면 임포트에서 이름이 불린 패키지나 객체의 지정자를 반환합니다. 참조가
++       `Value`로 변환되지 않으면 패닉합니다.
++   entry .signature   멤버의 선언된 타입을 `Syntax.Declaration`으로, 멤버의 시그니처를 쓰기 위해
++       스코프에 `Quotes`와 `Bindings`가 있는 상태에서 멤버의 이름과 그 정보를
++       `TypeRepr`로 받습니다. 메서드 타입은 매개변수 목록과 결과 `(x: Int): String`이 되고,
++       매개변수 없는 멤버나 이름에 의한 호출 멤버는 결과만 `: Int`가 되며, 경계가 있는
++       타입 멤버는 그 경계 `? <: Int`가 되고, 타입 람다는 그 타입 매개변수와 본문이
++       됩니다. 결과의 `method` 플래그는 그것이 항 멤버(`def`)인지 타입 멤버(`type`)인지를
++       말합니다.
++   entry .clause   소스 텍스트로 쓴 매개변수 절: `(x: Int, y: Text)`, `(using Play)` 또는 `[T <: U: Bound]`
++       `quotes.reflect.ParamClause` 하나를 렌더링합니다. 항 절에서는 각 매개변수를 이름과
++       타입으로 쓰며, 그렇게 선언되었으면 `inline`을 붙이고, `showUsing`이 설정되어 있으면
++       컨텍스트 매개변수 앞에 `using`을 붙입니다. 익명 컨텍스트 매개변수는 타입만으로
++       쓰고, 이름 없는 것이 하나뿐이면 괄호 없이 씁니다. 컨텍스트 바운드를 디슈거링한
++       `evidence$…`라는 이름의 매개변수는 대신 타입 매개변수의 바운드로 쓰이므로
++       생략합니다. 타입 절에서는 각 매개변수를 그 경계와 함께, 그리고 `.contextBounds`가
++       만드는 맵인 `context`에서 그 이름에 주어진 컨텍스트 바운드와 함께 씁니다.
++   entry .contextBounds   `evidence$` 매개변수에서 되살린 메서드의 컨텍스트 바운드
++       메서드의 매개변수 절들을 받아, 각 타입 매개변수의 이름에서 그것이 선언된 바운드로
++       가는 맵을 반환합니다. `T is Showable`이나 `Showable[T]`는 `T`에 대한 바운드
++       `Showable`이 되며, 한 매개변수에 대한 여러 바운드는 `{A, B}` 시퀀스가 됩니다.
++       `.clause`가 `evidence$1` 매개변수 대신 `[T: Showable]`을 쓰는 데 필요한 것이
++       이것입니다.
++   entry .typeBounds   경계가 붙은 타입, `T <: U`, `T >: L` 또는 둘 다, 자명한 것은 생략함
++       경계가 붙는 이름의 `Syntax`와 그 하한 및 상한을 받습니다. `Nothing` 하한과 `Any`
++       상한은 생략하고, 같은 경계는 그것이 고정하는 타입으로 쓰며, 컴파일러가 경계
++       `>: CapSet <: CapSet^`로 인코딩하는 캡처 집합 매개변수는 선언된 대로 `cap^`로,
++       자명하지 않은 경계만 붙여 씁니다: `cap^ >: {alpha}`.
++   entry .symbolic   이름을 `Syntax.Symbolic`으로, 컴파일러가 합성한 이름의 `_$` 접두사 없이
++       컴파일러에서 읽은 타입 매개변수나 그 밖의 맨 이름을 위한 것으로, `_$1` 같은 합성된
++       형태가 그대로 사용자에게 닿아서는 안 되는 경우에 씁니다.
++   entry .Space   공백 하나에 대한 `Syntax.Symbolic`, 토큰 시퀀스를 조립하기 위한 것
++   entry .Colon   이름과 그 타입 사이에 오는 `: `에 대한 `Syntax.Symbolic`
++   entry .Comma   목록의 요소 사이에 오는 `, `에 대한 `Syntax.Symbolic`
++   entry .Open   매개변수 목록이나 튜플을 여는 `(`에 대한 `Syntax.Symbolic`
++   entry .Close   매개변수 목록이나 튜플을 닫는 `)`에 대한 `Syntax.Symbolic`
++   entry .OpenType   타입 매개변수 목록이나 인자 목록을 여는 `[`에 대한 `Syntax.Symbolic`
++   entry .CloseType   타입 매개변수 목록이나 인자 목록을 닫는 `]`에 대한 `Syntax.Symbolic`
++   entry .Plus   공변성 마커 `+`에 대한 `Syntax.Symbolic`
++   entry .Minus   반공변성 마커 `-`에 대한 `Syntax.Symbolic`
++   entry #text   `Imports`가 지시하는 대로 한정하고 축약하여 소스 텍스트로 쓴 트리
++       스코프에 `Imports`가 필요합니다. 각 `Designator`는 `Designator#text`가 쓰는 대로
++       쓰이며, 그것이나 그 소유자가 임포트되어 있으면 한정 없이 쓰입니다. 중위 타입
++       생성자는 그 이름에 한정 없이 닿을 수 있으면 `A op B`로 쓰이고, `Imports#aliases`의
++       중위 별칭이 세분화하는 세분화 멤버는 그 별칭으로 쓰이며, 캡처 집합이 없는 함수
++       타입은 `Imports#pureFuns`가 설정되어 있으면 `->`로, 그렇지 않으면 `=>`로 쓰이고,
++       순수한 이름에 의한 호출 타입도 마찬가지입니다.
+
+@ 0 6 0 1baf1837426a41ed1d9b79f1f9bc3aef
++       괄호는 `#precedence`에 따라 우선순위가 요구하는 곳에만 추가됩니다. `|`가 가장 느슨하게
++       결합하고, 그다음이 `&`, 그다음이 화살표입니다. 함수 타입은 오른쪽으로 결합하므로,
++       화살표 왼쪽의 함수 타입은 괄호로 감싸고 오른쪽의 것은 감싸지 않습니다. `is`와 `by`
++       같은 알파벳 중위 연산자는 가장 낮은 점수를 받으므로, 매개변수가 그런 타입인 함수
++       타입은 Scala가 엄밀히는 필요로 하지 않는 괄호와 함께
++       `(Addable by Int) => String`으로 쓰입니다.
+
+% 2 1 0 0ea813c0acf48f0f10b1e9562e353e3c
+
+% 3 1 0 15be5ee0b7d50f6607f84b381fb90188
+
+% 0 1 0 0a65363eb26896221944a57fca260c03
+
+% 0 1 0 0418f429eaba032b08538656e06753c3
+
+% 0 1 0 08004fd0c2f24c060faa2d96fb58832c
+
+% 0 1 0 079f451888d40a8f0e2fad9a47197195
+
+% 1 1 0 0cc6c905b6ce412e1b6bb0e6bf450674
+
+% 0 1 0 1ecb8b5aec035adc013c1c12903b6259
+
+% 0 1 0 11aac173b07289ea1f2e09f36000d83c
+
+% 1 1 0 10da702b471cccc70fbc194be8f04554
+
+@ 0 10 0 1acbbe2118c3e4721ef9ac0a8e62a8ba
++   entry #qualified   완전히 한정하여 쓴 트리: `Imports.empty`에 맞춘 `#text`
++       모든 이름을 전체 경로와 함께 쓰고, 중위 별칭은 쓰지 않으며, 순수 함수를 가정하므로
++       `->`와 `=>`는 구별된 채로 남습니다. 읽는 사람의 임포트를 알 수 없는 로그, 캐시 키,
++       비교를 위한 형태입니다.
++   entry #precedence   노드가 결합하는 강도, 0(가장 느슨함)부터 10까지, `#text`가 괄호를 넣을 곳을 결정함
++       이름 있는 타입, 적용, 시퀀스, 그 밖의 원자는 10이고, 프로젝션이나 캡처하는 타입은
++       9입니다. 중위 연산자 타입은 Scala의 연산자처럼 연산자의 첫 문자에 따라 점수가
++       매겨지며(`|` 1, `^` 2, `&` 3, `=`와 `!` 4, `<`와 `>` 5, `:` 6, `+`와 `-` 7, `*`,
++       `/`, `%` 8, 글자 0), 함수 타입은 4이고, 세분화, 접두, 접미, 이름 있는 노드는 0이므로
++       감싸이는 곳 어디서나 괄호로 둘러싸입니다.
+
+@ 0 1 0 0de7ef02bb5713900d89d8e9df9dc7df
++ entry .Designator   `scala.collection.immutable.List`처럼 이름 있는 타입이나 항에 이르는 경로, 선택의 트리로
+
+% 1 1 0 00f50c614ea8c2021d30c5cb2cee496e
+
+@ 0 5 0 159f1c1ccf1a6fab185c37425f6097e2
++       `Designator`는 타입이나 항을, 최상위 이름에서 그곳까지 이르는 선택의 경로로
++       명명합니다. 첫 구간은 `Top(name)`, 부모에서 선택한 항은 `Term(parent, name)`,
++       부모에서 선택한 타입은 `Type(parent, name)`입니다. `Syntax.Simple`이나
++       `Syntax.Value`가 하나를 담으며, `#text`는 이를 `Imports`에 맞추어 쓰면서 임포트가
++       불필요하게 만드는 만큼 경로를 생략합니다.
+
+% 2 1 0 19876269adb392221d912a2689e123c6
+
+% 3 1 0 00674bb27b1ad0150d180b3fcbe58498
+
+% 5 1 0 1b79724abdae8fe210b22eaf3b6b110d
+
+% 0 1 0 14926348caf5dfeb1ec2511ee6fc9ff2
+
+% 0 1 0 1d09e66e4f5ef5f812e81595f083cce9
+
+% 0 1 0 1ce44134b65051d911b73b6661f74cce
+
+% 0 1 0 158263d2e3f160d30392834c6d637b73
+
+% 0 1 0 0e2d6d92cb52198b1e736193be9e0d81
+
+% 1 1 0 09ec5bf824dd31e00478ade30352ec48
+
+@ 0 4 0 02d860a12df47c421be2ed20cae358f8
++       `Designator(text)`가 읽는 텍스트 형태에서, `.`이 뒤따르는 구간은 항이고 `#`이
++       뒤따르는 구간은 타입이며, 이는 Scala가 프로젝션 `List#Value`를 쓰는 방식과 같습니다.
++       마지막 구간은 언제나 항이므로, 타입은 부모로부터 `.member`로 만듭니다. `#text`도
++       같은 구분자를 씁니다.
+
+@ 0 6 0 0ca5f75b1d9267ec0789e9683cb8773a
++       `.top`, `.term`, `.member`, `.apply`, `#child`, `#companionObject`,
++       `#companionType`으로 만든 모든 지정자는 인터닝되므로, 그렇게 만든 같은 지정자들은
++       같은 인스턴스이며 먼저 참조로 비교됩니다. 동등성은 여전히 구조적이어서, case
++       생성자로 만든 지정자도 인터닝된 지정자와 같습니다. 해시는 한 번만 계산됩니다. 인턴
++       테이블은 항목을 약하게 참조하므로 어떤 지정자도 살려 두지 않습니다.
+
+% 1 1 0 0c52b8390278fddd195826f380d32644
+
+% 1 1 0 1ec21088465b883101b06845762386a3
+
+@ 0 28 0 0b11e774a20880b209e4879133aad8b2
++   entry .apply   `Designator(text)`: 점과 `#`으로 구분된 텍스트 형태를 파싱한 지정자
++       첫 번째 마디는 `Top`이 되고, 뒤에 `.`가 오는 마디는 `Term`, 뒤에 `#`가 오는 마디는
++       `Type`이 되며, 마지막 마디는 `Term`입니다. `Designator(t"scala")`는 `Imports`가
++       임포트된 스코프를 지칭할 때처럼 `scala` 패키지의 지정자입니다.
++   entry .top   인터닝된 최상위 지정자 `Top(name)`
++   entry .term   부모 지정자에서 선택한 텀 `Term(parent, name)`. 인터닝됨
++   entry .member   부모 지정자에서 선택한 타입 `Type(parent, name)`. 인터닝됨
++       `Designator(text)`는 마지막 마디를 텀으로 만들므로, `scala.collection.immutable`
++       패키지 안의 `List` 같은 타입의 지정자는 이 방법으로 만듭니다.
++   entry #name   경로의 마지막 마디: `scala.collection.immutable.List`라면 `List`
++   entry #parent   이 지정자를 선택한 부모 지정자. `Top`이면 `Unset`
++   entry #child   이 지정자에서 선택한 지정자: `isType`이면 타입, 아니면 텀
++   entry #companionObject   타입 지정자와 이름이 같은 텀. 타입이 아니면 지정자 자신
++   entry #companionType   텀 지정자와 이름이 같은 타입. 텀이 아니면 지정자 자신
++   entry #qualified   텍스트로 된 전체 경로 `scala.collection.immutable.List`: `Imports.empty`에 대한 `#text`
++   entry #text   `Imports`가 허용하는 가장 짧은 형태의 경로
++       스코프에 `Imports`가 필요합니다. `Imports#direct`가 지정자를 담고 있거나(`export`를
++       통해 닿을 수 있는 경우) 부모가 임포트되어 있으면 지정자를 이름만으로 씁니다.
++       그렇지 않으면 부모를 재귀적으로 쓰고, 부모가 타입이면 `#`, 텀이면 `.`를 붙인 뒤
++       이름을 씁니다. 따라서 `scala`가 임포트되어 있으면 `scala.collection.immutable.List`는
++       `collection.immutable.List`로 쓰입니다.
++   entry #symbol   이 지정자의 부모와 이름 사이의 구분자
++       부모가 타입이면 `typeSymbol`(기본값 `#`), 텀이나 `Top`이면 `termSymbol`(기본값
++       `.`)이며, 부모가 없는 `Top` 자신에 대해서는 빈 텍스트입니다.
++   entry #render   타입 뒤에 `⌗`를 쓴 전체 경로. `#`가 잘못 읽힐 수 있는 곳에서 표시하기 위한 것
++       `#qualified`와 같지만, 타입에서 멤버를 선택하는 부분을 `#` 대신 `⌗`로 씁니다. Scala
++       프로젝션이나 URL 프래그먼트와 혼동되어서는 안 되는 렌더링을 위한 것입니다.
+
+@ 0 1 0 131d5c2ea608339b021f591c0d6af00b
++ entry .Imports   타입이 쓰이는 곳에서 스코프에 있는 이름들: 임포트된 스코프, export, 중위 별칭, 화살표
+
+% 1 1 0 04b42165cfd1429604d211314904053e
+
+@ 0 2 0 128dcbff2c68ed6e12650134d1d98680
++       `Imports`는 `Syntax#text`와 `Designator#text`가 소스 코드의 특정 지점에서 타입을
++       어떻게 쓸지 정하기 위해 참조하는 것입니다. 네 필드로 된 case 클래스입니다.
+
+@ 0 11 0 11148fbcef48778608cb9803f3746812
++       - `#designators`: 멤버에 한정 없이 닿을 수 있는 스코프들. 와일드카드로 임포트한
++         패키지와 객체, 그리고 감싸는 패키지의 지정자입니다.
++       - `#direct`: 소유자가 임포트되지 않았어도 말단 이름으로 닿을 수 있는 지정자들.
++         `export` 별칭의 대상이 그렇습니다. `soundness`가 `jacinta.Json`을 내보내므로
++         `import soundness.*` 아래에서 그것은 `Json`으로 쓰입니다.
++       - `#aliases`: 세분화된 타입 멤버의 이름에서 그것을 세분화하는 스코프 안의 중위
++         타입 별칭으로의 맵(`"Form" -> t"in"`). 이것으로 `Play { type Form = Json }`을
++         `Play in Json`으로 쓸 수 있습니다.
++       - `#pureFuns`: 코드를 쓰는 대상에서 순수 함수가 활성화되어 있는지 여부. 캡처 검사가
++         이를 함의합니다. 애너테이션이 없는 함수 타입을 `->`로 쓸지 `=>`로 쓸지를
++         결정합니다.
+
+% 2 1 0 1079131f4b0cdbd40fd289413aa13308
+
+% 3 1 0 0ab1fd7463515e91068dc8fb51cc5093
+
+% 0 1 0 11faadc27e365dfb1b309a2be90583a6
+
+% 0 1 0 1a39e656c46c15e11d5849f2b7dbdad2
+
+% 0 1 0 14e441ece2a8d085144554448e1e2cd4
+
+% 0 1 0 18e1598559df8d82015055ed06820bb5
+
+% 1 1 0 00916fd94c3f2d910bdeddfa8497f059
+
+% 0 1 0 187de40e5817f10f1a697d8b17b4dad6
+
+% 0 1 0 048189146b6724221c07432fa82c45ef
+
+% 1 1 0 16df7ae0cd2912c5174ccd88a363370b
+
+@ 0 7 0 00ac6ddc02cfee1c18fe231fb6fa7430
++       매크로 안에서는 `Syntax.name`과 `stenography.internal.name`이 호출 지점의
++       `Imports`를 직접 만듭니다. 매크로 바깥에서 타입을 렌더링하는 코드(세션의 임포트에
++       맞춰 진단 메시지를 줄여 쓰는 REPL, 문서화 도구)는 직접 만들어야 하며, 생성자가
++       아니라 `.resolve`로 만들어야 합니다. 그래야만 각 임포트된 스코프의 export와 중위
++       별칭이 포함되기 때문입니다. 필드들은 컴파일러 코드와 공유되므로 표준 라이브러리의
++       `Set`과 `Map`이며, `scala.collection.immutable.Set`으로 씁니다.
+
+% 1 1 0 13cb9f88fd3b7cbe16e38c3078ad84c1
+
+% 1 1 0 18664b639d2682d50ad5e0fc700b14c0
+
+@ 0 37 0 117df9373a1783b41507bddaed0adb6b
++   entry .empty   스코프, export, 별칭이 없고 순수 함수가 활성화된 것: 모든 것이 완전히 한정됨
++       `Syntax#qualified`와 `Designator#qualified`가 기준으로 삼는 `Imports`입니다.
++   entry .resolve   임포트된 스코프들에 각 스코프의 export와 중위 별칭을 더한 `Imports`
++       `Imports.resolve(designators, direct)`는 `Imports(designators, direct)`에서 `direct`를
++       `designators` 각각의 `.exports`로 확장하고, `aliases`를 각각의 `.infixAliases`로
++       채운 것입니다. 그래서 `soundness` 같은 와일드카드 임포트된 프렐류드를 통해 닿는
++       타입은 사용자가 쓸 법한 모양으로 렌더링됩니다. 컴파일러의
++       `dotty.tools.dotc.core.Contexts.Context`가 필요하며, 그 컨텍스트에는 인용 캐시가
++       설치되어 있어야 합니다. 매크로의 컨텍스트는 그렇고, `delicious.Reifier`는 독립
++       컨텍스트에 그것을 설치합니다. 두 스코프가 같은 멤버에 대한 중위 별칭을 제공하면
++       이름순으로 첫 번째 별칭을 고르므로, 결과는 스코프의 순서에 좌우되지 않습니다.
++   entry .exports   한 스코프의 `export` 별칭을 통해 말단 이름으로 닿을 수 있는 지정자들
++       `Designator(t"soundness")` 같은 패키지나 객체의 지정자와 컴파일러 `Context`를
++       받아, 그 안에 선언된 모든 export 타입 별칭의 대상과 그 대상의 컴패니언을
++       반환합니다. `import soundness.*` 아래에서는 `Textual`과 `Textual.text`가 모두 한정
++       없이 쓰입니다. 대상의 이름을 바꾸거나, 대상을 자신의 타입 매개변수에 순서대로
++       정확히 적용하는 별칭만 해당합니다. 매개변수의 모양을 바꾸는 별칭(튜플 타입,
++       `Some`, `<:<`)은 대상을 이름으로 닿을 수 있게 하지 않습니다. 해석되지 않거나 선언을
++       읽을 수 없는 스코프는 아무것도 기여하지 않습니다. 렌더링은 절대 예외를 던져서는
++       안 되기 때문입니다.
++   entry .infixAliases   한 스코프에 선언되어 각각 타입 멤버 하나를 세분화하는 중위 타입 별칭들
++       스코프의 지정자와 컴파일러 `Context`를 받아, 세분화된 멤버의 이름에서 별칭으로의
++       맵을 반환합니다. `infix type in[refined, form] = refined { type Form =
++       form }`이라면 쌍 `"Form" -> t"in"`입니다. 별칭은 정확히 두 개의 타입 매개변수를
++       받아야 하며, 첫 번째는 세분화의 부모, 두 번째는 멤버의 별칭으로 쓰여야 합니다.
++       다른 중위 별칭은 두 피연산자 형태가 없으므로 건너뜁니다. 스코프 안의 두 별칭이
++       같은 멤버를 세분화하면 이름순으로 첫 번째가 이깁니다. 절대 예외를 던지지 않습니다.
++   entry #designators   멤버가 한정 없이 쓰이는 스코프들
++   entry #direct   `export` 별칭의 대상처럼 말단 이름으로 쓰이는 지정자들
++   entry #aliases   세분화된 각 멤버 이름에 대해 쓸 중위 타입 별칭, `"Form" -> t"in"`처럼
++   entry #pureFuns   타입이 쓰이는 곳에서 순수 함수가 활성화되어 `->`와 `=>`가 구별되는지 여부
++       이것이 설정되어 있으면(기본값이며, 캡처 검사가 켜진 곳이면 어디서나 그렇습니다)
++       캡처 집합이 없는 함수 타입은 `A -> B`로, 순수하지 않은 함수 타입은 `A => B`로
++       쓰입니다. 설정되어 있지 않으면 그때 `A => B`는 애너테이션 없는 `FunctionN`을
++       뜻하므로 모든 함수 화살표를 `=>`로 씁니다.
++   entry #has   지정자가 `#designators`의 임포트된 스코프 중 하나인지 여부
++   entry #hasDirect   지정자가 `#direct`에 있어 말단 이름으로 닿을 수 있는지 여부
+
+@ 0 1 0 19405b1566cdd57b0ed4690247f74fcc
++ entry .Bindings   타입을 변환하는 동안 공유되는, 재귀 타입의 바인더에 붙인 이름들과 트리 캐시
+
+% 1 1 0 016d6dad02bd98f6035533809f0699f2
+
+@ 0 7 0 1a038558e02c45b210bc0a8a3b208f5d
++       `Syntax(repr)`는 `Bindings`를 컨텍스트 매개변수로 받습니다. 이것은 변환되는
++       타입에만 의존하는 두 가지를 담습니다. 각 재귀 타입의 바인더에 붙인 이름(세분화
++       안의 자기 참조를 일관되게 쓰기 위함)과, 이미 만든 트리의 캐시입니다. 트리가 어디에
++       쓰일지에 의존하는 것은 없으므로, `stenography.internal.name`이 하나를 공유하듯
++       컴파일 실행 하나의 모든 변환이 `Bindings` 하나를 공유할 수 있습니다.
++       `Bindings()`는 새것을 만들며, 아무것도 주어지지 않으면 이것이 기본값입니다.
+
+@ 0 2 0 01151e270ecc28c205703cedb2dadc26
++       이름이 공유되므로, 같은 `Bindings`로 앞서 변환한 타입이 같은 후보 이름을 썼다면
++       재귀 타입의 바인더는 `self2`처럼 번호가 붙을 수 있습니다.
+
+% 1 1 0 0d764bf990e449d101eed75ecdfda28e
+
+@ 0 5 0 012064abb0e4c6b008dd6c5509dbcb14
++   entry #nameFor   바인더의 이름: 후보 이름 또는 번호를 붙인 변형. 물을 때마다 같음
++       참조로 비교하는 바인더와, 재귀 타입의 기반 타입에서 첫 글자를 소문자로 바꿔 만든
++       이름 전달 후보를 받습니다. 후보를 처음 요청한 바인더는 그 후보를 그대로 받고,
++       이후의 바인더들은 후보 뒤에 `2`, `3`, …을 붙인 이름을 받습니다. 같은 바인더에 대해
++       다시 물으면 처음 받은 이름을 반환합니다.
+
+@ 0 1 0 1cfb93edc6f80c3d1142fbf203397885
++ entry .internal   매크로 쪽 진입점: 매크로 확장 지점의 임포트에 맞춰 렌더링한 타입
+
+% 1 1 0 0c17b4f2f6250a640115131155887558
+
+@ 0 5 0 1ef7d71237f8ba6c1c0f196787086250
++       `internal.name`은 라이브러리 자신의 매크로가 사용자를 위해 타입을 렌더링할 때
++       호출하는 것입니다. frontier가 누락된 given 진단 메시지에 타입을 쓰는 방법,
++       spectacular의 `Showable`이 보여 줄 수 없는 타입의 이름을 대는 방법, hyperbole이
++       트리에 레이블을 붙이는 방법이 이것입니다. `Syntax.name`이 하는 모든 일을 하지만,
++       타입을 호출 지점의 타입 인자로 받는 대신 기존 매크로 안의 `TypeRepr`나 `Type`으로
++       받습니다.
+
+% 2 1 0 083f6d6cf7a996741352e0bd41121ccf
+
+% 3 1 0 0a51089a434a49770c1224827722f1d7
+
+% 4 1 0 18b1639d6d841f270efc692dc22840db
+
+% 5 1 0 073d8bbc0ed3dd0914d3b489b9389d15
+
+% 6 1 0 06725d3956a69aea0efcbdaeab26629a
+
+% 0 1 0 09dfdaaa771a79d20e9bc403c61159ba
+
+% 1 1 0 019db1a78837e85b13b2f0d2b8561c9b
+
+@ 0 7 0 1a7473f3ecd59ec10e8dfb5dfc19503a
++       임포트는 매크로 확장 지점의 것이며, `Syntax.name`이 모으는 것처럼, 와일드카드로
++       임포트된 모든 스코프와 컴파일 단위 자신의 패키지의 export와 중위 별칭까지 함께
++       모읍니다. 하나의 컴파일 실행 안에서 변환된 트리, 각 스코프의 요약, 스코프 목록별
++       요약의 합집합이 캐시됩니다. 캐시는 컴파일러마다 하나이며, 최신 실행만 담고, 버려진
++       컴파일러를 살려 두지 않도록 소프트 참조로 유지됩니다. 컴파일러 기반 `Quotes`
++       바깥에서는 `name`이 임포트만으로 대체 동작합니다.
+
+% 1 1 0 072bb948a500b3f1018bbe5643439df8
+
+@ 0 4 0 005f789f7c602d2a0d8d1f880bc38d7c
++   entry .name   현재 매크로 확장 지점의 임포트에 맞춰 소스 텍스트로 렌더링한 타입
++       `quotes.reflect.TypeRepr`, 또는 스코프에 `Quotes`가 있을 때의 타입 인자를 받아,
++       확장 지점에서 `Syntax.name`이 만들었을 텍스트를 반환합니다.
++   entry .designator   `Syntax.name`을 뒷받침하는 매크로: 렌더링된 타입을 `Text` 리터럴로 내놓음

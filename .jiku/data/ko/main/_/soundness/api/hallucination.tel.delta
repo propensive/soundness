@@ -1,0 +1,280 @@
+jiku 2 language
+
+@ 0 1 0 00204fbe0542b3d5089e475121b77bec
++ info   불변의 타입이 있는 값으로 나타낸 래스터 이미지: 다섯 가지 형식으로 읽고, 살펴보고, 변환하고, 쓰기
+
+@ 0 7 0 156d20e75e8e7cc6089f97432367616b
++     _Hallucination_은 래스터 이미지(PNG, JPEG, WebP, GIF, BMP)를 `Raster` 값으로 읽고
++     씁니다. 이 값은 너비와 높이를 알고, 각 픽셀을 타입이 있는 색상으로 읽으며, 자신의
++     **형식**을 타입에 지니는 불변의 픽셀 격자입니다. 그래서 `Raster in Png`와
++     `Raster in Jpeg`는 서로 다른 타입이며, 둘 사이의 변환은 메서드 하나, `to[Jpeg]`입니다.
++     JVM의 `BufferedImage`는 가변이고, 자신이 어느 형식에서 왔는지 잊어버리며, 모든 인코딩
++     결정을 플래그로 움직이는 호출에 맡깁니다. `Raster`는 값이며, 지정한 형식이 아닌
++     바이트를 읽으면 null이 아니라 타입이 있는 `Raster.Error`가 됩니다.
+
+@ 0 4 0 1ec6401426790b801efc32b59a09082d
++     읽기는 다른 모든 소스가 제공하는 것과 같은 `read[…]`이며, 형식을 래스터의 형태로
++     지정합니다. 쓰기는 `Raster`의 컴패니언에 있는 `Streamable` given을 통해 래스터를
++     `Data`로 읽는 것입니다. 형식을 모르는 래스터는 스코프의 `Raster.Formats`가 지목하는 형식
++     가운데서 `Raster(data)`가 첫 바이트들로 인식합니다.
+
+@ 0 15 0 02503a5d5abeda5f1a900d70dadc6230
++     - `hallucination.core`: `Raster`, `Raster.Error`, `Raster.Formats`, `Rasterizable`,
++       `Descriptor`, `Canvas`, 그리고 `pixel`과 `repack` 확장. JVM에서는 형식 백엔드들이
++       쓰는 `javax.imageio` 브리지도 담습니다.
++     - `hallucination.bmp`, `hallucination.gif`, `hallucination.jpeg`, `hallucination.png`:
++       각각 코덱 하나이며, 모든 플랫폼에서 컴파일되는 순수 Scala 구현을 가집니다. JVM에서는
++       디코딩과 인코딩이 네이티브 코덱이 더 빠른 `javax.imageio`를 거치며, Scala.js와
++       WASI에서는 순수 코덱이 쓰입니다. 각각 형식의 미디어 타입을 `Raster in Png`에
++       연결하는 `construables` given(`pngConstruable`, …)을 추가합니다.
++     - `hallucination.webp`: 손실 VP8과 무손실 VP8L의 WebP 코덱. 어떤 표준 JRE에도 WebP
++       판독기가 없으므로 모든 플랫폼에서 순수 Scala입니다.
++     - `hallucination.formats`: 다섯 형식 모두의 `Raster.Formats`인 given
++       `allRasterFormats`. `Raster(data)`가 라이브러리가 구현하는 모든 형식을 인식하게
++       하며, 모든 코덱을 링크합니다.
++     - `hallucination.canvas`: aperture의 `Openable` 위에 놓인 `CanvasHandle`,
++       `RasterOpenable`, `canvasOpenable` given.
+
+@ 0 4 0 1121d9001c9cd5c80082088fbd009d46
++       래스터는 `.apply`로 픽셀 함수로부터 만들거나, `data.read[Raster in Png]`로(`.aggregable`을
++       통해) 바이트에서 디코딩하거나, `Raster(data)`로 첫 바이트들에서 인식하며,
++       `raster.to[Png].read[Data]`로(`.streamable`을 통해) 씁니다.
+
+@ 0 9 0 10aaece98cd5fcb70b32734c86e1a4b6
++       `Raster(input)`은 `Streamable by Data`인 모든 `input`(바이트, 파일, 응답 본문)에 대해
++       입력 전체를 읽고, 스코프의 `Raster.Formats`가 지목하는 형식 가운데 첫 바이트들을
++       인식하는 형식으로, 지목된 순서대로 시도하여 디코딩합니다. `Tactic[Raster.Error]`가
++       필요하며, 어떤 후보도 데이터를 인식하지 못하면 형식 없는 `Raster.Error`
++       (`rasterizable`이 `Unset`)를, 인식된 형식의 코덱이 데이터를 거부하면 그 형식 자신의
++       오류를 발생시킵니다. 링크되고 지목된 형식만 인식될 수 있습니다.
++       `import soundness.allRasterFormats`(`hallucination.formats`에서)는 다섯 형식 모두를
++       지목하고, `Raster.Formats(Png(), Jpeg())` given은 후보를 프로그램이 컴파일하는
++       형식으로 좁힙니다.
+
+@ 0 11 0 038f7991c877e27d1e03f243888a406a
++       인식하는 오버로드의 결과는 형식 팬텀이 없는 평범한 `Raster`입니다. 형식은 런타임의
++       사실이므로, 래스터를 쓰기 전에 `to[Png]`로 형식을 부여해야 합니다.
++   entry .streamable   `Raster in <format>`을 그 형식의 바이트로 씀, `raster.read[Data]`로
++       형식 팬텀을 가진 래스터를 `Streamable by Data`로 만드는 given입니다. `Raster in Png`를
++       `Data`로 읽으면 `Png`의 코덱으로 인코딩되고, 같은 래스터를 `to[Jpeg]`를 거쳐 읽으면
++       JPEG로 인코딩됩니다. 스코프에 `<format> is Rasterizable`이 필요하며 각 형식의
++       컴패니언이 이를 제공하므로 임포트가 필요 없습니다. 형식 팬텀이 없는 래스터는
++       `to[Format]`이 형태를 부여하기 전까지 쓸 수 없습니다. 인코딩된 형태는 8비트
++       트루컬러이며, 래스터의 레이아웃과 형식(`Rasterizable#alpha`) 모두가 알파를 지닐 때
++       알파가 포함됩니다. JPEG와 BMP는 알파를 버리고, GIF는 256색 팔레트로 양자화합니다.
+
+@ 0 8 0 043917d5003344d70f5775541ba3309a
++       같은 given이 파일, 클래스패스 리소스, HTTP 응답 본문을 래스터로 읽습니다. 그것들이 모두
++       `Streamable by Data`이기 때문입니다.
++   entry .aggregable2   바이트를 평범한 `Raster`로 디코딩함, 첫 바이트들로 형식을 인식함
++       `Raster` 자체를 `Aggregable by Data`로 만드는 given이므로, 형식을 지정하지 않고도
++       `data.read[Raster]`가 작동합니다. given으로 된 `Raster(data)`입니다. 스코프에
++       `Raster.Formats`(`allRasterFormats` 등)와 `Tactic[Raster.Error]`가 필요하며, 어떤
++       후보도 바이트를 인식하지 못하면 형식 없는 `Raster.Error`를 발생시킵니다.
++   entry .Error   바이트를 래스터 이미지로 읽을 수 없을 때 발생함
+
+@ 0 6 0 159f310335aa987e0b8637920b4f6b6a
++         _unable to read the raster image in `format` format_이며, 형식은 실패한 코덱의
++         `Rasterizable#name`(`PNG`, `JPEG`, `WEBP`, `GIF`, `BMP`)이거나, `Raster(data)`가
++         바이트를 인식하는 형식을 찾지 못했을 때는 `unspecified`입니다. `Aggregable` given,
++         `Rasterizable#read`와 `Rasterizable#decode`, 그리고 `Raster(data)`가 발생시킵니다.
++         case 클래스이므로 같은 형식과 사유에 대한 두 오류는 같으며, 테스트는 이것으로 어느
++         코덱이 입력을 거부했는지 확인합니다.
+
+@ 0 9 0 15a8af3290fa26021160f07eee0acf74
++         column  케이스
++         column  의미
++         row  `BadSignature`  첫 바이트들이 그 형식의 매직 넘버가 아님
++         row  `BadCrc`  PNG 청크의 체크섬이 일치하지 않음
++         row  `Truncated`  이미지가 끝나기 전에 데이터가 끝났거나, 읽기가 끝을 넘어감
++         row  `UnsupportedVariant`  코덱이 구현하지 않는 형태: 런 렝스 인코딩된 BMP, 산술 부호화된 JPEG, 알지 못하는 GIF 확장 블록
++         row  `Bitstream`  JPEG나 WebP에서 형식이 잘못된 엔트로피 부호화 스트림
++         row  `Huffman`  JPEG나 WebP에서 형식이 잘못된 엔트로피 부호화 스트림
++         row  `InvalidTransform`  디코더가 적용할 수 없는 WebP 무손실 변환
+
+@ 0 3 0 18068310f7f415861eb7e42a3cddeead
++     entry #rasterizable   코덱이 실패한 형식, 인식된 형식이 없으면 `Unset`
++     entry #reason   순수 코덱에서 온 `Raster.Error.Reason`, `javax.imageio` 백엔드에서 왔으면 `Unset`
++   entry .Formats   형식이 지정되지 않았을 때 `Raster(data)`가 순서대로 시도할 형식들
+
+@ 0 5 0 0c1808e2d9e615ea1ebad1e4368e3bff
++         형식을 지정하지 않고 디코딩하는 `Raster`는 데이터의 첫 바이트들로 형식을 인식해야
++         하며, 코덱이 링크된 형식만 인식할 수 있습니다. 각 코덱은 별도의 컴포넌트입니다.
++         그래서 후보는 컨텍스트 값 `Raster.Formats`이며, 시도할 `Rasterizable`들을 순서대로
++         나열합니다. `#recognise`는 `sniff`가 데이터를 받아들이는 첫 후보를 반환합니다.
+
+@ 0 32 0 058435afb4537a44060f7893e30c28c3
++         `hallucination.formats`는 모든 코덱을 링크해도 괜찮은 프로그램을 위해 다섯 형식 모두를
++         담은 given `allRasterFormats`를 제공합니다. 더 적게 링크하는 프로그램은 자신의 것을
++         줍니다.
++     entry .apply   주어진 코덱들의 `Raster.Formats`, 시도할 순서대로
++         `Raster.Formats(Png(), Jpeg(), Gif())`입니다. 각 인자는 `Rasterizable`이며, 모든
++         형식의 컴패니언 `apply`가 이를 반환합니다.
++     entry #candidates   시도할 코덱들, 순서대로
++     entry #recognise   `sniff`가 데이터를 받아들이는 첫 후보, 또는 `Unset`
++         첫 바이트들만 읽습니다. PNG는 8바이트 시그니처로, JPEG는 SOI 마커로, GIF는 `GIF`로,
++         BMP는 `BM`으로, WebP는 `RIFF`/`WEBP` 헤더로 인식합니다. 빈 데이터와 지목된 어떤
++         형식에도 속하지 않는 데이터는 `Unset`을 냅니다. 인식은 데이터의 나머지가
++         디코딩되는지에 대해서는 아무것도 말해 주지 않습니다.
++   entry #width   이미지의 너비, 픽셀 단위
++   entry #height   이미지의 높이, 픽셀 단위
++   entry #descriptor   픽셀 레이아웃의 런타임 기술: 각 채널의 레이블과 깊이
++       우산 패키지로 익스포트되지 않으므로 `hallucination.Descriptor`로 접근하는
++       `Descriptor`이며, 래스터가 정적 레이아웃으로부터 만들어질 때 고정됩니다.
++       레이아웃에 무관한 연산들이 이것을 씁니다. `descriptor.hasAlpha`,
++       `descriptor.alpha(word)`, `descriptor.chroma(word)`가 그 예입니다. 디코딩된 이미지의
++       기술자는 8비트 채널을 가지며, `Rgb` 또는 `Rgba`입니다.
++   entry #Operand   래스터의 타입이 밝힐 때의 픽셀 레이아웃, 채널 타입의 튜플
++       `Raster by Rgba` 뒤에 있는 타입 멤버로, `Channel.Red[8]` 같은 iridescence 채널
++       타입들의 `Tuple`입니다. 팬텀입니다. 레이아웃은 래스터가 만들어질 때 고정되며,
++       세분화가 `pixel`과 캔버스를 위해 이를 기록합니다. 바이트에서 읽은 래스터는 타입에
++       레이아웃이 없으며, `repack[Rgba]`가 레이아웃을 부여합니다.
++   entry #apply   `(x, y)`의 픽셀을 레이아웃과 상관없이 `Chroma`로
++       `raster(x, y)`는 픽셀 워드를 읽고 기술자를 통해 그 채널들을 24비트 RGB로 다시
++       스케일링합니다. RGB 레이아웃의 채널은 8비트로 스케일링되고, CMYK나 그레이스케일
++       레이아웃은 그 색상 모델을 거쳐 변환되며, 알파는 무시됩니다. 좌표는 왼쪽 위에서 시작하여
++       `x`는 가로로, `y`는 아래로 증가합니다. 결과는 `red`, `green`, `blue`를 바이트로 가진
++       iridescence `Chroma`입니다. 레이아웃 타입이 있는 래스터에서는 `pixel` 확장이 변환 없이
++       타입이 있는 `Pixel`을 읽습니다.
+
+@ 0 1 0 139316a5f15de65d136a432cb1eaf766
++ entry .Descriptor   픽셀 레이아웃의 런타임 거울: 각 채널의 레이블과 비트 깊이, 순서대로
+
+@ 0 8 0 01720ea67753f6cc0e77f4c5a4b09f0d
++       `Descriptor`는 채널마다 하나씩, 가장 상위 채널부터 나열한 `Descriptor.Entry`의
++       목록입니다. 예를 들어 `Rgba`라면 `red` 8, `green` 8, `blue` 8, `alpha` 8입니다. 모든
++       `Raster`는 정적 레이아웃으로부터 만들어질 때 고정된 기술자를 `descriptor`로 가지며,
++       레이아웃에 대해 제네릭이어서 `Pixel`의 인라인 접근자를 쓸 수 없는 연산들(`Raster#apply`,
++       `repack`, `Graphical` given, 코덱들)을 뒷받침합니다. 어떤 픽셀 워드든 색상으로 읽고
++       (`#chroma`, `#srgb`, `#alpha`) 색상을 픽셀 워드로 패킹하며(`#pack`), 레이아웃이 어느
++       채널 그룹을 온전히 가졌는지에 따라 RGB, 그다음 CMYK, 그다음 회색 순으로 시도합니다.
+
+@ 0 2 0 10ee7705893fb56818f314aea43d729d
++       embarcadero의 OCI `Descriptor`가 `soundness` 우산 패키지로 익스포트되므로, 이
++       `Descriptor`는 익스포트되지 않습니다. `hallucination.Descriptor`로 접근하십시오.
+
+@ 0 1 0 09f0ee17d6ad512c16be5937f1e6c8b8
++   entry .Entry   레이아웃의 채널 하나: 레이블과 비트 단위 깊이
+
+@ 0 36 0 023f69c6d6882f5b0e21df8536877622
++         `Descriptor.Entry(label, depth)`입니다. 레이블은 iridescence의 `Channel.Label`이
++         주는 채널 이름(`red`, `green`, `blue`, `alpha`, `cyan`, `magenta`, `yellow`, `key`,
++         `grey`)이고, 깊이는 채널이 차지하는 비트 수입니다.
++     entry #label   `red`나 `alpha` 같은 채널 이름
++     entry #depth   비트 단위 채널 너비
++   entry .rgb   8비트 `Rgb` 레이아웃의 기술자
++   entry .rgba   8비트 `Rgba` 레이아웃의 기술자
++   entry .of   정적 레이아웃의 기술자: `Descriptor.of[(Channel.Red[5], Channel.Green[6], Channel.Blue[5])]`
++       코드가 컴파일될 때 레이아웃 튜플을 순회하며 iridescence의 `Channel` 타입 함수로부터
++       각 채널의 레이블과 깊이를 읽고, 항목들을 값으로 만드는 인라인 메서드입니다.
++   entry #entries   채널들, 가장 상위 채널부터
++   entry #totalBits   픽셀 하나가 차지하는 비트 수: 채널 깊이의 합
++   entry #storageBits   픽셀이 저장되는 원시 타입의 너비: 8, 16, 32 또는 64
++       byte, short, int, long 가운데 `#totalBits`를 담는 가장 작은 것입니다. 이 레이아웃의
++       래스터는 그 원시 타입의 평평한 배열입니다.
++   entry #locate   레이블이 붙은 채널의 시프트와 깊이, 레이아웃에 그 채널이 없으면 `Unset`
++       `Rgba`에서 `locate(t"green")`은 `(16, 8)`입니다. 채널은 최하위 비트에서 16비트 위에서
++       시작하며 너비가 8비트이므로, `(word >>> 16) & 0xff`가 그 값입니다.
++   entry #has   레이아웃에 주어진 레이블의 채널이 있는지 여부
++   entry #hasAlpha   레이아웃에 `alpha` 채널이 있는지 여부
++       인코더가 알파를 쓸지 결정할 때 참조하는 것입니다.
++   entry #alpha   픽셀 워드의 불투명도, 단위 구간 안의 값, 알파 채널이 없으면 `1.0`
++   entry #srgb   레이아웃이 가진 모델을 거쳐 얻은 픽셀 워드의 색상, `Srgb`로
++       RGB 채널을 먼저 시도하고, 그다음 CMYK, 그다음 회색을 시도합니다. 불완전한 그룹을 가진
++       레이아웃(`red`는 있지만 `green`은 없음)은 다음 그룹으로 넘어가며, 아무 그룹도 없으면
++       검은색이 됩니다. 결과는 어떤 채널 깊이에서든 정확합니다.
++   entry #chroma   24비트 RGB로 다시 스케일링한 픽셀 워드의 색상, `Chroma`로
++       `Raster#apply`가 반환하는 것입니다. RGB 채널은 반올림하여 8비트로 스케일링되고, 다른
++       모델은 `#srgb`를 거쳐 변환됩니다.
++   entry #pack   이 레이아웃에서 색상과 불투명도를 담은 픽셀 워드
++       `pack(srgb, alpha)`는 각 성분을 그 채널의 깊이로 스케일링하고 제자리로 시프트합니다.
++       RGB 채널에 넣되 레이아웃에 알파가 있으면 알파도 넣거나, CMYK 채널에 (색상에서
++       변환하여) 넣거나, Rec. 601 루마로 회색 채널에 넣습니다. 불투명도의 기본값은
++       `1.0`입니다. `Pixel[layout](color)`의 런타임 대응물이며, `repack`이 레이아웃 사이를
++       변환하는 데 쓰는 것입니다.
+
+@ 0 7 0 08647fe410caac5310a8060287dacb0b
++ entry .repack   다른 픽셀 레이아웃으로 된 래스터의 사본: `raster.repack[Rgba]`
++     모든 `Raster`에 대한 인라인 확장으로, `Raster by layout`을 냅니다. 모든 픽셀은 래스터의
++     기술자를 통해 색상과 불투명도로 읽힌 뒤 새 레이아웃으로 패킹됩니다. 깊이가 다르면
++     채널이 다시 스케일링되고, 모델(RGB, CMYK, 회색)이 다르면 색상이 변환되며, 알파는 두
++     레이아웃 모두에 있으면 옮겨지고 대상에만 있으면 완전히 불투명하게 설정됩니다. 래스터가
++     이미 가진 레이아웃으로 다시 패킹하면 같은 래스터가 반환되므로, 이미지에 이미 알파가
++     있었다면 `decoded.repack[Rgba]`는 비용이 들지 않습니다.
+
+@ 0 9 0 12a35dea78b1654111fea1b99a10b9b0
++       JVM에서 `hallucination.png`는 `javax.imageio`를 거쳐 디코딩하고 인코딩합니다.
++       Scala.js와 WASI에서는 pneumatic의 `Zlib` 위에서 순수 Scala 코덱을 씁니다. 디코딩은
++       모든 핵심 청크와 색상 타입(그레이스케일, 트루컬러, 팔레트, 알파 유무), 1부터 16까지의
++       비트 깊이(16비트 샘플은 상위 바이트로 줄어듦), 다섯 가지 필터 모두, `tRNS` 투명도,
++       Adam7 인터레이싱을 다루며, 각 청크의 CRC를 검증하여 불일치하면 사유 `BadCrc`로
++       `Raster.Error`를 발생시킵니다. 인코딩은 8비트 트루컬러를 쓰며, 래스터의 레이아웃에
++       알파가 있으면 알파를 포함하고, 각 스캔라인의 필터를 절대 차이 합이 가장 작은 것으로
++       고릅니다. 두 구현은 픽셀 하나하나까지 일치합니다.
+
+@ 0 6 0 10dece970f82c852183e90fcaa67a084
++   entry .apply   `Rasterizable` 값으로 나타낸 PNG 코덱, `Raster.Formats(Png(), …)`를 위한 것
++       given `.rasterization`과 같은 인스턴스입니다.
++   entry .rasterization   given `Png is Rasterizable`, 암시적 스코프에 있음
++       이름 `PNG`, 미디어 타입 `image/png`, 알파 `true`입니다. `sniff`는 8바이트 PNG
++       시그니처의 처음 두 바이트를 검사합니다. `Png`의 컴패니언에 있으므로 `Raster in Png`를
++       읽거나 쓰는 데 임포트가 필요 없습니다.
+
+@ 0 1 0 144777b1bb121ae805ca32e4f0e5d059
++ entry .Gif   GIF 형식: 투명 항목 하나를 가진 256색 팔레트, `Raster in Gif`
+
+@ 0 7 0 039d35c46b49b9001ab1142d014daa8f
++       GIF 이미지를 위한 형식 팬텀이자 그 코덱을 담은 컴패니언입니다. GIF는
++       `data.read[Raster in Gif]`로 읽고, `raster.to[Gif].read[Data]`로 쓰며, 인식을 위해서는
++       `Gif()`로 지목합니다. 미디어 타입은 `image/gif`입니다. 어떤 GIF든 투명색을 선언할 수
++       있으므로 디코딩된 GIF는 항상 `Rgba` 레이아웃을 가집니다. 인코딩된 GIF는 최대 256색을
++       담으므로 그보다 많은 색을 가진 래스터는 메디안 컷으로 양자화되며, 알파를 가진 래스터는
++       팔레트 항목 하나가 투명도를 위해 예약되고, 불투명도가 절반 미만인 픽셀은 투명해집니다.
+
+@ 0 6 0 1d2244968e3b4f6e152addbaea34f72f
++       JVM에서 `hallucination.gif`는 `javax.imageio`를 거쳐 디코딩하고 인코딩합니다.
++       Scala.js와 WASI에서는 순수 Scala 코덱을 씁니다. 디코딩은 전역 및 지역 색상 표,
++       인터레이싱, 투명도와 함께 GIF87a와 GIF89a를 읽고, 첫 프레임을 논리 화면 위에
++       합성하며(애니메이션의 이후 프레임은 무시됨), 알지 못하는 블록에 대해서는 사유
++       `UnsupportedVariant`로 `Raster.Error`를 발생시킵니다. 인코딩은 LZW의 GIF 변형으로 단일
++       GIF89a 프레임을 씁니다.
+
+@ 0 6 0 163f1d931199eefc16cc1eaba20da99c
++   entry .apply   `Rasterizable` 값으로 나타낸 GIF 코덱, `Raster.Formats(Gif(), …)`를 위한 것
++       given `.rasterization`과 같은 인스턴스입니다.
++   entry .rasterization   given `Gif is Rasterizable`, 암시적 스코프에 있음
++       이름 `GIF`, 미디어 타입 `image/gif`, 알파 `true`입니다. `sniff`는 세 바이트 `GIF`를
++       검사합니다. `Gif`의 컴패니언에 있으므로 `Raster in Gif`를 읽거나 쓰는 데 임포트가 필요
++       없습니다.
+
+@ 0 7 0 1e0cea007f89c752060aa2ac1e45aaaf
++ entry .allRasterFormats   라이브러리가 구현하는 모든 형식의 `Raster.Formats`, given으로
++     `hallucination.formats`에 있는 최상위 given으로, `import soundness.allRasterFormats`로
++     이름을 지정하여 임포트합니다. `Raster.Formats(Bmp(), Gif(), Jpeg(), Png(), Webp())`가
++     이 순서로 들어 있어, `Raster(data)`와 `data.read[Raster]`가 데이터의 첫 바이트들로 다섯
++     형식 중 어느 것이든 인식합니다. `hallucination.formats`에 의존하면 다섯 코덱 모두가
++     링크됩니다. 더 적은 형식이 필요한 프로그램은 그 형식들의 컴포넌트에 의존하고 자신의
++     `Raster.Formats`를 주어야 합니다.
+
+@ 0 9 0 1bc34ecb8ef6cffe01aa7891826dd07f
++       순수 디코더는 샘플당 8비트이고 성분이 하나, 셋 또는 넷인 베이스라인 및 프로그레시브
++       허프만 부호화 이미지를 읽습니다. 그레이스케일, YCbCr, (Adobe 마커에 의한) RGB, CMYK,
++       YCCK이며, 어떤 크로마 서브샘플링이든, 재시작 간격, JFIF와 Adobe 애플리케이션 세그먼트를
++       다룹니다. 산술 부호화, 무손실 및 계층 모드, 12비트 샘플, DNL로 정의된 높이는
++       `UnsupportedVariant`입니다. 순수 인코더는 이미지별로 최적화된 허프만 표와 완전한 4:4:4
++       크로마를 써서 품질 90의 베이스라인 순차 JPEG를 씁니다. 품질은 공개 API의 매개변수가
++       아니므로, 다른 품질이 필요한 프로그램은 자신의 `Jpeg is Rasterizable`을 제공해야
++       합니다. JVM 백엔드는 `javax.imageio`의 기본값으로 씁니다.
+
+@ 0 12 0 19d3a15d4cc83a7a083084bb7bc363ec
++       디코더는 RIFF 헤더 뒤의 첫 청크로 세 가지 컨테이너 종류를 구별하여 읽습니다. 무손실
++       `VP8L` 이미지는 예측기, 색상, 녹색 빼기, 색상 인덱싱 변환, 메타 허프만 그룹, 역참조,
++       색상 캐시와 함께 읽혀 RGBA 래스터가 됩니다. 손실 `VP8` 키프레임은 인트라 예측,
++       역양자화, 루프 필터와 함께 읽혀 불투명한 RGB 래스터가 됩니다. 확장 `VP8X`
++       컨테이너에서는 손실 이미지가 `ALPH` 청크(원시 또는 VP8L 압축, 네 가지 필터 중 어느
++       것이든)를 지닐 수 있어 RGBA로 디코딩되며, 애니메이션은 캔버스 위에 합성된 첫 프레임만으로
++       디코딩됩니다. 인코더는 녹색 빼기 변환과 예측기 변환, 런 렝스 부호화를 써서 무손실
++       VP8L을 쓰므로, 래스터는 알파를 포함하여 픽셀 하나하나까지 `to[Webp]`를 거쳐 그대로
++       왕복합니다. WebP에서 `alpha`는 `true`입니다. 손실 VP8 인코더가 컴포넌트에 있지만 공개
++       API로는 접근할 수 없으므로, 프로그램이 쓰는 모든 WebP는 무손실입니다. 손실 출력이 필요한
++       프로그램은 자신의 `Webp is Rasterizable`을 제공합니다.

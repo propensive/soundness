@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 8 0 1cfc71e8e36d20c312913e2240343b45
++     `r"…"` 안에서 백슬래시는 백슬래시입니다. 정규 표현식 자체의 이스케이프만 적용되므로 리터럴
++     괄호는 `r"\("`이며, `$` 자체를 뜻하려면 `$$`로 씁니다. 파싱되지 않는 패턴은 이유를 알리고
++     문제가 되는 문자를 가리키는 컴파일 오류 _↯/s.34.1.1 the regular expression could not be
++     parsed because a capturing group was not closed_이 되며, 뒤에 그룹이 없는 `$name`은
++     _↯/s.34.1.2 … a capturing group was expected immediately following an extractor_가
++     됩니다. `regexBackends.re2` 아래에서는 패턴이 RE2 부분집합에 대해서도 검사되므로, 역참조나
++     전후방 탐색은 처음 쓰일 때가 아니라 컴파일 타임에 거부됩니다.

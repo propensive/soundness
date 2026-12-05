@@ -1,0 +1,1555 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 056c57bc4ef7bf5506a0d19322e2ba39
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1cd070e7e6856e821e25c6f6561fc98c
++ info   데몬화된 명령줄 애플리케이션: 네이티브 런처를 통해 모든 호출을 처리하는 예열된 JVM 하나
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 094b1663d30bbd2106dc2822098a8983
++     _Ethereal_은 명령줄 애플리케이션을 **데몬**으로 바꿉니다. 데몬은 첫 호출에서 시작하여
++     상주하는 JVM이므로, 이후의 모든 호출은 작은 네이티브 **런처**가 데몬에 전달하고
++     네이티브 도구의 속도로 반환되며, JVM의 시작 비용과 JIT 컴파일러의 예열 비용은 매
++     실행이 아니라 한 번만 치릅니다. 애플리케이션의 코드는 평범한 CLI의 코드와 같습니다.
++     `application` 블록의 본문을 대신 `cli`로 감싸면 됩니다.
+
+% 2 1 0 1dd141755db302680a80b90fcbf43d75
+
+% 3 1 0 09ba168a1aa797dc0ad97e45fd22a0dc
+
+% 4 1 0 0370b28a3281ffcc0db58d694d6d9575
+
+% 5 1 0 1466603a795504f006a7c95689d1905c
+
+% 7 1 0 1187a29642ba00cf00485f2af9d470ca
+
+% 8 1 0 138f34899bd26cbb1394297dd19133ce
+
+% 9 1 0 192f59ba094d137916b61d42409da0de
+
+% 10 1 0 17bb1afae4ea1b7d0fb8f3e22abd56ce
+
+% 12 1 0 066bbd17daaa269e0a955b019af44fcc
+
+% 13 1 0 0f8e0627f0ee786c0ec5ff12a74cd3ab
+
+% 14 1 0 0a29c91b98467a37109c6b43db6de4c8
+
+% 0 1 0 1135438ce87c7c5f098050a294733649
+
+% 1 1 0 1186081b12d6a74a1622b23bd12c83d9
+
+% 2 1 0 1e66fc695cf9d6eb1952e4953757c3d6
+
+@ 0 11 0 0447c687c3b9ba981688a3c0dae838a4
++     다른 것은 프로세스 모델입니다. 평범한 `application`은 호출마다 프로세스 하나이며, 그
++     인자, 환경, 작업 디렉터리, 표준 스트림, 시그널은 프로세스 자신의 것입니다. `cli`
++     아래에서는 프로세스 하나, 즉 데몬이 많은 호출을 동시에 처리하며, 그중 *어느 것도*
++     전역이 아닙니다. 각 호출은 자체 연결로 도착하며, 자체 인자, 자체 `Environment`, 자체
++     작업 디렉터리, 자체 stdin, stdout, stderr, 자체 종료 상태, 자체 시그널을 지니고, 이
++     모두를 런처가 전달하며, 평범한 애플리케이션이 쓰는 것과 같은 `arguments`, `Out`,
++     `Err`, `Exit`, `trap`, `Environment`로 읽습니다. Scala 자체의 `println`은 어떤
++     사용자에게도 닿지 않는 데몬의 `System.out`에 씁니다. 출력은 호출의 `Stdio`를
++     해석하는 `Out`과 `Err`를 거치며, `System.out`에 쓰는 라이브러리는 `Stdio.divert`로
++     방향을 바꿉니다. 이 방향 전환은 JVM이 아니라 스레드와 그 아래에서 생성된 작업을
++     따라갑니다.
+
+@ 0 13 0 1b04aee981e01c531655ac7a21b4ed85
++     런처는 `propensive/xek`가 배포하는 Rust 러너이며(`curl -fsSL https://propensive.dev/xek | sh`로
++     설치), `xek build mytool.jar`는 플랫폼의 스텁, 구성 레코드, 애플리케이션 JAR을 실행 파일
++     하나로 합칩니다. 그 실행 파일의 호출 하나는 Unix 도메인 소켓을 통한 데몬과의 연결
++     하나이며, `ethereal-launcher` TEL 스키마(`Launcher.schemaText`, 리소스
++     `ethereal/ethereal-launcher.tel`)의 BinTEL 문서를 전달합니다. 호출의 인자, 환경, 작업
++     디렉터리, 사용자, 터미널 플래그와 디스크립터를 담은 `init` 문서, 그다음 스트림별
++     크레딧 아래의 모든 스트림의 `data` 청크, `signal`/`signal-ack`, `mode`,
++     `run`/`exited`, `closed`가 오가며, 데몬의 `exit-status`가 세션을 끝냅니다. 모든
++     문서는 스키마의 33바이트 시그니처를 지니므로, 서로 다른 계약으로 빌드된 런처와 데몬은 서로를
++     잘못 읽는 대신 첫 문서에서 서로를 거부합니다. `Launcher.Message`는 스키마를 반영하는
++     열거형이고, `Launcher.encode`/`Launcher.decode`는 그 코덱입니다.
+
+@ 0 16 0 1417c38defe346dc06c6fae205e131b7
++     **데몬**은 런처가 자체적으로 정리한 환경으로, `/`에서, umask `077` 아래에서 시작하므로,
++     데몬 상태의 어떤 것도 누가 우연히 데몬을 시작했는지에 의존하지 않습니다.
++     `environments.javaBaseEnvironment`나 `workingDirectories.javaBaseWorkingDirectory`를
++     읽는 코드는 호출의 상태가 아니라 이 상태를 봅니다. 호출 자신의 환경과 작업 디렉터리는
++     given `environments.daemonClientEnvironment`와
++     `workingDirectories.daemonClientWorkingDirectory`이며(이름으로 임포트합니다.
++     `import soundness.*`는 given을 임포트하지 않습니다), 데몬 자체가 실행될 때의 환경은
++     given `environments.daemonEnvironment`인 `DaemonEnvironment`입니다. 데몬은
++     `$XDG_RUNTIME_DIR/<name>/`(또는 상태 홈) 아래에 상태를 보관합니다. 즉 `socket`, `pid`
++     파일, 데몬을 시작한 런처를 기록하는 `build` 파일, 데몬이 쓰는 스키마를 명명하는
++     `acceptance` 파일입니다. 데몬은 `ethereal` 아래 syslog에 `DaemonLogEvent`를 로그로
++     남기며, 여섯 시간 동안 유휴 상태이거나, 상태 파일이 제거되거나, 런처가 다시
++     빌드되거나, 요청을 받으면 스스로 물러납니다. 내장 하위 명령 `'{admin}'`은 데몬의 pid를
++     보고하거나(`pid`), 데몬을 끝내거나(`kill`), 소진합니다(`shutdown`: 더 이상의 호출은
++     처리하지 않고, 진행 중인 호출을 끝낸 뒤 종료합니다). 셸에서 `ETHEREAL_DEBUG=1`을
++     설정하면 런처가 하는 일을 stderr에 추적합니다.
+
+@ 0 8 0 058b0cdab6938a88148db22f10be6d9a
++     블록 안에서 `resident`는 데몬에 대한 호출의 핸들인 `Resident`입니다. 어떤 스트림이
++     터미널인지(`cliInput`, `cliOutput`, `cliError`), 실행 파일이 호출된 이름, umask,
++     터미널의 실시간 크기, 동시 호출 사이의 타입 있는 메시지 `bus`, 런처에 정규 터미널
++     모드를 요청하는 `cooked`와 `concealed` 블록, 클라이언트의 터미널에서 편집기나
++     `sudo`를 실행하는 `terminal`, 그리고 데몬을 소진하는 `retire()`를 제공합니다.
++     `Installer.install`은 실행 파일을 `PATH`에 복사하며, `Upgrade`는 서명된 대체본을
++     준비해 두고, 런처는 다음 호출이 시작될 때 이를 검증하여 제자리에 교체하므로, 실행 중인
++     데몬의 클라이언트는 방해받지 않습니다.
+
+@ 0 7 0 19b1a5d1c0b794a01f7a3870089a9403
++     이 라이브러리는 JVM용 소스 세트 `ethereal.core` 하나로 이루어지며, `exoskeleton`(CLI
++     기구: `Cli`, `Executive`, `arguments`, `execute`, `Help`), `coaxial`(도메인 소켓),
++     `stratiform`(BinTEL 프로토콜), `surveillance`(상태 파일 감시), `galilei`,
++     `guillotine`, `profanity`, `turbulence` 위에 만들어집니다. 두 번째 소스 세트
++     `ethereal.example`은 테스트와 튜토리얼이 쓰는 `run`과 `fixture` 진입점을 담습니다.
++     모든 것이 `soundness` 우산 패키지로 내보내지며, `environments`와
++     `workingDirectories` 선택 패키지는 우산 패키지 자체의 것과 병합됩니다.
+
+% 0 1 0 0e061a3fa7b2d06d12605d986a235875
+
+% 0 1 0 0a62337f801f53a70065f038ab643aa2
+
+% 0 1 0 0cbbe490b6f76ec9138d91f21a26c8b6
+
+% 0 1 0 0617736c3b31639710ab6ae532f58561
+
+% 0 1 0 19d85e7a1e11b43604e88c751eb60ee6
+
+@ 0 1 0 0b4be2c42650d47e01e5828838903a6f
++ entry .cli   본문을 데몬으로 실행: 상주하는 JVM 하나가 각 런처 호출을 자체 연결에서 처리
+
+% 1 1 0 1a7ffda3d67aed571cc66d0a9b511394
+
+@ 0 9 0 1ed23e248120447e1705aadf77f8e035
++       `cli`는 `application`의 데몬화된 대응물입니다. 같은 본문, 같은 완성 구조, 같은
++       `execute`, `arguments`, `Out`, `Exit`를 쓰지만, 상주하면서 물러날 때까지 실행
++       파일의 모든 호출을 처리하는 프로세스가 실행합니다. 자체 인자는 받지 않으며(런처가
++       호출의 인자, 환경, 작업 디렉터리, 표준 스트림, 터미널 크기, 시그널을 전달합니다),
++       블록은 클라이언트 연결마다 한 번, 호출의 `Resident over bus`, 실행부의
++       `Interface`(`Cli`), 그 `Environment`, 그리고 `Monitor`를 컨텍스트 값으로 하여
++       실행되므로, `resident`, `arguments`, `execute`, `Environment[Text](t"HOME")`,
++       `task`가 모두 그 안에서 해석됩니다.
+
+% 2 1 0 113a1387f163c5b91f60067f2c94c579
+
+% 3 1 0 10235eb385f2eab201268197cb12fb3c
+
+% 1 1 0 196763793b32db02032b83bb4b7efc71
+
+@ 0 1 0 0bc35960eb1a6b281828c532651f8200
++         label 평범한 명령줄 애플리케이션
+
+% 1 1 0 14d81defea7e368c1113f8119bedec4e
+
+% 2 1 0 082bef5c54688db81863e54023fc7d6f
+
+% 4 1 0 0dc6f67ee07c27c21512b9d8a8872e01
+
+% 5 1 0 06ebe32c52b9dda7007d5f68eb9ba191
+
+% 6 1 0 0bef36cbefe69c59098bed7bfacee5e5
+
+% 7 1 0 19de36845bec704702ba56534f625a38
+
+% 9 1 0 061b41740448234306fc4a82d62078c7
+
+% 0 1 0 14b9227aa498132317b3b55d44cd55bd
+
+% 1 1 0 136a1a9266ba28f20d03424d2ef88689
+
+% 2 1 0 16f9ded4702b3b7512bc117caaded41d
+
+% 3 1 0 07bb325edd1c28f41dabab0fb41c8cae
+
+% 4 1 0 0cfb7a90e1cba44b15869fecc46389ef
+
+@ 0 1 0 141cffdc7d8cecd80fbe63aa20c84852
++         label 같은 본문을 상주시키기: `application` 대신 `cli`
+
+% 1 1 0 0792ab4ea12f514c06f1ef0aab818e0e
+
+% 2 1 0 1e56ceeced7f829e042322ab01a16aac
+
+% 4 1 0 17092bc4c5951c8d14a62a237454a151
+
+% 5 1 0 0c2eb30042d9fa08014c588380887921
+
+% 6 1 0 10a2c753d3d244950401b60d99079e6e
+
+% 7 1 0 1f2239a5a467004a1bb145d1ddb7f27f
+
+% 9 1 0 0a1169af22ccdc2311d65b178f856ead
+
+% 10 1 0 13022d9f3a67e66703a95d156504974a
+
+% 11 1 0 0a9a0fd8b626dca40f110e883b11f4d6
+
+% 2 1 0 020c52e3298a905e1f508018ec71e9df
+
+% 3 1 0 168f3c8e3655688c067c4df22137bd1e
+
+% 4 1 0 15a3dff6dbc2c7ff131be1a28f9be02b
+
+@ 0 1 0 192b25e0b0c43fd21dd5ecaf0a40b9fc
++         label `resident`를 통해 호출이 클라이언트에 대해 아는 것
+
+% 1 1 0 1c14f6f9c802ed5204bc94072e752696
+
+% 2 1 0 0a3d48b66e8bae970c4f37e29ab61579
+
+% 4 1 0 170db18c8b6d10f20ef1bc4a5f7aacea
+
+% 5 1 0 12ec38e4d7af24c51ffb842aeec86448
+
+% 6 1 0 11368cbe75ed4f801f43c597ee43de97
+
+% 7 1 0 117d8b5203e964421c1820f7872bb628
+
+% 9 1 0 1862a5de0200678e093407f0a68d29be
+
+% 10 1 0 044d227767c427b411350221f7a6a62b
+
+% 11 1 0 1449f90b78e446a204151ee322256cc8
+
+% 0 1 0 16a3fb1b0d8ed65b080f95ed50589537
+
+% 0 1 0 0d95e6b69489f05e17c83923d9ef94bc
+
+% 0 1 0 0680d2fcf2b97e811fee575a94d6203e
+
+% 1 1 0 1b16da8b0cefb45804d54fb997330962
+
+% 2 1 0 134a955fb5bcae2212831bda88afea82
+
+@ 0 1 0 0e0db99c8b4b10141954340f4f578fd3
++         label 데몬의 동시 호출 사이의 타입 있는 버스
+
+% 1 1 0 06817cfabb5dccb316515f84d53ab8e3
+
+% 2 1 0 1840479683d14c181d5325b82c51ac13
+
+% 4 1 0 06869070e8589a7e0511f80eacede402
+
+% 5 1 0 0bb7b500632b5fa201a7d6fd86aa2ae6
+
+% 6 1 0 1ffbb5dd479822961a4222ffb05bd23e
+
+% 7 1 0 04c62ed1e94e258c1b0f1a3e345482fa
+
+% 0 1 0 179a94d0634727f80468eeb81fa8e565
+
+% 0 1 0 0f64eee0d043e81a14dc61009cccb155
+
+% 2 1 0 0dff69b1286239941680e2f33dd8a7d7
+
+% 0 1 0 1f1920d750b6da0611198783873a6dfe
+
+% 1 1 0 171a66ec35fd809802815031a5ae8c8b
+
+% 0 1 0 0744bf5df021563a0f6fb35083300322
+
+% 1 1 0 0d322f2feeb557f91bd4d387397e80ad
+
+% 2 1 0 00f298891c0e70d00a013f732fcaa511
+
+% 1 1 0 1d0872aa195bc1e90f7bf2c14e2bf418
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 9 0 059e22eb0633b1a20fd1b4c9e3cfda43
++       타입 인자 `bus`는 데몬의 호출들이 `resident.bus`와 `resident.broadcast`를 통해
++       주고받는 메시지의 타입입니다. 이는 `Matchable`이며, 아무것도 주고받지 않는 데몬에서는
++       적용하지 않은 채로 둡니다. `cli`에 필요한 컨텍스트 값은 `application`의 것과
++       같습니다. 즉 `Executive`(탭 완성을 위한 `executives.completionsExecutive`로,
++       `resident.help()`의 트리를 만들 수 있는 유일한 실행부입니다), `Interpreter`,
++       `Threading`, `Backstop`이며, 여기에 상태 파일을 감시하는 데 쓰는 `Watcher`가
++       더해집니다(기본값은 `Watcher`의 컴패니언에서 옵니다). 블록은 연결의 작업에서
++       실행되므로, *지속되는* 케이퍼빌리티, 즉 데몬의 모니터, 로거, 표준 스트림만 캡처할 수
++       있습니다. 배타적 리소스는 블록 안에서 열고 소유합니다.
+
+@ 0 11 0 0db5f04d04ae9af2113b893e80b30ff3
++       첫 호출이 데몬을 시작합니다. 런처는 속성 `ethereal.name`(실행 파일의 이름),
++       `ethereal.script`(그 경로), `ethereal.user.id`/`ethereal.user.name`,
++       `ethereal.startTime`, `build.id`, `ethereal.environment=stdin`과 함께 JVM을
++       시작하며, `cli`는 표준 입력에서 `DaemonEnvironment`를 읽고, `acceptance` 파일을 쓰고,
++       소켓을 바인딩하고, `build`와 `pid` 파일을 쓰며(런처는 연결하기 전에 이 파일들을
++       기다립니다), 이 파일들과 런처 자체를 감시하는 작업을 시작합니다. 따라서 상태 파일이
++       삭제되거나 실행 파일이 다시 쓰이면, 데몬은 망가진 무동작을 계속 처리하는 대신 즉시
++       끝납니다. 런처 없이 실행된 JVM(`java -jar mytool.jar`)에는 `ethereal.name`이
++       없으므로, 실행할 `xek build` 줄과 함께 _This application must be invoked through
++       its XEK launcher_를 출력하고 상태 1로 종료합니다.
+
+@ 0 7 0 1f86507955f52d8c17c218df09db895d
++       그다음 각 연결은 `Launcher.Message` 하나로 시작합니다. `Init`는 `Session`을 시작하고
++       그것을 위해 만든 `Resident`와 함께 블록을 실행합니다. `Shutdown`은 데몬을
++       소진합니다. `Verify`는 런처 파일이 아직 데몬을 시작할 때의 내용을 지니고 있는지
++       답하며, 그렇지 않으면 데몬을 소진합니다. 다른 스키마의 문서는
++       `DaemonLogEvent.ProtocolMismatch`로 로그에 남고 연결이 닫히며, 소켓의 소유자가 아닌
++       상대나 다른 사용자의 `Init`는 거부됩니다(`PeerRefused`). 데몬이 소진되는 동안
++       도착한 호출은 종료 상태 2로 거부됩니다.
+
+@ 0 11 0 0a9fedaab3db1b000636f2d73719e4cc
++       블록이 무엇을 하든 세션은 종료 상태와 함께 끝납니다. `Egress.Error`(읽는 쪽이 사라진
++       스트림에 쓰기, 예를 들어 `head`가 종료된 뒤의 `mytool | head -1`)는 `SIGPIPE`가
++       프로세스를 끝내는 것처럼 호출을 상태 141로 끝냅니다. 그 밖의 모든 throwable은
++       (`java.lang.Error`를 포함하여) `DaemonLogEvent.Failure`로 로그에 남고
++       `Backstop`에 넘겨지며, 이는 그 오류를 호출의 stderr에 보고하고 상태를 고릅니다.
++       데몬은 여섯 시간 동안 유휴 상태이면 물러나며(`DaemonLogEvent.IdleTimeout`),
++       소진(`'{admin}' shutdown`, 오래되었다는 판정, 또는 `resident.retire()`에 의한)은
++       진행 중인 호출을 최대 30초 동안 기다린 뒤 종료합니다. 유효한 UTF-8이 아닌 인자와
++       환경 항목은 JVM 자체가 전달하는 것처럼 문제의 바이트 자리에 U+FFFD가 들어간 채로
++       도착하며, 원래 바이트는 `resident.rawArgument`와 `resident.rawEnvironment`입니다.
+
+% 1 1 0 16de7a40dc1091ed1ca1b1e7d9ab30ed
+
+% 1 1 0 0125474b7720626e1bc8d67de743cd7e
+
+% 1 1 0 1590f76bfd6415920e07ae1041e4f4a6
+
+% 0 1 0 1cbb8b9d5ba260de1002e0eaf0af00e1
+
+% 0 1 0 0fbbebc6556549f00bd2c4fc280257ef
+
+@ 0 5 0 08935edc7d73836e052222c701e7c44e
++ entry .resident   `cli` 블록 안에서, 호출의 `Resident`, 즉 호출을 처리하는 데몬에 대한 핸들
++     `resident`는 `cli`가 현재 호출을 위해 제공하는 `Resident over bus`를 소환하므로,
++     블록 안에서 `resident.cliInput`, `resident.invokedAs`, `resident.cooked`,
++     `resident.broadcast` 등이 자연스럽게 읽힙니다. 케이퍼빌리티이므로 결과가 이를
++     보유하며, 호출이 끝난 뒤까지 저장하거나 다른 호출에 넘길 수 없습니다.
+
+% 2 1 0 19d1fd7b2f5bf9451dd8ee6173f7c126
+
+% 3 1 0 143651ed23ea923808c2670a504852e1
+
+% 4 1 0 0ef54f73748fbfcd0c9cc4bfd99aec3d
+
+% 5 1 0 0ff35aeed836a3f11aa873f9d197c27b
+
+% 7 1 0 124f72a6669fc9d909c5a30836e20b51
+
+% 8 1 0 0673885743aab533099acabf9cbce21e
+
+% 9 1 0 087f5485e47570920f9efa6ba7ef1371
+
+% 10 1 0 19ee806eadf3e4ab1e5abadae15e87a9
+
+% 12 1 0 00d25f3b303935b21f24fd58f288b351
+
+% 13 1 0 03ec2b7a0e9d3f0c1bed44c3a80e5c3c
+
+% 14 1 0 17600cdc40b0cae31c59d9264b905bb5
+
+% 0 1 0 193d8d4eefb4ddbc1ce55eaf523b30af
+
+% 1 1 0 1d1c3cbd2cd922db0c88ca1ba0aa7169
+
+% 2 1 0 0c4892d63c514f6f1bb0814d81fdbacd
+
+@ 0 1 0 0ee2c3d0b9ddfe6d00ca1bd34874452c
++ entry .Resident   데몬에 대한 호출의 핸들: 런처가 클라이언트에 대해 알려 준 것과 데몬의 제어 수단
+
+% 1 1 0 00623f18cd702eaa14ddaac7959e2de7
+
+@ 0 6 0 01c9296b594530b00edc5b9bc605b283
++       `Resident`는 `cli`가 호출마다 만들고 `resident`가 블록 안에서 소환하는
++       케이퍼빌리티입니다. 데몬이 클라이언트에 대해 아는 모든 것을 담는데, 데몬은
++       클라이언트의 프로세스가 아니라 소켓을 쥐고 있으므로 이는 런처의 `init` 문서로만 알 수
++       있습니다. 여기에 데몬 자체의 제어 수단, 즉 동시 호출 사이의 타입 있는 메시지 버스,
++       세션을 거쳐 되돌아가는 터미널 모드 요청과 터미널 실행 요청, 그리고 데몬을 소진하는
++       `retire()`가 함께 담깁니다.
+
+% 2 1 0 16337afc43092d48129d0ba9504d3030
+
+% 3 1 0 012d88f32567d757061588819f013db7
+
+% 4 1 0 0e84a0f82013872d1c498136e840f725
+
+% 5 1 0 08463a5c8e639e7610851e03fec52329
+
+% 7 1 0 0418033a46c7f8330884745830c44060
+
+% 8 1 0 1ba67e9fc7fc4de7089bb0a700796073
+
+% 9 1 0 10858e52f991d002115584fdcd4ba906
+
+% 10 1 0 164a16e5c7a6a87b0e751e41c2b199eb
+
+% 12 1 0 196cbbc986aea47a1e7c3e31ce5692cc
+
+% 13 1 0 0c29253214d6cf7c1733344363d956d8
+
+% 14 1 0 0272f7dd9c4f29b216a8c62c679fd588
+
+% 0 1 0 111060f4a0fe5ea91c0bfb0fb441e5fe
+
+% 0 1 0 1bbfd5271465aba31abc1e9907c21813
+
+% 0 1 0 08cf5df4c74e4fe60c49b739ca5790ef
+
+% 0 1 0 0620f51defe09c881f52abf435b6b5bf
+
+% 0 1 0 15dcf910ff8972d31c3ebef3a9cc775c
+
+% 0 1 0 11b4fbb3cbac28de1a806ae03dd7b834
+
+% 2 1 0 15f87bc34c9b870a1997aa843275a295
+
+% 3 1 0 039b2eb04fe0e76f15a72cc7099b4036
+
+@ 0 7 0 199902a238edcbdd0fa6223920fc193e
++       이는 `Entrypoint`(`#script`, `#executable`, `#retire`)이자, `Umask.Provider`(그
++       `#umask`는 파일 시스템 라이브러리가 호출이 만드는 모든 것에 적용하는 값입니다)이자,
++       `Fdtable.Provider`(그 `#fdtable`은 `mytool <(…)`의 `/dev/stdin`이나 `/dev/fd/63`이
++       데몬 자신의 디스크립터가 아니라 세션을 통해 전달된 *클라이언트의* 디스크립터를 여는
++       방법입니다)입니다. 타입 멤버 `#Transport`는 버스의 메시지 타입이며,
++       `Resident over Message`로 씁니다. 이것이 `cli[Message]`가 제공하는 타입입니다. 배타적
++       케이퍼빌리티이므로 호출이 끝난 뒤까지 저장할 수 없습니다.
+
+@ 0 4 0 01d62b568191a569171b3ee6e413a0f8
++       생성자 매개변수 대부분은 데몬이 `init` 문서로부터 채우는 공개 `val`입니다. 그중
++       썽크(`#shutdown`, `#helpThunk`, `#setMode`, `#run`, `#sizeThunk`)는 `#retire`,
++       `#help`, `#cooked`, `#terminal`, `#windowSize` 뒤의 원시 훅이며, 호출해야 할 것은
++       후자의 메서드입니다.
+
+% 1 1 0 1d0b26d6244456a2008fa24576efa349
+
+% 1 1 0 1869cb6cdb87dcf20e71c8116e0be18e
+
+% 0 1 0 048901eb78408994046451246fbe4a6e
+
+% 0 1 0 06cb0d549e867cb71832c928104f8307
+
+@ 0 7 0 06ce493e0628ea0b02ac7b2dce655f1a
++   entry #Transport   이 데몬의 호출들이 버스로 주고받는 메시지의 타입
++       추상 타입이며, `Matchable`로 바운드되고, `cli`에 주는 타입 인자로 고정됩니다.
++       `cli[Message]` 안에서 resident는 `Resident over Message`이므로, `#broadcast`는
++       `Message`를 받고 `#bus`는 이를 내놓습니다. 타입 인자가 없는 데몬은 아무것도
++       주고받지 않습니다.
++   entry #bus   데몬의 다른 호출들이 브로드캐스트한 메시지, 도착하는 대로
++       다른 호출이 `#broadcast`를 호출할 때마다 늘어나는 `Chain[Transport]`이며, 이를
++       읽으면 다음 메시지가 올 때까지 블록합니다. 호출 자신의 브로드캐스트는 자신에게
++       전달되지 않습니다.
+
+% 2 1 0 1b76ba48a25eaada0161b9864c53af7c
+
+% 3 1 0 024105e7fe0b8f1d0fc641cb774be860
+
+% 4 1 0 001442c655f8b4f20dc353a6ba7d4c43
+
+% 5 1 0 09354f5a6a6f4da019fe8d3354d8a97d
+
+% 7 1 0 15f9370095ce9ce505f70c6e8488d0fc
+
+% 8 1 0 0fc8c7319a40c9201c6e5687e7e5db72
+
+% 9 1 0 0911b1c98d7bb9be1a5381570ff9f283
+
+% 10 1 0 1624780318500f391b8435d5e6584650
+
+% 0 1 0 13c480d646110f1313a35ce6fab9ad30
+
+% 0 1 0 00d10b82d2435fd90648bb39d93e748b
+
+% 2 1 0 0029d6d2a696fcc9176f502de28b6fc4
+
+% 0 1 0 162188eb6b41edaa11e6d65aaec04127
+
+% 1 1 0 18024a47fb045499101570c204cbab72
+
+% 0 1 0 1a275177d219fa5d1cfaabca4d5782ff
+
+% 0 1 0 14aee964dc17e2cf1ca13474cf7a8c6c
+
+% 2 1 0 02ec42a43d28b8b11935c50391332c1e
+
+% 3 1 0 0d0ef454b26f0c6e09f519b230c33e0a
+
+@ 0 74 0 1be0a5ef0f7766300b755f97b5499dc0
++   entry #broadcast   데몬의 다른 모든 호출에 메시지를 보냄
++       현재 연결된 모든 호출 가운데 보낸 쪽을 제외한 각 호출의 `#bus`에 메시지를 전달합니다.
++       실행 중인 `watch`는 이렇게 해서 다른 호출이 방금 설정을 바꾸었다는 것을 알게 됩니다.
++   entry #retire   이 호출이 끝나면 데몬에게 종료를 요청함
++       데몬은 새 호출을 더 받지 않고, 진행 중인 호출이 (최대 30초 동안) 끝나기를 기다린 뒤
++       종료합니다. 다음 호출은 새 데몬을 시작합니다. `'{admin}' shutdown` 하위 명령은 셸에서
++       같은 일을 합니다. 이 메서드는 일반 애플리케이션에서는 아무 일도 하지 않는
++       `Entrypoint#retire`를 재정의하므로, `Entrypoint`를 대상으로 작성한 도구는 두 환경
++       모두에서 동작합니다.
++   entry #shutdown   `#retire`가 호출하는 썽크: 데몬의 드레인
++   entry #pid   런처가 보고한 클라이언트 프로세스의 pid
++       데몬이 아니라 사용자의 셸을 서비스하는 *런처* 프로세스의 pid입니다. 이 값은 연결된
++       클라이언트를 담은 데몬의 테이블에서 키가 되며, `DaemonLogEvent.Init`과
++       `CloseConnection`이 이 값을 담습니다.
++   entry #cliInput   클라이언트의 stdin이 터미널인지 파이프인지
++       `Terminus` 값입니다. 런처가 stdin이 터미널에 연결되어 있다고 보고하면 `Terminal`,
++       그렇지 않으면 `Pipe`입니다. 데몬은 이를 스스로 알 수 없으므로(데몬의 스트림은 런처의
++       소켓입니다) 이 값은 오로지 런처의 보고입니다. 이 값이 `Terminal`이 아니면 `#cooked`와
++       `#concealed`는 아무 일도 하지 않습니다.
++   entry #cliOutput   클라이언트의 stdout이 터미널인지 파이프인지
++       stdin과 실제로 다를 수 있으므로 따로 보고됩니다. 터미널에서 실행한 `mytool > file`은
++       stdin이 터미널에, stdout이 파일에 연결됩니다. stdout이 터미널이 아니면 호출의
++       `Termcap`에는 너비가 없으므로 아무것도 줄 바꿈되지 않습니다.
++   entry #cliError   클라이언트의 stderr가 터미널인지 파이프인지
++   entry #executable   호출이 실행한 런처 실행 파일의 경로
++       `init` 문서의 `script` 필드를 `Path on Local`로 나타낸 것으로, 실행 파일의 정규
++       경로입니다. `Installer.install`은 이 파일을 `PATH`에 복사합니다.
++   entry #script   데몬에 주어진 그대로의 실행 파일 이름
++       런처가 데몬을 시작할 때 전달하는 `ethereal.name` 속성입니다. 명령의 이름이며, 데몬의
++       상태 디렉터리와 데이터 디렉터리의 이름이기도 합니다.
++   entry #startTime   데몬이 시작된 시각, 에포크 밀리초
++       `ethereal.startTime` 속성에서 읽으며, 런처가 없으면 JVM의 시계에서 읽습니다.
++       `#started`와 `#uptime`은 이 값을 타입 있는 값으로 읽습니다.
++   entry #helpThunk   `#help` 뒤의 썽크: 실행부의 도움말 트리, 또는 `Unset`
++   entry #setMode   `#cooked`와 `#concealed` 뒤의 훅: 런처에 `Tty` 모드를 요청함
++       세션을 통해 `Launcher.Message.Mode`를 보냅니다. 클라이언트의 터미널을 바꿀 수 있는
++       것은 런처뿐이며, stdin이 자신이 소유한 터미널이 아닌 런처는 요청을 무시합니다.
++       이후 로 모드를 복원하는 `#cooked`와 `#concealed`를 사용하는 편이 좋습니다.
++   entry #run   `#terminal` 뒤의 훅: 명령, 인자, 디렉터리를 받아 명령이 끝난 상태를 돌려줌
++   entry #invokedAs   실행 파일을 호출한 이름: 호출자가 제공한 그대로의 `argv[0]`
++       이를 보고하지 않는 런처에서는 `Unset`입니다. 심볼릭 링크로 여러 이름 아래 설치된 하나의
++       실행 파일은 이 값으로 분기할 수 있으며, 모든 별칭이 따뜻한 데몬 하나를 공유합니다.
++       경로는 호출자가 쓴 그대로이므로, 순수한 이름이 필요하면 마지막 세그먼트를 취합니다.
++   entry #sizeThunk   `#windowSize` 뒤의 썽크: 마지막으로 측정한 터미널 크기
++   entry #umask   런처가 보고한 경우, 호출의 파일 생성 마스크
++       `init` 문서의 8진수 `umask` 필드에서 파싱한 galilei `Umask`입니다. 파일 시스템
++       라이브러리는 `Umask.Provider`를 통해 호출이 만드는 모든 것에 이 마스크를 적용하므로,
++       데몬이 만든 파일은 데몬 자신의 `077`이 아니라 클라이언트의 셸이 부여했을 모드를
++       가집니다.
++   entry #fdtable   디스크립터를 가리키는 경로를 위한 클라이언트의 디스크립터 테이블
++       파일 시스템 라이브러리가 무언가를 열기 전에 참조하는 `Fdtable`입니다. `/dev/stdin`,
++       `/dev/stdout`, `/dev/stderr`, `/dev/fd/N`, `/proc/self/fd/N`은 *클라이언트의*
++       디스크립터를 가리킵니다. 0, 1, 2는 세션 자신의 스트림이고, 디스크립터 뒤의 일반 파일은
++       실제 경로로, `mytool <(…)` 같은 파이프는 런처에 요청하면 스트림으로 전달됩니다.
++       클라이언트가 알리지 않은 디스크립터는 데몬 자신의 테이블에서 그 번호에 무엇이 있든
++       아무것도 가리키지 않습니다. 런처가 없으면 `Unset`입니다.
++   entry #raws   텍스트에서 무언가가 손실된 각 인자, 환경 항목, 작업 디렉터리의 네이티브 바이트
++       `init` 문서의 `Launcher.Raw` 레코드입니다. 모든 값이 유효한 UTF-8인 일반적인 경우에는
++       비어 있습니다. `#rawArgument`, `#rawEnvironment`, `#rawWorkingDirectory`가 이를
++       조회합니다.
++   entry #windowSize   런처가 마지막으로 측정한 클라이언트 터미널의 크기 (열, 행)
++       연결할 때 측정하고 `WINCH`와 `CONT`가 올 때마다 다시 측정하므로 항상 최신입니다.
++       호출의 `Termcap`도 같은 측정값을 읽으므로, 표와 줄 바꿈된 텍스트가 현재의 터미널에
++       맞습니다. 클라이언트의 stdout이 터미널이 아니거나 크기가 보고되지 않았으면
++       `Unset`입니다.
++   entry #cooked   클라이언트의 터미널을 에코가 있는 정규 모드로 두고 블록을 실행함
++       런처는 연결하기 전에 터미널을 로 모드로 바꾸어 키 입력을 대화형 세션에 전달할 수 있게
++       합니다. 이는 입력 한 줄만 원하는 명령에는 맞지 않습니다. 에코가 없고 Backspace가 줄
++       안의 바이트로 도착하기 때문입니다. `cooked`는 블록이 실행되는 동안 런처에 정규 모드를
++       요청하고(그러면 터미널 드라이버가 에코와 줄 편집을 제공합니다), 끝나면 `finally`에서
++       로 모드를 복원합니다. `#cliInput`이 터미널이 아니면 아무 일도 하지 않으며, 제어
++       채널을 제공하지 않는 오래된 런처에서는 아무 알림 없이 효과가 없습니다.
+
+% 2 1 0 15e324fb2d682549032fa0d4d813d76a
+
+% 3 1 0 0b2a3fdeb2608e0205a0286646c9ebbe
+
+% 4 1 0 1affdc3ce9ce74751183cec0a915815b
+
+% 5 1 0 1e9d0b7d64daa0fb1348f927a8a84c5f
+
+% 7 1 0 162d789a7dc434ef195131f5f67cca98
+
+% 8 1 0 07cae91c76fb2ccd156cb1ad3dc9bcd1
+
+% 9 1 0 0c2632634853399d18202bb6709f6710
+
+% 10 1 0 11a427ddd6d161c00ae86ecb1b3bd8c0
+
+% 12 1 0 1f78bdb23125e3fe0cf6cdfe0b62e4a6
+
+% 0 1 0 0c88ac1c1f2fef7e0fa77c260c1d4924
+
+% 1 1 0 06dcd2230c4ac5410014d8af6376b9a5
+
+% 0 1 0 14ff90ba9d3e658b0402cba3ef272a61
+
+% 0 1 0 1aec06132a346e4e057c751053ff8852
+
+% 0 1 0 138bff2b59c8e5cd1dd5a46f79562c32
+
+% 0 1 0 1002a9c25a85f1a11ebca16707cc4429
+
+% 1 1 0 1f869170c6ceba800150eb133b1b6710
+
+% 2 1 0 0eed422ce40344f10ac5f7f7af8001c0
+
+@ 0 13 0 0ba6d801fe3ac0270423ba231f7d4bc8
++   entry #concealed   아무것도 에코하지 않는 정규 모드로 블록을 실행함: 비밀번호를 읽는 방법
++       `#cooked`와 같이, 블록이 실행되는 동안 터미널 드라이버의 줄 편집은 제공하되 에코는 하지
++       않습니다. 끝나면 로 모드를 복원합니다. stdin이 터미널이 아니면 아무 일도 하지 않습니다.
++   entry #terminal   클라이언트의 터미널에서 명령을 실행하고, 명령이 끝난 상태를 돌려줌
++       편집기, 페이저, `ssh`, `sudo`처럼 터미널이 필요한 프로그램을 위한 것으로, 어떤 터미널과도
++       분리된 데몬 프로세스는 터미널에 닿을 수 없습니다. 런처는 터미널 입력의 전달을 멈추고
++       호출의 출력을 보류하며, 터미널의 저장된 상태를 복원한 뒤 클라이언트의 환경과 표준
++       스트림으로(주어졌다면 `pwd`에서) 명령을 실행합니다. 명령이 끝나면 터미널을 되돌리고
++       상태를 보고합니다. 상태는 종료 코드, 프로세스를 끝낸 신호에 128을 더한 값, 또는 실행할
++       수 없었다면 127이며, 클라이언트의 stdin이 터미널이 아닐 때도 127입니다. 명령은 한 번에
++       하나씩 실행됩니다. 출력은 호출이 아니라 터미널로 갑니다. 프로그램의 출력을 캡처하려면
++       이 프로세스에서 `sh"…".exec`로 실행합니다.
+
+% 2 1 0 0d1abdd88af359c613a81c8491e6beb7
+
+% 3 1 0 1d52f3708c472f9e00485c24defb5520
+
+% 4 1 0 0eaedc0acf634125003a4f3bfba193ff
+
+% 5 1 0 1195bae3826cda0e093f824d805a789a
+
+% 7 1 0 0a8d4ee15eb9f3e507411dbe13a3aa68
+
+% 8 1 0 0d5175fdb6bc11490c8a7e1e369f63b0
+
+% 9 1 0 0034259de9ce65b90ec046dca30c9424
+
+% 10 1 0 1d4b4f11e556dfe61435a5baedaa5ebe
+
+% 12 1 0 0eee76151e3b31620243d77aa81cd984
+
+% 0 1 0 173649a6212830dc00cc31d3d26c52c4
+
+% 1 1 0 19083e0a9b00ecd21c6a0024b1fa1dfa
+
+% 0 1 0 1f3e4cbf24c0c8cc06dd2b892f716046
+
+% 0 1 0 1489c10d10263cb20ad75173a5645514
+
+% 1 1 0 13eae29cdf9fb2950523dbce53e2297d
+
+@ 0 28 0 136b5667a06a4f241688adf53c5e7bae
++   entry #rawArgument   텍스트에서 무언가가 손실된 경우, 주어진 인덱스의 인자에 대한 운영체제 자체의 바이트
++       유효한 UTF-8이 아닌 인자는 JVM이 전달하는 것처럼 문제의 바이트가 U+FFFD로 바뀐 채
++       `arguments`에 도착합니다. 이 메서드는 0부터 센 `index` 위치의 인자에 대해 주어진
++       그대로의 바이트를 돌려줍니다. Unix에서는 바이트 자체이고, Windows에서는 리틀 엔디언
++       UTF-16 코드 유닛입니다. 텍스트가 인자를 정확히 담고 있는 일반적인 경우에는 `Unset`이므로,
++       호출자는 텍스트로 대체합니다.
++   entry #rawEnvironment   주어진 인덱스의 환경 항목(`NAME=value`)에 대한 운영체제 자체의 바이트
++       `#rawArgument`와 같으며, 런처가 전달한 환경의 `index` 위치 항목에 대한 것입니다.
++       텍스트가 정확한 항목에는 `Unset`입니다.
++   entry #rawWorkingDirectory   텍스트로 담을 수 없었던 경우, 작업 디렉터리의 바이트
++   entry #help   완성 실행부가 만든, 이 명령의 구조화된 도움말 트리
++       데몬이 지연 생성하고 메모이즈합니다. 애플리케이션의 순수한 부분을 탭 완성 모드로 다시
++       실행하여 하위 명령과 플래그의 트리를 알아냅니다. 트리를 만들 수 있는 것은
++       `executives.completionsExecutive`뿐이며, 다른 실행부에서는 명령의 이름만 있고 그 아래에
++       아무것도 없는 루트 `Help`입니다.
++   entry #localHelp   이 호출이 지금까지 일치시킨 하위 명령으로 좁힌 도움말 트리
++       호출의 `Cli`가 필요합니다. `help().local(cli.matches)`이므로, 애플리케이션의 한 부분은
++       자기 자신만 문서화하며, 아무것도 일치하지 않았거나 일치한 경로가 트리에 없으면 전체
++       트리로 대체됩니다.
++   entry #buildId   데몬을 시작한 실행 파일의 빌드 ID, 런처가 없으면 0
++       런처가 전달하는 64비트 `build.id` 속성(xek의 `--build-id`)이며, 런처가 없으면
++       클래스패스 리소스 `build.id`, 그것도 없으면 0입니다. `Upgrade`를 스테이징하기 전에
++       제공되는 릴리스의 빌드 ID와 비교합니다.
++   entry #started   데몬이 시작된 시각, 에포크 밀리초로 만들 수 있는 임의의 순간 타입으로
++       `resident.started[Instant]`이며, 임의의 `Instantiable across Instants from Long`에
++       대해 동작합니다.
++   entry #uptime   데몬이 실행된 기간, 나노초로 만들 수 있는 임의의 지속 시간 타입으로
++       `resident.uptime[Duration]`이며, 임의의 `Instantiable across Durations from Long`에
++       대해 동작합니다. 음수가 되지 않습니다.
+
+@ 0 1 0 131e47acbb0a92ef03cf720d02d88522
++ entry .Launcher   런처와 데몬 사이의 프로토콜: `ethereal-launcher` TEL 스키마, 그 메시지, 그리고 BinTEL 코덱
+
+% 1 1 0 00522e759a580c73117a5ac368148636
+
+@ 0 14 0 1fcb7480f7308aee058b0a7d69184ed8
++       `Launcher`는 Ethereal 런처(`propensive/xek`가 배포하는 Rust 러너)와 그 데몬 사이의
++       계약입니다. 호출 하나는 연결 하나입니다. 연결은 `init` 문서로 시작하고, 이후 양방향으로
++       세션의 문서들(모든 스트림의 `data` 청크, `end`, `credit`, `open`,
++       `signal`/`signal-ack`, `mode`, `run`/`exited`, `closed`)을 실어 나르다가 데몬의
++       `exit-status`로 끝납니다. `verify`와 `shutdown`은 각자의 짧은 연결에서 요청됩니다.
++       TEL 스키마가 명세입니다. 그 텍스트는 ethereal 자체 jar의 리소스
++       `ethereal/ethereal-launcher.tel`이며, xek의 `spec/ethereal-launcher.tel`과 바이트
++       단위로 같고, `.Message`는 변형 하나하나까지 스키마를 그대로 따릅니다. 전송되는 각
++       문서는 프레이밍된 BinTEL 문서 하나(매직, 길이, 스키마의 33바이트 `.signature`, 본문)이며,
++       양쪽 모두 필드를 읽기 전에 시그니처를 비교합니다. 따라서 서로 다른 스키마로 빌드된 런처와
++       데몬은 필드를 잘못 읽는 대신 첫 문서에서 서로를 거부합니다
++       (`DaemonLogEvent.ProtocolMismatch`). 데몬은 신뢰할 수 없는 상대로부터 읽으므로,
++       `.maximumLength`를 넘는 선언된 길이는 처리되기 전에 거부됩니다.
+
+% 2 1 0 094dd935b9eb1b48187b02752fcd74c2
+
+% 3 1 0 12c0048936a7c4f81bcb90047bf2cd44
+
+% 0 1 0 15197dcf0196e01b079447687171f2d6
+
+% 0 1 0 0abad2860619fc471fbd13fc658fa1ea
+
+% 0 1 0 169ec0141778a3f41243c7207b6f24db
+
+% 1 1 0 18718fa4de8a1ce404caa60f6143050d
+
+@ 0 3 0 0d1dd33cfb6e674b172d9ced1f4dabe8
++       애플리케이션은 프로토콜을 직접 다루지 않습니다. 그것은 `cli`와 `Session`이 합니다. 이
++       객체가 공개된 이유는 데몬을 직접 구동하는 도구나 전송 바이트를 러너의 것과 맞춰 고정하는
++       테스트가 같은 문서를 만들고 읽을 수 있게 하기 위해서입니다.
+
+% 1 1 0 1c5f318544675c6412d5bb8bbf74c4dd
+
+% 0 1 0 1832d31b21f1cfa70bae914e70f57824
+
+@ 0 25 0 18ccefedc3055e040a87536cae7520de
++   entry .schemaText   ethereal 자체 jar에서 읽은 `ethereal-launcher` TEL 스키마의 텍스트
++       리소스 `ethereal/ethereal-launcher.tel`을 ethereal 자신의 클래스로더
++       (`Classloader[Launcher.type]`)로 한 번 읽으므로, 이를 처음 필요로 하는 스레드는 어떤
++       컨텍스트 클래스로더를 가지고 있어도 됩니다. 리소스가 없으면 패키징 오류이며 예외를
++       던집니다.
++   entry .schema   코덱이 인코딩할 때 기준으로 삼는, 파싱하고 검증한 `Tels` 스키마
++       `.schemaText`에서 한 번 파싱합니다. 잘못된 스키마는 런타임 상황이 아니라 프로그래밍
++       오류입니다.
++   entry .signature   모든 문서가 담는 스키마의 33바이트 palimpsest 시그니처
++       수신 시 바이트 단위로 비교합니다. 다른 시그니처를 담은 문서에 대해 `.decode`는 `Unset`을
++       돌려줍니다. 데몬은 또한 이 시그니처를 `acceptance` 상태 파일에 기록하여, 런처가 연결하기
++       전에 참조할 수 있게 합니다.
++   entry .maximumLength   데몬이 읽는 가장 긴 문서: 1메비바이트
++       이를 넘는 선언된 길이에 대해 `.readDocument`는 본문을 읽지 않고 `Unset`을 돌려줍니다.
++       청크는 최대 `.maximumChunk`이며, 호출의 환경과 인자는 넉넉히 들어갑니다.
++   entry .maximumChunk   `data` 문서 하나가 담는 최대 바이트 수: 65536
++       각 스트림이 각 방향으로 처음 가지는 크레딧이기도 합니다(`Session.window`).
++   entry .encode   메시지를 프레이밍된 BinTEL 문서 하나로 만듦
++       매직, 길이 varint, `.signature`, 본문입니다. 모든 스트림의 모든 청크가 이 경로를
++       거치므로, `Data` 메시지는 직접 프레이밍하여 그 바이트가 중간에 BASE-256 텍스트 없이
++       프레임에 곧바로 들어갑니다. 요소들이 라이브러리 자신의 스키마에 맞추어 만들어지므로
++       실패할 수 없습니다.
++   entry .decode   프레이밍된 문서가 담은 메시지, 또는 `Unset`
++       문서가 잘못되었거나, 다른 스키마의 시그니처를 담았거나, `.Message`에 맞지 않으면
++       `Unset`입니다. `Data` 문서는 `.encode`가 쓰는 방식대로 직접 읽습니다.
+
+% 2 1 0 1407a8db742030040a6e87d65ebdf2b0
+
+% 3 1 0 00c4cd1e6429af2f153664e53cbc88c4
+
+% 0 1 0 05273ff249c4eab8071c612c7cc57733
+
+% 1 1 0 112ebe47a4a7816b0f36be0a11955485
+
+@ 0 6 0 0c4e80291795c88706809d60722baa91
++   entry .readDocument   `java.io.InputStream`에서 프레이밍된 문서를 정확히 하나 읽음
++       4바이트 매직, 길이 varint, 그리고 선언된 수만큼의 바이트를 읽고 그 뒤에 오는 것은
++       읽지 않은 채 두며, 프레임 전체를 `.decode`에 넘길 수 있게 돌려줍니다. 입력이 끝났을 때,
++       헤더가 잘못되었을 때, 길이가 `.maximumLength`를 넘을 때, 또는 선언된 길이 전에
++       스트림이 끝날 때는 `Unset`입니다.
++   entry .Descriptor   `init` 문서가 알리는, 클라이언트가 가진 파일 디스크립터
+
+% 1 1 0 191554fd0930a4990a2b463178c1488b
+
+@ 0 10 0 0d34264539d0a28b14624dab6dc1a260
++         클라이언트의 디스크립터는 클라이언트가 보는 번호(0, 1, 2 포함)로 번호가 매겨지며, 각각
++         방향과 종류, 그리고 일반 파일이라면 데몬이 직접 열 수 있는 실제 경로를 가집니다. 그 밖의
++         것은 `Launcher.Message.Open`으로 디스크립터를 번호로 이름 붙인 스트림으로 열어서
++         접근합니다. `Resident#fdtable`이 이를 참조합니다.
++     entry #fd   클라이언트가 가진 디스크립터의 번호
++     entry #direction   디스크립터를 연 방식: `r`, `w`, `rw`
++     entry #kind   `file`, `pipe`, `tty`, `socket`, `other`
++     entry #path   일반 파일의 실제 경로, 그 밖에는 `Unset`
++   entry .Raw   텍스트에서 무언가가 손실된 경우, 운영체제가 준 그대로의 `init` 문서 값
+
+% 1 1 0 1d7297d5ea0f8c570c93d63e041c613e
+
+@ 0 9 0 08d5f861866b854e02de0a6b49637b29
++         유효한 UTF-8이 아닌(또는 Windows에서 짝이 없는 서로게이트를 담은) 인자나 환경 항목,
++         또는 작업 디렉터리는, 담을 수 없었던 부분을 U+FFFD로 바꾼 텍스트로 보내지고, `Raw`로
++         한 번 더 보내집니다. 이는 플랫폼 자체의 바이트로, Unix에서는 바이트, Windows에서는
++         리틀 엔디언 UTF-16 코드 유닛입니다. `Resident#rawArgument`,
++         `Resident#rawEnvironment`, `Resident#rawWorkingDirectory`가 이를 조회합니다.
++     entry #kind   `argument`, `environment`, `pwd`
++     entry #index   인자나 환경 항목 가운데의 위치, 0부터, `pwd`에는 `Unset`
++     entry #bytes   값에 대한 플랫폼 자체의 바이트
++   entry .Message   프로토콜의 문서, 스키마의 변형마다 케이스 하나
+
+% 1 1 0 18c5b78d5c48089215dacab4c6b67594
+
+@ 0 5 0 1d4a575b04a262c20e8213717b9c44d7
++         스키마 루트 `select`의 열다섯 변형을 그 순서대로 담으므로, 각 케이스의 인덱스가 전송
++         시의 변형 인덱스입니다. 런처는 `Init`, `Data`, `End`, `Credit`, `Signal`, `Closed`,
++         `Exited`, `Verify`, `Shutdown`을 보내고, 데몬은 `Data`, `End`, `Credit`, `Open`,
++         `SignalAck`, `Mode`, `Closed`, `Run`, `ExitStatus`, `Verdict`를 보냅니다.
++         `Verify`와 `Shutdown`에는 필드가 없습니다.
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 0 1 0 0a9c20ea134f3fa702331949e4fc1ca4
+
+% 0 1 0 1ea55570eda2a0d91aad24856340d0d2
+
+% 0 1 0 09f52cc11c8467c10f3d885a12ab3805
+
+% 0 1 0 1422f0b7fb29dd3f0aab36f019e9b412
+
+% 0 1 0 0ccb4f5ad6e7bf6610ed93fe129fb64e
+
+% 0 1 0 03833d4a5c8a68261da19d95a13e2276
+
+% 0 1 0 14bd6dfebf2c4e9d1b07527e9dd6cc24
+
+% 0 1 0 1140b2a5cf4b69680b8e2f6e7bf0e937
+
+% 0 1 0 05f6a2c155c6ee4d0192f811ed5d989d
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 7 0 16377d3c38c810e5178ce1a14644b7f2
++         `Verify`는 별도의 연결에서, 데몬이 시작된 런처 파일이 데몬이 기억하는 내용을 아직
++         가지고 있는지 묻습니다(파일의 mtime이 데몬의 `build` 파일과 다를 때 보냅니다). 데몬은
++         `Verdict`로 답하고, 오래되었다면 스스로 드레인하여 런처의 새 데몬이 자리를 대신할 수
++         있게 합니다. `Shutdown`은 데몬에게 새 호출을 더 받지 말고, 진행 중인 호출이 끝나게 둔
++         뒤 종료하라고 요청합니다. 이에 대한 응답은 없습니다.
++     entry .Init   새 호출, 그 호출을 실어 나르는 세션을 엶
+
+% 1 1 0 0e78c49ef3e12ebd1ee4d27be946e710
+
+@ 0 24 0 01214a4ca54881ef075a5c314ae92a44
++           모든 호출 연결의 첫 문서입니다. 세 tty 플래그는 클라이언트의 어느 스트림이 터미널에
++           연결되어 있는지 알려 주며, 데몬은 이를 스스로 알아낼 수 없습니다. 사용자는 플랫폼의
++           식별자(Unix에서는 숫자, Windows에서는 SID)이며, 데몬 자신이 아닌 다른 사용자의
++           `Init`은 종료 상태 2로 거부됩니다. 드레인 중인 데몬도 같은 방식으로 거부합니다.
++       entry #pid   클라이언트 프로세스의 pid
++       entry #uid   사용자에 대한 플랫폼의 식별자: Unix에서는 숫자, Windows에서는 SID
++       entry #username   사용자의 로그인 이름
++       entry #script   실행 파일의 정규 경로
++       entry #pwd   호출의 작업 디렉터리
++       entry #stdinTty   클라이언트의 stdin이 터미널인지
++       entry #stdoutTty   클라이언트의 stdout이 터미널인지
++       entry #stderrTty   클라이언트의 stderr가 터미널인지
++       entry #arguments   호출의 인자, 텍스트로
++       entry #environment   호출의 환경, 각 항목은 `NAME=value` 형태
++       entry #invokedAs   호출자가 제공한 그대로의 `argv[0]`, 다중 호출 바이너리가 분기하는 데 사용
++       entry #umask   보고된 경우, 호출의 umask, 8진수
++       entry #columns   stdout이 터미널일 때 터미널의 너비
++       entry #rows   stdout이 터미널일 때 터미널의 높이
++       entry #inputCodepage   있다면 Windows 콘솔의 입력 코드 페이지
++       entry #outputCodepage   있다면 Windows 콘솔의 출력 코드 페이지
++       entry #descriptors   클라이언트가 가진 디스크립터, 데몬이 스트림으로 열 수 있음
++       entry #raws   텍스트 형태에서 무언가가 손실된 값, 운영체제가 준 그대로
++     entry .Data   스트림의 청크 하나, 최대 `Launcher.maximumChunk` 바이트
+
+% 1 1 0 0def5007e78c5ace04c30da62b29f12d
+
+@ 0 6 0 1131e25ae2c859aa1affde4d3e0773a4
++           양방향으로 보냅니다. 스트림은 `stdin`, `stdout`, `stderr`, 또는 열린 디스크립터의
++           번호이며, 보내는 쪽은 한 스트림에서 그 스트림에 대해 가진 크레딧보다 많은 바이트를
++           미처리 상태로 두지 않습니다.
++       entry #stream   `stdin`, `stdout`, `stderr`, 또는 디스크립터의 번호
++       entry #bytes   청크의 바이트
++     entry .End   앞서 보낸 모든 청크 뒤에, 이름이 붙은 스트림이 끝났음
+
+% 1 1 0 1bb398c87792bfe70161c82f7cb01a76
+
+@ 0 5 0 12be1476df2506d713ffdf0623a6223a
++           stdin이나 읽기용으로 연 디스크립터를 읽는 데몬 쪽 리더에게는 파일 끝이고, 쓰기용으로
++           연 디스크립터에 대해서는 데몬이 닫는 것입니다. 이 스트림으로는 더 이상 아무것도
++           보내지 않습니다.
++       entry #stream   끝난 스트림
++     entry .Credit   스트림의 수신자가 이만큼의 바이트를 더 받을 수 있음
+
+% 1 1 0 08fc86de210c1958077bbc9b44b7fed6
+
+@ 0 7 0 1bb733cb4a7b600706ceaa509430b0e4
++           흐름 제어입니다. 각 스트림은 각 방향으로 65536바이트의 크레딧으로 시작하며, 수신자는
++           소비하는 만큼 청크 단위가 아니라 윈도의 절반 단위로 크레딧을 더 부여합니다. 클라이언트가
++           느리게 비우는 생산자는 자기 스트림만 멈추므로, 일시 정지된 `mytool | less`도 여전히
++           신호를 받습니다.
++       entry #stream   크레딧이 적용되는 스트림
++       entry #bytes   앞서 부여한 크레딧에 더해, 추가로 보낼 수 있는 바이트 수
++     entry .Open   클라이언트가 알린 디스크립터의 전달을 시작하도록 런처에 요청함
+
+% 1 1 0 179b26300910df7c06f2fd8d73228bd9
+
+@ 0 6 0 0384960b49afb9ea1782ecb33d425efe
++           호출이 `/dev/fd/N`을 열 때 데몬이 보냅니다. 디스크립터가 읽기용으로 열렸다면
++           클라이언트에서 오는 `Data` 문서로, 쓰기용으로 열렸다면 데몬이 보내는 `Data` 문서를
++           기록하는 방식으로 전달됩니다. 응답은 없으며, 스트림이 그냥 시작됩니다. 데몬이 알리지
++           않은 디스크립터나, 열려 있는 동안 다시 여는 디스크립터는 무시됩니다.
++       entry #stream   디스크립터의 번호
++     entry .Signal   클라이언트가 받은 신호, 또는 Windows 콘솔 제어 이벤트
+
+% 1 1 0 12b25603ba2f63651323b931db442265
+
+@ 0 10 0 1bb793b497fa582b024175b174990b10
++           `SIG` 접두사 없이 이름을 붙입니다. `WINCH`와 `CONT`는 터미널의 현재 크기를 담고,
++           Windows의 닫기, 로그오프, 종료는 시스템이 클라이언트를 강제로 끝내기 전까지 허용하는
++           밀리초를 담습니다. 데몬은 이를 profanity `Signal`로 호출의 트랩에 전달하고
++           `SignalAck`로 답합니다. 런처는 답을 받기 전까지 다음 신호를 보내지 않습니다.
++       entry #name   `SIG` 접두사를 뗀 신호의 이름, 또는 Windows 이벤트
++       entry #columns   터미널의 너비, `WINCH`와 `CONT`에 포함
++       entry #rows   터미널의 높이, `WINCH`와 `CONT`에 포함
++       entry #deadline   Windows의 닫기, 로그오프, 종료가 허용하는 밀리초
++     entry .SignalAck   마지막으로 보낸 신호를 호출이 수락했는지
+
+% 1 1 0 06e3b463ac7f9814137a2005141b407d
+
+@ 0 5 0 0125cd8670c905dc18cc33b13ef22808
++           트랩이 `SignalResponse.Accept`로 답하면 `accept`는 참입니다. 거짓이면(트랩이
++           신호를 거부하거나 미루었거나, 트랩이 없거나, 트랩이 너무 느리게 답했으면) 런처는 그
++           신호에 대한 운영체제의 기본 동작으로 대체합니다.
++       entry #accept   호출이 신호를 수락했는지
++     entry .Mode   클라이언트의 터미널을 정규 모드 또는 로 모드로 바꾸도록 런처에 요청함
+
+% 1 1 0 165ad5937bb059930d315cd890ce88da
+
+@ 0 7 0 00a8b2fe995ec39e18080a86f7599ed4
++           `canonical`은 쿡드 모드를 요청하며, `echo`도 설정되어 있으면 에코가 함께 켜집니다.
++           에코 없는 정규 모드는 비밀번호를 읽는 방법이고, 두 플래그가 모두 없으면 로
++           모드입니다. 런처는 아무 응답도 하지 않으며, 자신이 소유하지 않은 터미널은 그대로
++           둡니다. `Resident#cooked`와 `Resident#concealed`가 이를 보냅니다.
++       entry #canonical   쿡드 모드, 거짓이면 로 모드
++       entry #echo   입력한 내용을 터미널이 에코하는지
++     entry .Closed   이름이 붙은 스트림이 리더를 잃었음
+
+% 1 1 0 156161a9d5e727fe09ad954d7631df0e
+
+@ 0 7 0 187aa1e611852ea0005d2dc60e663ab3
++           런처가 보낼 때: 클라이언트의 stdout이나 stderr, 또는 쓰기용으로 연 디스크립터에 쓸 수
++           없었습니다. 그 스트림에 대한 호출의 이후 쓰기는 끊어진 파이프처럼 `Egress.Error`를
++           발생시킵니다. 데몬이 보낼 때: 호출이 읽기용으로 연 디스크립터를 끝까지 읽기 전에
++           닫았으며, 런처는 그 디스크립터의 전달을 멈춥니다.
++       entry #stream   리더가 사라진 스트림
++     entry .ExitStatus   세션을 끝내는 호출의 종료 상태
+
+% 1 1 0 12190c840639a7cf1002e590935a758a
+
+@ 0 4 0 15d1f5eb7815e0ea0db9a7149d927692
++           모든 스트림의 모든 청크 뒤에 데몬이 쓰는 마지막 문서입니다. 런처가 이를 받으면
++           연결이 닫힙니다.
++       entry #code   종료 상태
++     entry .Verdict   `Verify`에 대한 데몬의 답: 런처 파일이 바뀌지 않았는지
+
+% 1 1 0 16b2d7d2729673ff0ff30ceb78cceadf
+
+@ 0 6 0 017cca875e3c57b80e308cf20002794d
++           런처 파일의 내용이 데몬을 시작한 그대로이면 `fresh`입니다(`touch`처럼 메타데이터만
++           바뀐 경우를 포함하며, 데몬은 이를 기억하여 해시를 반복하지 않습니다). 그렇지 않으면
++           데몬은 스스로 드레인하고, 런처는 데몬이 끝나기를 기다린 뒤 새 데몬을 시작합니다.
++       entry #fresh   런처 파일이 데몬이 기억하는 내용을 아직 가지고 있는지
++     entry .Run   클라이언트의 터미널에서 명령을 실행하도록 런처에 요청함
+
+% 1 1 0 0222fc517ae0b4e60f8ef39fc55db1da
+
+@ 0 9 0 067cac8609d5f89a0785c4155cccccc0
++           편집기, 페이저, `ssh`, `sudo`를 위한 것입니다. 런처는 터미널 입력의 전달을 멈추고,
++           호출의 출력을 보류하며, 터미널의 저장된 상태를 복원한 뒤 클라이언트의 환경과
++           스트림으로(주어졌다면 `pwd`에서) 명령을 실행하고, 명령이 끝나면 `Exited`로 답합니다.
++           stdin이 자신이 소유한 터미널이 아닌 클라이언트는 즉시 `Exited(127)`로 답합니다.
++           `Resident#terminal`이 이를 보냅니다.
++       entry #command   실행할 명령
++       entry #arguments   명령의 인자
++       entry #pwd   호출의 디렉터리가 아니라면, 명령을 실행할 디렉터리
++     entry .Exited   데몬이 실행을 요청한 명령이 끝난 상태
+
+% 1 1 0 06c9800360d7d73a0bcb4d71ce441479
+
+@ 0 3 0 01467809d8f46f1b073567784c91bc68
++           종료 코드, 프로세스를 끝낸 신호에 128을 더한 값, 또는 명령을 실행할 수 없었다면
++           127입니다.
++       entry #code   상태
+
+@ 0 1 0 10d1a488772dfc7c1df0431dde18943e
++ entry .Session   호출 세션의 데몬 쪽 절반: 연결 하나, 리더 스레드, 라이터 스레드
+
+% 1 1 0 0896673bcfd7675b018df2636d4631d6
+
+% 2 1 0 0c4cc088ac8235b0128da9acca2a7081
+
+@ 0 10 0 00826d135bb4ac9e03e6c21c477f1bc1
++       직접 사용하지 않습니다. `cli`가 `Init`마다 하나씩 만들며, 호출의 `Stdio`는 그 스트림
++       위에 만들어집니다. 세션은 호출의 모든 스트림을 스트림별 크레딧 아래에서
++       `Launcher.Message.Data` 문서로 실어 나르고, 그 사이에 제어 트래픽을 끼워 넣습니다.
++       리더는 소켓 외에는 아무것도 기다리지 않습니다. 각 청크를 해당 스트림에 넣고, 각 제어
++       문서를 즉시 처리하며, 트랩이 잠들 수 있으므로 신호는 별도의 스레드에 넘깁니다. 라이터는
++       연결에 쓰는 유일한 스레드이며, 제어 문서를 데이터보다 앞에 씁니다. 스트림의 생산자는
++       어떤 락도 잡지 않은 채 크레딧을 기다리므로, 클라이언트가 느리게 비우는 스트림은 자기
++       생산자만 멈춥니다. 컴패니언은 프로토콜의 수치인 `.window`와 `.chunk`, 그리고 프로세스
++       자신의 디스크립터 경로 중 어느 것이 디스크립터를 가리키는지 알려 주는 `.governed`를
++       담습니다.
+
+% 1 1 0 08d458f20bc48dd61a6041f78ec623d8
+
+@ 0 18 0 06c212de1abd4a350e8891a7ffc20367
++   entry .window   각 스트림이 각 방향으로 처음 가지는 크레딧: 65536바이트
++   entry .chunk   `data` 문서 하나가 담는 최대 바이트 수: `Launcher.maximumChunk`
++   entry .governed   `/dev/stdin`이나 `/dev/fd/63` 같은 경로가 디스크립터를 가리킨다면, 그 디스크립터 번호
++       `/dev/stdin`, `/dev/stdout`, `/dev/stderr`는 0, 1, 2이고, `/dev/fd/N`과
++       `/proc/self/fd/N`은 여덟 자리 미만의 10진수에 대해 `N`이며, 그 밖의 경로는
++       `Unset`입니다. 이런 경로는 클라이언트가 그 디스크립터를 가졌든 아니든 클라이언트의
++       테이블이 답할 몫이므로, 이를 통해 데몬 자신의 테이블에 닿는 일은 없습니다.
++   entry #send   제어 문서를 데이터보다 앞서 라이터의 큐에 넣음
++   entry #finish   이쪽에서 세션을 끝냄: 앞서 큐에 들어간 모든 것 뒤에 `exit-status`
++   entry #awaitWritten   `#finish` 뒤에 라이터의 큐가 비기를 기다려, 상태가 런처에 도달하게 함
++   entry #stdin   호출의 stdin, 런처의 `data` 문서가 공급하는 `SessionInput`
++   entry #stdout   호출의 stdout, 크레딧 아래에서 보내는 `SessionOutput`
++   entry #stderr   호출의 stderr, 크레딧 아래에서 보내는 `SessionOutput`
++   entry #windowSize   런처가 마지막으로 측정한 클라이언트 터미널의 크기, `Atomic.Ref`로
++   entry #terminal   `Run` 문서로 클라이언트의 터미널에서 명령을 실행하고 `Exited`를 기다림
++       한 번에 하나씩 실행합니다. 런처가 사라졌거나 끝내 답하지 않으면 127입니다.
++   entry #start   라이터 스레드와 리더 스레드를 시작함
++   entry #fdtable   `Fdtable`로 나타낸 클라이언트의 디스크립터, `/dev/stdin` 같은 경로에 대해 참조됨
+
+@ 0 1 0 00e4f62b3c104d1404f61fc5c841844c
++ entry .SessionInput   런처가 보내는 한 스트림의 청크들, `java.io.InputStream`으로
+
+% 1 1 0 0b8f32879c9ec1de12abf51ca9e96011
+
+% 2 1 0 067d2fa0a0108ab4041ddfa00aa4691c
+
+@ 0 10 0 183bcb19dd5a12391bb3aa78fa8f896a
++       직접 사용하지 않습니다. 호출의 stdin, 또는 읽기용으로 연 디스크립터 뒤에 있는
++       스트림입니다. 청크는 세션의 리더가 `#push`로 넣고, 호출의 stdin을 읽는 쪽이 가져갑니다.
++       스트림은 소비하는 만큼 윈도의 절반 단위로 런처에 크레딧을 더 부여하므로, 클라이언트의
++       입력은 호출이 요청한 만큼만 가져옵니다.
++   entry #push   청크를 넣음, 스트림이 끝난 뒤에는 무시됨
++   entry #end   스트림을 끝난 것으로 표시함: 넣어 둔 청크를 넘어 읽으면 파일 끝
++   entry #isEnded   런처가 이 스트림에 대해 `end`를 보냈는지
++   entry #read   청크를 사용할 수 있거나 스트림이 끝날 때까지 블록함
++   entry #available   넣어 두었지만 아직 읽지 않은 바이트
+
+@ 0 1 0 0674b31ba9e20a0719dca2105b6d0e85
++ entry .SessionOutput   데몬이 보내는 스트림, 청크 하나만큼 버퍼링하고 크레딧 아래에서 보냄
+
+% 1 1 0 16dc597fee12397c1dd02b3f1f0b8f5d
+
+% 2 1 0 1463cf3a95cd59c114ce4b76331169d2
+
+@ 0 9 0 13a411787ef4b00c0e7f30d9e1caf45c
++       직접 사용하지 않습니다. 호출의 stdout이나 stderr, 또는 쓰기용으로 연 디스크립터 뒤에
++       있는 스트림입니다. 바이트는 `Session.chunk`까지 버퍼링되며, `flush`가 호출될 때(호출의
++       `PrintStream`은 쓸 때마다 이를 호출합니다) 또는 버퍼가 가득 찼을 때 보내집니다. 각
++       청크는 런처가 그에 대한 크레딧을 부여한 뒤에 보내집니다. 런처가 스트림이 닫혔다고
++       보고하거나 사라지면, 쓰기는 `Egress.Error`를 발생시킵니다.
++   entry #severed   클라이언트 쪽 스트림의 리더가 사라지면 설정됨: 이후의 모든 쓰기는 `Egress.Error`를 발생시킴
++   entry #write   바이트를 버퍼링하고, 가득 찬 청크마다 플러시함
++   entry #flush   버퍼링된 바이트를 청크로 보냄, 각 청크마다 크레딧을 기다림
++   entry #close   플러시함, 연결은 스트림이 아니라 세션이 닫음
+
+@ 0 1 0 1fbedda9791939ce1873e11aa4b79d7c
++ entry .Client   세션 밖에서 데몬이 호출에 대해 보관하는 것: 버스와 `Cli`
+
+% 1 1 0 1e7f0a47e29a875e17f425fb21240eb8
+
+% 2 1 0 0fd0bde47fc8e2971ad2e460dee9e2fa
+
+@ 0 10 0 09df864e6e072cc3141bc876e1fc1122
++       직접 사용하지 않습니다. 연결된 클라이언트에 대한 데몬의 레코드로, 클라이언트의 pid를
++       키로 하며, 메시지 버스에서 클라이언트의 자리와 그 `Cli`의 약속(promise)을 담습니다.
++       세션의 신호 분배는 호출이 그것을 만들기 전에 이를 필요로 할 수 있습니다.
++       `Client[bus](pid)`는 `Topic`이 버스의 메시지 타입인 레코드를 만듭니다.
++   entry .apply   pid에 대한 클라이언트 레코드, 데몬의 버스에 맞는 타입
++   entry #pid   클라이언트 프로세스의 pid
++   entry #Topic   버스의 메시지 타입
++   entry #invocation   호출의 `Cli`에 대한 약속, 호출이 이를 만들면 완료됨
++   entry #bus   다른 호출에서 온 브로드캐스트가 도착하는 릴레이
++   entry #receive   다른 호출이 브로드캐스트한 메시지를 전달함
+
+@ 0 1 0 18977be9a59f7a7f0e4fed805e4c38da
++ entry .DaemonEnvironment   데몬이 시작될 때 런처가 보낸 그대로의 환경
+
+% 1 1 0 1862cfc4d7dbf93211b98c0ecbdea097
+
+@ 0 9 0 0663fbd71dc982431fa4f69c540c9b2b
++       런처는 자체적으로 정리한 환경(`PATH`, `HOME`, `USER`, `LOGNAME`, `SHELL`, `LANG`,
++       `LC_*`, `TZ`, `TMPDIR`, `XDG_*` 기본 디렉터리, JVM 옵션 변수, `ETHEREAL_DEBUG`만)으로
++       데몬을 시작하여, 데몬의 상태가 누가 우연히 시작했는지에 좌우되지 않게 합니다. 그리고
++       런처 자신이 시작될 때의 환경을 데몬의 표준 입력으로 보내는데, 각 항목은 `NAME=value`이고
++       NUL 바이트로 끝나며, 속성 `ethereal.environment=stdin`이 이를 알립니다.
++       `DaemonEnvironment`는 그 환경이며, 메모리에만 보관되고 어디에도 기록되지 않습니다. 이
++       속성이 없으면(오래된 런처이거나 JVM을 직접 실행한 경우) JVM 자신의 환경이며, 이때는
++       그것이 곧 시작한 쪽의 환경입니다.
+
+@ 0 4 0 0b01f9824816aa6c05475e5182c25ad2
++       이 환경이 *호출의* 환경보다 필요한 경우는 드뭅니다. 호출의 환경은 각 호출과 함께
++       도착하며 `cli` 블록 안에서 주어지는 `Environment`입니다(선택
++       `environments.daemonClientEnvironment`이기도 합니다). 이 환경은 이름으로 임포트하는
++       given `environments.daemonEnvironment`로 명시적으로 선택합니다.
+
+% 2 1 0 19727fb8699efa7b1fc23571f7e2cb34
+
+% 3 1 0 0f4f92e56247173c0a850f42b90d925b
+
+% 4 1 0 07bd8b5a689eb4cb1440317281e60b3c
+
+% 5 1 0 02349b4058dff59d1b65d4f144ed1701
+
+% 0 1 0 1e3d671d52d999f118e925f5619ad808
+
+% 0 1 0 012e2f36a656344304416be99d61addc
+
+% 1 1 0 0daae3e855d308df0c05c8e95684901c
+
+% 1 1 0 1394a766fe239927126cff2b7bd286d7
+
+% 0 1 0 176091ba11bc41320dc4bf4a486273ec
+
+@ 0 6 0 18c60c2fe2acd84a1c685e39a9c09899
++   entry .capture   아직 읽지 않았다면, 런처가 보낸 환경을 읽음
++       `cli`는 데몬이 시작될 때, 소켓을 바인딩하기 전에 이를 호출합니다. 런처는 소켓이
++       나타나기를 기다리는 동안에만 환경을 보내며, 데몬의 표준 입력은 끝까지 읽힙니다.
++   entry .variable   변수 하나의 값, 또는 `Unset`
++   entry .entries   모든 변수, `Map`으로
+
+@ 0 1 0 0f67165628a3a51c1bf3a2354ac79e4f
++ entry .LazyEnvironment   `NAME=value` 항목의 목록 위에 만든 `Environment`, 처음 사용할 때 파싱됨
+
+% 1 1 0 0a3c65d931ad43e9188ed68f4fa6a7dc
+
+@ 0 5 0 02788ef1a9c4e6cf04f32e3e4bee43e5
++       `cli` 블록 안에 있는 호출의 `Environment`입니다. 런처가 `init` 문서로 전달한 항목들이며,
++       환경을 처음 참조할 때 첫 번째 `=`에서 나뉩니다(`=`가 없는 항목은 버려집니다). given
++       `environments.daemonClientEnvironment`가 가리키는 것이 이것이며, 블록 안에서
++       `Environment[Text](name)`이 읽는 것도 이것입니다.
+
+% 2 1 0 0eb016d3d79c38670ba88c546f421475
+
+% 3 1 0 0afca2400dc8ae081def8fd0d0cd981f
+
+% 0 1 0 0cd771d84b3e4491050fa49ddb6ab2fb
+
+% 0 1 0 10af1c9d629871e6043d45dc26a6a331
+
+% 1 1 0 11c9673525b5e22a1dfcbfa871abb4b7
+
+@ 0 2 0 090308664b46a5360d12eb4883fb8cb7
++   entry #variable   변수 하나의 값, 또는 `Unset`
++   entry #entries   모든 변수, `Map`으로
+
+@ 0 1 0 09e53f357b45af3b0c2b7a2711e303f8
++ entry .DaemonLogEvent   데몬이 서비스하고, 드레인하고, 은퇴하면서 syslog에 기록하는 것
+
+% 1 1 0 1fa1ef6ce912677906a38406eace3740
+
+@ 0 5 0 1f6b81ebc3b0c2f91bfc9c3a760fc660
++       데몬이 `ethereal` syslog 식별자로 기록하는 모든 이벤트이며, 각각 자신이 속한 `Log`
++       범주(`Log.Process`, `Log.Network`, `Log.Protocol`, `Log.Filesystem`,
++       `Log.Scheduler`, `Log.Runtime`)로 태그가 붙습니다. 컴패니언은 각 이벤트를 메시지로
++       렌더링하는 `Communicable`과, 로거가 이벤트를 받을 수 있게 하는 `Message transcribes
++       DaemonLogEvent`를 제공하며, 둘 다 암시적 스코프에 있습니다.
+
+@ 0 9 0 175bd018307ce7ae1fe34db619eebeb9
++       싱글턴 케이스는 다음과 같습니다. `Shutdown`(종료 중), `Termination`(클라이언트 연결
++       종료: 런처가 다시 쓰였거나 오래되었다는 판정이 내려졌으며, 데몬이 종료하기 전에 경고로
++       기록됨), `IdleTimeout`(여섯 시간 동안 유휴 상태여서 종료 중), `NewCli`(새 CLI를
++       인스턴스화함, `fine` 수준), `UnrecognizedMessage`(런처 메시지가 아닌 문서, 또는 세션
++       안에 속해야 할 문서가 세션 밖에서 도착함), `ProtocolMismatch`(다른 런처 프로토콜
++       스키마의 문서: 다른 계약에 맞추어 빌드된 런처), `Draining`(새 호출을 더 받지 않음, 진행
++       중인 호출이 끝나면 종료함). `Installer.install`은 `WriteExecutable`을 기록하고,
++       나머지는 `cli`가 기록합니다.
+
+% 1 1 0 089232da6cd7b92e128d9e74d070941f
+
+@ 0 5 0 1844b6fa4c3f5461044686b1ffc52768
++   entry .transcribable   `Logger`가 데몬 이벤트를 `Message`로 받을 수 있게 함
++   entry .communicable   각 이벤트를 메시지로 렌더링함
++   entry .WriteExecutable   설치기가 실행 파일을 쓰는 중: _writing the executable to `location`_
++     entry #location   쓰고 있는 경로
++   entry .Failure   호출이 예외를 던짐: _the invocation failed: `error`_
+
+% 1 1 0 0796f4e6bc7240e31800675085553fe7
+
+@ 0 10 0 1e5d2ef430ab36da17dbff1ddc78ff81
++         throwable은 실패로 기록된 뒤 `Backstop`에 전달되며, 그곳에서 호출의 stderr에
++         보고되고 종료 상태가 정해집니다.
++     entry #error   텍스트로 렌더링한 throwable
++   entry .ReceivedSignal   런처가 신호를 전달함: _received signal `signal`_
++     entry #signal   받은 `UnixSignal` 또는 `WindowsSignal`
++   entry .CloseConnection   호출이 끝남: _closing the connection from `pid`_
++     entry #pid   클라이언트의 pid
++   entry .Init   호출이 시작됨: _initialising `pid`_
++     entry #pid   클라이언트의 pid
++   entry .PeerRefused   다른 사용자의 연결을 거부함: _refusing a connection from another user: `user`_
+
+% 1 1 0 13912359eeec09620faf45cc92b74b84
+
+@ 0 7 0 15b8ed65afcb49a312d1367a833e9b0d
++         소켓은 소유자만 받아들입니다. 커널이 보고한 사용자가 데몬의 사용자가 아닌 상대, 또는
++         다른 사용자 ID를 주장하는 `Init`은 읽히지 않은 채 거부됩니다.
++     entry #user   상대의 사용자
++   entry .Refused   데몬이 드레인 중일 때 호출이 도착함: _refusing invocation `pid`: the daemon is shutting down_
++     entry #pid   클라이언트의 pid
++   entry .Closed   클라이언트 쪽 스트림의 리더가 사라짐: _the invocation's `stream` has no reader_
++     entry #stream   `stdout`, `stderr`, 또는 디스크립터의 번호
+
+@ 0 1 0 1f62adacdea5fdbb10b94099feb45979
++ entry .Egress   호출의 stdout 또는 stderr: 런처가 리더가 사라졌다고 보고하면 실패하는 스트림
+
+% 1 1 0 1bedfb9ec862975b1fb335b6520f6431
+
+@ 0 6 0 0b0c7d0cb2db47d9101a89cc051abb4b
++       호출의 `Out`과 `Err` 뒤에 있는 `java.io.OutputStream`입니다. 런처가 이 스트림에 대해
++       `closed`를 보낼 때까지(`mytool | head -1`에서 `head`가 끝난 뒤처럼) 세션의 스트림에
++       위임하며, 그 뒤로는 모든 쓰기가 `.Error`를 발생시킵니다. 그래서 쓸 수 없을 때까지 쓰는
++       프로그램은 파이프에 쓸 때처럼 끝납니다. `cli`는 이 오류를 잡아, `SIGPIPE`가 프로세스를
++       끝내는 것처럼(128 더하기 13) 상태 141로 호출을 끝냅니다. 같은 스트림에 쓰게 될
++       `Backstop`은 참조하지 않습니다.
+
+% 1 1 0 1d448f571a733b9a0ba05e4782ec04d7
+
+@ 0 1 0 1a430acc810f50871fa70e1934531df7
++   entry .Error   리더가 사라진 호출의 stdout이나 stderr에 쓰면 발생함
+
+% 1 1 0 01a4b54c3c149f131e1739c1fe942100
+
+@ 0 7 0 16d3155091f585260d346754a28a52a5
++         _the invocation's `stream` has no reader_: 파이프에 쓰는 프로세스가 받게 될 `EPIPE`에
++         해당하는 데몬의 오류입니다. `java.io.PrintStream`이 삼켜 버리는 `IOException`이 아닌
++         것은 의도된 것입니다. 이 오류는 호출에 도달해야 하며, `cli`는 그 호출을 종료 상태
++         141로 끝냅니다. 출력을 잃고도 살아남으려는 호출은 `case error: Egress.Error`로 이를
++         잡습니다.
++     entry #stream   `stdout` 또는 `stderr`
++   entry #write   하위 스트림에 씀, 리더가 사라진 뒤에는 `Egress.Error`를 발생시킴
+
+@ 0 1 0 07b1e5db1caddcd30e01b3d64499adcf
++ entry .Installer   데몬 안에서, 실행 중인 실행 파일을 `PATH`에 복사함
+
+% 1 1 0 1d68399e04d2235e142b32d134098690
+
+@ 0 6 0 13e51abe33cd6da01217d94499cd63a6
++       `xek build`로 빌드한 애플리케이션은 파일 하나(네이티브 런처 스텁, 설정 레코드, JAR)이며,
++       `Installer.install`은 그 복사본을 셸이 찾을 수 있는 곳에 둡니다. 그곳은 `PATH`에서 쓰기
++       가능한 첫 디렉터리로, XDG `bin` 디렉터리, `/usr/local/bin`, `/usr/bin`을 우선하며, 또는
++       호출자가 고른 `target`입니다. 내장 하위 명령 `'{admin}' install`이 실행하는 것이
++       이것이며, 애플리케이션은 이를 자신의 이름으로 제공할 수도 있습니다.
+
+% 2 1 0 0e44827552716d79110504f2906715d0
+
+% 3 1 0 17b6219ae6a7e2ec00447da0a7768638
+
+% 4 1 0 1cfbc0b575ccb2811636b2ca1abd7ee3
+
+% 5 1 0 1b4f578d8432ce7817d974c72de98593
+
+% 6 1 0 108606e2ee731e001a6d4bd91c677c28
+
+% 0 1 0 0b1a7e211e92884b152d013f713fb2b2
+
+% 2 1 0 1ff9c31895a143dc01e69d28a1f55dd7
+
+% 3 1 0 105dfb4013424fe70cd7c43b02a35f57
+
+% 4 1 0 18626929ebb33fcd10bd0bad41a99e44
+
+% 5 1 0 0bece7c829df61e80caf7497fa374ea1
+
+% 7 1 0 1a41178c8717f6cb1342a81431ecd57e
+
+% 8 1 0 186495b85eaa7022084ccb2bc2c2409b
+
+% 0 1 0 0fdc8129bb44091518883861c5fd576f
+
+% 0 1 0 15ab98637993c0dc03ff720448c6c0c0
+
+% 0 1 0 0deb762eb28b035101e67765529e6b7f
+
+% 0 1 0 00fa9843221a5d021f6dd3d77ed8ead9
+
+% 0 1 0 1b697ea6f3a606bb1634db7cdf91f26a
+
+% 0 1 0 10475d1d38be3b820246e1a78a983146
+
+% 0 1 0 0f35258e106b05761ce8ff1ae77a1d74
+
+% 0 1 0 187dbbfc1f6b1a1211adf117c6aee03c
+
+% 0 1 0 14090552b70065da168291e95a15a78f
+
+% 0 1 0 15663324a500adc3018351365ee97a19
+
+% 0 1 0 0ec7fb98364197ce0613d9bdaf88b485
+
+% 0 1 0 07310c69e5abba8103b3401453d54b16
+
+% 1 1 0 03f7f08584cec25e172027ab6d8af63e
+
+@ 0 8 0 098e4a724e141bca0ec7bce5520fe0bb
++       복사본은 런처에 내장된 페이로드(다른 플랫폼용 러너 스텁으로, 런처가 그 크기를
++       `ethereal.payloadSize`와 `ethereal.jarSize`로 전달합니다)를 빼고, JAR의 ZIP64 로케이터를
++       새 오프셋에 맞게 재배치하므로, 설치된 파일은 실행되는 플랫폼을 위한 평범한 런처입니다.
++       파일은 숨겨진 형제 파일로 쓰인 뒤 대상 위로 이름이 바뀌므로, 대상은 새 inode를 받습니다.
++       macOS에서는 코드 서명 캐시가 vnode별로 관리되어, 이전에 실행된 바이너리의 내용을 제자리에서
++       덮어쓰면 캐시가 오염되고 이후의 모든 exec가 `SIGKILL`로 죽습니다. 설치된 런처 위에
++       손으로 `cp new old`를 해도 같은 함정에 빠집니다. `mv`를 쓰거나, 먼저 제거하십시오.
+
+% 1 1 0 189fe3347ac481a9024bada5a372a092
+
+@ 0 1 0 0f1b79d549c805f50153984cac3374bf
++   entry .Result   `Installer.install`이 한 일
+
+% 1 1 0 0507da6d2786c9fa0e0db0112e74102a
+
+@ 0 31 0 0f1e8f759573f1631b586746c8f0b528
++         `Installed(script, path)`(_The `script` command was installed to `path`._),
++         `AlreadyOnPath(script, path)`(_The `script` command is already installed at
++         `path`._, `command -v`가 이미 그 이름을 실행 중인 실행 파일로 해석하고 `force`가
++         주어지지 않았을 때), 그리고 `PathNotWritable`(_No directory on the PATH environment
++         variable was writable_, 임시 파일을 만들 수 없었을 때)입니다. 컴패니언의
++         `Communicable`이 각각을 메시지로 렌더링합니다.
++     entry .communicable   결과를 메시지로 렌더링함
++     entry .AlreadyOnPath   명령이 이미 실행 중인 실행 파일로 해석됨
++       entry #script   명령의 이름
++       entry #path   명령이 설치된 경로
++     entry .Installed   실행 파일이 `PATH`의 디렉터리에 복사됨
++       entry #script   명령의 이름
++       entry #path   명령을 설치한 경로
++   entry .candidateTargets   `PATH`에서 쓰기 가능한 디렉터리들, 가장 좋은 것부터
++       `PATH` 변수(스코프에 있는 `Environment`에서 읽으며, `cli` 블록 안에서는 호출의 환경)에
++       있는 존재하고 쓰기 가능한 모든 디렉터리입니다. XDG `bin` 디렉터리를 맨 앞에 두고, 그다음
++       `/usr/local/bin`, `/usr/bin`, `/usr/local/sbin`, `/opt/bin`, `/bin`을 두며, 나머지는
++       그 뒤에 `PATH` 순서대로 둡니다. `Resident`, `System`, `Tactic[Install.Error]`(읽을 수
++       없는 `PATH`나 그 안의 잘못된 경로에 대해서는 사유 `Environment`로, 파일 시스템 실패에
++       대해서는 `Io`로 발생함), 그리고 `DaemonLogEvent is Loggable`이 필요합니다.
++   entry .install   실행 중인 실행 파일을 `PATH`에, 또는 선택한 디렉터리에 설치함
++       `install(force, target)`: `target`은 설치할 디렉터리이며, 기본값은
++       `.candidateTargets`의 첫 번째입니다. `force`는 명령이 이미 실행 중인 실행 파일로
++       해석되더라도 설치합니다. `Resident`(`executable`과 `script`를 위해), `PATH`를 읽을
++       `Environment`, `Effectful`(파일 시스템에 대한 부수 효과이므로), `Diagnostics`,
++       `Tactic[Install.Error]`, `DaemonLogEvent is Loggable`이 필요하며, 쓰는 동안
++       `DaemonLogEvent.WriteExecutable`을 기록합니다. 이름, 경로, `PATH`, 또는 런처의 크기
++       속성을 읽을 수 없으면 사유 `Environment`로, 복사, ZIP 재배치, 이름 바꾸기가 실패하면
++       `Io`로 `Install.Error`가 발생합니다.
+
+@ 0 1 0 01a1fb6f8fbc103f1e5e46b7d38f5cbb
++ entry .Upgrade   런처가 검증하고 적용할, 서명된 교체 실행 파일을 스테이징함
+
+% 1 1 0 1366a03dc161e3bf157a80002b41506d
+
+@ 0 12 0 0034488e204c5cba1deafac674ced45f
++       데몬 쪽에서 본 자체 업그레이드입니다. 애플리케이션은 서명된 완전한 실행 파일
++       (`xek build --build-id … --public-key … --app-id …`로 빌드하고 `xek sign`으로 서명한
++       릴리스)의 바이트를 데이터 디렉터리(`$XDG_DATA_HOME/<name>/` 또는
++       `~/.local/share/<name>/`, Windows에서는 `%LOCALAPPDATA%\<name>\`)에 `.pending`으로
++       스테이징하고, 나머지는 명령의 **다음** 호출이 시작될 때 런처가 처리합니다. 런처는
++       *실행 중인* 실행 파일의 레코드에 있는 키와 애플리케이션 식별자로 후보를 검증하고, 빌드
++       ID가 더 새로운지 확인하고, 후보를 제자리에 바꿔 넣고, 교체된 실행 파일을 그 옆에 보관하고,
++       다시 exec한 뒤, 한 일을 `.upgrade-result`에 기록합니다. 그러면 런처의 오래됨 검사가
++       실행 중인 데몬을 스스로 대체하므로, 여기서는 아무것도 종료하거나 다시 띄우지 않으며 데몬이
++       서비스하던 클라이언트는 방해받지 않고 계속됩니다. Scala 쪽은 아무것도 검증하지 않습니다.
++       검증은 JVM이 시작되기 전에 런처에서 일어나므로, 애플리케이션 코드는 신뢰 경계 위에 있지
++       않습니다.
+
+% 2 1 0 1edd9eb2a10a13281dbbbdad37495a0f
+
+% 3 1 0 03f247c12dd739390a43eb96c5947f83
+
+% 4 1 0 0db5ffe5f73ac0640454faa6e251bd45
+
+% 5 1 0 074b5cf42fb05f3d1f9a96737ce5e3c6
+
+% 6 1 0 1d4dbee9ca0a1da91749212af1e380b8
+
+% 7 1 0 10b2707fddf6366c1fbc7623ae5e9d8d
+
+% 0 1 0 0116a331765d22681fde66f1f935428d
+
+% 0 1 0 1884f26bf28188a80dd0c391c47df8c6
+
+% 0 1 0 0d95e158a2e74a4308f5a7dadf486a7f
+
+% 0 1 0 12a618ab3fc8ab800817fdfca2fcb19c
+
+% 0 1 0 1c32320d2604466d0639d7a7b6f55d2f
+
+% 0 1 0 1501b6df3804c4840ff4d33b251f778e
+
+% 0 1 0 01fc928ffa17d5480ce3ed1836b2fe6a
+
+% 0 1 0 09c891a3bbe5157a025fff54c6539899
+
+% 0 1 0 10e5e04cfa4e120f0aac1b871a151223
+
+% 0 1 0 07c40df96ae514d2190cffa088d8f11b
+
+% 1 1 0 017add060fb14f900b35914c1f4b79ab
+
+@ 0 7 0 072fa0d37c3673c804299fc04446d1b9
++       모든 메서드는 데이터 디렉터리와 `ethereal.name` 속성을 찾기 위해 `Environment`와
++       `System`(`cli` 블록 안에서는 호출의 환경인 `environments.daemonClientEnvironment`)이
++       필요합니다. `.outcome`은 런처가 마지막 후보로 한 일을 읽고, `.acknowledge`는 이를 지워
++       각 결과가 한 번만 보고되게 합니다. `.enabled`는 실행 중인 실행 파일의 런처가 서명된
++       후보를 받아들이기는 하는지 알려 주며, `Resident#buildId`는 제공되는 릴리스와 비교할 실행
++       중인 빌드의 식별자입니다.
+
+% 1 1 0 04c2afc3706a350b0fdf10c5943cfa5f
+
+% 1 1 0 01421a22e629075f14354ce27cc9158c
+
+@ 0 16 0 15d13f747b16ca920dfc9c6e19ef4223
++   entry .stage   후보 실행 파일을 `.pending`으로 써서, 런처가 다음번에 적용하게 함
++       `Readable to Data`인 모든 소스(파일, HTTP 응답, 스트림)를 받아 전부 읽고, `.pending`
++       옆의 임시 파일에 쓴 뒤 이름을 바꾸어 제자리에 두므로, 동시에 시작하는 런처가 일부만 쓰인
++       후보를 읽는 일은 없습니다. 메서드는 정상적으로 반환합니다. 업그레이드는 다음에 명령을
++       실행할 때 적용되며, 애플리케이션은 이를 사용자에게 알려야 합니다. 데몬이 런처로부터
++       이름을 받지 못했으면 사유 `CannotResolveName`, 데이터 디렉터리나 파일에 쓸 수 없으면
++       `CannotWritePending`, 소스를 읽을 수 없으면 `CannotReadSource`로 `Upgrade.Error`를
++       발생시킵니다.
++   entry .pending   스테이징된 후보가 런처를 기다리고 있는지
++       데이터 디렉터리에 `.pending`이 있는지입니다. 디렉터리를 찾을 수 없으면 거짓입니다.
++   entry .outcome   확인될 때까지, 런처가 스테이징된 후보로 마지막에 한 일
++       데이터 디렉터리에서 `.upgrade-result`를 읽습니다. 결과 단어, 후보와 이전 실행 파일의
++       빌드 ID, 그리고 일어난 시각입니다. 기록이 없거나, 읽을 수 없거나, 이 버전이 모르는
++       결과를 가리키면 `Unset`입니다.
+
+% 2 1 0 0869379b5f06112b1d572a098d4cb7fd
+
+% 3 1 0 0eeccbcc70fb07a115f9a5a777b00772
+
+% 4 1 0 0039843ae483513f1364f9c8e70e6768
+
+% 5 1 0 0e8dd59a80b76e3403d7277feed43887
+
+% 6 1 0 007d7ba6a028bfe113919c24533a7c31
+
+% 7 1 0 161349d4e4179a53082376a93f43c13c
+
+% 0 1 0 0df44814831ba12603ea0f5db931fbd6
+
+% 0 1 0 091e4a60da0e612718de5f2fded4e2be
+
+% 0 1 0 073218ebef3804371da5d8973e63e9ee
+
+% 0 1 0 0029f2db5afd66f00b108564ad94586c
+
+% 1 1 0 1c261bba6a47a6f9064ba62cff7d0d90
+
+@ 0 8 0 12602106ddc831d30f3073ad7616979c
++   entry .acknowledge   마지막 결과를 잊어, 애플리케이션이 각 결과를 한 번만 보고하게 함
++       `.upgrade-result`를 제거합니다. 제거에 실패해도 무시됩니다.
++   entry .enabled   실행 중인 실행 파일의 런처가 서명된 업그레이드를 받아들이기는 하는지
++       런처가 설정하는 `ethereal.upgradable` 속성입니다. 릴리스 키와 애플리케이션 식별자 없이
++       빌드된 실행 파일(런처가 모든 후보를 거부하는 개발 빌드)에 대해서는 거짓이며, 속성이 없을
++       때(오래된 런처이거나 런처가 없을 때)에도 거짓입니다. `System`이 필요합니다.
++   entry .Outcome   런처가 스테이징된 후보로 한 일: 결과, 빌드 ID, 시각
+
+% 1 1 0 0bdce2fa8884300119844dca284eee9b
+
+@ 0 4 0 12bd85d4b15d39361d924821f7995ba4
++         런처가 쓰는 기록에서 `Upgrade.outcome`이 다시 읽습니다. `candidate`는 스테이징된 실행
++         파일의 빌드 ID(레코드가 없었다면 0)이고, `previous`는 후보를 검사한 실행 파일의 빌드
++         ID이므로, 보고에서 어느 빌드가 어느 빌드를 대체했는지 말할 수 있습니다.
++     entry .Result   후보에 대한 런처의 판정
+
+% 1 1 0 14248996274bd89d1f273be1b9ac9f92
+
+@ 0 11 0 06e3e28c1c365255116f372bf0d8e72a
++           `Applied`(_the upgrade was applied_), `Disabled`(_the running executable does
++           not accept upgrades_, 키나 애플리케이션 ID가 내장되지 않음), `NoRecord`(_the
++           candidate is not an XEK executable_), `WrongApplication`(_the candidate was built
++           for another application_, 같은 키로 서명되었더라도), `BadSignature`(_the
++           candidate's signature does not verify_, 서명되지 않았거나 변조된 파일의 경우),
++           `NotNewer`(_the candidate is not newer than the running executable_, 릴리스가
++           `--allow-downgrade`로 서명되지 않은 경우), `SwapFailed`(_the candidate could
++           not be swapped into place_)입니다. 복구 키로 서명된 릴리스는 릴리스 키로 서명된
++           릴리스와 똑같이 적용됩니다.
++       entry .communicable   각 결과를 메시지로 렌더링함
++       entry .parse   런처의 단어가 가리키는 결과, 또는 이 버전이 모르는 단어에 대해서는 `Unset`
+
+% 0 1 0 19f4f121ea702b3a070f29e26898e519
+
+@ 0 8 0 0960eb52be4b5d50087f4732d5ca5d53
++           `not-newer`, `swap-failed`입니다.
++     entry #result   런처의 판정
++     entry #candidate   스테이징된 실행 파일의 빌드 ID, 레코드가 없었다면 0
++     entry #previous   후보를 검사한 실행 파일의 빌드 ID
++     entry #time   일어난 시각, 에포크 밀리초
++     entry #when   일어난 시각, 에포크 밀리초로 만들 수 있는 임의의 순간 타입으로
++         `outcome.when[Instant]`이며, 임의의 `Instantiable across Instants from Long`에 대해
++         동작합니다.
++   entry .Error   후보를 스테이징할 수 없을 때 발생함
+
+% 1 1 0 114447d4942a7522146a13d672c59ae8
+
+@ 0 7 0 1307c8eff37ef6af16edece447d2a72d
++         `Upgrade.stage`가 발생시키는 오류 `↯/s.140.1`: _could not stage the upgrade because
++         `reason`_. 사유는 `Clarification`이므로 전체 코드는 `↯/s.140.1.1`부터
++         `↯/s.140.1.3`까지입니다. `CannotReadSource`(1)는 _the upgrade source could not be
++         read_, `CannotWritePending`(2)는 _the .pending file could not be written_,
++         `CannotResolveName`(3)은 _the running application's name is not available_이며,
++         마지막은 런처 없이 실행한 JVM의 경우입니다.
++     entry .Reason   후보를 스테이징할 수 없었던 이유
+
+% 1 1 0 1690d163d4862fce1792f6660bc47fe7
+
+@ 0 5 0 0d9309b46db27f24135d9fd222220549
++           `CannotReadSource`, `CannotWritePending`, `CannotResolveName`이며, 1부터 3까지
++           번호가 매겨집니다. 컴패니언의 `Communicable`이 각각을 렌더링합니다.
++       entry .communicable   각 사유를 메시지로 렌더링함
++       entry #number   오류 `↯/s.140.1` 안에서 사유의 번호
++     entry #reason   후보를 스테이징할 수 없었던 이유
+
+@ 0 1 0 1dc02c91de0e7a361cba8fca521c012a
++ entry .Terminus   클라이언트의 표준 스트림 하나가 연결된 대상: 터미널 또는 파이프
+
+% 1 1 0 1d8af006801c661c139a50b8770f61eb
+
+@ 0 7 0 0e6ca6ca72d48f94026ca3b307f51b42
++       `Terminal` 또는 `Pipe`입니다. 데몬은 이를 스스로 알 수 없으므로(데몬의 스트림은
++       클라이언트의 터미널이 아니라 런처의 소켓입니다), `Resident#cliInput`,
++       `Resident#cliOutput`, `Resident#cliError`는 각각 런처가 `init` 문서에서 보고한
++       그대로이며, 셋은 실제로 다를 수 있습니다. 터미널에서 실행한 `mytool > file`은 stdin이
++       터미널에, stdout이 파일에 연결됩니다. 파일, 소켓, 널 장치는 `Pipe`로 칩니다. 소문자
++       텍스트 `terminal`과 `pipe`로 인코딩되고 디코딩됩니다.
+
+% 2 1 0 0d57ac00aba9908d1c875f33faf5ca05
+
+% 3 1 0 0dc92000c69b468a0272a6be1ff78262
+
+% 4 1 0 14ab552f1bddd2d00f463ccf1402f261
+
+% 5 1 0 139c45d6cbe844161597b58b1b813801
+
+% 7 1 0 04654627ee76ff011f8f2201e572c86f
+
+% 8 1 0 09b64098cdd9cd6d03f2196b3695d401
+
+% 9 1 0 09d1fdc7e8ce3edf10811e39529eb003
+
+% 10 1 0 10defd038c9286f717d94bcc4d25da47
+
+% 12 1 0 0a75bf29d839c8490a42c7900582bdeb
+
+% 13 1 0 03b71b6a259d192312b3cfeeb43d0bb1
+
+% 14 1 0 05ae8da65bd611fa0c1d9b477f98ee46
+
+% 0 1 0 1dc100b8dea0d1b5055bc4f1d3b04b65
+
+% 0 1 0 059792989eed65001336b077420e3136
+
+% 0 1 0 082d58cb682c34d1127d2f2059e657a0
+
+% 2 1 0 0978c4cfc33050bf1795fe6d63692bb8
+
+% 3 1 0 1d39378daa00fede18a21f7d4ab2ca5c
+
+% 1 1 0 0589d39ede868c391917be9fd22bd7dc
+
+@ 0 2 0 1019260ea467f316052696fcc71d8f18
++   entry .decoder   `terminal` 또는 `pipe`를 (대소문자 무관하게) `Terminus`로 읽음
++   entry .encodable   `Terminus`를 `terminal` 또는 `pipe`로 씀
+
+@ 0 1 0 054397a2c6f411d91a0e5b542f8d215e
++ entry .Tty   클라이언트의 터미널에 요청하는 모드: 로 모드, 에코가 있는 정규 모드, 에코가 없는 정규 모드
+
+% 1 1 0 19ebc14406eeeaa818bd165c60017992
+
+@ 0 7 0 1b4614e676d4f91014377652ad86d0a9
++       런처는 연결하기 전에 터미널 stdin을 로 모드로 바꾸어 개별 키 입력을 대화형 세션에 전달할
++       수 있게 합니다. 평범한 줄 입력을 원하는 명령은 세션을 통해 `Canonical`(그러면 터미널
++       드라이버가 에코와 줄 편집을 직접 제공합니다)이나, 아무것도 에코하지 않는 정규 모드로
++       비밀번호를 읽는 방법인 `Concealed`를 요청하며, `Raw`는 터미널을 원래대로 돌려놓습니다.
++       `Resident#cooked`와 `Resident#concealed`가 요청을 보내고 이후 `Raw`를 복원합니다.
++       `#canonical`과 `#echo`는 각 모드가 변환되는 `Launcher.Message.Mode` 문서의 두
++       플래그입니다.
+
+% 1 1 0 1c4535dc6f7145991438f2d0a4dc13e0
+
+@ 0 2 0 1f0976c8097bf409056f22a9636d61b3
++   entry #canonical   모드가 쿡드 모드인지: `Canonical`과 `Concealed`에 대해 참
++   entry #echo   입력한 내용을 터미널이 에코하는지: `Canonical`에 대해서만 참
+
+@ 0 8 0 1da828f6fc5584f10ec95eb386f2fafd
++ entry .Transcoder   Windows 콘솔의 입력을 코드 페이지에서 UTF-8로 한 문자씩 다시 인코딩함
++     다른 스트림 위에 만든 `java.io.InputStream`으로, 콘솔의 입력 코드 페이지(65001, 즉
++     UTF-8이 아닐 때 `init` 문서가 `inputCodepage`로 보고합니다)의 바이트를 디코딩하여 그
++     UTF-8 인코딩을 전달하므로, 데몬의 나머지 부분은 호출의 입력을 UTF-8로 읽습니다. 한 번에
++     한 문자씩(서로게이트 쌍은 하나로) 읽으므로, 클라이언트의 입력은 호출이 요청한 만큼만
++     연결에서 가져옵니다. 코드 페이지가 필요로 하면 `cli`가 세션의 stdin을 이것으로 감쌉니다.
++     `available()`은 마지막 문자의 남은 바이트이고, `close()`는 하위 리더를 닫습니다.

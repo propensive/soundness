@@ -1,0 +1,144 @@
+jiku 2 language
+
+@ 0 24 0 03a2093270791fc60ebbb170b9e4e0f0
++         세션이 초기화될 때 각 쪽이 자신에 대해 보내는 것입니다. 클라이언트는 `initialize`에서,
++         서버는 `Initialize` 응답에서 보내며, 서버의 경우 `Mcp.Interface`가 서버의 `name`과
++         `version`으로부터 이를 만듭니다. 컴패니언은 고정된 파생 JSON 코덱을 담으며, 디코딩에는
++         `Tactic[Json.Error]`가 필요합니다.
++     entry #name   프로그램의 이름
++     entry #title   사람이 읽을 수 있는 제목, 주어진 경우
++     entry #icons   프로그램을 나타내는 아이콘, 주어진 경우
++     entry #version   텍스트로 된 프로그램의 버전
++     entry #description   프로그램의 설명, 주어진 경우
++     entry #websiteUrl   프로그램의 웹사이트, 주어진 경우
++   entry .ClientInfo   클라이언트의 이름, 제목, 버전, 설명, 아이콘
++     entry #name   클라이언트의 이름
++     entry #title   클라이언트의 제목
++     entry #version   클라이언트의 버전
++     entry #description   클라이언트의 설명
++     entry #icons   클라이언트를 나타내는 아이콘, 주어진 경우
++   entry .ServerInfo   서버의 이름, 제목, 버전, 설명, 아이콘, 웹사이트
++     entry #name   서버의 이름
++     entry #title   서버의 제목
++     entry #version   서버의 버전
++     entry #description   서버의 설명
++     entry #icons   서버를 나타내는 아이콘, 주어진 경우
++     entry #websiteUrl   `HttpUrl`로 된 서버의 웹사이트
++   entry .Initialize   `initialize`에 대한 서버의 응답: 버전, 기능, 신원, 지침
+
+@ 0 37 0 0f8cb5e57b1cda960ca38a988b401eb7
++         `Mcp.Interface#initialize`는 `Mcp.version`, 기본 `ServerCapabilities()`(도구, 프롬프트,
++         리소스이며 각각 목록 변경 알림을 가짐), 서버의 이름과 버전으로 된 `Implementation`,
++         그리고 지침으로서 서버의 `description`으로 응답합니다.
++     entry #protocolVersion   서버가 사용하는 프로토콜 버전
++     entry #capabilities   `ServerCapabilities`로 된, 서버가 할 수 있는 일
++     entry #serverInfo   `Implementation`으로 된 서버의 신원
++     entry #instructions   서버 사용법에 관해 모델에게 주는 텍스트, 주어진 경우
++   entry .ListChanged   기능 플래그: 목록 변경 알림을 보내는지 여부
++     entry #listChanged   목록이 바뀔 때 서버가 알리는지 여부, 명시된 경우
++   entry .Resources   리소스 기능: 구독과 목록 변경 지원
++     entry #subscribe   클라이언트가 리소스를 구독할 수 있는지 여부, 기본값은 `true`
++     entry #listChanged   리소스 목록이 바뀔 때 서버가 알리는지 여부, 기본값은 `true`
++   entry .Sampling   클라이언트의 샘플링 기능: 컨텍스트 포함과 도구 사용
++     entry #context   컨텍스트 포함에 대한 클라이언트의 지원, 명시된 경우
++     entry #tools   샘플링 중 도구 사용에 대한 클라이언트의 지원, 명시된 경우
++   entry .Elicitation   클라이언트의 입력 요청 기능: 양식 모드와 URL 모드
++     entry #form   클라이언트가 양식을 보여 줄 수 있는지 여부, 명시된 경우
++     entry #url   클라이언트가 URL을 열 수 있는지 여부, 명시된 경우
++   entry .RequestsElicitation   작업이 할 수 있는 입력 요청
++     entry #create   `elicitation/create`를 작업으로 실행할 수 있는지 여부, 명시된 경우
++   entry .Call   `tools/call`을 작업으로 실행할 수 있는지 여부
++     entry #call   기능의 값, 명시된 경우
++   entry .RequestsSampling   작업이 할 수 있는 샘플링 요청
++     entry #createMessage   `sampling/createMessage`를 작업으로 실행할 수 있는지 여부, 명시된 경우
++   entry .Tasks   작업 기능: 나열, 취소, 그리고 어떤 요청이 작업이 될 수 있는지
++     entry #list   작업을 나열할 수 있는지 여부, 명시된 경우
++     entry #cancel   작업을 취소할 수 있는지 여부, 명시된 경우
++     entry #requests   `Requests`로 된, 작업으로 실행할 수 있는 요청, 명시된 경우
++   entry .ListTasks   `tasks/list`에 대한 응답: 작업들과 이어 받기 커서
++     entry #nextCursor   다음 페이지의 커서, 있는 경우
++     entry #tasks   `Task`의 목록으로 된 작업들
++   entry .Requests   작업으로 실행할 수 있는 요청: 샘플링, 입력 요청, 도구 호출
++     entry #sampling   `RequestsSampling`으로 된 샘플링 요청, 명시된 경우
++     entry #elicitation   `RequestsElicitation`으로 된 입력 요청, 명시된 경우
++     entry #tools   `Call`로 된 도구 호출, 명시된 경우
++   entry .ServerCapabilities   서버가 제공하는 것: 도구, 프롬프트, 리소스, 로깅, 완성, 작업
+
+@ 0 10 0 108fde49490038a404e1b0a3fde2a97f
++         `Debug`, `Info`, `Notice`, `Warning`, `Error`, `Critical`, `Alert`, `Emergency`이며,
++         소문자 이름으로 인코딩됩니다. `Mcp.Client#log`는 `Info`로 보내고,
++         `logging/setLevel`은 `Mcp.Interface`가 보유하는 수준을 설정합니다.
++     entry .encodable   케이스를 소문자 이름으로 씀
++     entry .decodable   소문자 수준 이름을 읽고, 그 밖의 것에는 `Json.Error`를 발생시킴
++   entry .LoggingMessage   로그 알림: 수준, 로거 이름, 데이터
++     entry #level   `LoggingLevel`로 된 심각도
++     entry #logger   로거의 이름, 주어진 경우
++     entry #data   JSON으로 된 메시지
++   entry .TaskStatus   작업의 상태: 진행 중, 입력 대기, 완료, 실패, 취소
+
+@ 0 28 0 05b09084782f224e05935e971cfc13aa
++         `Mcp.Specification` 매크로가 `@tool` 메서드마다 하나씩 만듭니다. `name`은 메서드의
++         이름입니다. `inputSchema`는 매개변수마다 속성이 하나씩 있는 `JsonSchema.Object`로
++         (각 스키마는 매개변수의 타입에서, `description`은 매개변수의 `@about`에서 파생됨),
++         그 `required` 목록에서는 `Optional` 타입이거나 기본 인자를 가진 매개변수가 모두
++         빠집니다. `outputSchema`는 필수 속성 `result` 하나만 가진 객체로, 그 속성은 결과
++         타입의 스키마입니다. `title`과 `description`은 `@title`과 `@about`에서 옵니다.
++         그리고 `_meta`는 `@ui` 애너테이션이 가리키는 리소스를
++         `{"ui": {"visibility": ["model", "app"], "resourceUri": "…"}}` 형태로 명시합니다.
++     entry #name   도구의 이름
++     entry #inputSchema   도구 인자의 JSON 스키마
++     entry #outputSchema   도구의 구조화된 결과의 JSON 스키마, 주어진 경우
++     entry #title   사람이 읽을 수 있는 제목, 주어진 경우
++     entry #icons   아이콘, 주어진 경우
++     entry #description   모델이 언제 호출할지 판단하기 위한 설명, 주어진 경우
++     entry #execution   도구를 작업으로 실행할 수 있는지 여부, 명시된 경우
++     entry #annotations   `ToolAnnotations`로 된 동작 힌트, 주어진 경우
++     entry #_meta   프로토콜 메타데이터, 있는 경우; `@ui` 도구의 사용자 인터페이스 리소스가 여기에 명시됨
++   entry .ToolExecution   도구의 실행 방식: 작업 지원
++     entry #taskSupport   도구를 작업으로 실행할 수 있는지 여부, 명시된 경우
++   entry .ToolAnnotations   도구의 동작에 관한 힌트: 읽기 전용, 파괴적, 멱등, 열린 세계
++     entry #title   사람이 읽을 수 있는 제목, 주어진 경우
++     entry #readOnlyHint   도구가 아무것도 바꾸지 않는지 여부, 명시된 경우
++     entry #destructiveHint   도구가 파괴적인 변경을 할 수 있는지 여부, 명시된 경우
++     entry #idempotentHint   같은 인자로 호출을 반복해도 추가 효과가 없는지 여부, 명시된 경우
++     entry #openWorldHint   도구가 자신의 닫힌 세계 바깥에 닿는지 여부, 명시된 경우
++   entry .ToolChoice   샘플링 요청이 모델에게 도구를 고르게 하는 방식
++     entry #mode   `Mode`로 된 모드, 명시된 경우
++   entry .Mode   샘플링 모델이 도구를 쓸 수 있는지, 써야 하는지, 써서는 안 되는지
+
+@ 0 35 0 0a518273709bd8b91fbcfd0f212947d2
++         타입 별칭에는 자신의 컴패니언이 없으므로, 이 컴패니언은 이것이 멤버로 속한 유니언인
++         `SamplingMessageContentBlock`의 JSON 코덱도 고정해 둡니다.
++     entry .encodable   모든 `SamplingMessageContentBlock`을 `type` 판별자와 함께 씀
++     entry .decodable   `SamplingMessageContentBlock`을 `type`으로 읽고, 알 수 없는 것에는 `Json.Error`를 발생시킴
++     entry #id   결과를 대응시킬 id
++     entry #name   호출할 도구
++     entry #input   JSON으로 된 인자
++   entry .ToolResultContent   샘플링 메시지 안의 도구 호출 결과
++     entry #toolUseId   이것이 응답하는 `ToolUseContent`의 id
++     entry #content   콘텐츠 블록으로 된 결과
++     entry #structuredContent   JSON으로 된 결과, 주어진 경우
++     entry #isError   도구가 실패했는지 여부, 명시된 경우
++   entry .ModelPreferences   어떤 모델이 샘플링할지에 대한 서버의 선호: 힌트와 우선순위
++     entry #hints   선호할 모델 이름들, 순서대로, 주어진 경우
++     entry #costPriority   비용에 둘 가중치, 0에서 1까지, 주어진 경우
++     entry #speedPriority   속도에 둘 가중치, 0에서 1까지, 주어진 경우
++     entry #intelligencePriority   능력에 둘 가중치, 0에서 1까지, 주어진 경우
++   entry .ModelHint   선호할 모델이나 모델 계열을 지정하는 힌트
++     entry #name   모델의 이름 또는 그 일부 문자열, 주어진 경우
++   entry .CreateMessage   `sampling/createMessage`에 대한 응답: 모델의 메시지
++     entry #role   `Role`로 된 화자
++     entry #content   각각 `SamplingMessageContentBlock`인 메시지의 블록들
++     entry #model   응답한 모델의 이름
++     entry #stopReason   생성이 멈춘 이유, 주어진 경우
++   entry .Task   오래 걸리는 요청: id, 상태, 타임스탬프, 폴링 간격
++     entry #taskId   작업의 id
++     entry #status   `TaskStatus`로 된 작업의 상태
++     entry #statusMessage   상태에 대한 사람이 읽을 수 있는 설명, 주어진 경우
++     entry #createdAt   ISO 8601 타임스탬프로 된, 작업이 만들어진 시각
++     entry #lastUpdatedAt   ISO 8601 타임스탬프로 된, 작업이 마지막으로 바뀐 시각
++     entry #ttl   결과를 보관하는 시간(밀리초), 주어진 경우
++     entry #pollInterval   폴링 주기(밀리초), 제안된 경우
++   entry .CreateTaskResult   작업이 된 요청에 대한 응답
++     entry #task   `Task`로 된, 만들어진 작업
++   entry .ElicitAction   입력 요청에 대해 사용자가 한 일: 수락, 거절, 취소

@@ -1,0 +1,56 @@
+jiku 2 language
+
+% 0 1 0 0208ccc222751e2400ea430024918355
+
+@ 0 1 0 04893579923c8bd9017cc2b1c33c6060
++ 값을 유효한 MAC 주소로 파싱할 수 없을 때 발생합니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 3 0 0d63c2e4d08425ee13a2ddc6ea8ab692
++ Urticose는 MAC 주소가 `01:23:45:67:89:ab`처럼 콜론으로 구분된 두 자리 16진수 그룹 여섯
++ 개로 되어 있기를 기대합니다. 메시지는 `the
++ MAC address is not valid because $reason`입니다.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## 변형
+
+% 0 1 0 01743cf3aff225890d38f1579592d3e2
+
+@ 0 1 0 1ad10da60bc99ba204ea613f515847cd
++ 주소에 콜론으로 구분된 그룹이 여섯 개가 아닙니다.
+
+@ 0 1 0 1dfa66de393809dc14ff83d28c0b42df
++ **예시.** `[↯/s.100.7.1] the MAC address is not valid because there should be six colon-separated groups, but there were 5`
+
+@ 0 1 0 1fb55b502d0a64f019129685f9e20fd9
++ **해결 방법.** `:`로 연결한 그룹을 정확히 여섯 개 사용하십시오.
+
+% 0 1 0 118f2556d2e4a0cb13872bc1e5cab8ad
+
+@ 0 1 0 1b0f0d73fa6af8af11490c85f9b3aeaf
++ 그룹의 길이가 정확히 16진수 두 자리가 아닙니다.
+
+@ 0 1 0 141ea87763183504089310af0b8ead12
++ **예시.** `[↯/s.100.7.2] the MAC address is not valid because group 3 should be two hex digits, but its length is 3`
+
+@ 0 2 0 0b69c54e2e3ed5a4103511bf42f1e648
++ **해결 방법.** 한 자리 그룹은 앞에 0을 채우고, 남는 자릿수는 잘라내십시오.
+
+% 0 1 0 1d2ec7318321bb920552c21ef5534c25
+
+@ 0 1 0 1478101cc368bb2b099c5e394e3676e8
++ 그룹에 16진수가 아닌 문자가 있습니다.
+
+@ 0 1 0 08185ce599338680183efb2a26126cf2
++ **예시.** `[↯/s.100.7.3] the MAC address is not valid because group 4 should be a two-digit hex number, but it is xy`
+
+@ 0 1 0 0bbeb8f66808e15e1da05a5b692f7a8d
++ **해결 방법.** `0`-`9`와 `a`-`f`/`A`-`F`만 사용하십시오.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 1 0 12ca3c998dde439e07bfac83b65fead3
++ - 소스: `lib/urticose/src/core/urticose.internal.scala`

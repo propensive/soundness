@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 4 0 1c2a64484f90f66a0d483a7ac6dbb349
++       인스턴스화는 `Paths.get`이며, 이는 중복된 구분자를 정규화하므로 `/tmp//example`은
++       `/tmp/example`로 다시 추상화됩니다. 추상화는 항상 절대 경로를 내놓습니다.
++       `java.nio.file.Path`는 `javaNioPathRepresentative`를 통해
++       `Representative of Paths`이기도 합니다.
+
+@ 0 4 0 1c8d33b50ed29cd908197e4ab48b7b87
++   entry .apply        `Paths.get`으로 만든, 경로 텍스트에 대한 `java.nio.file.Path`
++   entry .genericize   텍스트로 나타낸 경로의 절대 형식
++       `toAbsolutePath`: 상대 경로는 작업 디렉터리를 기준으로 해석됩니다. 경로는 `Paths.get`이
++       한 것 이상으로 정규화되지 않으며, 심볼릭 링크는 따라가지 않습니다.

@@ -1,0 +1,326 @@
+jiku 2 language
+
+@ 0 12 0 0191fb7b9024941b1fb8ed62cdda6f12
++     - `urticose.core`: `Hostname`, `DnsLabel`, `Ipv4`, `Ipv6`, `Ipv4Subnet`, `Ipv6Subnet`,
++       `MacAddress`, `EmailAddress`, `Tcp`, `Udp`, `Quic`과 함께하는 `Port`, `Endpoint`와 `on`
++       확장 메서드, `NetworkInterface`, `Internet`/`Online`과 `internetAccess` 패키지, 그리고
++       `ip"…"`, `subnet"…"`, `mac"…"`, `tcp"…"`, `udp"…"` 보간자.
++     - `urticose.url`: `HttpUrl`과 함께하는 `Url`, `Scheme`, `Authority`, `Origin`, URL의 경로가
++       놓이는 `Www` 플레인, 그리고 `url"…"`, `host"…"`, `email"…"` 보간자.
++     - `urticose.ansi`: 터미널에서 URL을 밑줄과 색으로 렌더링하는 `teletypeables.urlTeletype`
++       given과, 그 색을 위한 `UrlPalette`. URL 파싱이 ANSI 스택을 끌어들이지 않도록 따로
++       둡니다.
++     - `urticose.dns`: `Dns`. 이름, 질의, 레코드, 메시지로 이루어진 RFC 1035 어휘, 그 전송
++       코덱, 플랫폼 리졸버를 통한 `Dns.resolve`, `dns"…"` 보간자, `dnsName`과 `reverseName`
++       확장 메서드.
+
+@ 0 4 0 1950c70fd79afbee17c90a7a3af45d5d
++ entry .UrlPalette   스타일이 적용된 URL에 필요한 색: `link` 색을 가진 sRGB `Palette`
++     `escapade`의 `Palette`를 세분화한 `Palette { type Form = Srgb; def link: Color in
++     Srgb }`로, `teletypeables.urlTeletype`이 URL에 색을 입히려고 컨텍스트로 받습니다.
++     `urticose.ansi`에 선언되어 있습니다.
+
+@ 0 6 0 007e2b84bf1ec93915808b449f57ae25
++       임포트가 없어도 URL은 모든 `Showable` 타입을 위한 escapade의 대체 동작을 통해 `e"…"`
++       문자열 안에서 렌더링되지만, 스타일은 적용되지 않습니다. 임포트를 잃으면 컴파일에
++       실패하는 대신 조용히 품질이 떨어집니다. `urticose.ansi`에 선언되어 있습니다.
++   entry .urlTeletype   `Url`을 밑줄과 팔레트의 `link` 색으로 렌더링
++       색을 위해 스코프에 `UrlPalette` given이 있어야 합니다. 렌더링의 일반 텍스트는 URL을
++       보여 준 형태입니다.
+
+@ 0 26 0 1fa39a45eca7ef9617cea4550f641ed6
++     entry .Root   레이블이 없는 루트 이름, `.`으로 보여 줌
++     entry .local   mDNS 도메인인 `local`이라는 이름
++     entry .apply   그대로 받은 레이블들로, 또는 `Hostname`으로 만든 이름
++         `Dns.Name(labels*)`는 빈 레이블(`EmptyLabel`), 63옥텟을 넘는 레이블(`LongLabel`),
++         255옥텟을 넘는 이름(`LongName`)에 대해 `Dns.Error`를 발생시킵니다.
++         `Dns.Name(hostname)`은 호스트 이름의 레이블이 이미 제한을 충족하므로 실패할 수 없습니다.
++     entry .toExpr   이름을 만드는 매크로를 위해, 이름을 인용 표현식으로 리프트
++     entry .fold   DNS가 비교하는 방식대로, 레이블의 ASCII 문자를 소문자로 접음
++         ASCII 문자만 접히며(RFC 4343), 다른 모든 문자는 정확히 비교됩니다. DNS-SD가 TXT 키에
++         적용하는 비교이기도 합니다.
++     entry .parse   표시 형식에서 이름을 읽음, `Dns.Error`를 발생시킴
++         `.`이나 빈 텍스트는 루트입니다. 그 밖에는 점으로 구분된 레이블이며, 이스케이프 `\.`,
++         `\\`, `\DDD`를 씁니다. 잘못된 이스케이프는 `BadEscape`이고, 제한이 적용됩니다.
++     entry .showable   이름을 표시 형식으로 렌더링, 레이블 안의 점과 역슬래시를 다시 이스케이프함
++         루트는 `.`으로, 그 밖의 이름은 끝의 점 없이 렌더링됩니다.
++     entry .inspectable   디버그 표현, 보여 준 형태와 같음
++     entry .encodable   이름을 표시 형식으로 인코딩
++     entry .decodable   표시 형식에서 이름을 읽음, `Dns.Error`를 발생시킴
++         `Tactic[Dns.Error]`가 필요하며, given이 그것을 캡처합니다.
++     entry #labels   레이블들, 가장 왼쪽 것이 먼저, 쓰인 대소문자 그대로
++     entry #+   `name + suffix`: 둘의 레이블을 합친 것, 결과가 255옥텟을 넘으면 `Dns.Error`를 발생시킴
++     entry #prefix   앞에 레이블이 하나 더 붙은 이름, 너무 길면 `Dns.Error`를 발생시킴
++     entry #parent   첫 레이블을 떼어 낸 이름, 루트라면 `Unset`
++     entry #endsWith   대소문자를 접어서, 이름이 다른 이름의 레이블들로 끝나는지 여부
++     entry #octets   압축하지 않은 전송 길이: 각 레이블과 그 길이 바이트, 그리고 종결자
++   entry .Type   번호로 지정한 레코드 타입, 잘 알려진 것들은 값으로 제공됨
+
+@ 0 19 0 1f95b140d0f1fdc203a3d7ecfbc177e8
++         `Dns.Type(number)`는 어떤 번호든 감쌉니다. `A`, `Ns`, `Cname`, `Soa`, `Ptr`, `Mx`, `Txt`,
++         `Aaaa`, `Srv`, `Opt`, `Nsec`, `Any`가 인식되는 타입입니다. 타입은 그 니모닉으로, 알 수
++         없는 번호라면 `TYPE99`(RFC 3597)처럼 보여집니다.
++     entry .A   타입 1: IPv4 주소
++     entry .Ns   타입 2: 네임서버
++     entry .Cname   타입 5: 정식 이름
++     entry .Soa   타입 6: 권한 시작
++     entry .Ptr   타입 12: 포인터
++     entry .Mx   타입 15: 메일 교환
++     entry .Txt   타입 16: 텍스트 문자열
++     entry .Aaaa   타입 28: IPv6 주소
++     entry .Srv   타입 33: 서비스 위치
++     entry .Opt   타입 41: EDNS(0) 의사 레코드
++     entry .Nsec   타입 47: mDNS가 쓰는 방식의 next secure
++     entry .Any   타입 255: 질의에서 모든 타입
++     entry .showable   타입을 그 니모닉으로, 알 수 없는 번호라면 `TYPE1234`로 렌더링
++     entry .inspectable   디버그 표현, 보여 준 형태와 같음
++     entry #number   전송되는 타입 번호
++   entry .NetClass   레코드의 클래스: `Internet`, `Any`, 또는 임의의 번호
+
+@ 0 9 0 18fe1647efc80236139469a49126ecb5
++         최상위 비트를 뺀 클래스 필드입니다. 전송 형식에서 그 비트는 클래스의 일부가 아니라 mDNS
++         플래그이기 때문입니다. 단, `OPT` 레코드는 예외로, 그 클래스 필드는 송신자의 UDP
++         페이로드 크기(`Record#udpPayload`)입니다. `IN`, `ANY`, `CLASS123`처럼 보여집니다.
++     entry .Internet   클래스 1, `IN`
++     entry .Any   클래스 255, 질의에서 쓰임
++     entry .showable   클래스를 `IN`, `ANY`, `CLASS123`으로 렌더링
++     entry .inspectable   디버그 표현, 보여 준 형태와 같음
++     entry #number   전송되는 클래스 번호
++   entry .Opcode   메시지의 연산: `Query`, `Notify`, `Update`, 또는 임의의 번호
+
+@ 0 7 0 05b5b38de45e73880ddbf571b32536e7
++         `Flags`의 일부입니다. 질의의 연산 코드는 달리 설정하지 않으면 `Query`이고, 응답은
++         질의의 연산 코드를 그대로 돌려줍니다.
++     entry .Query   연산 코드 0, 표준 질의
++     entry .Notify   연산 코드 4
++     entry .Update   연산 코드 5
++     entry #number   전송되는 연산 코드 번호
++   entry .Rcode   응답 코드: `NoError`, `NxDomain`, `ServFail`, …, 또는 임의의 번호
+
+@ 0 12 0 16e09c044f7d588b19dd98bb4101ed4c
++         응답 플래그의 하위 4비트이며, `OPT` 레코드의 `extendedRcode`가 상위 비트를 담습니다.
++         `NOERROR`, `NXDOMAIN` 등으로, 알 수 없는 번호라면 `RCODE12`로 보여집니다.
++     entry .NoError   코드 0
++     entry .FormErr   코드 1: 질의를 해석할 수 없음
++     entry .ServFail   코드 2: 서버가 실패함
++     entry .NxDomain   코드 3: 이름이 존재하지 않음
++     entry .NotImp   코드 4: 연산이 지원되지 않음
++     entry .Refused   코드 5: 서버가 거부함
++     entry .showable   코드를 그 니모닉으로, 알 수 없는 번호라면 `RCODE12`로 렌더링
++     entry #number   전송되는 코드 번호
++   entry .Question   메시지 안의 질의: 이름, 타입, 클래스
+
+@ 0 10 0 00ee72b9e32b6b32052a05fb292a0e43
++         `Dns.Question(name, rtype, netClass = NetClass.Internet, unicast = false)`. `unicast`
++         필드는 mDNS의 "QU" 비트(RFC 6762 §5.4)로, 질의자가 유니캐스트 응답을 받아들일 때
++         설정됩니다. 전송 형식에서는 클래스의 최상위 비트로 쓰이며, 일반 DNS에서는 꺼져 있습니다.
++     entry .showable   질의를 `name class type`으로 렌더링
++     entry #name   질의 대상 이름
++     entry #rtype   요청하는 레코드 타입
++     entry #netClass   클래스, 달리 설정하지 않으면 `Internet`
++     entry #unicast   유니캐스트 응답을 받아들이는지 여부(mDNS)
++   entry .Rdata   레코드의 타입 있는 데이터: 인식되는 타입마다 케이스 하나, 또는 `Unknown`
+
+@ 0 4 0 13132bb7d0bbfbd019a2fdb161d7b098
++         urticose 자체의 주소와 이름 위에 놓인 봉인된 계열입니다. `Srv`의 포트는 맨 숫자입니다.
++         전송 계층은 소유자 이름(`_tcp`/`_udp`)의 관례이며 데이터는 그것을 보지 못하기
++         때문입니다. 옥텟을 담는 케이스(`Txt`, `Opt`, `Unknown`)는 바이트를 구조적으로
++         비교합니다. `Data` 자체는 참조로 비교하기 때문입니다.
+
+@ 0 1 0 1cc76623e463e30516bee9143eff3c64
++ entry .internal   불투명 타입의 거처이자 핵심 보간자 뒤의 매크로 구현
+
+@ 0 7 0 1e38ba6f372a1dcd0abe20c18540f2d7
++       직접 쓰기 위한 것이 아닙니다. 이 객체가 존재하는 이유는, 불투명 타입 `Ipv4`,
++       `MacAddress`, `DnsLabel`, `Port`(`Opaques` 안에 있음), case 클래스 `Ipv6`, `Ipv4Subnet`,
++       `Ipv6Subnet`, 그리고 이들의 확장 메서드가 불투명 타입의 표현이 보이는 안정된 거처를
++       갖게 하고, 매크로도 거처를 갖게 하기 위해서입니다. 타입들은 `urticose` 패키지로
++       내보내지며 그 페이지도 거기에 있습니다. 여기에 선언된 확장 메서드는 접두사의 암시적
++       스코프를 통해 그 타입들에서 해석됩니다.
++   entry .Opaques   불투명 타입 `Ipv4`, `MacAddress`, `DnsLabel`, `Port`와 그 확장 메서드
+
+@ 0 3 0 0a9e1026120f072419ae97e20ff07742
++         각 타입에 대한 자세한 설명은 `urticose` 패키지 아래의 해당 페이지에 있습니다. 타입에
++         대한 확장 메서드는 불투명 정의 옆인 여기에 선언됩니다.
++     entry .Ipv4   `Int` 위의 IPv4 주소, `urticose.Ipv4` 참고
+
+@ 0 20 0 0d8d35e5e21bab640ffdd3cda64d4789
++           불투명 타입 `Ipv4`의 컴패니언으로, 그 타입과 함께 `urticose` 패키지로 내보내집니다.
++       entry .underlying   제네릭 장치를 위해 불투명 타입의 표현인 `Int`를 선언
++       entry .showable   주소를 점으로 구분한 네 숫자 형식 `192.168.0.1`로 렌더링
++       entry .inspectable   디버그 표현, 점으로 구분한 네 숫자 형식
++           점으로 구분한 네 숫자 표기는 IPv4 주소임을 한눈에 알아보게 합니다. 이 인스턴스가
++           없으면 주소의 디버그 표현은 소거된 결과인 `Int`가 됩니다.
++       entry .encodable   주소를 점으로 구분한 네 숫자 텍스트로 인코딩
++       entry .decodable   점으로 구분한 네 숫자 텍스트에서 주소를 읽음, `IpAddress.Error`를 발생시킴
++           `Tactic[IpAddress.Error]`가 필요하며, given이 그것을 캡처합니다. 점으로 구분된 그룹
++           네 개가 있어야 하며(`Ipv4WrongNumberOfGroups`), 각각은 숫자이고
++           (`Ipv4ByteNotNumeric`) 0–255 범위에 있어야 합니다(`Ipv4ByteOutOfRange`).
++       entry .dataEncodable   주소를 네트워크 순서의 네 옥텟으로 인코딩
++       entry .dataDecodable   네 옥텟에서 주소를 읽음, 그렇지 않으면 `IpAddress.Error`를 발생시킴
++           길이가 4가 아닌 모든 `Data`에 대해 `Ipv4WrongNumberOfBytes`입니다.
++       entry .Localhost   루프백 주소 `127.0.0.1`
++       entry .apply   네 옥텟으로, 또는 묶인 `Int`로 만든 주소
++           `Ipv4(192, 168, 0, 1)`은 네 옥텟(각각 하위 8비트로 마스킹됨)을 묶습니다.
++           `Ipv4(int)`는 `Ipv4#int`가 만드는 것과 같은 묶인 정수를 다시 해석합니다.
++       entry .parse   `.decodable`처럼 점으로 구분한 네 숫자 텍스트에서 주소를 읽음
++     entry .MacAddress   `Long` 위의 MAC 주소, `urticose.MacAddress` 참고
+
+@ 0 14 0 0efef39a8272da84186cc791767c2df9
++           불투명 타입 `MacAddress`의 컴패니언으로, 그 타입과 함께 `urticose` 패키지로
++           내보내집니다.
++       entry .underlying   제네릭 장치를 위해 불투명 타입의 표현인 `Long`을 선언
++       entry .showable   주소를 `-`로 이은 소문자 16진수 쌍 여섯 개로 렌더링
++       entry .inspectable   디버그 표현, 같은 대시 형식
++       entry .encodable   주소를 대시 형식의 텍스트로 인코딩
++       entry .decoder   대시 형식의 텍스트에서 주소를 읽음, `MacAddress.Error`를 발생시킴
++           `Tactic[MacAddress.Error]`가 필요하며, given이 그것을 캡처합니다. 라이브러리의 다른
++           텍스트 디코더는 `decodable`이지만, 이 given의 이름은 `decoder`입니다.
++       entry .apply   여섯 바이트로, 또는 묶인 `Long`으로 만든 주소
++           `MacAddress(b0, b1, b2, b3, b4, b5)`는 여섯 바이트를 묶으며, 0x80 이상인 바이트가
++           부호 확장되지 않도록 각각을 마스킹합니다. `MacAddress(long)`은 묶인 값을 다시
++           해석합니다.
++       entry .parse   `.decoder`처럼 대시 형식의 텍스트에서 주소를 읽음
++       entry .Error   텍스트가 유효한 MAC 주소가 아닐 때 발생
+
+@ 0 3 0 008c610f881cbd0f14e1bc5ec88d67bd
++             오류 `↯/s.100.7`: _the MAC address is not valid because `reason`_. `as[MacAddress]`가
++             발생시키며, `mac"…"`은 컴파일 오류로 발생시킵니다.
++         entry .Reason   MAC 주소가 거부된 이유
+
+@ 0 6 0 0d63fcb1884c998f0c12907a09898b36
++               대시로 구분된 그룹이 여섯 개가 아니면 `WrongGroupCount(count)`, 그룹이 두 글자가
++               아니면 `WrongGroupLength(group, length)`(그룹 번호는 0부터), 그룹이 16진수가
++               아니면 `NotHex(group, content)`입니다.
++           entry .communicable   각 사유를 메시지로 렌더링
++         entry #reason   주소가 거부된 이유
++     entry .DnsLabel   `Text` 위의 호스트 이름 레이블, `urticose.DnsLabel` 참고
+
+@ 0 5 0 1db5a5b8b7dae74c1caf762d55b7261d
++           불투명 타입 `DnsLabel`의 컴패니언으로, 그 타입과 함께 `urticose` 패키지로
++           내보내집니다.
++       entry .showable   레이블을 그 텍스트로 렌더링
++       entry .apply   텍스트를 검사 없이 레이블로 감쌈
++     entry .Port   `Int & Port.Type` 위의 포트, `urticose.Port` 참고
+
+@ 0 21 0 12d8aec0b258d5c31708ddd9e9d0ff18
++           불투명 타입 `Port`의 컴패니언으로, 그 타입과 함께 `urticose` 패키지로 내보내집니다.
++       entry .underlying   제네릭 장치를 위해 불투명 타입의 표현인 `Int`를 선언
++       entry .showable   어떤 세분화의 포트든 그 번호로 렌더링, 그래서 `tcp"docker".show`는 `t"2375"`
++       entry .encodable   포트를 그 번호의 텍스트로 인코딩
++       entry .inspectable   어떤 세분화의 포트든 `⌗8080`으로 나타내는 디버그 표현
++           포트는 흔히 여러 번 세분화되고(`Port over Tcp of 25`) 타입클래스의 `Self`는
++           불변(invariant)이므로, `Port`의 모든 하위 타입에 대해 매개변수화되어 있습니다.
++       entry .decodable   번호의 텍스트에서 포트를 읽음, `Number.Error`나 `Port.Error`를 발생시킴
++           숫자가 아닌 텍스트를 위해 `Tactic[Number.Error]`가, 1–65535 밖의 번호를 위해
++           `Tactic[Port.Error]`가 필요합니다. 결과는 세분화되지 않은 `Port`입니다.
++       entry .unsafe   범위 검사 없이 숫자를 `Port over transport`로 캐스트
++           이미 번호를 검사한 보간자 매크로를 위한 것입니다. 검사하는 형태는 `.apply`입니다.
++       entry .apply   `Port[Tcp](8080)`은 검사된 포트 번호, `Port[Tcp]()`는 시스템이 사용되지 않는다고 알려 준 포트
++           `Port[transport](number)`는 번호가 1–65535 안에 있지 않으면 `Port.Error`를
++           발생시킵니다. 전송 계층은 명시적으로 주거나 기대 타입에서 추론합니다(`val p: Udp.Port =
++           Port(53)`). `Port[transport]()`에는 `transport is Allocatable`(`Tcp.allocatable`이나
++           `Udp.allocatable`, `Quic`에 대해서는 아직 없음)이 필요하며, 그 종류의 탐색용 소켓을
++           바인드했다가 해제하여 임시 포트를 찾습니다. 따라서 결과는 조금 전에는 비어 있었지만
++           예약된 것은 아닙니다.
++       entry .Error   포트 번호가 1–65535 밖에 있을 때 발생
+
+@ 0 4 0 1eda7a6bea0b07611c9c98a82a2fe4a4
++             오류 `↯/s.100.3`: _the port is not in the valid range_. `Port[transport](number)`와
++             텍스트에서 포트를 디코딩할 때 발생합니다. 보간자 `tcp"…"`와 `udp"…"`는 범위를 벗어난
++             번호를 대신 컴파일 오류로 보고합니다.
++       entry .Type   `Port`의 구조적 바운드: 그것을 세분화하는 타입 멤버들
+
+@ 0 18 0 12e02c1d4f569de014cf6634d752d97b
++             타입 멤버가 두 개인 봉인된 트레이트로, `Port over Tcp of 25`는 `prepositional`의
++             `over`와 `of` 세분화를 통해 이 멤버들을 설정합니다.
++         entry #Transport   프로토콜: `Tcp`, `Udp`, `Quic`, …
++         entry #Topic   번호가 컴파일 타임에 알려진 포트의 리터럴 포트 번호
++     entry .number   `Port`의 번호
++     entry .privileged   `Port`가 1024 미만인지 여부
++     entry .byte0   `MacAddress`의 첫 번째 바이트, 또는 `Ipv4`의 첫 번째 옥텟
++     entry .byte1   `MacAddress`의 두 번째 바이트, 또는 `Ipv4`의 두 번째 옥텟
++     entry .byte2   `MacAddress`의 세 번째 바이트, 또는 `Ipv4`의 세 번째 옥텟
++     entry .byte3   `MacAddress`의 네 번째 바이트, 또는 `Ipv4`의 네 번째 옥텟
++     entry .byte4   `MacAddress`의 다섯 번째 바이트
++     entry .byte5   `MacAddress`의 여섯 번째 바이트
++     entry .text   `DnsLabel`의 텍스트, 또는 대시로 구분한 16진수 쌍 여섯 개로 나타낸 `MacAddress`
++     entry .long   묶인 `Long`으로 나타낸 `MacAddress`
++     entry .subnet   `ipv4.subnet(size)`: 접두사 길이의 `Ipv4Subnet`, 호스트 비트는 마스킹됨
++     entry .int   묶인 `Int`로 나타낸 `Ipv4`
++   entry .subnetPrefix   서브넷 파서를 위해, 텍스트에서 서브넷 접두사를 읽고 범위를 검사
++   entry .Ipv4Subnet   IPv4 서브넷, `urticose.Ipv4Subnet` 참고
+
+@ 0 13 0 10d33af41684e4c20e1b81ea4a444c17
++         case 클래스 `Ipv4Subnet`과 그 컴패니언으로, `urticose` 패키지로 내보내집니다.
++     entry .showable   서브넷을 `address/prefix`로 렌더링
++     entry .inspectable   디버그 표현, 보여 준 형태와 같음
++     entry .encodable   서브넷을 `address/prefix` 텍스트로 인코딩
++     entry .decodable   `address/prefix` 텍스트에서 서브넷을 읽음, `IpAddress.Error`를 발생시킴
++         `Tactic[IpAddress.Error]`가 필요합니다. `/`가 정확히 하나가 아니면
++         `SubnetWrongFormat`, `SubnetPrefixNotNumeric`, 32를 넘으면
++         `Ipv4SubnetPrefixOutOfRange`, 그리고 주소 자체의 사유들이 있습니다.
++     entry .parse   `.decodable`처럼 텍스트에서 서브넷을 읽음
++     entry #ipv4   호스트 비트를 0으로 마스킹한 네트워크 주소
++     entry #size   접두사 길이, 0–32
++     entry #has   주소가 서브넷에 속하는지 여부, `subnet"10.0.16.0/20".has(ip"10.0.31.255")`처럼 씀
++   entry .Ipv6   IPv6 주소, `urticose.Ipv6` 참고
+
+@ 0 33 0 0f09d5513814adad191e1b5d8a0e9f42
++         case 클래스 `Ipv6`과 그 컴패니언으로, `urticose` 패키지로 내보내집니다.
++     entry .Localhost   루프백 주소 `::1`
++     entry .dataEncodable   주소를 네트워크 순서의 열여섯 옥텟으로 인코딩
++         상위 여덟 옥텟은 `Ipv6.apply`가 처음 네 그룹을 묶은 것과 같은 `#highBits`입니다.
++     entry .dataDecodable   열여섯 옥텟에서 주소를 읽음, 그렇지 않으면 `IpAddress.Error`를 발생시킴
++         길이가 16이 아닌 모든 `Data`에 대해 `Ipv6WrongNumberOfBytes`입니다.
++     entry .hostShowable   `Host`를 렌더링: 호스트 이름이나 IPv4 주소는 그대로, IPv6 주소는 대괄호 안에
++         유니언 `Hostname | Ipv4 | Ipv6`을 위한 `Showable`로, 유니언에는 컴패니언이 없으므로
++         여기에 둡니다. IPv6 주소는 URL의 권한 부분이 취하는 형태인 `[2001:db8::1]`로
++         렌더링됩니다.
++     entry .hostDecodable   텍스트에서 `Host`를 읽음: IPv6 주소, 아니면 IPv4, 아니면 호스트 이름
++         각각을 차례로 시도하고, 텍스트가 그 어느 것도 아니면 `Hostname.Error`를 발생시킵니다.
++         `Tactic[Hostname.Error]`가 필요합니다.
++     entry .decodable   콜론으로 구분된 16진수 텍스트에서 주소를 읽음, `IpAddress.Error`를 발생시킴
++         `Tactic[IpAddress.Error]`가 필요합니다. 사유는 다음과 같습니다: 전체 주소인데 그룹이
++         여덟 개가 아니면 `Ipv6WrongNumberOfGroups`, `::` 주소인데 그룹이 일곱 개를 넘으면
++         `Ipv6TooManyNonzeroGroups`, `Ipv6MultipleDoubleColons`, 그룹이 네 자리를 넘으면
++         `Ipv6GroupWrongLength`, 그리고 `Ipv6GroupNotHex`.
++     entry .toExpr   주소를 만드는 매크로를 위해, 주소를 인용 표현식으로 리프트
++     entry .showable   주소를 가장 짧은 형태로 렌더링, 가장 긴 0의 연속은 `::`로 나타냄
++         각 그룹은 앞자리 0이 없는 소문자 16진수입니다. 두 개 이상의 0 그룹으로 된 가장 긴
++         연속은 `::`로 축약되므로, `::1`, `8::`, `::`는 각각 루프백, 첫 그룹만 설정된 주소,
++         지정되지 않은 주소입니다.
++     entry .inspectable   디버그 표현, 같은 가장 짧은 형태
++     entry .apply   16비트 그룹 여덟 개로 만든 주소
++         `Ipv6(g0, g1, g2, g3, g4, g5, g6, g7)`이며 각 그룹은 16비트로 마스킹됩니다. case 클래스
++         생성자 `Ipv6(highBits, lowBits)`는 묶인 두 절반을 받습니다.
++     entry .parseGroup   한 자리부터 네 자리까지의 16진수로 된 그룹 하나를 읽음, `IpAddress.Error`를 발생시킴
++     entry .pack   16비트 그룹들의 리스트를 상위 그룹부터 `Long` 하나로 묶음
++     entry .parse   `.decodable`처럼 텍스트에서 주소를 읽음
++     entry #highBits   처음 네 그룹, `Long` 하나로 묶은 것
++     entry #lowBits   마지막 네 그룹, `Long` 하나로 묶은 것
++   entry .Ipv6Subnet   IPv6 서브넷, `urticose.Ipv6Subnet` 참고
+
+@ 0 22 0 0eb7b17f5f9a373c0402eb418fdfd114
++         case 클래스 `Ipv6Subnet`과 그 컴패니언으로, `urticose` 패키지로 내보내집니다.
++     entry .showable   서브넷을 `address/prefix`로 렌더링, 주소는 가장 짧은 형태로
++     entry .inspectable   디버그 표현, 보여 준 형태와 같음
++     entry .encodable   서브넷을 `address/prefix` 텍스트로 인코딩
++     entry .decodable   `address/prefix` 텍스트에서 서브넷을 읽음, `IpAddress.Error`를 발생시킴
++         `Tactic[IpAddress.Error]`가 필요합니다. `SubnetWrongFormat`, `SubnetPrefixNotNumeric`,
++         128을 넘으면 `Ipv6SubnetPrefixOutOfRange`, 그리고 주소 자체의 사유들이 있습니다.
++     entry .parse   `.decodable`처럼 텍스트에서 서브넷을 읽음
++     entry #ipv6   호스트 비트를 0으로 마스킹한 네트워크 주소
++     entry #size   접두사 길이, 0–128
++     entry #has   주소가 서브넷에 속하는지 여부, `subnet"2001:db8::/32".has(ip"2001:db8::1")`처럼 씀
++   entry .bytes   `Ipv4 | Ipv6`의 옥텟을 네트워크 순서로, 넷 또는 열여섯 개, `Data`로 나타냄
++       given은 유니언을 대상으로 할 수 없으므로 유니언 위의 확장 메서드 하나로 두며, 그래서
++       어느 주소 하나에 대해서든, `Host` 같은 유니언에 대해서든 해석됩니다.
++   entry .subnet   `ipv6.subnet(size)`: 접두사 길이의 `Ipv6Subnet`, 그리고 `subnet"…"` 뒤의 매크로
++   entry .emailAddress   `email"…"` 뒤의 매크로
++   entry .hostname   `host"…"` 뒤의 매크로
++   entry .portService   `tcp"…"`와 `udp"…"` 뒤의 매크로: 번호나 IANA 서비스 이름을 포트로 바꿈
++       요청된 전송 계층에 대해, 클래스패스 리소스로 포함된 서비스 이름 표에서(리소스가 없으면
++       IANA에서 가져와) 이름을 조회합니다.
++   entry .ip   `ip"…"` 뒤의 매크로
++   entry .mac   `mac"…"` 뒤의 매크로

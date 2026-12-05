@@ -1,0 +1,902 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0a81193df7d39ba70195f212044dabe8
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1aa35c85d608716d1e9e41e76f8b6361
++ info   유효성 규칙이 타입의 일부인 이름, 코드가 컴파일될 때와 텍스트가 도착할 때 검사됨
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 9 0 11c5ecbcabd3ef900252cc01cc95cf12
++     _Nomenclature_는 파일 이름, DOM id, CSS 클래스, Git 브랜치, 테스트 id 같은 이름을
++     `Name[plane]`으로 나타냅니다. 이것은 자신이 속한 네임스페이스, 즉 **플레인**의 규칙을
++     만족한다고 알려진 텍스트입니다. 플레인은 `Nominative` given을 가진 마커 타입으로,
++     이 given은 플레인의 규칙을 제약 타입들의 교차 타입 `MustNotContain["/"] & MustNotEqual[".."]`로
++     명시하며, 그 플레인의 `Name`은 텍스트가 그 규칙을 모두 만족할 때에만 존재합니다.
++     `n"…"` 보간자로 쓴 리터럴은 코드가 컴파일되는 동안 검사되고, 런타임에 도착한 텍스트는
++     `Name[plane](text)`나 `text.as[Name[plane]]`을 통해 `Name`이 되며, 이 둘은 텍스트가
++     어긴 규칙 하나를 지목하는 `Name.Error`를 발생시킵니다. 따라서 `Name[plane]`을 가지고
++     있다는 것은 그것이 그 플레인에서 유효하다는 증명입니다.
+
+% 2 1 0 0a126953ff56d1a2186c0cd02ffb8ced
+
+% 3 1 0 0072a091f3033bce0c88bfb38497e8f2
+
+% 4 1 0 196342a37369401d14003bdc18411299
+
+% 5 1 0 197b757df8de8ec410eec4e04b4f02a6
+
+% 2 1 0 142f07214e09e92d0b8142c18e527621
+
+% 0 1 0 0ba4425c353af124141a12adddaebe4a
+
+% 2 1 0 0e94c575118146b61588b4e9b14dfeee
+
+% 0 1 0 0ee9344f94f99bef00ecb0da117630d3
+
+% 0 1 0 0aaa2c4ab9511f620904ea17afaec2f1
+
+% 0 1 0 16870bca5cae5c1e1635d0c096a4e078
+
+% 1 1 0 07eae694fa15ef760d6e851b424bca6f
+
+@ 0 12 0 14fd707f5dce1be61c2c88ab1591c1f4
++     `Name`은 `Text`의 하위 타입이므로 텍스트가 쓰이는 곳 어디에나 전달되며, 자신이 감싼
++     텍스트와 같다고 비교됩니다. 또한 플레인에 대해 공변이므로 `Name[A & B]`는 `Name[A]`나
++     `Name[B]`가 필요한 곳에 쓰일 수 있으며, 이 덕분에 `n"…"` 리터럴 하나가 자신이 규칙을
++     만족하는 스코프 안의 모든 플레인의 타입을 갖습니다. 규칙은 `Check` 타입과 짝을 이룬
++     `Rule` 객체로, 각각 리터럴로 매개변수화된 `MustStart`, `MustNotStart`, `MustEnd`,
++     `MustNotEnd`, `MustContain`, `MustNotContain`, `MustNotEqual`, `MustMatch`,
++     `MustNotMatch`, 그리고 대신 자신의 설명으로 매개변수화된 세 술어 규칙 `JavaIdentifier`,
++     `CssIdentifier`, `DomIdentifier`가 있습니다. 규칙은 자신을 설명하는 방법을 알고 있으므로,
++     잘못된 리터럴에 대한 컴파일 오류와 잘못된 입력에 대한 런타임 오류는 같은 내용을 같은
++     말로 전합니다. 플레인 `DomId`, `CssClass`, `Required`는 내장되어 있으며, galilei의
++     파일 시스템 플레인(`Linux`, `Windows`, `MacOs`, …), hellenism의 `Classpath` 플레인,
++     probably의 테스트 id를 위한 `Probing` 플레인도 같은 방식으로 정의됩니다.
+
+@ 0 1 0 077df09bc24708d50aa8247034b55636
++     라이브러리에는 소스 세트가 둘 있습니다.
+
+@ 0 6 0 108cfc521037d7230819691a6e0e6464
++     - `nomenclature.core`: `Name`, `n"…"`, `Nominative`, `Rule`, `Check`, `Must…` 규칙들,
++       식별자 규칙들, 세 내장 플레인. JVM, Scala.js, Scala Native용으로 컴파일됩니다.
++     - `nomenclature.lexicon`: `Moniker`와 `Vocabulary`. 작은 정수에 대한 `brilliant-leopard`
++       형태의 사람이 읽기 쉬운 이름으로, 스트리밍 가능한 어떤 소스에서든 읽은 단어 목록으로
++       만들어집니다.
+
+@ 0 6 0 16838e191ab5030218a0038979e52ee8
++     `Nominative` given은 `inline given … = !!`로 선언됩니다. `n"…"`와 `Name[plane](…)`
++     뒤의 매크로는 그 *타입*만 읽으므로 인스턴스는 결코 생성되지 않으며, `!!`는 소거된
++     자리표시자입니다. `import pkg.*`는 given을 임포트하지 않으므로, 라이브러리의 컴패니언
++     객체에 선언된 플레인은 암시적 스코프를 통해 찾아지지만, 패키지 최상위에 선언된
++     플레인은 이름으로 임포트해야 합니다. 모든 것은 `soundness` 우산 패키지로 내보내집니다.
+
+% 0 1 0 01344a9f049a555d0c49ac610582934a
+
+% 0 1 0 0643e424fdc197da0bda9b45a647ed2f
+
+% 0 1 0 1ad89318248b78430a4e47d6df514888
+
+% 0 1 0 11eaff0bc7ac00be13ab93ec3c900aee
+
+@ 0 1 0 182f502880dd33a9078ebcee50e4b150
++ entry .Name   이름 짓기 플레인에서 유효하다고 증명된 텍스트: `Text`의 하위 타입인 `Name[plane]`
+
+% 1 1 0 00a6fce456d6d9fe06a1f50f85f2a68b
+
+@ 0 9 0 0a1b1f0d3a182c5f0ebb8c3682dd8c14
++       `Name[plane]`은 불투명 타입 `nomenclature.internal.Name[plane]`이며, 여기서
++       내보내집니다. 이것은 `plane`의 모든 규칙을 통과한 `Text`이며, 여기서 `plane`은 암시적
++       스코프에 `Nominative` given이 있는 타입입니다. 이름은 세 가지 방법으로 만들어집니다.
++       `n"…"`는 리터럴을 쓰고 코드가 컴파일되는 동안 스코프 안의 모든 플레인에 대해 검사합니다.
++       `Name[plane](text)`는 런타임 텍스트를 한 플레인의 규칙에 대해 검사하고 규칙이 실패하면
++       `Name.Error`를 발생시킵니다. `text.as[Name[plane]]`은 같은 검사를 `Decodable`
++       타입클래스를 통해 합니다. 존재하는 이름은 유효하므로, `Name[Linux]`를 받는 코드는 그것을
++       다시 검증하지 않습니다. 컴패니언의 멤버들(`Name.apply`, `Name.verify`, given들,
++       `Name.Error`, `Name.Extractor`)은 `nomenclature.internal.Name` 아래에 문서화되어
++       있습니다.
+
+% 2 1 0 0649bf3083c5aa1a1b3b0b120c4b1a64
+
+% 3 1 0 02ccc6c005f31236056bf3e24cca8798
+
+% 4 1 0 0fce983bd1155ef106dcfa0f0f8c4203
+
+% 5 1 0 13cbc429b504a4b802940ed9bf793b62
+
+% 2 1 0 13d4d0e6cce0469c14ba325a5926d0f0
+
+% 0 1 0 0c7de9437090032f037adf6445ae39c2
+
+% 0 1 0 1768d62f1b49c9551637474d70038f83
+
+% 0 1 0 1ab6f8485d99ca471401b55f52cc49d4
+
+% 0 1 0 0b5c7266730a487e09df8ccdb6528de2
+
+% 0 1 0 1a419a2b5ee70d901fa6700a6b7faf1c
+
+% 0 1 0 1d2f7064bf5ee66b18c92ec1ac87da42
+
+% 1 1 0 0ade400695c06c37104610b1f4d1b2d4
+
+@ 0 4 0 0d787a3835d3ce3b1bc0cf8b8810aadd
++       `Name`은 플레인에 대해 공변이므로 `Name[A & B]`는 `Name[A]`이자 `Name[B]`입니다. 여러
++       플레인에서 동시에 유효한 이름은 그 플레인들의 교차 타입을 플레인으로 갖습니다. 규칙이
++       같은 두 플레인도 여전히 서로 다른 타입이므로, `Name[Tag]`가 필요한 곳에서
++       `Name[Branch]`는 받아들여지지 않습니다.
+
+@ 0 4 0 098ac5480406e44912137dbd39553947
++       규칙은 플레인의 교차 타입에 쓰인 순서대로 검사되며, 처음 어긴 규칙이 보고되므로
++       오류는 구체적인 결함 하나를 지목합니다. 검사는 리터럴에 대해서는 컴파일 타임에,
++       텍스트에 대해서는 런타임에 같은 `Rule.check` 술어로 실행되므로, 둘은 결코 어긋나지
++       않습니다.
+
+% 0 1 0 09e6b35af477e3391b3c66352b9c7211
+
+% 1 1 0 077394122ca21de8081afd2a7a21f653
+
+% 0 1 0 1bda394a07b49d8c072025e177e73cd5
+
+@ 0 7 0 1365b6b6b34cad0d04e4cf3caf6f919e
++ entry .n   `n"…"` 보간자: 코드가 컴파일될 때 스코프 안의 플레인들에 대해 검사되는 이름 리터럴
++     `n"main"`은 스코프 안에 `Nominative` given이 있고 리터럴이 그 규칙을 만족하는 모든
++     플레인의 교차 타입을 플레인으로 갖는 `Name`이므로, 리터럴 하나가 그 플레인 중 어느
++     것이 필요한 곳에서나 쓰입니다. 스코프 안의 어떤 플레인도 받아들이지 않으면 컴파일
++     오류입니다: _the name `.` is not a valid identifier in any namespace in scope_. 기대
++     타입이 `Name[Tag]`일 때 `Tag`의 규칙 하나를 어기는 리터럴은 부합하지 않습니다. `Tag`가
++     그 리터럴이 유효하다고 확인된 플레인들 가운데 없기 때문입니다.
+
+% 2 1 0 064bb4e989d4a34008554a0cb0f7b722
+
+% 3 1 0 0c2b4e383d1a18aa15e1514d18339501
+
+% 2 1 0 0374a95aed8876a3159cb7c8f2501535
+
+% 0 1 0 1b3ef768c8027e6100caf3a40bfe9d0c
+
+% 2 1 0 1944309d44ac0fa81feb08c31581b4c9
+
+% 0 1 0 0b22b168871babdd005557f30be306b7
+
+% 1 1 0 175a24bd0ff8647e1ac62bf8ae2a3469
+
+@ 0 5 0 1ede924ed7b5b7531c473bcec7693ad8
++     텍스트는 코드가 컴파일될 때 알려져 있어야 하므로, 이 보간자는 `$` 치환을 받지
++     않습니다. 런타임에만 알 수 있는 텍스트는 `Name[plane](text)`로 검사합니다. 리터럴의
++     문자들은 이스케이프 처리 없이 그대로 받아들여집니다. 패턴으로서 `case n"main" =>`는
++     리터럴과 같은 `Name`에 매칭되며, 리터럴은 먼저 검사 대상의 플레인에 대해 검사됩니다.
+
+@ 0 4 0 00ad224a54d3e1d50b93f1e428c77575
++     어떤 플레인이 스코프에 있는지가 `n"…"`가 추론하는 것을 결정합니다. 컴패니언 객체에
++     선언된 플레인은 암시적 스코프를 통해 언제나 보이며, 우산 패키지 자신의 플레인들(파일
++     시스템 플레인, `Classpath`, `Probing`)도 후보에 들어가므로, 타입을 명시하지 않은
++     `n"…"`는 넓은 교차 타입을 갖습니다. 플레인의 규칙을 조이면 받아들이는 것이 좁아집니다.
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 1 1 0 0a47f914ed53260906bd03717b3d64ff
+
+@ 0 1 0 03a59cc2657c83550a806c22dfd6c78b
++       label 규칙 하나: 태그는 비어 있을 수 없음
+
+% 1 1 0 0443393cb54732a807e5ab87f8f7f313
+
+% 2 1 0 04d52c503b2b09661ff207e587107fa7
+
+% 3 1 0 0274bf13f4b8d18603e381e4c812bf63
+
+% 0 1 0 13050599ca4490a60045e199c58a65a6
+
+% 0 1 0 1f2d618d49526bf20d2405d03db34126
+
+% 1 1 0 1bc3fda2041738f7179a8a46b4a1e2c2
+
+@ 0 1 0 0c34c3e1b27a18c0064085a33defd064
++       label 규칙 둘: 점을 포함할 수도 없음
+
+% 1 1 0 0f0a0b364f7ec55217ba2ccada971430
+
+% 2 1 0 0d16dc492f2d504305a735dc9aba1688
+
+% 3 1 0 0fd3a3206f667bd01063adcee7ac75f8
+
+% 0 1 0 016b6322202214a11fcea33534565c86
+
+% 1 1 0 0c0dac91dff89b611bddf5890def1235
+
+% 0 1 0 043e50fb48cb5a160375b25e441d19f6
+
+% 1 1 0 189c7b61611f2aef1ec56557f86e2bfd
+
+@ 0 1 0 11486c5272de72ee07b4bd819c7ce968
++       label 규칙 셋: 그리고 패턴에 일치해야 함
+
+% 1 1 0 0468020480e23a1218b4b7871869a797
+
+% 2 1 0 1fcea5dde2a9cee31a580262eb35b687
+
+% 3 1 0 1f0f7be042cf095b1d2ae185a8a8af67
+
+% 0 1 0 1f86c349a92a6c790cc917f9280d3f3d
+
+% 0 1 0 0a5db3e22d7e53bc1d6b1b5d0414e3d4
+
+% 1 1 0 14f2451839dd32fa0f9a1dd66b368635
+
+% 0 1 0 0fbeaf30998b66e70bb279820d04b049
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 1 1 0 11e767d9efb47d1a0f4b85a0051bf1dd
+
+@ 0 1 0 04b75a197104e31b05d2dc8d2d55cae5
++ entry .Nominative   플레인에 규칙을 부여하는 타입클래스: `plane is Nominative under rules`
+
+% 1 1 0 006554dc7bde605a028482d775f4d26c
+
+@ 0 7 0 11916b823d3807600e14daf9ce6cbe8c
++       `Nominative`는 `Self`가 플레인이고 `Limit`(`Limited`에서 오며 `under` 별칭으로 씀)가
++       플레인의 규칙인 `Typeclass`입니다. 규칙은 `Check` 타입들의 교차 타입으로, 각각은
++       리터럴에 적용된 규칙입니다. 예를 들어
++       `MustNotContain["/"] & MustNotEqual["."] & MustNotEqual[".."] & MustNotEqual[""]`입니다.
++       `n"…"`, `Name[plane](text)`, `text.as[Name[plane]]` 뒤의 매크로는 플레인의 given을
++       소환하고 그 `Limit` 타입을 읽어 실행할 규칙을 쓰인 순서대로 찾습니다.
+
+% 2 1 0 123f7c0a6e6d7c2a042747a370a575f6
+
+% 3 1 0 19d91c6bff362471039db4ac593f3c5f
+
+% 2 1 0 067f04405252bb4d1089cbfb87ae9afe
+
+% 0 1 0 0247abd22b057aec1166dc6929d21a15
+
+% 0 1 0 1806acb40e4d42d3072d7a6203d2e79b
+
+% 0 1 0 0b172320816daf081147f247b69aee55
+
+% 1 1 0 061d0aa6b92a393119270d9c14b91e5a
+
+@ 0 7 0 0db1e88bb3d33cde0da130f56f901566
++       given은 `inline given … = !!`로 선언됩니다. 그 타입만 읽히므로 인스턴스는 생성되지
++       않으며 `!!`가 값을 대신합니다. given은 플레인의 컴패니언에 두며, 거기서 암시적 스코프가
++       임포트 없이 찾아냅니다. 파일 시스템 플레인처럼 `Rules` 별칭을 가진 플레인은 같은
++       규칙을 `Path`의 요소 타입이 재사용하게 합니다. 매개변수가 문자열 리터럴 타입이 아닌
++       규칙은 컴파일 타임에 평가할 수 없습니다. `n"…"`는 그런 플레인을 건너뛰고,
++       `Name[plane](text)`와 `Name.verify`는 그것을 잘못된 타입으로 보고합니다.
+
+% 0 1 0 0235f0d0e7c37aa6091b8a6b9e188797
+
+% 1 1 0 1775991a0074c67f03089b757197e37b
+
+@ 0 4 0 06aea983922f91df0ba1fa026682d4db
++   entry .apply   `Nominative[plane, rules]()`: 값이 필요한 코드를 위한 런타임 인스턴스
++       `plane is Nominative under rules` 인스턴스를 만듭니다. 매크로는 given의 타입을 읽고
++       값은 결코 읽지 않으므로 플레인의 given은 보통 `!!`입니다. 이 생성자는 명시적으로
++       전달될 때처럼 실제 값이어야 하는 given을 위한 것입니다.
+
+@ 0 1 0 05678f5acee592091d1f0f37e10d26a4
++ entry .Rule   제약 객체란 무엇인가: 이름에 대한 술어, 그리고 그것을 설명하는 문구
+
+% 1 1 0 11f3ec89c728b75c0c19ae832a1d0370
+
+@ 0 7 0 1a2503367291bdce0e8791044ea6a525
++       `MustStart`, `MustNotContain`, `CssIdentifier` 등 모든 제약은 `Rule`을 확장하는
++       객체로, 두 가지를 갖습니다. 이름과 규칙의 매개변수에 대한 술어인 `#check`, 그리고
++       매개변수를 오류가 사용하는 문구(_must start with x-_)로 바꾸는 `#describe`입니다.
++       객체 옆에는 `Check[parameter]`를 확장하는 같은 이름의 봉인된 트레이트가 있으며, 이것이
++       플레인의 규칙에 쓰이는 타입입니다. 매크로는 객체를 그 트레이트의 컴패니언으로 찾아
++       `check`를 호출하며, 리터럴에 대해서는 컴파일 타임에, 텍스트에 대해서는 런타임에
++       그렇게 합니다.
+
+@ 0 1 0 1e2b8ae8da83a65a0eb6a60bad32e7cd
++       새 규칙은 다음 한 쌍입니다.
+
+% 2 1 0 1013915bfc3a6e8b0c43b8ecf9c88f82
+
+% 3 1 0 0efc3b5287da70b8167a66fa98832225
+
+% 0 1 0 0c5d5e7ea210cf94045cf08256727b8e
+
+% 0 1 0 0eb265db8283f3f718966ce3df0858fd
+
+% 0 1 0 1a9ab344a61b79000eefb9d0b2b362eb
+
+% 0 1 0 130e254d6ed06a8c08074e46274aacb5
+
+% 1 1 0 1aec9c31192efd5112ec03fba999ce6b
+
+@ 0 5 0 05e914f7e5db138f13ef270814359297
++       설명은 쓰일 때마다 작성되는 것이 아니라 규칙의 일부이므로, 잘못된 리터럴에 대한 컴파일
++       오류와 런타임 `Name.Error`는 같은 말을 합니다. 규칙의 매개변수는 언제나 문자열 리터럴
++       타입이며 텍스트로 읽힙니다. `JavaIdentifier`처럼 자연스러운 매개변수가 없는 규칙은 대신
++       오류에 쓸 설명을 매개변수로 받습니다.
+
+% 1 1 0 1e77b294ef1339b612498ec9fc818bcb
+
+% 1 1 0 010702b9e894530e0583925a28b3690b
+
+@ 0 7 0 06ba788de8be83631488d3f8cf41b555
++   entry #describe   규칙의 매개변수로부터 만든, 위반을 보고할 때 쓰는 문구
++       `Text => Message` 함수입니다. `MustNotStart`와 매개변수 `0`에 대해서는 _must not start
++       with 0_입니다. `Name.Error`의 메시지는 _the name … is not valid because it_ 뒤에 이
++       문구가 붙은 것입니다.
++   entry #check   이름이 규칙을 만족하는지 여부: `(name, parameter) => Boolean`
++       후보 텍스트와 규칙의 매개변수를 받는 술어입니다. 런타임에는 `Name[plane](text)`가,
++       컴파일 타임에는 `n"…"` 리터럴에 대해 매크로가 호출합니다.
+
+@ 0 6 0 0eb2f3b37e094ed81e8d918f99070c0c
++ entry .Check   매개변수에 적용된 규칙의 타입: `MustStart["x-"]`는 `Check["x-"]`임
++     규칙의 봉인된 트레이트가 확장하는 트레이트로, 규칙의 리터럴 매개변수로 매개변수화됩니다.
++     플레인의 규칙은 `Check`들의 교차 타입이며, 매크로는 그 교차 타입을 `Check` 멤버들로
++     분해하고, 각각의 매개변수를 문자열 상수로 읽은 뒤, 같은 이름을 가진 `Rule` 객체를
++     찾습니다. `Check`는 결코 인스턴스화되지 않으며, 타입 수준의 설명일 뿐입니다.
+
+@ 0 3 0 0d3a9f4f371d12fc0323b5e35a84d272
++ entry .MustStart   이름이 주어진 텍스트로 시작해야 한다는 규칙: `MustStart["x-"]`
++     _must start with x-_. 접두사 전체가 맨 앞에 있어야 합니다. `x-ray`와 `x-` 단독은
++     `MustStart["x-"]`를 통과하고, `ray-x-`는 통과하지 못합니다.
+
+% 2 1 0 1e4043df10614e1f02b4a12018d1b92c
+
+% 3 1 0 14337f7cc6a81db61314457d75393d42
+
+% 4 1 0 0178bd1b18ef85cc12a4be1779455a84
+
+% 5 1 0 08688194ec5e0da0161859205cfb9862
+
+% 0 1 0 1035460a96b3c1e711bf3b21be85a0eb
+
+% 0 1 0 05d3d8f607196879036df640cc06fc4d
+
+% 0 1 0 17eb14cd24546e7a0ae79932e77480c2
+
+% 0 1 0 04e57081824689851f3319965e90b055
+
+% 0 1 0 1d1705e7257398c21f13232eadcceb29
+
+% 1 1 0 01dbbaa9b134f3c115d3971e6def14b0
+
+@ 0 4 0 1494423d6e22d1560fc44a103f5f9fee
++ entry .MustNotStart   이름이 주어진 텍스트로 시작하지 않아야 한다는 규칙: `MustNotStart["0"]`
++     _must not start with 0_. `MustStart`의 여집합입니다. 첫 문자들이 매개변수인 이름은
++     실패하고, 다른 곳에 그 텍스트를 포함하는 이름을 포함해 그 밖의 이름은 모두 통과합니다.
+
+@ 0 3 0 0c46ca0571306a6e16300ac9d7c1b106
++ entry .MustEnd   이름이 주어진 텍스트로 끝나야 한다는 규칙: `MustEnd["!"]`
++     _must end with !_. 마지막 문자들이 매개변수인 이름은 통과하며, `hello!9`는
++     `MustEnd["!"]`에 실패합니다.
+
+@ 0 3 0 16fc6c73f76c6cee1712b13e07b4595f
++ entry .MustNotEnd   이름이 주어진 텍스트로 끝나지 않아야 한다는 규칙: `MustNotEnd["z"]`
++     _must not end with z_. `quartz`는 `MustNotEnd["z"]`에 실패하고, `zebra`와 `quartz-a`는
++     통과합니다. 그 텍스트는 끝에서만 금지되기 때문입니다.
+
+@ 0 3 0 10154b770e4430cc0af10b5f77f95242
++ entry .MustContain   이름이 주어진 텍스트를 어딘가에 포함해야 한다는 규칙: `MustContain["-"]`
++     _must contain -_. 텍스트는 처음, 중간, 끝 어디에 있어도 됩니다. `main-nav`, `-nav`,
++     `main-`은 모두 `MustContain["-"]`를 통과하고, `mainnav`는 통과하지 못합니다.
+
+@ 0 3 0 028f646d3507cc6d007798652c4bed34
++ entry .MustNotContain   이름이 주어진 텍스트를 어디에도 포함하지 않아야 한다는 규칙: `MustNotContain["/"]`
++     _must not contain /_. 파일 시스템 플레인이 경로 요소 안의 구분자를 금지할 때, 그리고
++     DOM id가 공백을 금지할 때 쓰는 규칙입니다.
+
+@ 0 6 0 0aa4c625adb15b7b0f8ddbb0e0d77a8d
++ entry .MustNotEqual   이름이 주어진 텍스트와 정확히 같지 않아야 한다는 규칙: `MustNotEqual[".."]`
++     _must not equal .._, 또는 빈 매개변수 `MustNotEqual[""]`의 경우 _must not be empty_.
++     비어 있지 않음 규칙의 일반적인 형태이자, 네임스페이스가 예약한 특수한 이름을 제외하는
++     일반적인 형태입니다. 파일 시스템 플레인은 `MustNotEqual["."] & MustNotEqual[".."] &
++     MustNotEqual[""]`라고 씁니다. 유효한 이름이 하나뿐인 플레인은 네임스페이스가 아니므로
++     `MustEqual`은 없습니다.
+
+@ 0 6 0 1a729d1d8279268c0e11d886096776f6
++ entry .MustMatch   이름이 정규 표현식에 전체적으로 일치해야 한다는 규칙: `MustMatch["[a-z]+"]`
++     _must match [a-z]+_. 매개변수는 Java 정규 표현식이며, 매칭은 `String.matches`처럼
++     양 끝에 고정됩니다. `MustMatch["a+"]`는 `aaa`를 받아들이고, 패턴이 이름 안에서만
++     발견되는 `baa`와 `aab`는 거부합니다. 빈 이름은 하나 이상을 요구하는 패턴에 실패합니다.
++     네임스페이스의 알파벳이 문자 클래스일 때 쓸 규칙입니다. probably의 테스트 태그는
++     `MustMatch["[A-Za-z_][A-Za-z0-9_-]*"]`입니다.
+
+@ 0 5 0 1c237dc2c577061905a24806fbc97f00
++ entry .MustNotMatch   이름이 정규 표현식에 전체적으로 일치하지 않아야 한다는 규칙: `MustNotMatch["[0-9]+"]`
++     _must not match [0-9]+_. `MustMatch`의 여집합이며 고정 방식도 같습니다. `123`은
++     `MustNotMatch["[0-9]+"]`에 실패하고, `1a3`은 패턴이 이름 전체에 일치하지 않으므로
++     통과합니다. `Classpath` 플레인은 숫자로 시작하는 것을 금지하려고
++     `MustNotMatch["[0-9].*"]`를 사용합니다.
+
+@ 0 8 0 1d99228f7d54714106a46a9227af5e95
++ entry .JavaIdentifier   이름이 Java 식별자여야 한다는 규칙, 자신의 설명으로 매개변수화됨
++     `JavaIdentifier["a valid Java identifier"]`에 대해 _must be a valid Java identifier_.
++     검사는 `java.lang.Character`의 정의를 따릅니다. 비어 있지 않고, 식별자 시작 문자 뒤에
++     식별자 구성 문자들이 오며, 키워드는 제외되지 않습니다. `Must…` 규칙들과 달리 매개변수는
++     비교할 대상이 아니라 오류가 사용할 문구이며, 이것은 검사가 리터럴과의 비교가 아니라
++     자체 술어일 때 규칙이 취하는 형태입니다. 테스트 id의 플레인인 probably의 `Probing`
++     플레인의 규칙입니다.
+
+@ 0 7 0 1e40ec84ae07d1dd11123c7938c2e6f5
++ entry .CssIdentifier   이름이 CSS 식별자여야 한다는 규칙, 자신의 설명으로 매개변수화됨
++     `CssIdentifier["a valid CSS identifier"]`에 대해 _must be a valid CSS identifier_.
++     검사는 이스케이프를 뺀 CSS Syntax Module Level 3의 `<ident-token>` 문법입니다. 선택적인
++     선행 `-` 또는 `--`, 식별자 시작 문자(문자, `_`, 또는 ASCII가 아닌 모든 문자), 그다음
++     숫자와 `-`도 허용하는 식별자 문자들이 옵니다. 단독 `-`, 숫자로 시작하는 것, 이스케이프
++     시퀀스는 모두 거부됩니다. `CssClass` 플레인의 규칙입니다.
+
+@ 0 4 0 035dabdf7388252b16f25d96a11a81a6
++ entry .DomIdentifier   이름이 HTML 요소 id여야 한다는 규칙, 자신의 설명으로 매개변수화됨
++     `DomIdentifier["a valid DOM id"]`에 대해 _must be a valid DOM id_. 검사는 HTML Living
++     Standard의 것입니다. 적어도 한 문자이며 ASCII 공백(탭, 줄 바꿈, 폼 피드, 캐리지 리턴,
++     스페이스)이 없어야 합니다. `DomId` 플레인의 규칙입니다.
+
+@ 0 1 0 05d8aa9b763b5e2d12c98218247f7e4b
++ entry .CssClass   CSS 클래스 이름의 플레인: `Name[CssClass]`는 유효한 CSS 식별자임
+
+% 1 1 0 17655ddaded8796416244c979a315de5
+
+@ 0 4 0 09938a0ea0316bbf10611eed3940f478
++       단일 규칙 `CssIdentifier["a valid CSS identifier"]`를 가진 마커 타입이므로,
++       `Name[CssClass]`는 선택자에서 `.` 뒤에 올 수 있는 텍스트입니다. honeycomb의 HTML 요소는
++       클래스를 `Name[CssClass]`로 받으며, 이 때문에 철자가 틀린 클래스 리터럴은 컴파일되지
++       않습니다.
+
+% 2 1 0 1b3290796740ca260cbf87dd79a4a2b4
+
+% 3 1 0 1125c907f85303a30fb5558ef8ad73f0
+
+% 4 1 0 12434a4d3bb44dc912645fb5f14d078d
+
+% 5 1 0 1ed8b8c2cb0d4fab1aff2f8205c74bed
+
+% 0 1 0 1b51963ea3ee3587030fd62dfd8b5701
+
+% 0 1 0 1d095fbfdb20f12519f11e7618603f7c
+
+% 0 1 0 14099df8c0be2e561cba32e9cb915082
+
+% 1 1 0 1a8051769b5d99d3067325855e1c4ecc
+
+% 0 1 0 1861cd670d733e4a12073f28351b3db6
+
+@ 0 2 0 083f8e1d8a2bb9ce044cd0445b0f7a8e
++   entry .nominative   CSS 클래스 이름을 `CssIdentifier`에 묶는 given
++       컴패니언에 있으므로, `CssClass`가 언급되는 곳 어디서나 암시적 스코프에 있습니다.
+
+@ 0 1 0 180a9d457ad40cbb164dd93c765f4180
++ entry .DomId   DOM 요소 id의 플레인: `Name[DomId]`는 유효한 HTML id임
+
+% 1 1 0 01821cd1524bbba2132f64bd3781210f
+
+@ 0 3 0 0363072fb4f2f5141578b6a48cb5ada7
++       단일 규칙 `DomIdentifier["a valid DOM id"]`를 가진 마커 타입으로, 비어 있지 않고 ASCII
++       공백이 없습니다. honeycomb의 `id` 속성은 `Name[DomId]`를 받으며, DOM id는
++       `Focusable`이므로 CSS 선택자 `#id`로서 `focus`의 대상이 될 수 있습니다.
+
+% 2 1 0 120ee4532fca0573104e1d94b5253ccc
+
+% 3 1 0 1558c1bcf544878002eb3d751c4aa928
+
+% 4 1 0 166c3a0886d0402a0121546a12fe537b
+
+% 5 1 0 1b04342628e60d1d09113f11e962f5b6
+
+% 0 1 0 0f5a54653dd2dc2f00e78ae70516d152
+
+% 0 1 0 1071e9fb9d6ab2ab07f436d43c631f01
+
+% 0 1 0 0727bcceb3e7140b1fcf2c879ea68a58
+
+% 1 1 0 151f0dcc08c2101216fc4992103c348b
+
+% 0 1 0 1f4c7f3e9eb63afd16405e3f61e635d2
+
+@ 0 6 0 16d33b5b3a84aad818495abd7c8206c5
++   entry .nominative   DOM id를 `DomIdentifier`에 묶는 given
++       컴패니언에 있으므로, `DomId`가 언급되는 곳 어디서나 암시적 스코프에 있습니다.
++   entry .focusable   DOM id는 자신의 요소를 CSS 선택자 `#id`로 포커스함
++       `Name[DomId]`에 대한 `Focusable` given으로, 전략은 `css selector`이고 포커스 텍스트는
++       `#` 뒤에 id가 오는 것입니다. 페이지에서 선택자로 요소를 찾는 라이브러리들을 위한
++       것입니다.
+
+@ 0 4 0 1865d9e919d5eaa80b616a20a8687dd3
++ entry .Required   유일한 규칙이 비어 있지 않음인 플레인: `Name[Required]`는 비어 있지 않은 모든 텍스트임
++     단일 규칙 `MustNotEqual[""]`를 가진 마커 타입으로, "비어 있지 않음"이 필드가 요구하는
++     전부인 흔한 경우를 위한 것입니다. `Nominative` given은 컴패니언에 있는 익명 given이므로,
++     `Required`가 언급되는 곳 어디서나 암시적 스코프에 있습니다.
+
+% 2 1 0 164f9f2007588a21072fa8619e5b195f
+
+% 3 1 0 0b1419c58816707310de627795983527
+
+% 4 1 0 1de79b91d635c1011b2349822231d26a
+
+% 5 1 0 17dc4c4b32d3fa6709d952e562c0542e
+
+% 0 1 0 04f99f6769ca7eee164c91ca62e9642f
+
+% 0 1 0 14c6a570a445ee5e04742bccb52763b6
+
+% 0 1 0 12df3a40cf0e33f5192c20e291fd9033
+
+% 1 1 0 1e62608f07aa0d140fbef6b047742366
+
+@ 0 6 0 117593de3124057318bdf440ab8128c8
++ entry .disintersect   `disintersect[A & B & C]`: 튜플 타입으로 분해된 교차 타입
++     교차 타입 `A & B & C`에 대해서는 결과가 튜플 타입 `(A, B, C)`의 값이고, 교차 타입이 아닌
++     타입에 대해서는 `EmptyTuple`인 `transparent inline` 메서드입니다. 매크로가 플레인의
++     규칙을 훑을 때 쓰는 타입 수준 연산으로, 교차 타입의 멤버들을 열거해야 하는 코드를 위해
++     공개되어 있습니다. 값 자체는 튜플 타입으로 캐스트된 `null`이므로 사용해서는 안 되며,
++     그 타입만 사용해야 합니다.
+
+@ 0 4 0 0c0cc6cc3f86b9450146d4c32ada9010
++ entry .staticCompanion   `staticCompanion[T]`: 타입의 컴패니언 객체를 값으로
++     `T`의 컴패니언 객체로 해석되며 `Matchable`로 타입이 매겨지는 `transparent inline`
++     메서드입니다. `staticCompanion[MustStart[""]]`는 `MustStart` 객체입니다. 매크로가
++     `Check` 타입에서 `Rule`에 닿는 방법이며, 같은 것이 필요한 코드를 위해 공개되어 있습니다.
+
+@ 0 1 0 1feb6c398c63d8c115f8852d98b555f7
++ entry .internal   `nomenclature` 패키지가 내보내는 불투명 `Name` 타입과 그 컴패니언
+
+% 1 1 0 0dce44c4bf917fd312215bb755036889
+
+% 2 1 0 0a7ba4ad3f3c4d26033defbe9012414f
+
+@ 0 5 0 00950f79f66ee7380a5a7b676e9711ed
++       직접 사용하기 위한 것이 아닙니다. `Name`이 여기 있는 것은 `Text`라는 표현을 패키지의
++       나머지 부분으로부터 숨기기 위해서이며, `nomenclature.Name`으로 내보내지고 그 페이지에
++       전체 설명이 있습니다. 멤버는 `Name.apply`, `Name.verify`, given `encodable`,
++       `inspectable`, `decodable`, 그리고 `Name.Error`와 `Name.Extractor`입니다.
++   entry .Name   플레인에서 유효하다고 증명된 텍스트, `nomenclature.Name` 참고
+
+% 1 1 0 1ea68e404aeb900b0242866ddd05ddef
+
+@ 0 9 0 047049cec43fb59d17554d4ab8817030
++         불투명 타입 `Name[+plane] <: Text`와 그 컴패니언입니다. 전체 설명은 `nomenclature`
++         패키지 아래의 페이지에 있으며, 내보내기가 선언하지 않는 컴패니언의 멤버들은 여기에
++         문서화되어 있습니다.
++     entry .apply   `Name[plane](text)`: 텍스트를 플레인의 규칙에 대해 검사하고, `Name.Error`를 발생시킴
++         플레인의 규칙 검사들을 차례로 펼친 뒤 `Name[plane]`으로 캐스트된 텍스트로 이어지는
++         `transparent inline` 메서드입니다. 스코프에 `plane is Nominative` given이 필요하며
++         (없으면 컴파일 오류 _Couldn't find a `Nominative` instance on `plane`_), 처음 실패한
++         규칙과 함께 발생시킬 `Tactic[Name.Error]`도 필요합니다. 각 규칙의 매개변수는
++         `Must…` 규칙들이 받는 것처럼 문자열 리터럴 타입이어야 합니다.
+
+% 2 1 0 0356d0824c20d1da0f96a1319f478caf
+
+% 3 1 0 118664a2e22d659d1711c257ec07853a
+
+% 4 1 0 0f52e77b9628a8e207266c5237bf031c
+
+% 5 1 0 12f5dce5e61afa620e589fce36d305f1
+
+% 0 1 0 1743380767d7a0a300f7d60d8c3a71a9
+
+% 0 1 0 0c722910857aa4d41c4869debeaf63a8
+
+% 0 1 0 06bda54b067913300d9aeb5cfa92f4ce
+
+% 1 1 0 1c3f1b3bac6981181c56ed5264723b41
+
+@ 0 23 0 1325ccca400027531789b86c900647e4
++     entry .verify   `Name.verify[literal, plane]`: 코드가 컴파일될 때 한 플레인에 대해 검사되는 리터럴
++         이름을 리터럴 문자열 타입으로, 플레인을 타입으로 받아, `Name[plane]`으로 캐스트된
++         리터럴로 펼쳐지거나 규칙 자신의 말(_the name is not valid because it must not start
++         with 0_)로 컴파일을 실패시키는 `inline` 메서드입니다. 검사된 리터럴을 쓰는 일반적인
++         방법은 `n"…"` 보간자이며, `verify`는 플레인을 이미 손에 쥐고 있어 `n"…"`가 수행하는
++         스코프 안 모든 플레인에 대한 추론을 원하지 않는 코드를 위한 형태입니다.
++     entry .encodable   이름은 그 자신인 텍스트로 인코딩됨
++         모든 `Name[plane]`에 대한 `Encodable in Text` given입니다. 항등 함수이므로, 이름은
++         그 텍스트와 정확히 같게 직렬화됩니다.
++     entry .inspectable   이름의 디버그 표현은 `n"…"`이어서, 이름을 이루는 텍스트와 구별됨
++         `Name[Any]`의 모든 하위 타입에 대한 `Inspectable` given입니다. `Name`은 `Text`이므로,
++         자신의 인스턴스가 없으면 `Text` 인스턴스에 닿아 `t"…"`로 렌더링되며, 검증된 이름이
++         검사되지 않은 텍스트와 구별되지 않게 됩니다. 이 인스턴스는 텍스트 리터럴처럼 문자를
++         이스케이프해 `n"puck"`으로 렌더링합니다. 타입클래스의 `Self`는 불변이어서
++         `Name[Linux]`에 대한 인스턴스가 `Name[Linux & Posix]`를 포괄하지 못하므로, 한 플레인이
++         아니라 `Name[Any]`의 모든 하위 타입에 대해 작성되어 있습니다.
++     entry .decodable   `text.as[Name[plane]]`: `Decodable` 타입클래스를 통한 검증된 디코딩
++         스코프에 `Nominative` given이 있는 모든 `plane`에 대해 쓸 수 있으며, 텍스트를
++         `Name[plane](text)`로 디코딩하는 `inline` given입니다. 텍스트가 실패한 첫 규칙과 함께
++         발생시킬 `Tactic[Name.Error]`가 스코프에 필요하므로, 필드를 `Decodable`을 통해
++         디코딩하는 모든 형식(JSON 문서, 명령줄 인자, 경로 요소)은 `Name[plane]`을 직접 읽고
++         유효하지 않은 것을 경계에서 거부할 수 있습니다.
+
+% 2 1 0 1ac15467a06f2f8b1090623286d48123
+
+% 3 1 0 0a5496cf153356110d65379a417f87d0
+
+% 4 1 0 02a4c868e66460bc068b846a958f8cc2
+
+% 5 1 0 1bff1f764c1d391f156fda0700869cb2
+
+% 0 1 0 072c67b39305446916a01b96ef308678
+
+% 1 1 0 1b56cbd170930b201c4904eb54822769
+
+@ 0 1 0 030ceaccdbe1171d08fe0a5c84272962
++     entry .Error   텍스트가 자신의 플레인에서 유효한 이름이 아닐 때 발생함
+
+% 1 1 0 1c4a88f8296ce7c41fc7810998a4f8e3
+
+@ 0 6 0 160d107e4bd99987187d237af1371597
++           오류 `↯/s.68.1`: _the name `name` is not valid because it `must not start with 0`_.
++           뒷부분은 어긴 규칙이 자신의 매개변수에 대해 하는 설명(`Rule.describe`)이므로,
++           메시지는 단지 유효하지 않았다는 것이 아니라 텍스트가 어긴 정확한 규칙을 밝힙니다.
++           `Name[plane](text)`와 `text.as[Name[plane]]`이 플레인의 교차 타입에서 텍스트가
++           실패한 첫 규칙에 대해 발생시키며, `errorDiagnostics.stackTracesDiagnostics` 같은
++           `Diagnostics`가 스코프에 필요합니다.
+
+% 0 1 0 1347c58a42787fa91b2b19aa23e9089b
+
+% 0 1 0 16c0b404a7d26af80d6112a507e67420
+
+% 0 1 0 169a67029de3597111dd5ef561c10396
+
+% 0 1 0 1012e0401a4235931db671ec67f92f61
+
+% 0 1 0 1cce7224b7fe056907129e25d1266318
+
+% 0 1 0 044ab87093645a1716c7c1ff254ac4d5
+
+% 1 1 0 0111aa621ee0d5a31df6c5fd1674b6a8
+
+@ 0 6 0 16a9fdf09f96525c19fd9a0c667633c1
++       entry #name   거부된 텍스트
++       entry #rule   그것을 거부한 `Rule`, 예를 들어 `MustNotStart`나 `CssIdentifier`
++       entry #parameter   규칙의 매개변수: 그 `Check` 타입이 적용된 리터럴
++           `MustNotStart["0"]`의 경우 `0`이고, `CssIdentifier["a valid CSS identifier"]`처럼
++           설명으로 매개변수화된 규칙의 경우 그 설명입니다.
++     entry .Extractor   `n"…"` 리터럴이 펼쳐지는 객체: 추론에 의한 이름, 또는 패턴
+
+% 1 1 0 130a7308b9ca58e3075aba71906b5927
+
+@ 0 14 0 157bb99d26dce5f80944c760417c872c
++           `n"hello"`는 `Name.Extractor["hello"]()`로 펼쳐지므로, 보간자의 두 용도가 모두 이
++           클래스에 있습니다. `#apply`는 리터럴이 유효한 가장 정밀한 플레인으로 이름을 만들고,
++           `#unapply`는 `n"hello"`를 `Name[plane]`에 대한 패턴으로 쓸 수 있게 합니다. 직접
++           생성하지 않습니다.
++       entry #apply   리터럴을, 그것이 규칙을 만족하는 스코프 안 모든 플레인의 `Name`으로
++           결과 타입이 리터럴을 받아들이는 스코프 안 모든 `Nominative` given의 `Self` 타입들의
++           교차 타입(`Name[A & B]` 같은)인 `transparent inline` 메서드입니다. 스코프 안의 어떤
++           플레인도 받아들이지 않는 리터럴은 컴파일 오류 _the name `.` is not a valid identifier
++           in any namespace in scope_입니다. 규칙의 매개변수가 리터럴이 아닌 플레인은 보고되지
++           않고 건너뜁니다.
++       entry #unapply   `case n"main" =>`: 리터럴과 같은 `Name[plane]`에 매칭됨
++           코드가 컴파일될 때 리터럴이 검사 대상의 플레인에서 유효한 이름인지 검사하고(결코
++           매칭될 수 없는 패턴은 규칙의 말로 된 오류임), 런타임에 두 텍스트를 비교하는
++           `inline` 추출자입니다.
+
+@ 0 1 0 1264224873e3f8180ae0819b55ad658d
++ entry .protointernal   `n"…"`, `Name[plane](…)`, `Name.verify` 뒤의 매크로 구현
+
+% 1 1 0 1b49bb50a2179e69010972e2d124c35f
+
+% 2 1 0 02201a01450e59f2117f18e8b8347b6e
+
+@ 0 22 0 1244042948a98e100e460f8b27db7e2f
++       직접 사용하기 위한 것이 아닙니다. 이 객체는 매크로에 안정된 거처를 주기 위해
++       존재합니다. 공개 멤버는 매크로 본체 `extractor`, `inferName`, `makeName`, `parse`,
++       `parse2`, `disintersection`과, 이들이 공유하는 도우미 `build`, `decompose`,
++       `everyNominative`, `planeAccepts`, `constant`, `companion`입니다.
++   entry .extractor   `n"…"` 뒤의 매크로: 리터럴의 타입을 `Name.Extractor`로 감쌈
++   entry .inferName   `Name.Extractor#apply` 뒤의 매크로: 스코프 안에서 받아들이는 모든 플레인의 교차 타입
++       스코프 안의 모든 `Nominative` given을 모으고, 규칙이 모두 리터럴을 받아들이는 것들의
++       `Self`를 남긴 뒤, 리터럴을 그 교차 타입의 `Name`으로 스플라이스합니다. 받아들이는
++       플레인이 없으면 _the name … is not a valid identifier in any namespace in scope_와
++       함께 중단합니다.
++   entry .makeName   `Name[plane](text)` 뒤의 매크로: 플레인의 검사들을 차례로 스플라이스함
++   entry .parse   `Name.verify` 뒤의 매크로: 한 플레인에 대해 검사되는 리터럴, 규칙의 말로 중단함
++   entry .parse2   `Name.Extractor#unapply` 뒤의 매크로: `parse` 다음에 동등성 검사
++   entry .disintersection   `disintersect` 뒤의 매크로
++   entry .build   튜플 타입으로 만든 타입 목록
++   entry .decompose   멤버들의 집합으로 분해된 교차 타입
++   entry .everyNominative   전개 지점의 스코프에 있는 모든 `Nominative` given, 가장 좋은 것만이 아님
++       암시적 탐색을 반복해서 실행하며, 이미 찾은 given은 무시하고 모호성의 양쪽을 모두
++       포함시키므로, `n"…"`는 스코프 안의 모든 플레인을 봅니다.
++   entry .planeAccepts   플레인의 `Limit`의 모든 규칙이 이름을 받아들이는지 여부
++   entry .constant   리터럴 타입이 나타내는 문자열, 캡처 검사 애너테이션을 벗겨 냄
++   entry .companion   심볼의 컴패니언 객체, 리플렉션으로 로드되어 호출자가 요청한 타입으로 매겨짐
+
+@ 0 1 0 07021d4c174a13f81347eaf6a2dff942
++ entry .anteprotointernal   `staticCompanion` 뒤의 매크로
+
+% 1 1 0 183863057e49b74914c2252aab94c73a
+
+% 2 1 0 065004a73d1ad6911e7bebbe5e29995e
+
+@ 0 3 0 1ca09fda0211eacf0fd25cb41f60411f
++       직접 사용하기 위한 것이 아닙니다. 타입을 그 컴패니언 객체로 해석하는 매크로
++       `staticCompanion`을 담으며, `protointernal.makeName`은 이것으로 `Check`에서 `Rule`에
++       닿습니다.
++   entry .staticCompanion   `nomenclature.staticCompanion` 뒤의 매크로
+
+@ 0 1 0 0aab8f03ee6007ce046da48f323d4c9c
++ entry .Moniker   `Vocabulary`에서 온 기억하기 쉬운 두 단어 이름 `brilliant-leopard`를 가진 작은 정수
+
+% 1 1 0 0dd5ef61278f31ff0185b0568ded4616
+
+@ 0 6 0 0c35c51a615f57010f9dcbc0808a1589
++       `Moniker`는 자신의 플레인을 통해 자신에게 이름을 붙이는 `Vocabulary`와 짝지어진 `Int`
++       서수입니다. `Moniker over Session`은 스코프 안의 `Vocabulary over Session`에서 단어를
++       가져오는 모니커입니다. `adjective-animal`로 인코딩되고 그 텍스트에서 디코딩되므로,
++       세션, 빌드, 작업에 사람이 전화로 읽어 줄 수 있는 이름을 붙이면서 프로그램은 숫자를
++       유지할 수 있습니다. `nomenclature.lexicon` 소스 집합에 있습니다.
+
+% 2 1 0 0fa5530ad0c95f08176d7e3fe63d62bc
+
+% 3 1 0 0f0b5a66eba6c2fe033e9daa50924d13
+
+% 4 1 0 157887d1a498648d03aa5fde63b3973a
+
+% 5 1 0 057c340da736968301d5df2c9db82a95
+
+% 6 1 0 17cc05979af9e1590b540c5cdd8cd098
+
+% 8 1 0 099f0a654ba6aa041d1d28d1c161450c
+
+% 9 1 0 0e11bd89211d9dfd1af30a54e5bb0af9
+
+% 0 1 0 03f45d838bc20c881d619ff33706c1c8
+
+% 0 1 0 154d57eadd71aaea1aa697e676a99b9e
+
+% 1 1 0 008b1044caa7fc54058c4cfd1ed05148
+
+@ 0 6 0 0cfd40dc3aa3213414b99ae6c6321dcf
++       플레인은 프로그램이 고르는 타입이므로, 두 어휘가 `Vocabulary over Session`과
++       `Vocabulary over Job`으로 공존할 수 있으며, 플레인을 쓰지 않은 `Moniker(10351)`은
++       스코프 안의 유일한 어휘에서 플레인을 추론합니다. 숫자는 어휘의 범위 밖에 있을 수 있고
++       텍스트는 어휘에 없는 단어를 지목할 수 있으므로, 인코딩과 디코딩 모두
++       `Tactic[Moniker.Error]`가 필요합니다. 디버그 표현은 어휘에도 전술에도 기댈 수 없으므로,
++       모니커는 서수 `10351ᵐᵏ`로 *디버그 표현*됩니다.
+
+% 0 1 0 08dd20918dd78eaa154df952240e6ae1
+
+@ 0 25 0 1c128f380b174a3f02b8e9cf56e17492
++   entry .Moniker   불투명 타입 그 자체, `nomenclature`가 `Moniker`로 내보내는 `Int`
++       `Moniker.Moniker`는 `Int`라는 표현이 그 안에서만 보이도록 컴패니언 안에 선언됩니다.
++       패키지는 이것을 `nomenclature.Moniker`로 내보내며, 이것이 써야 할 이름입니다. 플레인은
++       세분화로 주어집니다: `Moniker over Session`.
++   entry .apply   `Moniker[plane](ordinal)`: 스코프 안 `Vocabulary`의 플레인 위의 모니커
++       `Vocabulary over plane` given이 필요하며, 하나만 스코프에 있을 때는 플레인이 그것에서
++       추론됩니다. 서수는 여기서가 아니라 모니커가 인코딩될 때 범위가 검사되며, 그때 어휘의
++       `size` 이상인 서수에 대해 `OutOfRange`와 함께 `Moniker.Error`가 발생합니다.
++   entry .ordinal   모니커가 나타내는 정수
++       `Moniker`에 대한 확장입니다. 모니커를 만든 서수, 또는 그 텍스트가 디코딩된 서수
++       `adjectiveIndex × animalCount + animalIndex`입니다.
++   entry .inspectable   모니커의 디버그 표현은 위첨자 접미사가 붙은 서수: `10351ᵐᵏ`
++       접미사는 모니커가 소거되어 되는 `Int`와 그것을 구별합니다. 렌더링은 어휘도 전술도
++       사용하지 않으며, 디버그 표현은 이들이 스코프에 있다고 가정할 수 없습니다.
++   entry .encodable   `moniker.encode`: 스코프 안의 `Vocabulary`를 통한 두 단어 이름
++       `Moniker over plane`에 대한 `Encodable in Text` given으로, `Vocabulary over plane`과
++       `Tactic[Moniker.Error]`가 필요하며, 서수가 어휘로 이름 붙일 수 없는 것이면
++       `OutOfRange`와 함께 발생합니다. given이 전술을 캡처하므로 케이퍼빌리티이며, 전술이
++       스코프에 있는 곳에서 해석됩니다.
++   entry .decodable   `text.as[Moniker over plane]`: 두 단어 이름을 모니커로 다시 읽음
++       `Moniker over plane`에 대한 `Decodable in Text` given으로, `Vocabulary over plane`과
++       `Tactic[Moniker.Error]`가 필요합니다. `-`로 이어진 두 단어가 아닌 텍스트에는
++       `Malformed`가, 그 위치의 어휘 목록에 없는 단어에는 `UnknownWord`가 발생합니다.
+
+% 2 1 0 186fdcd93c2c77720c91c7ec8fc97a12
+
+% 3 1 0 13b9add1aaf25de61a4ca96738f1b504
+
+% 4 1 0 0db01f69c7fdfe36004387a6d85b760e
+
+% 5 1 0 12e5d587fe96428913b3a892c4a5b9c5
+
+% 6 1 0 06bf74e897f510270f125a6aef243670
+
+% 8 1 0 068289910d067f30091c810194a2ffe4
+
+% 9 1 0 03e95f0711ce4cb40250b808c03df051
+
+% 0 1 0 1009b57fbe80ceab0eb6ad270728a295
+
+% 0 1 0 0f02a3454f3d1f760cd398c18ea26595
+
+% 1 1 0 074fd0880c323caa08a4eda4acb903af
+
+@ 0 1 0 0516bc71dc40025b1b7e00c987d78a1c
++   entry .Error   모니커에 이름을 붙일 수 없거나 그 텍스트를 읽을 수 없을 때 발생함
+
+% 1 1 0 151a7c968a8671060f0afc71f5fa23e1
+
+@ 0 7 0 0f8fb00b7ac40c041015e415230a2a22
++         오류 `↯/s.68.2`이며, `#reason`에 따른 하위 번호가 붙습니다: _the moniker is not valid
++         because the number 100000 is outside the representable range_. 어휘가 이름 붙일 수
++         없는 서수에 대해 `Moniker.encodable`이, `adjective-animal`이 아니거나 어휘에 없는
++         단어를 가진 텍스트에 대해 `Moniker.decodable`이 발생시킵니다. `Diagnostics`가
++         스코프에 필요합니다.
++     entry #reason   이유: `Unreadable`, `OutOfRange`, `Malformed`, `UnknownWord`
++     entry .Reason   모니커가 유효하지 않은 네 가지 이유, 각각 고유한 오류 하위 번호를 가짐
+
+% 1 1 0 114ef66a2807a5a400241d26c6172bec
+
+@ 0 1 0 1e263bfb4748cbbf130d98ab015af37a
++           각 케이스는 고유한 오류 하위 번호를 가집니다.
+
+% 0 1 0 01eaeca5798d1a3b02d48ba44beec41c
+
+@ 0 4 0 04af6999f7a3c8f2148ac6a8f2bbcb05
++           column  케이스
++           column  코드
++           column  메시지
++           column  비고
+
+% 0 1 0 112102a413cc94f61c17c8d712ad0966
+
+@ 0 3 0 067d60e0d45600a91780beb7630d636d
++           row  `OutOfRange(value)`  2  _the number `value` is outside the representable range_  0보다 작거나, 어휘의 `size` 이상인 서수
++           row  `Malformed(moniker)`  3  _`moniker` is not of the form `<adjective>-<animal>`_  `-`에서 정확히 두 단어로 나뉘지 않는 텍스트
++           row  `UnknownWord(word)`  4  _the word `word` does not appear in the vocabulary_  형용사 목록이나 동물 목록에 없는 단어
+
+% 1 1 0 0a172d00302f601007f2e91a9e506c10
+
+@ 0 2 0 01cb5285a59367fb1b817cfa1cfcb609
++       entry #number   이유의 하위 번호, `Moniker.Error`가 오류 `↯/s.68.2`와 함께 보고함
++     entry .communicable   `Moniker.Error`의 각 이유를 그 메시지로 렌더링함
+
+@ 0 1 0 1079c9d5c5bb6ec30f6181a074fbecfe
++ entry .Vocabulary   플레인의 모니커들에 이름을 붙이는 두 단어 목록, 형용사와 동물
+
+% 1 1 0 0e7c016eaf3d9192124c527287484e05
+
+@ 0 7 0 0f7eee5e3d09082100131b02d6d0bf4b
++       `Vocabulary over plane`은 한 줄에 한 단어씩 담긴 두 단어 소스로 만들어지며, `0`부터
++       `#size - 1`까지의 모든 서수에 `adjective-animal`로 이름을 붙입니다. 형용사는
++       `ordinal / animals` 위치에서, 동물은 `ordinal % animals` 위치에서 가져옵니다. 소스는
++       `Streamable by Data over Credit`인 무엇이든 될 수 있습니다. `nomenclature.lexicon`
++       컴포넌트에 클래스패스 리소스 `/nomenclature/adjectives.txt`(400 단어)와
++       `/nomenclature/animals.txt`(250 단어)로 묶여 있어 100,000개의 모니커에 이름을 붙이는
++       단어 목록일 수도 있고, 프로그램 자신의 파일일 수도 있습니다.
+
+% 2 1 0 00a2434e7112372204c5f84bbfcc4a67
+
+% 3 1 0 0d2f692c1f16873a064c3c0abd4dfb5f
+
+% 4 1 0 18f5486e3cdd7fff14788d69af2cae56
+
+% 5 1 0 07fd7f2bb0a70cef0132eac1502a6f24
+
+% 6 1 0 0c58ea1c77cffa8905265ecefb4c44fe
+
+% 8 1 0 1f7239483f2edfac144b174f0d645f6b
+
+% 0 1 0 0f9809de4083aa4809a336f2a9edadb4
+
+% 0 1 0 0b33bbe95b9157c105288323c7239f13
+
+% 0 1 0 1087637be6fd90121db54b6765012a84
+
+% 0 1 0 0626594b5bd4a48c0ebdc5c7c4964e7c
+
+% 1 1 0 05d55a7472adb91e17da29c94988c482
+
+@ 0 6 0 068779ce23944ef5069ae356e9663a05
++       어휘는 `Moniker[Session](…)`, `encode`, `as[Moniker over Session]`이 찾을 수 있도록
++       given으로 묶입니다: `given (Vocabulary over Session) = …`. 플레인은 프로그램 자신의
++       마커 타입이며, 같은 두 목록을 두 플레인에 묶으면 서로 독립적인 두 네임스페이스가
++       됩니다. 소스의 빈 줄과 앞뒤 공백은 버려지며, 줄의 순서가 서수의 순서이므로 모니커를
++       저장한 뒤에는 목록의 순서를 바꾸면 안 됩니다.
+
+% 0 1 0 1e0f92265c2f2c0f1ed98d475f7a626a
+
+@ 0 14 0 0b3dd3651194fc6b1b867d86c70cb71a
++   entry .apply   `Vocabulary(adjectives, animals)`: 두 스트리밍 가능한 소스에서 읽은 어휘
++       각 소스를 텍스트로 읽어 줄 바꿈에서 나누고, 각 줄을 다듬고 빈 줄을 버립니다. 플레인은
++       기대 타입 `Vocabulary over Session`에서 추론되는 타입 매개변수 `transport`입니다.
++       읽기에는 소스의 `Streamable` given들이 필요로 하는 컨텍스트 값, 예를 들어 클래스패스
++       리소스의 경우 `Classloader`가 필요합니다.
++   entry #Transport   어휘가 모니커에 이름을 붙이는 플레인, `Vocabulary over plane`으로 씀
++   entry #size   어휘가 이름 붙일 수 있는 모니커의 수: 형용사 수 × 동물 수
++   entry #name   서수의 두 단어 이름, 범위를 벗어나면 `Moniker.Error`를 발생시킴
++       0보다 작거나 `#size` 이상인 서수에는 `OutOfRange`가 발생합니다.
++       `Tactic[Moniker.Error]`가 필요합니다.
++   entry #number   두 단어 이름의 서수, 읽을 수 없으면 `Moniker.Error`를 발생시킴
++       `-`에서 나누고 각 단어를 자기 목록에서 찾습니다. 정확히 두 단어가 아닌 텍스트에는
++       `Malformed`, 그 위치의 목록에 없는 단어에는 `UnknownWord`가 발생합니다.
++       `Tactic[Moniker.Error]`가 필요합니다.

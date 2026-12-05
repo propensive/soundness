@@ -1,0 +1,342 @@
+jiku 2 language
+
+% 0 1 0 059813cd421ea60903ec060a153cc1f9
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### 소개
+
+@ 0 3 0 154460b61707ca7812f1a80de945c9b1
++ [Agent Client Protocol](https://agentclientprotocol.com/)은 편집기나 다른 어떤 프로그램이
++ 코딩 에이전트를 구동하는 방식입니다. Claude Code, Gemini CLI를 비롯해 점점 늘어나는 여러
++ 에이전트가 에이전트의 표준 입력과 표준 출력을 통해 이 프로토콜을 사용합니다.
+
+@ 0 4 0 121281aff808d7150d775d0932fddd23
++ 여기에는 프로그램에서 사용할 수 있도록 프로토콜 버전 1의 클라이언트 쪽이 구현되어 있습니다.
++ 에이전트를 띄우고, 세션을 열고, 프롬프트를 보내고, 에이전트의 작업이 메시지, 생각, 도구 호출,
++ 계획으로 스트리밍되어 돌아오는 것을 지켜봅니다. 그사이 에이전트가 클라이언트에게 하는 요청,
++ 즉 행동 허가, 파일 접근, 터미널 요청에 답합니다.
+
+@ 0 1 0 11415b39be6819ae1223cecdca3e8213
++ ### ACP에 관하여
+
+@ 0 5 0 14d429ee015de6511cfdc2ff4d6d1523
++ 이 프로토콜은 동시에 양방향으로 오가는 JSON-RPC입니다. 클라이언트는 `initialize`,
++ `session/new`, `session/prompt`로 에이전트를 호출합니다. 에이전트는 턴 도중에 클라이언트를
++ 다시 호출하는데, 진행의 조각마다 `session/update` 알림을 보내고, 클라이언트가 답할 때까지
++ 자신의 작업을 멈추는 요청도 보냅니다. 따라서 프롬프트는 함수 호출이 아니라 *턴*입니다. 즉
++ 에이전트가 그 안에서 한 모든 일이 끝난 뒤에야 응답이 도착하는, 오래 지속되는 요청 하나입니다.
+
+@ 0 6 0 02cf97c9b7fbbf03013cd109abcf2037
++ 턴은 그대로 모델링됩니다. `prompt`는 에이전트가 턴이 끝난 이유를 보고할 때까지 블로킹하며,
++ 그동안 업데이트는 연결 전에 등록해 둔 핸들러들로 동시에 스트리밍됩니다. 클라이언트가 알리는
++ 기능은 그 등록들로부터 도출되므로, 선언이 구현과 어긋나는 일은 있을 수 없습니다.
++ 모든 요청과 알림은 JSON 문서가 아니라 타입이 있는 값이며, 이는
++ [정직한 시그니처](../../philosophy/honest-signatures.md)의 정신을 따른 것입니다.
+
+@ 0 2 0 1e5e93f50a7cfc560ee7e18a9f5f4d88
++ 연결에는 그 자체의 [케이퍼빌리티][capability] 몇 가지가 필요합니다. 리더 작업과 라이터
++ 작업을 실행할 수단, 오류 [전략][strategy], 에이전트의 작업 디렉터리, 그리고 출력할 곳입니다.
+
+% 0 1 0 12705ff5e291290d17fbc8389d59ef4a
+
+% 0 1 0 05379442125b483c0fa7601737add2cc
+
+% 0 1 0 18eafb32caed3dd50f976e787bd035ca
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 18ae396b9904f6e1093e5037604e75ac
+
+% 0 1 0 126ea9b3e0450b920c7880db223bf337
+
+% 0 1 0 07e2cd564ae26ae60d2bca9b2ff8480e
+
+% 0 1 0 033fe44ed6e01bfd0c3efead550afbdf
+
+% 0 1 0 057e78b5bd6b542d17e4fa1cb19ac86f
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 0 1 0 0cac328595c4173e1ea47b6f00edbe51
+
+% 0 1 0 1346275f0ca3e4a003aa4260910f7dac
+
+% 1 1 0 0e23e86ae81b750f047cfaa2192660e5
+
+@ 0 1 0 11c75ad04fddfed01193e61901334e7d
++ 이 페이지의 예제들은 다른 프로세스의 에이전트를 구동하므로, 컴파일은 하되 실행하지는 않습니다.
+
+@ 0 1 0 0ea395a0630a6eda1f8e8d097da3c28e
++ ### 연결하기
+
+@ 0 4 0 0f5bfeae6d0f06d806c58f5e61e70d90
++ `Acp.connect`는 에이전트를 띄우고, `initialize`를 주고받은 뒤, 블록이 실행되는 동안 연결을
++ 빌려줍니다. 첫 번째 블록은 핸들러를 등록합니다. 두 번째 블록은 살아 있는 연결을 쥐며, 그
++ 연결에는 `Acp.connection`으로 접근합니다. 교환은 동시 작업으로 실행되므로 전체가 `supervise`
++ 블록 안에 놓입니다.
+
+% 2 1 0 0905689ad02b4e9706c73942994509ea
+
+% 0 1 0 11d5de95cbbb427e19f1f566cf419196
+
+% 0 1 0 05b3a5f10c8575381e5ce60579e3e51f
+
+% 0 1 0 1b3abf5c761cf1761a92dd6f6ecbb7f0
+
+% 0 1 0 044c4344427ca9df0e72190601336221
+
+% 0 1 0 1486fa01e69496d01f7a3e26cb63222c
+
+% 0 1 0 1d89e0bba45db8591be197331765d8f5
+
+% 0 1 0 1d8464dc622084341b7de4a4aa703cc7
+
+% 0 1 0 037378e43f8ac748168b5094db490052
+
+% 0 1 0 0e4c5c97129a328d1d1fb051307207dd
+
+% 0 1 0 184959beb7a59dc9124b6bc6119ad642
+
+% 0 1 0 0e75d483da150893175734bc9c9db664
+
+% 0 1 0 1ee360b9b37074ef16ede97b97bee2a4
+
+% 1 1 0 10dbaa6adee01cce1cd1de93a0d08a3b
+
+@ 0 4 0 15de2b6c90c116df159812024b52e30d
++ 두 번째 블록의 값이 `connect`의 값입니다. 여기서는 턴의 정지 사유입니다. 블록이 반환되면 교환이
++ 해체되고 하위 프로세스 에이전트는 종료되므로, 대화하는 에이전트보다 오래 남는 것은 없습니다.
++ 소켓 뒤에서 또는 테스트의 픽스처로 이미 실행 중인 에이전트는 명령 대신
++ `Acp.Endpoint.streams(input, output)`으로 연결합니다.
+
+@ 0 4 0 0e2b2ccc192682b511e7ab57ef3b2ef4
++ 등록되지 않은 기능은 결코 알려지지 않습니다. `readFile` 핸들러를 등록하지 않은
++ 클라이언트는 파일 시스템 지원이 없다고 보고하며, 규격을 따르는 에이전트는 요청하지 않을
++ 것입니다. `Acp.capabilities`는 최후의 수단으로 도출된 선언을 조정하며, 초기화 시점에
++ 적용됩니다.
+
+@ 0 1 0 01436171463637951572abd6815e7c16
++ ### 업데이트
+
+@ 0 2 0 0fde1b6d87c82524015a7bb2901e612e
++ 모든 핸들러는 컨텍스트 접근자를 통해 페이로드를 읽으며, 각 핸들러에는 그것이 관련된
++ `Acp.sessionId`가 빌려주어집니다.
+
+% 2 1 0 1611af32d9e5ba151eab414fa60ba487
+
+@ 0 8 0 0bd1dac04ba8177b076fbabd40653bf9
++ column  핸들러
++ column  페이로드 접근자
++ column  응답
++ row  `Acp.updated`  `Acp.update`  없음
++ row  `Acp.permission`  `Acp.toolCall`, `Acp.options`  `Acp.Selected` 또는 `Acp.Cancelled`
++ row  `Acp.readFile`  `Acp.path`, `Acp.line`, `Acp.limit`  파일의 `Text`
++ row  `Acp.writeFile`  `Acp.path`, `Acp.content`  없음
++ row  `Acp.terminals`  각 연산의 인자  `Acp.Terminals` 묶음 하나
+
+% 1 1 0 045ef0e8fd3ec15316c095746546da59
+
+@ 0 1 0 0c69a9f12b1b396d16814f9a722d110f
++ 업데이트는 프로토콜의 `SessionUpdate` 케이스 중 하나입니다.
+
+% 2 1 0 0a4a4eba9d33a3fb0e16e86eadd15698
+
+% 0 1 0 10a2117ac8a12dbe1d7277674832ea53
+
+% 0 1 0 032d6db32b21ea12125b79f3b3d430eb
+
+% 0 1 0 05d2ca26e2c16fac148783e82f5725d1
+
+% 0 1 0 013b93cfff7f4313019908387ed8fa92
+
+% 0 1 0 1560bba0172dae171db84e55fa7449a1
+
+% 0 1 0 0d788cbcdb2df32902d65b00e315a974
+
+% 0 1 0 0cbb0651c783579812159c20af3957bf
+
+% 0 1 0 05bbf74fc4185d560acfb8a329c6f29f
+
+% 0 1 0 1de020d828f18794068a05dba8ace6d4
+
+% 0 1 0 1e7077c4dcb2ee5510de3e2e05f3f4f6
+
+% 1 1 0 105bbd6f286bbd7b0ab71d7d267b836a
+
+@ 0 1 0 1d5674e65b15265211c8772bbc806516
++ ### 허가
+
+@ 0 3 0 1259ecf649fd1cc704b7ee467a72fc82
++ 행동하려는 에이전트는 허가를 요청하며 선택지 목록을 내놓습니다. 핸들러는 `Acp.Selected`로
++ 하나를 고르거나 `Acp.Cancelled`로 답합니다. 각 선택지는 네 가지 `Acp.PermissionOptionKind`
++ 중 하나를 가집니다.
+
+% 2 1 0 1dc57e887a643fd314d59271db0e5624
+
+@ 0 5 0 00ced07bd217cacf12855cfa16438f1b
++ column  결정
++ column  한 번
++ column  항상
++ row  허용  `AllowOnce`  `AllowAlways`
++ row  거부  `RejectOnce`  `RejectAlways`
+
+% 1 1 0 16d513125a674392051bf79fe8304694
+
+@ 0 1 0 1f775dc7f6a45a491bec7a3016e47677
++ 따라서 정책은 선택지들에 대한 필터입니다.
+
+% 2 1 0 0af0f9663602734814189720bc5ffb99
+
+% 0 1 0 12e6e63f340cf2f70b5dd82e22e5cd29
+
+% 0 1 0 10ddac9dc3100fd91ce0bfca3c8aff2f
+
+% 0 1 0 020f3adfede71f0e146548adf0e37715
+
+% 1 1 0 12c718c3cf05ff1403b88cc41522a06f
+
+@ 0 1 0 0eaedd603989ec550684394527fb5b18
++ ### 파일 시스템과 터미널
+
+@ 0 4 0 0061083f9fdbda2706109ce3eb5562a5
++ 제공한다면, 에이전트는 *여러분*이 보는 세상을 가지고 작업합니다. `Acp.readFile`은 파일을
++ 읽으려는 에이전트의 요청을 처리하며, 여기에는 편집기의 저장되지 않은 상태도 포함될 수
++ 있습니다. `Acp.writeFile`은 파일을 쓰려는 요청을 처리합니다. 읽기 핸들러는 `path`와,
++ 선택적으로 시작 `line`과 줄 수의 `limit`을 봅니다. 쓰기 핸들러는 `path`와 `content`를 봅니다.
+
+% 2 1 0 186fdeb25586506a0a0813ee62dc25e3
+
+% 0 1 0 0d72380027637f36161a75b41303b8f1
+
+% 0 1 0 043dfcd8bd81c19b0632f778285bd52b
+
+% 0 1 0 1002601e5c5dc4540f182d5a2321f2b1
+
+% 0 1 0 1d8ee663c59c4fa2062bbef5eaf41704
+
+% 0 1 0 196c8a597bcc2c1b0933e778d81765e3
+
+% 0 1 0 14531aacb26e7aa30418d568441c63c7
+
+% 0 1 0 1ddae0ce6e19dffa1218090f607894bf
+
+% 0 1 0 0a741453b39d49bf0db49ac1f267b28c
+
+% 0 1 0 18428ad0a06025ac1811ab9f63f5ad38
+
+% 0 1 0 1e9a1c4825a093e0152ea087e215a2fc
+
+% 0 1 0 100aed76d584784b1a97380f6b6a2bc4
+
+% 1 1 0 1a9cd378cc60dfeb0f8c0d4810a10551
+
+@ 0 3 0 0532154ada8137a11d4eb811b476abc4
++ 터미널은 하나의 기능으로 알려집니다. 터미널을 만들고, 출력을 읽고, 종료를 기다리고,
++ 종료시키고, 해제하는 다섯 가지 연산은 하나의 `Acp.Terminals` 묶음으로 함께 `Acp.terminals`에
++ 제공됩니다.
+
+@ 0 1 0 11b47e421d6c37bb1452912897d06265
++ ### 세션
+
+@ 0 1 0 155febbf66d84269134d08b12521778a
++ 연결은 네 가지 메서드로 세션을 관리합니다.
+
+% 2 1 0 072c41390aaad93708f921b3bbd5bd0e
+
+@ 0 7 0 01ba95806a02a66719ec7cf7d0d52043
++ column  메서드
++ column  받는 것
++ column  하는 일
++ row  `newSession`  작업 디렉터리, 선택적으로 `Acp.McpServer`들  세션을 엶
++ row  `loadSession`  세션 id, 작업 디렉터리, 선택적으로 `Acp.McpServer`들  세션을 재개하며, 그 기록을 업데이트 핸들러를 통해 다시 재생함
++ row  `setMode`  세션 id와 모드 id  세션의 `modes`에 보고된 모드들 사이를 전환함
++ row  `authenticate`  `initialize`에서 알린 방식의 id  에이전트에 인증함
+
+% 1 1 0 0d9c2f37e53d4f660aa3f765513e47ea
+
+@ 0 2 0 0f04dbfc65058a2a1f9c5eb2cbbb87dc
++ 인증이 필요한 에이전트는 사유가 `AuthRequired`인 `Acp.Error`로 그렇다고 알리며,
++ `authenticate`가 이에 답합니다.
+
+@ 0 1 0 1116191169f1793a19b6cc66bb8200c9
++ ### 정지 사유
+
+@ 0 1 0 1db65e0691e5e54a005dcccf61cf3e40
++ `prompt`는 `Acp.StopReason`을 반환합니다.
+
+% 2 1 0 007191d021386ae81ebea37903be4409
+
+@ 0 7 0 173de7e57b92fa810cff6806d7fbeb7b
++ column  정지 사유
++ column  의미
++ row  `EndTurn`  에이전트가 작업을 마침
++ row  `MaxTokens`  에이전트의 토큰이 바닥남
++ row  `MaxTurnRequests`  에이전트가 그 턴에 할 수 있는 요청이 바닥남
++ row  `Refusal`  에이전트가 거절함
++ row  `Cancelled`  클라이언트가 턴을 취소함
+
+% 1 1 0 05ca11f203dcec9610f290a4bc43bbad
+
+@ 0 1 0 19167f39cd895172140283cd65116a9e
++ ### 취소
+
+@ 0 4 0 1e6fd674996b4b2c1deaf90e8731d002
++ `Acp.connection.cancel(sessionId)`는 에이전트에 알리며, 턴은 `Cancelled` 정지 사유로
++ 완료됩니다. 그 순간 대기 중이거나 다음 턴 전에 도착하는 허가 요청에는 프로토콜이 요구하는
++ 대로 자동으로 `Cancelled`가 답해집니다. 새 턴을 열면 세션이 재설정됩니다.
+
+@ 0 1 0 0cc2c6ad40b665a60a8186deeb082e3f
++ ### 오류
+
+@ 0 2 0 0b6b7acd23dc0f2d150f9c2c0a98ca57
++ 에이전트가 보고하는 모든 결함과 교환 중의 모든 결함은 `Acp.Error`이며, 그 사유는 다음 중
++ 하나입니다.
+
+% 2 1 0 0e0f961499f5fca303f7a6510e88e8c0
+
+@ 0 9 0 06a8ddd1f113048c06439334f2d759d0
++ column  사유
++ column  전송 코드
++ column  발생 조건
++ row  `Parse`  -32700  메시지를 JSON으로 파싱할 수 없음
++ row  `InvalidRequest`  -32600  메시지가 유효한 JSON-RPC 요청이 아님
++ row  `MethodNotFound`  -32601  메서드 이름을 인식할 수 없음
++ row  `InvalidParams`  -32602  매개변수가 그 메서드에 유효하지 않음
++ row  `Internal`  -32603  내부 오류가 발생함
++ row  `AuthRequired`  -32000  에이전트가 인증을 요구함
+
+% 0 1 0 0f2bed8aa7e6961717544fd19f931ad4
+
+% 0 1 0 0fb388a8af0428691bc88c4b1630f557
+
+% 0 1 0 0ed568419db6988e15566084b5954923
+
+@ 0 1 0 0ca66822143ec22214873951c1925a1f
++   cell  에이전트가 `initialize`에 1이 아닌 프로토콜 버전으로 답함
+
+% 1 1 0 01d95ccf16dd4b610b157efb9967874d
+
+@ 0 4 0 0954af12d1833080034d287b4445d709
++ 핸들러 안에서 발생한 결함은 그 사유의 전송 코드를 담은 오류 응답으로 변환되므로, 클라이언트의
++ 버그는 에이전트에 보고되며 턴을 멈춰 세우지 않습니다. `connect`는 선택적으로 `Acp.Observer`를
++ 받으며, 이것은 로깅이나 프로토콜 추적을 위해 양방향의 모든 메시지를 전송 계층을 지날 때
++ 봅니다.
+
+@ 0 1 0 18dd4b95a36f0c8c08050f00aeb9e187
++ ### 콘텐츠
+
+@ 0 3 0 1ef7010df76d375d07c1e6d15c099018
++ ACP는 MCP의 콘텐츠 어휘인 `TextContent`, `ImageContent`, `AudioContent`, `ResourceLink`,
++ `EmbeddedResource`를 채택합니다. 이 타입들은 [MCP](mcp.md)와 공유되므로, 콘텐츠는 변환 없이
++ 두 프로토콜 사이를 오갑니다.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### 관련 문서
+
+@ 0 6 0 188366174a83879f0bc31d0074e872d3
++ - [MCP](mcp.md)는 에이전트가 도구에 접근하는 자매 프로토콜입니다.
++ - [LLM](llm.md)은 중간에 에이전트를 두지 않고 언어 모델과 직접 대화합니다.
++ - [프로세스](processes.md)는 에이전트를 띄우는 `sh"…"` 명령을 설명합니다.
++ - [동시성](concurrency.md)은 교환이 그 안에서 실행되는 `supervise`를 설명합니다.
++ - [파일 시스템](filesystem.md)은 핸들러들이 쓰는 파일 연산을 설명합니다.
++ - [RPC](rpc.md)는 이 프로토콜의 기반인 JSON-RPC를 설명합니다.

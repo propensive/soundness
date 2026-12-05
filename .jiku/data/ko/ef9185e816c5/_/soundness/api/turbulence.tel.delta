@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 4 0 0337e43960347e361518e70d51a96f82
++ entry .drop   `Chain[Data]`의 앞에서 바이트 몇 개를 버림
++     `chain.drop(bytes)`는 청크 개수가 아니라 `Memory` 양을 받습니다. 그 양 안에 드는 청크
++     전체는 건너뛰고 경계에 걸친 청크는 잘라 내므로, 결과는 같은 바이트를 경계에서 다시
++     청크로 나눈 것입니다. 지연 평가됩니다.
+
+@ 0 4 0 14db9adb7100739f11e814f080bd5536
++ entry .take   `Chain[Data]`의 앞에서 바이트 몇 개를 남김
++     `chain.take(bytes)`는 `Memory` 양을 받습니다. 그 양 안에 드는 청크는 통째로 남기고 경계에
++     걸친 청크는 잘라 내므로, 결과는 정확히 `bytes` 바이트(체인이 더 짧으면 그보다 적게)를
++     담습니다. 지연 평가됩니다.
+
+@ 0 1 0 023cb40c604f05f60d726080cff7a553
++ entry .Truncation   다시 내보낸 `zephyrine.Truncation`: 스트림이 도중에 끊겼을 때 일으키는 오류
+
+@ 0 6 0 1f830319e961b31b164c552f3e9b1c1d
++       `Truncation.Error(total)`은 오류 `↯/s.60.1`, _the stream was cut prematurely after `total`_이며,
++       `total`은 끊기기 전에 전달된 `Memory`입니다. `Spring`의 풀과 JDK 소스를 위한
++       `Streamable` given은 `Tactic`을 통해 이 오류로 중단합니다. JDK 대상을 위한 `Writable`과
++       `Sink` given은 `Emit`을 통해 이것을 `raise`하는데, 쓰는 쪽은 끊김을 보고할 뿐 결코
++       중단하지 않기 때문입니다. 이 타입은 `Stream`, `Spring`과 나란히 zephyrine에 있습니다. 이
++       내보내기 덕분에 이 타입을 지명하는 모듈에는 `import turbulence.*`로 충분합니다.

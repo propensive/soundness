@@ -1,0 +1,55 @@
+jiku 2 language
+
+@ 0 1 0 1246e60dab941c8e0d8205db3aa61475
++ # 버전이 아닐 수도 있는 태그
+
+@ 0 3 0 064bf8acdaa8a05108c00123c13722c6
++ `as[Semver]`는 텍스트가 시맨틱 버전이 아니면 `Semver.Error`를 발생시키고, 그 결과는 호출자에게
++ 맡깁니다. 같은 표현식이 전달할 오류, 대신 쓸 버전, 또는 버전 없음을 내놓습니다.
+
+% 0 1 0 12705ff5e291290d17fbc8389d59ef4a
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+@ 0 2 0 1637179235a1121a1fcf1cec48a12f61
++ alternative 선언됨
++   highlight raises..Semver.Error  호출자가 책임져야 함
+
+% 1 1 0 02561e8ebeb71bab1389cc6252d9a8f6
+
+% 0 1 0 0b0cd4eaf80cd2a2171da2c821e15ca1
+
+% 0 1 0 18d98428a296bfe30ade8ff61c6fe8a9
+
+@ 0 2 0 09514a650defd7bf03ebb03d5120794f
++ alternative 대체됨
++   highlight recover  읽을 수 없는 태그는 아직 릴리스가 없는 것으로 침
+
+% 1 1 0 002f83eb21d9a1851a517e43355fe1b8
+
+% 0 1 0 105fda586b6da7dd18f002940aab1a1c
+
+% 0 1 0 1ffe5c415422113702a4a9b03386f84a
+
+% 0 1 0 0e570ebffbfb0b121e694dfd01967674
+
+% 0 1 0 0fb7cc8c1cb8f4ec1e187100a1b418c6
+
+@ 0 2 0 14f3b4e3540758d30ed77afa45556ae0
++ alternative 부재
++   highlight safely  실패는 `Unset`이 됨
+
+% 1 1 0 17cd2c20b4d8cbd8003da3e1bd4713eb
+
+% 0 1 0 01e1aa5aec3abf09168f799bc78ffb69
+
+% 0 1 0 09f7b7cc479dda210f9d837198a60840
+
+% 0 1 0 18eafb32caed3dd50f976e787bd035ca
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 3 0 1d330f9c2e0bd1501b7f7c98bc356378
++ [버전](../../soundness/modules/versioning.md#versions)에서 오류를,
++ [전략 고르기](../../soundness/modules/errors.md#choosing-a-strategy)에서 선택지 전체를
++ 보여 줍니다.

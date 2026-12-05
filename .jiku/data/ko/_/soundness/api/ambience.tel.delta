@@ -1,0 +1,1244 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 05ae0722c90c6237148bcb0a16790148
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0325dc246f6294d401080ab1c59d6889
++ info   프로그램의 주변 환경(환경 변수, 시스템 속성, 디렉터리, 플랫폼)을 타입이 있는 컨텍스트 값으로
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 5 0 1d7e76ad8678c89b1327d577f137253a
++     _Ambience_는 프로그램이 시작된 곳에서 물려받는 것들, 즉 **환경 변수**, JVM의 **시스템
++     속성**, **작업 디렉터리**, **임시 디렉터리**, **터미널**의 기능, 프로그램이 실행되는
++     **운영 체제**와 **프로세서**를, 전역 정적 호출로 얻는 원시 플랫폼의 null 가능 문자열
++     대신 타입이 있는 컨텍스트 값으로 나타냅니다.
+
+@ 0 9 0 0f450a662a51d902142490ee73988668
++     각 소스는 작은 트레이트입니다. `Environment`는 변수 이름에 대해 선택적 텍스트로 답하고,
++     `System`은 속성 이름에 대해 답하며, `WorkingDirectory`와 `TemporaryDirectory`는 각각
++     디렉터리 하나를 지정합니다. 이 중 하나에서 읽는 메서드는 그것을 `using` 매개변수로 받으므로,
++     주변 환경에 대한 의존이 시그니처에 드러나며, 테스트, 샌드박스, 또는 여러 셸을 섬기는
++     데몬이 다른 것을 제공할 수 있습니다. 읽기에는 타입이 있습니다. 변수는 `Environment`의
++     멤버로 읽고(`Environment.editor[Text]`, 여기서 카멜 케이스 이름은 `EDITOR`가 됨), 속성은
++     `System.properties`의 점으로 구분된 멤버 경로로 읽으며(`System.properties.user.home[Text]()`),
++     각각은 요청한 타입으로 디코딩되고, 값이 설정되지 않았으면 `Environment.Error`나
++     `Property.Error`를 발생시킵니다.
+
+% 2 1 0 198d39ceea5367d8138fd92793819f97
+
+% 3 1 0 1a5f85489df042c40e68cdeec815a5bc
+
+% 0 1 0 1fc8caa31dddf31c0d4ed3cae383aa63
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 1411f34d13fb367d1e0236b786102c0b
+
+% 0 1 0 0b7cb11b02bb3caa18ba79acd2078896
+
+% 0 1 0 0ace4261ef6d4a551809f4e58e68044d
+
+% 0 1 0 1964e0c0ab2318060bc72be6ef63c5e4
+
+% 0 1 0 1416e8b10accf58c0b7b1a98ad9aba13
+
+% 1 1 0 096f4d52568a0a7b0741fb04ac0ec519
+
+@ 0 7 0 0c693c224ca3dce2081471a32afd8b29
++     실제 환경과 속성은 결코 저절로 스코프 안에 있지 않습니다. 각각은 선택 패키지 안의
++     given이며 이름으로 임포트합니다. `import soundness.*`는 given을 임포트하지 않기
++     때문입니다. 패키지는 `environments`(`javaBaseEnvironment`, `emptyEnvironment`, 그리고
++     다른 라이브러리가 더하는 데몬용과 WASI용), `systems`(`javaBaseSystem`, `emptySystem`),
++     `workingDirectories`, `temporaryDirectories`, `termcaps`, `wasiApis`입니다.
++     `Environment`는 이름에서 `Optional[Text]`로 가는 단일 함수이므로, 블록을 위해 만든
++     환경은 람다이며, `variables(name = value)`는 스코프 안의 환경 위에 변수 하나를 덧씌웁니다.
+
+@ 0 5 0 16face481582b2c6188e92421662a828
++     원시 소스 위에서, `Xdg`와 `Directories`는 XDG 기본 디렉터리 명세의 표준 디렉터리들(과
++     그에 해당하는 Windows의 디렉터리들)을 어떤 타입의 경로로든 주며, `Configurator`는 한
++     접두사 아래의 속성과 변수에서 애플리케이션의 설정을 읽고, `Searchpath`는 XDG 데이터 및
++     설정 디렉터리처럼 디렉터리 목록을 검색하는 경로 플레인을 나타내는 표시입니다.
+
+@ 0 7 0 15c2bef8503b6fcd164c436d0982811d
++     이 라이브러리에는 소스 집합이 둘 있습니다. `ambience.core`는 위의 모든 것을 담고 JVM,
++     Scala.js, Scala Native용으로 컴파일되며, 거기서 `javaBase…` given들은 `java.lang.System`을
++     읽습니다. `ambience.wasi`는 `environments.wasiEnvironment`와
++     `workingDirectories.wasiWorkingDirectory`를 더하는데, 이것들은 Wasm 컴포넌트의
++     `wasi:cli/environment` 인터페이스를 읽습니다. 다른 라이브러리들도 선택 패키지에 더합니다.
++     `ethereal`은 `environments.daemonEnvironment`와
++     `workingDirectories.daemonClientWorkingDirectory`를, `exoskeleton`은
++     `environments.daemonClientEnvironment`를 제공합니다.
+
+@ 0 5 0 134710ff87567b211304a28aa09c083e
++     모든 것은 `soundness` 우산 패키지로 익스포트되며, 이로 인해 알아 두어야 할 결과가 하나
++     있습니다. `soundness.System`은 이 라이브러리의 `System`이며, `soundness.*`를 임포트하는
++     파일에서는 `java.lang.System`을 가립니다. 그런 파일에서 맨 `System.nanoTime`,
++     `System.out`, `System.arraycopy`는 _value nanoTime is not a member of object ambience.System_
++     오류로 실패합니다. `java.lang.System.nanoTime`이라고 쓰거나, `import java.lang as jl`을
++     한 뒤 `jl.System.nanoTime`이라고 쓰십시오.
+
+% 0 1 0 1a3e04a0feab57591fd3a69458462447
+
+% 0 1 0 0a62f8c2677f33ff12490bfd7d7217b0
+
+% 0 1 0 1a367ad8479398ab0f0d2f22876aaafd
+
+% 0 1 0 10bd8e9a57aa9a3417d6f0d432db7fe6
+
+% 0 1 0 0dfdd4c5d9d24c6a0f5632a6ff364be8
+
+% 0 1 0 0c729b8dc575319f1fcb051812e6a706
+
+% 0 1 0 163d836e9113ed981f93e3bffc3da373
+
+@ 0 1 0 09e7b1df389424e6118c7bb6a9b9c3ca
++ entry .Environment   타입이 있는 멤버 접근으로 읽는 컨텍스트 값으로서의 환경 변수
+
+% 1 1 0 1d7c12e5f839d8e915e148d784b541ce
+
+@ 0 6 0 0bf46fdebd4aa7f30ec809e67ec051a4
++       `Environment`는 프로그램의 환경 변수의 소스입니다. `#variable`은 이름에 대해 그
++       텍스트로 답하거나, 정의되지 않았으면 `Unset`으로 답하며, `#entries`는 환경이 할 수
++       있는 경우 모든 변수를 열거합니다. 실제 환경은 이름으로 임포트하는
++       `environments.javaBaseEnvironment`이고, `environments.emptyEnvironment`는 아무것도
++       정의하지 않습니다. 또한 이 트레이트에는 추상 메서드가 하나뿐이므로, 이름에서
++       `Optional[Text]`로 가는 람다는 테스트나 블록을 위한 환경이 됩니다.
+
+@ 0 8 0 1e739b7d7b2632b3169737ff52f8aa90
++       변수를 읽는 방법은 컴패니언입니다. `Environment.editor[Text]`는 `EDITOR`를 읽습니다.
++       카멜 케이스의 멤버 이름은 관례적인 대문자 스네이크 케이스 변수 이름이 되며
++       (`xdgConfigHome`은 `XDG_CONFIG_HOME`), 타입 인자는 그 이름과 타입에 대한 `Variable`
++       인스턴스를 통해 값이 무엇으로 디코딩되어야 하는지 말합니다. `Variable`의 컴패니언에는
++       잘 알려진 변수들(`home`, `path`, `shell`, XDG 변수들)을 경로 타입으로, `columns`를
++       `Int`로 읽는 인스턴스와, 어떤 이름이든 `Text`나 `Decodable in Text`인 어떤 타입으로든
++       읽는 범용 대체 인스턴스가 있습니다. 유효한 식별자가 아니거나 런타임에만 알 수 있는
++       이름은 `Environment[Text](t"NAME")`으로 읽습니다.
+
+% 2 1 0 1a1989673cd679fe02b089a5cb6ffb4f
+
+% 3 1 0 002f5a1fbcf42e91176ba40fdbf1ea5e
+
+% 4 1 0 00975588de2a7386148c7bfb23c374f9
+
+% 5 1 0 0343515aba20356c055947912966fbe1
+
+% 0 1 0 0b476c8febecfeb40bf175c6fdd1fb12
+
+% 0 1 0 00c56a8c4b2f54d019e0a85925b6d794
+
+% 0 1 0 08885577ed81330510e9f1c8c6000711
+
+% 1 1 0 185d36df378f82b902055d4639d1d5c0
+
+@ 0 2 0 0b7c4ddc7001a15008ee4f87e7124b2b
++       두 형태 모두 스코프 안에 `Environment`가 필요하며, 변수가 정의되지 않았으면
++       `Environment.Error`를 발생시킵니다. 읽기를 `safely(…)`로 감싸면 없는 변수는 `Unset`이
++       됩니다.
+
+@ 0 2 0 1b7cd15d2b9dd31212305eedfea3f2f9
++       환경은 케이퍼빌리티이므로, 블록을 다른 환경에 대해 실행할 수 있으며, 더 좁은
++       스코프의 given이 우선합니다.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+@ 0 1 0 0256ac8744d8fca8148b67cc8fc2f4f9
++       alternative JVM
+
+% 1 1 0 001a4d3c1d78540507e27a538e330405
+
+% 2 1 0 02b4ece742652eea1e5ac5553e56a9ef
+
+% 3 1 0 1f76e06923a71b1107ca9d81390692ff
+
+% 0 1 0 0c4919636905be9c0089637c4e456fcf
+
+@ 0 1 0 0e9d74ebf196ec1f01b58969a6749a96
++       alternative 빈 환경
+
+% 1 1 0 028151b6884edbe402fff473921963fd
+
+% 2 1 0 12c41b2fa36a0ecd11d190ace3b77b4e
+
+% 0 1 0 05fdee043c624cce18f502be09e782de
+
+% 0 1 0 1d768113772db8ca0ebef4ccddea05c3
+
+@ 0 1 0 0952fe6a1d85d5b918e2e6115e54e9b3
++       alternative 테스트용
+
+% 1 1 0 064c9cda3160844a058ec426b6e81e70
+
+% 2 1 0 07cc003ab7efbfbf14868d78eaaa01b0
+
+% 0 1 0 041099fe0e9195c519c9f6106e1e5c54
+
+% 0 1 0 0d675e9872832c8b1aa563846e2fca1d
+
+@ 0 1 0 19b9917ea74aa5ff0aa2d119bfafe8d9
++       alternative 덧씌운 환경
+
+% 1 1 0 05d7a7ce5155b71d031a4b4130c7bd99
+
+% 2 1 0 03a6e6d368e6cd00128e2061eda029ef
+
+% 3 1 0 1f6f245a38d0557508c45fd1eb8bd6fc
+
+% 0 1 0 15874479aae17c2c023c3693c414396c
+
+% 0 1 0 0343df635c53915f0e840f2ab59c92c3
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 4 0 1e7726e78bf941d709ddfd59b31f80fb
++       상주 데몬은 각자 자신의 환경을 가진 여러 셸에서 오는 호출을 처리하며, JVM의 전역
++       환경은 데몬을 시작한 셸의 것입니다. 데몬 안에서 호출의 환경은
++       `environments.daemonClientEnvironment`(`exoskeleton`에서 옴)이고, 데몬을 띄운 환경은
++       `environments.daemonEnvironment`(`ethereal`에서 옴)입니다.
+
+@ 0 2 0 149d0af039019efa15eb0716ecce9da4
++       `Environment`는 `Findable`이므로, 파일 시스템 라이브러리가 그 기능을 제공하는 곳에서는
++       `Path`를 환경을 기준으로 해석할 수 있습니다.
+
+% 0 1 0 11c98e954ae661ec0e8837f5842581a9
+
+% 0 1 0 014d10d2df187ba61a52410e3badc3ca
+
+% 0 1 0 106f93f9d4d35300075a00109b441520
+
+% 1 1 0 02d842228f65ee861020024dae3faff3
+
+@ 0 20 0 1bd9d7f3355a5dc91d5509efc647b8e0
++   entry .apply   런타임 이름으로 변수를 읽어 요청한 타입으로 디코딩함
++       `Environment[Text](t"HOME")`은 텍스트가 지정하는 변수를 그 타입(`Text`, 또는
++       `Decodable in Text`인 어떤 타입)에 대한 `Variable[Label, T]` 인스턴스를 통해 읽으며,
++       정의되지 않았으면 `Environment.Error`를 발생시킵니다. 스코프 안에 `Environment`가
++       필요합니다. 이것은 런타임 전까지 알 수 없거나 식별자가 아닌 이름을 위한 형태입니다.
++       잘 알려진 변수는 멤버 접근 `Environment.home[Text]`로 읽는 편이 더 간단합니다.
++   entry .selectDynamic   멤버 접근 형태: `Environment.xdgConfigHome[Text]`는 `XDG_CONFIG_HOME`을 읽음
++       어떤 식별자든 `Environment`의 멤버입니다. 카멜 케이스 이름은 `Variable` 인스턴스의
++       `defaultName`에 의해 대문자 스네이크 케이스로 바뀌고(`xdgConfigHome`은
++       `XDG_CONFIG_HOME`으로, `term`은 `TERM`으로), 변수는 스코프 안의 `Environment`에서
++       읽히며, 그 텍스트는 이름과 타입 인자에 대한 인스턴스가 디코딩합니다. 변수가 정의되지
++       않았으면 스코프 안의 `Tactic`을 통해 `Environment.Error`가 발생합니다. 타입 인자는
++       대개 필요합니다. `Environment.home[Text]`, 또는 `Environment.home[Path on Linux]`처럼
++       쓰며, 후자에서 `Variable.home` 인스턴스는 `Instantiable across Paths from Text`인 어떤
++       타입의 경로든 읽습니다.
++   entry .provided   스코프 안의 아무 `Environment.Provider`에서 얻은 `Environment`
++       컴패니언 안의 given이므로 임포트가 필요 없습니다. 자신이 호출된 환경을 실어 나르는
++       CLI 호출 같은 `Provider`가 given인 곳이면 어디서든 `Environment`를 곧바로 소환할 수
++       있습니다.
++   entry .Provider   CLI 호출처럼 정규 환경을 실어 나르는 것
+
+% 1 1 0 0770fb226302a92809c54bc7a17ab4dd
+
+@ 0 5 0 1ff3ab2fcb8928fd13cb58210bfa994a
++         멤버가 `#environment` 하나인 트레이트입니다. 자신만의 환경을 가진 타입(예를 들어
++         데몬의 호출)이 이것을 확장하며, `Environment.provided`는 프로바이더가 given인 곳이면
++         어디서든 그 환경을 스코프 안의 환경으로 만듭니다.
++     entry #environment   이 프로바이더가 실어 나르는 환경
++   entry .Error   읽은 변수가 정의되지 않았을 때 발생함
+
+% 1 1 0 00116a48cc56ffeb16975691b148aeb7
+
+@ 0 12 0 127669a81ef344010da7ff623f3e6438
++         오류 `↯/s.62.2`: _the environment variable `variable` was not defined_.
++         `Environment.apply`와 멤버 접근 형태가 스코프 안의 `Tactic[Environment.Error]`를 통해
++         발생시킵니다. `safely(Environment.editor[Text])`로 읽으면 대신 `Unset`이 됩니다.
++     entry #variable   찾아본 그대로의 정의되지 않은 변수 이름(`EDITOR`)
++   entry #variable   이름으로 지정한 변수의 값, 정의되지 않았으면 `Unset`
++       유일한 추상 메서드로, 디코딩하지 않은 변수의 원시 텍스트입니다. `Environment.apply`와
++       멤버 접근 형태는 이것을 호출해 결과를 디코딩합니다.
++   entry #entries   환경이 열거할 수 있는 경우 모든 변수, 열거할 수 없으면 `Unset`
++       JVM의 환경과 빈 환경은 자신을 나열할 수 있지만, 람다로 만든 환경은 그럴 수 없으므로
++       `Unset`으로 답합니다. 열거할 수 있는 환경 아래에서 시작한 자식 프로세스는 정확히 이
++       변수들을 받으며, 그래서 `variables(…)`는 자신의 재정의를 조회뿐 아니라 항목에도
++       더합니다.
+
+@ 0 1 0 0a1020ce0ac9a869098200ce734f8ad6
++ entry .Variable   환경 변수 하나를 카멜 케이스 레이블로 이름 짓고 디코딩하는 방법
+
+% 1 1 0 0d114563a5fbfabc0eea851c42b618e9
+
+@ 0 4 0 0567fbbaf893434d0aa6f3287f893c7d
++       `Variable[alias, T]`는 `Environment.alias[T]` 뒤에 있는 타입클래스입니다.
++       `"xdgConfigHome"` 같은 레이블에 대해 변수의 실제 이름(`#defaultName`: 인스턴스가
++       `#name`을 재정의하면 그것이고, 그렇지 않으면 대문자 스네이크 케이스로 바꾼 레이블)과
++       그 텍스트를 `T`로 `#read`하는 방법을 압니다.
+
+@ 0 1 0 09bbb4051fad16c50fc0a96f183bb86c
++       컴패니언에는 잘 알려진 변수들에 대한 인스턴스가 있으며, 각각은 레이블을 키로 합니다.
+
+% 0 1 0 043bc34b60147f690b77713336e306b0
+
+% 0 1 0 187c497f3cf55e1e0f5f0a2ef41c5f13
+
+@ 0 6 0 1d809ec57d91e6460f19b2d394961e71
++       `xdgCacheHome`, `xdgRuntimeDir`은 `Instantiable across Paths from Text`인 어떤 타입의
++       경로 하나를 읽습니다. `path`, `xdgDataDirs`, `xdgConfigDirs`는 스코프 안의 `System`의
++       `path.separator` 속성(그것이 없으면 `:`)으로 나눈 경로 목록을 읽습니다. `columns`는
++       `Int`를 읽고, `lang`, `display`, `term`은 `Text`를 읽습니다. 부모인 `Protovariable`에서
++       어떤 레이블에든 쓰이는 두 대체 인스턴스가 옵니다. `generic`은 텍스트를 그대로 읽고,
++       `decoder`는 `Decodable in Text`인 어떤 타입으로든 읽습니다.
+
+% 2 1 0 1affe5879f8eb62a0ab9982977b5828e
+
+% 3 1 0 1233e51fae1678dc1c0e6e0c9b810488
+
+% 4 1 0 072f8d0ec777510709bb8c8633e748fd
+
+% 5 1 0 17e73b5504ec236319883e6ce0a27d57
+
+% 2 1 0 1db942de6b944095175375276bc01e9f
+
+% 0 1 0 158269893f0dd576004514aecc25e00b
+
+% 0 1 0 029553d59986e24208b8a7a40b1e3f2c
+
+% 0 1 0 14e05c31469a27a01cde3b7ee9c72f3d
+
+% 1 1 0 076371086a8acb520bc597e3510a21ed
+
+@ 0 2 0 0fb1a05c1dfb7225158a7b154f738095
++       프로그램은 변수에 대한 자신만의 인스턴스를 given `Variable["myVar", MyType]`으로 선언할
++       수 있으며, `Environment.myVar[MyType]`이 그것을 읽습니다.
+
+% 1 1 0 1fa89e911652bccb0d7df2a47b920aa8
+
+% 0 1 0 16a5743014b6cd080d83baf50e4ce7de
+
+@ 0 27 0 1efce0b365ae2b840378b051ea3f7a65
++   entry .path   플랫폼의 경로 구분자로 나눈 경로 목록으로서의 `PATH`
++       `path.separator` 속성을 위해 `System`이 필요하며, 없으면 `:`를 씁니다.
++   entry .xdgDataDirs   경로 목록으로서의 `XDG_DATA_DIRS`
++   entry .xdgConfigDirs   경로 목록으로서의 `XDG_CONFIG_DIRS`
++   entry .xdgDataHome   경로로서의 `XDG_DATA_HOME`
++   entry .xdgConfigHome   경로로서의 `XDG_CONFIG_HOME`
++   entry .xdgBinHome   경로로서의 `XDG_BIN_HOME`
++   entry .xdgStateHome   경로로서의 `XDG_STATE_HOME`
++   entry .xdgCacheHome   경로로서의 `XDG_CACHE_HOME`
++   entry .xdgRuntimeDir   경로로서의 `XDG_RUNTIME_DIR`
++   entry .home   경로로서의 `HOME`
++   entry .mail   경로로서의 `MAIL`
++   entry .shell   경로로서의 `SHELL`
++   entry .oldpwd   경로로서의 `OLDPWD`
++   entry .windowid   경로로서의 `WINDOWID`
++   entry .editor   경로로서의 `EDITOR`
++   entry .pager   경로로서의 `PAGER`
++   entry .manpager   경로로서의 `MANPAGER`
++   entry .sshAuthSock   경로로서의 `SSH_AUTH_SOCK`
++   entry .columns   `Int`로서의 `COLUMNS`
++   entry .lang   텍스트로서의 `LANG`
++   entry .display   텍스트로서의 `DISPLAY`
++   entry .term   텍스트로서의 `TERM`
++   entry #defaultName   변수의 실제 이름: 설정되어 있으면 `#name`, 그렇지 않으면 대문자 스네이크 케이스로 바꾼 레이블
++       `"xdgDataHome"`은 `XDG_DATA_HOME`이 되고 `"term"`은 `TERM`이 됩니다.
++   entry #name   파생된 이름을 재정의하는 명시적 변수 이름, 기본값은 `Unset`
++   entry #read   변수의 텍스트를 인스턴스의 타입으로 디코딩함
+
+@ 0 1 0 0f83ea4835cfdc30086862bcb919c01a
++ entry .Protovariable   어떤 레이블에든 쓰이는 대체 `Variable` 인스턴스: 텍스트로, 또는 디코딩할 수 있는 어떤 타입으로든
+
+% 1 1 0 194f85c634f85aae02792332c85b3763
+
+@ 0 7 0 17b9882047c7229c1eebfaa1456c43f4
++       `Variable` 컴패니언의 부모로, 모든 레이블에 적용되는 두 인스턴스를 `Variable` 자체에
++       있는 이름 붙은 인스턴스들보다 낮은 우선순위로 담습니다. 그래서
++       `Environment.anything[Text]`는 어떤 변수든 텍스트로 읽고, `Environment.anything[Int]`는
++       `Int is Decodable in Text` 인스턴스로 디코딩합니다. 보통 직접 참조하지 않습니다.
++   entry #generic   원시 텍스트로서의 아무 변수
++   entry #decoder   `Decodable in Text`인 타입으로 디코딩한 아무 변수
+
+@ 0 1 0 1e95c5e7fb844ef702db36ac540a0a44
++ entry .variables   스코프 안의 환경 위에 이름 붙은 변수들을 덧씌워 블록을 실행함
+
+% 1 1 0 03b9973a9eb7a9cb1a65f8e28263487e
+
+@ 0 6 0 1de2ad24be9a060809fa892119680a05
++       `variables(name = value, …)(block)`은 각 변수를 카멜 케이스로 이름 짓고, 관례적인
++       대문자 스네이크 케이스 형태로(`gitIndexFile`은 `GIT_INDEX_FILE`) 스코프 안의
++       `Environment` 위에 블록이 실행되는 동안 설정하며, 블록은 새 환경을 컨텍스트
++       매개변수로 받습니다. 다른 이름의 조회는 바깥 환경으로 넘어가며, 재정의는
++       `Environment#entries`에도 더해지므로 블록 안에서 시작한 하위 프로세스가 그것을
++       물려받습니다.
+
+% 2 1 0 1414ae2358a23dba0a6b655478ec52b5
+
+% 3 1 0 1448e1d2ec6b8b2a1bbbf2d00cd55f76
+
+% 4 1 0 05393be4fef8b3700331a9de5540c914
+
+% 5 1 0 198ec65b9b7565a30ee96bca53156f80
+
+% 0 1 0 16ce3674082ca7c1008b4d3830316240
+
+% 0 1 0 0cdde077800b59d303517d825b887fa4
+
+% 1 1 0 054d5dfd2f270dad007de0004eb7593e
+
+@ 0 5 0 1182492daddec909020f04285da1bd6c
++       값은 `Text`이며, 바깥 `Environment`가 필요합니다.
++   entry .applyDynamicNamed   `variables(name = value)(block)` 뒤에 있는 이름 있는 인자 적용
++       이름으로 호출하지 않습니다. 컴파일러가 `variables(gitIndexFile = t"…")`를 이것으로
++       다시 씁니다. 각 인자 이름은 카멜 케이스에서 대문자 스네이크 케이스로 바뀌며, 블록은
++       확장된 `Environment`를 컨텍스트 매개변수로 받습니다.
+
+@ 0 1 0 094804a0177fb1da0803d726eb986741
++ entry .System   컨텍스트 값으로서의 시스템 속성, 그리고 그로부터 읽은 플랫폼
+
+% 1 1 0 1bb25ce51598f9ba0c0700aaa0d1862f
+
+@ 0 3 0 02301ebd09c52d8512dbf2f351dce777
++       `System`은 속성 이름에 대해 그 텍스트나 `Unset`으로 답합니다. JVM 자체의 것은 이름으로
++       임포트하는 `systems.javaBaseSystem`이고, `systems.emptySystem`은 아무것도 정의하지
++       않습니다. 이름에서 `Optional[Text]`로 가는 람다는 테스트를 위한 `System`이 됩니다.
+
+@ 0 7 0 1469945d832d587a0b4ad707f0d2d336
++       속성은 `.properties`를 통해 읽으며, 점으로 구분된 이름을 멤버 경로로 쓰고 끝에 적용을
++       붙이는데, 그 타입 인자가 값이 무엇으로 디코딩되는지 말합니다.
++       `System.properties.user.home[Text]()`, `System.properties.file.separator[Char]()`.
++       컴패니언의 `Property` 인스턴스들은 표준 속성들의 타입을 압니다(`java.home`과
++       `user.home`은 경로, `os.arch`는 `Architecture`, `java.class.version`은 `Int`). 그 밖의
++       속성은 `Text`나 `Decodable in Text`인 어떤 타입으로든 읽힙니다. 정의되지 않은 속성은
++       `Property.Error`를 발생시킵니다.
+
+% 2 1 0 19956707363a88110a0990b3a39cc3a2
+
+% 3 1 0 1c845264d8b077eb0d8e728d3be855d2
+
+% 1 1 0 08179c3df5912f8c1f58536a294a48ae
+
+% 2 1 0 087b335af072e54313f73e94aaa91dfd
+
+% 0 1 0 1f54db1f7aab7b201b30e4478a3d1616
+
+% 0 1 0 06b1d9e830c3722c1be85b8459e97bf3
+
+% 0 1 0 16f80f6518dde20a0751fedf1730d626
+
+% 0 1 0 1f17ae85827c54680c0fe828fa43b3ba
+
+% 1 1 0 0d286dea9c6b29971ab1091cc3088b05
+
+@ 0 4 0 02453407a24e860215fdf4e5474104b1
++       속성과 환경 변수는 텍스트로 된 키/값 데이터라는 점에서 같고, 출처에서 다릅니다. 속성은
++       JVM에 `-D` 인자로 전달되고 점으로 구분된 소문자로 이름 짓고, 변수는 셸에서 물려받으며
++       대문자 스네이크 케이스로 이름 짓습니다. 각각은 텍스트로 안쪽에 전달되는 대신 읽는
++       지점에서 디코딩됩니다.
+
+@ 0 2 0 1ea8c3bb606158320b7dc47f24471932
++       `soundness.*`를 임포트하는 파일에서 이 `System`은 `java.lang.System`을 가립니다. Java의
++       것은 `java.lang.System.nanoTime`처럼 쓰십시오.
+
+% 0 1 0 1b38210a2abcbdf40bdf0d2d20009f4a
+
+% 0 1 0 1d35dbfba5489b2411c6b352fbd50c75
+
+% 1 1 0 0849b07617ed304f1ce0bd2f8c5ac46f
+
+% 1 1 0 012039e2d429496d0ec7b8ab7f3a1cd8
+
+@ 0 9 0 0ac70d5e5807efac072737c98d6f84df
++   entry .os   `os.name` 속성에서 디코딩한, 실행 중인 운영 체제
++       `System.os`는 스코프 안의 `System`에서 `os.name`을 읽어 `Os`로 디코딩하므로,
++       프로그램은 그 속성이 취하는 여러 철자 대신 `Os.MacOs`에 대해 매칭합니다. 타입이 있는
++       속성 읽기가 그렇듯, 속성이 정의되지 않았으면 오류를 발생시키는 대신 패닉합니다.
++       관대한 검사는 `system(t"os.name").let(_.as[Os])`입니다.
++   entry .architecture   `os.arch` 속성에서 디코딩한, 실행 중인 프로세서 아키텍처
++       `System.architecture`는 `os.arch`를 읽어 `Architecture`로 디코딩하며, `aarch64`나
++       `arm64`는 `Arm(64)`가 됩니다. 속성이 정의되지 않았으면 패닉합니다.
++   entry .properties   속성을 읽기 위한 점으로 구분된 이름 경로의 루트
+
+% 1 1 0 1f555c67d2e24e2318538377a349c3ee
+
+@ 0 4 0 008f1a4d072d26e115ab986484b67189
++         `System.properties.a.b.c[T]()`는 속성 `a.b.c`를 읽습니다. 각 멤버 접근은
++         `Property.Access`에 세그먼트를 하나 더하며, 마지막 적용은 그 이름과 타입에 대한
++         `Property` 인스턴스를 통해 스코프 안의 `System`에서 속성을 읽습니다.
++         `System.properties[T](t"a.b.c")`는 런타임 이름으로 속성을 읽습니다.
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 0 1 0 0a9c20ea134f3fa702331949e4fc1ca4
+
+% 0 1 0 007d86684f8769fe09636d5f556d8a87
+
+% 0 1 0 0c768c6e82769c890f2f559fbfa153a3
+
+% 0 1 0 0f424c3bd82258290ca5264e02688012
+
+% 0 1 0 01fee8fb56043e7b06894305cef3b4ca
+
+% 0 1 0 1fa8088dd27ac886097738cc33374440
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 6 0 1767b6a2284e073d1a985bd50f37a5d0
++     entry .apply   런타임 이름으로 속성을 읽어 요청한 타입으로 디코딩함
++         `System`과, 그 타입(`Text`, 또는 `Decodable in Text`인 어떤 타입)에 대한 `Property`
++         인스턴스가 필요합니다. 속성이 정의되지 않았으면 `Property.Error`를 발생시킵니다.
++     entry .selectDynamic   점으로 구분된 속성 이름을 시작함: `System.properties.user`는 `Property.Access["user"]`
++   entry #apply   이름으로 지정한 속성의 값, 정의되지 않았으면 `Unset`
++       유일한 추상 메서드로, 원시 텍스트입니다. 타입이 있는 읽기는 이것을 호출해 결과를
++       디코딩합니다.
+
+@ 0 1 0 1f071c669121416502dd5fc668aa0c0a
++ entry .Property   점으로 구분된 이름의 시스템 속성 하나를 타입으로 디코딩하는 방법
+
+% 1 1 0 01bfb6185fa03a97182bb9f0a52c5b58
+
+@ 0 11 0 13fc4425408a450e087e0eb470e135b5
++       `name is Property of T`는 `System.properties.<name>[T]()` 뒤에 있는 타입클래스입니다.
++       리터럴 속성 이름에 대해, 선택적 텍스트를 `T`로 `#read`하는 방법과 속성이 없을 때 할
++       일을 압니다. 컴패니언에는 표준 JVM 속성들에 대한 인스턴스가 있으므로, 각 속성은 자연스러운
++       타입으로 읽힙니다. `java.home`, `user.home`, `user.dir`은 `Instantiable across Paths
++       from Text`인 어떤 타입의 경로로, `file.separator`와 `path.separator`는 `Char`로,
++       `os.arch`는 `Architecture`로, `java.class.version`은 `Int`로(Java 21이면 `65`),
++       `java.version`, `java.vendor`, `java.vendor.url`, `java.runtime.version`,
++       `line.separator`, `user.name`, `os.name`, `os.version`은 `Text`로 읽힙니다. 그 밖의
++       속성은 `Text`(`.generic`)나 `Decodable in Text`인 어떤 타입(`.decoder`)으로 읽히며,
++       각각은 속성이 정의되지 않았으면 스코프 안의 `Tactic`을 통해 `Property.Error`를
++       발생시킵니다.
+
+@ 0 3 0 125d677733cb047e0bf299add87317d8
++       고정된 타입을 가진 표준 인스턴스들은 속성이 없으면 오류를 발생시키는 대신 패닉합니다.
++       JVM은 이 속성들을 항상 정의하기 때문입니다. 범용 인스턴스들과 `javaRuntimeVersion`,
++       `javaClassVersion`에는 `Tactic[Property.Error]`가 필요합니다.
+
+% 2 1 0 11deb9504159bb8d04d6106817561c8a
+
+% 3 1 0 1ac7f8570ab6e2b01dc3e249cd474a87
+
+% 4 1 0 00a630d33852e98b179711b72ec812b2
+
+% 2 1 0 1e118d80a98b6e58146e844ea4a69a16
+
+% 2 1 0 1c6f19df4592e92f0505f9dabfe33a55
+
+% 0 1 0 1a36588bd13bc7761b5f272d62408ca5
+
+% 0 1 0 154a33a426ce4bea1cd581ec48bca12f
+
+% 0 1 0 03e9248d87d000ab17e56961da312e01
+
+% 1 1 0 007e75e469a97f9d026d06260729f01f
+
+@ 0 2 0 0dfaba1eb2b4d651131a59ba0fc1c0da
++       `java.class.path`의 `class`처럼 Scala 키워드인 속성 이름은 백틱으로 감싸 씁니다.
+
+% 1 1 0 14e9fa31ecbfc4370518c70bb12caa2f
+
+@ 0 24 0 1dd13fa3288ba26f17f6f871363a713c
++   entry .apply   속성의 텍스트에 대한 함수로 `Property` 인스턴스를 만듦
++       `Property[name, T](text => …)`는 정의된 속성을 그 함수로 디코딩하고, 정의되지 않았으면
++       패닉하는 인스턴스입니다. 컴패니언의 고정 타입 인스턴스들이 이렇게 작성되며, 프로그램이
++       자신만의 속성의 타입을 선언하는 방법이기도 합니다.
++   entry .generic   원시 텍스트로서의 아무 속성; 정의되지 않았으면 `Property.Error`를 발생시킴
++   entry .decoder   `Decodable in Text`인 타입으로 디코딩한 아무 속성; 정의되지 않았으면 `Property.Error`를 발생시킴
++   entry .javaHome   어떤 타입이든 경로로서의 `java.home`
++   entry .javaVersion   텍스트로서의 `java.version`
++   entry .javaVendor   텍스트로서의 `java.vendor`
++   entry .javaVendorUrl   텍스트로서의 `java.vendor.url`
++   entry .javaRuntimeVersion   텍스트로서의 `java.runtime.version`(`21.0.2+13-LTS`); 정의되지 않았으면 `Property.Error`를 발생시킴
++   entry .javaClassVersion   클래스 파일 주 버전으로서의 `java.class.version`(Java 21이면 `65`)
++       속성은 `65.0` 같은 십진수이며, 원하는 것은 그 정수 부분입니다. 속성이 정의되지 않았거나
++       파싱되지 않으면 `Property.Error`를 발생시킵니다.
++   entry .fileSeparator   `Char`로서의 `file.separator`
++   entry .pathSeparator   `Char`로서의 `path.separator`
++   entry .lineSeparator   텍스트로서의 `line.separator`
++   entry .userName   텍스트로서의 `user.name`
++   entry .userHome   어떤 타입이든 경로로서의 `user.home`
++   entry .userDir   어떤 타입이든 경로로서의 `user.dir`
++   entry .osName   텍스트로서의 `os.name`; `System.os`는 이것을 `Os`로 디코딩함
++   entry .osVersion   텍스트로서의 `os.version`
++   entry .osArch   `Architecture`로서의 `os.arch`
++   entry .Access   일부만 쓴 점으로 구분된 속성 이름으로, 멤버 접근으로 확장하고 적용으로 읽음
+
+% 1 1 0 14c9825ca80392e700962be76ebbb942
+
+@ 0 8 0 0ef522fa16c1ae2d00ffb807b82d7e00
++         `System.properties.user`는 `Property.Access["user"]`이고, `.home`은 이것을
++         `Property.Access["user.home"]`으로 확장하며, `[Text]()`가 그것을 읽습니다. 이름은
++         타입에 담겨 있으므로, `Property` 인스턴스는 컴파일 타임에 점으로 구분된 전체 이름으로
++         선택됩니다.
++     entry #selectDynamic   이름을 점으로 구분된 세그먼트 하나만큼 확장함
++     entry #applyDynamic   이름을 세그먼트 하나만큼 확장하고 한 번에 속성을 읽음
++     entry #property   지금까지 쓴 점으로 구분된 속성 이름, 문자열로
++     entry #apply   이름으로 지정한 속성을 스코프 안의 `System`에서 읽어 타입 인자로 디코딩함
++   entry .Error   읽은 속성이 정의되지 않았을 때 발생함
+
+% 1 1 0 18b579df03306f341c3d064d42215466
+
+@ 0 7 0 1407dcb62b7edd2713de2a33e0857912
++         오류 `↯/s.62.1`: _the system property `property` was not defined_. `generic`과
++         `decoder` 인스턴스, 그리고 `javaRuntimeVersion`과 `javaClassVersion`이 스코프 안의
++         `Tactic[Property.Error]`를 통해 발생시킵니다. `path.separator`를 읽는
++         `LocalClasspath`처럼, 필요한 속성을 읽는 다른 라이브러리들도 발생시킵니다.
++     entry #property   정의되지 않은 속성의 점으로 구분된 이름
++   entry #read   이름이 주어진 속성의 선택적 텍스트를 인스턴스의 타입으로 디코딩함
++   entry #Self   리터럴 문자열 타입으로서의 속성 이름
+
+@ 0 1 0 0c0ffe09742f3bec05963b9aeedd57b0
++ entry .Os   `os.name`에서 디코딩한 값으로서의, 프로그램이 실행되는 운영 체제
+
+% 1 1 0 05b2ee11de9c0ca41f2a713a89c626d5
+
+@ 0 5 0 08585d286048eb04071a66e6b09c28ba
++       JVM이 보고하는 운영 체제들(`Linux`, `MacOs`, `Windows`, `FreeBsd`, `OpenBsd`, `NetBsd`,
++       `Solaris`, `Aix`)과, 알지 못하는 운영 체제를 위해 이름을 간직하는 `Other(name)`으로
++       이루어진 열거형입니다. `System.os`는 스코프 안의 `System`에서 실행 중인 운영 체제를
++       읽고, `text.as[Os]`는 아무 `os.name` 텍스트나 디코딩하는데, 소문자로 바꾼 접두사로
++       매칭하므로 `Mac OS X`, `Windows Server 2022`, `SunOS`가 각각 기대한 대로 디코딩됩니다.
+
+% 2 1 0 01195e2fdfbe5db315124042bbb46fd7
+
+% 3 1 0 014c928cd6d53f720fa64e832b635487
+
+% 4 1 0 187952b2457681741c9a4d346fdc03f3
+
+% 0 1 0 1220e20f34579bf212c889064351e978
+
+% 0 1 0 1cbf715806d4298901ba7e70d5264e7e
+
+% 0 1 0 136340b1f787c34717a33394e4fddfc8
+
+% 0 1 0 1edeb008775f795c01c0befbf6d824fc
+
+% 0 1 0 078b75a71c5f865a1d0de5b4fc6d7534
+
+% 0 1 0 0a9e8869826248051d375545acf80354
+
+% 0 1 0 0ca450fa96fece13019541dce60d30ef
+
+% 1 1 0 16264cb2f124b9ed1bd596359b3fb918
+
+@ 0 2 0 175331663abcc8131cbd091e909c15e3
++       `Os`는 `Vm.intercept`의 대상이 아닙니다. 가상 머신의 이벤트는 `Vm`을 통해
++       가로챕니다.
+
+% 1 1 0 1e6cddd58a414e77147e9a39aee1fd4c
+
+% 1 1 0 1444876cb50919f113c779a702a8c765
+
+@ 0 3 0 0f42c4f286e74fca1c64b79c814a907f
++   entry .decodable   `os.name` 텍스트를 소문자로 바꾼 접두사로 `Os`로 읽음
++       `linux`; `mac` 또는 `darwin`; `windows`; `freebsd`; `openbsd`; `netbsd`; `sunos` 또는
++       `solaris`; `aix`; 그 밖의 것은 모두 `Other(name)`. 디코딩은 결코 실패하지 않습니다.
+
+@ 0 1 0 12b57ffc905b7ce40bd6e1a7dc886da2
++ entry .Architecture   `os.arch`에서 디코딩한 값으로서의 프로세서 아키텍처
+
+% 1 1 0 15331d44f8d6658614f397de8fd9425e
+
+@ 0 1 0 02471868b0da9bf91b50b1205f8541d6
++       워드 크기를 포함한 프로세서 계열의 열거형입니다. `X86(32 | 64)`, `Arm(32 | 64)`,
+
+% 0 1 0 1e3576c3acfa9e45110bed17678fa0c9
+
+@ 0 4 0 0d861a8cfc4c1e8a100e559cd04b134f
++       `RiscV`, 그리고 알지 못하는 아키텍처를 위한 `Other(name)`입니다. `System.architecture`는
++       스코프 안의 `System`에서 실행 중인 아키텍처를 읽으므로, 아키텍처에 따라 네이티브
++       라이브러리나 코드 경로를 고르는 코드는 플랫폼마다 철자가 다른 문자열이 아니라 값에 대해
++       매칭합니다.
+
+% 2 1 0 1e51da224403fa8a1493b14d693873f0
+
+% 3 1 0 0b52713bae955a4807935bbc15724a89
+
+% 0 1 0 080a4de4179f6d0b1ae8480a6d4b0338
+
+% 0 1 0 0d00e155056ed7c00dc60bb188137a1e
+
+% 0 1 0 13b2b22fd4e8504608b26b97b361ca2c
+
+% 1 1 0 07999a09aabfdc361ee891209fafe515
+
+% 1 1 0 10767315774c248615edc017fb5c82eb
+
+% 1 1 0 007fe401b42c65c3016f696874bb2165
+
+@ 0 2 0 0a4537fbffbcd8f211b47bded4a48631
++   entry .decodable   `os.arch` 텍스트를 `Architecture`로 읽음
++       디코딩은 결코 실패하지 않으며, 알아보지 못한 이름은 `Other(name)`으로 간직됩니다.
+
+% 0 1 0 16a4f2fae7bcd8cc1df54f58ca7e7d4d
+
+% 0 1 0 0bb3d2f9ecf5719e1030ff89f146c273
+
+@ 0 1 0 1fea34b488c9e575090cfaadadeef366
++       column  아키텍처
+
+% 0 1 0 1b41c302e0b78e960e0bd4c4ce1f53c3
+
+% 0 1 0 14f1f3aa299b6f771d83effb086e45b4
+
+% 0 1 0 17f1beda082592a314be602788e3e539
+
+% 0 1 0 0b0955c91e2ebc8c19a79fcb437fe8a0
+
+% 0 1 0 1edd57828f6229451d25c9b9c7bea453
+
+% 0 1 0 15e6459a87081ec807eb921f319c01b7
+
+@ 0 1 0 1efb3b7db1ccc9ca0dedfac6b8842270
++       row  `ppc64le`  `Ppc(64, true)`, 리틀 엔디언
+
+% 0 1 0 07ccb0649395579e0fbc9e94364eb01d
+
+% 0 1 0 0f264fb83952242b03a0e79df7511262
+
+% 0 1 0 1bc4a759e74bfa500f58137070c0084e
+
+% 0 1 0 0477af65dc1641dc1da4989d20afe196
+
+% 0 1 0 139345cb9ce11e581d2b9cb4f2c9a31e
+
+% 0 1 0 089794724002307b1bd99c2ff71ef626
+
+% 0 1 0 10992186dd28f66a0d009fcfe4e91280
+
+@ 0 1 0 117e71103d41fd7100c41e7bfc0a0071
++       row  그 밖의 이름  `Other(name)`
+
+% 1 1 0 16cb0dc7fe44f38d1ba13441370ad6ee
+
+@ 0 7 0 02550e117b84ec981ff2895dba2086cd
++ entry .Vm   프로그램이 실행되는 가상 머신: `Vm.intercept`의 대상
++     자신만의 멤버가 없는 객체입니다. 가상 머신이 일으키는 이벤트(종료, 잡히지 않은 예외,
++     가비지 컬렉션)를 가로채는 곳이며, `parasite` 라이브러리의 `Vm.intercept[Shutdown]`,
++     `Vm.intercept[Fault]`, `Vm.intercept[GarbageCollection]`을 통해 가로챕니다. 이
++     라이브러리가 그 이벤트들을 이 대상에서 가로챌 수 있는 것으로 선언합니다. 현재는 JVM만
++     이 이벤트들을 제공하지만, 원칙적으로 어느 것도 JVM에 국한되지 않으며, 그래서 대상이
++     스테이징 장치인 `Jvm`이 아니라 `Vm`입니다.
+
+% 2 1 0 06aff328f3d275d50c1367dbcc480db4
+
+% 3 1 0 13f4b4dadf37bfbf18ea07af5f51bf5b
+
+% 0 1 0 165462afad97f91204a9c33272297e1b
+
+% 0 1 0 1334ebfb7f1c19870ee5acdbaefefb39
+
+% 1 1 0 1a6a52a25899c6ca078ad125828d4a05
+
+@ 0 1 0 0afc52d4b273fe2f0f81f51707adbf88
++ entry .WorkingDirectory   컨텍스트 값으로서의, 프로그램이 실행된 디렉터리
+
+% 1 1 0 09001a04b14f07da17c0d5812b91f678
+
+@ 0 9 0 0b3f4424ca8527701540a9845dbda81d
++       `WorkingDirectory`는 디렉터리 하나를 `#directory()` 텍스트로 지정합니다. 상대 경로를
++       작업 디렉터리를 기준으로 해석하는 메서드는 전역에서 `user.dir`을 읽는 대신 이것을
++       `using` 매개변수로 받습니다. 이름으로 임포트할 것들은 `workingDirectories` 패키지에
++       있습니다. `javaBaseWorkingDirectory`는 JVM의 `user.dir`이고,
++       `systemWorkingDirectory`는 스코프 안의 `System`에서 `user.dir`을 읽으며,
++       `wasiWorkingDirectory`는 Wasm 컴포넌트의 초기 디렉터리이고,
++       `daemonClientWorkingDirectory`(`ethereal`에서 옴)는 데몬의 각 호출이 이루어진
++       디렉터리입니다. `WorkingDirectory(path)`는 아무 경로 값으로 작업 디렉터리를 만들고,
++       최상위의 `workingDirectory[Path on Linux]`는 스코프 안의 작업 디렉터리를 경로 타입으로
++       해석합니다.
+
+% 2 1 0 01b033a4b739d5ad011265a97418ff46
+
+% 3 1 0 054b9ff855c313650b66c7fd507f5831
+
+% 4 1 0 1ad427f18900ed511ccf4688e2e3a152
+
+% 1 1 0 06a942ff3853a560118ebcb82d23fca2
+
+% 0 1 0 02ab150339f5b3121d8aa703e8ffadb7
+
+% 0 1 0 07d1673df12056240cdd99dc28a89592
+
+% 0 1 0 0f1640e4ec19692916b0da9338a2acb9
+
+% 1 1 0 175b8efdcbbe57e71f0cd95e5fc54e5b
+
+% 0 1 0 07653f6d3bf18c5f08320d45a283d1fc
+
+% 0 1 0 01ba52eeeb1156d418e416e22d0e88ac
+
+@ 0 5 0 02d56471e87cd93f01befbe441e3f981
++   entry .apply   `Abstractable across Paths to Text`인 아무 경로 타입으로 만든 작업 디렉터리
++   entry .provided   스코프 안의 아무 `WorkingDirectory.Provider`에서 얻은 `WorkingDirectory`
++       컴패니언 안의 given이므로 임포트가 필요 없습니다. CLI 호출 같은 프로바이더가 given인
++       곳이면 어디서든 그 작업 디렉터리를 곧바로 소환할 수 있습니다.
++   entry .Provider   CLI 호출처럼 정규 작업 디렉터리를 실어 나르는 것
+
+% 1 1 0 0e470651f2a5735a13ef093fa94639bf
+
+@ 0 5 0 0c4ba2d9e366c8ec06c68e4374000925
++         멤버가 `#workingDirectory` 하나인 트레이트입니다. 데몬의 각 클라이언트에는 자신만의
++         작업 디렉터리가 있으므로 호출 타입이 그것을 제공하며, `WorkingDirectory.provided`가
++         그것을 스코프 안의 작업 디렉터리로 만듭니다.
++     entry #workingDirectory   이 프로바이더가 실어 나르는 작업 디렉터리
++   entry .Error   작업 디렉터리가 필요한데 없을 때 발생함
+
+% 1 1 0 1db732683ab7fbc50039d7b02136fe5c
+
+@ 0 4 0 05ced1bf6ec5a2bc023d6ff764848317
++         오류 `↯/s.62.3`: _there is no working directory_. 상대 경로를 해석해야 하는데 기준으로
++         삼을 `WorkingDirectory`가 없는 코드가 발생시킵니다. 예를 들어 클라이언트가 작업
++         디렉터리를 보고하지 못한 데몬 호출이 그렇습니다.
++   entry #directory   텍스트로서의 작업 디렉터리
+
+@ 0 1 0 173421742de01ad212fd4754558baba1
++ entry .TemporaryDirectory   컨텍스트 값으로서의, 임시 파일을 위한 디렉터리
+
+% 1 1 0 1e9b6f8f4feda3c2179e8e601420e056
+
+@ 0 7 0 123bf059d50b55c315c4d575916012d8
++       `TemporaryDirectory`는 디렉터리 하나를 `#directory()` 텍스트로 지정하며, `#path[T]`는
++       그것을 어떤 경로 타입으로든 인스턴스화합니다. 이름으로 임포트할 것들은
++       `temporaryDirectories` 패키지에 있습니다. `javaBaseTemporaryDirectory`는 JVM의
++       `java.io.tmpdir`을 읽고, `systemTemporaryDirectory`는 같은 속성을 스코프 안의
++       `System`에서 읽으며, `environmentTemporaryDirectory`는 스코프 안의 `Environment`에서
++       `TMPDIR`, `TMP`, `TEMP` 중 첫 번째 것을 읽습니다. 최상위의
++       `temporaryDirectory[Path on Linux]`는 스코프 안의 임시 디렉터리를 경로 타입으로
++       해석합니다.
+
+% 2 1 0 1331aab65dd429ce058084c66f1de237
+
+% 3 1 0 0c308ee9b93d428612a8c6f67e8fba93
+
+% 4 1 0 14feef47ac7ab656165a42a4ddca494e
+
+% 1 1 0 1d2f89ca805c77dc1ae07a68ba3ee9a6
+
+% 0 1 0 024a9a989c160a771559e8ae038c8e65
+
+% 1 1 0 19d0f14375d19684068264ca45199c1b
+
+% 0 1 0 184f2bb714060bc80993d6ed18bcbb2c
+
+% 0 1 0 066ea94f4552b7c3070d2bdde9078ad3
+
+@ 0 2 0 0ce9262043a90a1b14ea413bb0e52020
++   entry #directory   텍스트로서의 임시 디렉터리
++   entry #path   `Instantiable across Paths from Text`인 어떤 타입이든 경로로서의 임시 디렉터리
+
+@ 0 5 0 0d05d317f9d6a2851e7e3ba7a550e2f6
++ entry .workingDirectory   경로 타입으로 해석한 스코프 안의 `WorkingDirectory`: `workingDirectory[Path on Linux]`
++     `WorkingDirectory`와 `Representative of Paths`인 경로 타입이 필요합니다. 텍스트는 그
++     타입에 신뢰된 인스턴스화가 있으면 그것을 통해 인스턴스화되고(작업 디렉터리는 운영
++     체제에서 오므로 검증하지 않습니다), 없으면 평범한 텍스트로부터 인스턴스화됩니다. 이
++     메서드는 `inline`이므로 데몬의 `cli` 블록 안에서 전개될 수 있습니다.
+
+% 2 1 0 078856e95be189021eb62f49ce3054ac
+
+% 3 1 0 12eb4f531cc93eca07fc4199959a0dee
+
+% 4 1 0 0721ebfb25f9111c008e5b5960c64e2d
+
+% 0 1 0 1daff35678ce6b8600453c8e520497ad
+
+% 0 1 0 0e659f2b8aacbd33091432e0917fd237
+
+% 1 1 0 1e6d856f1f4cf30a1fe12c664648e9b8
+
+@ 0 3 0 166e9a132d46ab7603dad8d47b7f7c65
++ entry .temporaryDirectory   경로 타입으로 해석한 스코프 안의 `TemporaryDirectory`: `temporaryDirectory[Path on Linux]`
++     `TemporaryDirectory`와 `Representative of Paths`인 경로 타입이 필요합니다. 텍스트는
++     `workingDirectory`가 그러듯 그 타입의 신뢰된 인스턴스화를 통해 인스턴스화됩니다.
+
+% 2 1 0 146e1fb118e898c0154087cd98ab2e3c
+
+% 3 1 0 08114d4895a2e535130aabf79de230ca
+
+% 4 1 0 15214bff81f30ea11ba959cd8b78fec5
+
+% 0 1 0 037c3d11b9a634a1015cf79f672406ef
+
+% 0 1 0 18110d55acc0a0fe1014aea42bb09efa
+
+% 1 1 0 054151ef2fc37d7214dc4d0294d55ad4
+
+@ 0 1 0 0b0dde005d4773cd00e6a841b27c0a31
++ entry .Xdg   XDG 기본 디렉터리: 설정되어 있으면 환경에서, 그렇지 않으면 명세의 기본값에서
+
+% 1 1 0 0dbfe5cdb1ad6b551cb808954931907a
+
+@ 0 7 0 1bc8b197fe20eb68104e604656cd8626
++       XDG 기본 디렉터리 명세는 프로그램의 데이터, 설정, 캐시, 상태가 어디에 있어야 하는지
++       정합니다. 사용자의 환경(`XDG_DATA_HOME`, `XDG_CONFIG_DIRS`, …)이 설정되어 있으면 그것을
++       따르고, 그렇지 않으면 홈 디렉터리(`user.home` 속성에서 옴) 아래의 명세 기본값을 씁니다.
++       각 메서드는 반환할 경로 타입을 타입 인자로 받으며, 스코프 안에 `Environment`와
++       `System`이 필요합니다. `Directories`는 같은 디렉터리 집합이되, Windows에서는 Windows의
++       위치로 대체한 것입니다.
+
+% 2 1 0 01175245239c855b0967dd4e55519a3d
+
+% 3 1 0 1d847361c1b15f4b16eeff0963f9902c
+
+% 4 1 0 085afba393a9f33e1501ae27a25cb222
+
+% 5 1 0 00c4d62322d494581730e29925e3482c
+
+% 6 1 0 0225916e262914c61f589d7ede78b504
+
+% 0 1 0 0539575999d841d41d4bb44d725b6f85
+
+% 0 1 0 1554a67897f2fc6b08d630da33ddbebd
+
+% 0 1 0 17510b5afba3525d0532d48b8897c418
+
+% 1 1 0 0ee376145b5a5f0e046025f684c81b87
+
+@ 0 2 0 1197680b12499580026ee0fd03dd963e
++       하드코딩한 `~/.myapp` 대신 이것들을 쓰면, 프로그램의 파일이 사용자의 백업, 동기화,
++       정리 도구가 기대하는 곳에 놓입니다.
+
+@ 0 4 0 0fb364795bee41fa087646c7eeb1aa92
++       `Xdg.Data`와 `Xdg.Config`는 두 XDG 검색 경로 플레인입니다. `Path on Xdg.Data`는
++       `dataHome`과 `dataDirs`의 모든 항목을 그 우선순위대로 검색하는 하위 경로를 나타내며,
++       `Path on Xdg.Config`도 마찬가지로 `configHome`과 `configDirs`에 걸쳐 검색합니다. 검색
++       자체는 `galilei` 라이브러리에 있습니다.
+
+% 0 1 0 023f67cec20ed9f4125a58a5f411ef34
+
+% 0 1 0 06046212a76742f008400e63f2f842c2
+
+% 1 1 0 14ab07b5603d38a7075d9a95f75b3a5c
+
+@ 0 12 0 1909db4f66579187024b95f3daad609f
++   entry .Data   `dataHome`과 `dataDirs`에 걸친 검색 경로 플레인, `Searchpath`
++       `Path on Xdg.Data`는 `myapp/schema.json` 같은 하위 경로로, 데이터 홈을 검색한 다음
++       각 데이터 디렉터리를 검색해 해석됩니다. 해석은 `galilei`에 있습니다.
++   entry .Config   `configHome`과 `configDirs`에 걸친 검색 경로 플레인, `Searchpath`
++   entry .dataHome   `$XDG_DATA_HOME`, 또는 `~/.local/share`
++   entry .configHome   `$XDG_CONFIG_HOME`, 또는 `~/.config`
++   entry .cacheHome   `$XDG_CACHE_HOME`, 또는 `~/.cache`
++   entry .stateHome   `$XDG_STATE_HOME`, 또는 `~/.local/state`
++   entry .runtimeDir   `$XDG_RUNTIME_DIR`, 또는 `Unset`: 명세가 기본값을 정하지 않음
++   entry .bin   `$XDG_BIN_HOME`, 또는 `~/.local/bin`
++   entry .dataDirs   경로 구분자로 나눈 `$XDG_DATA_DIRS`, 또는 `/usr/local/share`와 `/usr/share`
++   entry .configDirs   경로 구분자로 나눈 `$XDG_CONFIG_DIRS`, 또는 `/etc/xdg`
+
+@ 0 1 0 1743797024c97a9a0f96c8e47c353712
++ entry .Directories   표준 사용자 디렉터리: Windows에서는 Windows의 위치, 그 밖에서는 XDG의 위치
+
+% 1 1 0 10f049cf462dbcbd0244508e41418353
+
+@ 0 8 0 07caa6fd7f80c57d12e168f3fff5c586
++       `Xdg`와 같은 디렉터리들을 플랫폼에 따라 고른 것입니다. 스코프 안의 `System`이 보고하는
++       `os.name`이 `Os.Windows`로 디코딩되면, 데이터, 설정, 캐시, 상태 홈은 로밍 또는 로컬
++       `AppData` 디렉터리(`APPDATA`와 `LOCALAPPDATA`에서 오며, 설정되지 않았으면 홈 디렉터리
++       아래의 관례적인 기본값)이고, 런타임 디렉터리와 `bin`은 로컬 `AppData` 아래에 있으며,
++       데이터 및 설정 디렉터리는 `PROGRAMDATA`입니다. 그 밖의 모든 플랫폼에서, 또는 `os.name`이
++       없으면, 각각은 같은 이름의 `Xdg` 디렉터리입니다. 각 메서드는 경로 타입을 타입 인자로
++       받으며 `Environment`와 `System`이 필요합니다.
+
+% 2 1 0 0f7b5a0d3cd65d2e1af24410cb9ebbc1
+
+% 3 1 0 1aba79a7c819a3200c6455ca8e7891b1
+
+% 4 1 0 16cab6c210e738da018746555d1430e0
+
+% 5 1 0 0607ccf1380205f90cd444f4117e2d24
+
+% 6 1 0 09662ba56456b4bb13a8f561ba1456a6
+
+% 0 1 0 110340846c4383ca0c4088c52ba7329a
+
+% 0 1 0 05addcb1e6fdb0f1191e1afade21d28a
+
+% 1 1 0 16b84b03aab0beb6116f1c8164d7be37
+
+% 1 1 0 138c61ed304315240f62d43a10e57a4a
+
+@ 0 11 0 156ec816009ebf611f014423ce581bbf
++   entry .home   `user.home`에서 얻은 사용자의 홈 디렉터리, 어떤 타입이든 경로로
++       `System`만 필요합니다. `user.home`이 설정되지 않았으면 패닉하는데, JVM은 항상 이것을
++       설정합니다.
++   entry .homeText   `user.home`에서 얻은 사용자의 홈 디렉터리, 텍스트로
++   entry .dataHome   Windows에서는 로밍 `AppData`, 그 밖에서는 `Xdg.dataHome`
++   entry .configHome   Windows에서는 로밍 `AppData`, 그 밖에서는 `Xdg.configHome`
++   entry .cacheHome   Windows에서는 로컬 `AppData`, 그 밖에서는 `Xdg.cacheHome`
++   entry .stateHome   Windows에서는 로컬 `AppData`, 그 밖에서는 `Xdg.stateHome`
++   entry .runtimeDir   Windows에서는 로컬 `AppData` 아래의 `Temp`, 그 밖에서는 `Unset`일 수 있는 `Xdg.runtimeDir`
++   entry .bin   Windows에서는 로컬 `AppData` 아래의 `Programs`, 그 밖에서는 `Xdg.bin`
++   entry .dataDirs   Windows에서는 `PROGRAMDATA`(또는 `C:\ProgramData`), 그 밖에서는 `Xdg.dataDirs`
++   entry .configDirs   Windows에서는 `PROGRAMDATA`(또는 `C:\ProgramData`), 그 밖에서는 `Xdg.configDirs`
+
+@ 0 1 0 1debff874c1a76dc0f8380b0da7eb661
++ entry .Searchpath   실제 디렉터리들의 순서 있는 목록을 검색하는 경로 플레인을 나타내는 표시
+
+% 1 1 0 104dfb73990e8b9916d12f01a37f29b4
+
+@ 0 6 0 08541c818e4ddbb5029d8566b1cbe17e
++       _검색 경로 플레인_은 XDG 데이터 디렉터리나 `$PATH`처럼 순서 있는 디렉터리 목록을 하나의
++       검색 가능한 뷰로 잇습니다. 그래서 `Path on Xdg.Data`는 그 하위 경로를 가진 첫 번째
++       디렉터리에서 찾은 하위 경로를 가리킵니다. 플레인은 `Xdg.Data`와 `Xdg.Config`처럼
++       `Searchpath`를 확장해 참여하며, 그러면 컴패니언이 그런 플레인마다 필요한 `serpentine`
++       given들을 암시적 스코프에 제공합니다. 경로의 루트는 `%`이고, 루트는 아무것도 아닌
++       것으로 인코딩되며(그래서 경로는 `myapp/config.json`처럼 읽힘), 각 세그먼트는
++       `.Rules`를 따라야 합니다.
+
+@ 0 5 0 162f10410f58be291a2d57117e3e6d1f
++       검색 경로 플레인에는 의도적으로 `Filesystem` 인스턴스가 없습니다. `Filesystem`으로 제한되는
++       `galilei`의 절대 경로 연산은 가상 경로에 적용되어서는 안 됩니다. 적용되면 가상 경로를
++       문자 그대로의 플랫폼 경로로 해석하게 됩니다. 잇는 장치(플레인이 해석되는 순서 있는 줄기들,
++       처음 일치하는 것으로의 해석, 병합되고 가려진 목록)는 `galilei`의 `Searchpaths`입니다.
+
+% 1 1 0 157cee268583eb6d1a25bd04d3b4b61e
+
+@ 0 9 0 199394f4df31560e041f31c45ae2a025
++   entry .Rules   검색 경로의 세그먼트가 될 수 있는 것
++       세그먼트는 `/`를 포함해서는 안 되며, `.`, `..`, 또는 빈 문자열이어서는 안 됩니다.
++   entry .nominative   검색 경로가 `.Rules`를 따르게 하는 given
++   entry .submissible   어떤 검색 경로 플레인 위의 경로든 루트 `%`에서 만들 수 있게 하는 given
++   entry .radical   검색 경로 플레인의 루트 `%`를 쓰는 방법: 아무것도 쓰지 않음
++       루트는 모든 항목의 텍스트에 암시되어 있으므로, 플레인 위의 경로는 세그먼트들만으로
++       인코딩됩니다.
++   entry .eradicable   검색 경로 플레인의 루트 `%`를 읽는 방법: 텍스트를 소비하지 않고 항상 `%`
++       루트를 읽는 일은 실패할 수 없으므로, 이 given은 순수하며 전술을 받지 않습니다.
+
+@ 0 1 0 13eaf2a7388dd4ef187f556bbb90c739
++ entry .Configurator   카멜 케이스 이름을 키로 하고 우선순위로 합성하는, 애플리케이션 설정의 소스
+
+% 1 1 0 16fd9a701e799ca90c0b2ecad87b16b6
+
+@ 0 7 0 1d97d6ae803b9a210741e473cb6bf15d
++       `Configurator`는 설정을 정규 카멜 케이스 이름(`logLevel`)으로 한 소스에서 읽으며, 그
++       소스가 자신의 고유 네임스페이스로의 대응을 책임집니다. `Configurator.environment`는
++       스코프 안의 `Environment`에서 `MYAPP_LOG_LEVEL`을 읽고, `Configurator.properties`는
++       `System`에서 `myapp.log.level`을 읽으며, 각각은 애플리케이션의
++       `Configurator.Prefix` 아래에서 읽습니다. 설정기는 `#++`로 합성되며, 합성 순서가 곧
++       우선순위입니다. 왼쪽 소스를 먼저 참조하고, 거기에 없는 이름은 오른쪽으로 넘어갑니다.
+
+@ 0 5 0 01bbbf532f66a658078c8571f80d9cce
++       `Prefix` given을 선언하면 표준 연쇄인 `.default`가 활성화됩니다. 시스템 속성이 환경
++       변수보다 우선하며, 둘보다 우선하는 명령줄은 설정기를 참조하는 타입이 무엇이든 그
++       타입이 처리합니다. 렉시컬 스코프 안의 `Configurator` given은 기본값을 재정의하므로,
++       어떤 형식의 설정 파일이든 이름에서 `Optional[Text]`로 가는 람다로 연쇄에 합류합니다.
+
+% 2 1 0 0a4c54f7c0138df607a99177d029a3f9
+
+% 3 1 0 126666be8523138f0b19bd51e20cce74
+
+% 4 1 0 1af5ed6893cdb6c90aa0da839cd5de97
+
+% 1 1 0 1d8f69c74a89a2bc051c7f337ce8df6c
+
+% 0 1 0 02944b0aaca1d06c01145f8c66b251c5
+
+% 0 1 0 0f3070a45a4a607b0451cb3741a55674
+
+% 0 1 0 054c318487834e5402d24c96de9e7baa
+
+% 1 1 0 00bbddae21571ae71b0086eacde0501a
+
+@ 0 3 0 0895963e51418e8417763cd3544951fa
++       설정기는 케이퍼빌리티입니다. 프로그램 바깥에 닿으므로, 그 타입은 나타나는 곳마다
++       추적되며, 설정을 읽는 메서드는 `using Configurator`를 받습니다. 읽기에는 부수 효과가
++       없으므로 배타적이지 않고 공유됩니다.
+
+% 1 1 0 0ce892106d1df1761ae5a77d96a05387
+
+% 1 1 0 0b1d72277dcebbb00b9d1e9e45969349
+
+@ 0 1 0 15f550a5b8112471009b453c780e79c5
++   entry .Prefix   애플리케이션의 변수(`MYAPP_`)와 속성(`myapp.`) 앞에 붙는 애플리케이션 이름
+
+% 1 1 0 1cdcdec98d7ba1d70d341ff3ce7dc7cd
+
+@ 0 17 0 131854d4c1fca8711ee1fddd075761ff
++         given으로 한 번 선언합니다. `given Configurator.Prefix = Configurator.Prefix(t"myapp")`:
++         환경에서는 대문자로, 속성에서는 소문자로 바뀝니다.
++     entry #name   애플리케이션의 이름
++   entry .environment   스코프 안의 `Environment`에 대한 설정기: `logLevel`은 `MYAPP_LOG_LEVEL`을 읽음
++       카멜 케이스 이름은 대문자 스네이크 케이스로 바뀌고, 앞에 대문자로 바꾼 `Prefix`와 밑줄이
++       붙습니다. `Prefix`와 `Environment`가 필요합니다.
++   entry .properties   스코프 안의 `System`에 대한 설정기: `logLevel`은 `myapp.log.level`을 읽음
++       카멜 케이스 이름은 점으로 구분된 소문자로 바뀌고, 앞에 소문자로 바꾼 `Prefix`와 점이
++       붙습니다. `Prefix`와 `System`이 필요합니다.
++   entry .default   `Prefix` given으로 활성화되는 표준 연쇄, 환경보다 속성이 먼저
++       `properties ++ environment`. 컴패니언 안의 given이므로 `Prefix`, `Environment`,
++       `System`이 스코프 안에 있는 곳이면 어디서든 소환됩니다. 렉시컬 스코프 안의
++       `Configurator` given이 이것보다 우선합니다.
++   entry #read   카멜 케이스 이름으로 지정한 설정의 텍스트, 이 소스에 없으면 `Unset`
++   entry #++   두 설정기를 합성하며, 이쪽이 우선함
++       `this ++ that`은 `this`에서 읽고, 거기에 없는 이름은 `that`으로 넘어갑니다. 결과는 둘을
++       모두 캡처하는 새 설정기입니다.
+
+@ 0 5 0 1365510f230a20241f1184d7facb902a
++ entry .WasiEnvironmentApi   `ambience.wasi`가 바인딩하는 `wasi:cli/environment`의 WIT 인터페이스 타입
++     `Interface in Wit at "/ambience/environment.wit"`: `wasiApis.wasiEnvironmentApi` given의
++     타입이며, `environments.wasiEnvironment`와 `workingDirectories.wasiWorkingDirectory`는
++     이 타입에 대해 타입 검사됩니다. `ambience.wasi` 소스 집합에만 있습니다.
+
+@ 0 1 0 108d3bec66d5225b1c83ae2a6864c5ce
++ entry .environments   이름으로 임포트할 환경들: JVM의 환경, 빈 환경, 데몬의 환경, Wasm 컴포넌트의 환경
+
+% 1 1 0 0807c36e69d237a20584db6417a9b77a
+
+@ 0 3 0 1a407e7a0933acbf17eced75b38be3f4
++       `Environment.editor[Text]`가 어느 환경에서 읽는지는 스코프 안의 `Environment` given이
++       정하며, 이 선택은 결코 암묵적이지 않습니다. `import soundness.*`는 이 중 어느 것도
++       가져오지 않으며, 하나를 이름으로 임포트합니다.
+
+% 2 1 0 10340a0175b049291595da3c79e806ab
+
+% 3 1 0 00bbefa6701b340f0a9ed1bd7b9d1e2b
+
+% 4 1 0 0aac264ffd36bf281e1a9ba44fa27711
+
+% 1 1 0 18be41699109ab5d1232b7933ec23fab
+
+@ 0 27 0 0d550f6dffb8ce9218d8f02ff5d869fc
++       `javaBaseEnvironment`는 평범한 프로그램에 맞습니다. `emptyEnvironment`는 테스트와
++       샌드박스를 위한 것입니다. 다른 라이브러리가 제공하는 두 데몬 환경은 호출의 환경과
++       데몬을 띄운 환경을 구별합니다. `Environment`는 이름에서 `Optional[Text]`로 가는 단일
++       함수이므로, 직접 만든 환경은 지역 given으로 바인딩한 람다입니다.
++   entry .javaBaseEnvironment   `java.lang.System.getenv`에서 얻은, JVM이 시작될 때의 환경
++       열거할 수 있습니다. `entries`는 환경 전체입니다. 데몬 안에서 이것은 어느 호출의 환경도
++       아닙니다. 런처는 정리된 환경으로 데몬을 시작하며, 각 호출 자신의 환경은 호출과 함께
++       `daemonClientEnvironment`로 도착합니다.
++   entry .emptyEnvironment   아무것도 정의하지 않는 환경; `entries`는 빈 맵
++       테스트나 샌드박스를 위한 것입니다. 모든 읽기가 `Unset`이므로, 모든 타입 있는 읽기는
++       `Environment.Error`를 발생시킵니다.
++   entry .wasiEnvironment   `wasi:cli/environment`의 `get-environment`에서 얻은 Wasm 컴포넌트의 환경
++       `ambience.wasi` 소스 집합에 있습니다. `inline` given이므로, Wasm 컴포넌트 임포트가 Wasm
++       대상용으로 컴파일된 코드 안에서 이것을 소환하는 자리에 구체화됩니다. WASI에 링크된
++       애플리케이션은 이것을 한 번 소환합니다. 열거할 수 없으므로 `entries`는 `Unset`입니다.
++   entry .daemonEnvironment   데몬을 시작한 호출의 환경; `ethereal`이 제공함
++       런처는 데몬의 상태가 누가 시작했는지에 좌우되지 않도록 자신만의 정리된 환경으로 데몬을
++       시작하고, 런처 자신이 시작될 때의 환경을 데몬의 표준 입력으로 보냅니다. 이 given은
++       메모리에 담긴 그 환경입니다. 현재 호출의 환경인 `daemonClientEnvironment` 대신 이것을
++       원하는 경우는 드뭅니다. 런처 없이(JVM을 직접 실행하면) 이것은 JVM 자신의 환경입니다.
++   entry .daemonClientEnvironment   데몬의 현재 호출의 환경; `exoskeleton`이 제공함
++       스코프 안에 호출인 `Cli`가 필요하며, 그 호출의 환경입니다. 데몬을 시작한 셸이 아니라
++       명령을 실행한 셸의 변수들입니다. 데몬의 명령 핸들러가 읽어야 하는 환경이 이것입니다.
+
+@ 0 1 0 088f696d1a9ef99507612b46fb37a6d3
++ entry .systems   이름으로 임포트할 시스템 속성 소스: JVM의 것, 또는 빈 것
+
+% 1 1 0 14289a3b4141987c0b56d6712c2f3839
+
+@ 0 4 0 019ad472de358c790b2f3b145b221543
++       스코프 안의 `System`은 `System.properties.user.home[Text]()`, `System.os`, 그리고 표준
++       디렉터리들이 읽는 곳입니다. `import soundness.*`는 이것을 가져오지 않습니다. 하나를
++       이름으로 임포트하거나, 테스트를 위해 이름에서 `Optional[Text]`로 가는 람다를 지역
++       given으로 바인딩합니다.
+
+% 2 1 0 19152476ffc093c407fa0dde68e53073
+
+% 3 1 0 02dccd6c703bbf9b0b422900c907afba
+
+% 4 1 0 0aa91e08461bdd2617793da40ba5e5ed
+
+% 1 1 0 09edd48417069cc1186a47efbecc2f9a
+
+@ 0 5 0 1b41a1cc95e091e01e78be9eb36cfc8b
++   entry .javaBaseSystem   `java.lang.System.getProperty`에서 얻은 JVM의 속성
++   entry .emptySystem   속성을 하나도 정의하지 않는 시스템
++       실행되는 JVM에 의존해서는 안 되는 테스트를 위한 것입니다. 모든 읽기가 `Unset`이므로,
++       모든 타입 있는 읽기는 `Property.Error`를 발생시키거나, 고정 타입 표준 속성의 경우
++       패닉합니다.
+
+@ 0 1 0 128dbafcc9b281c01b24da0cc2438165
++ entry .workingDirectories   이름으로 임포트할 작업 디렉터리: JVM의 것, `System`의 것, 데몬 클라이언트의 것, Wasm 컴포넌트의 것
+
+% 1 1 0 08d666635422cfb01e52abd0c924c77d
+
+@ 0 2 0 1a06965150b8422c0866c960ae0e76f7
++       스코프 안의 `WorkingDirectory`는 `workingDirectory[Path on Linux]`가 해석하는 것이자,
++       상대 경로를 해석할 때 기준으로 삼는 것입니다. 하나를 이름으로 임포트합니다.
+
+% 2 1 0 1c6b1cbea4e849df185c344da890592f
+
+% 3 1 0 0da9faba7317361505f737b9f165d0ab
+
+% 1 1 0 02f0a1de411ca3650fe6699dd43a745b
+
+% 1 1 0 1650bc3f29b2f41e06be7deff50afb6c
+
+@ 0 14 0 14d5e0437875341a0d5853cf900fc29c
++       데몬 안에서 각 호출이 이루어진 디렉터리는 JVM의 것이 아니라
++       `daemonClientWorkingDirectory`입니다.
++   entry .javaBaseWorkingDirectory   JVM의 `user.dir` 속성
++       `systems.javaBaseSystem`으로 특수화한 `systemWorkingDirectory`입니다.
++   entry .systemWorkingDirectory   스코프 안의 `System`에서 읽은 `user.dir`
++       `System`이 필요하며, 그래서 테스트는 시스템을 고정함으로써 작업 디렉터리를 고정할 수
++       있습니다. 속성이 설정되지 않았으면 패닉합니다.
++   entry .wasiWorkingDirectory   `wasi:cli/environment`의 `initial-cwd`에서 얻은 Wasm 컴포넌트의 초기 디렉터리
++       `ambience.wasi` 소스 집합에 있으며, 소환되는 곳에서 구체화되는 `inline` given입니다.
++       초기 디렉터리가 없는 컴포넌트는 `/`로 대체합니다.
++   entry .daemonClientWorkingDirectory   현재 데몬 호출이 이루어진 디렉터리; `ethereal`이 제공함
++       스코프 안에 호출인 `Cli`가 필요하며, 그 호출의 작업 디렉터리입니다. 데몬의 각
++       클라이언트에는 자신만의 작업 디렉터리가 있으며, 데몬이 시작된 디렉터리인 JVM의
++       `user.dir`은 그에 대해 아무것도 말해 주지 않습니다.
+
+@ 0 1 0 0fd42a0252d1dc05195ad7b0abb975c9
++ entry .temporaryDirectories   이름으로 임포트할 임시 디렉터리: 속성으로, `System`으로, 또는 환경으로
+
+% 1 1 0 16b4f42220052eab0b9810a5f9a2fe4a
+
+@ 0 2 0 0f83f653ad41200c1619f033b0646408
++       스코프 안의 `TemporaryDirectory`는 `temporaryDirectory[Path on Linux]`가 해석하는
++       것입니다. 하나를 이름으로 임포트합니다.
+
+% 2 1 0 02e22c2aabccebba08bf747b7a3ed8ac
+
+% 3 1 0 00cd0373596019fd09fe4e13597c5758
+
+% 1 1 0 1976e8a9892575e11938274e6155615f
+
+% 1 1 0 162cabfc523420a919f00deeafc51756
+
+@ 0 7 0 1c2a2bd7736ef7a70b1473f5078c9b6d
++   entry .javaBaseTemporaryDirectory   JVM의 `java.io.tmpdir` 속성
++       속성이 설정되지 않았으면 패닉하는데, JVM은 항상 이것을 설정합니다.
++   entry .systemTemporaryDirectory   스코프 안에 `System`이 필요한 `java.io.tmpdir`
++       의존을 선언하기 위해 `System`을 받지만, 읽는 값은 JVM 자신의 `java.io.tmpdir`
++       속성입니다.
++   entry .environmentTemporaryDirectory   스코프 안의 `Environment`에 있는 `TMPDIR`, `TMP`, `TEMP` 중 첫 번째
++       `Environment`가 필요합니다. 세 변수 중 어느 것도 설정되지 않았으면 패닉합니다.
+
+@ 0 1 0 0f2cf028a00cd76f16e2eea138518715
++ entry .termcaps   환경에서 읽은 터미널 기능, 이름으로 임포트할 given으로
+
+% 1 1 0 08652e9a778fe49e1835bc2137d24c68
+
+@ 0 5 0 02e523c06549f6e9033ae02db5a38dab
++       `Termcap`은 터미널이 무엇을 할 수 있는지(ANSI 이스케이프를 받는지, 색 깊이, 너비와
++       높이) 말해 주며, 스타일이 적용된 출력은 그에 맞게 렌더링됩니다. 고정된 것들
++       (`basicTermcap`, `xterm256Termcap`, `xtermTrueColorTermcap`)은 `anticipation`
++       라이브러리의 `termcapDefinitions` 패키지에 있고, 이 패키지의 `environmentTermcap`은
++       환경에서 기능을 알아냅니다.
+
+% 2 1 0 02ed90dc2f7e1a6d0f62e7d5b3597452
+
+% 3 1 0 00b8c50e6e36f2dc0b962964a58aeaad
+
+% 4 1 0 1adc803990b18f3a198caafeff5c4fd0
+
+% 0 1 0 165058a3772bd3eb1204a3645a2b08e1
+
+% 1 1 0 02409bb69148b234133155bcfe2bf791
+
+@ 0 7 0 0c2b566dc9e2778c1f220122ff07c431
++   entry .environmentTermcap   `COLUMNS`와 `COLORTERM`, 또는 `tput colors`로 서술한 터미널
++       `Environment`가 필요합니다. ANSI 이스케이프를 가정합니다. 너비는 호출한 컨텍스트가
++       설정했다면 `COLUMNS`이고, 그것이 없거나 형식이 잘못되었으면(예를 들어 출력이 파일이나
++       파이프로 리디렉션된 경우) 너비는 무제한이며 아무것도 줄 바꿈되지 않습니다. 색 깊이는
++       `COLORTERM`이 `truecolor`이면 `TrueColor`이고, 그렇지 않으면 `tput colors`를 실행해
++       읽으며, 그것이 실패하면 `NoColor`로 대체합니다. 둘 다 처음 요청될 때 한 번, 지연
++       계산됩니다.
+
+@ 0 1 0 1e7a2f5c2998491c1ba876aca0281577
++ entry .wasiApis   `ambience.wasi`의 WIT 인터페이스 정의, 이름으로 임포트할 given으로
+
+% 1 1 0 1cb12a0ff555ebaf07c86a3076488d48
+
+@ 0 5 0 1ff18f5dc0fe4c0709667bbaa7dae494
++       WASI 임포트의 `call` 구체화기는 함수의 모듈 ID를 얻기 위해 스코프 안의 인터페이스를
++       참조합니다. `ambience.wasi` 소스 집합에만 있습니다.
++   entry .wasiEnvironmentApi   번들된 `/ambience/environment.wit`에서 얻은 `wasi:cli/environment` 인터페이스
++       클래스패스 리소스에서 읽은 `WasiEnvironmentApi`입니다. `environments.wasiEnvironment`나
++       `workingDirectories.wasiWorkingDirectory`를 쓰는 곳에서 이름으로 임포트하십시오.

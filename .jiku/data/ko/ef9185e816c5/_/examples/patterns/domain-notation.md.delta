@@ -1,0 +1,40 @@
+jiku 2 language
+
+@ 0 1 0 0e7193c3626b08a717306a79cfaaee7c
++ # 백슬래시는 백슬래시다
+
+@ 0 3 0 0fbbe9dd31b3a89502ded62a6a6dea22
++ Java 문자열 안의 정규 표현식은 두 번 이스케이프됩니다. 한 번은 문자열을 위해, 또 한 번은
++ 패턴을 위해서입니다. `r"…"` 안에서는 정규 표현식의 규칙만 적용되므로, 소스에 있는 패턴이
++ 곧 패턴입니다.
+
+% 0 1 0 12705ff5e291290d17fbc8389d59ef4a
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 1 1 0 1fd89d0a41d68ae00a7c626c69803bc1
+
+@ 0 2 0 17adaf5dc879101d04dbf72d9f418a81
++   label 문자열과 패턴을 위해 이스케이프함
++   highlight "\\(\\d+\\)"  세 개를 위해 백슬래시 여섯 개
+
+% 1 1 0 0c6c677a28e54a56096783e51c6fc048
+
+% 0 1 0 019042190ada0fee076eeab302e0c260
+
+% 1 1 0 12d48a8a2690ad2b051efb6d207fb02e
+
+@ 0 2 0 18f9d373ab8948de18bceec30b2aa53e
++   label 패턴을 위해 이스케이프함
++   highlight r"\(\d+\)"  세 개를 위해 세 개
+
+% 1 1 0 17eb793e178c4ed502e5574f75e53db5
+
+% 0 1 0 0951d11e6e8f80e413c6c8d3bfc3b2e7
+
+% 0 1 0 18eafb32caed3dd50f976e787bd035ca
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 0f6d6d8884233b651835b97d3ac7ba46
++ [이스케이프](../../soundness/modules/patterns.md#escaping)에서 단 하나의 예외를 알려 줍니다.

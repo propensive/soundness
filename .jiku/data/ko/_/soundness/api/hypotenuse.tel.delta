@@ -1,0 +1,2633 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 19d04e78f026516a15e11da4741944e7
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1f981af7af0a61fb1a37e844dc0e04e2
++ info   고정 폭 정수, 비트 패턴, 부동소수점 수, 유리수, 십진수, 그리고 선택적으로 켜는 검사되는 산술
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 2 0 1a1bfe91c626d6b818f07a68244da6dd
++     _Hypotenuse_는 JVM의 잡다한 숫자들을 규칙적인 타입 집합으로 대체합니다. 각 타입은
++     이름 자체로 폭이 얼마인지, 그리고 비트를 어떻게 읽어야 하는지 말해 줍니다:
+
+% 0 1 0 1b6bea430224b167173b77cbfa415e01
+
+@ 0 8 0 10125f241502ba640f0f0ba62af09aa0
++     column  타입
++     column  값
++     row  `U8`, `U16`, `U32`, `U64`  부호 없는 정수
++     row  `S8`, `S16`, `S32`, `S64`  2의 보수 부호 있는 정수
++     row  `F32`, `F64`  IEEE 부동소수점 수
++     row  `B8`, `B16`, `B32`, `B64`  원시 비트 패턴, 시프트, 회전, 마스크는 있지만 산술은 전혀 없음
++     row  `Decimal`  임의 정밀도 십진수
++     row  `Q64`, `Q32`  `Long` 또는 `Int` 하나에 담긴 정확한 유리수
+
+% 1 1 0 0f6a763b0e5eb2560b9448802c941150
+
+@ 0 2 0 1dcf95b6f4b686e81729040dd56ef318
++     모두 JVM 기본 타입(`Decimal`의 경우 동결된 배열) 위의 불투명 타입이므로, 이 구별들은
++     어느 것도 런타임까지 남지 않습니다.
+
+@ 0 10 0 16d342855da7cde10c4bbd8a1c2178aa
++     산술 연산자는 이 타입들의 메서드가 아닙니다. `+`, `-`, `*`, `/`, 전위 `-`는
++     symbolism의 제네릭 연산자이며, 각 타입의 컴패니언에 있는 `Addable`, `Subtractable`,
++     `Multiplicable`, `Divisible`, `Negatable` 인스턴스를 통해 해석됩니다. 정수 타입의 경우
++     이 인스턴스들은 임포트로 고르는 **정책**에서 옵니다. `+`, `-`, `*`는 스코프에 있는
++     `CheckOverflow` given을, `/`는 `DivisionByZero` given을 사용하며, `arithmeticOptions`
++     패키지는 각각을 검사하는 형태와 검사하지 않는 형태로 제공합니다. `uncheckedOverflow`
++     아래에서 합은 하드웨어처럼 순환하고, `checkedOverflow` 아래에서는 그 타입이
++     `S32 raises Arithmetic.Error`가 되어, 오버플로는 조용한 순환이 아니라 처리되는
++     실패가 됩니다. 정책을 임포트하지 않으면 연산자는 아예 컴파일되지 않습니다. 선택은
++     언제나 이루어지며, 눈에 보이게 이루어집니다.
+
+% 2 1 0 0181a14fff87ed4f071989b476941607
+
+% 3 1 0 06a74985228f65bd0565c0e895a58672
+
+% 0 1 0 1d74f9905b0b53f814c4c0d7f771a290
+
+% 0 1 0 17e6ec739583a34c116a6814bedea14d
+
+% 0 1 0 12140bb3acf0dd15104075622603f2df
+
+% 0 1 0 08852040d7ff64450bed1c4b41bd87b3
+
+% 0 1 0 1cf896c67738ca1e01d5c62f400fc295
+
+% 0 1 0 101d31a96536407f06b5b2ca798a5e4a
+
+% 0 1 0 19382d195068043d1a88a822d96bffac
+
+% 0 1 0 09428b3bfee513de1dcbaabf67b55ad0
+
+% 0 1 0 1c2485f011b348c116fb386fabb80d65
+
+% 0 1 0 138e8fea70e0c789058325fea0378b01
+
+% 0 1 0 1bd4f7e7562f3af80c46a8e963a01253
+
+% 0 1 0 13bd9831f7a1cf5e0908cd44c74a53e2
+
+% 1 1 0 03b85c963a3f5a2d0e9e375b61ae7cb3
+
+@ 0 7 0 1fd587e7f1ccadd71b252d5c39fa1a74
++     각 정책의 인스턴스는 싱글턴 타입으로 이름 붙은 싱글턴 객체이므로, 인라이너는 그것들을
++     위해 도입한 프록시를 버릴 수 있습니다. `S32`에 대한 검사하지 않는 `a + b`는 하드웨어가
++     가진 `iadd` 명령어 하나로 컴파일되며 아무것도 할당하지 않고, 검사하는 경우는 같은
++     명령어 뒤에 검사가 붙은 것입니다. 같은 패턴이 `F64`와 `F32`에 혼합 산술을 줍니다.
++     `Double`, `Int`, `U8` 피연산자는 그 피연산자 타입의 인스턴스를 지닌 `Widening` 객체를
++     통해 변환되므로, `ratio*2`의 비용은 변환 한 번과 곱셈 한 번이 전부입니다.
+
+@ 0 6 0 12d6a6ca8531c074024a588352a416c1
++     비교는 컴파일 타임 타입클래스인 `Commensurable`로, 그 `<`, `<=`, `>`, `>=`는 인라인이며
++     수학에서처럼 연쇄됩니다: `1.2 < x < 1.4`는 범위 검사 하나입니다. Java가
++     `java.lang.Math`에 흩어 놓은 수학 함수들은 모든 숫자 타입의 확장 메서드(`abs`,
++     `floor`, `round`, `**`, 바닥 나머지 `%%`, `gcd`)이고, 삼각 함수와 로그 함수는 `F64`에
++     대한 평범한 함수이며, `median`, `minimum`, `maximum`은 컬렉션을 축약합니다.
+
+@ 0 1 0 16707b0243a5c7ae0b09cc91aab78a2f
++     이 라이브러리에는 소스 집합이 두 개 있으며, 둘 다 JVM, Scala.js, Scala Native용으로
++     컴파일됩니다:
+
+@ 0 6 0 0ac3d28a4fb9b6491cd964d51bf6e9a1
++     - `hypotenuse.core`: 위의 모든 타입, 정책들, `bin"…"`과 `hex"…"` 리터럴, 확장 메서드,
++       수학 함수, 그리고 `arithmeticOptions` 패키지.
++     - `hypotenuse.check`: `===`와 `!==` 연산자 뒤에 있는 `Checkable` 타입클래스, 그리고
++       값을 오차 범위 안에서 비교하기 위해 `+/-`(또는 `±`)로 만드는 `Tolerance`.
++       probably의 단언은 이것으로 비교합니다.
+
+@ 0 4 0 03794873db494a481f64e33612a11c89
++     모든 것은 `soundness` 우산 패키지로 익스포트되고, `arithmeticOptions`는 우산 패키지의
++     같은 이름의 패키지와 합쳐지므로, 사용자는 `import soundness.*`를 쓴 다음 정책을
++     이름으로 임포트합니다. `import p.*`는 given을 임포트하지 않으며, 그래서
++     `arithmeticOptions.*`만으로는 어떤 정책도 스코프에 들어오지 않습니다.
+
+% 0 1 0 1140cf7c7210fcd1028be3837c8187bd
+
+% 0 1 0 171808e5efe4c6a00a6d52f66213c8fb
+
+% 0 1 0 1ca1db136099ad000b654c6c83ac92a6
+
+% 0 1 0 150e8d7fed2a5b1a1474c9dc59226ef2
+
+% 0 1 0 0ba3734075498434119b2fae91191348
+
+% 0 1 0 031c020006bdac5611fb53d948a8a00e
+
+% 0 1 0 15d03df12c0d858c1d0d6f133c71b670
+
+% 0 1 0 166bc1828f8ac56604e7ff7d5c48bdd9
+
+% 0 1 0 1a43dcdf69f9fe1e07e90d1b67e3707d
+
+% 0 1 0 0ba4d2423efd3a050b02a1b582ca3223
+
+@ 0 1 0 037d1b5360dcfdfc18e0f456a060fedb
++ entry .U64   부호 없는 64비트 정수, `0`부터 `18446744073709551615`까지
+
+% 1 1 0 1bca25decc48b5d7070030fd15a9083d
+
+@ 0 4 0 16e02892da58a97c0435d72604bc10d2
++       `U64`는 비트를 부호 없는 정수로 읽는 `Long` 위의 불투명 타입입니다. 비트 패턴으로
++       `U64(42L.bits)`처럼 만들거나, `genericNumberLiterals`가 켜진 곳에서 리터럴로
++       `val count: U64 = 123`처럼 만들며, 컴파일러는 리터럴을 `Long.parseUnsignedLong`으로
++       파싱하고 범위를 벗어나면 컴파일 타임에 거부합니다.
+
+% 2 1 0 0a12f988d94a36180c7d6c0d673d55c8
+
+% 3 1 0 1ba8d4e62590495f1d4ec8ecd61f96a9
+
+% 4 1 0 1ecc16fd733b4b29060e641e54878ad0
+
+% 1 1 0 0c790efc6148b78e1d323c30b9aa447b
+
+% 2 1 0 193902590a6e55ca0aa93c5657a8c281
+
+% 0 1 0 0813b3da7187493f10a3f03635efe5da
+
+% 0 1 0 0208cf1f8940096d048211204788ca0d
+
+% 0 1 0 1d4aaef7ee8ae77218d2214aa81fef6b
+
+% 0 1 0 1e24a1a015bd49410fa3e478d9aade03
+
+% 1 1 0 04ff3b6fdbacd80d1c3293b0ec888d57
+
+@ 0 7 0 001ea190866acf521cf2f9ce3e4ddd41
++       `+`, `-`, `*`는 `.addable`, `.subtractable`, `.multiplicable`을 통해 해석되며, 각각
++       스코프에 있는 `CheckOverflow` 정책의 인스턴스입니다. `/`는 `DivisionByZero` 정책의
++       `.divisible`을 통해 해석됩니다. `arithmeticOptions`에서 정책을 임포트하지 않으면
++       연산자는 컴파일되지 않습니다. 제네릭 연산자의 피연산자는 타입 매개변수이므로 정수
++       리터럴 피연산자는 수신자의 타입을 취하지 않으며, 그래서 타입을 명시합니다:
++       `count + (1: U64)`. 오버플로할 수 없는 나머지 `%`는 언제나 쓸 수 있는 확장
++       메서드이며, 부호 없이 계산됩니다.
+
+@ 0 5 0 0b0138185a5a499f041bbaf84a14a494
++       `U64`의 확장 메서드는 `bits`(`B64`로서의 패턴), `text`, `base32`, `hex`, `octal`,
++       `binary`(각 기수로 나타낸 부호 없는 값, 패딩 없음), `%`, `gcd`입니다. `<`, `<=`, `>`,
++       `>=`, `min`, `max`에 의한 비교는 부호 없이 이루어지며(`.orderable`), `==`는 다른
++       `U64`하고만 허용됩니다. `F64`로의 변환은 정확하지 않으므로 없습니다.
+
+@ 0 2 0 15a4b4297e668ba30d83ecac3c8845a1
++       그 컴패니언의 멤버는 `internal.U64`에 선언되어 있고, 타입도 그곳에서 익스포트되며,
++       문서도 그곳에 있습니다.
+
+% 2 1 0 1b355bf6f8afc26a1f4287a531d3a130
+
+% 2 1 0 06bf00f4f99287251f828bbf254fbaa2
+
+% 1 1 0 08f161a394c44ee5112df82aaaf30539
+
+@ 0 1 0 03a98f13d6642f251c06c6ca6f974d43
++ entry .U32   부호 없는 32비트 정수, `0`부터 `4294967295`까지
+
+% 1 1 0 0697c94cdad80fef15a41097a7d35f74
+
+@ 0 5 0 0c961431e444e46d1e2a5c4ec6f9e7b0
++       `U32`는 부호 없이 읽는 `Int` 위의 불투명 타입입니다. 비트 패턴으로
++       `U32(0x80000000.bits)`처럼 만들거나, `genericNumberLiterals` 아래에서 정수
++       리터럴로 만들며, 리터럴은 컴파일 타임에 범위 안인지 검사됩니다. 모든 정수 타입과
++       마찬가지로 `+`, `-`, `*`는 스코프에 있는 `CheckOverflow` 정책을, `/`는
++       `DivisionByZero` 정책을 사용하며, `/`는 부호 없이 나눕니다.
+
+% 2 1 0 1926e3dfb1cfb94c17def2180be427ef
+
+% 3 1 0 05795a1727ceeb6f0a45eaa0f2e1dfa5
+
+% 1 1 0 0b302b6adca810041d4e878be5da792a
+
+% 2 1 0 06d23b9640412f170ba7584f670b8602
+
+% 0 1 0 021e7e19d45ad89118b0c8cedafae529
+
+% 0 1 0 0633844cb143f8d102506cef0e9ea520
+
+% 1 1 0 1fed63ddec7d7f8f1dec741d7438dcff
+
+@ 0 4 0 0cec171a598915ff14d6022b33343bff
++       `U32`의 확장 메서드는 `bits`, `text`, `base32`, `hex`, `octal`, `binary`,
++       `long`(`Long`으로서의 부호 없는 값), 부호 없는 나머지 `%`, `s64`와 `u64`(정확한 확대
++       변환), `gcd`입니다. `U32`는 `F64.u32Conversion`을 통해 `F64`로 정확하게, 암시적으로
++       변환되므로 `F64(1.0) + u32`와 `f64*u32`에는 캐스트가 필요 없습니다.
+
+@ 0 2 0 09c4f047d104ef8800f80ad656db6bc5
++       그 컴패니언의 멤버는 `internal.U32`에 선언되어 있고, 타입도 그곳에서 익스포트되며,
++       문서도 그곳에 있습니다.
+
+% 2 1 0 0769a8f49198f6061219855c450eb01d
+
+% 3 1 0 02fbfea3b02759850944a61f9961989e
+
+@ 0 1 0 0f70ce6964a8d2d81aa787709c75a353
++ entry .U16   부호 없는 16비트 정수, `0`부터 `65535`까지
+
+% 1 1 0 1d3b2c48b0d2d1800984cd883c99c6fa
+
+@ 0 4 0 00b49252c74e63d81168e6daf05c48d7
++       `U16`은 부호 없이 읽는 `Short` 위의 불투명 타입입니다. 비트 패턴으로
++       `U16(256.toShort.bits)`처럼 만들거나, `genericNumberLiterals` 아래에서 정수
++       리터럴로 만들며, `0` 미만이나 `65535` 초과는 컴파일 오류입니다. `+`, `-`, `*`는
++       스코프에 있는 `CheckOverflow` 정책을, `/`는 `DivisionByZero` 정책을 사용합니다.
+
+@ 0 4 0 0e24804ee422e0350673f3814b9f0a51
++       `U16`의 확장 메서드는 `bits`, `text`, `base32`, `hex`, `octal`, `binary`, `int`와
++       `long`(부호 없는 값), 부호 없는 나머지 `%`, 정확한 확대 변환 `s32`, `s64`, `u32`,
++       `u64`, 그리고 `gcd`입니다. `U16`은 `F64.u16Conversion`과 `F32.u16Conversion`을 통해
++       `F64`와 `F32`로 정확하게, 암시적으로 변환됩니다.
+
+@ 0 2 0 0cdd11270aa9e5151807ee820faa422d
++       그 컴패니언의 멤버는 `internal.U16`에 선언되어 있고, 타입도 그곳에서 익스포트되며,
++       문서도 그곳에 있습니다.
+
+% 2 1 0 0827ae30bf602b8d0f1e7d032f656437
+
+@ 0 1 0 01743fa5e8931e0f0feeb08b1c01de78
++ entry .U8   부호 없는 8비트 정수, `0`부터 `255`까지
+
+% 1 1 0 1327a328bee1e40d18866a5832ce3cb4
+
+@ 0 4 0 1b205e5f18f05dbb0994af9613d03c68
++       `U8`은 부호 없이 읽는 `Byte` 위의 불투명 타입이므로, `U8(200.toByte.bits)`는
++       `-56`이 아니라 `200`입니다. 비트 패턴으로 만들거나 `genericNumberLiterals` 아래에서
++       정수 리터럴로 만듭니다. `+`, `-`, `*`는 스코프에 있는 `CheckOverflow` 정책을, `/`는
++       `DivisionByZero` 정책을 사용합니다.
+
+% 2 1 0 018254c3f97936340d203190fa212bf3
+
+% 3 1 0 16a561b99fa5215b038f9108f84d90dd
+
+% 4 1 0 1c74c4eafa5af0650ae494834aa7d765
+
+% 0 1 0 1482461767f08a961ee7d5ed53423944
+
+% 0 1 0 1e09dbb018ccae3b169e9ca4f722aa0e
+
+% 0 1 0 06f0065947551a9403b4106c8566d570
+
+% 1 1 0 01715454281dfe7313b8606264f844eb
+
+@ 0 5 0 144b53182c519aff0404ee4dbfd66dbc
++       `U8`의 확장 메서드는 `bits`, `text`, `base32`, `hex`, `octal`, `binary`,
++       `byte`(원시 바이트), `short`, `int`, `long`(부호 없는 값), 부호 없는 나머지 `%`,
++       정확한 확대 변환 `s16`, `s32`, `s64`, `u16`, `u32`, `u64`, 그리고 `gcd`입니다.
++       `U8`은 `F64.u8Conversion`과 `F32.u8Conversion`을 통해 `F64`와 `F32`로 암시적으로
++       변환되며, 127보다 큰 값은 부호 없는 값이 됩니다.
+
+@ 0 2 0 1fe907ebd8b2d4b40db0f7c603e0e343
++       그 컴패니언의 멤버는 `internal.U8`에 선언되어 있고, 타입도 그곳에서 익스포트되며,
++       문서도 그곳에 있습니다.
+
+% 2 1 0 11efd6326db10b23076217f2c6fbcbc7
+
+@ 0 1 0 073a6fbe879a64d0048e61f3eb1f76e9
++ entry .S64   부호 있는 64비트 정수, 2의 보수, `S64.Min`부터 `S64.Max`까지
+
+% 1 1 0 1c1b6af7cd43cc9217890c469b5efcd3
+
+@ 0 5 0 067c954f108850930300f2e5d7690a9b
++       `S64`는 `Long` 위의 불투명 타입이며, 의미도 정확히 그것입니다. 이 타입은
++       부호 있는 64비트 물리량을 비트 패턴(`B64`)이나 부호 없는 값(`U64`)과 구별하고, 그
++       산술이 정책을 거치도록 하기 위해 존재합니다. 비트 패턴으로 `S64(5L.bits)`처럼
++       만들거나 `genericNumberLiterals` 아래에서 정수 리터럴로 만들며, `long`은 `Long`을
++       되돌려 줍니다.
+
+% 2 1 0 0f5f3c1942754d7e13562865031f3e64
+
+% 3 1 0 0afe417b98924b391638fbb9dc11b78e
+
+% 4 1 0 11d42a2e737732911f431a253c299680
+
+% 0 1 0 1fe29c91c3c0e65f160e747bd6c997eb
+
+% 0 1 0 01ecb959d6a90897042602f7f0d79e73
+
+% 0 1 0 1a955d36c30d249f1115e7571cfbf4fa
+
+% 0 1 0 1f42ab9e2ec7bf3c0b1e6199e8ef24a9
+
+% 1 1 0 034ede12041a6e4715e31f44edcc5259
+
+@ 0 6 0 0f07e61f4002881d0f13ee59688cedeb
++       `+`, `-`, `*`는 스코프에 있는 `CheckOverflow` 정책을, `/`는 `DivisionByZero` 정책을
++       사용합니다. 검사 방식의 탐지는 정확합니다. 합은 두 피연산자가 모두 합에 없는 부호를
++       가질 때 오버플로하고, 차는 피연산자들의 부호가 다르고 결과의 부호가 피감수의 부호와
++       다를 때, 곱은 `Math.multiplyHigh`가 하위 워드의 부호 확장이 아닐 때 오버플로합니다.
++       그래서 `S64.Min + S64(-1)`은 잡히지만 평범한 음수 산술은 방해받지 않습니다.
+
+@ 0 6 0 00e39fde20f8cb48058604eb191761e0
++       `S64`의 확장 메서드는 `abs`, `long`, `octal`, `hex`, `base32`, `binary`
++       (`java.lang.Long`이 렌더링하는 방식대로, 음수는 2의 보수), `%%`(바닥 나머지, 양수
++       제수에 대해 절대 음수가 아님), `/-`(바닥 나눗셈), `%`(절삭 나머지), `**`(거듭제곱,
++       `Double`로), `bits`, `gcd`입니다. `S64`는 `==`로 어떤 부호 있는 타입이나 부동소수점
++       타입과도 비교할 수 있지만, 정확하지 않으므로 `F64`로의 암시적 변환은 없습니다.
+
+@ 0 2 0 1fba74ed714a810318f44f2cbd0e0f5b
++       그 컴패니언의 멤버는 `internal.S64`에 선언되어 있고, 타입도 그곳에서 익스포트되며,
++       문서도 그곳에 있습니다.
+
+% 2 1 0 13fb1133458913380a60418fbde5ee23
+
+% 3 1 0 14768573064994750f135b379e0aa982
+
+@ 0 1 0 1c3c5aeb2b27f4a10f48fdc026c52d6e
++ entry .S32   부호 있는 32비트 정수, 2의 보수, `S32.Min`부터 `S32.Max`까지
+
+% 1 1 0 07db680b16894e60039e2eacd3dd1634
+
+@ 0 5 0 1d8b8ae6099df0070b4f5a4ebf051cb7
++       `S32`는 `Int` 위의 불투명 타입입니다. 비트 패턴으로 `S32(42.bits)`처럼 만들거나
++       `genericNumberLiterals` 아래에서 정수 리터럴로 만들며, `int`와 `long`은 기본 타입
++       값을 되돌려 줍니다. `+`, `-`, `*`는 스코프에 있는 `CheckOverflow` 정책을, `/`는
++       `DivisionByZero` 정책을 사용합니다. 검사하지 않는 합은 `iadd` 하나로 컴파일되고,
++       검사하는 합은 같은 명령어 뒤에 정확한 오버플로 검사가 붙은 것으로 컴파일됩니다.
+
+% 2 1 0 0d6654b22541fe08183beef22290b080
+
+% 3 1 0 12271a7523c07c071403ab3159f56522
+
+% 4 1 0 1f6b17b7d5f2c20b08abfd8aaba8560c
+
+% 1 1 0 09f71b3d5056d1a0153c1b1cce849dab
+
+% 1 1 0 13538521ec6d59a008137f6696ce2e56
+
+% 0 1 0 0b684d64159010ed170770c113b679ae
+
+% 0 1 0 00e9a8765b08969f0a32126ea6bcb66a
+
+% 0 1 0 1251b42006c1cedc0d5c13fb77ea7432
+
+% 0 1 0 075bdc600dd780281a2e556b32b6fcb1
+
+% 0 1 0 0fc204f3844aa06c0000d1329b97063e
+
+% 0 1 0 19fc2433e15ef36c0227b969756e99a2
+
+% 1 1 0 192eba82bb68a1c2000cc65058e84f8a
+
+@ 0 4 0 1fa9db4d4ca0f0de0e0a841e65ba2034
++       `S32`의 확장 메서드는 `int`, `long`, `abs`, `**`, `octal`, `hex`, `base32`,
++       `binary`, `%%`, `/-`, `%`, `bits`, `gcd`입니다. `S32`는 `F64.s32Conversion`을 통해
++       `F64`로 정확하게, 암시적으로 변환되며, `==`로 어떤 부호 있는 타입이나 부동소수점
++       타입과도 비교할 수 있습니다.
+
+@ 0 2 0 13dab10bc3e8e4e80c686d56d761357f
++       그 컴패니언의 멤버는 `internal.S32`에 선언되어 있고, 타입도 그곳에서 익스포트되며,
++       문서도 그곳에 있습니다.
+
+% 2 1 0 002f5e30de7246d41d373f46d120fd0f
+
+% 3 1 0 00f0c032af86a7fd15896832114ec55e
+
+@ 0 1 0 041e2a7cb4fe52d51e9b73c7953f0be8
++ entry .S16   부호 있는 16비트 정수, 2의 보수, `-32768`부터 `32767`까지
+
+% 1 1 0 126404f5f0ffeef11a1cd5f5975a4a1f
+
+@ 0 5 0 04e142fb51e57db816fc661b89155b0a
++       `S16`은 `Short` 위의 불투명 타입으로, 비트 패턴으로 `S16((1: Short).bits)`처럼
++       만들거나 `genericNumberLiterals` 아래에서 정수 리터럴로 만들며, 16비트 범위를
++       벗어나면 컴파일 오류입니다. `+`, `-`, `*`는 스코프에 있는 `CheckOverflow` 정책을,
++       `/`는 `DivisionByZero` 정책을 사용합니다. 각 연산은 `Int`로 계산된 다음, 정책에
++       따라 좁혀지거나 검사됩니다.
+
+@ 0 3 0 029651b176a233290ee6c9cede8fd5b7
++       `S16`의 확장 메서드는 `short`, `int`, `long`, `abs`, `**`, `octal`, `hex`,
++       `base32`, `binary`, `%%`, `/-`, `%`, `bits`, `gcd`입니다. `S16`은
++       `F64.s16Conversion`과 `F32.s16Conversion`을 통해 `F64`와 `F32`로 암시적으로
++       변환됩니다.
+
+@ 0 2 0 16f2d1eafd8dda750378510290300be8
++       그 컴패니언의 멤버는 `internal.S16`에 선언되어 있고, 타입도 그곳에서 익스포트되며,
++       문서도 그곳에 있습니다.
+
+% 2 1 0 00ed636d0c397c5b1a3c36edbb77b129
+
+@ 0 1 0 0fe1cc62d47c8bf604f1850e0f75c6fa
++ entry .S8   부호 있는 8비트 정수, 2의 보수, `-128`부터 `127`까지
+
+% 1 1 0 0f3508c9ac2136cf1373ff1de32ddfe9
+
+@ 0 5 0 0dcbea836733a57206a36c3f456f8fc2
++       `S8`은 `Byte` 위의 불투명 타입으로, 비트 패턴으로 `S8((-1: Byte).bits)`처럼
++       만들거나 `genericNumberLiterals` 아래에서 정수 리터럴로 만들며, 8비트 범위를
++       벗어나면 컴파일 오류입니다. `+`, `-`, `*`는 스코프에 있는 `CheckOverflow` 정책을,
++       `/`는 `DivisionByZero` 정책을 사용합니다. `checkedOverflow` 아래에서
++       `S8.Min*S8(-1)`은 `128`이 들어가지 않으므로 `Arithmetic.Error`를 발생시킵니다.
+
+@ 0 4 0 0b576097d15de7d51becdfb11ddcd312
++       `S8`의 확장 메서드는 `byte`, `short`, `int`, `long`, `abs`, `**`, `octal`, `hex`,
++       `base32`, `binary`, `%%`, `/-`, `%`, `bits`, `gcd`입니다. `S8`은
++       `F64.s8Conversion`과 `F32.s8Conversion`을 통해 `F64`와 `F32`로 암시적으로
++       변환됩니다.
+
+@ 0 2 0 12bf2e32d06b440a0d2effc5ff3e2bef
++       그 컴패니언의 멤버는 `internal.S8`에 선언되어 있고, 타입도 그곳에서 익스포트되며,
++       문서도 그곳에 있습니다.
+
+% 2 1 0 00397e0045977253000ed4b80b2f0044
+
+@ 0 1 0 1d52291fa2ae6ab119d39e56396724dc
++ entry .F64   64비트 IEEE 부동소수점 수, 이 타입으로 확대되는 모든 것과의 혼합 산술 지원
+
+% 1 1 0 0027fae8b374f71a0eb6e395afbb9f26
+
+@ 0 8 0 1cbae52b350f0b181bd8997f7e412c4c
++       `F64`는 `Double` 위의 불투명 타입입니다. `F64(1.5)`로 만들거나, 비트 패턴에서
++       `F64(bits: B64)`로, 부호, 지수, 가수에서, 또는 `genericNumberLiterals` 아래에서
++       리터럴로 만들며, `double`은 `Double`을 되돌려 줍니다. 그 `+`, `-`, `*`, `/`, 전위
++       `-`는 이 컴패니언의 인스턴스를 통해 해석되는 symbolism의 연산자이며, 다른 `F64`뿐
++       아니라 `Widening` 변환이 있는 모든 피연산자를 받습니다: `Double`, `Float`, `Int`,
++       `Short`, `Byte`, `U32`, `S32`, `U16`, `S16`, `U8`, `S8`. 피연산자가 변환된 다음
++       연산은 기본 타입의 연산이므로, `ratio*2`의 비용은 변환 한 번과 곱셈 한 번이며
++       아무것도 할당하지 않습니다.
+
+% 2 1 0 01d1a670df2d5c6507944a13927716fb
+
+% 3 1 0 16f126bf07b62e8a16cfa45e19ab7dca
+
+% 4 1 0 003a27bd52cbc377186b4cbcc227da84
+
+% 0 1 0 16d7fb99c41d313f0ae26d846493791a
+
+% 0 1 0 169c688196e3fff6147135a9a1d30f63
+
+% 0 1 0 08d6553ff63867d9129a2932543bff07
+
+% 0 1 0 0683e94f355a27531eb102cdba980eff
+
+% 0 1 0 070402f7f100b18109e733c10de535ec
+
+% 0 1 0 07aa442d8610efc70ac48cdec4746025
+
+% 0 1 0 00e381f020707cd414b62f67edc93990
+
+% 1 1 0 040197025299b9621a0dba3c02d49d8d
+
+@ 0 9 0 1aa32f3383885e7d184ca95906244c47
++       `Long`, `S64`, `U64`는 변환이 정확하지 않으므로 확대 변환이 없으며, 이 타입들의
++       값은 명시적으로 변환합니다. `F64`의 확장 메서드는 `double`, `**`(확대되는 아무
++       피연산자와의 거듭제곱), `mantissa`(`B64`로서의 하위 52비트), `exponent`(`B16`으로),
++       `abs`, `sqrt`, `cbrt`, `ceiling`, `floor`, `increment`와 `successor`(위쪽으로 다음에
++       표현 가능한 값), `decrement`와 `predecessor`, `round`(`Long`으로), `scalb`, `signum`,
++       `ulp`, `bits`와 `rawBits`(`NaN`을 정규화한 IEEE 패턴과 정규화하지 않은 패턴), 그리고
++       검사 `finite`, `infinite`, `nan`입니다. 삼각 함수와 로그 함수 `sin`, `cos`, `exp`,
++       `ln` 등은 `F64`에 대한 평범한 함수입니다.
+
+@ 0 2 0 0147d9e71c143bf6034ecf700073ae97
++       그 컴패니언의 멤버는 `internal.F64`에 선언되어 있고, 타입도 그곳에서 익스포트되며,
++       문서도 그곳에 있습니다.
+
+% 0 1 0 0599ddd10bd89ce10a029bbe433ce498
+
+% 0 1 0 16ff7b24085bc06412e333b37b33a0a1
+
+@ 0 1 0 1fc95932f111ab2f0ac94f61e6d9b654
++ entry .F32   32비트 IEEE 부동소수점 수, 이 타입으로 확대되는 모든 것과의 혼합 산술 지원
+
+% 1 1 0 00c60e29c4e7c6cb1c24ededcd436186
+
+@ 0 7 0 16c8a610b092e9a9017a2df20f26f04c
++       `F32`는 `Float` 위의 불투명 타입으로, `F64`의 단정밀도 짝입니다. `F32(1.5f)`로
++       만들거나, 비트 패턴에서 `F32(bits: B32)`로, 또는 부호, 지수, 가수에서 만들며,
++       `float`와 `double`은 기본 타입 값을 되돌려 줍니다. 그 `+`, `-`, `*`, `/`, 전위
++       `-`는 이 컴패니언의 인스턴스를 통해 해석되며, `Widening`을 통해 `Float`, `Short`,
++       `Byte`, `U16`, `S16`, `U8`, `S8` 피연산자를 받습니다. `Double`, `Int`, `U32`,
++       `S32`는 정확하지 않으므로 `F32`로의 확대 변환이 없습니다.
+
+% 2 1 0 1aaaa567ac91113a0dfa68136c66e37a
+
+% 3 1 0 1ba7fa403fc78c750585779fbceadf60
+
+% 0 1 0 08ca2fddbd89fa7c0233abceaf9547e2
+
+% 0 1 0 1399566348e8992300a7b7aacc6d7533
+
+% 0 1 0 03284e185a0fddd8015855a9d663e361
+
+% 1 1 0 03027ea0cefd301c1bc07e64dde5b92b
+
+@ 0 4 0 0c4e3693092340320255ee35ddb75db9
++       `F32`의 확장 메서드는 `float`, `double`, `**`, `abs`, `sqrt`, `cbrt`, `ceiling`,
++       `floor`, `exponent`(`Int`로), `increment`, `decrement`, `successor`, `predecessor`,
++       `round`, `scalb`, `signum`, `ulp`, `bits`, `rawBits`, `finite`, `infinite`,
++       `nan`입니다.
+
+@ 0 2 0 156816056eb29fda16c2ed9a1ac6d4ba
++       그 컴패니언의 멤버는 `internal.F32`에 선언되어 있고, 타입도 그곳에서 익스포트되며,
++       문서도 그곳에 있습니다.
+
+% 0 1 0 12581d6a9cc1b75c034f3a484d8e3e68
+
+@ 0 1 0 1408e2c4464101101acfe47c80869a9a
++ entry .B64   64비트 패턴: 시프트, 회전, 마스크, 비트 주소 지정은 있지만 산술은 없음
+
+% 1 1 0 08235109eb09efcf189938ea0f8f1591
+
+@ 0 5 0 0b8c3fb20b94eb320e1a97436256e5d7
++       `B64`는 비트의 집합으로 읽는 `Long` 위의 불투명 타입입니다. `+`가 없습니다. `B64`는
++       해석되기 전의 숫자 모습이며, `s64`와 `u64`는 이를 비용 없이 부호 있는 정수나 부호
++       없는 정수로 재해석하고, `F64(bits)`는 부동소수점 수로 재해석합니다. 패턴은 아무
++       정수에서나 `.bits`로(`0xf0L.bits`), `B64(long)`과 그보다 좁은 오버로드로, 또는 빅
++       엔디언 바이트 여덟 개에서 `B64(bytes, offset)`로 만듭니다.
+
+@ 0 3 0 0f5b59155652401b1aa0e99bbf4fb7ec
++       비트는 서수로 주소를 지정하며 최하위 비트가 `Prim`이므로, 인덱스가 명세 자신의 세는
++       관례와 혼동될 수 없습니다. 연속된 비트들은 `Interval`입니다:
+
+% 2 1 0 058bd5966e10a72e0bb30d797d2c2206
+
+% 3 1 0 05890b400723ed660070a822fad90977
+
+% 0 1 0 070a3dc62a8adf101368a4b90aba173d
+
+% 0 1 0 00a7670a49f3a4621d8dc1f93fee1052
+
+% 0 1 0 129118c197716ed210d9a44cea972fb0
+
+% 0 1 0 064bb3fd3c6127e912834da2cff39b15
+
+% 0 1 0 02894505526ef7a415c1ab7da2d142ae
+
+% 0 1 0 172ac9ea31da287413a65cb5c925e3b5
+
+% 1 1 0 1cd0cc03f1dd27cd0732b8c3582beea1
+
+@ 0 8 0 184831bcfda7ff27020ed0ad5261a421
++       `B64`의 확장 메서드는 `apply(interval)`(연속된 비트들을 아래로 시프트한 것),
++       `apply(bit: Int)`(0부터 세는 위치의 비트 하나), `bit`, `set`, `clear`, `flip`(각각
++       `Ordinal`이나 `Interval`로), 시프트 `<<`와 `>>`(후자는 논리 시프트이며 절대 부호
++       확장하지 않음), 회전 `<<<`와 `>>>`, `&`, `|`, `^`, 전위 `~`, `leadingZeros`,
++       `trailingZeros`, `ones`와 `zeros`(개수 세기), `reverse`, `bytes`(빅 엔디언 바이트
++       여덟 개), `hex`와 `octal`(타입의 전체 폭인 16자와 22자로 0을 채움), `binary`, 그리고
++       재해석 `s64`와 `u64`입니다. `B64`는 `==`로 다른 `B64`하고만 비교할 수 있습니다.
+
+@ 0 2 0 15735b6f01dc26b61a2f9471017f420b
++       그 컴패니언의 멤버는 `internal.B64`에 선언되어 있고, 타입도 그곳에서 익스포트되며,
++       문서도 그곳에 있습니다.
+
+% 0 1 0 0ac4cfd7295265760c5eb7b823041ab4
+
+% 0 1 0 04978c25a901bf1b1fb6fbc281e7eaba
+
+@ 0 1 0 1520032befc971930d6b51ca54ebb100
++ entry .B32   32비트 패턴: 시프트, 회전, 마스크, 비트 주소 지정은 있지만 산술은 없음
+
+% 1 1 0 1024705758d70ea214338f0d147a61a3
+
+@ 0 5 0 12355ce780f06ff31bd1ed0ae57430ff
++       `B32`는 비트의 집합으로 읽는 `Int` 위의 불투명 타입으로, 32비트에서 `B64`와 같은
++       연산을 가집니다: 구간이나 위치에 의한 `apply`, `bit`, `set`, `clear`, `flip`, `<<`,
++       `>>`, `<<<`, `>>>`, `&`, `|`, `^`, `~`, `leadingZeros`, `trailingZeros`, `ones`,
++       `zeros`, `reverse`, `bytes`(빅 엔디언 바이트 네 개), `hex`(여덟 자), `octal`(열한
++       자), `binary`, 그리고 재해석 `s32`와 `u32`.
+
+% 2 1 0 0e4b791e0f3d8fb21b7b14ea156b3354
+
+% 3 1 0 122a66a5c99537da12ae4a173a61b368
+
+% 0 1 0 0a699dc795a76808100d16e145583b97
+
+% 0 1 0 1ecac4b5d17385e019f44805a006debf
+
+% 0 1 0 11bc6561c1e4599805a7395140f3ff27
+
+% 0 1 0 1829fdced77b6f541e53083a03efad08
+
+% 0 1 0 1308306de5969d6c06b62a95437a9c47
+
+% 0 1 0 1d4fff25c9e06f3e0cd055a187877f1b
+
+% 1 1 0 0bcae47f146bf88d154cb5d4c91a1d6c
+
+@ 0 2 0 09269ddaac12d4db0f1c1c0b6e3e66f2
++       렌더링은 앞자리 0을 버리지 않고 타입의 폭까지 채우므로, 문자 수를 보면 어느 타입이
++       만들어 냈는지 알 수 있습니다.
+
+@ 0 2 0 0993978d547a8a9b0da3b29b1bd2682f
++       그 컴패니언의 멤버는 `internal.B32`에 선언되어 있고, 타입도 그곳에서 익스포트되며,
++       문서도 그곳에 있습니다.
+
+% 2 1 0 15ffdd968864f51a1d2281d77ec67eca
+
+@ 0 1 0 1dcb6e1d8b9dba6919cde8992663dd58
++ entry .B16   16비트 패턴: 시프트, 회전, 마스크, 비트 주소 지정은 있지만 산술은 없음
+
+% 1 1 0 13a6c5329e2ac2fa1e5738426aebf1f5
+
+@ 0 5 0 0d2d04ffef8375f6135d0e451cd1e572
++       `B16`은 비트의 집합으로 읽는 `Short` 위의 불투명 타입으로, 16비트에서 `B64`의
++       연산을 가지며, `bytes`는 빅 엔디언 바이트 두 개를, `hex`는 네 자를, `octal`은 여섯
++       자를 주고, 재해석 `s16`과 `u16`이 있습니다. `(0x1234: Short).bits`, `B16(short)`,
++       `B16(byte)`, `B16(bytes, offset)`으로 만들며, `Short(bits: B16)`은 이를 다시 기본
++       타입 값으로 바꿉니다.
+
+@ 0 2 0 0cabb86c8e1f802804b39646d4a13e98
++       그 컴패니언의 멤버는 `internal.B16`에 선언되어 있고, 타입도 그곳에서 익스포트되며,
++       문서도 그곳에 있습니다.
+
+% 2 1 0 16bde2d2b62c2aa11a27797e691d32e4
+
+@ 0 1 0 026734759eccfa4e1bfe6b51360063fc
++ entry .B8   8비트 패턴: 시프트, 회전, 마스크, 비트 주소 지정은 있지만 산술은 없음
+
+% 1 1 0 00ce6cfac42bfff7165f521864c8c85e
+
+@ 0 4 0 198fcbb5cffc3b6f0d21d1c4ac634d58
++       `B8`은 비트의 집합으로 읽는 `Byte` 위의 불투명 타입으로, 8비트에서 `B64`의 연산을
++       가집니다. `hex`는 두 자, `octal`은 세 자이며, `s8`과 `u8`은 바이트를 부호 있는
++       정수나 부호 없는 정수로 재해석합니다. `(0xf0.toByte).bits`나 `B8(byte)`로 만들며,
++       여덟 자리의 `bin"…"` 리터럴은 하나를 만들 재료가 되는 `Byte`를 줍니다.
+
+% 2 1 0 1d9a547cd072623f03779b6166892cc2
+
+% 3 1 0 1afb4f531dc5501803b0551ee8a516f9
+
+% 0 1 0 19bd2028a4ded58e1b8d6db21355a1f1
+
+% 0 1 0 13bd95d0bf037cd502a7b4532be43ab0
+
+% 0 1 0 01474ae8b7e175e20ed22052eabff012
+
+% 0 1 0 0047e7d5eebcca770857e77b6062919f
+
+% 1 1 0 12a00f984d5199a30b66ed6d7c24cd82
+
+@ 0 2 0 02db738e0a0af66208de43c5d7d715a5
++       그 컴패니언의 멤버는 `internal.B8`에 선언되어 있고, 타입도 그곳에서 익스포트되며,
++       문서도 그곳에 있습니다.
+
+% 2 1 0 1ceb8b3b0d795ed71339af8bd5ec3217
+
+% 0 1 0 06cdb8726de7fd9200e0fd9dde82ba88
+
+@ 0 1 0 1b713aff978c635909f7d27f9a491f08
++ entry .arithmeticOptions   오버플로, 0으로 나누기, 유리수 나눗셈 정책, 각각 이름으로 임포트하는 given
+
+% 1 1 0 15ae1f6be03125f00659611909b000ad
+
+@ 0 5 0 01e968c7a8511c361792717b3b4a4023
++       정수 타입의 산술에는 `+`, `-`, `*`를 위해 스코프에 `CheckOverflow` given이, `/`를
++       위해 `DivisionByZero` given이 필요하며, `import soundness.*`는 둘 다 들여오지
++       않습니다. 선택은 각 종류의 given을 하나씩 이름으로 임포트해서 이루어지며, 스코프에
++       정책이 없는 채로 쓴 연산자는 컴파일되지 않습니다. 두 검사는 서로 독립적이므로, 값이
++       순환해서는 안 되지만 제수는 믿을 수 있는 프로그램은 `checkedOverflow`만 임포트합니다.
+
+% 2 1 0 14fed254df79e5270b98cb570a68d733
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 1e20de3a96f23cfb091d633b531fe879
++         label 정책 없음: 연산자가 해석되지 않음
+
+% 1 1 0 1e45057bcc7fa7631afd4504800fa5ca
+
+% 2 1 0 09acc9e7017b5e8308ff3e98a4c96971
+
+% 2 1 0 1297857aa6a7a30e098eb11c931bf241
+
+% 0 1 0 15b7b7f999ec72d41570510f7f73edbb
+
+% 1 1 0 0189afa2aeb88c9d0e1347208dc11b0b
+
+@ 0 1 0 03e537e42740f67a040189b346451100
++         label 검사하지 않음: 합이 하드웨어처럼 순환함
+
+% 1 1 0 1c94f7c2affc2d43129a3c3364ea0569
+
+% 2 1 0 14f3ba61cd8312b61701541637d4c724
+
+% 0 1 0 065e74b0947a0cbe095504f19b23a40e
+
+% 2 1 0 06892ad813e2ba7405a94dfe87a17c45
+
+% 0 1 0 092c8f2a279c63fd05494b441bb6e1b0
+
+% 1 1 0 067cfd4e801316d512b757ef61f08072
+
+@ 0 1 0 185bf0d9674a37611d26149a2099f6c3
++         label 검사함: 결과 타입이 오류를 발생시킬 수 있고, `safely`가 실패를 흡수함
+
+% 1 1 0 0c27548314d0ea0b079fa576d98ac344
+
+% 2 1 0 19c6fede75e2ba040cc4aa892bcc9bb6
+
+% 3 1 0 159ac016469c713e085f2a4c2fea2a32
+
+% 5 1 0 044f252cbcf3a500038cc0529bb99a9a
+
+% 0 1 0 005192d2bed59926102422b89dff4038
+
+% 1 1 0 0abe6c0e53ba1a7708d3cba63af0095e
+
+@ 0 1 0 1219ac884b9184761af68c727ca23e4b
++         label 검사하고 처리함: 실패는 `Arithmetic.Error`이며, 기본값이 그것을 대체함
+
+% 1 1 0 0eb33e91712a1c911c28eccf57fc7420
+
+% 2 1 0 04e5cd9399684c360cdcd68ad03843ba
+
+% 3 1 0 023d03f3e9dfb3c006b0991870686538
+
+% 5 1 0 140e1b7da28de87a0130471a3b539ed5
+
+% 0 1 0 16d4fddcd9a233f21a8ac6321f18c1be
+
+% 1 1 0 032903b6556ee75e024d41e892544eec
+
+% 2 1 0 1b254f5bafb282e20dda84cf188f1bdc
+
+@ 0 7 0 16680ad1ce1329021a5cd827593257dd
++       각 정책은 싱글턴 객체이고 그 given은 객체의 싱글턴 타입으로 타입이 지정되므로, 그
++       아래에서 인라인된 연산자는 할당해야 하는 인스턴스가 아니라 인라이너가 버리는 순수
++       경로를 참조합니다. `S32`에 대한 검사하지 않는 `a + b`는 `iadd` 하나이고, 검사하는
++       경우는 같은 명령어 뒤에 오버플로 검사가 붙은 것입니다. 검사하는 given은 연산자의
++       결과 타입을 `Tactic[Arithmetic.Error]^ ?->{} result`로 바꾸는데, 이는
++       `result raises Arithmetic.Error`의 하위 타입인 순수 컨텍스트 함수이므로 `safely`,
++       `recover`, 그리고 `raises` 반환 타입이 모두 이를 받아들입니다.
+
+@ 0 4 0 004347effd32356d177c46b8b4f48fb3
++       두 유리수 given은 종류가 다릅니다. `q64RationalDivision`을 임포트하면 그 스코프에서
++       두 `Q64`에 대한 `/`가 컴패니언의 정확한 나눗셈보다 우선하여 `Double`을 내며, 그래서
++       `std`(분산을 `Double`로 나누어야 함)가 유리수 컬렉션에 대해 해석될 수 있습니다.
+
+% 1 1 0 031557a59d517a0a0f2a3848f8235d07
+
+% 2 1 0 01036437bafe25520fe5bf095f9ec7c8
+
+% 2 1 0 10405821c1b2045509f06691b14ecb74
+
+@ 0 17 0 16aeac11dfd8419319929d01bcbfa126
++   entry .uncheckedOverflow   정수 타입의 `+`, `-`, `*`가 하드웨어처럼 순환함
++       싱글턴 타입으로 지정한 `CheckOverflow.Unchecked`입니다. 각 연산자의 결과는 맨
++       타입이며, 연산은 그에 해당하는 명령어 하나로 인라인됩니다.
++   entry .checkedOverflow   정수 타입의 `+`, `-`, `*`가 결과가 들어가지 않을 때 `Arithmetic.Error`를 발생시킴
++       싱글턴 타입으로 지정한 `CheckOverflow.Checked`입니다. 각 연산자의 결과는
++       `T raises Arithmetic.Error`(사유 `Overflow`)가 되므로, `safely`, `recover`,
++       `unsafely` 안이나 스스로 오류를 발생시키는 메서드 안에서 씁니다. 탐지는 정확합니다.
++   entry .uncheckedDivision   정수 타입의 `/`가 하드웨어처럼 나누며, 제수가 0이면 예외를 던짐
++       싱글턴 타입으로 지정한 `DivisionByZero.Unchecked`입니다. 제수가 0이면 스코프에
++       묶이지 않은 `java.lang.ArithmeticException`을 던집니다.
++   entry .checkedDivision   정수 타입의 `/`가 제수가 0이면 `Arithmetic.Error`를 발생시킴
++       싱글턴 타입으로 지정한 `DivisionByZero.Checked`입니다. 결과는
++       `T raises Arithmetic.Error`(사유 `DivisionByZero`)가 됩니다.
++   entry .q64RationalDivision   이 스코프에서 두 `Q64`에 대한 `/`가 몫을 `Double`로 냄
++       어휘적으로 임포트되면 컴패니언의 `Q64.divisible`보다 우선하므로 `List[Q64]#std`가
++       해석됩니다. 임포트가 스코프를 벗어나면 정확한 나눗셈은 다시 `Q64.divisible`입니다.
++   entry .q32RationalDivision   이 스코프에서 두 `Q32`에 대한 `/`가 몫을 `Double`로 냄
+
+@ 0 1 0 16693d9f5bd07fee173123042aa62836
++ entry .CheckOverflow   고정 폭 정수의 `+`, `-`, `*`에 대한 정책: 순환하거나, 오류를 발생시키거나
+
+% 1 1 0 1b4195b95992b7c71151432498f55238
+
+@ 0 6 0 0033fef4026d67b11107fefd18d7e46f
++       `CheckOverflow`는 모든 `U*`와 `S*` 타입에 `Addable`, `Subtractable`,
++       `Multiplicable` 인스턴스를 공급하며, `#Wrap`은 각 결과를 무엇으로 만드는지입니다.
++       `.Unchecked`는 맨 타입을, `.Checked`는 `result raises Arithmetic.Error`를 만족하는
++       순수 컨텍스트 함수 `Tactic[Arithmetic.Error]^ ?->{} result`를 만듭니다. 컴패니언의
++       given들(`S32.addable`은 `overflow.addS32`)은 스코프에 있는 정책으로 전달되며, 정책은
++       `arithmeticOptions`에서 이름으로 임포트합니다.
+
+@ 0 7 0 11c525a61503359204f455f2e8e1e406
++       모든 인스턴스는 given에서 안정된 경로로 도달하는 `object`이므로, 인라이너가 이를
++       위해 도입하는 프록시는 순수 경로가 되고 인라이너는 그것을 버립니다. `a + b`는
++       하드웨어가 가진 해당 명령어 하나로 컴파일됩니다. `new`로 생성한 인스턴스는 익명이든
++       final이든 인라인 후에도 연산마다 할당으로 남습니다. 직접 만든 정책(로그를 남기는 것,
++       포화하는 것)은 이 트레이트를 확장하는 객체로, 그 24개 멤버는
++       `Arithmetic.Addition[S32, Wrap]`과 그 형제들을 확장하는 객체이며, 정책의 싱글턴
++       타입으로 된 given을 함께 둡니다.
+
+% 2 1 0 074c689f3ddb30441cb6a5d90fe19458
+
+% 3 1 0 1ac749779f41605614795309ca5cb71d
+
+% 4 1 0 162de86f8e974c291be8326ce4fd65e4
+
+% 0 1 0 14d875d08df1b6a41ab2550112334189
+
+% 0 1 0 065bafedb46c27eb194b6a0d416d1bb1
+
+% 1 1 0 1900104676380837095ef30d9e67bbdf
+
+% 2 1 0 137d17395069fb841f1575c11faea76d
+
+% 1 1 0 0c47588bf62d362413ede99e6f15b944
+
+% 2 1 0 0c700ecc4cb00d5b160a5359d2e6ebd3
+
+@ 0 10 0 11106c50d908a87618eba38c72fd9e30
++   entry .Unchecked   하드웨어처럼 순환하는 정책
++       `Wrap[result] = result`입니다. 각 연산은 기본 타입의 연산을 타입의 폭으로 좁힌
++       것입니다. `arithmeticOptions.uncheckedOverflow`가 이 객체입니다.
++   entry .Checked   결과가 들어가지 않을 때 `Arithmetic.Error`를 발생시키는 정책
++       `Wrap[result] = Tactic[Arithmetic.Error]^ ?->{} result`입니다. 부호 있는 합은 두
++       피연산자가 모두 합에 없는 부호를 가질 때, 부호 없는 합은 어느 한 피연산자보다 작게
++       나올 때, 곱은 상위 워드가 하위 워드의 부호 확장이 아닐 때, 또는 더 좁은 폭에서는
++       더 넓은 타입으로 계산한 곱이 범위를 벗어날 때 오버플로합니다.
++       `arithmeticOptions.checkedOverflow`가 이 객체입니다.
++   entry #Wrap   정책이 결과를 무엇으로 만드는지: 맨 타입, 또는 오류를 발생시킬 수 있는 타입
+
+% 0 1 0 0bc0aff6c66e1f3b0df8a8f6d8ccbaf0
+
+% 0 1 0 1362171921760f8806706899a73a275e
+
+% 0 1 0 07324a9655b498d61591cf9faa827c76
+
+% 0 1 0 0ed3b1b8b0bc89230e098f4278efe8e4
+
+% 0 1 0 05d78f57035e69ce1f6cf9cadc42811e
+
+% 0 1 0 0d78f6795e665a1b17e4b96daaafed8c
+
+% 0 1 0 0b1744355d2fcf921a8717e9d259ffcf
+
+% 0 1 0 1e790e94707e963103d58078a3753cc7
+
+% 0 1 0 07fa7c3b6f2fa869048ad6b3250e7c31
+
+% 0 1 0 1497f7821ec9285d12e2a247d5de8fd8
+
+% 0 1 0 02deda055fbaa80c18ec51b3740a1510
+
+% 0 1 0 0f7c554c0f54280007441d4824da28b8
+
+% 0 1 0 0cb80f83d88d379b112b24fc8d0d8860
+
+% 0 1 0 19558aca8826b78f1f82f0913ddd9c07
+
+% 0 1 0 00e8aecb264b104f075cbf09f6a2435d
+
+% 0 1 0 078d553e3066c26807546e379461e00f
+
+% 0 1 0 18bb135e4acf241405f9b265b23d914f
+
+% 0 1 0 174cf2d61db9acce15e906faa16a6c62
+
+% 0 1 0 06581315a1dc94411ec13c2ddc48773c
+
+% 0 1 0 04e9f28d74c71cfb0eb090c2cb755250
+
+% 0 1 0 0e001c83cc9a09e60cc7a0542cb92b48
+
+% 0 1 0 0c91fbfb9f8492a01cb6f4e91be6065b
+
+% 0 1 0 0f45cb367fa8f6fc09f5de3e00584df4
+
+% 0 1 0 1c7daa0eba9f20e61af4e39afe671d21
+
+@ 0 1 0 1bf068666ecc4af403650305ff42b1e4
++ entry .DivisionByZero   고정 폭 정수의 `/`에 대한 정책: 0이면 예외를 던지거나, 오류를 발생시키거나
+
+% 1 1 0 01b653dd62c5269d0fbd9348e7e190da
+
+@ 0 6 0 0a06d90ac14654c81f9082d528502115
++       나눗셈을 위한 `CheckOverflow`의 짝입니다. `DivisionByZero`는 모든 `U*`와 `S*`
++       타입에 `Divisible` 인스턴스를 공급하며, `#Wrap`은 몫을 무엇으로 만드는지입니다.
++       컴패니언의 given들(`U64.divisible`은 `division.divideU64`)은 스코프에 있는 정책으로
++       전달되며, 정책은 `arithmeticOptions.uncheckedDivision` 또는 `checkedDivision`으로
++       이름으로 임포트합니다. 부호 없는 타입은 어느 정책에서든 부호 없이 나누고, 부호 있는
++       타입은 하드웨어처럼 0 쪽으로 절삭합니다. `/-`는 바닥 나눗셈입니다.
+
+% 2 1 0 1abb283c87d03938021583b21812e06c
+
+% 3 1 0 1a8143a35c5c33340bdcdff6a41eafa7
+
+% 1 1 0 0238da460ba4709c1520f057cf6a17ba
+
+% 0 1 0 0ffb79b719b77abe00bc197de4646f2d
+
+% 0 1 0 15ef34d31d8ce5a407e72a201fbc85d2
+
+% 1 1 0 16f0158273446bae1cb84a475c64abd7
+
+% 2 1 0 1f9ea05eed6e19ca0d77f91a820bc7fa
+
+% 1 1 0 06f5a864a7c434081192ea822f3fafc9
+
+@ 0 10 0 1875b3d88f0997a417fd65ed65175fb2
++   entry .Unchecked   하드웨어처럼 나누므로, 제수가 0이면 `ArithmeticException`을 던짐
++       `Wrap[result] = result`입니다. `arithmeticOptions.uncheckedDivision`이 이
++       객체입니다.
++   entry .Checked   제수가 0이면 `Arithmetic.Error`를 발생시킴
++       사유 `DivisionByZero`와 함께 `Wrap[result] = Tactic[Arithmetic.Error]^ ?->{} result`입니다.
++       `arithmeticOptions.checkedDivision`이 이 객체입니다.
++   entry #Wrap   정책이 몫을 무엇으로 만드는지: 맨 타입, 또는 오류를 발생시킬 수 있는 타입
++   entry #divideU64   `U64 is Divisible by U64 to Wrap[U64]`, 부호 없음
++   entry #divideS64   `S64 is Divisible by S64 to Wrap[S64]`, 절삭
++   entry #divideU32   `U32 is Divisible by U32 to Wrap[U32]`, 부호 없음
++   entry #divideS32   `S32 is Divisible by S32 to Wrap[S32]`, 절삭
+
+% 0 1 0 0ab84b36d2094c820871c817282df6e2
+
+% 0 1 0 0befb2c38ce020fc112abfb17075a007
+
+% 0 1 0 11a372979eec17f811426c1ecd4213eb
+
+% 0 1 0 00a6e1aeb77ff4d1194bc23c5fabadbd
+
+@ 0 1 0 1dddf096e43e9f24059f44cad85804de
++ entry .Arithmetic   산술 연산의 실패, 그리고 정책 인스턴스들의 형태
+
+% 1 1 0 143670cbc51d7f0a07f2dc455bb335a2
+
+@ 0 7 0 09f96a099633c3640fc9975c0164279f
++       `Arithmetic.Error`는 연산에 표현 가능한 결과가 없을 때 발생합니다:
++       `arithmeticOptions.checkedDivision` 아래에서 0으로 나누기, `checkedOverflow`
++       아래에서 오버플로, 또는 `divide`로 `Decimal`을 0으로 나누기. 둘은 하나의 개념이므로
++       두 타입이 아니라 두 `Reason`을 가진 하나의 오류 타입이며, 이를 탐지하는 검사들은
++       여전히 독립적인 임포트입니다. 네 트레이트 `Addition`, `Subtraction`,
++       `Multiplication`, `Division`은 `CheckOverflow`나 `DivisionByZero` 정책의 인스턴스가
++       취하는 형태로, 숫자와 같은 숫자 타입 사이의 연산이 정책이 감싸는 결과를 냅니다.
+
+% 2 1 0 0f0160ae8399e35516dd53493df7f70c
+
+% 3 1 0 1004f607547412761b899d5b7d1e78c1
+
+% 4 1 0 010f8c302e55c743001517cbc4a159f8
+
+% 0 1 0 1a7dcfada89e1abd14742255b1bef207
+
+% 1 1 0 02ce85aa0339fa1c1ba41d7cd86b5a9f
+
+% 1 1 0 1e690e7918be13c8001cb057b47d29c3
+
+% 2 1 0 040aaaa1c397bb7d160d3e7e5eb65041
+
+@ 0 1 0 0c4e55c230d4f6911a074f786c460a5d
++   entry .Error   연산에 표현 가능한 결과가 없을 때 발생: 0인 제수 또는 오버플로
+
+% 1 1 0 0d13184e43c2389d05c1267e5fa756f2
+
+@ 0 17 0 1585edd90b0a068514b572ebeb8e6c32
++         오류 `↯/s.27.15`, _the arithmetic operation could not be completed because `reason`_로,
++         사유는 `Reason.DivisionByZero`(_the divisor was zero_) 또는 `Reason.Overflow`
++         (_the result exceeded the range of its type_)이며, 사유의 번호(1 또는 2)가 오류의
++         세부 번호입니다. 검사하는 정책들이 `Tactic[Arithmetic.Error]`를 통해 발생시키며,
++         이는 `safely`, `recover`, `unsafely` 또는 `raises` 시그니처가 공급합니다.
++     entry .Reason   연산이 실패한 이유: `DivisionByZero` 또는 `Overflow`
++         `number`(`DivisionByZero`는 1, `Overflow`는 2)와, 각각을 그 메시지로 렌더링하는
++         `communicable` given을 가진 열거형입니다.
++     entry .communicable   `Reason`을 그 메시지로 렌더링함
++     entry #reason   두 실패 중 어느 것이 일어났는지
++   entry .Addition   정책의 `+` 인스턴스의 형태: `number is Addable by number to wrap[number]`
++       `Self`, `Operand`, `Result`를 고정하고 `add`는 정책의 객체에 맡기는 트레이트입니다.
++       `F64.Addition`과 `CheckOverflow.Unchecked.addS32`가 그 인스턴스입니다.
++   entry .Subtraction   정책의 `-` 인스턴스의 형태: `number is Subtractable by number to wrap[number]`
++   entry .Multiplication   정책의 `*` 인스턴스의 형태: `number is Multiplicable by number to wrap[number]`
++   entry .Division   정책의 `/` 인스턴스의 형태: `number is Divisible by number to wrap[number]`
+
+@ 0 1 0 1bce4239c166644b0e1759df79e43aac
++ entry .Commensurable   `<`, `<=`, `>`, `>=` 뒤에 있는 컴파일 타임 비교 타입클래스
+
+% 1 1 0 0d30d516715bb9181f4ae54f56dddcdc
+
+@ 0 7 0 022268bfd300eeb91f2b4d8d8dc0ff6c
++       `left is Commensurable against right`는 `left`를 `right`와 어떻게 비교하는지를
++       인라인 메서드 하나 `#compare`로 말하며, 그 `strict`와 `greaterThan` 플래그는 인라인
++       상수이므로 네 연산자 각각은 컴파일 타임에 자신이 뜻하는 기본 타입 비교 하나로
++       환원됩니다. 연산자 `<`, `<=`, `>`, `>=`는 그런 인스턴스가 스코프에 있는 모든 값에
++       대한 확장 메서드입니다. `Orderable`은 타입을 자기 자신과 비교하는 특수한 경우로,
++       `min`과 `max`, 그리고 컬렉션 축약 `minimum`과 `maximum`에 필요합니다.
+
+@ 0 4 0 16181862478cf38504c1890ac92b675c
++       비교는 수학에서처럼 연쇄됩니다. `1.2 < x < 1.4`는 `(1.2 < x) < 1.4`, 즉 `Boolean`을
++       `Double`과 비교하는 것으로 파싱되고, 이는 `.numeric` given이 처리합니다. 매크로가
++       `Boolean` 표현식에서 왼쪽 비교를 다시 읽어 내어 전체를 단일 범위 검사
++       `1.2 < x && x < 1.4`로 재작성합니다.
+
+% 2 1 0 1e7e5323bed22e970dd5799c88e0d643
+
+% 3 1 0 0a74b503922a731c02c3ca7ef691c581
+
+% 0 1 0 18324ade38fdca4c14d77360d5e9e199
+
+% 0 1 0 1e3aac79b0560bf81ecdd3ba6e04fb3d
+
+% 0 1 0 1d583f575cc6acfc080cad43f16b0ffe
+
+% 1 1 0 19de746b01c54a7004d7f9721a33fe34
+
+@ 0 5 0 0edddebd099f1d6d19f1abd91f19b9cf
++       연쇄는 왼쪽의 경계로 시작해야 합니다. `1.4 > x > 1.2`는 오류 `↯/s.27.16`,
++       _this cannot be written as a range expression_입니다. 이 라이브러리의 모든 숫자 타입은
++       컴패니언에 `Orderable`을 가지며, `F64`는 추가로 `Int`와 `Double`과도 비교되고,
++       symbolism의 `Comparable`을 가진 모든 타입(또는 `Comparable`의 다리를 통해 표준
++       라이브러리 `Ordering`을 가진 타입)은 `.orderable`을 통해 `Orderable`입니다.
+
+% 0 1 0 1bb15d1e1b5fb0c71556a10c68bcffa0
+
+% 0 1 0 0fe7fde55d9d79da16eb2f94b33afa87
+
+% 0 1 0 00979ee19cd915f81a63b0aeb71ee5ba
+
+@ 0 5 0 1d660d6be80c06531e4766356dc458ae
++   entry .numeric   `(a < x) < b`: 기본 타입에 대한 연쇄 비교, 범위 검사 하나로 재작성됨
++       `Boolean is Commensurable against Int | Long | Double | Float | Char | Byte | Short`입니다.
++       그 `compare`는 `Boolean`에서 같은 기본 타입의 비교를 찾아보는 매크로이며, 표현식이
++       그런 비교가 아니면 오류 `↯/s.27.16`으로 중단합니다.
++   entry .memory   `Memory is Orderable`: 메모리 크기는 바이트 수로 비교됨
+
+% 0 1 0 0c6fa32e7bad15e402cb6ea26c32ce75
+
+@ 0 7 0 10b4625a0d929b0e08b1a588b5f3a5d8
++   entry .orderable   모든 `Comparable` 타입은 `Orderable`이므로, `<`와 `max`가 그 위에서 동작함
++       `[value: Comparable] => value is Orderable`입니다. 런타임 삼원 비교 `compare`가
++       네 개의 컴파일 타임 연산자를 부여합니다. 순서가 아직 표준 라이브러리 `Ordering`인
++       타입은 `Comparable` 자신의 낮은 우선순위 다리를 통해 여기에 도달하므로, 인스턴스
++       하나가 둘 다 다룹니다.
++   entry #compare   `compare(left, right, strict, greaterThan)`: 네 연산자가 환원되는 단 하나의 비교
++       `strict`는 `<`와 `<=`를 구별하고, `greaterThan`은 `>` 계열과 `<` 계열을 구별합니다.
++       둘 다 인라인이므로 구현은 컴파일 타임에 이를 기준으로 분기합니다.
+
+@ 0 1 0 0bd6197dfb512d4c0b1c960d54046f65
++ entry .Orderable   자기 자신과 비교되는 타입: `Contrast = Self`인 `Commensurable`
+
+% 1 1 0 1496a9db2feb95d20ea07f5de62b1bb9
+
+@ 0 4 0 10e616c8a4c6b49d1a0d1c4fa47d6eaf
++       `Orderable`은 모든 숫자 타입이 컴패니언에 두는 인스턴스(`S32.orderable`,
++       `Q64.orderable`, `Decimal.orderable`, `F64.orderable`)이며, `min`, `max`,
++       `minimum`, `maximum`, `median`, `Checkable.commensurable`이 요구하는 것입니다.
++       순서가 다른 타입의 순서의 함수인 타입은 `#contramap`으로 하나를 얻습니다:
+
+% 2 1 0 015343c38549de9b132debbb2c26f255
+
+% 3 1 0 0a68b2add9bc000b18bc5f3b4c6d6f64
+
+% 0 1 0 0a4d74c49ca30e9a09fa549eddb9e89f
+
+% 0 1 0 07abc21c17c93ab812192bad302b437f
+
+% 0 1 0 13459642b920470e1d7a69a140e47abb
+
+% 1 1 0 1547fffd39294e2c0f80212b6de1fc09
+
+% 0 1 0 1b6aef6b00bc52481a2a793d45865143
+
+@ 0 3 0 0dd67134b34793e51da44b985beb7f7b
++   entry #Contrast   비교 대상 타입: 타입 자신
++   entry #contramap   다른 타입을 이 타입으로 매핑하여 얻는, 그 타입의 `Orderable`
++       `orderable.contramap(f)`는 두 값을 각각의 `f`를 비교하여 비교합니다.
+
+@ 0 1 0 14f0a46de10c4ae21c50c72d58ca7151
++ entry .Rational   텍스트가 유리수가 아닐 때 발생하는 오류
+
+% 1 1 0 1a48cd6c4a26130214b033c6b8d0a162
+
+@ 0 2 0 0d4aa2736e400f92160ab4fb9a1a37f8
++       `Q64.parse`와 `Q32.parse`는 정수도, 분수 `numerator/denominator`도, `NaR`도 아닌
++       텍스트에 대해 `Rational.Error`를 발생시킵니다.
+
+% 1 1 0 0023048d103c141f0c2e3c0dcb41dc9a
+
+@ 0 1 0 1d549f3a365d7ebb168def68ce57c798
++   entry .Error   오류 `↯/s.27.11`: _`text` is not a representable rational number_
+
+% 1 1 0 1e3806e208ae5d3c0ff6eab18c5bf43a
+
+@ 0 2 0 1ba253109efd61320be2f7608f6f1b60
++         `Tactic[Rational.Error]`를 통해 `Q64.parse(text)`와 `Q32.parse(text)`가
++         발생시킵니다.
++     entry #text   파싱할 수 없었던 텍스트
+
+@ 0 1 0 045cb4b16bf3c4dc17d5294c605c4139
++ entry .Decimal   임의 정밀도 십진수: 부호, 크기, 스케일, 정확하고 정규적임
+
+% 1 1 0 0184e8bdaeeb7f4e06830d242307efc6
+
+@ 0 6 0 0a0428052c6268d81309a57bbe204559
++       `Decimal`은 부호, 임의 크기의 절댓값, 십진 스케일로 이루어지므로, 금액 합계, 문서에서
++       읽은 좌표, 또는 크기에 대해 아무것도 약속하지 않은 어떤 수치든 정확하게 담습니다.
++       JVM의 `BigDecimal`을 감싼 것이 아니라 순수 Scala이므로 모든 플랫폼에서 동작하며,
++       그 어느 부분도 네이티브 64비트 산술을 필요로 하지 않습니다. 크기는 기수 10⁹의
++       자리(limb)들로 보관되므로 모든 중간 곱이 `Long`에 들어갑니다.
+
+% 2 1 0 12277d39866035680a35172746221c7e
+
+% 3 1 0 1796f92906150e5402275dae630c1eab
+
+% 4 1 0 1d8a6937d009648a0047a1aa50f45320
+
+% 0 1 0 12a618ab3fc8ab800817fdfca2fcb19c
+
+% 0 1 0 0e71121de4c184a402e29571779563e4
+
+% 0 1 0 086abf9d6282bee80f03746d17641072
+
+% 0 1 0 157008aca365654d0d062aec18d66524
+
+% 0 1 0 00fb7939126f15ee1a1ea8858381ac6a
+
+% 0 1 0 10e743c138cdef21048b15ba0411f5d1
+
+% 0 1 0 01e9adbbc8c54d5912f2d8b7ed0e1a64
+
+% 1 1 0 0a892471cde17bb30fbe75957ed2cf10
+
+@ 0 9 0 17adf3f69545cc001943300f3bfeadab
++       모든 값은 정규형입니다. 끝의 0은 값을 만들 때 스케일로 흡수되고 0의 표현은 하나뿐이므로,
++       수치상 같은 두 십진수는 같은 값이며, `BigDecimal`에서 `equals`와 `compareTo`가 서로
++       어긋나는 것에 해당하는 문제가 없습니다. `+`, `-`, `*`, 전위 `-`는 이 컴패니언의
++       given을 통한 symbolism의 연산자이며, 정확하고 정책이 필요 없습니다. 나눗셈은 언제나
++       정확할 수는 없으므로 `/`가 아닙니다. `.divide`는 결과의 스케일과 `Rounding`을 받고,
++       제수가 0이면 `Arithmetic.Error`를 발생시킵니다. 8분의 1을 소수점 둘째 자리까지
++       나타내면 동점입니다. `HalfUp`은 위로, `HalfEven`은 짝수 자리로 보내며, 열 자리이면
++       반올림이 필요 없고, 끝의 0은 결코 남지 않습니다:
+
+% 2 1 0 0962298c2ffafbf40309b282eb3cccdb
+
+% 0 1 0 116130dfd63928ac09e2bfec1af21bdc
+
+% 1 1 0 14b5d9385ff1ad911cc2c70a0cc784de
+
+% 2 1 0 0884fdb13354e6231d0882c6b796674b
+
+% 3 1 0 0268e9b8a8be8f84090bac9e109ec249
+
+% 0 1 0 0b20c6da2855604708f581dc242d3a64
+
+% 0 1 0 186774a156de1a291d344c60e9a17bdf
+
+% 1 1 0 0c917a572eb0344e0e278e1930f69c4e
+
+% 2 1 0 087310f06d8b82b51726e7d8cb983e8f
+
+% 3 1 0 10c006dce95eb39c05ee5e04fcafefda
+
+% 0 1 0 09d073204a7da1e6023a1c96dc2ecf55
+
+% 0 1 0 13dc356a730fb29a1e759ba71583ed66
+
+% 1 1 0 1e1650542ff295300f481e80fad583b4
+
+% 2 1 0 00d7ba58801b9b9b0b29c417b96ab8b8
+
+% 3 1 0 1d493526912d708f075cf66775fe9c6a
+
+% 0 1 0 0c88f678df2bc2851663c00576dd5c0c
+
+@ 0 1 0 0ff5871666839ed611e3c6486123fbc9
++       alternative 열 자리
+
+% 1 1 0 1dc4e5ed1f29b12f1dbde21fd601fda1
+
+% 2 1 0 1cfe2e37036a048d08ecc2ab777658a0
+
+% 3 1 0 065dd866f28393e708811ec540d53bfa
+
+% 0 1 0 1d8e19a5f1b674de064230eba2edbcdf
+
+% 1 1 0 18ab9a5bf6822e8d18fb8e4cb82ca508
+
+% 2 1 0 073fccab8e414b9e0e21f58f9bd3c9e3
+
+@ 0 4 0 0c9dc4b9ca3319aa06d757198b112e8c
++       반올림 모드는 `java.math.RoundingMode`의 것과 일치하며, `text`는
++       `BigDecimal#stripTrailingZeros.toPlainString`처럼 지수 없는 평범한 표기로
++       렌더링합니다. `Decimal`은 `Orderable`이고, `Textualizable`을 통해 렌더링되며, 순수
++       값이므로 십진수 컬렉션은 추가로 아무것도 박싱하지 않습니다.
+
+@ 0 2 0 0b6a69591bddf859109266cc6c1bfd97
++       그 컴패니언의 멤버는 `decimalInternal.Decimal`에 선언되어 있고, 타입도 그곳에서
++       익스포트되며, 문서도 그곳에 있습니다.
+
+% 1 1 0 0329ef8fc551b2ce1ada1ef5470fba98
+
+% 1 1 0 1e0e58d76732d622180e83b451bd9102
+
+@ 0 1 0 01d149ff4f2ea9f7016a2ecbc9b5e36d
++ entry .decimalInternal   `Decimal`의 불투명 스코프
+
+% 1 1 0 0dd96ff2a6176f56014ec580ccd4e959
+
+% 2 1 0 040b03a7657a49441e46732de66ab4da
+
+@ 0 5 0 02f94410f46a42340c9bde89c373476b
++       직접 사용하는 용도가 아닙니다. 이 객체는 `Decimal`의 표현(동결된
++       `Array[Int]^{}`: 부호, 스케일, 그다음 기수 10⁹의 자리들)을 패키지의 나머지
++       부분에서도 숨겨, 바깥 모든 곳에서 컴패니언 스코프의 given 해석이 온전하도록 하기
++       위해 존재합니다. 타입과 그 컴패니언은 `hypotenuse`로 `Decimal`로서 익스포트됩니다.
++   entry .Decimal   임의 정밀도 십진수, `hypotenuse.Decimal` 참조
+
+% 1 1 0 1fd5b2de866864ee1af6ce58806eef0a
+
+@ 0 45 0 13dde1cb4e002507182168613ec8483a
++         불투명 타입 `Decimal`의 컴패니언으로, 타입과 함께 `hypotenuse` 패키지로
++         익스포트됩니다.
++     entry .Zero   0의 유일한 표현
++     entry .Rounding   몫을 스케일에 맞게 반올림하는 방식: `Up`, `Down`, `Ceiling`, `Floor`, `HalfUp`, `HalfDown`, `HalfEven`
++         `Up`은 0에서 멀어지는 쪽으로, `Down`은 0 쪽으로, `Ceiling`은 양의 무한대 쪽으로,
++         `Floor`는 음의 무한대 쪽으로 반올림합니다. 세 가지 `Half` 모드는 가장 가까운
++         쪽으로 반올림하되, 동점이면 각각 0에서 멀어지는 쪽, 0 쪽, 짝수인 이웃으로
++         보냅니다. 각각 이름이 같은 `java.math.RoundingMode`와 일치합니다.
++     entry .apply   `Int`, `Long`, 스케일되지 않은 `Long`과 스케일, 또는 `Double`에서 만든 `Decimal`
++         `Decimal(unscaled, scale)`은 `unscaled × 10⁻ˢᶜᵃˡᵉ`이므로 `Decimal(-1234567, 4)`는
++         `-123.4567`이고 `Decimal(42, -3)`은 `42000`입니다. `Decimal(double)`은 유한한
++         `Double`을 그 값으로 되돌아오는 가장 짧은 십진 표현을 통해 변환하므로,
++         `Decimal(0.1)`은 `java.math.BigDecimal`의 `Double` 생성자가 주는 55자리 이진
++         전개가 아니라 정확히 `0.1`입니다. `NaN`이나 무한대에 대해서는 `Decimal.Error`를
++         발생시킵니다.
++     entry .parse   `-12.34e+2` 같은 텍스트에서 만든 `Decimal`, 또는 `Decimal.Error`
++         문법은 선택적 부호, 선택적 소수점이 있는 숫자(소수점의 적어도 한쪽에 숫자가 있음),
++         그리고 자체 부호를 가진 선택적 지수입니다. 그 밖의 것(`1.2.3`, 빈 문자열, 지수만
++         있는 것)은 `Decimal.Error`를 발생시킵니다.
++     entry .comparison   부호 있는 삼원 비교: `-1`, `0` 또는 `1`
++         먼저 부호로, 그다음 소수점 앞 자릿수로 결정하며, 이것들이 일치할 때만 크기를
++         정렬하므로 극단적인 스케일 차이가 결코 전개되지 않습니다.
++     entry .orderable   십진수에 대한 `<`, `<=`, `>`, `>=`, `min`, `max`, `Decimal.comparison`에 따름
++     entry .fromDigits   `genericNumberLiterals` 아래에서 숫자 리터럴로 만든 `Decimal`
++         `val price: Decimal = 12.99`. 리터럴의 숫자는 컴파일러가 검증하므로, 이에 대한
++         파싱은 실패할 수 없습니다.
++     entry .negation   부호를 뒤집은 값, 0은 변하지 않음
++     entry .sum   두 십진수의 정확한 합, 더 큰 스케일에 맞춤
++     entry .product   두 십진수의 정확한 곱, 스케일을 더함
++     entry .addable   `Decimal + Decimal`, 정확함
++     entry .subtractable   `Decimal - Decimal`, 정확함
++     entry .multiplicable   `Decimal * Decimal`, 정확함
++     entry .negatable   `Decimal`에 대한 전위 `-`
++     entry .textualizable   `.text`처럼 십진수를 평범한 표기로 렌더링함
++     entry .signum   `Decimal`에 대한 확장: `-1`, `0` 또는 `1`
++     entry .scale   `Decimal`에 대한 확장: 크기를 나누는 10의 거듭제곱
++         정규형이 끝의 0을 흡수하므로, 끝에 0이 있는 값에서는 음수입니다:
++         `Decimal(42000).scale`은 `-3`입니다.
++     entry .abs   `Decimal`에 대한 확장: 절댓값
++     entry .divide   `Decimal`에 대한 확장: 지정한 스케일과 반올림에 따른 몫
++         `left.divide(right, scale, rounding)`은 기수 10⁹에서 Knuth의 알고리즘 D로 몫을
++         소수점 아래 `scale` 자리까지 계산하고, 나머지를 `Rounding`이 말하는 대로
++         반올림합니다. 제수가 0이면 `Tactic[Arithmetic.Error]`를 통해
++         `Arithmetic.Error`(사유 `DivisionByZero`)를 발생시킵니다. 결과는 정규형이므로,
++         `scale`보다 적은 자리가 필요한 몫은 더 적은 자리를 가집니다.
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 0 1 0 0a9c20ea134f3fa702331949e4fc1ca4
+
+% 0 1 0 007d86684f8769fe09636d5f556d8a87
+
+% 0 1 0 12b36630ba4606cc1e0225eb20246c2a
+
+% 0 1 0 1a973841f2b80cb516aca1b50e9a7595
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 6 0 09700a4050669ccc02c526cf09b0c025
++     entry .text   `Decimal`에 대한 확장: 지수도 끝의 0도 없는 평범한 십진 표기
++         `Decimal(7, 5).text`는 `0.00007`이고 `Decimal(1100, 2).text`는 `11`이며, 이
++         텍스트를 파싱하면 같은 값으로 돌아옵니다.
++     entry .double   `Decimal`에 대한 확장: 올바르게 반올림된 가장 가까운 `Double`
++     entry .whole   `Decimal`에 대한 확장: 값이 정수인지 여부
++     entry .Error   오류 `↯/s.27.10`: _`text` is not a representable decimal number_
+
+% 1 1 0 1d0038d69569ce75162c86c1c33d01f5
+
+@ 0 3 0 1de534a5ddf7c3c40bcf87ebcac2c52a
++           `Tactic[Decimal.Error]`를 통해, 문법을 벗어난 텍스트에 대해 `Decimal.parse`가,
++           `NaN`이나 무한대인 `Double`에 대해 `Decimal(double)`이 발생시킵니다.
++       entry #text   거부된 텍스트, 또는 `Double`의 렌더링
+
+@ 0 1 0 1ce735205f5b8eda1f33359f06180e4c
++ entry .Q64   `Long` 하나에 담긴 정확한 유리수: 정규형이며, 나눗셈에 대해 전체적이고, 정의되지 않은 값은 `NaR`
+
+% 1 1 0 1b8612150522d4e61814c8d0647bc4a7
+
+@ 0 7 0 09fd8acc12e5343202dfa39112953620
++       `Q64`는 기계어 워드 하나에 담긴 유리수이므로, 그 컬렉션은 기본 타입 `long[]`이고
++       그 산술은 아무것도 할당하지 않습니다. 크기는 값의 연분수를 Elias 감마 부호로 나타낸
++       것이며, 이 방식은 각 유리수에 이미 기약 분수인 인코딩을 정확히 하나씩 줍니다. 비트가
++       같으면 값이 같고, gcd 정규화는 어디에도 없습니다. 부호는 최상위 비트이며, 부호가
++       설정된 모두 0인 크기는 `NaR`("not a rational", 유리수가 아님)로, 0으로 나눈 결과이며
++       `Double.NaN`처럼 산술을 통해 전파되고 순서 없음으로 비교됩니다.
+
+% 2 1 0 0aa5d967ce205c8c02ce16d8c3d2dcdf
+
+% 3 1 0 1789c5c900da6f861434a7611d9a475b
+
+% 4 1 0 10bbd5c61c685829094d393b7992af67
+
+% 0 1 0 06cb8ba8bdcbbeb107ff22085f154492
+
+% 0 1 0 0ea907518411489b0bcd94b16fb0b677
+
+% 0 1 0 1c9008599f0f1e5d05fd73c970d25767
+
+% 0 1 0 17002a92750417c4125ae3fc277316d6
+
+% 0 1 0 003f2af69b97e9061da786eee7862345
+
+% 0 1 0 14624c233c51807d1cb9042d76490764
+
+% 0 1 0 029dd97150f898fe06824c825cc2bde9
+
+% 0 1 0 0aa69a5add03dcde0c05edc668261ce8
+
+% 0 1 0 09cb4cd54c77746d0ff8f20d1602029d
+
+% 0 1 0 1dc2d8504a226f3d0c9c92320a2b386f
+
+% 1 1 0 0965f8ab9d0f988110d9a8097eaedfe9
+
+@ 0 6 0 09ac83b569a68024006357ec4ea7dbe3
++       정수는 `2³¹−2`(`Q64.Max`)까지, 단위 분수는 `1/(2³¹−1)`까지 표현되며, 분자와 분모가
++       모두 `2²⁴` 이하인 모든 유리수는 정확하게 표현할 수 있습니다. 정확한 결과가 62비트의
++       페이로드보다 많은 비트를 필요로 하면, 인코더는 연분수에서 들어가는 가장 긴 접두부를
++       유지하므로, 결과는 정확한 값의 근사분수 또는 중간 근사분수가 됩니다. 즉 순환이나
++       예외가 아니라, 분모가 그보다 크지 않은 유리수 가운데 최선의 근사입니다.
++       `Q64(Long.MaxValue)`는 `Q64.Max`로 포화합니다.
+
+@ 0 7 0 01ea50821ad2fd4d1a5ffa72f5ae2d42
++       `+`, `-`, `*`, `/`, 전위 `-`, `sqrt`는 이 컴패니언의 인라인 given을 통한 symbolism의
++       연산자이며, 임포트할 정책이 없습니다. `*`와 `/`는 `Int`, `Long`, `Double`
++       피연산자도 받습니다. 통계 축약 `mean`, `median`, `variance`는 유리수에 대해
++       정확하며, `std`는 `/`가 `Double`을 내게 하는
++       `import arithmeticOptions.q64RationalDivision` 아래에서 해석됩니다. 확장 메서드는
++       `numerator`, `denominator`, `signum`, `nar`, `abs`, `whole`, `reciprocal`, `floor`,
++       `ceiling`, `round`, `double`, `text`, `q32`입니다.
+
+@ 0 2 0 0141c0be7761a9980188b76fffcfcc38
++       그 컴패니언의 멤버는 `rationalInternal.Q64`에 선언되어 있고, 타입도 그곳에서
++       익스포트되며, 문서도 그곳에 있습니다.
+
+% 0 1 0 1f63c4403ac9b54603854ecf1bd90fcb
+
+% 0 1 0 0fe7fde55d9d79fa16eb2f94b33afaa7
+
+% 0 1 0 02796616cbf494c11462d00ea587a853
+
+% 1 1 0 016bab2feb536d6715cb93f52868a3bc
+
+@ 0 1 0 15b2121d760cab7403fa75b9dc75c72d
++ entry .Q32   `Int` 하나에 담긴 정확한 유리수: `Q64`의 32비트 짝
+
+% 1 1 0 08c24b21e413d5ee03367977d1992257
+
+@ 0 6 0 114792eac9cd0d9b024bc7285d787fcd
++       `Q32`는 30비트 페이로드에서 `Q64`의 인코딩으로 유리수를 `Int`에 담습니다. 정수는
++       `±32766`까지, 단위 분수는 `1/32767`까지 표현되며, 분자와 분모가 모두 `2¹¹` 이하인
++       모든 유리수는 정확합니다. 그 산술은 `Q64`와 같으며(인라인 given을 통한 `+`, `-`,
++       `*`, `/`, 전위 `-`, `sqrt`, `Int`, `Long`, `Double`에 의한 `*`와 `/`, 0인 제수에
++       대한 `Nar`, 예산을 넘으면 최선의 근사로 반올림), `Q32`는 `q64`로 또는 암시적으로
++       `Q64`로 정확하게 확대됩니다.
+
+% 2 1 0 03234a4f44b76a3d118ae0cad892c83e
+
+% 3 1 0 1b27b64950280e3f13f775d4a3020f6c
+
+% 0 1 0 11c8f0b6bee4670e102d9be461b73cde
+
+% 0 1 0 184a50e33d0ba79606ed4f6c1f0fb38d
+
+% 0 1 0 1642e546b5291a481ce949e4ed82a35e
+
+% 0 1 0 154184d3b5c50461113e7773a8242511
+
+% 1 1 0 1a9d3ff820e8875209029d4a662e1a88
+
+@ 0 2 0 01cbe05f81c0a3720033dfbffd98bc98
++       `Q32`의 배열은 기본 타입 `int[]`이며, 이것이 `Q64` 옆에 이 타입이 존재하는
++       이유입니다. 들어가는 분수에 대해, 같은 메모리에 두 배의 유리수를 담습니다.
+
+@ 0 2 0 040450ad84da8d7912c7e542ddb4d5cd
++       그 컴패니언의 멤버는 `rationalInternal.Q32`에 선언되어 있고, 타입도 그곳에서
++       익스포트되며, 문서도 그곳에 있습니다.
+
+% 1 1 0 18336cabbb45881517cc5428a1077f75
+
+@ 0 1 0 1d576212bf40338007e4419e1b4484a7
++ entry .rationalInternal   `Q64`와 `Q32`의 불투명 스코프
+
+% 1 1 0 1c220f4faca37284180e4de57f4b3d3b
+
+% 2 1 0 1c167878a5063df9081e2b7f86b1ee55
+
+@ 0 5 0 02918418a6fbb8d10ce1ea653a6be06e
++       직접 사용하는 용도가 아닙니다. 이 객체는 유리수의 표현(Stern–Brocot 트리에서의
++       위치를, `Long`이나 `Int` 안의 감마 부호화된 연분수로 나타낸 것)을 가두어 패키지의
++       나머지 부분에서도 숨겨지게 합니다. 두 타입과 그 컴패니언은 `hypotenuse`로 `Q64`와
++       `Q32`로서 익스포트됩니다.
++   entry .Q64   64비트 유리수, `hypotenuse.Q64` 참조
+
+% 1 1 0 1a45518e895bb70f001460acd75b9d17
+
+@ 0 5 0 0a9c39185996eac71d28672523db748a
++         불투명 타입 `Q64`의 컴패니언으로, 타입과 함께 `hypotenuse` 패키지로
++         익스포트됩니다.
++     entry .Zero   0, 모두 0인 워드
++     entry .One   1
++     entry .Nar   유리수가 아님: 0으로 나눈 결과로, 전파되며 순서 없음으로 비교됨
++     entry .Max   가장 큰 정수, `2147483646`
+
+% 0 1 0 0ab01c6c094358ff1cb56fe2733900b9
+
+@ 0 21 0 05dc4b621dc001c918144f51ecad5514
++     entry .underlying   `Q64`가 내부적으로 `Long`이라는 증거
++     entry .canEqual   `Q64`는 `==`로 다른 `Q64`하고만 비교할 수 있음
++     entry .classTag   `Array[Q64]`를 기본 타입 `long[]`로 만드는 `ClassTag`
++     entry .apply   `Int`나 `Long`, 분자와 분모, 또는 `Double`에서 만든 `Q64`
++         `Q64(numerator, denominator)`는 기약 분수로 약분하고 음의 부호를 분자로 옮깁니다.
++         분모가 0이면 `Nar`를 주며, 예산을 넘는 값은 최선의 근사로 반올림됩니다.
++         `Q64(double)`은 유한한 `Double`의 표현 가능한 최선의 근사이며(`Q64(0.375)`는
++         정확히 `3/8`), `NaN`이나 무한대에 대해서는 `Nar`입니다.
++     entry .parse   `7`, `-5/3` 또는 `NaR`에서 만든 `Q64`, 또는 `Rational.Error`
++     entry .comparison   부호 있는 삼원 비교, `NaR`는 모든 것보다 아래
++         관계 연산자 자체는 `NaR`를 순서 없음으로 다룹니다. 이것은 정렬에 필요한 전순서입니다.
++     entry .orderable   유리수에 대한 `<`, `<=`, `>`, `>=`, `min`, `max`, `NaR`와의 모든 비교는 거짓
++     entry .fromDigits   `genericNumberLiterals` 아래에서 정수 또는 소수 리터럴로 만든 `Q64`
++         `val ratio: Q64 = 0.35`는 정확히 `7/20`입니다. 소수 리터럴은 분수가 페이로드에
++         들어가기만 하면 정확하게 변환됩니다.
++     entry .textualizable   유리수를 `7`, `-5/3` 또는 `NaR`로 렌더링함
++     entry .addable   `Q64 + Q64`, 정확하게, 또는 들어가는 최선의 근사로
++         인라인 `add`를 가진 인라인 given이므로, 이 타입 자체에서 쓰면 인스턴스 호출도
++         박싱도 없이 `Long` 산술을 수행합니다. 통계 축약이 만드는 것처럼 스콜렘화된 요소
++         타입도 이를 찾을 수 있도록 `[self <: Q64]`로 타입이 지정되어 있습니다.
+
+% 0 1 0 0b23483a54f1bc8e0137a21771403d3e
+
+% 0 1 0 153a36adc83e6f291dfcb4a1b2bd387b
+
+@ 0 36 0 136915f80e55836f1b29d39bac798288
++     entry .divisible   `Q64 / Q64`: 전체적이며, 0인 제수에 대해 `Nar`를 줌
++     entry .negatable   `Q64`에 대한 전위 `-`, `-Nar`는 `Nar`
++     entry .zeroic   덧셈 항등원으로서의 `Q64.Zero`, `total`과 `mean`을 위함
++     entry .unital   곱셈 항등원으로서의 `Q64.One`
++     entry .rootable   `Q64`에 대한 `sqrt`: 표현 가능한 유리수의 제곱이면 정확하고, 아니면 최선의 근사
++         `Q64(2).sqrt`는 인코딩의 최대 깊이까지 √2를 근사합니다. 음의 피연산자는 `Nar`를
++         줍니다.
++     entry .divisibleDouble   `Q64 / Double`, 제수를 먼저 유리수로 변환함
++         컬렉션 크기와 정확한 절반은 정확하게 변환되며, 이것이 `mean`과 `median`을
++         정확하게 유지합니다.
++     entry .multiplicableDouble   `Q64 * Double`, 승수를 먼저 유리수로 변환함
++     entry .multiplicableInt   `Q64 * Int`, 두 극단값을 제외한 모든 `Int`에 대해 정확하며, 두 극단값은 고정됨
++     entry .multiplicableLong   `Q64 * Long`, `±(2³¹−2)` 안에서 정확하며, 더 큰 승수는 고정됨
++     entry .divisibleInt   `Q64 / Int`, 0으로 나누면 `Nar`
++     entry .divisibleLong   `Q64 / Long`, 0으로 나누면 `Nar`
++     entry .quotient   `Q64`를 `case numerator /: denominator`로 분해함, `NaR`는 일치하지 않음
++     entry .intConversion   `Int`는 `Q64`로 암시적으로 변환됨, `Int.MaxValue`와 `Int.MinValue`를 제외하면 정확함
++         두 극단값은 1만큼 반올림되어 `±(2³¹−2)`가 됩니다. `F64`로의 변환이 없는 것처럼,
++         정확하지 않으므로 `Long`에서의 변환은 없습니다.
++     entry .shortConversion   `Short`는 `Q64`로 암시적으로 변환됨
++     entry .byteConversion   `Byte`는 `Q64`로 암시적으로 변환됨
++     entry .q32Conversion   `Q32`는 `Q64`로 암시적으로, 언제나 정확하게 변환됨
++     entry .numerator   `Q64`에 대한 확장: 기약 분수의 부호 있는 분자, 0과 `NaR`는 `0`
++     entry .denominator   `Q64`에 대한 확장: 기약 분수의 분모, 0은 `1`, `NaR`만 `0`
++     entry .signum   `Q64`에 대한 확장: `-1`, `0` 또는 `1`, `NaR`는 `0`
++     entry .nar   `Q64`에 대한 확장: 값이 `NaR`인지 여부
++     entry .abs   `Q64`에 대한 확장: 절댓값
++     entry .whole   `Q64`에 대한 확장: 분모가 1인지 여부
++     entry .reciprocal   `Q64`에 대한 확장: `1/q`, 0은 `Nar`
++     entry .floor   `Q64`에 대한 확장: 값보다 크지 않은 가장 큰 정수, `Q64`로
++     entry .ceiling   `Q64`에 대한 확장: 값보다 작지 않은 가장 작은 정수, `Q64`로
++     entry .round   `Q64`에 대한 확장: `Long`으로 나타낸 가장 가까운 정수, `Double`에 대한 `math.round`처럼 절반은 올림
++     entry .double   `Q64`에 대한 확장: 올바르게 반올림된 `Double`, `NaR`는 `NaN`
++     entry .text   `Q64`에 대한 확장: `7`, `-5/3`, `0` 또는 `NaR`, `Q64.parse`가 다시 읽음
++     entry .q32   `Q64`에 대한 확장: 최선의 `Q32` 근사, 값이 들어가면 언제나 정확함
++   entry .Q32   32비트 유리수, `hypotenuse.Q32` 참조
+
+% 1 1 0 05c13f84414dcf7d118cf9080dc6869e
+
+@ 0 5 0 1ed25c0035b762c012a3bf1bdd38dd7b
++         불투명 타입 `Q32`의 컴패니언으로, 타입과 함께 `hypotenuse` 패키지로
++         익스포트됩니다.
++     entry .Zero   0
++     entry .One   1
++     entry .Nar   유리수가 아님: 0으로 나눈 결과
++     entry .Max   가장 큰 정수, `32766`
+
+% 0 1 0 19af62d74f44bc8517113c9788793bc0
+
+@ 0 10 0 06b4e3cc51241116170af94ae8be8a18
++     entry .underlying   `Q32`가 내부적으로 `Int`라는 증거
++     entry .canEqual   `Q32`는 `==`로 다른 `Q32`하고만 비교할 수 있음
++     entry .classTag   `Array[Q32]`를 기본 타입 `int[]`로 만드는 `ClassTag`
++     entry .apply   `Int`나 `Long`, 분자와 분모, 또는 `Double`에서 만든 `Q32`
++     entry .parse   `7`, `-5/3` 또는 `NaR`에서 만든 `Q32`, 또는 `Rational.Error`
++     entry .comparison   부호 있는 삼원 비교, `NaR`는 모든 것보다 아래
++     entry .orderable   `Q32`에 대한 `<`, `<=`, `>`, `>=`, `min`, `max`, `NaR`와의 모든 비교는 거짓
++     entry .fromDigits   `genericNumberLiterals` 아래에서 정수 또는 소수 리터럴로 만든 `Q32`
++     entry .textualizable   `Q32`를 `7`, `-5/3` 또는 `NaR`로 렌더링함
++     entry .addable   `Q32 + Q32`, 인라인이며 할당 없음
+
+% 0 1 0 055ae450f6fed4441ea9786ab15093c6
+
+% 0 1 0 0f71d2c46a4b86df1b6e8af4f2cd8f04
+
+@ 0 5 0 051775dd10858d500ea06f376cb14d53
++     entry .divisible   `Q32 / Q32`: 전체적이며, 0인 제수에 대해 `Nar`를 줌
++     entry .negatable   `Q32`에 대한 전위 `-`
++     entry .zeroic   덧셈 항등원으로서의 `Q32.Zero`
++     entry .unital   곱셈 항등원으로서의 `Q32.One`
++     entry .rootable   `Q32`에 대한 `sqrt`, 표현 가능한 유리수의 제곱이면 정확함
+
+% 0 1 0 0bd87688548051c2166f79e77b652b06
+
+% 0 1 0 11fdbe238594ed77175bd202e9622903
+
+@ 0 2 0 18f7713aed3ecb60168c3f6e8ac7e5e5
++     entry .multiplicableInt   `Q32 * Int`, `±32766` 안에서 정확함
++     entry .multiplicableLong   `Q32 * Long`, `±32766` 안에서 정확함
+
+% 0 1 0 01bbe77167115c8b0b206bff12299147
+
+% 0 1 0 17de5bf399e3635c1e3c95a779798814
+
+@ 0 16 0 14d47e764de88168125f69351ffc6988
++     entry .quotient   `Q32`를 `case numerator /: denominator`로 분해함
++     entry .shortConversion   `Short`는 `Q32`로 암시적으로 변환됨, 두 극단값을 제외하면 정확함
++     entry .byteConversion   `Byte`는 `Q32`로 암시적으로 변환됨
++     entry .numerator   `Q32`에 대한 확장: 기약 분수의 부호 있는 분자
++     entry .denominator   `Q32`에 대한 확장: 기약 분수의 분모, `NaR`는 `0`
++     entry .signum   `Q32`에 대한 확장: `-1`, `0` 또는 `1`
++     entry .nar   `Q32`에 대한 확장: 값이 `NaR`인지 여부
++     entry .abs   `Q32`에 대한 확장: 절댓값
++     entry .whole   `Q32`에 대한 확장: 분모가 1인지 여부
++     entry .reciprocal   `Q32`에 대한 확장: `1/q`, 0은 `Nar`
++     entry .floor   `Q32`에 대한 확장: 값보다 크지 않은 가장 큰 정수
++     entry .ceiling   `Q32`에 대한 확장: 값보다 작지 않은 가장 작은 정수
++     entry .round   `Q32`에 대한 확장: `Long`으로 나타낸 가장 가까운 정수, 절반은 올림
++     entry .double   `Q32`에 대한 확장: 올바르게 반올림된 `Double`
++     entry .text   `Q32`에 대한 확장: `7`, `-5/3`, `0` 또는 `NaR`
++     entry .q64   `Q32`에 대한 확장: `Q64`로 나타낸 같은 값, 언제나 정확함
+
+@ 0 1 0 045e03a50b49bb2c0eac247701bcccf8
++ entry .Bcd   JSON이나 YAML 파서가 누적하는 형태의, 패킹된 이진화 십진수(BCD)
+
+% 1 1 0 10a2cbe458986c9f110d6ac75c3a8b43
+
+@ 0 6 0 05d8d7a00720146e17afbe9c4414da2d
++       `Bcd`는 숫자를 쓰인 그대로의 자릿수(숫자, 소수점, 지수와 그 부호를 각각 니블
++       하나로)로 담으며, 동결된 `Array[Double]^{}`에 저장합니다. 그 첫 워드는
++       헤더(부호와 니블 수)이고 나머지 워드는 각각 니블 열여섯 개를 지닙니다. 이것은
++       jacinta의 JSON 파서가 쓰는 숫자 표현으로, YAML 라이브러리가 JSON 라이브러리에
++       의존하지 않아도 되도록 이곳으로 옮겨졌으며, 요청받을 때까지 `Double`, `Long`,
++       `BigDecimal` 중 어느 것으로도 확정하지 않고 숫자의 정확한 텍스트를 유지합니다.
+
+@ 0 5 0 0c90936dc4c00c7e1584b40163e3114b
++       니블은 숫자에 대해 `0x0`–`0x9`, `.`에 대해 `0xA`, `e`에 대해 `0xB`, `e-`에 대해
++       `0xC`입니다. 소수점 앞의 선행 `0`은 저장할 때 생략되고 렌더링할 때 다시
++       삽입됩니다. 배열 형태 외에 작은 숫자를 위한 간결한 압축 형태가 두 가지 있어, 파서는
++       값을 `Long` 하나(니블 14개까지)나 `Int` 하나(7개까지)에 담아 두다가 넘칠 때만
++       `Bcd`를 만들 수 있습니다. `packBcdLong` 계열이 이것들을 읽고 씁니다.
+
+% 2 1 0 0485459b530ecbad18200a6da7db0488
+
+% 3 1 0 106e6ff9463922e212cc314ff8eb7fa6
+
+% 0 1 0 1c3393a2d692af78123a2aedf5bd6909
+
+% 0 1 0 023ab207fe552a2d1e7e22bf1da37e50
+
+% 0 1 0 1fa0d8da8d2ede3d0b8cd43e75938e70
+
+% 0 1 0 0735eb69782bdc0f1ef36af6c2da6ecb
+
+% 0 1 0 0571c0dc8506a6321eb6593db69b88bb
+
+% 1 1 0 046da2919424d8da0c8717f79edd00ec
+
+@ 0 27 0 0a6a8782fdce296a02a2f7b829eb316d
++   entry .adopt   새로 만든 `Array[Double]`을 `Bcd`로 감싸며, 배열의 케이퍼빌리티를 한 번 해제함
++   entry .NibblesPerDouble   열여섯: 데이터 워드 하나가 담는 니블 수
++   entry .MaxBcdLongNibbles   열넷: 단일 `Long` 패킹 형태가 담을 수 있는 최대 니블 수
++   entry .packBcdLong   누적된 `content`, 그 니블 수, 부호를 단일 `Long` 형태로 패킹함
++       비트 63은 부호, 비트 56–62는 개수, 비트 0–55는 니블이며, 가장 최근 니블이 하위 네
++       비트에 있습니다. 개수가 `MaxBcdLongNibbles` 이하인지는 호출자가 확인합니다. 유효한
++       값에는 니블이 적어도 하나 있으므로, `0L`은 초기화되지 않은 슬롯을 위해
++       예약됩니다.
++   entry .bcdLongNibbleCount   단일 `Long` 값의 니블 수
++   entry .bcdLongNegative   단일 `Long` 값의 부호
++   entry .bcdLongText   단일 `Long` 값의 정규 JSON 숫자 텍스트
++   entry .bcdLongToDouble   단일 `Long` 값을 텍스트를 거쳐 `Double`로 나타낸 것
++   entry .MaxBcdIntNibbles   일곱: 단일 `Int` 패킹 형태가 담을 수 있는 최대 니블 수
++   entry .packBcdInt   누적된 `content`, 그 니블 수, 부호를 단일 `Int` 형태로 패킹함
++       비트 31은 부호, 비트 28–30은 개수, 비트 0–27은 니블입니다.
++   entry .bcdIntNibbleCount   단일 `Int` 값의 니블 수
++   entry .bcdIntNegative   단일 `Int` 값의 부호
++   entry .bcdIntText   단일 `Int` 값의 정규 JSON 숫자 텍스트
++   entry .bcdIntToDouble   단일 `Int` 값을 텍스트를 거쳐 `Double`로 나타낸 것
++   entry .repackBcdIntAsLong   단일 `Int` 형태를 단일 `Long` 형태로 다시 인코딩한 것
++   entry .packBcdIntFromLong   단일 `Long` 형태를 단일 `Int` 형태로 다시 인코딩한 것, 니블이 일곱 개 이하인 값에 대해
++   entry .fromContent15   파서의 `Long` 누산기에서 곧바로 만든, 니블이 정확히 열다섯 개인 `Bcd`
++   entry .apply   `Bcd(bigDecimal)`: `BigDecimal`의 평범한 문자열의 자릿수
++   entry .fromString   양의 크기를 나타내는 숫자 문자열과 부호 플래그에서 만든 `Bcd`
++       텍스트에는 숫자, `.` 하나, 선택적 부호를 가진 `e`/`E` 지수가 들어갈 수 있습니다.
++       호출자는 선행 `-`를 떼어 내어 `negative`로 전달합니다. 선행 `0.`은 파서가 하는
++       것처럼 0 없이 저장됩니다.
++   entry .Builder   파서가 읽는 대로 니블을 하나씩 받아 `Bcd`를 조립함
+
+% 1 1 0 1438a191b803da8b0eb2449e16184d53
+
+@ 0 21 0 188ed2c3579457be09202ebcd158443a
++         가변 누산기입니다. `#add`는 니블을 덧붙이고 열여섯 개마다 데이터 워드를
++         확정하며, `#overwriteLast`는 가장 최근 니블을 다시 씁니다(`-`가 뒤따르면 `e`가
++         `e-`가 됨). `#seedFromLong`은 파서의 단일 `Long` 누산기가 넘칠 때 그것을
++         복사해 넣고, `#finish`는 부호와 함께 결과를 동결합니다.
++     entry #add   니블 하나(`0x0`–`0xC`)를 덧붙임
++     entry #overwriteLast   가장 최근에 추가한 니블을 바꿈
++     entry #seedFromLong   단일 `Long` 누산기에 담긴 `count`개의 니블을 덧붙임
++     entry #nibbleCount   지금까지 추가된 니블 수
++     entry #finish   주어진 부호를 가진 완성된 `Bcd`
++   entry .negative   `Bcd`에 대한 확장: 숫자가 음수인지 여부
++   entry .nibbleCount   `Bcd`에 대한 확장: 숫자가 가진 니블 수
++   entry .eachNibble   `Bcd`에 대한 확장: 각 니블을 가장 오래된 것부터 방문함
++       `each`가 아니라 `eachNibble`이라는 이름인 것은, `Bcd`가 컬렉션이 아니라 숫자이며,
++       그렇지 않으면 `Bcd.*`를 임포트하는 파일에서 모든 수신자에 대해 컬렉션의 `each`가
++       가려지기 때문입니다.
++   entry .text   `Bcd`에 대한 확장: 쓰인 그대로의 숫자, 정규 JSON 형태로
++       숫자, 선택적 소수점과 소수부, 선택적 `e[-]digits` 지수로 이루어지며, 음수이면
++       `-` 접두사가 붙고 선행 소수점 앞에는 `0`이 다시 삽입됩니다.
++   entry .toBigDecimal   `Bcd`에 대한 확장: `BigDecimal`로 나타낸 정확한 값
++   entry .toDouble   `Bcd`에 대한 확장: 가장 가까운 `Double`
++   entry .toLong   `Bcd`에 대한 확장: `Long`으로 나타낸 값, 들어가는 정수가 아니면 `Unset`
+
+@ 0 7 0 01f3212b18a24bfb11fa2bbf6fa99036
++ entry .bin   `bin"…"` 리터럴: 이진 숫자 8, 16, 32, 64개에서 만든 `Byte`, `Short`, `Int`, `Long`
++     `bin"00001111"`은 `Byte` `15`이며, 코드가 컴파일되는 동안 검사됩니다. 숫자들은
++     가독성을 위해 공백으로 구분할 수 있고, 결과의 타입은 그 개수로 정해지므로
++     `bin"1111 0000 1111 0000"`은 `Short`입니다. `0`, `1`, 공백 이외의 문자는 오류
++     `↯/s.27.2`, _a binary value can only contain characters '0' or '1'_이고, 개수가 8, 16,
++     32, 64가 아니면 오류 `↯/s.27.5`입니다. 결과는 기본 타입 값이며, `bits`는 그것으로
++     `B8`, `B16`, `B32`, `B64`를 만듭니다.
+
+% 2 1 0 0e623ab6dc9b882b1341418eb156a9d1
+
+% 3 1 0 04a28a8aba2cca1b0423473298d5dfce
+
+% 0 1 0 02871b2c072f30651fae55d57d909739
+
+% 0 1 0 0ada551a194f9cbd16cd2237d6708189
+
+% 1 1 0 1e061f3393d5257c0b5383f8f858ca01
+
+@ 0 6 0 1d2cb3b0ccc1856204a2155e11284f87
++ entry .hex   `hex"…"` 리터럴, 동결된 바이트 배열, 그리고 모든 정수의 16진 렌더링
++     `hex"cafe babe"`는 숫자들이 나타내는 바이트로 이루어진 `Array[Byte]^{}`이며, 코드가
++     컴파일되는 동안 만들어집니다. 숫자 사이의 공백과 줄 바꿈은 무시되므로 긴 상수를 여러
++     행에 걸쳐 배치할 수 있고, 숫자는 대문자든 소문자든 됩니다. 16진 숫자가 아닌 문자는
++     오류 `↯/s.27.4`이고, 숫자 개수가 홀수이면 오류 `↯/s.27.3`,
++     _a hexadecimal value must have an even number of digits_입니다.
+
+% 2 1 0 1d8eb03b4980fde606c402e796cf077d
+
+% 3 1 0 07a839ffcdc69aa917f7123948b72294
+
+% 0 1 0 1bd5cba59df652aa18453fe6d77fbffc
+
+% 0 1 0 1721913b3bade5c5189a0489e5384e66
+
+% 1 1 0 04d2a81c02e2b11608f144466f4f6293
+
+@ 0 5 0 19d44d68fafb2b15070e0e7930904c7f
++     확장 메서드로서 `hex`는 `Byte`, `Short`, `Int`, `Long`을
++     `java.lang.Integer.toHexString`처럼 0을 채우지 않고 16진수로 렌더링합니다. `Byte`나
++     `Short`는 부호 없는 패턴으로(`(-1: Byte).hex`는 `t"ff"`), `Int`나 `Long`은 2의
++     보수로 나타냅니다. `B8`…`B64`의 `hex`는 타입의 폭까지 채우고, `U*`나 `S*`의 `hex`는
++     부호 없는 값이나 부호 있는 값을 16진법으로 나타낸 것입니다.
+
+@ 0 4 0 07140f9554ea065815398e4a474182db
++ entry .minimum   컬렉션의 가장 작은 요소, 비어 있으면 `Unset`
++     `Orderable`(엄밀히는 자기 자신에 대한 `Commensurable against`)을 가진 요소에 대한,
++     모든 `Traversable` 컬렉션과 모든 `Iterable`의 확장입니다. 한 번 훑으며, 같은 최소
++     요소가 여럿이면 첫 번째가 이깁니다.
+
+% 2 1 0 18a3320da57e1f3f1ea9363739dac3ba
+
+% 3 1 0 0df9b04467581c6405b557629142b95e
+
+% 0 1 0 1c772a86d178c19b110fc0b87c142dc9
+
+% 0 1 0 1bbf34a94c762ff911d7082997f609b0
+
+% 1 1 0 0a7a46cceaabe31a1aadbe35e8da783b
+
+@ 0 3 0 13b18c2b580b5f8d0427759635a4ef36
++ entry .maximum   컬렉션의 가장 큰 요소, 비어 있으면 `Unset`
++     `minimum`과 마찬가지로, `Orderable`을 가진 요소에 대한 모든 `Traversable` 컬렉션과
++     모든 `Iterable`의 확장입니다.
+
+@ 0 8 0 0965bbeb5b699c4604871bfa794a5aa7
++ entry .median   컬렉션의 가운데 값, 또는 가운데 두 값의 평균, 또는 `Unset`
++     모든 `Traversable` 컬렉션과 모든 `Iterable`의 확장입니다. 중앙값은 퀵셀렉트로
++     찾는데, 이는 정렬이 아니라 선택이므로 컬렉션 전체가 정렬되는 일은 없습니다. 개수가
++     짝수이면 가운데 두 값의 평균을 내며, 그래서 요소 타입에는 `Orderable`뿐 아니라
++     자기 자신에 대한 `Subtractable`, `Double`에 의한 차의 `Divisible`, 그리고 결과를
++     요소에 다시 더하는 `Addable`이 필요합니다. 숫자, 물리량, 유리수가 모두 해당하며,
++     결과 타입은 그 덧셈이 만들어 내는 무엇이든 됩니다.
+
+% 2 1 0 062435de85287adc05afa4dda395151f
+
+% 3 1 0 0def476fff35aacd1ae0a425394f6012
+
+% 0 1 0 1cb236a30814cc9c086f020c6f281acd
+
+% 0 1 0 140724088a6b3a360c2b2133dda447ac
+
+% 0 1 0 11b09a050df8a8f015808f2376df1920
+
+% 1 1 0 1232a6867d04b462097d75d4e7ee2b85
+
+@ 0 4 0 1d08f9fae514d5830a6094e0690da981
++ entry .abs   `Float`, `Double`, `Byte`, `Short`, `Int`, `Long`의 절댓값
++     `math.abs`처럼 각 기본 타입에 대한 확장입니다. 부호 있는 타입 `S8`…`S64`, `F32`,
++     `F64`, `Q64`, `Q32`, `Decimal`은 자체 `abs`를 가집니다. Java에서와 같이
++     `Byte.MinValue.abs`는 `Byte.MinValue`입니다.
+
+@ 0 2 0 16c5cd7ffc39cd410e540511c32042e7
++ entry .ceiling   `Float`나 `Double`보다 작지 않은 가장 작은 정수 값
++     확장으로서의 `math.ceil`이며, `F32`와 `F64`, 그리고 `Q64`와 `Q32`에도 있습니다.
+
+@ 0 3 0 0cce89173a5616401a3f5bfa36e0cb4a
++ entry .floor   `Float`나 `Double`보다 크지 않은 가장 큰 정수 값
++     확장으로서의 `math.floor`이며, `F32`, `F64`, `Q64`, `Q32`에도 있습니다. 정수의 바닥
++     나눗셈은 `/-`입니다.
+
+@ 0 2 0 06ff00c36c4114b30045662fbfff59b5
++ entry .exponent   `Float`(`Int`로) 또는 `Double`(`B16`으로)의 편향되지 않은 이진 지수
++     확장으로 제공되는 `math.getExponent`이며, `F32`와 `F64`에도 있습니다.
+
+@ 0 2 0 0d00d4f08cf558db15a1b99a127a1dfa
++ entry .increment   이 값보다 큰, 다음으로 표현 가능한 `Float` 또는 `Double`
++     확장으로 제공되는 `math.nextUp`이며, `successor`도 같습니다. `F32`와 `F64`에도 있습니다.
+
+@ 0 2 0 0186af7643ffc0a404c54918576cf893
++ entry .decrement   이 값보다 작은, 다음으로 표현 가능한 `Float` 또는 `Double`
++     확장으로 제공되는 `math.nextDown`이며, `predecessor`도 같습니다. `F32`와 `F64`에도
++     있습니다.
+
+@ 0 1 0 04aff6b1945c42d41a126ed664ae2925
++ entry .successor   이 값보다 큰, 다음으로 표현 가능한 `Float` 또는 `Double`, `increment`와 같음
+
+@ 0 1 0 0e4161f1ca4d2402101d5dcc9a62639d
++ entry .predecessor   이 값보다 작은, 다음으로 표현 가능한 `Float` 또는 `Double`, `decrement`와 같음
+
+@ 0 2 0 00ba13341762fea80d5f07400cd54eb3
++ entry .round   가장 가까운 `Long`으로 반올림한 `Float` 또는 `Double`, 절반은 올림
++     확장으로 제공되는 `math.round`이며, `F32`, `F64`, `Q64`, `Q32`에도 있습니다.
+
+@ 0 2 0 1493507e1832d00a03461ac0fb749ec4
++ entry .scalb   2의 거듭제곱을 곱한 `Float` 또는 `Double`: `value.scalb(n)`은 `value × 2ⁿ`
++     확장으로 제공되는 `math.scalb`이며, 범위 안의 모든 결과에 대해 정확합니다. `F32`와
++     `F64`에도 있습니다.
+
+@ 0 3 0 04267a54596170490267efa84e2643c3
++ entry .signum   `Float` 또는 `Double`의 부호, `-1.0 | 0.0 | 1.0` 타입
++     확장으로 제공되는 `math.signum`이며, 결과는 가능한 세 값의 유니언 타입입니다. `F32`와
++     `F64`에도 있습니다. `Q64`, `Q32`, `Decimal`에는 정수 `signum`이 있습니다.
+
+@ 0 2 0 12749d03a64634261d572ac1a267a6f0
++ entry .ulp   `Float` 또는 `Double`의 마지막 자리 단위: 다음 값까지의 거리
++     확장으로 제공되는 `math.ulp`이며, `F32`와 `F64`에도 있습니다.
+
+@ 0 6 0 1b783857993e79a31c507b1223aeaf5d
++ entry .bits   기본 타입의 비트 패턴을 그 너비에 맞는 `B8`, `B16`, `B32` 또는 `B64`로 나타낸 값
++     `(0xf0: Byte).bits`는 `B8`, `0xf0.bits`는 `B32`, `0xf0L.bits`는 `B64`이며 비용이 없고,
++     그 반대는 `Short(bits)`, `Int(bits)`, `Long(bits)`입니다. `Float`와 `Double`에서는
++     IEEE 패턴(`floatToIntBits`, `doubleToLongBits`, `NaN`은 정규화됨)이며, `Double`의
++     패턴은 `B64`입니다. `U*`와 `S*` 타입에는 각각 자신의 패턴을 주는 `bits`가 있고,
++     `F64`와 `F32`의 것은 IEEE 패턴을 줍니다.
+
+% 2 1 0 17046065214043f70fc7bf064846eb74
+
+% 3 1 0 140ada37b2b706551fc705da59ca6a6c
+
+% 0 1 0 084b5411bad606ac171fff0332d40ee6
+
+% 0 1 0 0397f04c09f3b556079c858e22033bc9
+
+% 0 1 0 1c0bfa6fda682548158f99ec7252867b
+
+% 0 1 0 014fb2e5084016b9054faece4a98d0bb
+
+% 1 1 0 04ec562dd174735d07359650672c775e
+
+@ 0 3 0 1ff61d2faa4c9d160f45bf25e37a782d
++ entry .rawBits   `NaN` 페이로드를 보존한 `Float` 또는 `Double`의 IEEE 패턴
++     확장으로 제공되는 `floatToRawIntBits`와 `doubleToRawLongBits`입니다. `bits`는 모든
++     `NaN`을 하나의 패턴으로 정규화합니다. `F32`와 `F64`에도 있습니다.
+
+@ 0 2 0 0365fefe412f4f631c06eb12da94f956
++ entry .finite   `Float` 또는 `Double`이 무한대도 `NaN`도 아닌지 여부
++     `F32`와 `F64`에도 있습니다.
+
+@ 0 2 0 07cc07176d1abfc719f4a18ffe0b14c4
++ entry .infinite   `Float` 또는 `Double`이 양의 무한대 또는 음의 무한대인지 여부
++     `F32`와 `F64`에도 있습니다.
+
+@ 0 2 0 03b5ad2d0b6836e10562c54ea2b7f5de
++ entry .nan   `Float` 또는 `Double`이 `NaN`인지 여부
++     `F32`와 `F64`에도 있습니다. 유리수의 정의되지 않은 값은 대신 `nar`로 검사합니다.
+
+@ 0 2 0 14d15a1e759666581144629663455781
++ entry .mantissa   `Double`의 IEEE 패턴 중 하위 52비트, `B64`로
++     `Double`과 `F64`에 대한 확장입니다.
+
+@ 0 6 0 02a4758536c52af204da27f60024da45
++ entry .**   수를 거듭제곱함: `base ** exponent`, 지수는 `Double`
++     `Float`(결과는 `Float`)와 `Double`, `Byte`, `Short`, `Int`, `Long`(결과는 `Double`)에
++     대한 확장으로, `math.pow`와 같습니다. 정수 형태는 잘리지 않고 확대되므로
++     `(200: Short) ** 2.0`은 `40000.0`이고 `2 ** 0.5`는 `√2`입니다. `F64 ** x`와
++     `F32 ** x`는 자신으로 확대되는 어떤 피연산자든 받아 자신의 타입을 반환하며, `S*`
++     타입은 `Double`을 반환합니다.
+
+@ 0 5 0 065be12481b058451ec2af2d1c8abd02
++ entry .%%   내림 나머지: 제수의 부호를 따르는 나머지, 제수가 양수이면 절대 음수가 아님
++     `Float`, `Double`, `Byte`, `Short`, `Int`, `Long`, 그리고 `S8`…`S64`에 대한 확장입니다.
++     피제수의 부호를 따르는 `%`와 달리 `-7 %% 3`은 `2`이고 `7 %% -3`은 `-2`이므로, 시계의
++     시각처럼 값을 범위 안으로 가져옵니다. 짝이 되는 나눗셈은 `/-`입니다.
+
+% 2 1 0 07180cc7484066b60f6a91d6646165f1
+
+% 3 1 0 198e3698c372b74509df9432819ade7a
+
+% 0 1 0 0ce9056e152d176c017beab31fcc26e5
+
+% 0 1 0 11aaf2a26771f6a707a02e51eb6754b0
+
+% 0 1 0 10f874cb8ea2a5fc03c6b3848745e421
+
+% 1 1 0 049c8b6df93359dc11fea8dca90179e8
+
+@ 0 4 0 04210322b4decfb0086f27c2d8fd8803
++ entry ./-   내림 나눗셈: 음의 무한대 쪽으로 반올림한 몫
++     `Byte`, `Short`, `Int`, `Long`, 그리고 `S8`…`S64`에 대한 확장으로, `math.floorDiv`와
++     같습니다. `/`가 `-3`을 주는 곳에서 `-7 /- 2`는 `-4`입니다. `%%`와 짝을 이루므로
++     `(a /- b)*b + (a %% b) == a`입니다.
+
+@ 0 3 0 0681f3c4464997370757101290ce74d6
++ entry .long   `Long`으로 확대한 `Byte`, `Short` 또는 `Int`
++     각각에 대한 확장입니다. `S*` 타입에도 `long`이 있으며, `U*` 타입의 `long`은 부호 없는
++     값입니다.
+
+@ 0 2 0 0c53c4a59b626aad149735290b3e69b8
++ entry .int   확대한 `Byte`, 그리고 `S8`, `S16`, `S32`, `U8` 또는 `U16`의 `Int` 값
++     `Byte`에 대한 확장은 `short`와 마찬가지로 `Long` 타입입니다.
+
+@ 0 1 0 13c508271ecbfee81dd687e22f321560
++ entry .short   확대한 `Byte`, 그리고 `S8`, `S16` 또는 `U8`의 `Short` 값
+
+@ 0 4 0 1430cc32a0c69e7212a20f36f2a34e36
++ entry .octal   8진수로 나타낸 `Byte`, `Short`, `Int` 또는 `Long`
++     `toOctalString`과 같으며, `Byte`나 `Short`는 부호 없는 패턴으로, 패딩 없이 나타냅니다.
++     `(-1: Byte).octal`은 `t"377"`입니다. `B*` 타입은 너비만큼 패딩하고, `U*`와 `S*` 타입은
++     값을 8진법으로 렌더링합니다.
+
+@ 0 2 0 17faf11420e7333712d9406f56906743
++ entry .base32   32진수로 나타낸 `Byte`, `Short`, `Int` 또는 `Long`, 숫자는 `0`–`9`와 `a`–`v`
++     부호 있는 `java.lang.Integer.toString(value, 32)`와 같습니다. `U*`와 `S*` 타입에도
++     있습니다.
+
+@ 0 4 0 04012a19bceca6e413d7e429f29086e2
++ entry .binary   2진수로 나타낸 `Byte`, `Short`, `Int` 또는 `Long`
++     `toBinaryString`과 같으며, `Byte`나 `Short`는 부호 없는 패턴으로 나타내므로
++     `(-1: Byte).binary`는 `1` 여덟 개입니다. `B*` 타입은 너비만큼 패딩하고, `U*`와 `S*`
++     타입은 값을 2진법으로 렌더링합니다.
+
+@ 0 3 0 0d2e66b867e5b676082ad1264a5d609e
++ entry .gcd   두 정수의 최대공약수, 유클리드 알고리즘으로 구함
++     `Byte`, `Short`, `Int`, `Long`, 그리고 모든 `U*`와 `S*` 타입에 대한 확장이며, 각각
++     자신의 타입인 피연산자를 받습니다. `gcd(0)`은 수신자입니다.
+
+@ 0 2 0 12527f00fa4268b00f0b9867a03f0c13
++ entry .lcm   두 `Byte`, `Short`, `Int` 또는 `Long`의 최소공배수
++     수신자 자신의 너비에서 계산한 `a*b/a.gcd(b)`이므로, 그 너비를 넘는 곱은 순환합니다.
+
+@ 0 5 0 1c61eff9bc8ca62e0ed63e914d4b6654
++ entry .\   `numerator \ denominator`: `Q64`로 나타낸 정확한 유리수
++     `Int`와 `Long`에 대한 확장입니다. `\`는 가장 높은 우선순위 단계에 있어 `*`, `/`, `+`,
++     `-`보다 더 강하게 결합하므로, 괄호 없이도 `1 \ 3 + 1 \ 6`은 두 분수의 합이고
++     `2 \ 3*3 \ 4`는 두 분수의 곱입니다. 분모가 0이면 `Q64.Nar`이 되고, 음의 분자나 분모는
++     부호를 옮깁니다. `-5 \ 3`은 `Q64(-5, 3)`입니다.
+
+% 2 1 0 0b5bd010af4599340b376de4e74a67db
+
+% 3 1 0 05c8b7f43d69773e11a2db7f85413bd0
+
+% 0 1 0 1733dcb37bf3000616b31caf141bf660
+
+% 0 1 0 05b07b38e58de798048857eab66d9bd3
+
+% 0 1 0 14fa7f061f8782280e2c9118c0d71843
+
+% 1 1 0 026afce1587beec5101d0f370b430563
+
+@ 0 6 0 0fbc190dd449586e1bdf4226484247fc
++ entry .apply   `Short(bits)`, `Int(bits)`, `Long(bits)`, `Double(long)`, 그리고 빅 엔디언으로 읽는 `Short(bytes)`, `Int(bytes)`, `Long(bytes)`
++     기본 타입의 컴패니언에 대한 확장입니다. `Short(bits: B16)`, `Int(bits: B32)`,
++     `Long(bits: B64)`는 패턴을 비용 없이 기본 타입으로 재해석합니다. `Double(long)`은
++     `Double.longBitsToDouble`이고, `Short(bytes)`, `Int(bytes)`, `Long(bytes)`는 동결된
++     `Array[Byte]^{}`의 처음 2, 4, 8바이트를 빅 엔디언 정수로 읽습니다. 이들은 `soundness`
++     우산으로 내보내지지 않으므로 `import hypotenuse.*`가 필요합니다.
+
+@ 0 3 0 0e2e3f4e17ae50201f037811fa857a3e
++ entry .erf   가우스 오차 함수 `erf(x)`, 소수점 아래 약 일곱 자리까지
++     Abramowitz와 Stegun의 유리 근사(공식 7.1.26)로, 절대 오차가 모든 곳에서
++     `1.5 × 10⁻⁷`보다 작습니다. `erf(0.0)`은 `0.0`이고 `erf(x)`는 `±1`에 수렴합니다.
+
+@ 0 1 0 18304d28887a6e7f1bcf094b03bdab04
++ entry .π   원의 둘레와 지름의 비, `math.Pi`
+
+@ 0 1 0 06f2d07196901e6e11607e3b19763f77
++ entry .pi   `π`, 그 기호가 없는 키보드를 위함
+
+@ 0 1 0 02814a7eeb4ada1b042538e318d4be53
++ entry .euler   오일러 수, `math.E`
+
+@ 0 1 0 0d2a2d7c8ce6dfd512501e5218856895
++ entry .φ   황금비, `(1 + √5)/2`
+
+@ 0 1 0 00b58d9fe7bb6dc010ebdbdbdba97b44
++ entry .goldenRatio   `φ`, 그 기호가 없는 키보드를 위함
+
+@ 0 4 0 182fba8c5a3b38760d0b0aa24364dd8e
++ entry .cos   라디안 단위 각의 코사인, `F64`로
++     각 삼각 함수와 로그 함수는 `F64`로 변환되는 어떤 값이든(`Double`, `Int`, `F64`,
++     `U8`) 받아 `F64`를 반환하므로, 함수들이 형 변환 없이 조합됩니다: `cos(π/3)`,
++     `ln(exp(2))`.
+
+% 2 1 0 0b4566c7e0e577fe157be0184bdca4ce
+
+% 3 1 0 09359d7bdbf6a9471174c9cd6f6b6908
+
+% 0 1 0 0e6c5483b8fa6d520f12f68bc82102ef
+
+% 0 1 0 0924d8ded15ccb740f93b5b4cba1a433
+
+% 0 1 0 06140d36234328730750bf0f6e6a61e4
+
+% 1 1 0 19df789265ee9fc717924f968b7d325d
+
+@ 0 1 0 12ca7cbf65de804e157a5fda0f3b2b19
++ entry .acos   아크코사인, 라디안 단위, `F64`로
+
+@ 0 1 0 12174d23caae1c8c179c8feabaa2c6c4
++ entry .cosh   쌍곡코사인, `F64`로
+
+@ 0 1 0 0a6db7534895a2ed1ef220fc8dbb3762
++ entry .sin   라디안 단위 각의 사인, `F64`로
+
+@ 0 1 0 02b99eddca078a7d01bba13e91985cf6
++ entry .asin   아크사인, 라디안 단위, `F64`로
+
+@ 0 1 0 145f80c71cfd64281e4ed9834b3027f7
++ entry .sinh   쌍곡사인, `F64`로
+
+@ 0 1 0 18b828bb35a741e40851c64f1f7d759c
++ entry .tan   라디안 단위 각의 탄젠트, `F64`로
+
+@ 0 1 0 149e6a882a4eff2110edc6dc3d56950c
++ entry .atan   아크탄젠트, 라디안 단위, `F64`로
+
+@ 0 3 0 1592d7808fbc83bd06a9fde43ceac8ae
++ entry .hyp   `hyp(a, b)`: 빗변 `√(a² + b²)`, 중간 오버플로 없이 계산함
++     `math.hypot`입니다. 첫 번째 인자는 `F64`로 변환되는 어떤 값이든 될 수 있고, 두 번째
++     인자는 `F64`입니다.
+
+@ 0 1 0 0db2ac14f62f056517b462334e3bba47
++ entry .exp   `e`의 거듭제곱, `F64`로
+
+@ 0 1 0 1ad84b7e28b895721bf33f5b114a23eb
++ entry .expm1   `exp(x) - 1`, 작은 `x`에 대해 정확함
+
+@ 0 1 0 04793f0bfd2b6087096a7f309edeab48
++ entry .ln   자연로그, `F64`로
+
+@ 0 1 0 15072399d52743340b212982f69552f3
++ entry .log10   밑이 10인 로그, `F64`로
+
+@ 0 1 0 029e683fcc4d397102b87dd61e56c82a
++ entry .log1p   `ln(1 + x)`, 작은 `x`에 대해 정확함
+
+@ 0 5 0 1a82c0167e6571771984f2a51db08c0c
++ entry .<   임의의 `left is Commensurable against right`에 대한 `left < right`
++     모든 값에 대한 인라인 확장입니다. 스코프에 있는 `Commensurable` given(모든 수 타입의
++     컴패니언에 있는 `Orderable`, `Int` 및 `Double`과 비교하는 `F64`의 비교,
++     `Commensurable.orderable`을 통한 모든 `Comparable` 타입)을 받으며, 연쇄할 수 있습니다.
++     `a < x < b`는 `Commensurable.numeric`이 재작성하는 단일 범위 검사입니다.
+
+@ 0 1 0 1af27982775365a411eb334797767839
++ entry .<=   임의의 `left is Commensurable against right`에 대한 `left <= right`, `<`처럼 연쇄함
+
+@ 0 1 0 1afda7b4c5db02aa1af5ea1918b240ea
++ entry .>   임의의 `left is Commensurable against right`에 대한 `left > right`
+
+@ 0 1 0 092149d9fe4d94ae00829c2d43e1627a
++ entry .>=   임의의 `left is Commensurable against right`에 대한 `left >= right`
+
+@ 0 3 0 09be044cb94027db05a15832d2eb84db
++ entry .min   `left min right`: `Orderable` 타입의 두 값 중 작은 값
++     수신자의 타입이 피연산자의 타입이므로 `S32.Max min S32(1.bits)`와 `1.5 min 2.0`이 모두
++     해결됩니다. 컬렉션 형태는 `minimum`입니다.
+
+@ 0 1 0 10eacadd9e40b22c062aa0adf31b9b23
++ entry .max   `left max right`: `Orderable` 타입의 두 값 중 큰 값
+
+@ 0 1 0 0267e916d879b4340c9cd62b405a41f5
++ entry .internal   고정 너비 타입과 그 확장 메서드의 불투명 스코프
+
+% 1 1 0 07b631fa97e68eb513b255f885e65c35
+
+% 2 1 0 132551408c5c3b2c0e5aac666ffd4b6c
+
+@ 0 7 0 19abac9648e48aad1c545b0c7979cfc1
++       직접 사용하지 않습니다. `U8`…`U64`, `S8`…`S64`, `F32`, `F64`, `B8`…`B64`는 여기에
++       선언된 불투명 타입이므로 그 표현은 패키지의 나머지 부분에서도 감춰지며, 각자의 이름으로
++       `hypotenuse`에 내보내지고 그곳에 각각의 페이지가 있습니다. 이 타입들에 대한 확장
++       메서드도 여기에 선언되며, 이름별로 이 객체의 항목으로 나열됩니다. 각 타입의 페이지에
++       그 타입이 어떤 메서드를 갖는지 나와 있습니다.
++   entry .Bits   `Bits[8 | 16 | 32 | 64]`: 주어진 너비의 `B*` 타입, 매치 타입으로
++   entry .U64   `0`부터 `18446744073709551615`까지의 부호 없는 64비트 정수, `hypotenuse.U64` 참고
+
+% 1 1 0 0abd34581c3fb3f61258656ac92b10fc
+
+@ 0 29 0 13ec7f6afe9db97a085a3dc12a84a2bb
++         불투명 타입 `U64`의 컴패니언으로, 그 타입과 함께 `hypotenuse` 패키지로 내보내집니다.
++     entry .Min   0
++     entry .Max   모든 비트가 설정된 `18446744073709551615`
++     entry .underlying   `U64`의 내부가 `Long`이라는 증거, 불투명 타입 기제를 위함
++     entry .addable   스코프의 `CheckOverflow` 정책이 정의하는 대로의 `U64 + U64`
++         인스턴스는 스코프의 `CheckOverflow` given에 대한 `overflow.addU64`이며, 싱글턴
++         타입으로 타입이 지정되므로 `arithmeticOptions.uncheckedOverflow` 아래에서 덧셈이
++         단일 `ladd`로 인라인됩니다. `checkedOverflow` 아래에서는 결과가 `U64
++         raises Arithmetic.Error`이며, 합이 어느 한 피연산자보다 작게 나오면 오류를 발생시킵니다.
++     entry .subtractable   스코프의 `CheckOverflow` 정책이 정의하는 대로의 `U64 - U64`
++         `overflow.subtractU64`입니다. `uncheckedOverflow` 아래에서는 순환하고,
++         `checkedOverflow` 아래에서는 감수가 더 크면 `Arithmetic.Error`를 발생시킵니다.
++     entry .multiplicable   스코프의 `CheckOverflow` 정책이 정의하는 대로의 `U64 * U64`
++         `overflow.multiplyU64`입니다. `checkedOverflow` 아래에서는 곱의 상위 워드가 0이
++         아니면(`Math.unsignedMultiplyHigh`) `Arithmetic.Error`를 발생시킵니다.
++     entry .divisible   스코프의 `DivisionByZero` 정책이 정의하는 대로의 부호 없는 `U64 / U64`
++         `Long.divideUnsigned`로 나누는 `division.divideU64`입니다.
++         `arithmeticOptions.uncheckedDivision` 아래에서는 제수가 0이면 JVM의
++         `ArithmeticException`을 던지고, `checkedDivision` 아래에서는 `Arithmetic.Error`를
++         발생시킵니다.
++     entry .canEqual   `U64`는 다른 `U64`와만 `==`로 비교할 수 있음
++     entry .fromDigits   `genericNumberLiterals` 아래에서 정수 리터럴로 만드는 `U64`
++         부호 없는 수로 파싱됩니다. 유효한 부호 없는 64비트 정수가 아닌 리터럴은 컴파일
++         타임에 실패합니다.
++     entry .textualizable   부호 없는 10진 값을 `Text`로 렌더링함
++     entry .apply   `U64(bits: B64)`: 비트 패턴을 부호 없는 정수로 읽음
++         비용이 없습니다. 패턴이 곧 값입니다. `U64(Long.MinValue.bits)`는
++         `9223372036854775808`입니다.
++     entry .orderable   `<`, `<=`, `>`, `>=`, `min`, `max`를 위한 부호 없는 비교
++         컴패니언을 통해 암시적 스코프에 있으며, `Long.compareUnsigned`로 비교합니다.
++   entry .U32   `0`부터 `4294967295`까지의 부호 없는 32비트 정수, `hypotenuse.U32` 참고
+
+% 1 1 0 11858a657fd3a8c115605f88556cd5f4
+
+@ 0 22 0 142b4cee4b3904b20b9f8189a8aa9f38
++         불투명 타입 `U32`의 컴패니언으로, 그 타입과 함께 `hypotenuse` 패키지로 내보내집니다.
++     entry .Min   0
++     entry .Max   모든 비트가 설정된 `4294967295`
++     entry .underlying   `U32`의 내부가 `Int`라는 증거
++     entry .addable   스코프의 `CheckOverflow` 정책에 따른 `U32 + U32`
++         `overflow.addU32`입니다. `checkedOverflow` 아래에서는 합이 `4294967295`를 넘으면
++         `Arithmetic.Error`를 발생시킵니다.
++     entry .subtractable   스코프의 `CheckOverflow` 정책에 따른 `U32 - U32`
++         `overflow.subtractU32`입니다. `checkedOverflow` 아래에서는 결과가 음수가 될 때
++         `Arithmetic.Error`를 발생시킵니다.
++     entry .multiplicable   스코프의 `CheckOverflow` 정책에 따른 `U32 * U32`
++         `overflow.multiplyU32`입니다. 곱은 `Long`으로 계산되며, `checkedOverflow` 아래에서는
++         32비트 범위에 대해 검사됩니다.
++     entry .divisible   스코프의 `DivisionByZero` 정책에 따른 부호 없는 `U32 / U32`
++         `Integer.divideUnsigned`를 쓰는 `division.divideU32`입니다. 제수가 0이면
++         `checkedDivision` 아래에서는 `Arithmetic.Error`를 발생시키고, `uncheckedDivision`
++         아래에서는 예외를 던집니다.
++     entry .canEqual   `U32`는 다른 `U32`와만 `==`로 비교할 수 있음
++     entry .fromDigits   `genericNumberLiterals` 아래에서 정수 리터럴로 만드는 `U32`
++     entry .textualizable   부호 없는 10진 값을 `Text`로 렌더링함
++     entry .apply   `U32(bits: B32)`: 비트 패턴을 부호 없는 정수로 읽음
++     entry .orderable   `<`, `<=`, `>`, `>=`, `min`, `max`를 위한 부호 없는 비교
++   entry .U16   `0`부터 `65535`까지의 부호 없는 16비트 정수, `hypotenuse.U16` 참고
+
+% 1 1 0 010d0aa6308df82918b50d6ee8fd92a7
+
+@ 0 21 0 1e7ab61061bb4c3a11358b5ec0a1dfec
++         불투명 타입 `U16`의 컴패니언으로, 그 타입과 함께 `hypotenuse` 패키지로 내보내집니다.
++     entry .Min   0
++     entry .Max   모든 비트가 설정된 `65535`
++     entry .underlying   `U16`의 내부가 `Short`라는 증거
++     entry .addable   스코프의 `CheckOverflow` 정책에 따른 `U16 + U16`
++         `overflow.addU16`입니다. `Int`로 계산되며, `checkedOverflow` 아래에서는 `65535`에
++         대해 검사됩니다.
++     entry .subtractable   스코프의 `CheckOverflow` 정책에 따른 `U16 - U16`
++         `overflow.subtractU16`입니다. `checkedOverflow` 아래에서는 결과가 음수이면
++         `Arithmetic.Error`를 발생시킵니다.
++     entry .multiplicable   스코프의 `CheckOverflow` 정책에 따른 `U16 * U16`
++         `overflow.multiplyU16`입니다. `checkedOverflow` 아래에서는 `U16(256) * U16(256)`이
++         오버플로됩니다.
++     entry .divisible   스코프의 `DivisionByZero` 정책에 따른 `U16 / U16`
++     entry .canEqual   `U16`은 다른 `U16`과만 `==`로 비교할 수 있음
++     entry .fromDigits   `genericNumberLiterals` 아래에서 정수 리터럴로 만드는 `U16`
++         범위를 벗어난 리터럴에 대해서는 오류 `↯/s.27.12`, _a U16 may not be less than 0_와
++         오류 `↯/s.27.14`, _a U16 may not be greater than 65535_가 컴파일 타임에 보고됩니다.
++     entry .textualizable   부호 없는 10진 값을 `Text`로 렌더링함
++     entry .apply   `U16(bits: B16)`: 비트 패턴을 부호 없는 정수로 읽음
++     entry .orderable   `<`, `<=`, `>`, `>=`, `min`, `max`를 위한 부호 없는 비교
++   entry .U8   `0`부터 `255`까지의 부호 없는 8비트 정수, `hypotenuse.U8` 참고
+
+% 1 1 0 163d6b95c112f3fe1a6b02f5582f73eb
+
+@ 0 18 0 1e45ec8f4c68ddd3163ba33ff54bbacd
++         불투명 타입 `U8`의 컴패니언으로, 그 타입과 함께 `hypotenuse` 패키지로 내보내집니다.
++     entry .Min   0
++     entry .Max   모든 비트가 설정된 `255`
++     entry .underlying   `U8`의 내부가 `Byte`라는 증거
++     entry .addable   스코프의 `CheckOverflow` 정책에 따른 `U8 + U8`
++         `overflow.addU8`입니다. `checkedOverflow` 아래에서는 합이 `255`를 넘으면
++         `Arithmetic.Error`를 발생시킵니다.
++     entry .subtractable   스코프의 `CheckOverflow` 정책에 따른 `U8 - U8`
++     entry .multiplicable   스코프의 `CheckOverflow` 정책에 따른 `U8 * U8`
++     entry .divisible   스코프의 `DivisionByZero` 정책에 따른 `U8 / U8`
++     entry .canEqual   `U8`은 다른 `U8`과만 `==`로 비교할 수 있음
++     entry .fromDigits   `genericNumberLiterals` 아래에서 정수 리터럴로 만드는 `U8`
++         오류 `↯/s.27.8`, _a U8 may not be less than 0_와 상한을 넘는 리터럴에 대한 오류
++         `↯/s.27.9`가 컴파일 타임에 보고됩니다.
++     entry .textualizable   부호 없는 10진 값을 `Text`로 렌더링함
++     entry .apply   `U8(bits: B8)`: 비트 패턴을 부호 없는 정수로 읽음
++     entry .orderable   `<`, `<=`, `>`, `>=`, `min`, `max`를 위한 부호 없는 비교
++   entry .S64   `S64.Min`부터 `S64.Max`까지의 2의 보수 부호 있는 64비트 정수, `hypotenuse.S64` 참고
+
+% 1 1 0 1250d42b01ce231306f984b7eca33eca
+
+@ 0 1 0 0c94f89bf0c548871a0378ea90524f3b
++         불투명 타입 `S64`의 컴패니언으로, 그 타입과 함께 `hypotenuse` 패키지로 내보내집니다.
+
+% 0 1 0 0d3d5b378d78bd210e05d0fe2cace16c
+
+% 0 1 0 0f5292f3fc39cf321601525f2b95b064
+
+@ 0 21 0 0815cd1e8ad8f73d0a3b418bb7e89271
++     entry .underlying   `S64`의 내부가 `Long`이라는 증거
++     entry .addable   스코프의 `CheckOverflow` 정책에 따른 `S64 + S64`
++         `overflow.addS64`입니다. `uncheckedOverflow` 아래에서는 단일 `ladd`이고,
++         `checkedOverflow` 아래에서는 결과가 `S64 raises Arithmetic.Error`이며, 두 피연산자가
++         모두 합에 없는 부호를 가질 때 오류를 발생시킵니다.
++     entry .subtractable   스코프의 `CheckOverflow` 정책에 따른 `S64 - S64`
++     entry .multiplicable   스코프의 `CheckOverflow` 정책에 따른 `S64 * S64`
++         `checkedOverflow` 아래에서는 `S64.Min*S64(-1)`이 `Arithmetic.Error`를 발생시키며,
++         상위 워드(`Math.multiplyHigh`)가 하위 워드의 부호 확장이 아닌 모든 곱도
++         마찬가지입니다.
++     entry .divisible   스코프의 `DivisionByZero` 정책에 따른, 버림 방식의 `S64 / S64`
++         `Long` 나눗셈이 0 쪽으로 버리듯이 `S64((-7L).bits)/S64(2L.bits)`는 `-3`입니다.
++         내림 나눗셈은 `/-`입니다.
++     entry .canEqual   `S64`는 부호 있는 수 타입, 부동소수점 수 타입, 기본 수 타입 어느 것과도 `==`로 비교할 수 있음
++         `F64`, `F32`, `S64`, `S32`, `S16`, `S8`, `Float`, `Double`, `Long`, `Int`, `Short`,
++         `Byte`입니다.
++     entry .fromDigits   `genericNumberLiterals` 아래에서 정수 리터럴로 만드는 `S64`
++     entry .textualizable   부호 있는 10진 값을 `Text`로 렌더링함
++     entry .apply   `S64(bits: B64)`: 비트 패턴을 부호 있는 정수로 읽음
++     entry .orderable   `<`, `<=`, `>`, `>=`, `min`, `max`를 위한 부호 있는 비교
++   entry .S32   `S32.Min`부터 `S32.Max`까지의 2의 보수 부호 있는 32비트 정수, `hypotenuse.S32` 참고
+
+% 1 1 0 1beefd60ac2e361803ec57db41bdf96c
+
+@ 0 1 0 10e03a21d4befb80025635fa7d4cb97a
++         불투명 타입 `S32`의 컴패니언으로, 그 타입과 함께 `hypotenuse` 패키지로 내보내집니다.
+
+% 0 1 0 132ef17d14896aa502e8843e7a19e743
+
+% 0 1 0 15c7f2e5072e7df619efc21f483bb4c4
+
+@ 0 15 0 07ee031a03501aca03984c41534287d2
++     entry .underlying   `S32`의 내부가 `Int`라는 증거
++     entry .addable   스코프의 `CheckOverflow` 정책에 따른 `S32 + S32`
++         `overflow.addS32`입니다. `checkedOverflow` 아래에서는 `S32.Max + S32(1)`과
++         `S32.Min + S32(-1)`이 `Arithmetic.Error`를 발생시킵니다.
++     entry .subtractable   스코프의 `CheckOverflow` 정책에 따른 `S32 - S32`
++     entry .multiplicable   스코프의 `CheckOverflow` 정책에 따른 `S32 * S32`
++         곱은 `Long`으로 계산되며, `checkedOverflow` 아래에서는 `Int`에 들어가는지
++         검사됩니다.
++     entry .divisible   스코프의 `DivisionByZero` 정책에 따른, 버림 방식의 `S32 / S32`
++     entry .canEqual   `S32`는 부호 있는 수 타입, 부동소수점 수 타입, 기본 수 타입 어느 것과도 `==`로 비교할 수 있음
++     entry .fromDigits   `genericNumberLiterals` 아래에서 정수 리터럴로 만드는 `S32`
++     entry .textualizable   부호 있는 10진 값을 `Text`로 렌더링함
++     entry .apply   `S32(bits: B32)`: 비트 패턴을 부호 있는 정수로 읽음
++     entry .orderable   `<`, `<=`, `>`, `>=`, `min`, `max`를 위한 부호 있는 비교
++   entry .S16   `-32768`부터 `32767`까지의 2의 보수 부호 있는 16비트 정수, `hypotenuse.S16` 참고
+
+% 1 1 0 05c5206ef886573a0d160243020e8d0f
+
+@ 0 1 0 1d2a8d64b12c8f37187aee5cb33b885e
++         불투명 타입 `S16`의 컴패니언으로, 그 타입과 함께 `hypotenuse` 패키지로 내보내집니다.
+
+% 0 1 0 022e37e85a8ace2c1d4450f38f5a2249
+
+% 0 1 0 0efd97cbf50699d718ad9e2f4d7483f2
+
+@ 0 13 0 0787fd43d677aac00c4e2c2677f52d20
++     entry .underlying   `S16`의 내부가 `Short`라는 증거
++     entry .addable   스코프의 `CheckOverflow` 정책에 따른 `S16 + S16`
++     entry .subtractable   스코프의 `CheckOverflow` 정책에 따른 `S16 - S16`
++     entry .multiplicable   스코프의 `CheckOverflow` 정책에 따른 `S16 * S16`
++     entry .divisible   스코프의 `DivisionByZero` 정책에 따른, 버림 방식의 `S16 / S16`
++     entry .canEqual   `S16`은 부호 있는 수 타입, 부동소수점 수 타입, 기본 수 타입 어느 것과도 `==`로 비교할 수 있음
++     entry .fromDigits   `genericNumberLiterals` 아래에서 정수 리터럴로 만드는 `S16`
++         오류 `↯/s.27.1`, _an S16 may not be less than -32768_와 오류 `↯/s.27.7`, _an S16 may
++         not be greater than 32767_이 컴파일 타임에 보고됩니다.
++     entry .textualizable   부호 있는 10진 값을 `Text`로 렌더링함
++     entry .apply   `S16(bits: B16)`: 비트 패턴을 부호 있는 정수로 읽음
++     entry .orderable   `<`, `<=`, `>`, `>=`, `min`, `max`를 위한 부호 있는 비교
++   entry .S8   `-128`부터 `127`까지의 2의 보수 부호 있는 8비트 정수, `hypotenuse.S8` 참고
+
+% 1 1 0 1022fa8fc8d9dfcb1257b7290c0c58fd
+
+@ 0 1 0 19ade10f68d5662405819bbaa029eb03
++         불투명 타입 `S8`의 컴패니언으로, 그 타입과 함께 `hypotenuse` 패키지로 내보내집니다.
+
+% 0 1 0 0561972a06975f5c10db68b2b7896cb3
+
+% 0 1 0 1363ae282b7bc2e413f7313f1482ad25
+
+@ 0 16 0 1041ec27029104861cf017f9cc9acfd0
++     entry .underlying   `S8`의 내부가 `Byte`라는 증거
++     entry .addable   스코프의 `CheckOverflow` 정책에 따른 `S8 + S8`
++     entry .subtractable   스코프의 `CheckOverflow` 정책에 따른 `S8 - S8`
++     entry .multiplicable   스코프의 `CheckOverflow` 정책에 따른 `S8 * S8`
++     entry .divisible   스코프의 `DivisionByZero` 정책에 따른, 버림 방식의 `S8 / S8`
++     entry .canEqual   `S8`은 부호 있는 수 타입, 부동소수점 수 타입, 기본 수 타입 어느 것과도 `==`로 비교할 수 있음
++     entry .fromDigits   `genericNumberLiterals` 아래에서 정수 리터럴로 만드는 `S8`
++         오류 `↯/s.27.6`, _an S8 may not be less than -128_과 오류 `↯/s.27.13`, _an S8 may
++         not be greater than 127_이 컴파일 타임에 보고됩니다.
++     entry .textualizable   부호 있는 10진 값을 `Text`로 렌더링함
++     entry .apply   `S8(bits: B8)`: 비트 패턴을 부호 있는 정수로 읽음
++     entry .inquality   `<`, `<=`, `>`, `>=`, `min`, `max`를 위한 부호 있는 비교
++         컴패니언을 통해 암시적 스코프에 있는 `S8 is Orderable` given입니다. 다른 모든 수
++         타입의 `orderable` given에 해당하는 것이며, 이름만 다릅니다.
++   entry .F64   자신으로 확대되는 모든 값과 혼합 산술이 가능한 64비트 IEEE 부동소수점 수, `hypotenuse.F64` 참고
+
+% 1 1 0 1db69c1ebdadfe050649128b05862b84
+
+@ 0 2 0 0a29581d83528ccb063cf418c1d8b586
++         불투명 타입 `F64`의 컴패니언으로, 그 타입과 함께 `hypotenuse` 패키지로 내보내집니다.
++     entry .Min   가장 작은 음의 유한 값인 `Double.MinValue`
+
+% 0 1 0 159826ad3fbbb7f10f0cef64a05f2a8f
+
+@ 0 14 0 117f2f022c23ba07040144aec082d3a5
++     entry .underlying   `F64`의 내부가 `Double`이라는 증거
++     entry .Addition   `F64 + F64` 인스턴스, `add`가 `dadd`로 인라인되도록 싱글턴 객체로 둠
++     entry .Subtraction   `F64 - F64` 인스턴스, 싱글턴 객체
++     entry .Multiplication   `F64 * F64` 인스턴스, 싱글턴 객체
++     entry .Division   `F64 / F64` 인스턴스, 싱글턴 객체
++     entry .Negation   `F64`에 대한 전위 `-` 인스턴스, 싱글턴 객체
++     entry .addable   싱글턴 타입으로 지정한 `Addition` 객체인 `F64 + F64`
++         컴패니언을 통해 암시적 스코프에 있으므로, 제네릭 `[n: Addable by n to n]` 바운드를
++         임포트 없이 `F64`가 만족합니다.
++     entry .subtractable   싱글턴 타입으로 지정한 `Subtraction` 객체인 `F64 - F64`
++     entry .multiplicable   싱글턴 타입으로 지정한 `Multiplication` 객체인 `F64 * F64`
++     entry .divisible   싱글턴 타입으로 지정한 `Division` 객체인 `F64 / F64`
++     entry .negatable   싱글턴 타입으로 지정한 `Negation` 객체인, `F64`에 대한 전위 `-`
++     entry .Widening   `F64`로의 변환으로, 그 피연산자와 `F64`의 산술도 함께 지님
+
+% 1 1 0 110ff93c2d63bdef1b85095213cf2a5f
+
+@ 0 10 0 118ff2cdbc3f69081ee5ee7d7f3b31fa
++           `Widening[right]`는 `Conversion[right, F64]`를 확장하며 네 싱글턴 객체
++           `Addition`, `Subtraction`, `Multiplication`, `Division`을 담습니다. 각각은
++           왼쪽에 `F64`, 오른쪽에 `right`가 오는 경우에 대한 해당 기호 타입클래스의
++           인스턴스입니다. 오른쪽 피연산자를 변환한 뒤 기본 타입의 연산을 수행합니다. 이
++           컴패니언의 모든 변환 객체(`DoubleConversion`, `IntConversion`, `U8Conversion`, …)가
++           이를 확장하며, `addableWidening` 계열의 given이 이를 통해 인스턴스를 찾습니다.
++           `F64(1.5)*2`와 `F64(0.5) + u8`이 해결되는 방식이 이것입니다. `F64` 산술에 새
++           피연산자 타입을 추가하는 라이브러리는 `Widening[T]`를 확장하는 객체와 그 싱글턴
++           타입의 given을 제공합니다.
++       entry #Addition   `F64 + right`, 오른쪽 피연산자를 먼저 변환함
+
+% 0 1 0 10ba01e83859a7ab0fec1d28837965c4
+
+% 0 1 0 1d1d8e347a43b86908388702dc310ee8
+
+% 0 1 0 18d1279f50f1cc1f0738ce25626b8ff8
+
+@ 0 38 0 1ebb0171638e7de010786589bc12ccd8
++     entry .addableWidening   `Widening`이 있는 모든 `right`에 대한 `F64 + right`, `F64 is Addable by right to F64`로
++         의존 타입이 아닌 평범한 세분화 타입을 가진 transparent given이므로, 탐색은
++         `Widening`을 찾기 전에 기대되는 피연산자로부터 `right`를 확정합니다. 소환된
++         인스턴스는 여전히 객체의 싱글턴 타입을 가지며, 이를 통해 `add`가 인라인됩니다.
++     entry .subtractableWidening   `Widening`이 있는 모든 `right`에 대한 `F64 - right`
++     entry .multiplicableWidening   `Widening`이 있는 모든 `right`에 대한 `F64 * right`
++     entry .divisibleWidening   `Widening`이 있는 모든 `right`에 대한 `F64 / right`
++     entry .canEqual   `F64`는 `F64`, 부호 있는 정수 타입, `Double`, `Long`, `Int`, `Short`, `Byte`와 `==`로 비교할 수 있음
++     entry .apply   `F64(double)`, `F64(bits: B64)`, 또는 `F64(sign, exponent: B16, mantissa: B64)`
++         `F64(bits)`는 `Double.longBitsToDouble`이며, 인자가 세 개인 형태는 부호 비트, 편향된
++         지수, 52비트 가수로 IEEE 패턴을 조립합니다.
++     entry .orderable   `<`, `<=`, `>`, `>=`, `min`, `max`를 위한 두 `F64`의 비교
++         IEEE 비교이므로 `NaN`과의 모든 비교는 거짓입니다.
++     entry .commensurableInt   `f64 < 2`: `F64`와 `Int`의 비교
++     entry .commensurable   `f64 < 2.5`: `F64`와 `Double`의 비교
++     entry .DoubleConversion   `Widening[Double]`: `Double`은 이미 `F64`임
++     entry .doubleConversion   `F64`가 필요한 자리에 `Double`이 놓이고 그 피연산자가 될 수 있게 하는 given
++     entry .FloatConversion   `Widening[Float]`
++     entry .floatConversion   `Float`를 `F64`로 변환하는 given
++     entry .IntConversion   `Widening[Int]`
++     entry .intConversion   `Int`를 `F64`로 정확히 변환하는 given
++     entry .ShortConversion   `Widening[Short]`
++     entry .shortConversion   `Short`를 `F64`로 변환하는 given
++     entry .ByteConversion   `Widening[Byte]`
++     entry .byteConversion   `Byte`를 `F64`로 변환하는 given
++     entry .U32Conversion   부호 없는 값에 따른 `Widening[U32]`
++     entry .u32Conversion   `U32`를 `F64`로 정확히 변환하는 given
++     entry .S32Conversion   `Widening[S32]`
++     entry .s32Conversion   `S32`를 `F64`로 정확히 변환하는 given
++     entry .U16Conversion   부호 없는 값에 따른 `Widening[U16]`
++     entry .u16Conversion   `U16`을 `F64`로 변환하는 given
++     entry .U8Conversion   부호 없는 값에 따른 `Widening[U8]`, 그래서 `U8(200)`은 `200.0`
++     entry .u8Conversion   `U8`을 `F64`로 변환하는 given
++     entry .S16Conversion   `Widening[S16]`
++     entry .s16Conversion   `S16`을 `F64`로 변환하는 given
++     entry .S8Conversion   `Widening[S8]`
++     entry .s8Conversion   `S8`을 `F64`로 변환하는 given
++   entry .F32   자신으로 확대되는 모든 값과 혼합 산술이 가능한 32비트 IEEE 부동소수점 수, `hypotenuse.F32` 참고
+
+% 1 1 0 067bc2e5c82af3911bd8dfad2f3711cc
+
+@ 0 2 0 1dad68f2be320135066cfb8db577a976
++         불투명 타입 `F32`의 컴패니언으로, 그 타입과 함께 `hypotenuse` 패키지로 내보내집니다.
++     entry .Min   가장 작은 음의 유한 값인 `Float.MinValue`
+
+% 0 1 0 112464be7767770f175c41e4676bfec7
+
+@ 0 12 0 1f65d25ba0cdd69f1fa14c0e2e4a65de
++     entry .underlying   `F32`의 내부가 `Float`라는 증거
++     entry .Addition   `F32 + F32` 인스턴스, `add`가 `fadd`로 인라인되도록 싱글턴 객체로 둠
++     entry .Subtraction   `F32 - F32` 인스턴스, 싱글턴 객체
++     entry .Multiplication   `F32 * F32` 인스턴스, 싱글턴 객체
++     entry .Division   `F32 / F32` 인스턴스, 싱글턴 객체
++     entry .Negation   `F32`에 대한 전위 `-` 인스턴스, 싱글턴 객체
++     entry .addable   싱글턴 타입으로 지정한 `Addition` 객체인 `F32 + F32`
++     entry .subtractable   싱글턴 타입으로 지정한 `Subtraction` 객체인 `F32 - F32`
++     entry .multiplicable   싱글턴 타입으로 지정한 `Multiplication` 객체인 `F32 * F32`
++     entry .divisible   싱글턴 타입으로 지정한 `Division` 객체인 `F32 / F32`
++     entry .negatable   싱글턴 타입으로 지정한 `Negation` 객체인, `F32`에 대한 전위 `-`
++     entry .Widening   `F32`로의 변환으로, 그 피연산자와 `F32`의 산술도 함께 지님
+
+% 1 1 0 11604bbd493e27820f0b1edd3c92ed6d
+
+@ 0 5 0 17f721dcde7a0fed1fa8ffc6b5b3b5a9
++           `Widening[right]`는 `Conversion[right, F32]`를 확장하며, `F64.Widening`이
++           `F64`에 대해 그러하듯 왼쪽에 `F32`, 오른쪽에 `right`가 오는 경우의 `Addition`,
++           `Subtraction`, `Multiplication`, `Division` 인스턴스를 담습니다. 변환 객체
++           `FloatConversion` … `S8Conversion`이 이를 확장합니다.
++       entry #Addition   `F32 + right`, 오른쪽 피연산자를 먼저 변환함
+
+% 0 1 0 0dd8fae3081b23fd0f5ace042569e976
+
+% 0 1 0 1a3c872f4a0534bb07a737de7e21929a
+
+% 0 1 0 15f0209a20b3487106a77f01045c13aa
+
+@ 0 22 0 0605263a22c710e116a24bd1c3bcfeff
++     entry .addableWidening   `Widening`이 있는 모든 `right`에 대한 `F32 + right`
++     entry .subtractableWidening   `Widening`이 있는 모든 `right`에 대한 `F32 - right`
++     entry .multiplicableWidening   `Widening`이 있는 모든 `right`에 대한 `F32 * right`
++     entry .divisibleWidening   `Widening`이 있는 모든 `right`에 대한 `F32 / right`
++     entry .canEqual   `F32`는 `F32`, 부호 있는 정수 타입, `Float`, `Long`, `Int`, `Short`, `Byte`와 `==`로 비교할 수 있음
++     entry .orderable   `<`, `<=`, `>`, `>=`, `min`, `max`를 위한 두 `F32`의 IEEE 비교
++     entry .apply   `F32(float)`, `F32(bits: B32)`, 또는 `F32(sign, exponent: B16, mantissa: B32)`
++     entry .FloatConversion   `Widening[Float]`: `Float`는 이미 `F32`임
++     entry .floatConversion   `F32`가 필요한 자리에 `Float`가 놓이고 그 피연산자가 될 수 있게 하는 given
++     entry .ShortConversion   `Widening[Short]`
++     entry .shortConversion   `Short`를 `F32`로 정확히 변환하는 given
++     entry .ByteConversion   `Widening[Byte]`
++     entry .byteConversion   `Byte`를 `F32`로 변환하는 given
++     entry .U16Conversion   부호 없는 값에 따른 `Widening[U16]`
++     entry .u16Conversion   `U16`을 `F32`로 변환하는 given
++     entry .U8Conversion   부호 없는 값에 따른 `Widening[U8]`
++     entry .u8Conversion   `U8`을 `F32`로 변환하는 given
++     entry .S16Conversion   `Widening[S16]`
++     entry .s16Conversion   `S16`을 `F32`로 변환하는 given
++     entry .S8Conversion   `Widening[S8]`
++     entry .s8Conversion   `S8`을 `F32`로 변환하는 given
++   entry .B64   64비트 패턴: 시프트, 회전, 마스크, 비트 주소 지정은 있지만 산술은 없음, `hypotenuse.B64` 참고
+
+% 1 1 0 181e8091b0cb16951e6be102882a59c4
+
+@ 0 9 0 0775573a68b185cc17d1cacce608f7d2
++         불투명 타입 `B64`의 컴패니언으로, 그 타입과 함께 `hypotenuse` 패키지로 내보내집니다.
++     entry .underlying   `B64`의 내부가 `Long`이라는 증거
++     entry .block   `B64.block(n)`: 최하위 `n`비트가 설정됨
++     entry .set   서수로 지정한 비트 하나, 또는 구간으로 지정한 연속 비트가 설정된 마스크
++         `B64.set(Ter)`는 `0b100`이고, `B64.set(Prim thru Ter)`는 `0b111`입니다.
++     entry .apply   `Long`, `Int`, `Short`, `Byte`, 또는 빅 엔디언 바이트 여덟 개로 만드는 `B64`
++         `B64(bytes, offset = 0)`은 `bytes(offset)`을 최상위 바이트로 읽습니다. 더 좁은 기본
++         타입은 `toLong`처럼 부호 확장됩니다.
++   entry .B32   32비트 패턴: 시프트, 회전, 마스크, 비트 주소 지정은 있지만 산술은 없음, `hypotenuse.B32` 참고
+
+% 1 1 0 1dc87c101dbab8fd0978f36f422f3224
+
+@ 0 6 0 05307900efcf7ac0014f4fb2471a61ad
++         불투명 타입 `B32`의 컴패니언으로, 그 타입과 함께 `hypotenuse` 패키지로 내보내집니다.
++     entry .underlying   `B32`의 내부가 `Int`라는 증거
++     entry .block   `B32.block(n)`: 최하위 `n`비트가 설정됨
++     entry .set   서수로 지정한 비트 하나, 또는 구간으로 지정한 연속 비트가 설정된 마스크
++     entry .apply   `Int`, `Short`, `Byte`, 또는 오프셋 위치의 빅 엔디언 바이트 네 개로 만드는 `B32`
++   entry .B16   16비트 패턴: 시프트, 회전, 마스크, 비트 주소 지정은 있지만 산술은 없음, `hypotenuse.B16` 참고
+
+% 1 1 0 14e237175a2bdac701d31c521d7bb958
+
+@ 0 6 0 0ad9ba7841448f3e0dea21e19048606a
++         불투명 타입 `B16`의 컴패니언으로, 그 타입과 함께 `hypotenuse` 패키지로 내보내집니다.
++     entry .underlying   `B16`의 내부가 `Short`라는 증거
++     entry .block   `B16.block(n)`: 최하위 `n`비트가 설정됨
++     entry .set   서수로 지정한 비트 하나, 또는 구간으로 지정한 연속 비트가 설정된 마스크
++     entry .apply   `Short`, `Byte`, 또는 오프셋 위치의 빅 엔디언 바이트 두 개로 만드는 `B16`
++   entry .B8   8비트 패턴: 시프트, 회전, 마스크, 비트 주소 지정은 있지만 산술은 없음, `hypotenuse.B8` 참고
+
+% 1 1 0 146ec9c66f2baef101e81e2616d79ac6
+
+@ 0 68 0 0c7e1f153a881e93028ea4fb83aa5051
++         불투명 타입 `B8`의 컴패니언으로, 그 타입과 함께 `hypotenuse` 패키지로 내보내집니다.
++     entry .underlying   `B8`의 내부가 `Byte`라는 증거
++     entry .block   `B8.block(n)`: 최하위 `n`비트가 설정됨
++     entry .set   서수로 지정한 비트 하나, 또는 구간으로 지정한 연속 비트가 설정된 마스크
++     entry .apply   `B8(byte)`: `Byte`로 만드는 패턴
++   entry .abs   절댓값: `S8`…`S64`, `F32`, `F64`
++   entry .long   `Long`으로 나타낸 값: `S8`…`S64`, 그리고 `U8`…`U32`의 부호 없는 값
++   entry .int   `Int`로 나타낸 값: `S8`, `S16`, `S32`, 그리고 `U8`과 `U16`의 부호 없는 값
++   entry .short   `Short`로 나타낸 값: `S8`, `S16`, 그리고 `U8`의 부호 없는 값
++   entry .byte   `S8` 또는 `U8`의 원시 바이트
++   entry .octal   8진법으로 나타낸 값: 모든 `U*`와 `S*` 타입, `B8`…`B64`에서는 너비만큼 패딩함
++   entry .hex   16진법으로 나타낸 값: 모든 `U*`와 `S*` 타입, `B8`…`B64`에서는 너비만큼 패딩함
++   entry .base32   32진법으로 나타낸 값: 모든 `U*`와 `S*` 타입
++   entry .binary   2진법으로 나타낸 값: 모든 `U*`와 `S*` 타입, `B8`…`B64`에서는 너비만큼 패딩함
++   entry .text   `U8`…`U64`의 부호 없는 10진 값, `Text`로
++   entry .%%   `S8`…`S64`의 내림 나머지
++   entry ./-   `S8`…`S64`의 내림 나눗셈
++   entry .%   `S8`…`S64`에서는 버림 나머지, `U8`…`U64`에서는 부호 없는 나머지
++   entry .**   거듭제곱, `S8`…`S64`에서는 `Double`로, `F32`와 `F64`에서는 같은 타입으로
++   entry .bits   모든 `U*`, `S*`, `F*` 값의 비트 패턴을 그 너비의 `B*`로 나타낸 값
++   entry .gcd   모든 `U*`와 `S*` 타입의 최대공약수
++   entry .s8   부호 있는 수로 재해석한 `B8`
++   entry .u8   부호 없는 수로 재해석한 `B8`
++   entry .s16   부호 있는 수로 재해석한 `B16`, 또는 확대한 `U8`
++   entry .u16   부호 없는 수로 재해석한 `B16`, 또는 확대한 `U8`
++   entry .s32   부호 있는 수로 재해석한 `B32`, 또는 확대한 `U8`이나 `U16`
++   entry .u32   부호 없는 수로 재해석한 `B32`, 또는 확대한 `U8`이나 `U16`
++   entry .s64   부호 있는 수로 재해석한 `B64`, 또는 확대한 `U8`, `U16`이나 `U32`
++   entry .u64   부호 없는 수로 재해석한 `B64`, 또는 확대한 `U8`, `U16`이나 `U32`
++   entry .apply   `B*`에서: `Interval`의 비트를 아래로 시프트한 값, 또는 0부터 세는 위치의 비트 하나
++   entry .set   `B*`에서: 비트 하나 또는 연속 비트를 설정한 패턴
++   entry .clear   `B*`에서: 비트 하나 또는 연속 비트를 지운 패턴
++   entry .flip   `B*`에서: 비트 하나 또는 연속 비트를 반전한 패턴
++   entry .bit   `B*`에서: 서수 위치의 비트가 설정되었는지 여부, `Prim`이 최하위 비트
++   entry .<<<   `B*`에서: 비트 수만큼 왼쪽으로 회전
++   entry .>>>   `B*`에서: 비트 수만큼 오른쪽으로 회전
++   entry .<<   `B*`에서: 왼쪽 시프트
++   entry .>>   `B*`에서: 논리 오른쪽 시프트, 부호 확장하지 않음
++   entry .&   `B*`에서: 비트 단위 AND, 패턴 타입으로 변환되는 모든 피연산자와
++   entry .|   `B*`에서: 비트 단위 OR
++   entry .^   `B*`에서: 비트 단위 배타적 OR
++   entry .unary_~   `B*`에서: 비트 단위 반전, 전위 `~`로
++   entry .leadingZeros   `B*`에서: 가장 높은 설정 비트 위쪽의 0 비트 수
++   entry .trailingZeros   `B*`에서: 가장 낮은 설정 비트 아래쪽의 0 비트 수
++   entry .ones   `B*`에서: 설정된 비트 수, `S32`로
++   entry .zeros   `B*`에서: 너비에서 설정된 비트 수를 뺀 값, `S32`로
++   entry .reverse   `B*`에서: 비트 순서를 뒤집은 패턴
++   entry .bytes   `B16`, `B32` 또는 `B64`에서: 빅 엔디언 바이트로 나타낸 패턴
++   entry .double   `F64` 또는 `F32`의 `Double`
++   entry .float   `F32`의 `Float`
++   entry .mantissa   `F64` 패턴의 하위 52비트, `B64`로
++   entry .exponent   `F64`(`B16`으로) 또는 `F32`(`Int`로)의 편향되지 않은 지수
++   entry .sqrt   `F64` 또는 `F32`의 제곱근
++   entry .cbrt   `F64` 또는 `F32`의 세제곱근
++   entry .ceiling   `F64` 또는 `F32`의 올림
++   entry .floor   `F64` 또는 `F32`의 내림
++   entry .increment   위쪽으로 다음 `F64` 또는 `F32`
++   entry .decrement   아래쪽으로 다음 `F64` 또는 `F32`
++   entry .successor   위쪽으로 다음 `F64` 또는 `F32`, `increment`와 같음
++   entry .predecessor   아래쪽으로 다음 `F64` 또는 `F32`, `decrement`와 같음
++   entry .round   가장 가까운 `Long`으로 반올림한 `F64` 또는 `F32`
++   entry .scalb   2의 거듭제곱을 곱한 `F64` 또는 `F32`
++   entry .signum   `F64` 또는 `F32`의 부호, `-1.0 | 0.0 | 1.0`로
++   entry .ulp   `F64` 또는 `F32`의 마지막 자리 단위
++   entry .rawBits   `F64` 또는 `F32`의 IEEE 패턴, `NaN` 페이로드 보존
++   entry .finite   `F64` 또는 `F32`가 유한한지 여부
++   entry .infinite   `F64` 또는 `F32`가 무한한지 여부
++   entry .nan   `F64` 또는 `F32`가 `NaN`인지 여부
+
+@ 0 1 0 0f09cbf14874477f0beb94c116a3c864
++ entry .protointernal   `bin"…"`, `hex"…"`, 타입 있는 리터럴, 연쇄 비교를 뒷받침하는 매크로 구현
+
+% 1 1 0 13ffd91eed20f64609258037d09d79ea
+
+% 2 1 0 0b41955e154e125a028841ee72825ccc
+
+@ 0 12 0 070de7423e6b3d6e04371e41da5d9c0b
++       직접 사용하지 않습니다. 이 객체는 매크로에 안정적인 자리를 주기 위해 존재합니다.
++   entry .bin   `bin"…"`을 뒷받침하는 매크로: 숫자를 검증하고 `Byte`, `Short`, `Int` 또는 `Long`을 스플라이스함
++   entry .hex   `hex"…"`을 뒷받침하는 매크로: 숫자를 검증하고 동결된 바이트 배열을 스플라이스함
++   entry .parseU64   `FromDigits`를 통해 컴파일 타임에 `U64` 리터럴의 숫자를 파싱함
++   entry .parseS64   `S64` 리터럴의 숫자를 파싱함
++   entry .parseU32   `U32` 리터럴의 숫자를 파싱함
++   entry .parseS32   `S32` 리터럴의 숫자를 파싱함
++   entry .parseU16   `U16` 리터럴의 숫자를 파싱하며, 범위를 벗어나면 중단함
++   entry .parseS16   `S16` 리터럴의 숫자를 파싱하며, 범위를 벗어나면 중단함
++   entry .parseU8   `U8` 리터럴의 숫자를 파싱하며, 범위를 벗어나면 중단함
++   entry .parseS8   `S8` 리터럴의 숫자를 파싱하며, 범위를 벗어나면 중단함
++   entry .commensurable   `Commensurable.numeric`을 뒷받침하는 매크로: `(a < x) < b`를 `a < x && x < b`로 재작성함
+
+@ 0 1 0 1b5ef8f16c91692703c3b32e6e496b12
++ entry .Checkable   `===`와 `!==`를 뒷받침하는 타입클래스: 값이 다른 값, 경우에 따라 다른 타입의 값과 맞는지 검사함
+
+% 1 1 0 0cb0619322e21bb81a9804e2d73b391a
+
+@ 0 6 0 1aac2c39965cbf8c04015743b8a314f1
++       `left is Checkable against right`는 `left`가 `right`와 맞는지 판정하며, `===`가 이를
++       참조합니다. 의도적으로 `==`보다 느슨합니다. 두 쪽의 타입이 다를 수 있으므로 값을
++       `Tolerance`와 비교하거나(`x === 1.0 ± 0.01`), 동결된 배열을 다른 배열과 내용으로
++       비교하거나, `Chain`을 `Chain`과 요소별로 비교할 수 있으며, `===`로 쓴 테스트 단언은
++       그것이 뜻하는 비교 그대로 읽힙니다. probably의 단언이 쓰는 비교이며,
++       `hypotenuse.check`에 있습니다.
+
+% 2 1 0 1693f65ad7b622ad1bcf5c105d372cf7
+
+% 3 1 0 09ed7cbdc1b0a8040beb6271df1aa547
+
+% 0 1 0 18e69f60ed34507a1458127c33bbe0f3
+
+% 0 1 0 0bfac7570776361d1110321f71d6a5de
+
+% 0 1 0 16bc40d84af16d410aff81e68afd59e1
+
+% 0 1 0 116a719c7032233b1d8ef6c1ce6b9009
+
+% 0 1 0 08fbba636d59e5e20aebe5ad5b4d0166
+
+% 1 1 0 11ea0d224c249fe91d271b2397df89cd
+
+@ 0 2 0 043d300b49cfda560655dd75ca471b69
++       인스턴스는 `.apply`를 통해 람다로 작성하며, `#contramap`은 어떤 타입을 주체 타입으로
++       매핑하여 그 타입의 인스턴스를 파생합니다.
+
+% 0 1 0 080cac64f0e17d4809ce4035aed741d8
+
+% 0 1 0 03b4a7b40688f87b0e51407c9d219f10
+
+@ 0 10 0 0810a770ecfcf2210a200f2f75ba3883
++   entry .frozenArray   두 동결된 배열은 요소 타입과 상관없이 요소가 같으면 같다고 검사됨
++   entry .stream   두 `Chain`은 요소가 `Checkable`일 때 요소별로 같은지 검사됨
++       길이가 같아야 합니다. 더 짧은 체인은 접두사로 일치하지 않습니다.
++   entry .tolerance2   값은 자기 타입의 `Tolerance`가 그 값을 포함할 때 그 허용 범위와 맞다고 검사됨
++   entry .commensurable   자신과 비교 가능한 모든 타입은 어느 쪽도 다른 쪽보다 작지 않을 때 같다고 검사됨
++       스코프의 `Commensurable`을 통한 `left <= right && right <= left`이므로, 모든 수
++       타입은 자체 인스턴스 없이도 자신에 대해 `Checkable`입니다.
++   entry .apply   `Checkable((left, right) => …)`: 술어로 만드는 인스턴스
++   entry #check   `left`가 `right`와 맞는지 여부
++   entry #contramap   다른 타입의 인스턴스, 검사 전에 그 타입을 이 타입으로 매핑함
+
+@ 0 1 0 163c7ab0fd684e0a1e1338badc76acf7
++ entry .Tolerance   양쪽에 여유 폭이 있는 값으로, `===`가 값을 이에 맞춰 봄
+
+% 1 1 0 009e1bbb0eff7c1304f249c429ce35fb
+
+@ 0 3 0 1f8059ed029d8d440c7250c211e1bbfc
++       `Tolerance(base, tolerance)`는 `base - tolerance`부터 `base + tolerance`까지,
++       경계를 포함하여 모든 값을 포함합니다. `Orderable`이 있고 자신에 대해 `Addable`이며
++       `Subtractable`인 모든 타입에서 `+/-` 또는 `±`로 만들고, `===`로 맞춰 봅니다.
+
+% 2 1 0 0cf24ed3b7924d37056cee1dffd2843b
+
+% 3 1 0 1ea0a9621ef29cb404ddcc381c391e38
+
+% 0 1 0 113d856c6e720a46119af05e4169799d
+
+% 0 1 0 0350d30819b260aa0b7901201de7c480
+
+% 0 1 0 1470c00a635281f11689f1f82f7738e6
+
+% 0 1 0 0781c7f5d8946cd70c878119958af75a
+
+% 1 1 0 0643ecefd18ab5b108e562409e85a406
+
+% 0 1 0 17c9655cd380655616309b10a5b4899f
+
+% 0 1 0 1aa4b8b636cbe89501c80ddebc045fe1
+
+@ 0 3 0 0be9cc8fba2cbf6315b2c5814f3d2686
++   entry #base   범위의 중심
++   entry #tolerance   범위의 절반 폭
++   entry #covers   값이 경계를 포함한 범위 안에 있는지 여부
+
+@ 0 5 0 10ee6e3716b89b7403ccb05b18ab6b70
++ entry .===   `left === right`: `Checkable`을 통해 `left`가 `right`와 맞는지 여부
++     `hypotenuse.check`에 있는, 모든 값에 대한 확장으로, 스코프의 `left is Checkable
++     against right`를 받습니다. `==`와 달리 두 쪽의 타입이 다를 수 있으므로, 수를
++     `Tolerance`와 비교할 수 있고, 타입의 `equals`를 건드리지 않고도 테스트용 동치 개념을
++     제공할 수 있습니다.
+
+@ 0 1 0 02c8272964e7c78f0307185fe22185c4
++ entry .!==   `left !== right`: `===`의 부정
+
+@ 0 5 0 08dfab0c3f2553c00eea09feaa82ab8b
++ entry .+/-   `base +/- tolerance`: `===`가 맞춰 볼 `Tolerance`
++     자신에 대해 `Commensurable`이고, 자신에 대해 자신으로 `Addable`이며, 자신에 대해 자신으로
++     `Subtractable`인 타입의 모든 값에 대한 확장입니다. 기본 타입, 타입 있는 수, 물리량이
++     그렇습니다. `10 +/- 2`는 타입의 `Commensurable`이 제공하는 `>=`를 통해 `8`부터 `12`까지,
++     경계를 포함하여 모든 값을 포함합니다.
+
+@ 0 1 0 0268aca0f56ef4e31b3ce690bc98b4c2
++ entry .±   `base ± tolerance`: `+/-`와 같은 `Tolerance`, 그 기호가 있는 키보드를 위함

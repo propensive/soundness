@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 8 0 189961ca3c376b77069b301696c3c6c6
++ column  매개변수
++ column  기본값
++ column  효과
++ row  `width`  없음  채울 폭
++ row  `gap`  `2`  이웃한 열 사이의 칸 수
++ row  `uniform`  `false`  `true`이면 폭이 같은 레이아웃만 고려함
++ row  `downward`  `false`  `true`이면 항목을 각 행을 가로질러 읽지 않고 각 열을 따라 아래로 읽음
++ row  `align`  `TextAlignment.Left`  각 셀을 열 안에서 채우는 방식

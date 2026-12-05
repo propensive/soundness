@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 0c189bbebf5981a40512517aec364051
++ `distillate.Decodable.enumeration`은 `reflect.Enum`을 그 (레이블이 바뀌었을 수도 있는) 이름으로
++ 디코딩합니다. 출력되는 메시지는 `the specified variant ($inputLabel) is not one of the valid variants
++ ($validVariants) of the enumeration $sum`입니다.

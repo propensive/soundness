@@ -1,0 +1,786 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 13823121897fee7e15809ea5817ec9a2
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 087361cc8a07c1141306004178086fd1
++ info   구조화된 메시지를 가진 값으로서의 오류: `Error`, `Message`와 `m"…"`, `Panic`, `Diagnostics`
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 0f5446647d39c8da0c3697c1cfbddf52
++     _Fulminate_는 모든 Soundness 라이브러리가 공유하는 실패의 어휘입니다. **오류**는 값,
++     즉 `Error`를 확장하는 case 클래스이며, 무엇이 잘못되었는지 설명하는 타입 있는 필드들과
++     그 필드들로 만든 **메시지**를 담습니다. `Message`는 문자열이 아니라 구조화된 값으로,
++     `m"…"` 보간자로 작성합니다. 이 보간자는 보간된 각 부분을 주변의 단어와 구별해 두므로,
++     같은 메시지를 일반 텍스트, 스타일이 적용된 터미널 텍스트, Markdown, HTML로 표현할 수
++     있습니다. `Communicable` 인스턴스가 있는 것은 무엇이든 보간할 수 있으며, 이것이 한
++     타입이 산문에서 어떻게 읽힐지를 한 번에 정하는 방법입니다.
+
+% 2 1 0 0f9e3d4c5531ab800d01d764ae661f1f
+
+% 3 1 0 1ad955a1beb7cc0e140de402cb78b4d9
+
+% 0 1 0 15d9e9539b91fada08baa01cab1bcfc5
+
+% 0 1 0 020a0412c73473b41777c60a4749ff18
+
+% 0 1 0 180e0cad3e7b2b590a536e40f52fbaac
+
+% 0 1 0 144efdc0424766891a05274f1b987c82
+
+% 1 1 0 0b44d0d6bfba20d703b0e50008dd914d
+
+@ 0 6 0 0ae7822513db22b804469eb30be867c2
++     오류 타입에는 볼트 코드가 있습니다. 스물다섯 번째 모듈의 첫 번째 오류인 `Error(25, 1, 0)`은
++     `↯/s.25.1`입니다. 이 코드는 릴리스가 바뀌어도 안정적이고, 결코 재사용되지 않으며,
++     `doc/errors/25.1.md`에 문서화되어 있습니다. 오류의 서로 다른 원인들은 `Clarification`을
++     확장하는 `Reason` 열거형의 케이스들이며, 각각 오류 안에서 번호가 매겨지고
++     (`↯/s.25.1.1`), 각자의 `Communicable`을 통해 표현됩니다. 다음은 단계별로 키워 나간 완전한
++     오류입니다(900은 오류가 속한 모듈의 번호를 나타냅니다):
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 1 1 0 0a47f914ed53260906bd03717b3d64ff
+
+@ 0 1 0 0ae1a21f912c45ef17a8dd4ca99a798a
++       label 메시지가 있는 오류
+
+% 1 1 0 0328d1534a36af590237e09ac5593eea
+
+% 2 1 0 0b11842f1e079a7c10806ffb42ea1fc2
+
+% 4 1 0 1743357d284a3aed0122a77f73a2ac3d
+
+% 0 1 0 09fabbabb96b7b7b1f9f53862768f12a
+
+% 0 1 0 01c2873408e850f10adc1b68e6bab1c1
+
+% 1 1 0 19a8dc7a790845e70c37c28bf854a679
+
+@ 0 1 0 15e0d275ed3ff6400dd1654f8419c734
++       label 카탈로그를 위한 번호가 있는 오류
+
+% 1 1 0 068e2a721018f5a6190b9cd3a332965d
+
+% 2 1 0 0fd7c9b0199bb0830e02c95064297f92
+
+% 4 1 0 127eda6eff15b0541b2f45911cc4a3e3
+
+% 0 1 0 003cadc07451c21106f2dcb9aaff95fe
+
+% 0 1 0 16b6f5bddc917a791598712c48679a21
+
+% 0 1 0 1f3bf6b677165efc094c7326fac365e8
+
+% 1 1 0 139e2da6efee7c150d71e0cf12b4f3ec
+
+@ 0 1 0 1106b721b26c20a10a190d88c308de62
++       label 오류 안에서 번호가 매겨진 사유가 있는 오류
+
+% 1 1 0 194f8f947e6be87311bb8378d41d49c1
+
+% 2 1 0 111706587623671c018395dd8f0c261a
+
+% 0 1 0 02fdb30f117464470d5d8a10d9e87e3d
+
+% 0 1 0 0dc8cc56619eac3006f2dd8a8de719e0
+
+% 0 1 0 1c39d16e0c8758041335b87d90f12820
+
+% 0 1 0 0081504e0ee4283b0465561120fecbdd
+
+% 0 1 0 1b83e0dcd82ee60e0939f836a29d75fd
+
+% 0 1 0 134c90bd9a042ba40e2fcb6a137c9839
+
+% 0 1 0 1550269f423e76200f45c7f468d2237d
+
+% 0 1 0 0561cb2b10556e9f1abdb66112fbdb6a
+
+% 0 1 0 082e02a5b551f3c51ea1bf779ac2214d
+
+% 0 1 0 1bee96452562dac91666b59056c4dcac
+
+% 0 1 0 1953fc3e63191b981e019cb162594b10
+
+% 0 1 0 1551a45598799c7a05325a7f27b76e86
+
+% 0 1 0 1eccf6e29bf99c3a057fd856cc64c0fa
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 1 1 0 11e767d9efb47d1a0f4b85a0051bf1dd
+
+@ 0 8 0 0ff8be92e706d8b10761ea9376e7e0c6
++     모든 오류는 `Hazard`, 즉 `caps.Pure`인 `Exception`이므로, 자신을 가두었던 스코프 밖으로
++     살아 있는 케이퍼빌리티를 결코 가지고 나갈 수 없습니다. 오류는 열린 핸들이 아니라 열 수
++     없었던 경로를 담습니다. 오류가 스택 트레이스를 캡처할지는 컨텍스트에 따른 선택, 즉
++     `Diagnostics` given이 정합니다. `errorDiagnostics.stackTracesDiagnostics`는 스택
++     트레이스를 기록하고 `errorDiagnostics.emptyDiagnostics`는 생략합니다. 그래서 모든 오류의
++     생성자는 `(using Diagnostics)`를 받으며, 예상되고 처리되는 오류는 다른 어떤 값보다 만드는
++     비용이 더 들지 않습니다. `Panic`은 처리하라고 있는 것이 아닌 유일한 실패로, 어떤 상황이
++     왜 불가능하다고 여겨졌는지를 말하는 `java.lang.Error`입니다.
+
+@ 0 4 0 1586d1bdf9786f63023aab263d37bce5
++     매크로에서는 `halt`와 `warn`이 `Message`를 같은 볼트 코드를 접두사로 붙인 컴파일 타임
++     진단으로 보고하며, 외부 `Throwable`은 `Hazard`로 만들기 위해 `Error.Unchecked`로
++     감쌉니다. 오류를 *발생*시키고 *처리*하는 방법(`raises`, `Tactic`, `safely`,
++     `recover`…)은 이 라이브러리 위에 구축된 `contingency`의 몫입니다.
+
+@ 0 7 0 11cd230cad243b911130fd8957f4282d
++     라이브러리는 두 소스 집합으로 이루어집니다. `fulminate.core`는 위의 모든 것을 담고 JVM,
++     Scala.js, Scala Native용으로 컴파일됩니다. `fulminate.print`는 `Message`를 출력할 수
++     있게 하는 `Printable` 인스턴스인 `printables.messagePrintable`을 더하며, 오류 어휘가
++     출력에 의존하지 않도록 분리되어 있습니다. 모든 것은 `soundness` 우산 패키지로 내보내지고,
++     `errorDiagnostics`와 `printables` 선택 패키지는 우산 패키지 고유의 같은 이름 패키지와
++     합쳐지므로, 그 given들은 이름으로 임포트합니다(`import
++     errorDiagnostics.stackTracesDiagnostics`). 와일드카드 임포트는 given을 결코 임포트하지
++     않습니다.
+
+% 0 1 0 0afc6443f648f4f31ac1dc48d6a16eab
+
+% 0 1 0 178d51de9e4ed77d1a55624949f5e859
+
+% 0 1 0 05a4f924dcf33d8305bf103c78caed92
+
+% 0 1 0 1795a2df43e7052d13f20017cfafffd2
+
+% 0 1 0 1a67ed30f0cf88061235702b5f37216a
+
+% 0 1 0 1a4262049dd395cd1d61a31a45add749
+
+% 0 1 0 0db7ca6617f1b5c50f03c89938e496e6
+
+@ 0 1 0 04b35377cdce06240778ca0777d8309a
++ entry .Error   모든 Soundness 오류의 바탕: 번호, 구조화된 메시지, 선택적 진단 정보
+
+% 1 1 0 0803f60870d2a7b90024267a53d67d95
+
+@ 0 5 0 1f074a11e3e9b0710bf04738c1f23f3d
++       오류는 `Error`를 확장하는 case 클래스로, 자신을 설명하는 값들을 필드로 담으며, 메시지는
++       바로 그 필드들로 `m"…"`를 써서 작성하므로, 메시지가 값이 처해 있지 않은 상태를 기술하는
++       일은 있을 수 없습니다. 주 생성자는 `Error(d, e)(message, cause)(using Diagnostics)`이며,
++       더 짧은 형태가 둘 있습니다. `Error(d,
++       e)(message)`와 `Error(message, cause = null)`이며, 후자는 번호가 없는 오류를 위한
++       것입니다.
+
+% 2 1 0 0d491ab674b9a5380ff5a11d66332cf2
+
+% 3 1 0 0ad95af81941bd8a0976297a3f25774b
+
+% 4 1 0 17a6e8a7f0f327f11db3743f9a229561
+
+% 2 1 0 157983f23aaa21770fa5dc6e236bb050
+
+% 3 1 0 16267d4ca443c23104e6be7c52e21938
+
+% 0 1 0 144443d7e7968e081a8a4faf96943c68
+
+% 0 1 0 0aa90aad8bcdce76139490af670e2891
+
+% 0 1 0 155ff78dba9cf8d209f73b4d00d46ccb
+
+% 0 1 0 1a047e92dd258538077154b7641bee1f
+
+% 1 1 0 01068e5a799be0741ef8acac3b160a47
+
+@ 0 11 0 19d0a8d2167931e0146293929bc0aa5c
++       오류는 세 개의 번호로 식별되며, 이 번호들이 볼트 코드를 이룹니다. `module`은 `bolt`
++       레지스트리의 `s.tel`에 기록된, 오류가 속한 라이브러리의 번호입니다. `number`는 그
++       라이브러리 안에서 오류 고유의 번호로, 오류 타입을 작성할 때 비어 있는 다음 번호이며
++       결코 재사용되지 않습니다(폐기된 번호는 그렇게 표시된 채 레지스트리에 남습니다).
++       `variant`는 오류 사유의 번호, 즉 `Clarification`을 확장하는 열거형인 `Reason`의
++       케이스의 `number`이며, 사유가 없는 오류라면 0입니다. 오류는 원인과 일반적인 해결책과
++       함께 `doc/errors/<module>.<number>.md`에 문서화되어 있으므로, 사용자의 보고에 나온
++       `↯/s.25.1`은 추측할 필요 없이 찾아볼 수 있습니다. `Error(message)`로 작성한 오류는
++       `module = 0`이어서 코드가 없으며, 대신 `getMessage`가 그 컴포넌트를 접두사로 붙입니다.
++       코드는 `#labelled`, `getMessage`, 컴파일 타임 `halt`의 `[↯/s.25.1.2]` 접두사로
++       표현됩니다.
+
+@ 0 7 0 0cb182ea64cce1430eb008e342a52635
++       `Error`는 `caps.Pure`입니다. `throw`는 캡처 검사가 볼 수 없는 유일한 통로이고, 스코프
++       밖에서 잡힌 예외는 캡처가 소거된 채 도착하므로, 오류는 살아 있는 케이퍼빌리티를 결코
++       담아서는 안 됩니다. `Diagnostics` given은 생성자가 스택 트레이스를 캡처할지를 정하며
++       (`Exception`의 `writableStackTrace`가 이로부터 설정됩니다), 이것이 오류를 정의할 때
++       요구되는 유일한 의식입니다. 메시지 텍스트는 예외의 `getMessage`이기도 하므로, 던져진
++       예외로서 밖으로 빠져나간 오류도 제대로 읽힙니다.
+
+@ 0 4 0 0b6f654c48ede4541a940cb6f02515e6
++       메시지의 사내 스타일은 `doc/standards/messages.md`에 있습니다. 소문자로 쓰고, 끝에
++       마침표를 찍지 않으며, 현재 시제를 쓰고, 문제가 된 구체적인 리소스를 타입 있는 값으로
++       보간하며, *invalid*나 *bad*를 술어 전체로 쓰지 않습니다. 오류는 매칭하라고 있는
++       것입니다. 핸들러는 case 클래스와 그 `Reason`을 분해하며, 텍스트는 결코 분해하지
++       않습니다.
+
+% 1 1 0 18189a56275f46ee09dbb519c6d80e16
+
+% 0 1 0 13030e7e0f0a6e1d17173d1683e2a7d9
+
+% 0 1 0 1bebfe4fcc5efa011d455316ccc24d13
+
+% 1 1 0 11f7e8def6ea75820429a1e912688a47
+
+% 0 1 0 16e18ae3bbfc914a05958525dfac50ce
+
+% 0 1 0 1198682780fae52b0e4b6a6ec7658ed1
+
+@ 0 14 0 0380284be7a7a72803034fec37b75571
++   entry .apply   임의의 `Throwable`을 `Error`로 만듦: 이미 그것이면 그대로, 아니면 `Error.Unchecked`로 감쌈
++       `Error(throwable)`은 `Error`를 바꾸지 않고 통과시키며, 그 밖의 `Throwable`은 메시지와
++       스택 트레이스를 보존하는 `Error.Unchecked`로 감쌉니다. JDK 예외는 이렇게 하여 발생시킬
++       수 있는 `Hazard`가 됩니다.
++   entry #module   오류가 속한 라이브러리의 번호: `↯/s.25.1.2`의 `25`, 번호 없는 오류라면 0
++   entry #number   라이브러리 안에서 오류의 번호: `↯/s.25.1.2`의 `1`
++   entry #variant   오류 안에서 사유의 번호: `↯/s.25.1.2`의 `2`, 또는 0
++   entry #bolt   오류의 볼트 코드; 번호 없는 오류라면 `Bolt.Uncoded`
++       다른 프로젝트의 오류 때문에 보고되는 오류는 이를 재정의하여 그 오류의 코드를 담습니다.
++       TEL 명세가 번호를 매긴 사유에 대한 Stratiform의 `Tel.Error`는
++       `↯/s.118.1/t.1.7`입니다.
++   entry #message   구조화된 `Message`로 나타낸 오류의 메시지
++   entry #diagnostics   오류를 만들 때 쓴 `Diagnostics`
++       번역된 오류를 원래 오류와 같은 선택으로 만들 수 있도록 제공됩니다:
+
+% 0 1 0 1ede76ea97142b3516e12338955250a7
+
+@ 0 11 0 1bf99e43201bc3b7156075d72056dd47
++   entry #fullClass   오류 클래스의 완전한 이름을 세그먼트들로 나타낸 것
++   entry #className   오류 클래스의 단순 이름
++   entry #component   클래스 이름의 첫 세그먼트: 그 클래스를 정의하는 라이브러리
++       클래스의 완전한 이름의 첫 세그먼트로, Soundness 오류에서는 최상위 패키지입니다. 번호
++       없는 오류에서는 `getMessage`의 접두사이므로, `galilei: the path is not a directory`와
++       같은 메시지는 오류가 어디서 왔는지를 알려 줍니다.
++   entry #errorCode   텍스트로 나타낸 코드 `↯/s.25.1` 또는 `↯/s.25.1.2`; 번호 없는 오류라면 비어 있음
++   entry #colourCode   ANSI 색상을 입힌 `[↯/s.25.1.2]` 형태의 코드; 번호 없는 오류라면 비어 있음
++   entry #labelled   코드를 접두사로 붙인 메시지: `[↯/s.25.1.2] message`
++       오류에 번호가 없으면 메시지만입니다. 오류가 컴파일 오류가 될 때 `HaltTactic`이 보고하는
++       것이 이것입니다.
+
+@ 0 1 0 03960099997858210b9ce1c3b49cb5e8
++   entry .Unchecked   발생시킬 수 있도록 `Error`로 감싼 외부 `Throwable`
+
+% 1 1 0 1a8e31cb4c0ed5290069f711cffe3d26
+
+@ 0 8 0 0d897d164659fe66000941c9f328707e
++         오류 `↯/s.15.1`: _unchecked error with message, `text`_, 또는 _unchecked error with no
++         message_. `Unchecked(throwable)`은 원래 예외의 메시지를 `#text`로 보존하고 그 스택
++         트레이스를 넘겨받으며, 담고 있는 트레이스가 원래 예외의 것이므로 `emptyDiagnostics`로
++         만들어집니다. 보통은 `Error(throwable)`로 만듭니다. 이것은 진짜 `Error`는 통과시키고
++         그 밖의 것은 감쌉니다. 원래 예외 자체는 보존되지 않으며(`getCause`는 `null`), 메시지와
++         스택 트레이스만 보존됩니다. 그러므로 이를 만난 핸들러는 원래 예외의 클래스로 매칭하는
++         대신, 이를 타입 있는 오류로 드러내거나 예외를 던진 원천을 고쳐야 합니다.
+
+% 0 1 0 17eb8adb6e00f77a1f587e115ef02545
+
+@ 0 4 0 053bdffe1fadcf9a1753321ec16bfa03
++     entry .describe   원래 메시지 텍스트에 대한 메시지; 비어 있으면 _with no message_
++     entry .apply   `Throwable`을 감싸며, 그 메시지와 스택 트레이스를 보존함
++     entry #text   원래 예외의 메시지, 또는 빈 텍스트
++     entry #stackTrace   원래 예외의 스택 트레이스를 JVM 배열로 제공함
+
+@ 0 1 0 0a15ebd0a2c74600140a0a32e30c6b48
++ entry .Bolt   볼트 코드: `↯/s.25.1.2`나 `↯/s.118.1/t.1.7`처럼 진단에 붙이는 이름
+
+% 1 1 0 1f0d6c72542d251d1bcc2584f1d88024
+
+@ 0 7 0 080d3de261e544db02582b5e4fe1ecd0
++       볼트 코드는 Propensive 프로젝트들 중 하나의 진단을 모든 프로젝트에 걸쳐 하나의
++       형태로 지칭합니다. `↯`와, 각각 `/`로 시작하는 하나 이상의 그룹으로 이루어집니다. 그룹은
++       프로젝트의 문자(`s`는 Soundness)와 그 번호들, 즉 프로젝트의 하위 구분(Soundness에서는
++       라이브러리), 그 안의 오류, 그리고 선택적으로 오류의 변형과 오류가 보고되는 지점입니다.
++       여러 그룹으로 된 코드는 복합 코드입니다. 첫 그룹은 보고된 오류이며, 그 뒤의 그룹들은
++       그 오류가 보고된 원인인 `cause`로, 그 자체로 하나의 코드입니다.
+
+% 2 1 0 114a44ee8640f6901f7a6fa0ef0d6e8a
+
+% 0 1 0 0b44719f5c0e5542150760ac6398e922
+
+% 0 1 0 01b0f8eef48ddda00537354cab44d844
+
+% 0 1 0 1be5994cf971a7af0d77f31987577ded
+
+% 0 1 0 1ed8496af1986f400900f16f4d9b5170
+
+% 1 1 0 03c28723925ab5a601cff9e98da20d82
+
+@ 0 2 0 1e42b06c995d9a4f0576039facd8d8f9
++       각 코드가 무엇을 뜻하는지에 대한 기록은
++       [bolt](https://github.com/propensive/bolt) 저장소에 있습니다.
+
+% 1 1 0 14ef3baace8ad76611a2a923841d290a
+
+@ 0 18 0 106991bec040f6231d360a4858b9239a
++   entry .Soundness   볼트 코드에서 Soundness를 가리키는 문자 `s`
++   entry .Uncoded   코드가 없는 진단의 코드
++   entry .prefix   텍스트가 시작하는 코드(대괄호 유무와 무관)와, 그것이 차지하는 문자 수
++       텍스트가 코드로 시작하지 않으면 `Uncoded`와 0입니다. 개수에는 코드 뒤에 오는 공백이
++       포함되므로, 그만큼의 문자를 버리면 메시지가 남습니다.
++   entry .parse   텍스트가 이루는 코드; 정확히 코드가 아니면 `Uncoded`
++   entry #project   프로젝트의 문자
++   entry #subdivision   프로젝트의 부분의 번호: Soundness에서는 라이브러리의 번호
++   entry #error   하위 구분 안에서 오류의 번호
++   entry #variant   오류 변형의 번호, 또는 0
++   entry #site   오류가 보고되는 지점의 번호, 또는 0
++   entry #cause   이 오류가 보고된 원인인 코드, 또는 `null`
++   entry #coded   이것이 코드이기는 한지 여부: `Uncoded`에서만 거짓
++   entry #carrier   원인을 뺀, 보고된 오류
++   entry #carrying   다른 코드를 담은 이 코드로, 담긴 코드는 복합 코드에서 가장 안쪽에 놓임
++   entry #text   작성된 그대로의 코드 `↯/s.25.1.2`; `Uncoded`라면 비어 있음
++   entry #label   메시지 앞에 쓰는 것처럼 대괄호로 감싼 코드
++   entry #colorLabel   ANSI 색상을 입힌, 대괄호로 감싼 코드
+
+@ 0 6 0 030e4cdbe1b56ebf10763fe927280a2a
++ entry .Hazard   발생시킬 수 있는 값의 영역: 모든 순수 `Exception`
++     `type Hazard = Exception & caps.Pure`입니다. `Error`는 상속으로 순수하므로 모든
++     Soundness 오류는 `Hazard`입니다. 임의의 `Throwable` 하위 클래스에 대해서는 순수성을
++     입증할 수 없으므로, JDK 예외는 발생시키려면 (`Error(throwable)`로 `Error.Unchecked`로)
++     감싸야 합니다. 모든 `Tactic[error]`, `raises error`, `Attempt[_, error]`는 그 오류를
++     `Hazard`로 제한합니다.
+
+@ 0 1 0 09c9082abae7915e18aadca4f81573b1
++ entry .Message   구조화된 메시지: 타입 있고 구별 가능한 부분들이 박혀 있는 고정 텍스트
+
+% 1 1 0 15debc45561bf9c1146c2a54f2a91563
+
+@ 0 5 0 0189ba36a7c0b6ef1c10bc666e6fd479
++       `Message`는 리터럴 조각인 `texts`와, 박혀 있는 부분인 `messages`가 번갈아 놓인
++       것이며, 부분은 텍스트보다 하나 적습니다. 그래서 메시지의 고정된 부분과 가변 부분 사이의
++       경계가 표현하는 시점까지 살아남습니다. `m"…"`가 메시지를 만들고, `#text`는 이를 일반
++       텍스트로 펼치며, `#colorText`는 박힌 부분을 터미널에서 이탤릭으로 표현합니다.
++       Markdown, HTML, 스타일 있는 텍스트를 위한 렌더러는 `#segments`나 `#fold`를 순회합니다.
+
+% 2 1 0 1e5ebdf183347edf016dc5b6ba415ea3
+
+% 3 1 0 18a00485b3bd795109723048a65d4651
+
+% 0 1 0 0c89b7db98b1a0900b2b2275eb90ce1f
+
+% 0 1 0 1a629175e24703eb162d1df7c3696cc0
+
+% 0 1 0 12fe8bc0056773cc0c0409a42b56f88d
+
+% 0 1 0 08f0fb5b1b87372706da73b8680fb7a9
+
+% 0 1 0 1cb02e80b139288615f4942410df34c0
+
+% 0 1 0 1affb38f10a25488036fea45773a287a
+
+% 1 1 0 1d059076dba91a221e7b9ecb2fb6c92a
+
+@ 0 6 0 092649811126157c1b14786c1f8e829e
++       메시지의 부분은 얼마든지 깊이 중첩될 수 있습니다. 박힌 `Message`는 자신의 구조를
++       유지하며, `m"…"`는 백틱 사이의 텍스트도 부분으로 박아 넣으므로, `m"the
++       field `name` is absent"`는 `name`을 구별 가능한 부분으로 표현합니다. `Message`는 (자기
++       자신으로서) `Communicable`이므로 메시지는 다른 메시지 안에 보간되며, `List[Message]`는
++       글머리 기호 목록으로 보간됩니다. `Message`를 출력하려면 `fulminate.print`의
++       `printables.messagePrintable`이 필요합니다.
+
+% 1 1 0 0191588842b204f60e516a039c14fc8d
+
+% 0 1 0 18dde09716a20df30516406192b1045a
+
+% 0 1 0 0923ba834fc086d7131f4446fa6e0b57
+
+@ 0 25 0 0e2d8fad0c1269ce12bf5d7408984145
++   entry .apply   리터럴 텍스트 하나로 된 메시지
++       `Message(text)`는 박힌 부분이 없는 메시지입니다. 오버로드 `Message[tuple]
++       (messages, done)`은 `m"…"` 매크로가 치환들의 튜플을 그 `Communicable` 인스턴스를 통해
++       변환할 때 쓰는 인라인 도우미이며, 직접 쓰기 위한 것이 아닙니다.
++   entry .communicable   `Message`는 다른 메시지 안에 자기 자신으로 보간됨
++       `Message is
++       Transcribable to Message`에 대한 암묵적 스코프에 들도록 `Message` 자신의 컴패니언에
++       있으며, 로거가 날것의 메시지를 기록할 수 있는 것은 이 덕분입니다.
++   entry #texts   리터럴 조각들로, 박힌 부분보다 하나 많음; 부분끼리 맞닿은 곳에는 빈 텍스트
++   entry #messages   박힌 부분들을 순서대로 제공함
++   entry #+   `left + right`: 연결이며, 이음매의 텍스트들은 한 조각으로 합쳐짐
++   entry #segments   텍스트와 부분을 번갈아 놓은 하나의 평평한 리스트로 나타낸 메시지
++   entry #fold   메시지를 깊이 우선으로 표현하며, 함수는 각 텍스트를 중첩 수준과 함께 받음
++       `message.fold(initial)((accumulator, text, level) => …)`: 메시지와 그 부분들의 모든
++       리터럴 조각을 읽는 순서대로, 박혀 있는 깊이(최상위는 0)와 함께 받습니다. `#text`와
++       `#colorText`는 fold입니다.
++   entry #text   여러 줄 리터럴을 풀어서 일반 텍스트로 펼친 메시지
++       삼중 따옴표 `m"""…"""`의 줄들은 다듬어진 뒤 공백 하나로 이어지고, 빈 줄은 줄바꿈이
++       되므로, 소스에서 메시지를 여러 줄에 걸쳐 배치해도 그 배치가 읽는 이에게 전달되지
++       않습니다.
++   entry #colorText   터미널 텍스트로 나타낸 메시지로, 박힌 부분은 이탤릭, 더 깊은 부분은 굵은 이탤릭
++       이름과 달리 색상은 없고 ANSI 스타일만 쓰며, 깊이 1은 이탤릭, 깊이 2 이상은 굵은
++       이탤릭입니다. 매크로의 `halt`는 컴파일러의 색상 설정이 켜져 있을 때 이를 씁니다.
++   entry #unwrap   여러 줄 문자열을 접음: 줄을 다듬어 공백으로 잇고, 빈 줄은 줄바꿈으로 바꿈
++       `#text`가 적용하는 정규화입니다. 렌더러가 리터럴에 같은 규칙을 적용할 수 있도록 공개되어
++       있습니다.
+
+@ 0 8 0 1c1df70cf8ee7f600922f9b8d1c61768
++ entry .m   `m"…"` 보간자: 리터럴 텍스트와 `Communicable` 치환들로 만드는 `Message`
++     `m"the port $port is not available"`은 치환 사이의 텍스트를 리터럴 조각으로, 치환들을
++     부분으로 갖는 `Message`를 만들며, 각 치환은 그 `Communicable` 인스턴스를 통해
++     변환됩니다. 따라서 산문에서 어떻게 읽힐지 아는 값만 보간할 수 있으며, 인스턴스가 없는
++     값은 컴파일 오류입니다. `Message`는 자기 자신으로, `Text`는 자기 자신으로(비어 있거나
++     앞뒤에 공백이 있으면 `“ ”`로 인용), 기본 타입은 10진수나 문자 텍스트로, 모든
++     `Textualizable`은 그 텍스트로, `List[Message]`는 글머리 기호 목록으로 보간됩니다.
+
+% 2 1 0 080c4aaaa4c040640b7ce0b1a22d961c
+
+% 3 1 0 19b5b883b99f339d03b4bd0375ed741c
+
+% 0 1 0 1c9769053f0173fb0ac0d060dce26e0b
+
+% 0 1 0 1957adcee2ee33bc15698fd933c27fed
+
+% 0 1 0 0d7f55b364d8676219fd5d8ad3ba5257
+
+% 0 1 0 1b4ca5974a7ce9cb0bdce535e23e7a72
+
+% 0 1 0 01129071b6926718054f47e47f430891
+
+% 1 1 0 19c6788aff86530210f0e17f282e907d
+
+@ 0 7 0 133e6fedf1262b801427114ec24a2e3c
++     백틱 한 쌍 사이의 텍스트는 박힌 부분, 즉 그 자체로 치환을 담을 수 있는 독자적인
++     메시지가 되므로, 산문 속의 식별자나 리터럴 조각이 주변 단어와 구별되며 터미널에서는
++     이탤릭으로, Markdown에서는 코드로 표현됩니다. 짝이 맞지 않는 백틱은 컴파일 오류
++     _the m""
++     interpolator has an unmatched backtick_입니다. 이스케이프 `\n`, `\r`, `\t`, `\f`, `\b`,
++     `\e`, `\\`, `\"`, `\'`, `\uXXXX`는 컴파일 타임에 디코딩되며, 그 밖의 이스케이프는 컴파일
++     오류입니다. 삼중 따옴표 `m"""…"""`는 여러 줄에 걸칠 수 있으며, `Message#text`가 이를
++     풉니다.
+
+@ 0 1 0 02edaaeae12f74cb148e8582e38cd76e
++     메시지가 무엇을 말할지에 대한 사내 스타일은 `doc/standards/messages.md`에 있습니다.
+
+@ 0 1 0 1ed2cedd19f1bfd41f4b8d393016c907
++ entry .Communicable   산문에서 읽힐 수 있는 값의 타입클래스: 값을 `Message`로 변환함
+
+% 1 1 0 1d2b3e510214c40b10fa0a74b662e9ac
+
+@ 0 9 0 078416fbea8a2473102a655c7a055549
++       `value is Communicable`은 값을 `Message`로 변환하며, `m"…"`가 각 치환에 요구하는
++       것입니다. 메시지에 등장하는 타입은 보통 텍스트 표현으로부터 유도한 인스턴스를
++       컴패니언에 두므로, 그런 값에 관한 모든 메시지가 그 값이 어떻게 읽히는지에 대해
++       일치합니다. `Reason` 열거형은 각 케이스를 문장으로 표현하는 인스턴스를 둡니다.
++       컴패니언의 인스턴스는 `Text`(비어 있거나 앞뒤에 공백이 있으면 `“ ”`로 인용하므로, 없는
++       값이나 공백 값이 눈에 보임), `String`, `Char`, `Int`, `Long`, `Message`, 모든
++       `Textualizable`, `List[Message]`(한 줄에 하나씩 글머리 기호로), `Specializable`(원시
++       타입을 지칭하는 메시지를 위해 `Int`를 `int`로), 그리고 `Quotes`가 스코프에 있는 매크로
++       안에서는 `Term`이나 `Expr`을 다룹니다.
+
+% 2 1 0 17a79ecbe06f0424055063d142788481
+
+% 3 1 0 08efc07760e9826a14aff92fedfee4a5
+
+% 0 1 0 1a088d7cc72006e01e0a5862f787f2e8
+
+% 0 1 0 04b489e8f8b2598d05b85d18b94e76e6
+
+% 0 1 0 19e392dc58a773c3150da8aecea29e32
+
+% 0 1 0 19530c5f2e80b89301864330a462617f
+
+% 0 1 0 05e2cc5f8e8480ae1f13313b0cd976d0
+
+% 0 1 0 00563016e218e12012782ccbf7fae300
+
+% 0 1 0 02a4671c3b4336fa19b991f3f5441f27
+
+% 1 1 0 0f8d4bb18f16ad66039819d8169ffd0a
+
+@ 0 4 0 0bafdbabfe80d9801d152a5a07a7e9e9
++       `Communicable`은 `Transcribable to Message`입니다. 값을 메시지로 변환하는 것은 바로
++       기록 가능한 이벤트가 로그의 캐리어로 전사되는 방식이며, 그래서 로거는 더 이상의 다리
++       없이 모든 `Communicable` 이벤트를 기록할 수 있습니다. `value.communicate`는 이 변환을
++       확장 메서드로 제공합니다.
+
+% 1 1 0 0e4b266afb969cec00bf40d80d875b24
+
+% 1 1 0 0047eae1946031b21ae3485cb292b614
+
+% 0 1 0 175ffc5341b679381ab2db8c43261eeb
+
+@ 0 13 0 062682d45547079012e487f3207c9f25
++   entry .text   `Text`를 그대로 표현하며, 비어 있거나 공백으로 시작하거나 끝나면 `“ ”`로 인용함
++   entry .string   `String`을 그 텍스트로 표현함
++   entry .char   `Char`를 그 문자로 표현함
++   entry .int   `Int`를 10진수로 표현함
++   entry .long   `Long`을 10진수로 표현함
++   entry .textualizable   모든 `Textualizable` 값을 그 텍스트로 표현함
++   entry .term   `quotes.reflect.Term`을 컴파일러가 보여 주는 대로 표현함; `Quotes`가 스코프에 있는 매크로용
++   entry .expr   `Expr[T]`를 컴파일러가 보여 주는 대로 표현함; `Quotes`가 스코프에 있는 매크로용
++   entry .specializable   원시 타입의 컴패니언(`Int`, `Boolean`…)을 소문자 이름으로 표현함
++       `Number.Error`의 _is not a valid int_처럼 원시 타입을 지칭하는 메시지를 위한 것입니다.
++   entry .listMessage   `List[Message]`를 한 줄에 메시지 하나씩 글머리 기호로 표현함
++       각 메시지는 자기 줄에 ` - `를 접두사로 붙여 놓이므로, 다른 오류들을 모으는 오류는 몇
++       개인지 말하고 그 아래에 나열합니다. 메시지를 손으로 쉼표로 잇지 마십시오.
+
+% 0 1 0 0ea6bcfa716420281516b24b1c0b6be1
+
+@ 0 4 0 08990125b0a8706b0976bcdb7f23c4dc
++   entry #message   값에 대한 메시지
++   entry #record   값에 대한 메시지: 같은 변환에 대한 `Transcribable`의 이름
++   entry #contramap   다른 타입을 이 타입으로 대응시켜 얻는 그 타입의 `Communicable`
++       `String` 인스턴스는 `Communicable.text.contramap(_.tt)`로 만듭니다.
+
+@ 0 1 0 0cff86a3a4b102110dd2f7bd3935ec42
++ entry .communicate   `value.communicate`: 값을 그 `Communicable`을 통해 `Message`로 나타낸 것
+
+@ 0 8 0 063f0d9811f50917072f41f93b8399e8
++ entry .Clarification   `Reason` 열거형이 확장하는 트레이트: 오류의 서로 다른 원인마다 붙는 번호
++     `trait Clarification { def number: Int }`입니다. 오류의 서로 다른 원인들은
++     `Clarification`을 확장하는 `Reason` 열거형의 케이스들이며, 각각 오류 안에서 고유한
++     번호를 가지므로 `Error(25, 1, reason.number)`는 `↯/s.25.1.1`, `↯/s.25.1.2`…로
++     표현되고, 각각 `doc/errors`에 있는 오류 페이지의 하위 절을 갖습니다. `Reason`은 진단에
++     필요한 경우 자신의 데이터를 담으며(`Ipv4ByteOutOfRange(byte: Int)`), 각 케이스를
++     문장으로 표현하는 자신의 `Communicable` 인스턴스를 두고, 오류의 메시지는 이를
++     보간합니다. `Clarification`을 받은 `halt`나 `warn`은 그 번호를 진단의 접두사에
++     넣습니다.
+
+% 2 1 0 069206f7c6c020f4099a571186506b26
+
+% 3 1 0 0fbf3143ec95d19016fc04b4ad326e05
+
+% 0 1 0 07d9fda9feeb831d0a87d5e164fe64a7
+
+% 0 1 0 05c0ffa24de6952504546b3171e81a7e
+
+% 0 1 0 083d0e91463131ba1900514871565603
+
+% 0 1 0 0c848d71488e01f00a2feedc0163f9c0
+
+% 0 1 0 099dc5fd05ccda9e191dbfa63f172dc0
+
+% 1 1 0 192aba54fb29f9071c9d65c73dc6d584
+
+@ 0 1 0 00b1797ec363f38f1cc845d241e6ffdf
++ entry .Diagnostics   오류가 스택 트레이스를 캡처할지 여부: `Diagnostics.capture` 또는 `Diagnostics.omit`
+
+% 1 1 0 158c494051901ff51503c5e4ec4b676d
+
+@ 0 7 0 00d88eef3e76a0771264152124aa6693
++       두 값을 갖는 불투명 타입입니다(`fulminate.internal`에서 내보냄). 모든 오류의 생성자는
++       이를 컨텍스트 매개변수로 받아 `captureStack`을 `Exception`의 `writableStackTrace`에
++       넘기므로, `omit` 아래에서 만든 오류는 스택 트레이스가 없고 다른 어떤 값보다 비용이 더
++       들지 않습니다. 이 덕분에 오류가 예상되고 처리되는 성능 핵심 경로에서도 타입 있는 오류를
++       감당할 수 있습니다. 오류를 버리는 전술(`safely`, `recover`)은 스스로 `omit`을 공급하고,
++       오류를 보존하는 전술은 스코프 안의 `Diagnostics`를 받으며, 예외를 던지는 전술은
++       `capture`를 씁니다.
+
+% 2 1 0 19255ec83813cd8602bac62e933075e5
+
+% 3 1 0 053132de18aa422c0137ee68f7c5c9c6
+
+% 2 1 0 0823b74bc01c96280b75760f51f37a5e
+
+% 3 1 0 0e8235c20bbe3d261b34b55af9c9ba63
+
+% 2 1 0 13fbc5e5eab3450c037f10b023def64f
+
+% 0 1 0 11420fbb5e6b718f1b3000e7ba19486d
+
+% 0 1 0 1d186ac06c9efc2c183862503ad8f05f
+
+% 2 1 0 07e7157a20592ac10d2ab440d4c58977
+
+% 0 1 0 18f5aa26b33b5d75164ce04461dfd972
+
+% 0 1 0 070f2f1622bcba18198bfe3101efaf84
+
+% 1 1 0 184e6f4731ecd69b1ca8ae95e669190d
+
+@ 0 1 0 0618eefdbf505c8f1bf4710b1d86daef
++       보통은 `errorDiagnostics` given 중 하나를 이름으로 임포트하여 선택합니다.
+
+% 0 1 0 0163c571e04c5920016250c9a29905d9
+
+% 1 1 0 0f5b5c3dba37cd33097787c06bb357be
+
+@ 0 1 0 0ce7812318f2ee01164abe240b930fe8
++ entry .errorDiagnostics   두 가지 `Diagnostics` 선택지로, 이름으로 임포트하는 given
+
+% 1 1 0 050075c64a0d0bb2033622194eab7f03
+
+@ 0 4 0 10529abb7c13359f04d0e9794ac19037
++       와일드카드 임포트는 given을 결코 임포트하지 않으므로 `import soundness.*`는 어느 쪽도
++       가져오지 않습니다. 테스트, `mitigate` 케이스, 직접 쓴 `PortError(80)`처럼 전술의 썽크
++       밖에서 오류를 만드는 곳에서는 하나를 이름으로 임포트합니다. `abort(…)`와 `raise(…)`
++       안에서는 전술이 자신의 것을 공급하므로, `raises` 메서드에는 임포트가 필요 없습니다.
+
+% 2 1 0 0d009dc699db24b30b36facdba45a437
+
+% 3 1 0 16a30e40476cb7461b1fc20fdcedca9b
+
+% 4 1 0 1181d99ce6e347bc1611e67ace7585f3
+
+% 1 1 0 052232952f6381a509d59a6b8923d0ea
+
+% 1 1 0 188adf8a7b6bbcb015a45b8075c63871
+
+@ 0 2 0 096d425e068f30590b9dffec7b90b222
++   entry .emptyDiagnostics   `Diagnostics.omit`: 스택 트레이스 없음; 오류가 예상되고 처리되는 곳에서 더 저렴함
++   entry .stackTracesDiagnostics   `Diagnostics.capture`: 디버깅을 위한 스택 트레이스
+
+@ 0 1 0 128419ef4c220f6e0e1f05b57a43650e
++ entry .Panic   잡으라고 있는 것이 아닌 오류: 프로그래머의 이해가 틀렸음
+
+% 1 1 0 059e8192a6599bd318f2cf778861f834
+
+@ 0 5 0 04141182da23a0b114ed062babd7aea2
++       상황이 왜 불가능하다고 여겨졌는지를 말하는 `Message`를 담은 `java.lang.Error`입니다
++       (`Exception`이 아니므로 `Hazard`도 아닙니다). 여기에 이르는 것은 처리해야 할 실패가
++       아닙니다. 어떤 `raises` 절에도 나타나지 않으며, 어떤 전술도 이를 잡지 않습니다.
++       `panic(message)`가 이를 던지고, `Panic(exception)`은 예기치 않게 던져진 예외를 그
++       클래스와 텍스트를 지칭하는 메시지와 함께 감쌉니다.
+
+% 2 1 0 07c20c3533221db51fc08bcf80a2070a
+
+% 3 1 0 117bb1af2b37062c11d9fd1064757790
+
+% 0 1 0 112c373021ddc262094ba15ce932f6f7
+
+% 0 1 0 190999d6c15d389512c8529b26a450df
+
+% 1 1 0 1ee3e3fee7720165092e298baebc545c
+
+% 0 1 0 1d647f153b0a0b80114ef4de132142df
+
+@ 0 4 0 18da0ee4f86e7a6a05cd99cd4e636a34
++   entry .apply   예기치 않게 던져진 예외에 대한 패닉
++       `Panic(exception)`의 메시지는 _an `ClassName` exception was unexpectedly thrown;
++       the error was: `text`_이며, 메시지가 없는 예외에는 `[null]`을 씁니다.
++   entry #message   상황이 왜 불가능하다고 여겨졌는지
+
+@ 0 4 0 0b7ad92bb8e1673115424ab29d53f6a5
++ entry .panic   메시지와 함께 `Panic`을 던짐: 상황이 불가능하다고 여겨졌음
++     `panic(m"…")`은 타입이 `Nothing`이므로 값이 필요한 곳 어디에나 놓일 수 있습니다. 매치의
++     도달할 수 없는 분기, 앞 단계가 보장한 검사의 `else` 등입니다. 처리할 오류가 아니며,
++     시그니처에 선언하지 않습니다.
+
+@ 0 12 0 16cb5647bd90c4100dc733b2079a83bf
++ entry .halt   매크로에서 컴파일 오류를 보고하고 전개를 중단함
++     `Quotes`가 스코프에 있는 매크로 구현을 위한 것입니다. `halt(message)`는
++     `Message`의 텍스트를 `report.errorAndAbort`로 보고하며(컴파일러의 `-color` 설정이
++     켜져 있으면 `Message#colorText`를 통해 색상을 입힘), `halt(message, position)`은 위치를
++     붙입니다. 번호가 있는 오버로드는 진단 앞에 오류의 코드를 `[↯/s.25.1] `로 붙이거나
++     (`halt(module, number, message)`, `halt(module, number, message,
++     position)`), 사유의 번호를 포함해 `[↯/s.25.1.2] `로 붙입니다(`halt(module, number,
++     reason, message)`와 `halt(module, number, reason, message, position)`이며, 여기서
++     `reason`은 `Clarification`입니다). 번호가 있는 형태의 위치 매개변수는 `Matchable`이며,
++     `quotes.reflect.Position`이 아닌 값(또는 `null`)이면 위치 없이 보고합니다. 매크로가
++     발생시키는 모든 코드는 런타임 오류와 마찬가지로 `doc/errors`에 페이지가 있습니다.
+
+% 2 1 0 02a48611362d461e0226da392ed47025
+
+% 3 1 0 0f5a51c74283bfb01e202aaebfd8c2e9
+
+% 0 1 0 17aa25563b6ef5f20ef33c4527c8861e
+
+% 0 1 0 08813f89405a48fe137845c61f358491
+
+% 0 1 0 0546aea4ca06a0af18dbf62dc8b35ac8
+
+% 0 1 0 0b9e627db83890290c01ace59d03f955
+
+% 1 1 0 1848c1bae463f99a116720e6b4b1ab22
+
+@ 0 2 0 003a54a1a6f71e711f73f89ef05fae3f
++     `contingency`의 `HaltTactic`은 발생한 `Error`를 그 `labelled` 메시지의 `halt`로
++     바꾸므로, 런타임에 오류를 발생시키는 파서는 컴파일 타임에 같은 오류를 보고합니다.
+
+@ 0 5 0 158bac973b84b36c1688024204f392ec
++ entry .warn   매크로에서 컴파일 경고를 보고함
++     `Quotes`가 스코프에 있는 매크로 구현을 위한 것입니다. `halt`와 같은 오버로드
++     (`warn(message)`, `warn(message, position)`, `warn(d, message)`, `warn(d, message,
++     position)`, `warn(d, reason, message)`, `warn(d, reason, message, position)`)를 가지며,
++     `report.errorAndAbort` 대신 `report.warning`을 쓰므로 전개가 계속됩니다.
+
+@ 0 1 0 190937ab60c2efc21d27a888d07ef0e0
++ entry .TextEscapes   텍스트 안의 표준 이스케이프 시퀀스를 디코딩함: `\n`, `\t`, `\uXXXX`…
+
+% 1 1 0 05ccedeec59996f706a0998634b04290
+
+@ 0 6 0 0be3696d0b3895eb041277c1ea3f608f
++       `m"…"`와 다른 보간자들이 공유하는 이스케이프 규칙을, 입력에서 이스케이프를 만나는
++       파서를 위한 런타임 함수로 제공합니다. `escape(text)`는 텍스트 안의 모든 이스케이프를
++       디코딩하며, `standardEscape`는 그 루프의 한 단계입니다. 인식하는 이스케이프는 `\\`,
++       `\n`, `\r`, `\f`, `\b`, `\t`, `\e`, `\"`, `\'`, `\uXXXX`입니다. 이 함수들은
++       `TextEscapes.Error`를 검사 예외로 던지므로(`raises`가 아니라 `throws`), 호출자는
++       스코프 안에 `CanThrow[TextEscapes.Error]`나 `unsafeExceptions.canThrowAny`가 있어야
++       합니다.
+
+% 2 1 0 109f345d18a7136c1f52072e71ad3ab3
+
+% 3 1 0 005bab09caa0ce24134048893f2a5328
+
+% 0 1 0 04730089dbbde68612610fed08563f9c
+
+% 0 1 0 0bd017d0658991251a7f82e999e63b67
+
+% 1 1 0 14475c7abac07d9011552f07177ea691
+
+@ 0 8 0 1beba6f02770085a130796775b2cf341
++   entry .standardEscape   한 위치의 문자 하나를 디코딩함: 문자(또는 -1), 다음 위치, 이스케이프가 열려 있는지 여부
++       `standardEscape(text, cursor, escaping)`은 `escaping`이 나타내는 상태에서 `cursor`
++       위치의 문자를 읽고, 디코딩한 문자(문자가 이스케이프를 열고 아무것도 만들지 않았으면
++       `-1`), 이어서 읽을 위치, 새 상태를 반환합니다.
++   entry .escape   텍스트 안의 모든 이스케이프를 디코딩함
++       인식할 수 없는 이스케이프, 불완전한 `\u` 시퀀스, 또는 홀로 남은 백슬래시로 끝나는
++       텍스트에 대해 `TextEscapes.Error`를 던집니다.
++   entry .Error   이스케이프 시퀀스가 유효하지 않을 때 발생함
+
+% 1 1 0 141f933cd84fa62f1b2dcef1cc040760
+
+@ 0 4 0 13e4351ba13d497018cae3ec7d9f587f
++         오류 `↯/s.15.2`: _the character `c` should not be escaped_, _the unicode escape is
++         incomplete_ 또는 _the final character cannot be an escape_. `escape`와
++         `standardEscape`가 던집니다.
++     entry #initMessage   유효하지 않은 이스케이프를 기술하는 메시지
+
+@ 0 1 0 1f35cb9cff96be8d13521e886490e7c9
++ entry .printables   `Message`에 대한 `Printable` 인스턴스로, 이름으로 임포트하는 given
+
+% 1 1 0 07202c24b97677a716a590ba4ccd47fb
+
+@ 0 4 0 0ad22b61728ef04f05511227c479e515
++       별도의 소스 집합인 `fulminate.print`에 있으므로, 모든 모듈이 의존하는 오류 어휘가
++       출력에까지 의존하지는 않습니다. 이 given은 그곳에서는 `Message`의 암묵적 스코프에
++       들지 않으므로 임포트해야 합니다. `Printable`에는 제네릭 대체 동작이 없으므로, 임포트를
++       잊은 호출 지점은 품질이 떨어지는 무언가를 출력하는 대신 컴파일에 실패합니다.
+
+% 2 1 0 1120688565fc7439065ee4629797c2dc
+
+% 3 1 0 0b85761646101d900481e52c0d117a50
+
+% 0 1 0 034be053725dc6ad1c679036533262ec
+
+% 0 1 0 1f48a0a0e8c01b3b10f4167929a40652
+
+% 0 1 0 1ce570b588c2901109d732798d700c35
+
+% 1 1 0 0261860c9fbf98de1830bc17e3ff3d8a
+
+@ 0 1 0 083e30d1576601f100a2143c462d8fe1
++   entry .messagePrintable   터미널과 무관하게 `Message`를 그 일반 `text`로 출력함
+
+@ 0 1 0 1638be5e5c2552021a7e1795d7fdae06
++ entry .internal   `Diagnostics`와 `m"…"` 매크로가 있는 곳
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 4 0 1c8fccd0051fb4cf19fe6cbcf88e7d25
++       직접 쓰기 위한 것이 아닙니다. `Diagnostics`는 여기서 `Boolean` 위의 불투명 타입으로
++       선언되어 `fulminate` 패키지로 내보내지며, `m"…"` 뒤에 있는 매크로와 그 도우미도 함께
++       있습니다.
++   entry .Diagnostics   불투명 타입 `Diagnostics`; `fulminate.Diagnostics` 참고
+
+% 1 1 0 1566a1c3d7dc599305a0634541514e9c
+
+@ 0 7 0 073d79aedef5ebbe14ce35114a387d99
++         여기서 선언되어 내보내지며, 자세한 설명은 `fulminate` 패키지 아래의 페이지에 있습니다.
++     entry .capture   오류가 스택 트레이스를 기록함
++     entry .omit   오류가 스택 트레이스를 기록하지 않음
++   entry .captureStack   `Diagnostics`에 대한 확장: 스택 트레이스를 캡처할지 여부
++       `Error`의 생성자가 `Exception`의 `writableStackTrace`에 넘기는 `Boolean`입니다.
++   entry .mSubMessages   치환 하나 또는 그 튜플을 `Communicable`을 통해 메시지로 변환함
++   entry .mMacro   `m"…"` 뒤에 있는 매크로: 이스케이프를 디코딩하고, 백틱으로 나누고, `Message`를 스플라이스함

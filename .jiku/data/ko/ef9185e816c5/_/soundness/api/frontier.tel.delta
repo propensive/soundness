@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 102b82c29a4c67a50e400f550ead1cac
++     컴파일러는 옵션 `-Zdiagnostic-givens`가 있을 때만 이 애너테이션을 그렇게 다루므로, 포괄
++     given이 스코프에 있는 프로그램은(`soundness.*`를 임포트하는 모든 프로그램이
++     그렇습니다) 이 옵션으로 컴파일해야 합니다. 옵션이 없으면 포괄 given은 평범한
++     후보입니다. 그러면 전개되지 않는 `inline` 메서드의 본문 안에서 이 given이 컴패니언의
++     given 대신 선택되어 탐색 결과의 타입이 `Nothing`이 됩니다. `*` 같은 연산자는 그곳에서
++     `Nothing#Result is not defined in inferred type`으로 실패합니다.

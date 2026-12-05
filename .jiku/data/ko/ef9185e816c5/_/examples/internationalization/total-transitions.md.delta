@@ -1,0 +1,42 @@
+jiku 2 language
+
+@ 0 1 0 03b993713252eddd140f4e3f1d0212ca
++ # 모든 언어, 아니면 컴파일되지 않음
+
+@ 0 3 0 056d9cfa5196e1d00ca9401c3aa4de44
++ `Polyglot` 값은 자신이 작성된 언어들을 타입에 기록합니다. 영어와 프랑스어가 모두 필요한
++ 곳에서 영어만 있는 값으로는 충분하지 않으며, 빠진 번역은 프랑스어 독자가 아니라 컴파일러가
++ 찾아냅니다.
+
+% 0 1 0 12705ff5e291290d17fbc8389d59ef4a
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 1 1 0 1fd89d0a41d68ae00a7c626c69803bc1
+
+@ 0 1 0 13f4c1a8d18716c81c3fac2847dcea1d
++   label 영어만
+
+% 0 1 0 1477c34ff41c7c99183443e1d3238ae1
+
+% 1 1 0 0960c596329e4eb20a0b442aaa85c43a
+
+% 0 1 0 1590b5185c263a6a196bbe7e58cd5a9e
+
+% 1 1 0 00181fb66d4e62e80ad4f3fded693fe9
+
+@ 0 2 0 0c02770a9f4709b609f3463b7adf88ed
++   label 영어와 프랑스어
++   highlight fr(t"Bonjour")  타입이 요구하는 프랑스어
+
+% 1 1 0 100f985698abe1a00562101ab1b40b1a
+
+% 0 1 0 0771a8da371f47f207a4a183aa5c8189
+
+% 0 1 0 18eafb32caed3dd50f976e787bd035ca
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 2 0 01f7c0d5b8d7ddcb134b34c893d8148a
++ [번역 제공하기](../../soundness/modules/internationalization.md#providing-translations)는 이어서
++ 로캘에 따라 번역 하나를 선택합니다.

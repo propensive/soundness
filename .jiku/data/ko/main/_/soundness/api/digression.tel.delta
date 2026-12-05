@@ -1,0 +1,81 @@
+jiku 2 language
+
+@ 0 7 0 1868107d5845e6b80bea06c2683bb5cb
++     - `digression.core`: `StackTrace`, `Codepoint`, `Fqcn`, `Smap`, `stackTrace`, `fqcn"…"`,
++       `idempotent`와 일반 텍스트 렌더링(`Showable`과 `Communicable`)입니다. 파일을 읽지
++       않으므로 모든 플랫폼에서 컴파일됩니다. 기본 `StackTrace.Resolver`는 아무것도 하지
++       않으며, TASTy를 읽어 각 프레임의 소스를 찾는 리졸버는 hyperbole에 있는
++       `stackResolutions.tastyStackResolution`입니다.
++     - `digression.ansi`: `StackTracePalette`와 `teletypeables` 패키지로, 트레이스, 프레임,
++       메서드, 예외를 색을 입히고 표로 정렬한 터미널 렌더링입니다.
+
+@ 0 7 0 17bb354860528c7a13282722937470c8
++       `Codepoint`는 case 클래스이므로 같은 파일과 줄을 지목하는 두 값은 같으며,
++       `idempotent`는 이렇게 지점을 인식합니다. `Findable`이므로 컨텍스트 값으로 소환할 수
++       있습니다.
++   entry .default   호출 지점의 위치, given이 소환되는 곳에서 매크로가 찾아낸 것
++   entry #source   컴파일러가 본 소스 파일의 전체 경로
++   entry #line   1부터 센 줄 번호
++   entry #text   파일의 마지막 경로 세그먼트와 줄, `app.scala:42` 형태로
+
+@ 0 4 0 04f239cd0bf587fd00f56ad197c666d2
++           row  `InvalidChar(char)`  1  _a segment of the name may not contain the character `char`_
++           row  `InvalidStart(char)`  2  _a segment of the name may not start with the character `char`_  숫자
++           row  `EmptyName`  3  _a segment of the name cannot be empty_
++           row  `JavaKeyword(keyword)`  4  _a segment of the name cannot be the Java keyword, `keyword`_
+
+@ 0 8 0 1663d6649d2891be18173230f6a6021e
++       entry #number   사유의 번호, `1`부터 `4`까지
++     entry .communicable   각 `Fqcn.Error.Reason`을 메시지로 렌더링함
++     entry #name   올바른 클래스 이름이 아니었던 텍스트
++     entry #reason   올바르지 않았던 이유
++   entry #parts   이름의 세그먼트, 순서대로, 비어 있지 않음이 타입에 드러남
++   entry #text   점으로 구분한 텍스트로서의 이름: `com.example.Main`
++   entry #className   마지막 세그먼트: 클래스의 단순 이름
++   entry #packageName   마지막을 제외한 모든 세그먼트를 점으로 이은 것: 패키지, 기본 패키지면 비어 있음
+
+@ 0 4 0 0f6af87b7cfdba3b1156a75278f7662b
++       트레이스는 `show`(`.showable`)로 정렬된 일반 텍스트로, 메시지(`.communicable`)로,
++       그리고 `digression.ansi` 컴포넌트가 있으면 `teletypeables.stackTraceTeletype`을 통해
++       `teletype`으로 색을 입혀 렌더링됩니다. Soundness 자체의 오류가 트레이스를 캡처하는지
++       여부는 스코프의 `Diagnostics` given이 정합니다.
+
+@ 0 1 0 060523d106d04e131b398e0925537a6f
++ entry .StackTracePalette   터미널 스택 트레이스를 그리는 색: 메시지, 파일, 메서드, 줄, 액센트
+
+@ 0 5 0 02eb11d695cfee6a1448acba2857cc29
++       `digression.ansi` 컴포넌트에 있는, `teletypeables` 렌더링을 위한 sRGB 색의
++       `iridescence.Palette`입니다. `#message`, `#file`, `#method`, `#line` 색, `#separator`,
++       그리고 프레임의 패키지를 차례로 칠하는 다섯 개의 액센트가 있어서, 한 패키지의
++       프레임들은 같은 색을 공유합니다. 동반 객체의 `.default`는 암시적 스코프에 있으며,
++       직접 정의한 given이 이를 재정의합니다.
+
+@ 0 12 0 14d9fa997288a2c40e26b736180f0cb9
++   entry .default   검은 바탕에 흰 텍스트, 청록색 파일과 줄, 따뜻한 액센트
++   entry #Form   팔레트의 색 공간, `Srgb`
++   entry #message   예외 줄과 `caused by:`의 색
++   entry #file   파일 이름의 색
++   entry #method   메서드 이름의 색
++   entry #line   줄 번호의 색
++   entry #separator   구분자 `at`, `.`, `:`의 색
++   entry #accent1   첫 번째 패키지 액센트
++   entry #accent2   두 번째 패키지 액센트
++   entry #accent3   세 번째 패키지 액센트
++   entry #accent4   네 번째 패키지 액센트
++   entry #accent5   다섯 번째 패키지 액센트, 여섯 번째 패키지는 다시 첫 번째를 씀
+
+@ 0 1 0 1c09cb40807264a11d3f2c07f51fda4c
++ entry .teletypeables   트레이스, 프레임, 메서드, 예외의 색이 입혀진 터미널 렌더링, 이름으로 임포트함
+
+@ 0 11 0 14abd1ab8d4037900dda5e3e0dee3c7d
++   entry .stackTraceTeletype   테두리 없는 표로 된 트레이스: 프레임마다 한 행, 정렬됨, 패키지별로 색이 입혀짐
++       예외 줄이 먼저 오고, 그다음 프레임마다 한 행이 옵니다. 행에는 `at`, 하나의 정렬된
++       열로 된 클래스와 메서드, 또 하나의 열로 된 파일과 줄, 그리고 해석된 프레임의 인용된
++       소스가 있으며, 이 소스 열은 터미널이 좁으면 가장 먼저 빠집니다. 인라인의 각 단계마다
++       그 아래에 `↳` 행이 붙습니다. 바로 위 프레임과 같은 클래스의 프레임은 흐리게
++       표시되며, 컴파일러의 배관 코드도 마찬가지입니다. 원인은 `caused by:` 뒤에 이어집니다.
++   entry .exceptionTeletype   스코프의 리졸버로 캡처한 스택 트레이스로 렌더링한 `Exception`
++       `Text is Measurable`과 `StackTrace.Resolver`가 필요하며, `.stackTraceTeletype`을
++       통해 렌더링합니다.
++   entry .frameTeletype   한 줄에 프레임 하나: 40열에 맞춘 클래스와 메서드, 그다음 파일과 줄
++   entry .methodTeletype   `⌗`로 구분한 클래스와 메서드로서의 `StackTrace.Method`

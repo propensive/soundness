@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 6 0 1c04979355be49381f1bb8e3f8ecc451
++ `etc/compatibility.tsv`가 매트릭스를 기록하고, `etc/check-compatibility.py`(`make
++ build`가 실행함)가 `build.mill`에서, 즉 각 컴포넌트의 `scalaJs`/
++ `scalaNative` 플래그와 `sources`/`jsSources`/`nativeSources` 소스 집합에서 플랫폼 열을 다시 생성하며,
++ 커밋된 사본과 어긋나거나 `notes`에 사유가 없는 제외가 있으면 실패합니다. 따라서 매트릭스는
++ 계약입니다. 행 없이 추가된 모듈이나 파일 없이 뒤집힌 플래그는 빌드를 실패시키며, 손으로 작성하는
++ 내용은 모든 `no` 또는 `core` 셀의 사유뿐입니다.
+
+% 0 1 0 103e46e31a37bd190a644b6f5d3e1159
+
+@ 0 2 0 10706f14d6551a4916ff249ce6c79e6d
++ 완료 조건: `etc/compatibility.tsv`의 모든 제외 사유가 본질적인 플랫폼 한계를 기술하고, CI의 사유
++ 어휘 검사가 그 구별을 강제함.

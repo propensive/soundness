@@ -1,0 +1,3625 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1895e7063e1c10471bdab7b34bcabffd
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 08298710bff8ab3716f1426c3bc393a1
++ info   명시적 정책과 함께 타입 있는 경로를 통해 다루는 디스크 위의 파일, 디렉터리, 링크
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 8 0 09037eb5265f0a1d0d6d8679df082c20
++     _Galilei_는 파일 시스템입니다. `Path on Linux`, `Path on MacOs`, `Path on Windows`,
++     `Path on Local`(galilei의 플랫폼 타입 중 하나에 묶인 serpentine의 추상 경로)은 디스크를
++     건드리는 모든 연산, 즉 읽기와 쓰기, 스코프를 위해 열기, 생성, 나열, 복사, 이동, 링크,
++     삭제, 체크섬 계산을 얻으며, 각 연산은 무엇을 발생시킬 수 있고 어떤 정책을 참조하는지를
++     타입으로 말합니다. 까다로운 경우들(덮어쓸까 거부할까? 디렉터리 안으로 재귀할까 거부할까?
++     심볼릭 링크를 따라갈까 말까?)은 결코 기본값이 아닙니다. 이들은 `filesystemOptions`
++     패키지에서 이름으로 임포트하는 컨텍스트 값이며, 정책이 없는 연산은 컴파일되지 않습니다.
+
+% 2 1 0 09f1ac8720cf0922159d2777ce6527ec
+
+% 3 1 0 1e110f24cf968d5815d223a80081f5d3
+
+% 4 1 0 001d684971b671c60a483f02226ce2d1
+
+% 5 1 0 19afc33468f556b503cafa25c905d6a5
+
+% 6 1 0 1ac985a689ddaa76081f033326ae7460
+
+% 7 1 0 12ffb7f51da12cc002189e1f9a33bb76
+
+% 8 1 0 1ab63160e59fdb60114c68b6dd5bf6eb
+
+% 9 1 0 0ae0f9d86fbcc4ab01be155f76345818
+
+% 10 1 0 0de017c01e291e8511de2d156a61f76b
+
+% 11 1 0 166b81b52c26d13e17326458d6f69b3f
+
+% 12 1 0 12d8e6c9288aa88003769c8cbcb1f33c
+
+% 0 1 0 19cb2771e4e82d7e17bb586e8e6bd4fd
+
+% 0 1 0 05ab092ebcc097c4116efcf00fa9846f
+
+% 0 1 0 0fc1ed4f4c9daf131c306fee7a9d2bef
+
+% 0 1 0 1addd7c40d4ebf85199a4f49fa8da1a9
+
+% 0 1 0 1c7bf77bca472f31177b80f371b9fad5
+
+% 0 1 0 04b3c57953be90d7014e12eb2e4e04e1
+
+% 0 1 0 0126fdbd958600551031a927076c3f35
+
+% 0 1 0 0d12e1f23b04a88d1806831c9d07eb6d
+
+% 1 1 0 15c9a2a13ad50c680348a59a2c99b1ef
+
+@ 0 9 0 1e997b4d1db5a85f0df2e80e9fbc5f51
++     **플랫폼.** 경로의 플랫폼은 `Platform`을 확장하는 팬텀 타입으로, `Posix`, 그 세분화인
++     `Linux`와 `MacOs`, `Windows`, 그리고 실행 중인 기계가 쓰는 것이 무엇이든 그것인
++     `Local`(그 `Filesystem` 인스턴스는 스코프 안의 `System`에서 구분자를 읽음)이 있습니다.
++     각 플랫폼의 컴패니언에는 이름 짓기 `Rules`(세그먼트가 무엇일 수 있는지), `Filesystem`
++     인스턴스(이름, 구분자, `.`와 `..`), 그리고 루트(POSIX는 `%`, Windows는 `Drive`)를
++     텍스트에서 읽고 다시 텍스트로 쓰는 `Radical`/`Eradicable` 쌍이 있습니다. 경로는
++     `on[Linux]`로 플랫폼에 묶고, `t"/tmp/x".as[Path on Linux]`로 텍스트에서 디코딩하거나,
++     `p"/tmp/x"`처럼 리터럴로 쓰는데, 컴파일러는 이 리터럴을 검사하여 `Path on Posix`로(또는
++     형태에 따라 `Path on Windows`로) 타입을 지정합니다.
+
+@ 0 8 0 1aa587bf2a5cc99a0b22c003cf5130bc
++     **백엔드.** 공개 API의 어떤 것도 플랫폼 API를 지칭하지 않습니다. 기본 연산들(`stat`,
++     `open`, `children`, `createFile`, `copy`, `move`, `delete`, `realPath` 등)은 하나의
++     `FilesystemBackend on <platform>`으로 모이며, 이는 `filesystemBackends` 패키지에서 given을
++     이름으로 임포트하여 선택합니다. `javaBaseFilesystem`(`galilei.jvm`의 `java.nio`),
++     `scalaNativeFilesystem`(`galilei.native`), 또는 `wasiFilesystem`(`galilei.wasi`의
++     `wasi:filesystem`으로, 추가로 `wasiApis.wasiFilesystemApi`가 필요함)입니다. 백엔드가
++     지원할 수 없는 연산은 근사하지 않고 `Reason.Unsupported`와 함께 `Io.Error`를
++     발생시킵니다.
+
+@ 0 9 0 19c62b261076343c00e0a0284af386e2
++     **오류.** 모든 디스크 연산은 `Io.Error`를 발생시키며, 이 오류는 경로,
++     `Io.Error.Operation`(`Read`, `Write`, `Create`, `Copy`, `Move`, `Delete`, `Metadata`,
++     `Open`, `Access`), 그리고 POSIX errno 어휘에서 가져온 `Io.Error.Reason`(`Nonexistent`,
++     `AlreadyExists`, `PermissionDenied`, `DirectoryNotEmpty`, `Busy`, `Unsupported`, …)을
++     지칭합니다. 그래서 실패는 예외 클래스가 아니라 무엇이 잘못되었는지로 매칭됩니다.
++     텍스트를 경로로 디코딩하면 serpentine의 `Path.Error`(잘못된 루트, 플랫폼의 규칙을
++     어기는 이름)가 발생합니다. 이것은 디스크를 건드리기 전에 발생하는 다른 오류입니다.
++     스코프 안에 `Tactic[Io.Error]`가 필요합니다. `strategies.throwUnsafely`, `safely`,
++     `unsafely`, 또는 직접 작성한 `mitigate`입니다.
+
+@ 0 9 0 1869755cd8d24227023c8d605cddb72c
++     **스코프.** `path.open[File](Read & Write)`는 블록 동안에만 존재하는 `Handle`과 함께
++     블록을 실행하고, `path.open[Directory](…)`는 경로들이 새 플레인 위에 사는
++     `Directory.Handle`과 함께 실행하므로, `..`는 컴파일되지 않고 핸들에서 유도한 어떤 것도
++     밖으로 빠져나가지 않습니다. `Mode`는 핸들의 타입 안에 `Grant`들로 담기므로, 읽기 전용
++     핸들을 통해 쓰는 것은 컴파일 오류입니다. `Exclusive`와 `Shared`는 추가로 OS의 권고
++     잠금을 걸고 프로세스 내부의 `AccessRegister`에 등록합니다. `create[File]()`과
++     `create[Directory]()`는 아직 존재하지 않는 것을 위한 짝입니다. `Scratch`와
++     `Scratch.File`은 항목을 새로 만들고, 스코프가 어떻게 끝나든 끝날 때 제거하는 형태입니다.
++     `Ram`(JVM)은 파일을 메모리 매핑하며, `Slice`는 그중 한 바이트 범위를 창으로 보여 줍니다.
+
+@ 0 8 0 0cacbb00f8bf6e01094040b925ae2d11
++     **나열과 살펴보기.** `children`은 디렉터리의 직계 항목들을 나열하고, `descendants`는
++     `filesystemTraversal`에서 고른 `TraversalOrder`로 하위 트리 전체를 나열하며, `glob`은 그
++     아래에서 `Glob` 패턴을 전개합니다. `entry()`는 경로가 `File`, `Directory`, `Symlink`,
++     `Fifo`, `Sock`, `BlockDevice`, `CharDevice` 중 무엇인지 말해 주며, `filesize()`,
++     `modified()`, `accessed()`, `hidden()`, `volume()`, `entryIdentity`, `hardLinks()`는
++     메타데이터를 읽습니다. `canonical()`은 모든 심볼릭 링크를 해석하여 파일 시스템 자체가
++     아는 대로의 경로를 제공합니다. `checksum[Sha2[256]]`은 파일의 바이트, 또는 디렉터리의
++     파일들을 그 상대 이름과 함께 다이제스트합니다.
+
+@ 0 4 0 19b8851c398653951315906abb0fab27
++     **저장 파일 시스템 축.** 항목이 어떤 파일 시스템(`Btrfs`, `Ext4`, `Apfs`, `Ntfs`)에
++     저장되어 있는지는 매칭으로 확인하며(`case Apfs(path) => …`), 경로의 타입에
++     `Path on Linux over Apfs`로 기록됩니다. 이를 통해 확장 속성(`attribute`,
++     `attributes`), 전체 함수인 `creation()` 시각, btrfs `subvolume()`을 쓸 수 있게 됩니다.
+
+@ 0 5 0 114894f24125fcc10fda36a37cb02c1b
++     단일 경로를 넘어서는 것들도 있습니다. `Cas`는 디렉터리 아래에 있는 블롭의 내용 주소
++     저장소입니다. `Searchpaths.Stems`는 XDG 검색 경로 플레인(`Xdg.Data`, `Xdg.Config`)을
++     `search`, `locations`, `listing`, `destination`으로 실제 디렉터리에 대응시킵니다.
++     `Umask`와 `Fdtable`은 데몬이 클라이언트를 대신하여 공급하는 컨텍스트 값입니다(각각
++     생성할 때 따르는 마스크와, `/dev/fd/N` 경로를 열 때 거치는 디스크립터 테이블입니다).
+
+@ 0 1 0 18b5259a85e28e15163e759bc4f3e220
++     이 라이브러리는 각 플랫폼이 할 수 있는 일에 따라 나뉩니다.
+
+@ 0 12 0 11f21f8a8f0754c10e19c8575f0d8976
++     - `galilei.core`: 플랫폼, `FilesystemBackend`, 모든 경로 연산, `Io`, 정책, `Handle`,
++       `Directory.Handle`, `Scratch`, `Slice`, `Cas`, `Searchpaths`, `Umask`, `Fdtable`.
++       플랫폼 중립적입니다.
++     - `galilei.jvm`: `filesystemBackends.javaBaseFilesystem`, 메모리 매핑된 `Ram` 파일,
++       Unix 도메인 `Sock` 생성(`socketCreatable`), 장치 노드(`Device`), 그리고
++       `javaPath`/`javaFile` 탈출구(우산 패키지로 내보내지 않음).
++     - `galilei.native`: `filesystemBackends.scalaNativeFilesystem`으로, 같은 `java.nio`
++       구현을 Scala Native용으로 컴파일한 것입니다.
++     - `galilei.wasi`: `wasi:filesystem` 컴포넌트 인터페이스 위의
++       `filesystemBackends.wasiFilesystem`과, 그 WIT 정의인 `wasiApis.wasiFilesystemApi`.
++       WASI에는 파일 잠금, `realpath`, 확장 속성, 볼륨, FIFO가 없으므로 이들은
++       `Unsupported`를 발생시킵니다.
+
+@ 0 8 0 1073ca4dbeafbd431e90c09c370e92e0
++     모든 것은 `soundness` 우산 패키지로 내보내지고, `filesystemOptions`,
++     `filesystemTraversal`, `filesystemBackends`, `wasiApis` 선택 패키지는 우산 패키지 고유의
++     같은 이름 패키지와 합쳐집니다. 그래서 사용자는 `import soundness.*`를 쓴 뒤 각 정책과
++     백엔드를 이름으로 임포트합니다. `import pkg.*`는 given을 임포트하지 않습니다. 경로
++     타입이 기대되는 곳 어디에서나(`temporaryDirectory[Path on Linux]`,
++     `Home[Path on Linux]()`) `Path on Linux`를 요청할 수 있게 하는 `pathInterfaces`
++     given들(`pathOnLinux`, `pathOnWindows`, `pathOnMacOs`, `pathOnLocal`, `pathOnPosix`)은
++     `anticipation` 패키지에 선언되어 있으며 그곳에 문서화되어 있습니다.
+
+% 0 1 0 1fde5e150c1e4e071a678f41d4766274
+
+% 0 1 0 15198dbb2ee7af7702ac40a54ad0ebae
+
+% 0 1 0 1209dd7ee558311d057dfc21b3bdaf25
+
+% 0 1 0 062b0627a57e97341fd840bf912a81b6
+
+% 0 1 0 0bf765632ba2533e05c780925fcfd24c
+
+% 0 1 0 07458429275b114004eb77e7a58d66be
+
+% 0 1 0 019573978201dc300c7a3313ca3d9035
+
+% 0 1 0 01c1a10808ceb2751002a47ed164258f
+
+@ 0 1 0 1f9b4c9c9ece1d420115bad49c4334bb
++ entry .Platform   OS 플랫폼 타입들의 공통 바탕이자, 모든 경로의 디스크 given이 있는 곳
+
+% 1 1 0 0109a446c8e72f990ca9d96aa876fdd7
+
+@ 0 5 0 04810f3ccdd53fa0099c8fe17498ba1d
++       `Platform`은 모든 운영 체제 플레인이 확장하는 팬텀 타입으로, `Posix`(와 그 세분화인
++       `Linux`, `MacOs`), `Windows`, `Local`이 있습니다. `Path on <platform>`은 이름이 그
++       플랫폼의 규칙을 따르는 serpentine 경로입니다. `Platform` 자체는 멤버가 없고 순수하므로
++       (결코 캡처하지 않음), 경로의 플레인은 `soundness` 내보내기 별칭을 거쳐도 정확히
++       통합됩니다.
+
+@ 0 7 0 115517eb0f27e7e906e1e2b58fb19a06
++       경로가 무언가를 *하게* 만드는 given들은 컴패니언에 있으므로, 임포트 없이 모든
++       `Path on <platform>`의 암묵적 스코프에 듭니다. `.pathReadable`(`path.read[Text]`),
++       `.pathWritable`(`path.write`의 타입클래스 형태), `.pathChecksummable`
++       (`path.checksum[Sha2[256]]`), `.openable`과 `.directoryOpenable`(`path.open[File]`,
++       `path.open[Directory]`), `.fileCreatable`, `.directoryCreatable`, `.fifoCreatable`
++       (`path.create[File]()` 등), 그리고 `.eof`(`Eof(path).open(Write)`는 덧붙이기)입니다.
++       이들 모두에는 `FilesystemBackend on <platform>`과 `Tactic[Io.Error]`가 필요합니다.
+
+% 2 1 0 003cdf304e9d784b0d9b43e07eb55b7a
+
+% 3 1 0 0d9b519baef7784815953d7b943d1ad0
+
+% 4 1 0 0827c2fcd5d2b23c1221158b3bbe9499
+
+% 5 1 0 0be5d391cee63c1b08b810188eab1ff2
+
+% 6 1 0 086a28e57672d7670debd6ad778dc036
+
+% 7 1 0 0b460a03b2f1f57b14126b68bed6fda1
+
+% 0 1 0 1c76bc217e4841c80518badb7168087b
+
+% 0 1 0 1a0489832c0a5cfd08be846c0300a012
+
+% 0 1 0 105ca851654b82b51bf67eda432df35c
+
+% 0 1 0 0b67abe8685cad650ce5d4f951592af6
+
+% 0 1 0 1d496ef548ca7aff144004cd9b6b348e
+
+% 1 1 0 0d7fb7581396cad412b2e851b1d492c3
+
+% 2 1 0 01781b5cb83326ba12d69479e11d980d
+
+% 1 1 0 0ee1e89f47037c1c04f5c488fcbf18d8
+
+% 2 1 0 15bc03b4dfc586a61cbb7a3d9ecb73cf
+
+% 1 1 0 00e2f4d253ad5fd108b150f9bcaddfde
+
+% 1 1 0 1bc9e1afc61bcf4411480fde6a0afe49
+
+% 1 1 0 1f63cfee1b6103d207ab7eed8c912808
+
+@ 0 15 0 1f5542face134cf202a363a393b11927
++   entry .uuid   `Uuid`를 모든 플랫폼의 경로에서 이름으로 쓸 수 있게 함
++       `Uuid`를 경로 세그먼트로 허용하는 `Admissible` given(`directory / Uuid()`)이며, UUID의
++       텍스트(16진수 숫자와 하이픈)는 어떤 플랫폼의 규칙도 어기지 않으므로 검사하지
++       않습니다. `.uuidNavigable`이 이를 표현합니다.
++   entry .uuidNavigable   `Uuid` 세그먼트를 그 텍스트로 표현함
++   entry .pathChecksummable   `path.checksum[Algorithm]`: 파일의 바이트, 또는 디렉터리의 파일들과 그 이름
++       모든 `Path on <platform>`에 대한 `Checksummable` given입니다. 파일은 그 바이트를
++       기여하므로, 파일의 체크섬은 그 내용의 다이제스트입니다. 디렉터리는 자신에 대한 상대
++       경로 순서대로 정규 파일들을 기여하며, 각 파일은 상대 경로와 내용으로, 모든 부분은 그
++       길이를 앞에 붙여 기여합니다. 그래서 이름 변경, 이동, 내용 변경은 다이제스트를 바꾸고,
++       같은 파일들을 담은 두 디렉터리는 어디에 있든 같은 다이제스트를 가지며, 빈 디렉터리는
++       아무것도 없는 것의 다이제스트를 가집니다. 심볼릭 링크를 따라갈지는 스코프 안의
++       `DereferenceSymlinks`가 정합니다. `FilesystemBackend`, `DereferenceSymlinks`,
++       `Tactic[Io.Error]`, `Every[Fdtable]`(기본값으로 충족됨), 그리고 알고리즘에 대한 일반적인
++       gastronomy `Hash`가 필요합니다.
+
+% 2 1 0 05b33cb251c38c5f1effad9df84a4152
+
+% 3 1 0 10c5a4edb9a2f5d60ede1da893f4f05a
+
+% 4 1 0 08ca320a30b1675d0aeb5686abd104cb
+
+% 5 1 0 0f6b7b34e3e1c0c61bf37b3183b2f2ee
+
+% 6 1 0 1ba0a450a0d9fb051c4701b6cc9f31d1
+
+% 0 1 0 159d376a444fae2a12c7db6b8d893f68
+
+% 1 1 0 195b6bdc2c8b11360ee994c55c07e95f
+
+% 2 1 0 19c9a5104ff916711c50d422393cacbb
+
+% 0 1 0 0a2f6a9849bac1950304d65c4c2ed7f6
+
+% 0 1 0 02eb0f061d3a94c30d2b1902d922ba7a
+
+% 1 1 0 1e05caac592b6d961e7d87de959db06e
+
+@ 0 36 0 0f385556a52079e80db31daaecf694a1
++   entry .pathReadable   `path.read[Text]`, `path.read[Data]`: 파일 전체를 한 번에 읽음
++       임포트 없이 모든 `Path on
++       <platform>`에 대해 `path.read[result]`가 해석되게 하는 `Readable` given입니다. 파일
++       전체를 한 번에 메모리로 읽으며, 스코프 안에서 스트리밍하는 경로 열기와 달리 핸들을
++       보유하지 않고 스코프도 필요 없습니다. 읽은 내용은 `Data is Readable to result`(`Text`,
++       `Data`, 또는 바이트에서 디코딩할 수 있는 모든 것)에 넘겨집니다. `Io.Error`
++       (`Nonexistent`, `PermissionDenied`, `IsDirectory`, …)를 발생시키며, 파일이 도중에 끊긴
++       읽기는 `Reason.Physical`로 보고됩니다. 스코프 안의 `Fdtable`이 관할하는 경로는 이
++       프로세스의 파일 시스템이 아니라 그 디스크립터를 통해 읽습니다. 대상은
++       `path <: Path on plane`으로 제한되므로, 타입이 `Path on Linux`보다 풍부한 `p"…"`
++       리터럴이나 `on[Linux]` 경로도 일치합니다.
++   entry .pathWritable   `path.write`의 `Writable` 형태: 파일의 내용 전체를 스트림으로 교체함
++       즉시 실행되는 `write` 확장의 타입클래스 짝으로, 제네릭 작성기(예를 들어 `open[Tel]`의
++       되쓰기)가 임포트 없이 모든 `Path on <platform>`에 대해 해석되게 합니다. 스트림을 모아
++       전체를 씁니다. 관할하는 `Fdtable`이 있는 경로는 그 디스크립터를 통해 씁니다.
++   entry .openable   `path.open[File](mode, flags*)`: 모든 플랫폼 경로에 대한 `FileOpenable` 인스턴스
++       `path.open[File](…)`이 임포트 없이 해석되도록 `File`의 컴패니언이 아니라 여기, 경로
++       타입에 고정되어 있습니다. 백엔드, `Tactic[Io.Error]`, `Umask`(기본값은 프로세스 자신의
++       것), `Every[Fdtable]`이 필요합니다. 모드와 `OpenFlag`들이 하는 일은 `FileOpenable`을
++       참고하십시오.
++   entry .directoryOpenable   `path.open[Directory](mode)`: 모든 플랫폼 경로에 대한 `Directory.Openable` 인스턴스
++       이것과 `.openable`이 모두 스코프에 있으면 형태를 생략한 `path.open(…)`은 모호하므로,
++       형태를 항상 명시합니다: `open[File]` 또는 `open[Directory]`.
++   entry .directoryCreatable   `path.create[Directory](flags*)`: 디렉터리를 생성하거나, 스코프 안에서 작성함
++       백엔드, `Tactic[Io.Error]`, `Io.Event is Loggable`, `Umask`가 필요합니다.
++       `Creation.DirectoryCreatable`을 참고하십시오.
++   entry .fileCreatable   `path.create[File](flags*)`: 빈 파일을 생성하거나, 스코프 안에서 작성함
++       `Creation.FileCreatable`을 참고하십시오. 스코프 형태는 임시 형제 파일에 쓴 뒤, 블록이
++       끝나면 그것을 제자리로 옮깁니다.
++   entry .fifoCreatable   `path.create[Fifo](flags*)`: 이름 있는 파이프를 만듦
++       `Creation.FifoCreatable`을 참고하십시오. 인스턴스를 만드는 형태만 지원합니다. FIFO를
++       스코프 안에서 작성하는 형태는 상대가 반대쪽 끝을 열 때까지 블록될 것입니다.
++   entry .eof   `Eof(path).open(Write)`: 덧붙이기 위해 파일을 엶
++       그 자체로 `File`로 열 수 있는 모든 경로에 대한, `Eof[path]`의 `Openable`
++       인스턴스입니다. `OpenFlag.Append`를 앞에 붙이고 위임하므로, 핸들의 쓰기는 기존 내용
++       뒤에 이어집니다.
+
+% 2 1 0 0808e52cc040962b1be07d114abde35c
+
+% 3 1 0 0a91ec1f44f04c870dbd1a498722f9b4
+
+% 4 1 0 1a2668db72f8c9c012668032217e3daa
+
+% 5 1 0 0f17ec65d9d42a5c0f89f942330b0c2d
+
+% 6 1 0 1db9dba3d794380a02d610c95e7ffd13
+
+% 7 1 0 0707f9496caf60d5077b35533e079a05
+
+% 0 1 0 0e0693ca472aedc01d943f55114031f7
+
+% 0 1 0 1be8f6f21cad718001e88b84b46392af
+
+% 0 1 0 1f253794fcf00d5e0dcf2521ed721dae
+
+% 1 1 0 17196d21c199c0d00d1c2373fc348fea
+
+@ 0 1 0 0ad2d607b35ec7c911e4bd1900618bc5
++ entry .Posix   POSIX 플랫폼: 이름에 `/`나 `:`를 담을 수 없는, `/`를 루트로 하는 경로
+
+% 1 1 0 17e7dda5c1139bb608a54372b6f040ea
+
+@ 0 6 0 1e9fe4740d0b882b1f9d6f6f6c7037ec
++       모든 POSIX 시스템 위의 경로의 플레인이며, `Linux`와 `MacOs`의 상위 타입입니다. 루트는
++       `/`로 인코딩되는 `%`입니다. `.Rules`는 이름에 `/`와 `:`를 금지하고, 이름 `.`, `..`, 빈
++       이름, `Icon\r`(macOS의 폴더 아이콘 파일)을 금지하므로, `Posix`에서 유효한 경로는 두
++       세분화 모두에서 유효합니다. `p"/home/user"`는 `Path on Posix`입니다. POSIX 전용 연산인
++       `executable`, `hardLinks()`는 모든 `Path on <plane <: Posix>`에서 쓸 수 있습니다.
+
+% 2 1 0 18240df4a968956b0cba247b27ef2d29
+
+% 3 1 0 12513084ae8e2ff40c1a948918ae1aca
+
+% 4 1 0 0c874550052b18450e6eed93f8538dff
+
+% 0 1 0 0db2846be9fbad861fdd742bb98a0e17
+
+% 0 1 0 1ae00d191f3cd9e31ee3495b28b8a6b7
+
+% 1 1 0 07682eeb9ecfdcb61bf10401dd621e7e
+
+% 1 1 0 01306aff3d36014511d4cecec42f0f65
+
+% 2 1 0 050fd64e494c0c71076c22d3e998f87c
+
+@ 0 8 0 03761a0f847170a7182bc227592fd281
++   entry .Rules   POSIX 이름이 될 수 있는 것: `/`와 `:`가 없고, `.`, `..`, 빈 이름, `Icon\r`이 아님
++   entry .filesystem   `Filesystem` 인스턴스: 이름은 `POSIX`, `/`로 구분, `.`와 `..`, 단일 루트
++   entry .radical   루트 `%`를 `/`로 인코딩함
++   entry .eradicable   `/`로 시작하는 텍스트에서 루트를 디코딩하거나, `Path.Error(InvalidRoot)`를 발생시킴
++       `Tactic[Path.Error]`가 필요하며 이를 보유합니다. 따라서 텍스트를 `Path on Posix`로
++       디코딩하는 것은 루트나 `.Rules`를 어기는 이름에서만 실패할 수 있습니다.
++   entry .submissible   `/`로 만든 `Path on Posix`의 루트로 `%`를 쓸 수 있게 함
++   entry #UniqueRoot   `true`: 모든 POSIX 경로는 하나의 루트 `%`를 가짐
+
+@ 0 1 0 0bd8267b492bf097138a8493685828b8
++ entry .Linux   Linux 플랫폼: 평범한 POSIX 이름 규칙을 따르는 POSIX 경로
+
+% 1 1 0 18f2b1e489859bec157009009a28572b
+
+@ 0 6 0 169b38bbf333016615aacb524719d3d7
++       `.Rules`가 최소한의 POSIX 규칙(`/` 없음; `.`, `..`, 빈 이름이 아님)인 `Posix`의
++       세분화로, `MacOs`의 `:`와 `Icon\r` 제한이 완화되어 있습니다. `Path on
++       Linux`는 대부분의 코드가 다루는 타입입니다. `Xdg`, `Home`,
++       `temporaryDirectory[Path on Linux]`가 만드는 것이 이 타입이며, XDG 검색 경로의 대상
++       플랫폼이기도 합니다(`Searchpaths.Stems on Xdg.Data onto Linux`). `Linux` 방식의 상대
++       경로는 `searchpathCompliant`를 통해 검색 경로 플레인 위에서 재해석할 수도 있습니다.
+
+% 2 1 0 004811fdf3abc0470746dfd2558e7f11
+
+% 3 1 0 100992dc952a65c415f2c3b112bbb626
+
+% 4 1 0 163c4949e92b3b810e90591a7124282d
+
+% 0 1 0 048bf4e47002d44604e1ca24e6122d8d
+
+% 0 1 0 0c18c639d35e734b06740b6eedc3c467
+
+% 1 1 0 01e71363fccd5bd91eed523a618d4fae
+
+% 2 1 0 067fb1b165b7bb7e15337c5143e051a0
+
+@ 0 11 0 07f948387431d5ba0b21c39c7e2518d7
++   entry .Rules   `/` 없음; `.`, `..`, 빈 이름이 아님
++   entry .nominative   Linux 경로가 `.Rules`를 따르게 하는 given
++   entry .pathOnLinux   `Path on Linux`를 `Paths` 도메인의 대표로 표시함
++       `Representative of Paths` given이므로, `Path on Linux`를 도메인으로 요청할 수
++       있습니다(URL이나 클래스패스 항목에서 `as[Path on Linux]`). 같은 given이
++       `anticipation.pathInterfaces`에서도 `pathOnLinux`로 내보내지며, 그곳에서는 이름으로
++       임포트합니다.
++   entry .filesystem   `Filesystem` 인스턴스: 이름은 `Linux`, `/`로 구분, 단일 루트
++   entry .radical   루트 `%`를 `/`로 인코딩함
++   entry .eradicable   `/`로 시작하는 텍스트에서 루트를 디코딩하거나, `Path.Error(InvalidRoot)`를 발생시킴
++   entry .submissible   `/`로 만든 `Path on Linux`의 루트로 `%`를 쓸 수 있게 함
+
+@ 0 1 0 1aca2a3a647467670f35e74e25c63c7c
++ entry .MacOs   macOS 플랫폼: 이름에서 `:`와 `Icon\r`도 제외하는 POSIX 경로
+
+% 1 1 0 082db4cd1a9f8987121b7a1ffd58a85e
+
+@ 0 5 0 095282e5171ebba70bb7b606aca592d1
++       `.Rules`에 macOS 고유의 제한을 더한 `Posix`의 세분화입니다. 이름에는 `:`(고전 Mac OS의
++       구분자로, Finder는 여전히 이를 거부함)를 담을 수 없고, 폴더의 사용자 지정 아이콘을 담는
++       숨김 파일인 `Icon\r`일 수 없습니다. `MacOs`에서 유효한 경로는 `Linux`에서도 유효하지만,
++       그 역은 성립하지 않습니다. `Local`의 규칙은 `MacOs.Rules &
++       Windows.Rules`이므로, `Path on Local`은 macOS도 만족합니다.
+
+% 1 1 0 01e40af82f42739a11280db692c41c67
+
+% 1 1 0 13bb5335fcc5552118d45027b98ebed3
+
+@ 0 6 0 08aa7002b72cd85b1a16c618e9798e4f
++   entry .Rules   `/`나 `:` 없음; `.`, `..`, 빈 이름, `Icon\r`이 아님
++   entry .pathOnMacOs   `Path on MacOs`를 `Paths` 도메인의 대표로 표시함
++   entry .filesystem   `Filesystem` 인스턴스: 이름은 `Mac OS`, `/`로 구분, 단일 루트
++   entry .radical   루트 `%`를 `/`로 인코딩함
++   entry .eradicable   `/`로 시작하는 텍스트에서 루트를 디코딩하거나, `Path.Error(InvalidRoot)`를 발생시킴
++   entry .submissible   `/`로 만든 `Path on MacOs`의 루트로 `%`를 쓸 수 있게 함
+
+@ 0 1 0 07d3117fb9993979050079cb21238db1
++ entry .Windows   Windows 플랫폼: Windows 이름 규칙을 따르는, 드라이브를 루트로 하고 `\`로 구분하는 경로
+
+% 1 1 0 1776267abb96547708bed7b11c77551f
+
+@ 0 5 0 15302c135667f5400c3b2eb1c150aa37
++       Windows 경로의 플레인입니다. 루트는 `C:\`로 인코딩되는 `Drive`이며, `.Rules`는
++       Windows의 규칙입니다. 이름에 `\`, `/`, `:`, `*`, `?`, `"`, `<`, `>`, `|`가 없고, 끝에
++       `.`나 공백이 없으며, 예약된 장치 이름(`CON`, `PRN`, `AUX`, `NUL`, `COM0`–`COM9`,
++       `LPT0`–`LPT9`, 확장자 유무나 대소문자와 무관)이 아니어야 합니다. `Path on Windows`에는
++       NTFS가 생성 시각을 기록하므로 고유한 연산 `created()`가 하나 있습니다.
+
+% 2 1 0 00027b6ddf4034d3198f0fe67cb0eedb
+
+% 3 1 0 1b05157bca3213eb15ab316e4f22a0b6
+
+% 4 1 0 1cd651f762795a3a1ddfc84ff97c2281
+
+% 0 1 0 0b52f386c292fb5e0a9d2d6542a83d0e
+
+% 0 1 0 0bd240d05e92fe35148fe5dd3013ceb8
+
+% 0 1 0 145c37ae3067f2cd06d63fe7672628c7
+
+% 0 1 0 0630ff9483f12f5811b00a64abff1f00
+
+% 1 1 0 1a815979f918f23307ebd06738c891ac
+
+% 0 1 0 131c36d9beb91a5d05a469d3465fbb24
+
+% 0 1 0 1add31b8713624be14fcf1039f9f96e0
+
+@ 0 7 0 001c7772982a2e8c0cb272cb206d59a2
++   entry .Rules   `\ / : * ? " < > |` 없음, 끝에 `.`나 공백 없음, 예약된 장치 이름 아님
++   entry .pathOnWindows   `Path on Windows`를 `Paths` 도메인의 대표로 표시함
++   entry .filesystem   `Filesystem` 인스턴스: 이름은 `Windows`, `\`로 구분, 여러 루트
++   entry .radical   `Drive` 루트를 `C:\`로 인코딩함
++   entry .eradicable   `C:\…` 형태의 텍스트에서 `Drive`를 디코딩하거나, `Path.Error(InvalidRoot)`를 발생시킴
++       루트는 세 글자 길이로, 문자 하나, `:`, `\`입니다. 이들이 없는 텍스트는 스코프 안의
++       `Tactic[Path.Error]`를 통해 `Path.Error(InvalidRoot)`로 실패합니다.
+
+@ 0 1 0 0c16bcd86a84655f176b59d929404faf
++ entry .Local   실행 중인 기계의 플랫폼, 그것이 무엇이든
+
+% 1 1 0 171eb8f9d8475b380516a2e96960614c
+
+@ 0 6 0 041791fbec35b19e07aa3b3fa3929d71
++       `Local`은 운영 체제를 명시하지 않고 어떤 운영 체제에서든 실행되어야 하는 코드를 위한
++       것입니다. 루트는 `%`일 수도 `Drive`일 수도 있으므로 `Path on Local`은 POSIX 형태일 수도
++       Windows 형태일 수도 있으며, `.Rules`는 `Windows.Rules`와 `MacOs.Rules`의 교집합이므로
++       `Local`에서 유효한 이름은 어디서나 유효합니다. `.filesystem` 인스턴스에는 스코프에
++       `System`(`systems.javaBaseSystem`)이 있어야 하며, 여기서 `os.name`과 `file.separator`
++       속성을 읽습니다. 따라서 `Local`은 런타임이 되어서야 구분자를 알 수 있는 유일한
++       플랫폼입니다.
+
+% 2 1 0 118fc15b7a105ca818e6907e407b7c05
+
+% 3 1 0 199e78629ab933c017fb28d087662c93
+
+% 4 1 0 0d5e9ac628dc171d0bd24540e2d4d129
+
+% 0 1 0 1cf4664307464f100bbb951c649b1048
+
+% 0 1 0 17f89baf73da5d651707b5070da5db1a
+
+% 0 1 0 0ea066eb844889e3058d39af4a4e1a68
+
+% 1 1 0 093ff47e5e6de22215e8f670621d62b0
+
+@ 0 9 0 147d0effc4e6e2bb1dace4418809b159
++   entry .Rules   `Windows.Rules & MacOs.Rules`: 모든 플랫폼에서 유효한 이름
++   entry .nominative   로컬 경로가 `.Rules`를 따르게 하는 given
++   entry .pathOnLocal   `Path on Local`을 `Paths` 도메인의 대표로 표시함
++   entry .filesystem   스코프의 `System`에서 읽어 온 `Filesystem` 인스턴스
++       `os.name` 속성으로 이름이 정해지고 `file.separator`로 구분되며, `.`과 `..`이 자신과
++       부모의 이름이고, 루트가 여럿입니다. `System`이 필요합니다.
++   entry .radical   루트를 `%`이면 `/`로, `Drive`이면 `C:\`로 인코딩함
++   entry .eradicable   앞의 `/`에서 `%`를, `C:\`에서 `Drive`를 루트로 디코딩함
++       루트의 길이는 그에 따라 1 또는 3입니다. 그 밖의 텍스트는 `Path.Error(InvalidRoot)`를
++       발생시킵니다.
+
+@ 0 1 0 0f89430a061342830c4cc9a8f8e40018
++ entry .Dos   명명 플레인으로서의 DOS 8.3 이름 규칙
+
+% 1 1 0 1aa14d04bc71cf920d20a081e7457694
+
+@ 0 6 0 0553728b55d64d921dd19b4906a84c33
++       `.Rules`가 MS-DOS의 규칙인 표시자입니다. 이름은 공백이 아닌 출력 가능한 ASCII 문자 1~8개로
++       이루어지며, 선택적으로 `.`과 1~3개의 문자가 더 붙습니다. `Filesystem` 인스턴스도 루트도
++       없습니다. 이것으로 파일을 다루기 위해서가 아니라, 이름을 8.3 형식과 대조해 검사하기
++       위해(FAT 볼륨, 부팅 매체, DOS에서 읽을 수 있어야 하는 아카이브를 위해) 존재합니다.
++   entry .Rules   `[^.]{1,8}(\.[^.]{1,3})?`, 공백 없음, 출력 가능한 ASCII만
+
+@ 0 1 0 01b2f37b26f22133187373cc4a902035
++ entry .Drive   Windows 드라이브 문자. `Path on Windows`의 루트
+
+% 1 1 0 1c8eb9328c758e7b09870867488c559d
+
+@ 0 4 0 076ee1b76294c82b0f3503f4d79788bf
++       `Drive('C')`는 루트 `C:\`입니다. 플레인이 `Windows`인 serpentine `Root`이므로
++       `Drive('C') / "Windows"`는 Windows 경로이며, `Windows.eradicable`이 `C:\…`의 앞부분에서
++       디코딩하는 것이 이것입니다. 두 드라이브는 문자가 같으면 같습니다. 패키지는 가장 흔한 두
++       드라이브로 `C`와 `D`를 정의합니다.
+
+% 2 1 0 11f7482811a4939206b72da967855ab1
+
+% 3 1 0 1fdb933bcde7aece19a21a8c9a532060
+
+% 0 1 0 10ab979578bdb70302a7e147a7d5b5d3
+
+% 0 1 0 0dde39f73905e6ed1614848ebadb974f
+
+% 1 1 0 0fda4ee10e390e4a1b74db8bc3e1679a
+
+% 1 1 0 1377359b71f307a50e32d053f1274798
+
+% 0 1 0 0aa62458a394e1dc030eb101b357fb2d
+
+@ 0 5 0 067918c0b4870a501012798e8d008d4c
++   entry .apply   `Drive(letter)`: 그 문자의 드라이브
++   entry .unapply   드라이브와 일치하면 그 문자를 추출함
++   entry .submissible   `Drive`가 `/`로 만든 `Path on Windows`의 루트가 되게 함
++   entry #letter   드라이브의 문자
++   entry #Plane   드라이브가 루트가 되는 플레인: `Windows`
+
+@ 0 3 0 0d15f32eff9243c6044b6b4a24521fb6
++ entry .C   `Drive('C')`로서의 드라이브 `C:\`
++     일반적인 시스템 드라이브를 위한 최상위 값으로, `C / "Windows"`가 Windows 경로로 읽히게
++     합니다.
+
+@ 0 1 0 05be485f0e9747860d4ad5d279f05427
++ entry .D   `Drive('D')`로서의 드라이브 `D:\`
+
+@ 0 7 0 00dccf0c678a22f718a2ac7f9134af54
++ entry .p   `p"…"` 보간자: 코드가 컴파일될 때 검사되고 타입이 정해지는 경로 리터럴
++     `p"/home/user/data.csv"`는 리터럴을 POSIX 경로로 디코딩하고, 실패하면 Windows 경로로
++     디코딩하여, 그에 따라 플랫폼이 `Posix` 또는 `Windows`이고 `Topic`이 이름들의 리터럴 타입을
++     잎부터 나열한 튜플인 `Path`를 스플라이스합니다. `p"/verona/capulet/juliet"`은
++     `Path of ("juliet", "capulet", "verona") on Posix`입니다. 유효한 POSIX 경로도 유효한
++     Windows 경로도 아닌 텍스트는 컴파일 오류이며, 메시지는 _The path `…` is not a valid
++     Windows or POSIX path_입니다. 이 보간자는 `$` 치환을 받지 않습니다.
+
+% 2 1 0 06ba4049d010fc3c08f5cea0b6b7c041
+
+% 3 1 0 031a265ba176473b0cc63d112c57581c
+
+% 0 1 0 16be09fa3b04d37f014e50b9523745db
+
+% 0 1 0 130f2f632bbc560d005e1ef8629a7bba
+
+% 0 1 0 0aaca8dcf40ec1b71260c158dbead66c
+
+% 1 1 0 083ec98bb2750af010c28a9ccc5c269b
+
+@ 0 2 0 078555903fe6f9ed0553095c887d4b4a
++     `Path on Posix`는 다른 플랫폼 경로처럼 읽고 쓸 수 있으므로(`Posix`에는 `Filesystem`이
++     있음), `p"/tmp/x".write(t"…")`에는 `on[Linux]`가 필요하지 않습니다.
+
+@ 0 1 0 02bceca4f4b7003f1503cda2f86a040d
++ entry .internal   `p"…"` 뒤의 매크로
+
+% 1 1 0 0b74de7f2792194916b8a45a2e1ea16d
+
+% 2 1 0 0934429ca7cb378a0478c02eb973065e
+
+@ 0 3 0 0c9af911ea496a250a368572ce116a12
++       직접 사용하기 위한 것이 아닙니다. 이 객체는 경로 리터럴 매크로가 전개 시점에 필요로 하는
++       `Radical` given을 가진 플랫폼 타입들 곁에 자리를 두기 위해 존재합니다.
++   entry .path   보간자의 리터럴을 POSIX 경로로, 다음으로 Windows 경로로 디코딩하여 스플라이스함
+
+@ 0 1 0 139181206e2e07310ed639d44cbb66c1
++ entry .FilesystemBackend   한 플레인의 기본 파일 시스템 연산. 다른 모든 것이 이것 위에 구축됨
+
+% 1 1 0 0d015b8975e157d51fa82127a77a31ff
+
+@ 0 8 0 1df6c111102d167d0f0ee37e07b8dc3f
++       `FilesystemBackend on <plane>`은 기본 연산 전체 집합(stat, 열기, 목록, 생성, 링크, 복사,
++       이동, 삭제, 속성, 위치 지정 접근)을 어떤 플랫폼 API도 참조하지 않고 표현한 것이며,
++       `Path on <plane>`에 대한 사용자용 연산은 모두 이것들로 정의됩니다. 백엔드는
++       `filesystemBackends` 패키지에서 given을 이름으로 임포트하여 선택합니다. JVM에서는
++       `javaBaseFilesystem`, Scala Native에서는 `scalaNativeFilesystem`, Wasm 컴포넌트에서는
++       `wasiFilesystem`입니다. 여러 기본 연산을 조합하는 연산(재귀 삭제, 디렉터리 안으로 복사,
++       없는 부모 생성)은 여기가 아니라 경로 API에 있습니다.
+
+% 2 1 0 0ddfb66e577ca7040ee8670a9cf2f191
+
+% 3 1 0 0a1701226e1a8b5615cecad9658eab99
+
+% 4 1 0 1b8a2d3e82f957241391479fc1af1280
+
+% 2 1 0 035a3c5d969940501136fd94e4fc2ad7
+
+% 1 1 0 045805ec3ef11eb216f82218ad68897b
+
+@ 0 8 0 0757cdbb3403d7161dd614542be79ff7
++       각 백엔드는 자신의 네이티브 실패(예외, WASI 오류 코드)를 공통 `Io.Error.Reason` 어휘에
++       가능한 한 유익하게 대응시키며, 백엔드가 지원할 수 없는 연산은 근사하지 않고
++       `Reason.Unsupported`와 함께 `Io.Error`를 발생시킵니다. WASI에는 잠금, `realpath`, 확장
++       속성, 볼륨, FIFO가 없습니다. 여러 기본 연산이 받는 `dereference` 인자는 마지막 구성 요소의
++       심볼릭 링크를 따라갈지 여부를 나타냅니다. 원격 파일 시스템, 아카이브, 테스트 대역 위에
++       자체 백엔드를 구현하는 프로그램은 이 트레이트를 구현합니다. 가장 최근에 추가된 것은
++       `realPath`입니다.
+
+% 0 1 0 1eef00db99cdb9920cd218fa2def1153
+
+% 0 1 0 11e743ef9bf5bd1a06308736b1b0707f
+
+% 0 1 0 001c498ad5f293171408518f3d17b633
+
+@ 0 79 0 00bf1217538c868a10492767cf25dfe4
++   entry .Attribute   백엔드가 읽고 설정하는 대략적인 권한 플래그: `Readable`, `Writable`, `Executable`
++       `Files.isReadable`과 `File#setReadable`이 보듯이 현재 사용자의 관점에서 본 것입니다.
++       `FilesystemAttribute`는 경로 수준의 타입 있는 뷰입니다.
++   entry #stat   항목의 타입, 크기, 타임스탬프, inode 필드를 한 번에 읽음
++       `Stat`을 반환합니다. 생성 시각을 기록하지 않는 파일 시스템에서는 `created`가 `Unset`이고,
++       플랫폼에 Unix inode가 없으면 inode 필드(`mode`, `user`, `group`, `device`)도 그렇습니다.
++       `Operation.Metadata`와 함께 `Io.Error`를 발생시키며, 없는 항목이면 `Nonexistent`입니다.
++   entry #linkTarget   심볼릭 링크가 가리키는 텍스트. 저장된 그대로
++       상대 링크는 상대 링크로 남습니다. 항목이 링크가 아니면 `Io.Error`를 발생시킵니다.
++   entry #realPath   파일 시스템이 아는 경로: 절대 경로이고 정규화되었으며 모든 심볼릭 링크가 해석됨
++       `realpath(3)`입니다. 항목이 존재해야 합니다(아니면 `Nonexistent`). `Path#canonical()`이
++       이것 위에 만들어지며, WASI는 `Unsupported`를 발생시킵니다.
++   entry #exists   항목이 존재하는지 여부. `dereference`가 참이면 마지막 심볼릭 링크를 따라감
++       전체 함수입니다. 읽을 수 없거나 없는 항목은 그냥 `false`입니다.
++   entry #children   디렉터리의 직계 자식들의 이름(경로가 아님)
++       엄격합니다. 반환하기 전에 목록이 구체화되므로 디렉터리의 디스크립터가 해제되며, 오류는
++       호출자의 `Tactic[Io.Error]`를 통해 발생합니다. JVM에서 디렉터리가 아닌 것은 빈 목록이
++       됩니다.
++   entry #createDirectory   디렉터리 하나를 만듦. 권한 비트가 주어지면 그것을 적용함
++       `mode`는 새 항목이 가져야 할 정확한 권한 비트로, 호출의 `Umask`를 이미
++       `Umask.directoryBits`에 적용한 값입니다. 플랫폼에 권한 비트가 있는 백엔드는 생성 시에
++       이를 설정합니다. `Unset`이면 프로세스 자신의 마스크가 적용되며, POSIX 권한이 없는
++       플랫폼은 요청을 무시합니다. `AlreadyExists` 또는 `Nonexistent`(부모 없음)를
++       발생시킵니다.
++   entry #createFile   빈 파일 하나를 만듦. 권한 비트가 주어지면 그것을 적용함
++   entry #createFifo   이름 있는 파이프를 만듦. 권한 비트가 주어지면 그것을 적용함
++       JVM에서는 `mkfifo` 명령을 통해 만들며, 그 실패는 `Unsupported`로 보고됩니다. WASI는
++       곧바로 `Unsupported`를 발생시킵니다.
++   entry #delete   항목 하나를 삭제함. 없으면 `Nonexistent`, 비어 있지 않은 디렉터리면 `DirectoryNotEmpty`를 발생시킴
++   entry #deleteIfExists   항목이 존재하면 하나를 삭제하고, 아니면 아무것도 하지 않음
++   entry #symlink   `link`에 `target`을 가리키는 심볼릭 링크를 만듦
++   entry #hardLink   `link`에 `target`의 항목에 대한 하드 링크를 만듦
++   entry #copy   항목 하나를 대상으로 복사함. `dereference`이면 마지막 심볼릭 링크를 따라감
++       대상이 존재하면 `AlreadyExists`를 발생시킵니다. 경로 API의 `OverwritePreexisting` 정책은
++       요청받으면 먼저 대상을 치웁니다.
++   entry #move   항목 하나를 이동함. 요청하면 원자적으로, `dereference`이면 마지막 심볼릭 링크를 따라감
++       플랫폼이 할 수 없는 원자적 이동(예를 들어 볼륨 간 이동)은 `Unsupported`입니다.
++       `NotSameVolume`은 볼륨 간 일반 이동이 실패했을 때의 사유입니다.
++   entry #touch   항목의 수정 시각을 현재 순간으로 설정함
++   entry #hidden   플랫폼의 관례에 따라 항목이 숨겨져 있는지 여부
++       POSIX에서는 앞의 `.`, Windows에서는 숨김 속성입니다.
++   entry #volume   항목이 저장된 `Volume`: 그 이름과 파일 시스템 타입
++       `Btrfs`, `Ext4`, `Apfs`, `Ntfs`가 탐지하는 것입니다. WASI는 `Unsupported`를 발생시킵니다.
++   entry #hardLinkCount   항목을 가리키는 하드 링크의 수
++   entry #attribute   대략적인 권한 플래그를 읽거나, 확장 속성을 읽거나 씀
++       세 오버로드가 있습니다. `attribute(path, Attribute.Readable)`은 현재 사용자의 권한이며
++       전체 함수입니다. `attribute(path, name)`은 그 이름의 확장 속성을 `Data`로, 또는 `Unset`으로
++       주고, `attribute(path, name, value)`는 그것을 설정합니다. 확장 속성은 저장소 파일 시스템에
++       따라 다르므로, 타입 있는 경로 접근자는 `Attributed` 축으로 제한됩니다. 이 이음매에서는
++       확장 속성이 없는 파일 시스템이 `Unsupported`를 발생시킵니다.
++   entry #update   대략적인 권한 플래그를 켜거나 끔
++       플랫폼이 변경을 거부하면 `PermissionDenied`를 발생시킵니다.
++   entry #attributes   항목의 확장 속성 이름들
++   entry #identity   항목의 장치 번호와 inode 번호, 또는 플랫폼에 없으면 `Unset`
++       전체 함수이며 `stat`과 분리되어 있습니다. 이것에 답할 수 없는 두 플랫폼(WASI, 그리고
++       POSIX가 아닌 JVM)이 바로 다른 모든 `Stat` 필드가 저렴한 플랫폼이기 때문입니다.
++       `Path#entryIdentity`가 경로 수준의 접근자입니다.
++   entry #expanse   위치 지정 읽기를 위해 스코프 동안 항목을 열고 뷰에 람다를 적용함
++       `zephyrine.Expanse`(`size`와 `pread` 방식의 `read(offset, length)`로, 각 읽기는 순차 위치와
++       무관함)이며, 호출의 스코프 동안 유효하고 그 뒤에 닫힙니다. 파일 전체 매핑을 하지
++       않으므로, `Int`로 주소를 지정하는 `Ram`의 단일 매핑과 달리 2 GiB를 넘는 파일도 주소를
++       지정할 수 있습니다. 파일 끝에 걸친 읽기는 존재하는 바이트를 반환합니다.
++   entry #slice   항목의 바이트 범위를 윈도 뷰로 열며, 플래그가 요청하면 그 범위를 잠금
++       `#expanse`와 같지만 뷰는 `[offset, offset + extent)`에 한정된 `Slice.Window`입니다.
++       `size`는 윈도의 크기이고, 읽기는 윈도의 시작을 기준으로 하며 윈도 안으로 제한되고, 쓰기는
++       들어가는 만큼 저장하고 그 개수를 반환합니다. `OpenFlag.Lock`이나 `OpenFlag.LockShared`는
++       스코프 동안 정확히 그 범위에 대해 OS 권고 잠금을 겁니다. 쓰기는 `OpenFlag.Write`가 있을
++       때에만 의미가 있습니다. WASI는 윈도를 제공하지만 잠금을 거는 열기는 `Unsupported`로
++       거부합니다.
++   entry #open   스트리밍을 위해 항목의 내용을 열고, `Handle`에 람다를 적용한 뒤 닫음
++       `flags`는 `OpenFlag`들(`Read`, `Write`, `Append`, `Create`, `Truncate`, …)이고, `mode`는
++       `#createFile`에서처럼 열기가 만드는 파일(`Create` 또는 `Exclusive`)의 권한 비트입니다.
++       핸들은 결과가 어떻든 닫힙니다. JVM에서 `Lock`과 `LockShared`는 연 뒤에 권고 잠금을
++       겁니다. 읽기 전용 채널은 배타적 잠금을 걸 수 없으므로 대신 공유 잠금을 걸며(프로세스
++       내부의 배타성은 이미 `AccessRegister`가 중재함), `Await`는 `Busy`로 실패하는 대신 잠금을
++       얻을 때까지 대기합니다.
+
+@ 0 1 0 1c427cb0574f3d38013800e6d3abcb3d
++ entry .filesystemBackends   파일 시스템 백엔드들. 각각 이름으로 임포트하는 given
+
+% 1 1 0 053ebec3a6c06cb91dab6a2dd1cc6d8f
+
+@ 0 4 0 0865e52fd0acb49b1a7bf96b8ce6c180
++       `Path on <platform>`에 대한 모든 연산에는 스코프에 `FilesystemBackend on <platform>`이
++       있어야 하며, 그 선택은 의도적으로 결코 암시적이지 않습니다. `import soundness.*`는 이 중
++       어느 것도 가져오지 않으며, 하나를 이름으로 임포트합니다. 각각은 플레인에 대해
++       제네릭하므로, 임포트 하나로 `Path on Linux`, `Path on Windows`, `Path on Local`을 모두
++       다룹니다.
+
+% 2 1 0 029755fb4ca2bac3143c95c7afe3c727
+
+% 3 1 0 004d158f8b6030b8008987cb1724be83
+
+% 4 1 0 017c55da9ce7a7d50ac00515dc297e1e
+
+% 1 1 0 08a576db11af276c01abf1976300cdce
+
+@ 0 3 0 09a39d1a379164b513329a349fe934fe
++   entry .javaBaseFilesystem   `galilei.jvm`에 있는 `java.nio.file` 백엔드
++       일반적인 JVM 프로그램의 백엔드입니다. `java.nio`의 예외는 타입에 따라
++       `Io.Error.Reason`에 대응됩니다:
+
+% 2 1 0 1c5541f2d6b91e2c1784ce76088f2342
+
+@ 0 2 0 1afde471d49abe6e0ee9e60f89bdfd65
++       column  예외
++       column  사유
+
+% 0 1 0 0628ab96a64aa8f60b5d6c036f7df447
+
+% 0 1 0 18c0eddd5e089d110c6c0c2f66c04352
+
+% 0 1 0 119f4ebad13de1630b9fab3182aaf743
+
+% 0 1 0 1998e7ed0bc61b1d0e505de6a8406ac1
+
+% 0 1 0 018835ef7e9efad604fd1c4ae359aef8
+
+% 0 1 0 0291e9a9379f7c381d88581759511ade
+
+% 0 1 0 1844f3de23b9066e153625dbae0f7f3c
+
+@ 0 4 0 161f6c2e6305853d0540d820aede20c0
++       row  `InterruptedIOException`  `Interrupted`
++       row  단독 `FileSystemException`  사유 텍스트에 따라, 아래 참조
++       row  그 밖의 `IOException`  `Physical`
++       row  그 밖의 모든 것  `Unsupported`
+
+% 2 1 0 0f8fcfeebd99390411cc5863239624c7
+
+@ 0 2 0 0c0c619482dafd700e74d78380caa91a
++       단독 `FileSystemException`은 소문자로 바꾼 사유 텍스트에 따라 대응되며, 처음 일치하는
++       것이 적용됩니다:
+
+% 2 1 0 10b30afeb4fa84da02be3ed57d78fb9d
+
+@ 0 2 0 0f17efe86eafe81d173794ef079c5062
++       column  사유 텍스트에 포함된 것
++       column  사유
+
+% 0 1 0 034ec54a0fc8d8ef1160d15d6765df41
+
+% 0 1 0 0b7ac90ead2715a807ccd0b401f0bbde
+
+@ 0 1 0 0944b64cbe36104f1931cd90d6ded4bc
++       row  `cross-device` 또는 `different disk`  `NotSameVolume`
+
+% 0 1 0 05e862716abe3b18034babb897e610fc
+
+% 0 1 0 11a2a46a82e1866005f5e20388b5be8b
+
+% 0 1 0 060e8b9d76b6c344158f56c6fada8bf6
+
+% 0 1 0 05ed45a273e177120170ff6b11d65a87
+
+% 0 1 0 17fd2bf4a7a7d1130d00ea1187089b9b
+
+% 0 1 0 10a77c49b70d1b061338509d62cd7866
+
+% 0 1 0 0758cf07cae2c99615e8f9fdfbb7187e
+
+@ 1 1 0 07df8aa0b16c3dc40350cbe55981dfc5
++       row  그 밖의 모든 것  `Unsupported`
+
+% 2 1 0 184a74949c008eed1b5afce522a7bc32
+
+@ 0 17 0 18aaf84531ceeb6f0fd7e0cadb40bfd3
++       권한 비트는 생성 시에 요청된 뒤 정확히 설정되므로, 항목이 요청보다 더 관대한 권한으로
++       존재하는 일은 없습니다. POSIX 뷰가 없는 파일 시스템(Windows)에서는 요청한 모드가
++       무시됩니다. FIFO는 `mkfifo`로, 잠금은 `FileChannel.lock`으로, 확장 속성은
++       `UserDefinedFileAttributeView`로 만들며, 볼륨에 그 뷰가 없으면 `Unsupported`입니다.
++   entry .wasiFilesystem   `galilei.wasi`에 있는, Wasm 컴포넌트용 `wasi:filesystem` 백엔드
++       WASI preview-2 파일 시스템 인터페이스 위의 `inline` given입니다. 이것이 하는 `call`은
++       이를 소환하는 지점에서 전개되므로, 컴포넌트의 임포트는 Wasm 대상으로 컴파일된 코드에서만
++       구체화되며, 그곳에서 `wasiApis.wasiFilesystemApi`가 보여야 합니다. WASI 파일 시스템은
++       케이퍼빌리티 기반입니다. 호스트는 미리 열린 디렉터리 디스크립터로 접근 권한을 주며
++       (`wasmtime run --dir …`), 모든 연산은 가장 길게 일치하는 접두사를 가진 미리 열린
++       디렉터리를 기준으로 경로를 해석하고, 어느 미리 열린 디렉터리에도 속하지 않는 경로는
++       `PermissionDenied`를 발생시킵니다. WASI 오류 코드는 `Io.Error.Reason`에 대응됩니다
++       (`no-entry`는 `Nonexistent`로, `quota`는 `QuotaExceeded`로, `insufficient-space`는
++       `StorageFull`로, …). 여기서 지원되지 않는 것은 `realPath`(따라서 `canonical()`도), FIFO,
++       볼륨(따라서 저장소 축 추출자는 결코 일치하지 않음), 확장 속성, 권한 갱신, 항목 식별,
++       그리고 모든 잠금 열기(`Exclusive`, `Shared`, `OpenFlag.Lock`)입니다.
+
+@ 0 1 0 069d5990b9452b311780f49a6398ab22
++ entry .wasiApis   WASI 백엔드의 타입 검사 기준이 되는 WIT 인터페이스. 이름으로 임포트하는 given
+
+% 1 1 0 002494f3120bd1910b0d54d8bee603a2
+
+@ 0 4 0 15440495497193bc1cc95611741705a1
++       `wasiFilesystem`은 xenophile의 `Interface in Wit`를 통해 `wasi:filesystem` 월드를
++       탐색하며, WIT 정의는 `call` 구체화기가 하위 전개 지점에서 참조할 수 있도록 컨텍스트
++       값입니다. `galilei.wasi`에 있으며, 이 패키지는 우산 패키지 자체의 `wasiApis`와
++       병합됩니다.
+
+% 2 1 0 1699a71fd990f02c142ef172fe9c31b6
+
+% 3 1 0 0e85ce9370bdc8ca05ea47e61544641e
+
+% 0 1 0 1e0d1fe56ae9c73e192581b54ceb0bfe
+
+% 0 1 0 01dd4be42700774f029cfab10b7e9d72
+
+% 1 1 0 1a97329ef576244b0536c5494d390b06
+
+@ 0 1 0 1be973017e4dcc48129ce4c14be8ba47
++   entry .wasiFilesystemApi   `galilei.wasi`에 번들로 포함된 `filesystem.wit` 리소스. `WasiFilesystemApi`로
+
+@ 0 3 0 1571898b48d40a481dd3a313b41eca2c
++ entry .WasiFilesystemApi   WASI 파일 시스템 WIT 인터페이스의 타입: `Interface in Wit at "/galilei/filesystem.wit"`
++     `wasiFilesystem`의 타입 검사 기준이 되는 WIT 정의로, 클래스패스의 그 리소스 경로에
++     있습니다. `wasiApis.wasiFilesystemApi`가 이 타입의 유일한 값입니다. `galilei.wasi`에
++     있습니다.
+
+@ 0 1 0 0ac4ad39c5a4c5701bcfe5022bd6405d
++ entry .Io   galilei의 I/O 어휘: 모든 디스크 연산이 발생시키는 `Io.Error`와 기록하는 `Io.Event`
+
+% 1 1 0 074349ec3b0f684004efd58b92fa7767
+
+@ 0 4 0 1d83383fb519bd6d07ee57148d63b151
++       `Io`는 두 가지를 묶습니다. `Io.Error`는 파일 시스템의 유일한 오류 타입입니다. 경로,
++       시도한 `Operation`, 실패한 `Reason`을 밝히므로, 프로그램은 무엇이 잘못되었는지에 따라
++       매칭합니다. `Io.Event`는 변경 연산이 기록하는 것(생성, 삭제, 이동, 복사, 링크, touch)이며,
++       각각 `Log.Filesystem` 태그가 붙습니다.
+
+% 2 1 0 02c9606f9f4359e1070b93174b08457a
+
+% 3 1 0 14b82db5f6c2b71d0f3ad2dad50f5ac7
+
+% 4 1 0 08ad5cc67ebd535a1d990a2a9c360c8e
+
+% 5 1 0 1fb6adfaa798cc2807a40bf170ac15da
+
+% 6 1 0 0bebaa1070a65a3c0502d7925748c100
+
+% 0 1 0 0b9de35a077968f1054349f310e38d12
+
+% 0 1 0 026d44ea02c10e6711d9ff15f78ffac2
+
+% 0 1 0 0c91e2ca20ad77ec16fc83330feb4271
+
+% 1 1 0 0801af191b6af62e0a49f6594d5f19c5
+
+@ 0 2 0 13eea6cf025130c10692099310ca82bd
++       `safely`는 모든 `Io.Error`를 `Unset`으로 바꾸고, `capture`는 오류를 보존하여 그
++       `reason`을 살펴볼 수 있게 합니다.
+
+% 1 1 0 1b590c30ea51c22a0cbdba984e3c17bd
+
+@ 0 1 0 1b48b1c1997f3cf41281339727cff94b
++   entry .Error   파일 시스템 연산이 실패할 때 발생함: 어느 경로, 어느 연산, 그리고 이유
+
+% 1 1 0 1ce09f396378146f0b8b34fd0e74db6d
+
+@ 0 7 0 1299808d64ea159f16da2c6b0073d348
++         메시지는 _the `operation` operation at `path` on `filesystem` failed because
++         `reason`_으로 읽힙니다. 예를 들어 _the read operation at /tmp/x on Linux failed
++         because the entry does not exist_입니다. 사유는 POSIX errno 표를 읽기 쉬운 이름으로 바꾼
++         것이므로(`Nonexistent`는 `ENOENT`, `NotSameVolume`은 `EXDEV`, `Physical`은 `EIO`),
++         파일 시스템이 보고할 수 있는 실패는 한 번만 명명되고 모든 백엔드가 그것에 대응됩니다.
++         생성자 `Io.Error(path, operation, reason)`에는 (경로를 렌더링하기 위해) 경로의 플레인에
++         `Filesystem`이 있어야 하고 스코프에 `Diagnostics`가 있어야 합니다.
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 0 1 0 0a9c20ea134f3fa702331949e4fc1ca4
+
+% 0 1 0 0239237dea428b3e0219c106c0a5bd9f
+
+% 0 1 0 19b42f1b979ba1df0dc7d24f97a826d7
+
+% 0 1 0 170f6114495007a61e39c3825fab5f20
+
+% 0 1 0 14c3edc41fb5b533127c4eb1db47a9c5
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 21 0 03bfd2a61d4206cd1589cdb4f31feb37
++         `Operation`과 `Reason`은 모두 익명 given을 통해 `Communicable`하므로, 각각 메시지 안에서
++         렌더링됩니다.
++     entry .Operation   시도한 것: `Read`, `Write`, `Create`, `Copy`, `Move`, `Delete`, `Metadata`, `Open` 또는 `Access`
++         `Metadata`는 `stat`, `realPath`, `touch`, `volume`, 속성, 권한을 다룹니다. `Open`은
++         `open` 호출과 그것이 거는 잠금을, `Access`는 존재 여부나 권한 검사를 다룹니다.
++     entry .Reason   실패한 이유. POSIX errno 어휘로
++         `PermissionDenied`(사용자에게 충분한 권한이 없음), `Nonexistent`(항목이 존재하지 않음),
++         `AlreadyExists`, `IsNotDirectory`, `IsDirectory`, `DirectoryNotEmpty`,
++         `NotSameVolume`(원본과 대상이 다른 볼륨에 있음), `Unsupported`(파일 시스템이나 백엔드가
++         지원하지 않음), `Cycle`(심볼릭 링크 순환), `Busy`(항목이 사용 중임. `AccessRegister`가
++         거부한 열기 포함), `ReadOnly`, `TooManyLinks`, `NameTooLong`, `QuotaExceeded`,
++         `StorageFull`, `InvalidData`, `Interrupted`, `Physical`(입출력 오류. 파일이 중간에 끊은
++         읽기나 쓰기 포함)입니다.
++     entry .apply   `Io.Error(path, operation, reason)`: `Filesystem`이 있는 임의의 플레인 위 경로에 대한 오류
++     entry #path   연산을 시도한 경로
++     entry #operation   실패한 `Io.Error.Operation`
++     entry #reason   실패한 이유인 `Io.Error.Reason`
++     entry #filesystem   메시지를 렌더링하는 데 쓰이는, 경로 플레인의 `Filesystem` 인스턴스
++   entry .Event   변경하는 경로 연산들이 기록하는 것
+
+% 1 1 0 1251796b3d9e7a2913f2e4cfa8f123a2
+
+@ 0 23 0 1b4c3c43e2da09dd014579af258e0389
++         모든 `Event`에는 `Log.Filesystem` 태그가 붙으므로, 로깅 설정은 태그로 이것들을
++         선택하거나 끌 수 있습니다. `create`, `delete`, `wipe`, `copyTo`, `moveTo`,
++         `hardLinkTo`, `symlinkTo`는 `info`에서, `touch`는 `fine`에서 기록합니다. 이 연산들은
++         각각 스코프에서 `Io.Event is Loggable`을 받습니다.
++     entry .communicable   각 이벤트를 메시지로 렌더링함: _created `path`_, _moved `from` to `to`_, …
++     entry .Create   항목이 생성됨: _created `path`_
++       entry #path   생성된 경로, 텍스트로
++     entry .Delete   항목이 삭제됨: _deleted `path`_
++       entry #path   삭제된 경로, 텍스트로
++     entry .Move   항목이 이동됨: _moved `from` to `to`_
++       entry #from   원본 경로, 텍스트로
++       entry #to   대상 경로, 텍스트로
++     entry .Copy   항목이 복사됨: _copied `from` to `to`_
++       entry #from   원본 경로, 텍스트로
++       entry #to   대상 경로, 텍스트로
++     entry .HardLink   하드 링크가 만들어짐: _hard-linked `from` to `to`_
++       entry #from   기존 항목, 텍스트로
++       entry #to   새 링크, 텍스트로
++     entry .Symlink   심볼릭 링크가 만들어짐: _symlinked `link` to `target`_
++       entry #link   새 링크, 텍스트로
++       entry #target   링크가 가리키는 것, 텍스트로
++     entry .Touch   항목의 수정 시각이 설정됨: _touched `path`_
++       entry #path   touch된 경로, 텍스트로
+
+@ 0 1 0 1c8da259e422f1b709b3e5f37c7338a2
++ entry .filesystemOptions   까다로운 경우에 대한 정책들. 각각 이름으로 임포트하는 given
+
+% 1 1 0 08796719a59cedb50b9c9e899c70755d
+
+@ 0 10 0 0d9c2a38b737810309e45b8cef1fef84
++       이미 무언가가 있는 경로로 파일을 옮기면 그것을 없애거나 거부합니다. 디렉터리를 삭제하면
++       그 안을 비우거나 거부합니다. 심볼릭 링크를 복사하면 링크를 따라가거나 링크 자체를
++       복사합니다. 어느 답도 일반적으로 옳지 않으므로 galilei는 결코 조용히 선택하지 않습니다.
++       각 질문은 정책 트레이트(`OverwritePreexisting`, `DeleteRecursively`,
++       `CreateNonexistentParents`, `DereferenceSymlinks`, `MoveAtomically`, `CopyAttributes`)이며,
++       그 질문에 답해야 하는 연산이 정책을 컨텍스트 매개변수로 받습니다. 스코프에
++       `overwritePreexisting`도 `failOnPreexisting`도 없이 `moveTo`를 호출하면 빠진 정책을
++       명시하는 컴파일 오류가 납니다. 정책은 관대한 것과 엄격한 것이 짝을 이루며, 파일 전체에
++       대해 또는 한 블록으로 좁혀 이름으로 임포트합니다(`import soundness.*`는 given을 임포트하지
++       않음).
+
+@ 0 1 0 0b0009c1426c20df1d8418e2258f3ed1
++       연산별로 필요한 정책:
+
+@ 0 5 0 0ae82fe8d0d764db15735871bb545eb5
++       - `copyTo`, `moveTo`, `hardLinkTo`, `symlinkTo`: `OverwritePreexisting`과
++         `CreateNonexistentParents`(복사와 이동에는 `DereferenceSymlinks`, 이동에는
++         `MoveAtomically`도).
++       - `copyInto`, `moveInto`, `symlinkInto`: `OverwritePreexisting`과 `DereferenceSymlinks`
++         (그리고 `MoveAtomically`). 대상 디렉터리를 명시하므로 부모는 생성됩니다.
+
+% 0 1 0 06e4bf1fc9cdcfb81fa0604174735a2f
+
+% 0 1 0 1879fbcf5b6304dc025e19d1f3b05d52
+
+@ 0 2 0 0b448dc405f7a35b15d2a4c3167aaaa3
++       - `create[…]`: 없음. 대신 `CreateFlag.Parents`와 `CreateFlag.Replace`가 호출 지점에서
++         의도를 밝힙니다.
+
+@ 0 1 0 07789554d9be9cd81c8a4ffa05ab9336
++       임포트가 늘어남에 따라 같은 파일을 쓰고, 읽고, 옮기고, 삭제하는 모습:
+
+% 2 1 0 090969ea73e1f8021f38410f62892033
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 0c39d7eaefc54e141e2e81e4b72d0803
++         label 읽기와 쓰기에는 백엔드와 전술만 필요함
+
+% 1 1 0 008052bfdab2892812b56c244161bef6
+
+% 2 1 0 1b8179f54acff293160ff62544f5a0c7
+
+% 3 1 0 03ba2fa433d051951ba76c7e26b399c6
+
+% 4 1 0 1b7e8d0e107ee22a0d64b3305c0b866c
+
+% 2 1 0 04eb18108a5c45291fbd9bfa3f7b3f03
+
+% 3 1 0 19c8dc890b11456617c34130dd3c88c2
+
+% 0 1 0 1fc48c5f3395b5211e9ceeab3e22858b
+
+% 0 1 0 1e372205cedd9cb104944ce33094e759
+
+% 0 1 0 00ce93ecf438042610cee1a75d4a02a0
+
+% 1 1 0 00e33afbdc98fc1416f08e448a4ca631
+
+@ 0 1 0 0668c410dc6ea3ef1ed69bacbe4a6c39
++         label 이동에는 충돌, 없는 부모, 심볼릭 링크, 원자성에 대한 답이 필요함
+
+% 1 1 0 09850f620388658f183c17d244e742fd
+
+% 2 1 0 0a176311085117fb02b46a16fa0260ae
+
+% 3 1 0 0285b838908eb89e08a894f83899ab8c
+
+% 4 1 0 07ffc3822787bd450876b923eb65bd21
+
+% 0 1 0 05b229e73b543df315bb461a8bb9dedd
+
+% 0 1 0 1ddb31a451cfcaeb0138ada5b1dcd0f6
+
+% 0 1 0 0e837cd47d9de812195e19e1405d30ef
+
+% 1 1 0 14ffe09fc561d4361b408633e864dc11
+
+% 3 1 0 1365b973f1db9381173500cdac732041
+
+% 3 1 0 0c965951a04e797517698e4682beaf2a
+
+% 0 1 0 10e9ebd3ee6777270a82d2a4eb1edeb3
+
+% 1 1 0 15fb667e72d9ae680503e66952bec45c
+
+@ 0 1 0 0d8f7aa52ccba38a11149b3c2ae80434
++         label 관대한 정책은 충돌과 없는 부모를 불가능하게 만듦
+
+% 1 1 0 16865acef5feb03d00a165d36a9ef3e4
+
+% 2 1 0 13e1f323e8073557143dc51991b466da
+
+% 3 1 0 044fab8ff9a5382008506ef1517ca177
+
+% 4 1 0 0b7536a88c6cc1f209233c6adc2b80c9
+
+% 0 1 0 150c8c42ea9e06c00ab62e5ca8df3452
+
+% 0 1 0 0d4691dbaae0d8f80a9909bcc7770e33
+
+% 1 1 0 1914f034f1e778091e359c2385d23997
+
+% 1 1 0 0c78017972c52f011681291eb4dec629
+
+% 1 1 0 0be55f4637825ee60f04840ad8342b9f
+
+% 3 1 0 0d009cc943bb55221efa97c137156bd6
+
+% 0 1 0 0b61ea10c4972f941e173018657d6a18
+
+% 0 1 0 0aacb7af93ead0660035d7ba082bc202
+
+% 1 1 0 0d9919339cdabf170e5f014b5834d724
+
+@ 0 1 0 05f47f1191ab83921148a331fbf698d6
++         label 디렉터리를 삭제하려면 재귀 여부를 정해야 함
+
+% 1 1 0 17fd24cca704952a1c6c42996ff37bcf
+
+% 2 1 0 045b092cf8ea27d41c72b85cae7f024b
+
+% 3 1 0 12de5b206ac575b80cc469541831f5b9
+
+% 4 1 0 1bc2645be85b4a39170f9f683273afd2
+
+% 1 1 0 19cfe7b0f59fe4080ebe7134ef7846f4
+
+% 2 1 0 1a23425db64f73cb12828587768631db
+
+% 0 1 0 0b35794d2f3581380d615ae693c15d5c
+
+% 1 1 0 161dd6b3751619e61780f6e798be8769
+
+% 2 1 0 042a26903bd8875f149d824401bb43d9
+
+@ 0 3 0 02ecf796bcf878a302a4342d74a8d626
++       `deleteRecursively` 대신 `deleteOnlyEmpty`를 쓰면 마지막 단계는 `DirectoryNotEmpty`와 함께
++       `Io.Error`를 발생시킵니다. `overwritePreexisting` 자체도 스코프에 `DeleteRecursively`가
++       필요합니다. 디렉터리를 대체하려면 그것을 비워야 하기 때문입니다.
+
+% 0 1 0 12dabe1177df3a9205dcc575a11b78d4
+
+% 0 1 0 1f3fd56ce16820e9154cc0338e925bb8
+
+% 0 1 0 0d89ee07b80f00390695714cccab6c0a
+
+% 0 1 0 18f343058f77a5bd1503cc588e2f3b1e
+
+% 0 1 0 1e43949f958bbb1313823885eb0f66ad
+
+% 0 1 0 05f8fc365244f99a17daa11c2d96fe10
+
+@ 0 47 0 05cd27fd0c762f9b1b0d848fac96a8f7
++   entry .dereferenceSymlinks   마지막 구성 요소의 심볼릭 링크를 따라감: 링크가 가리키는 것을 다룸
++       관대한 `DereferenceSymlinks`입니다. `entry()`는 대상의 타입을 보고하고, `copyTo`는 대상의
++       내용을 복사하며, `descendants`와 `checksum`은 링크된 디렉터리를 거쳐 순회하고,
++       `hardLinks()`는 대상의 링크를 셉니다.
++   entry .preserveSymlinks   심볼릭 링크를 따라가지 않음: 링크 자체를 다룸
++       엄격한 `DereferenceSymlinks`입니다. `entry()`는 `Symlink`를 보고하고, `copyTo`는 링크를
++       복사하며, 순회는 링크된 디렉터리 안으로 내려가지 않습니다. `filesize()`는 항상 이것을
++       사용하므로, 링크의 크기는 링크 자체의 크기입니다.
++   entry .moveAtomically   `moveTo`는 원자적이어야 하며, 그럴 수 없으면 `Unsupported`
++       백엔드에 원자적 이름 바꾸기(JVM에서는 `ATOMIC_MOVE`)를 요청하는 `MoveAtomically`입니다.
++       읽는 쪽은 절반만 옮겨진 항목을 결코 보지 않습니다. 원자적일 수 없는 볼륨 간 이동은 복사로
++       대체하지 않고 `Unsupported`와 함께 `Io.Error`를 발생시킵니다.
++   entry .moveNonAtomically   `moveTo`는 복사 후 삭제여도 됨
++       원자적이지 않은 이동을 허용하는 `MoveAtomically`로, 볼륨 간 이동이 성공합니다. 대신 중간에
++       실패하면 원본과 일부만 쓰인 대상이 모두 남을 수 있습니다.
++   entry .copyAttributes   복사본이 원본의 속성(타임스탬프, 권한)을 함께 가져감
++       관대한 `CopyAttributes`입니다. 현재 이것을 참조하는 연산은 없습니다. 이 정책은 백엔드가
++       이를 따르게 되었을 때 복사가 속성을 어떻게 다루는지 밝혀 두기 위해 존재합니다.
++   entry .discardAttributes   복사는 내용만 가져감. 복사본의 속성은 새로 정해짐
++       엄격한 `CopyAttributes`입니다. 현재 상태는 `.copyAttributes`를 보십시오.
++   entry .deleteRecursively   디렉터리에 대한 `delete`와 `wipe`는 먼저 그 아래의 모든 것을 삭제함
++       `Explorable`과 백엔드가 있는 모든 플레인에 대한 관대한 `DeleteRecursively on <plane>`입니다.
++       보호하는 연산에 앞서 자식들을 깊이 우선으로 삭제하므로, `wipe()`는 트리 전체를
++       제거합니다. `overwritePreexisting`이 필요로 하는 것도 이것으로, 디렉터리를 대체할 때 비울
++       수 있게 합니다.
++   entry .deleteOnlyEmpty   `delete`와 `wipe`는 자식이 있는 디렉터리를 거부함
++       엄격한 `DeleteRecursively`입니다. 자식이 하나라도 있는 디렉터리는 아무것도 건드리기 전에
++       `Operation.Delete`와 `Reason.DirectoryNotEmpty`와 함께 `Io.Error`를 발생시킵니다. 한 번에
++       둘 이상의 항목을 절대 제거해서는 안 되는 프로그램은 이것을 임포트합니다.
++   entry .overwritePreexisting   이미 존재하는 대상을 먼저 제거함
++       관대한 `OverwritePreexisting on <plane>`으로, 스코프에 (대체되는 디렉터리를 비우기 위해)
++       `DeleteRecursively on <plane>`이 필요합니다. 그러면 `copyTo`, `moveTo`, `hardLinkTo`,
++       `symlinkTo`, `Device.create`는 `AlreadyExists`를 발생시킬 수 없습니다.
++   entry .failOnPreexisting   이미 존재하는 대상은 `Io.Error`
++       엄격한 `OverwritePreexisting`입니다. 연산은 아무것도 건드리지 않고 진행되며, 기존 항목과
++       충돌하면 백엔드가 `Reason.AlreadyExists`와 함께 `Io.Error`를 발생시키고, 호출자가 이를
++       처리해야 합니다.
++   entry .createNonexistentParents   대상의 없는 상위 디렉터리를 생성함
++       백엔드가 필요한 관대한 `CreateNonexistentParents on <plane>`입니다. 연산에 앞서 대상의 없는
++       상위 디렉터리를 가장 가까운 것부터 위로 올라가며 각각 생성합니다. 디렉터리는 프로세스
++       자신의 마스크로 생성됩니다. `copyInto`, `moveInto`, `symlinkInto`는 대상 디렉터리를
++       명시하므로 이것을 암묵적으로 사용합니다.
++   entry .requireParents   부모가 없는 대상은 `Io.Error`
++       엄격한 `CreateNonexistentParents`입니다. 아무것도 생성하지 않으며, 없는 부모에 대해
++       백엔드가 `Reason.Nonexistent`와 함께 `Io.Error`를 발생시킵니다.
+
+@ 0 1 0 10d37892f1d3dbe21b6a4ca440c95125
++ entry .DereferenceSymlinks   마지막 구성 요소의 심볼릭 링크에 대한 정책: 따라가거나, 링크 자체를 다룸
+
+% 1 1 0 1a9a1305097afa7803876d28b36dfce7
+
+@ 0 7 0 1d23fdb903fa0917170854cdf074927e
++       항목을 읽거나 복사하는 연산이 백엔드에 넘기는 사실 하나, `#dereference`를 가진 컨텍스트
++       값입니다. `filesystemOptions.dereferenceSymlinks`는 링크를 따라가고
++       `filesystemOptions.preserveSymlinks`는 링크를 유지합니다. 함수가 아니라 `Findable`이므로,
++       사용자 정의 인스턴스는 `given DereferenceSymlinks: def dereference = …`로 씁니다.
++       `entry()`, `copyTo`, `copyInto`, `moveTo`, `moveInto`, `symlinkInto`, `descendants`,
++       `glob`, `hardLinks()`, `checksum`에 필요합니다.
++   entry #dereference   마지막 심볼릭 링크를 따라가려면 `true`, 링크 자체를 다루려면 `false`
+
+@ 0 1 0 1c42aec4cd534d7712e886a1568107e4
++ entry .MoveAtomically   `moveTo`가 단일 원자적 이름 바꾸기여야 하는지에 대한 정책
+
+% 1 1 0 0ee843c97ba5a77d0b5d4df0b5114134
+
+@ 0 4 0 13d322ca982a19661ebbee86f290cdb8
++       `filesystemOptions.moveAtomically`는 원자성을 요구하며(볼륨 간에는 `Unsupported`로 실패),
++       `filesystemOptions.moveNonAtomically`는 복사 후 삭제를 허용합니다. `moveTo`, `moveInto`,
++       `symlinkInto`에 필요합니다.
++   entry #atomic   원자적 이동을 요구하려면 `true`
+
+@ 0 1 0 0d689155a4c291cf17994443286571ea
++ entry .CopyAttributes   복사본이 원본의 속성을 가져가는지에 대한 정책
+
+% 1 1 0 01777b5ea1e16124002f75307b9b46f2
+
+@ 0 4 0 0e6bf43c671c6ce114e5c1fc290246f0
++       `filesystemOptions.copyAttributes`와 `filesystemOptions.discardAttributes`가 두
++       인스턴스입니다. 현재 이것을 참조하는 연산은 없으며, 둘을 구별하는 백엔드를 위해 예약되어
++       있습니다.
++   entry #attributes   내용과 함께 속성을 복사하려면 `true`
+
+@ 0 1 0 0126fd2e62b1f83a0b5da25b4166b8bf
++ entry .DeleteRecursively   자식이 있는 디렉터리를 삭제할 때의 정책: 먼저 비우거나, 거부함
+
+% 1 1 0 0d472eab1a444f24056ff8cb4a7bbf64
+
+@ 0 5 0 081d16030d0785360333b7616dd1459c
++       `#conditionally`가 삭제를 감싸는 플레인별 정책(`DeleteRecursively on Linux`)입니다.
++       `filesystemOptions.deleteRecursively`는 모든 하위 항목을 먼저 삭제하고,
++       `filesystemOptions.deleteOnlyEmpty`는 대신 `Io.Error(DirectoryNotEmpty)`를 발생시킵니다.
++       `delete()`와 `wipe()`, 그리고 `overwritePreexisting`에 필요합니다.
++   entry #conditionally   `Tactic[Io.Error]` 아래에서, 비운 뒤 또는 거부하며 `path`의 삭제를 실행함
+
+@ 0 1 0 0dbb52defd668d2f19b5962311ffb154
++ entry .OverwritePreexisting   이미 존재하는 대상에 대한 정책: 먼저 제거하거나, 실패함
+
+% 1 1 0 0a6f28d24f9a0d661c8e74ab9e3a8cdf
+
+@ 0 7 0 149feee61a6152470fc25aad7dc0d37a
++       `#apply`가 충돌할 연산을 감싸는 플레인별 정책(`OverwritePreexisting on Linux`)입니다.
++       `filesystemOptions.overwritePreexisting`은 연산에 앞서 (스코프의 `DeleteRecursively`를
++       통해 재귀적으로) 기존 항목을 삭제하고, `filesystemOptions.failOnPreexisting`은 연산을
++       그대로 실행하여 백엔드가 `AlreadyExists`를 발생시키게 합니다. `copyTo`, `copyInto`,
++       `moveTo`, `moveInto`, `hardLinkTo`, `symlinkTo`, `symlinkInto`, `Device.create`에
++       필요합니다.
++   entry #apply   그곳의 기존 항목을 제거하거나 하지 않고 `path`에서 연산을 실행함
+
+@ 0 1 0 1bdc2bfe6fc05d090cb30cad36eacfe5
++ entry .CreateNonexistentParents   부모가 없는 대상에 대한 정책: 생성하거나, 실패함
+
+% 1 1 0 005e7771fc2324b0168330307ee8a6a0
+
+@ 0 6 0 0cdc2e180a770bd615b17baeca9c2ba1
++       `#apply`가 연산을 감싸는 플레인별 정책(`CreateNonexistentParents on Linux`)입니다.
++       `filesystemOptions.createNonexistentParents`는 없는 상위 디렉터리를 각각 만들고,
++       `filesystemOptions.requireParents`는 백엔드가 `Nonexistent`를 발생시키게 둡니다. `copyTo`,
++       `moveTo`, `hardLinkTo`, `symlinkTo`, `Device.create`에 필요합니다. `create[…]` 연산은
++       이것을 참조하지 않으며, 대신 호출에서 `CreateFlag.Parents`를 받습니다.
++   entry #apply   없는 상위 디렉터리를 생성하거나 하지 않고 `path`에서 연산을 실행함
+
+@ 0 1 0 01728ebf1541ae8210c5be394e2cce59
++ entry .filesystemTraversal   디렉터리 트리를 순회하는 순서. 각각 이름으로 임포트하는 given
+
+% 1 1 0 06898f6506128d84011a3eaf0112591c
+
+@ 0 5 0 183c1712bdabe22c1ef981c399f9d6f1
++       `descendants`는 디렉터리의 하위 트리 전체를 내놓으며, 스코프의 `TraversalOrder`가 각
++       디렉터리가 그 내용의 앞에 올지 뒤에 올지를 정합니다. 어느 것도 기본값이 아닙니다. 트리를
++       순회하는 프로그램은 하나를 이름으로 임포트합니다. 전위 순서는 트리를 출력하거나 복사할
++       때처럼 각 디렉터리를 그 내용 앞에 두고, 후위 순서는 트리를 삭제하거나 합산할 때처럼 내용
++       뒤에 둡니다. 같은 트리를 두 방식으로 순회한 결과:
+
+% 2 1 0 058cbff1a7e197890786fb73ead22ec0
+
+@ 0 1 0 186c81a8d53a044b1c225db852b32ee6
++       alternative 전위 순서
+
+% 1 1 0 19addeccc4657ff516b11ef8756a39db
+
+% 2 1 0 09e81e9222dbd2f60f0b3b38cb403c9b
+
+% 3 1 0 10924276f9422aa81dc9645d17f6b06e
+
+% 4 1 0 1152d6778f27c19f037ca2239dd7da20
+
+% 0 1 0 111c8ae308e9c4cd1f82fb1c8c32c841
+
+% 1 1 0 1844d92389e8d75c01e148e238da9616
+
+% 3 1 0 155675aebbd5032b023a88db2bbffd3b
+
+% 0 1 0 05acf7d3ea26ae04081b8b9bf21f3d9e
+
+@ 0 1 0 0611781664ff14ac1171ca3adee7b6c2
++       alternative 후위 순서
+
+% 1 1 0 05cda53d19530c121baa1571e4a54d1f
+
+% 2 1 0 12c9d7cd84150d041f2e19b63ff4a4ff
+
+% 3 1 0 1cca393d3cf4a15507474d6d5f8743a4
+
+% 4 1 0 044c0a5c4ec14a9c06ace2dcc0bc187d
+
+% 0 1 0 12ee47242eb45ca81d0b806db392376a
+
+% 1 1 0 0c4802407b4de5c50b296414ee9ce4b3
+
+% 3 1 0 119a5b59658b4e6613e13bb30d9ac9eb
+
+% 0 1 0 02db0ba2f6a947431182b705270de28c
+
+% 1 1 0 0fe792dd2616dc820081f155f6ed841b
+
+% 2 1 0 13b478099600d67f1d0473f2a73d6132
+
+@ 0 1 0 028b46612d73ca850134f81f5bdf2ed9
++       형제 항목은 백엔드가 나열하는 순서로 나오며, 정렬되어 있지 않습니다.
+
+% 0 1 0 145c1c1c5e949b4e0fc69972d5538282
+
+% 0 1 0 0a2e015dad1d34f90ccf431c18ea72c6
+
+@ 0 2 0 18d219968351219c1f5aa6e36235d7b2
++   entry .preOrderTraversal   `TraversalOrder.PreOrder`: 디렉터리, 그다음 그 하위 항목들
++   entry .postOrderTraversal   `TraversalOrder.PostOrder`: 디렉터리의 하위 항목들, 그다음 디렉터리
+
+@ 0 1 0 044fae6ba87b2ddc180fa98d40264dea
++ entry .TraversalOrder   `descendants`가 디렉터리를 그 내용의 앞에 내놓을지 뒤에 내놓을지
+
+% 1 1 0 010c0b06aa1a117c1638da92e431a5dc
+
+@ 0 5 0 1027fc51feb4cc9403399ca68cfe3cd5
++       `PreOrder`는 각 디렉터리를 하위 항목보다 앞에 두며, 트리를 복사하거나 출력할 때의
++       순서입니다. `PostOrder`는 뒤에 두며, 디렉터리는 비어 있어야만 지울 수 있으므로 트리를
++       삭제할 때의 순서입니다. 이 값은 `filesystemTraversal`에서 임포트하는 `descendants`의
++       컨텍스트 매개변수이며, `filesize()`와 `checksum`은 스스로 `PreOrder`로 고정합니다.
+
+% 0 1 0 078a1ea46d66e0ae10c6d1f5fd208f1e
+
+@ 0 1 0 0da2586349570e830d04aed16a033af8
++ entry .CreateFlag   `create[…]`가 항목을 만드는 것 외에 할 수 있는 일: `Parents` 또는 `Replace`
+
+% 1 1 0 19b30c9618a085b81d4b50edb19754a6
+
+@ 0 8 0 09b3684e4252cf711a9879cac37d6d45
++       플래그가 없으면 엄격합니다. 호출자가 호출 지점에서 달리 말하지 않는 한, 부모가 없는 항목을
++       만들면 `Nonexistent`와 함께 `Io.Error`가 발생하고, 이미 존재하는 항목을 만들면
++       `AlreadyExists`가 발생합니다. `Parents`는 (스코프의 `Umask` 아래에서) 없는 상위 디렉터리를
++       모두 만들고, `Replace`는 경로에 있는 기존 항목을 먼저 삭제합니다(디렉터리이면 재귀적으로).
++       플래그는 형식 뒤의 인자입니다: `path.create[Directory](CreateFlag.Parents)`,
++       `path.create[File](CreateFlag.Replace)`. 의도적으로 `filesystemOptions`의 정책이 아닙니다.
++       생성 시의 파괴적인 의도는 그것이 일어나는 곳에서 밝힙니다.
+
+% 2 1 0 0d78e5d852e70cbb0dfe8917800694b5
+
+% 3 1 0 1a8add386e27c3ef12b2c00e075d63c4
+
+% 4 1 0 10f2edbf06e9da57024752ecb3690c00
+
+% 5 1 0 0889190c970b02c40b5d691872cd4ef4
+
+% 6 1 0 1e8b1ac6988fa4a317788775796a0f54
+
+% 7 1 0 1c405582748daaef138088535a2300d0
+
+% 0 1 0 0a7b5aa07b46feb80a6a0276bbc265be
+
+% 0 1 0 0a5a8aff5a3c97c3119a5e5b3e0caabe
+
+% 0 1 0 0a12390cdd31de271ff1686c50d98639
+
+% 0 1 0 07b21108e7d5aea8084034bd9d5cd5b8
+
+% 1 1 0 1d336c37b0aa6fde19464bff87377a64
+
+% 1 1 0 07330d6048a8a8720d4ffe380d8e5d79
+
+@ 0 1 0 075c69560d36a2ff0efe5dc4655127b8
++ entry .Explorable   플레인의 디렉터리를 나열하는 타입클래스: `path.children`
+
+% 1 1 0 1a040be226adf91809e63f1a842851a3
+
+@ 0 10 0 0b8c88685c2d41270be94cd68718d7ef
++       `plane is Explorable`은 `Path on plane`을 나열할 수 있다는 뜻입니다. `FilesystemBackend`가
++       있는 모든 플레인은 똑같이 탐색하므로(`.explorable`이 백엔드에 자식 이름을 묻고 각각을
++       부모에 덧붙임), 이 타입클래스는 사용자가 구현하는 것이 아니라 이음매입니다.
++       `children`, `descendants`, `glob`, `filesize()`, `deleteRecursively` 정책을 한정합니다.
++   entry .explorable   `FilesystemBackend`가 있는 모든 플레인에 대한 `Explorable`
++       암시적 스코프에 있으며, 백엔드 외에는 아무것도 필요하지 않습니다.
++   entry #children   디렉터리의 직계 자식들. 경로로 내놓으며, 호출자의 전술을 통해 `Io.Error`를 발생시킴
++       엄격합니다. 목록 실패(`Nonexistent`, `PermissionDenied`)는 체인으로 미루지 않고 여기서
++       발생합니다.
+
+@ 0 1 0 06b9e3cb7f69d3c6011e3a0088f38cde
++ entry .Substantiable   `existent()` 뒤의 타입클래스: 값이 존재하는 무언가를 가리키는지 여부
+
+% 1 1 0 0906a9afef4f774c1183cdce2b213896
+
+@ 0 5 0 1a83428a146bc80f170f22e5825e1043
++       `path.existent()`는 `Substantiable`인 모든 값에 대해 정의됩니다. Galilei의 인스턴스
++       `.substantiable`은 모든 `Path on <platform>`을 다룹니다. 전체 함수이며(결코 오류를
++       발생시키지 않음) 마지막 심볼릭 링크를 따라가므로, 끊어진 링크는 존재하지 않습니다.
++       스코프의 `Fdtable`이 관리하는 경로는 파일 시스템에 묻지 않고도 이 프로세스에 관한 한
++       존재합니다. Hellenism은 `Path on Classpath`에 대한 다른 인스턴스를 제공합니다.
+
+% 2 1 0 1eb61cc4da5f76311d4d6aff2ba3852e
+
+% 3 1 0 16c7a0007d80aa9c1baf7c87f9374da5
+
+% 4 1 0 14303e34987702c601ab2e9e9d582e5f
+
+% 5 1 0 11fd3b4ed7d699201ed204a517a54e6d
+
+% 6 1 0 0957ce48934542e103c4054eefd316bf
+
+% 0 1 0 0963b48edaed15a010ed8d45c453a7a2
+
+% 0 1 0 1124dfa8d20129fc016b9f16eaaf3830
+
+% 1 1 0 19c125936de2815d09c1df0b08bed2e6
+
+% 0 1 0 0687814ef7ba7a310fea411b445e7ce2
+
+@ 0 2 0 0607b8b9204b22010c5f75444d7f6d46
++   entry .substantiable   백엔드의 `exists`를 통한, 모든 플랫폼 경로에 대한 `Substantiable`
++   entry #existence   값이 존재하는지 여부
+
+@ 0 6 0 0bf2ec2b781a4c6a195008c85650b610
++ entry .existent   `value.existent()`: 경로(또는 임의의 `Substantiable`)가 존재하는 항목을 가리키는지 여부
++     `Substantiable`인 모든 값에 대한 확장 메서드입니다. `Path on <platform>`에 대해서는
++     `FilesystemBackend`만 필요하며 결코 오류를 발생시키지 않습니다. 없거나, 읽을 수 없거나,
++     끊어진 항목은 `false`입니다. `open[Directory]` 블록 안에서 핸들의 경로에 대한 해당 연산은
++     `extant()`입니다. 어휘적으로 임포트된 확장 메서드가 이것을 가리게 되므로 이름을 다르게
++     지었습니다.
+
+@ 0 7 0 1d0ae573d6807d42085822dde7fceadd
++ entry .children   `path.children`: 디렉터리의 직계 항목들. 경로로
++     `Path on <plane: Filesystem>`에 대한 확장 메서드로, 플레인의 `Explorable`과
++     `Tactic[Io.Error]`가 필요합니다. 결과는 항목들의 전체 경로로 된 `Chain[Path on plane]`이며,
++     백엔드가 나열하는 순서(정렬되지 않음)를 따릅니다. 각 이름은 실제 디렉터리 항목에서
++     왔으므로 구성상 올바른 형식입니다. 없거나 읽을 수 없는 디렉터리는 `Io.Error`
++     (`Nonexistent`, `PermissionDenied`)를 발생시키며, JVM에서 디렉터리가 아닌 것은 빈 목록이
++     됩니다.
+
+% 2 1 0 0f31cba710478cc90bbb3c63229f392d
+
+% 3 1 0 02a60a2d86c5220c04928a667159b751
+
+% 4 1 0 188c1f44851b84be1bef90a4ab194828
+
+% 5 1 0 1e165f89b269824e15c3ae92434124ed
+
+% 6 1 0 0bb77294ef20460f1f4299292d7efdba
+
+% 7 1 0 0f8a220188fe28510efb579120f4d1ba
+
+% 0 1 0 1b28f018832f288c0c5a7ab1978ed34f
+
+% 0 1 0 05aa4c1ffdf2ade81062b09c66ebe48c
+
+% 1 1 0 02d343c2b80f6f8f151e99bcdb33dc1b
+
+@ 0 6 0 0cc188e9920f6fdd1fc98858677c8cb5
++ entry .descendants   `path.descendants`: 디렉터리 아래의 모든 항목. 스코프의 `TraversalOrder`에 따라
++     `Path on <plane: Filesystem>`에 대한 확장 메서드로, `DereferenceSymlinks`,
++     (`filesystemTraversal`의) `TraversalOrder`, 플레인의 `Explorable`이 필요하고 `Io.Error`를
++     발생시킵니다. 결과는 지연 `Chain[Path on plane]`입니다. `preOrderTraversal`에서는 각
++     디렉터리가 그 내용보다 앞에, `postOrderTraversal`에서는 뒤에 옵니다. `preserveSymlinks`에서는
++     링크된 디렉터리 안으로 내려가지 않습니다.
+
+% 2 1 0 13ed81320c7cc02a080314e1cb9b9a82
+
+% 3 1 0 01f02e520cfd30ee01f448d7c2dc4dee
+
+% 4 1 0 06714bf976056747136ad924356a487f
+
+% 5 1 0 05f6e7b0c4157e60139394764e4138b5
+
+% 6 1 0 17e09a2401f1b38916de130ab9c33cbc
+
+% 7 1 0 0c46078df385e7570e5e0e0df5a2556a
+
+% 0 1 0 10ad931588c9903503db50a754b3c0b0
+
+% 1 1 0 00e30ff6298dabee059d494a011ec60c
+
+% 3 1 0 09b9c45005deff570ffbaef6a0bfa83b
+
+% 0 1 0 08828d229e2f6b4808b2450fd94bbad0
+
+% 1 1 0 1d7ed74ea04a3bc011592e2ab325b679
+
+@ 0 9 0 056254b7a00d6e711bc102ee4c9e20a3
++ entry .glob   `path.glob(pattern)`: 디렉터리 아래에서 `Glob`이 일치하는 항목들
++     `Path on <plane: Filesystem>`에 대한 확장 메서드로, 플레인의 `Explorable`,
++     `DereferenceSymlinks`, 백엔드가 필요하고 `Io.Error`를 발생시킵니다. 패턴은 디렉터리를
++     가리켜야 하는 경로에 대한 상대 패턴이며, 세그먼트 단위로 전개됩니다. 일반 세그먼트는 현재
++     디렉터리들의 자식을 일치 여부로 거르며(이름 안의 `*`와 `?`, 문자 클래스 `[bd]`), 정확히
++     `**`인 세그먼트는 임의 개수의 중간 디렉터리와 일치합니다. 패턴의 척추에 있는 디렉터리만
++     나열하므로, `sub1/*.jar`는 결코 `sub2`를 순회하지 않습니다. 세그먼트에 섞인 `**`(`a**b`)는
++     `*`처럼 단일 이름 안에서 일치합니다. 결과는 중복 없는 `List[Path on plane]`입니다.
+
+% 2 1 0 1ecd8c385d1f72e304a10a8738649b8e
+
+% 3 1 0 107fd498eaa1c06e0077d79585f56b67
+
+% 4 1 0 16142fe539e1942206c542d40fcdf7a5
+
+% 5 1 0 0876db7d4da4b5d30e47e7746e348186
+
+% 6 1 0 0414729bc3eab5420d065a5ba0769add
+
+% 7 1 0 0fbba9665c27e7bc0b2bbb589327d3d4
+
+% 1 1 0 19219577798c00fb17bf8db3786ef3eb
+
+% 3 1 0 1d8bdcc604c76d6410b750f1a632e570
+
+% 0 1 0 03c542731517754905ef30372d641ee3
+
+% 0 1 0 088ffc939708ec221e0e781d314d2404
+
+% 0 1 0 0658618ae3b0e62907040b30f82964bf
+
+% 1 1 0 0c7eee34e6dd3b021d5234efc18319ca
+
+@ 0 7 0 13c1ef2d1a4fbc0c0fd3319aa4cec074
++ entry .write   `path.write(content)`: 파일의 내용 전체를 한 번의 직접 연산으로 대체함
++     `Path on <plane: Filesystem>`에 대한 확장 메서드로, `Streamable by Data`인 모든 것(`Text`,
++     `Data`, `Chain[Data]`, 스트림)을 받으며 `Tactic[Io.Error]`가 필요합니다. 내용은 모아서 한
++     번에 기록되며, 핸들을 붙잡지 않고 스코프도 필요하지 않습니다. 존재하는 파일은 대체되고
++     존재하지 않는 파일은 생성되지만, 부모가 없으면 `Nonexistent`와 함께 `Io.Error`가
++     발생합니다. 스코프의 `Fdtable`이 관리하는 경로는 대신 그 디스크립터를 통해 기록됩니다.
++     대응하는 것은 `Platform.pathReadable`을 통한 `read[Text]`입니다.
+
+% 2 1 0 0b1af4478e55a1370445eb7097e49953
+
+% 3 1 0 026d0ed018d86b401cdb81209f8d4747
+
+% 4 1 0 0de0bb165c58c06510015d011708860e
+
+% 5 1 0 162a968dd2ee3cbb11f0c554c1540cb8
+
+% 6 1 0 0aaf3d98ea078426038f32f7b6196012
+
+% 7 1 0 145bab2508be7fd714278a4f3fd4b4aa
+
+% 3 1 0 15ade5724a5332bc18cf31398d7b7049
+
+% 0 1 0 0fa60b46d892408818a9f1fd9888f11f
+
+% 0 1 0 05e092a7136a84aa164c399133a82af3
+
+% 1 1 0 0880c1ab7c12013418c390c9130c371d
+
+@ 0 8 0 1efd8d25fe014cef1f806f4a9bbac4a9
++ entry .expanse   `path.expanse(lambda)`: 매핑하지 않고 스코프 안에서 파일을 위치 지정으로 읽음
++     `Path on <plane: Filesystem>`에 대한 확장 메서드로, 백엔드와 `Tactic[Io.Error]`가
++     필요합니다. 람다는 `zephyrine.Expanse`(`size`와, 각각 순차 위치와 무관한
++     `read(offset, length)`)를 받으며, 이는 호출의 스코프 동안 유효하고 그 뒤에 파일이
++     닫힙니다. 모든 백엔드가 이를 구현하므로, 탐색 중심의 형식 리더는 `java.nio`도 파일 전체
++     매핑도 필요하지 않으며, 2 GiB를 넘는 파일도 주소를 지정할 수 있습니다. 파일 끝에 걸친
++     읽기는 존재하는 바이트를 반환합니다.
+
+% 2 1 0 013b7d767da87bf0013f89c11234d70b
+
+% 3 1 0 0bb527cbbad8abf30cb6b71bbf0a111f
+
+% 4 1 0 1c1f49857287a08b0a85b63606678d01
+
+% 5 1 0 1231de80bfca7b2716abd8e6512f0e88
+
+% 6 1 0 11634384b06a30701d49b9510e14134f
+
+% 7 1 0 123621854d51ad7309697247953655f7
+
+% 0 1 0 19984a552dfb484a07a36680b9439bf0
+
+% 0 1 0 11752f6fd8deacf51b315ed65156c0aa
+
+% 0 1 0 10b078b29068ba581c3a2ef275da9d96
+
+% 1 1 0 069781b768598a4d19ff0770698cf67a
+
+@ 0 6 0 17a366e9fd573a3f1ddec4e99e280d9c
++ entry .filesize   `path.filesize()`: 파일의 크기, 또는 디렉터리 아래 모든 것의 크기. `Bytes`로
++     `Path on <plane: Filesystem>`에 대한 확장 메서드로, 플레인의 `Explorable`과 백엔드가
++     필요하고 `Io.Error`를 발생시킵니다. 파일의 크기는 그 자신의 크기이고, 디렉터리의 크기는 그
++     자신의 크기에 모든 하위 항목의 크기를 더한 것이며, 심볼릭 링크를 따라가지 않고
++     순회합니다. `soundness` 우산 패키지에서 컬렉션의 `size`와 경쟁하지 않도록 `size`가 아니라
++     `filesize`라고 이름 지었습니다.
+
+@ 0 6 0 1d07104e646f50ce1ea068acc3c84aa6
++ entry .delete   `path.delete()`: 항목을 삭제하며, `DeleteRecursively` 정책이 허용하는 대로 디렉터리 안으로 재귀함
++     `Path on <plane: Filesystem>`에 대한 확장 메서드로, `DeleteRecursively on
++     plane`(`filesystemOptions.deleteRecursively` 또는 `deleteOnlyEmpty`), 백엔드,
++     `Tactic[Io.Error]`, `Io.Event is Loggable`이 필요합니다. 없는 항목은 `Nonexistent`와 함께
++     `Io.Error`를 발생시키고, `deleteOnlyEmpty`에서 비어 있지 않은 디렉터리는
++     `DirectoryNotEmpty`를 발생시킵니다. `Io.Event.Delete`를 기록하고 경로를 반환합니다.
+
+@ 0 4 0 17ad3c754bce5e081363893ed7acc87d
++ entry .wipe   `path.wipe()`: 항목이 존재하면 삭제하며, `DeleteRecursively` 정책이 허용하는 대로 재귀함
++     `delete()`와 같지만 없는 항목은 오류가 아니므로, `wipe()`는 멱등 형식입니다. 실행 후에는
++     경로가 존재하지 않습니다. `deleteRecursively`에서는 트리 전체를 제거합니다.
+
+% 2 1 0 0f90f185a24448d4004b8d61f09da6f1
+
+% 3 1 0 05f4f0a772a32a65181090e51a24905c
+
+% 4 1 0 04212b56c4a0385700aca37d9225026c
+
+% 5 1 0 02b872a377a352330a17bacc796b417a
+
+% 6 1 0 0967bbda0d0e9f13084d8c8196d23ffb
+
+% 1 1 0 1acd973708b0277a11cb56489f28c4ad
+
+% 1 1 0 122c676701082bc813428043c5358f5b
+
+% 0 1 0 1bae8b589f39e2a20b0a5628373afe88
+
+% 0 1 0 07e4608cbb114ea40ea9acf62e4b3b58
+
+% 0 1 0 10e82323f54988cf00743cec94803d1d
+
+% 1 1 0 1242d3ff73a37b591cb4585b31b04993
+
+@ 0 4 0 02332befee2cbfc712242659d4f48b7b
++ entry .volume   `path.volume()`: 항목이 있는 저장 볼륨. 이름과 파일 시스템 타입으로
++     `Path on <plane: Filesystem>`에 대한 확장 메서드로, 백엔드가 필요하고 `Io.Error`를
++     발생시킵니다. `Volume`의 `volumeType`(`ext4`, `apfs`, `btrfs`, `ntfs`, …)이 저장소 축
++     추출자 `Ext4`, `Apfs`, `Btrfs`, `Ntfs`가 검사하는 것입니다. WASI는 `Unsupported`를
++     발생시킵니다.
+
+@ 0 6 0 0ce33e8049ccb24919ab43a84a0abb09
++ entry .entryIdentity   `path.entryIdentity`: 항목의 장치 번호와 inode 번호, 또는 `Unset`
++     `Path on <plane: Filesystem>`에 대한 확장 메서드로, 백엔드가 필요합니다. `Stat.Identity`는
++     장치에서 파일을 고유하게 식별합니다. 식별 정보가 같은 두 경로는 한 파일에 대한 하드
++     링크입니다. 전체 함수입니다. 플랫폼이 이를 기록하지 않는 곳(WASI, 그리고 POSIX가 아닌
++     JVM)에서는 오류를 발생시키는 대신 `Unset`입니다. 그냥 `identity`라고 하면 우산 패키지를
++     임포트하는 곳마다 proscenium의 함수와 경쟁하게 되므로, `entry()`를 따라 이름 지었습니다.
+
+% 2 1 0 084658adfac14b031dbdd420384693f9
+
+% 3 1 0 02229abae201cee70ad89c3f145d938f
+
+% 4 1 0 14564c3d7652218c015dc7b102b8fc38
+
+% 5 1 0 087a127698f288e514415b6c7196c3c7
+
+% 6 1 0 104070e715e4693d1d619b7d1c31b988
+
+% 0 1 0 07b46ffdb1eacfb817ae8bedbb4b6306
+
+% 0 1 0 0cda49e73f967315078ebab5109b9b6f
+
+% 0 1 0 1f28c63a05dd5272005c744a545e6aa0
+
+% 1 1 0 059e2565817142511ca7acd4025309c1
+
+@ 0 6 0 017bd50721cf0c7d17c069568ec68354
++ entry .entry   `path.entry()`: 경로가 가리키는 항목의 종류
++     `Path on <plane: Filesystem>`에 대한 확장 메서드로, `DereferenceSymlinks`와 백엔드가
++     필요하고 `Io.Error`(없는 경로이면 `Nonexistent`)를 발생시킵니다. 결과는 `Entry` 객체들
++     (`File`, `Directory`, `Symlink`, `Fifo`, `Sock`, `BlockDevice`, `CharDevice`) 중 하나이며,
++     `Symlink`는 `preserveSymlinks`에서만 나옵니다. `dereferenceSymlinks`에서는 링크가 대상의
++     종류를 보고합니다.
+
+% 2 1 0 0e89106a0ecf422a0118bc1c3c192475
+
+% 3 1 0 1f9e148839da73ff07bfe90e16aa5ef9
+
+% 4 1 0 1507edc02b4749ff033e48bfbbf56a35
+
+% 5 1 0 196ae7ae72f755821c540a29ec681d06
+
+% 6 1 0 15660db7dd7ac1cc1ce481ee85abd8ab
+
+% 0 1 0 04164f01682606db1cb435c1e15b1246
+
+% 1 1 0 16b4f7b2cc8438b5026bd2bc35b8e3cd
+
+% 3 1 0 1d605e1bc2b2ca6513813b91140b71a3
+
+% 0 1 0 0569ca8d725cf9b7173a0bf6f0fd4679
+
+% 0 1 0 0d2e4293168ba8071b5df318e964472f
+
+% 0 1 0 138b4c9a56a944e8146f7456ecb906f2
+
+% 0 1 0 118c711cd618e8c30bf7d3a0baeec593
+
+% 0 1 0 1eb28004e3cf2d3a0be2f3530af23fb5
+
+% 1 1 0 179467ac2eb689c91cc6d0d0fc51fb59
+
+@ 0 8 0 18eb92c81b9a5cbc1c6ab72fcc0a6126
++ entry .copyTo   `path.copyTo(destination)`: 스코프의 정책을 참조하여 항목을 경로로 복사함
++     `Path on <plane: Filesystem>`에 대한 확장 메서드로, `OverwritePreexisting on
++     plane`, `DereferenceSymlinks`, `CreateNonexistentParents on plane`, 백엔드,
++     `Tactic[Io.Error]`, `Io.Event is Loggable`이 필요합니다. `failOnPreexisting`에서는 기존
++     대상이 `AlreadyExists`를 발생시키고, `overwritePreexisting`에서는 먼저 제거됩니다.
++     `requireParents`에서는 없는 부모가 `Nonexistent`를 발생시킵니다. 디렉터리는 재귀적으로가
++     아니라 빈 디렉터리로 복사됩니다(JVM의 `Files.copy`). `Io.Event.Copy`를 기록하고 대상을
++     반환합니다.
+
+% 2 1 0 04e8ad39345490ac09dbd37a0bd829ba
+
+% 3 1 0 1a37d542d95e11af015088d521dddb03
+
+% 4 1 0 1bc88026edc0e9a607dec26a0684ca99
+
+% 5 1 0 1dac8afddfde9ecd1491af0128a31042
+
+% 6 1 0 10af32c96c07fcec03dc416753e6c5e3
+
+% 7 1 0 1b2be1454b0cacff13afff6db95c069a
+
+% 8 1 0 1e2638cfc4b8c59501288548bfd64aab
+
+% 9 1 0 0bc17c1f184ea0c1029d409fd15f816b
+
+% 2 1 0 18897d3006dc6ca1021e352b89fafab3
+
+% 3 1 0 0f8851e0cceb36310640cb26d72de13b
+
+% 3 1 0 19be0b2a3868a5ba1718063a49504dda
+
+% 0 1 0 0b8915f6db4637e10ed3c79a28aa5ca6
+
+% 1 1 0 1c248ff0e1a901f313ea4393033920bf
+
+@ 0 5 0 101738394c261de708dc8c1c0776119c
++ entry .copyInto   `path.copyInto(directory)`: 이름을 유지하며 항목을 디렉터리 안으로 복사함
++     `copyTo(directory / path.name)`과 같습니다. 대상은 디렉터리를 명시하고, 그 아래에서 항목
++     자신의 이름이 쓰입니다. `OverwritePreexisting on plane`, `DereferenceSymlinks`, 백엔드,
++     `Tactic[Io.Error]`가 필요하며, 대상 디렉터리를 명시적으로 지정하므로 부모는 생성됩니다.
+
+@ 0 8 0 004bfca49603dff30dbce52bc28d14c6
++ entry .moveTo   `path.moveTo(destination)`: 스코프의 정책을 참조하여 항목을 경로로 이동함
++     `Path on <plane: Filesystem>`에 대한 확장 메서드로, `OverwritePreexisting on
++     plane`, `MoveAtomically`, `DereferenceSymlinks`, `CreateNonexistentParents on
++     plane`, 백엔드, `Tactic[Io.Error]`, `Io.Event is Loggable`이 필요합니다.
++     `moveAtomically`에서 이동은 단일 이름 바꾸기이며 볼륨 간 이동은 `Unsupported`이고,
++     `moveNonAtomically`에서는 복사와 삭제일 수 있습니다. `AlreadyExists`와 `Nonexistent`는
++     `copyTo`에서처럼 엄격한 정책에서 발생합니다. `Io.Event.Move`를 기록하고 대상을
++     반환합니다.
+
+% 2 1 0 1f81faf2083afb5c0d00f45b795ee793
+
+% 3 1 0 1dde5e0e36479cbe12e85ad03314ff69
+
+% 4 1 0 08e34cd31e54dafe1e2f227768367ef4
+
+% 5 1 0 0180df65777fd80719f1201e3d2e1447
+
+% 6 1 0 046650d580c2414504317d36fd2dd91a
+
+% 7 1 0 0ecc3537cae7ed9716caa1153aaf7ce0
+
+% 8 1 0 0f9bace75dfb25270f4bd783e2316553
+
+% 9 1 0 1aa14496af0b6af917d322e522c388be
+
+% 10 1 0 1c45e057855be3761ca61007e21ed343
+
+% 11 1 0 1c3070837d2b73920690fd94b02b94fc
+
+% 12 1 0 1d7cb250e45bcccc1940f7db76ff2573
+
+% 0 1 0 058b94bb1c0d8eb10fc1cd853f316027
+
+% 0 1 0 129462d9447645f20134d700c9cb2e45
+
+% 1 1 0 01746c89397fb64d017227d4853f98b1
+
+@ 0 4 0 034098b5a87e9bc70b82c18508831171
++ entry .moveInto   `path.moveInto(directory)`: 이름을 유지하며 항목을 디렉터리 안으로 이동함
++     `moveTo(directory / path.name)`과 같습니다. `OverwritePreexisting on plane`,
++     `MoveAtomically`, `DereferenceSymlinks`, 백엔드, `Tactic[Io.Error]`가 필요하며, 부모는
++     생성됩니다.
+
+@ 0 6 0 0108ba8dbe0f043d171e5b134c2f4569
++ entry .hardLinkTo   `path.hardLinkTo(link)`: `link`에 이 항목에 대한 하드 링크를 만듦
++     `Path on <plane: Filesystem>`에 대한 확장 메서드로, `OverwritePreexisting on
++     plane`, `CreateNonexistentParents on plane`, 백엔드, `Tactic[Io.Error]`,
++     `Io.Event is Loggable`이 필요합니다. 수신자는 기존 항목이고 인자는 새 이름이며, 실행 후 둘은
++     같은 `entryIdentity`를 가집니다. `Io.Event.HardLink`를 기록하고 링크의 경로를 반환합니다.
+
+@ 0 6 0 01b889997b9fb60b185a1a94ee8a8dc8
++ entry .symlinkTo   `path.symlinkTo(link)`: `link`에 이 경로를 가리키는 심볼릭 링크를 만듦
++     `Path on <plane: Filesystem>`에 대한 확장 메서드로, `OverwritePreexisting on
++     plane`, `CreateNonexistentParents on plane`, 백엔드, `Tactic[Io.Error]`,
++     `Io.Event is Loggable`이 필요합니다. 수신자는 대상이고 인자는 생성될 링크이며, 링크는
++     수신자의 전체 텍스트를 저장합니다. `Io.Event.Symlink`를 기록하고 링크의 경로를 반환합니다.
+
+% 2 1 0 1c868c03d29cf0100a613aed48efa1a2
+
+% 3 1 0 1d4c9d5f0aa6561f0ea1a26d5d59686d
+
+% 4 1 0 0744be79b580c22d18330230ded238b4
+
+% 5 1 0 06f5b8fe65adc3480b13c3b9a3b07103
+
+% 6 1 0 0ca75024f74c40981a8b81bf074ef7e9
+
+% 7 1 0 15f426c4b034858c1453d321709c22f0
+
+% 1 1 0 035bc91b151b184e00cdee7d8fb3a4f1
+
+% 2 1 0 166eb961f2f9bb1a10e6469d4691c3e7
+
+% 3 1 0 072d10c7749fc2a906548a98cd01712b
+
+% 0 1 0 1f1014a3c56bab9414a0e4186fe5155b
+
+% 0 1 0 02fa03ec3c4e23d702e70405d3d869f3
+
+% 1 1 0 1ea034c2467972bf1f6e06cb26db1d4a
+
+@ 0 4 0 054e380fa99797471ac1b48fb5cae232
++ entry .symlinkInto   `path.symlinkInto(directory)`: 디렉터리 안에 이 경로에 대한 심볼릭 링크를 만듦
++     `symlinkTo(directory / path.name)`과 같습니다. `OverwritePreexisting on plane`,
++     `MoveAtomically`, `DereferenceSymlinks`, 백엔드, `Tactic[Io.Error]`가 필요하며, 부모는
++     생성됩니다.
+
+@ 0 7 0 143cfcbe7fd29179062e0833a486258a
++ entry .canonical   `path.canonical()`: 파일 시스템이 아는 경로. 모든 심볼릭 링크가 해석됨
++     `Path on <plane: Filesystem>`에 대한 확장 메서드로, 백엔드가 필요하고 `Io.Error`를
++     발생시킵니다. 백엔드의 `realPath`(`realpath(3)`)를 같은 플레인 위의 경로로 다시 만들므로,
++     한 항목에 이르는 두 경로(심볼릭 링크를 거치거나, macOS에서 `/tmp`와 `/private/tmp`를
++     거치는 경우)는 같은 경로로 정규화되며, 경로를 키로 하는 레지스트리는 이것을 저장해야
++     합니다. 항목이 존재해야 합니다(아니면 `Nonexistent`). 다른 루트 아래의 실제 경로(다른
++     드라이브로 이어지는 Windows 정션)는 `Unsupported`이며, WASI도 마찬가지입니다.
+
+% 2 1 0 1fc7b4f8f210a46018d7a0d6e88ccb91
+
+% 3 1 0 0165681335df9eff1039612c32164faf
+
+% 4 1 0 0cf0af800ef9c7ee0967984abdd6cae1
+
+% 5 1 0 16e6d56f46cf63260ec955c84ea80c6b
+
+% 6 1 0 1f6ac4413dad259914d3e2c013d1370a
+
+% 7 1 0 1c69c9dd9c4ef8d80394856d000143b3
+
+% 0 1 0 088d42a8ada860a11f42d9a5223c2ac8
+
+% 0 1 0 1510e35d91c978cd0c5e75653a166a44
+
+% 1 1 0 0bf4752dda2610090b994d6f0087d922
+
+@ 0 5 0 012747f982a30c3817725ad38e9de910
++ entry .modified   `path.modified[Instant]()`: 항목이 마지막으로 수정된 시각
++     `Path on <plane: Filesystem>`에 대한 확장 메서드로, 백엔드가 필요하고 `Io.Error`를
++     발생시킵니다. 결과 타입은 호출자가 고릅니다. `Instantiable across Instants from Long`인
++     모든 타입, 즉 aviation의 `Instant`나,
++     `instantiables.epochMillisecondsInstantiable`을 통한 에포크 밀리초의 일반 `Long`입니다.
++     마지막 심볼릭 링크를 따라갑니다.
+
+@ 0 2 0 0e3eab9d2d025f0301fbb82428f12eb3
++ entry .accessed   `path.accessed[Instant]()`: 항목에 마지막으로 접근한 시각
++     `modified()`와 같지만 접근 시각에 대한 것입니다. `noatime` 마운트에서는 갱신되지 않습니다.
+
+@ 0 5 0 081e4c57c08094fc0b914cf48ce38c9c
++ entry .created   `path.created[Instant]()`: Windows 항목이 생성된 시각
++     NTFS는 생성 시각을 기록하고 대부분의 POSIX 파일 시스템은 기록하지 않으므로, `Path on
++     Windows`에만 있는 확장 메서드입니다. 생성 시각을 기록하지 않는 파일 시스템에서는
++     `Unsupported`와 함께 `Io.Error`를 발생시킵니다. 다른 플랫폼에서는 `creation()`이 같은
++     접근자이며, 저장소 파일 시스템이 `CreationTimed`일 때로 제한됩니다.
+
+@ 0 6 0 1d0cf0b500d35db61b2c69612f17ef3d
++ entry .creation   `path.creation[Instant]()`: `CreationTimed` 파일 시스템에 있는 항목의 생성 시각
++     `Path on plane over <transport <: CreationTimed>`에 대한 확장 메서드입니다. 이는
++     `Btrfs(path)`, `Apfs(path)`, `Ntfs(path)`와 매칭하여 저장소 파일 시스템이 생성 시각을
++     기록하는 것으로 확인된 경로입니다. 따라서 `Stat.created`가 선택적인 곳에서도 이것은 전체
++     함수입니다. 여기서 값이 없으면 백엔드 실패이며, `Unsupported`와 함께 `Io.Error`로
++     보고됩니다.
+
+% 2 1 0 03bef631c9471b2c065c8b0d43eecd5a
+
+% 3 1 0 0366e6ea2ad6a067054b4a8ea32c0e52
+
+% 4 1 0 0a324b4933c6703912445354960789e6
+
+% 5 1 0 0222b60bbad3591f10c4e2a284344b2b
+
+% 6 1 0 134789fe41cfa3011f467b09c1d1ae94
+
+% 0 1 0 191f14928d005ae617a4f7f5f0245f57
+
+% 1 1 0 1a1eda4401ad10b9053aea5321203f44
+
+% 3 1 0 1cc243259caf2fd01780547a6e635748
+
+% 0 1 0 18b05cc5e92d484c160b9975b14490db
+
+% 0 1 0 0e05f24aa62f601103bd5e91a51a0a02
+
+% 0 1 0 0b3de82be92b142712f25a6dd161396c
+
+% 0 1 0 09ca18fcb2d751ee03525d1d5f64b9dc
+
+% 1 1 0 0fe730918d4c7936019af1e5c969b4db
+
+@ 0 4 0 034e20127f2b9c070666935a04515cce
++ entry .readable   `path.readable()`과 `path.readable = false`: 현재 사용자에 대한 항목의 읽기 권한
++     `Path on <plane: Filesystem>`에 대한 확장 메서드로, 백엔드가 필요합니다.
++     `FilesystemAttribute.Readable`을 반환하며, 그 `apply()`는 현재 플래그(전체 함수)이고
++     `update`는 플래그를 설정하며, 플랫폼이 거부하면 `PermissionDenied`와 함께 `Io.Error`를
++     발생시킵니다.
+
+@ 0 2 0 1e45b227c87f9be018d5c05430467d52
++ entry .writable   `path.writable()`과 `path.writable = false`: 현재 사용자에 대한 항목의 쓰기 권한
++     `readable`과 같으며, `FilesystemAttribute.Writable`을 반환합니다.
+
+@ 0 3 0 00d89acdb44800d91f56e9cdaf4f70ea
++ entry .executable   `path.executable()`과 `path.executable = true`: POSIX 항목의 실행 권한
++     `Path on <plane <: Posix>`에만 있는 확장 메서드로, `FilesystemAttribute.Executable`을
++     반환합니다. Windows에는 실행 비트가 없습니다.
+
+% 2 1 0 00f0021b0175ade7026a793122a6aaf8
+
+% 3 1 0 18e249c725d3eb7b166fcc82d7f2e6cf
+
+% 4 1 0 1c4b549dbbf13c4d170330e0e95e1a98
+
+% 5 1 0 07e2b8aad658978d13dc44432fdc2be9
+
+% 6 1 0 13f691514b9ba73b1141f1d005d8d17f
+
+% 7 1 0 1abd27d9254826bc1c464d42106727b2
+
+% 0 1 0 0a5a6c4a53bc19f519bdac724dbd8d4f
+
+% 0 1 0 19bb4f4c3f5fa1051dc79140310b8acf
+
+% 0 1 0 0838eb153d43fc3b0dea19aca47e1d9f
+
+% 1 1 0 03c3d4ad5897765411f4e76b92d2026e
+
+@ 0 3 0 03731c3a180e14ad1cf657afdd5451f6
++ entry .hidden   `path.hidden()`: 플랫폼의 관례에 따라 항목이 숨겨져 있는지 여부
++     POSIX에서는 이름 앞의 `.`, Windows에서는 숨김 속성입니다. 백엔드가 필요하고 `Io.Error`를
++     발생시킵니다.
+
+@ 0 4 0 14fe7fe38cbba5970860ba7e75906a52
++ entry .touch   `path.touch()`: 항목의 수정 시각을 지금으로 설정함
++     `Path on <plane: Filesystem>`에 대한 확장 메서드로, 백엔드, `Tactic[Io.Error]`,
++     `Io.Event is Loggable`이 필요합니다. 셸의 `touch`와 달리 없는 파일을 만들지 않으며, 그
++     경우 `Nonexistent`를 발생시킵니다. `fine`에서 `Io.Event.Touch`를 기록합니다.
+
+@ 0 3 0 05d0a1905d429e011ddc4532f1ffb3a0
++ entry .hardLinks   `path.hardLinks()`: POSIX 항목을 가리키는 하드 링크의 수
++     `Path on <plane <: Posix>`에 대한 확장 메서드로, `DereferenceSymlinks`와 백엔드가 필요하고
++     `Io.Error`를 발생시킵니다. 새로 만든 파일은 하나를 가집니다.
+
+@ 0 6 0 05feb91120e5f2ed0c0eb8b406d2b6f8
++ entry .attributes   `path.attributes()`: 항목의 확장 속성 이름들
++     `Path on plane over <transport <: Attributed>`에 대한 확장 메서드입니다. 이는
++     `Ext4(path)`, `Btrfs(path)`, `Apfs(path)`, `Ntfs(path)`와 매칭하여 저장소 파일 시스템이
++     사용자 정의 속성을 지원하는 것으로 확인된 경로입니다. 백엔드가 필요하고 `Io.Error`를
++     발생시킵니다. 매칭하지 않으면 이 확장 메서드를 쓸 수 없습니다. 타입이 파일 시스템을 알 수
++     없다고 말하기 때문입니다.
+
+@ 0 6 0 0d8a07972057519101130d8dc6bbb46d
++ entry .attribute   `path.attribute[Data](name)`은 확장 속성을 읽고, `path.attribute(name, data)`는 설정함
++     두 오버로드로, 모두 `Path on plane over <transport <: Attributed>`에 있으며 백엔드가
++     필요하고 `Io.Error`를 발생시킵니다. 읽는 쪽은 결과에 대해 제네릭하여 `Aggregable by Data`
++     (`Data`, `Text`)를 통해 디코딩하며, 속성이 없으면 `Unset`을 줍니다. 설정하는 쪽은 값을
++     `Data`로 받습니다. Linux에서 이름은 `java.nio`의 `UserDefinedFileAttributeView`가 보여
++     주는 대로 접두사 없는 `user.` 네임스페이스입니다.
+
+% 2 1 0 0fb5f72a870a40521ee107d2a8791ca2
+
+% 3 1 0 000cfc1e417d2c590e69fa3b4099efdc
+
+% 4 1 0 01fe8d6bb3e075570e2629e82214e641
+
+% 5 1 0 044b30e36263132a0ca411f627db302f
+
+% 6 1 0 11e78355df6b82df046f6e850e7f01c0
+
+% 7 1 0 1b815652ceb02d83118eeda70b8d1c06
+
+% 0 1 0 15c07107ecc102db14fce71c817e4d80
+
+% 0 1 0 030447e8c2bd0f4f16e7efd5d81af261
+
+% 0 1 0 00cbe7ee029f58ba10345e3a28e05fc8
+
+% 1 1 0 1c0e67a80144dde5146659dd491d7940
+
+% 0 1 0 0b56416edf80703005a33e19fdb6a333
+
+% 0 1 0 1619a2a445d8a2b1090721eea7d2703a
+
+% 1 1 0 0213a16a271738d814364f50329be42d
+
+% 0 1 0 058516a99e13f27906df66ac58e42dd1
+
+% 0 1 0 116639bba0d13b561940d61d7a33b05b
+
+% 1 1 0 0796a103ca28020f000ce6c577b987ef
+
+@ 0 6 0 0e09edd2b368d9400cc9ef4a21b2a331
++ entry .subvolume   `path.subvolume()`: 항목이 저장된 btrfs 서브볼륨
++     `Path on plane over Btrfs`에 대한 확장 메서드로, 백엔드가 필요하고 `Io.Error`를
++     발생시킵니다. Btrfs는 모든 서브볼륨에 고유한 익명 장치 번호를 주므로, 서브볼륨의 루트는
++     장치 번호가 유지되는 동안 위로 올라가며 `stat`만으로 찾습니다. 결과는 그 루트를 가리키는
++     `Btrfs.Subvolume`입니다. 항목 식별을 보고할 수 없는 플랫폼은 `Unsupported`를
++     발생시킵니다.
+
+@ 0 4 0 12e41d71598130b302992165252212e8
++ entry .subvolumeRoot   `path.subvolumeRoot`: btrfs 항목 자체가 서브볼륨의 루트인지 여부
++     `Path on plane over Btrfs`에 대한 확장 메서드로, 백엔드가 필요합니다. 모든 btrfs 서브볼륨
++     루트는 inode 256이므로, 이것은 `existent()`처럼 전체 함수입니다. inode를 읽을 수 없는
++     항목은 이것으로 제한되는 어떤 것이 보기에도 서브볼륨 루트가 아닙니다.
+
+@ 0 5 0 12a9a91f9d81c17614958aa2fce589b0
++ entry .file   `open[File]` 블록 안의 컨텍스트 `Handle`을 값으로
++     `path.open[File](mode): handle ?=> …` 안에서 핸들은 컨텍스트 매개변수입니다. `file`은
++     바인더를 선언하지 않고 핸들을 가리키므로, `path.open[File]()(file.stream.read[Data])`는
++     열린 파일을 읽습니다. 투명 인라인이므로 접근 권한으로 세분화된 핸들의 정확한 타입이
++     유지됩니다. `file.write(…)`는 모드가 `Write`를 허용했을 때에만 컴파일됩니다.
+
+% 2 1 0 17d4e313d31698c21c4bb126611a41aa
+
+% 3 1 0 115afa5d9164576116436556fbd67e26
+
+% 4 1 0 1fba18c24302458d1ff5af157238ab7d
+
+% 5 1 0 0fb6c2741244cbb213c09473ad59e7c5
+
+% 6 1 0 1fc3dcd9d62ba8350458c438d9aa4436
+
+% 7 1 0 1e9ca9fe1d20b740136e533eb42cadc2
+
+% 0 1 0 0976fcd7c81a6091146925894e2d1048
+
+% 0 1 0 0216b81b3d0cb8160283b57a003abd6c
+
+% 1 1 0 1097639b5bcd0c6917008003cf70632d
+
+@ 0 3 0 032e1b2d4683d2a417b92de43895a4ba
++ entry .dir   `open[Directory]` 블록 안의 컨텍스트 `Directory.Handle`을 값으로
++     디렉터리 스코프에 대한 `file`과 같습니다. `path.open[Directory]()(dir.base.entries)`는
++     바인더를 명명하지 않고 열린 디렉터리를 나열합니다.
+
+@ 0 1 0 06cf8571f9550d581c8fcc64908b7f43
++ entry .Entry   파일 시스템 항목이 될 수 있는 것: `File`, `Directory`, `Symlink` 등의 공통 타입
+
+% 1 1 0 0271936e602c1a3e1ea0f9092bf923ab
+
+@ 0 7 0 074652a33667d0ef0917a18e4fb2461f
++       `path.entry()`와 `Stat#entry`는 항목 객체 `File`, `Directory`, `Symlink`, `Fifo`, `Sock`,
++       `BlockDevice`, `CharDevice` 중 하나로 답합니다. `UnixEntry`와 `WindowsEntry`는 두 부분
++       집합입니다. `File`, `Directory`, `Symlink`는 둘 다에 있고 나머지는 Unix에만 있으므로,
++       Windows 경로의 항목에 대한 매칭은 FIFO를 처리할 필요가 없습니다. 각 객체는 `open`과
++       `create`에 넘기는 같은 이름의 *형식*이기도 합니다(`open[File]`, `create[Directory]`).
++       사물의 종류와 그것을 여는 방식이 이름을 공유합니다.
+
+% 0 1 0 1aca02636b6b524e1a78ad913fb32631
+
+% 1 1 0 04d9eaf551585e160caa16301e3296d5
+
+% 2 1 0 1167a54a4a2d1566037806974f3cbb1e
+
+@ 0 1 0 04932879856f56691c0fd7567a2a441e
++ entry .UnixEntry   Unix에 존재하는 항목 종류: `File`, `Directory`, `Symlink`, `Fifo`, `Sock`, `BlockDevice`, `CharDevice`
+
+@ 0 1 0 1890e296d035a55111dc98177be96fd6
++ entry .WindowsEntry   Windows에 존재하는 항목 종류: `File`, `Directory` 또는 `Symlink`
+
+@ 0 1 0 0ca63a7078847c531bf0c5d8db90743b
++ entry .File   일반 파일. 항목 종류이자, 내용을 위해 열거나 만드는 형식
+
+% 1 1 0 1e1c1a609bc8d52e0feded68fb5d0d3b
+
+@ 0 5 0 14fb549d03a47fb41051c43cacb0cfc2
++       객체 `File`로서는 일반 파일에 대해 `entry()`가 반환하는 것입니다. 트레이트 `File`로서는
++       블록 동안 파일 내용 위의 `Handle`을 내놓는 `path.open[File](mode, flags*)`
++       (`FileOpenable` 참조), 빈 파일을 만들거나 스코프 안에서 파일을 작성하는
++       `path.create[File](flags*)`(`Creation.FileCreatable` 참조), 그리고
++       `Slice(path, offset, extent).open[File](…)`의 형식입니다.
+
+% 2 1 0 0a4d8adc9a87ab9b16481992bfe48a42
+
+% 3 1 0 0397bd3c9cf173f0067d31707a3a9a0c
+
+% 4 1 0 16ceb20dadfa14780781b1014020b15b
+
+% 5 1 0 0e0c1c53b68382f1077bea3edc2414cb
+
+% 6 1 0 1a270edc03fe8a8111754badf698c4ac
+
+% 7 1 0 1f748f52da20ccca00448c589f29968d
+
+% 9 1 0 021664f40996542e1e5a991b72b1a0ec
+
+% 0 1 0 185e699e9fa4be020e0477511a7b098c
+
+% 1 1 0 1c88175f98d5af0a054cda04f2f3c459
+
+% 0 1 0 0c070c2141b282c80f023d31274d01c8
+
+% 0 1 0 118f38cfae6267d917d7b96429ceaf97
+
+% 2 1 0 15db19be5d1c88c808d1dbb97726ed2a
+
+% 0 1 0 00d9f1481f1ad5b809eba240dba2b231
+
+% 0 1 0 14f5a5d08f1772511e5c55c3fab9d6ff
+
+% 1 1 0 158728f2fdff110815266d4d0d8ace26
+
+% 1 1 0 094cba00d55dc3ee1f665b3194fb51ff
+
+% 1 1 0 13f13c13438cc0280dd730d3c97c6d3b
+
+% 1 1 0 0ea037a6d404dcf410647199721378c9
+
+@ 0 1 0 1445df68533f0d9915a2ca91c3af15db
++ entry .Directory   디렉터리. 항목 종류이자, 스코프가 정해진 한정된 접근을 위해 여는 형식
+
+% 1 1 0 175911f55eef994615ace3548672d366
+
+@ 0 9 0 10a3e65c6e4b5f811ab4c4fde15780e6
++       객체 `Directory`로서는 디렉터리에 대해 `entry()`가 반환하는 것입니다. 트레이트
++       `Directory`로서는 `Directory.Handle`과 함께 블록을 실행하는 `path.open[Directory](mode)`의
++       형식입니다. 핸들에서 파생된 경로(`dir / "src" / "main.scala"`)는 핸들 고유의 새 플레인
++       위에 있으므로, `..`은 컴파일되지 않고, 한 열린 디렉터리의 경로는 다른 디렉터리 아래에서
++       쓸 수 없으며, 핸들에서 파생된 어떤 것도 블록보다 오래 살아남지 않습니다. 스코프 안에서
++       하위 트리 연산은 `contents`, `overwrite`, `extant`, `entries`, `remove`(`Subtree` 참조)이며,
++       각각 모드가 선택한 접근 권한으로 제한됩니다. `path.create[Directory](flags*)`는 디렉터리를
++       만들거나, 같은 종류의 스코프 안에서 디렉터리를 작성합니다.
+
+% 2 1 0 1d585103e660d9a7081fca854a7c11c7
+
+% 3 1 0 0f91b9be282f7c1215d29d32e6b4b976
+
+% 4 1 0 01bc492fa7f6fa291b140cbc407d0a6c
+
+% 5 1 0 128e07e648358e890aaff26763988ca0
+
+% 6 1 0 0043d95ac3def69d103c44dc200b8fa8
+
+% 7 1 0 183c1673e17914d513806401c38b7ccf
+
+% 9 1 0 1a14517d204c769917f5b2af31506d57
+
+% 11 1 0 16a9d7dc85ab275e1ec432abcc5d11b7
+
+% 0 1 0 0b8917a87469bcb5186576c656c72dca
+
+% 0 1 0 07dab1d5e7d49e890adaa4fc49fa0e4c
+
+% 0 1 0 1e9ab1201adce0f5174c9cfeb1660aa0
+
+% 1 1 0 1bfcfc3593fd02530ddd4e5a1c41c8d2
+
+@ 0 5 0 1133c1eee4dcb7b307bc35e147675c3f
++       열 때 항목이 존재하고 디렉터리인지 확인하고(아니면 `IsNotDirectory`와 함께 `Io.Error`),
++       스코프를 `AccessRegister`에 등록합니다. 겹치는 `Read`와 `Write` 스코프는 얼마든지 공존할
++       수 있지만, `Exclusive` 스코프는 어느 방향으로든 겹치는 하위 트리의 다른 모든 열기와
++       충돌하며, 두 번째 열기는 `Busy`와 함께 `Io.Error`를 발생시킵니다.
+
+% 0 1 0 0b512145c5c33079162c46c3754c56f5
+
+% 1 1 0 1e9c7bf7cbe9ce491e7958695cd84ef8
+
+% 0 1 0 0d82f3fd1690b96e143ef6d1b9f65282
+
+@ 0 1 0 0198748d2068120f1cb1e2741238c027
++   entry .Handle   `open[Directory]` 블록이 가지는 케이퍼빌리티: 디렉터리를 루트로 하는 새 플레인
+
+% 1 1 0 173bb575a288fbbd17520b79bc3bc301
+
+@ 0 19 0 05f8e230e0787f0608d88cd5fb069ca0
++         각 핸들의 `#Plane`은 `Subtree`의 새로운 추상 하위 타입이므로, 스코프 안에서 만든
++         경로는 그 핸들에만 해당하는 타입을 가집니다. `#Under`는 그 아래의 실제 플랫폼이고
++         `#stem`은 실제 디렉터리입니다. `dir / "name"`은 새 플레인 위의 경로를 만들고, `#base`는
++         플레인의 루트(디렉터리 자체)입니다. 핸들은 배타적 케이퍼빌리티이므로 저장하거나 반환할
++         수 없습니다.
++     entry #Plane   핸들 고유의 새 플레인. `Subtree`의 하위 타입
++     entry #Under   디렉터리가 있는 실제 플랫폼
++     entry #stem   열린 디렉터리의 실제 경로
++     entry #atoms   핸들을 열 때 쓴 `Mode` 원자들. 런타임 약화와 레지스터 검사를 위한 것
++     entry #base   핸들 플레인의 루트: `Path on Plane`으로서의 열린 디렉터리
++         `dir.base.entries`는 디렉터리 자체를 나열합니다.
++     entry #/   `dir / "name"`: 핸들의 플레인 위에 있는, 디렉터리 아래의 경로
++         어휘 스코프에 있는 제네릭 `/` 확장 메서드가 가리지 않도록 확장 메서드가 아니라
++         메서드입니다. 이름은 코드가 컴파일될 때 `Subtree.Rules`와 대조해 검사되므로,
++         `dir / ".."`은 컴파일되지 않습니다.
++     entry #resolve   핸들 플레인 경로가 나타내는, `#stem` 아래의 실제 경로
++         하위 트리 연산이 디스크에 도달하기 위해 호출하는 것입니다. 그 연산들이 투명
++         인라인이므로 공개되어 있습니다.
++   entry .Openable   `path.open[Directory](mode)` 뒤의 `Openable` 인스턴스
+
+% 1 1 0 119db955b83aa26902e62f42621de0ae
+
+@ 0 4 0 0542f3b0464937ce06fa674d63cc290f
++         `Platform.directoryOpenable`이 모든 플랫폼 경로에 대해 인스턴스화하는 이름 있는
++         클래스입니다. 백엔드와 `Tactic[Io.Error]`가 필요하고, 플래그를 받지 않으며, 결과는
++         모드의 접근 권한으로 세분화된 `Directory.Handle { type Under = filesystem }`입니다.
++     entry #open   항목이 디렉터리인지 확인하고, 레지스터를 획득한 뒤, 핸들과 함께 블록을 실행함
+
+@ 0 6 0 1185404abfd288281e332f090b78f8ca
++ entry .Fifo   이름 있는 파이프. 항목 종류이자 `create[Fifo]()`가 만드는 형식
++     객체 `Fifo`로서는 FIFO에 대해 `entry()`가 반환하는 것입니다. 트레이트 `Fifo`로서는
++     파이프를 만드는(JVM에서는 `mkfifo`를 통해, WASI에서는 `Unsupported`)
++     `path.create[Fifo](flags*)`의 형식입니다. 인스턴스화하는 형식만 있습니다. 어느 쪽 끝을
++     열든 상대가 나타날 때까지 블록되므로, 생성 스코프 안에서 FIFO를 작성하는 것은
++     `Unsupported`로 거부됩니다.
+
+@ 0 3 0 0138c8894dcedd730af454e391de8b18
++ entry .BlockDevice   항목 종류로서의 블록 장치 노드
++     블록 장치에 대해 `entry()`가 반환하는 것입니다. 객체는 항목 종류이고 트레이트는
++     표시자입니다. `Device.create`(JVM)가 블록 장치 노드를 만듭니다.
+
+@ 0 2 0 192e8a1c4bf9f9270ceba7bbfd53c140
++ entry .CharDevice   항목 종류로서의 문자 장치 노드
++     터미널 같은 문자 장치에 대해 `entry()`가 반환하는 것입니다.
+
+@ 0 1 0 12d6fbbe0cd4cd280fdfab5820ac867f
++ entry .Symlink   심볼릭 링크. 항목 종류이자, 경로로 링크를 가리키는 값
+
+% 1 1 0 074732a6cc4c71791bb8a1bb7ea292ea
+
+@ 0 5 0 007648e71f3d604008eed8eb93db3dc4
++       객체 `Symlink`는 `preserveSymlinks`에서 링크에 대해 `entry()`가 반환하는 것입니다.
++       `dereferenceSymlinks`에서는 링크가 대신 대상의 종류를 보고합니다. case 클래스
++       `Symlink[plane](path)`는 링크의 경로를 값으로 담으며, `symlink:<path>`로 표시됩니다.
++       링크는 `symlinkTo`와 `symlinkInto`로 만들고, 저장된 텍스트는
++       `FilesystemBackend#linkTarget`으로 읽습니다.
+
+% 0 1 0 0d395ddd1c4c0a881fcbe6ff4a2c67a2
+
+@ 0 1 0 0ce66c934ee429801c2266409bec62e9
++   entry #path   링크의 경로
+
+@ 0 1 0 13a3b76f3d7efb030d1435ae53fbeec9
++ entry .Sock   Unix 도메인 소켓. 항목 종류이자, 바인딩된 소켓의 채널
+
+% 1 1 0 0ad3e9818a50606d14571601f91963df
+
+@ 0 4 0 07314b8b41c716cf06ba3b430a1cd19c
++       객체 `Sock`은 소켓 파일에 대해 `entry()`가 반환하는 것입니다. case 클래스
++       `Sock(channel)`은 JVM에서 `create[Sock]` 스코프가 가지는 값으로, 스코프가 끝날 때 닫히는
++       살아 있는 바인딩된 `ServerSocketChannel`입니다(`socketCreatable` 참조).
++   entry #channel   바인딩된 `java.nio.channels.ServerSocketChannel`
+
+@ 0 1 0 195ceb84d3f37ded08fc293b3f751e8a
++ entry .Stat   항목의 메타데이터를 하나의 값으로: 종류, 크기, 타임스탬프, inode 필드
+
+% 1 1 0 0dd6d7e46f9f4bca0074258f799e90fd
+
+@ 0 6 0 07dfd5fa169318d804dc0c6c0e6c4e89
++       `FilesystemBackend#stat`이 반환하는 것이며, `entry()`, `filesize()`, `modified()`,
++       `accessed()`가 각각 그 필드 하나를 읽습니다. 타임스탬프는 에포크 밀리초입니다. 생성 시각을
++       기록하지 않는 파일 시스템(대부분의 POSIX 파일 시스템과 WASI)에서는 `created`가
++       `Unset`입니다. `mode`는 `ar`이 저장하듯 권한뿐 아니라 타입 비트까지 포함한 `st_mode`
++       전체이고, `device`는 장치 노드에서만 의미가 있는 `st_rdev`입니다. 플랫폼에 Unix inode가
++       없으면(Windows, WASI) 네 inode 필드가 모두 `Unset`입니다.
+
+% 2 1 0 1faa42b3fc4b9bd40ee0f50b546a66b3
+
+% 3 1 0 1cd08e379257d9cf1fb4c15a39c7e939
+
+% 4 1 0 040c05ce2752d79c1084d1ffe2390c7d
+
+% 5 1 0 1742a2e92bf83d3b10f729d797b98130
+
+% 6 1 0 04df0f42229beecc01db644b50cee533
+
+% 7 1 0 16283f6750daf140009141fce3c81e6a
+
+% 2 1 0 1e22956a6c8810d91edfc0817f08a010
+
+% 0 1 0 039c5683266b9fb419317fd694636965
+
+% 0 1 0 119f118a2f143d2b0683f6a1e0f6ff36
+
+% 0 1 0 1b602f81bea864b81b9c982671576e57
+
+% 1 1 0 1ed198f9996b060d1c5ebd432f4b93e5
+
+@ 0 1 0 0d5d48eac88c78870ee80fa7321a06f6
++   entry .Identity   장치에서의 항목 식별 정보: 장치 번호와 inode 번호
+
+% 1 1 0 00db4c3e87b1527512ecaf4e5ad5ffdc
+
+@ 0 14 0 1bf0b80eef7c11d80b57edde62a7cfdd
++         식별 정보가 같은 두 경로는 한 파일에 대한 하드 링크입니다. Btrfs의 서브볼륨 경계는
++         장치 번호에서 읽으며(모든 서브볼륨이 고유한 번호를 가짐), 모든 btrfs 서브볼륨 루트는
++         inode 256입니다. `Path#entryIdentity`가 이것을 읽습니다.
++     entry #device   장치 번호(`st_dev`)
++     entry #inode   inode 번호(`st_ino`)
++   entry #entry   항목의 종류: `File`, `Directory`, `Symlink`, `Fifo`, `Sock`, `BlockDevice` 또는 `CharDevice`
++   entry #size   바이트 단위 크기
++   entry #modified   마지막 수정 시각. 에포크 밀리초로
++   entry #accessed   마지막 접근 시각. 에포크 밀리초로
++   entry #created   생성 시각. 에포크 밀리초로, 기록되지 않으면 `Unset`
++   entry #mode   타입 비트를 포함한 `st_mode` 전체, 또는 Unix inode가 없으면 `Unset`
++   entry #user   소유자의 숫자 사용자 ID, 또는 `Unset`
++   entry #group   소유 그룹의 숫자 ID, 또는 `Unset`
++   entry #device   장치 노드가 가리키는 장치인 `st_rdev`, 또는 `Unset`
+
+@ 0 1 0 1e6df376f4e189a80142a2c1de8c7a67
++ entry .Volume   저장 볼륨: 그 이름과 파일 시스템 타입
+
+% 1 1 0 0d404628b43ad4b9086e9ff035a24afd
+
+@ 0 5 0 1cb2940ad71097830a0390cfc228308a
++       `path.volume()`이 반환하는 것입니다. JVM에서는 `FileStore`의 이름(예를 들어
++       `/dev/sda1`)과 타입(`ext4`, `apfs`, `btrfs`, `ntfs`)입니다. `volume[name:type]`으로
++       표시됩니다. 저장소 축 추출자는 소문자로 바꾼 타입을 자기 파일 시스템의 이름과 비교합니다.
++   entry #name   플랫폼이 보고하는 볼륨 이름
++   entry #volumeType   플랫폼이 보고하는 파일 시스템 타입
+
+@ 0 4 0 17a1f8cca7693e00096d2590e4486270
++ entry .CreationTimed   생성 시각을 기록하는 저장소 파일 시스템: `Btrfs`, `Apfs`, `Ntfs`
++     경로 타입의 저장소 파일 시스템 축에 있는 봉인된 표시자입니다.
++     `Path on plane over <transport <: CreationTimed>`로 매칭된 경로는 전체 함수인
++     `creation()` 접근자를 얻습니다. 반면 `Stat#created`는 대부분의 POSIX 파일 시스템이 생성
++     시각을 기록하지 않으므로 선택적입니다.
+
+@ 0 3 0 1971ea8338a772330bd5e877d258e521
++ entry .Attributed   확장 속성을 지원하는 저장소 파일 시스템: `Btrfs`, `Ext4`, `Apfs`, `Ntfs`
++     저장소 파일 시스템 축에 있는 봉인된 표시자입니다. `Path on plane over
++     <transport <: Attributed>`로 매칭된 경로는 `attributes()`와 두 `attribute` 접근자를
++     얻습니다.
+
+@ 0 1 0 0c38a9f292fbfdc9030a22a62fbc038b
++ entry .Btrfs   btrfs 저장소 파일 시스템: 경로를 btrfs에 저장된 것으로 타입을 지정하는 추출자
+
+% 1 1 0 11c35f27b905a3351da20458b3515828
+
+@ 0 8 0 174bc50fcf23791710faedae0d4bac3c
++       항목이 어느 파일 시스템에 저장되었는지는 플랫폼과 독립적으로 그 항목이 가질 수 있는
++       메타데이터를 결정하며, 경로는 구문만으로 이를 알 수 없습니다. 그래서 이 축은 각 파일
++       시스템의 추출자를 통한 런타임 탐지로 확정됩니다. `case Btrfs(path) =>`는 `path`를
++       `Path on plane over Btrfs`로 바인딩하며, 이 세분화가 제한된 확장 메서드 `subvolume()`,
++       `subvolumeRoot`, `attributes()`, `attribute`, `creation()`을 사용할 수 있게 합니다. 탐지는
++       소문자로 바꾼 `path.volume().volumeType`으로 하며, 실패한 탐지(읽을 수 없는 볼륨, 또는
++       WASI)는 그냥 일치하지 않습니다. `Btrfs`는 `CreationTimed`이자 `Attributed`입니다.
+
+% 2 1 0 0e050e6fb70ca059026c9d5a8d20c70c
+
+% 3 1 0 0329e2d02ed62cb70c0d68353985f9ee
+
+% 4 1 0 1380ef01f20036550581a11c2766a0f8
+
+% 5 1 0 1bb6ca59a631629c175e55e7b4bcceb3
+
+% 6 1 0 11f7aed04e941b5b1825ccde9e32f1cb
+
+% 7 1 0 1e6f3471d6bdeef90b726b7a78162b3f
+
+% 0 1 0 0dd43eb501ae29a51137f6f590cdea19
+
+% 0 1 0 13e9657dcec56fb11cc571028181b027
+
+% 0 1 0 062325ba0c97fa2f058eac07f67719bc
+
+% 0 1 0 0e5f47e238cd79d81c285c5c8bd5a545
+
+% 0 1 0 16249109449a58ec05e8033ed91b0d84
+
+% 1 1 0 19649243316daddb1322bf5ec181329a
+
+% 0 1 0 0611151568774f16195c76f840634105
+
+% 0 1 0 0899c1b5dc38a2b0175c09ad4c2dcd3a
+
+% 0 1 0 1fbd652a8f4ca1e913c401979f72b4e2
+
+% 0 1 0 1fb055cd2aef62e81f62a68ec31df1b6
+
+@ 0 3 0 01bf7b9eb808adb1144686603fb93071
++   entry .unapply   btrfs에 저장된 경로와 일치하며, 그 타입을 `Path on plane over Btrfs`로 지정함
++       `FilesystemBackend on plane`이 필요합니다. Scala 추출자가 그래야 하듯 `Option`을
++       반환합니다.
++   entry .Subvolume   btrfs 서브볼륨. 그 루트 디렉터리로 명명됨
+
+% 1 1 0 0a5649114fb839f5112113348e77a782
+
+@ 0 6 0 048237337b85c35101a25b02d88d1926
++         `subvolume()`이 반환하는 것입니다. Btrfs는 한 파일 시스템을 독립적으로 스냅숏할 수 있는
++         하위 트리들로 나누므로, 항목의 서브볼륨은 그것이 저장된 위치의 일부입니다. 서브볼륨의
++         숫자 ID, UUID, 세대는 담지 않습니다. btrfs는 이것들을 어떤 백엔드도 호출할 수 없는
++         `ioctl`을 통해서만 노출하는 반면, 루트는 `stat`만으로 복원할 수 있기 때문입니다.
++     entry #root   `Path on plane over Btrfs`로서의 서브볼륨 루트 디렉터리
+
+@ 0 1 0 137c3f7a43d9cf940ad3bb1659890f7d
++ entry .Ext4   ext4 저장소 파일 시스템: 경로를 ext4에 저장된 것으로 타입을 지정하는 추출자
+
+% 1 1 0 134e0607bdb17c25146cee11a88463c9
+
+@ 0 5 0 1a785a6230a61f8317209698f6777b8d
++       `case Ext4(path) =>`는 `path`를 `Path on plane over Ext4`로 바인딩하며, 이는
++       `Attributed`이지만(따라서 `attribute`와 `attributes()`가 적용됨) `CreationTimed`는
++       아닙니다. 탐지는 `path.volume().volumeType`으로 하며, `FilesystemBackend on plane`이
++       필요합니다. 축에 대해서는 `Btrfs`를 보십시오.
++   entry .unapply   ext4에 저장된 경로와 일치하며, 그 타입을 `Path on plane over Ext4`로 지정함
+
+@ 0 1 0 180ae5e5ae84217406e069ed27775ba8
++ entry .Apfs   APFS 저장소 파일 시스템: 경로를 APFS에 저장된 것으로 타입을 지정하는 추출자
+
+% 1 1 0 13d7584978256a301eda21427b8b6480
+
+@ 0 4 0 0da60e4aa48caaa61beb3f12f3593c2a
++       `case Apfs(path) =>`는 `path`를 `Path on plane over Apfs`로 바인딩하며, 이는
++       `CreationTimed`이자 `Attributed`입니다. macOS는 생성 시각을 기록하고 확장 속성을
++       지원합니다. `FilesystemBackend on plane`이 필요합니다. 축에 대해서는 `Btrfs`를 보십시오.
++   entry .unapply   APFS에 저장된 경로와 일치하며, 그 타입을 `Path on plane over Apfs`로 지정함
+
+@ 0 1 0 007312b2689ac8ac022268fb8f473608
++ entry .Ntfs   NTFS 저장소 파일 시스템: 경로를 NTFS에 저장된 것으로 타입을 지정하는 추출자
+
+% 1 1 0 1f98d20c2394246e0591e4e7f0e81c8a
+
+@ 0 4 0 117ce2a58ef0651d0993613cab07db12
++       `case Ntfs(path) =>`는 `path`를 `Path on plane over Ntfs`로 바인딩하며, 이는
++       `CreationTimed`이자 `Attributed`입니다. `Windows`에서, 그리고 마운트된 NTFS 볼륨에 대해
++       `Linux`에서 의미가 있습니다. `FilesystemBackend on plane`이 필요합니다. 축에 대해서는
++       `Btrfs`를 보십시오.
++   entry .unapply   NTFS에 저장된 경로와 일치하며, 그 타입을 `Path on plane over Ntfs`로 지정함
+
+@ 0 1 0 0b492fbdb3ebfb5f169fe12a67873ba5
++ entry .FilesystemAttribute   항목의 대략적인 권한 플래그에 대한 타입 있는 뷰. `()`로 읽고 `=`로 설정함
+
+% 1 1 0 1bbc23d2e170cbce13fdfbf9befe9ca3
+
+@ 0 5 0 12a84cad3b3708c519a5be2f9c68797a
++       `path.readable`, `path.writable`, `path.executable`은 각각 이것들 중 하나를 반환합니다.
++       경로 위의 작은 객체로, `apply()`는 (현재 사용자의 관점에서, 전체 함수로) 플래그를 읽고
++       `update`는 플래그를 설정하므로, 구문은 `path.readable()`과 `path.readable = false`입니다.
++       설정할 때 플랫폼이 거부하면 `PermissionDenied`와 함께(WASI에서는 `Unsupported`와 함께)
++       `Io.Error`를 발생시킵니다.
+
+% 0 1 0 1dbca219a062250d144a59315bb25e99
+
+% 0 1 0 07255d82193924800ab330ff672a3a07
+
+% 0 1 0 18e5f1cbe12106d1018aaf3733d5baa7
+
+@ 0 9 0 0c1bcc821540908a1dc191584533d6c8
++   entry .Readable   임의의 플랫폼에 있는 경로의 읽기 플래그
++     entry #apply   현재 사용자가 항목을 읽을 수 있는지 여부
++     entry #update   읽기 플래그를 설정하며, 거부되면 `Io.Error`를 발생시킴
++   entry .Writable   임의의 플랫폼에 있는 경로의 쓰기 플래그
++     entry #apply   현재 사용자가 항목에 쓸 수 있는지 여부
++     entry #update   쓰기 플래그를 설정하며, 거부되면 `Io.Error`를 발생시킴
++   entry .Executable   POSIX 플랫폼에 있는 경로의 실행 플래그
++     entry #apply   현재 사용자가 항목을 실행할 수 있는지 여부
++     entry #update   실행 플래그를 설정하며, 거부되면 `Io.Error`를 발생시킴
+
+@ 0 1 0 159c064bb61409c20b559355f90bf27d
++ entry .Handle   열린 파일의 끝점들. `open[File]` 또는 `create[File]` 블록의 스코프 동안 유지됨
+
+% 1 1 0 15e74c2d2c5a05891d19bf3e009cf920
+
+@ 0 7 0 145f62830a2ea7251d22de97be2d269c
++       `Handle`은 `open[File]` 블록이 가지는 케이퍼빌리티로, 체인으로 된 내용 전체(`#reader`,
++       `#writer`)와 백엔드가 자체 버퍼에서 제공하는 스트리밍 형식(`#source`, `#intake`)입니다.
++       배타적 케이퍼빌리티이므로 저장하거나, 반환하거나, 캡처할 수 없으며, 블록이 끝나면 파일이
++       닫힙니다. 이것으로 할 수 있는 일은 타입에 드러납니다. 모드의 `Grant`가 타입을 세분화하므로
++       `Read`만으로 연 핸들에 대한 `handle.write(…)`는 컴파일되지 않으며, 컴패니언의
++       `Streamable`, `Writable`, `Sink` given은 각각 필요한 접근 권한으로 한정됩니다.
+
+% 2 1 0 1e3978037becc2d60c017d85d1e0f311
+
+% 3 1 0 0d044541abe10d151c4c098e0d14cb20
+
+% 4 1 0 0c5e8b5598d70dc90f6a1c8886df8ebd
+
+% 5 1 0 02367bf4592c5b6207d0e6d400246595
+
+% 6 1 0 1ff4ec29844803d50f979d1b1d39922e
+
+% 7 1 0 0bbe8ad0589d1f301ee6fec41f762dbd
+
+% 9 1 0 17749f07b94e29040da0ed2a2b75d3ad
+
+% 0 1 0 1edce88f0f3dbd0012e0a79640790477
+
+% 0 1 0 0753a465d7b48c5f0858390920db01c9
+
+% 0 1 0 1d31938daa9d208d00483716221d1a4f
+
+% 0 1 0 0c819834acfc3a3c0b18952c37b8373a
+
+% 1 1 0 0be97d2b71e17bc21950f4a88c9f203b
+
+@ 0 6 0 1181a76db7143243022c8f4749184e86
++       파일이 중간에 끊은 읽기나 쓰기는 `Truncation.Error`를 발생시키며, 이 전술은 핸들을 만들
++       때가 아니라 호출 시점에 받습니다. `path.read`와 `path.write`는 이를 `Reason.Physical`과
++       함께 `Io.Error`로 바꿉니다. `#read`와 `#write`는 타입클래스 given일 뿐 아니라 확장
++       메서드이기도 합니다. 스코프가 정해진 케이퍼빌리티의 세분화된 타입에 대해 타입클래스를
++       소환하면 캡처 검사에서 실패할 수 있기 때문이며, 확장 메서드는 대신 소스 타입이나 결과
++       타입에서 타입클래스를 해석합니다.
+
+% 1 1 0 0710ed12144e7bf4003d57992644aa71
+
+% 1 1 0 0231a8a987a8b4af0ec98fed26a8fb21
+
+% 0 1 0 0dc17d52738f073e05f959b167f7c46b
+
+@ 0 20 0 14d7edb8c7e204550f0b47379a5c856d
++   entry .whole   통째 청크 끝점만으로 된 핸들. 이 프로세스의 파일이 아닌 소스를 위한 것
++       `Handle.whole(reader, writer)`는 내용 전체를 내놓는 함수와 그것을 받는 함수로 핸들을
++       만들며, 스트리밍 형식은 이로부터 유도됩니다. 데몬으로 전달된 클라이언트의 디스크립터에
++       대해 `Fdtable.Descriptor`가 제공하는 것이 이것입니다.
++   entry .streamable   `Read`를 허용하는 핸들은 `Streamable by Data`이므로 `read[T]`와 `stream`이 동작함
++       소환될 때의 `Tactic[Truncation.Error]`를 유지합니다.
++   entry .writable   `Write`를 허용하는 핸들은 `Writable by Data`이므로 스트림을 기록할 수 있음
++       소환될 때의 `Emit[Truncation.Error]`를 유지합니다.
++   entry .sink   `Write`를 허용하는 핸들은 `Sink by Data over Credit`임
++   entry .stream   `handle.stream`: `Read`를 허용하는 핸들에서, 내용 전체를 `Chain[Data]`로
++   entry .read   `handle.read[T]`: `Read`를 허용하는 핸들에서, `T`로 디코딩한 내용
++       `Tactic[Truncation.Error]` 아래에서 임의의 `Chain[Data] is Readable to T`(`Data`,
++       `Text`, 또는 형식의 리더)를 통해 디코딩합니다.
++   entry .write   `handle.write(source)`: `Write`를 허용하는 핸들에서, `Streamable by Data`인 모든 것을 기록함
++       `Chain[Data]`, `Text`, `Data` 또는 스트림이며, `Emit[Truncation.Error]` 아래에서 핸들의
++       인테이크로 흘려 넣습니다.
++   entry #reader   `Chain[Data]`로서의 내용 전체
++   entry #writer   `Chain[Data]`를 내용으로 기록함
++   entry #source   백엔드의 버퍼에서 제공되는, `Stream[Data] over Credit`로서의 내용
++   entry #intake   파일에 기록하는 `Intake[Data] over Credit`
+
+@ 0 1 0 182f9d88853f325203728681ed571937
++ entry .FileOpenable   `path.open[File](mode, flags*)` 뒤의 `Openable` 인스턴스
+
+% 1 1 0 1bb57a992f733a060ba06e81bd25c2e9
+
+@ 0 9 0 068ee15e4623bf2b12f94fbdd11b8cf9
++       `Platform.openable`이 모든 플랫폼 경로에 대해 인스턴스화하는 이름 있는 클래스로, 백엔드,
++       `Tactic[Io.Error]`, `Umask`, `Every[Fdtable]`이 필요합니다. 모드의 원자들은 `OpenFlag`
++       (`Read`, `Write`)가 되고, 블록은 모드의 접근 권한으로 세분화된 `Handle`을 받습니다.
++       `Exclusive`는 `OpenFlag.Exclusive`로 변환되지 않습니다(POSIX `O_EXCL`은 배타적 *생성*을
++       관장함). 대신 열기를 `AccessRegister`에 등록하여 파일 열기가 디렉터리 스코프와 같은
++       프로세스 내부 중재에 참여하게 하고, 프로세스 간의 경우를 위해 백엔드가 OS 권고 잠금을
++       걸도록 `OpenFlag.Lock`을 추가합니다. `Shared`는 `OpenFlag.LockShared`로 같은 일을 합니다.
++       충돌하는 열기는 `OpenFlag.Await`가 대기를 요청하지 않는 한 `Busy`와 함께 `Io.Error`를
++       발생시킵니다.
+
+% 2 1 0 0bde7bd27a07b207179378c306d8a386
+
+% 3 1 0 0b62f24ed214003512424c87be9c2e69
+
+% 4 1 0 1292348fc56ee6ee0817434fd8a1f965
+
+% 5 1 0 169a4f5255220b4f08d8ce8b77ace859
+
+% 6 1 0 1c440c43242e47d616e8d299d93b02fe
+
+% 7 1 0 1ebacc127efb49d91e21da417616fb66
+
+% 9 1 0 11a9c6009532c372193baa2bb2c2877a
+
+% 0 1 0 0c19d5f0844195ee15d7f2cd0bfba716
+
+% 1 1 0 1a9d710990b2e80108d3f5836102c996
+
+% 2 1 0 01b6d1de4ba810c20703deabd4df2b68
+
+@ 0 2 0 08cda79599e272631c817b7d7ec42ef9
++       스코프의 `Fdtable`이 관리하는 경로(예를 들어 `/dev/fd/3`)는 파일 시스템, 레지스터, 백엔드를
++       참조하기 전에 테이블을 통해 열립니다.
+
+% 1 1 0 017c16ed0b0b7027053054ba9db62487
+
+% 0 1 0 0a4bdff3d3ea0f4219cb9498ec60b34b
+
+% 0 1 0 0387525ffb7246e30f9d95d203c60a72
+
+@ 0 1 0 0e9e5f2865ba0c941c8450f037e82f57
++   entry #open   모드가 요청하는 레지스터와 잠금 아래에서, 모드의 플래그로 파일을 엶
+
+@ 0 1 0 028295d36b169e51006208fd1be8b9ae
++ entry .OpenFlag   파일 내용을 열 때의 플랫폼 중립적 옵션
+
+% 1 1 0 01710ec154ccb4be0d1487f2942d34b1
+
+@ 0 3 0 1552e4e97001c3d81e8b273ac74e1095
++       `Read`와 `Write`는 `open` 호출의 `Mode`가, `Append`는 `Eof(path)`를 여는 것이 기여하며,
++       나머지는 모드 뒤에 넘길 수 있습니다: `path.open[File](Write,
++       OpenFlag.Create, OpenFlag.Truncate)`. 모두 `FilesystemBackend`가 해석합니다.
+
+% 2 1 0 1c1111712cbf52dc1b9217a5d4fe0c93
+
+@ 0 9 0 0b05e6ec838b88e109cab073cf4927aa
++       column  플래그
++       column  효과
++       row  `Create`  파일이 없으면 스코프의 `Umask` 아래에서 생성함. 이 플래그가 없으면 없는 파일을 열 때 `Nonexistent`가 발생함
++       row  `Exclusive`  `Create`와 함께 쓰면 파일이 존재할 때 `AlreadyExists`로 실패함(`O_EXCL`)
++       row  `Truncate`  열 때 파일을 비움
++       row  `Sync`, `Dsync`  데이터와 메타데이터, 또는 데이터만의 동기 쓰기
++       row  `NoFollow`  심볼릭 링크를 거쳐 여는 것을 거부함
++       row  `Lock`, `LockShared`  열려 있는 동안 배타적 또는 공유 OS 권고 잠금을 유지함
++       row  `Await`  곧바로 `Busy`로 실패하지 않고, 잠금과 프로세스 내부 등록을 얻을 수 있을 때까지 대기함
+
+% 1 1 0 18a8caaa5ba4e0f41b514fe33f4bd2ea
+
+@ 0 3 0 0abf1b708544b58a1c2a1a94423b21c5
++       `FileOpenable`은 모드가 `Exclusive`나 `Shared`를 허용하면 `Lock`이나 `LockShared`를
++       추가합니다. 잠글 수 없는 백엔드(WASI)는 조용히 잠그지 않는 대신 열기를 `Unsupported`로
++       거부합니다.
+
+@ 0 1 0 101f12d4468bed3b075481e7683e8827
++       JVM `FileChannel`에서는 `Read`와 `Append`를 함께 쓸 수 없습니다.
+
+% 1 1 0 0bbad929aa5291350621c8bb76b2945a
+
+@ 0 1 0 10b5247e249292761f9cfc1015ac1125
++ entry .Shared   공유 잠금 모드: `path.open[File](Read & Shared)`
+
+% 1 1 0 1687a2ee6c46934616f9875af43d39bd
+
+@ 0 7 0 1c36fe133fa72b2205c1cb27fa476cc9
++       aperture의 `Read`, `Write`, `Exclusive` 곁의 세 번째 `Mode`로, 파일 시스템의 관심사이므로
++       여기에 정의됩니다. 한 파일에 대한 `Shared` 열기는 공유 OS 권고 잠금을 통해 프로세스 간에도
++       얼마든지 공존할 수 있지만, `Shared` 열기는 어느 방향으로든 `Exclusive` 열기와 충돌합니다.
++       배타적 열기는 공유 보유자들을 기다리거나(`OpenFlag.Await`와 함께) 곧바로 `Busy`로
++       실패합니다. `Read`는 의도적으로 이것을 함의하지 않습니다. 공유 잠금이라도 걸면 모든 일반
++       읽기가 배타적 잠금자와 경쟁하게 되기 때문입니다.
+
+% 2 1 0 183637bb156f49fb009b7d5728052a56
+
+% 3 1 0 0a2155f201d659971ec9d9f19928bfa0
+
+% 4 1 0 0afcee213f34230e1460fcd8addf4c3f
+
+% 5 1 0 16354a1e8a2eb035187ae1d3474c3577
+
+% 6 1 0 014e5a63c5fb39770f581b4ae83871c0
+
+% 7 1 0 0192ab4c59c0c0ab1dae94be0074bd0d
+
+% 9 1 0 06a6d72fe5da29911f2234cb7b59f784
+
+% 0 1 0 1529a953ca6eae98072df4a6846df980
+
+% 1 1 0 06560e6ffdde8bc4079734b6c6ad78c6
+
+% 2 1 0 1edbbf3dca40be38064896da0716a57b
+
+@ 0 1 0 00248271986c800d1e892856313953da
++   entry .Grant   핸들의 타입을 위한, `Shared` 모드가 부여하는 접근 권한
+
+@ 0 1 0 1a39aaedeff3a5240d55ee1995ddd75e
++ entry .Creation   `path.create[Directory]`, `create[File]`, `create[Fifo]` 뒤의 `Creatable` 인스턴스들
+
+% 1 1 0 173dfadb951c048710d4c580580227d5
+
+@ 0 7 0 0f6be9a35c3049cb174a8545df576076
++       `path.create[Directory]()`와 `path.create[File]()`은 빈 항목을 인스턴스화합니다. 블록
++       형식(`path.create[Directory](): dir ?=> …`, `path.create[File](): handle ?=>
++       …`)은 새로 태어난 항목을 작성하며, 디렉터리에는 새 플레인의 `Directory.Handle`을, 파일에는
++       쓰기용 `Handle`을 주고, 스코프를 빠져나가는 예외가 아무것도 남기지 않음을 보장합니다. 둘
++       다 스코프의 `Umask`와 주어진 `CreateFlag`를 참조합니다. `Parents`가 없으면 없는 부모는
++       `Nonexistent`이고, `Replace`가 없으면 기존 항목은 `AlreadyExists`입니다. 각각
++       `Io.Event.Create`를 기록합니다.
+
+% 2 1 0 133692678ed0e6df1a4f12906c027a9a
+
+% 3 1 0 09015c039e058fbb168dcc8da23e10d5
+
+% 4 1 0 025b8ae652f18b870de2f0d96296dba0
+
+% 5 1 0 1ad3aa882ec4b352098ddb1bb35f8d8e
+
+% 6 1 0 1c9f0af233c38e8703306c1c4d4bba52
+
+% 7 1 0 053167e31dc1f5c116f6a4e056479b66
+
+% 0 1 0 14052444c88833000f4e2eea4087423b
+
+% 0 1 0 1fbdf93b4a250a1406daabca75a3dbd7
+
+% 1 1 0 19845151e4a2cc640854ad322f22bf30
+
+% 0 1 0 0aea98f9edd41a630ed80c17fe6f1319
+
+% 0 1 0 1d3f9e874ebfc5bb0bd6e769ede3abdb
+
+% 1 1 0 16cf1d88cf8b279c136bb6db6a69674e
+
+@ 0 3 0 0a52b8ee30150a1d10cd9b4208fe0501
++       인스턴스는 `Platform.fileCreatable`, `directoryCreatable`, `fifoCreatable`이
++       인스턴스화하므로 임포트가 필요하지 않습니다. 이 객체에 직접 접근하는 것은 `.wipe`를 쓸
++       때뿐입니다.
+
+% 0 1 0 1801bbb8ab726c9d13e303ff7bf7468d
+
+% 1 1 0 0098d2dcec48932d0b22dd1011988376
+
+% 1 1 0 04fdef44567522ff1fadc54fc3a4d6ad
+
+% 2 1 0 117eb7bcd5cf6a0512578238ed0b41c8
+
+@ 0 6 0 1d281b82ec4216041045f60aef4ac4d6
++   entry .wipe   `Creation.wipe(path)`: 항목과, 재귀적으로 그 아래의 모든 것을 삭제함
++       실패한 생성 스코프와 `CreateFlag.Replace`가 수행하는 재귀 삭제로, 다른 스코프 정리
++       작업이 공유할 수 있도록 공개되어 있습니다. `DeleteRecursively` 정책을 받지 않으며(재귀가
++       목적이므로) `Io.Error`를 발생시킵니다. 정책이 관장하는 경로 연산은 `wipe()`입니다.
++   entry .DirectoryCreatable   디렉터리를 만들거나, 새 플레인 핸들 위의 스코프 안에서 디렉터리를 작성함
+
+% 1 1 0 12630d0c67d29a6f0a6f5cf3cb8849d2
+
+@ 0 8 0 1a76cf487a9221ff0c0f246f6da8f93f
++         `create[Directory]`를 위한 인스턴스입니다. 접근 권한은 `Read & Write`이고, 결과는
++         `Directory.Handle { type Under = filesystem }`입니다. 새로 태어난 디렉터리는 호출자가
++         고른 보이는 이름을 가지므로, `Scratch` 스코프와 달리 다른 열린 디렉터리처럼
++         `AccessRegister`에 참여하며, 충돌하는 열기는 `Busy`를 발생시킵니다. 블록을 빠져나가는
++         throwable은 전파되기 전에 디렉터리를 지웁니다.
++     entry #make   `Parents`, `Replace`, `Umask`를 따르며 디렉터리를 만듦
++     entry #create   디렉터리를 만들고 그 위의 핸들과 함께 블록을 실행하며, 실패하면 지움
++   entry .FileCreatable   빈 파일을 만들거나, 임시 형제 파일에 작성한 뒤 성공하면 제자리로 옮김
+
+% 1 1 0 01ffda05a5244ce7125f8fbd82eaf4c5
+
+@ 0 10 0 178eea849952b85f08a26599fef4cd63
++         `create[File]`을 위한 인스턴스입니다. 스코프 형식은 내용을 임시 형제 파일(대상의 이름
++         앞에 `.`을, 뒤에 `part` 접미사를 붙인 것)에 쓰고, 블록이 완료되면 그것을 대상 위로
++         원자적으로 옮깁니다. 생성은 아직 아무것도 경로를 붙잡을 수 없으므로 원자적 대체를 공짜로
++         할 수 있는 유일한 순간입니다. 블록을 빠져나가는 throwable은 형제 파일을 삭제하므로, 대상은
++         결코 반쯤 쓰인 채로 존재하지 않습니다. `Replace`가 없으면 기존 대상은 어떤 쓰기보다도
++         먼저 `AlreadyExists`가 됩니다.
++     entry #make   `Parents`, `Replace`, `Umask`를 따르며 빈 파일을 만듦
++     entry #create   블록의 쓰기를 형제 파일에 준비하고, 성공하면 대상 위로 옮김
++   entry .FifoCreatable   이름 있는 파이프를 만듦. 스코프 형식은 거부됨
+
+% 1 1 0 0ccfca7bc56fd47017f09a3512f49ce4
+
+@ 0 5 0 115987bb9b24fcb41f3d39eb18906055
++         `create[Fifo]`를 위한 인스턴스입니다. `#make`만 무언가를 합니다. `#create`는
++         `Unsupported`와 함께 `Io.Error`를 발생시킵니다. FIFO의 어느 쪽 끝을 열든 상대가 나타날
++         때까지 블록되므로, 스코프가 정해진 핸들을 결코 안전하게 제공할 수 없기 때문입니다.
++     entry #make   `Parents`, `Replace`, `Umask`를 따르며 FIFO를 만듦
++     entry #create   `Unsupported`와 함께 `Io.Error`를 발생시킴
+
+@ 0 1 0 123a1a2440aea5511261114f81669731
++ entry .Scratch   일시적인 작업 디렉터리와 파일을 위한 형식. 새로 만들고 스코프가 끝나면 제거함
+
+% 1 1 0 07fe71959313d5e51bef54d141079872
+
+@ 0 6 0 14bcd28627440be512f9e60634ecf2e7
++       `parent.open[Scratch](Read & Write)`는 `parent` 아래에 고유한 이름의 새 디렉터리를 만들고,
++       블록에 그 위의 `Directory.Handle`을 제공하며, 블록이 어떻게 끝나든 끝나면 그 디렉터리와
++       그 안에서 만든 모든 것을 삭제합니다. 디렉터리의 수명이 *곧* 스코프이며, 새 플레인 장치가
++       그 안으로 이어지는 어떤 경로도 스코프 밖에서 살아남지 않음을 보장하므로, 삭제는 항상
++       안전합니다. 핸들의 `stem`은 디렉터리의 실제 경로로, 그것을 알려 주어야 하는 드문 도구를
++       위한 것입니다.
+
+@ 0 6 0 0380c6b480ffabfd043f9b854134c009
++       `parent.open[Scratch.File](Read & Write)`은 파일 형식입니다. `parent` 아래의 고유한 이름의
++       새 파일이며, 그 핸들은 자신의 `path`도 아는 `Handle`(`Scratch.Located`)로, 파일이 어디
++       있는지 알려 주어야 하는 도구(일회용 인덱스, 픽스처)를 위한 것입니다. 둘 다 백엔드와
++       `Tactic[Io.Error]`가 필요하며, 파일 형식은 스코프의 `Umask`와 `OpenFlag`들도 받습니다.
++       부모는 디렉터리여야 합니다(아니면 `IsNotDirectory`).
+
+% 2 1 0 0f391cdd38db358601d31491741d1dad
+
+% 3 1 0 14d3c95d2e55f98d0f0cc4c6da7acac7
+
+% 4 1 0 0ab3beaa2582b3c6050a7e9d108495bf
+
+% 5 1 0 0718cad37018097d07b51ba6ce6cd8a0
+
+% 6 1 0 051c69bc084e031714b666023e590258
+
+% 7 1 0 16941d35f3d6e6701925eaec8f85f826
+
+% 0 1 0 0cbcef15874d7ac1103b3bdb1de26794
+
+% 0 1 0 17ff28022ca9782f16f7102f2c9cb5d3
+
+% 0 1 0 0181b2909c67b4680951f732d6bdbe64
+
+% 0 1 0 008288aea101b5e805af53c4992df28a
+
+% 0 1 0 19b39529e32c3bba11f4f4fd6773c5b1
+
+% 0 1 0 1cf58ea4d1d5060102c7b51c42312f44
+
+% 0 1 0 09adef45986c308c1af4080027c10ab6
+
+% 1 1 0 110691fd24ac007f1028e4f6bf965cab
+
+@ 0 2 0 0488faf225c76f350997958fb80b9a81
++       임시 디렉터리에는 `AccessRegister` 중재가 필요하지 않습니다. 다른 어떤 스코프도 그 새
++       이름을 가리킬 수 없기 때문입니다.
+
+% 1 1 0 07db5d5c83758c6c0b99ad0689575622
+
+% 1 1 0 1f2fb196bd2a11ce0db0d5cbd1c765e4
+
+@ 0 1 0 013e862af9fe666b19871fcb44fb884a
++   entry .ScratchOpenable   `path.open[Scratch](mode)` 뒤의 `Openable` 인스턴스
+
+% 1 1 0 000870c042611afd17415c401854c7f2
+
+@ 0 9 0 0ecad14c99bafa940c1fcb7184622ef1
++         `.openable`이 모든 플랫폼 경로에 대해 인스턴스화하는 이름 있는 클래스입니다. 결과는
++         프로세스 자신의 마스크로 만든 새 디렉터리 위의
++         `Directory.Handle { type Under = filesystem }`입니다.
++     entry #open   경로 아래에 고유한 이름의 디렉터리를 만들고, 블록을 실행한 뒤, 디렉터리를 지움
++   entry .openable   모든 플랫폼 경로에 대한 `path.open[Scratch](mode)`. 백엔드와 `Tactic[Io.Error]`가 필요함
++   entry .File   임시 파일을 위한 형식: `parent.open[Scratch.File](mode, flags*)`
++       핸들은 `Handle & Scratch.Located[filesystem]`이므로, 블록 동안 `file.path`는 파일의 실제
++       경로이며, 블록이 끝나면 파일이 삭제됩니다.
++   entry .Located   자신이 다루는 파일의 경로를 아는 핸들
+
+% 1 1 0 18e11714933ddde21db4d5a946fc3499
+
+@ 0 4 0 1c31b12d745c659d07239a4574523e41
++         임시 파일의 핸들에 섞여 들어가므로, 일반적인 `Handle` 끝점과 함께 `file.path`를 쓸 수
++         있습니다.
++     entry #path   임시 파일의 실제 경로
++   entry .ScratchFileOpenable   `path.open[Scratch.File](mode, flags*)` 뒤의 `Openable` 인스턴스
+
+% 1 1 0 02d2a33094686e7e0c6e04949f7d501f
+
+@ 0 5 0 03f8267876012f4f07b76dbc5d15d089
++         `.fileOpenable`이 인스턴스화하는 이름 있는 클래스입니다. 스코프의 `Umask` 아래에서
++         `OpenFlag.Create`와 모드의 플래그로 파일을 만들고, 블록이 끝나면 삭제합니다.
++     entry #open   경로 아래에 고유한 이름의 파일을 만들고, 그 핸들과 함께 블록을 실행한 뒤, 파일을 삭제함
++   entry .fileOpenable   모든 플랫폼 경로에 대한 `path.open[Scratch.File](…)`. 백엔드, 전술, `Umask`가 필요함
+
+@ 0 1 0 0a0d05b5743b3a3c014300c66746dd90
++ entry .Slice   파일의 바이트 범위. 윈도 뷰로 열리며 선택적으로 범위가 잠김
+
+% 1 1 0 135f5c3a47c0d793109758a32eac84a8
+
+@ 0 10 0 03def996e47155ba07233283ed14dac2
++       `Slice(path, offset, extent)`는 `open`의 대상입니다. `Slice(path, 0L,
++       1024L).open[File](Read & Write & Exclusive): window ?=> …`는 파일을 열고 블록에
++       `[offset, offset + extent)`에 한정된 `Slice.Window`를 넘깁니다. 윈도의 `size`는 윈도의
++       크기이고, 읽기는 그 시작을 기준으로 하며 윈도 안으로 제한되고, 쓰기는 `pwrite`처럼
++       들어가는 만큼 저장하고 그 개수를 반환하므로, 쓰기가 범위 밖으로 벗어날 수 없습니다.
++       `Exclusive`나 `Shared` 모드는 정확히 그 범위에 대해 OS 권고 잠금을 걸고 범위를
++       `AccessRegister`에 등록하며, 그곳에서 범위는 겹치는 범위와만 충돌합니다. 파일 전체 열기는
++       모든 범위와 겹칩니다. 잠금 모드 없이 연 슬라이스는 그저 윈도 뷰이며, 잠금이 없는
++       백엔드(WASI)도 이를 지원합니다.
+
+% 2 1 0 19d7ba48d6d5a9a605e48f252f884cbf
+
+% 3 1 0 0f1ad45c5dc5d5a81fc97945701a0f99
+
+% 4 1 0 1dda45b65647d802187697983d32ea5d
+
+% 5 1 0 1d43fc97492cc6c90050d796bbd860af
+
+% 6 1 0 0bc508f5dba03f3508d62da27086e208
+
+% 7 1 0 11c98456bdf0beec0db61c19b5b98d95
+
+% 0 1 0 1a573db94cbe239d10ea6d8f4189858c
+
+% 0 1 0 0e4f6101bdd82ee01323c41bdb08e121
+
+% 0 1 0 0a4b82314722f12a0cd2bc2fb59f96b6
+
+% 0 1 0 138d38a845fb063e1bfbbcb167289cd1
+
+% 1 1 0 0dcbd440ff23396d1542b929f6645eaf
+
+@ 0 1 0 1ee9d30350c95c8a17a717b881d9cfcd
++       `read`와 `write` 확장 메서드는 `Ram`의 것처럼 모드의 접근 권한으로 제한됩니다.
+
+% 1 1 0 1941ded0111a902a0f04625b5fd7e027
+
+% 1 1 0 048896f7ada500fd01deccace37feb9a
+
+% 1 1 0 1adcdf43eabfb41705b20e7b8b35980a
+
+@ 0 1 0 1ec9114a53f177b11dfc4e3b40293ecc
++   entry .Window   열린 슬라이스의 핸들: 범위로 윈도가 정해진 위치 지정 뷰
+
+% 1 1 0 085ab5a5d7ce5fbb0f1a4879c87d5c53
+
+@ 0 12 0 03e3853ecf2bce780c3d7044cd46c103
++         `#size`는 파일에 맞춰 제한된 윈도의 범위입니다. `#readFrom`과 `#writeTo`는 이미 윈도가
++         적용된 연산 메서드로, 접근 권한으로 제한된 `.read`와 `.write` 확장 메서드가 이를
++         호출합니다.
++     entry #size   윈도에서 사용할 수 있는 바이트, `min(extent, fileSize - offset)`
++     entry #readFrom   윈도 안의 오프셋에서 최대 `length` 바이트를 윈도 안으로 제한하여 읽음
++     entry #writeTo   윈도 안의 오프셋에 `data` 중 들어가는 만큼 저장함. 기록된 바이트 수를 반환함
++   entry .read   `window.read(offset, length)`: `Read`를 허용하는 윈도에서의 위치 지정 읽기
++   entry .write   `window.write(offset, data)`: `Write`를 허용하는 윈도에서, 저장한 개수를 반환하는 위치 지정 쓰기
++       윈도의 범위로 제한되므로, 경계 근처에 저장하는 호출자는 데이터를 조용히 잃는 대신 잘림을
++       관찰합니다. 끝 또는 그 너머에 쓰면 아무것도 저장하지 않고 `0`을 반환합니다.
++   entry .SliceOpenable   `slice.open[File](mode, flags*)` 뒤의 `Openable` 인스턴스
+
+% 1 1 0 0e681909ead9a23a0478a5730fa3816f
+
+@ 0 9 0 1938f811d237f3201ce8daf9b5f751d7
++         `.openable`이 인스턴스화하는 이름 있는 클래스입니다. 모드를 `OpenFlag`로 변환하고,
++         레지스터에서 범위를 획득하며(또는 `OpenFlag.Await`와 함께 대기하며), 백엔드에 윈도
++         뷰를 요청하고, 블록에 넘기는 윈도에 접근 권한을 섞어 넣습니다. 충돌하면 `Busy`와 함께
++         `Io.Error`를 발생시킵니다.
++     entry #open   모드가 요청하는 레지스터와 잠금 아래에서 슬라이스를 열고 블록을 실행함
++   entry .openable   임의의 플레인에 있는 슬라이스에 대한 `slice.open[File](…)`. 백엔드와 `Tactic[Io.Error]`가 필요함
++   entry #path   슬라이스가 속한 파일
++   entry #offset   윈도가 시작하는 위치. 파일 시작부터의 바이트로
++   entry #extent   바이트 단위 윈도 길이
+
+@ 0 1 0 1d858edef0bbd11208c7af1dd201348e
++ entry .Subtree   모든 `Directory.Handle`의 새 플레인에 공통인 상한, 그리고 그 경로에 대한 연산들
+
+% 1 1 0 1f5230697ead15631053bb6b8aa03feb
+
+@ 0 9 0 05f248a9c1d6d3ad1b27de78ba15210c
++       열린 디렉터리의 핸들은 모두 `Subtree`의 새로운 하위 타입인 `Plane`을 가집니다.
++       `plane <: Subtree`에 대해 제네릭하게 정의된 serpentine given이 모든 핸들 플레인 위 경로의
++       이름 규칙을 제공하므로, `dir / "name"`은 코드가 컴파일될 때 이름을 검증합니다. `.`과
++       `..`은 허용되지 않으므로, 열린 디렉터리에서 벗어나는 것은 검사되는 것이 아니라 아예 표현할
++       수 없습니다. 의도적으로 하위 트리 플레인에는 `Filesystem` 인스턴스가 없으므로, galilei의
++       절대 경로 연산(`read`, `write`, `delete`, `children`)은 하위 트리 경로에 적용될 수
++       없습니다. 적용되면 경로를 핸들이 아니라 작업 디렉터리를 기준으로 해석할 것이기
++       때문입니다. 여기 있는 하위 트리 연산이 그 대체물이며, 각각 플레인으로 핸들을 선택하고
++       필요한 접근 권한으로 제한됩니다.
+
+% 2 1 0 1e6b12ce114f929317c05b36698f356a
+
+% 3 1 0 1fee9cd520cde32c15db4ded198487b2
+
+% 4 1 0 0353aefff078582d136f7fd1e98f04e2
+
+% 5 1 0 1c1e1e0b4d8bd74a1127592252487bb7
+
+% 6 1 0 11c9b565ee22cda61e33c93a43f21eec
+
+% 7 1 0 12646f4672dbe741112d4880de5bf9fe
+
+% 9 1 0 093c86c6366f82ce18948868693a8d63
+
+% 11 1 0 034a16906c537b1402f987b9b78d4b40
+
+% 0 1 0 0e8722b0a2484f64173781752c9330c3
+
+% 0 1 0 0e374f4c0e6813f41851f5dd2a8bb63f
+
+% 0 1 0 1db8679ae45fb6b01ff9c4fe4b02105b
+
+% 0 1 0 1cfe31829800411618a9f861a0c55401
+
+% 0 1 0 05e1f362f185a90c0c02f7852512d007
+
+% 0 1 0 0cfe29bcc0a0c2a01511fe6a65897cd8
+
+% 1 1 0 0ce807e3142c5175128e04f73e87bf41
+
+@ 0 5 0 13038d6ff736afa303698f9372f1de43
++       이름이 절대 경로 연산의 이름과 다른 것(`read`가 아니라 `contents`, `existent`가 아니라
++       `extant`, `delete`가 아니라 `remove`)은 어휘적으로 임포트된 같은 이름의 확장 메서드가 먼저
++       시도되어 다른 후보로 넘어가지 않고 실패하기 때문입니다. `…Resolved` 도우미는 연산들이
++       투명 인라인이기 때문에만 공개되어 있습니다. 연산을 호출하십시오.
+
+% 1 1 0 1f0754fa9ec60fbd16c60fff9aeccbcd
+
+@ 0 21 0 00ab98b987bb85af016520ffc2a769d1
++   entry .Rules   핸들 플레인 위의 이름이 될 수 있는 것: `/` 없음, `.`, `..`, 빈 이름이 아님
++   entry .nominative   모든 하위 트리 플레인의 경로가 `.Rules`를 따르게 하는 given
++   entry .contents   `path.contents[T]`: 열린 디렉터리 아래의 파일을 `T`로 읽음
++       임의의 `Data is Readable to T`를 통해 읽으며, 핸들이 `Read`를 허용해야 하고 `Io.Error`를
++       발생시킵니다.
++   entry .overwrite   `path.overwrite(content)`: 열린 디렉터리 아래의 파일을 대체하며 기록함
++       `Streamable by Data`인 모든 것을 받으며, 핸들이 `Write`를 허용해야 하고 `Io.Error`를
++       발생시킵니다.
++   entry .extant   `path.extant()`: 열린 디렉터리 아래의 항목이 존재하는지 여부
++       핸들이 `Read`를 허용해야 하며, 전체 함수입니다.
++   entry .entries   `path.entries`: 열린 디렉터리 아래에 있는 디렉터리의 자식들. 핸들의 플레인 위에서
++       `dir.base.entries`는 열린 디렉터리 자체를 나열합니다. `Read`가 필요하며 `Io.Error`를
++       발생시킵니다.
++   entry .remove   `path.remove()`: 열린 디렉터리 아래의 항목이 파일이거나 빈 디렉터리이면 삭제함
++       `Write`가 필요하며 `Io.Error`를 발생시킵니다. 여기서는 `deleteOnlyEmpty` 정책이
++       고정되므로, 비어 있지 않은 디렉터리는 `DirectoryNotEmpty`입니다.
++   entry .readResolved   `.contents` 뒤의 실제 경로 읽기
++   entry .writeResolved   `.overwrite` 뒤의 실제 경로 쓰기
++   entry .existsResolved   `.extant` 뒤의 실제 경로 존재 검사
++   entry .entriesResolved   `.entries` 뒤의 실제 경로 목록
++   entry .removeResolved   `.remove` 뒤의 실제 경로 삭제
+
+@ 0 1 0 1e89d4bbc3d90ff41177597762dcfe82
++ entry .AccessRegister   열린 스코프의 프로세스 전역 레지스터. 충돌하는 `Exclusive` 열기를 거부함
+
+% 1 1 0 13d7a435b075ab801cd14b9c6c2b290d
+
+@ 0 9 0 17f8d63c8ae7ccd1004b30d24ca475e3
++       모든 `open[Directory]`, `create[Directory]` 스코프와 잠금을 거는 모든 `open[File]` 또는
++       `Slice` 열기는 그 기간 동안 자신의 (심볼릭 링크가 해석된) 실제 경로와 모드 원자들을 여기에
++       등록합니다. 충돌은 하위 트리 겹침으로(디렉터리와 그 아래의 모든 것은 겹치고, 두 형제는
++       겹치지 않음), 슬라이스의 경우 바이트 범위로 감지됩니다. 겹치는 `Read`, `Write`, `Shared`
++       열기는 얼마든지 공존할 수 있지만, `Exclusive` 열기는 어느 방향으로든 겹치는 하위 트리나
++       범위의 다른 모든 열기와 충돌합니다. 독립적으로 연 두 핸들이 겹치는 트리를 가리킨다는 것을
++       어떤 타입 시스템도 볼 수 없으므로, 이것은 런타임에 `open` 호출에서 검사되며, 그곳에서
++       충돌은 `Busy`와 함께 `Io.Error`가 되거나, `OpenFlag.Await`와 함께라면 대기가 됩니다.
+
+@ 0 4 0 15eabe748e604d2e0f125f9351db75ab
++       레지스터는 한 프로세스 안의 스코프들 사이만 중재합니다. `Exclusive`와 `Shared` 파일 열기에
++       대해 거는 OS 권고 잠금이 다른 프로세스를 다룹니다. `soundness` 우산 패키지로 익스포트되지
++       않습니다. `open` 형식들이 이것을 사용하며, 프로그램이 직접 호출할 이유는 없습니다.
+
+% 1 1 0 0808c0f194dbabd9169cafdf7b82db9b
+
+% 1 1 0 0ca8c9efaf7f64da1385d232aedf90e8
+
+@ 0 4 0 1554e04cca0b40c614429b02f0cf1917
++   entry .acquire   실제 경로와 모드 원자(그리고 바이트 범위)를 등록하거나, 충돌하면 `false`를 반환함
++   entry .acquireAwait   `.acquire`처럼 등록하되, 충돌하는 등록이 남지 않을 때까지 대기함
++       대기자는 `.release`가 깨우며, 공정성은 모니터에 달려 있습니다.
++   entry .release   `.acquire`로 만든 등록 하나를 제거하고, 대기자를 깨움
+
+@ 0 1 0 1a343a339f8dd63414ffb54e95e5ce48
++ entry .Umask   POSIX `umask(2)`가 정의하는 파일 생성 마스크. 스코프에 있는 동안 생성되는 모든 항목에 적용됨
+
+% 1 1 0 146bd12e452fb4e014c4e7bc4b453d35
+
+@ 0 10 0 15291b4520a1bdd90a0b320f89131d89
++       마스크가 적용되는 동안 생성되는 모든 파일과 디렉터리에서 빼는 권한 비트입니다.
++       `Umask(0x3f)`(8진수 `077`)는 소유자만 읽고 쓸 수 있는 항목을 만듭니다. 일반 프로세스에서는
++       운영 체제가 프로세스 자신의 마스크를 그냥 적용하며, 기본 given인 `Umask.process`는 정확히
++       그것을 요청합니다. 각자 고유한 마스크를 가진 여러 호출을 처리하는 데몬은 프로세스의
++       마스크에 의존할 수 없으므로, 마스크는 컨텍스트 값으로 galilei에 전달됩니다. 스코프의
++       `Umask`는 모든 `create[…]`, `Create`가 있는 `open[File]`, `Scratch.File`,
++       `CreateFlag.Parents` 디렉터리에 적용되며, 항목이 요청보다 더 관대한 권한으로 존재하는 일이
++       없도록 생성 시에 요청됩니다. `Umask.Provider`(데몬의 서비스 핸들)는 선언 없이도 호출의
++       마스크를 소환할 수 있게 합니다.
+
+% 2 1 0 1b8274b17c566e771163466a3ae7498b
+
+% 3 1 0 16b7699042c79fd70c4d951f4b6a24c9
+
+% 4 1 0 079eda7c723893e90f59ee6c95d6a300
+
+% 5 1 0 02605914a7b9a4d4058018a6355afe2a
+
+% 6 1 0 1ccd28cdec8232c00e1300fa48fd8360
+
+% 7 1 0 01b4181198dd4fa603e437dae133719d
+
+% 0 1 0 1274e6020264fd350e553d3726db9596
+
+% 2 1 0 0fac70b5cae8c6280b47ce7e50803e4f
+
+% 0 1 0 0b3fddc1e4689ae21a1d925b8cb35111
+
+% 0 1 0 0b12c6608451c325112e7228ff34e215
+
+% 0 1 0 0c23e24b416564eb0f010da7b4f5c29e
+
+% 0 1 0 17026f7769a131121e48f7abde8d05c5
+
+% 1 1 0 0b36797b71af824012652d94e4405554
+
+@ 0 3 0 052e93234e50fc88177faacbc45e3a87
++       `Umask`는 불투명 `Int`이며, `umask`가 출력하는 8진수 형태(`022`, `077`)로 표시되고
++       인코딩되고 디코딩됩니다. `Umask.process`는 빈 텍스트로 렌더링됩니다. POSIX 권한
++       비트가 없는 파일 시스템(Windows)에서는 이 요청이 무시됩니다.
+
+% 1 1 0 10f8e51a698db89415538c1c4d6857d9
+
+@ 0 1 0 1433332cf013a9ec0c2597e7be225296
++   entry .Provider   호출의 마스크를 알고 있어 이를 `Umask`로 소환할 수 있게 하는 것
+
+% 1 1 0 1c17dc4a2e658eda07eaa112de17d967
+
+@ 0 22 0 061b7cf675137cda0f0980caa1570934
++         데몬의 서비스 핸들이 이를 구현합니다. `.provided`는 스코프에 있는 임의의
++         `Provider`를 `Umask` given으로 바꾸며, 프로바이더에 마스크가 없으면 `.process`로
++         대체합니다.
++     entry #umask   호출의 마스크, 프로세스의 마스크를 쓰려면 `Unset`
++   entry .process   프로세스 자신의 마스크, 그것이 무엇이든 운영 체제가 적용함
++       선언된 것이 없을 때의 기본 `Umask`입니다. 그 `mode(bits)`는 `Unset`이므로 백엔드는
++       어떤 권한 비트도 요청하지 않고, OS는 언제나처럼 프로세스 마스크를 적용합니다.
++   entry .fileBits   `0o666`: 마스크를 적용하기 전에 파일이나 FIFO를 만들 때 쓰는 관례적인 비트
++   entry .directoryBits   `0o777`: 마스크를 적용하기 전에 디렉터리를 만들 때 쓰는 관례적인 비트
++   entry .apply   `Umask(bits)`: 그 비트들을 막는 마스크 (하위 아홉 비트로 마스킹됨)
++       Scala에는 8진수 리터럴이 없으므로 `Umask(0x3f)`는 `077`이고 `Umask(0x12)`는
++       `022`입니다. `.parse`는 8진수 형태를 읽습니다.
++   entry .parse   `Umask.parse(text)`: `umask`가 출력하는 8진수 형태에서 얻은 마스크, 파싱할 수 없으면 `Unset`
++   entry .provided   스코프에 있는 임의의 `Umask.Provider`의 `Umask`, 없으면 `.process`
++       상속된 기본값보다 우선하므로, 프로바이더가 있으면 그것이 이기고 없으면 아무것도
++       달라지지 않습니다.
++   entry .showable   마스크를 8진수로 렌더링함: `022`
++   entry .encodable   마스크를 8진수 텍스트로 인코딩함
++   entry .decodable   8진수 텍스트에서 마스크를 디코딩하며, 실패하면 `.process`로 대체함
++   entry .octal   `umask.octal`: 세 자리 8진수 렌더링, `.process`이면 빈 텍스트
++   entry .bits   `umask.bits`: 막힌 비트들을 `Int`로
++   entry .mode   `umask.mode(bits)`: 생성할 때 요청할 권한 비트, 프로세스 마스크이면 `Unset`
++       `bits & ~umask`, 즉 마스크를 적용한 `Umask.fileBits` 또는 `Umask.directoryBits`로,
++       백엔드가 생성할 때 설정합니다.
+
+@ 0 1 0 11641cbd7dd481ca000be78e6b5d0ecc
++ entry .Fdtable   경로가 가리키는 프로세스의 파일 디스크립터 테이블, 파일 시스템보다 먼저 참조됨
+
+% 1 1 0 17ffb05d5407a80111e73426886f1b91
+
+@ 0 8 0 1508e2e6c3611241070d74ffbd6f505e
++       `/dev/fd/63`, `/dev/stdin`, `/proc/self/fd/3`은 한 프로세스의 디스크립터 테이블의
++       슬롯이며, 다른 프로세스에서 이를 열면 그 프로세스의 같은 번호 슬롯에 닿거나
++       아무것에도 닿지 않습니다. 데몬이 클라이언트를 대신해 실행하는 애플리케이션은 이런
++       경로를 인자로 받고 *클라이언트의* 디스크립터를 열어야 하는데, 여기에는 런처만 닿을
++       수 있습니다. `Fdtable`은 galilei가 보는 클라이언트의 테이블입니다. 모든 `open`,
++       `read`, `write`, `existent()` 전에 참조되어, 자신이 관할하는 경로에 대해서는 올바른
++       대상을 여는 `Descriptor`로 답하고, 그 밖의 경로는 거절하며, 거절된 경로는 언제나처럼
++       파일 시스템으로 갑니다.
+
+@ 0 5 0 0f2c2051f88322ae145156f551546880
++       `Umask`처럼 컨텍스트 값으로 galilei에 전달됩니다. `Fdtable.Provider`(데몬의 서비스
++       핸들)가 호출의 테이블을 소환할 수 있게 하고, 스코프에 아무것도 없으면 빈 `.none`이
++       적용됩니다. 참조하는 지점들은 `Every[Fdtable]`을 받으므로 테이블을 여러 겹으로 쌓을
++       수 있으며, 경로에 대해 먼저 답하는 테이블이 이깁니다. 테스트 더블처럼 자기 테이블을
++       작성하는 프로그램은 인코딩된 경로에서 `Optional[Descriptor]`로 가는 함수를 줍니다:
+
+% 2 1 0 0ae8720e7f1fb24e19f372956b0a4f5c
+
+% 3 1 0 03540b53427de3db17d89004d587d8da
+
+% 4 1 0 1bb185c242e8a8f21553b5938ee5716f
+
+% 5 1 0 12f2908c6bcd18201b85d5f0efed3931
+
+% 6 1 0 1d930968e1c14e25012021d721141059
+
+% 7 1 0 1f035cfec7a8f5e306c3bd8fab92ba2b
+
+% 0 1 0 14788f875f401f641db67234e26a634b
+
+% 0 1 0 1fe483f8e06675a810eeb0466faec146
+
+% 0 1 0 02c7db68ea2a70e511eeb70c12d9b532
+
+% 0 1 0 02c65ca9e39475ec1c0c8d14b9a245ac
+
+% 0 1 0 194e398d0b62ca491c77ab44af3ff928
+
+% 0 1 0 04f46b82ab1d56621ba8734fcd70b3b1
+
+% 0 1 0 16ffb210366aa2b212db33efe3adbf5d
+
+% 1 1 0 1aab07ed9cacd3880e98453d997b7a6a
+
+% 1 1 0 03bf378d0e4e8d650e929e3b4511f984
+
+% 1 1 0 16bd82ae12592e781ebb6636667848c7
+
+@ 0 3 0 18067638819a5d6b1d898057345c3b3d
++   entry .Provider   호출의 디스크립터 테이블을 알고 있어 이를 `Fdtable`로 소환할 수 있게 하는 것
++     entry #fdtable   호출의 테이블, 없으면 `Unset`
++   entry .Descriptor   관할하는 경로가 가리키는 것: 요청한 플래그로 스코프 안에서 열 수 있는 것
+
+% 1 1 0 0c7bd1ffbaf797bd0babc75aba6e8307
+
+@ 0 8 0 0e565ec48cff931d190430d405201f79
++         `open(flags)(lambda)`는 `OpenFlag`가 요청하는 연산(디스크립터가 허용하는 것이어야
++         함)을 위해 디스크립터를 열고, 람다가 반환할 때 닫히는 `Handle`과 함께 람다를
++         실행합니다. 그렇게 열 수 없는 디스크립터(클라이언트가 갖고 있지 않은 것, 또는 읽기만
++         허용하는데 쓰기로 연 것)는 `Fdtable.Refusal`을 던지며, 참조한 지점은 이를 열려던
++         경로의 `Io.Error`로 발생시킵니다.
++     entry #open   플래그에 맞춰 디스크립터를 열고 그 `Handle`과 함께 람다를 실행함
++   entry .Refusal   요청대로 열 수 없는 `Descriptor`가 던짐, 경로의 `Io.Error`가 됨
+
+% 1 1 0 0731d3774ecf850205b811ec9b4ac429
+
+@ 0 10 0 0504b246db2393e80c5f118ae125d25c
++         `Io.Error.Reason`(`Nonexistent`, `PermissionDenied`, …)만 담은 예외입니다. 테이블에는
++         이름 붙일 자기 경로가 없으므로, 테이블을 참조한 지점이 경로와 연산을 제공합니다.
++     entry #reason   디스크립터가 거절한 이유
++   entry .none   어떤 경로에도 답하지 않는 빈 테이블
++   entry .provided   스코프에 있는 임의의 `Fdtable.Provider`의 `Fdtable`, 없으면 `.none`
++       상속된 기본값보다 우선하므로, 프로바이더가 있으면 그것이 이기고 없으면 아무것도
++       달라지지 않습니다.
++   entry .resolve   `Fdtable.resolve(tables, path)`: 스코프의 모든 테이블 가운데 답하는 첫 디스크립터, 있다면
++   entry #descriptor   이 테이블에서 경로가 가리키는 `Descriptor`, 관할하지 않는 경로이면 `Unset`
++       경로는 플랫폼이 부르는 대로의 인코딩된 형태입니다.
+
+@ 0 1 0 18168a39ad65c7030620cbd08605d76c
++ entry .Cas   내용 주소 저장소: 한 루트 아래에서 바이트의 다이제스트마다 블롭 하나
+
+% 1 1 0 1ff61ede9e79ed48168a7cdf8f402333
+
+@ 0 7 0 0f356ef8ffb2eafc1739e5ff748c50d0
++       각 블롭이 자기 바이트의 다이제스트로 이름 붙은 디렉터리는, 블롭을 한 번 쓰고 쓰는
++       동안 검증하며 그 다이제스트를 아는 누구든 찾을 수 있는 저장소입니다. `Cas`가 바로 그
++       저장소로, 해시 알고리즘이 그 타입과 그것이 받는 모든 다이제스트의 타입에 들어 있으며
++       (`Cas in Sha2[256]`에는 BLAKE3 다이제스트를 요청할 수 없음), 저장 방식은 루트의
++       타입에 들어 있습니다: `Cas in Sha2[256] on (Path on Linux)`. 저장소는 `Cas.Storage`
++       인스턴스가 있는 임의의 루트에 대해 `Cas[Sha2[256]](root, suffix)`로 만들며, 백엔드가
++       있는 모든 플랫폼의 디렉터리가 그런 루트입니다.
+
+% 2 1 0 0ef6c28d0c287ba10d00c2dcbbf020ca
+
+% 3 1 0 17308611b4499fc501933686a9ee02cc
+
+% 4 1 0 02bb702e466d970b093bafacc9b204c3
+
+% 5 1 0 01fe524dbf0890471d69938e6299702a
+
+% 6 1 0 0807c28fe59523eb10d83e0ca2636099
+
+% 1 1 0 07b1e46236bb5a5e1e17875d51793924
+
+% 2 1 0 1a977957cbd7a27e0346859a83f62fec
+
+% 0 1 0 1f1e94abd07591921b205eb03ed46627
+
+% 0 1 0 0376688093ec482a06eef258ddb4ce23
+
+% 0 1 0 050a7c33d6c4310f0318319357849cb4
+
+% 0 1 0 0d3e3cacfdc0ef9210ae992d4cee8e1b
+
+% 0 1 0 1913a47a6504238819b1b622e8f9c121
+
+% 0 1 0 055ef86113580df807b609ef87a568fd
+
+% 0 1 0 198724dcc92700df10ee7d0e8c54de20
+
+% 1 1 0 1bc5c72a2eade0060a6579c9be2fc7aa
+
+@ 0 7 0 0ae52ce52582468c0f1b28da13ab8715
++       `store() = data`는 데이터를 자기 다이제스트 아래에 저장하고 그 다이제스트를
++       반환하며, 블롭이 이미 있으면 아무것도 하지 않습니다. `store(digest) = data`는 데이터가
++       정말 그 다이제스트를 갖는지 확인한 뒤 같은 일을 하고, 그렇지 않으면 `Cas.Error`를
++       발생시킵니다. 블롭은 고유한 이름의 형제 파일에 쓰인 뒤 원자적으로 제자리로 옮겨지므로,
++       읽는 쪽은 결코 일부만 쓰인 블롭을 보지 않습니다. 컬렉션으로서 저장소는 그
++       다이제스트들입니다. `size`, `has`, `at`과 순회가 모두 저장소에 대해 동작하며, 읽을
++       수 없는 저장소를 비어 있는 것으로 취급하는 순수한 뷰를 통합니다. `Io.Error`는
++       메서드에서 발생합니다.
+
+% 0 1 0 0ea4e38e126607e01eb7d8d57f6d1932
+
+@ 0 1 0 0e4e26e74980dbb511ab4d068a090979
++   entry .Storage   주어진 타입의 루트에 블롭을 보관하는 방법: 검사, 읽기, 원자적 교체, 나열, 삭제
+
+% 1 1 0 1a6bd70291918f9c0e062afb5904d1ec
+
+@ 0 14 0 126303c2c916e20d14548cef59c81d7b
++         `Cas`가 저장할 때 거치는 타입클래스입니다. `Cas.Storage.path`는 모든 플랫폼의
++         디렉터리를 위한 인스턴스이며, 다른 저장 방식(데이터베이스, 객체 저장소)은 다른
++         인스턴스를 제공하여 같은 인터페이스의 저장소를 얻습니다. `replace`는 읽는 쪽에서
++         보기에 원자적이어야 합니다.
++     entry .path   `Path on <platform>` 디렉터리를 위한 `Storage`, 백엔드가 필요함
++         블롭 이름은 16진수에 접미사를 붙인 것이므로 모든 플레인에서 올바른 형태입니다.
++         블롭은 앞에 `.`이 붙고 UUID와 `part` 접미사가 붙은 이름의 형제 파일에 쓰인 뒤
++         원자적으로 제자리로 옮겨지며, 실패하면 아무것도 남지 않습니다.
++     entry #has   루트 아래에 그 이름의 블롭이 있는지 여부
++     entry #read   블롭의 바이트, `Io.Error`를 발생시킴
++     entry #replace   블롭을 원자적으로 씀, `Io.Error`를 발생시킴
++     entry #names   루트 아래의 모든 이름, `Io.Error`를 발생시킴
++     entry #delete   블롭이 있으면 삭제함, `Io.Error`를 발생시킴
++   entry .Error   데이터의 다이제스트가 주어진 것과 다를 때 `store(digest) = data`가 발생시킴
+
+% 1 1 0 00156812b6684ab81f80bd4d195ef37c
+
+@ 0 29 0 066f52a909925a781461e7776c8c0305
++         메시지는 _the data's digest, `actual`, is not `expected`_이며, 둘 다 소문자
++         16진수입니다. 이 오류가 발생하면 아무것도 쓰이지 않습니다.
++     entry #expected   호출자가 주장한 다이제스트, 16진수로
++     entry #actual   데이터가 실제로 갖는 다이제스트, 16진수로
++   entry .apply   `Cas[Algorithm](root, suffix)`: 블롭 이름이 `<digest><suffix>`인 `root`의 저장소
++       알고리즘의 `Hash`와 그 취약성 허가는 여기서 한 번 검사되므로, 약한 알고리즘 위의
++       저장소에는 그 알고리즘의 다른 모든 사용과 같은 `Permit`이 필요합니다. 루트는
++       `Cas.Storage`가 있는 임의의 값이면 되고, 접미사의 기본값은 빈 문자열입니다.
++   entry .countable   저장소의 `size`는 저장소가 담은 다이제스트의 수
++   entry .traversable   저장소는 다이제스트들로 순회됨
++   entry .inclusive   컬렉션 어휘를 통한 `store.has(digest)`
++   entry .applicable   `store.at(digest)`: `defines(digest)`가 있다고 말한 뒤의 블롭 바이트
++       `at`은 `contains` 다음에만 읽으므로, 거기서 실패한다면 그 사이에 블롭이 사라진
++       것이며, 이 경우 `Unset`을 반환하지 않고 패닉을 일으킵니다.
++   entry #Form   타입으로서의 해시 알고리즘
++   entry #Plane   루트의 타입
++   entry #root   블롭을 보관하는 루트
++   entry #suffix   모든 블롭의 16진수 이름 뒤에 붙는 접미사
++   entry #name   `store.name(digest)`: 블롭의 이름, 소문자 16진수 다음에 접미사
++   entry #digest   `store.digest(data)`: 저장소 알고리즘으로 계산한 데이터의 다이제스트
++   entry #has   `store.has(digest)`: 블롭이 저장되어 있는지 여부
++   entry #missing   `store.missing(digests)`: 다이제스트 중 저장되지 않은 것
++   entry #apply   `store(digest)`: 블롭의 바이트, 저장되어 있지 않으면 `Unset`. `Io.Error`를 발생시킴
++   entry #update   `store() = data`는 데이터 자신의 다이제스트 아래에 저장하고, `store(digest) = data`는 먼저 그것을 확인함
++       첫 번째는 다이제스트를 반환하며 `Tactic[Io.Error]`가 필요하고, 두 번째는
++       `Tactic[Cas.Error]`도 필요합니다. 둘 다 이미 있는 블롭을 다시 쓰지 않습니다.
++   entry #digests   저장된 모든 다이제스트: 접미사가 붙고 나머지가 16진수인 이름들
++       루트 아래의 다른 파일은 무시합니다. `Io.Error`를 발생시킵니다.
++   entry #prune   `store.prune(keep)`: 다이제스트가 집합에 없는 모든 블롭을 삭제하고, 삭제한 개수를 반환함
+
+@ 0 1 0 19bbe140887fcf4d13200248f506d2b0
++ entry .Searchpaths   검색 경로 플레인을 실제 디렉터리의 순서 있는 목록으로 해석하는 장치
+
+% 1 1 0 0062d2f80e9a32141ca0a6bafe28c5fa
+
+@ 0 8 0 1f341a6db99e63b70d77f98af3e811ca
++       많은 파일은 한 위치가 아니라 위치 목록을 따라 찾습니다. 아이콘은 그것을 가진 어느
++       XDG 데이터 디렉터리에서든, 설정 파일은 여러 위치 중 첫 번째에서 찾습니다. ambience의
++       `Searchpath` 플레인(`Xdg.Data`, `Xdg.Config`)은 그런 목록을 탐색 가능한 하나의
++       트리로 보여 주는 것이며, 실제 플랫폼으로의 해석은 컨텍스트 값인
++       `Searchpaths.Stems`를 거칩니다. 이는 시도할 디렉터리들의 순서 있는 목록으로, 맨 앞
++       스템이 쓰기 가능한 스템입니다. 그러면 플레인 위의 상대 경로는 `search()`로 그것을
++       가진 첫 스템으로, `locations()`로 그것을 가진 모든 스템으로, `listing()`으로 병합된
++       디렉터리 목록으로, `destination()`으로 맨 앞 스템 아래의 자리로 해석됩니다.
+
+% 2 1 0 05bb1e1cae0a7ffe1ceadbf513d9c4c7
+
+% 3 1 0 1677f5a893020af11f4d69a494bf2629
+
+% 4 1 0 11e66db7a1a04eea1a0e0487e5e79f4c
+
+% 5 1 0 111452515f10ed501c324226d67a2be1
+
+% 6 1 0 17789f14cfd21aef087f074e770335a4
+
+% 7 1 0 1f78c1e3d000c4a40cb575f4580ed73a
+
+% 0 1 0 12554ec23b43b85205279b5c170ba687
+
+% 0 1 0 0de70e7ada2f85171b902d76485683c4
+
+% 0 1 0 03b213d2f2ceeac303d09c0275c81042
+
+% 0 1 0 142e1ae4fd58ec120e6712a599773c7d
+
+% 0 1 0 1e3fd558a15b71931b6055760b49af6a
+
+% 0 1 0 12933b051cb72df60cc39300a48fac6c
+
+% 0 1 0 14ff65f2c9146c90189fe0cb1c603126
+
+% 0 1 0 05dff1dbde904d3703d5b09e24373d1f
+
+% 0 1 0 0bb68620defba08017d040c9d1e83f00
+
+% 0 1 0 12235134683afd96061210590bf4d24a
+
+% 1 1 0 0f7c91805d6641b4131c022b05140433
+
+@ 0 3 0 18159c9b9dcb7048159bb99b739f5a39
++       `dataSearch()`와 `configSearch()`는 환경으로부터 XDG 데이터 및 설정 검색 경로를 위한
++       `Stems`를 만듭니다. 객체의 보조 함수들은 연산이 transparent inline이기 때문에만
++       공개되어 있으므로, 연산을 호출하십시오.
+
+% 0 1 0 0b3404a5cfadb2a50a0bd05c8d620a4c
+
+% 0 1 0 17cfb7247bdd77100dbc2bf0c9019796
+
+@ 0 1 0 00d7d355eff5e5ea006a8fb3b87f2b72
++   entry .Stems   검색 경로 플레인이 해석되는 실제 디렉터리들, 순서대로
+
+% 1 1 0 199c87ccedfcb6c50bc0cae9dcfe537f
+
+@ 0 11 0 118df5e0350e82d90400056baadc1566
++         `Searchpaths.Stems on Xdg.Data onto Linux`: `#Plane`은 가상 플레인, `#Target`은 그
++         아래의 플랫폼, `#stems`는 우선순위 순서의 디렉터리들로 적어도 하나입니다. XDG Base
++         Directory 명세가 애플리케이션에 사용자별 기본 디렉터리에만 쓰도록 지시하는 것처럼,
++         맨 앞의 것이 쓰기가 향하는 곳입니다.
++     entry #Plane   검색 경로 플레인, 예: `Xdg.Data`
++     entry #Target   스템들이 있는 플랫폼, 예: `Linux`
++     entry #stems   시도할 디렉터리들, 우선순위 순서이며 비어 있지 않음
++   entry .resolve   `Searchpaths.resolve(stem, path)`: 스템 아래에 경로의 이름들을 덧붙인 것
++   entry .locateResolved   경로가 존재하는 첫 스템, 없으면 `Unset`
++   entry .locationsResolved   경로가 존재하는 모든 스템, 우선순위 순서
++   entry .entryNames   모든 스템에 걸쳐 병합하고 중복을 제거한 자식 이름들, 앞선 스템이 먼저
+
+@ 0 5 0 0a5263e90104d11d089de05d371b1e77
++ entry .search   `path.search()`: 경로가 존재하는 검색 경로의 첫 실제 디렉터리, 없으면 `Unset`
++     `Path on <plane <: Searchpath>`에 대한 확장으로, 플레인에 대한 `Searchpaths.Stems`와
++     그 대상에 대한 `FilesystemBackend`가 필요합니다. XDG 명세에 따라 처음 일치한 것이
++     이기며, 결과는 `Path on stems.Target`입니다. zephyrine이 우산 패키지에서 내보내는
++     `locate` 대신 `search`라는 이름을 씁니다.
+
+@ 0 3 0 02bb07ddac4d4ab5113f327c4e4078b9
++ entry .locations   `path.locations()`: 경로가 존재하는 검색 경로의 모든 실제 경로, 우선순위 순서
++     `Path on <plane <: Searchpath>`에 대한 확장으로, 설정 파일의 모든 사본을 읽어
++     단계적으로 병합하는 소비자를 위한 것입니다.
+
+@ 0 4 0 17aa1e83022da5e30a5b866db58667db
++ entry .listing   `path.listing()`: 모든 스템에 걸쳐 병합한 검색 경로 디렉터리의 목록
++     `Path on <plane <: Searchpath>`에 대한 확장으로, 대상의 `Explorable`과
++     `Tactic[Io.Error]`가 필요합니다. 자식은 이름으로 중복이 제거되어 앞선 스템이 뒤의
++     스템을 가리며, 검색 경로 플레인 위에서 반환되므로 가상 트리를 탐색할 수 있습니다.
+
+@ 0 4 0 0f89585387175a8c1bbb9b7753f6ab54
++ entry .destination   `path.destination()`: XDG 명세가 쓰기를 지시하는 맨 앞 스템 아래에서의 경로의 자리
++     `Path on <plane <: Searchpath>`에 대한 확장입니다. 전체 함수이며, 디스크에서는 아무것도
++     검사하지 않습니다. 빠진 중간 디렉터리를 만드는 일은 호출자의 몫으로, 쓰기 자체에
++     `filesystemOptions.createNonexistentParents`를 적용하여 합니다.
+
+@ 0 5 0 17e5a499e5bcc370164c1e8ce1865945
++ entry .searchpathCompliant   `Linux` 방식의 상대 경로나 리터럴 경로를 검색 경로 플레인 위에서 재해석할 수 있게 함
++     `(% / "icons" / "app.png").on[Xdg.Data]`의 타입 검사를 통과시키는 `Compliant` given으로,
++     `Linux` 규칙에서 올바른 이름은 모든 `Searchpath` 플레인에서 올바릅니다. 어느 주체의
++     컴패니언도 이를 담을 수 없으므로 라이브러리 이름으로 한정한 최상위 given입니다. 인라인이며,
++     우산 패키지의 내보내기가 스코프에 있으면 `soundness.*` 외의 임포트가 필요 없습니다.
+
+@ 0 5 0 03d6cb4f353e036d08c581bdc35640f2
++ entry .dataSearch   `Xdg.dataSearch()`: `Searchpaths.Stems on Xdg.Data onto Linux`로서의 XDG 데이터 검색 경로
++     `Xdg` 객체에 대한 확장으로, `Environment`와 `System`이 필요합니다. 스템은
++     `XDG_DATA_HOME`(또는 그 기본값) 다음에 `XDG_DATA_DIRS`의 각 항목이 명세의 우선순위
++     순서로 오며, 생성할 때 한 번 읽습니다. 파싱할 수 없는 디렉터리 집합은 명세의
++     기본값으로 대체됩니다.
+
+% 2 1 0 16b68530a916763617edfb9a2e976082
+
+% 3 1 0 0441c64e668de17e0459768644c2589f
+
+% 4 1 0 1819b46f34aadfa9113392fe66774df8
+
+% 5 1 0 016fca507717066d125a616e8e5e4e95
+
+% 0 1 0 1fc8caa31dddf31c0d4ed3cae383aa63
+
+% 0 1 0 1411f34d13fb367d1e0236b786102c0b
+
+% 0 1 0 127a57eab7ef682d0fe56853b185edb6
+
+% 1 1 0 072c2b805d867ca41807649f1501b0a1
+
+@ 0 2 0 1dc01522fc26c1b61d04b83817b02611
++ entry .configSearch   `Xdg.configSearch()`: `Searchpaths.Stems on Xdg.Config onto Linux`로서의 XDG 설정 검색 경로
++     `dataSearch()`와 같으며, `XDG_CONFIG_HOME` 다음에 `XDG_CONFIG_DIRS`를 씁니다.
+
+@ 0 1 0 19d625158e16330d1c78a6b26b97ee7a
++ entry .Ram   메모리 매핑을 통해 파일의 바이트에 임의 접근하는 형식: `path.open[Ram](mode)`
+
+% 1 1 0 0177d40bdd7e62881fd8acad3cde1c2d
+
+@ 0 8 0 0ada8248b50d87a6111f6eb5b28ffc63
++       `galilei.jvm`에 있습니다. 핸들은 `ram(offset, length)`로 위치 지정 읽기를 제공하고,
++       `Write` 접근 권한이 선택되었으면 `ram(offset) = data`로 위치 지정 쓰기를,
++       `ram.grow(size)`로 확장을 제공합니다. 둘 다 `MappedByteBuffer`를 거치므로 OS가 필요할
++       때 데이터를 페이지 단위로 들이고 내보냅니다. `Exclusive` 모드는 추가로 스코프 동안
++       OS 파일 잠금을 획득하므로 다른 프로세스에 대해서도 배타성이 유지됩니다. 매핑은
++       `Int`로 주소를 지정하므로 2 GiB를 넘는 파일은 `Unsupported`와 함께 `Io.Error`를
++       발생시킵니다. 읽기에 대해서는 플랫폼 중립적이고 크기 제한이 없는 `path.expanse`가
++       대안입니다. 쓰기는 스코프가 끝날 때 플러시됩니다.
+
+% 2 1 0 17550b1b155003510f796b20f0b800f4
+
+% 3 1 0 028a652642d0283e005648a5a174906a
+
+% 4 1 0 116a929682a0f4bd1d283d48afff88f4
+
+% 5 1 0 16af59620f7d864d0f937d329b8a4f2c
+
+% 6 1 0 06e52e47d69841b613fd7d6cc0859deb
+
+% 7 1 0 01914ab6229a1d0e0d2bce8632c15f44
+
+% 0 1 0 0008f1ce75f9399a0ed90c0baa3a039b
+
+% 0 1 0 12d14e9868583f4c1a2959370273385e
+
+% 0 1 0 1ac0d88ebedb38bb00a794e0df566f2e
+
+% 0 1 0 055d4b63ba3bb6fa14d1a13132ee8d4f
+
+% 0 1 0 00cc012415489fcb0c045c5233762561
+
+% 0 1 0 1bfedab170b1e51a06a1e54d56b4d8f8
+
+% 0 1 0 09249efcdf863e5213e277feee8ae6fd
+
+% 0 1 0 11860e5a2070c733053ee0681f5ce8cc
+
+% 0 1 0 1ec1216c1278b07901daa9ffef95dcbf
+
+% 1 1 0 144ccafa1e29407910c0e271754035d8
+
+@ 0 3 0 11fdfe4e6bbfb56b0dc522a3db8795bf
++       `path.create[Ram](RamFlag.Size(n))`은 정확히 그 크기의 새 파일을 만들어 스코프 동안
++       읽기-쓰기로 매핑하고, 스코프가 실패하면 제거합니다. 빈 매핑은 쓸모가 없으므로 크기는
++       필수입니다.
+
+% 1 1 0 174f21c89d0f748500aa3c8be36995a4
+
+% 0 1 0 1075b64e06e600a80ecfe0dfa36f9169
+
+@ 0 1 0 03acbc20fee2b5ad1b622249f5cba33f
++   entry .RamHandle   매핑된 파일에 대한 핸들: 위치 지정 읽기, 쓰기, 확장, `Expanse` 뷰
+
+% 1 1 0 05c76ad81f8a37381e7f9a59b988209c
+
+@ 0 14 0 027a7a261cdb2d831f8a03e4799853ff
++         배타적 케이퍼빌리티입니다. 접근 권한으로 제한되는 연산은 확장 `.apply`,
++         `.update`, `.grow`이며, `#readFrom`, `#writeTo`, `#growTo`는 제한이 없는 연산
++         형태입니다.
++     entry #size   매핑된 크기, 바이트 단위
++     entry #readFrom   오프셋에서 `length` 바이트를 읽음
++     entry #writeTo   현재 크기 안에서 오프셋에 데이터를 씀
++     entry #growTo   파일을 확장하고 더 큰 크기로 다시 매핑함, 더 작은 크기는 아무 일도 하지 않음
++         새 크기는 `Int`에 맞아야 합니다.
++     entry #flush   매핑의 변경을 파일에 강제로 반영함
++     entry #expanse   zephyrine의 `Expanse`를 대상으로 작성된 소비자를 위한 공유 위치 지정 뷰
++   entry .apply   `ram(offset, length)`: `Read`를 허용하는 핸들에서의 위치 지정 읽기
++   entry .update   `ram(offset) = data`: `Write`를 허용하는 핸들에서의 위치 지정 쓰기
++   entry .grow   `ram.grow(size)`: 옛 끝을 넘는 쓰기의 주소를 지정할 수 있도록 매핑을 확장함, `Write`를 허용하는 핸들에서
++   entry .RamOpenable   `path.open[Ram](mode)`를 뒷받침하는 `Openable` 인스턴스
+
+% 1 1 0 0fe4451ba2c8f7b5069004aa1fe60170
+
+@ 0 6 0 0608a039af664f1708eec052b9e83d01
++         `.openable`이 인스턴스화하는 이름 있는 클래스입니다. `Exclusive` 모드는 쓰기 가능한
++         채널(OS 배타적 잠금에 필요함)과 스코프 동안 유지되는 잠금을 뜻하며, 충돌하면
++         `Busy`와 함께 `Io.Error`가 발생합니다.
++     entry #open   스코프 동안 파일을 매핑하고 `RamHandle`과 함께 블록을 실행함
++   entry .openable   임의의 플랫폼 경로에 대한 `path.open[Ram](…)`, `Tactic[Io.Error]`가 필요함
++   entry .RamCreatable   `path.create[Ram](RamFlag.Size(n), flags*)`를 뒷받침하는 `Creatable` 인스턴스
+
+% 1 1 0 0aa25b74ffe268200600d97b4c13e26e
+
+@ 0 6 0 057369680ebed7321c0f913399c64bcd
++         이름 붙은 파일을 만들고, 그 크기로 확장하고, 스코프 동안 읽기-쓰기로 매핑하며,
++         스코프가 실패하면 삭제합니다. `CreateFlag.Parents`와 `CreateFlag.Replace`를
++         따릅니다. `Size`가 없거나, 양수가 아니거나, `Int.MaxValue`를 넘으면
++         `Unsupported`이고, `Replace` 없이 기존 파일이 있으면 `AlreadyExists`입니다.
++     entry #create   파일을 만들고 크기를 정하고 매핑한 뒤 `RamHandle`과 함께 블록을 실행함
++   entry .creatable   임의의 플랫폼 경로에 대한 `path.create[Ram](…)`, 백엔드와 `Tactic[Io.Error]`가 필요함
+
+@ 0 1 0 12adcbffbcf0b4d516bd8d4b7c2f4959
++ entry .RamFlag   `create[Ram]`의 플래그: 매핑할 파일의 크기인 `Size(bytes)`, 필수
+
+% 1 1 0 19203f4f5cbb77c21125c7b2e2d4c3a7
+
+@ 0 4 0 16cc65721595515d03f443959066b290
++       매핑된 파일을 만들려면 크기를 미리 알아야 하므로, `RamFlag.Size(n)`이 다른
++       `CreateFlag`와 함께 플래그 가운데 있어야 합니다. `galilei.jvm`에 있습니다.
++   entry .Size   `RamFlag.Size(bytes)`: 만들고 매핑할 파일의 크기
++     entry #bytes   바이트 단위의 크기
+
+@ 0 1 0 12ae2280490539c1016b3b8c0dd08d1f
++ entry .Device   POSIX 파일 시스템에 `mknod`로 블록 또는 문자 장치 노드를 만듦
+
+% 1 1 0 0e54beda72d3e8211798071fa72801f3
+
+@ 0 4 0 135a8d0b60548ab10e509e8f2a4c8b59
++       `galilei.jvm`에 있습니다. `Device.create(path, Device.Kind.Block, major, minor)`는
++       스코프에 있는 `CreateNonexistentParents`와 `OverwritePreexisting` 정책을 참조하여
++       `mknod` 명령을 실행하며, 명령이 실패하면 `PermissionDenied`와 함께 `Io.Error`를
++       발생시킵니다. 장치 노드를 만들려면 보통 root 권한이 필요합니다.
+
+% 2 1 0 0b7b9b168185dc4415e5c696a4f2c90c
+
+% 3 1 0 0693b6a9e8c88916072ec0391b8e6b57
+
+% 4 1 0 00364daca4b3b98d1c6d15cfbfe308d8
+
+% 5 1 0 03eae9326f92218a0751a424a1134717
+
+% 6 1 0 0b18e38bba1a120209927f8244cf8d1c
+
+% 0 1 0 045e18a59784ef971d75c27066a4a63f
+
+% 0 1 0 13aeba78036930c805185a12877d23d6
+
+% 0 1 0 1d48f299bf65425f02655e6afc60eb71
+
+% 1 1 0 087fe192f3143da40fd1e7785c552ab3
+
+% 0 1 0 14be69f83b1231551e7f4b283971243a
+
+% 0 1 0 18d58a7e9d368da407a4063be0c2783a
+
+% 1 1 0 0f17eb24b4e2b8c704ec680d756cc53b
+
+@ 0 3 0 1a8e8f0737374e2d1004fee25d9db1c9
++   entry .Kind   `Block` 또는 `Char`: 만들 장치 노드의 종류
++     entry #flag   `mknod` 타입 플래그: `b` 또는 `c`
++   entry .create   주어진 종류와 주 번호, 부 번호로 경로에 장치 노드를 만듦
+
+@ 0 1 0 0cf17da69e839f311e1d4fcff42e3de8
++ entry .SocketCreation   JVM에서 `path.create[Sock]()`를 뒷받침하는 `Creatable` 인스턴스
+
+% 1 1 0 09e3cbd8a321ff1c16c7d8445c3b25d9
+
+% 2 1 0 01bc1e4a848c2f52100aa62591e142fe
+
+@ 0 8 0 1b1048e17e23f9b80074e094d475a7e0
++       `socketCreatable`의 거처로, 여기서 내보내집니다. 인스턴스에는 그 이름으로
++       접근하십시오. Unix 도메인 소켓을 바인딩하는 일은 본질적으로 스코프가 있습니다. 블록
++       형태는 살아 있는, 바인딩된 `Sock`을 제공하고 스코프가 끝나면 그 채널을 닫으며(소켓
++       파일은 남고, 스코프를 빠져나가는 예외는 이를 제거함), 블록이 없는 형태는 바인딩한 뒤
++       즉시 닫아 소켓 파일만 남깁니다.
++   entry .SocketCreatable   블록의 스코프 동안 POSIX 경로에 Unix 도메인 소켓을 바인딩함
++     entry #create   `ServerSocketChannel`을 경로에 바인딩하고 `Sock`과 함께 블록을 실행함
++   entry .socket   백엔드와 `Tactic[Io.Error]`가 있는 임의의 POSIX 플랫폼 경로에 대한 given
+
+@ 0 6 0 1c4af14df13a9d340d93625efa0950ba
++ entry .socketCreatable   `path.create[Sock]()`: 블록의 스코프 동안 POSIX 경로에 Unix 도메인 소켓을 바인딩함
++     `galilei.jvm`에 있는 `Sock` 형식의 `Creatable` given으로, 백엔드와
++     `Tactic[Io.Error]`가 필요합니다. 블록은 바인딩된 `ServerSocketChannel`을 담은
++     `Sock`을 받으며, 이는 블록이 끝날 때 닫힙니다. `CreateFlag.Parents`와
++     `CreateFlag.Replace`를 따릅니다. 예외가 스코프를 빠져나가지 않았다면 소켓 파일은 그
++     뒤에도 남습니다.
+
+% 2 1 0 10b31e893d4584820edfd5994bc260e7
+
+% 3 1 0 11e242e9b01545ea161d510996c0dec6
+
+% 4 1 0 0108f8d063244dff0c7b51876e0ce1ca
+
+% 5 1 0 0b1bfe103e4feb650291364d73207026
+
+% 6 1 0 1c9a04c6a2c4e2f41d0d2acd570ccb0c
+
+% 7 1 0 009d7c2bfaf82bd807074f6dc1885291
+
+% 0 1 0 16af877f790c5edf1779f0e78b069018
+
+% 0 1 0 169e030b215da973105baa59d436e0e7
+
+% 0 1 0 0041f765f0e276ae1d60a52e77926b99
+
+% 1 1 0 183c7b0df92c930f0a7a23d55a52c9e4
+
+@ 0 5 0 04a06f921a7ec17e016913eceb8605fb
++ entry .javaPath   `path.javaPath`: 플랫폼 경로에 대한 `java.nio.file.Path`, 이를 받는 Java API를 위한 것
++     `galilei.jvm`에 있는 임의의 `Path on <plane: Filesystem>`에 대한 확장으로, 의도적으로
++     `soundness` 우산 패키지로 내보내지 *않습니다*. 타입 있는 API에서 벗어나는 탈출구이므로,
++     `galilei.javaPath`로(또는 `import galilei.javaPath`를 통해) 접근하게 하여 그 사용이
++     의도적이도록 합니다.
+
+% 2 1 0 0c976b96b236e78e0dbd0ec4ae5fccf5
+
+% 3 1 0 14321b2504879cec0f7b447615eaf1c3
+
+% 0 1 0 05adf28557c472101625b9f684beff7c
+
+% 0 1 0 1e3e5983ea73ff180f1763ca2f81f50f
+
+% 0 1 0 00e70c1e3d9f79210cea0cc7742a7074
+
+% 1 1 0 05d9d3b1e2900adf0e552895fff93206
+
+@ 0 2 0 01b8163724b009240a787270cb339100
++ entry .javaFile   `path.javaFile`: 플랫폼 경로에 대한 `java.io.File`
++     더 오래된 API를 위한 `javaPath`와 같습니다. `galilei.jvm`에 있으며 우산 패키지로
++     내보내지지 않습니다.

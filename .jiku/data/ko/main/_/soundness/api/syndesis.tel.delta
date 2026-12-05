@@ -1,0 +1,45 @@
+jiku 2 language
+
+@ 0 7 0 179c73aa4c75ee580953a5360c572b82
++         `advertise`, `browse`, `resolve` 뒤에 있는 이음매입니다. 각 대여는 시작을 호출하고,
++         `finally`에서 짝이 맞는 중지를 호출합니다. 각 시작은 백엔드가 백그라운드 작업을 실행할
++         `Monitor^`(그래서 모니터를 취소하면 작업이 끝납니다), `Probate.Shared`,
++         `Tactic[Discovery.Error]`, 그리고 대여의 `Activity`가 전달될 `Loggable`을 받습니다.
++         백엔드는 자기 케이퍼빌리티를 갖지 않으므로 대여가 중첩될 수 있습니다. 광고 안에서 탐색할
++         수 있는 것입니다. 제공되는 구현은 `Mdns.Responder`이며, given
++         `discoveryBackends.mdnsSockets`가 스코프에 있는 `Socket.Backend` 위에 이것을
++         만듭니다.
+
+@ 0 5 0 00ac9d045603938e06d755f343a294f7
++       `Discovery.Service`에 대한 확장입니다. 인스턴스를 프로브하고, 차지하고(다른 호스트가
++       이름을 가지고 있거나 이 응답기가 이미 그 이름을 광고하고 있으면 `Elsinore (2)`로 이름을
++       바꿉니다), 알립니다. 인스턴스는 블록 동안 광고된 채로 있으며, 블록이 정상적으로든 예외로든
++       끝나거나 `Monitor`가 취소되면 작별 메시지를 보냅니다. 블록은 `Discovery.Advertisement`를
++       받으며, 실제로 차지한 이름은 여기에서 읽습니다.
+
+@ 0 8 0 170c32c8b6629c5b057916e86f86611f
++       entry #join   호스트 이름과 주소를 가진 멤버를 추가함, `Transport & Transport.Inlet`으로
++     entry #host   주소 레코드가 게시하는 이 호스트의 이름
++     entry #addresses   A와 AAAA 레코드가 싣는 이 호스트의 주소
++     entry #send   그룹에 메시지를 멀티캐스트함, `Socket.Error`를 발생시킴
++     entry #reply   주소와 포트로 유니캐스트 응답을 보냄, `Socket.Error`를 발생시킴
++     entry #inlets   수신할 인렛, 가입한 소켓마다 하나
++     entry #close   전송 계층을 닫음, 대기 중인 수신을 실패하게 함
++   entry .Cache   링크에서 들은 레코드, 이름, 타입, 데이터별로, TTL을 지킴
+
+@ 0 6 0 07b84c8cf0feb98318a3f32333ea557d
++         `Mdns.Responder(open)`은 `Mdns.Transport`를 여는 함수를 받습니다. 전송 계층은 첫
++         대여에서 열리고 마지막 대여가 끝날 때 닫히며, 그 수신 루프와 캐시 청소기는 대여가
++         제공하는 `Monitor` 아래에서 작업으로 실행되므로, 그 모니터를 취소하면 이들도 끝납니다.
++         `Discovery.Backend`이므로 `advertise`, `browse`, `resolve`가 호출하는 대상입니다.
++         `discoveryBackends.mdnsSockets`는 소켓 위의 응답기이고, `Mdns.Transport.Bus` 위의
++         응답기로 프로그램을 테스트합니다.
+
+@ 0 8 0 10271a009ad444f81163e15acd3ca9a4
++         RFC 6762 가운데 다음을 수행합니다. 250 ms 간격으로 세 번 프로브하며, 충돌하면 이름을
++         바꾸고 동시 프로브 사이에서 동점을 판정합니다. 1초 간격으로 두 번 알립니다. 확정된 이름을
++         방어하고, 나중의 응답이 그 이름과 충돌하면 다시 프로브합니다(프로브에 응답이 오면 이름을
++         바꿉니다). 질의에 응답하며, 알려진 응답 억제, 공유 레코드에 대한 20–120 ms의 무작위 지연,
++         같은 시점에 보낼 응답을 한 메시지로 모으기, 포트 5353이 아닌 질의자에 대한 레거시
++         유니캐스트 응답을 수행합니다. 작별 메시지를 보냅니다. TTL을 지키며 지수적으로 재질의하는
++         탐색을 합니다. 그리고 해석합니다. 자기 자신의 메아리는 메시지 ID로 알아봅니다.

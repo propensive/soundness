@@ -1,0 +1,29 @@
+jiku 2 language
+
+% 0 1 0 0f1fc0986cbdbd7c0e9ffb1209c4c120
+
+@ 0 1 0 18b727aa733ee7710eda9ac95b1d1d52
++ 링커에 필요한 네이티브 도구가 `PATH`에 없을 때 발생합니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 3 0 09fffb1ab7d0a0b11f5c7079248322ca
++ 네이티브 바이너리나 Android 패키지를 링크할 때는 JVM이 제공하지 않는 도구를 셸로
++ 호출합니다. 네이티브 링크에는 `clang`, APK에는 R8과 서명 도구가 필요합니다. 이 오류는
++ 찾지 못한 도구의 이름을 밝힙니다.
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## 해결 방법
+
+@ 0 1 0 181c427c5ae66d56030a5179d4e9ed65
++ 이름이 밝혀진 도구를 설치하거나, 빌드를 실행하는 프로세스의 `PATH`에 추가하십시오.
+
+@ 0 1 0 0b71e6280b1370aa1e108b1a528a55e4
++ > 이 오류는 이전에 `↯/s.137.3` 코드를 썼는데, 이는 `CompilerError`와 충돌했습니다.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 1 0 14ebaa7ce423e2b41522f803fe786b5d
++ - 소스: `lib/anthology/src/core/anthology.Toolchain.scala`

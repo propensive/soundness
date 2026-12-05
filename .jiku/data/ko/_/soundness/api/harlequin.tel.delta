@@ -1,0 +1,1176 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 077abfe3620ebdd316b20af5894b01d7
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 12b8f2eb07f1c73311f74a9b8c2bff2e
++ info   Scala 컴파일러 자체가 강조하는 Scala와 Java 소스, 타입, 진단, 완성 후보와 함께
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 8 0 06f91b45cd1400ac1f7ab86cfdd853ab
++     _Harlequin_은 정규 표현식으로 언어를 근사하는 대신, 실제 컴파일러를 소스에 대해 실행하여
++     Scala(와 Java) 소스를 강조합니다. 토크나이저와 파서는 모든 토큰을 컴파일러가 읽는
++     그대로 정확히 분류합니다. 소프트 키워드는 위치에 따라서만 키워드이고, 보간 문자열은
++     문자열이며, `val`의 이름은 바인딩이고 그 뒤의 사용은 사용입니다. 그리고 컴파일러와
++     클래스패스가 스코프에 있으면 프런트엔드 전체도 실행되므로, 각 식별자는 컴파일러가 부여한
++     *타입*을 지니고, 컴파일러의 진단은 소스 안의 위치와 함께 돌아오며, 캐럿 위치는 강조를
++     완성으로 바꿉니다.
+
+@ 0 4 0 16fca05f2d9be75a120f708765029e1d
++     `Scala.highlight`의 결과는 `SourceCode`입니다. 줄들의 격자이며, 각 줄은
++     `SourceCode.Token`의 `List`입니다. 토큰은 텍스트, `Accent`(팔레트가 색상에 대응시키는 색상
++     범주), 선택적인 `Token.Role`(바인딩 또는 사용), `Span`으로 나타낸 위치, 그리고 더 깊은
++     수준에서는 타입을 담은 `SourceCode.Token.Meta`를 가집니다.
+
+% 0 1 0 0797c6bf77c3030003eb6d7db95ad910
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 1c7e83a7f58ea1b318fdee3f9de39764
+
+% 0 1 0 0d0258a7ca2f9f2218ca173ce8f16f98
+
+% 0 1 0 1b4ce3cce227e09e1ec14998b96575e7
+
+% 1 1 0 102df4e3de81f9b0115a09652b4acf5a
+
+@ 0 7 0 06fc183c3a88d73118e7e44fb9c231b2
++     강조가 얼마나 깊이 들어가는지는 스코프의 `Highlight` given이 결정하며, 이는
++     `highlighting` 패키지의 세 가지 중 하나입니다. 기본값인 `tokenizedScala`(이것은
++     `Highlight.default`이기도 하므로 `Scala.highlight`는 임포트 없이도 작동함)는 텍스트
++     외에 아무것도 필요로 하지 않습니다. `typecheckedScala`와 `compiledScala`는 given으로
++     anthology `Scalac`과 hellenism `LocalClasspath`가 필요하고, `sessionScala`는 웜 컴파일러
++     세션의 `Scalac.Session.Frontend`가 필요합니다. `import highlighting.*`로는 given이
++     임포트되지 않으므로, 이것들은 이름으로 임포트합니다.
+
+% 2 1 0 03daed8d7f5bb21d00f570ce496547a4
+
+% 0 1 0 1a8ec18672c39e03185024ae675e9c25
+
+% 1 1 0 0c5ceab6fcbd3b691fba3cf9ed81c8a0
+
+% 0 1 0 0da7686689dbeb930de62b97601ee87d
+
+% 0 1 0 19a7dbcfbf9b3c810df80cb2a6798b8a
+
+% 0 1 0 121a5301b989bd911288c1f35ffa54d6
+
+% 0 1 0 17d80058e21e961415e559b18473cda4
+
+% 0 1 0 05aa7805e95aca161a5d2b6ce6dd5bed
+
+% 0 1 0 1d8f6f12bd0272d80f7ffdc3ff3d3ef7
+
+% 1 1 0 00ae7f80667b7c62146f34555fe56e69
+
+@ 0 1 0 0817a1e27c20e18418d14aff8e72a5fa
++     이 라이브러리는 각각이 필요로 하는 것에 따라 소스 집합으로 나뉩니다.
+
+@ 0 13 0 1e2c82ced88233ca1dd49fc67ff835ac
++     - `harlequin.core`: `SourceCode`, `SourceCode.Token`, `Accent`, `Token.Role`,
++       `Scala`와 `Java`를 가진 `ProgrammingLanguage`, `Highlight`와 `Depth`, `Diagnostic`,
++       `Fragment`, `Lexis`, (prophesy에서 다시 익스포트한) `Completion`/`Completions`,
++       `highlighting.tokenizedScala`. Scala 컴파일러를 내장하므로 JVM 전용입니다.
++     - `harlequin.typed`: hellenism `LocalClasspath`에 대해 anthology `Scalac`을 실행하는
++       `highlighting.typecheckedScala`, `highlighting.compiledScala`,
++       `highlighting.sessionScala`.
++     - `harlequin.ansi`: `ScalaSyntaxPalette`, 그리고 `SourceCode`를 줄 번호와 함께 또는 줄
++       번호 없이 escapade `Teletype`으로 렌더링하는 `syntaxHighlighting` given들.
++     - `harlequin.md`: punctuation의 `formattables.scalaFormattable`과
++       `formattables.javaFormattable` 뒤에 있는, 펜스 코드 블록의 HTML 렌더링인
++       `CommonFormattable`.
++     - `harlequin.compiler`: Scala 3.9와 3.10 계열 사이에서 다른 컴파일러 내부 API 위의
++       `Shim`. 직접 사용하기 위한 것이 아닙니다.
+
+@ 0 6 0 1524393ba277b22d05dde8a18f9154c6
++     거기서 충돌하는 이름을 제외한 모든 것이 `soundness` 우산 패키지로 익스포트됩니다. 우산
++     패키지에서 `Fragment`는 honeycomb의 것이고 `Completion`/`Completions`는 exoskeleton의
++     것이므로, harlequin의 것은 `harlequin.Fragment`, `harlequin.Completion`,
++     `harlequin.Completions`로 접근합니다. 마찬가지로 `syntaxHighlighting.tokenTeletypeable`은
++     `harlequin.syntaxHighlighting.tokenTeletypeable`로만 접근합니다. `highlighting`,
++     `syntaxHighlighting`, `formattables` 선택 패키지는 우산 패키지 자신의 것과 병합됩니다.
+
+% 0 1 0 10013c8522abd368023745223d075b55
+
+% 0 1 0 09ebe97501406f4e0f02e4adcdc15d54
+
+% 0 1 0 1dd4000558e0cf540daa5d4190bce7f1
+
+% 0 1 0 102fe4b88ed6fbf404ef8121feaaf51c
+
+% 0 1 0 0c85dc324096592e0f01e4c83be988d0
+
+% 0 1 0 04d35f5dcee8ff2100174f449779c83f
+
+@ 0 1 0 12ad258386c503c01fce6d7e3571ebce
++ entry .SourceCode   강조된 소스: 진단과 완성 후보를 가진, 액센트가 붙은 토큰들의 격자
+
+% 1 1 0 1ea15dbc258bc3f4098f47d7a18fee4c
+
+@ 0 6 0 1a302b835d27370205c0121d966e83da
++       `SourceCode`는 `Scala.highlight`와 `Java.highlight`(그리고 직접 호출한
++       `SourceCode.apply`)가 만들어 내는 것입니다. `#lines`는 각각 `List[Token]`인 줄들의
++       배열로, `#offset`(새로 강조한 텍스트에서는 `1`이고, `#fragment`에서는 첫 줄의 번호)부터
++       번호가 매겨집니다. `#diagnostics`는 타입 검사 실행이나 컴파일 실행이 수집한 진단이며,
++       캐럿이 주어졌다면 `#completions`는 그 위치의 완성 후보입니다. `#extract`가 설정하는
++       `#focus` 스팬은 번호를 매기는 터미널 렌더러가 밑줄을 긋는 부분입니다.
+
+@ 0 3 0 07dfe876f69bf5bc0d986484d412d280
++       각 줄의 토큰들은 줄의 텍스트를 순서대로 정확히 덮으며, 공백과 주석은
++       `Accent.Unparsed` 토큰이므로, 한 줄의 토큰 텍스트를 이으면 그 줄이 됩니다. 줄 끝의
++       개행 문자는 토큰이 아닙니다. 탭은 공백 두 개로 렌더링됩니다.
+
+% 2 1 0 0125b783449378111defa1bda8f1db7e
+
+% 3 1 0 05c17d6531f891ff03479a858e28960b
+
+% 0 1 0 16477e7438b9b0800668d72058ada090
+
+% 0 1 0 1a095682c45ce5570153d00dd623fa31
+
+% 0 1 0 00dc0ad1f6e5f61e17604f8d7133350b
+
+% 0 1 0 01329dbfb6ffda6b1076413e9f50ee9a
+
+% 0 1 0 1d1bdf8fbf9a9cf91998462502903605
+
+% 1 1 0 05d75a73a62f6066045d47f278194522
+
+@ 0 5 0 1f6d910fb164294703619a7202090bfe
++       어느 깊이의 강조가 그것을 만들었는지는 호출 지점의 `Highlight` given이 결정합니다.
++       `Depth.Tokenized`에서는 어떤 토큰도 `Token.Meta`를 갖지 않고 `#diagnostics`는
++       비어 있습니다. `Depth.Typechecked`와 `Depth.Compiled`에서는 타이퍼가 해석한 각
++       식별자가 자신의 타입을 지니며, 진단은 컴파일러의 것입니다. 컴파일 오류 때문에 강조가
++       실패하는 일은 없습니다. 소스는 오류와 *함께* 강조됩니다.
+
+% 0 1 0 110d4ce243b932a01303925d2aac8be3
+
+% 1 1 0 191a4cdddaef270c16875fcc7a6ace4b
+
+% 1 1 0 008a92bfa4c4553f1a1653ff32f4e461
+
+% 0 1 0 0a9179d13ca2f44a0e35cdb8b2a26984
+
+@ 0 8 0 055d0c87e096e3b50ee0fed8dcd97cfb
++   entry .apply   스코프의 `Highlight`의 깊이로, 한 언어의 텍스트를 강조함
++       `SourceCode(language, text, caret)(using Highlight)`는 `ProgrammingLanguage#highlight`
++       뒤에 있는 엔진이며, 보통은 후자로 호출합니다. 컴파일러의 스캐너(`Java`에 대해서는 Java
++       스캐너)로 텍스트를 토큰화하고, 파스 트리를 겹쳐 어느 식별자가 항이고 어느 것이
++       타입인지, 그리고 각각 어느 것이 바인딩인지 결정합니다. `Depth.Typechecked`나
++       `Depth.Compiled`에서는 `Highlight.Compilation`의 프런트엔드도 실행하여 타입, 정교화,
++       진단을 수집하며, `caret`이 주어지면 완성 후보도 수집합니다.
+
+@ 0 6 0 1acb14edc01cd34d018d7a2253a98ef6
++       소프트 수정자(`inline`, `opaque`, `open`, `transparent`, `infix`, `erased`,
++       `tracked`, `using`, …)는 파서가 다루는 대로, 수정자인 곳(하드 키워드 앞)에서만
++       `Modifier` 액센트를 받고 그 밖에서는 `Term`입니다. 입력 끝에서 끝나지 않은 문자열이나
++       문자 리터럴은 스캐너가 오류 토큰과 넘쳐 나온 마지막 문자로 나누는데, 이를 다시 하나의
++       `Error` 토큰으로 합치므로, 작성 중인 리터럴은 한 단위로 강조됩니다.
+
+@ 0 38 0 09d8e092a7c0dd5115630694262c13c7
++       토큰화 파이프라인은 컴파일러의 `-source future`로, 클래스패스 없이 실행되므로 텍스트
++       외에는 아무것도 필요하지 않습니다. `Highlight`는 컨텍스트 매개변수이며, 아무것도
++       임포트하지 않으면 `Highlight.default`(토큰화)가 쓰입니다.
++   entry #language   소스를 강조할 때 쓴 언어: `Scala` 또는 `Java`
++   entry #offset   첫 줄의 번호: 텍스트 전체이면 `1`, 또는 조각의 첫 줄
++       줄 번호는 번호를 매기는 터미널 렌더러가 출력하는 것이며, `#apply`, `#extract`,
++       `#fragment`가 받는 것입니다.
++   entry #lines   줄들, 각각 줄의 텍스트를 정확히 덮는 `List[Token]`
++       0부터 인덱싱되는 `Array[List[Token]]`이며, `#apply`는 대신 줄 번호로 인덱싱합니다.
++       개행 문자는 토큰이 아니므로, 한 줄의 토큰 텍스트를 이으면 그 줄이 됩니다.
++   entry #focus   관심 있는 스팬, 있는 경우, 번호를 매기는 렌더러가 표시함
++       `#extract`나 `#fragment`가 설정하지 않으면 `Unset`입니다.
++       `syntaxHighlighting.numberedTeletypeable`은 한 줄짜리 포커스 아래에는 캐럿(`╱╲`)이나
++       밑줄(`‾‾‾`)을 그리고, 여러 줄짜리 포커스가 덮는 줄들의 여백에는 `║`를 그립니다.
++   entry #diagnostics   컴파일러의 진단, `Depth.Tokenized`에서는 비어 있음
++       각 `Diagnostic`은 텍스트에 대한 오프셋 모드 `Span`, 메시지,
++       `Diagnostic.Importance`를 가집니다. `Depth.Typechecked`에서는 프런트엔드의 진단이고,
++       `Depth.Compiled`에서는 이후 단계들의 진단도 포함됩니다.
++   entry #completions   캐럿 위치의 완성 후보, 캐럿이 주어지지 않았으면 `Unset`
++       `Completions`는 선택된 완성 후보가 대체하는 텍스트 스팬과 그 `Completion` 항목들입니다.
++       캐럿이 있으면 키워드 완성 후보는 어떤 깊이에서든 항상 제공되며, 캐럿 앞 토큰들에 대한
++       prophesy의 패턴 트리에서 나옵니다. 컴파일러가 스코프에 있으면 컴파일러 자신의 완성
++       후보(멤버, 스코프 안의 이름, 타입 위치에서의 타입, `Completable` 컴패니언에서 얻은
++       `Dynamic` 수신자의 멤버)가 병합됩니다. 예시는 `Scala`를 보십시오.
++   entry #lastLine   마지막 줄의 번호: `offset + lines.length - 1`
++   entry #apply   번호로 지정한 줄의 토큰들
++       `code(n)`은 `#offset`부터 세어 번호가 `n`인 줄이므로, `code(code.offset)`은 첫 줄이고
++       `code(code.lastLine)`은 마지막 줄입니다. 그 범위 밖의 번호는 오류입니다.
++   entry #extract   스팬 주변의 줄들, 그 스팬에 포커스를 둔 조각으로
++       줄 모드의 `Span`(`Token#span` 같은)을 받아, 그 첫 줄부터 마지막 줄의 하나 뒤(여러 줄
++       스팬이면 둘 뒤)까지의 `#fragment`를 주며, 스팬을 `#focus`로 삼으므로, 진단이나 토큰을
++       맥락 속에서 보여 줄 수 있습니다.
++   entry #fragment   한 번호부터 다른 번호까지의 줄들, 독자적인 `SourceCode`로
++       `code.fragment(startLine, endLine, focus)`는 번호가 `startLine`부터 `endLine`까지(양끝
++       포함)인 줄들을 유지하며, 번호가 보존되도록 `#offset`을 `startLine`으로 설정하고,
++       `focus`를 새 `#focus`로 삼습니다. 진단과 완성 후보는 옮겨지지 않습니다.
+
+@ 0 1 0 06e2b0d58dec6dde17f4af343ca5092f
++   entry .Token   강조된 소스의 토큰 하나: 텍스트, 액센트, 위치, 역할, 타입
+
+% 1 1 0 1a380c5db186c69113f25b6158312b35
+
+@ 0 5 0 07597212c0af97a61de898e2095afda1
++         토큰은 `SourceCode`를 이루는 단위입니다. 개행 문자를 결코 포함하지 않는 `#text`
++         조각, 그것을 분류하는 `#accent`, 위치를 나타내는 `#span`, 그리고 항이나 타입
++         식별자라면 바인딩 또는 사용으로서의 `#role`을 가집니다. 타입 검사 깊이나 컴파일
++         깊이에서는 타이퍼가 해석한 식별자가 `#meta`도 가지는데, 여기에는 stenography
++         `Syntax`로 나타낸 타입과, 피호출자라면 타이퍼가 호출 지점에서 정교화한 내용이
++         담깁니다.
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 0 1 0 0a9c20ea134f3fa702331949e4fc1ca4
+
+% 0 1 0 1c49e0a70aeae8f718fcee017a719300
+
+% 0 1 0 09e2e4440c22ed3f0ff06645ed10edc9
+
+% 0 1 0 07eeec7b907cc0eb1440342ec6595d9f
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 3 0 005f3eebe477eae710c3c04f7036ed80
++         다섯 필드가 모두 같으면 두 토큰은 같으며, 이것으로 스트림에서 `Token.Newline`을
++         찾습니다. 토큰은 렌더링된 목록에 필요한 대로 텍스트만으로 `Showable`이고, 모든
++         필드와 함께 `Inspectable`입니다.
+
+% 0 1 0 12bbafd9c9f0c569014e32ffaafe1549
+
+% 0 1 0 05f2b164e2c172fe0cf96d55ebf609db
+
+% 0 1 0 1d6e0d5789ea077f1e897ec722f2b758
+
+@ 0 9 0 14c378b6b357a4e41ed232771164609a
++     entry .Newline   소스를 조립하는 동안 줄을 구분하는 토큰
++         `Token("\n", Accent.Unparsed)`입니다. 완성된 `SourceCode`의 줄들은 이 토큰을 기준으로
++         나뉘므로, 그 줄들에는 결코 나타나지 않습니다.
++     entry .showable   토큰은 텍스트로 표시됨
++     entry .inspectable   토큰의 디버그 표현은 모든 필드를 담은 곱 형태
++         `Token(text:t"val" ╱ accent:Keyword ╱ meta:○ ╱ span:⟪∅⟫ ╱ role:○)`입니다. `Syntax`를
++         렌더링하려면 디버그 표현이 제공할 수 없는 `Imports` 컨텍스트가 필요하므로, 존재하는
++         `#meta`는 타입 없이 `｢Meta｣`로 표시되고, 존재하는 역할은 `｢Binding｣` 또는
++         `｢Usage｣`로 표시됩니다.
++     entry .Meta   타이퍼가 토큰에 대해 아는 것: 타입, 그리고 호출의 정교화
+
+% 1 1 0 1a6cf28f029677e3029a26de3caaab37
+
+@ 0 5 0 1ce1eb27e1ba455107a8f9ceb90b18d2
++           `Depth.Typechecked`나 `Depth.Compiled`에서만, 그리고 타이퍼가 타입을 부여한
++           식별자에만 붙습니다. `val`/`def` 이름은 선언되거나 추론된 타입을, 선택이나
++           식별자는 그 타입을, 타입 트리는 그 타입을 지닙니다. 컴파일러가 타입을 정하지 못한
++           토큰(근처의 오류 때문이거나, stenography가 렌더링할 수 없는 타입이어서)은 그저
++           `Meta`가 없을 뿐이며, 이 때문에 강조가 실패하는 일은 없습니다.
+
+% 0 1 0 16e5dd92da138cdb1a8049c3ab21a689
+
+% 0 1 0 1c2fd15b30390e3506e0f272e8cd0f7d
+
+% 0 1 0 06d7630252786fc7146a6e450199213b
+
+% 0 1 0 049d98ed308ed6091e647657d39fb749
+
+% 0 1 0 109e0c56664e26f71e76577319fa5a56
+
+% 0 1 0 166aac36e6c2d883090dd4637c225bf3
+
+% 0 1 0 1b695ea2965638710ea8fa0d5201a360
+
+% 0 1 0 060753e95147af6e12a6bea9b3041b07
+
+% 0 1 0 0880fd5ed8bb365403c1d8bb8dca7f54
+
+% 0 1 0 1d7b83c6765623720d5a423e86f3fbbb
+
+% 0 1 0 123a0907bc5281d81252c9897a10e235
+
+% 1 1 0 193f11c6cceb75ad09460a0fc68d45ea
+
+@ 0 24 0 03156fab1f9feb430bb8f98a229bc058
++       entry #tpe   stenography `Syntax`로 나타낸 토큰의 타입
++           `Syntax#text`(스코프의 `Imports`에 맞추어 축약됨)나 `Syntax#qualified`로
++           렌더링합니다.
++       entry #elaboration   타이퍼가 이 호출 지점에서 추가한 것, 있는 경우
++           타이퍼가 소스 텍스트 이상으로 호출을 정교화한 피호출자 토큰에 존재합니다. 추론된 타입
++           인자와 합성된 `using` 인자를 나열하는 `prophesy.Elaboration`이며, 각 인자는
++           해석된 given을 지목합니다. 명시적으로 작성된 인자는 기록되지 않습니다.
++     entry #text   토큰의 텍스트, 개행 문자를 결코 포함하지 않음
++     entry #accent   색상 범주: 키워드, 항, 타입, 숫자, 문자열, 기호, …
++     entry #meta   토큰에 대한 타이퍼의 지식, 토큰화 깊이에서는 `Unset`
++     entry #span   토큰이 있는 곳: 0부터 시작하는 줄, 열, 길이의 줄 모드 `Span`
++         손으로 만든 토큰에서는 `Span.empty`입니다. `SourceCode` 안의 토큰은 줄과 열을
++         가지며, `span.startLine`, `span.startColumn`, `span.endColumn`으로 읽고, 각각
++         `Ordinal`입니다.
++     entry #role   항이나 타입 식별자이면 `Role.Binding` 또는 `Role.Usage`, 아니면 `Unset`
++         파스 트리로 결정되므로 모든 깊이에서 존재합니다. `val`, `def`, 매개변수, 패턴, 타입
++         정의의 이름은 바인딩이고, 그것을 가리키는 식별자는 사용입니다. 키워드, 리터럴,
++         구두점에는 역할이 없습니다.
++     entry #length   토큰 텍스트의 길이
++     entry #snip   문자 오프셋에서 둘로 나눈 토큰
++         `token.snip(point)`는 `point` 앞의 텍스트와 그 위치부터의 텍스트를 가진 토큰 쌍이며,
++         각각 원래 토큰의 액센트, 메타, 스팬, 역할을 유지합니다.
++     entry .Role   항이나 타입 토큰이 이름을 바인딩하는지 아니면 가리키는지
+
+% 1 1 0 0d654f0686d897aa060a9be8ced2e118
+
+@ 0 6 0 15b91e785f54d0e907a7eccc0d90ba72
++           `Binding`은 정의되는 이름(`val`, `var`, `def`, 매개변수 이름, 패턴 변수(튜플
++           패턴의 각 이름, `case` 바인더, `for` 컴프리헨션 생성자 포함), 또는 클래스,
++           트레이트, 객체, 타입, 타입 매개변수 이름)이고, `Usage`는 다른 곳에서 바인딩된
++           이름을 가리키는 식별자입니다. 파스 트리만으로 결정되므로 토큰화 깊이에서도
++           존재하며, 항도 타입도 아닌 토큰에서는 `Unset`입니다.
+
+% 0 1 0 1347c58a42787fa91b2b19aa23e9089b
+
+% 0 1 0 16c0b404a7d26af80d6112a507e67420
+
+% 0 1 0 0ce2808ea372ea2203d5e7fe777b4476
+
+% 0 1 0 1ea4c5d636767740058ac591d3499d05
+
+% 0 1 0 1849258b284566cb1e3dc74a4fd3f760
+
+% 1 1 0 1d8b89767a4f80a41a2cf77e5d49ea46
+
+@ 0 2 0 18c2ba8efcd0127818a0b6f50f988fad
++           역할은 소문자 이름으로 표시됩니다.
++       entry .showable   역할은 소문자 이름으로 표시됨
+
+@ 0 1 0 0b2fc68361e8427919fdff2bc941b8af
++ entry .Accent   팔레트가 하나의 색상에 대응시키는, 토큰의 색상 범주
+
+% 1 1 0 0a8cdecb653e180b0e06cd23e65a8a84
+
+@ 0 8 0 0a5b71b0f3f368f519813e1732c83511
++       액센트는 색상 범주일 뿐 그 이상이 아닙니다. `Error`는 스캐너가 읽을 수 없었던
++       토큰(예: 끝나지 않은 리터럴), `Number`는 숫자 리터럴, `String`은 문자열, 문자, 보간
++       문자열 리터럴, `Term`은 Scala가 식별자로 다루는 `+`와 `::` 같은 기호 연산자를 포함한 항
++       식별자, `Typal`은 타입 식별자, `Keyword`는 하드 키워드, `Modifier`는 수정자
++       키워드(`private`, `lazy`, `override`, 그리고 수정자로 쓰인 곳의 `inline` 같은 소프트
++       수정자), `Symbol`은 `=`, `=>`, `:`, `,` 같은 구두점 토큰, `Parens`는 괄호,
++       `Unparsed`는 공백, 주석, 그 밖에 스캐너가 건너뛴 모든 것입니다.
+
+@ 0 5 0 00fbd49ab0924cc919b206d329531af7
++       `Term`이나 `Typal` 토큰이 이름을 정의하는지 사용하는지는 별도의 표시인
++       `Token.Role`이므로, `val`의 이름과 그 사용은 하나의 액센트를 공유하며, 스타일 정책은
++       색상 위에 바인딩에 대한 기울임꼴이나 굵은꼴을 더할 수 있습니다. 터미널에서는
++       `ScalaSyntaxPalette`가 각 액센트에 색상을 주고, HTML에서는 `CommonFormattable`이 각
++       액센트를 같은 이름의 소문자 CSS 클래스로 만듭니다.
+
+@ 0 2 0 0b365f27704de7ae0683a3b57803985d
++       액센트는 소문자 이름으로 표시됩니다: `Accent.Keyword.show == t"keyword"`.
++   entry .showable   액센트는 소문자 이름으로 표시됨
+
+@ 0 1 0 080a95a4174730cf0e06c67ac21aec2f
++ entry .ProgrammingLanguage   harlequin이 강조할 수 있는 언어: `Scala` 또는 `Java`
+
+% 1 1 0 13b62f8da22518411d7909c80b7c3913
+
+@ 0 4 0 13bdd63ba7169cdc1a6e7fa3e8acfd97
++       두 인스턴스, 즉 객체 `Scala`와 `Java`를 가진 봉인된 트레이트입니다. `#highlight`
++       메서드가 라이브러리의 진입점이며, `#Context` 타입은 언어가 조각을 둘러싼 것(파일 전체가
++       아니라 Scala 항이나 타입)을 밝힐 수 있게 하므로, 완전한 컴파일 단위가 아닌 조각도
++       파싱됩니다.
+
+% 1 1 0 0ca680b18fb975f90969d3a3fe576bd4
+
+% 0 1 0 1e1214df94810b4705822d446986141e
+
+% 1 1 0 1f606b890395d9f20d55f569b3b75fd6
+
+@ 0 9 0 185285ec74494a72112f084b2978ab31
++   entry #Context   이 언어의 조각이 끼워 넣어질 수 있는 곳
++       `Scala.Context`는 `Top`, `Term`, `Type`이고, `Java.Context`는 `Top`뿐입니다.
++   entry #highlight   스코프의 `Highlight`의 깊이로, 이 언어의 텍스트를 강조함
++       `language.highlight(text, context, caret)(using Highlight)`입니다. 텍스트를
++       `context`가 요구하는 대로 감싸고(`#preprocess`), `SourceCode.apply`로 강조한 뒤,
++       결과에서 감싼 부분을 벗겨 냅니다(`#postprocess`). `context`의 기본값은 완전한 컴파일
++       단위인 `Unset`이고, 텍스트 안의 `Ordinal` 오프셋인 `caret`의 기본값은 `Unset`이며,
++       이는 완성 후보를 계산하지 않는다는 뜻입니다. 깊이는 `Highlight` given이 결정합니다.
++       `Highlight.default`는 토큰화이므로, 단순한 강조에는 임포트가 필요 없습니다.
+
+% 2 1 0 04ea994001a1e4b00a8e31b50bbeeef7
+
+% 3 1 0 052ca99b2414608d06e516066018caf1
+
+% 0 1 0 05345434cb59ff010d71fc826bfbc860
+
+% 0 1 0 0ef41b787639101b16ec807e5bbbc221
+
+% 0 1 0 06f6d881cfd4c9491e0fcd468d107556
+
+% 1 1 0 01c9b9f2233d096610ea4f73736adc1d
+
+@ 0 5 0 17c41aad3170cc3e04f8a9501b15fb28
++   entry #preprocess   언어가 강조 전에 조각을 감싸는 텍스트
++       완전한 컴파일 단위(`Unset` 또는 `Top`)에 대해서는 항등입니다. `Scala`는 `Term`을
++       `val`로, `Type`을 `type` 별칭으로 감쌉니다.
++   entry #postprocess   강조된 결과에서 감싼 부분을 제거함
++       `#preprocess`가 추가한 줄들을 버리므로, 결과의 줄들은 조각 자신의 줄들입니다.
+
+@ 0 1 0 0f0ec912dbdf36f11f52c1fafc7c9eaa
++ entry .Scala   Scala 언어: `Scala.highlight`, 그리고 Scala 조각이 놓일 수 있는 컨텍스트
+
+% 1 1 0 01dd6d04df47a8d404f50eec22f625d8
+
+@ 0 6 0 0ccab36ab0f3226704ecd9b551ca4794
++       Scala 3를 위한 `ProgrammingLanguage`입니다. `Scala.highlight(text)`는 컴파일러 자신의
++       스캐너와 파서로 텍스트를 토큰화합니다. 컴파일러가 스코프에 있으면(`Scalac`과
++       `LocalClasspath`가 필요한 `highlighting.
++       typecheckedScala`나 `compiledScala`, 또는 `Scalac.Session.Frontend`가 필요한
++       `sessionScala`) 프런트엔드도 실행하므로 각 식별자가 자신의 타입을 알며, `compiledScala`는
++       이후 단계들만 만들어 내는 진단을 위해 그 단계들도 실행합니다.
+
+% 2 1 0 1b424960b98c5d68110b3d9a389b5923
+
+@ 0 1 0 0ec8f40a121e51bc0100e2649c5e26af
++       alternative 토큰화
+
+% 1 1 0 16d9950ef3b5e76d0cd212af5ce30add
+
+% 2 1 0 19145a8ee7d353f300a36f03b7b6a183
+
+% 0 1 0 1c5b9c2a56f89c19161f534704c48407
+
+% 1 1 0 18d5eadf9bea9b4a0eb1a138408959af
+
+% 0 1 0 037dda275c2f6fb900eac78d00b3dbde
+
+% 0 1 0 036da6185fde40810850cef65b465413
+
+@ 0 1 0 0cb8a951767ed38119ae7b3efd6df2e0
++       alternative 타입 검사
+
+% 1 1 0 0699089f532fbf78101fdba9d6965c93
+
+% 2 1 0 077e0ba7fc0fefaf1a60985c2f1b29ac
+
+% 3 1 0 0c3f24745b7615ae1c5221a60290ea07
+
+% 4 1 0 038ace529601bcff049cec75b90445ae
+
+% 0 1 0 19d5ebd6a20fc7cb054ff3a505023881
+
+% 1 1 0 05134832ff9b864118bdd79775c3b966
+
+% 0 1 0 080210cfb3a0a21d19dc4954ea1cdc61
+
+% 0 1 0 1df856f3f7d749a10df12c9436635be2
+
+@ 0 1 0 05e6dfc8503dd2a6027c7a8ae8e4e148
++       alternative 컴파일
+
+% 1 1 0 0fe1a81cf6606443187574b20334333d
+
+% 2 1 0 1002df2f504a389e1c65260d5c88d420
+
+% 3 1 0 0f5e95e5793133d311543bd3a70e8dca
+
+% 4 1 0 09f5fd619c505f1c12142ecc5ad28960
+
+% 0 1 0 129c6596fff31bd90949582a5912e5da
+
+% 0 1 0 1270e020ba556e470bd9c4c46f7ec4e3
+
+% 1 1 0 1c44ac3e48123e161c33f03929858c70
+
+% 2 1 0 037894ec05d42aab136e63d3e890b95d
+
+@ 0 3 0 18a1100bdea0fdca1a29984460942f5e
++       완전한 컴파일 단위가 아닌 조각(맨 표현식이나 타입)은 `Scala.Context` 안에서 강조되며,
++       이 컨텍스트는 조각이 파싱되도록 감싸고 결과에서 감싼 부분을 벗겨 냅니다.
+
+% 2 1 0 033229daf82e02421aa5c0dd3dbec9d6
+
+% 3 1 0 0ab9b30a78862a921c13ff7021bc0c20
+
+% 0 1 0 13285a0364320aad0ce902959ddee97d
+
+% 0 1 0 056658ae190fd80d1ce43e1b3a86091e
+
+% 1 1 0 00ea9ba88b214a1e1eae1baebfa76f75
+
+@ 0 6 0 1225f2ea584145a706b58dddbe43af40
++       `caret` 오프셋은 강조를 완성으로 바꿉니다. 키워드 완성 후보는 캐럿 앞의 토큰들에서
++       나오며 컴파일러가 필요 없습니다. 문장 시작의 `va`는 `val`과 `var`를 제안하고,
++       `xs match `는 `case`를 제안하며, 새 이름이어야 하는 위치(`val ` 뒤)나 타입 위치는
++       키워드를 전혀 제안하지 않습니다. 컴파일러가 스코프에 있으면 컴파일러의 대화형 엔진이
++       `.` 뒤에서는 멤버를, 맨 식별자에 대해서는 스코프 안의 이름을, 타입 위치에서는 타입,
++       모듈, 패키지만을 추가합니다.
+
+% 2 1 0 0c2e19744f5afca81367e6fe0901b0bc
+
+% 3 1 0 00f3b877cd09afa80e1f7474b496f8bb
+
+% 0 1 0 09f4411141aaec02158c7b6c10b84f23
+
+% 0 1 0 1a6aafe99b7c17330736b9c3f3955978
+
+% 0 1 0 0459a0677f9309f518b3a566e69ab91c
+
+% 1 1 0 063e89c110f79d330aaa0e4a11627d17
+
+% 2 1 0 02534176a96c8b0c186dfffa6f1daf35
+
+% 3 1 0 1f7f4ea47e4aacba07532d821e374bcf
+
+% 4 1 0 054ab02e63fb37dd1dcca5710d0252c5
+
+% 5 1 0 07ba3af21457813e14064b97bed59250
+
+% 6 1 0 03bacf0da4f7117918b8dfc2fe2f0418
+
+% 7 1 0 16c64429410d3fd01aa4e4864c95bdf3
+
+% 0 1 0 1660bd84cced823d1fa728679741c8b8
+
+% 0 1 0 17976cfac8aef4c010e72249fe27c752
+
+% 0 1 0 092b493386f27a5f1b64548f30275861
+
+% 1 1 0 0d6750d125983d6b0d4ee75bf3b01886
+
+@ 0 4 0 035af921fde245470d3052b63192bdd7
++       `scala.Dynamic` 수신자의 멤버에는 완성할 심볼이 없으므로, 캐럿이 `Dynamic` 타입에서의
++       선택 위에 있으면 그 타입의 컴패니언을 이 JVM에 로드하고, 그것이
++       `prophesy.Completable`을 구현하면 수신자의 세분화된 타입이 어떤 멤버를 허용하는지
++       묻습니다.
+
+% 1 1 0 0c1ec9494bfe76ca0d99e1ee5a352e78
+
+% 1 1 0 0d9870b369bec2fb10ca5f847f8c03fc
+
+% 1 1 0 09d1cd43521aba4d0d74c7499e9f9582
+
+@ 0 5 0 07f32a27de1db2b90dbfe234ee46f99c
++   entry .Context   Scala 조각이 무엇인지: 단위 전체, 항, 또는 타입
++       `Top`은 완전한 컴파일 단위로, 컨텍스트를 주지 않은 것과 같습니다. `Term`은 맨
++       표현식이 파싱되도록 조각을 `val`의 본문으로 감싸고, `Type`은 `Map[Text, Int]`가
++       타입으로 강조되도록 `type` 별칭의 우변으로 감쌉니다. 두 경우 모두 감싼 줄들은 결과에서
++       제거됩니다.
+
+@ 0 1 0 0280be9cba5760741d4cfde4f0c4e785
++ entry .Java   Java 언어: 컴파일러의 Java 스캐너로 토큰화하는 `Java.highlight`
+
+% 1 1 0 08c68804b53fc25800879a405a3da1db
+
+@ 0 4 0 0101f9fd5d8338970be27218c87dcd07
++       Java를 위한 `ProgrammingLanguage`입니다. `Java.highlight(text)`는 Scala 컴파일러의
++       Java 스캐너로 토큰화하므로 Java 키워드, 리터럴, 식별자가 각자의 액센트를 받습니다.
++       Scala 프런트엔드는 Java의 타입을 정하지 않으므로 토큰화 깊이만 적용됩니다. 유일한
++       `Java.Context`인 `Top`은 컴파일 단위 전체입니다.
+
+% 2 1 0 1161f9eb5f444d1218d5e28076b7fc26
+
+% 3 1 0 0785fce4a90227420349510a5b9b6767
+
+% 0 1 0 163d7da5c8570e6f1e2c7d99303063ba
+
+% 1 1 0 0da0ba13e606970c01f9358fd4bd16c2
+
+% 1 1 0 0619a925ed1fc51706d74dd574c2cf92
+
+@ 0 1 0 1ce581e6dcb54dbf1505934fa4b8dfa6
++   entry .Context   Java 조각이 놓일 수 있는 유일한 컨텍스트: 단위 전체인 `Top`
+
+@ 0 1 0 0cecea8adc326d6804637dbbbb2ac7d5
++ entry .Highlight   강조의 깊이와 실행할 컴파일러: 모든 `highlight` 호출에 쓰이는 given
+
+% 1 1 0 113788b5d0d3be121114941feec701d7
+
+@ 0 4 0 16a9c70af95e9e3e04f02c87dad633d9
++       `Highlight`는 `Scala.highlight`와 `SourceCode.apply`가 받는 컨텍스트 값입니다.
++       `#depth`는 토큰화만 할지, 타이퍼를 실행할지, 이후 단계들까지 실행할지를 말하고,
++       `#compilation`은 깊이가 컴파일러를 필요로 할 때 실행할 컴파일러를 기술합니다.
++       인스턴스는 `highlighting` 패키지의 given들이며, 이름으로 임포트합니다.
+
+% 2 1 0 0330409942b35f3712d7c2e8e4bfcd4e
+
+% 3 1 0 104ef177596fe7fd08c41e29dbb0483f
+
+% 0 1 0 1ad604366fe28bbe0a03fa3ada5e4852
+
+% 1 1 0 024876a7f6907d750da7b5e5c55f78b0
+
+@ 0 4 0 0590a9fca0dcfca91a3abaa4b5fc1914
++       `Highlight.default`는 토큰화 인스턴스이며 컴패니언에 있으므로 임포트 없이 찾아집니다.
++       `typecheckedScala`, `compiledScala`, `sessionScala`를 이름으로 임포트하면 이보다
++       우선합니다. 사용자 정의 `Highlight`는 `Depth`와 `Highlight.Compilation`을 가진 값이며,
++       지역 given으로 바인딩합니다.
+
+% 1 1 0 025d0ffff01518300197bc3d5c29c9eb
+
+% 1 1 0 1c1f4b132967ba2a09999782426c1933
+
+@ 0 4 0 1cd389fad219f95d04353c84803e76c8
++   entry .default   기본 강조인 `highlighting.tokenizedScala`, 암시적 스코프에 있음
++       렉시컬 스코프에 다른 `Highlight`가 없을 때마다 컴패니언을 통해 찾아지므로,
++       토큰화 강조에는 `Scala.highlight(text)`에 임포트가 필요 없습니다.
++   entry .Compilation   타입 검사 강조나 컴파일 강조가 컴파일러에게서 필요로 하는 것
+
+% 1 1 0 13f258f463c0513405b7273aa35a04aa
+
+@ 0 15 0 106bd6a1045e45361150ee24cb99c63e
++         프런트엔드 실행에 필요한 인자, 클래스패스, 컴파일러 인스턴스를 추상화한 것으로,
++         `harlequin.core`가 anthology나 hellenism에 대해 아무것도 모르게 합니다.
++         `harlequin.typed`는 `Scalac`과 `LocalClasspath`로부터, 또는 웜 세션의
++         `Scalac.Session.Frontend`로부터 이것을 만듭니다. 자체 컴파일러를 가진 도구는 이를
++         직접 구현할 수 있습니다.
++     entry #arguments   컴파일러의 명령줄 인자
++     entry #classpath   플랫폼의 `-classpath` 형식으로 된 하나의 텍스트로 나타낸 클래스패스
++     entry #compiler   실행할 새 `dotty.tools.dotc.Compiler`
++     entry #context   컴파일러를 웜 상태로 유지하는 컴파일을 위한, 타입을 정할 컨텍스트
++         기본값은 `Unset`이며, 이 경우 실행할 때마다 `#classpath`와 `#arguments`로부터
++         컨텍스트를 새로 만들고 매번 클래스패스의 심볼 테이블을 로드합니다. 웜 세션은 대신
++         자신의 기본 컨텍스트를 줍니다. 각 실행은 그 컨텍스트의 새 자식을 받으므로, 세션이
++         이미 로드하고 컴파일한 것이 스코프에 있습니다.
++   entry #depth   `Tokenized`, `Typechecked` 또는 `Compiled`
++   entry #compilation   실행할 컴파일러, `Tokenized` 깊이에서는 `Unset`
+
+@ 0 8 0 00a6382ba1d8d3241ac0769d7a1913de
++ entry .Depth   강조의 세 가지 깊이: 토큰화, 타입 검사, 컴파일
++     `Tokenized`는 스캐너와 파서만으로 토큰을 분류하며 클래스패스가 필요 없습니다.
++     `Typechecked`는 컴파일러 프런트엔드를 타이퍼까지 실행하므로 식별자가 자신의
++     타입(`SourceCode.Token.Meta`)을 지니고, 진단이 수집되며, 캐럿은 컴파일러의 완성 후보를
++     냅니다. `Compiled`는 추가로 타이퍼 이후의 단계들을 실행하는데(바이트코드 생성 전에
++     멈추므로 아무것도 쓰이지 않음), 오로지 그 단계들만 만들어 낼 수 있는 진단을 드러내기
++     위해서입니다. 타입은 여전히 타이퍼에서 멈춘 실행에서 읽으므로 소스 수준으로 유지됩니다.
++     스코프의 `Highlight` given이 깊이를 지닙니다.
+
+@ 0 1 0 14b52b1983a4a0600b78f06d6a6f8d91
++ entry .highlighting   깊이마다 하나씩인 `Highlight` given들, 각각 이름으로 임포트함
+
+% 1 1 0 0db6dfbcd651847e0b2f7b0002c1c735
+
+@ 0 4 0 0a0ac40d844e9eda0c903636ab1a3f0b
++       `Scala.highlight`가 어떤 깊이로 작동하는지는 스코프의 `Highlight` given이 결정하며,
++       `import highlighting.*`로는 given이 임포트되지 않으므로 하나를 이름으로 임포트합니다.
++       `tokenizedScala`는 `Highlight.default`이기도 하므로 임포트 없이도 적용되며, 나머지
++       셋은 `harlequin.typed`에 있고 컴파일러가 필요합니다.
+
+% 2 1 0 15660f78add619cf073924280361999e
+
+% 3 1 0 1ead2ef2a4ead2a30d93cbe58c8814aa
+
+% 4 1 0 19e0090e8d1748a51a41e67382bc0347
+
+% 5 1 0 03eaf3d8a7bef3d41c8e0b1fe4ef9b97
+
+% 6 1 0 171f51446cc6b4c51e3cba294f0ab394
+
+% 7 1 0 00cd5eb0007d18ad018f710e0488cb7b
+
+% 0 1 0 1ade2f57974836c009e7c7cc5666afb9
+
+% 1 1 0 160fc8ad9197131e0068681e36457bc3
+
+@ 0 3 0 0635e4587d0820150a7bbc40a4d6ebbd
++       `LocalClasspath`는 강조할 코드가 대상으로 삼아 작성된 클래스패스여야 합니다. 실행
++       중인 프로그램 자신의 클래스가 온 클래스패스라면
++       `LocalClasspath.of(Classloader[SomeClass])`입니다.
+
+% 1 1 0 15765921bb99994d0599825392448e0f
+
+% 1 1 0 059a6993953ccb780933e8b828078f57
+
+@ 0 19 0 14d4599610bf9f9113d5a5bd5a39dec4
++   entry .tokenizedScala   토큰화 강조: 액센트와 역할, 클래스패스 없음, 컴파일러 실행 없음
++       `Highlight.Compilation`이 없는 `Depth.Tokenized`입니다. `harlequin.core`에 있으며,
++       컴패니언의 `Highlight.default`이기도 합니다.
++   entry .typecheckedScala   `Scalac`과 `LocalClasspath`를 통한 타입 검사 강조
++       `Depth.Typechecked`입니다. 주어진 anthology `Scalac`의 프런트엔드를 그 명령줄 인자와
++       함께 주어진 `LocalClasspath`(플랫폼 구분자로 이은 디렉터리와 JAR 항목들)에 대해
++       실행합니다. 둘 다 스코프에 given으로 있어야 합니다. 호출할 때마다 새 컴파일러
++       컨텍스트를 만들고 클래스패스의 심볼 테이블을 로드하므로, 하나의 클래스패스에 대해 많은
++       코드 조각을 강조할 때는 세션과 `sessionScala`를 거치는 편이 더 빠릅니다.
++       `harlequin.typed`에 있습니다.
++   entry .compiledScala   `Scalac`과 `LocalClasspath`를 통한 컴파일 강조
++       `typecheckedScala`와 같되 `Depth.Compiled`이며, 타이퍼 이후 단계들만 만들어 내는
++       진단을 위해 그 단계들도 실행합니다. `harlequin.typed`에 있습니다.
++   entry .sessionScala   웜 컴파일러 세션 안에서의 타입 검사 강조
++       `Depth.Typechecked`이며, 스코프의 `Scalac.Session.Frontend` given(즉
++       `scalac.on(classpath).session:` 안에서 `compilation.frontend`가 주는 값)으로부터,
++       세션 자신의 컴파일러로 그 기본 컨텍스트의 자식 안에서 실행됩니다. 코드 조각은 클래스패스의
++       심볼 테이블을 다시 로드하지 않고 세션이 컴파일한 모든 것에 대해 타입이 정해지므로,
++       REPL은 각 줄을 이전 정의들에 대해 강조할 수 있습니다.
+
+% 2 1 0 1bd3527b67c2dd9f1fc9b738849ce9af
+
+% 3 1 0 0f26902b36ae8dba0fe5dd303555a361
+
+% 4 1 0 045b508f9641bb7704baf3f08446fb39
+
+% 0 1 0 0f690ce8861de30a192d0bdc055b7ccb
+
+% 0 1 0 12a618ab3fc8ab800817fdfca2fcb19c
+
+% 0 1 0 0b9a872872b0d33c160f9349282eead7
+
+% 0 1 0 1a594ea3c86bc7cd1405f34514ac5ebf
+
+% 0 1 0 03f5dd233c5c27da01f1bdd626442203
+
+% 0 1 0 0aa392d8591e65a216df27dd163f4cbe
+
+% 0 1 0 106b4623b584404a1dc6e5e47605a25a
+
+% 1 1 0 1645d9a8544e7716115617efe5fe0be2
+
+@ 0 5 0 13856199a3b3435809d015a21cb51313
++       두 가지 주의할 점이 있습니다. 세션 자신의 컴파일과 마찬가지로 세션의 스레드에서
++       실행해야 합니다(컴파일러는 컨텍스트 기반을 첫 실행의 스레드에 고정합니다). 그리고 코드
++       조각은 세션의 소스로서 타입이 정해지므로, 그것이 정의하는 최상위 이름은 다음 코드
++       조각이 대체할 때까지 거기서 스코프에 남습니다. 세션은 충돌하면 컴파일러를 교체하므로,
++       프런트엔드는 사용할 때마다 새로 가져옵니다. `harlequin.typed`에 있습니다.
+
+@ 0 1 0 149ee827f9f9b5ac0cfc9bf25ee20c85
++ entry .Diagnostic   강조 중에 포착된 컴파일러 진단: 스팬, 메시지, 중요도
+
+% 1 1 0 195e04b498ab82c31f0f311674c6e06d
+
+@ 0 6 0 08f9d723056121df05fce9c8d57dbabe
++       `Depth.Typechecked`나 `Depth.Compiled`에서 `SourceCode#diagnostics`가 담는 것입니다.
++       `#span`은 오프셋 모드 `Span`(텍스트 안의 문자 오프셋과 길이)이며, 진단은 토큰의 일부나
++       여러 토큰을 덮을 수 있으므로 토큰 스트림과 따로 보관됩니다. 렌더러는 그것이 겹치는
++       토큰들에 이를 다시 적용합니다. 위치가 없는 진단은 버려지며, 한 위치에서 반복된
++       메시지에 대한 컴파일러 자신의 중복 제거가 적용됩니다.
+
+% 2 1 0 0ea2bfe2d0959ca40594d2b8a6742112
+
+% 3 1 0 1dedb247c675e58c026438105bc5d898
+
+% 4 1 0 1a61793f29f6853e17705e989dc591a8
+
+% 5 1 0 1b39705cab8d215a04c3c8e9c1515c18
+
+% 6 1 0 175205ec7873040b02dc80668374f3d4
+
+% 7 1 0 1c8866a9ad24b49d1bfeac602699215a
+
+% 0 1 0 0df5fdcad8106f33165e3d110d83b46e
+
+% 0 1 0 1c5d1f8a1bef0ae21aaff8cd8cf9a9e0
+
+% 1 1 0 19bda19216cfcccd1bc090c9896acade
+
+% 1 1 0 164bc98d326d120209452ed9ee235bbf
+
+@ 0 6 0 1986cf347978e52a1b6ab96be89be6a4
++   entry .Importance   진단의 심각도: `Info`, `Warning` 또는 `Error`
++       anthology의 `Importance`와 larceny의 것처럼 이름 지은 Harlequin 고유의 열거형으로,
++       `harlequin.core`가 anthology에 의존하지 않도록 합니다.
++   entry #span   진단이 있는 곳: 강조된 텍스트에 대한 오프셋 모드 `Span`
++   entry #message   텍스트로 된 컴파일러의 메시지
++   entry #importance   `Info`, `Warning` 또는 `Error`
+
+@ 0 8 0 1e428518294770f20d50b94bf13f78cf
++ entry .Completion   완성 후보 하나: 이름, 종류, 시그니처
++     harlequin의 완성 후보는 prophesy의 타입으로 표현되므로 prophesy에서 다시 익스포트한
++     것(`prophesy.Completion`)입니다. `Completion`은 삽입할 `name`, `kind`(`Term`,
++     `Method`, `Given`, `Extension`, `Type`, `Module`, `Package` 또는 `Keyword`),
++     stenography `Syntax`로 나타낸 `signature`(메서드의 전체 매개변수 및 결과 시그니처, 값의
++     타입, 또는 키워드 자체), 그리고 선택적 `documentation`을 가집니다. `soundness` 우산
++     패키지에서 `Completion`이라는 이름은 exoskeleton의 것이므로, 이것은
++     `harlequin.Completion`으로 접근합니다.
+
+@ 0 6 0 0c9078b0ea686d2d108c51374510a695
++ entry .Completions   완성 요청의 결과: 대체할 스팬과 후보들
++     prophesy에서 다시 익스포트한 것(`prophesy.Completions`)입니다. `replace`는 선택된 완성
++     후보가 대체하는 부분 이름의 오프셋 모드 `Span`(아직 아무것도 입력되지 않았다면 캐럿
++     위치의 빈 스팬)이고, `items`는 키워드가 먼저 오도록 정렬된 `Completion`들입니다. 캐럿이
++     주어졌을 때 `SourceCode#completions`가 담는 것입니다. `soundness` 우산 패키지에서 이
++     이름은 exoskeleton의 것이므로, 이것은 `harlequin.Completions`로 접근합니다.
+
+@ 0 1 0 1a314707e5385d210cd51ffd3b0b259d
++ entry .Fragment   컴파일러가 실행되기 전, 커서 주변 코드 조각의 분석
+
+% 1 1 0 18f8d7bd3d79e07b1d15a4bab436a842
+
+@ 0 7 0 1c4f003446c87da80a32d374d43149be
++       완성 호스트(REPL, 디버거 콘솔)가 컴파일러를 호출할지 결정하기 전에 수행하는, 순수
++       텍스트 수준과 토큰화 수준의 분할입니다. 커서 위치의 부분 식별자가 어디서 시작하는지,
++       그것이 멤버를 선택하는지, 그 앞의 토큰이 중위 메서드를 기다리는 값인지, 어떤 괄호가
++       열린 채 남아 있는지, 줄의 깊이 0인 `:`나 `=`가 어디 있는지를 알아냅니다. 어느 것도
++       클래스패스가 필요 없습니다. `infixBase`는 스캐너로 토큰화하고, 나머지는 텍스트만으로
++       처리합니다. 오프셋은 텍스트 안의 문자 오프셋이며, 커서는 `offset - 1`에 있는 문자
++       바로 뒤에 있습니다.
+
+% 2 1 0 04aa4225d2d299b81e97b6b4927c0520
+
+% 3 1 0 02c9494183f0ddf60a916bd8fe5d42a8
+
+% 0 1 0 007968fca71aa9ce09f368212b302b1a
+
+% 0 1 0 1ae93907747142ea02a04f67d5828454
+
+% 0 1 0 16ccf6396543468c196badf60f2f1fd4
+
+% 0 1 0 13d20117e359dd8d1cd2c37052de4e0c
+
+% 0 1 0 00fa7280df3018cf14cbe9d5603b19bf
+
+% 1 1 0 1a8b6e210d10d7a70c3114dd70e97093
+
+@ 0 2 0 174f67c55f1201c806ade274d2a01159
++       `soundness` 우산 패키지에서 `Fragment`라는 이름은 honeycomb의 것이므로, 이것은
++       `harlequin.Fragment`로 이름을 지정하여 임포트합니다.
+
+% 0 1 0 15a39807b75f835b0c86af505da8e2a0
+
+% 1 1 0 0448ba3478cf9f3a01d7f36d9d07e679
+
+@ 0 13 0 00f14dc760acf3cc06526cb4dd560179
++   entry .identifierChar   문자가 영숫자 식별자의 일부가 될 수 있는지 여부
++       문자, 숫자, 또는 `_`입니다.
++   entry .identifierStart   어떤 오프셋에서 끝나는 부분 식별자가 시작하는 오프셋
++       `offset`에서부터 `identifierChar`들을 거슬러 훑습니다. 커서가 식별자 문자 뒤에 있지
++       않으면 `offset`과 같습니다.
++   entry .memberBase   커서 위치의 멤버 선택 기반과 부분 이름
++       `memberBase(code, offset)`는 커서 위치의 텍스트를 기반(부분 멤버 이름 바로 앞의 `.`까지
++       그것을 포함한 모든 것)과 부분 이름으로 나눕니다. 커서가 멤버를 선택하고 있지 않으면
++       (첫 토큰인 식별자, 임포트의 첫 세그먼트) 기반은 `Unset`이며, 열거할 기준이 되는 고정된
++       타입이 없습니다. `memberBase(t"text.length", 7)`은 `(t"text.", t"le")`입니다. 부분
++       이름은 입력의 끝이 아니라 커서에서 끝납니다.
++   entry .introducers   그 뒤의 식별자가 값이 아니라 이름이 되는 키워드들
+
+% 0 1 0 176fe969df7071c415e6e53995202934
+
+@ 0 37 0 00ca332baba4b5ba0af9991865daf94d
++       `import`, `export`, `case`, `extension`, `new`입니다. 이것들 뒤에 오는 이름은 정의되거나,
++       임포트되거나, 생성되는 중이므로 중위 수신자가 아닙니다.
++   entry .infixBase   공백과 부분 이름 앞의 값 수신자, 합성된 `.`과 함께
++       커서가 `<value> <space> <partial>`(공백이 뒤따르는 값, 즉 중위 메서드를 입력하는 중)에
++       있을 때, `infixBase(code, offset)`는 멤버 완성 경로가 처리하도록 끝에 `.`을 붙인 값
++       표현식과 부분 이름입니다. `infixBase(t"xs ma", 5)`는 `(t"xs.", t"ma")`입니다. 값
++       수신자가 없으면 기반은 `Unset`입니다. 공백 앞의 토큰이 키워드(하드든 소프트든, 모든
++       Scala 3 키워드가 거부되므로 `erased ab`와 `inline de`에는 수신자가 없음), 연산자, 쉼표,
++       여는 괄호이거나, 정의나 임포트 위치의 이름(`val xs ma`)인 경우입니다. 괄호로 묶인
++       수신자는 균형 잡힌 그룹으로 훑으므로, `hal(nym, sly) ma`는 `hal(nym, sly).`를 냅니다.
++   entry .expressionStart   텍스트 끝에서 끝나는 값 표현식이 시작하는 곳
++       식별자 문자, `.`, 균형 잡힌 괄호 그룹을 거슬러 훑으며, 깊이 0의 연산자, 공백, 여는
++       괄호에서 멈춥니다. `expressionStart(t"a + hal.nym")`은 `4`이고, `hal(nym).sly`에
++       대해서는 `0`입니다.
++   entry .unclosed   열린 채 남은 괄호들을 닫는 괄호, 가장 안쪽부터
++       `unclosed(t"hal(nym, List[Int")`는 `List(']', ')')`이므로, 이것들을 순서대로 덧붙이면
++       조각이 완성됩니다. 문자열 및 문자 리터럴(일반, 이스케이프, 삼중 따옴표) 안과 줄 주석 및
++       블록 주석 안의 괄호는 세지 않습니다. 열린 것이 없는 닫는 괄호는 무시되므로, 그룹 안에서
++       잘라 낸 조각도 훑을 수 있습니다. 스캐너는 보간의 `${…}` 안을 들여다보지 않으며, 그
++       부분은 문자열로 통과합니다.
++   entry .outermost   검사를 만족하는 첫 번째 깊이 0 문자의 오프셋
++       `outermost(code, ':')`는 모든 괄호 그룹, 문자열, 주석 바깥에 있는 첫 `:`의
++       오프셋(`def f(a: Int): String`에서 매개변수의 콜론이 아니라 반환 타입의 콜론)이며,
++       없으면 `Unset`입니다. `outermost(code)(predicate)`는 대신 깊이 0인 각 문자의 오프셋을
++       검사하며, "`>`가 뒤따르지 않는 `=`" 같은 검사를 위한 것입니다.
++   entry .split   텍스트에서 깊이 0인 구분자 출현들 사이의 부분들
++       `split(t"a.*, b.{c, d}, e.given", ',')`는 `a.*`, ` b.{c, d}`, ` e.given`입니다. 괄호
++       안의 구분자는 나누지 않습니다. 부분은 다듬어지지도 않고, 비어 있어도 버려지지 않으므로
++       구분자의 위치를 복원할 수 있습니다. 최상위 구분자가 없는 텍스트는 그 자체가 유일한
++       부분입니다.
++   entry .groups   깊이 0에서 열린 각 괄호 그룹의 내용, 순서대로
++       `groups(code)`는 정의 헤더의 매개변수 절들을 괄호 없이 줍니다.
++       `def f[T](a: T, b: (Int, Int))(using c: C): T`는 `a: T, b: (Int, Int)`와
++       `using c: C`를 주며, `groups(code, '[')`는 타입 매개변수 절들을 줍니다. 열리고 닫히지
++       않은 그룹은 미완성이므로 생략됩니다.
+
+@ 0 1 0 0e0a7b88532e54920462e406ea276c07
++ entry .Lexis   키워드 완성을 위해 prophesy의 `Lexeme` 알파벳에 대응시킨 harlequin의 토큰들
+
+% 1 1 0 181d00e0669699e119796ce7ec9b81f8
+
+@ 0 9 0 11fec2e5334320270bb772b2d4f1d93c
++       키워드 완성은 문법적입니다. 캐럿 뒤에 무엇이 올 수 있는지는 심볼 테이블이 아니라 그
++       앞의 토큰들에 달려 있습니다. `Lexis`는 토큰 스트림을 prophesy의 `Lexeme`들(식별자
++       텍스트는 상관없지만(항 식별자는 그냥 `Term`) 각 키워드와 기호는 의미가 있고, 각 문장
++       경계에 `Break`가 있는 추상화)에 대응시키며, 캐럿 위치에서 역순 컨텍스트를 추출하고,
++       prophesy의 `ScalaKeywords.pattern`이 그것을 조회합니다. 같은 대응이 런타임의 완성과
++       패턴 트리를 도출하는 코퍼스 분석 모두에 쓰이므로, 둘은 컨텍스트가 어떤 모습인지에 대해
++       항상 일치합니다. 캐럿이 있는 `Scala.highlight`가 이것을 쓰며, 컨텍스트 자체를 원하는
++       호스트는 `context`를 호출합니다.
+
+% 2 1 0 0548a510b62e6e1408a53be6f65c9f45
+
+% 3 1 0 12abd6e178049b360259435116055e59
+
+% 0 1 0 154f59fe455a909d04684671b33268f7
+
+% 0 1 0 130ab1d339c5351b0801b2ee68a894db
+
+% 0 1 0 0cab33ce56e500ba1126ae7a393f6144
+
+% 1 1 0 13f04f1478701d600f5d9def60a14462
+
+% 0 1 0 1c47372dcad07f410677dec019254fe9
+
+@ 0 18 0 1d233569dd3b0e531b18591ca6cd7cd1
++   entry .lexeme   토큰 하나의 렉심, 공백이면 `Unset`
++       구두점은 액센트가 아니라 텍스트만으로 분류됩니다(`(`는 `Open(Round)`, `=`는
++       `Symbol`). 키워드나 수정자는 텍스트로 분류됩니다. 항 식별자는 `Term`이지만, `inline`이나
++       `using` 같은 소프트 수정자는 캐럿 앞에서는 식별자와 구별할 수 없으므로 어디에 나타나든
++       `Keyword`입니다. 타입은 `Typal`이고, 숫자와 문자열은 `Literal`이며, `Unparsed` 토큰은
++       아무것도 기여하지 않습니다.
++   entry .lexemes   `SourceCode`의 렉심 시퀀스 전체, `Start`가 먼저
++       새 문장을 시작하는 각 줄 경계, 즉 직전의 비어 있지 않은 줄과 같거나 더 얕게 들여 쓴
++       비어 있지 않은 줄에 `Break`가 삽입됩니다. 더 깊이 들여 쓴 줄은 둘러싼 표현식을
++       이어 가므로 경계를 만들지 않습니다.
++   entry .context   캐럿 위치의 부분 식별자와 그 앞의 역순 렉심 컨텍스트
++       `context(text, caret, limit)`는 캐럿에 닿아 있는 식별자 조각(캐럿이 식별자 문자 뒤에
++       있지 않으면 `Unset`)과 그 앞의 렉심들로, 가까운 것부터 최대 `limit`개(기본값 8)입니다.
++       조각 앞의 텍스트는 토큰화 깊이로 새로 토큰화되므로 컴파일러가 실행되지 않습니다. 마지막
++       의미 있는 줄과 같거나 더 얕게 들여 쓴 빈 줄 위의 캐럿은, 문장이 입력되고 나면 가지게 될
++       `Break`를 내보냅니다.
+
+@ 0 8 0 06cb0264545ea99b199f6626867e956b
++ entry .ScalaSyntaxPalette   터미널에서 소스를 렌더링하기 위한, 액센트마다 색상 하나를 가진 팔레트
++     `syntaxHighlighting` 렌더러가 given으로 받는 타입입니다. `Form = Srgb`인 iridescence
++     `Palette`를 각 `Accent`의 색상(`scalaError`, `scalaNumber`, `scalaString`,
++     `scalaTerm`, `scalaType`, `scalaKeyword`, `scalaSymbol`, `scalaParenthesis`,
++     `scalaModifier`, 그리고 기울임꼴로 렌더링되는 `Unparsed` 토큰을 위한
++     `scalaComment`)과, 번호를 매기는 렌더러의 여백을 위한 세 색상(배경인 `margin`, 줄 번호를
++     위한 `accented`, 구분선과 오류 표시를 위한 `subdued`)으로 세분화한 것입니다. `Palette`
++     자체는 `background`와 `foreground`를 요구합니다.
+
+@ 0 2 0 1ae7f8f519dfe3c91b7c90888155a6b0
++     팔레트는 색상의 선택이므로 어떤 라이브러리도 기본값을 제공하지 않습니다. 프로그램은
++     iridescence 색상으로 필드를 채워 팔레트를 given으로 정의합니다.
+
+% 2 1 0 15b054493bc6e83310f7245c80120b93
+
+% 1 1 0 0a47f914ed53260906bd03717b3d64ff
+
+@ 0 1 0 048e6dcaed9f474e0dc661747b5de4d6
++       label 모든 팔레트가 가진 두 색상을 갖춘 iridescence 팔레트
+
+% 1 1 0 1ae4ad7ad37691970d37420c82b4674f
+
+% 2 1 0 105b58b0bff9912b1e1aff0a63e89455
+
+% 3 1 0 085ef1c599d5ad6f0c1290a4f9162696
+
+% 0 1 0 1c5105bf2ded1a6c183d4b520816a133
+
+% 0 1 0 12be1f334bff8e0e029d03aba2aa7e05
+
+% 1 1 0 121369581c344c8e03fe5814df6ad70c
+
+@ 0 1 0 108e2b37694051d31a749ceb23d54205
++       label 액센트마다 색상 하나
+
+% 1 1 0 0dfed74f1fb6f0f60a8fe86dacb49e5b
+
+% 2 1 0 1cd0a39ccb000de7066cb0f12668379f
+
+% 3 1 0 07b5d3d98573dbe008f1ed0360338ff4
+
+% 4 1 0 046af0df7b880bb01916ca87eef751c7
+
+% 5 1 0 0de06815052ab2240844ea0542eeb852
+
+% 6 1 0 159304fdddb5bf221db5fbbe59cbecdf
+
+% 7 1 0 0732ec1bf5b875d41565a71e2c928712
+
+% 8 1 0 14a97170fadc8375145f5ba74698f8f7
+
+% 9 1 0 1e02b96f93d5e00d1df50155789619c0
+
+% 10 1 0 060af502a1be25b809427c4bfa8a159f
+
+% 11 1 0 0baec0da803afef61a6f84d5420c810b
+
+% 12 1 0 09df46bbb18ed18e0799749a79fa438d
+
+% 13 1 0 056a2353b08972581e304d1e076f97f4
+
+% 14 1 0 1c4d202dadc05db307e0031b358d4f13
+
+% 15 1 0 0d6410dc0858ebaa138e92f3f5ab5088
+
+% 1 1 0 154ae048216c3eba1e3041795da1bdcd
+
+@ 0 1 0 0ef6ac7810bc7c37097ad21efd52f3b7
++       label 그리고 번호를 매기는 렌더러의 여백이 쓰는 세 색상
+
+% 1 1 0 1ab440d7ef199a9c116e5c0324d9d714
+
+% 2 1 0 0f405c77f41a88691906908e39e3cce1
+
+% 3 1 0 03be81da507ec1e71f33937f0052e8dd
+
+% 4 1 0 134c592785ef68411cbc246336d38b42
+
+% 5 1 0 1d576a6ba7d4351c0ca65c83bf0a132e
+
+% 6 1 0 0d68a79acce413c90abc3b85405b05d0
+
+% 7 1 0 06312efffb43c6931d91b9d73e7a2f3a
+
+% 8 1 0 075130b416dd866511ca63a2412e599c
+
+% 9 1 0 159c89f9473d65ca1f23b29234adb1c3
+
+% 10 1 0 16c7aba49e7038c21d389cf211b99a0d
+
+% 11 1 0 1d53be140ecd49991b50d1aa2ffec3d1
+
+% 12 1 0 10b04b41fa58fdd20dabdbd6ef9e599d
+
+% 13 1 0 05f3f35d073db10301dc67bffd8998fb
+
+% 14 1 0 1381c5c45c0e8ff60ae46ed99cc0c148
+
+% 15 1 0 06fd9c3eb88fb6921be688bbfd104fb1
+
+% 0 1 0 0d90f83bc3f6cf2f0af1fd58929d39cd
+
+% 0 1 0 05524847f758719e001046b28d2e84ef
+
+% 0 1 0 1d8ed67aeda2162c07754abb715e4439
+
+% 1 1 0 059d7ba465bd36050d11b3cf6ad4baea
+
+% 1 1 0 11e767d9efb47d1a0f4b85a0051bf1dd
+
+@ 0 4 0 05a28952c44505c608823da5b9844dc7
++     팔레트는 각 액센트를 색상에 대응시킬 뿐 그 이상이 아닙니다. 토큰이 바인딩인지 사용인지는
++     그 `Token.Role`이며, 바인딩에 대한 추가 스타일은 그 위에 적용되는 정책입니다. 같은
++     팔레트가 punctuation의 `scalaTeletypeFormattable`과, 컴파일러 메시지에 대한 delicious의
++     `teletype` 렌더링에도 쓰입니다. `harlequin.ansi`에 있습니다.
+
+@ 0 1 0 1ee590af26df71fe13cdbbebeac545a7
++ entry .syntaxHighlighting   강조된 소스의 터미널 렌더러들, 각각 이름으로 임포트하는 given
+
+% 1 1 0 0b113dd5104cd4be140416bba505276f
+
+@ 0 4 0 0c08b3267c5445bb123f56ac3f41810c
++       `harlequin.ansi`에 있는 세 개의 escapade `Teletypeable` given이며, 각각 스코프에
++       `ScalaSyntaxPalette` given이 필요합니다. `numberedTeletypeable`과
++       `unnumberedTeletypeable`은 둘 다 `SourceCode`를 렌더링하므로 정확히 하나를 이름으로
++       임포트합니다. `tokenTeletypeable`은 `SourceCode.Token` 하나를 렌더링하며, 다른 둘이 각
++       토큰에 쓰는 것입니다.
+
+% 2 1 0 07463a9a7e93f2ad0fa3198d1ca3fb4c
+
+@ 0 1 0 098cedece490c6d1187f4b64f2ba4f23
++       alternative 번호 없음
+
+% 1 1 0 0e62336eeefa0b5f128f127e98f40e04
+
+% 2 1 0 0c9aba39c514347e1cdf601477946b00
+
+% 0 1 0 163face8aa7685061f9dcb3af3a9c903
+
+% 1 1 0 063b17405d48ecfb0f74c8544acac5d7
+
+% 2 1 0 198efb978632431d01ad5794fdc20441
+
+% 0 1 0 1d9b6b00bfb2c2810612825c51089ae9
+
+% 0 1 0 0415394804b2e16d1d89fda257973ac7
+
+@ 0 1 0 0864d805beb13bff02855545ed68159e
++       alternative 번호 있음
+
+% 1 1 0 1a681e5f152d919c0d170fa686d03561
+
+% 2 1 0 1a85ef6219e86978125c4953898ba1fa
+
+% 0 1 0 1b1e3515306f437106327e63297d5c2a
+
+% 1 1 0 1b47376bb9a3d6310e526250fa84bfae
+
+% 2 1 0 06eeb4d69d88b9a210f860c02f9d9b32
+
+% 0 1 0 002f8514c84cc1c016073d8c9b3e9e1b
+
+% 0 1 0 04482772b3ea7f800b9389a811248f97
+
+% 1 1 0 1b80c9285a4498591ab89a9c41cfbfd4
+
+% 2 1 0 1ed52e6502364ca202ba582a21502ccf
+
+@ 0 3 0 1c6c184d59b85deb176ae972cc421448
++       `soundness` 우산 패키지의 `syntaxHighlighting` 패키지에는 `numberedTeletypeable`과
++       `unnumberedTeletypeable`만 반영되어 있습니다. `tokenTeletypeable`은
++       `harlequin.syntaxHighlighting.tokenTeletypeable`로 임포트합니다.
+
+% 0 1 0 173eead191544d4b16bbfa86edb81f5f
+
+% 1 1 0 1752b63d1c2e0eb112c92d4c7f128236
+
+@ 0 15 0 1ae756e66c0ef71e0034b4c1c194c879
++   entry .tokenTeletypeable   `Token` 하나를 그 액센트의 팔레트 색상으로 렌더링함
++       각 액센트는 같은 이름의 팔레트 색상으로 렌더링되며(`Error`는 `scalaError`로,
++       `Parens`는 `scalaParenthesis`로, 등등), `Unparsed` 토큰(공백과 주석)은 `scalaComment`와
++       기울임꼴로 렌더링됩니다. 토큰의 역할에는 스타일이 적용되지 않습니다.
++       `ScalaSyntaxPalette`가 필요합니다.
++   entry .numberedTeletypeable   `SourceCode`를 줄 번호 여백과 함께 렌더링하고, 포커스를 표시함
++       각 줄 앞에는 (`SourceCode#offset`부터의) 번호가 마지막 줄 번호의 너비에 맞추어 오른쪽
++       정렬되어 팔레트의 `margin` 배경 위에 `accented` 색상으로 붙고, 그 뒤에 `subdued`
++       색상의 `┋` 구분선이 옵니다. `SourceCode#focus`가 표시됩니다. 너비가 0인 한 줄짜리
++       포커스는 그 열 아래에 `╱╲` 캐럿을, 너비가 있는 것은 `‾` 밑줄을 받으며, 둘 다
++       `scalaError` 색상입니다. 여러 줄에 걸친 포커스는 그것이 덮는 줄들의 여백에 `║`를
++       표시합니다. `ScalaSyntaxPalette`가 필요합니다.
++   entry .unnumberedTeletypeable   `SourceCode`를 줄들만으로 렌더링함, 액센트별로 색칠됨
++       줄들을 개행 문자로 이으며, 각 토큰은 그 액센트의 색상이고, 여백도 포커스 표시도
++       없습니다. `ScalaSyntaxPalette`가 필요합니다.
+
+@ 0 1 0 01fcb0d30ecd6d6b194a80a2439b9f26
++ entry .CommonFormattable   펜스 코드 블록을 토큰마다 `<code>` 요소 하나씩인 HTML로 렌더링함
+
+% 1 1 0 153f30c2cec9bfc6111f5e854c808094
+
+@ 0 7 0 05e2f5552b155fa6112606c2ed446908
++       `harlequin.md`에 있는, `formattables.scalaFormattable`과
++       `formattables.javaFormattable` 뒤의 punctuation `Formattable`입니다. Markdown 문서에서
++       `scala`나 `java` 태그가 붙은 펜스 블록은 `Scala.highlight`나 `Java.highlight`로 강조되어
++       `<div class="amok"><pre>…</pre></div>`로 렌더링되며, 각 줄은 `<span class="line">`,
++       각 토큰은 액센트와 역할을 클래스로 가진 `<code>`가 됩니다. 스타일시트가 이 프런트엔드의
++       스타일 정책입니다. `.keyword`는 키워드에 색을 입히고, `.binding`은 바인딩을 그 액센트의
++       색상 위에 기울임꼴로 만들 수 있습니다.
+
+% 2 1 0 1b3ec30ec96a63b61397e4c61196e09a
+
+% 3 1 0 116d8a966cc82f8714fe4b6c1ff77f6c
+
+% 0 1 0 1e0628804613fc050acf27853468e6a3
+
+% 0 1 0 06ef0ad5c547523e0be5c0168cb74eb2
+
+% 1 1 0 1d5146cbbfb7cf311b1e6e766770e870
+
+@ 0 3 0 150ae4d805c3433500d9e8ed51b0ac34
++       다른 언어를 위한 사용자 정의 프런트엔드는 `Self` 타입(펜스 태그)과, 내용을 강조하고
++       `SourceCode`를 트레이트의 `postprocess`에 넘기는 `format`으로 트레이트를 확장합니다.
+
+% 0 1 0 0c00e5e96b09d4a91d217845bff4fa78
+
+% 0 1 0 0fd5d0ca9465838a047f7bbfdfa290cc
+
+@ 0 7 0 13c0fb89c04599ad15f25527982cf14d
++   entry #lineClass   요소에 `class="line"`과 `class="amok"`을 허용하는 given
++   entry #classes   토큰의 CSS 클래스: 액센트, 그리고 역할이 있으면 역할
++       `classes(accent, role)`은 액센트의 소문자 이름(`keyword`, `term`, `typal`, …)과, 항이나
++       타입 식별자라면 `binding` 또는 `usage`로 이루어진 `ClassList`입니다.
++   entry #element   `<code class="…">text</code>`로 나타낸 토큰
++       `element(accent, role, text)`는 `#classes`를 class 속성으로, 토큰의 텍스트를 내용으로
++       가진 `code` 요소입니다.
+
+@ 0 1 0 0a76c069f46b9f3c1ef25d40f27c97ac
++ entry .Shim   harlequin이 감싸는 컴파일러 내부 API의 표기, 컴파일러 계열별
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 7 0 19318569f70d92601f59180d6417fdc4
++       직접 사용하기 위한 것이 아닙니다. `harlequin.compiler`는 Scala 3.9 계열용 `Shim`
++       하나와 3.10용 하나를 가지며, 각 계열의 형태에 맞추어 같은 이름들을 정의하므로,
++       harlequin의 다른 어떤 부분도 어느 쪽이 쓰이는지 알지 못합니다.
++   entry .interactiveDriver   완성을 위한, 컴파일러 설정 위의 `InteractiveDriver`
++       3.10은 드라이버의 `Option[LogicalPackage]` 매개변수를 기본값 없는
++       `CachedLogicalPackage`로 바꾸었습니다. 3.9 심은 이를 생략하고, 3.10 심은 같은 빈
++       경우인 `CachedLogicalPackage.none`을 전달합니다.

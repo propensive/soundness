@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 17 0 0ec7a54fa0928f921723afad3dc6834b
++ column  기준
++ column  항목
++ row  `proscenium.compat`가 비어 있음  `core-2`
++ row  proscenium 밖의 어떤 파일도 `scala.collection`을 임포트하지 않음  `core-3`
++ row  `lib/`에 `caps.unsafe` 탈출구가 남아 있지 않음  `safety-4`
++ row  플랫폼 매니페스트가 CI에서 강제되고, 그 제외 사항에는 이유가 있으며, Android APK가 CI에서 빌드되고 서명됨  `plat-1`, `plat-2`, `plat-3`
++ row  `etc/api-reduction-candidates.md`가 더 이상 존재하지 않음  `api-5`
++ row  모든 오류 타입에 볼트 코드와 문서 페이지가 있으며, CI에서 검사됨  `doc-1`
++ row  게시된 모든 모듈이 `doc/soundness/modules/` 토픽으로 다루어짐  `doc-4`
++ row  모든 컴포넌트에 대해 API 문서가 생성되고 게시됨  `doc-5`
++ row  `fury build`가 Mill 빌드와 증명상 동일하게 Soundness 자체를 빌드함  `tool-4`
++ row  fume이 전체 테스트 스위트를 실행하고, 비활성화된 스위트가 없음  `tool-2`
++ row  스크립트로 작성한 LSP 편집기 세션이 CI에서 통과함  `tool-3`
++ row  최근 연속된 열 번의 릴리스에서 호환성을 깨는 모든 변경이 에이전트가 실행할 수 있는 마이그레이션 지침과 함께 출시됨  `dist-2`
++ row  모든 릴리스가 증명된 LIRA 파일로 게시됨  `dist-7`
++ row  JOSE, TOML, WebAuthn이 출시됨  `brd-1`, `brd-2`, `brd-3`
++ row  에이전트가 `doc/`의 문서만 따라, 생태계 도구만 사용해 새 프로젝트를 아무것도 없는 상태에서 테스트되고 배포된 JVM과 JavaScript 웹 애플리케이션으로 만들며, 이 워크스루가 CI에서 실행되고 기록됨  `doc-8`

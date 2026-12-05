@@ -1,0 +1,145 @@
+jiku 2 language
+
+@ 0 1 0 00ad22d7271203d206f2ed84ead7da78
++ # 예시 데이터
+
+@ 0 4 0 0dfb2caf35152be70cba6baa32843441
++ Soundness는 예시를 셰익스피어에서 가져옵니다. 이름, 장소, 레코드, 임의의 문자열이 필요한 모든
++ 튜토리얼, API 오버레이, 테스트, 벤치마크, 소스 주석은 희곡에서, 그것도 잘 알려진 작품을 우선하여
++ 가져옵니다. 그러면 예시들이 하나의 작품처럼 읽힙니다. 한 튜토리얼에서 `Person(t"Hamlet", 30)`을
++ 만난 독자는 다음 튜토리얼에서도 같은 배역을 만납니다.
+
+@ 0 2 0 16e7fda2ca3598810b79d58e66e50a48
++ `make build`가 실행하는 `etc/check-example-data.py`가 선을 지킵니다. 어떤 파일도
++ `etc/example-data-baseline.tsv`가 기록한 것보다 폐기된 어휘에서 온 예시를 더 늘릴 수 없습니다.
+
+@ 0 1 0 00fc3e5b335d65ac1d02aa34fde5cdf1
++ ## 폐기된 것
+
+@ 0 6 0 197a9c8fa2e8b8cb1bbb4edf84b59082
++ - **실존하거나 지어낸 사람.** Alice와 Bob도, Ada Lovelace도, Jon도 안 됩니다. 반려동물(Rex), 다른
++   허구(Gondor, *Dune*), 브랜드(Acme, the Beatles)도 포함합니다.
++ - **회사 구조.** `Company(ceo, cto)`, `Org`, `Firm`, `Employee`, `Department`, `salary`, `boss`도,
++   그 대용으로 쓰는 `Role`, `Worker`, `Team`, `Crew`도 안 됩니다.
++ - **메타구문 자리표시자.** 값으로든 타입으로든 `foo`, `bar`, `baz`, `qux`, `quux`, `bippy`는 안 되며,
++   "lorem ipsum"도 안 됩니다.
+
+@ 0 1 0 0bbd24c296df1f73154999451a5b135f
++ ## 원칙
+
+@ 0 17 0 1fbf36b3f4fd355d0694cdc43d0871e7
++ - **옛 예시가 아니라 기능을 예시하기.** 대체물이 대체되는 것을 닮을 필요는 없습니다. `Employee`가
++   신하가 되는 것이 아닙니다. 옛 예시는 버리고, 예제나 테스트가 보여 주어야 하는 것, 즉 중첩된
++   레코드, 같은 타입의 두 필드, 갱신할 리스트, `Text`를 기대한 자리의 `Int`를 위해 새 예시를
++   고릅니다. 그 구조적 성질이 예시가 지켜야 할 유일한 것입니다.
++ - **예시 하나에 희곡 하나.** Hamlet은 Tybalt가 아니라 Laertes와 결투합니다. 한 희곡에서 가져온
++   데이터는 목록이 아니라 한 장면처럼 읽힙니다.
++ - **잘 알려진 희곡을 우선하기:** *Hamlet*, *Romeo and Juliet*, *Macbeth*, *Othello*, *King Lear*,
++   *A Midsummer Night's Dream*, *The Tempest*, *Twelfth Night*, *Much Ado About Nothing*,
++   *The Merchant of Venice*, *Julius Caesar*, 그리고 *Henry IV*와 *Henry V* 희곡들.
++ - **팔레트를 재사용하기.** 아래의 형태들은 어디서나 되풀이됩니다. 다른 것을 지어내기 전에 그중
++   하나를 쓰고, 어느 것도 그 기능을 보여 주지 못할 때는 언제든 새로 지어냅니다.
++ - **폐기된 이름과 같은 이름의 인물을 피하기.** Peter Quince, John of Gaunt, Paulina는 그들이 대체하는
++   임의의 사람들처럼 읽히며, 검사가 이들을 셉니다.
++ - **익스포트에 주의하기.** `soundness.*`를 임포트하는 예제는 그 네임스페이스를 공유합니다.
++   `History`, `Hero`, `Setting`은 이미 그곳의 타입이므로, 필드 이름으로만 씁니다.
++ - **셰익스피어는 유일한 실존 인물입니다.** 예제의 책은 그를 저자로 지목할 수 있습니다.
+
+@ 0 1 0 1b6bb2c7d460631708ec9493d135b961
++ ## 팔레트
+
+% 2 1 0 19400e55f541b63d1c784f9270a7bcb4
+
+@ 0 22 0 1cdd7adae55599570fa20beed70483a0
++ column  보여 줄 것
++ column  형태
++ column  데이터
++ row  `Text`와 `Int`로 된 평평한 레코드  `Person(name: Text, age: Int)`  Hamlet 30, Juliet 13, Lear 80. 원전에 나이가 없으면 그럴듯한 나이
++ row  레코드 안의 레코드. 같은 타입의 두 필드. 필드 경로  `Play(title: Text, hero: Person, villain: Person)`, `Duel(challenger: Person, opponent: Person)`  Othello와 Iago. Hamlet과 Laertes. `hero.name`, `villain.age`
++ row  리스트 필드. 깊은 옵틱. 컬렉션 안의 갱신  `Play(title: Text, acts: List[Act])`, `Act(number: Int, scenes: List[Scene])`, `Scene(number: Int, place: Text)`  *Macbeth*: "A heath", "Dunsinane"
++ row  레코드의 리스트  `Troupe(name: Text, players: List[Person])`  Quince, Bottom, Flute, Snug, Snout, Starveling
++ row  합 타입  `enum Genre { case Comedy, Tragedy, Romance }`. `Sonnet(number: Int)`과 `Song(title: Text)`을 가진 `Verse`
++ row  여러 스칼라 타입  `Speech(speaker: Text, act: Int, scene: Int, aside: Boolean)`, `Sonnet(number: Int, firstLine: Text)`  Sonnet 18, "Shall I compare thee to a summer's day?"
++ row  선택적이거나 기본값이 있는 필드  `Person(name: Text, age: Optional[Int])`, `aside: Boolean = false`  the Fool, the Porter
++ row  맵 필드  `Play(title: Text, cast: Map[Text, Person])`
++ row  재귀 타입  `Lineage(name: Text, heirs: List[Lineage])`  Lear. Goneril, Regan, Cordelia
++ row  요소 옆의 속성. 키가 있는 레코드  `Play(title: Text, @attribute year: Int)`  *Hamlet* 1603, *Macbeth* 1606
++ row  여러 부분으로 된 이름  `FullName(first: Text, last: Text)`  Nick Bottom, Francis Flute, Toby Belch. Caius Martius Coriolanus
++ row  일부러 ASCII가 아닌 텍스트    Cæsar, Æmilia (폴리오판의 철자)
++ row  두 당사자와 엿듣는 자    Romeo, Juliet, Tybalt
++ row  호스트, 사용자, 경로, 주소    `elsinore.local`, 사용자 `hamlet`, `/home/hamlet`, `juliet@example.com`, "Hamlet's Printer"
++ row  장소와 기관    Elsinore, Verona, Venice, Dunsinane, the Globe
++ row  동물    Crab, Tray, Blanch, Sweetheart, Graymalkin
++ row  임의의 문자열, 키, 경로 세그먼트, 식별자    한 희곡에서 가져온 이름이나 장소: `/verona/capulet/juliet`
++ row  타입에 관한 규칙 속의 임의의 타입 이름  `Play`, `Act`, `Scene`, `Sonnet`  `PlayScene`이 아니라 `Play.Scene`. `read[Play in Json]`
++ row  채움용 산문    독백
+
+% 1 1 0 0d60d75bdac0c7a70a9416ff94da4605
+
+@ 0 2 0 16ed00497350bcc51236ed4da459fce9
++ 주소는 `juliet@example.com`과 `elsinore.local`처럼 예약된 예시 도메인을 유지합니다. 로컬 부분과 호스트
++ 레이블만 셰익스피어에서 가져옵니다.
+
+@ 0 1 0 1ec809304fa7b2230fd50dd47c32fdd5
++ ## 문자열의 길이가 중요할 때
+
+@ 0 5 0 18b1d5b5fd12bc160598ac14849bbb97
++ 어떤 결과는 예제 문자열의 길이에 달려 있습니다. 렌더링된 표의 열 너비, 패딩되거나 정렬된 텍스트,
++ 바이트 오프셋, 인코딩된 길이, 벤치마크의 페이로드 크기 같은 것입니다. 그런 결과가 잘못되면 테스트는
++ 알려 주지만, `doc/api/*.tel`의 `// result` 주석은 아무것도 그것을 검사하지 않으므로 알려 주지 않습니다.
++ 그러니 길이가 중요한 곳에서는 필요한 길이의 이름을 고르고, 보여 준 결과가 바뀌는 곳에서는 결과를
++ 손으로 고치지 말고 예제를 다시 평가합니다.
+
+% 2 1 0 0d5b0364aff67ccd047b6a53b6f6af30
+
+@ 0 2 0 0450793c3d276d650b87381f98d0f7db
++ column  길이
++ column  이름
+
+% 0 1 0 05838b547c185a0b1d71533d94b5b7cc
+
+% 0 1 0 106f9094cb45f4b5054a72b41969bacf
+
+% 0 1 0 146bc6a46d115e0f0a559e6c01800de5
+
+% 0 1 0 044c8bab42fcffce0d75b6c9be50c5f9
+
+% 0 1 0 13ebe2d7f8a079e61e16184884e482ad
+
+% 0 1 0 18518201f294800c082b74f848c2de74
+
+% 0 1 0 1e64ea931e2adf070f1d86705728f8c0
+
+% 1 1 0 145ed1411e44af450f292420d0cd7e53
+
+@ 0 2 0 075e53839c4735311ebc169d51603f52
++ 결함을 보여 주려고 존재하는 예시는 그 결함을 유지합니다. `verona..capulet`은 여전히 빈 세그먼트가
++ 있는 경로이며, 지어낸 유니코드 이름은 여전히 존재하지 않아야 합니다.
+
+@ 0 1 0 09a4c025eb1262a2140c07e1c4a75d40
++ ## 예시가 아닌 것
+
+@ 0 1 0 10f221a6a9657ba610b506bf1728a0b9
++ 검사는 어휘가 아니라 예시를 셉니다. 다음은 그대로 둡니다:
+
+@ 0 9 0 14f3412636e7f3a00c7e9435d140dcf6
++ - API나 프로토콜 자체인 이름. `Newton`과 `Henry` 같은 단위, harlequin, sibylline, synesthesia,
++   bitumen의 `Role`, `Bar`와 차트의 막대, parasite의 `Worker`, X.509의 `Organization`, 리액터의
++   보스 스레드;
++ - 가져오거나 캡처한 데이터. IANA 레지스트리, CommonMark 명세, 서드파티 OpenAPI 문서와 스키마, W3C
++   샘플, 유니코드 데이터, *War and Peace*;
++ - 표준이 공개한 테스트 벡터. 그 바이트는 고정되어 있음(변수 이름은 그렇지 않음);
++ - 릴리스된 마이그레이션 노트. 작성된 내용의 기록이므로;
++ - 사람이나 회사를 암시하지 않는 일반적이고 중립적인 데이터. 도형, 색, 과일, "Hello world", 팬그램,
++   그리고 지리나 시간이 주제일 때의 실제 도시.
+
+@ 0 2 0 17ef14cf36f08a6519bcc4709273fc00
++ 검사가 이 중 하나를 세면, 문구를 바꾸지 말고 스크립트의 `GENUINE` 표에 그 파일을 지정합니다.
+
+@ 0 1 0 016d3e30a66cc40012b74d6986c89b92
++ ## 남은 것 처리하기
+
+@ 0 3 0 098dfa450c90f2f50f88eb639191aaec
++ `python3 etc/check-example-data.py --list '<glob>'`는 경로 아래에서 세어진 모든 줄을 대기열로
++ 출력하고, `--totals`는 측정 지표를 출력합니다. 변경으로 파일의 예시가 제거되면 `--update`로 그 파일의
++ 행을 낮춥니다.

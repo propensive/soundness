@@ -1,0 +1,41 @@
+jiku 2 language
+
+@ 0 39 0 136f115cd774eb38038f6c08e069f0ca
++       여기 있는 모든 통화의 모듈러스는 100이며, 엔이나 원처럼 실제로는 보조 단위가 없는
++       통화도 마찬가지입니다. 여기 없는 통화는 `Currency()`로 선언합니다.
++   entry .Usd   미국 달러, `USD`, 표시 기호 `$`
++   entry .Eur   유로, `EUR`, 표시 기호 `€`
++   entry .Jpy   일본 엔, `JPY`, 표시 기호 `¥`
++   entry .Gbp   영국 파운드, `GBP`, 표시 기호 `£`
++   entry .Cny   중국 위안(런민비), `CNY`, 표시 기호 `¥`
++   entry .Aud   호주 달러, `AUD`, 표시 기호 `A$`
++   entry .Cad   캐나다 달러, `CAD`, 표시 기호 `C$`
++   entry .Chf   스위스 프랑, `CHF`, 표시 기호 `CHF`
++   entry .Hkd   홍콩 달러, `HKD`, 표시 기호 `HK$`
++   entry .Sgd   싱가포르 달러, `SGD`, 표시 기호 `S$`
++   entry .Sek   스웨덴 크로나, `SEK`, 표시 기호 `kr`
++   entry .Krw   대한민국 원, `KRW`, 표시 기호 `₩`
++   entry .Nok   노르웨이 크로네, `NOK`, 표시 기호 `kr`
++   entry .Nzd   뉴질랜드 달러, `NZD`, 표시 기호 `NZ$`
++   entry .Inr   인도 루피, `INR`, 표시 기호 `₹`
++   entry .Mxn   멕시코 페소, `MXN`, 표시 기호 `$`
++   entry .Twd   신 타이완 달러, `TWD`, 표시 기호 `NT$`
++   entry .Zar   남아프리카 랜드, `ZAR`, 표시 기호 `R`
++   entry .Brl   브라질 헤알, `BRL`, 표시 기호 `R$`
++   entry .Dkk   덴마크 크로네, `DKK`, 표시 기호 `kr`
++   entry .Pln   폴란드 즐로티, `PLN`, 표시 기호 `zł`
++   entry .Thb   태국 바트, `THB`, 표시 기호 `฿`
++   entry .Ils   이스라엘 신 셰켈, `ILS`, 표시 기호 `₪`
++   entry .Idr   인도네시아 루피아, `IDR`, 표시 기호 `Rp`
++   entry .Czk   체코 코루나, `CZK`, 표시 기호 `Kč`
++   entry .Aed   아랍에미리트 디르함, `AED`, 표시 기호 `AED`
++   entry .Try   튀르키예 리라, `TRY`, 표시 기호 `₺`
++   entry .Huf   헝가리 포린트, `HUF`, 표시 기호 `Ft`
++   entry .Clp   칠레 페소, `CLP`, 표시 기호 `$`
++   entry .Sar   사우디 리얄, `SAR`, 표시 기호 `SR`
++   entry .Php   필리핀 페소, `PHP`, 표시 기호 `₱`
++   entry .Myr   말레이시아 링깃, `MYR`, 표시 기호 `RM`
++   entry .Cop   콜롬비아 페소, `COP`, 표시 기호 `$`
++   entry .Rub   러시아 루블, `RUB`, 표시 기호 `₽`
++   entry .Ron   루마니아 레우, `RON`, 표시 기호 `lei`
++   entry .Pen   페루 솔, `PEN`, 표시 기호 `S/`

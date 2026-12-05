@@ -1,0 +1,320 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0acd985fca7d839c13845c8c9a4936f2
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1015a776fc6b793b06a9a32c9c806981
++ info   물리량을 포함한 임의의 수치 구성 요소 타입에 대한 복소수, 박싱되지 않은 double 사용
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 4 0 08c85e3aae820eda0fed53c726d6b53b
++     _Baroque_는 `Complex`를 제공합니다. 실수부와 허수부가 연산에 필요한 산술을 갖춘 어떤
++     타입이든 될 수 있는 복소수입니다. `Int`, `Double`, 유리수 `Q64`, 또는 물리량이 될 수
++     있으므로, 복소 임피던스나 속도는 모든 합과 곱을 거치면서도 그 단위를 유지합니다. `i`는
++     허수 단위이며, `Complex[Double]`입니다.
+
+% 2 1 0 16d3af3012851a871a34ddcf0563aac1
+
+% 3 1 0 105d725a584aea14130cac19b7ff1f1b
+
+% 0 1 0 0b76cac599b366c61f87578fd49502ff
+
+% 0 1 0 0edcd0fe5fb031d21d36bf4b03dc2b44
+
+% 0 1 0 1eedcb1fb8a95eff0501e1721f96116a
+
+% 0 1 0 1c50227687bcd83f0df938ba3167f7a2
+
+% 1 1 0 056fd88217c5d65b1d7cff18466d0006
+
+@ 0 7 0 11be897b92902a4a001e0cc9aa4aded3
++     산술은 `Complex` 자체에 정의되지 않고 symbolism의 타입클래스를 통해 정의됩니다.
++     `Complex`의 컴패니언은 `Addable`, `Subtractable`, `Multiplicable`, `Divisible`,
++     `Negatable` given을 담고 있으며, 이들은 구성 요소가 대응하는 연산을 가질 때에만
++     정확히 존재하고, 그 결과는 구성 요소 결과 타입의 복소수입니다. 두 복소 길이의 곱은 복소
++     넓이이고, 인치와 피트의 합은 미터 단위의 복소 길이입니다. 모든 given이 암시적 스코프에
++     있으므로 `soundness.*` 외에는 아무것도 임포트할 필요가 없습니다.
+
+@ 0 6 0 0f54cab076181aba086386d1220e9c2b
++     생성자, 접근자, 산술은 모두 `inline`이며, 구성 요소의 연산을 호출 위치에서 해결합니다.
++     구성 요소가 밑바탕에서 `Double`인 `Complex`(`Double` 자체, 물리량, `F64`)는 두 개의
++     원시 double로 저장되고(`Complex.Doubles`), 그 밖의 것은 두 개의 참조로 저장됩니다
++     (`Complex.Boxed`). 그래서 두 `Complex[Double]`에 대한 `c*d`는 곱셈 네 번, 덧셈 한 번,
++     뺄셈 한 번, 할당 한 번으로 컴파일되며 박싱이 없습니다.
+
+@ 0 2 0 117252b61533f9821dc5d28c6ec96f54
++     이 라이브러리에는 모든 플랫폼용으로 컴파일되는 단일 소스 세트 `baroque.core`가 있으며,
++     그 두 이름 모두 `soundness` 우산 패키지로 익스포트됩니다.
+
+% 0 1 0 07f6671b83868ae906ae120ec739bb85
+
+% 0 1 0 18531ac1d3356e520b6001814c7ff7d0
+
+% 0 1 0 1746e6085ecbcd3601cd60f091689818
+
+@ 0 1 0 0d76a5a26a77de7408e64bee4e737bb2
++ entry .Complex   임의 타입의 두 구성 요소로 이루어진 복소수, 구성 요소가 허용하는 산술을 가짐
+
+% 0 1 0 0d66ee75ebc1a706051aa7278dbe12c1
+
+@ 0 6 0 070f0707a86cf63c0885f06ba92b7f41
++       `Complex[component]`는 같은 타입의 실수부와 허수부를 담습니다. 구성 요소의 런타임
++       클래스에 따라 선택되는 두 표현을 가진 봉인된 추상 클래스입니다. 밑바탕이 `Double`인
++       구성 요소에는 원시 `Double` 필드 두 개인 `Complex.Doubles`, 그 밖의 것에는 참조 두
++       개인 `Complex.Boxed`입니다. 선택은 `.apply`가 하고 `.real`과 `.imaginary`가 이를 다시
++       읽으므로, 제네릭 코드와 double 전용 코드는 항상 이에 대해 일치합니다. 사용자는 어느
++       하위 클래스도 이름으로 부를 필요가 없습니다.
+
+% 2 1 0 11fdd9f6956df17f07326eb3383c21ee
+
+% 3 1 0 1819d1f5106c764a189b87a48430ff7f
+
+% 0 1 0 1cea18ad8d6d0dd60b93ba374fe3662b
+
+% 0 1 0 1eb8986fdeb704541c9b430509e80426
+
+% 0 1 0 1f71786e104a9dd40a909c5d498ed39e
+
+% 0 1 0 0fe01996149186f809f78441f47cd474
+
+% 0 1 0 068b6a6033d53c8501626866aef16478
+
+% 0 1 0 01ab83c04a624bc00932b90204f3f864
+
+% 0 1 0 0417aa0789429c4c18fe718b047a5e2a
+
+% 0 1 0 1702c648f0b6465702da700b84847b6d
+
+% 1 1 0 17c15b31b2d9fbd70e2ba8c82c52419d
+
+@ 0 5 0 10b88bcb096469b30ddf315ec6c1bd5c
++       산술은 symbolism의 연산자를 통해 이루어지며, 그 given들은 이 컴패니언에 있습니다:
++       `.addable`, `.subtractable`, `.multiplicable`, `.divisible`, `.negatable`, 그리고
++       어느 쪽에서든 실수를 곱해 배율을 바꾸는 `.multiplicableByDouble`과
++       `.doubleMultiplicable`입니다. 각각은 그 공식이 구성 요소에 요구하는 것만을 요구하며,
++       연산이 정의되어 있는 한 구성 요소 타입이 서로 달라도 됩니다:
+
+% 2 1 0 0edf486869404d6c1186301e6be7e5e4
+
+% 3 1 0 1e02ed92f35e3ee60b860a7ca6f12095
+
+% 0 1 0 1f762de9e3afd13c1ea327c2ae57f6f2
+
+% 0 1 0 0b9646b8535197551d667cf73ed71d37
+
+% 1 1 0 08fd9d3d8195189b144e483fc6017c01
+
+@ 0 3 0 0c531911405132341ca10b86050d84d0
++       복소수는 `1 + 3ℐ`로 보이고(`.showable`) `1+3i`로 디버그 표현됩니다(`.inspectable`). 극형식은
++       `.modulus`와 `.argument`이며, `Angle`을 받는 인자 두 개짜리 `.apply`로 극형식에서 수를
++       만듭니다.
+
+% 0 1 0 0657aefa113a029318e7a46ec62091aa
+
+% 0 1 0 19bc8308e6c6c1820f6e37a338b37b2c
+
+% 0 1 0 041b0ec338ca52a10a6e38c6ab592acd
+
+% 0 1 0 1e3f3e9573007ac21400308391000119
+
+@ 0 1 0 053621ce4251d95a19d78e8d0d625105
++   entry .Doubles   구성 요소가 밑바탕에서 `Double`인 복소수의 표현
+
+% 1 1 0 1221134b643219f51b8c91aacb52da03
+
+@ 0 8 0 19f0cf458704afa705876d319e60fb2f
++         원시 `Double` 필드 두 개로, `Complex[Double]`, 복소 물리량, 그리고
++         `Underlying[component, Double]` 증거가 있거나 런타임 값이 double인 그 밖의 구성 요소
++         타입에 쓰입니다. 여기서 구성 요소 타입은 팬텀입니다. `.real`과 `.imaginary`가 필드를
++         그 타입으로 다시 캐스트합니다. 동등성과 해싱은 두 double을 비교합니다. 직접 만들지
++         않고 항상 `Complex.apply`로 만듭니다.
++     entry #real        실수부, 원시 `Double`로
++     entry #imaginary   허수부, 원시 `Double`로
++   entry .Boxed   구성 요소가 밑바탕에서 `Double`이 아닌 복소수의 표현
+
+% 1 1 0 0ed8aaf4431570d81254989d6da5a72a
+
+@ 0 10 0 09901bc89681b2ca16816fd0b1c62521
++         구성 요소 값에 대한 참조 두 개로, `Int`, `Q64`, 그 밖의 모든 구성 요소 타입에
++         쓰입니다. 동등성과 해싱은 두 구성 요소를 비교합니다. 직접 만들지 않고 항상
++         `Complex.apply`로 만듭니다.
++     entry #real        실수부
++     entry #imaginary   허수부
++   entry .apply   실수부와 허수부로, 또는 절댓값과 `Angle`로 만든 복소수
++       `Complex(real, imaginary)`는 같은 타입의 구성 요소 두 개를 받아 표현을 선택합니다.
++       구성 요소가 밑바탕에서 `Double`임이 알려져 있으면(`Underlying` 증거로, 또는
++       `Double` 자체여서) `Complex.Doubles`, 그렇지 않으면 값에 대한 타입 검사로 고르며,
++       최종적으로 `Complex.Boxed`로 대체됩니다.
+
+@ 0 3 0 096dd5ae4b1d5a961645fa4306b69c60
++       `Complex(modulus, argument)`는 극형식입니다. 절댓값은 `Double`을 곱할 수 있는 임의의
++       구성 요소이고, 편각은 `hypotenuse`의 `Angle`입니다. 결과는 곱 타입의 복소수로,
++       `modulus*cos(argument)` 더하기 `modulus*sin(argument)ℐ`입니다.
+
+% 2 1 0 0a2a3636dfe415311dbb6acb6f4bd83a
+
+% 3 1 0 156d37751c94aba6052db4368ad0d10d
+
+% 0 1 0 158f83fb3eea4eee1e840468310626a5
+
+% 0 1 0 126dfade298138ad090b137a125a24cf
+
+% 1 1 0 1f1c7f47229441f0190d77784eea6e9e
+
+@ 0 14 0 0192dad667a20c42047a84d8e141e185
++   entry .unapply   복소수를 실수부와 허수부로 분해함
++       항상 매칭되므로, `val Complex(re, im) = z`와 `case Complex(re, im) =>`가 어느 표현에서든
++       동작합니다.
++   entry .real   복소수의 실수부, 그 구성 요소 타입으로
++       `Complex[component]`에 대한 인라인 확장입니다. 구성 요소가 정적으로 밑바탕이
++       `Double`이면 타입 검사 없이 필드 하나를 읽고, 그렇지 않으면 표현에 대해 매칭합니다.
++   entry .imaginary   복소수의 허수부, 그 구성 요소 타입으로
++       `Complex[component]`에 대한 인라인 확장이며, `.real`과 같은 방식으로 읽습니다. 구성
++       요소가 정적으로 밑바탕이 `Double`이면 필드 읽기, 그렇지 않으면 표현에 대한 매칭입니다.
++   entry .modulus   복소수의 절댓값 √(re² + im²), 구성 요소의 단위로
++       인라인 확장입니다. 구성 요소가 자기 자신과 `Multiplicable`이고, 그 곱이 자기 자신과
++       `Addable`이며, 그 합이 `Rootable[2]`여야 합니다. 타입은 제곱근의 결과 타입이므로,
++       복소 길이의 절댓값은 길이입니다.
+
+% 2 1 0 0d4c0a23d99d5da507cfc61e3b62f839
+
+% 3 1 0 1d95ab62d2c9f05b1d29f0009ab6ba47
+
+% 0 1 0 0be8bb25a8f03a43023c7b5679d4596b
+
+% 0 1 0 09506d337ca3809a17ba7f60f0ef1203
+
+% 1 1 0 00c2eccb3e9d4fbc0727c0fdf2ba6d8e
+
+@ 0 5 0 121bb0ef6e704e3c1206038a2704d600
++   entry .argument   양의 실수축으로부터 잰 복소수의 각, `Angle`로
++       인라인 확장으로, 각 부분을 `.modulus`로 나눈 값의 `atan2`로 계산합니다. 따라서
++       `.modulus`가 요구하는 모든 것이 필요하며, 구성 요소를 절댓값으로 나눈 것이 일반
++       `Double`이어야 합니다. 단위가 상쇄되므로 수와 물리량 모두 이를 만족합니다.
+
+% 2 1 0 13ec3799d2197ff500faf3ba4581dcbb
+
+% 3 1 0 0723635f84817932167e2201c7118816
+
+% 0 1 0 0c680d44a7d4c64a0e0c943459cfc764
+
+% 1 1 0 0b8a953a0cc4b26b0a77ed0a5a498b37
+
+@ 0 9 0 13e7cff8f4ace1cd15453b91f74c2d04
++   entry .sqrt   극형식으로 구한 복소수의 주 제곱근
++       인라인 확장으로, `.argument`의 절반 각에서의 `.modulus`의 제곱근이며, 극형식
++       `Complex.apply`로 만듭니다. `.argument`가 요구하는 모든 것에 더해, 절댓값 자체가
++       `Double`을 곱할 수 있는 제곱근을 가져야 합니다. 복소 넓이의 제곱근은 복소 길이입니다.
++   entry .unary_~   켤레 복소수 `~z`: 실수부는 같고 허수부의 부호를 바꿈
++       `conjugate`라는 이름으로 컴파일되는 전위 연산자입니다. 구성 요소가 `Negatable`이어야
++       하며, 결과의 구성 요소 타입은 구성 요소와 부호 반전 결과의 유니언이고, 수와
++       물리량에서는 구성 요소 자체입니다.
+
+% 2 1 0 0b92b9a0aee3ed7d09747a7a85ef47f6
+
+% 3 1 0 0c829afa5e8adcee08ccf60b2be1d60c
+
+% 0 1 0 03e0b0e6549b161f1801c60b467be897
+
+% 1 1 0 102e5e5353faa42c11b67f254da6a024
+
+@ 0 4 0 0cb6f6436989bad9186380063c3f53e5
++   entry .showable   복소수를 `1 + 3ℐ`로 보임, 0인 부분은 생략
++       `Showable`, `Zeroic`, 자기 자신과 `Commensurable`, `Negatable`인 모든 구성 요소에 대한
++       인라인 given입니다. 허수부가 0이면 실수부만 보이고, 실수부가 0이면 `3ℐ`를 보이며,
++       음의 허수부는 빼기로 씁니다: `1 - 3ℐ`.
+
+@ 0 4 0 09a969d5a8c1a28e073707a389f276a3
++       `Distributive`인 구성 요소, 즉 단위가 수를 따라가는 물리량이나 피트와 인치 같은 혼합
++       단위 `Quanta`는 그 부분들이 단위 안에서 함께 보입니다: `(1.00 + 9.00ℐ) m·s¯¹`, 또는
++       `(1 + 2ℐ) yd, 2 ft, (6ℐ) in`. `Double` 구성 요소를 보이려면 스코프에 `Decimalizer`가
++       필요합니다.
+
+% 2 1 0 1228bb424c9f0f4f19772215a3b29f81
+
+% 3 1 0 1dcee0f62f76cfd8102d22764962bc51
+
+% 0 1 0 12c5bd5ff86b4f601c8977cee6888885
+
+% 0 1 0 0ca15c10ee71f5b80cc147c7aa82fb1e
+
+% 0 1 0 0f8ae8a286f7074c0d5ec7d5915a6fd5
+
+% 1 1 0 1e2030e260958d2a04843c208b6b2fa7
+
+@ 0 15 0 148829fc4fa3dc0a0a367de1180fb0d0
++   entry .inspectable   복소수를 `1+3i`로 나타낸 디버그 표현, 각 부분은 그 자신의 디버그 표현대로
++       `Inspectable`인 모든 구성 요소에 쓸 수 있습니다. 부분들은 `+`로 이어지며, 허수부의
++       디버그 표현이 빼기 기호로 시작하면 `-`로 이어지고, 뒤에 `i`가 붙습니다: `1.0-3.0i`.
++   entry .addable   구성 요소를 더할 수 있을 때 두 복소수를 부분별로 더함
++       인라인 given입니다. `a is Addable by b to r`이면 `Complex[a] + Complex[b]`는
++       `Complex[r]`이므로, 서로 다른 단위의 복소 길이를 더하면 복소 길이가 됩니다. 구성
++       요소의 매크로 생성 `AddOp`(물리량에 있는 것처럼)가 그 `Addable`보다 우선합니다.
++   entry .subtractable   구성 요소를 뺄 수 있을 때 두 복소수를 부분별로 뺌
++       인라인 given입니다. `a is Subtractable by b to r`이면 `Complex[a] - Complex[b]`는
++       `Complex[r]`입니다.
++   entry .multiplicable   두 복소수를 곱함, (a + bℐ)(c + dℐ) = (ac − bd) + (ad + bc)ℐ
++       인라인 given입니다. 구성 요소가 곱 타입으로 `Multiplicable`이고, 그 곱이 자기 자신과
++       `Addable`이며 `Subtractable`이어야 합니다. 결과는 곱의 합 타입과 차 타입의 복소수이므로,
++       복소 미터에 복소 초를 곱하면 미터-초의 복소수가 됩니다.
+
+% 2 1 0 0db57c121874efcf153a0bac86d94a42
+
+% 3 1 0 193c4b7c71d07d0902b705381d0f2ea7
+
+% 0 1 0 1b09df9b0dd5debc02ffb2143b854f31
+
+% 1 1 0 11a02d285840030905e0ddb48b0a6d0e
+
+@ 0 6 0 0fc42a7ddad679ce0a3827c3fa4c76c6
++   entry .multiplicableByDouble   `i*1.8`처럼 오른쪽에서 실수 `Double`을 곱해 복소수의 배율을 바꿈
++       `Double`과 `Multiplicable`인 모든 구성 요소에 대한 인라인 given입니다. 각 부분에
++       스칼라를 곱합니다.
++   entry .doubleMultiplicable   `2.0*z`처럼 왼쪽에서 실수 `Double`을 곱해 복소수의 배율을 바꿈
++       `Double`이 그것과 `Multiplicable`인 모든 구성 요소에 대한 인라인 given입니다. 각
++       부분에 스칼라를 곱합니다.
+
+% 2 1 0 008a168bbeaef25d0291cf648562c474
+
+% 3 1 0 1650ce7195b7a4fd11229b467fb39832
+
+% 0 1 0 1c297b0dc414cb4c1e7c31369a9505bd
+
+% 1 1 0 1ccde5a10636e6140b076f660edcb26f
+
+@ 0 5 0 05a9e121b8cf48e41ffa83193c71702c
++   entry .divisible   제수의 켤레를 곱해 두 복소수를 나눔
++       인라인 given입니다. 몫은 `(ac + bd)/(c² + d²) + (bc − ad)/(c² + d²)ℐ`이므로, 두 구성
++       요소 타입이 곱해질 수 있고, 피제수의 구성 요소가 `Negatable`이며, 곱들이 더해질 수
++       있고, 피제수의 합이 제수의 합으로 나누어질 수 있어야 합니다. 복소 미터를 복소 피트로
++       나누면 무차원 복소수가 됩니다.
+
+% 2 1 0 06917ea097a5c4631a7516e8c71c5f46
+
+% 3 1 0 0ca5844fcb05dcea020fb26862949c3d
+
+% 0 1 0 17b284f5531f46a7061cc6c077cb913a
+
+% 1 1 0 1fc8eb7338ff346315d29049b487a84b
+
+@ 0 3 0 1f00bda28ac86dbd1238f6b889ea38b0
++   entry .negatable   복소수의 두 부분의 부호를 모두 바꿈, `-z`
++       `Negatable`인 모든 구성 요소에 대한 인라인 given입니다. 결과는 부호 반전 결과 타입의
++       복소수입니다.
+
+@ 0 3 0 0042a4f5c986401a0f3e1a60a0c54830
++ entry .i   허수 단위 `Complex(0.0, 1.0)`, 복소수를 `a + b*i`로 쓰기 위함
++     `Complex[Double]`이므로 `i*1.8`은 `Complex.multiplicableByDouble`을 통해
++     `Complex(0.0, 1.8)`이 되며, 수를 합으로 쓸 수 있습니다:
+
+% 2 1 0 07829b18cd73abd81a7ec140c833c160
+
+% 3 1 0 0684733f51d8bc1e1d162c2a41971fcd
+
+% 0 1 0 00cc1e258790df0c19d7cd7b7aa4d837
+
+% 1 1 0 076500bad941afb7160a8195bb5dcd91

@@ -1,0 +1,74 @@
+jiku 2 language
+
+@ 0 1 0 00b2e0d825b6af8c105610b773eb1f48
++ # 작성자가 썼을 법한 모습의 타입
+
+@ 0 3 0 1da406da401dca4c0f736567e5d1a60f
++ 타입을 보고하는 매크로는 그 타입을 소스에 나타난 모습대로 보여 주어야 합니다. 중위로 쓴 곳은
++ 중위로, 그리고 임포트로 쓸 수 있게 된 이름으로 보여 주어야 합니다. `Syntax.name`은 타입을 그렇게
++ 렌더링하므로, `Addable by Int to Double`을 언급하는 오류는 정확히 그렇게 말합니다.
+
+% 2 1 0 0c2f9e048e8dfcd006e5e7708d50367f
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 1 1 0 1fd89d0a41d68ae00a7c626c69803bc1
+
+@ 0 1 0 1aa6e7dc274a6e6903d56a59d0fd05a6
++   label 유니언과 교차
+
+% 1 1 0 170abcdbfb571410034cf7a1373f938d
+
+% 2 1 0 115de113f8a56e201f618bc3507bd136
+
+% 1 1 0 1af6d61d00da9e3c0c6f3bc7420b72cc
+
+@ 0 2 0 01a2bb644a3d2608019c898681c4fc45
++   label 구절로 읽는 타입클래스
++   highlight Addable..Double  소스에서도 중위, 결과에서도 중위
+
+% 1 1 0 0e865966a7fde70d02c1932db75107be
+
+% 2 1 0 08aced325580b4f80fc65dc0e8d94b0a
+
+% 3 1 0 1afcc7ff3364e2690aeb102f6aab8747
+
+% 1 1 0 108cba0ce2294b5918465954444a2e52
+
+@ 0 1 0 0e6c6642a271023e06598c572a25ca95
++   label 의존 함수
+
+% 0 1 0 16ea53781d073a03062818e009e114da
+
+% 1 1 0 0531f6caa806c08a06b67483ee158490
+
+% 2 1 0 1b5260f549ba275c04f35ef43f1c1ea4
+
+% 3 1 0 044b2923110fc0161ae5a425a5349942
+
+% 0 1 0 0896561c5a4285e7139869ea29d7472b
+
+% 1 1 0 1bf1ab100aee66ba16d13a323057f94e
+
+% 1 1 0 136d267ff733a60e0f6246170d49df5f
+
+% 2 1 0 1525a46c87e9e0571e7d21b8e7c42b7a
+
+% 0 1 0 08a86cbdc9b8cb0109ed8ce5b435ce67
+
+% 1 1 0 0cd6459499a6bd5203d659b3bcc1b6aa
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 0 1 0 1612c386234a7e0601e89692d383ac5a
+
+% 0 1 0 17e57d0c3c76abf00edd983a91c61bab
+
+% 0 1 0 15f5ef6a061479b610ab59e9542aa358
+
+% 1 1 0 1ab1dbf55d625d5012ac718cb36d849a
+
+@ 0 3 0 050770e620c0d22f0469d3f62c26f47a
++ [소스 텍스트로서의 타입](../../soundness/modules/metaprogramming.md#types-as-source-text)에
++ 더 많은 내용이 있고, [중위 타입](../../philosophy/infix-types.md)에서 그 구절을 유지할 가치가
++ 있는 이유를 설명합니다.

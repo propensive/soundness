@@ -1,0 +1,68 @@
+jiku 2 language
+
+@ 0 1 0 1b4d7241dd784f3309b65e5a728a5d78
++ # 지나가는 길에 교체한 메시지의 필드 하나
+
+@ 0 3 0 1b89d98a559a949f12401a8a897f4fa6
++ 메시지는 불변이며, 그 필드는 번호로 알려집니다. 옵틱 라이브러리의 렌즈는 위치로 필드를
++ 선택하며(필드 1은 `Prim`), 그 필드를 교체하고 나머지 바이트는 모두 그대로인 새 메시지를
++ 돌려줍니다.
+
+% 2 1 0 17511e7332c496ab12e2f8d2dfd332b4
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 1 1 0 1fd89d0a41d68ae00a7c626c69803bc1
+
+@ 0 1 0 1e26d3cabc2ae0e306eeaa1bc211d09f
++   label 도착한 그대로의 메시지
+
+% 1 1 0 17be66c05272dfff1e2511eb98dad25f
+
+% 2 1 0 00e32bd8adc4d54b14557a67c15cc7a0
+
+% 2 1 0 0d51cb6aa29758620bd0714e7373fd64
+
+% 3 1 0 11a2eae41741182b125f97ed553bd1c9
+
+% 5 1 0 101ea40ea3fab8690fdd147421b5d7f9
+
+% 1 1 0 0e2d314ca083ec91049d56c7b3a721e3
+
+@ 0 2 0 135d542fcb9c904b12e793c2da5679f2
++   label 첫 번째 필드를 교체함
++   highlight _(Prim)..)  필드 1을 교체함
+
+% 1 1 0 17d5108b200726451fb9310eb48fb2e4
+
+% 2 1 0 0738e15ecf3c78301aeeae03304a8a33
+
+% 0 1 0 00c225b4ecc3acd10bd67608043a120e
+
+% 2 1 0 0990bdbf60ae0a46020161f910544c2d
+
+% 3 1 0 0cb60467c8065224146dd96f4c77566f
+
+% 5 1 0 0c9996d10310ddca13e494174bdf0f40
+
+% 0 1 0 14b55df4b88b31fc0ce7426c4a513f5d
+
+% 1 1 0 19b4795d4c0fe0bb1f026840814e2f81
+
+% 1 1 0 136d267ff733a60e0f6246170d49df5f
+
+% 2 1 0 1525a46c87e9e0571e7d21b8e7c42b7a
+
+% 0 1 0 08a86cbdc9b8cb0109ed8ce5b435ce67
+
+% 1 1 0 0cd6459499a6bd5203d659b3bcc1b6aa
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 0 1 0 03af72e2b03c1c5b0845b84dc671119e
+
+% 1 1 0 0d1f6cb2d7d1879a0fff2df0609ceeb5
+
+@ 0 2 0 1a430d82fac6dba00096423a50ee3c89
++ [메시지 탐색하기](../../soundness/modules/protobuf.md#navigating-a-message)에서 이것이 언제 알맞은
++ 도구인지를, [옵틱](../../soundness/modules/optics.md)에서 렌즈를 설명합니다.

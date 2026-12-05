@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 20 0 166b67a09d71893c108ed632c11ff9cd
++ column  훅
++ column  그리는 것
++ column  정의된 곳
++ row  `fontStyle`, `lettering`  텍스트의 크기와 색, 텍스트의 모든 런  `Chart.Style`
++ row  `backdrop`  차트 뒤의 캔버스  `Chart.Style`
++ row  `swatch`, `legendLabel`  범례 항목  `Chart.Style`
++ row  `leader`  옮겨진 레이블에서 그 점으로 돌아가는 선  `Chart.Style`
++ row  `axisLine`  각 축의 선  `Chart.Cartesian`
++ row  `axisBreak`  선형 축이 0이 아닌 곳에서 시작할 때의 생략 표시  `Chart.Cartesian`
++ row  `arrowhead`  축의 끝  `Chart.Cartesian`
++ row  `tick`, `gridLine`  눈금과 그 격자선  `Chart.Cartesian`
++ row  `tickLabel`  틱의 레이블, 그 위치와 회전 여부  `Chart.Cartesian`
++ row  `axisTitle`  축의 제목  `Chart.Cartesian`
++ row  `marker`, `errorBar`  점과 그 구간  `Chart.Cartesian`
++ row  `pointLabel`  `Noted` 점의 주석  `Chart.Cartesian`
++ row  `bar`  막대  `Bars.Style`
++ row  `line`, `band`  계열의 선과 추정값의 띠  `Lines.Style`
++ row  `box`, `whisker`, `median`  상자 그림의 각 부분  `Boxes.Style`
++ row  `wedge`, `wedgeLabel`  쐐기와 그 백분율  `Pie.Style`
++ row  `shade`, `sector`, `remainder`  부채꼴의 색과 그 두 부분  `Annulus.Style`
+
+@ 0 10 0 13e49b3a0aaf297e11f89f753ab77166
++ column  식별자
++ column  담는 것
++ column  쓰이는 곳
++ row  `backdrop`  팔레트의 배경색으로 칠한 캔버스  모든 차트
++ row  `grid`  격자선  데카르트 차트
++ row  `abscissa`, `ordinate`  각 축과 그 눈금, 그 제목  데카르트 차트
++ row  `legend`  범례  범례가 있는 차트
++ row  `series-0`, `series-1`, …  각 계열  데카르트 차트
++ row  `wedges`  모든 쐐기와 그 레이블  `Pie`
++ row  `rank-0`, `rank-1`, …  각 띠  `Annulus`

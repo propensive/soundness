@@ -1,0 +1,35 @@
+jiku 2 language
+
+% 0 1 0 16a187fc427947681f728c2e604651f9
+
+@ 0 1 0 004d7ad4dfbee9ef0bd71d4603cee747
++ Caduceus가 이메일 메시지를 보낼 수 없을 때 발생합니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 3 0 097b5ff4cf2e7a920b64d442bffd8ba8
++ Caduceus는 하부 전송 계층(SMTP 또는 설정된 MTA)이 메시지 전달을 거부하거나 실패할 때 이
++ 오류를 드러냅니다. 생성자는 진단을 위해 `from`, `to`, `subject`를 기록합니다.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## 메시지 예시
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 0668249eec8a1491066e3d5a4066a63a
+
+% 1 1 0 09ab74783682ada0068b349a79ffc231
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## 해결 방법
+
+@ 0 3 0 0aac92d87fd5ee110f3ef2f951d91bd0
++ 원인 체인에서 전송 수준의 오류(인증, DNS, 수신자 정책)를 살펴보십시오. 주소의 형식이
++ 올바른지, MTA에 도달할 수 있는지 확인하십시오. 더 구체적인 사유는 앞으로 추가될 수 있습니다.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 1 0 1ec076299accfda51d4a4106dd6258c5
++ - 소스: `lib/caduceus/src/core/caduceus.Courier.scala`

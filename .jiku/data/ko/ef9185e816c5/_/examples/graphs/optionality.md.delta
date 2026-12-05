@@ -1,0 +1,61 @@
+jiku 2 language
+
+@ 0 1 0 14b1beddf5f3e9fb17c827d1f2dab233
++ # 순환, 또는 순환 없음
+
+@ 0 3 0 192443ba45d9ee2e1fb6fb53201bf434
++ `Digraph`는 순환을 담을 수도 있고 아닐 수도 있으며, `cycle`은 `Optional`로 답합니다.
++ 순환을 이루는 노드들이거나 `Unset`입니다. 어느 답도 오류가 아니며, 없는 쪽의 답을 목록으로
++ 착각할 수 없습니다.
+
+% 2 1 0 01790473062fee1008d7051dfa7d570d
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 1 1 0 1fd89d0a41d68ae00a7c626c69803bc1
+
+@ 0 1 0 1d54d2aea3f636221c6d2c15120ad884
++   label 돌고 도는 반목
+
+% 1 1 0 095744f567094fa913953fe031aaacb9
+
+% 2 1 0 047158f1a81f7d6a0bf48acab8504697
+
+% 3 1 0 0c921c2f1758758400ccb6762a5a2a12
+
+% 1 1 0 14426435c5b89f9e02b2e549461d452d
+
+@ 0 3 0 06be782d6e60d0711421193bcee3cb71
++   label 각각의 답이 뜻하는 것
++   highlight let  한 줄로 이은 순환
++   highlight or(t"no..cycle")  그리고 순환이 없음
+
+% 1 1 0 06478009b10b105013ff683249545217
+
+% 2 1 0 0c40be4bcfc0dc5203d17c95d0bea770
+
+% 3 1 0 0227b3f555e954ec1b79b28bf4dcfad4
+
+% 0 1 0 19f9e414930e7548135a7329b1fbb839
+
+% 1 1 0 1152eebf2d72389400eb019cb34de42f
+
+% 1 1 0 136d267ff733a60e0f6246170d49df5f
+
+% 2 1 0 1525a46c87e9e0571e7d21b8e7c42b7a
+
+% 0 1 0 08a86cbdc9b8cb0109ed8ce5b435ce67
+
+% 1 1 0 0cd6459499a6bd5203d659b3bcc1b6aa
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 0 1 0 07565b98205385fe17252d66073203c0
+
+% 0 1 0 19422b62a97e9b5207adcf488cca7836
+
+% 1 1 0 1c0fbcff3088ad071a16a09db7b2fa2d
+
+@ 0 2 0 17c89c67cdc9b91006aa9791f43f8376
++ [그래프 만들기](../../soundness/modules/graphs.md#building-a-graph)는 `cycle`을 소개하고,
++ [선택성](../../philosophy/optionality.md)은 `let`과 `or`를 설명합니다.

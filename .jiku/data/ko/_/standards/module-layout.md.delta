@@ -1,0 +1,31 @@
+jiku 2 language
+
+@ 0 1 0 08a75dd5f46ceef21888820fdb82c5ed
++ # Soundness 모듈 배치 표준
+
+@ 0 1 0 168477d6c167de2a1bc6797dbe55c63f
++ _(초안: 검토 범위만 정함. 전체 내용은 추후 작성.)_
+
+@ 0 2 0 0c7e2be44269cbf71f98b7eb09b62714
++ 이 표준은 Soundness 모듈을 디스크에 어떻게 배치하고 그 네임스페이스를 어떻게 구성하는지 정할 것입니다.
++ 다음 관례를 다룰 것입니다:
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 8 0 1d59784e3f5cd4b806cdeba1eac75758
++ column  위치
++ column  담는 것
++ row  `src/core`  라이브러리
++ row  `src/test`  테스트
++ row  `src/bench`  벤치마크
++ row  `src/<variant>`  선택적 통합
++ row  `<module>.<Type>.scala`  그 이름을 딴 최상위 타입 하나
++ row  `<module>_core.scala`  패키지 수준 given과 확장, 동반 객체 우선
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 5 0 08afcf11b77ae23d083b2a4f0e8e5f49
++ 또한 모듈의 공개 표면을 우산 패키지 `soundness`로 끌어올리는 `soundness_<module>_core.scala` 재export와,
++ 무엇을 export하고 무엇을 내부에 둘지에 대한 규칙을 설명할 것입니다. 이 중 일부는 이미 Consequent
++ Style의 위치 찾기 규칙(`L1`–`L5`, [`syntax.md`](syntax.md) 참고)에서 다루고 있으며, 이 표준은 구조적
++ 관례를 한곳에 모을 것입니다.

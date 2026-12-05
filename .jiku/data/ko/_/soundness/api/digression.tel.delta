@@ -1,0 +1,733 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0c16ea87ef318b710ee30c861541aa4d
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1c31a9c8bd6149e7132335d0f3930e81
++ info   불변이며 디맹글링된 값으로서의 스택 트레이스, 호출 지점의 위치, 검증된 클래스 이름
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 1bd56b2fb789f82e08a09a8e75b90e52
++     _Digression_은 실패에 대한 JVM의 시각을 프로그램이 검사하고 표시할 수 있는 값으로
++     바꿉니다. `StackTrace`는 `stackTrace`로 어떤 `Throwable`에서든 캡처되며, 예외 클래스,
++     메시지, `StackTrace.Frame`의 목록, 그리고 또 하나의 `StackTrace`로 나타낸 원인을 담습니다.
++     각 프레임의 클래스 이름과 메서드 이름은 컴파일러의 인코딩에서 그것을 만든 Scala 쪽으로
++     **디맹글링**됩니다. `$plus`는 `+`가 되고, `$anonfun$3`은 `λ₃`이 되며, `<init>`은 `ⲛ`이
++     됩니다. 그리고 `StackTrace.Resolver`를 임포트하면 그것이 각 프레임을 그 프레임이 나온 소스
++     정의로 다시 대응시킵니다.
+
+% 2 1 0 16b510f0c8d1186d15a4235716969abd
+
+% 3 1 0 09ca52a168da48c404f62f234e380f68
+
+% 0 1 0 1f2ae059e1f4bd9a1aca20f622222eac
+
+% 0 1 0 1d84d59c97c154941fa68606178bb4a4
+
+% 0 1 0 1359acc6773ce3261f69c6800f6945df
+
+% 0 1 0 18647f0779e2dec71991e6c2780831f0
+
+% 0 1 0 13b48802a4aabb6d08281127041994a9
+
+% 1 1 0 15ec8af62d51001501d3e724c157b0e5
+
+@ 0 6 0 048231e3471c69421606ffb26b450178
++     그 곁에는 코드를 실행하는 대신 기술하는 작은 도구가 둘 더 있습니다. 하나는 `Codepoint`로,
++     호출 지점의 소스 파일과 줄이며 메서드가 요구하는 곳 어디서든 given으로 캡처됩니다. 다른
++     하나는 `Fqcn`으로, JVM의 규칙에 맞게 검증된 정규화된 클래스 이름이며 `fqcn"…"`으로
++     리터럴로 씁니다. `Smap`은 클래스 파일이 인라인된 코드를 위해 담고 있는 JSR-45 소스 맵을
++     파싱하며, 프레임은 이를 통해 인라인된 줄이 어디에서 작성되었는지 알게 됩니다.
+
+@ 0 1 0 077df09bc24708d50aa8247034b55636
++     라이브러리에는 소스 세트가 둘 있습니다.
+
+@ 0 7 0 108fc1535f9a57f306a0a2a40eebd708
++     - `digression.core`: `StackTrace`, `Codepoint`, `Fqcn`, `Smap`, `stackTrace`, `fqcn"…"`,
++       `idempotent`와 평범한 텍스트 표시(`Showable`과 `Communicable`). 파일을 읽지 않으므로
++       모든 플랫폼용으로 컴파일됩니다. 기본 `StackTrace.Resolver`는 아무것도 하지 않으며,
++       TASTy를 읽어 각 프레임의 소스를 찾는 리졸버는 hyperbole에 있는
++       `stackResolutions.tastyStackResolution`입니다.
++     - `digression.ansi`: `StackTracePalette`와 `teletypeables` 패키지. 트레이스, 프레임,
++       메서드, 예외를 색이 있고 표로 정렬된 터미널 출력으로 표시합니다.
+
+@ 0 3 0 18ab8b9af52dbe7d0a272bb91eafb0cb
++     모든 것이 `soundness` 우산 패키지로 익스포트되며, `teletypeables` 선택 패키지는 우산
++     패키지 자신의 것과 합쳐집니다. `import
++     teletypeables.*`는 given을 임포트하지 않으므로, 그 given들은 이름으로 임포트합니다:
+
+% 2 1 0 190b8677a4efa9350efc6b76e8e51f95
+
+% 3 1 0 179ab22dc5a336450caac8591c142fc9
+
+% 0 1 0 19de83050add395b1c3e973740e6e8e4
+
+% 0 1 0 15c3bd29db4cff9e063cc6ce44c7ab7b
+
+% 0 1 0 06c460ffead2c63b1d387a3876843f1f
+
+% 1 1 0 1c2b1005279baa911d1e2844f851dd10
+
+% 0 1 0 0139ef97e07e3e7c007739de9a764db0
+
+% 0 1 0 0ab956b5e26509b10ecfee1ad8375317
+
+% 0 1 0 09f4e53d48363bd4183838ce63c009d7
+
+% 0 1 0 0878906e37bf145b11b3a6293bf7b01f
+
+% 0 1 0 16f60eb84fe8d57f1b02b30629b75bc1
+
+@ 0 7 0 0cb58322323a833e1850be9c09763678
++ entry .stackTrace   `Throwable`의 스택 트레이스를 스코프에 있는 리졸버로 해석한 `StackTrace` 값
++     `Throwable`에 대한 확장입니다. `error.stackTrace`는 `StackTrace(error)`이며, 각 프레임은
++     *호출자의* 스코프에 있는 `StackTrace.Resolver`를 거칩니다. 아무것도 임포트하지 않으면
++     동반 객체의 `StackTrace.Resolver.none`이 적용되어 프레임은 디맹글링된 이름만 담습니다.
++     (hyperbole의) `stackResolutions.tastyStackResolution`을 임포트하면 소스 정의도 담게
++     됩니다. 리졸버는 더 깊은 곳이 아니라 여기서 받습니다. `StackTrace` 안에서 소환한 리졸버는
++     언제나 기본값만 찾게 되기 때문입니다.
+
+% 2 1 0 04ccb9694ee11ded01f75859caf09271
+
+% 3 1 0 1328a2590cbf1a270b915b1818c5aade
+
+% 0 1 0 0107120b4fe1394d0ba352dd7387250c
+
+% 0 1 0 1c15d17075ef37a71e006eb85147d3ed
+
+% 1 1 0 031ced9e5692fd6b108f8ebe1cb79748
+
+@ 0 5 0 0f224f7b29644e6203f9efb04c64ed10
++ entry .fqcn   `fqcn"…"` 보간자: 코드가 컴파일될 때 검증되는 정규화된 클래스 이름
++     `fqcn"com.example.Main"`은 `Fqcn`이며, `Fqcn(text)`와 같은 규칙으로 컴파일 타임에
++     검사됩니다. 각 세그먼트는 비어 있지 않아야 하고, ASCII 문자, 숫자, `_`, `$`로 이루어져야
++     하며, 숫자로 시작하지 않아야 하고, Java 키워드가 아니어야 합니다. 규칙을 어기는 이름은 그
++     이유를 밝히는 컴파일 오류입니다. 이 리터럴은 치환을 받지 않습니다.
+
+% 2 1 0 040ed4e97a52393909b3abcd1a46fc8a
+
+% 3 1 0 0444e83ec5f3b5e21638586a6f9dc144
+
+% 0 1 0 0e3a43ae954e1b7d0b5203ba51595646
+
+% 0 1 0 0beaf15581bea048091daf223c15ccca
+
+% 1 1 0 09965581b63e6b5508d15e79042c04e2
+
+@ 0 6 0 0ffcf609b5d660be1fa3bb0965916bed
++ entry .idempotent   프로그램이 살아 있는 동안 호출 지점마다 블록을 최대 한 번 실행함
++     `idempotent { … }`는 자동으로 캡처된 호출 지점의 `Codepoint`를 받아, 실행이 처음 그
++     지점에 도달할 때 블록을 실행합니다. 그 뒤의 방문에서는 아무것도 하지 않습니다. 한 번만
++     출력할 경고나 인라인으로 작성한 일회성 초기화에 알맞습니다. 기록은 전역적이며 스레드
++     안전하고, 서로 다른 줄의 두 호출은 별개의 지점입니다.
+
+% 2 1 0 1af7b433408edfbc0634084f079d9f53
+
+% 3 1 0 15c2c475daf9195301f4be2175990eb0
+
+% 0 1 0 0ed797afa8f857c807defbd6bf522be2
+
+% 0 1 0 1d158225ce9f48931c28b9ae72a47c8b
+
+% 0 1 0 1fd2ac2ab040bf0b149d3a836afcae0b
+
+% 1 1 0 06dc1bb4b6cc96e1036714191da33eba
+
+@ 0 1 0 1203c319f4e55f230d9be026bf371627
++ entry .Codepoint   given으로 자동 캡처되는 호출 지점의 소스 파일과 줄
+
+% 1 1 0 17ec35d16dd65bb81eff2f9a8b0a637c
+
+@ 0 4 0 0fff07c9db219ccc1dafaab56448ef95
++       `(using Codepoint)`를 받는 메서드는 손으로 아무것도 넘기지 않아도 자신을 호출한 코드의
++       위치를 받습니다. 동반 객체의 인라인 given `.default`는 각 호출 지점에서 그 지점의 소스
++       경로와 줄로 확장되는 매크로입니다. 로그, 테스트, 캐시가 어디서 호출되었는지 아는 방법이
++       이것입니다.
+
+% 2 1 0 02cf88a1c6a563670e7f25baf7b82ba7
+
+% 3 1 0 15a1ab23d4617eaa0303c55f17461a9d
+
+% 0 1 0 15ae4f0676383c111cbd967d4e4f7ecc
+
+% 0 1 0 1321ca1035834bd6045f044b6b92e5cb
+
+% 0 1 0 0a3441f26f2eb3c4139779ca6e63241f
+
+% 1 1 0 0b4dfbd2d12612bd0c6cc2eb5876767e
+
+@ 0 7 0 12e731cbe420b8d207f84c01da7b8c1d
++       `Codepoint`는 case 클래스이므로 같은 파일과 줄을 가리키는 둘은 같으며, `idempotent`가
++       지점을 알아보는 방식이 이것입니다. `Findable`이므로 컨텍스트 값으로 소환할 수 있습니다.
++   entry .default   given이 소환된 곳에서 매크로가 찾은 호출 지점의 위치
++   entry #source   컴파일러가 본 그대로의 소스 파일 전체 경로
++   entry #line   1부터 센 줄 번호
++   entry #text   파일 경로의 마지막 세그먼트와 줄, `app.scala:42`처럼
+
+@ 0 1 0 10ac0893d0638c64144a5ebcb79c9a5c
++ entry .Fqcn   정규화된 JVM 클래스 이름: 점으로 구분된 세그먼트들로, 각각 유효하고 적어도 하나
+
+% 1 1 0 1c8d64be3fb90f490d1527bd121d255a
+
+@ 0 5 0 16d58c022b8746e70275c6d7e85e5041
++       `Fqcn`은 적어도 클래스 이름이 될 수는 있는 이름입니다. 그 `#parts`는 각각 비어 있지 않고,
++       ASCII 문자, 숫자, `_`, `$`로 이루어지며, 숫자로 시작하지 않고, Java 키워드가 아니며,
++       적어도 하나 있습니다. 타입이 그렇다고 말하며, 이 덕분에 `#className`과 `#packageName`이
++       항상 성공합니다. `Fqcn.Error`를 발생시키는 `Fqcn(text)`로, 컴파일 타임에 `fqcn"…"`으로,
++       또는 텍스트에서 `as[Fqcn]`으로 디코딩해서 만듭니다.
+
+% 2 1 0 02ebc3be2d3e80c81238704df04b589c
+
+% 3 1 0 02240f0ffa0d271e10d5d6cf174ebae5
+
+% 0 1 0 12a618ab3fc8ab800817fdfca2fcb19c
+
+% 0 1 0 0489b5ecbd9def56065e591ef4056489
+
+% 0 1 0 05968fa429ab0e571e6e74bddb35d857
+
+% 0 1 0 022a11692ca689971fa107852c2299be
+
+% 0 1 0 086b61a2a3e7538e12839865072dc24d
+
+% 0 1 0 1f447d4f19633b9e1a62cfa5d5b2ad79
+
+% 1 1 0 03aee7f6a0186f6f06d1522d4d637d7b
+
+@ 0 2 0 187ffd5dab2ef98d0a1bdbd1962d2193
++       클래스 이름이 오가는 곳이면 어디서든(매니페스트의 `Main-Class`, 리플렉션 조회, 런처의
++       인자) `Fqcn`은 형식이 올바르다는 보장을 지닙니다.
+
+% 0 1 0 123979d593f6a6b700cdf6110cca2ae4
+
+@ 0 15 0 01dfaaeff67d54bd18755d06803022cf
++   entry .apply   클래스 이름을 파싱하고 검증하며, 처음 어긴 규칙에 대해 `Fqcn.Error`를 발생시킴
++       텍스트를 `.`에서 나누어 모든 세그먼트를 검사하며, 스코프에 있는 `Tactic[Fqcn.Error]`를
++       통해 오류를 발생시킵니다. 빈 세그먼트(`com..Main`)에는 `EmptyName`, `class` 같은 것에는
++       `JavaKeyword`, 허용된 집합 밖의 문자에는 `InvalidChar`, 맨 앞의 숫자에는
++       `InvalidStart`입니다.
++   entry .unsafeFrom   이미 유효하다고 알려진 텍스트로 만든 클래스 이름, `Unsafe`로 게이트됨
++       `fqcn"…"`이 확장되는 결과입니다. 이름은 코드가 컴파일될 때 검증되었으므로 다시 파싱해도
++       실패할 수 없으며, 소거된 `Unsafe` 토큰은 호출자가 이를 보증함을 표시합니다.
++   entry .valid   문자가 세그먼트에 나타날 수 있는지 여부: ASCII 문자, 숫자, `_` 또는 `$`
++   entry .decodable   텍스트를 `Fqcn`으로 디코딩하며, 캡처한 전술을 통해 `Fqcn.Error`를 발생시킴
++       소환되는 곳에 `Tactic[Fqcn.Error]`가 필요하며 이를 보유합니다. `t"…".as[Fqcn]`은
++       `Fqcn(text)`입니다.
++   entry .encodable   `Fqcn`을 점으로 구분된 텍스트로 인코딩함
++   entry .Error   텍스트가 유효한 클래스 이름이 아닐 때 발생함: 빈 세그먼트, 키워드 또는 잘못된 문자
+
+% 1 1 0 1c27792451539dc914b7a2d32ec0d8e6
+
+@ 0 3 0 07bfcadb4b27db360b6c900d1146a7f5
++         오류 `↯/s.63.1`: _the class name `name` is not valid because `reason`_. `Fqcn.apply`와
++         텍스트를 `as[Fqcn]`으로 디코딩할 때 발생하며, `fqcn"…"`은 같은 사유를 컴파일 오류로
++         보고합니다.
+
+% 2 1 0 188427309c9f922a142ac1d9bb68ab99
+
+% 3 1 0 057f4a8eec2809ae0057e2a82f54a383
+
+% 0 1 0 00ad3583ded003390195d673ae7cb290
+
+% 0 1 0 1787b25d11249e750d8eafd6f8eb5683
+
+% 1 1 0 1b9ef6dc2c1a2c7a0abb278a8f949a2c
+
+@ 0 1 0 168421f4d815bb1902eae25bac50c772
++     entry .Reason   클래스 이름이 유효하지 않은 이유: `InvalidChar`, `InvalidStart`, `EmptyName` 또는 `JavaKeyword`
+
+% 1 1 0 011d7dba48610cfd15cf1c5026ecae3c
+
+@ 0 1 0 0da1a2e50d9c6099004d1f0518c3c4f7
++           번호가 붙은 네 케이스의 열거형입니다:
+
+% 0 1 0 01eaeca5798d1a3b02d48ba44beec41c
+
+@ 0 4 0 04af6999f7a3c8f2148ac6a8f2bbcb05
++           column  케이스
++           column  코드
++           column  메시지
++           column  비고
+
+% 0 1 0 0ab86642202331a21bff6c855e809da0
+
+@ 0 1 0 0c1d52efc93f88830673bf7447b3d5bc
++           row  `InvalidStart(char)`  2  _a package name may not start with the character `char`_  숫자
+
+% 0 1 0 0781cea665c8e6e91bc5c395c1b6f286
+
+% 0 1 0 01d361fb5c638e3709f0268fb0631515
+
+% 0 1 0 1325124b3afc2ca70063c3f620bd5dcc
+
+@ 0 8 0 1663d6649d2891be18173230f6a6021e
++       entry #number   사유의 번호, `1`부터 `4`
++     entry .communicable   각 `Fqcn.Error.Reason`을 메시지로 표시함
++     entry #name   유효한 클래스 이름이 아니었던 텍스트
++     entry #reason   유효하지 않았던 이유
++   entry #parts   이름의 세그먼트들, 순서대로, 비어 있지 않음을 타입으로 나타냄
++   entry #text   점으로 구분된 텍스트로서의 이름: `com.example.Main`
++   entry #className   마지막 세그먼트: 클래스의 단순 이름
++   entry #packageName   마지막을 뺀 모든 세그먼트를 점으로 이은 것: 패키지, 기본 패키지이면 비어 있음
+
+@ 0 1 0 122c95cd18d52e301d4f121703c12148
++ entry .StackTrace   값으로서의 캡처된 스택 트레이스: 예외 클래스, 메시지, 프레임, 원인
+
+% 1 1 0 0e0ee92d78919ee20221190a1d71a470
+
+@ 0 5 0 15be00abc15871510290a84cf47fc603
++       `StackTrace`는 `Throwable`이 자신이 던져진 곳에 대해 말하는 것을 디맹글링된 불변 형태로
++       담습니다. 예외의 패키지(`#component`)와 단순 클래스 이름(`#className`), 그 `#message`,
++       스택의 꼭대기부터 아래로 내려가는 `#frames`, 그리고 또 하나의 `StackTrace`로 나타낸
++       `#cause`입니다. Soundness `Error`의 메시지는 그것을 발생시킬 때 쓴 구조화된 `Message`로
++       보관되며, 다른 예외의 메시지는 그 텍스트입니다.
+
+% 2 1 0 1681e6a49d975d0c0a9891bd8fc09c13
+
+% 3 1 0 0ac5123e3b91fd8908569e3bb5a3ba09
+
+% 0 1 0 1ca6bfc98ce20bbd000c00751e889dbe
+
+% 0 1 0 1afa58e367a6766e039ddea930b72a26
+
+% 0 1 0 1e275aa757e5ec42068ac286a2399b68
+
+% 0 1 0 0f7261dfe946138a198c039c7bb12b14
+
+% 0 1 0 17fbecbb1b359fa70914083fd7ea48f8
+
+% 1 1 0 00a605b305cb703c03c4c498199302d4
+
+@ 0 4 0 05c8384c1bddde5b12a217936808a3fd
++       프레임 이름은 `.rewrite`가 다시 쓰며, 그 글리프는 `.legend`가 설명합니다. 각 프레임은
++       호출자가 스코프에 둔 `StackTrace.Resolver`를 거치며, 기본 리졸버는 아무것도 하지
++       않습니다. 컴파일러의 TASTy를 읽는 리졸버는 각 프레임에 그 프레임이 나온 정의인
++       `Frame.Source`를 줍니다.
+
+@ 0 4 0 0a98373feeec7ff213be51e4dddb0e23
++       트레이스는 `show`(`.showable`)로 정렬된 평범한 텍스트로, 메시지(`.communicable`)로,
++       그리고 `digression.ansi` 컴포넌트가 있으면 `teletypeables.stackTraceTeletype`을 통해
++       `teletype`으로 색을 입혀 표시됩니다. Soundness 자신의 오류가 트레이스를 캡처할지 여부는
++       스코프에 있는 `Diagnostics` given이 정합니다.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 1adcbb25415767e508a823d23857fb5c
++         label 캡처됨, 해석되지 않음
+
+% 1 1 0 03dee5457a81b84407306fc43ab6e321
+
+% 2 1 0 1e35b6e28c64e2020aac28497bbfd685
+
+% 2 1 0 0970633f648d363d0247f50d3572c611
+
+% 0 1 0 0c1d061fec3f141d0aa9661d3fa2c53d
+
+% 0 1 0 18a12ef0084d926e1308c71ac3d12fe2
+
+% 1 1 0 165387772e7726fb1549f465b564ca2b
+
+@ 0 1 0 1aa0fffdae239a491c478b32a1872ef6
++         label TASTy를 통해 해석됨
+
+% 1 1 0 03fd9183e95a20a60e8eaec7f2416a81
+
+% 2 1 0 13aa49569ca8d724169d95a5eadabce4
+
+% 0 1 0 1568baf2c53444f81b89d3508eef5586
+
+% 0 1 0 19e5a642d4befcc50f034187f2948dc0
+
+% 0 1 0 1109de1a9f4c73ae071c263fedc28828
+
+% 2 1 0 1bf65ae89eb70d3b18f6b344d6224e47
+
+% 0 1 0 1e1bc03a1230273b16398ab3e0733f89
+
+% 0 1 0 0cc5227c0a2ce97c00e083d833faabd2
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+% 0 1 0 0eb64f21f1c32b12165ee9136094c130
+
+% 0 1 0 0c2aeae04db353c10ba3b9d36601413d
+
+% 0 1 0 0e76e8365c21c39414c9014550297ae6
+
+% 0 1 0 181d2143e6ab29a90d441f28075a3c88
+
+@ 0 16 0 08f06ca1512ceebe05cb818500fc9a11
++   entry .apply   `Throwable`의 스택 트레이스를 캡처하며, 각 프레임을 주어진 `Resolver`로 해석함
++       `StackTrace(exception)`은 throwable의 `StackTraceElement`들을 읽고, 각 클래스 이름과
++       메서드 이름을 `.rewrite`로 디맹글링하며, 컴파일된 이름은 `Frame#jvmClass`와
++       `Frame#jvmMethod`로 보관하고, 모든 프레임을 리졸버에 통과시킵니다. 파일 이름이 없으면
++       `———`, 줄이 없으면 `Unset`입니다. 원인도 차례로 캡처됩니다. 보통은 확장
++       `stackTrace`로 진입합니다.
++   entry .rewrite   JVM 클래스 이름이나 메서드 이름을 Scala 형태 쪽으로 디맹글링하며, 합성된 부분은 간결한 글리프로 나타냄
++       연산자는 기호를 되찾고(`$plus$plus`는 `++`), `$uXXXX` 이스케이프는 해당 문자가 되며,
++       컴파일러의 합성 표지인 `.Marker.all`은 `.legend`에 나열된 글리프가 됩니다. `λ`는 람다,
++       `Λ`는 적응된 람다, `α`는 익명 클래스, `ⲛ`은 생성자, `ι`는 초기화자, `ℓ`은 lazy 값,
++       `↑`는 super 접근자, `⇢`는 그 밖의 접근자, `≔`는 트레이트 세터, `⊢`는 확장 메서드,
++       `∂`는 직접 메서드, `δ`는 기본 인자, `⊡`는 보존된 인라인 본문, `⊙`는 외부 참조, `Σ`는
++       시그니처가 붙은 특수화 메서드이며, 뒤따르는 수는 아래첨자로 씁니다. 모듈 클래스
++       `globe.Play$`는 `globe.ΞPlay`가 되고, 패키지 객체의 클래스는 `⁅…⁆`로 감쌉니다.
++       `method = true`이면 결과는 `()`로 끝나고 `$`는 `.`처럼 구분합니다.
+
+% 2 1 0 10bcf50cfc36eb841e8198c4696aeeb1
+
+% 3 1 0 0c55f84ca5a6311e130c71405dda567d
+
+% 0 1 0 009a6aa595fcbcbc08f37d62993ae22d
+
+% 0 1 0 1c8e188adc1fc7f603f8b630e4153c3d
+
+% 0 1 0 12a218b58c4748b71e5038fd9f3660e3
+
+% 0 1 0 1408d2541b5a0d47185699557e91ad3a
+
+% 1 1 0 1511cfdee0294d1910e3a9913eb38cad
+
+@ 0 20 0 0da2170b77f98f380e5f4aa66d4d6f27
++   entry .Marker   프로그램 자신의 이름이 정해진 뒤 컴파일러가 만들어 내는 이름과 그 글리프
++       각 `Marker`에는 컴파일러가 쓰는 `jvm` 텍스트(`$anonfun`, `<init>`, `$lzyINIT`), 표시에
++       쓰는 `glyph`, 범례를 위한 `meaning`, 그리고 표지가 그것을 결정하는 경우 그 표지를 지닌
++       메서드 이름이 무엇인지 알려진 `Frame.Kind`가 있습니다. `Marker.all`은 컴파일러의
++       `NameKinds`와 `StdNames`가 정의하는 대로, `.rewrite`가 시도하는 순서로 이를 나열합니다.
++       `Marker.operators`는 각 연산자 문자를 그 인코딩과 짝짓습니다. `.rewrite`는 이 표를 읽고,
++       `.legend`는 이 표에서 파생되며, hyperbole의 `StackResolver.hint`는 이 표로 프레임을
++       분류하므로, 셋이 어긋날 수 없습니다.
++   entry .legend   디맹글링된 이름의 각 글리프가 뜻하는 것, 글리프에서 설명으로, 트레이스와 함께 표시하기 위함
++       `.rewrite`가 만드는 각 글리프를 짧은 설명에 대응시키는 `Map[Text, Text]`로,
++       `.Marker.all`에서 파생됩니다. `λ`는 _lambda_, `ⲛ`은 _constructor_, `δ`는 _default
++       argument_, `⁅⁆`는 _package file_ 등입니다. 글리프 뒤의 수는 컴파일러 자신의 번호이며
++       아래첨자로 씁니다.
++   entry .showable   트레이스를 평범한 텍스트로 표시함: 예외, 그다음 프레임마다 정렬된 `at` 줄 하나, 그다음 원인들
++       각 프레임 줄에는 정렬되도록 채운 클래스와 메서드, 그다음 파일과 줄이 옵니다. 해석된
++       프레임이면 인용된 소스 줄이 뒤따르고, 프레임의 SMAP이 기록한 인라인의 각 단계는 그 아래에
++       가장 안쪽부터 `↳ inlined from` 줄로 옵니다. 원인은 `caused by:` 뒤에 따라옵니다.
++   entry .communicable   트레이스를 `.showable`처럼 메시지로 표시하며, 정렬에 줄 바꿈 없는 공백을 씀
++   entry .Method   프레임이 기록하는 디맹글링된 클래스 이름과 메서드 이름
+
+% 1 1 0 137caaa2520f63df060303fc5801c3e7
+
+@ 0 7 0 044cd7753bac76420122cc2350924a7f
++         두 이름 모두 이미 `StackTrace.rewrite`로 다시 쓴 것입니다. `className`은
++         `globe.ΞPlay` 형식이고, `method`는 `()`로 끝납니다.
++     entry #className   패키지를 포함한 디맹글링된 클래스 이름
++     entry #method   디맹글링된 메서드 이름
++     entry #cls   클래스 이름의 마지막 세그먼트
++     entry #prefix   마지막 세그먼트를 뺀 클래스 이름: 패키지와 감싸는 클래스들
++   entry .Frame   트레이스의 한 프레임: 메서드, 파일과 줄, 컴파일된 이름, 그리고 해석되었다면 소스
+
+% 1 1 0 1618d39887070e801427e1c5a561e296
+
+@ 0 4 0 0f216d86fc56f09e0dc5b1885e254f65
++         프레임은 디맹글링된 `#method`, 보고하는 `#file`과 `#line`, `#native`인지 여부, 그리고
++         리졸버에 필요한, 프레임을 만든 컴파일된 `#jvmClass`와 `#jvmMethod` 이름을 기록합니다.
++         리졸버는 프레임이 나온 `#source` 정의와 그 줄의 `#inlined` 출처를 더할 수 있습니다.
+
+@ 0 3 0 1cfc103db3bd19f810757acf508788ee
++         `#displayClass`와 `#displayMethod`는 렌더러가 보여 주는 것입니다. 프레임이 해석되었으면
++         소스 이름이고 아니면 디맹글링된 이름이므로, 어떤 렌더러도 자체 분기가 필요 없습니다.
+
+% 2 1 0 1f2235a8cd74e2b10231649e14abcd55
+
+% 3 1 0 1aaf6fbed281d7c502a9ce0ae0be1bb1
+
+% 0 1 0 1efa75521e6af85c1be0e7ddf06e94a5
+
+% 0 1 0 077699c766affba4055a0c2920e5fa4a
+
+% 0 1 0 0d9bc9d6bcda52751731d11bbf71c192
+
+% 0 1 0 0fbb800a6303de6a0d4e5f7ba75b2de3
+
+% 0 1 0 1b3696e05a10e97d0ae2d1a4a5a6f2f2
+
+% 0 1 0 066b45f63d7fcb2006881cd9c0485a18
+
+% 0 1 0 0d579c73cab06d6c03cb5b3ea75d1598
+
+% 0 1 0 1f4d1030481eb4ac1ef05d10d8e5dbef
+
+% 0 1 0 05b758b944ae03861efa822c05e01812
+
+% 1 1 0 0e67c25d8599c0e612854871c74fbe3d
+
+@ 0 1 0 0d09d6182d480ca40c5452b3a547a41a
++     entry .Kind   해석된 뒤 밝혀진 프레임의 정체: 메서드, 람다, … 또는 컴파일러의 배관 코드
+
+% 1 1 0 0b07cf02fcc38c4b1d9a082ad808d689
+
+@ 0 7 0 0356c63caf939e50192b133c09e298a1
++           프레임이 컴파일되어 나올 수 있는 정의 종류의 열거형입니다. `Method`, `Lambda`,
++           `Value`, `Class`, `Constructor`, `Extension`, `Default`(기본 인자)는 소스에
++           작성되는 것이고, `Bridge`, `Forwarder`, `Initializer`, `Specialized`, `Synthetic`은
++           컴파일러가 합성하는 것이며 `#plumbing`이 그렇다고 알려 주므로, 렌더러는 이를 흐리게
++           하거나 버릴 수 있습니다.
++       entry #plumbing   컴파일러가 합성한 종류인지 여부: 브리지, 포워더, 초기화자, …
++     entry .Source   리졸버가 찾은, 프레임이 컴파일되어 나온 소스 정의
+
+% 1 1 0 1e05f21689e1095a15a92462689678cd
+
+@ 0 11 0 0aa7a54276a2d2b31aa6dd81a9856977
++           해석된 프레임의 정의입니다. 소스 파일의 전체 `#path`(스택 트레이스는 마지막
++           세그먼트만 기록합니다), 감싸는 정의들의 연쇄인 `#owner`, 자신의 소스 `#name`, 그
++           `#kind`, 그리고 선택적으로 그 줄의 `#code`입니다.
++       entry #path   소스 파일의 전체 경로
++       entry #owner   점으로 이은 감싸는 정의들의 연쇄: `globe.Play.stage`
++       entry #name   정의 자신의 소스 이름
++       entry #kind   `StackTrace.Frame.Kind`로 나타낸 정의의 종류
++       entry #code   리졸버가 읽었다면 소스 줄, 아니면 `Unset`
++       entry #definition   소유자와 이름을 `.`로 이은 것, 소유자가 없으면 이름만
++     entry .Inlined   프레임의 줄이 나타내는 인라인의 한 단계: 그것이 작성된 파일과 줄
+
+% 1 1 0 0bf0ed37545fb93f085c0a855d9d14cc
+
+@ 0 21 0 0cf9e13b93dd856d1a371cca70124b6e
++           클래스 파일의 SMAP이 프레임의 줄이 다른 곳에서 인라인되었다고 기록하면, 프레임은
++           단계마다 `Inlined` 하나를 가장 안쪽부터 갖습니다. `#file` 이름, 그 전체 `#path`,
++           `#line`, 그리고 리졸버가 찾았다면 그 위치가 속한 `#source` 정의, 즉 인라인 메서드
++           자체입니다.
++       entry #file   소스 파일의 이름, 경로의 마지막 세그먼트
++       entry #path   소스 파일의 전체 경로
++       entry #line   인라인된 코드가 작성된 줄
++       entry #source   리졸버가 찾았다면 그 위치가 속한 정의
++     entry #method   프레임의 디맹글링된 클래스 이름과 메서드 이름
++     entry #file   클래스 파일이 기록한 소스 파일의 이름, 없으면 `———`
++     entry #line   줄 번호, 기록되지 않았으면 `Unset`
++     entry #native   프레임이 네이티브 메서드인지 여부
++     entry #jvmClass   디맹글링 전, 컴파일된 그대로의 클래스 이름
++     entry #jvmMethod   디맹글링 전, 컴파일된 그대로의 메서드 이름
++     entry #source   리졸버가 찾았다면 소스 정의
++     entry #inlined   프레임의 줄이 나타내는 인라인 단계들, 가장 안쪽부터
++     entry #displayClass   프레임의 소유자로 보여 줄 것: 해석되었으면 소스 소유자, 아니면 디맹글링된 클래스
++     entry #displayMethod   프레임의 메서드로 보여 줄 것: 해석되었으면 소스 이름, 아니면 디맹글링된 메서드
++     entry #displayPrefix   마지막 세그먼트를 뺀 `#displayClass`
++     entry #displaySegment   `#displayClass`의 마지막 세그먼트
++   entry .Resolver   호출자의 스코프에 있는 given이 고르는, 프레임을 소스 수준의 정의에 대응시키는 것
+
+% 1 1 0 0631bf649d44f10d09f1e9c7be8eca86
+
+@ 0 6 0 09f1a96be700edc01a74f72f4be07764
++         프레임을 해석하려면 digression에 없는 케이퍼빌리티, 적어도 클래스패스가 필요하므로,
++         기본값 `.none`은 모든 프레임을 그대로 반환하고, 구현은 그것을 가진 모듈에서
++         임포트합니다. hyperbole의 `stackResolutions.tastyStackResolution`은 각 최상위
++         클래스의 TASTy를 읽습니다(트레이스에 이름이 나온 클래스마다 파일 읽기 한 번). 그
++         케이퍼빌리티를 들이지 않기 때문에 트레이스가 브라우저, 네이티브 바이너리, WebAssembly
++         컴포넌트에서도 그대로 작동합니다.
+
+% 2 1 0 17b188807fa8cab60c560be75697515e
+
+% 3 1 0 1e62b4c896b7082a0eeeacd2a7f15086
+
+% 0 1 0 020b6f6dc589b97a1e47673d0f593f8a
+
+% 0 1 0 00da3440539e6d8f074777942a4d1448
+
+% 1 1 0 11d9c42b688ef29f0d330cb4ab15e330
+
+@ 0 13 0 07b8368a59db7628187dac1bd52cd31c
++     entry .none   모든 프레임을 캡처된 그대로 두는 기본 리졸버
++     entry #resolve   소스 정의가 더해 주는 것(`#source`, `#inlined`)을 갖춘 프레임
++   entry #component   예외 클래스의 패키지: `java.lang`
++   entry #className   디맹글링된 예외 클래스의 단순 이름: `Exception`
++   entry #message   `Message`로 나타낸 예외의 메시지
++   entry #frames   스택의 꼭대기부터 아래로 내려가는 프레임들
++   entry #cause   예외 원인의 트레이스, 또는 `Unset`
++   entry #crop   디맹글링된 클래스와 메서드로 지정한 한 메서드의 프레임을 뺀 이 트레이스
++       `trace.crop(className, method)`는 디맹글링된 `Method`의 클래스 이름과 메서드 이름이
++       그것인 모든 프레임(예컨대 테스트 러너 진입점의 프레임)을 제거하고, 나머지를 순서대로
++       유지합니다.
++   entry #drop   맨 위 `n`개 프레임을 뺀 이 트레이스
++   entry #dropRight   맨 아래 `n`개 프레임을 뺀 이 트레이스
+
+@ 0 1 0 1c4fd428f0d1c12301b258478d63c6b9
++ entry .Smap   파싱된 JSR-45 소스 맵: 클래스 파일의 합성 줄 번호가 실제로 작성된 곳
+
+% 1 1 0 01c6c150026d6b1507eae0439fe570e1
+
+@ 0 6 0 0becd8e6a217da331619d97181b6d489
++       컴파일러가 코드를 인라인하면 클래스 파일의 줄 표는 자기 파일의 줄만 가리킬 수 있으므로,
++       합성 줄 번호와 그것을 되돌려 대응시키는 `SourceDebugExtension` 속성, 즉 SMAP을
++       기록합니다. `Smap.parse`는 이를 읽습니다. 그 `#generated` 파일 이름, `#default` 계층,
++       이름별 `#strata`입니다. `#expand`는 합성 줄을 그것이 나타내는 출처의 연쇄(가장 안쪽부터)와
++       그것이 이끄는 실제 호출 지점의 줄로 바꾸며, `#sites`는 그 역으로, 소스 줄이 옮겨 간 생성된
++       범위들입니다.
+
+% 2 1 0 15550197654c037018c9c88d603c9cff
+
+% 3 1 0 10fb6d89897b33751be09dbf7df01f0d
+
+% 0 1 0 06275b40778ee59d1245495052a70a1e
+
+% 0 1 0 195b9d1eee049e791f6a3ecf764ce91f
+
+% 0 1 0 1af91be0d7746a260fd14236fe726710
+
+% 0 1 0 08f2f578ea3ff42c1210b19fda1798b1
+
+% 0 1 0 161a16999d2301080ae2f1387cb991a7
+
+% 0 1 0 0d54731b4e033cc01b754037fb913a9f
+
+% 0 1 0 08d5130224b2f36c14aef348730b1183
+
+% 0 1 0 1190c212a4c9cc7a15f68ef1e08d79cd
+
+% 0 1 0 1e5e4d24419467cd0b2ab53f3cfaf0c7
+
+% 0 1 0 001059c6a0701627154108faa85b09a8
+
+% 0 1 0 1f16c9a7e3a3e8330a0ddc898a4b0d88
+
+% 0 1 0 1f1ea552cb45648115c1d2bce2887c6c
+
+% 0 1 0 09b0d7185f354d761150682c90349958
+
+% 1 1 0 10c556ba3ade481a0a8949072bde7bda
+
+@ 0 10 0 1211a87078ea56cd17b3ed1849793682
++       Scala와 Kotlin 컴파일러가 쓰는 `<default>Debug` 계층은 합성된 줄을 그 인라인 호출
++       지점에 대응시키므로, `#expand`는 이를 한 단계씩 따라갑니다. `<default>Class` 계층은
++       각 원점이 들어 있는 최상위 클래스를 지목합니다.
++   entry .parse   SMAP의 텍스트를 파싱함, 헤더를 읽을 수 없으면 `Unset`
++       `SMAP`과 두 헤더 줄로 시작하지 않는 텍스트는 `Unset`입니다. 섹션 안에서 형식이
++       잘못된 것은 모두 건너뜁니다. SMAP은 언제나 추가 세부 정보의 출처일 뿐이기 때문입니다.
++   entry .File   계층의 파일 표에 있는 파일 하나: 스택 트레이스가 기록하는 이름과 전체 경로
++     entry #name   스택 트레이스가 기록하는 파일 이름
++     entry #path   파일의 전체 경로, SMAP이 경로를 주지 않았으면 다시 이름
++   entry .Entry   줄 대응 항목 하나: 파일 안의 연속된 입력 줄을 연속된 출력 줄에 대응시킴
+
+% 1 1 0 0318be04614b66a012379e7940cbe80b
+
+@ 0 30 0 1b51f3d81295fb0d1563f24f776a67e1
++         파일 `fileId`의 `inputLine`부터 `repeat`개의 입력 줄이 `outputLine`부터의 출력 줄에
++         대응되며, 각 입력 줄은 `increment`개의 출력 줄을 차지합니다.
++     entry #inputLine   연속 구간의 첫 입력 줄
++     entry #fileId   입력 줄이 들어 있는 파일, 파일 표에서의 ID로
++     entry #repeat   연속 구간의 입력 줄 수
++     entry #outputLine   연속 구간이 대응되는 첫 출력 줄
++     entry #increment   각 입력 줄이 차지하는 출력 줄 수
++     entry #apply   출력 줄이 해당하는 입력 줄, 이 항목이 그 줄을 포함하지 않으면 `Unset`
++   entry .Stratum   SMAP의 계층 하나: 그 파일 표와 줄 항목들
++     entry #files   파일 ID별 파일 표
++     entry #entries   줄 대응 항목, 순서대로
++     entry #apply   출력 줄이 대응되는 파일 ID와 입력 줄, 그 줄을 포함하는 첫 항목에 따라
++     entry #origin   출력 줄이 대응되는 파일과 입력 줄, 파일 표가 그 파일을 알 때
++   entry .Origin   인라인된 코드의 한 줄이 작성된 곳: 파일, 경로, 줄, 그리고 그것이 들어 있는 클래스
++     entry #file   소스 파일의 이름
++     entry #path   소스 파일의 전체 경로
++     entry #line   1부터 센 줄 번호
++     entry #cls   SMAP이 알려 주는 경우, 위치가 속한 단위의 최상위 클래스의 바이너리 이름
++   entry .Expansion   합성된 줄이 나타내는 것: 가장 안쪽부터의 인라인 원점들과 실제 줄
++     entry #inlined   원점들, 가장 안쪽부터
++     entry #line   체인이 거슬러 올라가 닿는 프레임 자기 파일의 실제 줄, 도중에 끊겼으면 `Unset`
++   entry #generated   SMAP이 속한 생성된 파일의 이름
++   entry #default   기본 계층의 이름, 예컨대 `Scala`
++   entry #strata   이름별 계층들
++   entry #path   파일 표가 기록하는 경우, 생성된 파일의 전체 경로
++   entry #expand   합성된 줄의 인라인 원점과 실제 호출 지점 줄, 실제 줄이면 `Unset`
++   entry #sites   소스 파일의 한 줄이 인라인된 생성 파일의 `[start, end)` 줄 범위들
++       인라인된 지점마다 범위가 하나이며, 생성된 파일 자체에서 그 줄이 본래 나타나는 곳은
++       제외합니다. SMAP과 무관한 파일이면 비어 있습니다. 여러 지점에 인라인된 줄은 여러
++       범위를 주는데, 그 줄의 중단점은 모든 지점에 걸려야 하기 때문입니다.
+
+@ 0 1 0 0b99017ad6454e7a02afb626f8f9bd97
++ entry .StackTracePalette   터미널 스택 트레이스를 그리는 색: 메시지, 파일, 메서드, 줄, 액센트
+
+% 1 1 0 04bc67a8796ff72304a190bc4b2eb9fc
+
+@ 0 5 0 084bac036d1be9a61bfd6a26e8546cba
++       `digression.ansi` 컴포넌트에 있는, `teletypeables` 렌더링을 위한 sRGB 색의
++       `iridescence.Palette`입니다. `#message`, `#file`, `#method`, `#line` 색, `#separator`,
++       그리고 프레임의 패키지를 차례로 칠하는 다섯 개의 액센트가 있어서, 한 패키지의
++       프레임들은 같은 색을 공유합니다. 동반 객체의 `.default`는 암시적 스코프에 있으며,
++       직접 정의한 given이 이를 재정의합니다.
+
+% 2 1 0 1167b3b13b4c522914b8bd259da35e82
+
+% 3 1 0 1ada2c7dd726a99f076bc5687f946da2
+
+% 4 1 0 17f614d75c5bcc1b1ffed72248664d3b
+
+% 0 1 0 0722a3d2d26a5b4a16acaafb054a49ff
+
+% 0 1 0 100eaa7b505be848036b1a5a7a58ea58
+
+% 0 1 0 17c2119d214fd30218cf0c35ed65fac7
+
+% 1 1 0 1ef1ab099a8b0d38019bd9e03b677006
+
+@ 0 12 0 01124b5abf0305fa18979aab53163870
++   entry .default   검은 바탕에 흰 텍스트, 청록색 파일과 줄, 따뜻한 액센트
++   entry #Form   팔레트의 색 공간, `Srgb`
++   entry #message   예외 줄과 `caused by:`의 색
++   entry #file   파일 이름의 색
++   entry #method   메서드 이름의 색
++   entry #line   줄 번호의 색
++   entry #separator   구분자 `at`, `.`, `:`의 색
++   entry #accent1   첫 번째 패키지 액센트
++   entry #accent2   두 번째 패키지 액센트
++   entry #accent3   세 번째 패키지 액센트
++   entry #accent4   네 번째 패키지 액센트
++   entry #accent5   다섯 번째 패키지 액센트, 여섯 번째 패키지는 다시 첫 번째를 씀
+
+@ 0 1 0 129b4932aaedb02b0b9b4b864cf03895
++ entry .teletypeables   트레이스, 프레임, 메서드, 예외의 색이 입혀진 터미널 렌더링, 이름으로 임포트함
+
+% 1 1 0 0a63e85c2235c51e0c8c9751854193db
+
+@ 0 5 0 008f58dffe9505620872524fca537e0e
++       `digression.ansi` 컴포넌트에 있습니다. 각 given은 자기 대상을 `Teletypeable`로
++       만들어 `teletype`이 이를 터미널용 스타일 텍스트로 렌더링하게 합니다. 각 given은 열
++       너비를 위해 스코프에 `Text is Measurable`(예컨대 `textMetrics.uniformMetric`)이
++       필요하며, 렌더링은 스코프의 `StackTracePalette`를 씁니다. `import teletypeables.*`는
++       given을 임포트하지 않으므로 각각을 이름으로 임포트합니다.
+
+% 2 1 0 0852884132dbb1a4057b778cbddb44d8
+
+% 3 1 0 04827b35766cd0090b136fce01dd1ed5
+
+% 4 1 0 12f63c4dcf9e54f217f2dc725ab60416
+
+% 0 1 0 0e3f2c3b9261c8f0037d3c609768a164
+
+% 0 1 0 04f08902b8b598dd084cc0d502445056
+
+% 1 1 0 040506868f7596f71ad395e8b03e87b6
+
+@ 0 11 0 16f2d7425ae7a74409e6276982e92f82
++   entry .stackTraceTeletype   테두리 없는 표로 된 트레이스: 프레임마다 한 행, 정렬됨, 패키지별로 색이 입혀짐
++       예외 줄이 먼저 오고, 그다음 프레임마다 한 행이 옵니다. 행에는 `at`, 하나의 정렬된
++       열로 된 클래스와 메서드, 또 하나의 열로 된 파일과 줄, 그리고 해석된 프레임의 인용된
++       소스가 있으며, 이 소스 열은 터미널이 좁으면 가장 먼저 빠집니다. 인라인의 각 단계마다
++       그 아래에 `↳` 행이 붙습니다. 바로 위 프레임과 같은 클래스의 프레임은 흐리게
++       표시되며, 컴파일러의 배관 코드도 마찬가지입니다. 원인은 `caused by:` 뒤에 이어집니다.
++   entry .exceptionTeletype   스코프의 리졸버로 캡처한 스택 트레이스로 렌더링한 `Exception`
++       `Text is Measurable`과 `StackTrace.Resolver`가 필요하며, `.stackTraceTeletype`을
++       통해 렌더링합니다.
++   entry .frameTeletype   한 줄에 프레임 하나: 40열에 맞춘 클래스와 메서드, 그다음 파일과 줄
++   entry .methodTeletype   `⌗`로 구분한 클래스와 메서드로서의 `StackTrace.Method`
+
+@ 0 1 0 024dda655c3104191562fca42fa0bd35
++ entry .internal   `Codepoint.default`와 `fqcn"…"` 뒤에 있는 매크로
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 4 0 05215239b24b403800c9826a3663484b
++       직접 쓰기 위한 것이 아닙니다. 이 객체는 매크로가 안정적으로 머물 곳을 두기 위해
++       존재합니다.
++   entry .location   `Codepoint.default` 뒤에 있는 매크로: 확장 지점의 소스 경로와 줄
++   entry .fqcn   `fqcn"…"` 뒤에 있는 매크로: 리터럴을 검증하고 `Fqcn.unsafeFrom`을 스플라이스함
++   entry .javaKeywords   클래스 이름의 세그먼트가 될 수 없는 Java 키워드

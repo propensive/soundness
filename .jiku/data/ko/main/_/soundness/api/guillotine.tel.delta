@@ -1,0 +1,117 @@
+jiku 2 language
+
+@ 0 10 0 12d9ad953b29993c123b71946b082044
++ entry .sh   `sh"…"` 보간자: 코드가 컴파일될 때 파싱되는 `Command`, 치환은 이스케이프됨
++     `sh"ls -la $directory"`는 리터럴의 단어들을 인자로 갖는 `Command`이며, 단어는 공백으로
++     나뉘고 작은따옴표, 큰따옴표, 백슬래시 이스케이프는 POSIX 셸이 따르는 그대로 따릅니다.
++     셸은 실행되지 않습니다. 인자는 곧바로 프로그램으로 가므로 치환된 값 안의 메타 문자는
++     결코 해석되지 않습니다. 파싱은 코드가 컴파일되는 동안 `Sh.Runtime` 파서를 통해 일어나며,
++     오류는 그것을 일으킨 문자에서 보고됩니다. _this single quote is never closed_와
++     _this double quote is never closed_는 열린 따옴표에서, _a command cannot end with an
++     escape character_는 끝의 백슬래시에서, _an escape character cannot appear immediately
++     before a substitution_은 `$` 앞에 쓰인 백슬래시에서 보고됩니다.
+
+@ 0 103 0 0f7e8696ce8c9a8f131fdaf543c13c9e
++   entry #alias   `alias`(셸 별칭을 나열하거나 정의함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #ar   `ar`(아카이브 라이브러리를 관리함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #at   `at`(나중에 실행할 명령을 큐에 넣음)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #awk   `awk`(패턴 탐색 언어)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #basename   `basename`(경로를 마지막 세그먼트만 남김)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #batch   `batch`(부하가 허락할 때 실행할 명령을 큐에 넣음)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #bc   `bc`(임의 정밀도 계산기)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #cat   `cat`(파일들을 이어 붙임)의 실행 결과는 `Chain[Text]`: 출력의 줄들, 지연 방식으로
++   entry #chgrp   `chgrp`(파일의 그룹을 바꿈)의 실행 결과는 `Exit`: 상태가 곧 결과
++   entry #chmod   `chmod`(파일의 모드를 바꿈)의 실행 결과는 `Exit`: 상태가 곧 결과
++   entry #chown   `chown`(파일의 소유자를 바꿈)의 실행 결과는 `Exit`: 상태가 곧 결과
++   entry #cksum   `cksum`(파일의 CRC 체크섬과 크기)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #cmp   `cmp`(두 파일을 바이트 단위로 비교함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #comm   `comm`(정렬된 두 파일이 공유하거나 공유하지 않는 줄)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #command   `command`(셸 함수를 우회하여 명령을 실행함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #cp   `cp`(파일을 복사함)의 실행 결과는 `Exit`: 상태가 곧 결과
++   entry #crontab   `crontab`(cron 테이블을 편집함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #csplit   `csplit`(파일을 문맥에 따라 나눔)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #cut   `cut`(각 줄의 열을 선택함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #date   `date`(날짜를 출력하거나 설정함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #dd   `dd`(블록을 복사하고 변환함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #df   `df`(디스크 여유 공간)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #diff   `diff`(두 파일 사이의 차이)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #dirname   `dirname`(경로를 디렉터리만 남김)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #du   `du`(디스크 사용량)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #echo   `echo`(인자를 출력함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #ed   `ed`(줄 편집기)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #env   `env`(환경을 출력하거나 수정함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #expand   `expand`(탭을 공백으로 바꿈)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #expr   `expr`(표현식을 평가함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #file   `file`(파일의 타입을 추측함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #find   `find`(디렉터리 트리를 순회함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #fold   `fold`(긴 줄을 줄 바꿈함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #gencat   `gencat`(메시지 카탈로그를 만듦)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #getconf   `getconf`(설정 값)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #getopts   `getopts`(옵션 인자를 파싱함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #grep   `grep`(패턴과 일치하는 줄)의 실행 결과는 `Chain[Text]`: 출력의 줄들, 지연 방식으로
++   entry #hash   `hash`(셸의 명령 해시 테이블)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #head   `head`(파일의 처음 줄들)의 실행 결과는 `Chain[Text]`: 출력의 줄들, 지연 방식으로
++   entry #iconv   `iconv`(문자 인코딩 사이를 변환함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #id   `id`(사용자와 그룹의 신원)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #join   `join`(공통 필드로 두 파일을 결합함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #kill   `kill`(시그널을 보냄)의 실행 결과는 `Exit`: 상태가 곧 결과
++   entry #ln   `ln`(링크를 만듦)의 실행 결과는 `Exit`: 상태가 곧 결과
++   entry #locale   `locale`(로캘 정보)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #localedef   `localedef`(로캘 정의를 컴파일함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #logger   `logger`(시스템 로그에 씀)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #logname   `logname`(로그인 이름)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #lp   `lp`(파일을 프린터로 보냄)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #ls   `ls`(디렉터리를 나열함)의 실행 결과는 `Chain[Text]`: 출력의 줄들, 지연 방식으로
++   entry #m4   `m4`(매크로 처리기)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #mailx   `mailx`(메일을 보내고 읽음)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #man   `man`(매뉴얼 페이지)의 실행 결과는 `Chain[Text]`: 출력의 줄들, 지연 방식으로
++   entry #mesg   `mesg`(터미널로의 메시지를 허용하거나 거부함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #mkdir   `mkdir`(디렉터리를 만듦)의 실행 결과는 `Exit`: 상태가 곧 결과
++   entry #mkfifo   `mkfifo`(이름 있는 파이프를 만듦)의 실행 결과는 `Exit`: 상태가 곧 결과
++   entry #mknod   `mknod`(특수 파일을 만듦)의 실행 결과는 `Exit`: 상태가 곧 결과
++   entry #mv   `mv`(파일을 옮김)의 실행 결과는 `Exit`: 상태가 곧 결과
++   entry #newgrp   `newgrp`(현재 그룹을 바꿈)의 실행 결과는 `Exit`: 상태가 곧 결과
++   entry #od   `od`(파일을 8진수나 다른 진법으로 덤프함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #paste   `paste`(파일들을 줄 단위로 결합함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #patch   `patch`(디프를 적용함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #patchchk   `patchchk`(패치를 검사함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #pax   `pax`(이식 가능한 아카이버)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #pr   `pr`(인쇄를 위해 파일에 페이지를 매김)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #printf   `printf`(서식 있는 출력)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #ps   `ps`(실행 중인 프로세스)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #pwd   `pwd`(작업 디렉터리)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #read   `read`(한 줄을 읽어 변수에 넣음)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #renice   `renice`(프로세스의 우선순위를 바꿈)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #rm   `rm`(파일을 제거함)의 실행 결과는 `Exit`: 상태가 곧 결과
++   entry #rmdir   `rmdir`(빈 디렉터리를 제거함)의 실행 결과는 `Exit`: 상태가 곧 결과
++   entry #sed   `sed`(스트림 편집기)의 실행 결과는 `Chain[Text]`: 출력의 줄들, 지연 방식으로
++   entry #sleep   `sleep`(일정 시간 멈춤)의 실행 결과는 `Exit`: 상태가 곧 결과
++   entry #sort   `sort`(줄을 정렬함)의 실행 결과는 `Chain[Text]`: 출력의 줄들, 지연 방식으로
++   entry #split   `split`(파일을 조각으로 나눔)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #strings   `strings`(바이너리 안의 출력 가능한 문자열)의 실행 결과는 `Chain[Text]`: 출력의 줄들, 지연 방식으로
++   entry #stty   `stty`(터미널의 줄 규칙을 읽거나 설정함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #tabs   `tabs`(터미널의 탭 위치를 설정함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #tail   `tail`(파일의 마지막 줄들)의 실행 결과는 `Chain[Text]`: 출력의 줄들, 지연 방식으로
++   entry #tee   `tee`(입력을 파일과 출력으로 복사함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #test   `test`(조건을 평가함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #touch   `touch`(파일의 타임스탬프를 갱신하고, 필요하면 파일을 만듦)의 실행 결과는 `Exit`: 상태가 곧 결과
++   entry #tput   `tput`(터미널 케이퍼빌리티)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #tr   `tr`(문자를 변환함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #tsort   `tsort`(위상 정렬)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #tty   `tty`(터미널의 장치 이름)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #umask   `umask`(파일 생성 마스크)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #unalias   `unalias`(별칭을 제거함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #uname   `uname`(시스템의 이름)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #unexpand   `unexpand`(공백을 탭으로 바꿈)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #uniq   `uniq`(반복된 줄을 없애거나 셈)의 실행 결과는 `Chain[Text]`: 출력의 줄들, 지연 방식으로
++   entry #uudecode   `uudecode`(uuencode된 파일을 디코딩함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #uuencode   `uuencode`(메일용으로 파일을 인코딩함)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #waitCommand   `wait`(백그라운드 작업을 기다림)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #wc   `wc`(줄, 단어, 바이트를 셈)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #who   `who`(누가 로그인해 있는지)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #write   `write`(다른 사용자의 터미널에 씀)의 실행 결과는 `Text`: 끝난 뒤의 출력 전체
++   entry #which   `which`(`PATH`에서 프로그램을 찾음)의 실행 결과는 호출자가 요구하는 경로 타입
++       `Instantiable across Paths from Text`인 모든 타입에 대한 인라인 given입니다.
++       `val git: Path on Linux = sh"which git"()`는 경로 타입을 위한 `Computable` 인스턴스를
++       통해, 앞뒤 공백을 제거한 출력을 경로로 읽습니다. 명령만으로는 타입을 고를 수 없으므로
++       타입은 기대 타입으로 정해져야 합니다.

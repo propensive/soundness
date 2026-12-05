@@ -1,0 +1,54 @@
+jiku 2 language
+
+@ 0 1 0 0a5df2facbb8306a18a37da4e2aaf4af
++ # 저장소에 없을 수도 있는 블롭
+
+@ 0 2 0 1e43cd8a3fbc2b270ffbeae6798c0522
++ 내용 주소 저장소에는 다이제스트로 블롭을 요청하며, 저장소에 그 블롭이 없을 수도 있습니다. 답은
++ `Optional` 값이며, 부재하는 경우에 의미를 부여하기 전까지는 바이트가 아닙니다.
+
+% 0 1 0 12705ff5e291290d17fbc8389d59ef4a
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 1 1 0 1fd89d0a41d68ae00a7c626c69803bc1
+
+@ 0 1 0 08d6d4999cecf77414d5c86fdadc1c54
++   label 당연히 있다고 여긴 블롭
+
+% 0 1 0 1477c34ff41c7c99183443e1d3238ae1
+
+% 1 1 0 0960c596329e4eb20a0b442aaa85c43a
+
+% 2 1 0 13286f88187b0f771926e8abf6104c34
+
+% 4 1 0 14260903d642769016e6e53971d96419
+
+% 5 1 0 1d89bdd47a8a24eb0cb19d61527a8c0e
+
+% 0 1 0 17a99897518132231007dc4edd6097c1
+
+% 1 1 0 0f0c4eb05333a97103b8bad9a8b0215a
+
+@ 0 2 0 04c12e4dc69aa95b14dc17f67328ba66
++   label 부재하는 경우의 텍스트
++   highlight or(t"missing")  여기서 부재가 뜻하는 것
+
+% 1 1 0 123a20fe4bc7972c03e7711e5c318e9f
+
+% 2 1 0 04aee675898156c813371c979d90b2c7
+
+% 4 1 0 05806d55c4852a07160f0cb7abbeeadb
+
+% 5 1 0 17ae8b3f5c5f00ad1c3380b30b3debad
+
+% 0 1 0 198647017b2c01811880ef8b9d84fed7
+
+% 0 1 0 18eafb32caed3dd50f976e787bd035ca
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 4 0 14216f8e05c9fd110cb01f8469536607
++ 이 예제는 요청할 저장소가 없으므로 컴파일만 하고 실행하지는 않습니다.
++ [내용 주소 저장소](../../soundness/modules/filesystem.md#content-addressed-storage)에 저장소의
++ 연산들이 있고, [선택성](../../philosophy/optionality.md)에서 `let`과 `or`를 설명합니다.

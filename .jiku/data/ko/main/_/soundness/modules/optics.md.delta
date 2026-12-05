@@ -1,0 +1,31 @@
+jiku 2 language
+
+% 0 1 0 17df6bc4998523f51d396de7b8f9e1cb
+
+@ 0 2 0 0d4b4ffb47b04a1d140ec0f4b92e6270
++ 이 임포트는 선택이 아니라 허가입니다: 멤버의 이름으로 문서 안에 들어가는 것은
++ [동적 접근](json.md#fields-as-members)이며, 각 형식은 자신의 임포트로 이를 허용합니다.
+
+@ 0 4 0 11d9e0696125dfdb02f3f2d93452aad6
++ `Text`, `Int`, case 클래스 같은 평범한 인코딩 가능한 값은 `=`의 오른쪽에서 형식 자체의 값을
++ 대신합니다. JSON과 XML은 대입될 때 그대로 인코딩하며, 다른 형식들은 `conversions`에서의
++ 임포트를 요구합니다. 형식의 옵틱은 임포트 없이 컴패니언에서 찾거나, `optics`에서
++ 임포트합니다:
+
+@ 0 1 0 0bc8a1b050a3dbd51baffc8c8004efbc
++ row  [JSON](json.md)  없음: `Json` 컴패니언에 있음  `Json` 컴패니언에 있음
+
+@ 0 4 0 033a1a213687a87a1543e3e8f947bde6
++ row  [XML](xml.md)  없음: `Xml` 컴패니언에 있음  `Xml` 컴패니언에 있음
++ row  YAML  `conversions.encodableToYaml`  `Yaml` 컴패니언에 있음
++ row  CBOR  `conversions.encodableToCbor`  `Cbor` 컴패니언에 있음
++ row  Protobuf  `conversions.encodableToProtobuf`  `Protobuf` 컴패니언에 있으며 필드 번호로 지정
+
+@ 0 1 0 0788a572b15ea183186d18593a9e3cba
++ ### 경로가 잘못되었을 때
+
+@ 0 5 0 133f8ad762bf2cdc162f2acd20465990
++ 경로의 실수는 그 실수 그대로 보고됩니다. case 클래스에 없는 필드는 있는 필드들과 나란히
++ 지목되고(_`Scene` has no field `setting`; its fields are `place`, `number`_), 잘못된 타입의
++ 값은 _a value of type `Text` was assigned where a value of type `Int` is wanted_로 거부되며,
++ 동적 접근이 허용되지 않은 문서 안으로의 경로는 그것을 허용하는 임포트를 지목합니다.

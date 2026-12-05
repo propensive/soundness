@@ -1,0 +1,48 @@
+jiku 2 language
+
+% 0 1 0 001f90608b7dd22610ab692a46e148e2
+
+@ 0 1 0 0e6a3581b82c83fb0193d29a278f43cb
++ 클래스패스를 그 진입점이 닿는 닫힌 세계로 축소할 수 없을 때 발생합니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 4 0 146fc008d5517a990b24a43854e6709c
++ 축소는 클래스패스의 클래스를 TASTy로부터, 아무것도 닿지 않는 멤버를 빼고 다시 컴파일한 다음,
++ 그 결과로 나온 바이트코드의 참조를 따라가 어떤 다른 클래스를 함께 가져갈지 정합니다. 이
++ 오류는 건전하지 않은 닫힌 세계와, 축소기가 비정상적으로 종료된 경우를 다룹니다.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## 변형
+
+% 0 1 0 0445185a914a06611a6ed8aa9e7b31b8
+
+@ 0 1 0 1ea7e942cbda33c20db5d8f6cad70bd9
++ **예.** `[↯/s.146.1.1] the classpath could not be shrunk because a problem was found: example.Main refers to render()Ljava/lang/String; of example.Page, which was removed`
+
+@ 0 5 0 0a6beb09f5addefd16e83673c5aa63bf
++ 남겨진 무언가가 남겨지지 않은 무언가를 참조합니다. 사유는 그런 참조를 모두 `problems`로
++ 담고 있습니다. 각 참조는 바이트코드가 생성되기 전 컴파일러의 트리에서 발견되었거나, 그 뒤
++ 바이트코드에서 발견된 것입니다. 이 변형은 다시 컴파일할 수 없고 그 자리에 고정할 수도 없는
++ 단위도 다루며, 이때는 컴파일러 자신의 오류가 문제 목록이 됩니다.
+
+@ 0 4 0 054f9ecd59a5c94216c88c08bbb08648
++ **해결 방법.** 리플렉션만이 만드는 참조는 분석이 찾을 수 없습니다. 그 참조가 닿는 클래스를
++ `Shrink`의 `keep`이나 `shrinkOptions.keep`으로 남기십시오. 분석이 찾았어야 하는 참조라면 분석의
++ 결함입니다. 참조를 만드는 단위를 `pin`이나 `shrinkOptions.pin`으로 고정하면, 그 단위를 원래대로
++ 복사하고 그것이 참조하는 모든 것을 남깁니다.
+
+% 0 1 0 1b762c079bc654b5142014f9af7b1a17
+
+@ 0 1 0 03df6e2c0d24a7d11d98571df5e1a5ff
++ **예.** `[↯/s.146.1.2] the classpath could not be shrunk because the shrinker terminated abnormally`
+
+@ 0 1 0 184f587cfad810a00a1733b948aecece
++ 사유는 스택 트레이스를 담고 있습니다.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 1 0 02e06909ce28d85e05bef9ddc48783d3
++ - 소스: `lib/abscission/src/core/abscission.Shrink.scala`

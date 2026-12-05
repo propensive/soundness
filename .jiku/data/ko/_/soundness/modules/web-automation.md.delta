@@ -1,0 +1,312 @@
+jiku 2 language
+
+@ 0 1 0 1683d3798e6598930c0f174aa56f32a2
++ ## 웹 자동화
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### 소개
+
+@ 0 4 0 0f591615f6e77b8a0edd57ae264cdc53
++ 브라우저를 구동하는 일과 페이지를 스크립팅하는 일은 웹 자동화의 두 측면이며, 여기서는 둘 다
++ 다룹니다. 브라우저는 [WebDriver](https://www.w3.org/TR/webdriver2/) 프로토콜로 구동합니다.
++ Chrome이나 Firefox를 실행하고, [세션][session]을 열고, 페이지를 탐색하고, 요소를 찾아 클릭하고
++ 입력합니다. 이것이 엔드투엔드 테스트의 장치입니다.
+
+@ 0 3 0 1fc59d8db8413cdb18664757881ea576
++ 브라우저 쪽의 동작은 *타입 있는* JavaScript로 작성합니다. DOM 표현식은 코드가 컴파일될 때
++ 브라우저 자체의 [WebIDL](https://en.wikipedia.org/wiki/Web_IDL) 인터페이스 정의에 대해 검사되며,
++ 페이지의 이벤트 핸들러를 위한 JavaScript로 렌더링됩니다.
+
+@ 0 1 0 01e33bd4ea64d6e80b098f5b4185ba4e
++ ### 웹 자동화에 관하여
+
+@ 0 4 0 1c31f6cb3b247e83120a503b58af65ed
++ 브라우저 자동화 스크립트는 이중으로 문자열에 의존합니다. 요소는 선택자 문자열로 찾고, 주입되는
++ 동작은 문자열 리터럴 속의 JavaScript이며, 브라우저가 실행하기 전까지 검사되지 않습니다.
++ `getElementByld`처럼 철자가 틀린 DOM 메서드는 바로 컴파일러가 잡으라고 존재하는 종류의 실수이며,
++ 바로 이런 문자열이 숨기는 종류의 실수입니다.
+
+@ 0 6 0 104ae37710c055960725f0c2e0018b20
++ 여기서는 두 계층 모두 타입이 있습니다. 요소는 [CSS](css.md)와 [HTML](html.md)이 쓰는 것과 같은
++ 타입 있는 선택자와 검증된 식별자로 찾습니다. DOM 스크립팅은 DOM의 실제 인터페이스 정의에 대해
++ 검사되므로, 존재하는 메서드만 올바른 타입의 인자로 작성할 수 있습니다. 자신의 블록에 한정된
++ 세션과, DOM 자체의 정의에 대해 검사되는 페이지 스크립트는
++ [구획된 스코프](../../philosophy/delimited-scopes.md)와
++ [구성에 의한 안전성](../../philosophy/safety-by-construction.md)을 따릅니다.
+
+@ 0 2 0 159e7253226fe6d109786f5e34739131
++ 모든 것은 `soundness` 패키지에서 오며, 인터넷 접근, 드라이버와 통신할 HTTP 클라이언트, 그리고
++ 드라이버 프로세스를 위한 동시성이 스코프 안에 있어야 합니다:
+
+% 0 1 0 05f2ae76781bc53c0f28815590cdc90c
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 18ae396b9904f6e1093e5037604e75ac
+
+% 0 1 0 126ea9b3e0450b920c7880db223bf337
+
+% 0 1 0 08a1699a28eaa36e15c02fc5fa78fa3d
+
+% 0 1 0 0ef43ebb468b6866066a6976c6eee4e9
+
+% 0 1 0 0189ca70729c68090dc6a72473b09ed5
+
+% 0 1 0 07e2cd564ae26ae60d2bca9b2ff8480e
+
+% 0 1 0 0db1a0ecc5cc04ab14e285e7be2d415a
+
+% 0 1 0 0cac328595c4173e1ea47b6f00edbe51
+
+% 0 1 0 1346275f0ca3e4a003aa4260910f7dac
+
+% 1 1 0 0e23e86ae81b750f047cfaa2192660e5
+
+@ 0 1 0 03ab0efadb174eab0d9be849ee5779d7
++ 브라우저를 구동하는 예제는 컴파일되지만 실행되지는 않습니다.
+
+@ 0 1 0 082da622afb8974b1563de0d63f6add6
++ ### 브라우저 구동하기
+
+@ 0 2 0 1f07a9b2dfb8f251135e40d81f6efb81
++ 브라우저 세션은 드라이버를 실행하고 세션을 열며, 블록이 끝나면 반환하든 예외를 던지든 둘 다
++ 닫습니다. 그 안에서 세션은 탐색하고 질의합니다:
+
+% 2 1 0 1b1c307c2188b9b612a251813584719f
+
+% 3 1 0 09cd9dc7db64c38f1ba16211c3d4f78f
+
+% 4 1 0 17df9d385a03692a0b3df37da6104e04
+
+% 5 1 0 01f9d58fb3986bce13a81eee29ce73c1
+
+% 6 1 0 1cc477e17b71d557097fadcb7b5d358b
+
+% 0 1 0 0c6bc228d82d96011233283748bfd5e0
+
+% 0 1 0 0bb780337a7cf1461316e1346ac661d0
+
+% 1 1 0 083eb6a5f8834bbe0bacb3e90ce4bbb7
+
+@ 0 3 0 06fa3b6233d86b59041437c5898a55f3
++ `WebDriver.Firefox`, `WebDriver.Safari`, `WebDriver.Edge`도 똑같이 동작하며, 각각 자신의 표준
++ 드라이버 실행 파일을 구동합니다. `WebDriver(url"http://localhost:4444", capabilities)`는 원격
++ 그리드를 포함해 이미 실행 중인 드라이버를 같은 인터페이스로 구동합니다.
+
+@ 0 5 0 0aa1cb1a2e226d3d0a119edf660d931a
++ 세션 핸들은 [케이퍼빌리티][capability]이며, 캡처 검사에 의해 그것을 소유한 블록에 한정됩니다.
++ 세션 핸들이나 그것을 캡처하는 무언가를 반환하면 컴파일 오류가 됩니다. 이미 닫힌 세션은 프로그램이
++ 쥐고 있을 수 있어서는 안 되는 것이기 때문입니다. 반면 요소 핸들은 순수한 값입니다. 하지만 요소
++ 핸들에 대한 모든 연산에는 스코프 안의 세션이 필요하므로, 세션 밖에서는 아무 일도 하지 못합니다.
+
+@ 0 1 0 0eeba2e8552706e504512797b9ae52d6
++ ### 요소 찾기와 사용하기
+
+@ 0 1 0 02f54ca385b2db3d13c7a69848150edc
++ 요소는 타입 있는 기준으로 찾습니다. `\`는 일치하는 모든 요소를, `element`는 정확히 하나를
++ 반환합니다:
+
+% 2 1 0 022d05f4c84c97ea0c23ee750d0bd0df
+
+@ 0 9 0 17fac7d62a276ac60468f70725d4c6dd
++ column  로케이터
++ column  작성 방법
++ column  일치 기준
++ row  HTML 태그  `H1`, `Button`  태그 이름
++ row  CSS 선택자 목록  `SelectorList.parse(t"nav li")`  CSS 선택자
++ row  검증된 DOM id  `Name[DomId](t"query")`  CSS 선택자. id 앞에 `#`를 붙임
++ row  클래스 목록  `ClassList["checkbox"]()`  CSS 선택자. 각 클래스 앞에 `.`를 붙임
++ row  XPath  `xp"//li"`  XPath
++ row  `Text`  `t"Sign in"`  링크 텍스트
+
+% 1 1 0 1b86897a11eb85fb14f3f78413807be8
+
+@ 0 2 0 1d2cbcae91af76540671034c6ca30b13
++ 요소 안에서 찾은 요소는 트리를 따라 내려가며, 각 요소는 테스트에 필요한 연산을 제공합니다:
+
+% 2 1 0 14a8b54a27d4c1611d5caae6b20bccb4
+
+% 3 1 0 14562c58cce498130a9fafd49ee687ff
+
+% 4 1 0 003fdce09ac5bd2316b874038642a405
+
+% 0 1 0 1842b9c5dc5960d41f15df4cf22b7ce2
+
+% 0 1 0 1fc9838b78d8789711406c3ffe982615
+
+% 2 1 0 02f6338c0aceacd416f7d72f910bb21b
+
+% 3 1 0 1643c3f6be77d43d00447e85634f7cfd
+
+% 0 1 0 142b725252c61a541a20af1ce4eec0b2
+
+% 0 1 0 0f949dd57a77e2f20f2c5a678cc04f6e
+
+% 0 1 0 1705c47398c79dea0ab647719370e736
+
+% 0 1 0 06c1dd2ca393ee0514edb1b4b91f3b7b
+
+% 0 1 0 06447f83973c2ec916832cbfccfea5ab
+
+% 0 1 0 0a2cf4c7c678ebc203c65a0c101b22b8
+
+% 0 1 0 1717ce40cc28f70b1ec750c966a25f42
+
+% 0 1 0 0402c34679e196720eb16e6f3c712a52
+
+% 0 1 0 1400ae6cb3c50b700055d944d87dc299
+
+% 1 1 0 1b168b8d5addf4320de4d518efc2f9a1
+
+@ 0 2 0 093a7b2816df73ae1bfdfff59277f442
++ `property`는 마크업이 아니라 살아 있는 DOM 속성을 읽습니다. 다음은 요소에 대한 연산이며, 모두
++ 스코프 안의 세션이 필요합니다:
+
+% 2 1 0 098a45806171da7c15d47d340a0790d2
+
+@ 0 13 0 1b75ebc267eb8af905d75ce46584874f
++ column  연산
++ column  동작
++ row  `click()`, `clear()`  요소를 클릭하거나 입력란을 비움
++ row  `value(text)`  입력란에 입력함
++ row  `innerText()`  렌더링된 텍스트를 읽음
++ row  `attribute(name)`, `property(name)`  마크업의 속성이나 살아 있는 DOM 속성을 `Optional`로 읽음
++ row  `cssValue(name)`  계산된 CSS 값을 읽음
++ row  `tagName()`, `role()`, `label()`  요소의 태그, 접근성 역할, 접근성 레이블을 읽음
++ row  `enabled()`, `selected()`, `displayed()`  요소의 상태를 보고함
++ row  `rect()`  요소의 위치와 크기를 읽음
++ row  `screenshot()`, `screenshotData()`  요소를 `Raster in Png`로, 또는 PNG 바이트로 캡처함
++ row  `element(locator)`, `\`  그 안의 요소를 찾음
++ row  `shadowRoot()`  열린 섀도 루트에 도달함
+
+% 1 1 0 0b0aee203bf2ec8104bfe6498136f9d7
+
+@ 0 5 0 1850cd75c656dc4f0166ec4bf348c45f
++ 로케이터로 표현할 수 없는 것은 `execute`로 접근합니다. 이 메서드는 페이지에서 JavaScript를 실행하고
++ 그 결과를 `Json`으로 반환합니다. 수정자 키, 키 조합, 호버, 드래그는 `perform`과 타입 있는 액션
++ API를 거칩니다. 어떤 종류의 실패든 `WebDriver.Error`로 도착하며, 여기에는 드라이버가 보고한 W3C
++ 오류 코드, 그 메시지, 그리고 브라우저 쪽의 스택 트레이스가 담겨 있습니다.
+
+@ 0 1 0 1929ffb4de3748920d5d609e19cbab8e
++ ### 기다리기
+
+@ 0 2 0 10a34aa8d90d9a170621011ac5aba71e
++ 브라우저 자동화를 불안정하게 만드는 것은 대부분 타이밍이며, 프로토콜은 그 일부만 도와줍니다.
++ WebDriver의 *암묵적* 타임아웃은 찾기 명령에 적용되며, 세션에 한 번 설정합니다:
+
+% 2 1 0 19008e8a8b4a83d5097b5300bef1140f
+
+% 3 1 0 0a0514df068f27d506dba54a8a3556a8
+
+% 4 1 0 101708dbb6a8f12b133a1c53391aa385
+
+% 5 1 0 1db29423a965660a1c4fe90b6f3a5820
+
+% 6 1 0 0b2e90e973596ba91dd6d41062c2a6e6
+
+% 0 1 0 02c5afc32e3d9e3e11bc474e6defb97d
+
+% 1 1 0 01eec85da9c1a1ce1902c1fd5d373878
+
+@ 0 2 0 16ceae27f45a973106e37104de7f9db2
++ 그 밖의 어떤 것에도 서버 쪽의 기다림 개념이 없습니다. 활성화되는 버튼이나 텍스트가 바뀌는 제목을
++ 위해, 세 메서드가 스코프 안의 재시도 정책에 따라 폴링합니다:
+
+% 2 1 0 0bb5e9dbab69083e01189aa395a4f6b3
+
+@ 0 6 0 16212bb91db7b5750a8bfcd9dfb52f7a
++ column  메서드
++ column  기다리는 조건
++ column  반환값
++ row  `awaitElement(locator)`  요소가 일치할 때까지  첫 번째 일치 요소
++ row  `awaitElements(locator)`  어떤 요소든 일치할 때까지  일치하는 모든 요소
++ row  `awaitUntil(condition)`  조건이 성립할 때까지  없음
+
+% 1 1 0 1f89a33ecd55a2d21ec406c59ff3195c
+
+% 2 1 0 1525a46c87e9e0571e7d21b8e7c42b7a
+
+% 3 1 0 1ba4ca4d3f4f3c581e95b14aed4cf220
+
+% 4 1 0 1ef3f9c56b399d0f1fcb7e5a6eea1603
+
+% 0 1 0 041f58525b124e6a1e2ea54b00b4cad7
+
+% 2 1 0 11d32dba5a0e50df08bd723ed67612ed
+
+% 3 1 0 07bf6983b14664221ee336bc0656964f
+
+% 0 1 0 1735b48893f649a5131e6267fa4ca880
+
+% 0 1 0 158e18e44a64ab61189af8013e15ba4c
+
+% 1 1 0 069f241e40e9aa0a196798d12b032adc
+
+@ 0 6 0 12202d9859fcbe451235aeef8245108c
++ 정책은 `Tenacity`이며, 다른 곳에서 쓰는 것과 같은 [재시도 일정](concurrency.md#retrying)이므로
++ 간격과 시도 횟수는 호출자의 몫입니다. 이를 모두 소진하면 `Tenacity.Error`가 발생합니다. 이
++ 메서드들은 복수형 엔드포인트를 폴링하는데, 이 엔드포인트는 부재를 오류가 아니라 빈 리스트로
++ 보고합니다. 이는 의도된 것입니다. 세션의 오류 [전략][strategy]은 세션이 열릴 때 고정되므로, 폴링되는
++ 블록 안에서 발생한 실패를 여기서 잡아 다음 시도를 이끌 수 없기 때문입니다.
+
+@ 0 1 0 0ee277fbab855a691cad92900b1e0ace
++ ### 타입 있는 페이지 스크립팅
+
+@ 0 4 0 02ba42bf86d41b33114324d84db5a6a1
++ `onclick`이나 `onchange` 같은 페이지에 붙는 동작은 JavaScript 문자열이 아니라 타입 있는 DOM
++ 표현식으로 작성합니다. `document`와 `window` 값은 WebIDL에 대해 검사된 DOM의 실제 인터페이스를
++ 탐색하며, [HTML](html.md) 속성이 스크립트를 기대하는 곳에서 JavaScript로 렌더링됩니다:
+
+% 2 1 0 09680ae80952cf6f02812324170353a2
+
+% 0 1 0 08a86cbdc9b8cb0109ed8ce5b435ce67
+
+% 1 1 0 0cd6459499a6bd5203d659b3bcc1b6aa
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 0 1 0 10a015fbb549ff8011f948ce95f0e5d2
+
+% 0 1 0 09473cf9e8f4146b1c839348c664a020
+
+% 1 1 0 029aca4d1d8ac11f1c3a8530e08ebe4b
+
+@ 0 1 0 1d2aad6c43d6316c06f0d35b5f53b3f3
++ DOM이 정의하지 않는 메서드나 타입이 틀린 인자는 컴파일 오류입니다:
+
+% 2 1 0 18695607f2a3a2390d429a4723942e11
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 0 1 0 036507956a3da5f908cf31ec98bf4ed3
+
+% 1 1 0 07f2b8311cc534e60b2b7413314b03b3
+
+% 0 1 0 1825a32e774c34a00d9b21e4eb91a863
+
+% 1 1 0 14cb5e96844c9a1414e0e452e3419bae
+
+@ 0 2 0 1ac568729aa89f0b0ab156d415a0c5c9
++ 페이지에 도달하는 JavaScript는 그것이 호출하는 인터페이스에 대해 올바른 형식임이 알려져 있습니다.
+
+@ 0 1 0 1b567a34a312e8bd1837dbd47b0d9d83
++ ### 각각이 맞는 자리
+
+@ 0 4 0 1c1abcbb952ffa350835f9b63927a7ad
++ 두 절반은 테스트에서 만납니다. 검사된 표현식에서 핸들러가 생성된 페이지를, 로케이터가 검사된
++ 선택자인 드라이버가 실행해 봅니다. 생성하고, 제공하고, 구동하고, 단언하는 왕복 전체가 타입 시스템
++ 안에 머물며, 검사되지 않는 구성 요소는 브라우저뿐입니다.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### 관련 문서
+
+@ 0 8 0 10a35aa49d7a42a21abebc59fa88aebf
++ - [HTML](html.md)과 [CSS](css.md)에서 로케이터와 핸들러가 공유하는 타입 있는 문서, 선택자,
++   식별자를 설명합니다.
++ - [브라우저 DOM](dom.md)에서 Scala.js 아래 브라우저 자체에서 실행되는 스크립팅을 설명합니다.
++ - [외부 언어 상호 운용](foreign-interop.md)에서 WebIDL 정의를 읽는 방법을 설명합니다.
++ - [테스트](testing.md)는 브라우저를 구동하는 엔드투엔드 테스트를 담습니다.
++ - [동시성](concurrency.md#retrying)에서 기다림을 관장하는 `Tenacity`를 설명합니다.
++ - [이미지](images.md)에서 스크린숏이 주는 `Raster in Png`를 설명합니다.
++ - [파일 시스템](filesystem.md), [터미널](terminal.md), [XML](xml.md)에서 브라우저 세션이 쓰는
++   핸들, 키 입력, XPath 로케이터를 설명합니다.

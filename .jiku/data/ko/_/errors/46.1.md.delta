@@ -1,0 +1,42 @@
+jiku 2 language
+
+% 0 1 0 083d0161faae9d1215ca00b36edc4877
+
+@ 0 1 0 031a16b75637ea7907e59142beb9324e
++ Geodesy가 값을 `geo:` URI로 파싱할 수 없을 때 발생합니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 5 0 0c4830b095eec05d1fd550d6deaafd1c
++ Geodesy는 `geo:<lat>,<lon>[,<alt>][;<param>=<value>]…` 형태의 RFC 5870 geo URI를
++ 파싱합니다. URI의 어느 부분이든 문법을 만족하지 못하면, 어느 부분인지 식별하는 변형과
++ 함께 이 오류가 던져집니다. 메시지는 `the geo URI is not in the
++ correct format because $reason`입니다.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## 변형
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 12 0 1562cf0f029b514f15a17833718fcd2a
++ column  코드
++ column  사유
++ column  의미
++ column  메시지
++ column  해결 방법
++ row  `↯/s.46.1.1`  `MissingEquals`  매개변수 구성 요소에 이름과 값을 구분하는 `=`가 없음.  `` [↯/s.46.1.1] the geo URI is not in the correct format because the parameter does not contain an `=` ``  매개변수를 `name=value` 형태로 작성.
++ row  `↯/s.46.1.2`  `MultipleEquals`  한 매개변수에 `=`가 둘 이상 있음.  `` [↯/s.46.1.2] the geo URI is not in the correct format because the parameter contains more than one `=` ``  값 안에 나타나야 하는 `=` 문자는 퍼센트 인코딩.
++ row  `↯/s.46.1.3`  `BadScheme`  URI가 `geo:`로 시작하지 않음.  `` [↯/s.46.1.3] the geo URI is not in the correct format because the value does not begin with the `geo:` URI scheme ``  URI 앞에 `geo:`를 붙임.
++ row  `↯/s.46.1.4`  `ExpectedSemicolon`  고도 값 뒤에 `;`가 와야 하지만 찾지 못함.  `` [↯/s.46.1.4] the geo URI is not in the correct format because a `;` was expected after the altitude value ``  고도와 뒤따르는 매개변수 사이를 `;`로 구분.
++ row  `↯/s.46.1.5`  `UnexpectedSuffix`  좌표 뒤에 `,`나 `;`로 시작하지 않는 내용이 옴.  `` [↯/s.46.1.5] the geo URI is not in the correct format because a `,` or `;` was expected ``  고도 앞에는 `,`를, 매개변수 앞에는 `;`를 사용.
++ row  `↯/s.46.1.6`  `ExpectedCoordinates`  위도와 경도가 없거나 숫자로 파싱할 수 없음.  `[↯/s.46.1.6] the geo URI is not in the correct format because latitude and longitude coordinates were expected`  `geo:` 바로 뒤에 쉼표로 구분한 십진수 두 개를 제공.
++ row  `↯/s.46.1.7`  `BadUncertainty`  `u=`(불확실성) 매개변수의 값이 유효한 숫자가 아님.  `` [↯/s.46.1.7] the geo URI is not in the correct format because the `uncertainty` parameter vas not a valid number ``  `u=`에 음이 아닌 십진수 값을 제공.
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 1 0 1144be88f2df39e800aa365a21b4ffba
++ - 소스: `lib/geodesy/src/core/geodesy.Geolocation.scala`

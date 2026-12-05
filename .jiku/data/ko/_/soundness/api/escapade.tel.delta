@@ -1,0 +1,1593 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 12e6ee15bca9573801fbd813c0b7684c
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0be3b6862367ee3a1c1e188f3e9c6125
++ info   값으로서의 스타일 있는 터미널 텍스트: `e"…"` 보간자, `Teletype`, 케이퍼빌리티에 따른 ANSI 렌더링
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 0110ccde9efada670c51a4ef4f3eef48
++     _Escapade_는 스타일이 입혀진 터미널 출력을 이스케이프 코드의 흐름이 아니라 **값**으로
++     만듭니다. `Teletype`은 모든 문자마다 스타일(색상, 굵기, 밑줄, 하이퍼링크)을 함께 지닌
++     텍스트로, `e"…"` 보간자로 만들어지며 출력하는 순간에야 받는 쪽 터미널이 보여 줄 수
++     있는 형태로 렌더링됩니다. 지원하는 터미널에서는 24비트 색상으로, 오래된 터미널에서는
++     256색 중 가장 가까운 색으로, 출력이 터미널이 아니면 일반 텍스트로 렌더링되므로 로그
++     파일이 이스케이프 시퀀스로 가득 차는 일은 없습니다.
+
+% 2 1 0 02b05ff14a5b09fe1fd5286c9840394f
+
+% 3 1 0 06e59ae605cb368d19d4cc728486f9b3
+
+% 0 1 0 1ba47d70455b82081d6c1d958e9c2376
+
+% 0 1 0 1741cdbd47a7e3d31d676356f5258446
+
+% 0 1 0 134293621e3230700df8fc972c91c51c
+
+% 0 1 0 17af18a733920eb91dfbdde294802826
+
+% 0 1 0 0d5301e227c50d560b0d0d0d00096a1f
+
+% 1 1 0 09a1ceaea9b4409805c5103bf349f191
+
+@ 0 9 0 1f2dd018b0e73c8515fff366121094dc
++     `e"…"` 안에서 `Bold`, `Italic`, `Underline`, `Strike`, `Reverse`, `Conceal`,
++     `Faint`, `DoubleUnderline`, `BlinkSlow`, `BlinkFast`, `Overline` 마커나 `Fg` 또는 `Bg`
++     색상, 임의의 `Chromatic` 색상, `Escape` 쌍, `Hyperlink`를 치환하고 그 뒤에 괄호로 감싼
++     스팬(`(…)`, `[…]`, `{…}`, `<…>`, `«…»`)을 두면 그 스팬에 스타일이 적용되며, 스팬은
++     중첩됩니다. 각 치환은 현재 적용 중인 `TextStyle`의 *변환*(`Stylize` 인스턴스)이며,
++     스택에 쌓였다가 닫는 괄호에서 꺼내지므로, 안쪽 색상이 끝나는 곳에서 다시 바깥 색상이
++     적용됩니다. 원시 ANSI로는 이를 표현할 수 없습니다. 그 밖의 값은 `Teletypeable`이나
++     `Showable` 인스턴스를 통해 텍스트로 치환되며, 이미 `Teletype`이면 자신의 스타일을
++     유지합니다. 닫히지 않은 괄호는 컴파일 오류입니다.
+
+@ 0 4 0 1aee52d9453e6d2f1c590eaa761a1061
++     `Teletype`은 `Textual`이므로 gossamer가 `Text`로 하는 모든 일(`keep`, `skip`,
++     `pad`, `fit`, `cut`, `join`, `trim`, `upper`, `words`, `lines`, `reverse`, …)이 스타일을
++     유지한 채 동작하며, `Printable`이므로 `Out.println`은 스코프에 있는 `Stdio`의
++     `Termcap`을 통해 이를 렌더링합니다.
+
+@ 0 1 0 02e881c0e2bfbd4a1c37c9b9fc5586eb
++     라이브러리는 네 개의 소스 세트로 나뉩니다:
+
+@ 0 11 0 0a1be32d62d466601a55f51be0a9645a
++     - `escapade.csi`: 커서, 지우기, SGR 제어 시퀀스를 `Text`로 표기하는 `csi` 객체와,
++       이미 제어 시퀀스가 들어 있는 텍스트에서 모든 제어 시퀀스를 제거하는 `unstyled`.
++       gossamer에만 의존합니다.
++     - `escapade.core`: `Teletype`, `e"…"` 보간자와 그 `Ansi` 장치, 스타일 마커,
++       `Fg`, `Bg`, `TextStyle`, `Stylize`, `Teletypeable`, `Colorable`,
++       `Imprintable`, `Ribbon`, `Hyperlink`, `Escape`, 원시 `escapes` 표, 그리고
++       `displayableTypes` 패키지.
++     - `escapade.io`: `writables` 패키지. `Out`과 `Err`에 쓰는 `Teletype` 레코드의
++       스트림입니다.
++     - `escapade.graphics`: `teletypeables` 패키지. 임의의 `Graphical` 이미지를 반 블록
++       문자로 렌더링합니다.
+
+@ 0 6 0 1873a653de032dc51ebd3ff840d138a5
++     모든 것이 `soundness` 우산 패키지로 내보내지며, `displayableTypes`,
++     `writables`, `teletypeables` 선택 패키지는 우산 패키지의 같은 이름 패키지와 병합됩니다.
++     따라서 사용자는 `import soundness.*`를 쓰고 그 패키지들의 given은 이름으로
++     임포트합니다. `import soundness.*`는 given을 임포트하지 않기 때문입니다. 새로 추가된
++     다섯 마커(`Faint`, `DoubleUnderline`, `BlinkSlow`, `BlinkFast`, `Overline`)와
++     `StyleWord`는 우산 패키지가 내보내는 항목에 없으며, `escapade` 패키지 자체를 통해
++     접근합니다.
+
+% 0 1 0 0444b9c30814563b1589dd3a224259b9
+
+% 0 1 0 1f1661d4a89015b70efde10a37972828
+
+% 0 1 0 074be95cd05f5c5e0d78e473a58b7f62
+
+% 0 1 0 1d5bff472ab01a471cdd15218bb5cd90
+
+% 0 1 0 1e40dc82965501951d1eab6b90ab727d
+
+% 0 1 0 0d4332607fc8de4910b882b382e9a56b
+
+@ 0 1 0 18b5dac61ae7066406bce8cb43933a56
++ entry .Teletype   문자마다 스타일이 있는 텍스트, 출력할 때 터미널의 케이퍼빌리티에 맞춰 렌더링됨
+
+% 1 1 0 1418e333e7177df916330aa96536029c
+
+@ 0 6 0 0f5da005ba2f783e065b6311d201b481
++       `Teletype`은 `e"…"` 보간자가 만드는 값입니다. `#plain` 텍스트와, 문자마다
++       전경색, 배경색, 열한 개의 속성 플래그를 담은 64비트 `StyleWord`로 이루어지며,
++       스타일은 조밀하게(문자당 워드 하나) 또는 같은 스타일의 런으로(`#boundaries`가 각
++       런의 시작을 표시) 보관됩니다. 하이퍼링크(OSC 8)와 원시 이스케이프 삽입은 위치를
++       기준으로 텍스트 옆에 보관되므로, 일반 텍스트는 터미널이 보여 줄 내용과 정확히
++       같고 그 길이는 차지하는 너비와 같습니다.
+
+@ 0 4 0 065d12c1af6500b21a9f8381744ea09e
++       `Termcap`과 함께 `#render`를 호출하기 전까지는 아무것도 렌더링되지 않습니다. ANSI를
++       지원하지 않는 터미널은 일반 텍스트를, 256색 터미널은 색상 큐브에서 가장 가까운
++       색을, 트루 컬러 터미널은 24비트 색상을 받습니다. `Printable` given은 스코프에 있는
++       `Stdio`가 보고하는 `Termcap`을 통해 `Out.println`에 대해 이 일을 합니다.
+
+% 2 1 0 0504c9e0dfa456f1033110b58f77e5bf
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 1dee2477bfc5b4d201b717d245700aa0
++         label 일반 텍스트
+
+% 1 1 0 0bdb923ebadbc59a04da393b231d3fde
+
+% 2 1 0 02a3d2e7a43bfbdd10b4f60027713e29
+
+% 3 1 0 0e4711172956f16b1e29600951cf5db9
+
+% 0 1 0 1f86cba6b547ce4b0cdf13556734f5ba
+
+% 0 1 0 17a87fef7c9b4e91192008ae6019cd99
+
+% 1 1 0 07a632d27e03c95f1c05fe05b3925801
+
+@ 0 1 0 0339c4fb3265f07e1d4df8b2d9c90149
++         label 굵게 표시한 스팬
+
+% 1 1 0 1e0a50658e1d11fe13c63e00ff751363
+
+% 2 1 0 062785c4ca6d182a00dd78e4b647e9d8
+
+% 3 1 0 04da62e8acf7d52810e4f9180cbf5dd0
+
+% 0 1 0 015ff152a32fe45c048058ffaf919b0e
+
+% 0 1 0 042b2b0809e679bc0d68d136a2be0a3c
+
+% 1 1 0 0aec91136e877155118caeca5b1b8af5
+
+@ 0 1 0 0b14858377d52a5c0dd65cd9de60ef0e
++         label 그 안에 중첩된 색상 스팬
+
+% 1 1 0 159c9f9c2405670408fcb53ff8698b7e
+
+% 2 1 0 0eb51ccaf966beb1108c897daf6e356f
+
+% 3 1 0 0d933f48d6ffa3fd0a93bdb4855ebaff
+
+% 0 1 0 119b1fa47cf4525d103a0530267fbeeb
+
+% 0 1 0 11aa82e89e09cc3d0f509715e042709d
+
+% 1 1 0 016599a98176ef97154ccf16d4dcbc7f
+
+@ 0 1 0 06c407c10190dd6e1cc8bd5e28cec731
++         label 줄 전체를 감싸는 하이퍼링크
+
+% 1 1 0 189c3eb1ef4b05720ebd288b13859151
+
+% 2 1 0 1c16dcab7b0bfef20ec415d2d2422488
+
+% 3 1 0 09e6ef058054fa1806eb64c3ed664899
+
+% 0 1 0 0423f7d94a0a83d70dfd23197aae8a39
+
+% 0 1 0 1bfb264b8f0ad35909e13b10f8241872
+
+% 0 1 0 1ae710dd7f50730700eb0668e040be34
+
+% 0 1 0 19cfbd9dc5eabb6c0b43ec8d7a1efaf7
+
+% 1 1 0 1731fe5aeaba4c88053a4bcc588f551d
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 7 0 15c1e9a214e29bb407921686bd8c8225
++       `Teletype`은 `Textual`(`.textual`)이므로 gossamer의 어휘가 스타일을 유지한 채
++       적용됩니다: `keep`, `skip`, `pad`, `fit`, `center`, `trim`, `chomp`, `cut`, `words`,
++       `lines`, `upper`, `lower`, `reverse`, `contains`, `starts`, `offsetOf` 등.
++       두 텔레타입은 `+` 또는 `#append`로 이어 붙이고, `List[Teletype]`은 `join`으로
++       합치며, `#dropChars`와 `#takeChars`는 문자 수 기준으로 양쪽 끝에서 잘라 냅니다.
++       동등성은 모든 필드에 대한 구조적 동등성이고, 비교(`.comparable`)는
++       `Collation` 아래에서 일반 텍스트로 합니다.
+
+@ 0 5 0 102219b05edfc2f80d3466374ec63c0d
++       생성: 스타일 없는 텍스트에는 `Teletype(text)`, 균일한 스타일의 값에는
++       `Teletype.styled(value)(transform)`, 마크업이 있는 것에는 `e"…"` 보간자, 조각을
++       모으는 데는 `Teletype.Builder`를 씁니다. case 클래스 생성자는 원시 배열을 받으며,
++       `teletypeables` given처럼 이미 배열을 계산해 둔 코드를 위한 것입니다.
+
+% 1 1 0 11a17c293b457be90d4e9c06e73a5e3e
+
+% 1 1 0 139fbab0e07542a40b616582f86597bb
+
+% 1 1 0 04d3547c77570d6e09beba3f3adf6c16
+
+% 1 1 0 0fc054638cb1f8261540779a79e67120
+
+@ 0 45 0 0243952e0ed78f990037c6a9036074cf
++   entry .SparseThreshold   조밀한 스타일 배열을 런으로 압축하는 비율: `2`
++       보간자나 `Builder`가 만든 텔레타입은 문자마다 스타일 워드를 하나씩 보관하지만,
++       텍스트 길이가 스타일 런 개수의 두 배 이상이면 런을 대신 저장합니다. 이 선택은
++       메모리와 속도에만 영향을 줄 뿐 렌더링에는 결코 영향을 주지 않습니다.
++   entry .add   `left + right`: 두 텔레타입을 이어 붙인 것, `Teletype`이 `Textual`로 보이지 않는 곳에서
++       `NotGiven[Teletype is Textual]`로 보호되는 `Addable` given이므로, `.textual`이
++       스코프에 있을 때는 텍스트 값에 대한 gossamer 자체의 `+`에 양보하며, 둘 다
++       `#append`를 뜻합니다.
++   entry .concatenable   `Concatenable` given: `concat(left, right)`는 `left.append(right)`
++   entry .measurable   텔레타입의 표시 너비는 일반 텍스트의 너비
++       스타일과 하이퍼링크는 셀을 차지하지 않으므로, 어떤 `Text is Measurable` 측정
++       기준(`textMetrics.uniformMetric`이나 동아시아 문자 너비 측정 기준 등)에서든
++       텔레타입은 `#plain`과 같은 값으로 측정됩니다.
++   entry .reversible   `teletype.reverse`, 각 문자의 스타일을 유지함
++       gossamer의 `reversibleTextual`에 위임합니다. `rudiments`의 단일 `reverse`가 임포트
++       없이 찾을 수 있도록 여기 컴패니언에 둡니다.
++   entry .traversable   `keep`과 `skip`의 술어 형태가 텔레타입을 문자 단위로 순회하게 함
++       gossamer의 `traversableTextual`에 위임합니다. `e"hello world".keep(_.isLetter)`는
++       순회로 경계를 찾고 `segment`로 다시 만들므로 스타일이 살아남습니다.
++   entry .textual   `Textual` given: `Teletype`은 문자가 `Char`인 텍스트
++       텍스트 값에 대한 모든 gossamer 확장이 이 인스턴스를 통해 텔레타입에 적용됩니다.
++       이 인스턴스의 `Show` 타입 멤버는 `Teletypeable`이므로, 제네릭 텍스트 연산이
++       텔레타입에 치환하는 값은 `Showable`이 아니라 `Teletypeable`을 통해 표시됩니다.
++       문자에 대한 `map`은 모든 스타일 워드를 제자리에 유지하며, `segment`는
++       `dropChars` 다음에 `takeChars`를 적용한 것입니다.
++   entry .empty   빈 텔레타입: 텍스트가 없고 후행 스타일은 기본값
++   entry .joinable   `parts.join`: 여러 텔레타입을 왼쪽 접기가 아니라 균형 트리로 이어 붙임
++       `append`는 두 피연산자를 모두 복사하므로, `n`개 조각에 대한 왼쪽 접기는 첫 조각을
++       `n`번 복사하게 되어 긴 진단 메시지를 합치는 일이 이차 시간이 걸렸습니다. join은
++       조각들을 절반씩 나누어 각 조각을 약 `log n`번만 복사합니다. `append`는 결합 법칙을
++       만족하고 빈 조각을 버리므로, 결과는 왼쪽 접기의 결과와 정확히 같습니다.
++   entry .printable   `Printable` given: `Out.println(teletype)`은 `Stdio`의 `Termcap`을 통해 렌더링함
++       `print(teletype, termcap)`은 `teletype.render(termcap)`이므로, 내보내는 이스케이프
++       시퀀스는 표준 출력이 실제로 어떤 터미널인지에 따라 달라집니다.
++   entry .cuttable   `teletype.cut(delimiter)`: 텍스트를 기준으로 나누며, 각 조각은 스타일을 유지함
++       gossamer의 `cut`을 뒷받침하는 `Cuttable by Text` given으로, 조각 수에 대한
++       선택적 제한을 받습니다. `e"a,b,c".cut(t",")`는 스타일이 있는 세 조각이고,
++       `e"".cut(t",")`는 빈 텔레타입 하나로 된 목록입니다.
++   entry .comparable   텔레타입은 스코프에 있는 `Collation` 아래에서 일반 텍스트 기준으로 정렬됨
++   entry .apply   `Teletype(text)`: 스타일이 없는 텍스트
++   entry .styled   `Teletype.styled(value)(transform)`: 하나의 균일한 스타일로 표시한 `Showable` 값
++       값을 표시한 다음 기본 `TextStyle`에 `transform`을 적용하고, 모든 문자에 그 결과
++       스타일을 부여합니다. `Teletype.styled(42.0)(_.copy(fg = Chroma(0xffd600)))`가
++       `Double` 렌더링에 대해 그렇게 합니다.
+
+% 2 1 0 099afc25fa63e6a7199b48c54507cba7
+
+% 3 1 0 01904ce269da51270ca22c78a9f76eb0
+
+% 4 1 0 15645a5eb6e28c7c191dead00319eec2
+
+% 0 1 0 164de14e795e71560582a7f13d6e4cd9
+
+% 1 1 0 1ee3db4f6fe74a6e03aa25c0d4847ffc
+
+@ 0 6 0 1bafd1bb4c6f9494020d9714d29dc9d8
++   entry .compressIfBeneficial   텍스트가 충분히 길어 이득이 있을 때 조밀한 스타일 배열을 런으로 변환함
++       텍스트에 대한 `(styles, boundaries)` 쌍을 반환합니다. 런으로 바꿔도 공간이 절약되지
++       않으면(`.SparseThreshold` 기준) 배열을 그대로 두고 경계를 비워 반환하고, 그렇지
++       않으면 런 스타일과 그 시작 위치를 반환합니다. 자체 스타일 배열로 텔레타입을 만들면서
++       보간자가 선택했을 표현을 원하는 코드를 위한 것입니다.
++   entry .Builder   텔레타입, 텍스트, 문자를 하나의 `Teletype`으로 모음
+
+% 1 1 0 0c9df2414ddc605a0b627cce27ca1a88
+
+@ 0 5 0 0e2f89dee107380c0a4e0c7e468c89e5
++         `gossamer.Builder[Teletype]`으로, `Teletype.textual.builder`가 반환하는 것이자
++         텔레타입에 대한 `Text.build` 방식의 생성이 쓰는 것입니다. `Teletype.Builder().build`
++         안에서 `append`는 `Teletype`, `Text`(스타일 없음), `Char`를 추가하며, 결과는 도움이
++         되는 경우 런으로 압축됩니다. 조각을 추가할 때 하이퍼링크와 삽입은 새 위치로
++         옮겨집니다.
+
+% 2 1 0 16bc4a085a14b939059ea1950cad4f71
+
+% 3 1 0 08854d240bcc3445099582f8de767d86
+
+% 0 1 0 1f12969d681da0f50f181188b3cdbede
+
+% 0 1 0 1e956f33e0edf4c01f862af5cbe18116
+
+% 0 1 0 156bfe37f1b522870286e45096cd108e
+
+% 0 1 0 005a4bbfc439d66e05be5edac506ad53
+
+% 0 1 0 06e0e45c04ad73ba0b9ecb9af58210eb
+
+% 1 1 0 012a540dfdb4fd15195c086e7e9418da
+
+@ 0 55 0 05804edce1b1d5cc1fedd33c5734fa8a
++     entry #length   지금까지 추가된 문자 수
++   entry #plain   스타일을 뺀 텍스트: 터미널이 보여 주는 문자와 정확히 같음
++   entry #styles   스타일 워드: 문자당 하나에 후행 스타일 하나를 더하거나, 런당 하나
++       조밀한 형태에서 `styles`는 `plain.length + 1`개의 항목을 가지며, 마지막은 후행
++       스타일(마지막 문자 다음에 적용되는 스타일)입니다. 희소한 형태에서는 `#boundaries`의
++       런마다 항목 하나에 후행 스타일을 더해 갖습니다. 인덱스로 읽지 말고 `#styleAt`을
++       통해 읽으십시오.
++   entry #hyperlinks   OSC 8 하이퍼링크, 각 링크가 열리는 문자 위치별
++       `e"hi ${Hyperlink(t"https://x.test")}[click]".hyperlinks(3)`은 `t"https://x.test"`입니다.
++       그 위치의 스타일 워드에 있는 `HyperlinkChange` 플래그가 링크가 열리는 곳을 표시하고,
++       닫는 쪽 플래그가 링크가 끝나는 곳을 표시합니다.
++   entry #insertions   각 위치의 문자 앞에 내보낼 원시 이스케이프 시퀀스
++       `Escape(on, off)` 치환이 남기는 것으로, 스팬 시작에 `on` 시퀀스를, 끝에 `off`
++       시퀀스를 두며, 각각 위치를 키로 하여 ANSI를 지원하는 터미널에서 `#render`가 그대로
++       내보냅니다.
++   entry #boundaries   각 스타일 런의 시작 위치, 조밀한 형태에서는 비어 있음
++       있을 때 `boundaries(0)`은 항상 `0`이며, 런 `i`는 `boundaries(i)`부터 다음 경계나
++       텍스트 끝까지를 덮습니다. `#isDense`는 이것이 비어 있는지 여부입니다.
++   entry #isDense   스타일을 런이 아니라 문자당 하나씩 저장하는지 여부
++   entry #styleAt   한 위치에 있는 문자의 스타일 워드, 길이 위치에서는 후행 스타일
++       `0 ≤ p ≤ plain.length`인 `styleAt(p)`는 `p` 위치 문자의 패킹된 `StyleWord`(`Long`
++       값)이며, 희소한 형태에서는 런을 이진 탐색하여 찾고, `p`가 텍스트 길이이면 후행
++       스타일입니다.
++       `(teletype.styleAt(0) & StyleWord.Bold) != 0`은 첫 문자가 굵은지 검사합니다.
++   entry #trailingStyle   마지막 문자 다음에 적용되는 스타일
++       `#append`가 이어 가는 스타일이자, join이 경계를 넘어 전달하는 스타일입니다.
++       `e"$Bold(abc)def"`에서는 굵은 스팬이 닫혔으므로 기본값인 `0L`입니다.
++   entry #asSparseArrays   런으로 나타낸 스타일: 희소한 형태의 `(styles, boundaries)` 쌍
++       이미 희소한 텔레타입에서는 상수 시간이고, 조밀한 텔레타입에서는 문자를 한 번
++       훑습니다. `#append`는 형태가 다른 두 텔레타입을 병합할 때 이것을 씁니다.
++   entry #explicit   모든 이스케이프 문자를 `\e`로 쓴 트루 컬러 렌더링, 살펴보기용
++       `e"$Bold(x)".explicit`은 눈에 보이는 텍스트로서의 `t"\e[1mx\e[22m"`입니다. 트루
++       컬러 xterm용 렌더링에서 제어 문자를 두 문자 `\`와 `e`로 바꾼 것으로, 테스트와
++       디버깅 출력에 씁니다.
++   entry #append   이 텔레타입 뒤에 다른 텔레타입이나 스타일 없는 텍스트를 이은 것
++       `append(that: Teletype)`은 둘을 이어 붙이되, 두 번째 것의 하이퍼링크와 삽입을 첫
++       번째 것의 길이만큼 옮기고 인접한 같은 스타일의 런을 병합합니다. `append(text:
++       Text)`는 `#trailingStyle`로 텍스트를 추가합니다. 빈 피연산자를 추가하면 수신자를
++       그대로 반환합니다. `+`는 `.add`를 통해 같은 일을 합니다.
++   entry #dropChars   처음 `n`개 문자를 뺀 텔레타입, `Rtl`이면 마지막 문자들을 뺌
++       `e"abcdef".dropChars(2)`는 `e"cdef"`이고 `dropChars(2, Rtl)`은 `e"abcd"`이며, 각각
++       남은 문자의 스타일, 하이퍼링크, 삽입을 새 위치로 옮깁니다. 길이보다 많이 버리면
++       `Teletype.empty`가 되고, 양수가 아닌 개수를 버리면 수신자가 그대로 나옵니다.
++   entry #takeChars   텔레타입의 처음 `n`개 문자, `Rtl`이면 마지막 문자들
++       `e"abcdef".takeChars(3)`은 `e"abc"`이고 `takeChars(3, Rtl)`은 `e"def"`입니다. 결과의
++       후행 스타일은 기본값입니다. 길이 이상을 취하면 수신자가 그대로 나옵니다.
++   entry #render   `Termcap`이 기술하는 터미널에 맞춘 ANSI 이스케이프 시퀀스가 붙은 텍스트
++       `termcap.ansi`가 거짓이면 결과는 `#plain`입니다. 그렇지 않으면 스타일 워드를 런
++       단위로 훑으며 연속한 스타일 사이의 *차이*만을 각각 하나의 SGR 시퀀스
++       (`\e[1;38;2;255;0;0m`)로 내보냅니다. 색상은 `termcap.color`가
++       `ColorDepth.TrueColor`이면 24비트 `38;2;r;g;b`로, 그렇지 않으면 256색 큐브에서 가장
++       가까운 색(`38;5;n`)으로 나타냅니다. 하이퍼링크는 OSC 8 시퀀스가 되고 삽입은 해당
++       위치에서 그대로 내보내집니다. 후행 스타일은 끝에서 내보내지므로, 스팬 안에서 끝나는
++       텔레타입도 스타일을 초기화합니다.
+
+% 2 1 0 1e769c7463b426c00989fd1e77f4f2f7
+
+% 3 1 0 0f734393a81689c9170e041656f64e35
+
+% 0 1 0 0f2b60008299b0bd103ecfd98862a9f8
+
+% 0 1 0 11834ad8ce51e5d615004429199a7546
+
+% 0 1 0 09d30e833df5e4180b0c04ee0824af57
+
+% 1 1 0 0c78c63c8c34cf5009d573cce5f49c0d
+
+@ 0 3 0 0b9615b2f7e8a3331216e162cc870334
++ entry .e   `e"…"` 보간자: `Teletype`으로서의 스타일 있는 텍스트, 코드가 컴파일될 때 괄호를 검사함
++     `e"…"`는 리터럴 텍스트와 치환으로 `Teletype`을 만듭니다. 치환되는 값은 그 타입에 대해
++     찾은 `Insertion[Ansi.Input, T]` given에 따라 두 종류 중 하나로 정해집니다:
+
+@ 0 7 0 1013726fa71cb596154e32ae83d97a14
++     - **마크업** 값: `Stylize` 인스턴스가 있는 모든 것(`Bold`, `Italic`, `Fg(…)`,
++       `Bg(…)`, `WebColors.Red` 같은 `Chromatic` 색상, `Escape`) 또는 `Hyperlink`입니다.
++       바로 뒤에 `(`, `[`, `{`, `<`, `«`가 오면 짝이 맞는 닫는 괄호까지의 스팬에 스타일을
++       적용하고, 그렇지 않으면 둘러싼 스팬의 나머지 부분에 적용됩니다.
++     - **텍스트** 값: 자신의 스타일을 유지하는 `Teletype`이거나, 텍스트로 표시되는 임의의
++       `Teletypeable` 또는 `Showable` 값입니다. 텍스트 값 뒤의 괄호는 평범한 텍스트입니다:
++       `e"${42}(text)"`는 `42(text)`입니다.
+
+% 2 1 0 0f3839f7faff06800b23997ecd5ee1eb
+
+% 3 1 0 119e9224db4131f41ca11ffa17342bce
+
+% 0 1 0 16b1e8a699683c2603436a8d3c0e98cb
+
+% 0 1 0 0ce98308a17b89630c0bc20e79ced589
+
+% 0 1 0 170fd1ac079115ef07b8d083ee35ee2e
+
+% 1 1 0 079ff81ee2d0620c1b318f46f642a52f
+
+@ 0 7 0 14ee792157e3e3ef133564d3b190752b
++     스팬은 중첩되고 복원됩니다. 각 마크업 치환은 현재 적용 중인 `TextStyle`을 변환하고,
++     닫는 괄호는 그 이전에 적용되던 스타일을 복원하므로, 위의 남색은 끝나는 곳에서 다시
++     금색에 자리를 내줍니다. 스팬 안에서 종류가 다른 닫는 괄호는 평범한 텍스트입니다
++     (`e"$Bold(a]b)"`는 `a]b`를 굵게 만듭니다). 닫히지 않은 스팬은 컴파일 오류
++     _the closing brace does not match an opening brace_이고, `Stylize`도 `Teletypeable`도
++     `Showable` 인스턴스도 없는 값은 컴파일 오류 _can't substitute T into an
++     e-interpolator_입니다.
+
+@ 0 4 0 1046e94653df871e0eef637be1e6adbe
++     마크업 치환 바로 앞의 백슬래시 두 개는 그 치환을 취소합니다.
++     `e"x\\${Bold}(text)"`에서 백슬래시는 소비되고, 마커는 아무 일도 하지 않으며, `(text)`는
++     리터럴입니다. 일반적인 텍스트 이스케이프(`\n`, `\t`, `\\`, `\u…`)와 리터럴 `$`를 위한
++     `$$`는 `t"…"`에서와 같이 적용됩니다.
+
+@ 0 3 0 13f1a93d0f12a869044859b9ab1a77e8
++     보간자는 매크로입니다. 컴파일 타임에 리터럴 부분에 대해 같은 `Ansi.Runtime` 상태
++     기계를 실행하여 괄호 오류를 찾고, 런타임에 `Teletype`을 만드는
++     `Ansi.Runtime.parse`와 `insert` 호출의 시퀀스를 생성합니다.
+
+@ 0 3 0 07a17d1a22c93fa6141566c60a84aace
++ entry .Bold   스팬을 굵게 만드는 마커: `e"$Bold(text)"` (SGR 1)
++     case 객체이며, 그 `Stylize[Bold.type]` 인스턴스(`Ansi.bold`)가 현재 적용 중인
++     `TextStyle`에 `bold`를 설정합니다. 일반 `Termcap`에서는 아무것도 렌더링되지 않습니다.
+
+@ 0 1 0 125797b5369ccf7e1212abbf4021a173
++ entry .Italic   스팬을 기울임꼴로 만드는 마커: `e"$Italic(text)"` (SGR 3)
+
+@ 0 1 0 09a38040ef7276dd03bb4fab5d918dc2
++ entry .Underline   스팬에 밑줄을 긋는 마커: `e"$Underline(text)"` (SGR 4)
+
+@ 0 1 0 130b9979d9e04e821968222b8d07b919
++ entry .Strike   스팬에 취소선을 긋는 마커: `e"$Strike(text)"` (SGR 9)
+
+@ 0 1 0 0fc61e6e71f1ab451b414fb924aa7dff
++ entry .Reverse   스팬의 전경색과 배경색을 맞바꾸는 마커: `e"$Reverse(text)"` (SGR 7)
+
+@ 0 3 0 0a3d079c1ef75f4e1ce7832ea1592654
++ entry .Conceal   스팬의 문자를 숨기는 마커: `e"$Conceal(text)"` (SGR 8)
++     문자는 여전히 `Teletype#plain`에 있고 여전히 셀을 차지합니다. SGR 8을 따르는
++     터미널은 이를 보이지 않게 그립니다.
+
+@ 0 2 0 01cb24706d6c5c0817631a1d7c329152
++ entry .Faint   스팬을 흐리게 만드는 마커: `e"$Faint(text)"` (SGR 2)
++     `escapade.Faint`로 접근합니다. 우산 패키지가 내보내는 항목에 없습니다.
+
+@ 0 2 0 1bbf3ad659f3c84c0d4edc69e6d1865f
++ entry .DoubleUnderline   스팬에 이중 밑줄을 긋는 마커: `e"$DoubleUnderline(text)"` (SGR 21)
++     `escapade.DoubleUnderline`으로 접근합니다. 우산 패키지가 내보내는 항목에 없습니다.
+
+@ 0 2 0 0501e787ec711bab0471c4992ff10644
++ entry .BlinkSlow   스팬을 느리게 깜박이게 하는 마커: `e"$BlinkSlow(text)"` (SGR 5)
++     `escapade.BlinkSlow`로 접근합니다. 우산 패키지가 내보내는 항목에 없습니다.
+
+@ 0 2 0 05ba1e57a4f23bdf06e617b1db635028
++ entry .BlinkFast   스팬을 빠르게 깜박이게 하는 마커: `e"$BlinkFast(text)"` (SGR 6)
++     `escapade.BlinkFast`로 접근합니다. 우산 패키지가 내보내는 항목에 없습니다.
+
+@ 0 2 0 026d6fae83c247e71c26fe965273c946
++ entry .Overline   스팬에 윗줄을 긋는 마커: `e"$Overline(text)"` (SGR 53)
++     `escapade.Overline`으로 접근합니다. 우산 패키지가 내보내는 항목에 없습니다.
+
+@ 0 1 0 0934875f570be20f1dc282fb25c4c3c8
++ entry .Fg   전경색, `e"${Fg(color)}(text)"`와 `Colorable`에 쓰임
+
+% 1 1 0 07dda9017860f0381a5d7a16b70669a4
+
+@ 0 6 0 0ee48434103117790cd835a54d407786
++       `Fg(color)`는 `Chroma`(24비트 색상)를 전경색으로 감쌉니다. `Fg.apply`는 임의의
++       `Chromatic` 값(iridescence의 `Color in Srgb`, `WebColors` 항목, `rgb"…"`
++       리터럴, `Chroma`)을 받으므로 `Fg(WebColors.Red)`와 `Fg(Chroma(255, 0, 0))`은 같습니다.
++       그 `Stylize` 인스턴스(`Ansi.fg`)는 스팬에 대해 현재 적용 중인 스타일의 전경색을
++       설정합니다. `e"…"`에 그냥 치환한 `Chromatic` 값도 `Ansi.chromatic`을 통해 같은 일을
++       하므로, `e"${WebColors.Red}(text)"`에는 `Fg`가 전혀 필요 없습니다.
+
+% 2 1 0 0418e818a153754606597e6fe125016e
+
+% 3 1 0 1c6460fc1f31cbe713a8e94e27c249c4
+
+% 0 1 0 0e6007ad7a3edd0c1a849c33b2529dff
+
+% 0 1 0 0cbf301c4417c7d10ae5cc233867f04b
+
+% 1 1 0 1ef8ab920285c6d01149468f29df04ba
+
+% 2 1 0 1af1100d489ce38e13ea4f727390f3a1
+
+% 1 1 0 0f82e5be2f8e3eb70d68694c8f6719ad
+
+@ 0 7 0 0bf66c0e04b70743029b979f10228765
++   entry .apply   임의의 `Chromatic` 색상에 대한 `Fg(color)`
++   entry #color   `Chroma`로서의 색상
++   entry #bg   같은 색상을 배경색으로 한 것
++   entry #ansi   색 깊이에 맞춰 이 전경색을 설정하는 SGR 시퀀스
++       `ColorDepth.TrueColor`에서는 `\e[38;2;r;g;bm`이고, 그 밖의 깊이에서는 256색 큐브에서
++       가장 가까운 항목(24단계 회색 램프의 회색, 순수한 검정 `16`과 흰색 `231`)을 쓴
++       `\e[38;5;nm`입니다. `Teletype#render`도 같은 코드를 내보냅니다.
+
+@ 0 1 0 04e692bb2d75bbc602c095f6af561aa9
++ entry .Bg   배경색, `e"${Bg(color)}(text)"`에 쓰임
+
+% 1 1 0 04a78d8620cbe2341c76d52e9ab3d3f2
+
+@ 0 4 0 004af1a0606f5ebf1c05efc7fe17e739
++       `Bg(color)`는 `Chroma`를 배경색으로 감싸며, `Bg.apply`는 임의의 `Chromatic` 값을
++       받습니다. 그 `Stylize` 인스턴스(`Ansi.bg`)는 스팬에 대해 현재 적용 중인 스타일의
++       배경색을 설정하고, `#highContrast`는 그 위에서 가장 잘 읽히는 전경색(검정 또는
++       흰색)을 고릅니다. `Ribbon`은 이렇게 레이블의 색을 정합니다.
+
+% 2 1 0 03dfee9c200bdee601121c342b7e8457
+
+% 3 1 0 0381ec2eef04dd5b04defe8157226ab9
+
+% 0 1 0 1497dc98274a209a1baed4f6cc3456ff
+
+% 0 1 0 09c4cd1764e261e301b19866811148f4
+
+% 1 1 0 1dac57c4315798461b2758d7f027e803
+
+% 1 1 0 16a173baa957d37f031cc1285d481390
+
+% 0 1 0 0b752ea8107c5fae03e65401cdb00718
+
+@ 0 10 0 0b74bfeb4122d55416c6a8f5df47d832
++   entry .apply   임의의 `Chromatic` 색상에 대한 `Bg(color)`
++   entry #color   `Chroma`로서의 색상
++   entry #fg   같은 색상을 전경색으로 한 것
++   entry #highContrast   이 배경과 더 대비되는 쪽의 전경색, 검정 또는 흰색
++       배경의 루마(`0.21·red + 0.72·green +
++       0.07·blue`)가 128 이하이면 흰색(`Chroma(0xffffff)`), 그렇지 않으면 검정입니다.
++       `Bg(Chroma(0, 0, 0)).highContrast`는 흰색이고, `Bg(Chroma(255, 255, 255)).highContrast`는
++       검정입니다.
++   entry #ansi   색 깊이에 맞춰 이 배경색을 설정하는 SGR 시퀀스
++       트루 컬러에서는 `\e[48;2;r;g;bm`이고, 그 밖에는 256색 큐브에서 가장 가까운 항목을
++       쓴 `\e[48;5;nm`입니다.
+
+@ 0 1 0 1881bc4c203dc01d1b86e1ae70f2a95c
++ entry .TextStyle   한 문자의 스타일: 색상과 열한 개의 속성 플래그를 담은 레코드
+
+% 1 1 0 12a28b789364824d19cfabba1f2d91b1
+
+@ 0 5 0 001e186c7e72fe3b164e467c3f6307b1
++       `Stylize` 변환이 편집하는 레코드입니다. 모든 필드에 기본값(`Unset`
++       색상과 `false` 플래그)이 있으므로 변환은 `copy`로 씁니다:
++       `Stylize(_.copy(bold = true, fg = Chroma(0xff0000)))`. `e"…"` 보간자는 파싱하는 동안
++       이 레코드의 스택을 유지하여 열린 스팬마다 하나씩 쌓고, 각 레코드를 그것이 덮는
++       문자들을 위한 `StyleWord`(`#styleWord`)로 패킹합니다.
+
+% 2 1 0 05c6b42823578c970b5588f469af5ac5
+
+% 3 1 0 16d193d643da4e680987edfa28d20f9e
+
+% 0 1 0 11cf30fb88e99b36043611b1e3c972ad
+
+% 0 1 0 11709ea418d1b11a1169b1811043f6a1
+
+% 1 1 0 109adb20996a2fb4162b80c076e755f3
+
+% 1 1 0 086a3bd75fd21d331b8ba46333549151
+
+% 1 1 0 0fbbb7dc2a3e4ef5084b138b04fd589d
+
+@ 0 22 0 0e0f12a67606094511601ea4bb2283ea
++   entry .esc   이스케이프 문자, `'\u001b'`
++   entry #fg   전경색, 터미널 기본값이면 `Unset`
++   entry #bg   배경색, 터미널 기본값이면 `Unset`
++   entry #italic   텍스트가 기울임꼴인지 여부
++   entry #bold   텍스트가 굵은지 여부
++   entry #reverse   전경색과 배경색이 맞바뀌었는지 여부
++   entry #underline   텍스트에 밑줄이 있는지 여부
++   entry #conceal   텍스트가 숨겨졌는지 여부
++   entry #strike   텍스트에 취소선이 있는지 여부
++   entry #faint   텍스트가 흐린지 여부
++   entry #doubleUnderline   텍스트에 이중 밑줄이 있는지 여부
++   entry #blinkSlow   텍스트가 느리게 깜박이는지 여부
++   entry #blinkFast   텍스트가 빠르게 깜박이는지 여부
++   entry #overline   텍스트에 윗줄이 있는지 여부
++   entry #styleWord   `Teletype#styles`가 보관하는 형태로 `Long`에 패킹한 스타일
++       하위 바이트에 전경색 24비트와 `FgSet` 플래그, 그 위에 배경색 24비트와 `BgSet`,
++       그리고 속성마다 한 비트를 둡니다. `StyleWord`가 문서화하는 레이아웃입니다.
++       `TextStyle().styleWord`는 기본값인 `0L`입니다.
++   entry #addChanges   이 스타일을 다른 스타일로 바꾸는 SGR 시퀀스를 버퍼에 덧붙임
++       `addChanges(buffer, next, colorDepth)`는 `StyleWord.emitDiff`처럼 이 스타일과
++       `next` 사이의 차이만 내보냅니다. `Teletype#render`도 런 단위로 같은 방식으로
++       동작합니다.
+
+@ 0 1 0 0b5d45a651e1ccb91819b360357935a4
++ entry .Stylize   타입을 `e"…"`의 마크업으로 쓸 수 있게 하는 타입클래스: 현재 적용 중인 스타일의 변환
+
+% 1 1 0 05a3f7be3016c1d10320147ab34c6935
+
+@ 0 5 0 02ba229e745277d90ce5fcd1ba48eda3
++       `Stylize[T]`는 `Substitution[Ansi.Input, T, "esc"]`, 즉 괄호 앞에 치환된 `T`가
++       스타일 있는 스팬을 연다는 것을 레이블 `esc`로 보간자에게 알려 주는 `Insertion`입니다.
++       인스턴스는 `Stylize(lambda)`로 작성하며, 람다는 적용 중인 `TextStyle`을 스팬의
++       스타일로 매핑합니다. 절대적인 설정이 아니라 변환이므로, 마커는 자신이 찾은 것에
++       따라 달라질 수 있습니다:
+
+% 2 1 0 135c3445faa9e6781717f58c31b5de68
+
+% 3 1 0 030d109cb9bcb9431fc03c6e826ebe72
+
+% 0 1 0 0dc9060de04b5c3819b0c54b06149312
+
+% 0 1 0 07d07eae133d44a101bacbe3e160f0bf
+
+% 0 1 0 0ebb372f42ac582414961240a9a61e53
+
+% 1 1 0 17235d63c14fa3301d5a7b03fd423016
+
+@ 0 5 0 187c8042aec669701554339071c387a7
++       given은 값에서 마크업으로 가는 함수(`_ => Stylize(…)`)로 작성하므로, 값의 필드가
++       스타일에 영향을 줄 수 있습니다. `Ansi.fg`가 `Fg`에서 색상을 읽어 내는 것이 그
++       예입니다. 열한 개 마커, `Fg`, `Bg`, 모든 `Chromatic` 색상, `Escape`에 대한 인스턴스는
++       `Ansi`의 컴패니언에 있으며, `Hyperlink`는 같은 레이블의 치환이지만 스타일이 아니라
++       OSC 8 링크를 엽니다.
+
+@ 0 1 0 1ca436dded4a8ef31c863d9e534bb558
++       `Stylize(lambda)` 자체는 보간자가 소비하는 `Ansi.Input.Markup`을 반환합니다.
+
+% 1 1 0 1e515d90c92ab42802362b5dc395c0d4
+
+% 0 1 0 169394a0d60add5e1a0ea3b724abdcc7
+
+@ 0 4 0 0cb83adbb1fabb8d05623617273efebc
++   entry .apply   `Stylize(lambda)`: 스팬에 `TextStyle -> TextStyle` 변환을 적용하는 마크업
++       람다를 `Ansi.Input.Markup`으로 감쌉니다. 이는 `Stylize[T]` 인스턴스가 치환된 각
++       `T`에 대해 반환하는 값입니다. 람다는 스팬이 열리는 곳에서 적용 중인 스타일을 받고,
++       그 결과가 스팬 문자들의 스타일이 됩니다.
+
+@ 0 1 0 1b77d7a9d883fa961d3fe031455ded46
++ entry .Escape   스팬을 감쌀 원시 이스케이프 시퀀스 쌍: `Escape(on, off)`
+
+% 1 1 0 004d44c6b26bed401d5e4aa1878363d7
+
+@ 0 7 0 1832640b4af46dad14aa4decfa1bdde6
++       `Escape`는 `Ansi.Input.Escape` 타입이며, `Escape(code, reset)`로 만듭니다. 무언가를
++       켜는 이스케이프 문자 뒤의 텍스트와, 그것을 다시 끄는 텍스트(기본값은 빈 텍스트)로
++       이루어집니다. `e"…"`에서 괄호 앞에 치환하면 스팬이 열리는 곳에 `on` 시퀀스가,
++       닫히는 곳에 `off` 시퀀스가 삽입되며, 둘 다 ANSI를 지원하는 터미널에서는
++       `Teletype#render`가 그대로 내보내고 일반 터미널에서는 버립니다. 괄호가 없으면 `on`만
++       삽입됩니다. `escapes` 객체에는 표준 SGR 쌍이 미리 만들어져 있습니다.
+
+% 2 1 0 04c61fb3ead55c68098638092ddfe1d6
+
+% 3 1 0 0f16b94b9d32258f05f135d5038e265d
+
+% 4 1 0 1d6a302324a341bc0153108d07401e7c
+
+% 0 1 0 0d32f6f6f81de5941047d510255467f9
+
+% 0 1 0 1d12e1409181c22d0e8ccc1f187b630c
+
+% 1 1 0 13f52457acbc04ef1c3073da41ae18fd
+
+@ 0 3 0 0c9e60c81b4166f40738b302f34e7ac9
++       `Stylize` 마커와 달리 `Escape`는 스타일 스택에 대해 불투명합니다. `TextStyle`을
++       갱신하지 않으므로 `Teletype#styleAt`은 이를 알지 못하고, 중첩된 스타일 스팬도 이를
++       복원하지 않습니다.
+
+% 0 1 0 1f37094899b6d96c0dfa03d35bc11478
+
+@ 0 4 0 11b3b0099bb665590b15f1dc284451b4
++   entry .apply   `Escape(code, reset)`: 각 이스케이프 문자 뒤의 텍스트로 만든 이스케이프 쌍
++       `code`는 스팬이 열리는 곳에, 기본값이 `Unset`(시퀀스 없음)인 `reset`은 닫히는 곳에
++       삽입됩니다. 둘 다 앞의 이스케이프 문자 없이 쓰며, 그 문자는 `e"…"` 파서가 삽입을
++       기록할 때 덧붙입니다.
+
+@ 0 1 0 0c4527b3c19b25f00abab1b39c989665
++ entry .Hyperlink   스팬에 붙일 URL, OSC 8 터미널 하이퍼링크로: `e"${Hyperlink(url)}[text]"`
+
+% 1 1 0 12bb68d1adcfa9c90d6e4243d548e251
+
+@ 0 4 0 02c12902ce24f7f506b4c9826fb80d9c
++       괄호 앞에 치환하면 OSC 8을 지원하는 터미널에서 그 스팬은 클릭할 수 있는 링크가
++       됩니다. `#render`는 링크가 열리는 곳에 `\e]8;;url\e\\`를, 닫히는 곳에 `\e]8;;\e\\`를
++       내보내며, 일반 `Termcap`은 텍스트만 보여 줍니다. 링크의 위치는
++       `Teletype#hyperlinks`에 보관되고, 링크 안의 스타일 있는 스팬은 둘 다 유지합니다.
+
+% 2 1 0 0b579daf1c27fe51082677ee730a4fec
+
+% 3 1 0 0ebd9537d673071c109335c14d7f8738
+
+% 0 1 0 1145ccd73894f0221ce3fac7d1bc17f9
+
+% 0 1 0 1b194814da1aafe10d1f788fad6f6e33
+
+% 1 1 0 13b414ddf23f44fd097bdf835f4a8158
+
+@ 0 1 0 1938113036382b0f0164da50358efebb
++   entry #url   텍스트로서의 링크 대상
+
+@ 0 1 0 010980e168f5d3bc1632a219601fb267
++ entry .Ansi   `e"…"`를 뒷받침하는 장치: `Stylize` 인스턴스, 파서 상태와 그 런타임
+
+% 1 1 0 154f15dc0849a8851e285fb5b0b023ba
+
+@ 0 6 0 1799bcda5256dacc1f38cbfcd4d7f997
++       `Ansi`는 `e"…"` 보간자를 이루는 모든 것을 담습니다. 그 컴패니언에는 마커와 색상에
++       대한 `Stylize` given(그래서 임포트 없이 해석됨), 치환이 변하는 `Input`, 파서가
++       축적하는 `State`와 이를 구동하는 `Runtime`, 그리고 잘못된 보간이 발생시키는 예외인
++       `Ansi.Error`가 있습니다. `e"…"`로 텍스트에 스타일을 입히는 프로그램은 이 중 어느
++       것도 건드릴 필요가 없으며, 보간자 없이 텔레타입을 생성하는 코드는 `Runtime`을 직접
++       구동할 수 있습니다.
+
+% 2 1 0 1844206c2b9b0f310069181a3d5272e2
+
+% 3 1 0 014e8c3cdd4b6e4916d1d20123fa270b
+
+% 0 1 0 1124d8ab83d968e014fe678d76b4694f
+
+% 0 1 0 0d4b9639ee70d50c120f6da4fbfa3cda
+
+% 0 1 0 167c769ba8411b641628375e3049e8a3
+
+% 0 1 0 1926ce3308da6b701bed5688101828f5
+
+% 1 1 0 11dee49b1a9f1b6e0923992f5c89b80d
+
+@ 0 3 0 12bc2c2eadcfe4ba1b6089c430e16514
++       `Ansi.strip(text)`는 텍스트에서 모든 ANSI 이스케이프 시퀀스를 제거합니다.
++       (`escapade.csi`에 있는) `unstyled`는 `Text`에 대한 더 엄격한 확장으로, 완전한 CSI
++       시퀀스만 일치시킵니다.
+
+% 1 1 0 15f615ac20e39e0a176f1917b9b56706
+
+% 1 1 0 1faaeb88e18fdd8d0adaeb49f8e01ebe
+
+% 0 1 0 05465ff4eb3d7b84125bbb44bad84e06
+
+@ 0 36 0 068b7d26ae00c1bd034015f6dc60cf08
++   entry .Transform   `TextStyle -> TextStyle` 함수: `Stylize` 인스턴스가 만들어 내는 것
++   entry .strip   모든 ANSI 이스케이프 시퀀스를 제거한 텍스트
++       `\e[` 뒤에 매개변수와 `@`–`~` 범위의 종결 바이트가 오는 것을 일치시켜 각 일치를
++       삭제하고, 출력되었을 문자들만 남깁니다. 보통은 `unstyled` 확장이 더 낫습니다. 완전한
++       CSI 시퀀스(`csi.pattern`)만 일치시키기 때문입니다.
++   entry .escape   `Escape`에 대한 `Stylize` 인스턴스: 원시 쌍을 스팬 둘레에 삽입함
++   entry .chromatic   임의의 `Chromatic` 색상에 대한 `Stylize` 인스턴스: 스팬의 전경색
++       `e"${WebColors.Red}(text)"`는 `Fg` 래퍼 없이 텍스트를 빨갛게 칠합니다. `rgb"…"`
++       리터럴이나 `Chroma`도 같은 방식으로 동작합니다.
++   entry .bg   `Bg`에 대한 `Stylize` 인스턴스: 스팬의 배경색
++   entry .fg   `Fg`에 대한 `Stylize` 인스턴스: 스팬의 전경색
++   entry .bold   `Bold`에 대한 `Stylize` 인스턴스
++   entry .italic   `Italic`에 대한 `Stylize` 인스턴스
++   entry .underline   `Underline`에 대한 `Stylize` 인스턴스
++   entry .strike   `Strike`에 대한 `Stylize` 인스턴스
++   entry .conceal   `Conceal`에 대한 `Stylize` 인스턴스
++   entry .reverse   `Reverse`에 대한 `Stylize` 인스턴스
++   entry .faint   `Faint`에 대한 `Stylize` 인스턴스
++   entry .doubleUnderline   `DoubleUnderline`에 대한 `Stylize` 인스턴스
++   entry .blinkSlow   `BlinkSlow`에 대한 `Stylize` 인스턴스
++   entry .blinkFast   `BlinkFast`에 대한 `Stylize` 인스턴스
++   entry .overline   `Overline`에 대한 `Stylize` 인스턴스
++   entry .hyperlink   `Hyperlink`에 대한 치환: 스팬이 OSC 8 링크가 됨
++       `Stylize`처럼 `esc` 레이블이 붙어 있어 뒤에 오는 괄호가 스팬을 열지만, 그 스팬은
++       스타일 프레임이 아니라 링크 프레임입니다.
++   entry .Input   `e"…"`에 대한 치환이 변하는 것: 텍스트, 마크업, 원시 이스케이프 쌍 또는 하이퍼링크
++       네 케이스로 된 열거형입니다. `TextInput(text: Teletype)`은 텍스트로 표시되는 값으로,
++       현재 적용 중인 스타일 아래에서 자신의 스타일과 결합되어 추가됩니다.
++       `Markup(transform: Transform)`은 `Stylize` 값으로, 다음 문자가 스팬을 여는지
++       결정할 때까지 대기합니다. `Escape(on: Text, off: Text)`(패키지 별칭 `Escape`가
++       가리키는 타입)는 원시 쌍이고, `Hyperlink(url: Text)`는 링크를 엽니다.
++       `Runtime.insert`는 이 중 하나를 `State`에 공급합니다.
++   entry .Pending   뒤에 괄호가 오는지 기다리는 마크업, 링크 또는 이스케이프 치환
++       파서의 토큰 하나짜리 미리 보기로, 열거형 `Style(transform)`, `Link(url)`,
++       `Escape(on, off)`입니다. 다음 문자가 이를 결정합니다. 여는 괄호는 프레임을 쌓고,
++       백슬래시는 취소하며, 그 밖의 문자는 둘러싼 스팬의 나머지에 이를 적용합니다.
++   entry .Frame   파서 스택 위의 열린 스팬, 그것을 닫을 괄호와 함께
+
+% 1 1 0 0faaddd67729630313dbab3d614552b2
+
+@ 0 6 0 1d348731b3c3ec5d035c151e2342eb2f
++         열거형입니다. 스타일 있는 스팬은 `Style(bracket)`, 하이퍼링크는 `Link(bracket)`,
++         원시 이스케이프 쌍은 `Escape(bracket, off)`이며, 마지막 것은 스팬이 닫힐 때 삽입할
++         `off` 시퀀스를 기억합니다. 각 프레임은 자신이 기다리는 닫는 괄호를 알고 있으므로,
++         다른 종류의 닫는 괄호는 평범한 텍스트입니다.
++     entry #bracket   이 스팬을 끝내는 닫는 괄호: `)`, `]`, `}`, `>`, `»`
++   entry .State   보간자가 채우는 가변 누산기: 텍스트, 스타일, 링크, 삽입, 열린 스팬
+
+% 1 1 0 0e7a4834c8fb2882195ffc89314aac25
+
+@ 0 26 0 1363609da0e313f001bac08626dfe5ab
++         `State`는 보간마다 `Runtime.initial`이 하나 만들고, `Runtime.parse`와
++         `Runtime.insert`가 채우며, `Runtime.complete`가 `Teletype`으로 바꿉니다. 가변이고
++         한 번만 쓸 수 있으므로, 텔레타입을 직접 만드는 프로그램은 괄호 파싱이 없는 같은
++         누산기인 `Teletype.Builder`를 쓰는 편이 좋습니다.
++     entry #plain   지금까지의 문자
++     entry #styles   지금까지의 각 문자의 스타일 워드
++     entry #hyperlinks   지금까지 열린 하이퍼링크, 위치별
++     entry #insertions   지금까지의 원시 이스케이프 시퀀스, 위치별
++     entry #last   괄호를 기다리는 치환, 있다면
++     entry #stack   열린 스팬, 가장 안쪽부터
++     entry #styleStack   각 열린 스타일 스팬 바깥에서 적용되던 스타일, 가장 안쪽부터
++     entry #currentStyle   다음 문자가 받을 스타일
++     entry #linkArmed   다음 문자가 하이퍼링크를 열거나 닫는지 여부
++     entry #appendChar   현재 스타일로 문자 하나를 추가함
++     entry #appendChars   텍스트를 추가하며, 모든 문자에 현재 스타일을 적용함
++     entry #appendTeletype   텔레타입을 추가하며, 각 문자 자신의 스타일을 현재 스타일 아래에 결합함
++         `StyleWord.combine`이 정의하는 대로 안쪽 스타일이 색상을 설정한 곳에서는 안쪽이
++         이기고, 두 쪽의 속성 플래그는 모두 유지됩니다. 텔레타입의 하이퍼링크와 삽입은 새
++         위치로 옮겨집니다.
++     entry #addInsertion   한 위치의 문자 앞에 내보낼 원시 이스케이프 시퀀스를 기록함
++     entry #pushStyleFrame   스타일 있는 스팬을 엶: 현재 스타일을 저장하고 변환을 적용함
++     entry #pushLinkFrame   현재 위치에서 하이퍼링크 스팬을 엶
++     entry #pushEscapeFrame   원시 이스케이프 스팬을 열고 그 `on` 시퀀스를 삽입함
++     entry #popFrame   가장 안쪽 스팬을 닫고 스타일을 복원하거나 `off` 시퀀스를 삽입함
++     entry #applyOnce   닫을 스팬 없이 현재 스타일에 변환을 적용함
++   entry .Runtime   파서: 리터럴 부분과 치환을 `State`에 공급하고 완료함
+
+% 1 1 0 1d46b7d012d93ace10a70709b5db15c7
+
+@ 0 3 0 011802b2d08c496e1b83a708586f97a5
++         `e"…"` 매크로가 호출을 생성하는 함수들이자, 매크로가 괄호 오류를 찾으려고 컴파일
++         타임에 리터럴 부분에 대해 실행하는 함수들입니다. 각 함수는 `State`를 받아 변경한
++         뒤 반환하므로 호출을 연쇄할 수 있습니다.
+
+% 2 1 0 17014290f52fc33418984c48e95c14ba
+
+% 3 1 0 1b72fa7c9af232300bdaccf6a8d7986d
+
+% 0 1 0 1b9699fc291896c10ba7cbab9d31393f
+
+% 0 1 0 1ba876f30b86b5ae0f06000e4c1c3fa4
+
+% 0 1 0 0f6d92739e470e7511e564bb2579b8df
+
+% 0 1 0 0552c56a3a7ff755111c2fab759b1cbb
+
+% 0 1 0 0a1e2aff6f0059fd03a85cd5453e9820
+
+% 1 1 0 0f242530f9efd253067c2f88caa70051
+
+@ 0 18 0 04e199e5ea38ee601d13eca4de111a0e
++     entry .initial   새로운 빈 `State`
++     entry .parse   보간의 리터럴 부분을 상태에 공급함
++         대기 중인 치환을 그 부분의 첫 문자에 비추어 해결한 다음(여는 괄호는 프레임을
++         쌓고, 백슬래시는 취소하며, 그 밖의 문자는 한 번 적용함), 가장 안쪽 프레임의 닫는
++         괄호를 찾아 거기까지 텍스트를 추가하고 프레임을 꺼내는 일을 반복하며, 텍스트
++         이스케이프(`\n`, `\t`, `\u…`)를 디코딩합니다. 잘못된 이스케이프는
++         `Ansi.Error`를 발생시킵니다.
++     entry .insert   치환을 상태에 공급함
++         `TextInput`은 즉시 추가되고, `Markup`, `Escape`, `Hyperlink`는 다음 `parse`가
++         해결할 대기 중인 치환이 됩니다.
++     entry .skip   빈 텍스트 입력을 공급하며, 아무것도 해결하지 않고 아무것도 추가하지 않음
++         앞의 `\\`로 마크업이 취소된 치환에 대해 매크로가 생성하는 것입니다.
++     entry .complete   완성된 `Teletype`, 스팬이 아직 열려 있으면 `Ansi.Error`
++         프레임 스택이 비어 있지 않으면 `Ansi.Error`(_the closing brace does not match an
++         opening brace_)를 발생시킵니다. 그렇지 않으면 후행 스타일을 추가하고, 도움이 되는
++         경우 스타일을 런으로 압축한 뒤 텔레타입을 반환합니다.
++   entry .Error   잘못된 보간에 대한 예외: 닫히지 않은 스팬 또는 잘못된 텍스트 이스케이프
+
+% 1 1 0 08fb2eecd5ece8c71b9b97eec5e8caad
+
+@ 0 5 0 03588e2fbefc75df1a64af423638d6b2
++         메시지가 `escapade: ` 뒤에 `#detail`이 오는 형태인 `Exception`입니다. `e"…"`
++         매크로는 컴파일 타임에 파서를 실행하여 같은 세부 내용을 컴파일 오류로 보고하므로,
++         런타임에는 `Runtime`을 직접 구동할 때만 발생합니다.
++     entry #detail   무엇이 잘못되었는지, `Message`로
++   entry .Escapes   각 스타일 속성을 이스케이프 시퀀스로 표기하는 방법: 트레이트와 `Standard` SGR 표기
+
+% 1 1 0 13a9da9f260278a20ce51abff1138e98
+
+@ 0 14 0 02a236fddb6f5bc0031b5ef51c8db31c
++         속성마다 그 속성을 켜거나 끄는 시퀀스를 반환하는 메서드가 하나씩 있고, 24비트
++         전경색과 배경색에 대한 메서드가 하나씩 있는 `Findable` 트레이트입니다.
++         `Escapes.Standard`는 일반적인 SGR 표기입니다(굵게는 `\e[1m`과 `\e[22m`, 전경색은
++         `\e[38;2;r;g;bm`). `Teletype2#render`는 이를 컨텍스트 값으로 받고, `Teletype#render`는
++         `Termcap`으로부터 직접 시퀀스를 표기합니다.
++     entry .Standard   표준 SGR 시퀀스: `\e[1m`/`\e[22m`, `\e[3m`/`\e[23m` 등
++     entry #bold   굵게를 켜거나 끄는 시퀀스
++     entry #italic   기울임꼴을 켜거나 끄는 시퀀스
++     entry #underline   밑줄을 켜거나 끄는 시퀀스
++     entry #reverse   반전 표시를 켜거나 끄는 시퀀스
++     entry #conceal   숨김을 켜거나 끄는 시퀀스
++     entry #strike   취소선을 켜거나 끄는 시퀀스
++     entry #foreground   24비트 전경색을 설정하는 시퀀스
++     entry #background   24비트 배경색을 설정하는 시퀀스
+
+@ 0 1 0 1d54cf96bb95393a0aa67dfdc638a726
++ entry .Ansi2   `Ansi`의 우선순위가 낮은 부모, 텍스트 치환 given을 담음
+
+% 1 1 0 1c79c43919e8499b10633cb7ec1d7cd3
+
+% 2 1 0 0a80b12fc9f389441d0be6b2c4a504d1
+
+@ 0 9 0 03ddbb13c6b8dad8066cad889e4e563f
++       직접 사용하기 위한 것이 아닙니다. `Ansi`가 이를 확장하므로, 임의의 `Teletypeable`
++       또는 `Showable` 값을 텍스트로 받아들이는 치환인 `Ansi.teletype`은 `Ansi` 자체에
++       선언된 마크업 치환보다 낮은 순위를 갖습니다. 값은 `Teletypeable`이 있으면 그것을
++       통해, 없으면 `Showable`을 통해 표시됩니다.
++   entry #TeletypeSubstitution   `Teletype`으로 가는 함수로 만든, 레이블 `t`인 `e"…"`에 대한 `Substitution`
++     entry #embed   값을 그 `Teletype` 렌더링의 `Ansi.Input.TextInput`으로 감쌈
++   entry #teletype   임의의 `Teletypeable` 값, 아니면 `Showable` 값을 텍스트로서 `e"…"`에 받아들임
++       `Ansi`가 상속하므로, 임포트 없이 암묵적 스코프에서 `Ansi.teletype`으로 해석되며
++       모든 마크업 치환보다 낮은 순위를 갖습니다.
+
+@ 0 1 0 15194d31384840c701c2e772c5dc839c
++ entry .Teletypeable   `Teletype`으로 렌더링되는 값의 타입클래스: `Showable`이 일반 텍스트인 곳에서 스타일이 있음
+
+% 1 1 0 0abdf9ae3fbfc4621d5c4e04e33fa613
+
+@ 0 6 0 1af25b5f504ff39d1dd36bb8a093a258
++       `value.show`가 값을 일반 텍스트로 렌더링하듯이, `value.teletype`은 값을 스타일
++       있는 텍스트로 렌더링합니다. 컴패니언의 인스턴스는 `Teletype` 자체, `Text`,
++       `Message`(중첩된 인용 부분은 노란 기울임꼴), `Option`, `Double`(스코프에 있는
++       `Decimalizer`를 통해 노란색으로), `Error`(그 메시지), `Throwable`(빨간색 단순 클래스
++       이름)을 다루며, 모든 `Showable` 값은 일반 렌더링으로 대체됩니다. `Colorable`
++       인스턴스가 있는 타입은 그 색상으로 렌더링됩니다.
+
+@ 0 3 0 10a3dd1df19216a61fa9a91edcb20a7e
++       `Teletypeable`은 `e"…"` 보간자와 `Teletype.textual` 인스턴스가 치환된 값을
++       표시하는 데 쓰는 것이므로, 어떤 타입에 인스턴스를 주면 그 타입은 보간되는 모든
++       곳에서 스타일이 입혀집니다:
+
+% 2 1 0 10d3ef41eec523f31169ec712cbc7aae
+
+% 3 1 0 11c67fc1118cacf91e9dd7952464a2a5
+
+% 0 1 0 1edca8e6fd6da4df14f577715151619b
+
+% 0 1 0 17545a4f8f1b65480324b1cc69a58ef3
+
+% 0 1 0 123327b655a8fb250add690f7bcdb730
+
+% 0 1 0 16ed9912ffa8e0f9190d34f3a940a825
+
+% 0 1 0 1bab3445d010e19700c2e4f824f174b8
+
+% 1 1 0 1f515f557577e15513fbb3a6671c70dc
+
+@ 0 2 0 1045ee6844931abd0f34b31f08b82406
++       다른 라이브러리들은 `teletypeables` 패키지에 인스턴스를 추가하며(여기서는
++       `Graphical` 이미지, digression에서는 예외와 스택 트레이스, urticose에서는 URL),
++       이름으로 임포트합니다.
+
+% 0 1 0 1cf48d0096b3d1e70be11d14a61a9b53
+
+% 1 1 0 1574710f9d070fc1134e5d1125e828cf
+
+% 0 1 0 06e484c27909c65315b1d92c719f7a9f
+
+@ 0 20 0 082e61fa5e202c3210f2dfcdccbf1238
++   entry .teletype   `Teletype`은 그 자체가 자신의 렌더링
++   entry .text   `Text`는 스타일 없이 렌더링됨
++   entry .message   `Message`는 인용 부분을 노란 기울임꼴로, 중첩된 인용은 굵게도 렌더링함
++       메시지는 수준별로 접힙니다. 수준 0은 일반 텍스트, 수준 1 인용(`m"the file
++       $path"`의 `$path`)은 기울임꼴 `Chroma(0xefe68b)`, 더 깊은 중첩은 굵은 기울임꼴
++       `Chroma(0xffd600)`입니다.
++   entry .option   `Option`은 그 값을 렌더링하거나, 텍스트 `empty`를 렌더링함
++   entry .colorable   `Showable`과 `Colorable` 인스턴스를 모두 가진 값은 그 색상으로 렌더링됨
++       두 개의 동등한 given이 아니라 우선순위가 매겨진 given 하나입니다. 두 개였을 때는
++       두 상위 인스턴스를 모두 가진 타입이 둘 다에 일치하여 모호했습니다. 이 given은
++       `Colorable`을 우선하며, `Teletypeable2#showable`(우선순위가 낮은 소유자)이 일반 대체
++       동작입니다.
++   entry .error   `Error`는 그 `Message`로 렌더링됨
++   entry .double   `Double`은 스코프에 있는 `Decimalizer`로 형식화되어 노란색으로 렌더링됨
++   entry .throwable   `Throwable`은 단순 클래스 이름으로, 빨간색으로 렌더링됨
++       클래스의 바이너리 이름에서 마지막 `.` 뒤에 오는 문자들을 `Chroma(0xdc133b)`로
++       나타냅니다. 전체 스택 트레이스 렌더링은 digression의 `teletypeables`에 있습니다.
++   entry #teletype   값의 렌더링
++   entry #contramap   함수로 이 타입으로 변환하여 얻는 다른 타입의 인스턴스
++       `summon[Text is Teletypeable].contramap[Int](_.show)`는 텍스트 인스턴스를 통해
++       `Int`를 렌더링합니다.
+
+@ 0 1 0 180e0bf02514b5b2019678d6f42dcee8
++ entry .Teletypeable2   `Teletypeable`의 일반 `Showable` 대체 동작을 가진 우선순위가 낮은 소유자
+
+% 1 1 0 1aac45806cbdaba41e1bdb94529cd8dc
+
+% 2 1 0 19b8c99effa5cc5d1e2245711231eb89
+
+@ 0 3 0 014249f5d5347aed090c182a36ce44ea
++       직접 사용하기 위한 것이 아닙니다. `Teletypeable`의 컴패니언이 이를 확장하므로
++       `#showable`은 `Teletypeable.colorable`보다 낮은 순위를 갖습니다.
++   entry #showable   임의의 `Showable` 값을 스타일 없이 `Teletype(value.show)`로 렌더링함
+
+@ 0 4 0 18c7d29c2766693116d8a9dc99aee536
++ entry .teletype   `value.teletype`: `Teletypeable` 인스턴스를 통해 `Teletype`으로 렌더링한 값
++     `Teletypeable` 인스턴스가 있는 모든 값에 대한 확장입니다. `42.teletype`은
++     `Showable` 대체 동작을 통해, `m"…".teletype`은 메시지 스타일로, `Colorable`
++     인스턴스가 있는 값은 그 색상으로 렌더링됩니다.
+
+@ 0 1 0 0843460f3b5af8121e9f758202d26ec4
++ entry .Colorable   값에 전경색을 지정하여 그 색으로 렌더링되게 하는 타입클래스
+
+% 1 1 0 0275e0fdacdd1d3112643befcfffa299
+
+@ 0 3 0 0504fd87728775c71db88f29039bb991
++       `Colorable` 인스턴스가 있는 타입은 자체 `Teletypeable` 없이도
++       `Teletypeable.colorable`을 통해 `#color`가 주는 색상의 `show` 텍스트로
++       렌더링됩니다. 색상은 타입마다 고정할 수도 있고 값마다 고를 수도 있습니다:
+
+% 2 1 0 1e64f1947c2be2871f5bd547eb22277b
+
+% 3 1 0 09352fc1ea1aadb71bc787fc838fa35c
+
+% 0 1 0 15817c99929647b61f0f867d893ecbe1
+
+% 0 1 0 0bf9614bbf65f6cb0ccf80fe9396c6fc
+
+% 0 1 0 0dd8d1f7c537a319027f05e652d9acaf
+
+% 0 1 0 1ef47a8fa92bede6137c137d331540ee
+
+% 0 1 0 0fb8a2bb8b618b6c1d792370c4d00431
+
+% 0 1 0 09a5907cb020ac3c0ba146049be7f5d6
+
+% 0 1 0 0f8e4ae474d3ed1f085110b00b93cf86
+
+% 0 1 0 104d582a449e9a610f5d7c0365eadf3e
+
+% 0 1 0 11af76b90336a64d1fd4d7da12a409e2
+
+% 0 1 0 12a97137edf3b2f413e696085e1f8504
+
+% 1 1 0 1dc574daca7df0b80a411b185a96dd5c
+
+% 1 1 0 1b7ef1a0b54c4ef1004c0076a244e498
+
+% 1 1 0 18d8c6b9657833880bad3b049a9ac109
+
+@ 0 5 0 004952de6301e796125dea944bc26079
++   entry .apply   고정된 `Chromatic` 색상으로, 또는 값마다 색을 고르는 함수로 만든 인스턴스
++       `Colorable[T](color)`는 모든 `T`를 같은 색으로 칠하고, `Colorable[T](chooseColor)`는
++       임의의 `Chromatic` 색상 타입에 대한 `T -> color`를 받습니다. 두 번째 형태에서는
++       함수의 매개변수 타입이 결과로부터 추론되지 않으므로 타입 매개변수를 명시합니다.
++   entry #color   `Fg`로서의 값의 색상
+
+@ 0 1 0 0d59a0653ac5449e069bc117aa3e3ae1
++ entry .Imprintable   각각 `StyleWord`를 가진 자소 셀로 분해되는 콘텐츠의 타입클래스
+
+% 1 1 0 1ba873213767a77b02a389652c2fbde5
+
+@ 0 6 0 050e4bd06f88339904c75a445c9da0f0
++       터미널 화면은 콘텐츠를 셀 단위로 배치하며, 셀은 `Char`가 아니라 *자소*를 담습니다.
++       넓은 CJK 글리프나 ZWJ 이모지는 셀 하나이고, 결합 문자는 셀을 더하지 않습니다.
++       `cells(content)(lambda)`는 자소마다 한 번씩, 그 자소를 꾸미는 스타일 워드와 함께
++       `lambda`를 호출합니다. `Text`, `Ascii`, `Writing`에서는 기본 스타일이고,
++       `Teletype`에서는 자소의 첫 문자의 스타일이므로 분해해도 색상이 살아남습니다.
++       인스턴스는 컴패니언에 있으므로 이 타입들은 모두 임포트 없이 각인됩니다.
+
+% 2 1 0 0996fa4a9e0a45d41831ef6bd4818216
+
+% 3 1 0 1e6a1224926e04671895da7a1f500032
+
+% 0 1 0 028f056814588a2f1fbead73a3277123
+
+% 0 1 0 19b5611049c47d7e0d1b10f964a7dcc5
+
+% 0 1 0 1ad502b9df11a991175517a537793300
+
+% 0 1 0 0e3749996e7d7fe91c140ac220118e52
+
+% 1 1 0 08c518c5aaefe4cf0a1e39866e8b034a
+
+% 1 1 0 1b128bec802ff8e701844b2f2c8bccf5
+
+@ 0 5 0 1c01f3e11d5e0b0a092f5b0f5502b9a7
++   entry .text   `Text`는 자소마다 셀 하나를 기본 스타일로 각인함
++   entry .writing   hieroglyph의 `Writing`은 자소를 기본 스타일로 각인함
++   entry .ascii   `Ascii` 텍스트는 문자마다 셀 하나를 기본 스타일로 각인함
++   entry .teletype   `Teletype`은 각 자소를 그 첫 문자의 스타일로 각인함
++   entry #cells   콘텐츠의 각 자소 셀에 대해 스타일 워드와 함께 함수를 호출함
+
+@ 0 1 0 11ce6afc9408c5f80204d46ded37b165
++ entry .Ribbon   화살표 모양 이음매로 이어진 색상 레이블의 행, 상태 줄이나 이동 경로로 쓰임
+
+% 1 1 0 1a9d06c5750e71981874766462eff2e9
+
+@ 0 5 0 129c7ecc5b0104cf0c6e9ab69cbf295c
++       `Ribbon(colors*)`는 배경색들을 받고, `#fill(parts*)`는 각 부분을 해당 배경 위에
++       `Bg#highContrast`의 검정 또는 흰색으로 놓은 뒤 그 배경색으로 된 powerline 화살표 글리프(U+E0B0)를
++       잇따라 놓으므로, 각 구간이 다음 구간을 가리키는 것처럼 보입니다. powerline
++       프롬프트와 같은 방식입니다. 이 글리프에는 powerline 기호가 있는 글꼴이 필요합니다.
++       색상이 없으면 부분들을 공백으로 잇습니다.
+
+% 2 1 0 062b1bf14555e77c0d3921d4a7958299
+
+% 3 1 0 1a65149d28c732090a56bafee7968a3f
+
+% 0 1 0 1c763ae1224f2cd00feb0e1ee74cd034
+
+% 0 1 0 00ee06fbabd222c915979f6606a3994d
+
+% 1 1 0 1467117ee39a1ca20b9dcfaccb6bc31b
+
+% 2 1 0 06d85c1d2dab5ce2066bbbd68fa1845d
+
+@ 0 5 0 1c06e25afd7c4b7117cd4943fdc9194f
++   entry .apply   임의의 `Chromatic` 색상들로 만든 `Ribbon(colors*)`, 각 색은 `Bg`로 감쌈
++   entry #colors   배경색들, 구간마다 하나
++   entry #fill   부분들을 순서대로 배경 위에 놓고 화살표 글리프로 이은 것
++       색상 수를 넘는 부분은 버려지며(쌍을 zip하기 때문), 마지막 구간의 화살표는 터미널의
++       기본 배경을 가리킵니다.
+
+@ 0 1 0 1b543e5e1773931d1f9252c32ede35de
++ entry .escapes   16색 터미널의 원시 SGR 시퀀스, `Escape` 쌍으로
+
+% 1 1 0 18fafa06046c9887068220d43e13fad9
+
+@ 0 5 0 09c4db8f3481181205748d8de3b886b2
++       전통적인 터미널의 색상과 속성으로, 각각 `e"…"`의 스팬을 위한 `Escape(on, off)`
++       쌍입니다. 직접 고른 `Chroma`가 아니라 터미널 *자체의* 팔레트를 원하는 프로그램을 위한
++       것입니다(`escapes.foreground.Red`는 사용자의 테마가 빨강으로 정한 색입니다). 보통은
++       24비트 색상의 `Fg`나 `Bg`를 고르며, 이것들은 주변 셸의 팔레트에 맞출 때 씁니다.
+
+% 2 1 0 01f5ec873a734bbe1adf8f21aa6348cf
+
+% 3 1 0 1c20192e9fb2df2d09805556346d8c43
+
+% 0 1 0 06c99da698e8f1771df3240943a1d8d3
+
+% 1 1 0 09e2c1ff6612920403b95a84fbac48b2
+
+% 0 1 0 0e77b46befcb15da1166e480ca42e540
+
+@ 0 1 0 1c0a73ecf205da1e1d1b699acdd7252e
++   entry .foreground   16가지 전경색, SGR 30–37과 90–97, 각각 SGR 39로 초기화됨
+
+% 1 1 0 1d66b8d655eab7bc0ba4b49e9181edd1
+
+@ 0 3 0 0d58b9f2af81e3220a607b9fcec5e831
++         `Black`, `Red`, `Green`, `Yellow`, `Blue`, `Magenta`, `Cyan`, `White`는 SGR 30
++         부터 37까지이고, `Bright…` 여덟 개는 SGR 90부터 97까지입니다. 각각 기본 전경색인
++         `[39m`으로 닫힙니다.
+
+% 0 1 0 1bb6f9f9d65c16261ee67d6f0011660d
+
+% 0 1 0 0384c66e2a118e3b1fecc5862ee07ddc
+
+% 0 1 0 061695692c2bde0b0004de722c7a04ce
+
+% 0 1 0 162c7528fcb821d90a74265d385ea196
+
+% 0 1 0 0dc5506f8191c110135d6f5b374fe5bf
+
+% 0 1 0 15335555bc8ed9780cbc8c91b05a184d
+
+% 0 1 0 005ed933bdc874bc0eaa7ea99cf68fdb
+
+% 0 1 0 147f90588153ea4618b72ce755aca365
+
+% 0 1 0 0e39d86b22d2f00a1fa1dab48f0db137
+
+% 0 1 0 127e19bff8096a1808a7a3a9b163aa16
+
+% 0 1 0 189973da78a2b7ee00c03bb7bb764ff8
+
+% 0 1 0 01c579b74503020c03c210d708b7ad05
+
+% 0 1 0 0c4a861b2970dfdc022e0630c4074596
+
+% 0 1 0 0e4e4c3fcc2781ad05a4f5c71f575017
+
+% 0 1 0 1ee40edf65a793871d7b157f29adefb1
+
+@ 0 2 0 194b6f90a47f58b7135687a614f9d6ff
++     entry .BrightWhite   SGR 97, 다만 초기화 시퀀스는 `[39m`이 아니라 `[49m`(배경 기본값)
++   entry .background   16가지 배경색, SGR 40–47과 100–107, 각각 SGR 49로 초기화됨
+
+% 1 1 0 10ce9d8c5c0840f6039ded0cd321f690
+
+@ 0 2 0 060e9ae8532f156b137f9f750a73a322
++         `Black`부터 `White`까지는 SGR 40부터 47까지이고, `Bright…` 여덟 개는 SGR 100부터
++         107까지입니다. 각각 기본 배경색인 `[49m`으로 닫힙니다.
+
+% 0 1 0 1ff664825bff1ef91200079d0381d952
+
+% 0 1 0 07c430f6afb4970e13064fb43250f121
+
+% 0 1 0 0a55fff1b1cee6de131e68a02fea7812
+
+% 0 1 0 1a6bdfb1825b2aac1d8db08b3bcf14da
+
+% 0 1 0 1204baf80734c9e30676f9893ac05904
+
+% 0 1 0 1972bfde4231e24b1fd616bfb3ca8b91
+
+% 0 1 0 049e43bc436b7d8f01c408d7a0670320
+
+% 0 1 0 18befae106f6f3190bd0b715591d16aa
+
+% 0 1 0 17a30b87ce752ecf06c577d79ca80615
+
+% 0 1 0 1af6cfdd3b6dd93a0dcc7b6b49c98ac2
+
+% 0 1 0 09e87f5f984e85750eec31925fe24612
+
+% 0 1 0 0b17075ee2e0e3e6039e1b646baaa2f6
+
+% 0 1 0 13f6e982d9cfc2de01a0590f9fc1adec
+
+% 0 1 0 0f9b688c881a3718064eb04b45faf9d5
+
+% 0 1 0 1d86005f1b37ae6800d6a42149b1b753
+
+% 0 1 0 1d705ad90879ef431bd80ef775bfc30a
+
+@ 0 1 0 0bae50777e43cc3c0e778027ac0ca14f
++   entry .styles   속성 쌍: 굵게, 흐리게, 기울임꼴, 밑줄, 깜박임, 반전, 숨김, 취소선
+
+% 1 1 0 0071f170f57db5b8085eab6f6614fda4
+
+@ 0 25 0 1e957b7d81989c300a05a4a9e4a63772
++         각각은 속성을 켜는 SGR 코드와 끄는 코드의 쌍입니다. `Bold`는 `[1m`/`[22m`,
++         `Light`(흐리게)는 `[2m`/`[22m`, `Italic`은
++         `[3m`/`[23m`, `Underline`은 `[4m`/`[24m`, `SlowBlink`는 `[5m`/`[25m`, `FastBlink`는
++         `[6m`/`[25m`, `Reverse`는 `[7m`/`[27m`, `Conceal`은 `[8m`/`[28m`, `Strike`는 `[9m`/`[29m`입니다.
++         마커 `Bold`, `Italic` 등은 스타일 스택을 통해 같은 일을 하며, 보통은 그쪽을
++         고릅니다.
++     entry .Bold   SGR 1, 22로 초기화됨
++     entry .Light   SGR 2(흐리게), 22로 초기화됨
++     entry .Italic   SGR 3, 23으로 초기화됨
++     entry .Underline   SGR 4, 24로 초기화됨
++     entry .SlowBlink   SGR 5, 25로 초기화됨
++     entry .FastBlink   SGR 6, 25로 초기화됨
++     entry .Reverse   SGR 7, 27로 초기화됨
++     entry .Conceal   SGR 8, 28로 초기화됨
++     entry .Strike   SGR 9, 29로 초기화됨
++   entry .Reset   SGR 0: 모든 속성과 색상을 기본값으로 되돌림
++   entry .EraseLine   `[0K`: 커서부터 줄 끝까지 지움
++       `off` 시퀀스가 `[0m`이므로, 스팬으로 쓰면 닫히는 곳에서 스타일도 초기화합니다.
++   entry .title   터미널 창의 제목을 설정하는 OSC 0 시퀀스
++       `escapes.title(t"build")`는 초기화 시퀀스가 없는 `Escape`이므로 괄호 없이 치환합니다:
++       `e"${escapes.title(t"build")}"`.
++   entry .link   OSC 8 하이퍼링크로 감싼 텍스트, 원시 `Text`로
++       `escapes.link(url, text)`는 `Abstractable across Urls to Text`인 임의의 URL 타입을
++       받아, 링크 시퀀스로 둘러싸여 이미 렌더링된 텍스트를 반환합니다. `Teletype` 안의
++       링크에는 렌더링될 때까지 값으로 남는 `Hyperlink`를 쓰십시오.
+
+@ 0 1 0 0d2469af2e7d1b26141eb64b40c84490
++ entry .csi   `Text`로 표기한 ANSI 제어 시퀀스: 커서 이동, 지우기, 스크롤, SGR
+
+% 1 1 0 1e037f4bf60396c109faddc44cb853ed
+
+@ 0 7 0 03aa830d65f7199904d91b20ab2cf049
++       `csi`는 제어 시퀀스 도입자(Control Sequence Introducer) `\e[`이며, 이 객체는 각
++       표준 시퀀스를 ECMA-48 니모닉으로 표기합니다. `csi.cuu(3)`은 커서를 세 줄 위로
++       옮기고, `csi.el()`은 줄을 지우며, `csi.sgr(1, 31)`은 굵은 빨강을 설정합니다. 각
++       결과는 제어 문자가 들어 있는 일반 `Text`로, 터미널에 직접 씁니다. `Teletype`은 자기
++       스타일을 스스로 렌더링하므로 이것들이 필요 없습니다. `escapade.csi` 소스 세트는
++       이 객체 하나만(`unstyled`와 함께) 담고 gossamer에만 의존하므로, 커서를 움직이는
++       라이브러리는 escapade의 나머지에 의존할 필요가 없습니다.
+
+% 2 1 0 020e76db8902a8ac01cdee439b184841
+
+% 3 1 0 153be19d389860dd12718c7f051f33a9
+
+% 0 1 0 04082790638bbace1286c52f411053d5
+
+% 0 1 0 11287874a7c3dd1702a9ec3c43983c30
+
+% 0 1 0 14bbcdc629f9f0780a83ef1dfce8b95a
+
+% 0 1 0 17592cf3cd4625210e1d54c62aa22040
+
+% 1 1 0 0a0a2ed3f662272d1cd3ec8a31b246d6
+
+@ 0 2 0 0fb737a1ad698c20146417125f280bf7
++       개수 매개변수는 `Optional`입니다. `Unset`(기본값)은 그 매개변수를 생략하며, 터미널은
++       이를 `1`로 읽습니다.
+
+% 0 1 0 10990aa6c3b0cb640c1377874cbaa8ba
+
+@ 0 23 0 09b71518b2dceece01f995f45a8442b7
++   entry .esc   텍스트로서의 이스케이프 문자: `\e`
++   entry .csi   제어 시퀀스 도입자: `\e[`
++   entry .pattern   제어 시퀀스 하나에 일치하는 정규식: `\e[`, 매개변수, 마지막 문자
++       SGR만이 아니라 모든 CSI 시퀀스에 일치하므로 커서 이동과 지우기도 일치합니다.
++       `unstyled`는 그 일치 부분을 삭제합니다.
++   entry .cuu   커서를 `n`줄 위로 (CUU, 종결 바이트 `A`)
++   entry .cud   커서를 `n`줄 아래로 (CUD, `B`)
++   entry .cuf   커서를 `n`열 앞으로 (CUF, `C`)
++   entry .cub   커서를 `n`열 뒤로 (CUB, `D`)
++   entry .cnl   커서를 `n`줄 아래 줄의 시작으로 (CNL, `E`)
++   entry .cpl   커서를 `n`줄 위 줄의 시작으로 (CPL, `F`)
++   entry .cha   커서를 현재 줄의 `n`열로 (CHA, `G`)
++   entry .cup   커서를 `n`행 `m`열로 (CUP, `H`), 둘 다 기본값은 `1`
++   entry .ed   화면 지우기 (ED, `J`): `0`은 끝까지, `1`은 시작까지, `2`는 전체, `3`은 스크롤백까지
++   entry .el   줄 지우기 (EL, `K`): `0`은 줄 끝까지, `1`은 줄 시작까지, `2`는 줄 전체
++   entry .su   페이지를 `n`줄 위로 스크롤 (SU, `S`)
++   entry .sd   페이지를 `n`줄 아래로 스크롤 (SD, `T`)
++   entry .hvp   수평 및 수직 위치 (HVP, `f`): `cup`과 같지만 두 인자가 모두 필수
++   entry .dsr   장치 상태 보고 (DSR, `6n`): 터미널에 커서 위치를 보고하도록 요청함
++   entry .scp   커서 위치 저장 (SCP, `s`)
++   entry .rcp   저장한 커서 위치 복원 (RCP, `u`)
++   entry .sgr   그래픽 표현 선택: `csi.sgr(1, 31)`은 `\e[1;31m`
++   entry .dectcem   커서를 표시(`true`)하거나 숨김(`false`, 기본값): `\e[?25h` 또는 `\e[?25l`
+
+@ 0 8 0 196107167323b3a31094ff0c031e4727
++ entry .unstyled   `text.unstyled`: 모든 ANSI 제어 시퀀스를 제거한 텍스트
++     `escapade.csi`에 있는 `Text`에 대한 확장으로, `csi.pattern`의 모든 일치를 삭제하여
++     이스케이프가 처리되었다면 출력되었을 문자들만 남깁니다. SGR만이 아니라 모든 CSI
++     시퀀스를 제거하므로, 캡처한 스트림에 내보내진 커서 이동이나 줄 지우기도 스타일과
++     함께 사라집니다. 이는 `Teletype`과 반대 방향입니다. `Teletype#plain`은 구조적으로
++     만든 텔레타입의 내용을 읽는 반면, `unstyled`는 하위 프로세스의 출력처럼 이스케이프가
++     이미 문자로 들어 있는 텍스트에서 출발합니다.
+
+% 2 1 0 187dac050be52c0a1d4fe86fabc08522
+
+% 3 1 0 047e9e54315dc69315ef214f6c4ddeb5
+
+% 0 1 0 01d5a2669a6f76f2040d3fcefca69e16
+
+% 0 1 0 1d8ad4d0c6ce2e61130fdc4bb9f2371b
+
+% 0 1 0 0f86d660cc56d6c90c4aeba4b65a34cf
+
+% 1 1 0 032e492a772136fd09eeba9dcd60d62d
+
+@ 0 1 0 0e63dadb9961027907ee40009ccd2bcc
++ entry .displayableTypes   더 많은 타입을 `Out`과 `Err`에 출력할 수 있게 하는 given, 이름으로 임포트함
+
+% 1 1 0 08e002a522f372a20e9e823cd0869861
+
+@ 0 6 0 17465899bf3634ef1aad3bf58588a71d
++       우산 패키지의 `displayableTypes`와 병합되는 선택 패키지입니다. `import
++       displayableTypes.ansiMessagePrintable`을 쓰면 `Out.println(m"…")`이 인용 부분에
++       스타일을 입혀 `Message`를 출력합니다.
++   entry .ansiMessagePrintable   `Message`는 `Printable`이며, `Teletypeable.message`를 통해 렌더링됨
++       `Out.println(m"the file $path was not found")`는 터미널에서는 인용 부분을 노란
++       기울임꼴로 꾸미고, `Termcap`에 ANSI가 없는 곳에서는 일반 텍스트로 출력합니다.
+
+% 2 1 0 09be078e5ff90e43003c1b1cba39be10
+
+% 3 1 0 005d9f3e76fa64e106179c68b99e292d
+
+% 4 1 0 08e00eaf6f624539050ffe1587cd9f44
+
+% 5 1 0 12dafef2c578e9be05a9c361602e01df
+
+% 6 1 0 1fdff587f36c4fc809fd8c08d3088333
+
+% 0 1 0 189470332ea0b07e0961fb91d9c719ee
+
+% 0 1 0 0dfe9b66f52db7881f5bf338debde06f
+
+% 1 1 0 1abacbe91ccc4a6b162e8c1c3c849f8b
+
+@ 0 1 0 09946c846ce9454c02511c5e950610bb
++ entry .writables   표준 출력과 표준 오류에 쓰는 `Teletype` 레코드의 스트림, 이름으로 임포트함
+
+% 1 1 0 197a981750ae29c512cff6c687433408
+
+@ 0 4 0 133fb495bce642d7112f04c56ccc0d18
++       `escapade.io`에 있는 선택 패키지로, 우산 패키지의 `writables`와 병합됩니다.
++       텔레타입 스트림은 박싱된 매체(`Array[Teletype]`의 윈도)로 전달되며, 각 레코드는
++       도착하는 대로 `Out.print` 또는 `Err.print`를 통해 출력되고 `Stdio`의
++       `Termcap`으로 렌더링됩니다.
+
+% 2 1 0 0ad676887dd3b6f309b04cfefba8b35c
+
+% 3 1 0 07da800aefe93dc10d14c6b293b1f8c5
+
+% 4 1 0 13b6c7274c87268f0b84bc7f7980572f
+
+% 5 1 0 1511c78b6f650ea1192a1d8eea8ca7c8
+
+% 6 1 0 0481902f36a58a7c083b32ae1cecafd2
+
+% 0 1 0 1f5b362253dbea8907db7b747d1958c1
+
+% 0 1 0 058beb76104b39ff1954f7699b833229
+
+% 0 1 0 04f0a3b41e75614f095c374af8918bd5
+
+% 1 1 0 120426dc8ee3cdd91c20c2e0ef45380f
+
+@ 0 2 0 06cebf5a43554e9d0fdb4732facd34b0
++   entry .outTeletypeWritable   `Out`은 텔레타입 레코드로 `Writable`이며, 각 레코드는 도착하는 대로 출력됨. `Stdio` 필요
++   entry .errTeletypeWritable   `Err`는 텔레타입 레코드로 `Writable`이며, 각 레코드는 도착하는 대로 출력됨. `Stdio` 필요
+
+@ 0 1 0 0c48ef500ee8888f06b96aed2e5e9adb
++ entry .teletypeables   다른 라이브러리 타입에 대한 `Teletypeable` 인스턴스, 이름으로 임포트함
+
+% 1 1 0 16e945a0534b2bf80aec513010b874e1
+
+@ 0 8 0 1df4fa9b1ccc35bf1bc8f52742dfdd4c
++       우산 패키지의 `teletypeables`와 병합되는 선택 패키지로, 다른 라이브러리들이 자기
++       인스턴스(`exceptionTeletype`, `urlTeletype`, `juxtapositionTeletype`)로 확장합니다.
++       `escapade.graphics`에 있는 Escapade 자체의 멤버는 임의의 이미지를 렌더링합니다.
++   entry .graphicalTeletype   임의의 `Graphical` 값을 반 블록 문자의 `Teletype`으로 렌더링함, 셀당 두 픽셀
++       각 터미널 셀은 위쪽 반 블록 `▀`로, 전경색은 한 행의 픽셀이고 배경색은 그 아래 행의
++       픽셀입니다. 따라서 높이가 `h`인 이미지는 너비만큼의 셀로 된 `h/2`줄을 차지하며,
++       각 줄 뒤에 줄 바꿈이 옵니다. 높이가 홀수인 이미지의 맨 아래 행은 버려집니다.
+
+% 2 1 0 08d59863cb20ab8b15756047a545abd7
+
+% 3 1 0 16085ea702b919b41b27565a7389731e
+
+% 4 1 0 0397aec36c6e9ae80c9223db3a3943c0
+
+% 5 1 0 1a801ea33434ca7213b54ad6147ee654
+
+% 6 1 0 06d167795e2ffd2b0ed730b5ffec2d00
+
+% 0 1 0 02f1986fa25dfdca1a0a31a36e565ba9
+
+% 0 1 0 0eec002bfdd2ea441d7f8408f4df7c87
+
+% 1 1 0 126d0457c6c73a8e0e56d5f318dec569
+
+@ 0 8 0 0568958b8650f1010e8723488f2f7450
++ entry .StyleWord   `Long`에 패킹한 한 문자의 스타일: 24비트 색상 두 개와 플래그 비트 열두 개
++     `StyleWord`는 여기로 내보낸 불투명 타입 `escapade.internal.StyleWord`입니다. 하위 24
++     비트는 전경색의 RGB를, 비트 24부터 47까지는 배경색의 RGB를 담습니다. 비트
++     48(`FgSet`)과 비트 49(`BgSet`)는 각각이 설정되었는지를 나타내며, 비트 50부터 61까지는
++     `Bold`, `Faint`, `Italic`, `Underline`, `DoubleUnderline`, `BlinkSlow`, `BlinkFast`,
++     `Reverse`, `Conceal`, `Strike`, `Overline`, `HyperlinkChange`로, 각각 마스킹을 위해
++     컴패니언에 `Long` 상수로 있습니다. `StyleWord.Default`는 `0L`이고, `StyleWord(raw)`는
++     `Long`을 감싸며, `TextStyle#styleWord`는 레코드를 하나의 워드로 패킹합니다.
+
+@ 0 10 0 16d65a178c76a5f8012260b80becb942
++     `Long`으로 소거되므로 `Array[StyleWord]`는 박싱되지 않은 `long[]`이며, 컴패니언의
++     `classTag` given 덕분에 셀 격자가 이를 할당할 수 있습니다. 확장 메서드는 워드를
++     읽거나(`raw`, `fgRgb`, `bgRgb`, `hasFg`, `hasBg`, `isBold`, `isFaint`, `isItalic`,
++     `isUnderline`, `isDoubleUnderline`, `isBlinkSlow`, `isBlinkFast`, `isReverse`,
++     `isConceal`, `isStrike`, `isOverline`, `hasHyperlinkChange`) 편집합니다(`withFg(rgb)`,
++     `withBg(rgb)`, `clearFg`, `clearBg`, `withBit(bit)`, `withoutBit(bit)`,
++     `applyTransform(mask, bits)`). `StyleWord.combine(outer, inner)`는 중첩된 텔레타입의
++     스타일이 둘러싼 스타일 아래로 병합되는 방식(안쪽 색상이 설정된 곳에서는 안쪽이 이기고,
++     양쪽의 플래그는 모두 유지됨)이며, `StyleWord.emitDiff(buffer, prev, next, depth)`는 한
++     스타일을 다른 스타일로 바꾸는 SGR 시퀀스를 쓰는데, 이것이 `Teletype#render`가 런
++     사이에 내보내는 것입니다.
+
+% 2 1 0 118cfba251edcdce135f9bd893142698
+
+% 3 1 0 019e8fe70ba1696a193c6a05c595b0ae
+
+% 0 1 0 1386cf3abf476abc0583d94daef9c064
+
+% 0 1 0 06bdad0785fa5abc0e388d2d2fee3004
+
+% 0 1 0 0ac0e7b146fde8b30596829af9afdcce
+
+% 1 1 0 030924de2764d3c50333b715508d916d
+
+@ 0 1 0 0f613671d8e577800392dc0ef893b0e3
++     `escapade.StyleWord`로 접근합니다. 우산 패키지가 내보내는 항목에 없습니다.
+
+@ 0 8 0 149793b947ce15e6182fac7fc90f5a83
++ entry .CharSpan   `Long`에 패킹한 문자 위치의 반열린 범위
++     `CharSpan`은 여기로 내보낸 불투명 타입 `escapade.internal.CharSpan`입니다.
++     `CharSpan(start, end)`는 두 `Int`를 하나의 `Long`에 패킹하며, 스팬이 시작 위치를 먼저
++     기준으로 비교되도록(`CharSpan.comparable`) 배치합니다. `CharSpan.Nowhere`는
++     `Int.MaxValue`에 있는 빈 스팬입니다. 확장 `start`, `end`, `nil`은 이를 읽고,
++     `trimLeft(n)`, `takeLeft(n)`, `shift(n)`은 이를 자르거나 옮기며, 남는 것이 없으면 각각
++     `Nowhere`를 반환합니다. 스타일이 있는 영역을 위치로 추적하는 코드를 위한 구성
++     요소이며, `Teletype` 표현 자체는 대신 런 경계를 씁니다.
+
+@ 0 1 0 1e3286868bc620591baf21a75e730936
++ entry .internal   `e"…"` 매크로와 `Teletype`을 뒷받침하는 패킹 표현
+
+% 1 1 0 1d2ce22b7b7118f412b9971e34e3f487
+
+% 2 1 0 1fac81232e1088a20b5470df2d1c52e3
+
+@ 0 9 0 09f01e918e6906af17b7032ed02de9a2
++       직접 사용하기 위한 것이 아닙니다. 이 객체는 매크로와 불투명 타입에 안정적인 거처를
++       주기 위해 존재합니다. `CharSpan`과 `StyleWord`는 여기서 `escapade` 패키지로
++       내보내지며, 그곳의 페이지에 전체 설명이 있습니다.
++   entry .eMacro   `e"…"`를 뒷받침하는 매크로: 컴파일 타임에 괄호를 검사하고 런타임 파싱을 생성함
++       리터럴 부분을 읽고, 각 치환의 타입에 대해 `Insertion[Ansi.Input, T]`를 소환하며,
++       닫히지 않은 스팬이 컴파일 오류가 되도록 컴파일 타임에 부분들에 대해
++       `Ansi.Runtime`을 실행하고, `complete`로 끝나는 동등한 `parse`와 `insert` 호출
++       연쇄를 스플라이스합니다. 마크업 치환 앞의 `\\`는 소비되고 그 마크업은 건너뜁니다.
++   entry .CharSpan   `Long`에 담긴 위치의 반열린 범위, `escapade.CharSpan` 참조
+
+% 1 1 0 13910e2fd28c5cd61d4a9eb508c506f7
+
+@ 0 1 0 0934acbf68360d6a003808a74767abea
++         `CharSpan(start, end)`, `CharSpan.Nowhere`, 그리고 `comparable` given.
+
+% 0 1 0 10d906a8607f5e7f18161e81586a051f
+
+@ 0 14 0 19d141eb6453eff5038231ca5f9068d0
++     entry .comparable   스팬은 패킹된 `Long` 순서로 정렬됨: 시작 위치 순, 그다음 끝이 늦은 것이 먼저
++     entry .Nowhere   `Int.MaxValue`에 있는 빈 스팬
++   entry .start   `CharSpan`의 첫 위치
++   entry .end   `CharSpan`의 마지막 위치 다음 위치
++   entry .nil   `CharSpan`이 비어 있는지 여부
++   entry .trimLeft   프레임 앞쪽에서 `n`개 위치를 제거한 `CharSpan`
++   entry .takeLeft   프레임의 처음 `n`개 위치로 자른 `CharSpan`
++   entry .shift   오른쪽으로 `n`개 위치만큼 옮긴 `CharSpan`
++   entry .AnsiStyle   64비트 집합으로서의 스타일: 속성마다 *설정* 비트와 *값* 비트, 그리고 24비트 색상 두 개
++       `Teletype2`가 쓰는 표현으로, hypotenuse의 `B64`입니다. 굵게, 기울임꼴, 밑줄,
++       취소선, 숨김은 각각 이 스타일이 그것을 설정하는지를 나타내는 비트와 무엇으로
++       설정하는지를 나타내는 비트를 가지므로, `update(changes)`는 변경이 언급하는 속성만
++       적용할 수 있습니다. `indexes`가 비트 위치에 이름을 붙입니다.
++   entry .indexes   `AnsiStyle`의 플래그와 색상 필드의 비트 위치, `Interval`과 마스크로
+
+% 1 1 0 00b78f17f75dde54039317b8faa5a983
+
+@ 0 39 0 0aa18670d5d9514510ad4e13205e7ce0
++         각 속성에는 스타일이 그 속성을 언급하는지를 나타내는 `Set…` 위치가 있고, 그 다음
++         위치가 값을 담습니다. 색상은 24비트 `Interval`이며, 각각 앞에 `Set…` 비트가
++         있습니다. 마스크는 `update`를 위해 비트 묶음을 선택합니다.
++     entry .SetBold   스타일이 굵게를 설정함을 나타내는 비트
++     entry .Bold   굵게 값을 담는 비트
++     entry .SetItalic   스타일이 기울임꼴을 설정함을 나타내는 비트
++     entry .Italic   기울임꼴 값을 담는 비트
++     entry .SetUnderline   스타일이 밑줄을 설정함을 나타내는 비트
++     entry .Underline   밑줄 값을 담는 비트
++     entry .SetStrike   스타일이 취소선을 설정함을 나타내는 비트
++     entry .Strike   취소선 값을 담는 비트
++     entry .SetConcealed   스타일이 숨김을 설정함을 나타내는 비트
++     entry .Concealed   숨김 값을 담는 비트
++     entry .SetForeground   스타일이 전경색을 설정함을 나타내는 비트
++     entry .Foreground   전경색의 24비트
++     entry .SetBackground   스타일이 배경색을 설정함을 나타내는 비트
++     entry .Background   배경색의 24비트
++     entry .Changes   스타일이 무언가를 설정함을 나타내는 모든 비트
++     entry .FlagChanges   다섯 속성 플래그의 `Set…` 비트
++     entry .Mask   다섯 속성 플래그의 값 비트
++     entry .FgMask   전경색의 비트
++     entry .BgMask   배경색의 비트
++   entry .setBold   `AnsiStyle`이 굵게를 설정하는지 여부
++   entry .bold   `AnsiStyle`이 설정하는 굵게 값
++   entry .setItalic   `AnsiStyle`이 기울임꼴을 설정하는지 여부
++   entry .italic   `AnsiStyle`이 설정하는 기울임꼴 값
++   entry .setUnderline   `AnsiStyle`이 밑줄을 설정하는지 여부
++   entry .underline   `AnsiStyle`이 설정하는 밑줄 값
++   entry .setStrike   `AnsiStyle`이 취소선을 설정하는지 여부
++   entry .strike   `AnsiStyle`이 설정하는 취소선 값
++   entry .setConcealed   `AnsiStyle`이 숨김을 설정하는지 여부
++   entry .concealed   `AnsiStyle`이 설정하는 숨김 값
++   entry .setForeground   `AnsiStyle`이 전경색을 설정하는지 여부
++   entry .foreground   `AnsiStyle`이 설정하는 전경색, `Chroma`로
++   entry .setBackground   `AnsiStyle`이 배경색을 설정하는지 여부
++   entry .background   `AnsiStyle`이 설정하는 배경색, `Chroma`로
++   entry .changed   `AnsiStyle`이 무엇이든 설정하는지 여부
++   entry .update   다른 스타일의 변경을 위에 덧씌운 `AnsiStyle`
++   entry .StyleWord   `Long`에 패킹한 문자의 스타일, `escapade.StyleWord` 참조
+
+% 1 1 0 0e20b8de5ba3a2c31d1506859619bf92
+
+@ 0 51 0 08fd74af5ceaa446007d743740917627
++         불투명 타입, 그 비트 마스크 상수, `Default`, `classTag` given, `apply`,
++         `combine`, `emitDiff`, 그리고 워드를 읽고 편집하는 확장 메서드.
++     entry .FgMask   하위 24비트: 전경색의 RGB
++     entry .BgMask   비트 24부터 47까지: 배경색의 RGB
++     entry .FgSet   비트 48: 전경색이 설정됨
++     entry .BgSet   비트 49: 배경색이 설정됨
++     entry .Bold   비트 50
++     entry .Faint   비트 51
++     entry .Italic   비트 52
++     entry .Underline   비트 53
++     entry .DoubleUnderline   비트 54
++     entry .BlinkSlow   비트 55
++     entry .BlinkFast   비트 56
++     entry .Reverse   비트 57
++     entry .Conceal   비트 58
++     entry .Strike   비트 59
++     entry .Overline   비트 60
++     entry .HyperlinkChange   비트 61: 이 문자에서 하이퍼링크가 열리거나 닫힘
++     entry .FlagsMask   `FgSet`부터 `HyperlinkChange`까지의 모든 플래그 비트
++     entry .Default   `0L`: 색상도 속성도 없음
++     entry .classTag   `Array[StyleWord]`를 박싱 없이 `long[]`로 할당할 수 있게 하는 `ClassTag`
++     entry .apply   `StyleWord(raw)`: 스타일 워드로서의 `Long`
++     entry .combine   바깥 스타일 아래로 병합한 안쪽 스타일: 설정된 곳은 안쪽 색상, 아니면 바깥 색상, 플래그는 양쪽 모두
++     entry .emitDiff   한 스타일을 다른 스타일로 바꾸는 SGR 시퀀스 하나를 색 깊이에 맞춰 버퍼에 덧붙임
++         지워진 색상에는 `39`/`49`를, 바뀐 색상에는 `38;2;r;g;b` 또는 `38;5;n`(그리고
++         `48…`)을, 뒤집힌 각 플래그에는 켜기/끄기 코드를 내보내며, 이를 `;`로 이어 하나의
++         `\e[…m`에 담습니다. 두 스타일이 같으면 아무것도 쓰지 않습니다.
++     entry .raw   `Long`으로서의 워드
++     entry .fgRgb   전경색의 24비트 RGB
++     entry .bgRgb   배경색의 24비트 RGB
++     entry .hasFg   전경색이 설정되었는지 여부
++     entry .hasBg   배경색이 설정되었는지 여부
++     entry .isBold   굵게 플래그가 설정되었는지 여부
++     entry .isFaint   흐리게 플래그가 설정되었는지 여부
++     entry .isItalic   기울임꼴 플래그가 설정되었는지 여부
++     entry .isUnderline   밑줄 플래그가 설정되었는지 여부
++     entry .isDoubleUnderline   이중 밑줄 플래그가 설정되었는지 여부
++     entry .isBlinkSlow   느린 깜박임 플래그가 설정되었는지 여부
++     entry .isBlinkFast   빠른 깜박임 플래그가 설정되었는지 여부
++     entry .isReverse   반전 플래그가 설정되었는지 여부
++     entry .isConceal   숨김 플래그가 설정되었는지 여부
++     entry .isStrike   취소선 플래그가 설정되었는지 여부
++     entry .isOverline   윗줄 플래그가 설정되었는지 여부
++     entry .hasHyperlinkChange   여기서 하이퍼링크가 열리거나 닫히는지 여부
++     entry .withFg   전경색을 RGB 값으로 설정한 워드
++     entry .withBg   배경색을 RGB 값으로 설정한 워드
++     entry .clearFg   전경색이 없는 워드
++     entry .clearBg   배경색이 없는 워드
++     entry .withBit   플래그 비트를 설정한 워드
++     entry .withoutBit   플래그 비트를 지운 워드
++     entry .applyTransform   마스크 아래의 비트를 바꾼 워드
+
+@ 0 1 0 03841310746f397c13cea678e63c4a0f
++ entry .Teletype2   예전의 스타일 있는 텍스트 표현: 일반 텍스트와 문자마다의 `AnsiStyle`
+
+% 1 1 0 1a128e27182334811e71b34e7d67b3ea
+
+% 2 1 0 1ed190f9b6f01ffe0c38fe2419585460
+
+@ 0 9 0 0d672e87490023cf0ac4bc6a336aa52f
++       직접 사용하기 위한 것이 아닙니다. 라이브러리가 렌더링하고 보간자가 만드는 표현은
++       `Teletype`입니다. `Teletype2(plain, ansi)`는 텍스트를 `internal.AnsiStyle` 변경
++       집합의 배열과 짝지으며, `+`(`.addable`)로 더하고, 스코프에 있는 `Ansi.Escapes`를
++       통해 렌더링합니다. `escapade` 패키지의 최상위 멤버이지만 우산 패키지로
++       내보내지지 않습니다.
++   entry .addable   `left + right`: 텍스트와 스타일 배열을 이어 붙인 것
++   entry #plain   텍스트
++   entry #ansi   각 문자의 스타일 변경 집합
++   entry #render   스코프에 있는 `Ansi.Escapes`가 표기하는 이스케이프 시퀀스가 붙은 텍스트

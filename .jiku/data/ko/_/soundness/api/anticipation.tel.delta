@@ -1,0 +1,1692 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 104f03e30b3d2d45037e3b4668192a05
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0b581bc36db2c77001f3bd5d84c383ee
++ info   라이브러리들이 합의하는 인터페이스 타입클래스, 서로에게 의존하지 않고도 서로의 타입을 받아들이게 함
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 8 0 05c7e78f6d38efd81b7e0f36f2194e11
++     _Anticipation_은 Soundness의 라이브러리들과 그 바깥의 라이브러리들이 서로에게 의존하지
++     않고 값을 주고받는 데 쓰는 작은 타입클래스들을 담습니다. 파일을 여는 라이브러리에는
++     *어떤* 경로가, 잠드는 라이브러리에는 *어떤* 지속 시간이, 가져오는 라이브러리에는 *어떤*
++     URL이 필요합니다. 그러나 이들 중 누구도 galilei의 `Path`, `java.nio.file.Path`,
++     `java.io.File` 가운데서, 또는 aviation의 `Instant`, `java.time.Instant`, `Long` 가운데서
++     골라야 해서는 안 됩니다. 대신 각자 `Abstractable across Paths to Text`이거나
++     `Instantiable across Instants from Long`인 타입을 요구하며, 구체 타입을 소유한
++     라이브러리가 인스턴스를 제공합니다.
+
+@ 0 5 0 04bbb62b4daa1e1a062abc2eb7b22929
++     타입클래스들이 모든 구현과 떨어져 여기에 있는 것은, 의존성이 양쪽에서 공통의, 거의 비어
++     있는 모듈 *안으로* 향해야 하기 때문입니다. `galilei`가 경로 타입클래스를 정의한다면 경로를
++     받는 라이브러리는 파일시스템 라이브러리 전체에 의존하게 되고, 그 라이브러리가 정의한다면
++     `galilei`가 그 라이브러리에 의존하게 됩니다. 여기서는 어느 쪽도 다른 쪽에 의존하지
++     않습니다. 둘 다 `anticipation`에 의존하며, 이 모듈은 거의 아무것에도 의존하지 않습니다.
+
+@ 0 3 0 07ebb4e65a5a7f740aa2ce0d8383f781
++     대부분의 교류는 두 타입클래스가 맡으며, 각각은 **도메인**으로 매개변수화됩니다.
++     도메인은 주고받는 개념을 지칭하는 봉인된 마커 타입입니다(`Paths`, `Urls`, `Instants`,
++     `Durations`, `Uuids`, `Hostnames`, `EmailAddresses`, `IpAddresses`, `HttpStreams`, …).
+
+@ 0 6 0 0f8c77ec1e1c25810600c2d597cf2127
++     - `Abstractable across Domain to Result`: 값이 자신의 **제네릭** 표현,
++       `value.generic`이 됩니다. 경로나 URL이면 텍스트, 지속 시간이면 나노초, 순간이면 에포크
++       밀리초입니다.
++     - `Instantiable across Domain from Origin`: 제네릭 표현이 호출자가 고른 타입의 값이
++       됩니다. `[target: Instantiable across Paths from Text]` 바운드가 있는 메서드 안에서는
++       `target(origin)`입니다.
+
+@ 0 4 0 10c34431858405da13ea6e5a5159fcee
++     그래서 한 라이브러리 타입의 값은 그것을 추상화하고 그 결과를 인스턴스화함으로써 다른
++     라이브러리의 타입으로 변환되며, 어느 라이브러리도 다른 라이브러리를 알지 못합니다.
++     galilei 경로의 제네릭 형태는 그 텍스트 `t"/home/work"`이며, 이 텍스트는 임포트한 경로
++     인터페이스에 따라 `java.nio.file.Path`나 `java.io.File`이 됩니다.
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 0 1 0 168cb8cc01f481151bdc0b37a94d265a
+
+% 1 1 0 06034752de0ee1d41799e86e0ed57dcc
+
+% 2 1 0 0cb053cdb6feb551104f421e408050ad
+
+% 3 1 0 0fecd0800b17909f0b1510bbda3ee089
+
+% 0 1 0 04de6bb38568b12d1bf2c620e8f1d2a1
+
+% 2 1 0 09c53fb3c6d9ce7e0022f297a919d409
+
+% 3 1 0 0c84bd04aa7085b911fde78ba3899843
+
+% 4 1 0 1d4ae9b82077320311a485b46aa114fa
+
+% 6 1 0 0408596233c34168082c49c9140192d5
+
+% 0 1 0 1c1dca966ad30baf0cfeabbf3d92cf21
+
+% 0 1 0 03a60220cf0bf7ef0b9bebf0905fcef8
+
+% 1 1 0 14816b2a065e7998096d4e8d45b878c9
+
+% 2 1 0 1b9d637c8b98244f0b582f2682d64888
+
+% 3 1 0 1ba4dfddd23df10e13b2d60fd58bd8c9
+
+% 0 1 0 009347961a491aaa046c7a72f54131ab
+
+% 2 1 0 1a15157d635938cc10debb2f195d7131
+
+% 3 1 0 06907f182e312c4b09d4904f3ca1b164
+
+% 4 1 0 179ed5a321e56ac218230beb1c7565e2
+
+% 6 1 0 09d293e573825b2b16577b2f01399dbb
+
+% 0 1 0 07b5027d1eb81e0200cb1718da6f41ff
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 1 1 0 11e767d9efb47d1a0f4b85a0051bf1dd
+
+@ 0 15 0 1a6cc48960a755ad1d3ff1364b4501e8
++     Soundness 타입 자체의 인스턴스는 그 컴패니언에 있으므로(`Path.generic`,
++     `Url.abstractable`, `Instant.generic`) 임포트가 필요 없습니다. 그러나 `[target:
++     Instantiable across Paths from Text]` 바운드가 있는 메서드는 컴패니언을 탐색할 구체 타입을
++     지칭하지 않으며, Java 타입에는 Soundness가 쓸 수 있는 컴패니언이 없습니다. 그래서 표현을
++     *선택하는* 인스턴스는 도메인마다 하나씩 있는 **선택 패키지**로 제공되며 이름으로
++     임포트됩니다. `pathInterfaces`, `urlInterfaces`, `instantInterfaces`,
++     `durationInterfaces`, `uuidInterfaces`, `hostnameInterfaces`,
++     `emailAddressInterfaces`, `ipAddressInterfaces`가 그것입니다. 각 패키지는 자신이
++     제공하는 타입을 소유한 라이브러리가 `anticipation` 안에 선언합니다. diuretic은 Java
++     타입들(`javaNioPath`, `javaTimeInstant`, …)을, aviation은 자신의 `Instant`와
++     `Quantity`를, galilei와 serpentine은 경로 대표 타입을, inimitable은 `Uuid`를, urticose는
++     자신의 URL과 네트워크 타입을 기여합니다. 이름은 이 프로젝트의 출처 표기 단어를 따릅니다.
++     Java 타입은 타입 경로 이름을 유지하고(`javaNioPath`, `javaUtilDate`), Soundness 자체의
++     타입은 `soundness…`입니다(`soundnessUrl`, `soundnessUuid`). `import pkg.*`는 given을
++     임포트하지 않으므로 given은 이름으로 임포트합니다: `import pathInterfaces.javaNioPath`.
+
+@ 0 3 0 14a846823285f9e00fc54aea80d67e98
++     맨 `Long`은 자신이 나노초를 세는지 밀리초를 세는지 말할 수 없으므로 단위에 무관한
++     인스턴스가 없습니다. `abstractables`와 `instantiables`는 단위마다 그 단위의 이름을 딴
++     given을 하나씩 담으며, 한 파일은 지속 시간 해석을 정확히 하나만 임포트합니다.
+
+@ 0 7 0 06949f528373a45311b36fb61a8b4a55
++     모듈의 나머지는 같은 발상을 다른 개념에 적용한 것입니다. `Text` 자체(모든 라이브러리가
++     공유하는 불투명 문자열), 바이트를 위한 `Data`, 이름 붙은 형식으로 인코딩하기 위한
++     `Encodable`, 로깅 런타임 없이 로깅하기 위한 `Loggable`/`LogSink`/`Transcribable`,
++     터미널 렌더링을 위한 `Printable`과 `Termcap`, 색을 위한 `Chromatic`, `Chroma`, 픽셀
++     `Channel`들, 이미지를 위한 `Graphical`, 브라우저 로케이터를 위한 `Focusable`, 이름을
++     위한 `Nominable`, 텍스트 변환을 위한 `Textualizable`, 그리고 스레드 사이에 공유해도
++     안전한 케이퍼빌리티를 위한 `Durable`이 있습니다.
+
+@ 0 2 0 17b78dfed92154d31e9ff50c9b98fa79
++     라이브러리는 플랫폼 중립적인 작은 컴포넌트 여럿으로 나뉘어 있어서, 각 라이브러리는
++     자신이 주고받는 개념에만 의존합니다. `anticipation.generic`(`Abstractable`,
+
+% 0 1 0 136f728c0fbd86af1a0293c650cddce2
+
+@ 0 4 0 07739d9afc238c9d0a4022dcc994e9b5
++     `http`, `log`, `net`, `path`, `print`, `time`, `url`, `uuid`가 있습니다. 모든 것이
++     `soundness` 우산 패키지로 내보내지지만, 다른 라이브러리의 이름과 충돌하는 `Channel`만은
++     예외이며 `anticipation.Channel`로 접근합니다. 선택 패키지들은 우산 패키지의 같은 이름
++     블록들과 병합됩니다.
+
+% 0 1 0 0ea153813f892a56128abb4510f5b068
+
+% 0 1 0 019b2165bca4bb8e1a80a35be8bdab0f
+
+% 0 1 0 0eae5ae19c2bddf00eeb65a4a54b248e
+
+% 0 1 0 1cb99be0c6364ae90bcaca8d0f0393d0
+
+% 0 1 0 0096fefc9cb1ad13188f4a7db63833ac
+
+% 0 1 0 17ab5b84ea3244ad108c0b15ead1e019
+
+@ 0 1 0 0d0587df130cc7b70d41a238281b7f49
++ entry .Abstractable   값을 도메인의 제네릭 표현으로 바꾸는 타입클래스
+
+% 1 1 0 04f6e6f6dfbc837614e275e80a245190
+
+@ 0 6 0 1beaac013a01fc2b1466bca2698bc342
++       `value is Abstractable across Domain to Result`는 `value`를 `Domain`에 대해 모든
++       라이브러리가 합의하는 표현인 `Result`로 환원할 수 있다는 뜻입니다. `Paths`와 `Urls`는
++       `Text`, `Durations`는 나노초 단위의 `Long`, `Instants`는 에포크 이후 밀리초 단위의
++       `Long`, `HttpStreams`는 `HttpStreams.Content`입니다. 경로, 지속 시간, URL을 *소비하는*
++       라이브러리는 매개변수를 이것으로 바운드하고 `#generic`을 호출하여, 인스턴스가 있는 어떤
++       타입이든 받아들이면서도 그중 어느 것에도 의존하지 않습니다.
+
+% 2 1 0 0aaac7607d66e650032d0620ef2518d3
+
+% 3 1 0 0c04ad7688d57438113251aba7e398c0
+
+% 0 1 0 18e8a255184a4eb50c81631eab224793
+
+% 0 1 0 17137a92cbb1b471104a7b9b8499ef59
+
+% 1 1 0 022dabb688d7f73b01bf6f9857698759
+
+@ 0 5 0 07d40850f52f914017df9eb69f1a807f
++       인스턴스는 추상화되는 타입의 컴패니언에 있으므로(`Path.generic`, `Url.abstractable`,
++       `Moment.generic`) 임포트 없이 발견됩니다. Java 타입의 인스턴스는 `pathInterfaces`나
++       `instantInterfaces` 같은 선택 패키지로 제공됩니다. 맨 `Long` 지속 시간이나 순간은
++       `abstractables`에만 단위마다 하나씩 인스턴스가 있으며, 이름으로 임포트합니다.
+
+@ 0 1 0 0276ffc7e957b6350a4988f042564497
++       `Abstractable`은 순수 타입클래스입니다. 인스턴스는 아무것도 캡처하지 않습니다.
+
+% 0 1 0 0e2b0002c825fc571c88fc8893fbf3b9
+
+% 1 1 0 15d71a9310f7067e1f241b59d86eed9a
+
+@ 0 8 0 110deabe5b1001f705a2544f97e0c3fe
++   entry #genericize   값을 제네릭 표현으로 환원함
++       인스턴스가 구현하는 메서드이며, 호출자가 쓰는 확장 메서드는 `#generic`입니다.
++   entry #generic   값의 제네릭 표현: `value.generic`
++       추상화되는 타입에 대한 확장 메서드입니다. `path.generic`은 경로를 텍스트로,
++       `duration.generic`은 나노초로, `instant.generic`은 에포크 밀리초로 나타냅니다.
++   entry #contramap   다른 타입을 먼저 이 타입으로 매핑하여 얻는, 그 타입의 인스턴스
++       `abstractable.contramap[Wrapper](_.inner)`는 `Wrapper`를 같은 도메인에 걸쳐 같은
++       결과로 추상화합니다. 함수는 순수해야 합니다.
+
+@ 0 1 0 1f325206493606650c4d04bc2e7ba9b0
++ entry .Instantiable   도메인의 제네릭 표현으로 값을 만드는 타입클래스
+
+% 1 1 0 17ad1fb41d1c58900269ae4ee4eeaf84
+
+@ 0 4 0 0e6e7bcd6c3ab9ff1139c5c05df6a3a3
++       `target is Instantiable across Domain from Origin`은 `Domain`에 대해 모든 라이브러리가
++       합의하는 표현인 `Origin`으로 `target`을 만들 수 있다는 뜻입니다. 경로, 순간, URL을
++       *생산하는* 라이브러리는 결과 타입을 이것으로 바운드하므로, 호출자가 받을 타입을
++       고릅니다.
+
+% 2 1 0 174e3ef59f501d1c1f8d9ea0753a844a
+
+% 3 1 0 0681c5ef441611531dfe27f1418efebb
+
+% 2 1 0 0496f50e3fbf8fe30e289447299b8435
+
+% 1 1 0 1fc71762b371549e1d298e6a1bf8d4da
+
+@ 0 7 0 129c34de89d92b5805478ef7c0ba1db0
++       컨텍스트 바운드의 이름 자체가 인스턴스이므로 `path(text)`가 이를 적용합니다. Soundness
++       타입의 인스턴스는 그 컴패니언에 있습니다. 그러나 메서드의 바운드가 구체 타입을 지칭하지
++       않는 곳에서는, `import pathInterfaces.javaNioPath`나 `import
++       urlInterfaces.soundnessUrl`처럼 선택 패키지에서 인스턴스를 이름으로 임포트하여 표현을
++       고릅니다. 파싱하는 인스턴스(`Uuid`, `Hostname`, `HttpUrl`)는 자신의 오류를 위한
++       `Tactic`이 필요하고 이를 캡처합니다. 그래서 `Instantiable`은 순수 타입클래스가 아니라
++       추적되는 타입클래스입니다.
+
+% 0 1 0 1b31321e4b0a6b1f14931471bc33f912
+
+% 1 1 0 1e65862d9cfccc4e05662bcfb8f148ab
+
+% 1 1 0 03d1d36cc8cd558f15416b01112d29b6
+
+@ 0 6 0 042c94b414c870d91ac99fcc4ecf11ca
++   entry #apply   제네릭 표현으로 값을 만듦
++   entry #instantiate   제네릭 표현으로 값을 만듦: `origin.instantiate`
++       원천 타입에 대한 확장 메서드이며, 적용 가능한 인스턴스가 정확히 하나 스코프에 있을 때
++       쓸 수 있습니다. 여럿이면 대신 인스턴스를 적용하십시오(`#apply`).
++   entry #map   이 인스턴스가 만드는 각 값을 매핑하여 얻는, 다른 타입의 인스턴스
++       결과는 이 인스턴스와 함수를 캡처합니다.
+
+@ 0 1 0 182a48c624b34143036274b03cbff48f
++ entry .Representative   한 타입이 도메인을 대표할 수 있다는 증거, 예컨대 `Paths`에 대한 경로 타입
+
+% 1 1 0 071e0f8a5888b2bf15155b268c072022
+
+@ 0 6 0 06e65c316a5f1be003c5d2aafbe6c6e1
++       `path is Representative of Paths`는, API가 아직 아무것도 변환하지 않은 채 호출자가 원하는
++       타입을 지칭해야 하는 곳에서, 한 타입을 도메인의 허용되는 표현으로 표시합니다.
++       ambience의 `workingDirectory[path: Representative of Paths]`와
++       `temporaryDirectory[path: Representative of Paths]`는 이 증거가 있는 타입만 받아들이고,
++       그다음 `Paths.Resolver`를 통해 인스턴스화합니다. 이것은 멤버가 없는 봉인된 마커이며,
++       인스턴스는 소거되어(`inline given … = !!`) 비용이 없습니다.
+
+% 2 1 0 1f0528eeddbc98a4056ee41375c49f5e
+
+% 3 1 0 08e4f8d78d14187b01bde6453028ece7
+
+% 4 1 0 1f42b8a6c0c685701ef2178a08957b35
+
+% 0 1 0 1cf4664307464f100bbb951c649b1048
+
+% 0 1 0 10ae369a1d08d6a100b85ddc17d77337
+
+% 0 1 0 104da591fb4564b705450a16d2e3b343
+
+% 1 1 0 0090b244b50385a40c08dc1e378e0812
+
+@ 0 4 0 0998b73a421528ac1df97a8d3e094aff
++       galilei의 플랫폼 경로들(`Path on Linux`, `Path on Windows`, `Path on MacOs`, `Path on
++       Local`, `Path on Posix`)은 자신의 증거를 플랫폼의 컴패니언과 `pathInterfaces`에
++       둡니다. serpentine은 `Text`를 대표 타입으로 만들고(`pathInterfaces.textPath`),
++       diuretic은 `java.nio.file.Path`와 `java.io.File`을 대표 타입으로 만듭니다.
+
+% 1 1 0 0757e7d0115a8392054028265d7bd129
+
+% 1 1 0 175820392533a57705f20165e57045b4
+
+@ 0 1 0 0098f007f68ad7b605ae460dd6ec3636
++ entry .Paths   파일시스템 경로의 도메인, 제네릭 표현은 텍스트
+
+% 1 1 0 16239823b8475733079e0dc25825f04a
+
+@ 0 6 0 09d1963f95d8190608a6e77b257688f1
++       경로라는 개념을 지칭하는 봉인된 마커로, `Abstractable`, `Instantiable`,
++       `Representative`의 `Domain`으로 쓰입니다. 경로의 제네릭 형태는 파일시스템이 쓰는 그대로의
++       텍스트입니다. `path is Abstractable across Paths to Text`는 어떤 타입의 경로든 읽고,
++       `path is Instantiable across Paths from Text`는 경로를 만듭니다. 두 번째 원천인
++       `Paths.Trusted`는 운영체제에서 온, 따라서 검증이 필요 없는 텍스트를 표시합니다.
+
+% 2 1 0 14f9b1103f8a921202e2a4bc55f9b228
+
+% 3 1 0 1a8c9057a51675631f9e1b44d102ac24
+
+% 0 1 0 0a734de4ff3ca96607c69565bb660cdf
+
+% 1 1 0 0edad6a9509119c40e18530ec664554a
+
+@ 0 2 0 1ef2533a937df4811de5f67f79e7b7ce
++       인스턴스: galilei와 serpentine의 `Path`는 그 컴패니언에, `java.nio.file.Path`와
++       `java.io.File`은 diuretic이 제공하는 `pathInterfaces`에 있습니다.
+
+% 1 1 0 1615285336b60fcf05f769a6da69e922
+
+% 1 1 0 1e9a333349c2b50f059d09c29d2c6152
+
+@ 0 1 0 0f5b7e8ef5f7804f1765a1454da6c0cc
++   entry .Trusted   유효하다고 알려진 경로 텍스트, 예컨대 운영체제가 보고한 디렉터리
+
+% 1 1 0 1c1cca5062c700e216c99f32cdb44b2e
+
+@ 0 6 0 18ff8253952e088b038eba12f30c48a8
++         평범한 `Text`와 구별되는 `Instantiable` 원천입니다. `Instantiable across Paths from
++         Paths.Trusted`인 경로 타입은, 신뢰할 수 없는 텍스트에서 인스턴스화할 때 필요한 검증(그리고
++         `Tactic`) 없이 이것으로 만들 수 있습니다. serpentine의 `Path`에 그런 인스턴스가 있으며,
++         `Paths.Resolver`는 이를 우선합니다.
++     entry #text   신뢰할 수 있는 경로 텍스트
++   entry .Resolver   디렉터리의 텍스트를 요청한 경로 타입으로 해석하며, 신뢰할 수 있는 인스턴스화를 우선함
+
+% 1 1 0 136b5546990a182005da1feefdde9367
+
+@ 0 10 0 115f0a0432ec1d650ab891e30701f99c
++         ambience의 `workingDirectory`와 `temporaryDirectory` 뒤에 있는 컨텍스트 값입니다.
++         운영체제가 보고한 디렉터리의 텍스트가 주어지면 `resolver(text)`는 호출자가 고른 경로
++         타입을 만듭니다. 컴패니언의 `.trusted` 인스턴스는 `Instantiable across Paths from
++         Trusted`를 통해, 평범한 `Text`에서 인스턴스화하며 `Resolver2`에서 상속된 대체
++         인스턴스 `fromText`보다 우선합니다. 이 선택은 인라인 `summonFrom`이 아니라 일반적인
++         암묵적 탐색으로 이루어지므로, 호출하는 코드가 스테이징된 인용 안에서 확장될 때에도
++         동작합니다.
++     entry .trusted   경로 타입의 `Instantiable across Paths from Trusted` 인스턴스를 통해 해석함
++     entry #apply   디렉터리의 텍스트에 대한 경로
++   entry .Resolver2   `Paths.Resolver` 컴패니언의 우선순위가 낮은 부모
+
+% 0 1 0 1d67946842fbefea114a1c07674d3027
+
+% 1 1 0 02a2f799681a6c9808fd96975d2255e2
+
+@ 0 3 0 01e97701d2d9b094055942b6c8d3eb8b
++         대체 리졸버를 담아서, 둘 다 적용될 때 `Paths.Resolver`의 컴패니언에 있는 신뢰할 수 있는
++         리졸버가 우선되게 합니다.
++     entry #fromText   경로 타입의 `Instantiable across Paths from Text` 인스턴스를 통해 해석함
+
+@ 0 1 0 0a093c6867ce545e060d9ff7c79b10f6
++ entry .Nominable   값의 이름을 텍스트로 주는 타입클래스, 예컨대 경로의 마지막 세그먼트
+
+% 1 1 0 135e540f20d9d57a1bc628e40316936d
+
+@ 0 4 0 03d57b517eba0d430663fe1c70fc104c
++       `value is Nominable`은 `#name`을 제공합니다. serpentine의 `Path`라면 하강 경로의 마지막
++       세그먼트이며, 세그먼트가 없으면 루트입니다. 이름으로 표시하거나 정렬하는 라이브러리는
++       특정 경로 타입 대신 `Nominable`을 요구합니다. 순수 타입클래스입니다.
++   entry #name   값의 이름
+
+@ 0 1 0 045b44fbf8aa985d0dfec6b8a8e58f5a
++ entry .Urls   URL의 도메인, 제네릭 표현은 텍스트
+
+% 1 1 0 0ae4386d699a5e29124b3c489435ca71
+
+@ 0 5 0 0935cf876189a63311cee628e9a4bc39
++       URL이라는 개념을 지칭하는 봉인된 마커입니다. `url is Abstractable across Urls to Text`는
++       어떤 타입의 URL이든 텍스트로 읽고, `url is Instantiable across Urls from Text`는 URL을
++       만듭니다. urticose의 `HttpUrl`은 둘 다 컴패니언에 두며, 인스턴스화는
++       `urlInterfaces.soundnessUrl`이라는 이름으로도 제공됩니다. `java.net.URL`은 diuretic이
++       제공하는 `urlInterfaces.javaNetUrl`입니다.
+
+% 0 1 0 1239d8c416dc753117c18d4544a7b78a
+
+@ 0 1 0 06bdd0f2310987701d510803b8daafd1
++ entry .Instants   시점의 도메인, 제네릭 표현은 에포크 밀리초
+
+% 1 1 0 099432710f55b2221cfd3a01963155d3
+
+@ 0 4 0 1c66f8bf0c748fe01d97e864a3360c44
++       순간이라는 개념을 지칭하는 봉인된 마커입니다. 제네릭 형태는 Unix 에포크 이후
++       **밀리초** 단위의 `Long`입니다: `instant is Abstractable across Instants to Long`과
++       `instant is Instantiable across Instants from Long`. 일정을 잡거나 시각을 찍는
++       라이브러리는 aviation의 `Instant`나 `java.time` 대신 이것들 중 하나를 요구합니다.
+
+% 2 1 0 10b01e1f14ce62740e73598b1888c854
+
+% 3 1 0 0982032437df38980e2a91f20185406d
+
+% 4 1 0 1147547e7b1009bd08446ea2629d498f
+
+% 0 1 0 1f985c8b19433f7c1c3a0405811ad5d0
+
+% 0 1 0 05e31293d65641a30879e316b7614dc3
+
+% 0 1 0 065fa0d1a5cfb31616ace25295cc2f05
+
+% 1 1 0 02b8abc11f7da46a19ecf214650ae97d
+
+@ 0 5 0 0b5efbcaab79f49618b7fe3201f37df0
++       인스턴스: aviation의 `Instant`와 `Moment`는 그 컴패니언에 있고 `instantInterfaces`에
++       이름으로도 있습니다. `java.time.Instant`, `java.util.Date`, 원시 `Long`은 diuretic이
++       제공하는 `instantInterfaces`에 있습니다. 맨 `Long`은 `abstractables`와
++       `instantiables`에 `epochMillisecondsAbstractable`과 `epochMillisecondsInstantiable`로
++       있습니다. `Long`이 나노초를 세는 `Durations`와의 비대칭에 주의하십시오.
+
+% 0 1 0 1a258d977e2ca21610b0b963fb32ab23
+
+% 1 1 0 032b996083cdef5307ee12aacede193a
+
+@ 0 1 0 197662021fd5a708199c044862c7b907
++ entry .Durations   시간 길이의 도메인, 제네릭 표현은 나노초
+
+% 1 1 0 162c0700e347c1e2039aff0b05383726
+
+@ 0 5 0 13133c295dba1194028cc56deea87e80
++       지속 시간이라는 개념을 지칭하는 봉인된 마커입니다. 제네릭 형태는 **나노초** 단위의
++       `Long`입니다: `duration is Abstractable across Durations to Long`과 `duration is
++       Instantiable across Durations from Long`. parasite의 `sleep`과 `snooze`, 그리고
++       Soundness의 모든 타임아웃은 인스턴스가 있는 어떤 타입이든 받아들이므로, aviation의
++       `Timespan`, quantitative의 `Quantity[Seconds[1]]`, 고른 단위의 맨 `Long`이 모두
++       쓰입니다.
+
+% 2 1 0 066990e45a8b309b181d8934fb439135
+
+% 3 1 0 1a17b4b6ceae0e4b131ac17285ccbcf8
+
+% 4 1 0 0322828e2c965ce5022bb1f583ed807c
+
+% 0 1 0 0a63c2b8c7a8226f1ad4e7c7dd037945
+
+% 0 1 0 077382325cdd0b590fdd6daa0a96745d
+
+% 0 1 0 029b06ac264e5e27022d134ff61fe296
+
+% 1 1 0 00221f099fadd1070e10bd6ff057f3a1
+
+@ 0 5 0 035c22f359ba8b9e017b66d57ba3d5b5
++       맨 `Long`에는 단위가 없으므로 임포트를 통해서만, 단위마다 하나씩 인스턴스가 있습니다.
++       세 인스턴스는 타입이 같으므로 한 파일에는 정확히 하나만 임포트할 수 있습니다.
++       인스턴스: aviation의 `Timespan`과 `Quantity`는 그 컴패니언에 있고
++       `durationInterfaces.aviationDuration`이라는 이름으로도 있습니다. 원시 나노초 `Long`은
++       diuretic이 제공하는 `durationInterfaces.javaLongDuration`입니다.
+
+% 1 1 0 1b3f9dfe2de9fd5011f051b80a5e9175
+
+% 0 1 0 131f1b58cc929b820db0620c4a068f03
+
+@ 0 6 0 1ba35022842cc5410b34f366c78d1b52
++   entry .ms   나노초와 밀리초 사이를 변환함, 인라인
++       오버로드가 둘 있습니다. `ms(long: Long): Double`은 `Long`을 백만 배로 키우고, `ms(double:
++       Double): Long`은 `Double`을 백만분의 일로 줄이며 소수점 이하를 버립니다. 방향은 이름이
++       아니라 인자의 타입이 정한다는 점에 주의하십시오.
++   entry .ns   `Long`과 `Double` 나노초 수 사이를 변환함, 인라인
++       `ns(long: Long): Double`은 넓히고, `ns(double: Double): Long`은 소수점 이하를 버립니다.
+
+@ 0 3 0 02c8d91084128666082356872fa45f65
++ entry .Dates   달력 날짜의 도메인, `Abstractable`과 `Instantiable`을 위한 마커
++     날짜라는 개념을 지칭하는 봉인된 마커로, 고정된 제네릭 표현이 없습니다. 인스턴스가 자신의
++     `Result`나 `Origin` 타입을 명시합니다.
+
+@ 0 3 0 07c2498af6fb5f101a2f834bc69dc659
++ entry .Times   하루 중 시각의 도메인, `Abstractable`과 `Instantiable`을 위한 마커
++     하루 중 시각이라는 개념을 지칭하는 봉인된 마커로, 고정된 제네릭 표현이 없습니다.
++     인스턴스가 자신의 `Result`나 `Origin` 타입을 명시합니다.
+
+@ 0 5 0 1d14c56fbba9ae5d105fdd2308f335c5
++ entry .Uuids   UUID의 도메인, 제네릭 표현은 텍스트
++     UUID라는 개념을 지칭하는 봉인된 마커입니다. `uuid is Instantiable across Uuids from
++     Text`는 UUID를 파싱합니다. inimitable의 `Uuid`는 `uuidInterfaces.soundnessUuid`라는
++     이름으로 제공되므로, 라이브러리는 inimitable에 의존하지 않고도 UUID를 받아들일 수
++     있습니다.
+
+@ 0 4 0 0900cf469f86047f024dd268bbfd35b8
++ entry .EmailAddresses   이메일 주소의 도메인, 제네릭 표현은 텍스트
++     이메일 주소라는 개념을 지칭하는 봉인된 마커입니다. urticose의 `EmailAddress`는 이름으로
++     임포트하는 given `emailAddressInterfaces.soundnessEmailAddress`에 의해 `Instantiable
++     across EmailAddresses from Text`입니다.
+
+@ 0 4 0 16f61d8353bfdb2c0fe95073762dd642
++ entry .Hostnames   호스트 이름의 도메인, 제네릭 표현은 텍스트
++     호스트 이름이라는 개념을 지칭하는 봉인된 마커입니다. urticose의 `Hostname`은 이름으로
++     임포트하는 given `hostnameInterfaces.soundnessHostname`에 의해 `Instantiable across
++     Hostnames from Text`입니다.
+
+@ 0 5 0 03f6946566005a23186db21ac7b6dd74
++ entry .IpAddresses   IP 주소의 도메인, 제네릭 표현은 텍스트
++     IP 주소라는 개념을 지칭하는 봉인된 마커입니다. urticose의 `Ipv4`와 `Ipv6`는 이름으로
++     임포트하는 given `ipAddressInterfaces.soundnessIpv4`와
++     `ipAddressInterfaces.soundnessIpv6`에 의해 `Instantiable across IpAddresses from Text`입니다.
+
+@ 0 5 0 01fc6dfea91fd67b084dcfd4232b0ca2
++ entry .HttpRequests   HTTP 요청 본문의 도메인, `Instantiable`을 위한 마커
++     HTTP 서버가 받는 것을 지칭하는 봉인된 마커입니다. telekinesis는 요청 본문을
++     `Instantiable across HttpRequests from Text`인 어떤 `content`로든 디코딩할 수 있고, 코덱
++     라이브러리들(jacinta, xylophone, ypsiloid)은 자신의 타입에 대해 그런 인스턴스를
++     제공하므로, 어느 쪽도 다른 쪽에 의존하지 않습니다.
+
+@ 0 1 0 04b7d305966a83491a75afe01f15f268
++ entry .HttpStreams   HTTP 메시지 본문의 도메인, 바이트를 끌어오는 최소한의 풀 프로토콜을 지님
+
+% 1 1 0 10bcae0587e0e5f6006fc977e8d1fdaf
+
+@ 0 5 0 0bec0eff11ce18aa1acd1ec3d033397c
++       HTTP 본문으로 보내는 것을 지칭하는 봉인된 마커입니다. `Abstractable across HttpStreams
++       to HttpStreams.Content`인 타입은 telekinesis의 클라이언트로 게시하거나 그 서버로 제공할
++       수 있습니다. `Content`는 미디어 타입과 `Body`의 쌍입니다. jacinta의 `Json`,
++       xylophone의 `Xml`, 바이너리 코덱들은 자신의 컴패니언에 인스턴스를 제공합니다.
+
+% 2 1 0 04755881df680a5f13ff8f932273f94e
+
+% 3 1 0 0698a40b08bf9a001c67222f84581748
+
+% 0 1 0 0bedc855f17376461c07fc5de8e037f4
+
+% 0 1 0 17b8e6705c33e0fa17e9c86d655a64b5
+
+% 1 1 0 0cea11b6acf7cb2b0ae888133cf46d11
+
+@ 0 2 0 1910e573e995e5031b5e390c71fc7917
++       `Body` 프로토콜은 turbulence보다 아래에 있는 라이브러리도 만들 수 있도록 의도적으로
++       의존성이 없습니다. turbulence의 스트림은 이 프로토콜과 상호 변환됩니다.
+
+% 0 1 0 0fd32faa29fea94c1c22bc9290168da7
+
+@ 0 1 0 19ccce952aff16e31a8074c8e7f7ea23
++   entry .Body   요구에 따라 동작하는 본문 바이트의 원천, 한 번에 크기가 제한된 청크 하나씩 끌어옴
+
+% 1 1 0 0b4fb22ee1148f4c1eb8f1facba6884b
+
+@ 0 10 0 1f6072508a0343951611f585ecf47ccc
++         `Body`에는 `#next(limit)`로 바이트를 요청합니다. 이는 많아야 `limit` 바이트를 청크
++         하나로 반환하거나 스트림 끝에서 `null`을 반환하며, 입력이 있을 때까지 블로킹될 수
++         있습니다.
++     entry .empty   바이트가 없는 본문
++     entry .apply   `Data` 값 전체, 청크의 이터레이터, 또는 청크의 `Chain`으로 만든 본문
++         `Data` 값에서는 바이트가 많아야 `limit` 바이트의 조각으로 전달됩니다. 표준 라이브러리
++         이터레이터나 청크의 지연 `Chain`에서는 각 호출이 다음 청크를 통째로 전달하므로
++         `limit`이 그 크기를 제한하지 않습니다. 이터레이터로 만든 본문은 이터레이터를 캡처합니다.
++     entry #next   많아야 `limit` 바이트인 다음 청크, 본문 끝에서는 `null`
++   entry .Content   미디어 타입을 지닌 본문: `(Text, HttpStreams.Body)`
+
+@ 0 1 0 1c5f7d9fe5adea3b0d14bbfb507b8ffc
++ entry .abstractables   맨 `Long`을 지속 시간이나 순간으로 해석하는 방식들, 각각 이름으로 임포트하는 given
+
+% 1 1 0 1c1e3d09786d63930fdfadd97c784e04
+
+@ 0 4 0 0ea3f084817b8999134692ec43669c6b
++       `Long`은 자신이 나노초, 마이크로초, 밀리초, 에포크 이후 밀리초 중 무엇을 세는지 말할 수
++       없으므로, `import soundness.*`는 그것에 어떤 해석도 주지 않습니다. 그래서 어떤
++       `Abstractable across Durations`나 `across Instants`든 받는 메서드는 이것들 중 하나를
++       이름으로 임포트하여 단위를 고를 때까지 맨 `Long`을 거부합니다.
+
+% 2 1 0 127e790fce70e4cb08d07448f50cdaec
+
+% 3 1 0 0f33f532c18c91911cdb6698dff47bf0
+
+% 4 1 0 1bab402d48e6fd8517e26b83fa4f9b38
+
+% 0 1 0 1dfe7bdbf2cbdaea1da06ac1ccaab8bd
+
+% 0 1 0 147c7520afeb9607084d381f41b71a23
+
+% 1 1 0 161792fc554a8857089408a53b0b0b27
+
+@ 0 4 0 0f8fcb77e804a0c90f37a2b202856687
++       세 지속 시간 given은 타입이 같으므로 한 파일에는 정확히 하나만 임포트할 수 있습니다.
++       지속 시간 해석과 `epochMillisecondsAbstractable`을 함께 임포트하면, 둘 중 어느 것이든
++       받아들이는 곳에 전달된 `Long`이 모호해집니다. `instantiables`는 네 가지 모두를 반대
++       방향으로 반영합니다.
+
+% 1 1 0 01e847f219e484980e91b0e518fa1a72
+
+% 1 1 0 190e7ffe181d97341df39c133ba728c5
+
+@ 0 4 0 05d7fae2f712b5cd1829098bdddcef34
++   entry .nanosecondsAbstractable   `Long` 지속 시간을 나노초로 읽음, 제네릭 표현 그 자체
++   entry .microsecondsAbstractable   `Long` 지속 시간을 마이크로초로 읽음, 천을 곱함
++   entry .millisecondsAbstractable   `Long` 지속 시간을 밀리초로 읽음, 백만을 곱함
++   entry .epochMillisecondsAbstractable   `Long` 순간을 에포크 이후 밀리초로 읽음, 제네릭 표현
+
+@ 0 1 0 0436d2b0a4948edb1c9ab92c1a57729c
++ entry .instantiables   지속 시간이나 순간을 맨 `Long`으로 받는 방식들, 각각 이름으로 임포트하는 given
+
+% 1 1 0 0b8de2dda783b03516f01081f53b41ae
+
+@ 0 3 0 00e3e87fa7dd93aa01c5ae61253fc0b6
++       `abstractables`의 `Instantiable` 대응물입니다. 하나를 임포트하면 어떤
++       `Instantiable across Durations from Long`(또는 `across Instants`)이든 반환하는 메서드가
++       고른 단위의 `Long`을 반환할 수 있습니다. 더 큰 단위로의 변환은 소수점 이하를 버립니다.
+
+% 2 1 0 1103feede49ba1a615b8caf0e04fd94f
+
+% 3 1 0 1b4d1974d0e31d8c0b16d0263069ef9c
+
+% 0 1 0 081d6c21fcfcb9e314a7906e99ef4149
+
+% 0 1 0 07a7617a416581690ea8cbd99e8a9e90
+
+% 0 1 0 1de7a76c5e450163079bf6076073c04c
+
+% 0 1 0 0d64e3bfe31e78f7083e47cae8e87827
+
+% 1 1 0 0c2386b841a2465c1774321d50ede244
+
+@ 0 2 0 1308c1b1bf67c41102c2a9184f263913
++       `abstractables`와 마찬가지로 세 지속 시간 given은 타입이 같으며, 하나만 스코프에 있을 수
++       있습니다.
+
+% 1 1 0 0c22496b3df8d36f1b43c7d60aac1321
+
+@ 0 4 0 050617bd74d6b1450565d140464a1d24
++   entry .nanosecondsInstantiable   지속 시간을 나노초 단위의 `Long`으로 줌, 변경 없음
++   entry .microsecondsInstantiable   지속 시간을 마이크로초 단위의 `Long`으로 줌, 천으로 나눔
++   entry .millisecondsInstantiable   지속 시간을 밀리초 단위의 `Long`으로 줌, 백만으로 나눔
++   entry .epochMillisecondsInstantiable   순간을 에포크 이후 밀리초 단위의 `Long`으로 줌, 변경 없음
+
+@ 0 1 0 091e19211128e6ff1acc94068f4802ce
++ entry .pathInterfaces   경로를 생산하는 API가 반환할 수 있는 경로 타입들, 각각 이름으로 임포트하는 given
+
+% 1 1 0 1607bc7a9bd792b10e7c00e822934300
+
+@ 0 4 0 1737971510f7b93d12a330502fab61d0
++       `[path: Instantiable across Paths from Text]`를 반환하거나 `[path: Representative of
++       Paths]`를 요구하는 메서드는 호출자가 경로 타입을 고르게 합니다. 탐색할 컴패니언이 없는
++       타입이라면 이 given들 중 하나를 이름으로 임포트하여 고르는데, `import pathInterfaces.*`는
++       given을 임포트하지 않기 때문입니다.
+
+% 2 1 0 002317ab85dc6a1c1cd63335569ac61e
+
+% 3 1 0 0d617ca3b30e0a50127c28cad449376f
+
+% 0 1 0 1dc3da7c008fb4f117e2428d65bc9dea
+
+% 2 1 0 1a7191ec1956d476027634f2bfee8794
+
+% 0 1 0 1d273d6594c2847c05407937bf266aea
+
+% 1 1 0 1c8a24414e6a2efd1945ac46ee626cd0
+
+@ 0 2 0 0f932e129d4095410e3dd5eeca23385e
++       이 패키지는 세 라이브러리가 조립합니다. diuretic은 `javaNioPath`와 `javaIoFile`을,
++       galilei는 플랫폼 경로 대표 타입들을, serpentine은 `textPath`를 선언합니다.
+
+% 1 1 0 1064634d2eac59d508931eec7bd96363
+
+% 1 1 0 056f7c1e24add6551c4e1c8cd4833695
+
+@ 0 21 0 0240066c0919be980a3711d5e798a92c
++   entry .javaNioPath   경로로서의 `java.nio.file.Path`, 텍스트로 추상화되고 텍스트에서 인스턴스화됨(diuretic)
++       객체 `diuretic.JavaNioPath`로서 `Abstractable across Paths to Text`이면서
++       `Instantiable across Paths from Text`입니다. 추상화하면 경로의 절대 형태가 나오며,
++       상대 `java.nio.file.Path`는 JVM의 작업 디렉터리를 기준으로 해석됩니다. JVM 전용입니다.
++   entry .javaIoFile   경로로서의 `java.io.File`, 텍스트로 추상화되고 텍스트에서 인스턴스화됨(diuretic)
++       객체 `diuretic.JavaIoFile`로서 `Abstractable across Paths to Text`이면서
++       `Instantiable across Paths from Text`입니다. 추상화하면 파일의 절대 경로가 나옵니다.
++   entry .pathOnLinux   `Representative of Paths`로서의 `Path on Linux`(galilei)
++       소거된 증거입니다. 같은 given이 `Linux`의 컴패니언에 있어서 임포트 없이 발견됩니다.
++   entry .pathOnWindows   `Representative of Paths`로서의 `Path on Windows`(galilei)
++       소거된 증거입니다. 같은 given이 `Windows`의 컴패니언에 있습니다.
++   entry .pathOnMacOs   `Representative of Paths`로서의 `Path on MacOs`(galilei)
++       소거된 증거입니다. 같은 given이 `MacOs`의 컴패니언에 있습니다.
++   entry .pathOnLocal   `Representative of Paths`로서의 호스트 플랫폼 경로 `Path on Local`(galilei)
++       소거된 증거입니다. 같은 given이 `Local`의 컴패니언에 있습니다.
++   entry .pathOnPosix   `Representative of Paths`로서의 `Path on Posix`(galilei)
++       어떤 POSIX 파일시스템의 경로에든 쓰이는 소거된 증거입니다.
++   entry .textPath   `Representative of Paths`로서의 `Text`, 디렉터리를 평범한 텍스트로 요청할 수 있게 함(serpentine)
++       이것을 임포트하면 `workingDirectory[Text]`는 경로 타입을 고르지 않고 작업 디렉터리의
++       텍스트를 줍니다.
+
+@ 0 1 0 04a93a94153a4a791bca866fb79152bd
++ entry .urlInterfaces   URL을 생산하는 API가 반환할 수 있는 URL 타입들, 각각 이름으로 임포트하는 given
+
+% 1 1 0 095c3f231234f9b11e9ec187c2fe63a5
+
+@ 0 2 0 155ede94d5da01cb1830a182a5c72f51
++       `[url: Instantiable across Urls from Text]` 바운드가 있는 메서드는 구체 URL 타입을
++       지칭하지 않으므로, 이것들 중 하나를 이름으로 임포트하여 인스턴스를 고릅니다.
+
+% 2 1 0 1fcf4767e29f7c6f1306ae02e0d50a86
+
+% 3 1 0 02186b8230dcd2640dde513ae1438ebc
+
+% 4 1 0 13e28de9631ddf5608c57fd11b9f8494
+
+% 0 1 0 1ee8b92874a278991a9d3010d3c8cd51
+
+% 0 1 0 071773aef5c8017f1229706341233e7d
+
+% 0 1 0 14e5b809de59029802c7f453d5780425
+
+% 1 1 0 081e58a143e44de405e7450f01b61e90
+
+% 0 1 0 0fe54c60942c801012f97fe4b6157ecd
+
+@ 0 8 0 1a43e2c940d2581500cbb1272a3adf9e
++   entry .javaNetUrl   URL로서의 `java.net.URL`, 텍스트로 추상화되고 텍스트에서 인스턴스화됨(diuretic)
++       객체 `diuretic.JavaNetUrl`로서 `Abstractable across Urls to Text`이면서
++       `Instantiable across Urls from Text`입니다. 인스턴스화는 `java.net.URI`를 거치므로,
++       형식이 잘못된 텍스트는 Java API가 그러하듯 예외를 던집니다.
++   entry .soundnessUrl   텍스트를 파싱하여 인스턴스화하는 urticose의 `HttpUrl`(urticose)
++       `HttpUrl is Instantiable across Urls from Text`이며, `HttpUrl`의 컴패니언에 있는 인스턴스
++       `Url.instantiable`을 이름으로 제공한 것입니다. 유효한 URL이 아닌 텍스트에 대해 발생하는
++       `Tactic[Url.Error]`가 필요하며, 이를 캡처합니다.
+
+@ 0 1 0 160b0713db0689111955bae86128e3c4
++ entry .instantInterfaces   시간을 생산하는 API가 반환할 수 있는 순간 타입들, 각각 이름으로 임포트하는 given
+
+% 1 1 0 035b37704998bf601d9c47ac7f4a2a91
+
+@ 0 2 0 049af7219cecf2f81fb118998f7f2059
++       `[instant: Instantiable across Instants from Long]` 바운드가 있는 메서드는 호출자가 받을
++       순간 타입을 에포크 이후 밀리초 단위의 `Long`으로부터 고르게 합니다.
+
+% 2 1 0 0998e227d8d018ae0bef01e8ce224724
+
+% 3 1 0 1438ec4345484dfd120bae04d5caf089
+
+% 4 1 0 067cbac6eeeb59b21a633377201d0d77
+
+% 0 1 0 1f334b5b2b9a4e3803ab717d1b9f8c47
+
+% 0 1 0 1bf74095c505f83d1fcf41b6612b5f84
+
+% 1 1 0 08bbfc87e8e181b4147ca2308064378b
+
+@ 0 1 0 141f9fcd623f541a18047efcf00412d7
++       diuretic은 Java 타입들을, aviation은 자신의 `Instant`를 선언합니다.
+
+% 0 1 0 1325dc7d93eb17630096bac18e675441
+
+@ 0 8 0 1c6a915f8fb1fcfe1ad9b9f877c672b1
++   entry .aviationInstant   aviation의 `Instant`, 양방향 모두 에포크 밀리초로(aviation)
++       어떤 `transport`에 대해서든 `(Instant over transport) is Abstractable & Instantiable
++       across Instants to Long from Long`이며, `Instant.generic`에서 옵니다.
++   entry .javaTimeInstant   `java.time.Instant`, 양방향 모두 에포크 밀리초로(diuretic)
++       추상화는 `toEpochMilli`이므로 밀리초 미만의 정밀도는 버려집니다.
++   entry .javaLongInstant   에포크 밀리초 단위의 원시 `Long`, 양방향 모두 변경 없음(diuretic)
++       항등 변환입니다. `Long`이 이미 제네릭 표현입니다.
++   entry .javaUtilDate   `java.util.Date`, 양방향 모두 에포크 밀리초로(diuretic)
+
+@ 0 1 0 0d707945d74000b30f3e5d671bcc5c65
++ entry .durationInterfaces   시간을 재는 API가 반환할 수 있는 지속 시간 타입들, 각각 이름으로 임포트하는 given
+
+% 1 1 0 0c7df4692dd40f99198a76d90589ad2c
+
+@ 0 2 0 191344b6905738791eda634ef5a437c7
++       `[duration: Instantiable across Durations from Long]` 바운드가 있는 메서드는 호출자가
++       받을 지속 시간 타입을 나노초 단위의 `Long`으로부터 고르게 합니다.
+
+% 2 1 0 04658ffd5792415f0d63851c97b4bf80
+
+% 3 1 0 10f40fc74290daca11c2c1a9be052fbc
+
+% 0 1 0 08510d896ff9d98b1b5ddae155f38275
+
+% 0 1 0 0b5292b740b900e1005de84e3ffa5488
+
+% 0 1 0 0062b16dbb204cec1bc507e9deb68527
+
+% 0 1 0 0628e7fab893ac540de23eb798447093
+
+% 1 1 0 1b1927b7c4f11a7b0a33a5854483847d
+
+% 1 1 0 06f374565a054b720136e5783c81b0c8
+
+% 1 1 0 1b05c5112a716e0610e757875d14a635
+
+@ 0 8 0 06604edfbd6e214c05429326841568a0
++   entry .aviationDuration   시간의 quantitative `Quantity`, 양방향 모두 나노초로(aviation)
++       초로 정규화할 수 있는 어떤 단위에 대해서든 `Quantity[units] is Abstractable &
++       Instantiable across Durations to Long from Long`입니다. 추상화는 초로 정규화한 뒤
++       나노초로 스케일하며 소수점 이하를 버리고, 인스턴스화는 다시 `units`로 스케일합니다.
++   entry .javaLongDuration   나노초 단위의 원시 `Long`, 양방향 모두 변경 없음(diuretic)
++       이 `Long`은 제네릭 표현인 **나노초**를 세며, `Long`이 에포크 밀리초를 세는
++       `javaLongInstant`와 다릅니다. 다른 단위의 `Long`이라면 대신 `abstractables`나
++       `instantiables`에서 해석을 임포트하십시오.
+
+@ 0 1 0 154774a90d96b4d40393c56ce7739d7a
++ entry .uuidInterfaces   UUID를 생산하는 API가 반환할 수 있는 UUID 타입들, 각각 이름으로 임포트하는 given
+
+% 1 1 0 00ac1b24c77d054e044b30b539599875
+
+@ 0 2 0 000ca289fc283bfc1fc5d437f93aff00
++       `[uuid: Instantiable across Uuids from Text]` 바운드가 있는 메서드는 구체 타입을
++       지칭하지 않으므로, 그 인스턴스는 이름으로 임포트합니다.
+
+% 2 1 0 051177afb882b0b912b808e61e5fd8a0
+
+% 3 1 0 07d454dfa168ceb014602fcbb7b04374
+
+% 4 1 0 1d77a4e5c73351d717b9440c41a3bbb6
+
+% 0 1 0 014898f361a7960013f0547ad25d6b20
+
+% 0 1 0 1602bc44a01e7d601a6519d0ea094a21
+
+% 0 1 0 0a86def87391224d0c7dbc8b07089086
+
+% 1 1 0 00084603a59976cb05fcd5f5e3ee375e
+
+% 0 1 0 0f46a053941076950957ab4ffb4ba32d
+
+@ 0 2 0 02eb41ea38e1cd070efadfb9ec9a9138
++   entry .soundnessUuid   텍스트에서 파싱하는 inimitable의 `Uuid`(inimitable)
++       UUID가 아닌 텍스트에 대해 발생하는 `Tactic[Uuid.Error]`가 필요하며, 이를 캡처합니다.
+
+@ 0 1 0 01f528ac6176746409db273983f57dc0
++ entry .emailAddressInterfaces   API가 반환할 수 있는 이메일 주소 타입들, 각각 이름으로 임포트하는 given
+
+% 1 1 0 1302052331424f250ab0d95a0d8a7fdc
+
+@ 0 2 0 15212e1940a002c90f76306002d32391
++       `[email: Instantiable across EmailAddresses from Text]` 바운드가 있는 메서드를 위한
++       것으로, 이런 메서드는 인스턴스를 담을 컴패니언이 있는 구체 타입을 지칭하지 않습니다.
+
+% 0 1 0 0c9af34597e3bbc7160ce61b61ec1cba
+
+@ 0 3 0 14ed6a7efde0a1e50df8308437edae44
++   entry .soundnessEmailAddress   텍스트에서 파싱하는 urticose의 `EmailAddress`(urticose)
++       유효한 주소가 아닌 텍스트에 대해 발생하는 `Tactic[EmailAddress.Error]`가 필요하며, 이를
++       캡처합니다.
+
+@ 0 1 0 0e926f2192ff34a61e74b9afddadf95a
++ entry .hostnameInterfaces   API가 반환할 수 있는 호스트 이름 타입들, 각각 이름으로 임포트하는 given
+
+% 1 1 0 1f21a17fc22063d60e9dfad3e0b818d6
+
+@ 0 2 0 1e23d9eee4423a06104d2726c4dd92ae
++       `[hostname: Instantiable across Hostnames from Text]` 바운드가 있는 메서드를 위한
++       것으로, 이런 메서드는 인스턴스를 담을 컴패니언이 있는 구체 타입을 지칭하지 않습니다.
+
+% 0 1 0 03fb9b2bb4a5f4920bf98cb226e162be
+
+@ 0 3 0 1721dcf396d033c204201c460a70fee8
++   entry .soundnessHostname   텍스트에서 파싱하는 urticose의 `Hostname`(urticose)
++       유효한 호스트 이름이 아닌 텍스트에 대해 발생하는 `Tactic[Hostname.Error]`가 필요하며,
++       이를 캡처합니다.
+
+@ 0 1 0 0687c2155109ea5b062e28669a6bf012
++ entry .ipAddressInterfaces   API가 반환할 수 있는 IP 주소 타입들, 각각 이름으로 임포트하는 given
+
+% 1 1 0 05ad81f797b275e51fd0d8f356e328c6
+
+@ 0 3 0 1dfa358df028f79e0624f5ae6d56a7c6
++       `[ip: Instantiable across IpAddresses from Text]` 바운드가 있는 메서드를 위한 것으로,
++       이런 메서드는 인스턴스를 담을 컴패니언이 있는 구체 타입을 지칭하지 않습니다. 두 given은
++       서로 다른 타입을 인스턴스화하므로 둘 다 임포트할 수 있습니다.
+
+% 0 1 0 1bdefa9b3a5a12411b8535234966565d
+
+@ 0 4 0 14ed8e1a851a802e0150dd886c0d05df
++   entry .soundnessIpv4   점으로 구분된 십진수 텍스트에서 파싱하는 urticose의 `Ipv4`(urticose)
++       IPv4 주소가 아닌 텍스트에 대해 발생하는 `Tactic[IpAddress.Error]`가 필요합니다.
++   entry .soundnessIpv6   텍스트에서 파싱하는 urticose의 `Ipv6`(urticose)
++       IPv6 주소가 아닌 텍스트에 대해 발생하는 `Tactic[IpAddress.Error]`가 필요합니다.
+
+@ 0 6 0 04fdfe7503fdba361235695841b82881
++ entry .Text   모든 Soundness 라이브러리가 텍스트를 주고받는 순수한 불투명 문자열 타입
++     `Text`는 여기로 내보낸 불투명 타입 `anticipation.internal.Text`입니다. 런타임에는
++     `String`이지만 타입 수준에는 `String` 메서드가 없고, 순수하므로 캡처 검사기는 이 타입의
++     값을 아무것도 캡처하지 않는 것으로 취급합니다. 모든 Soundness API는 `String`이 아니라
++     `Text`를 받고 반환하며, 그 연산은 `java.lang.String`이 아니라 gossamer와 컬렉션
++     타입클래스에서 옵니다.
+
+% 2 1 0 0f0a3a67717d48231212856e506cbbd0
+
+% 3 1 0 135ea5c48974869f15c00c3b4fb32932
+
+% 0 1 0 0398c0c7b1eba5f10a3a72dae5de3020
+
+% 0 1 0 12f5c13b2b2abe310b6106d008b265f6
+
+% 0 1 0 1c447dedb946920b031793f23df0d284
+
+% 0 1 0 0256d2fefef324030fc1ab3418efd032
+
+% 1 1 0 1ee96d7a7aa9f6f3111d6744c61e3d49
+
+@ 0 6 0 0db7b24efa06d5ee0c3a23b0f023bd2f
++     `Text`가 기대되는 곳에서 `String`은 암묵적으로 변환되며(`Text.conversion`), `tt`와 `s`는
++     명시적으로 변환합니다. 컴패니언은 `Text`나 `String`과의 `+`, `Int`에 의한 `*`, `Zeroic`으로서의
++     빈 텍스트, 컬렉션 타입클래스들(`Traversable by Char`, `Reshapable`, `Inclusive`,
++     `Reversible`), 자기 자신 및 `String`과의 동등성, `case text: Text`가 `String`에 매칭되게
++     하는 `Typeable`, 그리고 매크로를 위한 `ToExpr`와 `FromExpr`를 제공합니다. 모두 암묵적
++     스코프에 있으며, 어느 것도 임포트가 필요 없습니다.
+
+@ 0 4 0 0664ee9a8b56f2e9034ea1e8eceb60ae
++     매크로 작성자는 다음을 알아 두어야 합니다. `Expr(text)`는 별칭이 투명한 `Text` 자체의
++     스코프 안에서 타입이 지정된 인용을 통해 리프트되므로, 스플라이스된 트리는
++     `String & caps.Pure`로 타입이 지정됩니다. 분리 검사로 컴파일되는 확장 위치에서는 이것이
++     `Text`로서 실패합니다. 대신 `String`을 리프트하고 변환하십시오: `'{${Expr(text.s)}.tt}`.
+
+@ 0 2 0 0eed214d96c22eaf1c03c2026fb97e5c
++ entry .tt   `String`을 `Text`로 변환함: `"…".tt`
++     명시적 변환이며, 런타임에는 아무 일도 하지 않습니다. 상수 텍스트에는 `t"…"` 리터럴을
++     선호하십시오.
+
+@ 0 2 0 1adc06d800326cea08b4392dc481efd8
++ entry .ss   Java와 표준 라이브러리 API를 위해 `Text`의 컬렉션을 `String`의 컬렉션으로 변환함
++     `texts.ss`는 모든 요소를 `Text.s`로 매핑하여 `Iterable[String]`으로 만듭니다.
+
+@ 0 4 0 124a4624fce80ef0132f3263667e695f
++ entry .subsumes   `Text`가 다른 텍스트를 부분 문자열로 포함하는지 여부
++     `text.subsumes(t"lo")`는 `String.indexOf`를 통한 부분 문자열 포함 검사로, 순회도 중간
++     컬렉션도 없습니다. 그래서 제네릭 컬렉션의 `subsumes`(여전히 `murmuration.subsumes`로
++     임포트할 수 있음)와 별개의 확장 메서드입니다.
+
+% 2 1 0 141ceabb148df9b40c039096271d90ca
+
+% 3 1 0 0129f931e5ff653b04dc379f5caa8233
+
+% 0 1 0 18a43e30661feb3017aa8e23ac1273b3
+
+% 1 1 0 0373a15968c383c9088f92e134aadf9b
+
+@ 0 1 0 0032befe19c2e37e1900238a06d0d050
++ entry .Textualizable   값을 `Text`로 변환하는 타입클래스, 텍스트로 나타낼 수 있는 무엇이든 받는 API를 위함
+
+% 1 1 0 043d238e2000d2e013b106ecaacabdec
+
+@ 0 7 0 1e8306642fb4871a1c41d357f9abc36f
++       `value is Textualizable`은 확장 메서드 `#textual`을 제공하므로, API는 표준적인 텍스트
++       형태를 가진 어떤 값이든 그 값을 정의하는 라이브러리에 의존하지 않고 받아들일 수
++       있습니다. 사람을 위해 렌더링하는 `Showable`과 달리, `Textualizable` 값은 다른 모습을 한
++       텍스트 *그 자체*입니다.
++   entry #convert   `Text`로 나타낸 값
++   entry #textual   `Text`로 나타낸 값: `value.textual`
++   entry #contramap   다른 타입을 먼저 이 타입으로 매핑하여 얻는, 그 타입의 인스턴스
+
+@ 0 7 0 0323b7bbfb58ea7b005798a9aa0731cb
++ entry .Durable   스레드 경계를 넘어 보유될 수 있는 공유 케이퍼빌리티의 분류자
++     모니터, 실행 중인 프로세스, 연결, 채널, 로거, 로그 싱크를 위한 캡처 검사 분류자
++     (`caps.SharedCapability`)입니다. 작업의 본문은 다른 스레드에서 실행되고 워커가 보유하므로
++     `->{caps.any.only[Durable]}`로 타입이 지정됩니다. 본문은 `Durable` 케이퍼빌리티를 캡처할
++     수 있지만, 예컨대 `Tactic`은 캡처할 수 없습니다. 전술은 설치한 쪽의 스택에 반환 지점을
++     쥐고 있는 `caps.Control` 케이퍼빌리티이기 때문입니다. 작업은 자신의 전술을 통해서만
++     오류를 발생시킵니다.
+
+@ 0 3 0 03156880bbf2ac3b15ed78ace3c3ebad
++     라이브러리는 `Durable`을 확장하여 자신의 수명이 긴 케이퍼빌리티를 선언합니다. 앰비언트로
++     쓰일 케이퍼빌리티는 다형 메서드가 아니라 *값*(또는 객체)인 given으로 제공하는데, 값은
++     모든 수준에서 보이는 정적 케이퍼빌리티이기 때문입니다.
+
+@ 0 4 0 11789a2a231ea63f0786c61fa7a772ab
++ entry .Bidi   위치 기반 연산의 읽기 방향: 시작부터 또는 끝부터
++     시작에 고정되는 `Ltr`과 끝에 고정되는 `Rtl`을 케이스로 갖는 열거형입니다. 컬렉션과
++     텍스트에 대한 제네릭 위치 기반 연산(`keep`, `skip`, `snip`)의 어휘이므로, 둘이 하나의
++     타입을 공유합니다.
+
+% 2 1 0 06fc493f0bdc76ea1eddd3190479c487
+
+% 3 1 0 0f5ec7563bf6145c09b6ff104b735d46
+
+% 0 1 0 1779fb2cede8b54610df664515ca31de
+
+% 1 1 0 14610b35b88dfdaa0f7512fb4d266ca6
+
+@ 0 2 0 1db8bdebdb5a0fcb0c0e6fabb81c0914
++     방향이 선택적인 곳에서는 어디서나 `Ltr`이 기본값입니다. 우산 패키지은 gossamer를 통해
++     `Bidi`를 내보냅니다.
+
+@ 0 1 0 16dad94a9a5fc5b30aa28a047be96d33
++ entry .internal   불투명 `Text` 타입과 그 컴패니언 인스턴스들이 사는 곳
+
+% 1 1 0 0fb3e7ee60ed28cb1d961a52115cafbd
+
+% 2 1 0 1716059f8af3c52c10b9f8ea257baddf
+
+@ 0 3 0 09f2aae9999f4800064b07aa37c02ea0
++       직접 쓰기 위한 것이 아닙니다. `Text`는 여기서 `anticipation` 패키지로 내보내지며, 그곳의
++       페이지에 전체 설명이 있습니다.
++   entry .Text   불투명 문자열 타입, `anticipation.Text` 참고
+
+% 1 1 0 142732ea1b2c2d0819a16267ab8078b0
+
+@ 0 24 0 083c4b5105c76bac1a73af1ac1c41914
++         불투명 타입 `Text <: Matchable & caps.Pure`이며, 런타임에는 `String`입니다. 컴패니언은
++         이 타입을 일급 텍스트 타입으로 만드는 인스턴스들을 담습니다.
++     entry .apply   `String`, 문자 배열, 또는 ASCII 바이트 배열로 `Text`를 만듦
++         바이트는 US-ASCII로 디코딩됩니다. 다른 문자 집합이라면 디코더를 쓰십시오.
++     entry .s   `String`으로 나타낸 `Text`: `text.s`
++     entry .zeroic   `Text`의 영으로서의 빈 텍스트
++     entry .concatenable   `text+text`, 두 `Text`를 이어 붙임
++     entry .addableString   `text+string`, `Text`에 `String`을 덧붙임
++     entry .multiplicable   `text*n`, `Text`를 `n`번 반복함, 음수 횟수는 빈 텍스트를 줌
++     entry .fromString   `@main` 메서드가 명령줄에서 `Text` 매개변수를 받게 함
++     entry .traversable   `Text`를 그 `Char`들로 순회함
++     entry .reshapable   `Char`들의 순회로부터 `Text`를 다시 만듦
++     entry .inclusive   `Text`가 `Char`를 포함하는지 여부
++     entry .convertible   `Char`들의 어떤 순회든 `Text`로 모음
++     entry .reversible   서로게이트 쌍을 유지하며 `Text`를 뒤집음
++     entry .fromExpr   매크로의 `Expr`에서 상수 `Text`를 읽음
++     entry .toExpr   `Text`를 매크로의 `Expr`로 리프트함
++         리프트된 트리는 `String & caps.Pure`로 타입이 지정됩니다. 확장 위치에서 분리 검사를
++         한다면 대신 `String`을 리프트하고 `.tt`로 변환하십시오.
++     entry .conversion   `Text`가 기대되는 곳 어디서나 `String`을 `Text`로 변환함
++     entry .canEqual   엄격한 동등성 아래에서 두 `Text` 사이의 `==`를 허용함
++     entry .canEqual2   엄격한 동등성 아래에서 `String`과 `Text` 사이의 `==`를 허용함
++     entry .canEqual3   엄격한 동등성 아래에서 `Text`와 `String` 사이의 `==`를 허용함
++     entry .typeable   패턴 `case text: Text`가 어떤 `String`에든 매칭되게 함
+
+@ 0 1 0 19db0f33f2e09cf1018d2afb4ee12161
++ entry .Data   불변 바이트: 아무것도 캡처하지 않는 `Array[Byte]`
+
+% 1 1 0 105b71ac0cef0b09052a5db43ca1f3f1
+
+@ 0 3 0 177f3ce278bc171106dc5aa01019b550
++       `Data`는 타입 별칭 `Array[Byte]^{}`로, 모든 Soundness 라이브러리가 읽고, 쓰고,
++       해시하고, 인코딩하는 바이트 시퀀스입니다. `apply`, `.build`, `.fill`로 만들며, 길이가
++       리터럴인 블록은 `Sized[n]`으로 브랜드됩니다.
+
+% 2 1 0 0614d411c79f78d50b54646fdde7d411
+
+% 3 1 0 1b46925a6483b5d20fe8e36b9f22cf0e
+
+% 0 1 0 184579c1345eb1d21562dd93e24c7468
+
+% 0 1 0 0d8a6283a3ddb5ea12d8b2b79894eb4b
+
+% 1 1 0 0c9c501f229f7272194776b2490c26d9
+
+% 0 1 0 0938c754f8aebe5607a202ce9f4b4013
+
+% 0 1 0 069830e97d8178940251f4d7b9343765
+
+@ 0 7 0 15be6c84800e5e530b8a67b5c1f9c0b4
++   entry .apply   주어진 바이트로 만든 `Data`
++   entry .build   주어진 길이의 `Data`, 새 배열에 쓰는 함수로 채움
++       `Data.build(n)(array => …)`는 `n`바이트 배열을 할당하여 채우도록 함수에 넘기고, 동결된
++       상태로 반환합니다. 길이가 리터럴이면 결과는 `Data & Sized[n]`으로 브랜드되며, 리터럴이
++       아니면 평범한 `Data`입니다.
++   entry .fill   주어진 길이의 `Data`, 각 바이트를 그 인덱스로부터 계산함
++       길이가 리터럴이면 결과는 `Data & Sized[n]`으로 브랜드됩니다.
+
+@ 0 1 0 03846a35eb724d790f8addc5b31e3f5e
++ entry .Encodable   값을 이름 붙은 형식으로 인코딩하는 타입클래스, `value.in[Format]`
+
+% 1 1 0 1f57697eb056a0fb1a0c27be8642dc96
+
+@ 0 5 0 04f8b1fdff6d5e1215d7d0a2669eb31f
++       `value is Encodable in Form`은 `value`를 `Form`으로 인코딩할 수 있다는 뜻입니다. 그 형식은
++       `Text`, `Data`, `Json`, `Xml`, 바이너리 프로토콜, 또는 코덱 라이브러리가 정의하는 어떤
++       캐리어 타입이든 될 수 있습니다. 인코딩은 값 수준의 연산인 `value.in[Json]`(`in`)이며,
++       인스턴스가 손에 있으면 `#encode`입니다. 코덱 라이브러리들은 흔히 파생된 인스턴스를
++       자신의 형식의 컴패니언에 제공합니다.
+
+% 2 1 0 123b66935d0ca1b8090c7b1367505606
+
+% 3 1 0 13071c3652515a880fe14c726b6a9821
+
+% 0 1 0 1b69ba22b3ef24d8002e5c0b8b4ee701
+
+% 1 1 0 09e96ebdba44754e1f111b188b8236dd
+
+@ 0 3 0 08aa08f0992f6bf711d9e535ef26c9cd
++       컴패니언은 기본 타입들을 `Text`(그 `toString`)로, `Data`를 그 자체로, `Long`을 빅
++       엔디언 8바이트로 제공합니다. `Encodable`은 추적되는 타입클래스입니다. 오류를 발생시키는
++       코덱에서 파생된 인스턴스는 그 `Tactic`을 보유합니다.
+
+% 0 1 0 1a41471517edeba8076e51f27970b0b7
+
+% 0 1 0 05e218128c0911e81bad02c341a39cf2
+
+@ 0 16 0 10bdf086c4016a0a13c347f16f147df2
++   entry .bytes   `Data`는 `Data`로 그 자체로 인코딩됨
++   entry .sizedBytes   `Data & Sized[n]`은 `Data`로 그 자체로 인코딩됨
++   entry .longData   `Long`은 `Data`로 빅 엔디언 8바이트로 인코딩됨
++   entry .int   `Int`는 `Text`로 십진 형태로 인코딩됨
++   entry .double   `Double`은 `Text`로 `toString`에 의해 인코딩됨
++   entry .byte   `Byte`는 `Text`로 십진 형태로 인코딩됨
++   entry .short   `Short`는 `Text`로 십진 형태로 인코딩됨
++   entry .long   `Long`은 `Text`로 십진 형태로 인코딩됨
++   entry .float   `Float`는 `Text`로 `toString`에 의해 인코딩됨
++   entry .text   `Text`는 `Text`로 그 자체로 인코딩됨
++   entry .char   `Char`는 `Text`로 한 글자짜리 텍스트로 인코딩됨
++   entry .string   `String`은 `Text`로 같은 텍스트로 인코딩됨
++   entry #encoded   값을 형식으로 인코딩함
++   entry #encode   값을 형식으로 인코딩함: `value.encode`
++   entry #contramap   다른 타입을 먼저 이 타입으로 매핑하여 얻는, 그 타입의 인스턴스
++       결과는 이 인스턴스와 함수를 캡처합니다.
+
+@ 0 4 0 01d94a76d71e28b400bf76c793d82c7f
++ entry .in   값을 이름 붙은 형식으로 인코딩함: `value.in[Json]`
++     `value is Encodable in Format`의 값 수준 대응물입니다. 이것은 형식이 발견된 인스턴스에
++     암묵적으로 들어 있는 `.encode`와 `.json` 같은 형식별 약칭을 모두 대체하며, 호출 지점에서
++     대상 형식을 지칭합니다.
+
+% 2 1 0 095bee4cf0f17b9c001b214e51b2634e
+
+% 3 1 0 015e649de1970f8c0482d6bc09581937
+
+% 0 1 0 12590d28fb92f6310072091476973cfe
+
+% 0 1 0 08a23d9daefef1c217d895077fbb6665
+
+% 1 1 0 1d6f0256accd9bfe01fd504a18e6dbc9
+
+@ 0 2 0 0f3bb6a6417e24f819c26b679948136d
++ entry .bytestream   `Encodable in Data` 인스턴스를 통해 바이트로 나타낸 값
++     `value.bytestream`은 `value.in[Data]`입니다.
+
+@ 0 1 0 0aea6762b6b0451b0309326b98ba8cc9
++ entry .Schematic   값의 인코딩 스키마를 고른 스키마 표현으로 주는 타입클래스
+
+% 1 1 0 1d110dc39dbf9ce905052cbceb13c286
+
+@ 0 6 0 16a92286ee08477e0f81d21b2a416a61
++       `value is Schematic over JsonSchema`는 `#schema`, 즉 값의 인코딩 스키마를 `Transport`
++       표현(jacinta의 `JsonSchema`, stratiform의 `Tels.Type`)으로 제공합니다. `Encodable`의
++       형제이며, 값의 인코딩과 스키마가 같은 파생에서 나오도록 둘은 흔히
++       `Encodable & Schematic in Json over JsonSchema`로 함께 요구됩니다. 형식별 인스턴스는
++       해당 형식과 함께 있습니다.
+
+% 0 1 0 15e855c377376efa1f2c34650fb647cd
+
+@ 0 1 0 0dbebe862e5b54a4078910a48734356c
++   entry #schema   `Transport` 표현으로 나타낸 스키마
+
+@ 0 1 0 02f358f8d45a33c11361f74884a87e37
++ entry .Schema   텍스트를 타입이 지정된 형태로 파싱하는 스키마 타입을 위한 타입클래스
+
+% 1 1 0 092a8bf6e97218650561edb65fb2c90d
+
+@ 0 4 0 075f0cf93fd8acca00479bce9c939135
++       `Form`에 `Topic` 타입 멤버가 있는 스키마입니다. `#parse`는 문서를 텍스트로 읽어 스키마로
++       타입이 지정된 `Form of Topic`으로 만듭니다.
++   entry #Form   `Topic` 타입 멤버로 정제된, 파싱된 형태
++   entry #parse   텍스트의 지연 체인을 스키마의 타입이 지정된 형태로 파싱함
+
+@ 0 1 0 02789e3955d962ce133191f7eeea1e16
++ entry .Morphology   인코딩의 형식 중립적인 모양, 코덱이 스키마와 나란히 지님
+
+% 1 1 0 001692b7075bf6f01740e7d16e225f3d
+
+@ 0 5 0 09568a19c5afe47f0aac176a0eb4619a
++       코덱(jacinta의 `Json.Encodable`, stratiform의 TEL 코덱)은 자신이 인코딩하는 값들의
++       형태론을 지니므로, 코덱과 그로부터 파생된 스키마는 구성상 일관됩니다. 형태론은 그다음
++       하류에서 형식별 스키마인 `JsonSchema`나 `Tels.Type`으로 실체화됩니다. 형태론은 구조만
++       기록하며, 설명, 형식, 경계는 각 형식 자체의 스키마에 속합니다.
+
+@ 0 3 0 0a3ef6c778b3a204018667bc157e29e2
++       잎 케이스는 `Str`(문자열), `Whole`(정수), `Real`(분수), `Bool`, `Empty`(null 또는
++       unit), `Any`(제약 없음)이며, 복합 케이스들이 뒤따릅니다.
+
+% 2 1 0 0664accb4f857d8f06e4f06c8bef6ccf
+
+% 3 1 0 06cacd86c582ee15036c4b0c21c1ef5f
+
+% 0 1 0 09c917c1033e97f0103d7f304e9f3f49
+
+% 0 1 0 10709d087d209f771ff49d5a73859b87
+
+% 1 1 0 007a6b7d2a95bad21ccec916bfd383fd
+
+@ 0 14 0 0b864f1b3c3e366e177d711aee270e81
++   entry #optional   이 모양의 값이 없을 수 있는지 여부: `Opt`에서만 참
++       레코드의 어느 필드가 필수인지 계산하는 데 쓰입니다.
++   entry .Opt   한 모양의 선택적 값
++     entry #shape   값이 있을 때의 모양
++   entry .Arr   동종 시퀀스
++     entry #items   각 요소의 모양
++   entry .Dict   임의의 키에서 값으로의 맵
++     entry #key     키의 모양
++     entry #value   값의 모양
++   entry .Obj   이름 붙은 필드들과 그중 필수인 것들로 이루어진 레코드
++     entry #fields     필드들의 이름과 모양, 순서대로
++     entry #required   반드시 있어야 하는 필드들의 이름
++   entry .OneOf   모양들의 태그된 택일
++     entry #variants   각 변형의 모양
+
+@ 0 4 0 101073d9b3da272516cb95de45eacaf9
++ entry .Underlying   불투명 타입이 기본 타입으로 표현된다는 소거된 증거
++     `Underlying[Alias, Primitive]`는 불투명 타입의 컴패니언에 소거된 채로 선언되며(`Chroma`가
++     `Underlying[Chroma, Int]`를 선언하듯), 별칭의 값을 비용 없이 그 표현으로 보는
++     `underlying`을 허용합니다. 봉인되어 있으며 런타임 값이 없습니다.
+
+@ 0 3 0 1ce1797c145a7b350e268f84d4419ac0
++ entry .underlying   별칭이 허용하는 곳에서 불투명 값을 그 기본 표현으로 봄
++     `value.underlying[Int]`는 소거된 `Underlying[Alias, Int]`가 스코프에 있는 곳에서만
++     컴파일되며, 런타임 비용이 없는 캐스트입니다.
+
+@ 0 1 0 1459d6499791256018a8bfeed25da37d
++ entry .Log   네 수준 중 하나로 이벤트를 로깅하며, 이벤트가 속할 수 있는 범주들을 지칭함
+
+% 1 1 0 1dc990e6d908fa90151a11d87df18c7b
+
+@ 0 5 0 109415e072b8533103a19808fe62fa87
++       `Log.fine`, `Log.info`, `Log.warn`, `Log.fail`은 스코프에 있는 `Loggable` 인스턴스를
++       통해 값을 로깅하며, 이 인스턴스는 `Loggable.fanOut`이 암묵적 스코프에서 존재하는 모든
++       `LogSink`로부터 파생합니다. 인자는 이름에 의한 전달로 받고 수준을 먼저 검사하므로, 그
++       수준을 받아들이는 싱크가 없으면(싱크가 아예 없는 경우도 포함) 값은 결코 만들어지지
++       않습니다. 비활성화된 로그 문장은 비용이 없으며 가드가 필요 없습니다.
+
+% 2 1 0 07ee760d116811d712d1b6f83ab62279
+
+% 3 1 0 1569bab5e40924e317907ddfb0e79933
+
+% 0 1 0 0bd60a5b900f06e80b4328c7ae6f8e61
+
+% 0 1 0 1930c8d5d8359b041e49b420f15808f5
+
+% 0 1 0 18fd51e70409e7670ff0f4ca4f02fbb6
+
+% 1 1 0 16793a94998ca12200e1ce8347f3a91e
+
+@ 0 2 0 04e61fef80951a98036db93dce1fd816
++       라이브러리는 `logs`로 메서드가 자신의 이벤트 타입을 로깅한다고 선언합니다. `Long logs
++       Backup.Event`처럼 씁니다.
+
+@ 0 7 0 07e53f4b99ffb7ed1c98c7a36140a503
++       이 객체는 이벤트의 성격을 설명하는, 늘어날 수 있는 **범주** 어휘도 담습니다. 이벤트
++       타입이나 그 열거형 케이스 하나는 마커 트레이트(`Log.Network`, `Log.Filesystem`, …) 하나
++       이상을 섞어 넣으며, `Log.Category` 값들의 집합으로 구성된 싱크(eucalyptus의
++       `Logger(…, categories = Set(Log.Network))` 같은)는 런타임 타입이 그중 하나를 섞어 넣은
++       이벤트만 기록합니다. 각 트레이트는 같은 이름의 객체와 짝을 이루며, 그 객체는 트레이트의
++       런타임 클래스를 지닌 `Category` 값입니다. 이 필터는 라이브러리 경계를 넘나들므로, 모든
++       라이브러리의 네트워크 이벤트를 한 번에 선택할 수 있습니다.
+
+% 2 1 0 1dfe74bcd13224b80923e8a9ad75b66b
+
+% 3 1 0 04b0ddaa4d602a650b9a0778c6858772
+
+% 0 1 0 04c2978d70f59de113c7c3b25a8338d7
+
+% 0 1 0 1c14f15b2fb0ea75096f0df32d491f7b
+
+% 0 1 0 0936ffe62a4c4b001d8f150cdb1035d2
+
+% 1 1 0 1b3c3204af62b497149d6172c670e36e
+
+% 1 1 0 16182c854be8173e1fd30ec842df2be4
+
+% 1 1 0 06dab534789db9061e3e3b25e9afeab9
+
+% 1 1 0 03a5293239afdebe0370c796c2883d2e
+
+@ 0 5 0 023d88c2f9d8312407712c050ec88b99
++   entry .fine   `Log.Level.Fine`으로 값을 로깅함: 빈도가 높은 세부 사항, 디버깅할 때 유용함
++   entry .info   `Log.Level.Info`로 값을 로깅함: 중요한 연산마다 한 줄
++   entry .warn   `Log.Level.Warn`으로 값을 로깅함: 복구 가능하거나, 예상치 못했지만 처리된 상황
++   entry .fail   `Log.Level.Fail`로 값을 로깅함: 복구할 수 없이 실패한 연산
++   entry .Category   로그 이벤트의 범주, 그 마커 트레이트의 런타임 클래스를 지님
+
+% 1 1 0 197fa6e21cc0807f16e4238827146702
+
+@ 0 27 0 0afaa1eac3ac1fc518c2566a8f018818
++         각 범주는 같은 이름의 마커 트레이트와 짝을 이루는 객체입니다. 호출 지점은 이벤트의
++         일반적인 타입만 알기 때문에, 싱크는 `#reference`로 런타임에 이벤트를 범주와 대조합니다.
++     entry #reference   범주의 마커 트레이트의 런타임 클래스
++   entry .Memory   메모리 사용과 할당에 관한 이벤트, 마커 트레이트와 그 `Category`
++   entry .Cpu   프로세서 사용에 관한 이벤트, 마커 트레이트와 그 `Category`
++   entry .Threading   스레드, 작업과 그 스케줄링에 관한 이벤트, 마커 트레이트와 그 `Category`
++   entry .Process   운영체제 프로세스에 관한 이벤트, 마커 트레이트와 그 `Category`
++   entry .Filesystem   파일과 디렉터리에 관한 이벤트, 마커 트레이트와 그 `Category`
++   entry .Disk   저장 장치와 볼륨에 관한 이벤트, 마커 트레이트와 그 `Category`
++   entry .Network   네트워크 연결과 트래픽에 관한 이벤트, 마커 트레이트와 그 `Category`
++   entry .Database   데이터베이스 접근에 관한 이벤트, 마커 트레이트와 그 `Category`
++   entry .Cache   캐싱, 적중, 축출에 관한 이벤트, 마커 트레이트와 그 `Category`
++   entry .Serialization   인코딩과 디코딩에 관한 이벤트, 마커 트레이트와 그 `Category`
++   entry .Crypto   암호 연산에 관한 이벤트, 마커 트레이트와 그 `Category`
++   entry .Auth   인증과 인가에 관한 이벤트, 마커 트레이트와 그 `Category`
++   entry .Configuration   구성 읽기에 관한 이벤트, 마커 트레이트와 그 `Category`
++   entry .Dependency   의존성 해석에 관한 이벤트, 마커 트레이트와 그 `Category`
++   entry .Scheduler   예약된 작업과 주기적 작업에 관한 이벤트, 마커 트레이트와 그 `Category`
++   entry .Time   시계와 타이밍에 관한 이벤트, 마커 트레이트와 그 `Category`
++   entry .Ui   사용자 인터페이스에 관한 이벤트, 마커 트레이트와 그 `Category`
++   entry .Protocol   프로토콜 메시지와 핸드셰이크에 관한 이벤트, 마커 트레이트와 그 `Category`
++   entry .Compiler   컴파일에 관한 이벤트, 마커 트레이트와 그 `Category`
++   entry .Runtime   코드 로딩 같은 런타임 환경에 관한 이벤트, 마커 트레이트와 그 `Category`
++   entry .Gc   가비지 컬렉션에 관한 이벤트, 마커 트레이트와 그 `Category`
++   entry .Resource   번들된 리소스 읽기에 관한 이벤트, 마커 트레이트와 그 `Category`
++   entry .Security   보안과 관련된 상황에 관한 이벤트, 마커 트레이트와 그 `Category`
+
+@ 0 1 0 07e9bef55299903e12ebb24f09ad3352
++   entry .Level   로그 이벤트의 심각도: `Fine`, `Info`, `Warn` 또는 `Fail`
+
+% 1 1 0 19e73b29be78ca3f1d9fe1c2802ac33c
+
+@ 0 6 0 072c91625ca0830a0fe15b0edb4ee71c
++         가장 덜 심각한 것부터 가장 심각한 것 순서로 정렬된 열거형입니다. `Fine`은 빈도가 높은
++         세부 사항으로 보통 꺼져 있고, `Info`는 중요한 연산마다 한 줄이며, `Warn`은 복구
++         가능하거나 예상치 못했지만 처리된 상황이고, `Fail`은 복구할 수 없이 실패한 연산으로
++         발생하는 오류와 나란히 로깅됩니다. 싱크의 임계값(`LogSink#accepts`)은 고른 수준 아래의
++         모든 것을 버립니다. eucalyptus의 `Logger(Out, level = Log.Level.Warn)`이 그렇게 합니다.
++     entry .comparable   수준을 심각도에 따라 `Fine`부터 `Fail`까지 정렬함
+
+@ 0 1 0 092124a07ee3d223034d34473a0114a7
++ entry .Loggable   한 타입의 이벤트를 로깅하는 타입클래스, 스코프의 싱크들로부터 파생됨
+
+% 1 1 0 04f40bdddb01eb35004fd82c30547b43
+
+@ 0 7 0 080a740602fa58e9168eee03e41a62c6
++       `event is Loggable`은 `Log.info`와 그 형제들이 필요로 하는 것입니다. 직접 작성하는 일은
++       드뭅니다. 암묵적 스코프에 있는 `.fanOut`이 이벤트를 각 싱크의 캐리어 타입으로 한 번씩
++       전사하고(`Transcribable`) 스코프의 모든 `LogSink`로 팬아웃하여 인스턴스를 파생하므로,
++       스코프에 있는 여러 싱크가 각자 모든 이벤트를 받고 각자의 임계값을 적용합니다. 스코프에
++       싱크가 없으면 파생된 인스턴스는 아무것도 하지 않습니다. 명시적으로 임포트한 인스턴스는
++       파생된 인스턴스보다 우선합니다. eucalyptus의 `import logging.silentLogging`은 파일 안의
++       모든 로깅을 억제합니다.
+
+@ 0 3 0 002bc3abe93a0cc30fc1d8341f9c7c47
++       `Loggable`은 공유 케이퍼빌리티(`Durable`)입니다. 모든 작업이 동시에 여기에 쓰며, 팬아웃
++       대상인 싱크들을 캡처합니다. 그래서 `logs`는 자신의 증거를 캡처하는 증거로 만듭니다.
+
+% 1 1 0 04ef2a40688e2dbd1effb63cf18051d5
+
+% 0 1 0 0b8e7e103d78896a03550ddcb4561410
+
+% 1 1 0 1d0ef9b85bf7a41a03cde3f5592ceb06
+
+@ 0 8 0 00be14807644cadb1d08341868b632ab
++   entry .silent   아무것도 기록하지 않는 이벤트 타입의 로거, 순수한 값
++   entry .fanOut   이벤트의 `Transcribable`을 통해 스코프의 모든 `LogSink`로부터 로거를 파생함
++       로깅되는 각 이벤트에 대해, 어떤 싱크든 그 수준을 받아들이면 이름에 의한 이벤트를 한 번
++       평가하고, `Transcribable#skip`이 거부하지 않는 한 캐리어로 지연 전사하여, 임계값과
++       범주(`LogSink#admits`)가 그것을 받아들이는 모든 싱크에 제출합니다.
++   entry #log   이벤트를 수준과 타임스탬프와 함께 로깅함
++   entry #contramap   각 이벤트를 먼저 이 타입으로 매핑하여 얻는, 다른 타입의 로거
++       로거가 함수를 보유하므로, 함수는 `Durable` 케이퍼빌리티만 캡처할 수 있습니다.
+
+@ 0 1 0 189d3aeaff46ed0106ac680e83735d5a
++ entry .LogSink   캐리어 타입의 로그 이벤트가 향하는 곳, 예컨대 eucalyptus의 `Logger`
+
+% 1 1 0 07ac2229a58cd1df16691522022a4f48
+
+@ 0 4 0 08ce0375be15ea840659c26ee416f6d4
++       `LogSink[Event, Carrier]`는 `Carrier`(예컨대 `Message`)로 전사된 이벤트를 기록합니다.
++       `Loggable.fanOut`이 스코프에서 모으는 추상화이므로, 이 모듈에는 로깅 런타임이 필요
++       없습니다. eucalyptus의 `Logger`가 이를 구현합니다. 이벤트 타입에 대해 반공변이므로,
++       `LogSink[Any, Message]`는 모든 이벤트를 수집합니다.
+
+@ 0 2 0 0b65d4e0fb97f58a06c35afdad44a6d8
++       싱크는 `Durable` 케이퍼빌리티입니다. 모든 작업이 여기에 쓰므로 공유되고 동기화되며,
++       앰비언트로, 보통 임포트한 패키지 given으로 제공됩니다.
+
+% 1 1 0 05bbb80b43c4bfc90e6d1ee7f891567b
+
+@ 0 6 0 0163b268cc10e4ca1c0094d6bd8eea02
++   entry #accepts   싱크가 한 수준의 이벤트를 기록하는지 여부
++       이벤트를 평가하기 전에 확인하므로, 거부된 이벤트는 결코 만들어지지 않습니다.
++   entry #admits   싱크가 이 특정 이벤트를 기록하는지 여부, 재정의하지 않으면 참
++       전사된 것이 아니라 원래의 이벤트를 받으므로, `Log.Category`들로 필터링하는 싱크가
++       이벤트의 런타임 타입을 검사할 수 있습니다.
++   entry #submit   이미 전사된 이벤트를 수준과 타임스탬프와 함께 기록함
+
+@ 0 1 0 15f82ef9b5ceeae5141dd50b7cad93bc
++ entry .Transcribable   이벤트를 싱크의 캐리어 타입으로 전사하는 타입클래스
+
+% 1 1 0 14f098e9038084ac19a4d14926971593
+
+@ 0 3 0 0b89d80f946054aa0c87f665ad1c8eb3
++       `event is Transcribable to Carrier`는 이벤트를 `LogSink`가 기록하는 타입으로 변환하며,
++       한 라이브러리의 이벤트가 다른 라이브러리의 이벤트 안에 실려 가는 방법입니다. given에서는
++       `transcribes`가 더 자연스럽게 읽힙니다.
+
+% 2 1 0 1ecc3d7259b286dd074af1ba473f958a
+
+% 3 1 0 08d71d08c981067d19ffa3c01e08a911
+
+% 0 1 0 1bef97d983d63cc60c95deb13e56f493
+
+% 0 1 0 1a48be2a7f6a35cb0380e19fab8a207e
+
+% 0 1 0 0dbdcebf678d5abc18796044b6bc5740
+
+% 0 1 0 0093ad08a81d70551415bba751617868
+
+% 0 1 0 0acb785fc8cde11811db63080c640ff1
+
+% 1 1 0 09efc278eff6f47009bb1843b0767d0a
+
+@ 0 2 0 0506b43a13be23d9061800b29ef4c72f
++       메시지 타입은 어떤 `Communicable` 이벤트로부터든 전사될 수 있으므로, `m"…"` 메시지를
++       로깅하는 데에는 선언이 필요 없습니다.
+
+% 0 1 0 1665f21d4c6abddd1a38f8effef039f9
+
+@ 0 3 0 01a5414344989aff031dde4fa0a017a8
++   entry #record   이벤트를 캐리어 타입으로 전사함
++   entry #skip   이벤트를 전사하는 대신 버릴지 여부, 재정의하지 않으면 거짓
++   entry #contramap   각 이벤트를 먼저 이 타입으로 매핑하여 얻는, 다른 타입의 인스턴스
+
+@ 0 4 0 043e6bc252313ff413dfdf1fa59f701c
++ entry .logs   한 타입의 이벤트를 로깅하는 코드가 계산하는 결과의 타입: `Result logs Event`
++     `Long logs Backup.Event`는 캡처하는 `Backup.Event is Loggable`을 필요로 하는 컨텍스트
++     함수이므로, 호출자는 이벤트를 직접 선언하거나 스코프에 그에 대한 싱크를 두어야 합니다.
++     선언은 연쇄됩니다: `Unit logs Http.Event logs Exec.Event`.
+
+% 2 1 0 12f0f0846b4622961e9e4c359dbb69de
+
+% 3 1 0 1ead999fc729988406d1f91e57dddb34
+
+% 0 1 0 01b734d1942766d5033ce57ed0addc24
+
+% 0 1 0 0ab39b983443f6231214fdf5d770603e
+
+% 0 1 0 1cc6b98563e321e80d31a8bd7c53586b
+
+% 0 1 0 1d5e5abf2490d5890354b1ee431b3423
+
+% 1 1 0 1346bd782d75bfc600b898dbbe421832
+
+@ 0 3 0 112b2d5952ea7a28090691b91664d765
++ entry .transcribes   감싸는 방향으로 읽은 `Transcribable` 인스턴스의 타입
++     `Outer transcribes Inner`는 `Inner is Transcribable to Outer`입니다. 이것의 given이
++     있으면 `Outer` 이벤트를 받아들이는 곳에서 `Inner` 이벤트를 `Outer`로 감싸 로깅할 수
++     있습니다.
+
+@ 0 1 0 0dcc56428af0e4f71f367ef347caa380
++ entry .Printable   알려진 능력을 가진 터미널을 위해 값을 텍스트로 렌더링하는 타입클래스
+
+% 1 1 0 0c0596ab95cfb43b18196e9c7ff979d5
+
+@ 0 4 0 1286e32e7d6023ac1099ba259f867e8d
++       `value is Printable`은 `Termcap`이 주어지면 값을 `Text`로 렌더링하므로, 색이나 스타일을
++       지닐 수 있는 값(escapade의 `Teletype`, `Message`)은 ANSI를 지원하지 않는 터미널에서
++       평범한 텍스트로 격하됩니다. turbulence의 `Out.println`과 `Err.println`은 스코프에
++       `Termcap`이 있을 때 어떤 `Printable` 값이든 받습니다.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 0 1 0 0ff09fd85a6fbb540f3b2a2530c17d7e
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 05e58c57513ff4fb1664b4fb5914cddd
+
+% 2 1 0 0c181d92ecae05bd19ca7f9254fcbf23
+
+% 0 1 0 097beb2d551a40861eb78cf8410cfc61
+
+% 0 1 0 11130178611d4045061ce2bf7fde3d82
+
+% 1 1 0 10b46765b9ab41c4011b7198a102b9f3
+
+@ 0 2 0 09deafb0029cbbc6119e379b857e6f3b
++       컴패니언은 `Text`, `String`, `Char`를 그 자체로 출력할 수 있게 만들며, escapade는
++       자신의 스타일 텍스트에 대한 인스턴스를 제공합니다.
+
+% 1 1 0 10d6a477e28b05f7060ad4fbca7ff1e3
+
+@ 0 7 0 1ce67ee82aa6016615f997056228f62c
++   entry .text   `Text`는 어떤 터미널에서든 그 자체로 출력됨
++   entry .string   `String`은 같은 텍스트로 출력됨
++   entry .char   `Char`는 한 글자짜리 텍스트로 출력됨
++   entry #print   주어진 능력을 가진 터미널을 위해 값을 렌더링함
++   entry #contramap   `Termcap`을 컨텍스트에 두고 각 값을 먼저 매핑하여 얻는, 다른 타입의 인스턴스
++       함수는 `Termcap`의 컨텍스트 함수이므로, 매핑 자체가 터미널이 지원하는 것에 따라 달라질
++       수 있습니다.
+
+@ 0 1 0 0134cdaf89d3d21505b4dd901dc9adab
++ entry .Termcap   터미널의 능력: ANSI 지원, 색 깊이, 크기
+
+% 1 1 0 1bc09f23c755fe680f44b8fff0dd981b
+
+@ 0 6 0 1468d884ec9894fe1326dd69240196ff
++       스코프에 있는 `Termcap`은 `Printable`에 렌더링 방법을 알려 줍니다. ANSI 이스케이프를
++       이해하는지, 몇 가지 색을 쓸 수 있는지, 그리고 터미널의 너비와 높이인데, 너비와 높이는
++       기본적으로 제한이 없어서(`Int.MaxValue`) 아무것도 줄 바꿈되지 않습니다. 고정된 것은
++       `termcapDefinitions`에서 이름으로 임포트합니다. ambience의
++       `termcaps.environmentTermcap`은 환경에서 터미널의 능력을 읽으며, 데몬의 호출은
++       클라이언트의 능력을 지닙니다.
+
+% 0 1 0 17200be02b9e761f13aaea5e1b969e5d
+
+% 0 1 0 1a6e6b9ab8284f7404fee3fb995d1df5
+
+@ 0 4 0 0196afec4c1c3e1516e3e0b5ca355ea9
++   entry #ansi    터미널이 ANSI 이스케이프 시퀀스를 이해하는지 여부
++   entry #color   터미널이 보여 줄 수 있는 색의 수
++   entry #width   열 단위의 터미널 너비, 알려지지 않으면 제한 없음
++   entry #height   행 단위의 터미널 높이, 알려지지 않으면 제한 없음
+
+@ 0 1 0 0d1b3ff7a42178d10836232c75eb5f32
++ entry .ColorDepth   터미널이 표시할 수 있는 색의 수, 없음부터 24비트 트루 컬러까지
+
+% 1 1 0 12c18da1d1fe9e7500f815c6ec13464f
+
+@ 0 3 0 01547346f1faf82c109dc2c24eb682da
++       가장 능력이 낮은 것부터 높은 것 순서의 열거형입니다. `NoColor`, 기본 ANSI 팔레트인
++       `Indexed8`과 `Indexed16`, 색 큐브가 있는 88색과 256색 팔레트인 `Cube4`와 `Cube6`,
++       그리고 24비트 색인 `TrueColor`가 있습니다.
+
+% 2 1 0 12df9d23e571fa3d1cf046844aca01b3
+
+% 3 1 0 0a169dab4ab5424404c74bf4a418e1fe
+
+% 0 1 0 168e706517284d621638c1daf770ccd4
+
+% 1 1 0 1672c4952fe5911f0294c33305a3ebf6
+
+@ 0 3 0 0f1d489d63281a4d01bbc9b4094c2311
++   entry .apply   `tput colors`가 보고하는 터미널의 색 수에 해당하는 색 깊이
++       8은 `Indexed8`, 15나 16은 `Indexed16`, 52, 64, 88은 `Cube4`, 256은 `Cube6`, 65536이나
++       16777216은 `TrueColor`, 그 밖의 값은 `NoColor`입니다.
+
+@ 0 1 0 044b7607d41ffd85142539108aa62fac
++ entry .termcapDefinitions   고정된 터미널 능력들, 각각 이름으로 임포트하는 given
+
+% 1 1 0 1610a311f8e9e92b173dc5be31072e4a
+
+@ 0 3 0 1317d5032be7645b125abf3bc0ec20dc
++       출력이 어디에 렌더링되는지 아는 프로그램, 또는 출력이 실행 중인 터미널에 좌우되어서는
++       안 되는 테스트나 문서를 위한 것입니다. `import termcapDefinitions.*`는 given을 임포트하지
++       않으므로, 각각은 이름으로 임포트하는 given입니다.
+
+% 2 1 0 15bd2b27e8edd80612079a5564441ef9
+
+% 3 1 0 1ebab7d5fedc6ec403b3426b1e244195
+
+% 2 1 0 0c565b85b2512ff8183fc9d24d189161
+
+% 1 1 0 13f6d1697358f72c0acea5010937235f
+
+@ 0 1 0 0315b74d7c3d057412827aa0c018288a
++       어느 것도 너비나 높이를 보고하지 않으므로, 텍스트는 결코 줄 바꿈되지 않습니다.
+
+% 1 1 0 0e98ccdf19ba68950ab5ae37a7f00e0a
+
+@ 0 3 0 026d0d2563eb26450b8d65ab5695c8f5
++   entry .basicTermcap   ANSI 지원도 색도 없는 터미널: 평범한 텍스트
++   entry .xterm256Termcap   256색 팔레트를 가진 ANSI 터미널
++   entry .xtermTrueColorTermcap   24비트 트루 컬러를 가진 ANSI 터미널
+
+@ 0 1 0 03885e3c5e3ab5740b4842249fda9a9a
++ entry .Chromatic   어떤 표현의 색이든 패킹된 24비트 RGB `Chroma`로 환원하는 타입클래스
+
+% 1 1 0 05d684ce7664315414888b8511c51516
+
+@ 0 3 0 0739f70e09184205067d4513814161b9
++       `color is Chromatic`은 그리거나 스타일을 입히는 API가 어떤 라이브러리의 색이든 받아들이게
++       합니다. cataclysm의 CSS, savagery의 SVG, escapade의 터미널 스타일링은 각각
++       `Chromatic` 값을 받으며, iridescence의 색 공간과 픽셀이 인스턴스를 제공합니다.
+
+% 2 1 0 0b651ce05e605f761b7cda53ef30df71
+
+% 3 1 0 114c36314cf59c811a9523ad73f94282
+
+% 0 1 0 0c3d9837ec3236620afd381b46d54a98
+
+% 0 1 0 06f3c2b2603e1ebf00c9d9202b396ca4
+
+% 1 1 0 153aa33622b7a49b1ff2f592a9ee7c79
+
+% 1 1 0 08e1dc0d3329074f105710aac8249d75
+
+@ 0 6 0 1b7e97080f5a6051063703d1eb0ce738
++   entry #convert   `Chroma`로 나타낸 색
++   entry #chroma   `Chroma`로 나타낸 색: `color.chroma`
++   entry #red     색의 빨강 성분, 0부터 255까지
++   entry #green   색의 초록 성분, 0부터 255까지
++   entry #blue    색의 파랑 성분, 0부터 255까지
++   entry #contramap   다른 타입을 먼저 이 타입의 색으로 매핑하여 얻는, 그 타입의 인스턴스
+
+@ 0 4 0 1390d81e50f0302e0183bb14e3e3565e
++ entry .Chroma   `Int`에 패킹된 24비트 RGB 색, `Chromatic`의 공통 화폐
++     `Chroma`는 여기로 내보낸 불투명 타입 `anticipation.internal2.Chroma`입니다. 하위 24비트에
++     빨강, 초록, 파랑을 각각 8비트씩, 최상위부터 담는 `Int`입니다. 모든 `Chromatic`
++     인스턴스가 변환하는 대상 타입이며, 그 자체도 `Chromatic`입니다.
+
+% 2 1 0 13e67704a7afa5c215f1fc3947643769
+
+% 3 1 0 1f9bdc50207072160c17fe7c6a87342b
+
+% 0 1 0 1b23ab95bcf0d2b91d7e3e9a02e375bd
+
+% 0 1 0 0b4328b7a03ab8540b9d72320dc9acdd
+
+% 0 1 0 10f6e01c1d0e507202af9fc68989096b
+
+% 1 1 0 11721bf18c2ae3c803d0914466c4be06
+
+@ 0 2 0 0cb305b353392bdb0313cde4af195ead
++     `red`, `green`, `blue` 확장 메서드는 성분을 마스킹하므로, `Int`의 상위 8비트는 결코 색의
++     일부가 되지 않습니다. `underlying`은 패킹된 `Int`를 줍니다.
+
+@ 0 1 0 0bf17c1bf9f3b2191592bb995a8aae59
++ entry .internal2   불투명 `Chroma` 타입이 사는 곳
+
+% 1 1 0 032cb83370563ea416a1d3ff656db7d4
+
+% 2 1 0 0341b94ec22f22c11d02c3419a235720
+
+@ 0 3 0 02f355686443aec50f3bb766d34ffd08
++       직접 쓰기 위한 것이 아닙니다. `Chroma`는 여기서 `anticipation` 패키지로 내보내지며,
++       그곳의 페이지에 전체 설명이 있습니다.
++   entry .Chroma   패킹된 24비트 RGB 색, `anticipation.Chroma` 참고
+
+% 1 1 0 0062faec9b64f0f80955eef41109d7dd
+
+@ 0 9 0 03dd23278ac88a33011cf6100385aad2
++         불투명 타입 `Chroma <: Matchable`이며, 런타임에는 `Int`입니다.
++     entry .apply   패킹된 `Int`, 또는 빨강, 초록, 파랑 성분으로 만든 `Chroma`
++         각 성분은 8비트로 마스킹됩니다.
++     entry .chromatic   `Chroma`는 그 자체로 `Chromatic`임
++     entry .underlying   `Chroma`가 `Int`로 표현된다는 소거된 증거
++   entry .underlying   `Chroma`의 패킹된 `Int`
++   entry .red     `Chroma`의 빨강 성분, 0부터 255까지
++   entry .green   `Chroma`의 초록 성분, 0부터 255까지
++   entry .blue    `Chroma`의 파랑 성분, 0부터 255까지
+
+@ 0 1 0 044a562b054a60f5047ef5b7687bd9e3
++ entry .Channel   `Red[10]` 같은 패킹된 픽셀 레이아웃의 팬텀 채널, 레이아웃에 대한 매치 타입을 지님
+
+% 1 1 0 031a5fe5320889890b2aece8cccbfa15
+
+@ 0 6 0 014fb8fbdc93c7521967739b4c339cfd
++       채널은 비트 깊이를 가진 색 성분으로, 결코 인스턴스화되지 않습니다. `Red[10]`은 10비트의
++       빨강입니다. 픽셀 **레이아웃**은 `(Red[10], Green[12], Blue[10])`처럼 최상위부터 놓인
++       채널들의 튜플이며, iridescence의 픽셀 타입들은 레이아웃으로 매개변수화됩니다. 각 채널
++       계열은 리터럴 레이블(`"red"`, `"cyan"`, …)을 지니며, 컴패니언의 매치 타입들은 이
++       레이블로 레이아웃 안에서 채널을 찾습니다. 계층은 열려 있으므로, 라이브러리는 자신만의
++       레이블을 가진 채널을 추가할 수 있습니다.
+
+% 2 1 0 11abc28b5fa05d62052a403071098ff6
+
+% 3 1 0 00f38fb75f8776ef0f7845184bf55150
+
+% 0 1 0 1abc5330569aef8e0a216ea9f43813b0
+
+% 0 1 0 0314f65fa035323b1b4c8c1ca4aff796
+
+% 0 1 0 0b0716dd0b6dcf4b094d1b022e3b2c16
+
+% 1 1 0 0459d03d9bbd20f912476751c60e569a
+
+@ 0 3 0 0b89adb1ed3b07de146c032892c34eac
++       `Channel`은 `soundness` 우산 패키지로 내보내지지 않는데, 거기서는 이 이름이 WebSocket
++       채널에 속하기 때문입니다. `anticipation.Channel`로 접근하십시오. 채널 계열 `Red`,
++       `Green`, `Blue`와 나머지는 내보내집니다.
+
+% 0 1 0 0417d93f766121a303341663266a570b
+
+@ 0 10 0 0fb0be04b4f8c9ec15405b2efd63fe65
++   entry .Label   채널의 리터럴 레이블: `Label[Red[8]]`은 `"red"`
++   entry .Bits   채널의 비트 깊이: `Bits[Red[8]]`은 `8`
++   entry .TotalBits   레이아웃의 전체 비트 폭
++   entry .Has   레이아웃에 어떤 레이블의 채널이 있는지 여부, 리터럴 `Boolean`으로
++   entry .Shift   레이아웃 안에서 레이블 붙은 채널의 비트 오프셋
++       그 아래에 패킹된 채널들의 전체 폭입니다. 채널이 없는 레이아웃에서는 환원되지 않으며,
++       이로써 `.red`나 `.cyan` 같은 접근자를 그 채널이 있는 레이아웃으로 정적으로 제한합니다.
++   entry .Depth   레이아웃 안에서 레이블 붙은 채널의 비트 깊이
++   entry .Storage   레이아웃의 픽셀 하나를 담는 가장 좁은 기본 타입: `Byte`, `Short`, `Int` 또는 `Long`
+
+@ 0 9 0 0480a9c6e7f256971eb06068bb8ef028
++   entry .Red   주어진 비트 깊이의 빨강 픽셀 채널, 레이블 `"red"`
++   entry .Green   주어진 비트 깊이의 초록 픽셀 채널, 레이블 `"green"`
++   entry .Blue   주어진 비트 깊이의 파랑 픽셀 채널, 레이블 `"blue"`
++   entry .Alpha   주어진 비트 깊이의 불투명도 픽셀 채널, 레이블 `"alpha"`
++   entry .Cyan   CMYK 레이아웃을 위한 청록 픽셀 채널, 레이블 `"cyan"`
++   entry .Magenta   CMYK 레이아웃을 위한 자홍 픽셀 채널, 레이블 `"magenta"`
++   entry .Yellow   CMYK 레이아웃을 위한 노랑 픽셀 채널, 레이블 `"yellow"`
++   entry .Key   검정(CMYK의 K) 픽셀 채널, 레이블 `"key"`
++   entry .Grey   단색 레이아웃을 위한 회색 강도 픽셀 채널, 레이블 `"grey"`
+
+@ 0 1 0 0bd1d187bcc33f2d1b663e1d72cce8ac
++ entry .Graphical   어떤 이미지든 `Chroma` 픽셀의 격자로 읽는 타입클래스
+
+% 1 1 0 0758882cce30e3591ea019784041b487
+
+@ 0 3 0 143f7fbad767d09902cd40985c6156c6
++       `image is Graphical`은 이미지의 크기와 픽셀을 패킹된 RGB로 노출하므로, 소비자는 어떤
++       라이브러리 타입의 이미지든 그릴 수 있습니다. escapade는 어떤 `Graphical` 값이든 터미널에
++       렌더링하며, hallucination의 `Raster`가 인스턴스를 제공합니다.
+
+% 1 1 0 05fcfc458ae1a80508065449e3c31da9
+
+@ 0 3 0 15e2ff80ded87a871347fe9ce7058c3a
++   entry #width    픽셀 단위의 이미지 너비
++   entry #height   픽셀 단위의 이미지 높이
++   entry #pixel    한 열과 행에 있는 픽셀의 색
+
+@ 0 1 0 0c45f6ca5b7023310f770e9b4fa26aa9
++ entry .Focusable   문서에서 요소의 위치를 브라우저 드라이버의 방식으로 찾는 타입클래스
+
+% 1 1 0 09ac9b39a09065bc01a1d1edd9283996
+
+@ 0 6 0 0f08f2c73bf2ad4f1800e6d583bee8ba
++       `value is Focusable`은 WebDriver 위치 탐색 전략(`#strategy`: `css selector`, `xpath`,
++       `link text`, `tag name`)을 지칭하고 값을 그 전략으로 렌더링하므로(`#focus`),
++       tarantula의 `element`와 `\`는 셀렉터, XPath, HTML 태그, 평범한 링크 텍스트를 그것들을
++       정의하는 라이브러리에 의존하지 않고 받아들입니다. 그 라이브러리들(cataclysm, xylophone,
++       honeycomb, nomenclature)은 자신의 컴패니언에 인스턴스를 제공하며, 여기의 컴패니언은
++       `Text`를 링크 텍스트로 포커스하게 합니다.
+
+% 2 1 0 068232841995a874102eef8d24ee9559
+
+% 3 1 0 011a6ce3dad953341ce463fc9bd395b5
+
+% 0 1 0 1ddab138e2cb3140073e1b1c059f36af
+
+% 0 1 0 1853c678d7166431185ef35eaf226c7b
+
+% 1 1 0 08604fc0ed6e208b195120c09f5275e6
+
+@ 0 5 0 17370b5d74bd4e4f0ee225ce2d38dd23
++       순수 타입클래스입니다. 렌더링 함수는 아무것도 캡처해서는 안 됩니다.
++   entry .apply   전략 이름과 순수한 렌더링 함수로 만든 `Focusable`
++   entry .text   `Text`는 링크 텍스트로 포커스함: 링크가 정확히 그 텍스트인 요소
++   entry #strategy   `css selector`나 `xpath` 같은 WebDriver 위치 탐색 전략
++   entry #focus   위치 탐색 전략의 문법으로 렌더링한 값

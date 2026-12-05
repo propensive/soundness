@@ -1,0 +1,438 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 173a69bcaca401270896697d1732abc0
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 05f655824adb1808171ecd12095a7139
++ info   인터닝된 값과 타입 있는 관계를 담는 인메모리 저장소로, 스키마가 데이터베이스의 타입임
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 5 0 0e7e557ecd0be4780632fc5b5aea3ccf
++     _Anamnesis_는 프로그램의 작업 데이터를 위한 인메모리 데이터베이스입니다. 값은 한 번만
++     저장되고 타입 있는 참조로 식별되며, 데이터베이스가 지원하는 관계는 `A -< B` 쌍("`A`는
++     `B`들을 가질 수 있음")의 튜플로 그 타입에 선언됩니다. 그래서 스키마가 잇지 않는 두 값을
++     관계 짓는 것은 조용한 손상이 아니라 컴파일 오류입니다.
+
+% 2 1 0 09b99983a9c3867c108c6ddebbdbb2c8
+
+% 3 1 0 1607aaca2f9284e90f94f5deda09d4b5
+
+% 4 1 0 07c25a43934a5b74020e7fe5267531a2
+
+% 0 1 0 08d3ce257fc5476103a66cb0f2f4dd63
+
+% 1 1 0 1137c88ab018ad6113f529f4c649a1f0
+
+% 2 1 0 122f051aed08cb7814427c5c5e326c34
+
+% 0 1 0 1ac433ac6e8b61120355a636411e30f0
+
+% 2 1 0 0e9955499e6efe2a07838eee4d598bde
+
+% 3 1 0 0645dbdbfe12e6d20ebca4a10cfc68db
+
+% 1 1 0 00bffd138a88850d16195d8d8c9e284a
+
+% 0 1 0 171ebf761203b6521edc24b79cb72efa
+
+% 0 1 0 104cb34c5c8134781263ae42ccebf4bf
+
+% 1 1 0 04fee055964afdc402ec4a94f573bab1
+
+@ 0 7 0 07be55869e3d6769173cc8696fbbb121
++     `Database`는 보통 given입니다. 확장 메서드 `store`, `reference`, `assign`, `unassign`,
++     `lookup`이 컨텍스트에서 그것을 찾기 때문입니다. 저장된 값의 참조는 `Ref of Box in db.type`
++     입니다. 값과 데이터베이스 둘 다로 타입이 정해지므로, 다른 타입에 대한 참조와 혼동될 수
++     없고 다른 데이터베이스에 대해 쓸 수도 없으며, 적용 `box()`로 역참조됩니다. 저장은
++     *인터닝*입니다. 같은 값을 두 번 저장하면 같은 참조가 나오므로, 데이터베이스 안의
++     정체성은 값에 따르며, `reference()`는 이미 저장된 값의 참조를 찾고, 저장되지 않았으면
++     `Database.Error`를 발생시킵니다.
+
+@ 0 2 0 1035cbc752cd13f21d8805de59fc8212
++     질의는 `lookup`이 반환하는 참조들에 대한 평범한 Scala 술어이므로, 프로그램의 나머지와
++     마찬가지로 컴파일러가 검사합니다.
+
+@ 0 4 0 1553ba01cbc3b0081862abb1af140122
++     이 라이브러리에는 모든 플랫폼용으로 컴파일되는 소스 집합 `anamnesis.core` 하나가
++     있습니다. `Database`, 관계 연산자 `-<`와 `>-`, `Entity`, `Listable`, `Referenceable`,
++     `enumerate`, 그리고 다섯 확장 메서드는 `soundness` 우산 패키지로 익스포트되며, `Ref`와
++     `Reference`는 `anamnesis.internal`에서 `anamnesis` 패키지로 익스포트됩니다.
+
+% 0 1 0 0f99f8aa80857e0812cce17c5d96784f
+
+% 0 1 0 1681f54abda60b9800c415dbccbe362b
+
+% 0 1 0 18adccb27099ba8c0a1e30beb30347b7
+
+% 0 1 0 009d87d3cdc993d416734d1d9257db1c
+
+% 0 1 0 067041910b3e1456054eba2e23747ac6
+
+% 0 1 0 16d8a0e57ec465d61441770e338898b6
+
+@ 0 1 0 1c376424694dc3c10664414c1bbf3120
++ entry .Database   인터닝된 값과 그 사이의 타입 있는 관계를 담는 인메모리 저장소
+
+% 1 1 0 048c6513a17c719a0ff347a0356c59e7
+
+@ 0 4 0 0fb01ead06e84d820cb132add84bb9c3
++       `Database of relations`는 값들과, `relations` 튜플의 각 `A -< B`에 대해 `A`에서 `B`로
++       가는 일대다 관계를 담습니다. 튜플은 데이터베이스의 `#Topic`이며, 관계를 맺는 모든
++       연산은 자신의 관계가 그 안에 있다는 증거(`#Has`)를 요구하므로, 스키마는 코드가
++       컴파일될 때 검사됩니다.
+
+% 0 1 0 18315661a642cc4713beb70855b927f5
+
+% 0 1 0 03e156f9b4684ee71e065e8ff9f301d3
+
+% 0 1 0 12a618ab3fc8ab800817fdfca2fcb19c
+
+% 0 1 0 0fb4d460c19256c40dd82bf9fae114ef
+
+% 0 1 0 1c801a52c0ae2ac31925c76c3ddc5ab4
+
+% 0 1 0 15bf7531acc310d61cb113e85f09729e
+
+% 0 1 0 184e590cf19c2d65094f9238a250a7d3
+
+% 0 1 0 1209c6996f34498f0c295bbb48ac02a1
+
+% 0 1 0 0142642a3bf77309017e015aa3a66193
+
+% 0 1 0 0294f1838225497b01999d100672835a
+
+% 0 1 0 04a03d5b03dc482901050f08508ef078
+
+% 0 1 0 18233de54dc657b118d1cd7c26747087
+
+@ 0 4 0 1a601935f459683c101f3a1d188911c9
++       데이터베이스의 메서드는 `in this.type`으로 타입이 정해진 참조를 받으므로, 데이터베이스를
++       given으로 두고 패키지의 확장 메서드(`store`, `reference`, `assign`, `unassign`,
++       `lookup`)를 통해 호출하는 것이 가장 쉽습니다. 참조는 그것을 할당한 데이터베이스에서만
++       의미가 있습니다.
+
+@ 0 3 0 13908924f3e656f30b822f643543833f
++       `#store`는 뮤텍스로 보호되므로 동시 저장도 일관되게 인터닝됩니다. 관계를 맺는
++       메서드들은 그렇지 않으므로, 여러 스레드에서 관계를 바꾸는 데이터베이스에는 자체 동기화가
++       필요합니다.
+
+% 0 1 0 04165fec4bcc6ffe0e4ae1f53680cd2b
+
+% 0 1 0 0d68e2ad632421f60cf305e4695eb7c5
+
+% 0 1 0 0c8b0839625871121e3810db82109d69
+
+@ 0 8 0 1c5f7b410c73c72e169d5e800cb0ed00
++   entry .Relation   데이터베이스 스키마의 요소로서의 관계 하나의 타입, `left -< right`
++       결코 인스턴스화되지 않는 봉인된 표시 트레이트입니다. `left -< right`와 `right >- left`는
++       둘 다 `Database.Relation[left, right]`를 나타내며, 데이터베이스의 `#Topic`은 이것들의
++       튜플입니다.
++   entry .apply   기대 타입이 선언하는 관계들로 이루어진 새 빈 데이터베이스
++       `Database()`는 transparent이며, 자신에게 지정된 타입에서 관계들을 가져옵니다.
++       `given db: Database of (Cabinet -< Shelf, Shelf -< Box) = Database()`. 튜플의 각
++       요소마다 관계 테이블을 하나씩 할당합니다.
++   entry .Error   저장되지 않은 값에 대해 참조를 요청했을 때 발생함
+
+% 1 1 0 15b4f5570eefab950d56a60d64d8350e
+
+@ 0 3 0 07508e9d770db2670374ad2d952b78f3
++         오류 `↯/s.26.1`: _the database operation failed because the value has not been stored in the
++         database_. 값이 `store`에 전달된 적이 없을 때 `Database#ref`와 `reference` 확장이
++         발생시킵니다. 스코프 안에 `Tactic[Database.Error]`가 필요합니다.
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 0 1 0 0a9c20ea134f3fa702331949e4fc1ca4
+
+% 0 1 0 03a17dc00326ee161d26751b9ac78943
+
+% 0 1 0 02e33c38d413e5d30009c585eb0ea1e2
+
+% 0 1 0 16a5a288d7f65593181b2583b5ae8f43
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 1 0 07771e3e230a81e60cdc4e9aaf06b01d
++     entry .Reason   데이터베이스 연산이 실패한 이유
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 39 0 1fcc943bd76e63b016e3cb9d877b05e2
++           케이스가 `UnknownReference`(번호 1) 하나뿐인 열거형입니다. 값이 데이터베이스에
++           저장되지 않았다는 뜻입니다.
++       entry #number   사유의 번호, 오류 코드의 두 번째 부분
++     entry .communicable   `Database.Error.Reason`을 메시지로 서술함
++     entry #reason   연산이 실패한 이유, `Database.Error.Reason`으로
++   entry #Topic   데이터베이스의 관계들, `Database.Relation`의 튜플로
++       데이터베이스를 만들 때의 타입으로 정해집니다. `Database of (A -< B, B -< C)`에서 이것은
++       `(A -< B, B -< C)`입니다.
++   entry #AllRelations   데이터베이스 관계들의 합집합, `Tuple.Union[Topic]`
++   entry #Has   관계가 데이터베이스 스키마 안에 있다는 증거: `relation <:< AllRelations`
++       `assign`, `unassign`, `lookup`이 요구하는 컨텍스트 증거 `db.Has[left -< right]`입니다.
++       그것을 찾을 수 없으면 관계가 스키마에 없는 것이며, 호출은 컴파일되지 않습니다.
++   entry #allocate   아직 어떤 값에도 붙지 않은, 주어진 타입의 새 참조
++       데이터베이스의 카운터를 증가시키고 다음 참조를 `Ref of ref in this.type` 타입으로
++       반환합니다. `#store`가 이것을 씁니다. 직접 할당한 참조에는 역참조할 값이 없습니다.
++   entry #dereference   참조가 가리키는 값
++       `ref()`도 같으며, 데이터베이스를 given으로 두고 `Ref` 확장을 통해 호출합니다. 할당만
++       하고 저장하지 않은 참조는 내부 맵의 예외로 실패합니다.
++   entry #store   값을 인터닝하고 그 참조를 반환함: 새 참조, 또는 이미 가진 참조
++       같은 값은 참조 하나를 공유하므로, 값을 두 번 저장해도 해가 없으며 정체성은 값에
++       따릅니다. `store()` 확장은 스코프 안의 데이터베이스로 이것을 호출합니다.
++   entry #ref   이미 저장된 값의 참조, 저장되지 않았으면 `Database.Error`를 발생시킴
++       `Tactic[Database.Error]`가 필요합니다. `reference()` 확장은 스코프 안의 데이터베이스로
++       이것을 호출합니다. 다른 곳에서 도착한 값을 다시 저장하는 대신, 데이터베이스가 이미 가진
++       것과 대응시키는 방법이 이것입니다.
++   entry #assign   스키마의 관계 중 하나로 두 참조를 관계 지음
++       `db.assign(left, right)`는 `right`를 `left -< right`로 `left`에 관계된 `right`들의
++       집합에 더하며, 데이터베이스의 `#Topic`은 그 관계를 포함해야 합니다. 보통은 `assign`
++       확장으로 씁니다.
++   entry #unassign   두 참조 사이의 관계를 제거함
++       `#assign`의 역입니다. `right`를 `left`에 관계된 집합에서 제거하며, 관계의 역색인도
++       그것을 잊습니다. 맺은 적이 없는 관계를 제거하면 데이터베이스는 그대로입니다.
++   entry #lookup   한 관계로 어떤 참조에 관계된 모든 참조, `Set`으로
++       `db.lookup[Shelf, Box](shelf)`는 `shelf`에 할당된 모든 `Box`이며, 하나도 없는 참조는
++       빈 집합을 줍니다. `lookup` 확장은 참조에서 왼쪽 타입을 추론합니다.
+
+@ 0 4 0 072e3d466b7e12311938181983a8f8fa
++ entry .-<   스키마의 관계: `left -< right`는 `left`가 `right`들을 가질 수 있다는 뜻
++     `Database.Relation[left, right]`의 중위 별칭입니다. 데이터베이스의 타입은 이것들의
++     튜플입니다. `Database of (Cabinet -< Shelf, Shelf -< Box)`는 캐비닛이 선반을, 선반이
++     상자를 가질 수 있게 하고 그 밖에는 아무것도 허용하지 않으므로, 거기서
++     `box.assign(shelf)`는 컴파일되지 않습니다.
+
+% 2 1 0 0cfd8fc04749264a1eeb467a69f37026
+
+% 3 1 0 019d4bc23ec8d22c0f3c87475779de79
+
+% 2 1 0 0616ed6dec18e2fb07f7da6ff924c53f
+
+% 3 1 0 180e473c12b11e7a044b9a10d33ec344
+
+% 0 1 0 1deec4d78c5bb6531a3ee79162967a81
+
+% 1 1 0 13fdd3de8676e0ff1a132036d8ab1c43
+
+@ 0 4 0 1e4bc7b82e07730b16dcd4a49c899e93
++ entry .>-   오른쪽에서 왼쪽으로 쓴 관계: `left >- right`는 `right`가 `left`들을 가질 수 있다는 뜻
++     `-<`의 거울상인 `Database.Relation[right, left]`의 중위 별칭으로, 소유되는 쪽에서
++     읽는 편이 더 자연스러운 스키마를 위한 것입니다. `Text >- Box`는 `Box -< Text`와 같은
++     관계이므로, 상자는 텍스트 레이블을 가질 수 있습니다.
+
+@ 0 3 0 02c18be752e2e80015b51a1801a66409
++ entry .store   스코프 안의 데이터베이스에 값을 인터닝하고 타입 있는 참조를 반환함
++     아무 값에나 쓰는 인라인 확장으로, `Database` given이 필요합니다. `Ref of value in
++     db.type`을 반환하며, 이미 저장된 같은 값은 이미 가진 참조를 줍니다.
+
+% 2 1 0 0e7add17634712f207d5d32b35bde0ad
+
+% 3 1 0 05662256fe2771371e4a8501174d54c4
+
+% 5 1 0 08b485897506959b1a053810d5be445a
+
+% 6 1 0 026f6e03382c764b168ae9d1b21297ea
+
+% 0 1 0 12f8dffd07c17d0c020913da1172bb30
+
+% 0 1 0 15213a992e7a61280c067b7a79b29091
+
+% 1 1 0 0d9439649055b6611c104a9bac428984
+
+@ 0 5 0 15a5cce95dcc483315338650bab7ead2
++ entry .reference   스코프 안의 데이터베이스에 이미 저장된 값의 참조
++     아무 값에나 쓰는 인라인 확장으로, `Database` given과 `Tactic[Database.Error]`가
++     필요하며, 값이 저장된 적이 없으면 그 오류(`Database.Error.Reason.UnknownReference`)가
++     발생합니다. `store()`가 새 값을 인터닝하는 경우에도 `reference()`는 이미 있는 참조를
++     찾기만 합니다.
+
+% 2 1 0 01bb89eac71e79df004afddf7a669735
+
+% 3 1 0 0f287361d495727e062a48e7c6ce1356
+
+% 4 1 0 142294f509e503221e30ac595770601a
+
+% 2 1 0 035f7f611be6037203624c1e00f0bae8
+
+% 3 1 0 1f6d960cf6bb1b0d031cfb9d3eb3c219
+
+% 0 1 0 1b627ba2857c734a1b432b1c5660a1d1
+
+% 0 1 0 0b944b3b6c38db5805054079f125ab52
+
+% 1 1 0 0a6b01f7e496dcd508d3c4ab318517b9
+
+@ 0 4 0 1fe59f18b9fd70dd0e3f7a81cf4246ff
++ entry .assign   데이터베이스의 타입이 선언하는 관계로 한 참조를 다른 참조에 관계 지음
++     `Ref of left in db.type`에 쓰는 인라인 확장으로, `Database` given과
++     `db.Has[left -< right]`가 필요합니다. `shelf.assign(box)`는 `Shelf -< Box`가 스키마에
++     있을 때에만 컴파일됩니다. 같은 쌍을 두 번 할당해도 관계는 하나만 남습니다.
+
+% 2 1 0 19a8ed2f071b86310d6925b9cfca2713
+
+% 3 1 0 19e0944276bae0460a3689961e14f053
+
+% 4 1 0 03e36d9928190e0305fe0b7c24861b33
+
+% 6 1 0 003b14b26707323600849586e7323f36
+
+% 7 1 0 057c11bdd843e3100c9039b14cbc4090
+
+% 8 1 0 06efd536ef2cd7231ce209afb0b7668c
+
+% 10 1 0 0eebe84a1e64e439123f6085328f83cd
+
+% 3 1 0 0fbc3020753cf01e17344b5e6a12a351
+
+% 1 1 0 199be1fb2f7877c509453f9b165ff7fc
+
+% 0 1 0 18d73f31d9b32cbf1faa698e025f4853
+
+% 1 1 0 0572836c0dd703681f102ee9313ef51f
+
+@ 0 4 0 09c3f30f4ffe0f82106638291cf37ce8
++ entry .unassign   한 참조와 다른 참조 사이의 관계를 제거함
++     `Ref of left in db.type`에 쓰는 인라인 확장으로, `Database` given과
++     `db.Has[left -< right]`가 필요하며, `assign`의 역입니다. `left`에 관계된 다른 참조들은
++     영향을 받지 않습니다.
+
+@ 0 5 0 024aec2f206bc8fd165d35de25235287
++ entry .lookup   한 관계로 어떤 참조에 관계된 참조들, `Set`으로
++     `Ref of left in db.type`에 쓰는 인라인 확장으로, `Database` given과
++     `db.Has[left -< right]`가 필요합니다. `shelf.lookup[Box]`는 선반에 할당된 모든
++     상자입니다. 각 결과는 적용으로 역참조되는 `Ref`이므로, 질의는 값들에 대한 술어입니다.
+
+% 2 1 0 12f26b1b00286ebc14da93154cd1345b
+
+% 3 1 0 15c35a03564697850d2ebc1d3743e0e5
+
+% 4 1 0 17ec84de9eac1046184ed9d7f4bb931b
+
+% 6 1 0 19cfa6fe2fb2e8a1174d4168dce036eb
+
+% 7 1 0 0e1b26bf1eb32944075837f3b2fe5f29
+
+% 8 1 0 1655c77c0e7ad0d80ef925be48787c5c
+
+% 10 1 0 14b42fc38411f8571681e3412fed3d55
+
+% 0 1 0 0b7553f64845c6a90dedabf579d6b9cf
+
+% 0 1 0 0c8f70da1fbd577e154e08e8108aad15
+
+% 1 1 0 1935248c46a06ae01fb9bf48feb6bde1
+
+@ 0 3 0 08ae45b3ea358b541863fd5515c0740c
++ entry .enumerate   엔터티 타입에 대한 모든 참조, 그 `Listable` 인스턴스가 나열하는 대로
++     `enumerate[entity]`는 `entity`가 `Listable` 인스턴스를 가진 `Entity`이어야 하며, 그
++     인스턴스의 `list`에 모든 것을 받아들이는 술어를 준 것입니다.
+
+@ 0 6 0 0167e303a610bd4a023c028612780a6b
++ entry .Ref   값과 그것을 담은 데이터베이스로 타입이 정해지는, 저장된 값에 대한 참조
++     불투명 타입 `anamnesis.internal.Ref`를 여기로 익스포트한 것입니다. `store`에서 얻은
++     참조의 타입은 `Ref of value in db.type`입니다. `of`는 값의 타입을, `in`은 그
++     데이터베이스를 지정하므로, `Box`에 대한 참조는 `Shelf`에 대한 참조를 원하는 곳에 넘길
++     수 없고, 다른 데이터베이스에 대해 역참조할 수도 없습니다. 그 밑은 `Int`이므로, 참조는
++     담아 두고, 비교하고, 키로 쓰는 비용이 쌉니다.
+
+@ 0 1 0 0a3e51848863cb9f1cd0fe20f2961851
++     참조는 데이터베이스를 given으로 두고 적용 `ref()`로 역참조합니다.
+
+% 2 1 0 175f41e74ec2e3ce05ae361b2ffa1d22
+
+% 3 1 0 051ae75a80f0cbbf0be99178231729bd
+
+% 5 1 0 119f3f8fb7c439541a94dced7a37e37f
+
+% 6 1 0 18f6b85c742315600e3cd11eac4cd23d
+
+% 1 1 0 05a5323c7d1c942b01bbb756c8ca6f65
+
+% 0 1 0 151c27d960aee7bd1172f36c601ffbdd
+
+% 1 1 0 0b6eb352b66b16d806a29e0920ec71ed
+
+@ 0 5 0 0900c26b7405854708f2e9d9d85d9511
++ entry .Reference   엔터티의 키로 나타낸 `Entity`에 대한 참조
++     불투명 타입 `anamnesis.internal.Reference`를 여기로 익스포트한 것입니다. `Ref`는
++     데이터베이스가 할당하지만, `Reference[entity]`는 엔터티 자신의 키(그 `Operand`)이며
++     가리키는 대상으로 타입이 정해집니다. `Referenceable`인 엔터티 타입은 키를 다시 엔터티로
++     해석하며, 참조는 키 자신의 코덱을 통해 텍스트로 인코딩되고 디코딩됩니다.
+
+@ 0 1 0 06b5e193955fa984091cb98d0c96d4fe
++ entry .Entity   자신만의 키를 가져 `Reference`로 참조할 수 있는 값
+
+% 1 1 0 19379d2e5ed3fbc411dd691becf68273
+
+@ 0 3 0 1815476f353a16b60e629bc3ea0e3f76
++       `Entity`는 `Operable`입니다. 그 `Operand` 타입 멤버는 키의 타입이고, `#ref`는 키
++       자체입니다. 컴패니언의 `Referenceable` 인스턴스는 키로 엔터티를 찾고, `Listable`
++       인스턴스는 엔터티들을 열거하며, `enumerate`가 이것을 씁니다.
+
+% 0 1 0 1c752d312f285b38156e84d6cb6e6a6c
+
+% 0 1 0 129423d3027747140717c0641bbf7764
+
+@ 0 2 0 1bbd08cc560fe3950906d48100f4c9e7
++   entry #ref         `Operand` 타입으로 된 엔터티의 키
++   entry #reference   키로 나타낸 이 엔터티에 대한 `Reference`
+
+@ 0 1 0 1f85b61f7e7d8c370f97b55be52c4b46
++ entry .Listable   어떤 타입의 모든 엔터티에 대한 참조를 나열하는 타입클래스
+
+% 1 1 0 1bfa0daa6d372129057201fec38cd8d2
+
+@ 0 4 0 048e3d2290ee41d010ccfdee3e52d290
++       `Entity` 타입에 대한 인스턴스는 술어가 받아들이는 엔터티들에 대한 참조를 열거하며,
++       `enumerate[entity]`는 그것들을 모두 나열합니다.
++   entry #Self   인스턴스가 나열하는 엔터티 타입
++   entry #list   술어가 받아들이는 엔터티들에 대한 참조
+
+@ 0 1 0 11a5367e6991faba09594574125d681e
++ entry .Referenceable   키로부터 엔터티를 해석하는 타입클래스
+
+% 1 1 0 097d13223d7b7dcc0064a72d21eb3374
+
+@ 0 5 0 0895a58b71ee360d1eaadb5ae857c4d3
++       `Operand`가 키 타입인 `Entity` 타입에 대한 인스턴스는 키가 지정하는 엔터티를 찾습니다.
++       `Reference[entity]`에 `()`를 적용하면 이 인스턴스를 통해 해석됩니다. 또한 키 타입
++       자신의 코덱을 통해 `Reference`에 텍스트 코덱을 줍니다.
++   entry #Self     `Operand`가 인스턴스의 키 타입인 엔터티 타입
++   entry #lookup   키가 지정하는 엔터티
+
+@ 0 1 0 1fc32e6eaf8e1075068bfa2e8bef11ed
++ entry .internal   불투명 타입 `Ref`와 `Reference`, 그리고 그 컴패니언과 확장
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 5 0 10e1f80c287accfe0a6d2f159cb029bb
++       직접 쓰기 위한 것이 아닙니다. 이 객체는 `Ref`와 `Reference`의 불투명 정의를 담고
++       있으며, 그것들은 `anamnesis` 패키지로 익스포트되어 거기서 문서화됩니다.
++   entry .Dereferenceable   `Ref`의 상한: `Form`이 자신이 속한 데이터베이스인 값
++     entry #Form   참조가 속한 데이터베이스 타입
++   entry .Ref   저장된 값에 대한 참조; `anamnesis.Ref` 참고
+
+% 1 1 0 1d189c18d3455e8c0a40928fb23d6dd2
+
+@ 0 3 0 0592f3b4a19be56510ca86acca1c3956
++         밑에 `Int`가 있는 불투명 타입 `Ref <: Dereferenceable`입니다.
++     entry .apply   `Database#allocate`처럼 데이터베이스에 새 참조를 할당함
++   entry .Reference   키로 나타낸 엔터티에 대한 참조; `anamnesis.Reference` 참고
+
+% 1 1 0 02b1e566ada5e72f14435e1a6e237a81
+
+@ 0 9 0 0fe03cfee3eaf2af14861d448538c21c
++         밑에 키가 있는 불투명 타입 `Reference[+entity <: Entity]`입니다.
++     entry .apply        키로 나타낸 엔터티에 대한 참조
++     entry .encodable    `Referenceable` 엔터티에 대해, 참조를 키의 텍스트로 인코딩함
++     entry .decodable    `Referenceable` 엔터티에 대해, 키의 텍스트에서 참조를 디코딩함
++   entry .expose   `Reference`가 담은 키, 그 `Referenceable` 인스턴스의 `Operand`로
++   entry .apply   `Ref`를 그 데이터베이스에 대해 역참조하거나, `Reference`를 그 엔터티로 해석함
++       이름을 공유하는 두 확장입니다. `Ref of value in database`에 쓰는 `ref()`는
++       데이터베이스를 given으로 두고 값을 주며, `Reference[entity]`에 쓰는 `reference()`는 그
++       `Referenceable` 인스턴스를 통해 엔터티를 찾습니다.

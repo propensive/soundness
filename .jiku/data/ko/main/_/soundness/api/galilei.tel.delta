@@ -1,0 +1,141 @@
+jiku 2 language
+
+@ 0 9 0 07e4b58da6f5683e0592ce7a1835de24
++     **스코프.** `path.open[File](Read & Write)`는 블록 동안에만 존재하는 `Handle`과 함께
++     블록을 실행하고, `path.open[Directory](…)`는 경로가 새 플레인 위에 있는
++     `Directory.Handle`과 함께 실행하므로, `..`는 컴파일되지 않고 핸들에서 파생된 어떤
++     것도 빠져나가지 않습니다. `Mode`는 핸들의 타입에 `Grant`로 실려 있으므로, 읽기 전용
++     핸들로 쓰면 컴파일 오류입니다. `Exclusive`와 `Shared`는 추가로 OS 권고 잠금을 걸고
++     프로세스 내부의 `AccessRegister`에 등록됩니다. `create[File]()`와
++     `create[Directory]()`는 아직 존재하지 않는 것을 위한 짝입니다. `Scratch`와
++     `Scratch.File`은 항목이 새로 만들어지고 스코프가 어떻게 끝나든 끝날 때 제거되는
++     형식입니다. `Ram`(JVM)은 파일을 메모리 매핑하고, `Slice`는 그 파일의 한 바이트
++     범위를 창으로 보여 줍니다.
+
+@ 0 5 0 087378f65f71dcf60bc643f07343da8b
++     단일 경로를 넘어서: `Cas`는 디렉터리 아래에 블롭을 두는 내용 주소 저장소입니다.
++     `Searchpaths.Stems`는 XDG 검색 경로 플레인(`Xdg.Data`, `Xdg.Config`)을 `discover`,
++     `locations`, `listing`, `destination`으로 실제 디렉터리에 해석합니다. `Umask`와 `Fdtable`은
++     데몬이 클라이언트를 대신해 제공하는 컨텍스트 값입니다(생성이 따르는 마스크, 그리고
++     `/dev/fd/N` 경로를 열 때 거치는 디스크립터 테이블).
+
+@ 0 3 0 05bf334d50fa8d1a0dc7ddc29448f356
++       - `create[…]`: 필요한 것이 없습니다. `CreateFlag.Parents`와 `CreateFlag.Replace`가
++         호출 지점에서 의도를 밝히며, `create`를 호출하는 곳의 스코프에 `CreateParents`
++         정책이 있으면 그것도 따릅니다.
+
+@ 0 48 0 0d1ecf3d6a3fdfaf1868807515e5766c
++   entry .dereferenceSymlinks   마지막 구성 요소의 심볼릭 링크를 따라감: 링크가 가리키는 대상에 대해 동작함
++       관대한 `DereferenceSymlinks`입니다. `entry()`는 대상의 타입을 보고하고, `copyTo`는
++       대상의 내용을 복사하며, `descendants`와 `checksum`은 링크된 디렉터리를 거쳐 순회하고,
++       `hardLinks()`는 대상의 링크 수를 셉니다.
++   entry .preserveSymlinks   심볼릭 링크를 따라가지 않음: 링크 자체에 대해 동작함
++       엄격한 `DereferenceSymlinks`입니다. `entry()`는 `Symlink`를 보고하고, `copyTo`는
++       링크를 복사하며, 순회는 링크된 디렉터리 안으로 내려가지 않습니다. `filesize()`는
++       항상 이것을 쓰므로 링크의 크기는 링크 자체의 크기입니다.
++   entry .moveAtomically   `moveTo`는 원자적이어야 하며, 그럴 수 없는 곳에서는 `Unsupported`
++       백엔드에 원자적 이름 변경(JVM의 `ATOMIC_MOVE`)을 요청하는 `MoveAtomically`입니다.
++       읽는 쪽은 결코 절반만 이동한 항목을 보지 않습니다. 원자적일 수 없는 볼륨 간 이동은
++       복사로 대체하지 않고 `Unsupported`와 함께 `Io.Error`를 발생시킵니다.
++   entry .moveNonAtomically   `moveTo`는 복사한 뒤 삭제하는 것일 수 있음
++       비원자적 이동을 허용하는 `MoveAtomically`로, 볼륨 간 이동이 성공하는 대신 도중에
++       실패하면 원본과 일부만 쓰인 대상이 둘 다 남을 수 있습니다.
++   entry .copyAttributes   복사본이 원본의 속성(타임스탬프, 권한)을 함께 가져감
++       관대한 `CopyAttributes`입니다. 현재 이를 참조하는 연산은 없습니다. 이 정책은 백엔드가
++       이를 따르게 되었을 때 복사가 속성을 어떻게 다루는지 밝혀 두기 위해 존재합니다.
++   entry .discardAttributes   복사본은 내용만 가져가며, 복사본의 속성은 새것
++       엄격한 `CopyAttributes`입니다. 현재 상태는 `.copyAttributes`를 참조하십시오.
++   entry .deleteRecursively   디렉터리에 대한 `delete`와 `wipe`는 먼저 그 아래의 모든 것을 삭제함
++       관대한 `DeleteRecursively on <plane>`으로, `Explorable`과 백엔드가 있는 모든
++       플레인에 쓰입니다. 보호하는 연산 전에 자식을 깊이 우선으로 삭제하므로 `wipe()`는
++       트리 전체를 제거합니다. 디렉터리를 교체할 때 비울 수 있도록 `overwritePreexisting`이
++       필요로 하는 것이기도 합니다.
++   entry .deleteOnlyEmpty   `delete`와 `wipe`는 자식이 있는 디렉터리를 거부함
++       엄격한 `DeleteRecursively`입니다. 자식이 하나라도 있는 디렉터리는 아무것도 건드리기
++       전에 `Operation.Delete`와 `Reason.DirectoryNotEmpty`와 함께 `Io.Error`를
++       발생시킵니다. 한 번에 둘 이상의 항목을 절대 제거해서는 안 되는 프로그램이 이것을
++       임포트합니다.
++   entry .overwritePreexisting   이미 존재하는 대상은 먼저 제거됨
++       관대한 `OverwritePreexisting on <plane>`으로, (교체되는 디렉터리를 비우기 위해)
++       스코프에 `DeleteRecursively on <plane>`이 필요합니다. 그러면 `copyTo`, `moveTo`,
++       `hardLinkTo`, `symlinkTo`, `Device.create`는 `AlreadyExists`를 발생시킬 수 없습니다.
++   entry .failOnPreexisting   이미 존재하는 대상은 `Io.Error`
++       엄격한 `OverwritePreexisting`입니다. 연산은 아무것도 건드리지 않고 진행하며, 기존
++       항목과 충돌하면 백엔드가 `Reason.AlreadyExists`와 함께 `Io.Error`를 발생시키고,
++       호출자가 이를 처리해야 합니다.
++   entry .createParents   대상의 빠진 조상 디렉터리를 만듦
++       관대한 `CreateParents on <plane>`으로, 백엔드가 필요합니다. 연산 전에 대상의 없는
++       조상을 가장 가까운 것부터 위로 올라가며 하나씩 만듭니다. 디렉터리는 프로세스 자신의
++       마스크로 만들어집니다. `copyInto`, `moveInto`, `symlinkInto`는 대상 디렉터리를
++       지정하므로 이를 암묵적으로 씁니다. 이것이 스코프에 있으면 `create[…]`도 마치
++       `CreateFlag.Parents`가 주어진 것처럼 빠진 조상을 만듭니다.
++   entry .requireParents   부모가 없는 대상은 `Io.Error`
++       엄격한 `CreateParents`입니다. 아무것도 만들지 않으며, 빠진 부모에 대해 백엔드가
++       `Reason.Nonexistent`와 함께 `Io.Error`를 발생시킵니다.
+
+@ 0 8 0 01ce54825919b00a0d171acf21294f6c
++       `#apply`가 연산을 감싸는 플레인별 정책(`CreateParents on Linux`)입니다.
++       `filesystemOptions.createParents`는 빠진 조상을 하나씩 만들고,
++       `filesystemOptions.requireParents`는 백엔드가 `Nonexistent`를 발생시키도록 둡니다.
++       `copyTo`, `moveTo`, `hardLinkTo`, `symlinkTo`, `Device.create`에 필요합니다.
++       `create[…]` 연산에는 필요하지 않지만, 호출되는 곳의 스코프에 있으면 따릅니다.
++       `createParents` 아래에서는 `CreateFlag.Parents` 없이도 빠진 조상을 만듭니다.
++   entry #apply   빠진 조상을 만든 뒤에, 또는 만들지 않고 `path`에서 연산을 실행함
+
+@ 0 3 0 0a52b8ee30150a1d10cd9b4208fe0501
++       인스턴스는 `Platform.fileCreatable`, `directoryCreatable`,
++       `fifoCreatable`이 인스턴스화하므로 임포트가 필요 없습니다. 이 객체에 직접 접근하는
++       것은 `.wipe`를 위해서뿐입니다.
+
+@ 0 6 0 1d281b82ec4216041045f60aef4ac4d6
++   entry .wipe   `Creation.wipe(path)`: 항목과 그 아래의 모든 것을 재귀적으로 삭제함
++       실패한 생성 스코프와 `CreateFlag.Replace`가 수행하는 재귀 삭제로, 다른 스코프 있는
++       정리 작업이 공유할 수 있도록 공개되어 있습니다. `DeleteRecursively` 정책은 받지
++       않으며(재귀가 그 목적이므로) `Io.Error`를 발생시킵니다. 정책의 지배를 받는 경로
++       연산은 `wipe()`입니다.
++   entry .DirectoryCreatable   디렉터리를 만들거나, 새 플레인 핸들에 대한 스코프 안에서 디렉터리를 작성함
+
+@ 0 8 0 13276af35555abb513735c287fb8d8c8
++         `create[Directory]`를 위한 인스턴스입니다. 접근 권한은 `Read & Write`이고, 결과는
++         `Directory.Handle { type Under = filesystem }`입니다. 새로 생긴 디렉터리는 호출자가
++         고른 눈에 보이는 이름을 가지므로, `Scratch` 스코프와 달리 열린 다른 디렉터리처럼
++         `AccessRegister`에 참여하며, 충돌하는 열기는 `Busy`를 발생시킵니다. 블록을
++         빠져나가는 throwable은 전파되기 전에 디렉터리를 지웁니다.
++     entry #make   `Parents`와 `Replace`, `Umask`를 따르며 디렉터리를 만듦
++     entry #create   디렉터리를 만들고 그에 대한 핸들과 함께 블록을 실행하며, 실패하면 지움
++   entry .FileCreatable   빈 파일을 만들거나, 임시 형제 파일에 작성한 뒤 성공하면 제자리로 옮김
+
+@ 0 10 0 0beda9dacf006c4a1a82ce7d94e2a148
++         `create[File]`을 위한 인스턴스입니다. 스코프 있는 형태는 내용을 임시 형제
++         파일(대상 이름 앞에 `.`을 붙이고 `part` 접미사를 붙인 것)에 쓰고, 블록이 완료되면
++         대상 위로 원자적으로 옮깁니다. 생성은 원자적 교체가 공짜인 유일한 순간입니다. 아직
++         아무것도 그 경로를 잡고 있을 수 없기 때문입니다. 블록을 빠져나가는 throwable은
++         형제 파일을 삭제하므로, 대상은 결코 절반만 쓰인 채로 존재하지 않습니다.
++         `Replace`가 없으면 기존 대상은 아무것도 쓰기 전에 `AlreadyExists`입니다.
++     entry #make   `Parents`와 `Replace`, `Umask`를 따르며 빈 파일을 만듦
++     entry #create   블록의 쓰기를 형제 파일에 준비해 두고, 성공하면 대상 위로 옮김
++   entry .FifoCreatable   이름 있는 파이프를 만듦, 스코프 있는 형태는 거부됨
+
+@ 0 5 0 172c9a4b41d429071d06019e43ae212f
++         `create[Fifo]`를 위한 인스턴스입니다. `#make`만 무언가를 합니다. `#create`는
++         `Unsupported`와 함께 `Io.Error`를 발생시킵니다. FIFO의 어느 쪽 끝을 열든 상대가
++         나타날 때까지 블록되므로, 스코프 있는 핸들을 결코 안전하게 제공할 수 없기
++         때문입니다.
++     entry #make   `Parents`와 `Replace`, `Umask`를 따르며 FIFO를 만듦
++     entry #create   `Unsupported`와 함께 `Io.Error`를 발생시킴
+
+@ 0 6 0 0947a4380680bcb2185c7164604b18a2
++         이름 붙은 파일을 만들고, 그 크기로 확장하고, 스코프 동안 읽기-쓰기로 매핑하며,
++         스코프가 실패하면 삭제합니다. `CreateFlag.Parents`와 `CreateFlag.Replace`를
++         따릅니다. `Size`가 없거나, 양수가 아니거나, `Int.MaxValue`를 넘으면
++         `Unsupported`이고, `Replace` 없이 기존 파일이 있으면 `AlreadyExists`입니다.
++     entry #create   파일을 만들고 크기를 정하고 매핑한 뒤 `RamHandle`과 함께 블록을 실행함
++   entry .creatable   임의의 플랫폼 경로에 대한 `path.create[Ram](…)`, 백엔드와 `Tactic[Io.Error]`가 필요함
+
+@ 0 6 0 1daeb7852ad49c840410307abdc236f5
++ entry .socketCreatable   `path.create[Sock]()`: 블록의 스코프 동안 POSIX 경로에 Unix 도메인 소켓을 바인딩함
++     `galilei.jvm`에 있는 `Sock` 형식의 `Creatable` given으로, 백엔드와
++     `Tactic[Io.Error]`가 필요합니다. 블록은 바인딩된 `ServerSocketChannel`을 담은
++     `Sock`을 받으며, 이는 블록이 끝날 때 닫힙니다. `CreateFlag.Parents`와
++     `CreateFlag.Replace`를 따릅니다. 예외가 스코프를 빠져나가지 않았다면 소켓 파일은 그
++     뒤에도 남습니다.

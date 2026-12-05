@@ -1,0 +1,43 @@
+jiku 2 language
+
+% 0 1 0 1097a49644ebfac503974006102a5376
+
+@ 0 1 0 13d9f5d1201526010c6c5973f997ea05
++ 값이 유효한 Git 참조 이름이 아닐 때 발생합니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 4 0 0b7b785f65fc4b3f02190685f962f130
++ Octogenarian은 `git check-ref-format`의 규칙에 따라 참조 이름을 검증합니다. 생성자는
++ 문제가 된 `value`와 `reason: Reason`을 기록하며, 렌더링된 메시지는
++ `$value is not a valid Git reference because $reason`입니다.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## 변형
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 13 0 1b5d062075a6030b0fe6de0445e2ba23
++ column  코드
++ column  사유
++ column  의미
++ column  메시지
++ column  해결 방법
++ row  `↯/s.123.2.1`  `LeadingOrTrailingDot`  참조의 경로 세그먼트가 `.`으로 시작하거나 끝납니다.  `[↯/s.123.2.1] .verona is not a valid Git reference because a path segment starts or ends with .`  세그먼트 앞이나 뒤의 점을 잘라 내십시오.
++ row  `↯/s.123.2.2`  `ReservedSuffix`  경로 세그먼트가 Git이 잠금 파일용으로 예약한 패턴인 `*.lock`과 일치합니다.  `[↯/s.123.2.2] feature.lock is not a valid Git reference because a path segment ends with the reserved suffix .lock`  `*.lock`과 일치하지 않는 이름을 고르십시오.
++ row  `↯/s.123.2.3`  `ReservedSequence`  이름에 Git이 reflog 선택자(예: `HEAD@{1}`)용으로 예약한 `@{`가 들어 있습니다.  `[↯/s.123.2.3] verona@{capulet} is not a valid Git reference because the name contains the reserved sequence @{`  `@{` 시퀀스를 제거하거나 바꾸십시오.
++ row  `↯/s.123.2.4`  `DoubleDot`  이름에 Git이 범위 선택자용으로 예약한 `..`가 들어 있습니다.  `[↯/s.123.2.4] verona..capulet is not a valid Git reference because the name contains ..`  `..`를 하나의 `.`이나 다른 구분자로 바꾸십시오.
++ row  `↯/s.123.2.5`  `EmptySegment`  이름에 빈 경로 세그먼트가 있습니다. 보통 맨 앞, 맨 뒤, 또는 연달아 두 번 쓴 `/` 때문입니다.  `[↯/s.123.2.5] verona//capulet is not a valid Git reference because the name contains an empty path segment`  빈 세그먼트를 제거하십시오.
++ row  `↯/s.123.2.6`  `InvalidCharacter`  이름에 Git이 참조에서 금지하는 문자가 있습니다. `*`, `[`, `\`, ` `, `^`, `~`, `:`, `?` 중 하나입니다.  `[↯/s.123.2.6] verona capulet is not a valid Git reference because the name contains a character forbidden by Git`  금지된 문자를 `-` 또는 `_`로 바꾸십시오.
++ row  `↯/s.123.2.7`  `BadHash`  `Git.Hash`에 넘긴 값이 40자의 소문자 16진수 문자열이 아니었습니다.  `[↯/s.123.2.7] abc is not a valid Git reference because the value is not a 40-character hexadecimal hash`  40자 전체의 SHA-1 커밋 해시를 제공하십시오.
++ row  `↯/s.123.2.8`  `BadRefspec`  `Git.Refspec.parse`에 넘긴 값이 refspec이 아니었습니다. 소스와 대상을 구분하는 `:`가 둘 이상 있었습니다.  `[↯/s.123.2.8] a:b:c is not a valid Git reference because the value is not a valid refspec`  refspec을 `source`, `source:destination` 또는 `:destination` 형태로 쓰고, 필요하면 앞에 `+`를 붙이십시오.
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 2 0 023fbd10cb04d6eb059b3853ad9a959e
++ - 소스: `lib/octogenarian/src/core/octogenarian.Git.scala`
++ - `↯/s.123.1` — Git 작업 실패 변형

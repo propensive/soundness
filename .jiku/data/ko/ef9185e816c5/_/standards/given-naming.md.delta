@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 104d47488194876904455c1027da83db
++ row  Soundness 자체의 순수 Scala 코드  `soundness`  `soundnessHttp`, `soundnessHttpd`, `soundnessProvider`
++ row  제3자  그 자신의 이름  `opensslProvider`, `re2`

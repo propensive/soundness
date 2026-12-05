@@ -1,0 +1,42 @@
+jiku 2 language
+
+@ 0 3 0 057cb6a0b5366b3706bfd474a63e20a4
++ entry .toss   공정한 동전 던지기: `true` 또는 `false`, 균등하게
++     `toss()`는 `arbitrary[Boolean]()`과 같은 규칙(`Long`의 부호)에 따라 스코프의 `Random`에서
++     뽑으므로, 던지기는 `Seed`로 재현할 수 있습니다.
+
+@ 0 9 0 0c63b6d6a010510f0f4d8dc6bca26ab7
++   entry .global   스코프 없이 쓰기 위한, 시드 없는 공유 생성기 하나 위의 `Random`
++       각 호출은 `randomization.unseededRandomization`이 지연하여 만든 같은 프로세스 전역
++       생성기를 감싸므로, 여기서 뽑은 값은 결코 재현할 수 없습니다. `random`이 이것을 씁니다.
++   entry .apply   스코프의 `Randomization`에서 만든, 주어진 `Seed`로 시드를 준 새 `Random`
++       `Random(seed)`는 `seed`를 스코프에 둔 채 해석되는 컨텍스트의 `Randomization`으로
++       생성기를 초기화합니다. `seededRandomization` 아래에서 생성기는 `Seed#stochastic`에서처럼
++       `seed`에서 시작하며, 시드 없는 무작위화는 이를 무시합니다.
++   entry .Size   컨텍스트 값으로서의, 무작위 컬렉션이 가지는 요소의 수
+
+@ 0 24 0 04a55a33bab0309b039431791e6f182e
++   entry #randomize   `Random`에서 값을 뽑음
++   entry #apply   컨텍스트의 `Random`에서 값을 뽑음: `summon[Int is Randomizable]()`
++   entry #map   뽑은 각 값을 변환하는, 다른 타입에 대한 인스턴스
++       `randomizable.map(lambda)`는 이 인스턴스를 통해 뽑고 람다를 적용합니다. 결과는 둘
++       다를 캡처합니다.
++   entry .long   균등하게 무작위인 `Long`을 뽑음
++   entry .byte   무작위 `Long`의 하위 8비트인 `Byte`를 뽑음
++   entry .short   무작위 `Long`의 하위 16비트인 `Short`를 뽑음
++   entry .int   무작위 `Long`의 하위 32비트인 `Int`를 뽑음
++   entry .char   무작위 `Long`의 하위 16비트인 `Char`를 뽑음
++       짝이 없는 서로게이트와 제어 문자를 포함한 모든 UTF-16 코드 단위입니다.
++   entry .seed   무작위 `Long`에서 64비트의 `Seed`를 뽑음
++   entry .boolean   `Boolean`을 뽑음: 무작위 `Long`이 음수이면 `true`
++   entry .list   크기가 스코프의 `Random.Size`에서 오는 `List`를 뽑음
++   entry .set   스코프의 `Random.Size`까지의 `Set`을 뽑음, 중복은 합쳐짐
++   entry .frozenArray   스코프의 `Random.Size`로 크기가 정해진 동결된 `Array[element]^{}`를 뽑음
++       `Random.Size`뿐 아니라 요소 타입에 대한 `ClassTag`도 필요합니다.
++   entry .double   스코프의 `Distribution`을 통해 `Double`을 뽑음
++       기본 분포는 없습니다. 코드가 어떤 종류의 `Double`을 뜻하는지 말하기 전까지는 `Double`을
++       뽑을 수 없으며, 이 덕분에 균등하게 뽑은 값을 정규 분포에서 뽑은 것처럼 다루는 일이
++       없습니다. `randomDistributions`에서 하나를 임포트하거나 `Gaussian`, `PolarGaussian`,
++       `UniformDistribution`, `Gamma`를 given으로 선언하십시오.
++   entry .conjunction   곱 타입의 파생 인스턴스: 각 필드를 같은 `Random`에서 차례로 뽑음
++   entry .disjunction   합 타입의 파생 인스턴스: 변형을 균등하게 고른 뒤 같은 `Random`에서 뽑음

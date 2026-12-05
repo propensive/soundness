@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 19 0 158b6a7e903697f01f3ec08bf3f34440
++ column  코드
++ column  사유
++ column  의미
++ column  메시지
++ column  해결 방법
++ row  `↯/s.100.2.1`  `Ipv4ByteOutOfRange`  IPv4 바이트가 숫자이지만 0–255 범위를 벗어남.  `↯/s.100.2.1 the IP address is not valid because the number 300 is not in the range 0-255`  각 IPv4 바이트에는 0–255 값만 씀.
++ row  `↯/s.100.2.2`  `Ipv4ByteNotNumeric`  IPv4 구성 요소가 숫자가 아님.  `↯/s.100.2.2 the IP address is not valid because the part abc is not a number`  `.`로 구분된 십진수 네 개를 씀.
++ row  `↯/s.100.2.3`  `Ipv4WrongNumberOfGroups`  주소가 `.`로 구분된 그룹을 정확히 네 개 갖지 않음.  `↯/s.100.2.3 the IP address is not valid because the address contains 3 period-separated groups instead of 4`  숫자 그룹을 정확히 네 개 제공함.
++ row  `↯/s.100.2.4`  `Ipv6GroupWrongLength`  IPv6 그룹이 16진수 문자 네 개보다 김.  `↯/s.100.2.4 the IP address is not valid because the group is more than 4 hexadecimal characters long`  각 IPv6 그룹은 16진수 문자 1–4개여야 하므로 필요하면 앞쪽의 0을 잘라냄.
++ row  `↯/s.100.2.5`  `Ipv6GroupNotHex`  IPv6 그룹에 16진수가 아닌 문자가 있음.  `↯/s.100.2.5 the IP address is not valid because the group 'xyz1' is not a hexadecimal number`  IPv6 그룹에는 `0`-`9`와 `a`-`f`/`A`-`F`만 씀.
++ row  `↯/s.100.2.6`  `Ipv6TooManyNonzeroGroups`  주소에 0이 아닌 그룹이 8개보다 많음. 입력이 잘못되었다는 뜻임.  `↯/s.100.2.6 the IP address is not valid because the address has 9 non-zero groups, which is more than is permitted`  IPv6 그룹은 최대 8개이므로 입력을 확인함.
++ row  `↯/s.100.2.7`  `Ipv6WrongNumberOfGroups`  `::`를 펼친 뒤 주소의 그룹이 정확히 8개가 아님.  `↯/s.100.2.7 the IP address is not valid because the address has 7 groups, but should have 8`  빠진 그룹을 추가하거나 `::`로 연속된 0 그룹을 압축함.
++ row  `↯/s.100.2.8`  `Ipv6MultipleDoubleColons`  주소에 `::`가 두 번 이상 나와 모호함.  `↯/s.100.2.8 the IP address is not valid because :: appears more than once`  주소마다 `::`는 한 번만 쓰고, 나머지는 명시적인 `0` 그룹으로 펼침.
++ row  `↯/s.100.2.9`  `Ipv4SubnetPrefixOutOfRange`  IPv4 서브넷의 프리픽스 길이가 32비트 주소가 허용하는 범위를 벗어남.  `↯/s.100.2.9 the prefix length 40 is not in the range 0-32`  0에서 32 사이의 프리픽스 길이를 씀.
++ row  `↯/s.100.2.10`  `Ipv6SubnetPrefixOutOfRange`  IPv6 서브넷의 프리픽스 길이가 128비트 주소가 허용하는 범위를 벗어남.  `↯/s.100.2.10 the prefix length 200 is not in the range 0-128`  0에서 128 사이의 프리픽스 길이를 씀.
++ row  `↯/s.100.2.11`  `SubnetPrefixNotNumeric`  서브넷에서 `/` 뒤의 텍스트가 숫자가 아님.  `↯/s.100.2.11 the prefix length ab is not a number`  `192.168.0.0/24`처럼 프리픽스 길이를 십진수로 씀.
++ row  `↯/s.100.2.12`  `SubnetWrongFormat`  서브넷이 `/` 하나로 구분된 주소 하나와 프리픽스 하나로 이루어져 있지 않음.  `↯/s.100.2.12 the subnet contains 3 slash-separated parts instead of 2`  서브넷을 슬래시가 정확히 하나인 `address/prefix` 형태로 씀.
++ row  `↯/s.100.2.13`  `Ipv4WrongNumberOfBytes`  `Ipv4`로 디코딩한 데이터(`data.as[Ipv4]`)의 길이가 정확히 4바이트가 아님.  `↯/s.100.2.13 the address is 16 bytes long instead of 4`  16바이트 데이터는 `Ipv6`로 디코딩함. `java.net.InetAddress#getAddress`는 둘 중 어느 쪽이든 내놓으므로 선택하기 전에 길이를 확인함.
++ row  `↯/s.100.2.14`  `Ipv6WrongNumberOfBytes`  `Ipv6`로 디코딩한 데이터(`data.as[Ipv6]`)의 길이가 정확히 16바이트가 아님.  `↯/s.100.2.14 the address is 4 bytes long instead of 16`  4바이트 데이터는 `Ipv4`로 디코딩함.

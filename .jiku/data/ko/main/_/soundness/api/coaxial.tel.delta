@@ -1,0 +1,202 @@
+jiku 2 language
+
+@ 0 81 0 18c7950ddb826fda1861b4ad34d7e1f2
++     entry #ServerSocket   바인딩되어 수신 대기 중인 스트림 소켓(TCP 또는 유닉스 도메인)의 핸들
++     entry #DatagramSocket   바인딩된 데이터그램 소켓의 핸들
++     entry #MulticastSocket   각 인터페이스에서 멀티캐스트 그룹에 가입한 소켓의 핸들
++     entry #Exchange   요청/응답 클라이언트 연결의 핸들
++     entry #Courier   파이어 앤드 포겟 데이터그램 목적지의 핸들
++     entry #listenTcp   주어진 옵션으로 한 인터페이스 또는 전체에 TCP 포트를 바인딩함
++         `listenTcp(port, interface, options)`는 플랫폼의 실패로부터 분류한 `Bind.Error`
++         (`PortInUse`, `PermissionDenied`, `AddressUnavailable`)를 발생시키며, `#accept`가
++         받는 `#ServerSocket`을 반환합니다. JVM과 Native 백엔드는
++         `java.net.ServerSocket`(`Timeout` 옵션을 따름)을 바인딩하고, WASI는 IPv4 와일드카드
++         주소에 `wasi:sockets` TCP 소켓을 바인딩합니다.
++     entry #listenDomain   주어진 옵션으로 어떤 경로에 유닉스 도메인 소켓을 바인딩함
++         유닉스 도메인 소켓이 없는 Scala Native와 WASI에서는 `Bind.Error(Unsupported)`를
++         발생시킵니다. JVM에서는 소켓 파일이 `Uds`의 경로에 만들어지며, 그 파일이 이미
++         존재하면 안 됩니다.
++     entry #accept   다음으로 들어오는 연결을 기다리며 블로킹함, `Duplex`로
++         핸들러는 듀플렉스의 `source`에서 요청을 읽고, 수락 루프는 `send`로 응답을 씁니다.
++         수락이 실패하면 `Socket.Error(Accept)`를 발생시키며, 서버가 멈출 때 중단된 수락이
++         보고하는 것이 이것입니다.
++     entry #shutdown   수신 대기 중인 스트림 소켓을 닫아, 대기 중인 `#accept`의 블로킹을 풂
++     entry #listenUdp   데이터그램을 받기 위해 주어진 옵션으로 UDP 포트를 바인딩함
++         옵션은 바인딩 전에 적용되므로 `ReuseAddress`와 `ReusePort`가 효력을 갖습니다.
++         인터페이스가 주어지면 소켓의 송신 멀티캐스트 인터페이스가 됩니다. `DatagramSize`
++         옵션은 각 데이터그램을 받아들일 버퍼를 정합니다(설정하지 않으면 1472바이트). 모든
++         데이터그램 연산이 오류를 발생시키는 WASI에서는 unit 핸들을 반환합니다.
++     entry #receive   바인딩된 UDP 소켓의 다음 데이터그램을 기다리며 블로킹함, `Packet`으로
++         `Timeout` 옵션이 만료되면 `Socket.Error(Timeout)`을, 그 밖의 실패에는 `Accept`를
++         발생시킵니다. `DatagramSize`보다 긴 데이터그램은 그 크기로 잘립니다.
++     entry #reply   받은 패킷의 송신자와 포트로 데이터그램을 돌려보냄
++         전송이 실패하면 `Socket.Error(Transmit)`을 발생시킵니다.
++     entry #unbind   바인딩된 UDP 소켓을 닫아, 대기 중인 `#receive`의 블로킹을 풂
++     entry #exchangeUdp   임시 포트에서 데이터그램 하나를 보내고 응답 하나를 기다리며 블로킹함
++         `exchangeUdp(endpoint, interface, options, data)`는 DNS, NTP, STUN 질의의 형태입니다.
++         새 소켓, 나가는 데이터그램 하나, 들어오는 `Packet` 하나, 그리고 소켓 닫기입니다.
++         `options`의 `Socket.Option.Timeout`이 대기 시간을 제한하며, 초과하면
++         `Socket.Error(Timeout)`으로 드러납니다. 응답은 송신자를 지니므로 호출자는 응답이
++         올바른 곳에서 왔는지 확인할 수 있습니다. `coaxial.dns`의 `ask`가 이 위에 만들어집니다.
++         UDP가 없는 WASI에서는 `Transmit`을 발생시킵니다.
++     entry #joinMulticast   주소와 포트를 재사용해 그룹의 포트를 바인딩하고, 각 인터페이스에서 그룹에 가입함
++         `joinMulticast(multicast, interfaces, options)`는 `SO_REUSEADDR`과 `SO_REUSEPORT`로
++         포트를 바인딩하고(옵션이 아니라 설계입니다. 한 호스트의 여러 구독자가 포트를
++         공유합니다), 그룹의 주소 계열에 속하는 주소를 가진 각 인터페이스에서 그룹에
++         가입하며(운영 체제가 거부하는 인터페이스는 빠집니다), `#leaveMulticast`까지 멤버십을
++         유지합니다. 와일드카드 가입은 인터페이스 하나를 임의로 고르고 macOS에서는 신뢰할 수
++         없게 고르므로 피합니다.
++     entry #receiveMulticast   그룹이 전달하는 다음 데이터그램을 기다리며 블로킹함, `Packet`으로
++     entry #sendGroup   그룹 자체에 데이터그램을 보냄
++         JVM에서는 가입한 각 인터페이스를 통해 한 번씩(IPv6 링크 로컬 그룹은 인터페이스를
++         스코프로 필요로 함), Scala Native에서는 커널의 기본 멀티캐스트 경로로 한 번 보냅니다.
++         실패하면 `Socket.Error(Transmit)`을 발생시킵니다.
++     entry #sendTo   그룹의 소켓에서 하나의 유니캐스트 목적지와 포트로 데이터그램을 보냄
++         응답을 요청한 송신자에게 보내는 응답입니다. 실패하면 `Socket.Error(Transmit)`을
++         발생시킵니다.
++     entry #leaveMulticast   그룹의 소켓을 닫아 멤버십을 버리고, 대기 중인 수신의 블로킹을 풂
++     entry #dialTcp   요청/응답 교환 한 번을 위해 원격 TCP 엔드포인트에 연결함
++         해석할 수 없는 호스트이면 `Dns`, 또는 `Refused`, `Timeout`, `Connect`와 함께
++         `Socket.Error`를 발생시킵니다. WASI에서는 호스트가 IPv4 리터럴이어야 하며(리졸버가
++         없음), 그렇지 않으면 `Dns`입니다.
++     entry #dialTcpPort   요청/응답 교환 한 번을 위해 로컬 호스트의 TCP 포트에 연결함
++     entry #dialDomain   요청/응답 교환 한 번을 위해 유닉스 도메인 소켓에 연결함
++         Scala Native와 WASI에서는 `Socket.Error(Unsupported)`를 발생시킵니다.
++     entry #request   요청을 스트리밍해 내보내고 출력 쪽을 반쯤 닫음
++         요청 스트림을 `consume` 매개변수로 받습니다. 스트림은 여기서 소진되고 닫히며, 이후에
++         사용할 수 없습니다.
++     entry #response   응답, 상대방이 반쯤 닫을 때 끝나는 새로운 일회용 풀 스트림으로
++         `response(exchange)`에는 `Buffering`(다시 채우는 윈도)과, 읽기가 도중에 실패하면
++         그때까지 읽은 바이트 수와 함께 발생하는 `Tactic[Truncation.Error]`가 필요합니다.
++         스트림이 전술을 포착하므로, 만들어진 곳에서 읽습니다.
++     entry #hangUp   요청/응답 연결을 닫음
++     entry #duplexTcp   원격 TCP 엔드포인트에 지속적인 `Duplex`로 연결함
++         채널이 블로킹이므로 읽기 루프는 바쁜 폴링 대신 `read`에서 파킹하며, 옵션(그리고
++         인터페이스가 주어지면 로컬 바인딩)은 연결 전에 적용됩니다. `#dialTcp`처럼
++         `Socket.Error`를 발생시킵니다.
++     entry #duplexDomain   유닉스 도메인 소켓에 지속적인 `Duplex`로 연결함
++         Scala Native와 WASI에서는 `Socket.Error(Unsupported)`를 발생시킵니다.
++     entry #routeUdp   임시 포트에서 원격 UDP 엔드포인트로 가는 쿠리어
++         쿠리어를 만들 때 엔드포인트의 호스트를 해석합니다. 인터페이스가 주어지면 소켓의
++         송신 멀티캐스트 인터페이스가 됩니다.
++     entry #routeUdpPort   로컬 호스트의 UDP 포트로 가는 쿠리어
++     entry #dispatch   스트림 전체를 하나의 데이터그램으로 쿠리어의 목적지에 보냄
++         스트림은 데이터그램 하나로 메모이즈되므로 하나에 들어가야 합니다.
++   entry .Event   소켓이 로그로 남기는 것: 수신 대기, 연결, 닫힘, 각각 `Log.Network` 태그가 붙음
+
+@ 0 3 0 1f4c1b05e7e3894e16ded4da6c0483a2
++           `socketOptions.linger(seconds)`로 만듭니다.
++       entry #seconds   링거 간격, 기본 동작이면 `Unset`
++     entry .TrafficClass   `IP_TOS`: 나가는 패킷의 트래픽 클래스 또는 DSCP 값; TCP와 UDP
+
+@ 0 5 0 0370833e50603d8818749dc1ed9cbe07
++       인스턴스들은 스코프의 `Socket.Backend`와, 그 전송 방식에 대해 수집된 소켓
++       옵션(`Every[Socket.Option.Tcp]`, `.Udp` 또는 `.Domain`)을 받으므로, 백엔드를 고르고 나면
++       임포트 없이 해결됩니다. 사용자가 이 메서드들을 호출하는 일은 드뭅니다. `listen`이 이를
++       수락 루프로 조합합니다. 새로운 종류의 소켓 위의 프로토콜은 자신의 인스턴스를 제공하고
++       `listen`을 공짜로 얻습니다.
+
+@ 0 21 0 1820b727c89c1a9d1cf9022063d0e65b
++   entry .uds   유닉스 도메인 소켓을 서비스함: `Uds is Bindable`, 핸들러는 `Duplex => Data`
++       `Socket.Backend#listenDomain`을 통해 바인딩하므로, 소켓 파일은 그 경로에 만들어지며
++       이미 존재하면 안 됩니다. 도메인 소켓에는 네트워크 인터페이스가 없으므로 `listenOn`의
++       인터페이스는 무시됩니다. Scala Native나 WASI에서는 쓸 수 없습니다
++       (`Bind.Error(Unsupported)`).
++   entry .tcpPort   TCP 포트를 서비스함: `Tcp.Port is Bindable`, 핸들러는 `Duplex => Data`
++       수락된 각 연결은 `Duplex`입니다. 핸들러는 그 `source`에서 요청을 읽고, 핸들러가
++       반환하는 응답은 통째로 다시 쓰인 뒤 연결이 닫힙니다. 응답 하나가 아니라 대화가 필요한
++       핸들러는 `Duplex`를 직접 읽고 쓰며 빈 `Data`를 반환합니다. 포트 리터럴 `tcp"8080"`도
++       서비스됩니다.
++   entry .udpPort   UDP 포트를 서비스함: `Udp.Port is Bindable`, 핸들러는 `Packet => UdpResponse`
++       각 데이터그램은 송신자의 주소와 포트를 지닌 `Packet`입니다. `UdpResponse.Reply(data)`는
++       그 송신자에게 데이터그램을 돌려보내고 `UdpResponse.Ignore`는 아무것도 보내지
++       않습니다. `Socket.Backend#listenUdp`는 `Bind.Error`를 선언하지 않으므로, UDP 바인딩
++       실패는 던져집니다.
++   entry #Binding   바인딩된 소켓에 대한 백엔드의 핸들
++   entry #Input   각 도착마다 핸들러가 받는 것: `Duplex` 또는 `Packet`
++   entry #Output   핸들러가 응답으로 내놓는 것: `Data`, `UdpResponse` 또는 `Multicast.Reply`
++   entry #bind   한 인터페이스 또는 전체에 소켓을 바인딩하며, `Bind.Error`를 발생시킴
++   entry #connect   바인딩에서 다음 도착을 기다리며 블로킹하며, `Socket.Error`를 발생시킴
++   entry #transmit   도착에 대한 핸들러의 응답을 수행함
++   entry #close   응답을 보낸 뒤 한 도착의 연결을 닫음
++   entry #stop   바인딩을 닫아, 대기 중인 `#connect`의 블로킹을 풂
+
+@ 0 2 0 1369add881efa76b09d8f8994f8c9070
++       트레이트의 `connect`는 `Socket.Error`를 발생시키므로 람다가 이로 변환되지 않습니다.
++       `.apply`는 열기에 실패할 수 없는 연결을 위해 일반 함수로부터 인스턴스를 만듭니다.
+
+@ 0 16 0 1550f31f52374f9a0b9afe7fdc583af9
++   entry .apply   실패할 수 없는 함수 `(endpoint, interface) -> Duplex`로 만든 인스턴스
++       듀플렉스가 이미 손에 있는 엔드포인트, 예컨대 테스트의 프로세스 내 `Duplex.pair()`를
++       위한 것입니다. 트레이트의 `connect`가 `raises Socket.Error`를 선언하므로 람다가 곧바로
++       인스턴스가 될 수 없습니다.
++   entry .uds   유닉스 도메인 소켓에 `Duplex`로 연결함: `Uds is Connectable`
++       스코프의 `Every[Socket.Option.Domain]`과 함께 `Socket.Backend#duplexDomain`을 거칩니다.
++       도메인 소켓에는 인터페이스가 없으므로 인터페이스 인자는 무시됩니다. Scala Native와
++       WASI에서는 `Socket.Error(Unsupported)`를 발생시킵니다.
++   entry .tcpEndpoint   원격 TCP 엔드포인트에 `Duplex`로 연결함: `Endpoint[Tcp.Port] is Connectable`
++       스코프의 `Every[Socket.Option.Tcp]`와 함께 `Socket.Backend#duplexTcp`를 거칩니다. 이
++       인스턴스는 `Online` 권한(`import internetAccess.online`)이 있을 때만 해결되며 그 증거를
++       지닌 케이퍼빌리티이므로, 네트워크에 접근하겠다는 선택이 사용 위치에서 보입니다. 연결에
++       실패하면 `Dns`, `Refused`, `Timeout`, `Connect`와 함께 `Socket.Error`를 발생시킵니다.
++       포트의 모든 세분화에 대해서도 주어지므로, 포트 리터럴 위의 엔드포인트
++       `ip"10.0.16.4" on tcp"8080"`에도 연결할 수 있습니다.
++   entry #connect   연결을 열며, 인터페이스가 주어지면 로컬 쪽을 그 인터페이스에 바인딩함
+
+@ 0 3 0 031badd39edf222419b370b5c08e13d2
++       세 백엔드는 같은 연산을 구현하며, 플랫폼이 제공하는 것에서 차이가 납니다. JVM에는
++       모든 것이 있고, Scala Native에는 유닉스 도메인 소켓이 없으며, WASI에는 IPv4
++       리터럴로 향하는 TCP만 있습니다. 제삼자 백엔드는 무엇이든 `Socket.Backend` given이면
++       됩니다.
+
+@ 0 16 0 1c2501c557c4314315991895cd023cdf
++   entry .javaBaseSockets   `java.net`과 `java.nio.channels` 위의 JVM 백엔드; `coaxial.jvm`에 있음
++       TCP, UDP, 멀티캐스트, 유닉스 도메인 소켓입니다. 각 핸들은 그 역할에 필요한 Java
++       표현을 보존합니다. TCP 서버는 `ServerSocket`(`Timeout`을 따름), 유닉스 도메인 서버는
++       `ServerSocketChannel`, 요청/응답 교환은 TCP이면 블로킹 `Socket`, 도메인 소켓이면
++       `SocketChannel`이므로 역할별 동작이 사라지지 않습니다. 멀티캐스트 전송은 가입한 각
++       인터페이스를 통해 한 번씩 나갑니다. 바인딩과 연결 실패는 JDK의 예외와 메시지로부터
++       `Bind.Error`와 `Socket.Error`의 사유로 분류됩니다.
++   entry .wasiSockets   `wasi:sockets` 위의 WASI 백엔드; `coaxial.wasi`에 있음
++       TCP만, 그리고 IPv4 리터럴로만 연결합니다(여기서 WASI는 리졸버를 제공하지 않으므로
++       호스트 이름은 `Socket.Error(Dns)`를 발생시킵니다). 리스너는 IPv4 와일드카드에
++       바인딩합니다. `start-connect`/`accept`는 소켓의 pollable에서 블로킹하며 완료까지
++       진행됩니다. 네트워크는 호스트가 허용해야 합니다(`wasmtime run -S inherit-network`).
++       유닉스 도메인 소켓은 `Unsupported`를, UDP, 멀티캐스트, TLS는 `Socket.Error`를
++       발생시킵니다. given이 `inline`이므로 WIT 호출은 소환되는 곳에서 확장되며, 거기에는
++       `wasiApis.wasiSocketsApi` 인터페이스와 WASI 퍼사드가 클래스패스에 있어야 합니다.
+
+@ 0 1 0 002db746af8e6d22050b569a737753e3
++ entry .Trust   `TlsAcceptance`의 인증서 기준, 그리고 폐기 예정 TLS의 프로세스 전역 잠금 해제
+
+@ 0 6 0 1102122a36c66433110b113cbd18eb73
++       `Trust`는 플랫폼 신뢰 앵커까지 이어지는 온전하고 유효한 체인 외에 어떤 인증서 체인을
++       받아들일지 말합니다. `#expired` 체인을 받아들일지, `#selfSigned` 체인을 받아들일지,
++       `#hostname`을 검사할지, 어떤 `#anchors`가 플랫폼의 것을 대체할지, 어떤 인증서 하나를
++       `#pinned`할지입니다. `TlsAcceptance`의 `permit…`, `trusting`, `pinning` 메서드가 이를
++       만들며, 기본값은 `.Strict`입니다. 컴패니언에는 `Version`과 `Revocation` 어휘, 그리고
++       `.unlock`도 있습니다. JVM 전용입니다.
+
+@ 0 1 0 1a4d1cf27b888de91cd4981bb127704b
++   entry .Version   TLS 프로토콜 버전: `Tls12`, `Tls13`, 그리고 폐기 예정인 `Tls10`과 `Tls11`
+
+@ 0 19 0 0c67417b2d8a763b19a5397f175443e3
++         `TlsAcceptance#versions`는 허용할 버전을 나열합니다. `Tls10`이나 `Tls11`을 허용하는
++         것만으로는 충분하지 않습니다. JSSE가 이를 프로세스 전역에서 비활성화하므로 먼저
++         `.unlock`을 실행해야 합니다.
++     entry #id   JSSE 이름: `TLSv1`, `TLSv1.1`, `TLSv1.2` 또는 `TLSv1.3`
++   entry .Revocation   폐기를 검사하는 방식: `Required`, `SoftFail` 또는 `Unchecked`
++       `Required`는 상태를 확인할 수 없는 연결을 실패시킵니다. 기본값인 `SoftFail`은 확인할
++       수 없는 상태를 허용하지만 폐기된 인증서는 거부합니다. `Unchecked`는 폐기된 인증서까지
++       받아들이며, `Permit[Concession.UncheckedRevocation]`이 필요합니다.
++   entry .Strict   기본 기준: 만료되지 않음, 자체 서명 아님, 호스트 이름 검사, 플랫폼 앵커, 고정 없음
++   entry .unlock   폐기 예정 TLS 버전을 프로세스 전역에서 다시 활성화함; `Tls10`과 `Tls11` 허가가 필요함
++       `Trust.unlock(versions)`는 `jdk.tls.disabledAlgorithms` 보안 속성에서 해당 버전을
++       제거합니다. JSSE 장치가 초기화되기 전에 실행되어야 하며(이후의 호출은 이미 만들어진
++       컨텍스트에 효과가 없습니다), 프로세스 전체에 영향을 미칩니다. 그래서 연결별 설정이
++       아니라 `import cryptoPermits.permitLegacyTls` 아래의 명시적 호출입니다.
++   entry #expired   만료된 체인을 받아들이는지
++   entry #selfSigned   앵커로 가는 경로가 없는 체인을 받아들이는지
++   entry #hostname   인증서를 호스트 이름과 대조해 검사하는지
++   entry #anchors   앵커로 신뢰하는 X.509 인증서들, 플랫폼의 것이면 `Nil`
++   entry #pinned   받아들이는 유일한 인증서의 SHA-256 핑거프린트, 또는 `Unset`

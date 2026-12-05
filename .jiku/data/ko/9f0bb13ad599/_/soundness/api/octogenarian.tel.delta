@@ -1,0 +1,44 @@
+jiku 2 language
+
+% 0 1 0 0f026212a2b772471c4fb8468bb5c5ff
+
+% 0 1 0 1751e012accd74720c57d65fd8292233
+
+@ 0 3 0 047ab610a8d7e774029a1cca7c5301f5
++       `.reason`은 git의 표준 오류를 `Git.Error.Reason`으로 읽는 표입니다. 인식하지 못한 것은
++       `Unexpected`이며 메시지는 오류의 `detail`로 보존되므로, 아무것도 버려지지 않습니다.
++       `git`을 아예 실행하지 못하면 `CannotExecuteGit`입니다.
+
+@ 0 1 0 087858f2881ea6320365e082d2ed3be9
++   entry .Command   실행할 `git` 실행 파일, 경로로 지정
+
+@ 0 4 0 1bb7e6634fd6163d192a1f9bd52a6712
++         `gitCommands.searchpathGitCommand`는 검색 경로에서 이를 찾습니다. 자체 git을 번들하는
++         프로그램은 `Commandline.Command(t"/opt/git/bin/git")`처럼 명시적으로 지정합니다.
++     entry #path   실행 파일의 경로, 텍스트로
++   entry .Event   백엔드가 로그로 남기는 것: 각 `git` 호출, guillotine `Exec.Event`로
+
+@ 0 18 0 0392750bc2a343160e360fff43d2cf1b
++         `Exec(event)`는 `Log.Process` 태그가 붙은 `guillotine.Exec.Event`를 감쌉니다.
++         `.execEvent`가 guillotine의 이벤트를 이것으로 전사하므로, 백엔드에 필요한 것은 스코프
++         안의 `Commandline.Event is Loggable`뿐입니다. `logging.silentLogging`은 이벤트를
++         버립니다.
++     entry .execEvent   guillotine `Exec.Event`를 `Commandline.Event`로 전사함
++     entry .communicable   이벤트를 _git: `event`_로 렌더링함
++   entry .Outcome   `git` 호출 하나가 만들어 낸 것: 종료 상태, 표준 출력, 표준 오류
++     entry #exit   종료 상태
++     entry #stdout   텍스트로 된 표준 출력
++     entry #stderr   텍스트로 된 표준 오류
++     entry #ok   종료 상태가 0이었는지 여부
++     entry #lines   비어 있지 않은 줄들로 나눈 표준 출력
++   entry .reason   git의 표준 오류를 `Git.Error.Reason`으로 읽음
++       git의 메시지(대조하기에 충분히 안정적임)를 대조하여 `NoRepository`, `Moved`,
++       `RefExists`, `Locked`, `NoSuchRef`, `Unmerged`, `NoSuchObject`, `NothingToCommit`,
++       `Detached`, `Dirty`, `NotFastForward`, `LeaseFailed`, `OutsideWorktree`, `Untracked`,
++       `NoOperationInProgress`, `NoSuchRemote`, `RemoteExists`, `Unauthorized`, `Unreachable`,
++       `RemoteRejected`, `InvalidConfig`, `NoteExists`, `BadSignature`, `SigningFailed`,
++       `NoSuchWorktree`, `Conflict`를 찾아내며, 그 밖의 것은 `Unexpected`입니다.
+
+% 7 1 0 1629a76aa3214d6912f2ede136ce4616
+
+% 7 1 0 07f206a66839aca11ebfcd26c08e27a7

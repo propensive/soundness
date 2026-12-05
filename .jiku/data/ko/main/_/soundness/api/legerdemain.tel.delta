@@ -1,0 +1,70 @@
+jiku 2 language
+
+@ 0 1 0 09d5bcdaf6c5b0f100ed108c644f2b17
++ info   데이터 타입에서 파생한 HTML 폼, 그리고 그 제출을 디코딩하는 폼 인코딩된 `Query`
+
+@ 0 5 0 13046717bd2fac211ac0fb7f32d30cc5
++     _Legerdemain_은 HTML 폼을 데이터 타입의 사용자 인터페이스로 다룹니다. case 클래스는 폼을
++     제공하고(필드마다 필드의 타입에 따라 고른 레이블 붙은 위젯 하나, 중첩된 case 클래스는 중첩된
++     fieldset), 제출된 내용인 키-값 쌍의 `Query`는 다시 case 클래스로 디코딩되며, 실패는 그 원인이
++     된 필드를 가리킵니다. 타입이 양쪽 모두에 대한 단일한 진실의 원천이므로, 폼은 자신이 수집하는
++     데이터와 어긋날 수 없습니다.
+
+@ 0 4 0 0a1094270caa6c26106c1ffdf4dddf80
++     각 필드의 레이블은 필드 이름을 대문자 위치에서 나누고 첫 글자를 대문자로 바꾸어 만들며(`firstName`은
++     _First name_이 됩니다), 중첩된 case 클래스는 필드의 레이블을 범례로 하는 `<fieldset>`이 됩니다.
++     필드의 위젯 이름은 점으로 구분된 경로인 `speaker.name`이며, 이것이 필드가 제출될 때 쓰이는 키입니다.
+
+@ 0 7 0 0e3b57223ad3bd4c1abf9aea3d752758
++   entry .postFormulation   자신의 URL로 다시 게시하는, 스타일 없는 평범한 폼
++       이 폼은 행들과, `submit` 텍스트(`Unset`이면 _Submit_)로 레이블이 붙은 제출 버튼을 담은
++       `<form action="." method="post">`입니다. 각 행은 필드의 검증 메시지가 있으면 그것을 담은
++       `<p class="alert">`, 범례와 위젯을 감싸는 `<label>`, 그리고 `<span class="required">*</span>`를
++       담은 `<div>`이므로, 스타일시트로 경고와 표시를 꾸밀 수 있습니다. 현재 이 표시는 필드가
++       필수인지와 관계없이 모든 행에 나타납니다.
+
+@ 0 1 0 01ac58c56ed683560e861eaa5409b21b
++ entry .Formulation   폼과 그 각각의 레이블 붙은 행을 HTML로 구성하는 방식
+
+@ 0 2 0 19006d0bc39a579111b931bd736ba879
++   entry #form      폼의 행들과 제출 버튼을 감쌈. 버튼에는 주어진 텍스트나 기본값으로 레이블이 붙음
++   entry #element   위젯 하나를 그 범례, 검증 메시지, 필수 여부와 함께 구성함
+
+@ 0 8 0 1560f075e78b02001747968495ac086f
++   entry .elicitable   단일 필드의 행: `Elicitable` 위젯을 렌더링하고 메시지와 함께 구성함
++       필드의 점으로 구분된 이름, 범례, 제출된 값으로 값의 위젯을 만들고, 렌더링한 뒤, formulation의
++       `element`로 구성합니다.
++   entry .conjunction   case 클래스의 행들을 파생함: 각 필드의 행들로 이루어진 fieldset
++       `Formulaic`이 곱 타입에 쓰는 파생입니다. 각 필드의 범례는 필드 이름을 대문자 위치에서 나누고
++       첫 글자를 대문자로 바꾼 것이며, 그 포인터는 부모의 포인터에 필드 이름을 덧붙인 것입니다.
++   entry #fields   값의 폼 행들. 그 포인터, 범례, 제출된 쿼리, 검증 결과, formulation이 주어짐
+
+@ 0 10 0 1c75bf19ab7b624b096cb39866c9adea
++   entry .boolean      `Boolean`을 `Checkbox`로 편집함. 참이면 `on`, 거짓이면 빈 값으로 입력됨
++   entry .enumerable   `Enumerable` 타입을 그 값들의 이름으로 된 `Combobox`로 편집함
++       각 값은 `Enumerable`이 붙인 이름으로 입력되며, 콤보박스의 목록은 그 이름을 모두 제시합니다.
++   entry .reference    저장된 엔터티에 대한 `Reference`를 그런 엔터티 전체의 `Dropdown`으로 편집함
++       엔터티가 `Listable`, `Showable`, `Referenceable`이어야 하고, 그 참조의 피연산자가
++       `Encodable in Text`여야 합니다. 저장된 모든 엔터티가 열거되며, 각 옵션의 키는 인코딩된
++       참조이고 레이블은 엔터티의 `show`입니다.
++   entry #input    이 타입의 값이 입력되거나 제출될 때의 텍스트
++   entry #widget   필드의 위젯. 이름, 범례, 현재 텍스트로 만들어짐
+
+@ 0 1 0 0e253dcacc73e3ab123560f8b984bd37
++ entry .Dropdown   레이블 붙은 고정 옵션 목록에서의 선택. 저장된 참조의 위젯
+
+@ 0 7 0 1c95cd8ed0eff248019db1bb79fd24eb
++       옵션마다 `<input type="radio">`를 감싸는 `<label>`로 렌더링됩니다. 표준 `Elicitable` 중
++       이것을 만드는 것은 없습니다. 라디오 버튼으로 선택해야 하는 타입에는 `Operand`가
++       `RadioGroup`인 `Elicitable` given이 필요합니다.
++   entry .renderable   라디오 그룹을 옵션마다 레이블 붙은 라디오 버튼으로 렌더링함
++   entry #name      그룹의 모든 버튼이 제출될 때 쓰이는 이름
++   entry #options   옵션들. 각각 키, 제출되는 값, 레이블을 가짐
++   entry #value     현재 선택된 값
+
+@ 0 5 0 0c6d5cf29da165a30864a361a479b4f3
++       `"name" is Parametric to Result`는 쿼리 매개변수 `name`이 `Result` 타입의 값을 담는다고
++       선언합니다. 이는 `Query`의 동적 접근자들(`query.name`, `query.name = value`,
++       `Query.make(name = value)`)이 필요로 하는 증거이므로, 매개변수는 고정된 타입으로 읽고 쓰이며
++       코드가 컴파일될 때 검사됩니다. 아무 동작도 담지 않으므로 given은 소거된 자리표시자로
++       작성합니다.

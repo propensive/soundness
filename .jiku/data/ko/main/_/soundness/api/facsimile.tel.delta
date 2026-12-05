@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 13 0 02794bb9e4c741ec0985fe12a32d162b
++       column  케이스
++       column  PDF 객체
++       column  참고
++       row  `Nil`  `null` 객체  값이 `Nil`인 딕셔너리 항목은 키가 없는 것과 같으며, `apply`는 이를 따름
++       row  `Truth(value)`  불리언
++       row  `Integral(value)`  정수  `Long`으로 표현
++       row  `Real(value)`  실수  `Double`로 표현; `double`은 두 숫자 타입을 모두 읽으며, 구분은 쓰기를 위해 유지됨
++       row  `Name(text)`  `/Type` 같은 이름  슬래시 없이 표현
++       row  `Chars(bytes)`  문자열  원시 바이트로 표현; 해석(PDFDocEncoding, UTF-16, 날짜)은 `text`와 타입 있는 계층으로 미룸
++       row  `Sequence(elements)`  배열
++       row  `Dictionary(entries)`  딕셔너리
++       row  `Body(entries, start)`  스트림  *위치 지정자*: 딕셔너리와 원시 페이로드의 파일 오프셋이며, 페이로드는 `Pdf#payload`나 `Pdf#spring`을 통해서만 읽음; `newStream`이 만든 스트림은 `start`가 음수이며, 이는 쓰기 오버레이에서 바이트를 가리키는 키가 됨
++       row  `Ref(number, generation)`  간접 참조  `Pdf#apply`나 `Pdf#resolved`가 해석함

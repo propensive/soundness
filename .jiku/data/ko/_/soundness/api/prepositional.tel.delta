@@ -1,0 +1,454 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1b6bde0239bc4951097da3e3730ac427
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 010f293732436540014ce82cfad94cc5
++ info   타입클래스의 타입 멤버를 세분화해 타입이 구절처럼 읽히게 하는 전치사들
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 9 0 0e1c4fc317507b6d0092cc2d2074138c
++     _Prepositional_은 Soundness 타입을 위치 인자에 적용된 타입 생성자 대신 `Path on Linux`,
++     `Text is Decodable in Json`, `Quantity is Multiplicable by Duration` 같은 구절로 쓸 수
++     있게 하는 어휘를 제공합니다. 각 전치사는 자기 왼쪽에 있는 타입의 추상 타입 멤버를
++     정확히 하나 세분화하는 중위 타입 별칭입니다. `in`은 `Form`을, `on`은 `Plane`을, `by`는
++     `Operand`를, `to`는 `Result`를 정하는 식입니다. 각각이 *서로 다른* 멤버를 세분화하므로,
++     전치사는 중첩 없이 어떤 순서로든 차례로 적용되며, 시그니처가 관심을 두는 멤버만
++     언급하면 됩니다. `Text is Decodable`은 그 자체로 완전한 타입이며, `in Json`이 그것을
++     좁힙니다.
+
+@ 0 10 0 059821c19b3f73ca0a124103764cc0da
++     이 라이브러리는 두 부분으로 되어 있습니다. 멤버가 하나인 열두 개의 **트레이트**가
++     전치사가 세분화하는 멤버를 선언합니다. `Formal`(`Form`), `Planar`(`Plane`),
++     `Operable`(`Operand`), `Resultant`(`Result`), `Topical`(`Topic`), `Original`(`Origin`),
++     `Domainal`(`Domain`), `Transportive`(`Transport`), `Targetable`(`Target`),
++     `Contrastive`(`Contrast`), `Limited`(`Limit`), `Locative`(`Locus`)입니다. 타입클래스는
++     필요한 것들을 믹스인합니다. 그리고 열두 개의 **전치사** `in`, `on`, `by`, `to`, `of`,
++     `from`, `across`, `over`, `onto`, `against`, `under`, `at`이 이들을 세분화합니다. 각
++     전치사는 그 멤버를 선언한 타입에만 적용되도록 바운드되어 있으므로, 전치사를 그것이 들어갈
++     자리가 없는 타입에 붙일 수 없습니다. 두 가지 예외는 형식이 어떤 카인드의 타입 생성자든 될
++     수 있는 `in`과, `over`로, 이 둘은 바운드가 없어 어떤 타입에든 붙습니다.
+
+@ 0 4 0 1ba4a00f5459723c1510d34f678b38a4
++     세 번째 조각은 모든 Soundness 타입클래스의 기반인 `Typeclass`입니다. 이것은 인스턴스가
++     *대상으로 하는* 타입인 `Self`를 선언하며, 프렐류드의 `is`가 그것을 세분화합니다.
++     `Text is Decodable`은 `Decodable { type Self = Text }`입니다. `Typeclass.Pure`는
++     인스턴스가 어떤 케이퍼빌리티도 담지 않음을 컴파일러가 검증한 부분 집합입니다.
+
+% 2 1 0 12e111a7995e727012dff9e23a8dfc47
+
+% 3 1 0 06b61271454d5603124549fe4fbbaae3
+
+% 0 1 0 12741c6c8b2002b71f03569e1086213c
+
+% 0 1 0 09ebefb62083b2fa17915bbde0bfe0c4
+
+% 0 1 0 0b6136de51c8879a160cfd0d84ce7e12
+
+% 0 1 0 0529aaba4f77957702cce82b9e25f91c
+
+% 0 1 0 189f1f6bfc8e4414001094222353b888
+
+% 0 1 0 1f9a1276a4ff7e840667624fe65b787d
+
+% 1 1 0 114514f45c21fe45123ed309aa8559cc
+
+@ 0 5 0 027ddb21761224ac0a3339f2a8bf37e9
++     타입클래스의 사용자가 보는 것은 `is`, `Self`, 그리고 전치사 이름뿐입니다. 트레이트는
++     어떤 멤버를 선언할지 고르는 작성자에게 중요합니다. 타입클래스의 *정의*는 트레이트를
++     믹스인하고, 그 *사용*은 산문처럼 읽힙니다. 그러나 컴파일러는 디슈가링된 형태를
++     보고하므로, 불일치는 `in Json`이 아니라 `{ type Form = Json }`으로 설명되며, 이것이
++     번역이 반대 방향으로 이루어지는 유일한 곳입니다.
+
+@ 0 3 0 0865eb73f6c365e11d3596b213683a4b
++     타입은 한 번에 한 절씩 쌓아 올려지며, 각 절은 앞의 타입이 이미 허용하는 세분화입니다.
++     모든 단계에서 같은 given이 찾아지며, 달라지는 것은 호출자가 그것에 대해 얼마나 아는지입니다.
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 1 1 0 0a47f914ed53260906bd03717b3d64ff
+
+@ 0 1 0 18f5fae12e4c842d017a6bb9474b7c9a
++       label 맨 타입클래스: 모든 멤버가 아직 추상인 인스턴스
+
+% 1 1 0 10f32c74842e95fd17356aa69115c386
+
+% 0 1 0 0db032160c4d309d0b4881fa8a57aa61
+
+% 1 1 0 1044b435f8b46e7c01903e52c2952406
+
+@ 0 1 0 117b7b9483787ee604f08d5dea8728ae
++       label `is`가 주체를 정함: `Int`에 대한 인스턴스
+
+% 1 1 0 15535005bf3c95330c37f0a4edb4981e
+
+% 0 1 0 13c176a64ef02e4a0dda846634710447
+
+% 1 1 0 1dadf51596446294112a6b7c48e1e1cc
+
+@ 0 1 0 1235e8506348aaaf1f41041d0bfaa4dc
++       label `in`이 형식을 정함: JSON으로 된 `Int`에 대한 인스턴스
+
+% 1 1 0 0c8643cfe9b863921f482d71a6419422
+
+% 0 1 0 05f56f2e4fadf5ed12ea3e9076d1d9e8
+
+% 1 1 0 0aee77b3bb75bd551d87cced67b89558
+
+@ 0 1 0 146bf1b15b81c0a31e314ecb914b7b33
++       label `to`가 결과를 정하고, 구절이 완성됨
+
+% 1 1 0 157270bceadac5fe0621a6bdcca691e0
+
+% 0 1 0 11356368476315fd18493dfa638e897e
+
+% 0 1 0 00064eef15ae4f6d1d9a867767870d4b
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 1 1 0 11e767d9efb47d1a0f4b85a0051bf1dd
+
+@ 0 2 0 129e8cbf07d8a4d90392c0fcaa18f353
++     마지막 프레임에서만 `serialise`의 결과가 `Text`라고 알려집니다. `anySerialiser`를 통하면
++     그것은 추상적인 `Result`입니다.
+
+@ 0 5 0 1a82ede6380cf909020beacac67a9cf9
++     이 라이브러리는 단일 소스 집합 `prepositional.core`로, `beneficence`(`Findable`을 위한
++     것) 외에는 의존성이 없고 플랫폼별 부분도 없으며, JVM, Scala.js, Scala Native용으로
++     컴파일됩니다. 모든 것은 `soundness` 우산 패키지로 내보내지며, 모든 Soundness 모듈이
++     `-Yimports:java.lang,proscenium`으로 컴파일되므로 주체를 타입클래스에 잇는 `is`는
++     임포트 없이 언제나 스코프에 있습니다.
+
+% 0 1 0 0d4692314cf8d55d0c2d50e831c56de5
+
+% 0 1 0 11f8511efb713a5c1b01341ea3c0f63e
+
+% 0 1 0 0b74d0521d436f4f0d9a7132b863a9da
+
+% 0 1 0 143c676353fbfca1154e6cdc8badcf69
+
+% 0 1 0 00b1e4fcb9729b700d1a2418c995ea32
+
+@ 0 1 0 0e5ce4a49d46c5291d1ed48524f24401
++ entry .Typeclass   모든 Soundness 타입클래스의 기반: `Self` 타입에 대한 인스턴스
+
+% 1 1 0 12da22310dec40e408c4f696fad0f6e1
+
+@ 0 6 0 025b14facb2bf6f415d00ca2f56c3b52
++       `Typeclass`는 추상 타입 멤버 하나, 즉 인스턴스가 *대상으로 하는* 타입인 `#Self`를
++       선언합니다. 프렐류드의 중위 `is`가 그것을 세분화하므로, `Text is Decodable`은 타입
++       `Decodable { type Self = Text }`이고, 컨텍스트 바운드 `[value: Decodable in Json]`은
++       `Self`가 `value`이고 `Form`이 `Json`인 인스턴스를 요청합니다. 모든 Soundness
++       타입클래스(`Showable`, `Encodable`, `Comparable`, `Traversable`)는 필요한 다른
++       멤버를 위한 전치사 트레이트들과 함께 이것을 확장합니다.
+
+% 2 1 0 077a2281d64e40610fea7310319f362c
+
+% 3 1 0 0e830e0ffabdcc77191fc829ea31d46b
+
+% 0 1 0 1f93daea9fdf15580b76a4d67ec9862b
+
+% 0 1 0 060ecd15f4861d0e0a115ee4451e8ce3
+
+% 0 1 0 14f10a94036b9a6c033e3a9c8600f921
+
+% 0 1 0 08cc9cdb38fbc82a05e90ee3b2eefdf7
+
+% 0 1 0 11bab719318291b118e3e3100f3af2d4
+
+% 0 1 0 187e56c23294864b13bb83cc68448e52
+
+% 1 1 0 06f0326c2a995a131fa4f7aba6287a13
+
+@ 0 6 0 09e1b789091659ea1d200dbe13352a8f
++       `Typeclass`는 순수 타입이 *아닙니다*. 많은 인스턴스가 케이퍼빌리티(오류를 발생시키기
++       위한 `Tactic`, 인코더, 백엔드)로 만들어지고 그것을 유지하므로, 그 캡처는 없다고
++       가정되지 않고 추적됩니다. 데이터와 로직만 담는 인스턴스는 대신 컴파일러가 검증하는
++       `.Pure`를 확장해야 합니다. 또한 케이퍼빌리티 클래스도 아니므로, 컴패니언이나 `given`에
++       인스턴스를 담는다고 해서 담는 쪽이 케이퍼빌리티가 되지는 않습니다.
+
+@ 0 4 0 0634f28f45e4001f1a1faaf270532724
++       `Typeclass`는 값이 컨텍스트 값으로 제공되는 타입을 위한 beneficence의 마커 트레이트
++       `Findable`을 확장하므로(`System`, `Environment`, `Calendar`도 이것을 지님), 타입클래스
++       인스턴스는 생성할 것이 아니라 찾아낼 것으로 인식됩니다.
+
+% 0 1 0 1460ee10f8b4d41914ff0d7de9307554
+
+@ 0 10 0 04df7ad56a2a205503b64998d28ee042
++   entry .Pure   인스턴스가 어떤 케이퍼빌리티도 담지 않음을 컴파일러가 검증한 타입클래스들
++       `Typeclass.Pure`는 `Typeclass`와 `scala.caps.Pure`를 확장하므로, 본문이
++       케이퍼빌리티를 참조하는 인스턴스는 정의된 곳에서 거부됩니다. 여기서 순수성은 주장이
++       아니라 검사된 사실입니다. 비교, 산술, 해싱, 컬렉션 순회의 타입클래스처럼 인자로만
++       계산하고 그 밖의 것은 쓰지 않는 것들이 이것을 확장하며, 인스턴스가 정당하게
++       `Tactic`, 파일 시스템, 인코더를 유지할 수 있는 타입클래스는 평범한 `Typeclass`에
++       머뭅니다. 그런데도 해석 범위의 케이퍼빌리티 하나를 담아야 하는 순수 인스턴스는
++       그것을 `@caps.unsafe.untrackedCaptures`가 붙은 단일 필드에 명시하며, 이것은 인스턴스
++       전체의 순수성을 포기하는 것보다 범위가 좁고 grep으로 찾기 쉽습니다.
+
+% 2 1 0 0d8f5a5f1ec3d56d0ce9932ee5653d1a
+
+% 3 1 0 18e575d6d9c5524e04a229b9d84a7f11
+
+% 0 1 0 0c04ab70c8041c9d1752e02edc13afe8
+
+% 0 1 0 1a89ef00fdda4f3d06e688b8595a8c82
+
+% 0 1 0 04931ba785cdcc71017bb643e7645ebd
+
+% 1 1 0 18096b0b86ca39960d5ff298feb6dcb8
+
+@ 0 1 0 0555fa31860099da1be2079f5f9fba46
++   entry #Self   타입클래스 인스턴스가 대상으로 하는 타입, `is`가 세분화함
+
+@ 0 1 0 0301bbc19cf1fbf513a5b47d7e0a8e1f
++ entry .Formal   `in`이 세분화하는 `Form` 멤버를 선언함
+
+% 1 1 0 0a61ea3abc2924dd0b023f4fa0f6fe7e
+
+@ 0 6 0 16223df6cb8ba0e30e9f849c2d7ff54e
++       타입클래스는 인스턴스가 `in`으로 고르는 *형식*(포맷, 표현, 형태)에 특정될 때
++       `Formal`을 확장합니다: `Text is Decodable in Json`, `Int is Encodable in Tel`,
++       `Ordinal in xs.type`. 멤버는 `<: AnyKind`로 선언될 수 있으며, 그 경우 `in`은 적용되지
++       않은 타입 생성자를 적용할 수 있습니다(`self is Convertible in Map`).
++   entry #Form   인스턴스가 특정되는 형식, 포맷 또는 표현
+
+@ 0 1 0 013b8ae48e009d311822735f49f5cb32
++ entry .Planar   `on`이 세분화하는 `Plane` 멤버를 선언함
+
+% 1 1 0 1b6837ad0abcbaba02f53d9dfbea5bc7
+
+@ 0 6 0 0a2b1c739ee465cb1acfd9eb0fec7f9d
++       *플레인*은 값이 사는 공간입니다. 경로에 대한 파일 시스템(`Path on Linux`,
++       `Path on Classpath`), 클래스로더의 검색 공간, 그래프가 그려지는 노드들이 그렇습니다.
++       타입클래스나 값 타입은 `on`이 플레인을 지정할 수 있도록 `Planar`를 확장하며, galilei의
++       파일 시스템 정책(`CreateNonexistentParents`, `DeleteRecursively`)은 파일 시스템마다
++       정책 하나가 선택되도록 `Planar`입니다.
++   entry #Plane   파일 시스템이나 클래스패스처럼 값이 위치하는 공간
+
+@ 0 1 0 1f328689769672fa065f200ee842ea53
++ entry .Operable   `by`가 세분화하는 `Operand` 멤버를 선언함
+
+% 1 1 0 056e90a944768668074cdf756a8aff34
+
+@ 0 5 0 00914b316193eacc1f5ef3a595feb29d
++       *피연산자*는 연산이 받는 다른 타입입니다. 이항 연산자의 오른쪽
++       (`Quantity is Multiplicable by Duration`), 컬렉션의 요소 타입
++       (`List[Int] is Traversable by Int`), 조회의 인자가 그렇습니다. 멤버 중 가장 널리
++       쓰이며, 마흔 개가 넘는 타입클래스가 확장합니다.
++   entry #Operand   연산이 받는 다른 타입: 오른쪽 피연산자, 요소, 인자
+
+@ 0 1 0 095d16d66c7d80f90e341a70e7f1fff0
++ entry .Resultant   `to`가 세분화하는 `Result` 멤버를 선언함
+
+% 1 1 0 0bc6f19533fca9d00ac06a582c95f49b
+
+@ 0 5 0 0590aaad3e4090ee17e3e8dbcd25d80b
++       *결과*는 연산이 만들어 내는 것입니다: `Quantity is Multiplicable by Duration to
++       Quantity`, `self is Mandatable to result`, `Text is Decodable in Json to Record`.
++       연산이 인스턴스에 의존하는 타입을 반환하는 타입클래스는 `Result`를 선언하며,
++       호출자는 `to`로 그것을 고르거나 읽습니다.
++   entry #Result   연산이 내놓는 타입
+
+@ 0 1 0 1aa564916058a7a20f6f53481ddca0d5
++ entry .Topical   `of`가 세분화하는 `Topic` 멤버를 선언함
+
+% 1 1 0 1b418f4692cdc5bb1c992107361befdc
+
+@ 0 5 0 00b8c9f466aefb2b1af5754941362c82
++       *주제*는 값이 *관한* 것, 또는 값이 *속한* 것입니다. HTML 요소의 태그(`Html of
++       "br"`), `ambience.Property` 인스턴스가 읽는 속성, `Recurrent`가 기술하는 이벤트,
++       `Annotated` 인스턴스가 발견된 필드가 그렇습니다. 값 안에 담기지 않으면서 값을
++       분류하는 리터럴이나 팬텀 타입을 위한 멤버입니다.
++   entry #Topic   값이 관한 것: 태그, 이름, 분류
+
+@ 0 1 0 181ced6e330af6f608f837ad8b6381fe
++ entry .Original   `from`이 세분화하는 `Origin` 멤버를 선언함
+
+% 1 1 0 032391ea31b342be1ac451c660cbea9c
+
+@ 0 4 0 177072582ecc4a9817c2ea41bd4a4106
++       *기원*은 값이나 증명이 비롯된 곳입니다: `self is Distinct from (Int | String)`
++       (vacuous), `Specification`으로부터 만들어진 polyvinyl `Record`, 필드가 다른 타입에서
++       파생되는 `Intensional` 레코드.
++   entry #Origin   값이나 증명이 파생되어 나온 타입
+
+@ 0 1 0 08cfa2d3f007e9341451e8ad0dd567d2
++ entry .Domainal   `across`가 세분화하는 `Domain` 멤버를 선언함
+
+% 1 1 0 0759fbfaafc057eb1b9b280ff7db8980
+
+@ 0 5 0 1ebc77250215505d109a4a5d52eec4a9
++       *도메인*은 값이 걸쳐 있는 공간 전체입니다. `Abstractable across Paths to Text`는 어떤
++       경로 타입이든 경로 계열 전체에 걸쳐 추상적으로 만들며, cacophony의 `Pcm`과
++       `Recording`은 신호의 도메인에서 `Domainal`입니다. 이 전치사는 "~의 도메인 전체에
++       걸쳐"로 읽힙니다.
++   entry #Domain   값이 걸쳐 있는 계열이나 공간
+
+@ 0 1 0 1978a4eeada5c0c615770fd6b8930f8b
++ entry .Transportive   `over`가 세분화하는 `Transport` 멤버를 선언함
+
+% 1 1 0 15675af8b815f4831f0ac5ce71f38d2a
+
+@ 0 6 0 155f619366d18d110b6efb64760589d7
++       *운반체*는 값을 나르거나 값을 재는 기준이 되는 것입니다. 스트림의 크레딧
++       (`Streamable by Data over Credit`), 타임라인(`Instant over Unix`), `Parsable`이 그
++       위에서 읽는 형식, superlunary `Stageable` 값이 건너는 스테이지가 그렇습니다. `over`는
++       `in`과 함께, 세분화하는 타입에 바운드가 없는 두 전치사 중 하나이므로 어떤 타입에든
++       붙습니다. 이것과 함께 쓰이도록 의도된 타입은 `Transportive`를 확장합니다.
++   entry #Transport   값을 나르는 것: 크레딧, 타임라인, 형식
+
+@ 0 1 0 0b6128cd8104327c084d3b9f5b1ed134
++ entry .Targetable   `onto`가 세분화하는 `Target` 멤버를 선언함
+
+% 1 1 0 0bd979ad1b354c250a3573f09926c521
+
+@ 0 5 0 079b8d155728fc2b044cecdf21c424fa
++       *대상*은 연산이 도달하는 곳입니다. telekinesis `Fetchable` URL이 해석되는 호스트와
++       경로 대상, parasite `Interceptable` 신호가 보내지는 레지스트리, obligatory
++       `Associable` 세션이 연관되는 응답이 그렇습니다. 산물이 아니라 목적지라는 점에서
++       `Result`와 다릅니다.
++   entry #Target   연산이 도달하는 목적지
+
+@ 0 1 0 047babc0896f0ed41f8c6c511f563db3
++ entry .Contrastive   `against`가 세분화하는 `Contrast` 멤버를 선언함
+
+% 1 1 0 025d92d396a0fef8183ec139541e6d37
+
+@ 0 4 0 0fe388e9418bf1c00d4eb7c1fd6f77c0
++       *대조*는 값이 비교되는 대상입니다. 서로 다른 두 숫자 타입을 비교하는 타입클래스인
++       hypotenuse의 `Commensurable`에는 `Int is Commensurable against Double`이 있습니다.
++   entry #Contrast   값이 비교되는 타입
+
+@ 0 1 0 14a5c395e1b4a0fb076d62471dc9f26b
++ entry .Limited   `under`가 세분화하는 `Limit` 멤버를 선언함
+
+% 1 1 0 1e649a08efd8c17e15002c4b4d94940f
+
+@ 0 4 0 1d61f86c77339e65152f89f27943b59a
++       *한계*는 값을 붙잡아 두는 바운드입니다. nomenclature의 `Nominative`는 규칙 집합 아래에
++       값을 이름 짓고(`plane is Nominative under Rules`), adversaria `Annotated` 필드는 자신을
++       감싸는 타입 아래에서 발견됩니다.
++   entry #Limit   값을 붙잡아 두는 바운드, 규칙 집합 또는 감싸는 것
+
+@ 0 1 0 17483894e95a034b1b45fe9feac63d27
++ entry .Locative   `at`이 세분화하는 `Locus` 멤버를 선언함
+
+% 1 1 0 040555bc9330a2dc1f8b999195382ba2
+
+@ 0 4 0 1d81c1bcb732379501dfb2ba3ef25eea
++       *장소*는 값이 있는 곳입니다. apoplexy `Api`가 제공되는 경로(`Api at "/"`), distillate
++       `Decodable` 인스턴스가 디코딩하는 위치, phoenicia `Typesettable` 텍스트가 조판되는
++       위치가 그렇습니다.
++   entry #Locus   값이 있는 장소, 위치 또는 주소
+
+@ 0 8 0 06d9641288c1928a1e620795db886955
++ entry .in   `refined in form`: `Form` 멤버를 세분화함
++     `refined in form`은 `refined { type Form = form }`으로, 포맷이나 표현을 위한
++     전치사입니다: `Text is Decodable in Json`, `value is Encodable in Tel`, `Ordinal in
++     xs.type`(denominative의 한정된 인덱스). 일부러 바운드가 없으며 `form` 매개변수는 어떤
++     카인드든 허용하므로, `<: AnyKind`로 선언된 `Form`은 적용되지 않은 타입 생성자로
++     세분화될 수 있습니다: `self is Convertible in Map`. 바운드가 없으므로 `Form` 멤버가 없는
++     타입에도 붙어 아무도 읽지 않는 세분화를 만들어 냅니다. `in`과 함께 쓰이도록 의도된
++     타입클래스는 `Formal`을 확장합니다.
+
+% 2 1 0 013db7d6f0d3c4911bf482b6bf61d04c
+
+% 3 1 0 06b0e4f10b690642113b278f9c581439
+
+% 0 1 0 07887918dfb308061e8fcc6deefb9046
+
+% 1 1 0 0b3c4d754ba337431c527a9b9a35418d
+
+@ 0 5 0 1c0ac36284bc5ba4028dc068d48d9fc3
++ entry .on   `refined on plane`: `Plane` 멤버를 세분화함
++     `refined on plane`은 `Planar`를 확장하는 타입을 위한 `refined { type Plane = plane }`
++     입니다: `Path on Linux`, `Path on Classpath`, `Findable on Classpath`로서의
++     `Classloader`. 바운드가 강제되므로, `Plane`이 없는 타입에는 `on`을 붙일 수 없습니다.
+
+% 2 1 0 0402ac012ff307371afccb1712ebfe67
+
+% 3 1 0 0cb72841df98175e113bc169c1f5d3b8
+
+% 0 1 0 17682f4fbd49c80a1acba083740efbea
+
+% 1 1 0 129c89e7a3b460ba1c340051a876ba32
+
+@ 0 4 0 1f713589632111b40de9ef93c4b38151
++ entry .by   `refined by operand`: `Operand` 멤버를 세분화함
++     `refined by operand`는 `Operable`을 확장하는 타입을 위한
++     `refined { type Operand = operand }`입니다: `Quantity is Multiplicable by Duration`,
++     `List[Int] is Traversable by Int`, `Data is Streamable by Data`. 피연산자는 연산이 받는
++     *다른* 타입입니다.
+
+@ 0 4 0 087e9ccb1076c46103981c6e07e96f78
++ entry .to   `refined to result`: `Result` 멤버를 세분화함
++     `refined to result`는 `Resultant`를 확장하는 타입을 위한
++     `refined { type Result = result }`입니다: `Int is Addable by Int to Int`,
++     `Optional[Text] is Mandatable to Text`. 나오는 것을 지정하므로 관례상 구절의 마지막에
++     씁니다.
+
+% 2 1 0 0ca2fa888e1357b214b582ea6aefacfd
+
+% 3 1 0 0574a096f9752c9202329c1914482f19
+
+% 0 1 0 01aa86944a0fec90009b99e85349847b
+
+% 1 1 0 119cecb016b796af0fb73b887846d297
+
+@ 0 4 0 1617dd0a5dd9aa9a0e0414e76d190175
++ entry .of   `refined of topic`: `Topic` 멤버를 세분화함
++     `refined of topic`은 `Topical`을 확장하는 타입을 위한 `refined { type Topic = topic }`
++     입니다: `Html of "br"`, `Property of "java.home"`, `Typeface of "sans-serif"`. 주제는
++     보통 값을 분류하는 리터럴 타입입니다.
+
+@ 0 4 0 01183b3e7603df9e15dee311d46b74fa
++ entry .from   `refined from origin`: `Origin` 멤버를 세분화함
++     `refined from origin`은 `Original`을 확장하는 타입을 위한
++     `refined { type Origin = origin }`입니다: `Int is Distinct from String`(타입이 유니언의
++     멤버가 아니라는 vacuous의 증명), `Record from Specification`(polyvinyl).
+
+@ 0 4 0 02f705e9b5c0d38008cafacbac0b28f6
++ entry .across   `refined across domain`: `Domain` 멤버를 세분화함
++     `refined across domain`은 `Domainal`을 확장하는 타입을 위한
++     `refined { type Domain = domain }`입니다: `Abstractable across Paths to Text`,
++     `Instantiable across Urls from Text`. 도메인은 인스턴스가 전체로서 다루는 타입들의
++     계열입니다.
+
+@ 0 5 0 12c6f39c80e7cde90e3126e6aec4a4e6
++ entry .over   `refined over transport`: `Transport` 멤버를 세분화함
++     `refined over transport`는 `refined { type Transport = transport }`입니다: `Streamable by
++     Data over Credit`, `Instant over Unix`, `Html.Element of "ul" over "li"`. `in`처럼
++     바운드가 없으므로 어떤 타입에든 붙습니다. 이것과 함께 쓰이도록 의도된 타입은
++     `Transportive`를 확장합니다.
+
+@ 0 4 0 0ff9c8512828831d0efa2f64f301f4eb
++ entry .onto   `refined onto target`: `Target` 멤버를 세분화함
++     `refined onto target`은 `Targetable`을 확장하는 타입을 위한
++     `refined { type Target = target }`입니다: 대상 `onto`의 telekinesis `Fetchable` URL,
++     레지스트리 `onto`의 parasite `Interceptable` 신호.
+
+@ 0 3 0 07d16f342d4760f90395faf38d35cdd9
++ entry .against   `refined against contrast`: `Contrast` 멤버를 세분화함
++     `refined against contrast`는 `Contrastive`를 확장하는 타입을 위한
++     `refined { type Contrast = contrast }`입니다: `Int is Commensurable against Double`.
+
+@ 0 5 0 07e13338b53e917d0b3dc6bebd551cf3
++ entry .under   `refined under limit`: `Limit` 멤버를 세분화함
++     `refined under limit`는 `Limited`를 확장하는 타입을 위한 `refined { type Limit = limit }`
++     입니다: `plane is Nominative under Rules`(nomenclature), `Dot.Id is Nominative
++     under Dot.Identifier["a valid DOT identifier"]`(acyclicity), 감싸는 타입 아래의
++     adversaria `Annotated` 필드.
+
+@ 0 4 0 0c28950cf6ae1e7d1340f726a33d7cae
++ entry .at   `refined at locus`: `Locus` 멤버를 세분화함
++     `refined at locus`는 `Locative`를 확장하는 타입을 위한 `refined { type Locus = locus }`
++     입니다: `Api at "/"`(apoplexy), 디코딩하는 위치 `at`의 distillate `Decodable` 인스턴스.
+
+@ 0 3 0 1bd7d7c97c4e74c70b23f8382ef31c83
++ entry .Prepositional   라이브러리의 마커 객체, 멤버가 없음
++     `prepositional` 패키지가 참조할 안정되고 이름 있는 항을 갖도록 존재하는 빈 객체입니다.
++     코드에서 쓰이지 않습니다.

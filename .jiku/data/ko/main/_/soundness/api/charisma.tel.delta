@@ -1,0 +1,136 @@
+jiku 2 language
+
+@ 0 3 0 090c5b85e5af6fa50f2324cb0809ce49
++       `-->`는 `-`로 시작하므로 `+`와 정확히 같은 강도로 결합하고 왼쪽으로 결합합니다. 그래서
++       오른쪽의 합은 괄호로 감싸야 하며, 그렇지 않으면 `+`가 반응식에 적용되어 그 줄은
++       컴파일되지 않습니다. 다른 화살표들은 `+`보다 느슨하게 결합합니다.
+
+@ 0 129 0 0aaf725290a798f418dd2394c65c5f24
++   entry .apply   원자 번호나 기호에 해당하는 원소, 없으면 `Unset`
++       `PeriodicTable(26)`과 `PeriodicTable(t"Fe")`는 둘 다 철입니다. 1부터 118 밖의 번호나
++       알려지지 않은 기호는 `Unset`입니다. 기호 조회는 대소문자를 구분합니다.
++   entry .elements   모든 원소, 원자 번호 순서대로
++   entry .symbols   모든 원소, 기호를 키로 함
++   entry .element   원자 번호에 해당하는 원소, IUPAC 체계적 이름과 기호를 가짐
++       번호의 각 자릿수로부터 임시 이름을 만듭니다(`nil`, `un`, `bi`, `tri`, `quad`, `pent`,
++       `hex`, `sept`, `oct`, `enn`). 여기에 `ium`을 붙이며, 겹친 `i`는 하나를 생략합니다.
++       119는 `Ununennium`(`Uue`), 120은 `Unbinilium`(`Ubn`), 122는 `Unbibium`(`Ubb`)입니다.
++       표에서 실제 이름이 있는 번호를 포함해 모든 번호에 대해 체계적 원소를 줍니다.
++   entry .H   수소, 1번 원소
++   entry .He   헬륨, 2번 원소
++   entry .Li   리튬, 3번 원소
++   entry .Be   베릴륨, 4번 원소
++   entry .B   붕소, 5번 원소
++   entry .C   탄소, 6번 원소
++   entry .N   질소, 7번 원소
++   entry .O   산소, 8번 원소
++   entry .F   플루오린, 9번 원소
++   entry .Ne   네온, 10번 원소
++   entry .Na   소듐, 11번 원소
++   entry .Mg   마그네슘, 12번 원소
++   entry .Al   알루미늄, 13번 원소
++   entry .Si   규소, 14번 원소
++   entry .P   인, 15번 원소
++   entry .S   황, 16번 원소
++   entry .Cl   염소, 17번 원소
++   entry .Ar   아르곤, 18번 원소
++   entry .K   포타슘, 19번 원소
++   entry .Ca   칼슘, 20번 원소
++   entry .Sc   스칸듐, 21번 원소
++   entry .Ti   타이타늄, 22번 원소
++   entry .V   바나듐, 23번 원소
++   entry .Cr   크로뮴, 24번 원소
++   entry .Mn   망가니즈, 25번 원소
++   entry .Fe   철, 26번 원소
++   entry .Co   코발트, 27번 원소
++   entry .Ni   니켈, 28번 원소
++   entry .Cu   구리, 29번 원소
++   entry .Zn   아연, 30번 원소
++   entry .Ga   갈륨, 31번 원소
++   entry .Ge   저마늄, 32번 원소
++   entry .As   비소, 33번 원소
++   entry .Se   셀레늄, 34번 원소
++   entry .Br   브로민, 35번 원소
++   entry .Kr   크립톤, 36번 원소
++   entry .Rb   루비듐, 37번 원소
++   entry .Sr   스트론튬, 38번 원소
++   entry .Y   이트륨, 39번 원소
++   entry .Zr   지르코늄, 40번 원소
++   entry .Nb   나이오븀, 41번 원소
++   entry .Mo   몰리브데넘, 42번 원소
++   entry .Tc   테크네튬, 43번 원소
++   entry .Ru   루테늄, 44번 원소
++   entry .Rh   로듐, 45번 원소
++   entry .Pd   팔라듐, 46번 원소
++   entry .Ag   은, 47번 원소
++   entry .Cd   카드뮴, 48번 원소
++   entry .In   인듐, 49번 원소
++   entry .Sn   주석, 50번 원소
++   entry .Sb   안티모니, 51번 원소
++   entry .Te   텔루륨, 52번 원소
++   entry .I   아이오딘, 53번 원소
++   entry .Xe   제논, 54번 원소
++   entry .Cs   세슘, 55번 원소
++   entry .Ba   바륨, 56번 원소
++   entry .La   란타넘, 57번 원소
++   entry .Ce   세륨, 58번 원소
++   entry .Pr   프라세오디뮴, 59번 원소
++   entry .Nd   네오디뮴, 60번 원소
++   entry .Pm   프로메튬, 61번 원소
++   entry .Sm   사마륨, 62번 원소
++   entry .Eu   유로퓸, 63번 원소
++   entry .Gd   가돌리늄, 64번 원소
++   entry .Tb   터븀, 65번 원소
++   entry .Dy   디스프로슘, 66번 원소
++   entry .Ho   홀뮴, 67번 원소
++   entry .Er   어븀, 68번 원소
++   entry .Tm   툴륨, 69번 원소
++   entry .Yb   이터븀, 70번 원소
++   entry .Lu   루테튬, 71번 원소
++   entry .Hf   하프늄, 72번 원소
++   entry .Ta   탄탈럼, 73번 원소
++   entry .W   텅스텐, 74번 원소
++   entry .Re   레늄, 75번 원소
++   entry .Os   오스뮴, 76번 원소
++   entry .Ir   이리듐, 77번 원소
++   entry .Pt   백금, 78번 원소
++   entry .Au   금, 79번 원소
++   entry .Hg   수은, 80번 원소
++   entry .Tl   탈륨, 81번 원소
++   entry .Pb   납, 82번 원소
++   entry .Bi   비스무트, 83번 원소
++   entry .Po   폴로늄, 84번 원소
++   entry .At   아스타틴, 85번 원소
++   entry .Rn   라돈, 86번 원소
++   entry .Fr   프랑슘, 87번 원소
++   entry .Ra   라듐, 88번 원소
++   entry .Ac   악티늄, 89번 원소
++   entry .Th   토륨, 90번 원소
++   entry .Pa   프로트악티늄, 91번 원소
++   entry .U   우라늄, 92번 원소
++   entry .Np   넵투늄, 93번 원소
++   entry .Pu   플루토늄, 94번 원소
++   entry .Am   아메리슘, 95번 원소
++   entry .Cm   퀴륨, 96번 원소
++   entry .Bk   버클륨, 97번 원소
++   entry .Cf   캘리포늄, 98번 원소
++   entry .Es   아인슈타이늄, 99번 원소
++   entry .Fm   페르뮴, 100번 원소
++   entry .Md   멘델레븀, 101번 원소
++   entry .No   노벨륨, 102번 원소
++   entry .Lr   로렌슘, 103번 원소
++   entry .Rf   러더포듐, 104번 원소
++   entry .Db   더브늄, 105번 원소
++   entry .Sg   시보귬, 106번 원소
++   entry .Bh   보륨, 107번 원소
++   entry .Hs   하슘, 108번 원소
++   entry .Mt   마이트너륨, 109번 원소
++   entry .Ds   다름슈타튬, 110번 원소
++   entry .Rg   뢴트게늄, 111번 원소
++   entry .Cn   코페르니슘, 112번 원소
++   entry .Nh   니호늄, 113번 원소
++   entry .Fl   플레로븀, 114번 원소
++   entry .Mc   모스코븀, 115번 원소
++   entry .Lv   리버모륨, 116번 원소
++   entry .Ts   테네신, 117번 원소
++   entry .Og   오가네손, 118번 원소

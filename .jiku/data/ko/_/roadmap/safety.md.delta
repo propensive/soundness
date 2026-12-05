@@ -1,0 +1,474 @@
+jiku 2 language
+
+@ 0 1 0 01c7cb95a5e831a91c0c521ea72c99aa
++ # 케이퍼빌리티와 효과
+
+@ 0 6 0 1c6b63aec3a98d84047132d6260e5ae3
++ 정직한 시그니처는 그 강제만큼만 정직합니다. 캡처 검사는 효과에 관한 시그니처의 약속을 검증할 수 있게
++ 하고, 분리 검사는 변경을 구성 단계에서부터 안전하게 만들며, `raises` 메커니즘은 실패를 타입에서 보이게
++ 합니다. 세 가지 모두 이미 기본값입니다(빌드의 447개 모듈 중 435개가 분리 검사로 컴파일됩니다). 하지만
++ 기본값은 보장과 같지 않습니다. 모든 `caps.unsafe` 호출은 검사기의 판단을 손으로 뒤집은 곳이며, 하나하나가
++ 안전성 주장에 대해 남아 있는 차용증입니다.
+
+@ 0 9 0 193a84f9df03ab5f0e8c03414653464e
++ 따라서 탈출구가 이 트랙의 핵심 척도입니다. 일부는 알려진 퇴역 방법이 있는 진짜 부채이고, 다른 일부는
++ 캡처 검사기 자체의 결함이나 빈틈 때문에 막혀 있습니다. 그리고 후자는 우리가 고칠 몫입니다. Soundness는
++ 설계상 Proscala 컴파일러로 빌드되기 때문입니다. 케이퍼빌리티나 효과 검사가 요구할 때마다 컴파일러를
++ 수정할 수 있습니다. `rep/` 디렉터리는 각 장애 유형의 최소 재현을 담고 있으며, `rep/STATUS.md`는
++ 어떤 것이 고쳐졌고, 어떤 것이 열려 있으며, 어떤 것이 상류에 보고되었는지를 밝힙니다. 유일한 제약은
++ 바깥쪽으로의 호환성입니다. Proscala가 무엇을 하든, Soundness가 배포하는 아티팩트는 주류 Scala
++ 컴파일러가 읽을 수 있어야 합니다. 이 트랙은 `caps.unsafe`에 대한 grep이 아무것도 돌려주지 않고, 그
++ 가독성 보장이 가정되는 것이 아니라 강제될 때 끝납니다.
+
+@ 0 2 0 0df5a7de4c0e774f146e091da36d7339
++ 2026-10-07에 `lib/`를 측정한 결과, 눈에 보이는 탈출구가 1485개 있고, 이름 붙은 래퍼 뒤에 숨은 것이
++ 대략 그만큼 더 있습니다.
+
+% 2 1 0 1ebfb6768706bc6109c31252bcec103d
+
+@ 0 12 0 0027dafa4aad33b81878eee484f4c5c0
++ column  탈출구
++ column  종류
++ column  개수
++ row  `untrackedCaptures`  보임  505
++ row  `unsafeAssumePure`  보임  511
++ row  `unsafeAssumeSeparate`  보임  419
++ row  `unsafeErasedValue`  보임  50
++ row  `Array.unsafeFrozen`  래퍼  283
++ row  `Array.unsafeJvm`  래퍼  205
++ row  `Array.frozen`  래퍼  151
++ row  `unsafeMutable`/`unsafeImmutable`  래퍼  ~40
++ row  `!!`  래퍼  30
+
+% 1 1 0 099946063bedaa331e6425010783c420
+
+@ 0 2 0 11de6e3e0b4c67cd110e86249f64c0db
++ 남은 것은 하나의 문제가 아니라 아홉 개의 문제이며, 그 난이도는 같지 않습니다. 근본 원인별로 묶으면
++ 다음과 같습니다.
+
+% 2 1 0 02606fecf890c71716aa29f72753a464
+
+@ 0 12 0 189511042cf62bd40b68dd24134e2b48
++ column  묶음
++ column  개수
++ column  퇴역시키는 항목
++ row  `var`/`val` 필드의 `@untrackedCaptures` (var 437개, 그중 약 270개는 원시 타입, `Optional` 또는 불변 컬렉션 타입)  505  `safety-1`의 방법, 모듈별로
++ row  테스트 하네스의 `unsafeAssumeSeparate` (tmux 드라이버, `await`, `recur`)  236  하네스마다 대여 형태의 헬퍼 하나 (`safety-9`)
++ row  JSON-RPC 바인딩의 파생 앵커 `unsafeAssumePure(Json.…Derivation.derived)`  103  전술이 공유되고 나면 필드 순수성 규칙 (`safety-8`)
++ row  SAM이 전술을 캡처하는 봉인된 코덱 given  ~125  `safety-8`로 막힘이 풀리는 정직한 `^{tactic}` given 형태
++ row  배타적 전술 중첩 `unsafeAssumeSeparate(json.as[…])`와 contingency 자체의 세 봉인  ~60  `safety-8`
++ row  self/콜백/핸들 세탁 (`unsafeAssumePure(this)`, RPC 프록시, 저장된 콜백)  ~60  사용처별 설계
++ row  `() -> …`로 세탁된 이름에 의한 요소 코덱 썽크  ~46  이름 붙일 수 있는 이름에 의한 캡처 (`safety-10`)
++ row  소거된 증거를 위한 `unsafeErasedValue`  50  `compiletime.erasedValue`로 충분하다면 기계적임
++ row  스테이징, 인용, 매크로 (인용의 벽)  ~27  컴파일러 쪽
+
+% 1 1 0 1b24c0dbbc6b330b09572886e3c1705e
+
+@ 0 1 0 0c0d9dd5db7d32ca0190c6fa32c2b6a2
++ 이 트랙의 항목들과 그 시기 및 필수 의존 관계는 다음과 같으며, [`status.tel`](status.tel)이 각 항목의 진행 상태를 기록합니다.
+
+% 2 1 0 1a49486c3b4d2d2d15f5c2c51b85eebd
+
+@ 0 16 0 001899cdbad52d0d196c6a17622bf585
++ column  항목
++ column  제목
++ column  시기
++ column  선행 항목
++ row  safety-1  `untrackedCaptures` 퇴역  단기
++ row  safety-2  남은 모든 탈출구에 사유 명시  단기
++ row  safety-3  고정된 툴체인에서 `rep/` 실행  단기
++ row  safety-4  탈출구 없음  중기 → 장기  safety-8, safety-10
++ row  safety-5  포크는 함정이 아니라 자산  장기
++ row  safety-6  면제 없는 분리 검사  장기
++ row  safety-7  grep 하나씩이 아니라 탈출 표면 전체를 측정  단기
++ row  safety-8  전술은 공유 케이퍼빌리티  단기  safety-3
++ row  safety-9  테스트 하네스는 봉인하지 않음  단기 → 중기
++ row  safety-10  이름에 의한 매개변수를 캡처 집합에서 지칭 가능  중기  safety-3
++ row  safety-11  3.10 계열이 무엇을 고치는지 평가  단기 → 중기  safety-3
++ row  safety-12  케이퍼빌리티 표준  단기
+
+% 1 1 0 13db5320d118f5480b5793462fe33b3b
+
+@ 0 1 0 19afaa45c8a8c1381bde4883abe140bf
++ ## safety-1: `untrackedCaptures` 퇴역
+
+@ 0 2 0 117b1ab886816b5a02d05f743954b7cb
++ 시기: 단기
++ 기준선: 385회 (2026-10-21 측정. 2026-10-08에 484, 2026-10-07에 507, 2026-09-25에 468, 2026-08-01에 288)
+
+@ 0 17 0 136eb77bbe0b2b5c1c8aab17a8790535
++ 퇴역 방법은 문서화되어 있고 기계적입니다. 어노테이션이 붙은 클래스는 `caps.Mutable`이 되고, 변경하는
++ 메서드는 `update def`가 되며, 소비자는 `X^`를 보유하고, 상호 역참조는 평평하게 만듭니다. 어노테이션
++ 중 437개는 `var`에 붙어 있고, 그중 약 270개는 아직 `Mutable`이 아닌 클래스 안의 원시 타입,
++ `Optional`, 불변 컬렉션으로, 분류자가 빠진 탓에 가려진 순수한 데이터입니다. 처음 다룰 모듈은 이미
++ 일부 마이그레이션된 것들(xylophone의 `Xml` 파서, sibylline의 `Llm`, stratiform의 `Tel`, zephyrine의
++ core)이고, 그다음은 크기순으로 나머지입니다. 88개의 `AnyRef | Null` 필드는 다릅니다. 각각은 검사기를
++ 몰래 지나친 케이퍼빌리티 핸들이며, 일괄 정리가 아니라 하나하나가 설계 사례입니다. 첫 번째 정리(원시
++ 타입의 어노테이션을 모두 벗겨 내고 컴파일러가 이의를 제기하게 함)에서는 140개 중 2개만 제거할 수
++ 있었습니다. 나머지는 `Stateful`이 아닌 클래스 안의 `var`나 클로저가 캡처한 지역 변수를 보호하며,
++ 클래스를 `Stateful`로 만들면 그 클래스와 호출자들에게 읽기 전용과 `update def` 규율이 적용됩니다.
++ 그래서 방법은 변경 하나에 클래스 하나입니다. 첫 번째인 `profanity.Board`와 그 여섯 표면(그리고
++ 표면들이 크기를 읽는 `Terminal`)은 어노테이션 22개와 분리 봉인 세 개를 제거하고 태그가 붙은 순수성 봉인
++ 하나로 대신했습니다(`Stdio.print`는 인터페이스상 읽기 전용입니다). `rep/DECISIONS.md`는 실제로 진행된
++ 대로의 방법을 기록하며, 그 방법을 형성한 두 규칙도 포함합니다. 읽기 전용 메서드는 캡처된 순수하지 않은
++ 썽크를 사용할 수 없고, 팩토리는 신선한 `X^`를 반환해야 하며 그렇지 않으면 모든 보유자가 읽기 전용
++ 별칭이 됩니다.
+
+@ 2 1 0 1ef2d469040a060b14bd3c2c3ff2fa86
++ 완료 조건:
+
+% 0 1 0 1f6f0038c39163ff163d95deb0bd73ed
+
+@ 0 1 0 13e9552d0eb80870035839ffe97036db
++ ## safety-2: 남은 모든 탈출구에 사유 명시
+
+@ 0 2 0 099f4e9d1d569e591f27b66b26654f54
++ 완료: #2306 (2026-10-21)
++ 기준선은 `unsafeAssumeSeparate` 419개, `unsafeAssumePure` 511개, `unsafeErasedValue` 50개였습니다 (2026-10-07 측정. 2026-09-25에는 416, 502, 50. 2026-08-01에는 323, 273, 45). 그중 `rep/`를 조금이라도 인용한 것은 37개, 사례 단위로 인용한 것은 2개였습니다. 2026-10-21에 탈출구는 218, 289, 35개, 그리고 `untrackedCaptures` 381개이며, 모두 태그가 붙어 있습니다. `etc/check-escape-count.py --tags`가 태그별로 잔여를 읽으며, 그 래칫은 `untagged`를 0으로 유지합니다.
+
+@ 0 3 0 1feae4f7a96fbc3f022908b554c9f7b9
++ 각 사용처는 지금 고칠 수 있거나, 이름이 붙은 무언가에 막혀 있습니다. 분류 작업은 사유 태그의 닫힌
++ 어휘로 그 구별을 명시합니다. 이 태그들은 케이퍼빌리티 표준(`safety-12`)에 정의되어 있고 각각
++ `rep/` 사례나 표준의 한 절에 대응합니다.
+
+% 0 1 0 1c9e2208c21875391945ddbf49bd618c
+
+% 0 1 0 0d09a2adee7bd51203ce3fad242429c7
+
+@ 0 3 0 18fa692d814cf39d034a33e3183b5fce
++ `[test-harness]` 등입니다. 탈출구는 인접한 주석에 태그를 지니며, 집계(`safety-7`)는 태그별로 잔여를
++ 세는데, 이것이 포크 작업 대기열을 결정하고, 태그 없는 개수가 래칫으로 0까지 내려간 뒤에는 태그 없는
++ 사용처가 있으면 실패합니다.
+
+@ 0 2 0 13a881e95f2cc2d91a2f980ad6388e1c
++ 완료 조건: `lib/`에 남은 모든 `caps.unsafe` 사용처가 사유 태그를 지니며, 집계 스크립트가 태그 없는
++ 사용처를 0개로 보고하는 것으로 확인함. `python3 etc/check-escape-count.py --tags`.
+
+@ 0 1 0 038c7138fd40e3b10f39cd12aa8501be
++ ## safety-3: 고정된 툴체인에서 `rep/` 실행
+
+@ 2 1 0 0b7d5ace6225104206e8ccbf391a069b
++ 시기: 단기
+
+@ 0 9 0 03b95c4488d1df8c0386d3bdc42c2903
++ 대기열은 그 항목을 실행할 수 있을 때에만 대기열입니다. 2026-10-07까지 `rep/compile.sh`는 기본
++ 3.8.4 컴파일러를 가져왔고 탐침 스크립트는 로컬에서 빌드한 워크트리를 지칭했으므로, 어떤 사례도 빌드가
++ 실제로 사용하는 포크 릴리스에서 다시 실행된 적이 없었습니다. 그리고 포크의 선택적 수정(`-Z…`)이
++ 전달된 적이 없었으므로, 고쳐진 사례도 여전히 빨간색으로 보일 수 있었습니다. 이제 `rep/toolchain.sh`가
++ `build.mill`에서 읽은 `-Z` 플래그와 함께 캐시된 릴리스의 `dotc`를 실행합니다. 모든 사례와 탐침
++ 스위트가 그 아래에서 다시 실행되고, `rep/STATUS.md`가 판정을 기록합니다. 이 항목이 예전에 지칭하던
++ `capturing-raises` 유형은 2026-07-06에 원천에서 고쳐졌으며(주변 전술을 `caps.Unscoped`로) 컴파일됩니다.
++ 이제 주된 유형은 배타적 전술 중첩(`safety-8`)과 이름에 의한 캡처 빈틈(`safety-10`)입니다.
+
+@ 0 2 0 1b522c6d5497df511f25c11145ec8e04
++ 완료 조건: `rep/STATUS.md`가 고정된 릴리스에서 모든 사례에 대한 판정을 기록하고, 탐침 스위트와 보정된
++ 모든 사례가 깨끗한 체크아웃에서 예상대로 성공함.
+
+@ 0 1 0 01e7de354fbdd46a0273a4e1f54a5cec
++ ## safety-4: 탈출구 없음
+
+@ 0 3 0 01996f7c07f8cddd1d450025857f2b50
++ 시기: 중기 → 장기
++ 선행 항목: safety-8, safety-10
++ 기준선: 총 928회 (2026-10-21 측정. 2026-10-07에 1485, 2026-09-25에 1436, 2026-08-01에 929)
+
+@ 0 1 0 1517b914591e3df40b95a240d30e4998
++ 장애물이 해결되면 잔여는 0까지 줄어듭니다. grep이 신호입니다.
+
+@ 2 1 0 14b625c5827357bc0b5e7d9f84f52a02
++ 완료 조건:
+
+% 0 1 0 13c77e5a6bb58be609892811b1fa93c7
+
+@ 0 1 0 0e0da2a4829a9a5c1e83b0fbd8a1ffd1
++ ## safety-5: 포크는 함정이 아니라 자산
+
+@ 2 1 0 0750a37f4f9676d10380c7a834002907
++ 시기: 장기
+
+@ 0 5 0 130610219ce42159006bbe717d65df5c
++ Proscala로 빌드하는 것은 부채가 아니라 설계 결정입니다. 캡처 검사기를 고칠 자유가 있기에 탈출구 없음에
++ 도달하는 것이 애초에 가능해집니다. 그 자유를 안전하게 지켜 주는 것은 하류의 가독성, 즉 배포된 모든
++ 아티팩트를 주류 Scala 컴파일러로 빌드한 프로젝트에서 계속 사용할 수 있다는 것과, 상류의 각 릴리스로의
++ 리베이스 비용을 두려워하는 대신 알고 있다는 것입니다.
+
+@ 0 6 0 0d4758a3f06ca5870c2b155b83aa51c0
++ Soundness가 배포하는 아티팩트는 포크 전용 라이브러리 심볼 하나, 즉 `scala.Spreadable`(proscenium의
++ `multiSpreads` given들)을 참조합니다. 주변 전술이 `safety-8`부터 #2328이 그것들을 순수하게 만들 때까지
++ 지녔던 `scala.caps.SharedUnscoped`는 더 이상 참조되지 않습니다. 이 심볼은 포크의 보조
++ `proscala-library` jar에 담겨 배포됩니다. 따라서 주류
++ 소비자는 클래스패스에 그 jar가 있어야 합니다. 아래의 가독성 테스트는 그 사실을 밝히거나 그것을
++ 불필요하게 만들어야 합니다.
+
+@ 0 2 0 1ede65794dd5ffd11454e2495a3d0e23
++ 완료 조건: CI 테스트가 주류 Scala 프로젝트에서 배포된 Soundness 아티팩트를 사용하고, `rep/`가 리베이스
++ 절차와 가장 최근 두 리베이스의 측정된 비용을 문서화함.
+
+@ 0 1 0 03d3a8e15bb00a6c05516b991ab98741
++ ## safety-6: 면제 없는 분리 검사
+
+@ 0 4 0 06fbcd2acc5562f71c30a858c5ecda33
++ 시기: 장기
++ 기준선: 447개 모듈 중 12개가 `settings.sep`에서 하향 선택함. 11개는 평범한 옵션으로, 1개는
++ `settings.cc`로 내려가며, 각각 `build.mill`에 사유 주석이 있음 (2026-10-21 측정. 2026-10-07에는
++ 464개 중 81개, 2026-09-25에는 424개 중 87개)
+
+@ 0 7 0 10e2335bd652acdb1fe36f3ce34c2ac1
++ 이제 분리 검사가 기본값입니다. #2202 이후 `Component`, `Tests`, `Benchmarks`는 `checking`을
++ 재정의하지 않는 한 모두 `settings.sep`으로 컴파일되므로, 모듈은 누락이 아니라 선언에 의해서만 검사되지
++ 않습니다. 남은 열두 개는 각각 장애물을 명시합니다. 배타적 페이로드 배열을 필드로 보유한 스위트
++ 객체(경쟁 라이브러리 벤치마크), 억제된 출처에서 다시 검사되는 WASI 백엔드, orthodoxy의 `NoPadding`
++ 테스트 등이며, 최종 상태에는 하나도 없습니다. 각각은 해당 `rep/` 사례가 성공하면 일회성 탐침
++ (`rep/probe-suite.sh`, `rep/probe-core.sh`)으로 전환됩니다.
+
+@ 0 1 0 14e9272e31392a5b15ca133dbcf2784c
++ 완료 조건: `build.mill`의 어떤 컴포넌트도 `settings.sep`보다 약한 설정으로 컴파일되지 않음.
+
+@ 0 1 0 0d58307660767b1601142856b09349f0
++ ## safety-7: grep 하나씩이 아니라 탈출 표면 전체를 측정
+
+@ 2 1 0 177df81bb783710c1129de8ac02f7630
++ 시기: 단기
+
+@ 0 6 0 02f2b7b906fc2fa81b2fc171e62fab73
++ 이 트랙이 줄여 나가는 탈출구는 측정과 측정 사이에 낡아 버린 기준선에서 손으로 세었습니다. `safety-4`의
++ 929는 2026년 8월에 측정되었는데, 누군가 grep을 다시 돌리기 전에 이미 1400을 넘어 있었습니다. 래칫
++ 두 개가 표면의 일부를 파일별로, 강제력 있게 제대로 다루었습니다. `while`, `readUnchecked`,
++ `charAt`에 대한 `etc/check-while-count.py`와, core 소스만을 대상으로 하나의 총합으로 `xs.stdlib`
++ 다리를 세는 `etc/check-stdlib-count.sh`입니다. 나머지는 측정되지 않았습니다.
+
+@ 0 11 0 07de880aa2dddb620f8a7456ab7bcd76
++ flare 플러그인(`etc/tools`에 고정되어 있고, `.pyrocosm/flare/config.tel`로 구성되며,
++ `flareToolchain`의 `-P:flare:` 옵션으로 검사되는 모든 컴포넌트에서 활성화됨)이 집계를 제공합니다.
++ 구성에 있는 모든 규칙을 소스 전체에 걸쳐 셉니다. 선언된 탈출(`unsafely`, `caps.unsafe` 계열, `unsafe`
++ 접두사가 붙은 모든 이름, 토큰으로 관문이 걸린 모든 메서드), 컴파일러 신뢰 우회(`asInstanceOf`, `.nn`,
++ `@unchecked`, `???`, 모두 잡는 절), 부분 읽기, 그리고 스트리밍 커널이 가두어 두려는 명령형 구성
++ 요소입니다. `make unsafety`는 `flare metrics --dry-run`을 실행해 이를 출력하고, `flare metrics`는
++ 이를 커밋마다 git 노트에 기록하므로, 추세는 로드맵의 문단이 아니라 git 안에 남습니다. 규칙 하나는 이미
++ 관문 역할을 합니다. `S1.1`, 즉 `(using Unsafe)`를 받는 메서드는 이름이 `unsafe…`여야 한다는 규칙은
++ 빌드를 실패시킵니다. 그 역인 `S1.2`는 권고 사항이며, 이를 어기는 정의 여덟 개가
++ `doc/standards/naming.md`에 나열되어 있습니다.
+
+@ 0 7 0 05d9c1dd65e2b0780551fef8f9deee28
++ 관문은 존재합니다. `make build`(와 `make check-escapes`)가 실행하는 `etc/check-escape-count.py`는
++ `etc/escape-baseline.tsv`에 파일별 기준선을 유지합니다. 네 가지 `caps.unsafe` 탈출구, 캡처를 숨기는
++ 배열 래퍼(`Array.unsafeFrozen`, `Array.unsafeJvm`, `Array.frozen`, `!!` 소거된 증거 연산자),
++ 케이퍼빌리티를 검사기 너머로 옮기는 캐스트, 그리고 사유 태그가 없는 탈출구입니다.
++ `check-while-count.py`와 같은 `--update`/`--totals` 의미 체계를 가지며, 사유 태그별 잔여를 보여 주는
++ `--tags`(`safety-2`)도 있는데, 그 닫힌 어휘는 스크립트 안에 있습니다. 2026-10-09에 처음 채워졌고
++ 2026-10-21에 다시 채워졌습니다.
+
+% 2 1 0 083dba319a53a06e02afa5d7f66593ad
+
+@ 3 1 0 1c646d6a318a9aec0cd4c03977aaddc1
++ column  열
+
+% 0 1 0 026c7839bedb00f418e621b84fef5625
+
+% 0 1 0 0aeb4d4aca2112921f19361456d03ca6
+
+% 0 1 0 1eaba987b6f5ca2505b986e9edec36c2
+
+% 0 1 0 1eb7f01b78fc38291388a165dfc13355
+
+% 0 1 0 181d839950587e230f73151ef71cea31
+
+% 0 1 0 001dd397441b20621dedd44940c85060
+
+% 1 1 0 07e8f192bb3086c8158917cf549dcf25
+
+% 0 1 0 0f7bc8b23e2cc61a0a7a71a700e2b483
+
+% 1 1 0 15a24f07c8f06785039e050362285ea1
+
+% 0 1 0 013e0e54bcec410d0ed872c8351637ab
+
+% 1 1 0 0e7190db6875cd84179acf13019ced62
+
+% 0 1 0 11ee15eebdf6b84c0f4b1e59571c4c49
+
+% 1 1 0 0e327398a0367fd50d31c0b4b734cfab
+
+% 0 1 0 013e0e54bcec41100ed872c8351637ae
+
+% 1 1 0 1a8d3941e55362f41027beddc68832fe
+
+% 0 1 0 1df1b03967935acd15e77ed58231b5e9
+
+% 1 1 0 11983f8add5e7c73077066e983a2f90a
+
+% 0 1 0 0de10594519ffecd097249e35e56fe6c
+
+% 1 1 0 0234fb6966cfa5c40cd7b035f8ad7fdc
+
+% 0 1 0 051c7a3b91294873180b7106202e49ec
+
+% 1 1 0 06a1b435fe427d0c1ae771bfd73444f5
+
+% 0 1 0 0dfc4dee4dd55b85082511523f679178
+
+% 1 1 0 185b30220bc5a3431f2edbe42b8dc90a
+
+% 0 1 0 00526481a1e5a6610fd24572fa3b8b76
+
+% 1 1 0 00cdec08fcf0657906ad04e9f244f738
+
+% 0 1 0 167b22ff591b6d2c0e5825ae46487802
+
+% 0 1 0 130f682d84805d9511a39c06da790f1c
+
+% 1 1 0 12d29749db93de0e0180609ec18289b2
+
+@ 0 5 0 0f07abc70dc668450673bdda1b237e81
++ `xs.stdlib` 래칫은 2026-10-26에 합쳐졌습니다. 다리는 벤치마크를 제외하고 core와 테스트 소스 모두에서
++ 파일별로 셉니다(이전 스크립트는 사용처 중 1000개가 있던 테스트를 제외했고, `. stdlib` 연속 줄 형태를
++ 놓쳤습니다). 세 형태 열은 잔여를 대기열로 읽고, 네 번째 열은 `core-3`의 임포트를 셉니다. `--stdlib`는
++ 다리 뒤에 오는 것별로 잔여를 나열합니다. 열과 그 초기값은 다음과 같습니다.
+
+% 2 1 0 1f348fcfe012db540ac165a0896c8269
+
+@ 0 8 0 192b00f110beb97c18b54fc6b0c6567d
++ column  열
++ column  세는 대상
++ column  초기값
++ row  `stdlib`  다리의 모든 사용  1859
++ row  `stdlibGate`  dysasymptotic 관문 우회: `xs.stdlib.head`, `.stdlib(i)`, 크기 읽기  464
++ row  `stdlibRound`  왕복 변환: `xs.stdlib.toList`, `Array.from(xs.stdlib)`  310
++ row  `stdlibIterator`  다리를 통해 얻은 이터레이터  62
++ row  `collectionImport`  직접적인 `scala.collection` 임포트  340
+
+% 1 1 0 1f3980007cb1390a113e59519f34d5ae
+
+@ 0 1 0 1aac23c1e79f094514db6c52ccf93d10
++ 남은 것은 `while` 래칫을 합치는 일입니다.
+
+@ 0 3 0 195a5e36b5a8169b017fea908bad5019
++ 완료 조건: 모든 릴리스에서 집계가 기록되고, `safety-1`, `safety-2`, `safety-4`가 손으로 돌린 grep이
++ 아니라 집계에서 기준선을 읽으며, 파일별 관문이 `etc/check-while-count.py`를 대체함.
+
+@ 0 1 0 1d0e277801fe1eed1168376d7fbc6ff8
++ ## safety-8: 전술은 공유 케이퍼빌리티
+
+@ 0 3 0 088836575af765b219e94b888988efbe
++ 완료: #2195 (2026-10-07). grep의 마지막 적중이었던, 옛 봉인을 설명하는 `Emit.scala`의 주석은 #2306에서 문구가 바뀜
++ 선행 항목: safety-3
++ 기준선: `lib/*/src/core`에 배타적 전술 중첩 봉인 약 60개, 그중 3개는 contingency에 있음. 하류에 파생 앵커 103개와 봉인된 코덱 given 약 125개 (2026-10-07 측정)
+
+@ 0 8 0 0790976c15a82e590532ebb7bb55b322
++ `contingency.Emit`, 따라서 `raises` 뒤에 있는 케이퍼빌리티인 `Tactic`은 7월에 "보수적인 분류"로
++ 선택된 `caps.ExclusiveCapability`입니다. 이는 잔여에서 가장 큰 단일 근본 원인입니다. `Json#as`를 위해
++ 소환된 코덱은 주변 전술을 캡처하고, `as`는 같은 전술을 using 매개변수로 받습니다. 하나의 호출 안에서
++ 하나의 *배타적* 케이퍼빌리티를 두 번 사용하는 것이며, 분리 검사는 이를 거부합니다
++ (`rep/sepcheck-probes/p15`). 모든 `unsafeAssumeSeparate(json.as[…])`는 그 오류이며, JSON-RPC
++ 바인딩의 파생 앵커들은 파생 안에서 같은 이유로 정직한 전술 매개변수 형태를 포기했습니다.
+
+@ 0 11 0 176c53f23b51150806ffc8ddfd1c6ae8
++ 전술은 본질적으로 공유됩니다. 많은 코덱이 정당하게 하나의 전술을 별칭으로 가지며, 오류를 발생시키는 것은
++ 소비하지 않는 효과입니다. `caps.SharedCapability`는 모든 `raises`/`emits` 캡처를 계속 추적하면서,
++ 하나의 전술의 별칭들만 중첩 검사에서 면제합니다. 그러면 변경을 일으키는 전술(누적, `Foci`)은 내부적으로
++ 순차적이어야 하며, 이는 `Monitor`와 parasite 대기열에 이미 취한 입장입니다. 주변 전략은
++ `caps.Unscoped`를 버립니다(무관한 분류자는 결합할 수 없습니다, `p16`). 고정된 릴리스에서는 최소한의
++ `raises` 형태에 더 이상 그것이 필요하지 않습니다(`rep/shared-unscoped`, 성공). 전환은 탐침으로
++ 관문이 걸립니다. 먼저 contingency를, Soundness 기반의 `capturing-raises` 사례를 관문으로 삼아 하고,
++ 완전한 형태가 수준의 벽에 부딪히면 포크가 공유되면서 수준이 면제되는 분류자를 추가한 뒤 전환을
++ 진행합니다. 그다음은 jacinta(`as`가 쓰지 않는 전술 매개변수를 버림), 소비자 정리(sibylline,
++ tarantula, orthodoxy, breviloquence, ethereal, `abort` 썽크 봉인), 그리고 앵커입니다.
+
+@ 0 12 0 078dfbe0ce5d2129089a72b6a92eba42
++ 상태: `Emit`은 공유되고 전략들은 평범한 `Tactic`입니다. 아홉 모듈의 중첩 봉인이 사라졌습니다
++ (`unsafeAssumeSeparate` 419 → 350). 수준의 벽은 한 가지 형태로 살아남았습니다. 파생의 필드 썽크 안에서
++ 소환된 `strategies.throwUnsafely`(`rep/sepcheck-probes/p17`, 3.10에서도 같음)로, 사용자에게 드러나는
++ 것이므로 포크는 주변 전략을 위해 `caps.SharedUnscoped`(proscala `sharedunscoped`)를, 공유 전술이 모든
++ `Sessional` 대여에서 드러낸 `normalizeLocalCaps` 충돌을 위해 `rootclassify`를 얻었습니다. 둘 다
++ 3.9.1-dev-p18에 포함되었습니다. (#2328이 나중에 Soundness에서 `SharedUnscoped`를 퇴역시켰습니다. 주변
++ 전략은 상류의 `canThrowAny`처럼 *순수한* 값이고, `Emit`은 `caps.Control`입니다. `rep/DECISIONS.md`를
++ 보십시오.) 대신 공유 *전역* 전략 값도 시도했지만 기각되었습니다. 패키지는 케이퍼빌리티를 내보낼 수
++ 없고, `object strategies`는 모든 사용자 객체에 `uses soundness.strategies`를 강제하며,
++ 케이퍼빌리티 클래스 인스턴스는 순수한 타입을 가질 수 없습니다(`rep/DECISIONS.md`). 파생 앵커(이제
++ `[field-purity]`)는 남아 있습니다.
+
+@ 0 1 0 1c63386602657f16155eabf3aed00aaf
++ 완료 조건: `Emit extends caps.SharedCapability`. `git grep -c 'unsafeAssumeSeparate' -- lib/contingency`가 0. `[tactic-overlap]` 태그가 남아 있지 않음.
+
+@ 0 1 0 0d73e1c344d6108a0b26f89398fcbede
++ ## safety-9: 테스트 하네스는 봉인하지 않음
+
+@ 0 2 0 0dbf3bb02108b3ac0aabcb8dc99f9c8d
++ 완료: #2224 (2026-10-09), #2212와 #2217 이후
++ 기준선은 `lib/*/src/test`의 `unsafeAssumeSeparate` 236개였음 (2026-10-07 측정): exoskeleton 63, zephyrine 50, facsimile 38, galilei 29, turbulence 19
+
+@ 0 7 0 027d321f80f6828d169802d49c937c6d
++ 모든 `unsafeAssumeSeparate` 사용처의 절반 이상이 테스트 스위트에 있으며, 주석이 붙은 것은 거의 없고,
++ 몇 가지 형태로 나뉩니다. tmux 완성 드라이버(`Bash.tmux()(Tmux.completions(…))`),
++ `async(…).await()`, `recur()`, `gather.data`입니다. 테스트도 라이브러리처럼 캡처 검사를 받으므로 이는
++ 실제 잔여이며, 가장 기계적인 묶음입니다. 하네스마다 대여 형태의 헬퍼 하나(syndesis에서 검증된 coaxial
++ 이음매, 즉 시작/중지 트레이트와 `transparent inline` 대여), 그리고 핸들과 함께 `Monitor`를 별칭으로
++ 삼지 않는 `Task#await`입니다. 그에 앞서 형태마다 탐침을 하나씩 두어 검사기가 무엇에 이의를 제기하는지
++ 파악합니다.
+
+@ 0 1 0 191cdacbeed713a11dab017c54d7baed
++ 완료 조건: `git grep -c unsafeAssumeSeparate -- 'lib/*/src/test'`가 0.
+
+@ 0 1 0 13e559f148109f3d11c736d6ae212d3f
++ ## safety-10: 이름에 의한 매개변수를 캡처 집합에서 지칭 가능
+
+@ 0 3 0 03bb8ef3a1ef221e1aaaa610dca2066d
++ 시기: 중기
++ 선행 항목: safety-3
++ 기준선: `[by-name-capture]` 태그가 붙은 탈출구 61개 (2026-10-21 측정. 2026-10-07에는 jacinta, spectacular, gastronomy, turbulence에 순수 썽크 봉인 약 46개)
+
+@ 0 8 0 1c8eb6bf45a0b9ac03462fea6cbd1fb7
++ 이름에 의한 매개변수(`inner: => (X is Codec)^`)는 안정적인 참조가 아니므로, 그 인스턴스가 이를 보유하는
++ given은 `^{inner}`를 선언할 수 없고 대신 순수한 `() -> …` 썽크로 봉인됩니다. 이것이 6단계 형태이며,
++ 주석은 사실대로 붙어 있지만 그래도 봉인입니다. 이 형태는 핵심적인 역할을 합니다. given 결정이 썽크를
++ 합성하고 재귀적 파생은 그 지연에 의존하므로, 둘 다를 보존하는 소스 쪽 형태는 없습니다. 이것은
++ 컴파일러의 빈틈입니다(`rep/DECISIONS.md`의 "upstream candidate #5"). 이름에 의한 매개변수는 합성된
++ 썽크의 캡처 집합으로 지칭할 수 있어야 합니다. 먼저 독립적인 `rep/byname-capture` 사례를, 그다음 포크
++ 변경을, 그리고 그 사례와 함께 상류에 보고합니다.
+
+@ 0 1 0 070d7556c14ec34e01287629d0082bb3
++ 완료 조건: 고정된 릴리스에서 `rep/byname-capture`가 컴파일되고, `[by-name-capture]` 태그가 남아 있지 않음.
+
+@ 0 1 0 021da96dadf4ee9a01c47868085700ac
++ ## safety-11: 3.10 계열이 무엇을 고치는지 평가
+
+@ 0 2 0 1f035d6d1dcef9530e3a11f62f316eeb
++ 시기: 단기–중기
++ 선행 항목: safety-3
+
+@ 0 11 0 05f0de97e568419b1653b7ba524a1001
++ 포크는 3.9와 함께 3.10 행을 유지하며, 업스트림의 캡처 검사기는 3.9 분기 시점 이후로 계속
++ 변해 왔습니다. 2026년 8월까지 `cc/`와 `scala/caps`에 65개의 커밋이 있었습니다: 오버라이드와
++ case 클래스, 그리고 메서드 적용에서의 `consume`, 분류자 `only`/`except`와 결과 케이퍼빌리티
++ 안의 분류자, LocalCap 누출 탐지, 박싱 상태 복구입니다. 그중 일부는 포크를 바꾸지 않고도
++ 이곳의 군집들을 해소할 수 있고(하네스 형태, 더 세밀한 전술 분류, legerdemain의 Query
++ 디코더에 있는 `?1` 인용 누출), 일부는 Soundness가 의존하는 바로 그 부분을 건드립니다
++ (`Unscoped` 강화, 도달 케이퍼빌리티의 제거). 평가는 추측이 아니라 측정으로 합니다. 3.10
++ 릴리스에서 트리 전체를 깨끗하게 게이트하고, `rep/` 코퍼스 전체와 프로브 스위트를 두 행
++ 모두에서 돌려 `rep/STATUS.md`의 두 번째 열로 기록하며, 군집마다 봉인하지 않은 감시용 사례
++ 하나를 3.10에서만 컴파일합니다. 증명된 행을 전환할지, 아니면 특정 커밋들을 3.9로
++ 백포트할지에 대한 결정은 그 표에서 나옵니다.
+
+@ 0 2 0 14a1c5181671b45c15aacc6b81c383b7
++ 완료 조건: `rep/STATUS.md`가 모든 사례와 프로브에 대해 3.10 열을 갖추고, 로드맵이 행
++ 결정을 기록합니다.
+
+@ 0 1 0 0de0bcbdac4379dd076200bcced51122
++ ## safety-12: 케이퍼빌리티 표준
+
+@ 2 1 0 0d9e9d699e9141ba10cf3789ce7ed95c
++ 시기: 단기
+
+@ 0 7 0 1481653866e4d46319be8221b09cb1ef
++ 캡처 검사와 분리 검사를 실제로 쓸 수 있게 만드는 비법들, 즉 타입이 언제 Exclusive, Shared,
++ Unscoped, Mutable, Pure인지와 그 사이에 놓인 격자의 함정, 정직한 given의 플레이북
++ (`(tactic: Tactic[E]) => ((X is TC)^{tactic})`, 컨텍스트 바운드 대신 명시적으로 캡처하는 증거),
++ 새로운 결과를 만들어 낼 수 있는 곳과 없는 곳, `consume`과 대여의 이음매, 테스트가 할 수 있는
++ 것과 없는 것은 2400줄짜리 로그인 `rep/DECISIONS.md`의 항목으로만 존재합니다. 이것들은
++ `safety-2`가 의존하는 태그 어휘와 각 태그에 대해 허가된 단 하나의 탈출구 형태와 함께
++ `doc/standards/capabilities.md`에 있어야 하며, `doc/philosophy/capture-checking.md`에서 그곳을
++ 가리켜야 합니다.
+
+@ 0 2 0 09f18ea7d845b7fc1860f65ace511957
++ 완료 조건: `doc/standards/capabilities.md`가 존재하고, 집계가 인식하는 모든 태그를 정의하며,
++ `rep/DECISIONS.md`의 비법 절들이 내용을 되풀이하지 않고 그 문서로 링크합니다.

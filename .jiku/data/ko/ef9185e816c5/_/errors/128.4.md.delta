@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 12 0 131cff812cc343a11200f382fac03af9
++ column  코드
++ column  사유
++ column  의미
++ column  메시지
++ column  해결 방법
++ row  `↯/s.128.4.1`  `OutOfRange`  숫자가 그 타입의 범위를 벗어남. 범위는 `minInclusive`, `maxInclusive`, `minExclusive`, `maxExclusive` 패싯이나, `xs:positiveInteger` 같은 내장 타입이 함축하는 경계임. 없는 경계는 `Unset`임.  `↯/s.128.4.1 the XML did not conform to its schema because the value 200 is outside the range 0 to 150`  범위 안의 값을 제공하거나 패싯을 완화함.
++ row  `↯/s.128.4.2`  `LengthOutOfRange`  값의 길이가 `length`, `minLength`, `maxLength` 패싯을 위반함.  `↯/s.128.4.2 the XML did not conform to its schema because the length of abcd is outside the range 3 to 3`  허용된 길이의 값을 제공함.
++ row  `↯/s.128.4.3`  `PatternMismatch`  값이 `pattern` 패싯과 일치하지 않음.  `↯/s.128.4.3 the XML did not conform to its schema because the value nope does not match the pattern \d{3}-[A-Z]{2}`  패턴과 일치하는 값을 제공함.
++ row  `↯/s.128.4.4`  `NotPermitted`  값이 `enumeration` 패싯의 값 중 하나가 아님.  `↯/s.128.4.4 the XML did not conform to its schema because the value urgent is not one of low, normal, high`  허용된 값 중 하나를 제공함.
++ row  `↯/s.128.4.5`  `TooManyDigits`  소수의 자릿수가 `totalDigits`나 `fractionDigits` 패싯이 허용하는 것보다 많음.  `↯/s.128.4.5 the XML did not conform to its schema because the value 1.234 has more digits than the 5 total or 2 fraction digits permitted`  값을 허용된 자릿수로 반올림하거나 잘라 냄.
++ row  `↯/s.128.4.6`  `Absent`  필수 요소나 속성(`minOccurs`가 1 이상이거나 `use="required"`인 것)이 없거나, 그 요소가 잘못된 네임스페이스에 있음.  `↯/s.128.4.6 the XML did not conform to its schema because the element or attribute city is required`  스키마가 기대하는 네임스페이스에 요소나 속성을 추가함.
++ row  `↯/s.128.4.7`  `Malformed`  값의 텍스트를 그 타입으로 읽을 수 없거나(예: 숫자가 아닌 `xs:int` 텍스트), 요소에 읽을 텍스트가 없음.  `↯/s.128.4.7 the XML did not conform to its schema because the text none is not a valid Double`  요소나 속성에 스키마가 선언한 타입의 텍스트를 줌.

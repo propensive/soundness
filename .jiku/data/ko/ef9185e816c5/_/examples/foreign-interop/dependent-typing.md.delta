@@ -1,0 +1,72 @@
+jiku 2 language
+
+@ 0 1 0 1e76d724390dd47e195495cf932fa3e1
++ # 탐색의 각 단계는 선언이 부여하는 타입을 가진다
+
+@ 0 3 0 06e7ae19043945661a7562078f352f50
++ 외부 값의 타입은 그 외부 타입의 이름을 Scala 타입 안의 문자열로 지닙니다. 멤버를 선택하면 선언으로부터
++ 다음 타입이 계산되므로, 선택의 사슬은 처음부터 끝까지 타입이 매겨지며, 끝에 대한 잘못된 기대는 타입
++ 오류가 됩니다.
+
+% 0 1 0 12705ff5e291290d17fbc8389d59ef4a
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 1 1 0 1fd89d0a41d68ae00a7c626c69803bc1
+
+@ 0 2 0 15fa78f2d9ba9df418b2a5736b8eccd5
++   label Play에는 Scene 타입의 scene이 있음
++   highlight "Scene"  scene: Scene으로부터 계산됨
+
+% 1 1 0 12b82b7f05a710cf1801cffb94df6e2f
+
+% 2 1 0 0f953234493465c71477de8d97237768
+
+% 3 1 0 1616ea2dd866c6090f18d3ed6e6d7e3c
+
+% 5 1 0 13e9b9ecac6a0d8118cc1069c8296eaf
+
+% 7 1 0 14e206deac87c225146c8f7f233ea86e
+
+% 1 1 0 063429cdb9517a2a1d163ee67dda1e20
+
+@ 0 2 0 0d1e41afb9df23f2085878bab7924590
++   label 그리고 Scene에는 play가 있음
++   highlight play.scene.play  두 단계, 각각 파일에서 결정됨
+
+% 1 1 0 05284fae354c3097133bf0ae39245218
+
+% 2 1 0 18c3bf2537bac6a81c5aad3fc75309a6
+
+% 3 1 0 14d6c344988023551f9acf344b0c012d
+
+% 5 1 0 045e0a0067a45ec5151e526fb35a6bab
+
+% 7 1 0 105685826fe563221fc557712da89a0d
+
+% 0 1 0 04d8728190f78cc21f6118aef4eed11f
+
+% 1 1 0 143cd2b5c2ef40e51e3991cfb78f22bf
+
+@ 0 1 0 0db322395d28ba720d09e8048d8c7d78
++   label Scene의 count는 숫자로 선언되어 있음
+
+% 0 1 0 1477c34ff41c7c99183443e1d3238ae1
+
+% 1 1 0 0960c596329e4eb20a0b442aaa85c43a
+
+% 2 1 0 0ed69d8e40b5826e1c0a8ab49f62153e
+
+% 3 1 0 11800f1f532862c7066a251fed74adde
+
+% 5 1 0 0bc0497883d2a909128fe7035527bed9
+
+% 0 1 0 15bb1af003582f9408923bacf64f4074
+
+% 0 1 0 18eafb32caed3dd50f976e787bd035ca
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 2 0 1473ce0f7fa5a4680c16950047ccc1c9
++ [외부 타입 탐색하기](../../soundness/modules/foreign-interop.md#navigating-foreign-types)에 이
++ 타입들의 출처인 선언들이 있습니다.

@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 07e1c79395d83a880f234f89a2f493fa
++   entry .embeddable   모든 `Embeddable` 타입에 대한 `"x"` 레이블의 `Substitution`, 암시적 스코프에 있음
++       `Embeddable`인 `value`에 대해 `Embeddable#embed`를 통해 임베딩하는
++       `Substitution[value.Operand, value, "x"]`를 주므로, 치환을 요구하는 보간자는 자체
++       인스턴스 없이도 모든 임베딩 가능한 타입에 대해 하나를 찾습니다.
++   entry #embed   치환된 값을 보간자의 입력 타입으로 변환함

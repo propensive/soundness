@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 5 0 06ee8fd4299209511d33a6ff78b8e95e
++       제공되는 두 가지는 `executives.directExecutive`와
++       `executives.completionsExecutive`입니다. 사용자가 정의한 실행부는 세 타입 멤버를
++       모두 선언해야 합니다. `Cli ?=>` 컨텍스트 함수를 추상 인터페이스 타입에 맞추면
++       캡처 루트 단일화가 걸려 넘어지므로, 그 `process`는 본문을 `Interface ?=> Return`이
++       아니라 `Cli ?=> Return`으로 봅니다.
+
+@ 0 14 0 173489d60195193b12abcdeb1fa85faa
++   entry #Return   진입점의 본문이 반환하는 타입: `Exit` 또는 `Execution`
++   entry #Interface   이 실행부가 본문에 넘겨주는 `Cli`의 종류
++   entry #Permit   본문이 받는 소거된 케이퍼빌리티: `Effectful` 또는 `Speculative`
++       `Effectful`이면 `Flag#apply`가 값으로 해석되고 `Effectful`을 요구하는 메서드를
++       본문 어디서나 호출할 수 있습니다. `Speculative`이면 그 메서드들은 `execute` 안에서만
++       쓸 수 있습니다.
++   entry #invocation   인자, 환경, 디렉터리, 스트림, 진입점, 로그인으로부터 실행 한 번을 위한 `Cli`를 만듦
++       `Interpreter`가 필요합니다. 자동 완성 실행부는 여기서 인자를 살펴 `{completions}` 또는
++       `{admin}` 요청을 알아봅니다.
++   entry #process   `Cli`에 대해 본문을 실행하고 그 결과를 `Exit`로 바꿈
++       본문을 빠져나온 예외가 `Backstop`을 만나는 곳입니다.
++   entry #help   본문의 프렐류드를 다시 실행하여 본문으로부터 `Help` 트리를 만들거나, 이 실행부가 할 수 없으면 `Unset`
++       `Interface`가 `Cli`이고 `Completion`이 유효한 인터페이스이므로 자동 완성 실행부만 할 수
++       있습니다. 기본 구현은 `Unset`을 반환합니다.
+
+@ 0 4 0 0abd408cfe4b1563114a1f004a8aa680
++       이 given은 `CompletionsExecutive`의 인스턴스이며, `{admin} await`가 전역 스레드
++       아래에서 감독하므로 `CompletionsExecutive^{parasite.threads}`로 타입이 지정됩니다.
++       임포트하는 방법은 다른 given과 같습니다.
++   entry .CompletionsExecutive   직접 만드는 실행부를 위한, `completionsExecutive` 뒤에 있는 클래스
+
+@ 0 3 0 12bb08bed67057fa0685adad3309be4e
++     entry #invocation   `{completions}`와 `{admin}` 요청을 알아보고, 그 밖에는 `Invocation`을 만듦
++     entry #process   `Completion`의 제안을 출력하거나, `Invocation`을 실행하고 그 종료 상태를 취함
++     entry #help   `helpTree`로 만든, 본문의 `Help` 트리

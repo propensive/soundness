@@ -1,0 +1,49 @@
+jiku 2 language
+
+@ 0 1 0 1e6e0e7f9582de831941226355158ffd
++ # 파싱할 때 어떤 요소가 허용되는지 물음
+
+@ 0 3 0 0b979c6ba0d3b9b60f7851aa206011f6
++ XML 파서가 무엇을 받아들이는지는 스키마에 달려 있으며, 그 스키마가 "무엇이든"인 경우에도
++ 그렇습니다. 따라서 문서를 읽으려면 스코프에 스키마가 있어야 하고, 모든 요소를 허용하겠다는
++ 선택은 눈에 보이는 곳인 임포트에서 이루어집니다.
+
+% 0 1 0 12705ff5e291290d17fbc8389d59ef4a
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 1 1 0 1fd89d0a41d68ae00a7c626c69803bc1
+
+@ 0 1 0 024e70e22800cb0004c1acb949b47fea
++   label 스키마 없이 읽은 문서
+
+% 0 1 0 1477c34ff41c7c99183443e1d3238ae1
+
+% 1 1 0 0960c596329e4eb20a0b442aaa85c43a
+
+% 2 1 0 052b5d53c564213f191f74be413a911f
+
+% 2 1 0 1d7e4e0f0458acfb1b1df929b7f434fc
+
+% 1 1 0 05412e98b6d1aba803f70d70cfd55f7f
+
+@ 0 2 0 1056223cfefd26921b41daadfef45803
++   label 무엇이든 허용하는 스키마
++   highlight freeformXmlSchema  모든 요소, 모든 속성
+
+% 1 1 0 05c1983b6ba5f90a0405725d93249cd5
+
+% 2 1 0 03d3b86cf0455ce30d9ca64188fd77d5
+
+% 0 1 0 009a9c455423b65519521ac6f537d97a
+
+% 2 1 0 003fc79da9f2ebea19f88c4725a7d14f
+
+% 0 1 0 18eafb32caed3dd50f976e787bd035ca
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 3 0 0b3529d87038b1150666ddac60847919
++ [XML](../../soundness/modules/xml.md#on-xml)에서 스키마를 소개하고,
++ [타입이 지정된 레코드](../../soundness/modules/xml.md#typed-records-from-an-xml-schema)에서
++ 그 자리에 XSD를 둡니다.

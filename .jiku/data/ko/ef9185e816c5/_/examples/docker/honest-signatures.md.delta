@@ -1,0 +1,68 @@
+jiku 2 language
+
+@ 0 1 0 1c4a09ce14fd2163086d7cb10d7f1959
++ # 데몬 호출은 기다릴 수 있다
+
+@ 0 3 0 153acb00ad2cfa8b11e8123dad04348d
++ containerd 클라이언트의 모든 메서드는 소켓을 통한 요청이며, 요청을 보낸 작업을 일시 중단합니다.
++ 각 메서드는 `Monitor`를 요구하므로, 데몬을 호출하는 메서드도 그것을 요구해야 하며, 감독되는
++ 스코프 안에서만 호출할 수 있습니다.
+
+% 0 1 0 12705ff5e291290d17fbc8389d59ef4a
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 1 1 0 1fd89d0a41d68ae00a7c626c69803bc1
+
+@ 0 1 0 17ffe115a8a488500afdab8b77a210f4
++   label 기다릴 수 없는 메서드 안의 요청
+
+% 0 1 0 1477c34ff41c7c99183443e1d3238ae1
+
+% 1 1 0 0960c596329e4eb20a0b442aaa85c43a
+
+% 2 1 0 052b5d53c564213f191f74be413a911f
+
+% 0 1 0 18cc11b1811f402e0b8d042d13afdb06
+
+% 1 1 0 0db882c79f7da2f50e94771c0064933c
+
+@ 0 1 0 0384e4465d70f97514ab0c150da14727
++   label 기다릴 수 있는 메서드
+
+% 0 1 0 0ad1677b817fbbd61758c5807cf23dfc
+
+% 1 1 0 14455fb64e290781126a70014e2f29e0
+
+% 2 1 0 1c43999aae4b072804a30add842d1db5
+
+% 2 1 0 184ea366e1ab1155006b31a68638ff98
+
+% 3 1 0 0b4fd105518e813e0366249ac24579f8
+
+% 1 1 0 1d0365dc124d2f8403d34fc5e0574deb
+
+@ 0 1 0 0c52c0a2295f2bce0bb1cb04699a0fb9
++   label 감독되는 스코프에서 호출됨
+
+% 0 1 0 1acd59770eb867130b67a4d9e2a58dc8
+
+% 1 1 0 014b1aff7d3848991d96c0c54a45b1e0
+
+% 0 1 0 024d364b7946796a0dc926f2e95d5b53
+
+% 2 1 0 1bf7eb242d4eff570ab6dcb59e2e1a7d
+
+% 3 1 0 19a2d5804968a0f21051f1655118ed5d
+
+% 0 1 0 19c0cf4039e790ab1989e1513e29bdad
+
+% 0 1 0 18eafb32caed3dd50f976e787bd035ca
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 4 0 1fed056e6c17485b0fcbf07d91cfc334
++ 이 예제는 실행 중인 데몬이 필요하므로 컴파일만 하고 실행하지는 않습니다.
++ [컨테이너, 이미지, 네임스페이스](../../soundness/modules/docker.md#containers-images-and-namespaces)에
++ 요청들이 나열되어 있고, [정직한 시그니처](../../philosophy/honest-signatures.md)에서 기다림을
++ 선언하는 이유를 설명합니다.

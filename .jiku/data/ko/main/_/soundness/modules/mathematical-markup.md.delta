@@ -1,0 +1,30 @@
+jiku 2 language
+
+@ 0 27 0 16d758b272f1afe71385893844882181
++ column  글리프
++ column  속성
++ column  의미
++ row  `⧆` / `⧄`  `displaystyle`  디스플레이 스타일, 또는 인라인/텍스트 스타일
++ row  `⌄[±n]`  `scriptlevel`  상대적인 첨자 크기. `+n`은 줄임
++ row  `◻` / `▭`  `display`  루트에서 블록 또는 인라인
++ row  `●[colour]`  `mathcolor`  전경색
++ row  `▨[colour]`  `mathbackground`  배경색
++ row  `⟑[length]`  `mathsize`  글꼴 크기
++ row  `⦱`  `mathvariant`  자동 이탤릭체 적용을 취소하는 똑바른 글꼴
++ row  `⊩` / `⫣`  `dir`  왼쪽에서 오른쪽 또는 오른쪽에서 왼쪽
++ row  `⊰` / `⊹` / `⊱`  `form`  전위, 중위 또는 후위 연산자
++ row  `∥` / `∤`  `fence`  펜스로 표시
++ row  `▮` / `▯`  `separator`  구분 기호로 표시
++ row  `⇿` / `↮`  `stretchy`  둘러싼 내용에 맞춰 늘어나도록 허용
++ row  `⋈` / `⋊`  `symmetric`  축을 중심으로 대칭으로 늘어남
++ row  `◆` / `◇`  `largeop`  디스플레이 스타일에서 큰 연산자로 취급
++ row  `⧳` / `⧯`  `movablelimits`  디스플레이에서는 위아래 극한, 인라인에서는 첨자
++ row  `⧔[length]` / `⧕[length]`  `lspace` / `rspace`  연산자 양옆의 공간
++ row  `⟰[length]` / `⟱[length]`  `maxsize` / `minsize`  늘어남의 한계
++ row  `↔[length]`  `width`  상자의 전진 폭
++ row  `⍏[length]` / `⍖[length]`  `height` / `depth`  기준선 위와 아래의 범위
++ row  `↕[length]`  `voffset`  여백이 있는 내용의 수직 이동
++ row  `═[length]`  `linethickness`  분수 막대의 두께. 없으면 `0`
++ row  `◠` / `⌢`  `accent`  위 붙임을 밀착된 악센트로 취급
++ row  `◡` / `⌣`  `accentunder`  아래 붙임을 밀착된 악센트로 취급
++ row  `⚙[type]`  `actiontype`  레거시. Core에서는 정의되지 않음

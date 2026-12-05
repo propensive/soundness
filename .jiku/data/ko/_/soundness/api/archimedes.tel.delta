@@ -1,0 +1,1260 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 10dd84f1f8f5d1491aefaa9d9ba5db88
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0274ba51d352c2300f5c9d9635c75457
++ info   타입 있는 값으로서의 수학 마크업: MathML 트리, Ergo 약기법, 그리고 XML, HTML, 텍스트로의 렌더링
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 1420dd02eec0454e07376eea1b2c9d7d
++     _Archimedes_는 수학 표기를 타입 있는 값의 불변 트리로 모델링합니다.
++     [MathML](https://www.w3.org/TR/MathML-Core/)의 요소들(행, 분수, 첨자, 근호, 표)은 각각
++     `Mathml` 객체 아래의 case 클래스이며, 루트인 `Math`는 XML로 렌더링되고(`in[Xml]`),
++     honeycomb HTML에 삽입되며(`html`), 터미널용 고정폭 텍스트로 그려집니다(`draw`). MathML
++     텍스트는 `read[Math]`로 다시 읽으며, 왕복 변환은 손실이 없습니다. 모델이 해석하지 않는
++     속성도 보존됩니다.
+
+@ 0 7 0 178761acd590b3a71e00cde5db0538a3
++     MathML은 손으로 쓰기에 견딜 수 없을 만큼 번거로우므로, 이 라이브러리는 **Ergo**를
++     제공합니다. Ergo는 구조적 역할마다 글리프 하나를 쓰는 한 줄짜리 약기법이며(`↗` 위첨자,
++     `↘` 아래첨자, `/` 분수, `√` 근호, `⋱` 행렬, …), `Ergo.parse`로 같은 트리로 파싱되고
++     `Ergo.serialize`로 다시 직렬화됩니다. `ergo"…"` 보간자는 코드가 컴파일되는 동안 리터럴을
++     검사하고, `Encodable in Math`인 모든 값을 스플라이스합니다. 숫자, 텍스트, 유리수, 복소수,
++     벡터, 행렬, 차원이 있는 물리량은 모두 인코더를 가지며, `value.math`(`<math>` 루트) 또는
++     `value.mathml`(단일 노드)로 사용합니다.
+
+% 2 1 0 04ab2a7e523686f3102a6fcc890aa664
+
+% 3 1 0 0ea25030dc5d784707460ad254620e36
+
+% 4 1 0 1d6545ac27fe0c9e04d274d7a330929d
+
+% 1 1 0 1a4a554aec0ac9ff064cedb706f3288a
+
+% 0 1 0 0a7dbbab05c7c6e110d82930e8e4606b
+
+% 0 1 0 194b5eab2d53211c1ff7e36f33411538
+
+% 0 1 0 18f615e26eaebd30077ccd28a03f3e87
+
+% 0 1 0 08197ae83355d8531cb86d3f5b55e6c9
+
+% 0 1 0 139ee0e534297c460199a563ed372cc7
+
+% 0 1 0 0ab548ed1a51104c0616a90cff6b42c4
+
+% 1 1 0 03496e0a4f8f01931732716c9fe9c0ef
+
+@ 0 6 0 0ea7597b192014e21708b6109de72d74
++     요소 타입들은 패키지에 평평하게 놓이지 않고 `Mathml` 객체 안에(`Mathml.Mi`,
++     `Mathml.Mrow`, …) 있습니다. 그래서 `Token`, `Layout`, `Ms` 같은 일반적인 이름이
++     `soundness` 네임스페이스의 다른 모듈과 충돌하지 않습니다. MathML을 손으로 작성하는 곳에서는
++     `import Mathml.*`로 이름을 그대로 가져옵니다. MathML을 읽으려면 `XmlSchema`가
++     필요하며(`xmlSchemas.freeformXmlSchema`는 모든 요소를 허용합니다), 파싱이 발생시키는
++     `Mathml.Error`와 `Ergo.Error`에는 `strategies.throwUnsafely` 같은 전술이 필요합니다.
+
+@ 0 5 0 1c5a98854fa5140407c92e741717b9e1
++     이 라이브러리에는 소스 집합 `archimedes.core` 하나가 있으며, JVM, Scala.js, Scala Native용으로
++     컴파일됩니다. 모든 것이 `soundness` 우산 모듈로 내보내집니다. `Math`, `Mathml`,
++     `Mathml.Display`, `Ergo`, `Mathml.Cell`, `mathmlNamespace`, 그리고 확장 `ergo`, `math`, `mathml`,
++     `cell`, `draw`입니다. `Math`나 `Mathml` 노드를 HTML 트리에 삽입하는 `html` 확장은
++     honeycomb의 것이며, `Math.renderable`과 `Mathml.renderable`을 통해 해석됩니다.
+
+% 0 1 0 076e0626e247ef600bd50879473cf7cd
+
+% 0 1 0 1958ddd510830cf11fb6e5f1f684b7b7
+
+% 0 1 0 02ca3e5da9d0baed0fac2a32ab320943
+
+% 0 1 0 0daeee4fd83c799014542ca91629ca0b
+
+@ 0 1 0 1563dab45565330509c18143ca0215bf
++ entry .Math   `<math>` 루트 요소: 표시 모드와 속성을 갖춘 MathML 노드 리스트
+
+% 1 1 0 1f8ce7f5cbe509a21e5d089f633fd0ac
+
+@ 0 5 0 00426e1cfbc5f8ab18da8e886f0f85c8
++       `Math`는 MathML 문서의 루트입니다. `#contents`는 최상위 노드이고, `#display`는
++       브라우저가 이를 표시된 블록으로 배치할지 본문 텍스트 안에 배치할지를 정하며,
++       `#attributes`는 `<math>` 요소에 쓸 그 밖의 속성입니다. 노드로부터는 `Math(nodes*)`로,
++       Ergo 리터럴로부터는 `ergo"…"`나 `Ergo.parse`로, `Encodable in Math`인 값으로부터는
++       `value.math`로 만듭니다.
+
+% 2 1 0 1e283f9c1f95abfe164137795562af9a
+
+% 3 1 0 13049e488ddba8740174ddcdb60a4bfb
+
+% 4 1 0 14b16d72efd8c92e03d16e471076d756
+
+% 1 1 0 056eff5473b907ef09cd6b9f7f307cf9
+
+% 2 1 0 020b83a3637be7ea13968d9460c502a2
+
+% 0 1 0 152b8c9f59b951240bb0883f32272625
+
+% 0 1 0 1a4b9153e9aff1501ef04196ae5025c6
+
+% 0 1 0 0f41082d6be5be981a684ad945996a8d
+
+% 0 1 0 03eb72b1e7039b9a191f94db226e6105
+
+% 0 1 0 19d75340033a2ac70eb01ecf7d4716bf
+
+% 1 1 0 0aa3073a524f48890d47274f7c9e4b44
+
+@ 0 7 0 157dd3826edc8ed01e1899a42c274748
++       `Math`는 네 가지 방식으로 렌더링됩니다. `in[Xml]`(`.encodableInXml`)은 xylophone 트리를
++       만들며 `xmlns` 속성을 항상 씁니다. `html`(`.renderable`, honeycomb의 확장을 통해)은
++       `<math>`가 허용되는 곳 어디에서나 이를 `Html of "math"`로 삽입합니다. `draw`와
++       `cell`은 이를 고정폭 텍스트로 배치합니다. 그리고 `Document[Math]`는 XML 헤더를 갖춘
++       MathML 텍스트로서 `Showable`입니다(`.showable`). XML을 얻으려면 `encode`가 아니라
++       `in[Xml]`을 쓰십시오. `Math`는 `Encodable in Math`이기도 하므로(항등 인코더 `.self`),
++       `encode`는 모호해집니다.
+
+@ 0 3 0 02a4fe0160b47fe90ff7202b406b8986
++       읽기는 그 반대입니다. `text.read[Math]`와 `data.load[Math]`는 xylophone으로 XML을 파싱한
++       뒤 `Mathml.Parser`로 트리를 매핑하며, 루트가 `<math>`가 아니거나 알 수 없는 요소가 있으면
++       `Mathml.Error`를 발생시킵니다. 둘 다 스코프에 `XmlSchema`가 필요합니다.
+
+@ 0 2 0 0673db336b608f1e16673d8b99ba6d42
++       `Math`는 `Documentary`이며 `#Metadata`가 `Encoding`이므로, `Document[Math]`는 파일이
++       선언한 인코딩을 지닙니다.
+
+% 0 1 0 1a5a8406f3ac323a1c88c3fc8f1aac04
+
+% 1 1 0 001888f035d515c00e06ac9a404d8c41
+
+% 0 1 0 1cf163a8f365d13e1dfcffc7ee78577b
+
+@ 0 5 0 04dbe3f12149e09e0d9983f2813240fc
++   entry .aggregable   MathML 텍스트에서 `Math`를 읽음, `text.read[Math]`로
++       xylophone 자체의 `Aggregable`을 통해 텍스트를 XML로 파싱한 뒤, `<math>` 루트를
++       `Mathml.Parser.decodeMath`로 디코딩합니다. 스코프에 `XmlSchema`가 필요하고,
++       `Parse.Error`, `Xml.Error`, `Mathml.Error`에 대한 전술이 필요합니다. 앞의 둘은 잘못된
++       XML에 대한 것이고, 마지막은 루트 요소가 `<math>`가 아니거나 어떤 요소가 MathML이 아닐 때의
++       것입니다.
+
+% 2 1 0 142bfb09852904f61174582f6aa8fcd2
+
+% 3 1 0 13a12f46861417a61cb1c028f2549c00
+
+% 3 1 0 0a6f11bf06d5bcbd0288a88a61a658ca
+
+% 2 1 0 0c21695d3d504c87018dc43f3b45e730
+
+% 0 1 0 08c7e8abc871688912d492dcf5b1e392
+
+% 1 1 0 03bf31ebdd62b3571f44f3d1b0583473
+
+@ 0 25 0 018837f5079acaaa18a0eb2cd6eb5341
++   entry .loadable   선언된 인코딩과 함께 MathML 텍스트에서 `Document[Math]`를 불러옴
++       `.aggregable`과 같지만 xylophone의 `Loadable`을 통하며, XML 헤더를 유지합니다. 결과는
++       메타데이터가 선언된 `Encoding`(선언이 없으면 UTF-8)인 `Document[Math]`입니다.
++       `XmlSchema`와 같은 세 가지 전술이 필요합니다.
++   entry .loadableData   바이트에서 `Document[Math]`를 불러옴, `data.load[Math]`로
++       `.loadable`의 바이트 형태입니다. XML을 `Data`에서 직접 파싱하므로 선언된 인코딩이
++       존중됩니다. `XmlSchema`뿐 아니라 스코프에 `Buffering`이 필요하며, `Parse.Error`,
++       `Xml.Error`, `Mathml.Error`에 대한 전술도 필요합니다. 파일 읽기는 이 인스턴스를
++       거칩니다. `path.load[Math]`는 `Document[Math]`를 돌려주고, 그 `root`가 `Math`입니다.
++   entry .showable   `Document[Math]`를 XML 헤더를 갖춘 MathML 텍스트로 직렬화함
++       맨 `Math`가 아니라 `Document[Math]`만 `Showable`입니다. 렌더링 결과는 완전한 문서로,
++       문서의 인코딩을 명시하는 `<?xml version="1.0" …?>` 헤더 뒤에 `<math>` 요소가 옵니다.
++       요소만 얻으려면 `math.in[Xml].show`를 쓰십시오.
++   entry .encodableInXml   xylophone `Xml`로서의 `<math>` 요소, `math.in[Xml]`로
++       `xmlns` 속성, `#display`가 설정되어 있으면 `display` 속성, 그다음 `#attributes`를 갖추고
++       각 내용 노드 자체의 `in[Xml]`을 담은, 이름이 `math`인 `Xml.Element`를 만듭니다. `Math`는
++       `.self`를 통해 `Encodable in Math`이기도 하므로 `encodable`이 아니라
++       `encodableInXml`이라는 이름을 붙였습니다. `in[Xml]`은 모호함 없이 이 인스턴스를 고릅니다.
++   entry .renderable   honeycomb HTML로서의 `Math`, `math.html`로, `<math>`가 허용되는 곳에서
++       `Form = "math"`인 `Renderable` given입니다. honeycomb의 `html` 확장은 `Math`를
++       `.encodableInXml`이 쓰는 것과 같은 속성을 갖춘 WHATWG `<math>` 요소로 렌더링하며, 각
++       노드는 `Mathml.renderable`을 통해 외부 콘텐츠로 렌더링합니다. 결과는 `Html of "math"`이며,
++       honeycomb가 내장 콘텐츠, 구문 콘텐츠, 흐름 콘텐츠를 허용하는 곳이면 어디서나
++       받아들여집니다. `Mathml.Reader.read`는 페이지에서 이를 다시 추출합니다.
+
+% 2 1 0 07be18809a1d071b1719579fdc9a595d
+
+% 3 1 0 1fea12d31d7b633611295609690e69f7
+
+% 4 1 0 0c021020ae4e7923105d5ebdc83286a0
+
+% 0 1 0 132a8863e7b64cc7146411c7efb6800c
+
+% 1 1 0 1d61dc00c30d5cd00a8da55d48f4affa
+
+@ 0 69 0 1527e273a30b80d11dc4e7ed8c8804f7
++   entry .inspectable   대괄호 전위 형식으로 된 노드 트리의 디버그 표현
++       `Math(○ ⟨mn t"2"⟩)`: 먼저 표시 모드(설정되지 않았으면 `○`, 설정되었으면 `｢block｣`)가
++       오고, 이어서 각 노드가 요소 이름, 속성, 그리고 텍스트나 자식으로 한 줄에 나옵니다.
++       파싱이나 레이아웃 버그를 읽어 낼 때 쓰는 형식입니다. `show`는 `Document[Math]`
++       전용입니다.
++   entry .int   `<mn>` 숫자로서의 `Int`
++       `42.math`는 `<math><mn>42</mn></math>`이고, `42.mathml`은 맨 `<mn>`입니다. `Long`,
++       `Short`, `Byte`도 `.long`, `.short`, `.byte`를 통해 같은 방식으로 인코딩됩니다.
++   entry .long   `<mn>` 숫자로서의 `Long`
++   entry .short   `<mn>` 숫자로서의 `Short`
++   entry .byte   `<mn>` 숫자로서의 `Byte`
++   entry .double   `toString` 형태의 `<mn>` 숫자로서의 `Double`
++       `3.14.mathml`은 `<mn>3.14</mn>`입니다. 텍스트는 `Double` 자체의 렌더링이므로 `5.0`은
++       `5.0`으로 남습니다.
++   entry .float   `toString` 형태의 `<mn>` 숫자로서의 `Float`
++   entry .bigInt   `<mn>` 숫자로서의 `BigInt`
++   entry .bigDecimal   `<mn>` 숫자로서의 `BigDecimal`
++   entry .text   `<mtext>`로서의 `Text`
++       `t"speed".mathml`은 `<mtext>speed</mtext>`입니다. 식 안에 놓인 리터럴 텍스트이며
++       식별자가 아닙니다. 식별자가 필요하면 `Mathml.Mi`를 직접 만드십시오.
++   entry .identical   임의의 `Mathml` 노드를 그 노드 하나를 담은 `<math>` 루트로
++       이미 가지고 있는 노드를 `Encodable in Math`가 필요한 곳 어디서나, 특히 `ergo"…"`
++       치환으로 쓸 수 있게 합니다: `ergo"(x↗$node)"`.
++   entry .self   `Math` 그 자체: 항등 인코더
++       `Math`를 다른 `ergo"…"` 리터럴에 치환할 수 있게 하며, 이때 `Mathml.atom`이 이를 노드
++       하나(유일한 내용 노드, 또는 여러 개일 때는 `<mrow>`)로 축약합니다. 이 인스턴스 때문에
++       `Math`에 대한 `encode`는 모호합니다. XML에는 `in[Xml]`을 쓰십시오.
++   entry .q64   `<mfrac>`으로, 정수이면 `<mn>`으로 나타낸 `Q64` 유리수, 부호는 앞으로 끌어냄
++       `Q64(-3, 4).math`는 `<mrow><mo>−</mo><mfrac><mn>3</mn><mn>4</mn></mfrac></mrow>`입니다.
++       부호는 부호 없는 분수 앞의 마이너스 연산자로 쓰이고, 정수 값은 평범한 `<mn>`으로
++       축약되며, 분모가 0이면 텍스트 `NaR`로 렌더링됩니다. `.q32`는 `Q32`에 대해 같은 일을
++       합니다.
++   entry .q32   `<mfrac>`으로, 정수이면 `<mn>`으로 나타낸 `Q32` 유리수, 부호는 앞으로 끌어냄
++   entry .QuantityEncodable   `.quantity` 뒤에 있는 클래스: `Quantity[units]` 하나에 대한 인코더
++       인라인 given인 `.quantity`가 이 클래스에 대한 참조를 인라인하기 때문에 공개 클래스일
++       뿐입니다. `Quantity[units]`에서 `Math`로 가는 순수 함수를 `Encodable in Math`로 감쌉니다.
++       직접 생성하기 위한 것이 아닙니다.
++   entry .quantity   크기 뒤에 단위가 오는, 차원이 있는 `Quantity`
++       `(5*Metre/Second).mathml`은 숫자 `<mn>5.0</mn>` 뒤에 `<mi>m</mi>`와
++       `<msup><mi>s</mi><mn>-1</mn></msup>`가 오고, 이들이 보이지 않는 곱셈 연산자로 이어진
++       것입니다. 각 단위는 식별자이며, 거듭제곱이 1이 아니면 그만큼 올려지고, 기호의 알파벳
++       순서로 놓입니다. 인라인 given이므로 구체적인 `units` 타입마다 해석됩니다.
++   entry .complex   `re + im i` 형태의 `Complex` 수
++       `Complex(3, 4).mathml`은 `<mrow><mn>3</mn><mo>+</mo><mn>4</mn><mi>i</mi></mrow>`입니다.
++       성분 타입에는 그 자체의 `Encodable in Math`가 필요합니다.
++   entry .vector   괄호로 둘러싼 열로서의 mosquito `Vector`
++       각 요소는 늘어나는 괄호 안에 있는 `<mtable>`의 한 행입니다.
++       `Vector(1, 2, 3).mathml`은 `<mtr><mtd><mn>…</mn></mtd></mtr>`의 열을 둘러싼 `(`입니다.
++       요소 타입에는 그 자체의 `Encodable in Math`가 필요합니다.
++   entry .matrix   괄호로 둘러싼 표로서의 mosquito `Matrix`
++       행렬의 각 행은 늘어나는 대괄호 안에 있는 `<mtd>` 셀들의 `<mtr>`입니다:
++       `Matrix[2, 2]((1, 2), (3, 4)).mathml`. 요소 타입에는 그 자체의 `Encodable in Math`가
++       필요합니다.
++   entry .interpolable   코드가 컴파일되는 동안 검사되는 `ergo"…"` 보간자
++       `ergo"…"`를 `Math`로 만드는 `Interpolable` given입니다. `Math` 컴패니언에 있으므로
++       `import soundness.*` 외에는 임포트가 필요 없습니다. 이를 가리키는 것은 `StringContext`에
++       대한 `ergo` 확장입니다. 잘못된 리터럴은 파싱이 멈춘 문자 위치에서 컴파일에 실패하며,
++       `$` 치환은 `Encodable in Math`여야 합니다.
++   entry #contents   식의 최상위 노드들, 순서대로
++   entry #display   `Display.Block`, `Display.Inline`, 또는 속성을 생략하려면 `Unset`
++       브라우저가 식을 표시된 수식으로 배치할지 본문 텍스트 안에 배치할지를 정합니다.
++       `Mathml.Parser.decodeMath`가 `display` 속성에서 다시 읽으며, 인식되지 않는 값은
++       `Inline`이 됩니다.
++   entry #attributes   `<math>` 요소에 쓰는 그 밖의 속성, 이름–값 쌍으로
++       구조적으로 보관되는 `xmlns`와 `display`를 제외한 모든 속성입니다. 파서는 루트의 그 밖의
++       모든 속성을 여기에 두므로, 왕복 변환에서 보존됩니다.
++   entry #attributePairs   `<math>` 요소에 쓰는 모든 속성
++       먼저 `xmlns`, 설정되어 있으면 `display`, 그다음 `#attributes`입니다. `in[Xml]`과 `html`이
++       모두 쓰는 리스트입니다.
+
+% 0 1 0 10a9e1547edcaafb06180e06ea313e6e
+
+@ 0 1 0 06be896f2fa2e7b300d249de383edc84
++   entry #Metadata   `Encoding`: `Document[Math]`가 지니는 것, 선언된 문자 인코딩
+
+@ 0 1 0 15cececa0986d66807553c6c975267b6
++ entry .Mathml   모든 MathML 노드의 기반 타입이자 모든 요소 타입의 거처
+
+% 1 1 0 153d7d9ae6f00a0e129542f1a31073cf
+
+@ 0 7 0 06de739e0cc1da4018b12c221bf5cce3
++       Presentation MathML의 모든 요소는 `Mathml` 객체 안에 중첩된 불변 case 클래스이며
++       (`Mathml.Mi`, `Mathml.Mn`, `Mathml.Mrow`, `Mathml.Mfrac`, `Mathml.Msup` 등), `Mathml`은 그
++       모두가 확장하는 트레이트입니다. 노드는 자신의 태그(`#label`), 순서 있는 `#attributes`
++       모음, 그리고 문자 데이터(`<mi>` 같은 토큰 요소의 경우 `#text`)나 자식 `#contents`(`<mrow>`
++       같은 레이아웃 요소의 경우) 중 하나를 압니다. 속성은 있는 그대로 보존되므로, 모델이 타입
++       있는 접근자를 주지 않는 속성이라도 파싱–직렬화 왕복 변환에서 손실이 없습니다.
+
+@ 0 5 0 1165370e877411120ab4667f7161b7cd
++       요소들은 MathML 분류에 따라 봉인된 트레이트 `Token`, `Layout`, `Script`, `Tabular`,
++       `Elementary`, `Semantic`으로 묶입니다. 이들을 기준으로 분기하는 것은 없으며, 코드는 구체적인
++       요소에 대해 매칭합니다. 타입들은 평평하게 내보내지 않고 중첩되어 있으므로 `Token`,
++       `Layout`, `Ms` 같은 이름이 `soundness` 네임스페이스의 다른 모듈과 충돌하지 않습니다.
++       `import Mathml.*`로 이름을 그대로 가져옵니다.
+
+% 2 1 0 074b117e05977d080e78924123ec557e
+
+% 3 1 0 030f3fb502648615075e216bc0b0ef07
+
+% 4 1 0 1e8f06eec79119291dfbad1123d8d246
+
+% 0 1 0 107fe0a0037ccefe1f324f108a128f5f
+
+% 0 1 0 1a2c9c98ae27b155182960a9d44c1184
+
+% 0 1 0 1b1444c503dbf24f16c7353532b2b2e1
+
+% 0 1 0 04064c22d5f6ca4303108d9eec65a29b
+
+% 0 1 0 03271d5cff09f4e51f0f1552762bb7f9
+
+% 1 1 0 037c504ae80cde2d13411378f6fe9be2
+
+@ 0 6 0 058d39426fdc1351083b04d181e4655b
++       노드는 두 가지 문서 모델로 렌더링됩니다. `in[Xml]`(`.encodable`)은 xylophone 트리를
++       만들고, honeycomb의 `html` 확장(`.renderable`)은 페이지에 삽입할 외부 요소 트리를
++       만듭니다. 둘 다 모든 하위 타입에 대해 제네릭하므로 `Msup(…).in[Xml]`은 타입 넓히기 없이
++       동작합니다. `draw`와 `cell`은 노드를 고정폭 텍스트로 배치합니다. 균일한 컨테이너(`Mrow`,
++       `Msqrt`, `Mtable`, …)는 각각 `Container`에서 온 가변 인자 `apply`를 가지며, 위치가 정해진
++       스키마(`Mfrac`, `Msub`, `Mroot`, …)는 대신 자식에 이름을 붙입니다.
+
+@ 0 3 0 1819b0ac647e456011c729eeba68b77e
++       `Mathml.Parser`는 xylophone XML을 노드로 디코딩하고, `Mathml.Reader`는 honeycomb HTML에서
++       `<math>` 하위 트리를 찾아 디코딩하며, 둘 다 MathML이 아닌 요소에 대해 `Mathml.Error`를
++       발생시킵니다.
+
+% 1 1 0 0af2986071c0eb3f15d0cc79b13bcb4b
+
+% 1 1 0 0f64eb518a70b30915b6e62deeae7a55
+
+% 0 1 0 0ef72c07aaf7825605786cf2d92ace93
+
+@ 0 13 0 0fa3f5053f33ad4f020a2e25189ad3fe
++   entry .encodable   임의의 노드를 xylophone `Xml` 요소로, `node.in[Xml]`로
++       모든 `node <: Mathml`에 대해 제네릭합니다. 노드의 `label`과 속성을 갖추고, 텍스트 자식
++       하나 또는 자식들 자체의 `in[Xml]`을 담은 `Xml.Element`입니다. `<math>` 루트는
++       `Math.encodableInXml`입니다.
++   entry .renderable   임의의 노드를 honeycomb 외부 콘텐츠로, `node.html`로
++       `Form = "#foreign"`인 `Renderable` given이며, 모든 `node <: Mathml`에 대해 제네릭합니다.
++       honeycomb의 `html` 확장은 노드를 레이블과 속성을 갖춘 외부 요소로 렌더링하며,
++       `Math.renderable`은 이 방식으로 `<math>` 안에 식의 내용을 렌더링합니다.
++   entry .atom   `<math>` 루트를 노드 하나로 축약함: 유일한 내용, 또는 `<mrow>`
++       `Mathml.atom(math)`는 `math.contents`가 정확히 노드 하나이면 그 노드이고, 그렇지 않으면
++       내용을 담은 `Mrow`입니다. `mathml` 확장과 `ergo"…"` 보간자는 피연산자 하나가 필요한 곳에
++       인코딩된 값을 삽입할 때 이를 사용합니다.
++   entry .Container   자식이 리스트인 모든 요소가 공유하는 가변 인자 생성자
+
+% 1 1 0 1abb1548eee742e80a90e30ff0e87508
+
+@ 0 7 0 154a2f17851e8110071fa13ea32651d6
++         컴패니언이 `object Mrow extends Container(new Mrow(_))`처럼 확장하는 트레이트로,
++         `apply(children: Mathml*)`를 제공합니다. `Math`도 이를 확장하므로 `Math(nodes*)`는 루트를
++         만듭니다.
++     entry #apply   주어진 자식들을 순서대로 담은 요소를 만듦
++   entry .Token   내용이 문자 데이터인 말단 요소: `Mi`, `Mn`, `Mo`, `Mtext`, `Ms`, `Mspace`, `Mglyph`
++       `#contents`가 없는 봉인된 트레이트입니다. `Mspace`와 `Mglyph`는 전적으로 속성으로
++       제어되므로 텍스트도 지니지 않습니다.
++   entry .Mi   `<mi>`: 변수나 함수 이름 같은 식별자
+
+% 1 1 0 1c88a78f124fd6d206c4d9ca29dc241a
+
+@ 0 6 0 1ccab13367e8182c1bb1b45ac01a531e
++         `Mi(t"x")`. Ergo에서는 이어진 글자들이 식별자 하나이므로 `sin`은 `<mi>sin</mi>`이고
++         `x y`는 둘입니다. 한 글자 식별자는 MathML 자체의 규칙에 따라 이탤릭체가 되며,
++         `mathvariant="normal"` 속성(Ergo의 `⦱` 지시자)은 이를 똑바로 세웁니다.
++     entry #value   식별자의 텍스트
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Mn   `<mn>`: 숫자 리터럴
+
+% 1 1 0 18e17f14acb6e1c40daad811705ad04e
+
+@ 0 5 0 07932fc62586119003526d78c1087bd2
++         `Mn(t"2")`. 텍스트는 그 숫자가 읽혀야 하는 형태 그대로이며, 숫자에 대한
++         `Encodable in Math` 인스턴스는 여기에 `show`나 `toString` 형태를 씁니다.
++     entry #value   숫자의 텍스트
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Mo   `<mo>`: 연산자, 괄호 또는 구분자
+
+% 1 1 0 174ba72887e2feea106131c9a5eca259
+
+@ 0 6 0 12726ca7266667d0171b09f82cf24ef7
++         `Mo(t"+")`. 괄호, 적분, 그리고 큰 연산자 `∑`와 `∏`는 연산자이며, `Cell`은 이를 그릴 때
++         피연산자의 높이만큼 늘립니다. MathML에서 늘어나는 괄호는 `stretchy="true"`인 `Mo`입니다.
++     entry #value   연산자의 텍스트
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Mtext   `<mtext>`: 식 안에 놓인 리터럴 텍스트
+
+% 1 1 0 07df8578191f1d7e07b4e1dce633af62
+
+@ 0 8 0 1c3bb68d7e855ac5024764f868d6dfe8
++         `Mtext(t"speed")`: 수학이 아니라 낱말입니다. `Text`는 `Math.text`를 통해 이것으로
++         인코딩됩니다. Ergo 형태가 없으므로 `Ergo.serialize`는 이를 거부합니다.
++     entry #value   텍스트
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Ms   `<ms>`: 따옴표 안에 표시되는 문자열 리터럴
++     entry #value   문자열의 텍스트
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Mspace   `<mspace>`: 주어진 너비, 높이 또는 깊이의 빈 공간
+
+% 1 1 0 13f5d710709eab8f0910ca519f55f5f1
+
+@ 0 8 0 1adab729017b94121da9db68b3df0539
++         `Mspace(List(t"width" -> t"1em"))`는 `<mspace width="1em"/>`로 렌더링됩니다. 텍스트도
++         자식도 없으며, `Cell`은 이를 빈 열 하나로 그립니다.
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Mglyph   `<mglyph>`: 속성으로 지정한 이미지의 글리프
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Layout   일반 레이아웃 스키마: `Mrow`, `Mfrac`, `Msqrt`, `Mroot`, `Mstyle`, `Merror`, `Mpadded`, `Mphantom`, `Menclose`, `Mfenced`
++       자식이 있고 텍스트가 없는 요소들의 봉인된 트레이트입니다.
++   entry .Mrow   `<mrow>`: 한 단위로 묶인 노드들의 가로 행
+
+% 1 1 0 039de98f4e0df17b0f282eec4f64cf89
+
+@ 0 6 0 029462fdb7fe28d10265a0b3bf238d71
++         `Mrow(Mi(t"x"), Mo(t"+"), Mn(t"1"))`. 묶음 요소입니다. Ergo의 괄호 묶음은 `Mrow`이며,
++         `Mathml.atom`은 여러 노드를 하나로 감쌉니다. `Cell`은 자식들의 기준선을 맞추고 이항
++         연산자 주위에 간격을 두어 행을 그립니다.
++     entry #contents   행의 자식들, 순서대로
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Mfrac   `<mfrac>`: 분모 위에 분자가 있는 분수
+
+% 1 1 0 0b9011ea91fe91530c6db268e008c76b
+
+@ 0 6 0 026d71d38f77ee1b0f5aaca27db74da3
++         `Mfrac(Mn(t"1"), Mn(t"2"))`, Ergo의 `a/b`입니다. `linethickness="0"`(Ergo의 `═(0)`)은
++         이항 계수를 위해 가로줄을 없앱니다.
++     entry #numerator   가로줄 위의 노드
++     entry #denominator   가로줄 아래의 노드
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Msqrt   `<msqrt>`: 자식들 위에 씌운 제곱근
+
+% 1 1 0 0dd7919aa2eebc800721d559110f2c86
+
+@ 0 4 0 1aaa6fbce09b782103e48b02f8552ce7
++         `Msqrt(Mi(t"x"))`, Ergo의 `√x`입니다. `Cell`은 피제곱근 위에 윗줄을 그립니다.
++     entry #contents   피제곱근, 노드 리스트로
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Mroot   `<mroot>`: 지수를 기호 위에 그린 n제곱근
+
+% 1 1 0 0a214f398b4cc56c085107c36ea867a9
+
+@ 0 16 0 05a3c6c4d6fc17df1c921c30e97310af
++         `Mroot(Mi(t"x"), Mn(t"3"))`는 `x`의 세제곱근입니다. MathML의 순서대로 밑이 먼저, 그다음
++         지수가 옵니다. Ergo에서는 `√` 바로 앞에 지수 아톰을 쓰면 이것이 됩니다: `3√x`.
++     entry #base   피제곱근
++     entry #index   근의 차수
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Mstyle   `<mstyle>`: 자식들에 적용되는 스타일 변경
++     entry #contents   자식들
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Merror   `<merror>`: 오류로 표시된 내용
++     entry #contents   자식들
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Mpadded   `<mpadded>`: 크기나 위치를 조정한 자식들
++     entry #contents   자식들
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Mphantom   `<mphantom>`: 공간은 차지하지만 그려지지 않는 자식들
+
+% 1 1 0 02804ff215ae33a808632480613f355f
+
+@ 0 4 0 004a6948fc53e4b8050272788fbfe73f
++         `Cell`은 이를 자식들 크기의 빈 블록으로 그립니다.
++     entry #contents   자식들
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Menclose   `<menclose>`: 상자나 취소선 같은 표기로 둘러싼 자식들
+
+% 1 1 0 11eab6da70824ce70bfbfe9741418706
+
+@ 0 4 0 0943f23dcc91b0200c36d091f59022fb
++         MathML 3 전용입니다. MathML Core에서 빠졌으므로 Ergo 지시자가 없습니다.
++     entry #contents   자식들
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Mfenced   `<mfenced>`: 한 쌍의 괄호 사이에 놓인 자식들
+
+% 1 1 0 179a54e503154c461e9fadcfd6af7821
+
+@ 0 11 0 152c2d881ff990ab116972194d28ccb4
++         `Cell`은 이를 내용의 높이만큼 늘인 괄호와 함께 그리며, 텍스트 출력에서 키가 큰 표현식은
++         이렇게 괄호로 묶입니다. MathML Core에서 이와 같은 것은 늘어나는 `Mo` 괄호를 담은
++         `Mrow`이며, `Math.vector`와 `Math.matrix` 인코더가 쓰는 것이 바로 이것입니다.
++     entry #contents   자식들
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Script   첨자와 극한 스키마: `Msub`, `Msup`, `Msubsup`, `Munder`, `Mover`, `Munderover`, `Mmultiscripts`, `Mprescripts`, `Mnone`
++       봉인된 트레이트입니다. 모서리 첨자와 가운데 정렬된 극한은 위치가 정해져 있습니다.
++       `Mmultiscripts`는 컨테이너이며, 그 자식들은 밑, 그 뒤첨자들, `Mprescripts` 표지, 그
++       앞첨자들이 교차로 놓이고, `Mnone`은 빈 자리 표시자입니다.
++   entry .Msub   `<msub>`: 아래첨자가 붙은 밑
+
+% 1 1 0 0bf007927cab98681438d70793aa944d
+
+@ 0 7 0 00fbf0a281d5eb6613825375dd61ea8b
++         `Msub(Mi(t"x"), Mi(t"i"))`, Ergo의 `x↘i`입니다. `Cell`은 모든 문자에 유니코드 아래첨자
++         글리프가 있으면 밑과 같은 줄에 그 글리프로 아래첨자를 놓고(`xᵢ`), 그렇지 않으면 아래로
++         쌓습니다.
++     entry #base   첨자가 붙는 노드
++     entry #subscript   오른쪽 아래에 놓이는 첨자
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Msup   `<msup>`: 위첨자가 붙은 밑
+
+% 1 1 0 12e964bfc91e76d519a47d46f7258399
+
+@ 0 6 0 19c3b3aae3c4e0c01cba78ad20bc85f3
++         `Msup(Mi(t"x"), Mn(t"2"))`, Ergo의 `x↗2`입니다. `Cell`은 첨자를 유니코드 위첨자
++         글리프로 쓸 수 있으면 `x²`로 그리고, 그렇지 않으면 대각선 위로 쌓습니다.
++     entry #base   첨자가 붙는 노드
++     entry #superscript   오른쪽 위에 놓이는 첨자
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Msubsup   `<msubsup>`: 아래첨자와 위첨자가 모두 붙은 밑
+
+% 1 1 0 1cde90ee33829a121df2176b5f316bb1
+
+@ 0 6 0 1ed7bbf41d1cd10a0214bafd19ac172e
++         Ergo의 `x↘i↗2`입니다. `↘` 하나와 `↗` 하나를 받는 밑은 이 요소로 합쳐집니다.
++     entry #base   첨자들이 붙는 노드
++     entry #subscript   아래쪽 첨자
++     entry #superscript   위쪽 첨자
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Munder   `<munder>`: 아래 붙임 또는 아래 극한이 붙은 밑
+
+% 1 1 0 07d84c6a20b63bf81a44743e4654f91d
+
+@ 0 6 0 02de0e798a35f81e1b7f6fd5a795accb
++         Ergo의 `x↓n`입니다. 아래 붙임이 `Mo` 하나이면 Ergo 파서는 이를 `accentunder="true"`로
++         표시하여, 가로줄이나 화살표를 극한이 아니라 밀착된 악센트로 다룹니다.
++     entry #base   첨자가 붙는 노드
++     entry #underscript   가운데 아래에 놓이는 첨자
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Mover   `<mover>`: 위 붙임 또는 위 극한이 붙은 밑
+
+% 1 1 0 0ff7429ae50fc3b81f705b383f9bded6
+
+@ 0 6 0 09b01168364369ff1ab9f3e7633cfb03
++         Ergo의 `x↑n`, 또는 햇 기호의 경우 `x↑^`입니다. 위 붙임이 연산자 하나뿐이므로 파서는
++         이를 `accent="true"`로 표시합니다.
++     entry #base   첨자가 붙는 노드
++     entry #overscript   가운데 위에 놓이는 첨자
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Munderover   `<munderover>`: 아래와 위에 모두 극한이 붙은 밑
+
+% 1 1 0 1cacdb3fe3a713a60058e5d2cb429060
+
+@ 0 7 0 0886791511b1b2b1080385d842b48961
++         Ergo의 `∑↓(i = 1)↑n`입니다. 큰 연산자의 극한에 자연스러운 형태입니다. `Cell`은 극한을
++         밑의 위와 아래 가운데에 그립니다.
++     entry #base   첨자들이 붙는 노드
++     entry #underscript   아래 극한
++     entry #overscript   위 극한
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Mmultiscripts   `<mmultiscripts>`: 앞첨자와 뒤첨자가 몇 개든 붙은 밑
+
+% 1 1 0 1c005134a5f428891171cf1712c47627
+
+@ 0 12 0 1633a7b36802d99112c92a0e3d14791c
++         자식들은 밑, 그 뒤에 오는 아래첨자–위첨자 쌍들, 그다음 `Mprescripts` 표지와 그 앞에
++         오는 쌍들입니다. `Mnone`은 빈 자리를 채웁니다.
++     entry #contents   밑, 첨자, 표지, MathML의 순서대로
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Mprescripts   `<mprescripts/>`: `Mmultiscripts`에서 그 뒤로 앞첨자들이 이어지는 표지
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Mnone   `<mnone/>`: `Mmultiscripts`의 빈 첨자 자리
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Tabular   표 스키마: `Mtable`, `Mtr`, `Mlabeledtr`, `Mtd`, `Maligngroup`, `Malignmark`
++       봉인된 트레이트입니다. MathML Core는 표 요소는 유지하지만 그 MathML 3 속성(`columnalign`,
++       `rowspan`, `frame`, …)은 하나도 유지하지 않으므로, 그 속성들에는 Ergo 지시자가 없습니다.
++   entry .Mtable   `<mtable>`: 행들로 이루어진 표나 행렬
+
+% 1 1 0 0e65580aa20621581aa2f3979ab19f94
+
+@ 0 46 0 1b6768d11926110c1b343520167b07d5
++         `Mtable(Mtr(Mtd(Mn(t"1")), Mtd(Mn(t"2"))))`. Ergo의 도입 기호 `⋱`, `⋯`, `⋮`는 각각
++         행렬, 한 행짜리 표, 한 열짜리 표를 만듭니다. `Math.vector`와 `Math.matrix` 인코더는
++         늘어나는 괄호 안에 이를 하나 씁니다.
++     entry #contents   행들, 각각 `Mtr` 또는 `Mlabeledtr`
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Mtr   `<mtr>`: 셀들로 이루어진 표의 행
++     entry #contents   셀들, 각각 `Mtd`
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Mlabeledtr   `<mlabeledtr>`: 첫 자식이 레이블인 표의 행
++     entry #contents   레이블, 그다음 셀들
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Mtd   `<mtd>`: 표 행의 셀 하나
++     entry #contents   셀의 내용
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Maligngroup   `<maligngroup/>`: 셀 안의 정렬 그룹 표지
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Malignmark   `<malignmark/>`: 셀 안의 정렬 지점 표지
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Elementary   초등 수학 스키마: `Mstack`, `Mlongdiv`, `Msgroup`, `Msrow`, `Mscarries`, `Mscarry`, `Msline`
++       세로셈과 긴 나눗셈을 위한 MathML 3 요소들의 봉인된 트레이트로, MathML Core에서 빠졌습니다.
++       파싱과 직렬화는 되지만 Ergo 형태는 없습니다.
++   entry .Mstack   `<mstack>`: 초등 산술을 위해 열을 맞춰 쌓은 행들
++     entry #contents   행들
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Mlongdiv   `<mlongdiv>`: 긴 나눗셈 레이아웃
++     entry #contents   제수, 몫, 피제수, 그리고 그 아래의 행들
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Msgroup   `<msgroup>`: 스택 안에서 함께 이동하는 행들의 그룹
++     entry #contents   행들
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Msrow   `<msrow>`: 스택의 한 행
++     entry #contents   행의 숫자와 연산자들
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Mscarries   `<mscarries>`: 뒤따르는 행 위에 놓이는 받아올림의 행
++     entry #contents   받아올림들, 각각 `Mscarry` 또는 평범한 노드
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Mscarry   `<mscarry>`: `Mscarries` 안의 받아올림 하나
++     entry #contents   받아올림의 내용
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Msline   `<msline/>`: 스택 안의 가로줄
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Semantic   `<maction>`과 의미 연결: `Maction`, `Semantics`, `Annotation`, `AnnotationXml`
++       봉인된 트레이트입니다. `Semantics`는 표현 하위 트리를 주석과 짝짓습니다. `Annotation`은
++       TeX 문자열 같은 문자 데이터를 지니고, `AnnotationXml`은 중첩된 마크업 하위 트리를
++       지닙니다.
++   entry .Maction   `<maction>`: 토글이나 강조 같은 동작에 묶인 자식들
+
+% 1 1 0 1f45b8433a913dce00c7cf4649c26d42
+
+@ 0 14 0 0c2e33d54c0196ae02733710bb15a8e9
++         `actiontype` 속성(Ergo의 `⚙(type)`)이 동작을 지정합니다. 레거시이며 MathML Core에는
++         정의되어 있지 않습니다.
++     entry #contents   자식들
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Semantics   `<semantics>`: 주석이 하나 이상 붙은 표현 하위 트리
++     entry #contents   표현 노드, 그다음 그 주석들
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Annotation   `<annotation>`: 식에 주석을 다는 문자 데이터, 예컨대 그 TeX 소스
++     entry #value   주석의 텍스트
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .AnnotationXml   `<annotation-xml>`: 식에 주석을 다는 마크업 하위 트리
++     entry #contents   주석의 노드들
++     entry #attributes   요소의 속성, 이름–값 쌍으로
++   entry .Error   XML이나 HTML이 MathML 트리를 담고 있지 않을 때 발생함
+
+% 1 1 0 025c67c71b69cc6307b86e49bb53f32f
+
+@ 0 5 0 01265477c429d7e0114a114121f1fb2f
++         오류 `↯/s.129.1`: _the MathML could not be parsed because reason_. `Math.aggregable`,
++         `Math.loadable`, `Math.loadableData`, `Mathml.Parser`, `Mathml.Reader`가 루트 요소가
++         `<math>`가 아니거나 어떤 요소의 레이블이 MathML 요소가 아닐 때 발생시킵니다. XML 자체의
++         정형성은 xylophone의 `Xml.Error`와 `Parse.Error`의 몫이며, 이 오류보다 먼저 발생합니다.
+
+% 2 1 0 14fb17b3e713c43100daaa1d002476ef
+
+% 3 1 0 1ed0b6e8466498b910e9f7131b314209
+
+% 1 1 0 01e216ffbf7534fe1439bb82c911f4ee
+
+% 0 1 0 1fd97adbaecfd4f0071902df79baad04
+
+% 1 1 0 0f5e35f8cdef81061b3bfff584cc7739
+
+@ 0 11 0 03ca4f0cdf5ceaef0825ef39a8466d57
++         `strategies.throwUnsafely` 아래에서는 같은 읽기가 예외를 던지며, 오류의 `#reason`은
++         `Mathml.Error.Reason.NotMathml(t"svg")`입니다.
++     entry .Reason   트리가 MathML이 아닌 이유: `NotMathml(label)` 또는 `UnknownElement(label)`
++         `NotMathml(label)`(사유 1, _the root element was `<label>` instead of `<math>`_): 문서의
++         루트, 또는 HTML 페이지에 `<math>` 요소가 없었습니다. 조각이나 페이지에 그런 요소가 전혀
++         없으면 레이블은 `<missing>`입니다. `UnknownElement(label)`(사유 2, _the element `<label>`
++         is not a known MathML element_): `<math>` 안에 있는 요소로, 그 태그를
++         `Mathml.Parser.decodeNode`가 인식하지 못합니다.
++     entry .communicable   각 사유를 그 메시지로 렌더링함
++     entry #reason   발견된 결함
++   entry .Parser   xylophone `Xml` 트리를 `Math`와 `Mathml` 노드로 디코딩함
+
+% 1 1 0 1939402f6f3600351972e5d46b495aad
+
+@ 0 5 0 1a1dfa0ab40a152b1f6eafae8c1720e8
++         `read[Math]` 뒤에 있는 디코더입니다. 각 요소의 레이블에 따라 그에 맞는 case 클래스로
++         분기하며, 모든 속성을 노드의 `attributes` 모음에 있는 그대로 보관합니다. 다만 루트의
++         `xmlns`와 `display`는 `Math`가 구조적으로 보관하므로 예외입니다. 위치가 정해진
++         요소(`<mfrac>`, `<msup>`, …)에 자식이 빠져 있으면 그 자리에 빈 `Mrow`가 들어갑니다.
+
+% 2 1 0 05ec3a109599b4ac1d72ab25ce9338dd
+
+% 3 1 0 12a5de5aee471a0118e8c866aa50b3ce
+
+% 1 1 0 10c75085845bdbdf08b47c1db265ea53
+
+% 1 1 0 0eff06a39f326980140a29dab5c67489
+
+% 0 1 0 00542ffad24aace01c15e8dae5594e88
+
+% 0 1 0 09f4f5ebcaa730e6058c08637b4c62b4
+
+% 1 1 0 0b52384181664cf10bf4ad3b90319c5d
+
+@ 0 16 0 0671d78ad8c72f1b1bc5d18c7b0448b1
++         디코딩하는 모든 메서드에는 `Tactic[Mathml.Error]`가 필요합니다.
++     entry .labelOf   `Xml` 값의 레이블, 요소가 아니면 `<unknown>`
++     entry .findMath   XML 노드 리스트 중 첫 번째 `<math>` 요소
++         없으면 `NotMathml(<missing>)`과 함께 `Mathml.Error`를 발생시킵니다.
++     entry .rootElement   XML 값의 `<math>` 요소: 값 자체, 또는 조각 안의 첫 번째 것
++         값이 다른 이름의 요소이거나 `<math>` 요소가 없는 조각이면 `NotMathml(label)`과 함께
++         `Mathml.Error`를 발생시킵니다.
++     entry .decodeMath   `<math>` 요소를 `Math`로 디코딩함, `display`와 그 밖의 속성을 읽음
++         `display` 속성은 `#display`가 됩니다(`Display.Block`, `Display.Inline`, 그 밖의 값이면
++         `Inline`, 없으면 `Unset`). `xmlns`는 항상 다시 쓰이므로 버리며, 그 밖의 모든 속성은
++         유지합니다. 자식들은 `.decodeNode`로 디코딩합니다.
++     entry .decodeNode   요소 하나를 그 레이블에 해당하는 `Mathml` case 클래스로 디코딩함
++         MathML 요소가 아닌 레이블에 대해서는 `UnknownElement(label)`과 함께 `Mathml.Error`를
++         발생시킵니다.
++   entry .Reader   honeycomb HTML 트리에 삽입된 MathML을 추출함
+
+% 1 1 0 0f5511797deba7ce049ca0acb942ff89
+
+@ 0 4 0 13b387c9b1f3f82f026c68f06c0c01f7
++         Honeycomb는 `<math>`를 자체 노드 타입을 갖는 외부 요소로 파싱하므로, 리더는 HTML 트리를
++         깊이 우선으로 순회하여 첫 번째 `<math>` 하위 트리를 찾고, 이를 xylophone `Xml.Element`로
++         옮겨 적은 뒤 `Mathml.Parser`로 디코딩합니다. 이는 `math.html`의 역연산입니다.
+
+% 2 1 0 019936af2aef47720ec6ff31424e9bcd
+
+% 3 1 0 05da1d627f67019715ed43806eadc285
+
+% 4 1 0 00c9e477f70e9da10e704461685bf670
+
+% 1 1 0 19c269351317ddb30a1c428ad3226bd9
+
+% 0 1 0 09e529b03572332f134ea16a4fc8c756
+
+% 0 1 0 10fb2cf1186e2c40155af454e7eff04e
+
+% 1 1 0 111cfc31d3522581000c134e75820fdd
+
+@ 0 11 0 0f95ca82018df94e0f0e2dfafbe224d2
++     entry .read   HTML 트리의 첫 번째 `<math>`를 `Math`로 디코딩한 것
++         트리에 `<math>` 요소가 없으면 `NotMathml(<missing>)`과 함께, 그 안에 MathML이 아닌
++         요소가 있으면 `UnknownElement`와 함께 `Mathml.Error`를 발생시킵니다.
++         `Tactic[Mathml.Error]`가 필요합니다.
++     entry .findMath   HTML 트리의 첫 번째 `<math>` 요소, honeycomb 자체의 요소 타입으로, 또는 `Unset`
++   entry #label   `mi`나 `annotation-xml` 같은 요소의 태그 이름
++   entry #attributes   요소의 속성, 이름–값 쌍으로, 순서대로
++       있는 그대로 보존됩니다. 모델에 접근자가 없는 속성도 왕복 변환에서 유지됩니다.
++   entry #contents   자식 노드들, 순서대로, 토큰 요소이면 비어 있음
++   entry #text   토큰 요소의 문자 데이터, 레이아웃 요소이면 `Unset`
++       `Mspace`와 `Mglyph`는 텍스트가 없는 토큰이므로 이들의 값도 `Unset`입니다.
+
+@ 0 1 0 15a426221504e732017882612388a096
++   entry .Display   `<math>` 루트가 표시된 블록인지 본문 텍스트 안에 인라인으로 놓이는지
+
+% 1 1 0 1ca0c025d03b511904dbe61939726ded
+
+@ 0 4 0 076eeb7c80e6baf01d8d7b3b6f7dd888
++         루트 `<math>` 요소에 있는 `display` 속성의 값입니다. `Display.Block`은 별도의 줄에
++         표시되는 수식이고, `Display.Inline`은 문단 안에 놓이는 수식입니다. `Math`는 이를
++         `display`로 보관하거나, 속성을 생략하려면 `Unset`을 보관하며, Ergo 지시자 `◻`와 `▭`가
++         이를 설정합니다.
+
+% 2 1 0 1c6c7b09e2e3aee812827089f0f64b4f
+
+% 3 1 0 01051a5cd1907684025ba2bb4ca5473b
+
+% 4 1 0 0f935fc4bf18296b14814591351dff89
+
+% 0 1 0 155ea76cc6f91fb10bd35608da849111
+
+% 0 1 0 12e3a2d18340769219b5e72f0fc3ffa3
+
+% 1 1 0 195a27d8358fdcfb15a0f1a1415db3e9
+
+@ 0 5 0 1a18bbcb82dfb8f01e4c10c005a54cc4
++     entry .encodable   표시 모드를 속성의 텍스트로 렌더링함: `block` 또는 `inline`
++     entry .unapply   패턴에서 텍스트 `block` 또는 `inline`을 `Display`로 매칭함
++         `Text`에 대한 `case Display(display) =>`입니다. 그 밖의 텍스트는 매칭되지 않으며,
++         `Mathml.Parser.decodeMath`는 이를 통해 알 수 없는 값에 대해 `Inline`으로 대체합니다.
++   entry .Cell   기준선이 있는 고정폭 텍스트 블록: 식의 터미널 렌더링
+
+% 1 1 0 06b2e08fd67e993016a949865c536dc1
+
+@ 0 6 0 009fa720bb87dbe90c4fdd0a683f1902
++         `Cell`은 `#width`개의 열과 `#height`개의 행으로 된 문자 셀의 직사각형이며,
++         `#baseline`, 즉 조합할 때 정렬 기준이 되는 수학적 축의 행(위에서부터 센)을 가집니다.
++         `#lines`는 `Writing`이므로 결합 악센트나 여러 코드 포인트로 된 클러스터는 한 열로
++         세며, 모든 줄은 정확히 `width`개의 열을 가집니다. `Cell.of`는 임의의 `Mathml` 노드를
++         배치하고, `#render`는 블록을 줄 바꿈 문자로 구분된 `Text`로 평탄화합니다. 보통은
++         `Mathml`이나 `Math`에 대한 확장 `cell`과 `draw`에서 시작합니다.
+
+% 2 1 0 01723d81673c811501a2a1e1acb48bdf
+
+% 3 1 0 124d1d36026a1db512c7e1572f6be289
+
+% 4 1 0 10bb5cfa3489acf407344885b2097609
+
+% 0 1 0 0643dad035b29da400539c802adb1885
+
+% 0 1 0 0e6780b36044b206080bd33988b82a9a
+
+% 0 1 0 1798b580a0c753130c08b5e06dc75990
+
+% 0 1 0 0d423a0c4759841a07a2984692df6c71
+
+% 1 1 0 176ad58bebd8e0d31ef74676449f566a
+
+@ 0 12 0 1b49fcdb4faba2a31084a8d8dd77d4fb
++         레이아웃 규칙은 다음과 같습니다. 유니코드의 위첨자와 아래첨자 글리프(숫자, 부호, 괄호,
++         그리고 라틴 알파벳의 상당 부분, 단 위첨자 `q`는 없음)로 쓸 수 있는 위첨자나 아래첨자는
++         `x²`나 `xᵢ`처럼 밑과 같은 줄에 놓이고, 그 밖의 것(그리스 문자, 분수, 중첩된 첨자)은
++         대각선으로 쌓입니다. 분수는 `─` 가로줄 위아래로 각 부분을 가운데 정렬합니다. 제곱근은
++         `┌─` 윗줄을 그리며, 피제곱근이 한 줄보다 높으면 `│` 기둥과 `╲` 발을 더합니다. n제곱근은
++         지수를 기호보다 한 줄 위에 놓습니다. 행 안에서는 이항 연산자 주위에 간격을 두고, 괄호,
++         적분, 그리고 큰 연산자 `∑`와 `∏`는 내용의 높이만큼 늘어납니다. 괄호는 상자 그리기
++         조각이 되고, 적분은 `╭`–`│`–`╯` 획이 되며(두 겹이나 세 겹으로, 선적분이면 `○`를 더해),
++         `∑`와 `∏`는 피가수 크기에 맞춘 선 그림이 됩니다. 컴패니언의 빌더(`beside`,
++         `fraction`, `radical`, `bracket`, …)는 `of`가 조합하는 기본 요소이며, 자신만의
++         레이아웃을 위해 직접 쓸 수도 있습니다.
+
+@ 0 2 0 04e62c42a18fba2a00bf208e283c2f85
++         `soundness` 우산 모듈에서 `Cell`이라는 이름은 이 타입이며, probably의 표 셀은
++         `Tally`입니다.
+
+% 0 1 0 1621b37bb921f7fe11c46eafb0eef6fd
+
+% 0 1 0 1c7cf59e7dc36dcb0448a6776a5f503f
+
+@ 0 64 0 054c1580c160d2bc0db2cad59baa7126
++     entry .inspectable   디버그 표현: 크기, 기준선, 그리고 텍스트 리터럴로 나타낸 각 줄
++         `Cell(2×1@0 t"xy")`: 너비 곱하기 높이, `@` 뒤에 기준선 행, 그다음 따옴표로 감싼 모든
++         줄이 옵니다. 그래서 끝의 패딩이 보입니다. `#render`는 블록을 실제로 보일 모습대로
++         보여 주며, 이는 디버그 표현으로는 할 수 없는 일입니다.
++     entry .empty   빈 줄 하나로 된, 너비가 0열인 셀
++     entry .line   주어진 텍스트로 된 한 줄짜리 셀, 기준선은 0
++         너비는 넓은 문자 기준에 따른 텍스트의 자소 너비이므로, CJK 문자는 두 열로 셉니다.
++     entry .blank   주어진 너비, 높이, 기준선을 갖는 공백 셀
++     entry .beside   기준선을 맞추어 셀들을 왼쪽에서 오른쪽으로 이음
++         `<mrow>`의 주력 도구입니다. 모든 기준선이 같은 행에 오도록 각 셀의 위아래에 빈 행을
++         덧댄 뒤, 행들을 이어 붙입니다. 결과의 기준선은 입력들 중 가장 큰 기준선입니다.
++     entry .fraction   분자, `─` 가로줄, 분모를 차례로 쌓음
++         두 부분 모두 더 넓은 쪽의 너비에 양쪽으로 한 열씩 여백을 더한 폭 안에서 가운데
++         정렬됩니다. 기준선은 가로줄입니다.
++     entry .superscript   첨자 셀을 밑 셀의 오른쪽 대각선 위에 놓음
++         `Cell.of`가 첨자를 유니코드 글리프로 쓸 수 없을 때 쓰는 쌓인 형태입니다. 기준선은
++         첨자의 높이만큼 아래로 내려갑니다.
++     entry .subscript   첨자 셀을 밑 셀의 오른쪽 대각선 아래에 놓음
++     entry .subsup   아래첨자 셀과 위첨자 셀을 밑의 오른쪽에 위아래로 놓음
++         두 첨자 모두 더 넓은 쪽에 맞춰 패딩됩니다. 밑의 기준선은 유지되며, 위첨자의 높이만큼
++         이동합니다.
++     entry .overscript   셀을 밑 셀 위 가운데에 놓음
++     entry .underscript   셀을 밑 셀 아래 가운데에 놓음
++     entry .underover   셀 하나는 밑 셀 위 가운데에, 다른 하나는 아래 가운데에 놓음
++         `Munderover`를 그리는 방식입니다. 합의 극한을 `∑`의 위와 아래에 놓습니다.
++     entry .radical   셀 둘레에 제곱근 기호와 윗줄을 그림
++         한 줄짜리 피제곱근에는 `┌─…` 윗줄과 함께 `√` 글리프가 붙고, 더 높은 피제곱근에는
++         `╲` 발과 모서리까지 올라가는 `│` 기둥이 붙습니다.
++     entry .root   n제곱근을 그림: 지수는 기호보다 한 줄 위, 그 왼쪽에
++         지수가 놓일 줄이 있도록 항상 기호의 높은 형태를 씁니다.
++     entry .fence   셀을 높이만큼 늘인 여는 문자와 닫는 문자로 둘러쌈
++         `fence('(', ')', inner)`: `Mfenced`를 그리는 방식입니다.
++     entry .bracket   높이만큼 늘인 괄호 문자, 한 열짜리 셀로
++         높이가 한 줄이면 문자 그대로입니다. 더 높으면 `(`, `[`, `{`는 상자 그리기용 윗부분,
++         가운데, 아랫부분 조각이 되고(중괄호는 `⎨`를 기준선 행에 둡니다), 그 밖의 문자는 `│`
++         세로줄이 됩니다. `opening`은 왼쪽 조각과 오른쪽 조각 중 하나를 고릅니다.
++     entry .integral   높이만큼 늘인 적분 기호, 그 뒤에 패딩 한 열
++         `∫`, `∬`, `∭`은 각각 `╭`–`│`–`╯` 획 하나, 둘, 셋입니다. `∮`, `∯`, `∰`은 첫 번째 획의
++         축 행에 `○`를 겹칩니다. 높이가 한 줄이면 평범한 글리프입니다.
++     entry .bigOperator   주어진 높이의 선 그림으로 된 `∑` 또는 `∏`
++         합은 `▁`와 `▔` 막대를 꼭짓점을 향해 안으로 들어가는 `╲`와 `╱` 대각선으로 이은
++         것이며, 높이가 4 이상의 짝수여야 합니다. 곱은 두 `│` 다리 위에 놓인 `┬──┬` 상인방이며,
++         높이에 제한이 없습니다. 기준선은 세로 방향의 가운데입니다.
++     entry .row   노드 리스트를 나란히 배치하며, 괄호, 적분, 큰 연산자를 늘림
++         먼저 늘어나지 않는 내용을 측정한 뒤, 늘어나는 연산자 각각을 그 높이로 그리고, 모두를
++         `beside`로 잇습니다. 한 줄짜리 행은 모든 연산자의 평범한 글리프를 유지합니다.
++     entry .of   임의의 `Mathml` 노드를 셀로 배치함
++         재귀적 레이아웃입니다. 각 요소 종류는 해당하는 빌더로 매핑되고, 토큰은 `line`으로
++         매핑되며(이항 연산자에는 간격을 두고 보이지 않는 연산자는 버림), 특별한 레이아웃이
++         없는 요소는 그 자식들의 행으로 매핑됩니다.
++     entry #lines   블록의 행들, 위에서 아래로, 각각 정확히 `width`개의 열
++     entry #width   열의 수
++     entry #baseline   조합할 때 정렬 기준이 되는 축의 행, 위에서부터 센
++     entry #height   행의 수
++     entry #render   줄들을 줄 바꿈 문자로 이은 텍스트로서의 블록
++         출력용 형태입니다. 끝의 공백이 유지되므로 모든 줄의 너비가 같습니다.
++     entry #hpad   각 줄의 왼쪽과 오른쪽에 공백을 덧대어 블록을 넓힘
++     entry #hcenter   블록을 더 많은 열의 폭 안에서 가운데 정렬함, 좁히는 일은 없음
++     entry #framed   주어진 상승폭과 하강폭에 이르도록 위아래에 빈 행을 더함
++         `Cell.beside`가 셀들을 행 단위로 잇기 전에 공통 높이로 맞추는 데 씁니다.
+
+@ 0 1 0 0c9cf62d7df969e016bfaf1410d696e9
++ entry .Ergo   Ergo 약기법: MathML로 파싱되고 다시 직렬화되는 한 줄 표기법
+
+% 1 1 0 0c3c2931b853302601a73a4ece94ca19
+
+@ 0 6 0 1def703c7d0cf5271fce73139f7b04a6
++       Ergo는 Presentation MathML을 위한 간결한 선형 표기법으로, 구조적 역할마다 글리프 하나를
++       씁니다. `.parse`는 이를 `Math`로 바꾸고 `.serialize`는 다시 써 내며, Ergo에 구문이 있는
++       요소들에 대해서는 정확히 역연산입니다. 표현식은 괄호 한 쌍으로 구획되며, 그 **첫 번째
++       문자**가 `(`, `[`, `{`, `⟨` 중 어느 것이 전체에 걸쳐 묶음 역할을 할지 정합니다. 그 밖의
++       모든 괄호는 리터럴 연산자가 됩니다. 묶인 구간 하나는 `<mrow>` 하나입니다.
+
+@ 0 3 0 1a2d803e6f24e88c16663f9f0c9c9193
++       토큰: 이어진 글자들은 식별자 하나이고(`sin`은 `<mi>sin</mi>`, `x y`는 둘), 내부에 `.`가
++       있는 이어진 숫자들은 숫자 하나이며, 공백은 구분만 하고 아무것도 렌더링하지 않고, 그 밖의
++       모든 문자는 연산자입니다. 구조적 글리프는 결합이 강한 것부터 다음과 같습니다.
+
+% 2 1 0 0c4f0d1d859218cf10d90762dfa7e797
+
+@ 0 17 0 062d5cdf377b81971b2001069b47a017
++       column  글리프
++       column  역할
++       column  요소
++       column  예시
++       row  `√`  제곱근  `<msqrt>`  `√x`
++       row  지수 뒤의 `√`  n제곱근  `<mroot>`  `3√x`, 지수 앞에 공백 없이
++       row  `↗`  위첨자  `<msup>`  `x↗2`
++       row  `↘`  아래첨자  `<msub>`  `x↘i`
++       row  `↘`와 `↗`  둘 다, 한 밑에  `<msubsup>`  `x↘i↗2`
++       row  `↑`  위 붙임  `<mover>`
++       row  `↓`  아래 붙임  `<munder>`
++       row  `↓`와 `↑`  둘 다, 한 밑에  `<munderover>`  `∑↓(i = 1)↑n`
++       row  `/`  분수, 첨자보다 결합이 느슨함  `<mfrac>`  `a/b`
++       row  나란히 놓기  행  `<mrow>`  `x+1`
++       row  `⋱`  뒤따르는 묶음으로 만드는 행렬  `<mtable>`  `⋱(((1)(2))((3)(4)))`은 2×2
++       row  `⋯`  행 벡터  한 행짜리 `<mtable>`
++       row  `⋮`  열 벡터  한 열짜리 `<mtable>`
+
+% 1 1 0 1ea6efb2f222fe7804f89339bcfb637a
+
+@ 0 5 0 06e1725ac9f061100041c94573f1304f
++       피연산자가 빠진 연산자 글리프는 리터럴 연산자로 격하되므로, `(↗)`는 오류가 아니라
++       `<mo>↗</mo>`입니다. MathML Core의 각 표현 속성에는 **후위 지시자** 글리프가 있으며, 이는
++       그 왼쪽의 아톰이나 묶음에 결합합니다. 불리언 속성이나 열거 속성은 값마다 맨 글리프를
++       가지며, 값이 열려 있는 속성(길이, 색, 정수)은 묶음 괄호 안에 값을 받아 그대로 읽습니다.
+
+% 2 1 0 1d1873bb7348dedd158108a1cb606f06
+
+@ 0 3 0 092c3f9b04cf8d2d11421d27c055557c
++       column  글리프
++       column  속성
++       column  값
+
+% 0 1 0 133a6aa74a214bb80bbaae67d71a2210
+
+@ 0 1 0 01474e8e4014997801d13350b6a43464
++       row  `⌄(…)`  `scriptlevel`  괄호 안의 값
+
+% 0 1 0 1f5aff853083fe93071e09b81c784f34
+
+@ 0 3 0 1919a264a2b22a8f16dc6b89778435a0
++       row  `●(…)`  `mathcolor`  괄호 안의 값
++       row  `▨(…)`  `mathbackground`  괄호 안의 값
++       row  `⟑(…)`  `mathsize`  괄호 안의 값
+
+% 0 1 0 0765928fadbb4fa805e4149af7c645c3
+
+% 0 1 0 003d16defd413c35122c025e30b6d850
+
+% 0 1 0 03ab8a4992f4105102559e94cf0a2afd
+
+% 0 1 0 189e7021d2fd7a0a1df585e387f2d8fa
+
+% 0 1 0 08bd3785094bb9be19bb53927c3e0b69
+
+% 0 1 0 1d2cd91ba08156b7117657f30784d59f
+
+% 0 1 0 0399f7ea0ead54b102bb3880fde8837d
+
+% 0 1 0 12c5fb3b226c8f6c0042de5137240f47
+
+% 0 1 0 10ddb73d6ea9518e1ecebb7d3084e5f0
+
+@ 0 9 0 0f9e3f7c2778ebae05964827e8d37e92
++       row  `⧔(…)`  `lspace`  괄호 안의 값
++       row  `⧕(…)`  `rspace`  괄호 안의 값
++       row  `⟰(…)`  `maxsize`  괄호 안의 값
++       row  `⟱(…)`  `minsize`  괄호 안의 값
++       row  `↔(…)`  `width`  괄호 안의 값
++       row  `⍏(…)`  `height`  괄호 안의 값
++       row  `⍖(…)`  `depth`  괄호 안의 값
++       row  `↕(…)`  `voffset`  괄호 안의 값
++       row  `═(…)`  `linethickness`  괄호 안의 값
+
+% 0 1 0 050470488bb0560a155198cec4ec290c
+
+% 0 1 0 12743a88c60a51fc1e0f56b20c19a647
+
+@ 0 1 0 0e7720c34f956a0c0348e0f2bf134b91
++       row  `⚙(…)`  `actiontype`  괄호 안의 값
+
+% 1 1 0 148a5f2be5870fec13fa1c5c5a65095a
+
+@ 0 2 0 174206294247872a1a53c362ee38ebf8
++       묶음이 범위를 정합니다. `(x↗2)●(red)`는 거듭제곱 전체에 색을 입히고, `x↗2●(red)`는 `2`에만
++       색을 입힙니다.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 1c3d264c19dcc62b0b6ebac1c97df630
++         label 식별자
+
+% 1 1 0 137e836ee3217f211a3f32d46619aa6d
+
+% 2 1 0 071bed0fb6f5e7861c97de6c01b810fa
+
+% 3 1 0 1ba254f9e8c7e1a20d27e97ae95c33db
+
+% 0 1 0 1a954feb1c1d2f430836dacdfe44d401
+
+% 1 1 0 1cb970d28232ceca0b7de156c116baea
+
+@ 0 1 0 0a2c6aaeec458436043c3db00e544da1
++         label 위첨자
+
+% 1 1 0 12a7cd1ab4ef91da0ca4702f6bc61395
+
+% 2 1 0 03efdbbb7021fb1604639c1491905352
+
+% 3 1 0 019edd7418f1c9e219fb716b4be6b61e
+
+% 0 1 0 1beee8ae3d8f261310a1e0126386a117
+
+% 1 1 0 09ebcd5db1921b9008a06eea77d209c2
+
+@ 0 1 0 0bddac9c333eafc915ba49746ea7a336
++         label 첨자보다 결합이 느슨한 분수
+
+% 1 1 0 160a5bcce18b07fa14ff44c9e6119430
+
+% 2 1 0 012c7d416c7498c10ce81f15b83149d7
+
+% 3 1 0 118dd348912bf2990084148b27aded9c
+
+% 0 1 0 1762f5b588300ec40568a109cf106759
+
+% 1 1 0 1f1bb994cf59d34e15533caec399df9a
+
+@ 0 1 0 0dee9681172c61a40b99509c611e7fbe
++         label 분수를 덮는 제곱근
+
+% 1 1 0 1fa714384e924b0009d90acba4af5105
+
+% 2 1 0 150a5870ce8154f110b9844850599091
+
+% 3 1 0 14f2de9e441218bd0f55a8ecdbf0a576
+
+% 0 1 0 012cb8f646beaee701cdb846a5fee6aa
+
+% 1 1 0 018bb3ba61d3d33e057a5df105eb2a52
+
+@ 0 1 0 0ab58c9a17ddff701b7160d8762ad0f5
++         label 극한이 있는 합
+
+% 1 1 0 1eed386aa0c911181b980dd59f101f6a
+
+% 2 1 0 12bd56f9692f9fb61acede4c1709570b
+
+% 3 1 0 10db8bbabdba3beb1bbe21e49f222353
+
+% 0 1 0 122ed355e4eb193c04bdbe9b01f4f7a3
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 5 0 1a3a4e45bc99f1b509daf5e48417227a
++       파싱에는 `Tactic[Ergo.Error]`가 필요합니다. `ergo"…"` 보간자는 대신 코드가 컴파일되는
++       동안 리터럴을 파싱하며, 잘못된 리터럴은 파싱이 멈춘 문자 위치에서 보고합니다. 직렬화는
++       Ergo 부분집합 밖의 요소(`<mtext>`, `<mspace>`, `<mstyle>`, 표 속성, 초등 수학 요소)를
++       근사하지 않고 `Ergo.Error`로 거부하며, 루트 자체의 속성은 버립니다.
+
+% 0 1 0 0c8b27c506084d491ec67a1a7c048407
+
+% 1 1 0 0386de205fa60abb0a784acbfc3ed4b8
+
+@ 0 1 0 052f8cf97f2f4f5312e9ce5bb97bebf4
++   entry .parse   Ergo 텍스트를 `Math`로 파싱함
+
+% 1 1 0 015955a53079f291158c325245927364
+
+% 2 1 0 04beac83d30c46650d9b112b805219f8
+
+% 3 1 0 14722fffb714fc0b1d05aa5b853c93ba
+
+% 0 1 0 045d7bc9d1158b0b01dc62545b622390
+
+% 0 1 0 1fe0021ba33757b104aa7a20a0b0ba8d
+
+% 1 1 0 00a107b269ca7b631b4abc69641ca519
+
+@ 0 14 0 014f440b13eb4c6c0a54f62c875667ef
++       입력이 비어 있거나, 네 가지 묶음 괄호 중 하나로 시작하지 않거나, 묶음이 닫히지 않았거나,
++       입력이 중간에 끝나거나, 도입 기호(`⋱`, `⋯`, `⋮`) 뒤에 묶음이 오지 않으면 `Ergo.Error`를
++       발생시킵니다. 오류의 `offset`은 파싱이 멈춘 문자 위치입니다.
++   entry .interpolate   보간된 리터럴의 부분들을 파싱하며, 각 구멍에 노드를 스플라이스함
++       `ergo"…"` 보간자의 런타임 절반입니다. 텍스트 부분들은 각 치환 자리에 자리 표시자를 넣어
++       이어지며, 각 자리 표시자는 이미 인코딩된 해당 `Mathml` 아톰으로 순서대로 파싱됩니다.
++       `Tactic[Ergo.Error]`가 필요합니다. 보간자 자체는 컴파일 타임에 리터럴을 검사했으므로
++       `.unsafeInterpolate`를 호출합니다.
++   entry .unsafeInterpolate   전술 없는 `.interpolate`, 컴파일 타임에 이미 검사된 리터럴용
++       `(using Unsafe)`를 받습니다. 리터럴이 정형임은 컴파일될 때 확인되었으므로 `ergo"…"`
++       매크로가 생성한 코드가 이를 호출합니다. 검사하지 않은 텍스트를 파싱하는 코드는 `.parse`나
++       `.interpolate`를 호출하고 `Ergo.Error`를 처리해야 합니다.
++   entry .serialize   `Math`를 `(`를 묶음 괄호로 삼아 Ergo 텍스트로 다시 써 냄
+
+% 1 1 0 0d181b4636994dcd0cd033bd7bb8f251
+
+% 2 1 0 0f475d892d2128900958078f45f1f0c7
+
+% 3 1 0 043ae68b2c88e9d91875da9d0550e119
+
+% 0 1 0 1622b6732016785719f1e4d8d95298df
+
+% 0 1 0 16a3645ac0a5a48e0dc3ff5b12ed71ec
+
+% 1 1 0 162a31cf2753857403cbdc1694c035ca
+
+@ 0 8 0 16720d449b57935513b910f78c706c3b
++       의미 없는 공백은 버리며, 공백은 두 토큰이 합쳐질 곳(두 글자가 식별자 하나로, 두 숫자가
++       숫자 하나로)에서만 유지합니다. 속성은 지시자로 쓰며, 값에 맨 글리프가 있으면 그것을
++       우선합니다. 연산자 하나뿐인 첨자가 암시하는 악센트 속성은 파싱이 이를 복원하므로
++       생략합니다. 파싱된 표현식은 직렬화한 뒤 다시 파싱하면 같은 트리가 됩니다. `<mtext>`처럼
++       Ergo 형태가 없는 요소에 대해서는 `Unsupported(label)`과 함께 `Ergo.Error`를 발생시키며,
++       `Tactic[Ergo.Error]`가 필요합니다.
++   entry .Error   Ergo 텍스트를 파싱할 수 없거나 트리를 Ergo로 쓸 수 없을 때 발생함
+
+% 1 1 0 00d9a09a5ba921da1da429a4bc8dd7a8
+
+@ 0 5 0 15b989f35c86915a16abc4d99c37b5c1
++         오류 `↯/s.129.2`: _the ergo expression could not be parsed because reason_. 잘못된
++         텍스트에 대해서는 `Ergo.parse`와 `Ergo.interpolate`가, Ergo 부분집합 밖의 요소에
++         대해서는 `Ergo.serialize`가 발생시킵니다. `ergo"…"` 보간자에서는 같은 결함이 컴파일
++         오류가 되며, 파싱이 멈춘 문자 위치(닫히지 않은 묶음이면 마지막 문자, 여는 괄호가
++         빠졌으면 첫 문자)를 가리킵니다.
+
+% 2 1 0 0899827b650da0ff0328f1ff1427898e
+
+% 3 1 0 04368a33918c091117a20691cd937d2e
+
+% 0 1 0 0979ffdf99edf3580a4d4a0d84fd4f27
+
+% 1 1 0 18d34c13118a8e981fa898f0e39a1233
+
+@ 0 2 0 0508efcbbf05aafa06406713d5d66f38
++     entry .Reason   발견된 결함
++         케이스들은 다음과 같으며, `char` 필드는 `Char`입니다.
+
+% 0 1 0 1682596b9e5a64c91ea7da6dc8713ea7
+
+@ 0 4 0 0f05ca2e342788f71a13a5a1ab147c4e
++         column  케이스
++         column  코드
++         column  메시지
++         column  비고
+
+% 0 1 0 1a07ec9fd04dcb9b178999df3a420698
+
+@ 0 1 0 1138282f6e981c43141e87f9fe0c2cf7
++         row  `BadOpener(char)`  2  _the expression must start with a bracket, not `char`_  첫 문자가 `(`, `[`, `{`, `⟨`가 아님
+
+% 0 1 0 0699e79776cdb18d1675ab6675ca6c3e
+
+% 0 1 0 1c7f03cbb20e21d60ecb75a829085dcd
+
+@ 0 2 0 0a40cf17bdadd21212a9b50dda26fc0f
++         row  `MissingBody(char)`  5  _the `char` introducer must be followed by a group_  뒤에 묶음이 없는 `⋱`, `⋯` 또는 `⋮`
++         row  `Unsupported(label)`  6  _the `<label>` element has no ergo representation_  `Ergo.serialize`에서 발생
+
+% 1 1 0 09d3ef1672bf04e7134cab42536c06a4
+
+@ 0 3 0 13f90fce196e7aff08da3063f11a4303
++     entry .communicable   각 사유를 그 메시지로 렌더링함
++     entry #reason   발견된 결함
++     entry #offset   파싱이 멈춘 문자 위치, 직렬화에서 온 것이면 `-1`
+
+@ 0 2 0 022dc7661792e1f40c94aa0b73453f8f
++ entry .mathmlNamespace   모든 `<math>` 루트에 `xmlns`로 쓰이는 MathML 네임스페이스 URI
++     `http://www.w3.org/1998/Math/MathML`: `Math.attributePairs`는 항상 이를 맨 앞에 둡니다.
+
+@ 0 5 0 1e1bee1ae749bd1f0ec75dd3db5c538a
++ entry .math   임의의 `Encodable in Math` 값을 `<math>` 루트로, `value.math`로
++     `Encodable in Math` 인스턴스가 있는 모든 타입(숫자, `Text`, `Q64`/`Q32`, `Complex`,
++     mosquito `Vector`와 `Matrix`, 차원이 있는 `Quantity`, 그리고 모든 `Mathml` 노드나 `Math`)에
++     대한 확장으로, 인코딩된 `Math`를 돌려줍니다. 인스턴스는 `Math` 컴패니언에 있으므로 임포트가
++     필요 없습니다.
+
+% 2 1 0 0d1e8840e7cd4a2c11b4585ca932540d
+
+% 3 1 0 01ed0b633eb3e96f15a7907a16eaee6f
+
+% 0 1 0 1a2b01cc7c521ceb00b83c4fbbfa9131
+
+% 0 1 0 04607a11b49e1719119857b324d15bed
+
+% 1 1 0 0d5bdba7b401e8490fe0cef3e6400178
+
+@ 0 3 0 1ca11595ab1ec5191b93c7e96df5e6ef
++ entry .mathml   임의의 `Encodable in Math` 값을 MathML 노드 하나로, `value.mathml`로
++     `math`와 같되, 그 뒤 `Mathml.atom`으로 노드 하나(유일한 내용 노드, 또는 여러 개이면
++     `<mrow>`)로 축약합니다. 인코딩된 조각들로 더 큰 트리를 손으로 만들 때 씁니다.
+
+% 2 1 0 1d724de473f954b41e0a734939cac173
+
+% 3 1 0 01d75e1bf29a2f971d4a8d0ca25fc81b
+
+% 4 1 0 1819e7da0015abd60ccddf0e62e481b8
+
+% 0 1 0 1e13ef5168574d291d63dc7945feb5d0
+
+% 0 1 0 0d2a78ba0769595d02e6412c38778884
+
+% 0 1 0 1c51399fe31432e41dd627b53704cb9b
+
+% 1 1 0 1f4d927d59531434081e9e66b68149ba
+
+@ 0 7 0 1132bf8017c7a84b11c3219c724d935c
++ entry .ergo   `ergo"…"` 보간자: 코드가 컴파일될 때 파싱되는 Ergo 표현식
++     `ergo"(x↗2)"`는 컴파일 타임에 파싱되는 `Math`이므로, 잘못된 리터럴은 파싱이 멈춘 문자
++     위치를 가리키는 컴파일 오류가 됩니다: _the ergo expression could not be parsed because a
++     group was not closed with )_. `$` 치환은 `Encodable in Math`인 어떤 값이든(숫자, 텍스트,
++     `Mathml` 노드, 다른 `Math`, 벡터) 될 수 있으며, 아톰 하나로 스플라이스되므로 지시자나
++     첨자는 그 전체에 결합합니다. 인코딩할 수 없는 값은 그 타입을 명시하는 컴파일 오류가 됩니다.
+
+% 2 1 0 1cc677d9c5c5b2971e76729101fa422a
+
+% 3 1 0 164c66f13acedaf11417fd13619166c9
+
+% 0 1 0 097504ab7fdaf3ef12a03ce43a0f5fbe
+
+% 0 1 0 006855c50bf792ac13704f4c2cf8f524
+
+% 0 1 0 0d67af57aec7ff331a667f189153a24a
+
+% 0 1 0 1d53c31ea5bd4f9d1eb76036ef5bf552
+
+% 0 1 0 1710031303e589e80ea72bb35ca66f05
+
+% 1 1 0 12f3f66c1572c2dd1281f4ac33e1bb47
+
+@ 0 2 0 1cfecfdc6caed9670b8794b1dcf5f8ee
++     표기법은 `Ergo` 아래에 설명되어 있습니다. `Interpolable` given은 컴패니언에 있는
++     `Math.interpolable`이므로 `import soundness.*`로 충분합니다.
+
+@ 0 3 0 035a035901e05f3110d72a644ebbca3f
++ entry .cell   `Cell`로 배치한 `Mathml` 노드나 `Math`, 다른 블록과 조합하기 위한 것
++     `Mathml.Cell.of(node)`, 또는 `Math`의 경우 그 내용을 행으로 배치한 것입니다. `draw`는 같은
++     블록을 텍스트로 나타낸 것입니다.
+
+@ 0 1 0 17be4b6edd9514a91940721470581b58
++ entry .draw   터미널용 고정폭 상자 그리기 텍스트로 나타낸 `Mathml` 노드나 `Math`
+
+% 1 1 0 053f202f5fc43286009de909ba28db7e
+
+% 2 1 0 0b9a89f8e005deb606a1836beaf90f16
+
+% 1 1 0 0e3bcc542e4df8490371466e2b036867
+
+% 0 1 0 1694ccca866148630e43879510e1fc89
+
+% 0 1 0 1b824c51f9b12f92168b841f8fc4385d
+
+% 1 1 0 101f8f511c080aa3113e1d3c6a9d3d4c
+
+@ 0 2 0 08ab3ab7d35b9ece0eeead6074c56f18
++     줄 바꿈 문자로 이은 여러 줄이며, 모든 줄의 너비가 같습니다. 레이아웃 규칙은
++     `Mathml.Cell`에 설명되어 있습니다.
+
+@ 0 1 0 1098e68bfad657b31a4a60b77b6c523c
++ entry .internal   `ergo"…"` 보간자 뒤에 있는 매크로 구현
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 6 0 040885e5e02f3a5f10433b8721f7990f
++       직접 사용하기 위한 것이 아닙니다. 이 객체는 매크로에 안정적인 거처를 주기 위해 존재합니다.
++   entry .ergoInterpolator   `ergo"…"` 뒤의 매크로: 컴파일 타임에 리터럴을 검사하고 `Ergo.unsafeInterpolate`를 스플라이스함
++       리터럴 부분들을 복원하고, 각 치환을 그 `Encodable in Math`를 통해 `Mathml` 아톰으로
++       바꾸며(없으면 컴파일 오류), 결함이 그 위치에서 보고되도록 자리 표시자 아톰으로 전체를
++       파싱한 뒤, 런타임에 실제 아톰을 엮어 넣어 다시 파싱하는 코드를 내보냅니다.

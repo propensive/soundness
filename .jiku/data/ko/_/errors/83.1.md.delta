@@ -1,0 +1,60 @@
+jiku 2 language
+
+% 0 1 0 0bd203cf7cc43f6c19224d6e1cab1fc1
+
+@ 0 1 0 154ba8dbdc449ebd006112aae701d3f0
++ Caesura가 구분자로 나뉜 값(DSV)의 행을 파싱할 수 없을 때 발생합니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 3 0 189f2e7b158c6178157920cdb732076f
++ Caesura는 `DsvFormat`에 맞춰 CSV/TSV/DSV를 파싱합니다. 파서는 잘못된 입력에 대해 이
++ 오류를 발생시킵니다. 메시지는 `could not parse row
++ data because $reason`입니다.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## 변형
+
+% 0 1 0 1ec3bb3f254f39f30e05a5b9f11615c8
+
+@ 0 2 0 0a69381bd877710d1d06e963c0ef75ef
++ 파서가 예상하지 않은 곳, 즉 셀의 시작 이후에 따옴표 문자가 나타났습니다.
+
+@ 0 1 0 0787cf5670e0cae91753b4fb435b0b26
++ **예시.** `[↯/s.83.1.1] could not parse row data because a quote was found after the start of a cell`
+
+@ 0 2 0 1bd3a61880db20b7087eb1abc6faccfb
++ **해결 방법.** 형식의 인용 규칙에 따라 따옴표를 이스케이프하거나, 필드 전체를 따옴표로
++ 감싸십시오.
+
+% 0 1 0 08c6ee09ab059447039233f5fb2dd7c0
+
+@ 0 1 0 165a8e12a24e068e0ac25c3061367797
++ 디코더가 기대한 위치에 행의 셀이 없습니다.
+
+@ 0 1 0 1c37e9c868ba1e56195e78c5051ced93
++ **예시.** `[↯/s.83.1.2] could not decode the cell because the cell was absent`
+
+@ 0 1 0 13febc6ff8d84f9e0f71b41c6aec242f
++ **해결 방법.** 행의 열 수가 대상 타입의 필드 수만큼 있는지 확인하십시오. 중첩된 case
++ 클래스는 여러 열에 걸친다는 점을 기억하십시오. 끝에 오는 `Optional` 필드는 정당하게
++ 없을 수 있습니다.
+
+% 0 1 0 0b4005fca7515b150d6abd3d74049861
+
+@ 0 1 0 0c28e06ef72bea0302260934367c47f2
++ 셀의 텍스트를 필드가 선언한 타입으로 읽을 수 없었습니다.
+
+@ 0 1 0 07b42b33a6aceff11aa32139676e1e08
++ **예시.** `[↯/s.83.1.3] could not decode the cell because the value abc could not be parsed as Int`
+
+@ 0 1 0 0c652e8b84be51a412756d9d2f815a49
++ **해결 방법.** 데이터를 바로잡거나, 필드의 타입을 넓히십시오. 누적형 전략에서는 파일의
++ 잘못된 셀이 모두 한꺼번에 보고됩니다.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 1 0 0ec59bb94052fb7c156525ffbf2d126c
++ - 소스: `lib/caesura/src/core/caesura.Dsv.scala`

@@ -1,0 +1,623 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1215aba0f96e415a1fcddaa063eb1a68
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1b54bc16cb4f36f9141571ab3411c8fb
++ info   차원을 타입에 담은 벡터와 행렬, 산술을 가진 모든 요소에 대해 제네릭
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 9 0 191dc8e953fab6d71c6370de25c11f0d
++     _Mosquito_는 코드가 컴파일될 때 형태가 검사되는 선형 대수입니다.
++     `Vector[element, size]`는 고정된 개수의 성분이고, `Matrix[element, rows,
++     columns]`는 격자이며, 둘 다 차원을 타입 인자로 지닙니다. 크기가 다른 두 벡터는 더할 수
++     없고, 행렬 곱은 안쪽 차원이 일치할 때만 정의되며, `determinant`, `inverse`, `trace`는
++     정방 행렬에만 존재합니다. 각각은 런타임 형태 검사가 아니라 컴파일 오류입니다. 요소
++     타입은 연산에 필요한 산술을 가진 모든 것에 대해 제네릭이며 symbolism의 타입클래스를 통해
++     결정되므로, `Int`, `Double`, 정확한 유리수, 타입 있는 물리량의 벡터가 모두 동작하고,
++     길이끼리의 내적은 단위도 곱해지므로 넓이가 됩니다.
+
+% 0 1 0 0797c6bf77c3030003eb6d7db95ad910
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 009e5eda30a6d17907732460496aec47
+
+% 0 1 0 144376e231de1cd509285f5eee297eb3
+
+% 0 1 0 090efb631fff0c141965602265691b93
+
+% 0 1 0 1418b23960e501a117609c038c8aacad
+
+% 0 1 0 19c53883930f326d1f1328a71f29f348
+
+% 0 1 0 1d53db87e28b4aa7030d21a5e1e00655
+
+% 0 1 0 0770af2cb597b87f16ad23ef8e237d36
+
+% 0 1 0 168239551f36d8bc1e239869a99fc0b9
+
+% 0 1 0 0f2a396a71fd035a006155b7c916eded
+
+% 0 1 0 00b6c8a2ea8c7ec502ddaba0ec33f117
+
+% 0 1 0 0ffd2706393d28c30b8676f5156f4da2
+
+% 0 1 0 1600c795e2349e0d1933c4db73278b7a
+
+% 0 1 0 15a7ef9394ccd37701e62d8d0b0cc7c4
+
+% 0 1 0 1a33ee6b4a3bba2500aa229743c7c755
+
+@ 0 8 0 0717971b4ba7da7c140455312310a480
++     박싱은 전혀 일어나지 않습니다. `Vector[Double, n]`은 `double[]`을 저장하며(불투명하게
++     `Double`인 물리량의 벡터도 마찬가지), 산술 인스턴스와 접근자는 `inline`이어서 확장
++     지점에서 요소 자체의 연산을 결정하고, 두 `Vector[Double, 3]`의 합은 `daload`, `dadd`,
++     `dastore`의 루프로 컴파일됩니다. 대가는 형태가 리터럴 타입이라는 점입니다.
++     `Vector[Int, 3]`은 세 값의 튜플로, `Matrix[2, 3]`은 세 값으로 된 두 행으로 만들어지며,
++     런타임에만 알 수 있는 크기는 리스트에서 `Vector.take`로 만들어, 인자의 싱글턴 타입이
++     지정하는 크기의 `Optional` 벡터를 얻습니다.
+
+@ 0 1 0 1e1e3f50c7e0b95b192252a13b76d1ec
++     세 타입이 있으며, 모두 JVM, Scala.js, Scala Native용 `mosquito.core`에 있습니다.
+
+@ 0 10 0 0c9392923775ff0d0ae7361744751880
++     - `Vector`: 생성, 요소 접근, `map`, `norm`, `unitary`, `dot`, `cross`(3차원과
++       7차원), 그리고 산술 `+`, `-`, 단항 `-`, 스칼라에 의한 또는 같은 크기의 벡터와 요소별로
++       하는 `*`와 `/`.
++     - `Matrix`: 행 단위 생성, `identity`, `zero`, 요소, 행, 열 접근, `transpose`,
++       `submatrix`, 산술 `+`, `-`, 단항 `-`, 스칼라에 의한 `*`와 `/`, 행렬 곱과 행렬-벡터
++       곱, 그리고 정방 행렬에 대해 `determinant`, `trace`, `minor`, `cofactor`, `adjugate`,
++       `inverse`, `solve`, `rank`, `frobeniusNorm`, (`Double` 요소에 대해) `eigenvalues`.
++     - `Affine`: 3×3 행렬로 나타낸 2D 아핀 변환, SVG와 PDF의 여섯 수 순서를 따르며,
++       `transform`과 `andThen`을 가짐.
+
+@ 0 7 0 0cf5cbbbe94daf5f1ca2bf2b914f42b9
++     모든 것이 `soundness` 우산 패키지로 내보내집니다. 일반 수와 벡터나 행렬 사이의 산술은
++     컴파일러의 `into` 변환에 의존하므로, `import
++     scala.language.experimental.into`를 `import soundness.*`와 함께 씁니다. 벡터나 행렬을
++     대괄호로 묶인 격자로 보여 주려면 `Text is Measurable` given이 필요합니다(`import
++     textMetrics.uniformMetric`). `Affine`의 `transform`과 `andThen`은 이름으로 임포트해야
++     합니다(`import mosquito.Affine.{andThen, transform}`). `import soundness.*` 아래에서는
++     다른 라이브러리의 같은 이름을 가진 제네릭 확장이 그것들보다 우선하기 때문입니다.
+
+% 0 1 0 1c0c8cc43e28abb1053adafdbf621ff9
+
+% 0 1 0 0ef17cb65501016f0af8a3634ba205b6
+
+% 0 1 0 13e5aa826c9111650d2e8e26906d3e2e
+
+@ 0 1 0 1692a6c528ed6cc311fe90ea4a405d08
++ entry .Vector   고정된 개수의 성분, 크기는 타입에 있음: `Vector[Int, 3]`
+
+% 1 1 0 1f838cf4b02ff36c1c6a1d11d7725311
+
+@ 0 7 0 1a10743817993e9c1d5466212b5d8ac1
++       `Vector`는 여기서 내보낸 클래스 `mosquito.internal.Vector`입니다. 크기가 정적으로
++       알려지는 `Tuple`과, 요소가 타입을 공유하는 컬렉션의 혼합입니다. 튜플로부터 만들어지며,
++       튜플의 길이가 크기가 되고 공통 요소 타입이 요소 타입이 됩니다. `Vector(1, 2, 3)`은
++       `Vector[Int, 3]`, `Vector(1.0*Metre, 2.0*Metre)`는
++       `Vector[Quantity[Metres[1]], 2]`이며, 성분이 하나인 벡터는 `Vector(Mono(42))`입니다.
++       성분은 요소 자체의 클래스로 된 `Array[element]^{}`인 `#data`에 저장되므로, `Double`이나
++       물리량의 벡터는 `double[]`입니다.
+
+% 2 1 0 14f4359a817a18800ebc94b4b99c4f49
+
+% 3 1 0 18fa41311df8ddc31ef9fd4f5cd54b4a
+
+% 4 1 0 05acb37d318f56cb03aeeec9e8dba7a3
+
+% 5 1 0 1897662628631e8702498a10f157a60f
+
+% 0 1 0 022946d814015f3c09aada6565bab986
+
+% 0 1 0 015bfe0b0226126d1c6f82b13cd6cfb6
+
+% 0 1 0 1d1900a455fba56012a316194f5847f4
+
+% 0 1 0 017cbd42bff680f7144cf82977aa9b76
+
+% 0 1 0 0edde86379bfb22f1049d1af91cb6aaf
+
+% 0 1 0 1971e90724d527eb1fc02320f2c3555a
+
+% 0 1 0 102ebcee2a9eef6801c4b22a8ae89799
+
+% 0 1 0 1a03dc209c006193034228dbf7d863f6
+
+% 0 1 0 1136682c4c96b9940175109c3a212c79
+
+% 0 1 0 069d4a6b4966bc8517f10b201debd18e
+
+% 0 1 0 1e977043db95f7a815e8590f810e1a13
+
+% 0 1 0 0fcfd79278c579510518a5978b0d79c5
+
+% 0 1 0 0b9d53f058052275190ae54053856824
+
+% 1 1 0 01341e6250f846421abe894278cefde2
+
+@ 0 12 0 0f765946e308cbc6138ca359b7d43666
++       산술은 타입클래스 인스턴스로 이루어지며, 각각 `inline`이고 크기를 키로 하므로 불일치는
++       컴파일되지 않습니다. 같은 크기의 두 벡터 사이의 `+`와 `-`(`.addable`,
++       `.subtractable`), 단항 `-`(`.negatable`), 그리고 스칼라에 의한 것
++       (`.scalarMultiplicable`, `.scalarDivisible`) 또는 같은 크기의 다른 벡터와 요소별로 하는
++       것(`.vectorMultiplicable`, `.vectorDivisible`)인 `*`와 `/`입니다. 두 벡터의 스칼라 곱은
++       `*`가 아니라 `dot`이고, 스칼라는 오른쪽에 오며(`2*v`가 아니라 `v*2`), 요소가 결과를
++       결정하므로 피트 벡터와 미터 벡터를 더하면 미터가 되고, 미터 벡터 두 개의 요소별 곱은
++       제곱미터 벡터입니다. 인스턴스가 아닌 연산인 `element`, `apply`, `list`, `iarray`,
++       `size`, `norm`, `map`, `unitary`, `dot`, `cross`는 `mosquito.internal`에 선언된 확장
++       메서드로, `import soundness.*`로 사용할 수 있으며 각각 그곳에 자기 페이지가 있습니다.
+
+@ 0 2 0 01324a22a4c5a42f1f7a714984c8dea9
++       두 벡터는 선언된 요소 타입이 무엇이든 성분이 같으면 같으며, `hashCode`도 일치합니다.
++       `toString`은 `Vector(1, 2, 3)`입니다.
+
+@ 0 2 0 00f434c0cd868f101f6169473baeda1d
++       컴패니언의 생성자와 인스턴스, 그리고 클래스의 `data`는 `mosquito.internal.Vector`에
++       선언되어 있으며, 각각 그곳에 자기 페이지가 있습니다.
+
+% 1 1 0 038544fe5003b799140e8793cf091530
+
+% 0 1 0 0a98c7eac7e184f210978c1cc04892e2
+
+% 0 1 0 134d7649a363840e1501725ec369b335
+
+@ 0 1 0 1d593762e68ab1131f8459c45d5b9cee
++ entry .Matrix   행과 열의 수를 타입에 담은 격자: `Matrix[Int, 2, 3]`
+
+% 1 1 0 155d8b7734a99313092b64081ed062ac
+
+@ 0 6 0 1142aa69fcea63ac0a428c72794c955c
++       `Matrix[element, rows, columns]`는 `#rows` × `#columns`개의 요소를
++       `Array[element]^{}`인 `#elements`에 행 우선으로 저장한 것입니다. 형태를 타입 인자로,
++       행을 튜플로 써서 `Matrix[2, 3]((1, 2, 3), (4, 5, 6))`처럼 작성하며, 요소 타입은 그로부터
++       추론됩니다. `Matrix.identity[Double, 3]`과 `Matrix.zero[Double, 2, 3]`은 상수
++       행렬입니다. 곱은 형태가 일치할 때만 정의되며, 결과의 형태는 타입에서 계산됩니다.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 0f56b93f75e7c6ba0eace23a0c9e4689
++         label 행 단위로 작성한 2×3 행렬
+
+% 1 1 0 1d4641a0c2803065162837e05c9a25da
+
+% 0 1 0 1386ffb620a70aab000a6ad84acab8e7
+
+% 1 1 0 0ea218c9bfb71c450e6e77a15f33a0b6
+
+@ 0 1 0 002dfd4b4f9c334d08ed24e0bdf91332
++         label 3×2 행렬
+
+% 1 1 0 06660a5b4ecec1ea1fa02299c77b540b
+
+% 2 1 0 00e70f05379df0a01d2415769148373e
+
+% 0 1 0 1f9d122d9141fd911232c1c7013dfc07
+
+% 1 1 0 10a487ca401c933210016444289303a0
+
+@ 0 1 0 191b068cc2c906b51de41d67117b86d5
++         label 둘의 곱: 안쪽 차원이 일치하므로 결과는 2×2
+
+% 1 1 0 0cdb70a3a28f80fa1595de2d7c3d5725
+
+% 2 1 0 16f94e638aacaf9000bfa2af7063cde7
+
+% 3 1 0 0f0913edf661429210d11c641b7879f7
+
+% 0 1 0 0c30b73114ff2df31f9de43ce1f2a4e2
+
+% 1 1 0 132d1f35bccb5d2706e42e97160b8ef8
+
+@ 0 1 0 025c19c6d5813f7a1119c96486ce4c5a
++         label 반대 순서로는 3×3
+
+% 1 1 0 1d6b85e32e56e7fa11e9b093c53a1412
+
+% 2 1 0 1010f259ff9065920d06cc707f9eaee6
+
+% 3 1 0 0aad1d6bcd784c320f0540c8a6d29a60
+
+% 0 1 0 12c5be79da91bcf71c653f828065b5db
+
+% 1 1 0 05378bfcc18bfea30c2e1a68d48f0696
+
+@ 0 1 0 0df2fd59684bf2eb014ff4ba80ab3191
++         label 행렬과 알맞은 길이의 벡터의 곱
+
+% 1 1 0 05baddee8cc83c3306911753c13aafe0
+
+% 2 1 0 0e1036e09bbcb6cf0965ff194b861800
+
+% 0 1 0 0a539ff246d6902d05e67fd29faef369
+
+% 1 1 0 16f63992782c10651218e192e341b250
+
+@ 0 1 0 02509338b2f06439137cd5094b1af2ce
++         label 그리고 형태가 맞지 않으면 컴파일되지 않음
+
+% 1 1 0 08fe87edf43bccc604834839f0cc4b92
+
+% 2 1 0 0c54bda7c1015f531095ce39da6a0383
+
+% 0 1 0 08dc6b39878556b71b262deac4c47b47
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 10 0 1f1ea67d77365bc516df76def10bb59c
++       산술은 인라인 타입클래스 인스턴스로 이루어집니다. 같은 형태의 행렬 사이의 `+`와 `-`
++       (`.addable`, `.subtractable`), 단항 `-`(`.negatable`), 스칼라에 의한 `*`와 `/`
++       (`.scalarMultiplicable`, `.scalarDivisible`), 행렬 곱(`.matrixMultiplicable`),
++       행렬-벡터 곱(`.vectorMultiplicable`)입니다. 두 행렬 사이의 `*`는 항상 행렬 곱이며,
++       요소별 곱이 아닙니다. 정방 행렬은 추가로 `Matrix[element, n, n]`에 대한 확장으로
++       `determinant`, `trace`, `minor`, `cofactor`, `adjugate`, `inverse`, `solve`를 가지며,
++       `Double`의 정방 행렬은 `eigensystem`, `eigenvalues`, `eigenvectors`를 가집니다. 모든
++       연산은 요소의 산술을 결정하므로, 물리량 행렬은 더해지고 `Q32` 유리수 행렬은 정확하게
++       곱해집니다.
+
+% 2 1 0 02353ecd1d21984c1a4c2a13a8351b19
+
+% 3 1 0 1df33e4167bbde830ccd89fece6db9f9
+
+% 4 1 0 1cc921f5ea12f54208d131f109ceaa78
+
+% 5 1 0 009c3bd4562e08ff0ae3d745d742138a
+
+% 0 1 0 06b21ab1711cd7cb0fd1b6eafff6a708
+
+% 0 1 0 1b097172f6a6987406241e4fdd7fcd67
+
+% 0 1 0 02a4ca99c9dce70811acb1eb55b11344
+
+% 0 1 0 04e7ae1ad18c59ce146cc3b41def4616
+
+% 0 1 0 0c8715c658fcf962101ad4e614f85682
+
+% 0 1 0 06a4d228d9842f53098896943ee02bb8
+
+% 0 1 0 19ead65254a29f2e1c34bd703dc449a4
+
+% 0 1 0 1edf8d945d4f6a840809da822fb4f71f
+
+% 0 1 0 0af32bc81fc93e7313cc41aafb64b369
+
+% 0 1 0 059c03961e872a9d040d44605a583f82
+
+% 0 1 0 10296640812fa6f01be93934d350692d
+
+% 0 1 0 18f14c2699971b4112d5c6654e277be9
+
+% 0 1 0 1533d4359668d0e71ec6312469f7c992
+
+% 0 1 0 0b3895c3ac21d2c10094a678fdb0e329
+
+% 0 1 0 1dfc4d5056cc0f820791823dfce5c270
+
+% 1 1 0 0493b37faa19eb441705d41996785471
+
+@ 0 2 0 162375aab2f6f5411efd13c477d208ed
++       두 행렬은 선언된 요소 타입과 관계없이 요소가 같으면 같습니다. `toString`은 평평한 요소
++       목록 `[1, 2, 3, 4, 5, 6]`입니다.
+
+% 0 1 0 07fa0d29d2b788f00cff9ebbaf1ae246
+
+% 0 1 0 1fd32ae8011feea314f351e48026007b
+
+@ 0 65 0 15a72d62d09cc2a702bb666d4b98f421
++   entry .apply   `Matrix[2, 3]((1, 2, 3), (4, 5, 6))`: 행들로 만든 행렬. 모양은 타입 인자로 줌
++       transparent 인라인입니다. 행과 열의 개수는 타입 인자로 주어지고 행 튜플들의 튜플과
++       대조해 검사됩니다. 행의 개수는 `Rows`여야 하고, 모든 행은 `Columns`개의 요소를 가져야
++       하며, 모든 요소는 한 타입이어야 하고 그 타입이 요소 타입이 됩니다. 행이 하나인 행렬은
++       `Tuple1`로 `Matrix[1, 2](Tuple1((4, 6)))`처럼 씁니다. 요소의 `ClassTag`는 호출
++       지점에서 찾습니다.
++   entry .identity   `Matrix.identity[Double, 3]`: 주어진 크기의 단위 행렬
++       요소의 `Unital`과 `Zeroic` 인스턴스를 통해 대각선에는 1을, 나머지에는 0을 둡니다.
++       크기는 `ValueOf`를 지닌 타입 인자입니다. 인라인이므로 저장은 타입 있는 배열 쓰기가
++       됩니다.
++   entry .zero   `Matrix.zero[Double, 2, 3]`: 주어진 모양의 영행렬
++       모든 요소가 `Zeroic`의 0입니다. 모양은 `ValueOf`를 지닌 두 타입 인자입니다.
++   entry .addable   같은 모양의 두 행렬 사이의 `m + n`: 요소를 쌍별로 더함
++       요소 타입에 대한 `a is Addable by b to result`와 `ClassTag[result]`가 필요한 인라인
++       인스턴스입니다. 두 `Matrix[Double, 2, 2]`는 `dadd`의 루프로 더해지고, 물리량의 두
++       행렬은 단위 검사된 합으로 더해집니다. 모양이 다르면 컴파일되지 않습니다.
++   entry .subtractable   같은 모양의 두 행렬 사이의 `m - n`: 요소를 쌍별로 뺌
++   entry .negatable   `-m`: 모든 요소의 부호를 바꿈
++       `-Matrix[2, 2]((1, -2), (3, 4))`는 `Matrix[2, 2]((-1, 2), (-3, -4))`이며,
++       `m*(-1)`과 같습니다.
++   entry .scalarMultiplicable   `m*scalar`: 모든 요소에 스칼라를 곱함
++       `Matrix[2, 3]((1, 2, 3), (4, 5, 6))*10`은 `Matrix[2, 3]((10, 20, 30), (40, 50, 60))`입니다.
++       스칼라는 오른쪽에만 옵니다. `Matrix` 피연산자는 대신 `.matrixMultiplicable`에,
++       `Vector` 피연산자는 `.vectorMultiplicable`에 도달합니다.
++   entry .scalarDivisible   `m/scalar`: 모든 요소를 스칼라로 나눔
++       `Matrix[2, 3]((1, 2, 3), (4, 5, 6))/2`는 `Matrix[2, 3]((0, 1, 1), (2, 2, 3))`입니다.
++       요소는 그 타입이 나누는 방식대로 나뉩니다.
++   entry .matrixMultiplicable   `m*n`: 행렬 곱. 안쪽 차원이 일치할 때만 정의됨
++       `Matrix[a, rows, columns]`에 `Matrix[b, columns, rightColumns]`를 곱하면
++       `Matrix[result, rows, rightColumns]`이며, `a is Multiplicable by b to result`와
++       `result is Addable by result to result`가 필요합니다. 열의 개수는 `ValueOf`여야
++       합니다. 안쪽 차원이 다른 곱은 컴파일되지 않습니다. 요소별 곱은 결코 아닙니다.
++   entry .vectorMultiplicable   `m*v`: 행렬에 길이 `columns`의 열 벡터를 곱해 길이 `rows`의 벡터를 얻음
++       `Matrix[2, 3]((1, 2, 3), (4, 5, 6))*Vector(7, 8, 9)`는 `Vector(50, 122)`이며,
++       `Matrix.identity[Int, 3]*v`는 `v`입니다. 길이가 틀린 벡터는 컴파일되지 않습니다.
++   entry .inspectable   한 줄짜리 디버그 표현: `⌈1 ∣ 2 ⫽ 3 ∣ 4⌋`
++       행은 `⫽`로, 한 행 안의 요소는 `∣`로 구분하며, `show`가 쓰는 높은 괄호를 대신하는
++       모서리 괄호 사이에 둡니다. 요소가 `Inspectable`인 모든 행렬에 쓸 수 있습니다.
++   entry .showable   행렬을 높은 괄호 사이의 격자로 렌더링하며, 열은 오른쪽 정렬함
++       각 행이 한 줄이며, 맨 위는 `⎡ 1 2 ⎤`, 맨 아래는 `⎣ 3 4 ⎦`, 그 사이는 `⎪ … ⎪`입니다.
++       요소가 `Showable`이어야 하고, 열 너비를 재기 위해 스코프에 `Text is Measurable`이
++       있어야 합니다(`import textMetrics.uniformMetric`).
++   entry .determinant   라플라스 전개로 구한 정사각 행렬의 행렬식
++       `Matrix[element, n, n]`의 확장으로, 요소 자신의 타입에서 `Multiplicable`,
++       `Addable`, `Subtractable`이 필요합니다.
++       `Matrix[3, 3]((2, -3, 1), (2, 0, -1), (1, 4, 5)).determinant`는 49입니다. 정사각이
++       아닌 행렬에 호출하면 컴파일되지 않습니다. 전개는 `n`에 대해 지수적이므로, 모양을
++       타입에 적는 작은 행렬에 알맞습니다.
++   entry .trace   정사각 행렬의 대각합
++       인라인이며 덧셈은 호출 지점에서 해석됩니다:
++       `Matrix.identity[Int, 4].trace`는 4입니다.
++   entry .minor   `m.minor(row, column)`: 그 행과 열을 제거한 행렬의 행렬식
++   entry .cofactor   `m.cofactor(row, column)`: 소행렬식. 행과 열 인덱스의 합이 홀수이면 부호를 바꿈
++       부호를 바꾸기 위해 요소의 `Zeroic`이 필요합니다.
++   entry .adjugate   여인수 행렬의 전치. 어떤 환에서도 정의됨
++       `Matrix[2, 2]((1, 2), (3, 4)).adjugate`는 `Matrix[2, 2]((4, -2), (-3, 1))`이며,
++       `m*m.adjugate`는 행렬식 곱하기 단위 행렬입니다. 나눗셈이 필요 없으므로, 정수 행렬은
++       역행렬이 없는 경우에도 수반 행렬은 있습니다.
++   entry .inverse   정사각 행렬의 역행렬. 특이 행렬이면 `Unset`
++       수반 행렬을 행렬식으로 나눈 것으로, 요소의 환 연산 외에 `Divisible`도 필요합니다.
++       `Matrix[2, 2]((1.0, 2.0), (3.0, 4.0)).inverse`는
++       `Matrix[2, 2]((-2.0, 1.0), (1.5, -0.5))`이며, 행렬식이 요소의 0인 행렬은 `Unset`을
++       돌려줍니다. 정사각이 아니면 컴파일되지 않습니다.
+
+% 2 1 0 1a03c0b479efaa421ce440b0ec255f9b
+
+% 3 1 0 1d1c969e10c6566711dda4f6a7d30621
+
+% 0 1 0 08555ff1d50b527c0265026b6994bbed
+
+% 0 1 0 045e4ae917a4433806522a04c48bad53
+
+% 1 1 0 1cafef948d5be81f0fe2bcb14ad4f3d3
+
+@ 0 39 0 1f80b51814969242047ae8821dbc79e5
++   entry .solve   `m.solve(b)`: 가우스 소거법으로 구한 `m*x == b`인 `x`. 특이 행렬이면 `Unset`
++       정사각 `Matrix[element, n, n]`의 확장으로 `Vector[element, n]`을 받으며, 부분
++       피벗팅(0인 피벗은 행을 맞바꿈)을 쓰고, 요소의 `Zeroic`, `Subtractable`,
++       `Multiplicable`, `Divisible`이 필요합니다.
++       `Matrix[2, 2]((2.0, 1.0), (1.0, 3.0)).solve(Vector(3.0, 4.0))`는 `Vector(1.0, 1.0)`입니다.
++   entry .eigensystem   대칭 `Double` 행렬의 고윳값과 고유벡터. 또는 `Unset`
++       야코비 회전을 쓰는 `Matrix[Double, n, n]`의 확장으로, 대칭 행렬에서만 수렴합니다.
++       (10⁻¹²의 허용 오차 안에서) 대칭이 아니거나 수렴하지 못하는 행렬에 대해 결과는
++       `Unset`이며, 그렇지 않으면 `Vector[Double, n]`으로 된 고윳값과
++       `Matrix[Double, n, n]`의 열로 된 고유벡터의 쌍이고, 각 고유벡터는 단위 벡터입니다.
++   entry .eigenvalues   대칭 `Double` 행렬의 고윳값. 또는 `Unset`
++       `Matrix[2, 2]((2.0, 1.0), (1.0, 2.0)).eigenvalues`는 1.0과 3.0을 담습니다.
++       `eigensystem`의 앞쪽 절반입니다.
++   entry .eigenvectors   대칭 `Double` 행렬의 고유벡터를 열로 담은 것. 또는 `Unset`
++       `eigensystem`의 뒤쪽 절반입니다.
++   entry #rows   값으로서의 행의 개수
++   entry #columns   값으로서의 열의 개수
++   entry #elements   행 우선 순서의 요소들. 동결된 `Array[element]^{}`
++   entry #apply   `m(row, column)`: 0부터 세는 요소 하나
++       인라인이므로 `Matrix[Double, m, n]`에서의 읽기는 `daload`입니다. 역시 행렬인
++       `Affine`에서 두 수에 대한 적용은 이 접근자이며, 그래서 점 변환의 이름이
++       `transform`입니다.
++   entry #row   `m.row(i)`: `Vector[element, columns]`로서의 한 행
++       인라인입니다. 호출 지점에 요소의 `ClassTag`가 있으면 타입 있는 배열 접근으로,
++       없으면 리플렉션으로 복사하므로, 호출자에게 그것을 요구하지 않습니다.
++   entry #column   `m.column(j)`: `Vector[element, rows]`로서의 한 열
++   entry #transpose   전치 행렬. `Matrix[element, columns, rows]`
++       요소의 `ClassTag`가 필요합니다. `m.transpose.transpose == m`입니다.
++   entry #submatrix   `m.submatrix(row, column)`: 그 행과 열을 제거하여 각 차원이 하나씩 작아진 행렬
++       타입은 `Matrix[element, rows - 1, columns - 1]`입니다. `Matrix[2, 3](…).submatrix(0, 1)`은
++       `Matrix[Int, 1, 2]`입니다.
++   entry #frobeniusNorm   요소들의 제곱합의 제곱근
++       인라인이며, 요소의 `Multiplicable`, `Addable`, `Rootable[2]`가 필요합니다:
++       `Matrix[2, 2]((3.0, 0.0), (0.0, 4.0)).frobeniusNorm`은 5.0입니다.
++   entry #rank   가우스 소거법으로 구한 계수
++       선형 독립인 행의 개수로, 요소의 `Zeroic`, `Subtractable`, `Multiplicable`,
++       `Divisible`이 필요합니다. 어떤 모양에도 정의됩니다:
++       `Matrix[2, 2]((1.0, 2.0), (2.0, 4.0)).rank`는 1입니다.
+
+@ 0 1 0 044d376f39c83a6901d7c0eae8715f66
++ entry .Affine   2D 아핀 변환: SVG와 PDF의 여섯 수로 만든 3×3 행렬
+
+% 1 1 0 1db0d5be80fd5da30c163ac94d22e9da
+
+@ 0 3 0 1977e8589f4f181a17ffebd022b81e50
++       `Affine[element]`는 `Matrix[element, 3, 3]`의 불투명 하위 타입으로, 2차원 아핀 변환의
++       동차 행렬을 담습니다. SVG의 `matrix(a, b, c, d, e, f)`와 PDF의 `a b c d e f cm`이
++       공유하는 순서로 여섯 개의 유효 항목에서 만듭니다:
+
+% 0 1 0 0d2523ced4fb8ce31bd4b9e3b3275137
+
+% 0 1 0 10560dcb6382d41e0af4817d9bfc9334
+
+% 0 1 0 1fa6ddc7f7b9de800aa94e1d45a580f7
+
+@ 0 4 0 145251692c72567f103c9476efa9094d
++       이 행렬은 열 벡터에 작용합니다. `transform`은 이를 점에 적용하고 `andThen`은 둘을
++       합성하는데, 일반 행렬 곱의 스물일곱 번 대신 각각 여섯 번과 열두 번의 곱셈으로, 요소
++       산술을 인라인하여 수행합니다. 합성 순서는 SVG와 PDF의 관례가 갈리는 유일한 지점이므로,
++       `*`가 아니라 이름 붙은 연산입니다.
+
+% 2 1 0 1437b632e627b1d507e45bed1438736c
+
+% 3 1 0 02b46cb78d69e0f1008c75bf86c5d613
+
+% 0 1 0 1d8767710e1c95ab06e950ff91f6a026
+
+% 0 1 0 1dc100e003bf2f7b16777ab637bdf2d9
+
+% 0 1 0 124c89b507bd28dd05ba071f1d51e1d2
+
+% 0 1 0 1e840ebd672669f1040a86a9cf979e94
+
+% 0 1 0 1f78056ce8ead34f0dc73ffedef988da
+
+% 1 1 0 0dcc2ec929c6b2f41b28bce59c6bf31c
+
+@ 0 6 0 0f7b9bbbe15588531517972506a412ea
++       `import soundness.*` 아래에서는 `transform`과 `andThen`을 이름으로 임포트해야 합니다.
++       그곳에서는 우산 패키지의 범용 `transform`(savagery의 것)과 `andThen`(함수의 것)이
++       어휘적으로 스코프에 있으며, 어휘적 확장은 컴패니언의 확장보다 우선하고, 다음 후보로
++       넘어가지 않고 자신의 실패를 보고합니다. `Affine`은 `Matrix`이므로
++       `apply(row, column)`을 포함한 모든 행렬 연산도 지니며, 그래서 점 변환이 `apply`가
++       아닙니다.
+
+% 1 1 0 068e4ecebed125c604d561af502913a2
+
+@ 0 19 0 19b0cb2f7aa2e4fb02065bf61cc3414e
++   entry .apply   `Affine[Double](a, b, c, d, e, f)`: 여섯 항목으로 만든 변환
++       고정된 맨 아래 행을 위해 요소의 `Zeroic`과 `Unital`, 그리고 `ClassTag`가 필요합니다.
++       `Matrix` 생성자와 달리 인라인이 아니므로, 호출 지점에서 그 결과가 `Affine`으로
++       보입니다.
++   entry .identity   `Affine.identity[Double]`: 항등 변환
++   entry .a   첫째 항목: x 배율
++   entry .b   둘째 항목: y 기울임
++   entry .c   셋째 항목: x 기울임
++   entry .d   넷째 항목: y 배율
++   entry .e   다섯째 항목: x 평행 이동
++   entry .f   여섯째 항목: y 평행 이동
++   entry .transform   `affine.transform(x, y)`: 점 `(a·x + c·y + e, b·x + d·y + f)`
++       인라인이며, 요소 자신의 타입에서 `Multiplicable`과 `Addable`이 필요합니다.
++       `Affine[Double]`은 점 하나를 `dmul` 여섯 번과 `dadd` 네 번으로 변환합니다. 이름으로
++       임포트합니다: `import mosquito.Affine.transform`.
++   entry .andThen   `first.andThen(next)`: `first`를 적용한 다음 `next`를 적용하는 변환
++       열 벡터 곱 `next*first`로, PDF의 행 벡터 곱 `first*next`에 해당하며, 여섯 개의 유효
++       항목에 맞게 특수화되어 있습니다. 요소의 `Multiplicable`, `Addable`, `Zeroic`,
++       `Unital`, 그리고 `ClassTag`가 필요합니다. 이름으로 임포트합니다:
++       `import mosquito.Affine.andThen`.
+
+@ 0 5 0 118bca2c7278738e074b3c6f9d0c6725
++ entry .slide   `list.slide(n)`: 목록의 슬라이딩 윈도를 크기 `n`인 `Vector`의 지연 `Chain`으로 제공함
++     `List[element]`의 확장입니다(`ClassTag`가 필요함). `List(1, 2, 3, 4).slide(2)`는
++     `Vector(1, 2)`, `Vector(2, 3)`, `Vector(3, 4)`의 체인이며, 각각 인자로 타입이 정해지는
++     `Vector[element, n.type]`입니다. `Vector.take`로 만들고, 남은 요소가 `n`개보다 적으면
++     멈춥니다.
+
+@ 0 1 0 131caaa5fe0272d8026e53c2561d7d65
++ entry .internal   `Vector` 클래스, 그 확장 메서드, 인라인 요소 산술이 있는 곳
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 15 0 0383c7df731c4e6b013df1479f34d62c
++       직접 쓰기 위한 것이 아닙니다. 이 객체는 `Vector`의 인라인 인스턴스가 전개 지점에서
++       요소 자신의 연산을 해석할 수 있도록 존재합니다. `Vector`는 여기서 `mosquito`
++       패키지로 내보내지며, 그곳의 페이지에 전체 설명이 있습니다. 생성자와 인스턴스는 이
++       `Vector` 항목에 문서화되어 있습니다. 여기서 선언된 벡터의 확장 메서드인 `element`,
++       `apply`, `list`, `iarray`, `size`, `norm`, `map`, `unitary`, `dot`, 그리고 두 `cross`
++       곱은 `import soundness.*`로 쓸 수 있습니다.
++   entry .Vector   벡터 클래스와 컴패니언. `mosquito.Vector` 참조
++     entry .apply   `Vector(1, 2, 3)`: 튜플로 만든 벡터. 크기와 요소 타입은 추론됨
++         임의의 튜플에 대한 transparent 인라인 생성자입니다. 크기는 튜플의 크기이며, 요소
++         타입은 구성 요소의 타입으로, 모두 같아야 합니다. `Vector(1, 2.0)`은 `AnyVal`의
++         벡터가 되는 대신 컴파일 오류 _Cannot prove that Int | Double =:= Int_가 됩니다.
++         구성 요소가 하나인 벡터는 `Vector(Mono(42))`입니다. `Vector(42)`는 42 자체를 튜플로
++         받아들이기 때문입니다. 저장소는 호출 지점의 `ClassTag`로 찾은 요소의 클래스의
++         배열이므로, `Vector(2.0, 4.0)`은 박싱 없이 읽고 계산합니다.
+
+% 2 1 0 0c4609ce8d51b2ea02f8495b4dfabbc5
+
+% 3 1 0 0f13bab761920b900c2015056e8aa3a0
+
+% 0 1 0 1084ce22168fe358156691d11e979518
+
+% 0 1 0 1259869ebaf041ba07e511bbb577b9f9
+
+% 0 1 0 1a2f2f1fe7e0f3c612b9831bce67bf27
+
+% 1 1 0 1fd8e905092441e90267920889b591c7
+
+@ 0 5 0 0493f46ec9901dcf07dc3056ff155362
++     entry .take   `Vector.take(list, n)`: 목록의 처음 `n`개 요소로 만든 벡터. 요소가 더 적으면 `Unset`
++         런타임에만 알려지는 크기를 위한 생성자입니다. 결과는 인자의 싱글턴 타입으로 타입이
++         정해지는 `Vector[element, n.type]`이며, 목록이 너무 짧으면 `Unset`입니다.
++         `Vector.take(Nil, 0)`은 빈 벡터입니다. 요소의 `ClassTag`가 필요합니다.
+
+% 2 1 0 1465d2f9b11e86d711bbfbbf862b0edd
+
+% 3 1 0 10dac79786bfa60a005fdf784327db74
+
+% 0 1 0 06d0acb42eac51a71a85fc969a4f1c06
+
+% 0 1 0 0c9e66012e2841c0015043e6a40b310c
+
+% 1 1 0 007db9d3fdfab0fa1621780808ada384
+
+@ 0 65 0 0cb21e6c903104ab09b5089d4e2ca758
++     entry .addable   같은 크기의 두 벡터 사이의 `v + w`: 요소를 쌍별로 더함
++         두 요소 타입에 대한 `value is Addable by value2 to result`와 `ClassTag[result]`가
++         필요한 인라인 인스턴스이며, 결과는 `Vector[result, size]`입니다. 요소 덧셈은 전개
++         지점에서 해석되므로, 두 `Vector[Double, n]`은 `dadd`의 루프로 더해지고, 물리량의 두
++         벡터는 quantitative의 단위 검사된 합으로 더해집니다:
++         `Vector(1.0*Foot, 1.0*Foot) + Vector(3.0*Metre, 4.0*Metre)`는 미터 단위입니다.
++         크기가 다르면 컴파일되지 않습니다.
++     entry .subtractable   같은 크기의 두 벡터 사이의 `v - w`: 요소를 쌍별로 뺌
++         `.addable`과 같으며, `value is Subtractable by value2 to result`가 필요합니다.
++     entry .negatable   `-v`: 모든 요소의 부호를 바꿈
++         `value is Negatable to result`가 필요합니다. `-Vector(1, -2, 3)`은 `Vector(-1, 2, -3)`입니다.
++     entry .scalarMultiplicable   `v*scalar`: 모든 요소에 스칼라를 곱함
++         `value is Multiplicable by scalar to result`가 필요합니다. `Vector(1, 2, 3)*2`는
++         `Vector(2, 4, 6)`이고, `Vector(1.0*Metre, 2.0*Metre)*2.0`은 미터의 벡터입니다.
++         스칼라는 오른쪽에만 오며, `2*v`는 정의되지 않습니다. 어떤 요소도 벡터와 곱해지지
++         않으므로, `Vector` 피연산자는 대신 `.vectorMultiplicable`에 도달합니다.
++     entry .scalarDivisible   `v/scalar`: 모든 요소를 스칼라로 나눔
++         `value is Divisible by scalar to result`가 필요합니다. `Vector(2.0, 4.0)/2.0`은
++         `Vector(1.0, 2.0)`이고, `Vector(7, 8, 9)/2`는 `Vector(3, 4, 4)`로, 요소가 나누는
++         방식대로 정수 나눗셈이 됩니다.
++     entry .vectorMultiplicable   같은 크기의 두 벡터 사이의 `v*w`: 요소를 쌍별로 곱함
++         아다마르 곱으로, `value is Multiplicable by value2 to result`가 필요합니다.
++         `Vector(1, 2, 3)*Vector(4, 5, 6)`은 `Vector(4, 10, 18)`이고, 미터의 두 벡터를 곱하면
++         제곱미터의 벡터가 됩니다. 스칼라곱은 `dot`입니다. 크기가 다르면 컴파일되지 않습니다.
++     entry .vectorDivisible   같은 크기의 두 벡터 사이의 `v/w`: 요소를 쌍별로 나눔
++         `Vector(8, 9)/Vector(2, 3)`은 `Vector(4, 3)`입니다.
++     entry .inspectable   한 줄짜리 디버그 표현: `⟨1 ∣ 2 ∣ 3⟩`
++         요소가 `Inspectable`인 모든 벡터에 쓸 수 있습니다. `∣` 구분자는 `Matrix`가 한 행의
++         요소 사이에 쓰는 것과 같습니다.
++     entry .showable   벡터를 높은 괄호 사이의 열로 렌더링함
++         `Vector(1, 3, 6).show`는 `⎛ 1 ⎞`, `⎜ 3 ⎟`, `⎝ 6 ⎠`의 세 줄이며, 요소는 가장 넓은
++         것에 맞춰 오른쪽 정렬됩니다. 요소가 둘인 벡터에는 가운데 줄이 없고, 요소가 하나인
++         벡터는 `( 42 )`입니다. 요소가 `Showable`이어야 하고, 크기가 `ValueOf`로 있어야 하며,
++         요소의 너비를 재기 위해 스코프에 `Text is Measurable`이 있어야 합니다
++         (`import textMetrics.uniformMetric`).
++     entry #data   요소 자신의 클래스로 된 동결된 `Array[element]^{}`로서의 구성 요소들
++   entry .element   `v.element(i)`: 0부터 세는 구성 요소 하나
++       인라인이므로 `Vector[Double, n]`에서의 읽기는 `daload`입니다. 범위 증명은 필요하지
++       않으며, 범위를 벗어난 인덱스는 예외를 던집니다.
++   entry .apply   `v(i)`: 0부터 세는 구성 요소 하나. `element`와 같음
++   entry .list   `List[element]`로서의 구성 요소들
++   entry .iarray   저장된 형태 그대로인 동결된 `Array[element]^{}`로서의 구성 요소들
++   entry .size   타입에 있는 크기에서 얻은, 값으로서의 구성 요소 개수
++   entry .norm   유클리드 길이: 구성 요소들의 제곱합의 제곱근
++       인라인이며, 요소로 되돌아오는 요소의 `Multiplicable`, `Addable`, `Rootable[2]`가
++       필요합니다. `Vector(3.0, 4.0).norm`은 5.0이며, 미터의 벡터는 미터 단위의 노름을
++       가집니다.
++   entry .map   `v.map(f)`: 각 구성 요소에 `f`를 적용한 같은 크기의 벡터
++       함수는 인라인이며 `Function1`을 거치지 않고 루프 본문에서 적용되므로, 기본 타입
++       요소가 도중에 박싱되지 않습니다. 결과의 `ClassTag`가 주어지면 요소 타입을 바꿀 수도
++       있습니다(`Vector(1, 2, 3).map(_.toString)`).
++       `Vector(1.0*Metre, 2.0*Metre).map(_*Metre)`는 제곱미터의 벡터입니다.
++   entry .unitary   같은 방향의 단위 벡터. `Vector[Double, size]`
++       각 구성 요소를 `norm`으로 나눕니다. `Vector(3.0, 4.0).unitary`는 `Vector(0.6, 0.8)`입니다.
++   entry .dot   `v.dot(w)`: 같은 크기의 두 벡터의 스칼라곱
++       쌍별 곱의 합으로, 요소의 `Multiplicable`이 주는 타입입니다.
++       `Vector(1, 2, 3).dot(Vector(4, 3, 7))`은 31이고,
++       `Vector(5*Inch, 2*Inch, Inch).dot(Vector(2*Inch, 3*Inch, 6*Inch))`는 22제곱인치입니다.
++       인라인이며 요소 산술은 호출 지점에서 해석됩니다. 크기가 다르면 컴파일되지 않습니다.
++   entry .cross   `v.cross(w)`: 3차원 또는 7차원의 벡터곱
++       벡터곱이 존재하는 유일한 차원인 `Vector[left, 3]`과 `Vector[left, 7]`에 대한 두
++       오버로드가 있으며, 각각 요소의 `Multiplicable`, `Addable`, `Subtractable`이
++       필요합니다. `Vector(1, 2, 3).cross(Vector(4, 3, 7))`은 `Vector(5, 5, -5)`로, 반교환적이며
++       두 피연산자 모두에 직교합니다. 7차원 곱은 파노 평면의 인덱스 삼중쌍을 따릅니다. 다른
++       크기는 컴파일되지 않습니다.

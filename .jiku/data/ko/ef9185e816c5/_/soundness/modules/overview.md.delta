@@ -1,0 +1,27 @@
+jiku 2 language
+
+@ 0 24 0 0f562654197a36910ff59a172d566028
++ - [네트워크 주소](network-addresses.md) — URL, 호스트 이름, IP 주소, 포트
++ - [소켓](sockets.md) — 서비스 제공, 클라이언트, TLS, 대화
++ - [HTTP 클라이언트](http-client.md) — 요청, 헤더, 본문, 세션
++ - [HTTP 서버](http-server.md) — 서버, 응답, WebSocket, HTTP/2
++ - [자동 HTTPS](automatic-https.md) — ACME 인증 기관에서 얻고 갱신하는 인증서
++ - [RPC](rpc.md) — JSON-RPC, gRPC, 서버 전송 이벤트 위의 인터페이스
++ - [이메일](email.md) — 작성과 전송
++ - [OAuth 2](oauth.md) — 토큰과 자격 증명
++ - [OpenAPI](openapi.md) — 문서로부터 만든 타입 있는 클라이언트
++ - [서비스 탐색](service-discovery.md) — 서비스 광고와 탐색
++ - [웹 자동화](web-automation.md) — 브라우저 조종하기
++ - [HTML](html.md) — HTML의 구성, 검사, 렌더링, 파싱
++ - [웹 페이지](pages.md) — 아키타입으로부터 만든 완전한 페이지
++ - [브라우저 DOM](dom.md) — 페이지의 타입 있는 스크립팅
++ - [CSS](css.md) — 스타일시트의 작성, 검증, 렌더링
++ - [폼](forms.md) — 폼의 렌더링과 처리
++ - [SVG](svg.md) — 도형, 경로, 변환, 문서
++ - [차트](charts.md) — 계열, 차트 종류, 렌더링
++ - [레이블 배치](label-placement.md) — 장애물을 피하는 캡션
++ - [이미지](images.md) — 픽셀, 캔버스, 변환
++ - [오디오](audio.md) — 읽기, 쓰기, 녹음, 재생
++ - [폰트](fonts.md) — 불러오기, 측정, 서브셋 만들기
++ - [PDF](pdf.md) — 문서의 생성, 읽기, 편집
++ - [수학 마크업](mathematical-markup.md) — MathML 트리

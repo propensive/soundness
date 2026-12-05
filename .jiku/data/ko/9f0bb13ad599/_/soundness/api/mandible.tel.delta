@@ -1,0 +1,52 @@
+jiku 2 language
+
+@ 0 1 0 0059f7443a7ac1540a03af0e5c3c5f88
++ entry .Classfile   파싱된 JVM 클래스 파일: 그 메서드들, 메서드의 바이트코드, 소스 속성
+
+@ 0 5 0 1bf97d2d5e7a1aa81304c4fbe202e179
++       `Classfile`은 `.class` 파일 하나로, 만들어질 때 JDK의 `java.lang.classfile` API를 통해
++       파싱됩니다. JDK가 거부하는 바이트는 `Classfile.Error`를 발생시키므로, 이를 만드는 모든
++       방법에는 스코프에 `Tactic[Classfile.Error]`가 필요합니다. 스코프에 있는 `Classloader`
++       given을 통해 이름이나 타입으로 클래스패스에서 찾거나, `Aggregable by Data`이므로 파일,
++       리소스, 스트림 같은 임의의 바이트 소스에서 `read[Classfile]`로 읽습니다.
+
+% 5 1 0 184eec9e339a69a009ad9c121ae982a9
+
+@ 0 2 0 025e575fa3e422da0e0082a616e51e3c
++       `Classfile`은 케이퍼빌리티를 갖지 않습니다. 생성 시점에 파싱되므로, 그 값은 자유롭게
++       보관하고, 공유하고, 전달할 수 있습니다.
+
+@ 0 10 0 0c8f4b52251b603d193208e2f9ff02de
++   entry .Error   클래스 파일을 읽을 수 없을 때 발생함
++       오류 `↯/s.88.2`: _there was an error reading the classfile_. 헤더, 상수 풀, 속성, 메서드
++       테이블이 파싱되지 않을 때 `Classfile(data)`, `Classfile(name)`, `Classfile[type]`,
++       `read[Classfile]`이 발생시킵니다. 클래스로더에 없는 클래스는 여전히 오류가 아니라
++       `Unset`입니다. 메서드의 코드는 `Method#bytecode`에서만 디코딩되며, 코드가 디코딩되지
++       않으면 그것이 같은 오류를 발생시킵니다.
++   entry .aggregable   임의의 바이트 스트림에서 `Classfile`을 읽음, `read[Classfile]`로
++       파일, 클래스패스 리소스, 그 밖의 `Readable` 소스를 클래스 파일로 읽게 하는
++       `Aggregable by Data` given입니다. 스트림 전체를 하나의 `Data`로 모아 파싱하며, 클래스
++       파일이 아니면 `Classfile.Error`를 발생시킵니다.
+
+@ 0 7 0 07bdfe6f7dc0a0a90d9a107495ae4c92
++   entry .apply   바이트의 클래스 파일, 또는 스코프의 `Classloader`를 통해 리소스 이름이나 타입으로 찾은 클래스 파일
++       `Classfile(data)`는 클래스 파일의 바이트를 파싱합니다. `Classfile(name)`은 스코프에 있는
++       `Classloader` given을 통해 `name`에 있는 클래스패스 리소스(확장자를 포함한 JVM 내부
++       이름, `scala/Option.class`)를 읽고, `Classfile[T]`는 `ClassTag`로 `T`의 클래스를 찾아
++       그 바이너리 이름이 가리키는 리소스를 읽으므로, 중첩 클래스는 `Outer$Nested.class`로
++       결정됩니다. 둘 다 클래스로더에 그런 리소스가 없으면 `Unset`을 냅니다. 셋 모두 파싱되지
++       않는 바이트에 대해 `Classfile.Error`를 발생시킵니다.
+
+@ 0 13 0 04733c65a7566127086a69d8ca19ffd1
++     entry #name   클래스 파일이 표기한 그대로의 메서드 이름
++         소스상의 이름이 아니라 컴파일된 이름입니다. 생성자는 `<init>`, `+` 같은 연산자는
++         `$plus`, 람다 본문은 `$anonfun$…`입니다. digression의 `StackTrace.rewrite`는 그런
++         이름을 소스 표기 쪽으로 되돌립니다.
++     entry #bytecode   메서드의 `Code` 속성을 `Bytecode`로 디코딩한 것, 추상 메서드이면 `Unset`
++         `Tactic[Classfile.Error]`가 필요하며, 코드 속성이 잘못된 형식이면 오류가 발생합니다.
++         메서드의 모든 명령어를 `Bytecode.Opcode`로 디코딩하고, 분기 대상을 바이트 오프셋으로
++         결정하며, 명령어들에 걸쳐 피연산자 스택의 시뮬레이션을 이어 갑니다. 각 명령어 뒤의
++         스택은 `Bytecode.Opcode#transform`으로 계산되고, 메서드의 `StackMapTable` 프레임에서
++         모든 레이블마다 재설정되므로, 분기 대상에서의 스택은 그대로 흘러온 경로가 남긴 것이
++         아니라 검증기가 기록한 것입니다. `LineNumberTable`의 줄 번호는 각 줄의 첫 명령어에
++         붙습니다. 코드가 없는 메서드(추상 메서드나 네이티브 메서드)는 `Unset`을 냅니다.

@@ -1,0 +1,37 @@
+jiku 2 language
+
+% 0 1 0 1dcfef79ceef99971079a5cf0b8ada81
+
+@ 0 2 0 1ca9045bb16097b80fc1407984d44756
++ 특정 문서나 구조의 포인터에 대해 하나 이상의 검증 메시지가 수집되었을
++ 때 발생합니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 4 0 1b535dd09356d15b0f5b731f9b417820
++ `Validation`은 `(Pointer, Message)` 쌍의 목록을 담고 있으며, 각 쌍은
++ 위치와 그 위치의 문제를 나타냅니다. 구조를 순회하면서 첫 실패에서
++ 중단하지 않고 실패를 누적하는 파이프라인에서 쓰입니다.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## 메시지 예시
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 1e72579c8992c66a1adb2d7531a90033
+
+% 1 1 0 191aa4b43cb0a1510bfb8c631d7cd0b9
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## 해결 방법
+
+@ 0 2 0 0139a8206df80c671d04cd3276ed4ca7
++ 담긴 쌍들을 순회해 각 메시지를 그 포인터 위치에 드러내고, 원본
++ 구조를 바로잡으십시오.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 1 0 19bda6dece91efda1c061c52aea2126e
++ - 소스: `lib/contingency/src/core/contingency.Validation.scala`

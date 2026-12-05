@@ -1,0 +1,630 @@
+jiku 2 language
+
+@ 0 7 0 1980c75c4472e8130401042ef2460363
++     모든 달력의 모든 날짜는 그 밑바탕에서 같은 것, 즉 율리우스일 번호입니다. `Calendar`는
++     거기에 연, 월, 일로 이름표를 붙이는 방법일 뿐입니다. 그래서 `calendars` 패키지는
++     그레고리력, 율리우스력, 콥트력, 에티오피아력, 이슬람력, 페르시아력, 인도 국정력,
++     히브리력, 프랑스 공화력, 불기와 민국 기년의 연도 오프셋, 서수(연중 일) 달력, 그리고
++     교황령과 영국의 율리우스력-그레고리력 전환을 모두 하나의 `Date` 위에서 제공합니다. 각
++     달력의 월 타입은 별개의 `MonthRadix`이므로, `3*IslamicMonth`는 이슬람력으로 읽은
++     날짜에만 더할 수 있습니다.
+
+@ 0 1 0 1c234da6b5eb5f0218a221e78111a900
++ entry .gapPolicies   서머타임 시작으로 생긴 공백 안의 벽시계 시각이 무엇을 뜻하는지, 이름으로 임포트하는 given
+
+@ 0 5 0 1e3c440018b21a6a1fbb8d2a904be062
++       시계를 앞당길 때 벽시계 시각의 한 시간은 결코 일어나지 않으며, 그 안의 `Moment`
++       (`Moment(2024-Mar-31, Clockface(1, 30, 0), tz"Europe/London")`)는 어떻게든 순간에
++       고정되어야 합니다. 스코프의 `GapPolicy`가 이를 결정합니다. 컴패니언의 기본값인
++       `GapPolicy.pushForward`는 이전 오프셋을 유지하므로 `java.time`처럼 공백 바로 뒤에
++       놓이며, 다음 두 정책이 이를 재정의합니다.
+
+@ 0 9 0 044f46af0182219f034f2eda1478dce4
++   entry .pushBackwardGapPolicy   공백 안의 시각을 공백 바로 앞에 고정함
++       `backward` 후보, 즉 전환 이후의 오프셋으로 계산한 순간을 택하며, 이는 공백이 열리기
++       바로 전에 떨어집니다.
++   entry .rejectGapPolicy   공백 안의 시각이면 `Moment.Error`를 발생시킴
++       이 정책 아래에서 `Moment`를 고정하는 곳에 `Tactic[Moment.Error]`가 필요하며, 이를 통해
++       `Moment.Error(_.Gap)`, _the wall-clock time does not exist in its timezone_을
++       발생시킵니다. 사용되는 곳에서 전술을 요구하는 `inline given`이므로, 이 정책을
++       임포트했는데 스코프에 전술이 없으면 고정이 컴파일되지 않습니다.
++       `GapPolicy.pushForward`로 대체되지 않습니다.
+
+@ 0 1 0 02e3c7de9dc9031b02e6f38b98e9bd60
++ entry .weekdays   어떤 언어와 길이로 쓴 요일 이름, 이름으로 임포트하는 given
+
+@ 0 6 0 19efa790c216d9e2019f249b2004fef6
++       `Weekdays`는 각 `Weekday`를 그 이름에 대응시키며, `weekday.show`와 `Rrule`의 지역화된
++       묘사에 필요합니다. 하나를 이름으로 임포트합니다.
++       `weekdays.englishWeekdays.name(Mon)`은 이름을 직접 읽습니다.
++   entry .englishWeekdays   `Monday`부터 `Sunday`까지
++   entry .englishShortWeekdays   `Mon`부터 `Sun`까지
++   entry .oneLetterAmbiguousWeekdays   `M`, `T`, `W`, `T`, `F`, `S`, `S`: 달력의 열 머리글
+
+@ 0 1 0 073f0832e56a35591f6088ee56ccef18
++ entry .monthFormats   어떤 언어와 길이로 쓴 월 이름, 이름으로 임포트하는 given
+
+@ 0 7 0 06a6d8bde44501840707740eab23fa68
++       `Months`는 각 `Month`를 그 이름에 대응시키며, `month.show`, `Anniversary.showable`,
++       `Timestamp.monthShowable`, 그리고 `Rrule`의 지역화된 묘사에 필요합니다. 하나를 이름으로
++       임포트합니다. `monthFormats.englishMonths.name(Jan)`은 이름을 직접 읽습니다.
++   entry .englishMonths   `January`부터 `December`까지
++   entry .englishShortMonths   `Jan`부터 `Dec`까지
++   entry .numericMonths   월의 번호, `1`부터 `12`까지
++   entry .twoDigitMonths   두 자리로 패딩한 월의 번호, `01`부터 `12`까지
+
+@ 0 9 0 1174cd45248c8bd017ad01fc14e3df0f
++   entry .current   시스템 벽시계 `System.currentTimeMillis`; 기본값
++   entry .fixed   항상 한 순간을 읽는 클록
++   entry .offset   `Duration`만큼 옮긴 시스템 클록
++       `Clock.offset(60*Second)`는 시스템 클록보다 1분 앞선 값을 읽으며, 현재가 아닌 시각을
++       대상으로 코드를 시험할 때 씁니다.
++   entry #apply   클록이 읽은 값, `Instant over Unix`로
++   entry #milliseconds   클록이 읽은 값을 밀리초로; 이것이 `Clock`을 `Timekeeper`로 만듦
++       따라서 스코프의 클록은 `Timekeeper`만 요구하는 라이브러리에도 시각을 알려 줍니다.
++       아카이브가 항목에 시각을 찍을 때, 캐시가 값을 만료시킬 때가 그렇습니다.
+
+@ 0 1 0 1d57901704ac96c9183194665ced4cf3
++   entry .Ambient   맨 `Instant(…)`가 취하는 타임라인, `chronometries`에서 선택
+
+@ 0 17 0 17a6674b102326b70beed5493317259d
++         `Instant(millis)`와 순간 디코더에는 스코프에 `Chronometry.Ambient`가 필요합니다. 그
++         `#Transport`는 순간이 `over`하는 표지 타입이고, `#chronometry`는 그 타임라인의
++         `Chronometry`입니다. 기본값은 없으며, `chronometries.unixChronometry` 또는
++         `chronometries.taiChronometry`를 이름으로 임포트합니다.
++     entry .unchosen   결코 발견되지 않음: 타임라인을 고르는 방법을 알리며 중단함
++         `@scala.annotation.internal.diagnostic`이 붙은 `transparent inline given`입니다.
++         스코프에 `Ambient`가 없는 곳에서는 그 설명이 컴파일러가 보고하는 내용이 됩니다
++         (`-Zdiagnostic-givens`에서): `chronometries.unixChronometry` 또는
++         `chronometries.taiChronometry`를 임포트하거나, `Instant.of[Unix](…)`처럼 타임라인을
++         명시하라는 것입니다.
++     entry #Transport   선택된 타임라인의 표지 타입: `Unix` 또는 `Tai`
++     entry #chronometry   선택된 타임라인의 `Chronometry`
++   entry .tai   TAI의 크로노메트리: 항등 변환
++   entry .unix   POSIX 시간의 크로노메트리: TAI로 갈 때 윤초를 더하고, 돌아올 때 뺌
++       `toTai`는 `LeapSeconds.tai`이고 `fromTai`는 `LeapSeconds.untai`입니다. Unix 원상이 없는,
++       삽입된 윤초 안의 TAI 값은 다음 초로 대응됩니다.
++   entry #toTai   타임라인의 틱 수를 TAI 밀리초로
++   entry #fromTai   TAI 밀리초를 타임라인의 틱 수로
+
+@ 0 16 0 0adcaebc7169f7d00b7b0b336ec0e5d0
++   entry .addLeapSecond   새로 발표된 윤초를 어느 해의 6월 말 또는 12월 말에 기록함
++       그해의 비트를 설정합니다(6월이면 `midYear`, 아니면 12월). 삽입만 기록할 수 있습니다.
++       음의 윤초는 일어난 적이 없으며 인코딩도 없습니다.
++   entry .during   어느 해의 전반기 또는 후반기에 적용되는 TAI−UTC 오프셋(초)
++       `during(year, false)`는 그해 시작 시점의 오프셋이고, `during(year, true)`는 6월에 있을
++       수 있는 윤초 이후의 오프셋입니다.
++   entry .tai   POSIX 밀리초를 TAI 밀리초로: 지금까지의 윤초를 더함
++   entry .untai   TAI 밀리초를 POSIX 밀리초로: `.tai`의 역
++       삽입된 윤초 안의 TAI 값은 POSIX 대응값이 없으며 관례에 따라 다음 초로 대응됩니다. 그
++       밖에는 `untai(tai(t)) == t`입니다.
++   entry .smearTai   POSIX 밀리초를 스미어된 TAI로: 각 윤초를 그 주변 하루에 걸쳐 분산함
++       Google의 "smear"입니다. 불연속적인 계단 대신 오프셋이 윤초 순간을 중심으로 한 24시간에
++       걸쳐 선형으로 늘어나므로 `23:59:60`이 없고, 시계는 최대 86400분의 1만큼 느리게
++       갑니다. 스미어 구간 밖에서는 `.tai`와 일치합니다.
++   entry .unsmearTai   스미어된 TAI 밀리초를 POSIX 밀리초로: `.smearTai`의 역
++       정확합니다: `unsmearTai(smearTai(t)) == t`.
+
+@ 0 1 0 1e0b889d4f827729172d0aac713304bf
++ entry .Disambiguation   날짜에 월이나 연을 더할 때 월말을 넘긴 날이 무엇이 되는지
+
+@ 0 7 0 07fe7d0e7fb90b380ae15f9593d41361
++       `2024-Jan-31 + 1*Month`는 2월 31일을 요구합니다. `#resolve(year, month, day)`는
++       그런 날, 즉 넘겨받은 `Calendar`에서 그 월의 길이를 넘을 수도 있는 날을 받아 실제
++       `Date`를 반환합니다. 그 월의 마지막 날(`monthEnds.clampMonthEnd`), 초과분이 닿는 다음
++       월의 날(`overflowMonthEnd`), 또는 발생시키는 정책이 임포트될 때 포착한
++       `Tactic[Moment.Error]`를 통한 중단(`raiseMonthEnd`)입니다. 의도적으로 기본값이 없습니다.
++       하나를 이름으로 임포트하기 전까지는 날짜에 대한 월이나 연 산술이 컴파일되지 않습니다.
+
+@ 0 4 0 0ebae8c3839b0a8101bf2d7074c85d5f
++   entry .unchosen   결코 발견되지 않음: `monthEnds`의 정책들을 밝히며 중단함
++       `@scala.annotation.internal.diagnostic`이 붙은 `transparent inline given`이며, 기본값이
++       아닙니다. 스코프에 정책이 없는 곳에서는 그 설명이 컴파일러가 보고하는 내용이 됩니다.
++   entry #resolve   달력에서 연, 월, 그리고 넘칠 수도 있는 일에 대한 실제 날짜
+
+@ 0 1 0 01e209d68c9ba7dd0c742d70fee98c38
++ entry .diagnosis   진단 given 뒤의 매크로들
+
+% 1 1 0 14cf424c30e9efe91d46beb6d3bc4aa1
+
+% 2 1 0 0402f679da4f06d4006a24b9ebfb191c
+
+@ 0 5 0 1d36faad7c18b712163de400e00503be
++       직접 사용하기 위한 것이 아닙니다. 각 매크로는 무엇이 빠졌는지 설명하며 중단합니다.
++       이들은 `internal`과 분리되어 있고 라이브러리의 타입을 하나도 언급하지 않으므로, 자신이
++       확장되는 탐색이 일어나는 소스보다 먼저 컴파일될 수 있습니다.
++   entry .refuse   주어진 설명과 함께 중단함
++   entry .unsubtracted   한 순간에서 다른 순간을 빼지 않는 이유를 알리며 중단함
+
+@ 0 1 0 1e94b01a78aac9fc0e76cb9b390db589
++ entry .internal   `Year`, `Day`, `Anniversary`, `WorkingDays`와 리터럴 매크로들의 거처
+
+@ 0 6 0 0773fe5b5efa5d3d0ae767b677f8475b
++       직접 사용하기 위한 것이 아닙니다. 이 객체는 그 불투명 타입들이 안정적인 거처를 갖고,
++       `tz"…"`, `ts"…"`, `dur"…"`, `rec"…"`, `7.25.am`, `2024-Jan-15` 뒤의 매크로들이 머물 곳을
++       갖도록 존재합니다. `Year`, `Day`, `Anniversary`, `WorkingDays`는 여기에서 `aviation`
++       패키지로 익스포트되며, 거기의 페이지에 전체 설명이 있습니다. 컴패니언의 멤버는 여기에
++       나열됩니다.
++   entry .Year   달력상의 연도, 불투명 `Int`로; `aviation.Year` 참조
+
+@ 0 9 0 077f980d48843c820a867e2dd471498a
++         불투명 타입 `Year = Int`이며, `Year(2024)`로 만들고 `year()`로 읽습니다. 컴패니언은
++         불규칙 `Radix`이므로 `2*Year`는 `Timespan of Year.type`입니다.
++     entry .apply   `Year(2024)`: 번호로 만든 연도
++     entry .multiplicable   `n*Year`를 `Timespan of Year.type`으로
++     entry .inspectable   `2024ʸ`: `Int`로 읽히지 않도록 접미사를 붙인 숫자
++     entry .showable   숫자만
++     entry .addable   `Year(2024) + 5`는 `Year(2029)`
++     entry .subtractable   `Year(2024) - 5`는 `Year(2019)`
++     entry .decodable   스코프의 `Int` 디코더를 통한 `t"2024".as[Year]`
+
+@ 0 1 0 0e570423309974ec028cc92f248edc51
++   entry .Day   월의 일, 불투명 `Int`로; `aviation.Day` 참조
+
+@ 0 8 0 13590244eaa1e58c0d5f728db77fc411
++         불투명 타입 `Day = Int`이며, `Day(15)`로 만들고 `day()`로 읽습니다. 컴패니언은 규칙
++         `Radix`이므로 `3*Day`는 `Timespan of Day.type`입니다.
++     entry .apply   `Day(15)`: 번호로 만든 일
++     entry .multiplicable   `n*Day`를 `Timespan of Day.type`으로
++     entry .decodable   스코프의 `Int` 디코더를 통한 `t"15".as[Day]`
++     entry .inspectable   `15ᵈ`: 접미사를 붙인 숫자
++     entry .showable   숫자만
++   entry .WorkingDays   영업일 수, 불투명 `Int`로; `aviation.WorkingDays` 참조
+
+@ 0 5 0 0f6ec3836d1ebbc70d8e9835b49effd0
++         불투명 타입 `WorkingDays = Int`이며, `WorkingDays(5)`로 만들고 `days()`로 읽습니다.
++     entry .apply   `WorkingDays(5)`: 번호로 만든 개수
++     entry .inspectable   `5ʷᵈ`: 접미사를 붙인 숫자
++   entry .Anniversary   연도 없는 월과 일, 불투명 `Short`로; `aviation.Anniversary` 참조
+
+@ 0 5 0 16e9bcf7b6bcb1d50ad6eb16cbf33097
++         불투명 타입 `Anniversary = Short`이며, 월의 서수를 일 위에 채워 넣습니다.
++         `Anniversary(Mar, Day(14))`로 만들며 `Mar - 14`로도 만듭니다. `anniversary.month`와
++         `anniversary.day`로 읽고, `anniversary(year)`는 그해의 날짜로, `RomanCalendar`와
++         `.NonexistentLeapDay` 정책이 필요합니다.
++     entry .NonexistentLeapDay   평년에 2월 29일이 무엇인지
+
+@ 0 40 0 0d670dc1422611130617e2777d7b19ed
++           메서드가 하나인 정책으로, `#round(year)`는 `(Feb - 29)(year)`가 존재하지 않을 때
++           쓸 날짜입니다. 세 가지 표준 정책이 `nonexistentLeapDays`에 있으며, 기본값은
++           없습니다.
++       entry #round   2월 29일이 없는 해에 2월 29일을 대신하는 날짜
++     entry .apply   `Anniversary(month, day)`: 부분들로 만든 기념일
++     entry .inspectable   ISO 8601의 연도 없는 날짜 `--03-14`, 컨텍스트 불필요
++     entry .showable   스코프의 `Endianness`, `Months`, `Date.Separation`에 따라 `14 March` 또는 `March 14`
++   entry .day   `Anniversary`의 일
++   entry .month   `Anniversary`의 월
++   entry .apply   `year()`, `day()`, `days()`는 숫자를 읽음; `anniversary(year)`는 그해의 날짜
++       같은 이름의 확장 네 개입니다. `Year`와 `Day`에서는(타깃 이름 `yearValue`와
++       `dayValue`) 바탕의 `Int`, `WorkingDays`에서는 개수, `Anniversary`에서는 스코프의
++       `RomanCalendar`와 `Anniversary.NonexistentLeapDay`를 통해 주어진 해의 날짜입니다.
++   entry .tzInterpolator   `tz"…"` 뒤의 매크로: `java.time`이 아는 이름의 `Timezone`
++       치환이 있는 리터럴과 `ZoneId.of`가 거부하는 이름을 _`name` is not a valid timezone
++       identifier_로 거부합니다.
++   entry .tsInterpolator   `ts"…"` 뒤의 매크로: 리터럴의 정밀도에 따라 연, 월, 날짜, 타임스탬프 또는 모멘트
++       표준 ISO 8601(네 자리 연도, 그 뒤 선택적인 월, 일, 시각, 소수부, 시간대) 또는 RFC
++       1123을 파싱하고, 날짜를 그레고리력에, 시각을 시계에 대해 검증한 뒤, 정밀도에 맞는
++       타입의 값을 스플라이스합니다. 윤초 `:60`은 `leap = Leap.Inserted`인 `:59`의
++       `Moment`로 스플라이스됩니다.
++   entry .durInterpolator   `dur"…"` 뒤의 매크로: ISO 8601 지속 시간을 `Timespan`으로
++   entry .recInterpolator   `rec"…"` 뒤의 매크로: ISO 8601 반복 구간을 `Recurrence`로
++       리터럴을 `/`에서 반복 횟수, 시작(`ts"…"`로 파싱), 주기(`dur"…"`로 파싱)로 나누고,
++       실패한 부분에 밑줄을 그으며, 시작 타입이 리터럴의 정밀도를 따르는 `Recurrence`를
++       스플라이스합니다.
++   entry .parseDuration   `dur"…"`와 `Timespan`의 디코더가 공유하는 ISO 8601 지속 시간 파서
++       `P[nY][nM][nW][nD][T[nH][nM][nS]]`, 구성 요소가 적어도 하나 있어야 하며, 연, 월, 주,
++       일, 시, 분, (소수) 초의 튜플이나 메시지를 내놓습니다.
++   entry .monthstampMinus   `2024-Jan-15` 뒤의 매크로: 컴파일 중에 검증되는 날짜
++       인라인된 피연산자를 그 리터럴까지 따라가고, 스코프의 `RomanCalendar`가 표준 달력 중
++       하나인지 (필요하면 지역 별칭을 거쳐) 식별하며, 날짜를 검증하고 `Date.julianDay(n)`을
++       스플라이스합니다. 리터럴이 아닌 연, 월, 일이나 인식되지 않는 달력이면 그렇다고 알리고
++       달력의 `jdn`을 가리키는 메시지와 함께 중단합니다.
++   entry .validTime   `7.25.am`과 `7.25.pm` 뒤의 매크로: 리터럴로 만든 `Clockface`
++       분은 정확히 두 자리, 60 미만이어야 하고 시는 최대 12여야 하며, 각각 고유한 오류가
++       있습니다. `pm`에는 12시간을 더합니다(`12.xx.am`에도 더하고 `12.xx.pm`에는 더하지
++       않으므로, 정오와 자정이 올바르게 나옵니다).
++   entry .englishOrdinal   `1st`, `2nd`, `3rd`, `4th`, `11th`, `21st`: 영어 `Vernacular`가 쓰는 접미사
+
+@ 0 4 0 0f1569b3db85d3130a32c2119978a591
++       직접 사용하기 위한 것이 아닙니다. 불투명 타입 `Instant`, 별칭 `Duration`, 그리고 그
++       컴패니언과 확장을 담는 객체이며, 여기에서 `aviation` 패키지로 익스포트됩니다. 전체
++       설명은 그 패키지의 `Instant`와 `Duration` 페이지에 있습니다.
++   entry .Instant   물리적 시간의 한 점, 불투명 `Long`으로; `aviation.Instant` 참조
+
+@ 0 30 0 0a4867ab37c64a6004486708a43d5909
++         불투명 타입 `Instant = Long`이며, 그 타임라인은 `over`로 설정하는 팬텀 `Transport`
++         입니다. 컴패니언은 생성자와 산술 given을 담고 있으며, 각각 트랜스포트에 대해
++         제네릭이고 타임라인의 `Resolution`을 받으므로 틱 길이(`Unix`와 `Tai`는 밀리초,
++         `Monotonic`은 나노초)가 무엇이든 동작합니다.
++     entry .inspectable   `⧗784111777000`: 모래시계 뒤의 틱 수
++         디버그 표현은 컨텍스트 없이 얻을 수 있어야 하고 틱의 의미는 타입에 있으므로, 원시
++         틱 수만 보여 줄 수 있습니다. 모래시계는 그것이 `Long`으로 읽히지 않게 합니다.
++     entry .Min   타임라인에서 가장 이른 순간, `Long.MinValue`
++     entry .Max   타임라인에서 가장 늦은 순간, `Long.MaxValue`
++     entry .of   `Instant.of[Unix](millis)`: 이름을 지정한 타임라인 위의 순간, 그 틱으로 만듦
++     entry .apply   `Instant(millis)`: 스코프의 `Chronometry.Ambient` 타임라인 위의 순간
++         `chronometries`의 앰비언트 크로노메트리가 필요합니다. 결과는
++         `Instant over ambient.Transport`입니다.
++     entry .underlying   소거된 표현 `Long`을 선언함
++     entry .generic   임의의 타임라인 위의 순간을 에포크 `Long`으로, `Instants` 도메인에 걸쳐
++         순간이 다른 라이브러리의 순간 타입과 오갈 수 있게 하는 `Abstractable`과
++         `Instantiable`입니다. `Long`에는 트랜스포트가 태그로 붙을 뿐 변환되지 않습니다.
++     entry .orderable   같은 타임라인 위의 순간들 사이의 `<`, `<=`, `>`, `>=`
++     entry .comparable   한 타임라인 위의 순간들을 틱으로 정렬함
++     entry .plus   `instant + duration`: 시간의 임의 `Quantity`, 타임라인의 틱으로 변환됨
++     entry .minus   같은 타임라인 위의 `instant - instant`, 초 단위 `Duration`으로
++         서로 다른 타임라인 위의 두 순간은 뺄 수 없습니다. `over`로 먼저 하나를 변환합니다.
++     entry .unsubtracted   결코 발견되지 않음: 두 타임라인 위의 순간은 뺄 수 없다고 알리며 중단함
++         `@scala.annotation.internal.diagnostic`이 붙은 `transparent inline given`이며, 그
++         설명은 두 타임라인과 이를 맞춰 주는 변환 `over[Tai]`를 밝힙니다.
++     entry .transferable   어떤 값의 `over`에 대해 `instant.over[Tai]`가 하는 일
++         `import soundness.*` 아래 스코프에 있는 perihelion의 `over`가 순간을 다른 타임라인으로
++         변환할 때 거치는 `Transferable` 인스턴스입니다. 두 타임라인 모두의 `Chronometry`가
++         필요합니다.
+
+@ 0 1 0 067e9301ec1c513206a85a77c80ee126
++   entry .Duration   초의 물리량; `aviation.Duration` 참조
+
+@ 0 7 0 047251d122e2960317a7baffc2c8955e
++         별칭 `Duration = Quantity[Seconds[1]]`이며, 밀리초로부터 만드는 `Duration(millis)`와
++         지속 시간으로 읽히지 않는 텍스트에 대한 `Duration.Error`가 있습니다.
++     entry .apply   `Duration(1000L)`: 밀리초로 만든 지속 시간
++     entry .generic   시간의 임의 물리량을 나노초로, `Durations` 도메인에 걸쳐
++         초로 정규화할 수 있는 모든 `Quantity[units]`에 대한 `Abstractable`과
++         `Instantiable`로, 지속 시간이 다른 라이브러리의 지속 시간 타입과 오갈 수 있게 합니다.
++     entry .Error   지속 시간이 아닌 텍스트에 대해 `durationDecodables.compactDurationDecodable`이 발생시킴
+
+@ 0 13 0 09dfcec84e84d654089f15314b462060
++           오류 `↯/s.73.5`: _`text` is not a recognized duration_. 음수, 단어, 알 수 없는
++           단위, 빈 텍스트가 해당합니다.
++       entry #text   지속 시간이 아니었던 텍스트
++   entry .long   순간의 틱 수
++   entry .over   `instant.over[Tai]`: 다른 타임라인 위의 같은 순간, TAI를 거쳐
++       두 타임라인 모두의 `Chronometry`가 필요하므로 `Monotonic` 순간은 변환할 수 없습니다.
++   entry .~   `start ~ finish`: 순간들의 반열린 `Period`
++   entry .in   `instant.in(timezone)`: 어느 시간대의 `Moment`로 나타낸 순간
++       `RomanCalendar`와 타임라인의 `Chronometry`가 필요합니다. 날짜는 `java.time`이 세는
++       역산 그레고리력으로 취하며, 시계를 되돌려 겹치는 구간의 뒤쪽에 있는 모멘트는
++       `Occurrence.Second`로 표시되므로 이 순간으로 다시 고정됩니다.
++   entry .timestamp   `instant.timestamp`: 스코프의 `Timezone`에서 시간대 없는 `Timestamp`로 나타낸 순간
++   entry .from   `duration.from(instant)`: 어느 순간에 시작해 그 지속 시간만큼 이어지는 `Period`
+
+@ 0 8 0 10a62ec19b61becc13d42958aa996aae
++       직접 사용하기 위한 것이 아닙니다. 불투명 타입 `Timestamp`, 별칭
++       `Date = Timestamp in Day`와 `Monthstamp = Timestamp in Month`, 그 컴패니언들, 세 가지
++       모두를 위한 given(하나의 바탕 타입의 암시적 스코프에 있도록 `Timestamp`의 컴패니언에
++       있음), 그리고 확장을 담는 객체입니다. 소거 후 그 접근자가 `Year`와 `Day`의 접근자와
++       충돌하지 않도록 `internal`과 분리되어 있습니다. 전체 설명은 `aviation`의 `Timestamp`,
++       `Date`, `Monthstamp` 페이지에 있습니다.
++   entry .Timestamp   날짜와 시각, 불투명 `Long`으로; `aviation.Timestamp` 참조
+
+@ 0 49 0 0e128ad84329ab431852b99636c094a5
++         불투명 타입 `Timestamp = Long`이며, 율리우스일 번호에 하루의 밀리초 수를 곱하고
++         그날의 밀리초를 더한 값으로 채워집니다. `Form`은 팬텀 정밀도입니다.
++         `Timestamp(date, time)`으로 만듭니다.
++     entry .apply   `Timestamp(date, time)`: 날짜와 클록페이스로 만든 타임스탬프
++     entry .inspectable   `2023-05-28T14:30:59`: 그레고리력의 ISO 8601, 컨텍스트 불필요
++         `Date`와 `Monthstamp`도 다루며, 이들은 0으로 맞춘 시각을 보입니다. 밀리초는 0이 아닐
++         때만 나타납니다.
++     entry .timestampShowable   스코프의 `Clockface is Showable`과 `Date is Showable`에 따른 `time, date`
++     entry .timestampSubtractable   `timestamp - timestamp`: 일, 시, 분, 초의 `Timespan`
++         버림 나눗셈에 의한, 달력과 무관한 상용 차이입니다. 그 타입은 `.Difference`입니다.
++     entry .timestampDecodable   `t"2024-01-15T14:30:59".as[Timestamp]`, `Timestamp.Error`를 발생시킴
++         그레고리력으로 `yyyy-MM-dd`, 그다음 공백 또는 `T`, 그다음 `HH:mm:ss`를 읽습니다. 다른
++         형태이면 사유 `BadFormat`, 정수가 아닌 필드이면 `BadNumber`, 범위를 벗어난 날짜나
++         시각이면 `BadTime`입니다.
++     entry .dateUnderlying   `Date`의 소거된 표현 `Long`을 선언함
++     entry .dateSubtractable   `date - date`: 그 사이의 온전한 일수, `Quanta[Days[1]]`로
++     entry .dateSubtractable2   `date - days`: `Quanta[Days[1]]`만큼 이른 날짜
++     entry .dateAddable   `date + days`: `Quanta[Days[1]]`만큼 늦은 날짜
++     entry .dateAddable2   `days + date`: 같은 것, 피연산자 순서만 반대
++     entry .dateShowable   스코프의 `Endianness`, `Date.Numerics`, `Date.Separation`, `Years`에 따른 `date.show`
++         스코프의 달력이 무엇이든 그레고리력으로 필드를 읽고, 엔디언에 따라 정렬하며,
++         `FixedWidth`에서는 월과 일을, `TwoDigitYear`에서는 연도를 두 자리로 패딩하고,
++         구분자로 잇습니다. `dateFormats` given들이 이 넷을 묶습니다.
++     entry .dateDecoder   `t"2011-12-13".as[Date]`: 숫자로 된 `year-month-day`, `Moment.Error`를 발생시킴
++         `-`에서 잘라 세 정수로 만들고 그레고리력으로 구성합니다. 월과 일은 한 자리 또는 두
++         자리일 수 있습니다. 다른 형태의 텍스트는 `Moment.Error(_.Format(…))`을, 범위를 벗어난
++         월이나 일은 `Moment.Error(_.Unknown(…))` 또는 `_.Invalid(…)`를 발생시킵니다.
++     entry .dateEncodable   `date.encode`: 스코프의 `RomanCalendar`로 `2024-01-15`
++     entry .dateOrderable   날짜들 사이의 `<`, `<=`, `>`, `>=`
++     entry .dateComparable   날짜를 율리우스일 번호로 정렬함
++     entry .timestampOrderable   타임스탬프들 사이의 `<`, `<=`, `>`, `>=`
++         `Orderable`의 `Self`가 불변(invariant)이므로, 비교 방식은 같아도 `Date`와
++         `Timestamp`에 각각 인스턴스가 필요합니다.
++     entry .timestampComparable   타임스탬프를 밀리초 격자 위에서 정렬함
++     entry .dateWorkingDays   `date + WorkingDays(n)`: `n` 영업일 뒤의 영업일
++         `Holidays`와 `Hebdomad`가 필요합니다. 주말과 휴일을 건너뛰며 앞으로 나아가며,
++         `WorkingDays(0)`에서도 영업일에 놓입니다.
++     entry .dateWorkingDaysSubtractable   `date - WorkingDays(n)`: `n` 영업일 앞의 영업일
++     entry .monthShowable   `monthstamp.show`: 스코프의 `Months`, `Date.Separation`, `Endianness`, `Years`에 따른 월과 연도
++         `LittleEndian`에서는 `2024/Jan`, 그 밖에서는 `Jan/2024`이며 사이에 구분자가 옵니다.
++     entry .monthstampSubtractable   `monthstamp - day`의 결과 타입 증거: `Date`
++         연산자의 확장은 항상 `.monthstampSubtraction`의 인라인 경로를 택하며, 이 경로가
++         컴파일 중에 날짜를 검사합니다. 이 `subtract`는 직접 호출할 때만 도달하며, 그 월에
++         없는 날은 거기서 결함입니다.
++     entry .monthstampSubtraction   `2024-Jan-15` 뒤의 인라인 연산자: `Monthstamp.MonthstampSubtraction`
++     entry .monthstampAddable   `monthstamp + span`: `Timespan`의 온전한 월과 연을 더하며, 월 정밀도를 유지함
++     entry .monthstampTimespanSubtractable   `monthstamp - span`: `Timespan`의 온전한 월과 연을 뺌
++     entry .Error   타임스탬프가 아닌 텍스트에 대해 `t"…".as[Timestamp]`가 발생시킴
+
+@ 0 10 0 14d3dd43d7d174591a9759442aff3431
++           오류 `↯/s.73.9`: _the time `value` could not be parsed because `reason`_, 사유의
++           번호가 오류의 두 번째 부분입니다. `BadFormat`(1), _the input did not match the
++           expected timestamp format_; `BadNumber`(2), _a numeric component could not be
++           parsed as an integer_; `BadTime`(3), _a date or time component was outside the
++           valid range_.
++       entry .Reason   `BadFormat`, `BadNumber` 또는 `BadTime`
++       entry .communicable   각 사유를 그 메시지로 렌더링함
++       entry #value   파싱할 수 없었던 텍스트
++       entry #reason   이유
++   entry .Date   `Date` 컴패니언: `julianDay`, 검사하는 생성자, 렌더링 구성 요소
+
+@ 0 8 0 1412fd750f5e1dd50a292bddc2f31730
++         `Date` 자체는 별칭 `Timestamp in Day`입니다. 이 객체는 날짜를 만들고, 날짜 렌더링을
++         구성하는 타입들을 선언합니다.
++     entry .julianDay   `Date.julianDay(2460325)`: 율리우스일 번호로 만든 날짜, 검사하지 않음
++     entry .apply   스코프의 `Calendar`로 만든 `Date(year, month, day)`, 존재하지 않으면 `Moment.Error`를 발생시킴
++         `Tactic[Moment.Error]`가 호출되는 곳에서 해결되도록 인라인입니다. 매개변수 타입은
++         달력 자신의 `Annual`, `Mensual`, `Diurnal`이므로, 월은 그 달력의 월 타입이어야 합니다.
++     entry .Format   날짜-시각을 파싱할 수 있는 텍스트 형식, 오류 메시지를 위해 이름이 붙음
+
+@ 0 7 0 0d4d9344f97f791f0531be85819ac13d
++           `Iso8601`과 `Rfc1123`이 이를 확장하며, 각각 파서가 무엇을 기대했는지 말하는 고유한
++           `#Issue` 타입을 갖습니다. `Moment.Error(_.Format(text, format, offset)(issue))`는
++           그에 대비한 결함을 보고합니다.
++       entry #name   형식의 이름: `ISO 8601`, `RFC 1123`
++       entry #Issue   형식의 이의 타입, `Communicable`이어야 함
++     entry .Numerics   표시되는 날짜의 월과 일을 패딩하는지: `FixedWidth` 또는 `VariableWidth`
++     entry .Separation   표시되는 날짜의 필드 사이 텍스트
+
+@ 0 36 0 06567b621d0a00e401cae3a20804653f
++           `#separatorChar()`는 구분자이고 `#separator`는 같은 것을 값으로 나타낸 것입니다.
++           `dateSeparators` 패키지에 `/`, `-`, `.`, 공백이 있습니다.
++       entry #separatorChar   구분자, 텍스트로
++       entry #separator   구분자, 텍스트로: `#separatorChar()`
++   entry .Difference   `timestamp - timestamp`의 타입: 일, 시, 분, 초의 `Timespan`
++   entry .Monthstamp   별칭 `Timestamp in Month`: 월 정밀도의 타임스탬프; `aviation.Monthstamp` 참조
++       타입만 `Date` 옆인 여기에 있어서, 그 given들(`Timestamp.monthShowable`,
++       `monthstampSubtractable`, `monthstampSubtraction`, `monthstampAddable`,
++       `monthstampTimespanSubtractable`)이 바탕 `Timestamp`의 암시적 스코프에 있게 됩니다.
++       `aviation` 패키지의 `Monthstamp` 객체가 팩토리와 컴파일 타임 `-` 연산자를 담습니다.
++   entry .date   타임스탬프의 날짜, 시각은 버림
++   entry .time   타임스탬프의 시각, `Clockface`로
++   entry .jdn   타임스탬프 날짜의 율리우스일 번호
++   entry .year   스코프의 `Calendar`에서 타임스탬프의 연도; `Monthstamp`이면 달력 없이 그레고리력으로
++       같은 이름의 확장 두 개입니다. `Timestamp`(따라서 `Date`)에서는 스코프의 `Calendar`에
++       대한 `calendar.annual(date)`이고, `Monthstamp`에서는 달력이 필요 없는 그레고리력
++       연도입니다. 먼스탬프에는 그레고리력 `Month`가 태그로 붙어 있기 때문입니다.
++   entry .month   스코프의 `Calendar`에서 타임스탬프의 월; `Monthstamp`이면 그레고리력 `Month`
++       `.year`와 같습니다. `Timestamp`에서는 `calendar.mensual(date)`, `Monthstamp`에서는
++       달력이 필요 없는 그레고리력 월입니다.
++   entry .day   스코프의 `Calendar`에서 타임스탬프의 일
++   entry .weekday   타임스탬프 날짜의 요일, 율리우스일 번호로 구함
++   entry .weekend   스코프의 `Hebdomad`에 따라 타임스탬프의 날짜가 주말인지
++   entry .anniversary   타임스탬프의 그레고리력 월과 일, `Anniversary`로
++   entry .monthstamp   스코프의 `RomanCalendar`에서 타임스탬프의 월, `Monthstamp`로
++   entry .yearDay   스코프의 `Calendar`에서 연중 일, 1부터
++   entry .hour   타임스탬프 시각의 시
++   entry .minute   타임스탬프 시각의 분
++   entry .second   타임스탬프 시각의 초
++   entry .in   `timestamp.in(timezone)`: 어느 시간대의 `Moment`로 나타낸 타임스탬프
++   entry .stdlib   스코프의 `RomanCalendar`에서 `java.time.LocalDateTime`으로 나타낸 타임스탬프
++   entry .instant   `timestamp.instant`: `Moment`를 거쳐 스코프의 `Timezone`에서 고정됨
++       `Timezone`, `RomanCalendar`, `GapPolicy`가 필요하므로, 맨 타임스탬프도 모멘트와 같은
++       공백 정책을 따릅니다. 겹침 선택자가 없으면 이른 오프셋 `Occurrence.First`로 고정됩니다.
+
+@ 0 1 0 0c414c7a600964bd06311590569ce9a3
++   entry .addDays   `date.addDays(31)`: 온전한 일수만큼 늦은 날짜, 음수이면 이른 날짜
+
+@ 0 8 0 02d509b27e3ab4700cb47d979cd13d06
++       모멘트는 고정된 순간에 따라 정렬, 비교, 뺄셈됩니다(`.orderable`, `.comparable`,
++       `.subtractable`). 따라서 `Second` 발생은 `First` 뒤로 정렬되고, 두 시간대는 절대 시간으로
++       비교됩니다. 이들 각각과 `#instant` 자체에는 스코프에 `RomanCalendar`와 `GapPolicy`가
++       필요합니다. 모멘트에 더한 `Timespan`(`Timespan.momentAdd`)은 일과 월을 벽시계에, 시,
++       분, 초를 물리적으로 적용합니다. 그래서 `+ 1*Day`는 서머타임 변경을 지나도 같은 지역
++       시각을 유지하고 `+ 24*Hour`는 그렇지 않습니다. `Rrule[Moment]`는 시작의 시간대에서
++       반복 규칙을 전개하며, `ts"…"` 보간자는 시간대가 있는 ISO 8601 리터럴로 모멘트를
++       만듭니다.
+
+@ 0 20 0 10dbd27e9234ca8c1ffda49ac8fd916f
++   entry .generic   모멘트를 그 순간의 에포크 밀리초로, `Instants`에 걸쳐
++       `Abstractable across Instants to Long` given으로, 모멘트를 제네릭 순간을 받는 어떤
++       API에든 넘길 수 있게 합니다. `#instant`로 모멘트를 고정하므로 스코프에
++       `RomanCalendar`가 필요합니다(그리고 기본 `GapPolicy`를 씁니다).
++   entry .orderable   모멘트는 고정된 순간으로 정렬됨
++       비교가 양쪽을 고정하므로 스코프에 `RomanCalendar`와 `GapPolicy`가 필요합니다. 반복된
++       시간의 `Second` 발생은 `First`보다 나중이며, 서로 다른 시간대의 두 모멘트는 벽시계
++       필드가 아니라 절대 시간으로 비교됩니다.
++   entry .comparable   고정된 순간에 따른 모멘트용 런타임 `Comparable`
++       `.orderable`의 런타임 대응물로, 정렬과 `Period[Moment]`가 사용합니다. 스코프에
++       `RomanCalendar`와 `GapPolicy`가 필요합니다.
++   entry .subtractable   `later - earlier`: 두 모멘트 사이의 물리적 `Duration`
++       고정된 두 순간의 차이를 초로 나타낸 것이므로, 서머타임을 따르고(시계가 건너뛴
++       시간은 세지 않음), `Unix` 타임라인의 계수 해석에서는 윤초도 따릅니다.
++       `RomanCalendar`와 `GapPolicy`가 필요합니다.
++   entry .showable   모멘트를 시간대가 있는 ISO 8601 날짜-시각 `2024-01-01T01:00:00Z`로 렌더링함
++       형태는 `yyyy-MM-ddTHH:mm:ss` 뒤에 그 순간의 시간대 오프셋(`Z`, `+01:00`, …)이
++       붙은 것입니다. 삽입된 윤초는 61번째 초 `:60`으로 렌더링됩니다. 오프셋을 찾으려면
++       스코프에 `RomanCalendar`와 `GapPolicy`가 필요합니다.
++   entry .Error   날짜, 시각, 모멘트가 유효하지 않을 때 발생
+
+@ 0 2 0 1917591e7344896b09f39c95685957ce
++         오류 `↯/s.73.3`: _the date was not valid because `reason`_, 사유의 번호가 하위
++         코드입니다. `Moment`만이 아니라 날짜와 시각 어휘 전체의 오류입니다.
+
+@ 0 3 0 04894237cfcad03f07b2e4ae49af448f
++         `OrdinalCalendar(year, dayOfYear)`, `Rfc1123.parse`, ISO 8601 순간 디코더가 이를
++         발생시키며, 런타임에 계산되는 `Monthstamp - day`는 `Calendar#jdn`을 거치므로 역시
++         이를 발생시킵니다. `Moment.Error(_.Gap)`로 만들며, 이때 `Diagnostics`도 포착합니다.
+
+@ 0 3 0 13c9b9ea5c9f83ca10f0acd744bb6898
++       월을 어떻게 *보여 줄지*는 선택입니다. `.showable`에는 스코프에 `Months`가 필요하며,
++       `monthFormats` 패키지(`englishMonths`, `englishShortMonths`, `frenchMonths`,
++       `numericMonths`, …)에서 임포트합니다.
+
+@ 0 31 0 169764b2c9e6712717aadafc0caa0698
++   entry .all   열두 달을 순서대로, `Array`로
++   entry .apply   1부터 세는 인덱스 또는 세 글자 이름에 해당하는 월
++       `Month(3)`은 `Mar`입니다. `Month(t"Mar")`도 열거형 케이스 이름에 따라 같습니다. 1부터
++       12 밖의 인덱스나 케이스가 아닌 이름은 사유 `Unknown`으로 `Moment.Error`를
++       발생시킵니다.
++   entry .unapply   1부터 세는 인덱스와 대소문자를 구분하지 않는 이름에 대한 추출자
++       `case Month(month)`는 1부터 12까지의 `Int`나 `t"mar"`, `t"MAR"` 같은 `Text`에
++       매칭됩니다(이름은 찾기 전에 소문자로 바꾼 뒤 첫 글자를 대문자로 만듭니다).
++   entry .multiplicable   `n*Month`: `n` 달력 월의 기간
++       암시적 스코프에 있는 `Int is Multiplicable by Month.type` given으로, `3*Month`를
++       `Timespan of Month.type`으로 만듭니다.
++   entry .monthOfYear   `year - month`: `Monthstamp`, 예: `2024 - Jan`
++       연도와 월 사이의 `-`에 타입을 부여하는 `Int is Subtractable by Month to Monthstamp`
++       given입니다. 연산자 자체는 `.monthOfYearOp`를 통해 확장되므로, `2024 - Jan - 15`는
++       여전히 리터럴 연도와 월을 볼 수 있습니다.
++   entry .MonthOfYear   `year - month`의 인라인 형태, `Monthstamp - day`가 리터럴을 볼 수 있게 유지함
++       보통 이름으로 부르지 않으며, `.monthOfYearOp`가 제공합니다. 인라인 후 `2024 - Jan`은
++       리터럴 구성 `Monthstamp(Year(2024), Jan)`이 되며, 이 덕분에 `Monthstamp - day` 연산자가
++       컴파일 중에 `2024-Feb-30`을 검사할 수 있습니다.
++   entry .monthOfYearOp   `.MonthOfYear`의 인라인 given
++   entry .showable   스코프의 `Months`에 따라 월을 렌더링함
++       `monthFormats`에서 이름으로 임포트한 `Months`가 필요합니다. 기본값이 없으므로 하나를
++       고르지 않으면 `Month`를 보여 줄 수 없습니다.
++   entry .subtractable   `month - day`: `Anniversary`, 예: `Mar - 14`
++       `Operand = Int`, `Result = Anniversary`인 `Month is Subtractable` given이며,
++       `2024-Mar-14`의 일이 그 월에 붙는 방식입니다. 여기서는 일을 검사하지 않습니다.
++       날짜가 존재하기 전에 `Anniversary`에 연도가 적용되기 때문입니다.
++   entry #numerical   월의 1부터 세는 번호, `Jan`이 1
++   entry #offset   평년 또는 윤년에서 이 월이 시작되기 전까지의 연중 일수
++       `Feb.offset(false)`는 31이고 `Mar.offset(true)`는 60입니다. 달력들은 이를 이용해 연,
++       월, 일로부터 율리우스일 번호를 계산합니다.
+
+@ 0 6 0 0c86db486b86647816301c3176020c4d
++       온전한 월과 연 단위의 산술은 결과를 월 정밀도로 유지합니다. `(2024 - Nov) +
++       3*Month`는 `2025 - Feb`이고, `(2024 - Jun) + 1*Year`는 `2025 - Jun`이며, `Timespan`을
++       빼면 같은 방식으로 되돌아갑니다. 기간의 일, 시, 그보다 세밀한 구성 요소는 무시됩니다.
++       먼스탬프는(스코프에 `Months`, `Date.Separation`, `Endianness`, `Years`가 있을 때)
++       엔디언에 따라 `Mar.2024` 또는 `2024.Mar`로 보입니다. 이 given들은 `Timestamp`의 것과
++       함께, 바탕 타입의 암시적 스코프에 있습니다.
+
+@ 0 11 0 1c3611d653f4084d15ae3b6df2dd73cb
++   entry .apply   `Monthstamp(year, month)`: 그 월의 첫날, 월 정밀도의 스탬프로
++       그 월 1일의 그레고리력 율리우스일 번호를 계산합니다. `2024 - Jan` 연산자는
++       `Month.monthOfYear`를 통해 여기에 도달합니다.
++   entry .MonthstampSubtraction   `monthstamp - day`를 `Date`로 바꾸는 인라인 `-`, 컴파일 타임에 검사됨
++       보통 이름으로 부르지 않으며, `monthstampSubtraction` given이 제공합니다. 그 `op`는
++       매크로로, 연, 월, 일이 리터럴이고 스코프의 `RomanCalendar`가 알려진 것이면 컴파일 중에
++       날짜를 검증하고, `2012-Feb-30` 같은 유효하지 않은 날짜에서 중단합니다. 리터럴이 아닌
++       피연산자나 인식되지 않는 달력은 그것을 밝히는 컴파일 오류입니다. 일반 `Subtractable`
++       증거인 `Monthstamp.monthstampSubtractable`은 그 월에 없는 날로 `subtract`가 직접
++       호출되면 오류를 발생시키는 대신 패닉합니다.
+
+@ 0 1 0 015eac831cd02bb21017e08dd17b5301
++ entry .Recurrence   ISO 8601 반복 구간 `R5/2024-01-01/P1D`: 시작, 주기, 선택적 횟수
+
+@ 0 6 0 0b4c1154e7328b8c0e8d70423d72d22f
++       `Recurrence`는 시작부터 고정된 주기로 반복되는 사건입니다. `start`,
++       `start + period`, `start + 2·period`, …가 `repetitions`번 발생하며, `repetitions`가
++       `Unset`이면(ISO의 맨 `R/`) 영원히 반복됩니다. 주기는 그 타입을 유지하므로 발생들이
++       올바르게 더해집니다. `1*Month`는 달력 월을 따르고(따라서 생성하려면 스코프에
++       `Calendar`와 `Disambiguation`이 필요합니다), `8*Hour`는 고정된 물리적 길이입니다.
++       그래서 반복은 둘 모두로 타입이 붙습니다:
++       `Recurrence of Date by (Timespan of Month.type)`.
+
+@ 0 7 0 1566397194345b3d157466b1634a7a8f
++       `Recurrent`(`.recurrent`)이므로 `occurrences`, `until`, `within`, `following`이
++       적용됩니다. 월말 동작에 주의하십시오. 31일에 시작한 월간 반복은
++       `monthEnds.clampMonthEnd`에서 표류합니다(1월 31일, 2월 29일, 3월 29일, …). 각 발생이
++       이전 발생에 더해지기 때문이며, 반면 `Rrule`은 시작의 일에 다시 고정하고 그 날이 없는
++       월은 건너뜁니다. 텍스트 형태: `#encode`와 `.decodable`은 ISO 전송 형식이고, `rec"…"`
++       보간자는 컴파일 중에 리터럴을 검사하며, `show`는 스코프의 `Locale`이 고른 언어로
++       반복을 묘사합니다.
+
+@ 0 13 0 1e28fd2be32ac37f00fc3eba31fdc39d
++   entry .apply   `Recurrence(start, period, repetitions = Unset)`: 시작과 주기로 타입이 붙은 반복
++   entry .encodable   ISO 8601 반복 구간 텍스트 `R3/2024-01-01/P1M`
++       `R`, 반복 횟수(있다면), 시작 자체의 인코딩, ISO 8601 지속 시간으로 나타낸 주기가
++       `/`로 구분됩니다. 시작 타입이 `Encodable in Text`여야 합니다.
++   entry .inspectable   같은 반복 구간 형태, 부분들의 디버그 표현으로 만듦
++       `Inspectable`인 모든 시작 타입에 쓸 수 있으며, `Showable`이 요구하는 `Locale`
++       컨텍스트가 전혀 필요 없습니다. 테스트 보고서가 출력하는 것이 이것입니다.
++   entry .decodable   `R[n]/<start>/<period>`를 이름 붙인 주기 타입의 반복으로 파싱함
++       파싱하면 주기가 어떤 기수였는지가 지워지므로, 호출자가 타입에 이를 명시합니다:
++       `text.as[Recurrence of Date by (Timespan of Month.type)]`. 맞지 않는 기수 타입은
++       지속 시간을 잘못 읽으므로, 데이터가 쓰는 것을 명시하십시오. `Recurrence.Error`(잘못된
++       텍스트), `Moment.Error`(시작), `Timespan.Error`(주기)에 대한 전술이 필요합니다.
+
+@ 0 4 0 107feabed7edc86714233089df21e57e
++       텍스트 형태: `encode`와 `inspect`는 ISO 8601 지속 시간(`P1Y2M3DT4H5M6S`, 빈 기간은
++       `PT0S`)이고, `as[Timespan]`은 이를 파싱하며, `dur"…"`는 리터럴을 검사합니다. `show`는
++       `timespanFormats.englishRelativeTimespan`이나 그 프랑스어, 독일어, 스페인어 형제를
++       `Locale`과 함께 임포트해야 쓸 수 있으며, 기간을 현재 기준으로 읽습니다: _in 18
+
+@ 0 18 0 0b465de47e9af3c6119f8b45c56563e2
++   entry .apply   이름 붙인 개수로 `Timespan(years = 1, days = 3)`, 단일 기수이면 `Timespan(radix, n)`
++       case 클래스 생성자는 `years`, `months`, `weeks`, `days`, `hours`, `minutes`,
++       `seconds` 중 어느 것이든 이름으로 받으며, 기본값은 0입니다. `Timespan(Month, 3)`은
++       `3*Month` 뒤의 단일 기수 빌더이며, 타입은 `Timespan of Month.type`입니다.
++   entry .inspectable   디버그 표현으로서의 ISO 8601 지속 시간 `P1Y2M3DT4H5M6S`
++       스스로를 식별하고 완전하며(쓰지 않은 구성 요소는 0), 상대적 `Showable`이 요구하는
++       `Locale` 컨텍스트가 전혀 필요 없습니다. 세분화된 `Timespan of X` 타입들도 다룹니다.
++   entry .encodable   인코딩된 형태로서의 ISO 8601 지속 시간
++       0인 구성 요소는 생략되고, 모두 0인 기간은 `PT0S`이며, 주는 다른 날짜 구성 요소와
++       나란히 `W`로 쓰이고, 소수 초는 소수점을 유지합니다.
++   entry .decodable   ISO 8601 지속 시간을 파싱하며, 그 밖의 것에는 `Timespan.Error`를 발생시킴
++       `t"P1Y2M3DT4H5M6S".as[Timespan]`에는 `Tactic[Timespan.Error]`가 필요합니다. 같은
++       파서가 컴파일 타임에 `dur"…"` 보간자를 뒷받침합니다.
++   entry .interpolable   `dur"P1Y2M3DT4H5M6S"` 리터럴, 컴파일 중에 검증됨
++       `StringContext`의 `dur` 확장으로 사용합니다. 잘못된 지속 시간은 컴파일 오류입니다.
++   entry .Error   텍스트가 ISO 8601 지속 시간이 아닐 때 발생
+
+@ 0 29 0 11ad1e15bf98dc6d03ab98f0c32f1a3b
++         오류 `↯/s.73.4`: _`text` is not a recognized duration_, `.decodable`이 발생시킵니다.
++         지속 시간은 모멘트가 아니므로 `Moment.Error`의 사유가 아니라 고유한 오류를 갖습니다.
++     entry #text   파싱되지 않은 텍스트
++   entry .addable   `span + span`: 각 구성 요소를 더하며, 기수 집합은 타입에서 교집합이 됨
++   entry .subtractable   `span - span`: 각 구성 요소를 빼며, 기수 집합은 타입에서 교집합이 됨
++   entry .multiplicable   `span*n`: 모든 구성 요소에 `Int`를 곱함
++   entry .quantityAddable   `span + quantity`: 초의 물리량을 기간에 접어 넣음
++       초로 정규화할 수 있는 모든 `Quantity`(`3*Second`, `500*Milli(Second)`)를 받으며,
++       기간의 기수 집합에 `Seconds[1]`을 더합니다.
++   entry .quantitySubtractable   `span - quantity`: 기간에서 초의 물리량을 제거함
++   entry .generic   규칙 기간을 `Durations`에 걸쳐 나노초로, 양방향
++       월이나 연 기수가 없는 기간을 위한 `Abstractable & Instantiable across Durations`
++       given입니다. 주와 일은 86 400초짜리 7일과 1일로 셉니다. 나노초로 만든 기간은 초만으로
++       돌아옵니다.
++   entry .dateRegular   월이나 연이 없는 기간의 `date + span`: 고정된 온전한 일수
++       주는 7일로 셉니다. 시, 분, 초는 날짜를 움직이지 않습니다. 달력이나 정책이 필요하지
++       않습니다.
++   entry .dateYear   월 없이 연이 있는 기간의 `date + span`, 임의의 `Calendar`와 `Disambiguation`에서
++       월을 유지한 채 온전한 연수만큼 나아가고, 대상 연도에 없는 날(2월 29일)은 스코프의
++       `Disambiguation`으로 해결한 뒤, 일과 주를 더합니다.
++   entry .dateMonths   월이 있는 기간의 `date + span`, `MonthUnit`이 그 기수인 `Calendar`에서
++       `MonthUnit`이 기간의 월 기수인 `Calendar`가 스코프에 필요하고(그레고리력 월은
++       그레고리력 날짜에만, 페르시아력 월은 페르시아력 날짜에만 더해짐), `Disambiguation`도
++       필요합니다. 먼저 연을 더하고, 그다음 각 연도 고유의 월 수에서 되돌아가며 월을 하나씩
++       더하고(그래서 히브리력의 가변 연도가 동작함), 그다음 월의 일을 검사합니다. 대상 월에
++       없는 날이나 체계의 전환 공백에 있는 날은 정책으로 해결됩니다.
++       `monthEnds.clampMonthEnd`에서는 월말로 고정되고, `overflowMonthEnd`에서는 다음 월로
++       넘어가며, `raiseMonthEnd`에서는 `Moment.Error`로 발생합니다. 마지막으로 일과 주를
++       더합니다.
+
+@ 0 6 0 1271d6dd565c75d310d1c69f21baaf39
++       ISO 8601은 날짜를 월이 아니라 `(week-year, week, weekday)`로 표시합니다. 주는
++       월요일부터 일요일까지이고, 1주는 1월 4일(그해의 첫 목요일)이 들어 있는 주이며, 연도
++       경계 근처의 날짜는 이전 또는 다음 주 연도에 속할 수 있습니다. 토요일인 2000년 1월 1일은
++       1999년의 52주입니다. 이는 `Calendar`가 아니라(월이 없으므로) 그레고리력 날짜에 붙이는
++       표시이므로, `RomanCalendar`는 컨텍스트로 주어집니다.
+
+@ 0 4 0 1c0e971cb3e515d61e176c6e7cfa9678
++ entry .WasiClockApi   WASI 클록 인터페이스의 타입: `Interface in Wit at "/aviation/clocks.wit"`
++     Wasm 클록 given이 타입 검사를 받는 기준이자, `call` 구체화기가 각 함수의 모듈 ID를 찾을
++     때 참조하는 WIT 정의입니다. 그 유일한 값은 `wasiApis.wasiClockApi`입니다.
++     `aviation.wasi`의 일부입니다.
+
+@ 0 8 0 1107625ceef45c1f00a80327de407592
++       `aviation.wasi`에 있습니다. JVM에서는 기본 `Clock.current`와 `MonotonicClock.current`가
++       암시적 스코프에 있어 아무것도 임포트할 필요가 없습니다. Wasm 컴포넌트에는
++       `System.currentTimeMillis`가 없으므로 이 given 중 하나를 `wasiApis.wasiClockApi`와
++       함께 이름으로 임포트하며, 그러면 `now()`, `today()`, `monotonic()`이 WASI 호스트의
++       클록을 읽습니다. 두 given 모두 `inline`이므로 Wasm 컴포넌트 임포트는 임포트하는 위치에서
++       구체화되며, 그 위치 자체가 Wasm 타깃으로 컴파일되어야 합니다. 익명 클래스가 각 인라인
++       위치에 중복된다는 컴파일러의 안내는 예상된 것이며, WASI에 링크된 애플리케이션은 각각을
++       한 번 소환합니다.

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 0ed2f997f419be9b017570e6716c0244
++ - 임시 파일과 디렉터리는 `Scratch` 대여로 만들어지며, 스코프가 끝나면 만든 것을 삭제합니다. JDK 자체의 임시 파일은 Soundness 전체에서 금지됩니다. ([#2524](https://github.com/propensive/soundness/pull/2524))
++ - 호스트 자체 [파일 시스템](../soundness/modules/filesystem.md)의 경로는 `Path on Linux`가 아니라 `Path on Local` 타입이므로, 드라이브를 루트로 하는 경로를 빌드, 스테이징, 데몬, git 라이브러리에 넘길 수 있습니다. ([#2527](https://github.com/propensive/soundness/pull/2527))
++ - `path.hold`는 JVM에서처럼 Scala Native에서도 파일을 제자리에서 변경할 수 있도록 매핑합니다. ([#2523](https://github.com/propensive/soundness/pull/2523))
++ - `create`는 `createParents`가 스코프에 있으면 그것을 따르며, `Home.Config`와 다른 네 가지 레이아웃은 [환경](../soundness/modules/environment.md)의 XDG 변수를 따릅니다. ([#2520](https://github.com/propensive/soundness/pull/2520))

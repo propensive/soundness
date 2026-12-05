@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 6 0 1c1adabd3cdeaea802a09a80d2ad9b65
++       `jacinta.optics`. 이것들이 `json.lens(…)`를 동작하게 합니다. 이름 있는 필드에 대한
++       panopticon 렌즈와, 배열 안으로 들어가는 옵틱들입니다. `Json`의 컴패니언이 아니라 패키지에
++       있으므로, 임포트를 빠뜨리면 아무 알림 없이 동작이 바뀌는 대신 컴파일 오류가 납니다.
++       `import optics.given`은 이것들을 모두 가져옵니다(또는 모든 라이브러리의 옵틱이 합쳐지는
++       `import soundness.optics.given`). 와일드카드 임포트는 given을 임포트하지 않습니다. 렌즈
++       대입에는 동적 접근의 활성화도 필요하며, 일반 값을 대입하려면
++       `conversions.encodableToJson`도 필요합니다.
+
+% 0 1 0 03cc38314ff6e76d1e4c3887cbc40ab7

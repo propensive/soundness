@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 7 0 060bbc9e119dc3320a83454349a15995
++ `FilesystemBackend`는 stat, open, read, write, list, link, delete를 모읍니다.
++ [파일 시스템](/doc/soundness/modules/filesystem.md) API의 모든 것은 이들로 정의됩니다. `java.nio`
++ 구현, `wasi:filesystem` 위의 WASI 구현, 그리고 앞으로의 어떤 구현이든 서로 바꿔 쓸 수 있으며,
++ 사용자가 보는 API는 플랫폼을 전혀 언급하지 않습니다. 같은 모양으로
++ [소켓](/doc/soundness/modules/sockets.md)에는 `SocketBackend`가,
++ [압축](/doc/soundness/modules/compression.md)에는 플랫폼별 DEFLATE 엔진이,
++ [이미지](/doc/soundness/modules/images.md)에는 코덱이 주어집니다.

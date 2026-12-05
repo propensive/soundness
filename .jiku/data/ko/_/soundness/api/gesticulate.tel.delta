@@ -1,0 +1,827 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1406e8f2331fe9a40c2fa9636b68b5be
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 016cf6b6c39264c31d271592342a5310
++ info   구조화된 값으로 나타내고 컴파일할 때 IANA 레지스트리에 비추어 검사하는 미디어 타입, 그리고 멀티파트 본문
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 03f0ab8a1ab8d433165e02771a8b21be
++     _Gesticulate_는 [미디어 타입](https://www.iana.org/assignments/media-types/)
++     (`application/json`, `text/html; charset=UTF-8`, `image/svg+xml`)을, 철자가 틀려도
++     브라우저가 조용히 잘못 처리하는 문자열 대신, 타입이 있는 그룹, 하위 타입, 접미사,
++     매개변수를 가진 `MediaType`으로 나타냅니다. `media"…"` 보간자는 코드가 컴파일되는 동안
++     리터럴을 IANA 레지스트리의 사본에 비추어 검사하므로, `media"application/jsom"`은 아마도
++     의도했을 등록된 이름을 알려 주는 컴파일 오류가 됩니다. 런타임에 만나는 텍스트는
++     `as[MediaType]`으로 파싱하며, 이것은 무엇이 잘못되었는지를 지목하는 `MediaType.Error`를
++     발생시킵니다.
+
+% 2 1 0 07fc8654ab47a1e213081056104353ab
+
+% 3 1 0 12b200420cc0b856008641cc2a09cd93
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 06fcc986d427b3d81cc42cac5e94f7b5
+
+% 0 1 0 0fbeda00ccd03ac4062167047dc75d5c
+
+% 0 1 0 0c36d982f245d6dd0d73344c3e98e80c
+
+% 0 1 0 18e9f4912b4e4be70fa339ab35a3f63a
+
+% 0 1 0 1069d1faaa6f12c11476d62549fd7d66
+
+% 1 1 0 1f10d421aefdba830eb483c8671fbc3a
+
+@ 0 10 0 01be195b60b3a54909eb802e16084fd8
++     이 타입 주위에 세 가지 조각이 더 있습니다. `Media` 타입클래스는 *타입*에 미디어 타입을
++     줍니다. 텍스트는 `text/plain`이고, 파일 이름이 있는 것은 무엇이든 `Extensions`를 통해
++     확장자로 추측합니다. 이렇게 HTTP 응답, 제공되는 파일, 첨부 파일이 자신이 무엇인지 다시
++     말하지 않고도 스스로 레이블을 붙이며, `ascribe`는 임의의 바이트 소스를 명시적인 미디어
++     타입과 짝지어 `Content`로 만듭니다. `Construable` 타입클래스는 싱글턴 문자열로 나타낸
++     미디어 타입을, 그 타입의 본문을 읽어 들이고 써 내는 Scala 타입에 대응시키므로, HTTP
++     클라이언트는 `Content-Type`에 따라 응답을 해석할 수 있습니다. 각 대응은 `construables`
++     선택 패키지의 given이며 이름으로 임포트합니다. 그리고 `Multipart`는 파일 업로드의
++     `multipart/form-data` 형식을 타입이 있는 `Multipart.Part`로 점진적으로 파싱하며, 각
++     부분의 본문은 읽는 대로 입력에서 대여됩니다.
+
+@ 0 7 0 035078a763b17a9707a2630a6e518447
++     이 라이브러리는 JVM, Scala.js, Scala Native용으로 컴파일되는 하나의 소스 세트
++     `gesticulate.core`입니다. `media"…"` 검사가 참조하는 레지스트리는 빌드 시점에
++     라이브러리에 컴파일되어 들어가므로, 검사에는 네트워크도 클래스패스 리소스도 필요
++     없습니다. 모든 것이 `soundness` 우산 패키지로 익스포트되며, `construables` 선택 패키지는
++     우산 패키지 자체의 같은 패키지와 병합됩니다. 그 패키지는 모든 형식 라이브러리가 선언하는
++     대응(`jsonConstruable`, `xmlConstruable`, `pngConstruable`, …)을 모으므로, 사용자는
++     `import soundness.*`를 쓴 뒤 원하는 construable을 이름으로 임포트합니다.
+
+% 0 1 0 0c43e7b6340c3e5b03d8fabf0585e88f
+
+% 0 1 0 03923ab30704b3f813555f16b601c932
+
+% 0 1 0 12d585acc7082e240a753dbc80e2094a
+
+% 0 1 0 15c1b1c4b6e2ac240abc9557159c21b6
+
+@ 0 1 0 12423b63c28c962c1b8c70ef2eb11d27
++ entry .MediaType   값으로 나타낸 미디어 타입: 그룹, 하위 타입, 접미사, 매개변수
+
+% 1 1 0 1f12bd0bca7bc125168272b41508d810
+
+@ 0 7 0 088692b70aec8d970c04ae5640026624
++       `MediaType`은 RFC 2046이 정의하는 네 부분이며, 각각 타입이 있습니다. `#group`은 열한
++       개의 최상위 타입 중 하나(`Media.Group`)이고, `#subtype`은 등록된, 벤더, 개인 또는 실험적
++       하위 타입(`Media.Subtype`)이며, `#suffixes`는 `+xml`, `+json`, `+zip` 같은 구조화된 구문
++       접미사(`Media.Suffix`)이고, `#parameters`는 `key=value` 쌍으로 그중 `charset`이 단연
++       가장 흔합니다. `media"…"`로 써서 코드가 컴파일될 때 검사하거나, `as[MediaType]`(`.decodable`
++       given)으로 텍스트에서 파싱하거나, `.unapply`로 매칭합니다.
+
+% 2 1 0 1b97e67c9b9b78bb0d38d549f255ac07
+
+% 3 1 0 19d7e2ac831d3e6204db1ec7f54d2c9a
+
+% 0 1 0 12a618ab3fc8ab800817fdfca2fcb19c
+
+% 0 1 0 1eca4141ed698fa718c2abfb7df0daa2
+
+% 0 1 0 157b1bd20847eaf911ce24388e640f16
+
+% 0 1 0 0b5f37d9147f71e2065bf9e79271b18f
+
+% 0 1 0 17aaf5654ba1f1821b2a5ac3505720e2
+
+% 0 1 0 00ae1a5c94075a5f0beeabe0f1f372b6
+
+% 0 1 0 0ada7746917d4cc21c148973f8f16334
+
+% 0 1 0 14cd6cb44698c4ae1c5921c925d36a88
+
+% 1 1 0 042e3d3abcb21212102e2209163fd366
+
+@ 0 5 0 090098d989a554cf0ff3523f4ca3e41c
++       미디어 타입은 전송될 때 쓰이는 그대로 표시되며(`.showable`, `.encodable`) 각 매개변수는
++       `; key=value`로 나타나고, 디버그 표현은 그것을 만들 소스인 `media"text/html; charset=UTF-8"`로
++       나타납니다. 두 미디어 타입은 부분들이 같을 때 같으므로, 매개변수가 있는 `Content-Type`은
++       해당 `media"…"` 리터럴과 같지 않다고 비교됩니다. 매개변수가 중요하지 않으면 `#base`나
++       `#basic`을 비교하십시오.
+
+% 0 1 0 14af0427a1b401670ddc01e596f135a6
+
+% 1 1 0 0587a7c69a2996f70bc6c77562dbf689
+
+% 1 1 0 1d3ede4f92323ec1162768c4932ac424
+
+@ 0 23 0 1edabc3b06a3d4b611ece199cd3a6917
++   entry .inspectable   그것을 만들 리터럴로 나타낸 디버그 표현: `media"text/html"`
++   entry .showable   미디어 타입을 쓰이는 그대로 렌더링함: `type/subtype+suffix; key=value`
++       그룹과 하위 타입은 소문자로, 각 접미사는 `+`와 함께, 그다음 각 매개변수는
++       `; key=value`로 씁니다. `.encodable`과 `inspectable` 렌더링의 바탕이며, `Content-Type`
++       헤더가 담는 것입니다. `charset`이나 `boundary` 매개변수가 있는 미디어 타입은 여기서 그
++       매개변수를 유지하지만, `#basic`은 버립니다.
++   entry .encodable   `.showable`이 렌더링하는 대로의 `MediaType is Encodable in Text`
++   entry .decodable   `text.as[MediaType]`: 텍스트를 미디어 타입으로 파싱하며 `MediaType.Error`를 발생시킴
++       `Media.parse`를 통해 어떤 텍스트든 `MediaType`으로 디코딩할 수 있게 하는 given입니다.
++       스코프에 `Tactic[MediaType.Error]`가 필요하고 그것을 보유하므로, 인스턴스의 타입은
++       `(MediaType is Decodable in Text)^{tactic}`입니다. 파싱은 등록된 하위 타입 형식과 `vnd.`,
++       `prs.`, `x-`, `x.` 하위 타입 형식, 하이픈이 들어간 접미사(`json-seq`), 그리고 `;`로
++       구분되고 둘레의 공백을 제거한 매개변수를 받아들이며, 레지스트리를 참조하지 않습니다.
++       등록되지 않은 표준 하위 타입도 파싱되지만, `media"…"` 리터럴이라면 컴파일되지 않을
++       것입니다.
++   entry .unapply   미디어 타입으로 파싱되는 텍스트를 매칭함. `Option`으로 제공됨
++       `MediaType.unapply(t"text/plain")`는 `Some(mediaType)`이고, 미디어 타입이 아닌 텍스트에는
++       `None`이므로, `case MediaType(mediaType) =>`는 스코프에 전술 없이 헤더의 값을
++       매칭합니다.
++   entry .interpolable   `media"…"` 보간자를 뒷받침하는 given
++       `interpolate`가 매크로인 `Interpolable`입니다. 확장 시점에 하나뿐인 리터럴 부분을
++       레지스트리와 파서로 검증하고 파싱된 값을 스플라이스합니다. 사용자는 이것을 건드리지
++       않고 `media"…"`를 씁니다.
++   entry .Error   텍스트가 미디어 타입이 아닐 때 발생함
+
+% 1 1 0 1bab828ba2bb77780b7aa5045b24ed29
+
+@ 0 4 0 150d9ed154b37f000370c76e1b9caf78
++         오류 `↯/s.81.1`: _the value `value` is not a valid media type; `reason`_.
++         `Media.parse`가, 따라서 `as[MediaType]`가 `Tactic[MediaType.Error]`를 통해 발생시키며,
++         `media"…"`는 이것을 컴파일 오류로 보고합니다. `.Reason`이 무엇이 잘못되었는지를
++         말하며, 그 번호가 오류의 하위 번호(353.1부터 353.5까지)입니다.
+
+% 2 1 0 16439e438d19609b004ce0407e5fd2df
+
+% 3 1 0 0f27f37b751707e91b11cc0a4ad26859
+
+% 0 1 0 0043b54b07bc81c105559a4a6c10e9c6
+
+% 0 1 0 1d56e6b250e5b8320155d67afef17c0d
+
+% 0 1 0 009a1d329c3f0b2210fd7fe07224a81c
+
+% 1 1 0 136a3e18f2f9c2140586dd7813383fee
+
+@ 0 1 0 044d1fcaa8a325121cd144aa648d71a5
++     entry .Reason   텍스트가 미디어 타입이 아니었던 사유
+
+% 1 1 0 10a0418ce77ded031f6b7869db8fccfa
+
+@ 0 1 0 0dbdc7f7e3e6f76806f5a795b7794872
++           각각 `number`와 `message`를 가집니다:
+
+% 1 1 0 05f424c7a32c4c0b0b03863d383d30a5
+
+@ 2 4 0 0e01bf457d22e768016d5c9b67691157
++           column  케이스
++           column  코드
++           column  메시지
++           column  비고
+
+% 0 1 0 009fa38d6db444a70bf7d74e0086f2ef
+
+@ 0 1 0 08b9ba8109fe9bd71b332d7f7a46a878
++           row  `MissingParam`  2  _a terminal ';' suggests that a parameter is missing_  `=`가 없는 매개변수에도 해당
+
+% 0 1 0 1844ac90b7af02ae014233929a0a3c7c
+
+@ 0 2 0 05eb71d0b5a7da2c01edc0e1442d4e02
++           row  `InvalidChar(char)`  4  _the character '`char`' is not allowed_  공백, 제어 문자, 또는 `tspecials` 중 하나
++           row  `InvalidSuffix(suffix)`  5  _the suffix '`suffix`' is not recognized_  `Media.Suffix`의 케이스가 아님
+
+% 1 1 0 1db788a82094d08b0b7fbcb608587857
+
+@ 0 29 0 0c69a120839860c90533167949f120f6
++       entry #number   사유의 번호 `1`부터 `5`까지. 오류의 하위 번호임
++       entry #message   문장으로 나타낸 사유
++     entry #value   미디어 타입이 아니었던 텍스트
++     entry #reason   미디어 타입이 아니었던 사유
++   entry #group   최상위 타입: `Media.Group.Application`, `Text`, `Image`, …
++       `type`이 아니라 `group`이라고 부르는 것은 오직 `type`이 Scala 키워드이기 때문입니다.
++   entry #subtype   `Media.Subtype.Standard`, `Vendor`, `Personal` 또는 `X`로 나타낸 하위 타입
++       하위 타입이 네 트리 중 어디에 있는지는 접두사를 읽어서 알아내는 것이 아니라 값의
++       일부입니다: `t"application/vnd.api+json".as[MediaType].subtype`은
++       `Media.Subtype.Vendor(t"api")`입니다.
++   entry #suffixes   순서대로 `Media.Suffix`로 나타낸 구조화된 구문 접미사
++       `image/svg+xml`에는 `List(Media.Suffix.Xml)`이고, 대부분의 미디어 타입에는 `Nil`입니다.
++       접미사는 의미를 지니므로(`svg+xml`은 XML임) 하위 타입의 문자가 아니라 타입이 있는
++       부분입니다.
++   entry #parameters   순서대로 텍스트 쌍으로 나타낸 `key=value` 매개변수
++       `charset`, `boundary`, `version`, …. `#at`은 이름으로 하나를 찾고, 이름 있는 인자를 쓰는
++       `apply`는 매개변수를 더합니다.
++   entry #basic   매개변수를 뺀 미디어 타입을 텍스트로 나타낸 것: `application/json`
++       그룹, 하위 타입, 접미사를 렌더링한 것으로, `charset`이나 `boundary`가 비교에 참여하지
++       않아야 할 때 `Content-Type`을 매칭하는 기준입니다.
++   entry #base   매개변수를 뺀 미디어 타입을 `MediaType`으로 나타낸 것
++       `contentType.base == media"multipart/form-data"`는 요청 핸들러가 `boundary` 매개변수를
++       읽기 전에 하는 비교입니다.
++   entry #at   이름 있는 매개변수의 값. 없으면 `Unset`
++       `mediaType.at(t"charset")`. 그 이름의 매개변수가 여러 개이면 첫 번째 것입니다.
++   entry #applyDynamicNamed   `mediaType(charset = t"UTF-8")`: 매개변수를 더한 미디어 타입
++       매개변수를 이름 있는 인자로 쓸 수 있게 하는 `Dynamic` 적용입니다:
++       `media"text/html"(charset = t"UTF-8")`. 각 인자의 이름은 매개변수의 키이고 그 `Text`
++       값은 매개변수의 값이며, 기존 매개변수 뒤에 덧붙습니다.
+
+@ 0 8 0 0d5105c822a2cb860adbde7767d29ab7
++ entry .media   `media"…"` 보간자: 코드가 컴파일될 때 레지스트리에 비추어 검사하는 미디어 타입 리터럴
++     `media"application/json"`은 코드가 컴파일되는 동안 검사되는 `MediaType`입니다. 그룹은
++     열한 개의 최상위 타입 중 하나여야 하고, 하위 타입에는 금지된 문자가 없어야 하며, 표준
++     트리(`vnd.`, `prs.`, `x-`, `x.`가 아닌 것)의 하위 타입은 IANA 레지스트리에 있어야 합니다.
++     그렇지 않으면 리터럴은 가장 가까운 등록된 타입을 알려 주는 컴파일 오류
++     _application/jsom is not a registered media type; did you mean application/json?_가
++     됩니다. 그다음 접미사와 매개변수는 `as[MediaType]`과 정확히 같은 방식으로 파싱되므로,
++     알 수 없는 접미사나 매달린 `;`도 컴파일 오류가 됩니다.
+
+% 2 1 0 1fdde50c54d10d9f145041b8f673c51d
+
+% 3 1 0 0fa31fc1c688e52f0bb1d2074c7c6a3f
+
+% 0 1 0 19154ff45a41c8fe0058629af4de32c9
+
+% 0 1 0 123d3b4707f3a7b318768754cdd8ce63
+
+% 0 1 0 1c7acd147b75285704378bddcda54627
+
+% 0 1 0 1f1c3e85febb4e470750e64edc02d10b
+
+% 0 1 0 12f585cd74261ae20420e6b1400958de
+
+% 1 1 0 01c95f9b10b0dc4b17ea5858e9c5b391
+
+@ 0 4 0 1b0b029d08618f35164c379a6b2d7e16
++     레지스트리는 빌드 시점에 라이브러리에 컴파일되어 들어간 IANA 공개 목록의 사본이므로,
++     검사에 네트워크가 필요 없습니다. 리터럴을 컴파일 타임에 검사하므로 보간자는
++     `$`-치환을 받지 않습니다. 런타임에만 알 수 있는 미디어 타입은 레지스트리를 참조하지 않는
++     `as[MediaType]`으로 파싱합니다.
+
+@ 0 1 0 1643ab85f0a0aef615f91b51b84b8ff7
++ entry .Media   타입 자신의 미디어 타입, 그리고 미디어 타입의 문법: 그룹, 하위 타입, 접미사
+
+% 1 1 0 11030a5d6d5cc2071b31c9077aab59ba
+
+@ 0 6 0 1a36a61aeca313240fa7f9429182f1cf
++       **타입클래스**로서 `Media`는 타입에 미디어 타입을 줍니다. `is Media`인 값은
++       `#mediaType`을 가지며, 이렇게 HTTP 응답, 제공되는 파일, 첨부 파일이 누군가 그것이
++       무엇인지 다시 말하지 않아도 스스로 레이블을 붙입니다. `Text`는 `text/plain`(`.text`)이고,
++       `Nominable`인 것(파일, 경로, 이름 있는 애셋)은 무엇이든 이름의 확장자로 추측하며
++       (`.nominable`, `Extensions.guess`를 통해), 형식 라이브러리들은 각자의 컴패니언에서 자신의
++       것(`Json is Media`, `Html is Media`, …)을 선언합니다.
+
+% 2 1 0 07e93e9d28a1c7af0ae5db3dbadf1470
+
+% 3 1 0 10cfad739cbb741c1dee4d50fea626d7
+
+% 0 1 0 0869e758209100b9120fcdceae0e9ebc
+
+% 0 1 0 0079e4ce11a799dd1dfec12b075e6e03
+
+% 0 1 0 174e3c3101c0d4bc1c8159d1a44d9896
+
+% 0 1 0 10d93b83352e5903172624f4f16577ca
+
+% 1 1 0 19e5a6366ec0fb9e0c6feb0bd92658e0
+
+@ 0 3 0 1ac9bb86b2f7995318062364861802d9
++       **객체**로서 `Media`는 문법을 담습니다. `MediaType`을 이루는 열거형 `.Group`, `.Subtype`,
++       `.Suffix`, 그리고 `as[MediaType]`, `MediaType.unapply`, `media"…"`를 뒷받침하는 파서
++       `.parse`입니다.
+
+% 1 1 0 0550b489c40e2c7613f0eec9e19538ef
+
+% 1 1 0 104eddbe8c9501a70e66be74a7fd3133
+
+% 1 1 0 09a1f1306408623a02cbce70bd826ccb
+
+% 0 1 0 094c6ce4f95e769d09e6e34f13c18928
+
+@ 0 8 0 0d4d7ebfdaa141f5161c435c3c1905b5
++       암묵적 스코프에 있으므로, 제공하거나 첨부하는 일반 텍스트는 임포트 없이 `text/plain`
++       레이블을 받습니다.
++   entry .nominable   `Nominable`인 것은 무엇이든 이름의 확장자에 따라 `Media`임
++       이름 있는 것(파일, 경로, 애셋)에 `Extensions.guess`를 통해 이름의 마지막 `.` 뒤 텍스트로
++       추측한 미디어 타입을 주는 given입니다: `report.pdf`는 `application/pdf`이고, 확장자를
++       모르거나 확장자가 없는 이름은 `application/octet-stream`입니다.
++   entry .Group   최상위 타입: 정확히 열한 개 중 하나
+
+% 1 1 0 07aad133e7dd42e00e29024355459ad5
+
+% 0 1 0 0891f79be7ae4b5d0c288cebe0778ee4
+
+@ 0 8 0 0d2f79abe162f83613d5952a0c30c477
++         `Example`, `Model`, `Haptics`로, IANA가 등록한 최상위 타입이며 `Haptics`가 가장
++         최근 것입니다(RFC 9695). `#name`은 미디어 타입에 쓰는 소문자 형식이며, 그룹은 그
++         형식으로 표시되고 디버그 표현됩니다(`.showable`, `.inspectable`). 그 밖의 그룹을 가진 텍스트는
++         `MediaType.Error.Reason.InvalidGroup`으로 파싱에 실패합니다.
++     entry .inspectable   그룹을 소문자로 나타낸 디버그 표현: `application`
++     entry .showable   그룹을 미디어 타입에 쓰는 대로 렌더링함: `application`
++     entry #name   미디어 타입에 쓰는 대로의 소문자 그룹
++   entry .Subtype   하위 타입과, 그것이 네 등록 트리 중 어디에 있는지
+
+% 1 1 0 12317a128e6a361f1d4e30b21764ea02
+
+@ 0 9 0 17be3238b960d5090718a274a0619c5c
++         `Standard(value)`는 IANA에 등록된 표준 트리의 하위 타입(`json`, `html`)이고,
++         `Vendor(value)`는 벤더 고유의 `vnd.value`, `Personal(value)`는 개인 고유의
++         `prs.value`, `X(value)`는 예전 실험용 접두사를 쓴 `x-value`입니다(`x.value`도 같은
++         것으로 파싱됨). 트리는 값의 일부이므로 `Media.Subtype.Vendor(_)`에 대한 매칭은 접두사를
++         검사하지 않고 벤더 타입을 찾습니다. `#name`은 접두사와 함께 하위 타입을 렌더링하며,
++         파서는 각 접두사를 차례로 받아들입니다.
++     entry .showable   하위 타입을 쓰이는 그대로 렌더링함: `vnd.api`, `prs.thing`, `x-tar`
++     entry #name   미디어 타입에 쓰는 대로, 트리의 접두사를 붙인 하위 타입
++   entry .Suffix   구조화된 구문 접미사: `+xml`, `+json`, `+zip`, …
+
+% 1 1 0 14eb247ec2af5ba71706e8da1979cf91
+
+@ 0 22 0 093ee60d9973f8c8119514c9bfbb1e71
++         IANA가 등록한 접미사 `Xml`, `Json`, `Ber`, `Cbor`, `Der`, `FastInfoset`, `Wbxml`,
++         `Zip`, `Tlv`, `JsonSeq`, `Sqlite3`, `Jwt`, `Gzip`, `CborSeq`, `Zstd`입니다. 미디어 타입은
++         여러 개를 순서대로 가질 수 있습니다(`application/thing+xml+gzip`). `#name`은 미디어
++         타입에 쓰는 등록된 형식(`json-seq`, `fastinfoset`)이며, 파서는 그 형식을 대소문자
++         구분 없이 다시 읽습니다. 이 목록에 없는 접미사는
++         `MediaType.Error.Reason.InvalidSuffix`로 파싱에 실패합니다.
++     entry .showable   접미사를 미디어 타입에 쓰는 대로 렌더링함: `JsonSeq`가 아니라 `json-seq`
++     entry #name   `+` 뒤에 쓰는 대로의, 등록된 철자의 접미사
++   entry .unsafeParse   `media"…"` 매크로가 이미 검사한 리터럴을 파싱함
++       컴파일 타임에 검증된 텍스트를 런타임에 다시 파싱하는 보간자의 확장을 위한 것이므로,
++       전술 대신 `Unsafe` 토큰을 받습니다. 애플리케이션 코드용이 아닙니다.
++       `as[MediaType]`이나 `MediaType.unapply`를 쓰십시오.
++   entry .parse   텍스트를 미디어 타입으로 파싱함. 잘못된 점에 대해 `MediaType.Error`를 발생시킴
++       `as[MediaType]`, `MediaType.unapply`, `media"…"`를 뒷받침하는 파서입니다. 매개변수는
++       `;`로(공백을 제거하며), 그룹은 `/`로, 접미사는 `+`로 나눕니다. 그룹은 (대소문자 구분
++       없이) `Media.Group`이어야 하고, 각 접미사는 케밥 표기 이름으로 `Media.Suffix`여야 하며,
++       각 매개변수는 `key=value`여야 합니다. `Tactic[MediaType.Error]`가 필요합니다.
++       `MissingParam`이나 `NotOneSlash` 결함은 중단하지 않고 *발생*시키므로, 관대한 전술
++       아래에서는 최선의 추측(그룹은 `text`, 매개변수는 버림)으로 파싱을 계속합니다. 나머지는
++       중단합니다.
++   entry #mediaType   타입이 `is Media`인 값의 미디어 타입
++       모든 `Media` 인스턴스가 제공하는 확장 메서드입니다: `t"hello".mediaType`,
+
+% 0 1 0 1e6ca2e2647cc1ed0f1dd42f56ae9766
+
+@ 0 5 0 1021315cc16045760c309a03d22ab4ea
++ entry .ascribe   `value.ascribe(mediaType)`: 명시적인 미디어 타입과 짝지은 임의의 바이트 소스. `Content`로 제공됨
++     `is Streamable by Data over Credit`인 모든 값(`Data`, 파일, 스트림)에 대한 확장
++     메서드로, 그 바이트를 `Chain[Data]`로 읽어 주어진 미디어 타입과 짝짓습니다. `Media`가
++     근거로 삼을 것이 없는, 고유한 미디어 타입이 없는 바이트를 위한 것입니다. 스코프에
++     `Buffering`이 필요합니다.
+
+% 2 1 0 1b9405ca3fd24f580c5c18203a54aa95
+
+% 3 1 0 1ffbf7b7800f1e5515abd9928924a008
+
+% 0 1 0 1ce543c070756ca7033d2356903af397
+
+% 0 1 0 0873fb5fe3bfa12605c890ab3df743b3
+
+% 0 1 0 0369951fbada24ee14af9fd262b71d5b
+
+% 0 1 0 0b75d3e0abd8cd3e1d477751ba736074
+
+% 0 1 0 1ea4ce02bf1aa96b03e654431edb0a97
+
+% 1 1 0 0b1423fd6eec3ca309e5ee639ad61fa1
+
+@ 0 1 0 0b312aceb4a37562051a3b1a508fe5a0
++ entry .Content   미디어 타입과 함께 있는 바이트
+
+% 1 1 0 091a0c227253e99b15193931b05b8526
+
+@ 0 3 0 0fa0e3a73871ed8117d64ba5e40684bd
++       `Content`는 바이트의 `#stream`과 그것이 무엇을 뜻하는지 말하는 `#media` 타입입니다.
++       `ascribe`가 만들어 내는 것이자, 바이트에 자체 미디어 타입이 없을 때 HTTP 응답이나 첨부
++       파일을 만드는 재료입니다. `#named`는 이름을 더하여 `Asset`을 만듭니다.
+
+% 1 1 0 18fc272a10ab35b50c19fa3d080b4d8b
+
+% 0 1 0 1d377be3a7a086060cf94f08f104993c
+
+@ 0 3 0 104c05a7d5ab2e3502d3c3270c1baea9
++   entry #media   바이트의 미디어 타입
++   entry #stream   청크의 체인으로 나타낸 바이트
++   entry #named   이름을 붙인 콘텐츠. `Asset`으로 제공됨
+
+@ 0 1 0 19980be4ebdf6dfd0a1ac5e5e414f275
++ entry .Asset   미디어 타입을 가진 이름 있는 바이트 스트림: 첨부 파일, 제공되는 파일
+
+% 1 1 0 090806bd880118be100c17dc963e8afe
+
+@ 0 4 0 061c268133308fbe12026b3fb4108a5f
++       `Asset`은 `#name`을 가진 `Content`로, 이메일 첨부 파일이나 멀티파트 업로드의 파일에
++       필요한 세 가지입니다. `Asset(name, value)`는 `is Media`이고 `is Streamable by Data over
++       Credit`인 임의의 값으로 애셋을 만들며, 미디어 타입은 값 자신의 `Media` 인스턴스에서
++       가져옵니다. `Content#named`는 명시적인 콘텐츠로 애셋을 만듭니다.
+
+% 2 1 0 17b0a3825ed8f11d0141a461352e71e5
+
+% 3 1 0 006c11f061fd9b2b1c6ae16e45f40e65
+
+% 4 1 0 0f346c3b79d6616519bb9765c1f1ec12
+
+% 0 1 0 1a5a1f9132ae5ffc09ca48cff9797131
+
+% 0 1 0 18b76cacba3f240c0f5bb620f5c04822
+
+% 1 1 0 15e3d9ff8f81ea441cf9d1b60be3587d
+
+% 0 1 0 086c690055f25ae30634b177870f724d
+
+@ 0 7 0 1c1ef8dc001545eb1e18437424c34dfd
++   entry .apply   이름과, `is Media`이고 바이트로 스트리밍할 수 있는 임의의 값으로 만든 애셋
++       미디어 타입은 값의 `Media` 인스턴스에서, 바이트는 그 `Streamable`에서 가져오며 바이트는
++       통째로 읽어 청크의 체인에 담습니다. 자체 `Media`가 없는 바이트에는 대신
++       `data.ascribe(mediaType).named(name)`을 쓰십시오.
++   entry #name   파일 이름 같은 애셋의 이름
++   entry #media   애셋의 미디어 타입
++   entry #stream   청크의 체인으로 나타낸 애셋의 바이트
+
+@ 0 1 0 03c824654c43073011eebc4196ad46b5
++ entry .Extensions   파일 이름으로 추측하기 위한, 파일 확장자의 미디어 타입
+
+% 1 1 0 0ec08dfe0cb0b1d6173777f286927037
+
+@ 0 3 0 073096cceeb45ae909d3eea2357edf27
++       흔히 쓰는 약 여든 개의 확장자(`png`, `json`, `pdf`, `docx`, `woff2`, …)와 각 확장자가
++       관례적으로 뜻하는 미디어 타입의 표이며, 조회에는 `.guess`를 씁니다. `Media.nominable`이
++       파일에 이름으로 레이블을 붙일 때 쓰는 것이 이것입니다.
+
+% 2 1 0 007b5ac542f712e0104a9d6a4e3fb3c0
+
+% 3 1 0 179a132e9348557f02ead2c623480e6d
+
+% 0 1 0 18abd54c8d00a9661f04367caa9d8cf8
+
+% 0 1 0 03054f8e5a20f848136b0c0897ab2157
+
+% 1 1 0 1021a55944e6cc7f0362dd8e6bc223af
+
+% 1 1 0 1eb9dad2656bec890c072d7ddcc9666d
+
+@ 0 4 0 13d8680807fc2b460991d8b17a35d427
++   entry .guess   확장자에 대한 미디어 타입. 알 수 없는 확장자이면 `application/octet-stream`
++       확장자는 점 없이 소문자로 줍니다: `t".SVG"`가 아니라 `t"svg"`.
++   entry .mediaTypes   확장자에서 미디어 타입으로 가는 표 그 자체
++       표에 항목을 더하거나 나열하려는 프로그램을 위한 `Map[Text, MediaType]`입니다.
+
+@ 0 1 0 1916ad3ece8a07371afddbde26aa9793
++ entry .Multipart   부분들로 파싱한 `multipart/form-data` 본문. 각 부분은 읽는 대로 입력에서 대여됨
+
+% 1 1 0 101527417cd53c4f01acb99bc5a5b8b2
+
+@ 0 6 0 110616b01ceaaebf1bf0755b8d908a64
++       파일 업로드의 형식입니다. 경계 줄로 구분된 부분들의 본문이며, 각 부분은 자체 헤더(필드의
++       이름과 파일 이름을 주는 `Content-Disposition`, 경우에 따라 `Content-Type`)와 본문을
++       가집니다. `Multipart.parse`는 임의의 바이트 소스에서 이것을 점진적으로 읽으므로 큰
++       업로드도 누적되지 않고 스트리밍되며, `#parts`가 지연된 `Chain[Part]`인 `Multipart`를
++       줍니다. `#at`은 필드 이름으로 부분을 찾습니다.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 0d508a90503ccaf613425aad8b4244d9
++         label 본문은 경계 줄로 시작함
+
+% 1 1 0 0b925a6fa9c90be4102b63e53892102c
+
+% 0 1 0 1808f1bc7a8d73be1e8552eecae778a7
+
+% 0 1 0 193e2b393d0b80a41e2fa33788906d28
+
+% 0 1 0 0798179fd46066390d73f0f2d8a2bf3e
+
+% 1 1 0 1f9767d2bb5081bf108daa2ce62a5838
+
+% 1 1 0 0d81887a256b6c680463c153b0c2b834
+
+% 2 1 0 0f3a0eb028cbf99811d6ff6c3d12ae54
+
+@ 0 1 0 00011f3556a3b3a312893f0225e7ba67
++         label 부분은 헤더, 빈 줄, 본문으로 이루어지고 그 뒤에 경계 줄이 옴
+
+% 1 1 0 04fc27cc0607a1241c260ed6457c24ba
+
+% 2 1 0 03e3c5941145fa730288ec88ef67192a
+
+% 3 1 0 004d390f9c7d520f1a79c5ee69e63d38
+
+% 4 1 0 03a36225953d953807d4f690727be626
+
+% 5 1 0 0dd1f10face6be7710b037064f821d86
+
+% 6 1 0 08f34a73dd41c20e1a5169cfeae5199b
+
+% 7 1 0 18e50d0ad38b45290f73e17dc53b7fb1
+
+% 1 1 0 0411ba88be2b7ca908fc10ca447b7f9d
+
+% 2 1 0 0da7d691b510203215aca9788eac9f31
+
+@ 0 1 0 1351f23246b7daf315c83372afe2d864
++         label 두 번째 부분과, 끝에 `--`가 붙은 닫는 경계
+
+% 1 1 0 0c1cb9b031fe6399162144ad49919957
+
+% 2 1 0 0e5b5a39b18213701f40ff0667737363
+
+% 3 1 0 021b78ce4ba6b1f30ab5faa229303257
+
+% 4 1 0 169e011585633c820e392ea1ff6c9d89
+
+% 5 1 0 03f263a14c165dbd16b07b31eb99054f
+
+% 6 1 0 13906cc01ee5502d0201c16bb00d3967
+
+% 7 1 0 0b3ed52031529a3b0c5008b355060f2d
+
+% 1 1 0 0534a362f16fce7e1017e316a83187c8
+
+% 0 1 0 15aa2e8146f90bfd1830b132c9afc592
+
+% 1 1 0 11ba7b156fe32f79011781172681d919
+
+% 0 1 0 07a4de1dcac38cd81b8b5706bce7272f
+
+% 0 1 0 1b3686d590b653e71a61324c20bcb191
+
+% 1 1 0 19b6f4b6213a3d390b5459a6ef525f2d
+
+@ 0 1 0 03ffcc2a5c20c74c1048d69371208699
++         label 파싱하면 부분들에 타입이 생김
+
+% 1 1 0 196e9675eb71dc441cc7683c0d7b5f2d
+
+% 0 1 0 1d2c845b6867685110f4888eaa078a82
+
+% 0 1 0 19e35886cc0f734e1a18af22c6574210
+
+% 0 1 0 01231ed5dc24861f1d62a31f3b934556
+
+% 0 1 0 04d3d3807a6f201c1d6104963e1d4a64
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 8 0 0d4afcd4152271ba0a01a1808813d894
++       부분의 본문은 그 부분이 현재 부분인 동안 입력에서 복사 없이 **대여**됩니다. 다음 부분으로
++       넘어가기 전에 본문을 읽으십시오(`part.read[Data]`, 또는 스트림이 필요하면 `part.body()`).
++       다음 부분을 강제하면 이 부분에 남은 것을 건너뛰고, 그 뒤에는 빈 것으로 읽히기
++       때문입니다. `Chain`은 메모이즈하므로, `parts.size` 뒤에 `parts.head.let(_.read[Data])`를
++       하면 아무것도 읽지 못합니다. 본문은 구분자를 일괄 검색하여 찾으므로, 100 KB의 바이너리
++       본문은 입력이 어떻게 청크로 나뉘든 몇 개의 큰 영역으로 도착하며, 본문은 여러 조각으로
++       나누어 읽을 수 있고 각 `body()`는 이전 읽기가 멈춘 곳에서 이어집니다.
+
+@ 0 3 0 1f56e81c979e59240fcc374340d292f1
++       형식이 잘못된 본문은 `.Error.Reason`과 함께 `Multipart.Error`를 발생시킵니다.
++       scintillate의 `Acceptable.multipart`는 요청의 `Content-Type`에서 경계를 읽고 이것으로 요청
++       본문을 파싱합니다.
+
+% 0 1 0 1644772910d45b1818d5070d44f2ae59
+
+% 1 1 0 1fac569a3d303af406af34df671711e6
+
+@ 0 14 0 03e58311c4eac87e1117727a51adfcb4
++   entry .Disposition   부분을 보여 주는 방식: `Inline`, `Attachment` 또는 `FormData`
++       부분의 `Content-Disposition` 헤더의 토큰입니다. 폼 업로드의 부분은 `FormData`이고,
++       `Inline`과 `Attachment`는 메시지 부분의 처리 방식입니다. 이 밖의 토큰은
++       `Multipart.Error.Reason.BadDisposition`으로 파싱에 실패합니다.
++   entry .parse   임의의 바이트 소스에서 멀티파트 본문을 파싱하며, 각 부분에 도달할 때마다 대여함
++       `Multipart.parse(input)`은 `is Streamable by Data over Credit`인 임의의 값(`Chain[Data]`,
++       요청 본문, 파일)을 받아 첫 줄(`--boundary`)에서 경계를 읽으므로, 경계를 미리 알 필요가
++       없습니다. 두 번째 매개변수 `boundary`는 `Content-Type` 헤더에서 경계를 얻은 호출자를
++       위해 받지만 참조하지는 않습니다. `Tactic[Multipart.Error]`가 필요하며 결과가 그것을
++       보유하고(부분의 본문은 이것을 통해 도중에 끊긴 읽기를 발생시킴), 형식이 잘못된 첫
++       바이트에서 `Multipart.Error`를 발생시킵니다. 경계나 줄 끝이 있어야 할 곳에 없으면
++       `Expected(char)`, `Content-Disposition`을 읽을 수 없으면 `BadDisposition`입니다. 헤더는
++       ASCII로 읽습니다. `Content-Disposition`이 없는 부분은 이름 없는 `FormData`입니다.
+
+% 2 1 0 0adf770630bf152f1e7f689aac6adc0a
+
+% 3 1 0 0bea45737d9bd0210256af8dc0152ef7
+
+% 4 1 0 0826cb8d7cd114f9131a82d86181f019
+
+% 0 1 0 0116a331765d22681fde66f1f935428d
+
+% 0 1 0 150499dc135980c51db745684b6e2d0b
+
+% 1 1 0 1fbe8e2ef54b5e6d15796d4285c61925
+
+@ 0 1 0 06dd0be5a552094619f2b224ed917661
++   entry .Error   멀티파트 본문을 읽을 수 없을 때 발생함
+
+% 1 1 0 0ff2997c0d34cdb515116cb1847ab738
+
+@ 0 5 0 179d794822941be10855f8d1452dbccd
++         오류 `↯/s.81.2`: _multipart data could not be read because `reason`_.
++         `Multipart.parse`가 결함에 도달할 때 `Tactic[Multipart.Error]`를 통해 발생시키며, 부분은
++         지연하여 읽히므로 호출 시점이 아니라 나중 부분을 강제하는 도중일 수 있습니다.
++         `.Reason`의 번호가 오류의 하위 번호(937.1부터 937.6까지)입니다.
++     entry .Reason   멀티파트 본문을 읽을 수 없었던 사유
+
+% 1 1 0 0dbad9a64e1db7180c2a3d8de250b184
+
+% 1 1 0 183d5f11254e8518154a3b6c2f0be0bd
+
+@ 0 5 0 08667e1a12645e6217699f6c95bfaad6
++           column  케이스
++           column  코드
++           column  메시지
++           column  비고
++           row  `Expected(char)`  1  _the character '`char`' was expected_  `--`가 없는 경계, `\r\n`이 없는 헤더 줄이나 경계 줄, `: `가 없는 헤더
+
+% 0 1 0 11fc15d67a1950fd08f9e2bda0ea8647
+
+% 0 1 0 1a895bcc3be76cb81f2431de466fea1b
+
+@ 0 1 0 07e73a4935603b04152d611a9c615926
++           row  `MediaType`  4  _the media type is invalid_  `Content-Type`이 `boundary`를 가진 `multipart/form-data`가 아닌 요청에 대해 scintillate의 `Acceptable.multipart`가 발생시킴
+
+% 0 1 0 0df41820c77b80610df5264f38f02b7e
+
+@ 0 1 0 193b928c2830ecd70383249def0b74aa
++           row  `Truncated`  6  _the body ended before its closing boundary_  도중에 끊긴 요청 본문에 대해 `Acceptable.multipart`가 발생시킴
+
+% 1 1 0 0f21f812b59f04001baf9c7b9c9c95c0
+
+@ 0 11 0 16cd389063e166db077e5e1777917ecf
++       entry #number   사유의 번호 `1`부터 `6`까지. 오류의 하위 번호임
++     entry .communicable   각 사유를 그 메시지로 렌더링함
++     entry #reason   본문을 읽을 수 없었던 사유
++   entry #parts   순서대로 지연된 체인으로 나타낸 부분들
++       각 부분은 체인을 강제할 때 파싱되며, 부분의 다음 부분을 강제하면 그 부분의 본문을
++       건너뛰고 닫습니다. 체인은 메모이즈하므로 여러 번 순회할 수 있지만, 본문은 그 부분이
++       가장 최근에 강제된 부분일 때만 읽을 수 있습니다.
++   entry #at   필드 이름을 가진 부분. 없으면 `Unset`
++       `upload.at(t"avatar")`는 `Content-Disposition`이 그 필드를 가리키는 첫 부분을 찾습니다.
++       찾는 과정에서 그 부분까지의 모든 부분을 강제하므로, 그 앞 부분들의 본문은 닫힙니다.
+
+@ 0 1 0 0b7e57735239ef9f021f85a8c3d9dd55
++   entry .Part   멀티파트 본문의 한 부분: 처리 방식, 헤더, 이름, 파일 이름, 대여된 본문
+
+% 1 1 0 1f0c315d6a1183980347e93b6789c24e
+
+@ 0 6 0 14ab41f53eee19d912a8343d1fa332cb
++         `Part`는 `Multipart.parse`가 본문의 각 구획에 대해 내놓는 것입니다.
++         `Content-Disposition` 헤더에서 얻은 `#disposition`과 `#name` 및 `#filename` 매개변수,
++         이름을 키로 하는 모든 `#headers`, 그리고 입력에서 대여된 `Spring[Data]`인 `#body`로
++         이루어집니다. 부분은 `is Streamable by Data over Credit`(`.streamable`)이므로, 본문은
++         일반적인 동사로 읽습니다. `part.read[Data]`, 스코프에 `Charset`이 있으면
++         `part.read[Text]`, 스트림 자체가 필요하면 `part.body()`입니다.
+
+% 2 1 0 1017a456e792cf360d875ef9bbd0cc1e
+
+% 3 1 0 03178dcf4fd37764111a300e89d5e1b6
+
+% 0 1 0 1549dce1def0d2b3146a423ec9cc1b2e
+
+% 0 1 0 007d86684f8769fe09636d5f556d8a87
+
+% 0 1 0 1a6f5a1f7a5690220c481081ac7cba79
+
+% 0 1 0 093409fa6e38e01213a6d23546a15161
+
+% 0 1 0 1adda9edbe8570ca0d20cbdab56ca48a
+
+% 0 1 0 1db9f39ec60c9d900fad1c8b08e78df4
+
+% 0 1 0 00bd1acbb971814d03327bf04b8b8781
+
+% 0 1 0 14027876fc8d86a51fa2e0c4da157aab
+
+% 0 1 0 085729ca9d4c37d60b067e3712c93f45
+
+% 0 1 0 15a3ca28166db6b804dbc4fb515f82f2
+
+% 0 1 0 1ae135bbca7e864917b01336d757852f
+
+% 0 1 0 04c609138fd8efba1479048ebdd19703
+
+% 0 1 0 04c2fb4da3ba8e6704247fdbf0100f70
+
+% 0 1 0 1f9c78ed3ddfa32a09e88b5da676b83b
+
+% 1 1 0 0a77c55a1395b36900c4a31b725e83a0
+
+@ 0 4 0 09b6c5e57ec203aa1c946bd24ea30294
++         본문은 복사 없이 제공됩니다. 다음 부분을 강제할 때까지 읽을 수 있으며, 다음 부분을
++         강제하면 본문에 남은 것을 건너뛰고 그 뒤에는 빈 것으로 읽힙니다. 각 `body()`는 이전
++         읽기가 멈춘 곳에서 이어지므로 본문을 두 조각으로 취할 수는 있지만, 두 번 읽을 수는
++         없습니다. 본문이 나중에 필요한 부분은 먼저 `Data`로 읽어 두어야 합니다.
+
+% 0 1 0 19b5ab3c13f6fc2d1d1e8d2adb38695e
+
+@ 0 14 0 0ca2c8ed92d572fd08506e0c5df83995
++     entry .streamable   `Part is Streamable by Data over Credit`: `read[Data]`와 그 밖의 스트림 동사를 위한 부분의 본문
++         암묵적 스코프에 있습니다. 닫는 경계 전에 입력이 끝나는 본문을 위해
++         `Tactic[Truncation.Error]`가 필요하며, 인스턴스가 그것을 보유합니다.
++     entry #disposition   `Inline`, `Attachment` 또는 `FormData`. 부분에 `Content-Disposition`이 없었으면 `Unset`
++     entry #headers   부분의 모든 헤더. 쓰인 그대로의 이름을 키로 함
++         헤더 이름은 본문에 나타난 그대로 정확히 일치시킵니다. `content-type`이 아니라
++         `Content-Type`입니다.
++     entry #name   `Content-Disposition` 헤더의 필드 이름. 없으면 `Unset`
++     entry #filename   `Content-Disposition` 헤더의 파일 이름. 없으면 `Unset`
++         폼의 파일 필드에는 있고, 텍스트 필드에는 없습니다.
++     entry #body   입력에서 대여된 부분의 바이트: `body()`가 스트림임
++         `Spring[Data]`입니다. `body()`는 이전 읽기가 멈춘 곳부터의 `Stream[Data] over Credit`을
++         주며, `Tactic[Truncation.Error]`가 필요합니다. 다음 부분이 강제되고 나면 빈 것으로
++         읽힙니다.
+
+@ 0 1 0 1dc9c026048598e502831533550ba27b
++ entry .Construable   미디어 타입을 읽어 들이고 써 내는 Scala 타입. HTTP 클라이언트용
+
+% 1 1 0 186fbc1b766c0e161890574544ddb48e
+
+@ 0 9 0 17749643447ceaf21fead70b6c928ee1
++       `("image/png" is Construable to (Raster in Png))`는 `image/png` 본문을 `Raster in Png`로
++       읽어 들이고 그것에서 써 낸다는 뜻입니다. `Self`는 매개변수를 뺀 미디어 타입을 싱글턴
++       문자열 타입으로 나타낸 것이므로, 명세(예를 들어 OpenAPI 문서)에서 미디어 타입을 알게 된
++       클라이언트는 코드가 컴파일될 때 그 타입의 응답을 무엇으로 해석할지 물을 수 있습니다.
++       트레이트 자체는 연산을 갖지 않습니다. 결과 타입 자신의 `Aggregable`이 본문을 읽고
++       `Postable`이 본문을 씁니다. `Construable()`은 두 타입을 인자로 하여 인스턴스를 만듭니다.
++       그 `Result`, 즉 그 미디어 타입의 본문을 읽어 들이고 써 내는 Scala 타입은
++       `prepositional.Resultant`에서 상속합니다.
+
+@ 0 7 0 1d6450523c7870e706f8b5b312fb9da7
++       각 대응은 `construables` 선택 패키지의 given이며 이름으로 임포트하므로, 의도적인 선택 없이
++       해석되는 것은 없습니다. 이 라이브러리는 `plainTextConstruable`과
++       `octetStreamConstruable`을 선언하고, 각 형식 라이브러리는 자신의 것을 선언합니다.
++       jacinta의 HTTP 모듈에는 `jsonConstruable`, xylophone에는 `xmlConstruable`과
++       `textXmlConstruable`, hallucination에는 `pngConstruable` 등이 있으며, 모두 우산 패키지의
++       `construables` 패키지로 병합됩니다. 알맞은 것이 스코프에 없으면, 응답을 `Content-Type`에
++       따라 읽는 클라이언트는 원시 본문으로 대체합니다.
+
+% 2 1 0 0b85f968427f21770d03995343194262
+
+% 3 1 0 0eb8249bd8734cd9159f66eda3d8dc91
+
+% 0 1 0 1a8ae180d330639b0d69b7587e00b58b
+
+% 0 1 0 0154c4ee596e6ac8093fb450d1ad5840
+
+% 1 1 0 0c4a02b566c9ebef02df7c72ad28cc7f
+
+% 0 1 0 14db365ec07defc208ea083764937212
+
+% 1 1 0 1f129a61c605659f042b32d890d808e9
+
+@ 0 1 0 168b412107a89f6c194981bfd50cac77
++   entry .Bound   미디어 타입과 결과를 타입 인자로 고정한 `Construable`
+
+% 1 1 0 19f8b595dd8a3f191476523a58de6c52
+
+@ 0 6 0 162645e1f05947930a64568266e16537
++         `Construable.Bound[media, result]`는 `Construable()`이 인스턴스화하는 클래스로,
++         `Self`가 `media`이고 `Result`가 `result`인 `Construable`입니다.
++     entry #Self   싱글턴 문자열로 나타낸 미디어 타입
++     entry #Result   미디어 타입이 해석되는 Scala 타입
++   entry .apply   `Construable[media, result]()`: 미디어 타입 리터럴에서 타입으로의 대응
++       given의 타입으로 `is … to …` 구문을 써서 작성하면 타입 인자가 추론됩니다.
+
+% 0 1 0 0b6ecc3f4e39e0e208b2946c73d835f0
+
+@ 0 1 0 1a7f7d18b4716eab1d1822347632b006
++   entry #Self   매개변수 없는 미디어 타입, 싱글턴 문자열 타입으로
+
+@ 0 1 0 0a62746d23937f840ee044f8e43775e8
++ entry .construables   미디어 타입에서 Scala 타입으로의 대응, 각각 이름으로 임포트하는 given
+
+% 1 1 0 0a993ef82afe78730c01b41972aa8012
+
+@ 0 4 0 0b414dced7b3c0a915264668a1513250
++       어떤 미디어 타입의 본문이 어떤 타입으로 해석되는지는 스코프에 있는 `Construable`
++       given이 정하며, `import soundness.*`는 이들 중 어느 것도 가져오지 않습니다. 각각은
++       이름으로 임포트합니다. 이 패키지는 형식 라이브러리가 필요 없는 두 대응을 담고 있으며,
++       우산 패키지의 `construables` 패키지는 이들을 모든 형식 라이브러리의 대응과 병합합니다.
+
+% 2 1 0 041f6e34f533f38614356abcb0412e1f
+
+% 3 1 0 061367d99b9ed3fe04189068ede208d6
+
+% 0 1 0 142b1a6763432687163e7af464eedc5c
+
+% 1 1 0 08f5bc81ab4757090ee09e272974a829
+
+@ 0 3 0 124298333698f1fc009e6482e61bf95f
++   entry .plainTextConstruable   `text/plain`은 `Text`로 해석됨
++       본문을 텍스트로 읽으려면 스코프에 `Charset`이, 쓰려면 `Codepage`가 필요합니다.
++   entry .octetStreamConstruable   `application/octet-stream`은 `Data`로 해석됨
+
+@ 0 1 0 0511845060c7585e1c981b7e6a33cfd9
++ entry .internal   `media"…"` 뒤의 매크로와 그 레지스트리 검사
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 10 0 1441c5176d05279214e9eb861c3a3a03
++       직접 사용하지 않습니다. 이 객체는 매크로에 안정적인 거처를 주기 위해 존재하며, 확장
++       시점에 실행될 수 있도록 자기 완결적으로 유지됩니다.
++   entry .validateLiteral   미디어 타입 리터럴의 그룹, 하위 타입 문자, 등록 여부를 검사하여 메시지 또는 `Unset`을 돌려줌
++       컴파일 타임 검사입니다. 그룹은 열한 개 중 하나여야 하고, 하위 타입의 세그먼트에는 금지된
++       문자가 없어야 하며, 표준 트리의 하위 타입은 레지스트리에 있어야 합니다. 그렇지 않으면
++       레벤슈타인 거리로 가장 가까운 등록된 타입을 알려 주는 메시지를 돌려줍니다. 접미사와
++       매개변수는 파서에 맡깁니다.
++   entry .mediaInterpolator   매크로: 하나뿐인 리터럴 부분을 검증하고, 파싱한 미디어 타입을 스플라이스함
++       치환이 있는 리터럴, `validateLiteral` 메시지, 또는 파서에서 온 `MediaType.Error`에 대해
++       중단합니다.

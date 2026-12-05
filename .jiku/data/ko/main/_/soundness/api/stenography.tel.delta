@@ -1,0 +1,123 @@
+jiku 2 language
+
+@ 0 32 0 1bd4735f6f0a7ab417f89e4a09925cdf
++       - `Simple(designator)`: 이름 있는 타입이며 `designator.text`로 씁니다.
++         `Value(designator)`: 안정된 경로의 싱글턴 타입이며 `.type`을 붙여 씁니다.
++       - `Symbolic(text)`와 `Primitive(text)`: 그대로 쓰는 텍스트. 타입 매개변수, 캡처 루트,
++         `?`, `42L`이나 `"hello"` 같은 상수 타입입니다.
++       - `Application(left, elements, infix)`: 적용된 타입 `List[Int]`. `infix`가 설정되어
++         있고(타입 생성자가 `infix`로 선언됨) 그 이름에 한정 없이 닿을 수 있으면 대신
++         `A op B`로 씁니다.
++       - `Infix(left, middle, right)`: 이항 연산자 타입. `|`, `&`, `is`, `<:`, `>:`, 타입
++         매개변수와 본문 사이의 `=>`와 `=>>`, 그리고 모든 중위 별칭입니다.
++       - `Prefix(middle, right)`와 `Suffix(left, suffix)`: `into T`, 이름 전달 타입 `=> T`와
++         `-> T`, `case P => R`, 반복 `T *`, 유연한 `T?`, 도달 케이퍼빌리티 `c*`, 읽기 전용
++         `c.rd`입니다.
++       - `Projection(base, text)`: 타입 프로젝션 `A#B`. 세분화되었거나 중위인 기반은 괄호로
++         감쌉니다. `Selection(left, right)`: 경로 선택 `a.B`입니다.
++       - `Structural(syntax, types, terms)`: 세분화 `Play { type A = X; def f: Y }`. 별칭
++         멤버는 대신 중위 별칭으로 쓸 수 있습니다. `Play { type Form = Json }`을
++         `Play in Json`으로 씁니다. 타입의 범위만 정하는 멤버 `type A <: X`는
++         `Declaration`으로 남으며 별칭으로 쓰이지 않습니다.
++       - `Named(isUsing, name, syntax)`: 이름 있는 매개변수나 이름 있는 튜플 요소 `x: Int`,
++         또는 `using x: Int`입니다.
++       - `Sequence(style, syntaxes)`: `(`, `[`, `{` 괄호 안의 쉼표로 구분된 목록. 튜플, 타입
++         매개변수, 캡처 집합입니다.
++       - `Declaration(method, syntaxes, result)`: `Syntax.signature`가 만드는 멤버의
++         시그니처 `(x: Int): String`입니다.
++       - `Compound(syntaxes)`: 여러 트리를 차례로 이어 쓴 것입니다.
++       - `Match(scrutinee, cases)`: 매치 타입이며 한 줄에
++         `T match { case A => B; case C => D }`로 씁니다.
++       - `Capturing(base, refs)`: 캡처 집합이 있는 타입. `T^{a, b}`, `refs`가 비어 있으면
++         `T^{}`, 전체 집합인 `Unset`이면 `T^`입니다.
++       - `Function(parameters, contextual, impure, refs, result)`: 함수 타입. 화살표에 컨텍스트
++         함수인지(`?=>`), 순수하지 않은지(`->` 대신 `=>`), 그리고 캡처 집합(`->{a}`)이
++         기록됩니다.
+
+@ 0 12 0 1b055fc187d2896e096a422ad5d456be
++       결과는 코드가 컴파일되는 동안 계산되는 리터럴 `Text`입니다. 하나의 컴파일 실행
++       안에서는 이미 렌더링한 타입의 트리와 탐색한 스코프의 요약이 캐시되므로, 큰 스코프에
++       맞춰 많은 타입을 렌더링하는 비용은 한 번만 듭니다.
++   entry .apply   `Syntax(repr)`: 매크로 안에서 컴파일러 타입을 `Syntax` 트리로 변환한 것
++       스코프에 `Quotes`와 `Bindings`가 있는 상태에서(기본값은 새 `Bindings()`)
++       `quotes.reflect.TypeRepr`를 받아 그 트리를 반환합니다. 트리는 타입에만 의존하며
++       어디에 쓰일지에는 의존하지 않습니다. `#text` 전까지는 어떤 이름도 줄이지 않고, 어떤
++       중위 별칭도 치환하지 않으며, 어떤 화살표도 고르지 않습니다. 결과는 타입을 키로
++       `Bindings`에 캐시되므로, 같은 `Bindings`로 두 번 변환한 트리는 한 번만 만들어집니다.
++       메서드가 인식하지 못하는 모양의 타입은 그 타입 심볼의 참조로 다시 시도하고, 그래도
++       안 되면 `Primitive("<unknown>")`가 되므로 변환은 절대 실패하지 않습니다.
+
+@ 0 53 0 14fb1cb9c0c60a6f12f97711788837e4
++       의존 메서드의 불안정한 인자에 대해 컴파일러가 쓰는 `?1`, 즉 스콜렘은 그것이
++       나타내는 타입으로 씁니다. 스콜렘에서 선택한 타입 멤버는, 그 타입이 멤버를
++       별칭으로 정의하면 멤버의 별칭으로, 범위만 정하면 그 타입에 대한 프로젝션으로
++       씁니다.
++   entry .term   매크로 안에서 텀 참조의 `Designator`
++       `quotes.reflect.TermRef`를 `Syntax(…)`로 변환하고, 그 결과인 `Value`의 지정자를
++       반환합니다. 예를 들어 임포트에 이름이 나오는 패키지나 객체의 지정자입니다. 참조가
++       `Value`로 변환되지 않으면 패닉합니다.
++   entry .signature   멤버의 시그니처를 쓰기 위해, 멤버의 선언된 타입을 `Syntax.Declaration`으로 나타낸 것
++       스코프에 `Quotes`와 `Bindings`가 있는 상태에서 멤버의 이름과 그 정보를
++       `TypeRepr`로 받습니다. 메서드 타입은 매개변수 목록과 결과 `(x: Int): String`이 되고,
++       매개변수가 없거나 이름 전달인 멤버는 결과 `: Int`만, 범위가 있는 타입 멤버는 그
++       범위 `? <: Int`가, 타입 람다는 타입 매개변수와 본문이 됩니다. 결과의 `method`
++       플래그는 텀 멤버(`def`)인지 타입 멤버(`type`)인지를 나타냅니다.
++   entry .clause   소스 텍스트로 쓴 매개변수 절: `(x: Int, y: Text)`, `(using Play)` 또는 `[T <: U: Bound]`
++       `quotes.reflect.ParamClause` 하나를 렌더링합니다. 텀 절에서는 각 매개변수를 이름과
++       타입으로 쓰고, 그렇게 선언되었다면 `inline`을 붙이며, `showUsing`이 설정되어
++       있으면 컨텍스트 매개변수 앞에 `using`을 씁니다. 이름 없는 컨텍스트 매개변수는
++       타입만 쓰고, 그런 매개변수가 하나뿐이면 괄호 없이 씁니다. 컨텍스트 바운드를
++       디슈가링한 결과인 `evidence$…`라는 이름의 매개변수는 생략합니다. 그것들은 대신 타입
++       매개변수의 바운드로 쓰이기 때문입니다. 타입 절에서는 각 매개변수를 그 범위와,
++       `.contextBounds`가 만드는 맵 `context`에서 그 이름에 대해 주어진 컨텍스트 바운드와
++       함께 씁니다.
++   entry .contextBounds   `evidence$` 매개변수에서 복원한 메서드의 컨텍스트 바운드
++       메서드의 매개변수 절들을 받아, 각 타입 매개변수의 이름에서 그것이 선언된 바운드로의
++       맵을 반환합니다. `T is Showable`이나 `Showable[T]`는 `T`에 대한 바운드
++       `Showable`이 되고, 한 매개변수에 대한 여러 바운드는 `{A, B}` 시퀀스가 됩니다.
++       `.clause`가 `evidence$1` 매개변수 대신 `[T: Showable]`을 쓰는 데 필요한 것이
++       이것입니다.
++   entry .typeBounds   범위가 있는 타입 `T <: U`, `T >: L` 또는 둘 다. 자명한 범위는 생략함
++       범위가 있는 이름의 `Syntax`와 그 하한 및 상한을 받습니다. 하한 `Nothing`과 상한
++       `Any`는 생략하고, 두 범위가 같으면 그것이 고정하는 타입으로 씁니다. 컴파일러가
++       범위 `>: CapSet <: CapSet^`로 인코딩하는 캡처 집합 매개변수는 선언된 그대로
++       `cap^`로, 자명하지 않은 범위만 붙여 씁니다: `cap^ >: {alpha}`.
++   entry .symbolic   이름을 `Syntax.Symbolic`으로 나타낸 것. 컴파일러가 합성한 이름의 `_$` 접두사는 뺌
++       컴파일러에서 읽은 타입 매개변수나 그 밖의 맨 이름을 위한 것으로, `_$1` 같은 합성된
++       형태가 그대로 사용자에게 전달되어서는 안 됩니다.
++   entry .Space   공백 하나를 나타내는 `Syntax.Symbolic`. 토큰 시퀀스를 조립할 때 씀
++   entry .Colon   이름과 그 타입 사이에 오는 `: `를 나타내는 `Syntax.Symbolic`
++   entry .Comma   목록의 요소들 사이에 오는 `, `를 나타내는 `Syntax.Symbolic`
++   entry .Open   매개변수 목록이나 튜플을 여는 `(`를 나타내는 `Syntax.Symbolic`
++   entry .Close   매개변수 목록이나 튜플을 닫는 `)`를 나타내는 `Syntax.Symbolic`
++   entry .OpenType   타입 매개변수나 인자 목록을 여는 `[`를 나타내는 `Syntax.Symbolic`
++   entry .CloseType   타입 매개변수나 인자 목록을 닫는 `]`를 나타내는 `Syntax.Symbolic`
++   entry .Plus   공변성 표시인 `+`를 나타내는 `Syntax.Symbolic`
++   entry .Minus   반공변성 표시인 `-`를 나타내는 `Syntax.Symbolic`
++   entry #text   `Imports`가 지시하는 대로 한정하고 줄여서 소스 텍스트로 쓴 트리
++       스코프에 `Imports`가 필요합니다. 각 `Designator`는 `Designator#text`가 쓰는
++       대로, 즉 자신이나 소유자가 임포트되어 있으면 한정 없이 씁니다. 중위 타입 생성자는
++       그 이름에 한정 없이 닿을 수 있으면 `A op B`로 씁니다. `Imports#aliases`의 중위
++       별칭이 세분화하는 세분화 멤버는 그 별칭으로 씁니다. 캡처 집합이 없는 함수 타입은
++       `Imports#pureFuns`가 설정되어 있으면 `->`로, 아니면 `=>`로 쓰며, 순수한 이름 전달
++       타입도 마찬가지입니다.
+
+@ 0 6 0 0ccf4916aea2eb6a0890e5dab1966308
++       괄호는 `#precedence`에 따라 우선순위상 필요한 곳에만 추가합니다. `|`가 가장 느슨하게
++       결합하고, 다음이 `&`, 그다음이 화살표입니다. 함수 타입은 오른쪽으로 결합하므로,
++       화살표 왼쪽의 함수 타입은 괄호로 감싸고 오른쪽의 함수 타입은 감싸지 않습니다.
++       `is`와 `by` 같은 알파벳 중위 연산자는 가장 낮은 점수를 받으므로, 그런 타입을
++       매개변수로 받는 함수 타입은 Scala에서는 엄밀히 필요 없는 괄호를 붙여
++       `(Addable by Int) => String`으로 씁니다.
+
+@ 0 10 0 13b6286e03b09b7d05c42df6bbaa8cd1
++   entry #qualified   완전히 한정해서 쓴 트리: `Imports.empty`에 대한 `#text`
++       모든 이름을 전체 경로로 쓰고, 중위 별칭은 쓰지 않으며, 순수 함수를 가정하므로
++       `->`와 `=>`가 구별됩니다. 읽는 쪽의 임포트를 알 수 없는 로그, 캐시 키, 비교를 위한
++       형태입니다.
++   entry #precedence   노드가 결합하는 강도. 0(가장 느슨함)부터 10까지이며, `#text`가 괄호를 넣을 위치를 결정함
++       이름 있는 타입, 적용, 시퀀스 및 그 밖의 원자는 10입니다. 프로젝션이나 캡처하는
++       타입은 9입니다. 중위 연산자 타입은 Scala 연산자처럼 연산자의 첫 문자로 점수를
++       매깁니다(`|` 1, `^` 2, `&` 3, `=`와 `!` 4, `<`와 `>` 5, `:` 6, `+`와 `-` 7,
++       `*`, `/`, `%` 8, 문자 0). 함수 타입은 4이고, 세분화, 접두, 접미, 이름 있는 노드는
++       0이므로 다른 것에 둘러싸이는 곳이면 어디서나 괄호로 감쌉니다.

@@ -1,0 +1,44 @@
+jiku 2 language
+
+@ 0 1 0 050b1a691d04c7d9097d9a178681af00
++ # 컴파일러는 얼마나 깊이 읽는가
+
+@ 0 3 0 159e18640df93e890a7d1e66ca883022
++ 소스를 하이라이트하는 호출은 컴파일러가 소스를 토큰화만 하든 타입 검사까지 하든 똑같습니다.
++ 그 깊이는 given입니다. 컴파일러와 클래스패스가 스코프에 있으면, 임포트 하나로 색칠된
++ 식별자가 자기 타입을 아는 식별자로 바뀝니다.
+
+% 0 1 0 12705ff5e291290d17fbc8389d59ef4a
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+@ 0 1 0 1fb75bdb104f13a314aa5e2138cacbda
++ alternative 토큰화만
+
+% 1 1 0 07b164a2cba528070df14a4d50c4d2e7
+
+% 1 1 0 0b25fa7d67f99f481edac82290aeb870
+
+@ 0 2 0 1cb632f051b93ce3004b96e997a03413
++ alternative 타입 검사까지
++   highlight highlighting.typecheckedScala  이 스코프에서는 프런트엔드 전체를 사용
+
+% 1 1 0 05e4e978664896441838267116c8e0f8
+
+% 0 1 0 15c489dcb535c0621c72590855d006c4
+
+% 0 1 0 18b945dcac0938111e3a0a8a110c712c
+
+% 0 1 0 0e1b2e36dcacd6581905b64a2faeffbf
+
+% 1 1 0 0ffb879b1ea698de0324b22d6c0320cd
+
+% 0 1 0 18eafb32caed3dd50f976e787bd035ca
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 4 0 0ab9991a87de20ee0d50e4b98578218a
++ 두 번째 형태는 컴파일러를 시작하므로, 이 예제는 컴파일만 하고 실행하지는 않습니다.
++ [하이라이트에 관하여](../../soundness/modules/syntax-highlighting.md#on-highlighting)에서
++ 깊이의 종류를, [선언적 컨텍스트](../../philosophy/declarative-context.md)에서 이 선택이 왜
++ 임포트인지 설명합니다.

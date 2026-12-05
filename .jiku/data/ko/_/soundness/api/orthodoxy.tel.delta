@@ -1,0 +1,751 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 0f341a9bd3354ffd1b0f3348ad413da4
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 159d263d8c66bf6f1869ca8a75e07baf
++ info   클라이언트와 웹 애플리케이션을 위한 OAuth 2: 그랜트, PKCE, 스코프가 있는 토큰, 타입이 있는 자격 증명
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 5 0 1e9abd6c485158681c8b18f0f2751352
++     _Orthodoxy_는 [OAuth 2](https://www.rfc-editor.org/rfc/rfc6749)를 구현합니다. OAuth 2는
++     클라이언트가 사용자를 대신하여 또는 스스로 API의 인가 서버에서 액세스 토큰을 얻고, 요청마다
++     그것을 제시하는 프로토콜입니다. 토큰은 문자열 이상의 것입니다. 특정 스코프를 부여하고,
++     만료되며, 리프레시 토큰과 함께 올 수도 있습니다. 그래서 토큰은 이 네 가지를 모두 담는
++     `Authorization`이며, `OAuth.Scope`를 이것에 대해 검사할 수 있습니다.
+
+@ 0 3 0 04cac4dbdaa826840dc6d413edb11df8
++     `Issuer`는 한 클라이언트가 보는 인가 서버이며, 각 그랜트는 그것의 메서드로, 스코프에 있는
++     `Http.Client`를 통해 토큰 엔드포인트에 요청을 보내고 거부되면 `OAuth.Error`를
++     발생시킵니다.
+
+% 0 1 0 15d6d2800841da9e1c6e709ce05d6a7d
+
+% 0 1 0 1a8ec18672c39e03185024ae675e9c25
+
+% 0 1 0 0472326144a49ce71767be845f62f575
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 0 1 0 11638efeb008c55609d015e26792ca37
+
+% 0 1 0 1e13bb2d27b6fcca0581e75784422724
+
+% 0 1 0 03f91ab3dc19c4f9112c539014548423
+
+% 0 1 0 0871ad9d0e1772ba11d6e0ba11b57642
+
+% 0 1 0 0bdefbcde9e8855e1ea76e16ffbebcd5
+
+% 0 1 0 10800c8a03746d031aa51140db2ad181
+
+% 0 1 0 12aeba0afd478f030f21f265eed7d47a
+
+% 0 1 0 1a33ee6b4a3bba2500aa229743c7c755
+
+@ 0 4 0 103706d9f8524e39147d6aca14fe6fc0
++     인가 코드 흐름에서는 `Issuer#authorizationUrl`이 사용자를 보낼 URL을 `Pkce` 챌린지와 함께
++     만들고, `Issuer#exchangeCode`가 사용자가 가지고 돌아온 코드를 교환합니다. `Credential`은
++     API의 명세가 부르는 이름 그대로 보안 체계를 지정하며, apoplexy의 OpenAPI 클라이언트는 이를
++     통해 각 연산에 필요한 키나 토큰을 찾습니다.
+
+@ 0 1 0 077df09bc24708d50aa8247034b55636
++     라이브러리에는 소스 세트가 둘 있습니다.
+
+@ 0 5 0 1309e260f57abbc602e83dc3a57d72b7
++     - `orthodoxy.core`: `Issuer`, `Authorization`, `Pkce`, `OAuth.Scope`, `Credential`,
++       `OAuth.Error`. 클라이언트에 필요한 모든 것입니다.
++     - `orthodoxy.server`: scintillate 미들웨어로서의 인가 코드 흐름, `Issuer`에 대한 확장
++       `oauth`와 `require`, 그리고 각 세션의 상태를 담는 `Authorizations`.
+
+@ 0 5 0 12694e0d1962c5bb17d6d2fede08a744
++     모든 것이 `soundness` 우산 패키지로 익스포트됩니다. 자체 선택 패키지는 없지만, 그랜트에는
++     다른 곳의 일반적인 컨텍스트 값들이 필요합니다. `Online` 토큰(`internetAccess.online`),
++     HTTP 백엔드(`httpBackends.javaNetHttp`), `Http.Event is Loggable`
++     (`logging.silentLogging`), 그리고 `Tactic[OAuth.Error]`이며, 각각 이름으로 임포트합니다.
+
+% 0 1 0 0077c066b1c1f20c0d8fe83fc9e3b8a0
+
+% 0 1 0 16c96f44d5e39b88157b2889ee00045e
+
+% 0 1 0 1e773f4e90abebd91fb59c6a66218f1b
+
+% 0 1 0 15f37451f3d425b50613d71eb692a7e9
+
+@ 0 1 0 09f768d499554f1300a170ae5feaf169
++ entry .Issuer   한 클라이언트가 보는 OAuth 2 인가 서버: 그 엔드포인트들과 클라이언트의 신원
+
+% 1 1 0 05a426e3a74154b418de7e9830c5e256
+
+@ 0 6 0 1125924a8f162ab10f80e6379439e11e
++       `Issuer`는 토큰 엔드포인트 `#exchange`, 클라이언트의 신원 `#client`와 비밀이 있다면 그
++       `#secret`, 그리고 인가 코드 흐름을 위한 인가 엔드포인트 `#init`과 클라이언트에 등록된
++       `#redirect` URI를 담습니다. 그 그랜트 메서드들은 RFC 6749의 클라이언트 쪽입니다. 각각
++       클라이언트의 신원과 비밀을 폼 매개변수로 하여(RFC 6749 §2.3.1의
++       `client_secret_post`) 토큰 엔드포인트에 요청을 보내고, 서버가 반환하는
++       `Authorization`을 읽습니다.
+
+% 2 1 0 0a905ad2f631ca1816db56ae2fe27b7c
+
+% 3 1 0 0c10dc5617a52f28019637ff43098c36
+
+% 4 1 0 0082881bf743dc951cf24297bb319ba2
+
+% 5 1 0 128713e936a069d0008475177e2c74ba
+
+% 6 1 0 05e84ecb497163c003cad01c6fc7fbbb
+
+% 7 1 0 0cbfa41971bba9f70400e73de9befca9
+
+% 8 1 0 161e02256711f45b12dff88464714010
+
+% 9 1 0 1875c5200c42ef381451396f8df73e67
+
+% 11 1 0 1c5c8dec24b766ed0674cbba95c605d0
+
+% 0 1 0 16a9fdd43c1eeb8b1bc628f4a5a1d43f
+
+% 0 1 0 19ed29898a72e65c1e986d935574e36f
+
+% 1 1 0 13898aff2ec017f41d90daad38f5b6b7
+
+@ 0 7 0 178c1a14cca5a2eb1bd14827995854a6
++       모든 그랜트에는 `Online` 토큰, `Http.Event is Loggable`, `http`나 `https` 출처를 위한
++       `Http.Client`(`httpBackends.javaNetHttp` 같은 HTTP 백엔드), 그리고
++       `Tactic[OAuth.Error]`가 필요합니다. 토큰 엔드포인트의 `400`이나 `401`은
++       `OAuth.Error.Reason.Unauthorized`, 연결 실패는 `Connection`, 파싱되지 않는 응답은
++       `InvalidJsonResponse`, 그 밖의 상태는 `UnexpectedHttpStatus`입니다. `#init`이나
++       `#redirect`가 필요한 메서드는 발급자가 그것 없이 만들어졌을 때 `Misconfigured`를
++       발생시킵니다.
+
+% 1 1 0 085e7563297c3df419881b3c2794e7a0
+
+% 0 1 0 0070154e6e04aabf19282e0435f7dbb6
+
+% 0 1 0 027437baa00a0d3b07449762ee7efd35
+
+@ 0 1 0 1e564fe434f3ba0808ffe1e7bd6687e2
++   entry .Context   요청 핸들러 안에서, 그것이 한 발급자의 `oauth` 미들웨어 안에서 실행된다는 증거
+
+% 1 1 0 0c858216c5d208ed1aacb37244ce13db
+
+@ 0 14 0 0d1d4a33718941340298a7fd6d3afe79
++         `Issuer.Context of issuer.type`은 `Issuer#oauth`가 자신이 감싸는 핸들러에 제공하고
++         `Issuer#require`가 요구하므로, `require`가 사용자를 보내는 리다이렉트는 사용자가
++         돌아왔을 때 같은 발급자의 `oauth`가 처리할 리다이렉트입니다. 이것은 자신의 `Topic`
++         타입 외에는 아무것도 담지 않습니다.
++     entry .apply   발급자의 싱글턴 타입에 대한 컨텍스트를 `Issuer.Context[issuer.type]()`로 만듦
++   entry #exchange   모든 그랜트가 요청을 보내는 토큰 엔드포인트
++   entry #client   `client_id`로 보내는 클라이언트의 식별자
++   entry #secret   `client_secret`으로 보내는 클라이언트의 비밀, 또는 공개 클라이언트의 경우 `Unset`
++   entry #init   사용자를 보내는 인가 엔드포인트, 또는 인가 코드 흐름을 쓰지 않으면 `Unset`
++   entry #redirect   클라이언트에 등록된 리다이렉트 URI, 또는 인가 코드 흐름을 쓰지 않으면 `Unset`
++   entry #grant   임의의 그랜트 매개변수로 토큰 요청을 보내고 `Authorization`을 읽음
++       모든 그랜트에 공통된 단계입니다. 주어진 매개변수의 `Query`를 `client_id`, 그리고 있다면
++       `client_secret`과 함께 `#exchange`에 보냅니다. 이 클래스에 메서드가 없는 그랜트 타입은
++       그 매개변수들을 여기에 넘깁니다.
+
+% 2 1 0 081da998a395ad8910a70e3144966212
+
+% 3 1 0 142f45e7fd995d32196a18763b6cec07
+
+% 4 1 0 16bf9b048e1539951d7bcf0a03989b9f
+
+% 5 1 0 0f568e3c99b591af11b0156e8d51b48e
+
+% 6 1 0 0586adb3d3f8d7891334586b47d940a0
+
+% 7 1 0 1b8b07a8885ee84214d169ceb52de293
+
+% 8 1 0 1fbbdbaa5adb12d107eafc8f0ab7887a
+
+% 9 1 0 0eb3efbabc89d7561623836e244a175d
+
+% 11 1 0 111f61080cfdb416191bca3af60eb060
+
+% 0 1 0 16d4e36550e0e4a0163ca5618cdb4600
+
+% 1 1 0 16e632973c12d76304dbe41e8d17a1f9
+
+@ 0 12 0 080d183a4401a7db0cedcbb32326751c
++   entry #clientCredentials   클라이언트 자격 증명 그랜트: 주어진 스코프에 대한 클라이언트 자신의 인가
++       RFC 6749 §4.4. 스코프는 공백으로 구분되어 `scope`로 보내지며, 주어진 것이 없으면 생략되고
++       이 경우 서버는 기본 스코프를 부여합니다.
++   entry #refresh   리프레시 토큰, 또는 리프레시 토큰을 담은 인가로부터 얻는 새 인가
++       RFC 6749 §6. 리프레시 토큰을 `Text`로 받거나, `#refresh` 토큰이 사용되는
++       `Authorization`을 받습니다. 리프레시 토큰이 없는 인가는 서버에 연결하지 않고
++       `OAuth.Error.Reason.Unauthorized`를 발생시킵니다.
++   entry #exchangeCode   인가 코드를 인가로 교환하며, PKCE를 썼다면 그 검증자도 함께 보냄
++       RFC 6749 §4.1.3. 사용자가 `#redirect`로 가지고 돌아온 `code`를 리다이렉트 URI와 함께
++       보내며, `Pkce`가 넘겨지면 그 검증자(RFC 7636)도 보냅니다. 이것은 챌린지가
++       `#authorizationUrl`에 들어간 것과 같은 `Pkce`여야 합니다. 발급자에 `#redirect`가 없으면
++       `OAuth.Error.Reason.Misconfigured`를 발생시킵니다.
+
+% 2 1 0 0750544c4bbe40f907c5c0630e3b4c0e
+
+% 3 1 0 10047aef2c6aa86a0c8196e24c878e2c
+
+% 4 1 0 1dc85a92d118bdbd149725f08618a509
+
+% 5 1 0 06df080eafc293f8168183daa1308882
+
+% 6 1 0 10788a84a957529d077b1132653d1d4f
+
+% 7 1 0 09c12d0cc729f77615a1b696048c25b6
+
+% 8 1 0 0914fc4ad2eb75bc0fb48d186ec3e603
+
+% 9 1 0 187a83bb863700400f5edb5ec0c064c2
+
+% 0 1 0 14553023822ab90200e816883dce4520
+
+% 0 1 0 12a8585248528fdc12ccb4465679965e
+
+% 1 1 0 196a6dd84ff095781b0e0f5c6004c132
+
+% 2 1 0 0575b988b8b587290405f82ea29ce1d2
+
+% 0 1 0 1f56841d2f818c8e1d2d9ecc4fc8ec12
+
+% 0 1 0 00d02a436c1b23880fa7c0c04bd31a9a
+
+% 1 1 0 10cfb33ba7c3b0d30865e6986641d861
+
+@ 0 1 0 13d61773e754120d0e45a6381312c515
++   entry #authorizationUrl   클라이언트에 어떤 스코프들을 인가하도록 사용자를 보내는 URL
+
+% 1 1 0 1e421b0c1b1ab32b05d4dc6afa441db5
+
+@ 0 6 0 18dcd33a139a27fa1e35472568a46903
++         RFC 6749 §4.1.1. URL은 `client_id`, `redirect_uri`, `response_type=code`, `state`
++         (돌아오는 리다이렉트가 그대로 되돌려 주어야 하며, 애플리케이션이 검사해야 함), 공백으로
++         구분된 스코프, 그리고 `Pkce`가 넘겨지면 그 `S256` 챌린지를 붙인 `#init`입니다. 요청을
++         보내지 않으므로 `Tactic[OAuth.Error]`만 필요하며, 발급자에 `#init`이나 `#redirect`가
++         없으면 `Misconfigured`로 발생합니다.
+
+% 2 1 0 18053541d6dc537d1a4c43e53c1b645a
+
+@ 0 1 0 123d1ed729de38951af8cf78f70c9ac3
++         alternative PKCE 없이
+
+% 1 1 0 04434deff290ddbe1150d570d1351e40
+
+% 2 1 0 13a1c78a47b7cd1703535dee880a5dce
+
+% 3 1 0 0788b74dc9d8e36706d9547b1e534e6e
+
+% 5 1 0 021c2bafb1e224770c9fb6f7d7422564
+
+% 6 1 0 12c7bb00a6c210011c64ed1bcf994702
+
+% 7 1 0 1f92cd918057d288014d9660f19ff3aa
+
+% 0 1 0 1fbe797b5df36a7914bd0eabefb7e69f
+
+% 0 1 0 0fabb5894eb681010a9d7419f99de3a9
+
+% 0 1 0 1280ddcea51a0b34052d7d17c62b2d36
+
+% 0 1 0 1ebe0c450111dc8605a8cc5e90ca4892
+
+@ 0 1 0 18ead57db34ade9e08958ad63ce34d46
++         alternative PKCE와 함께
+
+% 1 1 0 0eb7ff394820065c14adc3ba2c577dc0
+
+% 2 1 0 18667c3a22193bb1167b29a4ded3a24e
+
+% 3 1 0 0e49c2f05afd4d1302f2004a35baa1db
+
+% 5 1 0 1036213858d150d5137f017a2dbde943
+
+% 6 1 0 090821da4bde620c1b5b37748ee03c12
+
+% 7 1 0 1112a8113879bd7b17e7b01ae74ce183
+
+% 0 1 0 0c1ae2afedb6e7e6181cd899aa796cdd
+
+% 0 1 0 199a5582bb8935bd1984f9c6ae556bc0
+
+% 0 1 0 116c16312771e0240c987edd1b807075
+
+% 0 1 0 1db1f47f29f28e85093b82a89df7daa0
+
+% 1 1 0 0b6715475c0a335816084575aceb69e1
+
+% 1 1 0 15f916aeae550be3198d58aa0afe3867
+
+@ 0 1 0 10b4fb47411a50670149245650f8de3c
++ entry .Authorization   액세스 토큰과 그것이 부여하는 것: 스코프, 만료, 리프레시 토큰
+
+% 1 1 0 180a07556b6ff802016c542048167366
+
+@ 0 4 0 004da2ad59cf22af1767a5b591c562bc
++       토큰 응답이 부여하는 것(RFC 6749 §5.1)입니다. 액세스 토큰 자체인 `#key`, 부여된
++       `#scopes`, 만료 순간 `#expiry`, 그리고 발급되었다면 `#refresh` 토큰입니다. `Issuer`의
++       모든 그랜트가 이것을 반환하며, `.parse`는 토큰 응답의 JSON에서 이것을 읽습니다.
+
+@ 0 2 0 104b1dcb81a1bc22175edf6db3b9c72b
++       `Authorization`은 컴패니언의 `.authorization` 지시자를 통해 HTTP 요청의
++       `authorization` 헤더로 직접 넘겨지며, `Bearer <key>`로 렌더링됩니다.
+
+% 2 1 0 16c98cd02bf418ee02b6cdcbab08113e
+
+% 3 1 0 0b1967de0d9bedea0f113cf167e843b8
+
+% 4 1 0 0b31c55fbfbc541205e31198553ce287
+
+% 5 1 0 16b8d49a2a7041e21a16e57e3c07acf0
+
+% 6 1 0 133284c21b9ff525103482baf3facdb9
+
+% 7 1 0 058d3d6cb26488ee1c26df87b7080df3
+
+% 8 1 0 008dfeedf244e7d6036a5c84f83b3df5
+
+% 9 1 0 1c512ff4f1c59259160e8289862fef8b
+
+% 11 1 0 1dc11f4614e2c9871c6239668ae403db
+
+% 0 1 0 06e54a029757e90e04c4c6b0c4cff5d3
+
+% 0 1 0 1638c674dcdee56b0413798be1f93e9a
+
+% 0 1 0 0095950e4e5bd30702ac27d81e21f61f
+
+% 1 1 0 1750e300d67aa009082828dd36dde9fc
+
+@ 0 4 0 15376b281554b17018b8e3a13a6dfa23
++       응답이 스코프를 명시하지 않은 토큰은 RFC 6749 §5.1에 따라 요청한 스코프를 정확히 부여하는
++       것으로 간주되므로, `#scopes`가 비어 있으면 `#grants`는 어떤 스코프에 대해서든 `true`입니다.
++       `Topic`의 세분화인 `Authorization of scope`는 `OAuth.Scope`를 부여한다고 알려진
++       인가입니다. `OAuth.Scope#apply`와 `Issuer#require`가 이것을 만듭니다.
+
+% 1 1 0 00c0a729596cb210104e1c79bda255a8
+
+% 1 1 0 0ea07c735d9970b10596a3100a25b0b1
+
+@ 0 8 0 0a8c3dbb12064e8d161251eecbb272e7
++   entry .authorization   `Authorization`으로부터 요청의 `authorization` 헤더를 `Bearer <key>`로 설정함
++       `fetch`와 `submit`의 이름 있는 인자 `authorization`을 위한 telekinesis `Directive`로,
++       컴패니언에 있으므로 암시적 스코프에 있습니다.
++   entry .parse   토큰 응답의 JSON에서 `Authorization`을 읽음
++       `access_token`(필수), `scope`(공백으로 나눔, 없으면 `Nil`), `expires_in`(초 단위로,
++       지금부터의 밀리초 단위 순간으로 변환됨), `refresh_token`을 읽습니다. `access_token`이
++       없는 응답은 스코프에 있는 `Tactic[OAuth.Error]`를 통해
++       `OAuth.Error.Reason.InvalidJsonResponse`를 발생시킵니다.
+
+% 2 1 0 088a9b3f5241c3c40ce0f6de81fea848
+
+% 3 1 0 0f3de1c55d33154101f819ea34dd9db0
+
+% 2 1 0 05289edb060c21cd1a54990b4ca41682
+
+% 0 1 0 1d16117ceee3ba3103a7407dd81b4659
+
+% 0 1 0 0c1b62df80cac97506160cba33c68411
+
+% 1 1 0 0266163238997e6f0fe769d7b64f0938
+
+@ 0 9 0 1d5afec8e04a40150bc46e0943bf892f
++   entry #key   액세스 토큰 자체
++   entry #scopes   부여된 스코프, 또는 응답이 스코프를 명시하지 않았으면 `Nil`
++   entry #expiry   토큰이 만료되는 시점(에포크 이후 밀리초), 또는 수명이 명시되지 않았으면 `Unset`
++   entry #refresh   리프레시 토큰, 또는 발급되지 않았으면 `Unset`
++   entry #bearer   `Authorization` 헤더가 나르는 형태인 `Auth.Bearer`로서의 토큰
++   entry #expired   토큰의 만료 시점이 지났는지 여부: 수명이 명시되지 않은 토큰은 결코 만료되지 않음
++   entry #grants   토큰이 주어진 스코프를 모두 부여하는지 여부
++       `#scopes`가 그것들을 모두 포함할 때 `true`이며, `#scopes`가 비어 있을 때도 언제나
++       그렇습니다. 스코프를 명시하지 않은 응답은 요청한 스코프를 부여한 것이기 때문입니다.
+
+@ 0 1 0 1dc94144b34131e50f09be0add210edd
++ entry .Pkce   Proof Key for Code Exchange: 클라이언트가 보관하는 검증자와 보내는 챌린지
+
+% 1 1 0 1b2c587fa6083353045af287faf8adc0
+
+@ 0 5 0 0eb6428441c4ceb71b73cfe1732f9896
++       RFC 7636. `Pkce`는 무작위 `#verifier`를 담습니다. 검증자의 SHA-256 다이제스트를 패딩
++       없는 URL 안전 base 64로 나타낸 `#challenge`는 `Issuer#authorizationUrl`과 함께, 검증자는
++       `Issuer#exchangeCode`와 함께 보내지므로, 돌아오는 길에 가로채인 인가 코드는 검증자가 없는
++       누구도 교환할 수 없습니다. 공개 클라이언트(명령줄 도구나 모바일 앱처럼 비밀이 없는
++       클라이언트)는 언제나 이것을 써야 합니다.
+
+% 2 1 0 11dae3c1c3caa5f71d403cc2f13948e4
+
+% 3 1 0 122e1e7c9b93300e04745f475a3152db
+
+% 2 1 0 029534b07daaf09a17b373cd4fe4c029
+
+% 0 1 0 0957b4df668f633e073b13dfea6e680f
+
+% 0 1 0 04dad05698c8e5a71e594b4e16e3ffde
+
+% 0 1 0 020005680f2e595b198aa145672d747a
+
+% 1 1 0 1767c1b9484e401c097f2e6fc8b029ef
+
+@ 0 1 0 0090c810810a7d7f07a57153eb26d575
++       흐름의 두 단계 사이에서 같은 `Pkce`를 보관해야 합니다.
+
+% 1 1 0 0eaa584336d6445f17f2cd0ddc134329
+
+@ 0 3 0 0a09eaaade91e62506c44ed2d52a943d
++   entry .apply   새 검증자: `SecureRandom`에서 얻은 32옥텟을 URL 안전 문자 43개로
++   entry #verifier   클라이언트가 보관하다가 코드를 교환할 때 보내는 비밀
++   entry #challenge   인가 요청과 함께 보내는 `S256` 챌린지: 검증자의 SHA-256을 URL 안전 base 64로
+
+@ 0 1 0 174e9bf786dcc001046adbc44b487f71
++ entry .Credential   이름 있는 보안 체계에 대한 자격 증명으로, `("name" is Credential to Result)`로 씀
+
+% 1 1 0 06c168de6abdeca2112610c65bdaa314
+
+@ 0 6 0 004abf498b922a0c06475a8d638eb944
++       API의 명세가 보안 체계에 붙인 이름을 키로 하는 타입클래스이며, `Result`는 그 체계가
++       요구하는 값입니다. API 키에는 `Text`, HTTP 인증에는 `Auth`, OAuth 2 토큰에는
++       `Authorization`입니다. 명세를 읽는 클라이언트(apoplexy의 `Api`)는 연산에 필요한 각
++       체계의 자격 증명을 이름으로 찾고, 그 결과가 체계의 종류에 맞는지 검사하며, 체계가 정하는
++       대로 헤더, 쿼리 매개변수 또는 쿠키로 제시합니다.
+
+% 2 1 0 19907ae1cfabfc4017cdcb22e0ba25b4
+
+% 3 1 0 0edb249fd87addb40da239fda7bea1ac
+
+% 4 1 0 003a4507e6265a201152ef572f8ce96f
+
+% 5 1 0 1e2a585dc2b2246f12c8cb09e39872d1
+
+% 6 1 0 11b86634d303d6431708c13035862aec
+
+% 7 1 0 0e7b0b0ce750ba210ae870c9e2f4480c
+
+% 8 1 0 1f286ad36d10fea00e04275e12d15183
+
+% 9 1 0 19af10c03a01209a050666cef64be4f0
+
+% 11 1 0 1ccd7cf5ed17438d1f5eb072808343c8
+
+% 0 1 0 19ca3b8e88405e561c89ec5cb7ae6303
+
+% 0 1 0 060c5e8ecc27dc4e0497228de449fa0a
+
+% 1 1 0 06aa324dadf0f8d70f09a88dc15ca906
+
+@ 0 4 0 0b1a1cbb96f2bc890b62a20d59175413
++       이 given들에는 이름을 붙이십시오. 한 스코프에 있는, 자격 증명 타입이 다른 두 익명 given은
++       같은 이름으로 합성되어 충돌합니다. 자격 증명은 체계의 이름만을 키로 하므로, 같은 이름을
++       서로 다른 체계에 쓰는 두 명세에는 별개의 스코프에서 자격 증명을 주어야 합니다.
+
+% 1 1 0 04a5cf384e6e085f167150faf0bc0e20
+
+@ 0 1 0 08d15d67279c26511961bff50cb9f7f5
++   entry .Bound   한 체계 이름과 결과 타입에 대해 `Credential(value)`가 만드는 자격 증명
+
+% 1 1 0 1d30c51fa74a69280a80da8bfd1e9cb1
+
+@ 0 7 0 192356f97f4a4c7f0c5072950b101152
++         `Self`가 체계의 이름이고 `Result`가 값의 타입인 `Credential`입니다.
++         `"name" is Credential to Result`로 쓰며, given의 선언된 타입이 세분화하는 대상입니다.
++     entry #value   자격 증명의 값
++   entry .apply   기대 타입이 주는 체계 이름에 대해, 값으로부터 자격 증명을 만듦
++   entry #Self   리터럴 `Label` 타입으로서의 체계 이름
++   entry #value   체계가 제시하는 값: 키, `Auth` 또는 `Authorization`
+
+@ 0 1 0 052784827b6f4c750b2deb0aee70f766
++ entry .OAuth   OAuth 교환이 실패할 때마다 발생하는 `OAuth.Error`의 거처
+
+% 1 1 0 02f43bbbfa3334c01cd73bf6fde8669b
+
+@ 0 2 0 123e3e981fbb269b0eede797692d8c43
++       `OAuth.Error`와 그 사유들을 담는 객체입니다.
++   entry .Error   OAuth 2 그랜트, 검사 또는 리다이렉트가 실패할 때 발생함
+
+% 1 1 0 13a6180fceacb291066f3db7ead38ed6
+
+@ 0 5 0 0fb0bd1851d300ff133df696cee21850
++         오류 `↯/s.117.1`: _OAuth failed because `reason`_이며, 두 번째 숫자는 사유의 번호입니다.
++         `Issuer`의 모든 그랜트, `Authorization.parse`, `Scope#apply`, 서버 미들웨어가 각각
++         스코프에 있는 `Tactic[OAuth.Error]`를 통해 이것을 발생시킵니다. 네트워크, 파싱, HTTP
++         상태 실패는 모두 이것으로 완화되므로, 호출자는 하나의 오류 타입만 처리합니다.
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 1 1 0 11621829530a7bef0191b6af5796467c
+
+% 2 1 0 12e155153954ac4514590ff8b945257a
+
+% 0 1 0 0c42a55ccb08f5cf0a4ae6e95b479614
+
+% 0 1 0 0944683fce54906b02dfa2a34fde444b
+
+% 1 1 0 0108c14a41d4ee91078cc8f1dcc87479
+
+@ 0 1 0 0b492a70d0194528013027793c453a9d
++     entry .Reason   OAuth 교환이 실패한 이유로, 오류 `↯/s.117.1`의 두 번째 부분으로 번호가 매겨짐
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 1 0 1e1f3ac0ec52780208cbe809db0ef90e
++           컴패니언에 있는 `Reason is Communicable` given이 각 케이스를 렌더링합니다.
+
+% 0 1 0 01eaeca5798d1a3b02d48ba44beec41c
+
+@ 0 4 0 04af6999f7a3c8f2148ac6a8f2bbcb05
++           column  케이스
++           column  코드
++           column  메시지
++           column  비고
+
+% 0 1 0 1881500ebfb4446d1ab45c716f56c980
+
+% 0 1 0 1869915bb36c149c0d5af9d5333daa05
+
+% 0 1 0 12975bb2d8fcac4717d206da09dae6b4
+
+% 0 1 0 003344d95e70f45a0a0ddad0d457a71b
+
+@ 0 3 0 111913eb7e104a6400383859748bc942
++           row  `Unauthorized`  5  _authorization was not granted_  토큰 엔드포인트의 `400`이나 `401`
++           row  `Other`  6  _an unexpected error occurred_  잘못되었거나 위조된 리다이렉트에 대해 서버 미들웨어가 발생시킴
++           row  `Misconfigured(detail)`  7  _the issuer is not configured for this: `detail`_  `Issuer`에 흐름에 필요한 엔드포인트가 없음
+
+% 0 1 0 1325124b3afc2ca70063c3f620bd5dcc
+
+@ 0 2 0 049cc7bd8a0c128400d3c2261099c569
++       entry #number   사유의 번호로, 오류 코드의 두 번째 부분
++     entry #reason   `OAuth.Error.Reason`으로 나타낸, 교환이 실패한 이유
+
+@ 0 1 0 08774685f3804e841230e959bf345bc3
++   entry .Scope   이름 있는 OAuth 스코프 집합으로, 인가가 그것들을 부여하는지 검사함
+
+% 1 1 0 013d624680f81ad4035b5c2c37299956
+
+@ 0 5 0 0c2aa4c5b07ec79212601dd126641dea
++         `Scope(t"read", t"write")`는 어떤 연산에 필요한 스코프들을 지정합니다. `()`로 적용하면
++         스코프에 있는 `Authorization of …` given을 검사하고 그것을
++         `Authorization of scope.type`으로 세분화하여 반환하므로, 그 세분화를 요구하는 코드에는
++         검사를 통과한 뒤에만 도달할 수 있습니다. 빠진 각 스코프는
++         `OAuth.Error.Reason.InsufficientPrivileges`로 발생합니다.
+
+@ 0 3 0 162d33308d3348d11ab3737055775664
++         `Issuer#require(read, write)`는 스코프를 검사하지 않고
++         `Authorization of (read.type | write.type)`을 제공합니다. 그 안에서 `read()`는 검사를
++         수행하고 `Authorization of read.type`으로 좁힙니다.
+
+% 2 1 0 0bf556b5018895fa064354b784578b24
+
+% 0 1 0 1df5341098744f941cc2cd12aa621758
+
+% 1 1 0 1c42636a507cbf0f1903c90f073389c7
+
+% 1 1 0 1e82e1081086f5830ac1bff309a1334e
+
+% 2 1 0 0fa4331ff26c2bb01f9015f6cb3acddb
+
+% 0 1 0 0a2e252fedb67daa153c82ae9a1e2c86
+
+% 0 1 0 1cc3b0e519c77d4c1c98c05c46dfe672
+
+% 0 1 0 11c9bebfc36e60100ad26ca940377eed
+
+% 0 1 0 1167ae80dd1487041cb28f1d39986ec3
+
+% 0 1 0 198172c020503794161b839e3460d5b3
+
+% 0 1 0 0009852ba1352e680b0dda3f1914aaa3
+
+% 0 1 0 1d2917d69617015e1d4ed9bae5c5535d
+
+% 0 1 0 0f377285715242ef1ac41e4b0c6e6255
+
+% 0 1 0 05c01662bdd3486e04036fd869e22c3f
+
+% 0 1 0 19fbe81acea05dd409366f2365ff4247
+
+% 0 1 0 0461430f9419630f07caa3e055dde03b
+
+% 0 1 0 1fd1092a104834ac029512b13293a33e
+
+% 0 1 0 1159f4e300e2724419f3ccab05de218e
+
+% 1 1 0 04d0de7fcfdcc5bb1b2395cb8d9ee058
+
+@ 0 2 0 03d125f327e8faa503fe5e8103dd3e34
++         스코프는 싱글턴 타입이 세분화에 기록되므로 안정된 값(`val`이나 `object`)이어야 합니다.
++         `Issuer#require`는 스코프를 이렇게 받습니다.
+
+% 0 1 0 063c7b051ef588fa029dd62c6b373f04
+
+% 0 1 0 0afff5109fb161db1717d4d76125d49d
+
+@ 0 8 0 065cc3639cc811bb1eedbb1f930d70c9
++     entry #names   발급자가 쓰는 철자 그대로의 스코프 이름들
++     entry #apply   주어진 인가가 모든 스코프를 부여하는지 검사하고, 이 스코프로 세분화하여 반환함
++         스코프에 `Authorization of (? >: this.type)`이 필요합니다. 이는 `Issuer#require`가
++         제공하듯 이 스코프나 이것을 포함하는 유니언으로 세분화된 인가이며, 일반
++         `Authorization`은 해당하지 않습니다. 부여하지 않는 각 이름에 대해
++         `OAuth.Error.Reason.InsufficientPrivileges(name)`을 발생시킵니다. `Authorization#grants`와
++         달리, 명시된 스코프가 없는 인가는 검사에 실패합니다.
++     entry #Check   이 스코프가 검사할 수 있는 인가의 타입: `Authorization of (? >: this.type)`
+
+@ 0 1 0 0249d91231d4eead00bea2754d2bb1f9
++ entry .Authorizations   웹 애플리케이션이 각 세션의 인가 코드 흐름 상태를 담는 저장소
+
+% 1 1 0 131845271d8ecd761b387631cf3511b7
+
+@ 0 3 0 1a0a64f4b15431ba124436654b81ba3c
++       `orthodoxy.server`에서 `Issuer#oauth`와 `Issuer#require`가 각 `Session`의
++       `Authorizations.State`를 보관하는 저장소입니다. 메모리에 있는 스레드 안전 맵이므로 서버가
++       재시작되면 사라지며, 애플리케이션에 한 번 주어집니다.
+
+% 2 1 0 045d6dacba85e4440f027041fee18e8c
+
+% 3 1 0 0ca73747caeba23f0618ad5ce44833c8
+
+% 4 1 0 145398bbd0e02b851daec42bfbb47c0d
+
+% 5 1 0 1eac32ae14f5143d1afc9a13cde8e80b
+
+% 2 1 0 16741b6d111510da1840540166c23ca6
+
+% 1 1 0 04ba13638932df5d11deace97a265f96
+
+% 1 1 0 1c06eea503a1163c09b88b39347d1324
+
+% 1 1 0 11ed783a358ac0a71dde6011a53c868d
+
+@ 0 1 0 1bb1d63cd56ec86e15ea071a0d6a7ff2
++   entry .State   흐름 안에서 한 세션의 위치: 사용자가 가려던 곳, 검사할 `state`, 토큰
+
+% 1 1 0 0317e9ff34cfbc001b8c478a1ef0d11a
+
+@ 0 8 0 176a7e7702fce5ea097c24928c2530d7
++         `Issuer#require`가 사용자를 발급자에게 보낼 때 만들고, 사용자가 코드를 가지고 돌아오면
++         `Issuer#oauth`가 완성합니다.
++     entry #redirect   사용자가 요청한 경로로, 인가되면 사용자를 이곳으로 돌려보냄
++     entry #uuid   발급자에서 돌아오는 리다이렉트가 그대로 되돌려 주어야 하는 무작위 `state`
++     entry #access   부여된 뒤의 세션 인가, 또는 흐름이 진행 중이면 `Unset`
++     entry #expired   보관된 인가가 만료되었는지 여부: 인가가 없으면 `false`
++   entry #update   세션의 상태를 `store(session) = state`로 기록함
++   entry #apply   세션에 대해 기록된 상태, 또는 `Unset`
+
+@ 0 1 0 1b38a5856b595e5514315d126129bc5a
++ entry .oauth   발급자의 리다이렉트에서 인가 코드 흐름을 완료하는 scintillate 미들웨어
+
+% 1 1 0 0617fcafdf6a478b140301220d632b9b
+
+@ 0 7 0 09fb24fd6a5e7a0719c46281391695f2
++       `orthodoxy.server`에 있는 `Issuer`에 대한 확장입니다. `issuer.oauth { … }`는 요청
++       핸들러를 감쌉니다. 발급자의 `#redirect` 외의 경로에 대한 요청은 `require`를 위해 스코프에
++       `Issuer.Context of issuer.type`을 두고 핸들러를 실행합니다. 리다이렉트 경로에 대한 요청은
++       사용자가 발급자에게서 돌아오는 것입니다. 그 `state` 매개변수를 세션의
++       `Authorizations.State`에 대해 검사하고, 그 `code`를 인가로 교환하며(또는 세션이 리프레시
++       토큰과 함께 만료된 인가를 담고 있다면 대신 그것을 갱신하며), 결과를 저장하고, 사용자를
++       처음 요청했던 경로로 리다이렉트합니다.
+
+% 2 1 0 1f0dbe991b8323371ce8f3d07639148a
+
+% 3 1 0 070f41116fed8bf61d65df10b60b8459
+
+% 4 1 0 1a8166bfc58e7cbe01c923a4b15f7939
+
+% 5 1 0 1faafe0c0477d44b1b2a873f00b38419
+
+% 6 1 0 135ee012adc054ad11c80401485fac0d
+
+% 7 1 0 1e83d4854c880b77185ca809f0d8392b
+
+% 8 1 0 1d8cd3643bf0f20f1ee0b445f3819867
+
+% 10 1 0 168bd2f88608093b11be4271b60656f2
+
+% 12 1 0 0c420a2a0ae4fdba1b3ef666f333a23b
+
+% 13 1 0 073067508ea657540ac57dd0850ee976
+
+% 14 1 0 088ed2d874e90e1b17553f754990a24f
+
+% 16 1 0 07749bcc44d21d57028252a5c3005f3f
+
+% 18 1 0 1f453b519baa759a01298665faec3682
+
+% 19 1 0 05002cb5762cba2700e53ba1826e79d1
+
+% 20 1 0 018e6e6250fc94441a4781f390a3b1ad
+
+% 21 1 0 129d396da87bce3112ed77699e274ddc
+
+% 22 1 0 06957bb7adee143913ffe98a9f61242d
+
+@ 0 6 0 0707762bb4d0224911796aec89c5950e
++       `Http.Request`, `Online` 토큰, `Http.Event is Loggable`, `Authorizations` 저장소,
++       요청의 `Session`, `Tactic[OAuth.Error]`가 필요합니다. 일치하지 않는 `state`는 잘못된
++       리다이렉트와 마찬가지로 `OAuth.Error.Reason.Other`로 발생합니다. `#redirect`가 없는
++       발급자는 `Misconfigured`를 발생시킵니다. 토큰 요청은 스코프에 어떤 HTTP 백엔드가 있든
++       `java.net.http` 백엔드로 이루어집니다. 기록된 상태가 없는 세션에 대한 리다이렉트는
++       핸들러를 실행합니다.
+
+% 1 1 0 0000557fa95824111f3fa664d2278bc6
+
+% 0 1 0 152b3ac04a44804b1b92767faa87e46b
+
+@ 0 1 0 05e393a2a864e4ab013f1f028d6b4272
++ entry .require   인가가 없는 사용자를 발급자에게 보내는 scintillate 미들웨어
+
+% 1 1 0 0abcafa3dd538a88157daf0e213aa44d
+
+@ 0 6 0 09366aa8b17acaf3040f99248fe81993
++       `orthodoxy.server`에 있는 `Issuer`에 대한 확장으로, 같은 발급자의 `oauth` 안에서
++       사용됩니다(`Issuer.Context of issuer.type`이 필요함). `issuer.require(scopes*) { … }`는
++       세션이 이미 인가를 담고 있으면 스코프에 `Authorization of scope`를 두고 핸들러를
++       실행합니다. 그렇지 않으면 요청 경로에 대한 `Authorizations.State`를 기록하고, 모든
++       스코프의 이름을 요청하며 상태의 UUID를 `state`로 하는 `Issuer#authorizationUrl`로의
++       리다이렉트로 응답합니다.
+
+% 2 1 0 0102a0b059f3f3660c2d897c0ecba771
+
+% 3 1 0 052022fd8ebd8c8b16e55c7ad12be2b1
+
+% 4 1 0 16ccd5296142688400c267a87cfb25ff
+
+% 5 1 0 15956cfa6a78ea6e1695d4bb0462a777
+
+% 6 1 0 106e29469c821a44145246735f0f6145
+
+% 7 1 0 1755e8c1f98c7a851411d1c360a930d7
+
+% 8 1 0 18fa0e3a207934651fc2fd0a228c26e4
+
+% 10 1 0 135b4dd1977adae50461e8b8ad326b52
+
+% 12 1 0 060c72aa124faef60f35dd9bc401e0be
+
+% 13 1 0 1f9eaf79ac51c73019fe5be4100d9dfd
+
+% 14 1 0 1851036f98c2491c18391536b981ec9c
+
+% 16 1 0 1937e5f744938dbb035961f95487b540
+
+% 18 1 0 1ca3b7efa64e9f7c17c7492bc6dbfbfc
+
+% 19 1 0 0110a16015c57ac708ae1fa5759518a2
+
+% 20 1 0 0057f9d839cfbf010be8efa9768a9ed0
+
+% 21 1 0 1c7864e26e824c6e0f451773442eb6d1
+
+% 22 1 0 0b158536e19633071264288eff270492
+
+@ 0 4 0 0c3a628d1684210914c82b48ecafccca
++       스코프는 싱글턴 타입이 인가를 세분화하므로 `val` 같은 안정된 값이어야 합니다. 보관된
++       인가는 그 `#scopes`에 대해 검사하지 않고 스코프로 세분화됩니다. 확실해야 하는 핸들러는
++       `OAuth.Scope#apply`를 호출합니다. PKCE 챌린지는 보내지 않습니다.
+
+% 1 1 0 1d68a2431267a0d21c6affe0cfb714f9
+
+% 1 1 0 05b492bd366ca3790f38a0a3b7434545

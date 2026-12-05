@@ -1,0 +1,46 @@
+jiku 2 language
+
+@ 0 1 0 1f625407abf84a41014a171392f0852f
++ # 순환을 닫을 수 있는 간선
+
+@ 0 3 0 034415d199b6fc04099f7a4fc21e7d0e
++ `Dag`는 결코 순환을 담지 않으므로, 의존 관계를 추가하는 일은 실패할 수 있습니다. 새 간선이
++ 출발점으로 되돌아갈 수 있기 때문입니다. `add`는 `Dag.Error`를 선언하며, 이를 호출하는
++ 메서드는 오류를 처리하거나 똑같이 선언해야 합니다.
+
+% 0 1 0 12705ff5e291290d17fbc8389d59ef4a
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 1 1 0 1fd89d0a41d68ae00a7c626c69803bc1
+
+@ 0 1 0 173c58aba76aad9408a1edb72b6d25a9
++   label 그대로 믿고 추가한 의존 관계
+
+% 0 1 0 1477c34ff41c7c99183443e1d3238ae1
+
+% 1 1 0 0960c596329e4eb20a0b442aaa85c43a
+
+% 0 1 0 15bca2ecb6bd0499000ffaf746bd4f4e
+
+% 1 1 0 14476bc125c07d4113ef24ab598cd107
+
+% 1 1 0 0903e558a390a7931515b580ab2a3739
+
+@ 0 2 0 178260206576879d1b35ea0e4452db81
++   label 반환 타입에 드러난 실패
++   highlight raises..Dag.Error  호출자가 책임져야 함
+
+% 1 1 0 00becdc17c6c4de9172ffa1b1698e976
+
+% 0 1 0 0a0cdf6957ccfe1c0eb767ab25b4c9bd
+
+% 1 1 0 0b1578c08bf09ea209f0bdc6f87ccc96
+
+% 0 1 0 18eafb32caed3dd50f976e787bd035ca
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 2 0 08929fbaac6be76207d78d6d4ae36890
++ [편집](../../soundness/modules/graphs.md#editing)은 실패할 수 있는 편집과 실패할 수 없는
++ 편집을 나열하고, [오류 처리](../../philosophy/error-handling.md)는 `raises`를 설명합니다.

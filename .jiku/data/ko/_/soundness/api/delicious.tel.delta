@@ -1,0 +1,562 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 10e669029b2ac30c082b52eb1c4f5fea
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 03d576093bc755b307da376dc3391b3f
++ info   컴파일러의 의미 진단을 트리로, 그 타입들을 실체화하여 사용자가 쓸 법한 형태로 렌더링함
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 11a3bc7afe22075819494ef871d80188
++     _Delicious_는 proscala 컴파일러가 `-Zsemantic-diagnostics`(anthology의
++     `scalacOptions.semanticDiagnostics`) 아래에서 내보내는 **의미 진단**을 읽습니다. 이는 각
++     타입, 심볼, 이름, 코드 예시가 사용자 정의 영역 문자 표시로 마크업되고, 각 타입은 추가로
++     TASTy 피클 형태를 지니는 컴파일러 메시지입니다. 일반 컴파일러 메시지에서 `List[Int]`는
++     아홉 글자짜리 텍스트일 뿐이지만, 의미 진단 메시지는 `List[Int]`가 타입이라는 것, 어떤
++     타입인지, 그리고 `List`가 `scala.collection.immutable.List`라는 것을 압니다.
+
+@ 0 7 0 05b678f89ec603f9034991e78d81944f
++     `Markup.parse`는 마크업된 텍스트를 `Markup` 노드(`Textual`, `Typed`, `Symbolic`, `Named`,
++     `Code`, `Spanned`)의 트리로 바꾸며, `SemanticMessage`는 메시지 전체를 감쌉니다.
++     `Reifier`는 클래스패스가 주어지면 각 `Typed` 노드의 TASTy 페이로드를 stenography
++     `Syntax`로 다시 언피클하므로, 타입을 임포트 집합에 맞춰 사용자가 쓸 법한 그대로 축약하여
++     렌더링할 수 있습니다. `render`는 메시지 전체에 대해 이를 텍스트로 하고, `teletype`은 모든
++     코드 예시와 타입을 harlequin으로 구문 강조한 스타일 있는 터미널 출력으로 합니다.
+
+% 2 1 0 1ecef6f26d4c3e7e089ec5ccf1c49810
+
+% 1 1 0 0d439f278d701a4f174ee816c0a57fd2
+
+% 2 1 0 0529ee19d740d90219dbbae4fcda7edf
+
+% 0 1 0 1ce8fe6ca033a15a0bd38efcfa5b98d2
+
+% 0 1 0 1c65036f2fdab0ad1f81bd7f049017d3
+
+% 0 1 0 0fa7f5534cbdfbd716ba6a33625e1d39
+
+% 0 1 0 0849888e78e7ca071f5f38cfc87090dc
+
+% 0 1 0 0a73a5e2eccc41891e4b4fc38f3f27ad
+
+% 1 1 0 0f621344fe04df0a1d55fea7d58d0e38
+
+% 2 1 0 083ed2ebb7561b4f08f4cdf69394aac1
+
+% 3 1 0 16f70afb08d15f5a03629ebd1a2ad01c
+
+% 1 1 0 0c5ceab6fcbd3b691fba3cf9ed81c8a0
+
+% 0 1 0 0fd73a1d639ff0ed034a42ef5e5bc682
+
+% 0 1 0 0c832a4892374eca05c67a8e6c216bb0
+
+% 1 1 0 01a46fa427d68ae3155d0ec406295164
+
+% 0 1 0 0af70759b1a1829e00f3cbaf4e7eba7e
+
+% 0 1 0 12c8baac562b76870cf4fe54abb5580e
+
+% 0 1 0 0f9ab65a4332d7900cd759785612d0f6
+
+% 1 1 0 1d9236868ad2408c0664593a322e9aa0
+
+@ 0 5 0 06bd7f6ab5157a400c3696486a5a8777
++     컴파일러가 피클할 수 없었던 것(지역 타입, 스콜렘, 타입 변수, 오류 타입)은 피클하기 전에
++     `Placeholder`로 대체되었고, 렌더링할 때 컴파일러가 그것에 대해 출력한 이름으로 다시
++     대입되므로, 진단이 충돌로 바뀌는 일은 결코 없습니다. 언피클할 수 없는 페이로드는 컴파일러
++     자신의 텍스트로 대체됩니다. 라이브러리는 세 소스 집합으로 나뉩니다:
+
+@ 0 9 0 10f766f74bab0f3b033005bbc2166607
++     - `delicious.core`: `Markup`, `SemanticMessage`, `Placeholder`, `PlaceholderKind`,
++       `Rendition`. 텍스트 외에는 아무것에도 의존하지 않는 순수 파싱이며, 모든 플랫폼에서
++       쓸 수 있습니다.
++     - `delicious.scala`: `Reifier`와 `render` 확장으로, TASTy를 언피클하기 위해 Scala
++       컴파일러를 내장하므로 JVM 전용입니다.
++     - `delicious.ansi`: harlequin의 구문 강조로 메시지를 렌더링하는 `teletype` 확장이며, JVM
++       전용입니다.
++     - `delicious.compiler`: Scala 3.9와 3.10 스트림 사이에서 달라지는 컴파일러 내부 생성자
++       하나를 감싸는 `Shim`이며, 직접 사용하기 위한 것이 아닙니다.
+
+@ 0 3 0 1135e0e7bec9fc590ed1efde7aba9504
++     `teletype`을 제외한 모든 것이 `soundness` 우산 패키지로 내보내집니다. 이것은 거기서
++     escapade의 `Teletypeable` 렌더링과 충돌하므로 `delicious.teletype(message)(reifier)`로
++     호출합니다.
+
+% 0 1 0 096b211c26be9d17100ab892a9103365
+
+% 0 1 0 00f550bc174eb1151a9ef8c5a9356e0b
+
+% 0 1 0 1eb56ce52ae13ed11e4f94f1d593996a
+
+% 0 1 0 0c940c957c8175210eb6497ce49aed8f
+
+@ 0 1 0 05cdfd43c86b3ca20001a02163e233f7
++ entry .SemanticMessage   마크업 트리로 파싱한 컴파일러 메시지
+
+% 1 1 0 18603f8045da362e0b38e1103cbbb3fc
+
+@ 0 6 0 015a6d99e58d1e581c300f75a0176fee
++       `SemanticMessage`는 마크업된 컴파일러 메시지 하나의 `Markup` 노드들입니다. 컴파일러가
++       `scalacOptions.semanticDiagnostics`로 실행되었을 때 anthology `Compiler.Notice#markup`이
++       지니는 텍스트로부터 `SemanticMessage.parse`로 만듭니다. 여기서 `#plain`은 표시를 제거한
++       메시지(알림 자신의 `message`와 같은 텍스트)이고, `#types`는 메시지가 언급하는
++       `Markup.Typed` 노드들이며, `render`와 `teletype`은 (`Reifier`와 함께) 모든 타입을
++       실체화한 렌더링입니다.
+
+% 2 1 0 188cb46e1d00a6b21acd304bde346cf1
+
+% 1 1 0 02e77927d71f2d6f11c9e39a53fe776f
+
+% 2 1 0 0a010bfe4e9f3a5301637f19e5c27f8c
+
+% 1 1 0 05e58c57513ff4fb1664b4fb5914cddd
+
+% 0 1 0 0044fc7e7f6b42ab01676e50edfcde10
+
+% 0 1 0 1de352ceb677a4d815dcbbf392272771
+
+% 0 1 0 00e706a65af7e2760080004bd1653f11
+
+% 1 1 0 0ebbb6c323402d600a77dd7896c5a5db
+
+% 0 1 0 07eda9492b835ea10cd1c858a8ccd70d
+
+% 1 1 0 077077e93dfb9cb411cafc110a74d828
+
+% 1 1 0 03b5b500c9e0a9c913ad0be1a1f299ec
+
+@ 0 12 0 00a44b3079ebbdec196daa84202eed85
++   entry .marked   텍스트에 의미 진단 표시가 들어 있는지 여부
++       표시가 쓰는 사용자 정의 영역의 문자가 하나라도 있으면 참이므로, 의미 진단이 없는
++       컴파일러의 메시지를 의미 진단이 있는 메시지와 저렴하게 구별합니다. `Markup.marked`와
++       같은 검사입니다.
++   entry .parse   마크업된 메시지를 `SemanticMessage`로 파싱함
++       텍스트 전체에 `Markup.parse`를 적용한 것입니다. 표시가 없는 메시지는 하나의
++       `Markup.Textual` 노드로 파싱되므로, 어떤 메시지에 대해서든 호출해도 안전합니다.
++   entry #markup   메시지의 노드들, 순서대로
++   entry #plain   모든 표시를 제거하여 보이는 텍스트만 남긴 메시지
++   entry #types   메시지 안의 모든 `Markup.Typed` 노드, 가장 바깥 것부터, 중첩된 것도 포함
++       `Named`, `Symbolic`, `Code`, `Spanned` 노드를 거쳐서도 똑같이 찾으며, `Typed` 노드
++       자신의 `Typed` 자식들은 그 노드 뒤에 옵니다.
+
+@ 0 1 0 10392efc6327aea10a17ff757bb6f292
++ entry .Markup   의미 진단의 노드 하나: 텍스트, 타입, 심볼, 이름, 코드, 또는 스팬
+
+% 1 1 0 0bab96ea7ae1c71815e3b2acc1940bd2
+
+@ 0 3 0 16603c32f21febe9040169b5fd75091e
++       마크업된 컴파일러 메시지를 이루는 노드 종류들의 열거형으로, 컴파일러의 텍스트에서 트리를
++       읽는 `Markup.parse`와 이를 벗겨 내는 `Markup.plain`이 있습니다. 노드는 다음 중
++       하나입니다:
+
+% 2 1 0 189953c96a082d95014e8052d0abe099
+
+@ 0 8 0 036b0bf1a1d53ddc0d3731d9c93d9824
++       column  케이스
++       column  노드
++       row  `Textual(text)`  표시 사이의 일반 텍스트
++       row  `Typed(tasty, placeholders, rendition, children)`  타입: `tasty`는 Base64 텍스트로 된 TASTy 피클 형태이며(컴파일러가 제공하지 않았으면 `Unset`), `Reifier#syntax`로 실체화됨. `placeholders`는 피클할 수 없었던 부분을 대신하고, `children`은 대체용인 컴파일러의 출력 렌더링
++       row  `Symbolic(name, full, rendition, children)`  `name`과 `full`(완전한) 이름에 의한 심볼 참조
++       row  `Named(isType, rendition, children)`  이름, 타입 이름인지 여부와 함께
++       row  `Code(rendition, children)`  `teletype`이 구문 강조하는 코드 예시
++       row  `Spanned(kind, rendition, children)`  이 라이브러리가 모르는 `kind`의 표시, 자식들과 함께 보존됨
+
+% 1 1 0 0fc614ff67c9f0c814daac95ad5f0506
+
+@ 0 2 0 0907561eef7316610e666c7c0d565014
++       `Textual`을 제외한 모든 노드에는 컴파일러가 그것을 제시한 형태인 `Rendition`과, 그 안의
++       노드들인 `children`이 있습니다. 어떤 노드에서든 `#plain`은 그 노드의 보이는 텍스트입니다.
+
+% 2 1 0 1a6d062472b7d03705fe5602b9406e0a
+
+% 3 1 0 04dfec268351b6841812df3b0170c41f
+
+% 0 1 0 182d52ab7845d8ac0888b05262c852c7
+
+% 0 1 0 0bd4b1e20aa9d53e13fd554fe64dc938
+
+% 0 1 0 0668d36d19c770671bb0c91ab1200e53
+
+% 0 1 0 112a44bc3f93a5a905236a4f37d783e1
+
+% 0 1 0 146acacfe9c26fa400ea0a1f7cd4311c
+
+% 1 1 0 16e21531c49f39d4183881ab794162d6
+
+% 1 1 0 1020f9a6ad7df1290df3021be28024fd
+
+% 2 1 0 1061d10216ec014f0935cf14b47ceda5
+
+% 0 1 0 090271f39425e3e2178b3b4106b3f9b4
+
+@ 0 15 0 0dbcc134f3d373a1003f570cc3543d3d
++   entry .marked   텍스트에 `parse`가 읽는 표시가 하나라도 들어 있는지 여부
++       사용자 정의 영역 `U+E000`부터 `U+E003`까지의 문자입니다.
++   entry .parse   마크업된 텍스트를 컴파일러 자신의 파서처럼 노드 목록으로 파싱함
++       컴파일러의 `DiagnosticMarkup.parse`를 정확히 따릅니다. 표시는 시작 문자, 종류, 속성
++       구분자, `key=value` 속성(값에 예약 문자가 있으면 퍼센트 인코딩되며 여기서 디코딩됩니다),
++       텍스트 구분자로 열리고, 끝 문자로 닫힙니다. 완전한 표시를 이루지 않는 것은 버리고 주변
++       내용은 텍스트로 유지합니다(홀로 떨어진 시작 문자나 끝 문자는 사라지고, 잘린 헤더는 일반
++       텍스트로 읽힙니다). 닫히지 않은 표시의 자식들은 그 부모에 이어 붙으므로, 도중에 잘린
++       메시지도 여전히 파싱됩니다. 종류가 노드를 결정합니다. `type`, `sym`, `name`, `code`에는
++       고유한 케이스가 있고, 그 밖의 종류는 `Spanned`입니다.
++   entry .plain   모든 표시를 제거하고 보이는 내용만 남긴 텍스트
++       표시가 없는 텍스트는 파싱하지 않고 그대로 돌려줍니다.
++   entry #plain   이 노드의 보이는 텍스트: 자신의 텍스트, 또는 자식들의 텍스트를 이은 것
+
+@ 0 1 0 083d2679dab4cc4d12476d36f144cd9f
++ entry .Placeholder   컴파일러가 피클할 수 없었던 타입의 일부를 대신한 것
+
+% 1 1 0 199c4e074f36f5241d764565078cca99
+
+@ 0 7 0 040d2bb923ab551517f3bd1ac5c6d928
++       `Markup.Typed` 노드에 TASTy 페이로드를 주는 피클러는 클래스패스만으로 해석되는 것만
++       피클할 수 있습니다. 지역 타입이나 텀, 스콜렘, 타입 변수, 오류 타입은 최대 하위 트리
++       전체가 센티널 문자열 리터럴 타입 `⟨scala-diag:N⟩`으로 대체되고, 번호가 `N`인
++       `Placeholder`로 기록됩니다. 여기에는 `#kind`, `#name`, `#arity`, 정의된 곳, 그리고
++       컴파일러가 그것에 대해 `#printed`한 텍스트가 담깁니다. `Reifier.substitute`는 각 센티널이
++       있는 자리에 출력된 텍스트를 되돌려 놓으므로, `Local`이 어떤 클래스패스에도 없더라도
++       `List[Bad.Local]`은 `Bad.Local`과 함께 렌더링됩니다.
+
+% 2 1 0 1c592e04cc0ca21911cb733e123a0117
+
+% 3 1 0 0f65b79e773d586a146c596d685e6233
+
+% 0 1 0 131d0ae923e93e9615dddbcca2d5ad74
+
+% 0 1 0 06c02171d2c33f1a1eb422e2f67b23c3
+
+% 0 1 0 1a03b0be906bf49b1c04edec021be777
+
+% 0 1 0 0ec9f9ae299e503b136e72a162582fe6
+
+% 1 1 0 0562b756f05dbd8e1e8dae86782e00c5
+
+% 0 1 0 05c392df7bfdb1300324997d7f675aa7
+
+% 1 1 0 1342f732be9187f306dd4eb5c20da7a4
+
+@ 0 19 0 04285066a53954e4015a95ce4b14e557
++   entry .Prefix   자리표시자 센티널의 예약된 접두사, `⟨scala-diag:`
++       우연히 이것으로 시작하는 진짜 문자열 리터럴 타입은 컴파일러가 `esc:` 형태로
++       이스케이프하며, `escaped`가 이를 다시 읽어 냅니다.
++   entry .text   자리표시자 번호에 대한 센티널 텍스트: `⟨scala-diag:N⟩`
++   entry .reference   텍스트가 센티널 참조라면 자리표시자 번호
++       이스케이프된 리터럴을 포함해 그 밖의 텍스트에는 `Unset`입니다.
++   entry .escaped   텍스트가 이스케이프된 진짜 문자열 리터럴이라면 원래 리터럴
++       `⟨scala-diag:esc:…⟩`는 `…`를 돌려줍니다.
++   entry .decode   `|`로 구분된 여섯 필드로 만든 자리표시자, 또는 `Unset`
++       필드는 번호, 종류, 이름, 인자 개수, 정의된 곳(비어 있을 수 있음), 출력된 텍스트이며,
++       각각 `|`를 담게 될 경우 퍼센트 인코딩됩니다. 숫자가 아닌 번호, 또는 너무 적거나 많은
++       필드는 `Unset`을 주며, 알 수 없는 종류는 `PlaceholderKind.Other`로 보존됩니다.
++   entry #id   센티널이 참조하는 자리표시자의 번호
++   entry #kind   대체된 것: 지역 타입이나 텀, 오류, 타입 변수, 또는 스콜렘
++   entry #name   대체된 것의 이름
++   entry #arity   대체된 것의 타입 매개변수 개수
++   entry #definedAt   컴파일러가 기록한 대로의 정의된 곳, 또는 `Unset`
++   entry #printed   컴파일러가 그것에 대해 출력한 텍스트, 렌더링할 때 그 자리에 쓰임
+
+@ 0 1 0 0e45e5faaf73b15b0c5f8db3a89d90a7
++ entry .PlaceholderKind   자리표시자가 대체한 것의 종류
+
+% 1 1 0 0a2c9583ecf498401630efa18aae6967
+
+@ 0 1 0 0c6aec073574691a02ec37c219c0a4fc
++       `PlaceholderKind(text)`는 전송 이름에서 종류를 읽습니다:
+
+% 2 1 0 0b07d6136ce5552200b7146aabcfee94
+
+@ 0 9 0 1ccdf9c72b5cbc8e1aa3c226febaf73f
++       column  케이스
++       column  전송 이름
++       column  대체된 것
++       row  `LocalType`  `local-type`  컴파일 단위에 지역적인 타입 정의
++       row  `LocalTerm`  `local-term`  컴파일 단위에 지역적인 텀 정의
++       row  `Error`  `error`  오류 타입
++       row  `Typevar`  `typevar`  인스턴스화되지 않은 타입 변수
++       row  `Skolem`  `skolem`  스콜렘
++       row  `Other(kind)`  그 밖의 모든 것  이 라이브러리가 모르는 종류, 컴파일러의 텍스트를 보존함
+
+% 1 1 0 1c1697438e05b1df132dce798357ffae
+
+@ 0 1 0 156f9152bc9cc2781fae2e28d2073ed7
++   entry .apply   전송 이름으로부터 만든 종류, 알 수 없는 이름은 `Other`로 보존함
+
+@ 0 1 0 11f9ac386941d5dd032ce2013fe107ed
++ entry .Rendition   심볼 참조가 제시되는 형태: 기본, 선언, 위치 지정, 전체
+
+% 1 1 0 0eaeb636df82922c0f7d133f96cb75ff
+
+@ 0 2 0 17b9b776e3c1790400806d6e54675a0a
++       `Textual`을 제외한 모든 `Markup` 노드가 지닙니다. 표시의 `style` 속성에서 파싱되지만
++       시각적 스타일은 아닙니다. `Rendition(text)`는 전송 이름에서 이를 읽습니다:
+
+% 2 1 0 153960f7c34ab80213c4359539ae8b7c
+
+@ 0 7 0 0c4d8716df583cf506e34b5ded0edbd4
++       column  케이스
++       column  전송 이름
++       column  심볼이 표시되는 방식
++       row  `Declaration`  `dcl`  선언으로: `def act: Int`
++       row  `Located`  `located`  위치가 지정된 이름으로
++       row  `Full`  `full`  전체 이름으로
++       row  `Default`  그 밖의 모든 것, 또는 `Unset`  평소에 출력되는 대로
+
+% 1 1 0 1b787c8d9a237ba513edc990cc2421d9
+
+@ 0 1 0 086366e63624d78702a7dbb6059a8de5
++   entry .apply   선택적 전송 이름으로부터 만든 렌디션, 없거나 알 수 없으면 `Default`
+
+@ 0 1 0 07e98667f8ac752d14ce28189d8f014f
++ entry .Reifier   의미 진단 안의 TASTy 타입들을 stenography `Syntax`로 다시 언피클함
+
+% 1 1 0 0362fbbfe0344a3d16cc57c93ecd808f
+
+@ 0 6 0 1eb90a6f0cb5949c042cb3b79b539a63
++       `Reifier(classpath)`는 hellenism `LocalClasspath` 위의 컴파일러 컨텍스트를 담으며, 이
++       컨텍스트는 처음 쓸 때 지연하여 만들어집니다. 이 컨텍스트에 대해 각 `Markup.Typed` 노드의
++       TASTy 페이로드가 타입으로 언피클되고 stenography `Syntax`로 렌더링됩니다. 클래스패스는
++       진단된 코드가 컴파일될 때 쓰인 것이어야 합니다. 피클러는 페이로드가 클래스패스만으로
++       해석됨을 보장하며, 그 밖의 모든 것은 `Placeholder`로 대체되었고, `Reifier.substitute`가
++       이를 출력된 텍스트로 되돌려 놓습니다.
+
+% 2 1 0 12d1904dca711d4700390a2a1f0d79b2
+
+% 3 1 0 13dda6292de5c3de1263ee0c7ed948f9
+
+% 1 1 0 137597125b21f63c186261e669985a5b
+
+% 2 1 0 1e96b9abc0fcba340070a39287452576
+
+% 0 1 0 195cd0173d523ce2111e41aa1fca939b
+
+% 0 1 0 1e2355df2af30ca113f56b995457e3a0
+
+% 0 1 0 0f1c50ba9254b1911afb162fdf1ac8f7
+
+% 0 1 0 1545b2f815f548860975fa87e9745a61
+
+% 0 1 0 0ff9de39011e863f1462a00e5bf36349
+
+% 1 1 0 16ecbd5479ba18e50a10ba6b2ee829d0
+
+@ 0 3 0 05a4b6115b48251214f7a529a32c1cf1
++       리파이어는 메시지마다 만들 것이 아니라 보관해 둘 값입니다. 그 컨텍스트는 클래스패스의
++       심볼 테이블을 한 번 로드합니다. `render`와 `teletype`은 이것을 하나 받으며, `#imports`는
++       렌더링이 축약할 때 기준으로 삼는 `Imports`를 만듭니다. `delicious.scala`에 있습니다.
+
+% 1 1 0 1c0735ad49f621ae0dde793edb408b41
+
+% 1 1 0 0f60779434b6b2910b50bb3b29932007
+
+% 2 1 0 08a9d4330436429c0f109c550354d8ab
+
+@ 0 6 0 0eb55383ef37e104176c8dd71aeae3c0
++   entry .substitute   `Syntax` 안의 자리표시자 센티널을 출력된 텍스트로 다시 씀
++       `Syntax`를 순회하며, 텍스트가 인용된 `⟨scala-diag:N⟩` 센티널인 각 기본 요소를 자리표시자
++       `N`의 출력된 텍스트로 된 `Syntax.Symbolic`으로, 이스케이프된 각 진짜 리터럴
++       `⟨scala-diag:esc:…⟩`를 그것이 나타내던 리터럴로 대체합니다. 피클러가 최대 하위 트리
++       전체를 대체하므로 센티널은 언제나 완전한 타입일 뿐 생성자나 접두사가 되는 일이 없기에 이
++       방식은 건전합니다. 그 밖의 기본 요소는 그대로 둡니다.
+
+% 2 1 0 0ed588a31e11140b06fcfb7f522b7f3d
+
+% 3 1 0 0a9105b2f3e04f3b00e26e657b2701ad
+
+% 0 1 0 10481c013d965c211e512b4f0987d478
+
+% 0 1 0 12b3513a81ea8f6d1f36f999290ec088
+
+% 0 1 0 19c6a115b3c0368009f7313a8bea8395
+
+% 0 1 0 0989867aa0f4996610d3998ab37a7d66
+
+% 0 1 0 0c569ad83d9a41ea14aa8667a33d4405
+
+% 1 1 0 0800bb2e9b9f94ec1dd3e8b9cae448d9
+
+@ 0 10 0 112ae7e59446139a1f5518baac639ab3
++   entry #imports   이 클래스패스에 대해 렌더링하기 위한 `Imports`, `export`를 해석한 것
++       `reifier.imports(designators, direct)`는 리파이어의 컨텍스트 아래에서의
++       `Imports.resolve`입니다. 와일드카드 스코프가 `designators`이고 직접 임포트된 이름이
++       `direct`인 `Imports`이며, `designators` 각각에 선언된 모든 `export` 별칭의 대상(타입과
++       컴패니언)으로 확장됩니다. 와일드카드로 임포트한 프렐류드를 통해 닿는 타입(`import
++       soundness.*` 아래의 `jacinta.Json`)이 사용자가 쓸 법한 대로 말단 이름 `Json`으로
++       렌더링되는 것은 이 덕분이며, 손으로 만든 `Imports`는 그것을 한정된 이름으로
++       렌더링합니다. export를 선언하지 않거나 해석할 수 없는 스코프는 아무것도 추가하지 않으며
++       예외를 던지지 않습니다. 두 집합 모두 `Imports` 자체가 담는 대로 표준 라이브러리의
++       `scala.collection.immutable.Set[Designator]`입니다.
+
+% 2 1 0 108105e6ffc401a71c4add3135b9ea37
+
+% 3 1 0 19ae83a5658d68b6155d15d7c99551f3
+
+% 1 1 0 10f090fe19e7ee750458b0e6da583f6b
+
+% 0 1 0 10b704fe52bb6dee1f18ea5b12009793
+
+% 0 1 0 0f868c383c2afcbe1d0b597309c15d47
+
+% 0 1 0 1df60d62fdbecea91a7a49c2dcd8a040
+
+% 0 1 0 1fa71ac0b0bb1d170dd8174b1e5a2017
+
+% 1 1 0 13077f144c7aad810cae270f077295d2
+
+@ 0 7 0 08cea3b13a3fca9318808eed926b0ad9
++   entry #syntax   `Markup.Typed` 노드 페이로드의 `Syntax`, 언피클할 수 없으면 `Unset`
++       노드의 Base64 TASTy를 디코딩하고, 리파이어의 컨텍스트 아래에서 타입 트리로 언피클하며,
++       그 타입을 stenography `Syntax`로 변환하고, 노드의 자리표시자들로 `Reifier.substitute`를
++       적용합니다. 페이로드가 없는 노드, 또는 페이로드를 언피클할 수 없는 노드(다른 컴파일러
++       버전으로, 또는 다른 클래스패스에 대해 피클된 것)는 오류가 아니라 `Unset`을 주므로,
++       호출자는 노드의 출력된 자식들로 대체합니다.
+
+@ 0 8 0 104d454ca16141bd1a54695b5aba3c1a
++ entry .render   모든 타입을 stenography로 다시 렌더링한 텍스트로서의 의미 메시지
++     `delicious.scala`에 있는 `SemanticMessage`의 확장입니다.
++     `message.render(reifier)(using Imports)`는 메시지의 노드들을 이어 붙이는데, 각
++     `Markup.Typed` 노드는 `reifier.syntax(node)`의 `Syntax#text`로 렌더링하고(스코프에 있는
++     `Imports`에 따라 축약되므로, `List[Int]`는 `scala.*`를 임포트한 경우 `List[Int]`로,
++     `Imports.empty` 아래에서는 `scala.collection.immutable.List[scala.Int]`로 읽힙니다), 그 밖의
++     모든 노드는 보이는 텍스트로 렌더링합니다. 실체화할 수 없는 타입은 컴파일러가 출력한
++     텍스트로 대체되므로, 결과가 `SemanticMessage#plain`보다 나빠지는 일은 결코 없습니다.
+
+% 2 1 0 1b7485af4daa45d5134d2a485752597b
+
+@ 0 1 0 08f225166e68361705acb5dcc1e7e2be
++     alternative 일반
+
+% 1 1 0 0a0ea2de9a05df011d64223ddb917928
+
+% 2 1 0 1754ae32105eed9a12f190ac4cd0232e
+
+% 0 1 0 0f4d5c6b3daf24ef0a83e2fd2e1eda07
+
+% 0 1 0 07af79ab4f9a50800e235710fa93f5f0
+
+@ 0 1 0 18f167d6b882391f0514f14b61cf37e6
++     alternative 완전한 이름
+
+% 1 1 0 0bf289308be305f003e966b06a846e7a
+
+% 2 1 0 06be9f9b3ae47e9a01deb44e0f56c2cf
+
+% 3 1 0 136879d3ebd4bc2505af849ddcfda1eb
+
+% 4 1 0 0a4bc5437cc8088405cb1f154094c80b
+
+% 0 1 0 0292c53d6b9facfb083437abf8e55e4d
+
+% 1 1 0 08b9d33086c6b7a51fdebb42dda4a2bc
+
+% 0 1 0 1327d12ef7f16c220d8e1add77a2793f
+
+@ 0 1 0 009f567177c2f1451c570616f775c979
++     alternative 축약
+
+% 1 1 0 0bd3ad58a779fb3906763955d706bf7a
+
+% 2 1 0 1a2da4d7a0e4dbbc15a9760d4f966e4c
+
+% 3 1 0 1b87fc0d3634d4c80f39cbac8961b2d4
+
+% 4 1 0 0b3955b7512895240c6644555eda4ac4
+
+% 0 1 0 01bfbc019f831d16179a311ca587130a
+
+% 1 1 0 0a3cb561e8020c2212906907c5fb95d1
+
+% 0 1 0 1422cdf8f4c1c07209d70bd006942562
+
+% 1 1 0 0959e5a974f123191283828c2f663165
+
+% 1 1 0 11e767d9efb47d1a0f4b85a0051bf1dd
+
+@ 0 10 0 1bd89306f11969c6124d04ec4aa038df
++ entry .teletype   코드와 타입을 구문 강조한, 스타일 있는 터미널 텍스트로서의 의미 메시지
++     `delicious.ansi`에 있는 `SemanticMessage`의 확장으로, `delicious.teletype(message)(reifier)`로
++     호출합니다. `teletype`이 escapade의 `Teletypeable` 렌더링인 우산 패키지로는 내보내지지
++     않습니다. 스코프에 `Imports`, `ScalaSyntaxPalette`, `Highlight`가 필요합니다(토큰화된
++     `Highlight.default`는 임포트 없이 찾아집니다). 각 `Markup.Code` 노드는 harlequin이 Scala
++     텀으로 강조하고, 각 `Markup.Typed` 노드는 `Reifier`를 통해 실체화되어 `Imports`에 맞춰
++     렌더링된 뒤 타입 위치에서 강조됩니다. 실체화할 수 없는 타입은 대신 컴파일러가 출력한
++     텍스트에서 강조됩니다. 컴파일러 자신이 텍스트에 넣은 ANSI 스타일은 먼저 제거되므로, 강조는
++     처음부터 새로 이루어집니다.
+
+% 2 1 0 02a363100a696c5100a56ada7739d6e7
+
+% 3 1 0 02c6f418f1aa06240a45a058ab83c53e
+
+% 1 1 0 0ea062f168fab3031f31d3875dd50b06
+
+% 2 1 0 18dad787821159e5025eb2fa9c86c403
+
+% 0 1 0 077749de4e6b83e1063dc8ed9e357a72
+
+% 0 1 0 045552636ab390d117494ddfc8a2cba6
+
+% 0 1 0 0d545189ad4bcdc80b75e86e9b2c7856
+
+% 0 1 0 16ed73310fd01ea417e78b58a524b3cb
+
+% 0 1 0 14c0ffec95a94f360596baac5450968a
+
+% 0 1 0 14e6d1d56a0552390c9137daf72bee47
+
+% 0 1 0 0c9a0d1bde7ffcc915b9a6695ce25e96
+
+% 0 1 0 00c4e3ca5bc9383204aac10905120d1f
+
+% 0 1 0 118fb17f1caf098918184c1d6c93ae00
+
+% 0 1 0 15dd2babbd84a4c90944ab37c1a8abef
+
+% 0 1 0 05278e039bf9d64f00722c5f62fd5de3
+
+% 0 1 0 0d90b6038e246a4b1921011701c01ff1
+
+% 0 1 0 1042c10eb6cdab760947b72144b2dac4
+
+% 0 1 0 0413921d2621b6490e9735fb408ab1d7
+
+% 0 1 0 162e7b79aecaa52800616c39be3cf672
+
+% 0 1 0 1753044b6845d15418eede5a99d422ca
+
+% 0 1 0 062c59b8d875ec261ce4b99c9cfe00dd
+
+% 0 1 0 1cdd72dd4df554520b96e8d4e6782f5e
+
+% 1 1 0 0da0658abe450d250c0bd0f46a90d6bf
+
+% 0 1 0 09eae7e79421fb3c052f2f5b5e3d6378
+
+% 0 1 0 1ea2a0c5d02d95de122077dbea9f8dd8
+
+% 0 1 0 0ce90d10d03eeb7916a3b4500345d00d
+
+% 1 1 0 1a99c6a08f9cc5b1107d21462d2e25e8
+
+@ 0 2 0 111699e3c2a541580a1c44d66bcfc99d
++     팔레트는 색의 선택이므로 어떤 라이브러리도 `ScalaSyntaxPalette`를 제공하지 않습니다.
++     프로그램은 예시처럼 각 액센트에 색을 지정한 팔레트를 given으로 정의합니다.
+
+@ 0 1 0 009b7ab22dca918404eb284fcbf03aba
++ entry .Shim   delicious가 감싸는 컴파일러 내부 API의 표기, 컴파일러 스트림별로
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 7 0 0c614c333d6a3455102d04de83a2a369
++       직접 사용하기 위한 것이 아닙니다. `delicious.compiler`는 Scala 3.9 스트림용 `Shim`
++       하나와 3.10용 하나를 담으며, 각 스트림의 형태에 맞춰 같은 이름을 정의하므로, delicious의
++       나머지 부분은 어느 쪽이 쓰이는지 알 필요가 없습니다.
++   entry .compilationUnitInfo   가상 파일과 그 `TastyInfo` 위의 `CompilationUnitInfo`
++       3.9는 `TastyInfo`를 값으로 받고 3.10은 지연 로더로 받습니다. 트리 언피클러가 이를
++       무조건 읽으므로, shim은 각 스트림이 기대하는 대로 언제나 이를 제공합니다.

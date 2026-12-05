@@ -1,0 +1,535 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 004a1f01fc0dff17145fbd3f35b0816d
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 09d3d8daeea3f67a102196a137ebbdd2
++ info   값을 텍스트로 바꾸는 두 가지 렌더링: 프로그램 사용자를 위한 `show`, 프로그래머를 위한 `inspect`
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 13b7d55ec18e5adc07acf3146bda6acb
++     _Spectacular_는 값이 텍스트가 되는 두 가지 이유를 구분합니다. `show`는 값을
++     **사람**을 위해, 즉 메시지나 로그 줄이나 화면에 들어갈 형태로 `Showable` 인스턴스를
++     통해 렌더링하며, 인스턴스가 없는 타입에 대해서는 컴파일 오류이므로 사용자에게 결코
++     닿아서는 안 되는 값은 그저 인스턴스를 갖지 않으면 됩니다. `inspect`는 값을
++     **프로그래머**를 위해, 즉 디버깅과 테스트 출력을 위한 모호하지 않고 한 줄이며 소스
++     같은 형태로 `Inspectable` 인스턴스를 통해 렌더링하며, 언제나 성공합니다. 구조적
++     렌더링을 파생하거나, 최후의 수단으로는 빌려 온 렌더링에 표시를 붙입니다.
+
+% 2 1 0 1c5307a8d3f241100045ece9f798b311
+
+% 3 1 0 022ea62af8dd535e0765103bc914457e
+
+% 0 1 0 111ba3b0152c0d27148d3e15fb767da5
+
+% 0 1 0 18ee8e1ba585b2ee198a70721d374a1a
+
+% 0 1 0 07798669b2774c5309d45356d7768cd1
+
+% 0 1 0 1bb4cafea7927d1c1dab712eccf8cf72
+
+% 0 1 0 0f4b9db8cbe7051f1986899076d2c414
+
+% 0 1 0 1c265419279a7ef207d00fba71437906
+
+% 1 1 0 02c11d8990e62a2416311f0ac8f6a6e8
+
+@ 0 2 0 0d6b9d2c3781a8750246c510b3508d00
++     같은 `Showable` 인스턴스가 `t"…"` 보간을 구동하므로 치환된 값은 show되며,
++     `Showable`은 `Communicable`이기도 하므로 `m"…"` 메시지에 치환할 수 있습니다.
+
+@ 0 3 0 14dff66d5a7c29b90b12738ca7208928
++     `Boolean`에는 하나뿐인 명백한 렌더링이 없으므로, 이를 보여 주려면 스코프에
++     `Affirmation`이 있어야 하며, `affirmations` 패키지의 given 중 하나를 이름으로 임포트해
++     고릅니다. `import soundness.*`는 given을 임포트하지 않으며, 기본값은 의도적으로
++     없습니다.
+
+@ 0 2 0 1e132612e159141f18c162501f008922
++     `Inspectable`의 렌더링은 모든 Soundness 타입에 걸쳐 하나의 표기법을 따르므로, 두
++     타입이 같게 렌더링되는 일은 없습니다:
+
+% 0 1 0 1b6bea430224b167173b77cbfa415e01
+
+@ 0 14 0 10a28f10b2551a33190308cf373d137f
++     column  값
++     column  렌더링
++     row  `List`  `[a, b]`
++     row  `Set`  `{a, b}`
++     row  `Map`  `{k → v}`
++     row  `Ledger`  `⟦k → v⟧`
++     row  `Sequence`  `⟨ a b ⟩`
++     row  곱 타입 값  `Name(field:value ╱ …)`
++     row  값이 있는 `Optional`  `｢value｣`
++     row  값이 없는 `Optional`  `○`
++     row  텍스트  `t"…"`
++     row  문자  `'x'`
++     row  크기가 정해진 수  위첨자 접미사, `42ᵘ⁸`
++     row  서수  위첨자 접미사, `1ˢᵗ`
+
+% 1 1 0 1de1fa85c90e932302db9c7d8f344aa7
+
+@ 0 3 0 038cf486417fa730022f2a47284a5334
++     고유하지 *않은* 렌더링은 마커를 지닙니다. `toString`에는 `“…”`, 빌려 온 `Showable`
++     형태에는 `⸢…⸣`, 빌려 온 `Encodable in Text` 형태에는 `⸤…⸥`이며,
++     `Inspectable.fallbacks`가 이를 찾아냅니다.
+
+@ 0 3 0 1f51589fab749e030ea649ba67cbb254
++     이 라이브러리에는 모든 플랫폼용으로 컴파일되는 소스 집합 `spectacular.core` 하나가
++     있습니다. 모든 것이 `soundness` 우산 패키지로 내보내지며, `affirmations` 선택
++     패키지는 우산 패키지 자신의 것과 합쳐집니다.
+
+% 0 1 0 129c0b8b64cee0420c8e0ea5ad9fcae1
+
+% 0 1 0 0108f75647c456f308c7a66a5d157d69
+
+% 0 1 0 1e51b6b85bca5f8e04623ce95d392494
+
+% 0 1 0 006a2e098fbd5de0107280f0eefa5ac2
+
+% 0 1 0 017db0d687bd1b801350d05a078eccd5
+
+@ 0 5 0 19a4a9bb533c34fc036a607edee8a965
++ entry .show   값을 `Showable` 인스턴스를 통해 사람이 읽을 텍스트로 렌더링함
++     타입에 `Showable`이 있는 모든 값에 대한 확장입니다: `value.show`는
++     `Showable.text(value)`입니다. 인스턴스가 없는 타입은 보여 줄 수 없으며, 요청하면
++     `toString`으로 조용히 대체되는 것이 아니라 컴파일 오류가 납니다. 따라서 인스턴스가
++     없다는 것이 곧 타입이 표시용이 아니라고 말하는 방법입니다.
+
+% 2 1 0 16ace8abc1fc40741064f3342bdd6f07
+
+% 3 1 0 0f37e0ffd67a6d1f142348b1d166df71
+
+% 0 1 0 1a0bd77440a1afcd05a73c67b59e9098
+
+% 0 1 0 1cd80bc7e5a20a6d1c5cff274bfcc198
+
+% 1 1 0 0032e268fd318a4f05cbb1ff5c16465c
+
+@ 0 2 0 13ff6595eb35d10d0dd87272a60f1f6e
++     값을 `t"…"`에 보간해도 같은 방식으로 보여 줍니다. 언제나 성공하는 디버깅 형태가
++     필요하면 `inspect`를 쓰십시오.
+
+@ 0 5 0 1dde755339a597ef1c41be5de73f16cc
++ entry .inspect   값을 `Inspectable`을 통해 프로그래머를 위한 모호하지 않은 텍스트로 렌더링함
++     모든 값에 대한 확장입니다. `value.inspect`는 `Inspectable.text(value)`이며,
++     `Inspectable.derived`가 모든 타입을 포괄하므로 컴파일에 실패하는 일이 없습니다.
++     렌더링은 간결하고 한 줄이며, 비용이 적게 드는 곳에서는 유효한 소스를 닮았고, 값의
++     *정적* 타입에서 의미 있는 상태를 모두 보여 줍니다.
+
+% 2 1 0 119dd9d57f4d10de14d355d80cdd53cf
+
+% 3 1 0 16ccddd5d6ba37f9009aeafb974de351
+
+% 0 1 0 03fa5901efb65de71e683184e9d8c495
+
+% 0 1 0 0653ee11dfccbfd516a531cd598c5291
+
+% 0 1 0 105a22e9676c91e516b8b81a043ca0e3
+
+% 1 1 0 08190b77954f25040abb8f5e3f389def
+
+@ 0 2 0 114588057a63ad3115ba291f0d5076d0
++     렌더링은 정적 타입에 따라 달라집니다. `Any` 타입의 값은 `“…”` 표시가 붙은
++     `toString`으로 대체됩니다. 표기법과 대체 순서는 `Inspectable`을 보십시오.
+
+@ 0 1 0 06349c54a2554f4b1227467330725e1f
++ entry .Showable   사람에게 표시할 수 있는 값의 타입클래스, `value is Showable`로
+
+% 1 1 0 1fbaf02aa5793e3d0fa2c57da4cc73ca
+
+@ 0 3 0 0abfad0d29408e650f3398a0571837e1
++       메서드가 하나인 타입클래스 `text(value: Self): Text`이므로, 인스턴스는 값에서 그
++       텍스트로 가는 함수로 씁니다. `Communicable`을 확장하므로 보여 줄 수 있는 값은
++       `m"…"` 메시지에도 그 텍스트의 `Message`로서 치환할 수 있습니다.
+
+% 2 1 0 1f4bb862fc855677140227f827c58266
+
+% 3 1 0 0e5f4a725071df2e105f97e04da8e047
+
+% 0 1 0 1841ca150a515c480de45042492abd6c
+
+% 0 1 0 19067f76d063d6950b5af7a09323234a
+
+% 0 1 0 1a513ea61155c70f1495dca709b281f6
+
+% 1 1 0 18d7e4237ef2bf97124ff506250319e2
+
+@ 0 6 0 1201d9bed979d90d1618001b2894dc35
++       `Showable`은 의도적으로 까다롭습니다. 파생도 대체도 없으므로, 타입은 누군가 그것이
++       어떻게 보여야 할지 결정했을 때만 보여집니다. 컴패니언은 원시 타입, `Text`,
++       `String`, `Message`, `Memory`, 모든 Scala `enum`, 모든 `Textualizable` 타입,
++       그리고 Soundness 컬렉션에 대한 인스턴스를 담습니다. `Double`에는 스코프의
++       `DecimalConverter`가, `Boolean`에는 `Affirmation`이 필요한데, 둘 다 컨텍스트와
++       무관한 하나뿐인 형태가 없기 때문입니다.
+
+@ 0 3 0 077a8dd82832cf5d0d8b2b95373a23c7
++       세분화된 타입(브랜드가 붙은 리스트, 리터럴 타입)에 대한 인스턴스는 그 주체의 하위
++       타입들에 대해 써야 합니다(`[self <: Play] => self is Showable`). `Self`는 불변이므로
++       `Play`에 대한 인스턴스는 세분화가 붙은 `Play`를 포괄하지 않기 때문입니다.
+
+% 0 1 0 054a0f456fff0d1b16950c7c5cd08d95
+
+% 0 1 0 03ec24798555039b13e1fae02f0e6f64
+
+% 0 1 0 0460ddf9c54dc8281e6b24cfd987bed0
+
+@ 0 19 0 0af697bd3d4a2ce016ad7713dbc5ff9f
++   entry #text   값을 텍스트로 렌더링함
++   entry #message   값을 `m"…"` 보간을 위한 `Message`로 렌더링함
++       `Message(text(value))`: 모든 `Showable`을 `Communicable`로 만드는 멤버입니다.
++   entry .showable   `Textualizable` 값을 그 텍스트화를 통해 보여 줌
++   entry .text   `Text`와 그 모든 하위 타입을 있는 그대로 보여 줌
++   entry .string   `String`을 그 텍스트로 보여 줌
++   entry .char   `Char`를 한 글자짜리 텍스트로 보여 줌
++   entry .long   `Long`을 접미사 없이 10진수로 보여 줌
++   entry .int   `Int`를 10진수로 보여 줌
++   entry .short   `Short`를 10진수로 보여 줌
++   entry .byte   `Byte`를 10진수로 보여 줌
++   entry .message   `Message`를 그 텍스트로 보여 줌
++   entry .double   `Double`을 스코프의 `DecimalConverter`를 통해 보여 줌
++       자릿수, 표기법, 반올림을 결정하는 `DecimalConverter`가 필요합니다. 그것이 없으면
++       `Double`은 아예 보여지지 않습니다.
++   entry .boolean   `Boolean`을 스코프의 `Affirmation`을 통해 보여 줌
++       `affirmations` 패키지에서 이름으로 임포트하거나 지역적으로 정의한 `Affirmation`이
++       필요합니다. 그것이 없으면 `Boolean`은 아예 보여지지 않는데, `true`와 `false`를
++       가정하는 것은 컨텍스트를 가정하는 것이기 때문입니다.
+
+% 2 1 0 0966de77a20430741086d785b4e99957
+
+% 3 1 0 01b6ab3065e045d41aee90c4efe68236
+
+% 0 1 0 04e290179737ee7d1db4efe334260f63
+
+% 0 1 0 0c22667d13e53e261853f5c8672cf960
+
+% 1 1 0 0c7be37ba5e295a70f524c826e7de5b0
+
+@ 0 17 0 1dfd5e1328ddf9cf1a74d7f271ce246a
++   entry .option   Scala `Option`을 보여 줌: 그 값, 또는 `none`
++   entry .memory   `Memory` 크기를 그 자체의 `text` 렌더링으로 보여 줌
++   entry .enumeration   임의의 Scala `enum`의 케이스를 그 이름으로 보여 줌
++       모든 `reflect.Enum`은 그 `toString`, 즉 케이스의 이름으로 보여지므로, 다른 형태가
++       필요하지 않은 한 열거형은 자신의 인스턴스가 필요 없습니다. 매개변수화된 케이스는
++       인자와 함께, 그러나 레이블 없이 보여집니다.
++   entry .set   `Set`을 `{a, b}`로 보여 줌, 각 요소도 show됨
++   entry .list   `List`를 `[a, b]`로 보여 줌, 각 요소도 show됨
++       `List[element]`의 하위 타입들에 대해 쓰였으므로, 브랜드가 붙은 리스트(비어 있지
++       않다고 알려진 `List`)도 보여집니다.
++   entry .sequence   `Sequence`를 `[ a b ]`로 보여 줌, 각 요소도 show됨
++   entry .none   `None`을 `none`으로 보여 줌
++   entry .specializable   `Specializable` 마커를 소문자 이름으로 보여 줌
++   entry .zerary   `Ordinal`을 0부터 세는 형태 `3.₀`로 보여 줌
++   entry .typeRepr   매크로 안에서 매크로의 `TypeRepr`을 소스 이름으로 보여 줌
++       `Quotes`가 필요합니다. 이름은 stenography가 타입을 렌더링하는 방식으로 렌더링됩니다.
++   entry .meta   매크로 안에서 매크로의 `Type[T]`를 소스 이름으로 보여 줌
+
+@ 0 1 0 1170b2b48d2e95311042291b2f4b510b
++ entry .Inspectable   모든 값이 가지는 디버그 표현의 타입클래스, `value is Inspectable`로
+
+% 1 1 0 09ab7b24ba2ec69305bb3b8ceef5505a
+
+@ 0 4 0 0ddff45bb7141f170ac0cef04dac2533
++       메서드가 하나인 타입클래스 `text(value: Self): Text`로, 프로그래머가 디버거나 테스트
++       출력에서 읽도록 값을 렌더링합니다. `Showable`과 달리 전체적입니다. 타입에 자신의
++       인스턴스가 없으면 (`Inspectable2`에서 물려받은) `derived`가 인스턴스를 공급하며,
++       다음을 차례로 시도합니다
+
+@ 0 6 0 1fb818e5fa78f5b413605197cb234ac1
++       1. `Encodable in Text`, 빌려 와서 `⸤…⸥` 표시를 붙임;
++       2. `Showable`, 빌려 와서 `⸢…⸣` 표시를 붙임;
++       3. `Optional` 타입(`Mandatable`), `｢value｣` 또는 `○`로;
++       4. 모든 case 클래스, 열거형, 봉인된 계층에 대해 `Derivation`을 통한 구조적
++           렌더링;
++       5. 값의 `toString`, `“…”` 표시를 붙임.
+
+@ 0 3 0 108bf24c180c100b1fa76ac4dec30250
++       타입의 컴패니언이나 이곳에 있는 고유 인스턴스는 이들 모두보다 우선합니다. 표시는
++       의도된 것입니다. 빌려 온 렌더링은 디버그 형태가 아니라 전송 형식이나 사람용
++       형태이며, 읽는 사람은 타입에 인스턴스가 없다는 것을 한눈에 알아봐야 합니다.
+
+% 2 1 0 070380bf901687a108c3159f1d566bc0
+
+% 3 1 0 01a167ade2b612fa1059c935cb7d746f
+
+% 0 1 0 038481e8483316b510f11c01e67fb2d5
+
+% 0 1 0 1475fadc6b8c1dc11297158ef4566fe2
+
+% 0 1 0 04a0c3e0d6dd71a30a5c2663899a1e3b
+
+% 0 1 0 1c7de876e001e2d30178b0071e0f869c
+
+% 0 1 0 120c0a0b7482f9760b1f695d7a0c41b4
+
+% 0 1 0 0c472f89b5ecfde5140bd594c5feba5a
+
+% 1 1 0 0a5b6c611d6d0b8f0da3f1ddca05a4f6
+
+@ 0 10 0 10ab48c31d52ca761acb54ebf94c8948
++       인스턴스가 없다고 컴파일 오류가 나는 일은 결코 없으므로, 포괄 범위는 조용히 퇴보할
++       수 있습니다. 타입에 세분화가 붙으면 그 렌더링이 `toString`으로 떨어집니다. 이를
++       막으려고 라이브러리의 테스트가 단언하는 대상이 `.fallbacks`입니다. 인스턴스는 그
++       주체의 하위 타입들에 대해 써야 합니다(`[self <: Port] => self is Inspectable`).
++       `Self`는 불변이므로 `Port`에 대한 인스턴스는 `Port over Tcp`를 포괄하지 않기
++       때문입니다. 매개변수화된 주체라면 두 번째 타입 매개변수가 아니라
++       와일드카드(`[self <: Cookie[?]]`)로 매개변수를 바인딩하십시오. 두 번째 타입
++       매개변수는 해석에 조용히 실패할 수 있습니다. 불투명 컬렉션 `List`, `Set`, `Map`,
++       `Chain`은 예외이며 정확한 `Self`를 유지합니다. 인스턴스는 최상위가 아니라 주체의
++       컴패니언에 두어, 찾는 데 임포트가 필요 없게 합니다.
+
+@ 0 1 0 14c0d25300a6ac3210d3be7e8aff6281
++       범주별로 쓰이는 표기법은 다음과 같습니다:
+
+@ 0 9 0 0581782c39906d280135a921ac1b6073
++       - 컨테이너: 리스트 `[a, b]`, 집합 `{a, b}`, 맵 `{k → v}`, 레저 `⟦k → v⟧`, 시퀀스
++         `⟨ a b ⟩`, 배열 `⦋…⦌`, 동결된 배열 `⁅…⁆`, 지연 체인 `a ⋰ b ⋰ ..?`
++       - 곱 타입: `Name(field:value ╱ field2:value)`, 튜플 `(a ╱ b)`, 이름 있는 튜플
++         `(name:value ╱ …)`
++       - 선택성: 값이 있으면 `｢value｣`, 없으면 `○`
++       - 텍스트: 이스케이프가 적용된 `t"…"`, 문자는 `'x'`
++       - 수: `3`, `3L`, `3.1F`, `3.toByte`, `BigInt(42)`. 크기가 정해진 수는 `42ᵘ⁸`,
++         `-7ˢ³²`, `2Fᵇ⁸`, `3.14ᶠ⁶⁴`
++       - 위치: 서수 `1ˢᵗ`, 구간 `1ˢᵗ‥5ᵗʰ`, 스팬 `⟪4:8+5⟫`
+
+% 0 1 0 028c9fa119d499711832636bca3efefc
+
+% 0 1 0 0c7de4a9cef4e99c108787751c26e02d
+
+% 0 1 0 1ec09ea5f9520b9317bc0800d08a225d
+
+@ 0 9 0 1c45a5bcb66a916515cb3ec319ace763
++   entry #text   값을 프로그래머가 읽도록 렌더링함
++   entry #contramap   다른 타입에 대한 인스턴스, 이 타입으로의 변환을 거쳐 렌더링함
++       `inspectable.contramap[Celsius](_.degrees)`는 `Celsius`를 그 도수가 렌더링되는
++       방식으로 렌더링합니다. 람다는 순수해야 합니다.
++   entry .fallbacks   렌더링 중 고유하지 않았던 것들: `“…”`, `⸢…⸣` 또는 `⸤…⸥`를 지닌 것
++       빌려 오거나 `toString`으로 만든 렌더링의 세 마커 중 하나를 포함하는 렌더링을 순서대로
++       반환합니다. 라이브러리의 테스트는 자신의 타입이 모두 고유하게 inspect된다고
++       단언하며, 포괄되지 않은 타입이 보고*된다는* 것을 단언하는 사례와 짝지어야
++       합니다. 그래야 검사가 공허하게 통과할 수 없습니다.
+
+% 2 1 0 1bebacdbbe0026080227a512d07915b9
+
+% 3 1 0 1b812eff558d441f19b36d79cf4e60be
+
+% 0 1 0 1d71d747992e8e1e1ba35accae1a5a78
+
+% 1 1 0 1de19ba0e6b6d4600d09671c9c712d39
+
+@ 0 7 0 0995a3a29476b0ec13312c3ef7495be4
++   entry .marker   문자가 대체 마커 `“`, `⸢`, `⸤` 중 하나인지 여부
++   entry .escape   문자를 Scala 리터럴에 쓰일 형태로 이스케이프함
++       줄 바꿈, 탭, 캐리지 리턴, 백슬래시, 따옴표, 아포스트로피, 백스페이스, 폼 피드는
++       백슬래시 이스케이프를 취하며, 출력 가능한 ASCII 밖의 그 밖의 문자는 `\uXXXX`가
++       됩니다. 두 번째 매개변수가 `true`이면, `t"…"` 리터럴에서처럼 이스케이프 문자를
++       `\e`로 씁니다.
++   entry .Derivation   곱 타입과 합 타입에 대한 `Inspectable`의 구조적 파생
+
+% 0 1 0 0eb601d2d8703d0a0cbc3f0c257d69cf
+
+@ 0 80 0 0569e24877c6fe891be71a3762c98b58
++         wisteria `Derivable[Inspectable]`입니다. 곱 타입은 각 필드를 그 정적 타입의
++         인스턴스로 렌더링하여 `Name(field:value ╱ …)`로 렌더링되고, 필드가 없는 case 객체는
++         맨 이름으로 렌더링되며, 튜플은 이름과 레이블을 생략합니다. 합 타입은 값이 속한
++         변형을 렌더링합니다. `derived`는 `Reflection`이 있는 모든 타입에 대해, 그리고
++         `Inspectable.enumeration`은 모든 Scala `enum`에 대해 이것에 닿습니다.
++     entry .conjunction   곱 타입의 렌더링: 그 이름과 레이블이 붙은 필드
++     entry .disjunction   합 타입의 렌더링: 그 변형의 렌더링
++   entry .char   `Char`를 따옴표로 감싸고 이스케이프한 리터럴 `'x'`로 렌더링함
++   entry .int   `Int`를 10진수로 렌더링함
++   entry .long   `Long`을 `L` 접미사와 함께 `3L`로 렌더링함
++   entry .byte   `Byte`를 `3.toByte`로 렌더링함
++   entry .short   `Short`를 `3.toShort`로 렌더링함
++   entry .string   `String`을 이스케이프한 문자열 리터럴 `"…"`로 렌더링함
++   entry .text   `Text`를 이스케이프한 `t"…"` 리터럴로 렌더링함
++       모든 제어 문자와 따옴표는 Scala가 이스케이프하는 방식대로, 이스케이프 문자는 `\e`로
++       이스케이프하므로, 줄 바꿈을 담은 텍스트를 `\`와 `n`을 담은 텍스트와 구별할 수 있고
++       렌더링을 코드에 다시 붙여 넣을 수 있습니다.
++   entry .float   `Float`를 `F` 접미사와 함께, 무한대와 NaN은 이름으로 렌더링함
++   entry .double   `Double`을 렌더링하고, 무한대와 NaN은 이름으로 렌더링함(`Double.NaN`)
++   entry .boolean   `Boolean`을 `true` 또는 `false`로 렌더링함, `Affirmation`이 필요 없음
++   entry .unit   `()`를 렌더링함
++   entry .bigInt   `BigInt`를 `BigInt(42)`로 렌더링함
++   entry .bigDecimal   `BigDecimal`을 `BigDecimal(1.5)`로 렌더링함
++   entry .unset   `Unset`을 `○`로 렌더링함
++   entry .reflectEnum   정적 타입이 `reflect.Enum`인 값을 그 `toString`으로 렌더링함
++       리플렉션을 쓸 수 없는, `reflect.Enum` 자체로 타입이 지정된 값에만 해당합니다. 알려진
++       열거형 타입의 값은 `.enumeration`이 구조적으로 렌더링합니다.
++   entry .enumeration   임의의 Scala `enum`의 렌더링을 필드 레이블과 함께 파생함: `Circle(radius:5)`
++       모든 열거형이 가지는 빌려 온 `Showable` 렌더링(레이블을 잃게 될 것)보다 우선하되,
++       자신의 인스턴스를 정의한 열거형에는 양보합니다.
++   entry .tuple   튜플을 `(a ╱ b)`로 렌더링함, 각 요소는 그 정적 타입의 인스턴스로
++       소환 지점에서 알려진 요소 타입들을 훑으므로 인라인입니다. 요소를 알 수 없는 맨
++       `Tuple` 타입의 값은 `“…”` 표시가 붙은 `toString`으로 렌더링됩니다.
++   entry .namedTuple   이름 있는 튜플을 `(name:a ╱ age:b)`로 렌더링함
++       이름 있는 튜플은 `Derivation`이 들여다볼 수 없는 불투명 별칭이므로 이 자체
++       인스턴스를 가집니다. 고유 인스턴스가 없는 요소는 그 요소만 격하됩니다.
++   entry .u8   `U8`을 접미사 `ᵘ⁸`와 함께 렌더링함: `200ᵘ⁸`
++   entry .u16   `U16`을 접미사 `ᵘ¹⁶`와 함께 렌더링함
++   entry .u32   `U32`를 접미사 `ᵘ³²`와 함께 렌더링함
++   entry .u64   `U64`를 접미사 `ᵘ⁶⁴`와 함께 렌더링함
++   entry .s8   `S8`을 접미사 `ˢ⁸`와 함께 렌더링함
++   entry .s16   `S16`을 접미사 `ˢ¹⁶`와 함께 렌더링함
++   entry .s32   `S32`를 접미사 `ˢ³²`와 함께 렌더링함: `-7ˢ³²`
++   entry .s64   `S64`를 접미사 `ˢ⁶⁴`와 함께 렌더링함
++   entry .b8   `B8`을 대문자 16진수 두 자리와 접미사 `ᵇ⁸`로 렌더링함: `2Fᵇ⁸`
++   entry .b16   `B16`을 0으로 채운 16진수 네 자리와 접미사 `ᵇ¹⁶`로 렌더링함
++   entry .b32   `B32`를 0으로 채운 16진수 여덟 자리와 접미사 `ᵇ³²`로 렌더링함
++   entry .b64   `B64`를 16진수 열여섯 자리와 접미사 `ᵇ⁶⁴`로 렌더링함
++   entry .f32   `F32`를 접미사 `ᶠ³²`와 함께, 무한대는 `∞`와 `-∞`로 렌더링함
++   entry .f64   `F64`를 접미사 `ᶠ⁶⁴`와 함께 렌더링함: `3.5ᶠ⁶⁴`
++   entry .q32   유리수 `Q32`를 분수와 접미사 `ʳ³²`로 렌더링함: `3/4ʳ³²`
++   entry .q64   유리수 `Q64`를 분수와 접미사 `ʳ⁶⁴`로 렌더링함
++   entry .bcd   십진수 `Bcd`를 접미사 `ᵇᶜᵈ`와 함께 렌더링함
++   entry .decimal   `Decimal`을 접미사 `ᵈ`와 함께 렌더링함: `3.14ᵈ`
++   entry .ordinal   `Ordinal`을 1부터 세어 영어 접미사와 함께 렌더링함: `1ˢᵗ`, `3ʳᵈ`, `11ᵗʰ`
++       1부터 세는 수가 프로그래머가 세는 수입니다. 0부터 세는 형태는 구현 세부 사항이며,
++       그것을 보여 주면 모든 렌더링이 하나씩 어긋나게 됩니다.
++   entry .interval   `Interval`을 `1ˢᵗ‥5ᵗʰ`로, 비어 있으면 `∅`로 렌더링함
++   entry .span   `Span`을 그 모양에 따라 렌더링함: `⟪∅⟫`, `⟪@4+5⟫`, `⟪4:8+5⟫`, `⟪4‥8⟫` 또는 `⟪4:8‥6:2⟫`
++       `Span`은 다섯 가지 범위 중 하나를 `Long`에 담습니다: 빈 범위, 오프셋과 길이, 줄과
++       열과 길이, 줄 전체의 범위, 또는 영역. 수는 1부터 셉니다.
++   entry .memory   `Memory` 크기를 반올림 없이 정확하게 `4194304B`로 렌더링함
++   entry .digit   `Digit`을 접미사 `ᵈᵍ`와 함께 렌더링함
++   entry .message   `Message`를 `m"…"`로 렌더링함
++   entry .set   `Set`을 `{a, b}`로 렌더링함
++   entry .map   `Map`을 `{k → v, …}`로 렌더링함, 항목에는 의미 있는 순서가 없음
++   entry .ledger   `Ledger`를 삽입 순서대로 `⟦k → v, …⟧`로 렌더링함
++       `Ledger`의 순서는 의미가 있고 `Map`의 순서는 그렇지 않으며, 렌더링은 값이 어느
++       쪽인지 말해야 하므로 `Map`과 다른 괄호를 씁니다.
++   entry .sequence   `Sequence`를 `⟨ 1 2 3 ⟩`로 렌더링함
++   entry .list   `List`를 `[a, b]`로 렌더링함
++   entry .array   Scala 배열을 요소 종류와 아래첨자 인덱스와 함께 `⦋…⦌`로 렌더링함
++       접두사는 JVM 요소 타입(`Int`는 `🅸`, 객체는 `🅻`, …)과 차원을 나타내며, 각 요소
++       앞에는 아래첨자 숫자로 된 인덱스가 붙습니다.
++   entry .arraySeq   가변 `ArraySeq`를 배열처럼 렌더링하고 `⦌ₛ`로 닫음
++   entry .stream   `Chain`을 지연 방식으로 렌더링함: `1 ⋰ 2 ⋰ 3 ⋰ ..?`, 결코 강제 평가하지 않음
++       강제 평가된 요소는 많아야 세 개까지 보여 줍니다. 강제 평가되지 않은 꼬리는 `∿∿∿`이고
++       끝은 `⯁`입니다.
++   entry .frozenArray   동결된 `Array[element]^{}`를 아래첨자 인덱스와 함께 `⁅…⁆`로 렌더링함
++   entry .option   Scala `Option`을 `Some(3)` 또는 `None`으로 렌더링함
++   entry .none   `None`을 렌더링함
+
+@ 0 1 0 0b7f9fd99975fa261dfdc16d8d3e0e2e
++ entry .Inspectable2   전체적인 대체 수단인 `Inspectable.derived`의 우선순위 낮은 거처
+
+% 1 1 0 099878106ac570f207b86fa846b538bb
+
+@ 0 8 0 1421eb500c42c89607032f3b70a8c30b
++       `Inspectable`의 컴패니언이 확장하는 트레이트로, `derived`가 컴패니언에 쓰인 모든
++       인스턴스보다 낮은 순위를 갖게 합니다. 직접 쓰지 않으며, 그 `derived`는 컴패니언을
++       통해 찾아집니다.
++   entry #derived   인스턴스가 없는 모든 타입에 대한 인스턴스: 빌려 온 것, 파생된 것, 또는 `toString`
++       `Encodable in Text`(`⸤…⸥` 표시), `Showable`(`⸢…⸣` 표시), `Optional` 타입(`｢value｣`
++       또는 `○`), `Reflection`(`Inspectable.Derivation`을 통한 구조적 렌더링)을 시도하고,
++       마지막으로 값의 `toString`(`“…”` 표시)을 시도합니다. 인코딩된 형태가 이스케이프되거나
++       인코딩되는 타입은 빌려 온 형태가 오해를 낳을 것이므로 자신의 인스턴스를 정의해야
++       합니다.
+
+% 2 1 0 07bd94bab987c04e0c039f20e487ab02
+
+% 3 1 0 10e26d299070d6281cc722d222d5c873
+
+% 0 1 0 11da9e1c35c709420b6404557d3f081e
+
+% 0 1 0 035881435be41cc403fe04226e3aef5e
+
+% 1 1 0 013e7d731d62d9a91a45be4bb9072a4f
+
+@ 0 1 0 15e01e2786c03ac61f5d7ebaa136afb8
++ entry .Affirmation   `Boolean`이 보여지는 단어 한 쌍: `yes`/`no`, `on`/`off`, …
+
+% 1 1 0 0681e9a5657a6b65043d2ea736938da4
+
+@ 0 3 0 0a7e0b3da22e475a03c39528a002e595
++       텍스트 두 개로 된 case 클래스로, 컨텍스트 값으로 선택됩니다. `Showable.boolean`에
++       이것이 필요하므로, `Boolean`은 컨텍스트가 어떻게 보여 줄지 말한 뒤에야 보여집니다.
++       `affirmations` 패키지에는 네 개가 있으며 각각 이름으로 임포트합니다. 다른 쌍은
++       한 줄짜리 given으로 만들 수 있습니다.
+
+% 2 1 0 1980f91307a0d8bc087bd93315cf6d0a
+
+% 3 1 0 0ffc3b9fc5bcb5361b36f287b3b0c329
+
+% 0 1 0 17ce223a7128eaab1b6a378e3d2ca72b
+
+% 0 1 0 119c1ee8696ed6cf1ec4696b95885c03
+
+% 1 1 0 1f58794f81ee33161442b4ef6ff32cfc
+
+% 0 1 0 05bb0eed180a403f12eb0b5154ea815e
+
+@ 0 3 0 05143ffeca4595da16346ce5396ece6e
++   entry #yes   `true`에 대한 텍스트
++   entry #no   `false`에 대한 텍스트
++   entry #apply   불리언에 대한 텍스트: `true`이면 `yes`, 아니면 `no`
+
+@ 0 1 0 0e15c824007761fc011d54b2f97afaf9
++ entry .affirmations   `Boolean`을 보여 주는 표준 방식들, 각각 이름으로 임포트할 given
+
+% 1 1 0 0dc4c3f64feb2f40053104edef3668a9
+
+@ 0 3 0 08380eadc990ddac1bdea571efc8a23c
++       `Boolean`을 보여 주려면 `Affirmation`이 필요하며, 기본적으로 스코프에 있는 것은
++       없습니다. `import pkg.*`는 given을 임포트하지 않으므로 `import soundness.*`는 이 중
++       어느 것도 가져오지 않으며, 하나를 이름으로 임포트합니다.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+@ 0 1 0 0f02a63ef8e836b3160cacc04880deba
++       alternative 예와 아니요
+
+% 1 1 0 1244e4fbd22b53f61fd25b7dd79e396f
+
+% 2 1 0 1efa81a507656bcc03ecbdc43a65a48f
+
+% 0 1 0 12a13ba3fc421d8200a8972225dcb95b
+
+% 0 1 0 0b45b0bec2b48f970b162d49ca17450a
+
+@ 0 1 0 1263596568bf177c1877298821855e71
++       alternative 켬과 끔
+
+% 1 1 0 071d924aa51010a3034c6cf34eb42582
+
+% 2 1 0 0c42cc5aed56f36514dd7fed76baa321
+
+% 0 1 0 0a674cd65b2ae611035354988ed7a030
+
+% 0 1 0 1d794d1c13653bee10212b344721eab9
+
+@ 0 1 0 0dcada4ae6d2ad8d1b106189afd89927
++       alternative 참과 거짓
+
+% 1 1 0 1c0eee80ec20787610b8dbf997cf49dc
+
+% 2 1 0 160f060b8acc1f760743271a89e4010a
+
+% 0 1 0 030eb204fe92383e07beb8d93516f75e
+
+% 0 1 0 08148be00d3bedb1126f4e778f34fe7b
+
+@ 0 1 0 04edd3c03071d7dc1e30dde0fe9183c7
++       alternative 1과 0
+
+% 1 1 0 02ea007cb2fc96c30d34f5d1067fb27e
+
+% 2 1 0 061e993975773ca5156469d02a9000b2
+
+% 0 1 0 1d0f0467c40618f819b4512bc40c636c
+
+% 0 1 0 0c81ff4a29a91fb91ccb297b2c9152d8
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 4 0 03ae70631e152b740eafc0592947c617
++   entry .yesNoAffirmation   `true`를 `yes`로, `false`를 `no`로 보여 줌
++   entry .onOffAffirmation   `true`를 `on`으로, `false`를 `off`로 보여 줌
++   entry .trueFalseAffirmation   `true`를 `true`로, `false`를 `false`로 보여 줌
++   entry .oneZeroAffirmation   `true`를 `1`로, `false`를 `0`으로 보여 줌

@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 16 0 06ca3a202a7a54020c8544e1d50ece46
++   entry .Unset   유일한 부재 값, 그 타입은 불투명 타입 `Unset`
++       `Unset`은 불투명 타입 `Unset <: Matchable & caps.Pure`이자 그 타입의 유일한 값입니다.
++       내부 표현은 `null`이므로 존재하는 값은 결코 박싱되지 않고 부재에는 비용이 들지 않지만,
++       타입은 불투명합니다. `Unset`은 `Null`의 하위 타입이 아니므로 `nn`이 그것을 벗겨 내지
++       않으며, `Unset | value`는 given 해석에서 예측 가능하게 정규화됩니다. 순수하므로
++       `value`가 순수할 때마다 `Optional[value]`도 순수합니다. 이 이름은 패키지 수준으로도
++       내보내지므로, `import soundness.*`만으로 `Unset`에 접근할 수 있습니다.
++   entry .unsetEquality   `CanEqual[value, Unset]`: 어떤 값이든 `Unset`과 비교할 수 있음
++       엄격한 동등성 아래에서 자신의 `CanEqual`이 없는 `value`에 대한 `optional == Unset`은
++       원래 거부됩니다. 이 given과 `.equalityUnset`은 어느 순서로든 그 비교를 허용하며,
++       `absent`와 `present`가 컴파일되는 형태가 바로 이것입니다.
++   entry .equalityUnset   `CanEqual[Unset, value]`: `Unset`을 어떤 값과든 비교할 수 있음
++   entry .apply   nullable한 값을 `Optional`로 바꿈: `Optional(javaResult)`
++       `Optional(value)`는 `value`가 `null`이면 `Unset`이고 그렇지 않으면 `value`입니다. Java
++       API의 nullable한 결과를 받아들이는 진입점입니다:
+
+@ 0 3 0 03c5722b0db1c04e0b4e2566d3ca4551
++       `Default`는 공변이고 순수하며(`Self` 멤버를 통해 선택되지 않고 매개변수화되어 있으므로
++       `scala.caps.Pure`를 직접 확장함), 값이 컨텍스트로 제공되는 타입을 위한 beneficence의
++       마커인 `Findable`입니다.
+
+@ 0 1 0 0de7213c706502de127fde98c53b048e
++ entry .internal   증명과 최적화된 `or` 뒤의 매크로 구현

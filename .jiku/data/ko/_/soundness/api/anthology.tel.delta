@@ -1,0 +1,3376 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 14f7aa466e39789e07dd342ef8c79b5e
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0c5523d30a7fc3671ba9d1752c8af003
++ info   값으로서의 컴파일러와 링커: 프로세스 안에서 돌리는 Scala, Java, Kotlin과 JVM, JavaScript, Wasm, 네이티브, Android 출력
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 09f62f0ec16d9d5e1b340a75a9af44c0
++     _Anthology_는 컴파일러와 링커를 명령줄이 아니라 타입 있는 값으로 프로그램에서
++     구동합니다. 컴파일러(`Scalac`, `Javac`, `Kotlinc`)는 타입 있는 옵션을 담은 값이며, 그
++     옵션들은 그것을 받아들이는 언어 버전에서만 유효합니다. 컴파일러는 이름 붙은 소스들의
++     맵을 `LocalClasspath`에 대해 디렉터리로 컴파일하고, `Compiler.Process`를 돌려주는데,
++     그 진단(중요도, 파일, 스팬을 가진 `Compiler.Notice`), 진행 상황, `Compiler.Result`는
++     다시 파싱해야 할 콘솔 출력이 아니라 값입니다. 충돌은 스택 트레이스를 담은
++     `Compiler.Result.Crash`이며, 실행 중인 컴파일은 중단할 수 있습니다.
+
+@ 0 10 0 1428d965ec33213b1ee8fb238c6681cb
++     링크가 나머지 절반입니다. 컴파일이 내보내는 중간 표현은 `Toolchain.Universe`(`Classfile`,
++     `Sjsir`, `Nir`)이고, 빌드가 만들어 내는 것들은 `Artifact.Application` 노드입니다. 실행
++     가능한 `Artifact.Jar`, `Library` JAR, 선택한 모듈 시스템 아래의 JavaScript
++     (`anthology.Js`), 브라우저 Wasm(`anthology.Wasm`), WASI 컴포넌트(`Wasi`), 그것을 감싸는
++     `OciImage`, `Toolchain.Triple`별 네이티브 `Artifact.Binary`, `Dex` 아카이브, 서명된
++     `Apk`입니다. 유니버스, 언어, 애플리케이션은 `Toolchain`의 노드이며, 툴체인은
++     간선이 도구인 방향성 비순환 그래프입니다. 한 형식에서 다른 형식을 만들어 내는 것은 그
++     위의 경로 탐색이므로, 여러 단계로 된 빌드(클래스 파일을 덱싱한 뒤 APK로 패키징하기,
++     컴포넌트를 링크한 뒤 OCI 아티팩트로 감싸기)는 별도의 파이프라인 없이 간선들로
++     조합됩니다.
+
+% 2 1 0 0a3763b60b4026df09c530ee112265ca
+
+% 3 1 0 19aab03d5d126116047009c66ad81379
+
+% 4 1 0 1b9252ff92e034061ca0aea8595bc220
+
+% 5 1 0 1dc9ef76f0de76ad044c9387739b6b03
+
+% 0 1 0 1fc8caa31dddf31c0d4ed3cae383aa63
+
+% 1 1 0 05a5bc03c943f0e707070d932bb37b69
+
+% 0 1 0 059174723a298f9c186e2cbad03d1515
+
+% 1 1 0 0cfe3034adb5262a0e3d2eb0c3bc8b17
+
+% 2 1 0 1de2dfdc296b7b470c4d7858bd37afc0
+
+% 0 1 0 1c1f3e45ded604af0bc729117e24f8f7
+
+% 0 1 0 1daff35678ce6b8600453c8e520497ad
+
+% 2 1 0 1c8225d2f6837393147b5f42cfd3bb75
+
+% 0 1 0 1333bc44a24f46261439344aeb1c1f44
+
+% 0 1 0 1365544696e0382616d99992ebd6c6d1
+
+% 0 1 0 02c573240d33b38616e69334fc6d9971
+
+% 0 1 0 115cf8af5d07d6211402ae9bbafe6b7d
+
+% 0 1 0 10b113be7e4c898e0a17cdce1b75f4f5
+
+% 0 1 0 02a4f10577e41fa8130a6cad9d4037af
+
+% 0 1 0 069316fd43d405ae1f375d77714bbdf3
+
+% 0 1 0 0e302c872a805ed409e2355f0ddfdd15
+
+% 0 1 0 117d88c50896774b163adcfb2b4a4020
+
+% 0 1 0 06255cdbc33f329e009de700fec5dd88
+
+% 0 1 0 019855415bc8afad10bb48e865d571b8
+
+% 0 1 0 0c6ade4afe0c9d4218b7e2d61e83adf5
+
+% 0 1 0 1652fc113c1a9ca508484fe844fa2a70
+
+% 0 1 0 1b7b0d95a750e1d417303f22849269d1
+
+% 0 1 0 0059f4cd4f54e0561d9d0f0c2ad43964
+
+% 1 1 0 1dc8f30069a5c8130ed97c8e9a80b7e9
+
+@ 0 2 0 09c20860749775e4111a0113f1a9b744
++     이 라이브러리는 각 컴포넌트가 감싸는 도구에 따라 컴포넌트로 나뉘어 있어, 빌드는 자신이
++     쓰는 의존성만 떠안습니다.
+
+@ 0 1 0 1a2f3a13d68373801dccd9716c5ca5e3
++     - `anthology.core`: 어휘. `Compiler`, `Compiler.Process`, `Compiler.Notice`, `Importance`,
+
+% 0 1 0 1e048174ca2b32481e0bc0fceb15eb2b
+
+@ 0 24 0 0000e800281749e50c9d30635f76c745
++       `Toolchain`, `EntryPoint`, `Link`, `LinkEvent`, `Toolchain.Triple`, `NirPlugin`, 그리고
++       간선이 없는 두 노드 `Component`와 `WasmObject`. JVM 전용입니다(hellenism의
++       클래스패스가 필요함).
++     - `anthology.scala`: `Scalac`, 그 `scalacOptions`, 예열된 `Scalac.Session`, 그리고
++       `scalacEdges` 컴파일 간선. Scala 컴파일러(`scala3-compiler`)는 *컴파일 전용*
++       의존성입니다. 그것을 구동하는 프로그램이 원하는 컴파일러를 자신의 런타임 클래스패스에
++       두며, `Scalac.version`이 그것이 무엇이었는지 보고합니다.
++     - `anthology.java`: 실행 중인 JDK 자체 컴파일러 위의 `Javac`과 `javacEdges`.
++     - `anthology.kotlin`: `kotlin-compiler-embeddable` 위의 `Kotlinc`, `kotlincOptions`,
++       `kotlincEdges`. 역시 컴파일 전용이며, 호출자가 컴파일러를 제공합니다.
++     - `anthology.linker`: `jarEdges`, `jarOptions`, `Library`, `Bundler`. 외부 도구가 필요
++       없는 JAR 패키징입니다.
++     - `anthology.link`: `sjsEdges`, `linkerOptions`, `Wasi`, `WasiToolchain`(그리고
++       익스포트되지 않는 `anthology.Js`와 `anthology.Wasm` 노드). 컴포넌트에 번들된 JVM
++       라이브러리인 Scala.js 링커를 구동합니다. WASI 컴포넌트 링크는 추가로 `wasm-tools`와
++       `wit-bindgen`의 scala-wasm 포크를 셸로 실행하며, `WasiToolchain()`이 이것들을
++       탐지합니다.
++     - `anthology.nir`: `nativeEdges`와 `nativeOptions`. `clang`과 `clang++`을 통해 Scala
++       Native 빌드(`tools_3`, 번들됨)를 구동하며, `nativeEdges()`가 `PATH`에서 이것들을
++       탐지합니다. `Toolchain.Universe.Nir`*로* 컴파일하려면 `NirPlugin` given이 지정하는 Scala
++       Native 컴파일러 플러그인이 필요합니다.
++     - `anthology.dex`: `Dex`, `dexEdges`, `dexOptions`. R8의 D8 덱서(번들됨)를 구동합니다.
++     - `anthology.apk`: `Apk`, `apkEdges`, `apkOptions`, `Axml`. Android SDK 빌드 도구 없이
++       키스토어만으로 만드는, 서명되고 zip 정렬된 완전한 Android 패키지입니다.
++     - `anthology.oci`: `OciImage`, `ociEdges`, `ociOptions`, `OciConfiguration`. Wasm OCI
++       아티팩트로 감싼 WASI 컴포넌트입니다.
+
+@ 0 7 0 09384b8fcd14ce56130a085023aef86f
++     모든 컴포넌트는 JVM 전용이며, 모든 것이 `soundness` 우산 패키지로 익스포트되지만, 거기서
++     충돌할 세 이름은 예외입니다. `anthology.Js`와 `anthology.Wasm`(우산 패키지의 `Js`와
++     `Wasm`은 JavaScript와 Wasm 외부 함수 인터페이스인 xenophile의 것), 그리고
++     `anthology.Language`(우산 패키지의 것은 cosmopolite의 것)입니다. `import soundness.*`
++     아래에서 이 셋은 `anthology.Js(anthology.Js.Module.Es)`처럼 완전한 이름으로 씁니다. 옵션
++     객체 `scalacOptions`와 `kotlincOptions`는 우산 패키지의 패키지로 반영되어 있으므로,
++     `scalacOptions.experimental`은 어느 쪽에서든 똑같이 읽힙니다.
+
+@ 0 7 0 03785cd4e890719900a96deb734dd4ce
++     컴파일에 필요한 컨텍스트 값은 `System`(`systems.javaBaseSystem`), `Monitor`(`threads`
++     given과 함께 `supervise` 안에서), `Probate`(`probates.cancelProbate`),
++     `Compiler.Event is Loggable`(이벤트를 버리려면 `logging.silentLogging`),
++     `Tactic[Compiler.Error]`입니다. `Toolchain#produce`에는 `Monitor`, `System`,
++     `WorkingDirectory`, `Tactic[Link.Error]`, `LinkEvent is
++     Loggable`이 필요합니다. 도구를 탐지하는 생성자 `WasiToolchain()`과 `nativeEdges()`에는
++     `WorkingDirectory`와 `Environment`도 필요합니다.
+
+% 0 1 0 0e5152cb0a80081d0813ac40ff570a5a
+
+% 0 1 0 112d5899b7f448111d9c9e07371fbd4f
+
+% 0 1 0 0438d508389f00610ac2343ba5984ccb
+
+% 0 1 0 036915c7f1a495321b4eb5654965392f
+
+% 0 1 0 07fa6f2b7258bb0805a0b62a75dbcb9a
+
+% 0 1 0 08073aad6bf47e221d5d5d1e427b7d45
+
+@ 0 1 0 069537f19599add5185e2c67a0309c5d
++ entry .Compiler   프로세스 안 컴파일러의 형태: 버전, 그리고 소스와 클래스패스로부터 `Compiler.Process`로
+
+% 1 1 0 141c62780ed717e015fcbbac154028e1
+
+@ 0 6 0 07efbfc398415c6f0d86c125a12115d8
++       `Compiler`는 `Scalac`, `Javac`, `Kotlinc`가 모두 제시하는 인터페이스입니다.
++       `#version`은 값이 구동하는 컴파일러를 컴파일러 자신이 보고하는 대로 알려 주고,
++       `#apply`는 이름 붙은 소스들의 맵을 `LocalClasspath`에 대해 출력 디렉터리로 컴파일해,
++       진단과 결과가 값으로 도착하는 `Process`를 반환합니다. 각 컴파일러는 같은 인자를
++       같은 순서로 받으므로, 컴파일을 조율하는 도구는 언어마다 관용구를 바꾸지 않습니다.
+
+% 2 1 0 0967b3ade6d6057b1542027bc7e7acf9
+
+% 3 1 0 18b3da96c4644c001942c698f66b240e
+
+% 4 1 0 02527c84bb9023c417bf0795f09e048e
+
+% 5 1 0 0c5d19d7bc72796f09d1aa6efd673844
+
+% 6 1 0 1718c4e0b4398acf0aab0c241cc695c2
+
+% 7 1 0 1ae27f0773f6fe520216e8cd1a8e640b
+
+% 8 1 0 06e716b090967240184b66976f3ae6be
+
+% 9 1 0 14f89392bd14605314b4a0d7bae9556b
+
+% 10 1 0 0efb71e6b638651b128a6f25be8101ec
+
+% 12 1 0 171db999561a2d1113cf19f56cea90f6
+
+% 13 1 0 0749ca327acffe3e14e71354e17b0fd5
+
+% 15 1 0 1fc8b1677711c2171c49d66bc3878c3b
+
+% 0 1 0 194678915c6896d1178d0f43e2922dad
+
+% 1 1 0 15edf89c2f6bf2e205c747f82dad1087
+
+% 2 1 0 00daa24ed9a13e100d2f6e6717dec580
+
+@ 0 2 0 17a457035cf8458217865b865ad5de2d
++       컴패니언은 `Compiler.Error`를 담고 있습니다. 이것은 실행되었다가 실패하는 컴파일과는
++       달리, 컴파일러를 아예 구성할 수 없을 때 모든 컴파일러가 발생시키는 유일한 오류입니다.
+
+% 1 1 0 0d0fb41b4b8d456d141232c189f4d1b0
+
+% 0 1 0 060c52244f3056531fa561f5f28b29b6
+
+% 1 1 0 11df5025adaafc7c1e899298e77a4fdd
+
+% 1 1 0 1260a6c499a162d8074eff6753677f18
+
+@ 0 1 0 1f7b7bc742428bab10b92ddcec9b0b97
++   entry .Error   옵션으로 컴파일러를 설정할 수 없을 때 발생함
+
+% 1 1 0 0479fd3dfa8873fa1967344cb37db399
+
+@ 0 19 0 1d48c60e8bc8841a0fa3cafaf4062521
++         오류 `↯/s.137.3`: _there was a problem with the compiler configuration_. `Scalac`에
++         주어진 인자들로 컴파일러의 기본 컨텍스트를 만들 수 없을 때(내장 컴파일러가 거부하는
++         옵션이 있을 때) 발생하며, 이는 `Scalac.Session`을 열 때 일어납니다. 이것은 컴파일
++         실패가 아니라 구성 결함입니다. 컴파일되지 않는 소스는 `Notice`들과 함께
++         `Result.Failure`를 주고, 예외를 던지는 컴파일러는 `Result.Crash`를 주며, 어느 쪽도
++         이 오류를 발생시키지 않습니다.
++   entry #version   이 값이 구동하는 컴파일러의 버전, 컴파일러가 보고하는 대로
++       내장 Scala 컴파일러라면 `3.10.0`, 실행 중인 JDK의 Java 컴파일러라면 `25.0.4`,
++       클래스패스 위의 Kotlin 컴파일러라면 `2.4.10`입니다. 빌드는 이것을 출력을 만든 도구로
++       기록하며, 메모이제이션 키는 컴파일러가 바뀌면 다시 빌드할 때 캐시를 놓치도록 이것을
++       포함해야 합니다. 컴파일이 반환하는 `Process`는 자신의 `version`으로 같은 텍스트를
++       담습니다.
++   entry #apply   이름 붙은 소스들을 클래스패스에 대해 디렉터리로 컴파일함, `Compiler.Process`로
++       `compiler(classpath)(sources, out)`: 소스는 이름(진단이 인용할 이름, `hello.scala`)에서
++       내용으로 가는 `Map`이고, 클래스패스는 소스가 컴파일될 때 기준이 되는 `LocalClasspath`,
++       `out`은 `Abstractable across Paths to Text`인 어떤 경로 타입이든 됩니다. `System`과
++       `Monitor`가 필요하고, `Compiler.Event`를 로깅하며, `Compiler.Error`를 발생시킵니다.
++       `Scalac`의 경우 출력 디렉터리가 이미 존재해야 합니다. `Toolchain`의 컴파일 간선은
++       디렉터리를 만들지만, 직접 호출하면 만들지 않습니다.
+
+@ 0 1 0 088c983663b3e2fe13922a915d0b86f4
++   entry .Process   실행 중이거나 끝난 컴파일: 그 진단, 진행 상황, 결과를 값으로
+
+% 1 1 0 1561927ab96f638f0f7702e8d787feaf
+
+@ 0 7 0 1cdbf4f1776fe006196749764bc93672
++         모든 컴파일러의 `apply`는 곧바로 `Process`를 반환하며, 그동안 컴파일은 자신만의
++         작업 안에서 실행되거나(`Scalac`, `Javac`, `Kotlinc`) 이미 끝나 있습니다
++         (`Scalac.Session.Process`). `#complete()`는 `Result`를 기다리고, `#notices`는
++         지금까지의 진단 목록(오래된 것부터)이며, `#errors`와 `#warnings`는 그 수를 셉니다.
++         `#updates`는 진단과 진행 틱을 도착 순서대로 엮은 실시간 피드로, 컴파일을 진행되는
++         대로 보여 주는 도구를 위한 것입니다. `#abort()`는 컴파일러에게 다음 진행 틱에서
++         멈추라고 요청합니다.
+
+% 2 1 0 1708328d8d6d4d791166ee14307150c3
+
+% 3 1 0 097c2289c4de5e920bbb9cd55b0ee6e3
+
+% 4 1 0 089f6f392efbc1ba03ea6b8da6dd8d7a
+
+% 5 1 0 15ebc65531ad5ae507a4ff63606b8726
+
+% 6 1 0 0ee2b6d23688c5ad1969ae07fd61cf0f
+
+% 7 1 0 04d2551ff72dc51406137cd50d29ccd6
+
+% 8 1 0 009ee397ad7777f016640e60b2a7d7ed
+
+% 9 1 0 00bad761efcea2e71dca866df95d2da7
+
+% 10 1 0 08135abd70c5851517f90db2ab5e1cef
+
+% 12 1 0 06a58ee3905592d6132a70cde7676038
+
+% 13 1 0 0151dd9fdac58056108e4773b1fca530
+
+% 15 1 0 167b21a33a3afc9805e27d38fe26a065
+
+% 0 1 0 01ffb0e476b78c0a1090683d8b731f9c
+
+% 0 1 0 185d4189271be9250591eda7ecbf1b0c
+
+% 0 1 0 0d71d5e30a1ff6690e5b4cb98678329d
+
+% 0 1 0 0c5df8d6c36b94691e24e721874d305d
+
+% 0 1 0 0ffa97939ea79b50104f65e9305b59ea
+
+% 1 1 0 11d92feda25b5c48185f41327786b7a4
+
+@ 0 4 0 071d51b36657a4180535d4ce9d31e4ce
++         프로세스는 컴파일러들이 써 넣는 싱크이기도 하며(세 가지 `#put` 오버로드), 다른
++         컴파일러를 감싸는 도구가 프로세스에 내용을 공급하는 방법이 이것입니다. 그 `#version`은
++         그것을 실행한 컴파일러의 버전이므로, 끝난 컴파일은 호출자가 컴파일러를 손에 쥐고 있지
++         않아도 자신의 출력을 무엇이 만들었는지 말할 수 있습니다.
+
+% 0 1 0 1f2ea1ed2bd6fcef083747faa9f44468
+
+% 0 1 0 176736af42a4829b1b32edf7a2d69570
+
+% 0 1 0 07921ad559fcf1e9081f569ce51b4adc
+
+@ 0 4 0 169b0eb8cf0d4e1601fb930b6747d63d
++     entry .Update   실시간 피드의 요소 하나: 진단, 또는 진행 틱
++         `Noticed(notice)`는 컴파일러가 보고한 `Notice`를, `Progressed(progress)`는
++         `Progress`를 도착한 순서대로 담으며, `#updates`가 이것들을 내놓습니다. 소비자는 두
++         케이스에 대해 매칭합니다.
+
+% 2 1 0 0f4872edb456157b0d45c68012df6887
+
+% 3 1 0 1e60045c4122aca81d14e43e74d38efe
+
+% 0 1 0 1d4e2cc410e368ec02bdc034f708ebce
+
+% 0 1 0 1ae1064bf1137a4219ed59c91a2dcb91
+
+% 0 1 0 19f55bf95c1472cc15ac2086aa56e43a
+
+% 1 1 0 0fed48038575b7570c53ea8674b97220
+
+@ 0 27 0 1ba005e717319ec1192838a44949376f
++     entry #version   이 컴파일을 실행한 컴파일러의 버전
++     entry #put   알림, 진행 틱, 결과, 또는 컴파일을 실행하는 작업을 기록함
++         프로세스에 내용을 공급하는 컴파일러들을 위한 네 가지 오버로드입니다. `put(notice)`는
++         `Notice`를 덧붙이고 그 중요도에 따라 오류나 경고로 세며 피드에 내놓습니다.
++         `put(progress)`는 `Progress`를 피드에 내놓습니다. `put(result)`는 `Result`로
++         프로세스를 완료합니다. `put(task)`는 컴파일이 실행되는 `Task[Unit]`을 등록해,
++         `#complete()`가 결과 뒤에 그 작업이 끝나기를 기다릴 수 있게 합니다.
++     entry #errors   지금까지 보고된 오류 수준 알림의 수
++     entry #warnings   지금까지 보고된 경고 수준 알림의 수
++     entry #complete   컴파일의 결과를 기다린 뒤 갱신 피드를 멈춤
++         `Result`(`Success`, `Failure`, `Crash`)를 기다린 다음, 컴파일의 작업이 끝나기를
++         기다리고 피드를 멈추므로, `#updates`의 소비자는 그 끝을 보게 됩니다. `Monitor`,
++         (기다리기 위한) `Tactic[Async.Error]`, `Event is Loggable`이 필요합니다. 이것이
++         반환된 뒤에 `#notices`는 완전합니다.
++     entry #abort   컴파일러에게 멈추라고 요청함
++         컴파일러가 진행 콜백을 통해 확인하는 원자적 플래그를 지우므로, 중단된 컴파일은 끝까지
++         실행되지 않고 다음 진행 틱에서 멈춥니다. 그때 완료되는 결과는 컴파일러가 보고하는
++         무엇이든 됩니다. `#cancelled`가 플래그를 다시 읽습니다.
++     entry #cancelled   `#abort()`가 호출되었는지 여부
++     entry #updates   진단과 진행 틱의 실시간 피드, 창들의 스트림으로
++         프로세스의 중계기 위의 단일 소유자 스트림입니다. 각 창은 `Process.Update`의
++         `Array`이며, 첫 창은 첫 갱신이 도착할 때 도착하고 나머지 창은 그 뒤로 도착한 것을
++         모두 비워 냅니다. 한 번만 차지하고, `updates.records.each`로 요소 단위로 소비하십시오.
++         컴파일이 끝나면(`#complete()`가 중계기를 멈추면) 끝납니다. 완료 뒤에 차지하면 피드
++         전체를 다시 재생한 뒤 끝나며, 끝난 프로세스를 여전히 살펴볼 수 있는 방법이
++         이것입니다. 스코프 안에 `Buffering`이 필요합니다.
+
+% 2 1 0 0ed40a3055c9eefc16be84c3a5650e1d
+
+% 3 1 0 1bc6ffd78c82f231139fa9beb8fbd3cb
+
+% 4 1 0 1523806a8d2906ac1bd4a33f2e9e2d95
+
+% 5 1 0 1d712504714df9da1e69bae083a75d1d
+
+% 6 1 0 1412f9af950f60090f1590fa8ffe08e8
+
+% 7 1 0 11fe73a79c584b260f79093579db904b
+
+% 8 1 0 13481b05fb177d480a63584f6c1d8bce
+
+% 9 1 0 08a3520c7a4c39fb05378c2c26e8f0e3
+
+% 10 1 0 12f992422363bbb417cfc596e7d42dae
+
+% 12 1 0 1431149c19f72ef20dc487dc67a2b196
+
+% 13 1 0 033d66b75b53c6a51191323397cc001f
+
+% 15 1 0 1ef4b0fdf3a003db0c1a1a9f14bead70
+
+% 0 1 0 10fc6d011bc04f991cff4889126b4d82
+
+% 0 1 0 163cc6d22219fefc0df7c00680f2d80c
+
+% 0 1 0 0e414d68fb8182d30f78dfb99a3f05fd
+
+% 0 1 0 1e668aa35349cdb70431aa8a77e9b2c0
+
+% 0 1 0 1b6563f0c153f734194d759870fa0e4b
+
+% 1 1 0 1d95eae59715b7651c081f0991ec2386
+
+@ 0 10 0 1415dd745f73c3fa1e644fc6f2a0aa03
++     entry #notices   지금까지 보고된 진단, 오래된 것부터
++         사후 검사를 위한 엄격한 스냅숏으로, `#complete()`가 반환되면 완전해집니다. 실시간
++         소비자는 진행 상황도 담고 있는 `#updates`를 쓰는 편이 좋습니다.
++   entry .Result   컴파일이 끝난 방식: 성공, 실패, 또는 스택 트레이스를 담은 충돌
++       `Success`는 컴파일러가 실행되어 오류를 하나도 보고하지 않았다는 뜻이고, `Failure`는
++       실행되어 하나 이상 보고했다는 뜻이며, 그 오류는 `Process`의 `notices`가 서술합니다.
++       `Crash(error)`는 컴파일러 자체가 예외를 던졌다는 뜻이며, 던진 `StackTrace`를 담습니다.
++       충돌은 예외가 아니라 값으로 도착하며, 충돌 뒤에 상태 없는 컴파일러들은 공유 컴파일러
++       인스턴스를 교체하고(`Scalac.refresh()`, `Javac.refresh()`) `Scalac.Session`은 예열된
++       상태를 다시 만들므로, 다음 컴파일은 깨끗한 상태에서 시작합니다.
+
+% 2 1 0 1214ce4199b597e7153434001c9e191d
+
+% 3 1 0 055f8bd79dbc6e2202581f54521a2eaa
+
+% 0 1 0 0b340abfa9e5f10b1bd42f06c3c64bee
+
+% 0 1 0 0e1879f1353c3b3d095e3a730b568f04
+
+% 0 1 0 190c6de313de9b43080c79183f95716d
+
+% 0 1 0 0c5539a9dc21dab00b01245f506bc6bd
+
+% 1 1 0 084080476a3eedcd0bcd599a1186e1ac
+
+@ 0 1 0 1ce10f99a511ad0f0af723783045b24f
++   entry .Event   컴파일러가 실행되면서 로깅하는 것: 시작, 인자, 각 진단, 충돌
+
+% 1 1 0 04cc29d98413d62a0796cb40bee8f40e
+
+@ 0 7 0 0f81b98d63e3591118c17196cf690907
++         모든 `Compiler.Event`는 `Log.Compiler` 태그를 담습니다. `Running(arguments)`는
++         컴파일러가 시작하기 전에 전체 인자 목록과 함께 `info`로 로깅되고,
++         `Notice(diagnostic)`은 각 진단이 보고될 때 `fine`으로, `CompilerCrash`는 컴파일러가
++         예외를 던질 때 `fail`로, `Start`는 `Javac`과 `Kotlinc`이 실행되기 전에 `info`로
++         로깅됩니다. 모든 컴파일에는 스코프 안에 `Compiler.Event is Loggable`이 있어야
++         합니다. `logging.silentLogging`은 이벤트를 버리고, `Event.relay`는 이벤트를
++         `LinkEvent` 채널로 전달합니다.
++     entry .communicable   각 이벤트를 메시지로 렌더링함
+
+% 0 1 0 15b58f0234bfe27d1d5cb6562bcaac0a
+
+@ 0 9 0 057fcf6e9ccc14fa1d5edb7a0c157592
++         `diagnostic`_, _running the compiler with arguments `arguments`_.
++     entry .relay   각 이벤트를 `LinkEvent.Message`로 전달하는 `Event is Loggable`
++         `Toolchain`의 컴파일 간선은 툴체인의 `LinkEvent is Loggable`을 받지만, 그 간선이
++         구동하는 컴파일러들은 `Event`로 말합니다. `Event.relay(using linkEvents)`는 컴파일이
++         진행되는 동안 둘을 이으므로, 한 경로의 이벤트를 지켜보는 빌드는 컴파일과 링크를 똑같이
++         봅니다. 각 이벤트는 `Event.communicable`을 통해 렌더링되어 `LinkEvent.Message`와 같은
++         수준으로 로깅됩니다. 링크 채널이 캡처하는 것은 무엇이든 캡처합니다.
++   entry .Progress   진행 틱: 완료된 비율과 컴파일러의 현재 단계
+
+% 1 1 0 18eeca25a44c29cd1b5af7ddc689e35c
+
+@ 0 6 0 096c7bc4cc61dde104e5e55c6358ac42
++         `Scalac`은 정수 백분율마다 틱을 하나씩 보고하며, 컴파일러가 있는 페이즈의
++         이름(`typer`, `erasure`, …)을 `#stage`로 씁니다. 진행 상황을 드러내지 않는 `Javac`과
++         `Kotlinc`은 시작할 때 `0.1`, 성공할 때 `1.0`을 보고하며, 컴파일러의 이름을 단계로
++         씁니다. 틱은 `Process#updates`를 통해 `Update.Progressed`로 도착합니다.
++     entry #complete   완료된 컴파일의 비율, `0.0`에서 `1.0`까지
++     entry #stage   컴파일러의 현재 페이즈, 컴파일러가 부르는 이름으로
+
+@ 0 1 0 1a5e3e374787867d0e3babf29877e364
++   entry .Notice   진단 하나: 중요도, 파일, 메시지, 스팬, 의미 마크업
+
+% 1 1 0 1b1eda47efba43781a8911f3d0c86cd6
+
+@ 0 6 0 1261d6c225c0fa6009e39ef163c91f89
++         컴파일러가 소스에 대해 보고하는 것을 값으로 나타냅니다. `#importance`는 `Info`,
++         `Warning`, `Error` 중 하나이고, `#file`은 디스크 위의 경로가 아니라 컴파일의 `Map`에서
++         소스에 붙인 이름(`hello.scala`)이며, `#message`는 텍스트, `#span`은 진단이 다루는
++         소스 영역을 denominative `Span`으로 나타낸 것이고, 위치가 없는 진단이면 `Unset`입니다.
++         도구는 컴파일러의 출력을 그대로 되풀이하는 대신 문제가 된 코드에 밑줄을 그을 수
++         있습니다.
+
+% 2 1 0 0812b646c7317998008d744709e46446
+
+% 3 1 0 09187b25bb5c032403f7edce48d6826a
+
+% 0 1 0 14d493e25a69f88c0dcb749c094cc8ad
+
+% 0 1 0 195f7ebe823acfbe09059e1f48c7fa87
+
+% 1 1 0 143c7c85e1cc1b9b084b47c01ffecdbc
+
+@ 0 10 0 1ab603186ef837121676d232b7ce449a
++         `#markup`은 `scalacOptions.semanticDiagnostics` 아래에서 `Scalac`만 설정합니다. 컴파일러의
++         대역 내 의미 표시자(U+E000과 그 짝들)를 보존한 원시 메시지이며, delicious 라이브러리가
++         이것을 스타일이 적용된 스팬, 자리 표시자, 피클링된 타입으로 이루어진
++         `SemanticMessage`로 파싱합니다. 그래서 "found `A`, required `B`" 메시지는 다시 파싱할
++         텍스트가 아니라 렌더링하고 비교할 두 타입으로 도착합니다.
++     entry #importance   알림이 정보인지, 경고인지, 오류인지
++     entry #file   컴파일할 때 소스에 붙인 이름
++     entry #message   의미 표시자를 모두 제거한 진단의 텍스트
++     entry #span   알림이 다루는 소스 영역, 또는 `Unset`
++     entry #markup   `-Zsemantic-diagnostics` 아래에서 의미 표시자를 담은 원시 메시지, 그 밖에는 `Unset`
+
+@ 0 1 0 0dd67d78f06bb78a16e1547a8d57a4a9
++ entry .Compilation   컴파일의 출력 디렉터리와 클래스패스, 그 `Universe`로 태그됨
+
+% 1 1 0 025cf6a683a7e3ac1207276bf1602c95
+
+@ 0 5 0 16b829744f7c234603d42d19ce4c8e25
++       컴파일이 출력을 쓴 디렉터리와 컴파일할 때 기준이 된 `LocalClasspath`를 짝지은
++       토큰으로, 자신이 속한 유니버스를 타입 매개변수로 담습니다. 그래서
++       `Compilation[Toolchain.Universe.Sjsir]`는 `Compilation[Toolchain.Universe.Nir]`을 원하는
++       곳에 넘길 수 없습니다. 둘은 서로 다른 타입이며, 이 불일치는 링크 타임의 실패가 아니라
++       빌드 도구 안의 컴파일 오류입니다.
+
+% 2 1 0 0e89697f7ee6f4a11e2237ee421444b3
+
+% 3 1 0 11e957325721085b1c7005e3235a9e00
+
+% 0 1 0 035b83b2969ca61318513a41f99a62b6
+
+% 0 1 0 1e0282d9f69044fc1fe75ab96becb5d8
+
+% 1 1 0 11fbc502ef86fb8f0cfe4359fd7f2bff
+
+@ 0 4 0 18fb9260c9510b3d12181e8c63ae68bc
++       `Toolchain` 장치는 같은 쌍을 태그 없이 `Deliverable.Emission`으로 흘려보냅니다.
++       거기서는 유니버스가 타입이 아니라 그래프의 노드이기 때문입니다.
++   entry #out   컴파일이 출력을 쓴 디렉터리
++   entry #classpath   소스를 컴파일할 때 기준이 된 클래스패스
+
+@ 0 4 0 13bda76a6fe9b6a609962e6b5a8039c7
++ entry .Importance   진단의 수준: `Info`, `Warning`, `Error`
++     Scala 컴파일러 자체의 수준과 같은 순서이므로(그 서수는 컴파일러의 것), 알림은 중요도가
++     `Importance.Error`일 때 오류로 셉니다. `Link.Error.Reason
++     .CompilationFailed`도 같은 방식으로 오류를 셉니다.
+
+% 0 1 0 051203dee9ea8f28147a0475fe3d3103
+
+@ 0 7 0 0f164081aecc301808cd6bc47ef8f631
++ entry .Language   툴체인의 소스 노드로서의 소스 언어: `Scala`, `Java`, `Kotlin`
++     라이브러리에 컴파일러가 있는 언어마다 하나씩 있는 `Artifact.Source`로, ID는 `scala`,
++     `java`, `kotlin`입니다. `Deliverable.Sources`가 놓이는 노드이며, 거기서 `scalacEdges`,
++     `javacEdges`, `kotlincEdges`가 각 컴파일러가 내보낼 수 있는 유니버스로 이어집니다.
++     `soundness` 우산 패키지로 **익스포트되지 않으며**, 우산 패키지의 `Language`는
++     cosmopolite의 것이므로, `import soundness.*` 아래에서는 `anthology.Language.Scala`로
++     씁니다. `Artifact.source(t"scala")`도 같은 노드입니다.
+
+% 2 1 0 178ec7b8c45f99c30d454dd3b3776479
+
+% 3 1 0 0d839f7b7dcabedf02d6e4d834e879e5
+
+% 1 1 0 0e3bcc542e4df8490371466e2b036867
+
+% 0 1 0 09866ebe08e4f9d51cc144ad69591a7c
+
+% 0 1 0 0173b2ad47146740019a1868ff52a795
+
+% 1 1 0 102447f14271f35a0fb55ecc0e5ca14b
+
+@ 0 1 0 0bac91480f5ba1391bb89a94cb91e830
++ entry .NirPlugin   Scala Native 컴파일러 플러그인의 위치, NIR을 방출할 수 있다는 증거로서
+
+% 1 1 0 1d8ccb6c866ef9751c3444c5256ecd6d
+
+@ 0 6 0 13bb082eaa1f91d91c9a3458e57b0112
++       NIR은 Scala 컴파일러에 내장된 백엔드가 아니라 컴파일러 플러그인(`nscplugin`)이
++       방출하므로, `Toolchain.Universe.Nir`로 컴파일하려면 플러그인 JAR의 위치를 알아야
++       합니다. 스코프 안의 `NirPlugin` given이 그 증거입니다. `Toolchain.Universe.nir`는 이것으로
++       `Toolchain.Universe.Emission[Toolchain.Universe.Nir]`를 만들면서 컴파일러 인자에
++       `-Xplugin:<jar>`를 추가하고, `scalacEdges.nir`는 이것을 요구합니다. 이것이 없으면
++       `Scalac#targeting[Toolchain.Universe.Nir]`를 적용할 수 없고 엣지를 만들 수 없습니다.
+
+% 2 1 0 04db0529a669695512ab95fb2d84f7c2
+
+% 3 1 0 13fc1b0f409549ae1a26e9a5e4d20e1e
+
+% 4 1 0 1e102465f6d389ba0f902e46fd814b82
+
+% 0 1 0 1ada3ecc6a4015280b3387780ef305db
+
+% 0 1 0 01e83936a27cdc72155afe699cb38397
+
+% 1 1 0 0dc7e531bf3e0187062b6f6b1a8eabb2
+
+@ 0 5 0 1b80c844dd1539ce183726a305e3007b
++       기본으로 배포되는 플러그인(`org.scala-native:nscplugin_<scala version>:0.5.12`)은
++       Soundness 컴파일러와 함께 동작합니다. Scala Native 런타임(`scalalib`, `scala3lib`,
++       `javalib`, `auxlib`, `clib`, `posixlib`, `nativelib`)은 다른 라이브러리처럼
++       클래스패스에 들어가며, 이것이 없으면 평범한 컴파일러 진단으로 드러납니다.
++   entry #jar   플러그인 JAR의 경로
+
+@ 0 1 0 1cc15878bd757ed91705e89621a4b618
++ entry .Artifact   툴체인의 노드: 소스 언어, 중간 표현, 또는 애플리케이션 형식
+
+% 1 1 0 105f2ed0e9934be10bf862eeb668dfac
+
+@ 0 5 0 11a96319824699aa13c10cc6a177ddc8
++       `Toolchain`의 모든 노드는 `Artifact`이며, 세 계층 중 하나에 속합니다. 컴파일러가
++       소비하는 `anthology.Language.Scala` 같은 `.Source`, 라이브러리들이 조합되는 개방형의
++       링크 전 내용을 담는 `Toolchain.Universe` 같은 `.Ir`, 그리고 호스트가 실행하는 폐쇄형
++       형식인 `Artifact.Jar`나 `Apk` 같은 `.Application`입니다. 도구는 어떤 형식이든
++       소비하지만 생산하는 것은 언제나 `Ir`이나 `Application`뿐이며, `Edge`가 이를 타입으로
++       나타냅니다.
+
+@ 0 7 0 02716b434315460902fd8fbad5202cca
++       형식의 정체성은 `#kind`와 `#id`이며, 그 밖에는 아무것도 없습니다. `equals`와
++       `hashCode`는 final이고 이 둘만 비교합니다. 따라서 매개변수가 사용자가 받는 것을 바꾸는
++       곳이라면(JavaScript 아티팩트의 모듈 시스템, WASI 아티팩트의 인터페이스 버전, 네이티브
++       바이너리의 타깃 트리플) 그 매개변수는 `id`의 일부이며, 각 매개변수화는 별개의
++       노드입니다. `Artifact.Binary(Toolchain.Triple.Arm64MacOs)`는 JAR이 JavaScript 번들과
++       다른 만큼 `Artifact.Binary(Toolchain.Triple.X64Linux)`와 다릅니다. 링커를 공유한다고
++       해서 서로 바꿔 쓸 수 있게 되지는 않습니다.
+
+@ 0 5 0 09d79f71c842f73308b3ae189853f3ca
++       노드 집합은 열려 있습니다. 형식은 `.apply`, `.source`, `.ir`, `.application`으로
++       종류와 이름을 지정해 데이터로 선언할 수 있으며, 런타임에 읽는 레지스트리가 어떤
++       Soundness 릴리스도 모르는 형식을 이렇게 선언합니다. 선언된 형식은 같은 종류와 이름의
++       내장 형식과 *같은 노드*이므로, `Artifact.ir(t"classfile")`은
++       `Toolchain.Universe.Classfile`에 등록된 모든 엣지에 닿습니다.
+
+% 2 1 0 111bdceda737564a150b2708edef6d62
+
+% 3 1 0 0a2d1c8e7911f8a7097f934806bcc685
+
+% 0 1 0 03a870baaaff7c8f083e4b61f1465d36
+
+% 0 1 0 1681485231a06feb0dc615f736e7b952
+
+% 0 1 0 01ba4a490045f1cc0d5f6234fe5da0b0
+
+% 0 1 0 0676cc91e152dc82104e6a4c12da32f4
+
+% 1 1 0 182307eb95df21f31f83c1791e77ce86
+
+@ 0 4 0 19bcee6c5016528a1fff74d7bfe2b33f
++       세 계층 트레이트 중 하나를 거치지 않고 `Artifact`를 확장하는 클래스는 `#kind`를 직접
++       정의해야 하며, 어떤 클래스도 `equals`나 `hashCode`를 재정의할 수 없습니다. 이를
++       확장하는 case 클래스에는 합성된 구조적 동등성이 없으므로, 매개변수가 노드를 구별하는
++       형식은 모든 내장 형식이 그러하듯 그 매개변수를 `id`에 인코딩해야 합니다.
+
+% 1 1 0 117d7cb7f5622b42050553e7bfbc2452
+
+% 1 1 0 0cf545747b5ed81c1a70c67e9822655e
+
+% 1 1 0 1f43fe9da9580bf51b1a90b5a686fa66
+
+@ 0 12 0 1fe2585207a827841a14f947d7f0944c
++   entry .Kind   형식이 속한 계층: `Source`, `Ir` 또는 `Application`
++       형식을 선언할 때 쓴 종류를 데이터로 나타낸 것입니다. 두 형식은 종류가 같을 때만 같으므로,
++       소스와 애플리케이션이 같은 이름을 가질 수 있습니다.
++   entry .Source   컴파일러가 소비하는 형식의 계층: 소스 언어
++       `kind`는 `Kind.Source`로 고정됩니다. 내장 소스는 `anthology.Language`의 케이스들이며,
++       `Artifact.source(id)`로 다른 것을 선언합니다.
++   entry .Ir   중간 표현의 계층: 클래스 파일, `.sjsir`, `.nir`, 컴포넌트
++       `kind`는 `Kind.Ir`로 고정됩니다. 내장 중간 표현은 Scala 컴파일이 방출하는
++       `Toolchain.Universe`들과 엣지가 없는 `Component`, `WasmObject`이며,
++       `Artifact.ir(id)`로 다른 것을 선언합니다.
++   entry .Application   호스트가 실행하는 폐쇄형 형식의 계층: JAR, APK, 번들, 바이너리
++       `kind`는 `Kind.Application`으로 고정됩니다. 내장 애플리케이션은 `Artifact.Jar`,
+
+% 0 1 0 0271cbce6a3f56101113d3d03ea6aef7
+
+@ 0 6 0 1c2f7a81f5f7074b10ecc2266db85978
++       `Dex`, `Apk`이며, `Artifact.application(id)`로 다른 것을 선언합니다.
++   entry .Jar   JDK에 묶인 실행 가능한 JAR: `jarEdges`가 `Classfile`에서 닿는 노드
++       id가 `jar`인 애플리케이션 노드로, 컴파일 출력과 그 클래스패스 전체를 담고 단 하나의
++       `EntryPoint`를 `Main-Class`로 삼는 실행 가능한 JAR입니다. `soundness` 엄브렐라의
++       `Jar`는 zeppelin의 것이므로 여기서는 `Artifact.Jar`로 중첩되어 있습니다.
++   entry .Binary   하나의 타깃 `Triple`을 위한 기계어 실행 파일: 트리플마다 노드 하나
+
+% 1 1 0 0619c7a1489c5c69146bd6a3eb690aca
+
+@ 0 21 0 000fd10830743dbf1a9f026e64237eae
++         id가 `binary-<triple>`(예를 들어 `binary-arm64-apple-darwin`)인 애플리케이션
++         노드로, `Toolchain.Universe.Nir`에서 `nativeEdges`를 거쳐 닿습니다. 바이너리는 하나의
++         운영 체제와 아키텍처의 C 라이브러리에 묶이므로 트리플마다 별개의 노드이며,
++         `nativeEdges(Toolchain.Triple.X64Linux)`로 만든 툴체인에는
++         `Artifact.Binary(Toolchain.Triple.Arm64MacOs)`로 가는 경로가 없습니다. 엄브렐라의
++         `Binary`는 monotonous의 것이므로 여기서는 `Artifact.Binary`로 중첩되어 있습니다.
++     entry #triple   바이너리가 실행되는 타깃 플랫폼
++   entry .apply   `Artifact(kind, id)`: 종류와 이름으로 데이터로서 선언한 형식
++       종류에 따라 `.source`, `.ir`, `.application`으로 분기합니다. 결과는 그 종류와 id의 내장
++       형식이 있다면 그것과 같고, 같은 해시를 가집니다.
++   entry .source   `Artifact.source(id)`: 선언된 소스 형식
++       `Artifact.source(t"proto")`는 어떤 Soundness 컴파일러도 모르지만 등록된 엣지가 소비할
++       수 있는 언어를 위한 것입니다. 디버그 표현은 `Artifact.source(proto)`입니다.
++   entry .ir   `Artifact.ir(id)`: 선언된 중간 표현
++       `Artifact.ir(t"descriptor")`는 자신만의 캐리어를 가진 유니버스입니다.
++       `Artifact.ir(t"classfile")`은 `Toolchain.Universe.Classfile`입니다.
++   entry .application   `Artifact.application(id)`: 선언된 애플리케이션 형식
++       `Artifact.application(t"bundle")`은 자신만의 호스트 계약을 가진 산출물입니다.
++       `Artifact.application(t"js-es")`는 `anthology.Js(anthology.Js.Module.Es)`입니다.
++   entry #id   형식의 이름, 종류와 함께 그 정체성 전부를 이룸
++   entry #kind   형식이 속한 계층
+
+@ 0 1 0 0c829b480001570a1fd03c9ac65b7611
++ entry .Deliverable   툴체인 경로를 따라 흐르는 값: 소스, 방출물, 또는 결과물
+
+% 1 1 0 151bc6266ec0044b09ec9a18a1483221
+
+@ 0 7 0 0f3c13b41b61205f190d3d56435acdad
++       각 엣지의 도구가 소비하고 생산하는 것이며, 케이스가 그래프의 어디에 속하는지를
++       말해 줍니다. `Sources(sources, classpath)`(이름 붙은 소스의 맵과 이를 컴파일할 때 쓸
++       클래스패스)는 소스 언어 노드에, `Emission(out, classpath)`(컴파일의 출력 디렉터리와
++       컴파일에 쓴 클래스패스)는 중간 표현에, `Product(file)`(링크되거나 패키징된 파일)은
++       애플리케이션에 놓입니다. `Toolchain#produce`는 이 중 하나를 입력으로 받으며, 그 입력은
++       소스로 지정한 노드에 놓입니다.
+
+% 2 1 0 00d54e188e6812bf0160f8750c9630a6
+
+% 3 1 0 07f0c868c5478d3911de43fd84b1de74
+
+% 4 1 0 13b694e2625b0aac048ee5375bdb75af
+
+% 2 1 0 1d9e30cc6acb539604ba44fbaac23acb
+
+% 3 1 0 0cf8c7f5173ab1961222e335a6ae2776
+
+% 0 1 0 1da197e2b47ddf85135e4849c87502b8
+
+% 0 1 0 093da03dae26d63f1ae5f444c63e8c11
+
+% 0 1 0 1ab626aa629512b01131bf4c6b0a934d
+
+% 1 1 0 1697d2142ef918b10b781d42ad1efa6a
+
+@ 0 4 0 083110e1d1fc41d30d169c33acd3433d
++       도구는 자기 엣지가 어떤 변형을 소비하는지 정적으로 알며, 세 접근자 `#sources`,
++       `#emission`, `#product`는 그 강제 변환입니다. 각각 다른 변형을 받으면 생산 중인 형식을
++       지정해 사유 `UnexpectedInput(format)`과 함께 `Link.Error`를 일으키며, 잘못 연결된
++       툴체인은 이렇게 진단됩니다.
+
+% 1 1 0 1f4d46aacff176b90a64e3e6ac8058be
+
+% 0 1 0 086080c132c88e4409d1d47cf72df74d
+
+@ 0 7 0 14f3d17d73315b1203c3a29e51f2bc45
++   entry #sources   이름 붙은 소스와 클래스패스, 컴파일 엣지를 위한 것
++       이것이 `Sources`가 아니면 `Link.Error(UnexpectedInput(target.id))`를 일으킵니다.
++   entry #emission   출력 디렉터리와 클래스패스, 링크나 패키징 엣지를 위한 것
++       이것이 `Emission`이 아니면 `Link.Error(UnexpectedInput(target.id))`를 일으킵니다.
++   entry #product   파일, 완성된 결과물을 다시 패키징하는 엣지를 위한 것
++       `Apk`와 `OciImage` 도구는 이 방법으로 앞선 엣지의 결과물을 소비합니다.
++       이것이 `Product`가 아니면 `Link.Error(UnexpectedInput(target.id))`를 일으킵니다.
+
+@ 0 1 0 0eed15c837aadf3a079502173a3e56a7
++ entry .Edge   툴체인의 엣지 하나: `source` 형식에서 `target` 형식을 생산하는 도구
+
+% 1 1 0 0feb29f5c70baf6b1f14b4498c9b1f19
+
+@ 0 2 0 08bbdd36a925b44c0238dc3c5df83513
++       `Edge(source, target, tool)`. 소스는 결코 생산되지 않으므로 타깃의 타입은
++       `Artifact.Ir | Artifact.Application`입니다. 엣지 제공자인 `jarEdges()`, `dexEdges()`,
+
+% 0 1 0 12bec78ee68ae9eb06741084602e801f
+
+@ 0 3 0 0061ef8bbc28575312ae25968e45fc95
++       `javacEdges(…)`, `kotlincEdges(…)`는 각각 자기 도구의 엣지를 반환하고,
++       `Toolchain(…)`은 그런 목록을 몇 개든 조립합니다. 새 형식을 위한 엣지는 자신만의
++       `Toolchain.Tool`과 함께 직접 작성합니다.
+
+% 2 1 0 01c3ea951a307ac1130b01d59454404d
+
+% 0 1 0 07b750cd940b39ca13b1331c684c2c28
+
+% 1 1 0 0c350a5776ffba69126c55b22df55c94
+
+% 2 1 0 164f3912a0e3096a1a3539b6de2a98d8
+
+% 0 1 0 125a0b1fea034da615ceb193786a129d
+
+% 0 1 0 04e093c6a316e443122742045c3bcad9
+
+% 0 1 0 163261c8c2c7e1341ec2576f3eda60db
+
+% 0 1 0 1f4b349e0c1bb195095b9298523b9784
+
+% 1 1 0 091fcbae2c768aaa145901781759efc4
+
+@ 0 3 0 063ecf2775b0706f1125fff3bbe3470e
++   entry #source   도구가 소비하는 형식
++   entry #target   도구가 생산하는 형식: 중간 표현 또는 애플리케이션
++   entry #tool   엣지를 실행하는 도구
+
+@ 0 1 0 131e1e0e147296581595a88077fbd74c
++ entry .Toolchain   형식과 도구의 그래프, 한 형식에서 다른 형식을 생산하는 일은 그 위의 경로 탐색임
+
+% 1 1 0 194196834444fe331dfde7265cdc7692
+
+@ 0 6 0 17f1db0504217bd60731ccfb6e6bb7b2
++       `Toolchain`은 노드가 `Artifact`이고 엣지가 `Tool`인 방향성 비순환 그래프입니다.
++       `#produce`는 가진 것, 원하는 형식, 출력 위치를 받아 두 노드 사이의 유일한 최단 경로를
++       찾고, 그 경로 위의 각 도구를 차례로 실행합니다. `#path`는 아무것도 실행하지 않고
++       경로만 알려 줍니다. 그래프는 `.apply`로 엣지 목록에서 조립하며, 이때 같은 형식 쌍
++       사이의 중복 엣지와 순환을 거부합니다.
+
+% 2 1 0 1a77a263c13c7a180afbeb74473b841f
+
+% 3 1 0 1dc5e5eb7773e22e1876c99380688606
+
+@ 0 1 0 0061aaf52951885106ed47248a96fad4
++         label 실행 가능한 JAR은 클래스 파일에서 곧바로 링크됨
+
+% 1 1 0 06d5986612f677d80dffd224833ec580
+
+% 2 1 0 0e97645fcc83886213ead0f26561f166
+
+% 3 1 0 10a7bfe14b36c91f12e61624a59cfc4e
+
+% 0 1 0 0a9d40be72e6d6121f2082917aa968d3
+
+% 0 1 0 030c599ba8c360131de08b1a3df07b19
+
+% 1 1 0 0e92294235d14d9a168de93dfc995e2d
+
+@ 0 1 0 0a4fc41495f8d11a0c171bb6d2c750a8
++         label dex 엣지를 추가하면 한 단계 떨어진 `Dex`에 닿을 수 있음
+
+% 1 1 0 08798e8109eeb288141ce050bdc7b0e5
+
+% 2 1 0 1c6aec41e23a4df01fc4c12ff4d50597
+
+% 3 1 0 0da7e97ac78e437a08c324884d9add4f
+
+% 0 1 0 0e081d05f55a111701a48a95c76d4a0b
+
+% 0 1 0 09bee58fd0bdb2fc126a419e39741746
+
+% 1 1 0 13e4c171e7cadaf40724809aa5a0fd37
+
+@ 0 1 0 158e4917699c26131653be7a276b84d6
++         label APK 엣지를 추가하면 경로가 늘어남: 클래스 파일을 dex로 변환한 뒤 패키징함
+
+% 1 1 0 0bd5955e16a0a6571c1ba4060ed52a94
+
+% 2 1 0 0a7f53fd08f6960409f5ad5da2bf7bf8
+
+% 3 1 0 17bf905d6821ceb9157f2b17b131d4a4
+
+% 0 1 0 118267e9d00f7dd6080d86d3cdf7c1ff
+
+% 0 1 0 1fdb0c6cf3e3e5961a3bec3808227f9e
+
+% 1 1 0 0c1015352e2387281c28682361e35920
+
+% 2 1 0 11e52f4b93f872301e5f7ac6e3404694
+
+@ 0 5 0 1f8639846a1b06021841b1e7d04c52ab
++       APK 도구에는 두 단계로 이루어진 순서가 전혀 적혀 있지 않으며, 경로가 그것을
++       조합합니다. 닿을 수 없는 형식은 중간에 실패하는 대신 두 형식을 지정해 사유 `NoPath`와
++       함께 `Link.Error`를 일으킵니다. 똑같이 짧은 경로가 둘이면 `AmbiguousPath`를 일으키며,
++       이는 호출자가 볼 수 없는 동점 처리가 아니라 별도의 단계에서 중간 형식을 명시적으로
++       생산하는 것으로 해결합니다.
+
+@ 0 5 0 0f0e36229080ed850cb910f7ffe58423
++       도구는 도구가 아니라 그 설정이 구성하는 생산 대상 *형식*에 지정된 `.Setting`으로
++       구성됩니다. API 레벨은 D8이 디슈가링하는 방식과 매니페스트가 선언하는 내용을 모두
++       좌우하므로 `apkOptions.minApi(24)`는 `Dex`와 `Apk` 모두에 적용되고,
++       `linkerOptions.optimize.fast`는 Scala.js 링커가 생산하는 모든 형식에 적용됩니다.
++       경로 위의 어떤 형식에도 맞지 않는 설정은 어떤 도구도 실행되기 전에 거부됩니다.
+
+% 1 1 0 076e5fcbe81cb5f304d37ed5465d0c1f
+
+% 0 1 0 076ae5d98fd7e29f196bc19236e47322
+
+% 0 1 0 027fdaa6954674f20c92338b1fb7b79e
+
+@ 0 6 0 13f98e980ce8c13f1093260b4cfab91e
++   entry .apply   엣지 목록 몇 개로든 툴체인을 조립하며, 중복과 순환을 검사함
++       `Toolchain(jarEdges(), dexEdges(), apkEdges())` 또는 `Toolchain(List(edge1, edge2))`.
++       두 엣지가 같은 형식 쌍을 이으면 사유 `DuplicateEdge(source, target)`와 함께, 엣지들이
++       순환을 이루면 `CyclicToolchain`과 함께 `Link.Error`를 일으킵니다. 따라서 존재하는
++       툴체인은 모든 노드 쌍 사이에 직접 엣지가 많아야 하나인 DAG입니다.
++   entry .Error   툴체인이 호출하는 네이티브 도구가 `PATH`에 없을 때 일어남
+
+% 1 1 0 00f42e2da20a3c7f0b2d2a34f1186222
+
+@ 0 8 0 11c07500d3c79b17027d365e12de8fca
++         오류 `↯/s.137.2`: _the native tool `tool` is not available on the PATH_. 탐색하는
++         생성자, 즉 `wasm-tools`와 `wit-bindgen`을 찾는 `WasiToolchain()`, `clang`과
++         `clang++`를 찾는 `nativeEdges()`가 일으키므로, 도구가 없는 엣지는 만들 수 없고 빠진
++         도구는 링크가 실패할 때가 아니라 툴체인을 조립할 때 발견됩니다. `nativeEdges()`는
++         자기 트리플을 지정할 수 없는 인식되지 않은 빌드 호스트도 `clang`이 없는 것으로
++         보고합니다.
++     entry #tool   빠진 도구의 이름
++   entry .Setting   도구 설정, 그것이 구성하는 생산 대상 형식에 지정됨
+
+% 1 1 0 15e04692eb4a845b0ec4718374dbf04f
+
+@ 0 6 0 07b4951109da55df132398fa53c087b7
++         `Toolchain`은 각 설정을 주어진 순서대로, 타깃을 `#appliesTo`가 받아들이는 경로 위
++         모든 엣지의 초기 설정에 적용하며, 그다음 `#edit`가 그 엣지의 설정을 변환합니다.
++         계약은 `appliesTo(format)`이 참이면 `edit(format, _)`가 `format`을 타깃으로 하는
++         모든 엣지의 설정 타입을 받아 반환한다는 것입니다. 설정 타입이 서로 다른 형식에 걸친
++         설정(Android API 레벨은 dex 변환과 패키징을 모두 구성함)은 `format` 인자에 따라
++         분기합니다.
+
+@ 0 3 0 1a43aa41468c3b4a0301b45ee6dca5e3
++         옵션 객체(`jarOptions`, `linkerOptions`, `nativeOptions`, `dexOptions`,
++         `apkOptions`, `ociOptions`)가 내장 설정이며, `.apply`는 호출자가 직접 만든 도구를
++         위한 설정을 만듭니다.
+
+% 2 1 0 0e2c9cd7433c0fb0118cc4083df2cb05
+
+% 3 1 0 1cba62e45aae209106a890bb66295196
+
+% 0 1 0 1ed0464a715b81921899537ded62f450
+
+% 0 1 0 16005f14cd51f0dd063f4efa109edb98
+
+% 1 1 0 177df02babf9af120d62c99a57cb5cf4
+
+@ 0 14 0 07cb33e211c16efd09c98ed9902fc3ba
++     entry .apply   `Toolchain.Setting[settings](appliesTo)(edit)`: 하나의 설정 타입에 대한 설정
++         첫 번째 인자는 설정이 어떤 형식을 구성하는지 말하고, 두 번째 인자는 그중 하나를
++         타깃으로 하는 모든 엣지의 설정을 `settings` 타입으로 편집합니다. 예외를 던지는
++         `edit`는 사유 `Failed`의 `Link.Error`로 생산을 실패시킵니다.
++     entry #appliesTo   설정이 어떤 형식의 생산을 구성하는지 여부
++     entry #edit   엣지의 설정에 적용되는 설정, 그 엣지가 생산하는 형식이 주어짐
++   entry #edges   툴체인의 엣지들
++   entry #path   두 형식 사이의 유일한 최단 경로, 실행할 엣지들을 순서대로
++       `toolchain.path(Toolchain.Universe.Classfile, Apk)`는 첫 번째에서 두 번째로 가는
++       `Edge`들의 목록입니다. 형식은 자기 자신에서 길이가 0인 경로입니다. 경로가 없으면(엣지
++       방향을 거스르거나, 엣지가 등록되지 않은 노드로 가는 경우) 사유 `NoPath(source,
++       target)`와 함께, 둘 이상의 경로가 똑같이 짧으면 `AmbiguousPath(source, target)`와
++       함께 `Link.Error`를 일으킵니다. 선언된 형식(`Artifact.ir(t"classfile")`)은 그와 같은
++       내장 형식과 똑같이 경로를 찾습니다.
+
+% 2 1 0 0d047b56f7dc91ba1c977af9d5a797f2
+
+% 3 1 0 1031d2a0e904570006be91a0b871a649
+
+% 4 1 0 125ae66345f238fa1d3a433dd2125d66
+
+% 0 1 0 10f1d822669d2cb71aa3d7b432e952cb
+
+% 0 1 0 10aad8b148fc98c610757b6796b9a26f
+
+% 0 1 0 1459b5d0ca5ec0ad1f89ebaded0c728a
+
+% 0 1 0 0fa1f8081108963f160142b99e497b5c
+
+% 1 1 0 0e24c0741884485d08607f2696067d58
+
+@ 0 7 0 0e5e121e1c03194e0d0a2fa8269c2cba
++   entry #produce   경로 위의 각 도구를 실행해 입력에서 타깃 형식을 생산하고 출력의 경로를 반환함
++       `produce(input, source, target, out, settings = Nil, entryPoints = Nil)`: `input`은
++       `source`에 놓인 `Deliverable`입니다. 여러 단계로 된 경로의 각 중간 결과물은 `out`
++       아래, 그 형식의 `id`로 이름 붙은 디렉터리에 쓰이고(APK의 dex 아카이브는 `out/dex/`에
++       놓임), 최종 결과물은 `out` 자체에 쓰입니다. 결과는 최종 `Product`의 파일이며, 타깃이
++       `Toolchain.Universe.Classfile` 같은 중간 표현이면 `Emission`의 디렉터리입니다.
+
+@ 0 5 0 085951d06390c8331ce49fd6c9d41a72
++       모든 설정은 먼저 경로의 타깃들과 대조되며, 어디에도 적용되지 않는 설정은 어떤 도구도
++       실행되기 전에 사유 `InapplicableSetting`과 함께 `Link.Error`를 일으킵니다. 진입점은
++       경로 전체에 걸쳐 공유됩니다. 실행 가능한 JAR은 많아야 하나를 `Main-Class`로 받고,
++       네이티브 바이너리와 APK는 정확히 하나를 요구하며, `Library`와 `Dex`는 진입점을
++       무시합니다.
+
+% 2 1 0 00c221a9d7a3804e1b85c35ef65d99f9
+
+% 3 1 0 14c230b6462b7d74140290de1eb958da
+
+% 4 1 0 11a998e1a2d2503f1d40a25ef8da7c27
+
+% 5 1 0 1d16481b094d1d011deb7923016bd957
+
+% 6 1 0 1ba1d10547447f491d67f842d370200a
+
+% 7 1 0 1645a0cb01faa4f41102cba74049329c
+
+% 8 1 0 17295f3d963b66ac0ffeab57d9799c19
+
+% 9 1 0 1f6d7f6863df885817c8f4d9ff38c278
+
+% 10 1 0 15c31f60958776981c4d6df7e0ee1f51
+
+% 11 1 0 15ff53ae8fe32fa9151f28b091b9f832
+
+% 13 1 0 1bcc016081ea17170bfcb4e121993158
+
+% 14 1 0 0af5450541a0fe5810f74df9fda21dc1
+
+% 15 1 0 051844a652a1b1cd025c62d6d2f1e0a1
+
+% 17 1 0 0b890d294390ec531e1099b6e6799825
+
+% 0 1 0 1443eaec1627e96219fbb9821ce26be2
+
+% 1 1 0 0b252077dcdc00fb153e19b2994ba3c0
+
+% 2 1 0 0991d4b5040f595818c633cb8ce33d1a
+
+% 3 1 0 0e109b573613e56f08f00d9224980052
+
+% 4 1 0 0abb66841659adf91b7d3721568b1f0d
+
+% 0 1 0 1ac93889ed5c9b3b15fb838589d557c5
+
+% 1 1 0 0138846a66c36db1039c8f32acaeb7f7
+
+% 2 1 0 1546060f6ea00e721b586112ebe69098
+
+@ 0 4 0 1c845998e1c7227e02eede3adca71883
++       `Monitor`, `System`, `WorkingDirectory`가 필요하고, `Link.Error`를 일으키며, 첫 도구
++       앞에서 `LinkEvent.Start`를, 마지막 도구 뒤에서 출력의 경로와 함께 `LinkEvent.Linked`를
++       기록합니다. 경로 위의 컴파일 엣지는 자신의 `Compiler.Event`들을 같은 채널로
++       전달합니다.
+
+@ 0 1 0 1d859deced4cc9960548caaeea305c21
++   entry .Universe   컴파일이 방출하는 중간 표현: `Classfile`, `Sjsir` 또는 `Nir`
+
+% 1 1 0 08f425c0f49c8eed1559536764866e9b
+
+@ 0 8 0 16c9844f93b34d850aa61e2c8859e74f
++         컴파일은 하나의 중간 표현을 방출하며, 그 선택이 어떤 라이브러리 아티팩트와 링크할 수
++         있는지, 어떤 애플리케이션 형식이 될 수 있는지를 정합니다. `Classfile`은 JVM 클래스
++         파일로 `Artifact.Jar`, `Dex`, `Apk`로 링크할 수 있고, `Sjsir`은 Scala.js IR로 그
++         링크된 형태(JavaScript, 브라우저 Wasm, 또는 WASI 컴포넌트)를 링크 시점에 고르며,
++         `Nir`은 Scala Native IR로 LLVM을 거쳐 기계어로 링크됩니다. 각 유니버스는 id가
++         `classfile`, `sjsir`, `nir`인 `Toolchain`의 `Artifact.Ir` 노드이며, 모든 유니버스에는
++         링크되지 않은 출력을 패키징하는 `Library` JAR이 추가로 있습니다.
+
+@ 0 6 0 1038e3eb74e8ccd51ef46f88c3cebaad
++         유니버스는 `Scalac`의 두 번째 타입 매개변수인 *타입*이기도 하므로, 한 유니버스로
++         구성된 컴파일러를 다른 유니버스용으로 쓸 수 없습니다. `Scalac[3.8](options)`는
++         `Toolchain.Universe.Classfile`을 타깃으로 하고, `targeting[Toolchain.Universe.Sjsir]`가
++         타깃을 바꿉니다. 각 유니버스에 필요한 컴파일러 플래그는 손으로 제공하는 것이 아니라
++         그 유니버스에 주어진 `.Emission`에서 나옵니다. 클래스 파일에는 없고, Scala.js에는
++         `-scalajs`이며, Native에는 플러그인 플래그인데, 이는 `NirPlugin`이 스코프에 있을
++         때만 존재합니다.
+
+% 2 1 0 108835822d2a83d21dd309b74cf2ae1d
+
+% 3 1 0 198e9dbbc0a2fd2517fc09df4a747d97
+
+% 0 1 0 0879b33f4c92082b1568ecf8d9b9c55b
+
+% 0 1 0 0fd248cb658c1e3e18a229824bfe1a94
+
+% 1 1 0 13da595c848d46271ec44cfc2867fc69
+
+@ 0 5 0 0df6d241477e41e403611e1f9ae54a99
++         JVM 이외의 각 유니버스에는 런타임 선행 조건이 있으며, 다른 라이브러리처럼
++         클래스패스로 제공됩니다. `Sjsir`에는 `scalajs-javalib`, `scalajs-library_2.13`,
++         `scalajs-scalalib_2.13`, `scala3-library_sjs1`이 필요하고, `Nir`에는 Scala Native
++         런타임(`scalalib`, `scala3lib`, `javalib`, `auxlib`, `clib`, `posixlib`, `nativelib`)이
++         필요합니다. 이것이 없으면 별개의 실패가 아니라 평범한 컴파일러 진단으로 드러납니다.
+
+% 0 1 0 1ee07b172b0fe65d13fc285421c04121
+
+% 0 1 0 0d81c7104794edc712c161f37d95f0b4
+
+% 0 1 0 065745a6d33313f00d2ed69db7dbc612
+
+@ 0 15 0 01e714e98b2a9cba1a9a1b3bdba2f33a
++     entry .Classfile   JVM 클래스 파일, 케이스의 싱글턴 타입인 `Toolchain.Universe.Classfile` 타입이기도 함
++         평범한 `Scalac[version](options)`가 타깃으로 하는 유니버스이며, `Javac`와 `Kotlinc`가
++         방출하는 유일한 유니버스입니다. `Artifact.Jar`, `Library(Toolchain.Universe.Classfile)`,
++         `Dex`, `Apk`로 링크됩니다. 타입 별칭 `Toolchain.Universe.Classfile`은
++         `Universe.Classfile.type`이므로 케이스를 타입 매개변수로 지정할 수 있습니다:
++         `Compilation[Toolchain.Universe.Classfile]`.
++     entry .Sjsir   Scala.js IR, `Toolchain.Universe.Sjsir` 타입이기도 함
++         `-scalajs`를 추가하는 `scalac.targeting[Toolchain.Universe.Sjsir]`로 닿습니다.
++         `sjsEdges`를 거쳐 어떤 모듈 시스템의 JavaScript로든, 브라우저 Wasm으로, 또는
++         `WasiToolchain`과 `Wasi.World`가 주어지면 WASI 컴포넌트로 링크되며,
++         `Library(Toolchain.Universe.Sjsir)`로 패키징됩니다.
++     entry .Nir   Scala Native IR, `Toolchain.Universe.Nir` 타입이기도 함
++         `scalac.targeting[Toolchain.Universe.Nir]`로 닿으며, 그 `-Xplugin:` 플래그를 위해
++         `NirPlugin` given이 필요합니다. `nativeEdges`를 거쳐 타깃 트리플마다
++         `Artifact.Binary`로 링크되며, `Library(Toolchain.Universe.Nir)`로 패키징됩니다.
++     entry .Emission   유니버스의 방출에 필요한 컴파일러 플래그, 유니버스에 대한 타입클래스로서
+
+% 1 1 0 057dc921ba3e7cbe0d3504cdcc41acb5
+
+@ 0 17 0 1917383e929f89aa18d51aea9519598b
++           `Universe.Emission[universe]`는 `Scalac#apply`와 `Scalac.Setup`의 세션이 컴파일러가
++           타깃으로 하는 유니버스에 추가할 플래그를 알아내려고 소환하는 것입니다. 세 given
++           `.classfile`, `.sjsir`, `.nir`은 이 컴패니언에 있으므로 임포트가 필요 없습니다.
++           마지막 것은 `NirPlugin`이 스코프에 있을 때만 존재하며, 이 때문에 플러그인을
++           지정하지 않고는 Native용으로 컴파일할 수 없습니다.
++       entry #flags   컴파일러 명령줄에 추가할 인자
++     entry .classfile   `Emission[Classfile]` given: 추가 플래그 없음
++     entry .sjsir   `Emission[Sjsir]` given: `-scalajs`
++     entry .nir   스코프의 `NirPlugin`으로 만든 `Emission[Nir]` given: `-Xplugin:<jar>`
++         `NirPlugin` given 없이 이것을 소환하면 컴파일 오류이므로, `Toolchain.Universe.Nir`로
++         타깃을 바꾼 `Scalac`는 플러그인의 위치가 스코프에 들어올 때까지 적용할 수 없습니다.
++     entry #section   이 유니버스의 내용을 담는 LIRA 섹션의 레이블: `jvm`, `sjsir` 또는 `nir`
++     entry #suffixes   이 유니버스가 저장하는 형태의 파일 이름 접미사, `.tasty` 포함
++         `Classfile`은 `.class`와 `.tasty`, `Sjsir`은 `.sjsir`과 `.tasty`, `Nir`은 `.nir`과
++         `.tasty`입니다. 각 유니버스의 바이너리 형태에 그 인터페이스를 담는 TASTy를 더한
++         것입니다.
++   entry .Tool   툴체인 엣지의 구현: 컴파일러, 링커 또는 패키저와 그 설정 타입
+
+% 1 1 0 16901b51e2c9525b1e296a269d9c3a1e
+
+@ 0 5 0 10a73d6ed562cc4415b81083884d0245
++         `Tool`은 활성 상태가 없는 값입니다. 실행에 필요한 케이퍼빌리티(`Monitor`, `System`,
++         `WorkingDirectory`)는 만들 때 캡처되는 것이 아니라 `#run`의 컨텍스트를 통해
++         흘러 들어옵니다. 이것은 `#Settings` 타입과 그 타입의 `#initial` 구성을 선언하며,
++         `Toolchain#produce`는 `#run`을 호출하기 전에 적용 가능한 `Toolchain.Setting`들을 이
++         구성에 접어 넣습니다.
+
+% 2 1 0 1b2d2cc938c8239b162ccb7da30893e9
+
+% 3 1 0 123476d8466ba2a507abb2897ba0e542
+
+% 0 1 0 0910f4fc3beb3dce0079016a23e734ee
+
+% 0 1 0 0b317198c6e307071b9c1af5bfcfb938
+
+% 0 1 0 18f58e7e8c1c208210069aaa4b9d4c5d
+
+% 0 1 0 1f0504696923f2f4165425fdfbe7fe46
+
+% 0 1 0 164744d2dd6ec6141de78dea0b8cf765
+
+% 0 1 0 183eb08167ab1ebc0610dc4c5ede3371
+
+% 0 1 0 1f0676876a9e0bc00b0cbdd9025c1120
+
+% 0 1 0 08472d2aa9215f6a0baf8c12ba8b5366
+
+% 0 1 0 1bcd247f1820b7f4052609718236776c
+
+% 0 1 0 18f76edda21d541215878834b1ac3473
+
+% 0 1 0 1a4d2de65a1abe7c0680702582d7ca3a
+
+% 0 1 0 1d0bf88cb6b211d417c249fac5d6f318
+
+% 0 1 0 1484b2546a7aba5a1a2338bf069840fe
+
+% 1 1 0 10521d29af348ec10c42d5a306885caf
+
+@ 0 2 0 122a945c05f8183e140e195c5156074e
++         내장 도구는 각 엣지 제공자에 비공개이며, 사용자가 쥐는 것은 `Edge`이고 경로가
++         보고하는 것은 그 `tool.name`입니다.
+
+% 0 1 0 08abb907433137ce196aa82b35b75d02
+
+% 0 1 0 09887fcb8b19f2240a9d92d8ad074b83
+
+@ 0 14 0 192d39523706a5591675ba2a261a9713
++     entry #Settings   이 도구를 구동하는 구성 타입
++         컴파일 엣지는 `Unit`(컴파일러가 자기 옵션을 가짐), JAR 엣지는 `Text`(파일 이름),
++         `sjsEdges`는 Scala.js의 `StandardConfig`, `nativeEdges`는 Scala Native의
++         `NativeConfig`, `apkEdges`는 `Apk.Configuration`, `ociEdges`는
++         `OciConfiguration`입니다.
++     entry #name   경로가 보고하는 도구의 이름: `scalac`, `jar`, `dex`, `apk`, `oci`, …
++     entry #initial   `Toolchain.Setting`이 적용되기 전의 기본 설정
++     entry #run   산출물에 대해 도구를 실행해 디렉터리에 쓰고, 생산한 것을 반환함
++         `run(settings, input, entryPoints, out)`: `input`은 엣지의 소스 노드에 놓인
++         `Deliverable`이고, `entryPoints`는 경로 전체에 걸쳐 공유되며(각 도구는 자기 형식이
++         요구하는 대로 이를 적용하거나 무시함), `out`은 쓸 디렉터리입니다. `Monitor`,
++         `System`, `WorkingDirectory`가 필요하고, `Link.Error`를 일으키며, `LinkEvent`를
++         기록합니다.
++   entry .Triple   네이티브 링크의 타깃 플랫폼, LLVM 타깃 트리플로 표현됨
+
+% 1 1 0 05069f348205d8a50d67ddca136cb101
+
+@ 0 2 0 0e31d0624e0917ee1b96cf3890d0cf34
++         타깃은 `Arm64MacOs`, `X64MacOs`, `Arm64Linux`, `X64Linux`, `Arm64Windows`,
++         `X64Windows` 여섯 가지이며, 각각 `#text`를 통해 Scala Native에 주는 LLVM 트리플
+
+% 0 1 0 1b8603572e03cb2f125bf7516df6c8de
+
+@ 0 4 0 0814fbd50ff5d5a10ff37d484fa631bb
++         `x86_64-unknown-linux-gnu`, `aarch64-pc-windows-msvc`, `x86_64-pc-windows-msvc`)로
++         표현됩니다. `Artifact.Binary(triple)`은 그 플랫폼용 바이너리의 애플리케이션
++         노드이고, `nativeEdges(triples*)`는 트리플마다 엣지 하나를 등록합니다. 빌드 호스트
++         이외의 타깃에는 그 타깃으로 교차 컴파일할 수 있는 C 툴체인과 sysroot가 필요합니다.
+
+% 2 1 0 081b578b3103963d0bafd1d7dd31eae6
+
+% 3 1 0 0f63f7a230f0304f1cda122afc52cd70
+
+% 0 1 0 18960e1aab2a5ca3040ac42567b2ae5a
+
+% 0 1 0 02483ba0dca24a3d05f285d7e0292ea3
+
+% 1 1 0 1aa57e0e9ef56f650579e41535a3d8e9
+
+% 0 1 0 0138ccf1a0c4bc230f787c7c1805abaa
+
+@ 0 5 0 01504425488783d8029a1eac82a9f441
++     entry .host   `os.name`과 `os.arch`로 알아낸 빌드 호스트 자신의 트리플, 인식되지 않으면 `Unset`
++         ARM64나 x86-64 위의 macOS, Linux, Windows를 인식합니다. 그 밖의 플랫폼은 `Unset`이며,
++         그런 호스트에는 Scala Native 런타임도 없으므로 명시적 트리플 없는 `nativeEdges()`는
++         이를 `clang`이 없는 것으로 보고합니다.
++     entry #text   LLVM 타깃 트리플
+
+@ 0 8 0 171a398bd465899506ad84e59d46efa9
++ entry .Component   WebAssembly 컴포넌트 유니버스: 아직 엣지가 없는 중간 노드
++     id가 `component`인 `Artifact.Ir`로, TASTy가 `sjsir`과 `nir`을 조합하게 하듯 WIT로
++     기술된 인터페이스를 통해 서로 조합되는 WebAssembly 라이브러리 컴포넌트입니다. 어떤
++     Scala 컴파일도 이것을 방출하지 않으므로 `Toolchain.Universe`가 아니라 `Ir`입니다.
++     컴포넌트는 내보내는 월드가 실행 가능하면 애플리케이션(`Wasi`)이고, 다른 것들과
++     조합될 때는 이 유니버스의 내용입니다. 이것을 생산하거나 소비하는 내장 엣지는 없습니다.
++     이 노드는 조합 도구들이 자기 엣지를 등록할 수 있도록 존재하며, 그런 엣지가 등록되기
++     전까지 이 노드로 가는 경로는 `NoPath`를 일으킵니다.
+
+@ 0 1 0 02d80569a85aac6602e7b93135e665ce
++ entry .EntryPoint   링크된 아티팩트가 로드될 때 `main(args: Array[String])`이 실행되는 클래스
+
+% 1 1 0 183dab6d473b828c1be627be42ecbdf5
+
+@ 0 9 0 0e9e3328e870d67206e9ad101873b4cd
++       `EntryPoint(Fqcn(t"com.example.Main"))`. 진입점은 `Toolchain#produce`에 전달되어 경로
++       전체에 걸쳐 공유되며, 각 도구는 자기 형식이 요구하는 대로 이를 적용하거나 무시합니다.
++       실행 가능한 `Artifact.Jar`는 많아야 하나를 `Main-Class`로 받고(없으면 메인 클래스
++       없는 JAR이며, 둘이면 사유 `ManyEntryPoints`의 `Link.Error`를 일으킴), 네이티브
++       `Artifact.Binary`는 정확히 하나를 요구하며(그렇지 않으면 `NoEntryPoint`), `Apk`는
++       런처 액티비티가 될 정확히 하나를 요구합니다. JavaScript와 Wasm 링크는 각 진입점을 모듈
++       초기화자로 초기화하며, `Library`와 `Dex`는 어느 쪽도 진입점을 기록하지 않으므로 이를
++       완전히 무시합니다.
++   entry #mainClass   완전히 한정된 클래스 이름
+
+@ 0 1 0 17a7314c6d909c901cc90860952fd558
++ entry .Link   링크, 경로 탐색, 패키징의 실패인 `Link.Error`의 네임스페이스
+
+% 1 1 0 1532d5392e8753ee1b198fc804364aaa
+
+@ 0 7 0 11901c477df2daef0e04096d268414c2
++       `Toolchain`이 실패할 수 있는 모든 경우는 `Link.Error.Reason`을 담은 `Link.Error`이므로,
++       `Tactic[Link.Error]` 하나가 툴체인의 조립, 탐색, 도구 실행을 모두 다룹니다. 도구 자체의
++       결함(던져진 예외)은 스택 트레이스를 담은 `Failed`이고, 구조적 결함(경로 없음, 중복
++       엣지, 구성할 대상이 없는 설정)은 각자의 사유이며, 컴파일 엣지의 실패는 컴파일러가
++       보고한 모든 `Compiler.Notice`를 담은 `CompilationFailed`입니다.
++   entry .Error   툴체인이 일으킴: 오류 `↯/s.137.1`, _linking failed because `reason`_
+
+% 1 1 0 05ae7d45d2f88fc40a7afc6b82185f70
+
+@ 0 2 0 099422ebabed691218216dd9656911f8
++         `Link.Error(reason)`. 오류 번호의 세부 부분은 사유 자신의 번호입니다. 경우를
++         구별하려면 `#reason`에 대해 매칭합니다.
+
+% 2 1 0 09b426e2c23ed0941430064a1cd2d80a
+
+% 3 1 0 10c538f61454c48f1ad491268c14a039
+
+% 0 1 0 08a95c731285b88e0c020fc4aa1b64ac
+
+% 0 1 0 11e521e8345140c01c359979bac9c994
+
+% 0 1 0 0d43cc015d8188ee194183ed32a11a75
+
+% 0 1 0 05fd37d2a97e3be20ac16633fe6dcd3f
+
+% 0 1 0 1ac38e0856a5230d099633a5196c2666
+
+% 1 1 0 10a24088556484350e6576e5a3eaadbd
+
+@ 0 1 0 1d02e34a23b9b5000a50285d6039d3bd
++     entry .Reason   링크가 실패한 사유: 번호가 붙은 열네 가지 케이스, 각각 메시지를 가짐
+
+% 1 1 0 1895944420d17ba902a8aafe3cb1a254
+
+@ 0 2 0 06f7bdef3270b8ea0d736e11c09ce540
++           각 케이스는 자기 번호를 `#number`로 가지며, 이는 오류 코드의 세부 부분입니다
++           (`NoPath`는 `443.5`).
+
+% 0 1 0 01eaeca5798d1a3b02d48ba44beec41c
+
+@ 0 6 0 1f028a62c24f40641410fa901f3a27c0
++           column  케이스
++           column  코드
++           column  메시지
++           column  비고
++           row  `Failed(trace)`  1  _the linker terminated abnormally_  도구가 예외를 던짐. `StackTrace`가 보존됨
++           row  `NoEntryPoint`  3  _the artifact requires exactly one entry point_  네이티브 바이너리와, 런처 액티비티가 필요한 APK에서 일어남
+
+% 0 1 0 1a2b3914663ab5330e1d6f1618c6f98f
+
+% 0 1 0 03e55c6b6631602a08476b762fe8b03d
+
+% 0 1 0 12ea113648aadd2812b372c564fc103d
+
+% 0 1 0 19b0b8f8460eaf2e0002957d1f940d6b
+
+% 0 1 0 12c6426b143d860c0c9bab02bb6f4136
+
+% 0 1 0 11f682ee1ba3b0ab0354d5bac9910670
+
+@ 0 2 0 0bf19dfcca24a2650861269fa986d4da
++           row  `UnexpectedInput(format)`  10  _the tool producing `format` cannot consume the content it was given_  잘못된 변형의 `Deliverable`이 도구에 도달함
++           row  `CompilationFailed(notices)`  11  _compilation failed with N errors_  N은 중요도가 `Error`인 알림의 수. 목록은 모든 진단을 담음
+
+% 0 1 0 0ee5b79dacbc82890b3172384be11154
+
+@ 0 3 0 11326b32bac489061e315ab9cfeb7cbd
++           row  `Packaging(detail)`  13  _packaging failed: `detail`_  JAR 묶기, dex 변환, APK 패키징 중의 zip, 경로, I/O, 파일 이름 결함, 근본 오류의 메시지와 함께
++           row  `CompilerCrash`  14  _the compiler crashed_  컴파일 엣지의 컴파일러가 예외를 던짐
++           row  `CompilerUnusable(detail)`  15  _the compiler could not be run: `detail`_  컴파일 엣지가 컴파일러(`scalac`, `javac`, `kotlinc`)를 구성하거나 기다릴 수 없었음
+
+% 1 1 0 10196ec02554ec581674e0b0956f75c4
+
+@ 0 3 0 064b7846d2775b97145f03e15e678a4b
++       entry #number   사유의 번호, 오류 코드의 세부 부분
++     entry .communicable   각 사유를 `Link.Error.Reason` 아래에 나열된 메시지로 표현함
++     entry #reason   링크가 실패한 사유
+
+@ 0 1 0 0cefd79cc458dc8c0d237a9356a782f5
++ entry .LinkEvent   툴체인이 링크하면서 기록하는 것: 시작, 각 메시지, 출력의 경로
+
+% 1 1 0 14f4ed9fa2bd0f9d0e4f68545bea2149
+
+@ 0 8 0 11d88ad6d436d3471916a067b54ccb75
++       모든 `LinkEvent`는 `Log.Compiler` 태그를 가집니다. `Toolchain#produce`는 첫 도구 앞에서
++       `Start`를 `info`로, 마지막 도구 뒤에서 `Linked(path)`를 `info`로 기록합니다. 모든 도구는
++       자기 링커의 출력을 `Message(message)`로 전달합니다. Scala.js 링커의 오류와 경고는
++       `warn`, 정보는 `info`, 나머지는 `fine`으로, D8의 오류와 경고는 `warn`으로, 그리고
++       `Compiler.Event.relay`를 통해 컴파일 엣지의 `Compiler.Event`는 각자의 레벨로
++       전달됩니다. 모든 `produce`에는 `LinkEvent is Loggable`이 스코프에 있어야 합니다.
++   entry .communicable   각 이벤트를 메시지로 표현함
++       _starting linking_, _the linker reported: `message`_, _linked output written to
+
+% 0 1 0 0e37d24bece68b8b065a96ebfe6251d3
+
+@ 0 6 0 00ccf17e17e689a61cdb432280b1b900
++ entry .WasmObject   재배치 가능한 WebAssembly 객체 유니버스: 아직 엣지가 없는 중간 노드
++     id가 `wasm-object`인 `Artifact.Ir`로, 링킹 섹션의 심벌로 조합되는 재배치 가능한
++     WebAssembly 객체입니다. `rustc --target wasm32`와 clang이 방출하는 것이며, `wasm-ld`가
++     WASI 0.1 모듈로 링크하거나 컴포넌트 도구가 `Component` 유니버스로 끌어올립니다. 어떤
++     Scala 컴파일도 이것을 방출하지 않고 어떤 내장 엣지도 이것을 생산하거나 소비하지
++     않습니다. 이 노드는 외부 컴파일러와 wasm 링커가 자기 엣지를 등록할 수 있도록
++     존재합니다.
+
+@ 0 1 0 0b39a2372fe60a2d00f6e65e7e430805
++ entry .Scalac   값으로서의 Scala 컴파일러: 타입이 있는 옵션, 언어 버전, 타깃 유니버스
+
+% 1 1 0 0b008520c2c860b20662d9d6bf93771e
+
+@ 0 5 0 1c84a56221b938d01d57a2c61b8663e0
++       `Scalac[version, universe]`는 각각 그것을 받아들이는 언어 버전으로 타입이 정해진
++       `Scalac.Option`의 목록과, 방출하는 `Toolchain.Universe`를 가집니다.
++       `Scalac[3.8](options)`(타입 인자 하나짜리 형태)는 `Toolchain.Universe.Classfile`을
++       타깃으로 하며, `#targeting`이 타깃을 바꿉니다. 클래스패스와 소스에 적용하면 자신만의
++       작업 안에서 프로세스 내부로 컴파일하고 `Compiler.Process`를 반환합니다.
+
+% 2 1 0 094c9d99d8d631921aa54d45d08111e3
+
+% 3 1 0 1d3be146434fd267037c3aac3aaab1ba
+
+% 4 1 0 1352bfee9bf83d9113ac23dc787f9f53
+
+% 5 1 0 0f006428a77ca0da1bd881e6e2e7ebf4
+
+% 6 1 0 19f60f48d398547f0376405c88c5e246
+
+% 7 1 0 0be051becc29460d1bcc79fbdec2e887
+
+% 8 1 0 0d840e7db2d2e53e0a40e9c903d25534
+
+% 9 1 0 0bc67c3750f7e5ab13ed36dc865f729c
+
+% 10 1 0 12094f24dbf9e1cd1561ce49bac4c439
+
+% 12 1 0 13e2d2a1327f226a14f77472f6a0298f
+
+% 13 1 0 0e33727c01dbcb081581a327fcbaaab8
+
+% 15 1 0 02c4c35a953c3242137de956763008fe
+
+% 0 1 0 0afd0b1562317dc809874c317d277aeb
+
+% 0 1 0 10028864858006f40268069fd953fd67
+
+% 1 1 0 0531e8d35fa6737c00c2fc49f4075882
+
+% 2 1 0 113d228b41c5b00c1772825bc5764b07
+
+@ 0 6 0 1de8d96650d11530002901182acf0093
++       버전 매개변수는 옵션을 정적으로 제한하는 *선언된 언어 타깃*입니다. 버전에 컴파일러의
++       버전이 포함되지 않는 옵션은 런타임에 컴파일러가 내는 불평이 아니라 도구 안의 컴파일
++       오류입니다. 버전 매개변수가 컴파일러를 고르지는 않습니다. 실제로 실행되는 컴파일러는
++       프로그램의 런타임 클래스패스에 있는 `scala3-compiler`이며(이는 `anthology.scala`의
++       컴파일 전용 의존성이므로 구동하는 프로그램이 고름), `.version`이 그것이 무엇인지
++       알려 줍니다.
+
+% 2 1 0 1e4054a6ee9c279e1b8ecb01b58b5fa9
+
+% 3 1 0 1bcda290ac512bef0f017c44b33c6115
+
+@ 0 1 0 1557865e2668c2541d0b72ce7b5d9460
++         label 모든 버전에서 유효한 옵션
+
+% 1 1 0 1edb019a206b64df1afd3a58a7358c27
+
+% 2 1 0 1b438690a8a7298206617d8ce0c7200d
+
+% 0 1 0 0352ac8321cd33e40d97fefcbd4f9d1f
+
+% 0 1 0 1246eebebd3a8f520c3fcac65455e14e
+
+% 1 1 0 15149d78314b122c1480432930cd1a33
+
+@ 0 1 0 10af12f7c887cd2608db6cfe9f1ba67d
++         label `experimental`은 3.4부터 3.8까지 받아들여지므로 3.8에서 쓸 수 있음
+
+% 1 1 0 01924a6421a11a6f010bf8703ff336f1
+
+% 2 1 0 1bfdc5c3f57a4b6d0b86d5583f8828be
+
+% 4 1 0 0ea758cd51ee510c00f3da80b693a0e3
+
+% 0 1 0 1a938c0521290933168283170d7c4555
+
+% 1 1 0 10728212bbd8d1110b9abae0d1a8b0d1
+
+@ 0 1 0 1b3abc3c67e872831029ad9ed3435b64
++         label `semanticDiagnostics`는 3.9에만 있음: 3.8 컴파일러는 이를 거부함
+
+% 1 1 0 02333973931d81e707b1ec0e31c4f56e
+
+% 2 1 0 0cbaaa0eee9626c61ee24c245f5931f2
+
+% 0 1 0 0010b648d3e0fc8502d59bdf2274fd9c
+
+% 1 1 0 1f1987607ea853531a2fb82f62050f39
+
+@ 0 1 0 09e79408322400c210b64cc1c73aadb3
++         label 타깃을 바꾸면 옵션은 유지되고 유니버스가 바뀜
+
+% 1 1 0 0bf4ff12df35a5631f34250dba6b4414
+
+% 2 1 0 05adb88349bbb05d16d76dd32f0e6e63
+
+% 4 1 0 0baf670bb1709722130a4e2c1134b29c
+
+% 0 1 0 0fa699198e7f42f5152e7284bafdbb65
+
+% 0 1 0 1a0c200d1fbf2c1811a38305dc88d004
+
+% 1 1 0 1c954e8e9f00942610209b0c3159937a
+
+% 2 1 0 16f51a4b6d7b540d122411717bece391
+
+@ 0 4 0 0e830c9900f307fb001061b1b568b306
++       상태 없는 `#apply` 외에도, `#on`으로 클래스패스에 묶인 컴파일러는 *웜 세션*을 엽니다
++       (`scalac.on(classpath).session: …`). 웜 세션 안에서는 여러 컴파일이 로드된 심벌 테이블
++       하나를 공유하며, 각 컴파일은 앞선 컴파일들이 정의한 것을 봅니다. `Scalac.Session`을
++       참고하십시오. `Toolchain`의 컴파일 엣지(`scalacEdges`)도 같은 방식으로 `Scalac`를
++       가집니다.
+
+@ 0 5 0 08acd1158f4b25620f4c76cd4d3160b8
++       상태 없는 컴파일들은 프로그램 전체에서 컴파일러 인스턴스 하나(`.compiler()`)를
++       공유하며, 크래시 뒤에는 `.refresh()`로 교체됩니다. 진단은 스팬을 가진
++       `Compiler.Notice`가 되며, `scalacOptions.semanticDiagnostics` 아래에서는 각 진단이
++       의미 마크업도 유지합니다. 진행 상황은 컴파일러의 단계를 스테이지로 삼아 정수 퍼센트
++       포인트마다 보고되며, `Compiler.Process#abort()`는 다음 틱에서 관찰됩니다.
+
+% 0 1 0 1426e4bc1b07478b1f38ddab2c1c72db
+
+% 0 1 0 14290c98bd1293a711e89af755795208
+
+% 1 1 0 1bc7629506b6722711f53b58cbc8e767
+
+% 1 1 0 12c3f68a7abacb0c0625108975fc034f
+
+@ 0 5 0 1c7a54083e35fcd50a4bcdeefe8d4e6d
++   entry .Versions   `Scalac`를 선언할 수 있는 언어 버전: `3.0`부터 `3.9`까지
++       리터럴 타입의 유니언 `3.0 | 3.1 | … | 3.9`로, `Scalac`의 버전 매개변수의 상한이자
++       `Option`을 선언할 수 있는 가장 넓은 버전입니다. 버전은 값이 아니라 언제나
++       리터럴입니다: `Scalac[3.8]`.
++   entry .Option   컴파일러 옵션, 추가하는 플래그로서, 받아들이는 버전으로 타입이 정해짐
+
+% 1 1 0 0a645daa2540c7150edc3a061cfccf0a
+
+@ 0 4 0 117233462df9668f07f76478370e0ec2
++         `Scalac.Option[-version <: Versions](flags*)`: 버전 매개변수는 *반공변*이므로
++         `3.4 | 3.5 | 3.6`용으로 선언된 옵션은 `Scalac[3.5]`가 받아들이고, `Scalac.Versions`용으로
++         선언된 옵션은 어떤 컴파일러든 받아들입니다. `scalacOptions` 객체가 내장 옵션을 담으며,
++         이 객체에 없는 옵션은 직접 작성합니다.
+
+% 2 1 0 01c31c4835d2e5821bc301959d20fb3c
+
+% 3 1 0 1506f365d87646a117799e0c97ec9560
+
+% 0 1 0 0612b2aa1f375bb415c46c72907cacf4
+
+% 0 1 0 15bef381fc7a781c00a9d367bf94f27d
+
+% 1 1 0 0743b4d0786da4d10f29c2aa25a71238
+
+@ 0 13 0 13a431bb524f871916ed2c76a1341d15
++     entry #flags   옵션이 기여하는 명령줄 인자, 순서대로
++   entry .refresh   크래시 뒤에 일어나듯 공유 컴파일러 인스턴스를 교체함
++       상태 없는 컴파일들은 `dotty.tools.dotc.Compiler` 하나를 공유합니다. 크래시가 나면 이것이
++       자동으로 교체되며, `refresh()`는 필요할 때 교체합니다.
++   entry .compiler   상태 없는 컴파일들이 실행되는 공유 컴파일러 인스턴스
++   entry .version   내장된 컴파일러가 스스로 보고하는 버전
++       `dotty.tools.dotc.config.Properties.versionNumberString`: 런타임 클래스패스에 있는
++       `scala3-compiler`의 버전이며, 모든 `Scalac`의 `#version`과 모든 프로세스의 `version`이
++       보고하는 것입니다.
++   entry .apply   `Scalac[version](options)`: 클래스 파일 유니버스용 컴파일러
++       유니버스를 `Toolchain.Universe.Classfile`로 고정하는 타입 인자 하나짜리 형태이며,
++       `#targeting`이 이를 바꿉니다. 각 옵션의 버전에는 지정한 버전이 포함되어야 합니다.
++   entry .Setup   클래스패스에 묶인 컴파일러: 웜 세션의 대상
+
+% 1 1 0 05e004c2acac02e5027fd5c706e04f00
+
+@ 0 11 0 03e4838487bced7e1c15aa8a5a6e412e
++         `scalac.on(classpath)`가 이것을 만들며, 여기에 `.session`을 쓰면 aperture의
++         `Sessional`(여기 있는 `.sessional` given)을 통해 `Scalac.Session`이 열립니다. 그 안에서
++         한 번 로드된 클래스패스의 심벌 테이블이 여러 컴파일에 걸쳐 유지됩니다. `Setup`은
++         한 쌍일 뿐이며, 상태는 세션에 있습니다.
++     entry .sessional   `Setup`에서 `Scalac.Session`을 여는 `Sessional` given
++         컴패니언에 있으므로 임포트가 필요 없습니다. `System`, 설정의 유니버스에 대한
++         `Toolchain.Universe.Emission`, `Tactic[Compiler.Error]`, `Compiler.Event is Loggable`이
++         필요하며, `setup.session: …`이 이것으로 해석됩니다.
++     entry #scalac   옵션과 유니버스를 가진 컴파일러
++     entry #classpath   세션이 컴파일할 때 쓰는 클래스패스
++   entry .Session   웜 컴파일러 세션: 여러 컴파일에 걸쳐 유지되는 심벌 테이블 하나
+
+% 1 1 0 1cb0c0e20a9f3dfe08cd379129c3f436
+
+@ 0 8 0 1b3c8400618e13e501ca3454d50f85a3
++         `scalac.on(classpath).session: …`으로 엽니다. 블록 안에서 세션은 `compilation`으로
++         닿는 컨텍스트 값 `Scalac.Session^`이며, `sources.compile()`이나
++         `compilation.compile(sources)`가 그 안에서 컴파일합니다. REPL처럼 심벌 테이블이 실행에서
++         실행으로 이어지는 기본 컨텍스트 하나와 컴파일러 하나가 재사용되므로, 두 번째 컴파일은
++         첫 번째 컴파일의 클래스를 보며 클래스패스 로딩 비용을 다시 치르지 않습니다. 컴파일은
++         호출자의 스레드에서 동기적으로 실행되며(컴파일러는 컨텍스트를 첫 실행의 스레드에
++         고정함), 반환되는 `.Process`는 반환되는 시점에 이미 완료되어 있습니다.
+
+% 2 1 0 15ac4e247adcce3c14f88617c8639a52
+
+% 3 1 0 0687a59b983af7fb064018a40d023b56
+
+% 4 1 0 152960a0d1fe069d0a47eef9c26b6b5f
+
+% 5 1 0 149d054bd98ce12f072d38bfa0f311a7
+
+% 6 1 0 1987f2f3f9fa56a10fe77db25c22af63
+
+% 1 1 0 0ef91427fd5ba7ce1185a09ea5211102
+
+% 2 1 0 031f6a6aa94f1d46191b32975868b6d8
+
+% 2 1 0 0b1701676bd110d20cc69be97473332f
+
+% 0 1 0 110b7e1cc2e5a0ed1056865c3b0e8854
+
+% 0 1 0 11eda7c4544c71420df0899b50cec233
+
+% 0 1 0 18cdeb2fc09830c1092c07b461cdaf5c
+
+% 0 1 0 1a7c118a21be7a651eb25d62b130348c
+
+% 0 1 0 146cc0fbe34373450cc58c93d8951c15
+
+% 0 1 0 0b26043acbf04d7e1f663f426d461b33
+
+% 0 1 0 16e306b1cd9d6fe10bcd2ccb223baf1d
+
+% 1 1 0 065ac7ce3f99d11618d1ba8bfd3e0ca8
+
+@ 0 5 0 1d2e59db2df83ce80f9fa2b678c58290
++         출력은 메모리에 보관됩니다. `Process#classfiles`는 방출된 모든 아티팩트를 클래스패스
++         경로를 키로 노출하며, `Process#save(directory)`는 원할 때만 이를 디스크에 씁니다. 실패한
++         컴파일 뒤에도 세션은 쓸 수 있습니다. 크래시가 나면 컴파일러와 컨텍스트를 함께 다시
++         만들므로 다음 컴파일은 깨끗하게 시작합니다. 컴파일러가 거부하는 옵션으로 세션을 열면
++         `Compiler.Error`를 일으킵니다.
+
+@ 0 7 0 091b589111114bf9061ed4bcd9010c2d
++         REPL 방식으로 유지되는 심벌 테이블에서 두 가지 제약이 따릅니다. 같은 세션에서 앞서
++         컴파일한 최상위 이름을 다시 정의하는 것은 지원되지 않습니다(REPL이 생성하듯 컴파일마다
++         서로 다른 소스 이름과 클래스 이름을 쓰면 안전함). 그리고 한 컴파일이 정의한 매크로는
++         다음에 쓰일 때 유지된 심벌이 아니라 *클래스패스*에서 로드되므로, 같은 세션 안에서
++         매크로를 전개하려는 호출자는 세션의 클래스패스에 있는 디렉터리에 `save`해야 합니다.
++         세션 핸들은 블록에 갇힌 새롭고 배타적인 케이퍼빌리티이므로 블록에서 반환할 수
++         없습니다.
+
+% 0 1 0 05e277de48eb383a049435f9ea651b05
+
+% 0 1 0 1d472696a8069f5415d7a3fe4e4a77a4
+
+@ 0 1 0 0aacf5ae5940d6e61e5b126515e7a375
++     entry .Frontend   현재 상태 그대로의 세션 컴파일러, 기본 컨텍스트, 클래스패스, 옵션
+
+% 1 1 0 0b3c61ce1fdd96fe154dec9e191d861f
+
+@ 0 11 0 04ecb061c442415e05704b5a7518e156
++           소스를 컴파일하지 않고 세션 안에서 타입 검사하는 도구를 위한 것으로(harlequin의
++           `highlighting.sessionScala` given이 이것을 받음), 그런 도구는 세션의 컴파일들이
++           정의한 것을 보면서 로딩 비용을 다시 치르지 않습니다. 이것들은 컴파일러 자신의
++           값이므로 세션의 스레드에서만, 그리고 다음 크래시(이것들을 교체함) 전까지만
++           유효합니다. 따라서 호출자는 하나를 보관하지 말고 쓸 때마다 `Session#frontend`를 새로
++           가져옵니다.
++       entry #compiler   세션의 `dotty.tools.dotc.Compiler`
++       entry #context   세션이 로드하고 추가해 온 심벌 테이블을 가진 기본 컨텍스트
++       entry #classpath   세션을 열 때 쓴 클래스패스, 텍스트로
++       entry #options   세션을 열 때 쓴 컴파일러 인자
++     entry .Process   세션 안의 컴파일 하나의 프로세스, 출력을 메모리에 보관함
+
+% 1 1 0 076231dc755746430b1f8314c7d569c1
+
+@ 0 7 0 0fcc7ece943dfba80a409cd7256ad2ef
++           세션 컴파일은 동기적으로 실행되므로 반환될 때 이미 결과가 완료된
++           `Compiler.Process`입니다. `complete()`도 여전히 동작하며 결과를 반환합니다.
++           `#classfiles`는 컴파일이 방출한 것을 담고, `#save`는 이를 실체화합니다.
++       entry #classfiles   컴파일이 방출한 모든 아티팩트, 클래스패스 위의 경로를 키로 함
++           클래스 파일, TASTy, `.sjsir` 또는 `.nir`을, 출력을 루트로 하는 클래스패스에서 각각이
++           가질 위치(`/Alpha.class`, `/pkg/Name.tasty`)를 키로 하는 `Map[Path on Classpath, Data]`로
++           담습니다. 백엔드가 실행되기 전에 컴파일이 실패하면 비어 있습니다.
+
+% 0 1 0 16e5dd92da138cdb1a8049c3ab21a689
+
+% 0 1 0 1c2fd15b30390e3506e0f272e8cd0f7d
+
+% 0 1 0 06d7630252786fc7146a6e450199213b
+
+% 0 1 0 16c0b404a7d26af80d6112a507e67420
+
+% 0 1 0 1f3de2f7adc1dab51cbd6eaa5740b17c
+
+% 0 1 0 169a67029de3597111dd5ef561c10396
+
+% 0 1 0 1a4dfa2b92355b06107ac50272122c8e
+
+% 0 1 0 1da1174df5658ea10629769fcbb34ce5
+
+% 0 1 0 031eb4897d6fcd7a0e81b13dd3ac6fa8
+
+% 0 1 0 19298100a9451d411fba2a48873684dd
+
+% 0 1 0 1223ec82a4c4441d0c8719e4c5161652
+
+% 1 1 0 0e681e20b37f21d809db0b5112a0122b
+
+@ 0 11 0 199c91bd5b6d34641e8f4c8a78917a6b
++       entry #save   방출된 아티팩트를 디렉터리 아래에 `pkg/Name.class` 형태로 씀
++           `Abstractable across Paths to Text`인 어떤 경로 타입이든 받으며, 필요하면 패키지
++           디렉터리를 만듭니다. 세션 안에서 컴파일한 매크로를 이후 컴파일들이 전개할 수 있게
++           하려면 세션의 클래스패스에 있는 디렉터리에 저장합니다.
++     entry #frontend   현재 상태 그대로의 세션 컴파일러와 컨텍스트, 컴파일 없이 타입 검사하기 위함
++     entry #compile   세션 안에서 이름 붙은 소스를 동기적으로 컴파일함
++         `session.compile(sources)`(또는 세션이 컨텍스트에 있으면 `sources.compile()`)는
++         유지된 심벌 테이블을 대상으로 호출자의 스레드에서 컴파일러를 실행하고, 결과가 이미
++         완료된 `Scalac.Session.Process`를 반환합니다. 프로세스는 세션을 빌리므로, 다음
++         컴파일은 그것이 소비될 때까지 기다립니다.
++   entry .Sessional   `Setup`에 대해 `Scalac.Session`을 여는 `aperture.Sessional` 인스턴스 클래스
+
+% 1 1 0 1221f22b717ac34e0449df4188a54c5e
+
+@ 0 18 0 0df6be18c88976000a40f9a8bc8896ec
++         `Scalac.Setup.sessional` 뒤에 있는 이름 붙은 클래스이며, 사용자는
++         `setup.session: …`을 통해서만 이것에 닿습니다. `#Self`는 `Scalac.Setup[version,
++         universe]`이고 `#Result`는 각 `session` 호출이 자기 블록에 가두는 새 `Scalac.Session^`
++         핸들입니다.
++     entry #Self   대상: `Scalac.Setup[version, universe]`
++     entry #Result   세션 블록이 받는 핸들: 새 `Scalac.Session^`
++     entry #session   새 세션을 컨텍스트 핸들로 삼아 블록을 실행함
++         블록이 끝날 때 OS 수준에서 해체되는 것은 없습니다. 웜 컨텍스트는 메모리일 뿐이며
++         핸들과 함께 회수됩니다.
++   entry #options   컴파일러의 옵션, 순서대로
++   entry #commandLineArguments   모든 옵션의 플래그를 순서대로 이어 붙인 것
++       옵션들이 기여하는 것입니다. 유니버스의 방출 플래그, `-d`, `-classpath`, 소스는 호출할
++       때 추가됩니다.
++   entry #version   내장된 컴파일러의 버전, `Scalac.version`
++   entry #targeting   다른 유니버스로 타깃을 바꾼 같은 컴파일러: `scalac.targeting[Toolchain.Universe.Sjsir]`
++       옵션은 보존되고 유니버스만 바뀌며, 그와 함께 컴파일이 추가하는 방출 플래그
++       (`-scalajs`, 또는 Native의 경우 `-Xplugin:`이며, 이때는 호출 지점에 `NirPlugin` given이
++       필요함)가 바뀝니다.
++   entry #on   컴파일러를 클래스패스에 `Scalac.Setup`으로 묶어 세션을 열 준비를 함
+
+% 0 1 0 16ff1a8e94d7d15a0f21276c16565932
+
+@ 0 10 0 04f10e1b449122b311def997cc25d958
++   entry #apply   자신만의 작업 안에서, 클래스패스를 대상으로 이름 붙은 소스를 디렉터리로 컴파일함
++       `scalac(classpath)(sources, out)`: 컴파일러 인자는 유니버스의 방출 플래그, `-d out`,
++       `-classpath`, 그리고 `#commandLineArguments`입니다. 이를 `Compiler.Event.Running`으로
++       기록하고, 공유 컴파일러에서 컴파일을 실행하는 `scalac`라는 이름의 작업을 시작한 뒤,
++       `Compiler.Process`를 즉시 반환합니다. `System`, `Monitor`, `Probate`, 컴파일러의
++       유니버스에 대한 `Toolchain.Universe.Emission`, `Tactic[Compiler.Error]`,
++       `Compiler.Event is Loggable`이 필요합니다. 출력 디렉터리는 이미 존재해야 합니다.
++       컴파일러는 찾을 수 없는 `-d`를 거부하며, 직접 호출은 이를 만들지 않습니다
++       (`scalacEdges` 도구는 만듦). 크래시는 `Compiler.Result.Crash`가 되며 공유 컴파일러를
++       교체합니다.
+
+@ 0 3 0 032df2150f83dd5011f5e2b759d0989e
++       같은 컴파일러에서 같은 소스는 실행할 때마다, 그리고 출력 디렉터리가 무엇이든 바이트
++       단위로 동일한 출력을 냅니다. TASTy UUID는 파일 자신의 섹션들의 해시이고, 가상 소스는
++       주어진 이름을 그대로 가지기 때문입니다.
+
+@ 0 1 0 02d283fe39ddc78d018352da8e148e86
++ entry .scalacOptions   타입이 있는 값으로서의 Scala 컴파일러 옵션, 각각 받아들이는 버전에서만 유효함
+
+% 1 1 0 014bc52f39c9accc10c2f89c27a57e10
+
+@ 0 7 0 0c0a1d12dfb8341216edf158a8ce98c8
++       컴파일러의 명령줄(문법, 경고, 언어 기능, 내부 플래그)을 `scalacOptions` 아래의
++       `Scalac.Option`들로 그대로 옮긴 것이며, 각 옵션은 그것을 받아들이는 언어 버전으로
++       타입이 정해지므로 `Scalac[3.8](List(scalacOptions.experimental))`은 컴파일되고
++       `Scalac[3.9](List(scalacOptions.experimental))`은 컴파일되지 않습니다. 중첩된 객체들이
++       옵션을 묶습니다: `warnings`(`warnings.lint` 포함), `internal`, `advanced`,
++       `language.experimental`. 이 객체는 `soundness` 엄브렐라의 패키지로도 옮겨져 있으므로,
++       `scalacOptions.newSyntax`는 어느 쪽에서든 똑같이 읽힙니다.
+
+% 2 1 0 0a4f6b3e46ea27020cac81a8a2db5f43
+
+% 3 1 0 18f974eba03693980b1e7a994908d8e4
+
+% 0 1 0 14a01fae496c6f2f14216d88dd93b39e
+
+% 0 1 0 0ae0b16a64b1ec0b049818b0507c8a6e
+
+% 0 1 0 18b2fb50fa8e2023100bf2994920b553
+
+% 0 1 0 1c01abb9a15781500cb839826f82e58b
+
+% 0 1 0 00a19046d3c927dc0faa8be34cee75fb
+
+% 0 1 0 1df7aeea8cbfe82e02b09308cd2ac80d
+
+% 0 1 0 02b48e918a7d59ac10622e3a6b8431b4
+
+% 0 1 0 085e147b0b457365052f988065dfec59
+
+% 1 1 0 07cc25c150b889e613becf4923f31d39
+
+@ 0 1 0 02f7b4a8848ac2c90775a84663260c35
++       이 객체에 없는 옵션은 `Scalac.Option[Scalac.Versions](flags*)`로 직접 작성합니다.
+
+% 1 1 0 0f5beef8bf304f2d1b8ed5083df34a7b
+
+@ 0 9 0 0412f16e913861d11f0ff40878c6b219
++   entry .newSyntax   `-new-syntax`, 모든 버전에서
++   entry .sourceFuture   `-source future`, 모든 버전에서
++   entry .experimental   `-experimental`, 3.4부터 3.8까지
++   entry .semanticDiagnostics   `-Zsemantic-diagnostics`, 3.9에서: 각 알림의 의미 마크업을 유지함
++       이 옵션 아래에서 컴파일러는 메시지의 각 보간 인자를 대역 내에 표시하며, 그중 타입에는
++       피클된 TASTy를 붙입니다. `Compiler.Notice`는 그렇게 마크업된 형태를 평범한 `message`와
++       함께 `markup`으로 유지하며, delicious 라이브러리가 이를 `SemanticMessage`로
++       파싱합니다.
++   entry .warnings   경고 옵션: `-feature`, `-deprecation`, `-W…` 플래그와 `-Wunused`
+
+% 1 1 0 06af99217caafc5c15c3a4e2f4b459e4
+
+@ 0 14 0 1f29d5baa9189f7014f1ba412f2e145c
++         각각은 존재하는 버전으로 타입이 정해진 `Scalac.Option`입니다. `.unused`는 `Unused`
++         선택을 받고, `.lint`는 `-Wshadow` 플래그들을 담습니다.
++     entry .feature   `-feature`, 모든 버전에서
++     entry .deprecation   `-deprecation`, 모든 버전에서
++     entry .implausiblePatterns   `-Wimplausible-patterns`, 3.3부터 3.6까지
++     entry .enumCommentDiscard   `-Wenum-comment-discard`, 3.4부터 3.6까지
++     entry .unstableInlineAccessors   `-WunstableInlineAccessors`, 3.4부터 3.6까지
++     entry .nonUnitStatement   `-Wnonunit-statement`, 3.4부터 3.6까지
++     entry .valueDiscard   `-Wvalue-discard`, 3.4부터 3.6까지
++     entry .unused   `Unused` 선택에서 만든 `-Wunused:…`: 전부, 없음, 또는 기능의 부분집합
++         `warnings.unused(Unused.All)`은 `-Wunused:all`, `Unused.None`은 `-Wunused:none`이고,
++         `Unused.Subset(List(UnusedFeature.Privates, UnusedFeature.Locals))`는
++         `-Wunused:privates,locals`입니다. 옵션의 버전은 선택의 버전입니다.
++     entry .lint   `-Wshadow` 린트 플래그
+
+% 1 1 0 11fff09eaf01ca391174bb3136cfa239
+
+@ 0 1 0 0c92f782c6a0e4370f60a51b43f10e20
++           `privateShadow`와 `typeParameterShadow`, 3.4부터 3.6까지.
+
+% 0 1 0 035be3d050a219e61fec5495d7176d5b
+
+% 0 1 0 1c1c670b861088ed18c04f7155651825
+
+@ 0 1 0 1cdc0887147d0a161f643c74fe9afcdf
++   entry .internal   `-Y` 플래그: 타깃 이름, 안전한 초기화, 명시적 null, 패턴 검사, 캡처 검사
+
+% 1 1 0 168683455d6cf9dc004f78d9ad24eca9
+
+@ 0 9 0 0acc7982d1d8f6b409efdb3eb05be046
++         값으로서의 컴파일러 내부 옵션입니다.
++     entry .requireTargetName   `-Yrequire-targetName`, 모든 버전에서
++     entry .safeInit   `-Ysafe-init`, 모든 버전에서
++     entry .explicitNulls   `-Yexplicit-nulls`, 모든 버전에서
++     entry .checkPatterns   `-Ycheck-all-patmat`, 모든 버전에서
++     entry .ccNew   `-Ycc-new`, 3.4부터 3.6까지
++     entry .ccDebug   `-Ycc-debug`, 3.5와 3.6에서
++     entry .ccLog   `-Ycc-log`, 3.5와 3.6에서
++   entry .advanced   `-X` 플래그
+
+% 1 1 0 1add7cf74d5851a00d37da4246f0a05f
+
+@ 0 3 0 1be80a3bd3c2432c1add120cf4a0a395
++         지금은 `maxInlines`뿐이며, 나머지는 `Scalac.Option`으로 직접 작성합니다.
++     entry .maxInlines   `-Xmax-inlines n`, 모든 버전에서
++   entry .language   `-language:` 옵션
+
+% 1 1 0 083ed279504b64b7021f673ee8e6495b
+
+@ 0 2 0 10bfac5a00c34fac1a83b094ddcc7099
++         `-language:experimental.…` 기능인 `experimental`을 담습니다.
++     entry .experimental   `-language:experimental.…` 기능, 각각 그것을 제공하는 버전에서
+
+% 1 1 0 05474da1a2707970106661f288a5222b
+
+@ 0 24 0 1a81a70536ef4abe127e200abadd176d
++           실험적 언어 기능마다 기능 이름 그대로 이름 붙은 옵션 하나가 있습니다:
++           `clauseInterleaving`(3.3부터 3.6까지), `givenLoopPrevention`(3.4부터 3.6까지),
++           `fewerBraces`(3.1부터 3.6까지), `into`(3.4부터 3.6까지), `relaxedExtensionImports`(3.3),
++           `erasedDefinitions`(전부), `saferExceptions`(3.2부터 3.6까지), `namedTypeArguments`
++           (전부), `pureFunctions`(3.3부터 3.6까지), `captureChecking`(3.3부터 3.6까지),
++           `modularity`(3.5와 3.6), `namedTuples`(3.5와 3.6), `genericNumberLiterals`(전부),
++           `betterMatchTypeExtractors`(3.5와 3.6), `quotedPatternsWithPolymorphicFunctions`
++           (3.6), `betterFors`(3.6).
++       entry .clauseInterleaving   `-language:experimental.clauseInterleaving`, 3.3부터 3.6까지
++       entry .givenLoopPrevention   `-language:experimental.givenLoopPrevention`, 3.4부터 3.6까지
++       entry .fewerBraces   `-language:experimental.fewerBraces`, 3.1부터 3.6까지
++       entry .into   `-language:experimental.into`, 3.4부터 3.6까지
++       entry .relaxedExtensionImports   `-language:experimental.relaxedExtensionImports`, 3.3에서
++       entry .erasedDefinitions   `-language:experimental.erasedDefinitions`, 모든 버전에서
++       entry .saferExceptions   `-language:experimental.saferExceptions`, 3.2부터 3.6까지
++       entry .namedTypeArguments   `-language:experimental.namedTypeArguments`, 모든 버전에서
++       entry .pureFunctions   `-language:experimental.pureFunctions`, 3.3부터 3.6까지
++       entry .captureChecking   `-language:experimental.captureChecking`, 3.3부터 3.6까지
++       entry .modularity   `-language:experimental.modularity`, 3.5와 3.6에서
++       entry .namedTuples   `-language:experimental.namedTuples`, 3.5와 3.6에서
++       entry .genericNumberLiterals   `-language:experimental.genericNumberLiterals`, 모든 버전에서
++       entry .betterMatchTypeExtractors   `-language:experimental.betterMatchTypeExtractors`, 3.5와 3.6에서
++       entry .quotedPatternsWithPolymorphicFunctions   `-language:experimental.quotedPatternsWithPolymorphicFunctions`, 3.6에서
++       entry .betterFors   `-language:experimental.betterFors`, 3.6에서
+
+@ 0 1 0 031208798f1af983079e653f89a4e5e1
++ entry .scalacEdges   툴체인의 Scala 컴파일 엣지: `Language.Scala`에서 각 유니버스로
+
+% 1 1 0 1540383fb8db3011129c98a68be94275
+
+@ 0 5 0 132bcfe14a47b2db0c0fa0a90d6ffb1c
++       각 엣지는 자신이 구동하는 `Scalac`를 옵션까지 통째로 가지므로, 컴파일러 자체의 구성은
++       호출자가 작성한 곳에 머물고 엣지의 설정은 비어 있습니다(`Unit`). 이것을 가진 툴체인은
++       `Deliverable.Sources`에서 시작할 수 있으므로, 경로 하나가 `.scala` 텍스트에서 실행 가능한
++       JAR까지 이어지며 컴파일러와 번들러는 모두 경로가 고릅니다.
+
+% 2 1 0 04401e91251c74791a71c6fc95ec353c
+
+% 3 1 0 09070696289c4cbd19041da10dc84910
+
+% 4 1 0 1442a79ab8ed5e230cace83949a66f08
+
+% 5 1 0 16bc55793823365a03ce41fb5d3828ba
+
+% 6 1 0 1369d898a7423e5412ff38b35ce243e3
+
+% 7 1 0 04feaa5ad1180b85183e968c9ac14bbc
+
+% 8 1 0 1e15819a75025e950f510653c8f6e800
+
+% 9 1 0 01f1d495abb31a3d1ca2a7d608b38d55
+
+% 10 1 0 008f023f739d19f915d0722a8d70e128
+
+% 11 1 0 166b0343fc807a280a632b5a942b416d
+
+% 13 1 0 1e75049d6042a1fe0b2ff7ccf9ab5665
+
+% 1 1 0 1967c7baf710caf8168882ebefd3c6df
+
+% 0 1 0 123839e576b32bfe057b6f4420be2ab6
+
+% 2 1 0 1ebdc4a89653c8500b0b97ccc3391326
+
+% 0 1 0 05a8a29ab98ceda217de13ae95aa4dfe
+
+% 0 1 0 1b5783985d8bcbe6045d48a2a55eedd8
+
+% 0 1 0 05e97918ca8c1c5b0f896aaec23b9635
+
+% 0 1 0 198c434feb4e116302d17cce3bcd83d1
+
+% 1 1 0 0378038f5166f5c10b4b1b1d4fb498ef
+
+% 1 1 0 0c9b8ce8de6443cb13d8e9b76ae504e4
+
+% 0 1 0 124731dbd6fc62b21296ee90346ffd3c
+
+% 1 1 0 1ec19ac0ac5459d61312a5e5acc4824e
+
+% 2 1 0 1896345fc9acf8f00ddb7a3cd9332dab
+
+@ 0 6 0 08cc288befd38254049790f37930c275
++       `scalac`라는 이름의 도구는 출력 디렉터리를 만들고, 컴파일러의 `Compiler.Event`들을
++       툴체인의 `LinkEvent` 채널로 전달하며, 결과를 대응시킵니다. 실패는 모든 진단을 담은
++       사유 `CompilationFailed(notices)`의 `Link.Error`를, 크래시는 `CompilerCrash`를, 구성하거나
++       기다릴 수 없는 컴파일러는 `CompilerUnusable(t"scalac")`를 일으킵니다. 주어진 `Scalac`는
++       무엇용으로 선언되었든 엣지의 유니버스로 타깃이 바뀝니다.
+
+% 1 1 0 0402d20a57b3eb1d01bb9e8bbf83f0cd
+
+% 1 1 0 059ae2b44f7081e5117dbd193b2feb25
+
+@ 0 5 0 0ad21b520c04a83a111ff4cadfbea84e
++   entry .classfile   `Language.Scala`에서 `Toolchain.Universe.Classfile`로 가는 엣지, 주어진 `Scalac`를 구동함
++   entry .sjsir   `Language.Scala`에서 `Toolchain.Universe.Sjsir`로 가는 엣지, `-scalajs`를 추가함
++   entry .nir   `Language.Scala`에서 `Toolchain.Universe.Nir`로 가는 엣지, `NirPlugin` given이 필요함
++       NIR은 Scala Native 컴파일러 플러그인이 방출하므로, 이 엣지는 플러그인 위치의 증거가
++       주어질 때만 존재하며 그 증거가 `-Xplugin:` 플래그를 제공합니다.
+
+@ 0 4 0 06542e815eb7c86f12a82431b3cec076
++ entry .compile   `sources.compile()`: 컨텍스트의 `Scalac.Session` 안에서 이름 붙은 소스의 맵을 컴파일함
++     `Map[Text, Text]`에 대한 확장 메서드로, 세션이 컨텍스트 값 `Scalac.Session^`인
++     `scalac.on(classpath).session: …` 블록 안에서 쓸 수 있으며, 세션 자신의 `compile`에
++     위임합니다. 결과는 이미 완료된 `Scalac.Session.Process`입니다.
+
+% 2 1 0 19e614465e9b858e0d7d6ef9b04f080c
+
+% 3 1 0 0f5d63539020ada70c421b00fa242390
+
+% 4 1 0 167456c870b426b2024466a32908d318
+
+% 5 1 0 0811cf8a3faf19e3178d28e5a6c01d15
+
+% 1 1 0 0f10f48845cf5f3a0ff95c84f7617e49
+
+% 1 1 0 1f5fcfc0ea8e3f9f0728c798d9ffcd49
+
+% 2 1 0 186c628c923e452b0be1a299e2f3b006
+
+% 2 1 0 1c0fefe70711057817380fee6a746eef
+
+% 0 1 0 15ced8f030bf173e0a8d327cb91498e7
+
+% 0 1 0 038ad3a8ffba26331c583a19314d3f7b
+
+% 1 1 0 07c07fe6f97ad94c0eb991488333bf92
+
+@ 0 5 0 12643cf45a2675380acabd6c2a79345c
++ entry .compilation   세션 블록 안의, 컨텍스트에 있는 `Scalac.Session` 핸들
++     스코프에 있는 세션을 그 정확한 스코프 타입으로 반환하는 `transparent inline def`이므로,
++     핸들에 이름이 없는 곳에서도 `compilation.compile(sources)`와 `compilation.frontend`를
++     쓸 수 있습니다. `session: …` 블록 밖에는 소환할 세션이 없으므로 이 호출은 컴파일되지
++     않습니다.
+
+@ 0 3 0 0e537e9812e323161a1fdf4f79d157b3
++ entry .CompileFlag   케이스 `Explain` 하나만 가진 열거형
++     `anthology.scala`에 선언되어 있지만 라이브러리의 어떤 것도 이것을 소비하지 않습니다.
++     `-explain`은 `scalacOptions`에 없으며, `Scalac.Option[Scalac.Versions](t"-explain")`로
++     작성합니다.
+
+@ 0 1 0 080ffb98d2d43d520b9b83a384a7fa07
++ entry .JavaVersion   JDK 또는 JRE로서의 Java 릴리스: `Jdk(version)` 또는 `Jre(version)`
+
+% 1 1 0 05baf19a80f758a8071b90d1944ea6d5
+
+@ 0 4 0 18f17cf53aede13111d4f0585cf7d99e
++       `JavaVersion.Jdk(21)` 또는 `JavaVersion.Jre(17)`이며, 버전은 `8`부터 `26`까지인
++       `.Version`의 리터럴입니다. `anthology.scala`에 선언되어 있지만 라이브러리의 어떤 옵션도
++       이것을 소비하지 않습니다.
++   entry .Version   리터럴 타입으로서의 Java 릴리스 번호: `8 | 9 | … | 26`
+
+@ 0 1 0 007ee7449c0598d21a41f1c8d1d054e7
++ entry .LanguageFeature   열거형으로서의 Scala 언어 기능 이름
+
+% 0 1 0 16712a173aa3eab5076b37e15271ddfa
+
+% 0 1 0 1de3de20b3eee3a218a1793134417cb3
+
+@ 0 3 0 1ee57e21e36c72711c94ade2c66c0383
++     `CaptureChecking`, `GenericNumberLiterals`, `NamedTypeArguments`, `PureFunctions`,
++     `Into`. `anthology.scala`에 선언되어 있지만 라이브러리의 어떤 것도 이것을 소비하지
++     않습니다. `-language:` 옵션은 `scalacOptions.language.experimental`의 값들입니다.
+
+@ 0 4 0 1f7eee21f3cf3ee00e7ded37f7e3e9e0
++ entry .Unused   `-Wunused`를 위한 선택: `All`, `None`, 또는 `UnusedFeature`들의 `Subset`
++     `scalacOptions.warnings.unused`의 인자이며, 버전으로 타입이 정해집니다. `All`과 `None`은
++     3.1부터 3.8까지, `Subset(features)`는 3.3부터 3.8까지 존재하며, 그 버전은 지정한 기능들의
++     버전입니다. `Unused.None`은 이 열거형의 케이스이며, vacuous의 `Unset`이 아닙니다.
+
+% 2 1 0 0196ff061700ccc2108f4005b3c83297
+
+% 3 1 0 02cabef723eab1030e9c2ec8ffe29132
+
+% 0 1 0 1938c7f6cdbd750a13056d0c504ac433
+
+% 0 1 0 02f9f4713e77a39319bb6f93350a3dea
+
+% 1 1 0 16a2287d95ee401b01f676ba0e91e063
+
+@ 0 1 0 0e4d90d4cea9e7460a54ea72c7a4436e
++ entry .UnusedFeature   `-Wunused`가 검사할 수 있는 범주 하나: imports, privates, locals, explicits, implicits, params, linted
+
+% 1 1 0 06d6c0cb8db427990242a7ea22ca8998
+
+@ 0 4 0 0eb096eceecc12ec03e195b2091e0313
++       `Imports(strict)`는 3.3에, `Privates`, `Locals`, `Explicits`, `Implicits`, `Params`,
++       `Linted`는 3.3부터 3.6까지 존재합니다. `#name`은 `-Wunused:`가 받는 단어이며, 이들의
++       `List`가 `Unused.Subset`입니다.
++   entry #name   `-Wunused`가 쓰는 철자 그대로의 범주: `imports`, `privates`, `locals`, …
+
+@ 0 3 0 1cdc9bdcf27820e216baf538df3a3cea
++ entry .WarningFlag   `Deprecation`과 `Feature`의 열거형
++     `anthology.scala`에 선언되어 있지만 라이브러리의 어떤 것도 이것을 소비하지 않습니다.
++     대응하는 옵션은 `scalacOptions.warnings.deprecation`과
++     `scalacOptions.warnings.feature`입니다.
+
+@ 0 1 0 05730931cf41e7fe1b91c6545bf46aba
++ entry .Javac   실행 중인 JDK 자체의 컴파일러 위에 놓인, 값으로서의 Java 컴파일러
+
+% 1 1 0 01e08a7ca4c9ba680614a56caaf6b8f1
+
+@ 0 5 0 1da8a677f6d1ec54008232aebfe8b64d
++       `Javac(options)`는 시스템 Java 컴파일러(`ToolProvider.getSystemJavaCompiler`)를
++       `Scalac`와 같은 모양의 API를 통해 프로세스 내부에서 구동합니다. 이름 붙은 소스의 맵과
++       클래스패스가 자신만의 작업 안에서 디렉터리로 컴파일되며, 결과는 `Compiler.Process`입니다.
++       Java에는 백엔드가 하나뿐이므로 출력은 언제나 `Toolchain.Universe.Classfile`이며, Scala와
++       Java가 섞인 애플리케이션은 하나의 아티팩트로 링크됩니다.
+
+% 2 1 0 194af61c3fbc8dac0d7a0edc8fc3e060
+
+% 3 1 0 1bf9e0dab3bb0e8919abd1121ce3a232
+
+% 4 1 0 173fa0fbdc0720e00e0e75d9eada0d40
+
+% 5 1 0 1b0129f81085a64511e2903db8e693cd
+
+% 6 1 0 1ec0d7971f7bb9cd062ffc50f58ace37
+
+% 7 1 0 0e77da2e807cc7b71691bb9a946d417a
+
+% 8 1 0 19c4c3323e2c6f170daa218d4c1dbe83
+
+% 9 1 0 1f9c265ec0ffa13111e566457e1b9914
+
+% 10 1 0 18e7916b2b0f9ac707e37cbbaa59c844
+
+% 12 1 0 0dd2c399fd8fa079189ce4c1e10b7756
+
+% 13 1 0 0ed9e3e425cff1d618ed9b48f1d0160e
+
+% 15 1 0 12f0ded1722a3bf011529348550535ac
+
+% 0 1 0 1909c6d30ecfe23409f0b6cd7d4c3f85
+
+% 0 1 0 079c8c9de2978bae0a083008e32031a3
+
+% 1 1 0 10510deea89171481af789ef10aaf05a
+
+% 2 1 0 0f92dc4502443bd11af8360d33224c62
+
+@ 0 7 0 0d963ea7348093b50787c970ca6c8c92
++       Java 진단은 `Compiler.Notice`가 됩니다. 오류는 `Error`, 경고와 필수 경고는 `Warning`,
++       나머지는 `Info`이며, 컴파일러가 위치를 주는 경우 각각 한 줄짜리 스팬을 가집니다.
++       알림의 `file`은 현재 소스에 주어진 이름이 아니라 자리 표시자 `name`이므로, Java 진단을
++       그 소스에 귀속시켜야 하는 도구는 메시지를 읽어야 합니다. 진행 상황은 두 틱으로, 시작할
++       때 `0.1`, 성공하면 `1.0`입니다. 컴파일러는 실행 중인 JDK의 것이므로 버전 매개변수가
++       없고, `.version`은 런타임의 버전입니다.
+
+% 1 1 0 08e5a03ddfb0824c1c57e56ec438c061
+
+% 0 1 0 00f3ddcd1542ba2614aff16685efcfc8
+
+@ 0 4 0 1f091ec7e15595f10fff854d36667e1d
++   entry .refresh   크래시 뒤에 일어나듯 공유 컴파일러 인스턴스를 교체함
++   entry .compiler   컴파일들이 실행되는 공유 `javax.tools.JavaCompiler`
++   entry .version   실행 중인 JDK의 버전, `Runtime.version()`: `25.0.4`
++   entry .Option   Java 컴파일러 옵션, 추가하는 플래그로서
+
+% 1 1 0 0feb91e8f1c2c9d40c0ed7a8b371d873
+
+@ 0 2 0 0b644df5fc15bbf10576199ae41cae72
++         `Javac.Option(flags*)`: 컴파일러는 실행 중인 JDK의 것이므로 Java 옵션에는 버전
++         타입이 없습니다. `Javac.Option(t"--release", t"17")` 또는
+
+% 0 1 0 109e54d5d87a9f9b0e525252eeabcc7e
+
+@ 0 4 0 12188ea39d50e9c5166dbc59cce7b70a
++     entry #flags   옵션이 기여하는 명령줄 인자
++   entry #options   컴파일러의 옵션, 순서대로
++   entry #version   실행 중인 JDK의 버전, `Javac.version`
++   entry #JavaSource   컴파일러가 읽는 `JavaFileObject`로서의 이름 붙은 인메모리 소스
+
+% 1 1 0 1e3aeadedbffa65413a418151790b93a
+
+@ 0 11 0 1792ac14466fff211ea9d0b859c60d5a
++         `javac.JavaSource(name, code)`: 내용이 코드인, `string:///name` URI를 가진
++         `SimpleJavaFileObject`입니다. `#apply`가 각 소스를 이것으로 감싸며, `JavaCompiler`
++         API를 직접 구동하는 도구를 위해 공개되어 있습니다.
++     entry #name   소스의 이름
++     entry #code   소스의 내용
++   entry #apply   자신만의 작업 안에서, 클래스패스를 대상으로 이름 붙은 소스를 디렉터리로 컴파일함
++       `javac(classpath)(sources, out)`: `-classpath`, `-d`, 옵션과 함께 시스템 컴파일러를
++       `async` 작업 안에서 실행하고 `Compiler.Process`를 즉시 반환합니다. `System`, `Monitor`,
++       `Probate`가 필요하고, `Compiler.Event`(`Start`, `Running`, 예외가 던져지면
++       `CompilerCrash`)를 기록하며, `Compiler.Error`를 일으키도록 선언되어 있습니다. 크래시는
++       `Compiler.Result.Crash`가 되며 공유 컴파일러를 교체합니다.
+
+@ 0 1 0 15a94b907f1d275b1f3b8153caaccc67
++ entry .javacEdges   툴체인의 Java 컴파일 엣지: `Language.Java`에서 `Toolchain.Universe.Classfile`로
+
+% 1 1 0 14ef23bf815044c70d95f132249bc78c
+
+@ 0 5 0 0d3e9be74350d19a08498b1abcf30f18
++       `javacEdges(javac)`는 자신이 구동하는 `Javac`를 가진 엣지 하나짜리 목록입니다.
++       `javac`라는 이름의 도구는 출력 디렉터리를 만들고, 컴파일러의 이벤트를 툴체인의
++       `LinkEvent` 채널로 전달하며, 실패를 사유 `CompilationFailed(notices)`의 `Link.Error`로,
++       크래시를 `CompilerCrash`로, 구성할 수 없는 컴파일러를 `CompilerUnusable(t"javac")`로
++       대응시킵니다.
+
+% 2 1 0 0bf773d8c74203970d3cba67f5a2ce1c
+
+% 3 1 0 0b082cf2259b733816a53f9f5eead8e0
+
+% 4 1 0 1a85f852156ae1991cb3c5989c71e8aa
+
+% 0 1 0 06ab7b773ff7c2990b6b03586028f22b
+
+% 0 1 0 0dd897b4371f88fc17902a224efc5103
+
+% 1 1 0 1dacaa089454467f178128ce5998d031
+
+@ 0 1 0 08b85d45c987b0ca071a8b292d99e313
++   entry .apply   `Javac`를 위한 엣지 목록
+
+@ 0 1 0 0ebd5875d24fa62c18af7adb016eb127
++ entry .Kotlinc   값으로서의 Kotlin 컴파일러: 타입이 있는 옵션과 언어 버전, 클래스 파일을 방출함
+
+% 1 1 0 195f5889ff304c451cefa77035684504
+
+@ 0 6 0 1c5ce0899f0a060502ccabcff7d61107
++       `Kotlinc[version](options)`는 Kotlin 컴파일러를 프로세스 내부에서 구동하며, `Scalac`,
++       `Javac`와 같은 인터페이스를 제공합니다. 이름 붙은 소스의 맵과 클래스패스가 디렉터리로
++       컴파일되고, 컴파일러의 메시지는 결과 `Compiler.Process` 위의 `Compiler.Notice`가
++       됩니다. 버전 매개변수는 `.Versions`(`1.9`부터 `2.4`까지) 중 하나이며, 각
++       `kotlincOptions` 값은 그것을 받아들이는 버전으로 타입이 정해지므로, 어떤 버전에 없는
++       옵션은 도구 안의 컴파일 오류입니다.
+
+% 2 1 0 09f22bc432a98a3b0ec7bb20ca4d123c
+
+% 3 1 0 1422c24185a3633105ade1990f7de83a
+
+% 4 1 0 0e60dfcac830f19a0f36ef45a1533a41
+
+% 5 1 0 0a03300a9e63ce3e1b2dce7956e6460c
+
+% 6 1 0 0baa27cb0bea83f60f1d1d036333e17f
+
+% 7 1 0 1579076ae73e47b40d28ee57ab9ad48c
+
+% 8 1 0 17d4657e97620ec8147a0505cfc00f83
+
+% 9 1 0 071df32682cd7ce50e66c87ae52e9fec
+
+% 10 1 0 044f3fe7e2ff6afb07c0bc53b2c9d5a9
+
+% 12 1 0 0fe64466160c60470481fa1dda8dc36e
+
+% 13 1 0 0a105d31201c0723126b5a111518671e
+
+% 0 1 0 152a1de7a14944b6058780800c557985
+
+% 2 1 0 10a38408f0b6a0691f6d4648717c9898
+
+% 0 1 0 1fc242f58cd8aa2a1f057a1b7c8b066e
+
+% 0 1 0 076654d24676b62d16f6a8faa40d9b2f
+
+% 1 1 0 0f7e1b4d009924c6199fe3c5d9c5c89e
+
+% 2 1 0 150b7bef2eddd6c904cfdab6651b9129
+
+@ 0 6 0 18dbef1ac19e12c00d0a03b2a6c641b8
++       Kotlin은 소스를 디스크에서 읽으므로, 소스는 컴파일하는 동안 임시 디렉터리에 쓰이고
++       컴파일이 끝나면 지워집니다. 진단은 여전히 소스가 쓰인 파일이 아니라 주어진 이름
++       (`demo/Greeting.kt`)으로 소스를 지칭합니다. Kotlin 표준 라이브러리는 결코 암묵적으로
++       포함되지 않으며(컴파일러는 `-no-stdlib`로 실행되므로 `kotlin-stdlib`는 다른 모든 항목처럼
++       클래스패스에 들어감), 출력은 클래스 파일이므로 `Dex`나 `Apk`를 포함해 어떤 클래스 파일
++       아티팩트로든 링크할 수 있습니다.
+
+@ 0 5 0 100848e82d5156be1fc7939812b09b5c
++       컴파일러가 소스에 대해 말하는 것만 알림이 됩니다. 소스 위치가 없는 정보 수준 메시지
++       (`-verbose`가 잔뜩 만들어 내는 로깅)는 버려집니다. 컴파일러 자체
++       (`kotlin-compiler-embeddable`)는 `anthology.kotlin`의 컴파일 전용 의존성입니다. 이를
++       구동하는 프로그램이 원하는 버전을 자기 런타임 클래스패스에 두며, `.version`이 어느
++       것인지 알려 줍니다.
+
+% 0 1 0 1d9494e4f90eb71b1b404f85e0e4daf1
+
+% 0 1 0 0f7502748bd40d5700ce55ae14819939
+
+% 1 1 0 05751aea5b43acfd09cad2b65285bdec
+
+@ 0 2 0 0fb7402a4dcde0c017751d5949122cf5
++   entry .Versions   `Kotlinc`를 선언할 수 있는 Kotlin 언어 버전: `1.9`부터 `2.4`까지
++   entry .Option   Kotlin 컴파일러 옵션, 추가하는 플래그로서, 받아들이는 버전으로 타입이 정해짐
+
+% 1 1 0 037817dbc2f586ac1f44b6896d08b624
+
+@ 0 3 0 087f99671c8dc8fe042f91d7bb9be4d8
++         `Kotlinc.Option[-version <: Versions](flags*)`: `Scalac.Option`처럼 버전에 대해
++         반공변이므로, `Kotlinc.Versions`용으로 선언된 옵션은 어떤 컴파일러에든 맞습니다.
++         `kotlincOptions`에 없는 옵션은 직접 작성합니다:
+
+% 0 1 0 12b196b3fee60c5810eb37d603e6ec8f
+
+@ 0 13 0 1d1b0103935c475d072e12e533dbc8c4
++     entry #flags   옵션이 기여하는 명령줄 인자
++   entry .version   내장된 컴파일러가 스스로 보고하는 버전: `2.4.10`
++   entry #options   컴파일러의 옵션, 순서대로
++   entry #commandLineArguments   모든 옵션의 플래그를 순서대로 이어 붙인 것
++   entry #version   내장된 컴파일러의 버전, `Kotlinc.version`
++   entry #apply   자신만의 작업 안에서, 클래스패스를 대상으로 이름 붙은 소스를 디렉터리로 컴파일함
++       `kotlinc(classpath)(sources, out)`: 소스를 임시 디렉터리에 쓰고, `-no-stdlib`,
++       `-classpath`, `-d`, 옵션과 함께 JVM 컴파일러를 `async` 작업 안에서 실행한 뒤,
++       `Compiler.Process`를 즉시 반환합니다. 임시 트리는 작업이 끝나면 지워집니다. `System`,
++       `Monitor`, `Probate`가 필요하고, `Compiler.Event`를 기록하며, `Compiler.Error`를
++       일으키도록 선언되어 있습니다. 진단은 컴파일러가 보고하는 스팬을 가지며, 이는 각 소스에
++       주어진 이름으로 다시 대응됩니다. 크래시는 `Compiler.Result.Crash`가 됩니다.
+
+@ 0 1 0 1e01c8e17533b2ac0c7fb0b057292bdf
++ entry .kotlincOptions   타입이 있는 값으로서의 Kotlin 컴파일러 옵션
+
+% 1 1 0 01e298e56650b9420c9d354be5b77e86
+
+@ 0 4 0 10d3e1ea8d0e27b913cf803adcad25d9
++       Kotlin 명령줄을 `kotlincOptions` 아래로 그대로 옮긴 것이며, 각각은 그것을 받아들이는
++       버전으로 타입이 정해진 `Kotlinc.Option`이고, 중첩된 객체 `warnings`, `compatibility`,
++       `explicitApi`, `advanced`가 있습니다. 이 객체는 `soundness` 엄브렐라의 패키지로도
++       옮겨져 있습니다.
+
+% 2 1 0 05ef0915647fcda51500af09e3b03430
+
+% 3 1 0 05b9b297d94216cd01bae46d1cdbbf75
+
+% 0 1 0 1c6c394755b598b304ee1d90cb43eb9f
+
+% 0 1 0 0b5aa0ee5abb0eda156c1b3cf9247940
+
+% 0 1 0 181704fe0c4190c2062183a8780681a9
+
+% 1 1 0 16c784aef3c1f58004b24e3cef5b0521
+
+% 1 1 0 0411c533ffbf07e910e3d50bdf6263e2
+
+@ 0 4 0 052422c06a40ac09051740861a5d253c
++   entry .javaParameters   `-java-parameters`: Java 리플렉션을 위해 매개변수 이름을 유지함
++   entry .noJdk   `-no-jdk`: JDK를 클래스패스에 넣지 않음
++   entry .progressive   `-progressive`: 프로그레시브 모드를 켬
++   entry .verbose   `-verbose`: 상세한 컴파일러 로깅(그 메시지는 알림이 아님)
+
+% 0 1 0 0e2632139563ad36040c1ec90ef208b4
+
+@ 0 3 0 1a08b9e07fa547f415c493334ca46c74
++   entry .jvmTarget   `-jvm-target version`: JVM 바이트코드 버전, `17` 같은 숫자로
++   entry .optIn   `-opt-in marker`: 애너테이션이 붙은 API를 사용하겠다고 명시함
++   entry .warnings   `-nowarn`, `-Werror`, `-Wextra`
+
+% 1 1 0 18a198bdb49e008215d967c5b7f29ca5
+
+@ 0 1 0 1bb9fbb65040afde18c6d44de4a43234
++         `none`과 `asErrors`는 모든 버전에서, `extra`는 2.0부터.
+
+% 0 1 0 077d414b8de0e0ca052c9f84a3d206e4
+
+@ 0 3 0 1ec7e53698bd2f441f6d1a9fc535f484
++     entry .asErrors   `-Werror`: 경고가 컴파일을 실패시킴
++     entry .extra   `-Wextra`, 2.0부터 2.4까지
++   entry .compatibility   컴파일 대상이 되는 API, 언어, JDK 릴리스 버전
+
+% 1 1 0 0f99178734ac8c900e481bf276345efe
+
+@ 0 1 0 05367f19e21aed8004fc41034c6f4cc7
++         `api`와 `language`는 `Kotlinc.Versions` 리터럴을, `jdkRelease`는 JDK 번호를 받습니다.
+
+% 0 1 0 1933d9f0a38a8f8609158839f85b80fe
+
+% 0 1 0 1bf3e017cd904ddc0715ba56e52b53cd
+
+% 0 1 0 11bdb0303dab05041e1b382f0f01120c
+
+@ 0 1 0 0f57b4231210efcb0629000c5d079640
++   entry .explicitApi   `-Xexplicit-api=strict` 또는 `=warning`
+
+% 1 1 0 05e6a6c21eae970e1488d4ecd315bd3c
+
+@ 0 2 0 134f01c2df121d5d18f30aab1dd905f7
++         라이브러리 작성자를 위한 명시적 API 모드로, 모든 공개 선언이 가시성과 반환 타입을
++         명시해야 합니다.
+
+% 0 1 0 0135889d22ade2f6122d7e8f003b04e2
+
+% 0 1 0 1a7f5b8a8c552b5613d371e713128fbc
+
+@ 0 1 0 02181b95065d318309a58a6ffe260739
++   entry .advanced   `-Xno-call-assertions`와 `-Xno-param-assertions`
+
+% 1 1 0 043bab3c655062bd197c926855e1327c
+
+@ 0 1 0 134ab047d016d9801ddecf536b78cec1
++         Kotlin이 Java 경계에서 방출하는 null 검사 단언을 제거합니다.
+
+% 0 1 0 17908a4b5e12dfcd1dcc66575ec4b398
+
+% 0 1 0 1a0c3033e491415d037468d41c778fcb
+
+@ 0 1 0 0fd7226cca69355513b826d3924127eb
++ entry .kotlincEdges   툴체인의 Kotlin 컴파일 엣지: `Language.Kotlin`에서 `Toolchain.Universe.Classfile`로
+
+% 1 1 0 03666c5dee90bcde03437f1cbd6be0d5
+
+@ 0 6 0 06ce6c02d79c947b13faf53fe31da553
++       `kotlincEdges(kotlinc)`는 자신이 구동하는 `Kotlinc`를 가진 엣지 하나짜리 목록입니다.
++       JVM 백엔드만 모델링됩니다. Kotlin의 다른 백엔드는 anthology가 아는 유니버스가 아니라
++       klib을 방출하기 때문입니다. `kotlinc`라는 이름의 도구는 `scalacEdges`와 마찬가지로
++       실패를 사유 `CompilationFailed(notices)`의 `Link.Error`로, 크래시를 `CompilerCrash`로,
++       구성할 수 없는 컴파일러를 `CompilerUnusable(t"kotlinc")`로 대응시킵니다.
++   entry .apply   `Kotlinc`를 위한 엣지 목록
+
+@ 0 1 0 1918390493227b810c27fa70b8da2f66
++ entry .Js   모듈 시스템을 통해 호스트에 묶인 JavaScript: 모듈 시스템마다 애플리케이션 노드 하나
+
+% 1 1 0 0db2eba1395ed8cb082e49799c0f9b18
+
+@ 0 6 0 0a051d80803107960abbcbaaae692022
++       `anthology.Js(module)`은 id가 `js-<module>`(`js-es`, `js-commonjs` 또는 `js-script`)인
++       애플리케이션 노드입니다. 모듈 시스템은 아티팩트의 바인딩 계약(브라우저나 Node가 이를
++       임포트하는 방식)의 일부이므로 노드의 정체성의 일부이며, `sjsEdges()`는
++       `Toolchain.Universe.Sjsir`에서 각 노드로 가는 엣지 하나씩을 등록합니다. 이것은
++       `soundness` 엄브렐라로 **내보내지지 않습니다**. 엄브렐라의 `Js`는 xenophile의
++       JavaScript 외부 함수 인터페이스이므로, `import soundness.*` 아래에서는 완전히 한정된
++       이름으로 씁니다.
+
+% 2 1 0 0d35a7d8064a1c1e0b2a0cb386582f98
+
+% 3 1 0 1f7ea5757a18c4610670bb5bb4981d2e
+
+% 4 1 0 0d5e05c12c1f8f9c009e16238076ee13
+
+% 0 1 0 1bc8d57a04c1106e0b61a1636064a80d
+
+% 0 1 0 140ef1e2dd2707971cd4e37397ce2ec7
+
+% 0 1 0 0f7b9cbb0c6861720516a96c21bd10f2
+
+% 1 1 0 14df9a5774f4236b171030482a398140
+
+@ 0 1 0 18e22391882df3ea0bbda5bff09032dd
++       링크는 출력 디렉터리에 `main.js`를 씁니다.
+
+% 1 1 0 0515e646812691f40e2d0ba214d69d5e
+
+% 1 1 0 0301c32cf39f804b0cc759f053f89720
+
+@ 0 1 0 1ad1d878602b19a21572fc6ccbfb8dc0
++   entry .Module   JavaScript 호스트가 아티팩트를 소비하는 방식: `Es`, `CommonJs` 또는 `Script`
+
+% 1 1 0 03385c8ce38673f502bb2f048372f7ab
+
+@ 0 4 0 14bae4edd1ed65b30c934d3f5c0926ee
++         ECMAScript 모듈(`ModuleKind.ESModule`), CommonJS 모듈, 또는 모듈 시스템이 없는
++         평범한 스크립트이며, `#id`는 각각 `es`, `commonjs`, `script`입니다.
++     entry #id   노드 id 안에서의 모듈 시스템 이름
++   entry #module   아티팩트가 묶인 모듈 시스템
+
+@ 0 1 0 1236a68738406caa07cdb84801cc3e5e
++ entry .Wasi   WASI 인터페이스의 한 버전에 묶인 독립형 WebAssembly 아티팩트: 버전마다 노드 하나
+
+% 1 1 0 124612397eba8e39109932e3b972f350
+
+@ 0 9 0 04fcacad43d66c8b1a4929d8023ba584
++       `Wasi(version)`은 id가 버전의 id(`wasip1`, `wasip2` 또는 `wasip3`)인 애플리케이션
++       노드입니다. WASI 세대는 아티팩트의 ABI를 결정하므로 별개의 노드이며, 그중
++       `Wasi(Wasi.Version.Wasip2)`(임포트와 익스포트가 WIT로 기술되는 컴포넌트 모델 `.wasm`)만이
++       그것을 생산하는 엣지 `sjsEdges.wasi()`를 가집니다. 따라서 `Wasip3`을 요청하면 조용히
++       다른 것을 생산하는 대신 `NoPath`를 일으킵니다. 컴포넌트 엣지에는 링커 외에 두 가지
++       선행 조건이 있으며, 둘 다 given입니다. `wasm-tools`와 `wit-bindgen`을 탐색해야만 얻을
++       수 있는 `WasiToolchain`, 그리고 링크할 WIT 디렉터리와 월드를 지정하는 `.World`입니다.
++       그다음 `ociEdges()`가 컴포넌트를 `OciImage`로 감쌉니다.
+
+% 2 1 0 0b3e84c7f5dda4bf0c889e325e4943ba
+
+% 3 1 0 1454b3b135130d700f9dc029e296445c
+
+% 4 1 0 0ff1f4abffce8ff4064b60a5e71a6f68
+
+% 5 1 0 159c5a0c54af082d1b85a928ffa1d9ba
+
+% 6 1 0 1dfd8ba93a9459c71ef95f2db2b3371b
+
+% 7 1 0 0c734a29e59d2dad0270c85bd7d3678c
+
+% 8 1 0 18d5111c1da4e49116589682b07c4089
+
+% 9 1 0 05af5dae904ba1d41e48a42b21ba31a6
+
+% 10 1 0 0f9161bd2106353b1a7ab675208835fe
+
+% 11 1 0 1196deea3e4945411afc460f955d5c92
+
+% 13 1 0 1812610f7f7e4eda05dffab9f575f2e8
+
+% 14 1 0 0c0486d77c2100981ed89de5330d1704
+
+% 15 1 0 0838618d37e1bcfc01635435c698465f
+
+% 2 1 0 0fc76cbee0fddc1c07b6d44ad3f7fb1d
+
+% 0 1 0 173acea7d21a48540263d311d6ea9723
+
+% 2 1 0 0f2bcc40d72629210c7921626be0bc0f
+
+% 0 1 0 0706d703b369efe007f6ce6753230a7b
+
+% 0 1 0 0a9f3345381fcd6c1d6612e81aa7de47
+
+% 1 1 0 1393f7b0e32f1b1412bab4d78faa981a
+
+@ 0 1 0 187d74bcb70b33c01ed5267ed1e693a6
++       링크는 출력 디렉터리에 `main.wasm`을 씁니다.
+
+% 0 1 0 01df9b0199fe9ff80d02db4267fb0dd1
+
+% 1 1 0 1d49d89da07772651c1010ed054e1297
+
+% 1 1 0 0af70cba11ea949d165527ce1a33b860
+
+@ 0 1 0 1f0255ee3447163d04ee71d0a8894ef2
++   entry .Version   WASI 세대: `Wasip1`, `Wasip2`, `Wasip3`
+
+% 1 1 0 16bccbfaa50ffced1aab2af39a4cbb92
+
+@ 0 5 0 0a09e5465eb478130f445191152d5288
++         `wasip1`(0.1)은 코어 모듈 위의 평평한 libc 방식 시스템 호출 ABI이고, `wasip2`(0.2)는
++         임포트와 익스포트가 WIT로 기술되는 컴포넌트 모델이며, `wasip3`(0.3)은 네이티브
++         비동기를 더합니다. `#id`는 소문자 이름입니다.
++     entry #id   `wasip1`, `wasip2` 또는 `wasip3`
++   entry .World   컴포넌트 링크가 해석의 기준으로 삼는 WIT 정의: 패키지 디렉터리와 월드 이름
+
+% 1 1 0 1760cfc3b83a415703df5a92bab9694e
+
+@ 0 7 0 0316d4a1abdcc6750b982b796da2577f
++         `Wasi.World(directory, world)`: 디렉터리는 `.wit` 패키지(그 의존성은 `deps/` 아래)를
++         담고, `world`는 링크할 월드의 이름입니다. `sjsEdges.wasi()`와 `ociEdges()`는 모두
++         이것을 given으로 받습니다. OCI 도구는 아티팩트를 기술하기 위해 디렉터리 최상위의
++         `.wit` 파일에서 월드의 임포트와 익스포트를 읽습니다.
++     entry #directory   `.wit` 패키지의 디렉터리
++     entry #world   링크할 월드의 이름
++   entry #version   아티팩트가 묶인 WASI 세대
+
+@ 0 1 0 06536cac64b15db211a7eedc8d88fc26
++ entry .WasiToolchain   `wasm-tools`와 `wit-bindgen`이 설치되어 있다는 증거, 탐색해야만 얻을 수 있음
+
+% 1 1 0 044acdc13e78da3a1d56a907cc9a2f3c
+
+@ 0 6 0 04ef5782cc725d331c0671bbf49ed3d6
++       WASI 컴포넌트 링크는 `wasm-tools`와 scala-wasm 포크의 `wit-bindgen`을 호출합니다.
++       `WasiToolchain` 값은 이것들이 있다는 증거이며, 이것을 만드는 유일한 방법은 각 도구를
++       `--version`으로 실행하는 `.apply`입니다. `sjsEdges.wasi()`는 이것을 given으로 받으므로,
++       도구가 없는 컴포넌트 엣지는 만들 수 없고, 빠진 도구는 링크가 실패할 때가 아니라
++       툴체인을 조립할 때 발견됩니다.
+
+% 2 1 0 18078f920668209c0cca14d92e102920
+
+% 3 1 0 10c3348e3e9438ba0195d77fd56cb250
+
+% 4 1 0 11fa46ffa0a347eb1ae8c83ff3fa815f
+
+% 5 1 0 13434c5ce15232fd0e8313214657337d
+
+% 6 1 0 109eb3f980258a0c072c878d2f238e6a
+
+% 1 1 0 13411c2f830bff2c0178e813bb4a80c0
+
+% 1 1 0 06c49b41b7bd78ba0d73dfde718821dd
+
+% 2 1 0 0bcfe51d22bdc3c70444b66095f0ae3e
+
+% 1 1 0 0ff29296da0278f90c768ad642e19c30
+
+@ 0 5 0 09c280bd037e366a0078fb412ce435f6
++   entry .apply   `wasm-tools`와 `wit-bindgen`을 탐색하며, 어느 하나라도 없으면 `Toolchain.Error`를 일으킴
++       스코프의 `WorkingDirectory`와 `Environment`로 guillotine을 통해 `<tool> --version`을
++       실행하며(프로세스가 물려받을 환경, 즉 `environments.javaBaseEnvironment`나 CLI 자신의
++       환경을 제공함), 성공적으로 종료하지 않는 첫 번째 도구를 지정해 `Toolchain.Error`를
++       일으킵니다.
+
+@ 0 6 0 0c69a16fd9c08f031fb92f2eb2f2f86a
++ entry .Wasm   JavaScript 접착 코드를 가진 코어 WebAssembly 모듈, JavaScript 호스트에 묶임
++     `anthology.Wasm`은 id가 `wasm`인 애플리케이션 노드로, `Toolchain.Universe.Sjsir`에서
++     `sjsEdges()`를 거쳐 닿습니다. Scala.js 링커의 WebAssembly 백엔드이며, 브라우저나 Node가
++     접착 코드와 함께 로드하는 ES2022 모듈로 방출됩니다. 이것은 `soundness` 엄브렐라로
++     **내보내지지 않습니다**. 엄브렐라의 `Wasm`은 xenophile의 것이므로 완전히 한정된 이름으로
++     씁니다. 링크는 출력 디렉터리에 `main.wasm`을 쓰며, 네이티브 도구가 필요 없습니다.
+
+@ 0 1 0 18f8eea5c8ff2274036495f9a8db0057
++ entry .linkerOptions   Scala.js 링커가 생산하는 모든 형식에 대한 설정: IR 검사, 소스 맵, ES 버전, 최적화기
+
+% 1 1 0 0e2586ab2d0d22c007ccde59a9366c08
+
+@ 0 3 0 0c96d05de824786200d190e98f58c643
++       각각은 `anthology.Js`(어떤 모듈 시스템이든), `anthology.Wasm`, `Wasi`에 똑같이 지정되어
++       링커의 `StandardConfig`를 편집하는 `Toolchain.Setting`입니다. 이 중 어느 것도 생산하지
++       않는 경로에서는 `InapplicableSetting`으로 거부됩니다.
+
+% 2 1 0 007378b96c5128020a470a0f2fd273e8
+
+% 3 1 0 1cfa81cd1a7ac20c0775f8b4e8ddcc70
+
+% 0 1 0 0d750b2488aff2ab068ad399cb99ad80
+
+% 1 1 0 0e1c81840a1c5c411049f52646bde49b
+
+@ 0 3 0 0c7c61612752ee761b1201482d0889da
++   entry .checkIr   링크 전에 IR을 검사함
++   entry .sourceMaps   소스 맵을 방출함
++   entry .esVersion   방출할 ECMAScript 버전: `es2015`부터 `es2022`까지
+
+% 1 1 0 07ca1544701be734075b827121d7145b
+
+@ 0 10 0 0c45db5389ef3a310452b22616a659eb
++         버전마다 설정 하나가 있습니다. 예를 들어 `linkerOptions.esVersion.es2020`입니다.
++     entry .es2015   ECMAScript 2015를 타깃으로 함
++     entry .es2016   ECMAScript 2016을 타깃으로 함
++     entry .es2017   ECMAScript 2017을 타깃으로 함
++     entry .es2018   ECMAScript 2018을 타깃으로 함
++     entry .es2019   ECMAScript 2019를 타깃으로 함
++     entry .es2020   ECMAScript 2020을 타깃으로 함
++     entry .es2021   ECMAScript 2021을 타깃으로 함
++     entry .es2022   ECMAScript 2022를 타깃으로 함
++   entry .optimize   링커의 최적화기를 실행할지 여부: `none` 또는 `fast`
+
+% 1 1 0 1586c85452763e27089495ba105e51a6
+
+@ 0 3 0 133a72a0422d88ba130a1fc7647bc00b
++         `fast`는 최적화기를 켜고, `none`은 끕니다.
++     entry .none   최적화기를 끔
++     entry .fast   최적화기를 켬
+
+@ 0 1 0 042497b0dd1f31710303171d74272a03
++ entry .sjsEdges   Scala.js 링크 엣지: `Sjsir`에서 각 JavaScript 모듈 시스템, 브라우저 Wasm, WASI 컴포넌트로
+
+% 1 1 0 08e26b4e96dbb84b1d27032bee39a8bb
+
+@ 0 8 0 196f3c65b47a140f199e0fc05522d714
++       `sjsEdges()`는 `Toolchain.Universe.Sjsir`에서 나가는 엣지 네 개를 등록합니다. ES,
++       CommonJS, 스크립트 모듈 시스템의 `anthology.Js`로 가는 엣지와 `anthology.Wasm`으로 가는
++       엣지입니다. `.wasi()`는 다섯 번째로 `Wasi(Wasi.Version.Wasip2)`로 가는 엣지를 추가하며,
++       이는 `WasiToolchain`과 `Wasi.World`가 주어질 때만 존재합니다. 모두 `anthology.link`에
++       번들된 JVM 라이브러리인 Scala.js 링커를 방출 디렉터리와 그 클래스패스의 디렉터리 및
++       JAR들에 대해 구동하며, 각 `EntryPoint`를 그 `main`을 호출하는 모듈 초기화자로 삼고,
++       출력 디렉터리에 `main.js` 또는 `main.wasm`을 씁니다. 링커의 메시지는
++       `LinkEvent.Message`로 기록되며, 예외를 던지는 링커는 사유 `Failed`의 `Link.Error`를
++       일으킵니다.
+
+% 2 1 0 09950cd73ece48d91cc1cb447ade211a
+
+% 3 1 0 1f6ad6b27373de550f11c1db77948e2f
+
+% 4 1 0 0365aeac3507a6f10c671b41715e523f
+
+% 5 1 0 08d0f6eec37514d411f76688e803b0a2
+
+% 6 1 0 1478fa0495fa36b31c63bf3ad18fd426
+
+% 7 1 0 1c312cb0f74036941101499c7aaa8928
+
+% 8 1 0 1ee505ede02156d40454c60d26af40c1
+
+% 9 1 0 0594ba8d92785a2a0166f172a906de54
+
+% 10 1 0 0bd4f900fd22eff410dbc761957a4720
+
+% 11 1 0 028db6dd818a611f02086418a5df7d9c
+
+% 13 1 0 046bda7d69379c6e042182eca19b0b7b
+
+% 14 1 0 15f644ed3b9882061d807f781061d502
+
+% 15 1 0 057f61a0828ef8821a556a2824be23a0
+
+% 17 1 0 1104c9493e5291860269a1cbf5be6b98
+
+% 0 1 0 1197124d30dc6c8701da11dbd65fc0f8
+
+% 1 1 0 047557205e0ab89316217463217eb8fe
+
+% 0 1 0 1c598954c37840ba068bb7ac2f6eae57
+
+% 0 1 0 123e0a0d3a912afe01385c2356406d25
+
+% 1 1 0 032971743b99eca21bafd3b79431a0a9
+
+% 0 1 0 1789d1c554ac11ac00fa6fc5f8bfeab2
+
+% 1 1 0 0bb531d181b1ba66043e393cfc170988
+
+% 2 1 0 0a3aed749845f9c90bc07702faffad22
+
+@ 0 3 0 08efa8b57538dabe1817abbbc62ce005
++       방출물은 Scala.js 런타임 JAR들을 대상으로 `-scalajs`와 함께(`Toolchain.Universe.Sjsir`로
++       타깃을 바꾼 `Scalac`로) 컴파일되어 있어야 합니다. 클래스 파일 컴파일에서는 이 노드들
++       중 어디로도 가는 경로가 없습니다.
+
+% 1 1 0 0441521a9904ac01180a14fec8344a97
+
+% 1 1 0 011597c60a4f988d0cce026fd83b0561
+
+@ 0 7 0 030959eae3bec77b1576b38a1390db5a
++   entry .apply   네이티브 도구가 필요 없는 네 엣지: 세 JavaScript 모듈 시스템과 브라우저 Wasm
++       각 엣지의 도구는 자기 노드의 id(`js-es`, `js-commonjs`, `js-script`, `wasm`)로 이름
++       붙으며, Wasm 엣지는 ES2022와 WebAssembly 백엔드로 고정됩니다.
++   entry .wasi   탐색된 `WasiToolchain`과 `Wasi.World`가 주어질 때, `Wasi(Wasip2)`로 가는 엣지
++       링커를 월드의 WIT 디렉터리와 월드 이름에 대한 `WasmComponent` 모듈로 구성하며, 링크는
++       진행하면서 `wasm-tools`와 `wit-bindgen`을 실행합니다. given을 만들 수 없으므로,
++       네이티브 도구가 없는 WASI 링크는 표현할 수 없습니다.
+
+@ 0 1 0 13967596cd0f90621df76f8cfc7fc8e1
++ entry .Bundler   실행 중인 애플리케이션의 클래스패스, 그리고 클래스패스로부터의 JAR 조립
+
+% 1 1 0 153a416b051266e705726a171d5202dc
+
+@ 0 4 0 04b03cbf26fc0f1b01388f21c0f2a684
++       `.applicationClasspath`는 실행 중인 프로그램이 로드된 클래스패스입니다. 자신이 생산하는
++       JAR에 자기 실행 중 클래스패스를 접어 넣어야 하는 스테이징 장치는 이것을 컴파일 출력과
++       짝지어 `Deliverable.Emission`으로 만들고, 둘을 `Artifact.Jar` 엣지를 통해 패키징하므로,
++       JAR에는 그 장치 자신의 실행기와 의존성이 담깁니다.
+
+% 2 1 0 1fe60bc9ddc7112f12749338fef1defe
+
+% 3 1 0 04e0fa1308b32d0c1ddb563095857ddc
+
+% 4 1 0 09c25b0a37ed7917185ffd2ca28549c5
+
+% 5 1 0 12974115ea32b0c90a700bc2c3167bd0
+
+% 6 1 0 1d710eb5a6126874062951bbd695b6fc
+
+% 7 1 0 0a482b5b279372d60144814f35526198
+
+% 8 1 0 0a10037415fdb3750d742bebb9bda887
+
+% 9 1 0 06950b3ae6f7ce65155ea9428eeb96ce
+
+% 10 1 0 0645438ca7b7cbcb023bab3bb4594a08
+
+% 11 1 0 14d7775b913c8fde0297217f53f7c2dc
+
+% 0 1 0 07b49c87e2f5febb021c779dfd9946ec
+
+% 1 1 0 0764c51678fcf8411684a59902ff8044
+
+% 0 1 0 01638f983ab43bc51bcbf9078bdfa268
+
+% 1 1 0 1f2638d8a9695fa902d9414c3e89f32d
+
+% 1 1 0 186f7a4c1ef85c2d173df45010f39b65
+
+% 0 1 0 118c04c921b2c40a0f022775153749bc
+
+% 0 1 0 12afd83aa5bd02d617bd439a2e0be8da
+
+% 0 1 0 0a284ee05bbf4d0d0a6ffe8419d21326
+
+% 1 1 0 0f06efa503abc2c8011c11a72f56e148
+
+@ 0 13 0 1bf641e5a96f6eaf178537965afb2d3a
++       `.assemble`은 `jarEdges` 도구들이 실행하는 JAR 조립이며, 자기 클래스패스를 패키징하는
++       도구를 위한 것입니다.
++   entry .assemble   클래스패스의 모든 것으로 JAR을 쓰며, `Main-Class`가 주어지면 이를 포함함
++       디렉터리 항목의 파일은 `MANIFEST.MF`나 `plugin.properties` 없이 추가되고, JAR 항목의
++       항목들은 그 매니페스트 없이 그대로 다시 방출됩니다. 두 항목이 같은 경로를 가지면 첫
++       번째가 유지됩니다. 매니페스트에는 `Created-By: Soundness`가 기록됩니다. `Abscission`의
++       `Shrunk.Jar` 엣지가 닫힌 세계를 패키징할 때 쓰는 것이 이것입니다.
++   entry .applicationClasspath   실행 중인 애플리케이션의 클래스패스, 자기 클래스로더에서 읽음
++       `LocalClasspath.of(Classloader[Bundler.type])`: 이 클래스를 로드한 클래스로더에서
++       알아냅니다. 풀에 있는 스레드는 먼저 실행된 무언가로부터 물려받았을 수 있으므로 스레드의
++       컨텍스트 로더가 아니라 자기 클래스로더를 쓰며, 실패하면 `java.class.path` 속성으로
++       대체합니다. 코드를 `URLClassLoader` 안에 격리하는 테스트 러너 같은 호스트 아래에서는 이것이
++       코드가 실제로 온 클래스패스입니다.
+
+@ 0 1 0 07ba521275f264d2103473d2d2f581b6
++ entry .Library   이후 조립을 위한, 한 유니버스의 링크되지 않은 컴파일 출력의 JAR: 유니버스마다 노드 하나
+
+% 1 1 0 117511d71a01e9691c09d5adc0c9ad0a
+
+@ 0 7 0 0cf0490c80d308400e0aef957f16370e
++       `Library(universe)`는 id가 `library-<universe>`(`library-classfile`, `library-sjsir`,
++       `library-nir`)인 애플리케이션 노드로, 자기 유니버스에서 `jarEdges()`를 거쳐 닿습니다.
++       컴파일 자신의 출력(클래스 파일과, 그 옆의 `.sjsir`이나 `.nir`, 그리고 그 TASTy)만
++       패키징하고 클래스패스는 패키징하지 않으며, 진입점을 기록하지 않으므로 진입점은
++       무시됩니다. 라이브러리의 유니버스는 그 컴파일의 유니버스와 일치해야 합니다.
++       `Toolchain(jarEdges()).path(Toolchain.Universe.Sjsir, Library(Toolchain.Universe.Nir))`는
++       `NoPath`를 일으킵니다.
+
+% 2 1 0 16e9056b76e4370d0251a9f1eebe27eb
+
+% 3 1 0 17cadf9b1c6d44a109243ba4d7260435
+
+% 4 1 0 05e85d2d73b7bf3f1a504d9bdea43451
+
+% 5 1 0 1778f9899950ea9c0c59be29a85f5f6b
+
+% 6 1 0 13bd2161fc24b9780a19ff1c9b06367e
+
+% 7 1 0 028f11721d9029e808784a2707f828c3
+
+% 8 1 0 15a2800451b0bbf903587afd5ebd515a
+
+% 9 1 0 04544301dfc12c400762e8ed19697ba8
+
+% 10 1 0 1d6d0fd17d385df306d53f3626c71d62
+
+% 11 1 0 09989d124070c51317f59e53677f359f
+
+% 13 1 0 1a21405f6824d7ea154d33bed1150769
+
+% 14 1 0 15a89684197114d309e5da2f373713cb
+
+% 15 1 0 124690bcc2f59df1137ac59aa6f5e25e
+
+% 17 1 0 07fd7187ea7c844015cc2d058ae013e8
+
+% 1 1 0 11f0948af202fa07109b1b6459c0d691
+
+% 0 1 0 096e0943ddaa4bb7149c5cb43aa3b593
+
+% 1 1 0 08c544500e7b060e0ac8f293d45de9dd
+
+@ 0 1 0 14377d3b2acdaaf003d9a367743773cd
++       `jarOptions.name`이 달리 지정하지 않으면 JAR의 이름은 `main.jar`입니다.
+
+% 0 1 0 1cec89d1243fcb9b169636d0d7d4d79e
+
+@ 0 1 0 0b1b40c9fed912aa0111e943b868c620
++   entry #universe   라이브러리가 출력을 패키징하는 유니버스
+
+@ 0 1 0 04ee5ffa084c3fb30b4a260bffa06063
++ entry .jarOptions   JAR 패키징 엣지에 대한 설정
+
+% 1 1 0 090cf8392815041f112cd46e935df412
+
+@ 0 4 0 0497ba20bf0e983d0f6246548967ff02
++       파일 이름뿐입니다: `jarOptions.name(t"app.jar")`. `Artifact.Jar`와 모든 `Library` 노드에
++       똑같이 지정됩니다.
++   entry .name   출력 디렉터리 안에서의 JAR 파일 이름, `Artifact.Jar`와 `Library` 노드용
++       기본값은 `main.jar`입니다.
+
+@ 0 1 0 0eab1549de9b18f506ce10d231d68770
++ entry .jarEdges   JAR 패키징 엣지: `Classfile`에서 `Artifact.Jar`로, 그리고 각 유니버스에서 그 `Library`로
+
+% 1 1 0 1988fc767d6de20d0df8951a61e78924
+
+@ 0 4 0 00af02d6e73085da07abd85be017640a
++       `jarEdges()`는 외부 도구가 필요 없는 엣지 네 개를 등록합니다. `Toolchain.Universe.Classfile`에서
++       `Artifact.Jar`로 가는 엣지, 그리고 `Toolchain.Universe.Classfile`, `Toolchain.Universe.Sjsir`,
++       `Toolchain.Universe.Nir` 각각에서 그 `Library`로 가는 엣지입니다. 두 도구의 설정은 모두
++       JAR의 파일 이름(`jarOptions.name`, 기본값 `main.jar`)입니다.
+
+@ 0 8 0 1a63ac3969cb0a180d577e25c6a6709c
++       `jar` 도구는 방출 디렉터리 *그리고 클래스패스 전체*를 묶습니다. 디렉터리 항목의 파일은
++       추가되고(`MANIFEST.MF`와 `plugin.properties`는 제외), JAR 항목의 항목들은 재압축 없이
++       그대로 다시 방출되며(그 매니페스트는 제외), 경로가 중복되면 처음 나온 것이 남고 나머지는
++       버려집니다. 매니페스트에는 `Created-By: Soundness`와, 단 하나의 `EntryPoint`에서 온
++       `Main-Class`가 기록됩니다. 진입점이 없으면 메인 클래스 없는 JAR이 되고, 둘이면 사유
++       `ManyEntryPoints`의 `Link.Error`를 일으킵니다. `library` 도구는 방출 디렉터리만 묶고
++       진입점을 무시합니다. zip, 경로, I/O, 잘림, 파일 이름 결함은 사유 `Packaging(detail)`의
++       `Link.Error`입니다.
+
+% 2 1 0 06ae6aa21f20d4ec14230f24075f6b29
+
+% 3 1 0 0fd18477968c7b5011f9ab9ebdace48b
+
+% 4 1 0 189c7090aeb4c3d8174ebe8de867a05e
+
+% 5 1 0 0eebdb8945ab2d07080779228ea71f3e
+
+% 6 1 0 11f051931f8a21700bd16814b0072a93
+
+% 7 1 0 0f43cafaee83905c0dff34e268a9abe7
+
+% 8 1 0 0fd86d7901f0b1fd1b271e52df127bca
+
+% 9 1 0 0a04dce752762fd70c752fb52f645460
+
+% 10 1 0 111a7a24d6feb30c0fa3dcb62fdfa083
+
+% 11 1 0 0a46608ea85c752d0f29f4fbac3e4897
+
+% 13 1 0 007373394c52e7cd06c2f14f29e41f19
+
+% 14 1 0 086359f581a047a217bb321c863947c6
+
+% 15 1 0 0389e371f7b81d4f0d98ab8caae4a7bb
+
+% 17 1 0 00c51760eacfe38911a3e05f2b3b53a3
+
+% 0 1 0 165e8320bf514c191a1a632c353fbd0b
+
+% 0 1 0 0ed71cad938583411afa0ce138c15c66
+
+% 0 1 0 0faa226560b3b74e1e3f99ff2c58b073
+
+% 0 1 0 08b2e678e0a1abe814cbcc7be90aa66f
+
+% 0 1 0 0f8ef6146b4cfe1c1d49a35b925e467c
+
+% 0 1 0 0538c36499e1c6570dc20ea1101da6d7
+
+% 0 1 0 140613f9e197d9fb19742eb448593864
+
+% 0 1 0 0359070cdf2df9d91c3be443d38d4fd9
+
+% 0 1 0 035b50401f34660801f276a741fabdf6
+
+% 1 1 0 1b7f2c844e9b462e02819ddcd4b8a7ba
+
+% 0 1 0 1911e334ae3c39740d91dd26202ab949
+
+% 0 1 0 13101da96eb979a707021a417c83f6dd
+
+@ 0 1 0 06dbef78737e1a3f125296533afccad5
++   entry .apply   네 패키징 엣지
+
+@ 0 1 0 10869736d71f52c8089d00c96af44ecb
++ entry .nativeOptions   네이티브 바이너리에 대한 설정: 가비지 컬렉터, 빌드 모드, 링크 타임 최적화
+
+% 1 1 0 08993f36b5b4e7a1021bc7033d5f064f
+
+@ 0 3 0 02595b06027c37ef0a066022870941e1
++       각각은 모든 `Artifact.Binary` 노드에 지정되어 Scala Native의 `NativeConfig`를 편집하는
++       `Toolchain.Setting`입니다. 바이너리를 생산하지 않는 경로에서는 `InapplicableSetting`으로
++       거부됩니다. 기본값은 `gc.immix`, `mode.debug`, `lto.none`입니다.
+
+% 2 1 0 0c10c8a751f3d8c209b78b889e3a7c8c
+
+% 3 1 0 161d2682437c9ea9099aa00374185e77
+
+% 0 1 0 15b1b6d6d33272a31b760a8bfd0f2891
+
+% 1 1 0 000584194cc5388c031318a4973d7eae
+
+@ 0 1 0 1b139e8f2e5373341eb3a8c4d350aa7e
++   entry .gc   가비지 컬렉터: `immix`, `commix`, `boehm` 또는 `none`
+
+% 1 1 0 01e04f0c123121261dbd9cf97c59525c
+
+@ 0 7 0 00f63babad12178b1fe3f5ee2e669637
++         Immix가 기본값이고, Commix는 그 동시성 변형이며, Boehm은 보수적 컬렉터입니다.
++         `none`은 수집하지 않고 할당만 합니다.
++     entry .immix   Immix 컬렉터(기본값)
++     entry .commix   동시성 Commix 컬렉터
++     entry .boehm   Boehm 보수적 컬렉터
++     entry .none   가비지 컬렉션 없음
++   entry .mode   빌드 모드: `debug`, `releaseFast` 또는 `releaseFull`
+
+% 1 1 0 0019bb1bf6e9a8011cc8ffab9f09a91f
+
+@ 0 6 0 0646b067fd2a6bf40ee550caaaa240d2
++         `debug`가 기본값이며 링크가 가장 빠릅니다. 릴리스 모드는 최적화하며, `releaseFull`이
++         가장 공격적으로 최적화합니다.
++     entry .debug   디버그 빌드(기본값)
++     entry .releaseFast   링크 시간을 우선하는 최적화 빌드
++     entry .releaseFull   완전히 최적화된 빌드
++   entry .lto   링크 타임 최적화: `none`, `thin` 또는 `full`
+
+% 1 1 0 15811db183f7e8f90872c709bfdb07f2
+
+@ 0 2 0 14e9944b7dc9adb50ed58674590fb6f1
++         `none`이 기본값입니다.
++     entry .none   링크 타임 최적화 없음(기본값)
+
+% 0 1 0 09c538363fd3780f09b45c87c65f9491
+
+@ 0 1 0 005240dd54a2946c066573ac1a3a823e
++     entry .full   전체 LTO
+
+@ 0 1 0 022a9ddfe7bff2940b033583c07203ef
++ entry .nativeEdges   네이티브 링크 엣지: `clang`을 거쳐 `Nir`에서 타깃 트리플마다 `Artifact.Binary`로
+
+% 1 1 0 1e7648fc9b6334711340525abb644fae
+
+@ 0 9 0 10a48d7032423c9c09bab3c53935d96a
++       `nativeEdges(triples*)`는 (스코프의 `WorkingDirectory`와 `Environment`로) `PATH`에서
++       `clang`과 `clang++`를 한 번 탐색하여 어느 하나라도 없으면 `Toolchain.Error`를 일으키고,
++       주어진 각 트리플에 대해(트리플이 없으면 빌드 호스트 자신의 트리플인
++       `Toolchain.Triple.host`에 대해) `Toolchain.Universe.Nir`에서 `Artifact.Binary(triple)`로
++       가는 엣지 하나를 등록합니다. 도구는 방출 디렉터리와 그 클래스패스에 대해
++       (`anthology.nir`에 번들된) Scala Native 빌드를 구동하고, 바이너리의 메인 클래스로 정확히
++       하나의 `EntryPoint`를 요구하며(그렇지 않으면 `NoEntryPoint`), 출력 디렉터리 아래에
++       `main`이라는 이름의 바이너리를 씁니다. 빌드 호스트 이외의 타깃에는 그 타깃으로 교차
++       컴파일할 수 있는 C 툴체인과 sysroot가 필요합니다.
+
+% 2 1 0 0239b20b6c7644e40dd9218a2189e004
+
+% 3 1 0 166fa80b43decaa814793d1281e07b8e
+
+% 4 1 0 0e9ae7c6e883e245045dea4d0ad7e7bc
+
+% 5 1 0 1d29fb912dedb8f709fead2e6ed10c19
+
+% 6 1 0 0656b988d84cbb66036367ebd991f803
+
+% 7 1 0 0448eea319bd00980febfc8df06b9067
+
+% 8 1 0 031f24a4c2a2d9600247237ae496dfc2
+
+% 9 1 0 1fb956e875c41842167b96b7c693d44f
+
+% 10 1 0 0a2450bb637785ca05559ca917d0726e
+
+% 11 1 0 1e4aeb2c31b418a503ac450c11407dc9
+
+% 13 1 0 1f39ff01853858551154f2ff87ff9d92
+
+% 14 1 0 04aeb66afa14d2901159cd1846ffc2d4
+
+% 15 1 0 027cd77129f8ed95102e8c9b4e723826
+
+% 17 1 0 0567596fb68aecd31e3fb0dfb554adba
+
+% 0 1 0 07e8d17aff5e42d21dca3041271ea709
+
+% 1 1 0 0787cab354a85dee03fb4c941c101051
+
+% 0 1 0 04245693ec507ffd0950c56eaeee444a
+
+% 0 1 0 046c35ab9be5442a197d41594a7d7e1c
+
+% 1 1 0 1775e012333399910e4419ed1f161df1
+
+% 0 1 0 0e2e0db736ea2e361cfe1bac711789e3
+
+% 1 1 0 034079658edf94c315584e874fbd9b25
+
+% 2 1 0 0738455bf29f29800123aa07ceadcf2c
+
+@ 0 5 0 012d9c2dccb100e50d5853d1442b11bc
++       방출물은 Scala Native 런타임 JAR들을 대상으로 `Toolchain.Universe.Nir`로(`NirPlugin`
++       given과 함께 타깃을 바꾼 `Scalac`로) 컴파일되어 있어야 합니다. 컴파일러 자신의 JAR은
++       컴파일 클래스패스 전용이고 네이티브 런타임에는 닿을 수 없으므로, 매크로 안에서만
++       컴파일러를 쓰는 코드도 링크됩니다. 예외를 던지는 빌드는 사유 `Failed`의 `Link.Error`를
++       일으킵니다.
+
+% 0 1 0 03186baae0321f3b1a71aac313e890a2
+
+% 0 1 0 1569ac098ad1c0500228f407bd013965
+
+% 0 1 0 025a4d3ac3d4f28f059fdba52f7e57f9
+
+@ 0 3 0 1d9200de069c81ec11c40347cd770762
++   entry .apply   `clang`과 `clang++`를 탐색한 뒤, 트리플마다(또는 호스트의 트리플에 대해) 엣지 하나
++       컴파일러가 없으면 `Toolchain.Error(t"clang")`을 일으키며, 트리플을 지정하지 않았는데
++       빌드 호스트의 트리플을 인식할 수 없을 때도 마찬가지입니다.
+
+@ 0 1 0 1b523e83825a447909f9ba0d6515e628
++ entry .Dex   Android 런타임에 묶인 Dalvik 바이트코드: `classes*.dex` 파일의 아카이브
+
+% 1 1 0 006a073c21f53f680502a72e59ac7b37
+
+@ 0 5 0 0e073f86eafde74a0c95f91303565f5e
++       id가 `dex`인 애플리케이션 노드로, `Toolchain.Universe.Classfile`에서 `dexEdges()`를 거쳐
++       닿습니다. ART와 `DexClassLoader`가 직접 소비하는 `classes.dex`, `classes2.dex`, …의 zip
++       아카이브 `main.dex.jar`이며, 클래스 파일에서 `Apk`로 가는 경로 위의 중간 노드입니다.
++       DEX에는 진입점 메타데이터가 없으므로(ART는 호출할 때 메인 클래스를 전달받음) 이 엣지는
++       진입점을 무시합니다.
+
+% 2 1 0 1fcfa66b728cbdea0e52aae384d01b37
+
+% 3 1 0 13109ffc6140cbe81f027acee0223095
+
+% 4 1 0 1f6cc53a892985d507e4d02932dd80e2
+
+% 5 1 0 1692a6ac044145ab04bedd561d124a2d
+
+% 6 1 0 057fa0f5ce524f5c1ce5e2da81b6b1aa
+
+% 7 1 0 0a8ada0cc023ff4a07f8eec598f3806a
+
+% 8 1 0 17734aadd44a23291b51e9bc94c330bf
+
+% 9 1 0 01d2e126a2d19fde1c948bbcecfff95e
+
+% 10 1 0 165c66ba389897ae05b4278704b1f55b
+
+% 11 1 0 1e5804a98de5530c0d47a362d4520024
+
+% 13 1 0 1be66225120533a0104d1a38c18c9019
+
+% 14 1 0 18bf729c41026e1705b6c42259137467
+
+% 15 1 0 06ed58e649963c87106dcfdf395462a1
+
+% 17 1 0 1117892636e60f810355932a90b8782a
+
+% 0 1 0 098db4a3821f2b610ba3fd8f0871b515
+
+% 1 1 0 017c9008e601cd8d030458ed39a99413
+
+@ 0 4 0 1e090e5e8f0b51f103705ca01eeea97b
++       Scala 3 출력은 문제없이 dex로 변환됩니다. 컴파일러는 람다를 `invokedynamic`으로 쓰되
++       `ConstantDynamic`과 nest 속성은 쓰지 않는 Java 17 클래스 파일을 방출하므로, D8의 가장
++       약한 디슈가링 영역은 건드리지 않으며, API 레벨 26에는 플랫폼 스텁이 필요 없습니다.
++       Panama나 `java.net.http`가 필요한 라이브러리는 dex로 변환하든 않든 실행될 Android
++       런타임이 없습니다.
+
+% 0 1 0 0f17ba6deae1df1d1cf5c283842675f7
+
+% 0 1 0 014cba2b91456dfd0d24eb0c054c3d40
+
+% 1 1 0 19ac69457fda358d07014d1b2b4262b2
+
+@ 0 1 0 1ed49d5448edfba41ca2ae1673969c05
++ entry .dexOptions   dex 변환에 대한 설정: 최소 API 레벨, 플랫폼 스텁, D8의 모드
+
+% 1 1 0 0e9a0f570f4b35d70503943ebe1bc02b
+
+@ 0 10 0 1b290876090ae54306943d421e5dc154
++       각각은 `Dex` 노드에 지정된 `Toolchain.Setting`입니다. 기본값은 API 레벨 26, 디버그
++       모드, 플랫폼 스텁 없음입니다. `apkOptions.minApi`는 `Dex`와 `Apk`에 함께 레벨을
++       설정하므로 APK 빌드에서는 이쪽을 쓰는 것이 좋습니다.
++   entry .minApi   출력이 실행되어야 하는 가장 낮은 Android API 레벨(기본값 26)
++       레벨이 낮을수록 D8은 더 많이 디슈가링해야 합니다. 24 미만의 레벨에는 Scala 3가 트레이트
++       멤버에 방출하는 네이티브 기본 인터페이스 메서드가 없으므로, 디슈가링의 기준이 될
++       `.platform`을 추가로 요구합니다.
++   entry .platform   Android SDK의 플랫폼 스텁, `platforms/android-<n>/android.jar`
++       API 레벨 24 미만이거나 프로그램이 플랫폼 타입을 참조할 때만 필요합니다.
++   entry .mode   D8의 컴파일 모드: `debug` 또는 `release`
+
+% 1 1 0 032d98201509390300c6e5c43702d6f1
+
+@ 0 1 0 1d9c1f196eec60de175e800e966b1ebd
++         `debug`가 기본값입니다.
+
+% 0 1 0 1d200bd92bb5c9621abe8079fee536c0
+
+% 0 1 0 09388589ab85e056158d4cd7e0bdd0b5
+
+@ 0 1 0 168feab37582220e1b4eef91d4b05435
++ entry .dexEdges   dex 변환 엣지: API를 통해 R8의 D8을 구동하여 `Classfile`에서 `Dex`로
+
+% 1 1 0 119be04b14d9607d095b51f74ed3a7d3
+
+@ 0 7 0 1047cf8a9d54bec0073945ee1d33e1e5
++       `dexEdges()`는 엣지 하나짜리 목록입니다. `dex`라는 이름의 도구는 D8(`anthology.dex`에
++       번들된 JVM 라이브러리)에 방출 디렉터리의 클래스 파일과 클래스패스 전체(아카이브는
++       통째로, 디렉터리는 열거한 `.class` 파일로, `module-info.class`는 제외)를 넣고, 출력
++       디렉터리에 `main.dex.jar`를 씁니다. D8의 오류와 경고는 `warn` 레벨의
++       `LinkEvent.Message`로 기록되며, 예외를 던지는 실행은 사유 `Failed`의 `Link.Error`를
++       일으킵니다.
++   entry .apply   dex 변환 엣지
+
+@ 0 1 0 0413c9671a0a596b1af40918b24a550e
++ entry .Apk   완전한, 설치 가능한 Android 패키지: dex로 변환된 코드, 바이너리 매니페스트, 정렬 및 서명
+
+% 1 1 0 0b7211113ec574e002078a1bbb0456e8
+
+@ 0 7 0 1fce06496d08acc016bc40a6f50f95eb
++       id가 `apk`인 애플리케이션 노드로, `Toolchain(dexEdges(), apkEdges())`에 의해
++       `Toolchain.Universe.Classfile`에서 `Dex`를 거쳐 닿습니다. 도구는 바이너리
++       `AndroidManifest.xml`(`Axml`)을 인코딩하고, 런타임이 메모리 매핑할 수 있도록 dex 파일을
++       압축하지 않은 채 4바이트 정렬로 저장하며, 패키지에 APK Signature Scheme v2(`.Signer`)로
++       서명합니다. 그 결과는 Android SDK 빌드 도구 없이 키스토어 하나만으로 만든, 디버깅
++       가능하고 에뮬레이터에 설치할 수 있는 `app.apk`입니다. 정확히 하나의 `EntryPoint`가
++       필요하며, 그 클래스가 런처 액티비티입니다.
+
+% 2 1 0 01004cd2b2634cab008b6d159a04b555
+
+% 3 1 0 0c6afc49d79e0c4d1bb940b649bf7c27
+
+% 4 1 0 15c311c26775758217a7da513f7f893f
+
+% 5 1 0 0eb4bf06f354b7bd095f1abd328ed7a9
+
+% 6 1 0 03ce822cfe35ab151f5b8e02fd66dc12
+
+% 7 1 0 113c94e53f92564f0ed677561b2f05f8
+
+% 8 1 0 193428311f0bd814169cf1f0f667f2fc
+
+% 9 1 0 0a3a7da38de8ca1016706b7eb0273c80
+
+% 10 1 0 01dc1873ccf0e6a2011f508153dcb61a
+
+% 11 1 0 1b2022e7dd12271006ecbb44d0a37b56
+
+% 13 1 0 0861e781dd7a8f700b29461d1ca08f5b
+
+% 14 1 0 1c603d57cbe4fc74134a4993da5e8275
+
+% 15 1 0 16bedb80f046e5e2066c9acd9a6af601
+
+% 17 1 0 083fe95f978e27ec1ec64232b01b029b
+
+% 0 1 0 1c5a01f751f18f8014c111fba2522140
+
+% 1 1 0 11402526311369451d367eec63435878
+
+% 2 1 0 00b95b4e9465e67111dd6f0a75e0943c
+
+% 3 1 0 138f78d678351f8f032c7054f82788a9
+
+% 4 1 0 16c847c67cf7b63b10639613bf2c3445
+
+% 0 1 0 052e3579021c8f2615f75fe6e2e85751
+
+% 0 1 0 033c22466d29cbaa0ff54c9d3db16aeb
+
+% 0 1 0 15869da06d25118a1f2d400d9b31d798
+
+% 0 1 0 1be25ab62f899ddf00f4cc6c5cc9463b
+
+% 0 1 0 15093b90528ca58e0734f548cc901038
+
+% 1 1 0 17d19cca0c98fbc9123bc55ce559d5bf
+
+% 2 1 0 136f1ad7ff954ab404dd74d5053b4677
+
+@ 0 5 0 07187997c406ba8301cdd555bab906d8
++       구성의 기본값(`Apk.Configuration.default`)은 Android Studio와 공유하는 관례적인 Android
++       디버그 키스토어 `~/.android/debug.keystore`로 서명합니다. 릴리스 빌드는
++       `apkOptions.keystore`로 자기 키스토어를 지정합니다. dex 아카이브는 `staged/dex/`에,
++       패키지는 `staged/app.apk`에 놓이며, 서명 전의 `unsigned.apk`가 그 옆에 있습니다.
+
+% 0 1 0 1c2781edbf4da9621482d3b491530227
+
+% 0 1 0 11a0968b570293fe010b1f16ba9f4dd6
+
+% 0 1 0 086ec2368cb757f306bb2204d51eb388
+
+% 0 1 0 099eb86e8478bdae1119d845afbb6208
+
+@ 0 1 0 0f6724e26a3016ac174a401496946955
++   entry .Configuration   패키지에 코드 외에 필요한 것: API 레벨, 이름, 권한, 서명 키
+
+% 1 1 0 198aef1793cda74609ce39866fcb1abe
+
+@ 0 21 0 1634f4e94c0282610c6459fffce79809
++         `apkOptions`가 편집하는 APK 도구의 설정 타입입니다. API 레벨 범위, 패키지 이름과
++         사람이 읽는 레이블, 버전 코드와 버전 이름, 요청하는 런타임 권한, 그리고 PKCS#12
++         키스토어, 그 비밀번호, 키의 별칭, 키의 비밀번호를 담습니다. 런처 액티비티는 여기
++         없으며, 경로의 `EntryPoint`가 그것입니다.
++     entry .default   기본값: API 26부터 34까지, `dev.soundness.app`, 버전 1 `1.0`, Android 디버그 키스토어
++         `minApi` 26, `targetApi` 34, 패키지 `dev.soundness.app`, 버전 코드 1과 이름 `1.0`,
++         레이블 `Soundness App`, 권한 없음, 그리고 저장소 비밀번호 `android`, 별칭
++         `androiddebugkey`, 키 비밀번호 `android`인 디버그 키스토어
++         `~/.android/debug.keystore`입니다.
++     entry #minApi   애플리케이션이 실행되는 가장 낮은 Android API 레벨
++     entry #targetApi   애플리케이션이 타깃으로 하는 API 레벨
++     entry #packageName   Android 패키지 이름
++     entry #versionCode   정수 버전 코드
++     entry #versionName   사람이 읽는 버전
++     entry #label   애플리케이션의 레이블
++     entry #permissions   이름으로 지정한, 요청하는 런타임 권한
++     entry #keystore   서명에 쓸 PKCS#12 키스토어의 경로
++     entry #storePass   키스토어의 비밀번호
++     entry #alias   키스토어 안에서 서명 키의 별칭
++     entry #keyPass   서명 키의 비밀번호
++   entry .Manifest   Android 매니페스트의 `Axml.Element` 트리를 만듦
+
+% 1 1 0 192a43b3e367168e0982b9af6e4599cd
+
+% 0 1 0 0b6b28a0b668122c0133fca451ff81aa
+
+@ 0 7 0 17f9f0a1af6d9c0d005009ec3851c177
++         activity, permissions)`는 `manifest` 요소를 반환합니다. 이 요소는 `uses-sdk`, 권한마다
++         하나씩의 `uses-permission`, 그리고 `MAIN`/`LAUNCHER` 인텐트 필터를 가진 내보낸 런처
++         `activity`를 담는 `application`으로 이루어지며, `Axml.encode`에 바로 쓸 수 있습니다.
++         속성의 리소스 ID는 안정적인 공개 `android.R.attr` 상수이므로 플랫폼 `android.jar`를
++         참조하지 않습니다.
++     entry .apply   주어진 패키지, 버전, API 레벨, 레이블, 액티비티, 권한에 대한 매니페스트 요소
++   entry .Signer   완성된 서명 전 패키지에 대한 APK Signature Scheme v2
+
+% 1 1 0 0ad830875e11a35708e59774d40ae4f1
+
+@ 0 9 0 1b60b72a9a5d29401f7879390f7846b7
++         정렬된 서명 전 ZIP의 항목들과 중앙 디렉터리 사이에 APK Signing Block을 삽입하여
++         서명합니다. 서명은 파일 전체를 1 MiB 청크로 나눈 SHA-256 다이제스트를 다루므로 이후
++         바이트가 하나라도 바뀌면 무효가 되며, 이 때문에 서명이 마지막 단계입니다. RSA
++         서명(`SHA256withRSA`), 키스토어, 인증서는 `java.security`를 직접 쓰므로 키는 PKCS#12
++         저장소 안의 RSA 키여야 합니다. Android SDK 도구는 관여하지 않으며, 이것이
++         `apksigner`를 대신합니다.
++     entry .sign   키스토어의 키와 인증서로 서명 전 패키지의 바이트에 서명함
++         `Apk.Signer.sign(unsigned, keystore, storePass, alias, keyPass)`는 서명된 패키지의
++         바이트를 반환합니다.
+
+@ 0 1 0 02ae2524ccd93da702b849bdd0a69982
++ entry .Axml   Android 바이너리 XML: 패키지 안의 `AndroidManifest.xml`의 인코딩
+
+% 1 1 0 08376fdfa442cd2607e783df51d9a52a
+
+@ 0 6 0 0e96eae56efdae4d0b32f03d8b768598
++       Android는 패키지의 매니페스트를 텍스트가 아니라 문자열 풀, 리소스 맵, 타입이 있는 속성
++       값을 가진 바이너리 XML로 읽습니다. `Axml`은 문서를 `.Element`들로 모델링하며, 그
++       `.Attribute`들의 값은 `.Value`(Android가 각 속성을 특정 타입으로 읽으므로 문자열, 정수
++       또는 불리언)이고, `.encode`가 바이너리 형태를 씁니다. `Apk.Manifest`가 애플리케이션에
++       필요한 트리를 만들며, `Axml`은 그 이상이 필요한 매니페스트를 위해 공개되어 있습니다.
+
+% 2 1 0 17873d7d651f6bc7147dfd0188c0d29c
+
+% 3 1 0 0152ab6a72f96f7b1a27d071c84b7756
+
+% 0 1 0 14961cc2dda55942110cd2286cf6b49d
+
+% 0 1 0 0747a5ba53b79ca0097a0ba3878b48e8
+
+% 0 1 0 1b90cfe4e08f52e60d248aef06095987
+
+% 0 1 0 03c249c4079b9cf00c636425a9bf3f8d
+
+% 0 1 0 0b6156dd96c7065d15ce8f8599d1aed5
+
+% 0 1 0 18777be31127c6bd07535d47692f247f
+
+% 1 1 0 16321c51011a981116d5a503c28b4651
+
+% 1 1 0 0d2e85865c1222b116791756f0fab8f0
+
+@ 0 7 0 0ff553e9c112dfc703c5073a09a3469c
++   entry .androidUri   Android 리소스 네임스페이스, `http://schemas.android.com/apk/res/android`
++   entry .androidPrefix   매니페스트가 관례적으로 이 네임스페이스에 묶는 접두사, `android`
++   entry .Value   타입이 있는 속성 값: `Str(text)`, `Num(value)` 또는 `Bool(flag)`
++       Android는 각 속성을 특정 `TypedValue` 타입으로 읽으므로, 인코더는 모든 값을 문자열로
++       방출하지 않고 하나의 타입을 정합니다. 문자열은 풀을 참조하고, 정수나 불리언은
++       인라인으로 저장됩니다.
++   entry .Attribute   속성: 네임스페이스, 로컬 이름, 공개 리소스 ID, 타입이 있는 값
+
+% 1 1 0 1c91b315ddc47a0612d8df19cbd26fc8
+
+@ 0 9 0 178f7a9ef4597e211ce67543ea700d4d
++         `Axml.Attribute(namespace, name, resourceId, value)`: 네임스페이스는 `android:` 속성이면
++         `.androidUri`이고 `package`처럼 네임스페이스가 없는 속성이면 `Unset`입니다. 리소스
++         ID는 Android가 그 속성을 식별하는 공개 `android.R.attr` 상수이거나 `Unset`입니다.
++     entry #namespace   네임스페이스 URI 또는 `Unset`
++     entry #name   로컬 이름
++     entry #resourceId   공개 리소스 ID 또는 `Unset`
++     entry #value   타입이 있는 값
++   entry .Element   요소: 이름, 속성, 자식
+
+% 1 1 0 06c798d95ea57ffc119a8196f77f876d
+
+% 0 1 0 01898fb6dbec30e61bfadacc12610d58
+
+@ 0 7 0 00c5481d3e58190611a0f11e0379c1b8
++     entry #name   요소의 이름
++     entry #attributes   요소의 속성, 순서대로
++     entry #children   자식 요소, 순서대로
++   entry .encode   요소 트리에 대한 바이너리 XML 문서, `Data`로
++       청크 헤더, 문자열 풀(모든 이름, 네임스페이스, 문자열 값을 처음 쓰인 순서대로 인터닝함),
++       속성 ID의 리소스 맵, `android` 네임스페이스 선언, 요소 트리를 쓰며, 각 청크는 4바이트로
++       정렬됩니다.
+
+@ 0 1 0 1a7a78a9fc7b7b0815359e90e39cc798
++ entry .apkOptions   Android 패키지에 대한 설정: API 레벨, 패키지 이름, 레이블, 버전, 권한, 키스토어
+
+% 1 1 0 0ef420562bb2ea6f0269018cdc73f4df
+
+@ 0 4 0 0d85026c3c1c889608d47fcdbf109940
++       각각은 `Apk` 노드의 `Apk.Configuration`을 편집하는 `Toolchain.Setting`입니다. 레벨은
++       D8이 디슈가링하는 방식과 매니페스트가 선언하는 내용을 모두 좌우하므로 `.minApi`만은
++       `Dex`에도 지정됩니다. 레벨 이외의 dex 설정(`dexOptions.mode`, `dexOptions.platform`)은
++       `Dex` 노드에 지정됩니다.
+
+% 2 1 0 13230623721467ed1d9a5635fa9d1280
+
+% 3 1 0 1cfcc597af27602c055e7753a4496d78
+
+% 5 1 0 03349d882e3b6d9208a1533ebe79c5b2
+
+% 6 1 0 13a4e59421ca135e1d22c5160b4b9469
+
+% 0 1 0 02651bd544b3afea1ca463f54cc326a0
+
+% 0 1 0 178d396a357c79d70ceb08e953075685
+
+% 0 1 0 03d84b0843568a77056d6d9ee901b518
+
+% 0 1 0 06fd3b5796f6043503c4d827ecdf81c7
+
+% 1 1 0 192a345e67e3abe0070cad31c39ed8b8
+
+@ 0 10 0 02649e1e405fdb6f1ce1bcc689a15ffd
++   entry .minApi   가장 낮은 API 레벨, `Dex`와 `Apk` 모두에 적용됨
++       적용되는 형식에 따라 분기합니다. `Dex`에서는 `DexConfiguration`, `Apk`에서는
++       `Apk.Configuration`입니다.
++   entry .targetApi   애플리케이션이 타깃으로 하는 API 레벨
++   entry .packageName   Android 패키지 이름
++   entry .label   사람이 읽는 애플리케이션 레이블
++   entry .version   버전 코드와 버전 이름, 함께
++   entry .permission   `android.permission.VIBRATE` 같은 요청 런타임 권한을 추가함
++       반복할 수 있으며, 호출할 때마다 하나씩 덧붙입니다.
++   entry .keystore   PKCS#12 키스토어 경로, 그 비밀번호, 키 별칭, 키 비밀번호
+
+@ 0 1 0 1f336ca6082230c804406cc28f6f6476
++ entry .apkEdges   패키징 엣지: `Dex`에서 `Apk`로
+
+% 1 1 0 1b95294e04293b2b09828f7f5154d174
+
+@ 0 8 0 028e2d99354b2c770f22ad7cabed49c2
++       `apkEdges()`는 엣지 하나짜리 목록으로, 경로에서 그 앞의 `Dex` 엣지가 생산한 dex
++       아카이브를 소비하므로 `Toolchain(dexEdges(), apkEdges())`가 일반적인 짝입니다. `apk`라는
++       이름의 도구는 정확히 하나의 `EntryPoint`를 요구하고(그렇지 않으면 `NoEntryPoint` 또는
++       `ManyEntryPoints`), 매니페스트를 인코딩하며, 아카이브의 각 `classes*.dex`를 압축하지 않은
++       채 4바이트 정렬로 저장하고, `unsigned.apk`를 쓴 뒤 서명하여 `app.apk`를 씁니다. 읽히지
++       않는 dex 아카이브나 쓰이지 않는 패키지는 사유 `Packaging(detail)`의 `Link.Error`입니다.
++   entry .apply   패키징 엣지
+
+@ 0 1 0 0aff9641fc32b56414b1d49a05d7e6c8
++ entry .OciConfiguration   OCI 아티팩트의 config에 쓰이는 메타데이터: 아키텍처, OS, 작성자, 애너테이션
+
+% 1 1 0 15847d21bdafc0400f12662cc5eab4b0
+
+@ 0 5 0 18aa2cfe4147aa9d1ca1c799fd799e76
++       `ociOptions`가 편집하는 OCI 도구의 설정 타입이며, 기본값은 아키텍처 `wasm`, OS `wasip2`,
++       작성자 없음, 애너테이션 없음입니다. `#os`는 컴포넌트가 빌드된 WASI 세대를 지정합니다.
++       이는 컨테이너 런타임이 분기의 기준으로 삼는 필드이며 WASI와 함께 바뀝니다. preview-1
++       시스템 호출 ABI에는 `wasip1`, 컴포넌트 모델에는 `wasip2`, 네이티브 비동기가 들어오면
++       `wasip3`입니다.
+
+% 2 1 0 0c2927b5ea9ac45305a84be23102b852
+
+% 3 1 0 0a6ecd2615cfcf8d1affbdec9693fe0e
+
+% 0 1 0 18a5198cce5a7b7c12552eb2004d4c86
+
+% 0 1 0 097ba3832ef71b5514782c3a03c7e633
+
+% 1 1 0 1ddf5c763a2fced504d7f5a268ed505b
+
+@ 0 4 0 0b5b502a7e9e5737168c978dcc8a8a70
++   entry #architecture   플랫폼 아키텍처, 기본값 `wasm`
++   entry #os   플랫폼 OS, 즉 WASI 세대: 기본값 `wasip2`
++   entry #author   아티팩트의 작성자 또는 `Unset`
++   entry #annotations   맵으로서의 OCI 애너테이션
+
+@ 0 10 0 1f027631c103c0891f9caed79fcdb102
++ entry .OciImage   Wasm OCI 아티팩트로 패키징된 WASI 컴포넌트, `oci-archive`로 쓰임
++     id가 `oci`인 애플리케이션 노드로, `Toolchain(sjsEdges(), List(sjsEdges.wasi()), ociEdges())`에
++     의해 `Toolchain.Universe.Sjsir`에서 `wasip2` 컴포넌트를 거쳐 닿습니다. Wasm 심
++     (`io.containerd.wasmtime.v1`)을 가진 컨테이너 런타임이 스케줄링하고 레지스트리가 배포하는
++     형태입니다. 도구는 출력 디렉터리에 `image.tar`를 쓰며, 컴포넌트는 그 옆의
++     `linked/wasip2/`에 있습니다. 그 `component` 메타데이터(워크로드가 임포트하고 익스포트하는
++     인터페이스)는 바이너리가 아니라 컴포넌트를 링크할 때 쓴 `Wasi.World`에서 읽습니다.
++     `wasi:http/incoming-handler@0.2.0`을 익스포트하는 월드는 타깃 `wasi:http/proxy@0.2.0`으로
++     표시되며, 이 덕분에 호스트는 컴포넌트를 서빙할 수 있음을 압니다.
+
+@ 0 1 0 04610546023663ad08dd0f51dfc08e34
++ entry .ociOptions   OCI 이미지에 대한 설정: 아키텍처, OS, 작성자, 애너테이션
+
+% 1 1 0 11bd2c1d7073623e1fe59204ac6e57c6
+
+@ 0 1 0 11144e62dd75b6dc0265b3e607fcba95
++       각각은 `OciImage` 노드의 `OciConfiguration`을 편집하는 `Toolchain.Setting`입니다.
+
+% 2 1 0 1bae4957a291e1be0353cada3b1ce63a
+
+% 3 1 0 1feb58087ca7592d1db1d0fe1b117bf2
+
+% 5 1 0 05b93819edda9dba19938fdeb073fac1
+
+% 6 1 0 1095569b0bcc5db1158eaae6aef6439a
+
+% 0 1 0 1506fe343d5baa6f07d6b53c3647c691
+
+% 0 1 0 19b962048c90c63f0de6234b4e9e38ee
+
+% 1 1 0 03e9f00c7649b4f40d267072a91931e2
+
+@ 0 5 0 0d16c739f81b03df0bc706bbad3ed287
++   entry .architecture   플랫폼 아키텍처(기본값 `wasm`)
++   entry .os   플랫폼 OS, 즉 WASI 세대(기본값 `wasip2`)
++   entry .author   아티팩트의 작성자
++   entry .annotation   키와 값으로 OCI 애너테이션 하나를 추가함
++       반복할 수 있으며, 호출할 때마다 키를 하나 더 정의합니다.
+
+@ 0 1 0 11ac0c1a0c2a4c8919f93614a2d5a8f5
++ entry .ociEdges   감싸는 엣지: `wasip2` 컴포넌트에서 그 `OciImage`로
+
+% 1 1 0 1d09cf93fcac8fa30f35e462287207cd
+
+@ 0 10 0 100403ce67ee8708112f950c460b66dc
++       `ociEdges()`는 `Wasi(Wasi.Version.Wasip2)`에서 `OciImage`로 가는 엣지 하나짜리 목록이며,
++       `Wasi.World`를 given으로 받습니다. `oci`라는 이름의 도구는 앞선 엣지
++       (`sjsEdges.wasi()`)가 링크한 컴포넌트를 소비하고, 월드 디렉터리의 최상위 `.wit`
++       파일에서 읽은 월드의 임포트와 익스포트로 embarcadero의 `Image.wasm`을 통해 이미지를
++       만든 뒤(그 수준만 검색합니다. `deps/`는 월드가 끌어 쓰는 패키지를 담으며 그중 어느 것도
++       월드 자체를 선언하지 않습니다. 찾을 수 없는 월드는 실패하는 대신 인터페이스를 하나도
++       기여하지 않습니다), `image.tar`를 씁니다. 엣지 자체에는 월드만 필요하므로(WASI
++       툴체인을 탐색하는 것은 컴포넌트 엣지의 제공자임), `wasm-tools`가 설치되어 있지 않아도
++       그래프 모양을 검사할 수 있습니다. 예외를 던지는 쓰기는 사유 `Failed`의 `Link.Error`를
++       일으킵니다.
+
+% 2 1 0 10468ae43dbbd49b050862605204ca00
+
+% 3 1 0 0061f3491b12e7950b5e7a727c402a89
+
+% 4 1 0 04ff4e7ff24727e111e62f3c89fe9636
+
+% 0 1 0 077c78bdbf9b3dd40dfc2fcce5e945b7
+
+% 0 1 0 10a7d292ac57b1230f4303a7be5decfb
+
+% 0 1 0 18405e7ebef15e7f12d79cda6de59615
+
+% 1 1 0 1613e4cba1aba10d05b7363b8237d7af
+
+% 1 1 0 1caa4d516486d7d808fdf18095e9bcae
+
+% 1 1 0 0642cb25da4aad2e16615e8be236405d
+
+@ 0 1 0 13d9850eef3bbae705f04e6fdaf2619b
++   entry .apply   `Wasi.World`가 주어질 때의 감싸는 엣지

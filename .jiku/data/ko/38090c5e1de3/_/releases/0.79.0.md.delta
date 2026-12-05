@@ -1,0 +1,54 @@
+jiku 2 language
+
+% 0 1 0 1a05de06b6fc0eec0405fc6f5de6d829
+
+@ 0 1 0 1d453e4c3bceda610ec9283c193f78bd
++ 2026년 11월 23일에 릴리스되었으며, 0.78.0 이후 8개의 풀 리퀘스트가 포함되었습니다. 코드를 수정해야 하는 변경 사항은 [마이그레이션 노트](https://github.com/propensive/soundness/blob/main/etc/migration/0.79.0.md)에 나열되어 있습니다.
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## 일반
+
+@ 0 4 0 078ce3180f8ff0db1338b4b3ac22906a
++ - Soundness는 Proscala 1.2.0으로 빌드되며, `main`의 영어 문서는 Jiku 저장소의 작업 트리로서 `doc/`에 평범한 파일로 보관됩니다. ([#2559](https://github.com/propensive/soundness/pull/2559))
++ - Soundness의 모든 볼트 코드의 의미는 [오류 페이지](../errors/modules.md) 옆에 `bolt.tel`로 기록되며, 각 모듈, 오류, 변형에는 코드를 긴 형식으로 쓸 때 사용할 이름이 있습니다. ([#2558](https://github.com/propensive/soundness/pull/2558))
++ - 문서가 폴란드어와 중국어로 번역되었습니다. ([#2552](https://github.com/propensive/soundness/pull/2552))
++ - Jiku 저장소가 40% 더 작은 형식 2로 옮겨 갑니다. ([#2549](https://github.com/propensive/soundness/pull/2549))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## 코어
+
+@ 0 5 0 0538b9ad1b1e75fa11f447945e0fa6cc
++ - `contingency.pacify`는 외부 throwable을 `Disturbance` [오류](../soundness/modules/errors.md)로 바꿉니다. ([#2553](https://github.com/propensive/soundness/pull/2553))
++ - `Sorting`은 요소를 알려진 순서로 유지하고 로그 시간에 검색합니다. `intersect`와 `except`는 `List`, `Sequence`, `Chain`에서 다중 집합 연산으로 작동하며, `Map.build`는 새로운 `Hashable`과 `Equatable` 타입클래스에서 키 정책을 가져옵니다. ([#2553](https://github.com/propensive/soundness/pull/2553))
++ - [동시성](../soundness/modules/concurrency.md)을 위해, Parasite는 선택한 스택 크기로 스레드를 시작하며, `Lane`은 제출된 블록을 순서대로 실행하는 전용 스레드입니다. ([#2553](https://github.com/propensive/soundness/pull/2553))
++ - `Err.divert(Out)`는 오류 스트림을 출력 스트림으로 보내며, 전환은 Scala의 `Console`에도 적용됩니다. ([#2553](https://github.com/propensive/soundness/pull/2553))
++ - [표시](../soundness/modules/display.md)를 위해 `Attempt` 값을 살펴볼 수 있습니다. ([#2551](https://github.com/propensive/soundness/pull/2551))
+
+@ 0 1 0 034acbb803f9ae4110423ae5f2ece6b6
++ ## CLI와 시스템
+
+@ 0 1 0 06649cd6549a51891c74988e8bf11946
++ - Ctrl-C는 [데몬](../soundness/modules/daemons.md)의 호출이 키보드를 읽고 있지 않을 때에도 그 호출을 인터럽트합니다. ([#2559](https://github.com/propensive/soundness/pull/2559))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## 데이터
+
+@ 0 3 0 0aedc2fda3358655117423bd38363b2e
++ - JSON, CBOR, TEL, YAML, XML에 대한 코덱을 [파생](../soundness/modules/derivation.md)할 수 없을 때, 오류는 `summonFrom`에 관한 컴파일러의 메시지 대신 필드, 그 필드를 소유한 타입, 인스턴스가 없는 타입의 이름을 밝힙니다. ([#2551](https://github.com/propensive/soundness/pull/2551))
++ - `Bitset`은 서수의 불변이며 커질 수 있는 집합입니다. ([#2553](https://github.com/propensive/soundness/pull/2553))
++ - [TEL](../soundness/modules/tel.md) 문서는 `document`, `blocks`, `transform`을 통해 트리를 노출하며, 소스 원자 뒤에 문서를 다시 쓸 때의 결함 세 가지가 고쳐졌습니다. ([#2553](https://github.com/propensive/soundness/pull/2553))
+
+@ 0 1 0 0fe288c935aac4b20a0607bd55b3db75
++ ## 과학
+
+@ 0 1 0 0af8e96eb561fbe71a3526d580ecbb38
++ - [물리량](../soundness/modules/quantities.md) 튜토리얼의 추상 단위에 대한 공식이 다시 실행되고, 테스트됩니다. ([#2550](https://github.com/propensive/soundness/pull/2550))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## 도구
+
+@ 0 4 0 14234e69facdc181083ec61d8b006a57
++ - 네이티브 [Git](../soundness/modules/git.md) 백엔드는 각 팩을 한 번 매핑하여 팩에서 객체를 로그 시간에 읽으므로, 이 저장소의 이력을 순회하는 데 140초 걸리던 것이 2.4초 걸립니다. ([#2548](https://github.com/propensive/soundness/pull/2548))
++ - Git 조상 관계와 병합 기준 질문은 두 커밋이 공유하지 않는 이력만으로 답합니다. ([#2559](https://github.com/propensive/soundness/pull/2559))
++ - 빠진 given에 대한 설명은 [컴파일러](../soundness/modules/compiler.md)의 의미론적 진단 안의 트리이며, `Markup.Tree`와 `Markup.Node`로 읽습니다. ([#2559](https://github.com/propensive/soundness/pull/2559))
++ - Hellenism은 [클래스패스](../soundness/modules/classpath.md)에서 Java 런타임의 모듈, 내보낸 패키지, 클래스를 나열합니다. ([#2553](https://github.com/propensive/soundness/pull/2553))

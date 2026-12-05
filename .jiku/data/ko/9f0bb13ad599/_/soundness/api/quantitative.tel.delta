@@ -1,0 +1,69 @@
+jiku 2 language
+
+@ 0 4 0 00095f2a589fd1df00436b2e8059a2bd
++       일곱 기본 차원은 `distance`, `mass`, `time`, `current`, `temperature`, `luminosity`,
++       `amount of substance`입니다. 유도된 이름은 물리량 목록을 따르며, `quantitative.units`의
++       `Typometry.quantity`가 `em`을 더합니다.
++   entry .apply   `Amount[units]`: 텍스트로 나타낸 측정 단위의 이름, 이름이 없으면 컴파일 오류
+
+@ 0 3 0 01c7894b220ea59c04e5126527e7ba9f
++   entry .TemperatureGradient   거리⁻¹·온도
++   entry .temperatureGradient   `temperature gradient`
++   entry .ThermalConductance   거리²·질량·시간⁻³·온도⁻¹
+
+@ 0 20 0 069e277113fbebb615d983279506721d
++ entry .Dyne   다인, 힘의 CGS 단위, `MetricUnit`
++ entry .Erg   에르그, 에너지의 CGS 단위, `MetricUnit`
++ entry .Barye   바리, 파스칼의 10분의 1: 압력의 CGS 단위, `MetricUnit`
++ entry .Poise   푸아즈, 파스칼초의 10분의 1: 점성도의 CGS 단위, `MetricUnit`
++     `Pascal`의 10분의 1로 정의되므로, 차원으로는 점성도가 아니라 압력입니다.
++ entry .Galileo   갈, 초 제곱당 1센티미터: 가속도의 CGS 단위, `MetricUnit`
++ entry .Stokes   스토크스, 동점성도의 CGS 단위, `MetricUnit`
++ entry .Gauss   가우스, 자기 선속 밀도의 CGS 단위, `MetricUnit`
++ entry .Maxwell   맥스웰, 자기 선속의 CGS 단위, `MetricUnit`
++ entry .Oersted   에르스텟, 미터당 79.577암페어: 자기장 세기의 CGS 단위, `MetricUnit`
++ entry .Gilbert   길버트, 0.796암페어: 기자력의 CGS 단위, `MetricUnit`
++ entry .Biot   비오, 10암페어: 전류의 CGS 단위, `MetricUnit`
++ entry .Emu   자화의 전자기 단위, 제곱미터당 암페어, `MetricUnit`
++ entry .Franklin   프랭클린, 3.34×10⁻¹⁰쿨롬: 전하의 CGS 단위, `MetricUnit`
++ entry .Debye   디바이, 3.335×10⁻³⁰쿨롬미터: 전기 쌍극자 모멘트의 단위, `MetricUnit`
++ entry .Lambert   램버트, 휘도의 CGS 단위, `MetricUnit`
++ entry .Phot   포트, 조도의 CGS 단위, `MetricUnit`
++ entry .Langley   랭글리, 제곱미터당 41840줄, `MetricUnit`
++ entry .Kayser   카이저, 센티미터당 1의 파수, `MetricUnit`
++ entry .Darcy   다르시, 0.987×10⁻¹²제곱미터: 투과율의 단위, `MetricUnit`
+
+@ 0 6 0 0e790cdda03c1fd508212eb225336260
++       기호는 `min`이며, 60초입니다. 여기에는 `Minute` 값이 없으므로(그 이름은 aviation의
++       기수입니다) 1분은 `Quantity[Minutes[1]](1.0)`이고, `(60*Second).normalize[Minutes[1]]`가
++       그 1분입니다.
++   entry .designation   기호 `min`
++   entry .ratio   `Ratio[Seconds[1] & Minutes[-1], 60.0]`: 1분은 60초
++ entry .Hours   시간, `Time`의 단위: `Hours[power]`
+
+@ 0 5 0 098b577b18c7b2591aebf8174d969424
++       기호는 `h`이며, 3600초입니다. 1시간은 `Quantity[Hours[1]](1.0)`이고, `10*Kilo(Metre)/Quantity[Hours[1]](1.0)`는
++       `Quantity[Metres[1] & Hours[-1]]`입니다.
++   entry .designation   기호 `h`
++   entry .ratio   `Ratio[Seconds[1] & Hours[-1], 3600.0]`: 1시간은 3600초
++ entry .Days   태양일, `Time`의 단위: `Days[power]`
+
+@ 0 4 0 13e80c08f09d576b1abfa53ee4e4e537
++       86400초입니다. 단위 값은 `SolarDay`입니다.
++   entry .designation   기호 `d`
++   entry .ratio   `Ratio[Seconds[1] & Days[-1], 86400.0]`: 하루는 86400초
++ entry .SiderealDays   항성일, `Time`의 단위: `SiderealDays[power]`
+
+@ 0 3 0 033d00a23c1a572d16f54d706d4f19d1
++       86164.0905초로, 별에 대한 지구의 자전 주기입니다. 단위 값도 `Designation`도
++       없습니다.
++   entry .ratio   `Ratio[Seconds[1] & SiderealDays[-1], 86164.0905]`: 항성일 하루는 86164.0905초
+
+@ 0 2 0 161848f5e1f7ff14049f17ec9693cf0d
++   entry .MagneticConstant   μ₀, 진공의 투자율, 단위는 N·A⁻²
++   entry .ElectricConstant   ε₀, 진공의 유전율, 8.854×10⁻¹² F·m⁻¹
+
+% 0 1 0 146474f3019a88371bfdbc0d1ccfde49
+
+@ 0 1 0 0226935129dc60a114284058c29c6fd0
++   entry .BoltzmannConstant   k, 볼츠만 상수, 단위는 J·K⁻¹

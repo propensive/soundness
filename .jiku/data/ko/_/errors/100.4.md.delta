@@ -1,0 +1,48 @@
+jiku 2 language
+
+% 0 1 0 1dd2bb7feeed61801477839a742c257c
+
+@ 0 1 0 02607d2ebeb108410436155d8eca4869
++ 값을 유효한 이메일 주소로 파싱할 수 없을 때 발생합니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 3 0 14c5458202433ee60ff4bff9ad8a583d
++ Urticose는 RFC 5321 / 5322의 구문 규칙에 따라(실용적으로 일부 완화하여) 이메일 주소를
++ 검증합니다. 메시지는 `the
++ email address is not valid because $reason`입니다.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## 변형
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 17 0 168bdc38eea7e66504b996bfce9ba948
++ column  코드
++ column  사유
++ column  의미
++ column  메시지
++ column  해결 방법
++ row  `↯/s.100.4.1`  `Empty`  값이 비어 있음.  `[↯/s.100.4.1] the email address is not valid because it is empty`  비어 있지 않은 주소를 제공함.
++ row  `↯/s.100.4.2`  `InvalidDomain`  도메인 부분이 유효한 호스트 이름도, 유효한 IP 리터럴도 아님.  `[↯/s.100.4.2] the email address is not valid because the domain is not a valid hostname: the character _ is not allowed in a hostname`  도메인 구문을 바로잡음. 자세한 내용은 내부의 `HostnameError`/`IpAddress.Error` 변형을 참고함.
++ row  `↯/s.100.4.3`  `LongLocalPart`  로컬 부분이 64자를 넘음.  `[↯/s.100.4.3] the email address is not valid because the local part is more than 64 characters long`  로컬 부분을 64자 이하로 줄임.
++ row  `↯/s.100.4.4`  `TerminalPeriod`  로컬 부분이 마침표로 끝남.  `[↯/s.100.4.4] the email address is not valid because the local part ends in a period, which is not allowed`  맨 끝의 마침표를 제거함.
++ row  `↯/s.100.4.5`  `SuccessivePeriods`  로컬 부분에 마침표 두 개가 연달아 있음.  `[↯/s.100.4.5] the email address is not valid because the local part contains two adjacent periods`  마침표 하나를 제거하거나, 연속된 마침표가 꼭 필요하면 로컬 부분을 따옴표로 감쌈.
++ row  `↯/s.100.4.6`  `InitialPeriod`  로컬 부분이 마침표로 시작함.  `[↯/s.100.4.6] the email address is not valid because the local part starts with a period, which is not allowed`  맨 앞의 마침표를 제거함.
++ row  `↯/s.100.4.7`  `UnescapedQuote`  로컬 부분의 큰따옴표가 이스케이프되지 않음.  `[↯/s.100.4.7] the email address is not valid because the local part contains a quote character which is not escaped`  따옴표를 백슬래시로 이스케이프하거나, 로컬 부분을 올바르게 따옴표로 감쌈.
++ row  `↯/s.100.4.8`  `UnclosedQuote`  따옴표로 감싼 로컬 부분에 닫는 따옴표가 없음.  `[↯/s.100.4.8] the email address is not valid because the quoted local part has no closing quote`  빠진 `"`를 추가함.
++ row  `↯/s.100.4.9`  `MissingDomain`  주소에 도메인 부분이 없음.  `[↯/s.100.4.9] the email address is not valid because the domain is missing`  `@`와 그 뒤에 도메인을 덧붙임.
++ row  `↯/s.100.4.10`  `MissingAtSymbol`  주소에 `@`가 없음.  `[↯/s.100.4.10] the email address is not valid because the at-symbol is missing`  로컬 부분과 도메인 사이에 `@`를 넣음.
++ row  `↯/s.100.4.11`  `UnclosedIpAddress`  도메인이 `[`로 시작하지만 `]`로 끝나지 않음.  `[↯/s.100.4.11] the email address is not valid because the domain begins with [ but does not end with ]`  IP 리터럴을 `]`로 닫음.
++ row  `↯/s.100.4.12`  `InvalidChar`  로컬 부분에 허용되지 않는 문자가 있음.  `[↯/s.100.4.12] the email address is not valid because the local part contains the character > which is not allowed`  문제가 되는 문자를 제거하거나, 그 문자를 허용하도록 로컬 부분을 따옴표로 감쌈.
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 3 0 080ee2477f0e9ce21a2538138076467e
++ - 소스: `lib/urticose/src/core/urticose.EmailAddress.scala`
++ - `↯/s.100.10` — 호스트 이름 검증
++ - `↯/s.100.2` — IP 주소 검증

@@ -1,0 +1,42 @@
+jiku 2 language
+
+% 0 1 0 0ab45d4b322d57f71cdb0ca8b538c946
+
+@ 0 1 0 0900b00a58e0e65510afc34e4cd8839d
++ 네트워크 인터페이스를 열거하거나 조회할 수 없을 때 발생합니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 2 0 13155ee60d277cf002d6fffa6983d6ff
++ 인터페이스는 운영체제에서 읽어 옵니다. 이 오류는 어떤 인터페이스와도 일치하지 않는 이름과,
++ 내부 열거 작업의 실패를 다룹니다.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## 변형
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 3 0 17c5dabcf166ec4616e8785a29a4a26d
++ column  코드
++ column  사유
++ column  메시지
+
+% 0 1 0 1580b1e7d0aa30ec17d0529a5a54b837
+
+% 0 1 0 18e00b61b0deef8e11dac579e195a5b4
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## 해결 방법
+
+@ 0 2 0 00a310e1d5527f3012673b1ffeba8271
++ 실제로 있는 인터페이스를 나열하는 `NetworkInterface.all()`과 이름을 대조해 보십시오.
++ 인터페이스 이름은 운영체제 사이에 이식되지 않습니다.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 1 0 12522946bd9c33a004569b9686f372e9
++ - 소스: `lib/urticose/src/core/urticose.NetworkInterface.scala`

@@ -1,0 +1,266 @@
+jiku 2 language
+
+@ 0 21 0 1c88bce5fcad4a4e07fe6defab6270bc
++     - `coaxial.core`: 플랫폼 중립적인 API 전체. `Socket`(그 `Backend`, `Option`, `Event`,
++       `Service`, `Error`), `Bind`, 타입클래스 `Bindable`, `Connectable`, `Routable`,
++       `Serviceable`, `Duplexable`, `Subscribable`, `Duplex`, `Uds`, `Multicast`, `Packet`,
++       `UdpResponse`, `Control`, `Transmitter`, `Transmissible`, `Ingressive`, 대여 함수
++       `listen`, `listenOn`, `subscribe`, `transmit`, `react`, `exchange`, `duplex`,
++       `connectableSessional` given, 그리고 `socketOptions` 패키지. 백엔드가 있는 곳이면
++       어디서든 컴파일됩니다.
++     - `coaxial.jvm`: `java.net`과 `java.nio.channels` 위의 `socketBackends.javaBaseSockets`
++       (TCP, UDP, 멀티캐스트, 유닉스 도메인 소켓), TLS 계층(`Tls`, `TlsAcceptance`, `Trust`,
++       클라이언트용 `SecureEndpoint`와 서버용 `SecurePort`, ALPN과 상호 인증 포함), 원시
++       스트림 `Connection`과 그 `listenConnections` 대여 함수, 그리고 `streamsDuplex`.
++     - `coaxial.native`(Scala Native): `socketBackends.scalaNativeSockets`(TCP, UDP,
++       멀티캐스트; 유닉스 도메인 소켓은 `Unsupported`를 발생시킴), 그리고 C API를 통한
++       OpenSSL 위의 `Tls`와 `SecureEndpoint`. 검증은 하지만 ALPN은 없는 TLS 클라이언트이며,
++       서버 측 TLS와 `TlsAcceptance`/`Trust`는 없습니다.
++     - `coaxial.wasi`(Wasm 컴포넌트): `wasi:sockets` 위의 `socketBackends.wasiSockets`.
++       IPv4 리터럴로 향하는 TCP만 있고 UDP, 멀티캐스트, 유닉스 도메인, TLS는 없습니다.
++       그리고 `wasiApis.wasiSocketsApi` WIT 인터페이스와 `WasiSocketsApi` 타입.
++     - `coaxial.dns`: `Endpoint[Udp.Port]`에 대한 `ask`. 백엔드의 일회성 데이터그램 교환을
++       통해 네임서버에 DNS 메시지 하나를 보내고 그 응답을 받습니다.
+
+% 0 1 0 0ef0240ab34bf6181b42005fbe4aa220
+
+@ 0 81 0 0026cee60d2e94f80e45ba74dd55ff4a
++     entry #ServerSocket   바인딩되어 수신 대기 중인 스트림 소켓(TCP 또는 유닉스 도메인)의 핸들
++     entry #DatagramSocket   바인딩된 데이터그램 소켓의 핸들
++     entry #MulticastSocket   각 인터페이스에서 멀티캐스트 그룹에 가입한 소켓의 핸들
++     entry #Exchange   요청/응답 클라이언트 연결의 핸들
++     entry #Courier   파이어 앤드 포겟 데이터그램 목적지의 핸들
++     entry #listenTcp   주어진 옵션으로 한 인터페이스 또는 전체에 TCP 포트를 바인딩함
++         `listenTcp(port, interface, options)`는 플랫폼의 실패로부터 분류한 `Bind.Error`
++         (`PortInUse`, `PermissionDenied`, `AddressUnavailable`)를 발생시키며, `#accept`가
++         받는 `#ServerSocket`을 반환합니다. JVM과 Native 백엔드는
++         `java.net.ServerSocket`(`Timeout` 옵션을 따름)을 바인딩하고, WASI는 IPv4 와일드카드
++         주소에 `wasi:sockets` TCP 소켓을 바인딩합니다.
++     entry #listenDomain   주어진 옵션으로 어떤 경로에 유닉스 도메인 소켓을 바인딩함
++         유닉스 도메인 소켓이 없는 Scala Native와 WASI에서는 `Bind.Error(Unsupported)`를
++         발생시킵니다. JVM에서는 소켓 파일이 `Uds`의 경로에 만들어지며, 그 파일이 이미
++         존재하면 안 됩니다.
++     entry #accept   다음으로 들어오는 연결을 기다리며 블로킹함, `Duplex`로
++         핸들러는 듀플렉스의 `source`에서 요청을 읽고, 수락 루프는 `send`로 응답을 씁니다.
++         수락이 실패하면 `Socket.Error(Accept)`를 발생시키며, 서버가 멈출 때 중단된 수락이
++         보고하는 것이 이것입니다.
++     entry #shutdown   수신 대기 중인 스트림 소켓을 닫아, 대기 중인 `#accept`의 블로킹을 풂
++     entry #listenUdp   데이터그램을 받기 위해 주어진 옵션으로 UDP 포트를 바인딩함
++         옵션은 바인딩 전에 적용되므로 `ReuseAddress`와 `ReusePort`가 효력을 갖습니다.
++         인터페이스가 주어지면 소켓의 송신 멀티캐스트 인터페이스가 됩니다. `DatagramSize`
++         옵션은 각 데이터그램을 받아들일 버퍼를 정합니다(설정하지 않으면 1472바이트). 모든
++         데이터그램 연산이 오류를 발생시키는 WASI에서는 unit 핸들을 반환합니다.
++     entry #receive   바인딩된 UDP 소켓의 다음 데이터그램을 기다리며 블로킹함, `Packet`으로
++         `Timeout` 옵션이 만료되면 `Socket.Error(Timeout)`을, 그 밖의 실패에는 `Accept`를
++         발생시킵니다. `DatagramSize`보다 긴 데이터그램은 그 크기로 잘립니다.
++     entry #reply   받은 패킷의 송신자와 포트로 데이터그램을 돌려보냄
++         전송이 실패하면 `Socket.Error(Transmit)`을 발생시킵니다.
++     entry #unbind   바인딩된 UDP 소켓을 닫아, 대기 중인 `#receive`의 블로킹을 풂
++     entry #exchangeUdp   임시 포트에서 데이터그램 하나를 보내고 응답 하나를 기다리며 블로킹함
++         `exchangeUdp(endpoint, interface, options, data)`는 DNS, NTP, STUN 질의의 형태입니다.
++         새 소켓, 나가는 데이터그램 하나, 들어오는 `Packet` 하나, 그리고 소켓 닫기입니다.
++         `options`의 `Socket.Option.Timeout`이 대기 시간을 제한하며, 초과하면
++         `Socket.Error(Timeout)`으로 드러납니다. 응답은 송신자를 지니므로 호출자는 응답이
++         올바른 곳에서 왔는지 확인할 수 있습니다. `coaxial.dns`의 `ask`가 이 위에 만들어집니다.
++         UDP가 없는 WASI에서는 `Transmit`을 발생시킵니다.
++     entry #joinMulticast   주소와 포트를 재사용해 그룹의 포트를 바인딩하고, 각 인터페이스에서 그룹에 가입함
++         `joinMulticast(multicast, interfaces, options)`는 `SO_REUSEADDR`과 `SO_REUSEPORT`로
++         포트를 바인딩하고(옵션이 아니라 설계입니다. 한 호스트의 여러 구독자가 포트를
++         공유합니다), 그룹의 주소 계열에 속하는 주소를 가진 각 인터페이스에서 그룹에
++         가입하며(운영 체제가 거부하는 인터페이스는 빠집니다), `#leaveMulticast`까지 멤버십을
++         유지합니다. 와일드카드 가입은 인터페이스 하나를 임의로 고르고 macOS에서는 신뢰할 수
++         없게 고르므로 피합니다.
++     entry #receiveMulticast   그룹이 전달하는 다음 데이터그램을 기다리며 블로킹함, `Packet`으로
++     entry #sendGroup   그룹 자체에 데이터그램을 보냄
++         JVM에서는 가입한 각 인터페이스를 통해 한 번씩(IPv6 링크 로컬 그룹은 인터페이스를
++         스코프로 필요로 함), Scala Native에서는 커널의 기본 멀티캐스트 경로로 한 번 보냅니다.
++         실패하면 `Socket.Error(Transmit)`을 발생시킵니다.
++     entry #sendTo   그룹의 소켓에서 하나의 유니캐스트 목적지와 포트로 데이터그램을 보냄
++         응답을 요청한 송신자에게 보내는 응답입니다. 실패하면 `Socket.Error(Transmit)`을
++         발생시킵니다.
++     entry #leaveMulticast   그룹의 소켓을 닫아 멤버십을 버리고, 대기 중인 수신의 블로킹을 풂
++     entry #dialTcp   요청/응답 교환 한 번을 위해 원격 TCP 엔드포인트에 연결함
++         해석할 수 없는 호스트이면 `Dns`, 또는 `Refused`, `Timeout`, `Connect`와 함께
++         `Socket.Error`를 발생시킵니다. WASI에서는 호스트가 IPv4 리터럴이어야 하며(리졸버가
++         없음), 그렇지 않으면 `Dns`입니다.
++     entry #dialTcpPort   요청/응답 교환 한 번을 위해 로컬 호스트의 TCP 포트에 연결함
++     entry #dialDomain   요청/응답 교환 한 번을 위해 유닉스 도메인 소켓에 연결함
++         Scala Native와 WASI에서는 `Socket.Error(Unsupported)`를 발생시킵니다.
++     entry #request   요청을 스트리밍해 내보내고 출력 쪽을 반쯤 닫음
++         요청 스트림을 `consume` 매개변수로 받습니다. 스트림은 여기서 소진되고 닫히며, 이후에
++         사용할 수 없습니다.
++     entry #response   응답, 상대방이 반쯤 닫을 때 끝나는 새로운 일회용 풀 스트림으로
++         `response(exchange)`에는 `Buffering`(다시 채우는 윈도)과, 읽기가 도중에 실패하면
++         그때까지 읽은 바이트 수와 함께 발생하는 `Tactic[Truncation.Error]`가 필요합니다.
++         스트림이 전술을 포착하므로, 만들어진 곳에서 읽습니다.
++     entry #hangUp   요청/응답 연결을 닫음
++     entry #duplexTcp   원격 TCP 엔드포인트에 지속적인 `Duplex`로 연결함
++         채널이 블로킹이므로 읽기 루프는 바쁜 폴링 대신 `read`에서 파킹하며, 옵션(그리고
++         인터페이스가 주어지면 로컬 바인딩)은 연결 전에 적용됩니다. `#dialTcp`처럼
++         `Socket.Error`를 발생시킵니다.
++     entry #duplexDomain   유닉스 도메인 소켓에 지속적인 `Duplex`로 연결함
++         Scala Native와 WASI에서는 `Socket.Error(Unsupported)`를 발생시킵니다.
++     entry #routeUdp   임시 포트에서 원격 UDP 엔드포인트로 가는 쿠리어
++         쿠리어를 만들 때 엔드포인트의 호스트를 해석합니다. 인터페이스가 주어지면 소켓의
++         송신 멀티캐스트 인터페이스가 됩니다.
++     entry #routeUdpPort   로컬 호스트의 UDP 포트로 가는 쿠리어
++     entry #dispatch   스트림 전체를 하나의 데이터그램으로 쿠리어의 목적지에 보냄
++         스트림은 데이터그램 하나로 메모이즈되므로 하나에 들어가야 합니다.
++   entry .Event   소켓이 로그로 남기는 것: 수신 대기, 연결, 닫힘, 각각 `Log.Network` 태그가 붙음
+
+@ 0 16 0 04a2b34e207deef8199e6b0abdeee8b7
++         모든 `Event`는 `Log.Network`를 확장하므로, 로깅 설정이 태그로 이를 선택하거나 끌 수
++         있습니다. `listen`과 `subscribe`는 서버가 시작할 때 `info` 수준으로 `Listening`을,
++         멈출 때 `fine` 수준으로 `Closed`를 기록합니다. `transmit`, `react`, `exchange`는
++         `fine` 수준으로 `Connected`를 기록하고, `duplex`는 `info` 수준으로 `Connected`를,
++         `fine` 수준으로 `Closed`를 기록합니다. 모든 대여 함수는 `Socket.Event is Loggable`을
++         받으며, `logging.silentLogging`은 이를 버립니다. 각 이벤트는 엔드포인트의 렌더링을
++         `Text`로 지닙니다.
++     entry .communicable   각 이벤트를 메시지로 렌더링함
++         `Listening`은 _listening on `endpoint`_로, `Connected`는 _connected to `endpoint`_로,
++         `Closed`는 _closed the connection to `endpoint`_로 렌더링됩니다.
++     entry .Listening   서버가 소켓에서 수신 대기를 시작함
++       entry #endpoint   소켓, 표시된 형태로
++     entry .Connected   클라이언트가 엔드포인트에 연결함
++       entry #endpoint   엔드포인트, 표시된 형태로
++     entry .Closed   연결 또는 서버가 닫힘
++       entry #endpoint   엔드포인트, 표시된 형태로
++   entry .Option   소켓 옵션, 유효한 전송 방식으로 타입이 붙고 연결마다 스코프에서 수집됨
+
+@ 0 6 0 15c9197dd88643651bcf9fb2e5e95fbe
++         소켓 옵션은 새로 만든 소켓에 바인딩이나 연결 전에 적용됩니다. 각 구체적인 옵션은
++         자신이 적용되는 전송 방식의 표지 트레이트(`.Tcp`, `.Udp`, `.Domain`(유닉스 도메인))를
++         확장하며, 바인딩이나 연결 위치는 스코프의 given에서
++         `Every[Socket.Option.Tcp]`(또는 `.Udp`, `.Domain`)를 수집합니다. 그래서 그 전송
++         방식에 유효한 옵션만 모이며, `NoDelay` 같은 TCP 전용 옵션은 UDP 소켓에 닿을 수
++         없습니다.
+
+@ 0 4 0 1584264cf4364ca51399796a51855113
++         백엔드는 각 옵션을 자기 플랫폼의 방식으로 적용하며, 특정 소켓이 지원하지 않는 옵션은
++         조용히 건너뜁니다(서버 소켓에는 `TCP_NODELAY`가 없고, Scala Native에는 이식 가능한
++         `ReusePort`가 없습니다). `DatagramSize`는 소켓에 설정되지 않고 백엔드의 수신이
++         소비합니다.
+
+@ 0 10 0 0af13d72b8fa3ee403f69a38346b30a7
++     entry .Tcp   TCP 소켓에 유효한 옵션의 표지; `Every[Socket.Option.Tcp]`가 이를 수집함
++     entry .Udp   UDP(및 멀티캐스트) 소켓에 유효한 옵션의 표지
++     entry .Domain   유닉스 도메인 소켓에 유효한 옵션의 표지
++     entry .ReuseAddress   `SO_REUSEADDR`: 아직 `TIME_WAIT`인 포트를 다시 바인딩함; TCP, UDP, 도메인
++         `TIME_WAIT`를 기다리지 않고 재시작해야 하는 서버, 그리고 포트를 공유하는 여러 UDP
++         소켓을 위한 것입니다. 그 given은 `socketOptions.reuseAddressSocketOption`입니다.
++     entry .ReusePort   `SO_REUSEPORT`: 여러 소켓을 한 포트에 바인딩함; TCP와 UDP, OS에 따라 다름
++         플랫폼에 없으면(그리고 Scala Native에서는 항상) 건너뜁니다. 그 given은
++         `socketOptions.reusePortSocketOption`입니다.
++     entry .ReceiveBuffer   `SO_RCVBUF`: 바이트 단위 수신 버퍼 크기; TCP, UDP, 도메인
+
+@ 0 3 0 0a1da52eeb556f4e19ca9640ec3091f3
++           `socketOptions.receiveBuffer(bytes)`로 만듭니다.
++       entry #bytes   버퍼 크기
++     entry .SendBuffer   `SO_SNDBUF`: 바이트 단위 송신 버퍼 크기; TCP, UDP, 도메인
+
+@ 0 3 0 0de0e22bc25ca4b50981ea4b7a077a83
++           `socketOptions.sendBuffer(bytes)`로 만듭니다.
++       entry #bytes   버퍼 크기
++     entry .Timeout   `SO_TIMEOUT`: 블로킹 읽기나 수신이 기다리는 시간, 밀리초 단위; 모든 전송 방식
+
+@ 0 9 0 0f17e4e2a408c88900cff9e340b1fc0c
++           데이터그램 소켓의 수신이 만료되면 `Socket.Error(Timeout)`을 발생시킵니다.
++           `coaxial.dns`의 `ask`는 스코프에 없으면 5초짜리를 추가합니다. 선택 가능한 채널에는
++           의미가 없으며, 거기서는 건너뜁니다. `socketOptions.timeout(ms)`로 만듭니다.
++       entry #milliseconds   대기 시간
++     entry .NoDelay   `TCP_NODELAY`: 네이글 알고리즘을 기다리지 않고 작은 쓰기를 즉시 보냄; TCP
++         그 given은 `socketOptions.noDelaySocketOption`입니다.
++     entry .KeepAlive   `SO_KEEPALIVE`: 유휴 연결을 탐지해 죽은 상대방을 알아챔; TCP
++         그 given은 `socketOptions.keepAliveSocketOption`입니다.
++     entry .Linger   `SO_LINGER`: 보내지 않은 데이터를 비우기 위해 `close`가 블로킹하는 시간(초), 끄려면 `Unset`; TCP와 도메인
+
+@ 0 3 0 1e688e0ee263b9dc163802652527e06a
++           `socketOptions.linger(seconds)`로 만듭니다.
++       entry #seconds   링거 간격, 기본 동작이면 `Unset`
++     entry .TrafficClass   `IP_TOS`: 나가는 패킷의 트래픽 클래스 또는 DSCP 값; TCP와 UDP
+
+@ 0 9 0 14c7fb52785ede851e0714a42784e30b
++           `socketOptions.trafficClass(value)`로 만듭니다.
++       entry #value   서비스 유형 바이트
++     entry .Broadcast   `SO_BROADCAST`: 브로드캐스트 주소로 보내기를 허용함; UDP
++         그 given은 `socketOptions.broadcastSocketOption`입니다.
++     entry .MulticastLoop   `IP_MULTICAST_LOOP`: 프로그램 자신의 멀티캐스트 전송을 자신에게 다시 전달함; UDP
++         Linux에서는 루프백이 멀티캐스트를 나를 수 없으므로, 자신의 공지를 보고 싶은 구독자는
++         대신 이를 설정합니다. Scala Native에서는 적용되지 않습니다(커널 기본값이 켜짐).
++         그 given은 `socketOptions.multicastLoopSocketOption`입니다.
++     entry .MulticastHops   `IP_MULTICAST_TTL`: 멀티캐스트 데이터그램이 건널 수 있는 라우터 수; UDP
+
+@ 0 4 0 05dbc190e888ca6e08bb84667637dc52
++           Scala Native에서는 적용되지 않습니다(커널 기본값은 한 홉).
++           `socketOptions.multicastHops(count)`로 만듭니다.
++       entry #count   홉 제한
++     entry .DatagramSize   데이터그램을 받아들일 버퍼, 따라서 온전히 도착하는 가장 큰 데이터그램; UDP
+
+@ 0 5 0 019b5ef6df04d7440adbd2abb203a324
++           설정하지 않으면 1472바이트(이더넷 프레임 하나)이며, mDNS는 9000을 허용합니다.
++           소켓에 설정되지 않고 백엔드의 수신이 소비합니다.
++           `socketOptions.datagramSize(bytes)`로 만듭니다.
++       entry #bytes   버퍼 크기
++   entry .Service   `listen`이 대여하는 실행 중인 서버의 핸들; `stop()`으로 끝냄
+
+@ 0 4 0 0bf039ff06edd6ab1a0d4cc1f620b626
++         실행 중인 소켓 서버는 배타적 케이퍼빌리티입니다. 멈출 때까지 수락 루프와 감독되는
++         연결 작업들을 소유하며, 캡처 검사가 이를 `listen`이 대여해 준 블록 안에 가두므로,
++         수락 루프는 그것을 시작한 코드를 결코 벗어날 수 없습니다.
++         `Multicast.Subscription`은 여기에 그룹으로의 전송을 더해 확장합니다.
+
+@ 0 3 0 0b1e066fbbd2dfdc0ca16a1d4ec6de56
++       그룹의 포트는 주소와 포트를 재사용해 바인딩되므로, 한 호스트의 여러 프로그램이 나란히
++       구독할 수 있습니다. JVM과 Scala Native 백엔드가 지원하며(Native의 차이는
++       `subscribe`에 적혀 있음), WASI에는 멀티캐스트가 없습니다.
+
+@ 0 6 0 1133a1d7d585a79d06be80829ecdc907
++   entry .showable   그룹을 `address:port`로 렌더링함, IPv6 주소는 대괄호 안에
++   entry .Reply   데이터그램에 대한 핸들러의 판정: 그룹으로, 송신자에게, 또는 아무것도 보내지 않음
++       `Group(data)`는 멀티캐스트의 관례대로 그룹 전체에 응답하므로 모든 멤버가 답을 알게
++       됩니다. `Unicast(data)`는 유니캐스트로 응답을 요청한 송신자에게만 응답합니다.
++       `Ignore`는 아무것도 보내지 않습니다.
++   entry .Subscription   가입한 그룹에 대한 대여 핸들: `Socket.Service`의 `stop`에 더해, 요청 없는 전송
+
+@ 0 16 0 16e15c85ccf14a4e00013adc48012292
++         `subscribe`가 블록에 컨텍스트 값으로 대여하는 것이자, 핸들러가 요청/응답 형태 밖에서
++         보낼 때 쓸 수 있는 것입니다. 가입할 때의 공지, 떠날 때의 작별 인사, 받은 것이 아니라
++         관찰한 것에 대한 응답이 그 예입니다.
++     entry #send   `send(data)`는 그룹 전체에, `send(data, destination, port)`는 한 멤버에게
++         둘 다 실패하면 `Socket.Error(Transmit)`을 발생시킵니다.
++   entry .subscribable   모든 `Multicast`(또는 리터럴 포트로 세분화된 타입)는 스코프의 `Socket.Backend`와 `Every[Socket.Option.Udp]` 위에서 `is Subscribable`
++       `.interfaces`가 고른 인터페이스에서 `Socket.Backend#joinMulticast`를 통해 가입합니다.
++   entry .bindable   `Subscribable`에서 파생된 `Multicast is Bindable`: 그룹에 대한 `listen`
++       응답만 하는 멤버를 위한 것입니다. 핸들러는 `Packet => Multicast.Reply`이고, `listen`의
++       대여물은 전송 기능이 없는 `Socket.Service`입니다. 전송 기능이 있는 대여 함수는
++       `subscribe`입니다.
++   entry .interfaces   구독이 가입하는 인터페이스: MAC 주소를 가진 것 하나, 또는 적합한 것 전부
++       `Unset`이면 켜져 있고 멀티캐스트가 가능한, 루프백이 아닌 모든 인터페이스입니다(Linux에서
++       루프백은 멀티캐스트를 나를 수 없으며, 프로그램 자신의 데이터그램은 대신
++       `Socket.Option.MulticastLoop`를 통해 돌아옵니다). `MacAddress`이면 그 주소를 가진
++       인터페이스입니다.
++   entry #group   그룹의 IPv4 또는 IPv6 주소
++   entry #port   그룹의 UDP 포트
+
+@ 0 1 0 06f4eda5c7e34415116c47481d34fe08
++ entry .ask   UDP를 통해 네임서버로 보내는 DNS 질의: 메시지 하나를 보내고 그 응답을 받음; `coaxial.dns`에 있음
+
+@ 0 7 0 12cfed7dad2c246c12e8ee4b45b48d12
++       두 가지 오버로드가 있으며, 둘 다 네임서버를 가리키는 `Endpoint[Udp.Port]`에 대한
++       확장입니다. `endpoint.ask(message: Dns.Message)`는 메시지를 임시 포트에서 데이터그램
++       하나로 보내고(`Socket.Backend#exchangeUdp`) 응답을 반환합니다. 응답은 질의의 ID와 첫
++       질문을 지녀야 하며, 그렇지 않으면 다른 교환의 응답이므로 `Dns.Error(Mismatch(id))`가
++       발생합니다. `endpoint.ask(name, rtype = Dns.Type.A)`는 흔한 질문, 즉 재귀를 요청하고
++       새로운 무작위 ID로 `name`에 대한 `rtype` 레코드를 묻고, 응답하는 `Dns.Record`들을
++       반환합니다.
+
+% 0 2 0 013a0522f0d72098022ec4d4325fd9b4
+
+@ 0 7 0 073ae4f5e3bde11507ecf4c53d268991
++       대기 시간은 스코프의 `Socket.Option.Timeout` 또는 5초로 제한됩니다. 잃어버린
++       데이터그램은 `Dns.Error(Timeout)`이며, 다시 물을지는 호출자가 결정합니다. 재전송은
++       없습니다. 그 밖의 소켓 실패는 `Socket.Error`로 그대로 전달됩니다. 이 메서드에는
++       `Socket.Backend`와 스코프의 `Every[Socket.Option.Udp]`가 필요하며, `Dns.Error`와
++       `Socket.Error`를 발생시킵니다. 메시지와 레코드 타입은 urticose의 `Dns`입니다.
++       `lookup`, `resolve`, `query`가 아니라 `ask`인 이유는, `soundness`가 이 이름들을
++       anamnesis, syndesis, telekinesis를 위해 예약해 두었기 때문입니다.

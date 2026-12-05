@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 17 0 01c7adc62d9671f10d0fdf61264279bc
++ column  코드
++ column  사유
++ column  의미
++ column  메시지
++ column  해결 방법
++ row  `↯/s.136.1.1`  `DuplicateEntry`  추가하려는 항목의 경로가 아카이브에 이미 있는 항목과 같음.  `↯/s.136.1.1 the ZIP operation failed because the path /hamlet/act1.txt is a duplicate entry`  다른 경로를 고르거나, 기존 항목을 먼저 제거함.
++ row  `↯/s.136.1.2`  `NotFound`  작업이 아카이브에 없는 항목 경로를 참조함.  `↯/s.136.1.2 the ZIP operation failed because path /hamlet/act1.txt was not found in the ZIP file`  읽기 전에 항목 목록을 확인하고, 경로에 오타가 없는지 살핌.
++ row  `↯/s.136.1.3`  `InvalidName`  항목 이름이 ZIP 항목으로 올바르지 않음. 예를 들어 형식이 허용하지 않는 문자가 들어 있음.  `↯/s.136.1.3 the ZIP operation failed because the name hamlet\act1 is not valid for a ZIP entry`  이름을 올바른 항목 경로로 정리함.
++ row  `↯/s.136.1.4`  `UnsupportedMethod`  항목이 *stored*나 *deflate*가 아닌 방식으로 압축됨.  `↯/s.136.1.4 the compression method 12 is not supported`  아카이브를 deflate로 다시 압축하거나, 항목을 압축하지 않고 저장함.
++ row  `↯/s.136.1.5`  `MissingEocd`  중앙 디렉터리 끝 레코드를 찾지 못해 아카이브의 인덱스 위치를 알 수 없음.  `↯/s.136.1.5 no end-of-central-directory record could be found`  파일이 ZIP 아카이브가 아니거나 끝부분이 빠져 있음. 다운로드가 완전히 끝났는지 확인함.
++ row  `↯/s.136.1.6`  `TruncatedArchive`  아카이브가 선언한 구조가 완결되기 전에 끝남.  `↯/s.136.1.6 the ZIP archive ended unexpectedly`  파일이 불완전함. 다시 받음.
++ row  `↯/s.136.1.7`  `BadSignature`  레코드가 형식이 그 자리에 요구하는 4바이트 시그니처로 시작하지 않음.  `↯/s.136.1.7 an expected record signature (67324752) was absent`  아카이브가 손상되었거나, 손상된 인덱스로 오프셋을 계산함. 인덱스로 안 될 때도 스캔으로 항목을 복구하면 될 수 있음.
++ row  `↯/s.136.1.8`  `Zip64Error`  원래 형식에 담기에는 너무 큰 크기와 오프셋을 담는 ZIP64 확장을 해석할 수 없음.  `↯/s.136.1.8 the ZIP64 metadata could not be interpreted`  아카이브가 이 리더가 지원하지 않는 방식으로 ZIP64를 쓰거나, 메타데이터가 손상됨.
++ row  `↯/s.136.1.9`  `WriteUnsupported`  아카이브를 `Write` 접근 권한으로 열었으나, `Zip`으로 열 때는 이를 제공하지 않음.  `↯/s.136.1.9 ZIP archives cannot yet be opened for writing`  기존 아카이브를 수정하려고 여는 대신, 항목들로 새 `Zipfile`을 만들어 씀(`path.write(Zipfile(entries))`).
++ row  `↯/s.136.1.10`  `AlreadyExists`  아카이브를 만들려는 경로에 이미 무언가가 있음.  `↯/s.136.1.10 an archive already exists at this path`  다른 경로를 고르거나, 의도적으로 덮어쓰려면 `CreateFlag.Replace`를 넘김.
++ row  `↯/s.136.1.11`  `CannotWrite`  하위 파일 시스템이 보고한 이유로 아카이브를 쓸 수 없음.  `↯/s.136.1.11 the archive could not be written: permission denied`  세부 정보에 운영 체제의 설명이 담겨 있으므로, 그에 따라 조치함.
++ row  `↯/s.136.1.12`  `CorruptEntry`  항목의 압축된 데이터를 압축 해제할 수 없음.  `↯/s.136.1.12 the compressed data of hamlet/act1.txt could not be read`  아카이브가 손상됨. 다시 받음.

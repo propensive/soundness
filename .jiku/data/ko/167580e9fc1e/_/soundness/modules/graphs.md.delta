@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 7 0 0f69aa704889b83009468d9357fd3e7e
++ - [트리](trees.md)는 트리와 그래프를 텍스트로 그립니다.
++ - [컬렉션](collections.md)은 그래프가 공유하는 어휘와 `dysasymptotics`의 비용 인정을 설명합니다.
++ - [동시성](concurrency.md)은 의존 그래프가 순서를 정하는 작업을 실행합니다.
++ - [불가능한 상태](../../philosophy/impossible-states.md)는 `Dag`가 순환을 가질 수 없는 이유를
++   설명합니다.
++ - [차트](charts.md)는 그래프를 고리 모양으로 그리고, [컴파일러](compiler.md)는 툴체인을 그래프로 빌드합니다.

@@ -1,0 +1,61 @@
+jiku 2 language
+
+@ 0 58 0 00328958a118cc0119fcf574450d9e15
++   entry #Meter   `<meter>`: 알려진 범위 안의 스칼라 측정값, 구문 콘텐츠를 담음
++       `value`, `min`, `max`, `low`, `high`, `optimum`을 받으며, 각각 `Decimal`입니다.
++   entry #Nav   `<nav>`: 내비게이션 링크, 흐름 콘텐츠를 담음
++   entry #Noscript   `<noscript>`: 스크립팅이 꺼졌을 때의 대체 콘텐츠; 투명하며, `<link>`, `<style>`, `<meta>` 자식을 추가로 담음
++       `<body>` 안에서는 부모가 받는 것을 받습니다. 명세는 `<head>` 안에서 `<link>`,
++       `<style>`, `<meta>`만 허용하는데, 그곳은 어차피 그 밖의 것을 허용하지 않으므로, 이
++       세 요소는 이 요소가 어디에 있든 허용됩니다.
++   entry #Object   `<object>`: 외부 리소스; 투명하며, `data`, `type`, `name`, `form`, `width`, `height`를 받음
++       서식 요소에 대한 경계 태그입니다.
++   entry #Ol   `<ol>`: 순서 있는 목록, `<li>` 요소들을 담음; 그 사이에는 공백만 허용
++       `reversed`, `start`, `type`을 받습니다.
++   entry #Optgroup   `<optgroup>`: `<legend>`를 가진 `<option>`들의 그룹; 자동으로 닫히고, 사이에는 공백만 허용
++       `disabled`와 `label`을 받습니다.
++   entry #Option   `<option>`: `<select>`나 `<datalist>` 안의 선택지, 텍스트를 담음; 자동으로 닫힘
++       `disabled`, `label`, `selected`, `value`를 받습니다. `import htmlDoms.whatwg.*` 안에서
++       `scala.Option`을 가리며, 이것이 `Optional`을 선호할 또 하나의 이유입니다.
++   entry #Output   `<output>`: 계산 결과, 구문 콘텐츠를 담음; `for`가 그 입력들을 지정함
++   entry #P   `<p>`: 문단, 구문 콘텐츠를 담음; 자동으로 닫힘
++       자동으로 닫히기 때문에 `<p>one<p>two`가 두 문단으로 파싱됩니다. `<div>`는 구문 콘텐츠가
++       아니므로 `P(Div(…))`는 컴파일되지 않습니다.
++   entry #Picture   `<picture>`: 대체 `<source>`들을 가진 이미지, `<source>`와 `<img>`를 담음; 사이에는 공백만 허용
++   entry #Pre   `<pre>`: 서식이 미리 지정된 텍스트, 구문 콘텐츠를 담음
++       다른 곳에서는 들여쓰기 서식이 공백을 다시 흘려 배치할 수 있지만, 이 요소 안의 공백은
++       직렬화기가 보존합니다.
++   entry #Progress   `<progress>`: 작업 완료 정도, 구문 콘텐츠를 담음; `value`와 `max`
++   entry #Q   `<q>`: 인라인 인용, 구문 콘텐츠를 담음; `cite`가 출처를 제공함
++   entry #Rp   `<rp>`: 루비 주석을 위한 대체 괄호, 텍스트를 담음; 자동으로 닫힘
++   entry #Rt   `<rt>`: 루비 주석, 구문 콘텐츠를 담음; 자동으로 닫힘
++   entry #Ruby   `<ruby>`: 루비 주석이 달린 텍스트, `<rt>`와 `<rp>`를 동반한 구문 콘텐츠를 담음
++   entry #S   `<s>`: 더 이상 정확하지 않은 텍스트, 구문 콘텐츠를 담음
++   entry #Samp   `<samp>`: 샘플 출력, 구문 콘텐츠를 담음
++   entry #Script   `<script>`: 스크립트, 원시 텍스트를 담음
++       `Html.Mode.Raw`입니다. 콘텐츠는 엔티티를 디코딩하거나 태그를 인식하지 않고 첫
++       `</script>`까지 읽히며, 그대로 쓰입니다. `src`, `type`, `async`, `defer`, `nomodule`,
++       `crossorigin`, `integrity`, `referrerpolicy`, `blocking`,
++       `fetchpriority`를 받습니다.
++   entry #Search   `<search>`: 검색 폼이나 컨트롤 그룹, 흐름 콘텐츠를 담음
++   entry #Section   `<section>`: 범용 구획, 흐름 콘텐츠를 담음
++   entry #Select   `<select>`: 드롭다운 컨트롤, `<option>`, `<optgroup>`, `<hr>`, `<button>`, `<noscript>`를 담음
++       자식 사이에는 공백만 허용됩니다. `name`, `multiple`, `size`, `disabled`,
++       `required`, `form`, `autocomplete`를 받습니다.
++   entry #Selectedcontent   `<selectedcontent>`: 사용자 정의 가능한 `<select>`에서 선택된 옵션의 콘텐츠를 반영한 것; 빈 태그
++   entry #Slot   `<slot>`: 섀도 트리 삽입 지점; 투명하며, `name`을 받음
++   entry #Small   `<small>`: 부연 설명과 작은 글씨, 구문 콘텐츠를 담음
++   entry #Source   `<source>`: 미디어나 이미지 소스; 빈 태그
++       `src`, `type`, `srcset`, `sizes`, `media`, `width`, `height`를 받습니다.
++   entry #Span   `<span>`: 범용 구문 컨테이너
++   entry #Strong   `<strong>`: 강한 중요성, 구문 콘텐츠를 담음
++   entry #Style   `<style>`: 내장 CSS, 원시 텍스트를 담음
++       `Html.Mode.Raw`입니다. `Style(".a { color: red }")`는 엔티티 인코딩 없이 텍스트를 그대로
++       쓰며, 파서도 아무것도 디코딩하지 않습니다. `media`와 `blocking`을 받습니다.
++   entry #Sub   `<sub>`: 아래 첨자, 구문 콘텐츠를 담음
++   entry #Summary   `<summary>`: `<details>`의 캡션, 구문 콘텐츠나 제목 하나를 담음
++   entry #Sup   `<sup>`: 위 첨자, 구문 콘텐츠를 담음
++   entry #Svg   `<svg>`: SVG 콘텐츠, HTML에 대해 외부 콘텐츠
++       외부 태그입니다. 그 자식은 `Html.Element.foreign` 노드이며, 파서는 그 안의 어떤 태그에
++       대해서든 속성의 대소문자를 유지하고 `<![CDATA[…]]>`를 받아들이며 이 노드를 만듭니다.
++       `width`와 `height`를 받습니다.

@@ -1,0 +1,50 @@
+jiku 2 language
+
+@ 0 15 0 1ba3a3c303e2ab3315a250585c78b551
++     - *오버로드된* 확장을 `export`하면 오버로드 하나만 전달되므로, `thru`, `till`,
++       `tabulate`, 그리고 구간의 `each`는 모든 오버로드를 한 컴파일 단위에 담아 여기서
++       선언합니다.
++     - 타입클래스 증거가 의존적인 선행 `using` 절인 확장, 즉 역인덱싱 그룹인 `apply`, `at`,
++       `defines`, `confine`, `pick`, `unsafeAttested`와 `define`, `omit`, `keep`, `skip`은
++       소환이 실패하면 후보를 버리도록 그 절이 필요한데, 포워더는 그 절을 지닐 수
++       없습니다.
++     - 포워더는 캡처 애너테이션이 붙은 세분화를 잃으므로, zephyrine의 `via`와
++       `accepting`, contingency의 `throwUnsafely`, scintillate의 `httpServers` given 네
++       개는 캡처 집합과 함께 직접 써 둡니다.
++     - 객체의 `export`는 `def`, 즉 불투명 타입이 투명하게 보이는 불안정한 접두사이므로,
++       컬렉션 컴패니언은 매개변수화된 타입 별칭(`List`, `Sequence`, `Set`, `Map`,
++       `Chain`) 옆에 안정적인 `val`로 전달합니다.
++     - case 클래스의 `export`는 항인 생성자 프록시를 함께 가져오므로, `assign`과
++       `attribute`는 타입 별칭만으로 두고 항 이름은 anamnesis와 galilei에 남겨 둡니다.
+
+@ 0 6 0 112151c5e62bca941cd6b584847d72a8
++     **문서의 구성.** 각 패키지에는 그 이름을 딴 자신의 페이지가 있습니다. `soundness`를
++     통해 접근하는 이름은 그것을 정의하는 패키지의 페이지에 문서화되며, 각 라이브러리의
++     페이지는 어느 컴포넌트가 무엇을 기여하는지, 어떤 선택 패키지를 우산 패키지에
++     반영하는지, 어떤 given을 이름으로 임포트하는지 밝힙니다. 이 페이지에는 우산 패키지
++     자신의 선언마다, 그리고 given이 내보내지지 않고 여기서 선언되는 두 선택 패키지마다
++     항목이 있습니다.
+
+@ 0 8 0 1f46d8978c5083081fa25076f142e3c5
++ entry .List   불투명 연결 리스트 `proscenium.List`, 그 컴패니언은 안정적인 값으로
++     `type List[+element] = proscenium.List[element]`와 `val List = proscenium.List`:
++     proscenium의 페이지에 문서화된 Soundness 리스트를 우산 패키지가 부르는 이름입니다.
++     불투명 생성자의 맨 별칭은 꿰뚫어 보이지 않으므로(`::`, `CanEqual`, 확장 메서드가
++     이를 다른 `List`로 취급할 것입니다) 타입은 매개변수화된 별칭입니다. 그리고 `def`
++     접두사를 통해 선택한 컴패니언 멤버는 불투명 타입의 우변을 보고 표준 라이브러리의
++     API 전체를 드러내므로, 컴패니언은 `export`된 `def`가 아니라 `val`입니다. `Nil`,
++     `::`, `#::`도 그 옆에 전달됩니다.
+
+@ 0 5 0 1f7853b97b4a73571e829a0d323fda06
++ entry .Sequence   불투명 인덱스 시퀀스 `proscenium.Sequence`, 그 컴패니언은 안정적인 값으로
++     `type Sequence[+element] = proscenium.Sequence[element]`와 `val Sequence =
++     proscenium.Sequence`: proscenium의 페이지가 설명하듯 불투명 타입 뒤에 있는 불변
++     `Vector`입니다. `List`와 같은 이유로 매개변수화된 별칭과 안정적인 `val`로
++     전달됩니다.
+
+@ 0 5 0 0326b450bee7f9191b352ab4b0ac6322
++     와일드카드 임포트는 given을 제외하는데 이것은 `import soundness.*`를 쓰는 누구에게나
++     스코프에 있어야 하므로, `given`이 아니라 옛 방식의 `transparent inline implicit def`로
++     되어 있습니다. `@scala.annotation.internal.diagnostic` 애너테이션이 붙어 있으며,
++     Proscala 컴파일러가 이를 존중합니다. 그 한계와 트리의 형태는 frontier의 페이지가
++     설명합니다.

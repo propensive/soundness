@@ -1,0 +1,97 @@
+jiku 2 language
+
+@ 0 4 0 03803174d42aa8e80044ffdd61f0c1d3
++     셀 타입은 요소가 `Char`인 임의의 `Textual`입니다. 즉 `Text`, 또는 색과 스타일을 위한
++     escapade의 `Teletype`이며, 후자의 경우 셀의 너비는 이스케이프 코드의 길이가 아니라
++     보이는 너비입니다. 표는 `Printable`이므로, `Out.println(table)`은 터미널 자체의
++     너비로 표를 배치합니다.
+
+@ 0 12 0 0bc4ad6531ba57d71065344cda7f5809
++   entry .layout   너비에 들어가는 만큼의 열에 항목을 배치, 행마다 한 줄
++       `Columnation.layout(items, width, gap, uniform, downward, align)`은 모든 열의 내용이
++       이웃 열 사이에 `gap`칸(기본값 2칸)을 두고 서로 나란히 들어가는 가장 큰 열 개수를
++       선택합니다. 같은 너비의 열(각각 가장 넓은 항목만큼 넓음)이 우선되지만, 어떤 열에
++       들어가는 항목들이 마침 더 좁다면 열이 하나 더 많은 배치도 허용됩니다. 그런 다음 남는
++       너비는 다시 균등해지는 쪽으로 나누어지며, 어떤 열도 가장 넓은 항목보다 넓어지지
++       않습니다. `uniform = true`는 같은 너비의 배치만 고려하고, `downward = true`는 각 행을
++       가로지르는 대신 각 열을 따라 아래로 항목을 읽으며, `align`은 각 셀을 열 안에서
++       패딩하고, 왼쪽 정렬된 행은 마지막 항목 뒤에 후행 패딩을 두지 않습니다. 너비보다 넓은
++       항목도 열 하나를 차지하며, 항목이 없으면 줄도 없습니다. `Text is Measurable`이
++       필요합니다.
+
+@ 0 1 0 0c47fb8f3bdea26a1a72ebe62dcf93dc
++ entry .Tabulable   타입클래스: 타입을 열로 나누는 방법, 그 타입의 리스트를 표로 만들 수 있게 함
+
+@ 0 8 0 119df01b853089d81e7dd29c2be2fd2f
++       `row is Tabulable[text]`는 그 타입에 대한 `Scaffold[row, text]`를 반환하는 함수
++       `#table()`이며, `#tabulate`는 이를 리스트에 적용합니다. 컴패니언은 모든 case 클래스에
++       대해 인스턴스를 파생하며(필드마다 열 하나, 각 열의 제목은 필드 이름을 카멜 표기에서
++       풀어 대문자로 시작하게 한 것으로, `linesOfCode`는 `Lines Of Code`가 됩니다. 단,
++       스코프에 있는 그 타입의 `Table.Relabelling`이 달리 말하면 그것을 따릅니다), `Int`,
++       `Double`, `Text`에 대해서는 각각 제목 없는 단일 열로 된 인스턴스를 제공합니다. 필드의
++       열은 필드 타입 자체의 `Tabulable` 스캐폴드를 `Column#contramap`으로 레코드에 맞춘
++       것이므로, case 클래스 타입의 필드는 다시 그 타입의 열들을 기여합니다.
+
+@ 0 2 0 1a2891397b70614c18a5a524fc56effc
++       `Text` 셀 인스턴스만 파생됩니다. `Teletype` 표는 `Scaffold`로 손수 작성합니다.
+
+@ 0 1 0 05f17f0a5b58c54513682b1a63108560
++   entry .JoinTabulable   필드들의 열 위에 만든, 곱 타입에 대한 파생 인스턴스
+
+@ 0 18 0 1391ec2024291f61066b81e5f2e7456f
++         파생이 만드는 클래스로, 스캐폴드가 주어진 열들인 `Tabulable[Text]`입니다. 보통
++         사용자가 이름을 쓰지 않으며, `conjunction`이 이를 만듭니다.
++     entry #table   결합된 열들의 스캐폴드
++   entry .conjunction   case 클래스에 대한 인스턴스를 파생, 필드마다 열 하나
++       각 필드의 `Tabulable`이 열을 주며, 그 열은 레코드에 맞추어지고 필드의 레이블로부터
++       제목이 다시 붙습니다. 스코프에 `Table.Relabelling[derivation]`이 있으면 그것을 통해,
++       없으면 카멜 표기를 풀고 대문자로 시작하게 합니다. wisteria의 `ProductDerivation`에서
++       물려받은 `derived` given이 호출하는 것이 이것이므로, case 클래스는 애너테이션 없이
++       표로 만들 수 있습니다.
++   entry .int   제목 없고 오른쪽 정렬되며 접을 수 있는 열 하나로서의 `Int`
++       열은 임계값 `0.3`에서 접히므로, 여러 필드로 된 레코드를 좁힐 때 홀로 있는 숫자가
++       가장 먼저 사라집니다.
++   entry .double   제목 없고 오른쪽 정렬되며 접을 수 있는 열 하나로서의 `Double`
++       소수점 이하 몇 자리를 보일지 결정하는 `Decimalizer`가 스코프에 있어야 합니다.
++   entry .text   제목 없고 왼쪽 정렬된 문단 열 하나로서의 `Text`
++   entry #table   그 타입에 대한 스캐폴드
++   entry #tabulate   그 타입의 리스트에 적용한 스캐폴드: `Tabulation`
++       스캐폴드는 한 번, 지연하여 만들어지고 모든 호출에서 재사용됩니다.
+
+@ 0 3 0 004f7b32eb8ea83002489ce0fcbd8adb
++         `Blank`와 `Unset`은 다릅니다. `Blank`인 위 줄은 빈 줄로 그려져 표의 세로 간격을
++         유지하지만, `Unset`은 아무것도 그리지 않습니다. 스타일이 적용된 `Teletype` 내용은
++         모든 스타일에서 보이는 너비로 배치됩니다.
+
+@ 0 10 0 19e906402cfd8a7205f0fe814106363a
++     entry #padding   각 셀 내용의 왼쪽과 오른쪽에 두는 칸
++     entry #topLine   위 테두리의 굵기, 위 테두리가 없으면 `Unset`
++     entry #bottomLine   아래 테두리의 굵기, 아래 테두리가 없으면 `Unset`
++     entry #titleLine   제목과 행 사이 구분선의 굵기, 없으면 `Unset`
++     entry #sideLines   바깥 왼쪽과 오른쪽 테두리의 굵기, 없으면 `Blank`
++     entry #innerLines   열 사이 경계의 굵기, 없으면 `Blank`
++     entry #charset   선을 그리는 글리프 집합: `Default`, `Rounded`, `Ascii`
++     entry #columnCost   열 하나가 더하는 장식: 양쪽 패딩과 경계 하나
++     entry #cost   주어진 개수의 열이 차지하는 장식: 각 열의 비용과 닫는 경계
++   entry .Relabelling   파생된 표가 필드 이름에서 가져오는 열 제목을 재정의
+
+@ 0 5 0 131f2d81332665ae1dcdeecc926de71c
++         `Relabelling[target]`은 필드 이름을 대신 쓸 제목으로 대응시키는 함수
++         `#relabelling()`이며, `target`에 대한 파생 `Tabulable`이 참조합니다. 맵에 이름이
++         있는 필드는 대응된 제목을 쓰고, 그 밖의 필드는 카멜 표기를 풀어 대문자로 시작하게 한
++         이름을 씁니다. 파생 시점에 스코프에 있는 given이면 충분합니다. 트레이트는 대상에 대해
++         공변이므로, 상위 타입에 대한 제목 변경은 그 하위 타입에도 적용됩니다.
+
+@ 0 1 0 175531554e2e8f13120cef02c838f6c9
++ entry .Attenuation   표의 열이 주어진 너비에 들어가지 못할 때 일어나는 일
+
+@ 0 7 0 103b66d6b4da2aa31ad57c744aaa45dc
++       `Attenuation`은 접을 수 있는 열을 모두 없앤 뒤에도 표에 필요한 최소 너비가 주어진
++       너비를 넘을 때, `Layout.solve`가 그 두 너비를 인자로 호출합니다. 이는 라이브러리가
++       고정하는 동작이 아니라 정책입니다. 열이 망가진 것을 아무도 보지 못할 파일에 쓰는
++       보고서라면 실패를 원하고, 사용자가 창을 넓힐 수 있는 대화형 화면이라면 렌더링을
++       원합니다. 두 정책은 `columnAttenuation` 패키지의 given이며 이름으로 임포트합니다.
++       모든 `grid`, `layout`, `extend`, `resize`에는 스코프에 그중 하나가 필요합니다.
+
+@ 0 1 0 09736303e5339f940debcfe184e9fc32
++   entry #apply   표에 필요했던 최소 너비와 사용 가능한 너비를 인자로 호출됨

@@ -1,0 +1,61 @@
+jiku 2 language
+
+@ 0 4 0 0a95ebccd1d9a4f2182f6f8aa2f88034
++       `val x = 5`에 대해 `1 + x`를 들여다보면 `Literal`과 `Ident` 위의 `Select`에 대한
++       `Apply`가 보입니다. `val y: 5 = 5`에 대해 같은 것을 하면 `Literal` 하나만 보이는데,
++       싱글턴 타입 덕분에 컴파일러가 덧셈을 접어 없앴기 때문입니다. 매크로들은 이렇게 해서
++       언어 자체에 관한 질문에 답합니다.
+
+@ 0 7 0 03530c16338daa500d81ca71f83e9b37
++   entry .syntax   표현식의 타입이 지정된 트리, `Tasty.Tree`로, 인라인 전개를 포함하거나 제외하고
++       `Introspect.syntax(inlining)(expression)`은 transparent 인라인 매크로입니다.
++       표현식의 타입을 검사하고, 그 트리를 `Tasty.Tree`로 직렬화하는데, 그 노드들은 태그,
++       노드의 종류(`Apply`, `Ident`, `Literal`, …), 타입, 노드가 나온 소스, 자식들을
++       지닙니다. `inlining = true`이면(기본값은 `false`) 트리는 인라인 전개 이후의
++       트리이므로 인라인 메서드와 매크로의 본문이 그 안에 나타나고, `false`이면 표현식
++       자신의 트리가 보이며 인라인된 호출은 호출로 남습니다.
+
+@ 0 7 0 09090c25e5a8d8a319c662db2865c4b4
++ entry .TastyPalette   TASTy 트리와 심벌을 렌더링하는 데 쓰는 색들
++     모든 팔레트에 있는 `background`와 `foreground` 외에, 타입이나 텀을 정의하는 노드를
++     위한 `typeDefinition`과 `termDefinition`, 그것을 참조하는 노드를 위한
++     `typeReference`와 `termReference`, 심벌의 플래그와 속성을 위한 `flagOn`/`flagOff`와
++     `propertyOn`/`propertyOff`, 타입과 세부 정보 값을 위한 `outline`, 매개변수 이름을
++     위한 `accented`를 가진 sRGB의 `Palette`입니다. `Tasty.Tree`나 `Tasty.Symbol`을
++     `Teletype`으로 렌더링하려면 `TastyPalette`가 스코프에 있어야 하며, 라이브러리는
++     하나도 제공하지 않습니다.
+
+@ 0 7 0 15b85cfac2133210133aa90f4eece198
++ entry .tastySymbolTeletypeable   `Tasty.Symbol`을 속성들의 두 열 표로 렌더링함
++     `TastyPalette`가 필요한, `Tasty.Symbol`을 위한 `Teletypeable` given입니다. 표에는
++     이름 행(접두사는 흐리게, 이름은 굵게), 설정된 것을 팔레트의 `flagOn` 색으로 강조한
++     플래그 행, 설정된 것을 `propertyOn`으로 표시한 속성 행, 그리고 세부 정보마다 행이
++     하나씩 있습니다. 최상위 given이므로 `hyperbole` 안에서는 임포트 없이, 다른 곳에서는
++     이름으로 찾아집니다: `import soundness.tastySymbolTeletypeable`.
+
+@ 0 7 0 0094f7e7ba4eecd90166d108c693cf42
++ entry .tastyTreeTeletypeable   `Tasty.Tree`를 타입 열과 소스 열이 있는 들여쓴 도표로 렌더링함
++     `TastyPalette`가 필요한, `Tasty.Tree`를 위한 `Teletypeable` given입니다. 각 노드는 한
++     행이 됩니다. 트리 선, 꺾쇠괄호로 감싼 노드의 태그(태그가 없는 노드는 `▪`), 텀 또는
++     타입의 정의나 참조로서 색칠된 노드의 이름, 그리고 `accented` 색의 매개변수 이름이
++     나오고, 이어서 `StackTrace.rewrite`로 디맹글링된 노드의 타입, 그리고 공통 들여쓰기를
++     잘라 낸, 노드가 나온 소스가 나옵니다. 최상위 given이며, `hyperbole` 밖에서는 이름으로
++     임포트합니다: `import soundness.tastyTreeTeletypeable`.
+
+@ 0 17 0 084d41a0ae4c90791e972255d377194c
++         스택 프레임을 해석하는 데 정의에서 필요한 것들입니다. `#name`은 소스 이름(생성자는
++         `<init>`)이고, `#owners`는 패키지를 포함해 가장 안쪽부터 나열한 감싸는 정의들의
++         사슬, `#kind`는 `StackTrace.Frame.Kind`(`Method`, `Lambda`, `Value`, `Class`,
++         `Constructor`, …), `#start`와 `#end`는 범위의 문자 오프셋, `#firstLine`과
++         `#lastLine`은 그 줄들입니다. 컴파일러가 합성한 정의(`object`의 생성자 등)는 마침
++         손에 잡힌 위치에서 빈 범위를 가집니다.
++     entry #name   정의의 소스 이름, 생성자는 `<init>`
++     entry #owners   감싸는 정의들, 가장 안쪽부터, 패키지로 끝남
++     entry #kind   정의가 무엇인지, `StackTrace.Frame.Kind`로
++     entry #start   정의가 시작하는 문자 오프셋
++     entry #end   정의가 끝나는 문자 오프셋
++     entry #firstLine   정의가 차지하는 첫 소스 줄
++     entry #lastLine   정의가 차지하는 마지막 소스 줄
++     entry #span   범위의 길이 `end - start`: 합성된 정의는 `0`
++     entry #covers   어떤 줄이 `#firstLine`부터 `#lastLine` 사이에 드는지 여부
++   entry .File   최상위 클래스 하나의 정의들과, 그것들이 컴파일된 소스 경로

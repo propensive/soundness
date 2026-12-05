@@ -1,0 +1,63 @@
+jiku 2 language
+
+% 0 1 0 034521a36c271d7c1f86f106004c533d
+
+@ 0 1 0 16b7e94f7205b3f90afbfe475dbc515c
++ JSON 포인터를 해석할 수 없을 때 발생합니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 3 0 173017d0ef47177f0b34bde670ebaa9c
++ Jacinta는 RFC 6901에 따라 JSON 포인터를 해석합니다. 생성자는 `reason: Reason`을 받으며, 출력되는
++ 메시지는 `the JSON pointer
++ could not be resolved because $reason`입니다.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## 변형
+
+@ 0 2 0 0ce9f3323010cab5021e70adfcef5654
++ (`↯/s.106.2.1`, `UnknownDocument`는 `JsonPointer`에서 한 번도 채워진 적 없는 문서 URL과
++ `JsonPointer.Registry`가 없어지면서 폐기되었습니다. 나머지 번호는 바뀌지 않았습니다.)
+
+% 0 1 0 00dd5d5779c0f95f1477eb240a154ecb
+
+@ 0 1 0 01c29b357a79e9d80c0e5d213f43e9e8
++ JSON 참조가 `#`로 시작하지 않습니다.
+
+@ 0 1 0 105e3c4dee51a790105a64c459096fa9
++ **예시.** `[↯/s.106.2.2] the JSON reference was not valid because a JSON reference must begin with '#'`
+
+@ 0 1 0 0e02c3730b3808551133a6b50f498754
++ **해결 방법.** `#/play/title`처럼 참조를 `#`로 시작하십시오.
+
+% 0 1 0 034c98f84dc358491b08ae76143624e5
+
+@ 0 1 0 06fbbc8ff422674809e73432ced72b39
++ JSON 참조의 프래그먼트가 `/`로 시작하지 않습니다.
+
+@ 0 1 0 1eebdd34b53ab9cd0b440a81e81db782
++ **예시.** `[↯/s.106.2.3] the JSON reference was not valid because a JSON reference fragment must begin with '/'`
+
+@ 0 1 0 045bcb580c6de5281b75c7ff0313c11f
++ **해결 방법.** `#/play`처럼 프래그먼트를 `/`로 시작하십시오. 문서 전체를 가리키는 `#`만
++ 쓰는 것도 유효합니다.
+
+% 0 1 0 06c60eb430a43dda148893f098ee48aa
+
+@ 0 1 0 1b3c92628749be9715451d7fbc0415f1
++ JSON 참조의 `~` 뒤에 `0`이나 `1`이 오지 않습니다.
+
+@ 0 1 0 05c7364129967dc101f1e6e394871984
++ **예시.** `[↯/s.106.2.4] the JSON reference was not valid because a '~' in a JSON reference must be followed by '0' or '1'`
+
+@ 0 1 0 12b5dc6f91211c980559d07428049b1b
++ **해결 방법.** `~` 문자 자체는 `~0`으로, `/` 문자 자체는 `~1`로 이스케이프하십시오. 그 밖의
++ 이스케이프는 정의되어 있지 않습니다.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 2 0 1969b177843c517a1349e53956b6ebf8
++ - 소스: `lib/jacinta/src/core/jacinta.JsonPointer.scala`
++ - `↯/s.106.1` — 타입이 지정된 JSON 접근 오류

@@ -1,0 +1,47 @@
+jiku 2 language
+
+@ 0 9 0 026dc3d82427fbe0118fd2828c45070b
++       레이블 하나의 기하를 담은 case 클래스입니다. `width`와 `height`는 측정된 크기이고, `x`와
++       `y`는 레이블이 가리키는 대상입니다. `attachments`는 레이블이 대상의 어느 방향에 놓일 수
++       있는지를 좋은 것부터 나열합니다(기본값은 `Caption.Attachment.compass`). 방향이 하나도
++       없는 캡션은 동쪽에 놓일 수 있는 것으로 취급합니다. `standoff`는 대상과 레이블의 가까운
++       가장자리 사이의 간격으로, 레이블을 마커 중앙 위가 아니라 옆에 둘 때 씁니다. `reach`는 모든
++       방향이 막혔을 때 레이블의 앵커를 대상에서 얼마나 멀리 옮길 수 있는지이며, 기본값 0은
++       앵커를 고정합니다. `padding`은 레이블 둘레에 요구되는 여유 공간입니다. `priority`가 더
++       높은 캡션이 먼저 배치되므로 대상을 지킵니다. `fallback`은 어디에 두어도 충돌하는
++       레이블을 어떻게 할지 정합니다.
+
+@ 0 6 0 0e867ab94a02246b03be5c20f0eededd
++         y축이 아래로 향하는 좌표계의 열거형이므로 `North`는 대상의 위쪽입니다. 케이스는
++         `North`, `Northeast`, `East`, `Southeast`, `South`, `Southwest`, `West`, `Northwest`,
++         `Center`입니다. 레이블의 앵커는 대상에 가장 가까운 가장자리입니다. `East`는 왼쪽
++         가장자리의 가운데, `North`는 아래쪽 가장자리의 가운데, `Center`는 중심입니다. 그래서
++         렌더러는 방향에서 자신의 정렬(SVG `text` 요소의 `text-anchor`와 `dominant-baseline`)을
++         이끌어 냅니다.
+
+@ 0 17 0 1428e296755ec95a1d2367ae37bec332
++     entry .around   대상의 한 방향에 있는 점에 앵커를 둔 레이블의 차지 영역
++         `Obstacle.Box.around(x, y, width, height, attachment)`: `East`이면 앵커는 상자의 왼쪽
++         가운데, `North`이면 아래쪽 가운데, `Center`이면 중심입니다.
++     entry #left   상자의 왼쪽 가장자리
++     entry #top   상자의 위쪽 가장자리
++     entry #width   상자의 너비
++     entry #height   상자의 높이
++     entry #right   상자의 오른쪽 가장자리
++     entry #bottom   상자의 아래쪽 가장자리
++     entry #area   상자의 면적
++     entry #centerX   상자 중심의 가로 좌표
++     entry #centerY   상자 중심의 세로 좌표
++     entry #pad   모든 방향으로 일정량만큼 키운 상자
++     entry #excess   이 상자의 면적 중 캔버스 같은 다른 상자 밖에 놓인 양
++     entry #contains   점이 상자 안에 있는지 여부, 가장자리 포함
++     entry #nearest   주어진 점에 가장 가까운 상자 둘레 위의 점, 지시선이 만나는 곳
++   entry .Line   획으로 그린 선분: 그려진 꺾은선의 한 변, 또는 지시선
+
+@ 0 6 0 00db31453c2d182a1e5c2a3907413741
++         중심은 (`#x`, `#y`)입니다. 상자의 가장 가까운 점이 중심에서 `#radius` 이상 떨어져 있을
++         때에만 상자는 원판과 겹치지 않습니다. 그렇지 않으면 겹침은 상자와 원판의 외접 정사각형의
++         겹침에 π/4를 곱한 값으로 추정합니다.
++     entry #x   중심의 가로 좌표
++     entry #y   중심의 세로 좌표
++     entry #radius   원판의 반지름

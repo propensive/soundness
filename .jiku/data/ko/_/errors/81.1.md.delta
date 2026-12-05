@@ -1,0 +1,81 @@
+jiku 2 language
+
+% 0 1 0 158bc47a51d98c161b01fc87c9a3691e
+
+@ 0 2 0 0bdb0f6ec50389c814ddd1987e79b302
++ 값을 유효한 미디어 타입(MIME 타입이라고도 함)으로 파싱할 수 없을 때 발생합니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 4 0 138b61c55b856bd118eec0b53389c128
++ Gesticulate는 `type/subtype[+suffix]
++ [; parameter=value]*` 형태의 미디어 타입을 파싱합니다. 변형들은 구체적인 문법 문제를
++ 나타냅니다. 메시지는 `the value $value is not a valid media type;
++ <reason>`입니다.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## 변형
+
+% 0 1 0 01769d80039ffd051a4de49a981b1966
+
+@ 0 1 0 0b2c692d5e4823db0621ff3035351a54
++ 값의 타입과 하위 타입 사이에 `/`가 정확히 하나 있지 않았습니다.
+
+@ 0 1 0 073982c0f4f528c70652dcb3d88b28e6
++ **예시.** `[↯/s.81.1.1] the value text/html/extra is not a valid media type; a media type should always contain exactly one '/' character`
+
+@ 0 1 0 1c67ddbe40e48c3710c478a15db786a2
++ **해결 방법.** 최상위 타입과 하위 타입 사이에 `/`를 하나 넣으십시오.
+
+% 0 1 0 026a9a4fa165e705108b66493b9d2566
+
+@ 0 2 0 0d513fdff41e38991812f5a7bbc43690
++ 값이 `;`로 끝나서, 작성되지 않은 매개변수가 있음을 암시합니다.
+
+@ 0 1 0 1858e09bb88cc0450537e49a5cbdaa14
++ **예시.** `[↯/s.81.1.2] the value text/html; is not a valid media type; a terminal ';' suggests that a parameter is missing`
+
+@ 0 1 0 1e5a2058954179fa197aec61decb6760
++ **해결 방법.** 매개변수를 추가하거나 끝에 붙은 `;`를 제거하십시오.
+
+% 0 1 0 1fff04f937ef07ff1f8335f00ae2cc61
+
+@ 0 2 0 0c024c8ce9a4f53313049d6a6fabfc81
++ 최상위 타입이 등록된 그룹(예: `text`, `image`, `application`, …) 중 하나가 아닙니다.
+
+@ 0 1 0 05e50b11e957b4fc03fd397ea228649a
++ **예시.** `[↯/s.81.1.3] the value play/scene is not a valid media type; the type must be one of: ...`
+
+@ 0 1 0 00d6d65a46ef0f0111292aaf1e00580c
++ **해결 방법.** 등록된 최상위 타입을 고르십시오.
+
+% 0 1 0 1f3857cef5739d1118173eaafbbb5512
+
+@ 0 1 0 15b8cac6c0012016126d86af9ebaf84c
++ 미디어 타입 토큰에 허용되지 않는 문자가 나타납니다.
+
+@ 0 1 0 0c9aca850f1697bb0c569bfac66831e2
++ **예시.** `[↯/s.81.1.4] the value text/ht ml is not a valid media type; the character ' ' is not allowed`
+
+@ 0 2 0 0d4783ad30e91e5b1267a28f66f5c476
++ **해결 방법.** 문제의 문자를 제거하십시오. 토큰에는 공백이나 특수 문자가 들어갈 수
++ 없습니다.
+
+% 0 1 0 120b87a82129a2531ad59e92e39b2403
+
+@ 0 1 0 01e4ba7d303f8fe6186ba071fbc5e86a
++ (`+` 뒤의) 구조화 문법 접미사를 인식할 수 없습니다.
+
+@ 0 1 0 0a0ae5ef524d867c144f6b6a1bcfa079
++ **예시.** `[↯/s.81.1.5] the value application/sonnet+xyz is not a valid media type; the suffix '+xyz' is not recognized`
+
+@ 0 2 0 1d7bd7d174759ad90cddb4e68b39aa71
++ **해결 방법.** `+xml`, `+json` 같은 문서화된 접미사를 사용하거나, 접미사를 생략하십시오.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 2 0 18e98a815769672000ebbc4520510980
++ - 소스: `lib/gesticulate/src/core/gesticulate.MediaType.scala`
++ - `↯/s.81.2` — 멀티파트 MIME 파싱

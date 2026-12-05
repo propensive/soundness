@@ -1,0 +1,1128 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 1120c6bda8c650551a63e48021508ddf
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 15f9260676ca79661bdafaa82f669777
++ info   HTTP 서버: 원시 소켓, JDK 서버, 또는 서블릿 컨테이너 위에서 포트로 제공되는 핸들러
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 8 0 16319f7aae12ea7513a0dd4376d26267
++     _Scintillate_는 HTTP를 제공합니다. 서버는 **핸들러**, 즉 주변의 `request`를 읽고, 그
++     메서드와 대상에 대해 매칭하고, `Http.Response`를 반환하는 코드 블록이며,
++     `RequestServable` 백엔드가 이것을 포트에 묶습니다. 백엔드는 HTTP/1.1(keep-alive,
++     파이프라이닝, 청크 본문, `100-continue`, TLS, `101` 프로토콜 업그레이드)을 말하고 핸드셰이크에서
++     협상된 모든 TLS 연결에서 HTTP/2를 말하는 원시 TCP 백엔드 `SocketServer`, 또는 같은 핸들러를
++     JDK의 `com.sun.net.httpserver` 위에서 돌리는 `Httpd`입니다. 세 번째 컴포넌트는 Jetty나
++     Tomcat 같은 컨테이너를 위해 핸들러를 Jakarta 서블릿(`JavaServlet`, `@servlet`)에
++     맞춥니다.
+
+% 2 1 0 1a108276636581aa035d46831672a73d
+
+% 0 1 0 1a8ec18672c39e03185024ae675e9c25
+
+% 1 1 0 0c5ceab6fcbd3b691fba3cf9ed81c8a0
+
+% 1 1 0 149c77db45ac644f1a74f205bbafc35a
+
+% 0 1 0 03f91ab3dc19c4f9112c539014548423
+
+% 1 1 0 1f5fcfc0ea8e3f9f0728c798d9ffcd49
+
+% 0 1 0 1c1f3e45ded604af0bc729117e24f8f7
+
+% 0 1 0 0a521d99b45fc7d610917706d09c2d5c
+
+% 0 1 0 1d5e1a4fa6f0818802d7be243df390a3
+
+% 0 1 0 0888a8dab56b721e1fb1a5943667b9bb
+
+% 0 1 0 0720d9ea1d5184400000e4513ad2860f
+
+% 0 1 0 0c4aef453432a46d1dfb372e1fe0c1fd
+
+% 0 1 0 11b38ff691976ead12e1c3a8defe5f9b
+
+% 0 1 0 109ad80e895584ae0764b96e6fc2a7a3
+
+% 0 1 0 026d73fd002682ba011ed13743307859
+
+% 1 1 0 080d4a1c25acb3c10dc849720ffff805
+
+@ 0 8 0 0eeefd08edcd290000a8c90132e9f5cb
++     `handle`은 포트를 묶고 `Service`를 반환합니다. 그 `cancel()`은 서버를 멈추고, 그 `port`는
++     묶인 포트입니다(`0`을 요청하면 시스템이 고른 포트). 서버는 바깥의 `supervise`의 작업
++     위에서 실행되므로 블록은 서버가 살아 있는 동안 지속되며, `Monitor`, `Probate`,
++     `Httpd.Event is Loggable`(예를 들어 `logging.silentLogging`), 묶을 수 없는 포트를 위한
++     `Tactic[Httpd.Error]`, 그리고 예외를 던지는 핸들러를 위한 `WebserverErrorPage`가
++     필요합니다. 핸들러 안에서 `request`는 처리 중인 `Http.Connection`(그 메서드, 대상, 헤더,
++     쿠키, 본문)이며, `cookie`, `basicAuth`, `as[Multipart]`가 이것에서 읽습니다.
+
+@ 0 8 0 1ebd5404d2511c9814031a7dbadb83d6
++     응답 본문은 스트림입니다. 핸들러의 `Http.Response`는 자신이 응답하는 연결을 캡처할 수
++     있으며(`Http.Response^{connection}`), 청크 응답, 서버 전송 이벤트 스트림, 업그레이드된
++     WebSocket은 이렇게 해서 살아 있는 요청 스트림을 읽고, 서버는 연결의 수명 안에서 그것을
++     블록 단위로 써 냅니다. 스코프가 있는 그 밖의 어떤 것도 캡처할 수 없으며, 연결을 핸들러
++     너머로 숨겨 둘 수도 없습니다. 캡처 검사가 둘 다 거부합니다. 요청 본문도 마찬가지로 수신되는
++     대로 도착하며, 두 번째 `request.body()`는 처음부터 다시 재생하지 않고 첫 번째가 멈춘
++     곳에서 이어지므로, 본문이 두 번 필요한 핸들러는 `request.body().memoize`를 한 번
++     호출합니다.
+
+@ 0 1 0 03150b228620304a1949202ab83688c5
++     세 컴포넌트:
+
+@ 0 7 0 06a903c0a10831930be493e413d48f5c
++     - `scintillate.server`(JVM): `SocketServer`, `Httpd`, `Reactor`, `RequestServable`,
++       `Http2Session`, 응답 래퍼 `Redirect`, `NotFound`, `NoCache`, `Unfulfilled`,
++       `Acceptable`, `WebserverErrorPage`, 핸들러 도우미 `request`, `cookie`, `basicAuth`,
++       `as`, 그리고 선택 패키지 `frontends`, `httpServers`, `webserverErrorPages`.
++     - `scintillate.servlet`(JVM): 서블릿 컨테이너를 위한 `JavaServlet`과 `@servlet`
++       애너테이션.
+
+@ 0 7 0 099eeab3e7f44d360d7a3e5aaf40bdcd
++     요청 본문의 `as` 확장을 제외한 모든 것이 `soundness` 우산 패키지로 내보내집니다. 그
++     확장은 distillate의 `as`와 충돌하므로 `scintillate.as`로 접근합니다. 선택 패키지는 우산
++     패키지에 그대로 반영되며(`soundness.frontends`, `soundness.httpServers`,
++     `soundness.webserverErrorPages`), `import soundness.*`는 given을 임포트하지 않으므로 그
++     given들은 이름으로 임포트합니다. 우산 패키지의 `httpServers` given들은 `export`가 아니라
++     손으로 작성한 포워더입니다. 합성된 export 포워더는 given의 캡처 애너테이션이 붙은
++     세분화 타입을 잃기 때문입니다.
+
+% 0 1 0 0c8a8ac05a834f2c0198934be908c300
+
+% 0 1 0 09302e1bef244bda001f9227b4fb8760
+
+% 0 1 0 131a8da8945fe8e80ad289cc032346cf
+
+% 0 1 0 1bc47b68ed6f23911a568a93c1e256bf
+
+% 0 1 0 0ec410f82767dd6f0fbcefeee150854f
+
+% 0 1 0 18d5e63c64c0207c17373acba4a73b8e
+
+@ 0 1 0 1b61ab5582d62c0108d947b3edd55308
++ entry .SocketServer   원시 TCP 백엔드: HTTP/1.1 keep-alive, TLS, ALPN으로 협상되는 HTTP/2
+
+% 1 1 0 082d3b19bd7135d51b277aa25814829f
+
+@ 0 7 0 00ff5bde0029853310f9c97167365f10
++       `SocketServer(port, local, ssl)`은 JDK의 `httpserver`와 독립적으로
++       `java.net.ServerSocket` 위에서 동작하는 HTTP 서버입니다. `port`는 묶을 포트이거나,
++       시스템이 고르는 빈 포트를 위한 `0`입니다. `local`(기본값 `true`)은 `localhost`만 묶고,
++       `false`는 모든 인터페이스를 묶습니다. `ssl`은 `Optional[javax.net.ssl.SSLContext]`이며,
++       있으면 TLS로 제공하면서 ALPN으로 `h2`와 그다음 `http/1.1`을 제안하므로, HTTP/2를 말하는
++       클라이언트는 핸드셰이크 중에 그것을 협상합니다. 예외를 던지는 핸들러를 응답으로 바꾸는
++       `WebserverErrorPage` given이 필요합니다.
+
+% 2 1 0 0d596e5fcd857a8208a8b886d417d1ba
+
+% 3 1 0 02ed662d92408fd216906f4a96796ba0
+
+% 4 1 0 1c27c4717a2f7e2e150fb3dfbf2cae87
+
+% 5 1 0 18eb1181e48e42ea1455c517986f3090
+
+% 6 1 0 14a0f4943836cffe0a752324f27f464c
+
+% 7 1 0 089c20f949760a601af732d673d6e300
+
+% 8 1 0 002d1ab3c5bb7e991388c510f82da66e
+
+% 9 1 0 16876b51be9a60aa184192fdc19d3082
+
+% 10 1 0 07044886811cc3ba0959c7ec312978b6
+
+% 12 1 0 1bfa6083f8735c79097b2ca354dcc99d
+
+% 0 1 0 06cc46d33a891aec0526562d985fea51
+
+% 0 1 0 1938814add94e6670f45ce1298cfc4b9
+
+% 0 1 0 0f89f83a54b07c1e00e697956b2216f6
+
+% 0 1 0 142afd3088d019cb04173bd5e65488a7
+
+% 1 1 0 048b90f9dd9e01c518b335683752f0da
+
+@ 0 10 0 1f6821ce4044c2221d6681cb90a5a536
++       받아들인 각 연결은 `#serveConnection`이 처리합니다. 이것은 keep-alive 루프로, 소켓에서
++       요청 헤드를 하나씩 차례로 파싱하고, 각 본문을 `Content-Length`나 청크 인코딩에 따라
++       (또는 빈 것으로) 프레이밍하며, 핸들러가 본문을 읽기 전에 `Expect: 100-continue`에 중간
++       응답 `100`으로 답하고, 파이프라인된 다음 요청에 닿기 위해 읽지 않은 본문을 64 KiB까지
++       비워 내며, 그보다 큰 본문은 읽는 대신 연결을 닫습니다. 한도를 넘는 요청 줄은 `414`로,
++       한도를 넘는 헤더는 `431`로, 그 밖의 잘못된 형식의 헤드는 `400`으로 거부되며, 읽기
++       타임아웃(유휴 30초)에는 최선을 다해 `408`을 보냅니다. 어느 쪽에서든 `Connection: close`가
++       오면 응답 뒤에 루프가 끝나며, HTTP/1.0 클라이언트에 보내는 스트리밍 본문은 청크로 나눌 수
++       없으므로 연결을 닫아 경계를 표시합니다.
+
+@ 0 7 0 0ee05caadb0a6ce903ad4a305c23a599
++       `Connection: Upgrade`와 `Upgrade` 헤더(Java의 `HttpClient`가 모든 평문 요청에서
++       제안하지만 이 서버는 결코 수행하지 않는 `h2c`는 제외)를 가진 요청은 프로토콜
++       업그레이드입니다. 그 본문은 연결의 끝없는 나머지이며, 스트리밍 본문으로
++       `101 Switching Protocols`에 답하는 핸들러는 그 본문이 실행되는 동안 소켓을 넘겨받습니다.
++       WebSocket 핸들러는 이렇게 동작합니다. 작은 응답은 Nagle 알고리즘으로 지연되지 않으며
++       (`TCP_NODELAY`), 크기가 고정된 응답의 헤드와 본문은 한 번의 소켓 쓰기로 합쳐집니다.
+
+@ 0 4 0 09ee26e28c4b1a660ffc6ecac11f3665
++       리스닝 소켓의 백로그는 1024입니다(커널이 이를 제한하며, 기본 macOS에서는 128, Linux에서는
++       4096). 한 연결 안에서의 실패는 `Httpd.Event.ConnectionFailed`로 로깅되고 그 연결에
++       국한되며, 서버는 계속 연결을 받아들입니다.
+
+% 1 1 0 0d9df40765c155b905ae41fd72454d2e
+
+% 1 1 0 16b0e397d74ad8fc0643071b00d3ba11
+
+% 1 1 0 06d86ac303951baa0dd3a4ebf236ce92
+
+% 0 1 0 113e430abb623ad80fe19e3cf1b15059
+
+@ 0 20 0 1eb1c69accf779391a94da38f974f5fa
++   entry #port   생성 시 주어진 포트: 묶을 포트, 또는 아무 빈 포트를 위한 `0`
++       `#handle`이 반환하는 `Service`는 실제로 묶인 포트를 알려 주며, 처리되는 모든
++       `Http.Connection`도 마찬가지이므로, `0`으로 만든 서버도 여전히 주소로 찾아갈 수 있습니다.
++   entry #local   `localhost`만 묶는지(`true`, 기본값) 아니면 모든 인터페이스를 묶는지
++   entry #ssl   TLS를 제공할 `SSLContext`, 또는 평문이면 `Unset`
++       TLS 서버는 ALPN으로 `h2`와 `http/1.1`을 제안하며, `h2`를 협상한 연결은 같은 핸들러로
++       HTTP/2 엔진이 구동합니다. `SSLSocket`은 셀렉터에 올라탈 수 없으므로, TLS 경로는 스코프에
++       어떤 `Frontend`가 있든 언제나 연결마다 가상 스레드 하나를 씁니다.
++   entry #handle   선택한 `Frontend` 위에서 모든 요청을 핸들러로 처리함
++       포트를 묶고, 취소되면 서버를 멈추는 `Service^`를 반환합니다. 핸들러는
++       `Http.Connection`에서 `Http.Response^{connection}`으로 가는 컨텍스트 함수로, 스트리밍
++       본문 안에 연결을 보관할 수 있을 뿐 그 밖의 것은 보관할 수 없습니다. `Monitor`와
++       `Probate`(서버의 수락 루프와 각 연결이 그 아래에서 데몬으로 실행됨),
++       `Httpd.Event is Loggable`, `Tactic[Httpd.Error]`(포트를 묶을 수 없으면 발생함), 그리고
++       `Frontend`가 필요합니다. 이 프런트엔드는 컴패니언이 기본값으로 `Frontend.ThreadPerConnection`을
++       주며, 평문 서버에서는 `import frontends.reactiveFrontend`가 이를 재정의합니다. 그러면
++       셀렉터 루프 `Reactor`가 서버를 처리하고, 핸들러는 그 루프 위에서 인라인으로 실행됩니다.
++       TLS 서버는 프런트엔드를 무시하고 연결별 데몬 경로를 택합니다.
+
+% 2 1 0 0c65c94168a1f4370694f1dfb47b9b0b
+
+% 3 1 0 1df9598dfedfbe9a0bfb9e3f0217a4a4
+
+% 4 1 0 018d2cba942d6d260a8c9e2c8e3240cb
+
+% 5 1 0 02339ab1491940ef1af4d243a9329e84
+
+% 6 1 0 0eb28cb4475d6f0602f6185cfca511dc
+
+% 7 1 0 1fcfd3004b5ba54a010cbac2c5e0e727
+
+% 8 1 0 0871f3bf232276811e6a5329262fed34
+
+% 9 1 0 02221be63f6a31b11d84adcfe3214a60
+
+% 10 1 0 095d381f0c085f4e0b6e6ecce2ff0410
+
+% 11 1 0 0b2f1c80963733461fcf27b9fab48224
+
+% 13 1 0 18b15781059df487116e8aefd318f913
+
+% 0 1 0 0e423d575fca47920401920097bdb49e
+
+% 0 1 0 0d2a006d03e59bf301db589d4128461f
+
+% 1 1 0 157d8f087fbfe4950f0104742a487907
+
+@ 0 9 0 07970e55b8d65a831dbcb100ec155bdb
++       요청별 `handle`은 `#handleSession`의 퇴화한 경우로, 모든 연결이 연결별 준비 없이
++       처리됩니다.
++   entry #handleSession   각 연결을 세션으로 처리하며, 상태는 연결마다 한 번 준비됨
++       `handleSession(scope)`는 받아들인 모든 연결(HTTP/2 연결, 또는 HTTP/1.1 keep-alive
++       소켓)마다 `Http2Session`을 스코프에 두고 `scope`를 한 번 실행합니다. 스코프는 연결별
++       상태(인증된 주체, 속도 제한기, 카운터)를 준비한 다음, `session.handle(handler)`를 호출해
++       그 상태를 스코프에 둔 채 그 연결의 요청이나 스트림을 처리할 수 있습니다. 캡처 검사가
++       상태를 그 연결에 가두므로, 상태가 다른 클라이언트의 연결로 새어 나갈 수 없습니다.
+
+% 2 1 0 01a0a9ea2fe5cd1b1addf1e47be88cf8
+
+% 3 1 0 10aac1bbee340db70f12f5ac5d168527
+
+% 4 1 0 0b56f452402b49331d0ad61d17e587e8
+
+% 5 1 0 08a4655b081e5b18142ab5ba644dc5cd
+
+% 6 1 0 1cce8f57c07ad6cd114b12d50f567863
+
+% 7 1 0 0d631246e98ec1620763a8a3c2c09562
+
+% 8 1 0 06d866d662cc93cc1023e71ff22ac3e5
+
+% 9 1 0 04797fad987fcb44083e225976af5e65
+
+% 10 1 0 117962d5e6fd886c1327ac809ce76d97
+
+% 0 1 0 1f004b4451701e421901d4b150d0ff16
+
+% 0 1 0 0d27b365991dcc930600e3bc58f651f9
+
+% 0 1 0 1aee6eb36f74b3261eea8b33e44f0d81
+
+% 0 1 0 1f97891eb9d3c7641f637378b1d5aaee
+
+% 0 1 0 08c2a2292004e58c04ddcc87650ec93f
+
+% 1 1 0 1ae08136f52f7bbb1c176816c8b8a8fd
+
+@ 0 12 0 137680637e266cd41a8be9599a64a8cb
++       HTTP/2에서는 한 연결 위에 다중화된 스트림들이 각자 자신의 가상 스레드 위에서 동시에
++       처리되며, 스코프의 상태를 공유합니다. `Frontend`를 제외하면 `#handle`과 같은 컨텍스트 값을
++       받습니다. 세션은 언제나 스레드별입니다.
++   entry #serveConnection   입력 스트림과 출력 스트림 위에서 HTTP/1.1 keep-alive 루프를 구동함
++       `serveConnection(handler)(in, out)`은 `in`에서 읽을 수 있는 모든 요청을 처리하고 응답을
++       `out`에 쓰며, 입력이 끝나거나 요청이 연결을 닫을 때까지 계속합니다. 서버는 받아들인
++       소켓마다 이것을 한 번 호출합니다. 이것은 테스트와 벤치마크를 위한 프로세스 내 진입점이기도
++       하며, 이들은 요청들을 담은 `ByteArrayInputStream`을 넣고 응답을
++       `ByteArrayOutputStream`에서 읽으므로, 소켓도 스레드도 관여하지 않습니다. 스트림은
++       호출하는 쪽이 소유하며, 스트림을 닫는 일과 읽기 타임아웃도 호출하는 쪽의 몫입니다.
++       `Httpd.Event is Loggable`만 필요합니다. 스트림 오류로 연결이 끊기면
++       `Httpd.Event.BrokenStream`으로 로깅됩니다.
+
+% 2 1 0 1a3065639f71a5f81a5c6cee7c36ae27
+
+% 3 1 0 1e70e7c46d69092012e6d37ccb27b821
+
+% 2 1 0 1d9d0450e4d5fe9707699c4e1ae71799
+
+% 3 1 0 1a197d952a6d2f6a1bcb89157bc10113
+
+% 4 1 0 1bc3811d9f767bef1ebb57fb8f303c12
+
+% 0 1 0 0c493cd8705d195b00b1b054ffdd0fc7
+
+% 0 1 0 10cd2222ce89f83f0883b4c9be8a707b
+
+% 0 1 0 1c544fcde6003c6f0f1d06998c3f6a66
+
+% 0 1 0 162deebdd1cfdaef1f2eb6241e5b3cfd
+
+% 1 1 0 1d59a4dac01100330dd09cbd82bb85f6
+
+@ 0 1 0 06915db1788e794606b9e2d6837f9478
++ entry .Httpd   JDK 백엔드: `com.sun.net.httpserver` 위의 같은 핸들러, 그리고 서버 이벤트와 오류
+
+% 1 1 0 1db8340e9d25593802e2e903b240d699
+
+@ 0 7 0 04fbac69c55bb54d181fe95ac5d5582e
++       `Httpd(port, local)`은 JDK에 내장된 `HttpServer`를 통해, 교환마다 가상 스레드 하나를
++       써서 핸들러를 제공합니다. 그 `#handle`은 `SocketServer`의 것과 시그니처가 같으므로 두
++       백엔드는 서로 바꿔 쓸 수 있지만, JDK 서버에는 엔진이 하나뿐입니다. `Frontend`는 받기만 하고
++       무시되며, TLS나 HTTP/2도, 세션도 없습니다. 선호할 백엔드는 `SocketServer`이며, `Httpd`는
++       JDK의 서버를 원하는 프로그램을 위해 남아 있고, 그 컴패니언은 모든 백엔드의 이벤트와
++       오류가 있는 곳입니다.
+
+% 2 1 0 06eb6e75ef1b52b51493f11057023cce
+
+% 3 1 0 16ded4d96a650f411a471bb9e09ac7c5
+
+% 4 1 0 12fdccfa68a87edb14343c9141f456a8
+
+% 5 1 0 16d6c0d63b32758f11a5a4a8a9416e6a
+
+% 6 1 0 105d584001e2f1431ff18f0c446cd480
+
+% 7 1 0 1ac6a684711b34950cd65aa2717914a4
+
+% 8 1 0 186311410f86fe471b5a9ae2881a68c0
+
+% 9 1 0 0243f3a81bb56a350b5ceb26ec6d660e
+
+% 10 1 0 0fdb25d1f4b76f1117f6bc525b253c73
+
+% 12 1 0 188c7e7b03a43a8f013047cbf47d937b
+
+% 0 1 0 015e73b6cc6f4d520683009146d31d8b
+
+% 0 1 0 153fa445a598f2720f3c74739dbe50dd
+
+% 1 1 0 1d1a9ad9ee4683340985b8fda5d6e002
+
+@ 0 2 0 1822e2ffad4e9a380e3da0f458e9374a
++       호스트를 파싱할 수 없는 요청에는 `400`으로 답하고 `Httpd.Event.ConnectionFailed`로
++       로깅합니다. 도중에 끊긴 응답은 `BrokenStream`으로 로깅합니다.
+
+% 1 1 0 10edddab5bb772aa03fd75370198c776
+
+% 0 1 0 1bfd009e87ab017b188be830e1ae2b0b
+
+@ 0 1 0 1a0f5d3970c66a2a04a3c79cd25b463f
++   entry .Event   서버가 로깅하는 것: 받은 요청과 처리한 요청, 끊긴 스트림, 실패한 연결
+
+% 1 1 0 0e1d489539abf4fa0599745c8ee05db3
+
+@ 0 18 0 18492d3313892c81042b68c41a55271f
++         모든 `Event`에는 `Log.Network` 태그가 붙고, `Received`에는 `Log.Protocol` 태그도
++         붙습니다. 두 백엔드 모두 요청의 헤드가 파싱되면 `fine`에서 `Received`를, 응답이
++         전달되고 나면 걸린 시간과 함께 `info`에서 `Processed`를 로깅합니다. `BrokenStream`은
++         응답 쓰기(또는 요청 읽기)가 도중에 끊길 때의 경고이며, `ConnectionFailed`는 연결 처리가
++         응답으로 바뀌지 않은 무언가를 던질 때 `fail`에서 로깅됩니다. 서버를 제공하려면 애초에
++         `Httpd.Event is Loggable`이 스코프에 있어야 하며, `logging.silentLogging`은 이벤트를
++         버립니다.
++     entry .communicable   각 이벤트를 메시지로 표시함
++     entry .Received   요청의 헤드를 읽었음: _received the request `request`_
++       entry #request   요청
++     entry .Processed   응답을 보냈음: _processed the request `request` in `duration`ms_
++       entry #request   요청
++       entry #duration   요청이 도착한 때부터 응답이 전달될 때까지의 밀리초
++     entry .BrokenStream   응답을 끝까지 쓸 수 없었음: _sending the response was aborted after `length`_
++       entry #length   실패 전에 쓴 바이트 수
++     entry .ConnectionFailed   연결의 핸들러가 실패했음: _the connection handler failed: `message`_
++       entry #error   `fulminate.Error`로 나타낸 실패
++   entry .Error   포트를 묶을 수 없을 때 발생함
+
+% 1 1 0 0ecc1c5c46778de10103f543e7d1719a
+
+@ 0 12 0 1596989e2a376fbd115855a48f04f17f
++         오류 `↯/s.116.1`: _could not start an HTTP server on port `port`_. 리스닝 소켓을 묶는
++         도중 `BindException`이 던져질 때(대개 포트가 이미 사용 중이기 때문에) (어느 백엔드의)
++         `handle`과 `SocketServer#handleSession`이 발생시킵니다. `handle`을 호출하려면
++         `Tactic[Httpd.Error]`가 필요합니다.
++     entry #port   묶을 수 없었던 포트
++   entry #port   묶을 포트, 또는 시스템이 고르는 빈 포트를 위한 `0`
++   entry #local   `localhost`만 묶는지(`true`, 기본값) 아니면 모든 인터페이스를 묶는지
++   entry #handle   JDK 서버 위에서 모든 요청을 핸들러로 처리함
++       `HttpServer`를 만들고, 루트 컨텍스트에 핸들러를 설치하고, 시작한 다음, `Service^`를
++       반환합니다. 그 `cancel()`은 서버를 (1초의 유예 기간을 두고) 멈추고, 그 `port`는 묶인
++       포트입니다. `SocketServer#handle`과 같은 컨텍스트 값을 받으며, `Frontend`는 무시됩니다.
+
+@ 0 1 0 07b46b346869bcee03be90578f59926b
++ entry .RequestServable   모든 HTTP 서버 백엔드가 제공하는 것: 포트 위의 `handle(handler)`
+
+% 1 1 0 0f7ec73a1dc467f71c29a7a25d414cee
+
+@ 0 6 0 01d9a7327c58f2891659c4460962d07d
++       `SocketServer`와 `Httpd`가 구현하는 트레이트입니다. 유일한 메서드 `#handle`은 모든 요청을
++       처리하는 핸들러를 받으며, 런타임에 백엔드를 고르려는 프로그램은 어느 쪽이든
++       `RequestServable`로 보관할 수 있습니다. 핸들러의 타입이 라이브러리 전체의 계약입니다.
++       살아 있는 `Http.Connection`에서 `Http.Response^{connection}`으로 가는 컨텍스트 함수로,
++       스트리밍 본문 안에 연결을 보관할 수 있을 뿐 그 밖의 것은 보관할 수 없습니다.
+
+% 1 1 0 06b0669ce8f68f2d09a32b53f5baa89b
+
+% 2 1 0 176b4099beefa2b80b7468fde7a9bd9f
+
+@ 0 5 0 1a131777cef81baa1bfa0b92e349fe0f
++   entry #handle   모든 요청을 핸들러로 처리하고, 실행 중인 `Service`를 반환함
++       `Monitor`와 `Probate`, `Httpd.Event is Loggable`, `Tactic[Httpd.Error]`, `Frontend`가
++       필요합니다. `Frontend`가 구현 안에서 소환되지 않고 매개변수로 되어 있는 것은, 컴패니언의
++       기본값이 아니라 호출 지점에서 임포트한 `frontends` given이 발견되도록 하기 위해서입니다.
+
+@ 0 1 0 0d04cc73aec1071e1494bb6ecc48af29
++ entry .Http2Session   연결별 스코프: `handle`이 한 연결의 요청들을 공유 상태와 함께 처리함
+
+% 1 1 0 182980a856ca0b5f14b2636e2a2630e2
+
+@ 0 6 0 167a664c368ed2a70a2926c03a932bb5
++       받아들인 각 연결마다 `SocketServer#handleSession`이 그 스코프에 빌려주는 값입니다.
++       `#handle(handler)`는 그 연결의 모든 요청(HTTP/2에서는 모든 스트림을 동시에)을 핸들러로
++       처리하며, 핸들러는 스코프가 준비한 상태라면 무엇이든 클로저로 감쌉니다. 상태는 캡처
++       검사에 의해 연결에 갇힙니다. HTTP/1.1 keep-alive 소켓 위의 세션은 요청들을 순서대로
++       처리하며, HTTP/2에서는 클라이언트의 `Http2.Endpoint.session`에 대응하는 서버 쪽 짝입니다.
+
+% 1 1 0 10d8c5892387ad9a025c53aef9fe6b35
+
+@ 0 1 0 1bf8836b334351c1079160a884eacb79
++   entry #handle   이 연결의 모든 요청 또는 스트림을 핸들러로 처리함
+
+@ 0 1 0 106d21c12d7d47740678897959c1e5cb
++ entry .Frontend   `SocketServer.handle`이 어느 엔진 위에서 서비스하는지: 연결마다 스레드 하나, 또는 리액터
+
+% 1 1 0 1837e382f9acd55d00fdd4ba1e890fd7
+
+@ 0 12 0 1836616e88a012e706731dae31195a4f
++       평문 HTTP/1.1을 서비스하는 `SocketServer`는 두 가지 방식으로 실행될 수 있으며,
++       `handle`을 호출할 때 스코프에 있는 `Frontend` given이 그중 하나를 고릅니다. 기본값인
++       `ThreadPerConnection`(컴패니언의 `.default`)은 수락한 소켓마다 가상 스레드 데몬을
++       하나씩 띄웁니다. 핸들러는 데이터베이스나 파일, 다른 서비스를 기다리며 블로킹할 수
++       있고, 그때 기다리는 것은 그 핸들러의 연결뿐입니다. 이 방식은 스트리밍 응답, TLS,
++       HTTP/2, 세션을 서비스합니다. `Reactive`는 셀렉터 레인으로 이루어진 이벤트 루프인
++       `Reactor` 위에서 서비스하며, 요청마다 스레드를 전환하지 않고 핸들러를 인라인으로
++       실행합니다. 작은 요청에서 처리량이 대략 1.5배이고 할당도 적지만, 블로킹하는 핸들러는
++       자기 레인의 모든 연결을 멈춰 세운다는 대가가 따릅니다. 리액터는 인라인으로 서비스할
++       수 없는 것, 즉 청크 단위이거나 너무 큰 본문, `Expect: 100-continue`, 프로토콜
++       업그레이드를 연결당 스레드 경로로 넘기므로, WebSocket 핸들러는 어느 쪽에서든
++       동작하며, TLS 서버는 이 선택을 완전히 무시합니다.
+
+% 2 1 0 1cd9fcc8bb69d6271d7566767fc395e2
+
+% 3 1 0 06fb08abf501674b019bb8e7c1ac9d2b
+
+% 1 1 0 180d33106fd5eff70f5912d49212ad54
+
+% 0 1 0 17c7b49c9f3298151d989d1b217bd95c
+
+% 1 1 0 0c778da6672c30b71cce344cb5b1f0a2
+
+@ 0 2 0 1cbe0568bc58fe840c4b6baddc0f17bc
++       선택은 `frontends`의 given 중 하나를 이름으로 임포트하여 하며, 이 임포트는 컴패니언의
++       기본값보다 우선합니다.
+
+% 0 1 0 017c107cebbb08641ae3529950fc44c9
+
+% 0 1 0 1f5a0e15112e8dca02b74bec04e676dd
+
+@ 0 3 0 0500863288d33a50143271d98590cb7e
++   entry .default   컴패니언의 기본값, `Frontend.ThreadPerConnection`
++       임포트 없이도 암시적 스코프에 있으며, 이름으로 임포트한 `frontends` given이 이보다
++       우선합니다.
+
+@ 0 1 0 008f53f006f7478b13218d23a60336ee
++ entry .frontends   두 가지 프런트엔드, 각각 이름으로 임포트하는 given
+
+% 1 1 0 1890fd1aa3fae93f10b747883d319059
+
+@ 0 4 0 0753357f74edb57e00b02da44c8edacd
++       `import frontends.reactiveFrontend`는 평문 서버에 셀렉터 루프 `Reactor`를 선택하고,
++       `import frontends.threadPerConnectionFrontend`는 기본값을 명시적으로 밝힙니다.
++       `import soundness.*`는 둘 중 어느 것도 가져오지 않으며, 아무것도 임포트하지 않으면
++       `Frontend.default`가 적용됩니다.
+
+% 2 1 0 0e0ab64cfd41f9d7009b3984506275dc
+
+% 3 1 0 0ba8f0d9fe615c760e3a8b67d1a4b854
+
+% 4 1 0 0478dd8f0d2c79c7173ca38adb789718
+
+% 5 1 0 0c8e24d0e94b75c01882eec50e516fba
+
+% 6 1 0 09df665a9f604b760a5e0cda83cf4152
+
+% 7 1 0 0c409e508b7d1d9d162be02f8639c3aa
+
+% 8 1 0 17564c2265b30162115f692ec766c506
+
+% 9 1 0 1941e9950f16287c0a06dcdf1eccf85a
+
+% 10 1 0 1749246a8802e52b0e5fdc85185829f2
+
+% 11 1 0 0beb4c436dab24dc07e4e59e06182521
+
+% 13 1 0 01bdc45d6b1df7730b995fe0a4902a5d
+
+% 0 1 0 16dd5864c7aeb8000118c1d74d19a83c
+
+% 1 1 0 0cd00c657ddd79031c1bcb66ef4a163f
+
+@ 0 2 0 0d0e61b2a909a9370bfebef7db8e8dc5
++   entry .threadPerConnectionFrontend   연결마다 가상 스레드 하나: 핸들러가 블로킹해도 됨
++   entry .reactiveFrontend   셀렉터 루프 리액터: 핸들러가 블로킹해서는 안 됨
+
+@ 0 1 0 1cf0f8f8cb6db3ff16dc8ca92098e468
++ entry .Reactor   이벤트 루프 프런트엔드: 핸들러를 인라인으로 실행하며 평문 HTTP/1.1을 서비스하는 셀렉터 레인
+
+% 1 1 0 0382e8098f80484a0c6c098cbe3949d1
+
+@ 0 9 0 1accc66825d02ba50c2f810175e7f7b3
++       `Reactor(requested, local, loops)(handler)`는 리스닝 채널을 바인딩하고 `loops`개의
++       플랫폼 스레드(`0`이면 사용 가능한 프로세서마다 하나)를 시작합니다. 각 스레드는
++       `Selector` 하나와 거기에 등록된 모든 연결을 소유하며, 이와 별도로 보스 스레드 하나가
++       연결을 수락해 라운드 로빈으로 나누어 줍니다. 레인은 깨어날 때마다 준비된 연결 한
++       묶음을 처리합니다. 각 요청을 헤드(그리고 64 KiB까지의 고정 길이 본문)가 완성될 때까지
++       모으고, 블로킹할 수 없는 메모리 내 커서 위에서 파싱하며, 핸들러를 인라인으로
++       실행하고, 길이를 아는 응답을 한 번의 모아 쓰기로 씁니다. 느린 읽기 측에는 역압이
++       걸립니다. 대기 중인 응답 바이트가 256 KiB를 넘으면 그 연결의 읽기 관심이 철회되고,
++       대기열이 64 KiB까지 줄어들면 되살아납니다.
+
+@ 0 4 0 0fc062ae483bc2b60284588e1637bf50
++       `SocketServer.handle`은 `frontends.reactiveFrontend`가 스코프에 있을 때 이것을
++       하나 생성합니다. `#port`와 `#stop()`을 가진 값으로 직접 쓸 수도 있으며, 테스트는 이
++       방식으로 `Monitor` 없이 이것을 다룹니다. `WebserverErrorPage`와
++       `Httpd.Event is Loggable`이 필요합니다.
+
+% 2 1 0 11ca47393a077eeb1da0c35cc7d701a9
+
+% 3 1 0 00065ca490d3959d0667aa72b906c187
+
+% 4 1 0 02daeacb592eaf6e0f76c9fa54f26279
+
+% 5 1 0 141372e548c7d67b142a6e321b8e89ef
+
+% 6 1 0 03468c34dbd0e853007a6ca577d2d4cc
+
+% 7 1 0 04bce3c96b7669d91a17af83e0686e71
+
+% 4 1 0 1f359c15cc15df281f539dc0e6bdcdc9
+
+% 0 1 0 005fb60f960bf3890ef7f10ca50959df
+
+% 0 1 0 14535ee01529ce6f0d619005b193f946
+
+% 0 1 0 1349b5a346a53b811c1eddf05323eb39
+
+% 1 1 0 1b724ea3068f05841b4ebbe0a9b42af6
+
+@ 0 9 0 09085bf95cd9abcf04929115cb5275a5
++       계약은 블로킹하지 않는 핸들러입니다. 즉 이미 가진 것으로 응답을 계산하거나, 다른
++       작업에 일을 넘기고 메모리에 있는 것으로 답하는 핸들러입니다. 스트리밍(`Flowing`)
++       응답은 쓰이기 전에 레인 위에서 끝까지 강제로 계산됩니다. 레인이 인라인으로 서비스할
++       수 없는 요청, 즉 청크 단위이거나 너무 큰 본문, `Expect:
++       100-continue`, 프로토콜 업그레이드는 리액터를 떠납니다. 채널과 이미 읽은 모든
++       바이트가 `SocketServer#serveConnection`을 실행하는 가상 스레드에 넘겨지고, 그
++       스레드는 처음부터 소켓을 소유했던 것처럼 요청을 다시 파싱합니다. 한도를 넘는 헤드는
++       `431`(또는 `414`, `400`)로 거부됩니다. 스레드는 데몬이므로, 리액터는 메인 스레드가
++       끝난 JVM을 붙잡아 두지 않습니다.
+
+% 1 1 0 0052fca43a8ad441067c74307de9ff33
+
+% 1 1 0 0900333730fa3ba402c902f2022b6c08
+
+@ 0 2 0 1a9516634f910131030c96442f40e47e
++   entry #port   바인딩된 포트: 요청한 포트, 또는 `0`을 요청했을 때 시스템이 고른 포트
++   entry #stop   리스너를 닫고, 모든 레인을 깨우고, 스레드들을 조인함
+
+@ 0 1 0 1cfd04ae7f7d1c04014a82e311750f30
++ entry .WebserverErrorPage   핸들러의 예외가 응답이 되는 방식
+
+% 1 1 0 0036edf659ff69c803c424255d362dc3
+
+@ 0 5 0 0cad8f72486c88d70f8be7b1930a2419
++       `WebserverErrorPage`는 핸들러가 던진 `Throwable`과 핸들러가 서비스하던
++       `Http.Request`로부터 클라이언트가 받을 `Http.Response`를 만드는 함수입니다. 모든
++       백엔드(`SocketServer`, `Httpd`, `Reactor`)는 생성될 때 이것을 given으로 필요로 하며,
++       `webserverErrorPages`에 있는 세 가지(최소한의 것, 스타일을 입힌 것, 스택 트레이스를
++       담은 것)는 이름으로 임포트합니다. 프로그램이 직접 만드는 것은 람다입니다.
+
+% 2 1 0 16d124b752ef719c1c9d219b327976ca
+
+% 3 1 0 15ff0cde11aa08db0dd944b9148ccba7
+
+% 0 1 0 0065453c3cb6fdd20753cb0cd3902f57
+
+% 0 1 0 0d1181d7243829b7029a105cca1e33d3
+
+% 1 1 0 174dee93b2e85e0d0be44a9a238885a5
+
+@ 0 3 0 18e9ae76a53429061e19611e8276d5fb
++       핸들러의 예외는 던져진 예외로서 핸들러를 빠져나올 때에만 오류 페이지에 도달합니다.
++       핸들러가 제공하는 `Tactic`을 통해 발생한 오류는 핸들러가 스스로 처리할 일입니다.
+
+% 0 1 0 128068b057c31da21d5278f289dda8bb
+
+% 0 1 0 1a9ce93c2649f60a143c6094c5dbcdd4
+
+@ 0 1 0 1713768c274cd8b010051fe5ca2afb1c
++   entry #handle   던져진 예외와 그것이 중단시킨 요청에 대한 응답
+
+@ 0 1 0 0130d91e2ce8819c0cb1bcc167f57c65
++ entry .webserverErrorPages   표준 오류 페이지, 각각 이름으로 임포트하는 given
+
+% 1 1 0 1f73086cfcdf84c4153fce0db0069002
+
+@ 0 6 0 0775a8762d232562086f4ba21b43b13c
++       모든 서버에는 `WebserverErrorPage`가 필요하며, 기본으로 선택되는 것은 없습니다.
++       `minimalErrorPage`는 의존성이 없는 한 줄짜리 텍스트 응답입니다.
++       `styledErrorPage`와 `stackTracesErrorPage`는 scintillate의 JAR에 함께 묶인 템플릿으로
++       만든 HTML 페이지로, 스코프에 있는 `Classloader` given(예를 들어
++       `classloaders.threadContextClassloader`)을 통해 템플릿을 읽습니다. 후자는 예외의 스택
++       트레이스를 담으므로 개발에는 맞지만 운영 환경에는 맞지 않습니다.
+
+% 2 1 0 0b68f1448fa7bdba17142d1924fc2f05
+
+% 3 1 0 0eacdf236a55fb7b030e96c920408236
+
+% 1 1 0 1d20673c1990a24c1f6dbd1b361fe801
+
+% 0 1 0 168672ef579d996c18d79bd753101717
+
+% 1 1 0 0d31649fd1d24cf102b7ba0ba4356398
+
+@ 0 3 0 11858f908550597e0b2feb1c76575841
++   entry .minimalErrorPage   _An error occurred which prevented the request from completing._라는 텍스트를 담은 `500`
++   entry .styledErrorPage   스타일을 입힌 HTML 페이지를 담은 `500`; 함께 묶인 템플릿을 위해 `Classloader`가 필요함
++   entry .stackTracesErrorPage   예외의 스택 트레이스를 보여 주는 스타일 입힌 HTML 페이지를 담은 `500`; `Classloader`가 필요함
+
+@ 0 6 0 0b9cf3ba7d07b7721b6ff1eba08fccc0
++ entry .request   핸들러 안에서, 서비스 중인 요청
++     `request`는 컨텍스트에 있는 `Http.Request`에 대한 인라인 접근자로, 핸들러 안에서는
++     서비스 중인 `Http.Connection`, 즉 응답할 수단을 함께 갖춘 요청입니다. 메서드, 버전,
++     호스트, 대상, 헤더, 쿠키, 본문을 제공하므로, 라우팅은 `request.target`에 대한 매칭이고
++     콘텐츠 협상은 `request.headers`를 읽는 일입니다. 핸들러는 관심사를 하나씩 늘려 가며
++     자랍니다.
+
+% 2 1 0 162823a92a642a9c1bb143acf20849cb
+
+% 1 1 0 0a47f914ed53260906bd03717b3d64ff
+
+@ 0 1 0 0893083ca0512dd219d458c28dd24429
++       label 모든 요청에 대한 하나의 응답
+
+% 1 1 0 13a1a0a75fd294380e014988c6c13baa
+
+% 2 1 0 12f64e4ac1872f3b191e256ab29aca34
+
+% 3 1 0 0387166f38dec55619f4d5f2c8437929
+
+% 4 1 0 0010d7a32ed817ca0120cdaccca72a48
+
+% 5 1 0 162ee25a80bfee8702a86b3e3dee992a
+
+% 6 1 0 110d4cc657d0050801090320760afd69
+
+% 7 1 0 0a154dd3930c81f3104dee8a7c9504a3
+
+% 9 1 0 0ddb371482e872991b495bfd26e95290
+
+% 10 1 0 01d2edcaf143174011a80526b1917ec2
+
+% 0 1 0 0308157f658685fc1907402deaab0936
+
+% 1 1 0 1736463c3be7d105173c1721db834e6e
+
+@ 0 1 0 147846e0cb1116041a9093dd275eb900
++       label 요청 대상에 따라 라우팅됨
+
+% 1 1 0 0d3b176a146d90eb0fa5e0d3af9edcfc
+
+% 2 1 0 02961e583fe5a28111cf66f77e109fa4
+
+% 3 1 0 02f9353c2c5623d015969f42f9dc8ddc
+
+% 4 1 0 05b5c535773273c20ff2bb35c3838bee
+
+% 5 1 0 15a706d42d5093a40e5906a0b095b52d
+
+% 6 1 0 1723b5379589510c05e58ff7338929ae
+
+% 7 1 0 1fa5607a49b3b1c80da7e3f2a4aedf33
+
+% 9 1 0 1995199de4bc0485156faa347ab38d27
+
+% 10 1 0 0a018c6d0dbb66070a2e6a3279cf7eb4
+
+% 0 1 0 15dba2f5e028c4af056191491d6fd5db
+
+% 0 1 0 07e2e7dd22e887f00bc68596126daeae
+
+% 0 1 0 1e7212cd8b8b83710ec83fd49c818210
+
+% 0 1 0 129d0e99958dd3ba0e50af74806e0e50
+
+% 1 1 0 1c82ae4c0a93a8ab06c0e221eae75f93
+
+@ 0 1 0 1282f9d08980f31707a65e6932717899
++       label 도착하는 대로 읽는, POST로 보낸 본문
+
+% 1 1 0 1f36da017fa001d10587dd76f869172d
+
+% 2 1 0 0359d28664bf9c670e4d2432d3252d1e
+
+% 3 1 0 18d46ba39ff48f320c9c379c2d0049c1
+
+% 4 1 0 0cbc5acb4e6e388d1018d469ac2ff1ce
+
+% 5 1 0 162de33f0e94e0290dd1373e09d2e2e9
+
+% 6 1 0 19ea5eeb6f347bfb02919104af22d4f3
+
+% 7 1 0 14fbe827aee55559183ea7712c25703f
+
+% 9 1 0 12801c7a7a3945e402169972ddc63fd1
+
+% 10 1 0 07d3cd2d643d55f21ff79dfbc3977345
+
+% 11 1 0 10b0752604ab16d611f100029dd7e7a4
+
+% 0 1 0 1cfba17f3e34588103803f725ef8f8a7
+
+% 1 1 0 03f0e446485e66650a7693e0dfd5e5e0
+
+% 2 1 0 1dd6ff0a40bf224d003f5b7e2350c6a4
+
+% 3 1 0 199b662af5c594de02456010a848ad01
+
+% 1 1 0 1149308149f82a901f29f5ba8223dd6e
+
+@ 0 1 0 1cde1f1cae0d0eb003c1354e87c494cf
++       label 쿠키, 그리고 쿠키가 없는 방문자를 위한 리디렉션
+
+% 1 1 0 15e261173956afa21ab0b56262d63798
+
+% 2 1 0 0443e58a9a16cf3c1f2e0d24c7f8d0c3
+
+% 3 1 0 071da3abd1d98ecd1e19f56a91702ba2
+
+% 4 1 0 079304474309c9e419db2d554101532f
+
+% 5 1 0 150ed6bd173c374108a60349cc454569
+
+% 6 1 0 1af01ec922f01a710127836e0b25757a
+
+% 7 1 0 03b8c8a9c5faf5e117e6d8a96482302c
+
+% 9 1 0 047a4c135fa898af0f4fa92251f58275
+
+% 10 1 0 192fb466672dd5c50cad6699c3749a59
+
+% 11 1 0 0d02341a24dbc6881c01b632133607ad
+
+% 0 1 0 04de1477de01ccc6197d0223750d55ee
+
+% 0 1 0 18f9d3756d4d0a071517be5984d14258
+
+% 0 1 0 1de825075c9eac900f83687b0badcfc7
+
+% 0 1 0 0a63e39f788c878c1633c6b80bc96844
+
+% 1 1 0 13b67a5dc685e72c1fe61908d7572027
+
+% 2 1 0 064dffdcee937a8b0d544f046950bd01
+
+% 3 1 0 1adcbe2845f387c20b492e38bbb5b26a
+
+% 1 1 0 12015e597dd7a73c104443d25738b5dc
+
+% 1 1 0 11e767d9efb47d1a0f4b85a0051bf1dd
+
+@ 0 6 0 16cd894d86229fc900e364686fcb8b0f
++     본문은 연결이 소유한 스트림입니다. `request.body()`는 이전 읽기가 멈춘 곳에서부터
++     이어서 읽으므로, 본문 전체가 두 번 이상 필요한 핸들러는 `request.body().memoize`를 한
++     번 호출하고 그 결과를 보관합니다. 핸들러가 읽지 않고 남긴 것은 다음 파이프라인 요청에
++     이르기 위해 서버가 (64 KiB까지) 비워 냅니다. `request`는 `infer[Http.Request]`이므로,
++     핸들러 밖에서는 컨텍스트 `Http.Request`가 없어 컴파일 오류가 됩니다.
+
+@ 0 4 0 10aa2f911e2b776f06fddebec7fae6cb
++ entry .cookie   핸들러 안에서, 이름으로 지정한 요청 쿠키의 값
++     `cookie(key)`는 `request.textCookies(key)`입니다. 쿠키의 값을 `Text`로 주며, 요청에 그
++     이름의 쿠키가 없으면 `Unset`입니다. 컨텍스트에 `Http.Request`가 필요하므로 핸들러에서
++     호출합니다.
+
+% 2 1 0 071e1d3a4888c4bd1e16dcbda22f834d
+
+% 3 1 0 128823d4013b31fe1871f3d0ef1cbfbb
+
+% 0 1 0 172ab654f9ff3bff1c6a727964dc55d9
+
+% 1 1 0 188840c1c037e94d12cfad63b78a2b57
+
+@ 0 8 0 0f08b171e55d77050cad48fffd3c9e74
++ entry .basicAuth   응답을 HTTP Basic 인증 뒤에 보호함
++     `basicAuth(validate, realm)(response)`는 요청의 `Authorization` 헤더를 검사합니다. 헤더가
++     `Basic` 자격 증명을 정확히 하나 담고 있고 `validate(username, password)`가 참이면, 이름에
++     의한 `response`가 평가되어 반환됩니다. 잘못된 자격 증명에는 `403
++     Forbidden`으로 답하고, 자격 증명이 없으면 `401 Unauthorized`와 함께 `WWW-Authenticate: Basic
++     realm="…", charset="UTF-8"` 챌린지로 답하며, 이 챌린지는 브라우저가 입력 창을 띄우게
++     합니다. 컨텍스트에 `Http.Connection`이 필요하고, 헤더를 파싱할 수 없을 때 발생시킬
++     `Tactic[Auth.Error]`가 필요합니다.
+
+% 2 1 0 163aad882e0704531c0f8d4500cdf8b7
+
+% 3 1 0 1a5a3c249746500a16c0dd5fb56b2203
+
+% 1 1 0 0e3bcc542e4df8490371466e2b036867
+
+% 0 1 0 1c19eec46bf6fc6d05a36fc4f2028b63
+
+% 0 1 0 05165046fc9ce9971d7b42a7ca9155b5
+
+% 0 1 0 184c1de5bcfe9ae11c5af33d554db44c
+
+% 1 1 0 0b65a8d81486d21908657104bcca2e4d
+
+@ 0 6 0 141b67b6395372271a3e09ca8435571b
++ entry .as   `Acceptable`을 통해 요청 본문을 타입 있는 값으로 읽음: `request.as[Multipart]`
++     `Http.Request`의 확장으로, 임의의 `body: Acceptable`에 대한 `request.as[body]`이며,
++     요청을 그 헤더와 본문에 따라 디코딩합니다. scintillate가 제공하는 인스턴스는
++     `multipart/form-data` 업로드를 위한 `Acceptable.multipart` 하나뿐입니다. 이 확장은
++     `soundness` 우산 패키지로 내보내지지 않는데, distillate의 제네릭 `as`(`Decodable`을 통해
++     `Text`를 디코딩함)가 같은 이름을 가지기 때문입니다. `scintillate.as`로 접근합니다.
+
+% 2 1 0 16b6094d25358e760c1a9c82356e5270
+
+% 3 1 0 0fc2092d8eda3af20240f97dc257f20c
+
+% 0 1 0 0320632edf6730aa17a7a4c69681dfd3
+
+% 1 1 0 190d62cc417ea2e315c85fdc99938c09
+
+% 0 1 0 0803952cae2aad0e10e9f43d60f7d5aa
+
+% 0 1 0 09ada703ce6a7faf0e181d389bed77a3
+
+% 0 1 0 059099e796bb0b7805ce5a3bc045fe77
+
+% 1 1 0 1266550d211e8bde148c26e872ce8b59
+
+@ 0 1 0 012b1abacbc013500e998f4d41448eb4
++ entry .Acceptable   요청 본문을 값으로 읽는 타입클래스: `request.as[T]`
+
+% 1 1 0 06e280c2964d4dbc1b965b40969ddcd8
+
+@ 0 4 0 107f353c26a8ca391e6fe24a02b532a7
++       `T is Acceptable`은 `Http.Request`가 그 헤더와 본문으로부터 `T`가 되는 방법을 나타내며,
++       `request.as[T]`(`scintillate.as` 확장)가 이를 적용합니다. 라이브러리의 인스턴스는
++       `multipart/form-data` 본문을 파싱하는 `.multipart` 하나이며, 프로그램은
++       `MyType is Acceptable`을 given으로 제공하여 자신만의 인스턴스를 추가합니다.
+
+% 0 1 0 1b26cd4286fe7b60047ffddec07e5915
+
+@ 0 7 0 1ec58eb3fa9c3b8718da90cec895503a
++   entry .multipart   `multipart/form-data` 요청을 파트별로 `Multipart`로 읽음
++       `Content-Type`이 `boundary` 매개변수를 가진 `multipart/form-data`인지 검사하고, 본문을
++       `Multipart.parse`로 파싱합니다. 파트는 본문이 도착하는 대로 그 본문에서 대여되므로,
++       핸들러는 다음 파트로 넘어가기 전에 각 파트의 내용을 읽습니다.
++       `Tactic[Multipart.Error]`가 필요합니다. 콘텐츠 타입이나 경계가 없거나 잘못되었으면
++       사유 `MediaType`으로, 본문이 중간에 끊겼으면 `Truncated`로 발생합니다.
++   entry #accept   요청에서 읽은 값
+
+@ 0 1 0 0f1a63e94cd9c3be05aff198b62b3f16
++ entry .Redirect   리디렉션하는 응답: `302 Found` 또는 `301 Moved Permanently`
+
+% 1 1 0 1e8094f79dea46211b5804fc0078f5f7
+
+@ 0 4 0 10e8260644469ac302d6dd811533adfa
++       `Redirect(location, permanent)`는 `Servable` 값이므로, `Http.Response(Redirect(…))`는
++       상태와 `Location` 헤더를 가진 응답입니다. `location`은
++       `Abstractable across Urls to Text`인 어떤 타입(`Text`, `HttpUrl`)이든 될 수 있으며,
++       `permanent`(기본값 `false`)는 `302` 대신 `301`을 고릅니다.
+
+% 2 1 0 0503f82aa192c46d16e203fa7361228b
+
+% 3 1 0 1ce2dd90f52bdfd61f913554cc5bc363
+
+% 0 1 0 1d8a6f9aa03bf97504b79e6c4ebec385
+
+% 0 1 0 10265137131e6e2d11410c867f70d249
+
+% 1 1 0 17d870155242c3250240d28f983d744c
+
+@ 0 4 0 1becbf2a41bf7f98070fb2f6beaf5325
++   entry .apply   URL 같은 임의의 값으로부터 만드는 `Redirect(location, permanent = false)`
++   entry .redirect   리디렉션을 `Location` 헤더가 있는 응답으로 렌더링하는 `Servable`
++   entry #location   대상, 텍스트로 나타냄
++   entry #permanent   리디렉션이 `302`가 아니라 `301`인지 여부
+
+@ 0 1 0 0cac40ec6001b0e81702cdab0556685a
++ entry .NotFound   서비스 가능한 값을 `404 Not Found` 응답으로 감쌈
+
+% 1 1 0 18a640e10faf64111aaa7b8ae5a140f2
+
+@ 0 3 0 09efc24390fa28fd09e9aab4498b0239
++       `NotFound(content)`는 `content`(텍스트, HTML, JSON 등 임의의 `Servable` 값)를 다른
++       경우에 서비스될 때와 똑같이 그 헤더와 본문 그대로 서비스하되, 상태만 `404`로 합니다.
++       라우트 매칭의 마지막 케이스로 흔히 쓰입니다.
+
+% 2 1 0 065d1016b14e59d11cb50e0ec58331cb
+
+% 3 1 0 1d448a8108eca64c19c576caea74d419
+
+% 0 1 0 160e8b68a8a7688a19e1a63607d6127a
+
+% 1 1 0 02635977b323b1891612cd01c217c9a4
+
+@ 0 2 0 0ff3cdebb4c80e6b147b1c9e3cdf47b6
++   entry .servable   `content is Servable`이 주어졌을 때 `NotFound[content]`에 대한 `Servable`
++   entry #content   `404`와 함께 서비스되는 값
+
+@ 0 1 0 12ef6b7de88b6a560b7ba0084a806065
++ entry .Unfulfilled   서비스 가능한 값을 `500 Internal Server Error` 응답으로 감쌈
+
+% 1 1 0 0a23724d8966d8f3106d789ce0b24364
+
+@ 0 3 0 10281684f2285d841acc946bd50f3481
++       `Unfulfilled(content)`는 `content`를 그 헤더와 본문은 유지한 채 상태 `500`으로
++       서비스합니다. `webserverErrorPages`의 given들은 이것으로 응답을 만들며, 자신의 실패를
++       감지한 핸들러도 똑같이 할 수 있습니다.
+
+% 2 1 0 1c8a3226c40bea710fb0183c389dfe25
+
+% 3 1 0 0dad88273e4637fc12afbb1f13593fd3
+
+% 0 1 0 0d91cc016f88aa5f01762b4ad3140307
+
+% 1 1 0 06def9814d57fb42092d9ec20c38b98a
+
+@ 0 2 0 19c01551aa15adb50fb0c8271ee530ea
++   entry .servable   `content is Servable`이 주어졌을 때 `Unfulfilled[content]`에 대한 `Servable`
++   entry #content   `500`과 함께 서비스되는 값
+
+@ 0 1 0 0f3b497909c695ae1e41df431d6541ba
++ entry .NoCache   서비스 가능한 값을 캐싱을 금지하는 헤더로 감쌈
+
+% 1 1 0 058869ac8378c31a038f4dcf6fb9137a
+
+@ 0 3 0 059fc85a9753942f186773004dee22c1
++       `NoCache(content)`는 `content`를 그 자신의 상태와 본문으로 서비스하되, 앞에
++       `Cache-Control: no-store`, `Pragma: no-cache`, `Expires: 0` 헤더를 덧붙이므로,
++       브라우저도 프록시도 이를 보관하지 않습니다.
+
+% 2 1 0 0d3714d677d6ba8c182ba15e1e04e85a
+
+% 3 1 0 19ef3c48a102fee817f95811bd3c7f21
+
+% 0 1 0 1aeccb517d82acda0ccaf0817b8ae755
+
+% 1 1 0 0063eb2c11761e641128b4fb67ae6e87
+
+@ 0 2 0 0a91c74bc857028714b96fa44b673fae
++   entry .servable   `content is Servable`이 주어졌을 때 `NoCache[content]`에 대한 `Servable`
++   entry #content   캐시 없이 서비스되는 값
+
+@ 0 1 0 03e5c28c01ea5bca0bb9999362fd59c5
++ entry .httpServers   포트 위의 `Protocolic` 프로토콜로서의 HTTP: `tcp"8080".serve[Http](handler)`
+
+% 1 1 0 1b61be72277737981edf08b903d4560b
+
+@ 0 9 0 18588e3a53e99aae190f5026015b6422
++       urticose의 `port.serve[protocol](handler)`는 `protocol is Protocolic over port` given을
++       통해 포트에서 프로토콜을 서비스하며, 이 네 given은 `Http`를 `Tcp.Port` `80`, `443`,
++       `8080`, `8000` 위의 그런 프로토콜로 만듭니다. `jdkHttpserver`와
++       `jdkHttpserverPublic`은 `Httpd`를 통해, `soundnessHttpd`와
++       `soundnessHttpdPublic`은 `SocketServer`를 통해 서비스하며, `Public` 변형은 `localhost`만이
++       아니라 모든 인터페이스에 바인딩합니다. 하나를 이름으로 임포트하며, 핸들러는 `handle`이
++       받는 것과 같은 컨텍스트 함수입니다. 각 given은 자신을 만드는 데 쓰인
++       `Tactic[Httpd.Error]`, `Monitor`, `Probate`, `Httpd.Event is Loggable`,
++       `WebserverErrorPage`를 보유하므로, `SocketServer#handle`과 같은 컨텍스트 값들이
++       필요합니다.
+
+% 2 1 0 02f6d2a0c432bfce1dd3cb57d7e17ea9
+
+% 3 1 0 0762c29109c5a5ff04b6adeab08182a5
+
+% 4 1 0 1ac929b3999a273d18580e083e7f1ffb
+
+% 5 1 0 0a091b34f651f002093b7350af14c1fe
+
+% 6 1 0 0ec630783f5aa0060665e1d9abceb3b5
+
+% 7 1 0 16e6f3ecb020585a1cfce91801104766
+
+% 8 1 0 1b3ba51135d8ebf4089c83f10ccdb039
+
+% 9 1 0 1d421d6be4099eac0fe8087ee6dbdef4
+
+% 10 1 0 0e4a02cc4e6fa1fe009c8a9f920465df
+
+% 0 1 0 1e5e0a61e64bc2840669a827caf48567
+
+% 2 1 0 11bd70080294d0c71ba4c571835fc6be
+
+% 0 1 0 19daf22a75c9782f04523219ed6ca07f
+
+% 1 1 0 07949cc3ea610e381de03e81525faf4e
+
+@ 0 3 0 11c14fed33ac6b041a49ae10388c7866
++       `soundness` 우산 패키지에서 이 넷은 `export`가 아니라 손으로 작성한 전달 given인데,
++       합성된 export 포워더는 캡처 애너테이션이 붙은 세분화 타입을 잃기 때문입니다. 이름은
++       같습니다.
+
+% 0 1 0 1facd88cca386e8f095b56321e1312f3
+
+% 1 1 0 021cd7636ac9454812fa249e6cd2cf0d
+
+% 2 1 0 1f6395ed6771fff81d67650fb909db49
+
+@ 0 8 0 00d1c0916e12553815039796dd5004d4
++   entry .HttpdFor   이 given들의 타입: `Tcp.Port of port` 위의 `Http is Protocolic`으로, `Http.Connection`을 서비스함
++       `HttpdFor[port]`는 `Protocolic`을 `Transport = Tcp.Port of port`, `Request =
++       Http.Connection^`, `Response = Http.Response`, `Server = Service`로 세분화합니다.
++       우산 패키지의 포워더가 이름을 부를 수 있도록 공개되어 있습니다.
++   entry .jdkHttpserver   `localhost`에서 `Httpd`가 서비스하는 `Http`
++   entry .jdkHttpserverPublic   모든 인터페이스에서 `Httpd`가 서비스하는 `Http`
++   entry .soundnessHttpd   `localhost`에서 `SocketServer`가 서비스하는 `Http`
++   entry .soundnessHttpdPublic   모든 인터페이스에서 `SocketServer`가 서비스하는 `Http`
+
+@ 0 1 0 08df0bad8277b8270f1e3c518097e807
++ entry .Http2Serve   TLS `SocketServer` 뒤의 HTTP/2 엔진: 협상된 연결 하나의 스트림들을 서비스함
+
+% 1 1 0 193243313c915c1a0104e44c26dc5078
+
+@ 0 11 0 003b316c1a3f4331001c7bb77b299646
++       TLS 소켓이 ALPN으로 `h2`를 협상하면 `SocketServer`는 여기로 넘깁니다. 클라이언트가
++       시작한 각 스트림은 핸들러가 자신의 가상 스레드에서 서비스하는 `Http.Connection`이
++       되므로, 연결 위에 다중화된 요청들은 동시에 실행됩니다. 엔진은 흐름 제어, HPACK,
++       트레일러(응답의 `Trailer` 헤더는 gRPC의 `grpc-status`처럼 본문 뒤에 보내는 헤더들을
++       지정함)를 적용하며, 자신이 처리하지 않는 프레임 타입은 허용하고 넘어갑니다. 두
++       메서드 모두 연결이 유지되는 동안 호출한 스레드를 블로킹하고, 핸들러나 스코프를
++       `AnyRef` 캐리어(연결에서 응답으로 가는 `AnyRef => AnyRef`, 또는 `Http2Session` 위의
++       `AnyRef => Unit`)로 받습니다. 그래서 프로그램은 여기가 아니라 `SocketServer#handle`이나
++       `#handleSession`을 통해 HTTP/2에 접근합니다. 응답 본문은 메모이즈되지 않고 스트림에서
++       블록 단위로 내보내집니다. 텍스트 인코더로 변환한 본문은 `memoize`에서 끝나지 않습니다.
+
+% 1 1 0 08228c041f25eaed1a3003869f818d8d
+
+% 1 1 0 057ed4328672f7871369a47e7914fefd
+
+@ 0 9 0 06e754c73631da5803eec0979a8a3c70
++   entry .serve   소켓의 스트림 위에서 HTTP/2 연결의 모든 스트림을 핸들러로 서비스함
++       `serve(handler, in, out, port)`: `in`과 `out` 위에 서버 연결을 열고, 클라이언트가
++       `GOAWAY`를 보내거나 소켓이 닫힐 때까지 각 스트림에 대해 핸들러를 실행합니다.
++       `Monitor`, 연결 시작을 위한 `Tactic[Async.Error]`, 그리고
++       `Httpd.Event is Loggable`이 필요합니다.
++   entry .serveSession   HTTP/2 연결을 세션으로 서비스하며, 스코프에 `Http2Session`을 대여함
++       `serveSession(scope, in, out, port)`: `.serve`와 같지만, 스코프가 `handle`이 모든
++       스트림을 서비스하는 `Http2Session`과 함께 한 번 실행됩니다. 스코프가 준비한 상태는 그
++       연결의 스트림들이 공유하며, 다른 연결의 스트림과는 공유하지 않습니다.
+
+@ 0 1 0 16a56630bd2483c415c486c83d8a1d43
++ entry .Responder   상태, 헤더, 본문을 받는 싱크: `sendBody`와 `addHeader`
+
+% 1 1 0 1355301846c16fcf081139c8a1e05044
+
+@ 0 6 0 172b66a9ff0ca7d511b14980c6468b6f
++       최소한의 응답 싱크입니다. `#addHeader(key, value)`는 헤더를 추가하고
++       `#sendBody(status, body)`는 상태를 `Chain[Data]`로 주어진 본문과 함께 보냅니다.
++       선언되고 내보내지지만, 이 컴포넌트의 어떤 백엔드도 구현하지 않습니다. 백엔드들은
++       `Http.Connection.Respond`를 통해 응답합니다.
++   entry #sendBody   상태와 데이터 블록으로 된 본문을 보냄
++   entry #addHeader   응답 헤더를 추가함
+
+@ 0 1 0 014e75eb1c71d98d0c1f1dc72ac8f801
++ entry .JavaServlet   서블릿 컨테이너를 위한, Jakarta `HttpServlet`으로서의 핸들러
+
+% 1 1 0 0f22904fc793645a153db858572d970e
+
+@ 0 9 0 00bb02e72f919fcf160612a1ed4942aa
++       `JavaServlet(handle)`은 각 서블릿 요청을 `Http.Connection`(메서드, 버전, 호스트, 대상,
++       소문자로 바꾼 헤더, 서블릿의 입력에서 스트리밍되는 본문)으로 바꾸고, 그 위에서
++       `handle`을 실행하며, 응답의 상태, 헤더, 본문을 서블릿 응답을 통해 되돌려 쓰는
++       `HttpServlet`입니다. 스트리밍 본문은 청크 단위로 씁니다. `scintillate.servlet`
++       컴포넌트에 있습니다. 핸들러는 컨텍스트 함수가 아니라 평범한 함수
++       `Http.Connection => Http.Response`인데, 컨텍스트 함수 클래스 매개변수는 하위 클래스의
++       상위 클래스 인자에서 적용할 수 없기 때문입니다. 하위 클래스(또는 `.Fn`)가 이를
++       제공합니다. 본문 읽기 오류나 파싱할 수 없는 호스트는 서블릿의 표준 출력에 찍히며,
++       후자에는 `400`으로 답합니다.
+
+% 2 1 0 0d23fa8bd63185ac0599a6c1e848fdaa
+
+% 3 1 0 02bf4d16b8efa8f119dbbdc570a08949
+
+% 0 1 0 17ef4a4f6693d4111aaade83e07cfd42
+
+% 1 1 0 082ae4a7839bcbe8057ad59936f2840f
+
+@ 0 1 0 0cdb181b1893d4f21281d73fdad62410
++       `@servlet` 애너테이션은 메서드로부터 그런 클래스를 생성합니다.
+
+% 0 1 0 0bce33c49929c39b1981288ed533ebcf
+
+@ 0 7 0 0fd03eca9914f97606a270b4d7a7e1e5
++   entry .Fn   `JavaServlet.Fn(handle)`: 함수로부터 만드는 서블릿으로, 확장하거나 인스턴스화함
++       생성자가 핸들러를 받는 열린 클래스이므로, 익명 하위 클래스나 생성된 하위 클래스
++       (`@servlet`이 만드는 것)는 자신만의 본문이 필요 없습니다.
++   entry #handle   서블릿 요청과 응답 한 쌍을 핸들러를 통해 서비스함
++       `Http.Connection`을 만들고, 핸들러를 적용하고, 응답을 전달합니다. 서블릿의
++       `service`가 요청마다 이를 호출하며, 예외는 컨테이너로 빠져나가게 하지 않고 표준
++       출력에 찍습니다.
+
+@ 0 6 0 03273e504af14e4c06e8440a531fcd44
++ entry .servlet   `@servlet` 애너테이션: `Http.Response`를 반환하는 메서드가 서블릿 클래스가 됨
++     메서드 `def name(connection: Http.Connection): Http.Response`에 붙이는 매크로
++     애너테이션으로, 그 옆에 `JavaServlet.Fn`을 확장하고 메서드에 위임하는 같은 이름의
++     클래스를 추가하므로, 서블릿 컨테이너가 이름으로 이를 인스턴스화할 수 있습니다.
++     메서드의 결과 타입은 `Http.Response`의 하위 타입이어야 하고, 애너테이션은 메서드에
++     적용되어야 합니다. 어느 쪽을 어겨도 컴파일 오류입니다. `scintillate.servlet`
++     컴포넌트에 있습니다.
+
+% 2 1 0 13072f2d725fb57d16a789561ce9d653
+
+% 3 1 0 1f8737a6735cabb91b2a36f5024089f2
+
+% 0 1 0 185cb4fc1cca0e9604e9b73fd479e4db
+
+% 0 1 0 13229bd9ce4c6765075682cdb905af3d
+
+% 1 1 0 0a334814fa46ed7f1dbc8ec3b356360f

@@ -1,0 +1,49 @@
+jiku 2 language
+
+@ 0 1 0 055efc0cc82a799c010054b5cc5fde80
++ # 타입에 담긴 소리의 형식
+
+@ 0 2 0 1ab5c638c2d994cd166b1336233c0e98
++ `Audio in Wave`는 쓰인 그대로 읽힙니다. WAV 형식으로 된 오디오입니다. `Audio in Aiff`는 다른
++ 타입이므로, 한 형식의 소리가 다른 형식을 기대하는 곳으로 보내지는 일은 결코 없습니다.
+
+% 0 1 0 12705ff5e291290d17fbc8389d59ef4a
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 1 1 0 1fd89d0a41d68ae00a7c626c69803bc1
+
+@ 0 1 0 100666ecb684cd2e081874d5f0ccad04
++   label AIFF가 필요한 곳의 WAV
+
+% 0 1 0 1477c34ff41c7c99183443e1d3238ae1
+
+% 1 1 0 0960c596329e4eb20a0b442aaa85c43a
+
+% 2 1 0 052b5d53c564213f191f74be413a911f
+
+% 4 1 0 09a640ac2045889908e52ad9d9c287d3
+
+% 0 1 0 0145373188e61e8416a9093d089e3446
+
+% 1 1 0 1b32df544fc3dd911063116c15f3980e
+
+@ 0 2 0 1cbd2e2132b11f67096f42997356b803
++   label 변환된 WAV
++   highlight to[Aiff]  `Audio in Aiff`를 돌려줌
+
+% 1 1 0 1733fb050ecf016a1cca692be1cd364b
+
+% 2 1 0 0ee5ed2fba0cbd540e051d8fcece037e
+
+% 4 1 0 0564772d505fcb731b60e7ba5f2b6ef3
+
+% 0 1 0 04ba50964a6fcac1100e86127119d61a
+
+% 0 1 0 18eafb32caed3dd50f976e787bd035ca
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 3 0 1ef32b48d05c34441e704ea69ef689e5
++ [변환과 쓰기](../../soundness/modules/audio.md#converting-and-writing)에서 변환을,
++ [중위 타입](../../philosophy/infix-types.md)에서 타입을 잇는 단어들을 설명합니다.

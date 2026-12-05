@@ -1,0 +1,36 @@
+jiku 2 language
+
+% 0 1 0 0d0c72f6e402301f11c88f2e682182df
+
+@ 0 2 0 06ce82b8b41c65a21fc4d260223726e0
++ 텍스트를 Scala 열거형의 값으로 디코딩했으나 그 텍스트가 어떤 값의 이름도 아닐 때
++ 발생합니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 3 0 0b87946ea6f5cf921c7600b988e1ba48
++ `distillate.Decodable.enumeration`은 `reflect.Enum`을 그 (레이블이 바뀌었을 수도 있는) 이름으로
++ 디코딩합니다. 출력되는 메시지는 `the specified variant ($inputLabel) is not one of the valid variants
++ ($validVariants) of the enumeration $sum`입니다.
+
+@ 0 1 0 12deaba9d48eb288038f5cb1b3ad49d2
++ **예.** `[↯/s.25.3] the specified variant (blue) is not one of the valid variants (red,
+
+% 0 1 0 0498f242743f4cbd16b26e1475622e15
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## 해결 방법
+
+@ 0 2 0 144ec8bac241d0d00d765e3e2a5764d9
++ 나열된 이름 중 하나를 사용하십시오. 전송 형식이 Scala 이름과 다르다면 `@name`이나
++ `Identifiable` 인스턴스로 값의 레이블을 바꾸십시오.
+
+@ 0 1 0 0adad908e6756fa1054b3eb0b9c760c1
++ 이 오류가 생기기 전에는 같은 실패가 `wisteria.Variant.Error`를 발생시켰습니다.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 1 0 1e54a1f5ad32b4081c004d9c958b8eaf
++ - 소스: `lib/distillate/src/core/distillate.Enumerable.scala`

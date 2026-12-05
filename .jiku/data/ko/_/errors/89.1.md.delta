@@ -1,0 +1,47 @@
+jiku 2 language
+
+% 0 1 0 00d86367a96ef12003dfc89c82494938
+
+@ 0 2 0 17d1045161d1c26a031bb1df94400dae
++ Phoenicia가 폰트 파일을 읽을 수 없거나, 페이스를 설정할 수 없는 프로비전에 페이스를
++ 요청할 때 발생합니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 6 0 037e9c87e496846000947f2a0b2c506c
++ Phoenicia는 폰트 파일(대개 TrueType/OpenType)을 파싱하며, 파일에 필수 테이블이 없거나,
++ 알 수 없는 형식을 사용하거나, 매직 넘버 검사에 실패하면 이 오류를 보고합니다. 또한
++ 서체의 `Typesettable` 프로비전이 다루지 않는 `Face`(굵기, 기울기, 너비, 변형, 기능)로
++ `Font`를 만들 때도 이 오류를 보고하여, 문서가 합성되거나 대체된 렌더링으로 넘어가지 않게
++ 합니다. 메시지는 `the font could not be used because $reason`입니다.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## 변형
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 15 0 0cb32a6fa27d64c719fbb7d376703295
++ column  코드
++ column  사유
++ column  의미
++ column  메시지
++ column  해결 방법
++ row  `↯/s.89.1.1`  `MissingTable`  `tag`로 식별되는 필수 테이블을 폰트 파일에서 찾지 못함.  `[↯/s.89.1.1] the font could not be used because the table cmap was not found`  필수 테이블을 포함한 폰트를 사용. 많은 폰트 서브세팅 도구가 필수 테이블을 제거할 수 있음.
++ row  `↯/s.89.1.2`  `UnknownFormat`  테이블은 찾았지만 그 내용이 Phoenicia가 읽을 줄 아는 형식의 어떤 버전과도 일치하지 않음.  `[↯/s.89.1.2] the font could not be used because the table contains data in an unknown format`  OpenType/TrueType 명세의 지원되는 버전을 따르는 폰트를 사용.
++ row  `↯/s.89.1.3`  `MagicNumber`  폰트의 앞부분 바이트가 기대한 매직 넘버와 일치하지 않음. 파일이 Phoenicia가 인식하는 폰트가 아니라는 뜻.  `[↯/s.89.1.3] the font could not be used because the font did not contain expected check data`  파일이 손상되지 않은 TrueType 또는 OpenType 폰트인지 확인하고, 파일을 바이너리 모드로 열었는지 확인.
++ row  `↯/s.89.1.4`  `MissingEncoding`  폰트가 이 리더가 사용할 수 있는 문자-글리프 매핑을 선언하지 않음.  `[↯/s.89.1.4] the font contains no usable character encoding`  유니코드 `cmap` 하위 테이블이 있는 폰트를 사용. 레거시 Macintosh 인코딩이나 기호 인코딩만 가진 폰트는 문자를 글리프에 매핑할 수 없음.
++ row  `↯/s.89.1.5`  `UncoveredWeight`  프로비전이 요청한 굵기의 페이스를 제공하지 않음.  `[↯/s.89.1.5] the font could not be used because Inter is not provided at weight 700`  그 굵기의 파일(또는 `wght` 축이 그 굵기를 포괄하는 가변 폰트)을 포함하거나, 링크된 프로비전의 적용 범위에 그 굵기를 선언하거나, 프로비전에 있는 굵기를 요청.
++ row  `↯/s.89.1.6`  `UncoveredSlant`  프로비전에 이탤릭(또는 정체) 페이스가 없음.  `[↯/s.89.1.6] the font could not be used because Inter is not provided in an italic face`  프로비전에 이탤릭 파일을 추가하거나, 페이스를 정체로 설정.
++ row  `↯/s.89.1.7`  `UncoveredStretch`  프로비전이 요청한 너비의 페이스를 제공하지 않음.  `[↯/s.89.1.7] the font could not be used because Inter is not provided at a stretch of 75.0%`  좁은 너비나 넓은 너비의 파일을 추가하거나, 보통 너비를 사용.
++ row  `↯/s.89.1.8`  `UnknownAxis`  페이스가 폰트에 없는 축을 변화시킴.  `[↯/s.89.1.8] the font could not be used because Inter has no variation axis opsz`  폰트의 `fvar` 테이블에서 정의된 축을 확인. `Sfnt.fvar`가 그 목록을 보여 줌.
++ row  `↯/s.89.1.9`  `AxisOutOfRange`  페이스가 축을 폰트가 허용하는 범위 밖의 값으로 설정함.  `[↯/s.89.1.9] the font could not be used because Inter does not admit 950.0 on its wght axis`  값을 축의 최솟값과 최댓값 사이로 유지.
++ row  `↯/s.89.1.10`  `MissingFeature`  페이스가 폰트의 `GSUB`와 `GPOS` 테이블이 구현하지 않는 레이아웃 기능을 켬.  `[↯/s.89.1.10] the font could not be used because Inter does not implement the layout feature onum`  그 기능을 구현한 폰트를 사용하거나 설정을 제거. `Sfnt.features`가 파일이 구현하는 기능의 목록을 보여 줌.
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 1 0 0e86a3df8efdcb251ec31daa5feda606
++ - 소스: `lib/phoenicia/src/core/phoenicia.Font.scala`

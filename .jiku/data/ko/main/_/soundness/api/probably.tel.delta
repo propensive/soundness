@@ -1,0 +1,97 @@
+jiku 2 language
+
+@ 0 5 0 093bfb1e2ac70bd703936f8547e0d34f
++       같은 셀을 반복 실행한 결과가 여기에 모이며, 이로써 반복된 판정의 누적이 모든
++       테스트 종류로 일반화됩니다. 큐 실행 러너의 워커들이 동시에 기록하므로 뮤텍스로
++       보호됩니다.
++   entry #record   실행 하나를 덧붙임
++   entry #runs   지금까지의 실행들
+
+@ 0 1 0 12e790fccb8f1c331e0d06ee8943bb64
++ entry .Axis   테스트의 입력 변수 하나: 레이블이 붙은 값의 도메인이며, 각 값은 테스트 셀의 좌표
+
+@ 0 25 0 17a59dba5ad25316040947b7e2f24c18
++         명세, 선택 조건이 허용한 셀들의 서로 다른 값들(처음 나타난 순서대로, 창발 축에는
++         없음), 그리고 생산자가 선언한 창발 축이라면 그 값들이 놓일 범위입니다. 호스트는
++         이것들로 축 제약을 자동 완성합니다.
++     entry #spec   축
++     entry #values   허용된 셀들의 값. 창발 축이면 비어 있음
++     entry #least   창발 축이 만들어 낼 가장 작은 값. 선언되었다면
++     entry #most   창발 축이 만들어 낼 가장 큰 값. 선언되었다면
++   entry .apply   레이블과 값들, 레이블과 `Range`, 또는 열거형의 컴패니언 객체로 만든 축
++       `Axis(label)(values*)`에는 값들의 타입에 대한 `Axable`이 필요합니다.
++       `Axis(label)(range)`는 `Axis[Int]`입니다. `Axis(companion)`은 `Enumerable`이 있는
++       열거형의 컴패니언(`valueOf`를 가진 것이면 무엇이든)을 받으며, 열거형의 단순 이름을
++       소문자로 바꾼 것을 레이블로 삼습니다.
++   entry .emergent   선언된 값이 없고 실행이 값을 채우는 축
++       `Axis.emergent[Int](t"N")`: 명세는 창발 축으로 표시되고, 좌표가 도착할 때마다
++       `Entry#cell`이 축의 값을 늘립니다.
++   entry .companion   열거형의 컴패니언 객체가 축을 대신하게 하는 `Conversion`
++       `over` 같은 제네릭 위치는 이 변환을 일으킬 수 없으므로, 대신 명시적인 컴패니언
++       오버로드를 받습니다.
++   entry #label   축의 레이블
++   entry #values   선언된 값들, 선언 순서대로
++   entry #emergent   값이 실행에서 오는지 여부
++   entry #axable   값들의 타입에 대한 `Axable`
++   entry #spec   소거된 `Axis.Spec`
++   entry #point   값 하나를 `Value`로 나타낸 것
++   entry #coordinate   값 하나를, 셀의 주소가 되는 `(Axis.Spec, Value)` 쌍으로 나타낸 것
+
+@ 0 4 0 10588e1a89b327c4155f39fa4e26285a
++       `Axis`를 뒷받침하는 타입클래스입니다. 컴패니언은 `Int`와 `Long`(정수),
++       `Double`(소수, 스코프의 `Decimalizer`로 레이블을 붙임), `Text`(이산), 그리고
++       `Enumerable`이 있는 모든 `reflect.Enum`(이산, 케이스 이름으로 레이블을 붙임)을
++       다룹니다. 호출자가 정의한 타입은 `label`을 제공하고, 수치 타입이면
++       `domain`/`numeric`도 제공합니다.
+
+@ 0 8 0 0ec4022b280cb34f017993aa31a867f4
++   entry .int   정수 축 위의 `Int`
++   entry .long   정수 축 위의 `Long`
++   entry .double   소수 축 위의 `Double`
++   entry .text   이산 축 위의 `Text`. 자기 자신을 레이블로 씀
++   entry .enumerable   `Enumerable`이 있는 모든 열거형. 케이스 이름을 레이블로 쓰는 이산 축 위에 놓임
++   entry #domain   타입의 축 도메인. 기본값은 `Discrete`
++   entry #label   값의 안정적인 텍스트. 보고서에 쓰이고 `axis=value` 선택 조건이 매칭함
++   entry #numeric   수치 도메인에서 값을 숫자로 나타낸 것. 기본값은 `Unset`
+
+@ 0 9 0 046a80707beb756b1c913607368a5c90
++       `Baseline(compare, metric, mode)`의 기본값은 `Geometric` 방식에서 `Cadential`
++       지표의 `Mean`입니다. 세 열거형의 케이스는 패키지 수준으로 내보내지므로,
++       `Baseline(Min, Temporal, Arithmetic)`처럼 한정 없이 쓸 수 있습니다.
++   entry .Compare   셀의 어떤 통계량을 비교하는지: `Min`, `Mean` 또는 `Max`
++   entry .Metric   어떤 수치를 비교하는지: `Cadential`(처리량) 또는 `Temporal`(시간)
++   entry .Mode   비교를 어떤 평균으로 요약하는지: `Geometric` 또는 `Arithmetic`
++   entry #compare   통계량
++   entry #metric   수치
++   entry #mode   평균
+
+@ 0 4 0 1012886bfa00bea71252d5f5db4492fb
++       sedentary의 `Profile`이 JFR 실행 샘플로부터 만듭니다. 프로파일링 시간 창 동안
++       `#total`개의 샘플을 얻었고, `#frames`는 자체 시간 기준으로 샘플 수가 많은 순서로
++       나열한 가장 뜨거운 메서드들입니다. 호스트는 이것을 패키지별로 색칠한
++       히스토그램으로 렌더링합니다.
+
+@ 0 9 0 19acf2a016fc86dd1e97f77ddb8c893d
++       `Selection.parse(terms)`는 호스트가 `Suite#invoke`에 넘기는 항목들을 읽습니다.
++       정체성 항목(16진수 여섯 자리 해시, 모니커, 이름 글롭)은 서로 합집합을 이룹니다.
++       `kind:test|bench|stress|profile` 항목, `tag:a,b` 항목(나열된 태그 중 하나라도 있으면
++       됩니다. 두 번째 `tag:` 항목은 교집합을 이룹니다), 축 제약(`parser=jacinta`, `N<32`,
++       `N>=4`, `N=4..64`, `N=4..`, `N=..64`)은 그 합집합과 교집합을 이룹니다. 그리고
++       `not:<term>` 항목은 마지막에 빼며, 각각은 그 항목이 허용했을 것을 제거합니다.
++       인식되지 않는 항목은 이름 글롭입니다. 글롭은 kaleidoscope의 규칙을 따릅니다. `*`는
++       경로에서 `/`로 이어진 한 마디 안에서만 매칭되므로, 스위트를 넘나들려면
++       `jacinta/**`나 `**/parseJson`처럼 `**`가 필요합니다. 스위트의 id(`-`를 담을 수
++       있습니다)도 매칭됩니다. 빈 선택 조건은 모든 것을 허용합니다.
+
+@ 0 11 0 03128c0b999cc3a01f93c5300069f470
++       `Report` 누적기의 저수준 대응물입니다. 실행이 기록하는 모든 데이터는
++       `Suite#invoke`가 설치하는 싱크를 통해 이 이벤트들 중 하나로도 나가며, 호스트(fume
++       또는 `Suite.run`)는 이것들을 터미널 화면, HTML 또는 그 밖의 무엇으로든 렌더링합니다.
++       이벤트는 풍부하지만 **전송에 안전**합니다. 모든 페이로드는 스칼라, `Optional`,
++       `List`, `Map[Text, Text]`로 이루어진 평평한 case 클래스이므로, 열거형 전체가 직접
++       작성한 인스턴스 없이 BinTEL 스키마와 코덱을 파생하고, `Streamer`가 그것을
++       클래스로더 경계 너머로 운반합니다. 재귀적인 구조는 구조적으로 평평하게 펼쳐집니다.
++       스택 트레이스는 순서대로 나열한 원인 체인(`Trace`)이 되고, `Juxtaposition`은
++       렌더러가 트리를 다시 만들 수 있는 깊이 인덱스 행들(`CompareRow`)이 되며, 지표
++       장부는 레이블이 붙은 값들의 목록(`MetricValue`)이 됩니다. `Message`는 이 경계에서
++       `Text`로 렌더링됩니다.

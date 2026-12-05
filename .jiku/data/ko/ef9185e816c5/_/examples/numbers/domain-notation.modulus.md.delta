@@ -1,0 +1,65 @@
+jiku 2 language
+
+@ 0 1 0 02ea5f8443502c071949685bb3dd495b
++ # 결코 음수가 되지 않는 나머지
+
+@ 0 3 0 14567584fbcbe3441a291f71b022c3cd
++ JVM의 `%`는 왼쪽 피연산자의 부호를 따르므로, 자정 한 시간 전은 `-1`로 나옵니다. `%%`는 0과
++ 제수 사이에 놓이는 수학의 모듈러 연산이고, `**`는 거듭제곱입니다.
+
+% 2 1 0 1928076bfee2ae06143b71ea1baa3e84
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 1 1 0 1fd89d0a41d68ae00a7c626c69803bc1
+
+@ 0 2 0 0ac3b69e03a981021591d95b84e3ac9b
++   label 하드웨어의 나머지
++   highlight %  피제수의 부호를 따름
+
+% 1 1 0 116865c4b717d7dd189ab262292b9755
+
+% 0 1 0 135ac583f348bd6f169d9db35130ac27
+
+% 1 1 0 1d959225533c3e74124d8a6c36ec8fb8
+
+@ 0 2 0 0e3195956c686b75122aeb903535bfc6
++   label 수학의 모듈러 연산
++   highlight %%  항상 0부터 제수까지
+
+% 1 1 0 0040c0bf714198f9034be2735d23936d
+
+% 2 1 0 0a07050e4c8ec5e014fbbc205c19dc33
+
+% 1 1 0 156fde07f0dcea9119d06304554ecf9b
+
+@ 0 2 0 1da58fc62e235d420c9d6cd211832a10
++   label 그리고 거듭제곱
++   highlight **  2의 10제곱
+
+% 1 1 0 17ebd3dcf2d677de036a8803f5df8631
+
+% 2 1 0 10546c6de7e8a4260c0286c430ca6a2d
+
+% 0 1 0 1a63811de76526b8038074b199778849
+
+% 1 1 0 0ccff6aa0923ee42083b38e94de12aeb
+
+% 1 1 0 136d267ff733a60e0f6246170d49df5f
+
+% 2 1 0 1525a46c87e9e0571e7d21b8e7c42b7a
+
+% 0 1 0 08a86cbdc9b8cb0109ed8ce5b435ce67
+
+% 1 1 0 0cd6459499a6bd5203d659b3bcc1b6aa
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 0 1 0 037f00d7b7ed9c2b1aa3cba4cdc0c62b
+
+% 0 1 0 0228362c0661dee113916565ee81ddc5
+
+% 1 1 0 180d7cdf236d21f6060d7fc31f8725dd
+
+@ 0 1 0 0ea24e5ade7df76814603e56e6445dbe
++ [수학](../../soundness/modules/numbers.md#mathematics)에서 다른 연산을 나열합니다.

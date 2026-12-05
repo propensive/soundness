@@ -1,0 +1,1641 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 19f4b02f648a74080e26a7e8d6ed6019
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 0eabacc7d2d59a4901f8b4901c30748a
++ info   모든 모델(sRGB, HSL, HSV, CIELAB, XYZ, CMY, CMYK)의 색을 변환, 혼합, 조정, 패킹함
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 6 0 16928c904ea36dfc0e68021387b6a436
++     _Iridescence_는 작업에 맞는 모델로 색을 표현합니다. 화면에는 `Srgb`, 지각적 거리에는
++     `Cielab`, 직관적인 조정에는 `Hsl`이나 `Hsv`, 인쇄에는 `Cmy`와 `Cmyk`, 장치 독립적인 중심으로는
++     `Xyz`를 쓰며, 메서드 하나 `to[Model]`로 이들 사이를 변환합니다. 각 모델이 자신의 타입이므로
++     컴파일러는 값이 어느 모델에 있는지 알며, 관찰 조건에 좌우되는 변환은 광원이 무엇인지
++     말해 주는 `Colorimetry`가 스코프에 없으면 작성할 수 없습니다.
+
+% 2 1 0 02d61f8ed8651d1203649c17c679fe08
+
+% 3 1 0 0b14f3e536bf294a098cd5c4fd79396f
+
+% 0 1 0 07328927d9e475091e529e10b2460d02
+
+% 0 1 0 0389f6800f929dd709411a3d9b70b9fc
+
+% 0 1 0 0b125fea6daf313106c7d6072b72533e
+
+% 0 1 0 1669b6ca6afaa011040874277d6086f0
+
+% 0 1 0 02b0766f380328231c2234d8164ed432
+
+% 0 1 0 1b0f92cad6d59a3119775e634a019a77
+
+% 1 1 0 0f939b6a2044055e0988b71c15c1392e
+
+@ 0 7 0 1329195cc66c655d0fc9ada13b573b70
++     그 주변에는 다음이 있습니다. 이름 있는 141가지 `WebColors`, 코드가 컴파일될 때 검사되는
++     16진수 리터럴로서 터미널이 기대하는 정수 `Chroma`를 주고 `color`로 `Color in Srgb`로 변환되는
++     `rgb"#abcdef"`, `mixing`에서 임포트한 혼합 모드 아래에서 `mix`로 쌍 단위로 또는 `Daub` 산술
++     (`5*Red + 3*Yellow`)로 비율 단위로 하는 혼합, 조화로운 색 집합을 위한 `Theme`와 `Palette`
++     (Solarized가 내장되어 있고 `luminosity`로 선택함), 그리고 어떤 채널 레이아웃으로든 정수에 패킹한
++     색인 `Pixel[layout]`(고정된 두 패킹 `Rgb12`와 `Rgb32` 포함)입니다.
+
+@ 0 8 0 06bcc68cab3ab26e1c4b5ad4b4cda963
++     이 라이브러리는 소스 집합 하나 `iridescence.core`이며, anticipation의 `Chroma`, `Chromatic`,
++     `Channel` 타입, hypotenuse, geodesy의 `Angle`에 의존하고, JVM, Scala.js, Scala Native용으로
++     컴파일됩니다(`Palette#selectDynamic`은 Native에 없는 리플렉션을 쓰며, 이름 있는 역할들은
++     평범한 메서드입니다). 모든 것이 `soundness` 우산 패키지로 내보내지며, `colorimetry`,
++     `luminosity`, `mixing`, `themes` 선택 패키지는 우산 패키지 자체의 같은 이름 패키지와
++     합쳐집니다. `import soundness.*`는 given을 임포트하지 않으므로 그 given들은 이름으로
++     임포트하며, 각각이 광원, 밝은 또는 어두운 변형, 혼합 모드, 테마처럼 결코 암시적이어서는
++     안 되는 정책을 선택합니다.
+
+% 0 1 0 08a6ba434b9f11a008872e81b1b1c075
+
+% 0 1 0 0eb6401f048e04b01d56e28ddf273900
+
+% 0 1 0 1e9365ef3fbf8563189feb8f649bbf71
+
+% 0 1 0 1a68859dff45ece108a2ed4bb5204dfd
+
+% 0 1 0 07297ef77b26ffd01653ce4464d81e40
+
+% 0 1 0 0c76c7e5c0b6de0b11c41525e98f8627
+
+% 0 1 0 0f9f1d7e7ff23df51124da6fd32723a6
+
+% 0 1 0 012c99f78622c8d40aa94d63de2f2e95
+
+@ 0 1 0 02717694e2ec8b1118648bf45be92cb5
++ entry .Color   어떤 모델 안의 색, `to[Model]`로 다른 모델로 변환함
+
+% 1 1 0 09d8ad54cc9d5c900601d9f9f4e6ecb9
+
+@ 0 5 0 0b0d9efc83bbb0d20554fbb357f8a088
++       모든 색 모델이 확장하는 트레이트입니다. `Color`의 타입 멤버 `Form`은 자신의 모델이며,
++       `to[Model]`은 두 모델의 컴패니언에서 찾은, `Form`에서 `Model`로 가는 `Perceptual`
++       인스턴스를 통해 이를 변환합니다. 전치사 표기 `Color in Srgb`는 `Form`이 `Srgb`인 색을
++       가리키며, `WebColors` 항목과 `Palette` 역할이 가지는 타입입니다. 구체적인 `Srgb`도
++       그러한 색입니다.
+
+@ 0 6 0 142d8143a9f00d2b097be09d7e4473c5
++       선언된 인스턴스는 `Srgb`와 `Xyz`, `Cielab`, `Cmy`, `Cmyk`, `Hsl`, `Hsv` 각각 사이의
++       양방향, `Xyz`와 `Cielab` 사이의 양방향, `Cmy`와 `Cmyk` 사이의 양방향입니다. 모든 모델은
++       `Srgb`를 거쳐 다른 모든 모델에 도달하지만, 호출자가 그 경유를 직접 씁니다.
++       `hsl.to[Xyz]`에는 인스턴스가 없지만 `hsl.to[Srgb].to[Xyz]`에는 있습니다. `Srgb`와 `Xyz`
++       또는 `Cielab` 사이의 경유에는 스코프 안에 `Colorimetry`가 필요한데, 그 모델들은 기준
++       백색에 상대적으로 정의되기 때문입니다.
+
+% 2 1 0 14b1f78ed6af30751e7ba1dccf894659
+
+% 3 1 0 11553ac344a3231713853c172daa137f
+
+@ 0 1 0 008ede7ad352f8b9188b512c1033ca66
++         label sRGB의 색
+
+% 1 1 0 13203db6708125351dd2d4022d91d675
+
+% 2 1 0 10f0a40b3506e88b13221c8cd494917e
+
+% 3 1 0 1f48f8ae5d361fc00cef674461b470b6
+
+% 0 1 0 0ba4c045779a52a11d528fb326c4696e
+
+% 1 1 0 0952c5ccc776de4d117366c1ebe16921
+
+@ 0 1 0 199fa57c375eb9de0a9796b910515503
++         label 색상이 각도인 HSL로
+
+% 1 1 0 170248b42096d5a21859024919090bc7
+
+% 2 1 0 1b439dd4fbeeeb3a1753ad935821054c
+
+% 3 1 0 1a8c3a23c841ed660a78cd769b292013
+
+% 0 1 0 000a8fa900a05e8301ad608aef9fc959
+
+% 1 1 0 0f63ccc76527562f102632085e904b35
+
+@ 0 1 0 0ea02d3df01f81e5138088cef5c6c48c
++         label 주광 기준 백색에 상대적인 XYZ로
+
+% 1 1 0 118d48fe1444fa2516e34de8a81984da
+
+% 2 1 0 163f8d85b721a1c20acd1c8250dfb7e0
+
+% 3 1 0 0baf3b60c6970b750a641b1912552621
+
+% 0 1 0 179cfefe5e6c7816025e3450a8b6d85b
+
+% 1 1 0 1f9030ed81feb70101e0ad852ed86c8f
+
+@ 0 1 0 09f7ede698fecf7d1b5536be37901773
++         label 거리가 지각적인 CIELAB으로
+
+% 1 1 0 00e9ef406dd6a47e1aa27028d57e52c3
+
+% 2 1 0 128b2dcddafa2c0c15b35b8b166b88a0
+
+% 3 1 0 0280272093c1ba830725a1441154821e
+
+% 0 1 0 12ec3f99071307ef072cca8789afa6e0
+
+% 0 1 0 0df89171f1b3d7a00392659b781fd4bb
+
+% 1 1 0 1861c120ddf151500df5027aef0ad884
+
+@ 0 1 0 0af52563e06d5100157a85117c5d797b
++         label 그리고 반올림 오차 안에서 sRGB로 돌아옴
+
+% 1 1 0 1042db607d60661e1e0f88cf6dfcc68f
+
+% 2 1 0 1d9a221825f5fa820085254128cbfd8e
+
+% 3 1 0 01b60c1dcc345fb009bd1c14db11dcec
+
+% 0 1 0 1532dbd33cffba3911f78a4bd6a4ca7c
+
+% 1 1 0 14f0d7397cfb63111ee968ddc60d8679
+
+% 2 1 0 10090428c41cb26c091f0978c9d6683a
+
+@ 0 3 0 0dd801199761aaa0161b9f3afbc43b01
++       색은 `Pure`입니다. 케이퍼빌리티를 갖지 않으므로 자유롭게 저장하고 공유할 수 있습니다. 모든
++       색은 `Chromatic`(`.chromatic`)이므로 터미널이나 이미지가 `Chroma`를 원하는 곳 어디서나
++       받아들여지며, `n*color`는 혼합을 위해 이를 `n` 비율의 `Daub`로 끌어올립니다.
+
+% 0 1 0 0557c1e12d0e66a70ad6428cd2258e01
+
+% 1 1 0 0b4bb97a89c0106f1c72c823fd8e7b78
+
+% 1 1 0 1dc6efcc4574fd47001b828214671927
+
+@ 0 18 0 1aec84ec42a534331c7de7a89ffa5c0f
++   entry .chromatic   `Srgb`로 변환할 수 있는 모든 색은 `Chromatic`임: 터미널과 이미지를 위한 24비트 `Chroma`
++       `Srgb`로 변환하고 각 채널을 `0`–`255`로 확대하며 소수점 이하를 버립니다(`0.5`는 `127`).
++       덕분에 `e"${WebColors.Red}(text)"`가 터미널 텍스트에 색을 입히고, `Fg(WebColors.Red)`가
++       색을 직접 받습니다. `Pixel#chroma`는 대신 반올림하므로, 패킹했다가 언패킹한 색은 채널
++       하나에서 이것과 1만큼 다를 수 있습니다.
++   entry .multiplicable   `Double`에 대한 `parts*color`: 그만큼의 비율을 가진 색의 `Daub`
++       `Daub`는 결과에만 나타나므로 `Multiplicable` 인스턴스는 `Daub`의 컴패니언이 아니라 이곳에
++       있습니다. `0.5*WebColors.Red`의 암시적 스코프는 `Double`과 색의 타입으로 구성됩니다.
++       `Color in Srgb`와 평범한 `Srgb`는 둘 다 같은 `Daub[Srgb]`로 끌어올려지므로 서로 더할 수
++       있습니다.
++   entry .wholeMultiplicable   `Int`에 대한 `parts*color`: 그만큼의 비율을 가진 색의 `Daub`
++       `5*WebColors.Red`는 빨강 다섯 비율입니다. 비율은 덥(daub)을 더할 때만 의미가 있습니다.
++   entry #Form   색 자신의 모델: `Srgb`이면 `Srgb`, 나머지도 마찬가지
++   entry #to   다른 모델로 변환한 색: `color.to[Cielab]`
++       `Form is Perceptual in Model` 인스턴스가 필요하며, 컴패니언들이 모든 쌍에 대해 이를
++       제공합니다. `Srgb`, `Xyz`, `Cielab`이 원본이나 대상일 때는(`Xyz`에서 `Srgb`로 가는 경우는
++       제외) 스코프 안에 `Colorimetry`도 필요합니다. 색을 자신의 모델로 변환하면 항등입니다.
++       결과는 대상의 구체 타입이므로 `to[Hsl].rotate(…)`처럼 이어 쓸 수 있습니다.
+
+@ 0 1 0 156d6c4747e18bde1291ee4ca705968d
++ entry .Srgb   최대 강도에 대한 빨강, 초록, 파랑의 비율로 나타낸 색, 화면의 모델
+
+% 1 1 0 1ae04f00a651c7a0057c639fb22b22fd
+
+@ 0 4 0 11785b85a959a2a51773bab0ad8a07ba
++       `Srgb(red, green, blue)`이며, 각각 `0`–`1` 사이입니다. 다른 모든 모델이 거쳐 가는
++       모델입니다. `Chromatic` 인스턴스는 색을 이곳으로 변환하여 렌더링하고, `Palette`와
++       `Spectrum`은 이곳에서 색을 비교하며, `WebColors`는 이곳에서 정의됩니다. `Xyz`로 가는 길에
++       D65 원색과 함께 표준 sRGB 감마가 적용됩니다.
+
+% 2 1 0 1fd7c957197abe6e1393f8f511a6cd39
+
+% 3 1 0 1ac395aded9fd57518e263489b48618a
+
+% 0 1 0 0998a3f47fe7414901f0e469dd51c13f
+
+% 0 1 0 041d4ae0bbe9150e0a9a31cdb9c48538
+
+% 0 1 0 1b98e6f0b7bdbc9a11477dc31e74b0c7
+
+% 0 1 0 140712b9082078aa055438cc6cbc8ef6
+
+% 1 1 0 12e6fc527239a929128365106ed13bbf
+
+% 2 1 0 089e1a52558332800719be748761b5ea
+
+% 0 1 0 1073c051d014ff6c1953101e71ecf440
+
+@ 0 14 0 09e49cd12d9a339f1de6e59d2f373af6
++   entry .xyz   `Srgb`에서 `Xyz`로: 각 채널을 선형화하고 sRGB 행렬을 적용함; `Colorimetry`가 필요함
++   entry .cielab   `Xyz`를 거쳐 `Srgb`에서 `Cielab`으로; `Colorimetry`가 필요함
++   entry .cmy   `Srgb`에서 `Cmy`로: 각 채널의 보수
++   entry .cmyk   `Cmy`를 거쳐 `Srgb`에서 `Cmyk`로
++   entry .hsl   `Srgb`에서 `Hsl`로: 색상환 위의 `Angle`로 나타낸 색상, 채도, 명도
++       회색(모든 채널이 같음)은 색상이 `0`이고 채도가 `0`입니다.
++   entry .hsv   `Srgb`에서 `Hsv`로: `Angle`로 나타낸 색상, 채도, 밝기(가장 밝은 채널)
++   entry #red   빨강 채널, `0`–`1`
++   entry #green   초록 채널, `0`–`1`
++   entry #blue   파랑 채널, `0`–`1`
++   entry #mix   이 색과 다른 색을 채널별로 주어진 비율로 섞은 것
++       `mix(that, ratio)`는 각 채널에서 이 색의 `(1 - ratio)`와 `that`의 `ratio`이므로,
++       `mix(that)`(비율 `0.5`)은 평균이고, `mix(that, 0)`은 이 색, `mix(that, 1)`은 다른 색입니다.
++       화면 값의 혼합입니다. `Cielab#mix`는 눈이 지각하는 것을 혼합합니다.
+
+@ 0 1 0 1923ea616843f322174d987d5f31d535
++ entry .Hsl   색상, 채도, 명도로 나타낸 색: 색을 조정하기 위한 모델
+
+% 1 1 0 14381cb7e2131a0011330dc477840111
+
+@ 0 5 0 07732299770019bc03888ca4f275f09d
++       `Hsl(hue, saturation, lightness)`이며, 색상은 `Angle`(색상환 위의 한 점이므로 단위를
++       가정하지 않고 `208.8.deg`, `π.rad`처럼 씀)이고 나머지 둘은 `0`–`1` 사이입니다. 메서드는
++       사람들이 손을 뻗는 조정들입니다. 색상을 `rotate`하고, `saturate`나 `desaturate`하고,
++       `lighten`이나 `darken`하고, `complement`를 취합니다. `Hsl`로 변환하고, 조정하고, 다시
++       변환합니다.
+
+% 2 1 0 13bcf530c255ddcc1abe1dce12a49a35
+
+% 3 1 0 0754bb2744dc182e0500c9a8af8501c7
+
+% 0 1 0 0c41bb1a887435321addae07f7a2d454
+
+% 0 1 0 0f7716bcb924fb3d17e4ef8efafda384
+
+% 0 1 0 0e0dfa6bc72ef2c405a0f86fc63df48e
+
+% 0 1 0 01051f4195324ab312d7585bedac7b7d
+
+% 0 1 0 0b31e712870df4b407b2d8538f4283c4
+
+% 1 1 0 032bfd1f1acce9ee0fad723696b46a8e
+
+@ 0 3 0 1a777f3163c14dfe0d0d27a7fd6e189b
++       `Hsl`에는 `Blendable` 인스턴스가 없으므로 그 덥은 더할 수 없습니다. 두 색상을 좌표별로
++       평균하면 둘이 0을 사이에 둘 때마다 색상환을 멀리 돌아가게 되어, 빨강 두 개가 섞여
++       청록이 됩니다. 대신 `Srgb`나 `Cielab`에서 섞습니다.
+
+% 0 1 0 0656060393d4ca2a1067b109a4d91054
+
+% 1 1 0 1462ae0dac158efb18bd92af77403ecc
+
+@ 0 15 0 00f374ba67affee51dfd896865d81ae4
++   entry .perceptual   `Hsl`에서 `Srgb`로
++   entry #hue   색상환을 도는 `Angle`로 나타낸 색상
++   entry #saturation   채도, `0`(회색)에서 `1`(순색)까지
++   entry #lightness   명도, `0`(검정)에서 `1`(흰색)까지
++   entry #saturate   같은 색상과 명도에 채도를 최대로 한 것
++   entry #desaturate   같은 명도에 채도가 없는 것: 회색
++   entry #rotate   각도만큼 돌린 색상, 주값으로 감쌈
++       `rotate(360.deg)`는 색상을 그대로 두며, 0을 지나 뒤로 돌리면 원의 꼭대기로 감깁니다.
++       정확히 0에 떨어지는 회전은 한 바퀴가 아니라 `0`입니다.
++   entry #complement   반 바퀴 돌린 색상: `rotate(180.deg)`
++   entry #pure   채도가 최대이고 명도가 중간인 색상: 그 색상의 가장 순수한 색
++   entry #lighten   명도를 `1` 쪽으로 일정 비율만큼 옮김
++       명도 `0.4`에 대한 `lighten(0.5)`는 `0.7`을 줍니다. `lighten(1)`은 흰색입니다.
++   entry #darken   명도를 `0` 쪽으로 일정 비율만큼 옮김
++       명도 `0.4`에 대한 `darken(0.5)`는 `0.2`를 줍니다. `darken(1)`은 검정입니다.
+
+@ 0 1 0 0166e1fe4dd517fd12710d9fbf5f22b2
++ entry .Hsv   색상, 채도, 밝기로 나타낸 색, 틴트, 셰이드, 톤 포함
+
+% 1 1 0 19487d6b418009db19841d60a5a151ed
+
+@ 0 4 0 0404dc531a94f08707deda7a1f743e41
++       `Hsv(hue, saturation, value)`이며, 색상은 `Angle`, 채도는 `0`–`1`, 밝기는 가장 밝은
++       채널의 강도로 `0`–`1` 사이입니다. `Hsl`처럼 조정하고(`rotate`, `saturate`, `desaturate`,
++       `complement`, `pure`), 화가의 어휘를 더합니다. `tint`는 흰색 쪽으로, `shade`는 검정
++       쪽으로, `tone`은 둘 다를 향해 섞습니다.
+
+% 2 1 0 02f838947e8a4e22122611479ae922dc
+
+% 3 1 0 13ea2cdeff0bf6e018f3a63289f3298e
+
+% 0 1 0 1e7675287584c6250e2706229d6fb5f7
+
+% 0 1 0 0036da7761604efc16f55c2f0fc4c855
+
+% 0 1 0 0967ec1fdaf7c6621c454e806485c08c
+
+% 0 1 0 17c2cdd89072f1590765f25a621b5da2
+
+% 1 1 0 0fa4c9910fb7f70c1949e528dcad0bb1
+
+@ 0 1 0 0fbf3489d5f4e5b5054094b71a69c9df
++       `Hsl`처럼 `Hsv`에도 색상이 원형이므로 `Blendable` 인스턴스가 없습니다.
+
+% 0 1 0 0656060393d4ca201067b109a4d9104a
+
+@ 0 14 0 153a9a8509ca463f010f491e633ebda3
++   entry .perceptual   `Hsv`에서 `Srgb`로
++   entry #hue   `Angle`로 나타낸 색상
++   entry #saturation   채도, `0`–`1`
++   entry #value   밝기: 가장 강한 채널의 강도, `0`–`1`
++   entry #saturate   같은 색상과 밝기에 채도를 최대로 한 것
++   entry #desaturate   같은 밝기에 채도가 없는 것
++   entry #rotate   각도만큼 돌린 색상, 주값으로 감쌈
++   entry #complement   반 바퀴 돌린 색상
++   entry #pure   채도와 밝기가 모두 최대인 색상
++   entry #shade   어둡게 한 색: 밝기에 `1 - black`을 곱함
++       `shade(0)`은 색을 그대로 두고, `shade(1)`은 밝기가 `0`입니다.
++   entry #tint   희게 한 색: 채도에 `1 - white`를 곱함
++       `tint(0)`은 색을 그대로 두고, `tint(1)`은 채도가 `0`입니다.
++   entry #tone   `shade(black)` 다음 `tint(white)`
+
+@ 0 1 0 187a74e4e2a3196b1999564386dd428c
++ entry .Xyz   CIE 1931 XYZ: 모든 지각적 변환이 거쳐 가는 장치 독립적 모델
+
+% 1 1 0 1eccbe621fd056251385848892fdd588
+
+@ 0 5 0 037ded110a0f630802be3854dcefde9f
++       `Xyz(x, y, z)`이며, 기준 백색이 `y = 100`인 척도 위의 삼자극값입니다. 이곳에서는 아무것도
++       조정하지 않습니다. `Srgb`와 `Cielab` 사이의 중심입니다. `Cielab`으로 변환할 때는 스코프
++       안의 `Colorimetry`의 기준 백색으로 나눕니다. `Srgb`로 변환할 때는 역 sRGB 행렬과 감마를
++       적용하며, `Colorimetry`가 필요 없습니다.
+
+% 1 1 0 1046107291cd2f9b0b481ed5fa421167
+
+% 1 1 0 18c5e57987ef3a271ea501d256dcfc9a
+
+@ 0 5 0 173516d9f1a8c0670ff0c8ac0b03755d
++   entry .cielab   `Xyz`에서 `Cielab`으로, `Colorimetry`의 2° 기준 백색에 상대적으로
++   entry .srgb   `Xyz`에서 `Srgb`로: 역 sRGB 행렬, 그다음 감마
++   entry #x   X 삼자극값
++   entry #y   Y 삼자극값: 휘도, 기준 백색은 `100`
++   entry #z   Z 삼자극값
+
+@ 0 1 0 06fe89b317ca53db076ddfa971376758
++ entry .Cielab   CIE L*a*b*: 색 사이의 거리가 보이는 차이와 일치하는 모델
+
+% 1 1 0 146925c7281453511aca1308e4ccca33
+
+@ 0 7 0 06f873820d263ad103bd948d3cf0ad28
++       `Cielab(lightness, blueYellow, greenRed)`이며, L*는 `0`(검정)에서 `100`(흰색)까지이고,
++       두 반대색 축 a*(`greenRed`, 음수는 초록 쪽)와 b*(`blueYellow`, 음수는 파랑 쪽)는 각각
++       대략 `-128`–`127`입니다. 이 공간은 같은 거리가 같은 지각적 차이에 대응하도록 만들어졌으며,
++       `#delta`가 이를 측정합니다. 델타가 작으면 두 색을 구별하기 어렵다는 뜻입니다. 원시 RGB
++       거리가 오해를 부르는 경우, 즉 배경에 대해 읽기 쉬운 전경을 고를 때 알맞은 모델이며,
++       이곳의 `#mix`는 화면 값을 섞는 것보다 더 자연스러운 중간점을 줍니다.
+
+% 2 1 0 0d264a31855a0e97154b99c6cd59daf6
+
+% 3 1 0 146ce42ba360cb81031157c46d37f29b
+
+% 4 1 0 083fadce9b725dc9089b179c50f607c4
+
+% 0 1 0 11c4e7f0daef270907be3d531a66a425
+
+% 0 1 0 16b8f65a9ee50221133e04bdd6616ada
+
+% 0 1 0 1ad78a812f0dea780e507b4d12c09981
+
+% 0 1 0 0ec4f2e852a9d3230fd8095fa8f35d38
+
+% 1 1 0 19052f15802389981fee4f43273ca068
+
+@ 0 3 0 109e6c2925f4b0cf026b08130bc28eee
++       좌표가 `0`–`1`의 비율이 아니므로 `Tonal`이 아닙니다. 그 덥은 `proportionalMixing` 아래에서만
++       더해지며, CIELAB에 `import mixing.multiplyMixing`을 쓰면 컴파일되지 않습니다.
+
+% 0 1 0 0b26bd1e3fbfdccc19907e363a5eeb83
+
+% 1 1 0 1dede88ab62f7d28117b7898be5cfab7
+
+@ 0 8 0 1eab3651ac6e718e0e8a426ca4893cf5
++   entry .xyz   `Cielab`에서 `Xyz`로, `Colorimetry`의 2° 기준 백색에 상대적으로
++   entry .srgb   `Xyz`를 거쳐 `Cielab`에서 `Srgb`로; `Colorimetry`가 필요함
++   entry #lightness   L*: `0` 검정에서 `100` 흰색까지
++   entry #blueYellow   b*: 음수는 파랑 쪽, 양수는 노랑 쪽
++   entry #greenRed   a*: 음수는 초록 쪽, 양수는 빨강 쪽
++   entry #delta   세 축 모두에 대한 다른 색까지의 유클리드 거리: ΔE*ab
++   entry #mix   이 색과 다른 색을 세 축 모두에서 주어진 비율로 섞은 것
++       `mix(that)`는 중간점이고, `mix(that, ratio)`는 `that` 쪽으로 `ratio`만큼 간 지점입니다.
+
+@ 0 1 0 08b1ebc274a12c5e13d8fb56db1c529c
++ entry .Cmy   청록, 자홍, 노랑으로 나타낸 색: sRGB의 감산 보색
+
+% 1 1 0 060e283c66c8a6a2134f72a8c6bb73cf
+
+@ 0 3 0 07a6b15f303ab6b21c227f5afd462b1d
++       `Cmy(cyan, magenta, yellow)`이며, 각각 `0`–`1` 사이이고 대응하는 sRGB 채널의 보수입니다:
++       `Srgb(1 - c, 1 - m, 1 - y)`. `Srgb`와 `Cmyk` 사이의 단계이며, `Tonal` 공간이므로 어떤 혼합
++       모드로든 섞입니다.
+
+% 0 1 0 11b0104c3f3d3149169dc64083d2e445
+
+@ 0 7 0 0e7d057d79fb99e716f973d166d2dae8
++   entry .cmyk   `Cmy`에서 `Cmyk`로: 세 잉크의 공통 부분이 키(검정)가 됨
++       키는 셋 중 가장 작은 값(또는 순수한 검정을 주는 `1`)이며, 잉크는 그것을 빼고 남은 양을 다시
++       척도화한 것입니다.
++   entry .srgb   `Cmy`에서 `Srgb`로: 각 채널의 보수
++   entry #cyan   청록 잉크, `0`–`1`
++   entry #magenta   자홍 잉크, `0`–`1`
++   entry #yellow   노랑 잉크, `0`–`1`
+
+@ 0 1 0 03ea57cb682398430766ac687b7f9471
++ entry .Cmyk   청록, 자홍, 노랑, 키(검정)로 나타낸 색: 인쇄기의 모델
+
+% 1 1 0 1681e0ce0b61e6d7066142a2546e2bbc
+
+@ 0 4 0 1861d3c7b5d587140f57090a713a0fb6
++       `Cmyk(cyan, magenta, yellow, key)`이며, 각각 `0`–`1` 사이입니다. 키는 나머지 세 잉크의 같은
++       양을 대신하는 검정 잉크이며, `Cmyk(0, 0, 0, 1)`은 검정입니다. `Tonal` 공간이므로 어떤 혼합
++       모드로든 섞입니다. `Cmyk8`은 같은 채널들의 32비트 패킹 레이아웃이며, 이 타입은 `Double` 기반
++       모델입니다.
+
+% 0 1 0 1b4f355816dacff400c196ede7ef605f
+
+@ 0 6 0 07876d6f531c8108197318737c5a1ade
++   entry .cmy   `Cmyk`에서 `Cmy`로: 키를 각 잉크에 다시 더함
++   entry .srgb   `Cmy`를 거쳐 `Cmyk`에서 `Srgb`로
++   entry #cyan   청록 잉크, `0`–`1`
++   entry #magenta   자홍 잉크, `0`–`1`
++   entry #yellow   노랑 잉크, `0`–`1`
++   entry #key   검정 잉크, `0`–`1`
+
+@ 0 1 0 1af870c1f3ee647f0e274d491dadf064
++ entry .Perceptual   색 모델 간 변환의 타입클래스: `Form is Perceptual in Model`
+
+% 1 1 0 10e24f0b05fabaab12003e714f3aeb5c
+
+@ 0 7 0 0c1503ca467ab7db1c6ff8757b587190
++       `color.to[Model]`은 `color.Form is Perceptual in Model`을 소환하고 그 `#convert`를
++       호출합니다. 인스턴스는 변환의 출발 모델의 컴패니언(`Srgb.hsl`, `Cielab.xyz`, …)에
++       선언되므로 임포트 없이 해석됩니다. 새 모델은 `type Form = NewModel`로 `Color`를 확장하고
++       컴패니언에 `Srgb`와의 양방향 `Perceptual`을 선언하여 라이브러리에 합류합니다. 컴패니언의
++       `identity` 인스턴스는 색을 자신의 모델로 변환하는 일을 공짜로 만들고,
++       `Daub.perceptual`은 덥이 그것이 담은 색처럼 변환되게 합니다.
+
+% 2 1 0 03739d46527d90790519617c54ef812d
+
+% 3 1 0 09c70853e7e2380111a9237f301c2bbe
+
+% 0 1 0 0f436d6e5bad05371120b2e0fc4530e1
+
+% 0 1 0 1b9f8e7ec8c2e8e20c88f4870cefa909
+
+% 0 1 0 15043b46989e1cce19ba9c95442c15b3
+
+% 0 1 0 0066338307a428d31a119a1d7918342f
+
+% 0 1 0 086982b5e8d0ab7b1ceef01f4d92e79c
+
+% 1 1 0 16c3936ebc97084811e0a5f2fe46a646
+
+% 2 1 0 09098996dceee8b71c8077a72a02a42f
+
+@ 0 4 0 093e5c472a81a17205cbb5d4cc0dbd22
++   entry .identity   모든 색은 자신의 모델로 그대로 변환됨
++   entry #Self   변환의 출발 모델
++   entry #Form   변환의 도착 모델
++   entry #convert   `Self`의 색에서 `Form`의 색으로의 변환
+
+@ 0 1 0 01b821acbadde9e714e05ad7ba684e32
++ entry .Blendable   색이 좌표 단위로 결합되는 모델의 타입클래스
+
+% 1 1 0 17a4108da00cbca111af39814a0db5a7
+
+@ 0 7 0 1280338d1fd84bfb180eb27fe3529826
++       혼합은 한 번에 좌표 하나씩 작동하므로, 모델은 좌표에 대한 점별 연산이 색을 어떻게 다시
++       구성하는지만 말하면 됩니다: `#zip(left, right, operation)`. `Daub` 덧셈에는 이것이
++       `Mixing` 모드와 함께 필요합니다. `Srgb`, `Cmy`, `Cmyk`, `Cielab`, `Xyz`는 컴패니언에
++       인스턴스가 있습니다. `Hsl`과 `Hsv`는 일부러 인스턴스가 없는데, 그 색상은 원 위의 각도여서
++       두 색상을 좌표별로 평균하면 둘이 0을 사이에 둘 때마다 멀리 돌아가게 되기 때문입니다.
++       빨강 두 개가 청록이 됩니다.
+
+% 1 1 0 11893d95a3854aa3114e1610aada155b
+
+% 2 1 0 0ba817d3678e2fbe12b629b206504c1f
+
+@ 0 7 0 0bd1f3c8c3d2954216504b1dfe607228
++   entry .srgb   `Srgb`는 빨강, 초록, 파랑에서 혼합됨
++   entry .cmy   `Cmy`는 청록, 자홍, 노랑에서 혼합됨
++   entry .cmyk   `Cmyk`는 청록, 자홍, 노랑, 키에서 혼합됨
++   entry .cielab   `Cielab`은 L*, a*, b*에서 혼합됨
++   entry .xyz   `Xyz`는 X, Y, Z에서 혼합됨
++   entry #Self   색이 혼합되는 모델
++   entry #zip   각 좌표 쌍에 함수를 적용하여 결합한 두 색
+
+@ 0 1 0 151eb9ebb7d894770705d95bb5d88a5b
++ entry .Tonal   좌표가 모두 `0`에서 `1`까지인, 따라서 모든 혼합 모드가 적용되는 모델을 표시함
+
+% 1 1 0 13e3a83317cf521f0a587b3fe7c554b5
+
+@ 0 7 0 0d82e45ac0d12ae5069f9ea128ab889f
++       `Srgb`, `Cmy`, `Cmyk`는 `Tonal`입니다. `proportionalMixing`을 제외한 모든 `Mixing` 모드는
++       좌표를 최대 강도의 비율로 읽습니다. `multiply`는 좌표들의 곱이고, `screen`은 그 보수들의
++       곱입니다. 어느 것도 좌표가 `100`이거나 음수일 수 있는 곳에서는 아무것도 기술하지
++       못하므로, 이 모드들은 `Tonal` 모델에만 제공됩니다. `import mixing.multiplyMixing`과
++       `1*Cielab(0, 0, 0) + 1*Cielab(40, 20, 10)`은 조용한 비례 혼합이 아니라 컴파일 오류입니다.
++       `Cielab`과 `Xyz`에는 인스턴스가 없습니다.
+
+% 1 1 0 1a68a6a9b518fb37007eb5326e396b31
+
+@ 0 4 0 139e4c2fe82dba051441e69f58579db0
++   entry .srgb   `Srgb`는 `Tonal`임
++   entry .cmy   `Cmy`는 `Tonal`임
++   entry .cmyk   `Cmyk`는 `Tonal`임
++   entry #Self   좌표가 모두 비율인 모델
+
+@ 0 1 0 166425f92a37a35f0bc5d3a18845a724
++ entry .Mixing   혼합 모드의 타입클래스: 레이어의 좌표가 그 아래 배경과 결합하는 방식
+
+% 1 1 0 0bd90e848b937f050627ec3f5cc00dbf
+
+@ 0 6 0 12c1741ba3fe2526190e99b5d80a2aa6
++       `#blend(backdrop, layer)`는 Photoshop과 GIMP의 분리 가능한 혼합 모드 중 하나로, W3C 합성
++       명세가 주는 형태를 따릅니다. 덥을 더할 때 모드는 최대 강도로 적용되고, 그 결과는 더해진
++       덥이 전체 비율에서 차지하는 몫만큼 다시 섞입니다. 레이어의 불투명도 슬라이더가 하는 일과
++       정확히 같습니다. 따라서 `proportionalMixing`만 교환 법칙이 성립하며, 다른 모든 모드에서는
++       두 레이어의 순서를 바꿀 때처럼 `5*Red + 3*Yellow`가 `3*Yellow + 5*Red`와 다릅니다.
+
+@ 0 4 0 11a9ab42899fc0a01e4423e007cf786a
++       이 컴패니언에는 일부러 기본 인스턴스가 없습니다. 암시적 스코프로 도달할 수 있는 모드는
++       임포트한 모드가 적용되지 않을 때마다 발견될 것이므로, `import mixing.multiplyMixing`
++       아래에서 CIELAB을 섞으면 거부되지 않고 조용히 비례 혼합으로 대체될 것입니다. 모드는 항상
++       `mixing`에서의 임포트로 지정합니다.
+
+% 1 1 0 0034f1a9898c4b2511b655029acc8f2d
+
+% 1 1 0 08da6cf1e60b3d9101d4d8f4bf726bc1
+
+@ 0 2 0 1991aca56772135809547c1ab0e58beb
++   entry #Self   이 혼합 모드가 적용되는 모델
++   entry #blend   이 모드 아래에서 배경의 좌표 위에 놓인 레이어의 좌표
+
+@ 0 1 0 07fe578a31436138036c069d55a0a6a1
++ entry .Daub   물감의 양: 혼합에 들어가는 비율 수를 가진 색
+
+% 1 1 0 0fb92786b8bf21080f7ef35e7db61783
+
+@ 0 5 0 070af1ba380aad9e18c681faa15c7a74
++       `5*WebColors.Red`는 빨강 다섯 비율의 `Daub[Srgb]`입니다(`Color.wholeMultiplicable`을 통해,
++       `Double`이면 `Color.multiplicable`을 통해). 덥은 그 자체로 `Color`이므로(빨강 다섯 비율도
++       여전히 빨강), `5*Red + 3*Yellow` 같은 표현식은 다른 색처럼 변환되고, 렌더링되고,
++       측정되며, `#parts`는 다른 덥을 더할 때만 의미가 있습니다. 더하려면 모델이 `Blendable`이어야
++       하고 `mixing`에서 임포트한 `Mixing` 모드가 필요합니다.
+
+% 2 1 0 1481f64596502a211ef47dc6bf7d7563
+
+% 3 1 0 134bb1beaae5f0610e4c6fa03c262a86
+
+@ 0 1 0 0145c970ead650ed00bfdd17f2d1efa4
++         label 빨강 다섯 비율
+
+% 1 1 0 07fd0cd7820405131d14ec5a978feb7c
+
+% 2 1 0 0316c957ff2f06af0ae3b8d386d2aae9
+
+% 3 1 0 0384c06bdfb1db7f1445b7133fd3591a
+
+% 0 1 0 1d578c701f9699ae06a59d3aaf05273b
+
+% 0 1 0 06cf583683f6d11d17a7a527b6f3d32d
+
+% 1 1 0 1e68b5af300c35680cc2f596ff94dd76
+
+@ 0 1 0 0d66ae7eed228dfe06181f0fa9fe9120
++         label 노랑 세 비율을 더함
+
+% 1 1 0 173ce9364e016fab09549281c64dbed7
+
+% 2 1 0 15f20c52a8637fe1007cae956bdc2924
+
+% 3 1 0 0ce3853aafef9b1711e11a9cb6d72440
+
+% 0 1 0 0c280cefd4d85d2218d46667098b523e
+
+% 0 1 0 0e60f0d449fcd3380b6b48830373046c
+
+% 0 1 0 0c5cf473443bc2f8108a4a6d6978b2d5
+
+% 1 1 0 0c5c11962c98b5700742c5064844e63b
+
+@ 0 1 0 1df1e8f7c69baa0209f4b75faa75d31a
++         label 흰색 두 비율을 더함: 지금까지의 여덟 비율에 대해 가중됨
+
+% 1 1 0 08e1c8c1163391ed1c980c89b588db4e
+
+% 2 1 0 149d11ec2e6ebef7053dfb06621bc162
+
+% 3 1 0 17a2b21916864a9313ca91b3dc6a7e57
+
+% 2 1 0 0f97815da1f7bdd4104fea4f3051dcb5
+
+% 0 1 0 0e18d2e7d1243473162bc67315f49be2
+
+% 1 1 0 18c6d3d21720cb8d04ad06610fb1346f
+
+@ 0 1 0 14f1891020f96d401973fd1f096ad6ac
++         label 다른 모드 아래의 같은 덥
+
+% 1 1 0 130684b17477aa5704232e650d5e1d95
+
+% 2 1 0 03362d29f6c5c0c30aa28fa39ae05a76
+
+% 0 1 0 125af8b65baa190f0ecf656ba9a0658b
+
+% 2 1 0 06ec18588e5d061415aca343c671a14a
+
+% 0 1 0 087a4d82319a381d1a1fef28afa05d35
+
+% 1 1 0 100e3894cb4da24b046271840ac443fe
+
+% 2 1 0 13f8c31cb2c50bc6013def35d0e411e9
+
+@ 0 6 0 1485a56cd2e39c960318b37ac602efb2
++       비율은 비례이므로 `5*Red + 3*Yellow`와 `50*Red + 30*Yellow`는 같은 색이며, 셋째 덥은
++       이웃이 아니라 지금까지의 합계에 대해 가중됩니다. `1*Red + 1*Lime + 1*Blue`는 각각 정확히
++       3분의 1입니다. 비율이 0인 덥은 전혀 참여하지 않습니다. `multiply` 아래의 `0*Red + 1*Blue`는
++       빨강으로 어두워지지 않은 파랑입니다. `Color in Srgb`와 평범한 `Srgb`는 같은 `Daub[Srgb]`로
++       끌어올려지므로, `WebColors` 항목과 리터럴을 함께 섞을 수 있습니다.
+
+% 1 1 0 068a27fdc17d34af0f2455a3d172abfa
+
+% 1 1 0 040e4e42303f447f178296d1e7ce2258
+
+% 0 1 0 0c4113ba31d426d309aa43666a4a501b
+
+@ 0 8 0 180fdb029d6f39711c79a003903197bc
++   entry .addable   `left + right`: 스코프 안의 `Mixing` 아래에서, 오른쪽 덥을 그 비율 몫만큼 왼쪽 위에 놓음
++       `topic is Blendable`과 `topic is Mixing`이 필요합니다. 결과는 비율의 합을 가지며, 좌표마다
++       `backdrop + (mode(backdrop, layer) - backdrop)*share`이고, 여기서 `share`는 새 합계에서
++       오른쪽 덥이 차지하는 비율입니다. 어느 쪽이든 비율이 없는 덥은 다른 쪽을 그대로 반환합니다.
++   entry .perceptual   덥은 그 색이 변환되는 모든 모델로 변환됨
++   entry #parts   색의 비율 수: 다른 덥을 더할 때 지니는 가중치
++   entry #color   그 모델 안의 색 자체
+
+@ 0 1 0 1666420f1cf4e26305ca4ea31347669d
++ entry .Colorimetry   지각적 변환이 가정하는 기준 백색: 광원과 관찰자
+
+% 1 1 0 1481a9181dcd61f7094c8df2ff638b00
+
+@ 0 7 0 024d07df8c30096114e5fffd3aebd511
++       `Colorimetry(x2, y2, z2, x10, y10, z10)`은 CIE 1931 2° 관찰자와 CIE 1964 10° 관찰자에 대한
++       기준 백색의 XYZ 삼자극값을 담습니다. `Xyz`와 `Cielab` 사이의(따라서 `Srgb`와 `Cielab`
++       사이의) 변환은 이것으로 나누므로, 같은 좌표라도 주광 아래와 텅스텐 전구 아래에서 다른 색을
++       뜻합니다. 변환은 2° 값을 씁니다. `colorimetry` 패키지에서 given을 임포트하거나 지역적으로
++       바인딩하여 하나를 고릅니다. 광원을 가정하는 것은 관찰 조건을 가정하는 것이므로 기본값은
++       없습니다.
+
+% 2 1 0 0d86ad70bbc1905809ac376b66b14d42
+
+% 3 1 0 0bac9ad20c58d7b10b03a7f54c054214
+
+% 0 1 0 0dce6f2301670d8d01c779ccd4505e9b
+
+% 0 1 0 1dc5b70b2d336ecd133af530963b5398
+
+% 1 1 0 19074442300339d00f3305e648c944bc
+
+% 0 1 0 0a46d2d9b892707202f92bb35b67c146
+
+% 1 1 0 0a57f38123dec4641f2df992eea3dff6
+
+@ 0 6 0 19b42e1cd2014f97191bb8763d798d53
++   entry #x2   기준 백색의 X, 2° 관찰자
++   entry #y2   기준 백색의 Y, 2° 관찰자: `100`
++   entry #z2   기준 백색의 Z, 2° 관찰자
++   entry #x10   기준 백색의 X, 10° 관찰자
++   entry #y10   기준 백색의 Y, 10° 관찰자: `100`
++   entry #z10   기준 백색의 Z, 10° 관찰자
+
+@ 0 1 0 07b341b0cb34f39312a8be53b840252e
++ entry .colorimetry   표준 광원들, 각각 이름으로 임포트하는 `Colorimetry` given
+
+% 1 1 0 0b6cf78e7b42a1170a7fad17f46e9943
+
+@ 0 3 0 11216d19ba256d790829e045b53347ef
++       CIE 표준 광원과 흔한 형광등을 이름으로 제공합니다. `daylightColorimetry`는 sRGB와 대부분의
++       화면 작업이 가정하는 광원인 D65이며, 거의 모든 프로그램에 알맞습니다. 몇몇 given은 다른
++       given의 별칭입니다.
+
+% 0 1 0 16a4f2fae7bcd8cc1df54f58ca7e7d4d
+
+@ 0 1 0 1f27d5dd99d1a1730d67410cdb653120
++       column  광원
+
+% 0 1 0 1e4885e8a51732730f898cd0ea0f750c
+
+@ 0 19 0 051f7409c892b24a1324c3bab9ab1734
++       column  빛
++       column  별칭
++       row  A  `incandescentTungstenColorimetry`  백열 텅스텐
++       row  B  `oldDirectSunlightAtNoonColorimetry`  정오의 직사광선, 폐기됨
++       row  C  `oldDaylightColorimetry`  북쪽 하늘의 평균 주광, 폐기됨
++       row  D50  `iccProfilePcsColorimetry`  ICC 프로파일 연결 공간
++       row  D55  `midMorningDaylightColorimetry`  오전 중반 또는 오후 중반의 주광
++       row  D65  `daylightColorimetry`  정오의 주광, 일반적인 선택  `srgbColorimetry`, `adobeRgbColorimetry`
++       row  D75  `northSkyDaylightColorimetry`  북쪽 하늘의 주광
++       row  E  `equalEnergyColorimetry`  모든 파장에서 같은 에너지
++       row  F1  `daylightFluorescentF1Colorimetry`  주광색 형광등
++       row  F2  `coolFluorescentColorimetry`  차가운 백색 형광등
++       row  F3  `whiteFluorescentColorimetry`  백색 형광등
++       row  F4  `warmWhiteFluorescentColorimetry`  따뜻한 백색 형광등
++       row  F5  `daylightFluorescentF5Colorimetry`  주광색 형광등
++       row  F6  `liteWhiteFluorescentColorimetry`  밝은 백색 형광등
++       row  F7  `daylightFluorescentF7Colorimetry`  D65 모사 광원  `d65SimulatorColorimetry`
++       row  F8  `sylvaniaF40Colorimetry`  Sylvania F40, D50 모사 광원  `d50SimulatorColorimetry`
++       row  F9  `coolWhiteFluorescentColorimetry`  차가운 백색 디럭스 형광등
+
+% 0 1 0 16f32ff231d488cf116fa8e3dfd1b85f
+
+% 0 1 0 09d6d03ccaa6253b091df4c5be35cf10
+
+% 0 1 0 1cba70876377c1a600cc40a79c99e5c1
+
+% 1 1 0 04e728466a23afa51f77d4902fd84c7b
+
+% 2 1 0 0673280dafa8be1405a02105a60e7489
+
+% 3 1 0 1b4080545ef535db03e59e50845d3623
+
+% 4 1 0 1f69dbfb822f99a110b68bfb2c9440c5
+
+% 0 1 0 0fa487c06d9c5a2e104688af00191bac
+
+% 1 1 0 15f49a91873066611aa3e17bd89fbdc6
+
+@ 0 27 0 0336455dd1e925521f4a5ccd497ab151
++   entry .incandescentTungstenColorimetry   광원 A: 백열 텅스텐, 2856 K
++   entry .oldDirectSunlightAtNoonColorimetry   광원 B: 정오의 직사광선, 폐기됨
++   entry .oldDaylightColorimetry   광원 C: 북쪽 하늘의 평균 주광, 폐기됨
++   entry .iccProfilePcsColorimetry   광원 D50: 지평선 빛, ICC 프로파일 연결 공간
++   entry .midMorningDaylightColorimetry   광원 D55: 오전 중반 또는 오후 중반의 주광
++   entry .daylightColorimetry   광원 D65: 정오의 주광, sRGB 기준 백색; 일반적인 선택
++   entry .srgbColorimetry   sRGB 기준 백색: D65, `daylightColorimetry`와 같음
++   entry .adobeRgbColorimetry   Adobe RGB 기준 백색: D65, `daylightColorimetry`와 같음
++   entry .northSkyDaylightColorimetry   광원 D75: 북쪽 하늘의 주광
++   entry .equalEnergyColorimetry   광원 E: 모든 파장에서 같은 에너지
++   entry .daylightFluorescentF1Colorimetry   광원 F1: 주광색 형광등, 6430 K
++   entry .coolFluorescentColorimetry   광원 F2: 차가운 백색 형광등, 4230 K
++   entry .whiteFluorescentColorimetry   광원 F3: 백색 형광등, 3450 K
++   entry .warmWhiteFluorescentColorimetry   광원 F4: 따뜻한 백색 형광등, 2940 K
++   entry .daylightFluorescentF5Colorimetry   광원 F5: 주광색 형광등, 6350 K
++   entry .liteWhiteFluorescentColorimetry   광원 F6: 밝은 백색 형광등, 4150 K
++   entry .daylightFluorescentF7Colorimetry   광원 F7: D65 모사 광원, 6500 K
++   entry .d65SimulatorColorimetry   D65 모사 광원: `daylightFluorescentF7Colorimetry`와 같음
++   entry .sylvaniaF40Colorimetry   광원 F8: Sylvania F40, D50 모사 광원, 5000 K
++   entry .d50SimulatorColorimetry   D50 모사 광원: `sylvaniaF40Colorimetry`와 같음
++   entry .coolWhiteFluorescentColorimetry   광원 F9: 차가운 백색 디럭스 형광등, 4150 K
++   entry .philipsTl85Colorimetry   광원 F10: Philips TL85, 5000 K
++   entry .ultralume50Colorimetry   Ultralume 50: `philipsTl85Colorimetry`와 같음
++   entry .philipsTl84Colorimetry   광원 F11: Philips TL84, 4000 K
++   entry .ultralume40Colorimetry   Ultralume 40: `philipsTl84Colorimetry`와 같음
++   entry .philipsTl83Colorimetry   광원 F12: Philips TL83, 3000 K
++   entry .ultralume30Colorimetry   Ultralume 30: `philipsTl83Colorimetry`와 같음
+
+@ 0 1 0 1829bd51119c80370dab9f4770544b68
++ entry .mixing   혼합 모드들, 각각 덥을 더하기 전에 이름으로 임포트하는 `Mixing` given
+
+% 1 1 0 11898287d8b293471456464e07a6c1b8
+
+@ 0 6 0 144a6fb4dc1fb44b0185bbda50d719e8
++       `proportionalMixing`은 색을 비율에 따라 평균하며, 이는 쌍 단위 `mix`가 하는 일이자,
++       좌표가 `0`–`1`에 갇히지 않는 모델에서 의미가 있는 유일한 모드입니다. 나머지는 W3C 합성
++       명세가 정의하는 대로 정의한 Photoshop과 GIMP의 혼합 모드이며, `Tonal` 모델(`Srgb`, `Cmy`,
++       `Cmyk`)에만 제공됩니다. `Cielab`에서 이를 요청하면 컴파일되지 않습니다. 덥을 더하는 곳에서
++       정확히 하나를 임포트합니다. 기본적으로 스코프에 있는 것은 없습니다.
+
+% 2 1 0 0c84afd6ad2b3816064a5a88714cd314
+
+% 3 1 0 13c63a8ce3ecfd2612fa6806f8963e3f
+
+% 0 1 0 12dcc8cf4aa7795a02f82cd438686fd8
+
+% 0 1 0 02c0e09e90c7774a1d0dfb71274e0908
+
+% 1 1 0 1e0ce56a86ed0d1b0a1c56f70d4f57ce
+
+@ 0 3 0 1592cb3ccf61091a1d766679cd8d5643
++       전체 비율에서 덥이 차지하는 몫은 그 불투명도로 작용합니다. 모드는 최대 강도로 적용되고 그
++       결과는 그 비율만큼 다시 섞이므로, `multiply` 아래에서 `3*White + 1*Black`은
++       `Srgb(0.75, 0.75, 0.75)`이고 `9*White + 1*Black`은 `0.9` 회색입니다.
+
+% 1 1 0 1f94b949842e5feb00519dc2cc73e3b7
+
+% 2 1 0 1fc7b44b6b5962251f2145e694a1e86b
+
+% 0 1 0 0a297eb642a01c610e8d789370ad53c2
+
+@ 0 14 0 08648e9d47a683961e5f50d4b00d665b
++   entry .proportionalMixing   레이어가 배경을 대체함: 비율에 따른 가중 평균; 모든 모델
++   entry .multiplyMixing   `backdrop × layer`: 잉크나 필터가 겹칠 때처럼 항상 더 어두움
++   entry .screenMixing   `1 - (1 - backdrop)(1 - layer)`: 투사된 빛이 겹칠 때처럼 항상 더 밝음
++   entry .darkenMixing   둘 중 더 작은 좌표
++   entry .lightenMixing   둘 중 더 큰 좌표
++   entry .differenceMixing   둘의 차의 절댓값
++   entry .exclusionMixing   `backdrop + layer - 2·backdrop·layer`: 차이와 비슷하되 대비가 더 낮음
++   entry .linearDodgeMixing   합, 상한 `1`
++   entry .linearBurnMixing   합에서 `1`을 뺀 값, 하한 `0`
++   entry .hardLightMixing   레이어가 어두운 곳에서는 곱하기, 밝은 곳에서는 스크린
++   entry .overlayMixing   배경이 어두운 곳에서는 곱하기, 밝은 곳에서는 스크린: 피연산자를 맞바꾼 하드 라이트
++   entry .softLightMixing   W3C 공식에 따른 더 부드러운 하드 라이트
++   entry .colorDodgeMixing   레이어로 밝게 한 배경: `backdrop / (1 - layer)`, 상한 `1`
++   entry .colorBurnMixing   레이어로 어둡게 한 배경: `1 - (1 - backdrop) / layer`, 하한 `0`
+
+@ 0 4 0 017507a531c523950b59b13fbf122a94
++ entry .Brightness   테마가 어두운지 밝은지: `Dark`와 `Light`의 열거형
++     둘 다 제공하는 `Theme`의 변형이자, `dark`와 `light`가 검사하는 값입니다.
++     `luminosity.darkBrightness`나 `luminosity.lightBrightness`를 임포트하여 하나를 고르므로,
++     테마를 통해 스타일을 입힌 터미널 출력은 터미널의 배경에 맞춰집니다.
+
+@ 0 1 0 1e5d869715916f22002f582e8c1eca16
++ entry .luminosity   어두움 또는 밝음, 각각 이름으로 임포트하는 `Brightness` given
+
+% 1 1 0 0c18876193e5fe2202a123788b4ac178
+
+% 2 1 0 012f72133c8857051fa31cc892f55119
+
+% 3 1 0 1e6010279d81974e1e7c1bace568bb21
+
+% 4 1 0 0c41a12af5a2227e1b1dd794b8c7cddd
+
+% 5 1 0 0a365b5ccf508bc01862ae26749ca79d
+
+% 0 1 0 1fdf7f839a33650e1dc7b470cd9a9fa0
+
+% 1 1 0 0e03a502e5eea1550ac8d141a40dbff7
+
+@ 0 2 0 18b00da6e341de8e0216948b8ec80b2d
++   entry .darkBrightness   `Brightness.Dark`: 테마의 어두운 변형
++   entry .lightBrightness   `Brightness.Light`: 테마의 밝은 변형
+
+@ 0 3 0 1f0ae0b11f5c81f71ba0608a7cbc241c
++ entry .dark   스코프 안의 `Brightness`가 `Dark`인지 여부
++     테마나 팔레트가 변형 사이에서 고를 때 쓰는, 컨텍스트 `Brightness`에 대한 인라인 검사입니다:
++     `if dark then base03 else base3`.
+
+@ 0 1 0 18347cd78158b4df11c23e3ddce00d1f
++ entry .light   스코프 안의 `Brightness`가 `Light`인지 여부
+
+@ 0 1 0 1af3b96f352013980bc119e7e7c580bb
++ entry .Theme   조화로운 색 집합: 배경, 전경, 강조색, 그리고 어두운지 밝은지
+
+% 1 1 0 1bca193d156a9bab0e48a007837324cb
+
+@ 0 6 0 128042de532c2ca6055a0b8a5259cc85
++       `Theme`은 모델(`#Form`, `Srgb`로 변환 가능), 그 모델 안의 `#background`와 `#foreground`,
++       강조색 리스트 `#colors`, 그리고 `#luminosity`를 가집니다. `#spectrum`은 가장 가까운 색에
++       따라 강조색들을 여덟 가지 기본 역할(빨강, 노랑, 초록, 파랑, 청록, 자홍, 검정, 흰색)에
++       배정하므로, "테마의 빨강"을 원하는 프로그램은 스펙트럼에 묻습니다. `Solarized`가 내장
++       테마이고, `themes.solarizedTheme`은 스코프 안의 `Brightness`에 맞는 변형으로 이를 선택하는
++       given입니다.
+
+% 2 1 0 157946992b50ee5412a4cd666cf95b5d
+
+% 3 1 0 168b41e906c798b80f4c38068bee1589
+
+% 0 1 0 09370ffe534413c019d6ad4ff883f21b
+
+% 1 1 0 1a553b8d25f9c044073150eb19e2fe24
+
+% 0 1 0 0e8073935679befd00a9fc7dfaf77b10
+
+% 0 1 0 097e48ed0afb29d416e035d5283bc930
+
+% 0 1 0 1d7e2f060b35f2ce12e25494ad7eaf83
+
+% 0 1 0 10771255de72fdb609ffa30146f42133
+
+% 1 1 0 1f994a219fc77ae71e495ae6d3ced3a3
+
+% 0 1 0 09cdc5592f5959e30b811c3391c188c0
+
+% 0 1 0 1abfc4f7f3e4a4621a8408a624d8ef34
+
+% 0 1 0 132395f37b25cce3171e9b99e53a526b
+
+@ 0 7 0 1ab41ef3316688e004ea37a93b242494
++   entry #Form   테마의 색들이 속한 모델
++   entry #luminosity   테마가 어두운지 밝은지
++   entry #background   배경색
++   entry #foreground   전경색
++   entry #colors   테마의 강조색들, 스펙트럼이 이로부터 배정됨
++   entry #spectrum   가장 가까운 색에 따라 여덟 가지 기본 역할에 한 번 배정한 강조색들
++       `lazy val`이며, 처음 쓸 때 `Spectrum.apply`로 `#colors`에서 계산됩니다.
+
+@ 0 1 0 1e02d36f851b331b0f7fb00977efe673
++ entry .Solarized   `Srgb`의 `Theme`으로 나타낸 Solarized 테마의 열여섯 색
+
+% 1 1 0 0546ca14bb75e9160e455d93393d20d4
+
+@ 0 5 0 0205d88867bc6d6e01d0502978a7681a
++       Ethan Schoonover의 팔레트로, 강조색 여덟 개(`red`, `yellow`, `blue`, `green`, `orange`,
++       `cyan`, `magenta`, `violet`)와, 가장 어두운 `base03`에서 가장 밝은 `base3`까지의 단색 여덟
++       개로 이루어집니다. 트레이트는 `luminosity`, `background`, `foreground`를 추상으로 남기며,
++       `themes.solarizedTheme`이 스코프 안의 `Brightness`에 따라 이를 완성합니다. 어두운 변형은
++       `base3` 위의 `base03`이고, 밝은 변형은 그 반대입니다.
+
+% 0 1 0 1422d0f2f22ec0600478d5ecfdd426de
+
+% 0 1 0 05949b5c177e2abc18fa7f3261fedb12
+
+% 0 1 0 0a835c515377db500bb217b885cb078a
+
+% 0 1 0 09e8f79e6f67e509198b735e761363d2
+
+% 0 1 0 0024da6c9c3b18cd0513e7fcebac0e5f
+
+% 0 1 0 1d6c510b0439b6fc0b26944bbf6ce64f
+
+% 0 1 0 112933520a3e0b9c1d6880bf30cb15b6
+
+% 0 1 0 0f71591b2cfd04e5075b05577db71031
+
+% 0 1 0 0eda7a2bbc31b4a30b57564fb3d5324b
+
+@ 0 1 0 1de36bab8adbbdae07bbc7c2b5fb4e56
++   entry #base03   가장 어두운 단색, `Srgb(0, 0.169, 0.212)`: 어두운 변형의 배경
+
+% 0 1 0 041b023792f74b69169b2ccd95911336
+
+% 0 1 0 1ee50d2f269853ca1c7067725e050dae
+
+% 0 1 0 05069f954308278d113d09a156c92eca
+
+% 0 1 0 0fcbe81d06cdef381f58fef21603ddba
+
+% 0 1 0 0bde150c5f0f198e0cc683b0f4b29a9f
+
+% 0 1 0 0c3288ba2ae8008805c6e87ac3edb8eb
+
+@ 0 2 0 06657739b6a65d80088914e341353fcf
++   entry #base3   가장 밝은 단색, `Srgb(0.992, 0.965, 0.890)`: 밝은 변형의 배경
++   entry #colors   강조색 여덟 개, 그다음 `base3`와 `base03`
+
+@ 0 1 0 01d8cf1c8af7584c04df34eae3394b60
++ entry .themes   내장 테마들, 각각 이름으로 임포트하는 `Theme` given
+
+% 1 1 0 1d419537646eec661e0a92e6aa896017
+
+% 2 1 0 1d3fa85489fb8f1a121781b30abc3ccf
+
+% 3 1 0 1bbe5af08b9eab7506bdce1ecbffe7e9
+
+% 4 1 0 036ca2b81b40624d0e317b05b3b8338f
+
+% 5 1 0 0047ee0a5bfe31261f55080c1a472966
+
+% 0 1 0 1c43230723814b371bcc20c7d6406205
+
+% 1 1 0 12a261fbd43875530f3f35141d9796ed
+
+@ 0 3 0 0cb659494583225415c9c5e7c5832d20
++   entry .solarizedTheme   스코프 안의 `Brightness`가 고르는 어두운 또는 밝은 변형의 Solarized
++       `Brightness` given(`luminosity.darkBrightness` 또는 `luminosity.lightBrightness`)이
++       필요하며, `Solarized`이므로 열여섯 색에 이름으로 도달할 수 있습니다.
+
+@ 0 1 0 16c601c026fa2984062a95bd9ef8bd13
++ entry .Spectrum   여덟 가지 기본 색 역할에 배정한 테마의 강조색들
+
+% 1 1 0 00061b74bbecffbc16b70b028265d678
+
+@ 0 6 0 090760c979aea0ab17106808c1c0d3ef
++       `Spectrum(colors)`는 `Srgb`로 변환할 수 있는 모든 모델의 색 리스트를 받아, `black`,
++       `white`, `red`, `green`, `blue`, `yellow`, `cyan`, `magenta` 각각에 그 순서대로 하나씩
++       배정하며, 각각은 아직 배정되지 않은 색 중 순수한 기본색에 (sRGB 거리로) 가장 가까운
++       색입니다. 리스트가 바닥나면 다시 채우므로, 짧은 리스트로도 모든 역할을 채웁니다.
++       `Theme#spectrum`이 그러한 스펙트럼이며, 테마의 강조색으로부터 계산됩니다.
+
+% 1 1 0 1ef632eb1367922512f91a41326c6702
+
+@ 0 11 0 0490ee9e57108efa11913047a0873310
++   entry .apply   `Spectrum(colors)`: 가장 가까운 색에 따라 배정한 역할들, 리스트가 바닥나기 전까지는 반복 없음
++       리스트가 비어 있을 때만 패닉합니다.
++   entry #Form   색들이 속한 모델
++   entry #red   순수한 빨강에 가장 가까운 색
++   entry #yellow   순수한 노랑에 가장 가까운 색
++   entry #green   순수한 초록에 가장 가까운 색
++   entry #blue   순수한 파랑에 가장 가까운 색
++   entry #cyan   순수한 청록에 가장 가까운 색
++   entry #magenta   순수한 자홍에 가장 가까운 색
++   entry #black   검정에 가장 가까운 색
++   entry #white   흰색에 가장 가까운 색
+
+@ 0 1 0 00cf4a323f40eed51928c6c0ef7312c5
++ entry .Palette   역할별 색 집합, 색을 배경 쪽으로 밀거나 배경에서 멀어지게 하는 `subdue`와 `accent` 포함
+
+% 1 1 0 18d2fa41f6b3c39415ca1c164fb6f9f7
+
+@ 0 7 0 1a274abaa770becb11fd6d0718a16677
++       `Palette`는 모델(`#Form`), `#background`와 `#foreground`, 그리고 그것을 확장하는
++       트레이트가 선언하는 역할들을 가집니다(`palettes.Reporting`은 `success`, `error`,
++       `warning`을 더하고, 라이브러리 자체의 팔레트 트레이트는 자신의 역할을 더합니다).
++       `#subdue(color)`는 색을 배경 쪽으로 절반만큼, `#accent(color)`는 전경 쪽으로 섞으며,
++       `#mix`는 임의의 두 역할을 혼합하므로, 역할이 몇 개뿐인 팔레트로도 많은 색을 얻습니다.
++       트레이트는 `into`이므로 `Palette`를 기대하는 곳에서 값이 이에 맞게 조정되며,
++       `Selectable`이므로 JVM에서는 `selectDynamic`으로 역할을 이름으로 읽을 수 있습니다.
+
+% 2 1 0 03fd6fb73f3142bd03ef57347d2bb149
+
+% 3 1 0 18675b964bff958e087ac337d7539c1e
+
+% 0 1 0 1d0382410672d3e70e425068bb376459
+
+% 0 1 0 0b4daaf07ee83e5d097c1d72c83a34a8
+
+% 0 1 0 15431d6cc837ea37186c4f5b5e720493
+
+% 0 1 0 0b61d80aa86ebc76116ed643b6ac7f43
+
+% 0 1 0 107d6a511fffc2f50d6a946285236fe0
+
+% 0 1 0 057465be7e9047e00035cedc0340caef
+
+% 0 1 0 032e4036ea555b531ea5d6d880c3dba7
+
+% 0 1 0 13649ac92dff447713ebead5bc3aec82
+
+% 0 1 0 05fa541d72b745bb1252111d32447c2f
+
+% 1 1 0 07370104a4bf57d50e42c64ab529a2f7
+
+@ 0 2 0 0e7f2248fb54cd1b18381b2da3c9aaaa
++       역할이 `Color in Srgb`이므로, 16진수 리터럴로 작성한 팔레트는 각 역할에 `rgb"…".color`를
++       줍니다.
+
+% 0 1 0 1cc739ab668bada5179f64537bfefd2c
+
+% 1 1 0 06fdf1c93c2c402607690e6a843d8c8b
+
+@ 0 11 0 06726f593781a861024daf8bafc4e89c
++   entry #Form   역할들이 속한 모델, `Srgb`로 변환 가능
++   entry #background   배경색
++   entry #foreground   전경색
++   entry #black   순수한 검정, `Srgb(0, 0, 0)`
++   entry #white   순수한 흰색, `Srgb(1, 1, 1)`
++   entry #subdue   배경 쪽으로 섞은 색, 기본은 절반만큼
++   entry #accent   전경 쪽으로 섞은 색, 기본은 절반만큼
++   entry #mix   sRGB에서 채널별로 혼합한 두 색, 기본은 절반만큼
++   entry #selectDynamic   리플렉션을 통해 이름으로 읽은 역할: `palette.selectDynamic("error")`
++       JVM 전용입니다. 그 이름의 메서드를 리플렉션으로 호출하므로 Scala Native에서는 쓸 수
++       없으며, 그곳에서 이름 있는 역할들은 평범한 호출로 남습니다.
+
+@ 0 1 0 1983a2158bca3f54016d6fdc98890eda
++ entry .palettes   `Palette`가 선언할 수 있는 역할 집합: 결과 보고, 터미널의 열여섯 색, 구문
+
+% 1 1 0 15088dacdf9a49090b1c91e83f4dde3d
+
+@ 0 4 0 0c061147cec0da750526d69ad15365d4
++       각각 `Palette`의 셀프 타입을 가진 믹스인 트레이트로, 어떤 종류의 팔레트가 제공해야 하는
++       역할들에 이름을 붙이므로, 보고서, 터미널, 소스 코드에 스타일을 입히는 코드는
++       `Palette with palettes.Reporting`을 요청하고 그 역할들을 이름으로 가리킬 수 있습니다.
++   entry .Reporting   결과를 위한 팔레트의 역할: `success`, `error`, `warning`
+
+% 1 1 0 1fb06fcbcb5680df003abacc10ad27e5
+
+@ 0 5 0 18471504a32f09f415cfedaac81a4b5e
++         `Palette`를 위한 셀프 타입 믹스인입니다.
++     entry #success   성공의 색
++     entry #error   오류의 색
++     entry #warning   경고의 색
++   entry .Terminal   역할로서의 ANSI 열여섯 색: `black`에서 `white`까지, `brightBlack`에서 `brightWhite`까지
+
+% 1 1 0 1cedac58d5b926390f4714a76f0c6023
+
+@ 0 19 0 1e08a78123c360a81db2794f4dc297b5
++         `Palette`를 위한 셀프 타입 믹스인으로, 터미널 자체의 열여섯 색 팔레트를 재현하거나
++         대체하는 팔레트를 위한 것입니다.
++     entry #black   ANSI 색 0
++     entry #red   ANSI 색 1
++     entry #green   ANSI 색 2
++     entry #yellow   ANSI 색 3
++     entry #blue   ANSI 색 4
++     entry #magenta   ANSI 색 5
++     entry #cyan   ANSI 색 6
++     entry #white   ANSI 색 7
++     entry #brightBlack   ANSI 색 8
++     entry #brightRed   ANSI 색 9
++     entry #brightGreen   ANSI 색 10
++     entry #brightYellow   ANSI 색 11
++     entry #brightBlue   ANSI 색 12
++     entry #brightMagenta   ANSI 색 13
++     entry #brightCyan   ANSI 색 14
++     entry #brightWhite   ANSI 색 15
++   entry .Syntax   구문 강조 팔레트의 역할들
+
+% 1 1 0 07cccd064c4f6b9d156fbbd3b68b0cec
+
+@ 0 12 0 11161dba3746eec601d9de6bca119136
++         `Palette`를 위한 셀프 타입 믹스인으로, 강조기가 구별하는 토큰 부류마다 역할 하나를
++         둡니다.
++     entry #error   잘못된 토큰
++     entry #number   숫자 리터럴
++     entry #modifier   수정자 키워드
++     entry #identifier   식별자
++     entry #term   항 수준 키워드
++     entry #meta   메타 토큰: 애너테이션, 지시문
++     entry #string   문자열 리터럴
++     entry #parenthesis   대괄호와 괄호
++     entry #symbol   연산자 또는 기호
++     entry #comment   주석
+
+@ 0 1 0 0c3873dda023619f05eb431d5c01fd17
++ entry .WebColors   CSS의 이름 있는 141가지 색, 각각 `Color in Srgb`
+
+% 1 1 0 0cedf1b507eef10f1a120f950954b4f5
+
+@ 0 4 0 1a34f15375fec9210bbe428ec9e5fb4f
++       웹 페이지가 이름으로 쓸 수 있는 색들로, `AliceBlue`에서 `YellowGreen`까지 `Color in Srgb`
++       타입의 값입니다. 따라서 각각 다른 색처럼 변환되고, 섞이고, 렌더링되며, 각각
++       `Chromatic`이므로 터미널 텍스트에 바로 스타일을 입힙니다. `.colors`는 이들 모두를 대체로
++       알파벳 순서로 나열합니다.
+
+% 2 1 0 16346e26b8b3c4f5032692f72bf74c8f
+
+% 3 1 0 139175fe07ab16b90d9c0b15761fa71e
+
+% 0 1 0 10130f080ab04fb00214ab012e6ec4f7
+
+% 0 1 0 10cb4d83c75b4d6c17c484f10b47e813
+
+% 1 1 0 04e90be71f57674f0dbcbc3c008a0d3f
+
+@ 0 4 0 0773143ff431f6781df525ce067d8817
++       값은 CSS 정의를 소수점 셋째 자리로 반올림한 것이므로, `WebColors.Tomato`는
++       `Srgb(1, 0.388, 0.278)`이고 그 `Chroma`는 `Chroma(255, 98, 70)`입니다. `Chromatic` 변환이
++       소수점 이하를 버리므로, CSS의 `rgb(255, 99, 71)`과 채널 하나에서 1 이내로 차이 납니다.
++       `Gray`와 그 밖의 회색 이름은 미국식 철자만 씁니다.
+
+% 1 1 0 048a2cdc77b51f481ecbb4f644ad7a84
+
+% 1 1 0 0d48cab004bcc3c51c463ae1669d98b8
+
+@ 0 142 0 08eb69fb21a2ef531303cbf6b3d90d76
++   entry .colors   이름 있는 모든 색, 대체로 알파벳 순서의 리스트로
++   entry .AliceBlue   CSS 색 `aliceblue`: `Srgb(0.941, 0.973, 1)`
++   entry .AntiqueWhite   CSS 색 `antiquewhite`: `Srgb(0.98, 0.922, 0.843)`
++   entry .Aquamarine   CSS 색 `aquamarine`: `Srgb(0.498, 1, 0.831)`
++   entry .Aqua   CSS 색 `aqua`: `Srgb(0, 1, 1)`
++   entry .Azure   CSS 색 `azure`: `Srgb(0.941, 1, 1)`
++   entry .Beige   CSS 색 `beige`: `Srgb(0.961, 0.961, 0.863)`
++   entry .Bisque   CSS 색 `bisque`: `Srgb(1, 0.894, 0.769)`
++   entry .Black   CSS 색 `black`: `Srgb(0, 0, 0)`
++   entry .BlanchedAlmond   CSS 색 `blanchedalmond`: `Srgb(1, 0.922, 0.804)`
++   entry .Blue   CSS 색 `blue`: `Srgb(0, 0, 1)`
++   entry .BlueViolet   CSS 색 `blueviolet`: `Srgb(0.541, 0.169, 0.886)`
++   entry .Brown   CSS 색 `brown`: `Srgb(0.647, 0.165, 0.165)`
++   entry .BurlyWood   CSS 색 `burlywood`: `Srgb(0.871, 0.722, 0.529)`
++   entry .CadetBlue   CSS 색 `cadetblue`: `Srgb(0.373, 0.62, 0.627)`
++   entry .Chartreuse   CSS 색 `chartreuse`: `Srgb(0.498, 1, 0)`
++   entry .Chocolate   CSS 색 `chocolate`: `Srgb(0.824, 0.412, 0.118)`
++   entry .Coral   CSS 색 `coral`: `Srgb(1, 0.498, 0.314)`
++   entry .CornflowerBlue   CSS 색 `cornflowerblue`: `Srgb(0.392, 0.584, 0.929)`
++   entry .Cornsilk   CSS 색 `cornsilk`: `Srgb(1, 0.973, 0.863)`
++   entry .Crimson   CSS 색 `crimson`: `Srgb(0.863, 0.078, 0.235)`
++   entry .Cyan   CSS 색 `cyan`: `Srgb(0, 1, 1)`
++   entry .DarkBlue   CSS 색 `darkblue`: `Srgb(0, 0, 0.545)`
++   entry .DarkCyan   CSS 색 `darkcyan`: `Srgb(0, 0.545, 0.545)`
++   entry .DarkGoldenrod   CSS 색 `darkgoldenrod`: `Srgb(0.722, 0.525, 0.043)`
++   entry .DarkGray   CSS 색 `darkgray`: `Srgb(0.663, 0.663, 0.663)`
++   entry .DarkGreen   CSS 색 `darkgreen`: `Srgb(0, 0.392, 0)`
++   entry .DarkKhaki   CSS 색 `darkkhaki`: `Srgb(0.741, 0.718, 0.42)`
++   entry .DarkMagenta   CSS 색 `darkmagenta`: `Srgb(0.545, 0, 0.545)`
++   entry .DarkOliveGreen   CSS 색 `darkolivegreen`: `Srgb(0.333, 0.42, 0.184)`
++   entry .DarkOrange   CSS 색 `darkorange`: `Srgb(1, 0.549, 0)`
++   entry .DarkOrchid   CSS 색 `darkorchid`: `Srgb(0.6, 0.196, 0.8)`
++   entry .DarkRed   CSS 색 `darkred`: `Srgb(0.545, 0, 0)`
++   entry .DarkSalmon   CSS 색 `darksalmon`: `Srgb(0.914, 0.588, 0.478)`
++   entry .DarkSeaGreen   CSS 색 `darkseagreen`: `Srgb(0.561, 0.737, 0.545)`
++   entry .DarkSlateBlue   CSS 색 `darkslateblue`: `Srgb(0.282, 0.239, 0.545)`
++   entry .DarkSlateGray   CSS 색 `darkslategray`: `Srgb(0.184, 0.31, 0.31)`
++   entry .DarkTurquoise   CSS 색 `darkturquoise`: `Srgb(0, 0.808, 0.82)`
++   entry .DarkViolet   CSS 색 `darkviolet`: `Srgb(0.58, 0, 0.827)`
++   entry .DeepPink   CSS 색 `deeppink`: `Srgb(1, 0.078, 0.576)`
++   entry .DeepSkyBlue   CSS 색 `deepskyblue`: `Srgb(0, 0.749, 1)`
++   entry .DimGray   CSS 색 `dimgray`: `Srgb(0.412, 0.412, 0.412)`
++   entry .DodgerBlue   CSS 색 `dodgerblue`: `Srgb(0.118, 0.565, 1)`
++   entry .FireBrick   CSS 색 `firebrick`: `Srgb(0.698, 0.133, 0.133)`
++   entry .FloralWhite   CSS 색 `floralwhite`: `Srgb(1, 0.98, 0.941)`
++   entry .ForestGreen   CSS 색 `forestgreen`: `Srgb(0.133, 0.545, 0.133)`
++   entry .Fuchsia   CSS 색 `fuchsia`: `Srgb(1, 0, 1)`
++   entry .Gainsboro   CSS 색 `gainsboro`: `Srgb(0.863, 0.863, 0.863)`
++   entry .GhostWhite   CSS 색 `ghostwhite`: `Srgb(0.973, 0.973, 1)`
++   entry .Goldenrod   CSS 색 `goldenrod`: `Srgb(0.855, 0.647, 0.125)`
++   entry .Gold   CSS 색 `gold`: `Srgb(1, 0.843, 0)`
++   entry .Gray   CSS 색 `gray`: `Srgb(0.502, 0.502, 0.502)`
++   entry .Green   CSS 색 `green`: `Srgb(0, 0.502, 0)`
++   entry .GreenYellow   CSS 색 `greenyellow`: `Srgb(0.678, 1, 0.184)`
++   entry .HoneyDew   CSS 색 `honeydew`: `Srgb(0.941, 1, 0.941)`
++   entry .HotPink   CSS 색 `hotpink`: `Srgb(1, 0.412, 0.706)`
++   entry .IndianRed   CSS 색 `indianred`: `Srgb(0.804, 0.361, 0.361)`
++   entry .Indigo   CSS 색 `indigo`: `Srgb(0.294, 0, 0.51)`
++   entry .Ivory   CSS 색 `ivory`: `Srgb(1, 1, 0.941)`
++   entry .Khaki   CSS 색 `khaki`: `Srgb(0.941, 0.902, 0.549)`
++   entry .LavenderBlush   CSS 색 `lavenderblush`: `Srgb(1, 0.941, 0.961)`
++   entry .Lavender   CSS 색 `lavender`: `Srgb(0.902, 0.902, 0.98)`
++   entry .LawnGreen   CSS 색 `lawngreen`: `Srgb(0.486, 0.988, 0)`
++   entry .LemonChiffon   CSS 색 `lemonchiffon`: `Srgb(1, 0.98, 0.804)`
++   entry .LightBlue   CSS 색 `lightblue`: `Srgb(0.678, 0.847, 0.902)`
++   entry .LightCoral   CSS 색 `lightcoral`: `Srgb(0.941, 0.502, 0.502)`
++   entry .LightCyan   CSS 색 `lightcyan`: `Srgb(0.878, 1, 1)`
++   entry .LightGoldenrodYellow   CSS 색 `lightgoldenrodyellow`: `Srgb(0.98, 0.98, 0.824)`
++   entry .LightGray   CSS 색 `lightgray`: `Srgb(0.827, 0.827, 0.827)`
++   entry .LightGreen   CSS 색 `lightgreen`: `Srgb(0.565, 0.933, 0.565)`
++   entry .LightPink   CSS 색 `lightpink`: `Srgb(1, 0.714, 0.757)`
++   entry .LightSalmon   CSS 색 `lightsalmon`: `Srgb(1, 0.627, 0.478)`
++   entry .LightSeaGreen   CSS 색 `lightseagreen`: `Srgb(0.125, 0.698, 0.667)`
++   entry .LightSkyBlue   CSS 색 `lightskyblue`: `Srgb(0.529, 0.808, 0.98)`
++   entry .LightSlateGray   CSS 색 `lightslategray`: `Srgb(0.467, 0.533, 0.6)`
++   entry .LightSteelBlue   CSS 색 `lightsteelblue`: `Srgb(0.69, 0.769, 0.871)`
++   entry .LightYellow   CSS 색 `lightyellow`: `Srgb(1, 1, 0.878)`
++   entry .LimeGreen   CSS 색 `limegreen`: `Srgb(0.196, 0.804, 0.196)`
++   entry .Lime   CSS 색 `lime`: `Srgb(0, 1, 0)`
++   entry .Linen   CSS 색 `linen`: `Srgb(0.98, 0.941, 0.902)`
++   entry .Magenta   CSS 색 `magenta`: `Srgb(1, 0, 1)`
++   entry .Maroon   CSS 색 `maroon`: `Srgb(0.502, 0, 0)`
++   entry .MediumAquamarine   CSS 색 `mediumaquamarine`: `Srgb(0.4, 0.804, 0.667)`
++   entry .MediumBlue   CSS 색 `mediumblue`: `Srgb(0, 0, 0.804)`
++   entry .MediumOrchid   CSS 색 `mediumorchid`: `Srgb(0.729, 0.333, 0.827)`
++   entry .MediumPurple   CSS 색 `mediumpurple`: `Srgb(0.576, 0.439, 0.859)`
++   entry .MediumSeaGreen   CSS 색 `mediumseagreen`: `Srgb(0.235, 0.702, 0.443)`
++   entry .MediumSlateBlue   CSS 색 `mediumslateblue`: `Srgb(0.482, 0.408, 0.933)`
++   entry .MediumSpringGreen   CSS 색 `mediumspringgreen`: `Srgb(0, 0.98, 0.604)`
++   entry .MediumTurquoise   CSS 색 `mediumturquoise`: `Srgb(0.282, 0.82, 0.8)`
++   entry .MediumVioletRed   CSS 색 `mediumvioletred`: `Srgb(0.78, 0.082, 0.522)`
++   entry .MidnightBlue   CSS 색 `midnightblue`: `Srgb(0.098, 0.098, 0.439)`
++   entry .MintCream   CSS 색 `mintcream`: `Srgb(0.961, 1, 0.98)`
++   entry .MistyRose   CSS 색 `mistyrose`: `Srgb(1, 0.894, 0.882)`
++   entry .Moccasin   CSS 색 `moccasin`: `Srgb(1, 0.894, 0.71)`
++   entry .NavajoWhite   CSS 색 `navajowhite`: `Srgb(1, 0.871, 0.678)`
++   entry .Navy   CSS 색 `navy`: `Srgb(0, 0, 0.502)`
++   entry .OldLace   CSS 색 `oldlace`: `Srgb(0.992, 0.961, 0.902)`
++   entry .OliveDrab   CSS 색 `olivedrab`: `Srgb(0.42, 0.557, 0.137)`
++   entry .Olive   CSS 색 `olive`: `Srgb(0.502, 0.502, 0)`
++   entry .OrangeRed   CSS 색 `orangered`: `Srgb(1, 0.271, 0)`
++   entry .Orange   CSS 색 `orange`: `Srgb(1, 0.647, 0)`
++   entry .Orchid   CSS 색 `orchid`: `Srgb(0.855, 0.439, 0.839)`
++   entry .PaleGoldenrod   CSS 색 `palegoldenrod`: `Srgb(0.933, 0.91, 0.667)`
++   entry .PaleGreen   CSS 색 `palegreen`: `Srgb(0.596, 0.984, 0.596)`
++   entry .PaleTurquoise   CSS 색 `paleturquoise`: `Srgb(0.686, 0.933, 0.933)`
++   entry .PaleVioletRed   CSS 색 `palevioletred`: `Srgb(0.859, 0.439, 0.576)`
++   entry .PapayaWhip   CSS 색 `papayawhip`: `Srgb(1, 0.937, 0.835)`
++   entry .PeachPuff   CSS 색 `peachpuff`: `Srgb(1, 0.855, 0.725)`
++   entry .Peru   CSS 색 `peru`: `Srgb(0.804, 0.522, 0.247)`
++   entry .Pink   CSS 색 `pink`: `Srgb(1, 0.753, 0.796)`
++   entry .Plum   CSS 색 `plum`: `Srgb(0.867, 0.627, 0.867)`
++   entry .PowderBlue   CSS 색 `powderblue`: `Srgb(0.69, 0.878, 0.902)`
++   entry .Purple   CSS 색 `purple`: `Srgb(0.502, 0, 0.502)`
++   entry .RebeccaPurple   CSS 색 `rebeccapurple`: `Srgb(0.4, 0.2, 0.6)`
++   entry .Red   CSS 색 `red`: `Srgb(1, 0, 0)`
++   entry .RosyBrown   CSS 색 `rosybrown`: `Srgb(0.737, 0.561, 0.561)`
++   entry .RoyalBlue   CSS 색 `royalblue`: `Srgb(0.255, 0.412, 0.882)`
++   entry .SaddleBrown   CSS 색 `saddlebrown`: `Srgb(0.545, 0.271, 0.075)`
++   entry .Salmon   CSS 색 `salmon`: `Srgb(0.98, 0.502, 0.447)`
++   entry .SandyBrown   CSS 색 `sandybrown`: `Srgb(0.957, 0.643, 0.376)`
++   entry .SeaGreen   CSS 색 `seagreen`: `Srgb(0.18, 0.545, 0.341)`
++   entry .SeaShell   CSS 색 `seashell`: `Srgb(1, 0.961, 0.933)`
++   entry .Sienna   CSS 색 `sienna`: `Srgb(0.627, 0.322, 0.176)`
++   entry .Silver   CSS 색 `silver`: `Srgb(0.753, 0.753, 0.753)`
++   entry .SkyBlue   CSS 색 `skyblue`: `Srgb(0.529, 0.808, 0.922)`
++   entry .SlateBlue   CSS 색 `slateblue`: `Srgb(0.416, 0.353, 0.804)`
++   entry .SlateGray   CSS 색 `slategray`: `Srgb(0.439, 0.502, 0.565)`
++   entry .Snow   CSS 색 `snow`: `Srgb(1, 0.98, 0.98)`
++   entry .SpringGreen   CSS 색 `springgreen`: `Srgb(0, 1, 0.498)`
++   entry .SteelBlue   CSS 색 `steelblue`: `Srgb(0.275, 0.51, 0.706)`
++   entry .Tan   CSS 색 `tan`: `Srgb(0.824, 0.706, 0.549)`
++   entry .Teal   CSS 색 `teal`: `Srgb(0, 0.502, 0.502)`
++   entry .Thistle   CSS 색 `thistle`: `Srgb(0.847, 0.749, 0.847)`
++   entry .Tomato   CSS 색 `tomato`: `Srgb(1, 0.388, 0.278)`
++   entry .Turquoise   CSS 색 `turquoise`: `Srgb(0.251, 0.878, 0.816)`
++   entry .Violet   CSS 색 `violet`: `Srgb(0.933, 0.51, 0.933)`
++   entry .Wheat   CSS 색 `wheat`: `Srgb(0.961, 0.871, 0.702)`
++   entry .WhiteSmoke   CSS 색 `whitesmoke`: `Srgb(0.961, 0.961, 0.961)`
++   entry .White   CSS 색 `white`: `Srgb(1, 1, 1)`
++   entry .YellowGreen   CSS 색 `yellowgreen`: `Srgb(0.604, 0.804, 0.196)`
++   entry .Yellow   CSS 색 `yellow`: `Srgb(1, 1, 0)`
+
+@ 0 7 0 104c64de5cd4c0781d00e28ad7208f69
++ entry .rgb   `rgb"…"` 보간자: `Chroma`로 나타낸 16진수 색, 코드가 컴파일될 때 검사됨
++     `rgb"#rrggbb"`나 `rgb"rrggbb"`는 대소문자 구분 없이 16진수 숫자 여섯 개를, 터미널과 이미지가
++     받는 정수 24비트 색인 `Chroma`의 빨강, 초록, 파랑 채널로 읽습니다. 매크로는 코드가
++     컴파일되는 동안 리터럴을 파싱하고 `Chroma(r, g, b)`를 스플라이스하므로, 형식이 잘못된
++     리터럴은 컴파일 오류입니다: _the color must be in the form `rgb"#rrggbb"` or `rgb"rrggbb"`
++     where rr, gg and bb are 2-digit hex values_. 보간자는 치환을 받지 않습니다: _an rgb literal
++     cannot have substitutions_.
+
+% 2 1 0 1717c92eb80f235d16077f4ae7db6e9d
+
+% 3 1 0 142ace60a18eb23c18426d0d9fb14ce3
+
+% 0 1 0 12c0c6701a18acc2114a3586bd987450
+
+% 0 1 0 11e9231fd2b3550d043d528016fedbfd
+
+% 0 1 0 0f3f7819598735b40755d087a6c4a51c
+
+% 0 1 0 0018462339da27f507f19db3612e8a69
+
+% 0 1 0 031326e48e1c5eca1856551bf9810195
+
+% 1 1 0 18ea2497b7580d69027231062b3090b4
+
+@ 0 3 0 084646d1ca93b85f04ccc7f45c32d3cc
++     `Chroma`는 `Chromatic`이므로 리터럴은 그대로 터미널 텍스트에 스타일을 입힙니다
++     (`e"${rgb"#ff6347"}(tomato)"`). `color`는 모두 `Color in Srgb`를 받는 지각적 모델,
++     `Palette` 역할, `Daub` 혼합으로 들어가는 단계입니다.
+
+@ 0 5 0 1c896f96522111551e7a7f72998bb2ea
++ entry .color   `chroma.color`: 각 채널을 `255`로 나누어 `Chroma`를 `Color in Srgb`로 나타냄
++     anticipation의 `Chroma`에 대한 확장입니다. `Chroma`는 채널이 정수일 뿐 이미 sRGB이므로,
++     변환은 채널마다 나눗셈 한 번이며 잃는 것이 없습니다. `rgb"…"` 리터럴이나 다른 모든
++     `Chroma`에서 라이브러리의 나머지 부분으로 들어가는 유일한 단계입니다.
+
+% 2 1 0 1947eee2818c20a70d7bd439a330d465
+
+% 3 1 0 12527d231a4935bf16a2adfb11494f98
+
+% 0 1 0 095f81e7bfcc5a6a10a2b0a671252942
+
+% 0 1 0 1b6aeca224ccf54b012165b72f09aea0
+
+% 1 1 0 10f2297efddfec3712f20cb08f1b1d87
+
+@ 0 2 0 1421b6adf107377c083bbca919ca64b5
++     되돌아가는 길은 각 채널의 소수점 이하를 버리는 `Color.chromatic` given이므로, 채널이
++     `1/255`의 배수가 아닌 색은 1만큼 낮아져 돌아올 수 있습니다.
+
+@ 0 5 0 0e3199af93c9df8b0402add4825959af
++ entry .packed   `Chroma`를 `Pixel[Rgb]`로, 또는 `Rgb32`를 10/12/10 `Pixel`로, 비트를 바꾸지 않고 나타냄
++     같은 이름의 확장 두 개입니다. `chroma.packed`는 `Chroma`의 `Pixel[Rgb]`(채널당 8비트)이고,
++     `rgb32.packed`는 `Rgb32`의 `Pixel[(Red[10], Green[12], Blue[10])]`입니다. 각 타입은 이미
++     정확히 그 레이아웃으로 채널을 패킹하므로, 변환은 비트의 타입만 다시 매깁니다. `rgb32`는 10/12/10
++     픽셀에서 되돌아갑니다.
+
+% 2 1 0 1fe0aa9b617308c90be587cd933b114c
+
+% 3 1 0 0f81b44e12cda7451bfa9c3fb0d363d3
+
+% 0 1 0 1e4286561dba6f910ccde6980ae4bd38
+
+% 0 1 0 1a11ba9bd39ccb081e489cea3c202c7f
+
+% 0 1 0 04835b9939c2327808385b1801298ba3
+
+% 0 1 0 0d44a11f4b67c94c197b01c07cf4304f
+
+% 1 1 0 177b0cca1ca8e78d18f273f618fb6266
+
+@ 0 2 0 04a39169ef5cc98b0fe48d6b48461e23
++     이전 릴리스에서는 이름이 `pixel`이었습니다. 우산 패키지가 다른 라이브러리의 `pixel`도
++     내보내기 때문에 이름을 바꾸었습니다.
+
+@ 0 3 0 1314edfa1a9651cb1ee9af8af990cd71
++ entry .rgb32   10/12/10 `Pixel`을 같은 비트의 `Rgb32`로 나타냄
++     `Pixel[(Red[10], Green[12], Blue[10])]`에 대한 확장으로, `rgb32.packed`의 역입니다:
++     `Rgb32(600, 3000, 200).packed.rgb32`는 `Rgb32(600, 3000, 200)`입니다.
+
+@ 0 3 0 09ebd94e9790fcae1268bf003bb248ab
++ entry .Rgb   24비트 색의 픽셀 레이아웃: 빨강, 초록, 파랑 각 8비트
++     `(Red[8], Green[8], Blue[8])`이며, `Chroma`와 `chroma.packed`의 레이아웃입니다. 그 저장 타입
++     `anticipation.Channel.Storage[Rgb]`는 `Int`입니다.
+
+% 2 1 0 155193deb1d40ef71b68b20100fa8770
+
+% 3 1 0 151988227fcffe59054eb345c1be071b
+
+% 0 1 0 055bfbd3589109dd1765c740e87430b7
+
+% 1 1 0 1c74ecda782304511db084b5d695c1c3
+
+@ 0 3 0 097bb0a3e4705c891b44d13c40da8723
++ entry .Rgba   알파가 있는 32비트 색의 픽셀 레이아웃: 빨강, 초록, 파랑, 알파 각 8비트
++     `(Red[8], Green[8], Blue[8], Alpha[8])`입니다. `Color`에는 투명도가 없으므로
++     `Pixel[Rgba](color)`는 알파 채널을 완전히 불투명하게 설정합니다.
+
+@ 0 4 0 097e4dbb6c687b50174690a8e57d71ad
++ entry .Cmyk8   32비트 CMYK의 픽셀 레이아웃: 청록, 자홍, 노랑, 키 각 8비트
++     `(Cyan[8], Magenta[8], Yellow[8], Key[8])`입니다. `Cmyk`는 `Double` 기반 색 모델이므로
++     이름이 `Cmyk8`입니다. `Pixel[Cmyk8](color)`는 `to[Cmyk]`처럼 색을 잉크로 분해하며, 픽셀의
++     `color`는 `Cmyk`입니다.
+
+% 2 1 0 07fc644598ac5446005894def549c721
+
+% 3 1 0 1ea3908c52836b54006126b1e71943b3
+
+% 0 1 0 04820a5c1ce93cb71b82ca490bffdd96
+
+% 0 1 0 1be116ae0aab69d11a1f2ede8f5b3e47
+
+% 1 1 0 1602b115c3f5e4da1f865ca65e785175
+
+@ 0 7 0 0d71321260f60fe51aad574a68492c9e
++ entry .Pixel   채널 레이아웃에 따라 정수 하나에 패킹한 색 하나: `Pixel[Rgb]`, `Pixel[Rgba]`, `Pixel[Cmyk8]`, …
++     `Pixel[layout]`은 이곳으로 내보내진 불투명 타입 `iridescence.PixelOpaque.Pixel`로, 하위
++     비트에 `layout`의 채널들을 담은 `Long`입니다. 레이아웃은 `(Red[5], Green[6], Blue[5])`처럼
++     anticipation의 채널 타입들로 이루어진 튜플이며, 최상위 채널이 먼저 옵니다. 모든 채널의
++     시프트와 마스크는 코드가 컴파일되는 동안 튜플로부터 정해지므로, 채널 읽기는 상수 피연산자를
++     쓰는 시프트와 마스크 한 번이며 런타임 디스패치가 없습니다. 레이아웃에 없는 채널은 읽을 것이
++     없습니다. `Pixel[Rgb]`에는 `alpha`가 없습니다.
+
+% 2 1 0 006a23ec18e3d74e0088b8beb800b943
+
+% 3 1 0 12cd5d707aab5e301632025fe82ada08
+
+% 0 1 0 02928bc0fedffe1d175245fed917b88b
+
+% 0 1 0 1ea16c1b358285910442be63d600188f
+
+% 0 1 0 0243aaca622ba6640fdeb9ac405ea51a
+
+% 0 1 0 1d7824e317f492b10bb725237484e476
+
+% 0 1 0 024c51e51cef2e470c46713b49f5b2ba
+
+% 0 1 0 0ddcb416bc56039e02a0d4c4e0eb2661
+
+% 1 1 0 08cbfad3d9907fd91307f26e1439af53
+
+@ 0 5 0 0f183f1c2009305a1d1cadc79446ac6a
++     `Pixel[layout](color)`는 모든 `Color in Srgb`를 레이아웃에 있는 채널들에 패킹합니다. 빨강,
++     초록, 파랑(알파 채널이 있으면 완전히 불투명), 청록, 자홍, 노랑, 키, 또는 Rec. 601 루마에
++     따른 회색 채널 하나입니다. 각 비율은 채널의 깊이로 확대되고 반올림됩니다. `Pixel.make`는
++     이미 레이아웃에 맞는 원시 `Long`을 감싸고, `Pixel.value`는 이를 풉니다.
+
+@ 0 6 0 0545a16f8c36bc24067b5df72f435f82
++     채널 접근자들(`red`, `green`, `blue`, `alpha`, `cyan`, `magenta`, `yellow`, `key`, `grey`,
++     그리고 임의의 레이블에 대한 `channel["label"]`과 `proportion["label"]`)은 원시 채널 값이나
++     최대 깊이에 대한 그 비율을 반환합니다. `color`는 레이아웃의 자연스러운 모델로 나타낸 픽셀(RGB와
++     회색 레이아웃은 `Srgb`, CMYK 레이아웃은 `Cmyk`)이고, `srgb`는 항상 `Srgb`이며, `chroma`는 24비트
++     `Chroma`로, `Rgb32`의 `chroma`처럼 반올림합니다. 픽셀은 `Chromatic`이므로 터미널 텍스트에
++     바로 스타일을 입힙니다.
+
+@ 0 5 0 0fa9d52a6a49518710be4912f5df07e1
++     접근자는 `inline`이므로 구체적인 레이아웃이 필요합니다. 그 자체가 `layout`에 대해 제네릭인
++     코드는 이를 호출할 수 없으며, 대신 런타임 채널 기술을 써야 합니다. 이것이 hallucination의
++     이미지가 타입 있는 픽셀 접근에 쓰는 표현입니다. 우산 패키지는 자체 `Channel`(WebSocket
++     채널)도 내보내므로, 레이아웃 장치에는 `anticipation.Channel`로 접근합니다.
+
+@ 0 1 0 01a988a3eab17d320a116289bed10956
++ entry .PixelOpaque   불투명 타입 `Pixel`, 그 컴패니언, 그 채널 접근자들의 거처
+
+% 1 1 0 069fc12bb9d5a81f0f1dff330037fce3
+
+@ 0 4 0 0d39126e1f8f043e0ddce29496345da8
++       `Pixel`을 불투명 타입으로 만들기 위해 존재하는 객체입니다. 타입은 `iridescence` 패키지로
++       `Pixel`이라는 이름으로 내보내지며, 그 페이지에 전체 설명이 있습니다. 이곳에 선언된 확장
++       메서드는 타입의 암시적 스코프를 통해 임포트 없이 모든 `Pixel[layout]`에 적용됩니다.
+
+% 0 1 0 10a0c3b0631b633e0df6b87a6bbd17f3
+
+@ 0 1 0 01968b8b88f0fefc15da78640797c0ca
++   entry .Pixel   채널 레이아웃에 따라 `Long`에 패킹한 색; `iridescence.Pixel` 참조
+
+% 1 1 0 1d2e02f6ce2786a11d2d84f87defc53c
+
+@ 0 35 0 19eaca954c2452a11c7c6c76d3c2c364
++         불투명 타입 `Pixel[layout <: Tuple] = Long`과 그 컴패니언입니다.
++     entry .underlying   `Pixel`의 기반이 `Long`임을 보여 주는 `Underlying` given
++     entry .chromatic   `Pixel`은 그 `chroma`를 통해 `Chromatic`이므로 터미널 텍스트에 바로 스타일을 입힘
++     entry .make   `Pixel.make[layout](value)`: 이미 레이아웃에 맞게 패킹된 원시 `Long`을 `Pixel`로
++         `Pixel.make[(Red[10], Green[12], Blue[10])](1023L << 22 | 2048L << 10 | 512L).red`는
++         `1023`입니다. 비트를 검사하거나 마스크하지 않습니다.
++     entry .value   `Pixel`의 원시 `Long`
++     entry .apply   `Pixel[layout](color)`: `Color in Srgb`를 레이아웃의 채널들로 확대하여 패킹함
++         색을 `Srgb`로 변환하고, RGB 레이아웃(알파 채널이 있으면 완전 불투명), CMYK 레이아웃(키는 가장
++         밝은 채널의 보수, 잉크는 나머지), 또는 회색 채널 하나(Rec. 601 루마,
++         `0.299·red + 0.587·green + 0.114·blue`)에 패킹하며, 각 비율은 채널의 깊이로 확대되고
++         반올림됩니다.
++   entry .channel   `pixel.channel["label"]`: 구체적인 레이아웃에서 레이블 붙은 채널의 원시 값
++       상수 피연산자를 쓰는 시프트 한 번과 마스크 한 번으로 컴파일됩니다. 레이아웃에 없는 레이블은
++       시프트를 계산할 수 없으므로 컴파일에 실패합니다.
++   entry .red   빨강 채널이 있는 레이아웃에서 그 원시 값
++   entry .green   초록 채널이 있는 레이아웃에서 그 원시 값
++   entry .blue   파랑 채널이 있는 레이아웃에서 그 원시 값
++   entry .alpha   알파 채널이 있는 레이아웃에서 그 원시 값
++   entry .cyan   청록 채널이 있는 레이아웃에서 그 원시 값
++   entry .magenta   자홍 채널이 있는 레이아웃에서 그 원시 값
++   entry .yellow   노랑 채널이 있는 레이아웃에서 그 원시 값
++   entry .key   키(검정) 채널이 있는 레이아웃에서 그 원시 값
++   entry .grey   회색 채널이 있는 레이아웃에서 그 원시 값
++   entry .proportion   `pixel.proportion["label"]`: 최대 깊이에 대한 비율로 나타낸 채널, `0`–`1`
++       `Pixel.make[(Red[16], Green[16], Blue[16])](65535L << 32).proportion["red"]`는 `1.0`입니다.
++   entry .color   레이아웃의 자연스러운 모델로 나타낸 픽셀: RGB와 회색은 `Srgb`, CMYK는 `Cmyk`
++       transparent inline 메서드이므로 결과의 정적 타입은 모델 자체입니다. 어떤 채널 깊이에서도
++       정확합니다.
++   entry .srgb   레이아웃의 모델과 상관없이 `Srgb`로 나타낸 픽셀
++       CMYK 픽셀은 `Cmyk`를 거쳐 변환되고, 회색 픽셀은 채널들이 같습니다.
++   entry .chroma   24비트 `Chroma`로 다시 척도화한 픽셀, 가장 가까운 단계로 반올림함
++       RGB 레이아웃은 `Rgb32`의 `chroma`처럼 반올림하며 채널별로 다시 척도화하고, 그 밖의 레이아웃은
++       `srgb`를 거칩니다. `Color.chromatic` 변환은 소수점 이하를 버리는 반면 이것은
++       반올림하므로, 둘은 채널 하나에서 1만큼 다를 수 있습니다.
+
+@ 0 6 0 1281878496a57cf808c168ad4f42fc2f
++ entry .Rgb12   12비트, 채널당 4비트로 나타낸 색: CSS 약식 표기의 `#rgb`
++     `Rgb12`는 이곳으로 내보내진 불투명 타입 `iridescence.Rgb12Opaque.Rgb12`로, 빨강, 초록,
++     파랑을 각각 4비트로 담은 `Int`입니다. `Rgb12(red, green, blue)`는 각 채널을 `0`–`15`로 받아
++     하위 4비트만 유지하고, 확장 `red`, `green`, `blue`가 이를 다시 읽습니다. `color`는
++     `Color in Srgb`(각 채널을 `15`로 나눔)를 주고, `chroma`는 각 채널에 `17`을 곱한 24비트
++     `Chroma`를 주므로, `f`는 `ff`가 됩니다.
+
+% 2 1 0 170db6474b3dba9c1409f72fc7c4ca2f
+
+% 3 1 0 1aae9fc73ef6adc612052323bb600450
+
+% 0 1 0 16fdf80f212fc405179647693d6bb85f
+
+% 0 1 0 1925e6575d21ea0f17c142c46716e18d
+
+% 0 1 0 0077674908025b9d09e6ef2e7f289156
+
+% 0 1 0 0232c64f1862576001f733de037acc48
+
+% 1 1 0 0445ad196ea05b3b02891c124691f6f3
+
+@ 0 2 0 041d9d053881e436118c8e37c42c5093
++     `Chromatic`이므로 터미널 텍스트에 바로 스타일을 입히며, 세 자리 16진수로 `Inspectable`입니다.
+
+@ 0 1 0 090d1c2cf82e2d331542f1d562d30655
++ entry .Rgb12Opaque   불투명 타입 `Rgb12`, 그 컴패니언, 그 채널 접근자들의 거처
+
+% 1 1 0 12146047cc482b861c4375d65902bfa2
+
+@ 0 3 0 177d363a8e7a7fa71d2eb037ee8d67e0
++       `Rgb12`를 불투명 타입으로 만들기 위해 존재하는 객체입니다. 타입은 `iridescence` 패키지로
++       내보내지며, 그곳의 `Rgb12` 페이지에 전체 설명이 있습니다. 이곳의 확장 메서드는 임포트 없이
++       모든 `Rgb12`에 적용됩니다.
+
+% 0 1 0 114fcebaef193e8619273489ae21535f
+
+@ 0 1 0 0917b756855f3daa0e7729288a22e7e5
++   entry .Rgb12   `Int` 안의 12비트 색; `iridescence.Rgb12` 참조
+
+% 1 1 0 166e94cb8e151fe20b98fd43eef7e653
+
+@ 0 10 0 1a4da5f71a6bc5560314528fd8f4b50c
++         불투명 타입 `Rgb12 = Int`와 그 컴패니언입니다.
++     entry .underlying   `Rgb12`의 기반이 `Int`임을 보여 주는 `Underlying` given
++     entry .inspectable   `Rgb12`의 디버그 표현은 세 자리 16진수 `#f0f`
++     entry .chromatic   `Rgb12`는 그 `chroma`를 통해 `Chromatic`임
++     entry .apply   `Rgb12(red, green, blue)`: 4비트 채널 세 개, 각각 `0`–`15`로 마스크됨
++   entry .red   빨강 채널, `0`–`15`
++   entry .green   초록 채널, `0`–`15`
++   entry .blue   파랑 채널, `0`–`15`
++   entry .color   각 채널을 `15`로 나누어 `Color in Srgb`로 나타낸 색
++   entry .chroma   각 채널에 `17`을 곱하여 24비트 `Chroma`로 나타낸 색
+
+@ 0 7 0 1098899439cf5a471223a1326fdf2b8f
++ entry .Rgb32   32비트로 나타낸 색: 빨강 10비트, 초록 12비트, 파랑 10비트
++     `Rgb32`는 이곳으로 내보내진 불투명 타입 `iridescence.Rgb32Opaque.Rgb32`로, 빨강을
++     `0`–`1023`, 초록을 `0`–`4095`, 파랑을 `0`–`1023`으로 담은 `Int`입니다. 초록의 추가 비트는
++     눈이 초록에 더 민감한 것에 맞춘 것입니다. `Rgb32(red, green, blue)`는 각 채널을 그 너비로
++     마스크하고, 확장 `red`, `green`, `blue`가 이를 다시 읽으며, `color`는 `Color in Srgb`를,
++     `chroma`는 가장 가까운 단계로 반올림한 24비트 `Chroma`를 줍니다.
+
+% 2 1 0 1af212bbd93da7310938eecfed397912
+
+% 3 1 0 0e86eae6c4c080ea000993eacb21a09a
+
+% 0 1 0 1df54a5ec199dd400f3d83f9818ef2f2
+
+% 0 1 0 0635e733c4d2db8c1e3426f583104dce
+
+% 0 1 0 1c6790b2ef96cb340a6f480d0531259c
+
+% 0 1 0 13ec38861f393af10bc0ceb18d1930f3
+
+% 1 1 0 1abbe6d0232338b911a5b11750e049b8
+
+@ 0 3 0 15921e7f75106b1700d2d8f0e173d8ff
++     `Chromatic`이므로 터미널 텍스트에 바로 스타일을 입히며, 세 채널로 `Inspectable`입니다.
++     `packed`는 이를 비트가 같은 `Pixel[(Red[10], Green[12], Blue[10])]`로 타입을 다시 매깁니다.
+
+@ 0 1 0 16fa02b261f30d661f9c8f68f968dd09
++ entry .Rgb32Opaque   불투명 타입 `Rgb32`, 그 컴패니언, 그 채널 접근자들의 거처
+
+% 1 1 0 1239fdc0c9cea8561a1ded137f985031
+
+@ 0 3 0 06eb803d66f107831d8fbe0f2b3ac2f2
++       `Rgb32`를 불투명 타입으로 만들기 위해 존재하는 객체입니다. 타입은 `iridescence` 패키지로
++       내보내지며, 그곳의 `Rgb32` 페이지에 전체 설명이 있습니다. 이곳의 확장 메서드는 임포트 없이
++       모든 `Rgb32`에 적용됩니다.
+
+% 0 1 0 19cea3cbfa5f502c1f5a48e5b50239e8
+
+@ 0 1 0 16e772b2e17f20b71157727af4eb891e
++   entry .Rgb32   `Int` 안의 10/12/10비트 색; `iridescence.Rgb32` 참조
+
+% 1 1 0 024bc27020938ddf1ba82c4960513578
+
+@ 0 10 0 1154d81c14a4cd121ba53af6460f09ce
++         불투명 타입 `Rgb32 = Int`와 그 컴패니언입니다.
++     entry .underlying   `Rgb32`의 기반이 `Int`임을 보여 주는 `Underlying` given
++     entry .chromatic   `Rgb32`는 그 `chroma`를 통해 `Chromatic`임
++     entry .inspectable   `Rgb32`의 디버그 표현은 세 채널 `rgb32(1023, 4095, 0)`
++     entry .apply   `Rgb32(red, green, blue)`: 10, 12, 10비트 채널, 각각 그 너비로 마스크됨
++   entry .red   빨강 채널, `0`–`1023`
++   entry .green   초록 채널, `0`–`4095`
++   entry .blue   파랑 채널, `0`–`1023`
++   entry .color   각 채널을 그 최댓값으로 나누어 `Color in Srgb`로 나타낸 색
++   entry .chroma   각 채널을 `0`–`255`로 다시 척도화하고 반올림하여 24비트 `Chroma`로 나타낸 색
+
+@ 0 1 0 06452bec173ab5cc1faf21546b14c19c
++ entry .internal   `rgb"…"` 뒤의 매크로
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 4 0 17d624f509bedba50e07027adaa03b7d
++       직접 사용하기 위한 것이 아닙니다. 이 객체는 매크로에 안정적인 거처를 주기 위해 존재합니다.
++   entry .rgbMacro   코드가 컴파일될 때 `rgb"…"` 리터럴을 파싱하고 `Chroma`를 스플라이스함
++       앞에 `#`이 있든 없든 16진수 숫자 여섯 개를 받으며, 그렇지 않거나 리터럴에 치환이 있으면
++       메시지와 함께 컴파일을 중단합니다.

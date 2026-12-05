@@ -1,0 +1,2836 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 122cc318b6f0fa4110febb0a286dd3a2
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 1cb1c72d271e663116482ada82e487d8
++ info   명령줄 애플리케이션: 하나의 코드에서 나오는 인자, 플래그, 하위 명령, 탭 완성, 도움말, 맨페이지
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 14e7a7820e9a843b1390b0b06e2c2bc9
++     _Exoskeleton_은 명령줄 프로그램을 둘러싼 틀입니다. 진입점(`application`, 또는
++     `Application`을 확장하는 객체)은 본문에 `Cli`를 건네주는데, 여기에는 `Argument`의
++     목록으로 된 인자, 환경, 작업 디렉터리, 표준 스트림, 로그인 정보가 담깁니다. 본문은
++     타입이 있는 선언으로 그 인자들의 구조를 복원합니다. `Subcommand`는 인자에 대해
++     매칭되는 추출자이고, `Flag[Int](t"jobs")`는 자신의 타입으로 디코딩된 피연산자를 읽으며,
++     `Switch`는 존재 여부만 읽고, `Setting`은 명령줄, 환경 변수, `Configurator` 캐스케이드
++     순으로 값을 읽습니다.
+
+@ 0 10 0 00bf789101abfaa402a2bb1c3ad3916d
++     특이한 점은 명령줄 도구가 제공하는 나머지 모든 것, 즉 bash, zsh, fish, PowerShell용 탭
++     완성, `--help` 출력, 맨페이지, 종료 상태 표가 코드 옆에 따로 작성되지 않고 같은
++     코드에서 읽어 낸다는 것입니다. `executives.completionsExecutive` 아래에서 본문은
++     플래그를 선언하고 하위 명령을 매칭하는 순수한 프렐류드와, 실제 일을 하는 `execute`
++     블록으로 나뉩니다. 완성 요청은 프렐류드만, 그것도 코드가 요구한 것에 따라 행동하는
++     대신 그것을 기록하는 모드로 실행하므로, 프로그램이 검사하는 플래그는 곧 프로그램이
++     제안하는 플래그이며, 코드가 검사하는 바로 그 조건에서 제안됩니다. `Help` 트리도 모든
++     하위 명령 접두사에서 프렐류드를 다시 실행하여 같은 방식으로 만들어지며, `roff`는 그
++     트리를 `Manpages.install`을 위한 맨페이지로 렌더링합니다.
+
+% 2 1 0 0e8fe3692e5776d60c3df8fb09031ca3
+
+% 3 1 0 041176f88f179a850b0ef8766fd15752
+
+% 4 1 0 12644ff60fba69061be8ebc0b8e8773a
+
+% 5 1 0 06e071d345d51b911fb084b06bfb92ad
+
+% 6 1 0 1b6dcd789ee7442f0f1a592967766059
+
+% 7 1 0 07b8ae33a1d4bf060af2edb1c6d1ebea
+
+% 0 1 0 1321d62978713c880d4a931791c4ae29
+
+% 0 1 0 0bf9e712abe8b3fa0535aae73c0ab308
+
+% 0 1 0 03ef00c426b52bd710c374a3d6449522
+
+% 0 1 0 0ca48a169334e0f216d07557af84c9be
+
+% 0 1 0 10d0d2ddd9a71910015401a973eb6ac4
+
+% 0 1 0 0463bdf59a03f0211ddb6214dbb99400
+
+% 1 1 0 13b4fdb09e1f55771bac788ec609b48f
+
+% 0 1 0 108d5e4d9e7cd92d1bf5b45d711dbc60
+
+% 0 1 0 1415323e361133120a373b2916ee3d9f
+
+% 1 1 0 0cf627098dfc57aa1fa7693e067ebf33
+
+@ 0 2 0 18c3f7ebe312248f130796a53b7d9a2d
++     세 가지 컨텍스트 선택이 진입점의 모양을 정하며, `import soundness.*`는 given을
++     임포트하지 않으므로 각각 이름으로 임포트하는 given입니다.
+
+@ 0 9 0 0de681efc5845ff90eaecb5aa2bd133d
++     - `executives`의 **실행부**: `directExecutive`는 본문을 한 번 실행하고 `Exit`를
++       기대합니다. `completionsExecutive`는 `Execution`을 기대하며 완성, 도움말, `{admin}`
++       요청에도 답합니다.
++     - `interpreters`의 **인터프리터**: `posixInterpreter`는 `--long`과 `-s` 플래그를 읽고,
++       `posixClusteringInterpreter`는 추가로 `-abc`를 `-a -b -c`로 읽으며,
++       `simpleInterpreter`는 모든 인자를 피연산자로 다룹니다.
++     - `backstops`의 **백스톱**: 본문을 빠져나오는 예외를 종료 상태로 바꿉니다.
++       `genericErrorMessageBackstop`, `exceptionMessageBackstop`, `stackTraceBackstop`,
++       `silentBackstop`이 있습니다.
+
+@ 0 1 0 032fe8b7bc5036a10963423f753366e5
++     이 라이브러리는 다섯 개의 소스 집합으로 이루어집니다.
+
+@ 0 14 0 06fca0a5aa6e0449115af5e7a064721a
++     - `exoskeleton.args`: 인자 모델과 그 타입클래스. `Cli`, `Argument`, `Commandline`,
++       `Flag`, `Switch`, `Setting`, `Subcommand`, `CommandGroup`, `Status`,
++       `Interpretable`, `Discoverable`, `Suggestible`, `Suggestion`, `interpreters` 패키지,
++       그리고 `Effectful`/`Speculative` 표지. 플랫폼 중립적입니다.
++     - `exoskeleton.core`: 진입점과 실행부 모델. `application`, `Application`, `Executive`,
++       `Invocation`, `Entrypoint`, `Backstop`, `backstops`와 `executives`
++       (`directExecutive`) 패키지, `Help`, `Install`.
++     - `exoskeleton.completions`: JVM과 Native 전용. `Completion`, `Completions`(셸
++       스크립트와 그 설치), `execute`, `Execution`, `explain`, `helpTree`, `Pathname`,
++       `pathnameDiscoverable`, `CliEvent`, `executives.completionsExecutive`.
++     - `exoskeleton.manpage`: `Manual`, `Help`에 대한 `roff` 확장, `Manpages`.
++     - `exoskeleton.rig`: 우산 패키지의 일반 표면에 속하지 않는 테스트 장치. `Enclave`는
++       애플리케이션을 데몬 기반 실행 파일로 패키징하고, `Pane`은 의사 터미널이나 tmux
++       세션에서 실제 셸을 구동하여 탭 완성이 보여 주는 것에 대해 단언합니다.
+
+@ 0 4 0 088917dd0d47a53f1994e7dfeb9fd398
++     모든 것이 `soundness` 우산 패키지로 익스포트되며, `backstops`, `executives`,
++     `interpreters` 선택 패키지는 우산 패키지 자신의 것과 병합됩니다. 스코프에 있는 `Cli`는
++     `Environment`, `WorkingDirectory`, `Stdio`도 제공하므로, 애플리케이션 본문은 변수를
++     읽거나, 경로를 해석하거나, 출력하는 데 추가 임포트가 필요 없습니다.
+
+% 0 1 0 045312f92904f021122b8b8eaf264228
+
+% 0 1 0 0bf2622b27aea5ae0058b788425717d8
+
+% 0 1 0 0b33ce92147f58c80dcdd2357277af79
+
+% 0 1 0 1280c3a820736ae60dc47884934d4966
+
+% 0 1 0 089f68418acdcb3a190a79bb13f386c9
+
+% 0 1 0 15080cb110e509ac1e7b1e50b1e4292c
+
+% 0 1 0 1e22b5a0ae8476581273f2369ed0779a
+
+% 0 1 0 01fe38b039db363f15580bc00331c75b
+
+% 0 1 0 152568d419c464e712269d96e3f14923
+
+@ 0 1 0 1f794a9726d9a647044ad7162bcdbae0
++ entry .application   프로그램의 진입점을 감싸, 본문에 `Cli`를 주고 본문이 반환하는 상태로 종료함
+
+% 1 1 0 1e134c98863b39861d06d56d284d51db
+
+@ 0 7 0 0ca29175f354832208beccde4a5cfcdf
++       `application(arguments)(block)`은 명령줄 프로그램의 진입점입니다. 실행 중인
++       프로세스(`ProcessHandle`로 찾은 실행 파일과 스크립트 이름)로부터 `Entrypoint`를 만들고,
++       스코프의 `Executive`에게 인자, JVM의 환경과 작업 디렉터리, 파일 디스크립터 `Stdio`,
++       프로세스의 `Login`에 대한 `Cli`를 요청하며, `signals`의 각 시그널에 대해 `Cli#trap`
++       핸들러로 디스패치하는 핸들러를 설치하고, 실행부를 통해 블록을 실행한 다음, 결과로 나온
++       `Exit`의 코드로 `System.exit`를 호출합니다. 결코 반환하지 않습니다.
+
+@ 0 7 0 17bf7023f1dbf51f11ec5a1d398c1e14
++       스코프에 `Executive`, `Interpreter`, `System`이 있어야 하며, 각각 이름으로
++       임포트합니다. 블록의 타입은 `(erased permit: executive.Permit) ?=> Cli ?=> executive.Return`입니다.
++       `executives.directExecutive` 아래에서는 허가가 `Effectful`이고 반환이 `Exit`이므로,
++       블록 어디에서 읽은 플래그든 그 `Optional` 값입니다. `executives.completionsExecutive`
++       아래에서는 허가가 비활성인 `Speculative`이고 반환이 `Execution`이므로, 프렐류드에서
++       읽은 플래그는 `Prospective` 핸들이며, 효과는 `execute`를 기다립니다.
+
+% 2 1 0 0aaf4d4e6a0183d61c3faa4beaf66376
+
+@ 0 1 0 182d798de2dcf8af067bb374d7fd4148
++       alternative 함수
+
+% 1 1 0 18f313f9a055a8dd0cfd9917d24360cc
+
+% 0 1 0 16cd8375b554b41412ba2f79c8a481c8
+
+% 0 1 0 1190e056a655f1590ba14ecb4bdec7db
+
+% 1 1 0 0620ad3f241e54ac0f260b0a18bf8a0a
+
+% 0 1 0 0f9693bf17b31d2e0afe492d7824647a
+
+% 1 1 0 02302e8cd3f81f0113ad7afbfc01fd92
+
+% 0 1 0 000aa7e8ca3cf5e31274be92cb8adabb
+
+% 0 1 0 0d2c8a6db36a955719c9d26424f15c48
+
+% 0 1 0 02efc6ff9d734d051c1132f80c61665f
+
+% 0 1 0 14648cf2c1d7887a04b1732bc65385cc
+
+% 1 1 0 1d0872aa195bc1e90f7bf2c14e2bf418
+
+% 2 1 0 0c1d8d958391db3e0e44b0b3a74ee775
+
+@ 0 4 0 08445d43d5df0bb91448623ef5a7f18b
++       `Main-Class`가 `mytool`이나 `MyTool`인 실행 가능한 JAR로 패키징하면 어느 쪽이든
++       셸에서 실행됩니다. 상태는 암묵적으로 남겨 두지 말고 반환해야 합니다. `Exit.Ok`는
++       성공을, `Exit.Fail(1)`은 실패를 보고합니다. 블록을 빠져나오는 예외는 실행부가 만들어질
++       때 받은 `Backstop`에 도달합니다.
+
+% 0 1 0 0ed58f4e653f52560b730bfe145009d3
+
+% 0 1 0 07e35020bf3fa4191c9dc031b7200719
+
+% 1 1 0 01599b1800d1ffa20ecccfdefe56e7ca
+
+% 0 1 0 0298981e9773eff708f8179cf6ceda72
+
+@ 0 1 0 18452760a612592d15fa940f997457e7
++ entry .Application   `main`이 JVM의 인자를 변환하고 직접 실행부 아래에서 `invoke`를 호출하는 추상 클래스
+
+% 1 1 0 1d56d5600b940a0c00ef2b38e88948d6
+
+@ 0 7 0 11c2f92bb2a8b8f50a435f57576258b4
++       가장 짧은 완전한 프로그램입니다. `Application`을 확장하는 객체는 `main`을 제공하는데,
++       이 메서드는 JVM의 `Array[Text]`를 목록으로 변환하고 `executives.directExecutive`,
++       `backstops.genericErrorMessageBackstop`, `interpreters.posixInterpreter`,
++       `systems.javaBaseSystem`이 이미 선택된 상태로 `application`을 호출하므로, `invoke`만
++       작성하면 됩니다. 다른 실행부, 인터프리터, 백스톱을 원하는 프로그램, 특히 탭 완성을
++       원하는 프로그램은 자신의 임포트와 함께 `application`을 직접 호출합니다.
+
+% 2 1 0 18eb39f72a5509ee1d6858cc37768586
+
+% 3 1 0 0d5d9f081bcef1f8140b9a8251813699
+
+% 0 1 0 1bba4eb39d03daf01befac22af62d39e
+
+% 0 1 0 183a8b791ed2da9e146ddf6def4b4ea6
+
+% 0 1 0 0a764f1f217cf51e0790cb37c8a99324
+
+% 1 1 0 18e47bf276d0f396119b2e685afc8e8a
+
+% 2 1 0 069383c5bd6e172b0e92408f543c31d0
+
+% 1 1 0 015c3a09e1d3b0121925d0610f50dd11
+
+@ 0 5 0 0298761674194a1e1402d9a7b4feca21
++   entry #invoke   프로그램의 본문: 스코프에 `Cli`를 두고 실행되며 종료 상태를 반환함
++       추상 메서드입니다. 직접 실행부 아래에서는 `Effectful`이 내내 스코프에 있으므로,
++       `Flag[T](…)()`는 플래그의 `Optional` 값이고 `Switch(…)()`는 그 존재 여부이며,
++       `Out.println`은 즉시 출력합니다.
++   entry #main   JVM 진입점: 인자 배열을 변환하고 `application`을 호출함
+
+@ 0 1 0 1be32269328f7d2f15862b5a748c9c48
++ entry .Cli   한 번의 명령줄 호출의 컨텍스트: 인자, 환경, 스트림, 로그인, 완성 상태
+
+% 1 1 0 0894be1fd438ec8b1bbf65a93af9a275
+
+@ 0 8 0 05d6a2851e27be301a03a7e20c07e1fb
++       `Cli`는 *케이퍼빌리티*입니다. 배타적이며, 그것을 도입하는 `Executive#process` 스코프의
++       수명을 가지고, 애플리케이션 본문이 처리 중인 호출에 대해 물을 수 있는 모든 것을
++       담습니다. `Console`이므로 `Out`, `Err`, `In`이 이를 통해 작동합니다.
++       `WorkingDirectory`, `Environment`, `Stdio`를 제공하므로
++       `Environment[Text](t"HOME")`, 경로 해석, 출력에 추가 given이 필요 없습니다. 그리고
++       코드가 요구하는 것(등록된 플래그, 요구된 요건, 허용되는 상태, 제안된 후보)을
++       기록하는데, 이것이 `Invocation`이 누락된 플래그들을 한꺼번에 보고하는 방식이며
++       `Completion`이 같은 코드를 제안으로 바꾸는 방식입니다.
+
+@ 0 6 0 113a13a08350e8f900e992fe6a3835d0
++       두 구현은 실제 실행을 위한 `Invocation`과 탭 완성 요청을 위한 `Completion`이며,
++       `helpTree`는 모든 접두사에서 `Completion`을 구동합니다. 기록 메서드 대부분
++       (`#register`, `#record`, `#present`, `#demand`, `#fault`, `#explain`, `#matched`,
++       `#suggest`)은 트레이트에서는 아무 일도 하지 않으며 한 구현 또는 두 구현 모두가
++       재정의합니다. 애플리케이션 코드는 이 메서드들에 직접 접근하지 않고 `Flag`,
++       `Subcommand`, `Argument#suggest`, `explain`을 통해 접근합니다.
+
+% 2 1 0 10eb7aac1d48bfc7115ebae645e4cb7a
+
+% 3 1 0 01051afe92c4f7b10e14e3efb14905ec
+
+% 4 1 0 0735ba3feb1c50600c00ad0cea911977
+
+% 0 1 0 019f7b42246dbfbd160c1ad2004d7ade
+
+% 0 1 0 08c31228bc798234084f281bc85813bb
+
+% 0 1 0 011c2a4a0a2e8044077141e643180403
+
+% 0 1 0 06a3b03993f4e7350f52044217f59c72
+
+% 1 1 0 0d203ce2c991531604bee6a5f69c1a20
+
+@ 0 3 0 0dfb1803e93561f71dcacc9817aac2cc
++       컴패니언에는 텍스트를 위치가 매겨진 `Argument`로 바꾸는 `Cli.arguments`와, 완성
++       실행부의 관리용 하위 명령이 쓰는 `{admin} await` 우편함(`prepare`, `log`, `done`,
++       `await`)이 있습니다.
+
+% 1 1 0 12fefa64c094aaf7135f451ab4ead589
+
+% 1 1 0 11225d6aaa95679615841d95867201ab
+
+% 1 1 0 1f1b436a3fe8d86f1a6c5a11a641a582
+
+% 0 1 0 088eab1841834a321eb863001aaf0144
+
+@ 0 7 0 0a16f35d0f0ce5971fac4943095b6d3e
++   entry .arguments   텍스트 목록을 `Argument`로 바꾸고, 포커스된 인자에 커서를 표시함
++       `Cli.arguments(textArguments, focus, position, tab)`은 텍스트들에 `0`부터 번호를 매기고
++       각각을 `Format.Full`의 `Argument`로 감쌉니다. `focus`가 인덱스를 지목하면 목록을 빈
++       텍스트로 채워 그 인덱스에 이르게 하며, 그 인자는 `position`에 커서를 지닙니다. 셸이
++       위치를 주지 않았다면(bash는 주지 않음) 커서는 텍스트 끝에 놓이는데, 단어 전체 접두사
++       매칭은 어차피 그 위치를 가정합니다. `tab`은 인자들이 기록하는 탭 키 입력 횟수입니다.
++       포커스가 없으면(일반적인 호출) 어떤 인자에도 커서가 없습니다.
+
+% 2 1 0 0f365c021140aed214be42d31bb291cb
+
+% 3 1 0 01d6e67ed2262fa01a131337133fd6b4
+
+% 0 1 0 0a2b153f8067f8ba15272c2b25942e92
+
+% 0 1 0 1d592d5118ab9b6e159effa7ea6695ba
+
+% 1 1 0 07f2b2d29f6566f208177abff163712d
+
+@ 0 69 0 121a3a9f8bc236121e9027eb3e982d8c
++   entry .prepare   `{admin} await` 메일박스를 재설정함: 기록된 메시지를 지우고 새 트리거를 준비함
++       자동 완성 실행부가 대기하기 전에 호출합니다. 메일박스는 프로세스 전역이므로
++       `await`는 한 번에 하나씩 처리됩니다.
++   entry .log   `{admin} await` 메일박스에 메시지를 덧붙임
++       데몬으로 실행되는 애플리케이션은 여기에 진단 줄을 기록할 수 있습니다. 다음
++       `{admin} await` 호출이 `done`이 발생할 때 이를 출력합니다.
++   entry .done   대기 중인 `{admin} await`를 해제함
++   entry .await   `done`을 최대 10초 동안 기다린 뒤 기록된 메시지를 순서대로 반환함
++       스코프에 `Monitor`가 필요합니다. 시간 초과는 오류가 아니며, 그때까지 기록된 것을 반환합니다.
++   entry #arguments   이 호출의 인자, 각각 위치를 지닌 `Argument`
++       `Completion`의 경우 셸이 토큰으로 나눈 대로의 명령 이름 뒤 인자입니다.
++       `Completion#fullArguments`는 원래의 `{completions}` 요청을 그대로 보존합니다.
++   entry #environment   호출의 환경 변수
++       데몬 아래에서는 상주 JVM의 환경이 아니라 *클라이언트*의 환경입니다. 그래서
++       `Completions.install`과 `Manpages.install`은 `environments.javaBaseEnvironment`가
++       아니라 `Cli`에서 `Environment`를 가져옵니다.
++   entry #workingDirectory   명령을 실행한 디렉터리
++   entry #proceed   애플리케이션 자신의 본문을 실행할지 여부
++       실행부가 이미 호출을 직접 처리한 경우(자동 완성 실행부의 `{admin}` 하위 명령)에는
++       `false`이고, 일반 실행에서는 `true`입니다.
++   entry #login   명령을 실행한 사용자: 사용자 이름과, 알려진 경우 `UserId`를 담은 `Login`
++   entry #register   코드가 플래그를 조회했음을 기록함, 피연산자의 `Discoverable`과 자리표시자와 함께
++       `Flag`나 `Setting`을 읽을 때마다 이 메서드가 호출되므로, 프로그램이 확인하는 플래그는
++       곧 `Completion`이 제안하는 플래그입니다. `secret = true`로 선언된 플래그는 조회되지만
++       기록되지는 않습니다. `Invocation`에서는 아무 일도 하지 않습니다.
++   entry #record   `execute` 블록이 반환할 수 있는 종료 상태를 기록함
++       `execute`가 블록의 결과 타입에서 실체화한 `Status.Admissible` 리스트로 호출하므로,
++       `Completion`과 `Help` 프로브는 블록을 실행하지 않고도 상태를 알 수 있습니다.
++   entry #present   플래그가 명령줄에 지정되었음을 기록함
++       `Completion`은 이를 이용해 이미 있는 반복 불가 플래그를 더 이상 제안하지 않습니다.
++   entry #demand   플래그가 필수임과, 주어졌는지 여부를 기록함
++       요구 사항은 즉시 실패하지 않고 누적됩니다. `Invocation`은 누락된 플래그를 모아
++       `execute`가 한꺼번에 보고하게 하고, `Completion`은 도움말을 위해 필수 여부를 기록하면서
++       계속 제안을 내놓습니다. 필수 플래그가 아직 모두 입력되지 않은 명령을 완성하는 것이
++       흔한 경우이기 때문입니다.
++   entry #fault   플래그가 주어졌지만 피연산자를 디코딩할 수 없었음을 사유와 함께 기록함
++       `#demand`와 마찬가지로 결함은 `execute`가 한꺼번에 보고하도록 누적되며, 자동 완성을
++       막지 않습니다. 이를 호출하는 것은 `Flag#validate`입니다.
++   entry #locate   플래그의 원래 피연산자 인자, 플래그가 아예 주어지지 않았다면 `Unset`
++       피연산자가 잘못된 채로 있는 플래그와 누락된 플래그를 구별하며, `Flag#validate`가
++       이를 필요로 합니다. 트레이트에서는 기본값이 `Unset`이고, 두 구현 모두
++       `Interpreter`에 위임합니다.
++   entry #explain   현재 하위 명령 섹션에 도움말 단락을 붙임
++       `update` 함수는 이전 설명을 이름 있는 컨텍스트 값(`prior`)으로 받아 새 설명을
++       반환합니다. 보통은 최상위 `explain`으로 호출합니다. zsh의 자동 완성 머리말과 도움말을
++       위해 `Completion`만 이를 기록합니다.
++   entry #matched   디스패치 중에 `Subcommand`가 인자와 일치했음을 기록함
++   entry #matches   지금까지 일치한 하위 명령 이름, 첫 인자부터 연속된 열
++       `Invocation`에서는 기록된 일치를 중복 제거하고 첫 공백에서 잘라내므로, 뒤쪽 인자 하나와의
++       일치만으로 거짓 접두사를 만들어 낼 수 없습니다. 결과는 `Help#local`이 현재 하위 명령의
++       섹션을 찾을 때 사용하는 경로입니다.
++   entry #trap   호출의 나머지 동안 신호 핸들러를 설치함
++       `PartialFunction[Signal, SignalResponse]`를 받습니다. `#dispatchSignal`은 핸들러를
++       가장 최근 것부터 조회하며, `SignalResponse.Defer`로 응답하는 핸들러는 신호를 다음
++       핸들러로 넘깁니다. 핸들러는 `Signal`에 매칭하므로 케이스는
++       `case Signal(Interrupt.Int, _, _, _) => …`처럼 씁니다. 최상위 `trap`은 스코프에 있는
++       `Cli`에 대한 같은 호출입니다.
++   entry #dispatchSignal   설치된 핸들러를 가장 최근 것부터 거쳐 신호를 전달함
++       처음으로 결정된 `SignalResponse`를 반환하며, 신호를 맡는 핸들러가 없으면
++       `SignalResponse.Reject`를 반환합니다. `application`은 요청된 각 `UnixSignal`을 여기에
++       연결합니다.
++   entry #parameter   `Interpreter`를 통해 플래그의 피연산자를 피연산자 타입의 `Optional`로 읽음
++       추상 메서드입니다. `Invocation`과 `Completion` 모두 인터프리터의 `read`로 이를
++       해석하며, 이 과정에서 플래그를 등록합니다. `Flag#apply`와 관련 메서드가 이에
++       대한 타입 있는 앞단입니다.
++   entry #suggest   커서 위치의 인자에 대한 제안을 내놓음
++       다른 곳에서는 아무 일도 하지 않고, `Completion`에서만 인자가 완성 중인 인자일 때
++       후보를 기록합니다. `Argument#suggest`는 인자의 형식에 맞는 접두사와 접미사를
++       계산하여 이를 호출합니다.
+
+@ 0 1 0 167f952164eabc1212918b70356761ff
++ entry .Invocation   실제 실행의 `Cli`: 인자, 환경, 스트림, 로그인을 담은 case 클래스
+
+% 1 1 0 014c1c33f175e9490ce40b78fb9391a4
+
+@ 0 6 0 0325964d237c3e8e0b9994914293abe0
++       `Invocation`은 실행부가 일반 실행을 위해 만드는 것입니다(탭 자동 완성 요청을 위한
++       `Completion`과 대비됩니다). 그 자체가 `Stdio`이며, `#stdio`의 `out`, `err`, `in`,
++       `termcap`을 내보냅니다. 또한 프렐류드가 요구하는 것을 누적하여 `execute`가 블록을
++       실행하기 전에 확인할 수 있게 합니다. 요구되었지만 누락된 플래그(`#missingRequisites`)와
++       피연산자 디코딩에 실패한 플래그(`#faults`)가 그것입니다.
+
+@ 0 1 0 0c2d9e51d645d8621ede7e519dcc87b3
++       테스트는 프로세스 없이 애플리케이션 본문을 실행하기 위해 이를 직접 만듭니다.
+
+% 2 1 0 09caa27b05bca0920932a864050a46d4
+
+% 3 1 0 147e16c4b8c62ba91002f176d00f90c9
+
+% 4 1 0 038ee72f1d05ffc91757f1c46d5ac6ad
+
+% 1 1 0 036f65fe293af5610f9612e15ea1eb97
+
+% 2 1 0 1ffffb99e00d2d950a41bf2eff26f41b
+
+% 0 1 0 0aa0aaf4665eea3d1a8a699867463eda
+
+% 0 1 0 16b96af9a6c995780a737fcfe03b55b2
+
+% 0 1 0 190dd21be9647527191f67482320f9e3
+
+% 0 1 0 0439ea68ca08c8cd095b772be5099170
+
+% 0 1 0 0893ba5999ec82f817a5634f9edb0902
+
+% 0 1 0 1c329e91d6da962219862fc6245776da
+
+% 0 1 0 015c1c83937d26970eb8480f2cda0126
+
+% 0 1 0 0131335eb1a929150c042e92861410fd
+
+% 0 1 0 146f62658be4db5404d4e97831c2ad3e
+
+% 0 1 0 1fee03e6ccf9f73112d2cbc1d4d71392
+
+% 1 1 0 1b786e71a1674efb00b845a28046239c
+
+@ 0 1 0 065a0c0b12b1a0701c5883c11f9bc2e8
++       생성할 때 스코프에 `Interpreter`가 필요하며, 이를 보관합니다.
+
+% 1 1 0 18e52a68911c9c411443d2aeee12e06d
+
+% 1 1 0 19a34f7248fba5490ed53b8cfce251c4
+
+% 1 1 0 051a7ddbc8df51b81fa55eca27b30843
+
+@ 0 13 0 0adec2462d9c63af0d533c8a75bc1c7a
++   entry #arguments   인자, 각각 `Argument`
++   entry #environment   호출의 환경
++   entry #workingDirectory   호출의 작업 디렉터리
++   entry #stdio   표준 스트림
++   entry #proceed   애플리케이션 본문을 실행할지 여부, `{admin}` 호출이면 `false`
++   entry #login   명령을 실행한 사용자
++   entry #missingRequisites   지정되지 않은 필수 플래그, 요구된 순서대로
++       프렐류드에서 `Flag#require`와 `Flag#validate`가 채웁니다. `execute`는 이를 한꺼번에
++       출력하고, 블록을 실행하는 대신 상태 2로 종료합니다.
++   entry #faults   피연산자 디코딩에 실패한 검증 대상 플래그, 사유와 함께 순서대로
++       프렐류드에서 `Flag#validate`가 채웁니다. `execute`는 누락된 플래그와 나란히 이를
++       보고합니다.
++   entry #parameter   인터프리터를 통해 플래그의 피연산자를 읽음
+
+@ 0 1 0 1040ec35e665ffef0d3d446686e05e72
++ entry .Executive   진입점 본문이 무엇을 반환하고 어떻게 실행되는지 결정하는 정책
+
+% 1 1 0 0db9acbc04823be30ca59ae422a8df53
+
+@ 0 8 0 07fa2ca257ceac8f0f74c6b81d2c2e6a
++       `Executive`는 `executives`의 given 가운데 하나를 이름으로 임포트하여 선택합니다.
++       실행부는 호출을 위한 `Cli`를 만들고(`#invocation`), 본문을 실행하여 그 결과를
++       `Exit`로 변환하며(`#process`), 본문에서 `Help` 트리를 만들 수도 있습니다(`#help`).
++       세 타입 멤버가 본문의 계약을 정합니다. `#Return`은 본문이 내놓는 것(`Exit` 또는
++       `Execution`), `#Interface`는 본문에 주어지는 `Cli`, `#Permit`은 본문이 받는 소거된
++       케이퍼빌리티입니다. 본문을 실제로만 실행하는 실행부는 `Effectful`을, 자동 완성을
++       알아내기 위해서도 본문을 실행할 수 있는 실행부는 `Speculative`를 줍니다.
+
+@ 0 5 0 06ee8fd4299209511d33a6ff78b8e95e
++       제공되는 두 실행부는 `executives.directExecutive`와
++       `executives.completionsExecutive`입니다. 사용자 정의 실행부는 세 타입 멤버를 모두
++       선언해야 합니다. 그 `process`는 본문을 `Interface ?=>
++       Return`이 아니라 `Cli ?=> Return`으로 봅니다. `Cli ?=>` 컨텍스트 함수를 추상
++       인터페이스 타입에 맞추면 캡처 루트 통합에 걸리기 때문입니다.
+
+% 0 1 0 034676680c963f05067c4c09c632cbe3
+
+% 1 1 0 1718777f71008f7a19473d8e336fd137
+
+@ 0 14 0 0d030e4b3cf4015e1f34349bbce70ea4
++   entry #Return   진입점 본문이 반환하는 타입: `Exit` 또는 `Execution`
++   entry #Interface   이 실행부가 본문에 건네는 `Cli`의 종류
++   entry #Permit   본문이 받는 소거된 케이퍼빌리티: `Effectful` 또는 `Speculative`
++       `Effectful`이면 `Flag#apply`는 값으로 해석되고 `Effectful`을 요구하는 메서드를 본문
++       어디에서나 호출할 수 있습니다. `Speculative`이면 그런 메서드는 `execute` 안에서만
++       사용할 수 있습니다.
++   entry #invocation   인자, 환경, 디렉터리, 스트림, 진입점, 로그인으로 실행을 위한 `Cli`를 만듦
++       `Interpreter`가 필요합니다. 자동 완성 실행부는 여기서 인자를 살펴
++       `{completions}` 또는 `{admin}` 요청을 알아봅니다.
++   entry #process   `Cli`를 대상으로 본문을 실행하고 그 결과를 `Exit`로 바꿈
++       본문을 빠져나온 예외가 `Backstop`과 만나는 곳입니다.
++   entry #help   본문의 프렐류드를 다시 실행하여 `Help` 트리를 만듦, 이 실행부가 할 수 없으면 `Unset`
++       자동 완성 실행부만 할 수 있습니다. 그 `Interface`가 `Cli`이고 `Completion`은 유효한
++       인터페이스이기 때문입니다. 기본 구현은 `Unset`을 반환합니다.
+
+@ 0 1 0 15209f4d7bbdf12414a6d2fc50e7d7c0
++ entry .Entrypoint   호출 뒤에 있는 실행 파일: 경로, 스크립트 이름, 그리고 그것을 은퇴시키는 방법
+
+% 1 1 0 193f899f7cc7c5cc12fc0421c58222fd
+
+@ 0 10 0 163f2385191661ce1d99d9574dbbb218
++       `application`은 `ProcessHandle.current`로 이를 만들고, 데몬은 자신의 것을 제공합니다.
++       `Completions.install`은 `#script`를 자동 완성 스크립트가 완성하는 명령 이름으로 쓰고,
++       `#executable`로 `PATH`에 있는 명령이 이 프로그램인지 확인합니다. `Findable`이며,
++       추적되는 케이퍼빌리티(`Entrypoint^`)로 전달됩니다.
++   entry #script   명령을 호출하는 이름, 자동 완성 스크립트가 완성하는 이름
++   entry #executable   실행 중인 실행 파일의 경로
++   entry #retire   이 호출을 처리하는 프로세스에 작업이 끝나면 종료하도록 요청함
++       데몬은 호출 수락을 멈추고, 처리 중인 호출이 끝나도록 둔 뒤 종료합니다. 기본 구현은
++       아무 일도 하지 않으며, 이는 어차피 호출과 함께 끝나는 프로세스를 위한 것입니다. 자동
++       완성 실행부의 `{admin} shutdown`이 이를 호출합니다.
+
+@ 0 1 0 099d2c52a2aefd4f13eb64c59744e9b9
++ entry .Backstop   애플리케이션 본문을 빠져나온 예외를 어떻게 할지
+
+% 1 1 0 1d9c2b18b021204b01be1694ccf11120
+
+@ 0 5 0 1b6c969cfe799d5d1c51f4f51dfc5bb5
++       `Backstop`은 보고에 쓸 `Stdio`와 함께 `Throwable`을 `Exit`로 바꿉니다. 실행부는
++       이를 컨텍스트 매개변수로 받으므로, `backstops`의 given 가운데 하나를 이름으로
++       임포트하여 선택합니다. `Backstop(report)`는 오류로 `report`를 호출한 뒤,
++       `Exception`이면 상태 1로, 더 심각한 것이면 상태 2로 종료하는 백스톱을 만듭니다.
+
+% 2 1 0 16c4850fd5703a2b13dbf32917f62c15
+
+% 3 1 0 0f0d47443cd700661bfde64385da4d25
+
+% 0 1 0 09082bf769605c7e0fbb95eee42e5878
+
+% 0 1 0 17ad8662d3113ceb14e0fc6f9b05eb82
+
+% 1 1 0 17e53566a9eb2fb416d65abe77cc12aa
+
+% 0 1 0 138546d192534ffe01db1bc67dce4ec8
+
+@ 0 2 0 1c60f1cd193527de01b5bdc2f276b91f
++   entry .apply   주어진 함수로 보고한 뒤 예외면 1, 그 밖이면 2로 종료하는 백스톱
++   entry #handle   빠져나온 오류를 종료 상태로 바꿈, 스코프의 `Stdio`에 보고하면서
+
+@ 0 1 0 0e4963d6795507980c0fffe300b0e178
++ entry .backstops   표준 백스톱, 각각 이름으로 임포트하는 given
+
+% 1 1 0 0de1a05769772e690146665c18c30d58
+
+@ 0 3 0 15b46d55b4215ba017be23cf14256616
++       실행부는 애플리케이션 본문을 빠져나온 예외를 처리할 `Backstop`이 필요합니다.
++       `import soundness.*`는 아무것도 가져오지 않으므로 하나를 이름으로 임포트합니다.
++       `Application`은 `genericErrorMessageBackstop`을 스스로 선택합니다.
+
+% 2 1 0 0dfd1f1a729d4e3f0c9e95bbb648e64b
+
+% 3 1 0 0243e59e93a8131d1a2e963002a25fb2
+
+% 0 1 0 0887023c99dd3402143f4d4482d68355
+
+% 1 1 0 057153c6da6dbca608db361e8b9b06a2
+
+@ 0 6 0 0cee0a492acb1fad0713a9cb44989528
++       넷 모두 `Exception`이면 상태 1로, 그 밖의 `Throwable`이면 상태 2로 종료합니다. 차이는
++       먼저 표준 출력에 무엇을 출력하느냐뿐입니다.
++   entry .silentBackstop   아무것도 출력하지 않음
++   entry .exceptionMessageBackstop   예외 자신의 `toString`을 출력함
++   entry .stackTraceBackstop   digression의 `StackTrace`로 렌더링한 전체 스택 트레이스를 출력함
++   entry .genericErrorMessageBackstop   `An unexpected error occurred.`를 출력함
+
+@ 0 1 0 1a5c4b4c8e69503e193593f75e995565
++ entry .executives   실행부: 진입점 본문을 실행하는 방식, 각각 이름으로 임포트하는 given
+
+% 1 1 0 0b346f06f5a54db50ccf1d48967c08fb
+
+@ 0 4 0 1afdd685b127644d162e66e3fed2d876
++       실행부는 진입점 본문의 반환 타입과 그 안에서 쓸 수 있는 케이퍼빌리티를 결정하므로,
++       진입점을 정의하는 곳에서 이름으로 신중하게 선택합니다. `directExecutive`는
++       `exoskeleton.core`에, `completionsExecutive`는 `exoskeleton.completions`에 있으며,
++       둘 다 `Backstop` given이 필요합니다.
+
+% 2 1 0 1adf5bd6652c19721515f76a9a00b059
+
+% 3 1 0 001edf949ad867450d9e5fc3269035cb
+
+% 4 1 0 19f816d69dcaab971bbaeaa819788416
+
+% 5 1 0 0460d6d6f9535d47164f8f5258e4fcf1
+
+% 6 1 0 145c03829ea9bc1a1f1d2964fee20209
+
+% 7 1 0 191904ca7f4b7344114c51b253bbd164
+
+% 2 1 0 0f27355aa25355f31e45bbe1621f22a9
+
+% 0 1 0 0acdc9680488fec4178165d7b3f826b5
+
+% 1 1 0 05e857d2f7851b571d8bedc40b62cec4
+
+% 0 1 0 0f50f363425af8930da59458a8f1dc18
+
+% 1 1 0 1586be1e11e330d30deb618ed5136a3f
+
+% 2 1 0 1e88a61f73532dfb0b0df9d633795a44
+
+@ 0 14 0 00304ff8e26d0a12052b01bbcbb9b5a6
++   entry .directExecutive   본문을 실제로 한 번 실행하며, `Exit`를 기대함
++       `Return = Exit`, `Interface = Invocation`, `Permit = Effectful`입니다. 본문은 결코
++       추측적으로 실행되지 않으므로, 본문 어디에서 읽든 플래그는 그 `Optional` 값이고
++       `Switch`는 그 존재 여부이며, `Effectful`을 요구하는 메서드를 어디서나 호출할 수
++       있습니다. 이 실행부가 만드는 `Cli`는 `Invocation`이며, 첫 인자가 `{admin}`이면
++       `proceed`가 false입니다. 본문을 빠져나온 예외는 `Backstop`으로 갑니다.
++   entry .completionsExecutive   자동 완성, 도움말, 관리를 위해서는 프렐류드를, 실제 실행에서는 본문 전체를 실행함
++       `Return = Execution`, `Interface = Cli`, `Permit = Speculative`입니다. 먼저 인자를
++       살핍니다. `{completions} <shell> <focus> <position> <tty> -- <words…>`
++       요청(`Completions.script`가 작성하는 스크립트가 보내는 형태)은 `Completion`을 만들고
++       그 제안을 셸의 형식으로 출력합니다. `{admin} pid`, `kill`, `shutdown`,
++       `await`, `install`은 본문을 실행하지 않고 응답합니다. 그 밖의 것은 모두
++       `Invocation`이며, 그 `Execution`의 종료 상태가 프로세스의 종료 상태가 됩니다. 이
++       실행부 아래에서 출력과 효과는 `execute` 안에 두어야 합니다. 프렐류드는 탭을 누를
++       때마다 실행되기 때문입니다.
+
+@ 0 4 0 0abd408cfe4b1563114a1f004a8aa680
++       이 given은 `CompletionsExecutive`의 인스턴스이며,
++       `CompletionsExecutive^{parasite.threads}` 타입입니다. `{admin} await`가 전역 스레드
++       아래에서 감독하기 때문입니다. 이를 임포트하는 방법은 다른 given과 같습니다.
++   entry .CompletionsExecutive   `completionsExecutive` 뒤에 있는 클래스, 직접 만드는 실행부를 위한 것
+
+% 1 1 0 06ab7e56c06649ca1b1aa770710e541d
+
+@ 0 3 0 1126e30487af5a5e16e1e666d152233a
++         `CompletionsExecutive()(using Backstop)`은 `completionsExecutive`가 반환하는
++         실행부이며, `uses parasite.threads`를 선언할 수 있도록 이름 있는 클래스로 되어
++         있습니다. 그 `help`는 `helpTree`에 위임합니다.
+
+% 0 1 0 1d62a3fad1b0ab9605f3508c3c166f95
+
+% 0 1 0 114f60daa9d4849908bd2eeadbcf4fcc
+
+% 0 1 0 0285f482f743cc7509e638c2898170f9
+
+@ 0 3 0 1f9cab62ea48ee8413bd96a088ee918d
++     entry #invocation   `{completions}`와 `{admin}` 요청을 알아보고, 그 밖에는 `Invocation`을 만듦
++     entry #process   `Completion`의 제안을 출력하거나, `Invocation`을 실행하고 그 종료 상태를 취함
++     entry #help   `helpTree`로 만든 본문의 `Help` 트리
+
+@ 0 4 0 03e24fa861d1094f13eb4dbc622f8f88
++ entry .trap   스코프에 있는 `Cli`에 신호 핸들러를 설치함
++     `trap { case Signal(Interrupt.Int, _, _, _) => SignalResponse.Reject }`는
++     `summon[Cli].trap(handler)`입니다. `Cli#trap`을 참고하십시오. `application`의
++     `signals` 리스트에 지정된 신호만 전달됩니다.
+
+@ 0 1 0 17c6cd10fc051d2a18f2cd1bb07e5268
++ entry .Install   호스트에 무언가를 쓰는 데 실패했을 때 발생하는 오류: 자동 완성 스크립트, 매뉴얼 페이지, 데몬
+
+% 1 1 0 0a9fe82d96e082dc0f42255127abba19
+
+@ 0 5 0 061e284f51d2d80211350fcd381bc997
++       자동 완성 스크립트(`Completions.install`), 매뉴얼 페이지(`Manpages.install`),
++       데몬의 설치는 같은 두 가지 방식으로 실패하므로, 이 오류는 특정 설치 프로그램이 아니라
++       설치 행위에 속합니다. `Install.Error`는 오류 `↯/s.109.3`, _the installation
++       failed because `reason`_이며, 사유의 번호를 하위 코드로 갖습니다.
++   entry .Error   오류 `↯/s.109.3`: 환경 때문에 또는 I/O 실패로 설치가 실패함
+
+% 1 1 0 162ab5c75f7eafe20cc7e6b545f53cba
+
+@ 0 6 0 173b7d4079cd31010b67837f032d5cb7
++         `Completions.install`과 `Manpages.install`이 `Tactic[Install.Error]`를 통해
++         발생시킵니다. `Reason.Environment`(1)는 _it was not possible to get enough
++         information about the install environment_를 뜻하며, 경로, 이름, 셸 조회 중 하나가
++         실패한 경우입니다. `Reason.Io`(2)는 _an I/O error occurred when trying to write an installation
++         file_을 뜻합니다.
++     entry .Reason   설치가 실패한 사유: `Environment` 또는 `Io`
+
+% 1 1 0 0aefce0415264d1f1ae40bd1f270f018
+
+@ 0 5 0 012689fa8b91feba1cb8f8eb1d7575e8
++           `number`(`Environment`는 1, `Io`는 2)와, 각각을 메시지로 렌더링하는
++           `Communicable` given을 갖춘 열거형입니다.
++       entry .communicable   사유를 그 메시지로 렌더링함
++       entry #number   하위 코드: `Environment`는 1, `Io`는 2
++     entry #reason   사유
+
+@ 0 4 0 0948658221395b280e6ceac77ecde356
++ entry .arguments   스코프에 있는 `Cli`의 인자, `Argument`의 리스트
++     `arguments`는 `summon[Cli].arguments`입니다. 셸이 명령 이름 뒤에 넘긴 단어들이며,
++     각각은 자신의 텍스트로 적용되고 위치를 기억하는 `Argument`입니다. 하위 명령 매칭의
++     일반적인 검사 대상입니다.
+
+% 2 1 0 10c170958a1a4bc81cd36fa132890dab
+
+% 3 1 0 04d6e642baf520c61698550d03388aac
+
+% 4 1 0 025f9b22cda9ce4a1bcab3b0c4881730
+
+% 5 1 0 0cf784719a0132ba1ce1f6d6466a7a48
+
+% 6 1 0 0cb042434eb1d54c0cc85289fab126c8
+
+% 7 1 0 1aebabdec10192950571797edbf1afba
+
+% 0 1 0 096e8d0000ed218e04d7e9d401a15457
+
+% 0 1 0 0c414f9f8a1622a202a766e7a5d7b2fb
+
+% 0 1 0 162783823ba044e012092cdc5b7668d5
+
+% 0 1 0 0fef0f55ca5524ac022cf1a0b88bce8d
+
+% 1 1 0 0d73158db53dfbf10a5d203cf7233186
+
+@ 0 1 0 0b374c78571d20eb06fc837030f0ab0e
++ entry .Argument   명령줄의 한 단어, 위치와 커서, 그리고 읽고 있는 조각과 함께
+
+% 1 1 0 0b68ca45a79503c8073bb8bb705e45c7
+
+@ 0 7 0 1d8b3d1bdf3ca7301721f036f269797c
++       `Argument`는 텍스트 이상의 것입니다. 자신의 `#position`(명령 뒤 첫 단어가 `0`),
++       커서가 그 안에 있는지와 어디에 있는지(`#cursor`, 자동 완성 요청이 완성하는 단어에만
++       설정됨), 그 자리에서 탭을 몇 번 눌렀는지(`#tab`), 그리고 `#format`, 즉 인터프리터가
++       단어의 어느 조각을 읽고 있는지를 압니다. `--jobs=4`는 두 조각이고, 클러스터링
++       인터프리터에서 `-abc`는 세 조각이기 때문입니다. 인자를 적용한 `argument()`는 형식이
++       선택하는 조각을 주며, `#value`는 단어 전체입니다.
+
+@ 0 3 0 0cd470f084b83a971f06bfe9bc494309
++       `Argument.unapply`는 적용된 텍스트를 추출하므로 `case Argument(t"--") => …`는 그것에
++       매칭됩니다. 애플리케이션이 보통 인자를 매칭하는 데 쓰는 추출자는 `Subcommand`와
++       `Pathname`입니다.
+
+% 2 1 0 0d46a59971773429022c93931db53dc6
+
+% 3 1 0 00cf600f3c2d62ba186bea8e3ff5040d
+
+% 0 1 0 1f9108ec7fc2a5f01709df2e69f5eff6
+
+% 0 1 0 0de5bda83fa668da17b345b9ac32153e
+
+% 0 1 0 028edfc289405e040df64f0d592a4207
+
+% 1 1 0 146fcb6f2f221c430da5fa514033fe47
+
+% 1 1 0 114748e5244c494f1172864ff0621ab4
+
+% 0 1 0 09e7a5f95d88d4000a2eba04d6f48b51
+
+% 1 1 0 0e78178972908c2a1eb3e62c60a290be
+
+@ 0 31 0 097a8a5d194129090494368ea83eaa8f
++   entry .Format   인자가 단어의 어느 조각을 나타내는지
++       `Full`은 단어 전체입니다. `EqualityPrefix`와 `EqualitySuffix`는 `--flag=value`
++       단어의 양쪽입니다. `CharFlag(index)`는 `-abc` 같은 클러스터된 짧은 플래그의 한
++       글자입니다. `FlagSuffix`는 짧은 플래그에 붙은 피연산자로, 비클러스터링
++       인터프리터에서 `-abc`의 `bc`입니다. 열거형 케이스는 항목이 아닙니다. `CharFlag`는
++       클러스터 안에서 그 글자의 `Ordinal`을 담습니다.
++   entry .unapply   인자의 적용된 텍스트를 추출함, 그래서 `Argument`를 `Argument(text)`로 매칭할 수 있음
++   entry .inspectable   인자를 `position: value / format => applied text`로 렌더링함
++   entry #position   명령줄에서 단어의 인덱스, 명령 뒤 첫 단어가 `0`
++   entry #value   형식과 관계없이 단어 전체
++   entry #cursor   단어 안에서 커서의 오프셋, 단어가 완성 중이 아니면 `Unset`
++   entry #tab   자동 완성인 경우 이 위치에서 탭을 누른 횟수
++   entry #format   이 인자가 읽는 단어의 조각: `Argument.Format` 참고
++   entry #apply   형식이 선택하는 조각의 텍스트
++       `--jobs=4`의 `EqualityPrefix`이면 `--jobs`, `EqualitySuffix`이면 `4`, `-abc`의 두
++       번째 `CharFlag`이면 `-b`, `Full`이면 단어 전체입니다.
++   entry #prefix   커서 앞의 텍스트, 단어에 커서가 없으면 `Unset`
++   entry #suffix   커서 뒤의 텍스트, 단어에 커서가 없으면 `Unset`
++   entry #contains   단어 안의 오프셋이 이 형식이 선택하는 조각 안에 드는지 여부
++   entry #wrap   제안이 단어를 대체하지 않고 이 단어의 조각을 확장하도록 제안을 고쳐 만듦
++       `EqualitySuffix`이면 제안에 `--flag=` 접두사가 붙습니다. `CharFlag`이면 플래그 제안은
++       이미 입력된 글자를 숨겨진 접두사로 유지하고 새 글자만 삽입하므로, `-ab`에서 `-c`를
++       고르면 `-abc`가 됩니다. 이때 `display`는 여전히 플래그를 `-c`로 부르고,
++       `incomplete`가 설정되어 셸이 단어를 끝내지 않습니다. 플래그가 아닌 제안은 그대로
++       둡니다. `Completion#serialize`는 포커스된 단어의 후보에 이를 적용합니다.
++   entry #suggest   이 인자가 완성 중인 인자라면 이 인자에 대한 제안을 내놓음
++       `argument.suggest(update)`는 이전 제안을 이름 있는 컨텍스트 값 `prior`로 `update`에
++       넘기고, 그 결과를 이 인자의 형식이 요구하는 접두사와 접미사와 함께 `Cli`에
++       기록합니다. `Subcommand#unapply`와 `Pathname.unapply`가 이를 호출하며, 위치 인자에
++       대해 자신의 후보를 제안하는 애플리케이션도 똑같이 합니다.
+
+% 2 1 0 1c1dd697d90eb008063a27a3da470fca
+
+% 3 1 0 0a8ee2d00ea797b304850bc0d633c1d7
+
+% 4 1 0 1eba134655fec2930f3eee22a4235715
+
+% 0 1 0 0409e4597256e5030a0648faa1263e71
+
+% 0 1 0 117200c2aac680131376a61d784b607c
+
+% 1 1 0 066a6bd5519e363e1d81e40d26cd2b77
+
+@ 0 4 0 1b1b8c032ae19cfb0973f594ec14eb6d
++   entry #select   선택지 리스트를 이 인자의 후보로 제안하고, 인자가 가리키는 것을 읽음
++       `argument.select(options)`는 선택지 타입이 `Suggestible`이어야 합니다. 모든
++       선택지의 제안을 피연산자 값으로 표시하여 제안하므로 도움말 트리가 그 안으로 내려가지
++       않으며, 텍스트가 이 인자의 텍스트와 같은 선택지를 반환하거나 `Unset`을 반환합니다.
+
+@ 0 1 0 19c107e451be37e301b69ddd0eb0299e
++ entry .Commandline   인자의 해석된 구조: 위치 인자, 피연산자를 지닌 플래그, 그리고 포커스
+
+% 1 1 0 025de84fded4a9e9096471e6248c03e7
+
+@ 0 6 0 1c9e0ed64a457b65056afc41591a4822
++       두 POSIX 인터프리터의 `Topic`입니다. `#positional`은 첫 플래그 앞의 단어들을 담고,
++       `#parameters`는 각 플래그 단어를 그 뒤에 온 피연산자 단어들에 대응시키며,
++       `#postpositional`은 단독 `--` 뒤의 모든 것을 담습니다. `#focus`는 자동 완성 요청에서
++       커서가 속한 플래그입니다. 커서가 있는 단어 자체가 플래그이면 그 단어이고, 그렇지
++       않으면 그 앞의 플래그입니다. 따라서 플래그의 피연산자는 플래그가 마지막에 있을 때만이
++       아니라 어디에 있든 완성됩니다.
+
+% 2 1 0 1c2c1d0ffcb8bb4a152e6abb536b84b5
+
+% 3 1 0 1059415b05c557ec0c3f4dda627ee012
+
+% 0 1 0 14e935c967264b8911279eb5f217fd7b
+
+% 0 1 0 02c79688e708d2d4193315ea7d3a80f1
+
+% 0 1 0 06e436f4533253860a6ae0c2948a59d8
+
+% 0 1 0 1e402810b35388691c28507e8d7a97c7
+
+% 1 1 0 0d77919475b5a3511b4e42e8254d020a
+
+% 0 1 0 13ee814eb3f0504013184b3efaaef7b4
+
+% 1 1 0 05c51193d924aefa157383fd18062b38
+
+@ 0 13 0 18bac4cdd7d4de9d0d78a44bc92a3130
++   entry #positional   첫 플래그 앞의 단어들
++   entry #parameters   형식에 따른 각 플래그 단어와, 그 뒤에 온 피연산자 단어들의 대응
++   entry #postpositional   단독 `--` 뒤의 단어들, 결코 플래그로 읽히지 않음
++   entry #focus   자동 완성 요청인 경우 커서가 속한 플래그
++   entry #at   플래그의 피연산자 인자, 플래그가 없거나 피연산자가 없으면 `Nil`
++   entry #locate   플래그의 피연산자 인자, 플래그가 주어지지 않았으면 `Unset`
++       플래그가 처음 나타난 곳의 피연산자이거나, `repeatable`로 선언된 플래그라면 명령줄
++       순서대로 모든 출현의 피연산자입니다. `#at`과 달리 없는 플래그(`Unset`)와 피연산자
++       없이 주어진 플래그(`Nil`)를 구별하며, `Flag#validate`는 누락된 플래그와 잘못된
++       플래그를 구분하기 위해 이를 필요로 합니다.
++   entry #read   플래그의 피연산자를 타입으로 읽고, 그러면서 `Cli`에 플래그를 등록함
++       피연산자 타입에 대한 `Interpretable`과 자동 완성을 위한 `Discoverable`이 필요합니다.
++       해석은 `safely` 아래에서 실행되므로, 잘못된 피연산자는 `Unset`으로 읽힙니다.
+
+@ 0 1 0 0f5cce921f42f42701fec35481467c68
++ entry .CommandGroup   관련된 하위 명령을 도움말에서 함께 나열하는 제목
+
+% 1 1 0 1fb7dce833342ebd0e4f4082094dc282
+
+@ 0 5 0 12dcdbb20189e72e1d95b2f1807521c5
++       `CommandGroup(name, description)`은 그룹에 이름을 붙입니다. `group =
++       admin`으로 선언된 `Subcommand`는 `Help#teletype`에서 `Admin commands:` 제목 아래에,
++       그리고 매뉴얼 페이지 COMMANDS의 자체 하위 섹션에 나열되며, 그 아래에 설명(`Text`
++       또는 스타일이 적용된 `Teletype`)이 단락으로 붙습니다. 그룹의 모든 구성원이 똑같이 지닌
++       플래그는 따로 빼내어 공통 옵션으로 한 번만 나열합니다.
+
+% 2 1 0 0cb9e4c7805b4f881566e3fc6b7264b5
+
+% 3 1 0 0e15f85ad4df2a360c7ec1a4396e8b83
+
+% 0 1 0 1052020a384608da0e4440ec5d7d9449
+
+% 0 1 0 0a6f9d6bcad5d0c21d6cf0fdad346e02
+
+% 1 1 0 0f971facfa45af911d329a2ce4005b40
+
+@ 0 2 0 1de4589210aeb9ab1fbf185ff69203ab
++   entry #name   제목
++   entry #description   제목 아래에 표시되는 선택적 단락
+
+@ 0 1 0 1249237f03456d861664eeb3e58225b5
++ entry .Discoverable   플래그의 피연산자 타입이 자동 완성을 위해 자신의 값을 제안하는 방식
+
+% 1 1 0 1f3a80d3ba198d241a8f74464b179b15
+
+@ 0 6 0 02980f775623342a1307f8371115a9b1
++       메서드 하나, `#discover`를 가진 타입클래스로, 부분적으로 입력된 피연산자와 탭 누른
++       횟수로부터 `Suggestion` 리스트를 만듭니다. `Mode is
++       Discoverable`인 `Flag[Mode]`는 `--mode ` 뒤에 그 값들을 제안합니다. given은 플래그를
++       읽는 곳에서 가져오며, 스코프에 없을 때는 `Discoverable.noSuggestions`가 기본값입니다.
++       컴패니언은 `Enumerable`이고 `Identifiable`인 모든 열거형에 대해 인스턴스를 파생하며,
++       케이스 이름은 임포트한 `enumIdentification` given이 고르는 스타일을 따릅니다.
+
+% 2 1 0 1e23dfb71047b07411cb014da1210860
+
+% 3 1 0 0327b7f295d1622b11fff55a7b224f20
+
+% 5 1 0 186cd139f6209cb111186df8cdb8116b
+
+% 0 1 0 1cc8908026e2acb90c2eec16c5686aaf
+
+% 0 1 0 1e89eefa630d35710d7e9b0f075a8ad1
+
+% 1 1 0 0a98d44d1935a55d1aacd1b88004d600
+
+@ 0 3 0 10996b3ef488d3ba067674ae738ef876
++       `exoskeleton.completions`에 있는 `pathnameDiscoverable`은 `Path on
++       Local`에 대한 인스턴스로, 파일 시스템 경로를 한 세그먼트씩 완성합니다. 최상위 given이므로
++       이름으로 임포트해야 합니다.
+
+% 1 1 0 06d2106837d5af3600a0bcc6b9b2c517
+
+% 1 1 0 18a03d80fd7c2d7c15bc46f753d77e00
+
+% 1 1 0 07dd2a189aa14ea31f95e43fa1f55d92
+
+@ 0 10 0 065d1ea599276b510e6887387d14bc90
++   entry .noSuggestions   아무것도 제안하지 않는 인스턴스, 스코프에 없을 때 플래그를 읽는 기본값
++   entry .enumerable   열거형의 모든 케이스를 그 `Identifiable`이 주는 이름으로 제안함
++       모든 `value: {Enumerable, Identifiable}`에 대해 암시적 스코프에 있습니다. 어떤
++       `Identifiable`이 적용될지는 `kebabCaseIdentifiable` 같은 `enumIdentification` given을
++       임포트하여 선택합니다.
++   entry #discover   커서 위치의 피연산자에 대한 제안
++       `operand`는 지금까지 입력된 텍스트(단어를 시작하지 않았으면 빈 텍스트)이므로,
++       인스턴스는 이를 해석할 수 있습니다. 예를 들어 `Pathname`처럼 입력 중인 디렉터리 안으로
++       내려갈 수 있습니다. `tab`은 이 위치에서 탭을 누른 횟수이므로, 반복해서 누르면 더 많은
++       것을 보여 줄 수 있습니다.
+
+@ 0 8 0 063838bb6926d9f30d534d2498f1491d
++ entry .Effectful   추측적으로 자동 완성을 위해 실행되는 것과 달리 실제로 실행되는 코드를 표시하는 소거된 케이퍼빌리티
++     `Effectful`은 결코 인스턴스화되지 않습니다. `execute` 블록이 자신의 본문을 위해 이를
++     만들어 내고, `executives.directExecutive`는 본문 전체에 이를 `Permit`으로 부여합니다.
++     `Flag#apply`, `Flag#require`, `Flag#validate`는 `summonFrom`으로 그 존재 여부에 따라
++     분기하여, 없으면 지연된 핸들(`Prospective`, `Requisite`)로, 있으면 값으로 해석됩니다.
++     `Prospective#apply`, `Requisite#apply`, `Flag#value`는 이를 무조건 요구합니다. 사용자
++     정의 메서드도 이를 요구하여, 되돌릴 수 없는 작업을 탭 자동 완성이 실행하는 프렐류드에서
++     호출할 수 없게 만들 수 있습니다.
+
+% 2 1 0 082e50f9f71626131bcc4e2bb31985fc
+
+% 3 1 0 00d600b11f08fb6415f375c6005a0a71
+
+% 0 1 0 1aa6b56656bfe52103da406ba8ac5ed5
+
+% 1 1 0 0df5afc01a5e9b5b1226dbc9864a141b
+
+@ 0 2 0 1ee4f37aec84f9b5083f48bc926834a3
++     `Completions.install`과 `Manpages.install`은 바로 이 이유로 이를 요구합니다.
++     `effectful` 탈출구는 `execute` 밖에서 이를 만들어 냅니다.
+
+@ 0 4 0 064add575e6388df0f2f667acc024790
++ entry .Speculative   `Effectful`의 비활성 짝: 자동 완성을 알아내기 위해서만 실행될 수 있는 본문의 허가
++     `executives.completionsExecutive`는 `Speculative`를 `Permit`으로 부여합니다. 이것은
++     어떤 효과 있는 작업도 통과시키지 않습니다. 그 아래에서 읽은 플래그는 `Prospective`이며,
++     `Effectful`을 요구하는 것은 `execute` 밖에서 컴파일되지 않습니다.
+
+@ 0 6 0 185762a5eaac490b161aecd9611afaa4
++ entry .effectful   탈출구: `execute` 밖에서 만들어 낸 `Effectful`로 블록을 실행함
++     `effectful(block)`은 블록을 `execute` 안에 있는 것처럼 평가합니다. 이를 사용하는
++     코드는 `execute`가 제공하는 보장을 포기합니다. 특히 만들어 낸 `Effectful` 아래에서
++     적용된 `Requisite`는 누락 플래그 검사가 실행되지 않았으므로 패닉할 수 있습니다. 정당한
++     용도는 테스트, 또는 `Completions.ensure`처럼 `execute` 블록 없이 무언가를 설치하는
++     관리 경로입니다.
+
+@ 0 1 0 00faef793b2912a9097ffedccbb36d09
++ entry .Flag   이름 있는 옵션, `--name` 또는 `-n`, 그 피연산자를 타입으로 읽음
+
+% 1 1 0 0b7f20753220eabf1a3e23e2b511b5c4
+
+@ 0 7 0 093bed5a1ece6e860adc80c708e510b9
++       `Flag[Int](t"jobs", aliases = List('j'))`는 플래그를 선언하며, 이를 적용하면 스코프에
++       있는 `Cli`에서 플래그를 읽습니다. 선언에는 도움말과 자동 완성에 필요한 모든 것이
++       담깁니다. `#name`(`--long`이면 `Text`, `-s`이면 `Char`), 두 형태 모두 가능한
++       `#aliases`, `#repeatable` 여부, `#description`, 그리고 `#secret` 여부(읽기는 하지만
++       나열하지 않음)입니다. 타입 매개변수는 피연산자의 타입으로, `Interpretable`인 것이면
++       무엇이든 될 수 있고(`Decodable in Text`인 타입은 `Interpretable.decoder`를 통해
++       모두 그렇습니다) 기본값은 `Text`입니다.
+
+@ 0 10 0 0877e95f2a052bb81ab2daf043a3951a
++       읽기가 어떻게 해석되는지는 `Effectful` 케이퍼빌리티에 달려 있습니다. 이것이 스코프에
++       있으면(`executives.directExecutive` 아래 어디서나, 자동 완성 실행부 아래에서는
++       `execute` 안에서) `flag()`는 `Optional` 값이고, `flag.require()`는 값이거나 던져진
++       `Flag.Error`이며, `flag.validate()`는 값이거나 사유가 `Missing` 또는 `Invalid`인 던져진
++       `Flag.Error`입니다. 이것이 없으면(자동 완성 실행부 아래의 프렐류드) 같은 호출이
++       인자로부터 즉시 해석된 핸들, 즉 `Prospective` 또는 `Requisite`를 반환합니다. 그
++       `present`와 `absent`는 바로 조회할 수 있지만 값은 `execute` 안에서만 쓸 수 있습니다.
++       어느 쪽이든 읽기는 플래그를 등록하므로, 프로그램이 확인하는 플래그는 정확히 코드가
++       그것을 확인하는 조건 아래에서 자동 완성이 제안하는 플래그가 됩니다.
+
+% 2 1 0 1468b6324649c8ed1be951f436150983
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 160ada309c109c5d1ed0fde7ba167229
++         label 플래그 하나
+
+% 1 1 0 0e8de5a12a27f4ae14d2d0101f0a9537
+
+% 2 1 0 096324914f13e7c80ab8421219fd87aa
+
+% 3 1 0 10d9a3f83229bc190c556ad6ea6050a3
+
+% 4 1 0 09f829ba8945a9900c26f46b5fd1aef5
+
+% 5 1 0 04597c6b718d1c82110ff8bbddf32ea7
+
+% 1 1 0 026c5d0273c13b6b1762edb172dc3bdd
+
+% 0 1 0 01181c4bacddffcd048c8962e1a01d55
+
+% 1 1 0 1fe0be08141cf46a00f52499dae419ae
+
+% 2 1 0 0fef1db4e7d8daf40fcca926b973c249
+
+@ 0 1 0 066310367ffebb06105df9bdb35c81c8
++         label 첫 플래그가 있을 때만 읽는 두 번째 플래그
+
+% 1 1 0 0a072d64a182ee14003cf95b4eea19ae
+
+% 2 1 0 0fd5db5cf589317c092fe61a3fa85a68
+
+% 3 1 0 1507ac46ff9c36750dbeed37b5317fb2
+
+% 4 1 0 188a44504f9348f0064c3d20fc351e3b
+
+% 5 1 0 1f50fa87385f7d1f1ffaf8442b81c18f
+
+% 6 1 0 1b8ecc57e30437c00b95352786f7bca2
+
+% 1 1 0 08b7238a036fb98002224d8c3542b9f4
+
+% 0 1 0 0356cf93d0c0b16b0e1dab29fae8d607
+
+% 1 1 0 0c7d72b9cf7d2cf119d2c6eb53664237
+
+% 2 1 0 04afc75fde99b27c0ea55fddd1b002f7
+
+@ 0 1 0 0785bb239dd2cee11779185fa9fa0043
++         label 블록이 실행되기 전에 확인하는 필수 플래그
+
+% 1 1 0 155022da757e824d125173fb031ed3a6
+
+% 2 1 0 107e533c071b38d21cc4ae07cf4e3874
+
+% 3 1 0 0b5219b2aca3afc408025182fcf13444
+
+% 4 1 0 04a0580f70c8517e08af7a44f1e8e3ae
+
+% 5 1 0 1074f2173a5043ab112e4de244d82b26
+
+% 6 1 0 14607ba6fe782f3619795e13d7ce2056
+
+% 0 1 0 1ae0fc2b8756630d1b46f7efd236781d
+
+% 1 1 0 1b5e0b89e497a5611c46c10313955b94
+
+% 0 1 0 03d2e96b470b3c38097741d8585a2833
+
+% 1 1 0 1a91062b200ab53f17da3e189f87bb55
+
+% 1 1 0 14dd1fe754980fb107ff05b5de6876aa
+
+% 2 1 0 0f9dca495dcf9b2113a69e715e45d9a1
+
+@ 0 5 0 0cdd7a265d8bc1fe1874fc44a818f130
++       첫 프레임 뒤에는 `tool -<TAB>`이 `--verbose`를 제안합니다. 두 번째 뒤에는 `--level`이
++       줄에 `-v`가 있을 때만 제안되고, `-v`는 더 이상 제안되지 않습니다. 세 번째 뒤에는
++       `--home`이 항상 제안되고, 도움말에 필수로 표시되며, 이것 없이 실행하면 블록이 실행되기
++       전에 _The following required options were not specified_를 출력하고 상태 2로
++       종료합니다.
+
+@ 0 7 0 00b96f89950a673901c6c8673282491e
++       함정이 두 가지 있습니다. `Flag#apply`, `require`, `validate`, `select`는
++       `transparent inline`이므로, 다른 `inline def` 안에서는 그 본문이 타입 검사될 때
++       확장되지 않고 결과가 선언된 유니언 타입을 유지합니다. 그러면 그 위의 `present`는
++       vacuous의 `Optional` 확장 메서드로 해석되어 모든 플래그에 대해 `true`를 답합니다.
++       인라인 코드에서는 대신 `#present`(어디서나) 또는 `#value`(`Effectful`과 함께)로
++       플래그를 읽어야 합니다. 또한 `execute` 안에서 처음 읽은 플래그는 자동 완성에서 결코
++       보이지 않습니다. 그곳에서는 블록이 실행되지 않기 때문입니다. 플래그는 프렐류드에서
++       선언하십시오.
+
+% 0 1 0 1d6155f2eef499a50d998ff1a1643d55
+
+% 0 1 0 05c2115dfb5840b51cac5782213d6f11
+
+% 1 1 0 17ac4b810f1ef12009f046c78c547a54
+
+% 1 1 0 11c299ef5d81c1ba0cbe237d2bb968fc
+
+% 1 1 0 0287a177bb351aa61925a9fd19934cc1
+
+% 1 1 0 01f01458d51e42ec014a54b19f444ea6
+
+% 1 1 0 1fa5ba1ec18bec5813f49208f4625c83
+
+@ 0 6 0 0be8cea682f1d0970ccd6512c29f99d0
++   entry .apply   플래그를 선언함: `Flag[Int](t"jobs", repeatable, aliases, description, secret)`
++       타입 매개변수는 피연산자 타입이며 기본값은 `Text`입니다(`Defaulting` 증거는
++       소거됩니다). `name`은 긴 플래그이면 `Text`, 짧은 플래그이면 `Char`이고, `aliases`는
++       둘을 섞을 수 있습니다. `repeatable = true`이면 플래그가 여러 번 나타날 수 있고, 그
++       피연산자들은 `List` 토픽을 통해 함께 읽힙니다. `secret = true`이면 플래그를 읽기만
++       하고 결코 나열하거나 완성하지 않습니다.
+
+% 2 1 0 0f68fc04f51331b60b1d8d05ce11c118
+
+% 3 1 0 0c83520733357b1100563c0ddc4684bb
+
+% 0 1 0 021490ce49b17c0a182863cf8fc55c8d
+
+% 0 1 0 0493cdf194da08a314813c59d2c26a7d
+
+% 0 1 0 153382ef38cc87380e89ea584ef6651c
+
+% 1 1 0 1d1d344e0f70b1e60ef9dfa8dd77461e
+
+@ 0 50 0 103ab7e2451df59103288bb9a03be452
++       `List[Text]` 토픽은 `--tag a --tag b`를 `List(t"a", t"b")`로 읽습니다.
++       `Optional[Int]` 토픽은 잘못된 피연산자를 예외를 발생시키지 않고 `Unset`으로 읽으며,
++       이는 순수한 프렐류드에서의 읽기가 해야 하는 일입니다(`Interpretable.optionalInt`).
++       일반 `Flag[Int]`는 `validate()`를 통해 읽습니다.
++   entry .serialize   쓰인 그대로의 플래그 이름: `Text`이면 `--name`, `Char`이면 `-n`
++   entry .showable   사용법 메시지에 필요한 대로 플래그를 정규 형태 `--name` 또는 `-n`으로 보여 줌
++   entry .inspectable   별칭, 반복 가능 여부, 비밀 여부, 설명을 담은 디버그 표현
++   entry #name   정규 이름: `--long`이면 `Text`, `-s`이면 `Char`
++   entry #repeatable   플래그가 여러 번 나타날 수 있는지 여부, 피연산자는 함께 읽힘
++   entry #aliases   플래그가 응답하는 다른 이름, 긴 것이든 짧은 것이든
++   entry #description   도움말, 매뉴얼 페이지, 설명을 표시하는 셸이 보여 주는 도움말 텍스트
++   entry #secret   플래그를 읽기만 하고 나열, 완성, 문서화하지 않는지 여부
++   entry #apply   플래그를 읽음: `Effectful`이 스코프에 있으면 `Optional` 값, 없으면 `Prospective` 핸들
++       피연산자 타입에 대해 스코프에 있는 `Discoverable`(기본값은
++       `Discoverable.noSuggestions`)과 그 `Interpretable`이 주는 피연산자 이름으로 `Cli`에
++       플래그를 등록합니다. `Cli`, `Interpreter`, 토픽의 `Interpretable`이 필요합니다.
++       해석은 `safely` 아래에서 실행되므로 여기서 잘못된 피연산자는 `Unset`입니다(이를
++       보고하려면 `#validate`를 쓰십시오). `transparent inline` 메서드입니다. `Flag` 설명의
++       함정을 참고하십시오.
++   entry #require   플래그를 필수로 읽음: `Effectful`이 있으면 값, 없으면 `Requisite` 핸들
++       프렐류드에서는 누락된 플래그가 결코 즉시 실패하지 않습니다. `Cli#demand`로 기록되고,
++       `execute`가 누락된 모든 필수 항목을 함께 보고한 뒤 상태 2로 종료하며 블록을 결코
++       실행하지 않습니다. 그래서 블록 안의 `Requisite#apply`는 무조건적입니다. `Effectful`이
++       스코프에 있으면 누락된 플래그는 백스톱이 보고하도록 즉시 `Missing` `Flag.Error`를
++       던집니다.
++   entry #validate   플래그를 필수로 읽고 피연산자가 디코딩되는지 확인함, 실패를 누적하거나 발생시킴
++       `#require`와 같으며, 추가로 토픽의 `Interpretable`로 피연산자를 해석합니다. 이
++       인스턴스는 호출 위치에서, 그 디코딩이 발생시킬 수 있는 `Tactic`을 대상으로
++       소환되므로 호출하는 곳에 전술이 필요하지 않습니다. 프렐류드에서 주어졌지만 잘못된
++       플래그는 `Cli#fault`로 기록되며, 메시지는 디코더 자신의 것이거나, 디코더가 메시지를
++       주지 않으면 _a value is required but none was given_ / _the value is not valid_입니다.
++       `execute`는 이를 _The following options were given invalid values_ 아래에 출력합니다.
++       `Effectful`이 있으면 누락된 플래그는 `Missing` `Flag.Error`를, 잘못된 플래그는
++       `Invalid` `Flag.Error`를 던집니다. `#apply`와 달리, 디코더가 예외를 발생시키는
++       `Flag[Int]`는 이 방법으로 읽습니다.
++   entry #select   플래그를 선택지 리스트로 제한하여 자동 완성으로 제안하고 선택된 것을 읽음
++       `flag.select(options)`는 토픽이 `Suggestible`이어야 합니다. 모든 선택지의 제안을
++       피연산자 값으로 제안하며, 피연산자는 그 텍스트를 선택지와 맞춰 보아 읽습니다.
++       `#apply`와 같은 방식으로 해석됩니다.
++   entry #present   플래그가 주어졌는지 여부, 인라인 분기 없이 직접 읽음
++       `#apply`처럼 플래그를 등록합니다. `flag().present`를 믿을 수 없는 `inline def`
++       안에서 사용할 읽기 방법입니다.
++   entry #value   플래그의 `Optional` 값을 직접 읽음, `Effectful`이 필요함
++       `#apply`처럼 플래그를 등록합니다. `Effectful` 아래에서 실행되는 `inline def` 안에서
++       사용할 읽기 방법입니다.
++   entry #suggest   스코프에 있는 `Discoverable`로 `Cli`에 플래그를 등록함, 읽지는 않음
++   entry #matches   인자의 적용된 텍스트가 이름이나 별칭으로 이 플래그를 가리키는지 여부
++       `--name`은 `Text` 이름에, `-n`은 `Char` 이름에 일치하며, 인자의 형식이 단어의 어느
++       조각을 비교할지 결정합니다.
++   entry .Error   `execute` 안에서 `#require`나 `#validate`가 발생시킴, 그곳에서는 플래그의 실패를 더 이상 누적할 수 없음
+
+% 1 1 0 1a658105e4a048ee15e3a0824727f2ca
+
+@ 0 10 0 0d409e509ca6d51e06516ce8fbd0636d
++         `Effectful`이 스코프에 있을 때만, 즉 `execute` 블록 안이나
++         `executives.directExecutive` 아래 어디서나 `Flag#require`와 `Flag#validate`가
++         던집니다. 그곳에서는 필수 항목 검사가 이미 실행되었으며, 오류는 실행부의
++         `Backstop`으로 전파됩니다. 프렐류드에서는 두 호출 모두 실패하지 않습니다. 각각이
++         `Cli`에 결함을 기록하고, `execute`가 누락되거나 잘못된 모든 플래그를 종료 상태 2와
++         함께 한꺼번에 보고합니다.
++     entry #flag   누락되었거나 잘못된 플래그
++     entry #reason   `Missing`, 또는 디코더가 보고한 내용을 담은 `Invalid(detail)`
++     entry .Reason   플래그가 실패한 사유
++       entry .Missing   플래그가 필수였지만 없었음: _the required flag `--name` was not specified_
++       entry .Invalid   플래그의 피연산자를 디코딩할 수 없었음: _the value of `--name` is not valid: `detail`_
+
+@ 0 1 0 068001a6204cc98f1f0f7057940aa5f2
++ entry .Switch   피연산자를 받지 않는 플래그: `Flag`처럼 선언하고, 그 존재 여부로 읽음
+
+% 1 1 0 00365a3221a64a4d14b9f5e85c764221
+
+@ 0 4 0 14c0956428e76b2e09d7322799758d84
++       `Switch(name, repeatable, aliases, description, secret)`는 `Flag[Unit](…)`이며, 그
++       `Interpretable.unit`은 존재 여부만 읽으므로 도움말과 자동 완성은 피연산자 없이 이를
++       보여 줍니다. 이를 적용한 `Switch(…)()`는 `Effectful` 아래에서는 `Optional[Unit]`을,
++       없으면 `Prospective[Unit]`을 내며, 둘 다 `present`에 답합니다.
+
+% 2 1 0 07253557f706a4161e226b4a9cb0f962
+
+% 3 1 0 09f852b8dcabfb4300d2c5e49c6387f5
+
+% 0 1 0 1df4f95ebdab6524028867d104020c9d
+
+% 1 1 0 120fcd3a76c0d5ba1f63475fffddf582
+
+@ 0 1 0 0dcd8b033a820ee816e6b8e946f2cf0f
++   entry .apply   스위치를 선언함, `Flag.apply`와 같지만 `Unit` 토픽이 고정됨
+
+@ 0 1 0 003b1c584f91282b13427e4fa896f678
++ entry .Setting   명령줄, 환경 변수, 또는 `Configurator` 캐스케이드에서 읽는 설정 가능한 옵션
+
+% 1 1 0 150dba50e3959643017ad15b309a9608
+
+@ 0 8 0 0e8ecfc63084bf09141b66766a310b31
++       많은 옵션은 명령줄뿐 아니라 환경 변수, 시스템 속성, 설정 파일로도 정해 둘 수 있어야
++       하며, 그 우선순위는 고정되어 있어야 합니다. `Setting`은 그런 옵션을 정규 camelCase
++       `#name`으로 한 번 선언하며, 이를 읽으면 다음 순서로 조회합니다. 먼저 `--kebab-case`로
++       파생된 명령줄 `#flag`(따라서 `logLevel`은 `--log-level`), 다음으로 명시적으로 이름을
++       붙인 환경 `#variable`(있는 경우), 마지막으로 스코프에 있는 `Configurator`입니다.
++       설정기의 표준 캐스케이드(시스템 속성 `myapp.log.level`, 그다음 환경 변수
++       `MYAPP_LOG_LEVEL`)는 `Configurator.Prefix` given을 선언하면 활성화됩니다.
+
+% 2 1 0 1210dddb4750fb1c0af04445d3ae6871
+
+% 3 1 0 0b9c9f3034e9d1c9127a21dcc97f0ed2
+
+% 4 1 0 15327355dc0874b21c17afd0a9591630
+
+% 5 1 0 182b68827fb3066210a5a351d112b968
+
+% 0 1 0 0e1f114160fc5f7808497dce6a1a0aed
+
+% 0 1 0 0c71eb75cf29bf8402e3e626b03a0f10
+
+% 0 1 0 1df20689c68e92000e1e0fe2525d0d10
+
+% 0 1 0 14f9dfb25c73f17e17c895b3535dba79
+
+% 1 1 0 13dd09f7aa6c7afd176351f26bb7355d
+
+@ 0 5 0 0ce565f422315385100243ada5982a48
++       설정은 단일 값이므로, 그 피연산자는 `Text`로 읽혀 다른 모든 출처와 똑같은
++       `Decodable in Text`로 디코딩됩니다. 설정을 읽으면 플래그를 직접 읽을 때와 똑같이
++       자동 완성을 위해 그 플래그가 등록되므로, 설정이 발견될 수 있으려면 프렐류드에서 읽어야
++       합니다. 사용자 정의 `Configurator` given은 표준 캐스케이드를 대체하며, 명령줄
++       플래그는 항상 가장 먼저 옵니다.
+
+% 1 1 0 0a9b3684e744d17808fd627615d714c6
+
+@ 0 11 0 1712ab99cefb2f2809ecf0cf20f8e69e
++   entry .apply   설정을 선언함: `Setting[Int](t"port", description, aliases, variable, secret)`
++       타입 매개변수는 값 타입이며 기본값은 `Text`입니다. `aliases`는 플래그의 추가
++       이름입니다. `variable`은 플래그와 설정기 캐스케이드 사이에서 그대로 조회하는 환경
++       변수의 이름입니다. `secret`은 도움말과 자동 완성에서 플래그를 숨깁니다.
++   entry #name   모든 출처가 자신의 이름을 파생하는 기준이 되는 정규 camelCase 이름
++   entry #flag   파생된 명령줄 플래그, `--kebab-case`
++   entry #variable   이름이 주어진 경우, 플래그와 캐스케이드 사이에서 조회하는 환경 변수
++   entry #apply   캐스케이드를 통해 설정을 그 타입의 `Optional`로 읽음
++       `Cli`, `Interpreter`, `Configurator`, 그리고 타입의 `Decodable in Text`가 필요하며,
++       플래그 자동 완성을 위한 선택적 `Discoverable`도 받습니다. 디코딩은 설정기의 전술
++       아래에서 실행되며, 모든 출처에 값이 없으면 `Unset`입니다.
+
+@ 0 1 0 039fda03c6b1ace713231ef64948d42b
++ entry .Subcommand   프로그램의 이름 있는 모드: 인자와 매칭하는 추출자이자 자동 완성 후보
+
+% 1 1 0 0d2d2cda26aa88420d9e6f47b2b868c1
+
+@ 0 8 0 03b74aced46e5e22024d7e39e8608a70
++       `Subcommand(name, description, hidden, group)`은 하위 명령을 선언합니다. 추출자이므로
++       첫 인자를 일반 패턴에서 이것과 매칭하며, 매칭에는 검사 외에 두 가지 효과가 있습니다.
++       그 인자에 대해 하위 명령을 제안으로 내놓고(같은 위치에서 다른 추출자들이 제안한 것에
++       더해집니다), 일치하면 `Cli#matched`로 그 이름을 기록합니다. `e"…"`로 쓴 설명은 이를
++       표시하는 셸을 위한 스타일을 담습니다. `hidden = true`는 하위 명령을 도움말과 모든 셸의
++       목록에서 제외합니다(zsh는 입력하면 여전히 완성합니다). `group`은 하위 명령을
++       `CommandGroup` 제목 아래에 둡니다.
+
+% 2 1 0 078cf1991bcc7f110bdad3885a55a244
+
+% 3 1 0 1db15966e058f80d1cc06cfaf91bbaf2
+
+% 4 1 0 1688e1e3194a674f1b622f8875d5e1a8
+
+% 0 1 0 144d15c341af0f271cad346c267c9078
+
+% 1 1 0 16aabbc4f9ac330e1439f7052c886447
+
+% 2 1 0 1b55075536bef1a9006f534caaa59f91
+
+% 4 1 0 109ee83007287590170efe217648257b
+
+% 0 1 0 14a35671c370890f0af80324a12dd66e
+
+% 2 1 0 1f869121708281b90d39f4a9f2fddc8f
+
+% 1 1 0 16c1a5d315efb7e2049f830a4f7d0e3d
+
+% 0 1 0 0d2526008c2346af0009a93adad48eeb
+
+% 0 1 0 10ca5f34b078de520444d8e2e20cc287
+
+% 0 1 0 0be06c7f74ef30981206243cc7e462b2
+
+% 1 1 0 1160e7e17d0ea93410c4b5a30a453c7c
+
+@ 0 3 0 1ef324c3f04c444e18a44cdbb71d3623
++       하위 명령은 남은 인자에 대해 다시 매칭하는 방식으로 중첩되며, 도움말 트리도 같은
++       중첩을 따릅니다. 이름에는 공백이 들어갈 수 있으며(`red hat`), 셸이 이를 따옴표로
++       감쌉니다.
+
+% 0 1 0 10dd62cedaf8dde8061756ef2e3028dd
+
+% 1 1 0 1961c0f1ad6aba090d65be1b7a738c01
+
+% 1 1 0 1fdf7ff16f66d7c00eccc1733ba3ef13
+
+@ 0 7 0 0dfe59809cb711e8110df154df3b29fc
++   entry #name   하위 명령을 선택하는 단어
++   entry #description   도움말 텍스트, `Text` 또는 스타일이 적용된 `Teletype`
++   entry #hidden   하위 명령을 도움말과 목록에서 제외할지 여부
++   entry #group   나열될 `CommandGroup`, 있는 경우
++   entry #unapply   이름으로 인자를 매칭하여, 하위 명령을 제안으로 내놓고 일치를 기록함
++       `Cli`가 필요합니다. 제안은 인자가 일치하든 않든 내놓아지며, 이 덕분에 `match`의 모든
++       갈래가 자동 완성 후보가 됩니다.
+
+@ 0 1 0 1bc4bc5d9e5c9bc00f55cff5264724b4
++ entry .Status   의미 있는 종료 상태: 설명이 붙은 코드, 객체로 선언하고 `execute`에서 반환함
+
+% 1 1 0 096f5d6369fa3f3e1a17275217a2f0e6
+
+@ 0 2 0 03697957d9ea579b00fbb04e89debfc4
++       종료 코드만으로는 말해 주는 것이 적으므로, 프로그램이 예상하는 실패는 `Status`로
++       선언합니다. 이것은 `Termination`이며 `Exit`가 올 수 있는 곳 어디에서나 반환할 수
++       있습니다.
+
+% 2 1 0 198a98c79d171cbc07b4be42136ad6b2
+
+% 3 1 0 090e9309741300e7031a4601d8996dc0
+
+% 0 1 0 0771787cf8722e630460e83a44edea36
+
+% 0 1 0 0dedbf84d3df47001897d813d131f7d6
+
+% 1 1 0 0056c9a8ae805fa60c90cdfe59b6df6a
+
+@ 0 5 0 030f164c59e63cd00c3d62aec5e2acf1
++       `execute` 블록에서 이를 반환하면 프로세스의 종료 코드가 정해지고, 동시에 그 상태를
++       발견할 수 있게 됩니다. 블록의 결과 타입은 `execute`의 `Precise` 바운드 덕분에 정밀하게
++       유지되어, 블록이 반환할 수 있는 모든 상태의 싱글턴 타입의 유니언이 됩니다.
++       `Status.Admissible`은 이를 그 값들의 리스트로 실체화하므로, 애플리케이션이 상태를 두 번
++       적지 않아도 도움말과 매뉴얼 페이지가 _Exit statuses_ 아래에 이를 나열합니다.
+
+@ 0 4 0 12dc4845479e3b6111e95b7e546298ba
++       상태는 `val`이나 지역 객체가 아니라 최상위 `object`여야 합니다. 캡처 검사는 유니언
++       안의 `val`의 싱글턴 타입을 거부하며, `Admissible` 매크로는 싱글턴이 아닌 구성원을
++       오류로 보고하여 상태가 문서에서 조용히 사라지지 않게 합니다.
+
+% 1 1 0 03bee081cd22acb40a58e7bbd3fffc9a
+
+% 1 1 0 146fbf156ee71f6e0da11f05ada8cf3a
+
+@ 0 1 0 1e7622345275d02f10402d03618ea787
++   entry .Admissible   `execute` 블록의 결과 타입에 있는 상태를 실체화하는 타입클래스
+
+% 1 1 0 15a05ecfa3381b8019c033d79e6545bf
+
+@ 0 11 0 1b9207941f35236e1182a9bc030276e4
++         `result is Status.Admissible`은 어떤 `result`에 대해서든 매크로로 파생됩니다. 타입의
++         별칭을 풀고, 유니언을 분해하며, 싱글턴 `Status`인 각 구성원을 값으로 다시
++         참조합니다. `Nothing`과 그 밖의 `Termination`(`Exit`와 그 케이스)은 아무것도 더하지
++         않습니다. 싱글턴이 아닌 `Status` 구성원은 그것을 지목하는 컴파일 오류이며,
++         `Termination`이 전혀 아닌 구성원은 또 다른 컴파일 오류입니다.
++     entry .derived   어떤 결과 타입에 대해서든 인스턴스를 파생하는 `transparent inline given`
++     entry #Self   결과 타입
++     entry #statuses   타입이 허용하는 상태, 값으로
++   entry #code   종료 코드
++   entry #description   상태의 의미, 도움말과 매뉴얼 페이지에 표시됨
++   entry #exit   `Exit`로서의 상태: `Exit(code)`
+
+@ 0 1 0 0df022ae076e888a049d06f9d4d231f1
++ entry .Prospective   프렐류드에서 읽은 플래그의 핸들: 존재 여부는 지금 조회할 수 있고, 값은 `execute` 안에서만 쓸 수 있음
+
+% 1 1 0 01961773a53f528510746f69d1834694
+
+@ 0 5 0 11b419b5274c88591a39b46bf659c1e3
++       스코프에 `Effectful`이 없으면 `Flag#apply`는 `Prospective[Topic]`을 반환합니다.
++       해석은 즉시 이루어지므로(`#value`는 핸들을 만들 때 인자에서 읽었으며, 따라서 어떤
++       `Cli`도 캡처하지 않습니다) `#present`와 `#absent`는 프렐류드에서 자유롭게 조회하여
++       무엇을 더 제안할지 결정할 수 있습니다. 핸들을 적용하는 `handle()`은 `execute` 블록만
++       제공하는 `Effectful`을 요구합니다.
+
+% 2 1 0 10b8751caa45fac8162074604389765b
+
+% 3 1 0 1b88dfe568831977134a4c9eb62d9d08
+
+% 4 1 0 0425a3ff08ea240b12a456ddb15889d8
+
+% 5 1 0 0c859e9a98cc03111c63c240dd5c2683
+
+% 6 1 0 12f048e44d18432f1b567d9d1d66442d
+
+% 7 1 0 1b3dc97f5261a9bf095c8124ba135a57
+
+% 9 1 0 09e836fb6a3929560f4d66666c525a71
+
+% 0 1 0 074341edcaab98e1173683b985cd4a6c
+
+% 1 1 0 0a1ef35b59a7fa5c048f6031d3f237d7
+
+% 0 1 0 033f6be5f5d14d780eba49f1efb698aa
+
+% 1 1 0 1b15ca219b46893a1807768b138448b5
+
+% 2 1 0 1e1d15519558aaa81367e17cb9e260c3
+
+% 3 1 0 0f95bb76a8b27df415f53de36d65b709
+
+% 1 1 0 08fcb310d3306205030afa361e019439
+
+@ 0 5 0 1398992f942de66516c94d11a868efed
++   entry #flag   이 핸들을 읽어 낸 플래그
++   entry #value   읽은 그대로의 값, `Optional`, 프렐류드에서 조회 가능
++   entry #present   플래그가 주어졌는지 여부
++   entry #absent   플래그가 주어지지 않았는지 여부
++   entry #apply   `Optional` 값, `Effectful`이 필요함
+
+@ 0 1 0 11f318bb9e3f6edf01968dfbc16a5f52
++ entry .Requisite   프렐류드에서 읽은 필수 플래그의 핸들: `execute` 안에서는 무조건 값
+
+% 1 1 0 1c4e72e9347d3ab404f87bce6939ccc4
+
+@ 0 5 0 06ab11803e728144143b16e46e03a27e
++       스코프에 `Effectful`이 없으면 `Flag#require`와 `Flag#validate`는 `Requisite[Topic]`을
++       반환합니다. 이를 만들면 `Cli`에 요구 사항이 기록됩니다. 플래그가 누락되었거나
++       잘못되었으면 `execute`가 그런 플래그를 모두 하나의 메시지로 보고하고 블록을 결코
++       실행하지 않으므로, 블록 안에서 핸들을 적용하면 값 그 자체가 나옵니다.
++       `Prospective`와 마찬가지로 `#value`, `#present`, `#absent`는 프렐류드에서 조회할 수
++       있습니다.
+
+% 2 1 0 120fcf1190310c4406e007e558193e65
+
+% 3 1 0 053a0a512376d4731a2b3e80acdd4b0b
+
+% 4 1 0 0c628e1ab360f6430fded0490f2c9193
+
+% 5 1 0 031530761292836a0573d7c33dbd0ff0
+
+% 6 1 0 1eb3f83dd5afb0370dcf195abd851576
+
+% 7 1 0 1902908dcd965deb1b54e3345d6d935f
+
+% 9 1 0 05afdacdaf7b17c2116e8144b15a4b71
+
+% 0 1 0 16712aa4ca656de81beae7a7eab7ee65
+
+% 0 1 0 0954a72e01e8499e13501597278b0f83
+
+% 1 1 0 1ffe1f620a82685b16b24fe2e9ebb86d
+
+% 0 1 0 11d112bc7429f81e05381274a47dfd34
+
+% 1 1 0 12987469fcdf4d861559c09bf182f09f
+
+% 2 1 0 0c49f55dc09605d01405e3529cc7a538
+
+% 3 1 0 01a91d01983f35fe01ca41eec83cb5b1
+
+% 1 1 0 02247b8243b407a51e352e73d5c08ad8
+
+@ 0 8 0 025ed4ec970ec3ba19938b3b10e6c56b
++   entry #flag   이 핸들을 읽어 낸 플래그
++   entry #value   읽은 그대로의 값, `Optional`, 프렐류드에서 조회 가능
++   entry #present   플래그가 주어졌는지 여부
++   entry #absent   플래그가 주어지지 않았는지 여부
++   entry #apply   값 그 자체, `Effectful`이 필요함
++       플래그가 누락되었을 때 `execute`의 검사가 이미 중단시켰기 때문에만 실패하지 않습니다.
++       만들어 낸 `Effectful`(`effectful` 탈출구) 아래에서는 그 보장이 무효이며, 누락된
++       플래그는 패닉을 일으킵니다.
+
+@ 0 1 0 1b7b2929c09d46b11358ea7b020f1a44
++ entry .Interpretable   플래그의 피연산자 인자를 타입으로 읽는 방식
+
+% 1 1 0 152b9bc171771dd10fc536fda6108171
+
+@ 0 7 0 017e94495274d6f70698187bd657e549
++       피연산자 타입에 대한 타입클래스입니다. `#interpret`는 플래그의 피연산자 인자(반복
++       가능한 플래그라면 모든 출현의 것)를 받아 값 또는 `Unset`을 내놓습니다. 또한 타입이
++       피연산자를 받기는 하는지(`#operand`, `Unit`에서만 false)와 도움말에서 이를 무엇이라
++       부를지(`#placeholder`, `--log <file>`의 `file`)도 알려 줍니다. `Decodable in Text`인
++       타입은 모두 `.decoder`를 통해 해석 가능하며, 이는 첫 피연산자를 디코딩합니다.
++       피연산자에 대한 고유한 개념을 가진 타입은 인스턴스를 직접 작성하며, 인자로부터의
++       람다 하나면 충분합니다.
+
+% 2 1 0 1504b51b6980f8260c6268679689fe44
+
+% 3 1 0 0bb0d52a5c77fcfa08b32edfe2e0fa23
+
+% 5 1 0 037975e5cf1778fc1f67a3ba123267aa
+
+% 0 1 0 107ad961bc73f4480d1fca2bcf8910e2
+
+% 0 1 0 0097b540110c6d63138f91eba0c9d15d
+
+% 0 1 0 101d2eb0f6782f8017b0e672578a77e7
+
+% 1 1 0 110dfa6b1745a0af041f78ec005d224e
+
+@ 0 5 0 095c2c289ab3e0d8000d4ec343c29e64
++       프렐류드에서는 순수성이 중요합니다. `Flag#apply`는 인스턴스를 `safely` 아래에서
++       실행하므로, 예외를 발생시킬 수 있는 인스턴스(예를 들어 디코딩이 `Number.Error`를
++       발생시키는 `Decodable`)는 그곳에서 잘못된 피연산자를 `Unset`으로 읽으며, 그 전술을
++       대상으로 인스턴스를 소환하는 `Flag#validate`를 통해서만 제대로 보고됩니다.
++       `Optional[…]` 인스턴스(`.optionalInt`와 `.optional`)가 그런 타입의 순수한 읽기
++       방법입니다.
+
+% 1 1 0 0c7f8e78de84f8f91ab61e621b6a5bd7
+
+% 1 1 0 05234949465422e9013928ae26969146
+
+@ 0 25 0 0247a90ab28993d1052c3cfb319abc90
++   entry .unit   `Unit`에 대한 인스턴스: 피연산자 없이 존재 여부만
++       `Switch`가 읽는 데 쓰는 인스턴스입니다. `operand`가 false이므로 도움말에 자리표시자가
++       표시되지 않습니다.
++   entry .decoder   `Decodable in Text`인 모든 타입에 대한 인스턴스: 첫 피연산자를 디코딩함
++       암시적 스코프에 있습니다. 반복 가능한 `Flag[Text]`도 이를 통해 첫 피연산자를
++       읽습니다. `List` 토픽은 모든 피연산자를 읽습니다.
++   entry .optionalInt   `Optional[Int]`에 대한 순수한 인스턴스: 잘못된 피연산자는 `Unset`, 아무것도 예외를 발생시키지 않음
++       `inline given`입니다. 디코더는 확장 위치에서 그것이 발생시킬 수 있는 전술을 대상으로
++       소환되어 `safely` 아래에서 실행됩니다. `Optional[…]`은 유니언이며 어떤 타입
++       매개변수도 유니언을 통해 추론될 수 없으므로, 이런 인스턴스는 각각 따로 만듭니다.
++   entry .optionalLong   `Optional[Long]`에 대한 순수한 인스턴스
++   entry .optionalDouble   `Optional[Double]`에 대한 순수한 인스턴스
++   entry .optional   임의의 `operand: Decodable in Text`에 대해 순수한 `Optional[operand]` 인스턴스를 만듦
++       `given Optional[Port] is Interpretable = Interpretable.optional[Port]`는 다른 타입에
++       대해 이를 선언합니다.
++   entry .list   `List[element]`에 대한 인스턴스: 모든 피연산자를 요소로 해석함
++       `Flag[List[Text]](t"tag", repeatable = true)()`는 `--tag a --tag b`를 `List(t"a",
++       t"b")`로 읽습니다. 잘못된 피연산자가 하나라도 있으면 전체가 `Unset`입니다. 요소의
++       인스턴스만큼 순수하며, 요소의 자리표시자를 씁니다.
++   entry #operand   타입이 피연산자를 받는지 여부, 기본값은 `true`
++   entry #placeholder   도움말에서 피연산자에 표시할 이름, 일반적인 `value`를 쓰려면 `Unset`
++   entry #operandName   자리표시자, 또는 `value`, 타입이 피연산자를 받지 않으면 `Unset`
++   entry #interpret   피연산자 인자에서 읽은 값, 또는 `Unset`
++   entry #map   해석된 값을 매핑하여 만든 다른 타입의 인스턴스
++       `Interpretable[Text].map(Mode(_))`는 원래 인스턴스의 피연산자 플래그와 자리표시자를
++       유지합니다.
+
+@ 0 1 0 06196d5f1eeafb9115fcb8c784667f03
++ entry .Interpreter   평평한 인자 리스트를 플래그, 피연산자, 위치 인자로 바꾸는 정책
+
+% 1 1 0 0921e7ae25db76830734578d136165de
+
+@ 0 6 0 158ff65c4b81df2c08efb6ece93a54da
++       스코프에 있는 인터프리터는 *인자*(셸이 넘겨주는 텍스트)를 *매개변수*(그 의미)로
++       바꾸는 것입니다. 한 관례에서는 `-rA4`가 플래그 셋과 피연산자 하나이고 다른
++       관례에서는 피연산자 `rA4`를 가진 플래그 하나이므로, `interpreters`의 given 가운데
++       하나를 이름으로 임포트하여 선택합니다. `Interpreter`는 인자를 한 번 해석하여
++       `#Topic`(POSIX 인터프리터에서는 `Commandline`)으로 만든 뒤, 그것을 대상으로 플래그에
++       관한 질의에 답합니다.
+
+% 1 1 0 1652240c387f5e340b9ddc40cd7bdff8
+
+% 0 1 0 1a59e0cc902a1e350c4f129a8248351f
+
+@ 0 9 0 1719b1b0b1b727c216e98f96998865d5
++   entry #Topic   인자의 해석된 형태
++   entry #interpret   인자를 토픽으로 해석함
++   entry #focus   자동 완성 요청에서 커서가 속한 플래그, 있는 경우
++   entry #find   플래그의 피연산자 인자, 또는 `Nil`
++   entry #locate   플래그의 피연산자 인자, 플래그가 주어지지 않았으면 `Unset`
++       구별할 수 없는 인터프리터에서는 기본값이 `Unset`입니다. POSIX 인터프리터는 이를
++       재정의하며, 이 덕분에 `Flag#validate`가 누락된 플래그와 잘못된 플래그를 구별할 수
++       있습니다.
++   entry #read   플래그의 피연산자를 타입으로 읽고, `Cli`에 플래그를 등록함
+
+@ 0 1 0 04ce931abfd2ac070c42e9c81cfdd396
++ entry .interpreters   표준 인터프리터, 각각 이름으로 임포트하는 given
+
+% 1 1 0 1e330a286bdfbef414a9db96584219a9
+
+% 1 1 0 129f526836097231016708ddcda3f573
+
+% 2 1 0 0bc97b6e16268c230d2159d6da92bed9
+
+% 3 1 0 0b52f4b203d0ad77169cccc6052461c3
+
+% 1 1 0 0e138597ebad2db90fc1cc2d37297ed6
+
+@ 0 4 0 0f2d239a5cfb01f21dc84953e2756bf9
++       두 POSIX 인터프리터 모두 `--long`, `-s`, `--long=value`, `--long value`를 읽고,
++       단독 `--` 뒤의 모든 것을 후치 위치 인자로 다루며, 플래그의 피연산자를 다음 플래그
++       전까지의 단어들로 봅니다. 둘의 차이는 한 글자보다 긴 짧은 플래그를 어떻게 읽느냐뿐입니다.
+
+% 2 1 0 0ee20a387d92d62107922b717f3f2232
+
+% 3 1 0 1e122abe8330a5f31f4342b32cf9b579
+
+% 0 1 0 0fd0081ac8fe40ad039b777631615126
+
+% 0 1 0 13f4f6aaa504cae41ee2f941fa56ce2d
+
+% 0 1 0 1862d2cdebc9dee914af926d83e5175f
+
+% 1 1 0 1247aa494a30e12608b7a87975f38e2e
+
+@ 0 9 0 09afdccfac9ca2b410912189357d3ec5
++   entry .posixInterpreter   `--long`과 `-s` 플래그, `-abc`는 피연산자 `bc`를 가진 플래그 `-a`
++       `Application`이 선택하는 인터프리터입니다. `-j4`처럼 텍스트가 붙은 짧은 플래그는 그
++       텍스트를 피연산자로 읽습니다.
++   entry .posixClusteringInterpreter   `posixInterpreter`와 같지만 `-abc`는 `-a -b -c`이며, 마지막 글자가 피연산자를 받음
++       두 글자짜리 짧은 플래그는 그대로이며, 긴 플래그는 결코 클러스터로 다루지 않습니다.
++       클러스터 안에서 완성하면 클러스터가 확장되므로, `-ab`에서 `-c`를 고르면 `-abc`가
++       됩니다.
++   entry .simpleInterpreter   모든 인자가 피연산자: 어떤 플래그도 읽지 않으며, 모든 플래그는 `Unset`으로 읽힘
++       자신의 단어를 직접 처리하는 프로그램을 위한 것입니다. `focus`와 `locate`는 아무것도
++       주지 않으므로 어떤 플래그도 완성되지 않습니다.
+
+@ 0 1 0 1382b3e6ba2a83631c73562c468a480d
++ entry .Login   명령을 실행한 사용자: 사용자 이름과, 알려진 경우 플랫폼의 사용자 ID
+
+% 1 1 0 0f7ac3a0c62c781407c77f058c8da510
+
+@ 0 5 0 069494d2b0b0889e04298e81f4d3a28e
++       `application`은 `ProcessHandle.current().info().user()`로 이를 채우며, ID는 넣지
++       않습니다. 데몬의 런처는 ID를 제공할 수 있습니다. 테스트는 `Login(t"tester",
++       Unset)`처럼 직접 생성합니다.
++   entry #username   사용자의 이름
++   entry #id   `UserId`, 런처가 보고하지 않았으면 `Unset`
+
+@ 0 1 0 061095bf14a53e4309d2f8c45fda22b0
++ entry .UserId   플랫폼의 사용자 식별자: Unix에서는 숫자 uid, Windows에서는 SID, 텍스트로 담음
+
+% 1 1 0 04363530396f719509ae90058e250507
+
+@ 0 2 0 01658d6afde8ba1503cb9d61fe48f764
++       두 형태는 공통된 숫자 표현이 없으므로 `UserId`는 불투명한 `Text`이며, `#unix`와
++       `#sid`가 해당하는 쪽을 읽습니다.
+
+% 2 1 0 1b2124b2e16f57591c76b4d55a34d84f
+
+% 3 1 0 1d7c45ed551518f31e1865f6fb9bf7d7
+
+% 0 1 0 02c72c9e3d5a18521fa8047598f56f5c
+
+% 0 1 0 04d4e72c53e91a9b131cb6bdf4a166c2
+
+% 1 1 0 122d72d9be896108059ac41226b4f00e
+
+@ 0 7 0 0a2d4184c327295405e4d33d8afd1649
++   entry .apply   사용자 ID의 텍스트를 감쌈
++   entry .showable   ID를 그 텍스트로 보여 줌
++   entry .encodable   ID를 그 텍스트로 인코딩함
++   entry .decodable   어떤 텍스트든 ID로 디코딩함
++   entry .text   텍스트로서의 ID
++   entry .unix   숫자 uid, 텍스트가 숫자가 아니면 `Unset`
++   entry .sid   Windows 보안 식별자, 텍스트가 `S-`로 시작하지 않으면 `Unset`
+
+@ 0 1 0 119dfaa23c1d148616406d5faea7f7cb
++ entry .Shell   자동 완성을 생성하는 대상 셸: `Zsh`, `Bash`, `Fish`, `Powershell`
+
+% 1 1 0 0c687a97940ec7b903c5c166580f1bee
+
+@ 0 7 0 1380615c9c1110e81e39da58f30358fa
++       케이스가 자동 완성 대상인 열거형입니다. `Completions.script(shell, command)`는 각
++       셸의 스크립트를 작성하고, `Completion#serialize`는 각 셸이 기대하는 형식으로 제안을
++       만들며, 리그에서는 `shell.pane()`이 셸 하나를 실행합니다. 소문자 이름으로 디코딩되고
++       인코딩됩니다.
++   entry .decoder   대소문자를 구분하지 않고 이름에서 셸을 읽음
++   entry .encodable   셸을 소문자 이름으로 인코딩함
++   entry .showable   셸을 소문자 이름으로 보여 줌
+
+@ 0 1 0 0080a15744851d6a0a0c5f69cfe865d8
++ entry .Suggestible   값이 자신을 자동 완성 후보로 내놓는 방식
+
+% 1 1 0 0cdfeb2c3e28338710b531c44e5c69ae
+
+@ 0 4 0 1754a6c23631c424179be85418110498
++       메서드 하나, `#suggest`를 가진 타입클래스로, 값에서 `Suggestion`을 만듭니다.
++       `Argument#select`와 `Flag#select`는 `Suggestible` 선택지 리스트를 받아 각각의 제안을
++       내놓고, 선택된 것을 그 텍스트로 다시 읽습니다.
++   entry #suggest   값에 대한 제안
+
+@ 0 1 0 0b47d3e5649527031aff3f75d4c8a0ba
++ entry .Suggestion   자동 완성 후보 하나: 삽입할 텍스트와 설명, 그리고 셸이 이를 다루는 방식
+
+% 1 1 0 18c66ddaea2b94fb18f1a0eb53bd32b3
+
+@ 0 9 0 1dd191fce68c291f1ffda02616eb5a29
++       `Suggestion`은 모든 자동 완성 출처(`Subcommand`, `Discoverable`, `Pathname`, `Flag`
++       목록)가 만들어 내는 것이며, `Completion#serialize`가 셸을 위해 렌더링하는 것입니다.
++       `#core`는 `#prefix`와 `#suffix` 사이에 삽입되는 텍스트입니다(따라서 `#text`가 단어
++       전체입니다). `#description`은 zsh, fish, PowerShell이 보여 줍니다. `#hidden` 후보는
++       매칭되지만 나열되지 않습니다(그리고 zsh만 이를 매칭합니다). `#incomplete`는 한
++       세그먼트씩 완성하는 경로를 위해 셸에 단어를 끝내지 말라고 알립니다. `#aliases`는 옆에
++       표시되는 다른 이름을 나열합니다. `#operand`는 하위 명령이 아니라 피연산자에 대해
++       제안된 값임을 표시하여 도움말 트리가 그 안으로 내려가지 않게 합니다. `#display`는
++       삽입되는 것과 다를 때 메뉴에 보이는 것입니다.
+
+% 2 1 0 08fc5d1467c38b9807209a3db3128d0e
+
+% 3 1 0 0b048fc971d6194b0a86a45e6e9d097f
+
+% 0 1 0 0b0017fbc7f766041eeac7b5070c1f15
+
+% 0 1 0 1a95be4f7f16209b16b378652b3317fb
+
+% 1 1 0 16d52ce6c43b730d00f7ba6b7a5485b7
+
+% 1 1 0 091cdf2ca2c9baff000eb9552146514d
+
+% 1 1 0 1e4ab1c62133c83112775bc5f479ac00
+
+@ 0 19 0 149c78832381d0dc16ba9819236be80a
++   entry .apply   제안을 만듦, `core`를 제외한 모든 필드에 기본값이 있음
++   entry #core   삽입되는 텍스트
++   entry #description   옆에 표시되는 설명, `Text` 또는 스타일이 적용된 `Teletype`, 있는 경우
++   entry #hidden   후보가 매칭되지만 나열되지 않는지 여부
++   entry #incomplete   셸이 삽입한 뒤 단어를 열어 두어야 하는지 여부
++   entry #aliases   플래그 별칭처럼 후보 옆에 나열되는 다른 이름
++   entry #prefix   핵심 앞의 텍스트, 삽입되지만 후보의 일부로 표시되지 않음
++   entry #suffix   핵심 뒤의 텍스트
++   entry #expanded   접두사와 접미사가 이미 핵심에 합쳐졌는지 여부
++   entry #group   하위 명령 후보가 속한 `CommandGroup`
++   entry #operand   이것이 하위 명령이 아니라 피연산자에 대한 값인지 여부
++       둘 다 커서 위치에서 똑같이 제안되지만, 하위 명령만이 명령 인터페이스의 일부입니다.
++       이 구별이 없다면 `--help`가 작업 디렉터리를 마치 구문인 것처럼 열거할 것입니다.
++   entry #display   메뉴에 보이는 것, 삽입되는 것과 다를 때
++       클러스터된 짧은 플래그 안에서 완성할 때 필요합니다. `-ab`에서 `-c`를 고르면 `c`만
++       삽입되지만, 메뉴는 여전히 `-c`라고 표시합니다. 보이는 것과 삽입하는 것을 다르게 할 수
++       있는 셸은 zsh뿐입니다.
++   entry #text   단어 전체: 접두사, 핵심, 접미사
+
+@ 0 1 0 015b1420b1f31d321c3a7adf72855d63
++ entry .internal   `Status.Admissible` 뒤에 있는 매크로 구현
+
+% 0 1 0 1c18810b564d59e609a88422cf8dd919
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 2 0 11dfc9fd70b71eda0b65c6b30c9fc997
++       직접 사용하기 위한 것이 아닙니다. 이 객체는 매크로에 안정적인 거처를 주기 위해 존재합니다.
++   entry .admissible   `Status.Admissible.derived` 뒤에 있는 매크로: 상태 싱글턴의 유니언을 그 값들로
+
+@ 0 1 0 0a3649eafde8a1bb018bd47bd9f83d7b
++ entry .Help   트리로 나타낸 명령의 인터페이스: 플래그, 하위 명령, 상태, 변수, 도움말 텍스트로 렌더링됨
+
+% 1 1 0 026a0aa3380579fa1d2eb8f8452c2e1f
+
+@ 0 9 0 1c68c5e3858b871b04ad63e3fc4f897e
++       `Help` 노드 하나는 명령 하나입니다. 그 `#command` 이름, `#description`,
++       `#parameters`(각각 `Help.Param`), `#subcommands`(각각 `Help`), `#group`, 그
++       `execute` 블록이 반환할 수 있는 종료 `#statuses`, 그 프렐류드가 읽는 환경
++       `#variables`를 가집니다. `helpTree`는 모든 하위 명령 접두사에서 애플리케이션의
++       프렐류드를 자동 완성 모드로 다시 실행하여 트리 전체를 만들므로, 그 안의 어떤 것도 손으로
++       작성하지 않습니다. `Executive#help`는 같은 것으로 들어가는 실행부의 문입니다.
++       `#teletype`은 노드를 정렬된 매뉴얼 페이지 스타일 레이아웃으로 렌더링하며,
++       `.printable`은 `Help`를 곧바로 `Out.println`에 넘길 수 있게 합니다.
++       `exoskeleton.manpage`의 `roff` 확장 메서드는 같은 트리를 매뉴얼 페이지로
++       렌더링합니다.
+
+% 2 1 0 1057281abb1682120136c5aac742e064
+
+% 3 1 0 0c12a8e547b737cd1a92ed49ee967aeb
+
+% 0 1 0 0fd28ea130965d641cc15be34c68d960
+
+% 0 1 0 091038492b1412a11f28e20201ddc148
+
+% 0 1 0 136c0fce63645b3919f3eb1b1ec51c57
+
+% 0 1 0 060e47bd778567441a3f564526e9da69
+
+% 0 1 0 14c762da1d71977b01a62164e807658b
+
+% 0 1 0 030421ca172bef611ff95886b6be4ec0
+
+% 0 1 0 0bd24601edbade6b1b30e819d53902f4
+
+% 0 1 0 0f6677f8b193694e0a88a4ec873db120
+
+% 1 1 0 128e838f4924c983104ff85a1a1464cf
+
+@ 0 7 0 0f2b3d9313a0e78e13f5d4424b99ebb5
++       렌더링에는 사용법 줄(전역 옵션은 `<command>` 앞에, 지역 옵션은 뒤에 두며, 가능한
++       플래그가 하나뿐이면 그 이름을 직접 적음), 너비에 맞게 줄 바꿈한 설명, 그리고
++       _Global options_, _Options_, _Commands_ 섹션이 있습니다. 말단 명령은 조상의 플래그를
++       담은 지역 뷰가 아닌 한 단순한 _Options_를 보여 줍니다. 그 뒤로 `CommandGroup`마다
++       그룹의 공통 플래그를 따로 뺀 섹션이 오고, 트리 전체에서 모아 코드로 중복을 제거한
++       _Exit statuses_가 옵니다. 필수 플래그에는 `(required)`가, 반복 가능한 플래그에는
++       `...`가, 피연산자에는 `<name>`이 표시됩니다.
+
+% 1 1 0 1140eb120f26e59d0008f41c63c38626
+
+% 1 1 0 0d035cc8521ad9ab0b21bed85e1217a0
+
+% 1 1 0 0f08ae55877ccdf514c7e8d341e2d80f
+
+% 1 1 0 0887ba8d36ee004815429683f8342297
+
+@ 0 1 0 0ad3707fa465795a0dbc4bc8efd89f36
++   entry .Param   도움말에 표시되는 명령의 플래그 하나
+
+% 1 1 0 19328deecc11a6c40e1edaca0ec079a0
+
+% 0 1 0 0d9c0c0e6a64b7e400323f9b58e9163a
+
+@ 0 32 0 0de01e97acec75a0181f2e771153df05
++         쓰인 그대로의 이름(`--jobs`), 마찬가지로 쓰인 별칭, 설명, 반복 여부, 전역 여부(하위
++         명령 디스패치 전에 확인되므로 명령줄에서 하위 명령보다 앞에 옴), 피연산자의
++         자리표시자(스위치이면 `Unset`), 그리고 필수 여부입니다.
++     entry #name   쓰인 그대로의 플래그, `--name` 또는 `-n`
++     entry #aliases   다른 이름, 쓰인 그대로
++     entry #description   도움말 텍스트
++     entry #repeatable   플래그를 여러 번 줄 수 있는지 여부
++     entry #global   플래그가 하위 명령 앞에 속하는지 여부
++     entry #operand   피연산자의 자리표시자, 스위치이면 `Unset`
++     entry #required   플래그를 반드시 주어야 하는지 여부
++   entry .printable   `Help`를 `Out.println`으로 출력할 수 있게 함, 터미널 너비에 맞게 줄 바꿈함
++       termcap의 너비로 `#teletype`을 써서 렌더링하고, escapade의 `Teletype is
++       Printable`을 빌려 씁니다. `Hyphenation`이 필요하며, `Hyphenation.fallback`이 임포트
++       없이 이를 충족하여 공백에서만 줄을 바꿉니다. 하이픈 처리된 줄 바꿈을 원하면 언어의
++       패턴(`hyphenations.english`)을 임포트하십시오.
++   entry #command   명령의 이름, `#local` 뷰라면 공백으로 이은 전체 경로
++   entry #description   명령의 설명, 있는 경우
++   entry #parameters   명령의 플래그
++   entry #subcommands   중첩된 명령
++   entry #group   이 명령이 나열되는 `CommandGroup`, 있는 경우
++   entry #statuses   명령의 `execute` 블록이 반환할 수 있는 종료 상태, 직접 만든 노드에서는 비어 있음
++   entry #variables   명령의 프렐류드가 읽는 환경 변수, 직접 만든 노드에서는 비어 있음
++   entry #local   하위 명령 경로 안에서 본 트리의 뷰, 경로가 없으면 `Unset`
++       `help.local(List(t"distribution", t"ubuntu"))`는 그 노드를 선택하고, 사용법 줄이
++       `mytool distribution ubuntu`가 되도록 전체 경로로 이름을 붙이며, 모든 조상의
++       플래그를 전역 옵션으로, 노드 자신의 플래그를 지역 옵션으로 가져옵니다. 이름이
++       충돌하면 가장 가까운 루트가 이깁니다. 지금까지 일치한 하위 명령에 대해 넘길 경로는
++       `Cli#matches`입니다.
++   entry #teletype   노드를 스타일이 적용된 텍스트로 렌더링함, 너비에 맞게 줄 바꿈함
++       줄 바꿈에 `Hyphenation`이 필요합니다. 20열 미만에서는 줄을 바꾸지 않고 텍스트가
++       넘칩니다.
+
+@ 0 1 0 10e599289d89b9b9019577b1abb1cf82
++ entry .Completion   탭 자동 완성 요청의 `Cli`: 프렐류드가 요구하는 것을 기록하고 셸을 위해 렌더링함
+
+% 1 1 0 1646c0d4402d867c1efcbf844827088b
+
+@ 0 10 0 1c1371c490a065c613106048a037603e
++       `executives.completionsExecutive`는 `{completions}` 요청에 대해 `Completion`을
++       만들고, `helpTree`는 프로브마다 하나씩 만듭니다. 이것은 요청의 세부 사항으로 `Cli`를
++       확장합니다. `#shell`, 어느 인자를 완성하는지(`#currentArgument`), 커서가 그 안의
++       어디에 있는지(`#focusPosition`), `#tty`, 그리고 `#tab` 횟수입니다. 또한 기록
++       메서드를 재정의하여, 애플리케이션의 프렐류드를 실행하면 그 표가 채워지게 합니다.
++       조회된 `#flags`, 그 `#operandNames`, 하위 명령이 제안되기 전에 조회된
++       `#globalFlags`, 줄에 이미 있는 `#seenFlags`, `#requiredFlags`, `execute` 블록이
++       허용하는 `#statuses`, `#explanation`, 그리고 포커스된 인자에 대해 제안된
++       `#cursorSuggestions`입니다. 그런 다음 `#serialize`가 그 결과를 셸의 스크립트가 읽는
++       줄로 렌더링합니다.
+
+@ 0 2 0 1427e28419575af91d577c7e2b87becd
++       `proceed`는 항상 true입니다. 프렐류드는 실행되고, `execute`는 블록을 실행하지 않고
++       반환합니다.
+
+% 1 1 0 141737638be8620b0fa341b40395eb1e
+
+% 0 1 0 14d167d33da7711900f2a19511e15aae
+
+% 1 1 0 139926e861697bfe06162b64e072df16
+
+@ 0 32 0 1582fe2695d946861de45bfbd32281a8
++   entry #fullArguments   셸, 커서, tty 단어를 포함한 원래의 `{completions}` 요청
++   entry #arguments   완성 중인 명령줄의 단어, 명령 이름 뒤의 것
++   entry #environment   요청하는 셸의 환경
++   entry #workingDirectory   요청하는 셸의 디렉터리
++   entry #shell   요청하는 셸, 따라서 `#serialize`가 응답을 만드는 형식
++   entry #currentArgument   완성 중인 인자의 위치
++   entry #focusPosition   그 인자 안에서 커서의 오프셋, 셸이 주지 않았으면 `Unset`
++   entry #stdio   요청의 표준 스트림
++   entry #tty   셸이 실행되는 터미널, 탭 누른 횟수의 키가 됨
++   entry #tab   이 위치에서 탭을 누른 횟수
++   entry #login   셸을 실행한 사용자
++   entry #flags   프렐류드가 조회한 모든 플래그, 피연산자의 `Discoverable`과 함께
++   entry #operandNames   피연산자를 받는 각 플래그의 피연산자 자리표시자
++   entry #globalFlags   하위 명령이 제안되기 전에 조회된 플래그, 하위 명령과 관계없이 적용됨
++   entry #seenFlags   명령줄에 이미 있는 반복 불가 플래그, 다시 제안되지 않음
++   entry #requiredFlags   `require()` 또는 `validate()`가 요구한 플래그
++   entry #statuses   `execute` 블록이 기록한 종료 상태, 순서대로
++   entry #explanation   `explain`이 설정한 단락, zsh 자동 완성의 머리말로 표시됨
++   entry #cursorSuggestions   포커스된 인자에 대해 제안된 후보
++   entry #proceed   항상 `true`
++   entry #parameter   인터프리터를 통해 플래그의 피연산자를 읽음
++   entry #focused   인자가 완성 중인 인자인지 여부, 그 형식을 고려함
++   entry #flagSuggestions   아직 줄에 없는 플래그를 제안으로, 단어가 `--`로 시작하면 긴 이름만
++   entry #focusText   완성 중인 인자의 텍스트 전체, 또는 빈 텍스트
++   entry #serialize   셸의 자동 완성 스크립트가 읽는 줄로 나타낸 제안
++       플래그로 입력된 단어는 플래그로만 확장될 수 있으므로, 그곳에서는 다른 후보를
++       버립니다. 모든 후보가 숨겨져 있으면 플래그도 함께 제안합니다. 그렇지 않으면 어떤 셸도
++       아무것도 나열하지 않을 것이기 때문입니다. 포커스가 그 단어일 때 후보는 포커스된
++       단어의 형식으로 감싸집니다. zsh는 NUL로 구분된 `compadd` 인자 리스트를 받으며, 설명은
++       정렬되고 숨겨진 후보는 표시됩니다. bash는 입력된 접두사로 걸러 낸 단어만 받습니다.
++       fish와 PowerShell은 탭으로 구분된 단어와 설명 줄을 받으며, 미완성 후보가 하나뿐이면
++       fish를 위해 공백으로 끝나는 쌍둥이가 붙습니다.
+
+@ 0 1 0 0518f8f6d4b4ef620d179c6d02c3f350
++ entry .Completions   셸 자동 완성 스크립트, 그 설치, 그리고 탭 누름 카운터
+
+% 1 1 0 0a335e8ac5502ef5002c8dbdb9eee214
+
+@ 0 5 0 118f230319961a0708718d1285ecc5b2
++       각 셸의 스크립트는 현재 명령줄, 커서, 셸의 이름을 `{completions}` 요청으로
++       애플리케이션에 전달하는 일만 하므로, 새 하위 명령이나 플래그가 생겨도 스크립트를 바꿀
++       필요가 없습니다. `.script`는 스크립트 하나의 텍스트입니다. `.install`은 각 셸이 자동
++       완성을 불러오는 위치를 찾아 그곳에 스크립트를 쓰며, 내장 `{admin} install` 하위
++       명령이 이를 실행합니다.
+
+% 0 1 0 0ea4573b9a94b84305f895477a981119
+
+% 0 1 0 1e6e569fb5e7151210a236c425a2833e
+
+% 1 1 0 10777a0234ce3e91073e96c88b433091
+
+@ 0 5 0 106b45f1ea2b8f1407f7e84a130cf63e
++       `.ensure`는 데몬 기반 도구가 시작할 때 호출하는 파이어 앤드 포겟 형태입니다. 둘 다
++       `Entrypoint^`, `Environment`, `System`이 필요하며, 이들은 *호출*의 것이어야 합니다.
++       데몬 아래에서 상주 JVM의 환경은 그것을 시작한 어느 클라이언트 런처의 환경이기
++       때문입니다. 또한 `WorkingDirectory`, `Diagnostics`, `CliEvent is Loggable`이
++       필요합니다. 스코프에 있는 `Cli`가 환경과 디렉터리를, `systems.javaBaseSystem`이
++       시스템을 제공합니다.
+
+% 0 1 0 0d6ee5dd566f6e7d1cb26516619ebcda
+
+% 1 1 0 1cce9ff572cedf30028b815fc5b10edc
+
+% 0 1 0 1a3af81e8aad98690fbaebdd7d8f552e
+
+@ 0 1 0 05c99837ea4a348d111d498fa6e96e4e
++   entry .script   셸의 자동 완성 스크립트, 명령줄을 `command '{completions}' …`로 전달함
+
+% 1 1 0 0869cec4344d526905cdd8f6e75e0521
+
+% 2 1 0 19b652eed32535010f7c10def9eba2d3
+
+% 0 1 0 16170e95ccf7d0200697080740f410ae
+
+% 1 1 0 03e1a5656c5746e71346348b2491f843
+
+@ 0 4 0 0624584a3fc9bd381c4bb7689aaf5281
++       zsh의 것은 `compadd` 인자를 읽는 compdef 함수이고, bash의 것은 `_init_completion`과
++       `COMPREPLY`를 사용하며, fish의 것은 `complete -f -c`를 등록합니다. PowerShell의 것은
++       네이티브 인자 완성기를 등록하며 프로필에 덧붙여집니다.
++   entry .install   발견된 모든 셸에 대해 스크립트를 제자리에 쓰거나, 스크립트 하나를 처음으로 쓰기 가능한 디렉터리에 씀
+
+% 1 1 0 1f3361573bac448f126328237ad30089
+
+@ 0 15 0 0594c9bf5f84fe831404d726dcf33593
++         `install(force)`는 `Effectful`이 필요하므로 자동 완성이 실행하는 프렐류드에서
++         실행될 수 없습니다. 먼저 진입점의 스크립트가 가리키는 명령이 실행 중인 실행 파일인지
++         확인하고(아니면 `force`가 아닌 한 `Installation.CommandNotOnPath`), 그다음 설치된
++         각 셸에 자동 완성을 어디서 불러오는지를 한꺼번에, 모두 합쳐 5초 안에 묻습니다. 이때
++         표준 입력은 닫고 표준 오류는 버리므로, 프롬프트를 띄우거나 불평하는 시작 파일이
++         질의를 붙잡아 두지도, 응답을 망가뜨리지도 못합니다. 또한 호출의 `HOME`, `ZDOTDIR`,
++         `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_DATA_DIRS`, `BASH_COMPLETION_USER_DIR`를
++         넘겨줍니다. zsh: 홈 아래에 있는 첫 번째 쓰기 가능한 기존 `$fpath` 디렉터리,
++         없으면 첫 번째 쓰기 가능한 디렉터리, 그것도 없으면
++         `$XDG_DATA_HOME/zsh/site-functions`를 만들어 쓰며 결과는 `Unconfirmed`입니다. bash:
++         `${BASH_COMPLETION_USER_DIR:-$XDG_DATA_HOME/bash-completion}/completions`이며,
++         대화형 bash가 bash-completion의 로더를 정의하지 않으면 `Unconfirmed`입니다. fish:
++         설정 디렉터리의 `completions` 디렉터리입니다. PowerShell: 프로필에 한 번
++         덧붙입니다. 환경 조회나 쓰기에 실패하면 `Install.Error`를 발생시킵니다.
+
+@ 0 15 0 18921628b2c9f8831b721d874500450f
++         `install(shell, command, scriptName, dirs)`는 셸 하나의 스크립트를 `dirs` 가운데
++         존재하고 쓰기 가능한 첫 디렉터리에 쓰며, 결과는 `Installed`, `AlreadyInstalled`,
++         `NoWritableLocation` 중 하나입니다.
++   entry .ensure   JVM마다 한 번 조용히 스크립트를 설치하거나, `force`이면 다시 설치하고 경로를 보고함
++       `force`가 없으면 설치는 JVM 수명 동안 최대 한 번 실행되고(셸 질의에는 수백
++       밀리초가 들며, 반복하면 데몬 기반 도구의 시작 시간을 지배할 것입니다) 아무것도
++       반환하지 않습니다. `force`가 있으면 스크립트를 다시 설치하고 쓴 경로를 반환하며,
++       `{admin} install`이 출력하는 것이 이것입니다. 오류는 삼킵니다.
++   entry .tab   한 위치에서 탭을 누른 횟수, 터미널별로 셈
++       `Completions.tab(tty, Tab(arguments, focus, cursor))`는 처음 누르면 `Prim`을
++       반환하고, 같은 tty에서 같은 줄을 같은 자리에서 완성하는 동안 증가합니다. 다른 요청이
++       오면 재설정됩니다. 이 횟수는 `tab`으로 `Discoverable#discover`에 전달되므로, 두
++       번째로 누르면 숨김 파일을 보여 줄 수 있습니다.
++   entry .Tab   탭 누름 횟수의 키: 인자, 포커스된 단어, 커서, 그리고 지금까지의 횟수
+
+% 1 1 0 03dbd68c0ec6937b05f76e9aeb92eb75
+
+@ 0 8 0 182142913486d1211815f881c8d58ca0
++         두 번의 누름은 횟수를 0으로 한 `Tab`이 서로 같으면 같은 요청입니다.
++     entry #arguments   요청의 인자
++     entry #focus   포커스된 인자의 위치
++     entry #cursor   커서의 오프셋
++     entry #count   지금까지 누른 횟수
++     entry #next   횟수를 하나 늘린 같은 키
++     entry #zero   비교를 위해 횟수를 0으로 한 같은 키
++   entry .Installation   스크립트 설치 결과: 경로에 없음, 또는 셸마다 결과 하나
+
+% 1 1 0 010a1aa96c0ac7291567d2b39a9662ac
+
+@ 0 6 0 1f449cb03a2b4ec3037795f960b6255e
++         열거형입니다. 스크립트가 완성할 명령이 실행 중인 실행 파일이 아니면
++         `CommandNotOnPath(script)`이고, 그렇지 않으면 각 셸의 `InstallResult`를 담은
++         `Shells(zsh, bash, fish, powershell)`입니다. 그 `Communicable`은 어느 쪽이든
++         메시지로 렌더링하며, `#paths`는 쓴 파일을 나열합니다.
++     entry .communicable   결과를 메시지로 렌더링함, 셸마다 한 단락
++     entry .InstallResult   한 셸에서 일어난 일
+
+% 1 1 0 00f56cf9298c3f0414b147ea3a0abfbd
+
+% 0 1 0 02673667afa299a815ea19a4fcb9f081
+
+@ 0 7 0 013af5fe1502c560025c4cd61753aea6
++           `NoWritableLocation(shell)`, `ShellNotInstalled(shell)`, 또는 `Unconfirmed(shell,
++           path)`입니다. 마지막은 스크립트를 썼지만 셸이 그곳에서 이를 불러온다는 것을 보일
++           수 없었다는 뜻입니다. 디렉터리가 셸이 찾는 곳이 아니거나, bash-completion이
++           없거나, 제시간에 응답하지 않은 경우입니다. 망라적인 매칭은 다섯 가지를 모두
++           처리해야 합니다.
++       entry .communicable   결과를 셸과 경로를 밝히는 문장으로 렌더링함
++       entry #pathname   쓴 경로, `Installed`, `AlreadyInstalled`, `Unconfirmed`인 경우, 그 밖에는 `Unset`
++     entry #paths   모든 셸에 걸쳐 쓴 모든 경로
+
+@ 0 1 0 14d3f7579b5e24ce1180bd27b2292689
++ entry .CliEvent   자동 완성 설치가 기록하는 것: 하위 프로세스 이벤트와 쓴 위치
+
+% 1 1 0 13afb02cb873c2fd1e4b65628be6d77a
+
+@ 0 5 0 17996d55dc1653d810e6b83b278c0eb5
++       열거형입니다. `Exec(event)`는 조회한 셸에서 온 guillotine `Exec.Event`를 감싸고,
++       `Installing(location)`은 쓴 파일을 가리킵니다. `Completions.install`과 `ensure`는
++       스코프에 `CliEvent is Loggable`이 필요하며, `logging.silentLogging`은 이를
++       버립니다.
++   entry .execEvent   guillotine `Exec.Event`를 `CliEvent.Exec`로 전사함
++   entry .communicable   각 이벤트를 메시지로 렌더링함
+
+@ 0 1 0 10639a5d2977558e1d9afcf4607beb3c
++ entry .execute   애플리케이션에서 일을 하는 블록, 실제 호출에서만 실행됨
+
+% 1 1 0 1300a5d431f41e6614d13ac17e04451d
+
+@ 0 6 0 0dbcb76a155e4b5a02ebe3541572a383
++       `executives.completionsExecutive` 아래에서는 본문이 `Execution`을 반환해야 하며,
++       이를 만드는 유일한 방법은 `execute` 블록입니다. 그 앞의 코드, 즉 프렐류드는 명령이
++       호출될 때와 자동 완성이나 도움말이 요청될 때 모두 실행됩니다. 블록은 실제 호출에서만
++       `Effectful`과 `Invocation`을 스코프에 두고 실행되므로, `Prospective`와 `Requisite`
++       핸들을 적용하고 출력을 쓰는 곳이 바로 여기입니다.
+
+% 2 1 0 0318916e41fe9aeb0d4e1a24a7adca77
+
+% 3 1 0 0c1550dde5c6e5ad154a9c2cebb8345c
+
+% 4 1 0 09e6b05f61fe104110bbe22c438aaae8
+
+% 5 1 0 01ca9b3fa5398a5a18e98df5ca95ca13
+
+% 6 1 0 0933e0ec09c39e1a13a25563b0d24961
+
+% 7 1 0 13f68b0823ef3d2009fac5d43e57c4cd
+
+% 4 1 0 00644311813b3a5303c327b71fe1c909
+
+% 2 1 0 0b97426184623c340601a00e89bdc8a9
+
+% 1 1 0 1751e7d49e8cb1b60da9928150fca2d7
+
+% 2 1 0 083237d8aefbad0d06b9572130ff7e51
+
+% 0 1 0 13670c781a260ac3031c72d774f4efeb
+
+% 0 1 0 0deb762eb28b035101e67765529e6b7f
+
+% 0 1 0 01326c338581b58f033669e06e6cf7af
+
+% 1 1 0 15a58f6788e7010206bc6868764e93d4
+
+% 2 1 0 1205cd508cd6802414776cca6f0b5985
+
+% 3 1 0 12f1d7741135e3a81c4cec0ea8a51faa
+
+% 1 1 0 10743d8e0e5f8d621688c1d6c6fe68a6
+
+@ 0 6 0 1026efbe1799af6f102208eac6f349fd
++       블록을 실행하기 전에 `execute`는 프렐류드가 `Invocation`에 누적한 것을 확인합니다.
++       `require()`한 플래그가 하나라도 누락되었거나 `validate()`한 피연산자가 하나라도
++       잘못되었으면, 그 모두를 표준 오류에 출력하고(_The following required options
++       were not specified_, _The following options were given invalid values_) 블록을
++       실행하지 않고 `Exit.Fail(2)`를 반환합니다. 그래서 그 안에서는 `Requisite`가
++       무조건 값을 꺼냅니다.
+
+@ 0 5 0 0dbbc1b691542cfb0de7da82294b6535
++       블록은 어떤 `Termination`이든 반환합니다. `Exit`, `Status` 객체, 또는 그 유니언입니다.
++       그 결과 타입은 정밀하게 유지되므로 `Status.Admissible`이 블록이 반환할 수 있는 상태를
++       실체화할 수 있습니다. 이 상태들은 블록이 실행되지 않는 자동 완성 모드에서도 `Cli`에
++       기록되며, 도움말은 이렇게 해서 상태를 문서화합니다. 결과는 `Execution to
++       result`입니다.
+
+% 0 1 0 0a27666517ca665c16eaf8ef9f0ce042
+
+% 1 1 0 14debcb23c25efc61f8b945ab73ccfdf
+
+% 0 1 0 1d588c7f0a3ed3c0165861d38c75f5bc
+
+% 1 1 0 10bf7572937696951457f06a461c19bc
+
+@ 0 1 0 067ee33f9dc7a75b0dd6a67ab9b64578
++ entry .Execution   자동 완성 실행부 아래에서 애플리케이션 본문의 결과: 종료 상태와 허용 가능한 상태
+
+% 1 1 0 02eb95bab4180c7d1af88c8eb566ef1b
+
+@ 0 8 0 16ec862db52edc5712103d2a2f8df905
++       `execute`만이 이를 만듭니다. `#exitStatus`는 프로세스가 종료할 때의 상태이고
++       `#statuses`는 블록이 반환할 수 있었던 `Status` 값입니다. `#Result`는 타입을 블록이
++       반환하는 종료들의 유니언으로 세분화하므로, `Execution to Nothing`은 결코 정상적으로
++       반환하지 않는 블록입니다.
++   entry .of   종료 상태와 상태들로 `Execution to result`를 만듦
++   entry #exitStatus   종료 상태
++   entry #statuses   블록이 반환할 수 있는 상태
++   entry #Result   블록이 반환하는 종료들의 유니언
+
+@ 0 6 0 114baaffdf23d8be1ad6b9e2c1edac10
++ entry .explain   현재 하위 명령 섹션에 도움말 단락을 붙임
++     `explain(t"…")`는 스코프에 있는 `Cli`에 설명을 기록하며, 이는 zsh 자동 완성 목록의
++     머리말로 표시됩니다. 함수는 이전 설명을 컨텍스트 값 `prior`로 받으므로, 대체하지 않고
++     확장할 수 있습니다. 깊은 하위 명령의 프렐류드에 쓰면 그 하위 명령을 정의하는 곳에서
++     문서화하게 됩니다. `Completion` 밖에서는 아무 일도 하지 않습니다.
+
+@ 0 1 0 077e17d7bf5889541eb49656b245c6c7
++ entry .helpTree   모든 하위 명령 접두사에서 프렐류드를 다시 실행하여 애플리케이션의 `Help` 트리를 만듦
+
+% 1 1 0 0fc2281b6b30ea2a1316e90fc5d39ee2
+
+@ 0 9 0 05efaada6d17425a0b7e26270ddff0fa
++       `helpTree(command, environment, workingDirectory, stdio, login)(block)`은
++       애플리케이션의 본문을 빈 마지막 단어의 끝에 커서를 둔 zsh `Completion`으로 실행합니다.
++       먼저 빈 접두사에서, 그다음 제안된 각 하위 명령에서 실행하며, 숨겨지지도, 미완성이지도,
++       피연산자 값이지도 않은 모든 후보 안으로 내려갑니다. 각 실행은 `Probe`(관찰된 제안,
++       플래그, 전역 플래그, 필수 플래그, 피연산자 이름, 상태, 변수)를 내며, 트리는 이들로
++       조립됩니다. 이미 조상에 속한 플래그는 더 깊은 노드에서 빠지고, 제안은 핵심으로 중복이
++       제거되며, 자식은 이름순으로 정렬됩니다. 환경은 기록하는 뷰로 감싸지므로, 프렐류드가
++       읽는 모든 변수가 노드의 `variables`에 나열됩니다.
+
+% 2 1 0 0787904431a523ee0b3b84ab552a7312
+
+% 3 1 0 0f0dd72f74f66eb1013f0092536a690c
+
+% 4 1 0 1e4956a462f84f4e03ba9436f347c3d1
+
+% 1 1 0 0717f8feb2e224d014aeb6a8b4bb5736
+
+% 1 1 0 0e1a21cfce9773051206fe47663aac6c
+
+% 0 1 0 115c7874856d2f0d1888cbff4ac2b3b3
+
+% 2 1 0 1acbcb75fbc96d7d0bdbe1c65a4e8dc6
+
+% 0 1 0 00fd4e887726c32f1de07e982b022594
+
+% 0 1 0 14bb7e5d4f35a80e118b91b7d5dea994
+
+% 1 1 0 1e059e226e2f2a1907c30e7eed745491
+
+% 2 1 0 16ed413cc30d9c381aba9408948ab2f0
+
+% 0 1 0 0d62f3217bfe4ff71b7dfbda54467b3d
+
+% 0 1 0 07310c69e5abba8103b3401453d54b16
+
+% 2 1 0 1823517e9de073ba1694aa5417072416
+
+% 3 1 0 0437d8cf3eccd9140aa0851e972cb261
+
+% 0 1 0 0fb3270bf215687a0a6d696acb8ab8a5
+
+% 0 1 0 030d895b2b5fe7a01124d6dbe430eae1
+
+% 0 1 0 11078cecd8466d260502224831b37ef2
+
+% 0 1 0 0ce50520310e098600a74f2e3762bc80
+
+% 1 1 0 045534273d7da45710c647dc7b3e4c4e
+
+@ 0 2 0 10f561c6d39a46461f1e20c7ad66f401
++       `Interpreter`가 필요합니다. `execute`는 자동 완성 모드에서 아무 일도 하지 않으므로
++       블록은 무해하게 실행됩니다. 하지만 자체 효과가 있는 프렐류드는 프로브마다 한 번씩 그
++       효과를 실행합니다.
+
+% 1 1 0 00743e0d4ce203ac07b5af7000e54c67
+
+% 0 1 0 1dd8e4fb2190c5970b4e82b43f57db41
+
+% 1 1 0 0ea949d7a6f65c331cceab4725f388c9
+
+@ 0 1 0 09534c82aa71ca261c02266255741e97
++ entry .Probe   한 인자 접두사에서 애플리케이션의 프렐류드를 한 번 실행하여 드러나는 인터페이스 정보
+
+% 1 1 0 010673b2681668b8044d0b17336f1225
+
+@ 0 11 0 1f52fbd2ec62e762174465b4f036bc51
++       `helpTree`가 자신이 구동하는 각 `Completion`에서 가져가는 레코드입니다. 커서 위치의
++       `#suggestions`(내려갈 하위 명령), 조회된 `#flags`, 그 가운데 `#globals`와
++       `#required`인 것, 그 `#operands`의 자리표시자, 기록된 `#statuses`, 읽은 환경
++       `#variables`를 담습니다.
++   entry #suggestions   마지막 빈 단어에 대해 제안된 후보
++   entry #flags   조회된 모든 플래그
++   entry #globals   하위 명령이 제안되기 전에 조회된 플래그
++   entry #required   요구된 플래그
++   entry #operands   각 플래그의 피연산자 자리표시자
++   entry #statuses   도달한 `execute` 블록이 기록한 상태
++   entry #variables   읽은 환경 변수
+
+@ 0 1 0 0d07a6c1d1ff42791a80cabb6fbc9600
++ entry .Pathname   파일 시스템 경로로 완성되는 위치 인자, 그리고 이를 해석하는 추출자
+
+% 1 1 0 0de3d63e7eb1c7d316e849b6bda43b95
+
+@ 0 8 0 01fb6c4253bafe4c07242971ea50df0e
++       `case Pathname(path) :: _ =>`는 어떤 인자와도 매칭되며, 그 텍스트가 시작할 수 있는
++       경로를 제안으로 내놓고, 작업 디렉터리를 기준으로 해석한 인자를 `Path on Local`로
++       바인딩합니다. 자동 완성은 디렉터리를 하나씩 내려가고(디렉터리 후보는 `incomplete`이므로
++       셸이 단어를 열어 둡니다), 탭을 두 번째로 누르거나 입력한 이름이 `.`로 시작하기
++       전까지는 점 파일을 숨기며, 앞의 `~`를 셸처럼 확장하고(따옴표로 감싼 인자와 모든 부분
++       단어는 물결표가 그대로인 채 프로그램에 도달합니다), 결과를 다시 그 아래로 축약합니다.
++       모든 후보는 피연산자 값이므로 도움말 트리는 결코 작업 디렉터리를 열거하지 않습니다.
+
+% 2 1 0 0bf7a33c8d9af47b1c184d0865f75cd4
+
+% 3 1 0 12831b0e9592ea5a0ee3b619915d2137
+
+% 4 1 0 10928e259771e63c0cf3f5fc002d32ac
+
+% 5 1 0 0188306f53aeb9b8058c514801176f13
+
+% 2 1 0 0ff480de43b9a6c916d4e56772cebcaa
+
+% 0 1 0 184dc9fdda8611e70e927e40dc8f07e0
+
+% 0 1 0 029dbc7819dec47d12f33bcfcafd7208
+
+% 0 1 0 046d030074e2bc0d1324484424b32ec8
+
+% 1 1 0 0e8d661af2a383f40f39da07dc6c878e
+
+@ 0 2 0 11694489f8fad497025a6120450aa0bb
++       `WorkingDirectory`, `Cli`, 그리고 (홈 디렉터리를 위해) `System`이 필요합니다.
++       플래그의 피연산자에 대해서는 `pathnameDiscoverable`이 같은 일을 합니다.
+
+% 1 1 0 1e6f428f2bd8fe1219af04e381ef47a5
+
+% 1 1 0 0504cffc992eb438167ad30be508b58d
+
+@ 0 8 0 121e82368793415116dc3f2e365a1973
++   entry .complete   부분적으로 입력된 피연산자에 대한 경로 후보
++       `Pathname.complete(operand, tab)`은 추출자와 `pathnameDiscoverable`이 공유하는
++       자동 완성입니다. `~`를 확장하고, 작업 디렉터리를 기준으로 해석하며, 입력하는 대로
++       디렉터리 안으로 내려가고, 탭을 반복해서 누르면 숨김 항목을 보여 줍니다. 피연산자를
++       해석할 수 없으면 비어 있습니다.
++   entry .unapply   인자에 대한 경로 자동 완성을 제안하고 이를 Scala `Option`으로 해석함
++       같은 인자를 대상으로 평가된 다른 추출자(보통 `Subcommand`)가 이미 제안한 것에 자신의
++       후보를 더합니다.
+
+@ 0 6 0 115c19dd0227f4700d4d0de04657417e
++ entry .pathnameDiscoverable   `Flag[Path on Local]`의 피연산자를 파일 시스템 경로로 완성함
++     `Path on Local`에 대한 `Discoverable`로, `--file <TAB>`이 위치 인자 `Pathname`과
++     똑같이 경로를 완성하게 합니다. 주체는 serpentine에 속하고 `Discoverable`의
++     컴패니언은 galilei를 볼 수 없으므로, 이 given은 구조적으로 고정할 곳이 없습니다.
++     그래서 최상위에 있으며 이름으로 임포트해야 합니다. `WorkingDirectory`와 `System`이
++     필요합니다.
+
+% 2 1 0 06850d395642e82b14a92fbc379ce0e3
+
+% 3 1 0 13fac17b4a9b6b3307f4e902e2f4730f
+
+% 0 1 0 0c8684ed4c99575a0fd4c0c102eb1f62
+
+% 1 1 0 16303b114a05791b0e2464ccc2032c3d
+
+% 2 1 0 031f83c4acf779e10cea466066a7ccb5
+
+% 0 1 0 1daff35678ce6b8600453c8e520497ad
+
+% 0 1 0 1c5a66d65e35ef3f0dd3456bfd789fd5
+
+% 1 1 0 1ddbb1d308f0b31f0c1a4c35464120b9
+
+@ 0 1 0 1a36a1737df5e0a30a0ba716c5037100
++ entry .Manual   `Help` 트리가 발견하는 것 외에 매뉴얼 페이지에 필요한 정적 메타데이터
+
+% 1 1 0 0d6db34662ac95f21d5aa1ddcb27bb07
+
+@ 0 6 0 1cfd54c2d78438e917760b6191c2970c
++       `given Manual`로 한 번 선언하거나 `roff`에 넘깁니다. 모든 필드가 선택적이므로, 이것이
++       없는 애플리케이션도 간소하나마 완전한 페이지를 렌더링합니다. 명령별, 플래그별 설명은
++       여기에 두지 않습니다. 그것들은 트리가 이미 담고 있는 `Subcommand`, `Flag`,
++       `CommandGroup` 선언에 남습니다. `Manual`은 발견으로는 제공할 수 없는 것을 더합니다.
++       환경 변수의 의미, 호출 예시, 저자, 파일, 버그, 그리고 페이지의 섹션, 버전, 날짜입니다.
+
+% 2 1 0 10c23e5590e9149e0effbac18f1b5b74
+
+% 3 1 0 0a1f1b1b364f690400cd53cc520a7a10
+
+% 0 1 0 12f4d44d0749d2230c222b8076ac421f
+
+% 0 1 0 1737e8d30e18726815bcac71e3e5bf36
+
+% 0 1 0 0e33da60317f0e251749ee278518b855
+
+% 0 1 0 17512b159824cc651bcccfc2e607dfe1
+
+% 0 1 0 0964e8ee08f43840188468131099c80e
+
+% 1 1 0 0e29862e65d96a740e27eaa2bc0898cb
+
+@ 0 3 0 050fa9f460d876f50ce0c1c438b3dc03
++       `exitStatuses`에 선언된 상태와 `execute` 블록에서 발견된 상태는 코드가 같을 수
++       있으며, 이때는 직접 쓴 설명이 이깁니다. 여기서 설명한 변수와 발견된 변수는 이름으로
++       병합됩니다.
+
+% 1 1 0 118beb37f9f587b816a7391ce4184e86
+
+% 1 1 0 12a63b777b01de8106ea0ba6d2a7aaf9
+
+@ 0 1 0 0bbcb3b81cef88b812cff9748ffdfde1
++   entry .Section   페이지가 속한 매뉴얼 섹션: 사용자 명령, 시스템 호출, …
+
+% 1 1 0 0015fb2fe82def68058204d9914d28e4
+
+@ 0 32 0 114bf3712bb6b8760695d84d6cf1b92a
++         표준 섹션 여덟 개, `UserCommands`부터 `SystemAdministration`까지의 열거형이며,
++         각각 자신의 `#number`(1부터 8)와 `#title`을 압니다.
++     entry #number   섹션의 번호, `UserCommands`의 1부터
++     entry #title   섹션의 제목, 예를 들어 `User Commands`
++   entry .Reference   `SEE ALSO` 항목: 페이지 이름과 그 섹션, 기본값은 1
++     entry #name   참조하는 페이지
++     entry #section   그 섹션 번호
++   entry .ExitStatus   직접 쓴 종료 상태: 코드와 그 설명
++     entry #code   종료 코드
++     entry #description   그 의미
++   entry .EnvironmentVariable   `ENVIRONMENT` 섹션을 위한, 설명이 붙은 환경 변수
++     entry #name   변수의 이름
++     entry #description   변수가 제어하는 것
++   entry .ManFile   `FILES` 섹션을 위한, 프로그램이 사용하는 파일
++     entry #path   파일의 경로, 기울임꼴로 표시됨
++     entry #description   파일에 담긴 것
++   entry .Example   호출 예시, 선택적 캡션과 함께
++     entry #caption   예시를 소개하는 문장, 있는 경우
++     entry #command   표시되는 명령줄
++   entry #synopsisName   이름 뒤의 한 줄 요약, 기본값은 트리의 설명
++   entry #section   매뉴얼 섹션, 기본값은 `UserCommands`
++   entry #version   프로그램의 버전, 페이지 바닥글에 `command version`으로 표시됨
++   entry #date   페이지의 날짜, ISO-8601로 표시됨
++   entry #prose   `DESCRIPTION` 섹션의 트리 설명 뒤에 오는 단락
++   entry #authors   `AUTHORS`에 하나씩 들어가는 단락
++   entry #examples   `EXAMPLES` 섹션
++   entry #exitStatuses   직접 쓴 상태, 발견된 상태와 코드로 병합됨
++   entry #environment   설명이 붙은 변수, 발견된 변수와 이름으로 병합됨
++   entry #files   `FILES` 섹션
++   entry #seeAlso   `SEE ALSO` 참조
++   entry #bugs   `BUGS` 섹션
++   entry #homepage   URL, 참조 뒤에 `Homepage: …`로 표시됨
+
+@ 0 1 0 1560310a1964a6f608e26e85e15d1314
++ entry .roff   `Manual`의 메타데이터를 써서 `Help` 트리를 매뉴얼 페이지로 렌더링함
+
+% 1 1 0 0584c522201f7b4e093742667a1b94c6
+
+@ 0 8 0 102d98dc7c4430401d6cad010dd67ff1
++       `Help`에 대한 확장 메서드입니다. `help.roff`(또는 `help.roff(using manual)`, 기본값은
++       빈 `Manual`)는 virility `Roff` 페이지이며, 그 `serialize`가 troff 텍스트입니다. 구조
++       (NAME, SYNOPSIS, DESCRIPTION, OPTIONS(하위 명령이 있는 도구라면 GLOBAL OPTIONS와
++       OPTIONS), `CommandGroup`마다 하위 섹션을 둔 COMMANDS, EXAMPLES, EXIT
++       STATUS, ENVIRONMENT, FILES, AUTHORS, BUGS, SEE ALSO)는 트리와 매뉴얼에서 오며, 각
++       섹션은 내용이 있을 때만 나타나므로 `--help`와 `man`이 서로 어긋날 수 없습니다. 상태와
++       변수는 트리의 모든 명령에서 모읍니다. 설명의 스타일은 제거됩니다.
+
+% 2 1 0 021efb2d79faca4c01fd4325cd7268c6
+
+% 3 1 0 1169075c715f955110231fe7bcaf8259
+
+% 0 1 0 0dc905959e1902f609cecf20e2a8a257
+
+% 0 1 0 01b11df638a160d60bdb5d7b6ad63c9a
+
+% 1 1 0 1c21087a967e26d81bd591bed396174d
+
+@ 0 1 0 06fce3899f8a36c91c6e846ab0603c72
++       `Manpages.install`은 페이지를 XDG man 계층에 씁니다.
+
+% 1 1 0 11d4d08a527395c0048d89d2dc405342
+
+% 0 1 0 10af4878b5b38820116f528ce4afa76c
+
+@ 0 1 0 0412197b2b2e603a14694cac52ae4e30
++ entry .Manpages   렌더링된 매뉴얼 페이지를 XDG man 계층에 설치함
+
+% 1 1 0 0c295c228508f0921838da52e6edac64
+
+@ 0 6 0 1e0e81a63fec1519114fa584d6f7e6dc
++       `Manpages.install(page)`는 `Roff` 페이지를
++       `$XDG_DATA_HOME/man/man<section>/<title>.<section>`에 쓰며, 디렉터리를 만듭니다. 그
++       디렉터리는 최신 man-db의 기본 manpath에 들어 있으므로 `MANPATH`를 바꿀 필요가
++       없습니다. 환경과 시스템은 *호출*의 것입니다(스코프에 있는 `Cli`가 `Environment`를,
++       `systems.javaBaseSystem`이 `System`을 제공합니다). 데몬 아래에서 JVM 자신의 환경은
++       그것을 시작한 어느 클라이언트 런처의 환경이기 때문입니다.
+
+% 2 1 0 120ac73283f5a132042c809334dc9a3a
+
+% 3 1 0 0f4054be2c22b4a60bf503db4112d94a
+
+% 4 1 0 18c141a9142fa27c19f05cb4ba0b5b4d
+
+% 5 1 0 1e1136473abe1b3c05b6f4f15dd826ad
+
+% 1 1 0 1265e9d5bd0ed31c02fbea89eae8a75b
+
+% 1 1 0 1ce514bfe7d2cd5a14c57bb3099771c5
+
+% 1 1 0 041863eca0f6d4e71b29eb621b1a83f0
+
+% 1 1 0 0a6d2e424164a829128c83a5c7a18d7c
+
+% 0 1 0 0116a331765d22681fde66f1f935428d
+
+% 0 1 0 003bd173824c4137035914da32fab2e0
+
+% 0 1 0 19eec22edef6e49c16ca52af02cbd2a1
+
+% 1 1 0 15abd03ead4ec7f10958f62d67050fbe
+
+% 1 1 0 11fea5ab2881fa7317a777185ff690ba
+
+% 1 1 0 1be063df3d262d3416b16cbb8048ca80
+
+@ 0 5 0 07a77c4a69f6ad591490d14663ffe526
++   entry .install   페이지를 쓰거나 이미 있다고 보고함, `force`이면 덮어씀
++       `Effectful`, `Environment`, `System`, `Diagnostics`, `Io.Event is
++       Loggable`이 필요합니다. 쓰기에 실패하면 `Reason.Io`와 함께 `Install.Error`를
++       발생시키고, XDG 디렉터리를 해석할 수 없으면 `NoWritableLocation`을 보고합니다.
++   entry .InstallResult   `Installed(path)`, `AlreadyInstalled(path)` 또는 `NoWritableLocation`
+
+% 1 1 0 0c56987188478193046e14d1bde80b7e
+
+@ 0 3 0 0d18e3e9b8e3fa241141bd37ad541b79
++         각각을 문장으로 렌더링하는 `Communicable`을 갖춘 열거형입니다.
++     entry .communicable   결과를 문장으로 렌더링함
++     entry #pathname   페이지의 경로, `Installed`와 `AlreadyInstalled`인 경우, 그 밖에는 `Unset`
+
+@ 0 1 0 036bcc38ddceeaac15bf719b218b2f73
++ entry .Enclave   테스트 리그: 애플리케이션을 데몬 기반 실행 파일로 패키징하고 샌드박스에서 실행함
+
+% 1 1 0 1336e6e8e3b7217e07e0b1ab5f2cc86c
+
+@ 0 11 0 146beb15b914fb871c02ae98b259936f
++       `Enclave`는 명령줄 애플리케이션을 위한 superlunary `Rig`입니다. `Enclave(name)
++       .dispatch { '{ … } }`는 인용된 애플리케이션 본문을 스코프에 있는 클래스로더를 대상으로
++       컴파일하고, JAR로 스테이징한 뒤, `xek` 빌더(`$XEK`에서 찾고, 없으면 작업 디렉터리
++       아래의 `dist/xek`)로 그 JAR를 `name`이라는 이름의 런처 실행 파일로 패키징하여
++       `Enclave.Launcher`를 내놓습니다. 그러면 `Launcher#sandbox`가 임시 홈 아래에서 도구의
++       데몬을 시작하고 블록에 `Tool`을 건네며, 그 블록 안에서 `shell.pane()`은 도구의 자동
++       완성 스크립트를 불러온 실제 셸을 엽니다. 따라서 테스트는 탭을 누르고 무엇이
++       나타나는지 읽을 수 있습니다. 인용된 본문은 ethereal 데몬 본문이므로 애플리케이션을
++       `cli:`로 감싸며, 이로써 만들어지는 도구는 상주 프로세스 하나에서 각 호출과 자동 완성
++       요청에 응답합니다. 블록에서 어떻게 빠져나가든 데몬은 종료되고 임시 홈은 삭제됩니다.
+
+% 2 1 0 04d1343d79687ec70d1d70ab75b45f20
+
+% 3 1 0 1cc1e27c3ca220f2075d486742fc29de
+
+% 4 1 0 08d38cac116f22c70ab77abd599c1e1e
+
+% 5 1 0 11d455b551f5fda31c88f1340c815c1a
+
+% 6 1 0 0473c370f476e085113e4c7de6887ee3
+
+% 7 1 0 0fde5b15959499fe03619cccd1cee53b
+
+% 8 1 0 0c4f56ea395be3b3160725b376d6e265
+
+% 9 1 0 06c658ab12db53821e2b177f26267184
+
+% 10 1 0 0f536459c4b2687e072ca731bd4748a2
+
+% 11 1 0 15e5ff57bd0ab8141b5017a0029b6135
+
+% 0 1 0 19c7afc726390f2d0595684f413a44d5
+
+% 2 1 0 12bd936e577353e3076854156cf8588f
+
+% 0 1 0 1dfe7bdbf2cbdaea1da06ac1ccaab8bd
+
+% 0 1 0 1e88a1614314a79213cdeac14967404b
+
+% 0 1 0 14ee6900f64162471ba1c71df9774fd0
+
+% 1 1 0 0ffb8464667d3f3801fc240a51088828
+
+% 0 1 0 0d4f8ed41d2e6dc80d5699379e8f9d2e
+
+% 0 1 0 0f21308931c1ae670c2aecf2706babc4
+
+% 0 1 0 19e0be82757337f80fc34855942e500b
+
+% 0 1 0 08502e3022ba8c2f1c4b37446e73ab08
+
+% 0 1 0 1f3e54515549af6f01735d98aebad9f9
+
+% 0 1 0 050c47311edb16b90e7d262b8e343207
+
+% 0 1 0 15f9908ba9d6814e1fc2f8134113ee83
+
+% 0 1 0 0d7d3e7417caeeb602896f416668d870
+
+% 0 1 0 073cc3ae0c4bda3918a311d8c9950129
+
+% 1 1 0 0ec2768a557ad9f714c6422a9c25d338
+
+@ 0 5 0 0db01df0f85b4d381396b2003f40d84b
++       선택적 `buildId`, `releaseKey`, `recoveryKey`, `appId`는 실행 파일의 레코드에 새겨져
++       런처가 서명된 업그레이드를 받아들이게 합니다. 릴리스 키와 애플리케이션 ID가 없으면
++       런처는 모든 업그레이드를 거부합니다. `Enclave.keygen`은 키 쌍을 만들고,
++       `Launcher#sign`은 그 키로 빌드에 서명합니다(Java 24 이상). 생성할 때 `Classloader`와
++       `Environment`가 필요하며, `Enclave`의 타입은 `Enclave^{parasite.threads}`입니다.
+
+@ 0 2 0 16f0cfddb34711f51c48f05d323a0179
++       이것은 테스트 의존성인 `exoskeleton.rig`입니다. 호스트에 `xek` 빌더, 테스트 대상
++       셸, 그리고 선택적으로 tmux가 있어야 합니다.
+
+% 1 1 0 02cb0053c29774f10f84749c436522af
+
+% 1 1 0 0c8312b831366e751ebaf5922972350e
+
+@ 0 1 0 168f8ef8aedeffb80a9210cbef1f679c
++   entry .Error   오류 `↯/s.109.2`: 샌드박스에서 실행된 도구의 데몬이 프로세스 ID를 보고하지 않음
+
+% 1 1 0 000cc11183ba8f151920f9b886916bef
+
+@ 0 6 0 19eeb5db8407ed9b0ca75efa38ff1954
++         `tool '{admin}' pid`가 아무것도 출력하지 않을 때 `Launcher#sandbox`가 발생시킵니다.
++         원인은 거의 언제나 프로토콜 불일치입니다. 도구와 함께 패키징된 런처와 그 런처가
++         시작하는 데몬의 런처 스키마 시그니처가 서로 달라, 데몬이 첫 문서를 거부하고 연결을
++         닫습니다. 실제로는 오래된 `xek` 빌더가 원인입니다.
++     entry #tool   응답하지 않은 도구의 경로
++   entry .Tool   빌드되어 실행 중인 도구: 그 경로, 데몬의 pid, 그리고 도구가 실행되는 임시 홈
+
+% 1 1 0 18d96f280c2c95ca18149ec3bbf3b871
+
+@ 0 10 0 093f772f35beecc5115a19ac1aa86eb6
++         스위트의 모든 창이 하나의 도구를 구동하므로 공유 케이퍼빌리티입니다. 그 수명은
++         `sandbox` 블록입니다.
++     entry #path   실행 파일의 경로
++     entry #pid   데몬의 프로세스 id
++     entry #home   데몬과 창들의 셸이 실행되는 임시 홈
++     entry #command   프롬프트에서 입력하는 도구의 이름
++     entry #completions   `{admin} await`가 듣고 있는 동안 블록을 실행하고, 도구가 기록한 내용을 반환함
++         `Monitor`와 `Environment`가 필요합니다. 블록 동안 만들어진 `Cli.log` 메시지를
++         이어 붙여 반환하거나 `failed`를 반환합니다.
++   entry .Launcher   서명하거나 샌드박스에서 실행할, 패키징된 실행 파일
+
+% 1 1 0 0f441c90b2b339ca1c9f7c13e8a3ff5e
+
+@ 0 28 0 1ed6816db9e72b4e16cb18fee1b62916
++         `Enclave#dispatch`가 내놓는 것입니다.
++     entry #path   실행 파일의 경로
++     entry #sign   키 시드로 실행 파일에 서명하고, 서명된 사본을 `out`에 씀
++         `xek sign`을 실행합니다. `foreign = true`는 실행 파일의 레코드에 없는 키를
++         허용하며, 그러면 런처가 그 키를 거부합니다. `Exec.Error`를 발생시킵니다.
++     entry #sandbox   도구의 데몬을 임시 홈 아래에서 시작하고, `Tool`로 블록을 실행한 다음 데몬을 종료함
++         `Environment`와 `Enclave.Error`, `Exec.Error`, `Number.Error`, `Path.Error`에 대한
++         전술이 필요합니다. 임시 홈이 `HOME`과 XDG 디렉터리(`Enclave.scratch`)를 대신하므로
++         실제 사용자의 설정은 전혀 읽거나 쓰지 않습니다. 도구는 설치되지 않으며, 각 창이
++         필요한 자동 완성 스크립트를 임시 홈에 직접 씁니다. 버려진 데몬은 세션의 나머지 동안
++         JVM 하나를 붙잡고 있으므로, 데몬 종료와 홈 삭제는 `finally`에서 이루어집니다.
++   entry .scratch   사용자의 설정을 임시 홈으로 향하게 하는 변수들
++       `HOME`, `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `BASH_COMPLETION_USER_DIR`이며, 모두
++       주어진 홈 아래에 있습니다.
++   entry .environment   기반 환경 위에 임시 변수를 얹은 환경, 또는 `XEK`가 빌더를 가리키는 JVM의 환경
++       `Enclave.environment(base, home)`은 `base` 위에 `scratch(home)`를 덮어씁니다.
++       `Enclave.environment(builder)`는 `XEK`가 설정된 JVM의 환경으로, 빌더의 위치는
++       알지만 환경이 새니타이즈되고 작업 디렉터리가 `/`인 데몬 안에서 실행되는 스위트를
++       위한 것입니다.
++   entry .keygen   `xek keygen`으로 ML-DSA-44 키 쌍을 `<prefix>.seed`와 `<prefix>.pub`로 생성함
++       서명에 쓸 시드 경로와, `Enclave`를 빌드할 때 `releaseKey`로 쓸 공개 키 경로를
++       반환합니다. `Exec.Error`와 `Path.Error`를 발생시키며, Java 24 이상이 필요합니다.
++   entry #name   실행 파일의 이름
++   entry #buildId   레코드에 넣을 빌드 식별자(있는 경우)
++   entry #releaseKey   서명된 업그레이드가 지녀야 하는 공개 키(있는 경우)
++   entry #recoveryKey   복구 키(있는 경우)
++   entry #appId   레코드에 넣을 애플리케이션 id(있는 경우)
+
+% 0 1 0 1dce398f464a15df08df99114842da9f
+
+% 0 1 0 116a7522c9d690800c5852bab7179e49
+
+% 0 1 0 072759ec210f64790648285ab7474195
+
+% 0 1 0 03abea79260745d101b6a1333f110184
+
+@ 0 3 0 1210cdf0df7abecf0780cf3357156dce
++   entry #stage   JAR를 `out/name` 아래에 스테이징하고 `xek build`로 패키징함
++       이름 지정, 링크, 비동기 또는 실행 실패에 대해 `Reason.Staging`과 함께 `Rig.Error`를
++       발생시킵니다. 패키징 실패는 xek의 종료 상태와 함께 패닉을 일으킵니다.
+
+@ 0 1 0 0d7f875cb540a4d61b77df66b331a260
++ entry .Pane   테스트를 위해 셸을 실행하는 터미널 창: 키를 입력하고 화면을 읽음
+
+% 1 1 0 15681eea756a357b1b4d57ccf30b58c9
+
+@ 0 8 0 03c14c4b6ff29ab10542e92d13f37f78
++       `Pane`은 케이퍼빌리티이며(한 번에 하나의 테스트만 구동하므로 배타적), 그 수명은
++       창을 만드는 블록입니다. `shell.pane()`은 yossarian이 렌더링하는 의사 터미널에서
++       셸을 실행하고, `shell.tmux()`는 tmux 세션에서 셸을 실행합니다. tmux는 yossarian의
++       렌더링과 비교할 독립적인 에뮬레이터입니다. 컴패니언에는 테스트 어휘가 있습니다.
++       `Pane.enter`는 키를 입력하고, `Pane.attend`는 키를 입력한 뒤 화면이 안정되기를
++       기다리며, `Pane.screenshot`은 화면을 읽고, `Pane.completions`와 `Pane.progress`는
++       테스트 대상 도구를 위해 셸에 한 줄을 완성해 달라고 요청합니다.
+
+% 2 1 0 098ab70241cfce751623cb8d94ede762
+
+% 3 1 0 0eb202934262f3c9172e0f728e147457
+
+% 4 1 0 05ce7b71253067ee0105d518a06b3938
+
+% 5 1 0 12c47e0841e26b561f4d24c10e1bc8c0
+
+% 6 1 0 100b4c2aef01a78f1cc1f3fe70cfd2fc
+
+% 7 1 0 1b94c897329f9a3d0a0e8854136b1453
+
+% 8 1 0 045a6a10ec41de87025ea7bf2a2aaabb
+
+% 9 1 0 17fd0a124c937129028e730b5cd5fc59
+
+% 10 1 0 150ee44df4e48f340b1f07b8a72e4c9d
+
+% 11 1 0 0a5db5467188dd320ca4c50c2a5c1be2
+
+% 0 1 0 01cf9e5b2515caff1d727e6dca9f7d04
+
+% 0 1 0 197b6b4607eaa90d1f1df3049cccef1d
+
+% 1 1 0 0e875eadd78f2cff10aef6af484ac722
+
+% 1 1 0 1a331274a049f3c30a40d1b06ca1ccb9
+
+% 1 1 0 083aadb6ef974a8e131ff7cb6f2eb823
+
+% 0 1 0 0961be78eee868f907992174d7e94790
+
+% 0 1 0 13c167f2c233391713e997f16783dd5f
+
+@ 0 27 0 1128bfb84a4e01b20d9f755ee6081f01
++   entry .keys   테스트가 입력할 수 있는 키 이름(tmux가 부르는 이름)과 각 키가 보내는 바이트
++       `Left`, `Right`, `Up`, `Down`, `BSpace`, `Enter`, `Tab`, `Escape`, `C-m`, `C-l`,
++       `C-c`이며, 그 밖의 텍스트는 글자 그대로 입력됩니다.
++   entry .enter   스코프 안의 창에 키 입력을 보냄: `.keys`의 키 이름, 문자, 또는 리터럴 텍스트
++   entry .resize   스코프 안의 창 크기를 바꿈
++   entry .screenshot   스코프 안의 창의 화면
++   entry .waitFor   제한 시간(기본 20초) 안에 화면의 어떤 줄이 술어를 만족하는지 여부
++       10밀리초마다 폴링합니다. `Monitor`가 필요합니다.
++   entry .attend   키 입력을 보낸 뒤, 화면이 바뀌고 이어서 안정되기를 기다림
++       한 줄을 완성하는 셸은 데몬을 통해 도구에 물어보고 들은 내용을 여러 단계에 걸쳐
++       그릴 수 있으므로, 화면은 20밀리초 간격으로 세 번 연속 같아 보인 뒤에 읽습니다.
++       5초 안에 전혀 바뀌지 않으면 키 입력이 아무것도 바꾸지 않은 것으로 간주합니다.
++   entry .settle   화면이 세 번 연속 같아 보이거나 5초가 지날 때까지 기다림
++   entry .completions   도구의 이름과 한 줄을 입력하고 탭을 누른 뒤, 셸이 나열한 내용을 반환함
++       bash 창과 테스트의 도구로 `Pane.completions(t"distribution ")`을 호출하면 bash가
++       출력한 후보, 예를 들어 `gentoo   red hat  ubuntu`를 반환합니다. zsh와 fish는 화면에
++       보이는 대로 설명을 포함합니다. PowerShell의 메뉴는 화면에서 읽을 수 없으므로
++       PowerShell에서는 대신 리그의 `_completions` 함수를 호출합니다. 프롬프트 줄은
++       제외됩니다.
++   entry .progress   도구의 이름과 한 줄을 입력하고 탭을 누른 뒤, 셸이 남긴 명령줄을 반환함
++       커서의 위치는 기본적으로 `^`로 표시되므로, `distribution ubuntu --^`는 탭이
++       플래그들의 공통 접두사 `--`를 삽입하고 커서를 그 뒤에 두었음을 보여 줍니다.
++   entry .boundary   어떤 바이트들 중 UTF-8 문자 경계에서 끝나는 가장 긴 접두사의 길이
++       `Display#render`가 출력 청크 사이에 나뉜 문자를 나머지가 도착할 때까지 붙잡아
++       두는 데 씁니다.
++   entry .Display   출력이 도착하는 대로 yossarian이 렌더링한, 의사 터미널이 보여 주는 내용
+
+% 1 1 0 13cab28bbbee8d51036906f3e729688a
+
+@ 0 13 0 064c41ed4dbf631f0a2d66e5362e98c3
++         지속적이고 스레드 안전한 디스플레이입니다. 셸의 출력을 읽고 셸의 질의(커서 위치,
++         속성)에 대한 yossarian의 응답을 쓰는 작업들이 이것을 보유합니다. yossarian이
++         렌더링할 수 없는 시퀀스는 잃어버리지 않고 보관했다가 다음 `#screenshot`이
++         보고합니다.
++     entry #width   열 수
++     entry #height   행 수
++     entry #send   터미널에 바이트를 씀(한 번에 하나의 작성자만)
++     entry #resize   디스플레이를 새 크기로 재설정함
++     entry #screenshot   뒤쪽 공백을 잘라 낸 화면과 커서. 렌더링되지 않은 시퀀스에 대해 `Pane.Error`를 발생시킴
++     entry #render   터미널 출력의 청크 하나를 렌더링하되, 불완전한 끝 문자는 붙잡아 둠
++     entry #answer   `#finish`까지 셸의 질의에 대한 yossarian의 응답을 셸에 다시 씀
++     entry #finish   응답을 멈춤
++   entry .Emulated   의사 터미널 위의 창으로, `Display`가 렌더링한 내용을 보여 줌
+
+% 1 1 0 002ebefe8e826dc203805d04e1d5ee57
+
+@ 0 9 0 0e61ecea219ca37814d82a7d9c3a2f66
++         `shell.pane()`이 블록에 넘겨주는 것입니다. 키는 의사 터미널의 작업으로 가고,
++         화면은 디스플레이에서 옵니다.
++     entry #shell   창에서 실행 중인 셸
++     entry #width   열 수
++     entry #height   행 수
++     entry #screenshot   디스플레이의 화면
++     entry #press   키 이름 또는 리터럴 텍스트를 입력함
++     entry #resize   디스플레이와 의사 터미널의 크기를 바꿈
++   entry .Error   오류 `↯/s.109.1`: 터미널을 구동할 수 없음
+
+% 1 1 0 15212bdc78496b73165acabb8c42be05
+
+@ 0 1 0 19ef714ab40241b11fbf76718c81f6ed
++         _can't drive the terminal: `reason`_. 사유는 다음과 같습니다.
+
+% 0 1 0 1682596b9e5a64c91ea7da6dc8713ea7
+
+@ 0 4 0 0f05ca2e342788f71a13a5a1ab147c4e
++         column  케이스
++         column  코드
++         column  메시지
++         column  비고
+
+% 0 1 0 09a1c90a94e42b9308c73487e823aa6c
+
+% 0 1 0 0118487ccec64908199082591221d498
+
+% 0 1 0 198cbfd7adc5c5010a584bffd8103a68
+
+@ 0 3 0 0aa80854c3ac3c001854f42f24dc03fc
++         row  `Unrendered(problem)`  4  _the terminal could not render its output: `problem`_  yossarian이 시퀀스를 렌더링하지 못함
++         row  `NotReady(shell)`  5  _the shell `shell` did not become ready_  셸이 제때 프롬프트를 표시하고 리그의 표식을 에코하지 않음
++         row  `Unconfigured(problem)`  6  _the shell could not be configured: `problem`_  설정 파일을 임시 홈에 쓸 수 없음
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 1 0 0d87843d46d7a465102ae034b3700d37
++     entry .Reason   터미널을 구동할 수 없었던 이유
+
+% 1 1 0 01ba80257be859f91053c67d70dde6a1
+
+@ 0 10 0 1ba7f03474c8936c159f3c6e32c264c8
++           `number`(1부터 6까지)와 `Communicable` given을 가진 열거형입니다.
++       entry #number   하위 코드
++     entry .communicable   사유를 메시지로 렌더링함
++     entry #reason   사유
++   entry #shell   창에서 실행 중인 셸
++   entry #width   열 수
++   entry #height   행 수
++   entry #press   `Pane.keys`의 키 이름 또는 리터럴 텍스트를 입력함
++   entry #screenshot   현재 화면
++   entry #resize   창의 크기를 바꾸고, 셸에 `SIGWINCH`를 전달함
+
+@ 0 1 0 06ab8ce2c41165d60d0bb2ac0eca2bbe
++ entry .Screenshot   창의 화면: 줄, 크기, 커서
+
+% 1 1 0 06f3125562152fdd040855dad5169447
+
+@ 0 9 0 1ead8eb14f4b953713bd76befdb3ff0f
++       `#screen`은 뒤쪽 공백을 잘라 낸 행마다 하나씩의 `Text`이고, `#size`는 `(columns,
++       rows)`, `#cursor`는 서수로 나타낸 `(column, row)`입니다. `apply()`는 행들을 줄
++       바꿈으로 이어 붙입니다.
++   entry #screen   행들
++   entry #size   열 수와 행 수
++   entry #cursor   커서의 열과 행
++   entry #apply   행들을 줄 바꿈으로 이어 붙인 하나의 텍스트로서의 화면
++   entry #currentLine   커서가 있는 행을 잘라 내고, 커서 아래의 문자를 표시한 것
++       `Pane.progress`가 읽는 것은 `screenshot.currentLine(_ => t"^")`입니다.
+
+@ 0 1 0 0ff4c9d20b2acf850623b7ef5c2c6a16
++ entry .Tmux   독립적인 터미널 에뮬레이터인 tmux 세션 안의 창
+
+% 1 1 0 16efc1cfcf5d3c7e0f3682efdc15e45e
+
+@ 0 4 0 1a4703847168e9ab09fb73dfc5f0e8a6
++       `shell.tmux()`가 블록에 넘겨주는 것입니다. 키는 tmux 고유의 키 이름을 해석하는
++       `tmux send-keys`로 보내고, 화면은 `tmux capture-pane`으로 읽습니다. 각각이
++       하위 프로세스이므로 이 백엔드는 느리며, yossarian의 렌더링을 다른 에뮬레이터의
++       렌더링과 대조하기 위해 존재합니다. `Findable`이기도 합니다.
+
+% 1 1 0 011374015ef7a4d60e13bb04237368b8
+
+@ 0 9 0 0262af157e285866156b2815ab52c2ec
++   entry #id   세션의 이름인 UUID
++   entry #workingDirectory   tmux를 실행하는 디렉터리
++   entry #environment   tmux 명령이 실행될 때의 환경
++   entry #width   열 수
++   entry #height   행 수
++   entry #shell   세션에서 실행 중인 셸
++   entry #press   `tmux send-keys`로 키를 보냄
++   entry #resize   `tmux resize-window`로 창 크기를 바꾸고 `SIGWINCH`를 전달함
++   entry #screenshot   창을 캡처하고 `tmux display-message`로 커서를 읽음
+
+@ 0 1 0 019573276ca51b1316e4a23ca8908fa5
++ entry .pane   테스트 대상 도구가 설정된 의사 터미널에서 셸을 실행하고, 창을 블록에 넘겨줌
+
+% 1 1 0 1379d9e632ed2fe21364e1aa9bdbce40
+
+@ 0 8 0 172f3729e52a30740c358a0b89ca40de
++       `Shell`에 대한 확장입니다. `Shell.Zsh.pane(width = 80, height = 24)(action)`은
++       `rig.launch`가 설정하는 대로 셸을 시작합니다. 즉 도구의 임시 홈 아래에서, 도구의
++       디렉터리를 `PATH`의 맨 앞에 두고, 프롬프트를 `> `로 하며, 사용자의 설정 대신
++       도구의 자동 완성 스크립트를 불러옵니다. 셸은 yossarian이 출력을 `Pane.Display`로
++       렌더링하는 의사 터미널에서 실행되며, 프롬프트를 기다리고 화면을 지운 다음
++       `Pane.Emulated`로 블록을 실행합니다. `WorkingDirectory`, `Environment`,
++       `Enclave.Tool`, `Monitor`, `Tactic[Pane.Error]`, 그리고 guillotine의
++       `Exec.Event is Loggable`이 필요합니다.
+
+% 2 1 0 0ab1b2e5704de3db04c51537817100ab
+
+% 3 1 0 034994d07cb493c4119635ffdbe2e791
+
+% 4 1 0 0a8a20e791a903aa07e6fca8a15c471c
+
+% 5 1 0 061de998156888dc10a5de44710c590d
+
+% 6 1 0 0be0d7bd7988294116961e417c0bf9db
+
+% 7 1 0 09f87852628b726c096124bd728543fc
+
+% 8 1 0 11f6f0c945a0e0e00da0ed11c5647dd5
+
+% 9 1 0 11bdc6e8324a694c0892d42af6d38138
+
+% 10 1 0 1d7724f2cfc82c4511eb906f8fca7e21
+
+% 11 1 0 0823390c56a653ca0c7f621dfbf73065
+
+% 0 1 0 095a4b90bdace4e10dee4aef597f8e76
+
+% 0 1 0 13cded583e94b36e1745e0becfefaa11
+
+% 1 1 0 0613ff99f8cf58b9093f161bf0851848
+
+% 1 1 0 1c5fa972d8a13ea502eb45868b881442
+
+% 1 1 0 12789381b93369321a441a6bde52f0bc
+
+% 0 1 0 15aa73963dce26b2008baeb1527a5c2d
+
+@ 0 1 0 08c35ff1d6ea884a04e1ce671ba40398
++ entry .tmux   `pane`과 똑같이 설정된 셸을 tmux 세션에서 실행하고, 창을 블록에 넘겨줌
+
+% 1 1 0 10cd74ba6821648b115f6bf5aea016a7
+
+@ 0 4 0 1a5830b1b6ec50c2004dee303626a833
++       `pane`과 같은 매개변수와 컨텍스트 요구 사항을 가진 `Shell`에 대한 확장입니다.
++       세션은 주어진 크기로 분리된 상태로 만들어지고, UUID로 이름이 붙으며, 블록이 끝나면
++       종료됩니다. 호스트에 tmux가 있어야 하며, 바이너리가 없으면 `ExecFailed`와 함께
++       `Pane.Error`로 드러납니다.
+
+% 1 1 0 1f4f80d092b4d57317e86528e690651a
+
+% 0 1 0 082f304ee560261a02947a03b2372702
+
+@ 0 1 0 0d75a784e2176d0417f78f0418deff99
++ entry .rig   리그가 테스트를 위해 셸을 시작하고 준비하는 방식
+
+% 1 1 0 039996e27172bf8508bb52910fd6b951
+
+@ 0 21 0 110778faafbf46e61ff8d755b1b8ada7
++       `pane`과 `tmux`가 공유하는 부분입니다. `#launch`는 도구의 임시 홈 아래에서 리그
++       자체의 설정으로 셸을 시작하는 명령을 만들고, `#ready`는 셸을 기다리며,
++       `#powershell`은 PowerShell 프로필입니다. 다른 방식으로 셸을 구동하는 스위트를
++       위해 공개되어 있습니다.
++   entry .launch   테스트 대상 도구에 맞게 설정된, 테스트용 셸을 시작하는 명령
++       리그 자체의 설정을 임시 홈에 씁니다. bash rcfile, 자동 완성 함수를 `fpath`에 둔 zsh 시작
++       파일, fish `config.fish`, 또는 PowerShell 프로필이며, 각각 프롬프트를 `> `로 하고
++       `Completions.script`가 쓰는 대로 도구의 자동 완성 스크립트를 불러옵니다. 도구를 맨
++       앞에 두도록 `PATH`를 설정하고, `POWERSHELL_UPDATECHECK`를 끄며, `terminal`이 참일
++       때 `TERM`을 `xterm-256color`로 설정합니다(tmux는 자체적으로 설정합니다). 파일을
++       쓸 수 없으면 `Unconfigured`와 함께 `Pane.Error`를 발생시킵니다.
++   entry .directory   경로 텍스트의 디렉터리 부분
++   entry .ready   셸이 시작되어 설정을 불러올 때까지 기다린 뒤 화면을 지움
++       `>` 프롬프트를 기다린 다음, (PowerShell이 아니면) 셸에 짧은 무작위 표식을 에코하게
++       하고 그것을 기다려 설정의 모든 줄이 실행되었음을 확인한 뒤 `C-l`을 누릅니다.
++       20초가 지나면 `NotReady`와 함께 `Pane.Error`를 발생시킵니다.
++   entry .powershell   리그가 쓰는 PowerShell 프로필: `> ` 프롬프트, 도구를 통한 탭 자동 완성, `_completions`
++       `_completions "line"`은 한 줄의 각 자동 완성 후보를 `name@@description` 형태로 출력합니다.
++       PowerShell의 메뉴는 화면에 쓰이지 않으므로, `Pane.completions`는 이 방법으로
++       PowerShell의 후보를 읽습니다.

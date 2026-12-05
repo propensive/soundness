@@ -1,0 +1,120 @@
+jiku 2 language
+
+@ 0 6 0 11faae0c94ef238506b02ca179a0ef7f
++     같은 구문으로 동적 데이터 형식도 갱신합니다. 각 형식은 자신의 값 타입에 대한 렌즈와
++     옵티컬을 제공합니다. JSON, XML, YAML, CBOR, Protobuf는 타입의 컴패니언에 두어 임포트 없이
++     찾아지고, TEL, CSV, DSV는 `optics` 패키지(`telLens`, `dsvCellLens`, `dsvRowOptical`)에
++     두어 거기서 이름으로 임포트합니다. 맨 인코딩 가능한 값은 `Coercible`을 통해 `=`의 오른쪽에
++     옵니다. JSON과 XML은 컴패니언에 인스턴스가 있고, 다른 형식들은 `conversions`
++     패키지(`encodableToTel`, …)가 있습니다.
+
+@ 0 6 0 1571866fc720f0371ef8708a31f57fdb
++     잘못된 경로는 결코 선택되지 않는 세 given을 통해 자신만의 말로 보고됩니다.
++     `Optic.absent`는 case 클래스에 어떤 필드가 없는지, 또는 문서에 필요한 동적 접근을 어떤
++     임포트가 허용하는지를 말합니다. `Coercible.mismatch`는 어떤 타입이 필요한 곳에 어떤 타입이
++     대입되었는지를 말합니다. `Optical.absent`는 무엇으로 무엇 안에 들어갈 수 없는지를 말합니다.
++     각각에 `@scala.annotation.internal.diagnostic`이 붙어 있으므로, 이 메시지들을 보려면
++     [Frontier](frontier.tel)의 메시지와 마찬가지로 컴파일러 옵션 `-Zdiagnostic-givens`가
++     필요합니다.
+
+% 0 1 0 10aa01f5d732dc4908a5dab3eb85441b
+
+@ 0 5 0 1cbacce208414d0b0baf0a2b329d5bb9
++     접두사를 공유하는 갱신들은 `lens` 매크로가 융합하므로, 공유된 구조는 한 번만 다시
++     만들어집니다. 매크로가 분석할 수 없는 경로(피연산자가 싱글턴이 아닌 `Filter` 순회)는
++     갱신을 하나씩 차례로 적용하는 방식으로 물러나며, 결과는 같습니다. 한 호출 안의 나중 갱신은
++     앞선 갱신의 결과를 봅니다. 한 필드에 대한 두 쓰기 중에서는 나중 것이 이기고, 필드 전체를
++     쓴 뒤에 그 필드 안에 쓰면 앞의 쓰기를 세분화합니다.
+
+@ 0 32 0 1142c249d0fde22813f91b5d6e0fc20c
++   entry .deref   이름으로 생성되는 case 클래스 필드에 대한 렌즈: `"name" is Lens from Type`
++       transparent inline given이므로, `summon["name" is Lens from Person]`은 `Target`이
++       필드의 정확한 타입인 렌즈입니다. 필드를 읽고, 다른 필드는 그대로 두고 컴패니언의
++       `apply`를 통해 씁니다. 모든 `Product` 타입에 적용됩니다. 타입에 해당 필드가 없는 이름은
++       컴파일 오류이며, 오류는 `absent`가 보고하는 _`Person` has no field `nmae`; its fields
++       are `name`, `age`_입니다. 이 given은 인용 표현식 안에서 전개될 수 없으므로, 그런 소환은
++       일반 메서드 안에 두십시오.
++   entry .identity   값 전체에 초점을 맞추는 옵틱: 모든 `lens` 경로의 시작
++   entry .apply   수정 함수로부터 만드는 옵틱: 대상 변환으로부터 원본을 다시 만드는 방법
++       `Optic[Self, Origin, Target]((origin, transform) => …)`는 `modify`가 그 함수를
++       호출하는 옵틱을 만듭니다. 결과는 함수가 캡처하는 것을 모두 캡처하므로, `Tactic`이
++       필요한 변환에 대한 옵틱은 그 요구를 사용되는 곳까지 가지고 갑니다. `Optical` given은 이렇게
++       옵틱을 만듭니다.
++   entry .prim   순회 `Prim`을 위한, 리스트의 첫 요소에 대한 옵틱
++       리스트의 첫 요소를 수정하고 나머지는 그대로 둡니다. 빈 리스트는 바뀌지 않습니다.
++   entry #Self     옵틱의 키가 되는 타입: 필드 이름의 리터럴 타입, 또는 순회의 타입
++   entry #Origin   옵틱이 수정하는 값의 타입
++   entry #Target   옵틱이 초점을 맞추는 부분이나 부분들의 타입
++   entry #modify   옵틱이 초점을 맞춘 대상이나 대상들을 변환하여 값을 다시 만듦
++       `optic.modify(origin)(transform)`은 초점이 맞춰진 각 대상에 변환을 적용하고 다시 만든
++       원본을 반환합니다. 존재하지 않는 대상(없는 키, 끝을 넘어선 서수)은 원본을 바꾸지
++       않습니다.
++   entry #selectDynamic   `optic.name`: 필드 `name`에 대한 렌즈를 거쳐 이어지는 옵틱
++   entry #updateDynamic   `optic.name = value`: 옵틱의 초점에서 필드 `name`을 설정하는 함수
++       값은 자신이 교체하는 값인 `prior`를 참조할 수 있으며, `Coercible` given에 의해 필드의
++       타입으로 강제 변환됩니다. `lens` 호출 안의 각 대입이 이 형태를 띱니다.
++   entry #update   `optic(traversal) = value`: 순회가 도달하는 모든 대상을 설정하는 함수
++       옵틱의 `Target`에 대한 그 순회의 `Optical`이 필요하며, 값은 순회의 대상 타입에
++       `Coercible`해야 합니다.
++   entry #applyDynamic   `optic.name(traversal)`: 필드를 거친 다음 그 필드의 순회를 거쳐 이어지는 옵틱
++   entry #apply   `optic(traversal)`: `Each`나 서수 같은 순회를 거쳐 이어지는 옵틱
++       옵틱의 `Target`에 대한 그 순회 타입의 `Optical`이 필요합니다.
+
+@ 0 4 0 1015a294913b5f5503e6b4314b97abce
++       `lens` 경로의 `_.players(Each)`는 `players`의 모든 요소에 초점을 맞추므로, 대입 하나로
++       모두를 갱신합니다: `play.lens(_.troupe.players(Each).age = 0)`. 컴패니언의 given은
++       `List`를 다루며, 형식들은 자신의 배열에 대한 자체 given을 제공합니다(`Json.eachOptical`,
++       `Xml.eachOptical`, `telEachOptical`, `dsvRowEachOptical`).
+
+@ 0 9 0 1f8d0f8728ea4ca207a9ae68395181ed
++       `Source is Coercible to Target`은 `lens` 경로 안의 대입에서 오른쪽을 그것이 교체하는
++       것의 타입으로 변환합니다. 대상 타입이나 그 하위 타입의 값은 강제 변환이 필요 없습니다
++       (`Coercible2`에 있는, 우선순위가 더 낮은 `identity`). 스코프에 대상으로의 `Conversion`이
++       있는 값은 변환됩니다(`conversion`). 후자를 통해 형식의 `conversions` 패키지
++       (`encodableToYaml`, `encodableToTel`, …)가 맨 `Text`나 case 클래스를 문서 안에 대입할 수
++       있게 하고, gossamer의 변환이 문자열 리터럴을 `Text` 필드에 대입할 수 있게 합니다.
++       `Coercible`이 없는 대입은 컴파일 오류이며, 오류는 `mismatch`가 보고하는 _a value of type
++       `Source` was assigned where a value of type `Target` is wanted_입니다.
+
+@ 0 1 0 0ee39be7a8e50f661f7933441aec5fa3
++ entry .Coercible3   잘못된 대입을 보고하는 진단용 `Coercible` given
+
+% 1 1 0 145ca0e9e87791d0073e6671178462c8
+
+@ 0 5 0 065df74ba736b786056373fc63c4a24b
++       `Coercible` 컴패니언에 `Coercible2` 아래로 믹스인됩니다.
++   entry #mismatch   결코 선택되지 않음: 어떤 타입이 필요한 곳에 어떤 타입이 대입되었는지 말하며 중단함
++       `@scala.annotation.internal.diagnostic`이 붙은 `transparent inline given`입니다. 모든
++       강제 변환의 후보이며, 그 매크로는 항상 중단합니다. 다른 후보가 찾아지지 않는 곳에서
++       컴파일러는 자신의 메시지 대신 이 메시지를 보고합니다.
+
+@ 0 1 0 0b727ac3838c31290fbf252247ef8005
++ entry .Optic2   경로에 렌즈가 없는 이유를 보고하는 진단용 `Optic` given
+
+% 1 1 0 16ac5c8243542cc806f87e2d3a0977bc
+
+@ 0 7 0 0716e0856085b2da00297a19c6de59bf
++       `Optic` 컴패니언에 믹스인됩니다.
++   entry #absent   결코 선택되지 않음: 필드에 대한 렌즈가 없는 이유를 말하며 중단함
++       `@scala.annotation.internal.diagnostic`이 붙은 `transparent inline given`으로, 탐색되는
++       모든 렌즈의 후보입니다. 그 매크로는 항상 중단합니다. case 클래스에 대해서는 빠진 필드와
++       클래스에 있는 필드들을, 다른 타입에 대해서는 그것에 대한 동적 접근을 허용할 임포트를,
++       또는 리터럴의 더 좁은 타입의 값에 렌즈가 있는 타입을 주라는 조언을 말합니다.
+
+@ 0 1 0 05459eb02808133d02bc01592737a62b
++ entry .Optical2   적용되지 않는 순회를 보고하는 진단용 `Optical` given
+
+% 1 1 0 0640dc1cd2f788ef1b57e8175f7094a5
+
+@ 0 2 0 13bf2a743748da781b4fdb6f4ec0b53d
++       `Optical` 컴패니언에 믹스인됩니다.
++   entry #absent   결코 선택되지 않음: 무엇으로 무엇 안에 들어갈 수 없는지 말하며 중단함
+
+@ 0 6 0 189df4373377c7941a69c004076ca673
++       직접 사용하기 위한 것이 아닙니다. 이 객체는 매크로들이 안정된 거처를 갖도록 하기 위해
++       존재합니다.
++   entry .lens   `Optic.deref` 뒤의 매크로: 이름으로 찾는 case 클래스 필드에 대한 렌즈
++   entry .absent   `Optic.absent` 뒤의 매크로: 필드에 대한 렌즈가 없는 이유
++   entry .mismatch   `Coercible.mismatch` 뒤의 매크로: 잘못된 대입의 두 타입
++   entry .untraversable   `Optical.absent` 뒤의 매크로: 무엇으로 무엇 안에 들어갈 수 없는지
++   entry .fuse   `lens` 뒤의 매크로: 공유하는 접두사별로 갱신을 묶고 각 접두사를 한 번만 다시 만듦

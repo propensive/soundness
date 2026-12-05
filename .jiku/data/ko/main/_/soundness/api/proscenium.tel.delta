@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 18 0 112afb339f0d0d21093e123a7194ba65
++   entry .toExpr   매크로에서 유한한 `Chain`을 `Expr`로 리프트함, 전체를 강제함
++       상수 트리는 지연될 수 없으므로 리프팅은 체인 전체를 강제합니다. 매크로가 이미 구체화한
++       유한한 체인에만 쓸모가 있습니다. 의도적으로 `FromExpr`는 없습니다.
++   entry .chainIsSpreadable   체인을 가변 인자에 펼쳐 넣을 수 있게 함: `f(chain*)`, 체인을 강제함
++   entry .size   체인 전체를 강제해 구한 길이: `unboundedSize`로 게이트된 `size`를 위한 기본 연산
++       컴패니언의 기본 연산은 위의 타입클래스 인스턴스를 위한 평범한 메서드입니다. `size`,
++       `last`, `lead`는 체인 전체를 강제하며 무한한 체인에서는 발산하므로, 그 확장들이
++       게이트되어 있습니다.
++   entry .nil   체인이 비어 있는지 여부, 첫 노드만 강제함: 기본 연산
++   entry .head   첫 요소, 부분적: `Populated`로 게이트된 `head`를 위한 기본 연산
++   entry .tail   첫 요소 뒤의 체인, 꼬리의 내용은 강제하지 않음: 기본 연산
++   entry .last   마지막 요소, 체인 전체를 강제함: 기본 연산
++   entry .lead   마지막 요소 앞의 모든 것, 체인 전체를 강제함: 기본 연산
++   entry .append   요소를 지연 방식으로 덧붙인 체인: 기본 연산
++   entry .prepend   요소를 지연 방식으로 앞에 덧붙인 체인: 기본 연산
++   entry .concat   지연 방식으로 이어 붙인 두 체인: 기본 연산
++   entry .map   각 요소에 함수를 지연 방식으로 적용한 체인: 기본 연산
++   entry .iterator   체인에 대한 표준 라이브러리 이터레이터: `Traversable`을 위한 기본 연산
+
+@ 0 2 0 1f7c0513e18d2382184276509a25d6b4
++ entry .boundary   다시 익스포트한 `scala.util.boundary`: `break`로 빠져나올 수 있는 레이블 붙은 블록
++ entry .break   다시 익스포트한 `scala.util.boundary.break`: 감싸는 `boundary`를 값과 함께 떠남

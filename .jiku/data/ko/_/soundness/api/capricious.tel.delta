@@ -1,0 +1,651 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 181e713bd164067a112027022659fc01
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 196e14d071a74be00e61c574f76af100
++ info   명시적으로 고른 원천과 명시적으로 고른 분포에서 뽑는, 모든 타입의 무작위 값
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 7 0 06be611800f40986172c58bf94c90260
++     _Capricious_는 `Randomizable` 타입클래스를 통해 숫자뿐 아니라 모든 타입의 무작위 값을
++     생성합니다. 이 타입클래스는 case 클래스, 열거형, 봉인된 계층에 대해 그 구조에서
++     파생되므로, 테스트 데이터의 트리 전체가 호출 한 번입니다. 무작위성의 *원천*과 숫자의
++     *모양*은 별개의 명시적 선택입니다. 원천은 `randomization` 패키지에서 이름으로 임포트하는
++     `Randomization`(시드가 있어 재현 가능한 것, 시드가 없는 것, 또는 암호학적으로 안전한
++     것)이고, `Double`의 모양은 스코프의 `Distribution`입니다.
+
+@ 0 3 0 007ce71f2cf107930a5d9b0ac116c732
++     `Random`은 케이퍼빌리티입니다. 생성기에서 값을 뽑으면 그 상태가 전진하므로, 무작위성을
++     소비하는 코드는 `Random`을 컨텍스트 값으로 받으며, `stochastic`은 이를 가진 스코프를
++     엽니다.
+
+% 2 1 0 07e3736a26dd26281269241bea15db71
+
+% 3 1 0 00142a1fd3a5ebec0deb1713c92fccfd
+
+% 4 1 0 0b3444134009a7260319821130a262b5
+
+% 0 1 0 0364961f182994221b55e5b6413f0a16
+
+% 0 1 0 1a6eca581030b9901f7e2764e06cef5b
+
+% 0 1 0 0f89d94dc37ab05d02c8a66d28202c08
+
+% 2 1 0 021e0c7b64ed4f150707e57ad8adcd3d
+
+% 0 1 0 16d04c9792fb6e5e0bd26a4b8a8fa617
+
+% 0 1 0 04fb970488ca014f145bafb5104ad55b
+
+% 1 1 0 17c526d4342129d81c63dc08e279b9a7
+
+@ 0 5 0 089e47680870520d025163c23c5e5e92
++     `import soundness.*`는 given을 임포트하지 않으므로, 네 선택 패키지가 이름으로 임포트하는
++     given을 담습니다. `randomization`(원천), `randomDistributions`(`Double`의 모양),
++     `randomSizes`(무작위 컬렉션의 크기), `randomTexts`(까다로운 문자열의 원천)입니다. 선택은
++     언제나 임포트에 적히므로 시뮬레이션과 토큰 생성기를 혼동할 수 없습니다.
+
+@ 0 1 0 077df09bc24708d50aa8247034b55636
++     라이브러리에는 소스 세트가 둘 있습니다.
+
+@ 0 5 0 005283de214cef4c017f82606d9dcc7a
++     - `capricious.core`: WASI의 엔트로피 원천을 뺀 모든 것. `java.util.Random`과
++       `java.security.SecureRandom` 위에서 JVM, Scala.js, Scala Native용으로 컴파일됩니다.
++     - `capricious.wasi`: WebAssembly 컴포넌트의 `wasi:random/random` 인터페이스에서 뽑는
++       `randomization.wasiRandomization`, 그리고 이에 필요한 `WasiRandom`과
++       `wasiApis.wasiRandomApi` 바인딩.
+
+@ 0 2 0 1cd65b0a612b10741dad45de501cc5f6
++     모든 것이 `soundness` 엄브렐라로 내보내지며, 각 선택 패키지는 엄브렐라 자신의 패키지와
++     병합됩니다.
+
+% 0 1 0 0fd500fbc764c72d1f070930de4ce8a5
+
+% 0 1 0 1af70b861161a0ea1cb4f32c46594218
+
+% 0 1 0 11bbafb0d5618f060c57fe8749214812
+
+% 0 1 0 0577bfbd90369549178bd0b6af7f458e
+
+% 0 1 0 1dac6565e898604919c9dd51e6c6e433
+
+% 0 1 0 1609897fe6bb87d205f8470f50d7561b
+
+@ 0 6 0 13c7b05fe3a3dc960f298b88dc434084
++ entry .stochastic   스코프의 `Randomization`에서 만든 새 `Random`으로 블록을 실행함
++     `stochastic(block)`은 `randomization` 패키지에서 이름으로 임포트해야 하는 주어진
++     `Randomization`으로 새 생성기를 초기화하고, 이를 컨텍스트 값 `Random`으로 삼아 `block`을
++     실행합니다. `seededRandomization` 아래에서 `Seed`가 스코프에 있으면 블록 전체가 시드의
++     함수이므로, 실패한 무작위 테스트를 같은 시드를 다시 제공하여 재현할 수 있습니다.
++     `Seed#stochastic`은 시드가 제공된 같은 것입니다.
+
+% 2 1 0 1081326bef80a6e611997fff440912b4
+
+% 3 1 0 06b15cbcbacccd540df6f0a8fcf80ebc
+
+% 4 1 0 140c750129963e3417dedf955ea75133
+
+% 0 1 0 1f7114c4ade944db09a9d6bd2bf8e78c
+
+% 0 1 0 09fbe5d4a894b58a1b2b84c16e813e6b
+
+% 1 1 0 12838e53483b676215a2ebb29c11cb68
+
+@ 0 4 0 1ccdda3cadc158dd07ad7fe196cac6a5
++     각 `stochastic` 블록은 새 생성기를 시작하므로, 같은 시드 아래의 두 블록은 같은 시퀀스를
++     뽑습니다. 한 블록 *안에서* 연속해서 뽑은 값들은 서로 다릅니다. 결정성은 뽑는 순서에 대한
++     것입니다. 한 블록에서 뽑는 동시 스트랜드들은 실행할 때마다 다르게 끼어들므로, 재현
++     가능해야 하는 동시 계산에는 스트랜드마다 블록과 시드가 필요합니다.
+
+@ 0 4 0 0f52186b85ca8b1400350909f44af2bc
++ entry .arbitrary   스코프의 `Random`에서 뽑는, `Randomizable`인 모든 타입의 무작위 값
++     `arbitrary[T]()`는 `T`에 대한 `Randomizable.apply`이며, `stochastic`이 제공하는 것 같은
++     컨텍스트의 `Random`에서 뽑습니다. `Double`에는 스코프의 `Distribution`이, 컬렉션에는
++     `Random.Size`가 필요합니다.
+
+% 2 1 0 1b95fbf1f9d623fa1bc6c419b36055e9
+
+% 3 1 0 0de0a4e204c74c7f092fd395813a0adf
+
+% 4 1 0 0f0a509c5bb6eb2116756a7ec91d7212
+
+% 0 1 0 140f0e79da797a0a12dd27c072bdb780
+
+% 0 1 0 159865ffdef41d7c1d322962d93179a4
+
+% 2 1 0 198fd3f9b1c6c0200e1554a4ddb04469
+
+% 0 1 0 0b180ece7c0bf8cb01f185954db7e678
+
+% 1 1 0 013f1940532534cd0cba15d3d03d605e
+
+@ 0 5 0 03ed340535a669bc08f1a9ed3f3af8e6
++ entry .random   공유 전역 생성기에서 뽑는, `Randomizable`인 모든 타입의 무작위 값
++     `random[T]()`는 `Random.global`에서 뽑으므로 스코프에 `Random`, `Randomization`, `Seed`가
++     필요 없습니다. 스크립트와 일회성 값을 위한 것입니다. 전역 생성기는 시드가 없고 공유되므로
++     여기서 뽑은 것은 아무것도 재현할 수 없습니다. 테스트할 수 있어야 하는 코드는 `Random`을
++     받아 `arbitrary`를 씁니다.
+
+% 2 1 0 1be0702c7fd4d76a0f2ad76d9a8b98aa
+
+% 3 1 0 0c7b04dda2b9cd8c02e6804511fdc34a
+
+% 0 1 0 0ced440b73c0eae6198b46ae54521c0f
+
+% 1 1 0 0c6117c79477eb99163f852ac2324e9f
+
+@ 0 4 0 178dc0fcceed0002073f2b514c783b90
++ entry .toss   공정한 동전 던지기: `true` 또는 `false`, 균등하게
++     `toss()`는 코드가 확률적이라는 표시로 스코프에 `Random`이 필요하지만, 그 `Random`이 아니라
++     JDK의 공유 생성기인 `scala.math.random`에서 뽑습니다. 따라서 던지기는 `Seed`로 재현할 수
++     없습니다. 재현 가능한 동전이 필요하면 `arbitrary[Boolean]()`을 쓰십시오.
+
+% 2 1 0 1a2c6a4a6fba6c6b0e559fb7993a78cc
+
+% 3 1 0 0f01c0576e063d810f3b7874725ad0ad
+
+% 4 1 0 0c4474d5781a44f407a6c97a6ca29579
+
+% 2 1 0 049195e463e1a2ac0c1f3562f144472c
+
+% 0 1 0 18a1a208d3d74fc30e85f184eaf33732
+
+% 1 1 0 13f5e17638d997460a56ab2cc49d045e
+
+@ 0 1 0 1d7f150ffe54a4d5077b1b728f5e6f02
++ entry .Random   뽑을 때마다 상태가 전진하는 케이퍼빌리티로서의 의사 난수 생성기
+
+% 1 1 0 0adc7e830fe963e90b6308a767ada66d
+
+@ 0 4 0 03a15fa7b816176d0e6934f08a654864
++       `Random`은 `scala.util.Random`을 감쌉니다. 케이퍼빌리티(`caps.Unscoped`)이므로 여기서
++       뽑는 코드는 이를 캡처 집합에 가지며, `Findable`이므로 컨텍스트 값으로 닿습니다.
++       `stochastic`이나 `Seed#stochastic`이 스코프의 `Randomization`으로 만들거나,
++       `Random.global`로 직접 닿습니다.
+
+% 2 1 0 179ac045a546dbff1bd8e217dc46f739
+
+% 3 1 0 119f0945d45113c319bd86011f25dbf1
+
+% 4 1 0 170330b07f53917a0950cebe7fa304be
+
+% 0 1 0 11705c07fc9bfd1d1af71a4c1fb59870
+
+% 0 1 0 0742d131887234b611fdbfc5aa732902
+
+% 0 1 0 120524797497016118563ce60b5e96c1
+
+% 1 1 0 0a71f56701713b900585618f1520aae3
+
+% 1 1 0 0fdea20a5ffdc3b00fc6e9dc5fb05f19
+
+% 0 1 0 1b111da11a3c7a9b02b0f3c8d22f70df
+
+% 0 1 0 1dda38a94ef24d9207cf47a218523414
+
+@ 0 10 0 0e1cc27987f81d930beb200889589444
++   entry .global   스코프 없이 쓰기 위한, 시드 없는 공유 생성기 하나 위의 `Random`
++       각 호출은 `randomization.unseededRandomization`이 지연하여 만든 같은 프로세스 전역
++       생성기를 감싸므로, 여기서 뽑은 값은 결코 재현할 수 없습니다. `random`이 이것을 씁니다.
++   entry .apply   스코프의 `Randomization`에서 만든 새 `Random`
++       `Random(seed)`는 컨텍스트의 `Randomization`으로 생성기를 초기화합니다. `seed` 인자는
++       거기에 전달되지 않습니다. 시드가 있는 생성기는 `seededRandomization` 자신이 요구하는
++       `Seed` given에서 시드를 가져오므로, 스코프에 시드를 주는 믿을 만한 방법은
++       `Seed#stochastic`입니다.
++   entry .Size   컨텍스트 값으로서의, 무작위 컬렉션이 가지는 요소의 수
+
+% 0 1 0 0eb601d2d8703d0a0cbc3f0c257d69cf
+
+@ 0 3 0 1e2185d9421b55e4050844dc706a2e27
++         메서드 하나짜리 트레이트입니다. `generate(random)`이 크기를 뽑습니다.
++         `Randomizable.list`, `Randomizable.set`, `Randomizable.frozenArray`에 필요하며,
++         `randomSizes` 패키지는 10, 100, 1000, 10000, 100000까지의 균등한 크기를 담고 이는
++         이름으로 임포트합니다.
+
+% 0 1 0 136a5f198bdaf3ac1a788e9525f64741
+
+% 0 1 0 0a9c20ea134f3fa702331949e4fc1ca4
+
+% 0 1 0 11af71d73b1dd0e81bbc64b527c681bc
+
+% 0 1 0 1f88d98bf2f82f3f1429b6a97804d852
+
+% 0 1 0 11fb94c46285c89818909245b414bb3f
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 7 0 053c6e29e99c0629122b7e63083c1d18
++     entry #generate   `Random`에서 크기를 뽑음
++   entry #long   균등하게 무작위인 `Long`을 뽑음
++   entry #gaussian   표준 정규 분포에서 `Double`을 뽑음: 평균 0, 편차 1
++   entry #unitInterval   `0.0` 이상 `1.0` 미만에서 균등하게 `Double`을 뽑음
++   entry #apply   `Randomizable`인 모든 타입의 값을 뽑음: `random[Point]()`
++   entry #shuffle   이 생성기에서 뽑아 요소를 무작위 순서로 놓은 `List`
++       시드 아래에서 재현 가능합니다. 같은 시드는 같은 목록을 같은 방식으로 섞습니다.
+
+% 2 1 0 05be232c05ff54cd13d335a65f264446
+
+% 3 1 0 0ecb7d3b3797a4e50423572de74a4ab8
+
+% 4 1 0 0db8045d71e4fc45021ac6c969316157
+
+% 6 1 0 1e9aaad3f1e4cc8901e7189970733448
+
+% 0 1 0 03a1a3f632314c25189f49fd448252e8
+
+% 1 1 0 14c41c97604cca701dee051bb78cf273
+
+@ 0 1 0 0c6b197a9a5c6ae412cd594a9191c5e8
++ entry .Randomizable   값을 무작위로 뽑을 수 있는 타입의 타입클래스, `T is Randomizable`로
+
+% 1 1 0 0567cf831b39bc2707e6a4d6445bc93b
+
+@ 0 7 0 0d5863df923609ba1ed797eb13125a1e
++       메서드 하나짜리 타입클래스입니다. `#randomize`가 `Random`을 받아 값을 뽑습니다.
++       컴패니언에는 `Long`, `Int`, `Short`, `Byte`, `Char`(각각 무작위 `Long`의 하위 비트),
++       `Boolean`(그 부호), `Seed`, `Double`(스코프의 `Distribution`이 모양을 정함), `List`,
++       `Set`, 동결된 배열(스코프의 `Random.Size`가 크기를 정함)에 대한 인스턴스와 파생이
++       있습니다. 무작위화할 수 있는 필드로 이루어진 case 클래스는 각 필드를 뽑고, 열거형이나
++       봉인된 계층은 변형 중 하나를 균등하게 골라 뽑습니다. 값에 더 신경을 써야 하는 타입은
++       흔히 기존 인스턴스를 `#map`하여 인스턴스를 정의합니다.
+
+% 2 1 0 1b589a2ef7e8fa7b02d7d2acf95fb0ce
+
+% 3 1 0 1bc404e77ac4cac710378ff95e90a921
+
+% 0 1 0 1a649c8aa7891ff31aff1bbab297d881
+
+% 0 1 0 008fa88923917f0e04d1dd57d51dba63
+
+% 0 1 0 0e6f3cadadc94d8a1bc7426097e8d7db
+
+% 0 1 0 04d1a468a540fa0a07780279e1958cd7
+
+% 1 1 0 1eafe33f3f7467891b0fb28f608e8334
+
+@ 0 4 0 0a189001f2cdbdd1154f02ba1065422b
++       파생된 인스턴스는 필드를 주어진 `Random`이 아니라, 인스턴스가 전개되는 곳에서 찾은
++       `Randomization`으로 초기화한 새 생성기에서 뽑습니다. `seededRandomization` 아래에서는 그
++       생성기가 시드에서 다시 시작하므로, 한 `stochastic` 블록 안에서 연속으로 파생된 값들이
++       똑같이 나올 수 있습니다.
+
+% 0 1 0 119c52d824b9c09a02b9ca11d2699d0b
+
+% 0 1 0 10d6a72daa8dec761bd8e73b76e2dcf2
+
+% 0 1 0 18ecb6a3244c347a11129b8522d04816
+
+@ 0 24 0 0986a5dbab2aa4961fa58e4ed8928988
++   entry #randomize   `Random`에서 값을 뽑음
++   entry #apply   컨텍스트의 `Random`에서 값을 뽑음: `summon[Int is Randomizable]()`
++   entry #map   뽑은 각 값을 변환하는, 다른 타입에 대한 인스턴스
++       `randomizable.map(lambda)`는 이 인스턴스를 통해 뽑고 람다를 적용합니다. 결과는 둘
++       다를 캡처합니다.
++   entry .long   균등하게 무작위인 `Long`을 뽑음
++   entry .byte   무작위 `Long`의 하위 8비트인 `Byte`를 뽑음
++   entry .short   무작위 `Long`의 하위 16비트인 `Short`를 뽑음
++   entry .int   무작위 `Long`의 하위 32비트인 `Int`를 뽑음
++   entry .char   무작위 `Long`의 하위 16비트인 `Char`를 뽑음
++       짝이 없는 서로게이트와 제어 문자를 포함한 모든 UTF-16 코드 단위입니다.
++   entry .seed   무작위 `Long`에서 64비트의 `Seed`를 뽑음
++   entry .boolean   `Boolean`을 뽑음: 무작위 `Long`이 음수이면 `true`
++   entry .list   크기가 스코프의 `Random.Size`에서 오는 `List`를 뽑음
++   entry .set   스코프의 `Random.Size`까지의 `Set`을 뽑음, 중복은 합쳐짐
++   entry .frozenArray   스코프의 `Random.Size`로 크기가 정해진 동결된 `Array[element]^{}`를 뽑음
++       `Random.Size`뿐 아니라 요소 타입에 대한 `ClassTag`도 필요합니다.
++   entry .double   스코프의 `Distribution`을 통해 `Double`을 뽑음
++       기본 분포는 없습니다. 코드가 어떤 종류의 `Double`을 뜻하는지 말하기 전까지는 `Double`을
++       뽑을 수 없으며, 이 덕분에 균등하게 뽑은 값을 정규 분포에서 뽑은 것처럼 다루는 일이
++       없습니다. `randomDistributions`에서 하나를 임포트하거나 `Gaussian`, `PolarGaussian`,
++       `UniformDistribution`, `Gamma`를 given으로 선언하십시오.
++   entry .conjunction   곱 타입의 파생 인스턴스: 각 필드를 차례로 뽑음
++   entry .disjunction   합 타입의 파생 인스턴스: 변형을 균등하게 고른 뒤 뽑음
+
+@ 0 1 0 1f0ec1c1b20375310f031fa829443d38
++ entry .Randomization   의사 난수 생성기의 원천: 시드 있음, 시드 없음, 또는 보안, 임포트로 고름
+
+% 1 1 0 0606a02f8a4efeb4129ce0006536cc48
+
+@ 0 3 0 16d45b33e516adb00ba679e5b3952df7
++       메서드 하나짜리 트레이트입니다. `#initialize`가 새 `scala.util.Random`을 만듭니다.
++       `stochastic`에는 스코프에 이것이 있어야 하며, `randomization` 패키지의 given들이 표준
++       선택지이고 각각 이름으로 임포트합니다. `Findable`이므로 컨텍스트 값으로 닿습니다.
+
+% 0 1 0 1ed377f17f5ab4730c0b4973c469c4fa
+
+% 1 1 0 115665c21feed4c4046f12794d4977b1
+
+@ 0 1 0 06d0e1d5812d205a0545e2e7bee612e1
++   entry #initialize   새 생성기를 만듦
+
+@ 0 1 0 03289c1a6fc466db0cd839eff66d40c8
++ entry .Seed   재현 가능한 생성기의 시드: 보통 `Long`에서 온 몇 바이트
+
+% 1 1 0 0d474059ede1fe7104e762308f97b9f8
+
+@ 0 3 0 02ae320ac479e51a0f649618b78eca00
++       시드의 바이트를 `Data`로 담는 case 클래스입니다. `Seed(42L)`은 `Long`의 8바이트로 시드를
++       만듭니다. 스코프의 `Seed`는 `randomization.seededRandomization`과
++       `randomization.secureSeededRandomization`이 생성기를 초기화하는 원천입니다.
+
+% 2 1 0 11969f7942adfaab0e8ae508b4d67b3d
+
+% 3 1 0 02f2fe53a26256bf12b8407f0b802fc1
+
+% 4 1 0 14a9fac61a4b730a0f7c483234e57d36
+
+% 0 1 0 00d64ec5e7d60ddf043ec264906c2d95
+
+% 1 1 0 00cc0d71cc2308e106cc7bbd7fca9f2c
+
+@ 0 2 0 19b8d33c190bc0250a840044a37c4e29
++       `Data`는 배열이므로 같은 `Long`에서 만든 두 시드는 `==`가 아닙니다. `#long`으로
++       비교하십시오.
+
+% 0 1 0 10f5e2a5639bc3e7150a1013409170d2
+
+@ 0 7 0 10ecc9010a3bf5531a4ed0889099cc80
++   entry .apply   `Long`의 8바이트로 이루어진 시드
++   entry #value   시드의 바이트
++   entry #entropy   비트 단위의 시드 크기: 바이트당 8
++   entry #long   시드의 처음 8바이트를 `Long`으로, 시드를 만든 `Long`을 되찾음
++   entry #stochastic   이 시드로 시드를 준 `Random`으로 블록을 실행함
++       이 시드를 컨텍스트의 `Seed`로 삼는 `stochastic`과 같습니다. 그래도
++       `randomization.seededRandomization` 같은 시드 있는 `Randomization`이 스코프에 있어야
++       합니다.
+
+@ 0 1 0 1033d09d5aa95eb51df0b21185b77982
++ entry .Distribution   무작위 `Double`을 뽑는 모양: 가우스, 균등, 감마, …
+
+% 1 1 0 094d4d2320b4ee5f1d4273083ffa40d6
+
+@ 0 4 0 0e3962994c25288f19559aa39817d94a
++       메서드 하나짜리 트레이트입니다. `#transform`이 `Random`에서 `Double`을 뽑습니다. 무작위
++       `Double`에는 스코프에 이것이 있어야 합니다(`Randomizable.double`). `Gaussian`,
++       `PolarGaussian`, `UniformDistribution`, `Gamma`가 내장된 모양이며, `randomDistributions`에
++       미리 만들어 둔 given 네 개가 있습니다.
+
+% 2 1 0 1ac0632ab63882a51b472c736f21bc13
+
+% 3 1 0 012583ec9c590b150b92e134a8a395de
+
+% 4 1 0 09775adb8380b5e306764017845c1d7d
+
+% 6 1 0 16f02b51cf19c2d411a9716495740a1a
+
+% 0 1 0 024b5ce951c5aace1f3f9d4d858b2d30
+
+% 0 1 0 07df08e98603e9cc10092fec475c6cce
+
+% 1 1 0 0e63dde73ba5964a1bfab094c187e0e1
+
+% 0 1 0 1d9e7bf3b863e2ef0c597bd5a12807a2
+
+@ 0 1 0 0e89372dcfe504d10c7c8d4c626fd326
++   entry #transform   이 분포의 모양으로 `Random`에서 `Double`을 뽑음
+
+@ 0 1 0 177c6954d4f8629803b0c54067b2ce12
++ entry .Gaussian   박스-뮬러 변환에 의한, 평균과 표준 편차를 가진 정규 분포
+
+% 1 1 0 0d4e77c11a64693912b95bd42b4c8d21
+
+@ 0 3 0 09cecf169a814583033779c0270f764b
++       `mean`(기본값 0)과 `std`(기본값 1)의 case 클래스로, 표본마다 단위 구간에서 균등한 값
++       두 개를 뽑습니다. `PolarGaussian`은 극좌표 방법에 의한 같은 분포입니다.
+
+% 2 1 0 082de5e039073c0c1c74c1fb6698231f
+
+% 3 1 0 171e4dc4601c778b02ffd7b332e2b44c
+
+% 4 1 0 0b13f521af334d6d1cac480ff0f36e16
+
+% 6 1 0 0b50c45f62cc83bb0b972d222fd687a9
+
+% 0 1 0 0870782e2bb72c361a015b5672c61e07
+
+% 1 1 0 0efb29e563faa9961d91f857e5c4bc43
+
+% 2 1 0 06437a55dabd92ed13914638e8464277
+
+@ 1 2 0 0b91d20aec8e9ac10fd505fe975886e8
++   entry #mean   분포의 평균
++   entry #std   분포의 표준 편차
+
+@ 0 1 0 021d7ec6423e88a905cd8b4768c99261
++ entry .PolarGaussian   극좌표 방법에 의한, 평균과 표준 편차를 가진 정규 분포
+
+% 1 1 0 14c9753ff8ac72dc02c39c434d12ecbe
+
+@ 0 5 0 13045096529d1e6c0ec314342ffe8af1
++       `mean`(기본값 0)과 `std`(기본값 1)의 case 클래스입니다. 마르사글리아 극좌표 방법은 대칭
++       단위 구간에서 값의 쌍을 뽑고 단위 원 밖의 것은 버리므로, `Gaussian`의 박스-뮬러 변환에
++       쓰이는 삼각 함수를 피합니다.
++   entry #mean   분포의 평균
++   entry #std   분포의 표준 편차
+
+@ 0 1 0 185cce843ee942800435db6f6af44e55
++ entry .UniformDistribution   시작과 끝 사이의 평평한 분포
+
+% 1 1 0 09a5ec218543ff3402f30f454194f5b9
+
+@ 0 5 0 08ee1db3498fb962165c2d55da724485
++       `start`와 `end`의 case 클래스로, 범위 안의 모든 값이 똑같이 나올 법합니다.
++       `randomDistributions.uniformUnitIntervalDistribution`은 0부터 1까지의 범위이고,
++       `uniformSymmetricUnitIntervalDistribution`은 −1부터 1까지의 범위입니다.
++   entry #start   범위의 아래쪽 끝
++   entry #end   범위의 위쪽 끝
+
+@ 0 1 0 00fb0a4c829bf29d0f9db64f18b1a2a1
++ entry .Gamma   마르사글리아-창 방법에 의한, 형상과 척도를 가진 감마 분포
+
+% 1 1 0 1e3544cd8c4969b5077e021f47153d78
+
+@ 0 3 0 13515fd6399a1425028d5e63cf8c9e0b
++       `#shape`(k)와 `#scale`(θ)의 case 클래스입니다. `Gamma.approximate(mean, std)`는 주어진
++       평균과 표준 편차를 가지는 형상과 척도를 찾으며, 이는 지속 시간이나 크기처럼 양수이고
++       오른쪽으로 치우친 양에 알맞습니다.
+
+% 2 1 0 0cdc7313d16b1b4903d21568c1c8de5e
+
+% 3 1 0 0840b5b25b161f1c015632a7554d48f1
+
+% 4 1 0 0ef6ce460094046f0f093a8f3500d4e9
+
+% 6 1 0 1f1bdfbe9b527fd00064a5db9d98d476
+
+% 0 1 0 1feef384701d77fc0c44195b56ed14f9
+
+% 1 1 0 01f9b540372c191e0388a046e8b20cab
+
+% 2 1 0 0e17cf6114133e6e1e646333b285f0f5
+
+@ 0 8 0 0b64a016539c15371cd6053215ca6190
++   entry .approximate   주어진 평균과 표준 편차를 가지는 감마 분포
++       형상은 평균² ÷ 분산이고, 척도는 분산 ÷ 평균입니다.
++   entry #shape   형상 매개변수, k
++   entry #scale   척도 매개변수, θ
++   entry #mean   분포의 평균, 형상 × 척도, `F64`로
++   entry #variance   분포의 분산, 형상 × 척도², `F64`로
++   entry #variationCoefficient   변동 계수, 1 ÷ √형상, `F64`로
++   entry #skewness   분포의 왜도, 2 ÷ √형상, `F64`로
+
+@ 0 1 0 1821bf3ea8c75e2f1a22ffac7b6771b3
++ entry .randomization   무작위성의 표준 원천들, 각각 이름으로 임포트하는 given
+
+% 1 1 0 0527078ead9ab4460550a40be01ad39c
+
+@ 0 3 0 0df985e460de8f700a2d6880d66c06c8
++       `stochastic`에는 스코프에 `Randomization`이 있어야 하며, 기본으로 있는 것은 없습니다.
++       재현 가능한 생성기와 예측할 수 없는 생성기 사이의 선택은 언제나 임포트에 적힙니다.
++       `import soundness.*`는 given을 임포트하지 않으므로 각각을 이름으로 임포트합니다.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+@ 0 1 0 1d7da3a95913fbde02d6edc212c063d5
++       alternative 시드 있음
+
+% 1 1 0 047508f6f21b4e841c1dd76b85d7c54d
+
+% 2 1 0 0fff74a4484dd27f1555be3998712390
+
+% 0 1 0 03222c961758f255198c042ff0819c7a
+
+% 0 1 0 15265b8fee62906f1c3e2a334c7252e5
+
+% 0 1 0 035e7b70e3a5fd77149cab2bb8c0dd49
+
+@ 0 1 0 1f00d206e9915b0f0ba9a829579f5aab
++       alternative 시드 없음
+
+% 1 1 0 1d8ea19b3a7cf05208a0dee82e8ed6ee
+
+% 2 1 0 1c687f3252c39e9903fd5a595f3fd503
+
+% 0 1 0 123a399c104913f11548a8b3771df93c
+
+% 0 1 0 021519b26bb517ba16ac3e586a819138
+
+@ 0 1 0 1ae2516e089b4ecc02a6226faa55fcd3
++       alternative 보안
+
+% 1 1 0 04f178c5f3af614d06aec53c88a33043
+
+% 2 1 0 063ac6a25efa6bd1177012d7389ae176
+
+% 0 1 0 0451b951c295fa8d07e71927f27dbb7d
+
+% 0 1 0 136e80c09d8c5fbd00d9ec76fa513e0f
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+@ 0 16 0 0ea3c4ba38288b69082756b904ab6685
++   entry .unseededRandomization   매번 새로운 `java.util.Random`: 빠르고, 실행할 때마다 달라짐
++   entry .secureUnseededRandomization   플랫폼이 시드를 주는 `SecureRandom`, 예측되어서는 안 되는 값용
++   entry .stronglySecureRandomization   `SecureRandom.getInstanceStrong`: 플랫폼의 가장 강력한 원천, 블록될 수 있음
++       수명이 긴 키에 알맞습니다. 강력한 원천은 시스템이 엔트로피를 모으는 동안 블록될 수
++       있으므로 대량 생성용이 아닙니다.
++   entry .seededRandomization   스코프의 `Seed`로 시드를 준 `java.util.Random`: 완전히 재현 가능함
++       `Seed` given이 필요합니다. 이것이 초기화하는 모든 생성기는 같은 시드에서 시작하므로, 이
++       아래의 두 `stochastic` 블록은 같은 시퀀스를 뽑습니다.
++   entry .secureSeededRandomization   스코프의 `Seed`로 시드를 준 `SecureRandom`
++       `Seed` given이 필요합니다. `SecureRandom`은 시드를 자기 엔트로피와 섞을 수 있으므로
++       대부분의 플랫폼에서 시퀀스를 재현할 수 없습니다. 보안 원천을 재현하는 데가 아니라
++       보충하는 데 쓰십시오.
++   entry .wasiRandomization   Wasm 컴포넌트의 WASI `wasi:random/random` 인터페이스에서 뽑음
++       `capricious.wasi`에 있습니다. 소환되는 곳에서 전개되는 인라인 given으로, `WasiRandom`을
++       통해 `get-random-u64`를 호출합니다. 스코프에 `wasiApis.wasiRandomApi`가 필요하며, Wasm
++       타깃용으로 컴파일된 코드에서만 동작합니다.
+
+@ 0 1 0 1f07f91f2e8664b50670a12262b9e6be
++ entry .randomDistributions   무작위 `Double`을 위해 미리 만들어 둔 분포들, 각각 이름으로 임포트하는 given
+
+% 1 1 0 1989a3280706db21185902ff31fb8eb9
+
+@ 0 3 0 0063d28b8504839407767d041a634862
++       무작위 `Double`에는 스코프에 `Distribution`이 있어야 합니다. 이것들은 흔한 경우를
++       다루며, 대신 어떤 `Gaussian`, `PolarGaussian`, `UniformDistribution`, `Gamma`든 given으로
++       선언할 수 있습니다. `import soundness.*`는 given을 임포트하지 않으므로 각각을 이름으로
++       임포트합니다.
+
+% 2 1 0 00a832f34031891d1a2e087f7b4a68e8
+
+% 3 1 0 1b54de4eef141b5e07c1a73f042ad398
+
+% 4 1 0 04d58c9de07c99f20b998ba6476535be
+
+% 0 1 0 09eb6b68918ef5cc19b059fed8a8aec5
+
+% 0 1 0 17c5a5d4b188a03f1b8cdf83aebf0242
+
+% 1 1 0 056a7498ceb8848c0d3dc2473b845ced
+
+@ 0 4 0 0b8d0a0a95745e6314ea884e90de5d9c
++   entry .gaussianDistribution   표준 정규 분포: 평균 0, 표준 편차 1
++   entry .uniformUnitIntervalDistribution   0과 1 사이의 균등 분포
++   entry .uniformSymmetricUnitIntervalDistribution   −1과 1 사이의 균등 분포
++   entry .binaryDistribution   무작위 64비트로 만든, 크기가 제각각인 `Double`
+
+@ 0 1 0 054e94f0734d19981a79c27e330b5180
++ entry .randomSizes   무작위 컬렉션을 위한 균등한 크기들, 각각 이름으로 임포트하는 given
+
+% 1 1 0 006aee18bac8ba350fe7a9cb61b3881a
+
+@ 0 3 0 0d0e926a3cb9efa415a99f0663527367
++       무작위 `List`, `Set`, 동결된 배열에는 스코프에 `Random.Size`가 있어야 합니다. 이것들은
++       각각 0부터 상한 미만까지에서 크기를 균등하게 뽑습니다. `import soundness.*`는 given을
++       임포트하지 않으므로 각각을 이름으로 임포트합니다.
+
+% 2 1 0 1c1121579411f4c8089a67d106046133
+
+% 3 1 0 0bca859cc743a0c01a92ba7792d63bc6
+
+% 4 1 0 0f456c361e8f2dba0b15219d0c49971e
+
+% 0 1 0 146246bc4ea6a0e916ec77b3b820c5be
+
+% 0 1 0 181764bd1db29e7715252d3c14826c0a
+
+% 1 1 0 164048cabb875d240e2916e7d280cded
+
+@ 0 5 0 111d5f09361148500dc691993c960943
++   entry .uniformSizeUpto10   0부터 9까지의 크기
++   entry .uniformSizeUpto100   0부터 99까지의 크기
++   entry .uniformSizeUpto1000   0부터 999까지의 크기
++   entry .uniformSizeUpto10000   0부터 9999까지의 크기
++   entry .uniformSizeUpto100000   0부터 99999까지의 크기
+
+@ 0 1 0 1b2b1a3687e4f5be09b5e41226c2d585
++ entry .randomTexts   테스트를 위한 무작위 `Text`, 각각 이름으로 임포트하는 given
+
+% 1 1 0 055827a1d729304f1d812cebf9e343bd
+
+@ 0 6 0 06becaf36d8bc9de0b6bbc7903f99abc
++       어떤 문자열 분포도 모든 테스트에 맞지 않으므로 기본 `Text is Randomizable`은 없습니다.
++       `import soundness.*`는 given을 임포트하지 않으므로 이것을 이름으로 임포트합니다.
++   entry .naughtyStringsText   Big List of Naughty Strings에서 뽑음: 파서를 자주 깨뜨리는 텍스트
++       뽑을 때마다 번들된 Big List of Naughty Strings의 한 줄(예약어, 유니코드 경계 사례, 주입
++       시도, 특이한 공백)을 고르며, 이 목록은 given을 처음 쓸 때 클래스패스 리소스
++       `/capricious/blns.txt`에서 읽습니다.
+
+% 2 1 0 19894699195e2ec515f69f7d70277e8e
+
+% 3 1 0 1cf7aa9a6e15c7a70212ef6973c2f825
+
+% 4 1 0 0b1fcfc99fe363f11542b39783048d84
+
+% 0 1 0 1c420bed603cee2a1f9e2892010cc98f
+
+% 0 1 0 1b532402e6116e241d9c6503f5cabd30
+
+% 1 1 0 1b598259e6d967170d4118efa640afa5
+
+@ 0 5 0 0a8fb902c8c50e361b4a93fa86daf1f3
++ entry .WasiRandom   WASI의 것 같은 외부 64비트 엔트로피 원천으로 구동되는 `java.util.Random`
++     `capricious.wasi`에 있습니다. `WasiRandom(entropy)`는 무작위 `Long`을 반환하는 함수를 각
++     값의 상위 비트를 취해 `java.util.Random`의 `next` 계약에 맞추므로, `scala.util.Random`을,
++     나아가 `Randomization`을 뒷받침할 수 있습니다. 물려받은 시드는 결코 쓰이지 않습니다.
++     `randomization.wasiRandomization`은 이것 위에 만들어집니다.
+
+@ 0 4 0 127784b0a74e33d9008b28077ebe59ba
++ entry .WasiRandomApi   capricious가 바인딩하는 WIT 인터페이스 `wasi:random/random`의 타입
++     `capricious.wasi`에 있습니다. `/capricious/random.wit`에 번들된 WIT 정의로 타입이 정해진
++     `Interface in Wit`이며, `randomization.wasiRandomization`이 이를 통해 호출합니다. given은
++     `wasiApis.wasiRandomApi`입니다.
+
+@ 0 1 0 0e5fd6d44c60655614723ec074eff613
++ entry .wasiApis   capricious가 WASI에서 필요로 하는 WIT 인터페이스 바인딩, 각각 이름으로 임포트하는 given
+
+% 1 1 0 0649621e299f0fbb0c9582c26d8d2bbe
+
+@ 0 4 0 1b3036917c9d6a89177000e99e2fdfa2
++       `capricious.wasi`에 있습니다. `randomization.wasiRandomization`은 소환되는 곳에서
++       전개되며, 그곳에서 이 바인딩이 보여야 합니다. `import soundness.*`는 given을 임포트하지
++       않으므로 이것을 이름으로 임포트합니다.
++   entry .wasiRandomApi   `/capricious/random.wit`에서 읽은 `wasi:random/random` 인터페이스

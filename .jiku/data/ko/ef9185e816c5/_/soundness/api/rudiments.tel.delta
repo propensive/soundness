@@ -1,0 +1,128 @@
+jiku 2 language
+
+@ 0 33 0 17f26642629aeb55160659fc6f449b6e
++     - **일상적인 조합자**: 모든 값에 대한 `pipe`, `tap`, `also`, `when`, `give`, `twin`,
++       `yet`, `upon`, 그리고 접기와 반복 연산이 람다에 건네는 컨텍스트 접근자 `state`, `next`,
++       `prior`, `ordinal`.
++     - **컬렉션 연산**: 타입클래스 `Traversable`, `Countable`, `Applicable`, `Segmentable`과
++       그 친족들 위에 한 번만 작성되어, `head`, `last`, `tail`, `keep`, `skip`, `snip`,
++       `before`, `after`, `sort`, `order`, `fuse`, `each`, `indexed`, `seek`, `where`, `total`,
++       `mean` 등이 `List`, `Sequence`, `Set`, `Map`, 동결된 `Array`, `Text`, 그리고 인스턴스가
++       있는 다른 모든 타입에서 같은 의미를 가집니다. 타입클래스 자체는 `murmuration`
++       (`Traversable`, `Reshapable`, `Mappable`, `Convertible`, …)과 `denominative`
++       (`Countable`, `Applicable`, `Definable`, …)에 있으며 여기서 다시 내보내지므로,
++       `import rudiments.*`가 하나의 표면을 제공합니다.
++     - **타입 속의 증명.** 일부 입력에서만 안전한 연산은 부분 함수로 만들지 않고, 증명을
++       요구하는 타입을 줍니다. `head`, `last`, `lead`, `tail`, `reduce`는 `& Populated`로
++       타입이 붙은 수신자(비어 있지 않은 리터럴, 또는 `occupied`의 결과)에서 항상 성공하고,
++       그 밖에서는 `Optional`입니다. `confine`, `pick`, `iterate`, 또는 `Surveyor`가 컬렉션에
++       대해 검사한 서수는 `Ordinal in xs.type`으로 타입이 붙으며, 그런 인덱스로 `xs(i)`를 하면
++       요소를 그대로 읽고, 다른 인덱스로는 `Optional`을 읽습니다. 길이가 리터럴인 동결된
++       배열은 `& Sized[n]`으로 타입이 붙고, `n`을 넘는 리터럴 서수는 컴파일되지 않습니다.
++       연결 리스트의 `size`나 위치 접근의 비용도 마찬가지로 조용한 순회가 아니라 하나의
++       증명, 즉 `dysasymptotics.linearSize`나 `linearAccess`의 임포트입니다.
++     - **빌더와 스캐너**: 파서와 코덱의 핫 루프를 위한 것입니다. `Array.scribe`와
++       `Array.collect`는 `Scribe`(모든 인덱스가 범위 안임이 증명된 쓰기 핸들)를 빌려주고,
++       `survey`는 `Surveyor`(런이 브랜드가 붙은 구간으로 돌아오는, 나아가는 커서)를
++       빌려주며, `lattice`는 2차원 평면의 주소를 지정하고, `pairs`/`triples`/`quads`는
++       컬렉션을 묶음으로 걷고, `Scroll`은 박싱되지 않고 늘어날 수 있는 배열입니다.
++     - **동시성 기본 요소**: JDK의 원자 타입 위에 놓인 `Atomic` 셀로, `cell()`로 읽고
++       `cell() = v`로 쓰며, `ere`와 `since`로 전이시킵니다. 이 둘은 `_ + 1` 같은 람다
++       리터럴을 JDK 인트린식으로 컴파일합니다. 그리고 `Mutex`, 스레드에 묶인 `Scoped` 값,
++       백그라운드 작업을 위한 멈출 수 있는 반복인 `Loop`가 있습니다.
++     - **작은 값**: `Exit`과 `Termination`(명령이 반환하는 것), `Memory`(`kib`/`mib`/`gib`
++       리터럴이 있는 바이트 수), `Digit`, 그리고 컴파일 타임 도우미 `typeName`,
++       `reflectClass`, `probe`, `!!`.
+
+@ 0 11 0 0882f0d01b38ba4e1865d4ab8163d7df
++     이 패키지는 두 라이브러리가 선언하며, 이 분할은 네임스페이스가 아니라 빌드 그래프에 관한
++     것입니다. `rudiments.core`는 조합자, 컬렉션 연산, `Atomic`, `Mutex`, `Scoped`, `Loop`,
++     `Exit`, `Memory`, 정렬 연산을 담고, `murmuration`, `denominative`, `vacuous`,
++     `symbolism`, `anticipation`에 의존합니다. `concordance` 라이브러리는 rudiments보다 아래에
++     있는 라이브러리들도 안전하게 인덱싱할 수 있도록 `denominative` 바로 위에 놓이며, 한정된
++     인덱싱 어휘(`apply`, `at`, `defines`, `confine`, `pick`, `unsafeAttested`, `sized`)와
++     `Populated`, `Segmentable`, `Appendable`, `Prependable`, `Bijection`, `Scribe`, `Scroll`,
++     `Surveyor`, `Lattice`, 그리고 묶음 조합자들을 모두 `package rudiments` 안에 선언합니다.
++     그런 항목은 각각 그 사실을 밝힙니다. 두 라이브러리 모두 JVM, Scala.js, Scala Native용으로
++     컴파일되며, `Atomic`은 플랫폼이 제공하는 곳이면 어디서나 `java.util.concurrent.atomic`에
++     기반합니다.
+
+@ 0 1 0 0535eecbae15bc3f109040c2d5863b35
++ entry .sortingInternal   컬렉션과, 정렬 알고리즘이 정렬하는 배열 사이의 배관
+
+@ 0 12 0 038021a3549dd62f13bbea34c9560aaa
++       직접 사용하기 위한 것이 아닙니다. `sort`와 `order`가 인라인이어서 비공개 멤버에 손을
++       뻗을 수 없기 때문에 공개되어 있을 뿐입니다. `Entry`는 `order`를 위해 키와 그 요소를
++       짝지으며, `extremum`은 `maximize`와 `minimize` 뒤에 있는 한 번의 스캔이고,
++       `comparator`는 `Comparable`을 알고리즘이 받는 `java.util.Comparator`로 바꾸며,
++       `sorted`와 `ordered`는 이터레이터를 임시 배열로 비워 내고, 정렬한 뒤, 다시 순회합니다.
++   entry .Entry   정렬 키와, 그 키가 나온 요소
++     entry #key   `order`의 람다가 계산한 키, 타입 없음
++     entry #element   키가 계산된 원래 요소, 타입 없음
++   entry .extremum   한 번의 스캔으로 찾은, 키가 가장 크거나 가장 작은 요소
++   entry .comparator   `Comparable`로부터 만든 `java.util.Comparator`
++   entry .sorted   이터레이터의 요소들을 그 자체의 순서로 정렬한 것
++   entry .ordered   이터레이터의 요소들을 투영으로 정렬한 것
+
+@ 0 8 0 0fe745b8661e80b91c1557df95ff27c9
++ entry .Memory   물리량으로서의 바이트 수: `4.kib`, `data.bytes`
++     `Memory`는 불투명 `Long`인 불투명 타입 `rudiments.internal.Memory`이며, 여기서
++     내보내집니다. 산술과 비교는 이것을 물리량으로 다룹니다. 두 `Memory`는 더하고 뺄 수
++     있고, `Memory`는 `Int`로 곱하고 나눌 수 있으며, 한 `Memory`를 다른 것으로 나누면
++     `Double` 비율이 됩니다. 모두 컴패니언의 given을 거치므로 임포트가 필요 없습니다.
++     `Memory(long)`이나 `Int` 또는 `Long`에 대한 리터럴 확장 `b`, `kib`, `mib`, `gib`,
++     `tib`(이진 단위: `1.kib`는 1024바이트)로 만들고, `Data`로부터는 `bytes`로 만듭니다.
++     `long`으로 다시 읽으며, `1024 bytes`로 표시됩니다.
+
+% 0 1 0 1c92fec48a6f4dfb1aedc4b146972e49
+
+@ 0 6 0 034747922a70407e085116d3a6a620bf
++ entry .b   `n.b`: `n`바이트의 `Memory`, `Int`나 `Long`에서
++ entry .kib   `n.kib`: `n`키비바이트(×1024)의 `Memory`
++ entry .mib   `n.mib`: `n`메비바이트(×1024²)의 `Memory`
++ entry .gib   `n.gib`: `n`기비바이트(×1024³)의 `Memory`
++ entry .tib   `n.tib`: `n`테비바이트(×1024⁴)의 `Memory`
++ entry .bytes   `data.bytes`: `Data`의 길이를 `Memory`로
+
+@ 0 1 0 06bebad57dba00c11c86019577047782
++ entry .internal   `Memory`, `Digit`, `&` 추출자, 그리고 `probe`, `typeName`, `reflectClass` 뒤에 있는 매크로들의 거처
+
+@ 0 4 0 1187368ab6db671d097c03bb742d6f8a
++       직접 사용하기 위한 것이 아닙니다. `Memory`, `Digit`, `&`는 여기서 `rudiments` 패키지로
++       내보내지며, 그 페이지들은 그곳에 있습니다. `probe`, `name`, `reflectClass`는 매크로
++       구현입니다.
++   entry .Memory   물리량으로 다루는 `Long`인 불투명 바이트 수. `rudiments.Memory` 참조
+
+@ 0 16 0 188734068016939416cf139157e9b2a0
++         불투명 타입 `Memory = Long`과 그 생성자, 산술 및 비교 given, 접근자입니다.
++         `rudiments` 패키지 아래의 페이지에 전체 설명이 있으며, 여기의 모든 given은 `Memory`에
++         대해 암시적 스코프에 있습니다.
++     entry .apply   `Memory(long)`: `Long`으로부터 만든 바이트 수
++     entry .comparable   바이트 수를 수치로 정렬함
++     entry .zeroic   0바이트. 따라서 바이트 수에 대한 `total`은 0에서 시작하며 검사 없이 값을 냄
++     entry .communicable   메시지 안에서 바이트 수를 `n bytes`로 표시함
++     entry .addable   `Memory + Memory`
++     entry .subtractable   `Memory - Memory`
++     entry .multiplicable   `Memory * Int`
++     entry .multiplicable2   `Int * Memory`
++     entry .divisible   `Memory / Int`
++     entry .divisible2   `Memory / Memory`, `Double` 비율로
++     entry .long   `bytes.long`: 수를 `Long`으로
++     entry .text   `bytes.text`: 수를 텍스트로, `1024 bytes`
++   entry .Digit   불투명 십진 숫자, `0 | 1 | … | 9`. `rudiments.Digit` 참조
+
+@ 0 6 0 1471aae313909061149c930c86c91933
++         불투명 타입 `Digit`과 그 생성자입니다. 접근자 `int`와 `char`는 `internal` 안에
++         그 옆에 선언된 확장입니다.
++     entry .apply   `Digit('7')` 또는 `Digit(7)`: 문자나 정수로부터 만든 숫자, 또는 `Unset`
++   entry .int   `digit.int`: `Digit`을 `Int`로
++   entry .char   `digit.char`: `Digit`을 `Char`로, `'0'`부터 `'9'`까지
++   entry .&   쌍둥이 추출자. `rudiments.&` 참조
+
+@ 0 6 0 18ce72b28632ce640fec4fa8c4608179
++         `unapply`가 검사 대상을 두 번 반환하는 객체로, `case A(x) & B(y)`가 하나의 값을 두
++         추출자에 맞춰 볼 수 있게 합니다.
++     entry .unapply   검사 대상을 그 자신과 짝지어 내며, 언제나 일치함
++   entry .probe   `probe[T]` 뒤의 매크로: 타입의 이름과 함께 중단함
++   entry .name   `typeName[T]` 뒤의 매크로
++   entry .reflectClass   `reflectClass[T]` 뒤의 매크로

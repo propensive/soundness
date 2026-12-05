@@ -1,0 +1,55 @@
+jiku 2 language
+
+@ 0 1 0 106398e86b862d3e12de489a9e509916
++ # 임포트로 소스까지 해석한 프레임
+
+@ 0 3 0 125201bff64fb99e02dd87158e6b082d
++ 디맹글링은 컴파일된 이름을 정돈하지만, `λ₃`가 어느 람다였는지는 말할 수 없습니다. 리졸버는
++ 컴파일러가 기록한 위치로부터 각 프레임 뒤의 정의를 찾아내며, 클래스마다 파일 읽기 비용이
++ 들므로, 자동이 아니라 임포트로 고릅니다.
+
+% 0 1 0 12705ff5e291290d17fbc8389d59ef4a
+
+% 0 1 0 1a979ed47beed0ac17e21ce8357554bb
+
+% 1 1 0 1fd89d0a41d68ae00a7c626c69803bc1
+
+@ 0 2 0 19ad38d6e6ef27ea006d25fbfdc123bf
++   label JVM이 부르는 대로, 디맹글링한 프레임
++   highlight displayMethod  정돈한 컴파일된 이름
+
+% 1 1 0 125b0a3caa638bd40c99b4cee63390f7
+
+% 1 1 0 09ad4ceb848976100b10c1be69f963d7
+
+% 3 1 0 1439d5d2df4f19b907689299ecbc9153
+
+% 1 1 0 1ee5aedb26dc2c7c18595c4fa36e650c
+
+@ 0 3 0 072bfc3a9348d203027467694f28218e
++   label 소스가 부르는 대로의 프레임
++   highlight tastyStackResolution  이 스코프에서 포착한 모든 트레이스가 해석됨
++   highlight displayMethod  소스의 이름
+
+% 1 1 0 1117607f9a60b8190bed82a71b7db854
+
+% 0 1 0 16d0e72e209c38f51220547030e5288b
+
+% 0 1 0 1b2fc40646840a3f068e0180d211f5ea
+
+% 0 1 0 0d7f1e4b8b541f5918a614304decdd48
+
+% 1 1 0 0e82da093b366fa60f5aabc9454dcc33
+
+% 3 1 0 0df05787df81ba5e0c04516f6da85080
+
+% 0 1 0 18eafb32caed3dd50f976e787bd035ca
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 5 0 01c1f4de22e645db1c042fb0d840dd9c
++ 이 예제는 컴파일되지만 실행되지는 않습니다. 문서 조각의 클래스들은 리졸버가 읽을 수 있는
++ 클래스패스에 없기 때문입니다.
++ [프레임을 소스까지 해석하기](../../soundness/modules/stack-traces.md#resolving-frames-to-their-source)에서
++ 해석된 프레임이 담는 것을, [선언적 컨텍스트](../../philosophy/declarative-context.md)에서 그
++ 선택이 임포트인 이유를 설명합니다.

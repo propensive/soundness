@@ -1,0 +1,24 @@
+jiku 2 language
+
+% 0 1 0 134c8e6b7ea1cc491094a86b877f8dc6
+
+@ 0 6 0 1b54a63f091d06f306b6be1010f4d443
++ column  백엔드
++ column  작업 방식
++ column  리모트 접근
++ column  선택하는 경우
++ row  `gitBackends.commandlineGit`  `git` 명령 실행  `git`과 같은 방식  git 고유의 동작 전체: 훅, 필터, 자격 증명 헬퍼, 서브모듈
++ row  `gitBackends.soundnessGit`  git의 형식을 직접 읽고 씀  전송 계층을 통해: `SmartHttp`, `SshCommand`  `git`에 의존하지 않음
+
+@ 0 8 0 11a4a3e1cff18b870dcb7fc794afb25e
++ `gitBackends.soundnessGit`은 네이티브 백엔드입니다. 느슨한 객체와 팩 객체, ref, 인덱스, 설정, 노트,
++ 연결된 워크트리, 병합, 리베이스, 스태시를 모두 Git 고유의 형식으로 직접 읽고 씁니다. 따라서 저장소는
++ 언제나 `git` 자체가 이해하는 저장소이며, 한쪽이 충돌로 멈춘 연산을 다른 쪽이 이어 갈 수 있습니다.
++ 같은 파일시스템에 있는 저장소에는 경로로 접근합니다. 원격 저장소에는 전송 계층이 필요하며, 이는
++ `http`와 `ssh` 컴포넌트가 `gitTransports` 안의 given으로 제공합니다. 백엔드는 함께 import된 것을
++ 무엇이든 받아 그 위에서 Git의 와이어 프로토콜을 사용합니다. 여기서는 스코프에 있는 `Http.Backend`와
++ 생성된 `ssh` 프로세스 위에서입니다.
+
+% 0 1 0 0cd9132ba64d3d380592875927fec596
+
+% 0 1 0 1f476a035d62a352130e150fb51ebe16

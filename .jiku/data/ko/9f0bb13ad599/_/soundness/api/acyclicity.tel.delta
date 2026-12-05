@@ -1,0 +1,22 @@
+jiku 2 language
+
+% 0 4 0 00c2b0b4755587fb158510c7379f9947
+
+@ 0 4 0 00e8b1f2d88a57b91a87591af6b117e0
++       층과 링크는 `Ordinal`로 읽는 `Sequence`이고, `rank`와 `position`은
++       `Map`이므로, 각 읽기는 `Optional`을 답합니다. 없는 층이나 그래프에 없는 노드에 대해서는
++       `Unset`입니다. `dendrology`의 `LayeredDagDiagram`은 층 배치에 열을 배정하고 렌더링합니다.
++       다른 방식으로 그리려면 `layers`와 `links`를 직접 받습니다.
+
+@ 0 11 0 13b2ff4a59f011121d17e855e3ec1fcf
++   entry .Vertex   층 안의 한 자리: 그래프의 노드, 또는 더 긴 간선이 지나가는 지점
++       열거형입니다. `Real(value)`는 그래프의 노드이고, `Virtual(source, target)`은 여러 층에 걸친
++       `source`에서 `target`으로 가는 간선이 이 층을 지나는 지점입니다. 그림은 가상 정점에 열을
++       주고 간선을 그 정점을 지나도록 그립니다.
++   entry #layers   위에서 아래로의 층들, 각각 그려지는 순서대로의 `Layering.Vertex`로 된 `Sequence`
++   entry #links   `links(i)`는 층 `i`와 층 `i + 1`을 잇는 링크로, 각 층 안의 위치 쌍
++       마지막 층을 제외한 각 층마다 링크의 `List`를 하나씩 담은 `Sequence`입니다. 모든 링크는
++       인접한 층을 잇습니다. 더 많은 층에 걸친 간선은 가상 정점에서 끊깁니다.
++   entry #rank   각 노드의 층, `Map`으로
++   entry #position   각 노드의 층 안 위치, `Map`으로
++   entry #crossings   층 배치 전체에서 교차하는 링크 쌍의 수

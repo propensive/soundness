@@ -1,0 +1,146 @@
+jiku 2 language
+
+@ 0 3 0 0654de8e208a755813e6a6c6308fdd03
++     대부분의 교류는 두 타입클래스가 맡으며, 각각은 **도메인**으로 매개변수화됩니다.
++     도메인은 주고받는 개념을 지칭하는 봉인된 마커 타입입니다(`Paths`, `Urls`, `Instants`,
++     `Durations`, `Uuids`, `Hostnames`, `EmailAddresses`, `IpAddresses`, `HttpStreams`, …).
+
+@ 0 7 0 055410c3bf6d37d91ed1863ff9c76450
++     모듈의 나머지는 같은 발상을 다른 개념에 적용한 것입니다. `Text` 자체(모든 라이브러리가
++     공유하는 불투명 문자열), 바이트를 위한 `Data`, 이름 붙은 형식으로 인코딩하기 위한
++     `Encodable`, 로깅 런타임 없이 로깅하기 위한 `Loggable`/`LogSink`/`Transcribable`,
++     터미널 렌더링을 위한 `Printable`과 `Termcap`, 색을 위한 `Chromatic`, `Chroma`, 픽셀
++     `Channel`들, 이미지를 위한 `Graphical`, 브라우저 로케이터를 위한 `Focusable`, 이름을
++     위한 `Nominable`, 텍스트 변환을 위한 `Textualizable`, 그리고 스레드 사이에 공유해도
++     안전한 케이퍼빌리티를 위한 `Durable`이 있습니다.
+
+@ 0 1 0 1c4ffebfff136c17133bd68735edd5c3
++ entry .Timekeeper   시각을 알려 주는 무엇이든, Unix 에포크 이후 밀리초로
+
+% 1 1 0 03dcbeb792070e031f77bbd83bba803e
+
+@ 0 8 0 0479b2918ec5441c09585378685336cb
++       현재 시각을 무언가에 찍는 라이브러리가 필요로 하는 최소한의 것으로, 라이브러리가 시스템
++       시계를 직접 읽지 않고 컨텍스트에서 시각을 가져오게 합니다. tar 항목의 수정 시각과
++       캐시의 만료 시각은 스코프에 있는 `Timekeeper`가 알려 줍니다. 컴패니언의 인스턴스
++       `system`은 시스템 시계이므로 아무것도 임포트할 필요가 없으며, 스코프에 있는 given이 그
++       자리를 대신합니다. Aviation의 `Clock`은 `Timekeeper`이므로, `given Clock =
++       Clock.fixed(instant)`는 둘 모두의 시각을 고정합니다.
++   entry .system   시스템 시계 `System.currentTimeMillis`, 기본값
++   entry #milliseconds   현재 시각, Unix 에포크 이후 밀리초로
+
+@ 0 2 0 1218b48741b1e98a060e0b9ae0eae121
++       싱크는 `Durable` 케이퍼빌리티입니다. 모든 작업이 여기에 쓰므로 공유되고 동기화되며,
++       앰비언트로, 보통 임포트한 패키지 given으로 제공됩니다.
+
+@ 0 4 0 0369b46e5118034f1f9b1374d22bd653
++       `value is Printable`은 `Termcap`이 주어지면 값을 `Text`로 렌더링하므로, 색이나 스타일을
++       지닐 수 있는 값(escapade의 `Teletype`, `Message`)은 ANSI를 지원하지 않는 터미널에서
++       평범한 텍스트로 격하됩니다. turbulence의 `Out.println`과 `Err.println`은 스코프에
++       `Termcap`이 있을 때 어떤 `Printable` 값이든 받습니다.
+
+@ 0 1 0 18afe3039c6998991d4b05bd9af70e93
++ entry .Termcap   터미널의 능력: ANSI 지원, 색 깊이, 크기
+
+@ 0 6 0 0f2578c2e84c5ea51eaa6bd50d63ccab
++       스코프에 있는 `Termcap`은 `Printable`에 렌더링 방법을 알려 줍니다. ANSI 이스케이프를
++       이해하는지, 몇 가지 색을 쓸 수 있는지, 그리고 터미널의 너비와 높이인데, 너비와 높이는
++       기본적으로 제한이 없어서(`Int.MaxValue`) 아무것도 줄 바꿈되지 않습니다. 고정된 것은
++       `termcapDefinitions`에서 이름으로 임포트합니다. ambience의
++       `termcaps.environmentTermcap`은 환경에서 터미널의 능력을 읽으며, 데몬의 호출은
++       클라이언트의 능력을 지닙니다.
+
+@ 0 4 0 0de926914739eb7e057055feb20dab4c
++   entry #ansi    터미널이 ANSI 이스케이프 시퀀스를 이해하는지 여부
++   entry #color   터미널이 보여 줄 수 있는 색의 수
++   entry #width   열 단위의 터미널 너비, 알려지지 않으면 제한 없음
++   entry #height   행 단위의 터미널 높이, 알려지지 않으면 제한 없음
+
+@ 0 1 0 17b088f8b2667e070479cb8dd8072cdd
++ entry .ColorDepth   터미널이 표시할 수 있는 색의 수, 없음부터 24비트 트루 컬러까지
+
+@ 0 3 0 0ad71ba617ba510b13246cd83d1cea6b
++       가장 능력이 낮은 것부터 높은 것 순서의 열거형입니다. `NoColor`, 기본 ANSI 팔레트인
++       `Indexed8`과 `Indexed16`, 색 큐브가 있는 88색과 256색 팔레트인 `Cube4`와 `Cube6`,
++       그리고 24비트 색인 `TrueColor`가 있습니다.
+
+@ 0 3 0 05d1a2593e294f46073154f9483fe237
++   entry .apply   `tput colors`가 보고하는 터미널의 색 수에 해당하는 색 깊이
++       8은 `Indexed8`, 15나 16은 `Indexed16`, 52, 64, 88은 `Cube4`, 256은 `Cube6`, 65536이나
++       16777216은 `TrueColor`, 그 밖의 값은 `NoColor`입니다.
+
+@ 0 3 0 101cd8d3567877b80e5c048b5d575fda
++   entry .basicTermcap   ANSI 지원도 색도 없는 터미널: 평범한 텍스트
++   entry .xterm256Termcap   256색 팔레트를 가진 ANSI 터미널
++   entry .xtermTrueColorTermcap   24비트 트루 컬러를 가진 ANSI 터미널
+
+@ 0 1 0 062ef39079daf62c0966ce4406752636
++ entry .Chromatic   어떤 표현의 색이든 패킹된 24비트 RGB `Chroma`로 환원하는 타입클래스
+
+@ 0 3 0 0519a64ecf2dc6b510bb5aa3a76ccaf0
++       `color is Chromatic`은 그리거나 스타일을 입히는 API가 어떤 라이브러리의 색이든 받아들이게
++       합니다. cataclysm의 CSS, savagery의 SVG, escapade의 터미널 스타일링은 각각
++       `Chromatic` 값을 받으며, iridescence의 색 공간과 픽셀이 인스턴스를 제공합니다.
+
+@ 0 6 0 1638ed9be05d09c406938298ba5eb97e
++   entry #convert   `Chroma`로 나타낸 색
++   entry #chroma   `Chroma`로 나타낸 색: `color.chroma`
++   entry #red     색의 빨강 성분, 0부터 255까지
++   entry #green   색의 초록 성분, 0부터 255까지
++   entry #blue    색의 파랑 성분, 0부터 255까지
++   entry #contramap   다른 타입을 먼저 이 타입의 색으로 매핑하여 얻는, 그 타입의 인스턴스
+
+@ 0 4 0 0e47236c48b79fdb1606b652b5a0d108
++ entry .Chroma   `Int`에 패킹된 24비트 RGB 색, `Chromatic`의 공통 화폐
++     `Chroma`는 여기로 내보낸 불투명 타입 `anticipation.internal2.Chroma`입니다. 하위 24비트에
++     빨강, 초록, 파랑을 각각 8비트씩, 최상위부터 담는 `Int`입니다. 모든 `Chromatic`
++     인스턴스가 변환하는 대상 타입이며, 그 자체도 `Chromatic`입니다.
+
+@ 0 2 0 1441a8eeba283e191df83ecf087ccac5
++     `red`, `green`, `blue` 확장 메서드는 성분을 마스킹하므로, `Int`의 상위 8비트는 결코 색의
++     일부가 되지 않습니다. `underlying`은 패킹된 `Int`를 줍니다.
+
+@ 0 3 0 1e9e81d6c35148751bdb8dae692edcaa
++       직접 쓰기 위한 것이 아닙니다. `Chroma`는 여기서 `anticipation` 패키지로 내보내지며,
++       그곳의 페이지에 전체 설명이 있습니다.
++   entry .Chroma   패킹된 24비트 RGB 색, `anticipation.Chroma` 참고
+
+@ 0 6 0 107c94afd52ca8610594e05b0183038b
++       채널은 비트 깊이를 가진 색 성분으로, 결코 인스턴스화되지 않습니다. `Red[10]`은 10비트의
++       빨강입니다. 픽셀 **레이아웃**은 `(Red[10], Green[12], Blue[10])`처럼 최상위부터 놓인
++       채널들의 튜플이며, iridescence의 픽셀 타입들은 레이아웃으로 매개변수화됩니다. 각 채널
++       계열은 리터럴 레이블(`"red"`, `"cyan"`, …)을 지니며, 컴패니언의 매치 타입들은 이
++       레이블로 레이아웃 안에서 채널을 찾습니다. 계층은 열려 있으므로, 라이브러리는 자신만의
++       레이블을 가진 채널을 추가할 수 있습니다.
+
+@ 0 10 0 0ba9ffc11aaa374405949b2726227248
++   entry .Label   채널의 리터럴 레이블: `Label[Red[8]]`은 `"red"`
++   entry .Bits   채널의 비트 깊이: `Bits[Red[8]]`은 `8`
++   entry .TotalBits   레이아웃의 전체 비트 폭
++   entry .Has   레이아웃에 어떤 레이블의 채널이 있는지 여부, 리터럴 `Boolean`으로
++   entry .Shift   레이아웃 안에서 레이블 붙은 채널의 비트 오프셋
++       그 아래에 패킹된 채널들의 전체 폭입니다. 채널이 없는 레이아웃에서는 환원되지 않으며,
++       이로써 `.red`나 `.cyan` 같은 접근자를 그 채널이 있는 레이아웃으로 정적으로 제한합니다.
++   entry .Depth   레이아웃 안에서 레이블 붙은 채널의 비트 깊이
++   entry .Storage   레이아웃의 픽셀 하나를 담는 가장 좁은 기본 타입: `Byte`, `Short`, `Int` 또는 `Long`
+
+@ 0 9 0 1b703914d27e1ef71c5c7ffd46b40d26
++   entry .Red   주어진 비트 깊이의 빨강 픽셀 채널, 레이블은 `"red"`
++   entry .Green   주어진 비트 깊이의 초록 픽셀 채널, 레이블은 `"green"`
++   entry .Blue   주어진 비트 깊이의 파랑 픽셀 채널, 레이블은 `"blue"`
++   entry .Alpha   주어진 비트 깊이의 불투명도 픽셀 채널, 레이블은 `"alpha"`
++   entry .Cyan   CMYK 레이아웃을 위한 시안 픽셀 채널, 레이블은 `"cyan"`
++   entry .Magenta   CMYK 레이아웃을 위한 마젠타 픽셀 채널, 레이블은 `"magenta"`
++   entry .Yellow   CMYK 레이아웃을 위한 노랑 픽셀 채널, 레이블은 `"yellow"`
++   entry .Key   검정(CMYK의 K) 픽셀 채널, 레이블은 `"key"`
++   entry .Grey   단색 레이아웃을 위한 회색 강도 픽셀 채널, 레이블은 `"grey"`
+
+@ 0 3 0 143f7fbad767d09902cd40985c6156c6
++       `image is Graphical`은 이미지의 크기와 픽셀을 패킹된 RGB로 노출하므로, 소비자는 어떤
++       라이브러리 타입의 이미지든 그릴 수 있습니다. escapade는 모든 `Graphical` 값을 터미널에
++       렌더링하고, hallucination의 `Raster`는 인스턴스를 제공합니다.
+
+@ 0 3 0 154f2f920f7fd8430d1a41ac334e2b73
++   entry #width    이미지의 너비(픽셀 단위)
++   entry #height   이미지의 높이(픽셀 단위)
++   entry #pixel    주어진 열과 행에 있는 픽셀의 색
