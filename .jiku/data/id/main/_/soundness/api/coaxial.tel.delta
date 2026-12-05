@@ -148,6 +148,38 @@ jiku 2 language
 +       `ip"10.0.16.4" on tcp"8080"`, dapat dihubungi.
 +   entry #connect   membuka koneksi, mem-bind sisi lokal ke sebuah antarmuka jika diberikan
 
+@ 0 9 0 136cbd495f22cc021c279529ca83a01a
++   entry #Binding   handle milik backend atas grup yang telah diikuti
++   entry #join   mem-bind port grup dan bergabung dengan grup pada setiap antarmuka yang sesuai, atau pada antarmuka dengan alamat MAC yang diberikan
++   entry #receive   memblokir hingga datagram berikutnya yang dikirimkan grup, dan memunculkan `Socket.Error`
++   entry #sendGroup   mengirim datagram ke seluruh grup
++   entry #sendTo   mengirim datagram ke satu tujuan unicast dan port
++   entry #leave   melepaskan keanggotaan dan menutup socket, sehingga `#receive` yang tertunda tidak lagi terblokir
++   entry #transmit   melaksanakan `Multicast.Reply` milik handler terhadap paket yang diterima
++       `Group(data)` dikirim ke grup, `Unicast(data)` ke pengirim dan port paket, dan `Ignore`
++       tidak ke mana pun.
+
+@ 0 16 0 16e15c85ccf14a4e00013adc48012292
++         Apa yang dipinjamkan `subscribe` kepada bloknya sebagai nilai kontekstual, dan apa yang
++         dapat dijangkau handler untuk mengirim di luar bentuk permintaan/respons: pengumuman saat
++         bergabung, salam perpisahan saat keluar, respons terhadap sesuatu yang terlihat alih-alih
++         diterima.
++     entry #send   `send(data)` ke seluruh grup; `send(data, destination, port)` ke satu anggota
++         Keduanya memunculkan `Socket.Error(Transmit)` jika gagal.
++   entry .subscribable   tiap `Multicast` (atau tipe yang diperhalus port literalnya) `is Subscribable`, atas `Socket.Backend` dan `Every[Socket.Option.Udp]` dalam cakupan
++       Bergabung melalui `Socket.Backend#joinMulticast` pada antarmuka yang dipilih `.interfaces`.
++   entry .bindable   `Multicast is Bindable`, diturunkan dari `Subscribable`: `listen` pada sebuah grup
++       Untuk anggota yang hanya merespons: handler-nya adalah `Packet => Multicast.Reply`, dan
++       pinjaman `listen` adalah `Socket.Service` tanpa pengiriman. `subscribe` adalah pinjaman
++       dengan pengiriman.
++   entry .interfaces   antarmuka tempat langganan bergabung: yang memiliki alamat MAC tertentu, atau setiap antarmuka yang sesuai
++       Dengan `Unset`, setiap antarmuka yang aktif dan mampu multicast selain loopback, yang tidak
++       dapat membawa multicast di Linux (datagram milik program sendiri kembali melalui
++       `Socket.Option.MulticastLoop` sebagai gantinya); dengan sebuah `MacAddress`, antarmuka
++       yang memilikinya.
++   entry #group   alamat IPv4 atau IPv6 grup
++   entry #port   port UDP grup
+
 @ 0 3 0 031badd39edf222419b370b5c08e13d2
 +       Ketiga backend mengimplementasikan operasi yang sama dan berbeda dalam apa yang ditawarkan
 +       platform: JVM memiliki segalanya; Scala Native tidak memiliki socket domain Unix; WASI

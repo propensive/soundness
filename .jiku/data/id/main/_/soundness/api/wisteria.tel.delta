@@ -58,3 +58,6 @@ jiku 2 language
 +     dibandingkan dan dihitung secara aritmetis sebagai `Int`, tetapi pengindeksan `List` native
 +     dengannya ditulis `columns(Ordinal.zerary(index))`, yang menghasilkan `Optional`, di bawah
 +     gerbang kompleksitas yang diimpor seperti `dysasymptotics.linearAccess`.
+
+@ 0 1 0 06d9387b528b1ffd1a291452557159e2
++   entry .Error   muncul saat label tidak menyebut varian mana pun dari sum: _the specified variant (`x`) is not one of the valid variants (…) of sum type `S`_

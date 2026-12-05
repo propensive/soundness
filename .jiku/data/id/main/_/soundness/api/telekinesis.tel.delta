@@ -324,3 +324,6 @@ jiku 2 language
 +         row  `GoAway(lastStreamId, errorCode, debug)`  pihak lawan menutup koneksi
 +         row  `WindowUpdate(streamId, increment)`  kredit kontrol aliran, untuk koneksi pada stream `0`
 +         row  `Ignored(typeId, streamId)`  frame masuk dengan tipe yang tidak dimodelkan mesin (`PRIORITY`, `PUSH_PROMISE`, sebuah ekstensi), didekode hanya untuk dibuang, sebagaimana disyaratkan protokol; frame ini tidak pernah dapat diserialisasi
+
+@ 0 1 0 0eb656afaa6563550a3ac566f6e16164
++ entry .FlowWindow   satu jendela pengiriman kontrol aliran HTTP/2: anggaran byte yang diberikan lawan, diambil per chunk dan diisi ulang oleh `WINDOW_UPDATE`

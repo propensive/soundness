@@ -1023,6 +1023,11 @@ jiku 2 language
 +         oleh `verify`. `CodecNoncanonical` hanya dimunculkan oleh pembaca yang dibuka dengan
 +         `Ratel.Flag.Canonical`, dan `NonzeroPadding` hanya oleh `verify`.
 
+@ 0 3 0 11934fe7d1436cd111b3ee05fe22b1da
++ entry .width   `@width(bytes)`: menjanjikan bahwa tiap nilai field skalar yang dikodekan berukuran sekian byte, sehingga RaTEL menyimpannya di rekamannya
++     Nilai dengan panjang lain ditolak saat ditulis. Lebar tanpa pengodean, atau dengan
++     `@intern`, tidak dapat dikompilasi.
+
 @ 0 13 0 0c3250c93bbc8a280a78ad83df6b128b
 +   entry #count   hitungan anak yang membuka sebuah body struct
 +       Sebuah varint, dibatasi pada `Int`; `VarintError` (B02) jika cacat.

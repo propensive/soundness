@@ -433,6 +433,17 @@ jiku 2 language
 +   entry .reify   `Morphology` yang netral format sebagai `JsonSchema`
 +       Jembatan dari bentuk yang dideklarasikan sebuah codec ke sebuah skema:
 
+@ 0 9 0 0d6fd08d0627d7841c6deaf9f043651e
++ entry .verify   memeriksa dokumen terhadap skema sebuah tipe dan memberinya tipe ulang, agar field-nya dapat ditelusuri dengan pemeriksaan saat kompilasi
++     Ekstensi pada `Json`. `json.verify[T]` mereifikasi skema yang dideklarasikan oleh
++     `Json.Decodable` milik `T` (melalui `JsonSchema.reify` dari `shape()`-nya), menelusuri
++     dokumen terhadapnya, dan jika berhasil mengembalikan dokumen yang sama dengan tipe
++     `Json of T from T`: sebuah `Json` yang `Topic` phantom-nya adalah posisi di dalam skema dan
++     yang `Origin`-nya adalah akar. Pada ketidakcocokan pertama ia memunculkan `Json.Error` —
++     `Reason.NotType` untuk nilai berjenis salah, `Reason.Absent` untuk field wajib yang tidak
++     dimiliki dokumen — sehingga ia memerlukan `Tactic[Json.Error]`, dan
++     `safely(json.verify[T])` adalah `Unset` untuk dokumen yang tidak sesuai.
+
 @ 0 10 0 1cac90a044ec1dcf04774c4f52a711ff
 +       Angka yang muat tepat dalam `Long` atau `Double` didekode melalui jalur cepat; angka
 +       yang lebih panjang atau lebih presisi disimpan sebagai digit `Bcd` agar tidak ada yang

@@ -19,7 +19,7 @@ jiku 2 language
 +   entry #at   `at` (mengantrekan perintah untuk dijalankan nanti) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
 +   entry #awk   `awk` (bahasa pemindaian pola) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
 +   entry #basename   `basename` (memangkas path menjadi segmen terakhirnya) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
-+   entry #batch   `batch` (mengantrekan perintah untuk dijalankan ketika beban memungkinkan) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
++   entry #batch   `batch` (mengantrekan perintah untuk dijalankan saat beban memungkinkan) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
 +   entry #bc   `bc` (kalkulator presisi sembarang) dijalankan sebagai `Text`: seluruh outputnya, setelah perintah selesai
 +   entry #cat   `cat` (menggabungkan berkas) dijalankan sebagai `Chain[Text]`: baris-barisnya, secara malas
 +   entry #chgrp   `chgrp` (mengubah grup berkas) dijalankan sebagai `Exit`: statusnya adalah hasilnya

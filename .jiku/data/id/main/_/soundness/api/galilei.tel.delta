@@ -171,3 +171,13 @@ jiku 2 language
 +     di-bind, yang ditutup ketika blok berakhir; `CreateFlag.Parents` dan
 +     `CreateFlag.Replace` dihormati. Berkas socket tetap ada sesudahnya, kecuali ada eksepsi
 +     yang lolos dari cakupan.
+
+@ 0 4 0 00e9fb594f49f696182f1a9cda4f790c
++ entry .observe   `path.observe[record] { observer => … }`: versi sebuah nama yang kini diterbitkan, terpetakan, dan sarana untuk beralih ke yang lebih baru
++     Tidak ada kunci yang diambil, sehingga observer tidak pernah menunda pemilik, begitu pula
++     pemilik tidak pernah menunda observer. Apa pun yang dipetakan akan dilepas pemetaannya
++     ketika blok berakhir. Nama yang belum pernah menjadi tempat penerbitan apa pun
++     memunculkan `Io.Error`.
+
+@ 0 1 0 17f48f2f57de485414f06b97d1cabc9a
++ entry .Observer   pegangan pembaca atas sebuah nama yang diterbitkan, untuk blok `observe`: versi saat ini, terpetakan, beserta sarana untuk beralih

@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 10 0 09348d82b1716edf0f4031ad91f88c32
++   entry .atomize   mengatomisasi berkas `.tasty` sebuah modul, masing-masing dinamai menurut path relatif terhadap classpath, terhadap classpath dependensi
++       Berkas-berkasnya berupa pasangan `(path, bytes)`, dengan path relatif terhadap classpath
++       sebagaimana berkas `.tasty` dinamai (`fixture/Overloads.tasty`), dan dimasukkan ke universe
++       sebelum dependensi, sehingga kelas-kelas milik modul itu sendiri di-resolve lebih dulu.
++       `dependencies` harus membawa semua yang dirujuk berkas-berkas itu, termasuk pustaka Scala dan
++       kelas-kelas JDK; referensi yang tidak dapat di-resolve-nya melempar `Erasure.Unresolved` di
++       tempat sebuah signature membutuhkannya. Referensi yang dikumpulkan dari body inline
++       diklasifikasikan di akhir: yang cocok dengan atom milik modul adalah `ScalaReference.Own`,
++       sisanya `ScalaReference.Foreign`, untuk di-resolve terhadap dependensi pada waktu perakitan.
++   entry .Unencodable   dilempar untuk konstruksi di luar kosakata pengode
