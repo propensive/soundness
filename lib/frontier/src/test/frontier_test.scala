@@ -270,6 +270,80 @@ object Tests extends Suite("givens", m"Frontier Tests"):
       . map(_.message)
     . assert(_.exists(_.contains("contextual value not found")))
 
+    // The catch-all is expanded once for a search, not again beneath its own search for each
+    // candidate's requirements (#2629): the chain is still followed to its end, by the one
+    // expansion, and where the compiler's own search reaches a requirement first, the tree is
+    // still rooted there.
+
+    test(m"a chain through three companions is followed to what is missing"):
+      demilitarize:
+        import frontier.context.explainMissingContext
+        trait Absent
+        trait Third
+        object Third:
+          given link: Absent => Third = new Third {}
+        trait Second
+        object Second:
+          given link: Third => Second = new Second {}
+        trait First
+        object First:
+          given link: Second => First = new First {}
+        summon[First]
+      . map(_.message)
+    . assert: messages =>
+        messages.exists: message =>
+          message.contains("resolving") && message.contains("First") && message.contains("Second")
+          && message.contains("Third") && message.contains("requires")
+          && message.contains("contextual value not found: Absent")
+
+    test(m"a chain through local givens and a companion is followed to what is missing"):
+      demilitarize:
+        import frontier.context.explainMissingContext
+        trait Absent
+        trait Third
+        object Third:
+          given link: Absent => Third = new Third {}
+        trait Second
+        trait First
+        given second: Third => Second = new Second {}
+        given first: Second => First = new First {}
+        summon[First]
+      . map(_.message)
+    . assert: messages =>
+        messages.exists: message =>
+          message.contains("second") && message.contains("Third")
+          && message.contains("contextual value not found: Absent")
+
+    test(m"another diagnostic given's account of a requirement is reported"):
+      demilitarize:
+        import soundness.*
+        case class Scene(heading: Text, number: Int)
+        trait Almanac
+        object Almanac:
+          given staged: ("setting" is Optic from Scene) => Almanac = new Almanac {}
+        summon[Almanac]
+      . map(_.message)
+    . assert: messages =>
+        messages.exists(_.contains("Scene has no field setting"))
+        && !messages.exists(_.contains("resolving"))
+
+    test(m"a chain through companions which resolves compiles with the catch-all in scope"):
+      demilitarize:
+        import frontier.context.explainMissingContext
+        trait Third
+        object Third:
+          given leaf: Third = new Third {}
+        trait Second
+        object Second:
+          given link: Third => Second = new Second {}
+        trait First
+        object First:
+          given link: Second => First = new First {}
+        summon[First]
+        summon[First]
+      . map(_.message)
+    . assert(!_.exists(_.contains("contextual value")))
+
     test(m"explainMissingContext shows classpath alternatives at deepest in chain"):
       demilitarize:
         import frontier.context.explainMissingContext

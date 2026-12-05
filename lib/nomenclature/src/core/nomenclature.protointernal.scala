@@ -121,6 +121,39 @@ object protointernal:
 
     collect(Nil, Nil)
 
+  // The type which a `Nominative` instance gives to its member `name` (`Limit` or `Self`), read
+  // from the instance's own type. A quoted pattern (`$n: Nominative { type Limit = limit }`)
+  // finds it too, but by a subtype test of the whole instance type against the pattern, and
+  // for a limit of dozens of rules that test costs seconds each time a name is checked: the
+  // compiler takes the greatest lower bound of every pair of rules of the same kind (#2629).
+  def member(using Quotes)(instance: quotes.reflect.Term, name: String)
+  :   Option[quotes.reflect.TypeRepr] =
+
+    import quotes.reflect.*
+
+    def refined(repr: TypeRepr): Option[TypeRepr] = repr.dealias.asMatchable match
+      case Refinement(parent, label, info) =>
+        if label != name then refined(parent) else info.asMatchable match
+          case TypeBounds(lower, upper) if lower == upper => Some(upper)
+          case _                                          => None
+
+      case _ =>
+        None
+
+    val repr = instance.tpe.widen
+
+    refined(repr).orElse:
+      // An instance which defines the member in its body, not as a refinement of its type.
+      val symbol = repr.typeSymbol.typeMember(name)
+
+      if symbol.isNoSymbol then None else repr.memberType(symbol).asMatchable match
+        case TypeBounds(lower, upper) if lower == upper => Some(upper)
+        case _                                          => None
+
+  def limit(using Quotes)(instance: Expr[Any]): Option[quotes.reflect.TypeRepr] =
+    import quotes.reflect.*
+    member(instance.asTerm, "Limit")
+
   // Tests `name` against every rule in the `limit` intersection, returning `true` only if all
   // rules accept it. A rule whose parameter is not a string literal (and so cannot be evaluated at
   // compile time) causes the plane to be excluded rather than failing compilation.
@@ -181,16 +214,9 @@ object protointernal:
 
     val planes: List[TypeRepr] =
       everyNominative().flatMap: tree =>
-        tree.asExpr match
-          case '{ type self
-                  type limit
-                  type nominative <: Nominative { type Self = self; type Limit = limit }
-                  $value: nominative } =>
-
-            if planeAccepts(name, TypeRepr.of[limit]) then List(TypeRepr.of[self]) else Nil
-
-          case _ =>
-            Nil
+        (member(tree, "Self"), member(tree, "Limit")) match
+          case (Some(self), Some(limit)) => if planeAccepts(name, limit) then List(self) else Nil
+          case _                         => Nil
 
       . foldLeft(List[TypeRepr]()): (acc, self) =>
           if acc.exists(_ =:= self) then acc else self :: acc
@@ -199,14 +225,10 @@ object protointernal:
     // the words the same name gets when it is checked as the code runs.
     def faults: List[Message] =
       everyNominative().flatMap: tree =>
-        tree.asExpr match
-          case '{ type self
-                  type limit
-                  type nominative <: Nominative { type Self = self; type Limit = limit }
-                  $value: nominative } =>
-
-            planeFault(name, TypeRepr.of[limit]).map: fault =>
-              val plane = TypeRepr.of[self].typeSymbol.name.tt
+        (member(tree, "Self"), member(tree, "Limit")) match
+          case (Some(self), Some(limit)) =>
+            planeFault(name, limit).map: fault =>
+              val plane = self.typeSymbol.name.tt
               m"as a $plane, it $fault"
 
           case _ =>
@@ -227,10 +249,10 @@ object protointernal:
   def makeName[system: Type](name: Expr[Text]): Macro[Name[system]] =
     import quotes.reflect.*
 
-    Expr.summon[system is Nominative].absolve match
-      case Some('{type limit; $nominative: (Nominative { type Limit = limit })}) =>
+    Expr.summon[system is Nominative].flatMap(limit(_)).absolve match
+      case Some(limit) =>
         val checks =
-          decompose(TypeRepr.of[limit]).map(_.asType).foldLeft('{()}): (expr, next) =>
+          decompose(limit).map(_.asType).foldLeft('{()}): (expr, next) =>
             next.absolve match
               case '[type param <: String; type rule <: Check[param]; rule] =>
                 anteprotointernal.staticCompanion[rule].absolve match
@@ -254,9 +276,9 @@ object protointernal:
   def admits[system: Type](name: Expr[Text]): Macro[Boolean] =
     import quotes.reflect.*
 
-    Expr.summon[system is Nominative].absolve match
-      case Some('{type limit; $nominative: (Nominative { type Limit = limit })}) =>
-        decompose(TypeRepr.of[limit]).map(_.asType).foldLeft('{true}): (expr, next) =>
+    Expr.summon[system is Nominative].flatMap(limit(_)).absolve match
+      case Some(limit) =>
+        decompose(limit).map(_.asType).foldLeft('{true}): (expr, next) =>
           next.absolve match
             case '[type param <: String; type rule <: Check[param]; rule] =>
               anteprotointernal.staticCompanion[rule].absolve match
@@ -309,16 +331,9 @@ object protointernal:
 
     val name: Text = constant[name].tt
 
-    Expr.summon[plane is Nominative] match
-      case
-        Some
-          ( ' {
-                type limit
-                type nominative <: Nominative { type Limit = limit }
-                $value: nominative
-              } ) =>
-
-        decompose(TypeRepr.of[limit]).each: repr =>
+    Expr.summon[plane is Nominative].flatMap(limit(_)) match
+      case Some(limit) =>
+        decompose(limit).each: repr =>
           val text = repr.asMatchable match
             case AppliedType(_, List(param)) =>
               param.asMatchable match

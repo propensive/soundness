@@ -46,6 +46,23 @@ import spectacular.*
 import vacuous.*
 
 object internal:
+  // What an expansion of the catch-all found to resolve without it, for each compilation run:
+  // the scope it was sought in (the identity of the context's implicits) and the type. The
+  // compiler tries the catch-all again for each of a found instance's own requirements, when it
+  // makes the search itself; those are known already from the instance found, and are answered
+  // from here without a search (#2629). Keyed weakly by the run, so that it is dropped with it.
+  private val resolved
+  :   java.util.WeakHashMap[AnyRef, scala.collection.mutable.HashSet[(AnyRef, Any)]] =
+
+    java.util.WeakHashMap()
+
+  private def resolutions(run: AnyRef): scala.collection.mutable.HashSet[(AnyRef, Any)] =
+    resolved.synchronized:
+      Optional(resolved.get(run)).or:
+        val fresh = scala.collection.mutable.HashSet[(AnyRef, Any)]()
+        resolved.put(run, fresh)
+        fresh
+
   // `transparent` is essential: only transparent inline calls are expanded at
   // typer, so a non-transparent `explanation` would leave the macro splice
   // unexpanded while `explainMissingContext` is tried as a candidate — the
@@ -97,6 +114,55 @@ object internal:
     given context: core.Contexts.Context = quotes.absolve match
       case quotes: runtime.impl.QuotesImpl => quotes.ctx
 
+    // The catch-all is a candidate in every search, so it is expanded in the searches for the
+    // requirements of the candidates which an expansion's own search tries, where `self` is
+    // not ignored. Whatever such an expansion says is never shown: the enclosing one aborts
+    // with its own account, and descends into the same requirements itself (`seek`), under
+    // one budget. So an expansion with another trial of the catch-all open above it stops at
+    // once; left to run, each would search again, and the work doubled with every level of a
+    // chain (#2629). An expansion in a search the compiler makes for itself is not one of
+    // these, at any depth: its account may be the one reported.
+    val trials: Int = context.searchHistory.openSearchPairs.count: (candidate, _) =>
+      val symbol: Any = candidate.ref.symbol
+      self.exists { catchAll => (catchAll: Any) == symbol }
+
+    if trials > 1 then report.errorAndAbort("contextual value not found")
+
+    val scope: AnyRef = context.implicits
+    val known = resolutions(context.run.nn)
+
+    // The type the macro is given may be wrapped in an annotation which the type the compiler
+    // searches for, as a method's parameter, does not have.
+    def bare(repr: TypeRepr): TypeRepr = repr match
+      case AnnotatedType(underlying, _) => bare(underlying)
+      case _                            => repr
+
+    def remember(repr: TypeRepr): Unit = known.synchronized(known += ((scope, bare(repr))))
+
+    def remembered(repr: TypeRepr): Boolean =
+      known.synchronized(known.contains((scope, bare(repr))))
+
+    // The types of the contextual arguments throughout an instance which was found: each is a
+    // search the compiler will make again as it resolves the instance itself.
+    def rememberAll(tree: Tree): Unit =
+      val traverser = new TreeTraverser:
+        override def traverseTree(tree: Tree)(owner: Symbol): Unit =
+          tree match
+            case Apply(function, _) => function.tpe.widenTermRefByName match
+              case method: MethodType if method.isImplicit =>
+                val MethodType(_, types, _) = method
+                types.foreach(remember(_))
+
+              case _ =>
+                ()
+
+            case _ =>
+              ()
+
+          super.traverseTree(tree)(owner)
+
+      harmlessly(traverser.traverseTree(tree)(Symbol.spliceOwner))
+
     case class Candidate(name: Text, symbol: Symbol, missing: List[Result]) extends Result
     case class Available(name: Text, requirements: List[Result]) extends Result
 
@@ -120,6 +186,9 @@ object internal:
     // explanation as a whole is bounded, not just the chain of searches (#2318).
     val maxDepth: Int = 6
     var budget: Int = 256
+
+    // Another diagnostic given's account of why a requirement was not met (`specific`).
+    var another: Optional[String] = Unset
 
     val notGiven = TypeRepr.of[scala.util.NotGiven[?]].typeSymbol
 
@@ -522,6 +591,10 @@ object internal:
     def search(repr: TypeRepr, exclusions: List[Symbol], depth: Int): Result =
       Implicits.searchIgnoring(repr)((self ::: exclusions)*).absolve match
         case success: ImplicitSearchSuccess =>
+          if depth == 1 then
+            remember(repr)
+            rememberAll(success.tree)
+
           Found(t"${stenography.internal.name(repr)}", success.tree.asExpr)
 
         case failure: ImplicitSearchFailure =>
@@ -529,8 +602,13 @@ object internal:
           // with an account in the words of its subject: that a case class has no such field,
           // say. The compiler keeps that account, as it keeps this one, and reports whichever
           // was given first; this catch-all is tried first, so it stands aside, and says the
-          // same.
-          if depth == 1 then specific(failure).let(report.errorAndAbort(_))
+          // same. It does so at every depth: the catch-all is not expanded beneath its own
+          // search, so an account given for a requirement is met here first. One met below the
+          // first level is kept until the tree is to be reported (`emit`), since the descent
+          // is made where an abort would be caught as a tree of a shape which is not known.
+          specific(failure).let: account =>
+            if depth == 1 then report.errorAndAbort(account)
+            else if another.absent then another = account
 
           failure match
             case _: dotty.tools.dotc.ast.untpd.SearchFailureIdent =>
@@ -657,6 +735,7 @@ object internal:
     // rendered tree becomes the authoritative message if the overall search
     // fails.
     def emit(missing: Missing): Expr[target] =
+      another.let(report.errorAndAbort(_))
       report.errorAndAbort(message(buildDiagnostic(missing), headline(missing)))
 
     // How many of a result's requirements, however deep, were found.
@@ -712,6 +791,9 @@ object internal:
     TypeRepr.of[target] match
       case Prohibition(_) =>
         '{scala.util.NotGiven.value}.asExprOf[target]
+
+      case repr if remembered(repr) =>
+        report.errorAndAbort("contextual value resolves without the catch-all")
 
       case _ =>
         seek(TypeRepr.of[target], Nil, 1).absolve match
