@@ -58,6 +58,14 @@ import vacuous.*
 // directing to `Bintel.read`. The exceptions are custom *scalar* leaves,
 // which decode through their `Decodable in Text` — exactly the text
 // format's blanket case for the atom the wire carries.
+//
+// `BintelInlinable`'s own methods take and return `Expr`s — its reader and its tactic are
+// capabilities, which are no `Term`'s topic, and it is a typeclass which users implement, of
+// one shape in every format — so the generators which implement them do too. What looks into
+// types and symbols, and what builds trees, is written with Gigantism; the staging summon,
+// which drives a compiler of its own, keeps the stock reflection it hands to that compiler.
+// The lists of this file's own model are the stdlib's, indexed by position; a list which
+// Gigantism gives or takes is native, and is converted where the two meet.
 object bintelInternal:
 
   // ── Expansion-time environment ─────────────────────────────────────────

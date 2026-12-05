@@ -51,6 +51,14 @@ import vacuous.*
 // entry macro — jacinta's `stagedInternal`, transposed to TEL's entry-based
 // reading (an indent travels with the reader) and to the derived engine's
 // gathering semantics for repeatable fields.
+//
+// `Inlinable`'s own methods take and return `Expr`s — its reader and its tactic are capabilities,
+// which are no `Term`'s topic, and it is a typeclass which users implement, of one shape in
+// every format — so the generators which implement them do too. What looks into types and
+// symbols, and what builds trees, is written with Gigantism; the staging summon, which drives a
+// compiler of its own, keeps the stock reflection it hands to that compiler. The lists of this
+// file's own model are the stdlib's, indexed by position; a list which Gigantism gives or takes
+// is native, and is converted where the two meet.
 object stagedInternal:
 
   // The runtime seam for a field type without an `Inlinable`: the field's
