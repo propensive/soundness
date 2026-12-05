@@ -32,11 +32,13 @@
                                                                                                   */
 package polyvinyl
 
-import scala.quoted.*
+import scala.quoted.{Expr, Quotes}
 
 import anticipation.*
 import contingency.*
 import fulminate.*
+import gigantism.*
+import murmuration.fold
 import prepositional.*
 import rudiments.map
 import vacuous.*
@@ -51,9 +53,10 @@ object Specification:
   type Raising[form, origin, failure <: Hazard] =
     (Specification in form from origin) { type Failure = failure }
 
-  def record[self: Type, origin: Type, form: Type, failure <: Hazard: Type](value: Expr[origin])
+  def record[self: Lucid, origin: Lucid, form: Lucid, failure <: Hazard: Lucid]
+    ( value: Term of origin )
     ( using Quotes )
-  :   Expr[Record] =
+  :   Term of (? <: Record) =
 
     val (target, specification) = locate[self, origin, form, failure]
     given Tactic[Specification.Error] = HaltTactic[Specification.Error, Any]()
@@ -69,10 +72,10 @@ object Specification:
   // record is read only where a `context` is given, as well as a `Tactic`. The context's type
   // is the caller's to choose, within the specification's `Context`, so that it may say more
   // than the specification can: which of several sources a record was read from, say.
-  def recordWith[self: Type, origin: Type, context: Type, form: Type, failure <: Hazard: Type]
-    ( value: Expr[origin] )
+  def recordWith[self: Lucid, origin: Lucid, context: Lucid, form: Lucid, failure <: Hazard: Lucid]
+    ( value: Term of origin )
     ( using Quotes )
-  :   Expr[Record] =
+  :   Term of (? <: Record) =
 
     val (target, specification) = locate[self, origin, form, failure]
     given Tactic[Specification.Error] = HaltTactic[Specification.Error, Any]()
@@ -84,9 +87,10 @@ object Specification:
       case '[type refined <: Record; refined] =>
         '{$target.build($value, $transform).asInstanceOf[refined]}
 
-  def tuple[self: Type, origin: Type, form: Type, failure <: Hazard: Type](value: Expr[origin])
+  def tuple[self: Lucid, origin: Lucid, form: Lucid, failure <: Hazard: Lucid]
+    ( value: Term of origin )
     ( using Quotes )
-  :   Expr[NamedTuple.AnyNamedTuple] =
+  :   Term of (? <: NamedTuple.AnyNamedTuple) =
 
     val (target, specification) = locate[self, origin, form, failure]
     given Tactic[Specification.Error] = HaltTactic[Specification.Error, Any]()
@@ -101,50 +105,50 @@ object Specification:
   // document in hand — a response schema within an OpenAPI document, say — and a specification
   // object supplying only the format's primitives. `recordExpansion` yields the refined `Record`
   // type and the transform `build` takes; `tupleExpansion` the named-tuple type and its maker.
-  def recordExpansion[origin: Type, form: Type, failure <: Hazard: Type]
-    ( target: Expr[Raising[form, origin, failure]], fields: List[(Text, Member)] )
+  def recordExpansion[origin: Lucid, form: Lucid, failure <: Hazard: Lucid]
+    ( target: Term of Raising[form, origin, failure], fields: List[(Text, Member)] )
     ( using Quotes )
-  :   (Type[?], Expr[Text -> origin -> Any]) =
+  :   (Type, Expr[Text -> origin -> Any]) =
 
     Expansion[origin, Unit, form, failure](target, false).record(fields)
 
-  def tupleExpansion[origin: Type, form: Type, failure <: Hazard: Type]
-    ( target: Expr[Raising[form, origin, failure]], fields: List[(Text, Member)] )
+  def tupleExpansion[origin: Lucid, form: Lucid, failure <: Hazard: Lucid]
+    ( target: Term of Raising[form, origin, failure], fields: List[(Text, Member)] )
     ( using Quotes )
-  :   (Type[?], Expr[origin -> Any]) =
+  :   (Type, Expr[origin -> Any]) =
 
     Expansion[origin, Unit, form, failure](target, false).tuple(fields)
 
   // The specification object whose type is `self`: as a reference for the generated code, and as
   // an instance, loaded through the macro's own classloader, for its `fields`
-  private def locate[self: Type, origin: Type, form: Type, failure <: Hazard: Type](using Quotes)
-  :   (Expr[Raising[form, origin, failure]], Specification) =
-
-    import quotes.reflect.*
+  private def locate[self: Lucid, origin: Lucid, form: Lucid, failure <: Hazard: Lucid]
+    ( using Quotes )
+  :   (Term of Raising[form, origin, failure], Specification) =
 
     // `self` is the receiver's type: a reference to the object itself, or — the inliner binds
-    // the receiver to a proxy — a reference to a value of the object's module class
-    val repr = TypeRepr.of[self]
-    val widened = repr.widenTermRefByName
+    // the receiver to a proxy — a reference to a value of the object's module class. Either
+    // widens to the type of the object's own class, which is of no kind of its own, and whose
+    // companion is the object.
+    val widened = Type[self].widen
 
-    def isModule(symbol: Symbol): Boolean = symbol.exists && symbol.flags.is(Flags.Module)
+    val found: Optional[Symbol.Module] = widened.symbol match
+      case Symbol.Class(_) | Symbol.Alias(_) | Symbol.Abstract(_) => Unset
+      case _                                                      => widened.companion
 
-    val module =
-      if isModule(repr.termSymbol) then repr.termSymbol
-      else if isModule(widened.typeSymbol) then widened.typeSymbol.companionModule
-      else Symbol.noSymbol
-
-    if !isModule(module) then
-      val shown = repr.show.tt
+    val module = found.or:
+      val shown = Type[self].show
       halt(m"record and tuple can only be called on a specification object, not $shown")
 
-    val target = Ref(module).asExprOf[Raising[form, origin, failure]]
+    val target = module.ref.narrow[Raising[form, origin, failure]]
 
     // The object's binary name: `pkg.Outer$Inner$`
     def binaryName(symbol: Symbol): String =
-      val owner = symbol.owner
-      val simple = symbol.name.stripSuffix("$")
-      if owner.isPackageDef then s"${owner.fullName}.$simple" else s"${binaryName(owner)}$$$simple"
+      val simple = symbol.name.s.stripSuffix("$")
+
+      symbol.owner match
+        case Symbol.Package(owner) => s"${owner.fullName.s}.$simple"
+        case owner: Symbol         => s"${binaryName(owner)}$$$simple"
+        case _                     => simple
 
     val name = binaryName(module) + "$"
 
@@ -173,40 +177,45 @@ object Specification:
   //
   // `contextual` is whether members are read in a `context`, as `recordWith` asks: if not, the
   // context is `Unit`, nothing asks for one, and the code generated is what it always was.
-  private class Expansion[origin: Type, context: Type, form: Type, failure <: Hazard: Type]
-    ( target: Expr[Raising[form, origin, failure]], contextual: Boolean )
+  private class Expansion[origin: Lucid, context: Lucid, form: Lucid, failure <: Hazard: Lucid]
+    ( target: Term of Raising[form, origin, failure], contextual: Boolean )
     ( using Quotes ):
-
-    import quotes.reflect.*
 
     // Within the code generated, a context is passed as a value like any other. It is tracked
     // where that code meets what is written by hand: in the type of a member, `Record.Bound`,
     // and in the specification's hooks.
+    //
+    // A reading is a function, and a `Tactic` a capability, so the code for either is held
+    // as an `Expr`: neither type can be the exact `Topic` of a `Term`.
     private type Reading = Expr[(origin, context, Tactic[failure]) -> Any]
-    private case class Field(name: Text, tpe: TypeRepr, reading: Reading)
+    private case class Field(name: Text, tpe: Type, reading: Reading)
 
     // The code reading `value` with `reading`, in `context` and under `tactic`
     private def read
       ( reading: Reading,
-        value:   Expr[origin],
-        context: Expr[context],
+        value:   Term of origin,
+        context: Term of context,
         tactic:  Expr[Tactic[failure]] )
-    :   Expr[Any] =
+    :   Term of Any =
 
-      Expr.betaReduce('{$reading($value, $context, $tactic)})
+      '{$reading($value, $context, $tactic)}.term.betaReduce
 
     // The context of a specification which has none
-    private def vacant: Expr[context] = '{()}.asExprOf[context]
+    private def vacant: Term of context = '{()}.term.narrow[context]
 
     // A call of one of the specification's contextual hooks, made as a tree: the context has
     // the caller's type, which only the expansion can check against the specification's.
-    private def hook(name: String, types: scala.List[TypeRepr], arguments: scala.List[Term])
-      ( context: Expr[context], tactic: Expr[Tactic[failure]] )
+    private def hook(name: Text, types: List[Type], arguments: List[Term])
+      ( context: Term of context, tactic: Expr[Tactic[failure]] )
     :   Term =
 
-      val method = Select.unique(target.asTerm, name)
-      val applied = if types.isEmpty then method else method.appliedToTypes(types)
-      applied.appliedToArgs(arguments).appliedToArgs(scala.List(context.asTerm, tactic.asTerm))
+      val method = target.select(name)
+
+      val applied = types match
+        case _ :: _ => Term.TypeApply(method, types*)
+        case _      => method
+
+      Term.Apply(Term.Apply(applied, arguments*), context, tactic.untyped)
 
     private type Instance = Intensional in form from origin
     private type FallibleInstance = Intensional.Fallible in form from origin
@@ -214,65 +223,57 @@ object Specification:
     private def missing(name: Text, label: Text): Nothing =
       halt(m"could not find an Intensional instance for the field $name with type $label")
 
-    def record(fields: List[(Text, Member)]): (Type[?], Expr[Text -> origin -> Any]) =
-      val (refined, transform) = expandRecord(fields)
-      (refined.asType, transform)
+    def record(fields: List[(Text, Member)]): (Type, Expr[Text -> origin -> Any]) =
+      expandRecord(fields)
 
     // A tuple's fields are read as it is built, under the `Tactic` found where it is built
-    def tuple(fields: List[(Text, Member)]): (Type[?], Expr[origin -> Any]) =
+    def tuple(fields: List[(Text, Member)]): (Type, Expr[origin -> Any]) =
       val (tuple, reading) = expandTuple(fields)
 
-      val context: Expr[context] =
-        if !contextual then vacant else Expr.summon[context].getOrElse:
-          val needed = TypeRepr.of[context].show.tt
+      val context: Term of context =
+        if !contextual then vacant else Term.summon[context].or:
+          val needed = Type[context].show
           halt(m"the tuple's fields are read in a context, but no $needed is in scope")
 
+      // A `Tactic` is a capability, which a `Term` cannot be known exactly as
       Expr.summon[Tactic[failure]] match
-        case Some(tactic) => (tuple.asType, '{data => ${read(reading, 'data, context, tactic)}})
+        case Some(tactic) => (tuple, '{data => ${read(reading, 'data, context, tactic)}})
 
         case None =>
-          val hazard = TypeRepr.of[failure].show.tt
+          val hazard = Type[failure].show
           halt(m"the tuple's fields may raise $hazard, but no Tactic for it is in scope")
-
-    private val consCtor = TypeRepr.of[Any *: EmptyTuple].absolve match
-      case AppliedType(tycon, _) => tycon
-
-    private def tupleType(elements: scala.List[TypeRepr]): TypeRepr =
-      elements.foldRight(TypeRepr.of[EmptyTuple]): (head, tail) =>
-        consCtor.appliedTo(scala.List(head, tail))
 
     // The record's transform: from a field's name and the record's data to the field's reading,
     // a context function over the `Tactic` of the code reading the field, which the refined
     // field type, `Record.Field[result, failure]`, applies there
     private def expandRecord(fields: List[(Text, Member)])
-    :   (TypeRepr, Expr[Text -> origin -> Any]) =
+    :   (Type, Expr[Text -> origin -> Any]) =
 
-      val members = fields.stdlib.map(expand(_, nested))
+      val members: List[Field] = fields.map(expand(_, nested))
 
       // The record's `origin` is fixed too, so its `data` has the origin type at the call site
-      val refined = members.foldLeft(TypeRepr.of[Record from origin]): (refined, field) =>
-        Refinement(refined, field.name.s, raising(field.tpe, TypeRepr.of[failure]))
+      val refined = members.fold(Type[Record from origin]: Type): (refined, field) =>
+        Type.Refinement.value(refined, field.name, raising(field.tpe, Type[failure]))
 
       def select
-        ( name:    Expr[Text],
-          data:    Expr[origin],
-          context: Expr[context],
+        ( name:    Term of Text,
+          data:    Term of origin,
+          context: Term of context,
           tactic:  Expr[Tactic[failure]] )
-      :   Expr[Any] =
+      :   Term of Any =
 
-        val caseDefs = members.map: field =>
-          val reading = read(field.reading, data, context, tactic)
-          CaseDef(Literal(StringConstant(field.name.s)), None, reading.asTerm)
+        val cases: List[Term.Case] = members.map: field =>
+          Term.Case(Pattern.Value(Term(field.name.s)), read(field.reading, data, context, tactic))
 
         // Unreachable through a refined record, whose fields are exactly the cases; reachable
         // through `selectDynamic` with an undeclared name
-        val missing: Expr[Nothing] =
+        val missing: Term of Nothing =
           ' {
               val field: Text = $name
               panic(m"the record has no field named $field")
             }
 
-        Match(name.asTerm, caseDefs :+ CaseDef(Wildcard(), None, missing.asTerm)).asExprOf[Any]
+        Term.Match(name, List.append(cases, Term.Case(Pattern.Wildcard(), missing))).narrow[Any]
 
       val transform: Expr[Text -> origin -> Any] =
         if contextual then
@@ -289,23 +290,23 @@ object Specification:
       (refined, transform)
 
     // A nested record: built like a top-level one, from the nested origin value
-    private def nested(fields: List[(Text, Member)]): (TypeRepr, Reading) =
+    private def nested(fields: List[(Text, Member)]): (Type, Reading) =
       val (refined, transform) = expandRecord(fields)
       (refined, '{(value, _, _) => $target.build(value, $transform)})
 
     // A tuple, nested or not, read from a value under the tactic in hand
-    private def expandTuple(fields: List[(Text, Member)]): (TypeRepr, Reading) =
-      val members = fields.stdlib.map(expand(_, expandTuple))
-      val names = tupleType(members.map { field => ConstantType(StringConstant(field.name.s)) })
-      val values = tupleType(members.map(_.tpe))
-      val tuple = TypeRepr.of[NamedTuple.NamedTuple].appliedTo(scala.List(names, values))
+    private def expandTuple(fields: List[(Text, Member)]): (Type, Reading) =
+      val members: List[Field] = fields.map(expand(_, expandTuple))
+      val names = Type.tuple(members.map[Type] { field => Type.Constant(field.name.s) }*)
+      val values = Type.tuple(members.map(_.tpe)*)
+      val tuple = Type.Applied(Type[NamedTuple.NamedTuple], names, values)
 
       def elements
-        ( data: Expr[origin], context: Expr[context], tactic: Expr[Tactic[failure]] )
-      :   Expr[scala.Seq[Object]] =
+        ( data: Term of origin, context: Term of context, tactic: Expr[Tactic[failure]] )
+      :   Term of scala.Seq[Object] =
 
-        Varargs:
-          members.map: field =>
+        Term.varargs[Object]:
+          members.map[Term of Object]: field =>
             '{${read(field.reading, data, context, tactic)}.asInstanceOf[Object]}
 
       val reading: Reading =
@@ -327,67 +328,60 @@ object Specification:
 
     private def fetch
       ( source:   Source,
-        data:     Expr[origin],
+        data:     Term of origin,
         required: Boolean,
-        context:  Expr[context],
+        context:  Term of context,
         tactic:   Expr[Tactic[failure]] )
-    :   Expr[origin] =
+    :   Term of origin =
 
       source match
         case Source.Named(name) =>
-          val nameExpr = Expr(name)
+          val field: Term of Text = Term(name)
 
-          val value =
-            if !contextual then '{$target.access($nameExpr, $data)(using $tactic)} else
-              hook("accessWith", scala.Nil, scala.List(nameExpr.asTerm, data.asTerm))
-                ( context, tactic )
+          val value: Term of origin =
+            if !contextual then '{$target.access($field, $data)(using $tactic)} else
+              hook("accessWith".tt, Nil, List(field, data))(context, tactic).narrow[origin]
 
-              . asExprOf[origin]
-
-          if required then '{$target.required($nameExpr, $value)(using $tactic)} else value
+          if required then '{$target.required($field, $value)(using $tactic)} else value
 
         case Source.Held => data
 
     private def fetchMany
       ( source:  Source,
-        data:    Expr[origin],
-        context: Expr[context],
+        data:    Term of origin,
+        context: Term of context,
         tactic:  Expr[Tactic[failure]] )
-    :   Expr[List[origin]] =
+    :   Term of List[origin] =
 
       source match
         case Source.Held => '{$target.elements($data)(using $tactic)}
 
         case Source.Named(name) =>
-          if !contextual then '{$target.repeated(${Expr(name)}, $data)(using $tactic)} else
-            hook("repeatedWith", scala.Nil, scala.List(Expr(name).asTerm, data.asTerm))
-              ( context, tactic )
-
-            . asExprOf[List[origin]]
+          if !contextual then '{$target.repeated(${Term(name)}, $data)(using $tactic)} else
+            hook("repeatedWith".tt, Nil, List(Term(name), data))(context, tactic)
+            . narrow[List[origin]]
 
     private def fetchKeyed
       ( source:  Source,
-        data:    Expr[origin],
-        context: Expr[context],
+        data:    Term of origin,
+        context: Term of context,
         tactic:  Expr[Tactic[failure]] )
-    :   Expr[List[(Text, origin)]] =
+    :   Term of List[(Text, origin)] =
 
       source match
         case Source.Held => '{$target.pairs($data)(using $tactic)}
 
         case Source.Named(name) =>
-          if !contextual then '{$target.entries(${Expr(name)}, $data)(using $tactic)} else
-            hook("entriesWith", scala.Nil, scala.List(Expr(name).asTerm, data.asTerm))
-              ( context, tactic )
-
-            . asExprOf[List[(Text, origin)]]
+          if !contextual then '{$target.entries(${Term(name)}, $data)(using $tactic)} else
+            hook("entriesWith".tt, Nil, List(Term(name), data))(context, tactic)
+            . narrow[List[(Text, origin)]]
 
     // Expands one field to its value's type and its reading from the enclosing value. `nested`
     // expands a nested record's fields in this mode. The member's reading of a single value
     // comes from `single`, and is read under the member's multiplicity by `multiply`.
     private def expand
       ( field:  (Text, Member),
-        nested: List[(Text, Member)] => (TypeRepr, Reading) )
+        nested: List[(Text, Member)] => (Type, Reading) )
     :   Field =
 
       val (name, member) = field
@@ -402,42 +396,31 @@ object Specification:
     private def single
       ( name:   Text,
         member: Member,
-        nested: List[(Text, Member)] => (TypeRepr, Reading) )
-    :   (TypeRepr, Reading) =
+        nested: List[(Text, Member)] => (Type, Reading) )
+    :   (Type, Reading) =
 
       member match
         case Member.Value(label, params, _) =>
-          ConstantType(StringConstant(label.s)).asType.absolve match
+          (Type.Constant(label.s): Type).absolve match
             case '[type label <: Label; label] =>
-              val paramsExpr: Expr[List[Text]] = '{List.from(${Expr(params.stdlib)})}
+              val paramsExpr: Term of List[Text] = Term.list[Text](params.map(Term(_)))
 
-              Expr.summon[label is Instance].absolve match
-                case
-                  Some('{$accessor: label `is` Instance `to` result}) =>
-                    val reading: Reading =
-                      '{(value, _, _) => $accessor.transform(value, $paramsExpr)}
+              def fallible: (Type, Reading) =
+                Term.summon[label is FallibleInstance].or(missing(name, label)).absolve match
+                  // A fallible instance reads under the specification's `Tactic`, which
+                  // serves the instance's own error, by contravariance, only where that error
+                  // is one the specification raises
+                  case
+                    ' {
+                        type error <: Hazard
 
-                    (TypeRepr.of[result], reading)
+                        $fallible: ((`label` `is` FallibleInstance `to` result)
+                            { type Error = error })
+                      } =>
 
-                case _ =>
-                  Expr.summon[label is FallibleInstance].absolve match
-                    case None => missing(name, label)
-
-                    // A fallible instance reads under the specification's `Tactic`, which
-                    // serves the instance's own error, by contravariance, only where that error
-                    // is one the specification raises
-                    case
-                      Some
-                        ( ' {
-                              type error <: Hazard
-
-                              $fallible: ((`label` `is` FallibleInstance `to` result)
-                                  { type Error = error })
-                            } ) =>
-
-                      if !(TypeRepr.of[error] <:< TypeRepr.of[failure]) then
-                        val raised = TypeRepr.of[error].show.tt
-                        val failure = TypeRepr.of[failure].show.tt
+                      if !(Type[error] <:< Type[failure]) then
+                        val raised = Type[error].show
+                        val failure = Type[failure].show
                         val specification = m"the specification's $failure"
                         halt(m"the instance for $label raises $raised, not $specification")
 
@@ -450,38 +433,48 @@ object Specification:
                               $fallible.transform(value, $paramsExpr)(using own)
                           }
 
-                      (TypeRepr.of[result], reading)
+                      (Type[result], reading)
+
+              Term.summon[label is Instance].lay(fallible):
+                case '{$accessor: label `is` Instance `to` result} =>
+                  val reading: Reading =
+                    '{(value, _, _) => $accessor.transform(value, $paramsExpr)}
+
+                  (Type[result], reading)
+
+                case _ =>
+                  fallible
 
         case Member.Record(fields, _) => nested(fields)
 
         case Member.Union(alternatives, _) =>
           // Each alternative, read under its own multiplicity from the value in hand
-          val readings: scala.List[(Text, TypeRepr, Reading)] =
-            alternatives.stdlib.map: (kind, alternative) =>
+          val readings: List[(Text, Type, Reading)] =
+            alternatives.map: (kind, alternative) =>
               val (result, reading) = single(name, alternative, nested)
               val multiplicity = alternative.multiplicity
               val (tpe, multiplied) = multiply(Source.Held, multiplicity, result, reading)
               (kind, tpe, multiplied)
 
-          val union = readings.map(_(1)).reduce(OrType(_, _))
-          val kinds = readings.map(_(0).s)
+          val union: Type = readings.map(_(1)) match
+            case head :: tail => tail.fold(head)(Type.Union(_, _))
+            case _            => halt(m"the union for the field $name has no alternatives")
+
+          val kinds: Term of List[Text] = Term.list[Text](readings.map { reading => Term(reading(0)) })
 
           def dispatch
-            ( value: Expr[origin], context: Expr[context], tactic: Expr[Tactic[failure]] )
-          :   Expr[Any] =
+            ( value: Term of origin, context: Term of context, tactic: Expr[Tactic[failure]] )
+          :   Term of Any =
 
-            val caseDefs = readings.map: (kind, _, reading) =>
-              val chosen = read(reading, value, context, tactic)
-              CaseDef(Literal(StringConstant(kind.s)), None, chosen.asTerm)
+            val cases: List[Term.Case] = readings.map: (kind, _, reading) =>
+              Term.Case(Pattern.Value(Term(kind.s)), read(reading, value, context, tactic))
 
-            val unknown: Expr[Nothing] =
-              ' {
-                  val offered = List.from(${Expr(kinds)}.map(_.tt))
-                  $target.unoffered($target.kind($value), offered)(using $tactic)
-                }
+            val unknown: Term of Nothing =
+              '{$target.unoffered($target.kind($value), $kinds)(using $tactic)}
 
-            val fallback = CaseDef(Wildcard(), None, unknown.asTerm)
-            Match('{$target.kind($value)}.asTerm, caseDefs :+ fallback).asExprOf[Any]
+            val fallback = Term.Case(Pattern.Wildcard(), unknown)
+            val scrutinee: Term of Text = '{$target.kind($value)}
+            Term.Match(scrutinee, List.append(cases, fallback)).narrow[Any]
 
           (union, '{(value, context, tactic) => ${dispatch('value, 'context, 'tactic)}})
 
@@ -491,11 +484,11 @@ object Specification:
     private def multiply
       ( source:       Source,
         multiplicity: Multiplicity,
-        result:       TypeRepr,
+        result:       Type,
         reading:      Reading )
-    :   (TypeRepr, Reading) =
+    :   (Type, Reading) =
 
-      result.asType.absolve match
+      result.absolve match
         case '[result] => multiplicity match
           case Multiplicity.One =>
             val multiplied: Reading =
@@ -519,7 +512,7 @@ object Specification:
                     else ${read(reading, 'value, 'context, 'tactic)}
                 }
 
-            (TypeRepr.of[Optional[result]], multiplied)
+            (Type[Optional[result]], multiplied)
 
           case Multiplicity.Many =>
             val multiplied: Reading =
@@ -529,7 +522,7 @@ object Specification:
                       ${read(reading, 'value, 'context, 'tactic)}.asInstanceOf[result]
                 }
 
-            (TypeRepr.of[List[result]], multiplied)
+            (Type[List[result]], multiplied)
 
           case Multiplicity.Keyed =>
             val multiplied: Reading =
@@ -542,7 +535,7 @@ object Specification:
                     Map.from(pairs)
                 }
 
-            (TypeRepr.of[Map[Text, result]], multiplied)
+            (Type[Map[Text, result]], multiplied)
 
           // The specification's own collection, which is given how to read each of its
           // elements and reads none until it is asked: the reading is passed as it is, to be
@@ -564,21 +557,22 @@ object Specification:
                   . asInstanceOf[(origin, context^, Tactic[failure]) -> result]
                 }
 
-            val series =
-              TypeSelect(target.asTerm, "Series").tpe
-              . appliedTo(scala.List(TypeRepr.of[context], result))
+            val series = Type.Applied
+              ( target.tpe.typeMember("Series".tt).or(halt(m"the specification has no Series")),
+                Type[context],
+                result )
 
             val multiplied: Reading =
               ' {
                   (data, context, tactic) =>
                     $ {
                         hook
-                          ( "series",
-                            scala.List(TypeRepr.of[context], result),
-                            scala.List(Expr(name).asTerm, 'data.asTerm, each.asTerm) )
+                          ( "series".tt,
+                            List(Type[context], result),
+                            List(Term(name), 'data.term, each.term) )
                           ( 'context, 'tactic )
 
-                        . asExprOf[Any]
+                        . narrow[Any]
                       }
                 }
 
@@ -587,15 +581,16 @@ object Specification:
     // `Record.Field[result, error]`, as an application of the alias itself, found by its symbol:
     // its expansion names a context function over a capability, which a `Type` cannot carry
     // across a quote.
-    private val fieldAlias: TypeRepr =
-      Symbol.requiredModule("polyvinyl.Record").typeMember("Field").typeRef
+    private def alias(name: Text): Type =
+      Symbol.Module.named("polyvinyl.Record".tt).let(_.typeMember(name)).let(_.reference)
+      . or(halt(m"polyvinyl.Record.$name was not found"))
 
-    private val boundAlias: TypeRepr =
-      Symbol.requiredModule("polyvinyl.Record").typeMember("Bound").typeRef
+    private val fieldAlias: Type = alias("Field".tt)
+    private val boundAlias: Type = alias("Bound".tt)
 
-    private def raising(result: TypeRepr, error: TypeRepr): TypeRepr =
-      if contextual then boundAlias.appliedTo(scala.List(result, TypeRepr.of[context], error))
-      else fieldAlias.appliedTo(scala.List(result, error))
+    private def raising(result: Type, error: Type): Type =
+      if contextual then Type.Applied(boundAlias, result, Type[context], error)
+      else Type.Applied(fieldAlias, result, error)
 
   // How many values a field carries: exactly one, at most one (read as `Optional`), any number
   // (read as a `List`), or any number each under a name (read as a `Map[Text, _]`). The
