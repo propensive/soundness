@@ -33,14 +33,13 @@
 package obligatory
 
 import scala.annotation.*
-import scala.quoted.{Type, *}
+import scala.quoted.{Expr, Quotes}
 
 import anticipation.*
 import contingency.*
 import distillate.*
 import fulminate.*
 import gigantism.*
-import inimitable.*
 import jacinta.*
 import parasite.*
 import prepositional.*
@@ -50,32 +49,59 @@ import urticose.*
 import vacuous.*
 
 object internal:
-  def methodNames[interface: Type]: Macro[List[Text]] =
-    import quotes.reflect.*
+  // The methods an interface declares which are annotated `@rpc`, or which override one
+  // that is.
+  private def rpcMethods[interface: Lucid](using Quotes): List[Symbol.Method] =
+    val symbol = Type[interface].classSymbol.or:
+      halt(m"${Type[interface].show} is not a trait or a class")
 
-    val rpcType = TypeRepr.of[rpc].typeSymbol
+    symbol.ownMethods.filter: method =>
+      List.concat(method.annotations, method.overridden.bind(_.annotations))
+      . exists(_.tpe <:< Type[rpc])
 
-    val names = TypeRepr.of[interface].typeSymbol.declaredMethods.filter: method =>
-      val annotations = method.annotations ++ method.allOverriddenSymbols.flatMap(_.annotations)
-      annotations.exists(_.tpe.typeSymbol == rpcType)
+  // The one clause of parameters which a remote method has.
+  private def parametersOf(method: Symbol.Method)(using Quotes): List[Symbol.Field] =
+    method.parameters match
+      case clause :: more if List.nil(more) => clause
 
-    . map: method => Expr(method.name)
+      case _ =>
+        halt(112, 1, m"the method ${method.name} must have exactly one parameter list")
+
+  private def resultOf(method: Symbol.Method)(using Quotes): Type = method.info match
+    case Type.Method(_, result) => result
+
+    case _ =>
+      halt(m"the type of method ${method.name} has the unexpected type, ${method.info.show}")
+
+  // The code which encodes an argument of a remote method as JSON.
+  private def encoded(method: Symbol.Method, parameter: Symbol.Field, argument: Term)
+    ( using Quotes )
+  :   Term of Json =
+
+    parameter.info.absolve match
+      case '[param] =>
+        val encoder = Term.summon[param is Encodable in Json].or:
+          halt:
+            m"""
+              could not find a contextual ${Type[param is Encodable in Json].show} instance for
+              parameter ${parameter.name} of ${method.name}
+            """
+
+        '{$encoder.encoded(${argument.narrow[param]})}
+
+  def methodNames[interface: Lucid](using Quotes): Term of List[Text] =
+    val names: List[Term of String] = rpcMethods[interface].map { method => Term(method.name.s) }
 
     // The names are quoted as plain strings and converted at runtime: quoting `Text` values
     // directly gives the expansion a result type whose opaque `Text` freshens against a
     // capture-checked expansion site.
-    '{List(${Varargs(names)}*).map(_.tt)}
+    '{List(${Term.varargs[String](names)}*).map(_.tt)}
 
-  def dispatcher[interface: Type](target: Expr[interface]): Macro[Json => Optional[Json]] =
-    import quotes.reflect.*
+  // The dispatcher is a function, whose type captures, so it is an `Expr` and not a `Term`.
+  def dispatcher[interface: Lucid](target: Term of interface)(using Quotes)
+  :   Expr[Json => Optional[Json]] =
 
-    val rpcType = TypeRepr.of[rpc].typeSymbol
-    val bareType = TypeRepr.of[bare].typeSymbol
-    val interface = TypeRepr.of[interface]
-
-    val rpcMethods = interface.typeSymbol.declaredMethods.filter: method =>
-      val annotations = method.annotations ++ method.allOverriddenSymbols.flatMap(_.annotations)
-      annotations.exists(_.tpe.typeSymbol == rpcType)
+    val rpcMethods = this.rpcMethods[interface]
 
     ' {
         json =>
@@ -94,13 +120,13 @@ object internal:
               val request = json.as[JsonRpc.Request]
 
               $ {
-                  val cases = rpcMethods.map: method =>
-                    val params = method.paramSymss.head.map: param =>
+                  val cases: List[Term.Case] = rpcMethods.map: method =>
+                    val arguments: List[Term] = List.head(method.parameters).map: parameter =>
                       // A `@bare` parameter is decoded from the whole `params` value; every other
                       // parameter is decoded from the like-named field of a `params` object.
-                      val bare = param.annotations.exists(_.tpe.typeSymbol == bareType)
+                      val bare = parameter.annotations.exists(_.tpe <:< Type[bare])
 
-                      param.info.asType.absolve match
+                      parameter.info.absolve match
                         // Summon the schema-carrying `Json.Decodable` rather than a
                         // plain `Decodable in Json`: for a `Json`-typed parameter the
                         // latter is ambiguous between jacinta's carrier and
@@ -111,320 +137,179 @@ object internal:
                         case '[param] =>
                           val source =
                             if bare then '{request.params}
-                            else '{request.params(${Expr(param.name)})}
+                            else '{request.params(${Term(parameter.name.s)})}
 
-                          ' {
-                              scala.compiletime.summonInline[param is Json.Decodable]
-                              . decoded($source)
-                            }
+                          val argument: Term =
+                            ' {
+                                scala.compiletime.summonInline[param is Json.Decodable]
+                                . decoded($source)
+                              }
 
-                          . asTerm
+                          argument
 
-                    val application = Apply(Select(target.asTerm, method), params)
+                    val application = Term.Apply(target.select(method), arguments*)
 
-                    val result: TypeRepr = method.info.absolve match
-                      case MethodType(_, _, result) => result
+                    val rhs: Term = resultOf(method).absolve match
+                      case '[Unit]   => '{${application.narrow[Any]} yet Unset}
 
-                      case _ =>
-                        halt:
-                          m"""
-                            the type of method ${method.name} has the unexpected type,
-                            ${method.info.show}
-                          """
-
-                    val rhs = result.asType.absolve match
-                      case '[Unit]   => '{${application.asExpr} yet Unset}
-
-                      case '[result] => Expr.summon[result is Encodable in Json] match
-                        case Some(encoder) =>
-                          ' {
-                              JsonRpc.Response
-                                ( "2.0",
-                                  $encoder.encode(${application.asExprOf[result]}),
-                                  request.id )
-
-                              . in[Json]
-                            }
-
-                        case None =>
+                      case '[result] =>
+                        val encoder = Term.summon[result is Encodable in Json].or:
                           halt:
                             m"""
                               could not find a contextual
-                              ${TypeRepr.of[result is Encodable in Json].show} instance for the
+                              ${Type[result is Encodable in Json].show} instance for the
                               return type of ${method.name}
                             """
 
-                    CaseDef(Literal(StringConstant(method.name)), None, rhs.asTerm)
+                        ' {
+                            JsonRpc.Response
+                              ( "2.0",
+                                $encoder.encode(${application.narrow[result]}),
+                                request.id )
+
+                            . in[Json]
+                          }
+
+                    Term.Case(Pattern.Value(Term(method.name.s)), rhs)
 
                   // An unknown method is a fault the serving loop reports as an error response;
                   // the tactic is minted here, as the decoders' is, since the dispatcher may
                   // retain none.
                   val wildcard =
-                    val rhs =
+                    val rhs: Term =
                       ' {
                           abort(JsonRpc.Error(JsonRpc.Error.Reason.UnknownMethod))
                             ( using ThrowTactic() )
                         }
 
-                    CaseDef(Wildcard(), None, rhs.asTerm)
+                    Term.Case(Pattern.Wildcard(), rhs)
 
-                  Match('method.asTerm, cases :+ wildcard).asExprOf[Optional[Json]]
+                  Term.Match('method.term, List.append(cases, wildcard)).narrow[Optional[Json]]
                 }
       }
 
-  def remote[interface: Type](url: Expr[HttpUrl]): Macro[interface] =
-    import quotes.reflect.*
+  def remote[interface: Lucid](url: Term of HttpUrl)(using Quotes): Term of interface =
+    val implementation = Term.implementation(Type[interface], rpcMethods[interface]):
+      (method, arguments) =>
+        val parameters = parametersOf(method)
 
-    val rpcType = TypeRepr.of[rpc].typeSymbol
-    val interface = TypeRepr.of[interface]
+        val entries: List[Term of (String, Json)] =
+          arguments.zip(parameters).map: (argument, parameter) =>
+            val entry: Term of (String, Json) =
+              '{${Term(parameter.name.s)} -> ${encoded(method, parameter, argument)}}
 
-    val rpcMethods = interface.typeSymbol.declaredMethods.filter: method =>
-      val allAnnotations = method.annotations ++ method.allOverriddenSymbols.flatMap(_.annotations)
-      allAnnotations.exists(_.tpe.typeSymbol == rpcType)
+            entry
 
-    def decls(classSymbol: Symbol) = rpcMethods.map: method =>
-      Symbol.newMethod(classSymbol, method.name, method.info, Flags.EmptyFlags, Symbol.noSymbol)
+        val result = resultOf(method)
+        val notification = result =:= Type[Unit]
+        val methodName: Term of Text = Term(method.name)
 
-    val parents  = scala.collection.immutable.List(TypeTree.of[Object], TypeTree.of[interface])
+        // `Monitor`, `Probate` and `Online` are capabilities, which a `Term` cannot be known
+        // exactly as
+        Expr.summon[Monitor] match
+          case Some(monitor) => Expr.summon[Probate] match
+            case Some(probate) => Expr.summon[Online] match
+              case Some(online) =>
+                if notification then
+                  ' {
+                      val json = Map(${Term.varargs[(String, Json)](entries)}*).in[Json]
 
-    val module =
-      Symbol.newModule
-        ( owner    = Symbol.spliceOwner,
-          name     = Symbol.freshName(interface.typeSymbol.name),
-          modFlags = Flags.EmptyFlags,
-          clsFlags = Flags.EmptyFlags,
-          parents  = _ => parents.map(_.tpe),
-          decls    = decls,
-          privateWithin = Symbol.noSymbol )
+                      safely[Async.Error]:
+                        JsonRpc.notification($url, $methodName, json)
+                          ( using $monitor, $probate, $online )
 
-    val classSymbol = module.moduleClass
+                        . await()(using $monitor)
 
-    val defDefs = rpcMethods.map: method =>
-      val paramSymbols = method.paramSymss.head
-      val runSym = classSymbol.declaredMethod(method.name).head
+                      . yet (())
+                    }
+                else result.absolve match
+                  case '[result] =>
+                    val decoder = Term.summon[result is Json.Decodable].or:
+                      halt:
+                        m"""
+                          a contextual ${Type[result is Decodable in Json].show} was not
+                          found
+                        """
 
-      DefDef(runSym, {
-        case scala.collection.immutable.List(params) =>
-          given Quotes = runSym.asQuotes
-
-          val entries = params.zip(paramSymbols).map: (ident, param) =>
-            param.info.asType match
-              case '[param] =>
-                Expr.summon[param is Encodable in Json] match
-                  case Some('{$encoder: (`param` `is` Encodable `in` Json)}) =>
-                    val name = Expr(param.name)
-                    '{$name -> ${encoder}.encoded(${ident.asExprOf[param]})}
-
-                  case _ =>
-                    halt:
-                      m"""
-                        could not find a contextual ${TypeRepr.of[param is Encodable in Json].show}
-                        instance for parameter parameter ${param.name} of ${method.name}
-                      """
-
-              case _ =>
-                halt:
-                  m"""
-                    all remote methods in ${TypeRepr.of[interface].show} must have a single
-                    parameter list
-                  """
-
-          val result: TypeRepr = runSym.info.absolve match
-            case MethodType(_, _, result) => result
-
-            case _ =>
-              halt:
-                m"the type of method ${method.name} has the unexpected type, ${method.info.show}"
-
-          val notification = result.dealias.typeSymbol == TypeRepr.of[Unit].dealias.typeSymbol
-          val id = if notification then '{Unset} else Expr(Uuid()(using capricious.Random.secure).show)
-          val methodName = Expr(method.name.tt)
-
-          Expr.summon[Monitor] match
-            case Some(monitor) => Expr.summon[Probate] match
-              case Some(probate) => Expr.summon[Online] match
-                case Some(online) =>
-                  if notification then Some:
                     ' {
-                        val json = Map(${Varargs(entries)}*).in[Json]
+                        val json = Map(${Term.varargs[(String, Json)](entries)}*).in[Json]
 
-                        safely[Async.Error]:
-                          JsonRpc.notification($url, $methodName, json)
+                        // An explicit throwing tactic rather than `unsafely`, as in
+                        // `client` below: the await's failure throws in place for the
+                        // caller of the generated method, which declares no tactic.
+                        val tactic: ThrowTactic[Async.Error]^ = ThrowTactic()
+
+                        val response =
+                          JsonRpc.request($url, $methodName, json)
                             ( using $monitor, $probate, $online )
 
-                          . await()(using $monitor)
+                          . await()(using $monitor)(using tactic)
 
-                        . yet (())
+                        $decoder.decoded(response)
                       }
 
-                    . asTerm
-                  else result.asType.absolve match
-                    case '[result] => Expr.summon[result is Json.Decodable] match
-                      case Some(decoder) =>
-                        Some:
-                          ' {
-                              val json = Map(${Varargs(entries)}*).in[Json]
+              case _ => halt(112, 6, m"a contextual `Online` instance is required")
 
-                              // An explicit throwing tactic rather than `unsafely`, as in
-                              // `client` below: the await's failure throws in place for the
-                              // caller of the generated method, which declares no tactic.
-                              val tactic: ThrowTactic[Async.Error]^ = ThrowTactic()
+            case _ => halt(112, 3, m"a contextual `Probate` instance is required")
 
-                              val response =
-                                JsonRpc.request($url, $methodName, json)
-                                  ( using $monitor, $probate, $online )
+          case _ => halt(112, 4, m"a contextual `Monitor` instance is required")
 
-                                . await()(using $monitor)(using tactic)
+    implementation.narrow[interface]
 
-                              $decoder.decoded(response)
-                            }
+  def client[interface: Lucid](rpc: Term of JsonRpc)(using Quotes): Term of interface =
+    val implementation = Term.implementation(Type[interface], rpcMethods[interface]):
+      (method, arguments) =>
+        val parameters = parametersOf(method)
 
-                          . asTerm
+        // A `@bare` parameter is sent as the whole `params` value, mirroring the dispatcher's
+        // treatment of it; anything else is a member of a `params` object.
+        val values: List[Term of Json] =
+          arguments.zip(parameters).filter(_(1).annotations.exists(_.tpe <:< Type[bare])).map:
+            (argument, parameter) => encoded(method, parameter, argument)
 
-                      case _ =>
-                        halt:
-                          m"""
-                            a contextual ${TypeRepr.of[result is Decodable in Json].show} was not
-                            found
-                          """
+        val payload: Term of Json = values match
+          case value :: more =>
+            if List.nil(more) then value
+            else halt(m"the method ${method.name} declares more than one `@bare` parameter")
 
-                case _ => halt(112, 6, m"a contextual `Online` instance is required")
+          case _ =>
+            val entries: List[Term of (String, Json)] =
+              arguments.zip(parameters).map: (argument, parameter) =>
+                val entry: Term of (String, Json) =
+                  '{${Term(parameter.name.s)} -> ${encoded(method, parameter, argument)}}
 
-              case _ => halt(112, 3, m"a contextual `Probate` instance is required")
+                entry
 
-            case _ => halt(112, 4, m"a contextual `Monitor` instance is required")
+            '{Map(${Term.varargs[(String, Json)](entries)}*).in[Json]}
 
-        case _ =>
-          halt(112, 1, m"the method ${method.name} must have exactly one parameter list")
-      })
+        val result = resultOf(method)
+        val methodName: Term of Text = Term(method.name)
 
-    val modDef = ClassDef.module(module, parents, body = defDefs)
+        if result =:= Type[Unit] then '{JsonRpc.notification($rpc, $methodName, $payload)}
+        else result.absolve match
+          case '[result] => Expr.summon[Monitor] match
+            case Some(monitor) =>
+              // The tactics are constructed and passed explicitly rather than through
+              // `unsafely: …`, whose block is a context function; each generated method would
+              // re-elaborate that context-function type, and the fresh root capabilities minted
+              // for its `ThrowTactic^`/`CanThrow` parameters are memoized from the first
+              // method's expansion, so a later method's block fails to conform (upstream
+              // #26547). A `ThrowTactic` throws in place — exactly `unsafely`'s behaviour for
+              // a throwing tactic — so the semantics are unchanged. The result's decoder is
+              // summoned here, under the call's own tactic: one derived at expansion would
+              // retain the expansion site's, which a shared connection may not hold.
+              ' {
+                  val tactic: ThrowTactic[JsonRpc.Error]^ = ThrowTactic()
+                  given decoding: (Tactic[Json.Error]^) = ThrowTactic()
 
-    Block(modDef.toList, Ref(module)).asExprOf[interface]
+                  val response =
+                    JsonRpc.outcome(JsonRpc.call($rpc, $methodName, $payload))
+                      ( using $monitor, tactic )
 
-  def client[interface: Type](rpc: Expr[JsonRpc]): Macro[interface] =
-    import quotes.reflect.*
+                  scala.compiletime.summonInline[result is Json.Decodable].decoded(response)
+                }
 
-    val rpcType = TypeRepr.of[rpc].typeSymbol
-    val bareType = TypeRepr.of[bare].typeSymbol
-    val interface = TypeRepr.of[interface]
+            case None =>
+              halt(m"a contextual `Monitor` instance is required")
 
-    val rpcMethods = interface.typeSymbol.declaredMethods.filter: method =>
-      val allAnnotations = method.annotations ++ method.allOverriddenSymbols.flatMap(_.annotations)
-      allAnnotations.exists(_.tpe.typeSymbol == rpcType)
-
-    def decls(classSymbol: Symbol) = rpcMethods.map: method =>
-      Symbol.newMethod(classSymbol, method.name, method.info, Flags.EmptyFlags, Symbol.noSymbol)
-
-    val parents  = scala.collection.immutable.List(TypeTree.of[Object], TypeTree.of[interface])
-
-    val module =
-      Symbol.newModule
-        ( owner    = Symbol.spliceOwner,
-          name     = Symbol.freshName(interface.typeSymbol.name),
-          modFlags = Flags.EmptyFlags,
-          clsFlags = Flags.EmptyFlags,
-          parents  = _ => parents.map(_.tpe),
-          decls    = decls,
-          privateWithin = Symbol.noSymbol )
-
-    val classSymbol = module.moduleClass
-
-    val defDefs = rpcMethods.map: method =>
-      val paramSymbols = method.paramSymss.head
-      val runSym = classSymbol.declaredMethod(method.name).head
-
-      DefDef(runSym, {
-        case scala.collection.immutable.List(params) =>
-          given Quotes = runSym.asQuotes
-
-          val entries = params.zip(paramSymbols).map: (ident, param) =>
-            param.info.asType match
-              case '[param] =>
-                Expr.summon[param is Encodable in Json] match
-                  case Some('{$encoder: (`param` `is` Encodable `in` Json)}) =>
-                    val name = Expr(param.name)
-                    '{$name -> ${encoder}.encoded(${ident.asExprOf[param]})}
-
-                  case _ =>
-                    halt:
-                      m"""
-                        could not find a contextual ${TypeRepr.of[param is Encodable in Json].show}
-                        instance for parameter ${param.name} of ${method.name}
-                      """
-
-              case _ =>
-                halt:
-                  m"""
-                    all remote methods in ${TypeRepr.of[interface].show} must have a single
-                    parameter list
-                  """
-
-          // A `@bare` parameter is sent as the whole `params` value, mirroring the dispatcher's
-          // treatment of it; anything else is a member of a `params` object.
-          val bareValues = params.zip(paramSymbols).collect:
-            case (ident, param) if param.annotations.exists(_.tpe.typeSymbol == bareType) =>
-              param.info.asType.absolve match
-                case '[param] => Expr.summon[param is Encodable in Json] match
-                  case Some('{$encoder: (`param` `is` Encodable `in` Json)}) =>
-                    '{${encoder}.encoded(${ident.asExprOf[param]})}
-
-                  case _ =>
-                    halt:
-                      m"""
-                        could not find a contextual
-                        ${TypeRepr.of[param is Encodable in Json].show} instance for parameter
-                        ${param.name} of ${method.name}
-                      """
-
-          val payload: Expr[Json] = bareValues match
-            case scala.collection.immutable.Nil        => '{Map(${Varargs(entries)}*).in[Json]}
-            case scala.collection.immutable.List(bare) => bare
-
-            case _ =>
-              halt(m"the method ${method.name} declares more than one `@bare` parameter")
-
-          val result: TypeRepr = runSym.info.absolve match
-            case MethodType(_, _, result) => result
-
-          val notification = result.dealias.typeSymbol == TypeRepr.of[Unit].dealias.typeSymbol
-          val methodName = Expr(method.name.tt)
-
-          if notification then Some:
-            '{JsonRpc.notification($rpc, $methodName, $payload)}.asTerm
-          else result.asType.absolve match
-            case '[result] => Expr.summon[Monitor] match
-              case Some(monitor) =>
-                Some:
-                  // The tactics are constructed and passed explicitly rather than through
-                  // `unsafely: …`, whose block is a context function; each generated method would
-                  // re-elaborate that context-function type, and the fresh root capabilities minted
-                  // for its `ThrowTactic^`/`CanThrow` parameters are memoized from the first
-                  // method's expansion, so a later method's block fails to conform (upstream
-                  // #26547). A `ThrowTactic` throws in place — exactly `unsafely`'s behaviour for
-                  // a throwing tactic — so the semantics are unchanged. The result's decoder is
-                  // summoned here, under the call's own tactic: one derived at expansion would
-                  // retain the expansion site's, which a shared connection may not hold.
-                  ' {
-                      val tactic: ThrowTactic[JsonRpc.Error]^ = ThrowTactic()
-                      given decoding: (Tactic[Json.Error]^) = ThrowTactic()
-
-                      val response =
-                        JsonRpc.outcome(JsonRpc.call($rpc, $methodName, $payload))
-                          ( using $monitor, tactic )
-
-                      scala.compiletime.summonInline[result is Json.Decodable].decoded(response)
-                    }
-
-                  . asTerm
-
-              case None =>
-                halt(m"a contextual `Monitor` instance is required")
-
-        case _ =>
-          halt(112, 1, m"the method ${method.name} must have exactly one parameter list")
-      })
-
-    val modDef = ClassDef.module(module, parents, body = defDefs)
-
-    Block(modDef.toList, Ref(module)).asExprOf[interface]
+    implementation.narrow[interface]
