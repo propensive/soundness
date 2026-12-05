@@ -34,7 +34,7 @@ package synesthesia
 
 import scala.annotation.*
 import scala.collection.immutable.Seq
-import scala.quoted.{Type, *}
+import scala.quoted.{Expr, Quotes}
 
 import anticipation.*
 import contingency.*
@@ -48,99 +48,122 @@ import monotonous.*
 import prepositional.*
 import rudiments.*
 import spectacular.*
+import symbolism.*
 import turbulence.*
 import vacuous.*
 import zephyrine.*
 
 object internal:
-  def prompt(context: Expr[StringContext], arguments0: Expr[Seq[Any]], human: Boolean)
-  :   Macro[Discourse] =
+  def prompt(context: Term of StringContext, arguments0: Term of Seq[Any], human: Boolean)
+    ( using Quotes )
+  :   Term of (? <: Discourse) =
 
-    import quotes.reflect.*
+    val parts: List[String] =
+      context.value.or(halt(m"the interpolated string is not a literal")).parts.to(List)
 
-    val parts: List[String] = context.valueOrAbort.parts.to(List)
-    val arguments = arguments0.absolve match case Lifts.Varargs(arguments) => arguments
+    val arguments = arguments0.absolve match case Term.Varargs(arguments) => arguments
 
     // Hoisted from the `map` below: a quote (with its implicit summons) inside a combinator
     // lambda in a macro risks the `wildApprox` crash.
-    def encode(value: Expr[Any]): Expr[Text] =
+    def encode(value: Term of Any): Term of Text =
       value.absolve match
         case '{$argument: argument} =>
-          Expr.summon[argument is Showable] match
-            case Some(showable) =>
-              '{$showable.text($argument)}
+          val showable = Term.summon[argument is Showable].or:
+            halt(m"could not find a contextual `${Type[argument].show} is Showable` instance")
 
-            case None =>
-              halt:
-                m"could not find a contextual `${TypeRepr.of[argument].show} is Showable` instance"
+          '{$showable.text($argument)}
 
     val insertions = arguments.map(encode)
 
-    def concatenate(insertions: List[Expr[Text]], parts: List[String], done: Expr[String])
-    :   Expr[String] =
+    def concatenate(insertions: List[Term of Text], parts: List[String], done: Term of String)
+    :   Term of String =
 
       insertions.absolve match
-        case Nil => done
-
         case insertion :: insertions2 => parts.absolve match
           case part :: parts2 =>
-            concatenate(insertions2, parts2, '{$done+$insertion+${Expr(part)}})
+            concatenate(insertions2, parts2, '{$done+$insertion+${Term(part)}})
+
+        case _ => done
 
     val result = parts.absolve match
-      case head :: tail => concatenate(insertions, tail, Expr(head))
-
-    val types = parts.map(StringConstant(_)).map(ConstantType(_).asType).reverse
+      case head :: tail => concatenate(insertions, tail, Term(head))
 
     if human then '{Discourse.Human($result.tt)} else '{Discourse.Agent($result.tt)}
 
 
-  def spec[interface: Type]: Macro[interface is Mcp.Specification] =
-    import quotes.reflect.*
+  def spec[interface: Lucid](using Quotes): Term of (interface is Mcp.Specification) =
+    val interfaceClass: Symbol.Class =
+      Type[interface].classSymbol.or(halt(m"${Type[interface].show} is not a class or a trait"))
 
-    val toolType = TypeRepr.of[tool].typeSymbol
-    val promptType = TypeRepr.of[prompt].typeSymbol
-    val aboutType = TypeRepr.of[about].typeSymbol
-    val titleType = TypeRepr.of[title].typeSymbol
-    val uiType = TypeRepr.of[ui].typeSymbol
-    val resourceType = TypeRepr.of[resource].typeSymbol
-    val interface = TypeRepr.of[interface]
+    // A method's annotations, and those of the methods it overrides.
+    def annotations(method: Symbol.Method): List[Term] =
+      method.annotations + method.overridden.bind(_.annotations)
 
-    val toolMethods = interface.typeSymbol.declaredMethods.filter: method =>
-      val allAnnotations = method.annotations ++ method.allOverriddenSymbols.flatMap(_.annotations)
-      allAnnotations.exists(_.tpe.typeSymbol == toolType)
+    // The first annotation of a given type among some.
+    def first[kind: Lucid](annotations: List[Term]): Optional[Term of kind] =
+      annotations.filter(_.tpe <:< Type[kind]) match
+        case found :: _ => found.narrow[kind]
+        case _          => Unset
 
-    val promptMethods = interface.typeSymbol.declaredMethods.filter: method =>
-      val allAnnotations = method.annotations ++ method.allOverriddenSymbols.flatMap(_.annotations)
-      allAnnotations.exists(_.tpe.typeSymbol == promptType)
+    def annotated[kind: Lucid]: List[Symbol.Method] = interfaceClass.ownMethods.filter: method =>
+      first[kind](annotations(method)).present
 
-    val resourceMethods = interface.typeSymbol.declaredMethods.filter: method =>
-      val allAnnotations = method.annotations ++ method.allOverriddenSymbols.flatMap(_.annotations)
-      allAnnotations.exists(_.tpe.typeSymbol == resourceType)
+    val toolMethods: List[Symbol.Method] = annotated[tool]
+    val promptMethods: List[Symbol.Method] = annotated[prompt]
+    val resourceMethods: List[Symbol.Method] = annotated[resource]
 
-    val jsonErrors = Expr.summon[Tactic[Json.Error]].getOrElse:
+    val jsonErrors = Term.summon[Tactic[Json.Error]].or:
       halt(m"could not find a contextual `Tactic[Json.Error]` instance")
 
-    val mcpErrors = Expr.summon[Tactic[Mcp.Error]].getOrElse:
+    val mcpErrors = Term.summon[Tactic[Mcp.Error]].or:
       halt(m"could not find a contextual `Tactic[Mcp.Error]` instance")
+
+    // The parameters of a method's first clause, if it has one.
+    def parameters(method: Symbol.Method): List[Symbol.Field] = method.parameters match
+      case first :: _ => first
+      case _          => Nil
+
+    // The type a method returns, once its parameters — in one clause or two — are applied.
+    def resultOf(method: Symbol.Method): Type = method.info match
+      case Type.Method(_, Type.Method(_, result)) => result
+      case Type.Method(_, result)                 => result
+      case result                                 => result
 
     // A parameter is required in the input schema unless its type admits `Unset` or it has a
     // default argument; a missing one is then `Unset` or the default, rather than an error.
-    def admitsUnset(param: Symbol): Boolean = TypeRepr.of[Unset.type] <:< param.info
+    def admitsUnset(parameter: Symbol.Field): Boolean = Type[Unset.type] <:< parameter.info
 
-    def defaultGetter(method: Symbol, index: Int): Option[Symbol] =
-      if !method.paramSymss.head(index).flags.is(Flags.HasDefault) then None
-      else interface.typeSymbol.methodMember(method.name+"$default$"+(index + 1)).headOption
+    def defaultGetter(method: Symbol.Method, parameter: Symbol.Field, index: Int)
+    :   Optional[Symbol.Method] =
+
+      if !parameter.defaulted then Unset else
+        val name: Text = (method.name.s+"$default$"+(index + 1)).tt
+
+        interfaceClass.methods.filter(_.name == name) match
+          case getter :: _ => getter
+          case _           => Unset
+
+    def text(name: Text): Term of Text = '{${Term(name.s)}.tt}
+
+    // What a method is said to be about, and its title, by its annotations.
+    def described(annotations: List[Term]): Term of (? <: Optional[Text]) =
+      first[about](annotations).lay[Term of (? <: Optional[Text])]('{Unset}): about =>
+        '{$about.text}
+
+    def titled(annotations: List[Term]): Term of (? <: Optional[Text]) =
+      first[title](annotations).lay[Term of (? <: Optional[Text])]('{Unset}): title =>
+        '{$title.text}
 
     // The URIs that `@ui` annotations on tools name: a resource at one of them is the app's
     // user interface, and is served with the MCP-app profile unless its MIME type is given.
-    val uiUris: scala.collection.immutable.List[Expr[Text]] = toolMethods.flatMap: method =>
-      val allAnnotations = method.annotations ++ method.allOverriddenSymbols.flatMap(_.annotations)
-
-      allAnnotations.filter(_.tpe.typeSymbol == uiType).map: annotation =>
-        '{${annotation.asExprOf[ui]}.uri}
+    val uiUris: List[Term of Text] = toolMethods.bind: method =>
+      annotations(method).filter(_.tpe <:< Type[ui]).map: annotation =>
+        val uri: Term of Text = '{${annotation.narrow[ui]}.uri}
+        uri
 
     // This has been written as a partial function because the more natural way of writing it,
     // by including `target` as a lambda variable, causes the compiler to emit bad bytecode.
+    // (It stays an `Expr`, as the next two do: a function's type cannot be a `Term`'s topic.)
     val toolInvocation: Expr[interface ~> ((Text, Json, Mcp.Client) => Json)] =
       ' {
           {
@@ -151,48 +174,47 @@ object internal:
                 val request = input.as[Map[Text, Json]]
 
                 $ {
-                    val cases = toolMethods.map: method =>
-                      val result: TypeRepr = method.info.absolve match
-                        case MethodType(_, _, MethodType(_, _, result)) => result
-                        case MethodType(_, _, result)                   => result
+                    val cases: List[Term.Case] = toolMethods.map: method =>
+                      val arguments: List[Term] =
+                        parameters(method).indexed.map: (parameter, index) =>
+                          parameter.info.absolve match
+                            case '[param] =>
+                              val decodable = Term.summon[param is Json.Decodable].or:
+                                halt:
+                                  m"""
+                                    could not find a contextual `${Type[param].show} is Decodable
+                                    in Json` instance for the parameter ${parameter.name} of
+                                    ${method.name}
+                                  """
 
-                      val params = method.paramSymss.head.zipWithIndex.map: (param, index) =>
-                        param.info.asType.absolve match
-                          case '[param] => Expr.summon[param is Json.Decodable] match
-                            case Some(decodable) =>
-                              val fallback: Expr[param] = defaultGetter(method, index) match
-                                case Some(getter) => Select('target.asTerm, getter).asExprOf[param]
+                              val fallback: Term of (? <: param) =
+                                defaultGetter(method, parameter, index.n0) match
+                                  case Symbol.Method(getter) =>
+                                    'target.term.select(getter).narrow[param]
 
-                                case None =>
-                                  if admitsUnset(param) then '{Unset}.asExprOf[param] else
-                                    ' {
-                                        abort(Mcp.Error(Mcp.Error.Reason.MissingParameter))
-                                          ( using $mcpErrors )
-                                      }
+                                  case _ =>
+                                    if admitsUnset(parameter) then '{Unset}.term.narrow[param] else
+                                      ' {
+                                          abort(Mcp.Error(Mcp.Error.Reason.MissingParameter))
+                                            ( using $mcpErrors )
+                                        }
 
-                              ' {
-                                  request.at(${Expr(param.name)}.tt) match
-                                    case Unset      => $fallback
-                                    case json: Json => $decodable.decoded(json)
-                                }
+                              val argument: Term =
+                                ' {
+                                    request.at(${text(parameter.name)}) match
+                                      case Unset      => $fallback
+                                      case json: Json => $decodable.decoded(json)
+                                  }
 
-                              . asTerm
+                              argument
 
-                            case None =>
-                              halt:
-                                m"""
-                                  could not find a contextual `${TypeRepr.of[param].show} is
-                                  Decodable in Json` instance for the parameter ${param.name} of
-                                  ${method.name}
-                                """
-
-                      val application = method.paramSymss.length match
-                        case 1 => Apply(Select('target.asTerm, method), params)
+                      val application: Term = List.size(method.parameters) match
+                        case 1 => Term.Apply('target.term.select(method), arguments*)
 
                         case 2 =>
-                          Apply
-                            ( Apply(Select('target.asTerm, method), params),
-                              scala.collection.immutable.List('client.asTerm) )
+                          Term.Apply
+                            ( Term.Apply('target.term.select(method), arguments*),
+                              'client.untyped )
 
                         case _ =>
                           halt:
@@ -201,34 +223,32 @@ object internal:
                               and optionally one contextual parameter block
                             """
 
-                      val rhs = result.asType.absolve match
-                        case '[result] => Expr.summon[result is Encodable in Json] match
-                          case Some(encoder) =>
-                            ' {
-                                val output =
-                                  Map
-                                    ( t"result" ->
-                                      $encoder.encode(${application.asExprOf[result]}) )
-
-                                output.in[Json]
-                              }
-
-                          case None =>
+                      val rhs: Term = resultOf(method).absolve match
+                        case '[result] =>
+                          val encoder = Term.summon[result is Encodable in Json].or:
                             halt:
                               m"""
-                                could not find a contextual `${TypeRepr.of[result].show} is
-                                Encodable in Json` instance for the return type of ${method.name}
+                                could not find a contextual `${Type[result].show} is Encodable in
+                                Json` instance for the return type of ${method.name}
                               """
 
-                      CaseDef(Literal(StringConstant(method.name)), None, rhs.asTerm)
+                          ' {
+                              val output =
+                                Map
+                                  ( t"result" ->
+                                    $encoder.encode(${application.narrow[result]}) )
 
-                    val wildcard =
-                      val rhs =
-                        '{abort(Mcp.Error(Mcp.Error.Reason.UnknownMethod))(using $mcpErrors)}
+                              output.in[Json]
+                            }
 
-                      CaseDef(Wildcard(), None, rhs.asTerm)
+                      Term.Case(Pattern.Value(Term(method.name.s)), rhs)
 
-                    Match('method.asTerm, cases :+ wildcard).asExprOf[Json]
+                    val wildcard: Term.Case =
+                      Term.Case
+                        ( Pattern.Wildcard(),
+                          '{abort(Mcp.Error(Mcp.Error.Reason.UnknownMethod))(using $mcpErrors)} )
+
+                    Term.Match('method.term, cases + List(wildcard)).narrow[Json]
                   }
             }
         }
@@ -245,65 +265,59 @@ object internal:
                 given Tactic[Json.Error] = $jsonErrors
 
                 $ {
-                    val cases = promptMethods.map: method =>
-                      val result: TypeRepr = method.info.absolve match
-                        case MethodType(_, _, MethodType(_, _, result)) => result
-                        case MethodType(_, _, result)                   => result
-                        case result                                     => result
-
-                      val params = method.paramSymss.headOption.map: paramList =>
-                        paramList.map: param =>
-                          param.info.asType.absolve match
-                            case '[param] => Expr.summon[param is Decodable in Text] match
-                              case Some(decodable) =>
-                                ' {
-                                    input.at(${Expr(param.name)}.tt) match
-                                      case text: Text => $decodable.decoded(text)
-
-                                      case Unset =>
-                                        abort(Mcp.Error(Mcp.Error.Reason.MissingParameter))
-                                          ( using $mcpErrors )
-                                  }
-
-                                . asTerm
-
-                              case None => halt:
+                    val cases: List[Term.Case] = promptMethods.map: method =>
+                      val arguments: List[Term] = parameters(method).map: parameter =>
+                        parameter.info.absolve match
+                          case '[param] =>
+                            val decodable = Term.summon[param is Decodable in Text].or:
+                              halt:
                                 m"""
-                                  could not find a contextual `${TypeRepr.of[param].show} is
-                                  Decodable in Text` instance for the parameter ${param.name} of
+                                  could not find a contextual `${Type[param].show} is Decodable in
+                                  Text` instance for the parameter ${parameter.name} of
                                   ${method.name}
                                 """
 
-                      val application = method.paramSymss.length match
-                        case 0 => Select('target.asTerm, method)
-                        case 1 => Apply(Select('target.asTerm, method), params.get)
+                            val argument: Term =
+                              ' {
+                                  input.at(${text(parameter.name)}) match
+                                    case text: Text => $decodable.decoded(text)
+
+                                    case Unset =>
+                                      abort(Mcp.Error(Mcp.Error.Reason.MissingParameter))
+                                        ( using $mcpErrors )
+                                }
+
+                            argument
+
+                      val application: Term = List.size(method.parameters) match
+                        case 0 => 'target.term.select(method)
+                        case 1 => Term.Apply('target.term.select(method), arguments*)
 
                         case 2 =>
-                          Apply
-                            ( Apply(Select('target.asTerm, method), params.get),
-                              scala.collection.immutable.List('client.asTerm) )
+                          Term.Apply
+                            ( Term.Apply('target.term.select(method), arguments*),
+                              'client.untyped )
 
                         case _ => halt:
                           m"MCP prompt definitions should have exactly one explicit parameter block"
 
-                      result.asType.absolve match
+                      resultOf(method).absolve match
                         case '[List[Discourse]] =>
 
                         case '[result] => halt:
                           m"""
-                            the MCP prompt method returns ${TypeRepr.of[result].show}, but it must
+                            the MCP prompt method returns ${Type[result].show}, but it must
                             return `List[Discourse]`
                           """
 
-                      CaseDef(Literal(StringConstant(method.name)), None, application)
+                      Term.Case(Pattern.Value(Term(method.name.s)), application)
 
-                    val wildcard =
-                      val rhs =
-                        '{abort(Mcp.Error(Mcp.Error.Reason.UnknownMethod))(using $mcpErrors)}
+                    val wildcard: Term.Case =
+                      Term.Case
+                        ( Pattern.Wildcard(),
+                          '{abort(Mcp.Error(Mcp.Error.Reason.UnknownMethod))(using $mcpErrors)} )
 
-                      CaseDef(Wildcard(), None, rhs.asTerm)
-
-                    Match('method.asTerm, cases :+ wildcard).asExprOf[List[Discourse]]
+                    Term.Match('method.term, cases + List(wildcard)).narrow[List[Discourse]]
                   }
             }
         }
@@ -314,27 +328,28 @@ object internal:
             case target: `interface` =>
               (uri: Text) =>
                 $ {
-                    val cases = resourceMethods.map: method =>
-                      val allAnnotations =
-                        method.annotations ++ method.allOverriddenSymbols.flatMap(_.annotations)
+                    type Contents = Term of (? <: Mcp.Contents)
 
-                      method.info.widen.asType.absolve match
+                    val cases: List[(Term of Text, Contents)] = resourceMethods.map: method =>
+                      if !method.parameters.nil
+                      then halt(m"MCP resource methods cannot have any parameters")
+
+                      method.info.widen.absolve match
                         case '[result] =>
-                          val result: TypeRepr = method.info.widen
-                          val value = Select('target.asTerm, method).asExprOf[result]
+                          val value = 'target.term.select(method).narrow[result]
 
-                          val annotation =
-                            allAnnotations.find(_.tpe.typeSymbol == resourceType).get
-                            . asExprOf[resource]
+                          val annotation: Term of resource =
+                            first[resource](annotations(method)).or:
+                              halt(m"the method ${method.name} is not annotated as a resource")
 
-                          val uri: Expr[Text] = '{$annotation.uri}
+                          val uri: Term of Text = '{$annotation.uri}
 
                           // The resource's own MIME type, or the MCP-app profile for a tool's
                           // user interface, or the plainest type for its form.
-                          def mimeType(plain: Expr[Text]): Expr[Text] =
+                          def mimeType(plain: Term of Text): Term of Text =
                             ' {
                                 ($annotation.mimeType: Optional[Text]).or:
-                                  if List(${Varargs(uiUris)}*).exists(_ == $uri)
+                                  if List(${Term.varargs[Text](uiUris)}*).exists(_ == $uri)
                                   then t"text/html;profile=mcp-app"
                                   else $plain
                               }
@@ -342,123 +357,120 @@ object internal:
                           // The aggregation is spelled out rather than bound as a given for
                           // `read`: the streamable captures the expansion site's tactic, which a
                           // pure given binding would reject under capture checking.
-                          val rhs = Expr.summon[result is Streamable by Text over Credit] match
-                            case Some(streamable) =>
-                              val aggregable = Expr.summon[Text is Aggregable by Text].getOrElse:
-                                halt(m"could not find a contextual `Text is Aggregable by Text`")
+                          def textual
+                            ( streamable: Term of (result is Streamable by Text over Credit) )
+                          :   Contents =
 
-                              ' {
-                                  Mcp.Contents:
-                                    Mcp.TextResourceContents
-                                      ( $uri,
-                                        mimeType = ${mimeType('{t"text/plain"})},
-                                        text     = $aggregable.accept($streamable.stream($value)) )
-                                }
+                            val aggregable = Term.summon[Text is Aggregable by Text].or:
+                              halt(m"could not find a contextual `Text is Aggregable by Text`")
 
-                            case None => Expr.summon[result is Streamable by Data over Credit] match
-                              case Some(streamable) =>
-                                val aggregable = Expr.summon[Data is Aggregable by Data].getOrElse:
-                                  halt(m"could not find a contextual `Data is Aggregable by Data`")
+                            ' {
+                                Mcp.Contents:
+                                  Mcp.TextResourceContents
+                                    ( $uri,
+                                      mimeType = ${mimeType('{t"text/plain"})},
+                                      text     = $aggregable.accept($streamable.stream($value)) )
+                              }
 
-                                ' {
-                                    import alphabets.base64Standard
+                          def binary
+                            ( streamable: Term of (result is Streamable by Data over Credit) )
+                          :   Contents =
 
-                                    Mcp.Contents:
-                                      Mcp.BlobResourceContents
-                                        ( $uri,
-                                          mimeType = ${mimeType('{t"application/octet-stream"})},
-                                          blob     =
-                                            $aggregable.accept($streamable.stream($value))
-                                            . serialize[Base64] )
-                                  }
+                            val aggregable = Term.summon[Data is Aggregable by Data].or:
+                              halt(m"could not find a contextual `Data is Aggregable by Data`")
 
-                              case None => halt:
+                            ' {
+                                import alphabets.base64Standard
+
+                                Mcp.Contents:
+                                  Mcp.BlobResourceContents
+                                    ( $uri,
+                                      mimeType = ${mimeType('{t"application/octet-stream"})},
+                                      blob     =
+                                        $aggregable.accept($streamable.stream($value))
+                                        . serialize[Base64] )
+                              }
+
+                          def data: Contents =
+                            Term.summon[result is Streamable by Data over Credit].let(binary(_)).or:
+                              halt:
                                 m"""
-                                  there was no contextual ${TypeRepr.of[result is Streamable].show}
+                                  there was no contextual ${Type[result is Streamable].show}
                                   instance for the return type of ${method.name}
                                 """
 
-                          if method.paramSymss.nonEmpty
-                          then halt(m"MCP resource methods cannot have any parameters")
+                          val rhs: Contents =
+                            Term.summon[result is Streamable by Text over Credit]
+                            . lay(data)(textual(_))
 
                           (uri, rhs)
 
-                    val initial =
+                    val initial: Contents =
                       ' {
                           provide[Tactic[Mcp.Error]]
                             ( abort(Mcp.Error(Mcp.Error.Reason.UnknownResource)) )
                         }
 
-                    cases.foldLeft(initial):
-                      case (acc, (pattern, rhs)) => '{if uri == $pattern then $rhs else $acc}
+                    cases.fold(initial): (otherwise, entry) =>
+                      '{(if uri == ${entry(0)} then ${entry(1)} else $otherwise): Mcp.Contents}
                   }
             }
         }
 
-    val toolEntries = toolMethods.map: method =>
-      val allAnnotations = method.annotations ++ method.allOverriddenSymbols.flatMap(_.annotations)
-
-      val about: Expr[Optional[Text]] =
-        allAnnotations.find(_.tpe.typeSymbol == aboutType).map: annotation =>
-          '{${annotation.asExprOf[about]}.text}
-
-        . getOrElse('{Unset})
-
-      val title: Expr[Optional[Text]] =
-        allAnnotations.find(_.tpe.typeSymbol == titleType).map: annotation =>
-          '{${annotation.asExprOf[title]}.text}
-
-        . getOrElse('{Unset})
+    val toolEntries: List[Term of Mcp.Tool] = toolMethods.map: method =>
+      val allAnnotations = annotations(method)
+      val about = described(allAnnotations)
+      val title = titled(allAnnotations)
 
       // The tool's `_meta`, naming the resource that is its user interface, if it has one. The
       // list literal is ascribed: its own type is populated, which no JSON encoder covers.
-      val uiJson: Expr[Optional[Json]] =
-        allAnnotations.find(_.tpe.typeSymbol == uiType).map: annotation =>
+      val uiJson: Term of (? <: Optional[Json]) =
+        first[ui](allAnnotations).lay[Term of (? <: Optional[Json])]('{Unset}): annotation =>
           ' {
               val ui =
                 Map
                   ( t"visibility"  -> (List(t"model", t"app"): List[Text]).in[Json],
-                    t"resourceUri" -> ${annotation.asExprOf[ui]}.uri.in[Json] )
+                    t"resourceUri" -> $annotation.uri.in[Json] )
 
               Map(t"ui" -> ui.in[Json]).in[Json]
             }
 
-        . getOrElse('{Unset})
+      val required: List[Term of Text] =
+        parameters(method).indexed
+        . filter: (parameter, index) =>
+            !admitsUnset(parameter) && defaultGetter(method, parameter, index.n0).absent
 
-      val required = method.paramSymss.head.zipWithIndex.collect:
-        case (param, index) if !admitsUnset(param) && defaultGetter(method, index).isEmpty =>
-          '{${Expr(param.name)}.tt}
+        . map { (parameter, _) => text(parameter.name) }
 
-      val params = method.paramSymss.head.map: param =>
-        param.info.asType.absolve match
-          case '[param] => Expr.summon[param is Schematic over JsonSchema] match
-            case Some(schematic) =>
-              val schema: Expr[JsonSchema] =
-                param.annotations.find(_.tpe.typeSymbol == aboutType) match
-                  case Some(annotation) =>
-                    '{$schematic.schema().`description_=`(${annotation.asExprOf[about]}.text)}
+      val properties: List[Term of (Text, JsonSchema)] = parameters(method).map: parameter =>
+        parameter.info.absolve match
+          case '[param] =>
+            val schematic = Term.summon[param is Schematic over JsonSchema].or:
+              halt(m"There was no JSON schema for ${parameter.name}")
 
-                  case None =>
-                    '{$schematic.schema()}
+            val schema: Term of JsonSchema =
+              first[synesthesia.about](parameter.annotations)
+              . lay[Term of JsonSchema]('{$schematic.schema()}): about =>
+                  '{$schematic.schema().`description_=`($about.text)}
 
-              '{(${Expr(param.name)}.tt, $schema)}
+            val property: Term of (Text, JsonSchema) = '{(${text(parameter.name)}, $schema)}
+            property
 
-            case None =>
-              halt(m"There was no JSON schema for ${param.name}")
+      resultOf(method).absolve match
+        case '[result] =>
+          val schematic = Term.summon[result is Schematic over JsonSchema].or:
+            halt:
+              m"""
+                there was no contextual ${Type[result is Schematic over JsonSchema].show}
+                instance for the return type of ${method.name}
+              """
 
-      val properties = '{Map.from(${Expr.ofList(params)})}
-
-      val result: TypeRepr = method.info.absolve match
-        case MethodType(_, _, MethodType(_, _, result)) => result
-        case MethodType(_, _, result)                   => result
-
-      result.asType.absolve match
-        case '[result] => Expr.summon[result is Schematic over JsonSchema] match
-          case Some(schematic) =>
+          val entry: Term of Mcp.Tool =
             ' {
                 val inputSchema =
                   JsonSchema.Object
-                    ( properties = $properties, required = List(${Varargs(required)}*) )
+                    ( properties = Map(${Term.varargs[(Text, JsonSchema)](properties)}*),
+                      required   = List(${Term.varargs[Text](required)}*) )
 
                 val outputSchema =
                   JsonSchema.Object
@@ -466,7 +478,7 @@ object internal:
                       required   = List(t"result") )
 
                 Mcp.Tool
-                  ( name         = ${Expr(method.name)},
+                  ( name         = ${text(method.name)},
                     title        = $title,
                     description  = $about,
                     inputSchema  = inputSchema,
@@ -474,115 +486,83 @@ object internal:
                     _meta        = $uiJson )
               }
 
-          case None => halt:
-            m"""
-              there was no contextual ${TypeRepr.of[result is Schematic over JsonSchema].show}
-              instance for the return type of ${method.name}
-            """
+          entry
 
-    val promptEntries = promptMethods.map: method =>
-      val allAnnotations = method.annotations ++ method.allOverriddenSymbols.flatMap(_.annotations)
+    val promptEntries: List[Term of Mcp.Prompt] = promptMethods.map: method =>
+      val allAnnotations = annotations(method)
+      val about = described(allAnnotations)
+      val title = titled(allAnnotations)
 
-      val about: Expr[Optional[Text]] =
-        allAnnotations.find(_.tpe.typeSymbol == aboutType).map: annotation =>
-          '{${annotation.asExprOf[about]}.text}
+      val arguments: List[Term of Mcp.PromptArgument] = parameters(method).map: parameter =>
+        val title = titled(parameter.annotations)
+        val about = described(parameter.annotations)
 
-        . getOrElse('{Unset})
+        val argument: Term of Mcp.PromptArgument =
+          '{Mcp.PromptArgument(${text(parameter.name)}, $title, $about)}
 
-      val title: Expr[Optional[Text]] =
-        allAnnotations.find(_.tpe.typeSymbol == titleType).map: annotation =>
-          '{${annotation.asExprOf[title]}.text}
+        argument
 
-        . getOrElse('{Unset})
+      val entry: Term of Mcp.Prompt =
+        ' {
+            Mcp.Prompt
+              ( name         = ${text(method.name)},
+                title        = $title,
+                description  = $about,
+                arguments    =
+                  $ {
+                      if arguments.nil then '{Unset}
+                      else '{List(${Term.varargs[Mcp.PromptArgument](arguments)}*)}
+                    } )
+          }
 
-      val params =
-        method.paramSymss.headOption.map: paramList =>
-          paramList.map: param =>
-            val annotations = param.annotations
+      entry
 
-            val title: Expr[Optional[Text]] =
-              annotations.find(_.tpe.typeSymbol == titleType).map: annotation =>
-                '{${annotation.asExprOf[title]}.text}
+    val resourceEntries: List[Term of Mcp.Resource] = resourceMethods.map: method =>
+      val allAnnotations = annotations(method)
 
-              . getOrElse('{Unset})
+      val annotation: Term of resource = first[resource](allAnnotations).or:
+        halt(m"the method ${method.name} is not annotated as a resource")
 
-            val about: Expr[Optional[Text]] =
-              annotations.find(_.tpe.typeSymbol == aboutType).map: annotation =>
-                '{${annotation.asExprOf[about]}.text}
+      val uri: Term of Text = '{$annotation.uri}
+      val about = described(allAnnotations)
+      val title = titled(allAnnotations)
 
-              . getOrElse('{Unset})
+      if !method.parameters.nil then halt(m"MCP resource methods cannot have any parameters")
 
-            '{Mcp.PromptArgument(${Expr(param.name)}.tt, $title, $about)}
-
-        . getOrElse(scala.collection.immutable.Nil)
-
-      ' {
-          Mcp.Prompt
-            ( name         = ${Expr(method.name)}.tt,
-              title        = $title,
-              description  = $about,
-              arguments    = ${if params.isEmpty then 'Unset else '{List(${Varargs(params)}*)}} )
-        }
-
-    val resourceEntries = resourceMethods.map: method =>
-      val allAnnotations = method.annotations ++ method.allOverriddenSymbols.flatMap(_.annotations)
-      allAnnotations.exists(_.tpe.typeSymbol == resourceType)
-
-      val uri: Expr[Text] =
-        '{${allAnnotations.find(_.tpe.typeSymbol == resourceType).get.asExprOf[resource]}.uri}
-
-      val about: Expr[Optional[Text]] =
-        allAnnotations.find(_.tpe.typeSymbol == aboutType).map: annotation =>
-          '{${annotation.asExprOf[about]}.text}
-
-        . getOrElse('{Unset})
-
-      val title: Expr[Optional[Text]] =
-        allAnnotations.find(_.tpe.typeSymbol == titleType).map: annotation =>
-          '{${annotation.asExprOf[title]}.text}
-
-        . getOrElse('{Unset})
-
-      if method.paramSymss.length > 0 then halt(m"MCP resource methods cannot have any parameters")
-
-      val annotation = allAnnotations.find(_.tpe.typeSymbol == resourceType).get.asExprOf[resource]
-
-      def entry(plain: Expr[Text]): Expr[Mcp.Resource] =
+      def entry(plain: Term of Text): Term of Mcp.Resource =
         ' {
             Mcp.Resource
-              ( name        = ${Expr(method.name)},
+              ( name        = ${text(method.name)},
                 uri         = $uri,
                 title       = $title,
                 description = $about,
                 mimeType    =
                   ($annotation.mimeType: Optional[Text]).or:
-                    if List(${Varargs(uiUris)}*).exists(_ == $uri)
+                    if List(${Term.varargs[Text](uiUris)}*).exists(_ == $uri)
                     then t"text/html;profile=mcp-app"
                     else $plain )
           }
 
-      val result: TypeRepr = method.info.widen
-
-      result.asType.absolve match
+      method.info.widen.absolve match
         case '[result] =>
-          Expr.summon[result is Streamable by Text] match
-            case Some(streamable) => entry('{t"text/plain"})
-
-            case None => Expr.summon[result is Streamable by Data] match
-              case Some(streamable) => entry('{t"application/octet-stream"})
-
-              case None => halt:
-                m"""
-                  there was no contextual ${TypeRepr.of[result is Streamable].show} instance for the
-                  return type of ${method.name}
-                """
+          if Term.summon[result is Streamable by Text].present then entry('{t"text/plain"})
+          else if Term.summon[result is Streamable by Data].present
+          then entry('{t"application/octet-stream"})
+          else halt:
+            m"""
+              there was no contextual ${Type[result is Streamable].show} instance for the
+              return type of ${method.name}
+            """
 
     ' {
         new Mcp.Specification:
           type Self = interface
-          def tools(): List[Mcp.Tool] = List(${Varargs(toolEntries)}*)
-          def resources(): List[Mcp.Resource] = List(${Varargs(resourceEntries)}*)
-          def prompts(): List[Mcp.Prompt] = List(${Varargs(promptEntries)}*)
+          def tools(): List[Mcp.Tool] = List(${Term.varargs[Mcp.Tool](toolEntries)}*)
+
+          def resources(): List[Mcp.Resource] =
+            List(${Term.varargs[Mcp.Resource](resourceEntries)}*)
+
+          def prompts(): List[Mcp.Prompt] = List(${Term.varargs[Mcp.Prompt](promptEntries)}*)
 
           def invokeTool(server: interface, client: Mcp.Client, method: Text, input: Json): Json =
             $toolInvocation(server)(method, input, client)

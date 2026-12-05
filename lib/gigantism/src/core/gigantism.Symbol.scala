@@ -481,6 +481,11 @@ object Symbol extends scala.caps.Pure:
       given Contexts.Context = context
       symbol.raw.is(Flags.Param)
 
+    // Whether it is a parameter which has a default argument.
+    def defaulted(using Quotes): Boolean =
+      given Contexts.Context = context
+      symbol.raw.is(Flags.HasDefault)
+
     // Whether it is declared without being defined: an abstract member.
     def deferred(using Quotes): Boolean =
       given Contexts.Context = context
