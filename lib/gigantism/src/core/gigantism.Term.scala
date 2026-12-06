@@ -37,7 +37,7 @@ import scala.quoted.{Expr, FromExpr, Quotes, ToExpr}
 import scala.reflect.TypeTest
 
 import dotty.tools.dotc.ast.tpd
-import dotty.tools.dotc.ast.tpd.TreeOps
+import dotty.tools.dotc.ast.tpd.underlyingArgument
 import dotty.tools.dotc.core.{Contexts, Flags, Names, Scopes, Symbols, Types}
 import dotty.tools.dotc.typer.{Implicits, Typer}
 
@@ -277,7 +277,7 @@ object Term extends scala.caps.Pure, TermShapes:
     // that name; here each such name, and any other local value, is replaced by what it is
     // defined as, and the wrappers which inlining leaves around a term are removed.
     def underlying(using Quotes): Term =
-      wrapTerm(tpd.TreeOps(term.tree).underlyingArgument(using context))
+      wrapTerm(term.tree.underlyingArgument(using context))
 
     // The definition a term refers to, if it refers to one.
     def symbol(using Quotes): Optional[Symbol] =
@@ -291,13 +291,13 @@ object Term extends scala.caps.Pure, TermShapes:
     // The term which selects a member of this one: a method or a field of its type.
     def select(member: Symbol.Method | Symbol.Field)(using Quotes): Term =
       given Contexts.Context = context
-      positioned(term.tree.select(member.raw))
+      positioned(tpd.select(term.tree)(member.raw))
 
     // The term which selects the member of a given name, where this term's type has one
     // member of that name; one of several overloads is selected by its symbol.
     def select(name: Text)(using Quotes): Term =
       given Contexts.Context = context
-      positioned(term.tree.select(Names.termName(name.s)))
+      positioned(tpd.select(term.tree)(Names.termName(name.s)))
 
     // The application of the member of a given name to types and to arguments, where this
     // term's type may have several members of that name: the overload is resolved, as the

@@ -36,7 +36,7 @@ import scala.quoted.Quotes
 import scala.reflect.TypeTest
 
 import dotty.tools.dotc.ast.tpd
-import dotty.tools.dotc.ast.tpd.TreeOps
+import dotty.tools.dotc.ast.tpd.changeNonLocalOwners
 import dotty.tools.dotc.core.{Contexts, Flags, Names, Symbols}
 
 import anticipation.*

@@ -37,7 +37,7 @@ import java.util as ju
 import scala.collection.immutable as sci
 
 import dotty.tools.dotc as dtd
-import dotty.tools.dotc.ast.tpd.TreeOps
+import dotty.tools.dotc.ast.tpd.foreachSubTree
 import dotty.tools.dotc.core.CompilationUnitInfo
 import dotty.tools.dotc.core.Contexts
 import dotty.tools.dotc.core.tasty.DottyUnpickler
