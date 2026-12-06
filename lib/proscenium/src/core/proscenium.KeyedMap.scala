@@ -53,8 +53,8 @@ private[proscenium] object KeyedMap:
     new KeyedMap(discernible, sci.HashMap.empty[Slot[key], (key, value)])
 
 private[proscenium] final class KeyedMap[key, +value]
-  ( discernible: key is Discernible,
-    entries:     sci.HashMap[KeyedMap.Slot[key], (key, value)] )
+  ( val discernible: key is Discernible,
+    entries:         sci.HashMap[KeyedMap.Slot[key], (key, value)] )
 extends sci.AbstractMap[key, value]:
 
   private def slot(key: key): KeyedMap.Slot[key] = new KeyedMap.Slot(key, discernible)
@@ -85,10 +85,3 @@ extends sci.AbstractMap[key, value]:
     val held: (key, value) | Null = entries.getOrElse[(key, value) | Null](slot0, null)
     val key0: key = if held == null then key else held._1
     new KeyedMap[key, value2](discernible, entries.updated(slot0, (key0, value)))
-
-  def joined[value2 >: value](that: sci.Map[key, value2]): KeyedMap[key, value2] =
-    that.foldLeft[KeyedMap[key, value2]](this): (map, entry) => map.updated(entry._1, entry._2)
-
-  def transformed[value2](lambda: value => value2): KeyedMap[key, value2] =
-    new KeyedMap[key, value2]
-      ( discernible, entries.map { (slot, entry) => (slot, (entry._1, lambda(entry._2))) } )

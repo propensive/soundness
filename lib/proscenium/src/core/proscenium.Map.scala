@@ -95,54 +95,60 @@ object Map extends scala.caps.Pure:
   // agrees with `==` and `##` — the universal one, found for any type which has no other, and
   // those of the integers, characters and strings — gives the table described above. With any
   // other — one derived for the key type, or `equalities.identityEquality` for keys told
-  // apart by reference — the map is one which carries the instance with it (`KeyedMap`), and
-  // keeps it when a key is added or removed, when it is concatenated, and when its values are
-  // mapped. An operation which makes a map of *other* keys builds it afresh, by the instance
-  // found there.
+  // apart by reference — the table is one hashed and compared by that instance, which the map
+  // carries with it, and keeps when a key is added or removed, when it is concatenated, and
+  // when its values are mapped. An operation which makes a map of *other* keys builds it
+  // afresh, by the instance found there.
   def build[key, value](lambda: Builder[key, value]^ => Unit)
     ( using discernible: key is Discernible )
   :   Map[key, value] =
 
     val builder: Builder[key, value]^ =
       if discernible.native then new Builder[key, value]()
-      else new Builder[key, value](KeyedMap.empty[key, value](discernible))
+      else new Builder[key, value](Hashtable.policy(discernible))
 
     lambda(builder)
     of(builder.result())
 
+  // The instance a map carries, if it keeps its keys by one other than `==` and `##`.
+  private def policy(map: sci.Map[?, ?]): Hashtable.Policy | Null =
+    if map.isInstanceOf[DiscernedMap[?, ?]] then map.asInstanceOf[DiscernedMap[?, ?]].policy
+    else if map.isInstanceOf[KeyedMap[?, ?]]
+    then Hashtable.policy(map.asInstanceOf[KeyedMap[Any, ?]].discernible)
+    else null
+
   // The map while it is being filled. Only an exclusive reference can write to it, and the
   // only one there is belongs to the block `build` runs. Up to `Hashtable.Compact` entries are
-  // kept packed at the front of `slots` and scanned; `hashes` stays empty until one more
+  // kept packed at the front of `slots` and scanned; the hashes stay empty until one more
   // arrives, when the table is allocated and they are spread into it.
   //
-  // A builder for keys kept by another policy than the universal one holds a `KeyedMap`
-  // instead, `keyed`, and none of the table: every operation asks first which it is.
-  final class Builder[key, value] private[proscenium] (keyed0: KeyedMap[key, value] | Null)
+  // A builder for keys kept by another policy than the universal one has that `policy`, and
+  // keeps each slot's hash in `wide`, in full, where the universal table keeps `hashes`:
+  // every operation asks first which it is.
+  final class Builder[key, value] private[proscenium] (policy: Hashtable.Policy | Null)
   extends scala.caps.Mutable:
     private[proscenium] def this() = this(null)
 
-    private var keyed: KeyedMap[key, value] | Null = keyed0
     private var slots: scala.Array[Any]^ = new scala.Array[Any](Hashtable.Compact << 1)
     private var hashes: scala.Array[Int]^ = new scala.Array[Int](0)
-    private var shift: Int = Hashtable.Shift
+    private var wide: scala.Array[Long]^ = new scala.Array[Long](0)
+    private var shift: Int = if policy == null then Hashtable.Shift else Hashtable.WideShift
     private var count: Int = 0
 
-    def size: Int =
-      val keyed0 = keyed
-      if keyed0 != null then keyed0.size else count
+    def size: Int = count
 
     def defines(key: key): Boolean =
-      val keyed0 = keyed
-
-      if keyed0 != null then keyed0.contains(key) else
+      if policy != null then
+        if wide.length == 0 then Hashtable.scan(slots, count, key, policy) >= 0
+        else Hashtable.find(slots, wide, shift, key, policy) >= 0
+      else
         val marked = Hashtable.marked(key)
 
         if hashes.length == 0 then Hashtable.scan(slots, count, marked) >= 0
         else Hashtable.find(slots, hashes, shift, marked) >= 0
 
     update def update(key: key, value: value): Unit =
-      val keyed0 = keyed
-      if keyed0 != null then keyed = keyed0.updated(key, value) else fill(key, value)
+      if policy != null then fill(key, value, policy) else fill(key, value)
 
     private update def fill(key: key, value: value): Unit =
       val marked = Hashtable.marked(key)
@@ -162,6 +168,27 @@ object Map extends scala.caps.Pure:
           slots = slots2
           hashes = hashes2
           insert(marked, value)
+
+    private update def fill(key: key, value: value, policy: Hashtable.Policy): Unit =
+      if wide.length > 0 then insert(key, value, policy) else
+        val index = Hashtable.scan(slots, count, key, policy)
+
+        if index >= 0 then slots((index << 1) + 1) = value
+        else if count < Hashtable.Compact then
+          slots(count << 1) = Hashtable.marked(key)
+          slots((count << 1) + 1) = value
+          count += 1
+        else
+          tabulate(policy)
+          insert(key, value, policy)
+
+    // The packed entries spread into the first table.
+    private update def tabulate(policy: Hashtable.Policy): Unit =
+      val slots2 = new scala.Array[Any](Hashtable.Capacity << 1)
+      val hashes2 = new scala.Array[Long](Hashtable.Capacity)
+      Hashtable.spread(slots, count, slots2, hashes2, shift, policy)
+      slots = slots2
+      wide = hashes2
 
     // The probe is written here rather than in `Hashtable`: both arrays belong to this
     // builder, and two exclusive arguments may not share an owner.
@@ -190,20 +217,63 @@ object Map extends scala.caps.Pure:
         else
           index = (index + 1) & mask
 
+    // The same probe by the policy. The key already held is kept, as a standard-library map
+    // keeps it: only the value changes.
+    private update def insert(key: Any, value: value, policy: Hashtable.Policy): Unit =
+      val wanted = policy.hash(key)
+      val mask = wide.length - 1
+      var index = (wanted >>> shift).toInt
+      var done = false
+
+      // Bounded by the load: at most half the slots are occupied, so the probe reaches an
+      // empty one.
+      while !done do
+        val found = slots(index << 1)
+
+        if found == null then
+          slots(index << 1) = Hashtable.marked(key)
+          slots((index << 1) + 1) = value
+          wide(index) = wanted
+          count += 1
+          if (count << 1) > wide.length then grow()
+          done = true
+        else if wide(index) == wanted && policy.residual(key, Hashtable.unmarked(found)) then
+          slots((index << 1) + 1) = value
+          done = true
+        else
+          index = (index + 1) & mask
+
     private update def grow(): Unit =
-      val capacity = hashes.length << 1
-      val slots2 = new scala.Array[Any](capacity << 1)
-      val hashes2 = new scala.Array[Int](capacity)
-      Hashtable.rehash(slots, hashes, slots2, hashes2, shift - 1)
-      slots = slots2
-      hashes = hashes2
+      if policy != null then
+        val capacity = wide.length << 1
+        val slots2 = new scala.Array[Any](capacity << 1)
+        val hashes2 = new scala.Array[Long](capacity)
+        Hashtable.rehash(slots, wide, slots2, hashes2, shift - 1)
+        slots = slots2
+        wide = hashes2
+      else
+        val capacity = hashes.length << 1
+        val slots2 = new scala.Array[Any](capacity << 1)
+        val hashes2 = new scala.Array[Int](capacity)
+        Hashtable.rehash(slots, hashes, slots2, hashes2, shift - 1)
+        slots = slots2
+        hashes = hashes2
+
       shift -= 1
 
     private[proscenium] update def result(): sci.Map[key, value] =
-      val keyed0 = keyed
-
-      if keyed0 != null then keyed0
-      else if hashes.length == 0 then Hashtable.compact[key, value](slots, count) else
+      if policy != null then
+        // A map which keeps another policy is always a table, however few its entries: the
+        // standard library's small maps would compare its keys by `==`.
+        if wide.length == 0 then tabulate(policy)
+        // [transfer] freeze: the builder's block has returned, retiring every writer
+        val table = scala.caps.unsafe.unsafeAssumePure(slots)
+        // [transfer] freeze: as for the slots
+        val stored = scala.caps.unsafe.unsafeAssumePure(wide)
+        new DiscernedMap[key, value](table, stored, shift, count, policy)
+      else if hashes.length == 0 then
+        Hashtable.compact[key, value](slots, count)
+      else
         // The block that held the only exclusive reference has returned, so the table's
         // writers are gone, and its arrays can be handed over frozen and uncopied.
         // [transfer] freeze: the builder's block has returned, retiring every writer
@@ -315,26 +385,22 @@ object Map extends scala.caps.Pure:
   // A left operand whose keys are kept by a policy of their own takes the right's entries
   // by that policy, and the result keeps it.
   def concat[key, value](left: Map[key, value], right: Map[key, value]): Map[key, value] =
-    if left.isInstanceOf[KeyedMap[?, ?]]
-    then of(left.asInstanceOf[KeyedMap[key, value]].joined(right))
-    else left ++ right
+    if policy(left) == null then left ++ right
+    else right.foldLeft(left): (map, entry) => map.updated(entry._1, entry._2)
 
   // `map` transforms the *values*, keys structural — the shape `Mappable` gives a `Map`.
   // Filled in place: the result is a new map made all at once, of the same size as its source.
   // A map whose keys are kept by a policy of their own keeps it.
   def map[key, value, value2](map: Map[key, value], lambda: value => value2): Map[key, value2] =
-    if map.isInstanceOf[KeyedMap[?, ?]]
-    then of(map.asInstanceOf[KeyedMap[key, value]].transformed(lambda))
-    else
-      val builder: Builder[key, value2]^ = new Builder[key, value2]()
-      val iterator = map.iterator
+    val builder: Builder[key, value2]^ = new Builder[key, value2](policy(map))
+    val iterator = map.iterator
 
-      // Terminated by the source's own state.
-      while iterator.hasNext do
-        val pair = iterator.next()
-        builder(pair._1) = lambda(pair._2)
+    // Terminated by the source's own state.
+    while iterator.hasNext do
+      val pair = iterator.next()
+      builder(pair._1) = lambda(pair._2)
 
-      of(builder.result())
+    of(builder.result())
 
   def iterator[key, value](map: Map[key, value]): Iterator[(key, value)] = map.iterator
 
