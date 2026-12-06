@@ -116,28 +116,30 @@ object internal:
 
       var types: List[Type] = Nil
 
-      // The array of extracts is mutable, so its type captures: it is held as an `Expr`.
+      // The array of extracts is mutable, so its type captures: it is a term known by a bound.
 
       def checkText
-        ( array: Expr[scala.Array[Any]], pattern: Xml.Text, scrutinee: Term of Xml.Text )
+        ( array: Term of (? <: scala.Array[Any]), pattern: Xml.Text, scrutinee: Term of Xml.Text )
       :   Term of Boolean =
 
         '{${Term(pattern.text)} == $scrutinee.text}
 
       def checkComment
-        ( array: Expr[scala.Array[Any]], pattern: Xml.Comment, scrutinee: Term of Xml.Comment )
+        ( array:     Term of (? <: scala.Array[Any]),
+          pattern:   Xml.Comment,
+          scrutinee: Term of Xml.Comment )
       :   Term of Boolean =
 
         '{${Term(pattern.text)} == $scrutinee.text}
 
       def checkCdata
-        ( array: Expr[scala.Array[Any]], pattern: Xml.Cdata, scrutinee: Term of Xml.Cdata )
+        ( array: Term of (? <: scala.Array[Any]), pattern: Xml.Cdata, scrutinee: Term of Xml.Cdata )
       :   Term of Boolean =
 
         '{${Term(pattern.text)} == $scrutinee.text}
 
       def checkPi
-        ( array:     Expr[scala.Array[Any]],
+        ( array:     Term of (? <: scala.Array[Any]),
           pattern:   Xml.ProcessingInstruction,
           scrutinee: Term of Xml.ProcessingInstruction )
       :   Term of Boolean =
@@ -145,7 +147,9 @@ object internal:
         '{${Term(pattern.target)} == $scrutinee.target && ${Term(pattern.data)} == $scrutinee.data}
 
       def checkHeader
-        ( array: Expr[scala.Array[Any]], pattern: Xml.Header, scrutinee: Term of Xml.Header )
+        ( array:     Term of (? <: scala.Array[Any]),
+          pattern:   Xml.Header,
+          scrutinee: Term of Xml.Header )
       :   Term of Boolean =
 
         val encoding: Term of Boolean =
@@ -159,7 +163,9 @@ object internal:
         '{${Term(pattern.version)} == $scrutinee.version && $encoding && $standalone}
 
       def checkFragment
-        ( array: Expr[scala.Array[Any]], pattern: Xml.Fragment, scrutinee: Term of Xml.Fragment )
+        ( array:     Term of (? <: scala.Array[Any]),
+          pattern:   Xml.Fragment,
+          scrutinee: Term of Xml.Fragment )
       :   Term of Boolean =
 
         val children = '{$scrutinee.nodes}
@@ -175,7 +181,9 @@ object internal:
           '{$scrutinee.nodes.length == ${Term(pattern.nodes.length)}}
 
       def checkElement
-        ( array: Expr[scala.Array[Any]], pattern: Xml.Element, scrutinee: Term of Xml.Element )
+        ( array:     Term of (? <: scala.Array[Any]),
+          pattern:   Xml.Element,
+          scrutinee: Term of Xml.Element )
       :   Term of Boolean =
 
         def attributes(todo: List[Text])(expr: Term of Boolean): Term of Boolean = todo match
@@ -255,7 +263,7 @@ object internal:
         '{$attributesChecked && $elementsChecked}
 
       def descend
-        ( array:     Expr[scala.Array[Any]],
+        ( array:     Term of (? <: scala.Array[Any]),
           pattern:   Xml,
           scrutinee: Term of Xml,
           expr:      Term of Boolean )
@@ -1730,8 +1738,10 @@ object internal:
 
     def block(statements: Statement*)(result: Term): Term = Term.Block(statements, result)
 
-    // The reader, the foci and the tactic are capabilities, and the arrays are frozen: none is a
-    // `Term`'s topic, so each stays an `Expr`. Every quoted table read below is
+    // The reader, the foci and the tactic are capabilities, each a term known by its bound. The
+    // arrays are frozen, and stay `Expr`s: each is passed as the quote of a value in a quote,
+    // which is known only to be readable, and that does not conform to a bound which is frozen
+    // unless it is boxed, as it is in an `Expr`. Every quoted table read below is
     // `readUnchecked`: the arrays are constructed with exactly `arity` elements (one entry per
     // field) and every `index` ranges over `List.range(0, arity)`, so the reads are in bounds
     // by construction. The branded read cannot be used here because a spliced frozen array
@@ -2112,8 +2122,8 @@ object internal:
     // A user-supplied `Default[value]` collapses a missing nested value to a
     // single error, exactly as the derived engine's `fallback` does. Its type is a function's,
     // which captures, so it is held as an `Expr`.
-    val defaultExpr: Expr[Optional[() => value]] =
-      Term.summon[Default[value]].lay[Expr[Optional[() => value]]]('{Unset}): default =>
+    val defaultExpr: Term of (? <: Optional[() => value]) =
+      Term.summon[Default[value]].lay[Term of (? <: Optional[() => value])]('{Unset}): default =>
         '{Optional({ () => $default() }: () => value)}
 
     ' {

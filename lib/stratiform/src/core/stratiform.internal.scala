@@ -978,13 +978,15 @@ object internal:
       else fieldType.absolve match
         case '[fieldType] => '{null.asInstanceOf[fieldType]}
 
-    // The reader, the foci and the tactic are capabilities, and the arrays are frozen: none is
-    // a `Term`'s topic, so each stays an `Expr`.
+    // The reader, the foci and the tactic are capabilities, each a term known by its bound. The
+    // arrays are frozen, and stay `Expr`s: each is passed as the quote of a value in a quote,
+    // which is known only to be readable, and that does not conform to a bound which is frozen
+    // unless it is boxed, as it is in an `Expr`.
     def body
-      ( reader:      Expr[TelReader],
+      ( reader:      Term of (? <: TelReader),
         indent:      Term of Int,
-        foci:        Expr[Foci[Tel.Focus]],
-        tactic:      Expr[Tactic[Tel.Error]],
+        foci:        Term of (? <: Foci[Tel.Focus]),
+        tactic:      Term of (? <: Tactic[Tel.Error]),
         keys:        Expr[Array[String]^{}],
         instances:   Expr[Array[Tel.Field | Null]^{}],
         repeatables: Expr[Array[Boolean]^{}],
@@ -1378,12 +1380,12 @@ object internal:
 
       Term.Block(statements.to(proscenium.List), construct).narrow[value]
 
-    // The foci and the tactic are capabilities, which are no `Term`'s topic.
-    def summonOrAbort[required: Lucid](role: String): Expr[required] =
-      Expr.summon[required].getOrElse(halt(m"staged parsing needs a contextual $role"))
+    // The foci and the tactic are capabilities, each a term known by its bound.
+    def summonOrAbort[required: Lucid](role: String): Term of (? <: required) =
+      Term.summon[required].or(halt(m"staged parsing needs a contextual $role"))
 
-    val fociExpr = summonOrAbort[Foci[Tel.Focus]]("Foci[Tel.Focus]")
-    val tacticExpr = summonOrAbort[Tactic[Tel.Error]]("Tactic[Tel.Error]")
+    val summonedFoci = summonOrAbort[Foci[Tel.Focus]]("Foci[Tel.Focus]")
+    val summonedTactic = summonOrAbort[Tactic[Tel.Error]]("Tactic[Tel.Error]")
     val names: List[Term of String] = fields.map[Term of String](field => Term(field.name))
     val fieldInstances: List[Term of (? <: Tel.Field | Null)] = fields.map(summonField)
     val defaults: List[Term of Any] = fields.map(declaredDefault)
@@ -1404,8 +1406,8 @@ object internal:
         // self-references stay deferred until the first parse.
         // [quote-wall] codec seal inside quoted generated parser
         caps.unsafe.unsafeAssumePure[value is Tel.Parsable]:
-          val foci: Foci[Tel.Focus] = $fociExpr
-          val tactic: Tactic[Tel.Error] = $tacticExpr
+          val foci: Foci[Tel.Focus] = $summonedFoci
+          val tactic: Tactic[Tel.Error] = $summonedTactic
 
           val keys: Array[String]^{} =
             Tel.Parsable.wireKeywords

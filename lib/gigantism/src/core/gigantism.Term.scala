@@ -93,8 +93,11 @@ object Term extends scala.caps.Pure, TermShapes:
     Expr(value).term.asInstanceOf[Term of topic]
 
   // The given instance of a type which is in scope where the macro is expanded, if there is
-  // one.
-  def summon[topic: Lucid](using Quotes): Optional[Term of topic] =
+  // one. It is a term known by a bound: what is found for a type is an instance of it, whose
+  // own type is often narrower — a refinement, an object, a type with a capture set — and a
+  // capability (a `Tactic`, a reader) can be the bound of a term's topic, where it cannot be
+  // the topic. In a quote it is a value of the type asked for, as it would be were it exact.
+  def summon[topic: Lucid](using Quotes): Optional[Term of (? <: topic)] =
     Expr.summon[topic] match
       case Some(expr) => expr.term
       case None       => Unset
@@ -103,7 +106,7 @@ object Term extends scala.caps.Pure, TermShapes:
   // in which the compiler prefers them: each search ignores the instances already found. Two
   // which are ambiguous with each other are both found, which the stock API reports only as a
   // failure, so the compiler's own account of the ambiguity is read here.
-  def summonAll[topic: Lucid](using quotes: Quotes): List[Term of topic] =
+  def summonAll[topic: Lucid](using quotes: Quotes): List[Term of (? <: topic)] =
     import quotes.reflect as stock
     import dotty.tools.dotc.typer.Implicits.AmbiguousImplicits
 

@@ -35,7 +35,7 @@ package rudiments
 import java.util.concurrent.atomic as juca
 
 import scala.collection.immutable as sci
-import scala.quoted.{Expr, Quotes}
+import scala.quoted.Quotes
 
 import anticipation.*
 import fulminate.*
@@ -84,8 +84,8 @@ object atomicMacros:
     case Term.Typed(inner, _)                                    => strip(inner)
     case other                                                   => other
 
-  // The transition stays an `Expr` in the macros below: its type is a function's, which
-  // captures, and so cannot be the `Topic` of a `Term`.
+  // The transition is a term known by a bound in the macros below: its type is a function's,
+  // which captures, and so cannot be the exact `Topic` of a `Term`.
   private def analyse(transition: Term, numeric: Boolean)(using Quotes): Shape =
     strip(transition) match
       case Term.Lambda(symbol :: Nil, body) =>
@@ -214,12 +214,12 @@ object atomicMacros:
 
   def int
     ( atomic:     Term of juca.AtomicInteger,
-      transition: Expr[Int => Int],
+      transition: Term of (? <: Int => Int),
       prior:      Boolean )
     ( using Quotes )
   :   Term of Int =
 
-    analyse(transition.term, numeric = true) match
+    analyse(transition, numeric = true) match
       case Shape.Identity =>
         '{$atomic.get()}
 
@@ -267,12 +267,12 @@ object atomicMacros:
 
   def long
     ( atomic:     Term of juca.AtomicLong,
-      transition: Expr[Long => Long],
+      transition: Term of (? <: Long => Long),
       prior:      Boolean )
     ( using Quotes )
   :   Term of Long =
 
-    analyse(transition.term, numeric = true) match
+    analyse(transition, numeric = true) match
       case Shape.Identity =>
         '{$atomic.get()}
 
@@ -320,12 +320,12 @@ object atomicMacros:
   // and anything else become the retry loop.
   def bool
     ( atomic:     Term of juca.AtomicBoolean,
-      transition: Expr[Boolean => Boolean],
+      transition: Term of (? <: Boolean => Boolean),
       prior:      Boolean )
     ( using Quotes )
   :   Term of Boolean =
 
-    analyse(transition.term, numeric = false) match
+    analyse(transition, numeric = false) match
       case Shape.Identity =>
         '{$atomic.get()}
 
@@ -360,12 +360,12 @@ object atomicMacros:
   // inconsistently. `Cell` is the one place where the two differ.
   def ref[value: Lucid]
     ( atomic:     Term of juca.AtomicReference[value],
-      transition: Expr[value => value],
+      transition: Term of (? <: value => value),
       prior:      Boolean )
     ( using Quotes )
   :   Term of value =
 
-    analyse(transition.term, numeric = false) match
+    analyse(transition, numeric = false) match
       case Shape.Identity =>
         '{$atomic.get().asInstanceOf[value]}
 

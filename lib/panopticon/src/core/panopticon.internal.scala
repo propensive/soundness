@@ -34,7 +34,7 @@ package panopticon
 
 import scala.collection.immutable.Seq
 import scala.collection.immutable.{List, Nil, ::}
-import scala.quoted.{Expr, Quotes}
+import scala.quoted.Quotes
 
 import anticipation.*
 import denominative.*
@@ -169,10 +169,10 @@ object internal:
       m"a value of type ${named(source)} was assigned where a value of type ${named(target)} is wanted"
 
 
-  // The lambdas are functions, whose types capture, so they arrive as an `Expr`.
+  // The lambdas are functions, whose types capture, so they are a term known by a bound.
   def fuse[value: Lucid]
     ( valueExpr:   Term of value,
-      lambdasExpr: Expr[Seq[(Optic from value onto value) => value => value]] )
+      lambdasExpr: Term of (? <: Seq[(Optic from value onto value) => value => value]) )
     ( using Quotes )
   :   Term of value =
 
@@ -519,7 +519,7 @@ object internal:
     // capturing element type `(Optic …) => value => value` hits a boxed/unboxed mismatch.
     // `parseLambda` takes any term, and the single-lambda branch applies the lambda as it is,
     // so the pure view loses nothing.
-    lambdasExpr.untyped.narrow[Seq[Any]] match
+    lambdasExpr.narrow[Seq[Any]] match
       case Term.Varargs(terms) =>
         val lambdas: List[Term] = proscenium.List.iterator(terms).toList
 

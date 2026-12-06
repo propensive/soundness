@@ -185,8 +185,10 @@ object Specification:
     // where that code meets what is written by hand: in the type of a member, `Record.Bound`,
     // and in the specification's hooks.
     //
-    // A reading is a function, and a `Tactic` a capability, so the code for either is held
-    // as an `Expr`: neither type can be the exact `Topic` of a `Term`.
+    // A `Tactic` is a capability, and so a term known by its bound. A reading is a function
+    // which is written here as a quote, and held as an `Expr`: the quote of a function literal
+    // must be expected to be a function for the types of its parameters to be inferred, and a
+    // bound is not expected of it.
     private type Reading = Expr[(origin, context, Tactic[failure]) -> Any]
     private case class Field(name: Text, tpe: Type, reading: Reading)
 
@@ -194,8 +196,8 @@ object Specification:
     private def read
       ( reading: Reading,
         value:   Term of origin,
-        context: Term of context,
-        tactic:  Expr[Tactic[failure]] )
+        context: Term of (? <: context),
+        tactic:  Term of (? <: Tactic[failure]) )
     :   Term of Any =
 
       '{$reading($value, $context, $tactic)}.term.betaReduce
@@ -206,7 +208,7 @@ object Specification:
     // A call of one of the specification's contextual hooks, made as a tree: the context has
     // the caller's type, which only the expansion can check against the specification's.
     private def hook(name: Text, types: List[Type], arguments: List[Term])
-      ( context: Term of context, tactic: Expr[Tactic[failure]] )
+      ( context: Term of (? <: context), tactic: Term of (? <: Tactic[failure]) )
     :   Term =
 
       val method = target.select(name)
@@ -215,7 +217,7 @@ object Specification:
         case _ :: _ => Term.TypeApply(method, types*)
         case _      => method
 
-      Term.Apply(Term.Apply(applied, arguments*), context, tactic.untyped)
+      Term.Apply(Term.Apply(applied, arguments*), context, tactic)
 
     private type Instance = Intensional in form from origin
     private type FallibleInstance = Intensional.Fallible in form from origin
@@ -230,18 +232,16 @@ object Specification:
     def tuple(fields: List[(Text, Member)]): (Type, Expr[origin -> Any]) =
       val (tuple, reading) = expandTuple(fields)
 
-      val context: Term of context =
+      val context: Term of (? <: context) =
         if !contextual then vacant else Term.summon[context].or:
           val needed = Type[context].show
           halt(m"the tuple's fields are read in a context, but no $needed is in scope")
 
-      // A `Tactic` is a capability, which a `Term` cannot be known exactly as
-      Expr.summon[Tactic[failure]] match
-        case Some(tactic) => (tuple, '{data => ${read(reading, 'data, context, tactic)}})
+      val tactic = Term.summon[Tactic[failure]].or:
+        val hazard = Type[failure].show
+        halt(m"the tuple's fields may raise $hazard, but no Tactic for it is in scope")
 
-        case None =>
-          val hazard = Type[failure].show
-          halt(m"the tuple's fields may raise $hazard, but no Tactic for it is in scope")
+      (tuple, '{data => ${read(reading, 'data, context, tactic)}})
 
     // The record's transform: from a field's name and the record's data to the field's reading,
     // a context function over the `Tactic` of the code reading the field, which the refined
@@ -258,8 +258,8 @@ object Specification:
       def select
         ( name:    Term of Text,
           data:    Term of origin,
-          context: Term of context,
-          tactic:  Expr[Tactic[failure]] )
+          context: Term of (? <: context),
+          tactic:  Term of (? <: Tactic[failure]) )
       :   Term of Any =
 
         val cases: List[Term.Case] = members.map: field =>
@@ -302,7 +302,9 @@ object Specification:
       val tuple = Type.Applied(Type[NamedTuple.NamedTuple], names, values)
 
       def elements
-        ( data: Term of origin, context: Term of context, tactic: Expr[Tactic[failure]] )
+        ( data:    Term of origin,
+          context: Term of (? <: context),
+          tactic:  Term of (? <: Tactic[failure]) )
       :   Term of scala.Seq[Object] =
 
         Term.varargs[Object]:
@@ -331,7 +333,7 @@ object Specification:
         data:     Term of origin,
         required: Boolean,
         context:  Term of context,
-        tactic:   Expr[Tactic[failure]] )
+        tactic:   Term of (? <: Tactic[failure]) )
     :   Term of origin =
 
       source match
@@ -349,8 +351,8 @@ object Specification:
     private def fetchMany
       ( source:  Source,
         data:    Term of origin,
-        context: Term of context,
-        tactic:  Expr[Tactic[failure]] )
+        context: Term of (? <: context),
+        tactic:  Term of (? <: Tactic[failure]) )
     :   Term of List[origin] =
 
       source match
@@ -364,8 +366,8 @@ object Specification:
     private def fetchKeyed
       ( source:  Source,
         data:    Term of origin,
-        context: Term of context,
-        tactic:  Expr[Tactic[failure]] )
+        context: Term of (? <: context),
+        tactic:  Term of (? <: Tactic[failure]) )
     :   Term of List[(Text, origin)] =
 
       source match
@@ -463,7 +465,9 @@ object Specification:
           val kinds: Term of List[Text] = Term.list[Text](readings.map { reading => Term(reading(0)) })
 
           def dispatch
-            ( value: Term of origin, context: Term of context, tactic: Expr[Tactic[failure]] )
+            ( value:   Term of origin,
+              context: Term of (? <: context),
+              tactic:  Term of (? <: Tactic[failure]) )
           :   Term of Any =
 
             val cases: List[Term.Case] = readings.map: (kind, _, reading) =>

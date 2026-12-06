@@ -259,7 +259,7 @@ object Apoplexy:
             val strings = Term.list[String](scopes.map[Term of String](scope => Term(scope.s)))
             val scopesExpr: Term of List[Text] = '{$strings.map(_.tt)}
 
-            val tactic = Expr.summon[Tactic[OAuth.Error]].getOrElse:
+            val tactic = Term.summon[Tactic[OAuth.Error]].or:
               val advice = t"a `Tactic[OAuth.Error]` is needed, for a token lacking a scope"
 
               halt:
@@ -268,7 +268,7 @@ object Apoplexy:
                   $advice
                 """
 
-            val diagnostics = Expr.summon[Diagnostics].getOrElse:
+            val diagnostics = Term.summon[Diagnostics].or:
               halt(m"a `Diagnostics` is needed where an API is called")
 
             Presentation.Header('{Api.tokenAuth($typed, $scopesExpr)(using $tactic, $diagnostics)})
@@ -812,7 +812,7 @@ object Apoplexy:
               bytes && bare(carrierType).symbol.lay(false): symbol =>
                 bare(Type.untyped[Data]).symbol.lay(false)(_ == symbol)
 
-            val postable: Term of (carrier is Postable) =
+            val postable: Term of (? <: (carrier is Postable)) =
               if frozenData then '{Postable.data}.asInstanceOf[Expr[carrier is Postable]]
               else Term.summon[carrier is Postable].or:
                 val advice = t"import its entry from `postables`"
@@ -1261,7 +1261,7 @@ object Apoplexy:
         val advice = t"a `Tactic[$shown]` is needed"
         halt(m"$verb $key may respond with $shown, which nothing handles here; $advice")
 
-    val diagnostics = Expr.summon[Diagnostics].getOrElse:
+    val diagnostics = Term.summon[Diagnostics].or:
       halt(m"a `Diagnostics` is needed where an API is called")
 
     // The payload of a failure, read from the response
@@ -1282,11 +1282,11 @@ object Apoplexy:
           Specification.recordExpansion[Json, Json.Provider, Json.Provider.Error]
             ( '{Api.Records}, fields )
 
-        val parse = Expr.summon[Tactic[Parse.Error]].getOrElse:
+        val parse = Term.summon[Tactic[Parse.Error]].or:
           val advice = t"a `Tactic[Parse.Error]` is needed"
           halt(m"reading the ${failure.key} response of $verb $key; $advice")
 
-        val truncation = Expr.summon[Tactic[Truncation.Error]].getOrElse:
+        val truncation = Term.summon[Tactic[Truncation.Error]].or:
           val advice = t"a `Tactic[Truncation.Error]` is needed"
           halt(m"reading the ${failure.key} response of $verb $key; $advice")
 
@@ -1321,13 +1321,13 @@ object Apoplexy:
     val status0: Term of Http.Status = '{$response.status}
     val code0: Term of Int = '{$response.status.code}
 
-    val violationTactic = Expr.summon[Tactic[Api.Violation]].getOrElse:
+    val violationTactic = Term.summon[Tactic[Api.Violation]].or:
       halt:
         m"""
           a `Tactic[Api.Violation]` is needed, for a status $verb $key does not declare
         """
 
-    val truncation = Expr.summon[Tactic[Truncation.Error]].getOrElse:
+    val truncation = Term.summon[Tactic[Truncation.Error]].or:
       halt(m"a `Tactic[Truncation.Error]` is needed, for a response body cut short")
 
     val violation: Term of Nothing =
@@ -1401,8 +1401,10 @@ object Apoplexy:
 
   // The `Tactic` through which an array response's elements are read, found where the macro is
   // expanded: an array response which is not an array fails through it
-  private def providerTactic(using Quotes)(reading: Message): Expr[Tactic[Json.Provider.Error]] =
-    Expr.summon[Tactic[Json.Provider.Error]].getOrElse:
+  private def providerTactic(using Quotes)(reading: Message)
+  :   Term of (? <: Tactic[Json.Provider.Error]) =
+
+    Term.summon[Tactic[Json.Provider.Error]].or:
       halt(m"$reading; a `Tactic[Json.Provider.Error]` is needed")
 
   // Compile-time check that `value` structurally matches the response schema.

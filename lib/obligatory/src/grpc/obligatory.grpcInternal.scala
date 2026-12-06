@@ -32,7 +32,7 @@
                                                                                                   */
 package obligatory
 
-import scala.quoted.{Expr, Quotes}
+import scala.quoted.Quotes
 
 import anticipation.*
 import contingency.*
@@ -70,23 +70,21 @@ object grpcInternal:
 
       // The call's error capabilities are captured from the `remote` call site, so
       // the derived methods can have the interface's plain (raises-free) signatures. A
-      // `Tactic` and a `Monitor` are capabilities, which a `Term` cannot be known exactly as.
-      def tactic[error <: Hazard: Lucid]: Expr[Tactic[error]] =
-        Expr.summon[Tactic[error]] match
-          case Some(tactic) => tactic
-          case _            => halt(m"a contextual ${Type[Tactic[error]].show} is required")
+      // `Tactic` and a `Monitor` are capabilities, each a term known by its bound.
+      def tactic[error <: Hazard: Lucid]: Term of (? <: Tactic[error]) =
+        Term.summon[Tactic[error]].or:
+          halt(m"a contextual ${Type[Tactic[error]].show} is required")
 
       // Summoned at the expansion site, outside the quote: a `given Monitor` declared inside
       // the quote would resolve to itself and recurse.
-      def monitorExpr: Expr[Monitor] = Expr.summon[Monitor] match
-        case Some(monitor) => monitor
-        case _             => halt(m"a contextual `Monitor` instance is required")
+      def summonedMonitor: Term of (? <: Monitor) =
+        Term.summon[Monitor].or(halt(m"a contextual `Monitor` instance is required"))
 
-      def encoder[request: Lucid]: Term of (request is Encodable in Protobuf) =
+      def encoder[request: Lucid]: Term of (? <: (request is Encodable in Protobuf)) =
         Term.summon[request is Encodable in Protobuf].or:
           halt(m"no ${Type[request is Encodable in Protobuf].show} instance was found")
 
-      def decoder[response: Lucid]: Term of (response is Decodable in Protobuf) =
+      def decoder[response: Lucid]: Term of (? <: (response is Decodable in Protobuf)) =
         Term.summon[response is Decodable in Protobuf].or:
           halt(m"no ${Type[response is Decodable in Protobuf].show} instance was found")
 
@@ -119,7 +117,7 @@ object grpcInternal:
               val dec = decoder[response]
 
               ' {
-                  given Monitor = ${monitorExpr}
+                  given Monitor = ${summonedMonitor}
                   given grpcTactic: Tactic[Grpc.Error] = ${tactic[Grpc.Error]}
                   given http2Tactic: Tactic[Http2.Error] = ${tactic[Http2.Error]}
                   given asyncTactic: Tactic[Async.Error] = ${tactic[Async.Error]}
@@ -133,7 +131,7 @@ object grpcInternal:
               val dec = decoder[response]
 
               ' {
-                  given Monitor = ${monitorExpr}
+                  given Monitor = ${summonedMonitor}
                   given grpcTactic: Tactic[Grpc.Error] = ${tactic[Grpc.Error]}
                   given http2Tactic: Tactic[Http2.Error] = ${tactic[Http2.Error]}
                   given asyncTactic: Tactic[Async.Error] = ${tactic[Async.Error]}

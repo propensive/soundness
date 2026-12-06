@@ -187,7 +187,7 @@ object internal:
 
     formType.absolve match
       case '[form] =>
-        val engine: Term of (form is Regex.Engine) = Term.summon[form is Regex.Engine].or:
+        val engine = Term.summon[form is Regex.Engine].or:
           halt(m"the regular expression engine is not available")
 
         if types.length == 0

@@ -114,7 +114,7 @@ object protointernal:
     val holes0: List[Hole] = insertionTerms.map: insertion =>
       insertion.absolve match
         case '{$value: tpe} =>
-          val typeclass: Term of Insertion[Url.Fragment, tpe] =
+          val typeclass: Term of (? <: Insertion[Url.Fragment, tpe]) =
             Term.summon[Insertion[Url.Fragment, tpe]].or:
               // The type as it would be written, not the singleton type of the `val` it is.
               val name: String = Type[tpe].widen.dealias.symbol.lay("")(_.name.s)

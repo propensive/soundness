@@ -74,7 +74,7 @@ object internal:
     def insertionLabel(head: Term of Any): Optional[String] =
       head.absolve match
         case '{$value: tpe} =>
-          Term.summon[Insertion[Ansi.Input, tpe]].let: typeclass =>
+          Term.summon[Insertion[Ansi.Input, tpe]].let: (typeclass: Term) =>
             typeclass match
               case '{$_ : Substitution[Ansi.Input, tpe, sub]} =>
                 Type[sub] match
@@ -114,7 +114,7 @@ object internal:
 
       head.absolve match
         case '{$value: tpe} =>
-          val typeclass: Term of Insertion[Ansi.Input, tpe] =
+          val typeclass: Term of (? <: Insertion[Ansi.Input, tpe]) =
             Term.summon[Insertion[Ansi.Input, tpe]].or:
               halt(m"can't substitute ${Type[tpe].show} into an e-interpolator")
 

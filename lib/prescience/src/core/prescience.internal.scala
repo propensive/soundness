@@ -312,9 +312,8 @@ object internal:
         case '[fieldType] =>
           val fieldTerm: Term of String = '{$parts(${Term(index)})}
 
-          val instanceTerm: Term of (fieldType is Inlinable) =
-            Term.summon[fieldType is Inlinable].or:
-              halt(m"no Inlinable instance for field ${field.name}: ${fieldType.show}")
+          val instanceTerm = Term.summon[fieldType is Inlinable].or:
+            halt(m"no Inlinable instance for field ${field.name}: ${fieldType.show}")
 
           def runtimeCall: Term = '{$instanceTerm.readRuntime($fieldTerm)}
 

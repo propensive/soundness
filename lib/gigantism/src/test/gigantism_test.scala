@@ -465,6 +465,70 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
         (strength(charm), cast(charm, t"Titania"))
       . assert(_ == (5, t"Titania sleeps"))
 
+      // A given instance is summoned as a term known by its bound, so one of a capability, or
+      // of any type with a capture set, is summoned as any other is.
+      test(m"A given instance of a plain type is summoned"):
+        given Lantern = Lantern(10)
+        givenBurn
+      . assert(_ == 8)
+
+      test(m"A given instance which is not there is not summoned"):
+        givenBurn
+      . assert(_ == 0)
+
+      test(m"A given instance of a generic type is summoned"):
+        given Casket[Text] = Casket(t"lead")
+        givenCasket
+      . assert(_ == t"lead")
+
+      test(m"A given instance whose type has a capture set is summoned"):
+        def lit(flame: Lantern^): Int =
+          given tracked: (Lantern^{flame}) = flame
+          givenBurn
+
+        lit(Lantern(12))
+      . assert(_ == 10)
+
+      test(m"A given exclusive capability is summoned"):
+        def measured(using Wand): Int = givenWand
+        measured(using Wand(10))
+      . assert(_ == 13)
+
+      test(m"A given shared capability is summoned"):
+        given Charm = new Charm:
+          def strength: Int = 5
+          def cast(victim: Text): Text = t"$victim sleeps"
+
+        givenCharm(t"Bottom")
+      . assert(_ == t"Bottom sleeps")
+
+      test(m"A given function which captures is summoned"):
+        def kindled(flame: Lantern^): Int =
+          given (Int => Lantern) = hours => Lantern(hours + flame.wick)
+          givenFunction
+
+        kindled(Lantern(3))
+      . assert(_ == 10)
+
+      test(m"Every given instance of a type is summoned"):
+        given Lantern = Lantern(10)
+        givenCount
+      . assert(_ == 1)
+
+      test(m"A function which captures is a term known by a bound"):
+        def kindled(flame: Lantern^): Int = applied(hours => Lantern(hours + flame.wick))
+        kindled(Lantern(3))
+      . assert(_ == 7)
+
+      test(m"A mutable array is a term known by a bound"):
+        val hours: scala.Array[Int] = scala.Array(3, 4)
+        first(hours)
+      . assert(_ == 3)
+
+      test(m"A frozen array is a term known by a bound"):
+        size(Data(1, 2, 3))
+      . assert(_ == 3)
+
       // This build has no flexible types (`-Yno-flexible-types`), so a Java result is a union.
       test(m"What a Java method gives may be null"):
         yielded[String]("trim")

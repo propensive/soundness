@@ -489,6 +489,37 @@ object Macros:
   def cast(charm: Term of (? <: Charm), victim: Term of Text)(using Quotes): Term of Text =
     '{$charm.cast($victim)}
 
+  // A given instance is a term known by a bound, whatever kind of type it is sought as: a
+  // plain class, a generic one, an exclusive capability, a shared one, a function.
+  def givenBurn(using Quotes): Term of Int =
+    Term.summon[Lantern].lay('{0})(lantern => '{$lantern.burn(2, true)})
+
+  def givenCasket(using Quotes): Term of Text =
+    val casket = Term.summon[Casket[Text]].or(halt(m"there is no casket"))
+    '{$casket.open()}
+
+  def givenWand(using Quotes): Term of Int =
+    val wand = Term.summon[Wand].or(halt(m"there is no wand"))
+    '{$wand.length}
+
+  def givenCharm(victim: Term of Text)(using Quotes): Term of Text =
+    val charm = Term.summon[Charm].or(halt(m"there is no charm"))
+    '{$charm.cast($victim)}
+
+  def givenFunction(using Quotes): Term of Int =
+    val function = Term.summon[Int => Lantern].or(halt(m"there is no function"))
+    '{$function(7).wick}
+
+  def givenCount(using Quotes): Term of Int = Term(List.size(Term.summonAll[Lantern]))
+
+  // A function and an array are terms known by a bound too: the type of each has a capture set,
+  // which an exact topic cannot have.
+  def applied(function: Term of (? <: Int => Lantern))(using Quotes): Term of Int =
+    '{$function(4).wick}
+
+  def first(array: Term of (? <: scala.Array[Int]))(using Quotes): Term of Int = '{$array(0)}
+  def size(data: Term of (? <: Data))(using Quotes): Term of Int = '{$data.length}
+
 inline def burnt(inline lantern: Lantern): Int = ${Macros.burnt('lantern)}
 inline def wick(inline lantern: Lantern): Int = ${Macros.wick('lantern)}
 inline def glowing(inline lantern: Lantern): Int = ${Macros.glowing('lantern)}
@@ -499,6 +530,15 @@ inline def flicked(inline wand: Wand): Int = ${Macros.flicked('wand)}
 inline def wandLength(inline wand: Wand): Int = ${Macros.wandLength('wand)}
 inline def strength(inline charm: Charm): Int = ${Macros.strength('charm)}
 inline def cast(inline charm: Charm, inline victim: Text): Text = ${Macros.cast('charm, 'victim)}
+inline def givenBurn: Int = ${Macros.givenBurn}
+inline def givenCasket: Text = ${Macros.givenCasket}
+inline def givenWand: Int = ${Macros.givenWand}
+inline def givenCharm(inline victim: Text): Text = ${Macros.givenCharm('victim)}
+inline def givenFunction: Int = ${Macros.givenFunction}
+inline def givenCount: Int = ${Macros.givenCount}
+inline def applied(inline function: Int => Lantern): Int = ${Macros.applied('function)}
+inline def first(inline array: scala.Array[Int]): Int = ${Macros.first('array)}
+inline def size(inline data: Data): Int = ${Macros.size('data)}
 
 inline def overloads[topic](inline name: String): Int = ${Macros.overloads[topic]('name)}
 inline def statics[topic](inline name: String): Int = ${Macros.statics[topic]('name)}

@@ -557,7 +557,7 @@ object internal:
 
     // The calendar contextually in scope, if any. Used at runtime for the deferred check, and at
     // compile time when we recognise it as one whose validation we can run here.
-    val summoned: Optional[Term of RomanCalendar] = Term.summon[RomanCalendar]
+    val summoned: Optional[Term of (? <: RomanCalendar)] = Term.summon[RomanCalendar]
 
     // `Monthstamp - day` is for dates the expansion can check: when a year, month, day or
     // calendar is not known here, the expression is a compile error naming it, rather than a

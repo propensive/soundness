@@ -32,7 +32,7 @@
                                                                                                   */
 package stratiform
 
-import scala.quoted.{Expr, Quotes}
+import scala.quoted.Quotes
 
 import anticipation.*
 import contingency.*
@@ -47,17 +47,17 @@ object ratelInternal:
   // The root of an open image as a record of the provider `self`. The record is polyvinyl's;
   // what is decided here is the context its members are read in, which is a reader with the
   // brand of the one given, so that a record is read through the reader it came from. The
-  // reader and the tactic are capabilities, which are no `Term`'s topic.
+  // reader and the tactic are capabilities, each a term known by its bound.
   def record[self: Lucid]
     ( provider: Term of Ratel.Provider,
-      reader:   Expr[Ratel.Reader],
-      tactic:   Expr[Tactic[Ratel.Error]] )
+      reader:   Term of (? <: Ratel.Reader),
+      tactic:   Term of (? <: Tactic[Ratel.Error]) )
     ( using Quotes )
   :   Term of (? <: Record) =
 
     // The brand is the `Topic` of the reader the call is given, which must be a stable path
     // for a type to be selected from it: the reader of an `open[Ratel]` block is.
-    val path = reader.untyped.underlying.tpe
+    val path = reader.underlying.tpe
 
     val brand: Type =
       if !path.singleton then halt(m"the reader of the image must be a stable value")

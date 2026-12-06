@@ -158,21 +158,25 @@ object internal:
 
       var types: List[Type] = Nil
 
-      // The array of extracts is mutable, so its type captures: it is held as an `Expr`.
+      // The array of extracts is mutable, so its type captures: it is a term known by a bound.
       def checkText
-        ( array: Expr[scala.Array[Any]], pattern: Html.Text, scrutinee: Term of Html.Text )
+        ( array: Term of (? <: scala.Array[Any]), pattern: Html.Text, scrutinee: Term of Html.Text )
       :   Term of Boolean =
 
         '{${Term(pattern.text)} == $scrutinee.text}
 
       def checkComment
-        ( array: Expr[scala.Array[Any]], pattern: Html.Comment, scrutinee: Term of Html.Comment )
+        ( array:     Term of (? <: scala.Array[Any]),
+          pattern:   Html.Comment,
+          scrutinee: Term of Html.Comment )
       :   Term of Boolean =
 
         '{${Term(pattern.text)} == $scrutinee.text}
 
       def checkFragment
-        ( array: Expr[scala.Array[Any]], pattern: Html.Fragment, scrutinee: Term of Html.Fragment )
+        ( array:     Term of (? <: scala.Array[Any]),
+          pattern:   Html.Fragment,
+          scrutinee: Term of Html.Fragment )
       :   Term of Boolean =
 
         val children = '{$scrutinee.nodes}
@@ -188,7 +192,9 @@ object internal:
           '{$scrutinee.nodes.length == ${Term(pattern.nodes.length)}}
 
       def checkElement
-        ( array: Expr[scala.Array[Any]], pattern: Html.Element, scrutinee: Term of Html.Element )
+        ( array:     Term of (? <: scala.Array[Any]),
+          pattern:   Html.Element,
+          scrutinee: Term of Html.Element )
       :   Term of Boolean =
 
         def attributes(todo: List[Text])(expr: Term of Boolean): Term of Boolean = todo match
@@ -248,7 +254,7 @@ object internal:
         '{$attributesChecked && $elementsChecked}
 
       def descend
-        ( array:     Expr[scala.Array[Any]],
+        ( array:     Term of (? <: scala.Array[Any]),
           pattern:   Html,
           scrutinee: Term of Html,
           expr:      Term of Boolean )
@@ -472,7 +478,7 @@ object internal:
       // was asked to include the parent's own tag, which is true of no renderer of children, so
       // a renderable value was shown as text.
       def renderer[value: Lucid](tag: Text, position: Position): Optional[Term of Renderable] =
-        Term.summon[(? >: value) is Renderable].let: found =>
+        Term.summon[(? >: value) is Renderable].let: (found: Term) =>
           found.absolve match
             case '{$renderable: Renderable} =>
               admit(tag, member(renderable.term.tpe.widen, "Form"), position)

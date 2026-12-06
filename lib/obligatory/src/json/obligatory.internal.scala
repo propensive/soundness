@@ -204,55 +204,53 @@ object internal:
         val notification = result =:= Type[Unit]
         val methodName: Term of Text = Term(method.name)
 
-        // `Monitor`, `Probate` and `Online` are capabilities, which a `Term` cannot be known
-        // exactly as
-        Expr.summon[Monitor] match
-          case Some(monitor) => Expr.summon[Probate] match
-            case Some(probate) => Expr.summon[Online] match
-              case Some(online) =>
-                if notification then
-                  ' {
-                      val json = Map(${Term.varargs[(String, Json)](entries)}*).in[Json]
+        // `Monitor`, `Probate` and `Online` are capabilities, each a term known by its bound
+        val monitor = Term.summon[Monitor].or:
+          halt(112, 4, m"a contextual `Monitor` instance is required")
 
-                      safely[Async.Error]:
-                        JsonRpc.notification($url, $methodName, json)
-                          ( using $monitor, $probate, $online )
+        val probate = Term.summon[Probate].or:
+          halt(112, 3, m"a contextual `Probate` instance is required")
 
-                        . await()(using $monitor)
+        val online = Term.summon[Online].or:
+          halt(112, 6, m"a contextual `Online` instance is required")
 
-                      . yet (())
-                    }
-                else result.absolve match
-                  case '[result] =>
-                    val decoder = Term.summon[result is Json.Decodable].or:
-                      halt:
-                        m"""
-                          a contextual ${Type[result is Decodable in Json].show} was not
-                          found
-                        """
+        if notification then
+          ' {
+              val json = Map(${Term.varargs[(String, Json)](entries)}*).in[Json]
 
-                    ' {
-                        val json = Map(${Term.varargs[(String, Json)](entries)}*).in[Json]
+              safely[Async.Error]:
+                JsonRpc.notification($url, $methodName, json)
+                  ( using $monitor, $probate, $online )
 
-                        // An explicit throwing tactic rather than `unsafely`, as in
-                        // `client` below: the await's failure throws in place for the
-                        // caller of the generated method, which declares no tactic.
-                        val tactic: ThrowTactic[Async.Error]^ = ThrowTactic()
+                . await()(using $monitor)
 
-                        val response =
-                          JsonRpc.request($url, $methodName, json)
-                            ( using $monitor, $probate, $online )
+              . yet (())
+            }
+        else result.absolve match
+          case '[result] =>
+            val decoder = Term.summon[result is Json.Decodable].or:
+              halt:
+                m"""
+                  a contextual ${Type[result is Decodable in Json].show} was not
+                  found
+                """
 
-                          . await()(using $monitor)(using tactic)
+            ' {
+                val json = Map(${Term.varargs[(String, Json)](entries)}*).in[Json]
 
-                        $decoder.decoded(response)
-                      }
+                // An explicit throwing tactic rather than `unsafely`, as in
+                // `client` below: the await's failure throws in place for the
+                // caller of the generated method, which declares no tactic.
+                val tactic: ThrowTactic[Async.Error]^ = ThrowTactic()
 
-              case _ => halt(112, 6, m"a contextual `Online` instance is required")
+                val response =
+                  JsonRpc.request($url, $methodName, json)
+                    ( using $monitor, $probate, $online )
 
-            case _ => halt(112, 3, m"a contextual `Probate` instance is required")
+                  . await()(using $monitor)(using tactic)
 
-          case _ => halt(112, 4, m"a contextual `Monitor` instance is required")
+                $decoder.decoded(response)
+              }
 
     implementation.narrow[interface]
 
@@ -287,29 +285,28 @@ object internal:
 
         if result =:= Type[Unit] then '{JsonRpc.notification($rpc, $methodName, $payload)}
         else result.absolve match
-          case '[result] => Expr.summon[Monitor] match
-            case Some(monitor) =>
-              // The tactics are constructed and passed explicitly rather than through
-              // `unsafely: …`, whose block is a context function; each generated method would
-              // re-elaborate that context-function type, and the fresh root capabilities minted
-              // for its `ThrowTactic^`/`CanThrow` parameters are memoized from the first
-              // method's expansion, so a later method's block fails to conform (upstream
-              // #26547). A `ThrowTactic` throws in place — exactly `unsafely`'s behaviour for
-              // a throwing tactic — so the semantics are unchanged. The result's decoder is
-              // summoned here, under the call's own tactic: one derived at expansion would
-              // retain the expansion site's, which a shared connection may not hold.
-              ' {
-                  val tactic: ThrowTactic[JsonRpc.Error]^ = ThrowTactic()
-                  given decoding: (Tactic[Json.Error]^) = ThrowTactic()
-
-                  val response =
-                    JsonRpc.outcome(JsonRpc.call($rpc, $methodName, $payload))
-                      ( using $monitor, tactic )
-
-                  scala.compiletime.summonInline[result is Json.Decodable].decoded(response)
-                }
-
-            case None =>
+          case '[result] =>
+            val monitor = Term.summon[Monitor].or:
               halt(m"a contextual `Monitor` instance is required")
+
+            // The tactics are constructed and passed explicitly rather than through
+            // `unsafely: …`, whose block is a context function; each generated method would
+            // re-elaborate that context-function type, and the fresh root capabilities minted
+            // for its `ThrowTactic^`/`CanThrow` parameters are memoized from the first
+            // method's expansion, so a later method's block fails to conform (upstream
+            // #26547). A `ThrowTactic` throws in place — exactly `unsafely`'s behaviour for
+            // a throwing tactic — so the semantics are unchanged. The result's decoder is
+            // summoned here, under the call's own tactic: one derived at expansion would
+            // retain the expansion site's, which a shared connection may not hold.
+            ' {
+                val tactic: ThrowTactic[JsonRpc.Error]^ = ThrowTactic()
+                given decoding: (Tactic[Json.Error]^) = ThrowTactic()
+
+                val response =
+                  JsonRpc.outcome(JsonRpc.call($rpc, $methodName, $payload))
+                    ( using $monitor, tactic )
+
+                scala.compiletime.summonInline[result is Json.Decodable].decoded(response)
+              }
 
     implementation.narrow[interface]

@@ -32,7 +32,7 @@
                                                                                                   */
 package probably
 
-import scala.quoted.{Expr, Quotes, quotes}
+import scala.quoted.{Quotes, quotes}
 
 import anticipation.*
 import contingency.*
@@ -46,12 +46,14 @@ import spectacular.*
 import vacuous.*
 
 object internal:
-  // The test, the predicate and the action stay `Expr`s: the type of each is a function's or
-  // a capturing one, which cannot be the `Topic` of a `Term`.
+  // The type of the test captures, and the predicate's and the action's are functions': none
+  // can be the exact `Topic` of a `Term`, so each is a term known by a bound. The action is
+  // written below as the quote of a function literal, which gives its parameter's type: a
+  // bound is not expected of a quote, so the type would not be inferred.
   private def handle[test: Lucid, result: Lucid]
-    ( test:         Expr[Test[test]^],
-      predicate:    Expr[test => Boolean],
-      action:       Expr[Trial[test] => result],
+    ( test:         Term of (? <: Test[test]^),
+      predicate:    Term of (? <: test => Boolean),
+      action:       Term of (? <: Trial[test] => result),
       discard:      Boolean,
       verified:     Boolean )
     ( using Quotes )
@@ -79,7 +81,7 @@ object internal:
           case Term.Inlined(bindings, term) if bindings.nil => unwrap(term)
           case term                                         => term
 
-        val lambda: Term = unwrap(predicate.term)
+        val lambda: Term = unwrap(predicate)
         val position: Position = lambda.position
 
         def enclosing(symbol: Symbol): Symbol = symbol.owner match
@@ -144,8 +146,8 @@ object internal:
 
         val names: Term of String = Term(locals.map(_.name).join(t",").s)
 
-        // A function's type captures, so this stays an `Expr`.
-        val captures: Expr[Optional[() => List[Any]]] =
+        // A function's type captures, so this is a term known by a bound.
+        val captures: Term of (? <: Optional[() => List[Any]]) =
           if locals.nil then '{Unset} else
             val values: Term of List[Any] = '{List[Any](${Term.varargs[Any](locals.map(_.ref))}*)}
             '{() => $values}
@@ -173,7 +175,8 @@ object internal:
   // `check` returns its value into subsequent test code, so an unselected `check` still
   // executes (it just records nothing); `assert` results are discardable, so unselected ones
   // never run at all.
-  def check[test: Lucid](test: Expr[Test[test]^], predicate: Expr[test => Boolean])
+  def check[test: Lucid]
+    ( test: Term of (? <: Test[test]^), predicate: Term of (? <: test => Boolean) )
     ( using Quotes )
   :   Term of test =
 
@@ -190,11 +193,12 @@ object internal:
   // expansion (`verified`): a runner defers only assertions the compiler has actually seen to
   // be pure, so a suite compiled without capture checking keeps running inline, in order —
   // its assertions may close over anything, and one queued past its scope could hang a run.
-  def assert[test: Lucid](test: Expr[Test[test]], predicate: Expr[test => Boolean])
+  def assert[test: Lucid]
+    ( test: Term of (? <: Test[test]), predicate: Term of (? <: test => Boolean) )
     ( using Quotes )
   :   Term of Unit =
 
-    handle[test, Unit]('{pure[test]($test)}, predicate, '{_ => ()}, true, captureChecked)
+    handle[test, Unit]('{pure[test]($test)}, predicate, '{(trial: Trial[test]) => ()}, true, captureChecked)
 
   private def captureChecked(using Quotes): Boolean =
     val context = quotes.asInstanceOf[scala.quoted.runtime.impl.QuotesImpl].ctx

@@ -152,7 +152,7 @@ object internal:
 
       head.absolve match
         case '{$value: tpe} =>
-          val typeclass: Term of Insertion[Sh.Parameters, tpe] =
+          val typeclass: Term of (? <: Insertion[Sh.Parameters, tpe]) =
             Term.summon[Insertion[Sh.Parameters, tpe]].or:
               // The type as it would be written, not the singleton type of the `val` it is.
               val name: String = Type[tpe].widen.dealias.symbol.lay("")(_.name.s)

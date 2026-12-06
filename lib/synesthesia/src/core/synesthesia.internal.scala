@@ -358,7 +358,7 @@ object internal:
                           // `read`: the streamable captures the expansion site's tactic, which a
                           // pure given binding would reject under capture checking.
                           def textual
-                            ( streamable: Term of (result is Streamable by Text over Credit) )
+                            ( streamable: Term of (? <: result is Streamable by Text over Credit) )
                           :   Contents =
 
                             val aggregable = Term.summon[Text is Aggregable by Text].or:
@@ -373,7 +373,7 @@ object internal:
                               }
 
                           def binary
-                            ( streamable: Term of (result is Streamable by Data over Credit) )
+                            ( streamable: Term of (? <: result is Streamable by Data over Credit) )
                           :   Contents =
 
                             val aggregable = Term.summon[Data is Aggregable by Data].or:

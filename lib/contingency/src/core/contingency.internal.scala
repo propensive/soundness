@@ -45,9 +45,11 @@ import prepositional.*
 import rudiments.*
 import vacuous.*
 
-// A parameter here stays an `Expr` where its type captures, and so cannot be the `Topic` of a
-// `Term`: a context function, a `Tactic`, and whatever is made of them. Each is read as a
-// `Term` (`handler.term`, or `untyped` for a capability) wherever its tree is what matters.
+// A capability here — a `Tactic`, a `Diagnostics`, a handler — is a term known by a bound,
+// `Term of (? <: Tactic[error])`, since its type cannot be the exact `Topic` of a `Term`. A
+// parameter whose type is a context function stays an `Expr`: the quote which is passed for it
+// must be expected to be one, or the compiler would apply it where the macro is called. It is
+// read as a `Term` (`handler.term`) wherever its tree is what matters.
 object internal:
   // The body of a function literal: of a block which only defines the one method.
   private def lambdaBody(term: Term)(using Quotes): Optional[Term] = term match
@@ -248,10 +250,10 @@ object internal:
 
 
   def trackWithin[accrual <: Hazard: Lucid, context[_]: Lucid, result: Lucid, focus: Lucid]
-    ( track:       Expr[Tracking[accrual, context, focus]],
+    ( track:       Term of (? <: Tracking[accrual, context, focus]),
       lambda:      Expr[Foci[focus] ?=> context[result]],
-      tactic:      Expr[Tactic[accrual]],
-      diagnostics: Expr[Diagnostics] )
+      tactic:      Term of (? <: Tactic[accrual]),
+      diagnostics: Term of (? <: Diagnostics) )
     ( using Quotes )
   :   Term of result =
 
@@ -260,7 +262,7 @@ object internal:
 
         val result: Option[result] = boundary[Option[result]]: label ?=>
           $ {
-              val tactics: List[Term] = within("track".tt, track.term).toList.map: _ =>
+              val tactics: List[Term] = within("track".tt, track).toList.map: _ =>
                 '{TrackTactic(label, $track.initial, foci)(using $diagnostics)}.untyped
 
               val value = applyTactics[context, result]('{$lambda(using foci)}.term, tactics)
@@ -283,9 +285,9 @@ object internal:
 
 
   def validateWithin[accrual: Lucid, context[_]: Lucid, focus: Lucid]
-    ( validate:    Expr[Validate[accrual, context, focus]],
+    ( validate:    Term of (? <: Validate[accrual, context, focus]),
       lambda:      Expr[Foci[focus] ?=> context[Any]],
-      diagnostics: Expr[Diagnostics] )
+      diagnostics: Term of (? <: Diagnostics) )
     ( using Quotes )
   :   Term of accrual =
 
@@ -294,7 +296,7 @@ object internal:
 
         boundary[Any]: label ?=>
           $ {
-              val tactics: List[Term] = within("validate".tt, validate.term).toList.map: _ =>
+              val tactics: List[Term] = within("validate".tt, validate).toList.map: _ =>
                 '{TrackTactic(label, $validate.initial, foci)(using $diagnostics)}.untyped
 
               applyTactics[context, Any]('{$lambda(using foci)}.term, tactics)
@@ -390,11 +392,13 @@ object internal:
 
 
   def protectBody[context[_]: Lucid, result: Lucid]
-    ( handler: Expr[Handler[context]], body: Expr[context[result]], diagnostics: Expr[Diagnostics] )
+    ( handler:     Term of (? <: Handler[context]),
+      body:        Expr[context[result]],
+      diagnostics: Term of (? <: Diagnostics) )
     ( using Quotes )
   :   Term of result =
 
-    val matches = partialFunction(handler.term).or:
+    val matches = partialFunction(handler).or:
       halt(24, 12, m"argument to `handle` should be a partial function implemented as match cases")
 
     val function = matches.narrow[PartialFunction[Exception, Unit]]
@@ -434,13 +438,10 @@ object internal:
 
       outer.absolve match
         case '[type errorType <: Hazard; errorType] =>
-          // A `Tactic` is a capability, so its given instance is sought as an `Expr`.
-          Expr.summon[Tactic[errorType]] match
-            case Some(tactic) =>
-              '{$tactic.contramap($function(_).asInstanceOf[errorType])}.untyped
+          val tactic = Term.summon[Tactic[errorType]].or:
+            halt(24, 11, m"There is no available handler for ${Type[errorType].show}")
 
-            case None =>
-              halt(24, 11, m"There is no available handler for ${Type[errorType].show}")
+          '{$tactic.contramap($function(_).asInstanceOf[errorType])}.untyped
 
     applyTactics[context, result](body.term, tactics)
 
@@ -485,8 +486,8 @@ object internal:
       initial:     Term of accrual,
       combine:     Term of ((accrual, Exception) -> accrual),
       body:        Expr[context[result]],
-      outer:       Expr[Tactic[accrual]],
-      diagnostics: Expr[Diagnostics] )
+      outer:       Term of (? <: Tactic[accrual]),
+      diagnostics: Term of (? <: Diagnostics) )
     ( using quotes: Quotes )
   :   Term of result =
 

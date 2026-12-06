@@ -71,7 +71,7 @@ object protointernal:
 
   // The terms of every `Nominative` given instance in scope at the macro expansion point,
   // those which are ambiguous with each other among them.
-  def everyNominative(using Quotes): List[Term of Nominative] =
+  def everyNominative(using Quotes): List[Term of (? <: Nominative)] =
     proscenium.List.iterator(Term.summonAll[Nominative]).toList
 
   // The parameter of a rule, where the rule is applied to a string literal: only such a rule

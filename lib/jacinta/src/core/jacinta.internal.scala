@@ -174,17 +174,15 @@ object internal:
         located('{$self.selectField(${Term(name)})}, fieldType(position, name), root)
 
   def index(self: Term of Json, idx: Term of Int)(using Quotes): Term of (? <: Json) =
-    // A tactic is a capability, which is no `Term`'s topic.
-    def plain: Term of Json = Expr.summon[Tactic[Json.Error]] match
-      case Some(tactic) =>
-        '{$self.indexValue($idx)(using $tactic)}
-
-      case None =>
+    def plain: Term of Json =
+      val tactic = Term.summon[Tactic[Json.Error]].or:
         halt:
           m"""
             indexing a `Json` array may raise `Json.Error`; a `Tactic[Json.Error]`
             must be in scope (e.g. via `raises Json.Error`)
           """
+
+      '{$self.indexValue($idx)(using $tactic)}
 
     receiver(self).lay[Term of (? <: Json)](plain): (position, root) =>
       val element = elementType(position).or:
@@ -202,15 +200,14 @@ object internal:
           or a `dynamically[Json]:` block (or verify the value against a schema first)
         """
 
-      Expr.summon[Tactic[Json.Error]] match
-        case Some(tactic) => '{$self.selectField($field).indexValue($idx)(using $tactic)}
+      val tactic = Term.summon[Tactic[Json.Error]].or:
+        halt:
+          m"""
+            indexing a `Json` array may raise `Json.Error`; a `Tactic[Json.Error]` must be in scope
+            (e.g. via `raises Json.Error`)
+          """
 
-        case None =>
-          halt:
-            m"""
-              indexing a `Json` array may raise `Json.Error`; a `Tactic[Json.Error]` must be in scope
-              (e.g. via `raises Json.Error`)
-            """
+      '{$self.selectField($field).indexValue($idx)(using $tactic)}
 
     receiver(self).lay[Term of (? <: Json)](plain): (position, root) =>
       field.value.lay[Term of (? <: Json)](plain): name =>
@@ -656,7 +653,7 @@ object internal:
       var types: List[Type] = Nil
 
       def descend
-        ( array: Expr[scala.Array[Any]],
+        ( array: Term of (? <: scala.Array[Any]),
          pattern: Any,
          scrutinee: Term of Json.Ast,
          accept: Term of Boolean )
@@ -745,7 +742,7 @@ object internal:
             halt(m"unexpected JSON AST node ${other.toString.tt}")
 
       def descendArray
-        ( array: Expr[scala.Array[Any]],
+        ( array: Term of (? <: scala.Array[Any]),
          elements: Array[Any]^{},
          scrutinee: Term of Json.Ast,
          accept: Term of Boolean )
@@ -863,7 +860,7 @@ object internal:
           0
 
       def descendObject
-        ( array: Expr[scala.Array[Any]],
+        ( array: Term of (? <: scala.Array[Any]),
          node: Array[Any]^{},
          scrutinee: Term of Json.Ast,
          accept: Term of Boolean )
@@ -1128,8 +1125,10 @@ object internal:
       else fieldType.absolve match
         case '[fieldType] => '{null.asInstanceOf[fieldType]}
 
-    // The reader, the foci and the tactic are capabilities, and the arrays are frozen: none is
-    // a `Term`'s topic, so each stays an `Expr`.
+    // The reader, the foci and the tactic are capabilities, each a term known by its bound. The
+    // arrays are frozen, and stay `Expr`s: each is passed as the quote of a value in a quote,
+    // which is known only to be readable, and that does not conform to a bound which is frozen
+    // unless it is boxed, as it is in an `Expr`.
     def body
       ( reader:    Term of (? <: Json.Reader),
         foci:      Term of (? <: Foci[Json.Focus]),
@@ -1314,12 +1313,11 @@ object internal:
       Term.Block(statements.to(List), Term.construct(tpe, locals.map[Term](_.slot.ref)*))
       . narrow[value]
 
-    // The foci and the tactic are capabilities, which are no `Term`'s topic.
-    def summonOrAbort[required: Lucid](role: String): Expr[required] =
-      Expr.summon[required].getOrElse(halt(m"staged parsing needs a contextual $role"))
+    def summonOrAbort[required: Lucid](role: String): Term of (? <: required) =
+      Term.summon[required].or(halt(m"staged parsing needs a contextual $role"))
 
-    val fociExpr = summonOrAbort[Foci[Json.Focus]]("Foci[Json.Focus]")
-    val tacticExpr = summonOrAbort[Tactic[Json.Error]]("Tactic[Json.Error]")
+    val summonedFoci = summonOrAbort[Foci[Json.Focus]]("Foci[Json.Focus]")
+    val summonedTactic = summonOrAbort[Tactic[Json.Error]]("Tactic[Json.Error]")
     val names: List[Term of String] = fields.map[Term of String](field => Term(field.name))
     val fieldInstances: List[Term of (? <: Json.Field | Null)] = fields.map(summonField)
     val defaults: List[Term of Any] = fields.map(declaredDefault)
@@ -1331,8 +1329,8 @@ object internal:
         // self-references stay deferred until the first parse.
         // [quote-wall] generated parser in quote captures tactic and foci
         caps.unsafe.unsafeAssumePure[value is Json.Parsable]:
-          val foci: Foci[Json.Focus] = $fociExpr
-          val tactic: Tactic[Json.Error] = $tacticExpr
+          val foci: Foci[Json.Focus] = $summonedFoci
+          val tactic: Tactic[Json.Error] = $summonedTactic
 
           val keys: Array[String]^{} =
             Json.Parsable.wireKeys(Array[String](${Term.varargs[String](names)}*), $renames)
@@ -1411,7 +1409,7 @@ object internal:
                 ${alternative.tpe.show}
               """
 
-    val discriminator: Term of (value is Discriminable in Json) =
+    val discriminator: Term of (? <: (value is Discriminable in Json)) =
       Term.summon[value is Discriminable in Json].or:
         halt:
           m"""
@@ -1425,9 +1423,9 @@ object internal:
     val variantInstances: List[Term of (? <: Json.Field)] = alternatives.map(summonVariant)
 
     // The dispatch chain: one monomorphic comparison per variant, ending in
-    // the derived engine's unknown-variant raise. The reader is a capability and the arrays
-    // are frozen, so each stays an `Expr`; the chain is one too, since it ends in an abort,
-    // which is a term of no value's type.
+    // the derived engine's unknown-variant raise. The reader is a term known by its bound; the
+    // arrays are frozen, so each stays an `Expr`. The chain ends in an abort, a quote of
+    // `Nothing`, which is a term of any type wanted.
     def dispatch
       ( remaining:    List[Alternative],
         reader:       Term of (? <: Json.Reader),
@@ -1435,7 +1433,7 @@ object internal:
         wireString:   Term of String,
         variants:     Expr[Array[Json.Field]^{}],
         wireVariants: Expr[Array[String]^{}] )
-    :   Expr[value] =
+    :   Term of value =
 
       remaining match
         case alternative :: rest => alternative.tpe.absolve match

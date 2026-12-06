@@ -38,7 +38,7 @@ package ypsiloid
 import scala.collection.immutable.IndexedSeq
 import scala.collection.immutable.Seq
 import scala.compiletime.*
-import scala.quoted.{Expr, Quotes}
+import scala.quoted.Quotes
 
 import anticipation.*
 import contextual.*
@@ -414,7 +414,7 @@ object internal:
       var types: List[Type] = Nil
 
       def descend
-        ( array: Expr[scala.Array[Any]],
+        ( array: Term of (? <: scala.Array[Any]),
          pattern: Any,
          scrutinee: Term of Yaml.Ast,
          accept: Term of Boolean )
@@ -469,7 +469,7 @@ object internal:
             halt(m"unexpected YAML AST node ${other.toString.tt}")
 
       def descendArray
-        ( array: Expr[scala.Array[Any]],
+        ( array: Term of (? <: scala.Array[Any]),
          elements: Array[Any]^{},
          scrutinee: Term of Yaml.Ast,
          accept: Term of Boolean )
@@ -579,7 +579,7 @@ object internal:
         case _ => 0
 
       def descendObject
-        ( array: Expr[scala.Array[Any]],
+        ( array: Term of (? <: scala.Array[Any]),
          node: Array[Any]^{},
          scrutinee: Term of Yaml.Ast,
          accept: Term of Boolean )
