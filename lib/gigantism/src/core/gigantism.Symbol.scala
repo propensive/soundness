@@ -218,6 +218,13 @@ object Symbol extends scala.caps.Pure:
 
         List.from(all.toList).map(_.asInstanceOf[Field])
 
+      // The values the class declares itself, in the order they are declared.
+      def ownValues(using Quotes): List[Field] =
+        given Contexts.Context = context
+
+        declared(symbol.raw).filter { member => member.isTerm && !member.is(Flags.Method) }
+        . map(_.asInstanceOf[Field])
+
       // The constructor which the class is declared with, whose parameters are the class's own.
       def constructor(using Quotes): Method =
         given Contexts.Context = context

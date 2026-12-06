@@ -40,7 +40,6 @@ import gigantism.*
 import panopticon.*
 import prepositional.*
 import rudiments.*
-import rudiments.sortingAlgorithms.timsort
 import vacuous.*
 
 object internal:
@@ -246,18 +245,24 @@ object internal:
     val parameters: List[Symbol.Field] = symbol.constructor.parameters.bind(identity(_))
 
     // The fields in the order they are declared (#2447): the primary constructor's parameters
-    // first, then the rest by their position in the source. A class's values are in no
-    // particular order.
+    // first, then the rest of the class's own in the order it declares them, then those it
+    // inherits. A class's values are in no particular order, and a definition read from a
+    // class file has no position to sort by.
     val readable: List[Symbol.Field] =
       val fields = symbol.values.filter(_.info <:< Type[value])
-      val declared: List[Symbol.Field] = parameters.bind: parameter =>
-        fields.seek(_.name == parameter.name).lay(List[Symbol.Field]())(List(_))
+      def among(names: List[Symbol.Field]): List[Symbol.Field] = names.bind: named =>
+        fields.seek(_.name == named.name).lay(List[Symbol.Field]())(List(_))
 
-      val others: List[Symbol.Field] =
-        fields.filter { field => !parameters.exists(_.name == field.name) }
-        . order(_.position.lay(Int.MaxValue)(_.start))
+      def within(found: List[Symbol.Field], field: Symbol.Field): Boolean =
+        found.exists(_.name == field.name)
 
-      List(declared, others).bind(identity(_))
+      val declared: List[Symbol.Field] = among(parameters)
+      val own: List[Symbol.Field] = among(symbol.ownValues).filter(!within(declared, _))
+
+      val inherited: List[Symbol.Field] = fields.filter: field =>
+        !within(declared, field) && !within(own, field)
+
+      List(declared, own, inherited).bind(identity(_))
 
     def label(field: Symbol): Term of Text = '{${Term(field.name.s)}.tt}
 

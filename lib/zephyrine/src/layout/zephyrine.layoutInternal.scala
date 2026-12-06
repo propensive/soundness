@@ -101,11 +101,9 @@ object layoutInternal:
       else fieldType.absolve match
         case '[value] =>
           val instance = Term.summon[value is Structural].or:
-            halt:
-              m"""
-                the field ${member.name} of ${named(record)} has no fixed layout: its type,
-                ${named(fieldType)}, is not a sized integer and is not Structural
-              """
+            val field = m"the field ${member.name} of ${named(record)} has no fixed layout"
+            val kind = m"its type, ${named(fieldType)}, is not a sized integer"
+            halt(field+m": "+kind+m" and is not Structural")
 
           Field(member, fieldType, 0, instance)
 
