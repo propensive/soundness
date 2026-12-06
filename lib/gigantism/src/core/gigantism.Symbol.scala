@@ -548,10 +548,13 @@ object Symbol extends scala.caps.Pure:
       given Contexts.Context = context
       symbol.raw.isOneOf(Flags.GivenOrImplicit)
 
-    // Whether the compiler made it, and it was not written.
+    // Whether the compiler made it, and it was not written: a case class's `copy`, which a
+    // program may still name, or a bridge method, which none could. The compiler tells the two
+    // apart, and a Java class's own "synthetic" members are of the second kind; a macro asks
+    // only whether a definition is the programmer's.
     def synthetic(using Quotes): Boolean =
       given Contexts.Context = context
-      symbol.raw.is(Flags.Synthetic)
+      symbol.raw.isOneOf(Flags.Synthetic | Flags.Artifact)
 
     // Whether it is the forwarder which an `export` clause makes.
     def exported(using Quotes): Boolean =
@@ -596,12 +599,6 @@ object Symbol extends scala.caps.Pure:
     def foreign(using Quotes): Boolean =
       given Contexts.Context = context
       symbol.raw.is(Flags.JavaDefined)
-
-    // Whether the compiler made it for its own use, so that no program could refer to it:
-    // a bridge method is one. It is more than `synthetic`, which a program may still name.
-    def artificial(using Quotes): Boolean =
-      given Contexts.Context = context
-      symbol.raw.is(Flags.Artifact)
 
     // Whether it is a case of an enumeration or a `case object`: a value which is one of its
     // type's cases. (A case class is asked `caseClass`.)

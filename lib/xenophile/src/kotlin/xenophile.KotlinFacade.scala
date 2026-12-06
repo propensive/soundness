@@ -919,8 +919,7 @@ object KotlinFacade:
     // methods whose (substituted) parameter types every argument satisfies; a vararg tail
     // absorbs the surplus arguments, each checked against the element type.
     val resolved = candidates.flatMap: member =>
-      val real = overloads(classSymbol, member.jvmName).filter: method =>
-        !method.synthetic && !method.artificial
+      val real = overloads(classSymbol, member.jvmName).filter(!_.synthetic)
 
       real.flatMap: method =>
         parameterTypes(tpe, method).lay(List[(Symbol.Method, List[Type])]()): types =>

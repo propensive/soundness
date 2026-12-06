@@ -425,7 +425,7 @@ object Macros:
     val symbol = classOf[topic]
 
     val methods = symbol.ownMethods.filter: method =>
-      !method.synthetic && !method.artificial && method.name != t"<init>"
+      !method.synthetic && method.name != t"<init>"
 
     val described = methods.map: method =>
       val scope = method.within.lay(t"") { scope => t" within ${scope.name}" }
