@@ -497,3 +497,53 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
       test(m"an equality in a companion is chosen over the universal one"):
         (summon[Cue is Equatable]: Any) == Cue.equatable
       . assert(_ == true)
+
+      test(m"a large map of derived keys finds each of them"):
+        val map = Map.build[Scene, Int]: map =>
+          for act <- 1 to 5; number <- 1 to 40 do map(Scene(act, number, 0L)) = act*100 + number
+
+        ( map.size, map.at(Scene(3, 17, 0L)), map.at(Scene(5, 40, 0L)), map.defines(Scene(6, 1, 0L)),
+          map.defines(Scene(3, 17, 1L)) )
+      . assert(_ == (200, 317, 540, false, false))
+
+      test(m"a key written twice to a map of derived keys is one key"):
+        val map = Map.build[Role, Int]: map =>
+          for count <- 1 to 3; act <- 1 to 20 do map(Role("Viola", act)) = count
+
+        (map.size, map.at(Role("Viola", 20)))
+      . assert(_ == (20, 3))
+
+      test(m"a map of derived keys keeps its instance when it is updated"):
+        val weights = Map.build[Weight, Int]: map =>
+          for pounds <- 1 to 10 do map(Weight(pounds.toDouble)) = pounds
+
+        val more = weights.define(Weight(Double.NaN), 0).define(Weight(Double.NaN), -1)
+        (more.size, more.at(Weight(Double.NaN)), more.omit(Weight(Double.NaN)).size, weights.size)
+      . assert(_ == (11, -1, 10, 10))
+
+      test(m"a map of derived keys keeps its instance when its values are mapped"):
+        val weights = Map.build[Weight, Int]: map =>
+          map(Weight(Double.NaN)) = 1
+          map(Weight(0.0)) = 2
+
+        val doubled = Map.map(weights, (value: Int) => value*2)
+        (doubled.size, doubled.at(Weight(Double.NaN)), doubled.define(Weight(Double.NaN), 0).size)
+      . assert(_ == (2, 2, 2))
+
+      test(m"a map of derived keys takes another's entries by its instance"):
+        val first = Map.build[Weight, Int] { map => map(Weight(Double.NaN)) = 1 }
+        val second = Map.build[Weight, Int] { map => map(Weight(Double.NaN)) = 2 }
+        val joined = Map.concat(first, second)
+        (joined.size, joined.at(Weight(Double.NaN)))
+      . assert(_ == (1, 2))
+
+      test(m"an empty map of derived keys keeps its instance"):
+        val empty = Map.build[Weight, Int] { map => () }
+        val one = empty.define(Weight(Double.NaN), 1).define(Weight(Double.NaN), 2)
+        (empty.size, empty.nil, one.size)
+      . assert(_ == (0, true, 1))
+
+      test(m"a map of derived keys is traversed over every entry"):
+        val map = Map.build[Act, Int] { map => for number <- 1 to 9 do map(Act(number)) = number }
+        (Map.keys(map).size, List.size(Map.values(map)))
+      . assert(_ == (9, 9))
