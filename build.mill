@@ -3095,6 +3095,7 @@ object proscenium extends Library:
   object test extends Tests(core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions())
+  object bench extends Benchmarks(core, quantitative.units)
 
 object probably extends Library:
   // What coverage-instrumented classes write to (`probably.Coverage`): beneath proscenium, and
