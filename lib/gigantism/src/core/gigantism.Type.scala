@@ -170,6 +170,14 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
       given Contexts.Context = context
       wrapType(tpe.rawType.memberInfo(member.raw))
 
+    // This type as an instance of a class it extends, with the arguments it gives that class:
+    // `Iterable[Text]`, for `List[Text]` and the class `Iterable`. A type which does not
+    // extend the class has none.
+    def baseType(parent: Symbol)(using Quotes): Optional[Type] =
+      given Contexts.Context = context
+      val base = tpe.rawType.baseType(parent.raw)
+      if base.exists then wrapType(base) else Unset
+
     // The type which a type member of a given name is in a value of this type, if it has one:
     // `specification.Series`, for the type of `specification`.
     def typeMember(name: Text)(using Quotes): Optional[Type] =

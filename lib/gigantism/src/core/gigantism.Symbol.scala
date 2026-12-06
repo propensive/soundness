@@ -229,6 +229,11 @@ object Symbol extends scala.caps.Pure:
         given Contexts.Context = context
         declared(symbol.raw).filter(_.isClassConstructor).map(_.asInstanceOf[Method])
 
+      // The type parameters the class is declared with, in order: `element`, for `List`.
+      def typeParameters(using Quotes): List[Abstract] =
+        given Contexts.Context = context
+        List.from(symbol.raw.typeParams).map(_.asInstanceOf[Abstract])
+
       // The types which are members of the class, its own and those it inherits, without its
       // type parameters.
       def typeMembers(using Quotes): List[Symbol] =

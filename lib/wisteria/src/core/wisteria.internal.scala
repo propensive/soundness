@@ -351,7 +351,8 @@ object internal:
   // Whether `tpe` is a sum: a sealed trait / enum with `children`. A `Variant & Parent`
   // intersection (a sum's variant) is the variant — a product.
   def isSumType(tpe: Type)(using Quotes): Boolean = tpe.dealias match
-    case Type.Intersection(_, _)     => false
+    // A variant which is itself a sealed trait, as `Edit` is a variant of `Change`, is a sum.
+    case Type.Intersection(left, _)  => isSumType(left)
     case Type.Refinement(base, _, _) => isSumType(base)
     case other                       => sealedType(other)
 
@@ -378,7 +379,56 @@ object internal:
   // parameterless enum case distinct (its bare type widens to the sum) while conforming to
   // `variant <: derivation`.
   private def variantWith(child: Symbol, parent: Type)(using Quotes): Type =
-    Type.Intersection(variantType(child), parent)
+    Type.Intersection(instantiated(child, parent), parent)
+
+  // A generic case-class variant applied to the type arguments its parent implies: `Del[Char]`
+  // for `case class Del[+element](…) extends Edit[element]` under `Edit[Char]`, where the bare
+  // `Del` would leave its parameter unknown (#2446). A parameter the parent does not fix keeps
+  // the bare constructor.
+  private def instantiated(child: Symbol, parent: Type)(using Quotes): Type = child match
+    case Symbol.Class(generic) if !generic.typeParameters.nil =>
+      typeArguments(generic, parent).lay(variantType(child)): arguments =>
+        Type.Applied(generic.tpe, arguments*)
+
+    case _ =>
+      variantType(child)
+
+  // The type arguments of the generic class `symbol` which `tpe` fixes, read from every part of
+  // `tpe` which is an applied type: `Del[?] & Edit[Char]`, from a sum's variant, fixes `Del`'s
+  // parameter through `Edit[Char]`, as `Del[element]` extends `Edit[element]`. `Unset` if some
+  // parameter is not fixed.
+  private def typeArguments(symbol: Symbol.Class, tpe: Type)(using Quotes)
+  :   Optional[List[Type]] =
+
+    def parts(tpe: Type): List[Type] = tpe.dealias match
+      case Type.Intersection(left, right) => List(left, right).bind(parts(_))
+      case Type.Annotated(underlying)     => parts(underlying)
+      case Type.Refinement(base, _, _)    => parts(base)
+      case other                          => List(other)
+
+    val parameters: List[Symbol.Abstract] = symbol.typeParameters
+    val generic: Type = Type.Applied(symbol.tpe, parameters.map(_.tpe)*)
+
+    val fixed: List[(Symbol, Type)] =
+      parts(tpe).filter(!_.arguments.nil).bind: part =>
+        val base: List[Type] =
+          part.symbol.let(generic.baseType(_)).lay(List[Type]())(_.arguments)
+
+        // A wildcard, `?` in `Del[?]`, fixes nothing.
+        base.zip(part.arguments).bind: (argument, actual) =>
+          actual match
+            case _: Type.Bounds =>
+              List[(Symbol, Type)]()
+
+            case _ =>
+              argument.symbol.lay(List[(Symbol, Type)]()): parameter =>
+                if parameters.exists(_ == parameter) then List((parameter, actual))
+                else List[(Symbol, Type)]()
+
+    val arguments: List[Type] = parameters.bind: parameter =>
+      fixed.seek(_(0) == parameter).lay(List[Type]()): pair => List(pair(1))
+
+    if List.size(arguments) == List.size(parameters) then arguments else Unset
 
   // A "wrapper" given supplies `typeclass[T]` at a bare type parameter `T` — the derivation's own
   // `derived`, or a `summonFrom` catch-all routing data types in — unlike a structural codec like
@@ -1042,11 +1092,16 @@ object internal:
     val ordinal: Int = index.value.or(halt(m"the index of a field must be a constant"))
     val methodName = "$lessinit$greater$default$"+(ordinal + 1)
 
-    val getter: Optional[Term] = Type[product].classSymbol.let(_.companion).let: companion =>
-      companion.method(methodName.tt).let: method =>
-        val selection = companion.ref.select(method)
-        val arguments = Type[product].arguments
-        if arguments.nil then selection else Term.TypeApply(selection, arguments*)
+    // A generic product is applied to the type arguments its type fixes; one whose type leaves
+    // a parameter unknown, as a sum's variant `Del[?] & Edit[Char]` might, would be a
+    // partially-applied getter, so it is treated as having no default.
+    val getter: Optional[Term] = Type[product].classSymbol.let: symbol =>
+      symbol.companion.let: companion =>
+        companion.method(methodName.tt).let: method =>
+          val selection = companion.ref.select(method)
+
+          if symbol.typeParameters.nil then selection
+          else typeArguments(symbol, Type[product]).let(Term.TypeApply(selection, _*))
 
     // Both branches are ascribed, not bare: the macro's declared result is `Optional[field]`,
     // and the conformance check on a macro expansion dealiases opaque types on both sides,
