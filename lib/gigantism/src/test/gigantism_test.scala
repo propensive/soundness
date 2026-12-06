@@ -533,3 +533,16 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
       test(m"What a Java method gives may be null"):
         yielded[String]("trim")
       . assert(_ == t"either java.lang.String or scala.Null")
+
+    suite(m"Macros declared by their result"):
+      test(m"A macro declared as a Macro is spliced"):
+        twice(21)
+      . assert(_ == 42)
+
+      test(m"A macro declared as a Macro calls another"):
+        fourfold(3)
+      . assert(_ == 12)
+
+      test(m"A macro declared as a Macro takes a type which is Lucid"):
+        titled[Colour]
+      . assert(_ == t"Colour")

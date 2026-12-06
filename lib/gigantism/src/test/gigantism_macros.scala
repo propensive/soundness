@@ -588,3 +588,16 @@ inline def shape(inline value: Int): Text = ${Macros.shape('value)}
 inline def swap(inline value: Int): Int = ${Macros.swap('value)}
 inline def typeShape[topic <: AnyKind]: Text = ${Macros.typeShape(Type[topic])}
 inline def none[topic]: Option[topic] = ${Macros.none[topic]}
+
+// Macros declared by what they give, with no clause for the `Quotes`.
+object Declared:
+  def twice(value: Term of Int): Macro[Int] = '{$value*2}
+
+  // One macro calls another, and the `Quotes` go with the call.
+  def fourfold(value: Term of Int): Macro[Int] = twice(twice(value))
+
+  def titled[topic: Lucid]: Macro[Text] = Term(Type[topic].short)
+
+inline def twice(inline value: Int): Int = ${Declared.twice('value)}
+inline def fourfold(inline value: Int): Int = ${Declared.fourfold('value)}
+inline def titled[topic]: Text = ${Declared.titled[topic]}
