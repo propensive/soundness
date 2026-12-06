@@ -1,8 +1,173 @@
 jiku 2 language
 
-@ 0 5 0 1768e3d6b7802c86041fe7e64edfc794
+! Documentation is part of the safety story. An undocumented API invites guessing, and guessing
+! is how surprising failures happen — for people and, more acutely, for AI agents, which will
+! confidently synthesize whatever the documentation fails to say. The standard is total coverage:
+! every module documented, every error code explained, every novel idea specified, and every
+! message following a written convention.
+@ 0 5 0 0214a437a4067a1b0fce8d01dd8d2db3
 + Документация — часть истории о безопасности. Недокументированный API провоцирует догадки, а
 + догадки — это то, из-за чего случаются неожиданные сбои: у людей и, ещё острее, у ИИ-агентов,
 + которые уверенно досочиняют всё, о чём документация умалчивает. Стандарт — полный охват: каждый
 + модуль задокументирован, каждый код ошибки объяснён, каждая новая идея описана, и каждое
 + сообщение следует письменному соглашению.
+
+! Done: #2306 (2026-10-21)
+!
+! `doc/standards/messages.md` was a self-declared stub, despite the message convention being
+! load-bearing across every module. The standard is now written: register, structure, vocabulary,
+! what a message must not contain, composition through `Communicable`, and log events.
+!
+! Done when:
+!
+!     grep -c 'Stub' doc/standards/messages.md    # 0
+!
+! ## doc-3: the legacy documentation systems retire
+!
+! Done: #1791 (2026-08-14)
+! Baseline was 92 files of per-module readme boilerplate, and 98 `lib/*/doc/` directories
+! (measured 2026-08-01). The boilerplate predated the monorepo; whatever in `lib/*/doc/` was
+! worth keeping moved into `doc/soundness/modules/` topics, and the rest was deleted rather than left to
+! mislead. No `lib/*/doc/` directory remains, and the boilerplate phrase matches nothing.
+!
+! ## doc-4: every module is covered by a topic
+!
+! Done: #2306 (2026-10-21)
+! Baseline was 99 topics in `doc/soundness/modules/` and 1 of 144 libraries uncovered (measured 2026-09-25; 91 topics and 35 uncovered on 2026-08-01); 101 topics cover 145 of 145 on 2026-10-21
+!
+! Every published module is covered by at least one `doc/soundness/modules/` topic, and a coverage script
+! maps modules to topics so orphans are visible: `etc/check-doc-coverage.py`, run by `make
+! build`, exits non-zero on an orphan. The last one, burdock, is covered by `packaging.md`; the
+! `COVERED_BY` entry that named that topic for ziggurat (a library #1973 removed) now names
+! burdock.
+!
+! Done when:
+!
+!     python3 etc/check-doc-coverage.py    # every library covered, exit 0
+!
+! ## doc-5: API documentation is generated and published
+!
+! Horizon: mid
+! Baseline: every published `docJar` is empty — `build.mill` overrides the task to write an empty jar (measured 2026-09-25, unchanged since 2026-08-01)
+!
+! The extraction pipeline is the shared foundation: fluence searches it (`tool-7`) and
+! API-derived versioning diffs it (`dist-4`). Published API documentation is the immediate
+! deliverable.
+!
+! Done when: every published component's documentation artifact is non-empty, and the API
+! documentation is published for every release.
+!
+! ## doc-6: the website derives from `doc/`
+!
+! Horizon: mid
+!
+! The prose under `web/res/content/` duplicates philosophy material by hand: ten pages, last
+! touched in #801, each an older and shorter copy of a `doc/philosophy/` page. The website
+! renders from `doc/` — one source, no parallel copies.
+!
+! Done when: `web/res/content/` contains no hand-maintained duplicate of any `doc/` page.
+!
+! ## doc-7: novel ideas are one hop away
+!
+! Horizon: long
+!
+! Every novel idea in Soundness — capture checking in practice, separation-checked mutability,
+! delimited scopes, declared errors — has a philosophy page, and every API that embodies the idea
+! links to it. A reader is never more than one hop from the explanation.
+!
+! Done when: a link check verifies that each philosophy page is referenced from the topic guides
+! of the modules that embody it, and it runs in the ordinary build.
+!
+! ## doc-8: the walkthrough
+!
+! Horizon: long
+! Needs: tool-2, tool-4
+!
+! The integrative test of learnability, and the gate's final criterion: a from-nothing tutorial
+! that an agent can execute end-to-end — new project, build with fury, test with fume, deploy a
+! JVM-and-JavaScript web application — using only `doc/` and ecosystem tools.
+!
+! Done when: the walkthrough is executed by an agent in CI and the run is recorded with each
+! release.
+@ 0 4 0 041afab4e10e923e11e662690b80fcca
++ Выполнено: #2306 (2026-10-21)
++
++ `doc/standards/messages.md` был заявленной самим собой заглушкой, хотя соглашение о сообщениях
++ несёт нагрузку во всех модулях. Теперь стандарт написан: регистр, структура, словарь, чего
++ сообщение не должно содержать, композиция через `Communicable` и события журнала.
++
++ Готово, когда:
++
++     grep -c 'Stub' doc/standards/messages.md    # 0
++
++ ## doc-3: унаследованные системы документации выводятся из употребления
++
++ Выполнено: #1791 (2026-08-14)
++ Исходный уровень был: 92 файла шаблонных readme для каждого модуля и 98 каталогов `lib/*/doc/`
++ (измерено 2026-08-01). Шаблоны появились раньше монорепозитория; всё, что в `lib/*/doc/` стоило
++ сохранить, перешло в темы `doc/soundness/modules/`, а остальное было удалено, а не оставлено вводить в
++ заблуждение. Каталогов `lib/*/doc/` не осталось, а шаблонная фраза ничего не находит.
++
++ ## doc-4: каждый модуль охвачен темой
++
++ Выполнено: #2306 (2026-10-21)
++ Исходный уровень был: 99 тем в `doc/soundness/modules/` и 1 из 144 библиотек без охвата (измерено 2026-09-25; 91 тема и 35 без охвата на 2026-08-01); на 2026-10-21 101 тема охватывает 145 из 145
++
++ Каждый опубликованный модуль охвачен хотя бы одной темой `doc/soundness/modules/`, а скрипт охвата
++ сопоставляет модули с темами, чтобы сироты были видны: `etc/check-doc-coverage.py`, запускаемый
++ `make build`, завершается с ненулевым кодом при обнаружении сироты. Последняя, burdock, охвачена
++ `packaging.md`; запись `COVERED_BY`, которая называла эту тему для ziggurat (библиотеки, удалённой
++ в #1973), теперь называет burdock.
++
++ Готово, когда:
++
++     python3 etc/check-doc-coverage.py    # every library covered, exit 0
++
++ ## doc-5: документация API генерируется и публикуется
++
++ Горизонт: средний
++ Исходный уровень: каждый опубликованный `docJar` пуст — `build.mill` переопределяет задачу так, что она записывает пустой jar (измерено 2026-09-25, без изменений с 2026-08-01)
++
++ Конвейер извлечения — общий фундамент: fluence ведёт по нему поиск (`tool-7`), а версионирование,
++ выводимое из API, сравнивает его версии (`dist-4`). Опубликованная документация API — ближайший
++ результат.
++
++ Готово, когда: артефакт документации каждого опубликованного компонента непуст, а документация
++ API публикуется для каждого релиза.
++
++ ## doc-6: веб-сайт выводится из `doc/`
++
++ Горизонт: средний
++
++ Проза в `web/res/content/` вручную дублирует философские материалы: десять страниц, в последний
++ раз затронутых в #801, каждая — более старая и короткая копия страницы `doc/philosophy/`.
++ Веб-сайт отрисовывается из `doc/` — один источник, никаких параллельных копий.
++
++ Готово, когда: `web/res/content/` не содержит ни одного поддерживаемого вручную дубликата
++ какой-либо страницы `doc/`.
++
++ ## doc-7: новые идеи — на расстоянии одного перехода
++
++ Горизонт: дальний
++
++ У каждой новой идеи Soundness — проверки захвата на практике, изменяемости с проверкой
++ разделения, ограниченных областей видимости, объявленных ошибок — есть философская страница, и
++ каждый API, воплощающий идею, ссылается на неё. Читатель никогда не находится дальше одного
++ перехода от объяснения.
++
++ Готово, когда: проверка ссылок подтверждает, что на каждую философскую страницу ссылаются
++ тематические руководства модулей, которые её воплощают, и эта проверка выполняется в обычной
++ сборке.
++
++ ## doc-8: сквозное руководство
++
++ Горизонт: дальний
++ Зависит от: tool-2, tool-4
++
++ Интегральная проверка освоимости и последний критерий шлюза: руководство с нуля, которое агент
++ может выполнить от начала до конца — новый проект, сборка с fury, тестирование с fume,
++ развёртывание веб-приложения для JVM и JavaScript, — используя только `doc/` и инструменты
++ экосистемы.
++
++ Готово, когда: сквозное руководство выполняется агентом в CI, и прогон записывается с каждым
++ релизом.

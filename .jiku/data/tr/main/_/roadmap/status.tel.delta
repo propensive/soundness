@@ -1,4 +1,18 @@
 jiku 2 language
 
+! # Machine-readable index of roadmap items. One `item` record per item across the
+! # nine track files in doc/roadmap/. This file is the single source of status:
+! # the prose files never claim completion; they link here.
+@ 0 6 0 011cb9d96dde30840906980f62b02235
++ # Yol haritası maddelerinin makine tarafından okunabilir dizini. doc/roadmap/ içindeki dokuz kol
++ # dosyasındaki her madde için bir `item` kaydı. Bu dosya durumun tek kaynağıdır:
++ # düzyazı dosyaları hiçbir zaman tamamlandığını iddia etmez; buraya bağlantı verir.
+
+!   baseline  1669 while loops, 993 readUnchecked, 514 charAt in lib core (2026-10-21, after #2274 made the frozen Array the only immutable array; 1606, 476, 507 on 2026-09-25)
+!   criterion  no collection exposes a partial indexed apply (issue #1666); every remaining while is a shape doc/standards/loops.md sanctions, with a comment naming its invariant
+@ 0 2 0 076eba0b9b578ae808bc3fc5eb886f32
++   baseline  lib çekirdeğinde 1669 while döngüsü, 993 readUnchecked, 514 charAt (2026-10-21, #2274 dondurulmuş Array'i tek değişmez dizi yaptıktan sonra; 2026-09-25'te 1606, 476, 507)
++   criterion  hiçbir koleksiyon kısmi bir dizinli apply sunmaz (issue #1666); kalan her while, doc/standards/loops.md'nin onayladığı bir biçimdir ve değişmezini adlandıran bir yorum taşır
+
 @ 0 1 0 06ee319e3e4aeee80d45c8b54255e182
 +   criterion  doc/standards/capabilities.md vardır, sayımın tanıdığı her etiketi tanımlar ve rep/DECISIONS.md'nin tarif bölümleri ona bağlantı verir

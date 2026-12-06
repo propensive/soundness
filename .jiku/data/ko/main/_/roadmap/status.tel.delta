@@ -1,4 +1,18 @@
 jiku 2 language
 
+! # Machine-readable index of roadmap items. One `item` record per item across the
+! # nine track files in doc/roadmap/. This file is the single source of status:
+! # the prose files never claim completion; they link here.
+@ 0 6 0 011cb9d96dde30840906980f62b02235
++ # Machine-readable index of roadmap items. One `item` record per item across the
++ # nine track files in doc/roadmap/. This file is the single source of status:
++ # the prose files never claim completion; they link here.
+
+!   baseline  1669 while loops, 993 readUnchecked, 514 charAt in lib core (2026-10-21, after #2274 made the frozen Array the only immutable array; 1606, 476, 507 on 2026-09-25)
+!   criterion  no collection exposes a partial indexed apply (issue #1666); every remaining while is a shape doc/standards/loops.md sanctions, with a comment naming its invariant
+@ 0 2 0 076eba0b9b578ae808bc3fc5eb886f32
++   baseline  lib 코어에 while 루프 1669개, readUnchecked 993개, charAt 514개 (2026-10-21, #2274가 동결된 Array를 유일한 불변 배열로 만든 뒤; 2026-09-25에 1606, 476, 507)
++   criterion  어떤 컬렉션도 부분적인 인덱스 apply를 노출하지 않음 (issue #1666); 남은 모든 while은 doc/standards/loops.md가 허가하는 형태이며, 그 불변식을 밝히는 주석이 달려 있음
+
 @ 0 1 0 06ee319e3e4aeee80d45c8b54255e182
 +   criterion  doc/standards/capabilities.md가 존재하고, 집계가 인식하는 모든 태그를 정의하며, rep/DECISIONS.md의 비법 절들이 그 문서로 링크함

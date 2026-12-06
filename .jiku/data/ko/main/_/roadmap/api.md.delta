@@ -1,9 +1,194 @@
 jiku 2 language
 
-@ 0 6 0 1271446a3be1eef513f612eeffb0b5e2
+! Predictability is a safety property. A developer — or an agent — who has learned one corner of
+! Soundness should be able to guess the next corner correctly: similar operations share one API,
+! variation is expressed in parameters rather than in names, and names are honest. If two
+! declarations share a name, they are the same thing; if they differ in name, they differ in
+! meaning. An exported surface that violates these rules taxes every user on every lookup, and it
+! taxes agents hardest, because agents generalize aggressively from patterns.
+@ 0 6 0 064577f1e89922511897800573c135ad
 + 예측 가능성은 안전성의 속성입니다. Soundness의 한 구석을 익힌 개발자(또는 에이전트)는 다음
 + 구석을 올바르게 짐작할 수 있어야 합니다. 비슷한 연산은 하나의 API를 공유하고, 변화는 이름이
 + 아니라 매개변수로 표현되며, 이름은 정직합니다. 두 선언이 이름을 공유한다면 같은 것이고, 이름이
 + 다르다면 의미가 다릅니다. 이 규칙을 어기는 내보낸 표면은 모든 사용자에게 조회할 때마다 세금을
 + 매기며, 에이전트에게 가장 무겁게 매깁니다. 에이전트는 패턴으로부터 공격적으로 일반화하기
 + 때문입니다.
+
+! The C1 candidates — multi-word names whose prefix already names a same-module type — move
+! inside that type: `Play.Scene`, not `PlayScene`. Each move ships with migration instructions once
+! `dist-2` establishes the convention.
+!
+! Done when: the rename table in `etc/api-nesting-proposal.md` (which superseded the C1
+! section) is fully applied, and the inventory's "Remaining names by prefix family" section
+! lists no name outside "Reviewed items which should not be moved".
+!
+! ## api-2: homonyms and synonyms resolve
+!
+! Horizon: near
+! Baseline: 12 homonym pairs and 1 synonym family (`*Parser`) listed; `etc/check-given-uniqueness.py` checks given names only, not same-name-same-thing (measured 2026-09-25)
+!
+! Every C4-homonym pair either unifies into one declaration or one side renames; every C4-synonym
+! family collapses onto a single term for the role. Same name, same thing; different name,
+! different thing.
+!
+! Done when: the C4-homonym and C4-synonym sections of the inventory are empty, and a
+! same-name-same-thing check runs in the ordinary build (extending `make check-givens`).
+!
+! ## api-3: the backing entities demote
+!
+! Horizon: mid
+! Baseline: 3 C2 abbreviations listed (`AddOp`, `CellRef`, `Err`) (measured 2026-09-25)
+!
+! The C3 candidates — typeclass-backing entities and nested derivation objects that exist to be
+! summoned, not named — are demoted, inlined or de-exported, and the C2 abbreviations are spelled
+! out or established.
+!
+! Done when: the C2 section of the inventory is empty. (C3 and C3b were superseded by
+! `etc/api-nesting-proposal.md` and closed with it.)
+!
+! ## api-4: naming conformance is checked
+!
+! Horizon: mid
+!
+! The naming standards in `doc/standards/naming.md` and `doc/standards/given-naming.md` gain a
+! conformance sweep, so that drift back into incoherence is caught mechanically rather than in
+! review. `etc/check-given-uniqueness.py`, run by `make build`, covers the given-naming half;
+! nothing checks `naming.md`, though flare's `S1.1` rule enforces its one `unsafe…` clause.
+!
+! Done when: a checked-in sweep script reports zero deviations from the naming standards, and
+! runs in the ordinary build.
+!
+! ## api-5: the inventory is deleted
+!
+! Horizon: long
+! Needs: api-1, api-2, api-3, api-7
+!
+! When every category is drained, the scaffolding comes down.
+!
+! Done when:
+!
+!     test -f etc/api-reduction-candidates.md || echo absent    # absent
+!
+! ## api-6: surface changes flow through the migration convention
+!
+! Horizon: long
+! Needs: dist-2
+!
+! From here on, coherence is maintained rather than restored: any change to the exported surface
+! ships with agent-executable migration instructions, per the convention `dist-2` defines. There
+! is no fear of improving an API, because migration is cheap.
+!
+! Done when: the `dist-2` CI check has been enforced on every surface-changing pull request for
+! ten consecutive releases.
+!
+! ## api-7: over-generic top-level names nest
+!
+! Horizon: mid
+! Baseline: 6 names exported into the umbrella by two libraries each (`Namespace`, `Commandline`, `Pane`, `Arithmetic`, `Native`, `Bytes`); 2 homonyms hidden by `@unexported` (`Tag`, `Renderable`); about 110 single-word candidates in rule R8's tables (measured 2026-11-12)
+!
+! api-1 nests a name whose prefix repeats its context. This item covers the case with no prefix
+! to strip: a single word whose bare spelling claims a general concept when it names one
+! library's notion. ultimatum's layout tree is not *the* `Frame`. Each candidate is judged
+! case by case against rule R8 in `etc/api-nesting-proposal.md`. Convenience keeps a name
+! top-level only when it is the library's principal type, or a concept that really is general.
+!
+! Progress (2026-11-12): no name is exported by more than one library; of the R8 high-confidence
+! table, nineteen rows are done, three deferred for a ruling (ultimatum's gauges, honeycomb's
+! attribute-value enums, savagery's `Figure` taxonomy), and xylophone's `Tag`/`Renderable` are
+! blocked by `object Xml extends Tag.Container`.
+!
+! Done when: no name is exported into `package soundness` by more than one library, no
+! `@unexported` exists only to dodge a clash, and every row of the R8 tables in
+! `etc/api-nesting-proposal.md` has been either applied or moved to its "Reviewed and kept
+! top-level" list.
+!
+@ 0 3 0 01bca6674149c0d11fd65d079d978e12
++ C1 후보, 곧 접두사가 이미 같은 모듈의 타입을 가리키는 여러 단어 이름은 그 타입 안으로
++ 옮겨집니다. `PlayScene`이 아니라 `Play.Scene`입니다. `dist-2`가 관례를 확립하면, 각 이동은
++ 마이그레이션 지침과 함께 배포됩니다.
++
++ 완료 조건: `etc/api-nesting-proposal.md`(C1 절을 대체함)의 이름 변경 표가 모두 적용되고,
++ 목록의 "Remaining names by prefix family" 절에 "Reviewed items which should not be moved" 밖의
++ 이름이 하나도 나열되지 않음.
++
++ ## api-2: 동음이의어와 동의어가 해소됨
++
++ 시기: 단기
++ 기준선: 동음이의어 쌍 12개와 동의어 계열 1개(`*Parser`)가 나열됨. `etc/check-given-uniqueness.py`는 given 이름만 검사하며, 같은 이름이 같은 것인지는 검사하지 않음 (2026-09-25 측정)
++
++ C4 동음이의어 쌍은 모두 하나의 선언으로 통합되거나 한쪽의 이름이 바뀝니다. C4 동의어 계열은
++ 모두 그 역할에 대한 하나의 용어로 합쳐집니다. 같은 이름은 같은 것이고, 다른 이름은 다른
++ 것입니다.
++
++ 완료 조건: 목록의 C4 동음이의어 절과 C4 동의어 절이 비어 있고, 같은 이름이 같은 것인지에
++ 대한 검사가 일반 빌드에서 실행됨(`make check-givens`를 확장하여).
++
++ ## api-3: 뒷받침 개체가 강등됨
++
++ 시기: 중기
++ 기준선: C2 약어 3개(`AddOp`, `CellRef`, `Err`)가 나열됨 (2026-09-25 측정)
++
++ C3 후보, 곧 이름으로 부르기 위해서가 아니라 소환되기 위해 존재하는, 타입클래스를 뒷받침하는
++ 개체와 중첩된 파생 객체는 강등되거나, 인라인되거나, 내보내기에서 제외되며, C2 약어는 풀어
++ 쓰거나 확립된 것으로 인정됩니다.
++
++ 완료 조건: 목록의 C2 절이 비어 있음. (C3와 C3b는 `etc/api-nesting-proposal.md`로 대체되어
++ 그와 함께 종결되었습니다.)
++
++ ## api-4: 이름 규칙 준수가 검사됨
++
++ 시기: 중기
++
++ `doc/standards/naming.md`와 `doc/standards/given-naming.md`의 이름 짓기 표준에 준수 여부
++ 점검이 더해져, 다시 비일관성으로 흘러가는 것을 리뷰가 아니라 기계적으로 잡아냅니다.
++ `make build`가 실행하는 `etc/check-given-uniqueness.py`가 given 이름 짓기 절반을 다룹니다.
++ `naming.md`를 검사하는 것은 없지만, flare의 `S1.1` 규칙이 그 안의 `unsafe…` 조항 하나를
++ 강제합니다.
++
++ 완료 조건: 저장소에 체크인된 점검 스크립트가 이름 짓기 표준과의 어긋남을 0건으로 보고하고,
++ 일반 빌드에서 실행됨.
++
++ ## api-5: 목록이 삭제됨
++
++ 시기: 장기
++ 선행 항목: api-1, api-2, api-3, api-7
++
++ 모든 범주가 비워지면 비계를 걷어 냅니다.
++
++ 완료 조건:
++
++     test -f etc/api-reduction-candidates.md || echo absent    # absent
++
++ ## api-6: 표면 변경이 마이그레이션 관례를 거침
++
++ 시기: 장기
++ 선행 항목: dist-2
++
++ 이제부터 일관성은 회복하는 것이 아니라 유지하는 것입니다. 내보낸 표면에 대한 모든 변경은
++ `dist-2`가 정의하는 관례에 따라 에이전트가 실행할 수 있는 마이그레이션 지침과 함께 배포됩니다.
++ 마이그레이션이 저렴하므로 API 개선을 두려워할 이유가 없습니다.
++
++ 완료 조건: `dist-2` CI 검사가 연속 열 번의 릴리스 동안 표면을 변경하는 모든 풀 리퀘스트에
++ 강제되었음.
++
++ ## api-7: 지나치게 일반적인 최상위 이름이 중첩됨
++
++ 시기: 중기
++ 기준선: 각각 두 라이브러리가 우산 패키지로 내보내는 이름 6개(`Namespace`, `Commandline`, `Pane`, `Arithmetic`, `Native`, `Bytes`), `@unexported`로 숨겨진 동음이의어 2개(`Tag`, `Renderable`), 규칙 R8의 표에 있는 약 110개의 한 단어 후보 (2026-11-12 측정)
++
++ api-1은 접두사가 문맥을 되풀이하는 이름을 중첩시킵니다. 이 항목은 떼어 낼 접두사가 없는 경우를
++ 다룹니다. 한 라이브러리의 개념을 가리키면서 맨 철자로는 일반적인 개념을 주장하는 한 단어
++ 이름입니다. ultimatum의 레이아웃 트리는 *그* `Frame`이 아닙니다. 각 후보는
++ `etc/api-nesting-proposal.md`의 규칙 R8에 비추어 하나하나 판단됩니다. 편의를 위해 이름을
++ 최상위에 두는 것은 그것이 라이브러리의 주된 타입이거나 정말로 일반적인 개념일 때뿐입니다.
++
++ 진행 상황(2026-11-12): 둘 이상의 라이브러리가 내보내는 이름은 없습니다. R8의 높은 확신도 표에서
++ 열아홉 행이 완료되었고, 세 행은 판정을 기다리며 보류되었으며(ultimatum의 게이지, honeycomb의
++ 속성 값 열거형, savagery의 `Figure` 분류 체계), xylophone의 `Tag`/`Renderable`은
++ `object Xml extends Tag.Container` 때문에 막혀 있습니다.
++
++ 완료 조건: 둘 이상의 라이브러리가 `package soundness`로 내보내는 이름이 없고, 충돌을 피하기
++ 위해서만 존재하는 `@unexported`가 없으며, `etc/api-nesting-proposal.md`의 R8 표의 모든 행이
++ 적용되었거나 "Reviewed and kept
++ top-level" 목록으로 옮겨졌음.
++

@@ -1,15 +1,18 @@
-# Machine-readable index of roadmap items. One `item` record per item across the
-# nine track files in doc/roadmap/. This file is the single source of status:
-# the prose files never claim completion; they link here.
+# The ledger of roadmap items. One `item` record per item across the nine themes in
+# doc/roadmap/. The published pages say what each theme is for and what comes next; this
+# file is the authority on every item's criterion, its measured starting point and its status,
+# and it keeps the records of items that are finished, which the pages no longer list.
+# The reasoning and measurements behind the items, as they stood on 2026-10-21, are in
+# etc/roadmap/ (`<theme>-notes.md`, and `modularity-audit.md`). Last review: 2026-12-06.
 #
 # Fields:
 #   id         the permanent item identifier (never reused)
-#   track      the track file the item belongs to (without .md)
+#   track      the theme page the item belongs to (without .md)
 #   horizon    near | near-mid | mid | mid-long | long
 #   status     open | done
 #   needs      hard dependency, intra- or cross-track (repeated)
 #   baseline   measured starting point, with measurement date
-#   criterion  the Done-when command or observable fact (authority: the track file)
+#   criterion  the command or observable fact that closes the item
 #   done       the closing pull request and date; present only when status is done
 #
 # Multi-token values use hard-space mode: a double space after the keyword.
@@ -21,7 +24,7 @@ item
   track core
   horizon near
   status open
-  baseline  31 files use sorted/ordered stdlib collections (2026-10-21; 32 on 2026-09-25; 16 on 2026-08-01)
+  baseline  32 files use sorted/ordered stdlib collections (2026-12-06; 31 on 2026-10-21; 32 on 2026-09-25; 16 on 2026-08-01)
   criterion  git grep -lE 'TreeMap|TreeSet|TrieMap|SortedMap|SortedSet' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
 
 item
@@ -40,7 +43,7 @@ item
   horizon near-mid
   status open
   needs core-1
-  baseline  239 files import scala.collection, 115 of them scala.collection.mutable (2026-10-21; 228 and 106 on 2026-09-25; 219 and 170 on 2026-08-01)
+  baseline  232 files import scala.collection, 116 of them scala.collection.mutable (2026-12-06; 239 and 115 on 2026-10-21; 228 and 106 on 2026-09-25; 219 and 170 on 2026-08-01)
   criterion  git grep -l 'import scala.collection' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
 
 item
@@ -48,7 +51,7 @@ item
   track core
   horizon mid
   status open
-  baseline  1669 while loops, 993 readUnchecked, 514 charAt in lib core (2026-10-21, after #2274 made the frozen Array the only immutable array; 1606, 476, 507 on 2026-09-25)
+  baseline  1727 while loops, 993 readUnchecked, 524 charAt in lib core (2026-12-06; 1669, 993, 514 on 2026-10-21, after #2274 made the frozen Array the only immutable array; 1606, 476, 507 on 2026-09-25)
   criterion  no collection exposes a partial indexed apply (issue #1666); every remaining while is a shape doc/standards/loops.md sanctions, with a comment naming its invariant
 
 item
@@ -70,7 +73,7 @@ item
   track safety
   horizon near
   status open
-  baseline  385 untrackedCaptures occurrences (2026-10-21; 484 on 2026-10-08; 507 on 2026-10-07; 468 on 2026-09-25; 288 on 2026-08-01)
+  baseline  337 untrackedCaptures occurrences (2026-12-06; 385 on 2026-10-21; 484 on 2026-10-08; 507 on 2026-10-07; 468 on 2026-09-25; 288 on 2026-08-01)
   criterion  git grep -o untrackedCaptures -- lib | wc -l == 0
 
 item
@@ -96,7 +99,7 @@ item
   status open
   needs safety-8
   needs safety-10
-  baseline  928 caps.unsafe occurrences in total (2026-10-21; 1485 on 2026-10-07; 1436 on 2026-09-25; 929 on 2026-08-01)
+  baseline  864 caps.unsafe occurrences in total: 195 unsafeAssumeSeparate, 296 unsafeAssumePure, 36 unsafeErasedValue, 337 untrackedCaptures; 0 untagged (2026-12-06; 928 on 2026-10-21; 1485 on 2026-10-07; 1436 on 2026-09-25; 929 on 2026-08-01)
   criterion  git grep -oE 'unsafeAssumeSeparate|untrackedCaptures|unsafeAssumePure|unsafeErasedValue' -- lib | wc -l == 0
 
 item
@@ -146,14 +149,15 @@ item
   horizon mid
   status open
   needs safety-3
-  baseline  61 hatches tagged [by-name-capture] (2026-10-21; ~46 pure-thunk seals on 2026-10-07)
+  baseline  62 occurrences of the [by-name-capture] tag (2026-12-06; 61 hatches on 2026-10-21; ~46 pure-thunk seals on 2026-10-07)
   criterion  rep/byname-capture compiles under the pinned release and no [by-name-capture] tag remains
 
 item
   id safety-11
   track safety
   horizon near-mid
-  status open
+  status done
+  done  #2568 (2026-11-28), which moved the build to Scala's main line; the evaluation was overtaken by the move, and rep/STATUS.md gained no 3.10 column
   needs safety-3
   criterion  rep/STATUS.md carries a 3.10 column for every case and probe, and the roadmap records the row decision
 
@@ -169,7 +173,8 @@ item
   track platforms
   horizon near
   status done
-  baseline  104 of 145 rows build for JavaScript, 108 for Native, 34 JavaScript exclusions with reasons; etc/check-compatibility.py regenerates and checks the file in make build (2026-10-21; 101 of 144 on 2026-09-25; 94 of 132 on 2026-08-01)
+  done  #2299 (2026-10-21)
+  baseline  105 of 148 libraries build for JavaScript, 115 for Native; etc/check-compatibility.py regenerates and checks the file in make build (2026-12-06; 104 and 108 of 145 on 2026-10-21; 101 of 144 on 2026-09-25; 94 of 132 on 2026-08-01)
   criterion  CI regenerates etc/compatibility.tsv, fails on divergence, and no exclusion lacks a reason
 
 item
@@ -218,6 +223,22 @@ item
   needs plat-3
   baseline  degustation.tasty atomizes without the compiler on every platform; degustation.core is its JVM filesystem face (2026-10-23)
   criterion  degustation.core depends on tasty-core, not the compiler; builds for JavaScript and Native; atomizes the Soundness corpus identically to the compiler-driven atomizer; tasty.md describes tasty/2
+
+item
+  id plat-8
+  track platforms
+  horizon near-mid
+  status open
+  baseline  facsimile is JVM-only: two AES-CBC calls on javax.crypto, and memory-mapped reads through galilei's JVM backend (2026-12-06)
+  criterion  facsimile's row in etc/compatibility.tsv is yes for JavaScript and Native, and its suite runs on both
+
+item
+  id plat-9
+  track platforms
+  horizon near-mid
+  status open
+  baseline  enigmatic's Keystore wraps java.security.KeyStore and reads certificates only; anthology's Apk.Signer uses java.security.Signature (2026-12-06)
+  criterion  enigmatic reads PKCS#12 keystores, private keys included, on every platform; anthology's Apk.Signer signs with enigmatic and imports nothing from java.security
 
 item
   id api-1
@@ -282,7 +303,7 @@ item
   track documentation
   horizon near
   status open
-  baseline  41 error types carry no SN code; 247 error pages; no parity script (2026-10-21; 40 and 241 on 2026-09-25; 39 and 233 on 2026-08-01)
+  baseline  52 error types carry no bolt code; 261 error pages; no parity script (2026-12-06; 41 and 247 on 2026-10-21; 40 and 241 on 2026-09-25; 39 and 233 on 2026-08-01)
   criterion  parity check in CI; git grep -hE 'extends +Error\((m"|[a-z])' -- lib | wc -l == 0
 
 item
@@ -317,8 +338,8 @@ item
   track documentation
   horizon mid
   status open
-  baseline  every published docJar is empty; build.mill stubs the task (2026-09-25, unchanged since 2026-08-01)
-  criterion  every published component has non-empty API documentation, published per release
+  baseline  every published docJar is empty; Fuel compiles API pages from the compiled libraries and the overlays in doc/soundness/api, and they are not yet published per release (2026-12-06)
+  criterion  every published component has API documentation, compiled by Fuel and published per release
 
 item
   id doc-6
@@ -344,12 +365,20 @@ item
   criterion  the from-nothing walkthrough is executed by an agent in CI and recorded per release
 
 item
+  id doc-9
+  track documentation
+  horizon near
+  status open
+  baseline  English and twelve translations in the Jiku store: fr, de, ja, ru, es, pt, it, zh, pl, tr, id, ko (2026-12-06)
+  criterion  make translations passes at every release tag
+
+item
   id tool-1
   track tooling
   horizon near
   status open
-  baseline  flame 0.8.0 pinned in etc/tools; current release 0.72.0; no per-release flame build (2026-10-21; 0.3.0 and 0.68.0 on 2026-09-25)
-  criterion  flame CI builds against every new release before it is announced
+  baseline  flame 0.14.0, fume 0.14.0, flare 0.15.0, fuel 0.16.0 and jiku 0.12.0 pinned in etc/tools; current release 0.80.0; each Pyrocosm release opens draft pull requests moving its tools' pins, and nothing ties a Soundness release to a green build of each tool (2026-12-06; flame 0.8.0 and release 0.72.0 on 2026-10-21)
+  criterion  each tool pinned in etc/tools builds in its own CI against every new Soundness release before the release is announced
 
 item
   id tool-2
@@ -373,6 +402,7 @@ item
   track tooling
   horizon mid
   status open
+  needs tool-13
   criterion  fury build builds Soundness from a clean checkout, attestation-equal to the Mill build
 
 item
@@ -396,14 +426,16 @@ item
   horizon long
   status open
   needs doc-5
-  criterion  fluence answers name, type and signature queries against the current release
+  baseline  fuel search queries a locally compiled API by name, kind, package, result or parameter type; no published release is searchable (2026-12-06)
+  criterion  Fuel answers name, type and signature queries against the current release (the Fluence project, once named for this, is not being developed)
 
 item
   id tool-8
   track tooling
   horizon long
   status open
-  criterion  a fume run can be watched live in a browser; the git-note report matches the stream
+  baseline  fume serve shows a run live in a browser; fume writes no git-note record (2026-12-06)
+  criterion  the record of a fume run kept in a git note matches what its live dashboard streamed
 
 item
   id tool-9
@@ -428,6 +460,7 @@ item
   horizon mid
   status open
   needs tool-2
+  baseline  fume measures coverage (#2488, #2515); nothing records it per commit (2026-12-06)
   criterion  every CI run records coverage in a git note; one command reports the coverage delta between any two commits
 
 item
@@ -439,11 +472,35 @@ item
   criterion  every commit on main carries a benchmark git note; one command reports the benchmark delta between any two commits
 
 item
+  id tool-13
+  track tooling
+  horizon mid
+  status open
+  baseline  fever 0.11.0 runs scripts; its compile and lsp commands are not implemented (2026-12-06)
+  criterion  fever compile builds a multi-module Scala project, and fever lsp serves diagnostics to an editor
+
+item
+  id tool-14
+  track tooling
+  horizon near-mid
+  status open
+  baseline  fume 0.17.0's watch command exits as not yet implemented (2026-12-06)
+  criterion  fume watch reruns the affected tests when a source file changes
+
+item
+  id tool-15
+  track tooling
+  horizon mid
+  status open
+  baseline  make doccheck evaluates the tutorials' fences through flame (etc/doccheck.py); fuel highlights fences and compiles them against the test assembly when it is present (2026-12-06)
+  criterion  fuel compile compiles and runs every fence in doc/, fails on one that does not, and etc/doccheck.py is deleted
+
+item
   id dist-1
   track distribution
   horizon near
   status open
-  baseline  no changelog; release_notes.py (propensive/.github) assembles the Changes section from merged pull-request bodies; releases are cut by signed tag (2026-09-25)
+  baseline  no changelog file; release_notes.py (propensive/.github) assembles the Changes section from merged pull-request bodies, and doc/releases holds notes for 0.76.0–0.80.0; nothing refuses a release without them (2026-12-06)
   criterion  changelog exists; the shared release (configured by etc/release) fails when the released version has no entry
 
 item
@@ -451,7 +508,7 @@ item
   track distribution
   horizon near
   status open
-  baseline  etc/migration.md and 0.65.0.md–0.73.0.md exist; the migration directive in etc/release gates the release; no pull-request check (2026-10-21; notes to 0.68.0 on 2026-09-25)
+  baseline  etc/migration.md and 0.65.0.md–0.81.0.md exist; the migration directive in etc/release gates the release; no pull-request check (2026-12-06; notes to 0.73.0 on 2026-10-21)
   criterion  etc/migration.md exists; the release (the migration directive in etc/release) refuses to tag without etc/migration/<version>.md; a CI check fails any pull request that changes lib/**/src without touching the unreleased etc/migration/<version>.md
 
 item
@@ -459,7 +516,7 @@ item
   track distribution
   horizon near-mid
   status open
-  baseline  the lira repository's format modules read and assemble .lira files with unit round-trips; no whole-release round-trip (2026-09-25)
+  baseline  lira 0.5.0 reads, assembles, signs and verifies .lira files, with unit round-trips; no whole-release round-trip (2026-12-06)
   criterion  the LIRA reference implementation round-trips a Soundness release byte-identically in a scripted test
 
 item

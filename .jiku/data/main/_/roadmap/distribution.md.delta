@@ -1,4 +1,64 @@
 jiku 2 release
 
-@ 0 1 0 194262ea3d4a767418d7e0a71cd254e2
-+ and how to verify it — and CI enforces that breaking-labeled pull requests carry instructions
+@ 0 1 0 0122525de495157400daf57bf5e47678
++ # Distribution and Trust
+
+@ 0 7 0 12d70c9037649d1210f46bbf2f2a72b5
++ To trust a platform is to trust its releases: that they say what changed, that a breaking change
++ comes with a way through, and that the files downloaded are the ones that were built and tested.
++ A program proved correct against one version of a library is not correct against a different
++ one substituted without notice.
+
+@ 0 13 0 0fa8e171bc927f9e098251a038e3b627
++ ## Where it stands
+
+@ 0 3 0 064a0d693208d94d0be9e9c787015ee8
++ Every release is attested. The whole test suite runs from a clean build, and a signed record
++ of exactly which sources were built and tested is stored in the repository, where anyone can
++ check it. A release is made by signing a tag, and nothing can be merged without an attestation.
+
+@ 0 16 0 16876b423ebf4f2e0219ccacd6caccf5
++ Every release carries migration instructions. Each change that a user of a library could
++ observe is described for an agent to apply: what changed, how to find the code it affects, the
++ exact rewrite, and how to confirm it. A release cannot be made without them. This is the answer
++ to the question of stability. APIs are free to improve because following them is cheap.
+
+@ 0 1 0 08d7680cb99acf9e1394ac98fa6939a8
++ Releases are no longer published to Maven Central. Each is a signed release whose files are the
++ individual libraries, and Crux resolves them, and the releases they depend on, for the common
++ build tools. The applications and tools built with Soundness are distributed with Xek, as single
++ executables that verify their own upgrades.
+
+@ 0 2 0 04dd90fd236e2dfb0abcbb88b730334c
++ Lira is the format meant to replace all of this. One archive holds every compiled form of a
++ library release, for the JVM, JavaScript and native code, with a manifest in TEL. Its
++ specification defines what it means for one version to be compatible with another, so that a
++ version number is a fact computed from an API. Signatures use an algorithm designed to resist
++ quantum computers. The format, its compatibility rules and its command-line tool are
++ implemented. Publishing through it is not.
+
+@ 0 4 0 0c372c00fe33d868162d4db24dec3b14
++ ## What comes next
+
+@ 0 4 0 1b8ac9a2cdfc69c0004f9430aafd260b
++ Two checks finish the release discipline. A release cannot be made without an account of its
++ changes (`dist-1`), and a change to a library's sources cannot be merged unless the migration
++ instructions for the next release are changed with it (`dist-2`).
+
+@ 0 1 0 03d3c33d950fccf41f5617d8793c7646
++ Lira's first test is a whole Soundness release, packed into archives and unpacked again,
++ identical byte for byte (`dist-3`). After that, every release is published as Lira archives,
++ attested in the same way as the build (`dist-7`), and Fury packs, signs and publishes them as
++ an ordinary part of releasing (`dist-5`). Version numbers are computed from the API, and an
++ incompatible change forces the version it should (`dist-4`).
+
+@ 2 1 0 086ad677d6e91ece184f11f53c69fee0
++ The rest of the design is about trust between strangers (`dist-6`). A namespace is tied to a
++ domain name and verified through DNS, and every published archive is entered in a public log
++ that cannot be rewritten. One command checks an archive's signature, its namespace and its
++ entry in the log.
+
+@ 0 115 0 1cb497fb2355506212cc3599233d5e04
++ Two long goals follow. A new project builds and runs with nothing resolved from Maven Central
++ (`dist-8`). And the whole process is documented well enough that an outsider, with no
++ credentials and only public information, verifies a release (`dist-9`).

@@ -1,4 +1,55 @@
 jiku 2 release
 
-@ 0 1 0 0166b54b22867b9e0a8c1af0e4434751
-+ confidently synthesize whatever the documentation fails to say. The standard is total coverage:
+@ 0 5 0 1aa4b69c31a4451302d427c9d596b1d5
++ Documentation is part of the safety story. An API with no documentation invites guessing, and
++ guessing is how surprising failures get written. This is true of people, and more sharply true
++ of AI agents, which will confidently produce whatever the documentation fails to rule out. The
++ standard is complete coverage: every library taught, every API described, every error explained,
++ and every novel idea specified.
+
+@ 0 9 0 15839a99031f9243069c375a4424b29d
++ ## Where it stands
+
+@ 0 3 0 064a0d693208d94d0be9e9c787015ee8
++ Every library is covered by a tutorial, and the build fails if a new library arrives without
++ one. Every code example in the tutorials is run in Flame, the REPL, and its names are checked
++ against the sources. The conventions for error messages are a written standard.
+
+@ 0 14 0 19d4f36ceb449c46034a16b222e37d79
++ Fuel builds the website from one source. It compiles the tutorials, the standards, the error
++ pages and this roadmap, and produces API pages from the compiled libraries, with descriptions
++ kept beside them.
+
+@ 0 1 0 088d38de12cb74151b1461e9ac2f6ca0
++ The documentation is published in English and twelve translations. Jiku stores each document
++ once for every language and every release, and reports exactly which lines of a translation an
++ edit to the English has left behind.
+
+@ 0 2 0 17d7c44780401f8b1f8c498157714b45
++ ## What comes next
+
+@ 0 3 0 1e3b6eb02bb2fb540217d4d349a13903
++ Every error gets a stable code and a page that explains it (`doc-1`). The errors raised at
++ compiletime have theirs. About fifty types of runtime error do not, and a check in the build
++ will keep the types, codes and pages in step.
+
+@ 0 1 0 1e10bdcf95bed4aa128a9f1ce07e87ce
++ A translation that lags its source is worse than none, because it is trusted. Each release is
++ made with every supported language complete (`doc-9`).
+
+@ 0 1 0 1bdf33953eae45dc1c2f5b884dbb8f33
++ API documentation is published for every library at every release (`doc-5`). The same
++ description of the API serves search (`tool-7`) and the calculation of version numbers
++ (`dist-4`), so this item is the foundation for both.
+
+@ 0 1 0 0c7a7d2a401bbbd21b0119d42a3bc1bb
++ A few older pages on the website are still copies, kept by hand, of documents that have since
++ been rewritten. They are removed, so that every page has one source (`doc-6`). Every novel idea
++ in the platform, such as capture checking in practice, checked mutation and declared errors,
++ has a page of its own, and every tutorial that relies on the idea links to it (`doc-7`).
+
+@ 0 77 0 17fdf1aa36c8fe74049728e4c18643d2
++ The theme ends with the hardest test of learnability there is (`doc-8`). An agent is given the
++ documentation and nothing else. It creates a project, builds it with Fury, tests it with Fume,
++ and deploys a web application with a server on the JVM and a front-end in the browser. The run
++ is repeated and recorded for every release.

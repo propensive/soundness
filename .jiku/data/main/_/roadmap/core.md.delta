@@ -1,0 +1,54 @@
+jiku 2 release
+
+@ 0 1 0 140e4416644c115e14c1279b02c5c1fc
++ # Total Foundations
+
+@ 0 6 0 1e47e992fff4fcae03a08ae9a36b5319
++ Soundness promises that code does not fail surprisingly at runtime. The Java and Scala standard
++ libraries make no such promise. Their collections throw an exception for the head of an empty
++ list or a key that is missing, their input and output fail without saying so in a type, and any
++ of their values may be null. A library that reaches into them brings that behavior back, and one
++ such library is enough to spoil the promise for all the others, because a user cannot tell which
++ surfaces are sealed.
+
+@ 0 9 0 038bbf1a8a8942731de12d956a9b8b6f
++ The standard libraries are therefore kept behind a single boundary. One library wraps their data
++ structures in total APIs, makes the mutation of an array something the compiler checks, and puts
++ that curated surface in scope everywhere, in place of the usual defaults. Every other library is
++ written against it. The theme is complete when the standard libraries are out of sight
++ everywhere else: in signatures, in stack traces, and in printed values.
+
+@ 0 3 0 064a0d693208d94d0be9e9c787015ee8
++ ## Where it stands
+
+@ 0 12 0 10cc57089d28263c1fdcef30f30f086f
++ The boundary exists, and every library compiles against it. The layer of forwarding methods
++ that let old code keep compiling during the move has been emptied and deleted. About two hundred
++ source files still import a Scala collection directly, and half of those want a mutable one.
++ Loops that count an integer index are still common in the lowest layers, where speed matters
++ most.
+
+@ 0 1 0 0c4c19e16c10c64210f8ec0c02dca8d7
++ ## What comes next
+
+@ 0 2 0 1d5d786df4501e040c61da8843687597
++ The sorted and ordered collections come first (`core-1`). A library that needs a sorted map has
++ nothing to use but the standard one, and each new library that does so adds to the debt. With
++ those in place, the remaining direct imports can be removed (`core-3`). The answer for the
++ mutable ones is safe mutability, checked by the compiler, and not a retreat to immutable
++ structures at any cost.
+
+@ 0 5 0 10a3c58f53428642106dc61821f34160
++ Indexing is the larger change (`core-4`). A loop over `0` to `length` is as fast as code gets, and
++ its index is only an integer, with nothing to tie it to the collection it reads. In the design
++ being rolled out, an index carries the identity of its collection in its type, so it can exist
++ only in range, and reading with it needs no check and cannot fail. Iteration goes through
++ inlined combinators that supply such indices and compile to the same loop. A plain integer still
++ works as an index, and returns an optional value.
+
+@ 0 87 0 101d4cc979b04e6605d47bbdcf526a41
++ Two longer goals close the theme. A stack trace, a printed value and a reported type name never
++ show a Java encoding (`core-5`): traces are already rewritten in the platform's own terms, and
++ what is missing is the test that proves no encoding survives. Last, the claim that no exported
++ operation is partial becomes a result and not an assertion (`core-6`): an automated audit shows
++ that nothing throws an exception it did not declare, and nothing returns null.

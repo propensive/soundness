@@ -1,0 +1,314 @@
+jiku 2 language
+
+! `etc/compatibility.tsv` records the matrix, and `etc/check-compatibility.py` (run by `make
+! build`) regenerates its platform columns from `build.mill` — each component's `scalaJs`/
+! `scalaNative` flags and `sources`/`jsSources`/`nativeSources` source sets — and fails on any
+! divergence from the committed copy or on an exclusion with no reason in `notes`. The matrix is
+! therefore a contract: a module added without a row, or a flag flipped without the file, fails
+! the build, and the only hand-written content is the reason for every `no` or `core` cell.
+!
+! Done when: the ordinary build regenerates the manifest, fails on divergence from the committed
+! copy, and no exclusion row has an empty reason — met by `etc/check-compatibility.py`. Interim gauge:
+!
+!     grep -v '^#' etc/compatibility.tsv | awk -F'\t' '$3=="yes"{n++} END{print n}'    # 104 → 145 minus inherent exclusions
+!
+! ## plat-2: Android in the ordinary build
+!
+! Horizon: near → mid
+!
+! The dexing and APK-signing path works but is gated on `ANDROID_HOME` and excluded from CI. An
+! Android application should be built and signed on every attested run, so regressions surface
+! immediately rather than on the next manual attempt.
+!
+! Done when: `make attest` includes the Android stage, and CI records a signed APK for every
+! release.
+!
+! ## plat-3: JavaScript and Native at full non-excluded coverage
+!
+! Horizon: mid
+! Needs: plat-1
+!
+! Every module builds for JavaScript and Native unless its exclusion reason is inherent, and
+! Native coverage is verified by the real binary link check throughout, not compilation alone.
+!
+! Done when: the manifest shows no JavaScript or Native exclusion whose reason is not inherent,
+! and the Native link check covers every Native-capable module.
+!
+! No known non-inherent Native gap remains. Closed on 2026-10-22: guillotine's pseudo-terminal,
+! rewritten over Scala Native's C interop (`posix_openpt`, `posix_spawn`, `poll`; the JVM one is
+! Panama), so `Command#pty` runs real terminals on Native. Closed on
+! 2026-10-21: coaxial's native backend joins multicast groups (bringing syndesis to Native);
+! telekinesis's `soundnessHttp` client moved into the cross-compiling `telekinesis.sockets`, giving
+! Native an `Http.Backend` (HTTP/1.1, over coaxial's OpenSSL connection for `https`); and
+! hellenism's classloader construction moved into a `core-jvm` source set, so `cp"…"` resources,
+! cataclysm's HTML stylesheets and the seven WASI backends compile for Native too.
+!
+! Cryptography is no longer a JavaScript exclusion: enigmatic's pure-Scala `SoundnessCrypto`
+! (AES in every mode, HMAC, AES-GCM, ChaCha20-Poly1305, X25519, Ed25519) backs the Scala.js and
+! Scala Native builds, and `import providers.soundnessProvider` selects it anywhere. What it does
+! not cover — RSA, DSA, ECDSA, ML-DSA — stays with the JDK and OpenSSL. A provider over the
+! browser's Web Crypto API is gated on JSPI: `crypto.subtle` is Promise-only and the `Crypto`
+! contract is synchronous, so it needs the fork's `js.async`/`js.await` proven under the Wasm
+! backend first (plat-6); with that, Web Crypto slots in as an alternative provider for the
+! primitives it has, without an API change.
+!
+! The link check links again (2026-10-22): Proscala 1.0.4 publishes its supplementary library as
+! `proscala-library_native0.5_3`, so `scala.caps.SharedUnscoped` (which every Native link then
+! reached through `contingency.ThrowTactic`; since #2328 only `scala.Spreadable` is reached) has
+! NIR from the toolchain itself, through
+! `nativeToolchain.runtimeDeps`; the one-trait `nativelink.shim` that bridged the gap is gone. The
+! same release carries `tasty-core` for Scala.js and Scala Native, which is what lets
+! `hyperbole.tasty` read TASTy on both without the compiler. `nativelink.binary` runs on every
+! attest, exercising the FFI, filesystem, sockets, supervisors, the pseudo-terminal and OpenSSL;
+! widening it to every Native-capable module (and reviving `nativelink.testSuites`) remains.
+!
+! ## plat-4: WASI beyond the first seven backends
+!
+! Horizon: mid → long
+! Baseline: 7 WASI backends; HTTP sends any method with a body, sockets are TCP-only (measured 2026-09-25; HTTP was GET-only on 2026-08-01)
+!
+! The WASI slice — environment, clock, random, sockets, filesystem, HTTP, stdio — proves the WIT
+! component-model approach; parity requires the full HTTP method set, UDP, and backends for every
+! module whose domain WASI can express. The compiler side of this is within reach: Soundness is
+! built with Proscala, so the Wasm backend and the binding generation (today an out-of-tree
+! `wit-bindgen` fork, to be vendored) are ours to fix. The genuinely external gate is WASI
+! itself: its interfaces must mature far enough to express what the backends need.
+!
+! Done when: the manifest's WASI column matches the JavaScript column except where the exclusion
+! reason names a missing WASI capability. Interim gauge:
+!
+!     ls -d lib/*/src/wasi | wc -l    # 7 and rising
+!
+! A component is now deployable as well as runnable: `Image.wasm` (embarcadero) packages one as a
+! Wasm OCI Artifact, anthology's `OciImage` format reaches that from a compilation in one path, and
+! `make wasm-e2e` serves the packaged HTTP component under `wasmtime serve`. What is still missing
+! between here and a Wasm workload running on a cluster is distribution — nothing in the tree speaks
+! the OCI registry protocol, so an artifact reaches a registry only via `skopeo` or `ctr` — and the
+! containerd client cannot yet name a Wasm runtime when it creates a container.
+!
+! ## plat-5: the parity statement holds
+!
+! Horizon: long
+! Needs: plat-4
+!
+! The end-state, stated as a fact about the manifest: no exclusion reason anywhere in it means
+! "not yet". Every reason is inherent — the platform cannot support the capability — and the
+! manifest's reasons are themselves the completion signal.
+!
+! Done when: every exclusion reason in `etc/compatibility.tsv` describes an inherent platform
+! limitation, and a reason vocabulary check in CI enforces the distinction.
+!
+! ## plat-7: degustation atomizes TASTy without the compiler
+!
+! Horizon: mid
+! Needs: plat-3
+! Baseline: `degustation.core` (1,179 lines) drives `scala3-tasty-inspector` over the compiler's reflection; JVM-only, with `scala3-compiler_3` on its classpath (measured 2026-10-23)
+!
+! degustation — the `tasty/1` atomizer behind LIRA's Scala discipline — is the last module
+! kept off JavaScript and Native by the compiler for a reason that is not inherent: the
+! discipline is *defined* over the compiler's semantic model (`tasty.md` §4), so the atomizer
+! pattern-matches `quotes.reflect` types and asks symbols for their `fullName`, `signature`,
+! `children` and flags. Proscala 1.0.4 publishes `tasty-core` for all three platforms, and
+! `hyperbole.tasty` already reads TASTy through it, so the question is what degustation needs
+! beyond the bytes. Scoped on 2026-10-23:
+!
+! - **Structural, and free from raw TASTy**: modifiers (`tasty/1`'s whole flag set,
+!   `PRIVATEqualified` for the visibility rule, `ARTIFACT`/`SYNTHETIC`), annotations (including
+!   the `@Child` annotations that are the sealed/enum child list, in declaration order), a
+!   template's parents, self type, type parameters and declarations, every member's declared
+!   type (parameter and result `tpt`s, bounds, aliases), inline and macro bodies as trees with
+!   local symbols addressable for alpha-normalization, package-qualified references
+!   (`TERMREFpkg`/`TYPEREFpkg`), and — on the *referencing* side — the erased signature itself,
+!   which every `TERMREF` to an overloaded member carries in its `SIGNED` name. The compiler's
+!   `LazyRef` placeholders, which §7 has to special-case, do not exist in the file.
+! - **Semantic, and needing a model of the dependency classpath**: two things only. (1) The
+!   erased-signature disambiguator of a *declaration*'s key (§6): erasing a declared parameter
+!   type means dealiasing it, erasing an opaque type and a value class to their underlying
+!   types, a type-parameter reference to its bound, and an intersection by the class/trait
+!   distinction of its parts — each of which asks what a referenced type *is*, in a dependency's
+!   TASTy or a Java classfile. (2) The declaring owner of a selected member (§6 "keying is by
+!   declaration", `TastyDiscipline`): `play.title` pickles as `title`'s signed name against
+!   `play`'s type, and finding that `title` is declared in `Base` is a member lookup along `Play`'s
+!   parents. Neither needs subtyping, type inference, as-seen-from substitution or completion
+!   order; both need the classpath loaded lazily, which is what `tasty-query` exists to do.
+!
+! Three ways to close it:
+!
+! 1. **Own semantic layer over `tasty-core`** (recommended): five components, listed below,
+!    of roughly 6,000 lines against `tasty-query`'s 19,000, because degustation needs none of
+!    its subtyping, type maps or Scala 2 pickle reader.
+! 2. **Depend on `tasty-query`**: ~1,000 lines changed, but a 19,000-line dependency published
+!    for the JVM and Scala.js only — Native would need a cross-build published by us, as
+!    Proscala now does for `tasty-core` — whose erasure and member resolution are its own
+!    reimplementation of the compiler's, with the same coupling to each Scala release.
+! 3. **Leave it on the compiler** and classify the exclusion as inherent: atomization runs at
+!    assembly and publish time, where a JVM is at hand. Honest today, but it rules out
+!    atomizing from a Native or Wasm build tool, which is the reason to want it.
+!
+! The first option's components and their estimated sizes:
+!
+! ```tabular
+! column  Component
+! column  Lines
+! column  Notes
+! row  a tree unpickler into plain data  ~2,000  `hyperbole.tasty` contributes the header and name table
+! row  a lazy classpath loader over directories and jars, with a Java classfile reader for class kind, type parameters and member descriptors  ~1,200
+! row  Scala 3 erasure and signature spelling  ~900  after dotc's `TypeErasure` and `Signature`
+! row  member lookup along parents  ~300
+! row  the atomizer re-expressed over the data model  ~1,200  the encoding rules unchanged
+! ```
+!
+! Either of the first two is a new discipline, `tasty/2` (`tasty.md` §1: any change to the
+! canonicalization is a new discipline): §4 extraction over raw TASTy instead of the compiler's
+! model; §6, §11 and §12 spelling erasure as the discipline defines it rather than "as the
+! compiler computes it"; §7 losing the `LazyRef` clause; §14's promise becoming checkable in
+! fact, since two toolchains can no longer disagree about a model only one of them builds. The
+! verification is differential: run the new atomizer and the compiler-driven one over every
+! `*.tasty` Soundness publishes and demand identical (key, class, value) listings — the existing
+! "a real module's TASTy atomizes" tests are the seed of that corpus — before the compiler-driven
+! one is retired.
+!
+! Progress (2026-10-23, branch `degustation-tasty`): option 1 built. `degustation.tasty` holds the
+! data model, the reader, the classpath `Universe`, `Erasure` and `Degustation.atomize`, and
+! crosses to all three platforms; `degustation.core` keeps `Inspection.atomize` as its filesystem
+! face (directories and jars through `java.util.zip`, the JDK's classes through the platform
+! class loader) and is JVM-only for that reason, with no compiler dependency. Over the 147 build
+! modules the atoms are byte-identical to the compiler-driven atomizer's except where the
+! compiler's output was an artifact of the run (`tasty.md` §16); the compiler-driven atomizer is
+! the test suite's oracle. `tasty.md` describes `tasty/2`.
+!
+! Done when: `degustation.core` depends on `tasty-core` and not on the compiler, builds for
+! JavaScript and Native (or its filesystem face is shown to be the only JVM residue, and a
+! Native build tool can supply the JDK's classes as a jar), and atomizes the Soundness corpus
+! identically to the compiler-driven atomizer it replaces; `tasty.md` describes `tasty/2`.
+!
+! ## plat-6: the browser is a first-class application target
+!
+! Horizon: mid
+!
+! Compiling for JavaScript is necessary but not sufficient: a website built with Soundness
+! should be written in Soundness end-to-end, with the front-end in Scala.js and every web API —
+! DOM, fetch, storage, media — reached through typed facades generated from WebIDL by
+! xenophile, over querencia's typed DOM. No hand-written JavaScript, no untyped `js.Dynamic`
+! seams. The proof is dogfood: soundness.dev's own front-end, served by the in-tree website,
+! built this way.
+!
+! Done when: the soundness.dev front-end ships as Soundness-compiled Scala.js, with all web API
+! access through generated typed facades, and builds in the ordinary build.
+@ 0 4 0 068ed32cd4d89ef90864004cfaae1d9c
++ `etc/compatibility.tsv` 记录这个矩阵，`etc/check-compatibility.py`（由 `make build` 运行）从 `build.mill` 重新生成其平台列——即每个组件的 `scalaJs`/`scalaNative` 标志以及 `sources`/`jsSources`/`nativeSources` 源集——并在与签入副本有任何分歧，或某项排除在 `notes` 中没有原因时失败。
++ 因此这个矩阵是一份契约：添加模块而不添加行，或翻转标志而不修改该文件，都会使构建失败，而唯一需要手写的内容，是每个 `no` 或 `core` 单元格的原因。
++
++ 完成条件：常规构建重新生成清单，在与签入副本出现分歧时失败，且没有任何排除行的原因为空——已由 `etc/check-compatibility.py` 达成。
++ 中期度量：
++
++     grep -v '^#' etc/compatibility.tsv | awk -F'\t' '$3=="yes"{n++} END{print n}'    # 104 → 145 minus inherent exclusions
++
++ ## plat-2：Android 进入常规构建
++
++ 时间范围：近期 → 中期
++
++ dex 转换和 APK 签名的路径可以工作，但以 `ANDROID_HOME` 为门槛，并被排除在 CI 之外。
++ 每次经过证明的运行都应构建并签名一个 Android 应用，从而让倒退立即暴露，而不是等到下一次手动尝试时才发现。
++
++ 完成条件：`make attest` 包含 Android 阶段，且 CI 为每个发布版本记录一个已签名的 APK。
++
++ ## plat-3：JavaScript 和 Native 完全覆盖未排除的模块
++
++ 时间范围：中期
++ 依赖：plat-1
++
++ 每个模块都为 JavaScript 和 Native 构建，除非其排除原因是固有的；而 Native 覆盖始终由真实的二进制链接检查来验证，而不仅仅是编译。
++
++ 完成条件：清单中没有任何原因非固有的 JavaScript 或 Native 排除，且 Native 链接检查覆盖每个支持 Native 的模块。
++
++ 已知的非固有 Native 缺口已不复存在。
++ 2026-10-22 完成：guillotine 的伪终端在 Scala Native 的 C 互操作（`posix_openpt`、`posix_spawn`、`poll`；JVM 版本基于 Panama）之上重写，因此 `Command#pty` 能在 Native 上运行真实的终端。
++ 2026-10-21 完成：coaxial 的原生后端可以加入组播组（从而把 syndesis 带到 Native）；telekinesis 的 `soundnessHttp` 客户端移入可交叉编译的 `telekinesis.sockets`，为 Native 提供了一个 `Http.Backend`（HTTP/1.1，`https` 则基于 coaxial 的 OpenSSL 连接）；hellenism 的类加载器构造移入 `core-jvm` 源集，因此 `cp"…"` 资源、cataclysm 的 HTML 样式表以及七个 WASI 后端也都能为 Native 编译。
++
++ 密码学不再是 JavaScript 的排除项：enigmatic 的纯 Scala `SoundnessCrypto`（各种模式的 AES、HMAC、AES-GCM、ChaCha20-Poly1305、X25519、Ed25519）支撑着 Scala.js 和 Scala Native 构建，而 `import providers.soundnessProvider` 可以在任何地方选择它。
++ 它未涵盖的部分——RSA、DSA、ECDSA、ML-DSA——仍由 JDK 和 OpenSSL 负责。
++ 基于浏览器 Web Crypto API 的提供者以 JSPI 为前提：`crypto.subtle` 只提供 Promise，而 `Crypto` 契约是同步的，因此它需要先在 Wasm 后端下证明该分支的 `js.async`/`js.await` 可用（plat-6）；有了这一点，Web Crypto 就可以作为其所具备原语的替代提供者接入，而无需更改 API。
++
++ 链接检查重新可以链接了（2026-10-22）：Proscala 1.0.4 把其补充库发布为 `proscala-library_native0.5_3`，因此 `scala.caps.SharedUnscoped`（当时每次 Native 链接都会通过 `contingency.ThrowTactic` 用到它；自 #2328 起只会用到 `scala.Spreadable`）通过 `nativeToolchain.runtimeDeps` 直接从工具链本身获得 NIR；原先弥补这一缺口的单特质 `nativelink.shim` 已被移除。
++ 同一版本还为 Scala.js 和 Scala Native 提供了 `tasty-core`，正是这一点让 `hyperbole.tasty` 能够在两者上无需编译器即可读取 TASTy。
++ `nativelink.binary` 在每次证明时运行，检验 FFI、文件系统、套接字、监管器、伪终端和 OpenSSL；把它扩展到每个支持 Native 的模块（并恢复 `nativelink.testSuites`）仍有待完成。
++
++ ## plat-4：WASI 超越最初的七个后端
++
++ 时间范围：中期 → 远期
++ 基线：7 个 WASI 后端；HTTP 可以发送任何带正文的方法，套接字仅支持 TCP（2026-09-25 测得；2026-08-01 时 HTTP 仅支持 GET）
++
++ WASI 部分——环境、时钟、随机数、套接字、文件系统、HTTP、标准输入输出——证明了 WIT 组件模型方法的可行性；对等则要求完整的 HTTP 方法集、UDP，以及为每个其领域能由 WASI 表达的模块提供后端。
++ 编译器方面的工作触手可及：Soundness 用 Proscala 构建，因此 Wasm 后端和绑定生成（目前是树外的 `wit-bindgen` 分支，将被纳入本仓库）都由我们自己修复。
++ 真正的外部门槛是 WASI 本身：它的接口必须成熟到足以表达后端所需的内容。
++
++ 完成条件：清单中的 WASI 列与 JavaScript 列一致，除非排除原因指明缺少某种 WASI 能力。
++ 中期度量：
++
++     ls -d lib/*/src/wasi | wc -l    # 7 and rising
++
++ 现在组件不仅可以运行，也可以部署：`Image.wasm`（embarcadero）把组件打包为 Wasm OCI 制品，anthology 的 `OciImage` 格式可以从一次编译直接得到它，`make wasm-e2e` 则在 `wasmtime serve` 下提供打包后的 HTTP 组件。
++ 从这里到 Wasm 工作负载在集群上运行，仍然缺少的是分发——树中没有任何东西实现 OCI 注册表协议，因此制品只能通过 `skopeo` 或 `ctr` 到达注册表——而且 containerd 客户端在创建容器时还无法指定 Wasm 运行时。
++
++ ## plat-5：对等声明成立
++
++ 时间范围：远期
++ 依赖：plat-4
++
++ 最终状态，以关于清单的事实来陈述：清单中任何排除原因都不意味着“尚未”。
++ 每个原因都是固有的——平台无法支持该能力——而清单中的原因本身就是完成的信号。
++
++ 完成条件：`etc/compatibility.tsv` 中的每个排除原因都描述一项固有的平台限制，且 CI 中有一项原因词汇检查来强制执行这一区分。
++
++ ## plat-7：degustation 无需编译器即可原子化 TASTy
++
++ 时间范围：中期
++ 依赖：plat-3
++ 基线：`degustation.core`（1,179 行）通过编译器的反射驱动 `scala3-tasty-inspector`；仅限 JVM，类路径上带有 `scala3-compiler_3`（2026-10-23 测得）
++
++ degustation——LIRA 的 Scala 规程背后的 `tasty/1` 原子化器——是最后一个因编译器而无法用于 JavaScript 和 Native、且原因并非固有的模块：该规程是在编译器的语义模型之上*定义*的（`tasty.md` §4），因此原子化器对 `quotes.reflect` 类型进行模式匹配，并向符号查询其 `fullName`、`signature`、`children` 和标志。
++ Proscala 1.0.4 为全部三个平台发布了 `tasty-core`，而 `hyperbole.tasty` 已经通过它读取 TASTy，因此问题在于 degustation 在字节之外还需要什么。
++ 2026-10-23 确定的范围：
++
++ - **结构性的，可直接从原始 TASTy 获得**：修饰符（`tasty/1` 的整个标志集合，用于可见性规则的 `PRIVATEqualified`，`ARTIFACT`/`SYNTHETIC`）、注解（包括构成密封类/枚举子类列表的 `@Child` 注解，按声明顺序）、模板的父类型、自身类型、类型参数和声明、每个成员的声明类型（参数和结果的 `tpt`、上下界、别名）、作为语法树的内联和宏体（其局部符号可寻址，以便进行 alpha 规范化）、包限定引用（`TERMREFpkg`/`TYPEREFpkg`），以及——在*引用*一侧——擦除后的签名本身，每个指向重载成员的 `TERMREF` 都在其 `SIGNED` 名称中携带它。§7 必须特殊处理的编译器 `LazyRef` 占位符在文件中并不存在。
++ - **语义性的，需要依赖类路径的模型**：只有两项。（1）*声明*键的擦除签名消歧符（§6）：擦除一个声明的参数类型，意味着对其去别名、把不透明类型和值类擦除为其底层类型、把类型参数引用擦除为其上界，并按其组成部分的类/特质区分来擦除交集类型——其中每一项都要询问被引用的类型在某个依赖的 TASTy 或 Java 类文件中*是*什么。（2）被选择成员的声明所有者（§6“键按声明确定”，`TastyDiscipline`）：`play.title` 被序列化为针对 `play` 类型的 `title` 签名名称，而要发现 `title` 声明于 `Base`，需要沿着 `Play` 的父类型进行成员查找。两者都不需要子类型判定、类型推断、as-seen-from 替换或补全顺序；两者都需要惰性加载类路径，而这正是 `tasty-query` 存在的目的。
++
++ 有三种方式完成这一项：
++
++ 1. **在 `tasty-core` 之上构建自己的语义层**（推荐）：五个组件（列于下方），约 6,000 行，而 `tasty-query` 有 19,000 行，因为 degustation 不需要后者的子类型判定、类型映射或 Scala 2 序列化读取器。
++ 2. **依赖 `tasty-query`**：改动约 1,000 行，但这是一个 19,000 行的依赖，只为 JVM 和 Scala.js 发布——Native 需要由我们发布交叉构建，就像 Proscala 现在为 `tasty-core` 所做的那样——而且它的擦除和成员解析是对编译器实现的独立重写，与每个 Scala 版本有着同样的耦合。
++ 3. **继续依赖编译器**，并把该排除归类为固有的：原子化在组装和发布时运行，那时手头有 JVM。这在今天是诚实的，但它排除了从 Native 或 Wasm 构建工具进行原子化的可能，而这正是想要它的原因。
++
++ 第一种方案的组件及其估计规模：
++
++ ```tabular
++ column  组件
++ column  行数
++ column  说明
++ row  把语法树反序列化为普通数据的反序列化器  ~2,000  `hyperbole.tasty` 提供头部和名称表
++ row  基于目录和 jar 的惰性类路径加载器，带有读取类种类、类型参数和成员描述符的 Java 类文件读取器  ~1,200
++ row  Scala 3 擦除及签名拼写  ~900  参照 dotc 的 `TypeErasure` 和 `Signature`
++ row  沿父类型的成员查找  ~300
++ row  在数据模型之上重新表述的原子化器  ~1,200  编码规则不变
++ ```
++
++ 前两种方案中的任何一种都是一个新规程 `tasty/2`（`tasty.md` §1：对规范化的任何改动都是一个新规程）：§4 改为在原始 TASTy 而不是编译器模型之上提取；§6、§11 和 §12 按规程自身的定义拼写擦除，而不是“按编译器的计算”；§7 去掉 `LazyRef` 条款；§14 的承诺在事实上变得可检查，因为两个工具链不再可能对只有其中一个构建的模型产生分歧。
++ 验证采用差分方式：在 Soundness 发布的每个 `*.tasty` 上运行新的原子化器和由编译器驱动的原子化器，并要求两者给出完全相同的（键、类、值）列表——现有的“真实模块的 TASTy 能被原子化”测试就是这个语料库的种子——然后才淘汰由编译器驱动的原子化器。
++
++ 进展（2026-10-23，分支 `degustation-tasty`）：方案 1 已构建。
++ `degustation.tasty` 包含数据模型、读取器、类路径 `Universe`、`Erasure` 和 `Degustation.atomize`，并可交叉编译到全部三个平台；`degustation.core` 保留 `Inspection.atomize` 作为其文件系统门面（目录和 jar 通过 `java.util.zip`，JDK 的类通过平台类加载器），并因此仅限 JVM，但不再依赖编译器。
++ 在 147 个构建模块上，原子与由编译器驱动的原子化器所产生的逐字节相同，只有编译器的输出是运行过程的产物之处除外（`tasty.md` §16）；由编译器驱动的原子化器是测试套件的判定依据。
++ `tasty.md` 描述了 `tasty/2`。
++
++ 完成条件：`degustation.core` 依赖 `tasty-core` 而不依赖编译器，可为 JavaScript 和 Native 构建（或者证明其文件系统门面是唯一的 JVM 残余，且 Native 构建工具能够以 jar 形式提供 JDK 的类），并且对 Soundness 语料库的原子化结果与它所取代的由编译器驱动的原子化器完全相同；`tasty.md` 描述了 `tasty/2`。
++
++ ## plat-6：浏览器成为一等应用目标
++
++ 时间范围：中期
++
++ 为 JavaScript 编译是必要的，但并不充分：用 Soundness 构建的网站应当端到端地用 Soundness 编写，前端使用 Scala.js，每个 Web API——DOM、fetch、存储、媒体——都通过 xenophile 从 WebIDL 生成的类型化门面访问，构建在 querencia 的类型化 DOM 之上。
++ 没有手写的 JavaScript，没有无类型的 `js.Dynamic` 接缝。
++ 证明方式是自用：soundness.dev 自身的前端由树内网站提供服务，并以这种方式构建。
++
++ 完成条件：soundness.dev 前端以 Soundness 编译的 Scala.js 形式发布，所有 Web API 访问都通过生成的类型化门面进行，并在常规构建中构建。

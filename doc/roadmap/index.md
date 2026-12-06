@@ -1,199 +1,285 @@
 # The Roadmap
 
-Soundness is being built towards a single destination: the point at which a serious team can
-adopt it for real applications. Not a version number, and not a ceremony — a set of measurable
-conditions, listed at the bottom of this page as [the gate](#the-gate). This roadmap describes
-the route: nine parallel tracks, each with its own end-state, phased across three horizons.
+Soundness is a platform and an ecosystem for building software that is correct. Its libraries, its
+compiler and its tools are designed together, so that whole kinds of bug cannot be written: a
+failure that no signature admitted, a value that was null, an index out of range, a resource used
+after it was closed, state mutated from two places at once, a dependency that changed under a
+build.
+
+The destination is the point at which a serious team can adopt the platform for real
+applications. That point is not a version number. It is a set of conditions, each of which can be
+checked, and they are listed below as [the gate](#the-gate). This roadmap describes the route to
+it: nine themes, each with its own end state, and the work that remains in each.
 
 ## The vision
 
-Everything on this roadmap serves one philosophy, elaborated in the
-[philosophy](../philosophy/composability.md) pages:
+Every theme serves one philosophy, set out in the [philosophy](../philosophy/composability.md)
+pages:
 
-- **Safety.** It is difficult or impossible to write Soundness code that fails surprisingly at
-  runtime. Every API is total, or [declares the errors it raises](../philosophy/error-handling.md).
-  Mutability is permitted only where separation checking proves it safe; capture checking
-  enforces what signatures promise. Partiality anywhere — including in the Java and Scala
-  standard libraries beneath us — undermines everything, so partial APIs are replaced, not
-  tolerated.
-- **Coherence.** APIs are predictable, clear and generalized. Similar things share one API;
-  variation is a parameter, not a name. If two things share a name, they are the same thing; if
-  they have different names, they are not.
-- **Batteries included.** One platform for CLI applications, web applications (server and
-  front-end), testing, scientific work and development tooling — built on
-  open standards, not proprietary inventions, and modular enough that unused
-  batteries cost nothing.
-- **Parity of targets.** JVM, Android, JavaScript and WASM/WASI are all viable targets, no
-  harder to build for than the JVM.
-- **A native-feeling world.** Developing, debugging and running Soundness code never feels like
-  operating an advanced system inside an environment that wasn't designed for it. Java encodings
-  of values are never visible.
-- **Learnable, documented, specified.** Every API is documented; every error message is
-  informative and has a documented page; every novel idea has a specification. Documentation is
-  written so that both people and AI agents can act on it reliably.
-- **Migration-first stability.** APIs change whenever a better or safer design exists. Stability
-  comes not from freezing APIs but from making migration cheap: every breaking change ships with
-  instructions precise enough for an agent to execute.
-- **A trusted toolchain.** Building, testing, debugging, exploring and distributing Soundness
-  code happens through its own tools — `fury`, `fume`, `flame`, `fluence`, the `exegesis` LSP
-  server, the `vivisection` debugger and the `synesthesia` MCP server — with releases that are
-  attested, predictable and verifiable, and libraries distributed as LIRA files that are
-  guaranteed to compose safely. TEL is the configuration language wherever configuration is
-  needed. The tools that are not modules of this repository — fury, fume, flame, fluence — are
-  developed in their own repositories; this roadmap tracks only what Soundness must provide for
-  them. Soundness is built with the Proscala compiler, which is modifiable whenever safety
-  demands it, under one constraint: published artifacts stay readable from the mainline Scala
-  compiler.
+- **Safety.** Code written with Soundness does not fail surprisingly at runtime. Every operation
+  is total, or [declares the errors it raises](../philosophy/error-handling.md). Mutation is
+  allowed only where the compiler proves it safe, and a signature's promises about effects are
+  enforced.
+- **Coherence.** Similar things share one API, and variation is a parameter and not a new name.
+  Two things with the same name are the same thing.
+- **Batteries included.** One platform serves command-line applications, web servers, browser
+  front-ends, testing, scientific work and development tools. It implements open standards, and
+  it is modular enough that an unused part costs nothing.
+- **Parity of targets.** The JVM, JavaScript, native binaries, WebAssembly and Android are all
+  real targets, and none is harder to build for than the JVM.
+- **A native-feeling world.** Developing, debugging and running Soundness code never exposes the
+  machinery beneath it. A stack trace, a printed value and a type name all appear in the
+  platform's own terms.
+- **Learnable, documented, specified.** Every API is documented, every error has a code and a
+  page that explains it, and every novel idea has a specification. The documentation is written
+  to be acted on by people and by AI agents alike, in every language it is published in.
+- **Migration-first stability.** An API changes whenever a better or safer design exists.
+  Stability comes from cheap migration: every breaking change is released with instructions
+  precise enough for an agent to apply to a codebase.
+- **A trusted toolchain.** Software is built, tested, explored, documented and distributed with
+  tools that share the platform's philosophy, and every release can be verified by anyone: what
+  was built, what was tested, and who signed it.
 
-## How to read this roadmap
+## The ecosystem
 
-Each track lives in its own file and follows the same shape: a short preamble saying why its
-end-state matters, then a sequence of numbered items. Every item uses one format:
-
-```
-## core-3: no direct `scala.collection` imports
-
-Horizon: near → mid
-Needs: core-1
-Baseline: 219 files (measured 2026-08-01)
-
-One or two sentences of prose.
-
-Done when:
-
-    git grep -l 'import scala.collection' -- lib | grep -v '^lib/proscenium/' | wc -l    # 0
-```
-
-The rules that keep this document trustworthy:
-
-- **Item identifiers are permanent.** They are track-prefixed and sequential, and are never
-  reused — the same discipline as bolt codes. A completed item keeps its heading, gaining
-  a `Done:` line naming the closing commit or pull request. The only exception is an item whose
-  criterion *is* the deletion of an artifact.
-- **Every criterion is a command or an observable fact.** A `Done when:` block contains a
-  runnable command with its expected output as a trailing comment, or states a fact about a
-  file's existence, emptiness, or a CI check's status. Nothing else is admissible. "Mostly
-  complete" and "substantially done" are not criteria; if it cannot be counted, grepped or
-  observed, it does not belong here.
-- **Baselines are dated.** Numbers drift as work proceeds; an agent re-measuring a baseline
-  should expect drift and report it, not silently trust a stale figure.
-- **Horizons are not dates.** *Near* is the current working set; *mid* is what the near horizon
-  unblocks; *long* approaches the track's end-state. Progress is measured by criteria, never by
-  the calendar.
-- **Status lives in
-  [`status.tel`](https://github.com/propensive/soundness/blob/main/doc/roadmap/status.tel).**
-  The prose files say what and why;
-  `status.tel` — one record per item, machine-readable, written in TEL — says where each item
-  stands. Prose never claims completion; it links.
-
-## The tracks
-
-Each track has a file, an item prefix and an end state:
+The platform is more than one repository. The libraries are Soundness itself. The compiler, the
+tools and the formats are projects of their own, each built with Soundness and released on its
+own schedule. The roadmap covers all of them.
 
 ```tabular
-column  Track
-column  Prefix
-column  End state
-row  [The standard-library drain](core.md)  `core`  no module reaches the Java or Scala standard libraries except through proscenium's opaque boundary; nothing Java-shaped is visible at development or debug time
-row  [Capabilities and effects](safety.md)  `safety`  the `caps.unsafe` escape hatches reach zero; capture checking, separation checking and declared errors hold without exemption; the compiler fork is sustainable
-row  [Platform parity](platforms.md)  `plat`  JavaScript, Native, WASI and Android are no harder to build for than the JVM, with only inherent exclusions, verified in CI; the browser is a first-class application target
-row  [API coherence](api.md)  `api`  one name means one thing; variations are parameters; the exported surface is deliberate
-row  [Documentation and learnability](documentation.md)  `doc`  one documentation system, complete coverage, published API docs, and a path from nothing to a working application that an agent can follow
-row  [The toolchain](tooling.md)  `tool`  flame, fury, fume, fluence, the LSP server, the debugger and the MCP server replace every Maven-era tool, with coverage and benchmarks tracked per commit in git notes
-row  [Distribution and release](distribution.md)  `dist`  attested, changelogged releases; the migration-instruction convention; LIRA as the sole channel, retiring Maven Central
-row  [Standards breadth](breadth.md)  `brd`  the remaining standards a production team expects: JOSE, TOML, WebAuthn, QUIC, IMAP
-row  [Module boundaries](modularity.md)  `mod`  every module serves only its stated purpose; each algorithm has one implementation; hard dependencies become typeclass interfaces; the build is shallower and wider
+column  Project
+column  Role
+column  Today
+row  Soundness  the libraries: 148 of them, from collections and text to HTTP, cryptography and PDF  released every week or two; each release is signed and attested
+row  Proscala  the compiler: Scala 3 with about a hundred patches, most of them to capture checking  builds every Soundness release, and is released for each version of Scala from 3.9
+row  TEL  the configuration and data language  specified, with implementations in Scala and Rust; every tool is configured with it
+row  Pyrocosm  the framework the tools share: one interface model for the terminal and the web, common commands, error codes  in use by every tool below
+row  Flare  the linter, and the census of unsafe constructs  checks every Soundness library as it compiles
+row  Fume  the test and benchmark runner  runs every Soundness test, with coverage, a web dashboard and remote runs
+row  Flame  the REPL, in the terminal and the browser  runs every example in the tutorials
+row  Fuel  documentation: tutorials, API pages, presentations  builds this website
+row  Jiku  the store that keeps a document in every language and at every release  holds this documentation in English and twelve translations
+row  Xek  packages an application as a single executable for any platform  ships every tool here
+row  Crux  resolves libraries published as signed releases, with no central repository  how Soundness and its dependents are resolved today
+row  Lira  the library archive: one file with every compiled form of a release, and the rules for what is compatible with what  the format is implemented and its files can be signed and verified; publishing is not yet live
+row  Fury  the build tool  validates a build and coordinates machines; it cannot yet build
+row  Fever  the compiler service for Fury and for editors  runs scripts; it cannot yet compile a project
 ```
 
-The browser target is reached through web APIs behind typed facades. The tools built
-elsewhere appear in the toolchain track only as what Soundness owes them.
+## The themes
 
-## Dependencies
+Each theme has a page, a prefix for its items, and an end state.
 
-An edge `a ← b` means *a cannot be completed before b* (it may be started). An item's `Needs:`
-line records its hard dependencies, including those within its own track; the list below
-duplicates only the cross-track edges, because those are the ones requiring coordination. If
-this list ever grows much beyond a dozen edges, the tracks are wrongly factored, and
-refactoring them is the fix.
+```tabular
+column  Theme
+column  Prefix
+column  End state
+row  [Total foundations](core.md)  `core`  the Java and Scala standard libraries are out of sight: no library reaches them except through one sealed boundary, and nothing of them appears in a signature, a trace or a printed value
+row  [Capabilities, effects and the compiler](safety.md)  `safety`  capture checking, separation checking and declared errors hold with no exemption, and the compiler that makes this possible stays compatible with mainline Scala
+row  [Platform parity](platforms.md)  `plat`  JavaScript, native, WebAssembly and Android are no harder to build for than the JVM; a library is missing from a platform only where the platform cannot support it
+row  [API coherence](api.md)  `api`  one name means one thing, variations are parameters, and every exported name is there on purpose
+row  [Module boundaries](modularity.md)  `mod`  each library has one purpose, each algorithm one implementation, and the build is shallow and wide
+row  [Documentation and learnability](documentation.md)  `doc`  every library, API and error is documented in every supported language, and an agent can go from nothing to a deployed application by reading
+row  [The toolchain](tooling.md)  `tool`  building, testing, exploring, editing and debugging all happen with the ecosystem's own tools, and every commit carries its test, coverage and benchmark record
+row  [Distribution and trust](distribution.md)  `dist`  every release says what changed and how to migrate, is published as signed Lira archives, and can be verified by an outsider
+row  [Standards breadth](breadth.md)  `brd`  the standards a production team expects are all present
+```
+
+## What is tracked
+
+The work that remains is a list of items. Each has a permanent identifier, which is never reused,
+and a horizon. *Near* is the work in hand. *Mid* is what the near work makes possible. *Long*
+approaches the theme's end state. A horizon is an order, not a date.
+
+Each item has a criterion that can be run or observed, a measured starting point, and a status.
+These are recorded in
+[`status.tel`](https://github.com/propensive/soundness/blob/main/doc/roadmap/status.tel), together
+with the items already finished. The tables below list only what is open.
+
+Total foundations:
 
 ```tabular
 column  Item
-column  Needs
-column  Because
-row  `api-6`  `dist-2`  surface changes flow through the migration convention once it exists
-row  `doc-8`  `tool-2`, `tool-4`  the walkthrough uses fume and fury
-row  `tool-7`  `doc-5`  fluence consumes the API-extraction pipeline
-row  `dist-4`  `doc-5`  API-derived versioning needs the same extraction
-row  `dist-5`  `tool-4`  fury must build before it can publish
+column  Goal
+column  Horizon
+row  `core-1`  sorted and ordered collections of the platform's own  near
+row  `core-3`  no library imports the Scala collections directly  near to mid
+row  `core-4`  an index into a collection cannot be out of range  mid
+row  `core-5`  nothing shaped by Java appears in a trace, a value or a type name  mid to long
+row  `core-6`  an audit proves that no exported operation is partial  long
 ```
 
-**External gates** — conditions that gate items but are not under this project's control. They
-are listed here and never appear as items, because no `Done when:` command of ours can close
-them.
+Capabilities, effects and the compiler:
 
 ```tabular
-column  Condition
-column  Gates
-row  WASI's standard interfaces mature far enough to express full HTTP and UDP  `plat-4`
-row  fury, developed in its own repository, becomes able to build this repository  `tool-4`, and through it `dist-5` and `doc-8`
-row  LIRA's implementation, now in the `lira` repository (`dist-10`), round-trips and publishes a Soundness release  `dist-3`, `dist-6`, `dist-7`
+column  Item
+column  Goal
+column  Horizon
+row  `safety-1`  no mutable field is hidden from capture checking  near
+row  `safety-3`  every known compiler limitation has a reproduction that runs on the current compiler  near
+row  `safety-7`  one census of unsafe constructs, recorded at each release  near
+row  `safety-12`  a published standard for writing capability-checked code  near
+row  `safety-10`  a by-name parameter can be named in a capture set  mid
+row  `safety-4`  no escape from the checker remains in any library  mid to long
+row  `safety-5`  libraries compiled with Proscala are tested from a mainline Scala project  long
+row  `safety-6`  every component is separation-checked  long
 ```
 
-The progress of fury and of LIRA is not tracked here; only what Soundness owes them is,
-including the Soundness side of fury's bootstrap.
+Platform parity:
 
-The compiler is deliberately *not* on this list: Soundness is built with Proscala, and the
-freedom to modify it — for capture-checking fixes, for the Wasm backend, for whatever safety
-demands — is assumed throughout this roadmap, bounded only by the requirement that published
-artifacts remain readable from mainline Scala (`safety-5`).
+```tabular
+column  Item
+column  Goal
+column  Horizon
+row  `plat-2`  an Android application is built and signed in every release build  near to mid
+row  `plat-8`  PDF reading and writing on JavaScript and native  near to mid
+row  `plat-9`  keystores, and the signing of Android packages, without the JDK  near to mid
+row  `plat-3`  JavaScript and native include every library they are able to  mid
+row  `plat-6`  the browser as an application target, with typed access to every web API  mid
+row  `plat-7`  compiled Scala interfaces are read without the compiler, on every platform  mid
+row  `plat-4`  WebAssembly beyond its first seven backends  mid to long
+row  `plat-5`  every exclusion from a platform is inherent, and this is checked  long
+```
+
+API coherence:
+
+```tabular
+column  Item
+column  Goal
+column  Horizon
+row  `api-1`  a multi-word name is nested in the type that prefixes it  near
+row  `api-2`  no name has two meanings, and no meaning has two names  near
+row  `api-3`  abbreviations are spelled out  mid
+row  `api-4`  the naming standards are checked by the build  mid
+row  `api-7`  a general word is not claimed by one library  mid
+row  `api-5`  the inventory of names to reconsider is empty  long
+row  `api-6`  ten consecutive releases in which every change to an API came with migration instructions  long
+```
+
+Module boundaries:
+
+```tabular
+column  Item
+column  Goal
+column  Horizon
+row  `mod-10`  the foundational libraries depend on less  near
+row  `mod-3`  libraries that serve two purposes are split  near to mid
+row  `mod-5`  one implementation each of checksums, Huffman coding and variable-length integers  mid
+row  `mod-6`  the staged codec generators share one kernel  mid to long
+row  `mod-7`  larger unifications, each considered on its merits  long
+```
+
+Documentation and learnability:
+
+```tabular
+column  Item
+column  Goal
+column  Horizon
+row  `doc-1`  every error has a code and a page  near
+row  `doc-9`  every supported language is complete at each release  near
+row  `doc-5`  API documentation is published for every library  mid
+row  `doc-6`  the website has one source for every page  mid
+row  `doc-7`  every novel idea is one link from the APIs that use it  long
+row  `doc-8`  an agent follows the documentation from nothing to a deployed application  long
+```
+
+The toolchain:
+
+```tabular
+column  Item
+column  Goal
+column  Horizon
+row  `tool-1`  every tool is built against each Soundness release before it is announced  near
+row  `tool-3`  the language server passes a scripted editing session  near to mid
+row  `tool-14`  Fume reruns tests as sources change  near to mid
+row  `tool-4`  Fury builds Soundness  mid
+row  `tool-13`  Fever compiles projects and serves editors  mid
+row  `tool-15`  Fuel compiles and runs every example in the documentation  mid
+row  `tool-5`  agents reach the documentation, the error pages and this roadmap over MCP  mid
+row  `tool-6`  generated test data with shrinking, or the argument against it  mid
+row  `tool-11`  test coverage is recorded for every commit  mid
+row  `tool-12`  benchmarks are recorded for every commit  mid
+row  `tool-7`  the APIs can be searched by name, type and signature  long
+row  `tool-8`  the record of a test run kept with the repository matches what was shown live  long
+row  `tool-9`  no tool accepts configuration in any format but TEL  long
+```
+
+Distribution and trust:
+
+```tabular
+column  Item
+column  Goal
+column  Horizon
+row  `dist-1`  a release cannot be made without an account of its changes  near
+row  `dist-2`  a change to a library cannot be merged without migration instructions  near
+row  `dist-3`  a whole Soundness release survives a round trip through Lira archives, byte for byte  near to mid
+row  `dist-7`  every release is published as attested Lira archives  mid
+row  `dist-4`  version numbers are computed from the API  mid
+row  `dist-5`  Fury publishes Lira archives  mid
+row  `dist-6`  one command verifies an archive's signature, its namespace and its entry in a public log  mid to long
+row  `dist-8`  nothing is resolved from Maven Central  long
+row  `dist-9`  an outsider verifies a release from public information alone  long
+```
+
+Standards breadth:
+
+```tabular
+column  Item
+column  Goal
+column  Horizon
+row  `brd-2`  TOML  near
+row  `brd-4`  QUIC and HTTP/3  long
+row  `brd-5`  IMAP  long
+```
+
+Some items wait on others in a different theme:
+
+```tabular
+column  Item
+column  Waits for
+column  Because
+row  `api-6`  `dist-2`  changes to the API are counted once the migration check exists
+row  `doc-8`  `tool-4`  the walkthrough builds with Fury
+row  `tool-7`  `doc-5`  search reads the published API documentation
+row  `dist-4`  `doc-5`  a version is computed from the same description of the API
+row  `dist-5`  `tool-4`  Fury must build before it can publish
+row  `tool-4`  `tool-13`  Fury compiles Scala through Fever
+```
+
+One condition is outside the ecosystem's control. WebAssembly's standard interfaces must mature
+before full HTTP and UDP can be expressed with them, and `plat-4` waits on that.
 
 ## The gate
 
-Production-readiness is the conjunction of the following criteria. The gate defines nothing
-new: each entry cites a track item, and the item's `Done when:` command is the authority.
+The platform is ready for production when all of these are true. Each cites the items that
+establish it.
 
 ```tabular
-column  Criterion
+column  Condition
 column  Items
-row  `proscenium.compat` is empty  `core-2`
-row  No file outside proscenium imports `scala.collection`  `core-3`
-row  No `caps.unsafe` escape hatch remains in `lib/`  `safety-4`
-row  The platform manifest is enforced in CI, its exclusions carry reasons, and an Android APK is built and signed in CI  `plat-1`, `plat-2`, `plat-3`
-row  `etc/api-reduction-candidates.md` no longer exists  `api-5`
-row  Every error type has a bolt code and a documentation page, checked in CI  `doc-1`
-row  Every published module is covered by a `doc/soundness/modules/` topic  `doc-4`
-row  API documentation is generated and published for every component  `doc-5`
-row  `fury build` builds Soundness itself, attestation-equal to the Mill build  `tool-4`
-row  fume runs the full test suite, and no suite is disabled  `tool-2`
-row  A scripted LSP editor session passes in CI  `tool-3`
-row  Every breaking change in the last ten consecutive releases shipped with agent-executable migration instructions  `dist-2`
-row  Every release is published as attested LIRA files  `dist-7`
-row  JOSE, TOML and WebAuthn are shipped  `brd-1`, `brd-2`, `brd-3`
-row  An agent, following only the documentation in `doc/`, takes a new project from nothing to a tested, deployed JVM-and-JavaScript web application using only ecosystem tools, and this walkthrough is executed and recorded in CI  `doc-8`
+row  No library imports the Scala collections directly  `core-3`
+row  No escape from capture or separation checking remains in any library  `safety-4`
+row  The table of platforms is enforced by the build, every exclusion in it has a reason, and an Android application is built and signed with each release  `plat-2`, `plat-3`
+row  The inventory of names to reconsider is empty  `api-5`
+row  Every error has a code and a page  `doc-1`
+row  API documentation is published for every library  `doc-5`
+row  Fury builds Soundness, and the result is identical to today's build  `tool-4`
+row  The language server passes a scripted editing session  `tool-3`
+row  Every breaking change in ten consecutive releases came with migration instructions an agent can apply  `dist-2`
+row  Every release is published as attested Lira archives  `dist-7`
+row  TOML is supported  `brd-2`
+row  An agent, reading only the documentation, takes a new project from nothing to a tested and deployed web application for the JVM and the browser, using only the ecosystem's tools  `doc-8`
 ```
 
-The last criterion is the integrative one, and the point of the exercise.
+The last condition tests all the others together.
+
+Several conditions that were once in the gate are already met: the compatibility layer over the
+standard collections is empty, every library has a tutorial, Fume runs every test, and signed
+tokens and passwordless authentication are supported.
 
 ### Beyond the gate
 
-The gate is not the horizon. Past it lie: Maven Central publishing retired, leaving LIRA as
-the sole channel (`dist-8`); QUIC/HTTP-3 and IMAP (`brd-4`, `brd-5`); WASI at full parity once
-its external gate lifts (`plat-4`, `plat-5`); and the fork's mainline-readability guarantee
-enforced in CI (`safety-5`).
-
-## For AI agents
-
-This document is written to be acted on by agents as much as read by people:
-
-- Item identifiers are stable anchors; cite them (`core-3`, `dist-2`) rather than describing
-  work in prose.
-- Verify any claim of progress by running the item's `Done when:` command; never trust prose or
-  memory over the command's output. Re-measure baselines before relying on them and report
-  drift.
-- Read
-  [`status.tel`](https://github.com/propensive/soundness/blob/main/doc/roadmap/status.tel)
-  for current status; update it in the same commit as the work
-  it describes.
-- When a roadmap item changes a public API, follow the migration-instruction convention defined
-  by `dist-2` in `doc/standards/migration.md` — that convention is what makes "APIs change
-  freely" and "code keeps working" compatible.
+The gate is not the end of the roadmap. Past it are a build that resolves nothing from Maven
+Central (`dist-8`), QUIC and IMAP (`brd-4`, `brd-5`), WebAssembly at full parity (`plat-4`,
+`plat-5`), and a continuous test that libraries compiled with Proscala can be used from mainline
+Scala (`safety-5`).

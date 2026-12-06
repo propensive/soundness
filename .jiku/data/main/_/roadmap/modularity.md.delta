@@ -1,55 +1,49 @@
 jiku 2 release
 
-@ 0 2 0 010c18c758a076241a665325533823bc
-+ The constraint throughout is that **semantics and behavior do not change**. Code may be
-+ rewritten, moved, split and joined, but every leg must leave observable behavior identical,
+@ 0 9 0 12ff44dbb5898e6b07601783c5b7f228
++ Each of the 148 libraries is meant to have one purpose that can be named. A user who needs JSON
++ should get JSON, and not a test framework or a PDF reader by way of some forgotten dependency.
++ Sharp boundaries keep applications small, keep builds fast, and keep each library small enough
++ to hold in mind.
 
-@ 0 1 0 08ce5eb186d2e62210f47564fcaa320d
-+   of behavior preservation.
+@ 0 5 0 0d533d15e455afc3014c61e4691fc553
++ Libraries grow, and code collects where it was first needed. The dependency graph shows it: a
++ long chain of libraries that must compile one after another, and the same algorithm written in
++ several places because the one existing copy lived somewhere awkward to depend on.
 
-@ 0 1 0 0766bfb42fdff5bf06ef378fc8841be8
-+   given (honeycomb.Attributive.scala:67) is behaviorally identical to the generic given at
+@ 0 3 0 064a0d693208d94d0be9e9c787015ee8
++ The work in this theme changes no behavior. Code is moved, split and joined, and the libraries
++ do exactly what they did before.
 
-@ 0 1 0 0a073fd4d730287e1f1ea167cde622c8
-+   and dendrology deps. probably.core depends on both, so its behavior is unchanged, but
+@ 0 16 0 08248b4511974e5f116993482db0f88f
++ ## Where it stands
 
-@ 0 1 0 01f8d7fbec5fa24713049e0a5e08e464
-+   The earlier attempt failed because it tried to preserve the capture behavior `Bcd`'s
+@ 0 1 0 03a72508a020fb7e0ebf064262aeb8c9
++ Two audits of the whole build have been made, and most of what they found has been acted on.
++ Dependencies that nothing used are gone. Where a library depended on another for the sake of one
++ contextual instance, that instance now lives in a small integration module. Codecs and formats
++ that were bundled together are separate, so using one no longer compiles the rest. The longest
++ chain in the build is shorter, and checksums have a single home.
 
-@ 0 1 0 1a216f90071606cc0aec5da157ad1df0
-+   jacinta.schema keeping URL-flavored lookup through it. The RFC 6901 pointer core (also
+@ 0 4 0 1bfb60768d528ea6179981ae184a3c74
++ ## What comes next
 
-@ 0 1 0 07ee23c009fc6832116e84d7073878f4
-+   `stratiform.editing` is **partly analyzed and not attempted**. A useful finding: `Tel.scala`'s
+@ 0 1 0 1d2f4254db8247871568d578de803452
++ The foundational libraries shed their last unneeded dependencies (`mod-10`). Fewer libraries
++ then sit beneath the text library, which nearly everything uses. Libraries that still serve two
++ purposes are split (`mod-3`).
 
-@ 0 1 0 0b0d8bbd5df6fc9418450b212b85912c
-+ row  jacinta.optics  landed, then reverted on 2026-12-02: the lens givens are in `Json`'s companion again (#2604)
+@ 0 11 0 1a7a70bb3970dc5606c5945b1d4764c3
++ Each algorithm gets one implementation (`mod-5`). Huffman coding is written nine times, and the
++ variable-length integer about as often. Each copy is a place where a fix made to one of the
++ others is missing.
 
-@ 0 1 0 08ae972256614b1b0a4b4074d4c531ad
-+   and mill's build file resolves the inner name first. `Canvas`'s `openable` given traveled
+@ 0 1 0 065dd3ac45d21d2c0cf88cfb8f6bb2ec
++ Six libraries generate fast codecs at compiletime, and each has its own copy of the machinery
++ that does it. They move to a shared kernel (`mod-6`), with the benchmarks as the proof that
++ nothing is lost.
 
-@ 0 1 0 1e5fec14f04bef790c7a0af49ca275fd
-+   changes one or the other's behavior on malformed input; a shared decoder either allocates in
-
-@ 0 1 0 0e954aa0bd7273581c255c23b39464e0
-+   refactor, parameterizing the bound — worth doing, but it is a hot loop, so it wants
-
-@ 0 2 0 14721c8fbc671f020fda528ae3c89175
-+   the parts that matter. Sharing it means parameterizing over the escape table, in two hot
-+   serializers, for twelve lines. (Whether ypsiloid's omission is deliberate is worth asking.)
-
-@ 2 0 0 17050276daebad4c1e3fc9eeadd9ab17
-+ Decided on 2026-12-02 (#2612): `Uuid()` takes a `capricious.Random`, and draws its 122 bits
-+ from it. The libraries' own calls name `Random.secure`, a shared generator over
-+ `randomization.secureUnseededRandomization`, whose entropy on JS, Native and WASI is that
-+ `Randomization`'s to supply, as `capricious.wasi` does.
-+
-
-@ 0 1 0 189f0d301ed1e2600c25a4ad92deed67
-+ once, parameterized by the format trait's `Class` (`TypeRepr.typeConstructorOf` instead of a
-
-@ 0 1 0 0c3c3e5ea4d0cb0804c794aa0b649ae6
-+ tree compiling and behavior unchanged — but they are batched into one reviewable change
-
-@ 0 1 0 101ab93a074f636308fb1b2fbeb646cf
-+   `defaultPalette` (digression.StackTrace.scala:135–163), ~30 lines of pure color. They
+@ 0 1020 0 05e13fa925644f260d493842795b01cb
++ Larger unifications have been proposed, such as a single engine for every format and a shared
++ tree for documents. None is scheduled. Each is considered on its merits before any work begins
++ (`mod-7`).
