@@ -619,7 +619,7 @@ object Apoplexy:
         if many then Type.Applied(Type[List], refined) else refined
 
     val name: Text = failure.status match
-      case status: Http.Status => status.toString.tt
+      case status: Http.Status => status.identifier
 
       case _ =>
         if failure.key == t"default" then t"OtherError"

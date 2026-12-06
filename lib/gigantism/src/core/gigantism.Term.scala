@@ -405,7 +405,7 @@ object Term extends scala.caps.Pure, TermShapes:
 
     extension (term: Select)
       def qualifier: Term = wrapTerm(term.tree.asInstanceOf[tpd.Select].qualifier)
-      def name: Text = term.tree.asInstanceOf[tpd.Select].name.toString.tt
+      def name: Text = scala.Universal.toString(term.tree.asInstanceOf[tpd.Select].name).tt
 
   // The shape of a term which is a bare identifier.
   opaque type Ident <: Term = Term
@@ -415,7 +415,7 @@ object Term extends scala.caps.Pure, TermShapes:
 
     def unapply(term: Ident): Some[Text] = Some(term.name)
 
-    extension (term: Ident) def name: Text = term.tree.asInstanceOf[tpd.Ident].name.toString.tt
+    extension (term: Ident) def name: Text = scala.Universal.toString(term.tree.asInstanceOf[tpd.Ident].name).tt
 
   // The shape of a term which is a literal constant.
   opaque type Literal <: Term = Term

@@ -199,7 +199,7 @@ object Xenophile:
     scala.collection.mutable.HashMap()
 
   def definitions(origin: Type, path: Text)(using Quotes): Map[Text, Map[Text, Prototype]] =
-    parsed.synchronized:
+    Universal.synchronized(parsed):
       parsed.at(path).or:
         val stream = Optional(runtimeClass(this).getResourceAsStream(path.s)).or:
           halt(m"could not read foreign definitions at $path on the classpath")

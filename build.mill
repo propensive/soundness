@@ -99,6 +99,7 @@ object settings:
     "-Zgiven-prefixes",
     "-Zinline-source-maps",
     "-Zopaque-mutability",
+    "-Zbare-any",
     "-Zpure-iarrays",
     "-Zfrozen-pure",
     "-Zgatherable-varargs",

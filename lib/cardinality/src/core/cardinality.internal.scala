@@ -74,7 +74,7 @@ object internal:
                 ( 16, 4,
                   m"""
                     the value $string is less than the lower bound for this value,
-                    ${lowerBound.toString}
+                    ${Text(lowerBound)}
                   """ )
 
               if value > upperBound
@@ -82,7 +82,7 @@ object internal:
                 ( 16, 3,
                   m"""
                     the value $string is greater than the upper bound for this value,
-                    ${upperBound.toString}
+                    ${Text(upperBound)}
                   """ )
 
               '{${Term(value)}.asInstanceOf[left ~ right]}

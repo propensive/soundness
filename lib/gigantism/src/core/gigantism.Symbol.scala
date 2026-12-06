@@ -78,7 +78,7 @@ object Symbol extends scala.caps.Pure:
   :   Optional[Symbol] =
 
     val named = scope.info.decls.toList.filter: member =>
-      member.isTerm && !member.isConstructor && member.name.toString == name.s
+      member.isTerm && !member.isConstructor && scala.Universal.toString(member.name) == name.s
 
     named.find(_.is(Flags.Method)).orElse(named.headOption) match
       case Some(member) => optional(member)
@@ -495,11 +495,11 @@ object Symbol extends scala.caps.Pure:
   extension (symbol: Symbol)
     def name(using Quotes): Text =
       given Contexts.Context = context
-      symbol.raw.name.toString.tt
+      scala.Universal.toString(symbol.raw.name).tt
 
     def fullName(using Quotes): Text =
       given Contexts.Context = context
-      symbol.raw.fullName.toString.tt
+      scala.Universal.toString(symbol.raw.fullName).tt
 
     def show(using Quotes): Text =
       given Contexts.Context = context

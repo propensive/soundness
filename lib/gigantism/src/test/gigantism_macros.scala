@@ -72,7 +72,7 @@ object Macros:
       case Term.Apply(_, _*)    => t"apply"
       case Term.Select(_, name) => t"select $name"
       case Term.Ident(name)     => t"ident $name"
-      case Term.Literal(value)  => t"literal ${value.toString.tt}"
+      case Term.Literal(value)  => t"literal ${Universal.toString(value).tt}"
       case _                    => t"other"
 
     lift(description)
@@ -116,7 +116,7 @@ object Macros:
   // Describes the definition a term refers to, by its kind.
   // A term known by a bound on its type is passed, collected and returned with no conversion.
   private def describe(term: Term of (? <: Matchable)): Macro[String] =
-    '{$term.toString}
+    '{Universal.toString($term)}
   def described(term: Term of Int): Macro[String] = describe(term)
 
   def gathered(first: Term of Int, second: Term of String): Macro[List[Any]] =
@@ -147,7 +147,7 @@ object Macros:
       case Pattern.Typed(inner, tpe)          => t"typed (${describe(inner)})"
       case Pattern.Alternatives(patterns*)    => t"alternatives ${patterns.length}"
       case Pattern.Extractor(_, patterns*)    => t"extractor ${patterns.length}"
-      case Pattern.Value(Term.Literal(value)) => t"literal ${value.toString.tt}"
+      case Pattern.Value(Term.Literal(value)) => t"literal ${Universal.toString(value).tt}"
       case Pattern.Value(term)                => t"value ${term.show}"
       case _                                  => t"other"
 
@@ -599,7 +599,7 @@ object Declared:
   def titled[topic: Lucid]: Macro[Text] = Term(Type[topic].short)
 
   // The body gives a narrower term than the macro declares.
-  def narrower(value: Term of Int): Macro[Matchable] = '{$value.toString}
+  def narrower(value: Term of Int): Macro[Matchable] = '{Universal.toString($value)}
 
   // A macro of a narrower result stands where one of a wider result is wanted.
   def wider(value: Term of Int): Macro[Any] = twice(value)

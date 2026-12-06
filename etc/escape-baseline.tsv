@@ -193,7 +193,7 @@ lib/espionage/src/core/espionage.Acp.scala	6	0	7	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/espionage/src/demo/espionage_demo.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
 lib/espionage/src/test/espionage_test.scala	0	4	0	0	0	0	0	0	2	0	0	0	0	0	1	0	0
 lib/ethereal/src/core/ethereal.Launcher.scala	0	0	0	0	2	4	0	0	0	0	0	0	0	0	0	0	0
-lib/ethereal/src/core/ethereal.Session.scala	4	0	8	0	3	3	0	0	0	0	0	0	0	0	1	0	0
+lib/ethereal/src/core/ethereal.Session.scala	4	0	7	0	3	3	0	0	0	0	0	0	0	0	1	0	0
 lib/ethereal/src/core/ethereal_core.scala	3	8	0	0	0	1	0	0	1	0	1	0	0	0	1	0	1
 lib/ethereal/src/test/ethereal_test.scala	0	0	0	0	0	0	0	0	0	0	3	0	2	0	0	0	0
 lib/eucalyptus/src/core/eucalyptus.Logger.scala	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
@@ -264,11 +264,10 @@ lib/gesticulate/src/core/gesticulate.internal.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	
 lib/gesticulate/src/test/gesticulate_test.scala	0	0	0	0	4	5	0	0	0	0	0	0	0	0	0	0	0
 lib/gigantism/src/core/gigantism.Every.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0
 lib/gossamer/src/core/gossamer.AsciiBuilder.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	1	0	0
-lib/gossamer/src/core/gossamer.Builder.scala	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/gossamer/src/core/gossamer.Cuttable.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0
 lib/gossamer/src/core/gossamer.Writing.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0
 lib/gossamer/src/core/gossamer.internal.scala	0	0	0	0	0	0	0	0	0	0	4	0	1	0	2	0	0
-lib/gossamer/src/core/gossamer_core.scala	0	0	0	0	2	6	0	0	0	0	1	0	0	0	1	0	0
+lib/gossamer/src/core/gossamer_core.scala	1	0	0	0	2	6	0	0	0	0	1	0	0	0	1	0	0
 lib/gossamer/src/lexicon/gossamer.Dictionary.scala	0	0	1	0	0	0	0	0	1	2	0	0	0	0	1	0	0
 lib/gossamer/src/lexicon/gossamer.Lexicon.scala	0	0	1	0	0	0	0	0	0	0	1	0	0	0	1	0	0
 lib/gossamer/src/test/gossamer_test.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	3	0	0
@@ -367,7 +366,7 @@ lib/monotonous/src/core/monotonous.Alphabet.scala	0	0	0	0	0	0	0	0	0	0	1	0	1	0	0	
 lib/monotonous/src/core/monotonous.Serializable.scala	0	0	0	0	0	6	0	0	0	1	0	0	0	0	0	0	0
 lib/monotonous/src/test/monotonous_test.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0
 lib/mosquito/src/core/mosquito.Matrix.scala	0	0	0	0	1	4	0	0	0	1	2	0	0	0	0	0	0
-lib/mosquito/src/core/mosquito.internal.scala	0	0	0	0	0	0	0	0	0	1	2	0	0	0	0	0	0
+lib/mosquito/src/core/mosquito.internal.scala	0	0	0	0	0	0	0	0	0	1	1	0	0	0	0	0	0
 lib/mosquito/src/test/mosquito_test.scala	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0
 lib/murmuration/src/bench/murmuration.Benchmarks.scala	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0	0
 lib/murmuration/src/core/murmuration.Convertible.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	2	0	0

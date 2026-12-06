@@ -364,7 +364,7 @@ object inlining:
                   while continue do
                     builder +=
                       ( if focused then
-                          Json.Parsable.focusing(foci, index.toString.tt)(parseElement())
+                          Json.Parsable.focusing(foci, index.tt)(parseElement())
                         else
                           parseElement() )
 

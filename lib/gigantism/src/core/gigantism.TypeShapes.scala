@@ -100,7 +100,7 @@ trait TypeShapes:
         List.from(tpe.rawType.asInstanceOf[Types.MethodType].paramInfos.map(wrapType(_)))
 
       def names: List[Text] =
-        List.from(tpe.rawType.asInstanceOf[Types.MethodType].paramNames.map(_.toString.tt))
+        List.from(tpe.rawType.asInstanceOf[Types.MethodType].paramNames.map(scala.Universal.toString(_).tt))
 
       def result: Type = wrapType(tpe.rawType.asInstanceOf[Types.MethodType].resType)
 
@@ -134,7 +134,7 @@ trait TypeShapes:
       def result: Type = wrapType(tpe.rawType.asInstanceOf[Types.PolyType].resType)
 
       def names: List[Text] =
-        List.from(tpe.rawType.asInstanceOf[Types.PolyType].paramNames.map(_.toString.tt))
+        List.from(tpe.rawType.asInstanceOf[Types.PolyType].paramNames.map(scala.Universal.toString(_).tt))
 
       // The types which stand for the type parameters in the rest of the method's type.
       def parameters: List[Type] =

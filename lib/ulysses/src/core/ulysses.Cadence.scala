@@ -64,8 +64,7 @@ case class Cadence(initial: Int, regular: Int, hashSize: Int):
 
   val hashSizeIndex: Int =
     Cadence.hashSizes.where(_ == hashSize).lay:
-      val sizes: String = Cadence.hashSizes.stdlib.mkString(", ")
-      panic(m"hash size $hashSize is not one of $sizes")
+      panic(m"hash size $hashSize is not one of 8, 10, 12, 16, 20, 24, 28, 32, 48 or 64")
 
     . apply(_.n0)
 

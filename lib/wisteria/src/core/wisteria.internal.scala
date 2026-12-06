@@ -481,7 +481,8 @@ object internal:
 
         cached
 
-      perRun.synchronized(perRun.getOrElseUpdate(typeclassConstructor, compute()))
+      Universal.synchronized(perRun):
+        perRun.getOrElseUpdate(typeclassConstructor, compute())
 
   // Resolves a field/variant instance via the real implicit search, ignoring the typeclass's
   // wrapper givens so it lands on a sibling synthetic given (a recursive/shared type), a codec, or

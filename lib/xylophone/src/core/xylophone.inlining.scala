@@ -1012,9 +1012,10 @@ object inlining:
 
     val tpe = Type[value].dealias
 
-    if tpe =:= Type[Int] then Some('{$value.asInstanceOf[Int].toString})
-    else if tpe =:= Type[Long] then Some('{$value.asInstanceOf[Long].toString})
-    else if tpe =:= Type[Double] then Some('{$value.asInstanceOf[Double].toString})
+    if tpe =:= Type[Int] then Some('{anticipation.Text($value.asInstanceOf[Int]).s})
+    else if tpe =:= Type[Long] then Some('{anticipation.Text($value.asInstanceOf[Long]).s})
+    else if tpe =:= Type[Double] then
+      Some('{anticipation.Text($value.asInstanceOf[Double]).s})
     else if tpe =:= Type[Text] then Some('{$value.asInstanceOf[Text].s})
     else if tpe =:= Type[String] then Some('{$value.asInstanceOf[String]})
     else if tpe =:= Type[Boolean] then

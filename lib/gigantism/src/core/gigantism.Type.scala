@@ -211,7 +211,7 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
 
     extension (tpe: Ref)
       def name(using Quotes): Text =
-        tpe.rawType.asInstanceOf[Types.TypeRef].name(using context).toString.tt
+        scala.Universal.toString(tpe.rawType.asInstanceOf[Types.TypeRef].name(using context)).tt
 
       // The type the name is a member of: the type of the object or the package it is in, or
       // of the `this` of an enclosing class. A local type, or a type parameter, has none.
@@ -390,7 +390,7 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
 
     extension (tpe: Refinement)
       def parent: Type = wrapType(tpe.rawType.asInstanceOf[Types.RefinedType].parent)
-      def name: Text = tpe.rawType.asInstanceOf[Types.RefinedType].refinedName.toString.tt
+      def name: Text = scala.Universal.toString(tpe.rawType.asInstanceOf[Types.RefinedType].refinedName).tt
 
       // What the member is declared as: for a type member, its `Type.Bounds`, which are the
       // same type twice for an alias.
@@ -439,9 +439,9 @@ private[gigantism] def typeTree(tpe: Types.Type)(using Contexts.Context): tpd.Tr
 private def unmarked(tpe: Types.Type)(using Contexts.Context): Types.Type = tpe match
   case Types.AnnotatedType(parent, annotation) =>
     val symbol = annotation.symbol
-    val internal = symbol.owner.fullName.toString.startsWith("scala.caps.internal")
+    val internal = scala.Universal.toString(symbol.owner.fullName).startsWith("scala.caps.internal")
 
-    if symbol.name.toString == "inferred" && internal then unmarked(parent) else tpe
+    if scala.Universal.toString(symbol.name) == "inferred" && internal then unmarked(parent) else tpe
 
   case _ =>
     tpe

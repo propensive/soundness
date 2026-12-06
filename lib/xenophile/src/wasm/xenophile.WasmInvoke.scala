@@ -145,7 +145,7 @@ object WasmInvoke extends Materializer:
 
     def isTuple(scala: Type, arity: Int): Boolean = scala.dealias match
       case Type.Applied(tuple, arguments*) =>
-        val tupleClass = Symbol.Class.named(("scala.Tuple"+arity.toString).tt)
+        val tupleClass = Symbol.Class.named(t"scala.Tuple$arity")
         arguments.length == arity && tupleClass.lay(false)(defined(tuple, _))
 
       case _ =>
@@ -238,7 +238,7 @@ object WasmInvoke extends Materializer:
 
           val derived = derivedBuffer.result()
           val carriers = derived.map(_(0))
-          val arity = elements.size.toString
+          val arity = elements.size
           val tupleCarrier = Type.Applied(required(t"scala.scalajs.wit.Tuple$arity").tpe, carriers*)
 
           val scalaTuple = Symbol.Module.named(t"scala.Tuple$arity").or:
@@ -254,7 +254,7 @@ object WasmInvoke extends Materializer:
 
             while indexed.hasNext do
               val (derivation, index) = indexed.next()
-              decodedBuffer += derivation(1)(carried.select(("_"+(index + 1).toString).tt))
+              decodedBuffer += derivation(1)(carried.select(t"_${index + 1}"))
 
             val decoded = decodedBuffer.result()
 
@@ -501,7 +501,7 @@ object WasmInvoke extends Materializer:
         val applier = companion(symbol).ref.select(t"apply")
 
         val built = elements.zipWithIndex.map: (element, index) =>
-          buildFacade(element, value.select(("_"+(index + 1).toString).tt))
+          buildFacade(element, value.select(t"_${index + 1}"))
 
         Term.Apply(Term.TypeApply(applier, elements*), built*)
 
@@ -517,7 +517,7 @@ object WasmInvoke extends Materializer:
           val field = symbol.value(parameter.name).or:
             halt(m"the record ${symbol.name} has no field ${parameter.name}")
 
-          buildFacade(target.memberType(field), value.select(("_"+(index + 1).toString).tt))
+          buildFacade(target.memberType(field), value.select(t"_${index + 1}"))
 
         Term.Apply(companion(symbol).ref.select(t"apply"), built*)
 
@@ -640,11 +640,11 @@ object WasmInvoke extends Materializer:
 
           while indexed.hasNext do
             val (element, index) = indexed.next()
-            encodedBuffer += encodedArgument(value.select(("_"+(index + 1).toString).tt), element)
+            encodedBuffer += encodedArgument(value.select(t"_${index + 1}"), element)
 
           val encodedElements = encodedBuffer.result()
           val carriers = encodedElements.map(_(0))
-          val tupleClass = required(("scala.scalajs.wit.Tuple"+elements.length.toString).tt)
+          val tupleClass = required(t"scala.scalajs.wit.Tuple${elements.length}")
           val applier = Term.TypeApply(companion(tupleClass).ref.select(t"apply"), carriers*)
           val constructed: Term = Term.Apply(applier, encodedElements.map(_(1))*)
 
@@ -748,7 +748,7 @@ object WasmInvoke extends Materializer:
       className.append(camel(parts(index).nn).tt)
       index += 1
 
-    required(s"scala.scalajs.$namespace.$path.$className".tt)
+    required(s"scala.scalajs.$namespace.$path.${className().s}".tt)
 
   // The WIT carrier a leaf result type crosses the boundary as, paired with a function decoding
   // that carrier (an `Any`, the erased `witImportCall` result) back to the result, using its

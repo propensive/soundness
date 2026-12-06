@@ -128,24 +128,9 @@ object Digraph:
     ( prefix: Text, adjacency: sci.VectorMap[node, sci.Set[node]] )
   :   Text =
 
-    val builder = TextBuilder().append(prefix)
-    val entries = adjacency.iterator
-    var first = true
-
-    while entries.hasNext do
-      val (source, targets) = entries.next()
-      if first then first = false else builder.append(", ".tt)
-      builder.append(source.show).append(" -> Set(".tt)
-      val successors = targets.iterator
-      var initial = true
-
-      while successors.hasNext do
-        if initial then initial = false else builder.append(", ".tt)
-        builder.append(successors.next().show)
-
-      builder.append(')')
-
-    builder.append(')')()
+    adjacency.iterator.map: (source, targets) =>
+      targets.iterator.map(_.show.s).mkString(source.show.s+" -> Set(", ", ", ")")
+    . mkString(prefix.s, ", ", ")").tt
 
   given countable: [node] => Digraph[node] is Countable:
     def size(self: Digraph[node]): Int = self.adjacency.size
