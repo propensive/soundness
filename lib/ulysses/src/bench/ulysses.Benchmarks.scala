@@ -58,7 +58,8 @@ import vacuous.*
 import Blake3.hash
 
 enum Engine:
-  case UlyssesBlake3, UlyssesMurmur3, UlyssesCrc32, Guava, Alexandrnikitin, CommonsCollections
+  case UlyssesBlake3, UlyssesMurmur3, UlyssesCrc32, UlyssesDiscerning, Guava, Alexandrnikitin,
+       CommonsCollections
 
 enum Growth:
   case InPlace, Copying
@@ -98,8 +99,14 @@ object Benchmarks extends Suite("bloom-bench", m"Ulysses Bloom filter benchmarks
   // array it reads.
   def keys(size: Int): List[Text] = List.tabulate(size)(present.readUnchecked(_))
 
-  // Ulysses, filled in place and frozen, under the default (BLAKE3) and a 32-bit checksum hash.
+  // Ulysses, filled in place and frozen, digesting by BLAKE3 and by a 32-bit checksum hash.
   def buildUlyssesBlake3(size: Int): BloomFilter[Text, Blake3] =
+    val filter = BloomFilter[Text](size, errorRate)[Blake3]
+    filter.addAll(keys(size))
+    BloomFilter.freeze(filter)
+
+  // Ulysses hashing by the elements' `Discernible`: no digest, and nothing allocated.
+  def buildUlyssesDiscerning(size: Int): BloomFilter[Text, Discernible] =
     val filter = BloomFilter[Text](size, errorRate)
     filter.addAll(keys(size))
     BloomFilter.freeze(filter)
@@ -150,6 +157,7 @@ object Benchmarks extends Suite("bloom-bench", m"Ulysses Bloom filter benchmarks
   lazy val ulyssesBlake3: BloomFilter[Text, Blake3] = buildUlyssesBlake3(filled)
   lazy val ulyssesMurmur3: BloomFilter[Text, Murmur3] = buildUlyssesMurmur3(filled)
   lazy val ulyssesCrc32: BloomFilter[Text, Crc32] = buildUlyssesCrc32(filled)
+  lazy val ulyssesDiscerning: BloomFilter[Text, Discernible] = buildUlyssesDiscerning(filled)
   lazy val guava: com.google.common.hash.BloomFilter[CharSequence] = buildGuava(filled)
   lazy val alexandrnikitin: bloomfilter.mutable.BloomFilter[String] = buildAlexandrnikitin(filled)
 
@@ -162,6 +170,10 @@ object Benchmarks extends Suite("bloom-bench", m"Ulysses Bloom filter benchmarks
   def ulyssesMurmur3Absent(): Boolean = ulyssesMurmur3.hits(absent.readUnchecked(advance()))
   def ulyssesCrc32Present(): Boolean = ulyssesCrc32.hits(present.readUnchecked(advance()))
   def ulyssesCrc32Absent(): Boolean = ulyssesCrc32.hits(absent.readUnchecked(advance()))
+  def ulyssesDiscerningPresent(): Boolean =
+    ulyssesDiscerning.hits(present.readUnchecked(advance()))
+
+  def ulyssesDiscerningAbsent(): Boolean = ulyssesDiscerning.hits(absent.readUnchecked(advance()))
   def guavaPresent(): Boolean = guava.mightContain(presentStrings.readUnchecked(advance()))
   def guavaAbsent(): Boolean = guava.mightContain(absentStrings.readUnchecked(advance()))
   def alexandrnikitinPresent(): Boolean = alexandrnikitin.mightContain(presentStrings.readUnchecked(advance()))
@@ -192,6 +204,7 @@ object Benchmarks extends Suite("bloom-bench", m"Ulysses Bloom filter benchmarks
       assert(ulyssesBlake3Present(), "Ulysses (BLAKE3) lost a key")
       assert(ulyssesMurmur3Present(), "Ulysses (Murmur3) lost a key")
       assert(ulyssesCrc32Present(), "Ulysses (CRC32) lost a key")
+      assert(ulyssesDiscerningPresent(), "Ulysses (Discernible) lost a key")
       assert(guavaPresent(), "Guava lost a key")
       assert(alexandrnikitinPresent(), "alexandrnikitin lost a key")
       assert(commonsPresent(), "commons-collections lost a key")
@@ -207,6 +220,7 @@ object Benchmarks extends Suite("bloom-bench", m"Ulysses Bloom filter benchmarks
     rate("Ulysses (BLAKE3)", () => ulyssesBlake3Absent())
     rate("Ulysses (Murmur3)", () => ulyssesMurmur3Absent())
     rate("Ulysses (CRC32)", () => ulyssesCrc32Absent())
+    rate("Ulysses (Discernible)", () => ulyssesDiscerningAbsent())
     rate("Guava", () => guavaAbsent())
     rate("alexandrnikitin", () => alexandrnikitinAbsent())
     rate("commons-collections", () => commonsAbsent())
@@ -228,6 +242,9 @@ object Benchmarks extends Suite("bloom-bench", m"Ulysses Bloom filter benchmarks
         case (Engine.UlyssesCrc32, size) =>
           '{ ulysses.Benchmarks.buildUlyssesCrc32($size) }
 
+        case (Engine.UlyssesDiscerning, size) =>
+          '{ ulysses.Benchmarks.buildUlyssesDiscerning($size) }
+
         case (Engine.Guava, size) =>
           '{ ulysses.Benchmarks.buildGuava($size) }
 
@@ -246,6 +263,7 @@ object Benchmarks extends Suite("bloom-bench", m"Ulysses Bloom filter benchmarks
         case Engine.UlyssesBlake3      => '{ ulysses.Benchmarks.ulyssesBlake3Present() }
         case Engine.UlyssesMurmur3     => '{ ulysses.Benchmarks.ulyssesMurmur3Present() }
         case Engine.UlyssesCrc32       => '{ ulysses.Benchmarks.ulyssesCrc32Present() }
+        case Engine.UlyssesDiscerning  => '{ ulysses.Benchmarks.ulyssesDiscerningPresent() }
         case Engine.Guava              => '{ ulysses.Benchmarks.guavaPresent() }
         case Engine.Alexandrnikitin    => '{ ulysses.Benchmarks.alexandrnikitinPresent() }
         case Engine.CommonsCollections => '{ ulysses.Benchmarks.commonsPresent() }
@@ -259,6 +277,7 @@ object Benchmarks extends Suite("bloom-bench", m"Ulysses Bloom filter benchmarks
         case Engine.UlyssesBlake3      => '{ ulysses.Benchmarks.ulyssesBlake3Absent() }
         case Engine.UlyssesMurmur3     => '{ ulysses.Benchmarks.ulyssesMurmur3Absent() }
         case Engine.UlyssesCrc32       => '{ ulysses.Benchmarks.ulyssesCrc32Absent() }
+        case Engine.UlyssesDiscerning  => '{ ulysses.Benchmarks.ulyssesDiscerningAbsent() }
         case Engine.Guava              => '{ ulysses.Benchmarks.guavaAbsent() }
         case Engine.Alexandrnikitin    => '{ ulysses.Benchmarks.alexandrnikitinAbsent() }
         case Engine.CommonsCollections => '{ ulysses.Benchmarks.commonsAbsent() }
@@ -269,7 +288,7 @@ object Benchmarks extends Suite("bloom-bench", m"Ulysses Bloom filter benchmarks
     . over(Growth, Axis(t"size")(1_000, 10_000)):
         case (Growth.InPlace, size) =>
           '{
-              val filter = BloomFilter[Text]($size, ulysses.Benchmarks.errorRate)
+              val filter = BloomFilter[Text]($size, ulysses.Benchmarks.errorRate)[Blake3]
               ulysses.Benchmarks.keys($size).each(filter.add(_))
               BloomFilter.freeze(filter)
           }
@@ -277,7 +296,7 @@ object Benchmarks extends Suite("bloom-bench", m"Ulysses Bloom filter benchmarks
         case (Growth.Copying, size) =>
           '{
               val empty: BloomFilter[Text, Blake3] =
-                BloomFilter.freeze(BloomFilter[Text]($size, ulysses.Benchmarks.errorRate))
+                BloomFilter.freeze(BloomFilter[Text]($size, ulysses.Benchmarks.errorRate)[Blake3])
 
               ulysses.Benchmarks.keys($size).fuse(empty)(state + next)
           }
