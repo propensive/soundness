@@ -1,4 +1,19 @@
 jiku 2 language
 
-@ 0 1 0 0a94f0624b96a6f703390cec352550ef
+! The list is deliberately closed: five standards, chosen because each completes a story the
+! platform already tells. JOSE/JWT is the largest hole — token-based authentication is ubiquitous,
+! and the neighboring pieces (COSE, OAuth 2, X.509) already exist. TOML is table stakes for
+! interoperating with the wider tooling world. WebAuthn completes web authentication.
+! QUIC/HTTP-3 and IMAP round out transport and mail. Only the first three sit inside the
+! production-readiness gate; the rest lie beyond it. A row is complete
+! when its module ships with tests, error pages and a topic guide — the same bar as every other
+! module, because a battery that is undocumented or partial is not included, merely present.
+@ 0 4 0 06647d503d09134b01ee509534e0e3e7
++ The list is deliberately closed: five standards, chosen because each completes a story the
++ platform already tells. JOSE/JWT is the largest hole — token-based authentication is ubiquitous,
 + and the neighbouring pieces (COSE, OAuth 2, X.509) already exist. TOML is table stakes for
++ interoperating with the wider tooling world. WebAuthn completes web authentication.
++ QUIC/HTTP-3 and IMAP round out transport and mail. Only the first three sit inside the
++ production-readiness gate; the rest lie beyond it. A row is complete
++ when its module ships with tests, error pages and a topic guide — the same bar as every other
++ module, because a battery that is undocumented or partial is not included, merely present.

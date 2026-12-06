@@ -1,4 +1,39 @@
 jiku 2 release
 
-@ 0 1 0 1bd46acd86bffac3150e72cf48397fd9
-+ and the neighboring pieces (COSE, OAuth 2, X.509) already exist. TOML is table stakes for
+@ 0 5 0 1a3d1de9e2c3ec5e0bca786bd0deef13
++ Soundness implements standards and does not invent alternatives to them. The shelf is long:
++ HTTP/2, WebSocket, TLS, CBOR, Protocol Buffers, tar, zip, xz, PDF, TrueType, X.509, COSE,
++ iCalendar, OAuth 2, OpenAPI, the Language Server Protocol, the Model Context Protocol and dozens
++ more, each written against its specification.
+
+@ 0 8 0 07a8e9a666ba8b5d197fbe8320a51ecb
++ A platform that includes the batteries is judged by what a team reaches for and does not find.
++ This theme is a short list of standards that complete a story the platform already tells. A
++ standard counts as present when its library has tests, error pages and a tutorial, which is the
++ bar for every library. One that is partial or undocumented is not included.
+
+@ 0 11 0 1040c2c8ca2313c5098059a875a05d0f
++ ## Where it stands
+
+@ 0 1 0 01c89940c6bd12fe0c415ad7c86823bf
++ Token-based authentication is complete. Signed and encrypted tokens (JOSE and JWT) are tested
++ against the examples in their RFCs. OpenID Connect builds on them, and WebAuthn adds
++ passwordless sign-in, tested against the vectors in its specification. A server can obtain and
++ renew its own HTTPS certificates through ACME.
+
+@ 2 1 0 0a6b1d27ff08f3b30494be0fa5c317ec
++ ## What comes next
+
+@ 0 2 0 132f01b21e81e8fc140e7bdb70d20f23
++ TOML is the nearest gap (`brd-2`). The platform configures itself with TEL, but it has to read
++ what the rest of the world writes, and TOML is what many tools write. It is the last standard
++ the gate requires.
+
+@ 0 2 0 157a3a44b6f07b3214a91645500dd5a3
++ Two larger ones lie beyond the gate. QUIC and HTTP/3 extend the treatment already given to
++ HTTP/2 down into the transport (`brd-4`). IMAP completes mail, alongside the existing support
++ for sending it (`brd-5`).
+
+@ 0 55 0 11fd88710bb7918107124c059c8d760d
++ The list is short on purpose, and it is not closed. A standard joins it when a real application
++ built with Soundness needs it and has had to go elsewhere.

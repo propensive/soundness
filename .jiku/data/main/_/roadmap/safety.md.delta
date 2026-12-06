@@ -1,16 +1,75 @@
 jiku 2 release
 
-@ 0 1 0 18da521e25eb94fb1e14c7eed2881525
-+ bindings abandoned the honest tactic-parameterized form for the same reason inside the
+@ 0 1 0 01c7cb95a5e831a91c0c521ea72c99aa
++ # Capabilities, Effects and the Compiler
 
-@ 0 1 0 0205f8402939990d1eaef7ab459ea317
-+ characterizes what the checker objects to.
+@ 0 6 0 1c6b63aec3a98d84047132d6260e5ae3
++ A signature is only as honest as its enforcement. Three mechanisms make Soundness signatures
++ honest. Capture checking tracks what a value can reach, so a resource cannot outlive the scope
++ that opened it. Separation checking permits mutation only where no other reference can observe
++ it. Declared errors put every way an operation can fail into its type. A program that compiles
++ under all three has no use-after-close, no data race on shared state, and no unexpected
++ exception.
 
-@ 0 1 0 113af11a886aab221c77715616c846ae
-+ given resolution synthesizes the thunk, and recursive derivation depends on its deferral, so no
+@ 0 9 0 193a84f9df03ab5f0e8c03414653464e
++ These checks are recent additions to Scala, and they are demanding. Where the checker cannot yet
++ follow a correct program, the code overrules it by hand with an escape, and every escape is a
++ place where the guarantee rests on a person and not on a proof. The count of escapes is this
++ theme's measure, and its end state is zero.
 
-@ 0 1 0 0d7e0076dd20bc4b1907aaa53a1af615
-+ synthesized thunk. A self-contained `rep/byname-capture` case first; the fork change second;
+@ 0 2 0 0df5a7de4c0e774f146e091da36d7339
++ ## Proscala
 
-@ 0 1 0 1c8e463621a5585a038c9fe2597f66ea
-+ Done when: `doc/standards/capabilities.md` exists, defines every tag the census recognizes, and
+@ 0 14 0 0d11944f72b3bdc0081bf2144c169dbf
++ The compiler is part of the platform. Proscala is Scala 3 with about a hundred patches, kept as
++ patches so that they can be applied to each new version of Scala as it appears. Most of them fix
++ defects and crashes in capture checking, found by compiling Soundness. Others add what a
++ platform for correct software needs: output that is identical whatever the order of compilation
++ or the directory it runs in, error messages with stable codes, diagnostics in a structured form
++ that tools can read, and support for the WebAssembly component model. Anything that changes
++ behavior is opt-in.
+
+@ 0 2 0 11de6e3e0b4c67cd110e86249f64c0db
++ Proscala follows Scala closely. It is released for every Scala version from 3.9, and Soundness
++ builds on the newest line. The freedom to fix the checker when a correct program is rejected is
++ what makes an end state of zero escapes reachable. One constraint bounds it: a library compiled
++ with Proscala stays usable from a project compiled with mainline Scala.
+
+@ 0 14 0 028e5fbf7c4f9c711ef0f1e5e7abfd04
++ ## Where it stands
+
+@ 0 3 0 064a0d693208d94d0be9e9c787015ee8
++ Separation checking is the default for every component, and a dozen opt out, each with a stated
++ reason. Every escape in the libraries carries a tag naming its cause, and the build refuses a
++ new one in any file. Error handlers are shared capabilities, which removed the largest single
++ cause of escapes, and no test suite needs one to drive its harness. Flare counts every unsafe
++ construct in the sources and records the count with each commit, so the trend is part of the
++ repository's history.
+
+@ 0 18 0 1d8ed04331acc56005b8309abcc7567a
++ ## What comes next
+
+@ 0 1 0 19afaa45c8a8c1381bde4883abe140bf
++ The most numerous escape hides a mutable field from the checker (`safety-1`). The remedy is known
++ and mostly mechanical: the class declares itself mutable, its mutating methods say so, and its
++ users hold it exclusively. It is applied one class at a time, because each change reaches the
++ class's callers.
+
+@ 0 2 0 117b1ab886816b5a02d05f743954b7cb
++ Other escapes wait on the compiler. Each known limitation has a small reproduction, run against
++ the current compiler, with a recorded verdict (`safety-3`), and this list is the queue for work
++ on Proscala. The largest entry is a by-name parameter that cannot be named in a capture set
++ (`safety-10`), which forces a seal wherever a codec is derived recursively.
+
+@ 0 17 0 136eb77bbe0b2b5c1c8aab17a8790535
++ The recipes for writing checked code are scattered through a long log of decisions. They become
++ a published standard (`safety-12`): which kind of capability a type should be, how to write a
++ contextual instance that captures honestly, and what a test may do. The census of unsafe
++ constructs is recorded at each release and replaces the separate counts kept today
++ (`safety-7`).
+
+@ 0 280 0 1327e5353f35a0550bdfc7fba168aebd
++ With those done, the remaining escapes are removed (`safety-4`), and no component opts out of
++ separation checking (`safety-6`). The compatibility of published libraries with mainline Scala
++ becomes a continuous test, and the cost of moving the patches to each new Scala release is
++ measured and published (`safety-5`).

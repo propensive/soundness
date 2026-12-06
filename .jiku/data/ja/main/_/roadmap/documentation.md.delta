@@ -1,6 +1,154 @@
 jiku 2 language
 
-@ 0 5 0 1768e3d6b7802c86041fe7e64edfc794
+! Documentation is part of the safety story. An undocumented API invites guessing, and guessing
+! is how surprising failures happen — for people and, more acutely, for AI agents, which will
+! confidently synthesize whatever the documentation fails to say. The standard is total coverage:
+! every module documented, every error code explained, every novel idea specified, and every
+! message following a written convention.
+@ 0 5 0 0214a437a4067a1b0fce8d01dd8d2db3
 + ドキュメントは安全性の一部である。
 + ドキュメントのない API は推測を招き、推測こそが意外な失敗の起こり方である。人にとっても、そしてより深刻には AI エージェントにとってもそうである。エージェントは、ドキュメントが言い漏らしたことを何であれ自信を持って作り上げてしまう。
 + 基準は完全な網羅である。すべてのモジュールが文書化され、すべてのエラーコードが説明され、すべての新しい考え方が仕様化され、すべてのメッセージが文書化された規約に従う。
+
+! Done: #2306 (2026-10-21)
+!
+! `doc/standards/messages.md` was a self-declared stub, despite the message convention being
+! load-bearing across every module. The standard is now written: register, structure, vocabulary,
+! what a message must not contain, composition through `Communicable`, and log events.
+!
+! Done when:
+!
+!     grep -c 'Stub' doc/standards/messages.md    # 0
+!
+! ## doc-3: the legacy documentation systems retire
+!
+! Done: #1791 (2026-08-14)
+! Baseline was 92 files of per-module readme boilerplate, and 98 `lib/*/doc/` directories
+! (measured 2026-08-01). The boilerplate predated the monorepo; whatever in `lib/*/doc/` was
+! worth keeping moved into `doc/soundness/modules/` topics, and the rest was deleted rather than left to
+! mislead. No `lib/*/doc/` directory remains, and the boilerplate phrase matches nothing.
+!
+! ## doc-4: every module is covered by a topic
+!
+! Done: #2306 (2026-10-21)
+! Baseline was 99 topics in `doc/soundness/modules/` and 1 of 144 libraries uncovered (measured 2026-09-25; 91 topics and 35 uncovered on 2026-08-01); 101 topics cover 145 of 145 on 2026-10-21
+!
+! Every published module is covered by at least one `doc/soundness/modules/` topic, and a coverage script
+! maps modules to topics so orphans are visible: `etc/check-doc-coverage.py`, run by `make
+! build`, exits non-zero on an orphan. The last one, burdock, is covered by `packaging.md`; the
+! `COVERED_BY` entry that named that topic for ziggurat (a library #1973 removed) now names
+! burdock.
+!
+! Done when:
+!
+!     python3 etc/check-doc-coverage.py    # every library covered, exit 0
+!
+! ## doc-5: API documentation is generated and published
+!
+! Horizon: mid
+! Baseline: every published `docJar` is empty — `build.mill` overrides the task to write an empty jar (measured 2026-09-25, unchanged since 2026-08-01)
+!
+! The extraction pipeline is the shared foundation: fluence searches it (`tool-7`) and
+! API-derived versioning diffs it (`dist-4`). Published API documentation is the immediate
+! deliverable.
+!
+! Done when: every published component's documentation artifact is non-empty, and the API
+! documentation is published for every release.
+!
+! ## doc-6: the website derives from `doc/`
+!
+! Horizon: mid
+!
+! The prose under `web/res/content/` duplicates philosophy material by hand: ten pages, last
+! touched in #801, each an older and shorter copy of a `doc/philosophy/` page. The website
+! renders from `doc/` — one source, no parallel copies.
+!
+! Done when: `web/res/content/` contains no hand-maintained duplicate of any `doc/` page.
+!
+! ## doc-7: novel ideas are one hop away
+!
+! Horizon: long
+!
+! Every novel idea in Soundness — capture checking in practice, separation-checked mutability,
+! delimited scopes, declared errors — has a philosophy page, and every API that embodies the idea
+! links to it. A reader is never more than one hop from the explanation.
+!
+! Done when: a link check verifies that each philosophy page is referenced from the topic guides
+! of the modules that embody it, and it runs in the ordinary build.
+!
+! ## doc-8: the walkthrough
+!
+! Horizon: long
+! Needs: tool-2, tool-4
+!
+! The integrative test of learnability, and the gate's final criterion: a from-nothing tutorial
+! that an agent can execute end-to-end — new project, build with fury, test with fume, deploy a
+! JVM-and-JavaScript web application — using only `doc/` and ecosystem tools.
+!
+! Done when: the walkthrough is executed by an agent in CI and the run is recorded with each
+! release.
+@ 0 4 0 041afab4e10e923e11e662690b80fcca
++ 完了：#2306（2026-10-21）
++
++ メッセージの規約はすべてのモジュールにわたって重要な役割を担っているにもかかわらず、`doc/standards/messages.md` は自ら書きかけであると宣言していた。
++ 標準は今では書かれている。文体、構造、語彙、メッセージが含んではならないもの、`Communicable` による合成、そしてログイベントである。
++
++ 完了条件：
++
++     grep -c 'Stub' doc/standards/messages.md    # 0
++
++ ## doc-3: 旧来のドキュメントのシステムが引退する
++
++ 完了：#1791（2026-08-14）
++ 基準値は、モジュールごとの readme の定型文のファイルが 92 個、`lib/*/doc/` ディレクトリが 98 個だった（2026-08-01 に測定）。
++ 定型文はモノレポより前からあった。`lib/*/doc/` のうち残す価値のあったものは `doc/soundness/modules/` のトピックに移り、残りは誤解を招くまま放置されるのではなく削除された。
++ `lib/*/doc/` ディレクトリは一つも残っておらず、定型文の文句はどれにもマッチしない。
++
++ ## doc-4: すべてのモジュールがトピックで網羅される
++
++ 完了：#2306（2026-10-21）
++ 基準値は、`doc/soundness/modules/` のトピックが 99 個で、144 個のライブラリのうち 1 個が網羅されていなかった（2026-09-25 に測定。2026-08-01 には 91 個のトピックで 35 個が網羅されていなかった）。2026-10-21 には 101 個のトピックが 145 個のうち 145 個を網羅している
++
++ 公開されるすべてのモジュールは少なくとも一つの `doc/soundness/modules/` のトピックで網羅され、網羅のスクリプトがモジュールをトピックに対応付けるので、孤立したものが見える。`make build` が実行する `etc/check-doc-coverage.py` は、孤立したものがあればゼロ以外で終了する。
++ 最後の一つである burdock は `packaging.md` で網羅されている。そのトピックを ziggurat（#1973 が削除したライブラリ）のために名指していた `COVERED_BY` の項目は、今では burdock を名指している。
++
++ 完了条件：
++
++     python3 etc/check-doc-coverage.py    # every library covered, exit 0
++
++ ## doc-5: API ドキュメントが生成され公開される
++
++ 時期：中期
++ 基準値：公開されるすべての `docJar` が空である。`build.mill` がタスクを上書きして空の jar を書き出している（2026-09-25 に測定。2026-08-01 から変わっていない）
++
++ 抽出のパイプラインは共有の基盤である。fluence はそれを検索し（`tool-7`）、API に基づくバージョン管理はそれの差分をとる（`dist-4`）。
++ 公開された API ドキュメントが当面の引き渡し物である。
++
++ 完了条件：公開されるすべてのコンポーネントのドキュメントの成果物が空でなく、API ドキュメントがすべてのリリースについて公開されること。
++
++ ## doc-6: Web サイトが `doc/` から派生する
++
++ 時期：中期
++
++ `web/res/content/` の下の散文は、哲学の資料を手作業で複製している。十個のページで、最後に手が入ったのは #801 であり、それぞれが `doc/philosophy/` のページの古く短いコピーである。
++ Web サイトは `doc/` から描画される。情報源は一つで、並行するコピーはない。
++
++ 完了条件：`web/res/content/` が、どの `doc/` のページについても手作業で保守される複製を含まないこと。
++
++ ## doc-7: 新しい考え方へは一歩でたどり着ける
++
++ 時期：長期
++
++ Soundness のすべての新しい考え方、つまり実践におけるキャプチャ検査、分離検査された可変性、区切られたスコープ、宣言されたエラーには哲学のページがあり、その考え方を体現するすべての API はそのページにリンクしている。
++ 読者が説明から一歩より遠く離れることは決してない。
++
++ 完了条件：各哲学のページが、それを体現するモジュールのトピックガイドから参照されていることをリンクの検査が確かめ、それが通常のビルドで動くこと。
++
++ ## doc-8: ウォークスルー
++
++ 時期：長期
++ 依存：tool-2, tool-4
++
++ 学びやすさの総合的な試験であり、関門の最終的な基準である。エージェントが最初から最後まで実行できる、何もないところから始めるチュートリアルである。新しいプロジェクトを作り、fury でビルドし、fume でテストし、JVM と JavaScript の Web アプリケーションをデプロイする。使うのは `doc/` とエコシステムのツールだけである。
++
++ 完了条件：ウォークスルーがエージェントによって CI で実行され、その実行がリリースごとに記録されること。

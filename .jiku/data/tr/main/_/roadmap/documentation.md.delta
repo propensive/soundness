@@ -1,8 +1,169 @@
 jiku 2 language
 
-@ 0 5 0 1768e3d6b7802c86041fe7e64edfc794
+! Documentation is part of the safety story. An undocumented API invites guessing, and guessing
+! is how surprising failures happen — for people and, more acutely, for AI agents, which will
+! confidently synthesize whatever the documentation fails to say. The standard is total coverage:
+! every module documented, every error code explained, every novel idea specified, and every
+! message following a written convention.
+@ 0 5 0 0214a437a4067a1b0fce8d01dd8d2db3
 + Belgelendirme, güvenlik hikâyesinin bir parçasıdır. Belgelenmemiş bir API tahmine davet çıkarır ve tahmin,
 + şaşırtıcı hataların ortaya çıkış biçimidir — insanlar için ve daha da keskin biçimde, belgelerin söylemediği
 + her şeyi kendinden emin biçimde uyduracak olan yapay zekâ ajanları için. Ölçüt tam kapsamdır:
 + her modül belgelenmiş, her hata kodu açıklanmış, her özgün fikir belirtilmiş ve her
 + ileti yazılı bir kurala uyuyor olmalıdır.
+
+! Done: #2306 (2026-10-21)
+!
+! `doc/standards/messages.md` was a self-declared stub, despite the message convention being
+! load-bearing across every module. The standard is now written: register, structure, vocabulary,
+! what a message must not contain, composition through `Communicable`, and log events.
+!
+! Done when:
+!
+!     grep -c 'Stub' doc/standards/messages.md    # 0
+!
+! ## doc-3: the legacy documentation systems retire
+!
+! Done: #1791 (2026-08-14)
+! Baseline was 92 files of per-module readme boilerplate, and 98 `lib/*/doc/` directories
+! (measured 2026-08-01). The boilerplate predated the monorepo; whatever in `lib/*/doc/` was
+! worth keeping moved into `doc/soundness/modules/` topics, and the rest was deleted rather than left to
+! mislead. No `lib/*/doc/` directory remains, and the boilerplate phrase matches nothing.
+!
+! ## doc-4: every module is covered by a topic
+!
+! Done: #2306 (2026-10-21)
+! Baseline was 99 topics in `doc/soundness/modules/` and 1 of 144 libraries uncovered (measured 2026-09-25; 91 topics and 35 uncovered on 2026-08-01); 101 topics cover 145 of 145 on 2026-10-21
+!
+! Every published module is covered by at least one `doc/soundness/modules/` topic, and a coverage script
+! maps modules to topics so orphans are visible: `etc/check-doc-coverage.py`, run by `make
+! build`, exits non-zero on an orphan. The last one, burdock, is covered by `packaging.md`; the
+! `COVERED_BY` entry that named that topic for ziggurat (a library #1973 removed) now names
+! burdock.
+!
+! Done when:
+!
+!     python3 etc/check-doc-coverage.py    # every library covered, exit 0
+!
+! ## doc-5: API documentation is generated and published
+!
+! Horizon: mid
+! Baseline: every published `docJar` is empty — `build.mill` overrides the task to write an empty jar (measured 2026-09-25, unchanged since 2026-08-01)
+!
+! The extraction pipeline is the shared foundation: fluence searches it (`tool-7`) and
+! API-derived versioning diffs it (`dist-4`). Published API documentation is the immediate
+! deliverable.
+!
+! Done when: every published component's documentation artifact is non-empty, and the API
+! documentation is published for every release.
+!
+! ## doc-6: the website derives from `doc/`
+!
+! Horizon: mid
+!
+! The prose under `web/res/content/` duplicates philosophy material by hand: ten pages, last
+! touched in #801, each an older and shorter copy of a `doc/philosophy/` page. The website
+! renders from `doc/` — one source, no parallel copies.
+!
+! Done when: `web/res/content/` contains no hand-maintained duplicate of any `doc/` page.
+!
+! ## doc-7: novel ideas are one hop away
+!
+! Horizon: long
+!
+! Every novel idea in Soundness — capture checking in practice, separation-checked mutability,
+! delimited scopes, declared errors — has a philosophy page, and every API that embodies the idea
+! links to it. A reader is never more than one hop from the explanation.
+!
+! Done when: a link check verifies that each philosophy page is referenced from the topic guides
+! of the modules that embody it, and it runs in the ordinary build.
+!
+! ## doc-8: the walkthrough
+!
+! Horizon: long
+! Needs: tool-2, tool-4
+!
+! The integrative test of learnability, and the gate's final criterion: a from-nothing tutorial
+! that an agent can execute end-to-end — new project, build with fury, test with fume, deploy a
+! JVM-and-JavaScript web application — using only `doc/` and ecosystem tools.
+!
+! Done when: the walkthrough is executed by an agent in CI and the run is recorded with each
+! release.
+@ 0 4 0 041afab4e10e923e11e662690b80fcca
++ Tamamlandı: #2306 (2026-10-21)
++
++ `doc/standards/messages.md`, ileti kuralı her modülde yük taşıyan bir role sahip olmasına rağmen,
++ kendini taslak ilan eden bir belgeydi. Standart artık yazıldı: üslup, yapı, sözcük dağarcığı,
++ bir iletinin içermemesi gerekenler, `Communicable` aracılığıyla bileşim ve günlük olayları.
++
++ Tamamlanma koşulu:
++
++     grep -c 'Stub' doc/standards/messages.md    # 0
++
++ ## doc-3: eski belgelendirme sistemleri emekliye ayrılır
++
++ Tamamlandı: #1791 (2026-08-14)
++ Başlangıç ölçümü, modül başına 92 dosyalık hazır readme metni ve 98 `lib/*/doc/` diziniydi
++ (ölçüm 2026-08-01). Hazır metin tek depo düzeninden önceye aitti; `lib/*/doc/` içinde
++ korunmaya değer olan `doc/soundness/modules/` konularına taşındı, geri kalanı ise yanıltmak üzere bırakılmak yerine
++ silindi. Hiçbir `lib/*/doc/` dizini kalmadı ve hazır metin ifadesi hiçbir şeyle eşleşmiyor.
++
++ ## doc-4: her modül bir konu tarafından kapsanır
++
++ Tamamlandı: #2306 (2026-10-21)
++ Başlangıç ölçümü: `doc/soundness/modules/` içinde 99 konu ve 144 kütüphaneden kapsanmayan 1 kütüphane (2026-09-25'te ölçüldü; 2026-08-01'de 91 konu ve kapsanmayan 35 kütüphane); 2026-10-21'de 101 konu 145 kütüphanenin 145'ini kapsıyor
++
++ Yayımlanan her modül en az bir `doc/soundness/modules/` konusu tarafından kapsanır ve bir kapsam betiği
++ yetimlerin görünür olması için modülleri konulara eşler: `make
++ build` tarafından çalıştırılan `etc/check-doc-coverage.py`, bir yetim bulduğunda sıfır olmayan kodla çıkar. Sonuncusu olan burdock, `packaging.md` ile kapsanır; o
++ konuyu ziggurat (#1973 ile kaldırılan bir kütüphane) için adlandıran `COVERED_BY` kaydı artık
++ burdock'u adlandırır.
++
++ Tamamlanma koşulu:
++
++     python3 etc/check-doc-coverage.py    # every library covered, exit 0
++
++ ## doc-5: API belgeleri üretilir ve yayımlanır
++
++ Ufuk: orta
++ Başlangıç ölçümü: yayımlanan her `docJar` boş — `build.mill` görevi boş bir jar yazacak biçimde geçersiz kılıyor (ölçüm 2026-09-25, 2026-08-01'den beri değişmedi)
++
++ Çıkarma hattı ortak temeldir: fluence onda arama yapar (`tool-7`) ve
++ API'den türetilen sürümleme onu karşılaştırır (`dist-4`). Yayımlanan API belgeleri ise hemen
++ teslim edilecek üründür.
++
++ Tamamlanma koşulu: yayımlanan her bileşenin belge yapıtı boş değildir ve API
++ belgeleri her sürüm için yayımlanır.
++
++ ## doc-6: web sitesi `doc/` dizininden türetilir
++
++ Ufuk: orta
++
++ `web/res/content/` altındaki düzyazı, felsefe malzemesini elle çoğaltır: en son #801'de
++ dokunulmuş on sayfa, her biri bir `doc/philosophy/` sayfasının daha eski ve daha kısa bir kopyası. Web sitesi
++ `doc/` dizininden oluşturulur — tek kaynak, paralel kopya yok.
++
++ Tamamlanma koşulu: `web/res/content/` hiçbir `doc/` sayfasının elle bakımı yapılan bir kopyasını içermez.
++
++ ## doc-7: özgün fikirler bir adım uzaktadır
++
++ Ufuk: uzak
++
++ Soundness'taki her özgün fikrin — pratikte yakalama denetimi, ayrım denetimli değişebilirlik,
++ sınırlandırılmış kapsamlar, bildirilen hatalar — bir felsefe sayfası vardır ve fikri somutlaştıran her API
++ ona bağlantı verir. Bir okuyucu açıklamadan hiçbir zaman bir adımdan daha uzakta değildir.
++
++ Tamamlanma koşulu: bir bağlantı denetimi, her felsefe sayfasına onu somutlaştıran modüllerin
++ konu kılavuzlarından başvurulduğunu doğrular ve olağan derlemede çalışır.
++
++ ## doc-8: uçtan uca anlatım
++
++ Ufuk: uzak
++ Gereksinim: tool-2, tool-4
++
++ Öğrenilebilirliğin bütünleştirici sınavı ve kapının son ölçütü: bir ajanın uçtan uca yürütebileceği,
++ sıfırdan başlayan bir eğitim — yeni proje, fury ile derleme, fume ile test, bir
++ JVM ve JavaScript web uygulamasını konuşlandırma — yalnızca `doc/` ve ekosistem araçları kullanılarak.
++
++ Tamamlanma koşulu: anlatım CI'da bir ajan tarafından yürütülür ve çalıştırma her
++ sürümle birlikte kaydedilir.

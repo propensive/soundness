@@ -1,6 +1,154 @@
 jiku 2 language
 
-@ 0 5 0 1768e3d6b7802c86041fe7e64edfc794
+! Documentation is part of the safety story. An undocumented API invites guessing, and guessing
+! is how surprising failures happen — for people and, more acutely, for AI agents, which will
+! confidently synthesize whatever the documentation fails to say. The standard is total coverage:
+! every module documented, every error code explained, every novel idea specified, and every
+! message following a written convention.
+@ 0 5 0 0214a437a4067a1b0fce8d01dd8d2db3
 + 文档是安全性的一部分。
 + 没有文档的 API 引人猜测，而猜测正是意外失败的来源——对人如此，对 AI 智能体更是如此，因为它们会自信地编造出文档没有说明的任何内容。
 + 标准是全面覆盖：每个模块都有文档，每个错误代码都有解释，每个新颖的理念都有阐述，每条消息都遵循成文的约定。
+
+! Done: #2306 (2026-10-21)
+!
+! `doc/standards/messages.md` was a self-declared stub, despite the message convention being
+! load-bearing across every module. The standard is now written: register, structure, vocabulary,
+! what a message must not contain, composition through `Communicable`, and log events.
+!
+! Done when:
+!
+!     grep -c 'Stub' doc/standards/messages.md    # 0
+!
+! ## doc-3: the legacy documentation systems retire
+!
+! Done: #1791 (2026-08-14)
+! Baseline was 92 files of per-module readme boilerplate, and 98 `lib/*/doc/` directories
+! (measured 2026-08-01). The boilerplate predated the monorepo; whatever in `lib/*/doc/` was
+! worth keeping moved into `doc/soundness/modules/` topics, and the rest was deleted rather than left to
+! mislead. No `lib/*/doc/` directory remains, and the boilerplate phrase matches nothing.
+!
+! ## doc-4: every module is covered by a topic
+!
+! Done: #2306 (2026-10-21)
+! Baseline was 99 topics in `doc/soundness/modules/` and 1 of 144 libraries uncovered (measured 2026-09-25; 91 topics and 35 uncovered on 2026-08-01); 101 topics cover 145 of 145 on 2026-10-21
+!
+! Every published module is covered by at least one `doc/soundness/modules/` topic, and a coverage script
+! maps modules to topics so orphans are visible: `etc/check-doc-coverage.py`, run by `make
+! build`, exits non-zero on an orphan. The last one, burdock, is covered by `packaging.md`; the
+! `COVERED_BY` entry that named that topic for ziggurat (a library #1973 removed) now names
+! burdock.
+!
+! Done when:
+!
+!     python3 etc/check-doc-coverage.py    # every library covered, exit 0
+!
+! ## doc-5: API documentation is generated and published
+!
+! Horizon: mid
+! Baseline: every published `docJar` is empty — `build.mill` overrides the task to write an empty jar (measured 2026-09-25, unchanged since 2026-08-01)
+!
+! The extraction pipeline is the shared foundation: fluence searches it (`tool-7`) and
+! API-derived versioning diffs it (`dist-4`). Published API documentation is the immediate
+! deliverable.
+!
+! Done when: every published component's documentation artifact is non-empty, and the API
+! documentation is published for every release.
+!
+! ## doc-6: the website derives from `doc/`
+!
+! Horizon: mid
+!
+! The prose under `web/res/content/` duplicates philosophy material by hand: ten pages, last
+! touched in #801, each an older and shorter copy of a `doc/philosophy/` page. The website
+! renders from `doc/` — one source, no parallel copies.
+!
+! Done when: `web/res/content/` contains no hand-maintained duplicate of any `doc/` page.
+!
+! ## doc-7: novel ideas are one hop away
+!
+! Horizon: long
+!
+! Every novel idea in Soundness — capture checking in practice, separation-checked mutability,
+! delimited scopes, declared errors — has a philosophy page, and every API that embodies the idea
+! links to it. A reader is never more than one hop from the explanation.
+!
+! Done when: a link check verifies that each philosophy page is referenced from the topic guides
+! of the modules that embody it, and it runs in the ordinary build.
+!
+! ## doc-8: the walkthrough
+!
+! Horizon: long
+! Needs: tool-2, tool-4
+!
+! The integrative test of learnability, and the gate's final criterion: a from-nothing tutorial
+! that an agent can execute end-to-end — new project, build with fury, test with fume, deploy a
+! JVM-and-JavaScript web application — using only `doc/` and ecosystem tools.
+!
+! Done when: the walkthrough is executed by an agent in CI and the run is recorded with each
+! release.
+@ 0 4 0 041afab4e10e923e11e662690b80fcca
++ 已完成：#2306（2026-10-21）
++
++ `doc/standards/messages.md` 曾自称是一个桩，尽管消息约定在每个模块中都承担着重要作用。
++ 该标准现已写成：语域、结构、词汇、消息不得包含的内容、通过 `Communicable` 的组合，以及日志事件。
++
++ 完成条件：
++
++     grep -c 'Stub' doc/standards/messages.md    # 0
++
++ ## doc-3：遗留文档体系退役
++
++ 已完成：#1791（2026-08-14）
++ 基线曾为 92 个按模块的 readme 样板文件，以及 98 个 `lib/*/doc/` 目录（2026-08-01 测得）。
++ 这些样板早于单一仓库；`lib/*/doc/` 中值得保留的内容已移入 `doc/soundness/modules/` 主题，其余的则被删除，而不是留着误导人。
++ 如今不再有任何 `lib/*/doc/` 目录，样板短语也匹配不到任何东西。
++
++ ## doc-4：每个模块都有主题覆盖
++
++ 已完成：#2306（2026-10-21）
++ 基线曾为 `doc/soundness/modules/` 中的 99 个主题，144 个库中有 1 个未覆盖（2026-09-25 测得；2026-08-01 为 91 个主题、35 个未覆盖）；2026-10-21 时 101 个主题覆盖了全部 145 个库
++
++ 每个已发布的模块都至少有一个 `doc/soundness/modules/` 主题覆盖，并由一个覆盖率脚本把模块映射到主题，使无人覆盖的模块一目了然：由 `make build` 运行的 `etc/check-doc-coverage.py` 在发现未覆盖模块时以非零状态退出。
++ 最后一个是 burdock，由 `packaging.md` 覆盖；原先为 ziggurat（已被 #1973 移除的一个库）指明该主题的 `COVERED_BY` 条目，现在指明的是 burdock。
++
++ 完成条件：
++
++     python3 etc/check-doc-coverage.py    # every library covered, exit 0
++
++ ## doc-5：生成并发布 API 文档
++
++ 时间范围：中期
++ 基线：每个已发布的 `docJar` 都是空的——`build.mill` 覆盖了该任务，让它写出一个空 jar（2026-09-25 测得，自 2026-08-01 以来未变）
++
++ 提取流水线是共享的基础：fluence 搜索它（`tool-7`），基于 API 的版本管理对它做差异比较（`dist-4`）。
++ 已发布的 API 文档是直接的交付物。
++
++ 完成条件：每个已发布组件的文档制品都非空，并且每次发布都发布 API 文档。
++
++ ## doc-6：网站由 `doc/` 派生
++
++ 时间范围：中期
++
++ `web/res/content/` 下的文字手工复制了哲学材料：十个页面，最后一次改动是在 #801，每个页面都是某个 `doc/philosophy/` 页面更旧、更短的副本。
++ 网站由 `doc/` 渲染——只有一个来源，没有并行的副本。
++
++ 完成条件：`web/res/content/` 不包含任何 `doc/` 页面的手工维护副本。
++
++ ## doc-7：新颖理念近在一跳之内
++
++ 时间范围：远期
++
++ Soundness 中的每个新颖理念——实践中的捕获检查、经分离检查的可变性、限定作用域、声明式错误——都有一个哲学页面，每个体现该理念的 API 都链接到它。
++ 读者离解释永远不超过一跳。
++
++ 完成条件：一项链接检查验证每个哲学页面都被体现它的那些模块的主题指南所引用，并且该检查在常规构建中运行。
++
++ ## doc-8：完整演练
++
++ 时间范围：远期
++ 依赖：tool-2, tool-4
++
++ 对易学性的综合测试，也是这道关卡的最终标准：一份从零开始、智能体能够端到端执行的教程——新建项目、用 fury 构建、用 fume 测试、部署一个 JVM 加 JavaScript 的 Web 应用程序——只使用 `doc/` 和生态系统中的工具。
++
++ 完成条件：演练由智能体在 CI 中执行，每次发布都记录其运行结果。

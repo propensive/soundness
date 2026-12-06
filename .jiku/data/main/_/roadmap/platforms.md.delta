@@ -1,0 +1,54 @@
+jiku 2 release
+
+@ 0 5 0 02e0e1edbcf8665814961578b89e88fc
++ Software runs on the JVM, in browsers, as native executables, inside WebAssembly runtimes and on
++ Android devices. A platform that includes the batteries has to include them in all of those
++ places. Not every library can run everywhere, since a browser has no filesystem. But every
++ absence should be inherent to the platform, stated, and checked, and building for any target
++ should be no harder than building for the JVM.
+
+@ 0 1 0 01b7abbd40ce8f4c05a1e98866bb5983
++ ## Where it stands
+
+@ 2 0 0 0bb234a594b78f951c115bf5b6d9815e
++ A table records, for each of the 148 libraries, which platforms it builds for and the reason for
++ each exclusion. The build regenerates the table and fails if it has changed, so support for a
++ platform cannot be lost unnoticed.
++
+
+@ 0 6 0 06733b5ec53af88f08b462f77a0fcfae
++ row  JVM  every library
++ row  JavaScript  105 libraries
++ row  Native  115 libraries
++ row  WebAssembly  seven backends on the component model: the environment, clocks, randomness, standard streams, files, HTTP and TCP sockets
++ row  Android  applications are compiled, packaged and signed without the Android SDK, but not yet as part of every build
+
+@ 0 3 0 12c576a84f39ace80384922fd3d5edd8
++ Cryptography no longer depends on the platform: a pure implementation of the common ciphers,
++ signatures and key exchanges serves JavaScript and native code. The reader for compiled Scala
++ interfaces works without the compiler on every platform.
+
+@ 0 3 0 064a0d693208d94d0be9e9c787015ee8
++ ## What comes next
+
+@ 0 13 0 0e6924ceca7e241b129adf1fc5bff9d9
++ Android joins the ordinary build, and every release produces a signed application (`plat-2`).
++ Two gaps close with it. Keystores are read, and Android packages signed, with the platform's own
++ cryptography and without the JDK (`plat-9`). PDF support, today tied to the JVM by
++ memory-mapped files and one cipher mode, moves to JavaScript and native (`plat-8`).
+
+@ 0 1 0 046e448e2e19632a01bcd6f0bb7f0299
++ JavaScript and native then grow to include every library whose exclusion is not inherent
++ (`plat-3`), and the tool that reads compiled Scala interfaces drops its last dependency on the
++ compiler (`plat-7`).
+
+@ 0 2 0 101f07bd9906972015586fe41eb3f43b
++ The browser becomes a full application target (`plat-6`). Web APIs are reached through typed
++ interfaces generated from their standard definitions, and the proof is this website's own
++ front-end, written with Soundness and compiled to JavaScript.
+
+@ 0 195 0 1826820066ebc2b21e1f6b1a2aaf7cd8
++ WebAssembly grows as its standards allow (`plat-4`). Full HTTP and UDP wait on the standard
++ interfaces, which is the one dependency of this roadmap outside the ecosystem. The theme ends
++ when the reason for every exclusion in the table is one the platform itself imposes, and the
++ build checks that (`plat-5`).

@@ -1,7 +1,173 @@
 jiku 2 language
 
-@ 0 6 0 1271446a3be1eef513f612eeffb0b5e2
+! Predictability is a safety property. A developer — or an agent — who has learned one corner of
+! Soundness should be able to guess the next corner correctly: similar operations share one API,
+! variation is expressed in parameters rather than in names, and names are honest. If two
+! declarations share a name, they are the same thing; if they differ in name, they differ in
+! meaning. An exported surface that violates these rules taxes every user on every lookup, and it
+! taxes agents hardest, because agents generalize aggressively from patterns.
+@ 0 6 0 064577f1e89922511897800573c135ad
 + 可预测性是一种安全属性。
 + 已经熟悉 Soundness 某个角落的开发者——或智能体——应当能够正确猜出下一个角落：相似的操作共用一套 API，变化体现在参数而非名称中，名称是诚实的。
 + 如果两个声明同名，它们就是同一事物；如果名称不同，它们的含义就不同。
 + 违反这些规则的导出接口会在每次查找时给每个用户增加负担，对智能体的负担最重，因为智能体会激进地从模式中归纳。
+
+! The C1 candidates — multi-word names whose prefix already names a same-module type — move
+! inside that type: `Play.Scene`, not `PlayScene`. Each move ships with migration instructions once
+! `dist-2` establishes the convention.
+!
+! Done when: the rename table in `etc/api-nesting-proposal.md` (which superseded the C1
+! section) is fully applied, and the inventory's "Remaining names by prefix family" section
+! lists no name outside "Reviewed items which should not be moved".
+!
+! ## api-2: homonyms and synonyms resolve
+!
+! Horizon: near
+! Baseline: 12 homonym pairs and 1 synonym family (`*Parser`) listed; `etc/check-given-uniqueness.py` checks given names only, not same-name-same-thing (measured 2026-09-25)
+!
+! Every C4-homonym pair either unifies into one declaration or one side renames; every C4-synonym
+! family collapses onto a single term for the role. Same name, same thing; different name,
+! different thing.
+!
+! Done when: the C4-homonym and C4-synonym sections of the inventory are empty, and a
+! same-name-same-thing check runs in the ordinary build (extending `make check-givens`).
+!
+! ## api-3: the backing entities demote
+!
+! Horizon: mid
+! Baseline: 3 C2 abbreviations listed (`AddOp`, `CellRef`, `Err`) (measured 2026-09-25)
+!
+! The C3 candidates — typeclass-backing entities and nested derivation objects that exist to be
+! summoned, not named — are demoted, inlined or de-exported, and the C2 abbreviations are spelled
+! out or established.
+!
+! Done when: the C2 section of the inventory is empty. (C3 and C3b were superseded by
+! `etc/api-nesting-proposal.md` and closed with it.)
+!
+! ## api-4: naming conformance is checked
+!
+! Horizon: mid
+!
+! The naming standards in `doc/standards/naming.md` and `doc/standards/given-naming.md` gain a
+! conformance sweep, so that drift back into incoherence is caught mechanically rather than in
+! review. `etc/check-given-uniqueness.py`, run by `make build`, covers the given-naming half;
+! nothing checks `naming.md`, though flare's `S1.1` rule enforces its one `unsafe…` clause.
+!
+! Done when: a checked-in sweep script reports zero deviations from the naming standards, and
+! runs in the ordinary build.
+!
+! ## api-5: the inventory is deleted
+!
+! Horizon: long
+! Needs: api-1, api-2, api-3, api-7
+!
+! When every category is drained, the scaffolding comes down.
+!
+! Done when:
+!
+!     test -f etc/api-reduction-candidates.md || echo absent    # absent
+!
+! ## api-6: surface changes flow through the migration convention
+!
+! Horizon: long
+! Needs: dist-2
+!
+! From here on, coherence is maintained rather than restored: any change to the exported surface
+! ships with agent-executable migration instructions, per the convention `dist-2` defines. There
+! is no fear of improving an API, because migration is cheap.
+!
+! Done when: the `dist-2` CI check has been enforced on every surface-changing pull request for
+! ten consecutive releases.
+!
+! ## api-7: over-generic top-level names nest
+!
+! Horizon: mid
+! Baseline: 6 names exported into the umbrella by two libraries each (`Namespace`, `Commandline`, `Pane`, `Arithmetic`, `Native`, `Bytes`); 2 homonyms hidden by `@unexported` (`Tag`, `Renderable`); about 110 single-word candidates in rule R8's tables (measured 2026-11-12)
+!
+! api-1 nests a name whose prefix repeats its context. This item covers the case with no prefix
+! to strip: a single word whose bare spelling claims a general concept when it names one
+! library's notion. ultimatum's layout tree is not *the* `Frame`. Each candidate is judged
+! case by case against rule R8 in `etc/api-nesting-proposal.md`. Convenience keeps a name
+! top-level only when it is the library's principal type, or a concept that really is general.
+!
+! Progress (2026-11-12): no name is exported by more than one library; of the R8 high-confidence
+! table, nineteen rows are done, three deferred for a ruling (ultimatum's gauges, honeycomb's
+! attribute-value enums, savagery's `Figure` taxonomy), and xylophone's `Tag`/`Renderable` are
+! blocked by `object Xml extends Tag.Container`.
+!
+! Done when: no name is exported into `package soundness` by more than one library, no
+! `@unexported` exists only to dodge a clash, and every row of the R8 tables in
+! `etc/api-nesting-proposal.md` has been either applied or moved to its "Reviewed and kept
+! top-level" list.
+!
+@ 0 3 0 01bca6674149c0d11fd65d079d978e12
++ C1 候选项——其前缀已是同一模块中某个类型名称的多词名称——移入该类型之内：写作 `Play.Scene`，而不是 `PlayScene`。
++ 一旦 `dist-2` 确立了约定，每次移动都附带迁移说明。
++
++ 完成条件：`etc/api-nesting-proposal.md`（它取代了 C1 一节）中的改名表全部应用完毕，且清单的“Remaining names by prefix family”一节中不再列出“Reviewed items which should not be moved”之外的任何名称。
++
++ ## api-2：同名异义和异名同义得到解决
++
++ 时间范围：近期
++ 基线：列有 12 对同名异义和 1 个异名同义族（`*Parser`）；`etc/check-given-uniqueness.py` 只检查 given 名称，不检查同名即同一事物（2026-09-25 测得）
++
++ 每一对 C4 同名异义要么统一为一个声明，要么其中一方改名；每个 C4 异名同义族都收拢为该角色的单一术语。
++ 同名，即同一事物；异名，即不同事物。
++
++ 完成条件：清单中的 C4 同名异义和 C4 异名同义两节为空，且一项同名即同一事物的检查在常规构建中运行（扩展 `make check-givens`）。
++
++ ## api-3：支撑实体降级
++
++ 时间范围：中期
++ 基线：列有 3 个 C2 缩写（`AddOp`、`CellRef`、`Err`）（2026-09-25 测得）
++
++ C3 候选项——为被召唤而非被指名而存在的类型类支撑实体和嵌套派生对象——被降级、内联或取消导出，C2 缩写则写成全称或成为约定俗成。
++
++ 完成条件：清单的 C2 一节为空。
++ （C3 和 C3b 已被 `etc/api-nesting-proposal.md` 取代，并随之关闭。）
++
++ ## api-4：命名一致性受到检查
++
++ 时间范围：中期
++
++ `doc/standards/naming.md` 和 `doc/standards/given-naming.md` 中的命名标准获得一项一致性检查，使得退回不一致的偏移被机械地发现，而不是在评审中发现。
++ 由 `make build` 运行的 `etc/check-given-uniqueness.py` 覆盖了 given 命名这一半；没有任何东西检查 `naming.md`，不过 flare 的 `S1.1` 规则强制执行了其中关于 `unsafe…` 的那一条。
++
++ 完成条件：一个已签入的检查脚本报告与命名标准的偏差为零，并在常规构建中运行。
++
++ ## api-5：删除清单
++
++ 时间范围：远期
++ 依赖：api-1, api-2, api-3, api-7
++
++ 当每个类别都排空后，脚手架就拆除。
++
++ 完成条件：
++
++     test -f etc/api-reduction-candidates.md || echo absent    # absent
++
++ ## api-6：接口变更遵循迁移约定
++
++ 时间范围：远期
++ 依赖：dist-2
++
++ 从此以后，一致性是被维护的，而不是被恢复的：对导出接口的任何变更都附带智能体可执行的迁移说明，遵循 `dist-2` 定义的约定。
++ 改进 API 无需顾虑，因为迁移代价很低。
++
++ 完成条件：`dist-2` CI 检查已在连续十个版本中对每个改变接口的拉取请求强制执行。
++
++ ## api-7：过于泛化的顶层名称嵌套
++
++ 时间范围：中期
++ 基线：6 个名称各由两个库导出到总括包中（`Namespace`、`Commandline`、`Pane`、`Arithmetic`、`Native`、`Bytes`）；2 个同名异义由 `@unexported` 隐藏（`Tag`、`Renderable`）；规则 R8 的表中约有 110 个单词候选项（2026-11-12 测得）
++
++ api-1 嵌套的是前缀重复其上下文的名称。
++ 本条目涵盖没有前缀可去除的情形：一个单词，其裸拼写宣称一个普遍的概念，而它命名的却是某个库自己的概念。
++ ultimatum 的布局树并不是*那个* `Frame`。
++ 每个候选项都依据 `etc/api-nesting-proposal.md` 中的规则 R8 逐个判断。
++ 只有当一个名称是该库的主要类型，或确实是一个普遍的概念时，便利性才让它留在顶层。
++
++ 进展（2026-11-12）：没有名称由多于一个库导出；R8 高置信度表中，十九行已完成，三行推迟待裁定（ultimatum 的仪表、honeycomb 的属性值枚举、savagery 的 `Figure` 分类体系），xylophone 的 `Tag`/`Renderable` 被 `object Xml extends Tag.Container` 阻塞。
++
++ 完成条件：没有名称由多于一个库导出到 `package soundness` 中，不存在仅为规避冲突而设的 `@unexported`，且 `etc/api-nesting-proposal.md` 中 R8 表的每一行都已应用，或已移入其“Reviewed and kept top-level”列表。
++

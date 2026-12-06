@@ -1,6 +1,40 @@
 jiku 2 language
 
-@ 0 34 0 1c16e465cb562ae8072e284457ae1994
+! - **Safety.** It is difficult or impossible to write Soundness code that fails surprisingly at
+!   runtime. Every API is total, or [declares the errors it raises](../philosophy/error-handling.md).
+!   Mutability is permitted only where separation checking proves it safe; capture checking
+!   enforces what signatures promise. Partiality anywhere — including in the Java and Scala
+!   standard libraries beneath us — undermines everything, so partial APIs are replaced, not
+!   tolerated.
+! - **Coherence.** APIs are predictable, clear and generalized. Similar things share one API;
+!   variation is a parameter, not a name. If two things share a name, they are the same thing; if
+!   they have different names, they are not.
+! - **Batteries included.** One platform for CLI applications, web applications (server and
+!   front-end), testing, scientific work and development tooling — built on
+!   open standards, not proprietary inventions, and modular enough that unused
+!   batteries cost nothing.
+! - **Parity of targets.** JVM, Android, JavaScript and WASM/WASI are all viable targets, no
+!   harder to build for than the JVM.
+! - **A native-feeling world.** Developing, debugging and running Soundness code never feels like
+!   operating an advanced system inside an environment that wasn't designed for it. Java encodings
+!   of values are never visible.
+! - **Learnable, documented, specified.** Every API is documented; every error message is
+!   informative and has a documented page; every novel idea has a specification. Documentation is
+!   written so that both people and AI agents can act on it reliably.
+! - **Migration-first stability.** APIs change whenever a better or safer design exists. Stability
+!   comes not from freezing APIs but from making migration cheap: every breaking change ships with
+!   instructions precise enough for an agent to execute.
+! - **A trusted toolchain.** Building, testing, debugging, exploring and distributing Soundness
+!   code happens through its own tools — `fury`, `fume`, `flame`, `fluence`, the `exegesis` LSP
+!   server, the `vivisection` debugger and the `synesthesia` MCP server — with releases that are
+!   attested, predictable and verifiable, and libraries distributed as LIRA files that are
+!   guaranteed to compose safely. TEL is the configuration language wherever configuration is
+!   needed. The tools that are not modules of this repository — fury, fume, flame, fluence — are
+!   developed in their own repositories; this roadmap tracks only what Soundness must provide for
+!   them. Soundness is built with the Proscala compiler, which is modifiable whenever safety
+!   demands it, under one constraint: published artifacts stay readable from the mainline Scala
+!   compiler.
+@ 0 23 0 0722b9b10867b13e004e88e981097366
 + - **安全。** 很难甚至不可能写出在运行时意外失败的 Soundness 代码。每个 API 要么是全函数，要么[声明它抛出的错误](../philosophy/error-handling.md)。只有在分离检查证明安全之处才允许可变性；捕获检查强制落实签名所承诺的内容。任何地方的偏函数性，包括我们底下的 Java 和 Scala 标准库中的，都会破坏一切，因此偏函数式的 API 要被替换，而不是被容忍。
 + - **一致性。** API 可预测、清晰且通用。相似的事物共用一个 API；差异是一个参数，而不是一个名字。如果两个事物同名，它们就是同一个事物；如果名字不同，它们就不是。
 + - **功能齐备。** 一个平台涵盖 CLI 应用、Web 应用（服务端和前端）、测试、科学计算和开发工具，构建于开放标准而非专有发明之上，并且足够模块化，未使用的部分不产生任何代价。

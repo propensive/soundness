@@ -1,4 +1,48 @@
 jiku 2 release
 
-@ 0 1 0 082137f78f2f38e61c3c95ce1d3d9962
-+ taxes agents hardest, because agents generalize aggressively from patterns.
+@ 0 6 0 099dac62941f927810f4a15670a335c4
++ Predictability is a safety property. Someone who has learned one corner of Soundness should be
++ able to guess the next one correctly. Similar operations share one API. Variation is expressed
++ in parameters and not in names. Names are honest: two declarations with the same name are the
++ same thing, and two with different names differ in meaning. A surface that breaks these rules
++ costs every user something on every lookup. It costs AI agents most, because they generalize
++ from patterns faster and further than people do.
+
+@ 0 2 0 066aaeb51b24ab230523fd39492a5681
++ Soundness exports its libraries through one package, so that a single import brings the whole
++ platform into scope. That makes the exported names one shared space, and coherence a property of
++ the whole and not of each library.
+
+@ 0 9 0 1be9c014de6a16611cf137883ec48ca0
++ ## Where it stands
+
+@ 0 2 0 12a95f5dcc0b7186041afe001e87d055
++ Every exported name has been inventoried and classified. No name is exported by two libraries.
++ Most multi-word names have moved inside the type that prefixed them, so a scene of a play is
++ `Play.Scene` and not `PlayScene`. The names of contextual instances are checked for uniqueness
++ by the build. Each release carries instructions, written for an agent, for every rename it
++ makes.
+
+@ 0 3 0 064a0d693208d94d0be9e9c787015ee8
++ ## What comes next
+
+@ 0 13 0 0f2c375d872924f71f90e3c990259037
++ The remaining multi-word names are nested (`api-1`). Names with two meanings are unified or
++ renamed, and families of synonyms settle on one word (`api-2`), with a check in the build that
++ keeps them so. The last abbreviations are spelled out (`api-3`).
+
+@ 0 1 0 16705ba005bdd02a1dbe8da07758db24
++ A harder case has no prefix to remove (`api-7`). A single general word, exported at the top
++ level, claims a whole concept when it names only one library's idea of it. Each is judged
++ individually. A name stays at the top level when it is its library's principal type, or when
++ the concept really is general.
+
+@ 0 2 0 1e3ce0f292c487fa0b43e79acf7acf3a
++ The naming standards are then checked by the build and not only by review (`api-4`). When every
++ category is done, the inventory is deleted (`api-5`). Its absence marks the point where
++ coherence is something to maintain and no longer something to restore.
+
+@ 0 88 0 0ce4566d9d91e4811bb02b2ebec5e407
++ From then on the measure is discipline (`api-6`): ten consecutive releases in which every
++ change to the exported surface came with migration instructions. An API can be improved without
++ fear when moving to the new one is cheap.

@@ -1,4 +1,18 @@
 jiku 2 language
 
+! # Machine-readable index of roadmap items. One `item` record per item across the
+! # nine track files in doc/roadmap/. This file is the single source of status:
+! # the prose files never claim completion; they link here.
+@ 0 6 0 011cb9d96dde30840906980f62b02235
++ # Machine-readable index of roadmap items. One `item` record per item across the
++ # nine track files in doc/roadmap/. This file is the single source of status:
++ # the prose files never claim completion; they link here.
+
+!   baseline  1669 while loops, 993 readUnchecked, 514 charAt in lib core (2026-10-21, after #2274 made the frozen Array the only immutable array; 1606, 476, 507 on 2026-09-25)
+!   criterion  no collection exposes a partial indexed apply (issue #1666); every remaining while is a shape doc/standards/loops.md sanctions, with a comment naming its invariant
+@ 0 2 0 076eba0b9b578ae808bc3fc5eb886f32
++   baseline  1669 loop while, 993 readUnchecked, 514 charAt di inti lib (2026-10-21, setelah #2274 menjadikan Array beku satu-satunya array imutabel; 1606, 476, 507 pada 2026-09-25)
++   criterion  tidak ada koleksi yang mengekspos apply berindeks parsial (issue #1666); setiap while yang tersisa adalah bentuk yang disahkan doc/standards/loops.md, dengan komentar yang menyebutkan invariannya
+
 @ 0 1 0 06ee319e3e4aeee80d45c8b54255e182
 +   criterion  doc/standards/capabilities.md ada, mendefinisikan setiap tag yang dikenali sensus, dan bagian-bagian resep di rep/DECISIONS.md menautkannya

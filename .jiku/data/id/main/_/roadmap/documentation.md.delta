@@ -1,8 +1,174 @@
 jiku 2 language
 
-@ 0 5 0 1768e3d6b7802c86041fe7e64edfc794
+! Documentation is part of the safety story. An undocumented API invites guessing, and guessing
+! is how surprising failures happen — for people and, more acutely, for AI agents, which will
+! confidently synthesize whatever the documentation fails to say. The standard is total coverage:
+! every module documented, every error code explained, every novel idea specified, and every
+! message following a written convention.
+@ 0 5 0 0214a437a4067a1b0fce8d01dd8d2db3
 + Dokumentasi adalah bagian dari kisah keamanan. API yang tidak terdokumentasi mengundang tebakan,
 + dan tebakan adalah cara kegagalan yang mengejutkan terjadi — bagi manusia dan, lebih parah lagi,
 + bagi agen AI, yang dengan yakin akan menyintesis apa pun yang tidak dikatakan dokumentasi.
 + Standarnya adalah cakupan total: setiap modul terdokumentasi, setiap kode galat dijelaskan, setiap
 + gagasan baru dispesifikasikan, dan setiap pesan mengikuti konvensi tertulis.
+
+! Done: #2306 (2026-10-21)
+!
+! `doc/standards/messages.md` was a self-declared stub, despite the message convention being
+! load-bearing across every module. The standard is now written: register, structure, vocabulary,
+! what a message must not contain, composition through `Communicable`, and log events.
+!
+! Done when:
+!
+!     grep -c 'Stub' doc/standards/messages.md    # 0
+!
+! ## doc-3: the legacy documentation systems retire
+!
+! Done: #1791 (2026-08-14)
+! Baseline was 92 files of per-module readme boilerplate, and 98 `lib/*/doc/` directories
+! (measured 2026-08-01). The boilerplate predated the monorepo; whatever in `lib/*/doc/` was
+! worth keeping moved into `doc/soundness/modules/` topics, and the rest was deleted rather than left to
+! mislead. No `lib/*/doc/` directory remains, and the boilerplate phrase matches nothing.
+!
+! ## doc-4: every module is covered by a topic
+!
+! Done: #2306 (2026-10-21)
+! Baseline was 99 topics in `doc/soundness/modules/` and 1 of 144 libraries uncovered (measured 2026-09-25; 91 topics and 35 uncovered on 2026-08-01); 101 topics cover 145 of 145 on 2026-10-21
+!
+! Every published module is covered by at least one `doc/soundness/modules/` topic, and a coverage script
+! maps modules to topics so orphans are visible: `etc/check-doc-coverage.py`, run by `make
+! build`, exits non-zero on an orphan. The last one, burdock, is covered by `packaging.md`; the
+! `COVERED_BY` entry that named that topic for ziggurat (a library #1973 removed) now names
+! burdock.
+!
+! Done when:
+!
+!     python3 etc/check-doc-coverage.py    # every library covered, exit 0
+!
+! ## doc-5: API documentation is generated and published
+!
+! Horizon: mid
+! Baseline: every published `docJar` is empty — `build.mill` overrides the task to write an empty jar (measured 2026-09-25, unchanged since 2026-08-01)
+!
+! The extraction pipeline is the shared foundation: fluence searches it (`tool-7`) and
+! API-derived versioning diffs it (`dist-4`). Published API documentation is the immediate
+! deliverable.
+!
+! Done when: every published component's documentation artifact is non-empty, and the API
+! documentation is published for every release.
+!
+! ## doc-6: the website derives from `doc/`
+!
+! Horizon: mid
+!
+! The prose under `web/res/content/` duplicates philosophy material by hand: ten pages, last
+! touched in #801, each an older and shorter copy of a `doc/philosophy/` page. The website
+! renders from `doc/` — one source, no parallel copies.
+!
+! Done when: `web/res/content/` contains no hand-maintained duplicate of any `doc/` page.
+!
+! ## doc-7: novel ideas are one hop away
+!
+! Horizon: long
+!
+! Every novel idea in Soundness — capture checking in practice, separation-checked mutability,
+! delimited scopes, declared errors — has a philosophy page, and every API that embodies the idea
+! links to it. A reader is never more than one hop from the explanation.
+!
+! Done when: a link check verifies that each philosophy page is referenced from the topic guides
+! of the modules that embody it, and it runs in the ordinary build.
+!
+! ## doc-8: the walkthrough
+!
+! Horizon: long
+! Needs: tool-2, tool-4
+!
+! The integrative test of learnability, and the gate's final criterion: a from-nothing tutorial
+! that an agent can execute end-to-end — new project, build with fury, test with fume, deploy a
+! JVM-and-JavaScript web application — using only `doc/` and ecosystem tools.
+!
+! Done when: the walkthrough is executed by an agent in CI and the run is recorded with each
+! release.
+@ 0 4 0 041afab4e10e923e11e662690b80fcca
++ Selesai: #2306 (2026-10-21)
++
++ `doc/standards/messages.md` dulunya menyatakan dirinya sendiri sebagai kerangka, padahal konvensi
++ pesan menopang setiap modul. Standarnya kini sudah ditulis: register, struktur, kosakata, apa yang
++ tidak boleh dimuat sebuah pesan, komposisi melalui `Communicable`, dan peristiwa log.
++
++ Selesai bila:
++
++     grep -c 'Stub' doc/standards/messages.md    # 0
++
++ ## doc-3: sistem dokumentasi lama dipensiunkan
++
++ Selesai: #1791 (2026-08-14)
++ Garis dasarnya adalah 92 berkas boilerplate readme per modul, dan 98 direktori `lib/*/doc/`
++ (diukur 2026-08-01). Boilerplate itu lebih tua daripada monorepo; apa pun di `lib/*/doc/` yang
++ layak dipertahankan dipindahkan ke topik-topik `doc/soundness/modules/`, dan sisanya dihapus
++ alih-alih dibiarkan menyesatkan. Tidak ada lagi direktori `lib/*/doc/`, dan frasa boilerplate itu
++ tidak cocok dengan apa pun.
++
++ ## doc-4: setiap modul dicakup oleh sebuah topik
++
++ Selesai: #2306 (2026-10-21)
++ Garis dasarnya adalah 99 topik di `doc/soundness/modules/` dan 1 dari 144 pustaka belum tercakup (diukur 2026-09-25; 91 topik dan 35 belum tercakup pada 2026-08-01); 101 topik mencakup 145 dari 145 pada 2026-10-21
++
++ Setiap modul yang dipublikasikan dicakup oleh setidaknya satu topik `doc/soundness/modules/`, dan
++ sebuah skrip cakupan memetakan modul ke topik sehingga modul yatim terlihat:
++ `etc/check-doc-coverage.py`, yang dijalankan oleh `make
++ build`, keluar dengan status bukan nol jika ada modul yatim. Yang terakhir, burdock, dicakup
++ oleh `packaging.md`; entri `COVERED_BY` yang dulu menyebut topik itu untuk ziggurat (pustaka yang
++ dihapus oleh #1973) kini menyebut burdock.
++
++ Selesai bila:
++
++     python3 etc/check-doc-coverage.py    # every library covered, exit 0
++
++ ## doc-5: dokumentasi API dihasilkan dan dipublikasikan
++
++ Horizon: menengah
++ Garis dasar: setiap `docJar` yang dipublikasikan kosong — `build.mill` menimpa task itu agar menulis jar kosong (diukur 2026-09-25, tidak berubah sejak 2026-08-01)
++
++ Pipeline ekstraksi adalah fondasi bersama: fluence melakukan pencarian di dalamnya (`tool-7`) dan
++ pemversian yang diturunkan dari API membandingkan perbedaannya (`dist-4`). Dokumentasi API yang
++ dipublikasikan adalah hasil yang segera.
++
++ Selesai bila: artefak dokumentasi setiap komponen yang dipublikasikan tidak kosong, dan dokumentasi
++ API dipublikasikan untuk setiap rilis.
++
++ ## doc-6: situs web diturunkan dari `doc/`
++
++ Horizon: menengah
++
++ Prosa di bawah `web/res/content/` menduplikasi materi filosofi secara manual: sepuluh halaman,
++ terakhir disentuh di #801, masing-masing salinan yang lebih tua dan lebih pendek dari sebuah
++ halaman `doc/philosophy/`. Situs web ditampilkan dari `doc/` — satu sumber, tanpa salinan paralel.
++
++ Selesai bila: `web/res/content/` tidak memuat duplikat yang dipelihara manual dari halaman `doc/`
++ mana pun.
++
++ ## doc-7: gagasan baru hanya berjarak satu lompatan
++
++ Horizon: jauh
++
++ Setiap gagasan baru dalam Soundness — pemeriksaan capture dalam praktik, mutabilitas yang
++ diperiksa separasinya, cakupan yang dibatasi, galat yang dideklarasikan — memiliki halaman
++ filosofi, dan setiap API yang mewujudkan gagasan itu menautkan ke halaman tersebut. Pembaca tidak
++ pernah berjarak lebih dari satu lompatan dari penjelasannya.
++
++ Selesai bila: sebuah pemeriksaan tautan memverifikasi bahwa setiap halaman filosofi dirujuk dari
++ panduan topik modul-modul yang mewujudkannya, dan pemeriksaan itu berjalan dalam build biasa.
++
++ ## doc-8: panduan langkah demi langkah
++
++ Horizon: jauh
++ Membutuhkan: tool-2, tool-4
++
++ Uji integratif atas kemudahan dipelajari, dan kriteria terakhir gerbang ini: tutorial dari nol
++ yang dapat dijalankan sebuah agen dari awal hingga akhir — proyek baru, build dengan fury, tes
++ dengan fume, deploy aplikasi web JVM-dan-JavaScript — hanya dengan memakai `doc/` dan perkakas
++ ekosistem.
++
++ Selesai bila: panduan langkah demi langkah itu dijalankan oleh sebuah agen di CI dan hasil
++ jalannya dicatat bersama setiap rilis.

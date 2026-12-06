@@ -1,4 +1,18 @@
 jiku 2 language
 
+! # Machine-readable index of roadmap items. One `item` record per item across the
+! # nine track files in doc/roadmap/. This file is the single source of status:
+! # the prose files never claim completion; they link here.
+@ 0 6 0 011cb9d96dde30840906980f62b02235
++ # Машиночитаемый указатель пунктов дорожной карты. Одна запись `item` на каждый пункт во
++ # всех девяти файлах направлений в doc/roadmap/. Этот файл — единственный источник статуса:
++ # прозаические файлы никогда не заявляют о завершении; они ссылаются сюда.
+
+!   baseline  1669 while loops, 993 readUnchecked, 514 charAt in lib core (2026-10-21, after #2274 made the frozen Array the only immutable array; 1606, 476, 507 on 2026-09-25)
+!   criterion  no collection exposes a partial indexed apply (issue #1666); every remaining while is a shape doc/standards/loops.md sanctions, with a comment naming its invariant
+@ 0 2 0 076eba0b9b578ae808bc3fc5eb886f32
++   baseline  1669 циклов while, 993 readUnchecked, 514 charAt в core-исходниках lib (2026-10-21, после того как #2274 сделал замороженный Array единственным неизменяемым массивом; 1606, 476, 507 на 2026-09-25)
++   criterion  ни одна коллекция не предоставляет частичного индексного apply (issue #1666); каждый оставшийся while имеет форму, которую допускает doc/standards/loops.md, и снабжён комментарием, называющим его инвариант
+
 @ 0 1 0 06ee319e3e4aeee80d45c8b54255e182
 +   criterion  doc/standards/capabilities.md существует, определяет каждый тег, который распознаёт перепись, и разделы с рецептами в rep/DECISIONS.md ссылаются на него
