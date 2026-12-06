@@ -40,6 +40,7 @@ import gigantism.*
 import panopticon.*
 import prepositional.*
 import rudiments.*
+import rudiments.sortingAlgorithms.timsort
 import vacuous.*
 
 object internal:
@@ -66,11 +67,22 @@ object internal:
       val parameters = fieldSymbols(Type[self])
       val annotations = matching[operand](Type[self].symbol.lay(List[Term]())(_.annotations))
 
-      val selected = Type[plane] match
-        case Type.Constant(field: String) => parameters.filter(_.name.s == field)
-        case _                            => parameters
+      // Whether a field carries one of the annotations sought, `@experimental` aside.
+      def carries(parameter: Symbol.Field): Boolean =
+        parameter.annotations.exists: annotation =>
+          annotation.tpe <:< Type[operand]
+          && !annotation.tpe.<:<(Type[scala.annotation.experimental])
 
-      val annotated = selected.filter(parameter => List.size(parameter.annotations) > 0)
+      // A field named by the plane must exist: the structure is known here, so a name which is
+      // not a field is a mistake to report, not an empty answer (#2448). The named field is
+      // the answer even if it carries none of the annotations, so that its lens is available.
+      // Without a plane, a field is listed only if it carries one of them.
+      val annotated: List[Symbol.Field] = Type[plane] match
+        case Type.Constant(name: String) =>
+          List(parameters.seek(_.name.s == name).or(halt(missing(Type[self], name.tt))))
+
+        case _ =>
+          parameters.filter(carries)
 
       val entries: List[Term of (Text, Set[operand])] = annotated.map: parameter =>
         '{(${Term(parameter.name.s)}.tt, ${matching[operand](parameter.annotations)})}
@@ -103,6 +115,29 @@ object internal:
             ( Map(${Term.varargs[(Text, Set[operand])](subtypes)}*) )
         }
 
+
+  // Why a type has no field `name`, with the fields it does have.
+  private def missing(self: Type, name: Text)(using Quotes): Message =
+    val names: Text = List.iterator(fieldSymbols(self)).map(_.name.s).mkString(", ").tt
+    val typeName: Text = classOf(self).lay(self.show)(_.name)
+
+    if names.s.isEmpty then m"$typeName has no field $name; it has no fields"
+    else m"$typeName has no field $name; its fields are $names"
+
+  // The reason there is no `Annotated` instance, for the diagnostic given; it always aborts.
+  def absent[operand <: StaticAnnotation: Lucid, self: Lucid, plane: Lucid, limit: Lucid]
+    ( using Quotes )
+  :   Term of (? <: (self is Annotated by operand on plane under limit)) =
+
+    Type[plane] match
+      case Type.Constant(name: String) =>
+        if !fieldSymbols(Type[self]).exists(_.name.s == name)
+        then halt(missing(Type[self], name.tt))
+
+      case _ =>
+        ()
+
+    halt(m"the annotations of ${Type[self].show} cannot be read")
 
   // The class a derivation is about. `classSymbol`, not `symbol`: wisteria derives
   // `derivation & Product`, and an intersection has no type symbol, but its class symbol is
@@ -208,7 +243,22 @@ object internal:
     val symbol: Symbol.Class =
       Type[entity].classSymbol.or(halt(m"the type ${Type[entity].show} has no class"))
 
-    val readable: List[Symbol.Field] = symbol.values.filter(_.info <:< Type[value])
+    val parameters: List[Symbol.Field] = symbol.constructor.parameters.bind(identity(_))
+
+    // The fields in the order they are declared (#2447): the primary constructor's parameters
+    // first, then the rest by their position in the source. A class's values are in no
+    // particular order.
+    val readable: List[Symbol.Field] =
+      val fields = symbol.values.filter(_.info <:< Type[value])
+      val declared: List[Symbol.Field] = parameters.bind: parameter =>
+        fields.seek(_.name == parameter.name).lay(List[Symbol.Field]())(List(_))
+
+      val others: List[Symbol.Field] =
+        fields.filter { field => !parameters.exists(_.name == field.name) }
+        . order(_.position.lay(Int.MaxValue)(_.start))
+
+      List(declared, others).bind(identity(_))
+
     def label(field: Symbol): Term of Text = '{${Term(field.name.s)}.tt}
 
     val readers: List[Term of (? <: (Text, entity => value))] = readable.map: field =>
@@ -222,8 +272,6 @@ object internal:
     // an arbitrary `value` into it, so a heterogeneous record dereferenced `to Any` reads every
     // field but writes none, rather than failing to derive at all. The lens's `Self` is the
     // field-name singleton, matching panopticon's own `deref`.
-    val parameters: List[Symbol.Field] = symbol.constructor.parameters.bind(identity(_))
-
     val writable: List[Symbol.Field] =
       readable.filter(Type[value] <:< _.info).filter: field =>
         parameters.exists(_.name == field.name)
