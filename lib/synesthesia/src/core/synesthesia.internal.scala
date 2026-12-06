@@ -55,8 +55,7 @@ import zephyrine.*
 
 object internal:
   def prompt(context: Term of StringContext, arguments0: Term of Seq[Any], human: Boolean)
-    ( using Quotes )
-  :   Term of (? <: Discourse) =
+  :   Macro[Discourse] =
 
     val parts: List[String] =
       context.value.or(halt(m"the interpolated string is not a literal")).parts.to(List)
@@ -91,7 +90,7 @@ object internal:
     if human then '{Discourse.Human($result.tt)} else '{Discourse.Agent($result.tt)}
 
 
-  def spec[interface: Lucid](using Quotes): Term of (interface is Mcp.Specification) =
+  def spec[interface: Lucid]: Macro[interface is Mcp.Specification] =
     val interfaceClass: Symbol.Class =
       Type[interface].classSymbol.or(halt(m"${Type[interface].show} is not a class or a trait"))
 

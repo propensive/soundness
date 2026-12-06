@@ -43,7 +43,7 @@ import prepositional.*
 import vacuous.*
 
 object internal:
-  def location(using Quotes): Term of Codepoint =
+  def location: Macro[Codepoint] =
     val position = Position.expansion
 
     '{Codepoint(${Term(position.path.s)}.tt, ${Term(position.line + 1)})}
@@ -56,7 +56,7 @@ object internal:
         "final", "interface", "static", "void", "class", "finally", "long", "strictfp", "volatile",
         "const", "float", "native", "super", "while" )
 
-  def fqcn(context: Term of StringContext)(using Quotes): Term of Fqcn =
+  def fqcn(context: Term of StringContext): Macro[Fqcn] =
     // The name is validated at expansion time; the runtime re-parse of the checked, canonical
     // form is gated by `Unsafe`. (Splicing the parts as an array trips capture-checked `ToExpr`
     // synthesis.)

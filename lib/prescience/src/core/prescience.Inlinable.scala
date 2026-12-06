@@ -55,5 +55,5 @@ import prepositional.*
 // same-run instance), the deriving macro splices a call to the runtime
 // sibling `readRuntime` instead.
 trait Inlinable extends Typeclass:
-  def read(input: Term of String)(using Quotes): Term of Self
+  def read(input: Term of String): Macro[Self]
   def readRuntime(input: String): Self

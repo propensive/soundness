@@ -148,7 +148,7 @@ object internal:
 
         . getOrElse(whole)
 
-  def semver(context0: Term of StringContext)(using Quotes): Term of Semver =
+  def semver(context0: Term of StringContext): Macro[Semver] =
     import unsafeExceptions.canThrowAny
 
     val versionText = context0.value.or(halt(m"the version is not a literal")) match

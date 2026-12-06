@@ -43,6 +43,6 @@ private[urticose] object dnsMacros:
   import prepositional.*
   import vacuous.*
 
-  def name(context: Term of StringContext)(using Quotes): Term of Dns.Name = abortive:
+  def name(context: Term of StringContext): Macro[Dns.Name] = abortive:
     val text = context.value.or(halt(m"the interpolated string is not a literal")).parts.head.tt
     Term(Dns.Name.parse(text))

@@ -52,7 +52,7 @@ object internal:
   def argument[param](json: Json)(using param is Json.Decodable): Optional[param] =
     safely(json.as[param])
 
-  def toolkit[tools: Lucid](target: Term of tools)(using Quotes): Term of Toolkit =
+  def toolkit[tools: Lucid](target: Term of tools): Macro[Toolkit] =
     // A method's annotations, and those of the methods it overrides.
     def annotations(method: Symbol.Method): List[Term] =
       List.concat(method.annotations, method.overridden.bind(_.annotations))
@@ -108,8 +108,7 @@ object internal:
       ( name:    Term of Text,
         request: Term of Map[Text, Json],
         tactic:  Term of (? <: Tactic[Llm.Error]^) )
-      ( using Quotes )
-    :   Term of Json =
+    :   Macro[Json] =
 
       def invoke(method: Symbol.Method): Term of Json =
         val params: List[Term] = explicit(method).map: param =>

@@ -45,7 +45,7 @@ import symbolism.*
 import vacuous.*
 
 object internal:
-  def query(values: Term of Seq[(Label, Any)])(using Quotes): Term of Query =
+  def query(values: Term of Seq[(Label, Any)]): Macro[Query] =
     def recur(terms: List[Term of (Label, Any)], done: List[Term of List[(Text, Text)]] = Nil)
     :   Term of Query =
 

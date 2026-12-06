@@ -163,9 +163,7 @@ object internal:
 
     given showable: Day is Showable = _.toString.tt
 
-  def tzInterpolator[parts <: Tuple: Lucid](insertions: Term of Seq[Any])(using Quotes)
-  :   Term of Timezone =
-
+  def tzInterpolator[parts <: Tuple: Lucid](insertions: Term of Seq[Any]): Macro[Timezone] =
     val name: String = Interpolation.decodeParts[parts] match
       case List(part) => part
       case _          => halt(m"a timezone literal cannot have substitutions")
@@ -350,8 +348,8 @@ object internal:
 
     t"$n$suffix"
 
-  def tsInterpolator[parts <: Tuple: Lucid](insertions: Term of Seq[Any])(using Quotes)
-  :   Term of (Year | Monthstamp | Date | Timestamp | Moment) =
+  def tsInterpolator[parts <: Tuple: Lucid](insertions: Term of Seq[Any])
+  :   Macro[Year | Monthstamp | Date | Timestamp | Moment] =
 
     val part: String = Interpolation.decodeParts[parts] match
       case List(part) => part
@@ -391,9 +389,7 @@ object internal:
         result
 
 
-  def durInterpolator[parts <: Tuple: Lucid](insertions: Term of Seq[Any])(using Quotes)
-  :   Term of Timespan =
-
+  def durInterpolator[parts <: Tuple: Lucid](insertions: Term of Seq[Any]): Macro[Timespan] =
     val part: String = Interpolation.decodeParts[parts] match
       case List(part) => part
       case _          => halt(m"a duration literal cannot contain substitutions")
@@ -412,8 +408,7 @@ object internal:
   // month radix so its calendar components add correctly.
   def recInterpolator[parts <: Tuple: Lucid, origins <: Tuple: Lucid]
     ( insertions: Term of Seq[Any] )
-    ( using Quotes )
-  :   Term of (? <: Recurrence.Literal) =
+  :   Macro[Recurrence.Literal] =
 
     val parts = Interpolation.decodeParts[parts]
 
@@ -497,7 +492,7 @@ object internal:
   // compile-time literals (the `2012-Mar-8` form), validate the date against the Gregorian
   // calendar at compile time and emit its Julian day number directly. Otherwise emit the runtime
   // check, preserving today's behaviour. (Calendar-awareness is layered on in a later step.)
-  def monthstampMinus(left: Term of Monthstamp, right: Term of Int)(using Quotes): Term of Date =
+  def monthstampMinus(left: Term of Monthstamp, right: Term of Int): Macro[Date] =
     // The names which inlining bound to the operators' arguments are replaced by those
     // arguments; any `val` which is left in either tree is gathered, so that a reference to it
     // can be followed to its value.
@@ -616,7 +611,7 @@ object internal:
       case _ =>
         unresolved(m"the month is not a literal `Monthstamp`")
 
-  def validTime(time: Term of Double, pm: Boolean)(using Quotes): Term of Clockface =
+  def validTime(time: Term of Double, pm: Boolean): Macro[Clockface] =
     time.uninlined match
       case lit @ Term.Literal(d: Double) =>
         val hour = d.toInt

@@ -45,7 +45,7 @@ import prepositional.*
 object IntInlinable extends Inlinable:
   type Self = Int
 
-  def read(input: Term of String)(using Quotes): Term of Int =
+  def read(input: Term of String): Macro[Int] =
     '{java.lang.Integer.parseInt($input.trim.nn)}
 
   def readRuntime(input: String): Int =
@@ -53,7 +53,7 @@ object IntInlinable extends Inlinable:
 
 object StringInlinable extends Inlinable:
   type Self = String
-  def read(input: Term of String)(using Quotes): Term of String = input
+  def read(input: Term of String): Macro[String] = input
 
   def readRuntime(input: String): String =
     throw AssertionError("runtime tier invoked for a static instance")
@@ -61,7 +61,7 @@ object StringInlinable extends Inlinable:
 object BooleanInlinable extends Inlinable:
   type Self = Boolean
 
-  def read(input: Term of String)(using Quotes): Term of Boolean =
+  def read(input: Term of String): Macro[Boolean] =
     '{java.lang.Boolean.parseBoolean($input.trim.nn)}
 
   def readRuntime(input: String): Boolean =
@@ -78,7 +78,7 @@ object Celsius:
   given inlinable: (dummy: DummyImplicit) => (Celsius is Inlinable) = new Inlinable:
     type Self = Celsius
 
-    def read(input: Term of String)(using Quotes): Term of Celsius =
+    def read(input: Term of String): Macro[Celsius] =
       '{Celsius(java.lang.Integer.parseInt($input.trim.nn))}
 
     def readRuntime(input: String): Celsius =

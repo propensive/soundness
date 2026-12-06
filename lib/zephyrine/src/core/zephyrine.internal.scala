@@ -43,8 +43,7 @@ import vacuous.*
 object internal:
   def consume
     ( cursor: Term of Cursor[?, ?], text0: Term of String, otherwise: Term of Unit )
-    ( using Quotes )
-  :   Term of Unit =
+  :   Macro[Unit] =
 
     val text = text0.value.or(halt(m"the text to consume is not a literal"))
 

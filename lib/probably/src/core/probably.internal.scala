@@ -56,8 +56,7 @@ object internal:
       action:       Term of (? <: Trial[test] => result),
       discard:      Boolean,
       verified:     Boolean )
-    ( using Quotes )
-  :   Term of result =
+  :   Macro[result] =
 
     val discardTerm: Term of Boolean = Term(discard)
     val verifiedTerm: Term of Boolean = Term(verified)
@@ -177,8 +176,7 @@ object internal:
   // never run at all.
   def check[test: Lucid]
     ( test: Term of (? <: Test[test]^), predicate: Term of (? <: test => Boolean) )
-    ( using Quotes )
-  :   Term of test =
+  :   Macro[test] =
 
     handle[test, test](test, predicate, '{(t: Trial[test]) => t.get}, false, false)
 
@@ -195,8 +193,7 @@ object internal:
   // its assertions may close over anything, and one queued past its scope could hang a run.
   def assert[test: Lucid]
     ( test: Term of (? <: Test[test]), predicate: Term of (? <: test => Boolean) )
-    ( using Quotes )
-  :   Term of Unit =
+  :   Macro[Unit] =
 
     handle[test, Unit]('{pure[test]($test)}, predicate, '{(trial: Trial[test]) => ()}, true, captureChecked)
 

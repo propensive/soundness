@@ -47,7 +47,7 @@ object internal:
   // union is a `TermRef` — the singleton type of the stable value the application declared —
   // so the status values are recovered by referring to those terms again. `Nothing`, the
   // instantiation when a block returns no status at all, contributes nothing.
-  def admissible[result: Lucid](using Quotes): Term of (result is Status.Admissible) =
+  def admissible[result: Lucid]: Macro[result is Status.Admissible] =
     def decompose(tpe: Type): List[Type] = tpe.dealias match
       case Type.Union(left, right) => decompose(left) + decompose(right)
       case other                   => List(other)

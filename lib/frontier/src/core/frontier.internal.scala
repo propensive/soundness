@@ -103,7 +103,7 @@ object internal:
 
       member.lay[List[Symbol]](Nil)(List(_))
 
-  def explain[target: Lucid](using Quotes): Term of target =
+  def explain[target: Lucid]: Macro[target] =
     // The catch-all `given`s to exclude from the diagnostic re-search so it
     // doesn't propose (or recurse into) itself. Resolved by name and guarded
     // against absence — the real recursion stop is the name check in `seek`.

@@ -52,9 +52,7 @@ import symbolism.*
 import vacuous.*
 
 object internal:
-  def introspection[value](value: Term of value, inlining: Term of Boolean)(using Quotes)
-  :   Term of Tasty.Tree =
-
+  def introspection[value](value: Term of value, inlining: Term of Boolean): Macro[Tasty.Tree] =
     def serialize(tree: Tasty.Tree): Term of Tasty.Tree = tree match
       case Tasty.Tree(tag, typeName, name, expr, source, nodes, param, term, definitional) =>
         val nodes2: List[Term of Tasty.Tree] = nodes.map(serialize(_))
@@ -681,7 +679,7 @@ object internal:
 
     Tasty.Symbol(prefix, symbol.name, flags, properties, details)
 
-  def serialize(symbol: Tasty.Symbol)(using Quotes): Term of Tasty.Symbol =
+  def serialize(symbol: Tasty.Symbol): Macro[Tasty.Symbol] =
     // Lifted as a `String`, reconstructing the `Text` at runtime (`.tt`): `ToExpr[Text]` would
     // lift a reach capability into the generated code.
     def liftText(text: Text): Term of Text = '{${Term(text.s)}.tt}

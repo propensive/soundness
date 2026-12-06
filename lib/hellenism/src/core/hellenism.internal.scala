@@ -59,7 +59,7 @@ object internal extends Hellenism2:
   extension (classRef: ClassRef)
     def classloader: Classloader = new Classloader(classRef.getClassLoader().nn)
 
-  def classpath(context: Term of StringContext)(using Quotes): Term of Resource =
+  def classpath(context: Term of StringContext): Macro[Resource] =
     val name: String = context.value.or(halt(m"the path is not a literal")).parts.head
 
     val path = safely(name.tt.as[Path on Classpath]).or:
@@ -93,7 +93,7 @@ object internal extends Hellenism2:
       case '[type result <: Resource; result] => '{$resource.asInstanceOf[result]}
 
 trait Hellenism2:
-  def makeClass[template <: AnyKind: Lucid](using Quotes): Term of ClassRef =
+  def makeClass[template <: AnyKind: Lucid]: Macro[ClassRef] =
     val symbol = Type[template].classSymbol.or:
       halt(m"the type ${Type[template].show} does not have a class")
 

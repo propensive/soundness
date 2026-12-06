@@ -56,9 +56,7 @@ object internal:
   // typeclasses at the macro level, run the State machine at compile time
   // to surface bracket-matching errors, and emit a runtime sequence of
   // parse/insert calls against the same State machine.
-  def eMacro(context: Term of StringContext, insertions: Term of Seq[Any])(using Quotes)
-  :   Term of Teletype =
-
+  def eMacro(context: Term of StringContext, insertions: Term of Seq[Any]): Macro[Teletype] =
     val parts: List[String] =
       context.value.or:
         halt(m"the StringContext extension method parameter does not appear to be inline")

@@ -67,7 +67,7 @@ object internal:
     else
       (36, m"it has ${text.length} characters, and needs 36")
 
-  def uuid(context: Term of StringContext)(using Quotes): Term of Uuid =
+  def uuid(context: Term of StringContext): Macro[Uuid] =
     val text: String = context.value.or(halt(m"the UUID is not a literal")).parts.head
 
     given Diagnostics = Diagnostics.omit

@@ -44,7 +44,7 @@ import prepositional.*
 import vacuous.*
 
 object protointernal:
-  def bin(context: Term of StringContext)(using Quotes): Term of AnyVal =
+  def bin(context: Term of StringContext): Macro[AnyVal] =
     val bits = context.value.or(halt(m"the binary value is not a literal")).parts.head
 
     bits.indexWhere { ch => ch != '0' && ch != '1' && ch != ' ' }.match
@@ -66,7 +66,7 @@ object protointernal:
       case 64 => Term(long)
       case _  => halt(27, 5, m"a binary literal must be 8, 16, 32 or 64 bits long")
 
-  def hex(context: Term of StringContext)(using Quotes): Term of (? <: Array[Byte]^{}) =
+  def hex(context: Term of StringContext): Macro[Array[Byte]^{}] =
     val nibbles = context.value.or(halt(m"the hexadecimal value is not a literal")).parts.head
     val nibbles2 = nibbles.map(_.toLower)
 
@@ -98,23 +98,23 @@ object protointernal:
     '{Array.from(${Term(bytes.stdlib)})}
     . asInstanceOf[Expr[Array[Byte]^{}]]
 
-  def parseU64(digits: Term of String)(using Quotes): Term of Long = digits.value.absolve match
+  def parseU64(digits: Term of String): Macro[Long] = digits.value.absolve match
     case Unset          => '{JLong.parseUnsignedLong($digits)}
     case digits: String => Term(JLong.parseUnsignedLong(digits))
 
-  def parseS64(digits: Term of String)(using Quotes): Term of Long = digits.value.absolve match
+  def parseS64(digits: Term of String): Macro[Long] = digits.value.absolve match
     case Unset          => '{JLong.parseLong($digits)}
     case digits: String => Term(JLong.parseLong(digits))
 
-  def parseU32(digits: Term of String)(using Quotes): Term of Int = digits.value.absolve match
+  def parseU32(digits: Term of String): Macro[Int] = digits.value.absolve match
     case Unset          => '{JInt.parseUnsignedInt($digits)}
     case digits: String => Term(JInt.parseUnsignedInt(digits))
 
-  def parseS32(digits: Term of String)(using Quotes): Term of Int = digits.value.absolve match
+  def parseS32(digits: Term of String): Macro[Int] = digits.value.absolve match
     case Unset          => '{JInt.parseInt($digits)}
     case digits: String => Term(JInt.parseInt(digits))
 
-  def parseU16(digits: Term of String)(using Quotes): Term of Short = digits.value.absolve match
+  def parseU16(digits: Term of String): Macro[Short] = digits.value.absolve match
     case Unset => '{JInt.parseInt($digits).toShort}
 
     case digits: String =>
@@ -124,7 +124,7 @@ object protointernal:
 
       Term(int.toShort)
 
-  def parseS16(digits: Term of String)(using Quotes): Term of Short = digits.value.absolve match
+  def parseS16(digits: Term of String): Macro[Short] = digits.value.absolve match
     case Unset => '{JInt.parseInt($digits).toShort}
 
     case digits: String =>
@@ -138,7 +138,7 @@ object protointernal:
 
       Term(int.toShort)
 
-  def parseU8(digits: Term of String)(using Quotes): Term of Byte = digits.value.absolve match
+  def parseU8(digits: Term of String): Macro[Byte] = digits.value.absolve match
     case Unset => '{JInt.parseInt($digits).toByte}
 
     case digits: String =>
@@ -148,7 +148,7 @@ object protointernal:
 
       Term(int.toByte)
 
-  def parseS8(digits: Term of String)(using Quotes): Term of Byte = digits.value.absolve match
+  def parseS8(digits: Term of String): Macro[Byte] = digits.value.absolve match
     case Unset => '{JInt.parseInt($digits).toByte}
 
     case digits: String =>
@@ -166,8 +166,7 @@ object protointernal:
       bound:       Term of (Int | Double | Char | Byte | Short | Long | Float),
       strict:      Term of Boolean,
       greaterThan: Term of Boolean )
-    ( using Quotes )
-  :   Term of Boolean =
+  :   Macro[Boolean] =
 
     val errorMessage = m"this cannot be written as a range expression"
     val greater: Boolean = greaterThan.value.or(halt(27, 16, errorMessage))

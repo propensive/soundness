@@ -119,8 +119,7 @@ object internal:
       payload:  Term of payload,
       postable: Term of (? <: (payload is Postable)^),
       client:   Term of (Http.Client onto target) )
-    ( using Quotes )
-  :   Term of Http.Response =
+  :   Macro[Http.Response] =
 
     headers.narrow[Seq[Any]].absolve match
       case Term.Varargs(terms) =>
@@ -174,8 +173,7 @@ object internal:
       online:   Term of Online,
       loggable: Term of (Http.Event is Loggable),
       client:   Term of (Http.Client onto target) )
-    ( using Quotes )
-  :   Term of Http.Response =
+  :   Macro[Http.Response] =
 
     headers.absolve match
       case Term.Varargs(terms) =>
@@ -206,9 +204,7 @@ object internal:
           }
 
 
-  def response(headers: Term of Seq[Any])(using Quotes)
-  :   Term of (Http.Response.Protoresponse | Http.Response) =
-
+  def response(headers: Term of Seq[Any]): Macro[Http.Response.Protoresponse | Http.Response] =
     headers.absolve match
       case Term.Varargs(terms) =>
         val served: Optional[Term of (Http.Response.Protoresponse | Http.Response)] = terms match

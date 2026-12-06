@@ -65,7 +65,7 @@ object protointernal:
 
     recur(tpe).distinct
 
-  def disintersection[intersection: Lucid](using Quotes): Term of (? <: Tuple) =
+  def disintersection[intersection: Lucid]: Macro[Tuple] =
     build(decompose(Type[intersection].dealias)).absolve match
       case '[type tupleType <: Tuple; tupleType] => '{null.asInstanceOf[tupleType]}
 
@@ -123,7 +123,7 @@ object protointernal:
 
     faults.take(1)
 
-  def extractor(context: Term of StringContext)(using Quotes): Term of (? <: Any) =
+  def extractor(context: Term of StringContext): Macro[Any] =
     val string: String =
       context.value.or(halt(m"the interpolated string is not a literal")).parts.head
 
@@ -136,7 +136,7 @@ object protointernal:
   // Infers the most precise `Name` type for the literal `text`: the intersection of the `Self`
   // planes of every in-scope `Nominative` whose rules all accept it. If no plane in scope accepts
   // the identifier, compilation fails.
-  def inferName[text <: Label: Lucid](using Quotes): Term of (? <: Any) =
+  def inferName[text <: Label: Lucid]: Macro[Any] =
     val name: Text = constant[text].tt
 
     val planes: List[Type] =
@@ -177,7 +177,7 @@ object protointernal:
 
     decompose(Term.summon[system is Nominative].let(limit(_)).or(absent))
 
-  def makeName[system: Lucid](name: Term of Text)(using Quotes): Term of Name[system] =
+  def makeName[system: Lucid](name: Term of Text): Macro[Name[system]] =
     val checks = rules[system].foldLeft[Term of Unit]('{()}): (term, next) =>
       next.absolve match
         case '[type param <: String; type rule <: Check[param]; rule] =>
@@ -196,7 +196,7 @@ object protointernal:
 
   // Whether a text satisfies every rule of the plane's names, with no error to raise: the
   // conjunction of the same checks `makeName` makes one by one.
-  def admits[system: Lucid](name: Term of Text)(using Quotes): Term of Boolean =
+  def admits[system: Lucid](name: Term of Text): Macro[Boolean] =
     rules[system].foldLeft[Term of Boolean]('{true}): (term, next) =>
       next.absolve match
         case '[type param <: String; type rule <: Check[param]; rule] =>
@@ -209,16 +209,14 @@ object protointernal:
 
   // As `parse`, for a type which is not known to be a string's until the macro runs: the
   // element of a path's type, which an inline method has only as an unbounded parameter.
-  def parseLiteral[plane: Lucid, name: Lucid](using Quotes): Term of Unit =
+  def parseLiteral[plane: Lucid, name: Lucid]: Macro[Unit] =
     Type[name].absolve match
       case '[type literal <: String; literal] =>
         parse[plane, literal]
         '{()}
 
 
-  def parse2[plane: Lucid, name <: String: Lucid](scrutinee: Term of Name[plane])(using Quotes)
-  :   Term of Boolean =
-
+  def parse2[plane: Lucid, name <: String: Lucid](scrutinee: Term of Name[plane]): Macro[Boolean] =
     parse[plane, name]
     val literal: Term of String = Term(constant[name])
     '{$literal.tt == $scrutinee}
@@ -244,7 +242,7 @@ object protointernal:
       case _ =>
         halt(68, 6, m"The companion object did not have the expected type.")
 
-  def parse[plane: Lucid, name <: String: Lucid](using Quotes): Term of Name[plane] =
+  def parse[plane: Lucid, name <: String: Lucid]: Macro[Name[plane]] =
     val name: Text = constant[name].tt
 
     val nominative =

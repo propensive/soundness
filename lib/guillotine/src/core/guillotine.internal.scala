@@ -46,9 +46,7 @@ import prepositional.*
 import vacuous.*
 
 object internal:
-  def sh(context: Term of StringContext, insertions: Term of Seq[Any])(using Quotes)
-  :   Term of Any =
-
+  def sh(context: Term of StringContext, insertions: Term of Seq[Any]): Macro[Any] =
     val parts: List[String] =
       context.value.or:
         halt(m"the StringContext extension method parameter does not appear to be inline")

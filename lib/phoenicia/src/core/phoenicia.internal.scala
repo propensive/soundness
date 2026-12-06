@@ -140,8 +140,7 @@ object internal:
     ( face:      Term of (Face of family),
       provision: Term of (Typeface of family is Typesettable in (? >: medium)),
       tactic:    Term of (? <: Tactic[Font.Error]) )
-    ( using Quotes )
-  :   Term of (Font in medium) =
+  :   Macro[Font in medium] =
 
 
     check(face, provision)

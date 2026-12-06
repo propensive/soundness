@@ -493,7 +493,7 @@ object internal:
   private def literal(context: Term of StringContext)(using Quotes): Text =
     context.value.or(halt(m"the interpolated string is not a literal")).parts.head.tt
 
-  def emailAddress(context: Term of StringContext)(using Quotes): Term of EmailAddress = abortive:
+  def emailAddress(context: Term of StringContext): Macro[EmailAddress] = abortive:
     val address = EmailAddress.parse(literal(context))
 
     val localPart: Term of LocalPart = address.localPart match
@@ -505,12 +505,10 @@ object internal:
       case hostname: Hostname => '{EmailAddress(Unset, $localPart, ${Term(hostname)})}
       case ipv4: Int          => '{EmailAddress(Unset, $localPart, Ipv4(${Term(ipv4)}))}
 
-  def hostname(context: Term of StringContext)(using Quotes): Term of Hostname = abortive:
+  def hostname(context: Term of StringContext): Macro[Hostname] = abortive:
     Term(Hostname.parse(literal(context)))
 
-  def portService(context: Term of StringContext, tcp: Boolean)(using Quotes)
-  :   Term of (? <: Port) =
-
+  def portService(context: Term of StringContext, tcp: Boolean): Macro[Port] =
     val id = literal(context)
     val portType = if tcp then t"TCP" else t"UDP"
 
@@ -526,7 +524,7 @@ object internal:
       if 1 <= portNumber <= 65535 then port(portNumber)
       else halt(100, 5, m"the $portType port number ${portNumber} is not in the range 1-65535")
 
-  def ip(context: Term of StringContext)(using Quotes): Term of (? <: Ipv4 | Ipv6) =
+  def ip(context: Term of StringContext): Macro[Ipv4 | Ipv6] =
     val text = literal(context)
 
     abortive:
@@ -538,9 +536,7 @@ object internal:
         val ipv6 = text.as[Ipv6]
         '{Ipv6(${Term(ipv6.highBits)}, ${Term(ipv6.lowBits)})}
 
-  def subnet(context: Term of StringContext)(using Quotes)
-  :   Term of (? <: Ipv4Subnet | Ipv6Subnet) =
-
+  def subnet(context: Term of StringContext): Macro[Ipv4Subnet | Ipv6Subnet] =
     val text = literal(context)
 
     abortive:
@@ -556,6 +552,6 @@ object internal:
         val ipv6 = '{Ipv6(${Term(subnet.ipv6.highBits)}, ${Term(subnet.ipv6.lowBits)})}
         '{Ipv6Subnet($ipv6, ${Term(subnet.size)})}
 
-  def mac(context: Term of StringContext)(using Quotes): Term of MacAddress = abortive:
+  def mac(context: Term of StringContext): Macro[MacAddress] = abortive:
     val macAddress = literal(context).as[MacAddress]
     '{MacAddress(${Term(macAddress.long)})}

@@ -152,7 +152,7 @@ trait protointernal extends caps.Pure:
     def unitPower(dimension: DimensionRef): Int = map.at(dimension).let(_.power).or(0)
 
   class UnitRef(val ref: Type, val name: String):
-    def designation(using Quotes): Term of Text =
+    def designation: Macro[Text] =
       power(1).absolve match
         case '[unit] =>
           Term.summon[Designation[unit]].lay[Term of Text]('{${Term(name)}.tt}): designation =>
@@ -206,8 +206,8 @@ trait protointernal extends caps.Pure:
     override def toString(): String = name
 
 
-  def normalizable[source <: Measure: Lucid, result <: Measure: Lucid](using Quotes)
-  :   Term of (source is Normalizable to result) =
+  def normalizable[source <: Measure: Lucid, result <: Measure: Lucid]
+  :   Macro[source is Normalizable to result] =
 
     val sourceUnits = UnitsMap(Type[source])
     val resultUnits = UnitsMap(Type[result])
@@ -315,8 +315,7 @@ trait protointernal extends caps.Pure:
 
   def multiply[left <: Measure: Lucid, right <: Measure: Lucid]
     ( leftTerm: Term of Quantity[left], rightTerm: Term of Quantity[right] )
-    ( using Quotes )
-  :   Term of (? <: Any) =
+  :   Macro[Any] =
 
     val left: UnitsMap = UnitsMap(Type[left])
     val right: UnitsMap = UnitsMap(Type[right])
@@ -332,8 +331,7 @@ trait protointernal extends caps.Pure:
 
   def divide[left <: Measure: Lucid, right <: Measure: Lucid]
     ( leftTerm: Term of Quantity[left], rightTerm: Term of Quantity[right] )
-    ( using Quotes )
-  :   Term of (? <: Any) =
+  :   Macro[Any] =
 
     val left: UnitsMap = UnitsMap(Type[left])
     val right: UnitsMap = UnitsMap(Type[right])
@@ -347,7 +345,7 @@ trait protointernal extends caps.Pure:
       case _                               => resultValue
 
 
-  def amount[units <: Measure: Lucid](using Quotes): Term of Text =
+  def amount[units <: Measure: Lucid]: Macro[Text] =
     val amount = UnitsMap(Type[units]).dimensionality.quantityName.or:
       halt(m"the name of this amount is not known")
 
@@ -374,8 +372,7 @@ trait protointernal extends caps.Pure:
       multiplicand <: Quantity[left]:  Lucid,
       right        <: Measure:         Lucid,
       multiplier   <: Quantity[right]: Lucid ]
-    ( using Quotes )
-  :   Term of (multiplicand is Multiplicable by multiplier) =
+  :   Macro[multiplicand is Multiplicable by multiplier] =
 
     val left = UnitsMap(Type[left])
     val right = UnitsMap(Type[right])
@@ -405,8 +402,7 @@ trait protointernal extends caps.Pure:
       dividend <: Quantity[left]:  Lucid,
       right    <: Measure:         Lucid,
       divisor  <: Quantity[right]: Lucid ]
-    ( using Quotes )
-  :   Term of (dividend is Divisible by divisor) =
+  :   Macro[dividend is Divisible by divisor] =
 
     val left = UnitsMap(Type[left])
     val right = UnitsMap(Type[right])
@@ -430,8 +426,8 @@ trait protointernal extends caps.Pure:
           }
 
 
-  def divTypeclass2[right <: Measure: Lucid, divisor <: Quantity[right]: Lucid](using Quotes)
-  :   Term of (Double is Divisible by divisor) =
+  def divTypeclass2[right <: Measure: Lucid, divisor <: Quantity[right]: Lucid]
+  :   Macro[Double is Divisible by divisor] =
 
     val left = UnitsMap(Map())
     val right = UnitsMap(Type[right])
@@ -458,8 +454,8 @@ trait protointernal extends caps.Pure:
           }
 
 
-  def divTypeclass3[right <: Measure: Lucid, divisor <: Quantity[right]: Lucid](using Quotes)
-  :   Term of (Int is Divisible by divisor) =
+  def divTypeclass3[right <: Measure: Lucid, divisor <: Quantity[right]: Lucid]
+  :   Macro[Int is Divisible by divisor] =
 
     val left = UnitsMap(Map())
     val right = UnitsMap(Type[right])
@@ -491,9 +487,7 @@ trait protointernal extends caps.Pure:
           }
 
 
-  def sqrtTypeclass[value <: Measure: Lucid](using Quotes)
-  :   Term of (Quantity[value] is Rootable[2]) =
-
+  def sqrtTypeclass[value <: Measure: Lucid]: Macro[Quantity[value] is Rootable[2]] =
     val units = UnitsMap(Type[value])
 
     if !units.map.values.all(_.power%2 == 0)
@@ -508,9 +502,7 @@ trait protointernal extends caps.Pure:
 
         '{Rootable[2, Quantity[value], Quantity[result]]($cast(_))}
 
-  def cbrtTypeclass[value <: Measure: Lucid](using Quotes)
-  :   Term of (Quantity[value] is Rootable[3]) =
-
+  def cbrtTypeclass[value <: Measure: Lucid]: Macro[Quantity[value] is Rootable[3]] =
     val units = UnitsMap(Type[value])
 
     if !units.map.values.all(_.power%3 == 0)
@@ -532,8 +524,7 @@ trait protointernal extends caps.Pure:
       rightTerm: Term of Quantity[right],
       strict:    Term of Boolean,
       invert:    Term of Boolean )
-    ( using Quotes )
-  :   Term of Boolean =
+  :   Macro[Boolean] =
 
     val left: UnitsMap = UnitsMap(Type[left])
     val right: UnitsMap = UnitsMap(Type[right])
@@ -549,8 +540,7 @@ trait protointernal extends caps.Pure:
 
   def add[left <: Measure: Lucid, right <: Measure: Lucid]
     ( leftTerm: Term of Quantity[left], rightTerm: Term of Quantity[right] )
-    ( using Quotes )
-  :   Term of (? <: Any) =
+  :   Macro[Any] =
 
     val left: UnitsMap = UnitsMap(Type[left])
     val right: UnitsMap = UnitsMap(Type[right])
@@ -567,8 +557,7 @@ trait protointernal extends caps.Pure:
 
   def check[left <: Measure: Lucid, right <: Measure: Lucid]
     ( leftTerm: Term of Quantity[left], rightTerm: Term of Quantity[right] )
-    ( using Quotes )
-  :   Term of Boolean =
+  :   Macro[Boolean] =
 
     val left: UnitsMap = UnitsMap(Type[left])
     val right: UnitsMap = UnitsMap(Type[right])
@@ -581,8 +570,7 @@ trait protointernal extends caps.Pure:
 
   def sub[left <: Measure: Lucid, right <: Measure: Lucid]
     ( leftTerm: Term of Quantity[left], rightTerm: Term of Quantity[right] )
-    ( using Quotes )
-  :   Term of (? <: Any) =
+  :   Macro[Any] =
 
     val left: UnitsMap = UnitsMap(Type[left])
     val right: UnitsMap = UnitsMap(Type[right])
@@ -602,8 +590,7 @@ trait protointernal extends caps.Pure:
       quantity  <: Quantity[left]:  Lucid,
       right     <: Measure:         Lucid,
       quantity2 <: Quantity[right]: Lucid ]
-    ( using Quotes )
-  :   Term of (quantity is Subtractable by quantity2) =
+  :   Macro[quantity is Subtractable by quantity2] =
 
     val (units, _) = normalize(UnitsMap(Type[left]), UnitsMap(Type[right]), '{0.0})
 
@@ -620,8 +607,7 @@ trait protointernal extends caps.Pure:
       quantity  <: Quantity[left]:  Lucid,
       right     <: Measure:         Lucid,
       quantity2 <: Quantity[right]: Lucid ]
-    ( using Quotes )
-  :   Term of (quantity is Addable by quantity2) =
+  :   Macro[quantity is Addable by quantity2] =
 
     val (units, other) = normalize(UnitsMap(Type[left]), UnitsMap(Type[right]), '{0.0})
 
@@ -634,48 +620,42 @@ trait protointernal extends caps.Pure:
 
   def addQuantity[u <: Measure: Lucid, v <: Measure: Lucid, r <: Measure: Lucid]
     ( left: Term of Quantity[u], right: Term of Quantity[v] )
-    ( using Quotes )
-  :   Term of Quantity[r] =
+  :   Macro[Quantity[r]] =
 
     add[u, v](left, right).narrow[Quantity[r]]
 
 
   def subQuantity[u <: Measure: Lucid, v <: Measure: Lucid, r <: Measure: Lucid]
     ( left: Term of Quantity[u], right: Term of Quantity[v] )
-    ( using Quotes )
-  :   Term of Quantity[r] =
+  :   Macro[Quantity[r]] =
 
     sub[u, v](left, right).narrow[Quantity[r]]
 
 
   def mulQuantity[u <: Measure: Lucid, v <: Measure: Lucid, r <: Measure: Lucid]
     ( left: Term of Quantity[u], right: Term of Quantity[v] )
-    ( using Quotes )
-  :   Term of Quantity[r] =
+  :   Macro[Quantity[r]] =
 
     multiply[u, v](left, right).narrow[Quantity[r]]
 
 
   def mulQuantityDouble[u <: Measure: Lucid, v <: Measure: Lucid]
     ( left: Term of Quantity[u], right: Term of Quantity[v] )
-    ( using Quotes )
-  :   Term of Double =
+  :   Macro[Double] =
 
     multiply[u, v](left, right).narrow[Double]
 
 
   def divQuantity[u <: Measure: Lucid, v <: Measure: Lucid, r <: Measure: Lucid]
     ( left: Term of Quantity[u], right: Term of Quantity[v] )
-    ( using Quotes )
-  :   Term of Quantity[r] =
+  :   Macro[Quantity[r]] =
 
     divide[u, v](left, right).narrow[Quantity[r]]
 
 
   def divQuantityDouble[u <: Measure: Lucid, v <: Measure: Lucid]
     ( left: Term of Quantity[u], right: Term of Quantity[v] )
-    ( using Quotes )
-  :   Term of Double =
+  :   Macro[Double] =
 
     divide[u, v](left, right).narrow[Double]
 
@@ -685,8 +665,8 @@ trait protointernal extends caps.Pure:
   // expansion is checked against, to `Double`, which the class's own `Self = Quantity[u]` then
   // fails to match. The given keeps the refinement for resolution, and its transparent expansion
   // takes the class's type, whose inline `op` is what reaches primitive arithmetic.
-  def makeAddOp[u <: Measure: Lucid, v <: Measure: Lucid](using Quotes)
-  :   Term of Quantity.QuantityAddOp[u, v, ? <: Measure] =
+  def makeAddOp[u <: Measure: Lucid, v <: Measure: Lucid]
+  :   Macro[Quantity.QuantityAddOp[u, v, ? <: Measure]] =
 
     val left = UnitsMap(Type[u])
     val right = UnitsMap(Type[v])
@@ -701,8 +681,8 @@ trait protointernal extends caps.Pure:
         '{new quantitative.internal.Quantity.QuantityAddOp[u, v, result]}
 
 
-  def makeSubOp[u <: Measure: Lucid, v <: Measure: Lucid](using Quotes)
-  :   Term of Quantity.QuantitySubOp[u, v, ? <: Measure] =
+  def makeSubOp[u <: Measure: Lucid, v <: Measure: Lucid]
+  :   Macro[Quantity.QuantitySubOp[u, v, ? <: Measure]] =
 
     val left = UnitsMap(Type[u])
     val right = UnitsMap(Type[v])
@@ -715,8 +695,8 @@ trait protointernal extends caps.Pure:
         '{new quantitative.internal.Quantity.QuantitySubOp[u, v, result]}
 
 
-  def makeMulOp[u <: Measure: Lucid, v <: Measure: Lucid](using Quotes)
-  :   Term of (Quantity.QuantityMulOp[u, v, ? <: Measure] | Quantity.QuantityMulOpDouble[u, v]) =
+  def makeMulOp[u <: Measure: Lucid, v <: Measure: Lucid]
+  :   Macro[Quantity.QuantityMulOp[u, v, ? <: Measure] | Quantity.QuantityMulOpDouble[u, v]] =
 
     val left = UnitsMap(Type[u])
     val right = UnitsMap(Type[v])
@@ -733,8 +713,8 @@ trait protointernal extends caps.Pure:
         '{new quantitative.internal.Quantity.QuantityMulOp[u, v, result]}
 
 
-  def makeDivOp[u <: Measure: Lucid, v <: Measure: Lucid](using Quotes)
-  :   Term of (Quantity.QuantityDivOp[u, v, ? <: Measure] | Quantity.QuantityDivOpDouble[u, v]) =
+  def makeDivOp[u <: Measure: Lucid, v <: Measure: Lucid]
+  :   Macro[Quantity.QuantityDivOp[u, v, ? <: Measure] | Quantity.QuantityDivOpDouble[u, v]] =
 
     val left = UnitsMap(Type[u])
     val right = UnitsMap(Type[v])
@@ -756,8 +736,7 @@ trait protointernal extends caps.Pure:
       quantity  <: Quantity[left]:  Lucid,
       right     <: Measure:         Lucid,
       quantity2 <: Quantity[right]: Lucid ]
-    ( using Quotes )
-  :   Term of (quantity is Checkable against quantity2) =
+  :   Macro[quantity is Checkable against quantity2] =
 
     val (units, other) = normalize(UnitsMap(Type[left]), UnitsMap(Type[right]), '{0.0})
 
@@ -800,6 +779,6 @@ trait protointernal extends caps.Pure:
     '{${Term(name.s)}.tt}
 
   // The same name, or `Unset` where the dimension has none, for callers that can do without.
-  def describeOptional[units <: Measure: Lucid](using Quotes): Term of Optional[Text] =
+  def describeOptional[units <: Measure: Lucid]: Macro[Optional[Text]] =
     UnitsMap(Type[units]).dimensionality.quantityName.lay[Term of Optional[Text]]('{Unset}): name =>
       '{${Term(name.s)}.tt}

@@ -48,12 +48,12 @@ import vacuous.*
 // in searches made throughout it: a macro which depended on those sources could not be compiled
 // before them.
 object diagnosis:
-  def refuse[result: Lucid](account: Term of String)(using Quotes): Term of result =
+  def refuse[result: Lucid](account: Term of String): Macro[result] =
     halt(m"${account.value.or(halt(m"the account of what is missing is not a literal")).tt}")
 
   // Why one instant is not subtracted from another: they count on different timelines, or on
   // one whose resolution is not known.
-  def unsubtracted[left: Lucid, right: Lucid, result: Lucid](using Quotes): Term of result =
+  def unsubtracted[left: Lucid, right: Lucid, result: Lucid]: Macro[result] =
     def named(tpe: Type): Text = tpe.dealias.symbol.lay(tpe.show)(_.name)
 
     val left: Type = Type[left]

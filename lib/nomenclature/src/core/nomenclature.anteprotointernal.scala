@@ -40,7 +40,7 @@ import prepositional.*
 import vacuous.*
 
 object anteprotointernal:
-  def staticCompanion[instance: Lucid](using Quotes): Term of Matchable =
+  def staticCompanion[instance: Lucid]: Macro[Matchable] =
     val companion = Type[instance].companion.or:
       halt(68, 6, m"the type ${Type[instance].show} has no companion object")
 

@@ -86,7 +86,7 @@ private[cataclysm] object protointernal:
     (css.classes.map(identity[Text]), css.ids.map(identity[Text]))
 
   // Decide whether `name` is a class or an id in the in-scope stylesheet, or halt.
-  def attributeFor[name <: Label: Lucid](using Quotes): Term of Text =
+  def attributeFor[name <: Label: Lucid]: Macro[Text] =
     // Capture checking can wrap the instantiated `name` in `@caps.internal.inferred`
     // `AnnotatedType`s; strip annotations (and dealias) before the structural match.
     def strip(tpe: Type): Type = tpe.dealias match
@@ -109,7 +109,7 @@ private[cataclysm] object protointernal:
     '{${Term(attribute)}.tt}
 
   // Lift a `cp"…"` resource's `Locus` path into a `Styles` marker carrying it.
-  def styles(resource: Term of Resource)(using Quotes): Term of Styles =
+  def styles(resource: Term of Resource): Macro[Styles] =
     val locus = members(resource).at(t"Locus").or:
       halt(m"the resource carries no path (it has no `Locus`)")
 

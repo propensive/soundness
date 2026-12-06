@@ -125,7 +125,7 @@ object internal:
   // Checks the literal of a `Media["…"]` pattern as the `media"…"` interpolator checks its own.
   inline def check[label <: Label]: Unit = ${checkLabel[label]}
 
-  def checkLabel[label <: Label: Lucid](using Quotes): Term of Unit =
+  def checkLabel[label <: Label: Lucid]: Macro[Unit] =
     validateLiteral(labelName[label]).let(halt(_))
     '{()}
 
@@ -144,8 +144,8 @@ object internal:
   inline def undetectable[label <: Label, floor, access]: Option[Nothing] =
     ${undetectableMacro[label, floor, access]}
 
-  def undetectableMacro[label <: Label: Lucid, floor: Lucid, access: Lucid](using Quotes)
-  :   Term of Option[Nothing] =
+  def undetectableMacro[label <: Label: Lucid, floor: Lucid, access: Lucid]
+  :   Macro[Option[Nothing]] =
 
     val name: Text = labelName[label]
     val floor: Text = Type[floor].symbol.lay(Type[floor].show)(_.name)
@@ -160,9 +160,7 @@ object internal:
         least $floor is in scope
       """
 
-  def mediaInterpolator[parts <: Tuple: Lucid](insertions: Term of Seq[Any])(using Quotes)
-  :   Term of MediaType =
-
+  def mediaInterpolator[parts <: Tuple: Lucid](insertions: Term of Seq[Any]): Macro[MediaType] =
     def recur(tuple: Type, strings: List[String]): List[String] = tuple match
       case '[head *: tail] => Type[head] match
         case Type.Constant(part: String) => recur(Type[tail], part :: strings)

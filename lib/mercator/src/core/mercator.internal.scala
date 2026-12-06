@@ -42,7 +42,7 @@ import prepositional.*
 import vacuous.*
 
 object internal:
-  def point[typeConstructor[_]: Lucid](using Quotes): Term of Identity[typeConstructor] =
+  def point[typeConstructor[_]: Lucid]: Macro[Identity[typeConstructor]] =
     val name = Type[typeConstructor].symbol.lay(Type[typeConstructor].show)(_.name)
 
     val companion = Type[typeConstructor].companion.or:
@@ -76,7 +76,7 @@ object internal:
       case _ =>
         halt(17, 6, m"the companion object $name has more than one candidate apply method")
 
-  def functor[functor[_]: Lucid](using Quotes): Term of Functor[functor] =
+  def functor[functor[_]: Lucid]: Macro[Functor[functor]] =
     val name = Type[functor].symbol.lay(Type[functor].show)(_.name)
 
     val identity = Term.summon[Identity[functor]].or:
@@ -118,7 +118,7 @@ object internal:
       case _ =>
         halt(17, 2, m"the type $name has more than one possible map method")
 
-  def monad[monad[_]: Lucid](using Quotes): Term of Monad[monad] =
+  def monad[monad[_]: Lucid]: Macro[Monad[monad]] =
     val name = Type[monad].symbol.lay(Type[monad].show)(_.name)
 
     val functor = Term.summon[Functor[monad]].or:

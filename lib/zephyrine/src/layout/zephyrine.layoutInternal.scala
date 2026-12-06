@@ -63,9 +63,7 @@ object layoutInternal:
     store32(target, high, (value >> 32).toInt, big)
     store32(target, 2*offset + 4 - high, value.toInt, big)
 
-  def derive[record <: Product: Lucid](big0: Term of Boolean)(using Quotes)
-  :   Term of (record is Structural) =
-
+  def derive[record <: Product: Lucid](big0: Term of Boolean): Macro[record is Structural] =
     val big: Boolean = big0.value.or(halt(m"the byte order is not a literal"))
     val bigEndian: Term of Boolean = Term(big)
     val record: Type = Type[record]

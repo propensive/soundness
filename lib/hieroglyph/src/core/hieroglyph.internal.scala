@@ -61,7 +61,7 @@ object internal:
     def to: Int = range.toInt
     def contains(char: Char): Boolean = char.toInt >= from && char.toInt <= to
 
-  def encoding(context0: Term of StringContext)(using Quotes): Term of Encoding =
+  def encoding(context0: Term of StringContext): Macro[Encoding] =
     val context: StringContext = context0.value.or(halt(m"the encoding is not a literal"))
 
     Encoding.unapply(context.parts.head.tt) match
@@ -80,7 +80,7 @@ object internal:
         if encoding.charset.canEncode then '{Encoding.codec(${Term(name)}.tt)}
         else '{Encoding.decodeOnlyCodec(${Term(name)}.tt)}
 
-  def char(context: Term of StringContext)(using Quotes): Term of (Char | Text) =
+  def char(context: Term of StringContext): Macro[Char | Text] =
     val name: Text =
       context.value.or(halt(m"the character name is not a literal")).parts.head.toUpperCase.nn.tt
 

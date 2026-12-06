@@ -55,8 +55,7 @@ object Specification:
 
   def record[self: Lucid, origin: Lucid, form: Lucid, failure <: Hazard: Lucid]
     ( value: Term of origin )
-    ( using Quotes )
-  :   Term of (? <: Record) =
+  :   Macro[Record] =
 
     val (target, specification) = locate[self, origin, form, failure]
     given Tactic[Specification.Error] = HaltTactic[Specification.Error, Any]()
@@ -74,8 +73,7 @@ object Specification:
   // than the specification can: which of several sources a record was read from, say.
   def recordWith[self: Lucid, origin: Lucid, context: Lucid, form: Lucid, failure <: Hazard: Lucid]
     ( value: Term of origin )
-    ( using Quotes )
-  :   Term of (? <: Record) =
+  :   Macro[Record] =
 
     val (target, specification) = locate[self, origin, form, failure]
     given Tactic[Specification.Error] = HaltTactic[Specification.Error, Any]()
@@ -89,8 +87,7 @@ object Specification:
 
   def tuple[self: Lucid, origin: Lucid, form: Lucid, failure <: Hazard: Lucid]
     ( value: Term of origin )
-    ( using Quotes )
-  :   Term of (? <: NamedTuple.AnyNamedTuple) =
+  :   Macro[NamedTuple.AnyNamedTuple] =
 
     val (target, specification) = locate[self, origin, form, failure]
     given Tactic[Specification.Error] = HaltTactic[Specification.Error, Any]()

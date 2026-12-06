@@ -48,7 +48,7 @@ object internal:
   // a Windows path. It lives here with the OS platform types (`Posix`/`Windows`/`Drive`), whose
   // `Radical` givens it needs at expansion time; the generic compile-time path helpers stay in
   // `serpentine.internal`.
-  def path(context: Term of StringContext)(using Quotes): Term of Path =
+  def path(context: Term of StringContext): Macro[Path] =
     val name: String =
       context.value.or(halt(m"the path is not a literal")).parts.head
 

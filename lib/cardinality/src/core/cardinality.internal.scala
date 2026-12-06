@@ -59,8 +59,8 @@ object internal:
     Max[Max[Value1Type, Value2Type], Max[Value3Type, Value4Type]]
 
 
-  def apply[left <: Double: Lucid, right <: Double: Lucid](digits: Term of String)(using Quotes)
-  :   Term of (left ~ right) =
+  def apply[left <: Double: Lucid, right <: Double: Lucid](digits: Term of String)
+  :   Macro[left ~ right] =
 
     digits.value.lay('{NumericRange($digits.toDouble)}): string =>
       Type[left] match

@@ -45,9 +45,7 @@ import vacuous.*
 object internal:
   // The annotations among some which are of a type, as the set a derivation is given: the
   // last one written first.
-  private def matching[operand: Lucid](annotations: List[Term])(using Quotes)
-  :   Term of Set[operand] =
-
+  private def matching[operand: Lucid](annotations: List[Term]): Macro[Set[operand]] =
     // `@experimental` is on every definition compiled with an experimental language feature
     // enabled, put there by the compiler; it is nobody's annotation, so it is never reported.
     val found =
@@ -59,8 +57,7 @@ object internal:
     '{Set(${Term.varargs[operand](found)}*)}
 
   def general[operand <: StaticAnnotation: Lucid, self: Lucid, plane: Lucid, limit: Lucid]
-    ( using Quotes )
-  :   Term of (? <: (self is Annotated by operand on plane under limit)) =
+  :   Macro[(self is Annotated by operand on plane under limit)] =
 
     if Type[limit] =:= Type[Any] then
       val parameters = fieldSymbols(Type[self])
@@ -125,8 +122,7 @@ object internal:
 
   // The reason there is no `Annotated` instance, for the diagnostic given; it always aborts.
   def absent[operand <: StaticAnnotation: Lucid, self: Lucid, plane: Lucid, limit: Lucid]
-    ( using Quotes )
-  :   Term of (? <: (self is Annotated by operand on plane under limit)) =
+  :   Macro[(self is Annotated by operand on plane under limit)] =
 
     Type[plane] match
       case Type.Constant(name: String) =>
@@ -176,9 +172,7 @@ object internal:
   // generated code, and one that is not is rebuilt and read once, at the derivation site —
   // rather than every `name` on every field being reconstructed inside a `Set` inside a `Map`
   // and filtered back out, at every expansion.
-  private def renames[format: Lucid](symbols: List[Symbol])(using Quotes)
-  :   Term of Map[Text, Text] =
-
+  private def renames[format: Lucid](symbols: List[Symbol]): Macro[Map[Text, Text]] =
     def rename(symbol: Symbol, operand: Type): Optional[Term of Text] =
       symbol.annotations.filter(_.tpe <:< operand).reverse match
         case annotation :: _ =>
@@ -209,14 +203,14 @@ object internal:
 
     '{Map(${Term.varargs[(Text, Text)](pairs)}*)}
 
-  def relabelling[self: Lucid, format: Lucid](using Quotes): Term of Map[Text, Text] =
+  def relabelling[self: Lucid, format: Lucid]: Macro[Map[Text, Text]] =
     renames[format](fieldSymbols(Type[self]))
 
-  def variantRelabelling[self: Lucid, format: Lucid](using Quotes): Term of Map[Text, Text] =
+  def variantRelabelling[self: Lucid, format: Lucid]: Macro[Map[Text, Text]] =
     renames[format](classOf(Type[self]).lay(List[Symbol]())(_.children))
 
   // The names of the fields carrying an `annotation`, as a literal `Set` of constants.
-  def annotatedFields[self: Lucid, annotation: Lucid](using Quotes): Term of Set[Text] =
+  def annotatedFields[self: Lucid, annotation: Lucid]: Macro[Set[Text]] =
     val annotated =
       fieldSymbols(Type[self]).filter(_.annotations.exists(_.tpe <:< Type[annotation]))
 
@@ -226,18 +220,14 @@ object internal:
 
   // The `annotation` on the type itself, rebuilt once at the expansion site — the last one
   // declared, as `Annotated`'s `annotations.head` read it — or `Unset`.
-  def typeAnnotation[self: Lucid, annotation: Lucid](using Quotes)
-  :   Term of Optional[annotation] =
-
+  def typeAnnotation[self: Lucid, annotation: Lucid]: Macro[Optional[annotation]] =
     val annotations = classOf(Type[self]).lay(List[Term]())(_.annotations)
 
     annotations.filter(_.tpe <:< Type[annotation]).reverse match
       case term :: _ => '{${term.narrow[annotation]}: Optional[annotation]}
       case _         => '{Unset: Optional[annotation]}
 
-  def dereferenceable[entity: Lucid, value: Lucid](using Quotes)
-  :   Term of (? <: (entity is Dereferenceable to value)) =
-
+  def dereferenceable[entity: Lucid, value: Lucid]: Macro[(entity is Dereferenceable to value)] =
     // The class of the type's values, which for an object's type is the object's own.
     val symbol: Symbol.Class =
       Type[entity].classSymbol.or(halt(m"the type ${Type[entity].show} has no class"))

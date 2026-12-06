@@ -102,7 +102,7 @@ object internal:
   // The names of a `ClassList[name]()`: each label of the type is checked against `CssClass`'s
   // rules here, so an invalid class name halts the expansion, and the names the expansion
   // yields need no check when the list is made.
-  def classList[name <: Label: Lucid](using Quotes): Term of (? <: (ClassList of name)) =
+  def classList[name <: Label: Lucid]: Macro[(ClassList of name)] =
     def labels(tpe: Type): List[String] = tpe.dealias match
       case Type.Union(left, right)     => labels(left) ++ labels(right)
       case Type.Constant(text: String) => List(text)
@@ -129,8 +129,7 @@ object internal:
   // Contextual decodes, and the lists Gigantism takes, are native, and are converted where
   // they meet.
   def extractor[parts <: Tuple: Lucid, origins <: Tuple: Lucid](scrutinee: Term of Html)
-    ( using Quotes )
-  :   Term of (? <: Extrapolation[Html]) =
+  :   Macro[Extrapolation[Html]] =
 
     import htmlDoms.whatwg
 
@@ -361,8 +360,7 @@ object internal:
               '{$result.asInstanceOf[Option[result]]}
 
   def interpolator[parts <: Tuple: Lucid, origins <: Tuple: Lucid](insertions0: Term of Seq[Any])
-    ( using Quotes )
-  :   Term of (? <: Html) =
+  :   Macro[Html] =
 
     import htmlDoms.whatwg
     import Html.Hole
@@ -728,8 +726,7 @@ object internal:
     ( tag:         Term of Tag,
       presets:     Term of Map[Text, Text],
       attributes0: Term of Seq[(String, Any)] )
-    ( using Quotes )
-  :   Term of result =
+  :   Macro[result] =
 
     val arguments: Seq[Term of (String, Any)] = attributes0.absolve match
       case Term.Varargs(arguments) => proscenium.List.iterator(arguments).toList

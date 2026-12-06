@@ -52,9 +52,7 @@ object internal:
 
   // Encodes the (reversed, smallest-first) unit values against the (reversed, smallest-first)
   // multipliers into the packed `Long` representation.
-  private def encode(multipliers: List[Multiplier], values: List[Term of Int])(using Quotes)
-  :   Term of Long =
-
+  private def encode(multipliers: List[Multiplier], values: List[Term of Int]): Macro[Long] =
     def recur(multipliers: List[Multiplier], values: List[Term of Int], term: Term of Long)
     :   Term of Long =
 
@@ -104,8 +102,7 @@ object internal:
   // (independently boxed) expected type; casting in the inline body keeps the refined type out of
   // the macro and clean.
   def assembleParts[base <: AnyUnit: Lucid, form <: Divisions: Lucid](values: Term of Seq[Int])
-    ( using Quotes )
-  :   Term of Long =
+  :   Macro[Long] =
 
     // A bare single-unit `Quanta` (no `Form` in the expected type) leaves `form` unconstrained,
     // so it is inferred as `Nothing`, `Any`, or its bound `Divisions`; either way the form is
@@ -119,9 +116,7 @@ object internal:
     encode(multipliers.reverse, inputsOf(values))
 
 
-  def describeQuanta[quanta: Lucid](count: Term of quanta)(using Quotes)
-  :   Term of Ledger[Text, Long] =
-
+  def describeQuanta[quanta: Lucid](count: Term of quanta): Macro[Ledger[Text, Long]] =
     def recur(slices: List[Multiplier], term: Term of Ledger[Text, Long])
     :   Term of Ledger[Text, Long] =
 
@@ -146,8 +141,7 @@ object internal:
 
   def multiplyQuanta[quanta: Lucid]
     ( count: Term of quanta, multiplier: Term of Double, division: Boolean )
-    ( using Quotes )
-  :   Term of Any =
+  :   Macro[Any] =
 
     val long = '{$count.asInstanceOf[Long]}
 
@@ -155,7 +149,7 @@ object internal:
     else '{Quanta.fromLong[quanta](Math.round($long*$multiplier))}
 
 
-  def toQuantity[quanta: Lucid](count: Term of quanta)(using Quotes): Term of Any =
+  def toQuantity[quanta: Lucid](count: Term of quanta): Macro[Any] =
     val lastUnit = multipliers[quanta].last
     val quantityUnit = lastUnit.unitPower.ref.dimensionRef.principal
     val ratioTerm = ratio(lastUnit.unitPower.ref, quantityUnit, lastUnit.unitPower.power)
@@ -167,8 +161,7 @@ object internal:
 
   def fromQuantity[quantity <: Measure: Lucid, result: Lucid]
     ( quantity: Term of Quantity[quantity] )
-    ( using Quotes )
-  :   Term of result =
+  :   Macro[result] =
 
     val lastUnit = multipliers[result].last.unitPower
     val quantityUnit = readUnitPower(Type[quantity].dealias)
@@ -178,8 +171,7 @@ object internal:
 
 
   def get[quanta: Lucid, unit <: Units[1, ? <: Dimension]: Lucid](value: Term of quanta)
-    ( using Quotes )
-  :   Term of Int =
+  :   Macro[Int] =
 
     val lookupUnit = readUnitPower(Type[unit])
 
@@ -189,9 +181,7 @@ object internal:
     '{(($value.asInstanceOf[Long]/${Term(multiplier.subdivision)})%${Term(multiplier.max)}).toInt}
 
 
-  def collapse[quanta: Lucid](count: Term of quanta, length: Term of Int)(using Quotes)
-  :   Term of Any =
-
+  def collapse[quanta: Lucid](count: Term of quanta, length: Term of Int): Macro[Any] =
     val drop = length.value.or(halt(m"the number of units to collapse is not a literal"))
     val (parent, formElements) = decompose(Type[quanta])
 

@@ -44,16 +44,14 @@ import rudiments.*
 import vacuous.*
 
 object internal:
-  def strictFailure[value: Lucid](format: Term of String)(using Quotes): Term of Nothing =
+  def strictFailure[value: Lucid](format: Term of String): Macro[Nothing] =
     val name = Type[value].dealias.show
     val library = format.value.or(halt(m"the name of the format is not a literal")).tt
 
     halt:
       m"$library: $name has no direct codec, and `codecs.strict` does not take the derived one"
 
-  def enumerable[enumeration <: reflect.Enum: Lucid](using Quotes)
-  :   Term of (enumeration is Enumerable) =
-
+  def enumerable[enumeration <: reflect.Enum: Lucid]: Macro[enumeration is Enumerable] =
     val shown = Type[enumeration].show
     val symbol = Type[enumeration].classSymbol.or(halt(m"$shown is not an enumeration"))
 

@@ -44,7 +44,7 @@ import Motif.Node
 import praxinoscope.Motif.{Program, Ranges}
 
 object internal:
-  private def integers(values: Array[Int])(using Quotes): Term of Array[Int] =
+  private def integers(values: Array[Int]): Macro[Array[Int]] =
     var terms: List[Term of Int] = Nil
     var index = values.length - 1
 
@@ -54,7 +54,7 @@ object internal:
 
     '{Array(${Term.varargs(terms)}*)}
 
-  private def booleans(values: Array[Boolean])(using Quotes): Term of Array[Boolean] =
+  private def booleans(values: Array[Boolean]): Macro[Array[Boolean]] =
     var terms: List[Term of Boolean] = Nil
     var index = values.length - 1
 

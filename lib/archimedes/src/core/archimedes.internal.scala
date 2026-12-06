@@ -55,8 +55,7 @@ object internal:
   // code that re-parses with the substitutions woven in.
   def ergoInterpolator[parts <: Tuple: Lucid, origins <: Tuple: Lucid]
     ( insertions: Term of Seq[Any] )
-    ( using Quotes )
-  :   Term of Math =
+  :   Macro[Math] =
 
     def recur(tuple: Type, strings: List[String]): List[String] = tuple match
       case '[head *: tail] =>

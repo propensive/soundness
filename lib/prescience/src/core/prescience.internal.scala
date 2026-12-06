@@ -292,9 +292,7 @@ object internal:
   // code comes from its `Inlinable` instance — inlined when the instance is
   // evaluable at expansion time (tier A, then optionally tier B), a spliced
   // runtime call otherwise.
-  def readStaged[value: Lucid](input: Term of String, staging: Term of Boolean)(using Quotes)
-  :   Term of value =
-
+  def readStaged[value: Lucid](input: Term of String, staging: Term of Boolean): Macro[value] =
     val useStaging: Boolean = staging.value.or(halt(m"the staging flag must be a literal"))
     val tpe = Type[value].dealias
     val classSymbol = tpe.classSymbol.or(halt(m"reading requires a case class"))

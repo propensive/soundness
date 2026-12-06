@@ -49,9 +49,7 @@ object internal:
 
   // Why a `color` is not converted to a `form`. It always aborts: `Perceptual.unconverted` is
   // never the conversion which is found, only the account of there being none.
-  def unconverted[color <: Color: Lucid, form <: Color: Lucid](using Quotes)
-  :   Term of (color is Perceptual in form) =
-
+  def unconverted[color <: Color: Lucid, form <: Color: Lucid]: Macro[color is Perceptual in form] =
     val source = Type[color].widen.dealias
     val target = Type[form].widen.dealias
 
@@ -72,7 +70,7 @@ object internal:
 
 
   // Why no blend mode applies to a `color`. It always aborts.
-  def unmixed[color <: Color: Lucid](using Quotes): Term of (color is Mixing) =
+  def unmixed[color <: Color: Lucid]: Macro[color is Mixing] =
     val space = named(Type[color])
 
     if Term.summon[color is Tonal].absent then
@@ -88,9 +86,7 @@ object internal:
           mixing.proportionalMixing or mixing.multiplyMixing
         """
 
-  def rgbMacro(context: Term of StringContext, insertions: Term of Seq[Any])(using Quotes)
-  :   Term of Chroma =
-
+  def rgbMacro(context: Term of StringContext, insertions: Term of Seq[Any]): Macro[Chroma] =
     val parts: Seq[String] =
       context.value.or:
         halt(m"the StringContext extension method parameter does not appear to be inline")

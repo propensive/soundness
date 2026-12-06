@@ -138,7 +138,7 @@ object internal:
 
     def isin: Text = t"$countryCode$nsin"
 
-  def interpolator(context: Term of StringContext)(using Quotes): Term of Isin =
+  def interpolator(context: Term of StringContext): Macro[Isin] =
     val text: String = context.value.or(halt(m"the ISIN number is not a literal")).parts.head
 
     given Diagnostics = Diagnostics.omit

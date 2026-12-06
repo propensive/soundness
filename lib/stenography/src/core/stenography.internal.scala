@@ -46,7 +46,7 @@ import vacuous.*
 object internal:
   import dotty.tools.dotc.*
 
-  def designator[designator <: AnyKind: Lucid](using Quotes): Term of Text =
+  def designator[designator <: AnyKind: Lucid]: Macro[Text] =
     Term(name[designator])
 
   def name[designator <: AnyKind: Lucid](using Quotes): Text = name(Type[designator])

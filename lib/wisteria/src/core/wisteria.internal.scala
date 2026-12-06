@@ -80,7 +80,7 @@ object internal:
   inline def underivable[instance](inline hint: String): Nothing =
     ${underivableMacro[instance]('hint)}
 
-  def underivableMacro[instance: Lucid](hint: Term of String)(using Quotes): Term of Nothing =
+  def underivableMacro[instance: Lucid](hint: Term of String): Macro[Nothing] =
     def code(tpe: Type): String = "`"+tpe.short.s+"`"
 
     // `Decodable { type Self = value; type Form = Json }` is written `Decodable in Json`, and a
@@ -137,9 +137,7 @@ object internal:
   inline def overridePaths[typeclass[_], derivation]: List[Text] =
     ${overridePathsMacro[typeclass, derivation]}
 
-  def overridePathsMacro[typeclass[_]: Lucid, derivation: Lucid](using Quotes)
-  :   Term of List[Text] =
-
+  def overridePathsMacro[typeclass[_]: Lucid, derivation: Lucid]: Macro[List[Text]] =
     val paths: List[String] =
       specificOverrides(Type[typeclass], Type[derivation]).let(_(1)).let(_.to[List]).or(Nil)
 
@@ -147,7 +145,7 @@ object internal:
 
   // The term for a name, as a `Text`. It is a method, and not a quote in the lambda of a `map`,
   // which risks the `wildApprox` crash.
-  private def text(name: Text)(using Quotes): Term of Text =
+  private def text(name: Text): Macro[Text] =
     val string: Term of String = Term(name.s)
     '{$string.tt}
 
@@ -336,10 +334,10 @@ object internal:
   // Whether `derivation` is a sum — for `derivedOne` to pick `disjunction` vs `conjunction`.
   inline def isSum[derivation]: Boolean = ${isSumMacro[derivation]}
 
-  def isSumMacro[derivation: Lucid](using Quotes): Term of Boolean =
+  def isSumMacro[derivation: Lucid]: Macro[Boolean] =
     Term(isSumType(Type[derivation]))
 
-  def fieldLabels[derivation: Lucid](using Quotes): Term of List[Text] =
+  def fieldLabels[derivation: Lucid]: Macro[List[Text]] =
     Term.list[Text](fields(productType(Type[derivation])).map(field => text(field.name)))
 
   // Whether `tpe` is itself a sealed trait or an enum, with `children`. A singleton (case
@@ -371,7 +369,7 @@ object internal:
   // `<:< Singleton` fold over `MirroredElemTypes`: that fold mis-reduces deep inside
   // `deriveGraph`'s nested inlining (a non-singleton variant is wrongly accepted), so a typeclass
   // that rejects non-choice sums would not surface its `compiletime.error`.
-  def isChoice[derivation: Lucid](using Quotes): Term of Boolean =
+  def isChoice[derivation: Lucid]: Macro[Boolean] =
     val children = variants(Type[derivation])
     Term(!children.nil && children.all(variantType(_) <:< Type[scala.Singleton]))
 
@@ -487,7 +485,7 @@ object internal:
   // wrapper givens so it lands on a sibling synthetic given (a recursive/shared type), a codec, or
   // a leaf — never re-entering the in-progress derivation. Deferred to the use site (a sibling
   // val's nested `Quotes`) so the siblings generated alongside it are in scope.
-  def fieldInstance[typeclass[_]: Lucid, elem: Lucid](using Quotes): Term of typeclass[elem] =
+  def fieldInstance[typeclass[_]: Lucid, elem: Lucid]: Macro[typeclass[elem]] =
     val wrappers = wrappersOf(Type[typeclass])
     val instance = Type[typeclass[elem]]
 
@@ -554,8 +552,8 @@ object internal:
   // itself by name). The lazy vals sit in this block at the use site, so a `summonInline[Mirror]`
   // in a body captures the surrounding frame — letting method-local and object-nested types
   // construct via `fromProduct`.
-  def deriveGraph[typeclass[_]: Lucid, derivation: Lucid](self: Term)(using Quotes)
-  :   Term of typeclass[derivation] =
+  def deriveGraph[typeclass[_]: Lucid, derivation: Lucid](self: Term)
+  :   Macro[typeclass[derivation]] =
 
     val derivedOne: Symbol.Method =
       self.tpe.methods.find(_.name.s == "derivedOne")
@@ -809,9 +807,7 @@ object internal:
   // When `derivation` is the plain product, narrowing suffices and — crucially — avoids wrapping
   // the `New` in a cast node, which makes erasure crash with "missing outer accessor" for a class
   // nested in an object/method (the `New` carries an outer pointer the cast node mishandles).
-  private def castConstructed[derivation: Lucid](constructed: Term)(using Quotes)
-  :   Term of derivation =
-
+  private def castConstructed[derivation: Lucid](constructed: Term): Macro[derivation] =
     if productType(Type[derivation]) =:= Type[derivation] then constructed.narrow[derivation]
     else
       Term.TypeApply(constructed.select("asInstanceOf".tt), Type[derivation]).narrow[derivation]
@@ -853,9 +849,7 @@ object internal:
   // method-local / object-nested case class derive: `fromProduct` captures the outer pointer from
   // the surrounding frame, which a macro-emitted `New` cannot reach (erasure "missing outer
   // accessor"); and because the macro never embeds the `Mirror`, it never escapes its scope.
-  def buildProduct[typeclass[_]: Lucid, derivation <: Product: Lucid](lambda: Term)(using Quotes)
-  :   Term of Tuple =
-
+  def buildProduct[typeclass[_]: Lucid, derivation <: Product: Lucid](lambda: Term): Macro[Tuple] =
     val tpe = productType(Type[derivation])
     val context = overrideContext(Type[typeclass], Type[derivation])
 
@@ -943,8 +937,7 @@ object internal:
 
   def constructMonadic[typeclass[_]: Lucid, constructor[_]: Lucid, derivation <: Product: Lucid]
     ( bind: Term, pure: Term, lambda: Term )
-    ( using Quotes )
-  :   Term of constructor[derivation] =
+  :   Macro[constructor[derivation]] =
 
     val tpe = productType(Type[derivation])
     val tupleType = Type[Tuple]
@@ -1009,9 +1002,9 @@ object internal:
 
     applyBind(tupleType, derivationType, accumulator, finalize).narrow[constructor[derivation]]
 
-  def typeName[derivation: Lucid](using Quotes): Term of Text = text(caseName(Type[derivation]))
+  def typeName[derivation: Lucid]: Macro[Text] = text(caseName(Type[derivation]))
 
-  def variantLabels[derivation: Lucid](using Quotes): Term of List[Text] =
+  def variantLabels[derivation: Lucid]: Macro[List[Text]] =
     Term.list[Text](variants(Type[derivation]).map(child => text(child.name)))
 
   // Resolves a field's typeclass instance via an inline `summonInline` at the use site. Deferring
@@ -1032,8 +1025,7 @@ object internal:
   // common path is unchanged.
   private def specificFieldInstance[typeclass[_]: Lucid, field: Lucid]
     ( context: Optional[Override], owner: Type, fieldName: String )
-    ( using Quotes )
-  :   Term of typeclass[field] =
+  :   Macro[typeclass[field]] =
 
     context.lay(resolveField[typeclass, field](owner, fieldName)): context =>
       val childPath = context.child(fieldName)
@@ -1074,7 +1066,7 @@ object internal:
   // derivation. `build(ref, contextual)` produces the applied term given the shared ref and its
   // `"contextual"`-tagged view; the result is wrapped in a block that introduces the val.
   private def sharedInstance[typeclass[_]: Lucid, field: Lucid]
-    ( index: Int, instance: Term of typeclass[field] )
+    ( index: Int, instance: Term of (? <: typeclass[field]) )
     ( build: (Term of typeclass[field], Term) => Term )
     ( using Quotes )
   :   Term =
@@ -1086,9 +1078,7 @@ object internal:
 
     Term.Block(List(definition), build(reference, '{$reference.aka["contextual"]}))
 
-  def getDefault[product: Lucid, field: Lucid](index: Term of Int)(using Quotes)
-  :   Term of Optional[field] =
-
+  def getDefault[product: Lucid, field: Lucid](index: Term of Int): Macro[Optional[field]] =
     val ordinal: Int = index.value.or(halt(m"the index of a field must be a constant"))
     val methodName = "$lessinit$greater$default$"+(ordinal + 1)
 

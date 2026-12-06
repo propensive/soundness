@@ -48,9 +48,7 @@ import vacuous.*
 // stdlib's, taken apart by position and by `::`; a list which Gigantism gives or takes is
 // native, and is converted where the two meet.
 object internal:
-  def lens[self: Lucid, origin <: Product: Lucid](using Quotes)
-  :   Term of (? <: (self is Lens from origin)) =
-
+  def lens[self: Lucid, origin <: Product: Lucid]: Macro[(self is Lens from origin)] =
     val name: String = Type[self] match
       case Type.Constant(name: String) => name
       case _                           => halt(m"cannot derive non-String field names")
@@ -109,7 +107,7 @@ object internal:
 
   // Why there is no lens onto the field `name` of an `origin`. It always aborts: `Optic.absent`
   // is never the lens which is found, only the account of there being none.
-  def absent[name: Lucid, origin: Lucid](using Quotes): Term of (name is Optic from origin) =
+  def absent[name: Lucid, origin: Lucid]: Macro[name is Optic from origin] =
     val field: Text = Type[name] match
       case Type.Constant(field: String) => field.tt
       case _                            => "?".tt
@@ -152,16 +150,14 @@ object internal:
 
 
   // Why a value of type `origin` cannot be reached into with a `self`. It always aborts.
-  def untraversable[self: Lucid, origin: Lucid](using Quotes)
-  :   Term of (self is Optical from origin) =
-
+  def untraversable[self: Lucid, origin: Lucid]: Macro[self is Optical from origin] =
     val traversal: Text = named(Type[self]).s.stripSuffix(".type").nn.tt
     val origin = named(reached(Type[origin]))
     halt(m"a value of type $origin cannot be reached into with $traversal")
 
 
   // Why a value of type `value` cannot be assigned where a `target` is wanted. It always aborts.
-  def mismatch[value: Lucid, target: Lucid](using Quotes): Term of (value is Coercible to target) =
+  def mismatch[value: Lucid, target: Lucid]: Macro[value is Coercible to target] =
     refuse(Type[value], reached(Type[target]))
 
   private def refuse(source: Type, target: Type)(using Quotes): Nothing =
@@ -173,8 +169,7 @@ object internal:
   def fuse[value: Lucid]
     ( valueExpr:   Term of value,
       lambdasExpr: Term of (? <: Seq[(Optic from value onto value) => value => value]) )
-    ( using Quotes )
-  :   Term of value =
+  :   Macro[value] =
 
     // Fold the optic-application lambdas inline (rather than calling a capture-polymorphic helper):
     // a `[C^]` helper would put a `CapSet` type into this quoted tree, which `pickleQuotes` cannot

@@ -53,8 +53,7 @@ object internal:
     ( lambda:   Term of ([field] => (field: field) -> value),
       value:    Term of key,
       classTag: Term of ClassTag[value] )
-    ( using Quotes )
-  :   Term of Catalog[key, value] =
+  :   Macro[Catalog[key, value]] =
 
     def fields(tpe: Type, term: Term): proscenium.List[Term of value] =
       caseFields(tpe).bind: field =>
@@ -96,8 +95,8 @@ object internal:
     Type[product] :: recur(Type[product])
 
 
-  def dereference[key: Lucid, value: Lucid, id <: Nat: Lucid](key: Term of String)(using Quotes)
-  :   Term of (value | Proxy[key, value, Nat]) =
+  def dereference[key: Lucid, value: Lucid, id <: Nat: Lucid](key: Term of String)
+  :   Macro[value | Proxy[key, value, Nat]] =
 
     val index = Type[id].absolve match
       case Type.Constant(index: Int) => index
@@ -124,8 +123,7 @@ object internal:
   // cannot be the `Topic` of a `Term`.
   def specific[key: Lucid, transport: Lucid]
     ( lambda: Expr[(Proxy[key, Any, 0] aka "root") ?=> Specific.Cases[key]] )
-    ( using Quotes )
-  :   Term of (key is Specific over transport) =
+  :   Macro[key is Specific over transport] =
 
     val all = paths[key]
     val types = fieldTypes[key]
@@ -172,7 +170,7 @@ object internal:
     . term.narrow[key is Specific over transport]
 
 
-  def proxy[key: Lucid, value: Lucid](using Quotes): Term of Proxy[key, value, 0] =
+  def proxy[key: Lucid, value: Lucid]: Macro[Proxy[key, value, 0]] =
     val fields = paths[key]
 
     def recur(prefix: String, tpe: Type): Type =

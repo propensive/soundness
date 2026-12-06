@@ -98,8 +98,7 @@ object internal:
 
   def toward[subject <: Path: Lucid, target <: Path: Lucid]
     ( subject: Term of subject, target: Term of target )
-    ( using Quotes )
-  :   Term of Relative =
+  :   Macro[Relative] =
 
     conjunction[target, subject](target, subject).absolve match
       case '{type base <: Path; $base: base} =>
@@ -136,8 +135,7 @@ object internal:
 
   def conjunction[left <: Path: Lucid, right <: Path: Lucid]
     ( left: Term of left, right: Term of right )
-    ( using Quotes )
-  :   Term of Path =
+  :   Macro[Path] =
 
     if !sameRoot(Type[left], Type[right]).or(false) then '{$left.calculate($right)} else
       topic(Type[left]) match
@@ -158,7 +156,7 @@ object internal:
           '{$left.calculate($right)}
 
   // The elements of a path, as the repeated argument of a `Relative`.
-  private def elements(descent: List[String])(using Quotes): Term of scala.Seq[Text] =
+  private def elements(descent: List[String]): Macro[scala.Seq[Text]] =
     Term.varargs(descent.map { element => Term(element.tt): Term of Text })
 
   private def tuple(elements: List[String])(using Quotes): Type =
