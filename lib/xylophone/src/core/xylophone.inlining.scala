@@ -35,7 +35,7 @@ package xylophone
 import scala.caps
 import scala.collection.immutable.{List, Nil}
 import scala.collection.mutable as scm
-import scala.quoted.{Expr, Quotes}
+import scala.quoted.Quotes
 
 import anticipation.*
 import contingency.*
@@ -50,11 +50,11 @@ import vacuous.*
 // an in-macro staging compiler, which `xylophone.staged` contributes as an
 // `Inlinable.Stager`; without it, such a field takes the runtime seam.
 //
-// `Inlinable`'s own methods take and return `Expr`s — its reader, its tactic and its foci are
-// capabilities, which are no `Term`'s topic, and it is a typeclass which users implement, of
-// one shape in every format — so the generators which implement them do too. What looks into
-// types and symbols, and what builds trees, is written with Gigantism, as is the whole of the
-// printing side, which `Inlinable` has no part in. The lists of this file's own model are the
+// `Inlinable`'s methods take and return `Term`s. Its reader, its tactic and its foci are
+// capabilities, which are no `Term`'s exact topic, so each is a term known by a bound,
+// `Term of (? <: Xml.Reader)`: in a quote it is a value of that bound, whose methods are called.
+// What looks into types and symbols, and what builds trees, is written with Gigantism too, as
+// is the whole of the printing side, which `Inlinable` has no part in. The lists of this file's own model are the
 // stdlib's, indexed by position; a list which Gigantism gives or takes is native, and is
 // converted where the two meet.
 object inlining:
@@ -178,15 +178,16 @@ object inlining:
   private[xylophone] final class RuntimeInlinable[value](parsing: Term) extends Inlinable:
     type Self = value
 
-    def parse(reader: Expr[Xml.Reader])(using Quotes, Lucid[value]): Expr[value] =
+    def parse(reader: Term of (? <: Xml.Reader))(using Quotes, Lucid[value]): Term of value =
       ' {
           Xml.Parsable.parseField[value]
             ( $parsing.asInstanceOf[AnyRef], $reader.asInstanceOf[AnyRef] )
         }
 
-    override def absent(tactic: Expr[Tactic[Xml.Error]], foci: Expr[Foci[Xml.Focus]])
+    override def absent
+      ( tactic: Term of (? <: Tactic[Xml.Error]), foci: Term of (? <: Foci[Xml.Focus]) )
       ( using Quotes, Lucid[value] )
-    :   Expr[value] =
+    :   Term of value =
 
       '{Xml.Parsable.absentField[value]($parsing.asInstanceOf[AnyRef])(using $tactic, $foci)}
 
@@ -329,9 +330,9 @@ object inlining:
   // occurrence directly (see `fieldLoop`), exactly as the derived engine
   // routes repeatable fields through `parseElement`.
   private[xylophone] def iterableBody[collection: Lucid]
-    ( reader: Expr[Xml.Reader], element0: Inlinable )
+    ( reader: Term of (? <: Xml.Reader), element0: Inlinable )
     ( using Quotes )
-  :   Expr[collection] =
+  :   Term of collection =
 
     val (elementType, factoryType) = collectionOf(Type[collection])
 
@@ -349,7 +350,7 @@ object inlining:
             }
 
   private[xylophone] def iterableAbsent[collection: Lucid](element0: Inlinable)(using Quotes)
-  :   Expr[collection] =
+  :   Term of collection =
 
     val (elementType, factoryType) = collectionOf(Type[collection])
 
@@ -373,15 +374,17 @@ object inlining:
   // and keeps the engine's dynamic repeatability dispatch. Like the staged
   // parser (and unlike jacinta's), the capabilities come from the reader at
   // the read site.
-  private[xylophone] def productFields[product: Lucid](reader: Expr[Xml.Reader])(using Quotes)
-  :   Expr[product] =
+  private[xylophone] def productFields[product: Lucid]
+    ( reader: Term of (? <: Xml.Reader) )
+    ( using Quotes )
+  :   Term of product =
 
     productFields[product](reader, continued())
 
   private[xylophone] def productFields[product: Lucid]
-    ( reader: Expr[Xml.Reader], cache: Cache )
+    ( reader: Term of (? <: Xml.Reader), cache: Cache )
     ( using Quotes )
-  :   Expr[product] =
+  :   Term of product =
 
     val name = Type[product].dealias.show.s
     cache.active += name
@@ -389,9 +392,9 @@ object inlining:
     try productFields0[product](reader, cache) finally cache.active -= name
 
   private def productFields0[product: Lucid]
-    ( reader: Expr[Xml.Reader], cache: Cache )
+    ( reader: Term of (? <: Xml.Reader), cache: Cache )
     ( using Quotes )
-  :   Expr[product] =
+  :   Term of product =
 
     ' {
         val foci = $reader.foci
@@ -436,12 +439,12 @@ object inlining:
     (fieldTypes, plans)
 
   private def fieldLoop[product: Lucid]
-    ( reader:  Expr[Xml.Reader],
-      foci:    Expr[Foci[Xml.Focus]],
-      tactic:  Expr[Tactic[Xml.Error]],
+    ( reader:  Term of (? <: Xml.Reader),
+      foci:    Term of (? <: Foci[Xml.Focus]),
+      tactic:  Term of (? <: Tactic[Xml.Error]),
       cache:   Cache )
     ( using Quotes )
-  :   Expr[product] =
+  :   Term of product =
 
     val tpe = Type[product].dealias
 
@@ -738,7 +741,7 @@ object inlining:
         case '[fieldType] =>
           val position: Term of Int = Term(index)
 
-          def resolveAbsent(onAbsent: Expr[fieldType]): Term =
+          def resolveAbsent(onAbsent: Term of fieldType): Term =
             Term.Assign
               ( slots(index).ref,
                 ' {
@@ -748,7 +751,7 @@ object inlining:
                     else Xml.Parsable.focusing($foci, ${keyText(index)})($onAbsent)
                   } )
 
-          def whenUnseen(onAbsent: Expr[fieldType]): Term =
+          def whenUnseen(onAbsent: Term of fieldType): Term =
             val seen = seens(index).ref.narrow[Boolean]
             Term.If('{!$seen}, resolveAbsent(onAbsent), unit)
 
@@ -814,16 +817,16 @@ object inlining:
   // sub-field takes its declared default or raises at its own focus —
   // exactly the derived engine's `absent()`.
   private[xylophone] def productAbsent[product: Lucid]
-    ( tactic: Expr[Tactic[Xml.Error]], foci: Expr[Foci[Xml.Focus]] )
+    ( tactic: Term of (? <: Tactic[Xml.Error]), foci: Term of (? <: Foci[Xml.Focus]) )
     ( using Quotes )
-  :   Expr[product] =
+  :   Term of product =
 
     productAbsent[product](tactic, foci, Cache())
 
   private[xylophone] def productAbsent[product: Lucid]
-    ( tactic: Expr[Tactic[Xml.Error]], foci: Expr[Foci[Xml.Focus]], cache: Cache )
+    ( tactic: Term of (? <: Tactic[Xml.Error]), foci: Term of (? <: Foci[Xml.Focus]), cache: Cache )
     ( using Quotes )
-  :   Expr[product] =
+  :   Term of product =
 
     val tpe = Type[product].dealias
     val fields = caseFields(recordClass(tpe))
@@ -831,7 +834,7 @@ object inlining:
     val fieldNames: List[String] = fields.map(_.name.s)
     val (fieldTypes, plans) = plansFor[product](cache)
 
-    def build(): Expr[product] =
+    def build(): Term of product =
       val arguments: List[Term] = List.range(0, arity).map: index =>
         fieldTypes(index).absolve match
           case '[fieldType] =>
@@ -839,7 +842,7 @@ object inlining:
             val keyText: Term of Text = '{$key.tt}
             val position: Term of Int = Term(index)
 
-            def declared(onAbsent: Expr[fieldType]): Expr[fieldType] =
+            def declared(onAbsent: Term of fieldType): Term of fieldType =
               ' {
                   val declared = wisteria.internal.default[product, fieldType]($position)
 
@@ -882,7 +885,7 @@ object inlining:
     val name: Term of String = Term(Type[product].show.s)
     val productName: Term of Text = '{$name.tt}
 
-    def built: Expr[product] =
+    def built: Term of product =
       ' {
           raise(Xml.Error(Xml.Error.Reason.AbsentProduct($productName)))(using $tactic)
           ${build()}
@@ -901,24 +904,26 @@ object inlining:
   // children, in place. A missing or unrecognised discriminator skips the
   // element and takes the AST disjunction's fallback: a raise-plus-`Default`
   // when the user supplied one, an abort otherwise.
-  private[xylophone] def sumBody[sum: Lucid](reader: Expr[Xml.Reader], attribute: String)
+  private[xylophone] def sumBody[sum: Lucid](reader: Term of (? <: Xml.Reader), attribute: String)
     ( using Quotes )
-  :   Expr[sum] =
+  :   Term of sum =
 
     sumBody[sum](reader, attribute, continued())
 
-  private def sumBody[sum: Lucid](reader: Expr[Xml.Reader], attribute: String, cache: Cache)
+  private def sumBody[sum: Lucid]
+    ( reader: Term of (? <: Xml.Reader), attribute: String, cache: Cache )
     ( using Quotes )
-  :   Expr[sum] =
+  :   Term of sum =
 
     val name = Type[sum].dealias.show.s
     cache.active += name
 
     try sumBody0[sum](reader, attribute, cache) finally cache.active -= name
 
-  private def sumBody0[sum: Lucid](reader: Expr[Xml.Reader], attribute: String, cache: Cache)
+  private def sumBody0[sum: Lucid]
+    ( reader: Term of (? <: Xml.Reader), attribute: String, cache: Cache )
     ( using Quotes )
-  :   Expr[sum] =
+  :   Term of sum =
 
     val variants = sumVariants(Type[sum].dealias).getOrElse:
       halt:
@@ -933,12 +938,12 @@ object inlining:
     val attributeName: Term of String = Term(attribute)
 
     // `wire` is threaded in so the failure can name the discriminant it did not recognise. A
-    // sum with no `Default` aborts — a quote of `Nothing` — so the dispatch stays in `Expr`s.
-    def fallback(wire: Expr[String], tactic: Expr[Tactic[Xml.Error]]): Expr[sum] =
-      val reason: Expr[Xml.Error.Reason] =
+    // sum with no `Default` aborts: a quote of `Nothing`, which is a term of any type wanted.
+    def fallback(wire: Term of String, tactic: Term of (? <: Tactic[Xml.Error])): Term of sum =
+      val reason: Term of Xml.Error.Reason =
         '{Xml.Error.Reason.UnknownVariant($wire.tt, $sumName)}
 
-      Term.summon[Default[sum]].lay[Expr[sum]]('{abort(Xml.Error($reason))(using $tactic)}):
+      Term.summon[Default[sum]].lay[Term of sum]('{abort(Xml.Error($reason))(using $tactic)}):
         default =>
           ' {
               $reader.skipElement()
@@ -946,7 +951,9 @@ object inlining:
               $default()
             }
 
-    def dispatch(index: Int, wire: Expr[String], tactic: Expr[Tactic[Xml.Error]]): Expr[sum] =
+    def dispatch(index: Int, wire: Term of String, tactic: Term of (? <: Tactic[Xml.Error]))
+    :   Term of sum =
+
       if index == arity then fallback(wire, tactic)
       else variants(index)(1).absolve match
         case '[type variantType <: sum; variantType] =>
@@ -975,13 +982,15 @@ object inlining:
 
   // A missing sum field: no discriminator, so the AST disjunction's
   // fallback — a raise-plus-`Default` or an abort.
-  private[xylophone] def sumAbsent[sum: Lucid](tactic: Expr[Tactic[Xml.Error]])(using Quotes)
-  :   Expr[sum] =
+  private[xylophone] def sumAbsent[sum: Lucid]
+    ( tactic: Term of (? <: Tactic[Xml.Error]) )
+    ( using Quotes )
+  :   Term of sum =
 
     val name: Term of String = Term(Type[sum].show.s)
     val sumName: Term of Text = '{$name.tt}
 
-    Term.summon[Default[sum]].lay[Expr[sum]]
+    Term.summon[Default[sum]].lay[Term of sum]
       ( '{abort(Xml.Error(Xml.Error.Reason.AbsentVariant($sumName)))(using $tactic)} ): default =>
       ' {
           raise(Xml.Error(Xml.Error.Reason.AbsentVariant($sumName)))(using $tactic)

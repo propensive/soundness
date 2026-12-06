@@ -1746,8 +1746,8 @@ object internal:
     // absent value, or a raise and the zero of its type.
     def missing[fieldType: Lucid]
       ( index:     Int,
-        tactic:    Expr[Tactic[Xml.Error]],
-        foci:      Expr[Foci[Xml.Focus]],
+        tactic:    Term of (? <: Tactic[Xml.Error]),
+        foci:      Term of (? <: Foci[Xml.Focus]),
         instances: Expr[Array[Xml.Field | Null]^{}] )
     :   Term of fieldType =
 
@@ -1771,8 +1771,8 @@ object internal:
     // A field's declared default, or else what it takes when it is missing.
     def declared[fieldType: Lucid]
       ( index:     Int,
-        tactic:    Expr[Tactic[Xml.Error]],
-        foci:      Expr[Foci[Xml.Focus]],
+        tactic:    Term of (? <: Tactic[Xml.Error]),
+        foci:      Term of (? <: Foci[Xml.Focus]),
         keys:      Expr[Array[String]^{}],
         instances: Expr[Array[Xml.Field | Null]^{}],
         fallbacks: Expr[Array[Any]^{}] )
@@ -1789,13 +1789,13 @@ object internal:
         }
 
     def body
-      ( reader:      Expr[Xml.Reader],
+      ( reader:      Term of (? <: Xml.Reader),
         keys:        Expr[Array[String]^{}],
         attrs:       Expr[Array[Boolean]^{}],
         instances:   Expr[Array[Xml.Field | Null]^{}],
         repeatables: Expr[Array[Boolean]^{}],
         fallbacks:   Expr[Array[Any]^{}] )
-    :   Expr[value] =
+    :   Term of value =
 
       // `@attribute` fields are read from the element's open tag.
       // [quote-wall] the opaque is transparent here, so its synthesized `Type` re-mints `any.rd`
@@ -1816,9 +1816,9 @@ object internal:
         }
 
     def record
-      ( reader:      Expr[Xml.Reader],
-        foci:        Expr[Foci[Xml.Focus]],
-        tactic:      Expr[Tactic[Xml.Error]],
+      ( reader:      Term of (? <: Xml.Reader),
+        foci:        Term of (? <: Foci[Xml.Focus]),
+        tactic:      Term of (? <: Tactic[Xml.Error]),
         attributes:  Expr[Attributes],
         keys:        Expr[Array[String]^{}],
         attrs:       Expr[Array[Boolean]^{}],
@@ -2073,7 +2073,7 @@ object internal:
     // record yields when no user-supplied `Default` collapses it — every
     // sub-field takes its declared default or raises at its own focus,
     // mirroring the derived engine's `absentBuild`.
-    def absentBody(tactic: Expr[Tactic[Xml.Error]], foci: Expr[Foci[Xml.Focus]])
+    def absentBody(tactic: Term of (? <: Tactic[Xml.Error]), foci: Term of (? <: Foci[Xml.Focus]))
       ( keys:        Expr[Array[String]^{}],
         instances:   Expr[Array[Xml.Field | Null]^{}],
         repeatables: Expr[Array[Boolean]^{}],
