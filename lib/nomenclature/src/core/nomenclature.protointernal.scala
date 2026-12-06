@@ -85,33 +85,26 @@ object protointernal:
   // finds it too, but by a subtype test of the whole instance type against the pattern, and
   // for a limit of dozens of rules that test costs seconds each time a name is checked: the
   // compiler takes the greatest lower bound of every pair of rules of the same kind (#2629).
-  def member(using Quotes)(instance: quotes.reflect.Term, name: String)
-  :   Option[quotes.reflect.TypeRepr] =
+  def member(instance: Term, name: Text)(using Quotes): Optional[Type] =
+    // What a type member is, if it is an alias: its bounds are then the same type twice.
+    def exact(info: Type): Optional[Type] = info match
+      case Type.Bounds(lower, upper) => if lower =:= upper then upper else Unset
+      case _                         => Unset
 
-    import quotes.reflect.*
-
-    def refined(repr: TypeRepr): Option[TypeRepr] = repr.dealias.asMatchable match
-      case Refinement(parent, label, info) =>
-        if label != name then refined(parent) else info.asMatchable match
-          case TypeBounds(lower, upper) if lower == upper => Some(upper)
-          case _                                          => None
+    def refined(tpe: Type): Optional[Type] = tpe.dealias match
+      case refinement: Type.Refinement =>
+        if refinement.name != name then refined(refinement.parent) else exact(refinement.info)
 
       case _ =>
-        None
+        Unset
 
-    val repr = instance.tpe.widen
+    val tpe = instance.tpe.widen
 
-    refined(repr).orElse:
+    refined(tpe).or:
       // An instance which defines the member in its body, not as a refinement of its type.
-      val symbol = repr.typeSymbol.typeMember(name)
+      tpe.symbol.let(_.typeMember(name)).let: symbol => exact(tpe.memberType(symbol))
 
-      if symbol.isNoSymbol then None else repr.memberType(symbol).asMatchable match
-        case TypeBounds(lower, upper) if lower == upper => Some(upper)
-        case _                                          => None
-
-  def limit(using Quotes)(instance: Expr[Any]): Option[quotes.reflect.TypeRepr] =
-    import quotes.reflect.*
-    member(instance.asTerm, "Limit")
+  def limit(instance: Term)(using Quotes): Optional[Type] = member(instance, t"Limit")
 
   // Tests `name` against every rule in the `limit` intersection, returning `true` only if all
   // rules accept it. A rule whose parameter is not a string literal (and so cannot be evaluated at
@@ -148,16 +141,9 @@ object protointernal:
 
     val planes: List[Type] =
       everyNominative.flatMap: term =>
-        term match
-          case '{ type self
-                  type limit
-                  type nominative <: Nominative { type Self = self; type Limit = limit }
-                  $value: nominative } =>
-
-            if planeAccepts(name, Type[limit]) then List(Type[self]) else Nil
-
-          case _ =>
-            Nil
+        member(term, t"Self").lay(Nil): self =>
+          limit(term).lay(Nil): limit =>
+            if planeAccepts(name, limit) then List(self) else Nil
 
       . foldLeft(List[Type]()): (acc, self) =>
           if acc.exists(_ =:= self) then acc else self :: acc
@@ -166,18 +152,11 @@ object protointernal:
     // the words the same name gets when it is checked as the code runs.
     def faults: List[Message] =
       everyNominative.flatMap: term =>
-        term match
-          case '{ type self
-                  type limit
-                  type nominative <: Nominative { type Self = self; type Limit = limit }
-                  $value: nominative } =>
-
-            planeFault(name, Type[limit]).map: fault =>
-              val plane = Type[self].symbol.lay(Type[self].show)(_.name)
+        member(term, t"Self").lay(Nil): self =>
+          limit(term).lay(Nil): limit =>
+            planeFault(name, limit).map: fault =>
+              val plane = self.symbol.lay(self.show)(_.name)
               m"as a $plane, it $fault"
-
-          case _ =>
-            Nil
 
     if planes.isEmpty then
       val reasons = faults
@@ -193,11 +172,10 @@ object protointernal:
 
   // The plane's rules, as the types its `Nominative` instance gives as its `Limit`.
   private def rules[system: Lucid](using Quotes): List[Type] =
-    val nominative = Term.summon[system is Nominative].or:
+    def absent: Nothing =
       halt(68, 3, m"Couldn't find a `Nominative` instance on ${Type[system].show}")
 
-    nominative.absolve match
-      case '{type limit; $nominative: (Nominative { type Limit = limit })} => decompose(Type[limit])
+    decompose(Term.summon[system is Nominative].let(limit(_)).or(absent))
 
   def makeName[system: Lucid](name: Term of Text)(using Quotes): Term of Name[system] =
     val checks = rules[system].foldLeft[Term of Unit]('{()}): (term, next) =>
@@ -269,21 +247,16 @@ object protointernal:
   def parse[plane: Lucid, name <: String: Lucid](using Quotes): Term of Name[plane] =
     val name: Text = constant[name].tt
 
-    Term.summon[plane is Nominative].or(halt(68, 5, m"Could not access constraint")) match
-      case ' {
-               type limit
-               type nominative <: Nominative { type Limit = limit }
-               $value: nominative
-             } =>
+    val nominative =
+      Term.summon[plane is Nominative].or(halt(68, 5, m"Could not access constraint"))
 
-        decompose(Type[limit]).each: tpe =>
-          val text = parameter(tpe).or(halt(68, 4, m"Bad type"))
-          val rule = companion[Rule](tpe)
+    val rules = limit(nominative).or(halt(68, 5, m"Could not access constraint"))
 
-          if !rule.check(name, text)
-          then halt(68, 7, m"the name $name is not valid because it ${rule.describe(text)}")
+    decompose(rules).each: tpe =>
+      val text = parameter(tpe).or(halt(68, 4, m"Bad type"))
+      val rule = companion[Rule](tpe)
 
-      case _ =>
-        halt(68, 5, m"Could not access constraint")
+      if !rule.check(name, text)
+      then halt(68, 7, m"the name $name is not valid because it ${rule.describe(text)}")
 
     '{${Term(name)}.asInstanceOf[Name[plane]]}
