@@ -1131,9 +1131,9 @@ object internal:
     // The reader, the foci and the tactic are capabilities, and the arrays are frozen: none is
     // a `Term`'s topic, so each stays an `Expr`.
     def body
-      ( reader:    Expr[Json.Reader],
-        foci:      Expr[Foci[Json.Focus]],
-        tactic:    Expr[Tactic[Json.Error]],
+      ( reader:    Term of (? <: Json.Reader),
+        foci:      Term of (? <: Foci[Json.Focus]),
+        tactic:    Term of (? <: Tactic[Json.Error]),
         // The quoted table reads below are `readUnchecked`: each array is built with one
         // entry per field and `index` ranges over the field indices, so the reads are in
         // bounds by construction; a branded read cannot cross the quote boundary (a spliced
@@ -1430,7 +1430,7 @@ object internal:
     // which is a term of no value's type.
     def dispatch
       ( remaining:    List[Alternative],
-        reader:       Expr[Json.Reader],
+        reader:       Term of (? <: Json.Reader),
         wire:         Term of Text,
         wireString:   Term of String,
         variants:     Expr[Array[Json.Field]^{}],

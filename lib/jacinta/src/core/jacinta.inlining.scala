@@ -35,7 +35,7 @@ package jacinta
 import scala.caps
 import scala.collection.immutable.{List, Nil}
 import scala.collection.mutable as scm
-import scala.quoted.{Expr, Quotes}
+import scala.quoted.Quotes
 
 import anticipation.*
 import contingency.*
@@ -51,12 +51,12 @@ import zephyrine.*
 // staging compiler, which `jacinta.staged` contributes as an `Inlinable.Stager`;
 // without it, such a field takes the runtime seam.
 //
-// `Inlinable`'s own methods take and return `Expr`s — its reader and its tactic are capabilities,
-// which are no `Term`'s topic, and it is a typeclass which users implement, of one shape in
-// every format — so the generators which implement them do too. What looks into types and
-// symbols, and what builds trees, is written with Gigantism. The lists of this file's own model
-// are the stdlib's, indexed by position; a list which Gigantism gives or takes is native, and is
-// converted where the two meet.
+// `Inlinable`'s methods take and return `Term`s. Its reader and its tactic are capabilities,
+// which are no `Term`'s exact topic, so each is a term known by a bound,
+// `Term of (? <: Json.Reader)`: in a quote it is a value of that bound, whose methods are called.
+// What looks into types and symbols, and what builds trees, is written with Gigantism too. The
+// lists of this file's own model are the stdlib's, indexed by position; a list which Gigantism
+// gives or takes is native, and is converted where the two meet.
 object inlining:
 
   // The runtime seam for a field type without an `Inlinable`: a nominal
@@ -182,26 +182,26 @@ object inlining:
   private final class NominalPrinter[value](printable: Term) extends Inlinable:
     type Self = value
 
-    def parse(reader: Expr[Json.Reader])(using Quotes, Lucid[value]): Expr[value] =
+    def parse(reader: Term of (? <: Json.Reader))(using Quotes, Lucid[value]): Term of value =
       halt(m"a printer cannot parse")
 
     override def prints: Boolean = true
 
-    override def write(value: Expr[value], out: Expr[AnyRef])(using Quotes, Lucid[value])
-    :   Expr[Unit] =
+    override def write(value: Term of value, out: Term of AnyRef)(using Quotes, Lucid[value])
+    :   Term of Unit =
 
       '{Json.Printable.writeField[value]($printable.asInstanceOf[AnyRef], $value, $out)}
 
   private final class EncodedPrinter[value](val encodable: Term) extends Inlinable:
     type Self = value
 
-    def parse(reader: Expr[Json.Reader])(using Quotes, Lucid[value]): Expr[value] =
+    def parse(reader: Term of (? <: Json.Reader))(using Quotes, Lucid[value]): Term of value =
       halt(m"a printer cannot parse")
 
     override def prints: Boolean = true
 
-    override def write(value: Expr[value], out: Expr[AnyRef])(using Quotes, Lucid[value])
-    :   Expr[Unit] =
+    override def write(value: Term of value, out: Term of AnyRef)(using Quotes, Lucid[value])
+    :   Term of Unit =
 
       ' {
           val typed = $encodable.asInstanceOf[value is anticipation.Encodable in Json]
@@ -211,14 +211,14 @@ object inlining:
   private final class RuntimeInlinable[value](parsing: Term) extends Inlinable:
     type Self = value
 
-    def parse(reader: Expr[Json.Reader])(using Quotes, Lucid[value]): Expr[value] =
+    def parse(reader: Term of (? <: Json.Reader))(using Quotes, Lucid[value]): Term of value =
       ' {
           Json.Parsable.parseField[value]
             ( $parsing.asInstanceOf[AnyRef], $reader.asInstanceOf[AnyRef] )
         }
 
-    override def absent(tactic: Expr[Tactic[Json.Error]])(using Quotes, Lucid[value])
-    :   Expr[value] =
+    override def absent(tactic: Term of (? <: Tactic[Json.Error]))(using Quotes, Lucid[value])
+    :   Term of value =
 
       '{Json.Parsable.absentField[value]($parsing.asInstanceOf[AnyRef])(using $tactic)}
 
@@ -228,9 +228,9 @@ object inlining:
   // def keeps each generated method JIT-compilable while the call stays
   // monomorphic and direct. Leaf generators stay inline.
   private def nested[fieldType: Lucid]
-    ( instance: Inlinable { type Self = fieldType }, reader: Expr[Json.Reader] )
+    ( instance: Inlinable { type Self = fieldType }, reader: Term of (? <: Json.Reader) )
     ( using Quotes )
-  :   Expr[fieldType] =
+  :   Term of fieldType =
 
     instance match
       case _: Inlinable.ProductInlinable[?] | _: Inlinable.IterableInlinable[?] =>
@@ -336,9 +336,9 @@ object inlining:
   // per-index focusing when the read site's `Foci` is active — with the
   // element's generated code inlined into the loop.
   private[jacinta] def iterableBody[collection: Lucid]
-    ( reader: Expr[Json.Reader], element0: Inlinable )
+    ( reader: Term of (? <: Json.Reader), element0: Inlinable )
     ( using Quotes )
-  :   Expr[collection] =
+  :   Term of collection =
 
     Type[collection].dealias match
       case Type.Applied(_, arguments*) =>
@@ -388,13 +388,15 @@ object inlining:
   // staged parser there is no KeyTable and no instances array: every field
   // is either inlined through its `Inlinable` code or spliced as a
   // `summonInline`d `Json.Field` runtime call.
-  private[jacinta] def productBody[product: Lucid](reader: Expr[Json.Reader])(using Quotes)
-  :   Expr[product] =
+  private[jacinta] def productBody[product: Lucid](reader: Term of (? <: Json.Reader))
+    ( using Quotes )
+  :   Term of product =
 
     productBody[product](reader, continued())
 
-  private def productBody[product: Lucid](reader: Expr[Json.Reader], cache: Cache)(using Quotes)
-  :   Expr[product] =
+  private def productBody[product: Lucid](reader: Term of (? <: Json.Reader), cache: Cache)
+    ( using Quotes )
+  :   Term of product =
 
     val name = Type[product].dealias.show.s
     cache.active += name
@@ -402,8 +404,9 @@ object inlining:
     try productBody0[product](reader, cache)
     finally cache.active -= name
 
-  private def productBody0[product: Lucid](reader: Expr[Json.Reader], cache: Cache)(using Quotes)
-  :   Expr[product] =
+  private def productBody0[product: Lucid](reader: Term of (? <: Json.Reader), cache: Cache)
+    ( using Quotes )
+  :   Term of product =
 
     val tpe = Type[product].dealias
 
@@ -442,12 +445,12 @@ object inlining:
     val packedNames: List[Option[(Long, Long)]] = List.range(0, arity).map(packedName)
 
     def body
-      ( foci:    Expr[Foci[Json.Focus]],
+      ( foci:    Term of (? <: Foci[Json.Focus]),
         focused: Term of Boolean,
-        tactic:  Expr[Tactic[Json.Error]],
-        parser:  Expr[Parser],
-        ptactic: Expr[Tactic[Parse.Error]] )
-    :   Expr[product] =
+        tactic:  Term of (? <: Tactic[Json.Error]),
+        parser:  Term of (? <: Parser),
+        ptactic: Term of (? <: Tactic[Parse.Error]) )
+    :   Term of product =
 
       def zero(fieldType: Type): Term =
         if fieldType =:= Type[Int] then Term(0)
@@ -716,9 +719,9 @@ object inlining:
       case Some(instance) if instance.prints                     => Printing.Generated(instance)
       case _                                                     => seam
 
-  private[jacinta] def productWrite[product: Lucid](value: Expr[product], out: Expr[AnyRef])
+  private[jacinta] def productWrite[product: Lucid](value: Term of product, out: Term of AnyRef)
     ( using Quotes )
-  :   Expr[Unit] =
+  :   Term of Unit =
 
     val cache = continued()
     val tpe = Type[product].dealias
@@ -737,8 +740,8 @@ object inlining:
       def field(index: Int): Term = value.untyped.select(fields(index))
 
       // The separator before every field after the first written, and the key.
-      def opening(index: Int, written: Expr[Boolean]): Expr[Unit] =
-        val key = Expr(fields(index).name.s)
+      def opening(index: Int, written: Term of Boolean): Term of Unit =
+        val key: Term of String = Term(fields(index).name.s)
 
         ' {
             if $written then Json.Printable.writeAscii($out, ",")
@@ -746,7 +749,7 @@ object inlining:
             Json.Printable.writeAscii($out, ":")
           }
 
-      def entries(index: Int, written: Expr[Boolean]): Expr[Unit] =
+      def entries(index: Int, written: Term of Boolean): Term of Unit =
         if index == fields.length then '{()}
         else fieldTypes(index).absolve match
           case '[fieldType] =>
@@ -771,7 +774,7 @@ object inlining:
 
                 ' {
                     ${opening(index, written)}
-                    ${typedInstance.write(typed.expr, out)}
+                    ${typedInstance.write(typed, out)}
                     ${entries(index + 1, '{true})}
                   }
 
@@ -784,9 +787,9 @@ object inlining:
     finally cache.active -= name
 
   private[jacinta] def iterableWrite[collection: Lucid]
-    ( value: Expr[collection], out: Expr[AnyRef], element0: Inlinable )
+    ( value: Term of collection, out: Term of AnyRef, element0: Inlinable )
     ( using Quotes )
-  :   Expr[Unit] =
+  :   Term of Unit =
 
     Type[collection].dealias match
       case Type.Applied(_, arguments*) =>
