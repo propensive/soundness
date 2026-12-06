@@ -36,7 +36,7 @@ import scala.caps
 import scala.collection.immutable.Vector
 import scala.collection.immutable.{List, Nil}
 import scala.collection.mutable as scm
-import scala.quoted.{Expr, Quotes, quotes}
+import scala.quoted.{Quotes, quotes}
 
 import anticipation.*
 import contingency.*

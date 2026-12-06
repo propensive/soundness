@@ -2121,7 +2121,7 @@ object internal:
 
     // A user-supplied `Default[value]` collapses a missing nested value to a
     // single error, exactly as the derived engine's `fallback` does. Its type is a function's,
-    // which captures, so it is held as an `Expr`.
+    // which captures, so it is a term known by a bound.
     val defaultExpr: Term of (? <: Optional[() => value]) =
       Term.summon[Default[value]].lay[Term of (? <: Optional[() => value])]('{Unset}): default =>
         '{Optional({ () => $default() }: () => value)}

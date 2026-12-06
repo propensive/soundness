@@ -33,7 +33,7 @@
 package obligatory
 
 import scala.annotation.*
-import scala.quoted.{Expr, Quotes}
+import scala.quoted.Quotes
 
 import anticipation.*
 import contingency.*
@@ -97,14 +97,15 @@ object internal:
     // capture-checked expansion site.
     '{List(${Term.varargs[String](names)}*).map(_.tt)}
 
-  // The dispatcher is a function, whose type captures, so it is an `Expr` and not a `Term`.
+  // The dispatcher is a function, whose type captures, so it is a term known by a bound; its
+  // quote gives the type of its parameter, which is not inferred from a bound.
   def dispatcher[interface: Lucid](target: Term of interface)(using Quotes)
-  :   Expr[Json => Optional[Json]] =
+  :   Term of (? <: Json => Optional[Json]) =
 
     val rpcMethods = this.rpcMethods[interface]
 
     ' {
-        json =>
+        (json: Json) =>
           import dynamicAccess.dynamicJson
           // Minted per dispatch, on the thread that runs it: the dispatcher is retained by a
           // task, so it may hold no tactic of its own, and a decode failure is caught by the

@@ -843,8 +843,11 @@ object internal:
         val default: Term = '{Default(wisteria.internal.default[derivation, field]($index))}
         val label: Term = '{$name.tt.aka["label"]}
 
-        val accessor: Expr[derivation -> field] =
-          '{value => value.asInstanceOf[Product].productElement($index).asInstanceOf[field]}
+        val accessor: Term of (? <: derivation -> field) =
+          ' {
+              (value: derivation) =>
+                value.asInstanceOf[Product].productElement($index).asInstanceOf[field]
+            }
 
         val dereference: Term = '{$accessor.aka["dereference"]}
         val fieldIndex: Term = '{$index.asInstanceOf[Int & FieldIndex[field]].aka["index"]}

@@ -34,7 +34,7 @@ package xenophile
 
 import scala.collection.immutable.Seq
 import scala.collection.immutable.{List, Nil, ::}
-import scala.quoted.{Expr, Quotes}
+import scala.quoted.Quotes
 
 import anticipation.*
 import denominative.*
@@ -411,20 +411,23 @@ object KotlinFacade:
 
       interface.absolve match
         case '[i] =>
-          // The handler and the lambdas it calls are functions, whose types capture, so they
-          // are held as `Expr`s and not as terms.
-          val handler: Expr[(scala.Array[Object | Null] | Null) => Object | Null] = sam(1) match
+          // The handler is a function, whose type captures, so it is a term known by a bound;
+          // each quote gives the type of its parameter, which is not inferred from a bound. The
+          // lambdas it calls are given their function types by a cast in a quote.
+          type Arguments = scala.Array[Object | Null] | Null
+
+          val handler: Term of (? <: Arguments => Object | Null) = sam(1) match
             case 0 =>
               val lambda = '{$argument.asInstanceOf[() => Any]}
-              '{_ => Kotlin.Runtime.dispatch($lambda())}
+              '{(args: Arguments) => Kotlin.Runtime.dispatch($lambda())}
 
             case 1 =>
               val lambda = '{$argument.asInstanceOf[Any => Any]}
-              '{args => Kotlin.Runtime.dispatch($lambda(args.nn(0)))}
+              '{(args: Arguments) => Kotlin.Runtime.dispatch($lambda(args.nn(0)))}
 
             case 2 =>
               val lambda = '{$argument.asInstanceOf[(Any, Any) => Any]}
-              '{args => Kotlin.Runtime.dispatch($lambda(args.nn(0), args.nn(1)))}
+              '{(args: Arguments) => Kotlin.Runtime.dispatch($lambda(args.nn(0), args.nn(1)))}
 
             case _ =>
               halt(m"functional interfaces above arity 2 are not yet supported")
