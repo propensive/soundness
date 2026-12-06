@@ -206,19 +206,19 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
             t"typed (extractor 1); value None if; wildcard"
 
       test(m"A match which is made chooses a literal case"):
-        numeral(1)
+        numbered(1)
       . assert(_ == t"one")
 
       test(m"A match which is made chooses among alternatives"):
-        numeral(3)
+        numbered(3)
       . assert(_ == t"few")
 
       test(m"A match which is made binds a name its guard uses"):
-        numeral(500)
+        numbered(500)
       . assert(_ == t"many")
 
       test(m"A match which is made falls through to a typed pattern"):
-        numeral(50)
+        numbered(50)
       . assert(_ == t"some")
 
     suite(m"Definitions and control"):
