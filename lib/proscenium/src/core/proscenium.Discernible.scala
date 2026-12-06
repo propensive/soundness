@@ -90,6 +90,7 @@ object Discernible:
   extends Derived[self]:
 
     def word(value: self): Long
+    def digest(value: self): Long = step(0L, word(value))
     def hash(value: self): Long = finish(step(0L, word(value)))
     def hash(value: self, seed: Long): Long = finish(step(seed, word(value)))
     def equal(left: self, right: self): Boolean = word(left) == word(right)
@@ -132,7 +133,8 @@ object Discernible:
   // slower than `hashCode` and `equals`. The seeded hash reads every character, for a caller
   // (a Bloom filter) who needs more than the hash code's thirty-two bits.
   object Strings extends Derived[String]:
-    def hash(value: String): Long = finish(step(0L, value.hashCode.toLong))
+    def digest(value: String): Long = value.hashCode.toLong
+    def hash(value: String): Long = finish(value.hashCode.toLong)
 
     def hash(value: String, seed: Long): Long =
       @scala.annotation.tailrec
@@ -335,11 +337,11 @@ object Discernible:
         case Part.Precise   => call(member.instance.get, "word", scala.List(part)).asExprOf[Long]
 
         case Part.Lossy =>
-          val arguments = seed match
-            case Some(seed) => scala.List(part, seed.asTerm)
-            case None       => scala.List(part)
+          val word = seed match
+            case Some(seed) => call(member.instance.get, "hash", scala.List(part, seed.asTerm))
+            case None       => call(member.instance.get, "digest", scala.List(part))
 
-          call(member.instance.get, "hash", arguments).asExprOf[Long]
+          word.asExprOf[Long]
 
     private def same(member: Member, left: Term, right: Term, residual: Boolean): Expr[Boolean] =
       member.part match
@@ -356,10 +358,8 @@ object Discernible:
 
       val start: Expr[Long] = seed.getOrElse('{0L})
 
-      val state = members.foldLeft(start): (state, member) =>
+      members.foldLeft(start): (state, member) =>
         '{Discernible.step($state, ${wordOf(member, value, seed)})}
-
-      '{Discernible.finish($state)}
 
     // The parts compared in turn, those which are single words first. With `residual`, one
     // part goes uncompared — an exact one, which the matching hashes prove the same — or,
@@ -388,18 +388,29 @@ object Discernible:
       binding[self is Discernible](bound): references =>
         allotted(sought, references) match
           case scala.List(member) if member.part != Part.Lossy =>
+            // `hash` and `equal` are written out again, though `Exact` has them: there they
+            // call `word` on whichever instance it is, and here the word is in place.
             ' {
                 new Exact[self]:
                   def word(value: self): Long = ${wordOf(member, 'value.asTerm, None)}
+
+                  override def hash(value: self): Long =
+                    Discernible.finish(Discernible.step(0L, ${wordOf(member, 'value.asTerm, None)}))
+
+                  override def equal(left: self, right: self): Boolean =
+                    ${same(member, 'left.asTerm, 'right.asTerm, false)}
               }
 
           case members =>
             ' {
                 new Derived[self]:
-                  def hash(value: self): Long = ${fold(members, 'value.asTerm, None)}
+                  def digest(value: self): Long = ${fold(members, 'value.asTerm, None)}
+
+                  def hash(value: self): Long =
+                    Discernible.finish(${fold(members, 'value.asTerm, None)})
 
                   def hash(value: self, seed: Long): Long =
-                    ${fold(members, 'value.asTerm, Some('seed))}
+                    Discernible.finish(${fold(members, 'value.asTerm, Some('seed))})
 
                   def equal(left: self, right: self): Boolean =
                     ${conjunction(members, 'left.asTerm, 'right.asTerm, false)}
@@ -505,10 +516,12 @@ object Discernible:
               val ordinals = $mirror
 
               new Derived[self]:
-                def hash(value: self): Long =
+                def digest(value: self): Long =
                   val ordinal = ordinals.ordinal(value)
                   val word = ${variantWord(members, 'ordinal, 'value.asTerm, None)}
-                  Discernible.finish(Discernible.step(Discernible.step(0L, ordinal.toLong), word))
+                  Discernible.step(Discernible.step(0L, ordinal.toLong), word)
+
+                def hash(value: self): Long = Discernible.finish(digest(value))
 
                 def hash(value: self, seed: Long): Long =
                   val ordinal = ordinals.ordinal(value)
@@ -543,6 +556,11 @@ sealed trait Discernible extends Equatable:
   // A hash of the value: the same for two values which are equal, on every platform and in
   // every run.
   def hash(value: Self): Long
+
+  // The state of the fold over the value before it is finished: `hash` is `finish` of this.
+  // An instance made from others folds this for each part, so that a part is mixed once, by
+  // the whole it is part of, and not finished twice.
+  def digest(value: Self): Long
 
   // A hash from the fold begun at `seed`, which reads the whole of the value: different seeds
   // give hashes as good as independent of each other.

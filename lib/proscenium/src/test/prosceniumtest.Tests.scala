@@ -368,9 +368,11 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
 
         val equal = discernible.equal(left, right)
         val hashed = discernible.hash(left) == discernible.hash(right)
+        val digested = discernible.digest(left) == discernible.digest(right)
         val seeded = discernible.hash(left, 7L) == discernible.hash(right, 7L)
 
-        (!equal || (hashed && seeded)) && (!hashed || discernible.residual(left, right) == equal)
+        (!equal || (hashed && seeded)) && (!hashed || discernible.residual(left, right) == equal) &&
+          hashed == digested && discernible.hash(left) == Discernible.finish(discernible.digest(left))
 
       test(m"equal products are equal and hash alike"):
         val discernible = summon[Role is Discernible]
@@ -488,6 +490,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
       test(m"an instance cannot be written by hand"):
         demilitarize:
           new Discernible.Derived[Int]:
+            def digest(value: Int): Long = 0L
             def hash(value: Int): Long = 0L
             def hash(value: Int, seed: Long): Long = 0L
             def equal(left: Int, right: Int): Boolean = true
