@@ -32,13 +32,14 @@
                                                                                                   */
 package xenophile
 
-import scala.collection.immutable.{List, Nil}
-import scala.quoted.*
+import scala.quoted.Quotes
 
 import anticipation.*
 import distillate.*
 import fulminate.*
+import gigantism.*
 import prepositional.*
+import vacuous.*
 
 // The terminal materializer for JavaScript ecosystems (WebIDL, TypeScript): turns a fully-applied
 // `Foreign` navigation into a real Scala.js dynamic call — `js.Dynamic.global.<owner>.<method>()` —
@@ -51,49 +52,55 @@ import prepositional.*
 // Like `WasmInvoke`, this v1 materializes nullary method calls (`receiver.method()`); argument
 // marshalling through `Encodable in Js` is a follow-up, tracked alongside the `Wasm` form's.
 object JsInvoke extends Materializer:
-  def materialize[result: Type](navigated: gigantism.Term of Foreign)(using quotes: Quotes)
-  :   gigantism.Term of result =
+  def materialize[result: Lucid](navigated: Term of Foreign)(using Quotes): Term of result =
+    def absent(name: Text): Nothing = halt(m"$name is not on the classpath")
 
-    import quotes.reflect.*
-
-    val self: Expr[Foreign] = navigated.expr
+    // The method a name stands for where it is not overloaded: the first of those so named.
+    def first(name: Text, methods: List[Symbol.Method]): Symbol.Method =
+      List.iterator(methods).nextOption().getOrElse(absent(name))
 
     // The `js.Dynamic` interop entry points, resolved from the downstream Scala.js library. Named
     // rather than referenced, so this module compiles without depending on `scalajs-library`.
-    val globalMethod = Symbol.requiredMethod("scala.scalajs.js.Dynamic.global")
-    val dynamic = Symbol.requiredClass("scala.scalajs.js.Dynamic")
-    val selectDynamic = dynamic.methodMember("selectDynamic").head
-    val applyDynamic = dynamic.methodMember("applyDynamic").head
-    // A concrete `js.Any` tree for the empty varargs element (an inferred one fails to resolve).
-    val jsAnyTree = TypeTree.ref(Symbol.requiredClass("scala.scalajs.js.Any"))
+    // `js.Dynamic.global` is an object, which is not itself a `js.Dynamic`: the property read
+    // from it is selected with its own `selectDynamic`, and is one.
+    val global = Symbol.Module.named("scala.scalajs.js.Dynamic.global".tt).or:
+      absent("scala.scalajs.js.Dynamic.global".tt)
 
-    // `receiver.selectDynamic("name")`, yielding another `js.Dynamic`.
-    def select(receiver: Term, name: Text): Term =
-      Apply(Select(receiver, selectDynamic), List(Literal(StringConstant(name.s))))
+    val dynamic = Symbol.Class.named("scala.scalajs.js.Dynamic".tt).or:
+      absent("scala.scalajs.js.Dynamic".tt)
+
+    val selectDynamic = first("selectDynamic".tt, global.methods("selectDynamic".tt))
+    val applyDynamic = first("applyDynamic".tt, dynamic.methods("applyDynamic".tt))
+
+    // A concrete `js.Any` for the empty varargs element (an inferred one fails to resolve).
+    val jsAny =
+      Symbol.Class.named("scala.scalajs.js.Any".tt).or(absent("scala.scalajs.js.Any".tt)).tpe
+
+    // `global.selectDynamic("name")`, yielding a `js.Dynamic`.
+    def select(name: Text): Term = Term.Apply(global.ref.select(selectDynamic), Term(name.s))
 
     // `receiver.applyDynamic("method")()` — a nullary JS method call. The empty `js.Any*` argument
-    // must be a `Repeated` (concrete element type) ascribed with the method's own repeated param
-    // type (`js.Any*`, not `Seq[js.Any]`, which reads as a single sequence value).
-    val varargType = applyDynamic.paramSymss.last.head.info
+    // must be a `Term.Repeated` (concrete element type) ascribed with the method's own repeated
+    // parameter type (`js.Any*`, not `Seq[js.Any]`, which reads as a single sequence value).
+    val varargType =
+      val clauses = List.iterator(applyDynamic.parameters).toList
+      List.iterator(clauses.last).next().info
 
     def applyNullary(receiver: Term, method: Text): Term =
-      val arguments = varargType.asType.absolve match
-        case '[repeated] => Typed(Repeated(Nil, jsAnyTree), TypeTree.of[repeated])
-
-      Apply
-        ( Apply(Select(receiver, applyDynamic), List(Literal(StringConstant(method.s)))),
-          List(arguments) )
+      Term.Apply
+        ( Term.Apply(receiver.select(applyDynamic), Term(method.s)),
+          Term.Typed(Term.Repeated(jsAny), varargType) )
 
     // The owner recorded on the navigation's `Select` names the type the method belongs to; for a
     // global JavaScript object (`Math`, `crypto`, …) that is the global property to read, so the
     // call is `global.<owner>.<method>()`.
-    val (owner, function, _, _) = Xenophile.navigation(self)
+    val (owner, function, _, _) = Xenophile.navigation(navigated)
 
-    val call = applyNullary(select(Ref(globalMethod), owner), function)
+    val call = applyNullary(select(owner), function)
 
     // The result crosses the boundary via its `Decodable in Js` codec, which reads the `js.Dynamic`
     // return value at its `Carrier` type (via `Js.as`) and lifts it to the Scala type.
-    val decodable = Expr.summon[result is Decodable in Js].getOrElse:
-      halt(m"no way to read a ${TypeRepr.of[result].show} from a JavaScript boundary")
+    val decodable = Term.summon[result is Decodable in Js].or:
+      halt(m"no way to read a ${Type[result].show} from a JavaScript boundary")
 
-    '{$decodable.decoded(Js(${call.asExprOf[Any]}))}
+    '{$decodable.decoded(Js($call))}
