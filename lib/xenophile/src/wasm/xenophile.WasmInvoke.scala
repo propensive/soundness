@@ -68,7 +68,7 @@ object WasmInvoke extends Materializer:
   private def cast(term: Term, tpe: Type)(using Quotes): Term =
     Term.TypeApply(term.select(t"asInstanceOf"), tpe)
 
-  def materialize[result: Lucid](navigated: Term of Foreign)(using Quotes): Term of result =
+  def materialize[result: Lucid](navigated: Term of Foreign): Macro[result] =
     // The receiver carries the source language (`Origin`) in its refined type; the WIT function it
     // was reached through is recovered from the `Foreign.Expression` the navigation built.
     val (_, origin) = Xenophile.receiver(navigated)
@@ -697,7 +697,7 @@ object WasmInvoke extends Materializer:
 
   // Releases a WIT resource: emits the `[resource-drop]<resource>` Component Model import for the
   // handle's resource type, passing the handle as its only parameter.
-  def dispose(self: Term of (? <: Wasm.Handle))(using Quotes): Term of Unit =
+  def dispose(self: Term of (? <: Wasm.Handle)): Macro[Unit] =
     val topic: Text = self.tpe.widen.dealias match
       case Type.Refinement(_, t"Topic", Type.Constant(name: String)) => name.tt
 

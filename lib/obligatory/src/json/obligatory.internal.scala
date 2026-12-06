@@ -89,7 +89,7 @@ object internal:
 
         '{$encoder.encoded(${argument.narrow[param]})}
 
-  def methodNames[interface: Lucid](using Quotes): Term of List[Text] =
+  def methodNames[interface: Lucid]: Macro[List[Text]] =
     val names: List[Term of String] = rpcMethods[interface].map { method => Term(method.name.s) }
 
     // The names are quoted as plain strings and converted at runtime: quoting `Text` values
@@ -99,9 +99,7 @@ object internal:
 
   // The dispatcher is a function, whose type captures, so it is a term known by a bound; its
   // quote gives the type of its parameter, which is not inferred from a bound.
-  def dispatcher[interface: Lucid](target: Term of interface)(using Quotes)
-  :   Term of (? <: Json => Optional[Json]) =
-
+  def dispatcher[interface: Lucid](target: Term of interface): Macro[Json => Optional[Json]] =
     val rpcMethods = this.rpcMethods[interface]
 
     ' {
@@ -189,7 +187,7 @@ object internal:
                 }
       }
 
-  def remote[interface: Lucid](url: Term of HttpUrl)(using Quotes): Term of interface =
+  def remote[interface: Lucid](url: Term of HttpUrl): Macro[interface] =
     val implementation = Term.implementation(Type[interface], rpcMethods[interface]):
       (method, arguments) =>
         val parameters = parametersOf(method)
@@ -255,7 +253,7 @@ object internal:
 
     implementation.narrow[interface]
 
-  def client[interface: Lucid](rpc: Term of JsonRpc)(using Quotes): Term of interface =
+  def client[interface: Lucid](rpc: Term of JsonRpc): Macro[interface] =
     val implementation = Term.implementation(Type[interface], rpcMethods[interface]):
       (method, arguments) =>
         val parameters = parametersOf(method)

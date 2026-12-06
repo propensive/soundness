@@ -229,8 +229,7 @@ object inlining:
   // monomorphic and direct. Leaf generators stay inline.
   private def nested[fieldType: Lucid]
     ( instance: Inlinable { type Self = fieldType }, reader: Term of (? <: Json.Reader) )
-    ( using Quotes )
-  :   Term of fieldType =
+  :   Macro[fieldType] =
 
     instance match
       case _: Inlinable.ProductInlinable[?] | _: Inlinable.IterableInlinable[?] =>
@@ -818,14 +817,14 @@ object inlining:
   // Whether the generator builds a type's codec structurally, as a record that does not encode
   // as text: the condition on `import codecs.direct`'s generated instances. A cheap shape test,
   // so a search under the mode stays cheap; anything else keeps the derived path.
-  def generates[value: Lucid](using Quotes): Term of Inlinable.Generates[value] =
+  def generates[value: Lucid]: Macro[Inlinable.Generates[value]] =
     val tpe = formless(Type[value])
 
     if productSupported(tpe) && !textual(tpe) then '{Inlinable.Generates[value]()}
     else halt(m"${tpe.show} has no generated codec")
 
   // The generated instance is of a class of its own, so its term is known by a bound.
-  def inlinablePrintable[value: Lucid](using Quotes): Term of (? <: (value is Json.Printable)) =
+  def inlinablePrintable[value: Lucid]: Macro[(value is Json.Printable)] =
     val tpe = formless(Type[value])
 
     if tpe =:= Type[value].dealias then generatedPrintable[value]
@@ -833,9 +832,7 @@ object inlining:
       case '[formless] =>
         '{${generatedPrintable[formless]}.asInstanceOf[value is Json.Printable]}
 
-  private def generatedPrintable[value: Lucid](using Quotes)
-  :   Term of (? <: (value is Json.Printable)) =
-
+  private def generatedPrintable[value: Lucid]: Macro[(value is Json.Printable)] =
     val cache: Cache = PrintingCache()
 
     val root: Inlinable = within(cache)(resolve[value](cache)).getOrElse:
@@ -867,7 +864,7 @@ object inlining:
       }
 
   // ── The entry macro ────────────────────────────────────────────────────
-  def inlinableParsable[value: Lucid](using Quotes): Term of (? <: (value is Json.Parsable)) =
+  def inlinableParsable[value: Lucid]: Macro[(value is Json.Parsable)] =
     val tpe = formless(Type[value])
 
     if tpe =:= Type[value].dealias then generatedParsable[value]
@@ -875,9 +872,7 @@ object inlining:
       case '[formless] =>
         '{${generatedParsable[formless]}.asInstanceOf[value is Json.Parsable]}
 
-  private def generatedParsable[value: Lucid](using Quotes)
-  :   Term of (? <: (value is Json.Parsable)) =
-
+  private def generatedParsable[value: Lucid]: Macro[(value is Json.Parsable)] =
     val cache: Cache = Cache()
 
     val root: Inlinable = resolve[value](cache).getOrElse:

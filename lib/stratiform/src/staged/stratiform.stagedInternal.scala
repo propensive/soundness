@@ -494,15 +494,13 @@ object stagedInternal:
   // engine's dynamic repeatability dispatch.
   private[stratiform] def productFields[product: Lucid]
     ( reader: Term of (? <: TelReader), indent: Term of Int )
-    ( using Quotes )
-  :   Term of product =
+  :   Macro[product] =
 
     productFields[product](reader, indent, Cache())
 
   private[stratiform] def productFields[product: Lucid]
     ( reader: Term of (? <: TelReader), indent: Term of Int, cache: Cache )
-    ( using Quotes )
-  :   Term of product =
+  :   Macro[product] =
 
     val name = Type[product].dealias.show.s
     cache.active += name
@@ -511,8 +509,7 @@ object stagedInternal:
 
   private def productFields0[product: Lucid]
     ( reader: Term of (? <: TelReader), indent: Term of Int, cache: Cache )
-    ( using Quotes )
-  :   Term of product =
+  :   Macro[product] =
 
     ' {
         val foci = infer[Foci[Tel.Focus]]
@@ -536,8 +533,7 @@ object stagedInternal:
       foci:    Term of (? <: Foci[Tel.Focus]),
       tactic:  Term of (? <: Tactic[Tel.Error]),
       cache:   Cache )
-    ( using Quotes )
-  :   Term of product =
+  :   Macro[product] =
 
     val tpe = Type[product].dealias
 
@@ -996,7 +992,7 @@ object stagedInternal:
       }
 
   // ── The entry macro ────────────────────────────────────────────────────
-  def inlinableParsable[value: Lucid](using Quotes): Term of (value is Tel.Parsable) =
+  def inlinableParsable[value: Lucid]: Macro[value is Tel.Parsable] =
     val cache: Cache = Cache()
 
     if !productSupported(Type[value].dealias) then

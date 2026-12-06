@@ -91,8 +91,7 @@ object internal:
         (if words.isEmpty then "another kind of value" else article+words).tt
 
   def extractor[parts <: Tuple: Lucid, origins <: Tuple: Lucid](scrutinee: Term of Xml)
-    ( using Quotes )
-  :   Term of (? <: Extrapolation[Xml]) =
+  :   Macro[Extrapolation[Xml]] =
 
     val parts: List[String] = proscenium.List.iterator(Interpolation.decodeParts[parts]).toList
 
@@ -462,8 +461,7 @@ object internal:
       case found                      => found.symbol.lay(false)(_.name.s == "lenientNamespaces")
 
   def xpath[parts <: Tuple: Lucid, origins <: Tuple: Lucid](insertions0: Term of Seq[Any])
-    ( using Quotes )
-  :   Term of XPath =
+  :   Macro[XPath] =
 
     import XPath.{Axis, Expression, NodeTest, Origin, Step}
 
@@ -691,8 +689,7 @@ object internal:
     else '{XPath(${liftExpression(expression)}, ${liftScope(bindings)})}
 
   def interpolator[parts <: Tuple: Lucid, origins <: Tuple: Lucid](insertions0: Term of Seq[Any])
-    ( using Quotes )
-  :   Term of (? <: Xml) =
+  :   Macro[Xml] =
 
     import Xml.Hole
 
@@ -974,8 +971,7 @@ object internal:
 
   def attributes[result: Lucid, thisType <: Tag to result: Lucid]
     ( tag: Term of Tag, attributes0: Term of Seq[(String, Any)] )
-    ( using Quotes )
-  :   Term of result =
+  :   Macro[result] =
 
     val arguments: Seq[Term of (String, Any)] = attributes0.absolve match
       case Term.Varargs(arguments) => proscenium.List.iterator(arguments).toList
@@ -1625,9 +1621,7 @@ object internal:
             val prefix = array(index)
             ((if prefix.isEmpty then Unset else prefix.tt): Optional[Text], array(index + 1).tt)
 
-  def stagedParsable[value: Lucid](renames: Term of Map[Text, Text])(using Quotes)
-  :   Term of (value is Xml.Parsable) =
-
+  def stagedParsable[value: Lucid](renames: Term of Map[Text, Text]): Macro[value is Xml.Parsable] =
     import StagedKind.*
 
     val tpe = Type[value].dealias

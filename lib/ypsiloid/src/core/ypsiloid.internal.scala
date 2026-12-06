@@ -99,8 +99,7 @@ object internal:
   // mapped back to a source position so the error points exactly at the
   // offending character. Mirrors `jacinta.internal.jsonPointer`.
   def yamlPath[parts <: Tuple: Lucid, origins <: Tuple: Lucid](insertions: Term of Seq[Any])
-    ( using Quotes )
-  :   Term of YamlPath =
+  :   Macro[YamlPath] =
 
     val parts = Interpolation.decodeParts[parts]
 
@@ -132,8 +131,7 @@ object internal:
 
   def interpolator[parts <: Tuple: Lucid, origins <: Tuple: Lucid]
     ( insertions0: Term of Seq[Any] )
-    ( using Quotes )
-  :   Term of Yaml =
+  :   Macro[Yaml] =
 
     val parts = Interpolation.decodeParts[parts]
 
@@ -397,8 +395,7 @@ object internal:
 
   def extractor[parts <: Tuple: Lucid, origins <: Tuple: Lucid]
     ( scrutinee: Term of Yaml )
-    ( using Quotes )
-  :   Term of (? <: Extrapolation[Yaml]) =
+  :   Macro[Extrapolation[Yaml]] =
 
     val parts = Interpolation.decodeParts[parts]
 

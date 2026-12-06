@@ -48,4 +48,4 @@ import prepositional.*
 // on the classpath reflectively — so it depends on none of them, and the single `call`
 // extension can live here rather than being duplicated once per backend.
 trait Materializer:
-  def materialize[result: Lucid](self: Term of Foreign)(using Quotes): Term of result
+  def materialize[result: Lucid](self: Term of Foreign): Macro[result]

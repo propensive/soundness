@@ -62,8 +62,7 @@ object internal:
   // offset is mapped back to a source position so the error points exactly at
   // the offending character.
   def jsonPointer[parts <: Tuple: Lucid, origins <: Tuple: Lucid](insertions: Term of Seq[Any])
-    ( using Quotes )
-  :   Term of JsonPointer =
+  :   Macro[JsonPointer] =
 
     val raw: String =
       Interpolation.decodeParts[parts].unique.or:
@@ -115,9 +114,7 @@ object internal:
       case _                                     => scala.collection.immutable.Map()
 
   // A selection from a `Json`, as the `Json of <position> from <root>` which it is.
-  private def located(selection: Term of Json, position: Type, root: Type)(using Quotes)
-  :   Term of (? <: Json) =
-
+  private def located(selection: Term of Json, position: Type, root: Type): Macro[Json] =
     Type.Refinement(Type.Refinement(Type[Json], t"Topic", position), t"Origin", root)
     . absolve match
       case '[type result <: Json; result] => '{$selection.asInstanceOf[result]}
@@ -156,7 +153,7 @@ object internal:
     . let(position.memberType(_))
     . or(halt(m"the schema position ${position.show} has no field $name"))
 
-  def select(self: Term of Json, field: Term of String)(using Quotes): Term of (? <: Json) =
+  def select(self: Term of Json, field: Term of String): Macro[Json] =
 
     // Plain (unverified) access: gate on the enabler (resolved at the call site),
     // then read the field totally.
@@ -173,7 +170,7 @@ object internal:
       field.value.lay[Term of (? <: Json)](plain): name =>
         located('{$self.selectField(${Term(name)})}, fieldType(position, name), root)
 
-  def index(self: Term of Json, idx: Term of Int)(using Quotes): Term of (? <: Json) =
+  def index(self: Term of Json, idx: Term of Int): Macro[Json] =
     def plain: Term of Json =
       val tactic = Term.summon[Tactic[Json.Error]].or:
         halt:
@@ -190,9 +187,7 @@ object internal:
 
       located('{$self.selectIndex($idx)}, element, root)
 
-  def applied(self: Term of Json, field: Term of String, idx: Term of Int)(using Quotes)
-  :   Term of (? <: Json) =
-
+  def applied(self: Term of Json, field: Term of String, idx: Term of Int): Macro[Json] =
     def plain: Term of Json =
       if Term.summon[(? >: Json) is Dynamical].absent then halt:
         m"""
@@ -250,8 +245,7 @@ object internal:
 
   def interpolator[parts <: Tuple: Lucid, origins <: Tuple: Lucid]
     ( insertions0: Term of Seq[Any] )
-    ( using Quotes )
-  :   Term of Json =
+  :   Macro[Json] =
 
     val parts: List[String] = Interpolation.decodeParts[parts]
 
@@ -636,8 +630,7 @@ object internal:
 
   def extractor[parts <: Tuple: Lucid, origins <: Tuple: Lucid]
     ( scrutinee: Term of Json )
-    ( using Quotes )
-  :   Term of (? <: Extrapolation[Json]) =
+  :   Macro[Extrapolation[Json]] =
 
     val parts: List[String] = Interpolation.decodeParts[parts]
 
@@ -1021,8 +1014,8 @@ object internal:
   private enum StagedKind:
     case IntK, LongK, DoubleK, FloatK, BooleanK, TextK, StringK, InstanceK
 
-  def stagedParsable[value: Lucid](renames: Term of Map[Text, Text])(using Quotes)
-  :   Term of (value is Json.Parsable) =
+  def stagedParsable[value: Lucid](renames: Term of Map[Text, Text])
+  :   Macro[value is Json.Parsable] =
 
     import StagedKind.*
 
@@ -1364,9 +1357,7 @@ object internal:
   // tag and an unknown tag raise exactly as `ParsableDerivation.disjunction`
   // does: `Json.Error(Absent)` and wisteria's `Variant.Error`, each through
   // the same deferred `provide` summons the derived engine uses.
-  def stagedSum[value: Lucid](renames: Term of Map[Text, Text])(using Quotes)
-  :   Term of (value is Json.Parsable) =
-
+  def stagedSum[value: Lucid](renames: Term of Map[Text, Text]): Macro[value is Json.Parsable] =
     val tpe = Type[value].dealias
 
     val classSymbol =

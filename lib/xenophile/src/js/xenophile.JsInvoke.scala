@@ -52,7 +52,7 @@ import vacuous.*
 // Like `WasmInvoke`, this v1 materializes nullary method calls (`receiver.method()`); argument
 // marshalling through `Encodable in Js` is a follow-up, tracked alongside the `Wasm` form's.
 object JsInvoke extends Materializer:
-  def materialize[result: Lucid](navigated: Term of Foreign)(using Quotes): Term of result =
+  def materialize[result: Lucid](navigated: Term of Foreign): Macro[result] =
     def absent(name: Text): Nothing = halt(m"$name is not on the classpath")
 
     // The method a name stands for where it is not overloaded: the first of those so named.

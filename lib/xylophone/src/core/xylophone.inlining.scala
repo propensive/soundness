@@ -443,8 +443,7 @@ object inlining:
       foci:    Term of (? <: Foci[Xml.Focus]),
       tactic:  Term of (? <: Tactic[Xml.Error]),
       cache:   Cache )
-    ( using Quotes )
-  :   Term of product =
+  :   Macro[product] =
 
     val tpe = Type[product].dealias
 
@@ -1060,8 +1059,7 @@ object inlining:
       out:     Term of AnyRef,
       opening: Term of Unit,
       state:   PrintState )
-    ( using Quotes )
-  :   Term of Unit =
+  :   Macro[Unit] =
 
     val tpe = Type[value].dealias
     val name = tpe.show.s
@@ -1134,8 +1132,7 @@ object inlining:
       out:     Term of AnyRef,
       opening: Term of Unit,
       state:   PrintState )
-    ( using Quotes )
-  :   Term of Unit =
+  :   Macro[Unit] =
 
     val tpe = Type[product].dealias
     val name = tpe.show.s
@@ -1180,14 +1177,14 @@ object inlining:
   // Whether the generator builds a type's codec structurally, as a record: the condition on
   // `import codecs.direct`'s generated instances. A cheap shape test, so a search under the mode
   // stays cheap; anything else keeps the derived path.
-  def generates[value: Lucid](using Quotes): Term of Inlinable.Generates[value] =
+  def generates[value: Lucid]: Macro[Inlinable.Generates[value]] =
     val tpe = formless(Type[value])
 
     if printsRecord(tpe) then '{Inlinable.Generates[value]()}
     else halt(m"${tpe.show} has no generated codec")
 
   // The generated instance is of a class of its own, so its term is known by a bound.
-  def inlinablePrintable[value: Lucid](using Quotes): Term of (? <: (value is Xml.Printable)) =
+  def inlinablePrintable[value: Lucid]: Macro[(value is Xml.Printable)] =
     val tpe = formless(Type[value])
 
     if tpe =:= Type[value].dealias then generatedPrintable[value]
@@ -1195,9 +1192,7 @@ object inlining:
       case '[formless] =>
         '{${generatedPrintable[formless]}.asInstanceOf[value is Xml.Printable]}
 
-  private def generatedPrintable[value: Lucid](using Quotes)
-  :   Term of (? <: (value is Xml.Printable)) =
-
+  private def generatedPrintable[value: Lucid]: Macro[(value is Xml.Printable)] =
     val tpe = Type[value].dealias
 
     if !printsRecord(tpe) then
@@ -1229,7 +1224,7 @@ object inlining:
       }
 
   // ── The entry macro ────────────────────────────────────────────────────
-  def inlinableParsable[value: Lucid](using Quotes): Term of (? <: (value is Xml.Parsable)) =
+  def inlinableParsable[value: Lucid]: Macro[(value is Xml.Parsable)] =
     val tpe = formless(Type[value])
 
     if tpe =:= Type[value].dealias then generatedParsable[value]
@@ -1237,9 +1232,7 @@ object inlining:
       case '[formless] =>
         '{${generatedParsable[formless]}.asInstanceOf[value is Xml.Parsable]}
 
-  private def generatedParsable[value: Lucid](using Quotes)
-  :   Term of (? <: (value is Xml.Parsable)) =
-
+  private def generatedParsable[value: Lucid]: Macro[(value is Xml.Parsable)] =
     val cache: Cache = Cache()
 
     if !productSupported(Type[value].dealias) then

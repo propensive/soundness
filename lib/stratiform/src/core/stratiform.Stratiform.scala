@@ -64,9 +64,7 @@ object Stratiform:
       case _                                     => scala.collection.immutable.Map()
 
   // A selection from a `Tel`, as the `Tel of <position> from <root>` which it is.
-  private def located(selection: Term of Tel, position: Type, root: Type)(using Quotes)
-  :   Term of (? <: Tel) =
-
+  private def located(selection: Term of Tel, position: Type, root: Type): Macro[Tel] =
     Type.Refinement(Type.Refinement(Type[Tel], t"Topic", position), t"Origin", root)
     . absolve match
       case '[type result <: Tel; result] => '{$selection.asInstanceOf[result]}
@@ -111,7 +109,7 @@ object Stratiform:
         or a `dynamically[Tel]:` block (or verify the value against a schema first)
       """
 
-  def select(self: Term of Tel, field: Term of String)(using Quotes): Term of (? <: Tel) =
+  def select(self: Term of Tel, field: Term of String): Macro[Tel] =
     def plain: Term of Tel =
       ungated()
       '{$self.selectField($field)}
@@ -120,9 +118,7 @@ object Stratiform:
       field.value.lay[Term of (? <: Tel)](plain): name =>
         located('{$self.selectField(${Term(name)})}, fieldType(position, name), root)
 
-  def applied(self: Term of Tel, field: Term of String, idx: Term of Int)(using Quotes)
-  :   Term of (? <: Tel) =
-
+  def applied(self: Term of Tel, field: Term of String, idx: Term of Int): Macro[Tel] =
     def plain: Term of Tel =
       ungated()
       '{$self.selectFieldIndex($field, $idx)}

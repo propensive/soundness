@@ -75,9 +75,7 @@ object inlining:
   // evidence query from inside the generated parser's inline context, and a
   // `summonInline` there additionally fails to expand the blanket
   // `summonFrom` given for recursively-derived instances.
-  private def seamDecode[fieldType: Lucid](wire: Term of Protobuf)(using Quotes)
-  :   Term of fieldType =
-
+  private def seamDecode[fieldType: Lucid](wire: Term of Protobuf): Macro[fieldType] =
     Term.search(Type[fieldType is Decodable in Protobuf]) match
       case Term.Failure(explanation) =>
         unresolved(s"no Decodable in Protobuf for ${Type[fieldType].show}: $explanation")
@@ -291,9 +289,7 @@ object inlining:
   // the per-occurrence appends and the finalizer need no cast: summoned at
   // the field type, or — for an opaque prelude alias, which has no
   // `Factory` — at its underlying stdlib collection and cast once here.
-  private def newBuilder[element: Lucid, fieldType: Lucid](using Quotes)
-  :   Term of scm.Builder[element, fieldType] =
-
+  private def newBuilder[element: Lucid, fieldType: Lucid]: Macro[scm.Builder[element, fieldType]] =
     aliasCollectionUnderlying(Type[fieldType]) match
       // A map's own builder stages up through the small maps before a hash map; the hash
       // map's builder, taken directly, measured faster for a map of any size a message
@@ -1280,9 +1276,7 @@ object inlining:
   // use (`ProtobufPrinter.of`, `ProtobufSizes.of`) and never bound to a
   // local, for the reason `productBody` gives for the parser.
 
-  private def seamEncode[fieldType: Lucid](value: Term of fieldType)(using Quotes)
-  :   Term of Protobuf =
-
+  private def seamEncode[fieldType: Lucid](value: Term of fieldType): Macro[Protobuf] =
     Term.search(Type[fieldType is Encodable in Protobuf]) match
       case Term.Failure(explanation) =>
         unresolved(s"no Encodable in Protobuf for ${Type[fieldType].show}: $explanation")
@@ -1298,9 +1292,7 @@ object inlining:
 
   // A field's tag, known at expansion: a single literal byte for a field number up to 15 —
   // nearly every field — and a varint beyond.
-  private def tagWrite(number: Int, code: Int, printer: Term of AnyRef)(using Quotes)
-  :   Term of Unit =
-
+  private def tagWrite(number: Int, code: Int, printer: Term of AnyRef): Macro[Unit] =
     val tag = (number << 3) | code
 
     if tag < 0x80 then '{ProtobufPrinter.of($printer).byte(${Term(tag)})}
@@ -1948,7 +1940,7 @@ object inlining:
   // cheap shape test, so that a search under the mode stays cheap; anything else fails the
   // search, and the type takes the derived path. (A type with a user-written `Inlinable` is
   // reached through `Inlinable.parsable` and `Inlinable.printable`, as before.)
-  def generates[value: Lucid](using Quotes): Term of Inlinable.Generates[value] =
+  def generates[value: Lucid]: Macro[Inlinable.Generates[value]] =
     val tpe = formless(Type[value])
 
     val structural =
@@ -1968,9 +1960,7 @@ object inlining:
   // Each generated instance is bound to a lazy `self`, so that a recursive
   // occurrence of its own type reads through it, in place.
   // The generated instance is of a class of its own, so its term is known by a bound.
-  def inlinablePrintable[value: Lucid](using Quotes)
-  :   Term of (? <: (value is Protobuf.Printable)) =
-
+  def inlinablePrintable[value: Lucid]: Macro[(value is Protobuf.Printable)] =
     val tpe = formless(Type[value])
 
     if tpe =:= Type[value].dealias then generatedPrintable[value]
@@ -1978,9 +1968,7 @@ object inlining:
       case '[formless] =>
         '{${generatedPrintable[formless]}.asInstanceOf[value is Protobuf.Printable]}
 
-  private def generatedPrintable[value: Lucid](using Quotes)
-  :   Term of (? <: (value is Protobuf.Printable)) =
-
+  private def generatedPrintable[value: Lucid]: Macro[(value is Protobuf.Printable)] =
     val cache: Cache = Cache()
 
     val root: Inlinable = resolve[value](cache).getOrElse:
@@ -2020,9 +2008,7 @@ object inlining:
         caps.unsafe.unsafeAssumePure(self)
       }
 
-  def inlinableParsable[value: Lucid](using Quotes)
-  :   Term of (? <: (value is Protobuf.Parsable)) =
-
+  def inlinableParsable[value: Lucid]: Macro[(value is Protobuf.Parsable)] =
     val tpe = formless(Type[value])
 
     if tpe =:= Type[value].dealias then generatedParsable[value]
@@ -2030,9 +2016,7 @@ object inlining:
       case '[formless] =>
         '{${generatedParsable[formless]}.asInstanceOf[value is Protobuf.Parsable]}
 
-  private def generatedParsable[value: Lucid](using Quotes)
-  :   Term of (? <: (value is Protobuf.Parsable)) =
-
+  private def generatedParsable[value: Lucid]: Macro[(value is Protobuf.Parsable)] =
     val cache: Cache = Cache()
 
     val root: Inlinable = resolve[value](cache).getOrElse:

@@ -979,7 +979,7 @@ object bintelInternal:
       }
 
   // ── The entry macro ────────────────────────────────────────────────────
-  def inlinableParsable[value: Lucid](using Quotes): Term of (value is Bintel.Parsable) =
+  def inlinableParsable[value: Lucid]: Macro[value is Bintel.Parsable] =
     val cache: Cache = Cache()
     val tpe = Type[value].dealias
 

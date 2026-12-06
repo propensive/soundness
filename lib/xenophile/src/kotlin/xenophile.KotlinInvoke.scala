@@ -51,7 +51,7 @@ import vacuous.*
 // calls into. This v1 materializes calls to top-level (static) functions; instance receivers
 // and properties follow.
 object KotlinInvoke extends Materializer:
-  def materialize[result: Lucid](self: Term of Foreign)(using Quotes): Term of result =
+  def materialize[result: Lucid](self: Term of Foreign): Macro[result] =
     val (owner, function, _, argumentTerms) = Xenophile.navigation(self)
 
     val argumentValues = argumentTerms.to(List).map(Xenophile.convertedValue)

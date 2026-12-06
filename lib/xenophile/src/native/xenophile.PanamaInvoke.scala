@@ -64,7 +64,7 @@ import denominative.size
 // `pointer` argument (any other `T*`) travels as its raw address via `MemorySegment.ofAddress`.
 // A `string` result is read back out of native memory; a pointer result becomes an `Address`.
 object PanamaInvoke extends Materializer:
-  def materialize[result: Lucid](self: Term of Foreign)(using Quotes): Term of result =
+  def materialize[result: Lucid](self: Term of Foreign): Macro[result] =
 
     // The receiver carries the source language (`Origin`) in its refined type; the C function it
     // was reached through is peeled out of the navigation tree by the shared recovery in `core`.

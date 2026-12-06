@@ -65,8 +65,8 @@ object internal:
     proscenium.List.iterator(elements).toList
 
   // A list of (name, value) pairs, each already lifted, as the stdlib list the schema reads.
-  private def paired[value: Lucid](pairs: List[Term of (Text, value)])(using Quotes)
-  :   Term of scala.List[(Text, value)] =
+  private def paired[value: Lucid](pairs: List[Term of (Text, value)])
+  :   Macro[scala.List[(Text, value)]] =
 
     '{scala.List(${Term.varargs[(Text, value)](pairs.to(proscenium.List))}*)}
 
@@ -138,7 +138,7 @@ object internal:
   // The identity of the definition `derivation` derives to: its simple name, as wisteria names the
   // definition, and the names of the packages, objects and classes enclosing it, innermost first.
   // Two types of one simple name are told apart by it, and a type reached twice is recognised.
-  def identityOf[derivation: Lucid](using Quotes): Term of TelSchematic.Identity =
+  def identityOf[derivation: Lucid]: Macro[TelSchematic.Identity] =
     def sum(tpe: Type): Boolean = tpe.symbol match
       case Symbol.Class(symbol) => !proscenium.List.nil(symbol.children)
       case _                    => false
@@ -176,7 +176,7 @@ object internal:
       }
 
   // The `@assign` layer of each field of `product` that has one, as (field, layer) pairs.
-  def assignments[product: Lucid](using Quotes): Term of scala.List[(Text, Text)] =
+  def assignments[product: Lucid]: Macro[scala.List[(Text, Text)]] =
     val pairs = parameters(productClass(Type[product])).flatMap: (parameter, symbols) =>
       annotated(symbols, Type[assign]).map(layerName(_)).distinct.map: layer =>
         (parameter.name.s, layer)
@@ -190,7 +190,7 @@ object internal:
   // from the annotations' trees, so each must be a literal; and what can be seen to be a mistake
   // where the type is declared is a compile error there, in the words the schema's own
   // validation would use of it.
-  def storage[product: Lucid](using Quotes): Term of scala.List[(Text, TelSchematic.Storage)] =
+  def storage[product: Lucid]: Macro[scala.List[(Text, TelSchematic.Storage)]] =
     // The literals among an annotation's arguments, in the order they are written.
     def literals(annotation: Term): List[Any] =
       listed(annotation.sweep { case Term.Literal(constant) => constant })
@@ -302,7 +302,7 @@ object internal:
   // case of a sum from one layer would leave its `select` empty under that layer, so that a
   // required member of the type could never be written (E212); that is a compile error at the
   // last such annotation.
-  def retractions[sum: Lucid](using Quotes): Term of scala.List[(Text, Text)] =
+  def retractions[sum: Lucid]: Macro[scala.List[(Text, Text)]] =
     val sum: Optional[Symbol] = Type[sum].symbol
     val name: String = sum.lay("<none>")(_.name.s)
 
@@ -381,8 +381,7 @@ object internal:
   // the compiler's caret lands on the offending component. Mirrors
   // `jacinta.internal.jsonPointer`, including the rejection of substitutions.
   def telp[parts <: Tuple: Lucid, origins <: Tuple: Lucid](insertions: Term of Seq[Any])
-    ( using Quotes )
-  :   Term of Telp =
+  :   Macro[Telp] =
 
     val parts: List[String] = listed(contextual.Interpolation.decodeParts[parts])
 
@@ -436,8 +435,7 @@ object internal:
 
   def interpolator[parts <: Tuple: Lucid, origins <: Tuple: Lucid]
     ( insertions0: Term of Seq[Any] )
-    ( using Quotes )
-  :   Term of Tel =
+  :   Macro[Tel] =
 
     val parts: List[String] = listed(contextual.Interpolation.decodeParts[parts])
     val source: String = parts.mkString(MarkerString)
@@ -648,8 +646,7 @@ object internal:
   //   - Option[Tuple]  for 2+ holes (tuple of captured scalar Tels)
   def extractor[parts <: Tuple: Lucid, origins <: Tuple: Lucid]
     ( scrutinee: Term of Tel )
-    ( using Quotes )
-  :   Term of (? <: Boolean | Option[Tuple | Tel]) =
+  :   Macro[Boolean | Option[Tuple | Tel]] =
 
     val parts: List[String] = listed(contextual.Interpolation.decodeParts[parts])
     val source: String = parts.mkString(MarkerString)
@@ -877,9 +874,7 @@ object internal:
   private enum StagedKind:
     case IntK, LongK, BooleanK, TextK, StringK, InstanceK
 
-  def stagedParsable[value: Lucid](renames: Term of Map[Text, Text])(using Quotes)
-  :   Term of (value is Tel.Parsable) =
-
+  def stagedParsable[value: Lucid](renames: Term of Map[Text, Text]): Macro[value is Tel.Parsable] =
     import StagedKind.*
 
     val tpe = Type[value].dealias

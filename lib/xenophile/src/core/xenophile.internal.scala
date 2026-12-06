@@ -111,7 +111,7 @@ object Xenophile:
       halt(m"no materializer for this foreign source language is on the classpath")
 
   // The single terminal for every ecosystem: let the backend the build selected emit the call.
-  def invoke[result: Lucid](self: Term of Foreign)(using Quotes): Term of result =
+  def invoke[result: Lucid](self: Term of Foreign): Macro[result] =
     val (_, origin) = receiver(self)
     materializerFor(origin).materialize[result](self)
 
@@ -308,9 +308,7 @@ object Xenophile:
     locus.lay(base)(Type.Refinement(base, t"Locus", _))
 
   // A foreign expression, as the `Foreign` of the type it is known to have.
-  private def typed(expression: Term of Foreign.Expression, tpe: Type)(using Quotes)
-  :   Term of (? <: Foreign) =
-
+  private def typed(expression: Term of Foreign.Expression, tpe: Type): Macro[Foreign] =
     tpe.absolve match
       case '[type result <: Foreign; result] => '{Foreign.make($expression).asInstanceOf[result]}
 
@@ -371,9 +369,7 @@ object Xenophile:
 
       (members, locus)
 
-  def select(self: Term of Foreign, field: Term of String)(using Quotes)
-  :   Term of (? <: Foreign) =
-
+  def select(self: Term of Foreign, field: Term of String): Macro[Foreign] =
     val fieldName = field.value.or(halt(m"the name of a member must be a literal")).tt
     val (topicType, origin) = receiver(self)
     val topic = topicName(topicType)
@@ -402,7 +398,7 @@ object Xenophile:
 
   // Indexes into an array-typed foreign value: checks the receiver's `Topic` is one of the
   // `arrayConstructors` applied to a single element type, and yields a `Foreign` of that element.
-  def index(self: Term of Foreign, idx: Term of Int)(using Quotes): Term of (? <: Foreign) =
+  def index(self: Term of Foreign, idx: Term of Int): Macro[Foreign] =
     val (topicType, origin) = receiver(self)
 
     def unindexable: Nothing = halt(m"this foreign type is not an indexable array type")
@@ -423,8 +419,7 @@ object Xenophile:
         located(Type[Foreign], element, origin, receiverLocus(self)) )
 
   def applied(self: Term of Foreign, field: Term of String, arguments: Term of Seq[Foreign])
-    ( using Quotes )
-  :   Term of (? <: Foreign) =
+  :   Macro[Foreign] =
 
     val fieldName = field.value.or(halt(m"the name of a member must be a literal")).tt
     val (topicType, origin) = receiver(self)
@@ -461,7 +456,7 @@ object Xenophile:
 
   // Builds an `Interface { type Form = form; type Locus = <locus> }` value from the definitions
   // path's singleton type, shared by both `apply` overloads.
-  private def interfaceOf[form: Lucid](locus: Type)(using Quotes): Term of (? <: Interface) =
+  private def interfaceOf[form: Lucid](locus: Type): Macro[Interface] =
     Type.Refinement(Type.Refinement(Type[Interface], t"Form", Type[form]), t"Locus", locus)
     . absolve match
       case '[type result <: Interface; result] =>
@@ -469,7 +464,7 @@ object Xenophile:
 
   // The `Locative` overload: read the `Locus` singleton path type from the argument (a hellenism
   // `Resource`, or any other value carrying a `Locus`).
-  def interface[form: Lucid](resource: Term of Locative)(using Quotes): Term of (? <: Interface) =
+  def interface[form: Lucid](resource: Term of Locative): Macro[Interface] =
     val members = (refinements(resource.tpe) ++ refinements(resource.tpe.widen)).to(Map)
 
     interfaceOf[form]:
@@ -477,13 +472,11 @@ object Xenophile:
         halt(m"the resource does not carry a singleton path type (it has no `Locus`)")
 
   // The `String` overload: the path is given directly as a string literal, needing no hellenism.
-  def interfaceFromPath[form: Lucid](path: Term of String)(using Quotes)
-  :   Term of (? <: Interface) =
-
+  def interfaceFromPath[form: Lucid](path: Term of String): Macro[Interface] =
     interfaceOf[form]:
       Type.Constant(path.value.or(halt(m"the definitions path must be a string literal")))
 
-  def root[name <: Label: Lucid, origin: Lucid](using Quotes): Term of (? <: Foreign) =
+  def root[name <: Label: Lucid, origin: Lucid]: Macro[Foreign] =
     val name = Type[name] match
       case Type.Constant(name: String) =>
         name

@@ -52,8 +52,7 @@ object ratelInternal:
     ( provider: Term of Ratel.Provider,
       reader:   Term of (? <: Ratel.Reader),
       tactic:   Term of (? <: Tactic[Ratel.Error]) )
-    ( using Quotes )
-  :   Term of (? <: Record) =
+  :   Macro[Record] =
 
     // The brand is the `Topic` of the reader the call is given, which must be a stable path
     // for a type to be selected from it: the reader of an `open[Ratel]` block is.
@@ -102,8 +101,7 @@ object ratelInternal:
 
   // A step of a path, to a member which is itself a record.
   def descend[record: Lucid](path: Term of Ratel.Path[record], name: Term of String)
-    ( using Quotes )
-  :   Term of (? <: Ratel.Path[Any]) =
+  :   Macro[Ratel.Path[Any]] =
 
     val keyword = name.value.or(halt(m"the name of a member must be a literal"))
 
@@ -118,8 +116,7 @@ object ratelInternal:
   // scalar is read as.
   def query[record: Lucid, value: Lucid]
     ( path: Term of Ratel.Path[record], name: Term of String, value: Term of value )
-    ( using Quotes )
-  :   Term of Ratel.Query =
+  :   Macro[Ratel.Query] =
 
     val keyword = name.value.or(halt(m"the name of a member must be a literal"))
     val scalar = member[record](keyword)

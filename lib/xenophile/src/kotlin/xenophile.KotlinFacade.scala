@@ -1108,9 +1108,7 @@ object KotlinFacade:
     refined(cast(call, solid(shape.result)), prototype.result)
 
   // Assignment to a `var` property: `facade.name = value` emits the Kotlin setter.
-  def update(self: Term of Facade, name: Term of String, value: Term of Any)(using Quotes)
-  :   Term of Unit =
-
+  def update(self: Term of Facade, name: Term of String, value: Term of Any): Macro[Unit] =
     val field = literal(name)
     val tpe = transport(self)
     val className = classNameOf(tpe)
@@ -1147,8 +1145,7 @@ object KotlinFacade:
 
   // The `facade(…) = value` form: Kotlin's `operator fun set`, its result discarded.
   def discarded(self: Term of Facade, name: Term of String, arguments: Term of Seq[Any])
-    ( using Quotes )
-  :   Term of Unit =
+  :   Macro[Unit] =
 
     '{${applied(self, name, arguments)}; ()}
 

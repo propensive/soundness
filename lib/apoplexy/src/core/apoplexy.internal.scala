@@ -158,7 +158,7 @@ object Apoplexy:
     case Http.Trace   => t"trace"
     case _            => t"get"
 
-  private def methodExpr(using Quotes)(method: Http.Method): Term of (? <: Http.Method) =
+  private def methodExpr(method: Http.Method): Macro[Http.Method] =
     method match
     case Http.Post    => '{Http.Post}
     case Http.Put     => '{Http.Put}
@@ -928,22 +928,17 @@ object Apoplexy:
 
   // --- macros --------------------------------------------------------------
 
-  def root(resource: Term of Resource)(using Quotes): Term of (? <: Api) =
+  def root(resource: Term of Resource): Macro[Api] =
     rootWith(resource, Unset)
 
-  def rootAt(resource: Term of Resource, base: Term of HttpUrl)(using Quotes)
-  :   Term of (? <: Api) =
-
+  def rootAt(resource: Term of Resource, base: Term of HttpUrl): Macro[Api] =
     rootWith(resource, base)
 
   // The base URL comes from the spec's first server, with its variables at their defaults,
   // checked as a URL when the code compiles. A server URL which is relative (`/api/v3`), or
   // absent, needs a base from the caller, which it then extends; a caller's base replaces an
   // absolute server URL outright.
-  private def rootWith(using Quotes)
-    ( resource: Term of Resource, base: Optional[Term of HttpUrl] )
-  :   Term of (? <: Api) =
-
+  private def rootWith(resource: Term of Resource, base: Optional[Term of HttpUrl]): Macro[Api] =
     val members = (refinements(resource.tpe) ++ refinements(resource.tpe.widen)).to(Map)
 
     val source =
@@ -1213,10 +1208,10 @@ object Apoplexy:
         scala.collection.immutable.::((test, body), rangeCasesOf(rest, code0, raise))
 
   // A chain of `if`s over the cases, ending in `otherwise`
-  private def cascade(using Quotes)
+  private def cascade
     ( cases:     scala.collection.immutable.List[(Term of Boolean, Term of Nothing)],
       otherwise: Term of Nothing )
-  :   Term of Nothing =
+  :   Macro[Nothing] =
 
     cases match
       case scala.collection.immutable.Nil => otherwise
@@ -1233,9 +1228,7 @@ object Apoplexy:
   // type needs a `Tactic` where the call is written — as does `Api.Violation`, for a status the
   // specification does not declare — which is what makes handling exhaustive: a handler missing
   // one is a compile error naming it.
-  def ensureMacro(self: Term of Api.Response, response: Term of Http.Response)(using Quotes)
-  :   Term of Unit =
-
+  def ensureMacro(self: Term of Api.Response, response: Term of Http.Response): Macro[Unit] =
     val members = (refinements(self.tpe) ++ refinements(self.tpe.widen)).to(Map)
 
     def member(name: Text): Text =
@@ -1401,9 +1394,7 @@ object Apoplexy:
 
   // The `Tactic` through which an array response's elements are read, found where the macro is
   // expanded: an array response which is not an array fails through it
-  private def providerTactic(using Quotes)(reading: Message)
-  :   Term of (? <: Tactic[Json.Provider.Error]) =
-
+  private def providerTactic(reading: Message): Macro[Tactic[Json.Provider.Error]] =
     Term.summon[Tactic[Json.Provider.Error]].or:
       halt(m"$reading; a `Tactic[Json.Provider.Error]` is needed")
 
@@ -1446,7 +1437,7 @@ object Apoplexy:
   // schema. The actual send and decode happen in inline code in `Api.Response.call`
   // (where `value` is concrete), so this returns `Unit`. The raw `Http.Response`
   // and `Json` targets bypass the schema check.
-  def conform[value: Lucid](self: Term of Api.Response)(using Quotes): Term of Unit =
+  def conform[value: Lucid](self: Term of Api.Response): Macro[Unit] =
     val valueType = Type[value]
 
     val members = (refinements(self.tpe) ++ refinements(self.tpe.widen)).to(Map)

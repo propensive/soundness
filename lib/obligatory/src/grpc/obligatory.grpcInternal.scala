@@ -55,8 +55,7 @@ object grpcInternal:
   // The protobuf codecs and the call's error capabilities are summoned at the call
   // site, so `remote` must be invoked where they are in scope.
   def remote[interface: Lucid](channel: Term of Grpc.Channel, service: Term of Text)
-    ( using Quotes )
-  :   Term of interface =
+  :   Macro[interface] =
 
     val symbol = Type[interface].classSymbol.or:
       halt(m"${Type[interface].show} is not a trait or a class")

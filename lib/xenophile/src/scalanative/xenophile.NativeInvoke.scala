@@ -84,7 +84,7 @@ object NativeInvoke extends Materializer:
   private def cast(term: Term, tpe: Type)(using Quotes): Term =
     Term.TypeApply(term.select(t"asInstanceOf"), tpe)
 
-  def materialize[result: Lucid](navigated: Term of Foreign)(using Quotes): Term of result =
+  def materialize[result: Lucid](navigated: Term of Foreign): Macro[result] =
     // The native runtime entry points, resolved from the downstream `nativelib`/`posixlib` so this
     // module needs no dependency on them (the macro runs on the JVM; the call links downstream).
     // `dlopen` is retained only for its `CString` parameter type (read off below); symbol

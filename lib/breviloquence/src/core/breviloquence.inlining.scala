@@ -823,8 +823,7 @@ object inlining:
   // Writes one value through its printing instance.
   private def printed[fieldType: Lucid]
     ( printing: Printing, value: Term of fieldType, out: Term of AnyRef )
-    ( using Quotes )
-  :   Term of Unit =
+  :   Macro[Unit] =
 
     printing match
       case Printing.Generated(instance) =>
@@ -982,14 +981,14 @@ object inlining:
   // `import codecs.direct`'s generated instances. A cheap shape test, so a search under the mode
   // stays cheap; a sum's discriminant is only known to the staging compiler, so a sum keeps the
   // derived path unless it has an instance of its own.
-  def generates[value: Lucid](using Quotes): Term of Inlinable.Generates[value] =
+  def generates[value: Lucid]: Macro[Inlinable.Generates[value]] =
     val tpe = formless(Type[value])
 
     if productSupported(tpe) then '{Inlinable.Generates[value]()}
     else halt(m"${tpe.show} has no generated codec")
 
   // The generated instance is of a class of its own, so its term is known by a bound.
-  def inlinablePrintable[value: Lucid](using Quotes): Term of (? <: (value is Cbor.Printable)) =
+  def inlinablePrintable[value: Lucid]: Macro[(value is Cbor.Printable)] =
     val tpe = formless(Type[value])
 
     if tpe =:= Type[value].dealias then generatedPrintable[value]
@@ -997,9 +996,7 @@ object inlining:
       case '[formless] =>
         '{${generatedPrintable[formless]}.asInstanceOf[value is Cbor.Printable]}
 
-  private def generatedPrintable[value: Lucid](using Quotes)
-  :   Term of (? <: (value is Cbor.Printable)) =
-
+  private def generatedPrintable[value: Lucid]: Macro[(value is Cbor.Printable)] =
     val cache: Cache = PrintingCache()
 
     val root: Inlinable = within(cache)(resolve[value](cache)).getOrElse:
@@ -1032,7 +1029,7 @@ object inlining:
       }
 
   // ── The entry macro ────────────────────────────────────────────────────
-  def inlinableParsable[value: Lucid](using Quotes): Term of (? <: (value is Cbor.Parsable)) =
+  def inlinableParsable[value: Lucid]: Macro[(value is Cbor.Parsable)] =
     val tpe = formless(Type[value])
 
     if tpe =:= Type[value].dealias then generatedParsable[value]
@@ -1040,9 +1037,7 @@ object inlining:
       case '[formless] =>
         '{${generatedParsable[formless]}.asInstanceOf[value is Cbor.Parsable]}
 
-  private def generatedParsable[value: Lucid](using Quotes)
-  :   Term of (? <: (value is Cbor.Parsable)) =
-
+  private def generatedParsable[value: Lucid]: Macro[(value is Cbor.Parsable)] =
     val cache: Cache = Cache()
 
     val root: Inlinable = resolve[value](cache).getOrElse:
