@@ -422,6 +422,49 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
         listed(3, 4)
       . assert(_ == 7)
 
+      // A term known by a bound is, in a quote, a value of its bound: its members are selected.
+      test(m"A method is called on a term known by a bound"):
+        burnt(Lantern(10))
+      . assert(_ == 8)
+
+      test(m"A field is read from a term known by a bound"):
+        wick(Lantern(10))
+      . assert(_ == 10)
+
+      test(m"An extension method is called on a term known by a bound"):
+        glowing(Lantern(10))
+      . assert(_ == 100)
+
+      test(m"A member of a bounded term has a type which depends on the bound"):
+        opened(Casket(t"lead"))
+      . assert(_ == t"lead")
+
+      test(m"A method is called on a term bounded by a type with a capture set"):
+        tracked(Lantern(10))
+      . assert(_ == 8)
+
+      test(m"An update method is called on a term bounded by an exclusive capability"):
+        val wand = Wand(10)
+        waved(wand)
+      . assert(_ == 7)
+
+      test(m"An inline update method is called on a bounded exclusive capability"):
+        val wand = Wand(10)
+        flicked(wand)
+      . assert(_ == 9)
+
+      test(m"A field is read from a term bounded by an exclusive capability"):
+        wandLength(Wand(10))
+      . assert(_ == 13)
+
+      test(m"A member is selected from a term bounded by a shared capability"):
+        val charm: Charm = new Charm:
+          def strength: Int = 5
+          def cast(victim: Text): Text = t"$victim sleeps"
+
+        (strength(charm), cast(charm, t"Titania"))
+      . assert(_ == (5, t"Titania sleeps"))
+
       // This build has no flexible types (`-Yno-flexible-types`), so a Java result is a union.
       test(m"What a Java method gives may be null"):
         yielded[String]("trim")

@@ -36,6 +36,28 @@ import scala.quoted.Quotes
 
 import soundness.*
 
+// What a term known by a bound is selected from: a plain class, a generic one, an exclusive
+// capability and a shared one.
+class Lantern(val wick: Int):
+  def burn(hours: Int, dimly: Boolean): Int = if dimly then wick - hours else wick - 2*hours
+
+extension (lantern: Lantern) def glow: Int = lantern.wick*10
+
+class Casket[content](val content: content):
+  def open(): content = content
+
+final class Wand(private var charge: Int) extends scala.caps.ExclusiveCapability, scala.caps.Stateful:
+  val length: Int = 13
+  update def wave(times: Int): Int =
+    charge -= times
+    charge
+
+  inline update def flick(): Int = wave(1)
+
+trait Charm extends scala.caps.Control:
+  def strength: Int
+  def cast(victim: Text): Text
+
 object Macros:
   private def lift(text: Text)(using Quotes): Term of Text = '{${Term(text.s)}.tt}
 
@@ -444,6 +466,39 @@ object Macros:
     val constructor = Term.TypeApply(module.ref.select("apply".tt), Type[Int])
     val made = Term.Apply(constructor, Term.varargs(Type[Int], List[Term](first, second)))
     '{${made.narrow[scala.collection.immutable.List[Int]]}.sum}
+
+  // A term known by a bound is selected from as a value of its bound.
+  def burnt(lantern: Term of (? <: Lantern))(using Quotes): Term of Int =
+    '{$lantern.burn(2, true)}
+
+  def wick(lantern: Term of (? <: Lantern))(using Quotes): Term of Int = '{$lantern.wick}
+  def glowing(lantern: Term of (? <: Lantern))(using Quotes): Term of Int = '{$lantern.glow}
+
+  def opened[content: Lucid](casket: Term of (? <: Casket[content]))(using Quotes)
+  :   Term of content =
+    '{$casket.open()}
+
+  def tracked(lantern: Term of (? <: Lantern^))(using Quotes): Term of Int =
+    '{$lantern.burn(1, false)}
+
+  def waved(wand: Term of (? <: Wand))(using Quotes): Term of Int = '{$wand.wave(3)}
+  def flicked(wand: Term of (? <: Wand))(using Quotes): Term of Int = '{$wand.flick()}
+  def wandLength(wand: Term of (? <: Wand))(using Quotes): Term of Int = '{$wand.length}
+  def strength(charm: Term of (? <: Charm))(using Quotes): Term of Int = '{$charm.strength}
+
+  def cast(charm: Term of (? <: Charm), victim: Term of Text)(using Quotes): Term of Text =
+    '{$charm.cast($victim)}
+
+inline def burnt(inline lantern: Lantern): Int = ${Macros.burnt('lantern)}
+inline def wick(inline lantern: Lantern): Int = ${Macros.wick('lantern)}
+inline def glowing(inline lantern: Lantern): Int = ${Macros.glowing('lantern)}
+inline def opened(inline casket: Casket[Text]): Text = ${Macros.opened[Text]('casket)}
+inline def tracked(inline lantern: Lantern^): Int = ${Macros.tracked('lantern)}
+inline def waved(inline wand: Wand): Int = ${Macros.waved('wand)}
+inline def flicked(inline wand: Wand): Int = ${Macros.flicked('wand)}
+inline def wandLength(inline wand: Wand): Int = ${Macros.wandLength('wand)}
+inline def strength(inline charm: Charm): Int = ${Macros.strength('charm)}
+inline def cast(inline charm: Charm, inline victim: Text): Text = ${Macros.cast('charm, 'victim)}
 
 inline def overloads[topic](inline name: String): Int = ${Macros.overloads[topic]('name)}
 inline def statics[topic](inline name: String): Int = ${Macros.statics[topic]('name)}

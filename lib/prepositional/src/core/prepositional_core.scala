@@ -51,8 +51,11 @@ infix type in [refined, form <: AnyKind] = refined { type Form = form }
 infix type to [refined <: { type Result }, result] = refined { type Result = result }
 
 // Topical. As with `in`, the `topic` parameter admits any kind, so a `Topic` member declared
-// `<: AnyKind` can be refined with an unapplied constructor: `Type of List`.
-infix type of [refined <: { type Topic <: AnyKind }, topic <: AnyKind] =
+// `<: AnyKind` can be refined with an unapplied constructor: `Type of List`. The bound refines
+// `Any`, and not `AnyRef` as a bare `{ type Topic }` would, so that an opaque type which is not
+// known to be a reference — Gigantism's `Term` — can be given a bound that has the member and is
+// not an intersection.
+infix type of [refined <: Any { type Topic <: AnyKind }, topic <: AnyKind] =
   refined { type Topic = topic }
 
 // Planar

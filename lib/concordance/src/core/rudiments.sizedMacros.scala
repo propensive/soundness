@@ -120,17 +120,21 @@ object sizedMacros:
           Unset
     // A plain `match`, not `lay`: a quote inside an inline by-name argument crashes the quote
     // pickler (`Inlines.inlineCallTrace`). The quotes read the JVM array through casts rather
-    // than `readUnchecked`/`n0`/`at`, which are inline and would meet the same assertion.
+    // than `readUnchecked`/`n0`/`at`, which are inline and would meet the same assertion. What
+    // is cast is spliced as an `Any`: a splice takes a term's bound for its type, and a quote
+    // cannot hold a value of this one, which has a capture set, unboxed.
+    val untracked: Term of (? <: Any) = array
+
     literal(ordinal, Map()).absolve match
       case Unset =>
         ' {
-            val jvm = $array.asInstanceOf[scala.Array[element]]
+            val jvm = $untracked.asInstanceOf[scala.Array[element]]
             val index = $ordinal.asInstanceOf[Int]
             if index >= 0 && index < jvm.length then jvm(index) else Unset
           }
 
       case index: Int =>
         if index >= 0 && index < length
-        then '{$array.asInstanceOf[scala.Array[element]]($ordinal.asInstanceOf[Int])}
+        then '{$untracked.asInstanceOf[scala.Array[element]]($ordinal.asInstanceOf[Int])}
         else
           halt(m"the ordinal $index is beyond the array's proven length of $length")

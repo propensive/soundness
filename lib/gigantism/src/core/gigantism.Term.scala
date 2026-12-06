@@ -61,7 +61,14 @@ import vacuous.*
 // Its representation is the compiler's own, but is not named in this alias: a library which uses
 // the type would otherwise have to be compiled against the compiler, as would any which merely
 // resolves an overload that mentions it.
-into opaque type Term <: Statement & { type Topic } = Statement & { type Topic }
+//
+// The bound is a refinement of `Statement`, and must not be an intersection with one: the
+// compiler compares a refinement of a type whose bound has an intersection in it by first
+// dropping the refinement, so `Term { type Topic <: Lantern } <: Term { type Topic <: topic }`
+// would be decided by the unrefined `Term`, whose `Topic` is bounded by `Any`, and `topic`
+// inferred as `Any`. That is what the conversion to an `Expr` below infers a bounded term's
+// topic by, when a splice in selection position (`$lantern.burn()`) expects no type.
+into opaque type Term <: Statement { type Topic } = Statement { type Topic }
 
 object Term extends scala.caps.Pure, TermShapes:
   given test: TypeTest[Optional[Tree], Term] = shapeTest(_.isTerm)
