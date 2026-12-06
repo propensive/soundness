@@ -41,7 +41,7 @@ import gigantism.*
 import prepositional.*
 
 object internal:
-  def check[value: Lucid](using Quotes): Term of Optionality[value] =
+  def check[value: Lucid]: Macro[Optionality[value]] =
     if Type[Unset.type] <:< Type[value].widen
     then '{null.asInstanceOf[Optionality[value]]}
     else halt(20, 3, m"the type ${Type[value].widen.show} is not an `Optional`")
