@@ -91,23 +91,21 @@ object Map extends scala.caps.Pure:
   // builds and reads several times faster than the persistent tree, and grows one only if the
   // map is later updated; fewer are the standard library's compact small maps.
   //
-  // The keys are kept by the `Hashable` and `Equatable` in scope where the map is built: for
-  // any type, unless another is chosen, the universal `##` and `==`, which give the table
-  // described above. With any other policy — `equalities.identityEquality`, say, for keys told
-  // apart by reference — the map is one which carries the policy with it (`KeyedMap`), and
+  // The keys are kept by the `Discernible` found for them where the map is built. One which
+  // agrees with `==` and `##` — the universal one, found for any type which has no other, and
+  // those of the integers, characters and strings — gives the table described above. With any
+  // other — one derived for the key type, or `equalities.identityEquality` for keys told
+  // apart by reference — the map is one which carries the instance with it (`KeyedMap`), and
   // keeps it when a key is added or removed, when it is concatenated, and when its values are
-  // mapped. An operation which makes a map of *other* keys builds it afresh, by the policy in
-  // scope there.
+  // mapped. An operation which makes a map of *other* keys builds it afresh, by the instance
+  // found there.
   def build[key, value](lambda: Builder[key, value]^ => Unit)
-    ( using hashable: key is Hashable, equatable: key is Equatable )
+    ( using discernible: key is Discernible )
   :   Map[key, value] =
 
-    val universal: Boolean =
-      (hashable eq Hashable.Universal) && (equatable eq Equatable.Universal)
-
     val builder: Builder[key, value]^ =
-      if universal then new Builder[key, value]()
-      else new Builder[key, value](KeyedMap.empty[key, value](hashable, equatable))
+      if discernible.native then new Builder[key, value]()
+      else new Builder[key, value](KeyedMap.empty[key, value](discernible))
 
     lambda(builder)
     of(builder.result())

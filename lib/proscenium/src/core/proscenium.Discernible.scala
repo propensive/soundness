@@ -1,0 +1,556 @@
+                                                                                                  /*
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃                                                                                                  ┃
+┃                                                   ╭───╮                                          ┃
+┃                                                   │   │                                          ┃
+┃                                                   │   │                                          ┃
+┃   ╭───────╮╭─────────╮╭───╮ ╭───╮╭───╮╌────╮╭────╌┤   │╭───╮╌────╮╭────────╮╭───────╮╭───────╮   ┃
+┃   │   ╭───╯│   ╭─╮   ││   │ │   ││   ╭─╮   ││   ╭─╮   ││   ╭─╮   ││   ╭─╮  ││   ╭───╯│   ╭───╯   ┃
+┃   │   ╰───╮│   │ │   ││   │ │   ││   │ │   ││   │ │   ││   │ │   ││   ╰─╯  ││   ╰───╮│   ╰───╮   ┃
+┃   ╰───╮   ││   │ │   ││   │ │   ││   │ │   ││   │ │   ││   │ │   ││   ╭────╯╰───╮   │╰───╮   │   ┃
+┃   ╭───╯   ││   ╰─╯   ││   ╰─╯   ││   │ │   ││   ╰─╯   ││   │ │   ││   ╰────╮╭───╯   │╭───╯   │   ┃
+┃   ╰───────╯╰─────────╯╰────╌╰───╯╰───╯ ╰───╯╰────╌╰───╯╰───╯ ╰───╯╰────────╯╰───────╯╰───────╯   ┃
+┃                                                                                                  ┃
+┃    Soundness, version 0.63.0.                                                                    ┃
+┃    © Copyright 2021-25 Jon Pretty, Propensive OÜ.                                                ┃
+┃                                                                                                  ┃
+┃    The primary distribution site is:                                                             ┃
+┃                                                                                                  ┃
+┃        https://soundness.dev/                                                                    ┃
+┃                                                                                                  ┃
+┃    Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file     ┃
+┃    except in compliance with the License. You may obtain a copy of the License at                ┃
+┃                                                                                                  ┃
+┃        https://www.apache.org/licenses/LICENSE-2.0                                               ┃
+┃                                                                                                  ┃
+┃    Unless required by applicable law or agreed to in writing,  software distributed under the    ┃
+┃    License is distributed on an "AS IS" BASIS,  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,    ┃
+┃    either express or implied. See the License for the specific language governing permissions    ┃
+┃    and limitations under the License.                                                            ┃
+┃                                                                                                  ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+                                                                                                  */
+package proscenium
+
+import scala.quoted.*
+
+// When two values are the same, and a hash of each which agrees: equality and hashing as one
+// thing, so that they cannot disagree. An instance stands for a single *canonical form*, a
+// sequence of 64-bit words read from a value. Two values are equal when their words are the
+// same; the hash is a fold of `step` over the words, finished by `finish`. Equal values
+// therefore have equal hashes because both are read from the same words, and not because
+// anybody took care that they should.
+//
+// That is why there is no way to write an instance by hand: `Discernible` is sealed, and the
+// one class which extends it cannot be constructed outside this package. Instances are those
+// given here for the primitive types, those `derived` for a product or a sum from the
+// instances of its parts, and those made `by` projections of a value onto parts which have
+// them. A macro writes each as straight-line code over the fields: a comparison which stops
+// at the first difference, and a fold.
+//
+// `residual` is equality for two values whose hashes are already known to be the same, which
+// a hash table knows whenever it has matched a stored hash. `step` is a bijection in each of
+// its arguments, and `finish` is a bijection, so if two folds end the same and every word
+// but one was the same, that one was too: `residual` leaves one part uncompared. For an
+// `Exact` instance, whose canonical form is a single word, nothing at all remains to compare.
+object Discernible:
+  // One word folded into the state. For a fixed word it is a bijection of the state, and for
+  // a fixed state a bijection of the word: `residual` depends on both.
+  inline def step(state: Long, word: Long): Long =
+    java.lang.Long.rotateLeft((state + word)*0x9E3779B97F4A7C15L, 29)
+
+  // The last mixing of a fold, a bijection (MurmurHash3's 64-bit finaliser).
+  inline def finish(state: Long): Long =
+    val first = (state ^ (state >>> 33))*0xFF51AFD7ED558CCDL
+    val second = (first ^ (first >>> 33))*0xC4CEB9FE1A85EC53L
+    second ^ (second >>> 33)
+
+  // The word each primitive is: its value, or for a floating-point number its bits, with every
+  // NaN the same. The macro reads a primitive field with these directly, and the instances
+  // below are written with them, so the two cannot differ.
+  inline def word(value: Int): Long = value.toLong
+  inline def word(value: Long): Long = value
+  inline def word(value: Short): Long = value.toLong
+  inline def word(value: Byte): Long = value.toLong
+  inline def word(value: Char): Long = value.toLong
+  inline def word(value: Boolean): Long = if value then 1L else 0L
+  inline def word(value: Double): Long = java.lang.Double.doubleToLongBits(value)
+  inline def word(value: Float): Long = java.lang.Float.floatToIntBits(value).toLong
+
+  // The one class of instances. Its constructor is this package's alone: the instances here,
+  // and the code this file's macros generate, are all there are.
+  abstract class Derived[self] @scala.annotation.publicInBinary private[proscenium] ()
+  extends Discernible:
+
+    type Self = self
+
+  // An instance whose canonical form is one word which no two unequal values share: its
+  // values are equal exactly when their words are, and so exactly when their hashes are.
+  abstract class Exact[self] @scala.annotation.publicInBinary private[proscenium] ()
+  extends Derived[self]:
+
+    def word(value: self): Long
+    def hash(value: self): Long = finish(step(0L, word(value)))
+    def hash(value: self, seed: Long): Long = finish(step(seed, word(value)))
+    def equal(left: self, right: self): Boolean = word(left) == word(right)
+    def residual(left: self, right: self): Boolean = true
+
+  object Ints extends Exact[Int]:
+    def word(value: Int): Long = Discernible.word(value)
+    private[proscenium] override def native: Boolean = true
+
+  object Longs extends Exact[Long]:
+    def word(value: Long): Long = Discernible.word(value)
+    private[proscenium] override def native: Boolean = true
+
+  object Shorts extends Exact[Short]:
+    def word(value: Short): Long = Discernible.word(value)
+    private[proscenium] override def native: Boolean = true
+
+  object Bytes extends Exact[Byte]:
+    def word(value: Byte): Long = Discernible.word(value)
+    private[proscenium] override def native: Boolean = true
+
+  object Chars extends Exact[Char]:
+    def word(value: Char): Long = Discernible.word(value)
+    private[proscenium] override def native: Boolean = true
+
+  object Booleans extends Exact[Boolean]:
+    def word(value: Boolean): Long = Discernible.word(value)
+    private[proscenium] override def native: Boolean = true
+
+  // By their bits: a NaN is the same as a NaN, and zero is not negative zero, which is where
+  // these part from `==`.
+  object Doubles extends Exact[Double]:
+    def word(value: Double): Long = Discernible.word(value)
+
+  object Floats extends Exact[Float]:
+    def word(value: Float): Long = Discernible.word(value)
+
+  // A string keeps its hash code once it has it, and compares itself with an intrinsic, so
+  // the unseeded hash is a mixing of the one and equality is the other: nothing here is
+  // slower than `hashCode` and `equals`. The seeded hash reads every character, for a caller
+  // (a Bloom filter) who needs more than the hash code's thirty-two bits.
+  object Strings extends Derived[String]:
+    def hash(value: String): Long = finish(step(0L, value.hashCode.toLong))
+
+    def hash(value: String, seed: Long): Long =
+      @scala.annotation.tailrec
+      def recur(index: Int, state: Long): Long =
+        if index == value.length then finish(state)
+        else recur(index + 1, step(state, value.charAt(index).toLong))
+
+      recur(0, step(seed, value.length.toLong))
+
+    def equal(left: String, right: String): Boolean = left.equals(right)
+    def residual(left: String, right: String): Boolean = left.equals(right)
+    private[proscenium] override def native: Boolean = true
+
+  given int: Ints.type = Ints
+  given long: Longs.type = Longs
+  given short: Shorts.type = Shorts
+  given byte: Bytes.type = Bytes
+  given char: Chars.type = Chars
+  given boolean: Booleans.type = Booleans
+  given double: Doubles.type = Doubles
+  given float: Floats.type = Floats
+  given string: Strings.type = Strings
+
+  // The instance for a product, from those of its fields, or for a sum, from those of its
+  // variants: what `derives Discernible` calls.
+  inline def derived[self]: self is Discernible = ${derivation[self]}
+
+  // An instance which tells values apart by the parts of them the projections give, and by
+  // nothing else —
+  //     Discernible.by[Role](_.name, _.act)
+  // Each part must have an instance of its own. Two values which agree in every part are the
+  // same value, however else they differ.
+  inline def by[self](inline projections: (self -> Any)*): self is Discernible =
+    ${projection[self]('projections)}
+
+  // What is read from a value: a primitive, which is its own word; a part with an `Exact`
+  // instance, whose word is read; or a part with any other, whose hash stands for it.
+  private enum Part:
+    case Primitive
+    case Precise
+    case Lossy
+
+  def derivation[self: Type](using Quotes): Expr[self is Discernible] =
+    import quotes.reflect.*
+
+    val root = TypeRepr.of[self].dealias
+    new Deriver[quotes.type](using quotes)(root.typeSymbol).instance[self](root)
+
+  def projection[self: Type](projections: Expr[scala.Seq[self -> Any]])(using Quotes)
+  :   Expr[self is Discernible] =
+
+    import quotes.reflect.*
+
+    val deriver = new Deriver[quotes.type](using quotes)(Symbol.noSymbol)
+
+    projections match
+      case Varargs(lambdas) =>
+        val readers = lambdas.map { lambda => deriver.reader(lambda.asTerm) }.toList
+
+        // The instance for such a part would be sought where this one is being given, and
+        // could be this one: an instance which asks itself, without end.
+        if readers.exists(_.tpe =:= TypeRepr.of[self]) then
+          val advice = "project it onto a type which has an instance already"
+          report.errorAndAbort(s"a projection cannot give the type it is a projection of; $advice")
+
+        deriver.product[self](readers)
+
+      case _ =>
+        report.errorAndAbort("the projections must be written out where the instance is made")
+
+  private class Deriver[context <: Quotes & scala.Singleton](using val quotes: context)
+    ( rootSymbol: quotes.reflect.Symbol ):
+
+    import quotes.reflect.*
+
+    // A way to read one part of a value, of type `tpe`: a field of it; a projection of it, as
+    // the parameter and the body of the lambda that was written; or, with neither, the value
+    // itself, seen as one variant of a sum.
+    final class Reader
+      ( val tpe: TypeRepr, val field: Option[Symbol], val lambda: Option[(Symbol, Term)] )
+
+    // A part ready to be folded and compared. `instance` is absent for a primitive, and is
+    // otherwise a reference to the part's instance, bound once; or, for a part which contains
+    // the type being derived, the search for it, made anew wherever it is used, so that the
+    // instance being built is not needed in order to build it.
+    final class Member(val reader: Reader, val part: Part, val instance: Option[Term])
+
+    private def primitive(tpe: TypeRepr): Boolean =
+      tpe =:= TypeRepr.of[Int] || tpe =:= TypeRepr.of[Long] || tpe =:= TypeRepr.of[Short] ||
+        tpe =:= TypeRepr.of[Byte] || tpe =:= TypeRepr.of[Char] || tpe =:= TypeRepr.of[Boolean] ||
+        tpe =:= TypeRepr.of[Double] || tpe =:= TypeRepr.of[Float]
+
+    private def recursive(tpe: TypeRepr): Boolean =
+      val plain = tpe.dealias
+
+      rootSymbol != Symbol.noSymbol &&
+        (plain.typeSymbol == rootSymbol || plain.typeArgs.exists(recursive(_)))
+
+    private def precision(instance: Term): Part =
+      if instance.tpe.widen <:< TypeRepr.of[Exact[?]] then Part.Precise else Part.Lossy
+
+    def reader(lambda: Term): Reader = lambda match
+      case Inlined(_, _, body)    => reader(body)
+      case Typed(body, _)         => reader(body)
+      case Block(scala.Nil, body) => reader(body)
+
+      case Block(scala.List(definition: DefDef), _: Closure) =>
+        val parameter = definition.termParamss.head.params.head.symbol
+        val body = definition.rhs.get
+        new Reader(body.tpe.widen, None, Some((parameter, body)))
+
+      case other =>
+        report.errorAndAbort("a projection must be written as a lambda", other.pos)
+
+    private def read(reader: Reader, value: Term): Term = reader.lambda match
+      case Some((parameter, body)) =>
+        val map = new TreeMap:
+          override def transformTerm(tree: Term)(owner: Symbol): Term = tree match
+            case ident: Ident if ident.symbol == parameter => value
+            case other                                     => super.transformTerm(other)(owner)
+
+        map.transformTerm(body)(Symbol.spliceOwner).changeOwner(Symbol.spliceOwner)
+
+      case None => reader.field match
+        case Some(field) =>
+          Select(value, field)
+
+        case None => reader.tpe.asType match
+          case '[variant] => '{${value.asExpr}.asInstanceOf[variant]}.asTerm
+          case _          => report.errorAndAbort(s"${reader.tpe.show} is not a type of values")
+
+    // The word of a primitive part.
+    private def primitiveWord(term: Term): Expr[Long] = term.tpe.widen.asType match
+      case '[Int]     => '{Discernible.word(${term.asExprOf[Int]})}
+      case '[Long]    => '{Discernible.word(${term.asExprOf[Long]})}
+      case '[Short]   => '{Discernible.word(${term.asExprOf[Short]})}
+      case '[Byte]    => '{Discernible.word(${term.asExprOf[Byte]})}
+      case '[Char]    => '{Discernible.word(${term.asExprOf[Char]})}
+      case '[Boolean] => '{Discernible.word(${term.asExprOf[Boolean]})}
+      case '[Double]  => '{Discernible.word(${term.asExprOf[Double]})}
+      case '[Float]   => '{Discernible.word(${term.asExprOf[Float]})}
+      case _          => report.errorAndAbort(s"${term.tpe.widen.show} is not a primitive")
+
+    private def call(instance: Term, name: String, arguments: scala.List[Term]): Term =
+      Select.overloaded(instance, name, scala.Nil, arguments)
+
+    // Each term bound to a value, once, around what `body` makes of the references to them.
+    private def binding[result: Type](terms: scala.List[Term])
+      ( body: scala.List[Term] => Expr[result] )
+    :   Expr[result] =
+
+      terms match
+        case scala.Nil =>
+          body(scala.Nil)
+
+        case scala.::(head, tail) => head.tpe.widen.asType match
+          case '[bound] =>
+            ' {
+                val instance: bound = ${head.asExprOf[bound]}
+                ${binding[result](tail) { references => body('instance.asTerm :: references) }}
+              }
+
+          case _ =>
+            report.errorAndAbort(s"${head.tpe.widen.show} is not a type of values")
+
+    private def search(tpe: TypeRepr): Term = tpe.asType match
+      case '[part] =>
+        Expr.summon[part is Discernible] match
+          case Some(instance) => instance.asTerm
+          case None           => report.errorAndAbort(s"${tpe.show} has no Discernible instance")
+
+      case _ =>
+        report.errorAndAbort(s"${tpe.show} is not a type of values")
+
+    // The members for the readers and the instances found for them, taking a reference from
+    // `references` for each instance which was bound.
+    private def allotted
+      ( sought: scala.List[(Reader, Option[Term])], references: scala.List[Term] )
+    :   scala.List[Member] =
+
+      sought match
+        case scala.Nil =>
+          scala.Nil
+
+        case scala.::((reader, None), tail) =>
+          new Member(reader, Part.Primitive, None) :: allotted(tail, references)
+
+        case scala.::((reader, Some(found)), tail) =>
+          if recursive(reader.tpe)
+          then new Member(reader, precision(found), Some(found)) :: allotted(tail, references)
+          else
+            val member = new Member(reader, precision(found), Some(references.head))
+            member :: allotted(tail, references.tail)
+
+    private def wordOf(member: Member, value: Term, seed: Option[Expr[Long]]): Expr[Long] =
+      val part = read(member.reader, value)
+
+      member.part match
+        case Part.Primitive => primitiveWord(part)
+        case Part.Precise   => call(member.instance.get, "word", scala.List(part)).asExprOf[Long]
+
+        case Part.Lossy =>
+          val arguments = seed match
+            case Some(seed) => scala.List(part, seed.asTerm)
+            case None       => scala.List(part)
+
+          call(member.instance.get, "hash", arguments).asExprOf[Long]
+
+    private def same(member: Member, left: Term, right: Term, residual: Boolean): Expr[Boolean] =
+      member.part match
+        case Part.Primitive | Part.Precise =>
+          '{${wordOf(member, left, None)} == ${wordOf(member, right, None)}}
+
+        case Part.Lossy =>
+          val name = if residual then "residual" else "equal"
+          val parts = scala.List(read(member.reader, left), read(member.reader, right))
+          call(member.instance.get, name, parts).asExprOf[Boolean]
+
+    private def fold(members: scala.List[Member], value: Term, seed: Option[Expr[Long]])
+    :   Expr[Long] =
+
+      val start: Expr[Long] = seed.getOrElse('{0L})
+
+      val state = members.foldLeft(start): (state, member) =>
+        '{Discernible.step($state, ${wordOf(member, value, seed)})}
+
+      '{Discernible.finish($state)}
+
+    // The parts compared in turn, those which are single words first. With `residual`, one
+    // part goes uncompared — an exact one, which the matching hashes prove the same — or,
+    // if none is exact, the last is compared by its own `residual`.
+    private def conjunction
+      ( members: scala.List[Member], left: Term, right: Term, residual: Boolean )
+    :   Expr[Boolean] =
+
+      val (words, others) = members.partition(_.part != Part.Lossy)
+
+      val tests: scala.List[Expr[Boolean]] =
+        if !residual then (words ++ others).map(same(_, left, right, false))
+        else if words.nonEmpty then (words.tail ++ others).map(same(_, left, right, false))
+        else if others.isEmpty then scala.Nil
+        else others.init.map(same(_, left, right, false)) :+ same(others.last, left, right, true)
+
+      tests.reduceOption { (first, second) => '{$first && $second} }.getOrElse('{true})
+
+    def product[self: Type](readers: scala.List[Reader]): Expr[self is Discernible] =
+      val sought: scala.List[(Reader, Option[Term])] = readers.map: reader =>
+        (reader, if primitive(reader.tpe) then None else Some(search(reader.tpe)))
+
+      val bound: scala.List[Term] = sought.flatMap: (reader, found) =>
+        if recursive(reader.tpe) then scala.Nil else found.toList
+
+      binding[self is Discernible](bound): references =>
+        allotted(sought, references) match
+          case scala.List(member) if member.part != Part.Lossy =>
+            ' {
+                new Exact[self]:
+                  def word(value: self): Long = ${wordOf(member, 'value.asTerm, None)}
+              }
+
+          case members =>
+            ' {
+                new Derived[self]:
+                  def hash(value: self): Long = ${fold(members, 'value.asTerm, None)}
+
+                  def hash(value: self, seed: Long): Long =
+                    ${fold(members, 'value.asTerm, Some('seed))}
+
+                  def equal(left: self, right: self): Boolean =
+                    ${conjunction(members, 'left.asTerm, 'right.asTerm, false)}
+
+                  def residual(left: self, right: self): Boolean =
+                    ${conjunction(members, 'left.asTerm, 'right.asTerm, true)}
+              }
+
+    private def fields(tpe: TypeRepr): scala.List[Reader] =
+      tpe.typeSymbol.caseFields.map: field =>
+        new Reader(tpe.memberType(field).widen, Some(field), None)
+
+    // The member for each variant which has contents, in the order of the variants.
+    private def variants
+      ( found: scala.List[Option[(Reader, Term)]], references: scala.List[Term] )
+    :   scala.List[Option[Member]] =
+
+      found match
+        case scala.Nil =>
+          scala.Nil
+
+        case scala.::(None, tail) =>
+          None :: variants(tail, references)
+
+        case scala.::(Some((reader, instance)), tail) =>
+          val member = new Member(reader, precision(instance), Some(references.head))
+          Some(member) :: variants(tail, references.tail)
+
+    private def switch[result: Type](members: scala.List[Option[Member]], ordinal: Expr[Int])
+      ( branch: Option[Member] => Expr[result] )
+    :   Expr[result] =
+
+      val cases = members.zipWithIndex.map: (member, index) =>
+        CaseDef(Literal(IntConstant(index)), None, branch(member).asTerm)
+
+      val absent = '{throw new java.lang.IllegalStateException("an unknown variant")}.asTerm
+      Match(ordinal.asTerm, cases :+ CaseDef(Wildcard(), None, absent)).asExprOf[result]
+
+    private def variantWord
+      ( members: scala.List[Option[Member]],
+        ordinal: Expr[Int],
+        value:   Term,
+        seed:    Option[Expr[Long]] )
+    :   Expr[Long] =
+
+      switch[Long](members, ordinal):
+        case Some(member) => wordOf(member, value, seed)
+        case None         => '{0L}
+
+    private def variantSame
+      ( members:  scala.List[Option[Member]],
+        ordinal:  Expr[Int],
+        left:     Term,
+        right:    Term,
+        residual: Boolean )
+    :   Expr[Boolean] =
+
+      switch[Boolean](members, ordinal):
+        case Some(member) =>
+          if residual && member.part == Part.Precise then '{true}
+          else same(member, left, right, residual)
+
+        case None =>
+          '{true}
+
+    // A sum's canonical form is the ordinal of a value's variant, then the word or the hash of
+    // the value as that variant. A sum of nothing but singletons is its ordinal, exactly.
+    private def sum[self: Type](tpe: TypeRepr): Expr[self is Discernible] =
+      val children = tpe.typeSymbol.children
+
+      val mirror = Expr.summon[scala.deriving.Mirror.SumOf[self]].getOrElse:
+        report.errorAndAbort(s"the variants of ${tpe.show} could not be enumerated")
+
+      if children.forall(_.isTerm) then
+        ' {
+            val ordinals = $mirror
+
+            new Exact[self]:
+              def word(value: self): Long = ordinals.ordinal(value).toLong
+          }
+      else
+        val found: scala.List[Option[(Reader, Term)]] = children.map: child =>
+          if child.isTerm then None else
+            if child.declaredTypes.exists(_.isTypeParam) then
+              report.errorAndAbort(s"the variant ${child.name} of ${tpe.show} has type parameters")
+
+            val variant = child.typeRef
+
+            val instance = variant.asType match
+              case '[variant] =>
+                val existing = Expr.summon[variant is Discernible]
+                existing.getOrElse(this.instance[variant](variant)).asTerm
+
+              case _ =>
+                report.errorAndAbort(s"${variant.show} is not a type of values")
+
+            Some((new Reader(variant, None, None), instance))
+
+        binding[self is Discernible](found.flatten.map(_(1))): references =>
+          val members = variants(found, references)
+
+          ' {
+              val ordinals = $mirror
+
+              new Derived[self]:
+                def hash(value: self): Long =
+                  val ordinal = ordinals.ordinal(value)
+                  val word = ${variantWord(members, 'ordinal, 'value.asTerm, None)}
+                  Discernible.finish(Discernible.step(Discernible.step(0L, ordinal.toLong), word))
+
+                def hash(value: self, seed: Long): Long =
+                  val ordinal = ordinals.ordinal(value)
+                  val word = ${variantWord(members, 'ordinal, 'value.asTerm, Some('seed))}
+                  Discernible.finish(Discernible.step(Discernible.step(seed, ordinal.toLong), word))
+
+                def equal(left: self, right: self): Boolean =
+                  val ordinal = ordinals.ordinal(left)
+
+                  ordinal == ordinals.ordinal(right) &&
+                    ${variantSame(members, 'ordinal, 'left.asTerm, 'right.asTerm, false)}
+
+                def residual(left: self, right: self): Boolean =
+                  val ordinal = ordinals.ordinal(left)
+
+                  ordinal == ordinals.ordinal(right) &&
+                    ${variantSame(members, 'ordinal, 'left.asTerm, 'right.asTerm, true)}
+            }
+
+    def instance[self: Type](tpe: TypeRepr): Expr[self is Discernible] =
+      val symbol = tpe.typeSymbol
+
+      if symbol.flags.is(Flags.Case) && !symbol.flags.is(Flags.Abstract)
+      then product[self](fields(tpe))
+      else if symbol.flags.is(Flags.Sealed) || symbol.flags.is(Flags.Enum) then sum[self](tpe)
+      else
+        val advice = "only a case class, an enum or a sealed trait can derive it"
+        report.errorAndAbort(s"${tpe.show} cannot derive Discernible: $advice")
+
+// See the companion. `equal` is `Equatable`'s; the two hashes and `residual` are added to it.
+sealed trait Discernible extends Equatable:
+  // A hash of the value: the same for two values which are equal, on every platform and in
+  // every run.
+  def hash(value: Self): Long
+
+  // A hash from the fold begun at `seed`, which reads the whole of the value: different seeds
+  // give hashes as good as independent of each other.
+  def hash(value: Self, seed: Long): Long
+
+  // Whether two values are equal, given that `hash` is the same for both.
+  def residual(left: Self, right: Self): Boolean
+
+  // Whether this instance agrees with `==` and `##`, so that a table written for those can
+  // hold its keys.
+  private[proscenium] def native: Boolean = false

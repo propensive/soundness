@@ -47,7 +47,7 @@ val Sequence: proscenium.Sequence.type = proscenium.Sequence
 export proscenium.Comparison
 export proscenium.Sized
 export proscenium.PerfectHash
-export proscenium.{Equatable, Hashable}
+export proscenium.{Discernible, Equatable}
 export Predef.runtimeChecked as absolve
 export scala.reflect.{ClassTag, Typeable}
 type Set[element] = proscenium.Set[element]
