@@ -104,7 +104,7 @@ object protointernal:
       // An instance which defines the member in its body, not as a refinement of its type.
       tpe.symbol.let(_.typeMember(name)).let: symbol => exact(tpe.memberType(symbol))
 
-  def limit(instance: Term)(using Quotes): Optional[Type] = member(instance, t"Limit")
+  def limit(instance: Term)(using Quotes): Optional[Type] = member(instance, "Limit".tt)
 
   // Tests `name` against every rule in the `limit` intersection, returning `true` only if all
   // rules accept it. A rule whose parameter is not a string literal (and so cannot be evaluated at
@@ -141,7 +141,7 @@ object protointernal:
 
     val planes: List[Type] =
       everyNominative.flatMap: term =>
-        member(term, t"Self").lay(Nil): self =>
+        member(term, "Self".tt).lay(Nil): self =>
           limit(term).lay(Nil): limit =>
             if planeAccepts(name, limit) then List(self) else Nil
 
@@ -152,7 +152,7 @@ object protointernal:
     // the words the same name gets when it is checked as the code runs.
     def faults: List[Message] =
       everyNominative.flatMap: term =>
-        member(term, t"Self").lay(Nil): self =>
+        member(term, "Self".tt).lay(Nil): self =>
           limit(term).lay(Nil): limit =>
             planeFault(name, limit).map: fault =>
               val plane = self.symbol.lay(self.show)(_.name)

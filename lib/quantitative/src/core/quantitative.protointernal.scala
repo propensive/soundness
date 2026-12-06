@@ -779,12 +779,12 @@ trait protointernal extends caps.Pure:
     // A conversion to units of a dimension which the quantity does not have would change
     // nothing, so it is refused.
     if norm.dimensions.all(units.unitPower(_) == 0) then
-      (units.dimensionality.quantityName, norm.dimensionality.quantityName) match
-        case (Some(quantity), Some(target)) =>
-          halt(m"a quantity of $quantity cannot be converted to units of $target")
+      val unmeasured: Message = m"the quantity has no dimension which these units measure"
 
-        case _ =>
-          halt(m"the quantity has no dimension which these units measure")
+      halt:
+        units.dimensionality.quantityName.lay(unmeasured): quantity =>
+          norm.dimensionality.quantityName.lay(unmeasured): target =>
+            m"a quantity of $quantity cannot be converted to units of $target"
 
     val (units2, value) = normalize(units, norm, '{$term.underlying}, true)
 
