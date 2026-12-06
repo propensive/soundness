@@ -117,6 +117,49 @@ object internal:
     // and not as a `Message`, which would be laid out again.
     def abort(text: Text): Nothing = quotes.reflect.report.errorAndAbort(text.s)
 
+    val compiler: core.Contexts.Context = quotes.absolve match
+      case quotes: scala.quoted.runtime.impl.QuotesImpl => quotes.ctx
+
+    // The catch-all is a candidate in every search, so it is expanded in the searches for the
+    // requirements of the candidates which an expansion's own search tries, where `self` is
+    // not ignored. Whatever such an expansion says is never shown: the enclosing one aborts
+    // with its own account, and descends into the same requirements itself (`seek`), under
+    // one budget. So an expansion with another trial of the catch-all open above it stops at
+    // once; left to run, each would search again, and the work doubled with every level of a
+    // chain (#2629). An expansion in a search the compiler makes for itself is not one of
+    // these, at any depth: its account may be the one reported.
+    val trials: Int = compiler.searchHistory.openSearchPairs.count: (candidate, _) =>
+      val symbol: Any = candidate.ref.symbol(using compiler)
+      self.exists { catchAll => (catchAll: Any) == symbol }
+
+    if trials > 1 then abort(t"contextual value not found")
+
+    val scope: AnyRef = compiler.implicits
+    val known = resolutions(compiler.run.nn)
+
+    // The type the macro is given may be wrapped in an annotation which the type the compiler
+    // searches for, as a method's parameter, does not have.
+    def bare(tpe: Type): Type = tpe match
+      case Type.Annotated(underlying) => bare(underlying)
+      case _                          => tpe
+
+    def remember(tpe: Type): Unit = known.synchronized(known += ((scope, bare(tpe))))
+    def remembered(tpe: Type): Boolean = known.synchronized(known.contains((scope, bare(tpe))))
+
+    // The types of the contextual arguments throughout an instance which was found: each is a
+    // search the compiler will make again as it resolves the instance itself.
+    def rememberAll(term: Term): Unit =
+      harmlessly:
+        val functions = term.sweep { case Term.Apply(function, _*) => function }
+
+        proscenium.List.iterator(functions).foreach: function =>
+          function.tpe.widen match
+            case method: Type.Method if method.contextual =>
+              proscenium.List.iterator(method.parameters).foreach(remember(_))
+
+            case _ =>
+              ()
+
     sealed trait Result
 
     // A candidate which the compiler tried, by the definition it is, where it is one.
@@ -145,6 +188,9 @@ object internal:
     // explanation as a whole is bounded, not just the chain of searches (#2318).
     val maxDepth: Int = 6
     var budget: Int = 256
+
+    // Another diagnostic given's account of why a requirement was not met (`specific`).
+    var another: Optional[Text] = Unset
 
     object Prohibition:
       def unapply(tpe: Type): Option[Type] = tpe.dealias match
@@ -538,8 +584,13 @@ object internal:
           // with an account in the words of its subject: that a case class has no such field,
           // say. The compiler keeps that account, as it keeps this one, and reports whichever
           // was given first; this catch-all is tried first, so it stands aside, and says the
-          // same.
-          if depth == 1 then specific(failure).let(abort(_))
+          // same. It does so at every depth: the catch-all is not expanded beneath its own
+          // search, so an account given for a requirement is met here first. One met below the
+          // first level is kept until the tree is to be reported (`emit`), since the descent
+          // is made where an abort would be caught as a tree of a shape which is not known.
+          specific(failure).let: account =>
+            if depth == 1 then abort(account)
+            else if another.absent then another = account
 
           failure match
             // An inline candidate fails as its expansion; what it was is the call expanded.
@@ -615,6 +666,10 @@ object internal:
               missing(repr, Nil)
 
         case found =>
+          if depth == 1 then
+            remember(repr)
+            rememberAll(found)
+
           Found(t"${stenography.internal.name(repr)}", found)
 
     // Convert the compiler-typed search `Result` into the format-neutral,
@@ -661,6 +716,7 @@ object internal:
     // rendered tree becomes the authoritative message if the overall search
     // fails.
     def emit(missing: Missing): Term of target =
+      another.let(abort(_))
       abort(message(buildDiagnostic(missing), headline(missing)))
 
     // How many of a result's requirements, however deep, were found.
@@ -698,8 +754,7 @@ object internal:
     // each part of them is, and whoever compiles is going to parse it; so the tree is written
     // in that markup too, and arrives as a tree. Otherwise it is drawn for a terminal.
     def message(tree: Diagnostic, headline: Text): Text =
-      given context: core.Contexts.Context = quotes.absolve match
-        case quotes: scala.quoted.runtime.impl.QuotesImpl => quotes.ctx
+      given context: core.Contexts.Context = compiler
 
       if config.Proscala.enabled(config.Proscala.SemanticDiagnostics)
       then Diagnostic.markup(tree, headline)
@@ -720,8 +775,8 @@ object internal:
       case Prohibition(_) =>
         '{scala.util.NotGiven.value}.term.narrow[target]
 
-      case repr if remembered(repr) =>
-        report.errorAndAbort("contextual value resolves without the catch-all")
+      case tpe if remembered(tpe) =>
+        abort(t"contextual value resolves without the catch-all")
 
       case _ =>
         seek(Type[target], Nil, 1).absolve match
