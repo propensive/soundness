@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 7 0 19b6d7cf21de667b1b69b7dc40065f3a
++       recebe um `Term` para o leitor e devolve um `Term` para o valor analisado (ou recebe o valor
++       e o produtor e devolve o código de escrita), que a macro geradora insere diretamente num
++       único parser ou printer plano e monomórfico — registos aninhados, ciclos de coleções,
++       despacho de variantes e parsers de folhas personalizados, tudo expandido inline, sem
++       despacho em tempo de execução e sem saltos por adaptadores. Os pontos de entrada voltados ao
++       utilizador são `.parsable` e `.printable`, que geram um `Cbor.Parsable` ou um `Cbor.Printable`
++       para uma case class, ou para uma hierarquia selada cujo `Discriminable in Cbor` é
+
+@ 0 5 0 199d02aa2ddccbe7016df64a054bce59
++       O produtor viaja como um `Term of AnyRef`, já que o código gerado tem as capturas apagadas;
++       os métodos `write…` de `Cbor.Printable` o reafirmam. O comportamento predefinido relata um erro de compilação,
++       _the Inlinable for `T` generates no printer_; uma instância que o sobrescreve também
++       sobrescreve `#prints`.
++   entry #absent   gera o que um campo de `Self` produz quando a sua chave está ausente do mapa
+
+@ 0 1 0 1b5b6cdcecfbc17517e63cc6dbf508d2
++       Compõe um ciclo sobre um array de comprimento definido ou indefinido por meio da instância do

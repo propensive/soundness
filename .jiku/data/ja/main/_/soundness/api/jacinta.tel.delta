@@ -108,6 +108,13 @@ jiku 2 language
 +       レンズの代入 `json.lens(_.name = t"x")` には、これは必要ない。
 +   entry .encodableToJson   `Encodable in Json` である任意の `T` についての `Conversion[T, Json]`
 
+@ 0 10 0 01a7bbcf10edea8903607d8067d4044a
++       `Inlinable` は `Json.Parsable` と `Json.Printable` のマクロ時における対応物である。
++       `Json.Parsable` のインスタンスが `Json.Reader` に対して*実行される*のに対し、`Inlinable` のインスタンスはそれを行うコードを `Term` として*生成する*。
++       `Inlinable.parsable[T]` は、`T` とその下にあるすべてのフィールドの型のインスタンスを一つの単相的なパーサーに合成する。フィールドには型付きのローカル変数が使われ、キーはパックされたワードをリテラルと比較して振り分けられ、入れ子のレコードとコレクションのループはその場にインライン化される。実行時の振り分けも、インスタンスの配列も、合成されたパーサー間のアダプターもない。
++       `Inlinable.printable[T]` は書き込みについて同じことを行う。
++       結果はそれを求めたモジュールに差し込まれるので、すべてのフィールドがトークンストリームから直接読まれ、`Json` のツリーは一度も構築されない。
+
 @ 0 12 0 0204f45810cc0fb6121bfc37c441711f
 +         `Self` で型付けされた型クラスは型パラメーターを持たないので、`Inlinable` は `derives` 節に現れることができない。
 +         `case class Play(…) derives Inlinable.ForJson` は `ForJson[Play]` — これは `Play is Inlinable` *そのもの*であり、すべてのメソッドを `Inlinable.derived[Play]` に委譲する — を `Play` のコンパニオンに合成し、展開時の召喚がそれを見つける。
@@ -118,6 +125,35 @@ jiku 2 language
 +     entry #prints   委譲先が出力するかどうか
 +     entry #write   委譲先が生成する書き込み
 +   entry .Generates   型のコーデックがレコードとして構造的に生成されるという証拠
+
+@ 0 39 0 0524eda1a823e435155abac44fe10c6c
++         `Inlinable` の given は実行時の値なので、ジェネレーターがユーザーの書いたインスタンスの生成するコードに到達するには、その given をマクロの中で、ステージングのコンパイラで実行するしかない。
++         `jacinta.core` はコンパイラの jar に依存しないので、トレイト `Stager` がそのケイパビリティを宣言し、`jacinta.staged` がそれを実装する（`InlinableStager`）。
++         コンパニオンは、`jacinta.staged` がマクロのクラスパスにあるときはその実装をクラス名でロードし、そうでなければすべての型に `None` を返す。この場合、そうしたフィールドは実行時の継ぎ目を通る。
++         召喚の結果は展開の間キャッシュされるので、ある型のステージングの召喚は、その型が何度現れても高々一度しか実行されない。
++     entry .summon   ロードされたステージャーの `summon[field]`。クラスパスに `jacinta.staged` がなければ `None`
++     entry #summon   解決できる場合、`field` の `Inlinable` の given をマクロの中で実際に評価する
++   entry .int   `Int` のフィールドのジェネレーター：`reader.int()`。裸の数値として書き出される
++   entry .long   `Long` のフィールドのジェネレーター：`reader.long()`。裸の数値として書き出される
++   entry .double   `Double` のフィールドのジェネレーター：`reader.double()`。裸の数値として書き出される
++   entry .float   `Float` のフィールドのジェネレーター：`reader.double().toFloat`。パースのみ
++   entry .boolean   `Boolean` のフィールドのジェネレーター：`reader.boolean()`。`true` または `false` として書き出される
++   entry .text   `Text` のフィールドのジェネレーター：`reader.string()`。エスケープされた JSON の文字列として書き出される
++   entry .string   `String` のフィールドのジェネレーター：`reader.string()`。エスケープされた JSON の文字列として書き出される
++   entry .iterable   要素が `Inlinable` である、適用されたコレクションのジェネレーター
++       `element is Inlinable` が与えられたとき、任意の `collection <: Iterable` についての `collection[element] is Inlinable` である。
++       生成されるループは `Parser#directOpenArray` で配列を開き、`Parser#directElementFirst` と `Parser#directElementNext` で進み、各要素をインラインでパースしてコレクションの `Factory` のビルダーに加える。
++       要素が出力する場合は、これも出力する。
++       インスタンスのグラフがステージングのコンパイラの中で解決されるとき、通常の given の解決を通じて合成される。
++   entry #parse   `Json.Reader` から `Self` を読むコードを生成する
++       リーダーの `Term` と、展開の `Quotes` と `Lucid[Self]` を受け取り、デコードされた値の `Term` を返す。導出を行うマクロはそれをその場に差し込む。
++       生成されたコード内のローカルの `def` やラムダは排他的なパーサーを読み取り専用で捕捉するので、生成された本体はパーサーを一度束縛し、それを通じて直接読む。
++   entry #prints   このインスタンスがプリンターも生成するかどうか。上書きしない限り `false`
++   entry #write   `Self` を JSON のライターに書き込むコードを生成する
++       値とライターを受け取り — ライターは、生成されたコードではキャプチャが消去されるので中立的な `AnyRef` のキャリアとして渡され、使うたびに改めて型が主張される — `Term of Unit` を返す。
++       既定では _the Inlinable for `T` generates no printer_ で展開を中止する。`#prints` を `true` に上書きするインスタンスは、これも上書きする。
++   entry #absent   オブジェクトに欠けているキーのための値を生成する
++       既定は、与えられた戦術を通じた `Json.Parsable.missing[Self]()` であり、`Json.Error` を発生させる。オプショナルなラッパーはこれを上書きして、存在しない値を生成する。
 
 @ 0 12 0 1b5a2c595941a57b0fc21ef182d8a836
 +       直接使うためのものではない。

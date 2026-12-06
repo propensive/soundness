@@ -1,38 +1,54 @@
 jiku 2 language
 
-!   entry .Unset   the one absent value; its type is the opaque `Unset`
-!       `Unset` is both the opaque type `Unset <: Matchable & caps.Pure` and the one value of
-!       it. The underlying representation is `null`, so a present value is never boxed and
-!       an absence costs nothing, but the type is opaque: `Unset` is not a subtype of `Null`,
-!       so `nn` does not strip it and `Unset | value` normalizes predictably in given
-!       resolution. It is pure, so `Optional[value]` is pure whenever `value` is. The name
-!       is exported at the package level too, so `Unset` is reached with `import soundness.*`
-!       alone.
-!   entry .unsetEquality   `CanEqual[value, Unset]`: any value may be compared with `Unset`
-!       Under strict equality, `optional == Unset` would otherwise be rejected for a `value`
-!       with no `CanEqual` of its own; this given and `.equalityUnset` admit the comparison
-!       in either order, which is what `absent` and `present` compile to.
-!   entry .equalityUnset   `CanEqual[Unset, value]`: `Unset` may be compared with any value
-!   entry .apply   turns a nullable value into an `Optional`: `Optional(javaResult)`
-!       `Optional(value)` is `Unset` when `value` is `null` and `value` otherwise. It is the
-!       entry point for a Java API's nullable result:
+@ 0 8 0 073179c213768663167ba1c0d6491efb
++     У библиотеки два компонента, компилируемых для JVM, Scala.js и Scala Native:
++     `vacuous.optional`, который определяет только `Unset` и псевдоним `Optional`, и
++     `vacuous.core`, в котором есть все операции над ними. Всё, кроме объекта `Absence`,
++     экспортируется в зонтичный модуль `soundness`. Все её given-экземпляры находятся в
++     компаньонах (экземпляры `Default` для типов с очевидным нулём; основанные на макросах
++     доказательства `Concrete`, `Distinct`, `Mandatable` и `Optionality`) или рядом с `Unset`
++     в `Absence` и поэтому разрешаются без импорта. Здесь же находится токен возможности
++     `Unsafe` — ниже `unsafely` из contingency, который его предоставляет.
+
 @ 0 3 0 08ff7c11587c22e20de116b758bab4e0
++   entry .apply   превращает значение, допускающее null, в `Optional`: `Optional(javaResult)`
++       `Optional(value)` — это `Unset`, когда `value` равно `null`, и `value` в остальных
++       случаях. Это точка входа для допускающего null результата Java API:
+
+@ 0 31 0 16f3598736d76234022560a59d82f946
++ entry .Absence   объект, который содержит `Unset` и given-экземпляры, позволяющие его сравнивать
++   detail
++       `Unset` и его тип определены здесь, в компоненте `vacuous.optional`, который лежит под
++       остальной библиотекой, чтобы библиотека с меньшим числом зависимостей могла сказать, что
++       значение может отсутствовать. Ничто не обращается к `Absence` по имени: `Unset`
++       экспортируется на уровне пакета и из `Optional`, а два given-экземпляра находятся без
++       импорта — как для `Optional[Int]`, так и для объединения, записанного явно как
++       `Unset | Int`. `Absence` не экспортируется в зонтичный модуль `soundness`.
++   refer vacuous.Unset
++   refer vacuous.Optional
 +   entry .Unset   единственное отсутствующее значение; его тип — непрозрачный `Unset`
 +       `Unset` — это одновременно непрозрачный тип `Unset <: Matchable & caps.Pure` и
 +       единственное значение этого типа. Внутреннее представление — `null`, поэтому
 +       присутствующее значение никогда не упаковывается, а отсутствие ничего не стоит, но тип
 +       непрозрачен: `Unset` не является подтипом `Null`, поэтому `nn` его не снимает, а
 +       `Unset | value` предсказуемо нормализуется при разрешении given-экземпляров. Он чистый,
-+       поэтому `Optional[value]` чист всякий раз, когда чист `value`. Имя экспортируется также
-+       на уровне пакета, поэтому `Unset` доступен с одним лишь `import soundness.*`.
++       поэтому `Optional[value]` чист всякий раз, когда чист `value`. Имя экспортируется на
++       уровне пакета, а также из `Optional` как `Optional.Unset`, поэтому `Unset` доступен с
++       одним лишь `import soundness.*`. Компилятор печатает этот тип как
++       `vacuous.Absence.Unset`.
 +   entry .unsetEquality   `CanEqual[value, Unset]`: любое значение можно сравнивать с `Unset`
 +       При строгом равенстве `optional == Unset` иначе было бы отвергнуто для `value` без
 +       собственного `CanEqual`; этот given-экземпляр и `.equalityUnset` допускают сравнение в
 +       любом порядке, во что и компилируются `absent` и `present`.
 +   entry .equalityUnset   `CanEqual[Unset, value]`: `Unset` можно сравнивать с любым значением
-+   entry .apply   превращает допускающее `null` значение в `Optional`: `Optional(javaResult)`
-+       `Optional(value)` — это `Unset`, когда `value` равно `null`, и `value` в остальных
-+       случаях. Это точка входа для допускающего `null` результата Java API:
++
++ entry .Unset   единственное отсутствующее значение, экспортированное из `Absence.Unset`
++     Значение, которое содержит каждый `Optional`, когда оно отсутствует, и тип этого значения.
++     Это `Absence.Unset`, экспортированное на уровне пакета, чтобы `Unset` читалось как
++     ключевое слово. Сравнивайте через `== Unset` (given-экземпляры `CanEqual` в `Absence` это
++     допускают), сопоставляйте через `case Unset =>` и создавайте отсутствующий
++     `Optional[Text]` как `Unset` без аргумента типа, поскольку `Unset` соответствует любому
++     `Optional`.
 
 @ 0 3 0 03c5722b0db1c04e0b4e2566d3ca4551
 +       `Default` ковариантен и чист (`scala.caps.Pure` напрямую, поскольку он параметризован,

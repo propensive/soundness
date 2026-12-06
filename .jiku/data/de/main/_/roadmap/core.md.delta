@@ -1,181 +1,58 @@
 jiku 2 language
 
-! Done when:
-!
-!     git grep -lE 'TreeMap|TreeSet|TrieMap|SortedMap|SortedSet' -- lib | grep -v '^lib/proscenium/' | wc -l    # 0
-!
-! ## core-2: `proscenium.compat` is empty
-!
-! Done: #1848 (2026-08-24)
-! Baseline was 475 importing files and a 551-line compat file (measured 2026-08-01). The file
-! and its ratchet (`etc/check-compat-ratchet.py`, `etc/compat-baseline.txt`) are deleted; the
-! compiler is now the guard. The final sites carried their proofs through the type system
-! (branded literals, `prim`/`unique`, branded scans) or, at the two places a proof cannot
-! follow the program — quote boundaries and index arithmetic — through `attested` and
-! `readUnchecked` with construction comments.
-!
-! ## core-3: no direct `scala.collection` imports
-!
-! Horizon: near → mid
-! Needs: core-1
-! Baseline: 239 files, of which 115 import `scala.collection.mutable` (measured 2026-10-21; 228 and 106 on 2026-09-25; 219 and 170 on 2026-08-01)
-!
-! Importing `scala.collection` bypasses the prelude's curation entirely. The mutable imports are
-! the larger share, and their replacement is not immutability but *safe* mutability:
-! separation-checked structures in the style of `proscenium.Array`.
-!
-! Gauge: the `collectionImport` column of `etc/check-escape-count.py` (run by `make build`)
-! ratchets the import lines per file, core and test sources alike, so a drained file cannot
-! regrow one; `--totals` prints the count. The `xs.stdlib` bridge, the other way of reaching the
-! stdlib API from a native collection, is ratcheted and read by shape (`--stdlib`) by the same
-! script (`safety-7`).
-!
-! Done when:
-!
-!     git grep -l 'import scala.collection' -- lib | grep -v '^lib/proscenium/' | wc -l    # 0
-!
-! ## core-4: indexed access is total by construction
-!
-! Horizon: mid
-! Baseline: 1669 `while` loops, 993 `readUnchecked` and 514 `.charAt(` in `lib/*/src/core`
-! (comment- and string-stripped, measured 2026-10-21; 1606, 476 and 507 on 2026-09-25). The
-! `readUnchecked` count doubled when #2274 removed the stdlib `IArray` and every frozen-array
-! read went through the one accessor; it is a different population from the September figure,
-! not a regression of the same one
-!
-! The `var i = 0; while i < length` pattern is maximally efficient and maximally unsafe: the
-! index is just an `Int`, unconstrained by the collection it indexes. The design in
-! [#1666](https://github.com/propensive/soundness/issues/1666) makes indexing total by
-! construction: an index typed `Ordinal in collection.type` can only exist in range, so the
-! `inline` `apply` taking it is total at zero cost, while an unqualified `Ordinal` reaches only
-! the fallback `apply` returning `Optional`. Iteration then flows through inline combinators
-! that supply dependently-typed ordinals, compiling to the same bytecode as the loops they
-! replace.
-!
-! Done when: no collection in `lib/` exposes a partial indexed `apply`, and every `while` that
-! remains is one of the three shapes [`doc/standards/loops.md`](../standards/loops.md) sanctions,
-! carrying the comment that names its invariant. A literal zero is not the goal: index arithmetic
-! derived from the data, and the combinators' own internals, stay as loops.
-!
-! The drain is bounded by which receivers can carry a brand, not by how many loops there are. A
-! loop over a mutable `scala.Array`, a varargs `Seq` or a capability-carrying
-! `IndexedSeq` has no confined form at all, so the reachable corpus is smaller than the count
-! suggests. Interim gauge, ratcheted per file by `make build`:
-!
-!     python3 etc/check-while-count.py --totals
-!
-! ## core-5: nothing Java-shaped at debug time
-!
-! Horizon: mid → long
-!
-! A stack trace, a rendered value or a reported type name never exposes a Java encoding:
-! digression renders traces in Soundness terms, and displayed values are the opaque types, not
-! their underlying representations. This is what makes debugging feel native rather than hosted.
-! digression already demangles names and, since #2063, renders each frame's location as one
-! contiguous, colon-aligned column; what is missing is the suite that asserts the absence of
-! encodings rather than the presence of particular renderings.
-!
-! Done when: a test suite asserts the rendering of representative stack traces, values and type
-! names contains no Java encodings, and runs in the ordinary suite.
-!
-! ## core-6: the totality audit
-!
-! Horizon: long
-!
-! The claim "no partial APIs" becomes checked rather than asserted: an automated audit — in the
-! style of larceny, or at the bytecode level — verifies that no exported operation throws an
-! undeclared exception or returns null.
-!
-! Done when: the audit runs in CI and reports zero violations.
+@ 0 1 0 19d3a1aee4bbc02c188a0fee872c57a8
++ # Totale Grundlagen
+
+@ 0 6 0 05a44d31b102ea190ad884dd7e3454f8
++ Soundness verspricht, dass Code zur Laufzeit nicht überraschend fehlschlägt. Die Standardbibliotheken
++ von Java und Scala geben kein solches Versprechen. Ihre Collections werfen eine Exception für den
++ Kopf einer leeren Liste oder einen fehlenden Schlüssel, ihre Ein- und Ausgabe schlägt fehl, ohne
++ dass ein Typ es sagt, und jeder ihrer Werte kann null sein. Eine Bibliothek, die auf sie
++ zugreift, bringt dieses Verhalten zurück, und eine einzige solche Bibliothek genügt, um das
++ Versprechen für alle anderen zu verderben, weil ein Benutzer nicht erkennen kann, welche
++ Oberflächen abgedichtet sind.
+
+@ 0 5 0 0e1e70711df35c4c1899440030322d69
++ Die Standardbibliotheken werden deshalb hinter einer einzigen Grenze gehalten. Eine Bibliothek
++ umhüllt ihre Datenstrukturen mit totalen APIs, macht die Mutation eines Arrays zu etwas, das der
++ Compiler prüft, und bringt diese kuratierte Oberfläche überall in den Geltungsbereich, anstelle der
++ üblichen Vorgaben. Jede andere Bibliothek wird gegen sie geschrieben. Das Thema ist abgeschlossen,
++ wenn die Standardbibliotheken überall sonst außer Sicht sind: in Signaturen, in Stacktraces und in
++ dargestellten Werten.
+
+@ 0 1 0 14fe6ad8dfdc83851545dbe9458a5b7e
++ ## Wo es steht
+
+@ 0 5 0 0c3722594655298715b1400d8ae0258c
++ Die Grenze existiert, und jede Bibliothek kompiliert gegen sie. Die Schicht weiterleitender
++ Methoden, mit der alter Code während des Umzugs weiter kompilierte, ist geleert und gelöscht. Etwa
++ zweihundert Quelldateien importieren noch direkt eine Scala-Collection, und die Hälfte davon will
++ eine veränderliche. Schleifen, die einen ganzzahligen Index hochzählen, sind in den untersten
++ Schichten noch verbreitet, wo Geschwindigkeit am meisten zählt.
+
+@ 0 1 0 0a5da0a7416139a91793700a8d8124cf
++ ## Was als Nächstes kommt
+
+@ 0 5 0 12c33cfdb1ca85ce06f97f9e7c92cdcb
++ Die sortierten und geordneten Collections kommen zuerst (`core-1`). Eine Bibliothek, die eine
++ sortierte Map braucht, hat nichts außer der Standard-Map zur Verfügung, und jede neue Bibliothek,
++ die das tut, vergrößert die Schuld. Sind diese vorhanden, lassen sich die verbleibenden direkten
++ Importe entfernen (`core-3`). Die Antwort für die veränderlichen ist sichere, vom Compiler geprüfte
++ Veränderlichkeit und nicht ein Rückzug auf unveränderliche Strukturen um jeden Preis.
+
+@ 0 6 0 06cb72fff3458b491cb58d874bc8367b
++ Die Indizierung ist die größere Änderung (`core-4`). Eine Schleife von `0` bis `length` ist so
++ schnell, wie Code nur sein kann, und ihr Index ist nur eine ganze Zahl, ohne etwas, das ihn an die
++ Collection bindet, aus der er liest. Im Design, das gerade eingeführt wird, trägt ein Index die
++ Identität seiner Collection in seinem Typ, sodass er nur innerhalb des Bereichs existieren kann,
++ und das Lesen mit ihm braucht keine Prüfung und kann nicht fehlschlagen. Die Iteration läuft über
++ inline eingefügte Kombinatoren, die solche Indizes liefern und zu derselben Schleife kompilieren.
++ Eine gewöhnliche ganze Zahl funktioniert weiterhin als Index und liefert einen optionalen Wert.
+
 @ 0 5 0 0307cddabf9c215710ca81fb54654bda
-+ Erledigt, wenn:
-+
-+     git grep -lE 'TreeMap|TreeSet|TrieMap|SortedMap|SortedSet' -- lib | grep -v '^lib/proscenium/' | wc -l    # 0
-+
-+ ## core-2: `proscenium.compat` ist leer
-+
-+ Erledigt: #1848 (2026-08-24)
-+ Der Ausgangswert waren 475 importierende Dateien und eine Compat-Datei mit 551 Zeilen (gemessen
-+ 2026-08-01). Die Datei und ihre Ratsche (`etc/check-compat-ratchet.py`,
-+ `etc/compat-baseline.txt`) sind gelöscht; der Compiler ist nun der Wächter. Die letzten Stellen
-+ trugen ihre Beweise durch das Typsystem (markierte Literale, `prim`/`unique`, markierte Scans)
-+ oder, an den zwei Stellen, an denen ein Beweis dem Programm nicht folgen kann — Quote-Grenzen und
-+ Indexarithmetik —, durch `attested` und `readUnchecked` mit Kommentaren zur Konstruktion.
-+
-+ ## core-3: keine direkten `scala.collection`-Importe
-+
-+ Horizont: nah → mittel
-+ Benötigt: core-1
-+ Ausgangswert: 239 Dateien, von denen 115 `scala.collection.mutable` importieren (gemessen 2026-10-21; 228 und 106 am 2026-09-25; 219 und 170 am 2026-08-01)
-+
-+ Ein Import von `scala.collection` umgeht die Kuratierung des Vorspanns vollständig. Die
-+ veränderlichen Importe sind der größere Anteil, und ihr Ersatz ist nicht Unveränderlichkeit,
-+ sondern *sichere* Veränderlichkeit: Strukturen mit Separation-Checking im Stil von
-+ `proscenium.Array`.
-+
-+ Messgröße: Die Spalte `collectionImport` von `etc/check-escape-count.py` (ausgeführt von `make
-+ build`) hält die Importzeilen pro Datei mit einer Ratsche fest, in Kern- und Testquellen
-+ gleichermaßen, sodass einer abgebauten Datei keine nachwachsen kann; `--totals` gibt die Zahl
-+ aus. Die Brücke `xs.stdlib`, der andere Weg, von einer nativen Collection aus die Stdlib-API zu
-+ erreichen, wird vom selben Skript mit einer Ratsche festgehalten und nach Gestalt gelesen
-+ (`--stdlib`) (`safety-7`).
-+
-+ Erledigt, wenn:
-+
-+     git grep -l 'import scala.collection' -- lib | grep -v '^lib/proscenium/' | wc -l    # 0
-+
-+ ## core-4: indizierter Zugriff ist von vornherein total
-+
-+ Horizont: mittel
-+ Ausgangswert: 1669 `while`-Schleifen, 993 `readUnchecked` und 514 `.charAt(` in `lib/*/src/core`
-+ (ohne Kommentare und Strings, gemessen 2026-10-21; 1606, 476 und 507 am 2026-09-25). Die Zahl der
-+ `readUnchecked` hat sich verdoppelt, als #2274 das `IArray` der Stdlib entfernte und jeder Lesezugriff
-+ auf ein eingefrorenes Array über den einen Accessor lief; es ist eine andere Population als die
-+ Zahl vom September, kein Rückschritt derselben
-+
-+ Das Pattern `var i = 0; while i < length` ist maximal effizient und maximal unsicher: Der Index
-+ ist bloß ein `Int`, nicht eingeschränkt durch die Collection, die er indiziert. Der Entwurf in
-+ [#1666](https://github.com/propensive/soundness/issues/1666) macht Indizierung von vornherein
-+ total: Ein Index vom Typ `Ordinal in collection.type` kann nur innerhalb des Bereichs existieren,
-+ sodass das `inline`-`apply`, das ihn nimmt, ohne Kosten total ist, während eine unqualifizierte
-+ `Ordinal` nur das Rückfall-`apply` erreicht, das `Optional` zurückgibt. Die Iteration läuft dann
-+ über Inline-Kombinatoren, die abhängig typisierte Ordinalzahlen liefern und zum selben Bytecode
-+ kompilieren wie die Schleifen, die sie ersetzen.
-+
-+ Erledigt, wenn: keine Collection in `lib/` ein partielles indiziertes `apply` anbietet und jedes
-+ verbleibende `while` eine der drei Formen ist, die
-+ [`doc/standards/loops.md`](../standards/loops.md) zulässt, mit dem Kommentar, der seine Invariante
-+ nennt. Eine buchstäbliche Null ist nicht das Ziel: Indexarithmetik, die aus den Daten abgeleitet
-+ ist, und die Interna der Kombinatoren selbst bleiben Schleifen.
-+
-+ Der Abbau ist dadurch begrenzt, welche Empfänger eine Marke tragen können, nicht dadurch, wie
-+ viele Schleifen es gibt. Eine Schleife über ein veränderliches `scala.Array`, eine Varargs-`Seq`
-+ oder eine Capability tragende `IndexedSeq` hat überhaupt keine beschränkte Form, daher ist der
-+ erreichbare Bestand kleiner, als die Zahl vermuten lässt. Vorläufige Messgröße, pro Datei von
-+ `make build` mit einer Ratsche festgehalten:
-+
-+     python3 etc/check-while-count.py --totals
-+
-+ ## core-5: nichts Java-Förmiges beim Debuggen
-+
-+ Horizont: mittel → fern
-+
-+ Ein Stacktrace, ein dargestellter Wert oder ein gemeldeter Typname legt nie eine Java-Kodierung
-+ offen: digression stellt Traces in Soundness-Begriffen dar, und angezeigte Werte sind die opaken
-+ Typen, nicht ihre zugrunde liegenden Darstellungen. Das lässt das Debuggen nativ wirken statt
-+ gehostet. digression demangelt bereits Namen und stellt seit #2063 den Ort jedes Frames als eine
-+ zusammenhängende, an Doppelpunkten ausgerichtete Spalte dar; was fehlt, ist die Testsuite, die die
-+ Abwesenheit von Kodierungen zusichert statt der Anwesenheit bestimmter Darstellungen.
-+
-+ Erledigt, wenn: eine Testsuite zusichert, dass die Darstellung repräsentativer Stacktraces, Werte
-+ und Typnamen keine Java-Kodierungen enthält, und in der gewöhnlichen Suite läuft.
-+
-+ ## core-6: die Totalitätsprüfung
-+
-+ Horizont: fern
-+
-+ Der Anspruch „keine partiellen APIs“ wird geprüft statt behauptet: Eine automatisierte Prüfung —
-+ im Stil von larceny oder auf Bytecode-Ebene — verifiziert, dass keine exportierte Operation eine
-+ nicht deklarierte Exception wirft oder null zurückgibt.
-+
-+ Erledigt, wenn: die Prüfung in der CI läuft und null Verstöße meldet.
++ Zwei längerfristige Ziele schließen das Thema ab. Ein Stacktrace, ein dargestellter Wert und ein
++ gemeldeter Typname zeigen nie eine Java-Kodierung (`core-5`): Traces werden bereits in die eigenen
++ Begriffe der Plattform umgeschrieben, und was fehlt, ist der Test, der beweist, dass keine Kodierung
++ übrig bleibt. Zuletzt wird die Behauptung, dass keine exportierte Operation partiell ist, zu einem
++ Ergebnis statt zu einer Zusicherung (`core-6`): Ein automatisiertes Audit zeigt, dass nichts eine
++ Exception wirft, die es nicht deklariert hat, und nichts null zurückgibt.

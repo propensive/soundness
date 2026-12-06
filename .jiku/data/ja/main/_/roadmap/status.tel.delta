@@ -1,18 +1,158 @@
 jiku 2 language
 
-! # Machine-readable index of roadmap items. One `item` record per item across the
-! # nine track files in doc/roadmap/. This file is the single source of status:
-! # the prose files never claim completion; they link here.
-@ 0 6 0 011cb9d96dde30840906980f62b02235
-+ # ロードマップの項目の機械可読な索引。doc/roadmap/ にある九つのトラックファイルにわたり、
-+ # 項目ごとに一つの `item` レコードを持つ。このファイルが状態の唯一の情報源である。
-+ # 散文のファイルは完了を主張せず、ここにリンクする。
+% 0 6 0 011cb9d96dde30840906980f62b02235
 
-!   baseline  1669 while loops, 993 readUnchecked, 514 charAt in lib core (2026-10-21, after #2274 made the frozen Array the only immutable array; 1606, 476, 507 on 2026-09-25)
-!   criterion  no collection exposes a partial indexed apply (issue #1666); every remaining while is a shape doc/standards/loops.md sanctions, with a comment naming its invariant
+% 0 3 0 0b95b05f612ee16c07a94a591942aea3
+
+% 0 4 0 0fa7c09da3f859ad1a3a9347480efca8
+
+@ 0 1 0 059f41865fc4196e08c1a9a591a1f9db
++   baseline  32 個のファイルがソート済み／順序付きの標準ライブラリのコレクションを使っている（2026-12-06。2026-10-21 には 31、2026-09-25 には 32、2026-08-01 には 16）
+
+@ 0 1 0 083d852c601be438040e62ddbbb014ba
++   baseline  232 個のファイルが scala.collection をインポートしており、そのうち 116 個が scala.collection.mutable（2026-12-06。2026-10-21 には 239 と 115、2026-09-25 には 228 と 106、2026-08-01 には 219 と 170）
+
 @ 0 2 0 076eba0b9b578ae808bc3fc5eb886f32
-+   baseline  lib のコアに while ループが 1669、readUnchecked が 993、charAt が 514（2026-10-21、#2274 で凍結済みの Array が唯一の不変配列になった後。2026-09-25 には 1606、476、507）
++   baseline  lib のコアに while ループが 1727、readUnchecked が 993、charAt が 524（2026-12-06。2026-10-21 には 1669、993、514 で、#2274 で凍結済みの Array が唯一の不変配列になった後。2026-09-25 には 1606、476、507）
 +   criterion  部分的なインデックス付きの apply を公開するコレクションがない（issue #1666）。残るすべての while は doc/standards/loops.md が認める形であり、その不変条件を名指すコメントを持つ
+
+@ 0 1 0 02002b56f377481b0474718007ea7ef9
++   baseline  untrackedCaptures の出現が 337（2026-12-06。2026-10-21 には 385、2026-10-08 には 484、2026-10-07 には 507、2026-09-25 には 468、2026-08-01 には 288）
+
+@ 0 1 0 1ba794b2c891c93409ed024881183e08
++   baseline  caps.unsafe の出現が合計 864：unsafeAssumeSeparate が 195、unsafeAssumePure が 296、unsafeErasedValue が 36、untrackedCaptures が 337。タグなしは 0（2026-12-06。2026-10-21 には 928、2026-10-07 には 1485、2026-09-25 には 1436、2026-08-01 には 929）
+
+@ 0 2 0 1b54203e361e91fa1df5081243a925c8
++   baseline  [by-name-capture] のタグの出現が 62（2026-12-06。2026-10-21 には逃げ道が 61、2026-10-07 には純粋なサンクのシールが約 46）
++   criterion  rep/byname-capture が固定したリリースのもとでコンパイルされ、[by-name-capture] タグが残っていない
+
+% 0 2 0 0c040f229b992e561d771bfd59e1cad5
 
 @ 0 1 0 06ee319e3e4aeee80d45c8b54255e182
 +   criterion  doc/standards/capabilities.md が存在し、集計が認識するすべてのタグを定義し、rep/DECISIONS.md の手順の節がそこにリンクする
+
+@ 0 3 0 1c986b1c34a79c5c1119396b164b5343
++   done  #2299 (2026-10-21)
++   baseline  148 個のライブラリのうち 105 個が JavaScript 向けに、115 個が Native 向けにビルドされる。etc/check-compatibility.py が make build でファイルを再生成して検査する（2026-12-06。2026-10-21 には 145 個中 104 個と 108 個、2026-09-25 には 144 個中 101 個、2026-08-01 には 132 個中 94 個）
++   criterion  CI が etc/compatibility.tsv を再生成し、食い違いがあれば失敗し、理由を欠く除外がない
+
+% 0 1 0 0d3ead9ce414957215924aaf3dc99754
+
+% 1 1 0 11edbc2be65d0f9803357730e14b4dd7
+
+% 2 1 0 09f0fd9ec56cbe161a16955c6cd1e57e
+
+% 3 1 0 0b4061fdc0a9a6650c908505322b0103
+
+@ 0 2 0 1a969dc8d65a337c190827770006e607
++   baseline  facsimile は JVM 専用である。javax.crypto 上の AES-CBC の呼び出しが二つと、galilei の JVM バックエンドを通じたメモリマップトの読み取りがある（2026-12-06）
++   criterion  etc/compatibility.tsv の facsimile の行が JavaScript と Native について yes であり、そのスイートが両方で実行される
+
+% 2 1 0 05939c3af384e7cb157eaf568dcd29d8
+
+% 0 1 0 0d3ead9ce414957315924aaf3dc99755
+
+% 1 1 0 15f6f44e0ffc41680b6471c9cd99ba60
+
+% 2 1 0 05ebea82cf94f33c10a77e73ee98a5a1
+
+% 3 1 0 1086d4e1c173415514c49484472d434a
+
+@ 0 2 0 1a075cee49cb5c9c1d70b5d3dbb624f8
++   baseline  enigmatic の Keystore は java.security.KeyStore を包み、証明書だけを読む。anthology の Apk.Signer は java.security.Signature を使う（2026-12-06）
++   criterion  enigmatic がすべてのプラットフォームで、秘密鍵を含めて PKCS#12 のキーストアを読む。anthology の Apk.Signer が enigmatic で署名し、java.security から何もインポートしない
+
+% 2 1 0 1a6c04a0ff5b1f9f0cd7d5f7660bd23b
+
+@ 0 2 0 0342e60df08fc49919528ec6a83cb3a4
++   baseline  ボルトコードを持たないエラー型が 52。エラーページが 261。パリティのスクリプトはない（2026-12-06。2026-10-21 には 41 と 247、2026-09-25 には 40 と 241、2026-08-01 には 39 と 233）
++   criterion  CI でのパリティ検査。git grep -hE 'extends +Error\((m"|[a-z])' -- lib | wc -l == 0
+
+@ 0 2 0 077d1573dbabf04418d78f69827e212a
++   baseline  公開されたすべての docJar が空である。Fuel はコンパイルされたライブラリと doc/soundness/api のオーバーレイから API のページをコンパイルするが、それらはまだリリースごとに公開されていない（2026-12-06）
++   criterion  公開されたすべてのコンポーネントが、Fuel によってコンパイルされ、リリースごとに公開される API ドキュメントを持つ
+
+% 0 1 0 00ebad01df39f26a1ca404d7982dfd5e
+
+% 1 1 0 10d5258bc44e16111f8fc23b4e9a9cee
+
+% 2 1 0 160167fbe4b0554d1e0c20c314d25719
+
+% 3 1 0 154d8336fb0d4e4510010b8e15c58e28
+
+@ 0 2 0 00c803696db1e6891d877ecc6790ed74
++   baseline  Jiku のストアに英語と十二の翻訳がある：fr、de、ja、ru、es、pt、it、zh、pl、tr、id、ko（2026-12-06）
++   criterion  すべてのリリースタグで make translations が通る
+
+% 2 1 0 1e8d3673ddcdd58519d03dd69d20218e
+
+@ 0 2 0 143c36c7683fc13307dd81e4cd9a427b
++   baseline  flame 0.14.0、fume 0.14.0、flare 0.15.0、fuel 0.16.0、jiku 0.12.0 が etc/tools に固定されている。現在のリリースは 0.80.0。Pyrocosm の各リリースは、そのツールの固定を動かすドラフトのプルリクエストを開くが、Soundness のリリースを各ツールの成功したビルドに結びつけるものはない（2026-12-06。2026-10-21 には flame 0.8.0 とリリース 0.72.0）
++   criterion  etc/tools に固定された各ツールが、Soundness の新しいすべてのリリースに対して、リリースが告知される前に自らの CI でビルドされる
+
+% 0 1 0 0ac261ad4a27db660cb12f548a2a38ac
+
+@ 0 2 0 05955457f30e85f113347033a69572ee
++   baseline  fuel search は、ローカルでコンパイルされた API を、名前、種類、パッケージ、結果やパラメーターの型で問い合わせる。公開されたリリースで検索できるものはない（2026-12-06）
++   criterion  Fuel が現在のリリースに対して、名前、型、シグネチャの問い合わせに答える（かつてこのために名付けられた Fluence プロジェクトは開発されていない）
+
+@ 0 2 0 091dbd30bea4769512767b025276a216
++   baseline  fume serve は実行をブラウザでライブに表示する。fume は git note の記録を書かない（2026-12-06）
++   criterion  git note に保存された fume の実行の記録が、そのライブのダッシュボードが流したものと一致する
+
+@ 0 1 0 10f68462b56e583c1e8e23ec0d82270b
++   baseline  fume はカバレッジを測定する（#2488、#2515）。それをコミットごとに記録するものはない（2026-12-06）
+
+% 0 1 0 08f9d0299a6552f51c317aab12ac2b33
+
+% 1 1 0 0e56fa3fc934aa6212d7e71d3f723171
+
+% 2 1 0 1bae84acd049e43e0cd80488b6602f09
+
+% 3 1 0 08ea96905d982a2a102d9a91ee4a7ed1
+
+@ 0 2 0 1aea48c5c811a4481808b3cd5ee7227a
++   baseline  fever 0.11.0 はスクリプトを実行する。その compile と lsp のコマンドは実装されていない（2026-12-06）
++   criterion  fever compile が複数モジュールの Scala プロジェクトをビルドし、fever lsp がエディターに診断を提供する
+
+% 2 1 0 1ed8858ae1e9854a03ab63c2c2e24cd1
+
+% 0 1 0 08f9d0299a6552f61c317aab12ac2b34
+
+% 1 1 0 12603261f2d3dc321b06e1b62bc09dfa
+
+% 2 1 0 012372ae2a95e05311a4bcb1c719088f
+
+% 3 1 0 0e6785609a83e92f10d739ecf9a2d6cc
+
+@ 0 2 0 0fae0f7b9bb1c2821fc8fae10b49f33c
++   baseline  fume 0.17.0 の watch コマンドは、まだ実装されていないとして終了する（2026-12-06）
++   criterion  ソースファイルが変わったとき、fume watch が影響を受けるテストを再実行する
+
+% 2 1 0 0ab588c997a3335c1c1f47badb05eca2
+
+% 0 1 0 08f9d0299a6552f71c317aab12ac2b35
+
+% 1 1 0 16696a841c730e020335dc4f180f0a84
+
+% 2 1 0 13a45e74e49a4e8a19f9d6b7b9edaf4e
+
+% 3 1 0 13777c585f2b600a0095b990184f0360
+
+@ 0 2 0 142f6a33e85cbd1316334a7764b27cdd
++   baseline  make doccheck はチュートリアルのフェンスを flame を通じて評価する（etc/doccheck.py）。fuel はフェンスをハイライトし、テストアセンブリがあればそれに対してフェンスをコンパイルする（2026-12-06）
++   criterion  fuel compile が doc/ のすべてのフェンスをコンパイルして実行し、動かないフェンスがあれば失敗し、etc/doccheck.py が削除される
+
+% 2 1 0 1271875f80c3f7361e534f3187812b2b
+
+@ 0 2 0 0c1e9801441f22cd1ca71c1778c46c21
++   baseline  変更履歴のファイルはない。release_notes.py（propensive/.github）がマージされたプルリクエストの本文から Changes の節を組み立て、doc/releases に 0.76.0–0.80.0 のノートがある。それらがないリリースを拒否するものはない（2026-12-06）
++   criterion  変更履歴が存在する。共有のリリース（etc/release で設定される）が、リリースするバージョンに項目がなければ失敗する
+
+@ 0 2 0 00825d5458e808f30f81797b20c6de63
++   baseline  etc/migration.md と 0.65.0.md–0.81.0.md が存在する。etc/release の移行の指令がリリースを関門で止める。プルリクエストの検査はない（2026-12-06。2026-10-21 には 0.73.0 までのノート）
++   criterion  etc/migration.md が存在する。リリース（etc/release の移行の指令）が、etc/migration/<version>.md がなければタグ付けを拒否する。lib/**/src を変更しながら未リリースの etc/migration/<version>.md に触れないプルリクエストを、CI の検査が失敗させる
+
+@ 0 2 0 1632942c23e21f2a023c0de2f061baa0
++   baseline  lira 0.5.0 は .lira ファイルを読み、組み立て、署名し、検証し、単体の往復テストがある。リリース全体の往復はない（2026-12-06）
++   criterion  LIRA の参照実装が、スクリプト化されたテストで Soundness のリリースをバイト単位で同一に往復させる

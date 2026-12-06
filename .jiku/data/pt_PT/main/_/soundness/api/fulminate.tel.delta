@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 0d7e21a358fad50e0c1a75a344b4a05a
++     uma `Clarification`. O parâmetro de posição das formas numeradas é `Matchable`: ele aceita
++     uma `Position` de Gigantism ou uma `quotes.reflect.Position`, e um valor que não é nenhuma
++     das duas (ou `null`) informa sem posição. Cada código lançado por uma macro tem uma página
++     em `doc/errors`, como o de um erro em tempo de execução.

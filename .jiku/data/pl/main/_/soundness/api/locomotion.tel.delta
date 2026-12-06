@@ -146,6 +146,16 @@ jiku 2 language
 +       Protobuf`, który zostanie rozwiązany, więc drukuje bezpośrednio tam, gdzie w zasięgu jest
 +       `Printable`, a w przeciwnym razie koduje przez drzewo.
 
+@ 0 8 0 00eef9cddf819063145ef15b75f4bd20
++       `Inlinable` to odpowiednik `Protobuf.Parsable` i `Protobuf.Printable` w czasie
++       działania makr: klasa typów, której metody generują kod w czasie rozwijania makra.
++       `#parse` otrzymuje `Term` czytnika, z oknem ustawionym na ładunek wartości, i zwraca
++       `Term` zdekodowanej wartości; `#measure` i `#write` podobnie zwracają dwa przebiegi
++       drukowania. Generator wkleja każdy wynik wprost w parser lub drukarkę, którą buduje,
++       więc zagnieżdżone komunikaty, zbieranie pól powtarzanych, rozdział `oneof` i własne
++       kodeki liści rozwijają się do jednej płaskiej metody, bez rozdziału w czasie wykonania, bez
++       map pól i bez przeskoków przez adaptery między złożonymi parserami.
+
 @ 0 13 0 191fc3f053c23d21163e6fb34643464c
 +         Klasa typów typowana przez `Self` nie może wystąpić w klauzuli `derives`, więc
 +         `case class Play(…) derives Inlinable.ForProtobuf` syntetyzuje tę sparametryzowaną
@@ -160,6 +170,51 @@ jiku 2 language
 +     entry #measure   deleguje do instancji strukturalnej
 +     entry #write   deleguje do instancji strukturalnej
 +   entry .Generates   dowód, że kodek typu można wygenerować strukturalnie: komunikat lub oneof
+
+@ 0 41 0 1c33c985dc5cb4831b9e93d2149e3970
++         `Inlinable.Stager` to trait z jedną metodą `#summon`, który `locomotion.staged`
++         implementuje jako `InlinableStager.Implementation`; obiekt towarzyszący ładuje tę
++         implementację po nazwie klasy z classloadera samego makra przy pierwszym zapytaniu, a
++         `.summon` zwraca `None`, gdy jej brak, dzięki czemu rdzeń nie zależy od plików jar
++         kompilatora. Wyszukiwana jest po nazwie, a nie przez `ServiceLoader`, aby rdzeń
++         kompilował się dla Scala Native.
++     entry .summon   etapowany `Inlinable` dla typu pola lub `None`, gdy brak `locomotion.staged`
++     entry #summon   oblicza given `Inlinable` dla typu wewnątrz kompilatora etapowania
++   entry .int   `Int` czyta się jako varint i drukuje jako varint; `0`, gdy brak
++       Generatory liści czytają okno czytnika dokładnie tak, jak akcesory drzewa
++       interpretują zapisany ładunek pola, na potrzeby ręcznie napisanych instancji
++       składających się nad jedną wartością.
++   entry .long   `Long` czyta się i drukuje jako varint; `0L`, gdy brak
++   entry .boolean   `Boolean` czyta się i drukuje jako varint; `false`, gdy brak
++   entry .double   `Double` czyta się i drukuje jako 64-bitową wartość stałej długości; `0.0`, gdy brak
++   entry .float   `Float` czyta się i drukuje jako 32-bitową wartość stałej długości; `0.0f`, gdy brak
++   entry .text   `Text` czyta okno jako UTF-8 i drukuje przez obszar tymczasowy tabeli rozmiarów
++       Przebieg mierzący koduje napis raz do obszaru tymczasowego `ProtobufSizes`
++       (`stashText`), zapisując jego przesunięcie i długość, a przebieg zapisujący kopiuje go
++       stamtąd (`ProtobufPrinter#stashedText`), więc napis jest kodowany dokładnie raz.
++   entry .data   `Data` czyta okno jako bajty i drukuje je bez zmian
++   entry .iterable   przenosi instancję elementu dla pola powtarzanego; nigdy nie parsuje samodzielnie
++       Wystąpienia kolekcji mogą być rozproszone po całym komunikacie i spakowane, więc
++       kolekcji nie da się sparsować z okna jednego pola: zbieranie odbywa się w generatorze
++       komunikatu. Ta instancja jedynie przekazuje mu `Inlinable` elementu, a jej `parse` jest
++       błędem kompilacji, jeśli zostanie osiągnięte bezpośrednio.
++   entry #parse   generuje kod, który czyta `Self` z okna czytnika
++   entry #prints   czy instancja generuje drukarkę; domyślnie `false`
++       Instancja, która nie drukuje – domyślnie, aby instancja tylko do parsowania pozostała
++       uczciwa – w wygenerowanej drukarce kieruje swoje pole na spoinę `Encodable in Protobuf`.
++   entry #measure   generuje przebieg mierzący: zapisuje rozmiary zagnieżdżone, zwraca długość po zakodowaniu
++       Domyślnie jest to błąd kompilacji, _the Inlinable for `T` generates no printer_;
++       instancja nadpisująca `prints` musi nadpisać tę metodę i `#write`. Tabela podróżuje jako
++       `Term of AnyRef`, przywracany do typu przez `ProtobufSizes.of`.
++   entry #write   generuje przebieg zapisujący przez drukarkę, odczytując z powrotem rozmiary
++       Drukarka i tabela podróżują jako `Term of AnyRef`, przywracane do typów przez
++       `ProtobufPrinter.of` i `ProtobufSizes.of`, ponieważ wygenerowany kod ma wymazane
++       przechwycenia.
++   entry #absent   generuje to, co daje pole tego typu, gdy brakuje jego numeru
++       proto3 nie ma pól wymaganych: instancje liści dają swoje zero, instancja komunikatu –
++       rekord ze wszystkimi polami nieobecnymi, a domyślna przerywa z
++       `Protobuf.Error.Reason.MissingField(0)` przez daną taktykę, więc własna instancja,
++       która jej nie nadpisuje, jest głośna, a nie po cichu błędna.
 
 @ 0 82 0 04de56da5f55384c19980abf3cb4e1df
 +   entry .apply   parser nad całym `Data`, nad `Chain[Data]` lub nad skonsumowanym `Stream[Data] over Credit`

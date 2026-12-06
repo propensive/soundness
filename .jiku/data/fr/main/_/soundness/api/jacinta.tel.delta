@@ -97,6 +97,21 @@ jiku 2 language
 +       fournie partout où un `Json` est attendu, comme dans `Json.make(a = 1)`, sans écrire
 +       `.in[Json]`. Une affectation de lentille, `json.lens(_.name = t"x")`, n'en a pas besoin.
 
+@ 0 11 0 14e7225b2c810b75107159a71bf46ec1
++   detail
++       `Inlinable` est l'équivalent, au moment de l'expansion des macros, de `Json.Parsable` et
++       de `Json.Printable` : là où une instance de `Json.Parsable` *s'exécute* sur un
++       `Json.Reader`, une instance d'`Inlinable` *génère* le code qui le ferait, sous forme de
++       `Term`. `Inlinable.parsable[T]` compose les instances pour `T` et pour chaque type de
++       champ en dessous en un seul analyseur monomorphe — des variables locales typées pour les
++       champs, des clés réparties en comparant des mots compactés à des littéraux, des
++       enregistrements imbriqués et des boucles de collection insérés sur place — sans
++       répartition à l'exécution, sans tableaux d'instances et sans adaptateur entre les
++       analyseurs composés, et `Inlinable.printable[T]` fait de même pour l'écriture. Le
++       résultat est inséré par splice dans le module qui l'a demandé, de sorte que chaque champ
++       est lu directement depuis le flux de jetons et qu'aucun arbre `Json` n'est jamais
++       construit.
+
 @ 0 7 0 1aa700faa02cf95503521ecb7a5b6670
 +     detail
 +         Une classe de types typée par `Self` n'a pas de paramètres de type, et `Inlinable` ne
@@ -105,6 +120,20 @@ jiku 2 language
 +         déléguant chaque méthode à `Inlinable.derived[Play]` — dans le compagnon de `Play`, où la
 +         convocation au moment de l'expansion le trouve. L'échelle de résolution déballe le
 +         délégué, de sorte qu'une instance structurelle garde son identité de générateur.
+
+@ 0 4 0 0b9bc4403fa002e6077b21a026ef9734
++       Prend le `Term` du lecteur ainsi que les `Quotes` et le `Lucid[Self]` de l'expansion, et
++       renvoie le `Term` de la valeur décodée, que la macro de dérivation insère sur place par
++       splice. Un `def` local ou une lambda dans le code généré capture l'analyseur exclusif en
++       lecture seule ; les corps générés lient donc l'analyseur une fois et lisent directement
++       par lui.
+
+@ 0 5 0 19586186f650a56c1408cae39e3d9415
++       Prend la valeur et l'écrivain — qui voyage sous forme de porteur `AnyRef` neutre,
++       puisque le code généré est à captures effacées, et qui est réaffirmé à chaque usage — et
++       renvoie un `Term of Unit`. Le défaut interrompt l'expansion avec _the Inlinable for `T`
++       generates no printer_ ; une instance qui redéfinit `#prints` à `true` redéfinit aussi
++       celle-ci.
 
 @ 0 6 0 17603822ea0ae6480d18b13a37a2b61e
 +   detail

@@ -51,6 +51,10 @@ jiku 2 language
 +       ulang sebagai referensi simbol tipenya, dan jika tidak berhasil menjadi
 +       `Primitive("<unknown>")`, sehingga konversi tidak pernah gagal.
 
+% 6 1 0 178a0d6a0c0749fd119da6abce39bf5b
+
+% 0 1 0 01eafb63a6cce20e07d03e4c9995b85e
+
 @ 0 53 0 14fb1cb9c0c60a6f12f97711788837e4
 +       Sebuah skolem, `?1` milik kompiler untuk argumen tak stabil dari metode dependen, ditulis
 +       sebagai tipe yang diwakilinya, dan anggota tipe yang dipilih darinya ditulis sebagai alias
@@ -126,3 +130,21 @@ jiku 2 language
 +       Scala (`|` 1, `^` 2, `&` 3, `=` dan `!` 4, `<` dan `>` 5, `:` 6, `+` dan `-` 7,
 +       `*`, `/`, dan `%` 8, huruf 0); tipe fungsi 4; dan node penghalusan, prefiks, sufiks, atau
 +       bernama 0, sehingga node itu diberi tanda kurung di mana pun ia dilingkupi.
+
+@ 0 5 0 0f8fc3488528dd100279ade7530e7f51
++       `internal.name` adalah yang dipanggil makro milik sebuah pustaka untuk menampilkan tipe
++       bagi penggunanya: dengan cara inilah frontier menulis tipe dalam diagnostik given yang
++       hilang, `Showable` milik spectacular menamai tipe yang tidak dapat ditampilkannya, dan
++       hyperbole melabeli sebuah pohon. Ia melakukan semua yang dilakukan `Syntax.name`, tetapi
++       menerima tipe sebagai `Type`, `TypeRepr`, atau parameter tipe `Lucid` di dalam makro yang
++       sudah ada, alih-alih sebagai argumen tipe di lokasi pemanggilan.
+
+% 6 1 0 1d8ae3cb59b8ae0e11f7f40cd248dea9
+
+% 0 1 0 1075121fd11642ac13818b6763aeafd4
+
+@ 0 4 0 0cf077bfd6fb92eb0bc7b2bd7c0333e3
++   entry .name   tipe yang ditampilkan sebagai teks sumber terhadap impor pada ekspansi makro saat ini
++       Menerima sebuah `Type`, sebuah `quotes.reflect.TypeRepr`, atau argumen tipe dengan `Quotes`
++       dalam cakupan, dan mengembalikan teks yang akan dihasilkan `Syntax.name` di situs ekspansi.
++   entry .designator   makro di balik `Syntax.name`: tipe yang ditampilkan sebagai literal `Text`

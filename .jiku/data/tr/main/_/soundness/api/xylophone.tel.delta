@@ -464,3 +464,56 @@ jiku 2 language
 
 @ 0 1 0 1bf7526fd025363f19350d5ea5e22009
 + entry .Xml2   `Xml`'in companion nesnesinin ağacı somutlaştıran okuma yolunu ve `in[Text over Xml]`'i barındıran katmanı
+
+@ 0 7 0 13f682008637905c1c08275fd97b0def
++       `Inlinable`, `Xml.Parsable`'ın makro zamanındaki karşılığıdır: `#parse`'ı makro zamanında
++       çalışan bir üreteç olan bir tür sınıfı; açılmış bir öğenin hemen içinde konumlanmış bir `Xml.Reader` için
++       bir `Term` alır ve çözülmüş değer için bir `Term` döndürür; üreten makro da bunu
++       kurduğu ayrıştırıcıya doğrudan ekler. İç içe kayıtlar,
++       koleksiyon toplama ve özel yaprak ayrıştırıcılar, çalışma zamanı dağıtımı, örnek dizileri ve birleştirilmiş
++       ayrıştırıcılar arasında bağdaştırıcı atlamaları olmadan tek bir monomorfik ayrıştırıcıda satır içine alınır.
++       JSON için jacinta'nın `Inlinable`'ını birebir izler.
+
+@ 0 14 0 1b781860cb61980a1c147718ff63881e
++         Bir `Inlinable` given örneği sıradan bir çalışma zamanı değeridir, bu yüzden üreteç onun
++         `parse` metodunu ancak given örneğini makro içinde değerlendirerek çağırabilir; bu da bir aşamalama derleyicisi
++         ve onunla birlikte `xylophone.core`'un bağımlı olmadığı derleyici jar'larını gerektirir.
++         `xylophone.staged` modülü, companion nesnesinin makro sınıf yolundayken adıyla
++         yüklediği gerçeklemeyi barındırır; o olmadan `summon`, `None` olur ve böyle bir
++         alan çalışma zamanı dikiş yerini kullanır.
++     entry .summon   aşamalama derleyicisi mevcutsa ve bir tane bulursa, bir alan türü için canlı örnek
++     entry .discriminantAttribute   varsa, mühürlü bir toplamın `Discriminable in Xml` örneğinin dağıtım yaptığı öznitelik
++     entry #summon   bir alan türü için canlı örnek ya da `None`
++     entry #discriminantAttribute   toplamın ayırıcı özniteliği ya da `None`
++   entry .derived   bir case class için yapısal örnek
++       `parse` çağrıldığında `Self`'i yansıtır, bu yüzden makro gerekmez: `Lucid[Self]`
++       çağrıyla birlikte gelir.
++   entry .ForXml   `derives` yan tümcesinin taşıyıcısı: `case class Play(…) derives Inlinable.ForXml`
+
+@ 0 26 0 087cfe6c8f8db09c03dffaea999475dd
++         `Self` türlü bir tür sınıfının tür parametresi yoktur, bu yüzden bir `derives`
++         yan tümcesinde yer alamaz; `ForXml[value]`, bir `value is
++         Inlinable` *olan*, parametreli bir alt trait'tir; türün companion nesnesine sentezlenir, aşamalı celbetme onu orada bulur.
++         Çözümleme merdiveni temsilciyi açar, böylece yapısal örnekler
++         üreteç kimliklerini korur.
++     entry .derived   `Inlinable.derived[value]` üzerindeki taşıyıcı
++     entry #parse   sarılmış örneğe devreder
++     entry #absent   sarılmış örneğe devreder
++   entry .int   `Int` için üreteç: `Xml.intParsable` ile aynı okuma, yoksa `0`
++   entry .long   `Long` için üreteç
++   entry .double   `Double` için üreteç
++   entry .float   `Float` için üreteç
++   entry .boolean   `Boolean` için üreteç
++   entry .text   `Text` için üreteç: öğenin metni ya da `Xml.Error.Reason.Untextual`
++   entry .string   `String` için üreteç
++   entry .iterable   satır içine alınabilir bir öğe türünün herhangi bir `Iterable`'ı için üreteç
++       Alan konumunda kayıt üreteci onu hiç çağırmaz: aynı adlı her alt öğeyi
++       öğenin kendi üreteciyle toplar. Tek başına, çalışma zamanındaki `Xml.Parsable.iterable` gibi,
++       tek bir öğeyi tek öğeli bir koleksiyon olarak okur.
++   entry #parse   üreteç: okuyucu için bir `Term`'den değer için bir `Term`'e
++       Okuyucu, geçerli öğe az önce açılmış olarak konumlanmıştır. `Quotes` ve
++       `Lucid[Self]` çağrıyla birlikte gelir.
++   entry #absent   hiçbir alt öğe adını taşımadığında bu türden bir alanın verdiği değer
++       Çalışma zamanı örneklerini yansıtır: geçersiz kılınmadıkça `Xml.Error.Reason.Missing` ile iptal;
++       ilkel örnekler bildirir ve bir işaretçiyle devam eder, bir koleksiyon
++       boştur, bir kayıt ise bir kez bildirir ve bir `Default` alır ya da alanlarını yok olarak kurar.

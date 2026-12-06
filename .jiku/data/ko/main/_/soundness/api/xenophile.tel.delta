@@ -37,6 +37,16 @@ jiku 2 language
 +       일로, JVM의 `ForeignLibrary`, Scala Native 호출, 또는 `Encodable in Wasm`/`Decodable in
 +       Js` 코덱을 통해 이루어집니다.
 
+@ 0 8 0 0b6259225397599509d90c94c6f0c9f9
++       `call`의 마지막 단계입니다. 그 앞의 단계들, 즉 탐색을 외부 타입, 멤버, 피연산자
++       트리로 분해하고 호출을 생태계의 정의와 대조해 검사하는 일은 공유됩니다.
++       `Materializer`는 탐색을 `Term of Foreign`으로, 요청된 결과 타입과 함께 받아 호출을
++       생성합니다. 백엔드마다 하나씩 있습니다: `PanamaInvoke`(JVM Panama 다운콜),
++       `NativeInvoke`(Scala Native `dlsym`/`CFuncPtr` 호출), `WasmInvoke`(Component Model
++       임포트), `JsInvoke`(Scala.js 동적 호출), `KotlinInvoke`(직접 JVM 호출). `Ecosystem`은
++       자신을 지원하는 것들을 `Emission`에 지정하며, `call`은 빌드가 클래스패스에 둔 쪽을
++       로드합니다.
+
 @ 0 5 0 0baf205adf4a9639112fc0a95ec757c1
 +       프로그램이 인자로 표현할 수 있는 C 타입은 스칼라 `int`, `long`, `short`, `char`(`Byte`),
 +       `double`, `float`, `bool`, C 문자열, 그리고 포인터입니다. 값으로 전달되는 구조체는

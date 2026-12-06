@@ -1,15 +1,4 @@
 jiku 2 language
 
-! Predictability is a safety property. A developer — or an agent — who has learned one corner of
-! Soundness should be able to guess the next corner correctly: similar operations share one API,
-! variation is expressed in parameters rather than in names, and names are honest. If two
-! declarations share a name, they are the same thing; if they differ in name, they differ in
-! meaning. An exported surface that violates these rules taxes every user on every lookup, and it
-! taxes agents hardest, because agents generalize aggressively from patterns.
-@ 0 6 0 064577f1e89922511897800573c135ad
-+ Predictability is a safety property. A developer — or an agent — who has learned one corner of
-+ Soundness should be able to guess the next corner correctly: similar operations share one API,
-+ variation is expressed in parameters rather than in names, and names are honest. If two
-+ declarations share a name, they are the same thing; if they differ in name, they differ in
-+ meaning. An exported surface that violates these rules taxes every user on every lookup, and it
-+ taxes agents hardest, because agents generalise aggressively from patterns.
+@ 0 1 0 150bb7ca4a235dd71f9fe861af81bafe
++ costs every user something on every lookup. It costs AI agents most, because they generalise

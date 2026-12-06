@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 7 0 0a3bd1787bce176e16665aa3c30d97d8
++     _Prescience_ tek bir tekniği gösterir: birincil metodu bir kod üreteci olan bir tür sınıfı, `Inlinable`
++     — girdisi için bir `Term` alır ve çözülmüş değer için bir `Term` döndürür —, böylece
++     türeten bir makro, elle yazılmış bir örneğin kodunu, çalışma zamanında örneğe yapılan bir çağrı
++     yerine doğrudan ürettiği koda ekleyebilir. Format kütüphanelerinin aşamalı okuyucu ve yazıcılarındaki
++     `Inlinable` tür sınıflarının (`jacinta`,
++     `breviloquence`, `locomotion`, `stratiform`'un BinTEL'i) ardındaki mekanizmadır; burada oyuncak bir
++     aktarım biçimi üzerinde yalıtılmış olarak kanıtlanır.
+
+@ 0 3 0 124b8e9e0379dd261448ddd677b46f7a
++     Zorluk şudur: bir makro, celbettiği bir örnek için yalnızca bir `Term` tutar, oysa `read` metodunu
++     çağırmak için canlı örneğe ihtiyaç duyar. Türeten makro, `Prescience.read`, bunu her alan için
++     en fazla üç katmanda elde eder:
+
+% 0 1 0 1244a58e42f3ff8c196df02d7962002b
+
+@ 0 8 0 1edcd62601e272491b81dcdc3a66451c
++   entry #read   bu türden bir değeri bir `String` ifadesinden okuyan, makro genişletmesinde üretilen kod
++       Türeten makro tarafından, bir `Quotes` kapsamdayken, alanın metni için bir `Term of String` ile
++       çağrılır; verdiği `Macro[Self]`, üretilen okuyucuya herhangi bir çağrının yerine eklenir. Bir
++       alıntı, bir `Term` beklenen yerde bir terimdir, bu yüzden gövde bir alıntı olarak yazılır.
++   entry #readRuntime   örnek genişletme sırasında değerlendirilemediğinde bu türden bir değeri çalışma zamanında metinden okur
++       `#read`'in ürettiği kodla aynı sonucu vermelidir, çünkü ikisinden hangisinin kullanılacağı
++       örneğin nerede tanımlandığına ve programın nasıl derlendiğine bağlıdır.

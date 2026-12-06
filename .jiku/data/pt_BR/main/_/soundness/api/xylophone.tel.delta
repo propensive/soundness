@@ -455,3 +455,58 @@ jiku 2 language
 
 @ 0 1 0 1bf7526fd025363f19350d5ea5e22009
 + entry .Xml2   a camada do objeto companheiro de `Xml` que contém o caminho de leitura que materializa a árvore e `in[Text over Xml]`
+
+@ 0 7 0 13f682008637905c1c08275fd97b0def
++       `Inlinable` é a contraparte em tempo de macro de `Xml.Parsable`: uma classe de tipos cujo
++       `#parse` é um gerador em tempo de macro, que recebe um `Term` para um `Xml.Reader`
++       posicionado logo dentro de um elemento aberto e devolve um `Term` para o valor
++       decodificado, que a macro geradora insere diretamente no parser que constrói. Registros
++       aninhados, coleta de coleções e parsers de folha personalizados são todos expandidos
++       inline em um único parser monomórfico, sem despacho em tempo de execução, sem arrays de
++       instâncias e sem saltos de adaptadores entre parsers compostos. Segue exatamente o
++       `Inlinable` do jacinta para JSON.
+
+@ 0 14 0 1b781860cb61980a1c147718ff63881e
++         Um given `Inlinable` é um valor comum de tempo de execução, então o gerador só pode
++         chamar seu `parse` avaliando o given dentro da macro, o que exige um compilador de
++         execução em estágios e, com ele, os jars do compilador dos quais `xylophone.core` não
++         depende. O módulo `xylophone.staged` contém a implementação, que o objeto companheiro
++         carrega pelo nome quando ele está no classpath das macros; sem ele, `summon` é `None` e
++         tal campo toma a costura de tempo de execução.
++     entry .summon   a instância viva para um tipo de campo, se o compilador de execução em estágios estiver disponível e encontrar uma
++     entry .discriminantAttribute   o atributo pelo qual o `Discriminable in Xml` de uma soma selada despacha, se houver
++     entry #summon   a instância viva para um tipo de campo, ou `None`
++     entry #discriminantAttribute   o atributo discriminante da soma, ou `None`
++   entry .derived   a instância estrutural para uma case class
++       Reflete `Self` quando `parse` é invocado, então nenhuma macro é necessária: `Lucid[Self]`
++       chega com a chamada.
++   entry .ForXml   o portador para a cláusula `derives`: `case class Play(…) derives Inlinable.ForXml`
+
+@ 0 26 0 087cfe6c8f8db09c03dffaea999475dd
++         Uma classe de tipos tipada por `Self` não tem parâmetros de tipo, então não pode
++         aparecer em uma cláusula `derives`; `ForXml[value]` é uma subtrait parametrizada que *é*
++         um `value is Inlinable`, sintetizada no objeto companheiro do tipo, onde a convocação em
++         estágios a encontra. A escada de resolução desembrulha o delegado, de modo que as
++         instâncias estruturais mantêm as identidades de seus geradores.
++     entry .derived   o portador sobre `Inlinable.derived[value]`
++     entry #parse   delega à instância embrulhada
++     entry #absent   delega à instância embrulhada
++   entry .int   o gerador para `Int`: a mesma leitura de `Xml.intParsable`, com `0` quando ausente
++   entry .long   o gerador para `Long`
++   entry .double   o gerador para `Double`
++   entry .float   o gerador para `Float`
++   entry .boolean   o gerador para `Boolean`
++   entry .text   o gerador para `Text`: o texto do elemento, ou `Xml.Error.Reason.Untextual`
++   entry .string   o gerador para `String`
++   entry .iterable   o gerador para qualquer `Iterable` de um tipo de elemento inlinable
++       Em posição de campo, o gerador de registros nunca o chama: ele reúne cada filho de mesmo
++       nome por meio do próprio gerador do elemento. Sozinho, ele lê um único elemento como uma
++       coleção de um elemento, como faz o `Xml.Parsable.iterable` de tempo de execução.
++   entry #parse   o gerador: de um `Term` para o leitor para um `Term` para o valor
++       O leitor está posicionado com o elemento corrente recém-aberto. Os `Quotes` e o
++       `Lucid[Self]` chegam com a chamada.
++   entry #absent   o que um campo deste tipo produz quando nenhum filho leva seu nome
++       Espelha as instâncias de tempo de execução: um aborto com `Xml.Error.Reason.Missing`, a
++       menos que sobreposto; as instâncias primitivas lançam e continuam com uma sentinela, uma
++       coleção fica vazia, e um registro lança uma vez e toma um `Default` ou constrói seus
++       campos como ausentes.

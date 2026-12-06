@@ -43,6 +43,10 @@ jiku 2 language
 +       referencja do symbolu jego typu, a w przeciwnym razie staje się
 +       `Primitive("<unknown>")`, więc przekształcenie nigdy nie zawodzi.
 
+% 6 1 0 178a0d6a0c0749fd119da6abce39bf5b
+
+% 0 1 0 01eafb63a6cce20e07d03e4c9995b85e
+
 @ 0 53 0 14fb1cb9c0c60a6f12f97711788837e4
 +       Skolem, czyli kompilatorowy `?1` dla niestabilnego argumentu metody zależnej, jest
 +       zapisywany jako typ, który reprezentuje, a składowa typu wybrana z niego – jako alias
@@ -122,3 +126,21 @@ jiku 2 language
 +       `:` 6, `+` i `-` 7, `*`, `/` i `%` 8, litera 0); typ funkcji – 4; a rafinacja, prefiks,
 +       sufiks lub węzeł nazwany – 0, więc jest ujmowany w nawiasy wszędzie tam, gdzie jest
 +       otoczony.
+
+@ 0 5 0 0f8fc3488528dd100279ade7530e7f51
++       `internal.name` jest tym, co wywołuje własne makro biblioteki, by przedstawić typ swoim
++       użytkownikom: w ten sposób frontier zapisuje typy w komunikacie diagnostycznym o
++       brakującym givenie, `Showable` z spectacular nazywa typ, którego nie potrafi pokazać, a
++       hyperbole etykietuje drzewo. Robi wszystko to, co `Syntax.name`, ale przyjmuje typ jako
++       `Type`, `TypeRepr` lub parametr typu `Lucid` wewnątrz istniejącego makra, a nie jako
++       argument typu w miejscu wywołania.
+
+% 6 1 0 1d8ae3cb59b8ae0e11f7f40cd248dea9
+
+% 0 1 0 1075121fd11642ac13818b6763aeafd4
+
+@ 0 4 0 0cf077bfd6fb92eb0bc7b2bd7c0333e3
++   entry .name   typ przedstawiony jako tekst źródłowy względem importów w bieżącym rozwinięciu makra
++       Przyjmuje `Type`, `quotes.reflect.TypeRepr` albo argument typu z `Quotes` w zasięgu i
++       zwraca tekst, który `Syntax.name` wytworzyłoby w miejscu rozwinięcia.
++   entry .designator   makro stojące za `Syntax.name`: przedstawiony typ jako literał `Text`

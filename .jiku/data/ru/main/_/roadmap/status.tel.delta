@@ -1,18 +1,158 @@
 jiku 2 language
 
-! # Machine-readable index of roadmap items. One `item` record per item across the
-! # nine track files in doc/roadmap/. This file is the single source of status:
-! # the prose files never claim completion; they link here.
-@ 0 6 0 011cb9d96dde30840906980f62b02235
-+ # Машиночитаемый указатель пунктов дорожной карты. Одна запись `item` на каждый пункт во
-+ # всех девяти файлах направлений в doc/roadmap/. Этот файл — единственный источник статуса:
-+ # прозаические файлы никогда не заявляют о завершении; они ссылаются сюда.
+% 0 6 0 011cb9d96dde30840906980f62b02235
 
-!   baseline  1669 while loops, 993 readUnchecked, 514 charAt in lib core (2026-10-21, after #2274 made the frozen Array the only immutable array; 1606, 476, 507 on 2026-09-25)
-!   criterion  no collection exposes a partial indexed apply (issue #1666); every remaining while is a shape doc/standards/loops.md sanctions, with a comment naming its invariant
+% 0 3 0 0b95b05f612ee16c07a94a591942aea3
+
+% 0 4 0 0fa7c09da3f859ad1a3a9347480efca8
+
+@ 0 1 0 059f41865fc4196e08c1a9a591a1f9db
++   baseline  32 файла используют сортированные/упорядоченные коллекции stdlib (2026-12-06; 31 на 2026-10-21; 32 на 2026-09-25; 16 на 2026-08-01)
+
+@ 0 1 0 083d852c601be438040e62ddbbb014ba
++   baseline  232 файла импортируют scala.collection, 116 из них — scala.collection.mutable (2026-12-06; 239 и 115 на 2026-10-21; 228 и 106 на 2026-09-25; 219 и 170 на 2026-08-01)
+
 @ 0 2 0 076eba0b9b578ae808bc3fc5eb886f32
-+   baseline  1669 циклов while, 993 readUnchecked, 514 charAt в core-исходниках lib (2026-10-21, после того как #2274 сделал замороженный Array единственным неизменяемым массивом; 1606, 476, 507 на 2026-09-25)
++   baseline  1727 циклов while, 993 readUnchecked, 524 charAt в core-исходниках lib (2026-12-06; 1669, 993, 514 на 2026-10-21, после того как #2274 сделал замороженный Array единственным неизменяемым массивом; 1606, 476, 507 на 2026-09-25)
 +   criterion  ни одна коллекция не предоставляет частичного индексного apply (issue #1666); каждый оставшийся while имеет форму, которую допускает doc/standards/loops.md, и снабжён комментарием, называющим его инвариант
+
+@ 0 1 0 02002b56f377481b0474718007ea7ef9
++   baseline  337 вхождений untrackedCaptures (2026-12-06; 385 на 2026-10-21; 484 на 2026-10-08; 507 на 2026-10-07; 468 на 2026-09-25; 288 на 2026-08-01)
+
+@ 0 1 0 1ba794b2c891c93409ed024881183e08
++   baseline  всего 864 вхождения caps.unsafe: 195 unsafeAssumeSeparate, 296 unsafeAssumePure, 36 unsafeErasedValue, 337 untrackedCaptures; 0 непомеченных (2026-12-06; 928 на 2026-10-21; 1485 на 2026-10-07; 1436 на 2026-09-25; 929 на 2026-08-01)
+
+@ 0 2 0 1b54203e361e91fa1df5081243a925c8
++   baseline  62 вхождения тега [by-name-capture] (2026-12-06; 61 лазейка на 2026-10-21; ~46 печатей чистых thunk-ов на 2026-10-07)
++   criterion  rep/byname-capture компилируется под закреплённым релизом, и не осталось ни одного тега [by-name-capture]
+
+% 0 2 0 0c040f229b992e561d771bfd59e1cad5
 
 @ 0 1 0 06ee319e3e4aeee80d45c8b54255e182
 +   criterion  doc/standards/capabilities.md существует, определяет каждый тег, который распознаёт перепись, и разделы с рецептами в rep/DECISIONS.md ссылаются на него
+
+@ 0 3 0 1c986b1c34a79c5c1119396b164b5343
++   done  #2299 (2026-10-21)
++   baseline  105 из 148 библиотек собираются для JavaScript, 115 для Native; etc/check-compatibility.py регенерирует и проверяет файл в make build (2026-12-06; 104 и 108 из 145 на 2026-10-21; 101 из 144 на 2026-09-25; 94 из 132 на 2026-08-01)
++   criterion  CI регенерирует etc/compatibility.tsv, завершается ошибкой при расхождении, и ни одно исключение не лишено причины
+
+% 0 1 0 0d3ead9ce414957215924aaf3dc99754
+
+% 1 1 0 11edbc2be65d0f9803357730e14b4dd7
+
+% 2 1 0 09f0fd9ec56cbe161a16955c6cd1e57e
+
+% 3 1 0 0b4061fdc0a9a6650c908505322b0103
+
+@ 0 2 0 1a969dc8d65a337c190827770006e607
++   baseline  facsimile работает только на JVM: два вызова AES-CBC через javax.crypto и чтение с отображением в память через JVM-бэкенд galilei (2026-12-06)
++   criterion  строка facsimile в etc/compatibility.tsv содержит yes для JavaScript и Native, и его набор тестов запускается на обоих
+
+% 2 1 0 05939c3af384e7cb157eaf568dcd29d8
+
+% 0 1 0 0d3ead9ce414957315924aaf3dc99755
+
+% 1 1 0 15f6f44e0ffc41680b6471c9cd99ba60
+
+% 2 1 0 05ebea82cf94f33c10a77e73ee98a5a1
+
+% 3 1 0 1086d4e1c173415514c49484472d434a
+
+@ 0 2 0 1a075cee49cb5c9c1d70b5d3dbb624f8
++   baseline  Keystore из enigmatic оборачивает java.security.KeyStore и читает только сертификаты; Apk.Signer из anthology использует java.security.Signature (2026-12-06)
++   criterion  enigmatic читает хранилища ключей PKCS#12, включая закрытые ключи, на каждой платформе; Apk.Signer из anthology подписывает с помощью enigmatic и ничего не импортирует из java.security
+
+% 2 1 0 1a6c04a0ff5b1f9f0cd7d5f7660bd23b
+
+@ 0 2 0 0342e60df08fc49919528ec6a83cb3a4
++   baseline  52 типа ошибок не несут bolt-кода; 261 страница ошибок; скрипта проверки соответствия нет (2026-12-06; 41 и 247 на 2026-10-21; 40 и 241 на 2026-09-25; 39 и 233 на 2026-08-01)
++   criterion  проверка соответствия в CI; git grep -hE 'extends +Error\((m"|[a-z])' -- lib | wc -l == 0
+
+@ 0 2 0 077d1573dbabf04418d78f69827e212a
++   baseline  каждый опубликованный docJar пуст; Fuel компилирует страницы API из скомпилированных библиотек и наложений в doc/soundness/api, и они пока не публикуются с каждым релизом (2026-12-06)
++   criterion  у каждого опубликованного компонента есть документация API, скомпилированная Fuel и публикуемая с каждым релизом
+
+% 0 1 0 00ebad01df39f26a1ca404d7982dfd5e
+
+% 1 1 0 10d5258bc44e16111f8fc23b4e9a9cee
+
+% 2 1 0 160167fbe4b0554d1e0c20c314d25719
+
+% 3 1 0 154d8336fb0d4e4510010b8e15c58e28
+
+@ 0 2 0 00c803696db1e6891d877ecc6790ed74
++   baseline  английский и двенадцать переводов в хранилище Jiku: fr, de, ja, ru, es, pt, it, zh, pl, tr, id, ko (2026-12-06)
++   criterion  make translations проходит на каждом теге релиза
+
+% 2 1 0 1e8d3673ddcdd58519d03dd69d20218e
+
+@ 0 2 0 143c36c7683fc13307dd81e4cd9a427b
++   baseline  flame 0.14.0, fume 0.14.0, flare 0.15.0, fuel 0.16.0 и jiku 0.12.0 закреплены в etc/tools; текущий релиз 0.80.0; каждый релиз Pyrocosm открывает черновые pull request, сдвигающие закрепления его инструментов, и ничто не связывает релиз Soundness с успешной сборкой каждого инструмента (2026-12-06; flame 0.8.0 и релиз 0.72.0 на 2026-10-21)
++   criterion  каждый инструмент, закреплённый в etc/tools, собирается в собственном CI для каждого нового релиза Soundness до объявления релиза
+
+% 0 1 0 0ac261ad4a27db660cb12f548a2a38ac
+
+@ 0 2 0 05955457f30e85f113347033a69572ee
++   baseline  fuel search опрашивает локально скомпилированный API по имени, виду, пакету, типу результата или параметра; ни один опубликованный релиз не доступен для поиска (2026-12-06)
++   criterion  Fuel отвечает на запросы имён, типов и сигнатур для текущего релиза (проект Fluence, когда-то названный для этого, не разрабатывается)
+
+@ 0 2 0 091dbd30bea4769512767b025276a216
++   baseline  fume serve показывает прогон в реальном времени в браузере; fume не пишет записи в git-заметку (2026-12-06)
++   criterion  запись прогона fume, хранимая в git-заметке, совпадает с тем, что транслировала его живая панель
+
+@ 0 1 0 10f68462b56e583c1e8e23ec0d82270b
++   baseline  fume измеряет покрытие (#2488, #2515); ничто не записывает его для каждого коммита (2026-12-06)
+
+% 0 1 0 08f9d0299a6552f51c317aab12ac2b33
+
+% 1 1 0 0e56fa3fc934aa6212d7e71d3f723171
+
+% 2 1 0 1bae84acd049e43e0cd80488b6602f09
+
+% 3 1 0 08ea96905d982a2a102d9a91ee4a7ed1
+
+@ 0 2 0 1aea48c5c811a4481808b3cd5ee7227a
++   baseline  fever 0.11.0 запускает скрипты; его команды compile и lsp не реализованы (2026-12-06)
++   criterion  fever compile собирает многомодульный проект на Scala, а fever lsp передаёт диагностику редактору
+
+% 2 1 0 1ed8858ae1e9854a03ab63c2c2e24cd1
+
+% 0 1 0 08f9d0299a6552f61c317aab12ac2b34
+
+% 1 1 0 12603261f2d3dc321b06e1b62bc09dfa
+
+% 2 1 0 012372ae2a95e05311a4bcb1c719088f
+
+% 3 1 0 0e6785609a83e92f10d739ecf9a2d6cc
+
+@ 0 2 0 0fae0f7b9bb1c2821fc8fae10b49f33c
++   baseline  команда watch в fume 0.17.0 завершается с сообщением, что она ещё не реализована (2026-12-06)
++   criterion  fume watch перезапускает затронутые тесты, когда меняется исходный файл
+
+% 2 1 0 0ab588c997a3335c1c1f47badb05eca2
+
+% 0 1 0 08f9d0299a6552f71c317aab12ac2b35
+
+% 1 1 0 16696a841c730e020335dc4f180f0a84
+
+% 2 1 0 13a45e74e49a4e8a19f9d6b7b9edaf4e
+
+% 3 1 0 13777c585f2b600a0095b990184f0360
+
+@ 0 2 0 142f6a33e85cbd1316334a7764b27cdd
++   baseline  make doccheck вычисляет блоки кода руководств через flame (etc/doccheck.py); fuel подсвечивает блоки кода и компилирует их против тестовой сборки, когда она присутствует (2026-12-06)
++   criterion  fuel compile компилирует и запускает каждый блок кода в doc/, завершается ошибкой на том, который не работает, и etc/doccheck.py удалён
+
+% 2 1 0 1271875f80c3f7361e534f3187812b2b
+
+@ 0 2 0 0c1e9801441f22cd1ca71c1778c46c21
++   baseline  файла журнала изменений нет; release_notes.py (propensive/.github) собирает раздел Changes из тел слитых pull request, а doc/releases содержит заметки для 0.76.0–0.80.0; ничто не отвергает релиз без них (2026-12-06)
++   criterion  журнал изменений существует; общий релиз (настраиваемый в etc/release) завершается ошибкой, если у выпускаемой версии нет записи
+
+@ 0 2 0 00825d5458e808f30f81797b20c6de63
++   baseline  существуют etc/migration.md и 0.65.0.md–0.81.0.md; директива migration в etc/release блокирует релиз; проверки pull request нет (2026-12-06; заметки до 0.73.0 на 2026-10-21)
++   criterion  etc/migration.md существует; релиз (директива migration в etc/release) отказывается ставить тег без etc/migration/<version>.md; проверка CI проваливает любой pull request, который меняет lib/**/src, не затрагивая невыпущенный etc/migration/<version>.md
+
+@ 0 2 0 1632942c23e21f2a023c0de2f061baa0
++   baseline  lira 0.5.0 читает, собирает, подписывает и проверяет файлы .lira, с поблочными круговыми путями; кругового пути для целого релиза нет (2026-12-06)
++   criterion  эталонная реализация LIRA проходит круговой путь для релиза Soundness побайтно идентично в скриптовом тесте

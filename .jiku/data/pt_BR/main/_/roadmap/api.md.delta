@@ -1,202 +1,49 @@
 jiku 2 language
 
-! Predictability is a safety property. A developer — or an agent — who has learned one corner of
-! Soundness should be able to guess the next corner correctly: similar operations share one API,
-! variation is expressed in parameters rather than in names, and names are honest. If two
-! declarations share a name, they are the same thing; if they differ in name, they differ in
-! meaning. An exported surface that violates these rules taxes every user on every lookup, and it
-! taxes agents hardest, because agents generalize aggressively from patterns.
 @ 0 6 0 064577f1e89922511897800573c135ad
-+ A previsibilidade é uma propriedade de segurança. Um desenvolvedor — ou um agente — que aprendeu
-+ um canto do Soundness deveria conseguir adivinhar corretamente o canto seguinte: operações
-+ semelhantes compartilham uma única API, a variação é expressa em parâmetros, e não em nomes, e os
-+ nomes são honestos. Se duas declarações compartilham um nome, são a mesma coisa; se diferem no
-+ nome, diferem no significado. Uma superfície exportada que viola essas regras cobra um imposto de
-+ cada usuário a cada consulta, e cobra mais caro dos agentes, porque os agentes generalizam
-+ agressivamente a partir de padrões.
++ A previsibilidade é uma propriedade de segurança. Quem aprendeu um canto do Soundness deveria
++ conseguir adivinhar corretamente o seguinte. Operações semelhantes compartilham uma única API. A
++ variação é expressa em parâmetros, e não em nomes. Os nomes são honestos: duas declarações com o
++ mesmo nome são a mesma coisa, e duas com nomes diferentes diferem no significado. Uma superfície
++ que viola essas regras custa algo a cada usuário a cada consulta. Custa mais caro aos agentes de
++ IA, porque eles generalizam a partir de padrões mais depressa e mais longe do que as pessoas.
 
-! The C1 candidates — multi-word names whose prefix already names a same-module type — move
-! inside that type: `Play.Scene`, not `PlayScene`. Each move ships with migration instructions once
-! `dist-2` establishes the convention.
-!
-! Done when: the rename table in `etc/api-nesting-proposal.md` (which superseded the C1
-! section) is fully applied, and the inventory's "Remaining names by prefix family" section
-! lists no name outside "Reviewed items which should not be moved".
-!
-! ## api-2: homonyms and synonyms resolve
-!
-! Horizon: near
-! Baseline: 12 homonym pairs and 1 synonym family (`*Parser`) listed; `etc/check-given-uniqueness.py` checks given names only, not same-name-same-thing (measured 2026-09-25)
-!
-! Every C4-homonym pair either unifies into one declaration or one side renames; every C4-synonym
-! family collapses onto a single term for the role. Same name, same thing; different name,
-! different thing.
-!
-! Done when: the C4-homonym and C4-synonym sections of the inventory are empty, and a
-! same-name-same-thing check runs in the ordinary build (extending `make check-givens`).
-!
-! ## api-3: the backing entities demote
-!
-! Horizon: mid
-! Baseline: 3 C2 abbreviations listed (`AddOp`, `CellRef`, `Err`) (measured 2026-09-25)
-!
-! The C3 candidates — typeclass-backing entities and nested derivation objects that exist to be
-! summoned, not named — are demoted, inlined or de-exported, and the C2 abbreviations are spelled
-! out or established.
-!
-! Done when: the C2 section of the inventory is empty. (C3 and C3b were superseded by
-! `etc/api-nesting-proposal.md` and closed with it.)
-!
-! ## api-4: naming conformance is checked
-!
-! Horizon: mid
-!
-! The naming standards in `doc/standards/naming.md` and `doc/standards/given-naming.md` gain a
-! conformance sweep, so that drift back into incoherence is caught mechanically rather than in
-! review. `etc/check-given-uniqueness.py`, run by `make build`, covers the given-naming half;
-! nothing checks `naming.md`, though flare's `S1.1` rule enforces its one `unsafe…` clause.
-!
-! Done when: a checked-in sweep script reports zero deviations from the naming standards, and
-! runs in the ordinary build.
-!
-! ## api-5: the inventory is deleted
-!
-! Horizon: long
-! Needs: api-1, api-2, api-3, api-7
-!
-! When every category is drained, the scaffolding comes down.
-!
-! Done when:
-!
-!     test -f etc/api-reduction-candidates.md || echo absent    # absent
-!
-! ## api-6: surface changes flow through the migration convention
-!
-! Horizon: long
-! Needs: dist-2
-!
-! From here on, coherence is maintained rather than restored: any change to the exported surface
-! ships with agent-executable migration instructions, per the convention `dist-2` defines. There
-! is no fear of improving an API, because migration is cheap.
-!
-! Done when: the `dist-2` CI check has been enforced on every surface-changing pull request for
-! ten consecutive releases.
-!
-! ## api-7: over-generic top-level names nest
-!
-! Horizon: mid
-! Baseline: 6 names exported into the umbrella by two libraries each (`Namespace`, `Commandline`, `Pane`, `Arithmetic`, `Native`, `Bytes`); 2 homonyms hidden by `@unexported` (`Tag`, `Renderable`); about 110 single-word candidates in rule R8's tables (measured 2026-11-12)
-!
-! api-1 nests a name whose prefix repeats its context. This item covers the case with no prefix
-! to strip: a single word whose bare spelling claims a general concept when it names one
-! library's notion. ultimatum's layout tree is not *the* `Frame`. Each candidate is judged
-! case by case against rule R8 in `etc/api-nesting-proposal.md`. Convenience keeps a name
-! top-level only when it is the library's principal type, or a concept that really is general.
-!
-! Progress (2026-11-12): no name is exported by more than one library; of the R8 high-confidence
-! table, nineteen rows are done, three deferred for a ruling (ultimatum's gauges, honeycomb's
-! attribute-value enums, savagery's `Figure` taxonomy), and xylophone's `Tag`/`Renderable` are
-! blocked by `object Xml extends Tag.Container`.
-!
-! Done when: no name is exported into `package soundness` by more than one library, no
-! `@unexported` exists only to dodge a clash, and every row of the R8 tables in
-! `etc/api-nesting-proposal.md` has been either applied or moved to its "Reviewed and kept
-! top-level" list.
-!
+@ 0 3 0 01c8240625e3b2330bdfc33e21a5a7ef
++ O Soundness exporta as suas bibliotecas por meio de um único pacote, de modo que um só import traz
++ a plataforma inteira para o escopo. Isso faz dos nomes exportados um único espaço compartilhado, e
++ da coerência uma propriedade do todo, e não de cada biblioteca.
+
+@ 0 1 0 14fe6ad8dfdc83851545dbe9458a5b7e
++ ## Onde estamos
+
+@ 0 5 0 01f0b2a631539734116011a66042bf24
++ Todo nome exportado foi inventariado e classificado. Nenhum nome é exportado por duas
++ bibliotecas. A maioria dos nomes de várias palavras passou para dentro do tipo que os prefixava,
++ de modo que uma cena de uma peça é `Play.Scene`, e não `PlayScene`. Os nomes das instâncias
++ contextuais têm a sua unicidade verificada pelo build. Cada release traz instruções, escritas para
++ um agente, para cada renomeação que faz.
+
+@ 0 1 0 0a5da0a7416139a91793700a8d8124cf
++ ## O que vem a seguir
+
+@ 0 3 0 0261dc510c5650fe1de218ba30f7c551
++ Os nomes de várias palavras restantes são aninhados (`api-1`). Os nomes com dois significados são
++ unificados ou renomeados, e as famílias de sinônimos se fixam numa só palavra (`api-2`), com uma
++ verificação no build que as mantém assim. As últimas abreviações são escritas por extenso
++ (`api-3`).
+
+@ 0 4 0 0c88409d6c908bd41f0a37d9c63a5c47
++ Um caso mais difícil não tem prefixo a remover (`api-7`). Uma única palavra genérica, exportada no
++ nível superior, reivindica um conceito inteiro quando nomeia apenas a ideia que uma biblioteca faz
++ dele. Cada uma é julgada individualmente. Um nome permanece no nível superior quando é o tipo
++ principal da sua biblioteca, ou quando o conceito é de fato genérico.
+
+@ 0 3 0 0e4121012545dcd51cb917fd7faa11ce
++ As normas de nomenclatura passam então a ser verificadas pelo build, e não apenas pela revisão
++ (`api-4`). Quando todas as categorias estiverem concluídas, o inventário é excluído (`api-5`). A sua
++ ausência marca o ponto em que a coerência é algo a manter, e não mais algo a restaurar.
+
 @ 0 3 0 01bca6674149c0d11fd65d079d978e12
-+ Os candidatos C1 — nomes de várias palavras cujo prefixo já nomeia um tipo do mesmo módulo —
-+ passam para dentro desse tipo: `Play.Scene`, e não `PlayScene`. Cada mudança é entregue com
-+ instruções de migração assim que `dist-2` estabelecer a convenção.
-+
-+ Concluído quando: a tabela de renomeações em `etc/api-nesting-proposal.md` (que substituiu a
-+ seção C1) estiver totalmente aplicada, e a seção “Remaining names by prefix family” do inventário
-+ não listar nenhum nome fora de “Reviewed items which should not be moved”.
-+
-+ ## api-2: os homônimos e sinônimos se resolvem
-+
-+ Horizonte: próximo
-+ Linha de base: 12 pares de homônimos e 1 família de sinônimos (`*Parser`) listados;
-+ `etc/check-given-uniqueness.py` verifica apenas os nomes de givens, e não o princípio de mesmo
-+ nome, mesma coisa (medido em 2026-09-25)
-+
-+ Cada par de homônimos C4 ou se unifica em uma única declaração ou tem um dos lados renomeado;
-+ cada família de sinônimos C4 se reduz a um único termo para o papel. Mesmo nome, mesma coisa;
-+ nome diferente, coisa diferente.
-+
-+ Concluído quando: as seções de homônimos C4 e de sinônimos C4 do inventário estiverem vazias, e
-+ uma verificação de mesmo nome, mesma coisa rodar no build comum (estendendo
-+ `make check-givens`).
-+
-+ ## api-3: as entidades de suporte são rebaixadas
-+
-+ Horizonte: médio
-+ Linha de base: 3 abreviações C2 listadas (`AddOp`, `CellRef`, `Err`) (medido em 2026-09-25)
-+
-+ Os candidatos C3 — entidades de suporte a classes de tipos e objetos de derivação aninhados que
-+ existem para ser convocados, e não nomeados — são rebaixados, expandidos inline ou deixam de ser
-+ exportados, e as abreviações C2 são escritas por extenso ou consagradas.
-+
-+ Concluído quando: a seção C2 do inventário estiver vazia. (C3 e C3b foram substituídas por
-+ `etc/api-nesting-proposal.md` e encerradas com ele.)
-+
-+ ## api-4: a conformidade da nomenclatura é verificada
-+
-+ Horizonte: médio
-+
-+ Os padrões de nomenclatura em `doc/standards/naming.md` e `doc/standards/given-naming.md` ganham
-+ uma varredura de conformidade, de modo que um retorno à incoerência seja apanhado mecanicamente,
-+ e não na revisão. `etc/check-given-uniqueness.py`, executado por `make build`, cobre a metade
-+ relativa aos givens; nada verifica `naming.md`, embora a regra `S1.1` do flare imponha sua única
-+ cláusula sobre `unsafe…`.
-+
-+ Concluído quando: um script de varredura incluído no repositório relatar zero desvios em relação
-+ aos padrões de nomenclatura e rodar no build comum.
-+
-+ ## api-5: o inventário é excluído
-+
-+ Horizonte: longo
-+ Requer: api-1, api-2, api-3, api-7
-+
-+ Quando todas as categorias tiverem sido esgotadas, o scaffold é desmontado.
-+
-+ Concluído quando:
-+
-+     test -f etc/api-reduction-candidates.md || echo absent    # absent
-+
-+ ## api-6: as mudanças de superfície passam pela convenção de migração
-+
-+ Horizonte: longo
-+ Requer: dist-2
-+
-+ Daqui em diante, a coerência é mantida, e não restaurada: qualquer mudança na superfície
-+ exportada é entregue com instruções de migração executáveis por agentes, segundo a convenção que
-+ `dist-2` define. Não há medo de melhorar uma API, porque a migração é barata.
-+
-+ Concluído quando: a verificação de CI de `dist-2` tiver sido aplicada a todo pull request que
-+ muda a superfície por dez releases consecutivas.
-+
-+ ## api-7: os nomes de nível superior genéricos demais ficam aninhados
-+
-+ Horizonte: médio
-+ Linha de base: 6 nomes exportados para o guarda-chuva por duas bibliotecas cada (`Namespace`,
-+ `Commandline`, `Pane`, `Arithmetic`, `Native`, `Bytes`); 2 homônimos escondidos por
-+ `@unexported` (`Tag`, `Renderable`); cerca de 110 candidatos de uma só palavra nas tabelas da
-+ regra R8 (medido em 2026-11-12)
-+
-+ O api-1 aninha um nome cujo prefixo repete seu contexto. Este item cobre o caso em que não há
-+ prefixo a retirar: uma única palavra cuja grafia isolada reivindica um conceito geral quando
-+ nomeia a noção de uma biblioteca. A árvore de layout do ultimatum não é *o* `Frame`. Cada
-+ candidato é julgado caso a caso contra a regra R8 de `etc/api-nesting-proposal.md`. A
-+ conveniência só mantém um nome no nível superior quando ele é o tipo principal da biblioteca, ou
-+ um conceito que é realmente geral.
-+
-+ Progresso (2026-11-12): nenhum nome é exportado por mais de uma biblioteca; da tabela R8 de alta
-+ confiança, dezenove linhas estão concluídas, três adiadas à espera de uma decisão (os gauges do
-+ ultimatum, os enums de valores de atributos do honeycomb, a taxonomia de `Figure` do savagery),
-+ e `Tag`/`Renderable` do xylophone estão bloqueados por `object Xml extends Tag.Container`.
-+
-+ Concluído quando: nenhum nome for exportado para `package soundness` por mais de uma biblioteca,
-+ nenhum `@unexported` existir apenas para evitar um conflito, e cada linha das tabelas R8 em
-+ `etc/api-nesting-proposal.md` tiver sido aplicada ou movida para sua lista “Reviewed and kept
-+ top-level”.
-+
++ Daí em diante, a medida é a disciplina (`api-6`): dez releases consecutivas em que toda mudança na
++ superfície exportada veio acompanhada de instruções de migração. Uma API pode ser melhorada sem
++ medo quando passar para a nova é barato.

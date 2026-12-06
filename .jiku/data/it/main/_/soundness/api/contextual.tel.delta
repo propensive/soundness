@@ -1,5 +1,38 @@
 jiku 2 language
 
+% 0 1 0 091e57812e250a5819e766985680ebe9
+
+@ 0 28 0 00db2b47427711d71fdc41ffd7b52b8c
++   entry .apply   l'implementazione della macro di `interpolation`: costruisce l'`Interpolation` per un letterale
++       Non si chiama direttamente: `interpolation[topic](context)` la inserisce. Legge le parti
++       dello `StringContext`, trova l'inizio e la fine di ciascuna parte nel file sorgente, e
++       codifica entrambi come tipi tupla su una nuova `Interpolation`.
++   entry .decodeParts   le parti letterali codificate da un tipo `Transport`, nell'ordine del sorgente, all'interno di una macro
++       `Interpolation.decodeParts[parts]` ha bisogno di un `Quotes` e di un `Lucid[parts]`, e
++       riporta la tupla a livello di tipo nell'ordine del sorgente. Un elemento della tupla che non
++       è un tipo letterale stringa interrompe l'espansione.
++   entry .decodeOrigins   la posizione `(start, end)` nel sorgente di ciascuna parte letterale codificata da un tipo `Origins`, all'interno di una macro
++       `Interpolation.decodeOrigins[origins]` restituisce le coppie nell'ordine del sorgente; un
++       elemento che non riesce a leggere viene decodificato come `(0, 0)`, il marcatore di
++       un'origine sconosciuta.
++   entry .literalOrigins   la posizione `(start, end)` nel sorgente di ciascun letterale stringa in un albero di `StringContext`
++       Percorre l'albero `StringContext.apply(…)` attraverso gli involucri `Inlined`, `Typed`,
++       `Block` e `Apply`, raccogliendo la posizione di ogni letterale stringa. Se il numero
++       trovato differisce da quello atteso, ogni parte è `(0, 0)`, così che gli errori cadano
++       sull'intera espressione invece che su un carattere sbagliato.
++   entry .sourcePosition   la posizione nel file sorgente di un offset del parser nel testo assemblato di un letterale
++       `Interpolation.sourcePosition(parts, origins, substitutionWidth, offset, length)` prende
++       l'offset che il parser di un interpolatore segnala nell'input «assemblato» — le parti unite
++       con `substitutionWidth` caratteri al posto di ciascun buco — e restituisce la `Position`
++       nel file sorgente del carattere in errore, lunga almeno un carattere, rispetto alla quale
++       `halt` possa segnalare. Si compensano gli escape che nel sorgente sono più lunghi che nel
++       valore (`$$` e `\uHHHH`). Un offset che cade in un buco, o in una parte la cui origine è
++       sconosciuta, dà la posizione dell'intera espressione.
++   entry .buildMapping   associa ogni indice di carattere del valore di una parte letterale al suo indice nel testo sorgente
++       `Interpolation.buildMapping(source, value)` tiene conto di `$$` (due caratteri sorgente per
++       un `$`) e di `\uHHHH` (sei per uno); un indice sotto zero corrisponde a `0` e uno oltre la
++       fine all'ultima posizione.
+
 @ 0 5 0 07e1c79395d83a880f234f89a2f493fa
 +   entry .embeddable   una `Substitution` per qualsiasi tipo `Embeddable`, etichettata `"x"`, nell'ambito implicito
 +       Per un `value` che è `Embeddable`, dà `Substitution[value.Operand, value, "x"]`, che

@@ -1,75 +1,310 @@
 jiku 2 language
 
-! - **Safety.** It is difficult or impossible to write Soundness code that fails surprisingly at
-!   runtime. Every API is total, or [declares the errors it raises](../philosophy/error-handling.md).
-!   Mutability is permitted only where separation checking proves it safe; capture checking
-!   enforces what signatures promise. Partiality anywhere — including in the Java and Scala
-!   standard libraries beneath us — undermines everything, so partial APIs are replaced, not
-!   tolerated.
-! - **Coherence.** APIs are predictable, clear and generalized. Similar things share one API;
-!   variation is a parameter, not a name. If two things share a name, they are the same thing; if
-!   they have different names, they are not.
-! - **Batteries included.** One platform for CLI applications, web applications (server and
-!   front-end), testing, scientific work and development tooling — built on
-!   open standards, not proprietary inventions, and modular enough that unused
-!   batteries cost nothing.
-! - **Parity of targets.** JVM, Android, JavaScript and WASM/WASI are all viable targets, no
-!   harder to build for than the JVM.
-! - **A native-feeling world.** Developing, debugging and running Soundness code never feels like
-!   operating an advanced system inside an environment that wasn't designed for it. Java encodings
-!   of values are never visible.
-! - **Learnable, documented, specified.** Every API is documented; every error message is
-!   informative and has a documented page; every novel idea has a specification. Documentation is
-!   written so that both people and AI agents can act on it reliably.
-! - **Migration-first stability.** APIs change whenever a better or safer design exists. Stability
-!   comes not from freezing APIs but from making migration cheap: every breaking change ships with
-!   instructions precise enough for an agent to execute.
-! - **A trusted toolchain.** Building, testing, debugging, exploring and distributing Soundness
-!   code happens through its own tools — `fury`, `fume`, `flame`, `fluence`, the `exegesis` LSP
-!   server, the `vivisection` debugger and the `synesthesia` MCP server — with releases that are
-!   attested, predictable and verifiable, and libraries distributed as LIRA files that are
-!   guaranteed to compose safely. TEL is the configuration language wherever configuration is
-!   needed. The tools that are not modules of this repository — fury, fume, flame, fluence — are
-!   developed in their own repositories; this roadmap tracks only what Soundness must provide for
-!   them. Soundness is built with the Proscala compiler, which is modifiable whenever safety
-!   demands it, under one constraint: published artifacts stay readable from the mainline Scala
-!   compiler.
+@ 0 5 0 044de29ea1b62dbd1f2abe89dc63cfe9
++ Soundness to platforma i ekosystem do tworzenia poprawnego oprogramowania. Jego biblioteki,
++ kompilator i narzędzia są projektowane razem, tak aby całych rodzajów błędów nie dało się
++ napisać: awarii, której nie dopuszczała żadna sygnatura, wartości, która okazała się nullem,
++ indeksu poza zakresem, zasobu użytego po zamknięciu, stanu mutowanego z dwóch miejsc naraz,
++ zależności, która zmieniła się pod kompilacją.
+
+@ 0 4 0 0cd2f7fc5526621a01c13fafece9c153
++ Celem jest punkt, w którym poważny zespół może przyjąć platformę do prawdziwych aplikacji. Ten
++ punkt nie jest numerem wersji. To zbiór warunków, z których każdy da się sprawdzić, a wymieniono
++ je poniżej jako [bramkę](#the-gate). Ten plan rozwoju opisuje drogę do niego: dziewięć nurtów,
++ każdy z własnym stanem końcowym, oraz pracę, która pozostała w każdym z nich.
+
+@ 0 2 0 10ad7b4075559e8902ca3bf9b91b07ac
++ Każdy nurt służy jednej filozofii, rozwiniętej na stronach
++ [filozofii](../philosophy/composability.md):
+
 @ 0 23 0 0722b9b10867b13e004e88e981097366
-+ - **Bezpieczeństwo.** Trudno lub wręcz nie da się napisać kodu Soundness, który w czasie
-+   wykonania zawodzi w zaskakujący sposób. Każde API jest totalne albo
-+   [deklaruje błędy, które zgłasza](../philosophy/error-handling.md). Mutowalność jest dozwolona
-+   tylko tam, gdzie sprawdzanie separacji dowodzi, że jest bezpieczna; sprawdzanie
-+   przechwytywania egzekwuje to, co obiecują sygnatury. Częściowość gdziekolwiek – także w
-+   bibliotekach standardowych Javy i Scali pod nami – podkopuje wszystko, więc częściowe API się
-+   zastępuje, a nie toleruje.
-+ - **Spójność.** API są przewidywalne, jasne i uogólnione. Podobne rzeczy mają jedno wspólne
-+   API; zmienność jest parametrem, a nie nazwą. Jeśli dwie rzeczy mają tę samą nazwę, są tą
-+   samą rzeczą; jeśli mają różne nazwy, nie są.
-+ - **Wszystko w zestawie.** Jedna platforma dla aplikacji wiersza poleceń, aplikacji webowych
-+   (serwer i front-end), testowania, pracy naukowej i narzędzi programistycznych – zbudowana na
-+   otwartych standardach, a nie na własnościowych wynalazkach, i na tyle
-+   modularna, że nieużywane elementy nic nie kosztują.
-+ - **Parytet platform docelowych.** JVM, Android, JavaScript i WASM/WASI są pełnoprawnymi
-+   platformami docelowymi, dla których kompiluje się nie trudniej niż dla JVM.
++ - **Bezpieczeństwo.** Kod napisany z Soundness nie zawodzi w zaskakujący sposób w czasie
++   wykonania. Każda operacja jest totalna albo [deklaruje błędy, które
++   zgłasza](../philosophy/error-handling.md). Mutacja jest dozwolona tylko tam, gdzie kompilator
++   dowodzi, że jest bezpieczna, a obietnice sygnatury dotyczące efektów są egzekwowane.
++ - **Spójność.** Podobne rzeczy mają jedno wspólne API, a zmienność jest parametrem, a nie nową
++   nazwą. Dwie rzeczy o tej samej nazwie są tą samą rzeczą.
++ - **Wszystko w zestawie.** Jedna platforma obsługuje aplikacje wiersza poleceń, serwery webowe,
++   front-endy w przeglądarce, testowanie, pracę naukową i narzędzia programistyczne. Implementuje
++   otwarte standardy i jest na tyle modularna, że nieużywana część nic nie kosztuje.
++ - **Parytet platform docelowych.** JVM, JavaScript, natywne pliki binarne, WebAssembly i Android
++   są pełnoprawnymi platformami docelowymi i dla żadnej nie kompiluje się trudniej niż dla JVM.
 + - **Świat, który wydaje się natywny.** Tworzenie, debugowanie i uruchamianie kodu Soundness
-+   nigdy nie przypomina obsługi zaawansowanego systemu wewnątrz środowiska, które nie zostało do
-+   tego zaprojektowane. Javowe kodowania wartości nigdy nie są widoczne.
-+ - **Przyswajalny, udokumentowany, wyspecyfikowany.** Każde API jest udokumentowane; każdy
-+   komunikat o błędzie jest pouczający i ma udokumentowaną stronę; każdy nowy pomysł ma
-+   specyfikację. Dokumentację pisze się tak, by zarówno ludzie, jak i agenci AI mogli na jej
-+   podstawie niezawodnie działać.
-+ - **Stabilność przez migrację.** API zmieniają się zawsze, gdy istnieje lepszy lub
-+   bezpieczniejszy projekt. Stabilność nie bierze się z zamrażania API, lecz z taniej migracji:
-+   każda zmiana niekompatybilna jest dostarczana z instrukcjami na tyle precyzyjnymi, że może je
-+   wykonać agent.
-+ - **Zaufany toolchain.** Kompilowanie, testowanie, debugowanie, eksplorowanie i dystrybucja
-+   kodu Soundness odbywają się za pomocą jego własnych narzędzi – `fury`, `fume`, `flame`,
-+   `fluence`, serwera LSP `exegesis`, debugera `vivisection` i serwera MCP `synesthesia` – z
-+   wydaniami, które są poświadczone, przewidywalne i weryfikowalne, oraz bibliotekami
-+   dystrybuowanymi jako pliki LIRA, które gwarantują bezpieczne składanie. TEL jest językiem
-+   konfiguracji wszędzie tam, gdzie potrzebna jest konfiguracja. Narzędzia, które nie są
-+   modułami tego repozytorium – fury, fume, flame, fluence – są rozwijane we własnych
-+   repozytoriach; ten plan śledzi tylko to, co Soundness musi im zapewnić. Soundness jest
-+   kompilowany kompilatorem Proscala, który można modyfikować zawsze, gdy wymaga tego
-+   bezpieczeństwo, z jednym ograniczeniem: opublikowane artefakty pozostają czytelne dla
-+   głównego kompilatora Scali.
++   nigdy nie odsłania mechanizmów pod spodem. Ślad stosu, wypisana wartość i nazwa typu pojawiają
++   się we własnych pojęciach platformy.
++ - **Przyswajalny, udokumentowany, wyspecyfikowany.** Każde API jest udokumentowane, każdy błąd
++   ma kod i stronę, która go wyjaśnia, a każdy nowy pomysł ma specyfikację. Dokumentację pisze się
++   tak, by na jej podstawie mogli działać zarówno ludzie, jak i agenci AI, w każdym języku, w
++   którym jest publikowana.
++ - **Stabilność przez migrację.** API zmienia się zawsze, gdy istnieje lepszy lub bezpieczniejszy
++   projekt. Stabilność bierze się z taniej migracji: każda zmiana niekompatybilna jest wydawana z
++   instrukcjami na tyle precyzyjnymi, że agent może je zastosować do bazy kodu.
++ - **Zaufany toolchain.** Oprogramowanie jest budowane, testowane, eksplorowane, dokumentowane i
++   dystrybuowane narzędziami, które podzielają filozofię platformy, a każde wydanie może
++   zweryfikować każdy: co zbudowano, co przetestowano i kto to podpisał.
+
+@ 0 1 0 0074ddc96056f77b1cddde5c9ed31c71
++ ## Ekosystem
+
+@ 0 3 0 0934adae6335b6051f8873c11248fe30
++ Platforma to więcej niż jedno repozytorium. Biblioteki to sam Soundness. Kompilator, narzędzia i
++ formaty są osobnymi projektami, każdy zbudowany z Soundness i wydawany we własnym rytmie. Plan
++ rozwoju obejmuje je wszystkie.
+
+% 2 1 0 176b33b364343d7a029450b93a7f030a
+
+@ 0 17 0 00c69dd71256af53185cd6185afa4b84
++ column  Projekt
++ column  Rola
++ column  Dziś
++ row  Soundness  biblioteki: 148, od kolekcji i tekstu po HTTP, kryptografię i PDF  wydawany co tydzień lub dwa; każde wydanie jest podpisane i poświadczone
++ row  Proscala  kompilator: Scala 3 z około setką łatek, w większości dotyczących sprawdzania przechwytywania  buduje każde wydanie Soundness i jest wydawany dla każdej wersji Scali od 3.9
++ row  TEL  język konfiguracji i danych  wyspecyfikowany, z implementacjami w Scali i Ruście; każde narzędzie jest nim konfigurowane
++ row  Pyrocosm  framework wspólny dla narzędzi: jeden model interfejsu dla terminala i sieci, wspólne polecenia, kody błędów  używany przez każde z poniższych narzędzi
++ row  Flare  linter i spis niebezpiecznych konstrukcji  sprawdza każdą bibliotekę Soundness podczas kompilacji
++ row  Fume  runner testów i benchmarków  uruchamia każdy test Soundness, z pokryciem, panelem webowym i zdalnymi przebiegami
++ row  Flame  REPL, w terminalu i w przeglądarce  uruchamia każdy przykład w samouczkach
++ row  Fuel  dokumentacja: samouczki, strony API, prezentacje  buduje tę witrynę
++ row  Jiku  magazyn, który przechowuje dokument w każdym języku i dla każdego wydania  przechowuje tę dokumentację po angielsku i w dwunastu tłumaczeniach
++ row  Xek  pakuje aplikację jako pojedynczy plik wykonywalny dla dowolnej platformy  dostarcza każde z tutejszych narzędzi
++ row  Crux  rozwiązuje biblioteki publikowane jako podpisane wydania, bez centralnego repozytorium  tak dziś rozwiązuje się Soundness i zależne od niego projekty
++ row  Lira  archiwum bibliotek: jeden plik z każdą skompilowaną postacią wydania oraz reguły tego, co jest zgodne z czym  format jest zaimplementowany, a jego pliki można podpisywać i weryfikować; publikowanie jeszcze nie działa
++ row  Fury  narzędzie do budowania  waliduje definicję kompilacji i koordynuje maszyny; jeszcze nie potrafi budować
++ row  Fever  usługa kompilatora dla Fury i edytorów  uruchamia skrypty; jeszcze nie potrafi skompilować projektu
+
+@ 0 1 0 1583554265c7326909d5f58abf858d5a
++ ## Nurty
+
+@ 0 1 0 1c62ce8a7b5452450f364badf4708319
++ Każdy nurt ma stronę, prefiks swoich pozycji i stan końcowy.
+
+@ 0 14 0 1c6165a5b4c5102508f428eb8a74bed1
++ ```tabular
++ column  Nurt
++ column  Prefiks
++ column  Stan końcowy
++ row  [Totalne fundamenty](core.md)  `core`  biblioteki standardowe Javy i Scali są niewidoczne: żadna biblioteka nie sięga do nich inaczej niż przez jedną szczelną granicę, a nic z nich nie pojawia się w sygnaturze, śladzie stosu ani wypisanej wartości
++ row  [Zdolności, efekty i kompilator](safety.md)  `safety`  sprawdzanie przechwytywania, sprawdzanie separacji i deklarowane błędy obowiązują bez wyjątków, a kompilator, który to umożliwia, pozostaje zgodny z główną linią Scali
++ row  [Parytet platform](platforms.md)  `plat`  dla JavaScriptu, kodu natywnego, WebAssembly i Androida kompiluje się nie trudniej niż dla JVM; biblioteki brakuje na platformie tylko tam, gdzie platforma nie może jej obsłużyć
++ row  [Spójność API](api.md)  `api`  jedna nazwa oznacza jedną rzecz, warianty są parametrami, a każda eksportowana nazwa jest tam celowo
++ row  [Granice modułów](modularity.md)  `mod`  każda biblioteka ma jeden cel, każdy algorytm jedną implementację, a kompilacja jest płytka i szeroka
++ row  [Dokumentacja i przyswajalność](documentation.md)  `doc`  każda biblioteka, API i błąd są udokumentowane w każdym obsługiwanym języku, a agent może dojść od zera do wdrożonej aplikacji, czytając
++ row  [Toolchain](tooling.md)  `tool`  budowanie, testowanie, eksplorowanie, edytowanie i debugowanie odbywają się własnymi narzędziami ekosystemu, a każdy commit niesie zapis swoich testów, pokrycia i benchmarków
++ row  [Dystrybucja i zaufanie](distribution.md)  `dist`  każde wydanie mówi, co się zmieniło i jak migrować, jest publikowane jako podpisane archiwa Lira i może je zweryfikować osoba z zewnątrz
++ row  [Zakres standardów](breadth.md)  `brd`  są obecne wszystkie standardy, których oczekuje zespół produkcyjny
++ ```
+
+@ 0 22 0 0ef3316d15853e09168116962507c1f7
++ ## Co jest śledzone
++
++ Pozostała praca to lista pozycji. Każda ma trwały identyfikator, nigdy nieużywany ponownie, oraz
++ horyzont. *Bliski* to praca w toku. *Średni* obejmuje to, co umożliwia praca bliska. *Daleki* zbliża
++ się do stanu końcowego nurtu. Horyzont to kolejność, a nie data.
++
++ Każda pozycja ma kryterium, które można uruchomić lub zaobserwować, zmierzony punkt wyjścia i
++ stan. Są one zapisane w
++ [`status.tel`](https://github.com/propensive/soundness/blob/main/doc/roadmap/status.tel), wraz z
++ pozycjami już ukończonymi. Poniższe tabele wymieniają tylko to, co otwarte.
++
++ Totalne fundamenty:
++
++ ```tabular
++ column  Pozycja
++ column  Cel
++ column  Horyzont
++ row  `core-1`  własne posortowane i uporządkowane kolekcje platformy  bliski
++ row  `core-3`  żadna biblioteka nie importuje bezpośrednio kolekcji Scali  bliski → średni
++ row  `core-4`  indeks kolekcji nie może wyjść poza zakres  średni
++ row  `core-5`  nic o kształcie Javy nie pojawia się w śladzie stosu, wartości ani nazwie typu  średni → daleki
++ row  `core-6`  audyt dowodzi, że żadna eksportowana operacja nie jest częściowa  daleki
+
+@ 0 1 0 0927220946f57a8c182e9419302c53e1
++ Zdolności, efekty i kompilator:
+
+@ 0 13 0 04e17d8aeec6a9f515d0a051f1a3d015
++ ```tabular
++ column  Pozycja
++ column  Cel
++ column  Horyzont
++ row  `safety-1`  żadne mutowalne pole nie jest ukryte przed sprawdzaniem przechwytywania  bliski
++ row  `safety-3`  każde znane ograniczenie kompilatora ma reprodukcję, która działa na bieżącym kompilatorze  bliski
++ row  `safety-7`  jeden spis niebezpiecznych konstrukcji, zapisywany przy każdym wydaniu  bliski
++ row  `safety-12`  opublikowany standard pisania kodu sprawdzanego pod kątem zdolności  bliski
++ row  `safety-10`  parametr przekazywany przez nazwę można wymienić w zbiorze przechwytywania  średni
++ row  `safety-4`  w żadnej bibliotece nie pozostaje żadna furtka omijająca sprawdzanie  średni → daleki
++ row  `safety-5`  biblioteki skompilowane Proscalą są testowane z projektu w głównej linii Scali  daleki
++ row  `safety-6`  każdy komponent jest sprawdzany pod kątem separacji  daleki
++ ```
+
+@ 0 1 0 1477459c1e3c079e01d3c50ed41a0715
++ Parytet platform:
+
+@ 0 13 0 1081f8099299945f1e515e547a62203f
++ ```tabular
++ column  Pozycja
++ column  Cel
++ column  Horyzont
++ row  `plat-2`  aplikacja na Androida jest budowana i podpisywana w każdej kompilacji wydania  bliski → średni
++ row  `plat-8`  odczyt i zapis PDF w JavaScripcie i kodzie natywnym  bliski → średni
++ row  `plat-9`  magazyny kluczy i podpisywanie pakietów Androida bez JDK  bliski → średni
++ row  `plat-3`  JavaScript i kod natywny obejmują każdą bibliotekę, którą mogą  średni
++ row  `plat-6`  przeglądarka jako platforma docelowa aplikacji, z typowanym dostępem do każdego webowego API  średni
++ row  `plat-7`  skompilowane interfejsy Scali są odczytywane bez kompilatora, na każdej platformie  średni
++ row  `plat-4`  WebAssembly poza pierwszymi siedmioma backendami  średni → daleki
++ row  `plat-5`  każde wyłączenie z platformy jest nieuniknione, i jest to sprawdzane  daleki
++ ```
+
+@ 0 1 0 19544f3733a48fee1380e083fd778c4c
++ Spójność API:
+
+@ 0 10 0 192eceee23d3b07f088db2d91ebcf82a
++ column  Pozycja
++ column  Cel
++ column  Horyzont
++ row  `api-1`  nazwa wielowyrazowa jest zagnieżdżona w typie, który ją poprzedza jako prefiks  bliski
++ row  `api-2`  żadna nazwa nie ma dwóch znaczeń i żadne znaczenie nie ma dwóch nazw  bliski
++ row  `api-3`  skróty są rozpisane  średni
++ row  `api-4`  standardy nazewnictwa są sprawdzane przez kompilację  średni
++ row  `api-7`  ogólne słowo nie jest zawłaszczone przez jedną bibliotekę  średni
++ row  `api-5`  spis nazw do ponownego rozważenia jest pusty  daleki
++ row  `api-6`  dziesięć kolejnych wydań, w których każdej zmianie API towarzyszyły instrukcje migracji  daleki
+
+@ 0 1 0 19a0e6015d31e0d619de589b355e3fed
++ Granice modułów:
+
+@ 0 10 0 0efe55d14b385d9b035b4f35fc373b98
++ ```tabular
++ column  Pozycja
++ column  Cel
++ column  Horyzont
++ row  `mod-10`  biblioteki fundamentalne mają mniej zależności  bliski
++ row  `mod-3`  biblioteki służące dwóm celom zostają rozdzielone  bliski → średni
++ row  `mod-5`  po jednej implementacji sum kontrolnych, kodowania Huffmana i liczb całkowitych zmiennej długości  średni
++ row  `mod-6`  etapowane generatory kodeków dzielą jedno jądro  średni → daleki
++ row  `mod-7`  większe unifikacje, każda rozważana osobno  daleki
++ ```
+
+@ 0 1 0 0a3a19839e554ad41e6c3165e7bae936
++ Dokumentacja i przyswajalność:
+
+@ 0 9 0 19049750174ff82911790106b2502c2b
++ column  Pozycja
++ column  Cel
++ column  Horyzont
++ row  `doc-1`  każdy błąd ma kod i stronę  bliski
++ row  `doc-9`  każdy obsługiwany język jest kompletny przy każdym wydaniu  bliski
++ row  `doc-5`  dokumentacja API jest publikowana dla każdej biblioteki  średni
++ row  `doc-6`  witryna ma jedno źródło dla każdej strony  średni
++ row  `doc-7`  każdy nowy pomysł jest o jeden link od API, które z niego korzystają  daleki
++ row  `doc-8`  agent przechodzi według dokumentacji od zera do wdrożonej aplikacji  daleki
+
+@ 0 1 0 15f62405a5872fa8081e447857a95a51
++ Toolchain:
+
+@ 0 16 0 02fcccc917e69f131437038d3eea0819
++ column  Pozycja
++ column  Cel
++ column  Horyzont
++ row  `tool-1`  każde narzędzie jest budowane względem każdego wydania Soundness, zanim zostanie ono ogłoszone  bliski
++ row  `tool-3`  serwer języka przechodzi skryptową sesję edycji  bliski → średni
++ row  `tool-14`  Fume ponownie uruchamia testy, gdy zmieniają się źródła  bliski → średni
++ row  `tool-4`  Fury buduje Soundness  średni
++ row  `tool-13`  Fever kompiluje projekty i obsługuje edytory  średni
++ row  `tool-15`  Fuel kompiluje i uruchamia każdy przykład w dokumentacji  średni
++ row  `tool-5`  agenci sięgają do dokumentacji, stron błędów i tego planu rozwoju przez MCP  średni
++ row  `tool-6`  generowane dane testowe z minimalizacją albo argument przeciwko nim  średni
++ row  `tool-11`  pokrycie testami jest zapisywane dla każdego commitu  średni
++ row  `tool-12`  benchmarki są zapisywane dla każdego commitu  średni
++ row  `tool-7`  API można przeszukiwać po nazwie, typie i sygnaturze  daleki
++ row  `tool-8`  zapis przebiegu testów przechowywany z repozytorium zgadza się z tym, co pokazano na żywo  daleki
++ row  `tool-9`  żadne narzędzie nie przyjmuje konfiguracji w formacie innym niż TEL  daleki
+
+@ 0 1 0 0a210c0807137275179b2bcc1dd25cbe
++ Dystrybucja i zaufanie:
+
+@ 0 14 0 0ab1bd9e811f196908c2fcb95e98d7e7
++ ```tabular
++ column  Pozycja
++ column  Cel
++ column  Horyzont
++ row  `dist-1`  nie można przygotować wydania bez opisu jego zmian  bliski
++ row  `dist-2`  zmiany biblioteki nie można scalić bez instrukcji migracji  bliski
++ row  `dist-3`  całe wydanie Soundness przechodzi pełny obieg przez archiwa Lira, bajt po bajcie  bliski → średni
++ row  `dist-7`  każde wydanie jest publikowane jako poświadczone archiwa Lira  średni
++ row  `dist-4`  numery wersji są wyliczane z API  średni
++ row  `dist-5`  Fury publikuje archiwa Lira  średni
++ row  `dist-6`  jedno polecenie weryfikuje podpis archiwum, jego przestrzeń nazw i jego wpis w publicznym dzienniku  średni → daleki
++ row  `dist-8`  nic nie jest rozwiązywane z Maven Central  daleki
++ row  `dist-9`  osoba z zewnątrz weryfikuje wydanie wyłącznie na podstawie publicznych informacji  daleki
++ ```
+
+@ 0 1 0 03d0ac3996d19abb022fdfe74a90d16c
++ Zakres standardów:
+
+@ 0 8 0 1ba5c909407a739e01ad902a25620011
++ ```tabular
++ column  Pozycja
++ column  Cel
++ column  Horyzont
++ row  `brd-2`  TOML  bliski
++ row  `brd-4`  QUIC i HTTP/3  daleki
++ row  `brd-5`  IMAP  daleki
++ ```
+
+@ 0 1 0 1a0fa8641037a5d219f01a930bfebac1
++ Niektóre pozycje czekają na inne z innego nurtu:
+
+@ 0 9 0 1481484527abe5ed0e5ad2c4c829795f
++ column  Pozycja
++ column  Czeka na
++ column  Ponieważ
++ row  `api-6`  `dist-2`  zmiany API są liczone, gdy tylko istnieje kontrola migracji
++ row  `doc-8`  `tool-4`  przewodnik buduje się za pomocą Fury
++ row  `tool-7`  `doc-5`  wyszukiwanie czyta opublikowaną dokumentację API
++ row  `dist-4`  `doc-5`  wersję wylicza się z tego samego opisu API
++ row  `dist-5`  `tool-4`  Fury musi budować, zanim będzie mogło publikować
++ row  `tool-4`  `tool-13`  Fury kompiluje Scalę przez Fever
+
+@ 0 2 0 0da1b61da534622b1bfc6c24619ec3e9
++ Jeden warunek leży poza kontrolą ekosystemu. Standardowe interfejsy WebAssembly muszą dojrzeć,
++ zanim da się nimi wyrazić pełne HTTP i UDP, a `plat-4` na to czeka.
+
+@ 0 1 0 140a257abe9eca6d11e99659274b1e60
++ ## Bramka
+
+@ 0 2 0 141dc811104fc52a0e9a7da4b9a19e95
++ Platforma jest gotowa do produkcji, gdy wszystkie te warunki są spełnione. Każdy przywołuje
++ pozycje, które go ustanawiają.
+
+@ 0 16 0 1d1ed64287c5a7d40a815829343c211b
++ ```tabular
++ column  Warunek
++ column  Pozycje
++ row  Żadna biblioteka nie importuje bezpośrednio kolekcji Scali  `core-3`
++ row  W żadnej bibliotece nie pozostaje furtka omijająca sprawdzanie przechwytywania lub separacji  `safety-4`
++ row  Tabela platform jest egzekwowana przez kompilację, każde wyłączenie w niej ma uzasadnienie, a aplikacja na Androida jest budowana i podpisywana przy każdym wydaniu  `plat-2`, `plat-3`
++ row  Spis nazw do ponownego rozważenia jest pusty  `api-5`
++ row  Każdy błąd ma kod i stronę  `doc-1`
++ row  Dokumentacja API jest publikowana dla każdej biblioteki  `doc-5`
++ row  Fury buduje Soundness, a wynik jest identyczny z dzisiejszą kompilacją  `tool-4`
++ row  Serwer języka przechodzi skryptową sesję edycji  `tool-3`
++ row  Każdej zmianie niekompatybilnej w dziesięciu kolejnych wydaniach towarzyszyły instrukcje migracji, które agent może zastosować  `dist-2`
++ row  Każde wydanie jest publikowane jako poświadczone archiwa Lira  `dist-7`
++ row  TOML jest obsługiwany  `brd-2`
++ row  Agent, czytając wyłącznie dokumentację, prowadzi nowy projekt od zera do przetestowanej i wdrożonej aplikacji webowej dla JVM i przeglądarki, używając wyłącznie narzędzi ekosystemu  `doc-8`
++ ```
+
+@ 0 1 0 0eecbf911937eb9811a5ebeeea466bbf
++ Ostatni warunek sprawdza wszystkie pozostałe razem.
+
+@ 0 10 0 08f16fddb990b5db0e4c3ebd2e68b94e
++ Kilka warunków, które kiedyś należały do bramki, jest już spełnionych: warstwa zgodności nad
++ standardowymi kolekcjami jest pusta, każda biblioteka ma samouczek, Fume uruchamia każdy test, a
++ podpisane tokeny i uwierzytelnianie bez hasła są obsługiwane.
++
++ ### Za bramką
++
++ Bramka nie jest końcem planu rozwoju. Za nią są: kompilacja, która niczego nie rozwiązuje z Maven
++ Central (`dist-8`), QUIC i IMAP (`brd-4`, `brd-5`), WebAssembly w pełnym parytecie (`plat-4`,
++ `plat-5`) oraz ciągły test, że biblioteki skompilowane Proscalą można używać z głównej linii
++ Scali (`safety-5`).

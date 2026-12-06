@@ -14,6 +14,12 @@ jiku 2 language
 +       これは純粋に型の水準のマーカーである。ナビゲーションのマクロはこれを使って引数を型検査し、`Foreign.converter` はこれを使って変換された Scala の値に `Foreign of Topic from Form` の型を与える。
 +       実行時の表現は何も持たない。値を境界を越えてマーシャリングするのはバックエンドの仕事であり、JVM では `ForeignLibrary`、Scala Native の呼び出し、あるいは `Encodable in Wasm`/`Decodable in Js` のコーデックを通じて行われる。
 
+@ 0 8 0 0b6259225397599509d90c94c6f0c9f9
++       `call` の最後の一歩である。
++       その前の段階、すなわちナビゲーションを外部の型、メンバー、オペランドの木に分解し、呼び出しをエコシステムの定義に照らして検査することは共通である。`Materializer` はナビゲーションを `Term of Foreign` として、要求された結果の型とともに受け取り、呼び出しを生成する。
++       バックエンドごとに一つあり、`PanamaInvoke`（JVM の Panama のダウンコール）、`NativeInvoke`（Scala Native の `dlsym`/`CFuncPtr` の呼び出し）、`WasmInvoke`（Component Model のインポート）、`JsInvoke`（Scala.js の動的な呼び出し）、`KotlinInvoke`（JVM の直接の呼び出し）である。
++       `Ecosystem` は自分に仕えるものを `Emission` で指し、`call` はビルドがクラスパスに置いた方を読み込む。
+
 @ 0 5 0 0baf205adf4a9639112fc0a95ec757c1
 +       プログラムが引数として表現できる C の型は、スカラーの `int`、`long`、`short`、`char`（`Byte`）、`double`、`float`、`bool`、C の文字列、そしてポインターである。
 +       値渡しの構造体はマーシャリングの語彙の外にある。構造体の*フィールド*はナビゲートでき型付けもされるが、構造体を値で取ったり返したりする関数は `call` できず、Scala Native では _xenophile: library.f uses a struct type, unsupported on native_ となる。

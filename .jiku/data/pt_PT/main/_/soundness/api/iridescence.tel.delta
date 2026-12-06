@@ -6,5 +6,11 @@ jiku 2 language
 @ 0 1 0 082d146bf328d7a70d2d1d8a240073dc
 +       no âmbito, e, caso contrário, com _there is no conversion from a `Hsl` to a `Cmyk`_. Sob a
 
+@ 0 1 0 0db71dbb261565c71beb1508d177b585
++   entry .unmixed   nunca é encontrado: aborta, dizendo porque nenhum modo de mistura se aplica a um modelo
+
+@ 0 1 0 18d48f27ff13cc2e049968542176d571
++       modelo que não é `Tonal`, como `Cielab` não é, ele diz que o único modo de mistura é
+
 @ 0 1 0 0198af18a83cde4f1100a65081ec7148
 +   entry .color   a cor como um `Srgb`, com cada canal dividido pelo seu máximo

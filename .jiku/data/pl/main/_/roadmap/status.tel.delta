@@ -1,18 +1,158 @@
 jiku 2 language
 
-! # Machine-readable index of roadmap items. One `item` record per item across the
-! # nine track files in doc/roadmap/. This file is the single source of status:
-! # the prose files never claim completion; they link here.
-@ 0 6 0 011cb9d96dde30840906980f62b02235
-+ # Maszynowo czytelny indeks pozycji planu rozwoju. Jeden rekord `item` na każdą pozycję we
-+ # wszystkich dziewięciu plikach nurtów w doc/roadmap/. Ten plik jest jedynym źródłem statusu:
-+ # pliki prozą nigdy nie deklarują ukończenia; odsyłają tutaj.
+% 0 6 0 011cb9d96dde30840906980f62b02235
 
-!   baseline  1669 while loops, 993 readUnchecked, 514 charAt in lib core (2026-10-21, after #2274 made the frozen Array the only immutable array; 1606, 476, 507 on 2026-09-25)
-!   criterion  no collection exposes a partial indexed apply (issue #1666); every remaining while is a shape doc/standards/loops.md sanctions, with a comment naming its invariant
+% 0 3 0 0b95b05f612ee16c07a94a591942aea3
+
+% 0 4 0 0fa7c09da3f859ad1a3a9347480efca8
+
+@ 0 1 0 059f41865fc4196e08c1a9a591a1f9db
++   baseline  32 pliki używają posortowanych/uporządkowanych kolekcji stdlib (2026-12-06; 31 dnia 2026-10-21; 32 dnia 2026-09-25; 16 dnia 2026-08-01)
+
+@ 0 1 0 083d852c601be438040e62ddbbb014ba
++   baseline  232 pliki importują scala.collection, 116 z nich scala.collection.mutable (2026-12-06; 239 i 115 dnia 2026-10-21; 228 i 106 dnia 2026-09-25; 219 i 170 dnia 2026-08-01)
+
 @ 0 2 0 076eba0b9b578ae808bc3fc5eb886f32
-+   baseline  1669 pętli while, 993 readUnchecked, 514 charAt w rdzeniu lib (2026-10-21, po tym, jak #2274 uczynił zamrożoną Array jedyną niemutowalną tablicą; 1606, 476, 507 dnia 2026-09-25)
++   baseline  1727 pętli while, 993 readUnchecked, 524 charAt w rdzeniu lib (2026-12-06; 1669, 993, 514 dnia 2026-10-21, po tym, jak #2274 uczynił zamrożoną Array jedyną niemutowalną tablicą; 1606, 476, 507 dnia 2026-09-25)
 +   criterion  żadna kolekcja nie udostępnia częściowego indeksowanego apply (issue #1666); każdy pozostały while ma kształt dopuszczony przez doc/standards/loops.md, z komentarzem nazywającym jego niezmiennik
+
+@ 0 1 0 02002b56f377481b0474718007ea7ef9
++   baseline  337 wystąpień untrackedCaptures (2026-12-06; 385 dnia 2026-10-21; 484 dnia 2026-10-08; 507 dnia 2026-10-07; 468 dnia 2026-09-25; 288 dnia 2026-08-01)
+
+@ 0 1 0 1ba794b2c891c93409ed024881183e08
++   baseline  łącznie 864 wystąpienia caps.unsafe: 195 unsafeAssumeSeparate, 296 unsafeAssumePure, 36 unsafeErasedValue, 337 untrackedCaptures; 0 bez tagu (2026-12-06; 928 dnia 2026-10-21; 1485 dnia 2026-10-07; 1436 dnia 2026-09-25; 929 dnia 2026-08-01)
+
+@ 0 2 0 1b54203e361e91fa1df5081243a925c8
++   baseline  62 wystąpienia tagu [by-name-capture] (2026-12-06; 61 furtek dnia 2026-10-21; ~46 pieczęci czystych thunków dnia 2026-10-07)
++   criterion  rep/byname-capture kompiluje się w przypiętym wydaniu i nie pozostaje żaden tag [by-name-capture]
+
+% 0 2 0 0c040f229b992e561d771bfd59e1cad5
 
 @ 0 1 0 06ee319e3e4aeee80d45c8b54255e182
 +   criterion  doc/standards/capabilities.md istnieje, definiuje każdy tag rozpoznawany przez spis, a sekcje z przepisami w rep/DECISIONS.md do niego odsyłają
+
+@ 0 3 0 1c986b1c34a79c5c1119396b164b5343
++   done  #2299 (2026-10-21)
++   baseline  105 ze 148 bibliotek buduje się dla JavaScriptu, 115 dla Native; etc/check-compatibility.py regeneruje i sprawdza plik w make build (2026-12-06; 104 i 108 ze 145 dnia 2026-10-21; 101 ze 144 dnia 2026-09-25; 94 ze 132 dnia 2026-08-01)
++   criterion  CI regeneruje etc/compatibility.tsv, kończy się błędem przy rozbieżności i żadne wykluczenie nie jest pozbawione przyczyny
+
+% 0 1 0 0d3ead9ce414957215924aaf3dc99754
+
+% 1 1 0 11edbc2be65d0f9803357730e14b4dd7
+
+% 2 1 0 09f0fd9ec56cbe161a16955c6cd1e57e
+
+% 3 1 0 0b4061fdc0a9a6650c908505322b0103
+
+@ 0 2 0 1a969dc8d65a337c190827770006e607
++   baseline  facsimile działa tylko na JVM: dwa wywołania AES-CBC na javax.crypto i odczyty z mapowaniem pamięci przez backend JVM biblioteki galilei (2026-12-06)
++   criterion  wiersz facsimile w etc/compatibility.tsv ma wartość yes dla JavaScriptu i Native, a jego zestaw testów działa na obu
+
+% 2 1 0 05939c3af384e7cb157eaf568dcd29d8
+
+% 0 1 0 0d3ead9ce414957315924aaf3dc99755
+
+% 1 1 0 15f6f44e0ffc41680b6471c9cd99ba60
+
+% 2 1 0 05ebea82cf94f33c10a77e73ee98a5a1
+
+% 3 1 0 1086d4e1c173415514c49484472d434a
+
+@ 0 2 0 1a075cee49cb5c9c1d70b5d3dbb624f8
++   baseline  Keystore z enigmatic opakowuje java.security.KeyStore i czyta tylko certyfikaty; Apk.Signer z anthology używa java.security.Signature (2026-12-06)
++   criterion  enigmatic czyta magazyny kluczy PKCS#12, łącznie z kluczami prywatnymi, na każdej platformie; Apk.Signer z anthology podpisuje za pomocą enigmatic i niczego nie importuje z java.security
+
+% 2 1 0 1a6c04a0ff5b1f9f0cd7d5f7660bd23b
+
+@ 0 2 0 0342e60df08fc49919528ec6a83cb3a4
++   baseline  52 typy błędów nie mają kodu bolt; 261 stron błędów; brak skryptu parytetu (2026-12-06; 41 i 247 dnia 2026-10-21; 40 i 241 dnia 2026-09-25; 39 i 233 dnia 2026-08-01)
++   criterion  sprawdzenie parytetu w CI; git grep -hE 'extends +Error\((m"|[a-z])' -- lib | wc -l == 0
+
+@ 0 2 0 077d1573dbabf04418d78f69827e212a
++   baseline  każdy opublikowany docJar jest pusty; Fuel kompiluje strony API ze skompilowanych bibliotek i nakładek w doc/soundness/api, ale nie są one jeszcze publikowane dla każdego wydania (2026-12-06)
++   criterion  każdy opublikowany komponent ma dokumentację API, skompilowaną przez Fuel i publikowaną z każdym wydaniem
+
+% 0 1 0 00ebad01df39f26a1ca404d7982dfd5e
+
+% 1 1 0 10d5258bc44e16111f8fc23b4e9a9cee
+
+% 2 1 0 160167fbe4b0554d1e0c20c314d25719
+
+% 3 1 0 154d8336fb0d4e4510010b8e15c58e28
+
+@ 0 2 0 00c803696db1e6891d877ecc6790ed74
++   baseline  angielski i dwanaście tłumaczeń w magazynie Jiku: fr, de, ja, ru, es, pt, it, zh, pl, tr, id, ko (2026-12-06)
++   criterion  make translations przechodzi przy każdym tagu wydania
+
+% 2 1 0 1e8d3673ddcdd58519d03dd69d20218e
+
+@ 0 2 0 143c36c7683fc13307dd81e4cd9a427b
++   baseline  flame 0.14.0, fume 0.14.0, flare 0.15.0, fuel 0.16.0 i jiku 0.12.0 przypięte w etc/tools; bieżące wydanie 0.80.0; każde wydanie Pyrocosm otwiera robocze pull requesty przesuwające przypięcia jego narzędzi, a nic nie wiąże wydania Soundness z udaną kompilacją każdego narzędzia (2026-12-06; flame 0.8.0 i wydanie 0.72.0 dnia 2026-10-21)
++   criterion  każde narzędzie przypięte w etc/tools buduje się we własnym CI względem każdego nowego wydania Soundness, zanim wydanie zostanie ogłoszone
+
+% 0 1 0 0ac261ad4a27db660cb12f548a2a38ac
+
+@ 0 2 0 05955457f30e85f113347033a69572ee
++   baseline  fuel search odpytuje lokalnie skompilowane API po nazwie, rodzaju, pakiecie, typie wyniku lub parametru; żadnego opublikowanego wydania nie da się przeszukiwać (2026-12-06)
++   criterion  Fuel odpowiada na zapytania o nazwy, typy i sygnatury względem bieżącego wydania (projekt Fluence, niegdyś nazwany z myślą o tym, nie jest rozwijany)
+
+@ 0 2 0 091dbd30bea4769512767b025276a216
++   baseline  fume serve pokazuje przebieg na żywo w przeglądarce; fume nie zapisuje żadnego rekordu w notach git (2026-12-06)
++   criterion  rekord przebiegu fume przechowywany w nocie git zgadza się z tym, co strumieniował jego panel na żywo
+
+@ 0 1 0 10f68462b56e583c1e8e23ec0d82270b
++   baseline  fume mierzy pokrycie (#2488, #2515); nic nie zapisuje go dla każdego commitu (2026-12-06)
+
+% 0 1 0 08f9d0299a6552f51c317aab12ac2b33
+
+% 1 1 0 0e56fa3fc934aa6212d7e71d3f723171
+
+% 2 1 0 1bae84acd049e43e0cd80488b6602f09
+
+% 3 1 0 08ea96905d982a2a102d9a91ee4a7ed1
+
+@ 0 2 0 1aea48c5c811a4481808b3cd5ee7227a
++   baseline  fever 0.11.0 uruchamia skrypty; jego polecenia compile i lsp nie są zaimplementowane (2026-12-06)
++   criterion  fever compile buduje wielomodułowy projekt Scali, a fever lsp dostarcza diagnostykę do edytora
+
+% 2 1 0 1ed8858ae1e9854a03ab63c2c2e24cd1
+
+% 0 1 0 08f9d0299a6552f61c317aab12ac2b34
+
+% 1 1 0 12603261f2d3dc321b06e1b62bc09dfa
+
+% 2 1 0 012372ae2a95e05311a4bcb1c719088f
+
+% 3 1 0 0e6785609a83e92f10d739ecf9a2d6cc
+
+@ 0 2 0 0fae0f7b9bb1c2821fc8fae10b49f33c
++   baseline  polecenie watch w fume 0.17.0 kończy działanie jako jeszcze niezaimplementowane (2026-12-06)
++   criterion  fume watch ponownie uruchamia testy, których dotyczy zmiana pliku źródłowego
+
+% 2 1 0 0ab588c997a3335c1c1f47badb05eca2
+
+% 0 1 0 08f9d0299a6552f71c317aab12ac2b35
+
+% 1 1 0 16696a841c730e020335dc4f180f0a84
+
+% 2 1 0 13a45e74e49a4e8a19f9d6b7b9edaf4e
+
+% 3 1 0 13777c585f2b600a0095b990184f0360
+
+@ 0 2 0 142f6a33e85cbd1316334a7764b27cdd
++   baseline  make doccheck ewaluuje bloki kodu samouczków przez flame (etc/doccheck.py); fuel podświetla bloki kodu i kompiluje je względem zbiorczego zestawu testowego, gdy jest on obecny (2026-12-06)
++   criterion  fuel compile kompiluje i uruchamia każdy blok kodu w doc/, kończy się błędem na bloku, który nie działa, a etc/doccheck.py zostaje usunięty
+
+% 2 1 0 1271875f80c3f7361e534f3187812b2b
+
+@ 0 2 0 0c1e9801441f22cd1ca71c1778c46c21
++   baseline  brak changelogu; release_notes.py (propensive/.github) składa sekcję Changes z treści scalonych pull requestów, a doc/releases zawiera noty dla 0.76.0–0.80.0; nic nie odrzuca wydania bez nich (2026-12-06)
++   criterion  changelog istnieje; wspólne wydanie (konfigurowane przez etc/release) kończy się błędem, gdy wydawana wersja nie ma wpisu
+
+@ 0 2 0 00825d5458e808f30f81797b20c6de63
++   baseline  istnieją etc/migration.md i 0.65.0.md–0.81.0.md; dyrektywa migracji w etc/release jest bramką wydania; brak sprawdzenia pull requestów (2026-12-06; noty do 0.73.0 dnia 2026-10-21)
++   criterion  etc/migration.md istnieje; wydanie (dyrektywa migracji w etc/release) odmawia utworzenia tagu bez etc/migration/<version>.md; sprawdzenie CI odrzuca każdy pull request, który zmienia lib/**/src, nie dotykając niewydanego etc/migration/<version>.md
+
+@ 0 2 0 1632942c23e21f2a023c0de2f061baa0
++   baseline  lira 0.5.0 czyta, składa, podpisuje i weryfikuje pliki .lira, z jednostkowymi pełnymi obiegami; brak pełnego obiegu całego wydania (2026-12-06)
++   criterion  referencyjna implementacja LIRA przeprowadza wydanie Soundness przez pełny obieg bajt w bajt w skryptowym teście

@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 039133f8adf94a121bb3216a6c5c41d9
++       `Interpolation.buildMapping(source, value)` leva em conta `$$` (dois carateres no

@@ -1,38 +1,52 @@
 jiku 2 language
 
-!   entry .Unset   the one absent value; its type is the opaque `Unset`
-!       `Unset` is both the opaque type `Unset <: Matchable & caps.Pure` and the one value of
-!       it. The underlying representation is `null`, so a present value is never boxed and
-!       an absence costs nothing, but the type is opaque: `Unset` is not a subtype of `Null`,
-!       so `nn` does not strip it and `Unset | value` normalizes predictably in given
-!       resolution. It is pure, so `Optional[value]` is pure whenever `value` is. The name
-!       is exported at the package level too, so `Unset` is reached with `import soundness.*`
-!       alone.
-!   entry .unsetEquality   `CanEqual[value, Unset]`: any value may be compared with `Unset`
-!       Under strict equality, `optional == Unset` would otherwise be rejected for a `value`
-!       with no `CanEqual` of its own; this given and `.equalityUnset` admit the comparison
-!       in either order, which is what `absent` and `present` compile to.
-!   entry .equalityUnset   `CanEqual[Unset, value]`: `Unset` may be compared with any value
-!   entry .apply   turns a nullable value into an `Optional`: `Optional(javaResult)`
-!       `Optional(value)` is `Unset` when `value` is `null` and `value` otherwise. It is the
-!       entry point for a Java API's nullable result:
+@ 0 8 0 073179c213768663167ba1c0d6491efb
++     Kütüphanenin JVM, Scala.js ve Scala Native için derlenen iki bileşeni vardır: yalnızca
++     `Unset`'i ve `Optional` takma adını tanımlayan `vacuous.optional` ve bunlar üzerindeki her
++     işlemi barındıran `vacuous.core`. `Absence` nesnesi dışındaki her şey `soundness` şemsiye
++     modülüne aktarılır. Tek given'ları companion nesnelerinde (`Default`'un, bariz bir sıfırı olan
++     türler için örnekleri; makro destekli `Concrete`, `Distinct`, `Mandatable` ve `Optionality`
++     kanıtları) ya da `Absence` içinde `Unset`'in yanındadır ve bu yüzden içe aktarma gerektirmeden
++     çözümlenir. `Unsafe` yetenek belirteci de burada, onu sağlayan
++     contingency'nin `unsafely`'sinin altında yer alır.
+
 @ 0 3 0 08ff7c11587c22e20de116b758bab4e0
++   entry .apply   boş olabilen bir değeri bir `Optional`'a çevirir: `Optional(javaResult)`
++       `Optional(value)`, `value` `null` olduğunda `Unset`, aksi hâlde `value`'dur. Bir
++       Java API'sinin boş olabilen sonucu için giriş noktasıdır:
+
+@ 0 31 0 16f3598736d76234022560a59d82f946
++ entry .Absence   `Unset`'i ve onun karşılaştırılmasını sağlayan given'ları tutan nesne
++   detail
++       `Unset` ve türü burada, `vacuous.optional` bileşeninde tanımlanır; bu bileşen kütüphanenin
++       geri kalanının altında yer alır, böylece daha az bağımlılığı olan bir kütüphane bir değerin
++       bulunmayabileceğini söyleyebilir. Hiçbir şey `Absence`'a adıyla başvurmaz: `Unset` paket
++       düzeyinde ve `Optional`'dan dışa aktarılır ve iki given, hem `Optional[Int]` için hem de
++       açıkça `Unset | Int` olarak yazılmış birleşim için içe aktarma olmadan bulunur. `Absence`
++       `soundness` şemsiye modülüne aktarılmaz.
++   refer vacuous.Unset
++   refer vacuous.Optional
 +   entry .Unset   tek yok değer; türü opak `Unset`'tir
 +       `Unset` hem opak tür `Unset <: Matchable & caps.Pure` hem de onun tek değeridir.
 +       Altta yatan temsil `null`'dır; böylece mevcut bir değer asla kutulanmaz ve
 +       bir yokluğun maliyeti yoktur, ancak tür opaktır: `Unset`, `Null`'ın bir alt türü değildir,
 +       bu yüzden `nn` onu ayıklamaz ve `Unset | value` given çözümlemesinde öngörülebilir
 +       biçimde normalleşir. Saftır; dolayısıyla `value` saf olduğunda `Optional[value]` da saftır. Ad
-+       paket düzeyinde de dışa aktarılır, böylece `Unset`'e yalnızca `import soundness.*` ile
-+       ulaşılır.
++       paket düzeyinde ve `Optional`'dan `Optional.Unset` olarak dışa aktarılır, böylece `Unset`'e
++       yalnızca `import soundness.*` ile ulaşılır. Derleyici türü `vacuous.Absence.Unset` olarak
++       yazdırır.
 +   entry .unsetEquality   `CanEqual[value, Unset]`: herhangi bir değer `Unset` ile karşılaştırılabilir
 +       Katı eşitlik altında `optional == Unset`, kendine ait `CanEqual`'ı olmayan bir `value`
 +       için aksi hâlde reddedilirdi; bu given ve `.equalityUnset` karşılaştırmaya iki sırada da
 +       izin verir; `absent` ve `present` de buna derlenir.
 +   entry .equalityUnset   `CanEqual[Unset, value]`: `Unset` herhangi bir değerle karşılaştırılabilir
-+   entry .apply   boş olabilen bir değeri bir `Optional`'a çevirir: `Optional(javaResult)`
-+       `Optional(value)`, `value` `null` olduğunda `Unset`, aksi hâlde `value`'dur. Bir
-+       Java API'sinin boş olabilen sonucu için giriş noktasıdır:
++
++ entry .Unset   tek yok değer, `Absence.Unset`'ten dışa aktarılır
++     Her `Optional`'ın bulunmadığında tuttuğu değer ve o değerin türü. Bu,
++     `Unset`'in bir anahtar sözcük gibi okunması için paket düzeyinde dışa aktarılan `Absence.Unset`'tir.
++     `== Unset` ile karşılaştırın (`Absence` içindeki `CanEqual` given'ları buna izin verir),
++     `case Unset =>` ile eşleyin ve bulunmayan bir `Optional[Text]`'i tür argümanı olmadan `Unset`
++     olarak oluşturun, çünkü `Unset` her `Optional`'a uyar.
 
 @ 0 3 0 0cb8dbc1a27ef7751cc182c7a861d41f
 + entry .default   bir türün celbedilmiş `Default` değeri: `default[Text]`, `t""`'dir

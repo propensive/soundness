@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 2 0 0d5fbd9ccfa9c6351355895a8b4b1795
++       de macro. `#parse` recebe um `Term` para o leitor, com a sua janela ajustada ao payload do
++       valor, e devolve um `Term` para o valor decodificado; `#measure` e `#write` devolvem, da
+
+@ 0 1 0 0f560515ef7becbc056cb87c29c430ce
++         o núcleo não carrega nenhuma dependência dos jars do compilador. É procurada pelo nome em
+
+@ 0 1 0 198a3ed8d78748780666bd619799e6c2
++       então uma coleção não pode ser analisada a partir da janela de um único campo: a recolha

@@ -279,3 +279,24 @@ jiku 2 language
 +   info
 +       la couche du compagnon de `Xml` qui contient le chemin de lecture qui matérialise
 +       l'arbre, et `in[Text over Xml]`
+
+@ 0 8 0 1876d35da96e24c40c86fba7716a81d9
++   detail
++       `Inlinable` est la contrepartie au moment des macros de `Xml.Parsable` : une classe de
++       types dont le `#parse` est un générateur exécuté au moment des macros, qui reçoit un
++       `Term` pour un `Xml.Reader` positionné juste à l'intérieur d'un élément ouvert et renvoie
++       un `Term` pour la valeur décodée, que la macro génératrice insère directement dans
++       l'analyseur qu'elle construit. Les enregistrements imbriqués, le regroupement des
++       collections et les analyseurs de feuilles personnalisés sont tous intégrés en ligne dans
++       un unique analyseur monomorphe, sans aiguillage à l'exécution, sans tableaux
++       d'instances et sans sauts d'adaptateurs entre analyseurs composés. Il suit exactement
++       l'`Inlinable` de jacinta pour JSON.
+
+@ 0 2 0 0d1e7015bdc4578605ae1cd442db63ac
++       Réfléchit `Self` lorsque `parse` est invoqué, si bien qu'aucune macro n'est nécessaire :
++       `Lucid[Self]` arrive avec l'appel.
+
+@ 0 3 0 18c3ed4db081ff0113c3891d4a3b694e
++   entry #parse   le générateur : d'un `Term` pour le lecteur vers un `Term` pour la valeur
++       Le lecteur est positionné avec l'élément courant tout juste ouvert. Les `Quotes` et le
++       `Lucid[Self]` arrivent avec l'appel.

@@ -1,20 +1,5 @@
 jiku 2 language
 
-% 0 1 0 04ca74f1b6c0c7661e69d6bb2fe49e3d
-
-% 0 1 0 06c9b06b07d2a2cf005e60ebef404cc1
-
-@ 0 11 0 08192d9d5c0c28d8071c75301139abd5
-+       Błąd jest identyfikowany trzema liczbami, które tworzą jego kod bolt. `module` to numer
-+       biblioteki, w której znajduje się błąd, zapisany w `s.tel` rejestru `bolt`; `number` to
-+       własny numer błędu w tej bibliotece, kolejny wolny w chwili pisania typu błędu, nigdy nie
-+       używany ponownie (wycofany numer pozostaje w rejestrze, odpowiednio oznaczony); a `variant`
-+       to numer przyczyny błędu – `number` przypadku jego `Reason`, enuma rozszerzającego
-+       `Clarification` – lub 0, gdy błąd nie ma przyczyn. Błąd jest opisany w
-+       `doc/work/errors/<module>.<number>.md` wraz z jego przyczyną i typowymi rozwiązaniami, dzięki
-+       czemu `↯/s.25.1` w zgłoszeniu użytkownika można sprawdzić, zamiast zgadywać. Błąd zapisany
-+       jako `Error(message)` ma `module = 0`: nie ma kodu, a `getMessage` to sam jego komunikat. Kod to `↯/s.25.1.2`, od którego zaczynają się `#labelled`, `getMessage` oraz komunikat `halt` czasu kompilacji.
-
 @ 0 11 0 072a024119b770ae1336e2dc3698d53a
 +   entry #fullClass   w pełni kwalifikowana nazwa klasy błędu, jako jej segmenty
 +   entry #className   prosta nazwa klasy błędu
@@ -76,30 +61,23 @@ jiku 2 language
 +       Normalizacja, którą stosuje `#text`; publiczna, by renderer mógł zastosować tę samą regułę
 +       do literału.
 
-! entry .halt   reports a compile error from a macro and aborts the expansion
-!     For macro implementations, with `Quotes` in scope. `halt(message)` reports the
-!     `Message`'s text (colored, through `Message#colorText`, when the compiler's `-color`
-!     setting is on) with `report.errorAndAbort`; `halt(message, position)` attaches a
-!     position. The numbered overloads prefix the diagnostic with the error's code as
-!     `↯/s.25.1 ` — `halt(module, number, message)`, `halt(module, number, message,
-!     position)` — or with its reason's number as `↯/s.25.1.2 `: `halt(module, number,
-!     reason, message)` and `halt(module, number, reason, message, position)`, where `reason`
-!     is a `Clarification`. The position parameter of the numbered
-!     forms is `Matchable`, and a value which is not a `quotes.reflect.Position` (or `null`)
-!     reports without one. Every macro-raised code has a page in `doc/errors`, like a runtime
-!     error's.
 @ 0 14 0 0e31a1745dba1ac50fb1f2b25580ab28
 + entry .halt   zgłasza błąd kompilacji z makra i przerywa rozwijanie
 +     Dla implementacji makr, z `Quotes` w zasięgu. `halt(message)` zgłasza tekst `Message`
-+     (pokolorowany przez `Message#colorText`, gdy włączone jest ustawienie `-color` kompilatora)
-+     przez `report.errorAndAbort`; `halt(message, position)` dołącza pozycję. Przeciążenia z
-+     numerami poprzedzają diagnostykę kodem błędu jako `↯/s.25.1 ` – `halt(module, number,
-+     message)`, `halt(module, number, message, position)` – albo numerem jego przyczyny jako
-+     `↯/s.25.1.2 `: `halt(module, number, reason, message)` i `halt(module, number, reason,
-+     message, position)`, gdzie `reason` to `Clarification`. Parametr pozycji w postaciach z
-+     numerami ma typ `Matchable`, a wartość, która nie jest `quotes.reflect.Position` (lub jest
++     (pokolorowany przez `Message#colorText`, gdy włączone jest ustawienie `-color`
++     kompilatora) przez `report.errorAndAbort`; `halt(message, position)` dołącza `Position`
++     z Gigantism, którą uzyskuje się z `Position.expansion`, z `position` termu `Term` albo ze
++     `span` innej pozycji. `Quotes` jest ostatnią klauzulą parametrów każdego z nich.
++     Przeciążenia z numerami poprzedzają diagnostykę kodem błędu jako `↯/s.25.1 ` –
++     `halt(module, number, message)`, `halt(module, number, message, position)` – albo numerem
++     jego przyczyny jako `↯/s.25.1.2 `: `halt(module, number, reason, message)` i
++     `halt(module, number, reason, message, position)`, gdzie `reason` to `Clarification`.
++     Parametr pozycji w postaciach z numerami ma typ `Matchable`: przyjmuje `Position` z
++     Gigantism albo `quotes.reflect.Position`, a wartość, która nie jest żadną z nich (lub jest
 +     `null`), daje zgłoszenie bez pozycji. Każdy kod zgłaszany przez makro ma stronę w
-+     `doc/work/errors`, tak jak kod błędu czasu wykonania.
++     `doc/errors`, tak jak kod błędu czasu wykonania.
+
+% 0 3 0 07236422911fef840d1011ce675beda0
 
 @ 0 6 0 1d404b3ebf4c095e0bf821ba1e0aabe1
 +       Reguły sekwencji ucieczki wspólne dla `m"…"` i innych interpolatorów, jako funkcje czasu

@@ -1,18 +1,158 @@
 jiku 2 language
 
-! # Machine-readable index of roadmap items. One `item` record per item across the
-! # nine track files in doc/roadmap/. This file is the single source of status:
-! # the prose files never claim completion; they link here.
-@ 0 6 0 011cb9d96dde30840906980f62b02235
-+ # Machine-readable index of roadmap items. One `item` record per item across the
-+ # nine track files in doc/roadmap/. This file is the single source of status:
-+ # the prose files never claim completion; they link here.
+% 0 6 0 011cb9d96dde30840906980f62b02235
 
-!   baseline  1669 while loops, 993 readUnchecked, 514 charAt in lib core (2026-10-21, after #2274 made the frozen Array the only immutable array; 1606, 476, 507 on 2026-09-25)
-!   criterion  no collection exposes a partial indexed apply (issue #1666); every remaining while is a shape doc/standards/loops.md sanctions, with a comment naming its invariant
+% 0 1 0 05b08efd2e9779f51030aac063c63102
+
+% 0 1 0 0816e868829daa7e0296fc50eca033a5
+
+@ 0 1 0 059f41865fc4196e08c1a9a591a1f9db
++   baseline  32 berkas memakai koleksi stdlib yang terurut (2026-12-06; 31 pada 2026-10-21; 32 pada 2026-09-25; 16 pada 2026-08-01)
+
+@ 0 1 0 083d852c601be438040e62ddbbb014ba
++   baseline  232 berkas mengimpor scala.collection, 116 di antaranya scala.collection.mutable (2026-12-06; 239 dan 115 pada 2026-10-21; 228 dan 106 pada 2026-09-25; 219 dan 170 pada 2026-08-01)
+
 @ 0 2 0 076eba0b9b578ae808bc3fc5eb886f32
-+   baseline  1669 loop while, 993 readUnchecked, 514 charAt di inti lib (2026-10-21, setelah #2274 menjadikan Array beku satu-satunya array imutabel; 1606, 476, 507 pada 2026-09-25)
++   baseline  1727 loop while, 993 readUnchecked, 524 charAt di inti lib (2026-12-06; 1669, 993, 514 pada 2026-10-21, setelah #2274 menjadikan Array beku satu-satunya array imutabel; 1606, 476, 507 pada 2026-09-25)
 +   criterion  tidak ada koleksi yang mengekspos apply berindeks parsial (issue #1666); setiap while yang tersisa adalah bentuk yang disahkan doc/standards/loops.md, dengan komentar yang menyebutkan invariannya
+
+@ 0 1 0 02002b56f377481b0474718007ea7ef9
++   baseline  337 kemunculan untrackedCaptures (2026-12-06; 385 pada 2026-10-21; 484 pada 2026-10-08; 507 pada 2026-10-07; 468 pada 2026-09-25; 288 pada 2026-08-01)
+
+@ 0 1 0 1ba794b2c891c93409ed024881183e08
++   baseline  total 864 kemunculan caps.unsafe: 195 unsafeAssumeSeparate, 296 unsafeAssumePure, 36 unsafeErasedValue, 337 untrackedCaptures; 0 tanpa tag (2026-12-06; 928 pada 2026-10-21; 1485 pada 2026-10-07; 1436 pada 2026-09-25; 929 pada 2026-08-01)
+
+@ 0 2 0 1b54203e361e91fa1df5081243a925c8
++   baseline  62 kemunculan tag [by-name-capture] (2026-12-06; 61 celah pada 2026-10-21; ~46 segel thunk murni pada 2026-10-07)
++   criterion  rep/byname-capture dapat dikompilasi di bawah rilis yang disematkan dan tidak ada tag [by-name-capture] yang tersisa
+
+% 0 2 0 0c040f229b992e561d771bfd59e1cad5
 
 @ 0 1 0 06ee319e3e4aeee80d45c8b54255e182
 +   criterion  doc/standards/capabilities.md ada, mendefinisikan setiap tag yang dikenali sensus, dan bagian-bagian resep di rep/DECISIONS.md menautkannya
+
+@ 0 3 0 1c986b1c34a79c5c1119396b164b5343
++   done  #2299 (2026-10-21)
++   baseline  105 dari 148 pustaka dibangun untuk JavaScript, 115 untuk Native; etc/check-compatibility.py membangkitkan ulang dan memeriksa berkas itu dalam make build (2026-12-06; 104 dan 108 dari 145 pada 2026-10-21; 101 dari 144 pada 2026-09-25; 94 dari 132 pada 2026-08-01)
++   criterion  CI membangkitkan ulang etc/compatibility.tsv, gagal jika ada divergensi, dan tidak ada pengecualian tanpa alasan
+
+% 0 1 0 0d3ead9ce414957215924aaf3dc99754
+
+% 1 1 0 11edbc2be65d0f9803357730e14b4dd7
+
+% 2 1 0 09f0fd9ec56cbe161a16955c6cd1e57e
+
+% 3 1 0 0b4061fdc0a9a6650c908505322b0103
+
+@ 0 2 0 1a969dc8d65a337c190827770006e607
++   baseline  facsimile hanya untuk JVM: dua pemanggilan AES-CBC pada javax.crypto, dan pembacaan yang dipetakan ke memori melalui backend JVM milik galilei (2026-12-06)
++   criterion  baris facsimile di etc/compatibility.tsv bernilai yes untuk JavaScript dan Native, dan suite-nya berjalan di keduanya
+
+% 2 1 0 05939c3af384e7cb157eaf568dcd29d8
+
+% 0 1 0 0d3ead9ce414957315924aaf3dc99755
+
+% 1 1 0 15f6f44e0ffc41680b6471c9cd99ba60
+
+% 2 1 0 05ebea82cf94f33c10a77e73ee98a5a1
+
+% 3 1 0 1086d4e1c173415514c49484472d434a
+
+@ 0 2 0 1a075cee49cb5c9c1d70b5d3dbb624f8
++   baseline  Keystore milik enigmatic membungkus java.security.KeyStore dan hanya membaca sertifikat; Apk.Signer milik anthology memakai java.security.Signature (2026-12-06)
++   criterion  enigmatic membaca keystore PKCS#12, termasuk kunci privatnya, di setiap platform; Apk.Signer milik anthology menandatangani dengan enigmatic dan tidak mengimpor apa pun dari java.security
+
+% 2 1 0 1a6c04a0ff5b1f9f0cd7d5f7660bd23b
+
+@ 0 2 0 0342e60df08fc49919528ec6a83cb3a4
++   baseline  52 tipe galat tidak membawa kode bolt; 261 halaman galat; tidak ada skrip paritas (2026-12-06; 41 dan 247 pada 2026-10-21; 40 dan 241 pada 2026-09-25; 39 dan 233 pada 2026-08-01)
++   criterion  pemeriksaan paritas di CI; git grep -hE 'extends +Error\((m"|[a-z])' -- lib | wc -l == 0
+
+@ 0 2 0 077d1573dbabf04418d78f69827e212a
++   baseline  setiap docJar yang dipublikasikan kosong; Fuel mengompilasi halaman API dari pustaka yang telah dikompilasi dan overlay di doc/soundness/api, dan halaman-halaman itu belum dipublikasikan per rilis (2026-12-06)
++   criterion  setiap komponen yang dipublikasikan memiliki dokumentasi API, yang dikompilasi oleh Fuel dan dipublikasikan per rilis
+
+% 0 1 0 00ebad01df39f26a1ca404d7982dfd5e
+
+% 1 1 0 10d5258bc44e16111f8fc23b4e9a9cee
+
+% 2 1 0 160167fbe4b0554d1e0c20c314d25719
+
+% 3 1 0 154d8336fb0d4e4510010b8e15c58e28
+
+@ 0 2 0 00c803696db1e6891d877ecc6790ed74
++   baseline  bahasa Inggris dan dua belas terjemahan di penyimpanan Jiku: fr, de, ja, ru, es, pt, it, zh, pl, tr, id, ko (2026-12-06)
++   criterion  make translations lolos pada setiap tag rilis
+
+% 2 1 0 1e8d3673ddcdd58519d03dd69d20218e
+
+@ 0 2 0 143c36c7683fc13307dd81e4cd9a427b
++   baseline  flame 0.14.0, fume 0.14.0, flare 0.15.0, fuel 0.16.0, dan jiku 0.12.0 disematkan di etc/tools; rilis saat ini 0.80.0; setiap rilis Pyrocosm membuka draf pull request yang memindahkan pin perkakasnya, dan tidak ada yang mengikat rilis Soundness pada build hijau dari setiap perkakas (2026-12-06; flame 0.8.0 dan rilis 0.72.0 pada 2026-10-21)
++   criterion  setiap perkakas yang disematkan di etc/tools dibangun dalam CI-nya sendiri terhadap setiap rilis Soundness yang baru sebelum rilis itu diumumkan
+
+% 0 1 0 0ac261ad4a27db660cb12f548a2a38ac
+
+@ 0 2 0 05955457f30e85f113347033a69572ee
++   baseline  fuel search mengueri API yang dikompilasi secara lokal berdasarkan nama, jenis, paket, tipe hasil, atau tipe parameter; belum ada rilis yang dipublikasikan yang dapat dicari (2026-12-06)
++   criterion  Fuel menjawab kueri nama, tipe, dan signature terhadap rilis saat ini (proyek Fluence, yang dulu dinamai untuk keperluan ini, tidak sedang dikembangkan)
+
+@ 0 2 0 091dbd30bea4769512767b025276a216
++   baseline  fume serve menampilkan sebuah eksekusi secara langsung di peramban; fume tidak menulis catatan git-note (2026-12-06)
++   criterion  catatan sebuah eksekusi fume yang disimpan dalam git note sesuai dengan apa yang di-stream oleh dasbor langsungnya
+
+@ 0 1 0 10f68462b56e583c1e8e23ec0d82270b
++   baseline  fume mengukur cakupan (#2488, #2515); tidak ada yang mencatatnya per commit (2026-12-06)
+
+% 0 1 0 08f9d0299a6552f51c317aab12ac2b33
+
+% 1 1 0 0e56fa3fc934aa6212d7e71d3f723171
+
+% 2 1 0 1bae84acd049e43e0cd80488b6602f09
+
+% 3 1 0 08ea96905d982a2a102d9a91ee4a7ed1
+
+@ 0 2 0 1aea48c5c811a4481808b3cd5ee7227a
++   baseline  fever 0.11.0 menjalankan skrip; perintah compile dan lsp-nya belum diimplementasikan (2026-12-06)
++   criterion  fever compile membangun proyek Scala multimodul, dan fever lsp menyajikan diagnostik ke editor
+
+% 2 1 0 1ed8858ae1e9854a03ab63c2c2e24cd1
+
+% 0 1 0 08f9d0299a6552f61c317aab12ac2b34
+
+% 1 1 0 12603261f2d3dc321b06e1b62bc09dfa
+
+% 2 1 0 012372ae2a95e05311a4bcb1c719088f
+
+% 3 1 0 0e6785609a83e92f10d739ecf9a2d6cc
+
+@ 0 2 0 0fae0f7b9bb1c2821fc8fae10b49f33c
++   baseline  perintah watch milik fume 0.17.0 keluar dengan keterangan belum diimplementasikan (2026-12-06)
++   criterion  fume watch menjalankan ulang tes yang terdampak ketika sebuah berkas sumber berubah
+
+% 2 1 0 0ab588c997a3335c1c1f47badb05eca2
+
+% 0 1 0 08f9d0299a6552f71c317aab12ac2b35
+
+% 1 1 0 16696a841c730e020335dc4f180f0a84
+
+% 2 1 0 13a45e74e49a4e8a19f9d6b7b9edaf4e
+
+% 3 1 0 13777c585f2b600a0095b990184f0360
+
+@ 0 2 0 142f6a33e85cbd1316334a7764b27cdd
++   baseline  make doccheck mengevaluasi fence tutorial melalui flame (etc/doccheck.py); fuel menyorot fence dan mengompilasinya terhadap assembly tes bila assembly itu ada (2026-12-06)
++   criterion  fuel compile mengompilasi dan menjalankan setiap fence di doc/, gagal pada fence yang tidak berhasil, dan etc/doccheck.py dihapus
+
+% 2 1 0 1271875f80c3f7361e534f3187812b2b
+
+@ 0 2 0 0c1e9801441f22cd1ca71c1778c46c21
++   baseline  tidak ada berkas changelog; release_notes.py (propensive/.github) merakit bagian Changes dari body pull request yang di-merge, dan doc/releases memuat catatan untuk 0.76.0–0.80.0; tidak ada yang menolak rilis tanpa catatan itu (2026-12-06)
++   criterion  changelog ada; rilis bersama (dikonfigurasi oleh etc/release) gagal ketika versi yang dirilis tidak memiliki entri
+
+@ 0 2 0 00825d5458e808f30f81797b20c6de63
++   baseline  etc/migration.md dan 0.65.0.md–0.81.0.md ada; direktif migrasi di etc/release menjadi gerbang rilis; tidak ada pemeriksaan pull request (2026-12-06; catatan hingga 0.73.0 pada 2026-10-21)
++   criterion  etc/migration.md ada; rilis (direktif migrasi di etc/release) menolak membuat tag tanpa etc/migration/<version>.md; sebuah pemeriksaan CI menggagalkan setiap pull request yang mengubah lib/**/src tanpa menyentuh etc/migration/<version>.md yang belum dirilis
+
+@ 0 2 0 1632942c23e21f2a023c0de2f061baa0
++   baseline  lira 0.5.0 membaca, merakit, menandatangani, dan memverifikasi berkas .lira, dengan round-trip per unit; tidak ada round-trip seluruh rilis (2026-12-06)
++   criterion  implementasi rujukan LIRA melakukan round-trip atas sebuah rilis Soundness secara identik byte demi byte dalam tes yang diskrip

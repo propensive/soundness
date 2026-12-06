@@ -1,4 +1,34 @@
 jiku 2 language
 
-@ 0 1 0 118a45ae32b158021ee1055d54320a6d
-+ bits. As chamadas das próprias bibliotecas nomeiam `Random.secure`, um gerador partilhado sobre
+@ 0 4 0 0971c770bc2c9d1911ea14e3cb1dc5e6
++ Cada uma das 148 bibliotecas deve ter um único propósito que possa ser nomeado. Um utilizador que
++ precisa de JSON deve receber JSON, e não um framework de testes ou um leitor de PDF por meio de
++ alguma dependência esquecida. Fronteiras nítidas mantêm as aplicações pequenas, os builds rápidos,
++ e cada biblioteca pequena o bastante para caber na cabeça.
+
+@ 0 4 0 1bf33196384c7fe11afd12a871dacde7
++ As bibliotecas crescem, e o código acumula-se onde foi necessário pela primeira vez. O grafo de
++ dependências mostra isso: uma longa cadeia de bibliotecas que precisam de compilar uma após a outra, e
++ o mesmo algoritmo escrito em vários lugares porque a única cópia existente vivia num lugar
++ incômodo de usar como dependência.
+
+% 0 2 0 0ddb89e59e33390a1963d00577213723
+
+% 0 1 0 134ba95cc82b93cc1a26bca33f1ef10b
+
+@ 0 1 0 1e842d7a1c299fa600c8e5afdeab11f6
++ tratada. As dependências que nada usava desapareceram. Onde uma biblioteca dependia de outra por causa
+
+@ 0 1 0 1ef9bb8a2fcfe05608dcfe70e4f2c5ea
++ codecs e formatos que vinham agrupados estão separados, de modo que usar um deles já não compila
+
+@ 0 1 0 03ec95cc32f3e6b0162f2901e5b94e0f
++ As bibliotecas fundamentais livram-se das suas últimas dependências desnecessárias (`mod-10`). Com
+
+@ 0 1 0 0c05519f77ecb6f2012b1317a6335e9f
++ do maquinário que faz isso. Elas passam para um núcleo partilhado (`mod-6`), com os benchmarks
+
+@ 0 3 0 1da37e1bdd28ef110ed44b0868dae8ea
++ Foram propostas unificações maiores, como um único motor para todos os formatos e uma árvore
++ partilhada para documentos. Nenhuma está programada. Cada uma é considerada pelos seus méritos
++ antes de qualquer trabalho começar (`mod-7`).

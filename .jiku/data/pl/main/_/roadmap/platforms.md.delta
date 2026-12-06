@@ -1,411 +1,57 @@
 jiku 2 language
 
-! `etc/compatibility.tsv` records the matrix, and `etc/check-compatibility.py` (run by `make
-! build`) regenerates its platform columns from `build.mill` — each component's `scalaJs`/
-! `scalaNative` flags and `sources`/`jsSources`/`nativeSources` source sets — and fails on any
-! divergence from the committed copy or on an exclusion with no reason in `notes`. The matrix is
-! therefore a contract: a module added without a row, or a flag flipped without the file, fails
-! the build, and the only hand-written content is the reason for every `no` or `core` cell.
-!
-! Done when: the ordinary build regenerates the manifest, fails on divergence from the committed
-! copy, and no exclusion row has an empty reason — met by `etc/check-compatibility.py`. Interim gauge:
-!
-!     grep -v '^#' etc/compatibility.tsv | awk -F'\t' '$3=="yes"{n++} END{print n}'    # 104 → 145 minus inherent exclusions
-!
-! ## plat-2: Android in the ordinary build
-!
-! Horizon: near → mid
-!
-! The dexing and APK-signing path works but is gated on `ANDROID_HOME` and excluded from CI. An
-! Android application should be built and signed on every attested run, so regressions surface
-! immediately rather than on the next manual attempt.
-!
-! Done when: `make attest` includes the Android stage, and CI records a signed APK for every
-! release.
-!
-! ## plat-3: JavaScript and Native at full non-excluded coverage
-!
-! Horizon: mid
-! Needs: plat-1
-!
-! Every module builds for JavaScript and Native unless its exclusion reason is inherent, and
-! Native coverage is verified by the real binary link check throughout, not compilation alone.
-!
-! Done when: the manifest shows no JavaScript or Native exclusion whose reason is not inherent,
-! and the Native link check covers every Native-capable module.
-!
-! No known non-inherent Native gap remains. Closed on 2026-10-22: guillotine's pseudo-terminal,
-! rewritten over Scala Native's C interop (`posix_openpt`, `posix_spawn`, `poll`; the JVM one is
-! Panama), so `Command#pty` runs real terminals on Native. Closed on
-! 2026-10-21: coaxial's native backend joins multicast groups (bringing syndesis to Native);
-! telekinesis's `soundnessHttp` client moved into the cross-compiling `telekinesis.sockets`, giving
-! Native an `Http.Backend` (HTTP/1.1, over coaxial's OpenSSL connection for `https`); and
-! hellenism's classloader construction moved into a `core-jvm` source set, so `cp"…"` resources,
-! cataclysm's HTML stylesheets and the seven WASI backends compile for Native too.
-!
-! Cryptography is no longer a JavaScript exclusion: enigmatic's pure-Scala `SoundnessCrypto`
-! (AES in every mode, HMAC, AES-GCM, ChaCha20-Poly1305, X25519, Ed25519) backs the Scala.js and
-! Scala Native builds, and `import providers.soundnessProvider` selects it anywhere. What it does
-! not cover — RSA, DSA, ECDSA, ML-DSA — stays with the JDK and OpenSSL. A provider over the
-! browser's Web Crypto API is gated on JSPI: `crypto.subtle` is Promise-only and the `Crypto`
-! contract is synchronous, so it needs the fork's `js.async`/`js.await` proven under the Wasm
-! backend first (plat-6); with that, Web Crypto slots in as an alternative provider for the
-! primitives it has, without an API change.
-!
-! The link check links again (2026-10-22): Proscala 1.0.4 publishes its supplementary library as
-! `proscala-library_native0.5_3`, so `scala.caps.SharedUnscoped` (which every Native link then
-! reached through `contingency.ThrowTactic`; since #2328 only `scala.Spreadable` is reached) has
-! NIR from the toolchain itself, through
-! `nativeToolchain.runtimeDeps`; the one-trait `nativelink.shim` that bridged the gap is gone. The
-! same release carries `tasty-core` for Scala.js and Scala Native, which is what lets
-! `hyperbole.tasty` read TASTy on both without the compiler. `nativelink.binary` runs on every
-! attest, exercising the FFI, filesystem, sockets, supervisors, the pseudo-terminal and OpenSSL;
-! widening it to every Native-capable module (and reviving `nativelink.testSuites`) remains.
-!
-! ## plat-4: WASI beyond the first seven backends
-!
-! Horizon: mid → long
-! Baseline: 7 WASI backends; HTTP sends any method with a body, sockets are TCP-only (measured 2026-09-25; HTTP was GET-only on 2026-08-01)
-!
-! The WASI slice — environment, clock, random, sockets, filesystem, HTTP, stdio — proves the WIT
-! component-model approach; parity requires the full HTTP method set, UDP, and backends for every
-! module whose domain WASI can express. The compiler side of this is within reach: Soundness is
-! built with Proscala, so the Wasm backend and the binding generation (today an out-of-tree
-! `wit-bindgen` fork, to be vendored) are ours to fix. The genuinely external gate is WASI
-! itself: its interfaces must mature far enough to express what the backends need.
-!
-! Done when: the manifest's WASI column matches the JavaScript column except where the exclusion
-! reason names a missing WASI capability. Interim gauge:
-!
-!     ls -d lib/*/src/wasi | wc -l    # 7 and rising
-!
-! A component is now deployable as well as runnable: `Image.wasm` (embarcadero) packages one as a
-! Wasm OCI Artifact, anthology's `OciImage` format reaches that from a compilation in one path, and
-! `make wasm-e2e` serves the packaged HTTP component under `wasmtime serve`. What is still missing
-! between here and a Wasm workload running on a cluster is distribution — nothing in the tree speaks
-! the OCI registry protocol, so an artifact reaches a registry only via `skopeo` or `ctr` — and the
-! containerd client cannot yet name a Wasm runtime when it creates a container.
-!
-! ## plat-5: the parity statement holds
-!
-! Horizon: long
-! Needs: plat-4
-!
-! The end-state, stated as a fact about the manifest: no exclusion reason anywhere in it means
-! "not yet". Every reason is inherent — the platform cannot support the capability — and the
-! manifest's reasons are themselves the completion signal.
-!
-! Done when: every exclusion reason in `etc/compatibility.tsv` describes an inherent platform
-! limitation, and a reason vocabulary check in CI enforces the distinction.
-!
-! ## plat-7: degustation atomizes TASTy without the compiler
-!
-! Horizon: mid
-! Needs: plat-3
-! Baseline: `degustation.core` (1,179 lines) drives `scala3-tasty-inspector` over the compiler's reflection; JVM-only, with `scala3-compiler_3` on its classpath (measured 2026-10-23)
-!
-! degustation — the `tasty/1` atomizer behind LIRA's Scala discipline — is the last module
-! kept off JavaScript and Native by the compiler for a reason that is not inherent: the
-! discipline is *defined* over the compiler's semantic model (`tasty.md` §4), so the atomizer
-! pattern-matches `quotes.reflect` types and asks symbols for their `fullName`, `signature`,
-! `children` and flags. Proscala 1.0.4 publishes `tasty-core` for all three platforms, and
-! `hyperbole.tasty` already reads TASTy through it, so the question is what degustation needs
-! beyond the bytes. Scoped on 2026-10-23:
-!
-! - **Structural, and free from raw TASTy**: modifiers (`tasty/1`'s whole flag set,
-!   `PRIVATEqualified` for the visibility rule, `ARTIFACT`/`SYNTHETIC`), annotations (including
-!   the `@Child` annotations that are the sealed/enum child list, in declaration order), a
-!   template's parents, self type, type parameters and declarations, every member's declared
-!   type (parameter and result `tpt`s, bounds, aliases), inline and macro bodies as trees with
-!   local symbols addressable for alpha-normalization, package-qualified references
-!   (`TERMREFpkg`/`TYPEREFpkg`), and — on the *referencing* side — the erased signature itself,
-!   which every `TERMREF` to an overloaded member carries in its `SIGNED` name. The compiler's
-!   `LazyRef` placeholders, which §7 has to special-case, do not exist in the file.
-! - **Semantic, and needing a model of the dependency classpath**: two things only. (1) The
-!   erased-signature disambiguator of a *declaration*'s key (§6): erasing a declared parameter
-!   type means dealiasing it, erasing an opaque type and a value class to their underlying
-!   types, a type-parameter reference to its bound, and an intersection by the class/trait
-!   distinction of its parts — each of which asks what a referenced type *is*, in a dependency's
-!   TASTy or a Java classfile. (2) The declaring owner of a selected member (§6 "keying is by
-!   declaration", `TastyDiscipline`): `play.title` pickles as `title`'s signed name against
-!   `play`'s type, and finding that `title` is declared in `Base` is a member lookup along `Play`'s
-!   parents. Neither needs subtyping, type inference, as-seen-from substitution or completion
-!   order; both need the classpath loaded lazily, which is what `tasty-query` exists to do.
-!
-! Three ways to close it:
-!
-! 1. **Own semantic layer over `tasty-core`** (recommended): five components, listed below,
-!    of roughly 6,000 lines against `tasty-query`'s 19,000, because degustation needs none of
-!    its subtyping, type maps or Scala 2 pickle reader.
-! 2. **Depend on `tasty-query`**: ~1,000 lines changed, but a 19,000-line dependency published
-!    for the JVM and Scala.js only — Native would need a cross-build published by us, as
-!    Proscala now does for `tasty-core` — whose erasure and member resolution are its own
-!    reimplementation of the compiler's, with the same coupling to each Scala release.
-! 3. **Leave it on the compiler** and classify the exclusion as inherent: atomization runs at
-!    assembly and publish time, where a JVM is at hand. Honest today, but it rules out
-!    atomizing from a Native or Wasm build tool, which is the reason to want it.
-!
-! The first option's components and their estimated sizes:
-!
-! ```tabular
-! column  Component
-! column  Lines
-! column  Notes
-! row  a tree unpickler into plain data  ~2,000  `hyperbole.tasty` contributes the header and name table
-! row  a lazy classpath loader over directories and jars, with a Java classfile reader for class kind, type parameters and member descriptors  ~1,200
-! row  Scala 3 erasure and signature spelling  ~900  after dotc's `TypeErasure` and `Signature`
-! row  member lookup along parents  ~300
-! row  the atomizer re-expressed over the data model  ~1,200  the encoding rules unchanged
-! ```
-!
-! Either of the first two is a new discipline, `tasty/2` (`tasty.md` §1: any change to the
-! canonicalization is a new discipline): §4 extraction over raw TASTy instead of the compiler's
-! model; §6, §11 and §12 spelling erasure as the discipline defines it rather than "as the
-! compiler computes it"; §7 losing the `LazyRef` clause; §14's promise becoming checkable in
-! fact, since two toolchains can no longer disagree about a model only one of them builds. The
-! verification is differential: run the new atomizer and the compiler-driven one over every
-! `*.tasty` Soundness publishes and demand identical (key, class, value) listings — the existing
-! "a real module's TASTy atomizes" tests are the seed of that corpus — before the compiler-driven
-! one is retired.
-!
-! Progress (2026-10-23, branch `degustation-tasty`): option 1 built. `degustation.tasty` holds the
-! data model, the reader, the classpath `Universe`, `Erasure` and `Degustation.atomize`, and
-! crosses to all three platforms; `degustation.core` keeps `Inspection.atomize` as its filesystem
-! face (directories and jars through `java.util.zip`, the JDK's classes through the platform
-! class loader) and is JVM-only for that reason, with no compiler dependency. Over the 147 build
-! modules the atoms are byte-identical to the compiler-driven atomizer's except where the
-! compiler's output was an artifact of the run (`tasty.md` §16); the compiler-driven atomizer is
-! the test suite's oracle. `tasty.md` describes `tasty/2`.
-!
-! Done when: `degustation.core` depends on `tasty-core` and not on the compiler, builds for
-! JavaScript and Native (or its filesystem face is shown to be the only JVM residue, and a
-! Native build tool can supply the JDK's classes as a jar), and atomizes the Soundness corpus
-! identically to the compiler-driven atomizer it replaces; `tasty.md` describes `tasty/2`.
-!
-! ## plat-6: the browser is a first-class application target
-!
-! Horizon: mid
-!
-! Compiling for JavaScript is necessary but not sufficient: a website built with Soundness
-! should be written in Soundness end-to-end, with the front-end in Scala.js and every web API —
-! DOM, fetch, storage, media — reached through typed facades generated from WebIDL by
-! xenophile, over querencia's typed DOM. No hand-written JavaScript, no untyped `js.Dynamic`
-! seams. The proof is dogfood: soundness.dev's own front-end, served by the in-tree website,
-! built this way.
-!
-! Done when: the soundness.dev front-end ships as Soundness-compiled Scala.js, with all web API
-! access through generated typed facades, and builds in the ordinary build.
+@ 0 5 0 1f6019f3849498440ada1c5ef24aa30d
++ Oprogramowanie działa na JVM, w przeglądarkach, jako natywne pliki wykonywalne, w środowiskach
++ uruchomieniowych WebAssembly i na urządzeniach z Androidem. Platforma, która ma wszystko w
++ zestawie, musi to wszystko mieć we wszystkich tych miejscach. Nie każda biblioteka może działać
++ wszędzie, bo przeglądarka nie ma systemu plików. Ale każdy brak powinien być nieodłączną cechą
++ platformy, stwierdzony i sprawdzany, a budowanie dla dowolnej platformy docelowej nie powinno być
++ trudniejsze niż dla JVM.
+
+@ 0 1 0 14fe6ad8dfdc83851545dbe9458a5b7e
++ ## Stan obecny
+
+@ 0 3 0 14cc0834c1fefda801be3c9100b4ee12
++ Tabela zapisuje dla każdej ze 148 bibliotek, dla których platform się buduje, oraz przyczynę
++ każdego wyłączenia. Kompilacja generuje tabelę na nowo i kończy się niepowodzeniem, jeśli ta się
++ zmieniła, więc obsługi platformy nie da się utracić niepostrzeżenie.
+
+@ 0 7 0 168362af014f857b05638ffe1db4b94e
++ column  Platforma docelowa
++ column  Dziś
++ row  JVM  każda biblioteka
++ row  JavaScript  105 bibliotek
++ row  Native  115 bibliotek
++ row  WebAssembly  siedem backendów w modelu komponentów: środowisko, zegary, losowość, standardowe strumienie, pliki, HTTP i gniazda TCP
++ row  Android  aplikacje są kompilowane, pakowane i podpisywane bez Android SDK, ale jeszcze nie w ramach każdej kompilacji
+
+@ 0 3 0 031ab40eec1ba2600b6eb0fc53746403
++ Kryptografia nie zależy już od platformy: czysta implementacja popularnych szyfrów, podpisów i
++ wymian kluczy obsługuje JavaScript i kod natywny. Czytnik skompilowanych interfejsów Scali działa
++ bez kompilatora na każdej platformie.
+
+@ 0 1 0 0a5da0a7416139a91793700a8d8124cf
++ ## Co dalej
+
+@ 0 4 0 021831e4b910b2d7062188b53e67821c
++ Android dołącza do zwykłej kompilacji, a każde wydanie tworzy podpisaną aplikację (`plat-2`).
++ Wraz z tym zamykają się dwie luki. Magazyny kluczy są odczytywane, a pakiety Androida
++ podpisywane, własną kryptografią platformy i bez JDK (`plat-9`). Obsługa PDF, dziś przywiązana do
++ JVM przez pliki mapowane w pamięci i jeden tryb szyfru, przechodzi na JavaScript i kod natywny
++ (`plat-8`).
+
+@ 0 3 0 1e0e8263f31a6cc71e1fe3f32099b34c
++ Następnie JavaScript i kod natywny rozrastają się o każdą bibliotekę, której wyłączenie nie jest
++ nieuniknione (`plat-3`), a narzędzie czytające skompilowane interfejsy Scali pozbywa się ostatniej
++ zależności od kompilatora (`plat-7`).
+
+@ 0 3 0 078b706a7278101a0d54da3579a3226d
++ Przeglądarka staje się pełnoprawną platformą docelową aplikacji (`plat-6`). Do webowych API
++ sięga się przez typowane interfejsy generowane z ich standardowych definicji, a dowodem jest
++ własny front-end tej witryny, napisany z Soundness i skompilowany do JavaScriptu.
+
 @ 0 4 0 068ed32cd4d89ef90864004cfaae1d9c
-+ `etc/compatibility.tsv` zapisuje macierz, a `etc/check-compatibility.py` (uruchamiany przez
-+ `make build`) generuje na nowo jej kolumny platform z `build.mill` – z flag `scalaJs`/
-+ `scalaNative` każdego komponentu i zbiorów źródeł `sources`/`jsSources`/`nativeSources` – i
-+ zawodzi przy każdej rozbieżności z zatwierdzoną kopią lub przy wykluczeniu bez przyczyny w
-+ `notes`. Macierz jest więc kontraktem: moduł dodany bez wiersza albo flaga przestawiona bez
-+ zmiany pliku powodują niepowodzenie kompilacji, a jedyną treścią pisaną ręcznie jest przyczyna
-+ każdej komórki `no` lub `core`.
-+
-+ Ukończone, gdy: zwykła kompilacja generuje manifest na nowo, zawodzi przy rozbieżności z
-+ zatwierdzoną kopią, a żaden wiersz wykluczenia nie ma pustej przyczyny – spełnione przez
-+ `etc/check-compatibility.py`. Wskaźnik pośredni:
-+
-+     grep -v '^#' etc/compatibility.tsv | awk -F'\t' '$3=="yes"{n++} END{print n}'    # 104 → 145 minus inherent exclusions
-+
-+ ## plat-2: Android w zwykłej kompilacji
-+
-+ Horyzont: bliski → średni
-+
-+ Ścieżka dexowania i podpisywania APK działa, ale zależy od `ANDROID_HOME` i jest wyłączona z
-+ CI. Aplikacja na Androida powinna być kompilowana i podpisywana przy każdym poświadczanym
-+ przebiegu, aby regresje ujawniały się natychmiast, a nie przy następnej ręcznej próbie.
-+
-+ Ukończone, gdy: `make attest` obejmuje etap Androida, a CI zapisuje podpisany APK dla każdego
-+ wydania.
-+
-+ ## plat-3: JavaScript i Native z pełnym pokryciem poza wykluczeniami
-+
-+ Horyzont: średni
-+ Wymaga: plat-1
-+
-+ Każdy moduł kompiluje się dla JavaScriptu i Native, chyba że przyczyna jego wykluczenia jest
-+ nieodłączna, a pokrycie Native jest wszędzie weryfikowane rzeczywistym sprawdzeniem konsolidacji
-+ pliku binarnego, a nie samą kompilacją.
-+
-+ Ukończone, gdy: manifest nie wykazuje żadnego wykluczenia JavaScriptu ani Native, którego
-+ przyczyna nie jest nieodłączna, a sprawdzenie konsolidacji Native obejmuje każdy moduł zdolny
-+ do działania na Native.
-+
-+ Nie pozostaje żadna znana luka Native, która nie byłaby nieodłączna. Zamknięte 2026-10-22:
-+ pseudoterminal guillotine, przepisany na interoperacyjność z C w Scala Native (`posix_openpt`,
-+ `posix_spawn`, `poll`; wersja JVM używa Panamy), dzięki czemu `Command#pty` uruchamia
-+ prawdziwe terminale na Native. Zamknięte 2026-10-21: natywny backend coaxial dołącza do grup
-+ multicastowych (co przenosi syndesis na Native); klient `soundnessHttp` z telekinesis
-+ przeniesiono do kompilowanego na wiele platform `telekinesis.sockets`, co daje Native
-+ `Http.Backend` (HTTP/1.1, przez połączenie OpenSSL z coaxial dla `https`); a konstrukcję
-+ classloadera w hellenism przeniesiono do zbioru źródeł `core-jvm`, więc zasoby `cp"…"`, arkusze
-+ stylów HTML z cataclysm i siedem backendów WASI także kompilują się dla Native.
-+
-+ Kryptografia nie jest już wykluczeniem JavaScriptu: czysto scalowy `SoundnessCrypto` z
-+ enigmatic (AES w każdym trybie, HMAC, AES-GCM, ChaCha20-Poly1305, X25519, Ed25519) obsługuje
-+ kompilacje Scala.js i Scala Native, a `import providers.soundnessProvider` wybiera go
-+ wszędzie. To, czego nie obejmuje – RSA, DSA, ECDSA, ML-DSA – pozostaje przy JDK i OpenSSL.
-+ Dostawca oparty na Web Crypto API przeglądarki zależy od JSPI: `crypto.subtle` działa wyłącznie
-+ na obietnicach (Promise), a kontrakt `Crypto` jest synchroniczny, więc wymaga najpierw
-+ sprawdzenia `js.async`/`js.await` z forka pod backendem Wasm (plat-6); gdy to nastąpi, Web
-+ Crypto wejdzie jako alternatywny dostawca dla prymitywów, które ma, bez zmiany API.
-+
-+ Sprawdzenie konsolidacji znów konsoliduje (2026-10-22): Proscala 1.0.4 publikuje swoją
-+ bibliotekę uzupełniającą jako `proscala-library_native0.5_3`, więc `scala.caps.SharedUnscoped`
-+ (do którego każda konsolidacja Native docierała wtedy przez `contingency.ThrowTactic`; od #2328
-+ osiągany jest tylko `scala.Spreadable`) ma NIR z samego toolchainu, przez
-+ `nativeToolchain.runtimeDeps`; jednotraitowy `nativelink.shim`, który wypełniał tę lukę,
-+ zniknął. To samo wydanie zawiera `tasty-core` dla Scala.js i Scala Native, co pozwala
-+ `hyperbole.tasty` czytać TASTy na obu bez kompilatora. `nativelink.binary` działa przy każdym
-+ poświadczeniu, sprawdzając FFI, system plików, gniazda, nadzorców, pseudoterminal i OpenSSL;
-+ pozostaje rozszerzyć go na każdy moduł zdolny do działania na Native (i przywrócić
-+ `nativelink.testSuites`).
-+
-+ ## plat-4: WASI poza pierwszymi siedmioma backendami
-+
-+ Horyzont: średni → daleki
-+ Stan wyjściowy: 7 backendów WASI; HTTP wysyła dowolną metodę z treścią, gniazda obsługują tylko
-+ TCP (pomiar 2026-09-25; w dniu 2026-08-01 HTTP obsługiwało tylko GET)
-+
-+ Wycinek WASI – środowisko, zegar, losowość, gniazda, system plików, HTTP, stdio – dowodzi
-+ słuszności podejścia opartego na modelu komponentów WIT; parytet wymaga pełnego zestawu metod
-+ HTTP, UDP oraz backendów dla każdego modułu, którego dziedzinę WASI potrafi wyrazić. Strona
-+ kompilatora jest w zasięgu ręki: Soundness kompiluje się kompilatorem Proscala, więc backend
-+ Wasm i generowanie wiązań (dziś fork `wit-bindgen` poza drzewem, do włączenia do repozytorium)
-+ możemy naprawiać sami. Prawdziwie zewnętrzną bramką jest samo WASI: jego interfejsy muszą
-+ dojrzeć na tyle, by wyrazić to, czego potrzebują backendy.
-+
-+ Ukończone, gdy: kolumna WASI manifestu odpowiada kolumnie JavaScriptu, z wyjątkiem miejsc, w
-+ których przyczyna wykluczenia wskazuje brakującą możliwość WASI. Wskaźnik pośredni:
-+
-+     ls -d lib/*/src/wasi | wc -l    # 7 and rising
-+
-+ Komponent można teraz nie tylko uruchomić, ale i wdrożyć: `Image.wasm` (embarcadero) pakuje go
-+ jako Wasm OCI Artifact, format `OciImage` z anthology osiąga to z kompilacji jedną ścieżką, a
-+ `make wasm-e2e` serwuje spakowany komponent HTTP pod `wasmtime serve`. Między tym miejscem a
-+ obciążeniem Wasm działającym w klastrze brakuje jeszcze dystrybucji – nic w drzewie nie mówi
-+ protokołem rejestru OCI, więc artefakt trafia do rejestru tylko przez `skopeo` lub `ctr` – a
-+ klient containerd nie potrafi jeszcze wskazać środowiska uruchomieniowego Wasm przy tworzeniu
-+ kontenera.
-+
-+ ## plat-5: deklaracja parytetu jest prawdziwa
-+
-+ Horyzont: daleki
-+ Wymaga: plat-4
-+
-+ Stan końcowy, wyrażony jako fakt dotyczący manifestu: żadna przyczyna wykluczenia nigdzie w nim
-+ nie oznacza „jeszcze nie”. Każda przyczyna jest nieodłączna – platforma nie może obsługiwać danej
-+ możliwości – a same przyczyny w manifeście są sygnałem ukończenia.
-+
-+ Ukończone, gdy: każda przyczyna wykluczenia w `etc/compatibility.tsv` opisuje nieodłączne
-+ ograniczenie platformy, a sprawdzenie słownictwa przyczyn w CI egzekwuje to rozróżnienie.
-+
-+ ## plat-7: degustation atomizuje TASTy bez kompilatora
-+
-+ Horyzont: średni
-+ Wymaga: plat-3
-+ Stan wyjściowy: `degustation.core` (1179 wierszy) steruje `scala3-tasty-inspector` przez
-+ refleksję kompilatora; tylko JVM, z `scala3-compiler_3` na ścieżce klas (pomiar 2026-10-23)
-+
-+ degustation – atomizator `tasty/1` stojący za dyscypliną Scali w LIRA – to ostatni moduł
-+ trzymany z dala od JavaScriptu i Native przez kompilator z przyczyny, która nie jest
-+ nieodłączna: dyscyplina jest *zdefiniowana* nad modelem semantycznym kompilatora (`tasty.md`
-+ §4), więc atomizator dopasowuje do wzorca typy `quotes.reflect` i pyta symbole o ich
-+ `fullName`, `signature`, `children` i flagi. Proscala 1.0.4 publikuje `tasty-core` dla
-+ wszystkich trzech platform, a `hyperbole.tasty` już czyta przez niego TASTy, więc pytanie
-+ brzmi, czego degustation potrzebuje poza bajtami. Zakres ustalony 2026-10-23:
-+
-+ - **Strukturalne i dostępne wprost z surowego TASTy**: modyfikatory (cały zestaw flag
-+   `tasty/1`, `PRIVATEqualified` dla reguły widoczności, `ARTIFACT`/`SYNTHETIC`), adnotacje (w
-+   tym adnotacje `@Child`, które stanowią listę potomków typu zapieczętowanego lub wyliczenia,
-+   w kolejności deklaracji), rodzice szablonu, typ self, parametry typu i deklaracje,
-+   zadeklarowany typ każdej składowej (`tpt` parametrów i wyniku, ograniczenia, aliasy), ciała
-+   inline i makr jako drzewa z lokalnymi symbolami adresowalnymi dla normalizacji alfa,
-+   odwołania kwalifikowane pakietem (`TERMREFpkg`/`TYPEREFpkg`) oraz – po stronie
-+   *odwołującej się* – sama wymazana sygnatura, którą każdy `TERMREF` do przeciążonej
-+   składowej niesie w swojej nazwie `SIGNED`. Zastępniki `LazyRef` kompilatora, które §7 musi
-+   obsługiwać jako przypadek szczególny, nie istnieją w pliku.
-+ - **Semantyczne i wymagające modelu ścieżki klas zależności**: tylko dwie rzeczy. (1)
-+   Rozróżniacz wymazanej sygnatury w kluczu *deklaracji* (§6): wymazanie zadeklarowanego typu
-+   parametru oznacza rozwinięcie jego aliasów, wymazanie typu nieprzezroczystego i klasy
-+   wartości do ich typów bazowych, odwołania do parametru typu do jego ograniczenia, a
-+   przecięcia według rozróżnienia klasa/trait jego części – a każde z nich pyta, czym *jest*
-+   typ, do którego się odwołano, w TASTy zależności lub w pliku klasy Javy. (2) Właściciel
-+   deklarujący wybranej składowej (§6 „kluczowanie odbywa się według deklaracji”,
-+   `TastyDiscipline`): `play.title` serializuje się jako podpisana nazwa `title` względem typu
-+   `play`, a ustalenie, że `title` jest zadeklarowane w `Base`, to wyszukanie składowej wzdłuż
-+   rodziców `Play`. Żadna z nich nie potrzebuje podtypowania, inferencji typów, podstawienia
-+   as-seen-from ani kolejności uzupełniania; obie potrzebują leniwie ładowanej ścieżki klas, do
-+   czego służy właśnie `tasty-query`.
-+
-+ Trzy sposoby zamknięcia tej sprawy:
-+
-+ 1. **Własna warstwa semantyczna nad `tasty-core`** (zalecane): pięć komponentów, wymienionych
-+    poniżej, liczących łącznie około 6000 wierszy wobec 19 000 w `tasty-query`, ponieważ
-+    degustation nie potrzebuje jego podtypowania, odwzorowań typów ani czytnika pickli Scali 2.
-+ 2. **Zależność od `tasty-query`**: zmiana ok. 1000 wierszy, ale za cenę 19-tysięcznowierszowej
-+    zależności publikowanej tylko dla JVM i Scala.js – Native wymagałby publikowanej przez nas
-+    kompilacji międzyplatformowej, tak jak Proscala robi teraz dla `tasty-core` – której
-+    wymazywanie i rozwiązywanie składowych to jej własna reimplementacja tych z kompilatora, z
-+    tym samym sprzężeniem z każdym wydaniem Scali.
-+ 3. **Pozostawienie tego kompilatorowi** i zaklasyfikowanie wykluczenia jako nieodłącznego:
-+    atomizacja odbywa się w czasie składania i publikacji, gdy JVM jest pod ręką. Uczciwe na
-+    dziś, ale wyklucza atomizację z narzędzia kompilacji Native lub Wasm, a to właśnie jest
-+    powód, by jej chcieć.
-+
-+ Komponenty pierwszej opcji i ich szacowane rozmiary:
-+
-+ ```tabular
-+ column  Komponent
-+ column  Wiersze
-+ column  Uwagi
-+ row  deserializator drzew do zwykłych danych  ~2000  `hyperbole.tasty` wnosi nagłówek i tablicę nazw
-+ row  leniwy loader ścieżki klas nad katalogami i plikami jar, z czytnikiem plików klas Javy dla rodzaju klasy, parametrów typu i deskryptorów składowych  ~1200
-+ row  wymazywanie Scali 3 i zapis sygnatur  ~900  wzorowane na `TypeErasure` i `Signature` z dotc
-+ row  wyszukiwanie składowych wzdłuż rodziców  ~300
-+ row  atomizator wyrażony na nowo nad modelem danych  ~1200  reguły kodowania bez zmian
-+ ```
-+
-+ Każda z dwóch pierwszych opcji to nowa dyscyplina, `tasty/2` (`tasty.md` §1: każda zmiana
-+ kanonizacji to nowa dyscyplina): ekstrakcja z §4 nad surowym TASTy zamiast nad modelem
-+ kompilatora; §6, §11 i §12 zapisujące wymazywanie tak, jak definiuje je dyscyplina, a nie „tak,
-+ jak oblicza je kompilator”; §7 tracący klauzulę `LazyRef`; obietnica z §14 staje się faktycznie
-+ sprawdzalna, ponieważ dwa toolchainy nie mogą się już różnić co do modelu, który buduje tylko
-+ jeden z nich. Weryfikacja jest różnicowa: uruchomić nowy atomizator i ten sterowany przez
-+ kompilator na każdym `*.tasty` publikowanym przez Soundness i wymagać identycznych list
-+ (klucz, klasa, wartość) – istniejące testy „TASTy rzeczywistego modułu się atomizuje” są
-+ zalążkiem tego korpusu – zanim atomizator sterowany przez kompilator zostanie wycofany.
-+
-+ Postęp (2026-10-23, gałąź `degustation-tasty`): opcja 1 zbudowana. `degustation.tasty` zawiera
-+ model danych, czytnik, `Universe` ścieżki klas, `Erasure` i `Degustation.atomize` oraz
-+ przechodzi na wszystkie trzy platformy; `degustation.core` zachowuje `Inspection.atomize` jako
-+ swoją fasadę systemu plików (katalogi i pliki jar przez `java.util.zip`, klasy JDK przez
-+ classloader platformy) i z tego powodu działa tylko na JVM, bez zależności od kompilatora. W 147
-+ modułach kompilacji atomy są identyczne bajt w bajt z atomami atomizatora sterowanego przez
-+ kompilator, z wyjątkiem miejsc, w których wynik kompilatora był artefaktem przebiegu
-+ (`tasty.md` §16); atomizator sterowany przez kompilator jest wyrocznią zestawu testów.
-+ `tasty.md` opisuje `tasty/2`.
-+
-+ Ukończone, gdy: `degustation.core` zależy od `tasty-core`, a nie od kompilatora, kompiluje się
-+ dla JavaScriptu i Native (albo wykazano, że jego fasada systemu plików jest jedyną pozostałością
-+ JVM, a narzędzie kompilacji Native może dostarczyć klasy JDK jako plik jar) i atomizuje korpus
-+ Soundness identycznie jak zastępowany atomizator sterowany przez kompilator; `tasty.md` opisuje
-+ `tasty/2`.
-+
-+ ## plat-6: przeglądarka jest pełnoprawną platformą docelową aplikacji
-+
-+ Horyzont: średni
-+
-+ Kompilacja do JavaScriptu jest konieczna, ale niewystarczająca: strona internetowa zbudowana z
-+ Soundness powinna być napisana w Soundness od początku do końca, z frontendem w Scala.js i
-+ każdym webowym API – DOM, fetch, pamięć, media – osiąganym przez typowane fasady generowane z
-+ WebIDL przez xenophile, nad typowanym DOM z querencia. Bez ręcznie pisanego JavaScriptu, bez
-+ nietypowanych spoin `js.Dynamic`. Dowodem jest korzystanie z własnego produktu:
-+ frontend samej strony soundness.dev, serwowany przez stronę w drzewie, zbudowany w ten sposób.
-+
-+ Ukończone, gdy: frontend soundness.dev jest dostarczany jako Scala.js skompilowany przez
-+ Soundness, z całym dostępem do webowych API przez generowane typowane fasady, i kompiluje się w
-+ zwykłej kompilacji.
++ WebAssembly rozwija się na tyle, na ile pozwalają jego standardy (`plat-4`). Pełne HTTP i UDP
++ czekają na standardowe interfejsy, co jest jedyną zależnością tego planu rozwoju spoza
++ ekosystemu. Nurt kończy się, gdy przyczyna każdego wyłączenia w tabeli jest narzucona przez samą
++ platformę, a kompilacja to sprawdza (`plat-5`).

@@ -174,45 +174,36 @@ jiku 2 language
 +       mientras dura el examen —el único lugar en que el búfer crece más allá de un solo
 +       elemento— y se libera antes de que empiece el análisis propio de la variante.
 
-!         A `Self`-typed typeclass cannot appear in a `derives` clause, so `case class Play(…)
-!         derives Inlinable.ForCbor` synthesizes this parameterized subtrait — which *is* a
-!         `Play is Inlinable` — into `Play`'s companion, where the staging summon finds it when
-!         `Play` is a field of a type being generated in a later compilation run. It delegates
-!         every operation to the structural instance it wraps.
-!     entry .derived   the `derives` hook: wraps `Inlinable.derived[T]`
-!     entry #parse   delegates to the wrapped instance's generator
-!     entry #absent   delegates to the wrapped instance's absent-field generator
-!     entry #prints   whether the wrapped instance generates a printer
-!     entry #write   delegates to the wrapped instance's writer generator
-!   entry #parse   generates the code which parses one item of `Self` from a reader expression
-!       Receives an `Expr[Cbor.Reader]`, the `Quotes` and the `Type[Self]`, and returns the
-!       `Expr[Self]` the generating macro splices. A hand-written instance's body is ordinary
-!       quoted code over the reader's methods (`'{$reader.int()}`), and is consulted at
-!       expansion time only with `breviloquence.staged` on the compile classpath.
-!   entry #prints   whether this instance also generates a printer: `false` unless overridden
-!       A parse-only instance stays honest: a field of its type is written through its
-!       `Encodable in Cbor` seam rather than failing.
-!   entry #write   generates the code which writes a value of `Self` into a producer expression
-!       The producer travels as an `Expr[AnyRef]`, since generated code is capture-erased;
-!       `Cbor.Printable`'s `write…` methods reassert it. The default reports a compile error,
-!       _breviloquence: the Inlinable for `T` generates no printer_; an instance which
-!       overrides it also overrides `#prints`.
-!   entry #absent   generates what a field of `Self` yields when its key is absent from the map
-!       An abort with `Cbor.Error(Absent)` through `Cbor.Parsable.missing` unless overridden,
-!       mirroring the runtime instances.
-!   entry .int   the leaf generator for `Int`: `reader.int()`
-!   entry .long   the leaf generator for `Long`: `reader.long()`
-!   entry .double   the leaf generator for `Double`: `reader.double()`
-!   entry .float   the leaf generator for `Float`: `reader.double().toFloat`
-!   entry .boolean   the leaf generator for `Boolean`: `reader.boolean()`
-!   entry .text   the leaf generator for `Text`: `reader.text()`
-!   entry .string   the leaf generator for `String`: `reader.string()`
-!   entry .byteString   the leaf generator for `Data`: `reader.byteString()`
-!   entry .cbor   the leaf generator for a `Cbor` field: one whole item kept as a document
-!   entry .iterable   the generator for any `Iterable` collection of an inlinable element
-!       Composes a loop over a definite- or indefinite-length array through the element's
-!       instance and the collection's `Factory`; Soundness's own `List`, `Set` and `Sequence`
-!       are recognized by symbol and built at their underlying type.
+@ 0 9 0 07eef0bad29ebc49145cfe24bc6a9b08
++       `Inlinable` es la contrapartida en tiempo de macro de `Cbor.Parsable` y `Cbor.Printable`:
++       una clase de tipos cuyos métodos son generadores de código en tiempo de macro. Una
++       instancia recibe un `Term` del lector y devuelve un `Term` del valor analizado (o recibe
++       el valor y el productor y devuelve el código de escritura), que la macro generadora
++       inserta directamente en un único analizador o impresor plano y monomórfico —los registros
++       anidados, los bucles de colecciones, el despacho de variantes y los analizadores de hoja
++       personalizados se integran todos en línea, sin despacho en tiempo de ejecución y sin
++       saltos por adaptadores—. Los puntos de entrada para el usuario son `.parsable` y
++       `.printable`, que generan un `Cbor.Parsable` o un `Cbor.Printable` para una case class,
++       o para una jerarquía sellada cuyo `Discriminable in Cbor` es `Cbor.discriminatedUnion`:
+
+@ 0 15 0 173f3eb5b3eb608b1a967728c3bb56d5
++   entry .parsable   genera un `Cbor.Parsable` monomórfico para una case class o una suma discriminada por clave
++       `Inlinable.parsable[T]` es una macro: un analizador compuesto a través de instancias de
++       `Inlinable` en tiempo de compilación, con los registros anidados, los bucles de
++       colecciones, el despacho de variantes y los analizadores de hoja personalizados
++       integrados todos en uno. Un tipo que el generador no puede construir —una suma sin
++       `breviloquence.staged`, un tipo sin campos que pueda leer— es un error de compilación que
++       nombra el tipo.
++   entry .printable   genera un `Cbor.Printable` monomórfico para una case class o una suma discriminada por clave
++       La contrapartida de escritura de `.parsable`, compuesta a través de las mismas
++       instancias: un impresor que escribe el valor directamente en un productor de bytes, y
++       produce exactamente los bytes de la codificación derivada. Un campo cuya instancia no
++       imprime (`#prints` es `false`) se escribe a través de su costura `Encodable in Cbor`.
++   entry .derived   la instancia estructural para una case class, por reflexión cuando se genera su código
++       `Inlinable.derived[T]` no necesita una macro propia: el `Lucid[T]` llega con la llamada a
++       `parse` o a `write`. Es lo que `derives Inlinable.ForCbor` coloca en un objeto compañero.
++   entry .Generates   evidencia de que el generador construye el códec de un tipo estructuralmente, como registro
+
 @ 0 39 0 0fd7d086bf74613a0c26c1a685ed1614
 +         Una clase de tipos con tipo `Self` no puede aparecer en una cláusula `derives`, así
 +         que `case class Play(…) derives Inlinable.ForCbor` sintetiza este subtrait
@@ -226,8 +217,8 @@ jiku 2 language
 +     entry #prints   si la instancia envuelta genera un impresor
 +     entry #write   delega en el generador de escritura de la instancia envuelta
 +   entry #parse   genera el código que analiza un elemento de `Self` a partir de una expresión del lector
-+       Recibe un `Expr[Cbor.Reader]`, los `Quotes` y el `Type[Self]`, y devuelve el
-+       `Expr[Self]` que inserta la macro generadora. El cuerpo de una instancia escrita a mano
++       Recibe un `Term of (? <: Cbor.Reader)`, los `Quotes` y el `Lucid[Self]`, y devuelve el
++       `Term of Self` que inserta la macro generadora. El cuerpo de una instancia escrita a mano
 +       es código citado ordinario sobre los métodos del lector (`'{$reader.int()}`), y solo se
 +       consulta en tiempo de expansión con `breviloquence.staged` en el classpath de
 +       compilación.
@@ -235,10 +226,10 @@ jiku 2 language
 +       Una instancia que solo analiza sigue siendo honesta: un campo de su tipo se escribe a
 +       través de su costura `Encodable in Cbor` en lugar de fallar.
 +   entry #write   genera el código que escribe un valor de `Self` en una expresión de productor
-+       El productor viaja como un `Expr[AnyRef]`, ya que el código generado tiene las capturas
++       El productor viaja como un `Term of AnyRef`, ya que el código generado tiene las capturas
 +       borradas; los métodos `write…` de `Cbor.Printable` lo reafirman. Por defecto informa de
-+       un error de compilación, _breviloquence: the Inlinable for `T` generates no printer_;
-+       una instancia que lo redefine también redefine `#prints`.
++       un error de compilación, _the Inlinable for `T` generates no printer_; una instancia que
++       lo redefine también redefine `#prints`.
 +   entry #absent   genera lo que produce un campo de `Self` cuando su clave falta en el mapa
 +       Un aborto con `Cbor.Error(Absent)` a través de `Cbor.Parsable.missing` salvo que se
 +       redefina, igual que las instancias de tiempo de ejecución.

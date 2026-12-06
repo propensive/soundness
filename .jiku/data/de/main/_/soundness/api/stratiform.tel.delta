@@ -656,28 +656,31 @@ jiku 2 language
 +       einzigen Parameterliste; Schlüsselwörter werden zu Vergleichen gepackter Wörter
 +       kompiliert, wenn keine `@name`-Annotation sie umbenennen kann.
 
-!         A `Self`-typed typeclass cannot appear in a `derives` clause, so this parameterized
-!         subtrait — which *is* a `Play is BintelInlinable` — is what the clause synthesizes into
-!         `Play`'s companion, where the generator's summon finds it. The resolution ladder
-!         unwraps the delegate, so a structural instance keeps its generator identity.
-!     entry .derived   the carrier over `BintelInlinable.derived[value]`
-!     entry #parse   delegates to the wrapped instance's generator
-!     entry #absent   delegates to the wrapped instance's absence handling
-!   entry .int   the leaf generator for `Int`: the scalar's text parsed as an integer, `NotScalar` otherwise
-!   entry .long   the leaf generator for `Long`
-!   entry .boolean   the leaf generator for `Boolean`: `true` or `false`, `NotScalar` otherwise
-!   entry .double   the leaf generator for `Double`
-!   entry .text   the leaf generator for `Text`: the scalar's text as it is
-!   entry .string   the leaf generator for `String`
-!   entry .iterable   a marker instance for a repeatable field of an inlinable element type
-!       A repeatable field's occurrences are gathered by its *struct's* generated parser, so
-!       this instance exists only to make the element's instance reachable in the ladder; a
-!       collection has no standalone BinTEL form, and calling its generator directly is a
-!       compile error saying so.
-!   entry #parse   the code generator: an `Expr` of the reader at the value's payload, to an `Expr` of the value
-!   entry #absent   the code a field of this type yields when its index never arrives in the struct body
-!       An abort with `Tel.Error(Absent)` unless overridden; the primitive instances raise and
-!       continue with a sentinel (`0`, `false`, `t""`), as the runtime instances do.
+@ 0 10 0 1f8b49af576d6674023ba9a71cae8550
++       Der Trait selbst ist das Gegenstück zur Makrozeit von `Bintel.Parsable`: Das `#parse`
++       einer Instanz erhält einen `Term` für den `BintelReader`, positioniert an den Nutzdaten
++       ihres Wertes, und gibt einen `Term` für den dekodierten Wert zurück, den der Generator in
++       den zusammengesetzten Parser einspleißt. Die Blattinstanzen im Begleitobjekt (`int`,
++       `long`, `boolean`, `double`, `text`, `string`) decken die Primitive ab; ein eigenes Blatt
++       ist eine vom Benutzer geschriebene Instanz; und `case class Play(…) derives
++       BintelInlinable.ForBintel` legt eine strukturelle Instanz in das Begleitobjekt von
++       `Play`, wo der Generator sie findet. Die Instanz hinter jedem herbeigerufenen Given wird
++       *live* beschafft, indem die implizite Suche in einem Staging-Compiler innerhalb des
++       Makros ausgeführt wird; eine Instanz und ihr Typ müssen daher in einem früheren Lauf
++       kompiliert werden als die Expansion, die sie verwendet. Dies ist die Komponente
++       `stratiform.binaryStaged`.
+
+@ 0 8 0 120b813ae4724a81179dbd2b4df081dc
++   entry .parsable   generiert zur Kompilierzeit ein `T is Bintel.Parsable` für eine Case-Klasse oder eine versiegelte Summe auf oberster Ebene
++       `BintelInlinable.parsable[T]`, als Given gebunden, damit `Bintel.parse[T]` es findet.
++       Ein Typ, den der Generator nicht planen kann — eine Summe an einer Feldposition, eine
++       `Map`, ein Feld ohne erreichbare Instanz —, ist ein Kompilierfehler, der die Gestalt
++       benennt.
++   entry .derived   die strukturelle Instanz für eine Case-Klasse, beim Aufruf reflektiert
++       Kein Makro: `Lucid[Self]` kommt mit dem Aufruf von `#parse` an. Es ist das, was
++       `ForBintel.derived` für eine `derives`-Klausel umhüllt.
++   entry .ForBintel   der Träger für die `derives`-Klausel: `case class Play(…) derives BintelInlinable.ForBintel`
+
 @ 0 22 0 0a35b11d59ab53ab1ae1e95a904b9e9a
 +         Eine `Self`-typisierte Typklasse kann nicht in einer `derives`-Klausel erscheinen, daher
 +         ist dieser parametrisierte Subtrait — der ein `Play is BintelInlinable` *ist* — das, was
@@ -698,33 +701,23 @@ jiku 2 language
 +       gesammelt, daher existiert diese Instanz nur, um die Instanz des Elements in der Leiter
 +       erreichbar zu machen; eine Collection hat keine eigenständige BinTEL-Form, und ein
 +       direkter Aufruf ihres Generators ist ein Kompilierfehler, der genau das sagt.
-+   entry #parse   der Codegenerator: ein `Expr` des Readers an den Nutzdaten des Wertes, zu einem `Expr` des Wertes
++   entry #parse   der Codegenerator: ein `Term` für den Reader an den Nutzdaten des Wertes, zu einem `Term` für den Wert
 +   entry #absent   der Code, den ein Feld dieses Typs liefert, wenn sein Index im Struct-Rumpf nie ankommt
 +       Ein Abbruch mit `Tel.Error(Absent)`, sofern nicht überschrieben; die primitiven
 +       Instanzen lösen aus und fahren mit einem Sentinel fort (`0`, `false`, `t""`), wie es die
 +       Laufzeitinstanzen tun.
 
-!         A `Self`-typed typeclass cannot appear in a `derives` clause, so this parameterized
-!         subtrait — which *is* a `Play is Inlinable` — is what the clause synthesizes into
-!         `Play`'s companion, where the generator's summon finds it; the resolution ladder
-!         unwraps the delegate so structural instances keep their generator identities.
-!     entry .derived   the carrier over `Inlinable.derived[value]`
-!     entry #parse   delegates to the wrapped instance's generator
-!     entry #absent   delegates to the wrapped instance's absence handling
-!   entry .int   the leaf generator for `Int`, mirroring `Tel.Parsable`'s instance, with its `Absent`/`NotScalar` split
-!   entry .long   the leaf generator for `Long`
-!   entry .boolean   the leaf generator for `Boolean`
-!   entry .double   the leaf generator for `Double`, parsing the atom's text
-!   entry .text   the leaf generator for `Text`: the atom, `Absent` if there is none
-!   entry .string   the leaf generator for `String`
-!   entry .iterable   a collection of an inlinable element, gathered occurrence by occurrence in field position
-!       In field position the deriving generator never calls this instance's generator: it
-!       gathers each occurrence of the keyword through the element's own. A lone entry read as a
-!       collection is one element, as the runtime `Tel.Parsable.iterable` behaves.
-!   entry #parse   the code generator: `Expr`s of the reader and the current indent, to an `Expr` of the value
-!   entry #absent   the code a field of this type yields when its keyword never arrives
-!       An abort with `Tel.Error(Absent)` unless overridden; the primitive instances raise and
-!       continue with a sentinel.
+@ 0 7 0 144f1c15bbf5e7ac1e606a5395e27720
++       Der Trait ist das Gegenstück zur Makrozeit von `Tel.Parsable`: Das `#parse` einer
++       Instanz empfängt einen `Term` für den Reader und — weil ein TEL-Wert ein *Eintrag* ist,
++       dessen Ausdehnung von seiner Einrückung abhängt — einen `Term` für die aktuelle
++       Einrückung, und gibt einen `Term` für den dekodierten Wert zurück, der direkt in den
++       erzeugten Parser eingespleißt wird. Die Übertragungsform einer versiegelten Summe ist ein
++       einzelnes Kind-Compound, dessen Schlüssel der Kebab-Case-Name der Variante ist; der
++       erzeugte Code verteilt daher anhand dieses Schlüsselworts und parst die Variante an Ort
++       und Stelle. Ein rekursiver Typ schließt sich über sein eigenes nominales `Tel.Parsable`
++       im Geltungsbereich.
+
 @ 0 21 0 18785f5bce1c767c1def911aeecbf8e6
 +         Eine `Self`-typisierte Typklasse kann nicht in einer `derives`-Klausel stehen; daher ist
 +         dieser parametrisierte Untertrait — der ein `Play is Inlinable` *ist* — das, was die
@@ -745,7 +738,7 @@ jiku 2 language
 +       sammelt jedes Vorkommen des Schlüsselworts über den des Elements selbst. Ein einzelner
 +       Eintrag, der als Collection gelesen wird, ist ein Element, so wie sich
 +       `Tel.Parsable.iterable` zur Laufzeit verhält.
-+   entry #parse   der Codegenerator: `Expr`s des Readers und der aktuellen Einrückung, zu einem `Expr` des Werts
++   entry #parse   der Codegenerator: `Term`s für den Reader und die aktuelle Einrückung, zu einem `Term` für den Wert
 +   entry #absent   der Code, den ein Feld dieses Typs liefert, wenn sein Schlüsselwort nie eintrifft
 +       Ein Abbruch mit `Tel.Error(Absent)`, sofern nicht überschrieben; die primitiven Instanzen
 +       lösen einen Fehler aus und fahren mit einem Sentinel fort.

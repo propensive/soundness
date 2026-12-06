@@ -1,166 +1,53 @@
 jiku 2 language
 
-! Documentation is part of the safety story. An undocumented API invites guessing, and guessing
-! is how surprising failures happen — for people and, more acutely, for AI agents, which will
-! confidently synthesize whatever the documentation fails to say. The standard is total coverage:
-! every module documented, every error code explained, every novel idea specified, and every
-! message following a written convention.
 @ 0 5 0 0214a437a4067a1b0fce8d01dd8d2db3
-+ 문서화는 안전성 이야기의 일부입니다. 문서화되지 않은 API는 추측을 부르며, 추측은 예기치 않은
-+ 실패가 일어나는 방식입니다. 사람에게도 그렇고, 문서가 말하지 않은 것은 무엇이든 자신 있게 지어내는
-+ AI 에이전트에게는 더욱 그렇습니다. 기준은 완전한 커버리지입니다. 모든 모듈이 문서화되고, 모든
-+ 오류 코드가 설명되고, 모든 새로운 개념이 명세되고, 모든 메시지가 작성된 규약을 따릅니다.
++ 문서화는 안전성 이야기의 일부입니다. 문서가 없는 API는 추측을 부르며, 예기치 않은 실패는
++ 추측으로 작성됩니다. 이는 사람에게 사실이고, AI 에이전트에게는 더욱 분명한 사실입니다.
++ 에이전트는 문서가 배제하지 못한 것이면 무엇이든 자신 있게 만들어 내기 때문입니다. 기준은
++ 완전한 커버리지입니다. 모든 라이브러리를 가르치고, 모든 API를 기술하고, 모든 오류를
++ 설명하며, 모든 새로운 개념을 명세합니다.
 
-! Done: #2306 (2026-10-21)
-!
-! `doc/standards/messages.md` was a self-declared stub, despite the message convention being
-! load-bearing across every module. The standard is now written: register, structure, vocabulary,
-! what a message must not contain, composition through `Communicable`, and log events.
-!
-! Done when:
-!
-!     grep -c 'Stub' doc/standards/messages.md    # 0
-!
-! ## doc-3: the legacy documentation systems retire
-!
-! Done: #1791 (2026-08-14)
-! Baseline was 92 files of per-module readme boilerplate, and 98 `lib/*/doc/` directories
-! (measured 2026-08-01). The boilerplate predated the monorepo; whatever in `lib/*/doc/` was
-! worth keeping moved into `doc/soundness/modules/` topics, and the rest was deleted rather than left to
-! mislead. No `lib/*/doc/` directory remains, and the boilerplate phrase matches nothing.
-!
-! ## doc-4: every module is covered by a topic
-!
-! Done: #2306 (2026-10-21)
-! Baseline was 99 topics in `doc/soundness/modules/` and 1 of 144 libraries uncovered (measured 2026-09-25; 91 topics and 35 uncovered on 2026-08-01); 101 topics cover 145 of 145 on 2026-10-21
-!
-! Every published module is covered by at least one `doc/soundness/modules/` topic, and a coverage script
-! maps modules to topics so orphans are visible: `etc/check-doc-coverage.py`, run by `make
-! build`, exits non-zero on an orphan. The last one, burdock, is covered by `packaging.md`; the
-! `COVERED_BY` entry that named that topic for ziggurat (a library #1973 removed) now names
-! burdock.
-!
-! Done when:
-!
-!     python3 etc/check-doc-coverage.py    # every library covered, exit 0
-!
-! ## doc-5: API documentation is generated and published
-!
-! Horizon: mid
-! Baseline: every published `docJar` is empty — `build.mill` overrides the task to write an empty jar (measured 2026-09-25, unchanged since 2026-08-01)
-!
-! The extraction pipeline is the shared foundation: fluence searches it (`tool-7`) and
-! API-derived versioning diffs it (`dist-4`). Published API documentation is the immediate
-! deliverable.
-!
-! Done when: every published component's documentation artifact is non-empty, and the API
-! documentation is published for every release.
-!
-! ## doc-6: the website derives from `doc/`
-!
-! Horizon: mid
-!
-! The prose under `web/res/content/` duplicates philosophy material by hand: ten pages, last
-! touched in #801, each an older and shorter copy of a `doc/philosophy/` page. The website
-! renders from `doc/` — one source, no parallel copies.
-!
-! Done when: `web/res/content/` contains no hand-maintained duplicate of any `doc/` page.
-!
-! ## doc-7: novel ideas are one hop away
-!
-! Horizon: long
-!
-! Every novel idea in Soundness — capture checking in practice, separation-checked mutability,
-! delimited scopes, declared errors — has a philosophy page, and every API that embodies the idea
-! links to it. A reader is never more than one hop from the explanation.
-!
-! Done when: a link check verifies that each philosophy page is referenced from the topic guides
-! of the modules that embody it, and it runs in the ordinary build.
-!
-! ## doc-8: the walkthrough
-!
-! Horizon: long
-! Needs: tool-2, tool-4
-!
-! The integrative test of learnability, and the gate's final criterion: a from-nothing tutorial
-! that an agent can execute end-to-end — new project, build with fury, test with fume, deploy a
-! JVM-and-JavaScript web application — using only `doc/` and ecosystem tools.
-!
-! Done when: the walkthrough is executed by an agent in CI and the run is recorded with each
-! release.
+@ 0 1 0 14fe6ad8dfdc83851545dbe9458a5b7e
++ ## 현재 상황
+
+@ 0 3 0 0960953230c521100388b2e8c60d0336
++ 모든 라이브러리는 튜토리얼로 다루어지며, 새 라이브러리가 튜토리얼 없이 들어오면 빌드가
++ 실패합니다. 튜토리얼의 모든 코드 예제는 REPL인 Flame에서 실행되고, 그 이름들은 소스와
++ 대조하여 검사됩니다. 오류 메시지의 관례는 문서로 작성된 표준입니다.
+
+@ 0 3 0 07da1f3600b960cf0ed1137dbf1f5517
++ Fuel은 하나의 소스에서 웹사이트를 빌드합니다. 튜토리얼, 표준, 오류 페이지, 이 로드맵을
++ 컴파일하고, 컴파일된 라이브러리로부터 API 페이지를 만들며, 그 설명은 라이브러리 옆에
++ 보관됩니다.
+
+@ 0 3 0 07e17f1531d5b29c0fd04ca5d44bd125
++ 문서는 영어와 열두 개의 번역으로 게시됩니다. Jiku는 각 문서를 모든 언어와 모든 릴리스에
++ 대해 한 번만 저장하며, 영어를 편집했을 때 번역의 어느 줄이 뒤처졌는지 정확히 보고합니다.
+
+@ 0 1 0 0a5da0a7416139a91793700a8d8124cf
++ ## 다음 단계
+
+@ 0 3 0 0e5dc6765246f73008ca75b640ba656e
++ 모든 오류는 안정된 코드와 그것을 설명하는 페이지를 얻습니다(`doc-1`). 컴파일 타임에
++ 발생하는 오류에는 이미 있습니다. 약 50가지 런타임 오류 타입에는 없으며, 빌드의 검사가 타입,
++ 코드, 페이지를 서로 맞춰 둘 것입니다.
+
+@ 0 2 0 0d907021d3b4c0b30d9b7ed46ce4c05d
++ 원본보다 뒤처진 번역은 번역이 없는 것보다 나쁩니다. 사람들이 그것을 신뢰하기 때문입니다.
++ 각 릴리스는 지원하는 모든 언어가 완전한 상태로 만들어집니다(`doc-9`).
+
+@ 0 3 0 1adc7851be5518cc0508e87bfe204929
++ API 문서는 모든 릴리스에서 모든 라이브러리에 대해 게시됩니다(`doc-5`). 같은 API 설명이
++ 검색(`tool-7`)과 버전 번호 계산(`dist-4`)에 쓰이므로, 이 항목은 둘 모두의 기반입니다.
+
+@ 0 4 0 0d9dcd18e2c80f6e11078837da475cd1
++ 웹사이트의 오래된 페이지 몇 개는 그 뒤로 다시 쓰인 문서를 손으로 유지하는 사본입니다.
++ 이것들은 제거되어 모든 페이지가 하나의 소스를 가집니다(`doc-6`). 실제로 쓰이는 캡처 검사,
++ 검사되는 변경, 선언된 오류처럼 플랫폼의 모든 새로운 개념은 자신만의 페이지를 가지며, 그
++ 개념에 기대는 모든 튜토리얼은 그 페이지로 링크합니다(`doc-7`).
+
 @ 0 4 0 041afab4e10e923e11e662690b80fcca
-+ 완료: #2306 (2026-10-21)
-+
-+ 메시지 규약이 모든 모듈에 걸쳐 하중을 받치고 있었는데도, `doc/standards/messages.md`는 스스로
-+ 스텁이라고 밝힌 문서였습니다. 이제 표준이 작성되었습니다. 어조, 구조, 어휘, 메시지에 담겨서는 안
-+ 되는 것, `Communicable`을 통한 합성, 그리고 로그 이벤트입니다.
-+
-+ 완료 조건:
-+
-+     grep -c 'Stub' doc/standards/messages.md    # 0
-+
-+ ## doc-3: 레거시 문서 시스템이 폐기됨
-+
-+ 완료: #1791 (2026-08-14)
-+ 기준선은 모듈별 readme 상용구 파일 92개와 `lib/*/doc/` 디렉터리 98개였습니다
-+ (2026-08-01 측정). 상용구는 모노레포 이전의 것이었습니다. `lib/*/doc/`에서 보존할 가치가 있던
-+ 것은 `doc/soundness/modules/` 토픽으로 옮겨졌고, 나머지는 오해를 부르도록 남겨 두지 않고 삭제되었습니다.
-+ `lib/*/doc/` 디렉터리는 하나도 남지 않았으며, 상용구 문구는 아무것과도 일치하지 않습니다.
-+
-+ ## doc-4: 모든 모듈이 토픽으로 다루어짐
-+
-+ 완료: #2306 (2026-10-21)
-+ 기준선은 `doc/soundness/modules/`의 토픽 99개와 라이브러리 144개 중 다루어지지 않은 1개였음 (2026-09-25 측정, 2026-08-01에는 토픽 91개와 다루어지지 않은 라이브러리 35개). 2026-10-21에는 토픽 101개가 145개 중 145개를 다룸
-+
-+ 게시된 모든 모듈은 적어도 하나의 `doc/soundness/modules/` 토픽으로 다루어지며, 커버리지 스크립트가 모듈을
-+ 토픽에 대응시켜 고아가 보이게 합니다. `make build`가 실행하는 `etc/check-doc-coverage.py`는
-+ 고아가 있으면 0이 아닌 값으로 종료합니다. 마지막 고아였던 burdock은 `packaging.md`가 다룹니다.
-+ ziggurat(#1973이 제거한 라이브러리)에 대해 그 토픽을 지정하던 `COVERED_BY` 항목은 이제
-+ burdock을 지정합니다.
-+
-+ 완료 조건:
-+
-+     python3 etc/check-doc-coverage.py    # every library covered, exit 0
-+
-+ ## doc-5: API 문서가 생성되고 게시됨
-+
-+ 시기: 중기
-+ 기준선: 게시된 모든 `docJar`가 비어 있음. `build.mill`이 태스크를 오버라이드해 빈 jar를 씀 (2026-09-25 측정, 2026-08-01 이후 변화 없음)
-+
-+ 추출 파이프라인은 공유 기반입니다. fluence는 이를 검색하고(`tool-7`), API 도출 버전 관리는 이를
-+ 비교합니다(`dist-4`). 게시된 API 문서가 당장의 결과물입니다.
-+
-+ 완료 조건: 게시된 모든 컴포넌트의 문서 아티팩트가 비어 있지 않고, 모든 릴리스에 대해 API 문서가
-+ 게시됨.
-+
-+ ## doc-6: 웹사이트가 `doc/`에서 파생됨
-+
-+ 시기: 중기
-+
-+ `web/res/content/` 아래의 산문은 철학 자료를 손으로 복제합니다. 열 개의 페이지이며, 마지막으로
-+ 손댄 것은 #801이고, 각각이 `doc/philosophy/` 페이지의 더 오래되고 짧은 사본입니다. 웹사이트는
-+ `doc/`에서 렌더링됩니다. 하나의 원본이며, 병렬 사본은 없습니다.
-+
-+ 완료 조건: `web/res/content/`에 어떤 `doc/` 페이지의 손으로 유지되는 복제본도 없음.
-+
-+ ## doc-7: 새로운 개념이 한 번의 이동 거리에 있음
-+
-+ 시기: 장기
-+
-+ Soundness의 모든 새로운 개념(실제로 쓰이는 캡처 검사, 분리 검사되는 가변성, 구획된 스코프,
-+ 선언된 오류)에는 철학 페이지가 있으며, 그 개념을 구현하는 모든 API가 그 페이지로 링크합니다.
-+ 독자는 설명에서 결코 한 번의 이동보다 멀리 있지 않습니다.
-+
-+ 완료 조건: 링크 검사가 각 철학 페이지가 그 개념을 구현하는 모듈의 토픽 가이드에서 참조됨을
-+ 검증하고, 일반 빌드에서 실행됨.
-+
-+ ## doc-8: 워크스루
-+
-+ 시기: 장기
-+ 선행 항목: tool-2, tool-4
-+
-+ 학습 용이성의 통합 시험이자 관문의 마지막 기준입니다. 에이전트가 `doc/`과 생태계 도구만 사용해
-+ 처음부터 끝까지 실행할 수 있는, 아무것도 없는 상태에서 시작하는 튜토리얼입니다. 새 프로젝트를
-+ 만들고, fury로 빌드하고, fume으로 테스트하고, JVM과 JavaScript 웹 애플리케이션을 배포합니다.
-+
-+ 완료 조건: 에이전트가 CI에서 워크스루를 실행하고, 그 실행이 각 릴리스와 함께 기록됨.
++ 이 테마는 학습 용이성에 대한 가장 어려운 시험으로 끝납니다(`doc-8`). 에이전트에게 문서만
++ 주고 그 밖에는 아무것도 주지 않습니다. 에이전트는 프로젝트를 만들고, Fury로 빌드하고,
++ Fume으로 테스트하며, JVM의 서버와 브라우저의 프런트엔드로 된 웹 애플리케이션을 배포합니다.
++ 이 과정은 모든 릴리스마다 반복되고 기록됩니다.

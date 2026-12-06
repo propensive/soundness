@@ -167,45 +167,36 @@ jiku 2 language
 +       skanowania – jedyne miejsce, w którym bufor rośnie ponad pojedynczy element – i
 +       zwalniana przed rozpoczęciem parsowania samego wariantu.
 
-!         A `Self`-typed typeclass cannot appear in a `derives` clause, so `case class Play(…)
-!         derives Inlinable.ForCbor` synthesizes this parameterized subtrait — which *is* a
-!         `Play is Inlinable` — into `Play`'s companion, where the staging summon finds it when
-!         `Play` is a field of a type being generated in a later compilation run. It delegates
-!         every operation to the structural instance it wraps.
-!     entry .derived   the `derives` hook: wraps `Inlinable.derived[T]`
-!     entry #parse   delegates to the wrapped instance's generator
-!     entry #absent   delegates to the wrapped instance's absent-field generator
-!     entry #prints   whether the wrapped instance generates a printer
-!     entry #write   delegates to the wrapped instance's writer generator
-!   entry #parse   generates the code which parses one item of `Self` from a reader expression
-!       Receives an `Expr[Cbor.Reader]`, the `Quotes` and the `Type[Self]`, and returns the
-!       `Expr[Self]` the generating macro splices. A hand-written instance's body is ordinary
-!       quoted code over the reader's methods (`'{$reader.int()}`), and is consulted at
-!       expansion time only with `breviloquence.staged` on the compile classpath.
-!   entry #prints   whether this instance also generates a printer: `false` unless overridden
-!       A parse-only instance stays honest: a field of its type is written through its
-!       `Encodable in Cbor` seam rather than failing.
-!   entry #write   generates the code which writes a value of `Self` into a producer expression
-!       The producer travels as an `Expr[AnyRef]`, since generated code is capture-erased;
-!       `Cbor.Printable`'s `write…` methods reassert it. The default reports a compile error,
-!       _breviloquence: the Inlinable for `T` generates no printer_; an instance which
-!       overrides it also overrides `#prints`.
-!   entry #absent   generates what a field of `Self` yields when its key is absent from the map
-!       An abort with `Cbor.Error(Absent)` through `Cbor.Parsable.missing` unless overridden,
-!       mirroring the runtime instances.
-!   entry .int   the leaf generator for `Int`: `reader.int()`
-!   entry .long   the leaf generator for `Long`: `reader.long()`
-!   entry .double   the leaf generator for `Double`: `reader.double()`
-!   entry .float   the leaf generator for `Float`: `reader.double().toFloat`
-!   entry .boolean   the leaf generator for `Boolean`: `reader.boolean()`
-!   entry .text   the leaf generator for `Text`: `reader.text()`
-!   entry .string   the leaf generator for `String`: `reader.string()`
-!   entry .byteString   the leaf generator for `Data`: `reader.byteString()`
-!   entry .cbor   the leaf generator for a `Cbor` field: one whole item kept as a document
-!   entry .iterable   the generator for any `Iterable` collection of an inlinable element
-!       Composes a loop over a definite- or indefinite-length array through the element's
-!       instance and the collection's `Factory`; Soundness's own `List`, `Set` and `Sequence`
-!       are recognized by symbol and built at their underlying type.
+@ 0 9 0 07eef0bad29ebc49145cfe24bc6a9b08
++       `Inlinable` to odpowiednik `Cbor.Parsable` i `Cbor.Printable` w czasie makra: klasa
++       typów, której metody są generatorami kodu działającymi w czasie makra. Instancja
++       otrzymuje `Term` czytnika i zwraca `Term` sparsowanej wartości (albo otrzymuje wartość i
++       producenta i zwraca kod zapisu), które generujące makro wkleja wprost do jednego
++       płaskiego, monomorficznego parsera lub drukarki – zagnieżdżone rekordy, pętle po
++       kolekcjach, rozdział wariantów i własne parsery liści są wstawiane, bez rozdziału w
++       czasie wykonania i bez przeskoków przez adaptery. Punktami wejścia dla użytkownika są
++       `.parsable` i `.printable`, które generują `Cbor.Parsable` lub `Cbor.Printable` dla
++       klasy case albo dla zapieczętowanej hierarchii, której `Discriminable in Cbor` to
++       `Cbor.discriminatedUnion`:
+
+@ 0 15 0 173f3eb5b3eb608b1a967728c3bb56d5
++   entry .parsable   generuje monomorficzny `Cbor.Parsable` dla klasy case lub sumy dyskryminowanej kluczem
++       `Inlinable.parsable[T]` to makro: parser składany w czasie kompilacji przez instancje
++       `Inlinable`, z zagnieżdżonymi rekordami, pętlami po kolekcjach, rozdziałem wariantów i
++       własnymi parserami liści wstawionymi w jeden. Typ, którego generator nie potrafi
++       zbudować – suma bez `breviloquence.staged`, typ bez pól, które potrafi odczytać – to
++       błąd kompilacji wskazujący ten typ.
++   entry .printable   generuje monomorficzny `Cbor.Printable` dla klasy case lub sumy dyskryminowanej kluczem
++       Odpowiednik `.parsable` po stronie zapisu, składany przez te same instancje: drukarka,
++       która zapisuje wartość wprost do producenta bajtów, wytwarzając dokładnie bajty
++       kodowania derywowanego. Pole, którego instancja nie drukuje (`#prints` ma wartość
++       `false`), jest zapisywane przez swoją spoinę `Encodable in Cbor`.
++   entry .derived   instancja strukturalna dla klasy case, przez refleksję w chwili generowania jej kodu
++       `Inlinable.derived[T]` nie potrzebuje własnego makra: `Lucid[T]` przychodzi wraz z
++       wywołaniem `parse` lub `write`. To właśnie `derives Inlinable.ForCbor` umieszcza w
++       obiekcie towarzyszącym.
++   entry .Generates   dowód, że generator buduje kodek typu strukturalnie, jako rekord
+
 @ 0 39 0 0fd7d086bf74613a0c26c1a685ed1614
 +         Klasa typów typowana przez `Self` nie może wystąpić w klauzuli `derives`, więc
 +         `case class Play(…) derives Inlinable.ForCbor` syntetyzuje ten sparametryzowany
@@ -219,18 +210,18 @@ jiku 2 language
 +     entry #prints   czy opakowana instancja generuje drukarkę
 +     entry #write   deleguje do generatora zapisu opakowanej instancji
 +   entry #parse   generuje kod, który parsuje jeden element `Self` z wyrażenia czytnika
-+       Otrzymuje `Expr[Cbor.Reader]`, `Quotes` i `Type[Self]` i zwraca `Expr[Self]`, które
-+       wkleja generujące makro. Ciało ręcznie napisanej instancji to zwykły cytowany kod nad
-+       metodami czytnika (`'{$reader.int()}`), do którego odwołuje się w czasie rozwinięcia
-+       tylko przy `breviloquence.staged` na ścieżce klas kompilacji.
++       Otrzymuje `Term of (? <: Cbor.Reader)`, `Quotes` i `Lucid[Self]` i zwraca `Term of
++       Self`, który wkleja generujące makro. Ciało ręcznie napisanej instancji to zwykły
++       cytowany kod nad metodami czytnika (`'{$reader.int()}`), do którego odwołuje się w czasie
++       rozwinięcia tylko przy `breviloquence.staged` na ścieżce klas kompilacji.
 +   entry #prints   czy ta instancja generuje również drukarkę: `false`, o ile nie nadpisano
 +       Instancja tylko do parsowania pozostaje uczciwa: pole jej typu jest zapisywane przez
 +       swoją spoinę `Encodable in Cbor`, zamiast zawodzić.
 +   entry #write   generuje kod, który zapisuje wartość `Self` do wyrażenia producenta
-+       Producent podróżuje jako `Expr[AnyRef]`, ponieważ generowany kod ma wymazane
++       Producent podróżuje jako `Term of AnyRef`, ponieważ generowany kod ma wymazane
 +       przechwycenia; metody `write…` `Cbor.Printable` ponownie go potwierdzają. Domyślnie
-+       zgłasza błąd kompilacji, _breviloquence: the Inlinable for `T` generates no printer_;
-+       instancja, która to nadpisuje, nadpisuje też `#prints`.
++       zgłasza błąd kompilacji, _the Inlinable for `T` generates no printer_; instancja,
++       która to nadpisuje, nadpisuje też `#prints`.
 +   entry #absent   generuje to, co daje pole `Self`, gdy jego klucza brak w mapie
 +       Przerwanie z `Cbor.Error(Absent)` przez `Cbor.Parsable.missing`, o ile nie nadpisano,
 +       odzwierciedlające instancje czasu wykonania.

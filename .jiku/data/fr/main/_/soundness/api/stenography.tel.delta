@@ -46,6 +46,10 @@ jiku 2 language
 +         reconnaît pas est réessayé sous forme de référence à son symbole de type, et devient sinon
 +         `Primitive("<unknown>")`, de sorte que la conversion n'échoue jamais.
 
+% 6 1 0 178a0d6a0c0749fd119da6abce39bf5b
+
+% 0 1 0 01eafb63a6cce20e07d03e4c9995b85e
+
 @ 0 3 0 1523aca6e573f0480f01b6cd4953f04b
 +   entry .symbolic
 +     info
@@ -72,3 +76,20 @@ jiku 2 language
 +         `=` et `!` 4, `<` et `>` 5, `:` 6, `+` et `-` 7, `*`, `/` et `%` 8, une lettre 0) ; un
 +         type fonction 4 ; et un nœud de raffinement, préfixe, suffixe ou nommé 0, de sorte qu'il
 +         est mis entre parenthèses partout où il est englobé.
+
+@ 0 6 0 19fd53d53bcc81bd0ea403fb0395187a
++   detail
++       `internal.name` est ce qu'appelle la propre macro d'une bibliothèque pour rendre un type à
++       ses utilisateurs : c'est ainsi que frontier écrit les types dans un diagnostic de given
++       manquant, que le `Showable` de spectacular nomme un type qu'il ne peut afficher, et que
++       hyperbole étiquette un arbre. Il fait tout ce que fait `Syntax.name`, mais prend le type
++       sous forme de `Type`, de `TypeRepr` ou de paramètre de type `Lucid` au sein d'une macro
++       existante plutôt que sous forme d'argument de type sur le site d'appel.
+
+% 6 1 0 1d8ae3cb59b8ae0e11f7f40cd248dea9
+
+% 0 1 0 1075121fd11642ac13818b6763aeafd4
+
+@ 0 2 0 00b68de8ca4640090a30cd90f363417e
++       Prend un `Type`, un `quotes.reflect.TypeRepr`, ou un argument de type avec un `Quotes`
++       dans la portée, et renvoie le texte qu'aurait produit `Syntax.name` au site d'expansion.

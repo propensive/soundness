@@ -71,6 +71,10 @@ jiku 2 language
 @ 0 1 0 03ce912f2561cc031e6c29f33ad0b273
 + Um documento grande demais para caber na memória é selado, ou reempacotado, de um ficheiro para
 
+@ 0 2 0 0ddfec52b707679c0a45f8725f8d22c6
++ `Holding`, e escrevem-na ali linha por linha a partir da imagem que está aberta, sem criar nem o
++ documento nem a nova imagem no heap; os bytes são os que `seal()` e `repack()` dão. O que precisa de
+
 @ 0 1 0 0219c077706730b9181bcfba4b3c605c
 + de ser guardado enquanto isso é guardado em ficheiros ao lado do novo, que são apagados depois:
 

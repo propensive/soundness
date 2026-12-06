@@ -1,0 +1,39 @@
+jiku 2 language
+
+@ 0 5 0 0a19208db431728a0ba82abd5cf94670
++ A documentação faz parte da história da segurança. Uma API sem documentação convida a adivinhar,
++ e adivinhar é como se escrevem as falhas surpreendentes. Isso vale para as pessoas, e vale com
++ ainda mais força para os agentes de IA, que produzem com confiança tudo o que a documentação deixa
++ de excluir. O padrão é a cobertura completa: cada biblioteca ensinada, cada API descrita, cada erro
++ explicado e cada ideia nova especificada.
+
+% 0 1 0 134ba95cc82b93cc1a26bca33f1ef10b
+
+@ 0 3 0 0b1357c45042005c0413fb66d5dc05f9
++ Cada biblioteca é coberta por um tutorial, e o build falha se uma nova biblioteca chegar sem um.
++ Cada exemplo de código dos tutoriais é executado no Flame, o REPL, e os seus nomes são verificados
++ contra os fontes. As convenções das mensagens de erro são um padrão escrito.
+
+% 0 3 0 17941e73608b8d901a8a512a2df6b8d0
+
+% 0 3 0 18b48392c33748a6018d11baa8ea8542
+
+@ 0 3 0 0d961c4e49c7fc520e29ff871541cae7
++ Cada erro recebe um código estável e uma página que o explica (`doc-1`). Os erros lançados em tempo
++ de compilação têm os seus. Cerca de cinquenta tipos de erro em tempo de execução não têm, e uma
++ verificação no build manterá os tipos, os códigos e as páginas em sincronia.
+
+@ 0 2 0 05ae70ce2720cf67194013e6e6e9aca5
++ A documentação de API é publicada para cada biblioteca a cada release (`doc-5`). A mesma descrição
++ da API serve à pesquisa (`tool-7`) e ao cálculo dos números de versão (`dist-4`), de modo que este item
+
+@ 0 3 0 1b7111ef98d4b7280798ae2c951de068
++ então foram reescritos. Elas são removidas, para que cada página tenha uma única fonte (`doc-6`).
++ Cada ideia nova da plataforma, como a verificação de capturas na prática, a mutação verificada e os
++ erros declarados, tem uma página própria, e cada tutorial que depende da ideia aponta para ela
+
+@ 0 4 0 1a1e0b4d4b662821022c08bcb6387506
++ O tema termina com o teste mais difícil de facilidade de aprendizagem que existe (`doc-8`). Um
++ agente recebe a documentação e nada mais. Cria um projeto, constrói-o com o Fury, testa-o com o
++ Fume e implanta uma aplicação web com um servidor na JVM e um front-end no navegador. A execução é
++ repetida e registada a cada release.

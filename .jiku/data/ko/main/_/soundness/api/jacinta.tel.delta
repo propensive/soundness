@@ -244,6 +244,17 @@ jiku 2 language
 +       `json.lens(_.name = t"x")`에는 이것이 필요하지 않습니다.
 +   entry .encodableToJson   `Encodable in Json`인 모든 `T`에 대한 `Conversion[T, Json]`
 
+@ 0 10 0 01a7bbcf10edea8903607d8067d4044a
++       `Inlinable`은 `Json.Parsable`과 `Json.Printable`의 매크로 시점 짝입니다.
++       `Json.Parsable` 인스턴스가 `Json.Reader`에 대해 *실행*되는 곳에서, `Inlinable`
++       인스턴스는 그렇게 할 코드를 `Term`으로 *생성*합니다. `Inlinable.parsable[T]`는 `T`와 그
++       아래 모든 필드 타입의 인스턴스를 하나의 단형 파서로 조합합니다. 필드는 타입이 있는 지역
++       변수가 되고, 키는 패킹된 워드를 리터럴과 비교하여 분기하며, 중첩된 레코드와 컬렉션 루프는
++       제자리에 인라인되고, 런타임 디스패치도, 인스턴스 배열도, 조합된 파서 사이의 어댑터도
++       없습니다. `Inlinable.printable[T]`는 쓰기에 대해 같은 일을 합니다. 결과는 그것을 요청한
++       모듈에 스플라이스되므로, 모든 필드는 토큰 스트림에서 곧바로 읽히고 `Json` 트리는 결코
++       만들어지지 않습니다.
+
 @ 0 18 0 1e8b7abf013d0d870e124f7ac30568cc
 +       의미는 `Json.Parsable.derived`와 같습니다. 선언된 기본값은 없는 키에 쓰이고, `@name`
 +       이름 변경이 적용되며, 알 수 없는 키는 `Parser#directSkipValue`로 건너뛰고, 오류 포커스는
@@ -286,45 +297,6 @@ jiku 2 language
 +     entry .generates   `Generates[T]` 뒤에 있는 transparent 인라인 given: 비용이 적은 형태 검사
 +   entry .Stager   `jacinta.staged`가 사용자가 작성한 인스턴스를 확장 시점에 평가하는 훅
 
-!         An `Inlinable` given is a runtime value, so the generator can only reach the code a
-!         user-written instance generates by running that given inside the macro, in a staging
-!         compiler. `jacinta.core` does not depend on the compiler jars, so the trait `Stager`
-!         declares the capability and `jacinta.staged` implements it (`InlinableStager`); the
-!         companion loads the implementation by its class name when `jacinta.staged` is on the
-!         macro classpath, and otherwise answers `None` for every type, which sends such fields
-!         to the runtime seam. A summon's result is cached for the expansion, so a type's
-!         staging summon runs at most once however often it recurs.
-!     entry .summon   the loaded stager's `summon[field]`, or `None` with no `jacinta.staged` on the classpath
-!     entry #summon   evaluates the `Inlinable` given for `field` live, inside the macro, if one resolves
-!   entry .int   the generator for an `Int` field: `reader.int()`, written as a bare number
-!   entry .long   the generator for a `Long` field: `reader.long()`, written as a bare number
-!   entry .double   the generator for a `Double` field: `reader.double()`, written as a bare number
-!   entry .float   the generator for a `Float` field: `reader.double().toFloat`; parse only
-!   entry .boolean   the generator for a `Boolean` field: `reader.boolean()`, written as `true` or `false`
-!   entry .text   the generator for a `Text` field: `reader.string()`, written as an escaped JSON string
-!   entry .string   the generator for a `String` field: `reader.string()`, written as an escaped JSON string
-!   entry .iterable   the generator for an applied collection whose element is `Inlinable`
-!       `collection[element] is Inlinable` for any `collection <: Iterable`, given an `element
-!       is Inlinable`: the generated loop opens the array with `Parser#directOpenArray`, steps
-!       with `Parser#directElementFirst` and `Parser#directElementNext`, parses each element
-!       inline and adds it to the collection's `Factory` builder. It prints if its element
-!       prints. Composed through ordinary given resolution when the instance graph is resolved
-!       inside the staging compiler.
-!   entry #parse   generates the code which reads a `Self` from a `Json.Reader`
-!       Takes the `Expr` of the reader and the `Quotes` and `Type[Self]` of the expansion, and
-!       returns the `Expr` of the decoded value, which the deriving macro splices in place. A
-!       local `def` or lambda in the generated code captures the exclusive parser read-only, so
-!       generated bodies bind the parser once and read through it directly.
-!   entry #prints   whether this instance also generates a printer; `false` unless overridden
-!   entry #write   generates the code which writes a `Self` into the JSON writer
-!       Takes the value and the writer — which travels as a neutral `AnyRef` carrier, since
-!       generated code is capture-erased, and is reasserted per use — and returns an
-!       `Expr[Unit]`. The default aborts the expansion with _jacinta: the Inlinable for `T`
-!       generates no printer_; an instance which overrides `#prints` to `true` overrides this
-!       too.
-!   entry #absent   generates the value for a key missing from the object
-!       The default is `Json.Parsable.missing[Self]()` through the tactic it is given, which
-!       raises `Json.Error`; an optional wrapper overrides it to produce its absent value.
 @ 0 39 0 0524eda1a823e435155abac44fe10c6c
 +         `Inlinable` given은 런타임 값이므로, 생성기는 그 given을 매크로 안의 스테이징
 +         컴파일러에서 실행해야만 사용자가 작성한 인스턴스가 생성하는 코드에 닿을 수 있습니다.
@@ -351,14 +323,14 @@ jiku 2 language
 +       출력합니다. 인스턴스 그래프가 스테이징 컴파일러 안에서 해석될 때 일반적인 given 해석을
 +       통해 조합됩니다.
 +   entry #parse   `Json.Reader`에서 `Self`를 읽는 코드를 생성함
-+       리더의 `Expr`와 확장의 `Quotes`, `Type[Self]`를 받아, 디코딩된 값의 `Expr`를 반환하며,
-+       파생 매크로가 이를 제자리에 스플라이스합니다. 생성된 코드 안의 지역 `def`나 람다는 배타적
-+       파서를 읽기 전용으로 캡처하므로, 생성된 본문은 파서를 한 번 바인딩하고 이를 통해 직접
-+       읽습니다.
++       리더에 대한 `Term`과 확장의 `Quotes`, `Lucid[Self]`를 받아, 디코딩된 값에 대한 `Term`을
++       반환하며, 파생 매크로가 이를 제자리에 스플라이스합니다. 생성된 코드 안의 지역 `def`나
++       람다는 배타적 파서를 읽기 전용으로 캡처하므로, 생성된 본문은 파서를 한 번 바인딩하고
++       이를 통해 직접 읽습니다.
 +   entry #prints   이 인스턴스가 프린터도 생성하는지 여부, 오버라이드되지 않으면 `false`
 +   entry #write   `Self`를 JSON 라이터에 쓰는 코드를 생성함
 +       값과 라이터(생성된 코드는 캡처가 소거되므로 라이터는 중립적인 `AnyRef` 캐리어로 전달되고,
-+       사용할 때마다 다시 단언됨)를 받아 `Expr[Unit]`을 반환합니다. 기본 구현은 _jacinta: the
++       사용할 때마다 다시 단언됨)를 받아 `Term of Unit`을 반환합니다. 기본 구현은 _the
 +       Inlinable for `T` generates no printer_로 확장을 중단합니다. `#prints`를 `true`로
 +       오버라이드하는 인스턴스는 이것도 오버라이드합니다.
 +   entry #absent   객체에 없는 키에 대한 값을 생성함

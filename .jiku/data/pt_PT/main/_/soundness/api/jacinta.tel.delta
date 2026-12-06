@@ -1,4 +1,17 @@
 jiku 2 language
 
+@ 0 1 0 16dd96592e25bdf00c2bb7cdd5004fda
++       encontrado sem import. Precisa do acesso dinâmico ativado
+
 @ 0 1 0 147cde00506cc56e13f92a37b632f65c
 +       um `Json` ausente, e escrevê-lo adiciona-o.
+
+@ 0 1 0 04e073f87a75efc40b54ef90cbbdff86
++       `element is Inlinable`: o ciclo gerado abre o array com `Parser#directOpenArray`, avança
+
+@ 0 1 0 0263df4295c583da0db263cceb354239
++       lambda no código gerado captura o parser exclusivo em modo só de leitura, então os
+
+@ 0 2 0 1d54849c6010f20a1cb7d18bc4c8c7b6
++       `Term of Unit`. Por predefinição, aborta a expansão com _the Inlinable for `T` generates no
++       printer_; uma instância que sobrescreve `#prints` para `true` também sobrescreve

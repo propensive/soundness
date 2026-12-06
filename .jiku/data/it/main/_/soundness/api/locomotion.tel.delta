@@ -179,6 +179,18 @@ jiku 2 language
 +       `Encodable in Protobuf` si risolva, quindi stampa direttamente dove un `Printable` è
 +       nell'ambito e codifica tramite l'albero altrimenti.
 
+@ 0 8 0 00eef9cddf819063145ef15b75f4bd20
++       `Inlinable` è la controparte in fase di macro di `Protobuf.Parsable` e
++       `Protobuf.Printable`: una typeclass i cui metodi generano codice al momento
++       dell'espansione delle macro. `#parse` riceve un `Term` per il reader, con la finestra
++       impostata sul payload del valore, e restituisce un `Term` per il valore decodificato;
++       `#measure` e `#write` restituiscono allo stesso modo i due passaggi di stampa. Il
++       generatore inserisce ogni risultato direttamente nel parser o nel printer che sta
++       costruendo, così messaggi annidati, raccolta dei campi ripetuti, smistamento dei
++       `oneof` e codec foglia personalizzati diventano tutti inline in un unico metodo piatto,
++       senza smistamento a runtime, senza mappe di campi e senza passaggi di adattamento tra
++       parser composti.
+
 @ 0 13 0 191fc3f053c23d21163e6fb34643464c
 +         Una typeclass tipata con `Self` non può comparire in una clausola `derives`, quindi
 +         `case class Play(…) derives Inlinable.ForProtobuf` sintetizza questa sottoclasse
@@ -194,6 +206,55 @@ jiku 2 language
 +     entry #measure   delega all'istanza strutturale
 +     entry #write   delega all'istanza strutturale
 +   entry .Generates   prova che il codec di un tipo può essere generato strutturalmente: un messaggio o un oneof
+
+@ 0 41 0 1c33c985dc5cb4831b9e93d2149e3970
++         `Inlinable.Stager` è il trait, con un unico metodo `#summon`, che `locomotion.staged`
++         implementa come `InlinableStager.Implementation`; l'oggetto compagno carica
++         quell'implementazione per nome di classe dal classloader della macro stessa alla prima
++         richiesta, e `.summon` restituisce `None` quando è assente, così che il nucleo non
++         porti alcuna dipendenza dai jar del compilatore. Cercata per nome anziché tramite
++         `ServiceLoader` così che il nucleo compili per Scala Native.
++     entry .summon   l'`Inlinable` in staging per un tipo di campo, o `None` quando `locomotion.staged` è assente
++     entry #summon   valuta il given `Inlinable` per un tipo dentro un compilatore di staging
++   entry .int   `Int` si legge come varint e si stampa come tale; `0` quando assente
++       I generatori foglia leggono la finestra del reader esattamente come gli accessor
++       dell'albero interpretano il payload registrato di un campo, per le istanze scritte a
++       mano che si compongono su un unico valore.
++   entry .long   `Long` si legge e si stampa come varint; `0L` quando assente
++   entry .boolean   `Boolean` si legge e si stampa come varint; `false` quando assente
++   entry .double   `Double` si legge e si stampa come valore fisso a 64 bit; `0.0` quando assente
++   entry .float   `Float` si legge e si stampa come valore fisso a 32 bit; `0.0f` quando assente
++   entry .text   `Text` legge la finestra come UTF-8 e stampa attraverso l'area temporanea della tabella delle dimensioni
++       Il passaggio di misura codifica la stringa una volta nell'area temporanea di
++       `ProtobufSizes` (`stashText`), registrandone offset e lunghezza, e il passaggio di
++       scrittura la copia fuori (`ProtobufPrinter#stashedText`), così una stringa viene
++       codificata esattamente una volta.
++   entry .data   `Data` legge la finestra come byte e li stampa grezzi
++   entry .iterable   porta l'istanza dell'elemento per un campo ripetuto; non analizza mai da sola
++       Le occorrenze di una collezione possono essere sparse per tutto il messaggio, e
++       impacchettate, quindi una collezione non può essere analizzata da un'unica finestra di
++       campo: la raccolta vive nel generatore del messaggio. Questa istanza porta soltanto
++       l'`Inlinable` dell'elemento a esso, e il suo `parse` è un errore di compilazione se
++       raggiunto direttamente.
++   entry #parse   genera il codice che legge `Self` dalla finestra del reader
++   entry #prints   se l'istanza genera un printer; `false` per impostazione predefinita
++       Un'istanza che non stampa — il comportamento predefinito, così un'istanza di solo
++       parsing resta onesta — mette il suo campo sulla giuntura `Encodable in Protobuf` in un
++       printer generato.
++   entry #measure   genera il passaggio di misura: registra le dimensioni annidate, restituisce la lunghezza codificata
++       Il comportamento predefinito è un errore di compilazione, _the Inlinable for `T`
++       generates no printer_; un'istanza che ridefinisce `prints` deve ridefinire questo e
++       `#write`. La tabella viaggia come `Term of AnyRef`, riaffermata con `ProtobufSizes.of`.
++   entry #write   genera il passaggio di scrittura attraverso il printer, rileggendo le dimensioni
++       Il printer e la tabella viaggiano come `Term of AnyRef`, riaffermati con
++       `ProtobufPrinter.of` e `ProtobufSizes.of`, poiché il codice generato ha le catture
++       cancellate.
++   entry #absent   genera ciò che produce un campo di questo tipo quando il suo numero manca
++       proto3 non ha campi obbligatori: le istanze foglia producono il loro zero, un'istanza
++       di messaggio un record con tutti i campi assenti, e il comportamento predefinito
++       interrompe con `Protobuf.Error.Reason.MissingField(0)` attraverso la tattica data, così
++       un'istanza personalizzata che non lo ridefinisce è rumorosa anziché silenziosamente
++       sbagliata.
 
 @ 0 82 0 04de56da5f55384c19980abf3cb4e1df
 +   entry .apply   un parser su un `Data` intero, una `Chain[Data]`, o uno `Stream[Data] over Credit` consumato

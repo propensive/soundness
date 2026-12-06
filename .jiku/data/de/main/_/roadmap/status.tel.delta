@@ -1,18 +1,158 @@
 jiku 2 language
 
-! # Machine-readable index of roadmap items. One `item` record per item across the
-! # nine track files in doc/roadmap/. This file is the single source of status:
-! # the prose files never claim completion; they link here.
-@ 0 6 0 011cb9d96dde30840906980f62b02235
-+ # Maschinenlesbarer Index der Roadmap-Punkte. Ein `item`-Datensatz pro Punkt über die
-+ # neun Spur-Dateien in doc/roadmap/ hinweg. Diese Datei ist die einzige Quelle des Status:
-+ # Die Prosadateien behaupten nie einen Abschluss; sie verweisen hierher.
+% 0 6 0 011cb9d96dde30840906980f62b02235
 
-!   baseline  1669 while loops, 993 readUnchecked, 514 charAt in lib core (2026-10-21, after #2274 made the frozen Array the only immutable array; 1606, 476, 507 on 2026-09-25)
-!   criterion  no collection exposes a partial indexed apply (issue #1666); every remaining while is a shape doc/standards/loops.md sanctions, with a comment naming its invariant
+% 0 2 0 00013fa446737114082745bbdac40edf
+
+% 0 4 0 0fa7c09da3f859ad1a3a9347480efca8
+
+@ 0 1 0 059f41865fc4196e08c1a9a591a1f9db
++   baseline  32 Dateien verwenden sortierte/geordnete Stdlib-Collections (2026-12-06; 31 am 2026-10-21; 32 am 2026-09-25; 16 am 2026-08-01)
+
+@ 0 1 0 083d852c601be438040e62ddbbb014ba
++   baseline  232 Dateien importieren scala.collection, 116 davon scala.collection.mutable (2026-12-06; 239 und 115 am 2026-10-21; 228 und 106 am 2026-09-25; 219 und 170 am 2026-08-01)
+
 @ 0 2 0 076eba0b9b578ae808bc3fc5eb886f32
-+   baseline  1669 while-Schleifen, 993 readUnchecked, 514 charAt im Kern von lib (2026-10-21, nachdem #2274 das eingefrorene Array zum einzigen unveränderlichen Array gemacht hat; 1606, 476, 507 am 2026-09-25)
++   baseline  1727 while-Schleifen, 993 readUnchecked, 524 charAt im Kern von lib (2026-12-06; 1669, 993, 514 am 2026-10-21, nachdem #2274 das eingefrorene Array zum einzigen unveränderlichen Array gemacht hat; 1606, 476, 507 am 2026-09-25)
 +   criterion  keine Collection bietet ein partielles indiziertes apply an (Issue #1666); jedes verbleibende while hat eine Gestalt, die doc/standards/loops.md zulässt, mit einem Kommentar, der seine Invariante nennt
+
+@ 0 1 0 02002b56f377481b0474718007ea7ef9
++   baseline  337 Vorkommen von untrackedCaptures (2026-12-06; 385 am 2026-10-21; 484 am 2026-10-08; 507 am 2026-10-07; 468 am 2026-09-25; 288 am 2026-08-01)
+
+@ 0 1 0 1ba794b2c891c93409ed024881183e08
++   baseline  864 Vorkommen von caps.unsafe insgesamt: 195 unsafeAssumeSeparate, 296 unsafeAssumePure, 36 unsafeErasedValue, 337 untrackedCaptures; 0 ungetaggt (2026-12-06; 928 am 2026-10-21; 1485 am 2026-10-07; 1436 am 2026-09-25; 929 am 2026-08-01)
+
+@ 0 2 0 1b54203e361e91fa1df5081243a925c8
++   baseline  62 Vorkommen des Tags [by-name-capture] (2026-12-06; 61 Notausgänge am 2026-10-21; ~46 Siegel für reine Thunks am 2026-10-07)
++   criterion  rep/byname-capture kompiliert unter dem gepinnten Release, und kein [by-name-capture]-Tag bleibt übrig
+
+% 0 2 0 0c040f229b992e561d771bfd59e1cad5
 
 @ 0 1 0 06ee319e3e4aeee80d45c8b54255e182
 +   criterion  doc/standards/capabilities.md existiert, definiert jeden Tag, den der Zensus kennt, und die Rezeptabschnitte von rep/DECISIONS.md verweisen darauf
+
+@ 0 3 0 1c986b1c34a79c5c1119396b164b5343
++   done  #2299 (2026-10-21)
++   baseline  105 von 148 Bibliotheken bauen für JavaScript, 115 für Native; etc/check-compatibility.py erzeugt und prüft die Datei in make build neu (2026-12-06; 104 und 108 von 145 am 2026-10-21; 101 von 144 am 2026-09-25; 94 von 132 am 2026-08-01)
++   criterion  die CI erzeugt etc/compatibility.tsv neu, schlägt bei Abweichung fehl, und kein Ausschluss ist ohne Grund
+
+% 0 1 0 0d3ead9ce414957215924aaf3dc99754
+
+% 1 1 0 11edbc2be65d0f9803357730e14b4dd7
+
+% 2 1 0 09f0fd9ec56cbe161a16955c6cd1e57e
+
+% 3 1 0 0b4061fdc0a9a6650c908505322b0103
+
+@ 0 2 0 1a969dc8d65a337c190827770006e607
++   baseline  facsimile läuft nur auf der JVM: zwei AES-CBC-Aufrufe über javax.crypto und speicherabgebildete Lesezugriffe über das JVM-Backend von galilei (2026-12-06)
++   criterion  die Zeile von facsimile in etc/compatibility.tsv ist für JavaScript und Native yes, und seine Suite läuft auf beiden
+
+% 2 1 0 05939c3af384e7cb157eaf568dcd29d8
+
+% 0 1 0 0d3ead9ce414957315924aaf3dc99755
+
+% 1 1 0 15f6f44e0ffc41680b6471c9cd99ba60
+
+% 2 1 0 05ebea82cf94f33c10a77e73ee98a5a1
+
+% 3 1 0 1086d4e1c173415514c49484472d434a
+
+@ 0 2 0 1a075cee49cb5c9c1d70b5d3dbb624f8
++   baseline  der Keystore von enigmatic umhüllt java.security.KeyStore und liest nur Zertifikate; Apk.Signer von anthology verwendet java.security.Signature (2026-12-06)
++   criterion  enigmatic liest PKCS#12-Keystores, private Schlüssel eingeschlossen, auf jeder Plattform; Apk.Signer von anthology signiert mit enigmatic und importiert nichts aus java.security
+
+% 2 1 0 1a6c04a0ff5b1f9f0cd7d5f7660bd23b
+
+@ 0 2 0 0342e60df08fc49919528ec6a83cb3a4
++   baseline  52 Fehlertypen tragen keinen Bolt-Code; 261 Fehlerseiten; kein Paritätsskript (2026-12-06; 41 und 247 am 2026-10-21; 40 und 241 am 2026-09-25; 39 und 233 am 2026-08-01)
++   criterion  Paritätsprüfung in der CI; git grep -hE 'extends +Error\((m"|[a-z])' -- lib | wc -l == 0
+
+@ 0 2 0 077d1573dbabf04418d78f69827e212a
++   baseline  jedes veröffentlichte docJar ist leer; Fuel kompiliert API-Seiten aus den kompilierten Bibliotheken und den Overlays in doc/soundness/api, und sie werden noch nicht pro Release veröffentlicht (2026-12-06)
++   criterion  jede veröffentlichte Komponente hat API-Dokumentation, von Fuel kompiliert und pro Release veröffentlicht
+
+% 0 1 0 00ebad01df39f26a1ca404d7982dfd5e
+
+% 1 1 0 10d5258bc44e16111f8fc23b4e9a9cee
+
+% 2 1 0 160167fbe4b0554d1e0c20c314d25719
+
+% 3 1 0 154d8336fb0d4e4510010b8e15c58e28
+
+@ 0 2 0 00c803696db1e6891d877ecc6790ed74
++   baseline  Englisch und zwölf Übersetzungen im Jiku-Speicher: fr, de, ja, ru, es, pt, it, zh, pl, tr, id, ko (2026-12-06)
++   criterion  make translations läuft bei jedem Release-Tag erfolgreich durch
+
+% 2 1 0 1e8d3673ddcdd58519d03dd69d20218e
+
+@ 0 2 0 143c36c7683fc13307dd81e4cd9a427b
++   baseline  flame 0.14.0, fume 0.14.0, flare 0.15.0, fuel 0.16.0 und jiku 0.12.0 in etc/tools gepinnt; aktuelles Release 0.80.0; jedes Pyrocosm-Release öffnet Entwurfs-Pull-Requests, die die Pins seiner Werkzeuge verschieben, und nichts bindet ein Soundness-Release an einen grünen Build jedes Werkzeugs (2026-12-06; flame 0.8.0 und Release 0.72.0 am 2026-10-21)
++   criterion  jedes in etc/tools gepinnte Werkzeug baut in seiner eigenen CI gegen jedes neue Soundness-Release, bevor das Release angekündigt wird
+
+% 0 1 0 0ac261ad4a27db660cb12f548a2a38ac
+
+@ 0 2 0 05955457f30e85f113347033a69572ee
++   baseline  fuel search fragt eine lokal kompilierte API nach Name, Art, Paket, Ergebnis- oder Parametertyp ab; kein veröffentlichtes Release ist durchsuchbar (2026-12-06)
++   criterion  Fuel beantwortet Anfragen nach Namen, Typen und Signaturen gegen das aktuelle Release (das Projekt Fluence, einst dafür benannt, wird nicht weiterentwickelt)
+
+@ 0 2 0 091dbd30bea4769512767b025276a216
++   baseline  fume serve zeigt einen Lauf live in einem Browser; fume schreibt keinen Git-Note-Nachweis (2026-12-06)
++   criterion  der in einer Git-Note aufbewahrte Nachweis eines fume-Laufs stimmt mit dem überein, was sein Live-Dashboard gestreamt hat
+
+@ 0 1 0 10f68462b56e583c1e8e23ec0d82270b
++   baseline  fume misst die Abdeckung (#2488, #2515); nichts verzeichnet sie pro Commit (2026-12-06)
+
+% 0 1 0 08f9d0299a6552f51c317aab12ac2b33
+
+% 1 1 0 0e56fa3fc934aa6212d7e71d3f723171
+
+% 2 1 0 1bae84acd049e43e0cd80488b6602f09
+
+% 3 1 0 08ea96905d982a2a102d9a91ee4a7ed1
+
+@ 0 2 0 1aea48c5c811a4481808b3cd5ee7227a
++   baseline  fever 0.11.0 führt Skripte aus; seine Befehle compile und lsp sind nicht implementiert (2026-12-06)
++   criterion  fever compile baut ein Scala-Projekt aus mehreren Modulen, und fever lsp liefert einem Editor Diagnosen
+
+% 2 1 0 1ed8858ae1e9854a03ab63c2c2e24cd1
+
+% 0 1 0 08f9d0299a6552f61c317aab12ac2b34
+
+% 1 1 0 12603261f2d3dc321b06e1b62bc09dfa
+
+% 2 1 0 012372ae2a95e05311a4bcb1c719088f
+
+% 3 1 0 0e6785609a83e92f10d739ecf9a2d6cc
+
+@ 0 2 0 0fae0f7b9bb1c2821fc8fae10b49f33c
++   baseline  der Befehl watch von fume 0.17.0 beendet sich mit dem Hinweis, er sei noch nicht implementiert (2026-12-06)
++   criterion  fume watch führt die betroffenen Tests erneut aus, wenn sich eine Quelldatei ändert
+
+% 2 1 0 0ab588c997a3335c1c1f47badb05eca2
+
+% 0 1 0 08f9d0299a6552f71c317aab12ac2b35
+
+% 1 1 0 16696a841c730e020335dc4f180f0a84
+
+% 2 1 0 13a45e74e49a4e8a19f9d6b7b9edaf4e
+
+% 3 1 0 13777c585f2b600a0095b990184f0360
+
+@ 0 2 0 142f6a33e85cbd1316334a7764b27cdd
++   baseline  make doccheck wertet die Fences der Tutorials über flame aus (etc/doccheck.py); fuel hebt Fences hervor und kompiliert sie gegen die Test-Assembly, wenn diese vorhanden ist (2026-12-06)
++   criterion  fuel compile kompiliert jeden Fence in doc/ und führt ihn aus, schlägt bei einem fehl, der das nicht tut, und etc/doccheck.py ist gelöscht
+
+% 2 1 0 1271875f80c3f7361e534f3187812b2b
+
+@ 0 2 0 0c1e9801441f22cd1ca71c1778c46c21
++   baseline  keine Changelog-Datei; release_notes.py (propensive/.github) stellt den Abschnitt „Changes“ aus den Texten zusammengeführter Pull Requests zusammen, und doc/releases enthält Notizen für 0.76.0–0.80.0; nichts verweigert ein Release ohne sie (2026-12-06)
++   criterion  ein Changelog existiert; das gemeinsame Release (konfiguriert durch etc/release) schlägt fehl, wenn die veröffentlichte Version keinen Eintrag hat
+
+@ 0 2 0 00825d5458e808f30f81797b20c6de63
++   baseline  etc/migration.md und 0.65.0.md–0.81.0.md existieren; die Migrationsdirektive in etc/release sperrt das Release; keine Pull-Request-Prüfung (2026-12-06; Notizen bis 0.73.0 am 2026-10-21)
++   criterion  etc/migration.md existiert; das Release (die Migrationsdirektive in etc/release) verweigert das Taggen ohne etc/migration/<version>.md; eine CI-Prüfung lässt jeden Pull Request fehlschlagen, der lib/**/src ändert, ohne die unveröffentlichte etc/migration/<version>.md anzufassen
+
+@ 0 2 0 1632942c23e21f2a023c0de2f061baa0
++   baseline  lira 0.5.0 liest, erstellt, signiert und überprüft .lira-Dateien, mit Hin- und Rückwegen auf Unit-Ebene; kein Hin- und Rückweg eines ganzen Release (2026-12-06)
++   criterion  die LIRA-Referenzimplementierung bringt ein Soundness-Release in einem geskripteten Test byte-identisch über den Hin- und Rückweg

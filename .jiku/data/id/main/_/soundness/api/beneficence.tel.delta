@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 11 0 1e08e156e8f483ee0fa04f297f9baf6e
++     - `META-INF/givens/<typeclass>` — setiap given bernama dari tipe yang `Findable`, menurut nama
++       lengkap (fully qualified) yang dipakai programmer untuk mengimpornya. Penjelasan pustaka
++       `frontier` tentang nilai kontekstual yang hilang membaca indeks ini untuk mengusulkan given
++       yang dapat menyediakannya, misalnya `systems.javaBaseSystem` untuk `System` yang hilang.
++     - `META-INF/services/probably.Suite` — setiap objek `probably.Suite`, dalam tata letak
++       `ServiceLoader` standar. Sebuah suite tidak memiliki kelas main: runner tes fume menemukan
++       suite hanya dari indeks ini, sehingga modul tes yang dikompilasi tanpa plugin ini tidak
++       memiliki tes yang dapat dijalankan.
++     - `META-INF/probably/tests/<source>-<hash>` — satu berkas per sumber, yang mendaftar setiap tes,
++       grup, dan suite, beserta tempatnya dalam hierarki, jenis, moniker, tag, dan barisnya, sehingga
++       runner dapat mendaftar dan memilih tes tanpa menjalankan suite.
+
+@ 0 4 0 122814f6b6f97d441315969a54816f93
++     - `beneficence.core` — `Findable`, dependensi dari hampir setiap pustaka Soundness.
++       Diekspor ke payung `soundness`.
++     - `beneficence.plugin` — `BeneficencePlugin` dan fasenya, dibangun terhadap kompiler dan
++       diterbitkan sebagai artefak tersendiri, karena sebuah jar `-Xplugin:` mendeklarasikan tepat satu

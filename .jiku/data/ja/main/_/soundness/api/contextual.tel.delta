@@ -1,5 +1,29 @@
 jiku 2 language
 
+% 0 1 0 091e57812e250a5819e766985680ebe9
+
+@ 0 28 0 00db2b47427711d71fdc41ffd7b52b8c
++   entry .apply   `interpolation` のマクロ実装：リテラルに対する `Interpolation` を組み立てる
++       直接は呼ばない。`interpolation[topic](context)` がこれをスプライスする。
++       `StringContext` の部分を読み、ソースファイル上の各部分の始まりと終わりを見つけ、その両方を新しい `Interpolation` 上のタプル型として表現する。
++   entry .decodeParts   `Transport` 型が表すリテラル部分をソース順で得る（マクロ内で使う）
++       `Interpolation.decodeParts[parts]` は `Quotes` と `Lucid[parts]` を必要とし、型レベルのタプルを反転してソース順に戻す。
++       文字列リテラル型でないタプル要素があると展開は中止される。
++   entry .decodeOrigins   `Origins` 型が表す各リテラル部分のソース上の `(start, end)` を得る（マクロ内で使う）
++       `Interpolation.decodeOrigins[origins]` は組をソース順で返す。
++       読めない要素は、位置が不明であることを示す `(0, 0)` にデコードされる。
++   entry .literalOrigins   `StringContext` の木にある各文字列リテラルのソース上の `(start, end)`
++       `StringContext.apply(…)` の木を `Inlined`、`Typed`、`Block`、`Apply` のラッパーを通って辿り、すべての文字列リテラルの位置を集める。
++       見つかった数が期待した数と異なれば、すべての部分が `(0, 0)` になり、エラーは誤った文字ではなく式全体に付く。
++   entry .sourcePosition   リテラルを組み立てたテキスト内のパーサーのオフセットに対応する、ソースファイル上の位置
++       `Interpolation.sourcePosition(parts, origins, substitutionWidth, offset, length)` は、補間子のパーサーが「組み立てた」入力の中で報告したオフセットを受け取る。この入力は、各穴の代わりに `substitutionWidth` 文字を置いて部分をつなげたものである。
++       そして、誤りのある文字のソースファイル上の `Position` を、少なくとも一文字の長さで、`halt` が報告に使えるように返す。
++       ソース上で値よりも長いエスケープ（`$$` と `\uHHHH`）は補正される。
++       オフセットが穴の中、または位置が不明な部分の中にあれば、式全体の位置が返る。
++   entry .buildMapping   リテラル部分の値の各文字の添字を、ソーステキスト内の添字に対応づける
++       `Interpolation.buildMapping(source, value)` は `$$`（一つの `$` に対してソース上の二文字）と `\uHHHH`（一文字に対して六文字）を考慮する。
++       ゼロ未満の添字は `0` に、末尾を超える添字は最後の位置に対応づけられる。
+
 @ 0 5 0 07e1c79395d83a880f234f89a2f493fa
 +   entry .embeddable   任意の `Embeddable` 型に対する、ラベル `"x"` の `Substitution`。暗黙のスコープにある
 +       `Embeddable` である `value` に対して、`Embeddable#embed` を通じて埋め込む `Substitution[value.Operand, value, "x"]` を与える。

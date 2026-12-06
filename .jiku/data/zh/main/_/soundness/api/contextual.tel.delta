@@ -1,5 +1,26 @@
 jiku 2 language
 
+% 0 1 0 091e57812e250a5819e766985680ebe9
+
+@ 0 28 0 00db2b47427711d71fdc41ffd7b52b8c
++   entry .apply   `interpolation` 的宏实现：为字面量构建 `Interpolation`
++       不直接调用：`interpolation[topic](context)` 会拼接它。
++       它读取 `StringContext` 的各部分，在源文件中找到每个部分的起点和终点，并把两者编码为新 `Interpolation` 上的元组类型。
++   entry .decodeParts   在宏内部，`Transport` 类型所编码的字面量各部分，按源码顺序排列
++       `Interpolation.decodeParts[parts]` 需要一个 `Quotes` 和一个 `Lucid[parts]`，并把类型层面的元组反转回源码顺序。
++       不是字符串字面量类型的元组元素会中止展开。
++   entry .decodeOrigins   在宏内部，`Origins` 类型所编码的每个字面量部分的源码 `(start, end)`
++       `Interpolation.decodeOrigins[origins]` 按源码顺序返回这些对；无法读取的元素解码为 `(0, 0)`，即来源未知的标记。
++   entry .literalOrigins   `StringContext` 树中每个字符串字面量的源码 `(start, end)`
++       它穿过 `Inlined`、`Typed`、`Block` 和 `Apply` 包装遍历 `StringContext.apply(…)` 树，收集每个字符串字面量的位置。
++       如果找到的数量与预期数量不同，每个部分都为 `(0, 0)`，使错误落在整个表达式上，而不是落在错误的字符上。
++   entry .sourcePosition   解析器在字面量组装文本中的偏移量所对应的源文件位置
++       `Interpolation.sourcePosition(parts, origins, substitutionWidth, offset, length)` 接受插值器的解析器在“组装后”输入中报告的偏移量——即各部分连接起来、每个空位以 `substitutionWidth` 个字符代替后的文本——并返回出错字符在源文件中的 `Position`，长度至少为一个字符，供 `halt` 据以报告。
++       对于在源码中比在值中更长的转义（`$$` 和 `\uHHHH`）会作出补偿。
++       落在空位中、或落在来源未知的部分中的偏移量，给出整个表达式的位置。
++   entry .buildMapping   把字面量部分的值中每个字符的索引映射到其在源文本中的索引
++       `Interpolation.buildMapping(source, value)` 考虑了 `$$`（两个源字符对应一个 `$`）和 `\uHHHH`（六个对应一个）；小于零的索引映射为 `0`，超出末尾的索引映射为最后一个位置。
+
 @ 0 5 0 07e1c79395d83a880f234f89a2f493fa
 +   entry .embeddable   任何 `Embeddable` 类型的 `Substitution`，标注为 `"x"`，位于隐式作用域中
 +       对于 `Embeddable` 的 `value`，它给出 `Substitution[value.Operand, value, "x"]`，通过 `Embeddable#embed` 嵌入，因此请求替换的插值器无需自己的实例就能为每个可嵌入类型找到一个。

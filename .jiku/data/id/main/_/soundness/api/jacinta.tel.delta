@@ -260,6 +260,19 @@ jiku 2 language
 +       `.in[Json]`. Penugasan lensa, `json.lens(_.name = t"x")`, tidak membutuhkannya.
 +   entry .encodableToJson   `Conversion[T, Json]` untuk `T` apa pun yang `Encodable in Json`
 
+@ 0 10 0 01a7bbcf10edea8903607d8067d4044a
++       `Inlinable` adalah padanan waktu makro dari `Json.Parsable` dan `Json.Printable`: jika
++       instans `Json.Parsable` *berjalan* terhadap `Json.Reader`, instans `Inlinable`
++       *menghasilkan* kode yang akan melakukannya, sebagai `Term`. `Inlinable.parsable[T]`
++       menyusun instans-instans untuk `T` dan setiap tipe field di bawahnya menjadi satu parser
++       monomorfik — variabel lokal bertipe untuk field-field, kunci yang di-dispatch dengan
++       membandingkan word terkemas terhadap literal, rekaman bersarang dan perulangan koleksi
++       yang di-inline di tempat — tanpa dispatch waktu eksekusi, tanpa array instans, dan tanpa
++       adaptor di antara parser-parser yang disusun, dan `Inlinable.printable[T]` melakukan hal
++       yang sama untuk penulisan. Hasilnya di-splice ke dalam modul yang memintanya, sehingga
++       setiap field dibaca langsung dari stream token dan tidak pernah ada pohon `Json` yang
++       dibangun.
+
 @ 0 18 0 1e8b7abf013d0d870e124f7ac30568cc
 +       Semantiknya sama dengan `Json.Parsable.derived`: nilai bawaan yang dideklarasikan dipakai
 +       untuk kunci yang hilang, penggantian nama `@name` berlaku, kunci yang tidak dikenal
@@ -306,45 +319,6 @@ jiku 2 language
 +     entry .generates   given transparent inline di balik `Generates[T]`: uji bentuk yang murah
 +   entry .Stager   hook yang dipakai `jacinta.staged` untuk mengevaluasi instans tulisan pengguna pada waktu ekspansi
 
-!         An `Inlinable` given is a runtime value, so the generator can only reach the code a
-!         user-written instance generates by running that given inside the macro, in a staging
-!         compiler. `jacinta.core` does not depend on the compiler jars, so the trait `Stager`
-!         declares the capability and `jacinta.staged` implements it (`InlinableStager`); the
-!         companion loads the implementation by its class name when `jacinta.staged` is on the
-!         macro classpath, and otherwise answers `None` for every type, which sends such fields
-!         to the runtime seam. A summon's result is cached for the expansion, so a type's
-!         staging summon runs at most once however often it recurs.
-!     entry .summon   the loaded stager's `summon[field]`, or `None` with no `jacinta.staged` on the classpath
-!     entry #summon   evaluates the `Inlinable` given for `field` live, inside the macro, if one resolves
-!   entry .int   the generator for an `Int` field: `reader.int()`, written as a bare number
-!   entry .long   the generator for a `Long` field: `reader.long()`, written as a bare number
-!   entry .double   the generator for a `Double` field: `reader.double()`, written as a bare number
-!   entry .float   the generator for a `Float` field: `reader.double().toFloat`; parse only
-!   entry .boolean   the generator for a `Boolean` field: `reader.boolean()`, written as `true` or `false`
-!   entry .text   the generator for a `Text` field: `reader.string()`, written as an escaped JSON string
-!   entry .string   the generator for a `String` field: `reader.string()`, written as an escaped JSON string
-!   entry .iterable   the generator for an applied collection whose element is `Inlinable`
-!       `collection[element] is Inlinable` for any `collection <: Iterable`, given an `element
-!       is Inlinable`: the generated loop opens the array with `Parser#directOpenArray`, steps
-!       with `Parser#directElementFirst` and `Parser#directElementNext`, parses each element
-!       inline and adds it to the collection's `Factory` builder. It prints if its element
-!       prints. Composed through ordinary given resolution when the instance graph is resolved
-!       inside the staging compiler.
-!   entry #parse   generates the code which reads a `Self` from a `Json.Reader`
-!       Takes the `Expr` of the reader and the `Quotes` and `Type[Self]` of the expansion, and
-!       returns the `Expr` of the decoded value, which the deriving macro splices in place. A
-!       local `def` or lambda in the generated code captures the exclusive parser read-only, so
-!       generated bodies bind the parser once and read through it directly.
-!   entry #prints   whether this instance also generates a printer; `false` unless overridden
-!   entry #write   generates the code which writes a `Self` into the JSON writer
-!       Takes the value and the writer — which travels as a neutral `AnyRef` carrier, since
-!       generated code is capture-erased, and is reasserted per use — and returns an
-!       `Expr[Unit]`. The default aborts the expansion with _jacinta: the Inlinable for `T`
-!       generates no printer_; an instance which overrides `#prints` to `true` overrides this
-!       too.
-!   entry #absent   generates the value for a key missing from the object
-!       The default is `Json.Parsable.missing[Self]()` through the tactic it is given, which
-!       raises `Json.Error`; an optional wrapper overrides it to produce its absent value.
 @ 0 39 0 0524eda1a823e435155abac44fe10c6c
 +         Given `Inlinable` adalah nilai waktu eksekusi, sehingga generator hanya dapat
 +         menjangkau kode yang dibangkitkan instans tulisan pengguna dengan menjalankan given
@@ -372,8 +346,8 @@ jiku 2 language
 +       Ia mencetak bila elemennya mencetak. Disusun melalui resolusi given biasa ketika graf
 +       instans di-resolve di dalam kompiler staging.
 +   entry #parse   membangkitkan kode yang membaca `Self` dari `Json.Reader`
-+       Menerima `Expr` milik reader serta `Quotes` dan `Type[Self]` milik ekspansi, dan
-+       mengembalikan `Expr` dari nilai yang didekode, yang di-splice oleh makro penderivasi di
++       Menerima `Term` untuk reader serta `Quotes` dan `Lucid[Self]` milik ekspansi, dan
++       mengembalikan `Term` untuk nilai yang didekode, yang di-splice oleh makro penderivasi di
 +       tempatnya. `def` lokal atau lambda di dalam kode yang dibangkitkan menangkap parser
 +       eksklusif secara baca-saja, sehingga body yang dibangkitkan mengikat parser sekali dan
 +       membaca melaluinya secara langsung.
@@ -381,7 +355,7 @@ jiku 2 language
 +   entry #write   membangkitkan kode yang menulis `Self` ke writer JSON
 +       Menerima nilai dan writer — yang berpindah sebagai pembawa `AnyRef` netral, karena kode
 +       yang dibangkitkan telah di-erase capture-nya, dan ditegaskan ulang per pemakaian — dan
-+       mengembalikan `Expr[Unit]`. Bawaannya menghentikan ekspansi dengan _jacinta: the
++       mengembalikan sebuah `Term of Unit`. Bawaannya menghentikan ekspansi dengan _the
 +       Inlinable for `T` generates no printer_; instans yang meng-override `#prints` menjadi
 +       `true` juga meng-override metode ini.
 +   entry #absent   membangkitkan nilai untuk kunci yang hilang dari objek

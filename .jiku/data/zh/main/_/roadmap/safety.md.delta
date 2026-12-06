@@ -1,478 +1,63 @@
 jiku 2 language
 
-! Done when:
-!
-!     git grep -o untrackedCaptures -- lib | wc -l    # 0
-!
-! ## safety-2: every remaining hatch names its reason
-!
-! Done: #2306 (2026-10-21)
-! Baseline was 419 `unsafeAssumeSeparate`, 511 `unsafeAssumePure`, 50 `unsafeErasedValue` (measured 2026-10-07; 416, 502 and 50 on 2026-09-25; 323, 273 and 45 on 2026-08-01); 37 of them cited `rep/` at all, 2 by case. On 2026-10-21 the hatches number 218, 289, 35 and 381 `untrackedCaptures`, every one tagged; `etc/check-escape-count.py --tags` reads the residue per tag, and its ratchet holds `untagged` at zero.
-!
-! Each occurrence is either fixable now or blocked on something named. The triage makes the
-! distinction explicit with a closed vocabulary of reason tags, defined in the capabilities
-! standard (`safety-12`) and each mapped to a `rep/` case or a section of the standard —
-! `[tactic-overlap]`, `[field-purity]`, `[by-name-capture]`, `[quote-wall]`, `[curried-cft]`,
-! `[js-expandsams]`, `[iarray-opacity]`, `[fresh-in-lambda]`, `[registry-lifetime]`,
-! `[test-harness]` and so on. A hatch carries its tag in an adjacent comment; the census
-! (`safety-7`) counts the residue per tag, which is what decides the fork queue, and fails on an
-! untagged site once the untagged count has been ratcheted to zero.
-!
-! Done when: every remaining `caps.unsafe` occurrence in `lib/` carries a reason tag, verified by
-! the census script reporting zero untagged occurrences — `python3 etc/check-escape-count.py --tags`.
-!
-! ## safety-3: `rep/` runs on the pinned toolchain
-!
-! Horizon: near
-!
-! The queue is only a queue if its entries can be run. Until 2026-10-07 `rep/compile.sh` fetched
-! a stock 3.8.4 compiler and the probe scripts named locally-built worktrees, so no case had been
-! re-run under the fork release the build actually uses — and the fork's opt-in repairs (`-Z…`)
-! were never passed, so a fixed case could still show red. `rep/toolchain.sh` now runs `dotc`
-! from the cached release with the `-Z` flags read from `build.mill`; every case and the probe
-! suite re-run under it, and `rep/STATUS.md` records the verdicts. The `capturing-raises` class
-! this item used to name was fixed at source on 2026-07-06 (ambient tactics as `caps.Unscoped`)
-! and compiles; the dominant classes now are the exclusive-tactic overlap (`safety-8`) and the
-! by-name capture gap (`safety-10`).
-!
-! Done when: `rep/STATUS.md` records a verdict for every case under the pinned release, and the
-! probe suite and every calibrated case run green-as-expected from a clean checkout.
-!
-! ## safety-4: zero escape hatches
-!
-! Horizon: mid → long
-! Needs: safety-8, safety-10
-! Baseline: 928 occurrences in total (measured 2026-10-21; 1485 on 2026-10-07; 1436 on 2026-09-25; 929 on 2026-08-01)
-!
-! With the blockers fixed, the residue burns down to nothing. The grep is the signal.
-!
-! Done when:
-!
-!     git grep -oE 'unsafeAssumeSeparate|untrackedCaptures|unsafeAssumePure|unsafeErasedValue' -- lib | wc -l    # 0
-!
-! ## safety-5: the fork is an asset, not a trap
-!
-! Horizon: long
-!
-! Building with Proscala is a design decision, not debt: the freedom to fix the capture checker
-! is what makes zero escape hatches reachable at all. What keeps that freedom safe is downstream
-! readability — every published artifact remains consumable from a project built with the
-! mainline Scala compiler — and a rebase onto each upstream release whose cost is known rather
-! than feared.
-!
-! Soundness's published artifacts reference one fork-only library symbol — `scala.Spreadable`
-! (proscenium's `multiSpreads` givens); `scala.caps.SharedUnscoped`, which the ambient tactics
-! carried from `safety-8` until #2328 made them pure, is no longer referenced — shipped in the
-! fork's supplementary `proscala-library` jar. A mainline
-! consumer therefore needs that jar on its classpath; the readability test below must say so or
-! make it unnecessary.
-!
-! Done when: a CI test consumes published Soundness artifacts from a mainline-Scala project, and
-! `rep/` documents the rebase procedure and the measured cost of the two most recent rebases.
-!
-! ## safety-6: separation checking without exemption
-!
-! Horizon: long
-! Baseline: 12 of 447 modules opt down from `settings.sep` — 11 to plain options, 1 to
-! `settings.cc` — each with a reason comment in `build.mill` (measured 2026-10-21; 81 of 464 on
-! 2026-10-07; 87 of 424 on 2026-09-25)
-!
-! Separation checking is now the default: since #2202 `Component`, `Tests` and `Benchmarks` all
-! compile with `settings.sep` unless they override `checking`, so a module is unchecked only by
-! declaration, never by omission. The twelve that remain each name their blocker — a suite object
-! holding exclusive payload arrays as fields (the rival-library benchmarks), the WASI backends
-! re-checked under a suppressed origin, orthodoxy's `NoPadding` tests — and the end-state has none.
-! Each is flipped by the single-shot probe (`rep/probe-suite.sh`, `rep/probe-core.sh`) once its
-! `rep/` case is green.
-!
-! Done when: no component in `build.mill` compiles with anything weaker than `settings.sep`.
-!
-! ## safety-7: measure the whole escape surface, not one grep at a time
-!
-! Horizon: near
-!
-! The escape hatches this track burns down were counted by hand, from baselines that went stale
-! between measurements: `safety-4`'s 929 was measured in August 2026 and had drifted past 1400
-! before anyone recompiled the grep. Two ratchets covered a slice of the surface properly, per
-! file and enforced — `etc/check-while-count.py` for `while`, `readUnchecked` and `charAt`, and
-! `etc/check-stdlib-count.sh` for the `xs.stdlib` bridge, as one aggregate number over core sources
-! only — and the rest was unmeasured.
-!
-! The flare plugin (pinned in `etc/tools`, configured by `.pyrocosm/flare/config.tel`, enabled
-! on every checked component by the `-P:flare:` options in `flareToolchain`) provides the
-! census: every rule in the configuration counted over the sources — the declared escapes
-! (`unsafely`, the `caps.unsafe` family, every `unsafe`-prefixed name, every method gated by the
-! token), the compiler-trust bypasses (`asInstanceOf`, `.nn`, `@unchecked`, `???`, catch-all
-! clauses), the partial reads, and the imperative constructs the streaming kernel is meant to
-! confine. `make unsafety` runs `flare metrics --dry-run` and prints it; `flare metrics` records
-! it in git notes, commit by commit, so the trend lives in git rather than in a roadmap
-! paragraph. One rule already gates: `S1.1`, a method taking `(using Unsafe)` must be named
-! `unsafe…`, fails the build; its converse `S1.2` is advisory, with the eight definitions that
-! break it listed in `doc/standards/naming.md`.
-!
-! The gate exists: `etc/check-escape-count.py`, run by `make build` (and `make check-escapes`),
-! keeps a per-file baseline in `etc/escape-baseline.tsv` of the four `caps.unsafe` hatches, the
-! array wrappers that hide a capture (`Array.unsafeFrozen`, `Array.unsafeJvm`, `Array.frozen`,
-! the `!!` erased-evidence operator), the casts that move a capability past the checker, and the
-! hatches that carry no reason tag — with the same `--update`/`--totals` semantics as
-! `check-while-count.py`, plus `--tags` for the residue per reason tag (`safety-2`), whose closed
-! vocabulary lives in the script. It was seeded on 2026-10-09 and re-seeded on 2026-10-21:
-!
-! ```tabular
-! column  Column
-! column  2026-10-09
-! column  2026-10-21
-! row  `assumePure`  366  280
-! row  `assumeSeparate`  261  218
-! row  `untracked`  397  381
-! row  `erasedValue`  50  35
-! row
-!   cell  `unsafeFrozen`
-!   cell
-!   cell  333
-! row
-!   cell  `unsafeJvm`
-!   cell
-!   cell  336
-! row
-!   cell  `erasedEvidence`
-!   cell
-!   cell  84
-! row
-!   cell  `anyRefCast`
-!   cell
-!   cell  362
-! row
-!   cell  `captureCast`
-!   cell
-!   cell  383
-! row  `untagged`  1068  0
-! ```
-!
-! The `xs.stdlib` ratchet was folded in on 2026-10-26: the bridge is counted per file over core
-! and test sources alike (the old script excluded tests, where 1000 of the uses were, and missed
-! the `. stdlib` continuation form), benchmarks excepted. Three shape columns read the residue
-! as a queue, and a fourth counts `core-3`'s imports; `--stdlib` lists the residue by what
-! follows the bridge. The columns, with the counts they were seeded at:
-!
-! ```tabular
-! column  Column
-! column  Counts
-! column  Seed
-! row  `stdlib`  every use of the bridge  1859
-! row  `stdlibGate`  the dysasymptotic gate bypasses: `xs.stdlib.head`, `.stdlib(i)`, the size reads  464
-! row  `stdlibRound`  the round trips: `xs.stdlib.toList`, `Array.from(xs.stdlib)`  310
-! row  `stdlibIterator`  iterators taken through the bridge  62
-! row  `collectionImport`  direct `scala.collection` imports  340
-! ```
-!
-! What remains is folding the `while` ratchet in.
-!
-! Done when: the census is recorded on every release, `safety-1`, `safety-2` and `safety-4` read
-! their baselines from it rather than from a hand-run grep, and the per-file gate has replaced
-! `etc/check-while-count.py`.
-!
-! ## safety-8: tactics are shared capabilities
-!
-! Done: #2195 (2026-10-07); the grep's last hit, a comment in `Emit.scala` describing the old seals, was reworded in #2306
-! Needs: safety-3
-! Baseline: ~60 exclusive-tactic overlap seals in `lib/*/src/core`, 3 of them in contingency; 103 derivation anchors and ~125 sealed codec givens downstream (measured 2026-10-07)
-!
-! `contingency.Emit` — and so `Tactic`, the capability behind `raises` — is a
-! `caps.ExclusiveCapability`, chosen in July as "the conservative classification". It is the
-! single largest root cause in the residue. A codec summoned for `Json#as` captures the ambient
-! tactic, and `as` takes the same tactic as a using-parameter: two uses of one *exclusive*
-! capability in one call, which separation checking rejects (`rep/sepcheck-probes/p15`). Every
-! `unsafeAssumeSeparate(json.as[…])` is that error, and the derivation anchors in the JSON-RPC
-! bindings abandoned the honest tactic-parameterized form for the same reason inside the
-! derivation.
-!
-! A tactic is shared by nature — many codecs legitimately alias one — and raising an error is a
-! non-consuming effect. `caps.SharedCapability` keeps every `raises`/`emits` capture tracked and
-! only exempts aliases of one tactic from the overlap check; a tactic that mutates (accrual,
-! `Foci`) must then be internally sequential, the position already taken for `Monitor` and the
-! parasite queues. The ambient strategies drop `caps.Unscoped` (unrelated classifiers cannot
-! combine, `p16`); on the pinned release the minimal `raises` shape no longer needs it
-! (`rep/shared-unscoped`, GREEN). The flip is probe-gated: contingency first, with the
-! Soundness-backed `capturing-raises` case as the gate; if the full shape hits a level wall, the
-! fork adds a classifier that is shared and level-exempt before the flip proceeds. Then jacinta
-! (`as` drops its unused tactic parameter), the consumer sweep (sibylline, tarantula, orthodoxy,
-! breviloquence, ethereal, the `abort`-thunk seals), and the anchors.
-!
-! Status: `Emit` is shared and the strategies are plain `Tactic`s; the overlap seals in nine
-! modules are gone (`unsafeAssumeSeparate` 419 → 350). The level wall survived in one shape —
-! `strategies.throwUnsafely` summoned inside a derivation's field thunk (`rep/sepcheck-probes/p17`,
-! the same on 3.10) — user-facing, so the fork grew `caps.SharedUnscoped` (proscala
-! `sharedunscoped`) for the ambient strategies, and `rootclassify` for the `normalizeLocalCaps`
-! crash the shared tactics exposed in every `Sessional` loan; both shipped in 3.9.1-dev-p18.
-! (#2328 later retired `SharedUnscoped` from Soundness: the ambient strategies are *pure* values,
-! as upstream's `canThrowAny` is, and `Emit` is `caps.Control`; see `rep/DECISIONS.md`.) A
-! shared *global* strategy value was tried instead and rejected: a package may not export a
-! capability, an `object strategies` forces `uses soundness.strategies` onto every user object,
-! and a capability-class instance cannot be typed pure (`rep/DECISIONS.md`). The derivation
-! anchors (now `[field-purity]`) remain.
-!
-! Done when: `Emit extends caps.SharedCapability`; `git grep -c 'unsafeAssumeSeparate' -- lib/contingency` is 0; no `[tactic-overlap]` tag remains.
-!
-! ## safety-9: test harnesses do not seal
-!
-! Done: #2224 (2026-10-09), after #2212 and #2217
-! Baseline was 236 `unsafeAssumeSeparate` in `lib/*/src/test` (measured 2026-10-07): exoskeleton 63, zephyrine 50, facsimile 38, galilei 29, turbulence 19
-!
-! More than half of all `unsafeAssumeSeparate` sites are in test suites, almost none commented,
-! in a handful of shapes: the tmux completion drivers (`Bash.tmux()(Tmux.completions(…))`),
-! `async(…).await()`, `recur()`, and `gather.data`. Tests are capture-checked like libraries, so
-! this is real residue, and it is the most mechanical batch: one loan-shaped helper per harness
-! (the coaxial seam — a start/stop trait and a `transparent inline` loan — proven in syndesis), a
-! `Task#await` that does not alias the `Monitor` with the handle, after a probe per shape
-! characterizes what the checker objects to.
-!
-! Done when: `git grep -c unsafeAssumeSeparate -- 'lib/*/src/test'` is 0.
-!
-! ## safety-10: by-name parameters can be named in capture sets
-!
-! Horizon: mid
-! Needs: safety-3
-! Baseline: 61 hatches tagged `[by-name-capture]` (measured 2026-10-21; ~46 pure-thunk seals in jacinta, spectacular, gastronomy and turbulence on 2026-10-07)
-!
-! A by-name parameter (`inner: => (X is Codec)^`) is not a stable reference, so a given whose
-! instance retains it cannot declare `^{inner}` and is sealed to a pure `() -> …` thunk instead —
-! the Phase-6 form, truthfully commented but a seal all the same. The shape is load-bearing:
-! given resolution synthesizes the thunk, and recursive derivation depends on its deferral, so no
-! source-side form preserves both. This is a compiler gap ("upstream candidate #5" in
-! `rep/DECISIONS.md`): a by-name parameter should be nameable as the capture set of its
-! synthesized thunk. A self-contained `rep/byname-capture` case first; the fork change second;
-! an upstream report with the case.
-!
-! Done when: `rep/byname-capture` compiles under the pinned release and no `[by-name-capture]` tag remains.
-!
-! ## safety-11: the 3.10 stream is evaluated for what it fixes
-!
-! Horizon: near-mid
-! Needs: safety-3
-!
-! The fork keeps a 3.10 row alongside 3.9, and upstream's capture checker has moved since the 3.9
-! branch point — 65 commits to `cc/` and `scala/caps` by August 2026: `consume` on overrides and
-! case classes and in method application, classifier `only`/`except` and classifiers in result
-! capabilities, LocalCap leak detection, boxed-status healing. Some of that may dissolve clusters
-! here without a fork change (the harness shapes, a finer tactic classification, the `?1` quote
-! leak in legerdemain's Query decoder); some of it touches exactly what Soundness relies on (the
-! `Unscoped` tightening; reach capabilities dropped). The evaluation is measured, not guessed: a
-! clean gate of the tree on the 3.10 release, the whole `rep/` corpus and probe suite on both
-! rows recorded as a second column of `rep/STATUS.md`, and one un-sealed sentinel per cluster
-! compiled on 3.10 only. The decision — switch the attested row, or backport the specific
-! commits onto 3.9 — follows from that table.
-!
-! Done when: `rep/STATUS.md` carries a 3.10 column for every case and probe, and the roadmap
-! records the row decision.
-!
-! ## safety-12: a capabilities standard
-!
-! Horizon: near
-!
-! The recipes that make capture and separation checking workable — when a type is Exclusive,
-! Shared, Unscoped, Mutable or Pure and the lattice traps between them; the honest-given playbook
-! (`(tactic: Tactic[E]) => ((X is TC)^{tactic})`, explicit capturing evidence instead of context
-! bounds); where a fresh result may and may not be minted; the `consume` and loan seams; what a
-! test may and may not do — exist only as entries in `rep/DECISIONS.md`, a 2400-line log. They
-! belong in `doc/standards/capabilities.md`, with the tag vocabulary `safety-2` relies on and the
-! one sanctioned hatch form for each tag, and a pointer from `doc/philosophy/capture-checking.md`.
-!
-! Done when: `doc/standards/capabilities.md` exists, defines every tag the census recognizes, and
-! `rep/DECISIONS.md`'s recipe sections link to it rather than restating.
+@ 0 1 0 08056785cdae42bb0d94cdd77a74e6a9
++ # 能力、效应与编译器
+
+@ 0 6 0 1491b3ad688bca860b71f3c04d13baf8
++ 签名的诚实程度取决于对它的强制执行。
++ 三种机制使 Soundness 的签名保持诚实。
++ 捕获检查跟踪一个值能够触及什么，因此资源无法比打开它的作用域存活得更久。
++ 分离检查只在没有其他引用能够观察到变更的地方才允许变更。
++ 声明的错误把一个操作可能失败的每一种方式都放进它的类型中。
++ 在这三者之下都能编译的程序，不会有关闭后使用，不会有共享状态上的数据竞争，也不会有意外的异常。
+
+@ 0 4 0 1dcabff49e2c810019e2dae820b15bb8
++ 这些检查是 Scala 最近才加入的，而且要求很高。
++ 在检查器还无法理解一个正确程序的地方，代码会用一个逃逸手动推翻它，而每一个逃逸都是一处保证依赖于人、而不是依赖于证明的地方。
++ 逃逸的数量就是本主题的衡量标准，其最终状态是零。
+
+% 0 1 0 14176da58afed1181a9b8e692c545fbd
+
+@ 0 7 0 13f3faae005ab0c211ba698a4dfc24c6
++ 编译器是平台的一部分。
++ Proscala 是带有大约一百个补丁的 Scala 3，这些补丁以补丁的形式保存，以便在每个新的 Scala 版本出现时应用到它上面。
++ 其中大多数修复的是捕获检查中的缺陷和崩溃，它们是在编译 Soundness 时发现的。
++ 其他补丁则加入了一个面向正确软件的平台所需要的东西：无论编译顺序或运行目录如何都完全相同的输出，带有稳定代码的错误消息，工具可以读取的结构化诊断信息，以及对 WebAssembly 组件模型的支持。
++ 任何改变行为的东西都需要选择启用。
+
+@ 0 4 0 163ffaa384584b0315f3a0a25449ea40
++ Proscala 紧跟 Scala。
++ 它为从 3.9 起的每个 Scala 版本发布，而 Soundness 构建在最新的版本线上。
++ 在正确的程序被拒绝时能够自由修复检查器，正是这种自由使零逃逸的最终状态变得可以达到。
++ 有一个约束为它划定了边界：用 Proscala 编译的库，在用主线 Scala 编译的项目中仍然可用。
+
+@ 0 1 0 14fe6ad8dfdc83851545dbe9458a5b7e
++ ## 现状
+
+@ 0 6 0 0fffbdf124d81e111a670e20acb81b02
++ 分离检查是每个组件的默认设置，有十来个组件选择退出，每一个都说明了原因。
++ 库中的每个逃逸都带有一个指明其成因的标签，构建会拒绝任何文件中新增的逃逸。
++ 错误处理函数是共享能力，这消除了逃逸的最大单一成因，也没有任何测试套件需要用逃逸来驱动其执行框架。
++ Flare 统计源码中的每个不安全构造，并随每次提交记录这一数量，因此趋势是仓库历史的一部分。
+
+@ 0 1 0 0a5da0a7416139a91793700a8d8124cf
++ ## 接下来的工作
+
+@ 0 4 0 15f5c0e82e12787317844c2a9e16798f
++ 数量最多的逃逸是对检查器隐藏一个可变字段（`safety-1`）。
++ 补救办法是已知的，而且大多是机械性的：类声明自己是可变的，它的变更方法说明这一点，而它的使用者独占地持有它。
++ 这一办法一次应用于一个类，因为每一处改动都会波及该类的调用者。
+
+@ 0 4 0 1020f31919320cf20fa39ff1dad15222
++ 其他逃逸要等待编译器。
++ 每个已知的局限都有一个小型复现，针对当前编译器运行，并记录判定结果（`safety-3`），而这份清单就是 Proscala 工作的队列。
++ 其中最大的一项是传名参数无法在捕获集中被命名（`safety-10`），这迫使每一处递归派生编解码器的地方都要加一个封印。
+
+@ 0 5 0 1fc1e859b15c5faa1454d823b904ed27
++ 编写受检查代码的诀窍分散在一份很长的决策日志中。
++ 它们将成为一份发布的标准（`safety-12`）：一个类型应当是哪一种能力，如何编写诚实地进行捕获的上下文实例，以及测试可以做什么。
++ 不安全构造的普查在每个发布版本记录，并取代如今分别维护的各项计数（`safety-7`）。
+
 @ 0 4 0 11ea6ed20857be5c12a4ac0b5697ec61
-+ 完成条件：
-+
-+     git grep -o untrackedCaptures -- lib | wc -l    # 0
-+
-+ ## safety-2：每个剩余舱口都注明原因
-+
-+ 已完成：#2306（2026-10-21）
-+ 基线曾为 419 个 `unsafeAssumeSeparate`、511 个 `unsafeAssumePure`、50 个 `unsafeErasedValue`（2026-10-07 测得；2026-09-25 为 416、502 和 50；2026-08-01 为 323、273 和 45）；其中只有 37 个引用了 `rep/`，2 个引用到具体案例。
-+ 2026-10-21 时舱口数量为 218、289、35，以及 381 个 `untrackedCaptures`，每一个都有标签；`etc/check-escape-count.py --tags` 按标签读取剩余部分，其棘轮将 `untagged` 保持为零。
-+
-+ 每一处要么现在就能修复，要么受阻于某个有名可指的问题。
-+ 分类通过一套封闭的原因标签词汇使这一区别变得明确，这些标签定义在能力标准（`safety-12`）中，每一个都对应一个 `rep/` 案例或标准中的一节——`[tactic-overlap]`、`[field-purity]`、`[by-name-capture]`、`[quote-wall]`、`[curried-cft]`、`[js-expandsams]`、`[iarray-opacity]`、`[fresh-in-lambda]`、`[registry-lifetime]`、`[test-harness]` 等等。
-+ 舱口在相邻的注释中带上其标签；普查（`safety-7`）按标签统计剩余部分，由此决定分支的处理队列，并且在未标注数量被棘轮降至零之后，对任何未标注的位置报错。
-+
-+ 完成条件：`lib/` 中每一处剩余的 `caps.unsafe` 都带有原因标签，由普查脚本报告零个未标注位置来验证——`python3 etc/check-escape-count.py --tags`。
-+
-+ ## safety-3：`rep/` 在固定版本的工具链上运行
-+
-+ 时间范围：近期
-+
-+ 队列只有在其条目可以运行时才算是队列。
-+ 直到 2026-10-07，`rep/compile.sh` 还在获取一个原版 3.8.4 编译器，探测脚本指向的是本地构建的工作树，所以没有任何案例在构建实际使用的分支版本下重新运行过——而且分支的选择启用修复（`-Z…`）从未被传入，因此一个已修复的案例仍可能显示为红色。
-+ `rep/toolchain.sh` 现在用缓存的发布版本运行 `dotc`，并从 `build.mill` 读取 `-Z` 标志；每个案例和探测套件都在其下重新运行，`rep/STATUS.md` 记录判定结果。
-+ 本条目原先指出的 `capturing-raises` 类问题已于 2026-07-06 在源头修复（环境战术作为 `caps.Unscoped`）并能编译；现在占主导的是独占战术重叠（`safety-8`）和传名捕获缺口（`safety-10`）。
-+
-+ 完成条件：`rep/STATUS.md` 为固定版本下的每个案例记录了判定，且探测套件和每个已校准的案例在干净的检出中按预期运行通过。
-+
-+ ## safety-4：零逃生舱口
-+
-+ 时间范围：中期 → 远期
-+ 依赖：safety-8、safety-10
-+ 基线：共 928 处（2026-10-21 测得；2026-10-07 为 1485；2026-09-25 为 1436；2026-08-01 为 929）
-+
-+ 阻塞问题修复后，剩余部分将被清零。
-+ grep 就是信号。
-+
-+ 完成条件：
-+
-+     git grep -oE 'unsafeAssumeSeparate|untrackedCaptures|unsafeAssumePure|unsafeErasedValue' -- lib | wc -l    # 0
-+
-+ ## safety-5：分支是资产，而非陷阱
-+
-+ 时间范围：远期
-+
-+ 用 Proscala 构建是一项设计决策，而非技术债：能够自由修复捕获检查器，才使零逃生舱口成为可能。
-+ 保证这种自由安全的是下游的可读性——每个已发布的制品都能被用主线 Scala 编译器构建的项目使用——以及对每个上游版本的变基，其代价是已知的，而不是令人畏惧的。
-+
-+ Soundness 发布的制品引用了一个分支独有的库符号——`scala.Spreadable`（proscenium 的 `multiSpreads` given）；`scala.caps.SharedUnscoped` 曾由环境战术自 `safety-8` 起携带，直到 #2328 使它们成为纯值，现在已不再被引用——它随分支补充的 `proscala-library` jar 一起发布。
-+ 因此，主线使用方需要在类路径上包含该 jar；下面的可读性测试必须说明这一点，或者使其变得不必要。
-+
-+ 完成条件：一个 CI 测试从主线 Scala 项目中使用已发布的 Soundness 制品，且 `rep/` 记录了变基流程以及最近两次变基的实测代价。
-+
-+ ## safety-6：无豁免的分离检查
-+
-+ 时间范围：远期
-+ 基线：447 个模块中有 12 个从 `settings.sep` 降级——11 个降为普通选项，1 个降为 `settings.cc`——每一个都在 `build.mill` 中附有原因注释（2026-10-21 测得；2026-10-07 为 464 个中 81 个；2026-09-25 为 424 个中 87 个）
-+
-+ 分离检查现在是默认设置：自 #2202 起，`Component`、`Tests` 和 `Benchmarks` 都以 `settings.sep` 编译，除非它们覆盖 `checking`，因此一个模块不受检查只可能是因为显式声明，而不会是因为遗漏。
-+ 剩下的十二个各自指明了阻塞原因——一个以字段形式持有独占载荷数组的套件对象（对手库的基准测试）、在被抑制的来源下重新检查的 WASI 后端、orthodoxy 的 `NoPadding` 测试——而最终状态是一个都没有。
-+ 每一个都在其 `rep/` 案例变绿后，通过单次探测（`rep/probe-suite.sh`、`rep/probe-core.sh`）切换。
-+
-+ 完成条件：`build.mill` 中没有任何组件以弱于 `settings.sep` 的设置编译。
-+
-+ ## safety-7：度量整个逃逸面，而非一次一个 grep
-+
-+ 时间范围：近期
-+
-+ 本路线要清除的逃生舱口过去是手工统计的，其基线在两次测量之间就会过时：`safety-4` 的 929 是 2026 年 8 月测得的，在有人重新运行 grep 之前就已漂移到 1400 以上。
-+ 有两个棘轮正确地覆盖了逃逸面的一部分，逐文件且强制执行——`etc/check-while-count.py` 针对 `while`、`readUnchecked` 和 `charAt`，`etc/check-stdlib-count.sh` 针对 `xs.stdlib` 桥接，但只对核心源码给出一个汇总数字——其余部分都未被度量。
-+
-+ flare 插件（在 `etc/tools` 中固定版本，由 `.pyrocosm/flare/config.tel` 配置，通过 `flareToolchain` 中的 `-P:flare:` 选项在每个受检查的组件上启用）提供了普查：配置中的每条规则都在源码上计数——已声明的逃逸（`unsafely`、`caps.unsafe` 家族、每个以 `unsafe` 为前缀的名称、每个由该令牌把关的方法）、绕过编译器信任的写法（`asInstanceOf`、`.nn`、`@unchecked`、`???`、兜底的 catch 子句）、偏读取，以及流式内核本应限定使用的命令式结构。
-+ `make unsafety` 运行 `flare metrics --dry-run` 并打印结果；`flare metrics` 将其逐个提交地记录在 git notes 中，因此趋势保存在 git 里，而不是路线图的某个段落中。
-+ 有一条规则已经起到门控作用：`S1.1`，即接受 `(using Unsafe)` 的方法必须命名为 `unsafe…`，否则构建失败；其逆规则 `S1.2` 仅作建议，违反它的八个定义列在 `doc/standards/naming.md` 中。
-+
-+ 门控已经存在：`etc/check-escape-count.py` 由 `make build`（以及 `make check-escapes`）运行，在 `etc/escape-baseline.tsv` 中为每个文件保存一份基线，统计四种 `caps.unsafe` 舱口、隐藏捕获的数组包装（`Array.unsafeFrozen`、`Array.unsafeJvm`、`Array.frozen`、`!!` 擦除证据运算符）、把能力移过检查器的类型转换，以及没有原因标签的舱口——其 `--update`/`--totals` 语义与 `check-while-count.py` 相同，另有 `--tags` 按原因标签（`safety-2`）列出剩余部分，其封闭词汇表位于脚本中。
-+ 它于 2026-10-09 首次设定，并于 2026-10-21 重新设定：
-+
-+ ```tabular
-+ column  列
-+ column  2026-10-09
-+ column  2026-10-21
-+ row  `assumePure`  366  280
-+ row  `assumeSeparate`  261  218
-+ row  `untracked`  397  381
-+ row  `erasedValue`  50  35
-+ row
-+   cell  `unsafeFrozen`
-+   cell
-+   cell  333
-+ row
-+   cell  `unsafeJvm`
-+   cell
-+   cell  336
-+ row
-+   cell  `erasedEvidence`
-+   cell
-+   cell  84
-+ row
-+   cell  `anyRefCast`
-+   cell
-+   cell  362
-+ row
-+   cell  `captureCast`
-+   cell
-+   cell  383
-+ row  `untagged`  1068  0
-+ ```
-+
-+ `xs.stdlib` 棘轮于 2026-10-26 并入：桥接按文件统计，核心源码和测试源码一视同仁（旧脚本排除了测试，而其中有 1000 处使用，还漏掉了 `. stdlib` 续行形式），基准测试除外。
-+ 三个形状列把剩余部分当作队列来读，第四列统计 `core-3` 的导入；`--stdlib` 按桥接之后的内容列出剩余部分。
-+ 各列及其初始计数如下：
-+
-+ ```tabular
-+ column  列
-+ column  统计对象
-+ column  初始值
-+ row  `stdlib`  桥接的每一次使用  1859
-+ row  `stdlibGate`  绕过 dysasymptotic 门控的写法：`xs.stdlib.head`、`.stdlib(i)`、尺寸读取  464
-+ row  `stdlibRound`  往返转换：`xs.stdlib.toList`、`Array.from(xs.stdlib)`  310
-+ row  `stdlibIterator`  通过桥接获取的迭代器  62
-+ row  `collectionImport`  直接的 `scala.collection` 导入  340
-+ ```
-+
-+ 剩下的工作是把 `while` 棘轮并入。
-+
-+ 完成条件：每次发布都记录普查，`safety-1`、`safety-2` 和 `safety-4` 从普查而不是手工运行的 grep 读取基线，并且逐文件门控已取代 `etc/check-while-count.py`。
-+
-+ ## safety-8：战术是共享能力
-+
-+ 已完成：#2195（2026-10-07）；grep 的最后一处命中是 `Emit.scala` 中描述旧密封的注释，已在 #2306 中改写
-+ 依赖：safety-3
-+ 基线：`lib/*/src/core` 中约 60 个独占战术重叠密封，其中 3 个在 contingency 中；下游有 103 个派生锚点和约 125 个密封的编解码器 given（2026-10-07 测得）
-+
-+ `contingency.Emit`——因而也包括 `raises` 背后的能力 `Tactic`——是一个 `caps.ExclusiveCapability`，这是 7 月间作为“保守分类”选定的。
-+ 它是剩余部分中最大的单一根本原因。
-+ 为 `Json#as` 召唤的编解码器会捕获环境战术，而 `as` 又以 using 参数的形式接受同一个战术：在一次调用中两次使用同一个*独占*能力，分离检查会拒绝这种做法（`rep/sepcheck-probes/p15`）。
-+ 每个 `unsafeAssumeSeparate(json.as[…])` 都是这个错误，而 JSON-RPC 绑定中的派生锚点也出于同样的原因，在派生内部放弃了诚实的、以战术为参数的形式。
-+
-+ 战术本质上是共享的——许多编解码器合理地为同一个战术取别名——而抛出错误是一种非消耗性的效应。
-+ `caps.SharedCapability` 让每个 `raises`/`emits` 捕获都继续被跟踪，只是让同一战术的别名免于重叠检查；这样一来，会变更状态的战术（累积、`Foci`）就必须在内部是顺序执行的，这正是 `Monitor` 和 parasite 队列已经采取的立场。
-+ 环境策略去掉 `caps.Unscoped`（不相关的分类器无法组合，`p16`）；在固定版本上，最小的 `raises` 形状已不再需要它（`rep/shared-unscoped`，GREEN）。
-+ 切换由探测把关：先是 contingency，以基于 Soundness 的 `capturing-raises` 案例作为关口；如果完整形状撞上层级之墙，分支会先添加一个既共享又豁免层级的分类器，然后再继续切换。
-+ 接着是 jacinta（`as` 去掉其未使用的战术参数）、使用方的批量清理（sibylline、tarantula、orthodoxy、breviloquence、ethereal、`abort`-thunk 密封），以及锚点。
-+
-+ 状态：`Emit` 已是共享的，策略是普通的 `Tactic`；九个模块中的重叠密封已经消失（`unsafeAssumeSeparate` 419 → 350）。
-+ 层级之墙在一种形状中幸存了下来——在派生的字段 thunk 内召唤 `strategies.throwUnsafely`（`rep/sepcheck-probes/p17`，在 3.10 上相同）——这是面向用户的，因此分支为环境策略增加了 `caps.SharedUnscoped`（proscala `sharedunscoped`），并为共享战术在每次 `Sessional` 借出中暴露出的 `normalizeLocalCaps` 崩溃增加了 `rootclassify`；两者都随 3.9.1-dev-p18 发布。
-+ （#2328 后来让 Soundness 不再使用 `SharedUnscoped`：环境策略是*纯*值，正如上游的 `canThrowAny` 一样，而 `Emit` 是 `caps.Control`；参见 `rep/DECISIONS.md`。）
-+ 曾尝试改用一个共享的*全局*策略值，但被否决：包不能导出能力，`object strategies` 会迫使每个用户对象加上 `uses soundness.strategies`，而且能力类的实例无法被类型化为纯的（`rep/DECISIONS.md`）。
-+ 派生锚点（现为 `[field-purity]`）仍然存在。
-+
-+ 完成条件：`Emit extends caps.SharedCapability`；`git grep -c 'unsafeAssumeSeparate' -- lib/contingency` 为 0；不再有 `[tactic-overlap]` 标签。
-+
-+ ## safety-9：测试执行框架不做密封
-+
-+ 已完成：#2224（2026-10-09），在 #2212 和 #2217 之后
-+ 基线曾为 `lib/*/src/test` 中 236 个 `unsafeAssumeSeparate`（2026-10-07 测得）：exoskeleton 63、zephyrine 50、facsimile 38、galilei 29、turbulence 19
-+
-+ 所有 `unsafeAssumeSeparate` 位置中一半以上位于测试套件中，几乎都没有注释，形状只有少数几种：tmux 补全驱动（`Bash.tmux()(Tmux.completions(…))`）、`async(…).await()`、`recur()` 和 `gather.data`。
-+ 测试和库一样经过捕获检查，所以这是真正的剩余问题，而且是最机械的一批：每个执行框架一个借出形式的辅助方法（coaxial 接缝——一个启动/停止特质和一个 `transparent inline` 借出——已在 syndesis 中得到验证），以及一个不会把 `Monitor` 与句柄互为别名的 `Task#await`，前提是先针对每种形状做一次探测，弄清检查器反对的是什么。
-+
-+ 完成条件：`git grep -c unsafeAssumeSeparate -- 'lib/*/src/test'` 为 0。
-+
-+ ## safety-10：传名参数可在捕获集中命名
-+
-+ 时间范围：中期
-+ 依赖：safety-3
-+ 基线：61 个标记为 `[by-name-capture]` 的舱口（2026-10-21 测得；2026-10-07 时 jacinta、spectacular、gastronomy 和 turbulence 中约有 46 个纯 thunk 密封）
-+
-+ 传名参数（`inner: => (X is Codec)^`）不是稳定引用，因此一个其实例保留了该参数的 given 无法声明 `^{inner}`，只能被密封为纯的 `() -> …` thunk——即 Phase-6 形式，注释如实，但终究是一个密封。
-+ 这种形状是承重的：given 解析会合成该 thunk，而递归派生依赖于它的延迟，因此没有任何源码层面的形式能同时保留两者。
-+ 这是编译器的缺口（`rep/DECISIONS.md` 中的“upstream candidate #5”）：传名参数应当可以作为其合成 thunk 的捕获集来命名。
-+ 先做一个自包含的 `rep/byname-capture` 案例；其次是分支的修改；再附上案例向上游报告。
-+
-+ 完成条件：`rep/byname-capture` 在固定版本下能够编译，且不再有 `[by-name-capture]` 标签。
-+
-+ ## safety-11：评估 3.10 系列所修复的问题
-+
-+ 时间范围：近期至中期
-+ 依赖：safety-3
-+
-+ 分支在 3.9 之外还维护着一个 3.10 行，而上游的捕获检查器自 3.9 分支点以来已有变化——截至 2026 年 8 月，对 `cc/` 和 `scala/caps` 有 65 次提交：在覆盖、case class 和方法应用中的 `consume`，分类器 `only`/`except` 以及结果能力中的分类器，LocalCap 泄漏检测，装箱状态修复。
-+ 其中一些可能无需修改分支就能消除这里的某些类别（执行框架的形状、更细的战术分类、legerdemain 的 Query 解码器中的 `?1` quote 泄漏）；另一些则恰恰触及 Soundness 所依赖的东西（`Unscoped` 的收紧；reach 能力被移除）。
-+ 评估靠测量，而不是猜测：在 3.10 发布版本上对整棵树做一次干净的门控构建，在两行上运行整个 `rep/` 语料库和探测套件，并作为 `rep/STATUS.md` 的第二列记录下来，再为每个类别编译一个只在 3.10 上解除密封的哨兵值。
-+ 决策——切换经过认证的行，还是把特定提交向后移植到 3.9——由这张表得出。
-+
-+ 完成条件：`rep/STATUS.md` 为每个案例和探测都有一个 3.10 列，且路线图记录了关于行的决策。
-+
-+ ## safety-12：能力标准
-+
-+ 时间范围：近期
-+
-+ 使捕获检查和分离检查切实可行的方法——一个类型何时是 Exclusive、Shared、Unscoped、Mutable 或 Pure，以及它们之间的格陷阱；诚实 given 的操作手册（`(tactic: Tactic[E]) => ((X is TC)^{tactic})`，用显式的捕获证据代替上下文界定）；新鲜结果在何处可以、何处不可以产生；`consume` 和借出接缝；测试可以做什么、不可以做什么——目前只作为条目存在于 `rep/DECISIONS.md` 这份 2400 行的日志中。
-+ 它们应当放在 `doc/standards/capabilities.md` 中，连同 `safety-2` 所依赖的标签词汇以及每个标签唯一认可的舱口形式，并在 `doc/philosophy/capture-checking.md` 中给出指向它的链接。
-+
-+ 完成条件：`doc/standards/capabilities.md` 存在，定义了普查所识别的每个标签，且 `rep/DECISIONS.md` 的方法章节链接到它，而不是重复其内容。
++ 这些完成之后，剩下的逃逸将被移除（`safety-4`），也不再有任何组件选择退出分离检查（`safety-6`）。
++ 已发布的库与主线 Scala 的兼容性成为一项持续的测试，而把补丁移植到每个新 Scala 发布版本的代价将被测量并公布（`safety-5`）。

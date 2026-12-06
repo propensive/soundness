@@ -35,6 +35,10 @@ jiku 2 language
 +       biçimde bir tür, tür sembolünün referansı olarak yeniden denenir; bu da olmazsa
 +       `Primitive("<unknown>")` olur; böylece dönüştürme hiçbir zaman başarısız olmaz.
 
+% 6 1 0 178a0d6a0c0749fd119da6abce39bf5b
+
+% 0 1 0 01eafb63a6cce20e07d03e4c9995b85e
+
 @ 0 53 0 14fb1cb9c0c60a6f12f97711788837e4
 +       Bağımlı bir metodun kararsız argümanı için derleyicinin `?1` dediği bir skolem, temsil ettiği
 +       tür olarak yazılır; ondan seçilen bir tür üyesi ise, o tür onu takma ad olarak tanımlıyorsa üyenin
@@ -109,3 +113,20 @@ jiku 2 language
 +       (`|` 1, `^` 2, `&` 3, `=` ve `!` 4, `<` ve `>` 5, `:` 6, `+` ve `-` 7,
 +       `*`, `/` ve `%` 8, bir harf 0); bir fonksiyon türü 4; bir inceltme, önek, sonek ya da
 +       adlandırılmış düğüm ise 0'dır; bu yüzden içine alındığı her yerde parantez içine alınır.
+
+@ 0 5 0 0f8fc3488528dd100279ade7530e7f51
++       `internal.name`, bir kütüphanenin kendi makrosunun, kullanıcıları için bir türü göstermek üzere çağırdığı şeydir:
++       frontier eksik given tanılamasındaki türleri, spectacular'ın
++       `Showable`'ı gösteremediği bir türü ve hyperbole bir ağacı etiketlerken bununla adlandırır.
++       `Syntax.name`'in yaptığı her şeyi yapar, ancak türü çağrı noktasında bir tür argümanı olarak değil, var olan
++       bir makro içinde bir `Type`, bir `TypeRepr` ya da bir `Lucid` tür parametresi olarak alır.
+
+% 6 1 0 1d8ae3cb59b8ae0e11f7f40cd248dea9
+
+% 0 1 0 1075121fd11642ac13818b6763aeafd4
+
+@ 0 4 0 0cf077bfd6fb92eb0bc7b2bd7c0333e3
++   entry .name   geçerli makro açılımındaki içe aktarmalara göre kaynak metin olarak gösterilen bir tür
++       Bir `Type`, bir `quotes.reflect.TypeRepr` ya da kapsamda bir `Quotes` bulunurken bir tür argümanı alır ve
++       `Syntax.name`'in açılım noktasında üreteceği metni döndürür.
++   entry .designator   `Syntax.name`'in arkasındaki makro: bir `Text` literali olarak gösterilen tür

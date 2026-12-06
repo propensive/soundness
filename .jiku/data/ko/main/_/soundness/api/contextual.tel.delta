@@ -1,5 +1,35 @@
 jiku 2 language
 
+% 0 1 0 091e57812e250a5819e766985680ebe9
+
+@ 0 28 0 00db2b47427711d71fdc41ffd7b52b8c
++   entry .apply   `interpolation`의 매크로 구현: 리터럴에 대한 `Interpolation`을 만듦
++       직접 호출하지 않습니다. `interpolation[topic](context)`가 이를 스플라이스합니다.
++       `StringContext`의 부분들을 읽고, 소스 파일에서 각 부분의 시작과 끝을 찾아, 둘 다 새
++       `Interpolation`의 튜플 타입으로 인코딩합니다.
++   entry .decodeParts   `Transport` 타입이 인코딩한 리터럴 부분들, 소스 순서로, 매크로 안에서
++       `Interpolation.decodeParts[parts]`에는 `Quotes`와 `Lucid[parts]`가 필요하며, 타입 수준
++       튜플을 다시 소스 순서로 뒤집습니다. 문자열 리터럴 타입이 아닌 튜플 요소는 전개를
++       중단시킵니다.
++   entry .decodeOrigins   `Origins` 타입이 인코딩한 각 리터럴 부분의 소스 `(start, end)`, 매크로 안에서
++       `Interpolation.decodeOrigins[origins]`는 쌍들을 소스 순서로 반환합니다. 읽을 수 없는
++       요소는 알 수 없는 원점의 표지인 `(0, 0)`으로 디코딩됩니다.
++   entry .literalOrigins   `StringContext` 트리에 있는 각 문자열 리터럴의 소스 `(start, end)`
++       `Inlined`, `Typed`, `Block`, `Apply` 래퍼를 거쳐 `StringContext.apply(…)` 트리를 순회하며
++       모든 문자열 리터럴의 위치를 모읍니다. 찾은 수가 기대한 수와 다르면 모든 부분이
++       `(0, 0)`이 되어, 오류가 엉뚱한 문자가 아니라 표현식 전체에 놓이게 됩니다.
++   entry .sourcePosition   리터럴을 조립한 텍스트 안의 파서 오프셋에 대한 소스 파일 위치
++       `Interpolation.sourcePosition(parts, origins, substitutionWidth, offset, length)`는
++       보간자의 파서가 "조립된" 입력(각 구멍 자리에 `substitutionWidth`개의 문자를 넣어
++       부분들을 이은 것) 안에서 보고한 오프셋을 받아, 결함이 있는 문자의 소스 파일상
++       `Position`을 적어도 한 문자 길이로 반환하며, `halt`가 이를 기준으로 보고합니다. 소스에서
++       값보다 긴 이스케이프(`$$`와 `\uHHHH`)는 보정됩니다. 구멍 안이나 원점을 알 수 없는 부분
++       안에 떨어지는 오프셋은 표현식 전체의 위치를 줍니다.
++   entry .buildMapping   리터럴 부분 값의 각 문자 인덱스를 소스 텍스트에서의 인덱스에 대응시킴
++       `Interpolation.buildMapping(source, value)`는 `$$`(`$` 하나에 소스 문자 두 개)와
++       `\uHHHH`(하나에 여섯 개)를 고려합니다. 0 미만의 인덱스는 `0`에, 끝을 넘는 인덱스는
++       마지막 위치에 대응됩니다.
+
 @ 0 5 0 07e1c79395d83a880f234f89a2f493fa
 +   entry .embeddable   모든 `Embeddable` 타입에 대한 `"x"` 레이블의 `Substitution`, 암시적 스코프에 있음
 +       `Embeddable`인 `value`에 대해 `Embeddable#embed`를 통해 임베딩하는

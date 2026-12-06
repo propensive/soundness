@@ -22,3 +22,13 @@ jiku 2 language
 
 @ 0 1 0 1b8a5e648870d856167d195abf26d716
 +       ou um `Text` e codifica-o. Fica no objeto companheiro, então não precisa de importação.
+
+@ 0 8 0 0bd27db74b47227a0121142311d08f6a
++       `Inlinable` é a contraparte em tempo de macro de `Xml.Parsable`: uma classe de tipos cujo
++       `#parse` é um gerador em tempo de macro, que recebe um `Term` para um `Xml.Reader`
++       posicionado logo dentro de um elemento aberto e devolve um `Term` para o valor
++       decodificado, que a macro geradora insere diretamente no parser que constrói. Registos
++       aninhados, recolha de coleções e parsers de folha personalizados são todos expandidos
++       inline num único parser monomórfico, sem despacho em tempo de execução, sem arrays de
++       instâncias e sem saltos de adaptadores entre parsers compostos. Segue exatamente o
++       `Inlinable` do jacinta para JSON.

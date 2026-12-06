@@ -1,17 +1,158 @@
 jiku 2 language
 
-! # Machine-readable index of roadmap items. One `item` record per item across the
-! # nine track files in doc/roadmap/. This file is the single source of status:
-! # the prose files never claim completion; they link here.
-@ 0 6 0 011cb9d96dde30840906980f62b02235
-+ # 路线图条目的机器可读索引。doc/roadmap/ 中九个轨道文件里的每个条目各有一条 `item` 记录。
-+ # 本文件是状态的唯一来源：散文文件从不宣称完成，而是链接到这里。
+% 0 6 0 011cb9d96dde30840906980f62b02235
 
-!   baseline  1669 while loops, 993 readUnchecked, 514 charAt in lib core (2026-10-21, after #2274 made the frozen Array the only immutable array; 1606, 476, 507 on 2026-09-25)
-!   criterion  no collection exposes a partial indexed apply (issue #1666); every remaining while is a shape doc/standards/loops.md sanctions, with a comment naming its invariant
+% 0 3 0 0b95b05f612ee16c07a94a591942aea3
+
+% 0 4 0 0fa7c09da3f859ad1a3a9347480efca8
+
+@ 0 1 0 059f41865fc4196e08c1a9a591a1f9db
++   baseline  32 个文件使用排序或有序的标准库集合（2026-12-06；2026-10-21 为 31 个；2026-09-25 为 32 个；2026-08-01 为 16 个）
+
+@ 0 1 0 083d852c601be438040e62ddbbb014ba
++   baseline  232 个文件导入 scala.collection，其中 116 个导入 scala.collection.mutable（2026-12-06；2026-10-21 为 239 和 115；2026-09-25 为 228 和 106；2026-08-01 为 219 和 170）
+
 @ 0 2 0 076eba0b9b578ae808bc3fc5eb886f32
-+   baseline  lib 核心中有 1669 个 while 循环、993 个 readUnchecked、514 个 charAt（2026-10-21，#2274 使冻结的 Array 成为唯一的不可变数组之后；2026-09-25 为 1606、476、507）
++   baseline  lib 核心中有 1727 个 while 循环、993 个 readUnchecked、524 个 charAt（2026-12-06；2026-10-21 为 1669、993、514，即 #2274 使冻结的 Array 成为唯一的不可变数组之后；2026-09-25 为 1606、476、507）
 +   criterion  没有集合公开部分的索引 apply（issue #1666）；剩下的每个 while 都是 doc/standards/loops.md 认可的形状，并带有一条注明其不变式的注释
+
+@ 0 1 0 02002b56f377481b0474718007ea7ef9
++   baseline  337 处 untrackedCaptures（2026-12-06；2026-10-21 为 385；2026-10-08 为 484；2026-10-07 为 507；2026-09-25 为 468；2026-08-01 为 288）
+
+@ 0 1 0 1ba794b2c891c93409ed024881183e08
++   baseline  共 864 处 caps.unsafe：195 个 unsafeAssumeSeparate、296 个 unsafeAssumePure、36 个 unsafeErasedValue、337 个 untrackedCaptures；0 个未标注（2026-12-06；2026-10-21 为 928；2026-10-07 为 1485；2026-09-25 为 1436；2026-08-01 为 929）
+
+@ 0 2 0 1b54203e361e91fa1df5081243a925c8
++   baseline  [by-name-capture] 标签出现 62 次（2026-12-06；2026-10-21 为 61 个舱口；2026-10-07 约有 46 个纯 thunk 封印）
++   criterion  rep/byname-capture 在固定版本下编译通过，且不再有 [by-name-capture] 标签
+
+% 0 2 0 0c040f229b992e561d771bfd59e1cad5
 
 @ 0 1 0 06ee319e3e4aeee80d45c8b54255e182
 +   criterion  doc/standards/capabilities.md 存在，定义了普查识别的每个标签，且 rep/DECISIONS.md 的配方各节链接到它
+
+@ 0 3 0 1c986b1c34a79c5c1119396b164b5343
++   done  #2299 (2026-10-21)
++   baseline  148 个库中有 105 个可为 JavaScript 构建，115 个可为 Native 构建；etc/check-compatibility.py 在 make build 中重新生成并检查该文件（2026-12-06；2026-10-21 为 145 个中的 104 和 108 个；2026-09-25 为 144 个中的 101 个；2026-08-01 为 132 个中的 94 个）
++   criterion  CI 重新生成 etc/compatibility.tsv，在出现分歧时失败，且没有排除项缺少原因
+
+% 0 1 0 0d3ead9ce414957215924aaf3dc99754
+
+% 1 1 0 11edbc2be65d0f9803357730e14b4dd7
+
+% 2 1 0 09f0fd9ec56cbe161a16955c6cd1e57e
+
+% 3 1 0 0b4061fdc0a9a6650c908505322b0103
+
+@ 0 2 0 1a969dc8d65a337c190827770006e607
++   baseline  facsimile 仅支持 JVM：在 javax.crypto 上有两次 AES-CBC 调用，并通过 galilei 的 JVM 后端进行内存映射读取（2026-12-06）
++   criterion  facsimile 在 etc/compatibility.tsv 中的行对 JavaScript 和 Native 均为 yes，且其套件在两者上都能运行
+
+% 2 1 0 05939c3af384e7cb157eaf568dcd29d8
+
+% 0 1 0 0d3ead9ce414957315924aaf3dc99755
+
+% 1 1 0 15f6f44e0ffc41680b6471c9cd99ba60
+
+% 2 1 0 05ebea82cf94f33c10a77e73ee98a5a1
+
+% 3 1 0 1086d4e1c173415514c49484472d434a
+
+@ 0 2 0 1a075cee49cb5c9c1d70b5d3dbb624f8
++   baseline  enigmatic 的 Keystore 包装 java.security.KeyStore，且只读取证书；anthology 的 Apk.Signer 使用 java.security.Signature（2026-12-06）
++   criterion  enigmatic 在每个平台上读取 PKCS#12 密钥库，包括其中的私钥；anthology 的 Apk.Signer 用 enigmatic 签名，且不从 java.security 导入任何东西
+
+% 2 1 0 1a6c04a0ff5b1f9f0cd7d5f7660bd23b
+
+@ 0 2 0 0342e60df08fc49919528ec6a83cb3a4
++   baseline  52 个错误类型没有 bolt 代码；261 个错误页面；没有一致性脚本（2026-12-06；2026-10-21 为 41 和 247；2026-09-25 为 40 和 241；2026-08-01 为 39 和 233）
++   criterion  CI 中有一致性检查；git grep -hE 'extends +Error\((m"|[a-z])' -- lib | wc -l == 0
+
+@ 0 2 0 077d1573dbabf04418d78f69827e212a
++   baseline  每个已发布的 docJar 都是空的；Fuel 从编译后的库和 doc/soundness/api 中的覆盖层编译 API 页面，但它们尚未随每个发布版本发布（2026-12-06）
++   criterion  每个已发布的组件都有 API 文档，由 Fuel 编译并随每个发布版本发布
+
+% 0 1 0 00ebad01df39f26a1ca404d7982dfd5e
+
+% 1 1 0 10d5258bc44e16111f8fc23b4e9a9cee
+
+% 2 1 0 160167fbe4b0554d1e0c20c314d25719
+
+% 3 1 0 154d8336fb0d4e4510010b8e15c58e28
+
+@ 0 2 0 00c803696db1e6891d877ecc6790ed74
++   baseline  Jiku 存储库中有英语和十二种译文：fr、de、ja、ru、es、pt、it、zh、pl、tr、id、ko（2026-12-06）
++   criterion  make translations 在每个发布标签上都通过
+
+% 2 1 0 1e8d3673ddcdd58519d03dd69d20218e
+
+@ 0 2 0 143c36c7683fc13307dd81e4cd9a427b
++   baseline  etc/tools 中固定 flame 0.14.0、fume 0.14.0、flare 0.15.0、fuel 0.16.0 和 jiku 0.12.0；当前发布版本为 0.80.0；每个 Pyrocosm 发布版本都会开启草稿拉取请求来更新其工具的固定版本，但没有任何机制把 Soundness 的发布与每个工具的构建通过绑定在一起（2026-12-06；2026-10-21 为 flame 0.8.0 和发布版本 0.72.0）
++   criterion  etc/tools 中固定的每个工具，都在新的 Soundness 发布版本公布之前，在其自己的 CI 中针对该版本构建
+
+% 0 1 0 0ac261ad4a27db660cb12f548a2a38ac
+
+@ 0 2 0 05955457f30e85f113347033a69572ee
++   baseline  fuel search 按名称、种类、包、结果或参数类型查询本地编译的 API；没有可搜索的已发布版本（2026-12-06）
++   criterion  Fuel 针对当前发布版本回答名称、类型和签名查询（曾为此命名的 Fluence 项目已不再开发）
+
+@ 0 2 0 091dbd30bea4769512767b025276a216
++   baseline  fume serve 在浏览器中实时显示一次运行；fume 不写入任何 git 注记记录（2026-12-06）
++   criterion  保存在 git 注记中的 fume 运行记录与其实时仪表盘所推送的内容一致
+
+@ 0 1 0 10f68462b56e583c1e8e23ec0d82270b
++   baseline  fume 测量覆盖率（#2488、#2515）；没有任何东西按提交记录它（2026-12-06）
+
+% 0 1 0 08f9d0299a6552f51c317aab12ac2b33
+
+% 1 1 0 0e56fa3fc934aa6212d7e71d3f723171
+
+% 2 1 0 1bae84acd049e43e0cd80488b6602f09
+
+% 3 1 0 08ea96905d982a2a102d9a91ee4a7ed1
+
+@ 0 2 0 1aea48c5c811a4481808b3cd5ee7227a
++   baseline  fever 0.11.0 运行脚本；它的 compile 和 lsp 命令尚未实现（2026-12-06）
++   criterion  fever compile 构建一个多模块 Scala 项目，fever lsp 向编辑器提供诊断信息
+
+% 2 1 0 1ed8858ae1e9854a03ab63c2c2e24cd1
+
+% 0 1 0 08f9d0299a6552f61c317aab12ac2b34
+
+% 1 1 0 12603261f2d3dc321b06e1b62bc09dfa
+
+% 2 1 0 012372ae2a95e05311a4bcb1c719088f
+
+% 3 1 0 0e6785609a83e92f10d739ecf9a2d6cc
+
+@ 0 2 0 0fae0f7b9bb1c2821fc8fae10b49f33c
++   baseline  fume 0.17.0 的 watch 命令以尚未实现为由退出（2026-12-06）
++   criterion  源文件变化时，fume watch 重新运行受影响的测试
+
+% 2 1 0 0ab588c997a3335c1c1f47badb05eca2
+
+% 0 1 0 08f9d0299a6552f71c317aab12ac2b35
+
+% 1 1 0 16696a841c730e020335dc4f180f0a84
+
+% 2 1 0 13a45e74e49a4e8a19f9d6b7b9edaf4e
+
+% 3 1 0 13777c585f2b600a0095b990184f0360
+
+@ 0 2 0 142f6a33e85cbd1316334a7764b27cdd
++   baseline  make doccheck 通过 flame 求值教程中的代码块（etc/doccheck.py）；fuel 高亮代码块，并在测试程序集存在时针对它编译这些代码块（2026-12-06）
++   criterion  fuel compile 编译并运行 doc/ 中的每个代码块，遇到无法运行的代码块即失败，并且 etc/doccheck.py 被删除
+
+% 2 1 0 1271875f80c3f7361e534f3187812b2b
+
+@ 0 2 0 0c1e9801441f22cd1ca71c1778c46c21
++   baseline  没有变更日志；release_notes.py（propensive/.github）从已合并的拉取请求正文汇编 Changes 一节，doc/releases 保存 0.76.0–0.80.0 的说明；没有任何机制在缺少它们时拒绝发布（2026-12-06）
++   criterion  变更日志存在；当发布的版本没有条目时，共享的发布流程（由 etc/release 配置）失败
+
+@ 0 2 0 00825d5458e808f30f81797b20c6de63
++   baseline  etc/migration.md 和 0.65.0.md–0.81.0.md 存在；etc/release 中的 migration 指令对发布进行门控；没有拉取请求检查（2026-12-06；2026-10-21 时注记截至 0.73.0）
++   criterion  etc/migration.md 存在；发布流程（etc/release 中的 migration 指令）在没有 etc/migration/<version>.md 时拒绝打标签；CI 检查使任何改动 lib/**/src 却未触及未发布的 etc/migration/<version>.md 的拉取请求失败
+
+@ 0 2 0 1632942c23e21f2a023c0de2f061baa0
++   baseline  lira 0.5.0 读取、组装、签名和验证 .lira 文件，有单元级往返测试；没有整个发布版本的往返（2026-12-06）
++   criterion  LIRA 参考实现在一个脚本化测试中逐字节相同地往返一个 Soundness 发布版本

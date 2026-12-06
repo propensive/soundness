@@ -1,237 +1,68 @@
 jiku 2 language
 
-! The keystone item: `etc/migration.md` defines the agent-executable
-! migration-instruction format — what changed, how to detect affected code, the exact rewrite,
-! and how to verify it — and CI enforces that breaking-labeled pull requests carry instructions
-! in that format. Several tracks terminate here: it is what `api-6` flows through and what
-! `tool-5` serves to agents.
-!
-! Done when: `etc/migration.md` defines the convention, the release refuses to run without
-! `etc/migration/<version>.md`, and a CI check fails any pull request that changes `lib/**/src`
-! without touching the unreleased migration notes. The first two hold: the convention is
-! written, `0.65.0.md` onwards exist, and the `migration` directive in `etc/release` refuses a tag
-! while the version's notes are missing or another version's are unreleased. The pull-request
-! check is what remains: `main.yml` verifies the attestation and nothing else. The convention is
-! not label-based: every material change records itself in the next release's
-! `etc/migration/<version>.md`, named after that release from the start.
-!
-! ## dist-3: LIRA exists
-!
-! Horizon: near → mid
-! Baseline: the LIRA format implementation (then reliquary) reads and assembles `*.lira` files, with unit round-trips of trees, atoms, deltas and manifests; no whole-release round-trip exists (measured 2026-09-25)
-!
-! The specification gets its reference implementation: a reader and writer for `*.lira` files
-! carrying classfiles, TASTy, Scala.js IR and Native IR with a TEL manifest, round-tripping the
-! current Soundness artifacts. The `lira` repository's format modules (`Lira`, `LiraAssembler`,
-! and the disciplines over anthology, degustation, mandible and xenophile) are that
-! implementation; what the criterion still wants is the scripted test over a real release, run
-! against it.
-!
-! Done when: the reference implementation round-trips a Soundness release — every published
-! component packed into `*.lira` files and unpacked byte-identically — in a scripted test.
-!
-! ## dist-4: API-derived versioning
-!
-! Horizon: mid
-! Needs: doc-5
-!
-! Version numbers become statements about compatibility, computed from the API surface via the
-! extraction pipeline, rather than assertions of intent.
-!
-! Done when: the release pipeline computes each component's version from its extracted API
-! surface, and a scripted test demonstrates that an incompatible change forces the version it
-! should.
-!
-! ## dist-5: fury publishes LIRA
-!
-! Horizon: mid
-! Needs: tool-4
-!
-! Publishing is a build-tool concern: fury packs, signs and publishes `*.lira` files as part of
-! its ordinary release flow.
-!
-! Done when: `fury publish` produces and publishes signed `*.lira` files for a real release.
-!
-! ## dist-6: the trust infrastructure
-!
-! Horizon: mid → long
-!
-! The rest of the LIRA distribution design: quantum-safe signatures, DNS-verified namespaces,
-! and a transparency log, at minimum-viable scale.
-!
-! Done when: a `*.lira` file's signature, namespace and transparency-log inclusion are all
-! verified by a single command shipped with the tooling.
-!
-! ## dist-7: LIRA publishing, attested
-!
-! Horizon: mid
-! Needs: dist-3
-!
-! Every release is published as `*.lira` files, attested under the same git-note discipline as
-! the build itself. This is the gate's requirement: the channel that replaces Maven Central,
-! live and verifiable.
-!
-! Done when: a release ships to LIRA, attested, and `make verify-attest` covers the published
-! artifacts.
-!
-! ## dist-8: Maven Central retired
-!
-! Horizon: long
-! Needs: dist-5, dist-6, dist-7
-!
-! Beyond the gate: fury resolves dependencies from LIRA, a fresh project builds with zero Maven
-! resolution, and the release pipeline no longer publishes to Maven Central at all.
-!
-! Done when: the release script contains no Maven Central publishing step, and a fresh fury
-! project builds and runs with the Maven resolver disabled.
-!
-! ## dist-9: trust is verifiable by outsiders
-!
-! Horizon: long
-!
-! The release process is documented end-to-end so that a third party — not a maintainer — can
-! verify any release's attestation from public information alone.
-!
-! Done when: the verification instructions are published, and a scripted third-party
-! verification (no maintainer credentials, public data only) passes for the latest release.
-!
-! ## dist-10: LIRA's implementation leaves this repository
-!
-! Done: #2111 (2026-09-30)
-! Baseline was `lib/reliquary` (7,387 lines in `core`, `derive` and `test`) plus the four `lira` adapter components — `anthology.lira`, `degustation.lira`, `mandible.lira`, `xenophile.lira` — and their tests (measured 2026-09-25)
-!
-! reliquary was written here (#1700) because the libraries it needed were here, but nothing in
-! Soundness depends on it: its only in-tree consumers are the four adapter components that plug
-! each language's atomizer and discipline into its SPI, the `soundness.tool` bundle that lists
-! them, and the degustation and mandible suites that exercise those adapters. Developing LIRA is
-! not Soundness work, any more than developing fury is. reliquary and the four adapters move to
-! the `lira` repository, which pins Soundness as an ordinary consumer; the `library-archives`
-! topic, the umbrella export, the compatibility row and the doc-coverage entry go with them.
-! They arrived there in propensive/lira#26 as its `format`, `derive`, `tasty`, `classfile`,
-! `foreign` and `bundle` modules, all in package `lira`, with their suites.
-!
-! Done when:
-!
-!     test -d lib/reliquary || echo absent                          # absent
-!     ls -d lib/*/src/lira 2>/dev/null | wc -l                      # 0
-!     git grep -c reliquary -- build.mill etc doc/soundness/modules | wc -l   # 0
+@ 0 1 0 0003861a9de8b39f03fb657b189f6227
++ # Distribusi dan kepercayaan
+
+@ 0 4 0 17d58d9b799fa7090e75296325e7e221
++ Memercayai sebuah platform berarti memercayai rilisnya: bahwa rilis itu menyebutkan apa yang
++ berubah, bahwa perubahan yang merusak datang bersama jalan keluarnya, dan bahwa berkas yang
++ diunduh adalah berkas yang dibangun dan dites. Program yang terbukti benar terhadap satu versi
++ sebuah pustaka tidaklah benar terhadap versi lain yang menggantikannya tanpa pemberitahuan.
+
+@ 0 1 0 14fe6ad8dfdc83851545dbe9458a5b7e
++ ## Posisi saat ini
+
+@ 0 3 0 0dedf6987a4b281203aaf11b20da9e12
++ Setiap rilis beratestasi. Seluruh suite tes dijalankan dari build yang bersih, dan catatan
++ bertanda tangan tentang sumber mana tepatnya yang dibangun dan dites disimpan di repositori,
++ tempat siapa pun dapat memeriksanya. Sebuah rilis dibuat dengan menandatangani sebuah tag, dan tidak
++ ada yang dapat di-merge tanpa atestasi.
+
+@ 0 4 0 151e6815a4b9478f0e04270696ee6f01
++ Setiap rilis membawa instruksi migrasi. Setiap perubahan yang dapat diamati oleh pengguna sebuah
++ pustaka dijelaskan agar dapat diterapkan oleh agen: apa yang berubah, cara menemukan kode yang
++ terdampak, penulisan ulangnya yang persis, dan cara memastikannya. Rilis tidak dapat dibuat tanpa
++ instruksi itu. Inilah jawaban atas pertanyaan tentang stabilitas. API bebas untuk diperbaiki
++ karena mengikutinya itu murah.
+
+@ 0 4 0 198e02c1ae1556c3006b49f7c1b21b3d
++ Rilis tidak lagi dipublikasikan ke Maven Central. Masing-masing adalah rilis bertanda tangan yang
++ berkas-berkasnya adalah pustaka-pustaka individual, dan Crux me-resolve-nya, beserta rilis yang
++ menjadi dependensinya, untuk perkakas build yang umum. Aplikasi dan perkakas yang dibangun dengan
++ Soundness didistribusikan dengan Xek, sebagai executable tunggal yang memverifikasi pemutakhirannya
++ sendiri.
+
+@ 0 6 0 01ca49cef72a7e071668466af74ce98b
++ Lira adalah format yang dimaksudkan untuk menggantikan semua ini. Satu arsip memuat setiap bentuk
++ terkompilasi dari sebuah rilis pustaka, untuk JVM, JavaScript, dan kode native, dengan manifes
++ dalam TEL. Spesifikasinya mendefinisikan apa artinya sebuah versi kompatibel dengan versi lain,
++ sehingga nomor versi adalah fakta yang dihitung dari sebuah API. Tanda tangannya memakai algoritme
++ yang dirancang untuk tahan terhadap komputer kuantum. Format itu, aturan kompatibilitasnya, dan
++ perkakas baris perintahnya sudah diimplementasikan. Publikasi melaluinya belum.
+
+@ 0 1 0 0a5da0a7416139a91793700a8d8124cf
++ ## Langkah berikutnya
+
+@ 0 3 0 13ebc87dcb6461fa0c519910a244084a
++ Dua pemeriksaan menuntaskan disiplin rilis. Rilis tidak dapat dibuat tanpa catatan tentang
++ perubahannya (`dist-1`), dan perubahan pada sumber sebuah pustaka tidak dapat di-merge kecuali
++ instruksi migrasi untuk rilis berikutnya diubah bersamanya (`dist-2`).
+
+@ 0 5 0 0392785f31e62cda1818e28785b68b5c
++ Ujian pertama Lira adalah seluruh rilis Soundness, dikemas ke dalam arsip lalu dibongkar kembali,
++ identik byte demi byte (`dist-3`). Setelah itu, setiap rilis dipublikasikan sebagai arsip Lira,
++ diatestasi dengan cara yang sama seperti build (`dist-7`), dan Fury mengemas, menandatangani, serta
++ memublikasikannya sebagai bagian biasa dari perilisan (`dist-5`). Nomor versi dihitung dari API,
++ dan perubahan yang tidak kompatibel memaksakan versi yang semestinya (`dist-4`).
+
+@ 0 4 0 04be6e9ffc30d3750d2de3ff9bd3e787
++ Bagian desain selebihnya menyangkut kepercayaan di antara pihak yang tidak saling mengenal
++ (`dist-6`). Sebuah namespace diikat pada nama domain dan diverifikasi melalui DNS, dan setiap arsip
++ yang dipublikasikan dicatat dalam log publik yang tidak dapat ditulis ulang. Satu perintah
++ memeriksa tanda tangan sebuah arsip, namespace-nya, dan entrinya di dalam log.
+
 @ 0 3 0 0c545b0bf4e546240993b26defaa08d6
-+ Butir batu kunci: `etc/migration.md` mendefinisikan format instruksi migrasi yang dapat dijalankan
-+ agen — apa yang berubah, cara mendeteksi kode yang terdampak, penulisan ulang yang persis, dan cara
-+ memverifikasinya — dan CI menegakkan bahwa pull request berlabel breaking membawa instruksi dalam
-+ format itu. Beberapa jalur berakhir di sini: inilah yang dilalui `api-6` dan yang disajikan
-+ `tool-5` kepada agen.
-+
-+ Selesai bila: `etc/migration.md` mendefinisikan konvensinya, rilis menolak berjalan tanpa
-+ `etc/migration/<version>.md`, dan sebuah pemeriksaan CI menggagalkan setiap pull request yang
-+ mengubah `lib/**/src` tanpa menyentuh catatan migrasi yang belum dirilis. Dua yang pertama sudah
-+ terpenuhi: konvensinya sudah ditulis, `0.65.0.md` dan seterusnya sudah ada, dan direktif
-+ `migration` di `etc/release` menolak sebuah tag selama catatan versi itu tidak ada atau catatan
-+ versi lain belum dirilis. Yang tersisa adalah pemeriksaan pull request: `main.yml` hanya
-+ memverifikasi atestasi dan tidak lebih. Konvensinya tidak berbasis label: setiap perubahan yang
-+ material mencatat dirinya di `etc/migration/<version>.md` milik rilis berikutnya, yang dinamai
-+ sesuai rilis itu sejak awal.
-+
-+ ## dist-3: LIRA ada
-+
-+ Horizon: dekat → menengah
-+ Garis dasar: implementasi format LIRA (saat itu reliquary) membaca dan merakit berkas `*.lira`, dengan round-trip unit atas pohon, atom, delta, dan manifes; belum ada round-trip untuk satu rilis utuh (diukur 2026-09-25)
-+
-+ Spesifikasinya mendapatkan implementasi rujukan: pembaca dan penulis untuk berkas `*.lira` yang
-+ membawa classfile, TASTy, IR Scala.js, dan IR Native dengan manifes TEL, yang dapat melakukan
-+ round-trip atas artefak Soundness saat ini. Modul-modul format di repositori `lira` (`Lira`,
-+ `LiraAssembler`, dan disiplin atas anthology, degustation, mandible, dan xenophile) adalah
-+ implementasi itu; yang masih dituntut kriterianya adalah tes terskrip atas rilis sungguhan yang
-+ dijalankan terhadapnya.
-+
-+ Selesai bila: implementasi rujukan melakukan round-trip atas sebuah rilis Soundness — setiap
-+ komponen yang dipublikasikan dikemas ke dalam berkas `*.lira` dan dibongkar kembali dengan byte
-+ yang identik — dalam sebuah tes terskrip.
-+
-+ ## dist-4: pemversian yang diturunkan dari API
-+
-+ Horizon: menengah
-+ Membutuhkan: doc-5
-+
-+ Nomor versi menjadi pernyataan tentang kompatibilitas, yang dihitung dari permukaan API melalui
-+ pipeline ekstraksi, bukan pernyataan niat.
-+
-+ Selesai bila: pipeline rilis menghitung versi setiap komponen dari permukaan API yang diekstrak,
-+ dan sebuah tes terskrip menunjukkan bahwa perubahan yang tidak kompatibel memaksakan versi yang
-+ semestinya.
-+
-+ ## dist-5: fury memublikasikan LIRA
-+
-+ Horizon: menengah
-+ Membutuhkan: tool-4
-+
-+ Publikasi adalah urusan alat build: fury mengemas, menandatangani, dan memublikasikan berkas
-+ `*.lira` sebagai bagian dari alur rilisnya yang biasa.
-+
-+ Selesai bila: `fury publish` menghasilkan dan memublikasikan berkas `*.lira` bertanda tangan untuk
-+ sebuah rilis sungguhan.
-+
-+ ## dist-6: infrastruktur kepercayaan
-+
-+ Horizon: menengah → jauh
-+
-+ Sisa desain distribusi LIRA: tanda tangan yang aman terhadap komputer kuantum, namespace yang
-+ diverifikasi melalui DNS, dan log transparansi, dalam skala yang layak minimum.
-+
-+ Selesai bila: tanda tangan, namespace, dan keberadaan dalam log transparansi sebuah berkas
-+ `*.lira` semuanya diverifikasi oleh satu perintah yang dikirim bersama perkakasnya.
-+
-+ ## dist-7: publikasi LIRA, beratestasi
-+
-+ Horizon: menengah
-+ Membutuhkan: dist-3
-+
-+ Setiap rilis dipublikasikan sebagai berkas `*.lira`, diatestasi dengan disiplin git-note yang sama
-+ seperti build itu sendiri. Inilah persyaratan gerbangnya: saluran yang menggantikan Maven Central,
-+ aktif dan dapat diverifikasi.
-+
-+ Selesai bila: sebuah rilis dikirim ke LIRA, beratestasi, dan `make verify-attest` mencakup
-+ artefak yang dipublikasikan.
-+
-+ ## dist-8: Maven Central dipensiunkan
-+
-+ Horizon: jauh
-+ Membutuhkan: dist-5, dist-6, dist-7
-+
-+ Di luar gerbang: fury menyelesaikan dependensi dari LIRA, proyek baru dapat dibangun tanpa satu
-+ pun resolusi Maven, dan pipeline rilis sama sekali tidak lagi memublikasikan ke Maven Central.
-+
-+ Selesai bila: skrip rilis tidak memuat langkah publikasi ke Maven Central, dan proyek fury baru
-+ dapat dibangun dan dijalankan dengan resolver Maven dinonaktifkan.
-+
-+ ## dist-9: kepercayaan dapat diverifikasi pihak luar
-+
-+ Horizon: jauh
-+
-+ Proses rilis didokumentasikan dari awal hingga akhir sehingga pihak ketiga — bukan pengelola —
-+ dapat memverifikasi atestasi rilis mana pun hanya dari informasi publik.
-+
-+ Selesai bila: instruksi verifikasi dipublikasikan, dan verifikasi pihak ketiga yang terskrip
-+ (tanpa kredensial pengelola, hanya data publik) lolos untuk rilis terbaru.
-+
-+ ## dist-10: implementasi LIRA keluar dari repositori ini
-+
-+ Selesai: #2111 (2026-09-30)
-+ Garis dasarnya adalah `lib/reliquary` (7.387 baris di `core`, `derive`, dan `test`) ditambah empat komponen adaptor `lira` — `anthology.lira`, `degustation.lira`, `mandible.lira`, `xenophile.lira` — beserta tesnya (diukur 2026-09-25)
-+
-+ reliquary ditulis di sini (#1700) karena pustaka-pustaka yang dibutuhkannya ada di sini, tetapi
-+ tidak ada bagian Soundness yang bergantung padanya: satu-satunya konsumennya di dalam pohon ini
-+ adalah empat komponen adaptor yang memasang atomizer dan disiplin setiap bahasa ke SPI-nya, bundel
-+ `soundness.tool` yang mendaftarkannya, serta suite degustation dan mandible yang menguji adaptor
-+ tersebut. Mengembangkan LIRA bukanlah pekerjaan Soundness, sama halnya dengan mengembangkan fury.
-+ reliquary dan keempat adaptornya pindah ke repositori `lira`, yang menyematkan Soundness sebagai
-+ konsumen biasa; topik `library-archives`, ekspor payung, baris kompatibilitas, dan entri
-+ cakupan dokumentasi ikut pindah bersamanya. Semuanya tiba di sana dalam propensive/lira#26
-+ sebagai modul `format`, `derive`, `tasty`, `classfile`, `foreign`, dan `bundle`, semuanya dalam
-+ paket `lira`, beserta suite-nya.
-+
-+ Selesai bila:
-+
-+     test -d lib/reliquary || echo absent                          # absent
-+     ls -d lib/*/src/lira 2>/dev/null | wc -l                      # 0
-+     git grep -c reliquary -- build.mill etc doc/soundness/modules | wc -l   # 0
++ Dua tujuan jangka panjang menyusul. Proyek baru dapat dibangun dan dijalankan tanpa apa pun yang
++ di-resolve dari Maven Central (`dist-8`). Dan seluruh prosesnya didokumentasikan cukup baik
++ sehingga pihak luar, tanpa kredensial dan hanya dengan informasi publik, dapat memverifikasi sebuah
++ rilis (`dist-9`).

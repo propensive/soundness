@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 11 0 1e08e156e8f483ee0fa04f297f9baf6e
++     - `META-INF/givens/<typeclass>` — todo given nomeado de um tipo `Findable`, pelo nome
++       totalmente qualificado com que um programador o importaria. A explicação que a biblioteca
++       `frontier` dá para um valor contextual ausente lê este índice para propor os givens que o
++       forneceriam, como `systems.javaBaseSystem` para um `System` ausente.
++     - `META-INF/services/probably.Suite` — todo objeto `probably.Suite`, no layout padrão do
++       `ServiceLoader`. Uma suíte não tem classe principal: o executor de testes fume
++       descobre as suítes apenas por este índice, de modo que um módulo de testes compilado sem o
++       plugin não tem testes executáveis.
++     - `META-INF/probably/tests/<source>-<hash>` — um arquivo por fonte, listando cada teste, grupo
++       e suíte, seu lugar na hierarquia, categoria, apelido, tags e linha, para que um executor
++       possa listar e selecionar testes sem executar uma suíte.
+
+@ 0 5 0 0764a3a78ccc696306800a097fc58294
++     - `beneficence.core` — `Findable`, uma dependência de quase todas as bibliotecas Soundness.
++       Exportado para o guarda-chuva `soundness`.
++     - `beneficence.plugin` — `BeneficencePlugin` e sua fase, compilado contra o compilador e
++       publicado como um artefato independente, já que um jar de `-Xplugin:` declara exatamente
++       um plugin.

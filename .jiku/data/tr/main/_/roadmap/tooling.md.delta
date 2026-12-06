@@ -1,317 +1,76 @@
 jiku 2 language
 
-! fume is a front-end and runner over the probably framework, which remains the library. TEL —
-! the configuration language the whole toolchain standardizes on — is specified and implemented,
-! with stratiform as its reference implementation. The bootstrap test for the entire track is
-! Soundness being buildable by fury, attestation-equal to the Mill build.
-@ 0 4 0 15e3d7884c1e4a35058b4eda77780e1b
-+ fume, kütüphane olarak kalan probably çatısı üzerinde bir ön yüz ve çalıştırıcıdır. TEL —
-+ tüm araç zincirinin üzerinde standartlaştığı yapılandırma dili — belirtilmiş ve gerçekleştirilmiştir;
-+ başvuru gerçekleştirimi stratiform'dur. Tüm kolun önyükleme testi,
-+ Soundness'ın fury ile, onaylama açısından Mill derlemesine eşit biçimde derlenebilmesidir.
+@ 0 4 0 04662619750eacec1a66e807e33af658
++ Soundness kodu, onun felsefesini paylaşan araçlarla yazılmalı, derlenmeli, test edilmeli,
++ keşfedilmeli ve hata ayıklanmalıdır. Başka bir çağ için tasarlanmış bir araç ona karşı çalışır:
++ denetlenemeyen bir biçimde yapılandırma, yapılandırılmamış metin olarak hatalar, terminal
++ kapandığında kaybolan sonuçlar. Son durum, ekosistemden hiç ayrılmak zorunda kalmayan bir
++ geliştiricidir ya da bir ajandır.
 
-! Done: #2091 (2026-09-27), which re-enabled orthodoxy's suite
-! Baseline was fume 0.4.1 running the suite with 1 test suite (orthodoxy) disabled (measured 2026-09-25; fume did not exist and 3 suites were disabled on 2026-08-01); fume 0.8.3 runs every suite on 2026-10-21
-!
-! fume is the testing tool over the probably framework: multiple report formats, live updates in
-! the terminal, and results recorded as git notes alongside the existing attestation notes. Its
-! first milestone — running this repository's own suites in CI — is reached: `make ci` is
-! `fume run` over the umbrella assembly named in `.pyrocosm/fume/config.tel`, and probably no longer
-! renders reports of its own. No suite is disabled.
-!
-! Done when: fume runs the full Soundness suite in CI and
-!
-!     grep -c 'enabled = false' build.mill    # 0
-!
-! ## tool-3: the LSP server serves a real session
-!
-! Horizon: near → mid
-!
-! exegesis provides the LSP framework; the criterion is lived experience made mechanical: a
-! scripted editor session — open, diagnose, complete, navigate — runs against a Soundness project
-! in CI. exegesis's own suite already drives an in-process server over JSON-RPC (initialize,
-! open, diagnose, hover, incremental change, completion, folding, rename and inlay hints), with
-! message framing tested over an in-memory `Stdio`; navigation (definition, references) and a
-! session against a real project in CI are what separate it from the criterion (2026-10-21).
-!
-! Done when: the scripted editor-session test passes in CI.
-!
-! ## tool-4: Soundness builds with fury
-!
-! Horizon: mid
-!
-! The bootstrap is the criterion: `fury build` produces the same artifacts as the Mill build,
-! verified by the same attestation input-digest discipline, on this repository — the hardest
-! Scala build it will ever face. fury itself is an [external gate](index.md#dependencies); what
-! this item tracks is Soundness's side of the bootstrap — the things a build tool needs from this
-! repository's own libraries, each filed as an issue:
-!
-! ```tabular
-! column  Need
-! column  Issue
-! row  the manifest `source` record  #2022
-! row  section-scoped `Tool` records and `Setting`  #2023
-! row  the closed `Lira.Hash.Domain`  #2024
-! row  the `Materializer` cache against the store's derivative tier  #2025
-! row  a compiler-version accessor  #2026
-! row  the diagnostics `ScalacEdges` drops  #2027
-! row  retained compiler sessions for a daemon  #2028
-! row  TASTy UUIDs against LIRA §17 determinism  #2029
-! row  `Tel.Provider` records over custom validators (nested and repeatable compounds are done)  #2030
-! ```
-!
-! Done when: `fury build` builds Soundness from a clean checkout, attestation-equal to the Mill
-! build.
-!
-! ## tool-5: agents reach everything over MCP
-!
-! Horizon: mid
-!
-! synesthesia exposes the platform's knowledge to agents: module documentation, error
-! pages, roadmap status from `status.tel`, and migration instructions. An agent should never
-! need to clone the repository to answer "what does ↯/s.42.1 mean?" Today synesthesia is the
-! generic MCP library — tools, resources and prompts — and none of those resources exists.
-!
-! Done when: a scripted MCP session resolves a bolt code to its page, a module to its topic
-! guide, and a roadmap item to its status, in CI.
-!
-! ## tool-6: the property-testing question is settled
-!
-! Horizon: mid
-!
-! probably tests over axes and spreads rather than `forAll` and shrinking. Either that is the
-! answer — in which case a philosophy page argues it — or generative testing with shrinking
-! ships in probably. Either artifact closes the item; what is not acceptable is the question
-! staying open by default.
-!
-! Done when: probably ships `forAll`-style generation with shrinking, or a philosophy page
-! documents why axes and spreads are the design.
-!
-! ## tool-7: fluence searches the APIs
-!
-! Horizon: long
-! Needs: doc-5
-!
-! fluence makes the API surface searchable — by name, by type, by signature — over the extraction
-! pipeline that `doc-5` builds.
-!
-! Done when: fluence answers name, type and signature queries against the current release's
-! published API documentation.
-!
-! ## tool-8: fume reports live to the web
-!
-! Horizon: long
-!
-! fume's second front-end: live test reporting over HTTP and WebSockets, the same data that
-! drives the terminal renderer.
-!
-! Done when: a fume run can be watched live in a browser, and the recorded git-note report
-! matches what was streamed.
-!
-! ## tool-9: TEL everywhere
-!
-! Horizon: long
-!
-! Every ecosystem tool that needs configuration reads TEL, with stratiform as the reference
-! implementation. No tool in the ecosystem asks for YAML, JSON or HOCON configuration. The three
-! tools this repository runs — flare, flame and fume — already read theirs from
-! `.pyrocosm/<tool>/config.tel`.
-!
-! Done when: no ecosystem tool's own configuration surface accepts any format but TEL.
-!
-! ## tool-10: a debugger that speaks Soundness
-!
-! Done: #2306 (2026-10-21)
-! Baseline was a JDWP core, an expression evaluator and a DAP server whose suite drove a live session end to end, with an object inspecting as its JVM class name and no topic (measured 2026-09-25)
-!
-! Debugging a running application should feel native, not hosted: breakpoints, stepping and
-! inspection through a Debug Adapter Protocol server, with inspected values rendered as their
-! Soundness types — the same no-Java-encodings discipline `core-5` applies to traces, applied
-! to live state. vivisection is that server: `vivisection.DapServer` handles the request set
-! (launch, attach, breakpoints, threads, stack traces, scopes, variables, evaluate, stepping),
-! and its suite's `DapClient` drives a live debuggee through a breakpoint, a `next` step and
-! inspection in the ordinary run, with each local rendered through its `Inspectable` instance
-! and an object snapshot shown by its simple name and identity rather than a JVM class name. The
-! topic is `doc/soundness/modules/debugging.md`.
-!
-! Done when: a scripted DAP session — set a breakpoint, step, inspect a value rendered in
-! Soundness terms — passes against a running Soundness application in CI.
-!
-! ## tool-11: coverage is tracked
-!
-! Horizon: mid
-! Needs: tool-2
-!
-! probably's own scoverage reader went with its report renderer when fume took over reporting;
-! coverage returns as a fume concern, a tracked property rather than a one-off report: unit-test
-! coverage recorded for every commit, stored in git notes alongside the test reports, so the
-! trend is queryable and a regression is visible at review time. flare's unsafety census
-! (`safety-7`) already keeps its record this way, and is the pattern to follow.
-!
-! Done when: every CI run records coverage in a git note, and a single command reports the
-! coverage delta between any two commits.
-!
-! ## tool-12: benchmarks on every commit
-!
-! Horizon: mid
-! Needs: tool-2
-!
-! The benchmark suites run for every commit, with results stored in git notes under the same
-! discipline as test reports and attestations, so performance history travels with the
-! repository and regressions are caught when they land, not when users notice.
-!
-! Done when: every commit on the main branch carries a benchmark git note, and a single command
-! reports the benchmark delta between any two commits.
+@ 0 4 0 047820500e4b43c51099198775dff368
++ Araçlar, her biri Soundness ile yazılmış ayrı projelerdir. Tek bir çatıyı, Pyrocosm'u paylaşırlar;
++ bu çatı her araca aynı komutları, kendini kurmanın aynı yolunu, TEL ile yazılmış aynı yapılandırma
++ dosyalarını ve bir terminalde ya da bir tarayıcıda görünen tek bir arayüz modelini verir.
+
+@ 0 1 0 14fe6ad8dfdc83851545dbe9458a5b7e
++ ## Bugünkü durum
+
+@ 0 10 0 08406a5f4a52aa471da4c7b62cc13d5b
++ column  Araç
++ column  Amaç
++ column  Bugün
++ row  Flare  linting  stili ve proje kurallarını bir komut olarak ve derleyicinin içinde denetler; güvensiz yapıları sayar ve sayıyı her commit ile kaydeder
++ row  Fume  test ve kıyaslamalar  her Soundness testini çalıştırır; testleri ada göre seçer; kapsamı ölçer; tarayıcıda canlı bir pano gösterir; uzak makinelerde çalışır
++ row  Flame  REPL  kodu yazıldıkça vurgular, bağlamsal bir değer için başarısız bir aramayı açıklar ve terminalde ya da tarayıcıda çalışır
++ row  Fuel  belgelendirme  eğitimleri ve API sayfalarını derler, sunar ve sunumları kaydeder
++ row  Xek  paketleme  bir uygulamayı herhangi bir platformdan herhangi bir platform için, imzalı yükseltmelerle tek bir çalıştırılabilir dosyaya dönüştürür
++ row  Fury  derleme  bir derleme tanımını denetler ve makineleri işi paylaşan bir grupta birleştirir
++ row  Fever  derleyici hizmeti  tek dosyalık betikleri çalıştırır
+
+@ 0 4 0 15e3d7884c1e4a35058b4eda77780e1b
++ Üç tanesi daha Soundness'ın kendi içindeki kütüphanelerdir: düzenleyiciler için bir dil sunucusu,
++ bir hata ayıklayıcı ve ajanların araçları kullandığı Model Context Protocol için bir sunucu. Hata
++ ayıklayıcı kesme noktaları koyar, adım adım ilerler ve her değeri, onu temsil eden Java nesnesi
++ olarak değil, Soundness türü olarak gösterir.
+
+@ 0 1 0 0a5da0a7416139a91793700a8d8124cf
++ ## Sırada ne var
+
+@ 0 5 0 0edf3427895a19b805dace6a207c228f
++ En büyük parça Fury'dir (`tool-4`). Tasarımı, sonuçları içerikleriyle saklanan ve makineler arasında
++ paylaşılan adımlardan oluşan bir grafiktir; böylece hiçbir şey hiçbir yerde iki kez derlenmez. Henüz
++ derleyemez. Sınavı, karşılaşacağı en zorlu Scala derlemesi olan Soundness'ın kendisidir: bugün
++ kullanılan derlemeyle bayt bayt aynı sonucu üretmelidir. Fury Scala'yı Fever aracılığıyla derler;
++ Fever'ın da önce bütün projeleri derleyip düzenleyicilere hizmet edebilmesi gerekir (`tool-13`).
+
+@ 0 3 0 0bb476b6cfeb379416ea9603d520b4bf
++ Araçlar kütüphanelere ayak uydurur. Her biri, Soundness'ın her sürümüne karşı o sürüm duyurulmadan
++ önce derlenir (`tool-1`); böylece REPL ve test çalıştırıcısı hiçbir zaman bir sürüm geride kalmaz.
+
+@ 0 5 0 0084477b95d62fbb1d22b09917ed0222
++ Fume, kaynaklar değiştikçe testleri yeniden çalıştıran bir izleme kipi kazanır (`tool-14`). Zaten
++ kapsamı ölçer ve kıyaslamaları çalıştırır. Her ikisi de her commit için kaydedilecek ve depoyla
++ birlikte saklanacaktır; böylece herhangi iki commit arasındaki fark tek bir komut uzaklığında olur
++ ve bir gerileme geldiği anda görülür (`tool-11`, `tool-12`). Bir çalıştırmanın saklanan kaydı, canlı
++ panonun gösterdiğiyle eşleşir (`tool-8`).
+
+@ 0 4 0 1ce08c2743c4f40903bac5644da2509a
++ Örneklerin denetimini Fuel devralır (`tool-15`). Belgelerdeki her örnek, belgeler kurulurken
++ derlenir ve çalıştırılır; artık çalışmayan bir örnek derlemeyi durdurur. Fuel derlenmiş bir API'de
++ zaten ada, türe ve parametrelerin ve sonuçların türlerine göre arama yapar. Bu arama, web sitesinde,
++ yayımlanmış her sürümü kapsayacaktır (`tool-7`).
+
+@ 0 4 0 0eefc6373d8c5db512744e9b5e998ddc
++ Dil sunucusu gerçek bir projede betiklenmiş bir düzenleme oturumunu geçer: bir dosya aç, hatalarını
++ gör, bir adı tamamla, bir tanıma git (`tool-3`). Ajanlar için sunucu, platformun kendi bilgisinden
++ yanıt verir; böylece bir ajan, deponun bir kopyası olmadan bir hata kodunu, bir eğitimi ya da bu yol
++ haritasındaki bir maddeyi arayabilir (`tool-5`).
+
+@ 0 3 0 145ffc4c78a7c98408da0e94b3ba6ea6
++ Test hakkında bir soru karara bağlanacaktır (`tool-6`). Test kütüphanesi bir özelliği bildirilmiş
++ eksenler boyunca keşfeder; rastgele veri üretip başarısızlıkları küçültmez. Ya bu tasarım kendine
++ ait bir sayfada savunulur ya da küçültmeli üretim eklenir.
+
 @ 0 2 0 0d630886b86bf37001df79a423787355
-+ Tamamlandı: #2091 (2026-09-27); orthodoxy'nin paketini yeniden etkinleştirdi
-+ Başlangıç ölçümü, 1 test paketi (orthodoxy) devre dışıyken paketi çalıştıran fume 0.4.1 idi (2026-09-25'te ölçüldü; 2026-08-01'de fume yoktu ve 3 paket devre dışıydı); 2026-10-21'de fume 0.8.3 her paketi çalıştırır
-+
-+ fume, probably çatısı üzerindeki test aracıdır: çoklu rapor biçimleri, terminalde canlı
-+ güncellemeler ve mevcut onaylama notlarının yanında git notları olarak kaydedilen sonuçlar. İlk
-+ kilometre taşı — bu deponun kendi paketlerini CI'de çalıştırmak — ulaşılmıştır: `make ci`,
-+ `.pyrocosm/fume/config.tel` içinde adı geçen şemsiye birleşimi üzerinde `fume run`'dır ve probably artık
-+ kendi raporlarını işlemez. Hiçbir paket devre dışı değildir.
-+
-+ Tamamlanma koşulu: fume tam Soundness paketini CI'de çalıştırır ve
-+
-+     grep -c 'enabled = false' build.mill    # 0
-+
-+ ## tool-3: LSP sunucusu gerçek bir oturuma hizmet eder
-+
-+ Ufuk: yakın → orta
-+
-+ exegesis LSP çatısını sağlar; ölçüt, mekanik hale getirilmiş yaşanmış deneyimdir: betiklenmiş bir
-+ düzenleyici oturumu — aç, tanıla, tamamla, gezin — CI'de bir Soundness projesine karşı çalışır.
-+ exegesis'in kendi paketi zaten JSON-RPC üzerinden süreç içi bir sunucu çalıştırır (initialize,
-+ open, diagnose, hover, artımlı change, completion, folding, rename ve inlay hints) ve
-+ ileti çerçevelemesi bellek içi bir `Stdio` üzerinde test edilir; gezinme (definition, references) ve
-+ CI'de gerçek bir projeye karşı bir oturum, onu ölçütten ayıran şeylerdir (2026-10-21).
-+
-+ Tamamlanma koşulu: betiklenmiş düzenleyici oturumu testi CI'de geçer.
-+
-+ ## tool-4: Soundness fury ile derlenir
-+
-+ Ufuk: orta
-+
-+ Önyükleme ölçütün kendisidir: `fury build`, aynı onaylama girdi özeti disipliniyle doğrulanarak,
-+ bu depo üzerinde — karşılaşacağı en zor Scala derlemesi — Mill derlemesiyle aynı yapıtları
-+ üretir. fury'nin kendisi bir [dış engeldir](index.md#dependencies); bu maddenin
-+ izlediği, önyüklemenin Soundness tarafıdır — bir derleme aracının bu deponun kendi
-+ kütüphanelerinden ihtiyaç duyduğu şeyler, her biri bir issue olarak açılmış:
-+
-+ ```tabular
-+ column  İhtiyaç
-+ column  Issue
-+ row  manifestonun `source` kaydı  #2022
-+ row  bölüm kapsamlı `Tool` kayıtları ve `Setting`  #2023
-+ row  kapalı `Lira.Hash.Domain`  #2024
-+ row  deponun türev katmanına karşı `Materializer` önbelleği  #2025
-+ row  bir derleyici sürümü erişimcisi  #2026
-+ row  `ScalacEdges`'in düşürdüğü tanılamalar  #2027
-+ row  bir daemon için tutulan derleyici oturumları  #2028
-+ row  LIRA §17 belirlenimciliğine karşı TASTy UUID'leri  #2029
-+ row  özel doğrulayıcılar yerine `Tel.Provider` kayıtları (iç içe ve tekrarlanabilir bileşikler tamamlandı)  #2030
-+ ```
-+
-+ Tamamlanma koşulu: `fury build`, Soundness'ı temiz bir çalışma kopyasından, onaylama açısından Mill
-+ derlemesine eşit biçimde derler.
-+
-+ ## tool-5: ajanlar her şeye MCP üzerinden ulaşır
-+
-+ Ufuk: orta
-+
-+ synesthesia platformun bilgisini ajanlara açar: modül belgeleri, hata
-+ sayfaları, `status.tel`'den yol haritası durumu ve geçiş talimatları. Bir ajanın "↯/s.42.1 ne anlama gelir?"
-+ sorusunu yanıtlamak için depoyu klonlaması asla gerekmemelidir. Bugün synesthesia
-+ genel MCP kütüphanesidir — araçlar, kaynaklar ve istemler — ve bu kaynakların hiçbiri mevcut değildir.
-+
-+ Tamamlanma koşulu: betiklenmiş bir MCP oturumu CI'de bir şimşek kodunu sayfasına, bir modülü konu
-+ kılavuzuna ve bir yol haritası maddesini durumuna çözümler.
-+
-+ ## tool-6: özellik tabanlı test sorusu karara bağlanır
-+
-+ Ufuk: orta
-+
-+ probably, `forAll` ve küçültme yerine eksenler ve yayılımlar üzerinden test eder. Ya cevap budur
-+ — bu durumda bir felsefe sayfası bunu savunur — ya da küçültmeli üretken test
-+ probably'de sunulur. İki yapıttan herhangi biri maddeyi kapatır; kabul edilemez olan, sorunun
-+ varsayılan olarak açık kalmasıdır.
-+
-+ Tamamlanma koşulu: probably küçültmeli `forAll` tarzı üretim sunar ya da bir felsefe sayfası
-+ tasarımın neden eksenler ve yayılımlar olduğunu belgeler.
-+
-+ ## tool-7: fluence API'lerde arama yapar
-+
-+ Ufuk: uzak
-+ Gereksinim: doc-5
-+
-+ fluence, API yüzeyini `doc-5`'in kurduğu çıkarma hattı üzerinden — ada, türe, imzaya göre —
-+ aranabilir kılar.
-+
-+ Tamamlanma koşulu: fluence, güncel sürümün yayımlanmış API belgelerine karşı ad, tür ve imza
-+ sorgularını yanıtlar.
-+
-+ ## tool-8: fume web'e canlı rapor verir
-+
-+ Ufuk: uzak
-+
-+ fume'un ikinci ön yüzü: HTTP ve WebSocket'ler üzerinden canlı test raporlaması; terminal işleyicisini
-+ besleyen verinin aynısı.
-+
-+ Tamamlanma koşulu: bir fume çalıştırması bir tarayıcıda canlı izlenebilir ve kaydedilen git notu raporu
-+ akışla gönderilenle eşleşir.
-+
-+ ## tool-9: her yerde TEL
-+
-+ Ufuk: uzak
-+
-+ Yapılandırmaya ihtiyaç duyan her ekosistem aracı TEL okur; başvuru gerçekleştirimi
-+ stratiform'dur. Ekosistemdeki hiçbir araç YAML, JSON ya da HOCON yapılandırması istemez. Bu deponun
-+ çalıştırdığı üç araç — flare, flame ve fume — kendi yapılandırmalarını zaten
-+ `.pyrocosm/<tool>/config.tel`'den okur.
-+
-+ Tamamlanma koşulu: hiçbir ekosistem aracının kendi yapılandırma yüzeyi TEL dışında bir biçim kabul etmez.
-+
-+ ## tool-10: Soundness konuşan bir hata ayıklayıcı
-+
-+ Tamamlandı: #2306 (2026-10-21)
-+ Başlangıç ölçümü: bir JDWP çekirdeği, bir ifade değerlendiricisi ve paketi canlı bir oturumu uçtan uca yürüten bir DAP sunucusu vardı; bir nesne JVM sınıf adı olarak inceleniyordu ve konu yoktu (2026-09-25'te ölçüldü)
-+
-+ Çalışan bir uygulamada hata ayıklamak barındırılmış değil, yerel hissettirmelidir: kesme noktaları, adım adım ilerleme ve
-+ inceleme bir Debug Adapter Protocol sunucusu üzerinden, incelenen değerler Soundness
-+ türleri olarak işlenerek — `core-5`'in izlere uyguladığı Java kodlamasız disiplinin aynısı,
-+ canlı duruma uygulanmış hali. vivisection o sunucudur: `vivisection.DapServer` istek kümesini işler
-+ (launch, attach, breakpoints, threads, stack traces, scopes, variables, evaluate, stepping)
-+ ve paketinin `DapClient`'ı, olağan çalıştırmada canlı bir hata ayıklanan süreci bir kesme noktası, bir `next` adımı ve
-+ inceleme boyunca yürütür; her yerel değişken `Inspectable` örneği üzerinden işlenir
-+ ve bir nesne anlık görüntüsü bir JVM sınıf adıyla değil, basit adı ve kimliğiyle gösterilir.
-+ konu `doc/soundness/modules/debugging.md` dosyasıdır.
-+
-+ Tamamlanma koşulu: betiklenmiş bir DAP oturumu — bir kesme noktası koy, adım at, Soundness terimleriyle işlenmiş bir değeri incele —
-+ CI'de çalışan bir Soundness uygulamasına karşı geçer.
-+
-+ ## tool-11: kapsam izlenir
-+
-+ Ufuk: orta
-+ Gereksinim: tool-2
-+
-+ probably'nin kendi scoverage okuyucusu, raporlamayı fume devraldığında rapor işleyicisiyle birlikte gitti;
-+ kapsam bir fume konusu olarak geri döner; tek seferlik bir rapor olarak değil, izlenen bir özellik olarak: birim test
-+ kapsamı her commit için kaydedilir ve test raporlarının yanında git notlarında saklanır; böylece
-+ eğilim sorgulanabilir ve bir gerileme inceleme sırasında görünür olur. flare'in güvensizlik sayımı
-+ (`safety-7`) kaydını zaten bu şekilde tutar ve izlenecek örüntü odur.
-+
-+ Tamamlanma koşulu: her CI çalıştırması kapsamı bir git notuna kaydeder ve tek bir komut herhangi iki commit
-+ arasındaki kapsam farkını bildirir.
-+
-+ ## tool-12: her commit'te kıyaslamalar
-+
-+ Ufuk: orta
-+ Gereksinim: tool-2
-+
-+ Kıyaslama paketleri her commit için çalışır, sonuçlar test raporları ve onaylamalarla aynı
-+ disiplin altında git notlarında saklanır; böylece performans geçmişi depoyla birlikte taşınır
-+ ve gerilemeler kullanıcılar fark ettiğinde değil, kodla birlikte geldiklerinde yakalanır.
-+
-+ Tamamlanma koşulu: ana daldaki her commit bir kıyaslama git notu taşır ve tek bir komut
-+ herhangi iki commit arasındaki kıyaslama farkını bildirir.
++ Son olarak TEL, herhangi bir aracın kabul ettiği tek yapılandırma biçimidir (`tool-9`). Soundness'ın
++ kullandığı araçlar zaten başka hiçbir şey okumaz.

@@ -219,21 +219,17 @@ jiku 2 language
 +       ditahan di buffer selama pemindaian — satu-satunya tempat buffer tumbuh melebihi satu item
 +       — dan dilepaskan sebelum penguraian varian itu sendiri dimulai.
 
-!   entry .parsable   generates a monomorphic `Cbor.Parsable` for a case class or a key-discriminated sum
-!       `Inlinable.parsable[T]` is a macro: a parser composed through `Inlinable` instances
-!       at compile time, with nested records, collection loops, variant dispatch and custom
-!       leaf parsers all inlined into one. A type the generator cannot build — a sum without
-!       `breviloquence.staged`, a type with no fields it can read — is a compile error naming
-!       the type.
-!   entry .printable   generates a monomorphic `Cbor.Printable` for a case class or a key-discriminated sum
-!       The writing counterpart of `.parsable`, composed through the same instances: a
-!       printer which writes the value straight into a byte producer, producing exactly the
-!       derived encoding's bytes. A field whose instance does not print (`#prints` is
-!       `false`) is written through its `Encodable in Cbor` seam.
-!   entry .derived   the structural instance for a case class, by reflection when its code is generated
-!       `Inlinable.derived[T]` needs no macro of its own: the `Type[T]` arrives with the
-!       `parse` or `write` call. It is what `derives Inlinable.ForCbor` places in a companion.
-!   entry .Generates   evidence that the generator builds a type's codec structurally, as a record
+@ 0 9 0 07eef0bad29ebc49145cfe24bc6a9b08
++       `Inlinable` adalah padanan waktu makro dari `Cbor.Parsable` dan `Cbor.Printable`: sebuah
++       typeclass yang metode-metodenya adalah generator kode pada waktu makro. Sebuah instans
++       menerima `Term` untuk reader dan mengembalikan `Term` untuk nilai yang diurai (atau menerima
++       nilai dan produsen lalu mengembalikan kode penulisan), yang di-splice oleh makro pembangkit
++       langsung ke dalam satu parser atau printer datar yang monomorfik — rekaman bersarang, loop
++       koleksi, dispatch varian, dan parser daun kustom semuanya di-inline, tanpa dispatch waktu
++       eksekusi dan tanpa lompatan adaptor. Titik masuk bagi pengguna adalah `.parsable` dan
++       `.printable`, yang menghasilkan `Cbor.Parsable` atau `Cbor.Printable` untuk case class, atau
++       untuk hierarki sealed yang `Discriminable in Cbor`-nya adalah `Cbor.discriminatedUnion`:
+
 @ 0 15 0 173f3eb5b3eb608b1a967728c3bb56d5
 +   entry .parsable   menghasilkan `Cbor.Parsable` monomorfik untuk case class atau sum yang didiskriminasi oleh kunci
 +       `Inlinable.parsable[T]` adalah makro: parser yang disusun melalui instans-instans
@@ -247,7 +243,7 @@ jiku 2 language
 +       turunan. Field yang instansnya tidak mencetak (`#prints` bernilai `false`) ditulis melalui
 +       sambungan `Encodable in Cbor`-nya.
 +   entry .derived   instans struktural untuk case class, melalui refleksi ketika kodenya dihasilkan
-+       `Inlinable.derived[T]` tidak memerlukan makronya sendiri: `Type[T]` tiba bersama pemanggilan
++       `Inlinable.derived[T]` tidak memerlukan makronya sendiri: `Lucid[T]` tiba bersama pemanggilan
 +       `parse` atau `write`. Inilah yang ditempatkan `derives Inlinable.ForCbor` di objek
 +       pendamping.
 +   entry .Generates   bukti bahwa generator membangun codec sebuah tipe secara struktural, sebagai rekaman
@@ -279,45 +275,6 @@ jiku 2 language
 +     entry #discriminantKey   implementasi evaluasi kunci diskriminan
 +   entry .ForCbor   `derives Inlinable.ForCbor`: `Inlinable` struktural sebuah case class, ditempatkan di objek pendampingnya
 
-!         A `Self`-typed typeclass cannot appear in a `derives` clause, so `case class Play(…)
-!         derives Inlinable.ForCbor` synthesizes this parameterized subtrait — which *is* a
-!         `Play is Inlinable` — into `Play`'s companion, where the staging summon finds it when
-!         `Play` is a field of a type being generated in a later compilation run. It delegates
-!         every operation to the structural instance it wraps.
-!     entry .derived   the `derives` hook: wraps `Inlinable.derived[T]`
-!     entry #parse   delegates to the wrapped instance's generator
-!     entry #absent   delegates to the wrapped instance's absent-field generator
-!     entry #prints   whether the wrapped instance generates a printer
-!     entry #write   delegates to the wrapped instance's writer generator
-!   entry #parse   generates the code which parses one item of `Self` from a reader expression
-!       Receives an `Expr[Cbor.Reader]`, the `Quotes` and the `Type[Self]`, and returns the
-!       `Expr[Self]` the generating macro splices. A hand-written instance's body is ordinary
-!       quoted code over the reader's methods (`'{$reader.int()}`), and is consulted at
-!       expansion time only with `breviloquence.staged` on the compile classpath.
-!   entry #prints   whether this instance also generates a printer: `false` unless overridden
-!       A parse-only instance stays honest: a field of its type is written through its
-!       `Encodable in Cbor` seam rather than failing.
-!   entry #write   generates the code which writes a value of `Self` into a producer expression
-!       The producer travels as an `Expr[AnyRef]`, since generated code is capture-erased;
-!       `Cbor.Printable`'s `write…` methods reassert it. The default reports a compile error,
-!       _breviloquence: the Inlinable for `T` generates no printer_; an instance which
-!       overrides it also overrides `#prints`.
-!   entry #absent   generates what a field of `Self` yields when its key is absent from the map
-!       An abort with `Cbor.Error(Absent)` through `Cbor.Parsable.missing` unless overridden,
-!       mirroring the runtime instances.
-!   entry .int   the leaf generator for `Int`: `reader.int()`
-!   entry .long   the leaf generator for `Long`: `reader.long()`
-!   entry .double   the leaf generator for `Double`: `reader.double()`
-!   entry .float   the leaf generator for `Float`: `reader.double().toFloat`
-!   entry .boolean   the leaf generator for `Boolean`: `reader.boolean()`
-!   entry .text   the leaf generator for `Text`: `reader.text()`
-!   entry .string   the leaf generator for `String`: `reader.string()`
-!   entry .byteString   the leaf generator for `Data`: `reader.byteString()`
-!   entry .cbor   the leaf generator for a `Cbor` field: one whole item kept as a document
-!   entry .iterable   the generator for any `Iterable` collection of an inlinable element
-!       Composes a loop over a definite- or indefinite-length array through the element's
-!       instance and the collection's `Factory`; Soundness's own `List`, `Set` and `Sequence`
-!       are recognized by symbol and built at their underlying type.
 @ 0 39 0 0fd7d086bf74613a0c26c1a685ed1614
 +         Typeclass bertipe `Self` tidak dapat muncul dalam klausa `derives`, sehingga
 +         `case class Play(…) derives Inlinable.ForCbor` menyintesis subtrait berparameter ini —
@@ -331,18 +288,18 @@ jiku 2 language
 +     entry #prints   apakah instans yang dibungkus menghasilkan printer
 +     entry #write   mendelegasikan ke generator penulis milik instans yang dibungkus
 +   entry #parse   menghasilkan kode yang mengurai satu item `Self` dari ekspresi reader
-+       Menerima `Expr[Cbor.Reader]`, `Quotes`, dan `Type[Self]`, lalu mengembalikan `Expr[Self]`
-+       yang di-splice oleh makro penghasil. Body instans yang ditulis tangan adalah kode ber-quote
-+       biasa atas metode-metode reader (`'{$reader.int()}`), dan hanya dirujuk pada waktu ekspansi
-+       ketika `breviloquence.staged` berada di classpath kompilasi.
++       Menerima `Term of (? <: Cbor.Reader)`, `Quotes`, dan `Lucid[Self]`, lalu mengembalikan
++       `Term of Self` yang di-splice oleh makro penghasil. Body instans yang ditulis tangan adalah
++       kode ber-quote biasa atas metode-metode reader (`'{$reader.int()}`), dan hanya dirujuk pada
++       waktu ekspansi ketika `breviloquence.staged` berada di classpath kompilasi.
 +   entry #prints   apakah instans ini juga menghasilkan printer: `false` kecuali di-override
 +       Instans yang hanya mengurai tetap jujur: field bertipe instans itu ditulis melalui
 +       sambungan `Encodable in Cbor`-nya alih-alih gagal.
 +   entry #write   menghasilkan kode yang menulis nilai `Self` ke dalam ekspresi produsen
-+       Produsen berpindah sebagai `Expr[AnyRef]`, karena kode yang dihasilkan memiliki capture
++       Produsen berpindah sebagai `Term of AnyRef`, karena kode yang dihasilkan memiliki capture
 +       yang di-erase; metode-metode `write…` milik `Cbor.Printable` menegaskannya kembali.
 +       Bawaannya melaporkan galat kompilasi,
-+       _breviloquence: the Inlinable for `T` generates no printer_; instans yang meng-override-nya
++       _the Inlinable for `T` generates no printer_; instans yang meng-override-nya
 +       juga meng-override `#prints`.
 +   entry #absent   menghasilkan apa yang diberikan field `Self` ketika kuncinya absen dari map
 +       Pembatalan dengan `Cbor.Error(Absent)` melalui `Cbor.Parsable.missing` kecuali di-override,

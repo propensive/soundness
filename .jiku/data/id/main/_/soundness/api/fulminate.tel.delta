@@ -63,17 +63,25 @@ jiku 2 language
 +       Normalisasi yang diterapkan `#text`; publik agar sebuah penampil dapat menerapkan aturan
 +       yang sama pada sebuah literal.
 
-! entry .halt   reports a compile error from a macro and aborts the expansion
-!     For macro implementations, with `Quotes` in scope. `halt(message)` reports the
-!     `Message`'s text (colored, through `Message#colorText`, when the compiler's `-color`
-!     setting is on) with `report.errorAndAbort`; `halt(message, position)` attaches a
-!     position. The numbered overloads prefix the diagnostic with the error's code as
 @ 0 7 0 1f6b778f828741191d016b5af4dc7445
 + entry .halt   melaporkan galat kompilasi dari sebuah makro dan membatalkan ekspansi
 +     Untuk implementasi makro, dengan `Quotes` dalam cakupan. `halt(message)` melaporkan teks
 +     `Message` itu (berwarna, melalui `Message#colorText`, ketika pengaturan `-color` kompiler
-+     aktif) dengan `report.errorAndAbort`; `halt(message, position)` melampirkan sebuah posisi.
-+     Overload bernomor memberi awalan pada diagnostik berupa kode galat sebagai
++     aktif) dengan `report.errorAndAbort`; `halt(message, position)` melampirkan sebuah
++     `Position`, milik Gigantism, yang diperoleh dari `Position.expansion`, dari `position` sebuah
++     `Term`, atau dari `span` posisi lain. `Quotes` adalah klausa parameter terakhir dari
++     masing-masing bentuk. Overload bernomor memberi awalan pada diagnostik berupa kode galat sebagai
+
+@ 0 7 0 0fcc197912e4f81204eddf2ac5c0596e
++     `↯/s.25.1 ` — `halt(module, number, message)`, `halt(module, number, message,
++     position)` — atau berupa nomor alasannya sebagai `↯/s.25.1.2 `: `halt(module, number,
++     reason, message)` dan `halt(module, number, reason, message, position)`, dengan `reason`
++     berupa sebuah `Clarification`. Parameter posisi dari bentuk bernomor bertipe `Matchable`:
++     parameter itu menerima `Position` milik Gigantism atau `quotes.reflect.Position`, dan nilai
++     yang bukan keduanya (atau `null`) dilaporkan tanpa posisi. Setiap kode yang dimunculkan makro
++     memiliki halaman di `doc/errors`, seperti galat waktu eksekusi.
+
+% 0 3 0 07236422911fef840d1011ce675beda0
 
 @ 0 6 0 1d404b3ebf4c095e0bf821ba1e0aabe1
 +       Aturan escape yang dipakai bersama oleh `m"…"` dan interpolator lain, sebagai fungsi waktu

@@ -1,0 +1,784 @@
+jiku 2 language
+
+@ 0 1 0 0600c2836291eda01e8e3305d0418afd
++ info   マクロを書くための語彙：一つの `Term`、一つの `Type`、`Symbol`、そしてスコープ内のすべての given インスタンス
+
+@ 0 4 0 185594fbcc8efb31120868bb3086f8c5
++     _Gigantism_ は、Soundness のマクロが書かれている語彙であり、独自のマクロを書くあらゆるライブラリの語彙でもある。
++     これは `scala.quoted.Expr` と `quotes.reflect` の API に代わるものである。それらはマクロにプログラムの二つの見方、つまり型付きの見方と構造的な見方を与え、その間を行き来するたびに書くべき変換を課す。
+
+@ 0 7 0 034e2fcc0588f32f17343c8986d2ed77
++     ここでは、それぞれのものが一つずつしかない。
++     `Term` はプログラムの項である。
++     `Term of Int` は静的な型が `Int` である項であり、`Term.Apply` は形が適用である項であり、`Term.Apply of Int` はその両方である。
++     `Type` は型であり、`Type of Text` は静的に `Text` であるとわかっている型である。
++     `Symbol` は定義であり、`Symbol.Class` や `Symbol.Method` といった種類を持つ。
++     それぞれは不透明型の背後にあるコンパイラ自身のオブジェクトなので、どれも `Quotes` にパス依存せず、そのどの値も他の値と同じように保持し、返し、集めることができる。
+
+@ 0 8 0 0eb689ff69e8e60906e305f2442462eb
++     マクロの実装は複数の `Term` を受け取り、一つを返す。
++     その結果は `Macro[topic]` として宣言される。これは型が `topic` またはそれより狭い項であり、コンパイラの `Quotes` が手元にある場所で作られるので、`using` 節を必要としない。
++     クォートは、項が期待されるあらゆる場所で `Term` であり、`Term of topic` は `topic` の値としてスプライスされる。次のとおりである。
++
++     ```scala fuel
++     typecheck
++     ##
+
+% 0 1 0 01c98a1694a632f00717621dea7b3e19
+
+% 0 3 0 05b3280734e108cf0a3eb81a5393e781
+
+@ 0 6 0 06943f108ededb7b067a78381a02032c
++     それをスプライスするインラインメソッドは、これまでどおり `inline def sonnet(inline quatrains: Int): Int = ${sonnetLines('quatrains)}` と書かれる。
++     項や型の形は、`case Term.Apply(function, arguments*)` や `case Type.Applied(constructor, arguments*)` のようにパターンとしてマッチされる。
++     何も見つからないかもしれない操作は `Optional` を返す。検査すべき `noSymbol` はない。
++     マクロは fulminate の `halt` で、ある `Position` においてエラーを報告する。
+
+@ 0 6 0 015349180993c32b1620f4ef76c07e7c
++     ライブラリの他の部分はもっと古い。
++     `every[T]` は、呼び出された場所で見える `T` の*すべての* given インスタンスを、通常の `summon` が拒否する互いに曖昧なインスタンスも含めて、`Every[T]` に集める。
++     これによってライブラリは、利用者がいくつかの given をインポートすることで、いくつかのオプションを一度に有効にできるようにする。`Boolean` のデコーダーは `Every[Truth]` を集め、coaxial のソケットはスコープ内の `Every` ソケットオプションを集める。
++     `metaprogramming.imports` は、マクロの呼び出し箇所でスコープにあるインポートを列挙する。
+
+@ 0 8 0 172bab2f54de510b1f2f779afdd36b90
++     この語彙と `metaprogramming` はコンパイラの内部 API（`dotty.tools.dotc`）に手を伸ばすので、Soundness のビルドに使うコンパイラのバージョンに縛られる。
++     シグネチャで `Term`、`Type`、`Position` を名指すだけのライブラリは、クラスパスにコンパイラを必要としない。
++     ライブラリには単一のソースセット `gigantism.core` がある。
++     `Term`、`Type`、`Symbol`、`Lucid`、`Macro`、`Every`、`every`、`term`、`untyped`、`Metaprogramming`、`metaprogramming` は `soundness` アンブレラにエクスポートされる。`Pattern`、`Definition`、`Statement`、`Tree`、`Position` には `gigantism.Pattern` などとして、あるいは `import gigantism.*` で到達する。
+
+% 0 1 0 0c2dfcd9f1b87d2d163cb755360a947f
+
+% 0 1 0 09d86daa53118095043d1717d0459f62
+
+% 0 1 0 1a5cc911caea5384148a1a865c0cc87c
+
+% 0 1 0 05b6dfe5f3189b6a0d9cfa50077721ac
+
+% 0 1 0 1bce562b9ec6aaef0fdb047a1bfde797
+
+@ 0 1 0 0d085ac1b77963df01ae900268bbb59c
++ entry .Term   マクロから見たプログラムの項：`Term of Int` は静的な型が `Int` である項
+
+% 1 1 0 0eb6fd893f133ad20ad3f9f95ca7f16a
+
+@ 0 7 0 1f68aa889e82e4901729aad3b6a16823
++       `scala.quoted` が `Expr[topic]` と `quotes.reflect.Term` に分けているものを、一つの型が表す。
++       `Term of topic` は静的な型が `topic` である項であり、クォートの中にその型の値としてスプライスされる。
++       `Term of (? <: topic)` は上界によって知られる項である。given インスタンスの探索が見つけるのはこれであり、ケイパビリティ、関数、配列もこれとして渡される。それぞれの型は、項のトピックにはなれない場所でも、その上界にはなれるからである。
++       素の `Term` はその型について何も述べず、値である必要すらない。`Term.Apply` の関数はメソッドへの参照である。
+
+@ 0 6 0 1446a5a9ed4bff791b6a9fe404efb004
++       形がわかっている項は、`Term.Apply` や `Term.Literal` のような `Term` のサブタイプを持ち、それはパターンとしてマッチされる。
++       インラインメソッドの引数は `Term.Inlined` に包まれて届くので、マクロは項の形でマッチする前にその項に `.uninlined` を適用する。
++       何が評価されるかを決める形（`Term.Match`、`Term.If`、`Term.While`、`Term.Lambda` など）も `Term` のメンバーであり、`TermShapes` から継承される。
+
+% 2 1 0 1949e492ea7d46931f44e5fb59935916
+
+% 3 1 0 15f73772311243a813b8eaf0d983e42f
+
+% 4 1 0 105b916190782ce61f4546389b4a5eb3
+
+% 5 1 0 08c58be599fa5e6200ecf6a210025917
+
+% 0 1 0 1eaf9b2868ea62c605c63e66459d6bb9
+
+% 0 1 0 1fbd9a90c33fe5a01133c9ee20261c98
+
+% 0 1 0 01e9cc1b14ad02e6184454b3f77b70db
+
+% 0 1 0 0b10fdc3c8617c8e10ce74d5b1349a7e
+
+% 0 1 0 009b1ef59e92f7671b450d38f3f218c0
+
+% 0 1 0 082b270148806bc60ea0f88ba8a11e74
+
+% 0 1 0 0c7d105a5a7366620d6c82bb4d9c0385
+
+% 2 1 0 13a642d787d1cdaa1954bc234564498d
+
+% 3 1 0 1ef1b56b73f8618e0670b2ed4c8a512c
+
+@ 0 4 0 0708cffbe94cc97a0e5f572cc730152e
++       `Expr[topic]` はそのままで、あるいは `term` によって `Term of topic` になる。`Term of topic` は、`Quotes` がスコープにある場所ではそのままで、あるいは `.expr` によって `Expr[topic]` になる。
++       項を調べる操作である `children`、`fold`、`sweep`、`rewrite` は `Tree` のものである。
+
+% 1 1 0 04b9964fd830f7e41bfea8b57f60c346
+
+% 0 1 0 11e043ae84cd48e30e2f45eebbeef5e2
+
+% 1 1 0 18d4f66fc69dcfe91d2f0d2f916ecf5e
+
+% 0 1 0 1fb7a832f5893ca6157c315ae105f8b8
+
+@ 0 63 0 1b9cc4088882204f0bfdbb54fbb1474e
++   entry .apply   マクロの実行時にわかっている値の項：`Term(42)`
++       値には `ToExpr` インスタンスが必要である。
++       項の静的な型は値の型の任意のスーパータイプでよいので、コンテキストが期待する型を取る。
++   entry .termIsExpr   `Term of topic`、または `topic` を上界とする項から `Expr[topic]` への変換
++       項が変換を書かずにクォートにスプライスされるのはこのためである。
++   entry .exprIsTerm   `Expr[topic]` から `Term of topic` への変換
++       `Term` が期待されるあらゆる場所にクォートを置けるのはこのためである。
++   entry .summon   マクロが展開される場所のスコープにある型の given インスタンス、または `Unset`
++       `Term.summon[topic]` は `Optional[Term of (? <: topic)]` を返す。見つかるのはその型のインスタンスであり、それ自身の型はしばしばより狭い。
++       `Term.summon(tpe, ignoring*)` は型を値として受け取り、無視するよう指示された given の定義を飛ばす探索の結果として `Optional[Term]` を返す。
++   entry .summonAll   スコープにある型のすべての given インスタンス。コンパイラが優先する順に並ぶ
++       各探索は、すでに見つかったインスタンスを無視する。
++       互いに曖昧な二つのインスタンスは、どちらも見つかる。
++       `every` はこれでできている。
++   entry .search   値として保持された型の given インスタンス。ない場合は `Term.Failure`
++       `.summon(tpe, ignoring*)` と同様だが、失敗した探索は、コンパイラが諦めたときに組み立てていたもの、つまり `Term.Failure` を残す。その `explanation` は失敗についてのコンパイラの説明である。
++   entry .unavailable   探索が given インスタンスを見つけない理由についてのコンパイラの説明。見つかる場合は `Unset`
++   entry .assuming   他のいくつかの型のインスタンスがスコープにあったとすれば探索が見つけるであろう given インスタンス
++       `Term.assuming(givens*)(tpe)` には標準の API に対応するものがない。
++       見つかった項は仮定されたインスタンスを参照することがあり、その場合は調べることしかできず、スプライスはできない。
++   entry .list   項の `List` を表す項
++       `Term.list[element](terms)` は `List[Term of (? <: element)]` を受け取り、`Term of List[element]` である。
++       上界を持つ項のリストから要素の型は推論されないので、それは明示的に書かれる。
++   entry .varargs   可変長引数としての項のリスト
++       `Term.varargs[element](terms)` は `Term of scala.Seq[element]` であり、`${…}*` としてスプライスされる。
++       二つ目の形 `Term.varargs(element, terms)` は要素の型を `Type` として受け取り、マクロが調べたメソッドのパラメーターに使う。
++   entry .tuple   項のタプルを表す項。順序どおりで、それぞれの型は問わない
++   entry .lambda   一つまたは二つのパラメーターを取る関数を表す項。各パラメーターは名前と型
++       本体は、パラメーターを参照する項から作られる。
++       `Term.Lambda` は任意の数のパラメーターを取る関数を作る。
++   entry .classOf   型の値のクラス。`classOf` が与えるもの
++   entry .construct   コンストラクターの引数からクラスの新しいインスタンスを作る項
++       `Term.construct(tpe, arguments*)` は主コンストラクターを使う。
++       `Term.construct(tpe, constructor, arguments*)` は、Java のクラスが必要とするように、クラスの `constructors` の一つを使う。
++   entry .expr   `Expr[topic]` としての `Term of topic`
++   entry .value   定数である項の値、または `Unset`
++       項の型の `FromExpr` インスタンスを必要とする。
++       値を必要とするマクロは、値がない場合に何が誤っているかを述べる：`count.value.or(halt(m"the count must be a literal"))`。
++   entry .narrow   検査によって持つと確かめられた静的な型での同じ項：`term.narrow[Int]`
++       その型を持たない項はマクロのエラーであり、展開される場所で報告される。
++       `Term.Block` のようにマクロが作った項は、これによって返すべき `Term of Int` になる。
++   entry .tpe   項の型。`Type` として
++   entry .show   ソーステキストとしての項
++   entry .symbol   項が参照する定義。参照している場合
++   entry .position   項が書かれた場所。`Position` として
++   entry .underlying   引数が表す項。各ローカルな名前はその定義の内容で置き換えられる
++   entry .uninlined   インラインメソッドの引数を包んで届く `Inlined` のラッパーの下にある項
++       項の静的な型についてわかっていることは保たれる。その形は保たれない。
++   entry .select   この項のメンバーを、そのシンボルまたは名前によって選択する項
++       名前による場合、項の型はその名前のメンバーを一つだけ持たなければならない。いくつかのオーバーロードのうちの一つは、そのシンボルによって選択されるか、`.call` によって引数から解決される。
++   entry .call   与えられた名前のメンバーの適用。オーバーロードは引数から解決される
++   entry .betaReduce   同じ項。書かれた場所で適用されている関数リテラルを、その本体で置き換えたもの
++   entry .parts   補間文字列のリテラル部分。それぞれが独自の位置を持つ `Term.Literal of String`
++   entry .Varargs   書き出された可変長引数にマッチし、その項を `List` として与える
+
+% 1 1 0 0a8f81a92cd3a8c60c6b57065f0eee3a
+
+@ 0 4 0 0c9a0e4a5bc6d9b4055f9231d70701f2
++         `Term.varargs` の対応物である。`case Term.Varargs(elements) =>` は、リテラルの引数として書かれた `Term of scala.Seq[element]` にマッチする。
++     entry .unapply   可変長引数の項。一つずつ書き出されていた場合
++   entry .Apply   関数を一つの引数節に適用する項の形
+
+% 1 1 0 05d395d3db6fa6a71fe5f4bb49ba86ba
+
+@ 0 11 0 1a12b0322372ffd303271d53400a59a6
++         引数を書き出して `Term.Apply(function, argument)` として、あるいはまとめて `Term.Apply(function, arguments*)` としてマッチされ、同じ方法で作られる。
++     entry .fun   適用される関数
++     entry .args   引数。`List` として
++   entry .TypeApply   関数を型に適用する項の形：`Term.TypeApply(function, types*)`
++   entry .Select   修飾子のメンバーを選択する項の形：`Term.Select(qualifier, name)`
++     entry .qualifier   メンバーが選択される元の項
++     entry .name   メンバーの名前
++   entry .Ident   素の識別子である項の形：`Term.Ident(name)`
++     entry .name   識別子
++   entry .Literal   リテラル定数である項の形：`Term.Literal(value)`
+
+% 1 1 0 15fd2e893bc4f5840809afe2f539396d
+
+@ 0 3 0 090b0b66fa9726321245a691c7d538f6
++         値は `Any` なので、その型でマッチされる：`case Term.Literal(text: String)`。
++     entry .value   定数
++   entry .Inlined   インラインメソッドの呼び出し、またはその引数が展開された結果の項の形
+
+% 1 1 0 0c3831b606a48d2f166401d5507ef45d
+
+@ 0 10 0 115286d96df5ddd305368a2307e44dc9
++         `Term.Inlined(bindings, body)`：展開が束縛する定義と、それらがスコープにある項。
++     entry .body   束縛がスコープにある項
++     entry .bindings   展開が束縛する定義
++     entry .call   展開された呼び出し。インラインメソッドの引数にはない
++     entry .wrap   同じ束縛を持つ、別の本体の同じ展開
++   entry .Typed   型が明示された項の形：`Term.Typed(term, tpe)`
++     entry .body   型が明示される項
++     entry .ascription   明示される型
++   entry .Block   ブロックである項の形：`Term.Block(statements, result)`
+
+% 1 1 0 0cc4c49ce444d4a30aac4014e8153b54
+
+@ 0 5 0 09094587dc8347e3134fa79ac0574b8a
++         その文は項と定義であり、その結果はその値となる項である。
++         ローカルな `val` を定義するマクロは、その定義とそれを使う項のブロックを返す。
++     entry .statements   文。それぞれが `Term` または `Definition`
++     entry .result   ブロックの値となる項
+
+@ 0 1 0 0fb9e01f8d1d445204bc287a513869bb
++ entry .TermShapes   何が評価されるかを決める `Term` の形と、関数の形を保持するミックスイン
+
+% 1 1 0 1f382dfecb37f01910940e3ecd998c1d
+
+@ 0 2 0 12b07210a73eb3390bc06a8fbde57d21
++       直接は名指されない。`object Term` がこれを継承するので、そのメンバーは `Term.Match`、`Term.If`、`Term.Lambda` などとして使われる。
+
+% 1 1 0 156e233d371e5dce13414331dda23b48
+
+@ 0 4 0 1503d105ef1f423112111366fc826c29
++   entry #Match   `match` の形：`Term.Match(scrutinee, cases)`
++     entry .scrutinee   マッチされる項
++     entry .cases   ケース。それぞれが `Term.Case`
++   entry #Case   `match` または部分関数のケース：パターン、場合によってはガード、そして本体
+
+% 1 1 0 0182c7ff1525cc4e02a28be235bb33ed
+
+@ 0 16 0 17cc24a47a9325230c412f5e8a06e67f
++         `Term.Case(pattern, guard, body)`、またはガードのないものを作る `Term.Case(pattern, body)`。
++         これは `Tree` であり、それ自体は項ではない。
++     entry .pattern   値がマッチされる `Pattern`
++     entry .guard   `if` の後の条件。ある場合
++     entry .body   ケースの値となる項
++   entry #If   条件式の形：`Term.If(condition, affirmative, negative)`
++   entry #While   ループの形：`Term.While(condition, body)`
++   entry #Assign   `var` に新しい値を与える項の形：`Term.Assign(target, value)`
++   entry #This   それが名指すクラスの `this` である項の形
++   entry #New   コンストラクターが適用される前の、型の `new` である項の形
++       マッチ専用である。新しいインスタンスは `Term.construct` で作られる。
++   entry #Repeated   書き出された可変長引数の要素
++       `Term.Typed` の下で見つかる。
++       `Term.Varargs` はこの二つをまとめてマッチし、`Term.varargs` はそれらを作る。
++   entry #Closure   メソッドから関数値を作る項の形
++   entry #Lambda   関数リテラルの形：`Term.Lambda(parameters, body)`
+
+% 1 1 0 01bd890d3775702d1dbb27494ce00695
+
+@ 0 7 0 1ce141f4381c5fff060995e7a68f8de7
++         ケースとして書かれた部分関数は、本体が `Term.Match` である関数リテラルであり、コンテキスト関数もそうである。
++         `Term.Lambda(parameters, result)(body)` は、それぞれが名前と型である与えられたパラメーターを取る関数を作り、その本体はそれらを参照する項から作られる。
++     entry .parameters   パラメーター。それぞれが `Symbol.Field`
++     entry .body   関数の本体
++   entry #Failure   `Term.search` が given インスタンスを見つけなかったときに残すものの形
+
+% 1 1 0 1ac7b58b6e6c2848078fa214106c6c08
+
+@ 0 4 0 06716e59381a962417cec05a995c08a9
++         これはスプライスできる項ではない。
++     entry .explanation   失敗についてのコンパイラの説明。それを報告するときに使うであろう言葉で
++     entry .diagnosis   診断用の given が候補であった場合に、その given が与えた失敗の説明
++   entry #implementation   インターフェースを拡張し、そのメソッドのいくつかを定義する匿名オブジェクトの項
+
+@ 0 3 0 084dd688847a2a5608acece44cda1066
++ entry .term   `Term of topic` としての `Expr[topic]`
++     `scala.quoted.Expr` の拡張である。
++     この変換は暗黙にも行われるので、明示的に書くのは `Term` が期待されていない場所だけである。
+
+@ 0 3 0 08e87e066f2ebff115893e4d6ea60b06
++ entry .untyped   型が何であるかを述べない `Term` としての `Expr`
++     ケイパビリティや非純粋な関数のように、キャプチャを持つ型の `Expr` に使う。そのような型は `Term` のトピックにはなれない。
+
+@ 0 1 0 0b4e76b17e304b151d82fcabcea2ba86
++ entry .Type   マクロから見たプログラムの型：`Type of Text` は静的に `Text` であるとわかっている
+
+% 1 1 0 1353155fa3e3b503080901f0af16ee45
+
+@ 0 4 0 18bd17dce511f22d03e763ec5502e174
++       一つの型が `scala.quoted.Type[topic]` と `quotes.reflect.TypeRepr` の両方を表す。
++       `Type[topic]` は `Lucid` である型パラメーターに対する `Type of topic` であり、任意のカインドでありうる。`Type[List]` は `Type of List` である。
++       形がわかっている型は `Type` のサブタイプを持ち、次のようにパターンとしてマッチされる。
+
+% 2 1 0 1f3571f3c6dc8a791aac8dac0e28899d
+
+% 3 1 0 05343c38e47f5123104e93fabea0eef7
+
+% 4 1 0 1ca3e1c05cc05c8503bd9b5c7f19bd00
+
+% 5 1 0 0aa61d878e270472083319741336680d
+
+% 0 1 0 159151b1d2ce380307b96d05c2f223c2
+
+% 0 1 0 169bef5faef6ccc20ae3f32e311e7827
+
+% 0 1 0 193a93d5c00e0c66180310c562076fd5
+
+% 0 1 0 19dd2642224376400371588e54038f9c
+
+% 0 1 0 19970ae3408232881ef891635a0ad736
+
+% 0 1 0 16571fd0d90b361f014a709e850f7ac6
+
+% 0 1 0 1ec003557861e31b06fbbc43ea804658
+
+% 1 1 0 09a8af7fb37a3c3c084acc90fbfae3fe
+
+@ 0 4 0 08786cc18ba2a9df1b939898022f912e
++       二つの型は `<:<` と `=:=` で比較される。
++       `Type of topic` は、それが求められるあらゆる場所で証拠 `Lucid[topic]` となるので、クォートの中で名指すことができる。トピックがわかっていない `Type` は、クォートのパターンにマッチする。
++       メソッド型、関数型、境界の形は `TypeShapes` から継承される。
+
+% 0 1 0 163009187bfe9f3c0d2107e5a1c177b4
+
+% 0 1 0 11a4604b87a778a81561be0df72fe3f9
+
+% 1 1 0 1bb94ed201f124fa09a153ea5728a97d
+
+@ 0 35 0 0077a3f13f4971cd0d2736ddd7cada11
++   entry .apply   `Type[topic]`：`Lucid` である型パラメーターの型を、値として
++       最も外側の `@scala.caps.internal.inferred` 注釈は、型の形をあらゆるパターンから隠してしまうので、取り除かれる。
++       `Type(repr)` は `quotes.reflect.TypeRepr` から `Type` を作る。一部だけがこの語彙で書かれたマクロのためのものであり、注釈は取り除かない。
++   entry .untyped   `Type.untyped[topic]`：同じ型を、それが何であるかを述べない `Type` として
++       `value => result` のように、キャプチャを持ち、トピックにはなれない型のためのものである。
++   entry .typeFromQuoted   `topic` が `Lucid` であるあらゆる場所で、given としての `Type of topic`
++   entry .typeIsQuoted   `Type of topic` から `scala.quoted.Type[topic]` への変換
++   entry .quoted   値としてのみ保持されている型について、`topic` が `Lucid` であるという証拠
++   entry .tuple   要素が与えられた型を順に持つタプルの型
++   entry .show   すべての名前を完全に書いた、書かれるとおりの型
++       同じように表示される二つの型は同じ型である。
++   entry .short   その中のすべての名前がスコープにある場所で書かれるとおりの型
++   entry .dealias   エイリアスが表す型
++   entry .widen   シングルトン型の値の型
++   entry .simplified   コンパイラにできる限り単純に書いた、同じ型
++   entry .repr   `quotes.reflect.TypeRepr` としての型。まだ標準の API に対して書かれている呼び出し先のためのもの
++   entry .arguments   この型で型コンストラクターが適用されている型。適用でなければ何もない
++   entry .symbol   型が参照する定義。参照している場合：そのクラス、またはそれが名指すエイリアス
++   entry .termSymbol   シングルトン型がその値の型であるような定義。そうである場合
++   entry .classSymbol   エイリアスを通して見た、型の値のクラス。ある場合
++   entry .companion   型のコンパニオンオブジェクト。ある場合
++   entry .methods   この型の値が持つメソッド。そのクラス自身のものと、継承したもの
++   entry .memberType   この型の値においてメンバーが持つ型
++       宣言された型の、そのクラスのパラメーターをこの型の引数で置き換えたものである。
++       メソッドの場合は `Type.Method` である。
++   entry .baseType   この型を、それが拡張するクラスのインスタンスとして見たもの：`List[Text]` に対する `Iterable[Text]`
++   entry .typeMember   与えられた名前の型メンバーが、この型の値において表す型。ある場合
++   entry .term   シングルトン型がその型であるような項。参照できる場合
++   entry .singleton   型がちょうど一つの値を持つかどうか：安定したパスの型、またはリテラルの型
++   entry .Ref   名前付きの型を参照する型の形：`Type.Ref(name)`
++     entry .name   型の名前
++     entry .prefix   その名前がメンバーである型。ローカルな型や型パラメーターにはない
++   entry .Applied   型コンストラクターを引数に適用する型の形
+
+% 1 1 0 18dc1eb1aa2679641a77d5ed59193988
+
+@ 0 5 0 1183125aeb61bb9901cc2d4a6b75ba38
++         引数を書き出して `Type.Applied(constructor, argument)` として、あるいはまとめて `Type.Applied(constructor, arguments*)` としてマッチされ、同じ方法で作られる。
++     entry .constructor   型コンストラクター
++     entry .args   引数。`List` として
++   entry .Constant   リテラルのシングルトン型の形：`Type.Constant(value)`
+
+% 1 1 0 1e55a015781b616d042b7bb955aba00d
+
+@ 0 6 0 1059a74ebe0498ca1b6ed2efdbe3228e
++         値は `Any` なので、その型でマッチされる：`case Type.Constant(name: String)`。
++         エイリアスとして書かれた型は、`dealias` の後でのみこれになる。
++     entry .value   リテラル
++   entry .Union   値が二つの型のどちらかの値である型の形：`Type.Union(left, right)`
++   entry .Intersection   値が二つの型の両方の値である型の形：`Type.Intersection(left, right)`
++   entry .Refinement   親のメンバーの一つについて、さらに多くを述べる型の形
+
+% 1 1 0 17f9a003ab1abcde172b5e4a967de8f2
+
+@ 0 14 0 10765c70d20bbbb51d2ee4e3b27f7b5e
++         `Type.Refinement(parent, name, alias)` は、型メンバー `name` がエイリアスとして固定された型、あるいは `Type.Bounds` として与えられた場合には境界だけが与えられた型にマッチし、またそれを作る。
++     entry .value   親の型に、与えられた名前と型の値メンバーを加えた型
++     entry .parent   細分化される型
++     entry .name   メンバーの名前
++     entry .info   メンバーが何として宣言されているか：型メンバーの場合はその `Type.Bounds`
++     entry .member   メンバーが何に細分化されているか
++   entry .Annotated   注釈を持つ型の形。注釈される型の上にある
++     entry .annotation   注釈。それを構築する項として
++     entry .annotating   これと同じ注釈を持つ別の型
++   entry .Lambda   型の関数として書かれた型コンストラクターの形。その本体の上にある
++       `Type.Lambda(t"element")(_ => …)` は `[element] =>> …` を作る。
++   entry .ByName   名前渡しパラメーターの型 `=> result` の形
++   entry .Repeated   可変長パラメーターの型 `element*` の形
+
+@ 0 1 0 148d34f1d0dde88a01b984660bc5f446
++ entry .TypeShapes   メソッド、関数、境界についての `Type` の形を保持するミックスイン
+
+% 1 1 0 03b124b1ccd014860249f115c1004907
+
+@ 0 2 0 0375e128644b17fd14f6991f71afb322
++       直接は名指されない。`object Type` がこれを継承するので、そのメンバーは `Type.Method`、`Type.Bounds`、`Type.function` などとして使われる。
+
+% 1 1 0 13e7c850a997e1cf0f01b6305b7554e7
+
+@ 0 6 0 1f70a246ad927ae91e8232cae81e42ae
++   entry #function   与えられたパラメーターから結果への関数の型
++   entry #contextual   パラメーターが given インスタンスであるコンテキスト関数の型
++   entry #Contextual   エイリアスを通して見た、コンテキスト関数の型の形
++     entry .parameters   それが受け取る given インスタンスの型
++     entry .result   その結果の型
++   entry #Method   一つのパラメーター節を持つメソッドの型の形：`Type.Method(parameters, result)`
+
+% 1 1 0 0fd6b09de1f7681e1d5a3b819b357bf0
+
+@ 0 14 0 00466a4bcc25a6a4117f38530d44bcd4
++         さらに節がある場合、結果は別の `Type.Method` である。
++         メソッドのシンボルが `info` として持ち、`memberType` がメソッドについて与えるのはこれである。
++     entry .parameters   パラメーターの型
++     entry .names   パラメーターの名前
++     entry .result   メソッドをそれらに適用した結果の型
++     entry .contextual   パラメーターが given インスタンスであるかどうか：`using` 節
++   entry #Polymorphic   型パラメーターを取るメソッドの型の形。その型の残りの部分の上にある
++     entry .result   メソッドの残りの部分の型
++     entry .names   型パラメーターの名前
++     entry .parameters   メソッドの型の残りの部分で型パラメーターを表す型
++   entry #Bounds   正確にはわかっていない型について、わかっていることの形：`Type.Bounds(lower, upper)`
++       型引数がワイルドカード `List[? <: Text]` である場所と、抽象型メンバーに現れる。
++       `Type.Bounds()` はワイルドカード `?` である。
++   entry #Flexible   Java から来た型の形。その値が `null` でありうるかどうかを何も述べていない
+
+@ 0 6 0 09fd7f9c65450229120dbdab4fbe2a88
++ entry .Lucid   マクロが型の何であるかを見られるという証拠：`[topic: Lucid]`
++     `Lucid[topic]` はコンパイラ自身の証拠 `scala.quoted.Type[topic]` であり、それが型について意味することを述べる名前を付けたものである。その型はマクロの実行時に値として存在するので、クォートがそれに言及できる。
++     マクロの型パラメーターは、`[topic: Lucid]` と宣言されていれば明晰（lucid）であり、クォートのパターンが束縛する型もそうである。
++     マクロは証拠を扱わない。型を値として求める場所では、それを `Type[topic]` から取る。
+
+@ 0 13 0 12cacedebbc3b4e508f5bf238961f338
++ entry .Macro   マクロが与えるもの：`Quotes ?=> Term of (? <: result)`
++     型が `result` またはそれより狭い項であり、コンパイラの `Quotes` が手元にある場所で作られる。
++     マクロの実装はこれを結果として宣言され、`def twice(value: Term of (? <: Int)): Macro[Int] = '{$value*2}` のようになるので、`(using Quotes)` 節を必要としない。
++     `Quotes` はその本体でスコープにあり、`def fourfold(value: Term of Int): Macro[Int] = twice(twice(value))` のように、それが呼び出す別の実装に渡され、それを呼び出すスプライス `${twice('value)}` によって供給される。
++     どのメソッドとも同じく型パラメーターを取る：`def titled[topic: Lucid]: Macro[Text]`。
++     このエイリアスは共変である。本体は、マクロが宣言するより狭い型の項を型の明示なしに与えてよく、`Macro[Int]` は `Macro[Any]` である。
++     `Macro[Int]` が与えるものは上界によって知られるので、型がちょうど `Term of Int` であるパラメーターには渡せない。別のマクロの結果を受け取るパラメーターは、`twice` のものと同じく `Term of (? <: Int)` と宣言される。
++     `(using Quotes)` 節は、ヘルパーと、結果がちょうど `Term of result` であるメソッドのために残る。
+
+@ 0 1 0 110fc5579e008df10e021f0427249e7b
++ entry .Bounded   ある型が別の型であるか、そのサブタイプであるという証拠
+
+% 1 1 0 0775b9026dbfb51906ddffaec443f1cc
+
+@ 0 4 0 0cb70aaedd9ccca71addc548bb90f5c3
++       `<:<` と同じものを、コンパイラのインタープリターがスプライスを実行するときに評価できるクラスとしたものである。
++       `Term of (? <: topic)` が `Expr[topic]` になれるのはこれによるものであり、直接使うためのものではない。
++   entry .bounded   唯一のインスタンス：すべての型は自身によって上から抑えられ、したがって変性によってそのスーパータイプによっても抑えられる
+
+@ 0 1 0 0bf429bd7cea82be1b9453ab0b48d404
++ entry .Symbol   マクロから見たプログラムの定義：クラス、オブジェクト、メソッド、フィールド
+
+% 1 1 0 1b6726036840f2e7195b86953cf2db59
+
+@ 0 8 0 02d4af640842d6841ffb532e5df6a094
++       `Symbol` は存在する定義である。
++       何も見つからないかもしれない操作は `Optional[Symbol]` を与え、検査すべき `noSymbol` はない：`tpe.symbol.or(halt(m"…"))` は `Symbol` である。
++       シンボルがどの種類の定義であるかを、標準の API はフラグで問う。
++       ここではそれぞれの種類がサブタイプであり（`Symbol.Class`、`Symbol.Module`、`Symbol.Method`、`Symbol.Field`、`Symbol.Package`、`Symbol.Alias`、`Symbol.Abstract`）、その種類にとって意味のある操作を持ち、シンボルはその種類としてマッチされる。
++       パターンは `Optional[Symbol]` に対して検査されるので、探索の結果はそのままマッチされ、存在しないシンボルはどの種類でもない。次のとおりである。
+
+% 2 1 0 076dcf236dc5a3550574d54ec43ca01f
+
+% 3 1 0 144bb0a6369605b616faca944e3318ef
+
+% 4 1 0 149d7174ab5e48ee181e0e0b96133775
+
+% 5 1 0 1adec20b6dac19840eac521b4c099311
+
+% 0 1 0 06da322b1ff99f9300a633a7805c5295
+
+% 0 1 0 15137b377ee98aed0c418ee9066934ad
+
+% 0 1 0 0337b16dc8c4c3401e3a9f7ff9d16c66
+
+% 0 1 0 01be0786309d60200517deaccc2fbf99
+
+% 0 1 0 081b682c2177d7c5054e5af89c0f1a53
+
+% 2 1 0 049a266071af0ede19b326f724d1ca27
+
+% 3 1 0 01b9a8d57e00b8d910ef2b3f25899451
+
+@ 0 2 0 13df4c405bea9ac010e091813ef5925b
++       定義が他に何として宣言されたかは、形容詞で問われる：`mutable`、`contextual`、`synthetic`、`deferred`、`restricted`。
+
+% 1 1 0 017075dc7b1a83d317fb2da724719633
+
+% 1 1 0 08df9a3a624a5fff0fa622679ff311cd
+
+@ 0 28 0 0dc6c8d714b86f1a1ac85debb8bb718f
++   entry .enclosing   マクロが展開されている場所の定義
++   entry .name   定義の名前
++   entry .fullName   所有者を含めて完全に書いた定義の名前
++   entry .owner   シンボルが宣言されている定義。ルートパッケージにはない
++   entry .info   定義が宣言されている型
++       フィールドの場合はその値の型である。
++       メソッドの場合は `Type.Method` または `Type.Polymorphic` であり、抽象型の場合はその `Type.Bounds` である。
++   entry .reference   定義がクラス、エイリアス、抽象型である場合に、その定義である型
++   entry .singleton   定義が値を定義する場合に、その定義する値だけが持つ型
++   entry .position   定義が書かれた場所。コンパイラがわかっている場合
++   entry .annotations   定義に書かれた注釈。それぞれを構築する項として
++   entry .typeMember   定義がメンバーとして持つ、与えられた名前の型。ある場合
++   entry .inline   定義が `inline` であるかどうか
++   entry .mutable   別の値を与えられうるかどうか：`var`
++   entry .contextual   given インスタンスの探索によって見つかるかどうか
++   entry .synthetic   書かれたのではなく、コンパイラが作ったものかどうか
++   entry .exported   `export` 節が作るフォワーダーであるかどうか
++   entry .parameter   メソッドまたはクラスのパラメーターであるかどうか
++   entry .defaulted   デフォルト引数を持つパラメーターであるかどうか
++   entry .deferred   定義されずに宣言されているかどうか：抽象メンバー
++   entry .restricted   `private` または `protected` であり、したがって誰もが使えるメンバーではないかどうか
++   entry .guarded   `protected` であるかどうか
++   entry .within   定義が制限されているパッケージまたはクラス。書かれている場合
++   entry .foreign   Scala ではなく Java で定義されたかどうか
++   entry .caseValue   列挙型のケース、または `case object` であるかどうか
++   entry .opaqueAlias   `opaque type` であるかどうか
++   entry .lazyValue   `lazy val` であるかどうか
++   entry .Class   クラスまたはトレイト。ただしオブジェクトを実装するクラスではない
+
+% 1 1 0 0433b34507a967e4157a8e98b6dae463
+
+@ 0 22 0 17458390728eb83c0ec8c2a450f5af4e
++         `Symbol.Class.named(t"scala.Option")` は完全な名前でクラスを見つけ、型のクラスはその `classSymbol` である。
++         クラスは型でもあり、それはその `tpe` である。
++     entry .named   与えられた完全な名前のクラス。ある場合
++     entry .tpe   型としてのクラス
++     entry .companion   クラスと同じ名前のオブジェクト。ある場合
++     entry .method   クラス自身が宣言する、与えられた名前のメソッド。宣言している場合
++     entry .member   クラス自身が宣言する、与えられた名前のメソッド、値、またはオブジェクト
++     entry .methods   クラスが持つメソッド。自身のものと継承したもの、または与えられた名前のもの
++     entry .ownMethods   クラス自身が宣言するメソッド
++     entry .value   クラスのインスタンスが持つ、与えられた名前の値。ある場合
++     entry .values   クラスのインスタンスが持つ値：その `val`、`var`、オブジェクト
++     entry .caseClass   クラスがケースクラスであるかどうか
++     entry .fields   ケースクラスを構成するフィールド。パラメーターの順に並ぶ
++     entry .children   列挙型またはシールされたクラスのケース。宣言された順に並ぶ
++     entry .constructor   クラスが宣言されているコンストラクター
++     entry .constructors   クラスが宣言するすべてのコンストラクター。Java のクラスは複数持つことがある
++     entry .typeParameters   クラスが宣言されている型パラメーター。順に並ぶ
++     entry .typeMembers   クラスのメンバーである型。型パラメーターは含まない
++     entry .sealedClass   このクラスを拡張するすべてのクラスがわかっているかどうか
++     entry .enumeration   クラスが列挙型であるかどうか
++     entry .interface   クラスがトレイトであるかどうか
++   entry .Module   オブジェクト。それが表す値として
+
+% 1 1 0 1ffab4c2d3d95dc7153aea8b01104b39
+
+@ 0 11 0 1e528ddeb07ffd310c5483eea5eeefdb
++         オブジェクトは項でもあり、それはその `ref` である。
++         Java のクラスの静的メンバーは、そのコンパニオンオブジェクトのものである。
++     entry .named   与えられた完全な名前のオブジェクト。ある場合
++     entry .ref   オブジェクトを参照する項
++     entry .companion   オブジェクトと同じ名前のクラス。ある場合
++     entry .method   オブジェクト自身が宣言する、与えられた名前のメソッド。宣言している場合
++     entry .member   オブジェクト自身が宣言する、与えられた名前のメソッド、値、またはオブジェクト
++     entry .methods   オブジェクトが持つメソッド。自身のものと継承したもの、または与えられた名前のもの
++     entry .ownMethods   オブジェクト自身が宣言するメソッド
++     entry .value   オブジェクトが持つ、与えられた名前の値。ある場合
++   entry .Method   メソッド
+
+% 1 1 0 10ee0d9fea838e6f00da18af352b564b
+
+@ 0 23 0 0d130c8de73f6bde0cc1f99c84213409
++         メソッドは、その名前だけでスコープにある場所では項でもあり、それはその `ref` である。
++         インスタンスのメソッドは、それが属する項から `select` で選択される。
++     entry .named   オブジェクトまたはクラスの、与えられた完全な名前のメソッド。ある場合
++     entry .local   マクロが展開される場所にローカルな、まだ定義されていない新しいメソッド
++         `Definition.Method(symbol)(body)` がそれを定義する。
++         複数のメソッドの本体が互いを呼び出せるように、定義とは別に宣言される。
++     entry .ref   メソッドを参照する項。その引数に適用される
++     entry .typeParameters   メソッドの型パラメーター
++     entry .parameters   メソッドのパラメーター節。それぞれが `Symbol.Field` のリスト
++     entry .result   メソッドをすべての引数節に適用した結果の型
++     entry .overridden   このメソッドがオーバーライドするメソッド。近いものから並ぶ
++     entry .body   メソッドが何として定義されているか。コンパイラがその定義を持っている場合
++   entry .Field   `val`、`var`、またはパラメーター
++     entry .ref   フィールドを参照する項。その名前だけでスコープにある場合
++     entry .body   フィールドが何として定義されているか。コンパイラがその定義を持っている場合
++   entry .Package   パッケージ
++     entry .named   与えられた完全な名前のパッケージ。ある場合
++     entry .methods   パッケージのトップレベルで定義されている、与えられた名前のメソッド
++     entry .root   パッケージがルートパッケージまたは空のパッケージであるかどうか。これらには書くべき名前がない
++   entry .Alias   別の型として定義される型：エイリアス、または不透明型
++     entry .tpe   型としてのエイリアス
++   entry .Abstract   宣言された場所で定義されていない型：抽象型メンバー、または型パラメーター
++     entry .tpe   型としての抽象型
+
+@ 0 1 0 0e1b160e4756b85e1fae276a17628e48
++ entry .Tree   プログラムのうち書かれる任意の部分：文、パターン、または `match` のケース
+
+% 1 1 0 15db47b57e8ba5a61c51530886e6edca
+
+@ 0 4 0 09e63699136c9cca1c1aaab0d31150ac
++       木が枝からできているように、項は木からできているので、項の探索が見つけるのは木である。
++       それぞれはその持つ形としてマッチされる。
++       ここにある操作は `Term`、`Pattern`、`Definition`、`Term.Case` に対して見つかり、拡張されるべきクラスである標準の `TreeAccumulator`、`TreeTraverser`、`TreeMap` の代わりとなる。
+
+% 2 1 0 0b12f548c9bbbff11387319f27203bde
+
+% 3 1 0 1299fc6017e365040e904f5244837bfa
+
+% 4 1 0 08e8e4ccf6de532d1e5bf628d5fdb630
+
+% 5 1 0 112af9dfc0dc3b6505c007eee289b41a
+
+% 0 1 0 0e7b9dbdb39500d81e3558b5fac2e815
+
+% 0 1 0 022458ed506cb2e11a0c569de16b9c2c
+
+% 0 1 0 04ff4d4489f40f8001e0f459ff185494
+
+% 0 1 0 0da461486b0d0c2f1554b2e7b30cdaef
+
+% 0 1 0 1be11f54a5bcdaba125f33982bd94e81
+
+% 1 1 0 0925fe8fdf6a6f5f1fe3a937e6d647d3
+
+% 1 1 0 1c0a391ea91e9ad10a06958d8e1de92f
+
+% 1 1 0 08aa5b8f4e71280e162247ab855b5941
+
+% 0 1 0 005312d5c2210daa099f6c03591ea7cc
+
+@ 0 7 0 060fee230113e0a41fb3332fb5f7921d
++   entry .children   これが直接構成されている部分。書かれた順に並ぶ
++   entry .fold   これと、その中の任意の深さにあるすべての部分から計算される結果
++       `tree.fold(initial)((state, part) => …)` は、各部分をそれを構成する部分より先に、書かれた順に訪れる。
++   entry .sweep   これとその中のすべての部分のうち、部分関数が定義されている各部分について、部分関数がそれから作るもの
++   entry .rewrite   部分関数が定義されている各項を、部分関数がそれから作るもので置き換えた同じ木
++       置き換えられた項の中は調べられず、その置き換え後の項も調べられない。
+
+@ 0 3 0 04f6d378088152fa0ba8eccaed0eae59
++ entry .Statement   ブロックを構成するもの：その効果のために評価される項、または定義
++     `Term` と `Definition` がその二つのサブタイプであり、文はそのどちらかとしてマッチされる。
+
+@ 0 1 0 1ca74d65a9010773193a2a94e87a628d
++ entry .Definition   名前を導入する文：`val`、`def`、またはクラス
+
+% 1 1 0 13c7b88152a26b811f93b49907337db5
+
+@ 0 3 0 01bd7cfdd79ac0b81e4a6a1ecff0704b
++       マクロが作る定義は新しい名前の定義であり、マクロが展開される場所にローカルである。
++       標準の API では、マクロは自分が作る各定義をどの定義が所有するかを述べ、本体が定義するものを新しい所有者に移さなければならない。
++       ここではマクロにそのどちらも求められない。
+
+% 2 1 0 05149eb6b516c278009d17a504472f22
+
+% 3 1 0 17f9c9b9d4f88c49140eb91facd1916c
+
+% 4 1 0 1a9393897271f8d31794bb878685cf6e
+
+% 5 1 0 110f29c92634e27c16daa18024b88027
+
+% 0 1 0 1c0afc14ce0f9c171d98d8f851ea7187
+
+% 0 1 0 025a07a94b9f6b890b4a849b2da9b551
+
+% 0 1 0 15e3c6466a2e372d159d59fca851d83d
+
+% 0 1 0 0affef740dff5e981b3942b83001da65
+
+% 0 1 0 14b6fba4d7b49dd210abb3a6b1cc5003
+
+% 1 1 0 0469e4b8813a5b561171a0c7a5bffcad
+
+% 1 1 0 0bda13fb0b18dc630e754f5cb22b1719
+
+% 1 1 0 0a4f4aafcc4c6cd60a1fbf7169d5de12
+
+@ 0 2 0 197ebcb4e8ea2720008cf06d52eb1263
++   entry .name   定義される名前
++   entry .Val   `val`、`var`、またはパラメーターの定義
+
+% 1 1 0 1c1204abc0c5195b0cca43c1ef5f3839
+
+@ 0 12 0 05867204bf460d430926e385ee944f9c
++         `Definition.Val(name, tpe, body)` は新しいローカルな `val` を作る。
++         パターンとしては、`Definition.Val(symbol, body)` がその `Symbol.Field` と、それが何として定義されているかを与える。
++     entry .symbol   定義される `Symbol.Field`
++     entry .ref   定義されるものを参照する項。スコープにある場所で
++     entry .body   名前が何として定義されているか。パラメーターや抽象メンバーにはない
++   entry .Var   新しいローカルな `var` の定義を作る
++       名前に別の値を `Term.Assign(definition.ref, value)` で与えられる `Definition.Val` である。
++   entry .Given   新しいローカルな `given` の定義を作る
++       後に続く項において、given インスタンスの探索が見つける `Definition.Val` である。
++       その値は、最初に求められるまで作られない。
++   entry .Method   メソッドの定義
+
+% 1 1 0 1ecccc435c0d7b5e1575221e61a04d45
+
+@ 0 7 0 1b3a94c29f22bbc10b695a9c4254636a
++         `Definition.Method(name, parameters, result)(body)` は、それぞれが名前と型である一つのパラメーター節を持つ新しいローカルなメソッドを作り、その本体はそれらを参照する項から作られる。
++         後に続く項は、それを `Term.Apply(definition.ref, arguments*)` として呼び出す。
++     entry .symbol   定義される `Symbol.Method`
++     entry .ref   メソッドを参照する項。その引数に適用される
++     entry .body   メソッドが何として定義されているか。抽象メソッドにはない
+
+@ 0 1 0 0de87dd697d9f72c1113d924350a4c0a
++ entry .Pattern   マクロから見た `case` のパターン：値がそれに対してマッチされるもの
+
+% 1 1 0 1c4efe3482282aca1ccbbba2897e53ff
+
+@ 0 4 0 063166aba7b70d6c03e029937ffa5c27
++       パターンは値を持たないので項ではないが、項と同じ語のいくつかで書かれる。
++       その形はパターン独自のものである：`Term.Typed` が `value: Text` であるのに対し、`Pattern.Typed` は `_: Text` である。
++       木だけでパターンと項を見分ける検査はないので、パターンは見つかった場所によってパターンであるとわかる：`Term.Case` の中、または別のパターンの中である。
+
+% 1 1 0 14145e48bd1def5e1ea88dcf1b9388a8
+
+@ 0 3 0 129af46dbc17f2a6008e4b349a95aa38
++   entry .Wildcard   何にでもマッチするパターン `_`
++   entry .Sequence   シーケンスの残りのすべての要素にマッチするパターン：`rest*` の `_*`
++   entry .Bind   別のパターンがマッチするものに名前を与えるパターン：`Pattern.Bind(name, tpe, pattern)`
+
+% 1 1 0 06c5d1629bbe9b000cf30e541a9a70ea
+
+@ 0 10 0 1ce2fa15d002b8ec00b40e0568a22783
++         単独の名前 `case name` は、ワイルドカードの上のこのパターンである。
++         ケースの本体はその名前を `bind.symbol.ref` として参照する。
++     entry .symbol   束縛される `Symbol.Field`
++     entry .pattern   マッチに名前が付けられるパターン
++   entry .Typed   別のパターンがマッチするもののうち、ある型の値でもあるものにマッチするパターン：`_: Text`
++     entry .pattern   型が明示されるパターン
++     entry .ascription   値が検査される型
++   entry .Alternatives   いくつかのパターンのいずれかがマッチするものにマッチするパターン `first | second`
++     entry .patterns   選択肢。`List` として
++   entry .Extractor   `unapply` メソッドで値を分解するパターン `Some(value)`
+
+% 1 1 0 1d0ce49565b4c7c402cfa2ad6a411ab0
+
+@ 0 6 0 107d90ad01bf941c0b819f55b909bcb1
++         `Pattern.Extractor(function, patterns*)` としてマッチされる。
++         コンストラクターはない。それを必要とするマクロは、クォートの中に `match` を書く。
++     entry .function   `unapply` メソッドの項
++     entry .patterns   メソッドが生じる各部分についてのパターン
++     entry .implicits   `unapply` メソッドに渡された given インスタンス
++   entry .Value   項の値と等しい値にマッチするパターン：リテラル、または安定した名前
+
+% 1 1 0 1d869ce9b7ae3da603f81248edc62ed8
+
+@ 0 2 0 1931a7cc075ce69b07682440d616c68b
++         `Pattern.Value(Term(1))` は `case 1` である。
++     entry .term   値がマッチされる項
+
+@ 0 1 0 16b7b365e0c7c11f105fb43d062f56f8
++ entry .Position   ソースファイル内の場所：項が書かれた場所であり、したがってそれについてのエラーが属する場所
+
+% 1 1 0 1f00bb509eb3f71f00712b213e37cb86
+
+@ 0 3 0 130360a653cdae6309bccd4dd1bdecea
++       これはコンパイラ自身の位置であり、`Quotes` にパス依存しない。
++       マクロはそれを `Position.expansion`、項の `position`、またはシンボルのそれから得て、`halt` や `warn` に二つ目の引数として渡す。
+
+% 1 1 0 1a53e2ce37e9bd840168550f5bb2e617
+
+@ 0 10 0 091c275937f024d2181ee4eef9c67ef6
++   entry .expansion   展開中のマクロが呼び出された場所
++   entry .path   コンパイラに与えられたとおりの、ソースファイルのパス
++   entry .file   ディレクトリを除いた、ソースファイルの名前
++   entry .start   最初の文字の、ソースファイル内でのオフセット
++   entry .end   最後の文字の次の文字の、ソースファイル内でのオフセット
++   entry .line   最初の文字の行。ゼロから数える
++   entry .column   最初の文字の列。ゼロから数える
++   entry .content   ソースファイルのテキスト全体。コンパイラが持っている場合
++   entry .source   位置が覆うテキスト。コンパイラが持っている場合
++   entry .span   同じソースファイルの別の範囲。オフセットで指定する
+
+@ 0 11 0 151634acb01eb0b01ab94d74384be814
++   entry .default   スコープ内のすべての `T` インスタンスの `Every[T]` を、コンテキストパラメーターとして召喚する
++       transparent inline の given である。使用箇所ごとに展開されるので、そこでスコープにあるインスタンスを見る。
++   entry .summonAll   展開箇所でスコープにある、ある型のすべてのインスタンスを集めるマクロ
++       `every` と `.default` の背後にある実装である。`Every.summonAll[value]` は `Lucid[value]` と `Quotes` を受け取り、`Term of Every[value]` である。
++       インスタンスは `Term.summonAll` が見つけるものであり、可変長引数として `Every` に渡される。
++   entry #values   見つかったインスタンスを、標準ライブラリの `List` として
++       このリストは Soundness のものではなく Scala の標準ライブラリのものである。集められたインスタンスはケイパビリティを持つことがあり、Soundness の `List` はそれを保持しないからである。
++       `List.from(every[T].values)` で変換する。

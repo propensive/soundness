@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 11 0 1e08e156e8f483ee0fa04f297f9baf6e
++     - `META-INF/givens/<typeclass>` — `Findable` türündeki her adlandırılmış given, bir programcının
++       onu içe aktaracağı tam nitelikli adla. `frontier` kütüphanesinin eksik bir bağlamsal değere
++       ilişkin açıklaması, onu sağlayacak given'ları önermek için bu dizini okur; örneğin eksik bir
++       `System` için `systems.javaBaseSystem`.
++     - `META-INF/services/probably.Suite` — standart `ServiceLoader` düzeninde her
++       `probably.Suite` nesnesi. Bir test takımının main sınıfı yoktur: fume test çalıştırıcısı
++       takımları yalnızca bu dizinden keşfeder; dolayısıyla eklenti olmadan derlenen bir test modülünün
++       çalıştırılabilir testi olmaz.
++     - `META-INF/probably/tests/<source>-<hash>` — kaynak başına bir dosya; her testi, grubu
++       ve takımı, hiyerarşideki yerini, türünü, takma adını, etiketlerini ve satırını listeler; böylece bir çalıştırıcı
++       bir takımı çalıştırmadan testleri listeleyip seçebilir.
+
+@ 0 5 0 0764a3a78ccc696306800a097fc58294
++     - `beneficence.core` — `Findable`; hemen her Soundness kütüphanesinin bir bağımlılığı.
++       `soundness` şemsiye modülüne dışa aktarılır.
++     - `beneficence.plugin` — `BeneficencePlugin` ve fazı; derleyiciye karşı derlenir
++       ve bağımsız bir yapıt olarak yayımlanır, çünkü bir `-Xplugin:` jar'ı tam olarak bir
++       eklenti bildirir.

@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 11 0 1e08e156e8f483ee0fa04f297f9baf6e
++     - `META-INF/givens/<typeclass>`: `Findable` 타입의 모든 이름 있는 given을, 프로그래머가
++       임포트할 때 쓰는 완전한 이름으로 기록합니다. `frontier` 라이브러리는 누락된 컨텍스트
++       값을 설명할 때 이 색인을 읽어, 그 값을 제공할 given을 제안합니다. 예를 들어 누락된
++       `System`에 대해 `systems.javaBaseSystem`을 제안합니다.
++     - `META-INF/services/probably.Suite`: 모든 `probably.Suite` 객체를 표준 `ServiceLoader`
++       배치로 기록합니다. 스위트에는 메인 클래스가 없습니다. fume 테스트 러너는 오직 이
++       색인으로 스위트를 찾으므로, 플러그인 없이 컴파일된 테스트 모듈에는 실행할 수 있는
++       테스트가 없습니다.
++     - `META-INF/probably/tests/<source>-<hash>`: 소스마다 파일 하나이며, 각 테스트, 그룹,
++       스위트를 계층 안의 위치, 종류, 모니커, 태그, 줄과 함께 나열하므로, 러너는 스위트를
++       실행하지 않고도 테스트를 나열하고 선택할 수 있습니다.
+
+@ 0 5 0 0764a3a78ccc696306800a097fc58294
++     - `beneficence.core`: `Findable`로, 거의 모든 Soundness 라이브러리의 의존성입니다.
++       `soundness` 우산 패키지로 내보내집니다.
++     - `beneficence.plugin`: `BeneficencePlugin`과 그 단계로, 컴파일러를 대상으로 빌드되어
++       독립 아티팩트로 배포됩니다. `-Xplugin:` jar는 정확히 하나의 플러그인을 선언하기
++       때문입니다.

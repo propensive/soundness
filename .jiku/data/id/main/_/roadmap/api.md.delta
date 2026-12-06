@@ -1,195 +1,50 @@
 jiku 2 language
 
-! Predictability is a safety property. A developer — or an agent — who has learned one corner of
-! Soundness should be able to guess the next corner correctly: similar operations share one API,
-! variation is expressed in parameters rather than in names, and names are honest. If two
-! declarations share a name, they are the same thing; if they differ in name, they differ in
-! meaning. An exported surface that violates these rules taxes every user on every lookup, and it
-! taxes agents hardest, because agents generalize aggressively from patterns.
 @ 0 6 0 064577f1e89922511897800573c135ad
-+ Keterdugaan adalah sebuah sifat keamanan. Pengembang — atau agen — yang telah mempelajari satu sudut
-+ Soundness semestinya dapat menebak sudut berikutnya dengan benar: operasi yang serupa berbagi satu
-+ API, variasi dinyatakan dalam parameter, bukan dalam nama, dan nama-nama bersifat jujur. Jika dua
-+ deklarasi berbagi nama, keduanya adalah hal yang sama; jika namanya berbeda, maknanya pun berbeda.
-+ Permukaan ekspor yang melanggar aturan-aturan ini membebani setiap pengguna pada setiap pencarian,
-+ dan paling berat membebani agen, karena agen menggeneralisasi pola secara agresif.
++ Keterdugaan adalah sebuah sifat keamanan. Seseorang yang telah mempelajari satu sudut Soundness
++ semestinya dapat menebak sudut berikutnya dengan benar. Operasi yang serupa berbagi satu API.
++ Variasi dinyatakan dalam parameter, bukan dalam nama. Nama-nama bersifat jujur: dua deklarasi
++ dengan nama yang sama adalah hal yang sama, dan dua deklarasi dengan nama berbeda memiliki makna
++ yang berbeda. Permukaan yang melanggar aturan-aturan ini membebani setiap pengguna pada setiap
++ pencarian. Beban terberatnya jatuh pada agen AI, karena agen menggeneralisasi pola lebih cepat dan
++ lebih jauh daripada manusia.
 
-! The C1 candidates — multi-word names whose prefix already names a same-module type — move
-! inside that type: `Play.Scene`, not `PlayScene`. Each move ships with migration instructions once
-! `dist-2` establishes the convention.
-!
-! Done when: the rename table in `etc/api-nesting-proposal.md` (which superseded the C1
-! section) is fully applied, and the inventory's "Remaining names by prefix family" section
-! lists no name outside "Reviewed items which should not be moved".
-!
-! ## api-2: homonyms and synonyms resolve
-!
-! Horizon: near
-! Baseline: 12 homonym pairs and 1 synonym family (`*Parser`) listed; `etc/check-given-uniqueness.py` checks given names only, not same-name-same-thing (measured 2026-09-25)
-!
-! Every C4-homonym pair either unifies into one declaration or one side renames; every C4-synonym
-! family collapses onto a single term for the role. Same name, same thing; different name,
-! different thing.
-!
-! Done when: the C4-homonym and C4-synonym sections of the inventory are empty, and a
-! same-name-same-thing check runs in the ordinary build (extending `make check-givens`).
-!
-! ## api-3: the backing entities demote
-!
-! Horizon: mid
-! Baseline: 3 C2 abbreviations listed (`AddOp`, `CellRef`, `Err`) (measured 2026-09-25)
-!
-! The C3 candidates — typeclass-backing entities and nested derivation objects that exist to be
-! summoned, not named — are demoted, inlined or de-exported, and the C2 abbreviations are spelled
-! out or established.
-!
-! Done when: the C2 section of the inventory is empty. (C3 and C3b were superseded by
-! `etc/api-nesting-proposal.md` and closed with it.)
-!
-! ## api-4: naming conformance is checked
-!
-! Horizon: mid
-!
-! The naming standards in `doc/standards/naming.md` and `doc/standards/given-naming.md` gain a
-! conformance sweep, so that drift back into incoherence is caught mechanically rather than in
-! review. `etc/check-given-uniqueness.py`, run by `make build`, covers the given-naming half;
-! nothing checks `naming.md`, though flare's `S1.1` rule enforces its one `unsafe…` clause.
-!
-! Done when: a checked-in sweep script reports zero deviations from the naming standards, and
-! runs in the ordinary build.
-!
-! ## api-5: the inventory is deleted
-!
-! Horizon: long
-! Needs: api-1, api-2, api-3, api-7
-!
-! When every category is drained, the scaffolding comes down.
-!
-! Done when:
-!
-!     test -f etc/api-reduction-candidates.md || echo absent    # absent
-!
-! ## api-6: surface changes flow through the migration convention
-!
-! Horizon: long
-! Needs: dist-2
-!
-! From here on, coherence is maintained rather than restored: any change to the exported surface
-! ships with agent-executable migration instructions, per the convention `dist-2` defines. There
-! is no fear of improving an API, because migration is cheap.
-!
-! Done when: the `dist-2` CI check has been enforced on every surface-changing pull request for
-! ten consecutive releases.
-!
-! ## api-7: over-generic top-level names nest
-!
-! Horizon: mid
-! Baseline: 6 names exported into the umbrella by two libraries each (`Namespace`, `Commandline`, `Pane`, `Arithmetic`, `Native`, `Bytes`); 2 homonyms hidden by `@unexported` (`Tag`, `Renderable`); about 110 single-word candidates in rule R8's tables (measured 2026-11-12)
-!
-! api-1 nests a name whose prefix repeats its context. This item covers the case with no prefix
-! to strip: a single word whose bare spelling claims a general concept when it names one
-! library's notion. ultimatum's layout tree is not *the* `Frame`. Each candidate is judged
-! case by case against rule R8 in `etc/api-nesting-proposal.md`. Convenience keeps a name
-! top-level only when it is the library's principal type, or a concept that really is general.
-!
-! Progress (2026-11-12): no name is exported by more than one library; of the R8 high-confidence
-! table, nineteen rows are done, three deferred for a ruling (ultimatum's gauges, honeycomb's
-! attribute-value enums, savagery's `Figure` taxonomy), and xylophone's `Tag`/`Renderable` are
-! blocked by `object Xml extends Tag.Container`.
-!
-! Done when: no name is exported into `package soundness` by more than one library, no
-! `@unexported` exists only to dodge a clash, and every row of the R8 tables in
-! `etc/api-nesting-proposal.md` has been either applied or moved to its "Reviewed and kept
-! top-level" list.
-!
+@ 0 3 0 01c8240625e3b2330bdfc33e21a5a7ef
++ Soundness mengekspor pustaka-pustakanya melalui satu paket, sehingga satu impor saja membawa
++ seluruh platform ke dalam cakupan. Akibatnya, nama-nama yang diekspor menjadi satu ruang bersama,
++ dan koherensi menjadi sifat keseluruhannya, bukan sifat masing-masing pustaka.
+
+@ 0 1 0 14fe6ad8dfdc83851545dbe9458a5b7e
++ ## Posisi saat ini
+
+@ 0 5 0 01f0b2a631539734116011a66042bf24
++ Setiap nama yang diekspor telah diinventarisasi dan diklasifikasikan. Tidak ada nama yang diekspor
++ oleh dua pustaka. Sebagian besar nama multikata telah dipindahkan ke dalam tipe yang menjadi
++ prefiksnya, sehingga adegan sebuah lakon adalah `Play.Scene`, bukan `PlayScene`. Keunikan nama
++ instans kontekstual diperiksa oleh build. Setiap rilis membawa instruksi, yang ditulis untuk agen,
++ bagi setiap penggantian nama yang dilakukannya.
+
+@ 0 1 0 0a5da0a7416139a91793700a8d8124cf
++ ## Langkah berikutnya
+
+@ 0 3 0 0261dc510c5650fe1de218ba30f7c551
++ Nama multikata yang tersisa disarangkan (`api-1`). Nama yang memiliki dua makna disatukan atau
++ diganti namanya, dan keluarga sinonim ditetapkan pada satu kata (`api-2`), dengan pemeriksaan di
++ dalam build yang menjaganya tetap demikian. Singkatan terakhir ditulis lengkap (`api-3`).
+
+@ 0 4 0 0c88409d6c908bd41f0a37d9c63a5c47
++ Kasus yang lebih sulit tidak memiliki prefiks untuk dibuang (`api-7`). Sebuah kata umum tunggal yang
++ diekspor di tingkat atas mengklaim seluruh sebuah konsep, padahal kata itu hanya menamai pengertian
++ satu pustaka tentang konsep tersebut. Masing-masing dinilai satu per satu. Sebuah nama tetap di
++ tingkat atas bila nama itu adalah tipe utama pustakanya, atau bila konsepnya memang benar-benar
++ umum.
+
+@ 0 3 0 0e4121012545dcd51cb917fd7faa11ce
++ Standar penamaan kemudian diperiksa oleh build, tidak hanya dalam peninjauan (`api-4`). Ketika
++ setiap kategori telah selesai, inventarisnya dihapus (`api-5`). Ketiadaannya menandai titik ketika
++ koherensi menjadi sesuatu yang dipelihara dan tidak lagi sesuatu yang dipulihkan.
+
 @ 0 3 0 01bca6674149c0d11fd65d079d978e12
-+ Kandidat C1 — nama multikata yang prefiksnya sudah menamai sebuah tipe dalam modul yang sama —
-+ pindah ke dalam tipe itu: `Play.Scene`, bukan `PlayScene`. Setiap pemindahan dirilis bersama
-+ instruksi migrasi setelah `dist-2` menetapkan konvensinya.
-+
-+ Selesai bila: tabel penggantian nama dalam `etc/api-nesting-proposal.md` (yang menggantikan bagian
-+ C1) telah diterapkan sepenuhnya, dan bagian "Remaining names by prefix family" dalam inventaris
-+ tidak mencantumkan nama apa pun di luar "Reviewed items which should not be moved".
-+
-+ ## api-2: homonim dan sinonim diselesaikan
-+
-+ Horizon: dekat
-+ Garis dasar: 12 pasangan homonim dan 1 keluarga sinonim (`*Parser`) tercantum; `etc/check-given-uniqueness.py` hanya memeriksa nama given, bukan prinsip nama-sama-hal-sama (diukur 2026-09-25)
-+
-+ Setiap pasangan homonim C4 disatukan menjadi satu deklarasi atau salah satu sisinya diganti namanya;
-+ setiap keluarga sinonim C4 diciutkan menjadi satu istilah untuk perannya. Nama sama, hal sama; nama
-+ berbeda, hal berbeda.
-+
-+ Selesai bila: bagian homonim C4 dan sinonim C4 dalam inventaris kosong, dan pemeriksaan
-+ nama-sama-hal-sama berjalan dalam build biasa (dengan memperluas `make check-givens`).
-+
-+ ## api-3: entitas pendukung diturunkan
-+
-+ Horizon: menengah
-+ Garis dasar: 3 singkatan C2 tercantum (`AddOp`, `CellRef`, `Err`) (diukur 2026-09-25)
-+
-+ Kandidat C3 — entitas pendukung typeclass dan objek derivasi bersarang yang ada untuk di-summon,
-+ bukan untuk dinamai — diturunkan, di-inline, atau tidak lagi diekspor, dan singkatan C2 ditulis
-+ lengkap atau dibakukan.
-+
-+ Selesai bila: bagian C2 dalam inventaris kosong. (C3 dan C3b digantikan oleh
-+ `etc/api-nesting-proposal.md` dan ditutup bersamanya.)
-+
-+ ## api-4: kepatuhan penamaan diperiksa
-+
-+ Horizon: menengah
-+
-+ Standar penamaan dalam `doc/standards/naming.md` dan `doc/standards/given-naming.md` memperoleh
-+ penyisiran kepatuhan, sehingga penyimpangan kembali ke ketidakkoherenan ditangkap secara mekanis,
-+ bukan dalam peninjauan. `etc/check-given-uniqueness.py`, yang dijalankan oleh `make build`, mencakup
-+ separuh bagian penamaan given; tidak ada yang memeriksa `naming.md`, meskipun aturan `S1.1` milik
-+ flare menegakkan satu-satunya klausa `unsafe…` di dalamnya.
-+
-+ Selesai bila: skrip penyisiran yang disimpan di repositori melaporkan nol penyimpangan dari standar
-+ penamaan, dan berjalan dalam build biasa.
-+
-+ ## api-5: inventaris dihapus
-+
-+ Horizon: jauh
-+ Membutuhkan: api-1, api-2, api-3, api-7
-+
-+ Ketika setiap kategori telah dikuras, perancahnya dibongkar.
-+
-+ Selesai bila:
-+
-+     test -f etc/api-reduction-candidates.md || echo absent    # absent
-+
-+ ## api-6: perubahan permukaan mengalir melalui konvensi migrasi
-+
-+ Horizon: jauh
-+ Membutuhkan: dist-2
-+
-+ Mulai saat itu, koherensi dipelihara, bukan dipulihkan: setiap perubahan pada permukaan ekspor
-+ dirilis bersama instruksi migrasi yang dapat dieksekusi agen, sesuai konvensi yang didefinisikan
-+ `dist-2`. Tidak ada rasa takut untuk memperbaiki API, karena migrasi itu murah.
-+
-+ Selesai bila: pemeriksaan CI `dist-2` telah ditegakkan pada setiap pull request yang mengubah
-+ permukaan selama sepuluh rilis berturut-turut.
-+
-+ ## api-7: nama tingkat atas yang terlalu umum disarangkan
-+
-+ Horizon: menengah
-+ Garis dasar: 6 nama yang diekspor ke dalam payung oleh masing-masing dua pustaka (`Namespace`, `Commandline`, `Pane`, `Arithmetic`, `Native`, `Bytes`); 2 homonim yang disembunyikan oleh `@unexported` (`Tag`, `Renderable`); sekitar 110 kandidat kata tunggal dalam tabel aturan R8 (diukur 2026-11-12)
-+
-+ api-1 menyarangkan nama yang prefiksnya mengulang konteksnya. Butir ini mencakup kasus tanpa prefiks
-+ untuk dibuang: sebuah kata tunggal yang ejaan polosnya mengklaim sebuah konsep umum, padahal ia
-+ menamai pengertian milik satu pustaka. Pohon tata letak milik ultimatum bukanlah *satu-satunya*
-+ `Frame`. Setiap kandidat dinilai kasus demi kasus terhadap aturan R8 dalam
-+ `etc/api-nesting-proposal.md`. Kepraktisan mempertahankan sebuah nama di tingkat atas hanya bila
-+ nama itu adalah tipe utama pustakanya, atau konsep yang memang benar-benar umum.
-+
-+ Kemajuan (2026-11-12): tidak ada nama yang diekspor oleh lebih dari satu pustaka; dari tabel R8
-+ dengan tingkat keyakinan tinggi, sembilan belas baris telah selesai, tiga ditunda menunggu keputusan
-+ (indikator milik ultimatum, enum nilai atribut milik honeycomb, taksonomi `Figure` milik savagery), dan
-+ `Tag`/`Renderable` milik xylophone terhalang oleh `object Xml extends Tag.Container`.
-+
-+ Selesai bila: tidak ada nama yang diekspor ke dalam `package soundness` oleh lebih dari satu pustaka,
-+ tidak ada `@unexported` yang ada semata-mata untuk menghindari tabrakan, dan setiap baris tabel R8
-+ dalam `etc/api-nesting-proposal.md` telah diterapkan atau dipindahkan ke daftar "Reviewed and kept
-+ top-level"-nya.
-+
++ Sejak saat itu, ukurannya adalah disiplin (`api-6`): sepuluh rilis berturut-turut, dengan setiap
++ perubahan pada permukaan yang diekspor datang bersama instruksi migrasi. Sebuah API dapat
++ diperbaiki tanpa rasa takut ketika berpindah ke API yang baru itu murah.

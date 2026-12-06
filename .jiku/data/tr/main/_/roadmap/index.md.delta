@@ -1,71 +1,310 @@
 jiku 2 language
 
-! - **Safety.** It is difficult or impossible to write Soundness code that fails surprisingly at
-!   runtime. Every API is total, or [declares the errors it raises](../philosophy/error-handling.md).
-!   Mutability is permitted only where separation checking proves it safe; capture checking
-!   enforces what signatures promise. Partiality anywhere — including in the Java and Scala
-!   standard libraries beneath us — undermines everything, so partial APIs are replaced, not
-!   tolerated.
-! - **Coherence.** APIs are predictable, clear and generalized. Similar things share one API;
-!   variation is a parameter, not a name. If two things share a name, they are the same thing; if
-!   they have different names, they are not.
-! - **Batteries included.** One platform for CLI applications, web applications (server and
-!   front-end), testing, scientific work and development tooling — built on
-!   open standards, not proprietary inventions, and modular enough that unused
-!   batteries cost nothing.
-! - **Parity of targets.** JVM, Android, JavaScript and WASM/WASI are all viable targets, no
-!   harder to build for than the JVM.
-! - **A native-feeling world.** Developing, debugging and running Soundness code never feels like
-!   operating an advanced system inside an environment that wasn't designed for it. Java encodings
-!   of values are never visible.
-! - **Learnable, documented, specified.** Every API is documented; every error message is
-!   informative and has a documented page; every novel idea has a specification. Documentation is
-!   written so that both people and AI agents can act on it reliably.
-! - **Migration-first stability.** APIs change whenever a better or safer design exists. Stability
-!   comes not from freezing APIs but from making migration cheap: every breaking change ships with
-!   instructions precise enough for an agent to execute.
-! - **A trusted toolchain.** Building, testing, debugging, exploring and distributing Soundness
-!   code happens through its own tools — `fury`, `fume`, `flame`, `fluence`, the `exegesis` LSP
-!   server, the `vivisection` debugger and the `synesthesia` MCP server — with releases that are
-!   attested, predictable and verifiable, and libraries distributed as LIRA files that are
-!   guaranteed to compose safely. TEL is the configuration language wherever configuration is
-!   needed. The tools that are not modules of this repository — fury, fume, flame, fluence — are
-!   developed in their own repositories; this roadmap tracks only what Soundness must provide for
-!   them. Soundness is built with the Proscala compiler, which is modifiable whenever safety
-!   demands it, under one constraint: published artifacts stay readable from the mainline Scala
-!   compiler.
+@ 0 5 0 044de29ea1b62dbd1f2abe89dc63cfe9
++ Soundness, doğru yazılım kurmak için bir platform ve bir ekosistemdir. Kütüphaneleri, derleyicisi ve
++ araçları birlikte tasarlanır; böylece bütün hata türleri yazılamaz hâle gelir: hiçbir imzanın kabul
++ etmediği bir başarısızlık, null olan bir değer, aralık dışındaki bir indeks, kapatıldıktan sonra
++ kullanılan bir kaynak, aynı anda iki yerden değiştirilen bir durum, bir derlemenin altında değişen bir
++ bağımlılık.
+
+@ 0 4 0 0cd2f7fc5526621a01c13fafece9c153
++ Varış noktası, ciddi bir ekibin platformu gerçek uygulamalar için benimseyebileceği noktadır. Bu
++ nokta bir sürüm numarası değildir. Her biri denetlenebilen bir koşullar kümesidir ve aşağıda
++ [kapı](#the-gate) olarak listelenir. Bu yol haritası oraya giden güzergâhı anlatır: her birinin kendi
++ son durumu olan dokuz izlek ve her birinde kalan iş.
+
+@ 0 2 0 10ad7b4075559e8902ca3bf9b91b07ac
++ Her izlek, [felsefe](../philosophy/composability.md) sayfalarında ortaya konan tek bir felsefeye
++ hizmet eder:
+
 @ 0 23 0 0722b9b10867b13e004e88e981097366
-+ - **Güvenlik.** Çalışma zamanında şaşırtıcı biçimde başarısız olan Soundness kodu yazmak zor ya da
-+   imkânsızdır. Her API totaldir ya da [bildirdiği hataları beyan eder](../philosophy/error-handling.md).
-+   Değişebilirliğe yalnızca ayrılık denetiminin güvenli olduğunu kanıtladığı yerde izin verilir; yakalama denetimi
-+   imzaların vaat ettiğini zorunlu kılar. Herhangi bir yerdeki kısmilik — altımızdaki Java ve Scala
-+   standart kütüphaneleri dahil — her şeyi baltalar; bu yüzden kısmi API'ler hoş görülmez,
-+   değiştirilir.
-+ - **Tutarlılık.** API'ler öngörülebilir, açık ve genelleştirilmiştir. Benzer şeyler tek bir API'yi paylaşır;
-+   çeşitlilik bir ad değil, bir parametredir. İki şey aynı adı taşıyorsa aynı şeydir;
-+   farklı adları varsa değildir.
-+ - **Her şey dahil.** CLI uygulamaları, web uygulamaları (sunucu ve
-+   ön yüz), test, bilimsel çalışma ve geliştirme araçları için tek platform — özel icatlar yerine
-+   açık standartlar üzerine kurulu ve kullanılmayan
-+   pillerin hiçbir maliyeti olmayacak kadar modüler.
-+ - **Hedeflerin eşitliği.** JVM, Android, JavaScript ve WASM/WASI'nin hepsi uygulanabilir hedeflerdir ve bunlar için derlemek
-+   JVM için derlemekten daha zor değildir.
-+ - **Yerel hissettiren bir dünya.** Soundness kodunu geliştirmek, hata ayıklamak ve çalıştırmak hiçbir zaman, gelişmiş bir sistemi
-+   onun için tasarlanmamış bir ortamda işletmek gibi hissettirmez. Değerlerin Java
-+   kodlamaları hiçbir zaman görünmez.
-+ - **Öğrenilebilir, belgelenmiş, belirtilmiş.** Her API belgelenmiştir; her hata iletisi
-+   bilgilendiricidir ve belgelenmiş bir sayfası vardır; her özgün fikrin bir belirtimi vardır. Belgeler,
-+   hem insanların hem de yapay zekâ ajanlarının onlara güvenilir biçimde dayanarak davranabileceği şekilde yazılır.
-+ - **Geçiş öncelikli kararlılık.** API'ler daha iyi ya da daha güvenli bir tasarım bulunduğunda değişir. Kararlılık
-+   API'leri dondurmaktan değil, geçişi ucuzlatmaktan gelir: her geriye uyumsuz değişiklik, bir
-+   ajanın yürütebileceği kadar kesin talimatlarla birlikte gelir.
-+ - **Güvenilir bir araç zinciri.** Soundness kodunu derlemek, test etmek, hata ayıklamak, keşfetmek ve dağıtmak
-+   kendi araçlarıyla yapılır — `fury`, `fume`, `flame`, `fluence`, `exegesis` LSP
-+   sunucusu, `vivisection` hata ayıklayıcısı ve `synesthesia` MCP sunucusu — ve sürümler
-+   onaylı, öngörülebilir ve doğrulanabilirdir; kütüphaneler, güvenle birleşeceği
-+   garanti edilen LIRA dosyaları olarak dağıtılır. Yapılandırma gereken her yerde yapılandırma dili
-+   TEL'dir. Bu deponun modülü olmayan araçlar — fury, fume, flame, fluence —
-+   kendi depolarında geliştirilir; bu yol haritası yalnızca Soundness'ın onlar için sağlaması gerekenleri
-+   izler. Soundness, güvenlik gerektirdiğinde değiştirilebilen Proscala derleyicisiyle derlenir;
-+   tek bir kısıtla: yayımlanan yapıtlar ana hat Scala derleyicisi tarafından
-+   okunabilir kalır.
++ - **Güvenlik.** Soundness ile yazılan kod çalışma zamanında şaşırtıcı biçimde başarısız olmaz. Her
++   işlem totaldir ya da [bildirdiği hataları beyan eder](../philosophy/error-handling.md).
++   Değişikliğe yalnızca derleyicinin güvenli olduğunu kanıtladığı yerde izin verilir ve bir imzanın
++   etkiler hakkındaki vaatleri zorunlu kılınır.
++ - **Tutarlılık.** Benzer şeyler tek bir API'yi paylaşır; farklılık yeni bir ad değil, bir
++   parametredir. Aynı adı taşıyan iki şey aynı şeydir.
++ - **Her şey dahil.** Tek bir platform komut satırı uygulamalarına, web sunucularına, tarayıcı ön
++   yüzlerine, teste, bilimsel çalışmaya ve geliştirme araçlarına hizmet eder. Açık standartları
++   gerçekleştirir ve kullanılmayan bir parçanın hiçbir maliyeti olmayacak kadar modülerdir.
++ - **Hedeflerin eşitliği.** JVM, JavaScript, yerel ikili dosyalar, WebAssembly ve Android'in hepsi
++   gerçek hedeflerdir ve hiçbiri için derlemek JVM için derlemekten daha zor değildir.
++ - **Yerel hissettiren bir dünya.** Soundness kodunu geliştirmek, hata ayıklamak ve çalıştırmak, altındaki
++   mekanizmayı hiçbir zaman açığa çıkarmaz. Bir yığın izi, yazdırılan bir değer ve bir tür adı, hepsi
++   platformun kendi terimleriyle görünür.
++ - **Öğrenilebilir, belgelenmiş, belirtilmiş.** Her API belgelenmiştir, her hatanın bir kodu ve onu
++   açıklayan bir sayfası vardır ve her özgün fikrin bir belirtimi vardır. Belgeler, yayımlandıkları
++   her dilde, insanların ve yapay zekâ ajanlarının aynı biçimde üzerine harekete geçebileceği şekilde
++   yazılır.
++ - **Geçiş öncelikli kararlılık.** Daha iyi ya da daha güvenli bir tasarım olduğunda bir API değişir.
++   Kararlılık ucuz geçişten gelir: her geriye uyumsuz değişiklik, bir ajanın bir kod tabanına
++   uygulayabileceği kadar kesin talimatlarla yayımlanır.
++ - **Güvenilir bir araç zinciri.** Yazılım, platformun felsefesini paylaşan araçlarla derlenir, test
++   edilir, keşfedilir, belgelenir ve dağıtılır; her sürüm de herkes tarafından doğrulanabilir: neyin
++   derlendiği, neyin test edildiği ve kimin imzaladığı.
+
+@ 0 1 0 0074ddc96056f77b1cddde5c9ed31c71
++ ## Ekosistem
+
+@ 0 3 0 0934adae6335b6051f8873c11248fe30
++ Platform tek bir depodan ibaret değildir. Kütüphaneler Soundness'ın kendisidir. Derleyici, araçlar ve
++ biçimler, her biri Soundness ile kurulmuş ve kendi takvimiyle yayımlanan ayrı projelerdir. Yol
++ haritası hepsini kapsar.
+
+% 2 1 0 176b33b364343d7a029450b93a7f030a
+
+@ 0 17 0 00c69dd71256af53185cd6185afa4b84
++ column  Proje
++ column  Rol
++ column  Bugün
++ row  Soundness  kütüphaneler: koleksiyonlardan ve metinden HTTP'ye, kriptografiye ve PDF'e kadar 148 tane  bir ya da iki haftada bir yayımlanır; her sürüm imzalı ve onaylıdır
++ row  Proscala  derleyici: çoğu yakalama denetimine yönelik yaklaşık yüz yamalı Scala 3  her Soundness sürümünü derler ve 3.9'dan itibaren Scala'nın her sürümü için yayımlanır
++ row  TEL  yapılandırma ve veri dili  belirtilmiştir, Scala ve Rust gerçekleştirimleri vardır; her araç onunla yapılandırılır
++ row  Pyrocosm  araçların paylaştığı çatı: terminal ve web için tek bir arayüz modeli, ortak komutlar, hata kodları  aşağıdaki her araç tarafından kullanılır
++ row  Flare  linter ve güvensiz yapıların sayımı  her Soundness kütüphanesini derlenirken denetler
++ row  Fume  test ve kıyaslama çalıştırıcısı  her Soundness testini kapsam ölçümü, bir web panosu ve uzak çalıştırmalarla çalıştırır
++ row  Flame  terminalde ve tarayıcıda REPL  eğitimlerdeki her örneği çalıştırır
++ row  Fuel  belgelendirme: eğitimler, API sayfaları, sunumlar  bu web sitesini kurar
++ row  Jiku  bir belgeyi her dilde ve her sürümde tutan depo  bu belgeleri İngilizce ve on iki çeviriyle tutar
++ row  Xek  bir uygulamayı herhangi bir platform için tek bir çalıştırılabilir dosya olarak paketler  buradaki her aracı dağıtır
++ row  Crux  imzalı sürümler olarak yayımlanan kütüphaneleri merkezi bir depo olmadan çözümler  Soundness ve ona bağımlı olanlar bugün bununla çözümlenir
++ row  Lira  kütüphane arşivi: bir sürümün derlenmiş her biçimini içeren tek dosya ve neyin neyle uyumlu olduğuna dair kurallar  biçim gerçekleştirilmiştir ve dosyaları imzalanıp doğrulanabilir; yayımlama henüz devrede değildir
++ row  Fury  derleme aracı  bir derlemeyi doğrular ve makineleri eşgüdümler; henüz derleyemez
++ row  Fever  Fury ve düzenleyiciler için derleyici hizmeti  betikleri çalıştırır; henüz bir projeyi derleyemez
+
+@ 0 1 0 1583554265c7326909d5f58abf858d5a
++ ## İzlekler
+
+@ 0 1 0 1c62ce8a7b5452450f364badf4708319
++ Her izleğin bir sayfası, maddeleri için bir öneki ve bir son durumu vardır.
+
+@ 0 14 0 1c6165a5b4c5102508f428eb8a74bed1
++ ```tabular
++ column  İzlek
++ column  Önek
++ column  Son durum
++ row  [Total temeller](core.md)  `core`  Java ve Scala standart kütüphaneleri gözden kaybolmuştur: hiçbir kütüphane onlara tek bir mühürlü sınır dışında ulaşmaz ve onlardan hiçbir şey bir imzada, bir izde ya da yazdırılan bir değerde görünmez
++ row  [Yetenekler, etkiler ve derleyici](safety.md)  `safety`  yakalama denetimi, ayrılık denetimi ve bildirilen hatalar istisnasız geçerlidir ve bunu mümkün kılan derleyici ana hat Scala ile uyumlu kalır
++ row  [Platform eşitliği](platforms.md)  `plat`  JavaScript, yerel kod, WebAssembly ve Android için derlemek JVM'den daha zor değildir; bir kütüphane bir platformda yalnızca platform onu destekleyemediğinde eksiktir
++ row  [API tutarlılığı](api.md)  `api`  bir ad tek bir şey anlamına gelir, çeşitlemeler parametredir ve dışa aktarılan her ad bilerek oradadır
++ row  [Modül sınırları](modularity.md)  `mod`  her kütüphanenin tek bir amacı, her algoritmanın tek bir gerçeklemesi vardır ve derleme sığ ve geniştir
++ row  [Belgelendirme ve öğrenilebilirlik](documentation.md)  `doc`  her kütüphane, API ve hata desteklenen her dilde belgelenmiştir ve bir ajan okuyarak sıfırdan konuşlandırılmış bir uygulamaya ulaşabilir
++ row  [Araç zinciri](tooling.md)  `tool`  derleme, test, keşif, düzenleme ve hata ayıklamanın hepsi ekosistemin kendi araçlarıyla yapılır ve her commit kendi test, kapsam ve kıyaslama kaydını taşır
++ row  [Dağıtım ve güven](distribution.md)  `dist`  her sürüm neyin değiştiğini ve nasıl geçileceğini söyler, imzalı Lira arşivleri olarak yayımlanır ve bir yabancı tarafından doğrulanabilir
++ row  [Standartların genişliği](breadth.md)  `brd`  bir üretim ekibinin beklediği standartların hepsi mevcuttur
++ ```
+
+@ 0 22 0 0ef3316d15853e09168116962507c1f7
++ ## Neler izlenir
++
++ Kalan iş bir maddeler listesidir. Her maddenin asla yeniden kullanılmayan kalıcı bir tanımlayıcısı ve
++ bir ufku vardır. *Yakın* eldeki iştir. *Orta*, yakın işin mümkün kıldığıdır. *Uzak*, izleğin son
++ durumuna yaklaşır. Ufuk bir tarih değil, bir sıradır.
++
++ Her maddenin çalıştırılabilen ya da gözlemlenebilen bir ölçütü, ölçülmüş bir başlangıç noktası ve
++ bir durumu vardır. Bunlar, zaten tamamlanmış maddelerle birlikte
++ [`status.tel`](https://github.com/propensive/soundness/blob/main/doc/roadmap/status.tel) dosyasında
++ kaydedilir. Aşağıdaki tablolar yalnızca açık olanları listeler.
++
++ Total temeller:
++
++ ```tabular
++ column  Madde
++ column  Hedef
++ column  Ufuk
++ row  `core-1`  platformun kendine ait sıralı ve düzenli koleksiyonlar  yakın
++ row  `core-3`  hiçbir kütüphane Scala koleksiyonlarını doğrudan içe aktarmaz  yakın–orta
++ row  `core-4`  bir koleksiyona ait bir indeks aralık dışında olamaz  orta
++ row  `core-5`  Java'nın biçimlendirdiği hiçbir şey bir izde, bir değerde ya da bir tür adında görünmez  orta–uzak
++ row  `core-6`  bir denetim, dışa aktarılan hiçbir işlemin kısmi olmadığını kanıtlar  uzak
+
+@ 0 1 0 0927220946f57a8c182e9419302c53e1
++ Yetenekler, etkiler ve derleyici:
+
+@ 0 13 0 04e17d8aeec6a9f515d0a051f1a3d015
++ ```tabular
++ column  Madde
++ column  Hedef
++ column  Ufuk
++ row  `safety-1`  hiçbir değişebilir alan yakalama denetiminden gizlenmez  yakın
++ row  `safety-3`  bilinen her derleyici sınırlamasının güncel derleyicide çalışan bir yeniden üretimi vardır  yakın
++ row  `safety-7`  her sürümde kaydedilen tek bir güvensiz yapı sayımı  yakın
++ row  `safety-12`  yetenek denetimli kod yazmak için yayımlanmış bir standart  yakın
++ row  `safety-10`  bir by-name parametre bir yakalama kümesinde adlandırılabilir  orta
++ row  `safety-4`  hiçbir kütüphanede denetleyiciden kaçış kalmaz  orta–uzak
++ row  `safety-5`  Proscala ile derlenen kütüphaneler ana hat Scala kullanan bir projeden test edilir  uzak
++ row  `safety-6`  her bileşen ayrılık denetiminden geçer  uzak
++ ```
+
+@ 0 1 0 1477459c1e3c079e01d3c50ed41a0715
++ Platform eşitliği:
+
+@ 0 13 0 1081f8099299945f1e515e547a62203f
++ ```tabular
++ column  Madde
++ column  Hedef
++ column  Ufuk
++ row  `plat-2`  her sürüm derlemesinde bir Android uygulaması derlenir ve imzalanır  yakın–orta
++ row  `plat-8`  JavaScript'te ve yerel kodda PDF okuma ve yazma  yakın–orta
++ row  `plat-9`  JDK olmadan anahtar depoları ve Android paketlerinin imzalanması  yakın–orta
++ row  `plat-3`  JavaScript ve yerel kod, destekleyebildikleri her kütüphaneyi içerir  orta
++ row  `plat-6`  her web API'sine türlendirilmiş erişimle bir uygulama hedefi olarak tarayıcı  orta
++ row  `plat-7`  derlenmiş Scala arayüzleri her platformda derleyici olmadan okunur  orta
++ row  `plat-4`  ilk yedi arka ucunun ötesinde WebAssembly  orta–uzak
++ row  `plat-5`  bir platformdan her dışlama doğaldır ve bu denetlenir  uzak
++ ```
+
+@ 0 1 0 19544f3733a48fee1380e083fd778c4c
++ API tutarlılığı:
+
+@ 0 10 0 192eceee23d3b07f088db2d91ebcf82a
++ column  Madde
++ column  Hedef
++ column  Ufuk
++ row  `api-1`  çok sözcüklü bir ad, onu önekleyen türün içine yerleştirilir  yakın
++ row  `api-2`  hiçbir adın iki anlamı, hiçbir anlamın iki adı yoktur  yakın
++ row  `api-3`  kısaltmalar açık yazılır  orta
++ row  `api-4`  adlandırma standartları derleme tarafından denetlenir  orta
++ row  `api-7`  genel bir sözcük tek bir kütüphane tarafından sahiplenilmez  orta
++ row  `api-5`  yeniden değerlendirilecek adların envanteri boştur  uzak
++ row  `api-6`  bir API'deki her değişikliğin geçiş talimatlarıyla geldiği ardışık on sürüm  uzak
+
+@ 0 1 0 19a0e6015d31e0d619de589b355e3fed
++ Modül sınırları:
+
+@ 0 10 0 0efe55d14b385d9b035b4f35fc373b98
++ ```tabular
++ column  Madde
++ column  Hedef
++ column  Ufuk
++ row  `mod-10`  temel kütüphaneler daha azına bağımlıdır  yakın
++ row  `mod-3`  iki amaca hizmet eden kütüphaneler bölünür  yakın–orta
++ row  `mod-5`  sağlama toplamları, Huffman kodlaması ve değişken uzunluklu tamsayıların her birinin tek gerçeklemesi  orta
++ row  `mod-6`  aşamalı codec üreteçleri tek bir çekirdeği paylaşır  orta–uzak
++ row  `mod-7`  her biri kendi değerine göre ele alınan daha büyük birleştirmeler  uzak
++ ```
+
+@ 0 1 0 0a3a19839e554ad41e6c3165e7bae936
++ Belgelendirme ve öğrenilebilirlik:
+
+@ 0 9 0 19049750174ff82911790106b2502c2b
++ column  Madde
++ column  Hedef
++ column  Ufuk
++ row  `doc-1`  her hatanın bir kodu ve bir sayfası vardır  yakın
++ row  `doc-9`  desteklenen her dil her sürümde tamamlanmıştır  yakın
++ row  `doc-5`  her kütüphane için API belgeleri yayımlanır  orta
++ row  `doc-6`  web sitesinin her sayfası için tek bir kaynağı vardır  orta
++ row  `doc-7`  her özgün fikir, onu kullanan API'lerden bir bağlantı uzaklıktadır  uzak
++ row  `doc-8`  bir ajan belgeleri izleyerek sıfırdan konuşlandırılmış bir uygulamaya ulaşır  uzak
+
+@ 0 1 0 15f62405a5872fa8081e447857a95a51
++ Araç zinciri:
+
+@ 0 16 0 02fcccc917e69f131437038d3eea0819
++ column  Madde
++ column  Hedef
++ column  Ufuk
++ row  `tool-1`  her araç, her Soundness sürümüne karşı sürüm duyurulmadan önce derlenir  yakın
++ row  `tool-3`  dil sunucusu betiklenmiş bir düzenleme oturumunu geçer  yakın–orta
++ row  `tool-14`  Fume, kaynaklar değiştikçe testleri yeniden çalıştırır  yakın–orta
++ row  `tool-4`  Fury Soundness'ı derler  orta
++ row  `tool-13`  Fever projeleri derler ve düzenleyicilere hizmet eder  orta
++ row  `tool-15`  Fuel belgelerdeki her örneği derler ve çalıştırır  orta
++ row  `tool-5`  ajanlar belgelere, hata sayfalarına ve bu yol haritasına MCP üzerinden ulaşır  orta
++ row  `tool-6`  küçültmeli üretilmiş test verisi ya da ona karşı argüman  orta
++ row  `tool-11`  test kapsamı her commit için kaydedilir  orta
++ row  `tool-12`  kıyaslamalar her commit için kaydedilir  orta
++ row  `tool-7`  API'lerde ada, türe ve imzaya göre arama yapılabilir  uzak
++ row  `tool-8`  depoyla birlikte tutulan test çalıştırması kaydı, canlı gösterilenle eşleşir  uzak
++ row  `tool-9`  hiçbir araç TEL dışında bir biçimde yapılandırma kabul etmez  uzak
+
+@ 0 1 0 0a210c0807137275179b2bcc1dd25cbe
++ Dağıtım ve güven:
+
+@ 0 14 0 0ab1bd9e811f196908c2fcb95e98d7e7
++ ```tabular
++ column  Madde
++ column  Hedef
++ column  Ufuk
++ row  `dist-1`  değişikliklerinin dökümü olmadan bir sürüm çıkarılamaz  yakın
++ row  `dist-2`  bir kütüphanedeki değişiklik geçiş talimatları olmadan birleştirilemez  yakın
++ row  `dist-3`  bütün bir Soundness sürümü Lira arşivleri üzerinden gidiş-dönüşte bayt bayt korunur  yakın–orta
++ row  `dist-7`  her sürüm onaylı Lira arşivleri olarak yayımlanır  orta
++ row  `dist-4`  sürüm numaraları API'den hesaplanır  orta
++ row  `dist-5`  Fury Lira arşivleri yayımlar  orta
++ row  `dist-6`  tek bir komut bir arşivin imzasını, ad alanını ve herkese açık bir günlükteki kaydını doğrular  orta–uzak
++ row  `dist-8`  Maven Central'dan hiçbir şey çözümlenmez  uzak
++ row  `dist-9`  bir yabancı bir sürümü yalnızca herkese açık bilgilerden doğrular  uzak
++ ```
+
+@ 0 1 0 03d0ac3996d19abb022fdfe74a90d16c
++ Standartların genişliği:
+
+@ 0 8 0 1ba5c909407a739e01ad902a25620011
++ ```tabular
++ column  Madde
++ column  Hedef
++ column  Ufuk
++ row  `brd-2`  TOML  yakın
++ row  `brd-4`  QUIC ve HTTP/3  uzak
++ row  `brd-5`  IMAP  uzak
++ ```
+
+@ 0 1 0 1a0fa8641037a5d219f01a930bfebac1
++ Bazı maddeler farklı bir izlekteki başka maddeleri bekler:
+
+@ 0 9 0 1481484527abe5ed0e5ad2c4c829795f
++ column  Madde
++ column  Beklediği
++ column  Çünkü
++ row  `api-6`  `dist-2`  API'deki değişiklikler, geçiş denetimi var olduğunda sayılır
++ row  `doc-8`  `tool-4`  anlatım Fury ile derlenir
++ row  `tool-7`  `doc-5`  arama, yayımlanmış API belgelerini okur
++ row  `dist-4`  `doc-5`  bir sürüm, API'nin aynı açıklamasından hesaplanır
++ row  `dist-5`  `tool-4`  Fury yayımlayabilmeden önce derleyebilmelidir
++ row  `tool-4`  `tool-13`  Fury Scala'yı Fever aracılığıyla derler
+
+@ 0 2 0 0da1b61da534622b1bfc6c24619ec3e9
++ Bir koşul ekosistemin denetimi dışındadır. Tam HTTP ve UDP'nin WebAssembly'nin standart arayüzleriyle
++ ifade edilebilmesi için bu arayüzlerin olgunlaşması gerekir ve `plat-4` bunu bekler.
+
+@ 0 1 0 140a257abe9eca6d11e99659274b1e60
++ ## Kapı
+
+@ 0 2 0 141dc811104fc52a0e9a7da4b9a19e95
++ Bunların hepsi doğru olduğunda platform üretime hazırdır. Her biri, onu sağlayan maddelere atıf
++ yapar.
+
+@ 0 16 0 1d1ed64287c5a7d40a815829343c211b
++ ```tabular
++ column  Koşul
++ column  Maddeler
++ row  Hiçbir kütüphane Scala koleksiyonlarını doğrudan içe aktarmaz  `core-3`
++ row  Hiçbir kütüphanede yakalama ya da ayrılık denetiminden kaçış kalmaz  `safety-4`
++ row  Platformlar tablosu derleme tarafından zorunlu kılınır, içindeki her dışlamanın bir gerekçesi vardır ve her sürümle bir Android uygulaması derlenip imzalanır  `plat-2`, `plat-3`
++ row  Yeniden değerlendirilecek adların envanteri boştur  `api-5`
++ row  Her hatanın bir kodu ve bir sayfası vardır  `doc-1`
++ row  Her kütüphane için API belgeleri yayımlanır  `doc-5`
++ row  Fury Soundness'ı derler ve sonuç bugünkü derlemeyle aynıdır  `tool-4`
++ row  Dil sunucusu betiklenmiş bir düzenleme oturumunu geçer  `tool-3`
++ row  Ardışık on sürümdeki her geriye uyumsuz değişiklik, bir ajanın uygulayabileceği geçiş talimatlarıyla gelmiştir  `dist-2`
++ row  Her sürüm onaylı Lira arşivleri olarak yayımlanır  `dist-7`
++ row  TOML desteklenir  `brd-2`
++ row  Yalnızca belgeleri okuyan bir ajan, yalnızca ekosistemin araçlarını kullanarak yeni bir projeyi sıfırdan JVM ve tarayıcı için test edilmiş ve konuşlandırılmış bir web uygulamasına taşır  `doc-8`
++ ```
+
+@ 0 1 0 0eecbf911937eb9811a5ebeeea466bbf
++ Son koşul diğer hepsini birlikte sınar.
+
+@ 0 10 0 08f16fddb990b5db0e4c3ebd2e68b94e
++ Bir zamanlar kapıda yer alan birkaç koşul zaten karşılanmıştır: standart koleksiyonlar üzerindeki
++ uyumluluk katmanı boştur, her kütüphanenin bir eğitimi vardır, Fume her testi çalıştırır ve imzalı
++ belirteçler ile parolasız kimlik doğrulama desteklenir.
++
++ ### Kapının ötesi
++
++ Kapı yol haritasının sonu değildir. Onun ötesinde, Maven Central'dan hiçbir şey çözümlemeyen bir
++ derleme (`dist-8`), QUIC ve IMAP (`brd-4`, `brd-5`), tam eşitliğe ulaşmış WebAssembly (`plat-4`,
++ `plat-5`) ve Proscala ile derlenen kütüphanelerin ana hat Scala'dan kullanılabildiğine dair sürekli
++ bir test (`safety-5`) vardır.

@@ -1,123 +1,37 @@
 jiku 2 language
 
-! The list is deliberately closed: five standards, chosen because each completes a story the
-! platform already tells. JOSE/JWT is the largest hole — token-based authentication is ubiquitous,
-! and the neighboring pieces (COSE, OAuth 2, X.509) already exist. TOML is table stakes for
-! interoperating with the wider tooling world. WebAuthn completes web authentication.
-! QUIC/HTTP-3 and IMAP round out transport and mail. Only the first three sit inside the
-! production-readiness gate; the rest lie beyond it. A row is complete
-! when its module ships with tests, error pages and a topic guide — the same bar as every other
-! module, because a battery that is undocumented or partial is not included, merely present.
-@ 0 4 0 06647d503d09134b01ee509534e0e3e7
-+ 一覧は意図的に閉じている。五つの標準であり、それぞれがプラットフォームがすでに語っている話を完結させるために選ばれた。
-+ JOSE/JWT は最大の穴である。トークンに基づく認証はどこにでもあり、隣接する部品（COSE、OAuth 2、X.509）はすでに存在する。
-+ TOML は、より広いツールの世界と相互運用するための最低条件である。
-+ WebAuthn はウェブの認証を完結させる。
-+ QUIC/HTTP-3 と IMAP は、トランスポートとメールを仕上げる。
-+ 本番での利用への準備のゲートの中にあるのは最初の三つだけであり、残りはその先にある。
-+ 行が完了するのは、そのモジュールがテスト、エラーページ、トピックガイドとともに出荷されたときである。これは他のすべてのモジュールと同じ基準である。文書化されていない電池や部分的な電池は、付属しているのではなく、単にそこにあるだけだからである。
+@ 0 4 0 17b071aba1c26a4f027ee4467adcc754
++ Soundness は、標準に代わるものを考え出すのではなく、標準を実装する。
++ その棚は長い。HTTP/2、WebSocket、TLS、CBOR、Protocol Buffers、tar、zip、xz、PDF、TrueType、X.509、COSE、iCalendar、OAuth 2、OpenAPI、Language Server Protocol、Model Context Protocol、その他数十があり、それぞれがその仕様に照らして書かれている。
 
-! Done: #2530 (2026-11-20). sigillate: `Jws`, `Jwe`, `Jwk` and `Jwt`, with every algorithm of RFC 7518
-! but `zip` compression, and EdDSA and X25519 from RFC 8037; a bearer-token handler for
-! scintillate, and key sets fetched over HTTP. The examples of RFC 7515 appendix A and RFC 7516
-! appendix A are its tests, read from the RFCs' text. enigmatic gained the primitives it lacked:
-! key derivation, AES key wrap, AES-CBC with HMAC, RSA-OAEP and RSA-PSS.
-!
-! ## brd-2: TOML
-!
-! Horizon: near
-!
-! The configuration format the wider tooling world speaks. Soundness configures itself with TEL;
-! it still reads what others write.
-!
-! Done when: the module ships with tests, error pages and a `doc/soundness/modules/` topic, and
-! passes the standard TOML compliance suite.
-!
-! ## brd-3: WebAuthn
-!
-! Horizon: mid
-! Needs: brd-1
-!
-! Passwordless authentication for the web stack, completing the story OAuth 2 and JOSE begin.
-! The COSE support it depends on — COSE keys and the asymmetric signature algorithms — arrived
-! with `brd-1`, as did the reading and chain validation of the X.509 certificates an attestation
-! carries.
-!
-! Done when: the module ships with tests, error pages and a `doc/soundness/modules/` topic, and a
-! scripted registration-and-assertion ceremony passes against a reference authenticator.
-!
-! Done: #2530 (2026-11-20). chatelaine: The relying party's two ceremonies, with every check of
-! WebAuthn Level 2 §7.1 and §7.2, and the `none` and `packed` attestation formats. The
-! reference authenticator is the specification's own: the registration and authentication
-! outputs of its test vectors, for ES256, ES384, ES512, RS256 and Ed25519 credentials, are
-! accepted, with packed attestations validated to the vectors' trust root. A software
-! authenticator in the test sources scripts whole ceremonies, and the ways they are refused.
-! A browser's virtual authenticator has not been driven.
-!
-! ## brd-4: QUIC and HTTP/3
-!
-! Horizon: long
-!
-! The transport successor. HTTP/2 and HPACK are already native; QUIC extends the same treatment
-! below them.
-!
-! Done when: the module ships with tests, error pages and a `doc/soundness/modules/` topic, and
-! interoperates with a reference HTTP/3 server and client.
-!
-! ## brd-5: IMAP
-!
-! Horizon: long
-!
-! Mail retrieval, completing what caduceus's SMTP support begins.
-!
-! Done when: the module ships with tests, error pages and a `doc/soundness/modules/` topic, and a
-! scripted session passes against a reference IMAP server.
+@ 0 4 0 06647d503d09134b01ee509534e0e3e7
++ バッテリー同梱のプラットフォームは、チームが手を伸ばして見つけられなかったもので判断される。
++ このテーマは、プラットフォームがすでに語っている話を完結させる標準の短い一覧である。
++ 標準が存在するとみなされるのは、そのライブラリにテスト、エラーページ、チュートリアルがあるときであり、これはすべてのライブラリに対する基準である。
++ 部分的なものや文書化されていないものは含まれない。
+
+@ 0 1 0 14fe6ad8dfdc83851545dbe9458a5b7e
++ ## 現状
+
+@ 0 4 0 1095aafa6e721238052074baa10365f1
++ トークンに基づく認証は完成している。
++ 署名され暗号化されたトークン（JOSE と JWT）は、それぞれの RFC にある例に照らしてテストされている。
++ OpenID Connect はその上に築かれ、WebAuthn はパスワードなしのサインインを加え、その仕様にあるテストベクターに照らしてテストされている。
++ サーバーは ACME を通じて自らの HTTPS 証明書を取得し、更新できる。
+
+@ 0 1 0 0a5da0a7416139a91793700a8d8124cf
++ ## 次に来るもの
+
+@ 0 3 0 1b7bf654368c5c9f1a7df259bdb86adf
++ 最も近い穴は TOML である（`brd-2`）。
++ プラットフォームは自らを TEL で設定するが、世界の他の部分が書くものを読まなければならず、多くのツールが書くのは TOML である。
++ これはゲートが求める最後の標準である。
+
+@ 0 3 0 1c354deaeb29d4491dbb6345fde2c170
++ より大きな二つはゲートの先にある。
++ QUIC と HTTP/3 は、HTTP/2 にすでに施された扱いをトランスポートまで押し下げる（`brd-4`）。
++ IMAP は、既存の送信の対応と並んで、メールを完成させる（`brd-5`）。
+
 @ 0 2 0 1eb9c784d3cbdb6002da41c832590365
-+ 完了：#2530（2026-11-20）。
-+ sigillate：`Jws`、`Jwe`、`Jwk`、`Jwt`。`zip` 圧縮を除く RFC 7518 のすべてのアルゴリズムと、RFC 8037 の EdDSA と X25519 を備え、scintillate のためのベアラートークンのハンドラと、HTTP で取得する鍵の集合を持つ。
-+ RFC 7515 付録 A と RFC 7516 付録 A の例がそのテストであり、RFC のテキストから読まれる。
-+ enigmatic は欠けていたプリミティブを得た：鍵導出、AES 鍵ラッピング、HMAC 付きの AES-CBC、RSA-OAEP、RSA-PSS である。
-+
-+ ## brd-2: TOML
-+
-+ 時期：近期
-+
-+ より広いツールの世界が話す設定の形式である。
-+ Soundness は自らを TEL で設定するが、それでも他者が書くものは読む。
-+
-+ 完了条件：モジュールがテスト、エラーページ、`doc/soundness/modules/` のトピックとともに出荷され、標準の TOML 準拠スイートに合格すること。
-+
-+ ## brd-3: WebAuthn
-+
-+ 時期：中期
-+ 依存：brd-1
-+
-+ ウェブのスタックのためのパスワードなしの認証で、OAuth 2 と JOSE が始める話を完結させる。
-+ それが依存する COSE のサポート、つまり COSE の鍵と非対称の署名アルゴリズムは、`brd-1` とともに到着した。
-+ アテステーションが運ぶ X.509 証明書の読み取りとチェーンの検証も同様である。
-+
-+ 完了条件：モジュールがテスト、エラーページ、`doc/soundness/modules/` のトピックとともに出荷され、スクリプト化された登録とアサーションのセレモニーが、参照用の認証器に対して合格すること。
-+
-+ 完了：#2530（2026-11-20）。
-+ chatelaine：リライングパーティーの二つのセレモニー。WebAuthn Level 2 の §7.1 と §7.2 のすべての検査と、`none` と `packed` のアテステーション形式を備える。
-+ 参照用の認証器は仕様自身のものである。
-+ そのテストベクターの登録と認証の出力が、ES256、ES384、ES512、RS256、Ed25519 の資格情報について受け付けられ、packed のアテステーションはベクターの信頼のルートまで検証される。
-+ テストのソースにあるソフトウェアの認証器が、セレモニー全体と、それが拒否される様々な場合をスクリプト化する。
-+ ブラウザの仮想認証器は動かしていない。
-+
-+ ## brd-4: QUIC と HTTP/3
-+
-+ 時期：長期
-+
-+ トランスポートの後継である。
-+ HTTP/2 と HPACK はすでにネイティブであり、QUIC は同じ扱いをその下へ広げる。
-+
-+ 完了条件：モジュールがテスト、エラーページ、`doc/soundness/modules/` のトピックとともに出荷され、参照用の HTTP/3 サーバーおよびクライアントと相互運用すること。
-+
-+ ## brd-5: IMAP
-+
-+ 時期：長期
-+
-+ メールの取得であり、caduceus の SMTP サポートが始めるものを完結させる。
-+
-+ 完了条件：モジュールがテスト、エラーページ、`doc/soundness/modules/` のトピックとともに出荷され、スクリプト化されたセッションが、参照用の IMAP サーバーに対して合格すること。
++ この一覧は意図して短く、閉じてはいない。
++ Soundness で作られた実際のアプリケーションがある標準を必要とし、そのために他所へ行かなければならなかったとき、その標準が一覧に加わる。

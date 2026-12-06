@@ -1,0 +1,28 @@
+jiku 2 language
+
+@ 0 7 0 0a3bd1787bce176e16665aa3c30d97d8
++     _Prescience_ demuestra una técnica: una clase de tipos, `Inlinable`, cuyo método principal es
++     un generador de código —toma un `Term` para su entrada y devuelve un `Term` para el valor
++     decodificado—, de modo que una macro de derivación pueda insertar el código de una instancia
++     escrita a mano directamente en el código que genera, en lugar de una llamada a la instancia en
++     tiempo de ejecución. Es el mecanismo que hay detrás de las clases de tipos `Inlinable` de los
++     lectores y escritores por etapas de las bibliotecas de formatos (`jacinta`, `breviloquence`,
++     `locomotion`, el BinTEL de `stratiform`), demostrado aquí de forma aislada sobre un formato de
++     transmisión de juguete.
+
+@ 0 3 0 124b8e9e0379dd261448ddd677b46f7a
++     La dificultad está en que una macro solo tiene un `Term` para la instancia que convoca,
++     mientras que necesita la instancia viva para llamar a `read` sobre ella. La macro de
++     derivación, `Prescience.read`, la obtiene en hasta tres niveles, campo a campo:
+
+% 0 1 0 1244a58e42f3ff8c196df02d7962002b
+
+@ 0 8 0 1edcd62601e272491b81dcdc3a66451c
++   entry #read   el código que lee un valor de este tipo de una expresión `String`, generado durante la expansión de la macro
++       Lo llama la macro de derivación con un `Term of String` para el texto del campo, allí
++       donde hay unos `Quotes` en el ámbito; el `Macro[Self]` que da se inserta en el lector
++       generado en lugar de cualquier llamada. Una cita es un `Term` allí donde se espera uno,
++       así que el cuerpo se escribe como una cita.
++   entry #readRuntime   lee un valor de este tipo a partir de texto en tiempo de ejecución, cuando la instancia no puede evaluarse durante la expansión
++       Debe dar el mismo resultado que el código que genera `#read`, pues cuál de los dos se use
++       depende de dónde esté definida la instancia y de cómo se esté compilando el programa.

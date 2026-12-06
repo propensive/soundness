@@ -1,0 +1,29 @@
+jiku 2 language
+
+@ 0 7 0 0a3bd1787bce176e16665aa3c30d97d8
++     _Prescience_ mendemonstrasikan satu teknik: sebuah typeclass, `Inlinable`, yang metode
++     utamanya adalah generator kode — ia menerima `Term` untuk inputnya dan mengembalikan `Term`
++     untuk nilai hasil dekode — sehingga makro penderivasi dapat men-splice kode milik instans
++     yang ditulis manual langsung ke dalam kode yang dihasilkannya, alih-alih panggilan ke
++     instans itu pada waktu eksekusi. Ia adalah mekanisme di balik typeclass `Inlinable` pada
++     reader dan writer hasil staging milik pustaka-pustaka format (`jacinta`, `breviloquence`,
++     `locomotion`, BinTEL milik `stratiform`), dibuktikan di sini secara terpisah atas format
++     transmisi mainan.
+
+@ 0 3 0 124b8e9e0379dd261448ddd677b46f7a
++     Kesulitannya adalah bahwa sebuah makro hanya memegang `Term` untuk instans yang
++     di-summon-nya, padahal ia membutuhkan instans yang hidup untuk memanggil `read`. Makro
++     penderivasi, `Prescience.read`, memperolehnya melalui hingga tiga tingkat, per field:
+
+% 0 1 0 1244a58e42f3ff8c196df02d7962002b
+
+@ 0 8 0 1edcd62601e272491b81dcdc3a66451c
++   entry #read   kode yang membaca nilai bertipe ini dari sebuah ekspresi `String`, dihasilkan saat ekspansi makro
++       Dipanggil oleh makro penderivasi dengan `Term of String` untuk teks field, di tempat
++       sebuah `Quotes` berada dalam cakupan; `Macro[Self]` yang diberikannya di-splice ke dalam
++       reader yang dihasilkan, menggantikan panggilan apa pun. Sebuah quote adalah `Term` di
++       tempat term diharapkan, sehingga body-nya ditulis sebagai quote.
++   entry #readRuntime   membaca nilai bertipe ini dari teks pada waktu eksekusi, ketika instans itu tidak dapat dievaluasi saat ekspansi
++       Harus memberikan hasil yang sama dengan kode yang dihasilkan `#read`, karena mana di
++       antara keduanya yang dipakai bergantung pada tempat instans itu didefinisikan dan cara
++       program dikompilasi.

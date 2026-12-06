@@ -16,6 +16,9 @@ jiku 2 language
 @ 0 1 0 124220a4c57cc0611cefc27951833bc7
 +       Não é para uso direto. Cada macro aborta com um relato do que falta; elas ficam
 
+@ 0 1 0 0c970d6ea5ea90a71809896d68d99010
++       compiladas antes dos fontes em cujas pesquisas são expandidas.
+
 @ 0 2 0 06eeb4b53a50a39a051f927e219f4218
 +         A instância de `Transferable` por meio da qual o `over` do perihelion, o que está no
 +         âmbito sob `import soundness.*`, converte um instante para outra linha do tempo. Precisa

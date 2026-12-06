@@ -112,45 +112,23 @@ jiku 2 language
 +       密封层次结构判别条目的分派原语，该条目可能出现在映射中的任何位置：扫描映射，回退位置，结果是该键的文本值；当数据项不是映射、没有该键或值不是文本时为 `null`。
 +       扫描期间映射保存在缓冲区中——这是缓冲区增长到超过单个数据项的唯一情形——并在变体自身的解析开始之前释放。
 
-!         A `Self`-typed typeclass cannot appear in a `derives` clause, so `case class Play(…)
-!         derives Inlinable.ForCbor` synthesizes this parameterized subtrait — which *is* a
-!         `Play is Inlinable` — into `Play`'s companion, where the staging summon finds it when
-!         `Play` is a field of a type being generated in a later compilation run. It delegates
-!         every operation to the structural instance it wraps.
-!     entry .derived   the `derives` hook: wraps `Inlinable.derived[T]`
-!     entry #parse   delegates to the wrapped instance's generator
-!     entry #absent   delegates to the wrapped instance's absent-field generator
-!     entry #prints   whether the wrapped instance generates a printer
-!     entry #write   delegates to the wrapped instance's writer generator
-!   entry #parse   generates the code which parses one item of `Self` from a reader expression
-!       Receives an `Expr[Cbor.Reader]`, the `Quotes` and the `Type[Self]`, and returns the
-!       `Expr[Self]` the generating macro splices. A hand-written instance's body is ordinary
-!       quoted code over the reader's methods (`'{$reader.int()}`), and is consulted at
-!       expansion time only with `breviloquence.staged` on the compile classpath.
-!   entry #prints   whether this instance also generates a printer: `false` unless overridden
-!       A parse-only instance stays honest: a field of its type is written through its
-!       `Encodable in Cbor` seam rather than failing.
-!   entry #write   generates the code which writes a value of `Self` into a producer expression
-!       The producer travels as an `Expr[AnyRef]`, since generated code is capture-erased;
-!       `Cbor.Printable`'s `write…` methods reassert it. The default reports a compile error,
-!       _breviloquence: the Inlinable for `T` generates no printer_; an instance which
-!       overrides it also overrides `#prints`.
-!   entry #absent   generates what a field of `Self` yields when its key is absent from the map
-!       An abort with `Cbor.Error(Absent)` through `Cbor.Parsable.missing` unless overridden,
-!       mirroring the runtime instances.
-!   entry .int   the leaf generator for `Int`: `reader.int()`
-!   entry .long   the leaf generator for `Long`: `reader.long()`
-!   entry .double   the leaf generator for `Double`: `reader.double()`
-!   entry .float   the leaf generator for `Float`: `reader.double().toFloat`
-!   entry .boolean   the leaf generator for `Boolean`: `reader.boolean()`
-!   entry .text   the leaf generator for `Text`: `reader.text()`
-!   entry .string   the leaf generator for `String`: `reader.string()`
-!   entry .byteString   the leaf generator for `Data`: `reader.byteString()`
-!   entry .cbor   the leaf generator for a `Cbor` field: one whole item kept as a document
-!   entry .iterable   the generator for any `Iterable` collection of an inlinable element
-!       Composes a loop over a definite- or indefinite-length array through the element's
-!       instance and the collection's `Factory`; Soundness's own `List`, `Set` and `Sequence`
-!       are recognized by symbol and built at their underlying type.
+@ 0 9 0 07eef0bad29ebc49145cfe24bc6a9b08
++       `Inlinable` 是 `Cbor.Parsable` 和 `Cbor.Printable` 在宏时的对应物：一个方法均为宏时代码生成器的类型类。
++       实例接收读取器的 `Term` 并返回解析所得值的 `Term`（或者接收值和生产者并返回写入代码），生成宏将其直接拼接成一个扁平的、单态的解析器或打印器——嵌套记录、集合循环、变体分派和自定义叶子解析器全部内联，没有运行时分派，也没有适配器跳转。
++       面向用户的入口是 `.parsable` 和 `.printable`，它们为 case class，或为其 `Discriminable in Cbor` 是 `Cbor.discriminatedUnion` 的密封层次结构，生成 `Cbor.Parsable` 或 `Cbor.Printable`：
+
+@ 0 15 0 173f3eb5b3eb608b1a967728c3bb56d5
++   entry .parsable   为 case class 或按键判别的和类型生成单态的 `Cbor.Parsable`
++       `Inlinable.parsable[T]` 是一个宏：在编译时通过 `Inlinable` 实例组合而成的解析器，嵌套记录、集合循环、变体分派和自定义叶子解析器全部内联为一体。
++       生成器无法构建的类型——没有 `breviloquence.staged` 时的和类型、没有可读取字段的类型——会产生指明该类型的编译错误。
++   entry .printable   为 case class 或按键判别的和类型生成单态的 `Cbor.Printable`
++       `.parsable` 在写入方面的对应物，通过相同的实例组合：一个将值直接写入字节生产者的打印器，产生的字节与派生编码完全相同。
++       其实例不打印（`#prints` 为 `false`）的字段通过其 `Encodable in Cbor` 接缝写出。
++   entry .derived   case class 的结构化实例，在生成其代码时通过反射得到
++       `Inlinable.derived[T]` 不需要自己的宏：`Lucid[T]` 随 `parse` 或 `write` 调用一同到来。
++       它就是 `derives Inlinable.ForCbor` 放入伴生对象中的东西。
++   entry .Generates   生成器以记录的方式结构化地构建某类型编解码器的证据
+
 @ 0 39 0 0fd7d086bf74613a0c26c1a685ed1614
 +         `Self` 类型的类型类不能出现在 `derives` 子句中，因此 `case class Play(…) derives Inlinable.ForCbor` 将这个参数化的子特质——它*就是*一个 `Play is Inlinable`——合成到 `Play` 的伴生对象中；当 `Play` 是在之后某次编译运行中被生成的类型的字段时，分阶段执行召唤会在那里找到它。
 +         它将每个操作委托给所包装的结构化实例。
@@ -160,13 +138,13 @@ jiku 2 language
 +     entry #prints   所包装的实例是否生成打印器
 +     entry #write   委托给所包装实例的写入器生成器
 +   entry #parse   生成从读取器表达式解析一个 `Self` 数据项的代码
-+       接收 `Expr[Cbor.Reader]`、`Quotes` 和 `Type[Self]`，返回生成宏所拼接的 `Expr[Self]`。
++       接收 `Term of (? <: Cbor.Reader)`、`Quotes` 和 `Lucid[Self]`，返回生成宏所拼接的 `Term of Self`。
 +       手写实例的主体是基于读取器方法的普通引用代码（`'{$reader.int()}`），只有在 `breviloquence.staged` 位于编译类路径上时才会在展开时被查询。
 +   entry #prints   此实例是否也生成打印器：除非被覆盖，否则为 `false`
 +       仅用于解析的实例保持诚实：其类型的字段通过其 `Encodable in Cbor` 接缝写出，而不是失败。
 +   entry #write   生成将 `Self` 的值写入生产者表达式的代码
-+       生产者以 `Expr[AnyRef]` 传递，因为生成的代码已擦除捕获；`Cbor.Printable` 的 `write…` 方法会重新断言它。
-+       默认实现报告编译错误 _breviloquence: the Inlinable for `T` generates no printer_；覆盖它的实例也要覆盖 `#prints`。
++       生产者以 `Term of AnyRef` 传递，因为生成的代码已擦除捕获；`Cbor.Printable` 的 `write…` 方法会重新断言它。
++       默认实现报告编译错误 _the Inlinable for `T` generates no printer_；覆盖它的实例也要覆盖 `#prints`。
 +   entry #absent   生成 `Self` 类型字段的键在映射中缺失时所产生的东西
 +       除非被覆盖，否则通过 `Cbor.Parsable.missing` 以 `Cbor.Error(Absent)` 中止，与运行时实例一致。
 +   entry .int   `Int` 的叶子生成器：`reader.int()`

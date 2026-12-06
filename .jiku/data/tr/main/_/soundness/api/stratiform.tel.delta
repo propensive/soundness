@@ -627,28 +627,28 @@ jiku 2 language
 +       Tek parametre listeli, üst düzey ya da bir object içinde yer alan bir case class gerektirir; hiçbir `@name`
 +       ek açıklaması anahtar sözcükleri yeniden adlandıramıyorsa bunlar paketlenmiş sözcük karşılaştırmalarına derlenir.
 
-!         A `Self`-typed typeclass cannot appear in a `derives` clause, so this parameterized
-!         subtrait — which *is* a `Play is BintelInlinable` — is what the clause synthesizes into
-!         `Play`'s companion, where the generator's summon finds it. The resolution ladder
-!         unwraps the delegate, so a structural instance keeps its generator identity.
-!     entry .derived   the carrier over `BintelInlinable.derived[value]`
-!     entry #parse   delegates to the wrapped instance's generator
-!     entry #absent   delegates to the wrapped instance's absence handling
-!   entry .int   the leaf generator for `Int`: the scalar's text parsed as an integer, `NotScalar` otherwise
-!   entry .long   the leaf generator for `Long`
-!   entry .boolean   the leaf generator for `Boolean`: `true` or `false`, `NotScalar` otherwise
-!   entry .double   the leaf generator for `Double`
-!   entry .text   the leaf generator for `Text`: the scalar's text as it is
-!   entry .string   the leaf generator for `String`
-!   entry .iterable   a marker instance for a repeatable field of an inlinable element type
-!       A repeatable field's occurrences are gathered by its *struct's* generated parser, so
-!       this instance exists only to make the element's instance reachable in the ladder; a
-!       collection has no standalone BinTEL form, and calling its generator directly is a
-!       compile error saying so.
-!   entry #parse   the code generator: an `Expr` of the reader at the value's payload, to an `Expr` of the value
-!   entry #absent   the code a field of this type yields when its index never arrives in the struct body
-!       An abort with `Tel.Error(Absent)` unless overridden; the primitive instances raise and
-!       continue with a sentinel (`0`, `false`, `t""`), as the runtime instances do.
+@ 0 10 0 1f8b49af576d6674023ba9a71cae8550
++       Trait'in kendisi `Bintel.Parsable` türünün makro zamanındaki karşılığıdır: bir örneğin
++       `#parse` metodu, değerinin yükünde konumlanmış `BintelReader` için bir `Term` alır ve
++       kodu çözülmüş değer için bir `Term` döndürür; üreteç bunu birleştirilmiş
++       ayrıştırıcıya ekler. Companion nesnesindeki yaprak örnekleri (`int`, `long`, `boolean`, `double`, `text`,
++       `string`) ilkelleri kapsar; özel bir yaprak kullanıcının yazdığı bir örnektir; `case
++       class Play(…) derives BintelInlinable.ForBintel` ise `Play` türünün companion nesnesine, üretecin onu bulduğu yere,
++       yapısal bir örnek yerleştirir. Celbedilen her given'ın ardındaki örnek,
++       örtük arama makro içindeki bir aşamalama derleyicisinde çalıştırılarak *canlı* olarak elde edilir; bu yüzden
++       bir örnek ve türü, onları kullanan genişletmeden daha önceki bir çalıştırmada derlenmiş
++       olmalıdır. Bu, `stratiform.binaryStaged` bileşenidir.
+
+@ 0 8 0 120b813ae4724a81179dbd2b4df081dc
++   entry .parsable   bir case class ya da üst düzey mühürlü bir toplam türü için derleme zamanında bir `T is Bintel.Parsable` üretir
++       `Bintel.parse[T]` onu bulsun diye bir given olarak bağlanan `BintelInlinable.parsable[T]`. Üretecin
++       planlayamadığı bir tür — alan konumunda bir toplam türü, bir `Map`, erişilebilir bir örneği olmayan bir alan —
++       biçimi adlandıran bir derleme hatasıdır.
++   entry .derived   bir case class için yapısal örnek, çağrıldığında yansıtılır
++       Makro yoktur: `Lucid[Self]`, `#parse` çağrısıyla birlikte gelir. Bir `derives` yan tümcesi için
++       `ForBintel.derived` metodunun sarmaladığı şey budur.
++   entry .ForBintel   `derives` yan tümcesi taşıyıcısı: `case class Play(…) derives BintelInlinable.ForBintel`
+
 @ 0 22 0 0a35b11d59ab53ab1ae1e95a904b9e9a
 +         `Self` türlü bir tür sınıfı bir `derives` yan tümcesinde yer alamaz; bu yüzden yan tümcenin
 +         `Play` türünün companion nesnesine, üretecin celbetmesinin onu bulduğu yere sentezlediği şey bu parametreli
@@ -668,32 +668,20 @@ jiku 2 language
 +       bu örnek yalnızca öğenin örneğini merdivende erişilebilir kılmak için vardır;
 +       bir koleksiyonun bağımsız bir BinTEL biçimi yoktur ve üretecini doğrudan çağırmak bunu söyleyen
 +       bir derleme hatasıdır.
-+   entry #parse   kod üreteci: değerin yükündeki okuyucunun bir `Expr` ifadesinden değerin bir `Expr` ifadesine
++   entry #parse   kod üreteci: değerin yükündeki okuyucu için bir `Term`'den değer için bir `Term`'e
 +   entry #absent   bu türdeki bir alanın, indeksi yapı gövdesine hiç gelmediğinde verdiği kod
 +       Geçersiz kılınmadıkça `Tel.Error(Absent)` ile işlemin kesilmesi; ilkel örnekler, çalışma zamanı örnekleri gibi,
 +       hata bildirip bir nöbetçi değerle (`0`, `false`, `t""`) devam eder.
 
-!         A `Self`-typed typeclass cannot appear in a `derives` clause, so this parameterized
-!         subtrait — which *is* a `Play is Inlinable` — is what the clause synthesizes into
-!         `Play`'s companion, where the generator's summon finds it; the resolution ladder
-!         unwraps the delegate so structural instances keep their generator identities.
-!     entry .derived   the carrier over `Inlinable.derived[value]`
-!     entry #parse   delegates to the wrapped instance's generator
-!     entry #absent   delegates to the wrapped instance's absence handling
-!   entry .int   the leaf generator for `Int`, mirroring `Tel.Parsable`'s instance, with its `Absent`/`NotScalar` split
-!   entry .long   the leaf generator for `Long`
-!   entry .boolean   the leaf generator for `Boolean`
-!   entry .double   the leaf generator for `Double`, parsing the atom's text
-!   entry .text   the leaf generator for `Text`: the atom, `Absent` if there is none
-!   entry .string   the leaf generator for `String`
-!   entry .iterable   a collection of an inlinable element, gathered occurrence by occurrence in field position
-!       In field position the deriving generator never calls this instance's generator: it
-!       gathers each occurrence of the keyword through the element's own. A lone entry read as a
-!       collection is one element, as the runtime `Tel.Parsable.iterable` behaves.
-!   entry #parse   the code generator: `Expr`s of the reader and the current indent, to an `Expr` of the value
-!   entry #absent   the code a field of this type yields when its keyword never arrives
-!       An abort with `Tel.Error(Absent)` unless overridden; the primitive instances raise and
-!       continue with a sentinel.
+@ 0 7 0 144f1c15bbf5e7ac1e606a5395e27720
++       Trait, `Tel.Parsable` türünün makro zamanındaki karşılığıdır: bir örneğin `#parse` metodu
++       okuyucu için bir `Term` ve — bir TEL değeri, kapsamı girintisine bağlı olan bir *girdi* olduğu için —
++       geçerli girinti için bir `Term` alır ve doğrudan üretilmiş ayrıştırıcıya eklenen, kodu çözülmüş
++       değer için bir `Term` döndürür. Mühürlü bir toplam türünün aktarım biçimi,
++       varyantın kebab-case adıyla anahtarlanmış tek bir çocuk bileşiktir; bu yüzden üretilen kod
++       o anahtar sözcüğe göre yönlendirme yapar ve varyantı yerinde ayrıştırır. Özyinelemeli bir tür,
++       kapsamdaki kendi nominal `Tel.Parsable` örneği üzerinden düğümlenir.
+
 @ 0 21 0 18785f5bce1c767c1def911aeecbf8e6
 +         `Self` türlü bir tür sınıfı bir `derives` yan tümcesinde yer alamaz; bu yüzden yan tümcenin
 +         `Play` türünün companion nesnesine, üretecin celbetmesinin onu bulduğu yere sentezlediği şey bu parametreli
@@ -712,7 +700,7 @@ jiku 2 language
 +       Alan konumunda türeten üreteç bu örneğin üretecini hiçbir zaman çağırmaz: anahtar sözcüğün
 +       her oluşumunu öğenin kendi üreteci üzerinden toplar. Koleksiyon olarak okunan tek bir girdi,
 +       çalışma zamanındaki `Tel.Parsable.iterable` gibi tek bir öğedir.
-+   entry #parse   kod üreteci: okuyucunun ve geçerli girintinin `Expr` ifadelerinden değerin bir `Expr` ifadesine
++   entry #parse   kod üreteci: okuyucu ve geçerli girinti için `Term`'lerden değer için bir `Term`'e
 +   entry #absent   bu türdeki bir alanın, anahtar sözcüğü hiç gelmediğinde verdiği kod
 +       Geçersiz kılınmadıkça `Tel.Error(Absent)` ile işlemin kesilmesi; ilkel örnekler hata bildirip
 +       bir nöbetçi değerle devam eder.

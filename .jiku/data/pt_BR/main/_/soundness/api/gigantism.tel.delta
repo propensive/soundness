@@ -1,0 +1,863 @@
+jiku 2 language
+
+@ 0 1 0 0600c2836291eda01e8e3305d0418afd
++ info   um vocabulário para escrever macros: um único `Term`, um único `Type`, `Symbol` e toda instância given em escopo
+
+@ 0 4 0 185594fbcc8efb31120868bb3086f8c5
++     _Gigantism_ é o vocabulário em que as macros do Soundness são escritas, e o de qualquer
++     biblioteca que escreva as suas próprias. Ele toma o lugar de `scala.quoted.Expr` e da API
++     `quotes.reflect`, que dão a uma macro duas visões de um programa, uma tipada e outra
++     estrutural, e uma conversão a escrever cada vez que ela passa de uma para a outra.
+
+@ 0 7 0 034e2fcc0588f32f17343c8986d2ed77
++     Aqui há uma única coisa de cada tipo. Um `Term` é um termo de um programa. Um `Term of Int`
++     é um termo cujo tipo estático é `Int`, um `Term.Apply` é um cuja forma é uma aplicação, e um
++     `Term.Apply of Int` é ambos. Um `Type` é um tipo, e um `Type of Text` é estaticamente
++     conhecido como `Text`. Um `Symbol` é uma definição, de uma espécie como `Symbol.Class` ou
++     `Symbol.Method`. Cada um é o próprio objeto do compilador por trás de um tipo opaco, de modo
++     que nenhum depende do caminho de um `Quotes`, e um valor de qualquer um deles pode ser
++     guardado, devolvido e reunido como qualquer outro.
+
+@ 0 8 0 0eb689ff69e8e60906e305f2442462eb
++     Uma implementação de macro recebe `Term`s e devolve um. O seu resultado é declarado como um
++     `Macro[topic]`, um termo cujo tipo é `topic` ou mais estreito, feito onde os `Quotes` do
++     compilador estão à mão, de modo que não precisa de cláusula `using`. Uma quote é um `Term`
++     onde quer que se espere um, e um `Term of topic` é inserido como um valor de `topic`:
++
++     ```scala fuel
++     typecheck
++     ##
+
+% 0 1 0 01c98a1694a632f00717621dea7b3e19
+
+% 0 3 0 05b3280734e108cf0a3eb81a5393e781
+
+@ 0 6 0 06943f108ededb7b067a78381a02032c
++     O método inline que o insere é escrito como sempre foi, `inline def
++     sonnet(inline quatrains: Int): Int = ${sonnetLines('quatrains)}`. A forma de um termo ou de
++     um tipo é casada como um padrão, `case Term.Apply(function, arguments*)` ou `case
++     Type.Applied(constructor, arguments*)`. Uma operação que pode não encontrar nada dá um
++     `Optional`: não há nenhum `noSymbol` a testar. Uma macro relata um erro com o `halt` de
++     fulminate, numa `Position`.
+
+@ 0 6 0 015349180993c32b1620f4ef76c07e7c
++     As outras partes da biblioteca são mais antigas. `every[T]` reúne *toda* instância given de
++     `T` visível onde é chamado, incluindo instâncias mutuamente ambíguas, que um `summon` comum
++     rejeita, em um `Every[T]`. É assim que uma biblioteca permite que um usuário ative várias
++     opções de uma vez importando vários givens: o decodificador de `Boolean` reúne
++     `Every[Truth]`, e os sockets de coaxial reúnem `Every` opção de socket em escopo.
++     `metaprogramming.imports` lista os imports em escopo no local de chamada de uma macro.
+
+@ 0 8 0 172bab2f54de510b1f2f779afdd36b90
++     O vocabulário e `metaprogramming` acessam a API interna do compilador
++     (`dotty.tools.dotc`), então estão presos à versão do compilador com que o Soundness é
++     construído. Uma biblioteca que apenas nomeia `Term`, `Type` ou `Position` numa assinatura não
++     precisa do compilador no seu classpath. A biblioteca tem um único source set,
++     `gigantism.core`. `Term`, `Type`, `Symbol`, `Lucid`, `Macro`, `Every`, `every`, `term`,
++     `untyped`, `Metaprogramming` e `metaprogramming` são exportados para o guarda-chuva
++     `soundness`; `Pattern`, `Definition`, `Statement`, `Tree` e `Position` são alcançados como
++     `gigantism.Pattern` e assim por diante, ou com `import gigantism.*`.
+
+% 0 1 0 0c2dfcd9f1b87d2d163cb755360a947f
+
+% 0 1 0 09d86daa53118095043d1717d0459f62
+
+% 0 1 0 1a5cc911caea5384148a1a865c0cc87c
+
+% 0 1 0 05b6dfe5f3189b6a0d9cfa50077721ac
+
+% 0 1 0 1bce562b9ec6aaef0fdb047a1bfde797
+
+@ 0 1 0 0d085ac1b77963df01ae900268bbb59c
++ entry .Term   um termo de um programa, como uma macro o vê: `Term of Int` é um termo cujo tipo estático é `Int`
+
+% 1 1 0 0eb6fd893f133ad20ad3f9f95ca7f16a
+
+@ 0 7 0 1f68aa889e82e4901729aad3b6a16823
++       Um único tipo representa o que `scala.quoted` divide em `Expr[topic]` e
++       `quotes.reflect.Term`. Um `Term of topic` é um termo cujo tipo estático é `topic`, e é
++       inserido numa quote como um valor desse tipo. Um `Term of (? <: topic)` é conhecido por um
++       limite: é o que uma busca por uma instância given encontra, e a forma como se passa uma
++       capability, uma função ou um array, já que o tipo de cada um pode ser o limite do tópico de
++       um termo onde não pode ser o tópico. Um `Term` simples não diz nada do seu tipo, e nem
++       precisa ser um valor: a função de um `Term.Apply` é uma referência a um método.
+
+@ 0 6 0 1446a5a9ed4bff791b6a9fe404efb004
++       Um termo cuja forma é conhecida tem um subtipo de `Term`, como `Term.Apply` ou
++       `Term.Literal`, que é casado como um padrão. O argumento de um método inline chega envolvido
++       em `Term.Inlined`, de modo que uma macro aplica `.uninlined` a um termo antes de casar com a
++       sua forma. As formas que decidem o que é avaliado (`Term.Match`, `Term.If`, `Term.While`,
++       `Term.Lambda` e outras) também são membros de `Term`, herdados de `TermShapes`.
+
+% 2 1 0 1949e492ea7d46931f44e5fb59935916
+
+% 3 1 0 15f73772311243a813b8eaf0d983e42f
+
+% 4 1 0 105b916190782ce61f4546389b4a5eb3
+
+% 5 1 0 08c58be599fa5e6200ecf6a210025917
+
+% 0 1 0 1eaf9b2868ea62c605c63e66459d6bb9
+
+% 0 1 0 1fbd9a90c33fe5a01133c9ee20261c98
+
+% 0 1 0 01e9cc1b14ad02e6184454b3f77b70db
+
+% 0 1 0 0b10fdc3c8617c8e10ce74d5b1349a7e
+
+% 0 1 0 009b1ef59e92f7671b450d38f3f218c0
+
+% 0 1 0 082b270148806bc60ea0f88ba8a11e74
+
+% 0 1 0 0c7d105a5a7366620d6c82bb4d9c0385
+
+% 2 1 0 13a642d787d1cdaa1954bc234564498d
+
+% 3 1 0 1ef1b56b73f8618e0670b2ed4c8a512c
+
+@ 0 4 0 0708cffbe94cc97a0e5f572cc730152e
++       Uma `Expr[topic]` é um `Term of topic` por si só, ou com `term`; um `Term of topic` é uma
++       `Expr[topic]` por si só onde há um `Quotes` em escopo, ou com `.expr`. As operações que
++       examinam o interior de um termo, `children`, `fold`, `sweep` e `rewrite`, são as de `Tree`.
+
+% 1 1 0 04b9964fd830f7e41bfea8b57f60c346
+
+% 0 1 0 11e043ae84cd48e30e2f45eebbeef5e2
+
+% 1 1 0 18d4f66fc69dcfe91d2f0d2f916ecf5e
+
+% 0 1 0 1fb7a832f5893ca6157c315ae105f8b8
+
+@ 0 44 0 18326c94c2e97a0315c735648ad36e75
++   entry .apply   o termo de um valor que é conhecido quando a macro roda: `Term(42)`
++       O valor precisa de uma instância `ToExpr`. O tipo estático do termo pode ser qualquer
++       supertipo do tipo do valor, de modo que ele assume o tipo que o contexto espera.
++   entry .termIsExpr   a conversão de um `Term of topic`, ou de um limitado por `topic`, para uma `Expr[topic]`
++       É por causa dela que um termo é inserido numa quote sem nenhuma conversão escrita.
++   entry .exprIsTerm   a conversão de uma `Expr[topic]` para um `Term of topic`
++       É por causa dela que uma quote fica onde quer que se espere um `Term`.
++   entry .summon   a instância given de um tipo em escopo onde a macro é expandida, ou `Unset`
++       `Term.summon[topic]` dá um `Optional[Term of (? <: topic)]`: o que é encontrado é uma
++       instância do tipo, cujo próprio tipo é muitas vezes mais estreito.
++       `Term.summon(tpe, ignoring*)` recebe o tipo como um valor e dá um `Optional[Term]`, a partir
++       de uma busca que passa por cima das definições given que lhe mandam ignorar.
++   entry .summonAll   toda instância given de um tipo em escopo, na ordem em que o compilador as prefere
++       Cada busca ignora as instâncias já encontradas. Duas que são ambíguas entre si são ambas
++       encontradas. É disso que `every` é feito.
++   entry .search   a instância given de um tipo mantido como valor, ou um `Term.Failure` onde não há nenhuma
++       Como `.summon(tpe, ignoring*)`, mas uma busca que falha deixa o que o compilador tinha
++       montado quando desistiu, um `Term.Failure`, cuja `explanation` é o relato do compilador
++       sobre a falha.
++   entry .unavailable   o relato do compilador sobre por que uma busca não encontra nenhuma instância given, ou `Unset` onde encontra uma
++   entry .assuming   a instância given que uma busca encontraria se houvesse instâncias de alguns outros tipos em escopo
++       `Term.assuming(givens*)(tpe)` não tem equivalente na API padrão. O termo encontrado pode se
++       referir às instâncias supostas, e então só pode ser examinado, não inserido.
++   entry .list   o termo de uma `List` de termos
++       `Term.list[element](terms)` recebe uma `List[Term of (? <: element)]` e é um `Term of
++       List[element]`. O tipo do elemento não é inferido a partir de uma lista de termos
++       limitados, por isso é escrito.
++   entry .varargs   uma lista de termos como argumento repetido
++       `Term.varargs[element](terms)` é um `Term of scala.Seq[element]`, inserido como
++       `${…}*`. Uma segunda forma, `Term.varargs(element, terms)`, recebe o tipo do elemento como
++       um `Type`, para um parâmetro de um método que a macro procurou.
++   entry .tuple   o termo de uma tupla de termos, em ordem, qualquer que seja o tipo de cada um
++   entry .lambda   o termo de uma função de um ou de dois parâmetros, cada um com um nome e um tipo
++       O corpo é feito a partir dos termos que se referem aos parâmetros. `Term.Lambda` faz uma
++       função com qualquer número de parâmetros.
++   entry .classOf   a classe dos valores de um tipo, tal como `classOf` a dá
++   entry .construct   o termo que cria uma nova instância de uma classe a partir dos argumentos do seu construtor
++       `Term.construct(tpe, arguments*)` usa o construtor primário;
++       `Term.construct(tpe, constructor, arguments*)` usa um dos `constructors` da classe, como
++       uma classe Java exige.
++   entry .expr   um `Term of topic` como uma `Expr[topic]`
++   entry .value   o valor de um termo que é uma constante, ou `Unset`
++       Precisa de uma instância `FromExpr` para o tipo do termo. Uma macro que precisa do valor
++       diz o que está errado onde não há nenhum: `count.value.or(halt(m"the count must be a
+
+% 0 1 0 15bb33fce8ca76a31b08acdf2dbf1c91
+
+@ 0 18 0 06fcbb66774f5ef80d50b86c3c4a6bcc
++   entry .narrow   o mesmo termo num tipo estático que se verifica que ele tem: `term.narrow[Int]`
++       Um termo que não tem o tipo é um erro na macro, relatado onde ela é expandida. É assim que
++       um termo que uma macro criou, como um `Term.Block`, se torna um `Term of Int` a devolver.
++   entry .tpe   o tipo de um termo, como um `Type`
++   entry .show   o termo como texto-fonte
++   entry .symbol   a definição a que um termo se refere, se ele se referir a uma
++   entry .position   onde o termo foi escrito, como uma `Position`
++   entry .underlying   o termo que um argumento representa, com cada nome local substituído pelo valor com que é definido
++   entry .uninlined   o termo por baixo dos invólucros `Inlined` em que chega o argumento de um método inline
++       O que se sabe do tipo estático do termo é mantido; a sua forma não.
++   entry .select   o termo que seleciona um membro deste, pelo seu símbolo ou pelo seu nome
++       Pelo nome, o tipo do termo precisa ter um único membro com esse nome; uma entre várias
++       sobrecargas é selecionada pelo seu símbolo, ou resolvida a partir dos seus argumentos com
++       `.call`.
++   entry .call   a aplicação de um membro de um dado nome, com a sobrecarga resolvida a partir dos argumentos
++   entry .betaReduce   o mesmo termo, com um literal de função aplicado onde é escrito substituído pelo seu corpo
++   entry .parts   as partes literais de uma string interpolada, cada uma um `Term.Literal of String` com a sua própria posição
++   entry .Varargs   casa com um argumento repetido que foi escrito por extenso, dando os seus termos como uma `List`
+
+% 1 1 0 0a8f81a92cd3a8c60c6b57065f0eee3a
+
+@ 0 4 0 0c9a0e4a5bc6d9b4055f9231d70701f2
++         A contrapartida de `Term.varargs`: `case Term.Varargs(elements) =>` casa com um `Term
++         of scala.Seq[element]` escrito como argumentos literais.
++     entry .unapply   os termos de um argumento repetido, se foram escritos um a um
++   entry .Apply   a forma de um termo que aplica uma função a uma cláusula de argumentos
+
+% 1 1 0 05d395d3db6fa6a71fe5f4bb49ba86ba
+
+@ 0 11 0 1a12b0322372ffd303271d53400a59a6
++         Casado com os seus argumentos escritos um a um, `Term.Apply(function, argument)`, ou todos
++         juntos, `Term.Apply(function, arguments*)`, e criado da mesma maneira.
++     entry .fun   a função que é aplicada
++     entry .args   os argumentos, como uma `List`
++   entry .TypeApply   a forma de um termo que aplica uma função a tipos: `Term.TypeApply(function, types*)`
++   entry .Select   a forma de um termo que seleciona um membro de um qualificador: `Term.Select(qualifier, name)`
++     entry .qualifier   o termo do qual o membro é selecionado
++     entry .name   o nome do membro
++   entry .Ident   a forma de um termo que é um identificador simples: `Term.Ident(name)`
++     entry .name   o identificador
++   entry .Literal   a forma de um termo que é uma constante literal: `Term.Literal(value)`
+
+% 1 1 0 15fd2e893bc4f5840809afe2f539396d
+
+@ 0 3 0 090b0b66fa9726321245a691c7d538f6
++         O valor é um `Any`, então é casado no seu tipo: `case Term.Literal(text: String)`.
++     entry .value   a constante
++   entry .Inlined   a forma de um termo em que a chamada de um método inline, ou o seu argumento, foi expandida
+
+% 1 1 0 0c3831b606a48d2f166401d5507ef45d
+
+@ 0 10 0 115286d96df5ddd305368a2307e44dc9
++         `Term.Inlined(bindings, body)`: as definições que a expansão vincula, e o termo para o
++         qual elas estão em escopo.
++     entry .body   o termo para o qual as vinculações estão em escopo
++     entry .bindings   as definições que a expansão vincula
++     entry .call   a chamada que foi expandida, que o argumento de um método inline não tem
++     entry .wrap   a mesma expansão, com as mesmas vinculações, de outro corpo
++   entry .Typed   a forma de um termo ao qual se atribui um tipo: `Term.Typed(term, tpe)`
++     entry .body   o termo ao qual se atribui o tipo
++     entry .ascription   o tipo atribuído
++   entry .Block   a forma de um termo que é um bloco: `Term.Block(statements, result)`
+
+% 1 1 0 0cc4c49ce444d4a30aac4014e8153b54
+
+@ 0 5 0 09094587dc8347e3134fa79ac0574b8a
++         As suas instruções são termos e definições; o seu resultado é o termo que é o seu valor.
++         Uma macro que define um `val` local devolve um bloco com a definição e o termo que a usa.
++     entry .statements   as instruções, cada uma um `Term` ou uma `Definition`
++     entry .result   o termo que é o valor do bloco
+
+@ 0 1 0 0fb9e01f8d1d445204bc287a513869bb
++ entry .TermShapes   o mixin que contém as formas de `Term` que decidem o que é avaliado, e as de uma função
+
+% 1 1 0 1f382dfecb37f01910940e3ecd998c1d
+
+@ 0 2 0 12b07210a73eb3390bc06a8fbde57d21
++       Não é nomeado diretamente: `object Term` o herda, de modo que os seus membros são usados
++       como `Term.Match`, `Term.If`, `Term.Lambda` e assim por diante.
+
+% 1 1 0 156e233d371e5dce13414331dda23b48
+
+@ 0 4 0 1503d105ef1f423112111366fc826c29
++   entry #Match   a forma de um `match`: `Term.Match(scrutinee, cases)`
++     entry .scrutinee   o termo que é casado
++     entry .cases   os casos, cada um um `Term.Case`
++   entry #Case   um caso de um `match` ou de uma função parcial: um padrão, talvez uma guarda, e um corpo
+
+% 1 1 0 0182c7ff1525cc4e02a28be235bb33ed
+
+@ 0 16 0 17cc24a47a9325230c412f5e8a06e67f
++         `Term.Case(pattern, guard, body)`, ou `Term.Case(pattern, body)` para criar um sem
++         guarda. É uma `Tree`, e não um termo propriamente dito.
++     entry .pattern   o `Pattern` contra o qual o valor é casado
++     entry .guard   a condição depois de `if`, se houver uma
++     entry .body   o termo que é o valor do caso
++   entry #If   a forma de uma condicional: `Term.If(condition, affirmative, negative)`
++   entry #While   a forma de um laço: `Term.While(condition, body)`
++   entry #Assign   a forma de um termo que dá um novo valor a uma `var`: `Term.Assign(target, value)`
++   entry #This   a forma de um termo que é `this`, da classe que ele nomeia
++   entry #New   a forma de um termo que é o `new` de um tipo, antes de o seu construtor ser aplicado
++       Apenas casado: uma nova instância é criada com `Term.construct`.
++   entry #Repeated   os elementos de um argumento repetido, escritos um a um
++       Encontrado por baixo de um `Term.Typed`. `Term.Varargs` casa com os dois juntos, e
++       `Term.varargs` os cria.
++   entry #Closure   a forma de um termo que cria um valor de função a partir de um método
++   entry #Lambda   a forma de um literal de função: `Term.Lambda(parameters, body)`
+
+% 1 1 0 01bd890d3775702d1dbb27494ce00695
+
+@ 0 7 0 1ce141f4381c5fff060995e7a68f8de7
++         Uma função parcial escrita como casos é um deles, cujo corpo é um `Term.Match`, e uma
++         função de contexto também. `Term.Lambda(parameters, result)(body)` cria uma função com os
++         parâmetros dados, cada um com um nome e um tipo, cujo corpo é feito a partir dos termos
++         que se referem a eles.
++     entry .parameters   os parâmetros, cada um um `Symbol.Field`
++     entry .body   o corpo da função
++   entry #Failure   a forma do que `Term.search` deixa quando não encontra nenhuma instância given
+
+% 1 1 0 1ac7b58b6e6c2848078fa214106c6c08
+
+@ 0 4 0 06716e59381a962417cec05a995c08a9
++         Não é um termo que possa ser inserido.
++     entry .explanation   o relato do compilador sobre a falha, nas palavras que ele usaria para relatá-la
++     entry .diagnosis   o relato que um given de diagnóstico deu da falha, se algum foi candidato
++   entry #implementation   o termo de um objeto anônimo que estende uma interface e define alguns dos seus métodos
+
+@ 0 3 0 084dd688847a2a5608acece44cda1066
++ entry .term   uma `Expr[topic]` como um `Term of topic`
++     Uma extensão sobre `scala.quoted.Expr`. A conversão também é implícita, de modo que só é
++     escrita onde não se espera nenhum `Term`.
+
+@ 0 3 0 08e87e066f2ebff115893e4d6ea60b06
++ entry .untyped   uma `Expr` como um `Term` que não diz qual é o seu tipo
++     Para uma `Expr` de um tipo que captura, como uma capability ou uma função impura, que não
++     pode ser o tópico de um `Term`.
+
+@ 0 1 0 0b4e76b17e304b151d82fcabcea2ba86
++ entry .Type   um tipo de um programa, como uma macro o vê: `Type of Text` é estaticamente conhecido como `Text`
+
+% 1 1 0 1353155fa3e3b503080901f0af16ee45
+
+@ 0 4 0 18bd17dce511f22d03e763ec5502e174
++       Um único tipo representa tanto `scala.quoted.Type[topic]` quanto `quotes.reflect.TypeRepr`.
++       `Type[topic]` é o `Type of topic` de um parâmetro de tipo que é `Lucid`, e pode ser de
++       qualquer kind: `Type[List]` é um `Type of List`. Um tipo cuja forma é conhecida tem um
++       subtipo de `Type`, casado como um padrão:
+
+% 2 1 0 1f3571f3c6dc8a791aac8dac0e28899d
+
+% 3 1 0 05343c38e47f5123104e93fabea0eef7
+
+% 4 1 0 1ca3e1c05cc05c8503bd9b5c7f19bd00
+
+% 5 1 0 0aa61d878e270472083319741336680d
+
+% 0 1 0 159151b1d2ce380307b96d05c2f223c2
+
+% 0 1 0 169bef5faef6ccc20ae3f32e311e7827
+
+% 0 1 0 193a93d5c00e0c66180310c562076fd5
+
+% 0 1 0 19dd2642224376400371588e54038f9c
+
+% 0 1 0 19970ae3408232881ef891635a0ad736
+
+% 0 1 0 16571fd0d90b361f014a709e850f7ac6
+
+% 0 1 0 1ec003557861e31b06fbbc43ea804658
+
+% 1 1 0 09a8af7fb37a3c3c084acc90fbfae3fe
+
+@ 0 4 0 08786cc18ba2a9df1b939898022f912e
++       Dois tipos são comparados com `<:<` e `=:=`. Um `Type of topic` é a evidência
++       `Lucid[topic]` onde quer que ela seja pedida, de modo que pode ser nomeado numa quote; um
++       `Type` cujo tópico não é conhecido casa com um padrão de quote. As formas dos tipos de
++       método, dos tipos de função e dos limites são herdadas de `TypeShapes`.
+
+% 0 1 0 163009187bfe9f3c0d2107e5a1c177b4
+
+% 0 1 0 11a4604b87a778a81561be0df72fe3f9
+
+% 1 1 0 1bb94ed201f124fa09a153ea5728a97d
+
+@ 0 35 0 0077a3f13f4971cd0d2736ddd7cada11
++   entry .apply   `Type[topic]`: o tipo de um parâmetro de tipo `Lucid`, como um valor
++       Uma anotação `@scala.caps.internal.inferred` mais externa, que esconderia a forma do tipo
++       de todo padrão, é removida. `Type(repr)` faz um `Type` de um
++       `quotes.reflect.TypeRepr`, para uma macro que só em parte é escrita neste vocabulário, e
++       não a remove.
++   entry .untyped   `Type.untyped[topic]`: o mesmo tipo, como um `Type` que não diz o que ele é
++       Para um tipo que captura, como `value => result`, que não pode ser um tópico.
++   entry .typeFromQuoted   um `Type of topic` como um given, onde quer que `topic` seja `Lucid`
++   entry .typeIsQuoted   a conversão de um `Type of topic` para um `scala.quoted.Type[topic]`
++   entry .quoted   a evidência de que `topic` é `Lucid`, para um tipo que só é mantido como um valor
++   entry .tuple   o tipo de uma tupla cujos elementos têm os tipos dados, em ordem
++   entry .show   o tipo como seria escrito, com cada nome por extenso
++       Dois tipos que são mostrados da mesma forma são o mesmo tipo.
++   entry .short   o tipo como seria escrito onde todo nome nele está em escopo
++   entry .dealias   o tipo que um alias representa
++   entry .widen   o tipo do valor de um tipo singleton
++   entry .simplified   o mesmo tipo, escrito da forma mais simples que o compilador consegue
++   entry .repr   o tipo como um `quotes.reflect.TypeRepr`, para um chamado ainda escrito contra a API padrão
++   entry .arguments   os tipos aos quais um construtor de tipos é aplicado neste tipo; nenhum, onde não é uma aplicação
++   entry .symbol   a definição a que um tipo se refere, se ele se referir a uma: a sua classe, ou o alias que ele nomeia
++   entry .termSymbol   a definição de cujo valor um tipo singleton é o tipo, se ele for o tipo de uma
++   entry .classSymbol   a classe dos valores de um tipo, vista através dos seus aliases, se ele tiver uma
++   entry .companion   o objeto companheiro de um tipo, se ele tiver um
++   entry .methods   os métodos que um valor deste tipo tem, os da sua própria classe e os que ela herda
++   entry .memberType   o tipo que um membro tem num valor deste tipo
++       O tipo com que é declarado, com os argumentos deste tipo no lugar dos parâmetros da sua
++       classe. Para um método, é um `Type.Method`.
++   entry .baseType   este tipo como uma instância de uma classe que ele estende: `Iterable[Text]`, para `List[Text]`
++   entry .typeMember   o tipo que um membro de tipo de um dado nome é num valor deste tipo, se ele tiver um
++   entry .term   o termo de que um tipo singleton é o tipo, onde se pode referir a ele
++   entry .singleton   se um tipo tem exatamente um valor: o tipo de um caminho estável, ou de um literal
++   entry .Ref   a forma de um tipo que se refere a um tipo nomeado: `Type.Ref(name)`
++     entry .name   o nome do tipo
++     entry .prefix   o tipo do qual o nome é membro, que um tipo local ou um parâmetro de tipo não tem
++   entry .Applied   a forma de um tipo que aplica um construtor de tipos a argumentos
+
+% 1 1 0 18dc1eb1aa2679641a77d5ed59193988
+
+@ 0 5 0 1183125aeb61bb9901cc2d4a6b75ba38
++         Casado com os seus argumentos escritos um a um, `Type.Applied(constructor, argument)`,
++         ou todos juntos, `Type.Applied(constructor, arguments*)`, e criado da mesma maneira.
++     entry .constructor   o construtor de tipos
++     entry .args   os argumentos, como uma `List`
++   entry .Constant   a forma do tipo singleton de um literal: `Type.Constant(value)`
+
+% 1 1 0 1e55a015781b616d042b7bb955aba00d
+
+@ 0 6 0 1059a74ebe0498ca1b6ed2efdbe3228e
++         O valor é um `Any`, então é casado no seu tipo: `case Type.Constant(name:
++         String)`. Um tipo que foi escrito como um alias só é um depois de `dealias`.
++     entry .value   o literal
++   entry .Union   a forma de um tipo cujos valores são os de um ou outro de dois tipos: `Type.Union(left, right)`
++   entry .Intersection   a forma de um tipo cujos valores são os de ambos os tipos: `Type.Intersection(left, right)`
++   entry .Refinement   a forma de um tipo que diz mais sobre um dos membros do seu pai
+
+% 1 1 0 17f9a003ab1abcde172b5e4a967de8f2
+
+@ 0 14 0 10765c70d20bbbb51d2ee4e3b27f7b5e
++         `Type.Refinement(parent, name, alias)` casa com e cria um tipo cujo membro de tipo
++         `name` é fixado como um alias, ou apenas limitado, onde é dado como um `Type.Bounds`.
++     entry .value   um tipo que é o do seu pai, com um membro de valor do nome e do tipo dados
++     entry .parent   o tipo que é refinado
++     entry .name   o nome do membro
++     entry .info   como o membro é declarado: para um membro de tipo, os seus `Type.Bounds`
++     entry .member   aquilo a que o membro é refinado
++   entry .Annotated   a forma de um tipo que leva uma anotação, sobre o tipo que ela anota
++     entry .annotation   a anotação, como o termo que a constrói
++     entry .annotating   outro tipo, levando a mesma anotação que este
++   entry .Lambda   a forma de um construtor de tipos escrito como uma função de tipos, sobre o seu corpo
++       `Type.Lambda(t"element")(_ => …)` cria `[element] =>> …`.
++   entry .ByName   a forma do tipo de um parâmetro by-name, `=> result`
++   entry .Repeated   a forma do tipo de um parâmetro repetido, `element*`
+
+@ 0 1 0 148d34f1d0dde88a01b984660bc5f446
++ entry .TypeShapes   o mixin que contém as formas de `Type` para métodos, funções e limites
+
+% 1 1 0 03b124b1ccd014860249f115c1004907
+
+@ 0 2 0 0375e128644b17fd14f6991f71afb322
++       Não é nomeado diretamente: `object Type` o herda, de modo que os seus membros são usados
++       como `Type.Method`, `Type.Bounds`, `Type.function` e assim por diante.
+
+% 1 1 0 13e7c850a997e1cf0f01b6305b7554e7
+
+@ 0 6 0 1f70a246ad927ae91e8232cae81e42ae
++   entry #function   o tipo de uma função dos parâmetros dados para um resultado
++   entry #contextual   o tipo de uma função de contexto cujos parâmetros são instâncias given
++   entry #Contextual   a forma do tipo de uma função de contexto, vista através dos seus aliases
++     entry .parameters   os tipos das instâncias given que ela recebe
++     entry .result   o tipo do seu resultado
++   entry #Method   a forma do tipo de um método com uma cláusula de parâmetros: `Type.Method(parameters, result)`
+
+% 1 1 0 0fd6b09de1f7681e1d5a3b819b357bf0
+
+@ 0 14 0 00466a4bcc25a6a4117f38530d44bcd4
++         O resultado é outro `Type.Method` onde há mais uma cláusula. É o que o símbolo de um
++         método tem como sua `info`, e o que `memberType` dá para um método.
++     entry .parameters   os tipos dos parâmetros
++     entry .names   os nomes dos parâmetros
++     entry .result   o tipo da aplicação do método a eles
++     entry .contextual   se os parâmetros são instâncias given: uma cláusula `using`
++   entry #Polymorphic   a forma do tipo de um método que recebe parâmetros de tipo, sobre o resto do seu tipo
++     entry .result   o tipo do resto do método
++     entry .names   os nomes dos parâmetros de tipo
++     entry .parameters   os tipos que representam os parâmetros de tipo no resto do tipo do método
++   entry #Bounds   a forma do que se sabe de um tipo que não é conhecido exatamente: `Type.Bounds(lower, upper)`
++       Aparece onde um argumento de tipo é um curinga, `List[? <: Text]`, e para um membro de
++       tipo abstrato. `Type.Bounds()` é o curinga `?`.
++   entry #Flexible   a forma de um tipo que veio do Java, onde nada diz se os seus valores podem ser `null`
+
+@ 0 6 0 09fd7f9c65450229120dbdab4fbe2a88
++ entry .Lucid   a evidência de que uma macro consegue ver o que um tipo é: `[topic: Lucid]`
++     `Lucid[topic]` é a própria evidência do compilador, `scala.quoted.Type[topic]`, sob um nome
++     que diz o que ela significa para o tipo: o tipo existe como um valor quando a macro roda, de
++     modo que uma quote pode mencioná-lo. O parâmetro de tipo de uma macro é lúcido se for
++     declarado `[topic: Lucid]`, e também o é um tipo que um padrão de quote vincula. Uma macro
++     não manipula a evidência: ela recebe o tipo como um valor, onde precisa de um, de
++     `Type[topic]`.
+
+@ 0 13 0 12cacedebbc3b4e508f5bf238961f338
++ entry .Macro   o que uma macro dá: `Quotes ?=> Term of (? <: result)`
++     Um termo cujo tipo é `result` ou mais estreito, feito onde os `Quotes` do compilador estão à
++     mão. Uma implementação de macro é declarada com ele como resultado, `def twice(value: Term of
++     (? <: Int)): Macro[Int] = '{$value*2}`, e por isso não precisa de cláusula `(using Quotes)`.
++     Os `Quotes` estão em escopo no seu corpo, são repassados a outra implementação que ela chama,
++     como em `def fourfold(value: Term of Int): Macro[Int] = twice(twice(value))`, e são
++     fornecidos pelo splice de onde ela é chamada, `${twice('value)}`. Ela recebe parâmetros de
++     tipo como qualquer método: `def titled[topic: Lucid]: Macro[Text]`. O alias é covariante: o
++     corpo pode dar um termo de um tipo mais estreito do que o que a macro declara, sem atribuição
++     de tipo, e um `Macro[Int]` é um `Macro[Any]`. O que um `Macro[Int]` dá é conhecido por um
++     limite, então não pode ser passado a um parâmetro tipado exatamente como `Term of Int`: um
++     parâmetro que recebe o resultado de outra macro é declarado `Term of (? <: Int)`, como o de
++     `twice`. Uma cláusula `(using Quotes)` permanece para um auxiliar, e para um método cujo
++     resultado é exatamente um `Term of result`.
+
+@ 0 1 0 110fc5579e008df10e021f0427249e7b
++ entry .Bounded   a evidência de que um tipo é outro, ou um subtipo dele
+
+% 1 1 0 0775b9026dbfb51906ddffaec443f1cc
+
+@ 0 4 0 0cb70aaedd9ccca71addc548bb90f5c3
++       O que `<:<` é, como uma classe que o interpretador do compilador consegue avaliar quando
++       executa um splice. É o que permite que um `Term of (? <: topic)` seja uma `Expr[topic]`, e
++       não se destina a uso direto.
++   entry .bounded   a única instância: todo tipo é limitado por si mesmo, e portanto, por variância, pelos seus supertipos
+
+@ 0 1 0 0bf429bd7cea82be1b9453ab0b48d404
++ entry .Symbol   uma definição num programa, como uma macro a vê: uma classe, um objeto, um método, um campo
+
+% 1 1 0 1b6726036840f2e7195b86953cf2db59
+
+@ 0 8 0 02d4af640842d6841ffb532e5df6a094
++       Um `Symbol` é uma definição que existe. Uma operação que pode não encontrar nenhuma dá um
++       `Optional[Symbol]`, e não há nenhum `noSymbol` a testar: `tpe.symbol.or(halt(m"…"))` é
++       um `Symbol`. Que espécie de definição um símbolo é, a API padrão pergunta com uma flag.
++       Aqui cada espécie é um subtipo, `Symbol.Class`, `Symbol.Module`, `Symbol.Method`,
++       `Symbol.Field`, `Symbol.Package`, `Symbol.Alias` ou `Symbol.Abstract`, com as operações
++       que fazem sentido para ela, e um símbolo é casado como a espécie que é. O padrão é testado
++       sobre um `Optional[Symbol]`, de modo que o resultado de uma busca é casado tal como está, e
++       um símbolo ausente não é de nenhuma espécie:
+
+% 2 1 0 076dcf236dc5a3550574d54ec43ca01f
+
+% 3 1 0 144bb0a6369605b616faca944e3318ef
+
+% 4 1 0 149d7174ab5e48ee181e0e0b96133775
+
+% 5 1 0 1adec20b6dac19840eac521b4c099311
+
+% 0 1 0 06da322b1ff99f9300a633a7805c5295
+
+% 0 1 0 15137b377ee98aed0c418ee9066934ad
+
+% 0 1 0 0337b16dc8c4c3401e3a9f7ff9d16c66
+
+% 0 1 0 01be0786309d60200517deaccc2fbf99
+
+% 0 1 0 081b682c2177d7c5054e5af89c0f1a53
+
+% 2 1 0 049a266071af0ede19b326f724d1ca27
+
+% 3 1 0 01b9a8d57e00b8d910ef2b3f25899451
+
+@ 0 1 0 17d6e3a4e0b639421a460f851365e346
++       O que mais uma definição foi declarada como sendo é perguntado com um adjetivo: `mutable`,
+
+% 0 1 0 05414173a0be23c818aae4a29e05989c
+
+% 1 1 0 017075dc7b1a83d317fb2da724719633
+
+% 1 1 0 08df9a3a624a5fff0fa622679ff311cd
+
+@ 0 28 0 0dc6c8d714b86f1a1ac85debb8bb718f
++   entry .enclosing   a definição dentro da qual uma macro está sendo expandida
++   entry .name   o nome da definição
++   entry .fullName   o nome da definição por extenso, com os seus donos
++   entry .owner   a definição em que um símbolo é declarado, que o pacote raiz não tem
++   entry .info   o tipo com que uma definição é declarada
++       O de um campo é o tipo do seu valor. O de um método é um `Type.Method` ou um
++       `Type.Polymorphic`, e o de um tipo abstrato são os seus `Type.Bounds`.
++   entry .reference   o tipo que uma definição é, onde ela é uma classe, um alias ou um tipo abstrato
++   entry .singleton   o tipo que só o valor que uma definição define tem, onde ela define um valor
++   entry .position   onde a definição foi escrita, se o compilador souber
++   entry .annotations   as anotações com que uma definição foi escrita, cada uma como o termo que a constrói
++   entry .typeMember   o tipo de um dado nome que uma definição tem como membro, se ela tiver um
++   entry .inline   se a definição é `inline`
++   entry .mutable   se ela pode receber outro valor: uma `var`
++   entry .contextual   se ela é encontrada por uma busca por uma instância given
++   entry .synthetic   se foi o compilador que a fez, e ela não foi escrita
++   entry .exported   se ela é o encaminhador que uma cláusula `export` cria
++   entry .parameter   se ela é um parâmetro, de um método ou de uma classe
++   entry .defaulted   se ela é um parâmetro que tem um argumento padrão
++   entry .deferred   se ela é declarada sem ser definida: um membro abstrato
++   entry .restricted   se ela é `private` ou `protected`, e portanto não é um membro para uso de todos
++   entry .guarded   se ela é `protected`
++   entry .within   o pacote ou a classe a que uma definição é restrita, onde um está escrito
++   entry .foreign   se ela foi definida em Java, e não em Scala
++   entry .caseValue   se ela é um caso de uma enumeração ou um `case object`
++   entry .opaqueAlias   se ela é um `opaque type`
++   entry .lazyValue   se ela é um `lazy val`
++   entry .Class   uma classe ou um trait, mas não a classe que implementa um objeto
+
+% 1 1 0 0433b34507a967e4157a8e98b6dae463
+
+@ 0 22 0 17458390728eb83c0ec8c2a450f5af4e
++         `Symbol.Class.named(t"scala.Option")` encontra uma pelo seu nome por extenso, e a de um
++         tipo é o seu `classSymbol`. Uma classe também é um tipo, o seu `tpe`.
++     entry .named   a classe de um dado nome por extenso, se houver uma
++     entry .tpe   a classe como um tipo
++     entry .companion   o objeto com o mesmo nome da classe, se ela tiver um
++     entry .method   o método de um dado nome que a própria classe declara, se ela declarar um
++     entry .member   o método, o valor ou o objeto de um dado nome que a própria classe declara
++     entry .methods   os métodos que uma classe tem, os seus próprios e os que ela herda, ou os de um dado nome
++     entry .ownMethods   os métodos que a própria classe declara
++     entry .value   o valor de um dado nome que uma instância da classe tem, se ela tiver um
++     entry .values   os valores que uma instância da classe tem: os seus `val`s, `var`s e objetos
++     entry .caseClass   se a classe é uma case class
++     entry .fields   os campos de que uma case class é feita, na ordem dos seus parâmetros
++     entry .children   os casos de uma enumeração ou de uma classe selada, na ordem em que são declarados
++     entry .constructor   o construtor com que a classe é declarada
++     entry .constructors   todo construtor que a classe declara, já que uma classe Java pode ter vários
++     entry .typeParameters   os parâmetros de tipo com que a classe é declarada, em ordem
++     entry .typeMembers   os tipos que são membros da classe, sem os seus parâmetros de tipo
++     entry .sealedClass   se toda classe que estende esta é conhecida
++     entry .enumeration   se a classe é uma enumeração
++     entry .interface   se a classe é um trait
++   entry .Module   um objeto, como o valor que ele é
+
+% 1 1 0 1ffab4c2d3d95dc7153aea8b01104b39
+
+@ 0 11 0 1e528ddeb07ffd310c5483eea5eeefdb
++         Um objeto também é um termo, o seu `ref`. Os membros estáticos de uma classe Java são os
++         do seu objeto companheiro.
++     entry .named   o objeto de um dado nome por extenso, se houver um
++     entry .ref   o termo que se refere ao objeto
++     entry .companion   a classe com o mesmo nome do objeto, se ele tiver uma
++     entry .method   o método de um dado nome que o próprio objeto declara, se ele declarar um
++     entry .member   o método, o valor ou o objeto de um dado nome que o próprio objeto declara
++     entry .methods   os métodos que um objeto tem, os seus próprios e os que ele herda, ou os de um dado nome
++     entry .ownMethods   os métodos que o próprio objeto declara
++     entry .value   o valor de um dado nome que um objeto tem, se ele tiver um
++   entry .Method   um método
+
+% 1 1 0 10ee0d9fea838e6f00da18af352b564b
+
+@ 0 23 0 0d130c8de73f6bde0cc1f99c84213409
++         Um método também é um termo, o seu `ref`, onde está em escopo só pelo seu nome. Um
++         método de uma instância é selecionado do termo a que pertence, com `select`.
++     entry .named   o método de um dado nome por extenso, de um objeto ou de uma classe, se houver um
++     entry .local   um novo método, local ao lugar onde a macro é expandida, que ainda não está definido
++         `Definition.Method(symbol)(body)` o define. Ele é declarado à parte da sua definição
++         para que os corpos de vários métodos possam chamar uns aos outros.
++     entry .ref   o termo que se refere ao método, a ser aplicado aos seus argumentos
++     entry .typeParameters   os parâmetros de tipo do método
++     entry .parameters   as cláusulas de parâmetros do método, cada uma uma lista de `Symbol.Field`s
++     entry .result   o tipo da aplicação do método a todas as cláusulas dos seus argumentos
++     entry .overridden   os métodos que este sobrescreve, do mais próximo em diante
++     entry .body   aquilo como o método é definido, onde o compilador tem a sua definição
++   entry .Field   uma `val`, uma `var` ou um parâmetro
++     entry .ref   o termo que se refere ao campo, onde ele está em escopo só pelo seu nome
++     entry .body   aquilo como o campo é definido, onde o compilador tem a sua definição
++   entry .Package   um pacote
++     entry .named   o pacote de um dado nome por extenso, se houver um
++     entry .methods   os métodos de um dado nome que são definidos no nível superior do pacote
++     entry .root   se o pacote é o pacote raiz ou o pacote vazio, que não têm nome a escrever
++   entry .Alias   um tipo que é definido como outro: um alias, ou um tipo opaco
++     entry .tpe   o alias como um tipo
++   entry .Abstract   um tipo que não é definido onde é declarado: um membro de tipo abstrato, ou um parâmetro de tipo
++     entry .tpe   o tipo abstrato como um tipo
+
+@ 0 1 0 0e1b160e4756b85e1fae276a17628e48
++ entry .Tree   qualquer parte de um programa que é escrita: uma instrução, um padrão, ou um caso de um `match`
+
+% 1 1 0 15db47b57e8ba5a61c51530886e6edca
+
+@ 0 4 0 09e63699136c9cca1c1aaab0d31150ac
++       Um termo é feito de árvores, como uma árvore é dos seus ramos, de modo que elas são o que
++       uma busca num termo encontra. Cada uma é casada como a forma que tem. As operações aqui são
++       encontradas para um `Term`, um `Pattern`, uma `Definition` ou um `Term.Case`, e tomam o
++       lugar dos `TreeAccumulator`, `TreeTraverser` e `TreeMap` padrão, que são classes a serem
++       estendidas.
+
+% 2 1 0 0b12f548c9bbbff11387319f27203bde
+
+% 3 1 0 1299fc6017e365040e904f5244837bfa
+
+% 4 1 0 08e8e4ccf6de532d1e5bf628d5fdb630
+
+% 5 1 0 112af9dfc0dc3b6505c007eee289b41a
+
+% 0 1 0 0e7b9dbdb39500d81e3558b5fac2e815
+
+% 0 1 0 022458ed506cb2e11a0c569de16b9c2c
+
+% 0 1 0 04ff4d4489f40f8001e0f459ff185494
+
+% 0 1 0 0da461486b0d0c2f1554b2e7b30cdaef
+
+% 0 1 0 1be11f54a5bcdaba125f33982bd94e81
+
+% 1 1 0 0925fe8fdf6a6f5f1fe3a937e6d647d3
+
+% 1 1 0 1c0a391ea91e9ad10a06958d8e1de92f
+
+% 1 1 0 08aa5b8f4e71280e162247ab855b5941
+
+% 0 1 0 005312d5c2210daa099f6c03591ea7cc
+
+@ 0 7 0 060fee230113e0a41fb3332fb5f7921d
++   entry .children   as partes de que esta é feita diretamente, na ordem em que são escritas
++   entry .fold   um resultado calculado a partir desta e de toda parte dentro dela, a qualquer profundidade
++       `tree.fold(initial)((state, part) => …)` visita cada parte antes das partes de que ela é
++       feita, na ordem em que são escritas.
++   entry .sweep   o que uma função parcial faz de cada parte para a qual é definida, entre esta e toda parte dentro dela
++   entry .rewrite   a mesma árvore, com cada termo para o qual uma função parcial é definida substituído pelo que ela faz dele
++       Um termo que é substituído não é examinado por dentro, nem o seu substituto.
+
+@ 0 3 0 04f6d378088152fa0ba8eccaed0eae59
++ entry .Statement   aquilo de que um bloco é feito: um termo, avaliado pelo seu efeito, ou uma definição
++     `Term` e `Definition` são os seus dois subtipos, e uma instrução é casada como um ou como o
++     outro.
+
+@ 0 1 0 1ca74d65a9010773193a2a94e87a628d
++ entry .Definition   uma instrução que introduz um nome: uma `val`, um `def` ou uma classe
+
+% 1 1 0 13c7b88152a26b811f93b49907337db5
+
+@ 0 3 0 01bd7cfdd79ac0b81e4a6a1ecff0704b
++       Uma definição que uma macro cria é de um nome novo, local ao lugar onde a macro é
++       expandida. A API padrão faz uma macro dizer qual definição é dona de cada uma que ela cria,
++       e mover o que quer que um corpo defina para o seu novo dono. Aqui não se pede nenhuma das
++       duas coisas a uma macro.
+
+% 2 1 0 05149eb6b516c278009d17a504472f22
+
+% 3 1 0 17f9c9b9d4f88c49140eb91facd1916c
+
+% 4 1 0 1a9393897271f8d31794bb878685cf6e
+
+% 5 1 0 110f29c92634e27c16daa18024b88027
+
+% 0 1 0 1c0afc14ce0f9c171d98d8f851ea7187
+
+% 0 1 0 025a07a94b9f6b890b4a849b2da9b551
+
+% 0 1 0 15e3c6466a2e372d159d59fca851d83d
+
+% 0 1 0 0affef740dff5e981b3942b83001da65
+
+% 0 1 0 14b6fba4d7b49dd210abb3a6b1cc5003
+
+% 1 1 0 0469e4b8813a5b561171a0c7a5bffcad
+
+% 1 1 0 0bda13fb0b18dc630e754f5cb22b1719
+
+% 1 1 0 0a4f4aafcc4c6cd60a1fbf7169d5de12
+
+@ 0 2 0 197ebcb4e8ea2720008cf06d52eb1263
++   entry .name   o nome que é definido
++   entry .Val   a definição de uma `val`, de uma `var` ou de um parâmetro
+
+% 1 1 0 1c1204abc0c5195b0cca43c1ef5f3839
+
+@ 0 7 0 0074eb271c6fa6a51c252f78bed9ea9c
++         `Definition.Val(name, tpe, body)` cria uma nova `val` local. Como padrão,
++         `Definition.Val(symbol, body)` dá o seu `Symbol.Field` e aquilo como é definida.
++     entry .symbol   o `Symbol.Field` que é definido
++     entry .ref   o termo que se refere ao que é definido, onde está em escopo
++     entry .body   aquilo como o nome é definido, que um parâmetro ou um membro abstrato não tem
++   entry .Var   cria a definição de uma nova `var` local
++       Uma `Definition.Val` cujo nome pode receber outro valor, com
+
+% 0 1 0 1349868f366cb9d51470022df429e7fe
+
+@ 0 4 0 04bcf3e34e42c557114ba1739d9ef330
++   entry .Given   cria a definição de um novo `given` local
++       Uma `Definition.Val` que uma busca por uma instância given encontra nos termos que vêm
++       depois dela. O seu valor só é criado quando é pedido pela primeira vez.
++   entry .Method   a definição de um método
+
+% 1 1 0 1ecccc435c0d7b5e1575221e61a04d45
+
+@ 0 3 0 1e5873d7925237101bab87750f661d8f
++         `Definition.Method(name, parameters, result)(body)` cria um novo método local de uma
++         cláusula de parâmetros, cada um com um nome e um tipo, cujo corpo é feito a partir dos
++         termos que se referem a eles. Os termos que vêm depois dele o chamam como
+
+% 0 1 0 0bde38b017af9c3602028749e10ce2ad
+
+@ 0 3 0 0cf8c01f47552f2510f71adfa91d6653
++     entry .symbol   o `Symbol.Method` que é definido
++     entry .ref   o termo que se refere ao método, a ser aplicado aos seus argumentos
++     entry .body   aquilo como o método é definido, que um método abstrato não tem
+
+@ 0 1 0 0de87dd697d9f72c1113d924350a4c0a
++ entry .Pattern   um padrão de um `case`, como uma macro o vê: aquilo contra o qual um valor é casado
+
+% 1 1 0 1c4efe3482282aca1ccbbba2897e53ff
+
+@ 0 4 0 063166aba7b70d6c03e029937ffa5c27
++       Um padrão não é um termo, já que não tem valor, embora seja escrito com algumas das mesmas
++       palavras. As suas formas são próprias: um `Pattern.Typed` é `_: Text` onde um `Term.Typed`
++       é `value: Text`. Nenhum teste distingue um padrão de um termo só pela sua árvore, de modo
++       que se sabe que um padrão é um padrão pelo lugar onde foi encontrado: num `Term.Case`, ou
++       dentro de outro padrão.
+
+% 1 1 0 14145e48bd1def5e1ea88dcf1b9388a8
+
+@ 0 3 0 129af46dbc17f2a6008e4b349a95aa38
++   entry .Wildcard   o padrão que casa com qualquer coisa, `_`
++   entry .Sequence   o padrão que casa com todo elemento restante de uma sequência: o `_*` de `rest*`
++   entry .Bind   um padrão que dá um nome ao que outro padrão casa: `Pattern.Bind(name, tpe, pattern)`
+
+% 1 1 0 06c5d1629bbe9b000cf30e541a9a70ea
+
+@ 0 10 0 1ce2fa15d002b8ec00b40e0568a22783
++         Um nome sozinho, `case name`, é um sobre um curinga. O corpo do caso se refere ao nome
++         como `bind.symbol.ref`.
++     entry .symbol   o `Symbol.Field` que é vinculado
++     entry .pattern   o padrão cujo casamento é nomeado
++   entry .Typed   um padrão que casa com o que outro casa, onde aquilo também é um valor de um tipo: `_: Text`
++     entry .pattern   o padrão ao qual se atribui o tipo
++     entry .ascription   o tipo para o qual o valor é testado
++   entry .Alternatives   um padrão que casa com o que qualquer um de vários padrões casa, `first | second`
++     entry .patterns   as alternativas, como uma `List`
++   entry .Extractor   um padrão que desmonta um valor com um método `unapply`, `Some(value)`
+
+% 1 1 0 1d0ce49565b4c7c402cfa2ad6a411ab0
+
+@ 0 6 0 107d90ad01bf941c0b819f55b909bcb1
++         Casado como `Pattern.Extractor(function, patterns*)`. Não há construtor: uma macro que
++         quer um escreve o `match` numa quote.
++     entry .function   o termo para o método `unapply`
++     entry .patterns   um padrão para cada parte que o método produz
++     entry .implicits   as instâncias given que foram passadas ao método `unapply`
++   entry .Value   um padrão que casa com um valor igual ao de um termo: um literal, ou um nome estável
+
+% 1 1 0 1d869ce9b7ae3da603f81248edc62ed8
+
+@ 0 2 0 1931a7cc075ce69b07682440d616c68b
++         `Pattern.Value(Term(1))` é `case 1`.
++     entry .term   o termo cujo valor é casado
+
+@ 0 1 0 16b7b365e0c7c11f105fb43d062f56f8
++ entry .Position   um lugar num arquivo-fonte: onde um termo foi escrito, e portanto onde pertence um erro sobre ele
+
+% 1 1 0 1f00bb509eb3f71f00712b213e37cb86
+
+@ 0 3 0 130360a653cdae6309bccd4dd1bdecea
++       É a própria posição do compilador, e não depende do caminho de um `Quotes`. Uma macro
++       obtém uma de `Position.expansion`, da `position` de um termo ou da de um símbolo, e a
++       passa a `halt` ou a `warn` como segundo argumento.
+
+% 1 1 0 1a53e2ce37e9bd840168550f5bb2e617
+
+@ 0 10 0 091c275937f024d2181ee4eef9c67ef6
++   entry .expansion   onde a macro que está sendo expandida foi chamada
++   entry .path   o caminho do arquivo-fonte, tal como o compilador o recebeu
++   entry .file   o nome do arquivo-fonte, sem o seu diretório
++   entry .start   o offset no arquivo-fonte do primeiro caractere
++   entry .end   o offset no arquivo-fonte do caractere depois do último
++   entry .line   a linha do primeiro caractere, contada a partir de zero
++   entry .column   a coluna do primeiro caractere, contada a partir de zero
++   entry .content   o texto inteiro do arquivo-fonte, se o compilador o tiver
++   entry .source   o texto que a posição cobre, se o compilador o tiver
++   entry .span   outro intervalo do mesmo arquivo-fonte, pelos seus offsets
+
+@ 0 11 0 151634acb01eb0b01ab94d74384be814
++   entry .default   convoca um `Every[T]` de todas as instâncias de `T` em escopo, como parâmetro de contexto
++       Um given transparent inline: ele se expande em cada local de uso, então vê as instâncias em
++       escopo ali.
++   entry .summonAll   a macro que reúne toda instância de um tipo em escopo em seu local de expansão
++       A implementação por trás de `every` e `.default`: `Every.summonAll[value]` recebe um
++       `Lucid[value]` e um `Quotes`, e é um `Term of Every[value]`. As instâncias são as que
++       `Term.summonAll` encontra, passadas a `Every` como um argumento repetido.
++   entry #values   as instâncias encontradas, como uma `List` da biblioteca padrão
++       A lista é da biblioteca padrão do Scala, e não do Soundness, porque as instâncias reunidas
++       podem carregar capabilities, que a `List` do Soundness não guarda.
++       `List.from(every[T].values)` a converte.

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 13a39e97be91e0f908b11586ab9db21c
++     A segunda sobrecarga, `reify(phantomType)`, recebe um `Lucid[T]` — a evidência de que uma
++     macro consegue ver o que `T` é — e dá um `Macro[Any]`: um termo cujo tipo estático só é
++     conhecido por um limite, feito onde há um `Quotes` no âmbito. Serve para uso dentro da
++     implementação de outra macro, onde o tipo é conhecido apenas de forma abstrata:

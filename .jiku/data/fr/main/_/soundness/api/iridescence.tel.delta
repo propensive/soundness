@@ -205,12 +205,8 @@ jiku 2 language
 +   entry #blueYellow   b* : négatif vers le bleu, positif vers le jaune
 
 @ 0 2 0 1bc197560850489e04f959ec2fcca5da
-+   entry #delta
-+     info
-+         la distance euclidienne à une autre couleur sur les trois axes : ΔE*ab
-+   entry #mix
-+     info
-+         cette couleur et une autre, mélangées sur les trois axes selon une proportion
++   entry #delta   la distance euclidienne à une autre couleur sur les trois axes : ΔE*ab
++   entry #mix   cette couleur et une autre, mélangées sur les trois axes selon une proportion
 
 @ 0 1 0 104acb10326818a909e5f1dd719bf4b4
 + entry .Cmy
@@ -239,9 +235,7 @@ jiku 2 language
 +       la couleur qu'il contient.
 
 @ 0 1 0 1abdb9987bfeb7bc18a0aabb1d174275
-+   entry .identity
-+     info
-+         toute couleur se convertit vers son propre modèle sans changement
++   entry .identity   toute couleur se convertit vers son propre modèle sans changement
 
 @ 0 6 0 022501406525ba870533c0a25b781c44
 +   entry .unconverted   jamais trouvé : abandonne, en disant pourquoi un modèle n'est pas converti en un autre

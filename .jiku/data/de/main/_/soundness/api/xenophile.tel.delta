@@ -37,6 +37,17 @@ jiku 2 language
 +       Backends, über `ForeignLibrary` auf der JVM, den Scala-Native-Aufruf oder die Codecs
 +       `Encodable in Wasm`/`Decodable in Js`.
 
+@ 0 8 0 0b6259225397599509d90c94c6f0c9f9
++       Der letzte Schritt von `call`. Die Schritte davor — die Navigation in den fremden Typ, den
++       Member und die Operandenbäume zu zerlegen und den Aufruf gegen die Definitionen des
++       Ökosystems zu prüfen — sind gemeinsam; ein `Materializer` erhält die Navigation als
++       `Term of Foreign` und den angeforderten Ergebnistyp und erzeugt den Aufruf. Es gibt einen
++       pro Backend: `PanamaInvoke` (ein Panama-Downcall der JVM), `NativeInvoke` (ein
++       `dlsym`/`CFuncPtr`-Aufruf in Scala Native), `WasmInvoke` (ein Component-Model-Import),
++       `JsInvoke` (ein dynamischer Scala.js-Aufruf) und `KotlinInvoke` (ein direkter
++       JVM-Aufruf). Ein `Ecosystem` nennt in seiner `Emission` diejenigen, die ihm dienen, und
++       `call` lädt denjenigen, den der Build auf den Klassenpfad gelegt hat.
+
 @ 0 4 0 0f57841c765470000f7d5145e5965c1e
 +       Die C-Typen, die ein Programm als Argumente ausdrücken kann, sind die Skalare `int`, `long`,
 +       `short`, `char` (ein `Byte`), `double`, `float` und `bool`, der C-String und Zeiger.

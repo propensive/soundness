@@ -1124,37 +1124,19 @@ jiku 2 language
 +       parameter; kata kunci dikompilasi menjadi perbandingan packed-word ketika tidak ada
 +       anotasi `@name` yang dapat mengganti namanya.
 
-!       The trait itself is the `Expr`-level counterpart of `Bintel.Parsable`: an instance's
-!       `#parse` receives an `Expr` of the `BintelReader`, positioned at its value's payload, and
-!       returns an `Expr` of the decoded value, which the generator splices into the composed
-!       parser. The leaf instances in the companion (`int`, `long`, `boolean`, `double`, `text`,
-!       `string`) cover the primitives; a custom leaf is a user-written instance; and `case
-!       class Play(…) derives BintelInlinable.ForBintel` places a structural instance in `Play`'s
-!       companion, where the generator finds it. The instance behind each summoned given is
-!       obtained *live*, by running the implicit search inside an in-macro staging compiler, so
-!       an instance and its type must be compiled in an earlier run than the expansion which
-!       uses them. This is the `stratiform.binaryStaged` component.
 @ 0 10 0 1f8b49af576d6674023ba9a71cae8550
-+       Trait ini sendiri adalah padanan tingkat `Expr` dari `Bintel.Parsable`: `#parse` milik
-+       sebuah instans menerima `Expr` dari `BintelReader`, yang diposisikan pada payload
-+       nilainya, dan mengembalikan `Expr` dari nilai yang telah didekode, yang di-splice oleh
-+       generator ke dalam parser yang disusun. Instans daun dalam objek pendamping (`int`,
-+       `long`, `boolean`, `double`, `text`, `string`) mencakup tipe primitif; daun kustom adalah
-+       instans yang ditulis pengguna; dan `case class Play(…) derives BintelInlinable.ForBintel`
-+       menempatkan instans struktural di objek pendamping `Play`, tempat generator
-+       menemukannya. Instans di balik setiap given yang di-summon diperoleh *secara langsung*,
-+       dengan menjalankan pencarian implisit di dalam kompiler staging di dalam makro, sehingga
-+       sebuah instans dan tipenya harus dikompilasi dalam eksekusi yang lebih awal daripada
-+       ekspansi yang menggunakannya. Inilah komponen `stratiform.binaryStaged`.
++       Trait ini sendiri adalah padanan waktu makro dari `Bintel.Parsable`: `#parse` milik sebuah
++       instans menerima `Term` untuk `BintelReader`, yang diposisikan pada payload nilainya, dan
++       mengembalikan `Term` untuk nilai yang telah didekode, yang di-splice oleh generator ke
++       dalam parser yang disusun. Instans daun dalam objek pendamping (`int`, `long`, `boolean`,
++       `double`, `text`, `string`) mencakup tipe primitif; daun kustom adalah instans yang ditulis
++       pengguna; dan `case class Play(…) derives BintelInlinable.ForBintel` menempatkan instans
++       struktural di objek pendamping `Play`, tempat generator menemukannya. Instans di balik
++       setiap given yang di-summon diperoleh *secara langsung*, dengan menjalankan pencarian
++       implisit di dalam kompiler staging di dalam makro, sehingga sebuah instans dan tipenya
++       harus dikompilasi dalam eksekusi yang lebih awal daripada ekspansi yang menggunakannya.
++       Inilah komponen `stratiform.binaryStaged`.
 
-!   entry .parsable   generates a `T is Bintel.Parsable` for a case class or a top-level sealed sum, at compile time
-!       `BintelInlinable.parsable[T]`, bound as a given so that `Bintel.parse[T]` finds it. A
-!       type the generator cannot plan — a sum in field position, a `Map`, a field with no
-!       instance in reach — is a compile error naming the shape.
-!   entry .derived   the structural instance for a case class, reflected when invoked
-!       No macro: `Type[Self]` arrives with the `#parse` call. It is what `ForBintel.derived`
-!       wraps for a `derives` clause.
-!   entry .ForBintel   the `derives`-clause carrier: `case class Play(…) derives BintelInlinable.ForBintel`
 @ 0 8 0 120b813ae4724a81179dbd2b4df081dc
 +   entry .parsable   membangkitkan `T is Bintel.Parsable` untuk case class atau tipe sum sealed tingkat atas, pada waktu kompilasi
 +       `BintelInlinable.parsable[T]`, diikat sebagai given agar `Bintel.parse[T]`
@@ -1162,32 +1144,10 @@ jiku 2 language
 +       field, sebuah `Map`, field tanpa instans yang terjangkau — menjadi galat kompilasi yang
 +       menyebutkan bentuknya.
 +   entry .derived   instans struktural untuk case class, direfleksikan saat dipanggil
-+       Tanpa makro: `Type[Self]` tiba bersama pemanggilan `#parse`. Inilah yang dibungkus
++       Tanpa makro: `Lucid[Self]` tiba bersama pemanggilan `#parse`. Inilah yang dibungkus
 +       `ForBintel.derived` untuk klausa `derives`.
 +   entry .ForBintel   pembawa untuk klausa `derives`: `case class Play(…) derives BintelInlinable.ForBintel`
 
-!         A `Self`-typed typeclass cannot appear in a `derives` clause, so this parameterized
-!         subtrait — which *is* a `Play is BintelInlinable` — is what the clause synthesizes into
-!         `Play`'s companion, where the generator's summon finds it. The resolution ladder
-!         unwraps the delegate, so a structural instance keeps its generator identity.
-!     entry .derived   the carrier over `BintelInlinable.derived[value]`
-!     entry #parse   delegates to the wrapped instance's generator
-!     entry #absent   delegates to the wrapped instance's absence handling
-!   entry .int   the leaf generator for `Int`: the scalar's text parsed as an integer, `NotScalar` otherwise
-!   entry .long   the leaf generator for `Long`
-!   entry .boolean   the leaf generator for `Boolean`: `true` or `false`, `NotScalar` otherwise
-!   entry .double   the leaf generator for `Double`
-!   entry .text   the leaf generator for `Text`: the scalar's text as it is
-!   entry .string   the leaf generator for `String`
-!   entry .iterable   a marker instance for a repeatable field of an inlinable element type
-!       A repeatable field's occurrences are gathered by its *struct's* generated parser, so
-!       this instance exists only to make the element's instance reachable in the ladder; a
-!       collection has no standalone BinTEL form, and calling its generator directly is a
-!       compile error saying so.
-!   entry #parse   the code generator: an `Expr` of the reader at the value's payload, to an `Expr` of the value
-!   entry #absent   the code a field of this type yields when its index never arrives in the struct body
-!       An abort with `Tel.Error(Absent)` unless overridden; the primitive instances raise and
-!       continue with a sentinel (`0`, `false`, `t""`), as the runtime instances do.
 @ 0 22 0 0a35b11d59ab53ab1ae1e95a904b9e9a
 +         Typeclass bertipe `Self` tidak dapat muncul dalam klausa `derives`, sehingga subtrait
 +         berparameter ini — yang *merupakan* `Play is BintelInlinable` — adalah yang
@@ -1208,11 +1168,21 @@ jiku 2 language
 +       *struct*-nya, sehingga instans ini hanya ada untuk membuat instans elemennya terjangkau
 +       dalam tangga resolusi; koleksi tidak memiliki bentuk BinTEL tersendiri, dan memanggil
 +       generatornya secara langsung adalah galat kompilasi yang menyatakan hal itu.
-+   entry #parse   generator kode: dari `Expr` reader pada payload nilai, menjadi `Expr` nilai itu
++   entry #parse   generator kode: dari `Term` untuk reader pada payload nilai, menjadi `Term` untuk nilai itu
 +   entry #absent   kode yang dihasilkan field bertipe ini ketika indeksnya tidak pernah tiba dalam body struct
 +       Penghentian dengan `Tel.Error(Absent)` kecuali di-override; instans primitif memunculkan
 +       galat dan melanjutkan dengan sentinel (`0`, `false`, `t""`), seperti halnya instans waktu
 +       eksekusi.
+
+@ 0 7 0 144f1c15bbf5e7ac1e606a5395e27720
++       Trait ini adalah padanan waktu makro dari `Tel.Parsable`: `#parse` milik sebuah instans
++       menerima `Term` untuk pembaca dan — karena nilai TEL adalah sebuah *entri* yang
++       bentangannya bergantung pada indentasinya — `Term` untuk indentasi saat ini, dan
++       mengembalikan `Term` untuk nilai yang didekode, yang di-splice langsung ke dalam parser
++       hasil generasi. Bentuk transmisi sebuah sum sealed adalah satu compound anak yang dikunci
++       oleh nama varian dalam kebab-case, sehingga kode hasil generasi melakukan dispatch
++       berdasarkan kata kunci itu dan mengurai variannya di tempat. Tipe rekursif terhubung
++       melalui `Tel.Parsable` nominalnya sendiri yang ada dalam cakupan.
 
 @ 0 8 0 00262ce17d76e9cf1b5547acdbf8b223
 +       Instans adalah nilai waktu eksekusi biasa yang pembangkitan kodenya ditunda hingga
@@ -1232,27 +1202,6 @@ jiku 2 language
 +       entrinya sendiri, sesuai pembacaan mesin derivasi.
 +   entry .ForTel   pembawa untuk klausa `derives`: `case class Play(…) derives Inlinable.ForTel`
 
-!         A `Self`-typed typeclass cannot appear in a `derives` clause, so this parameterized
-!         subtrait — which *is* a `Play is Inlinable` — is what the clause synthesizes into
-!         `Play`'s companion, where the generator's summon finds it; the resolution ladder
-!         unwraps the delegate so structural instances keep their generator identities.
-!     entry .derived   the carrier over `Inlinable.derived[value]`
-!     entry #parse   delegates to the wrapped instance's generator
-!     entry #absent   delegates to the wrapped instance's absence handling
-!   entry .int   the leaf generator for `Int`, mirroring `Tel.Parsable`'s instance, with its `Absent`/`NotScalar` split
-!   entry .long   the leaf generator for `Long`
-!   entry .boolean   the leaf generator for `Boolean`
-!   entry .double   the leaf generator for `Double`, parsing the atom's text
-!   entry .text   the leaf generator for `Text`: the atom, `Absent` if there is none
-!   entry .string   the leaf generator for `String`
-!   entry .iterable   a collection of an inlinable element, gathered occurrence by occurrence in field position
-!       In field position the deriving generator never calls this instance's generator: it
-!       gathers each occurrence of the keyword through the element's own. A lone entry read as a
-!       collection is one element, as the runtime `Tel.Parsable.iterable` behaves.
-!   entry #parse   the code generator: `Expr`s of the reader and the current indent, to an `Expr` of the value
-!   entry #absent   the code a field of this type yields when its keyword never arrives
-!       An abort with `Tel.Error(Absent)` unless overridden; the primitive instances raise and
-!       continue with a sentinel.
 @ 0 21 0 18785f5bce1c767c1def911aeecbf8e6
 +         Typeclass bertipe `Self` tidak dapat muncul dalam klausa `derives`, sehingga subtrait
 +         berparameter ini — yang *merupakan* `Play is Inlinable` — adalah yang disintesis oleh
@@ -1273,7 +1222,7 @@ jiku 2 language
 +       ia mengumpulkan setiap kemunculan kata kunci melalui generator milik elemen itu sendiri.
 +       Satu entri tunggal yang dibaca sebagai koleksi adalah satu elemen, sebagaimana perilaku
 +       `Tel.Parsable.iterable` pada waktu eksekusi.
-+   entry #parse   generator kode: dari `Expr` reader dan indentasi saat ini, menjadi `Expr` nilai itu
++   entry #parse   generator kode: dari `Term` untuk reader dan indentasi saat ini, menjadi `Term` untuk nilai itu
 +   entry #absent   kode yang dihasilkan field bertipe ini ketika kata kuncinya tidak pernah tiba
 +       Penghentian dengan `Tel.Error(Absent)` kecuali di-override; instans primitif memunculkan
 +       galat dan melanjutkan dengan sentinel.

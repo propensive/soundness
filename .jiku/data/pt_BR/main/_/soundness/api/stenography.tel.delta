@@ -43,6 +43,10 @@ jiku 2 language
 +       ao seu símbolo de tipo e, caso contrário, torna-se `Primitive("<unknown>")`, de modo que a
 +       conversão nunca falha.
 
+% 6 1 0 178a0d6a0c0749fd119da6abce39bf5b
+
+% 0 1 0 01eafb63a6cce20e07d03e4c9995b85e
+
 @ 0 53 0 14fb1cb9c0c60a6f12f97711788837e4
 +       Um skolem, o `?1` do compilador para o argumento instável de um método dependente, é
 +       escrito como o tipo que ele representa, e um membro de tipo selecionado de um skolem é
@@ -120,3 +124,21 @@ jiku 2 language
 +       `+` e `-` 7, `*`, `/` e `%` 8, uma letra 0); um tipo de função, 4; e um refinamento, um
 +       prefixo, um sufixo ou um nó nomeado, 0, de modo que é posto entre parênteses sempre que
 +       está envolvido por outro.
+
+@ 0 5 0 0f8fc3488528dd100279ade7530e7f51
++       `internal.name` é o que a própria macro de uma biblioteca chama para renderizar um tipo
++       para seus usuários: é como frontier escreve os tipos em um diagnóstico de given ausente,
++       como o `Showable` de spectacular nomeia um tipo que não consegue mostrar e como hyperbole
++       rotula uma árvore. Faz tudo o que `Syntax.name` faz, mas recebe o tipo como um `Type`, um
++       `TypeRepr` ou um parâmetro de tipo `Lucid` dentro de uma macro existente, em vez de como
++       um argumento de tipo no ponto de chamada.
+
+% 6 1 0 1d8ae3cb59b8ae0e11f7f40cd248dea9
+
+% 0 1 0 1075121fd11642ac13818b6763aeafd4
+
+@ 0 4 0 0cf077bfd6fb92eb0bc7b2bd7c0333e3
++   entry .name   um tipo renderizado como texto-fonte conforme os imports na expansão de macro atual
++       Recebe um `Type`, um `quotes.reflect.TypeRepr`, ou um argumento de tipo com um `Quotes` no
++       escopo, e devolve o texto que `Syntax.name` teria produzido no ponto de expansão.
++   entry .designator   a macro por trás de `Syntax.name`: o tipo renderizado como um literal `Text`

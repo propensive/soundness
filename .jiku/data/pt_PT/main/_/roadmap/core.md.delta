@@ -1,0 +1,36 @@
+jiku 2 language
+
+@ 0 6 0 1ef87e76071eaea50770d7e62a984b97
++ O Soundness promete que o código não falha de forma surpreendente em tempo de execução. As
++ bibliotecas padrão de Java e de Scala não fazem essa promessa. As suas coleções lançam uma exceção
++ para a cabeça de uma lista vazia ou para uma chave ausente, a sua entrada e saída falha sem dizê-lo
++ num tipo, e qualquer um dos seus valores pode ser null. Uma biblioteca que recorre a elas traz esse
++ comportamento de volta, e uma só dessas bibliotecas basta para estragar a promessa para todas as
++ outras, porque um utilizador não consegue distinguir quais superfícies estão seladas.
+
+@ 0 6 0 10d0dfbc6e81b885098c40c30805b8ce
++ Por isso, as bibliotecas padrão são mantidas atrás de uma única fronteira. Uma biblioteca envolve
++ as suas estruturas de dados em APIs totais, faz da mutação de um array algo que o compilador
++ verifica e coloca essa superfície selecionada em âmbito em toda a parte, no lugar das predefinições
++ habituais. Todas as outras bibliotecas são escritas sobre ela. O tema está completo quando as
++ bibliotecas padrão estão fora de vista em todos os outros lugares: nas assinaturas, nos stack
++ traces e nos valores impressos.
+
+% 0 1 0 134ba95cc82b93cc1a26bca33f1ef10b
+
+@ 0 3 0 09c90eb2f12d6a8111772df2575b357b
++ encaminhamento que permitia ao código antigo continuar a compilar durante a mudança foi esvaziada e
++ excluída. Cerca de duzentos ficheiros-fonte ainda importam diretamente uma coleção de Scala, e
++ metade deles quer uma coleção mutável. Os ciclos que contam um índice inteiro ainda são comuns nas
+
+% 0 5 0 16e542a49fa242a201473412e3129c17
+
+@ 0 6 0 198aab9faed3f8250567b3d86ce5cfa8
++ A indexação é a mudança maior (`core-4`). Um ciclo de `0` até `length` é tão rápido quanto um código
++ pode ser, e o seu índice é só um inteiro, sem nada que o ligue à coleção que lê. No design que está
++ a ser implantado, um índice carrega no seu tipo a identidade da sua coleção, de modo que só pode
++ existir dentro dos limites, e a leitura com ele não precisa de verificação e não pode falhar. A
++ iteração passa por combinadores expandidos inline que fornecem esses índices e compilam para o
++ mesmo ciclo. Um inteiro simples continua a funcionar como índice e devolve um valor opcional.
+
+% 0 6 0 0916bfde69c450ba086cf8e1f4d82dc7

@@ -105,6 +105,11 @@ jiku 2 language
 +       透镜赋值 `json.lens(_.name = t"x")` 则不需要它。
 +   entry .encodableToJson   对任何 `Encodable in Json` 的 `T` 给出 `Conversion[T, Json]`
 
+@ 0 10 0 01a7bbcf10edea8903607d8067d4044a
++       `Inlinable` 是 `Json.Parsable` 和 `Json.Printable` 在宏展开时的对应物：`Json.Parsable` 实例针对 `Json.Reader` *运行*，而 `Inlinable` 实例以 `Term` 的形式*生成*执行这一工作的代码。
++       `Inlinable.parsable[T]` 把 `T` 及其下每个字段类型的实例组合成单一的单态解析器——字段使用有类型的局部变量，键通过把打包的字与字面量比较来分派，嵌套记录和集合循环就地内联——没有运行时分派，没有实例数组，组合起来的解析器之间也没有适配器；`Inlinable.printable[T]` 对写入做同样的事。
++       结果被拼接到请求它的模块中，因此每个字段都直接从词法单元流读取，从不构建 `Json` 树。
+
 @ 0 12 0 0204f45810cc0fb6121bfc37c441711f
 +         以 `Self` 为类型的类型类没有类型参数，因此 `Inlinable` 不能出现在 `derives` 子句中。
 +         `case class Play(…) derives Inlinable.ForJson` 把一个 `ForJson[Play]`——它*就是*一个 `Play is Inlinable`，把每个方法委托给 `Inlinable.derived[Play]`——合成到 `Play` 的伴生对象中，展开时的召唤会在那里找到它。
@@ -115,6 +120,33 @@ jiku 2 language
 +     entry #prints   委托对象是否打印
 +     entry #write   委托对象生成的写入代码
 +   entry .Generates   类型的编解码器以记录形式结构化生成的证据
+
+@ 0 39 0 0524eda1a823e435155abac44fe10c6c
++         `Inlinable` given 是运行时值，因此生成器只能通过在宏内部、在分阶段执行编译器中运行该 given，才能得到用户编写的实例所生成的代码。
++         `jacinta.core` 不依赖编译器 jar，因此由 trait `Stager` 声明这一能力，由 `jacinta.staged` 实现它（`InlinableStager`）；当 `jacinta.staged` 位于宏类路径上时，伴生对象按类名加载实现，否则对每个类型都回答 `None`，使这类字段走运行时接缝。
++         召唤的结果在整个展开期间缓存，因此无论一个类型重复出现多少次，它的分阶段召唤最多运行一次。
++     entry .summon   已加载的 stager 的 `summon[field]`；类路径上没有 `jacinta.staged` 时为 `None`
++     entry #summon   如果能解析到，就在宏内部实时对 `field` 的 `Inlinable` given 求值
++   entry .int   `Int` 字段的生成器：`reader.int()`，写作裸数字
++   entry .long   `Long` 字段的生成器：`reader.long()`，写作裸数字
++   entry .double   `Double` 字段的生成器：`reader.double()`，写作裸数字
++   entry .float   `Float` 字段的生成器：`reader.double().toFloat`；只解析
++   entry .boolean   `Boolean` 字段的生成器：`reader.boolean()`，写作 `true` 或 `false`
++   entry .text   `Text` 字段的生成器：`reader.string()`，写作转义后的 JSON 字符串
++   entry .string   `String` 字段的生成器：`reader.string()`，写作转义后的 JSON 字符串
++   entry .iterable   元素为 `Inlinable` 的已应用集合的生成器
++       对任何 `collection <: Iterable`，在给定 `element is Inlinable` 时得到 `collection[element] is Inlinable`：生成的循环用 `Parser#directOpenArray` 打开数组，用 `Parser#directElementFirst` 和 `Parser#directElementNext` 步进，内联解析每个元素，并把它加入集合的 `Factory` 构建器。
++       元素能打印时，它也能打印。
++       在分阶段执行编译器内部解析实例图时，通过普通的 given 解析进行组合。
++   entry #parse   生成从 `Json.Reader` 读取 `Self` 的代码
++       接受读取器的 `Term` 以及展开的 `Quotes` 和 `Lucid[Self]`，返回解码后值的 `Term`，由派生宏就地拼接。
++       生成代码中的局部 `def` 或 lambda 以只读方式捕获独占的解析器，因此生成的代码体只绑定解析器一次，并直接通过它读取。
++   entry #prints   此实例是否也生成打印器；除非被重写，否则为 `false`
++   entry #write   生成把 `Self` 写入 JSON 写入器的代码
++       接受值和写入器——由于生成的代码是擦除了捕获的，写入器以中性的 `AnyRef` 载体传递，并在每次使用时重新断言——返回一个 `Term of Unit`。
++       默认实现以 _the Inlinable for `T` generates no printer_ 中止展开；把 `#prints` 重写为 `true` 的实例也要重写它。
++   entry #absent   为对象中缺失的键生成值
++       默认值是通过给定战术的 `Json.Parsable.missing[Self]()`，它会抛出 `Json.Error`；可选包装器会重写它以产生其缺失值。
 
 @ 0 12 0 1b5a2c595941a57b0fc21ef182d8a836
 +       不供直接使用：该对象持有 `Inlinable.parsable`、`Inlinable.printable` 和 `Inlinable.Generates` 所展开到的宏实现、解析阶梯（内建、分阶段召唤、结构化积类型或集合、运行时接缝）、按展开划分的缓存（它 memoize 分阶段召唤并检测递归），以及积类型和集合的生成器。

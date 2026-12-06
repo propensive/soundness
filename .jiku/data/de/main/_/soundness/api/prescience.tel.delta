@@ -1,0 +1,28 @@
+jiku 2 language
+
+@ 0 7 0 0a3bd1787bce176e16665aa3c30d97d8
++     _Prescience_ demonstriert eine Technik: eine Typklasse, `Inlinable`, deren Hauptmethode ein
++     Codegenerator ist — sie nimmt einen `Term` für ihre Eingabe und liefert einen `Term` für den
++     dekodierten Wert —, sodass ein ableitendes Makro den Code einer handgeschriebenen Instanz
++     direkt in den Code einspleißen kann, den es erzeugt, statt eines Aufrufs der Instanz zur
++     Laufzeit. Es ist der Mechanismus hinter den `Inlinable`-Typklassen der gestagten Reader und
++     Writer der Formatbibliotheken (`jacinta`, `breviloquence`, `locomotion`, BinTEL von
++     `stratiform`), hier isoliert über einem Spielzeug-Übertragungsformat erprobt.
+
+@ 0 3 0 124b8e9e0379dd261448ddd677b46f7a
++     Die Schwierigkeit besteht darin, dass ein Makro nur einen `Term` für eine Instanz hält, die
++     es herbeiruft, während es die lebende Instanz braucht, um `read` auf ihr aufzurufen. Das
++     ableitende Makro, `Prescience.read`, beschafft sie pro Feld in bis zu drei Stufen:
+
+% 0 1 0 1244a58e42f3ff8c196df02d7962002b
+
+@ 0 8 0 1edcd62601e272491b81dcdc3a66451c
++   entry #read   der Code, der einen Wert dieses Typs aus einem `String`-Ausdruck liest, erzeugt bei der Makroexpansion
++       Wird vom ableitenden Makro mit einem `Term of String` für den Feldtext aufgerufen, wo ein
++       `Quotes` im Geltungsbereich ist; das `Macro[Self]`, das es liefert, wird anstelle eines
++       Aufrufs in den erzeugten Reader eingespleißt. Ein Quote ist ein `Term`, wo einer erwartet
++       wird, daher wird der Rumpf als Quote geschrieben.
++   entry #readRuntime   liest einen Wert dieses Typs zur Laufzeit aus Text, wenn die Instanz bei der Expansion nicht ausgewertet werden kann
++       Muss dasselbe Ergebnis liefern wie der Code, den `#read` erzeugt, da es vom Ort der
++       Definition der Instanz und von der Art der Kompilierung des Programms abhängt, welche der
++       beiden verwendet wird.

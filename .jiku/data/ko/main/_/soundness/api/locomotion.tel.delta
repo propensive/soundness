@@ -208,6 +208,15 @@ jiku 2 language
 +       Protobuf`의 페이로드입니다. 따라서 `Printable`이 스코프에 있으면 직접 출력하고,
 +       그렇지 않으면 트리를 통해 인코딩합니다.
 
+@ 0 8 0 00eef9cddf819063145ef15b75f4bd20
++       `Inlinable`은 `Protobuf.Parsable`과 `Protobuf.Printable`의 매크로 시점 대응물로, 메서드가
++       매크로 전개 시점에 코드를 생성하는 타입클래스입니다. `#parse`는 윈도가 값의 페이로드로
++       설정된 리더에 대한 `Term`을 받아 디코딩된 값에 대한 `Term`을 반환하고, `#measure`와
++       `#write`도 마찬가지로 두 출력 단계를 반환합니다. 생성기는 각 결과를 만들고 있는 파서나
++       프린터에 곧바로 스플라이스하므로, 중첩 메시지, 반복 필드 모으기, `oneof` 분기, 사용자 정의
++       말단 코덱이 모두 하나의 평평한 메서드로 인라인되며, 런타임 분기도, 필드 맵도, 조합된 파서
++       사이의 어댑터 단계도 없습니다.
+
 @ 0 1 0 18c984cffbc18cad0c5845ef4967aab2
 +       `Inlinable`은 우산 패키지로 내보내지 않으므로 `import locomotion.Inlinable`을 씁니다.
 
@@ -252,47 +261,6 @@ jiku 2 language
 +     entry .generates   매크로 given: 메시지나 oneof이면 `Generates[T]`, 그 밖에는 실패한 탐색
 +   entry .Stager   `locomotion.staged`가 손으로 쓴 인스턴스를 확장 시점에 평가하는 데 쓰는 훅
 
-!         `Inlinable.Stager` is the trait, with one method `#summon`, which `locomotion.staged`
-!         implements as `InlinableStager.Implementation`; the companion object loads that
-!         implementation by class name from the macro's own classloader when first asked, and
-!         `.summon` returns `None` when it is absent, so that core carries no dependency on
-!         the compiler jars. Looked up by name rather than through `ServiceLoader` so that the
-!         core compiles for Scala Native.
-!     entry .summon   the staged `Inlinable` for a field type, or `None` when `locomotion.staged` is absent
-!     entry #summon   evaluates the `Inlinable` given for a type inside a staging compiler
-!   entry .int   `Int` reads as a varint and prints as one; `0` when absent
-!       The leaf generators read the reader's window exactly as the tree accessors interpret a
-!       field's recorded payload, for hand-written instances that compose over one value.
-!   entry .long   `Long` reads and prints as a varint; `0L` when absent
-!   entry .boolean   `Boolean` reads and prints as a varint; `false` when absent
-!   entry .double   `Double` reads and prints as a 64-bit fixed value; `0.0` when absent
-!   entry .float   `Float` reads and prints as a 32-bit fixed value; `0.0f` when absent
-!   entry .text   `Text` reads the window as UTF-8 and prints through the size table's scratch
-!       The measuring pass encodes the string once into the `ProtobufSizes` scratch
-!       (`stashText`), recording its offset and length, and the writing pass copies it out
-!       (`ProtobufPrinter#stashedText`), so a string is encoded exactly once.
-!   entry .data   `Data` reads the window as bytes and prints them raw
-!   entry .iterable   carries the element's instance for a repeated field; never parses alone
-!       A collection's occurrences may be scattered through the whole message, and packed, so
-!       a collection cannot be parsed from a single field window: gathering lives in the
-!       message generator. This instance only carries the element's `Inlinable` to it, and
-!       its `parse` is a compile error if reached directly.
-!   entry #parse   generates the code which reads `Self` from the reader's window
-!   entry #prints   whether the instance generates a printer; `false` by default
-!       An instance that does not print — the default, so a parse-only instance stays honest
-!       — puts its field on the `Encodable in Protobuf` seam in a generated printer.
-!   entry #measure   generates the measuring pass: records nested sizes, returns the encoded length
-!       The default is a compile error, _the Inlinable for `T` generates no printer_; an
-!       instance overriding `prints` must override this and `#write`. The table travels as an
-!       `Expr[AnyRef]`, reasserted with `ProtobufSizes.of`.
-!   entry #write   generates the writing pass through the printer, reading sizes back
-!       The printer and table travel as `Expr[AnyRef]`s, reasserted with `ProtobufPrinter.of`
-!       and `ProtobufSizes.of`, since generated code is capture-erased.
-!   entry #absent   generates what a field of this type yields when its number is missing
-!       proto3 has no required fields: the leaf instances yield their zero, a message instance
-!       an all-fields-absent record, and the default aborts with
-!       `Protobuf.Error.Reason.MissingField(0)` through the given tactic, so a custom instance
-!       which does not override it is loud rather than silently wrong.
 @ 0 41 0 1c33c985dc5cb4831b9e93d2149e3970
 +         `Inlinable.Stager`는 메서드 `#summon` 하나를 가진 트레이트로, `locomotion.staged`가
 +         `InlinableStager.Implementation`으로 구현합니다. 컴패니언 객체는 처음 요청받을 때
@@ -325,9 +293,9 @@ jiku 2 language
 +   entry #measure   측정 단계를 생성함: 중첩된 크기를 기록하고, 인코딩된 길이를 반환함
 +       기본 구현은 컴파일 오류 _the Inlinable for `T` generates no printer_입니다.
 +       `prints`를 오버라이드하는 인스턴스는 이것과 `#write`를 오버라이드해야 합니다. 표는
-+       `Expr[AnyRef]`로 전달되며, `ProtobufSizes.of`로 다시 단언됩니다.
++       `Term of AnyRef`로 전달되며, `ProtobufSizes.of`로 다시 단언됩니다.
 +   entry #write   프린터를 통한 쓰기 단계를 생성하며, 크기를 다시 읽음
-+       생성된 코드는 캡처가 소거되어 있으므로, 프린터와 표는 `Expr[AnyRef]`로 전달되어
++       생성된 코드는 캡처가 소거되어 있으므로, 프린터와 표는 `Term of AnyRef`로 전달되어
 +       `ProtobufPrinter.of`와 `ProtobufSizes.of`로 다시 단언됩니다.
 +   entry #absent   이 타입의 필드 번호가 없을 때 그 필드가 내는 값을 생성함
 +       proto3에는 필수 필드가 없습니다. 리프 인스턴스는 0 값을, 메시지 인스턴스는 모든 필드가
