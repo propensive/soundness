@@ -591,13 +591,24 @@ inline def none[topic]: Option[topic] = ${Macros.none[topic]}
 
 // Macros declared by what they give, with no clause for the `Quotes`.
 object Declared:
-  def twice(value: Term of Int): Macro[Int] = '{$value*2}
+  def twice(value: Term of (? <: Int)): Macro[Int] = value match
+    case Term.Literal(number: Int) => Term(number*2)
+    case _                         => '{$value*2}
 
-  // One macro calls another, and the `Quotes` go with the call.
+  // One macro calls another, whose parameter is known by a bound, and the `Quotes` go with
+  // the call.
   def fourfold(value: Term of Int): Macro[Int] = twice(twice(value))
 
   def titled[topic: Lucid]: Macro[Text] = Term(Type[topic].short)
 
+  // The body gives a narrower term than the macro declares.
+  def narrower(value: Term of Int): Macro[Matchable] = '{$value.toString}
+
+  // A macro of a narrower result stands where one of a wider result is wanted.
+  def wider(value: Term of Int): Macro[Any] = twice(value)
+
 inline def twice(inline value: Int): Int = ${Declared.twice('value)}
 inline def fourfold(inline value: Int): Int = ${Declared.fourfold('value)}
 inline def titled[topic]: Text = ${Declared.titled[topic]}
+inline def narrower(inline value: Int): Matchable = ${Declared.narrower('value)}
+inline def wider(inline value: Int): Any = ${Declared.wider('value)}

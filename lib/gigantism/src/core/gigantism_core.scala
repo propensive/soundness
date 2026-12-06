@@ -34,12 +34,14 @@ package gigantism
 
 import scala.quoted.*
 
-// What a macro gives: a term of a given type, made where the compiler's `Quotes` are at hand. A
-// macro is declared with it as its result, `def twice(value: Term of Int): Macro[Int]`, and so
-// needs no `using` clause for the `Quotes`, which are in scope in its body, are passed on to
-// another macro it calls, and are supplied by the splice it is called from. A result which is
-// known only by a bound is written out, `Quotes ?=> Term of (? <: result)`.
-type Macro[result] = Quotes ?=> Term { type Topic = result }
+// What a macro gives: a term whose type is `result` or narrower, made where the compiler's
+// `Quotes` are at hand. A macro is declared with it as its result, `def twice(value: Term of
+// Int): Macro[Int]`, and so needs no `using` clause for the `Quotes`, which are in scope in its
+// body, are passed on to another macro it calls, and are supplied by the splice it is called
+// from. The body may give a term of a narrower type than it declares, and a `Macro[Int]` is a
+// `Macro[Any]`. What one macro gives is passed to a parameter which is known by a bound, a
+// `Term of (? <: Int)`, since its type is not known exactly.
+type Macro[+result] = Quotes ?=> Term { type Topic <: result }
 
 inline def every[value]: Every[value] = ${Every.summonAll[value]}
 

@@ -546,3 +546,11 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
       test(m"A macro declared as a Macro takes a type which is Lucid"):
         titled[Colour]
       . assert(_ == t"Colour")
+
+      test(m"A macro gives a narrower term than it declares"):
+        narrower(7)
+      . assert(_ == "7")
+
+      test(m"A macro of a narrower result stands for one of a wider"):
+        wider(4)
+      . assert(_ == 8)
