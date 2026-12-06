@@ -59,11 +59,12 @@ import vacuous.*
 // which decode through their `Decodable in Text` — exactly the text
 // format's blanket case for the atom the wire carries.
 //
-// `BintelInlinable`'s own methods take and return `Expr`s — its reader and its tactic are
-// capabilities, which are no `Term`'s topic, and it is a typeclass which users implement, of
-// one shape in every format — so the generators which implement them do too. What looks into
-// types and symbols, and what builds trees, is written with Gigantism; the staging summon,
-// which drives a compiler of its own, keeps the stock reflection it hands to that compiler.
+// `BintelInlinable`'s methods take and return `Term`s. Its reader and its tactic are
+// capabilities, which are no `Term`'s exact topic, so each is a term known by a bound,
+// `Term of (? <: BintelReader)`: in a quote it is a value of that bound, whose methods are
+// called. What looks into types and symbols, and what builds trees, is written with Gigantism
+// too; the staging summon, which drives a compiler of its own, keeps the stock reflection it
+// hands to that compiler.
 // The lists of this file's own model are the stdlib's, indexed by position; a list which
 // Gigantism gives or takes is native, and is converted where the two meet.
 object bintelInternal:
@@ -527,23 +528,25 @@ object bintelInternal:
   // fields take their declared default, then the text format's absent
   // semantics, with the same foci bookkeeping as the presented-`Tel`
   // decode.
-  private[stratiform] def productBody[product: Lucid](reader: Expr[BintelReader])(using Quotes)
-  :   Expr[product] =
+  private[stratiform] def productBody[product: Lucid]
+    ( reader: Term of (? <: BintelReader) )
+    ( using Quotes )
+  :   Term of product =
 
     productBody[product](reader, Cache())
 
-  private def productBody[product: Lucid](reader: Expr[BintelReader], cache: Cache)
+  private def productBody[product: Lucid](reader: Term of (? <: BintelReader), cache: Cache)
     ( using Quotes )
-  :   Expr[product] =
+  :   Term of product =
 
     val name = Type[product].dealias.show.s
     cache.active += name
 
     try productBody0[product](reader, cache) finally cache.active -= name
 
-  private def productBody0[product: Lucid](reader: Expr[BintelReader], cache: Cache)
+  private def productBody0[product: Lucid](reader: Term of (? <: BintelReader), cache: Cache)
     ( using Quotes )
-  :   Expr[product] =
+  :   Term of product =
 
     val tpe = Type[product].dealias
 
@@ -569,12 +572,12 @@ object bintelInternal:
       fieldNames.map: name => Tel.camelToKebab(name).s
 
     def body
-      ( tactic:  Expr[Tactic[Tel.Error]],
-        foci:    Expr[Foci[Tel.Focus]],
+      ( tactic:  Term of (? <: Tactic[Tel.Error]),
+        foci:    Term of (? <: Foci[Tel.Focus]),
         focused: Term of Boolean,
-        parser:  Expr[BintelParser],
-        btactic: Expr[Tactic[Bintel.Error]] )
-    :   Expr[product] =
+        parser:  Term of (? <: BintelParser),
+        btactic: Term of (? <: Tactic[Bintel.Error]) )
+    :   Term of product =
 
       def zero(fieldType: Type): Term =
         if fieldType =:= Type[Int] then Term(0)
@@ -822,12 +825,12 @@ object bintelInternal:
 
         fieldTypes(index).absolve match
           case '[fieldType] =>
-            def gathered: Expr[fieldType] =
+            def gathered: Term of fieldType =
               val builder = builders(index).ref
               '{$builder.asInstanceOf[scm.Builder[?, fieldType]].result()}
 
-            // A custom scalar aborts — a quote of `Nothing` — so this stays an `Expr`.
-            val absentExpr: Expr[fieldType] = plans(index) match
+            // A custom scalar aborts: a quote of `Nothing`, which is a term of any type wanted.
+            val absentTerm: Term of fieldType = plans(index) match
               case Plan.Leaf(kind) =>
                 val sentinel = leafSentinel(kind).narrow[fieldType]
                 '{Tel.Parsable.missing[fieldType]($sentinel)(using $tactic)}
@@ -852,7 +855,7 @@ object bintelInternal:
                       val declared = wisteria.internal.default[product, fieldType]($position)
 
                       if !declared.absent then declared.asInstanceOf[fieldType]
-                      else Tel.Parsable.focusingUnlocated($foci, $keyword)($absentExpr)
+                      else Tel.Parsable.focusingUnlocated($foci, $keyword)($absentTerm)
                     } )
 
             val whenSeen: Term = plans(index) match
@@ -885,21 +888,21 @@ object bintelInternal:
   // one flat slot per variant, in declaration order, so the first child's
   // keyword index chooses the variant directly. Extra children are
   // consumed and discarded, as the AST decoder parses every child.
-  private[stratiform] def sumBody[sum: Lucid](reader: Expr[BintelReader])(using Quotes)
-  :   Expr[sum] =
+  private[stratiform] def sumBody[sum: Lucid](reader: Term of (? <: BintelReader))(using Quotes)
+  :   Term of sum =
 
     sumBody[sum](reader, Cache())
 
-  private def sumBody[sum: Lucid](reader: Expr[BintelReader], cache: Cache)(using Quotes)
-  :   Expr[sum] =
+  private def sumBody[sum: Lucid](reader: Term of (? <: BintelReader), cache: Cache)(using Quotes)
+  :   Term of sum =
 
     val name = Type[sum].dealias.show.s
     cache.active += name
 
     try sumBody0[sum](reader, cache) finally cache.active -= name
 
-  private def sumBody0[sum: Lucid](reader: Expr[BintelReader], cache: Cache)(using Quotes)
-  :   Expr[sum] =
+  private def sumBody0[sum: Lucid](reader: Term of (? <: BintelReader), cache: Cache)(using Quotes)
+  :   Term of sum =
 
     val variants = sumVariants(Type[sum].dealias).getOrElse:
       halt:
@@ -916,9 +919,11 @@ object bintelInternal:
 
       . asInstanceOf[BintelInlinable { type Self = variantType }]
 
-    // A keyword index with no variant aborts — a quote of `Nothing` — so the dispatch and the
-    // discard stay in `Expr`s.
-    def dispatch(index: Int, kidx: Term of Int, btactic: Expr[Tactic[Bintel.Error]]): Expr[sum] =
+    // A keyword index with no variant aborts: a quote of `Nothing`, which is a term of any type
+    // wanted.
+    def dispatch(index: Int, kidx: Term of Int, btactic: Term of (? <: Tactic[Bintel.Error]))
+    :   Term of sum =
+
       if index == arity then
         '{abort(Bintel.Error(Bintel.Error.Reason.BadKeywordIndex))(using $btactic)}
       else
@@ -934,7 +939,9 @@ object bintelInternal:
                   ${dispatch(index + 1, kidx, btactic)}
               }
 
-    def discard(index: Int, kidx: Term of Int, btactic: Expr[Tactic[Bintel.Error]]): Expr[Unit] =
+    def discard(index: Int, kidx: Term of Int, btactic: Term of (? <: Tactic[Bintel.Error]))
+    :   Term of Unit =
+
       if index == arity then
         '{abort(Bintel.Error(Bintel.Error.Reason.BadKeywordIndex))(using $btactic)}
       else

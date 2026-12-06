@@ -32,11 +32,13 @@
                                                                                                   */
 package stratiform
 
-import scala.quoted.*
+import scala.quoted.Quotes
 
 import anticipation.*
 import contingency.*
 import distillate.*
+import fulminate.*
+import gigantism.*
 import gossamer.*
 import prepositional.*
 
@@ -67,18 +69,18 @@ object BintelInlinable:
     type Self = value
     private[stratiform] def delegate: value is BintelInlinable = delegate0
 
-    def parse(reader: Expr[BintelReader])(using Quotes, Type[value]): Expr[value] =
+    def parse(reader: Term of (? <: BintelReader))(using Quotes, Lucid[value]): Term of value =
       delegate0.parse(reader)
 
-    override def absent(tactic: Expr[Tactic[Tel.Error]])(using Quotes, Type[value])
-    :   Expr[value] =
+    override def absent(tactic: Term of (? <: Tactic[Tel.Error]))(using Quotes, Lucid[value])
+    :   Term of value =
 
       delegate0.absent(tactic)
 
   private[stratiform] final class ProductInlinable[product]() extends BintelInlinable:
     type Self = product
 
-    def parse(reader: Expr[BintelReader])(using Quotes, Type[product]): Expr[product] =
+    def parse(reader: Term of (? <: BintelReader))(using Quotes, Lucid[product]): Term of product =
       bintelInternal.productBody[product](reader)
 
   // A marker in the resolution ladder: a repeatable field's occurrences are
@@ -89,12 +91,14 @@ object BintelInlinable:
   extends BintelInlinable:
     type Self = Iterable[element]
 
-    def parse(reader: Expr[BintelReader])(using Quotes, Type[Iterable[element]])
-    :   Expr[Iterable[element]] =
+    def parse(reader: Term of (? <: BintelReader))(using Quotes, Lucid[Iterable[element]])
+    :   Term of Iterable[element] =
 
-      quotes.reflect.report.errorAndAbort
-        ( "a repeatable field parses through its struct's generated parser; a " +
-          "collection has no standalone BinTEL form" )
+      halt:
+        m"""
+          a repeatable field parses through its struct's generated parser; a
+          collection has no standalone BinTEL form
+        """
 
   // The structural instance for a *top-level* sealed sum, whose schema root
   // is a struct with one `SelectRef` member: one flat slot per variant, so
@@ -104,7 +108,7 @@ object BintelInlinable:
   private[stratiform] final class SumInlinable[sum]() extends BintelInlinable:
     type Self = sum
 
-    def parse(reader: Expr[BintelReader])(using Quotes, Type[sum]): Expr[sum] =
+    def parse(reader: Term of (? <: BintelReader))(using Quotes, Lucid[sum]): Term of sum =
       bintelInternal.sumBody[sum](reader)
 
   // ── Instances ──────────────────────────────────────────────────────────
@@ -117,7 +121,7 @@ object BintelInlinable:
   given int: (Int is BintelInlinable) = new BintelInlinable:
     type Self = Int
 
-    def parse(reader: Expr[BintelReader])(using Quotes, Type[Int]): Expr[Int] =
+    def parse(reader: Term of (? <: BintelReader))(using Quotes, Lucid[Int]): Term of Int =
       ' {
           val atom = $reader.scalar()
 
@@ -128,13 +132,15 @@ object BintelInlinable:
             0
         }
 
-    override def absent(tactic: Expr[Tactic[Tel.Error]])(using Quotes, Type[Int]): Expr[Int] =
+    override def absent(tactic: Term of (? <: Tactic[Tel.Error]))(using Quotes, Lucid[Int])
+    :   Term of Int =
+
       '{Tel.Parsable.missing[Int](0)(using $tactic)}
 
   given long: (Long is BintelInlinable) = new BintelInlinable:
     type Self = Long
 
-    def parse(reader: Expr[BintelReader])(using Quotes, Type[Long]): Expr[Long] =
+    def parse(reader: Term of (? <: BintelReader))(using Quotes, Lucid[Long]): Term of Long =
       ' {
           val atom = $reader.scalar()
 
@@ -145,13 +151,15 @@ object BintelInlinable:
             0L
         }
 
-    override def absent(tactic: Expr[Tactic[Tel.Error]])(using Quotes, Type[Long]): Expr[Long] =
+    override def absent(tactic: Term of (? <: Tactic[Tel.Error]))(using Quotes, Lucid[Long])
+    :   Term of Long =
+
       '{Tel.Parsable.missing[Long](0L)(using $tactic)}
 
   given boolean: (Boolean is BintelInlinable) = new BintelInlinable:
     type Self = Boolean
 
-    def parse(reader: Expr[BintelReader])(using Quotes, Type[Boolean]): Expr[Boolean] =
+    def parse(reader: Term of (? <: BintelReader))(using Quotes, Lucid[Boolean]): Term of Boolean =
       ' {
           val atom = $reader.scalar()
 
@@ -166,15 +174,15 @@ object BintelInlinable:
               false
         }
 
-    override def absent(tactic: Expr[Tactic[Tel.Error]])(using Quotes, Type[Boolean])
-    :   Expr[Boolean] =
+    override def absent(tactic: Term of (? <: Tactic[Tel.Error]))(using Quotes, Lucid[Boolean])
+    :   Term of Boolean =
 
       '{Tel.Parsable.missing[Boolean](false)(using $tactic)}
 
   given double: (Double is BintelInlinable) = new BintelInlinable:
     type Self = Double
 
-    def parse(reader: Expr[BintelReader])(using Quotes, Type[Double]): Expr[Double] =
+    def parse(reader: Term of (? <: BintelReader))(using Quotes, Lucid[Double]): Term of Double =
       ' {
           val atom = $reader.scalar()
 
@@ -185,28 +193,30 @@ object BintelInlinable:
             0.0
         }
 
-    override def absent(tactic: Expr[Tactic[Tel.Error]])(using Quotes, Type[Double])
-    :   Expr[Double] =
+    override def absent(tactic: Term of (? <: Tactic[Tel.Error]))(using Quotes, Lucid[Double])
+    :   Term of Double =
 
       '{Tel.Parsable.missing[Double](0.0)(using $tactic)}
 
   given text: (Text is BintelInlinable) = new BintelInlinable:
     type Self = Text
 
-    def parse(reader: Expr[BintelReader])(using Quotes, Type[Text]): Expr[Text] =
+    def parse(reader: Term of (? <: BintelReader))(using Quotes, Lucid[Text]): Term of Text =
       '{$reader.scalar()}
 
-    override def absent(tactic: Expr[Tactic[Tel.Error]])(using Quotes, Type[Text]): Expr[Text] =
+    override def absent(tactic: Term of (? <: Tactic[Tel.Error]))(using Quotes, Lucid[Text])
+    :   Term of Text =
+
       '{Tel.Parsable.missing[Text](t"")(using $tactic)}
 
   given string: (String is BintelInlinable) = new BintelInlinable:
     type Self = String
 
-    def parse(reader: Expr[BintelReader])(using Quotes, Type[String]): Expr[String] =
+    def parse(reader: Term of (? <: BintelReader))(using Quotes, Lucid[String]): Term of String =
       '{$reader.scalar().s}
 
-    override def absent(tactic: Expr[Tactic[Tel.Error]])(using Quotes, Type[String])
-    :   Expr[String] =
+    override def absent(tactic: Term of (? <: Tactic[Tel.Error]))(using Quotes, Lucid[String])
+    :   Term of String =
 
       '{Tel.Parsable.missing[String]("")(using $tactic)}
 
@@ -215,11 +225,11 @@ object BintelInlinable:
   =>  ( collection[element] is BintelInlinable ) =
     IterableInlinable[element](element0).asInstanceOf[collection[element] is BintelInlinable]
 
-// The Expr-level counterpart of `Bintel.Parsable`: a typeclass whose
+// The term-level counterpart of `Bintel.Parsable`: a typeclass whose
 // methods are macro-time code generators, mirroring `stratiform.Inlinable`
 // (the text format's) for the binary encoding. An instance receives an
-// `Expr` of the reader — positioned at its value's payload — and returns an
-// `Expr` of the decoded value, spliced directly into the composed parser.
+// `Term` of the reader — positioned at its value's payload — and returns an
+// `Term` of the decoded value, spliced directly into the composed parser.
 //
 // BinTEL is schema-driven: the wire carries no keywords, only flat keyword
 // *indices* resolved against the schema derived from the value's type. The
@@ -230,10 +240,10 @@ object BintelInlinable:
 // value semantics (leaf faults, absent handling, foci) mirror the text
 // format's `Inlinable` exactly.
 trait BintelInlinable extends Typeclass:
-  def parse(reader: Expr[BintelReader])(using Quotes, Type[Self]): Expr[Self]
+  def parse(reader: Term of (? <: BintelReader))(using Quotes, Lucid[Self]): Term of Self
 
   // What a field of this type yields when its index is absent from the
   // struct body, mirroring the text format's instances: an abort unless
   // overridden.
-  def absent(tactic: Expr[Tactic[Tel.Error]])(using Quotes, Type[Self]): Expr[Self] =
+  def absent(tactic: Term of (? <: Tactic[Tel.Error]))(using Quotes, Lucid[Self]): Term of Self =
     '{abort(Tel.Error(Tel.Error.Reason.Absent))(using $tactic)}

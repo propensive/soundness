@@ -52,13 +52,13 @@ import vacuous.*
 // reading (an indent travels with the reader) and to the derived engine's
 // gathering semantics for repeatable fields.
 //
-// `Inlinable`'s own methods take and return `Expr`s — its reader and its tactic are capabilities,
-// which are no `Term`'s topic, and it is a typeclass which users implement, of one shape in
-// every format — so the generators which implement them do too. What looks into types and
-// symbols, and what builds trees, is written with Gigantism; the staging summon, which drives a
-// compiler of its own, keeps the stock reflection it hands to that compiler. The lists of this
-// file's own model are the stdlib's, indexed by position; a list which Gigantism gives or takes
-// is native, and is converted where the two meet.
+// `Inlinable`'s methods take and return `Term`s. Its reader and its tactic are capabilities,
+// which are no `Term`'s exact topic, so each is a term known by a bound,
+// `Term of (? <: TelReader)`: in a quote it is a value of that bound, whose methods are called.
+// What looks into types and symbols, and what builds trees, is written with Gigantism too; the
+// staging summon, which drives a compiler of its own, keeps the stock reflection it hands to
+// that compiler. The lists of this file's own model are the stdlib's, indexed by position; a
+// list which Gigantism gives or takes is native, and is converted where the two meet.
 object stagedInternal:
 
   // The runtime seam for a field type without an `Inlinable`: the field's
@@ -294,16 +294,16 @@ object stagedInternal:
   private[stratiform] final class RuntimeInlinable[value](parsing: Term) extends Inlinable:
     type Self = value
 
-    def parse(reader: Expr[TelReader], indent: Expr[Int])(using Quotes, Lucid[value])
-    :   Expr[value] =
+    def parse(reader: Term of (? <: TelReader), indent: Term of Int)(using Quotes, Lucid[value])
+    :   Term of value =
 
       ' {
           Tel.Parsable.parseField[value]
             ( $parsing.asInstanceOf[AnyRef], $reader.asInstanceOf[AnyRef], $indent )
         }
 
-    override def absent(tactic: Expr[Tactic[Tel.Error]])(using Quotes, Lucid[value])
-    :   Expr[value] =
+    override def absent(tactic: Term of (? <: Tactic[Tel.Error]))(using Quotes, Lucid[value])
+    :   Term of value =
 
       '{Tel.Parsable.absentField[value]($parsing.asInstanceOf[AnyRef])(using $tactic)}
 
@@ -461,9 +461,9 @@ object stagedInternal:
   // keyword directly (see `fieldLoop`), exactly as the derived engine
   // routes repeatable fields through `parseElement`.
   private[stratiform] def iterableBody[collection: Lucid]
-    ( reader: Expr[TelReader], indent: Expr[Int], element0: Inlinable )
+    ( reader: Term of (? <: TelReader), indent: Term of Int, element0: Inlinable )
     ( using Quotes )
-  :   Expr[collection] =
+  :   Term of collection =
 
     val (elementType, factoryType) = collectionOf(Type[collection])
 
@@ -493,16 +493,16 @@ object stagedInternal:
   // its runtime `Tel.Parsing` instance once per record and keeps the
   // engine's dynamic repeatability dispatch.
   private[stratiform] def productFields[product: Lucid]
-    ( reader: Expr[TelReader], indent: Expr[Int] )
+    ( reader: Term of (? <: TelReader), indent: Term of Int )
     ( using Quotes )
-  :   Expr[product] =
+  :   Term of product =
 
     productFields[product](reader, indent, Cache())
 
   private[stratiform] def productFields[product: Lucid]
-    ( reader: Expr[TelReader], indent: Expr[Int], cache: Cache )
+    ( reader: Term of (? <: TelReader), indent: Term of Int, cache: Cache )
     ( using Quotes )
-  :   Expr[product] =
+  :   Term of product =
 
     val name = Type[product].dealias.show.s
     cache.active += name
@@ -510,9 +510,9 @@ object stagedInternal:
     try productFields0[product](reader, indent, cache) finally cache.active -= name
 
   private def productFields0[product: Lucid]
-    ( reader: Expr[TelReader], indent: Expr[Int], cache: Cache )
+    ( reader: Term of (? <: TelReader), indent: Term of Int, cache: Cache )
     ( using Quotes )
-  :   Expr[product] =
+  :   Term of product =
 
     ' {
         val foci = infer[Foci[Tel.Focus]]
@@ -531,13 +531,13 @@ object stagedInternal:
     case Seam
 
   private def fieldLoop[product: Lucid]
-    ( reader:  Expr[TelReader],
-      indent:  Expr[Int],
-      foci:    Expr[Foci[Tel.Focus]],
-      tactic:  Expr[Tactic[Tel.Error]],
+    ( reader:  Term of (? <: TelReader),
+      indent:  Term of Int,
+      foci:    Term of (? <: Foci[Tel.Focus]),
+      tactic:  Term of (? <: Tactic[Tel.Error]),
       cache:   Cache )
     ( using Quotes )
-  :   Expr[product] =
+  :   Term of product =
 
     val tpe = Type[product].dealias
 
@@ -831,7 +831,7 @@ object stagedInternal:
         case '[fieldType] =>
           val position: Term of Int = Term(index)
 
-          def resolveAbsent(onAbsent: Expr[fieldType]): Term =
+          def resolveAbsent(onAbsent: Term of fieldType): Term =
             Term.Assign
               ( slots(index).ref,
                 ' {
@@ -841,7 +841,7 @@ object stagedInternal:
                     else Tel.Parsable.focusingUnlocated($foci, ${keyText(index)})($onAbsent)
                   } )
 
-          def whenUnseen(onAbsent: Expr[fieldType]): Term =
+          def whenUnseen(onAbsent: Term of fieldType): Term =
             val seen = seens(index).ref.narrow[Boolean]
             Term.If('{!$seen}, resolveAbsent(onAbsent), unit)
 
@@ -909,24 +909,26 @@ object stagedInternal:
   // entries after the variant are skipped (the AST path reads only the
   // first child compound); an unknown keyword aborts through the splice
   // site's `Tactic[Variant.Error]`, exactly as `delegate` does.
-  private[stratiform] def sumBody[sum: Lucid](reader: Expr[TelReader], indent: Expr[Int])
+  private[stratiform] def sumBody[sum: Lucid](reader: Term of (? <: TelReader), indent: Term of Int)
     ( using Quotes )
-  :   Expr[sum] =
+  :   Term of sum =
 
     sumBody[sum](reader, indent, Cache())
 
-  private def sumBody[sum: Lucid](reader: Expr[TelReader], indent: Expr[Int], cache: Cache)
+  private def sumBody[sum: Lucid]
+    ( reader: Term of (? <: TelReader), indent: Term of Int, cache: Cache )
     ( using Quotes )
-  :   Expr[sum] =
+  :   Term of sum =
 
     val name = Type[sum].dealias.show.s
     cache.active += name
 
     try sumBody0[sum](reader, indent, cache) finally cache.active -= name
 
-  private def sumBody0[sum: Lucid](reader: Expr[TelReader], indent: Expr[Int], cache: Cache)
+  private def sumBody0[sum: Lucid]
+    ( reader: Term of (? <: TelReader), indent: Term of Int, cache: Cache )
     ( using Quotes )
-  :   Expr[sum] =
+  :   Term of sum =
 
     val variants = sumVariants(Type[sum].dealias).getOrElse:
       halt:
@@ -938,8 +940,8 @@ object stagedInternal:
     val arity = variants.length
     val wireNames: List[String] = variants.map: (name, _) => Tel.camelToKebab(name).s
 
-    // An unknown keyword aborts — a quote of `Nothing` — so the dispatch stays in `Expr`s.
-    def dispatch(index: Int, word: Term of Long, indent1: Expr[Int]): Expr[sum] =
+    // An unknown keyword aborts: a quote of `Nothing`, which is a term of any type wanted.
+    def dispatch(index: Int, word: Term of Long, indent1: Term of Int): Term of sum =
       if index == arity then
         ' {
             provide[Tactic[wisteria.Variant.Error]]:
