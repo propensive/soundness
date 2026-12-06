@@ -63,7 +63,6 @@ entry .Inlinable   a typeclass whose instances generate the code which reads the
       ```scala
       import soundness.*
       import prescience.*
-      import scala.quoted.Quotes
 
       case class Rank(value: Int)
 
@@ -71,7 +70,7 @@ entry .Inlinable   a typeclass whose instances generate the code which reads the
         given inlinable: (Rank is Inlinable) = new Inlinable:
           type Self = Rank
 
-          def read(input: Term of String)(using Quotes): Term of Rank =
+          def read(input: Term of String): Macro[Rank] =
             '{Rank(java.lang.Integer.parseInt($input.trim.nn))}
 
           def readRuntime(input: String): Rank =
@@ -84,9 +83,10 @@ entry .Inlinable   a typeclass whose instances generate the code which reads the
       or scoped lexically, only ever through `#readRuntime`.
   refer prescience.Prescience
   entry #read   the code reading a value of this type from a `String` expression, generated at macro expansion
-      Called by the deriving macro with a `Term of String` for the field's text and a `Quotes`;
-      the returned `Term of Self` is spliced into the generated reader in place of any call. A
-      quote is a `Term` where one is expected, so the body is written as a quote.
+      Called by the deriving macro with a `Term of String` for the field's text, where a
+      `Quotes` is in scope; the `Macro[Self]` it gives is spliced into the generated reader in
+      place of any call. A quote is a `Term` where one is expected, so the body is written as a
+      quote.
   entry #readRuntime   reads a value of this type from text at runtime, when the instance cannot be evaluated at expansion
       Must give the same result as the code `#read` generates, since which of the two is used
       depends on where the instance is defined and how the program is being compiled.

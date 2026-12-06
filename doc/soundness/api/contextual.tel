@@ -96,9 +96,8 @@ entry .Interpolation   one interpolated literal, with its target, its parts and 
       typecheck
       ##
       import soundness.*
-      import scala.quoted.Quotes
 
-      def check[parts <: Tuple: Lucid, origins <: Tuple: Lucid](using Quotes): Term of Unit =
+      def check[parts <: Tuple: Lucid, origins <: Tuple: Lucid]: Macro[Unit] =
         val parts: List[String] = Interpolation.decodeParts[parts]
         val origins: List[(Int, Int)] = Interpolation.decodeOrigins[origins]
 

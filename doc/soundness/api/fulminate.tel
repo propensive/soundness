@@ -491,9 +491,8 @@ entry .halt   reports a compile error from a macro and aborts the expansion
 
     ```scala
     import soundness.*
-    import scala.quoted.Quotes
 
-    def check(count: Term of Int)(using Quotes): Term of Int =
+    def check(count: Term of Int): Macro[Int] =
       val value: Int = count.value.or(halt(m"the count must be a literal", count.position))
       if value > 0 then count else halt(m"the count must be positive", count.position)
     ```

@@ -26,10 +26,9 @@ jiku 2 release
 +     a value which is neither (or `null`) reports without one. Every macro-raised code has a page in `doc/errors`, like a runtime
 
 @ 0 1 0 17aa25563b6ef5f20ef33c4527c8861e
-+     import scala.quoted.Quotes
 
 @ 0 3 0 10016dc451d614d11402a18768058b9a
-+     def check(count: Term of Int)(using Quotes): Term of Int =
++     def check(count: Term of Int): Macro[Int] =
 +       val value: Int = count.value.or(halt(m"the count must be a literal", count.position))
 +       if value > 0 then count else halt(m"the count must be positive", count.position)
 

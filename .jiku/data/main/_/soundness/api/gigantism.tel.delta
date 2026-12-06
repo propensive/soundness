@@ -92,9 +92,8 @@ jiku 2 release
 +       typecheck
 +       ##
 +       import soundness.*
-+       import scala.quoted.Quotes
 +
-+       def anatomy(term: Term of Int)(using Quotes): Term of Text =
++       def anatomy(term: Term of Int): Macro[Text] =
 +         val description: Text = term.uninlined match
 +           case Term.Apply(Term.Select(_, name), arguments*) => t"$name of ${arguments.length}"
 +           case Term.Select(_, name)                         => t"the member $name"
@@ -274,9 +273,8 @@ jiku 2 release
 +       typecheck
 +       ##
 +       import soundness.*
-+       import scala.quoted.Quotes
 +
-+       def heading[title: Lucid](using Quotes): Term of Text =
++       def heading[title: Lucid]: Macro[Text] =
 +         val text: Text = Type[title].dealias match
 +           case Type.Constant(name: String)      => name.tt
 +           case Type.Applied(Type.Ref(name), _*) => name
@@ -427,9 +425,8 @@ jiku 2 release
 +       typecheck
 +       ##
 +       import soundness.*
-+       import scala.quoted.Quotes
 +
-+       def billing[role: Lucid](using Quotes): Term of Text =
++       def billing[role: Lucid]: Macro[Text] =
 +         val description: Text = Type[role].symbol.lay(t"nothing"):
 +           case Symbol.Class(symbol) => t"the class ${symbol.name}"
 +           case Symbol.Alias(symbol) => t"the alias ${symbol.name}"
@@ -541,12 +538,11 @@ jiku 2 release
 +       typecheck
 +       ##
 +       import soundness.*
-+       import scala.quoted.Quotes
 +
-+       def louder(term: Term of Int)(using Quotes): Term of Int =
++       def louder(term: Term of Int): Macro[Int] =
 +         term.rewrite { case Term.Literal(value: Int) => Term(value + 1) }
 +
-+       def quotations(term: Term of Any)(using Quotes): Term of Int =
++       def quotations(term: Term of Any): Macro[Int] =
 +         val found: List[Text] = term.sweep { case Term.Literal(text: String) => text.tt }
 +         Term(List.size(found))
 +       ```
@@ -575,10 +571,9 @@ jiku 2 release
 +       typecheck
 +       ##
 +       import soundness.*
-+       import scala.quoted.Quotes
 +       import gigantism.Definition
 +
-+       def reprise(verse: Term of Int)(using Quotes): Term of Int =
++       def reprise(verse: Term of Int): Macro[Int] =
 +         val once = Definition.Val(t"once", Type[Int], verse)
 +         val value: Term of Int = once.ref.narrow[Int]
 +         Term.Block(List(once), '{$value + $value}).narrow[Int]

@@ -2,12 +2,11 @@ jiku 2 release
 
 @ 0 3 0 129d6caf834fe017011f3b13a4ea15e8
 +     The second overload, `reify(phantomType)`, takes a `Lucid[T]` — the evidence that a macro
-+     can see what `T` is — and a `Quotes`, and returns a `Term of (? <: Any)`: a term whose
-+     static type is known only by a bound. It is for use inside another macro's implementation,
++     can see what `T` is — and gives a `Macro[Any]`: a term whose static type is known only by a
++     bound, made where a `Quotes` is in scope. It is for use inside another macro's implementation,
 +     where the type is known only abstractly:
 
 @ 0 1 0 17aa25563b6ef5f20ef33c4527c8861e
-+     import scala.quoted.Quotes
 
 @ 0 1 0 06f8fe8c8e52849d1238b72bd1226af2
-+     def names[T: Lucid](using Quotes): Term of (? <: Any) = reify(summon[Lucid[T]])
++     def names[T: Lucid]: Macro[Any] = reify(summon[Lucid[T]])
