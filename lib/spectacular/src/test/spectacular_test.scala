@@ -62,8 +62,9 @@ sealed trait Animal
 case class Dog(name: Text) extends Animal
 case object Cat extends Animal
 
-class Underived(val x: Int):
-  override def toString: String = "Underived("+x+")"
+// Has no instance, and no text of its own: what stands for it is the JVM's, `spectacular.Underived`
+// and an identity hash, which the tests match by its beginning.
+class Underived(val x: Int)
 
 case class Holder(item: Underived, count: Int)
 
@@ -220,7 +221,8 @@ object Tests extends Suite("show", m"Spectacular Tests"):
       // every other element still reaches its own instance.
       test(m"a named tuple's underivable element falls back on its own"):
         (item = Underived(7), count = 3).inspect
-      . assert(_ == t"(item:“Underived(7)” ╱ count:3)")
+      . assert: text =>
+          text.starts(t"(item:“spectacular.Underived@") && text.ends(t"” ╱ count:3)")
 
       test(m"a fully-covered named tuple inspects natively"):
         Inspectable.fallbacks((name = t"Lear", age = 80).inspect)
@@ -330,9 +332,10 @@ object Tests extends Suite("show", m"Spectacular Tests"):
         Branch(1, List(Branch(2, Nil), Branch(3, Nil))).inspect
       . assert(_ == t"Branch(value:1 ╱ kids:[Branch(value:2 ╱ kids:[]), Branch(value:3 ╱ kids:[])])")
 
-      test(m"derivable field with underivable leaf falls back to toString"):
+      test(m"derivable field with underivable leaf falls back on its own"):
         Holder(Underived(7), 3).inspect
-      . assert(_ == t"Holder(item:“Underived(7)” ╱ count:3)")
+      . assert: text =>
+          text.starts(t"Holder(item:“spectacular.Underived@") && text.ends(t"” ╱ count:3)")
 
     suite(m"Primitive tests"):
       test(m"serialize boolean true"):
@@ -501,7 +504,7 @@ object Tests extends Suite("show", m"Spectacular Tests"):
       // would pass vacuously.
       test(m"a type with no instance is reported as a fallback"):
         Inspectable.fallbacks(Underived(7).inspect)
-      . assert(_ == List(t"“Underived(7)”"))
+      . assert(_.map(_.starts(t"“spectacular.Underived@")) == List(true))
 
     suite(m"Position tests"):
       test(m"inspect the first ordinal"):

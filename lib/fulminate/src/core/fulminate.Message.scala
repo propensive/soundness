@@ -94,7 +94,6 @@ case class Message(texts: List[Text], messages: List[Message] = Nil):
     recur(initial, texts, messages, 0)
 
   def text: Text = unwrap(fold[String]("") { (acc, next, level) => acc+next })
-  override def toString(): String = text.s
 
   def colorText: Text = unwrap:
     val esc = 27.toChar

@@ -79,7 +79,7 @@ object Prompter:
 final class Ducats(val amount: Int) extends scala.AnyVal:
   def plus(that: Ducats): Ducats = Ducats(amount + that.amount)
   def minus(that: Ducats): Ducats = Ducats(amount - that.amount)
-  override def toString: String = String.valueOf(amount).nn.concat(" ducats").nn
+  def text: String = String.valueOf(amount).nn.concat(" ducats").nn
 
 enum Humour:
   case Sanguine, Choleric, Melancholic, Phlegmatic
@@ -151,20 +151,23 @@ trait Rhymed extends Blank:
   override def scan: String = super.scan.concat(" in ").nn.concat(foot).nn
   def stress(syllable: Int): Int
 
+trait Backdrop:
+  def text: String
+
 trait Scene:
-  val setting: AnyRef
+  val setting: Backdrop
 
 // Its field is implemented by an object.
 class Heath extends Scene:
-  object setting:
-    override def toString: String = "a heath"
+  object setting extends Backdrop:
+    def text: String = "a heath"
 
 // Made by reflection alone, with a constructor which is not its first.
 class Prop(val name: String):
   def this() = this("skull")
 
 class Mask:
-  override def toString: String = "mask"
+  def text: String = "mask"
 
 // An enumeration of Java's, whose values the JDK asks its class for.
 enum Season extends java.lang.Enum[Season]:
@@ -237,7 +240,7 @@ object Globe extends Runnable:
     val players: scala.List[Player] = scala.List(Hamlet(), Ghost())
     players.foreach { player => say(player.speak) }
     say(Prompter.cue(3))
-    say(Ducats(30).plus(Ducats(12)).toString)
+    say(Ducats(30).plus(Ducats(12)).text)
     say(String.valueOf(Humour.values.length).nn)
     say(String.valueOf(Humour.Choleric.warm).nn)
     say(Humour.valueOf("Melancholic").toString)
@@ -266,11 +269,11 @@ object Globe extends Runnable:
     val rhymed: Rhymed = syllable => syllable%2
     say(rhymed.scan)
     val scene: Scene = Heath()
-    say(scene.setting.toString)
+    say(scene.setting.text)
     val property: Class[?] = Class.forName("abscission.Prop").nn
     val prop: Any = property.getDeclaredConstructor().nn.newInstance()
     say(prop.asInstanceOf[Prop].name)
-    say(classOf[Mask].getDeclaredConstructor().nn.newInstance().nn.toString)
+    say(classOf[Mask].getDeclaredConstructor().nn.newInstance().nn.text)
     say(java.util.EnumSet.of(Season.Winter, Season.Summer).nn.toString)
     val tally: { def +(more: Int): Int } = Tally(1)
     say(String.valueOf((tally + 1)).nn)

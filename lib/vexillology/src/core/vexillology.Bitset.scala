@@ -146,4 +146,3 @@ final class Bitset private[vexillology] (private val bits: ju.BitSet):
     case _            => false
 
   override def hashCode: Int = bits.hashCode
-  override def toString: String = bits.toString

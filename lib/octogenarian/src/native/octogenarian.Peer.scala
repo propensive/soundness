@@ -54,7 +54,7 @@ object Peer:
 
     private def io[result](block: Tactic[Io.Error] ?=> result)(using Tactic[Git.Error]): result =
       try throwErrors[Io.Error](block)
-      catch case error: Io.Error => abort(Git.Error(Reason.Unexpected, error.toString.tt))
+      catch case error: Io.Error => abort(Git.Error(Reason.Unexpected, error.message.text))
 
     private def logging()(using Tactic[Git.Error], Tactic[Io.Error]): Boolean =
       val config = Gitconfig.effective(location.gitDir, location.commonDir)

@@ -123,7 +123,7 @@ object StackTrace:
     val classWidth = stack.frames.map(_.displayClass.s.length).maximum.or(0)
     val fileWidth = stack.frames.map(_.file.s.length).maximum.or(0)
     val fullClass = s"${stack.component}.${stack.className}".tt
-    val init = s"$fullClass: ${stack.message}".tt
+    val init = s"$fullClass: ${stack.message.text}".tt
 
     val root = stack.frames.fold(init):
       case (msg, frame) =>
@@ -421,7 +421,7 @@ object StackTrace:
     val classWidth = stack.frames.map(_.displayClass.s.length).maximum.or(0)
     val fileWidth = stack.frames.map(_.file.s.length).maximum.or(0)
     val fullClass = s"${stack.component}.${stack.className}".tt
-    val init = s"$fullClass: ${stack.message}".tt
+    val init = s"$fullClass: ${stack.message.text}".tt
     val nbsp = "\u00a0".tt
 
     val root = stack.frames.fuse(init):

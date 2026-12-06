@@ -91,7 +91,7 @@ object internal:
         val init: Ordinal = position.lineContent.tt.where(_ != ' ').or(Prim)
 
         val content: Text =
-          val sourceCode = sources.establish(position.source.toString.tt):
+          val sourceCode = sources.establish(position.source.path.tt):
             Scala.highlight(position.source.textContent.tt)
 
           // An inlined tree may be positioned in a source whose content is unavailable, so the
@@ -511,7 +511,7 @@ object internal:
             . children(rhs)
 
           case _ =>
-            TreeBuilder(tag, typeName, t"?${tree.toString}: ${runtimeClass(tree).toString}", tree)
+            TreeBuilder(tag, typeName, t"?${tree.toString}: ${runtimeClass(tree).getName.nn}", tree)
 
     TreeBuilder.expand(' ', expr.asTerm)
 
@@ -628,7 +628,7 @@ object internal:
 
     def position: Text =
       symbol.pos.map: position =>
-        if position.start == 0 then t"${position.sourceFile.toString}"
+        if position.start == 0 then t"${position.sourceFile.path}"
         else if position.start == position.end
         then t"${position.sourceFile.name}:${position.start}"
         else t"${position.sourceFile.name}:${position.start}-${position.end}"

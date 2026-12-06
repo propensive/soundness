@@ -104,7 +104,16 @@ object Http:
   case class Header(key: Text, value: Text)
 
   object Method:
-    given showable: Method is Showable = _.toString.tt.upper
+    given showable: Method is Showable =
+      case Http.Get     => t"GET"
+      case Http.Head    => t"HEAD"
+      case Http.Post    => t"POST"
+      case Http.Put     => t"PUT"
+      case Http.Delete  => t"DELETE"
+      case Http.Connect => t"CONNECT"
+      case Http.Options => t"OPTIONS"
+      case Http.Trace   => t"TRACE"
+      case Http.Patch   => t"PATCH"
 
     // The canonical spellings are matched first: upper-casing the text allocates, and a
     // request's method is nearly always one of these already.

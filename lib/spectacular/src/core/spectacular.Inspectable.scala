@@ -234,7 +234,7 @@ object Inspectable extends Inspectable2:
 
         inline compiletime.erasedValue[names] match
           case _: (name *: names2) =>
-            val label = compiletime.constValue[name].toString
+            val label = compiletime.constValue[name].asInstanceOf[String]
             elements[names2, tail](product, index + 1, done+separator+label+":"+text)
 
           case _ =>
@@ -509,7 +509,7 @@ object Inspectable extends Inspectable2:
         val subscript = index.tt.s.map { digit => (digit + 8272).toChar }.mkString
         (subscript+insp().text(value).s).tt
 
-      . mkString("⦋"+arrayPrefix(array.toString), "∣", "⦌ₛ").tt
+      . mkString("⦋"+arrayPrefix(runtimeClass(array.array).getName.nn), "∣", "⦌ₛ").tt
 
   // Exact `Self`, for the reason given at `set` above: `Chain` is opaque too.
   given stream: [element] => (inspectable: => element is Inspectable)

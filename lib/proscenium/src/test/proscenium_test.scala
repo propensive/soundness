@@ -370,7 +370,9 @@ object Tests extends Suite("prelude", m"Proscenium Tests"):
 
       test(m"the same keys always give the same program"):
         val keys = PerfectHashProbe.keys(8L, 300)
-        found(keys, 1).toString == found(keys, 1).toString
+        val first = found(keys, 1)
+        val second = found(keys, 1)
+        first.steps == second.steps && first.capacity == second.capacity
       . assert(_ == true)
 
       test(m"two equal keys cannot be separated"):
