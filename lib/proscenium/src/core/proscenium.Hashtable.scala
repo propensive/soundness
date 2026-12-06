@@ -58,7 +58,8 @@ private[proscenium] object Hashtable:
   inline val Shift = 28
 
   def marked(key: Any): Any = if key == null then Absence else key
-  def unmarked(key: Any): Any = if key == Absence then null else key
+  // By reference: `==` on a value of unknown type asks the key's own `equals`, on every probe.
+  def unmarked(key: Any): Any = if key.asInstanceOf[AnyRef] eq Absence then null else key
 
   def numeric(key: Any): Boolean =
     key.isInstanceOf[java.lang.Number] || key.isInstanceOf[java.lang.Character]
