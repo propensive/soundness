@@ -452,7 +452,7 @@ lib/prophesy/src/core/prophesy.Elaboration.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2	0
 lib/proscenium/src/core/proscenium.Array.scala	3	0	0	0	0	0	0	0	0	3	3	0	0	0	0	0	0
 lib/proscenium/src/core/proscenium.Chain.scala	0	0	0	0	0	0	0	0	0	0	3	0	0	0	1	0	0
 lib/proscenium/src/core/proscenium.Hashtable.scala	0	0	2	0	0	0	0	0	0	0	0	0	0	0	1	0	0
-lib/proscenium/src/core/proscenium.KeyedMap.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0
+lib/proscenium/src/core/proscenium.KeyedMap.scala	2	0	0	0	0	0	0	0	2	0	0	0	0	0	1	0	0
 lib/proscenium/src/core/proscenium.Ledger.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0
 lib/proscenium/src/core/proscenium.List.scala	0	0	0	0	0	0	0	0	0	0	3	0	0	0	1	0	0
 lib/proscenium/src/core/proscenium.Map.scala	6	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0
