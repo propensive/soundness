@@ -49,6 +49,35 @@ import soundness.*
 import proscenium.{List, Set, Map, Sequence, Ledger, Array}
 import rudiments.occupied
 
+// Subjects for `Discernible`: declared at the top level, since an instance is derived where its
+// type is.
+case class Role(name: String, act: Int) derives Discernible
+case class Scene(act: Int, number: Int, lines: Long) derives Discernible
+case class Act(number: Int) derives Discernible
+case class Weight(pounds: Double) derives Discernible
+case class Casting(role: Role, player: String) derives Discernible
+
+enum Humour derives Discernible:
+  case Sanguine, Choleric, Melancholic, Phlegmatic
+
+enum Exit derives Discernible:
+  case Alone
+  case Pursued(by: String)
+  case Carried(bearers: Int)
+
+sealed trait Lineage derives Discernible
+case object Founder extends Lineage
+case class Heir(name: String, parent: Lineage) extends Lineage
+
+// One with no instance of its own, for which the universal one is found.
+case class Prop(name: String)
+
+// One with an equality of its own which is no `Discernible`, given in its companion.
+case class Cue(line: String)
+
+object Cue:
+  given equatable: (Cue is Equatable) = Equatable(_.line.length == _.line.length)
+
 object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"):
   def run(): Unit =
     suite(m"The stdlib bridge"):
@@ -332,3 +361,139 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
           Map.build[Int, Int] { map => later = () => map(1) = 2 }
           later()
       . assert(!_.nil)
+
+    suite(m"Discernible"):
+      def lawful[value](left: value, right: value)(using discernible: value is Discernible)
+      :   Boolean =
+
+        val equal = discernible.equal(left, right)
+        val hashed = discernible.hash(left) == discernible.hash(right)
+        val seeded = discernible.hash(left, 7L) == discernible.hash(right, 7L)
+
+        (!equal || (hashed && seeded)) && (!hashed || discernible.residual(left, right) == equal)
+
+      test(m"equal products are equal and hash alike"):
+        val discernible = summon[Role is Discernible]
+        val first = Role("Viola", 1)
+        val second = Role("Viola", 1)
+        (discernible.equal(first, second), discernible.hash(first) == discernible.hash(second))
+      . assert(_ == (true, true))
+
+      test(m"products which differ in one field are not equal"):
+        val discernible = summon[Role is Discernible]
+
+        ( discernible.equal(Role("Viola", 1), Role("Viola", 2)),
+          discernible.equal(Role("Viola", 1), Role("Feste", 1)) )
+      . assert(_ == (false, false))
+
+      test(m"the law holds across a grid of products"):
+        val scenes =
+          for act <- 0 to 4; number <- 0 to 4; lines <- scala.List(0L, 1L, -1L, 1L << 40)
+          yield Scene(act, number, lines)
+
+        scenes.forall { left => scenes.forall(lawful(left, _)) }
+      . assert(_ == true)
+
+      test(m"the law holds for nested products and sums"):
+        val castings =
+          for name <- scala.List("Viola", "Feste", "Maria"); act <- 0 to 2
+              player <- scala.List("Kempe", "Burbage")
+          yield Casting(Role(name, act), player)
+
+        val exits = scala.List(Exit.Alone, Exit.Pursued("a bear"), Exit.Pursued("Fortune"),
+            Exit.Carried(2), Exit.Carried(4))
+
+        castings.forall { left => castings.forall(lawful(left, _)) }
+        && exits.forall { left => exits.forall(lawful(left, _)) }
+      . assert(_ == true)
+
+      test(m"a product of one exact field is exact"):
+        summon[Act is Discernible].isInstanceOf[Discernible.Exact[?]]
+      . assert(_ == true)
+
+      test(m"an enum of singletons is exact, and each case its own"):
+        val discernible = summon[Humour is Discernible]
+
+        ( discernible.isInstanceOf[Discernible.Exact[?]],
+          Humour.values.map(discernible.hash(_)).distinct.length,
+          discernible.equal(Humour.Choleric, Humour.Choleric),
+          discernible.equal(Humour.Choleric, Humour.Sanguine) )
+      . assert(_ == (true, 4, true, false))
+
+      test(m"a sum tells its variants and their contents apart"):
+        val discernible = summon[Exit is Discernible]
+
+        ( discernible.equal(Exit.Pursued("a bear"), Exit.Pursued("a bear")),
+          discernible.equal(Exit.Pursued("a bear"), Exit.Pursued("Fortune")),
+          discernible.equal(Exit.Alone, Exit.Carried(0)),
+          discernible.equal(Exit.Alone, Exit.Alone) )
+      . assert(_ == (true, false, false, true))
+
+      test(m"a recursive sum is compared to its full depth"):
+        val discernible = summon[Lineage is Discernible]
+        val first: Lineage = Heir("Hal", Heir("Bolingbroke", Founder))
+        val second: Lineage = Heir("Hal", Heir("Bolingbroke", Founder))
+        val third: Lineage = Heir("Hal", Heir("Gaunt", Founder))
+
+        ( discernible.equal(first, second), discernible.hash(first) == discernible.hash(second),
+          discernible.equal(first, third), lawful(first, third) )
+      . assert(_ == (true, true, false, true))
+
+      test(m"floating-point fields are compared by their bits"):
+        val discernible = summon[Weight is Discernible]
+
+        ( discernible.equal(Weight(Double.NaN), Weight(Double.NaN)),
+          discernible.equal(Weight(0.0), Weight(-0.0)) )
+      . assert(_ == (true, false))
+
+      test(m"projections choose the parts which tell values apart"):
+        val discernible = Discernible.by[Role](_.name)
+        val first = Role("Viola", 1)
+        val second = Role("Viola", 5)
+
+        ( discernible.equal(first, second), discernible.hash(first) == discernible.hash(second),
+          discernible.equal(first, Role("Feste", 1)) )
+      . assert(_ == (true, true, false))
+
+      test(m"a projection may compute what it gives"):
+        val discernible = Discernible.by[Role](_.name.toLowerCase.nn, _.act)
+
+        ( discernible.equal(Role("Viola", 1), Role("VIOLA", 1)),
+          discernible.equal(Role("Viola", 1), Role("VIOLA", 2)),
+          lawful(Role("Viola", 1), Role("VIOLA", 1))(using discernible) )
+      . assert(_ == (true, false, true))
+
+      test(m"a derived instance is chosen over the universal one"):
+        (summon[Role is Equatable]: Any) == (summon[Role is Discernible]: Any)
+      . assert(_ == true)
+
+      test(m"a type with no instance has the universal one"):
+        (summon[Prop is Discernible]: Any) == Equatable.Universal
+      . assert(_ == true)
+
+      test(m"a seeded hash of a string differs with its seed"):
+        val discernible = summon[String is Discernible]
+        discernible.hash("Illyria", 1L) == discernible.hash("Illyria", 2L)
+      . assert(_ == false)
+
+      test(m"a map keeps its keys by a derived instance"):
+        val map = Map.build[Weight, Text]: map =>
+          map(Weight(Double.NaN)) = t"none"
+          map(Weight(0.0)) = t"nothing"
+          map(Weight(-0.0)) = t"less than nothing"
+
+        (map.size, map.at(Weight(Double.NaN)), map.at(Weight(-0.0)))
+      . assert(_ == (3, t"none", t"less than nothing"))
+
+      test(m"an instance cannot be written by hand"):
+        demilitarize:
+          new Discernible.Derived[Int]:
+            def hash(value: Int): Long = 0L
+            def hash(value: Int, seed: Long): Long = 0L
+            def equal(left: Int, right: Int): Boolean = true
+            def residual(left: Int, right: Int): Boolean = false
+      . assert(!_.nil)
+
+      test(m"an equality in a companion is chosen over the universal one"):
+        (summon[Cue is Equatable]: Any) == Cue.equatable
+      . assert(_ == true)
