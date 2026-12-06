@@ -70,8 +70,14 @@ object layoutInternal:
     val bigEndian: Term of Boolean = Term(big)
     val record: Type = Type[record]
 
+    // Types are named as they were written, without their packages and wrappers, or the
+    // annotations which capture checking adds.
+    def named(tpe: Type): Text = tpe match
+      case Type.Annotated(inner) => named(inner)
+      case _                     => tpe.short
+
     def refuse: Nothing =
-      halt(m"a layout can be derived only for a case class, not ${record.show}")
+      halt(m"a layout can be derived only for a case class, not ${named(record)}")
 
     val symbol = record.classSymbol.or(refuse)
     if !symbol.caseClass then refuse
@@ -97,8 +103,8 @@ object layoutInternal:
           val instance = Term.summon[value is Structural].or:
             halt:
               m"""
-                the field ${member.name} of ${record.show} has no fixed layout: its type,
-                ${fieldType.show}, is not a sized integer and is not Structural
+                the field ${member.name} of ${named(record)} has no fixed layout: its type,
+                ${named(fieldType)}, is not a sized integer and is not Structural
               """
 
           Field(member, fieldType, 0, instance)
