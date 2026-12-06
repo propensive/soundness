@@ -107,6 +107,21 @@ trait TypeShapes:
       // Whether the parameters are given instances: a `using` clause.
       def contextual: Boolean = tpe.rawType.asInstanceOf[Types.MethodType].isImplicitMethod
 
+  // The shape of a type which came from Java, where nothing says whether its values may be
+  // `null`: under explicit nulls it is a type which both admits `null` and is a subtype of
+  // the type it would be if it did not. It is over that type, which a macro that deals with
+  // absence in its own way takes it for.
+  opaque type Flexible <: Type = Type
+
+  object Flexible:
+    given test: Quotes => TypeTest[Type, Flexible] =
+      val ctx = context
+      typeShapeTest(Types.FlexibleType.isInstance(_)(using ctx))
+
+    def unapply(tpe: Flexible)(using Quotes): Some[Type] =
+      val applied = tpe.rawType.asInstanceOf[Types.AppliedType]
+      Some(wrapType(Types.FlexibleType.unapply(applied)(using context).get))
+
   // The shape of the type of a method which takes type parameters, over the type of the rest
   // of it, in which they are not yet any particular types.
   opaque type Polymorphic <: Type = Type

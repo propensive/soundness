@@ -215,6 +215,14 @@ object Term extends scala.caps.Pure, TermShapes:
     given Contexts.Context = context
     positioned(tpd.New(tpe.rawType, List.iterator(arguments).map(_.tree).toList))
 
+  // The same, from the arguments of one of the class's `constructors`: a Java class has no
+  // primary constructor, and may have several.
+  def construct(tpe: Type, constructor: Symbol.Method, arguments: Term*)(using Quotes): Term =
+    given Contexts.Context = context
+
+    positioned:
+      tpd.New(tpe.rawType, constructor.raw.asTerm, List.iterator(arguments).map(_.tree).toList)
+
   // The elements may each be of a narrower type than the list's.
   def list[element: Lucid](terms: List[Term of (? <: element)])(using Quotes)
   :   Term of List[element] =
@@ -227,6 +235,13 @@ object Term extends scala.caps.Pure, TermShapes:
     // `Varargs` takes a stdlib `Seq`: the hop is confined here.
     val elements = List.iterator(terms).map(_.asInstanceOf[Term of element].expr).toSeq
     scala.quoted.Varargs(elements).term
+
+  // A list of terms as a repeated argument whose element type is held as a value: that of a
+  // parameter of a method the macro has looked up. The terms are not checked against it.
+  def varargs(element: Type, terms: List[Term])(using Quotes): Term =
+    given Contexts.Context = context
+    val repeated = Symbols.defn.RepeatedParamType.appliedTo(element.rawType)
+    positioned(tpd.Typed(Repeated(element, terms*).tree, typeTree(repeated)))
 
   extension [topic](term: Term of topic)
     def expr(using Quotes): Expr[topic] =
@@ -273,6 +288,16 @@ object Term extends scala.caps.Pure, TermShapes:
     def select(name: Text)(using Quotes): Term =
       given Contexts.Context = context
       positioned(term.tree.select(Names.termName(name.s)))
+
+    // The application of the member of a given name to types and to arguments, where this
+    // term's type may have several members of that name: the overload is resolved, as the
+    // compiler would resolve it for a call which was written, from the arguments' types.
+    def call(name: Text, types: Type*)(arguments: Term*)(using quotes: Quotes): Term =
+      import quotes.reflect as stock
+      val targets = List.iterator(types).map(_.rawType.asInstanceOf[stock.TypeRepr]).toList
+      val operands = List.iterator(arguments).map(_.tree.asInstanceOf[stock.Term]).toList
+      val receiver = term.tree.asInstanceOf[stock.Term]
+      wrapTerm(stock.Select.overloaded(receiver, name.s, targets, operands).asInstanceOf[tpd.Tree])
 
   // The same term, with a function literal which is applied where it is written replaced by
   // its body, and its parameters by their arguments.

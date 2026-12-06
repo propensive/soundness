@@ -51,6 +51,12 @@ sealed trait Fairy extends scala.caps.Mutable:
 
 class Portia(using val casket: Text)
 
+class Prospero:
+  protected def staff: Text = t"oak"
+  private[gigantism] def book: Text = t"spells"
+  private def cloak: Text = t"mantle"
+  def island: Text = t"bare"
+
 object Colours:
   given red: Colour = Colour(t"red")
   given green: Colour = Colour(t"green")
@@ -360,3 +366,63 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
         val number = 3
         replaced(number)
       . assert(_ == 7)
+
+    suite(m"Symbols of Java classes"):
+      test(m"Every overload of a method's name is found"):
+        overloads[String]("indexOf")
+      . assert(_ > 1)
+
+      test(m"A method which is not overloaded is found alone"):
+        overloads[String]("isEmpty")
+      . assert(_ == 1)
+
+      test(m"A name which is no method's finds none"):
+        overloads[String]("enchant")
+      . assert(_ == 0)
+
+      test(m"A static method is not a method of an instance"):
+        overloads[String]("valueOf")
+      . assert(_ == 0)
+
+      test(m"A static method is a method of the class's companion"):
+        statics[String]("valueOf")
+      . assert(_ > 1)
+
+      test(m"A Java class declares several constructors"):
+        constructors[java.lang.StringBuilder]
+      . assert(_ > 1)
+
+      test(m"A method of a package is found by its name"):
+        packaged("packaged")
+      . assert(_ == 1)
+
+      test(m"A Java class is foreign, and its members are not restricted to a scope"):
+        access[java.lang.Runnable]
+      . assert(_ == t"foreign run:open")
+
+      test(m"A member says what it is restricted to"):
+        access[Prospero]
+      . assert: description =>
+          description ==
+            t"native staff:guarded book:open within gigantism cloak:restricted island:open"
+
+      test(m"A static field is read through the class's companion"):
+        staticValue[java.lang.Integer]("MAX_VALUE")
+      . assert(_ == Int.MaxValue)
+
+      test(m"An instance is made by one of a class's constructors"):
+        built("Ariel")
+      . assert(_ == "Ariel")
+
+      test(m"An overload is chosen by the type of its argument"):
+        chosen(42)
+      . assert(_ == "42")
+
+      test(m"A repeated argument is made for an element type held as a value"):
+        listed(3, 4)
+      . assert(_ == 7)
+
+      // This build has no flexible types (`-Yno-flexible-types`), so a Java result is a union.
+      test(m"What a Java method gives may be null"):
+        yielded[String]("trim")
+      . assert(_ == t"either java.lang.String or scala.Null")

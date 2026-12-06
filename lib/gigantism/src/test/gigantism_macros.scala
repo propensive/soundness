@@ -365,6 +365,96 @@ object Macros:
     case _ =>
       Term(-1)
 
+  // The symbols of a Java class: how many methods of a name it has, and how many the object
+  // of its statics has; how many constructors it declares; and what one of its methods gives.
+  private def classOf[topic: Lucid](using Quotes): Symbol.Class =
+    Type[topic].classSymbol.or(halt(m"the type is not a class"))
+
+  private def literal(name: Term of String)(using Quotes): Text =
+    name.value.or(halt(m"the name must be a literal")).tt
+
+  def overloads[topic: Lucid](name: Term of String)(using Quotes): Term of Int =
+    Term(List.size(classOf[topic].methods(literal(name))))
+
+  def statics[topic: Lucid](name: Term of String)(using Quotes): Term of Int =
+    Term(classOf[topic].companion.lay(-1) { module => List.size(module.methods(literal(name))) })
+
+  def constructors[topic: Lucid](using Quotes): Term of Int =
+    Term(List.size(classOf[topic].constructors))
+
+  def packaged(name: Term of String)(using Quotes): Term of Int =
+    val found = Symbol.Package.named("gigantism".tt).lay(-1): scope =>
+      List.size(scope.methods(literal(name)))
+
+    Term(found)
+
+  def yielded[topic: Lucid](name: Term of String)(using Quotes): Term of Text =
+    val method = List.iterator(classOf[topic].methods(literal(name))).next()
+
+    val description: Text = method.result match
+      case Type.Flexible(underlying) => t"flexible ${underlying.show}"
+      case Type.Union(left, right)   => t"either ${left.show} or ${right.show}"
+      case other                     => t"definite ${other.show}"
+
+    lift(description)
+
+  // What restricts each of the methods a class declares, and whether the class is Java's.
+  def access[topic: Lucid](using Quotes): Term of Text =
+    val symbol = classOf[topic]
+
+    val methods = symbol.ownMethods.filter: method =>
+      !method.synthetic && !method.artificial && method.name != t"<init>"
+
+    val described = methods.map: method =>
+      val scope = method.within.lay(t"") { scope => t" within ${scope.name}" }
+
+      val kind =
+        if method.guarded then t"guarded" else if method.restricted then t"restricted" else t"open"
+
+      t"${method.name}:$kind$scope"
+
+    lift(t"${if symbol.foreign then t"foreign" else t"native"} ${described.join(t" ")}")
+
+  // Terms which are made from a Java class's symbols: a static field read, an instance made by
+  // one of several constructors, an overload chosen by its argument, and a repeated argument
+  // whose element type is held as a value.
+  def staticValue[topic: Lucid](name: Term of String)(using Quotes): Term of Int =
+    val module = classOf[topic].companion.or(halt(m"the class has no statics"))
+    val field = module.value(literal(name)).or(halt(m"the class has no such static"))
+    module.ref.select(field).narrow[Int]
+
+  def built(text: Term of String)(using Quotes): Term of String =
+    val builder = Symbol.Class.named("java.lang.StringBuilder".tt).or(halt(m"no such class"))
+
+    val textual = List.iterator(builder.constructors).find: constructor =>
+      val parameters = List.iterator(constructor.parameters).flatMap(List.iterator(_)).toList
+      parameters.length == 1 && Type[String] <:< parameters.head.info
+
+    val constructor = textual.getOrElse(halt(m"no such constructor"))
+
+    Term.Apply(Term.construct(builder.tpe, constructor, text).select("toString".tt))
+    . narrow[String]
+
+  def chosen(number: Term of Int)(using Quotes): Term of String =
+    val string = classOf[String].companion.or(halt(m"the class has no statics"))
+    '{${string.ref.call("valueOf".tt)(number).narrow[String | Null]}.nn}
+
+  def listed(first: Term of Int, second: Term of Int)(using Quotes): Term of Int =
+    val module = Symbol.Module.named("scala.collection.immutable.List".tt).or(halt(m"no list"))
+    val constructor = Term.TypeApply(module.ref.select("apply".tt), Type[Int])
+    val made = Term.Apply(constructor, Term.varargs(Type[Int], List[Term](first, second)))
+    '{${made.narrow[scala.collection.immutable.List[Int]]}.sum}
+
+inline def overloads[topic](inline name: String): Int = ${Macros.overloads[topic]('name)}
+inline def statics[topic](inline name: String): Int = ${Macros.statics[topic]('name)}
+inline def constructors[topic]: Int = ${Macros.constructors[topic]}
+inline def packaged(inline name: String): Int = ${Macros.packaged('name)}
+inline def yielded[topic](inline name: String): Text = ${Macros.yielded[topic]('name)}
+inline def access[topic]: Text = ${Macros.access[topic]}
+inline def staticValue[topic](inline name: String): Int = ${Macros.staticValue[topic]('name)}
+inline def built(inline text: String): String = ${Macros.built('text)}
+inline def chosen(inline number: Int): String = ${Macros.chosen('number)}
+inline def listed(inline first: Int, inline second: Int): Int = ${Macros.listed('first, 'second)}
 inline def cases(inline function: PartialFunction[Any, Any]): Text = ${Macros.cases('function)}
 inline def numeral(inline number: Int): Text = ${Macros.numeral('number)}
 inline def triangle(inline limit: Int): Int = ${Macros.triangle('limit)}

@@ -93,6 +93,32 @@ object Symbol extends scala.caps.Pure:
 
     List.from(all.toList).map(_.asInstanceOf[Method])
 
+  // What a scope has of a given name, its own and what it inherits, as a value of its type
+  // sees it: every overload of a method, and whatever else has the name.
+  private def alternatives(scope: Symbols.Symbol, name: Text)(using Contexts.Context)
+  :   scala.List[Symbols.Symbol] =
+
+    val self =
+      if scope.is(Flags.Package) then scope.info
+      else scope.typeRef.appliedTo(scope.typeParams.map(_.typeRef))
+
+    self.member(Names.termName(name.s)).alternatives.map(_.symbol)
+
+  private def methodsNamed(scope: Symbols.Symbol, name: Text)(using Contexts.Context)
+  :   List[Method] =
+
+    val found = alternatives(scope, name).filter: member =>
+      member.isTerm && member.is(Flags.Method) && !member.isConstructor
+
+    List.from(found).map(_.asInstanceOf[Method])
+
+  private def valueNamed(scope: Symbols.Symbol, name: Text)(using Contexts.Context)
+  :   Optional[Field] =
+
+    alternatives(scope, name).find(member => member.isTerm && !member.is(Flags.Method)) match
+      case Some(member) => optional(member).asInstanceOf[Optional[Field]]
+      case None         => Unset
+
   // A class or a trait, but not the class which implements an object.
   opaque type Class <: Symbol = Symbol
 
@@ -145,9 +171,31 @@ object Symbol extends scala.caps.Pure:
         given Contexts.Context = context
         declared(symbol.raw).filter(_.is(Flags.Method)).map(_.asInstanceOf[Method])
 
+      // The methods of a given name which a class has, its own and those it inherits: more
+      // than one where the name is overloaded, as the names of a Java class's methods often
+      // are, and none where it has no such method. A macro which resolves an overload itself
+      // chooses among them by their parameters.
+      def methods(name: Text)(using Quotes): List[Method] =
+        given Contexts.Context = context
+        methodsNamed(symbol.raw, name)
+
+      // The value of a given name which an instance of the class has, its own or one it
+      // inherits, if it has one: a `val`, a `var`, an object, or a field of a Java class.
+      def value(name: Text)(using Quotes): Optional[Field] =
+        given Contexts.Context = context
+        valueNamed(symbol.raw, name)
+
+      // An object which is a case arrives, from a class file which Scala 2 compiled, as the
+      // class which implements it, which is of no kind: it is the object here, as it is
+      // from any other source.
       def children(using Quotes): List[Symbol] =
         given Contexts.Context = context
-        List.from(symbol.raw.children).map(wrapSymbol(_))
+
+        val cases = symbol.raw.children.map: child =>
+          if child.is(Flags.ModuleClass) && child.sourceModule.exists then child.sourceModule
+          else child
+
+        List.from(cases).map(wrapSymbol(_))
 
       // Whether the class is a case class, and the fields it is then made of, in the order of
       // its parameters; a class which is not a case class has none.
@@ -174,6 +222,12 @@ object Symbol extends scala.caps.Pure:
       def constructor(using Quotes): Method =
         given Contexts.Context = context
         symbol.raw.primaryConstructor.asInstanceOf[Method]
+
+      // Every constructor the class declares, in the order they are declared: a Java class
+      // may have several, and none of them is its primary one.
+      def constructors(using Quotes): List[Method] =
+        given Contexts.Context = context
+        declared(symbol.raw).filter(_.isClassConstructor).map(_.asInstanceOf[Method])
 
       // The types which are members of the class, its own and those it inherits, without its
       // type parameters.
@@ -246,6 +300,18 @@ object Symbol extends scala.caps.Pure:
       def ownMethods(using Quotes): List[Method] =
         given Contexts.Context = context
         declared(symbol.raw.moduleClass).filter(_.is(Flags.Method)).map(_.asInstanceOf[Method])
+
+      // The methods of a given name which an object has, its own and those it inherits: every
+      // overload. The static methods of a Java class are its companion object's.
+      def methods(name: Text)(using Quotes): List[Method] =
+        given Contexts.Context = context
+        methodsNamed(symbol.raw.moduleClass, name)
+
+      // The value of a given name which an object has, its own or one it inherits, if it has
+      // one. A static field of a Java class is its companion object's.
+      def value(name: Text)(using Quotes): Optional[Field] =
+        given Contexts.Context = context
+        valueNamed(symbol.raw.moduleClass, name)
 
   opaque type Method <: Symbol = Symbol
 
@@ -357,7 +423,23 @@ object Symbol extends scala.caps.Pure:
 
     def unapply(symbol: Package): Some[Package] = Some(symbol)
 
+    // The package of a given name in full, `scala.collection`, if there is one.
+    def named(name: Text)(using Quotes): Optional[Package] =
+      given Contexts.Context = context
+      val found = Symbols.getModuleIfDefined(name.s)
+
+      // A package is the same symbol here as the one a definition in it has for its owner.
+      if !found.exists || found.isAbsent() || !found.is(Flags.Package) then Unset
+      else optional(found.moduleClass).asInstanceOf[Optional[Package]]
+
     extension (symbol: Package)
+      // The methods of a given name which are defined in the package itself — at the top
+      // level of a source file, or in its package object — and not in an object or a class
+      // in it: every overload.
+      def methods(name: Text)(using Quotes): List[Method] =
+        given Contexts.Context = context
+        methodsNamed(if symbol.raw.isClass then symbol.raw else symbol.raw.moduleClass, name)
+
       // Whether the package is the one every other is in, or the one a definition with no
       // `package` clause is in: neither has a name to write.
       def root(using Quotes): Boolean =
@@ -495,6 +577,31 @@ object Symbol extends scala.caps.Pure:
     def restricted(using Quotes): Boolean =
       given Contexts.Context = context
       symbol.raw.isOneOf(Flags.AccessFlags)
+
+    // Whether it is `protected`: restricted, but still a member for a subclass to use.
+    def guarded(using Quotes): Boolean =
+      given Contexts.Context = context
+      symbol.raw.is(Flags.Protected)
+
+    // The package or the class which a definition is restricted to, where it is written
+    // `private[scope]` or `protected[scope]`; a member of a Java class which is declared
+    // neither `public` nor `private` is restricted, in this way, to its package. A definition
+    // which is restricted to no such scope has none, though it may be `restricted` all the same.
+    def within(using Quotes): Optional[Symbol] =
+      given Contexts.Context = context
+      optional(symbol.raw.privateWithin)
+
+    // Whether it was defined in Java, and not in Scala: it is read from a Java class file,
+    // or from a Java source file.
+    def foreign(using Quotes): Boolean =
+      given Contexts.Context = context
+      symbol.raw.is(Flags.JavaDefined)
+
+    // Whether the compiler made it for its own use, so that no program could refer to it:
+    // a bridge method is one. It is more than `synthetic`, which a program may still name.
+    def artificial(using Quotes): Boolean =
+      given Contexts.Context = context
+      symbol.raw.is(Flags.Artifact)
 
     // Whether it is a case of an enumeration or a `case object`: a value which is one of its
     // type's cases. (A case class is asked `caseClass`.)

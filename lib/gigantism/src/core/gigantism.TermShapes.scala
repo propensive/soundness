@@ -187,6 +187,14 @@ trait TermShapes:
   object Repeated:
     given test: TypeTest[Optional[Tree], Repeated] = shapeTest(_.isInstanceOf[tpd.SeqLiteral])
 
+    // The elements alone, of a given type, which are not yet an argument: `Term.Typed` makes
+    // them one, at the type of the repeated parameter they are for, where that is not the
+    // compiler's own `element*`, which `Term.varargs` ascribes.
+    def apply(element: Type, elements: Term*)(using Quotes): Repeated =
+      given Contexts.Context = context
+      val raw = List.iterator(elements).map(_.tree).toList
+      positioned(tpd.SeqLiteral(raw, typeTree(element.rawType)))
+
     def unapplySeq(term: Repeated): Some[scala.Seq[Term]] =
       Some(term.tree.asInstanceOf[tpd.SeqLiteral].elems.map(wrapTerm(_)))
 
