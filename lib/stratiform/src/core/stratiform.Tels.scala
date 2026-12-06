@@ -543,7 +543,8 @@ object Tels extends Tels2:
           m"the reference's lineage does not serve the authoritative signature"
 
         case Reason.Unresolved(step, identifier) =>
-          m"'$identifier' was not resolved (failing at the ${step.toString.toLowerCase.nn.tt} step)"
+          val stage = anticipation.identifier(step).s.toLowerCase.nn.tt
+          m"'$identifier' was not resolved (failing at the $stage step)"
 
         case Reason.NotSchema(detail) =>
           m"the resolved body is not a valid schema document: $detail"

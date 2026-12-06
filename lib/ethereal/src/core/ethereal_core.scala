@@ -525,7 +525,7 @@ def cli[bus <: Matchable](using executive: Executive)
             exitStatus = Exit(141)
 
           case Survivable(throwable) =>
-            Log.fail(DaemonLogEvent.Failure(throwable.toString.tt))
+            Log.fail(DaemonLogEvent.Failure(throwable.gist))
             exitStatus = handler.handle(throwable)(using stdio)
 
         finally

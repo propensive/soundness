@@ -1594,7 +1594,9 @@ object Yaml extends Yaml1, Dynamic:
                 if rawKey.isNull then t"null"
                 else (rawKey: Any).asMatchable match
                   case s: String                    => s.tt
-                  case k: (Long | Double | Boolean) => k.toString.tt
+                  case k: Long                      => k.tt
+                  case k: Double                    => k.precise
+                  case k: Boolean                   => k.tt
 
                   case other =>
                     abort(Yaml.Error(Reason.NotType(primitive(other.asInstanceOf[Yaml.Ast]),
@@ -4761,8 +4763,10 @@ object Yaml extends Yaml1, Dynamic:
           // empty string, not the literal text "null".
           if value.asInstanceOf[AnyRef] == null then Yaml.Ast.Str(t"")
           else value.asInstanceOf[Matchable] match
-            case scalar: (Long | Double | Boolean) => Yaml.Ast.Str(scalar.toString.tt)
-            case _                                 => value
+            case scalar: Long    => Yaml.Ast.Str(scalar.tt)
+            case scalar: Double  => Yaml.Ast.Str(scalar.precise)
+            case scalar: Boolean => Yaml.Ast.Str(scalar.tt)
+            case _               => value
 
         case "!!int" =>
           value.asInstanceOf[Matchable] match
@@ -6243,7 +6247,9 @@ object Yaml extends Yaml1, Dynamic:
                   if rawKey.isNull then t"null"
                   else (rawKey: Any).asMatchable match
                     case s: String                    => s.tt
-                    case k: (Long | Double | Boolean) => k.toString.tt
+                    case k: Long                      => k.tt
+                    case k: Double                    => k.precise
+                    case k: Boolean                   => k.tt
 
                     case other =>
                       reader.tactic.abort:
@@ -6474,7 +6480,7 @@ object Yaml extends Yaml1, Dynamic:
       if value.isNaN then builder.append(t".nan")
       else if value == Double.PositiveInfinity then builder.append(t".inf")
       else if value == Double.NegativeInfinity then builder.append(t"-.inf")
-      else builder.append(String.valueOf(value).nn.tt)
+      else builder.append(value.precise)
 
       line()
 

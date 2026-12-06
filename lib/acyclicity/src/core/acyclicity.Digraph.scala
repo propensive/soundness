@@ -40,6 +40,7 @@ import contingency.*
 import denominative.*
 import murmuration.*
 import prepositional.*
+import spectacular.*
 import vacuous.*
 
 // A finite directed graph that may contain cycles, as a persistent value: an insertion-ordered
@@ -117,6 +118,34 @@ object Digraph:
     digraph => Iterator.from(digraph.adjacency.keysIterator)
 
   given inclusive: [node] => Digraph[node] is Inclusive by node = _.adjacency.contains(_)
+
+  // Each node with its successors, in the order the nodes were given: `Digraph(a -> Set(b), b ->
+  // Set())`.
+  given showable: [node: Showable] => Digraph[node] is Showable =
+    digraph => render("Digraph(".tt, digraph.adjacency)
+
+  private[acyclicity] def render[node: Showable]
+    ( prefix: Text, adjacency: sci.VectorMap[node, sci.Set[node]] )
+  :   Text =
+
+    val builder = TextBuilder().append(prefix)
+    val entries = adjacency.iterator
+    var first = true
+
+    while entries.hasNext do
+      val (source, targets) = entries.next()
+      if first then first = false else builder.append(", ".tt)
+      builder.append(source.show).append(" -> Set(".tt)
+      val successors = targets.iterator
+      var initial = true
+
+      while successors.hasNext do
+        if initial then initial = false else builder.append(", ".tt)
+        builder.append(successors.next().show)
+
+      builder.append(')')
+
+    builder.append(')')()
 
   given countable: [node] => Digraph[node] is Countable:
     def size(self: Digraph[node]): Int = self.adjacency.size
@@ -256,4 +285,3 @@ final class Digraph[node] private[acyclicity]
     case _                => false
 
   override def hashCode: Int = adjacency.hashCode
-  override def toString: String = adjacency.mkString("Digraph(", ", ", ")")

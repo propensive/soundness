@@ -353,8 +353,8 @@ object LineSeparation:
       // counterpart of the char duct's `TextBuilder`, and free of its coder
       // trap, since bytes carry no encoding state to inflate.
       // Not a `Scribe`: this is a long-lived field which is reset and reused across steps, and
-      // decoded through `toString(charset)`. `Array.collect` lends a scribe and freezes it when
-      // the lender returns — that confinement is exactly what makes the freeze sound — so a
+      // decoded through `String(bytes, charset)`. `Array.collect` lends a scribe and freezes it
+      // when the lender returns — that confinement is exactly what makes the freeze sound — so a
       // resettable buffer held as a field is a different shape, not a missing method.
       private val partial: ji.ByteArrayOutputStream = ji.ByteArrayOutputStream(64)
 
@@ -381,7 +381,7 @@ object LineSeparation:
         emitted += 1
 
       private update def newline(): Unit =
-        val line = partial.toString(charset).nn.tt
+        val line = String(partial.toByteArray.nn, charset).tt
         partial.reset()
         emit(line)
 
@@ -543,7 +543,7 @@ object LineSeparation:
             emitted = 0
 
           if partial.size > 0 then
-            lines ::= partial.toString(charset).nn.tt
+            lines ::= String(partial.toByteArray.nn, charset).tt
             partial.reset()
 
           tail = lines.reverse

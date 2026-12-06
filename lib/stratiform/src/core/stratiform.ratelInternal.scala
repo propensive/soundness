@@ -130,7 +130,7 @@ object ratelInternal:
       case '{$text: Text}     => text
       case '{$number: Int}    => '{$number.tt}
       case '{$number: Long}   => '{$number.tt}
-      case '{$number: Double} => '{$number.toString.tt}
+      case '{$number: Double} => '{anticipation.precise($number)}
 
       case _ =>
         val encodable = Term.summon[value is Encodable in Text].or:

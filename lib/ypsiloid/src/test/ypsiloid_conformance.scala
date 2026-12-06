@@ -52,7 +52,7 @@ import scala.jdk.CollectionConverters.*
 import scala.collection.immutable.{Map, Set}
 import scala.Predef
 
-import anticipation.Text
+import anticipation.{precise, Text}
 import contingency.strategies
 import gossamer.t
 import hieroglyph.codepages
@@ -349,7 +349,7 @@ object Conformance:
       // float literal `450.00`) render in integer form to match the
       // canonical JSON the test fixtures produce.
       if !d.isNaN && !d.isInfinity && d == d.toLong.toDouble then String.valueOf(d.toLong).nn
-      else String.valueOf(d).nn
+      else d.precise.s
     case s: String         => "\"" + s + "\""
 
     case nums: scala.Array[Double] @unchecked =>

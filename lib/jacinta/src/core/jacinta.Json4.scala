@@ -563,7 +563,7 @@ trait Json4:
           ( minimum, maximum, exclusive(t"exclusiveMinimum", t"minimum"),
             exclusive(t"exclusiveMaximum", t"maximum") )
 
-        . map(_.let(String.valueOf(_).nn.tt).or(t""))
+        . map(_.let(_.precise).or(t""))
 
       private def value(label: Text, params: Sl[Text] = SNil): Member =
         Member.Value(label, List.from(params))
@@ -801,8 +801,8 @@ trait Json4:
             m"the value did not conform to the regular expression ${pattern.pattern}"
 
           case NumberOutOfRange(value, minimum, maximum) =>
-            val low = String.valueOf(minimum.or(0.0)).nn.tt
-            val high = String.valueOf(maximum.or(0.0)).nn.tt
+            val low = minimum.or(0.0).precise
+            val high = maximum.or(0.0).precise
 
             if minimum.absent then m"the number was above the maximum, $high"
             else if maximum.absent then m"the number was below the minimum, $low"

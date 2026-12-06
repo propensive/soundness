@@ -157,8 +157,8 @@ object Math extends Mathml.Container(new Math(_)):
   given long:       Long is Encodable in Math       = value => Math(Mn(value.show))
   given short:      Short is Encodable in Math      = value => Math(Mn(value.show))
   given byte:       Byte is Encodable in Math       = value => Math(Mn(value.show))
-  given double:     Double is Encodable in Math     = value => Math(Mn(String.valueOf(value).nn.tt))
-  given float:      Float is Encodable in Math      = value => Math(Mn(String.valueOf(value).nn.tt))
+  given double:     Double is Encodable in Math     = value => Math(Mn(value.precise))
+  given float:      Float is Encodable in Math      = value => Math(Mn(value.precise))
   given bigInt:     BigInt is Encodable in Math     = value => Math(Mn(value.toString.tt))
   given bigDecimal: BigDecimal is Encodable in Math = value => Math(Mn(value.toString.tt))
   given text:       Text is Encodable in Math       = value => Math(Mtext(value))
@@ -215,7 +215,7 @@ object Math extends Mathml.Container(new Math(_)):
       units.order(_(0).s).remap: (symbol, power) =>
         if power == 1 then Mi(symbol) else Msup(Mi(symbol), Mn(power.show))
 
-    product(Mn(String.valueOf(value).nn.tt) :: unitNodes)
+    product(Mn(value.precise) :: unitNodes)
 
   private def product(nodes: List[Mathml]): Mathml = nodes.absolve match
     case one :: Nil   => one

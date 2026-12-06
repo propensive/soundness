@@ -132,7 +132,7 @@ object Tests extends Suite("decode", m"Distillate Tests"):
         try java.lang.Double.parseDouble(string) catch case _: NumberFormatException => Unset
 
       // NaN is unequal to itself, so parsed doubles are compared by a rendering.
-      def rendered(double: Optional[Double]): String = double.let(String.valueOf(_).nn).or("unset")
+      def rendered(double: Optional[Double]): String = double.let(_.precise.s).or("unset")
 
       val bounds = scala.List
         ( "2147483647", "2147483648", "-2147483648", "-2147483649", "9223372036854775807",

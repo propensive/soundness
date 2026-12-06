@@ -1038,7 +1038,7 @@ object Json extends Json1, Dynamic:
     def writeAscii(out: AnyRef, value: String): Unit = of(out).ascii(value)
     def writeString(out: AnyRef, value: String): Unit = of(out).string(value)
     def writeLong(out: AnyRef, value: Long): Unit = of(out).long(value)
-    def writeDouble(out: AnyRef, value: Double): Unit = of(out).ascii(String.valueOf(value).nn)
+    def writeDouble(out: AnyRef, value: Double): Unit = of(out).ascii(value.precise.s)
     def writeAst(out: AnyRef, value: Json.Ast): Unit = Json.Ast.write(of(out), compact, value)
 
     def writeBoolean(out: AnyRef, value: Boolean): Unit =
@@ -1892,7 +1892,7 @@ object Json extends Json1, Dynamic:
           out.ascii(if boolean then "true" else "false")
 
         case double: Double =>
-          out.ascii(double.toString)
+          out.ascii(double.precise.s)
 
         case bcd: scala.Array[Double] @unchecked =>
           // High-precision number — emit the canonical JSON-number text from the

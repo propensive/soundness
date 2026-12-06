@@ -163,3 +163,10 @@ extension (inline context: StringContext)
 
 extension [communicable: Communicable](value: communicable)
   def communicate: Message = communicable.message(value)
+
+extension (throwable: Throwable)
+  // What went wrong, as the throwable itself puts it: its message, or the name of its class if it
+  // has none.
+  def gist: Text = throwable.getMessage match
+    case null            => runtimeClass(throwable).getName.nn.tt
+    case message: String => message.tt

@@ -2444,6 +2444,8 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // `0x79`. Which hashes it names is a question for a library holding
     // them (`SchemaSignature.decode`), not for the value.
     object Signature:
+      given showable: Signature is Showable = signature => t"Signature(${signature.text})"
+
       def parse(data: Data): Optional[Signature] =
         Tel.Codec.signatureComponents(data).let: count => new Signature(data, count)
 
@@ -2462,13 +2464,14 @@ object Tel extends Tel2, TelMutation, TelRevision:
         case _               => false
 
       override def hashCode: Int = java.util.Arrays.hashCode(Array.unsafeJvm(data))
-      override def toString: String = s"Signature(${text.s})"
 
     // A further component of the base's lineage — a layer or an atom — named
     // by its 32-byte hash or by a prefix of it at least four bytes long. A
     // prefix denotes the one component of the writer's lineage whose hash
     // begins with it; one matching none or several denotes nothing (§8.4).
     object Component:
+      given showable: Component is Showable = component => t"Component(${component.text})"
+
       def parse(data: Data): Optional[Component] =
         if data.length >= 4 && data.length <= 32 then new Component(data) else Unset
 
@@ -2486,7 +2489,6 @@ object Tel extends Tel2, TelMutation, TelRevision:
         case _               => false
 
       override def hashCode: Int = java.util.Arrays.hashCode(Array.unsafeJvm(prefix))
-      override def toString: String = s"Component(${text.s})"
 
     object Error:
       object Reason:
@@ -2814,6 +2816,8 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
   object Atom:
     object Inline:
+      given showable: Inline is Showable = atom => t"Inline(${atom.text},${atom.precedingSpaces})"
+
       def apply(text: Text, precedingSpaces: Int): Inline =
         new Inline(null, 0, 0, text.s, precedingSpaces)
 
@@ -2889,8 +2893,6 @@ object Tel extends Tel2, TelMutation, TelRevision:
         case _         => false
 
       override def hashCode: Int = text.## * 31 + precedingSpaces
-
-      override def toString: String = s"Inline($text,$precedingSpaces)"
 
     case class Source(text: Text)                       extends Atom
     case class Literal(delimiter: Text, text: Text)     extends Atom

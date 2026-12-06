@@ -153,7 +153,7 @@ private[ypsiloid] object YamlEmitter:
         if d.isNaN then builder.append(t".nan")
         else if d == Double.PositiveInfinity then builder.append(t".inf")
         else if d == Double.NegativeInfinity then builder.append(t"-.inf")
-        else builder.append(String.valueOf(d).nn.tt)
+        else builder.append(d.precise)
 
       case b: Boolean => builder.append(if b then t"true" else t"false")
       case s: String  => string(builder, s)

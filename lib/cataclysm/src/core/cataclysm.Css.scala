@@ -207,10 +207,10 @@ object Css:
   // length in metres scaled to `mm`) don't leak binary floating-point noise like
   // `30.000000000000004`.
   private[cataclysm] def number(value: Double): Text =
-    if !value.isFinite then String.valueOf(value).nn.tt
+    if !value.isFinite then value.precise
     else
       val rounded = Math.rint(value*1000000.0)/1000000.0
-      if rounded == rounded.floor then rounded.toLong.show else String.valueOf(rounded).nn.tt
+      if rounded == rounded.floor then rounded.toLong.show else rounded.precise
 
   // The CSS-wide keywords (valid for every property) and the colour keywords, as
   // typed values for `Css.Style(…)` and `css"…"`, e.g. `Css.Style(color = Css.inherit)`

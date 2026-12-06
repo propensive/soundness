@@ -5486,9 +5486,6 @@ object Xml extends Tag.Container
       val children:   Array[Node]^{},
       val scope:      Scope = xylophone.internal.Scope.empty )
   extends Node, Topical, Transportive:
-    override def toString(): String =
-      s"<$label>${children.map(_.toString.tt).join}</$label>"
-
     // The bindings in force at this element: its scope, extended by any declarations among its
     // own attributes — which are all a hand-built element has
     def bindings: Scope =

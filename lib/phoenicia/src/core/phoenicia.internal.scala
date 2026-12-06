@@ -120,10 +120,10 @@ object internal:
       infix def to(upper: Stretch): Range = Range(stretch, upper)
       def range: Range = Range(stretch, stretch)
 
-    given showable: Stretch is Showable = stretch => t"${String.valueOf(stretch.percentage).nn}%"
+    given showable: Stretch is Showable = stretch => t"${stretch.percentage.precise}%"
 
     given inspectable: Stretch is Inspectable =
-      stretch => t"Stretch(${String.valueOf(stretch.percentage).nn})"
+      stretch => t"Stretch(${stretch.percentage.precise})"
 
   opaque type Stretch = Double
 

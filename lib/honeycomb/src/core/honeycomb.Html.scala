@@ -2197,16 +2197,12 @@ object Html extends Tag.Container
       case Fragment(Comment(text0)) => text0 == text
       case _                        => false
 
-    override def toString(): String = this.show.s
-
   object Text:
     // Character data inside foreign content (MathML, SVG), as `Element.foreign` builds elements.
     def foreign(text: BaseText): Html of "#foreign" = Text(text).of["#foreign"]
 
   case class Text(text: BaseText) extends Node:
     type Topic = "#text"
-
-    override def toString(): String = this.show.s
 
     override def equals(that: Any): Boolean = that match
       case Fragment(textual: Text) => this == textual
@@ -2234,8 +2230,6 @@ object Html extends Tag.Container
       children:   Array[Node]^{},
       foreign:    Boolean )
   extends Node, Topical, Transportive, Dynamic:
-    override def toString(): String = this.show.s
-
     override def / (tag: Tag): Fragment of tag.Topic in tag.Form =
       val children2 = children.sweep:
         case element@Element(tag.label, _, _, _) => element.of[tag.Topic].in[tag.Form]
@@ -2353,7 +2347,6 @@ object Html extends Tag.Container
 
   case class Fragment(nodes: Node*) extends Html:
     override def hashCode: Int = if nodes.length == 1 then nodes(0).hashCode else nodes.hashCode
-    override def toString(): String = this.show.s
 
     override def equals(that: Any): Boolean = that match
       case Fragment(nodes0*) => nodes0 == nodes

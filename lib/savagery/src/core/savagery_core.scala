@@ -57,7 +57,7 @@ given negatableTuple: [numeric: Numeric, numeric2: Numeric]
 // SVG attributes write a coordinate as its shortest `Float` form. `Float`'s companion is out of
 // reach and spectacular gives no policy-free `Float` instance (its `Double` takes a
 // `DecimalConverter`), so the instance is savagery's own, at top level so every figure sees it.
-private[savagery] given savageryFloatShowable: Float is Showable = String.valueOf(_).nn.tt
+private[savagery] given savageryFloatShowable: Float is Showable = _.precise
 
 extension [figure: Transformable as transformable](figure: figure)
   private def appended(transform: Transform): figure =

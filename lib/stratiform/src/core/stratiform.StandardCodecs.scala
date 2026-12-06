@@ -175,7 +175,7 @@ private[stratiform] object StandardCodecs:
     else if value == 0.0 then (if 1.0/value < 0.0 then "-0" else "0")
     else if value < 0.0 then "-"+render(-value)
     else
-      val platform = java.lang.Double.toString(value).toLowerCase
+      val platform = value.precise.s.toLowerCase
       val mark = platform.indexOf('e')
       val mantissa = if mark < 0 then platform else platform.substring(0, mark)
       val power = if mark < 0 then "0" else platform.substring(mark + 1).stripPrefix("+")

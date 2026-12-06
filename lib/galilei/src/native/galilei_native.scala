@@ -171,11 +171,11 @@ package filesystemBackends:
 
       def linkTarget(path: Path on Plane)(using Tactic[Io.Error]): Text =
         protect(path, Operation.Metadata):
-          jnf.Files.readSymbolicLink(javaPath(path)).nn.toString.nn.tt
+          pathText(jnf.Files.readSymbolicLink(javaPath(path)).nn)
 
       def realPath(path: Path on Plane)(using Tactic[Io.Error]): Text =
         protect(path, Operation.Metadata):
-          javaPath(path).toRealPath().nn.toString.nn.tt
+          pathText(javaPath(path).toRealPath().nn)
 
       def exists(path: Path on Plane, dereference: Boolean): Boolean =
         if dereference then jnf.Files.exists(javaPath(path))
@@ -196,7 +196,7 @@ package filesystemBackends:
 
             try
 
-              stream.iterator().nn.asScala.map(_.getFileName.nn.toString.tt).toList
+              stream.iterator().nn.asScala.map(entry => pathText(entry.getFileName.nn)).toList
               . to(Chain)
             finally stream.close()
 
@@ -369,7 +369,7 @@ package filesystemBackends:
           if jnf.Files.isDirectory(file)
           then abort(Io.Error(path, Operation.Open, Reason.IsDirectory))
 
-          PointerMapping(file.toString, size).or:
+          PointerMapping(pathText(file).s, size).or:
             abort(Io.Error(path, Operation.Open, Reason.PermissionDenied))
 
       def holding(path: Path on Plane, reserve: Long, mode: Optional[Int])
@@ -387,7 +387,7 @@ package filesystemBackends:
 
           // One owner at a time: another process which holds the lock, or another scope of
           // this one, is `Busy`.
-          PointerHolding.open(file.toString, length, reserve) match
+          PointerHolding.open(pathText(file).s, length, reserve) match
             case PointerHolding.Busy =>
               abort(Io.Error(path, Operation.Open, Reason.Busy))
 
@@ -397,7 +397,7 @@ package filesystemBackends:
             case descriptor =>
               if created then apply(path, mode)
 
-              PointerHolding(descriptor, file.toString, length.max(reserve)).or:
+              PointerHolding(descriptor, pathText(file).s, length.max(reserve)).or:
                 abort(Io.Error(path, Operation.Open, Reason.PermissionDenied))
 
       def attributes(path: Path on Plane)(using Tactic[Io.Error]): List[Text] =

@@ -51,8 +51,8 @@ object Matrix:
   // The `Showable` sets a matrix as a multi-line grid inside stretched brackets, which inspection
   // (always one line) cannot use: rows are separated by `⫽` and elements within a row by `∣`,
   // between the corner brackets which stand in for the tall ones. Elements are visited with an
-  // index loop over `elements`, as `toString` is, so that no derivation over the frozen `Array`
-  // leaks its capture set into this instance's `text`.
+  // index loop over `elements`, so that no derivation over the frozen `Array` leaks its capture
+  // set into this instance's `text`.
   given inspectable: [element: Inspectable, matrix <: Matrix[element, ?, ?]]
   =>  matrix is Inspectable = matrix =>
 
@@ -1005,18 +1005,3 @@ class Matrix[element, rows <: Int, columns <: Int]
       hash = scala.util.hashing.MurmurHash3.mix(hash, elements(index).##)
 
     scala.util.hashing.MurmurHash3.finalizeHash(hash, elements.length)
-
-  // `elements.inspect` derives an `Inspectable` for `Array[element]^{}` element-wise; under capture
-  // checking in the Scala.js pipeline the derivation leaks the element's capture into the
-  // generated `text` override, so `toString` (debug output only) builds the string from the
-  // elements' own `toString`.
-  override def toString(): String =
-    val builder = TextBuilder().append(t"[")
-    var index = 0
-
-    while index < elements.length do
-      if index > 0 then builder.append(t", ")
-      builder.append(String.valueOf(elements.readUnchecked(index)).nn.tt)
-      index += 1
-
-    builder.append(t"]")().s

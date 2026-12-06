@@ -206,7 +206,7 @@ object Stdio:
           termcapDefinitions.basicTermcap )
 
     val result: result = divert(stdio)(block)
-    Capture(result, out.toString("UTF-8").nn.tt, err.toString("UTF-8").nn.tt)
+    Capture(result, String(out.toByteArray.nn, "UTF-8").tt, String(err.toByteArray.nn, "UTF-8").tt)
 
   object MuteInputStream extends ji.InputStream:
     def read(): Int = -1

@@ -557,5 +557,3 @@ object internal:
         index += 1
 
       scala.util.hashing.MurmurHash3.finalizeHash(hash, data.length)
-
-    override def toString: String = data.stdlib.mkString("Vector(", ", ", ")")

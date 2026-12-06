@@ -97,8 +97,8 @@ object decimalInternal:
     def apply(value: Double): Decimal raises Decimal.Error =
       if value == 0.0 then Zero
       else if !java.lang.Double.isFinite(value)
-      then abort(Decimal.Error(String.valueOf(value).nn.tt))
-      else parse(String.valueOf(value).nn.tt)
+      then abort(Decimal.Error(value.precise))
+      else parse(value.precise)
 
     def parse(text: Text): Decimal raises Decimal.Error =
       parsed(text).or(abort(Decimal.Error(text)))

@@ -118,12 +118,12 @@ private[tasseomancy] object Framing:
 
     t"#${channel(srgb.red)}${channel(srgb.green)}${channel(srgb.blue)}"
 
-  def px(value: Double): Text = t"${String.valueOf(value).nn}px"
+  def px(value: Double): Text = t"${value.precise}px"
   def css(pairs: (Text, Text)*): Css.Style = Css.Style.of(pairs)
 
   def filled(color: Color in Srgb, opacity: Optional[Double] = Unset): Css.Style =
     val base = List(t"fill" -> hexOf(color), t"stroke" -> t"none")
-    val alpha = opacity.lay(Nil): value => List(t"fill-opacity" -> String.valueOf(value).nn.tt)
+    val alpha = opacity.lay(Nil): value => List(t"fill-opacity" -> value.precise)
     Css.Style.of(base + alpha)
 
   def stroked(color: Color in Srgb, width: Double): Css.Style =

@@ -97,7 +97,7 @@ extension (store: Acme.Store.type)
         jnf.Files.move(partial, target, jnf.StandardCopyOption.REPLACE_EXISTING)
         ()
       catch case error: ji.IOException =>
-        val detail = t"$name could not be written to ${base.toString.tt}"
+        val detail = t"$name could not be written to ${root.generic}"
         abort(Acme.Error(Acme.Error.Reason.Storage(detail)))
 
     new Acme.Store:

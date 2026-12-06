@@ -1305,7 +1305,7 @@ object anthology extends Library:
   // compile-only: the caller supplies the compiler it wants to drive. That also keeps 28,000
   // classfiles out of every downstream assembly — enough to push the umbrella test assembly past
   // the 65,535-entry limit at which a JAR must become ZIP64, which ethereal's runner cannot read.
-  object kotlin extends Component(core):
+  object kotlin extends Component(core, diuretic.core):
     override def scalaJs = false // wraps the Kotlin compiler
     override def scalacOptions = Task:
       super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium")
@@ -1320,7 +1320,7 @@ object anthology extends Library:
     override def scalacOptions = Task:
       super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium")
     def mvnDeps = Seq(mvn"io.github.scala-wasm:scalajs-linker_2.13:${settings.scalaJsVersion}")
-  object nir extends Component(link):
+  object nir extends Component(link, diuretic.core):
     override def scalaJs = false // drives the Scala Native linker (a JVM library) via its API
     override def scalacOptions = Task:
       super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium")
@@ -1521,7 +1521,7 @@ object burdock extends Library:
   object core
       extends Component(zeppelin.core, galilei.jvm, exoskeleton.core, revolution.core, telekinesis.jvm,
                        jacinta.core, eucalyptus.core, fulminate.print, hellenism.core, boot,
-                       ultimatum.core):
+                       ultimatum.core, diuretic.core):
     override def scalaJs = false // packaging; depends on JVM-only `telekinesis.jvm` and `galilei.jvm`
     def compileMvnDeps = Seq(mvn"org.scala-lang:scala3-compiler_3:${scalaVersion()}")
     override def scalacOptions = Task:
@@ -2255,7 +2255,7 @@ object galilei extends Library:
   // The `java.nio` `FilesystemBackend` (`filesystemBackends.javaBaseFilesystem`), split out of `core`
   // so the platform-neutral filesystem API can cross-compile; other platforms (e.g. WASI) supply
   // their own backend.
-  object jvm extends Component(core):
+  object jvm extends Component(core, diuretic.core):
     override def scalaJs = false
     override def scalacOptions = Task:
       super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium")
@@ -2509,7 +2509,7 @@ object hellenism extends Library:
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   // Galilei/filesystem-backed classpath (`LocalClasspath`, the `Filesystem`/`Substantiable` givens).
-  object jvm extends Component(core, galilei.jvm, ambience.core):
+  object jvm extends Component(core, galilei.jvm, ambience.core, diuretic.core):
     override def scalaJs = false // depends on `galilei` (filesystem) and `ambience`
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))

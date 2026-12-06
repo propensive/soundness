@@ -172,7 +172,7 @@ object Mcp:
                 case error: JsonRpc.Error => failure(MethodNotFound, error.message.text)
 
                 case Survivable(error) =>
-                  failure(InternalError, t"Internal error: ${error.toString}")
+                  failure(InternalError, t"Internal error: ${error.gist}")
 
             case _ =>
               Http.Response
@@ -183,7 +183,7 @@ object Mcp:
         catch
           case Survivable(error) =>
             Http.Response(Http.Ok, mcpSessionId = id):
-              JsonRpc.failure(InternalError, t"Internal error: ${error.toString}")
+              JsonRpc.failure(InternalError, t"Internal error: ${error.gist}")
 
   // The correlation id of a request, read on its own so that a failure can echo it whatever
   // else the request lacks.
@@ -815,11 +815,7 @@ object Mcp:
         case error: JsonRpc.Error => ThrowTactic[JsonRpc.Error]().abort(error)
 
         case Survivable(error) =>
-          val message = error.getMessage match
-            case null            => error.toString.tt
-            case message: String => message.tt
-
-          CallTool(content = List(TextContent(message)), isError = true)
+          CallTool(content = List(TextContent(error.gist)), isError = true)
 
     def `tools/list`(_meta: Optional[Json]): ListTools =
       ListTools(tools = spec.tools())

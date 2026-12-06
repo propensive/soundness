@@ -60,8 +60,6 @@ object Complex:
     override def hashCode: Int =
       31*java.lang.Double.hashCode(real) + java.lang.Double.hashCode(imaginary)
 
-    override def toString: String = s"Complex($real, $imaginary)"
-
   final class Boxed[component](val real: component, val imaginary: component)
   extends Complex[component]:
     override def equals(right: Any): Boolean = right.asMatchable match
@@ -69,7 +67,6 @@ object Complex:
       case _              => false
 
     override def hashCode: Int = 31*real.## + imaginary.##
-    override def toString: String = s"Complex($real, $imaginary)"
 
   // The component arithmetic, dispatched as symbolism's operators are: an `AddOp` first (the
   // macro-generated, unit-checked operations of quantities), else the `Addable` summoned with

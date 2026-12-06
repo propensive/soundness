@@ -652,7 +652,7 @@ extension [self, element, result](values: self)
 
 package decimalConverters:
   given javaDecimalConverter: DecimalConverter:
-    def decimalize(double: Double): Text = String.valueOf(double).nn.tt
+    def decimalize(double: Double): Text = double.precise
 
 package caseSensitivity:
   given caseSensitive: CaseSensitivity = _ == _

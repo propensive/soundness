@@ -63,7 +63,7 @@ import termcaps.environmentTermcap
 
 package backstops:
   given silentBackstop: Backstop = Backstop(_ => ())
-  given exceptionMessageBackstop: Backstop = Backstop: error => Out.println(error.toString.tt)
+  given exceptionMessageBackstop: Backstop = Backstop: error => Out.println(error.gist)
   given stackTraceBackstop: Backstop = Backstop: error => Out.println(StackTrace(error).teletype)
 
   given genericErrorMessageBackstop: Backstop =

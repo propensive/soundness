@@ -427,7 +427,7 @@ object Acme:
               case Attempt.Failure(error) => error
           catch
             case error: fulminate.Error => error
-            case error: Exception       => Error(Error.Reason.Connection(error.toString.tt))
+            case error: Exception       => Error(Error.Reason.Connection(error.gist))
 
         if outcome.absent then
           failures.set(0)

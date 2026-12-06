@@ -42,6 +42,7 @@ import fulminate.*
 import murmuration.*
 import nomenclature.*
 import prepositional.*
+import spectacular.*
 
 // A directed acyclic graph as a persistent value: the representation of `Digraph`, with the
 // fact that it holds no cycle established once, at construction — the factories check, and
@@ -131,6 +132,9 @@ object Dag:
 
   given inclusive: [node] => Dag[node] is Inclusive by node =
     (dag, node) => dag.adjacency.contains(node)
+
+  given showable: [node: Showable] => Dag[node] is Showable =
+    dag => Digraph.render("Dag(".tt, dag.adjacency)
 
   given countable: [node] => Dag[node] is Countable:
     def size(self: Dag[node]): Int = self.adjacency.size
@@ -283,4 +287,3 @@ final class Dag[node] private[acyclicity]
     case _            => false
 
   override def hashCode: Int = adjacency.hashCode
-  override def toString: String = adjacency.mkString("Dag(", ", ", ")")
