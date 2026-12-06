@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 4 0 094684805e7b9aac069d1c7e7e74c6ac
++     La seconde surcharge, `reify(phantomType)`, prend un `Lucid[T]` — la preuve qu'une macro peut
++     voir ce qu'est `T` — et donne un `Macro[Any]` : un terme dont le type statique n'est connu
++     que par une borne, construit là où un `Quotes` est dans la portée. Elle sert dans
++     l'implémentation d'une autre macro, où le type n'est connu qu'abstraitement :
+
+% 0 1 0 1f064a862d461db00ad6fb1ce1d9fa4b

@@ -1,0 +1,59 @@
+jiku 2 language
+
+@ 0 4 0 0990e23df6e87bfe0aa982a9c716425b
++ que partilham a sua filosofia. Uma ferramenta projetada para outra época trabalha contra ela:
++ configuração num formato que não pode ser verificado, erros como texto não estruturado, resultados
++ que desaparecem quando o terminal fecha. O estado final é um programador, ou um agente, que
++ nunca precisa de sair do ecossistema.
+
+@ 0 4 0 05553b43b44864081fef4e91afd1746d
++ As ferramentas são projetos separados, cada um escrito com o Soundness. Elas partilham um único
++ framework, o Pyrocosm, que dá a cada ferramenta os mesmos comandos, a mesma maneira de se
++ instalar, os mesmos ficheiros de configuração, escritos em TEL, e um único modelo de interface que
++ aparece num terminal ou num navegador.
+
+@ 0 9 0 1fffe7864a98c13b0c211a63a3c07382
++ column  Propósito
++ column  Hoje
++ row  Flare  linting  verifica o estilo e as regras do projeto como comando e dentro do compilador; conta as construções inseguras e regista a contagem a cada commit
++ row  Fume  testes e benchmarks  executa todos os testes do Soundness; seleciona testes pelo nome; mede a cobertura; mostra um painel ao vivo no navegador; corre em máquinas remotas
++ row  Flame  o REPL  destaca o código enquanto é digitado, explica uma pesquisa malsucedida por um valor contextual, e corre no terminal ou no navegador
++ row  Fuel  documentação  compila tutoriais e páginas de API, serve-os e grava apresentações
++ row  Xek  empacotamento  transforma uma aplicação num único executável para qualquer plataforma, a partir de qualquer plataforma, com atualizações assinadas
++ row  Fury  build  verifica uma definição de build e une máquinas num grupo que partilha trabalho
++ row  Fever  compilação  executa scripts de um único ficheiro
+
+% 0 4 0 08698a83f48ea8c909e190ff16c5fcf6
+
+% 0 1 0 1745efb7ba92145d0854069f882ac186
+
+@ 0 6 0 08aa6966b77f3951145e1525fb63c404
++ O Fury é a peça maior (`tool-4`). O seu design é um grafo de etapas cujos resultados são guardados
++ pelo seu conteúdo e partilhados entre máquinas, de modo que nada é construído duas vezes em
++ lugar nenhum. Ainda não consegue fazer o build. O seu teste é o próprio Soundness, que é o
++ build Scala mais exigente que ele vai encontrar: precisa de produzir o mesmo resultado, byte a
++ byte, que o build usado hoje. O Fury compila Scala por meio do Fever, que precisa primeiro de compilar
++ projetos inteiros e atender editores (`tool-13`).
+
+@ 0 1 0 07ca1b19406bbe9f11373c889bbe835d
++ (`tool-14`). Ele já mede a cobertura e executa benchmarks. Ambos devem ser registados para cada
+
+@ 0 1 0 137ca9b63de06ea90b66273f37f5a92f
++ um comando de distância e uma regressão seja vista quando chega (`tool-11`, `tool-12`). O registo
+
+@ 0 4 0 0325c98a86b4a8450025ac816bc7985c
++ O Fuel assume a verificação dos exemplos (`tool-15`). Cada exemplo da documentação é compilado e
++ executado à medida que a documentação é construída, e um que já não funcione interrompe o build.
++ O Fuel já pesquisa numa API compilada por nome, por categoria e pelos tipos de parâmetros e de
++ resultados. Essa pesquisa deve abranger cada release publicada, no site (`tool-7`).
+
+@ 0 4 0 09693b9f6867fd7d191cdbbdad0f0edf
++ O servidor de linguagem passa numa sessão de edição guionizada num projeto real: abrir um ficheiro,
++ ver os seus erros, completar um nome, ir para uma definição (`tool-3`). O servidor para agentes
++ responde a partir do conhecimento da própria plataforma, de modo que um agente pode consultar um
++ código de erro, um tutorial ou um item deste roadmap sem uma cópia do repositório (`tool-5`).
+
+@ 0 1 0 1d31db3ca9e60bae1b9302b5d8c0a739
++ Uma questão sobre testes precisa de ser resolvida (`tool-6`). A biblioteca de testes explora uma
+
+% 0 2 0 1efdb2f615d06b4d12782de451a78c92

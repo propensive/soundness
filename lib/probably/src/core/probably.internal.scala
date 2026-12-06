@@ -32,7 +32,7 @@
                                                                                                   */
 package probably
 
-import scala.quoted.*
+import scala.quoted.{Quotes, quotes}
 
 import anticipation.*
 import contingency.*
@@ -40,32 +40,35 @@ import denominative.*
 import fulminate.*
 import gigantism.*
 import gossamer.*
+import prepositional.*
 import rudiments.*
 import spectacular.*
 import vacuous.*
 
 object internal:
-  private def handle[test: Type, result: Type]
-    ( test:         Expr[Test[test]^],
-      predicate:    Expr[test => Boolean],
-      action:       Expr[Trial[test] => result],
+  // The type of the test captures, and the predicate's and the action's are functions': none
+  // can be the exact `Topic` of a `Term`, so each is a term known by a bound. The action is
+  // written below as the quote of a function literal, which gives its parameter's type: a
+  // bound is not expected of a quote, so the type would not be inferred.
+  private def handle[test: Lucid, result: Lucid]
+    ( test:         Term of (? <: Test[test]^),
+      predicate:    Term of (? <: test => Boolean),
+      action:       Term of (? <: Trial[test] => result),
       discard:      Boolean,
       verified:     Boolean )
   :   Macro[result] =
 
-    import quotes.reflect.*
+    val discardTerm: Term of Boolean = Term(discard)
+    val verifiedTerm: Term of Boolean = Term(verified)
 
-    val discardExpr: Expr[Boolean] = Expr(discard)
-    val verifiedExpr: Expr[Boolean] = Expr(verified)
-
-    Expr.summon[Runner[?]].getOrElse(halt(m"No `Runner` instance is available")).absolve match
+    Term.summon[Runner[?]].or(halt(m"No `Runner` instance is available")).absolve match
       case '{$runner: Runner[report]} =>
 
-        val inclusion = Expr.summon[Inclusion[report, Verdict]].getOrElse:
-          halt(m"Can't embed test verdicts in ${Type.of[report].show}")
+        val inclusion = Term.summon[Inclusion[report, Verdict]].or:
+          halt(m"Can't embed test verdicts in ${Type[report].show}")
 
-        val inclusion2 = Expr.summon[Inclusion[report, Verdict.Detail]].getOrElse:
-          halt(m"Can't embed test details in ${Type.of[report].show}")
+        val inclusion2 = Term.summon[Inclusion[report, Verdict.Detail]].or:
+          halt(m"Can't embed test details in ${Type[report].show}")
 
         // Nothing about how a failure would be rendered is resolved here: that would be paid
         // for at every assertion on every compilation, to serve the few which ever fail. The
@@ -74,77 +77,78 @@ object internal:
         // TASTy — and the predicate's text. A `Diagnostician` recovers the rest, if the
         // assertion fails (see `Diagnosis`).
         def unwrap(term: Term): Term = term match
-          case Inlined(_, Nil, term) => unwrap(term)
-          case term                  => term
+          case Term.Inlined(bindings, term) if bindings.nil => unwrap(term)
+          case term                                         => term
 
-        val lambda: Term = unwrap(predicate.asTerm)
-        val position: Position = lambda.pos
+        val lambda: Term = unwrap(predicate)
+        val position: Position = lambda.position
 
-        def enclosing(symbol: Symbol): Symbol =
-          if symbol.maybeOwner.isNoSymbol || symbol.maybeOwner.isPackageDef then symbol
-          else enclosing(symbol.maybeOwner)
+        def enclosing(symbol: Symbol): Symbol = symbol.owner match
+          case Symbol.Package(_) => symbol
+          case owner: Symbol     => enclosing(owner)
+          case _                 => symbol
 
-        val owner: Symbol = enclosing(Symbol.spliceOwner)
+        val owner: Symbol = enclosing(Symbol.enclosing)
+
+        // The name of the class the owner is compiled to: an object's ends in a `$`, which is
+        // how a `Diagnostician` knows it for one.
+        val className: Optional[Text] = owner match
+          case Symbol.Class(owner)  => owner.fullName
+          case Symbol.Module(owner) => (owner.fullName.s+"$").tt
+          case _                    => Unset
 
         // A predicate which is not written at the assertion — `assert()`'s — has no site.
         val located: Boolean =
-          owner.isClassDef && owner.pos.exists: ownerPosition =>
-            ownerPosition.sourceFile == position.sourceFile && position.end > position.start
+          className.present && owner.position.lay(false): ownerPosition =>
+            ownerPosition.path == position.path && position.end > position.start
 
-        val ownerName: Expr[String] = Expr(if located then owner.fullName else "")
-        val start: Expr[Int] = Expr(if located then position.start else -1)
-        val end: Expr[Int] = Expr(if located then position.end else -1)
-        val source: Expr[String] = Expr(if located then position.sourceCode.getOrElse("") else "")
+        val ownerName: Term of String = Term(if located then className.lay("")(_.s) else "")
+        val start: Term of Int = Term(if located then position.start else -1)
+        val end: Term of Int = Term(if located then position.end else -1)
+        val source: Term of String = Term(if located then position.source.lay("")(_.s) else "")
 
         // The locals the predicate closes over — values defined in an enclosing method, and
         // so not reachable from anywhere else — are what a diagnosis cannot recover from the
         // class alone. They are gathered by a thunk which only a failure calls, keyed by
         // name: no two free locals of one predicate can share a name. A predicate with none,
         // which is most of them, gets no thunk.
-        val locals: scala.collection.mutable.LinkedHashMap[String, Term] =
-          scala.collection.mutable.LinkedHashMap()
-
+        //
         // What the predicate itself defines — including the bindings of any inline call
         // already expanded within it, which are positioned in the inline method's source,
         // not here — is not free in it.
-        val defined: scala.collection.mutable.Set[Symbol] = scala.collection.mutable.Set()
+        val defined: List[Symbol] = if !located then Nil else lambda.sweep:
+          case Definition.Val(symbol, _) => symbol
+          case Pattern.Bind(symbol, _)   => symbol
 
-        object define extends TreeTraverser:
-          override def traverseTree(tree: Tree)(owner: Symbol): Unit =
+        def local(symbol: Symbol.Field): Boolean = !symbol.lazyValue && symbol.owner.match
+          case Symbol.Method(_) | Symbol.Field(_) => true
+          case _                                  => false
+
+        // Each free local once, by name, in the order the predicate first uses them.
+        val locals: List[Symbol.Field] = if !located then Nil else
+          lambda.fold(List[Symbol.Field]()): (found, tree) =>
             tree match
-              case definition: Definition => defined += definition.symbol
-              case bind: Bind             => defined += bind.symbol
-              case _                      => ()
+              case ident: Term.Ident => ident.symbol match
+                case Symbol.Field(symbol)
+                  if local(symbol) && !defined.has(symbol)
+                    && !found.map(_.name).has(symbol.name) =>
 
-            super.traverseTree(tree)(owner)
+                  symbol :: found
 
-        def local(symbol: Symbol): Boolean =
-          symbol.isTerm && !symbol.flags.is(Flags.Method) && !symbol.flags.is(Flags.Module) &&
-            !symbol.flags.is(Flags.Lazy) && !symbol.maybeOwner.isNoSymbol &&
-            (symbol.maybeOwner.isDefDef || symbol.maybeOwner.isValDef)
-
-        object gather extends TreeTraverser:
-          override def traverseTree(tree: Tree)(owner: Symbol): Unit =
-            tree match
-              case ident@Ident(name) if local(ident.symbol) && !defined.contains(ident.symbol) =>
-                if !locals.contains(name) then locals(name) = Ref(ident.symbol)
+                case _ =>
+                  found
 
               case _ =>
-                ()
+                found
 
-            super.traverseTree(tree)(owner)
+          . reverse
 
-        if located then
-          define.traverseTree(lambda)(Symbol.spliceOwner)
-          gather.traverseTree(lambda)(Symbol.spliceOwner)
+        val names: Term of String = Term(locals.map(_.name).join(t",").s)
 
-        val names: Expr[String] = Expr(locals.keys.mkString(","))
-
-        val captures: Expr[Optional[() => List[Any]]] =
-          if locals.isEmpty then '{Unset} else
-            val values: Expr[List[Any]] =
-              '{List[Any](${Varargs(locals.values.map(_.asExpr).toSeq)}*)}
-
+        // A function's type captures, so this is a term known by a bound.
+        val captures: Term of (? <: Optional[() => List[Any]]) =
+          if locals.nil then '{Unset} else
+            val values: Term of List[Any] = '{List[Any](${Term.varargs[Any](locals.map(_.ref))}*)}
             '{() => $values}
 
         ' {
@@ -156,8 +160,8 @@ object internal:
                 $inclusion,
                 $inclusion2,
                 Nil,
-                $discardExpr,
-                $verifiedExpr,
+                $discardTerm,
+                $verifiedTerm,
                 $ownerName.tt,
                 $start,
                 $end,
@@ -170,7 +174,10 @@ object internal:
   // `check` returns its value into subsequent test code, so an unselected `check` still
   // executes (it just records nothing); `assert` results are discardable, so unselected ones
   // never run at all.
-  def check[test: Type](test: Expr[Test[test]^], predicate: Expr[test => Boolean]): Macro[test] =
+  def check[test: Lucid]
+    ( test: Term of (? <: Test[test]^), predicate: Term of (? <: test => Boolean) )
+  :   Macro[test] =
+
     handle[test, test](test, predicate, '{(t: Trial[test]) => t.get}, false, false)
 
   // `assert` takes a pure `Test` (see `Test.assert`); `handle` accepts a capturing one, to
@@ -184,8 +191,11 @@ object internal:
   // expansion (`verified`): a runner defers only assertions the compiler has actually seen to
   // be pure, so a suite compiled without capture checking keeps running inline, in order —
   // its assertions may close over anything, and one queued past its scope could hang a run.
-  def assert[test: Type](test: Expr[Test[test]], predicate: Expr[test => Boolean]): Macro[Unit] =
-    handle[test, Unit]('{pure[test]($test)}, predicate, '{_ => ()}, true, captureChecked)
+  def assert[test: Lucid]
+    ( test: Term of (? <: Test[test]), predicate: Term of (? <: test => Boolean) )
+  :   Macro[Unit] =
+
+    handle[test, Unit]('{pure[test]($test)}, predicate, '{(trial: Trial[test]) => ()}, true, captureChecked)
 
   private def captureChecked(using Quotes): Boolean =
     val context = quotes.asInstanceOf[scala.quoted.runtime.impl.QuotesImpl].ctx

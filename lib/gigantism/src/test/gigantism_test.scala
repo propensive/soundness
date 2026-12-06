@@ -40,6 +40,23 @@ case class Shape(name: Text)
 
 case class Missing(name: Text)
 
+class Lonely
+
+sealed trait Fairy extends scala.caps.Mutable:
+  type Realm
+  var mood: Int = 0
+  val name: Text = t"Puck"
+  private val secret: Text = t"flower"
+  def enchant(victim: Text, times: Int): Text = victim
+
+class Portia(using val casket: Text)
+
+class Prospero:
+  protected def staff: Text = t"oak"
+  private[gigantism] def book: Text = t"spells"
+  private def cloak: Text = t"mantle"
+  def island: Text = t"bare"
+
 object Colours:
   given red: Colour = Colour(t"red")
   given green: Colour = Colour(t"green")
@@ -89,3 +106,451 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
         import Colours.{red, green}
         Set.from(summon[Every[Colour]].values.map(_.name))
       . assert(_ == Set(t"red", t"green"))
+
+    suite(m"Terms known by a bound"):
+      test(m"A narrower term is passed where a bound is expected"):
+        described(7)
+      . assert(_ == "7")
+
+      test(m"Terms of different types are collected as terms of a bound"):
+        gathered(1, "two")
+      . assert(_ == List[Any](1, "two"))
+
+      test(m"A term known by a bound is returned as a term of the bound"):
+        answer
+      . assert(_ == 42)
+
+      test(m"A fallback of a wider type needs no conversion"):
+        fallback(3)
+      . assert(_ == 3)
+
+    suite(m"Terms"):
+      val text: Text = t"hello"
+
+      test(m"An application of a selection is seen by its shape"):
+        val count: Int = 3
+        shape(count + 1)
+      . assert(_ == t"apply count + 1")
+
+      test(m"A literal is seen by its shape"):
+        shape(42)
+      . assert(_ == t"literal 42")
+
+      test(m"A local identifier is seen by its shape"):
+        val count: Int = 3
+        shape(count)
+      . assert(_ == t"ident count")
+
+      test(m"A quote pattern matches a term and rebuilds it"):
+        swap(text.length - 10)
+      . assert(_ == -5)
+
+      test(m"Operands swapped by a quote keep their meaning"):
+        swap(text.length + 10)
+      . assert(_ == 15)
+
+    suite(m"Types"):
+      test(m"An applied type is seen by its shape"):
+        typeShape[List[Int]]
+      . assert(_ == t"applied List 1")
+
+      test(m"A type constructor is a type of a higher kind"):
+        typeShape[Option]
+      . assert(_ == t"ref Option")
+
+      test(m"A type known only as a value can be quoted"):
+        none[Text]
+      . assert(_ == None)
+
+    suite(m"Symbols"):
+      test(m"A class is known by its kind, owner and companion"):
+        kind[Colour]
+      . assert(_ == t"class Colour in gigantism, companion Colour, as gigantism.Colour")
+
+      test(m"A class without a companion says so"):
+        kind[Lonely]
+      . assert(_ == t"class Lonely in gigantism, no companion, as gigantism.Lonely")
+
+      test(m"An opaque type is an alias, not a class"):
+        kind[Text]
+      . assert(_ == t"alias Text")
+
+      test(m"A method call refers to a method"):
+        termKind(Colour(t"red"))
+      . assert(_ == t"method apply")
+
+      test(m"An object refers to a module"):
+        termKind(Colours)
+      . assert(_ == t"module Colours")
+
+      test(m"A local value refers to a field"):
+        val count: Int = 3
+        termKind(count)
+      . assert(_ == t"field count, as count")
+
+      test(m"A literal refers to no definition"):
+        termKind(42)
+      . assert(_ == t"none")
+
+    suite(m"Patterns and cases"):
+      test(m"The cases of a partial function are seen by their patterns"):
+        cases:
+          case _: Int            => 1
+          case text: String      => 2
+          case 3 | 4             => 3
+          case Some(value)       => 4
+          case None if 1 + 1 > 1 => 5
+          case _                 => 6
+      . assert: description =>
+          description == t"typed (wildcard); bind text (typed (wildcard)); alternatives 2; "+
+            t"typed (extractor 1); value None if; wildcard"
+
+      test(m"A match which is made chooses a literal case"):
+        numbered(1)
+      . assert(_ == t"one")
+
+      test(m"A match which is made chooses among alternatives"):
+        numbered(3)
+      . assert(_ == t"few")
+
+      test(m"A match which is made binds a name its guard uses"):
+        numbered(500)
+      . assert(_ == t"many")
+
+      test(m"A match which is made falls through to a typed pattern"):
+        numbered(50)
+      . assert(_ == t"some")
+
+    suite(m"Definitions and control"):
+      test(m"A loop over local variables is made"):
+        triangle(10)
+      . assert(_ == 55)
+
+      test(m"A local method is made and called"):
+        quadrupled(6)
+      . assert(_ == 24)
+
+      test(m"A function of three parameters is made and applied"):
+        summed(1, 20, 300)
+      . assert(_ == 321)
+
+      test(m"A function literal is taken apart"):
+        parameters((left: Int, right: Text) => left)
+      . assert(_ == t"left, right")
+
+      test(m"A term which is no function literal is not one"):
+        parameters(42)
+      . assert(_ == t"not a function literal")
+
+      test(m"The shapes of control are found in a term"):
+        forms:
+          var count = 0
+          while count < 3 do count = count + 1
+          def twice(value: Int): Int = value*2
+          if count > 2 then twice(count) else (count: Any) match { case _ => 0 }
+      . assert(_ == t"val while assign def if match")
+
+      test(m"A new instance and a function value are found in a term"):
+        forms(Some(Lonely()).map(lonely => lonely))
+      . assert(_ == t"new def val closure")
+
+    suite(m"Traversal"):
+      test(m"Every string literal in a term is found"):
+        strings(List("one", "two").map(_ + "three"))
+      . assert(_ == List(t"one", t"two", t"three"))
+
+      test(m"A result is folded over every part of a term"):
+        val first = 1
+        val second = 2
+        names(first + second*first)
+      . assert(_ == 3)
+
+      test(m"A term's own parts are its children"):
+        val number = 1
+        parts(number + 2)
+      . assert(_ == 2)
+
+      test(m"The terms a partial function is defined for are replaced"):
+        val number = 10
+        bumped(number*2 + 1)
+      . assert(_ == 32)
+
+    suite(m"Types which are made"):
+      test(m"Function and context function types are made from their parts"):
+        arrows[Int, Text, Boolean]
+      . assert(_ == true)
+
+      test(m"A type constructor is made and applied"):
+        constructed[Int]
+      . assert(_ == true)
+
+      test(m"A wildcard argument is made and matched by its bounds"):
+        bounded[Text]
+      . assert(_ == true)
+
+      test(m"The type of a method has its parameters and its result"):
+        signature[Fairy]("enchant")
+      . assert(_ == t"(victim, times) 2 => Text")
+
+      test(m"A named type has a prefix"):
+        prefixed[Fairy]
+      . assert(_ == true)
+
+    suite(m"Symbols which are found"):
+      test(m"A class is found by its full name"):
+        lookup("scala.Option")
+      . assert(_ == t"class scala.Option")
+
+      test(m"An object is found by its full name"):
+        lookup("gigantism.Colours")
+      . assert(_ == t"object gigantism.Colours")
+
+      test(m"A method is found by its full name"):
+        lookup("scala.Predef.identity")
+      . assert(_ == t"method identity")
+
+      test(m"A name which is not defined finds nothing"):
+        lookup("scala.Nonsense")
+      . assert(_ == t"nothing")
+
+      test(m"A sealed trait and its values say what they are"):
+        adjectives[Fairy]
+      . assert: description =>
+          description.starts(t"sealed trait plain types Realm ") &&
+            description.contains(t"mood:mutable") && description.contains(t"secret:restricted")
+
+      test(m"A given parameter of a class is contextual"):
+        adjectives[Portia]
+      . assert(_.contains(t"casket:contextual"))
+
+      test(m"The definition a macro is expanded in is known"):
+        def titania: Text = enclosing
+        titania
+      . assert(_ == t"titania")
+
+    suite(m"Searches for given instances"):
+      test(m"A given instance of a type held as a value is found"):
+        import Shapes.square
+        available[Shape]
+      . assert(_ == t"found once")
+
+      test(m"Ignoring the instance which is found finds the next"):
+        import Shapes.square
+
+        def nested: Text =
+          given triangle: Shape = Shape(t"triangle")
+          available[Shape]
+
+        nested
+      . assert(_ == t"found twice")
+
+      test(m"A search which fails is explained"):
+        available[Missing]
+      . assert: description =>
+          description.starts(t"missing: ") && description.length > 12
+
+    suite(m"Terms which are made from others"):
+      test(m"A term is ascribed a type"):
+        ascribed(1)
+      . assert(_ == t"scala.AnyVal")
+
+      test(m"A member is selected by its name"):
+        lengthOf("Oberon")
+      . assert(_ == 6)
+
+      test(m"A function literal which is applied is reduced"):
+        reduced(3)
+      . assert(_ == true)
+
+      test(m"The body of an inlined argument is replaced"):
+        val number = 3
+        replaced(number)
+      . assert(_ == 7)
+
+    suite(m"Symbols of Java classes"):
+      test(m"Every overload of a method's name is found"):
+        overloads[String]("indexOf")
+      . assert(_ > 1)
+
+      test(m"A method which is not overloaded is found alone"):
+        overloads[String]("isEmpty")
+      . assert(_ == 1)
+
+      test(m"A name which is no method's finds none"):
+        overloads[String]("enchant")
+      . assert(_ == 0)
+
+      test(m"A static method is not a method of an instance"):
+        overloads[String]("valueOf")
+      . assert(_ == 0)
+
+      test(m"A static method is a method of the class's companion"):
+        statics[String]("valueOf")
+      . assert(_ > 1)
+
+      test(m"A Java class declares several constructors"):
+        constructors[java.lang.StringBuilder]
+      . assert(_ > 1)
+
+      test(m"A method of a package is found by its name"):
+        packaged("packaged")
+      . assert(_ == 1)
+
+      test(m"A Java class is foreign, and its members are not restricted to a scope"):
+        access[java.lang.Runnable]
+      . assert(_ == t"foreign run:open")
+
+      test(m"A member says what it is restricted to"):
+        access[Prospero]
+      . assert: description =>
+          description ==
+            t"native staff:guarded book:open within gigantism cloak:restricted island:open"
+
+      test(m"A static field is read through the class's companion"):
+        staticValue[java.lang.Integer]("MAX_VALUE")
+      . assert(_ == Int.MaxValue)
+
+      test(m"An instance is made by one of a class's constructors"):
+        built("Ariel")
+      . assert(_ == "Ariel")
+
+      test(m"An overload is chosen by the type of its argument"):
+        chosen(42)
+      . assert(_ == "42")
+
+      test(m"A repeated argument is made for an element type held as a value"):
+        listed(3, 4)
+      . assert(_ == 7)
+
+      // A term known by a bound is, in a quote, a value of its bound: its members are selected.
+      test(m"A method is called on a term known by a bound"):
+        burnt(Lantern(10))
+      . assert(_ == 8)
+
+      test(m"A field is read from a term known by a bound"):
+        wick(Lantern(10))
+      . assert(_ == 10)
+
+      test(m"An extension method is called on a term known by a bound"):
+        glowing(Lantern(10))
+      . assert(_ == 100)
+
+      test(m"A member of a bounded term has a type which depends on the bound"):
+        opened(Casket(t"lead"))
+      . assert(_ == t"lead")
+
+      test(m"A method is called on a term bounded by a type with a capture set"):
+        tracked(Lantern(10))
+      . assert(_ == 8)
+
+      test(m"An update method is called on a term bounded by an exclusive capability"):
+        val wand = Wand(10)
+        waved(wand)
+      . assert(_ == 7)
+
+      test(m"An inline update method is called on a bounded exclusive capability"):
+        val wand = Wand(10)
+        flicked(wand)
+      . assert(_ == 9)
+
+      test(m"A field is read from a term bounded by an exclusive capability"):
+        wandLength(Wand(10))
+      . assert(_ == 13)
+
+      test(m"A member is selected from a term bounded by a shared capability"):
+        val charm: Charm = new Charm:
+          def strength: Int = 5
+          def cast(victim: Text): Text = t"$victim sleeps"
+
+        (strength(charm), cast(charm, t"Titania"))
+      . assert(_ == (5, t"Titania sleeps"))
+
+      // A given instance is summoned as a term known by its bound, so one of a capability, or
+      // of any type with a capture set, is summoned as any other is.
+      test(m"A given instance of a plain type is summoned"):
+        given Lantern = Lantern(10)
+        givenBurn
+      . assert(_ == 8)
+
+      test(m"A given instance which is not there is not summoned"):
+        givenBurn
+      . assert(_ == 0)
+
+      test(m"A given instance of a generic type is summoned"):
+        given Casket[Text] = Casket(t"lead")
+        givenCasket
+      . assert(_ == t"lead")
+
+      test(m"A given instance whose type has a capture set is summoned"):
+        def lit(flame: Lantern^): Int =
+          given tracked: (Lantern^{flame}) = flame
+          givenBurn
+
+        lit(Lantern(12))
+      . assert(_ == 10)
+
+      test(m"A given exclusive capability is summoned"):
+        def measured(using Wand): Int = givenWand
+        measured(using Wand(10))
+      . assert(_ == 13)
+
+      test(m"A given shared capability is summoned"):
+        given Charm = new Charm:
+          def strength: Int = 5
+          def cast(victim: Text): Text = t"$victim sleeps"
+
+        givenCharm(t"Bottom")
+      . assert(_ == t"Bottom sleeps")
+
+      test(m"A given function which captures is summoned"):
+        def kindled(flame: Lantern^): Int =
+          given (Int => Lantern) = hours => Lantern(hours + flame.wick)
+          givenFunction
+
+        kindled(Lantern(3))
+      . assert(_ == 10)
+
+      test(m"Every given instance of a type is summoned"):
+        given Lantern = Lantern(10)
+        givenCount
+      . assert(_ == 1)
+
+      test(m"A function which captures is a term known by a bound"):
+        def kindled(flame: Lantern^): Int = applied(hours => Lantern(hours + flame.wick))
+        kindled(Lantern(3))
+      . assert(_ == 7)
+
+      test(m"A mutable array is a term known by a bound"):
+        val hours: scala.Array[Int] = scala.Array(3, 4)
+        first(hours)
+      . assert(_ == 3)
+
+      test(m"A frozen array is a term known by a bound"):
+        size(Data(1, 2, 3))
+      . assert(_ == 3)
+
+      // This build has no flexible types (`-Yno-flexible-types`), so a Java result is a union.
+      test(m"What a Java method gives may be null"):
+        yielded[String]("trim")
+      . assert(_ == t"either java.lang.String or scala.Null")
+
+    suite(m"Macros declared by their result"):
+      test(m"A macro declared as a Macro is spliced"):
+        twice(21)
+      . assert(_ == 42)
+
+      test(m"A macro declared as a Macro calls another"):
+        fourfold(3)
+      . assert(_ == 12)
+
+      test(m"A macro declared as a Macro takes a type which is Lucid"):
+        titled[Colour]
+      . assert(_ == t"Colour")
+
+      test(m"A macro gives a narrower term than it declares"):
+        narrower(7)
+      . assert(_ == "7")
+
+      test(m"A macro of a narrower result stands for one of a wider"):
+        wider(4)
+      . assert(_ == 8)

@@ -32,86 +32,59 @@
                                                                                                   */
 package typonym
 
-import scala.quoted.*
+import scala.quoted.Quotes
 
 import gigantism.*
 import murmuration.*
+import prepositional.*
 
 object internal:
-  private def untuple[tuple <: Tuple: Type](using Quotes): List[quotes.reflect.TypeRepr] =
-    import quotes.reflect.*
+  private def untuple(tuple: Type)(using Quotes): List[Type] = tuple match
+    case '[type tail <: Tuple; head *: tail] => Type[head] :: untuple(Type[tail])
+    case _                                   => Nil
 
-    Type.of[tuple] match
-      case '[type tail <: Tuple; head *: tail] =>
-        TypeRepr.of[head] :: untuple[tail]
+  def reifyAs[result: Lucid](phantom: Type): Macro[result] =
+    reify(phantom).narrow[result]
 
-      case _ =>
-        Nil
+  def reify(phantom: Type): Macro[Any] =
+    def constant(tpe: Type): Term of (? <: Any) = tpe.absolve match
+      case Type.Constant(boolean: Boolean) => Term(boolean)
+      case Type.Constant(int: Int)         => Term(int)
+      case Type.Constant(double: Double)   => Term(double)
+      case Type.Constant(string: String)   => Term(string)
 
-  def reifyAs[phantom: Type, result: Type]: Macro[result] =
-    reify[phantom].asExprOf[result]
-
-  def reify[phantom: Type]: Macro[Any] =
-    import quotes.reflect.*
-
-    def constant(repr: TypeRepr): Expr[Any] = repr.uninferred.absolve match
-      case ConstantType(BooleanConstant(boolean)) => Expr(boolean)
-      case ConstantType(IntConstant(int))         => Expr(int)
-      case ConstantType(DoubleConstant(double))   => Expr(double)
-      case ConstantType(StringConstant(string))   => Expr(string)
-
-    Type.of[phantom] match
+    phantom match
       case '[type list <: Tuple; TypeList[list]] =>
-        // Hoisted from the `map` below: a quoted pattern match inside a combinator lambda in a
-        // macro risks the `wildApprox` crash.
-        def reifyElement(repr: TypeRepr): Expr[Any] = repr.asType.absolve match
-          case '[element] => reify[element]
-
-        val elements: List[Expr[Any]] = untuple[list].map(reifyElement)
-
-        Lifts.list(elements)
+        Term.list[Any](untuple(Type[list]).map(reify))
 
       case '[type map <: Tuple; TypeMap[map]] =>
-        val entries =
-          val pairs: List[TypeRepr] = untuple[map]
+        def pair(tpe: Type): Term of (Any, Any) = tpe.absolve match
+          case '[(key, value)] => '{(${reify(Type[key])}, ${reify(Type[value])})}
 
-          // Hoisted for the same `wildApprox` reason as `reifyElement` above.
-          def reifyPair(repr: TypeRepr): Expr[(Any, Any)] = repr.asType.absolve match
-            case '[(key, value)] => '{(${reify[key]}, ${reify[value]})}
-
-          val keyValues: List[Expr[(Any, Any)]] = pairs.map(reifyPair)
-
-          Lifts.list(keyValues)
+        val entries = Term.list(untuple(Type[map]).map(pair))
 
         '{Map.from(List.iterator($entries))}
 
       case '[type set; TypeSet[set]] =>
-        def recur(repr: TypeRepr): List[Expr[set]] = repr.dealias match
-          case OrType(left, right) => List.concat(recur(left), recur(right))
-          case other               => List(constant(other).asExprOf[set])
+        def recur(tpe: Type): List[Term of set] = tpe.dealias match
+          case Type.Union(left, right) => List.concat(recur(left), recur(right))
+          case other                   => List(constant(other).narrow[set])
 
-        '{List[set](${Lifts.varargs(recur(TypeRepr.of[set]))}*)}
+        '{List[set](${Term.varargs(recur(Type[set]))}*)}
 
-      case other => constant(TypeRepr.of[phantom])
+      case _ =>
+        constant(phantom)
 
-  def reflect(value: Any)(using Quotes): quotes.reflect.TypeRepr =
-    import quotes.reflect.*
+  def reflect(value: Any)(using Quotes): Type = value.absolve match
+    case string: String   => Type.Constant(string)
+    case int: Int         => Type.Constant(int)
+    case double: Double   => Type.Constant(double)
+    case boolean: Boolean => Type.Constant(boolean)
 
-    value.absolve match
-      case string: String   => ConstantType(StringConstant(string))
-      case int: Int         => ConstantType(IntConstant(int))
-      case double: Double   => ConstantType(DoubleConstant(double))
-      case boolean: Boolean => ConstantType(BooleanConstant(boolean))
+    case list: List[?] =>
+      val reflected: List[Type] = List.from(List.iterator(list).map(reflect))
 
-      case list: List[?] =>
-        // Hoisted from the `fold` below: quoted pattern matches inside a combinator lambda in a
-        // macro risk the `wildApprox` crash.
-        def cons(tuple: TypeRepr, next: TypeRepr): TypeRepr = tuple.asType.absolve match
-          case '[type tuple <: Tuple; tuple] => next.asType.absolve match
-            case '[next] => TypeRepr.of[next *: tuple]
+      val tuple = List.invert(reflected).fold(Type[Zero]: Type): (tuple, next) =>
+        Type.Applied(Type[*:], next, tuple)
 
-        val reflected: List[TypeRepr] = List.from(List.iterator(list).map(reflect))
-        val tuple = List.invert(reflected).fold(TypeRepr.of[Zero])(cons)
-
-        tuple.asType.absolve match
-          case '[type tuple <: Tuple; tuple] => TypeRepr.of[TypeList[tuple]]
+      Type.Applied(Type[TypeList], tuple)

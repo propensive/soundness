@@ -1,5 +1,38 @@
 jiku 2 language
 
+% 0 1 0 091e57812e250a5819e766985680ebe9
+
+@ 0 28 0 00db2b47427711d71fdc41ffd7b52b8c
++   entry .apply   implementacja makra `interpolation`: buduje `Interpolation` dla literału
++       Nie wywołuje się jej bezpośrednio: wkleja ją `interpolation[topic](context)`. Odczytuje
++       części `StringContext`, znajduje początek i koniec każdej części w pliku źródłowym
++       i koduje oba jako typy krotek w nowym `Interpolation`.
++   entry .decodeParts   części literalne zakodowane przez typ `Transport`, w kolejności źródłowej, wewnątrz makra
++       `Interpolation.decodeParts[parts]` potrzebuje `Quotes` i `Lucid[parts]` i odwraca krotkę
++       z poziomu typów z powrotem do kolejności źródłowej. Element krotki, który nie jest typem
++       literału napisowego, przerywa rozwinięcie.
++   entry .decodeOrigins   źródłowe `(start, end)` każdej części literalnej zakodowanej przez typ `Origins`, wewnątrz makra
++       `Interpolation.decodeOrigins[origins]` zwraca pary w kolejności źródłowej; element,
++       którego nie potrafi odczytać, dekoduje się jako `(0, 0)`, znacznik nieznanego
++       pochodzenia.
++   entry .literalOrigins   źródłowe `(start, end)` każdego literału napisowego w drzewie `StringContext`
++       Przechodzi drzewo `StringContext.apply(…)` przez opakowania `Inlined`, `Typed`, `Block`
++       i `Apply`, zbierając pozycję każdego literału napisowego. Jeśli znaleziona liczba różni
++       się od oczekiwanej, każda część ma `(0, 0)`, aby błędy trafiały na całe wyrażenie, a nie
++       na niewłaściwy znak.
++   entry .sourcePosition   pozycja w pliku źródłowym przesunięcia parsera w złożonym tekście literału
++       `Interpolation.sourcePosition(parts, origins, substitutionWidth, offset, length)` przyjmuje
++       przesunięcie, które parser interpolatora zgłasza w „złożonym” wejściu – częściach
++       połączonych tak, że każdą lukę zastępuje `substitutionWidth` znaków – i zwraca `Position`
++       w pliku źródłowym błędnego znaku, o długości co najmniej jednego znaku, względem której
++       `halt` zgłasza błąd. Kompensowane są sekwencje ucieczki dłuższe w źródle niż w wartości
++       (`$$` i `\uHHHH`). Przesunięcie, które wypada w luce lub w części o nieznanym
++       pochodzeniu, daje pozycję całego wyrażenia.
++   entry .buildMapping   odwzorowuje indeks każdego znaku wartości części literalnej na jego indeks w tekście źródłowym
++       `Interpolation.buildMapping(source, value)` uwzględnia `$$` (dwa znaki źródła na jeden
++       `$`) i `\uHHHH` (sześć na jeden); indeks poniżej zera odwzorowuje się na `0`, a indeks za
++       końcem – na ostatnią pozycję.
+
 @ 0 5 0 07e1c79395d83a880f234f89a2f493fa
 +   entry .embeddable   `Substitution` dla dowolnego typu `Embeddable`, z etykietą `"x"`, w zasięgu niejawnym
 +       Dla `value`, który jest `Embeddable`, daje `Substitution[value.Operand, value, "x"]`,

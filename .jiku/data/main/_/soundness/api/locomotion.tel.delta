@@ -15,8 +15,22 @@ jiku 2 release
 @ 0 1 0 16550a58c6d86c3903f2fda662920e9f
 +       tree-materializing read to a direct parser. Exported to the umbrella because a
 
+@ 0 1 0 0817cc7c33a971ad17fae4759a814924
++       `Inlinable` is the macro-time counterpart of `Protobuf.Parsable` and
+
+@ 0 2 0 044ce9ee2800e10d04e3e9f6ea7e38b0
++       `#parse` receives a `Term` for the reader, its window set to the value's payload, and
++       returns a `Term` for the decoded value; `#measure` and `#write` likewise return the two
+
 @ 0 1 0 0bcdc0633594c9bf0a2a6cd4de55d231
 +         derives Inlinable.ForProtobuf` synthesizes this parameterized subclass — which *is*
+
+@ 0 2 0 123c9b6cec3e4ac909ccddc758e7575c
++       instance overriding `prints` must override this and `#write`. The table travels as a
++       `Term of AnyRef`, reasserted with `ProtobufSizes.of`.
+
+@ 0 1 0 1a04922dbe206e7114e816cefbf5b768
++       The printer and table travel as `Term of AnyRef`s, reasserted with `ProtobufPrinter.of`
 
 @ 0 1 0 08f531319c91c01e10efdf934bf98654
 +   entry .of   reasserts a parser that traveled as a neutral `AnyRef` carrier, as `ProtobufParser^`

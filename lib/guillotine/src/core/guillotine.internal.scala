@@ -36,55 +36,34 @@ import scala.collection.immutable as sci
 import scala.collection.immutable.Seq
 import scala.collection.immutable.{List, Nil}
 import scala.language.experimental.pureFunctions
-import scala.quoted.*
+import scala.quoted.{Expr, Quotes}
 
 import anticipation.*
 import contextual.*
 import fulminate.*
+import gigantism.*
+import prepositional.*
+import vacuous.*
 
 object internal:
-  def sh(context: Expr[StringContext], insertions: Expr[Seq[Any]])(using Quotes)
-  :   Expr[Any] =
-
-    import quotes.reflect.*
-
+  def sh(context: Term of StringContext, insertions: Term of Seq[Any]): Macro[Any] =
     val parts: List[String] =
-      context.value.getOrElse:
+      context.value.or:
         halt(m"the StringContext extension method parameter does not appear to be inline")
 
       . parts.toList
 
-    val insertionExprs: List[Expr[Any]] = insertions.absolve match
-      case Varargs(exprs) => exprs.toList
+    val insertionTerms: List[Term of Any] = insertions.absolve match
+      case Term.Varargs(terms) => proscenium.List.iterator(terms).toList
 
-    // Recover each literal part's source-file range from the `StringContext.apply(...)` term,
-    // so that parse errors can be positioned at the offending character within the literal. The
-    // walk is permissive about the surrounding tree shape; if the collected literals don't match
-    // the resolved parts, positions fall back to the whole macro expansion.
-    def collectLiterals(term: Term, acc: List[(Int, Int)]): List[(Int, Int)] = term match
-      case Literal(StringConstant(_)) => (term.pos.start, term.pos.end) :: acc
-      case Inlined(_, _, body)        => collectLiterals(body, acc)
-      case Typed(body, _)             => collectLiterals(body, acc)
-      case Block(_, expr)             => collectLiterals(expr, acc)
-
-      case Apply(fn, args) =>
-        val withFn = collectLiterals(fn, acc)
-        args.foldLeft(withFn): (acc2, arg) => collectLiterals(arg, acc2)
-
-      case Repeated(elems, _) => elems.foldLeft(acc): (acc2, elem) => collectLiterals(elem, acc2)
-      case _                  => acc
-
-    val collected = collectLiterals(context.asTerm, Nil).reverse
-
+    // Each literal part's source-file range, so that parse errors can be positioned at the
+    // offending character within the literal; if the literals don't match the resolved parts,
+    // positions fall back to the whole macro expansion.
     val partOrigins: List[(Int, Int)] =
-      if collected.length == parts.length then collected else List.fill(parts.length)((0, 0))
+      proscenium.List.iterator(Interpolation.literalOrigins(context, parts.length)).toList
 
-    val macroPos = Position.ofMacroExpansion
-    val sourceFile = macroPos.sourceFile
-
-    val sourceContent: Option[String] = sourceFile.content match
-      case Some(content: String) => Some(content)
-      case _                     => None
+    val macroPos = Position.expansion
+    val sourceContent: Option[String] = macroPos.content.let(_.s).option
 
     // Per part, precompute the value→source offset mapping (accounting for `$$` and `\uHHHH`
     // escapes, whose source spelling is longer than their value).
@@ -118,7 +97,7 @@ object internal:
           val endIn = (inPart + length.max(1)).min(part.length)
           val rawStart = (srcStart + mapping(inPart)).max(srcStart)
           val rawEnd = (srcStart + mapping(endIn)).max(rawStart + 1)
-          return Position(sourceFile, rawStart, rawEnd)
+          return macroPos.span(rawStart, rawEnd)
 
         acc += part.length + 1
         i += 1
@@ -162,22 +141,22 @@ object internal:
     var checkState = tokenize(rethrow(Sh.Runtime.initial), parts.head)
 
     // Each substitution's parameters, and whether it stands within a quotation.
-    var holes: List[(Expr[Sh.Parameters], Boolean)] = Nil
+    var holes: List[(Term of Sh.Parameters, Boolean)] = Nil
     var i = 0
 
-    while i < insertionExprs.length do
-      val head = insertionExprs(i)
+    while i < insertionTerms.length do
+      val head = insertionTerms(i)
       val nextPart = parts(i + 1)
 
       head.absolve match
         case '{$value: tpe} =>
-          val typeclassExpr: Expr[Insertion[Sh.Parameters, tpe]] =
-            Expr.summon[Insertion[Sh.Parameters, tpe]].getOrElse:
+          val typeclass: Term of (? <: Insertion[Sh.Parameters, tpe]) =
+            Term.summon[Insertion[Sh.Parameters, tpe]].or:
               // The type as it would be written, not the singleton type of the `val` it is.
-              val name = TypeRepr.of[tpe].widen.dealias.typeSymbol.name
+              val name: String = Type[tpe].widen.dealias.symbol.lay("")(_.name.s)
 
               val shown: String =
-                if name.isEmpty || name.contains("$") then TypeRepr.of[tpe].widen.show else name
+                if name.isEmpty || name.contains("$") then Type[tpe].widen.show.s else name
 
               val article = if "AEIOUaeiou".indexOf(shown.charAt(0)) >= 0 then "an" else "a"
 
@@ -186,12 +165,13 @@ object internal:
                     ${article.tt} ${shown.tt} cannot be substituted into a command: its type needs an
                     instance of `Parameterizable`, which gives the text of a parameter
                   """,
-                  head.asTerm.pos )
+                  head.position )
 
           val inQuotes =
             checkState.current == Sh.Context.Quotes1 || checkState.current == Sh.Context.Quotes2
 
-          holes = holes :+ ('{$typeclassExpr.embed($value)}, inQuotes)
+          val embedded: Term of Sh.Parameters = '{$typeclass.embed($value)}
+          holes = holes :+ (embedded, inQuotes)
 
           checkState =
             rethrow(Sh.Runtime.insert(checkState, Sh.Parameters(marker.toString.tt)))
@@ -206,17 +186,17 @@ object internal:
     // or, where a substitution outside a quotation gives several parameters, several.
     var next = 0
 
-    val words: List[(Boolean, Expr[Text], Expr[sci.List[Text]])] =
+    val words: List[(Boolean, Term of Text, Term of sci.List[Text])] =
       arguments.zipWithIndex.map: (argument, index) =>
         var spread = false
-        var text: Expr[String] = '{""}
-        var pieces: List[Expr[sci.List[Text]]] = Nil
+        var text: Term of String = '{""}
+        var pieces: List[Term of sci.List[Text]] = Nil
         var start = 0
 
         def literal(end: Int): Unit = if end > start then
           val part = argument.substring(start, end).nn
-          text = '{$text+${Expr(part)}}
-          pieces = pieces :+ '{sci.List(${Expr(part)}.tt)}
+          text = '{$text+${Term(part)}}
+          pieces = pieces :+ '{sci.List(${Term(part)}.tt)}
 
         var position = argument.indexOf(marker)
 
@@ -238,18 +218,20 @@ object internal:
         literal(argument.length)
         if quoted.contains(index) then pieces = pieces :+ '{sci.List("".tt)}
 
-        val word = if argument.indexOf(marker) < 0 then '{${Expr(argument)}.tt} else '{$text.tt}
-        (spread, word, '{Sh.Runtime.word(${Expr.ofList(pieces)})})
+        val word: Term of Text =
+          if argument.indexOf(marker) < 0 then '{${Term(argument)}.tt} else '{$text.tt}
 
-    val command: Expr[Command] =
-      if words.exists(_(0)) then '{Sh.Runtime.command(${Expr.ofList(words.map(_(2)))})}
-      else '{Command(${Varargs(words.map(_(1)))}*)}
+        val pieces2: Term of sci.List[Text] =
+          '{Sh.Runtime.word(${Expr.ofList(pieces.map(_.expr))})}
 
-    val execType =
-      ConstantType(StringConstant(parts.head.split(" ").nn.head.nn))
+        (spread, word, pieces2)
 
-    val bounds = TypeBounds(execType, execType)
+    val command: Term of Command =
+      if words.exists(_(0)) then '{Sh.Runtime.command(${Expr.ofList(words.map(_(2).expr))})}
+      else '{Command(${Term.varargs(words.map(_(1)).to(proscenium.List))}*)}
 
-    Refinement(TypeRepr.of[Command], "Exec", bounds).asType.absolve match
+    val executable = Type.Constant(parts.head.split(" ").nn.head.nn)
+
+    Type.Refinement(Type[Command], "Exec".tt, executable).absolve match
       case '[type commandType <: Command; commandType] =>
         '{$command.asInstanceOf[commandType]}

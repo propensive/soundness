@@ -1,0 +1,145 @@
+jiku 2 language
+
+@ 0 1 0 1d653db136c8b01401b159dd3a8a7461
++ info   um vocabulário para escrever macros: um único `Term`, um único `Type`, `Symbol` e cada instância given em âmbito
+
+% 0 7 0 137218ddb5040358033a46f5cf658ce9
+
+% 0 6 0 14c7a1233cc48c1109940fba10ccd0bb
+
+@ 0 6 0 14813c60c31a509106b0c57c6540ff9f
++     As outras partes da biblioteca são mais antigas. `every[T]` reúne *cada* instância given de
++     `T` visível onde é chamado, incluindo instâncias mutuamente ambíguas, que um `summon` comum
++     rejeita, num `Every[T]`. É assim que uma biblioteca permite que um utilizador ative várias
++     opções de uma vez importando vários givens: o descodificador de `Boolean` reúne
++     `Every[Truth]`, e os sockets de coaxial reúnem `Every` opção de socket em âmbito.
++     `metaprogramming.imports` lista os imports em âmbito no local de chamada de uma macro.
+
+@ 0 2 0 08e18429d18dbfb81422ce793533ddbf
++     O vocabulário e `metaprogramming` acedem a API interna do compilador
++     (`dotty.tools.dotc`), pelo que estão presos à versão do compilador com que o Soundness é
+
+@ 0 1 0 012d2e825a76695c14f75754dafdeafd
++       limite: é o que uma pesquisa por uma instância given encontra, e a forma como se passa uma
+
+@ 0 1 0 1b9f4881b31b5a8e1d85747f9327b326
++       precisa de ser um valor: a função de um `Term.Apply` é uma referência a um método.
+
+@ 0 1 0 159e0f983d5a55ea1d9fff9c01ce87cd
++       `Expr[topic]` por si só onde há um `Quotes` em âmbito, ou com `.expr`. As operações que
+
+@ 0 1 0 05fe960f102415aa1dbe9cbadcf3eba5
++   entry .apply   o termo de um valor que é conhecido quando a macro corre: `Term(42)`
+
+@ 0 1 0 0b2c25fd507272981628b1fa4b9f74e8
++   entry .summon   a instância given de um tipo em âmbito onde a macro é expandida, ou `Unset`
+
+@ 0 3 0 1d26c4490c88049f1698353f20d3c419
++       de uma pesquisa que passa por cima das definições given que lhe mandam ignorar.
++   entry .summonAll   cada instância given de um tipo em âmbito, na ordem em que o compilador as prefere
++       Cada pesquisa ignora as instâncias já encontradas. Duas que são ambíguas entre si são ambas
+
+@ 0 1 0 0668a9c6b591fc2b04e46b97684d3679
++       Como `.summon(tpe, ignoring*)`, mas uma pesquisa que falha deixa o que o compilador tinha
+
+@ 0 4 0 00fdcd574209d6b00d4ddcc99e78657d
++   entry .unavailable   o relato do compilador sobre por que uma pesquisa não encontra nenhuma instância given, ou `Unset` onde encontra uma
++   entry .assuming   a instância given que uma pesquisa encontraria se houvesse instâncias de alguns outros tipos em âmbito
++       `Term.assuming(givens*)(tpe)` não tem equivalente na API padrão. O termo encontrado pode
++       referir-se às instâncias supostas, e então só pode ser examinado, não inserido.
+
+@ 0 1 0 09bf284aaa01a20214cf051bddba7c20
++       um termo que uma macro criou, como um `Term.Block`, torna-se um `Term of Int` a devolver.
+
+@ 0 1 0 18473b9f62e584d40f4a79c54910c5bb
++       Pelo nome, o tipo do termo precisa de ter um único membro com esse nome; uma entre várias
+
+@ 0 2 0 0b84758c003e98b80f6f542ae87cd6bd
++         qual elas estão em âmbito.
++     entry .body   o termo para o qual as vinculações estão em âmbito
+
+@ 0 1 0 04c545702e533766152638e16332a0fb
++   entry #implementation   o termo de um objeto anónimo que estende uma interface e define alguns dos seus métodos
+
+@ 0 1 0 1e6d39754e69592606cf08535745ef5f
++       de cada padrão, é removida. `Type(repr)` faz um `Type` de um
+
+@ 0 1 0 1cfdd450ad140d9c0b0e9be517d938c0
++   entry .short   o tipo como seria escrito onde cada nome nele está no âmbito
+
+@ 0 1 0 06a42ca53a9d01230a1edf20d0de47c1
++   entry .repr   o tipo como um `quotes.reflect.TypeRepr`, para uma chamada ainda escrita contra a API padrão
+
+@ 0 1 0 057d4494af45ac071f8cf181c5bea92a
++       Não é nomeado diretamente: `object Type` herda-o, de modo que os seus membros são usados
+
+@ 0 1 0 0cbbe2f9b83fc35513d23d1a2554a4db
++         método tem como a sua `info`, e o que `memberType` dá para um método.
+
+@ 0 2 0 1bf51175e3924b2e1ff41a6a1401b0a9
++       Aparece onde um argumento de tipo é um wildcard, `List[? <: Text]`, e para um membro de
++       tipo abstrato. `Type.Bounds()` é o wildcard `?`.
+
+@ 0 1 0 1aec397fbfd2cd2600372c46e87b4ebc
++     que diz o que ela significa para o tipo: o tipo existe como um valor quando a macro corre, de
+
+@ 0 1 0 15874729c6b15cef00ed8a432e28e2ff
++     Os `Quotes` estão no âmbito do seu corpo, são passados a outra implementação que ela chama,
+
+@ 0 1 0 11cdae3a85cb960c1d20bc6ba7b7fb4c
++   entry .bounded   a única instância: cada tipo é limitado por si mesmo, e portanto, por variância, pelos seus supertipos
+
+@ 0 1 0 0947ef11dacc74cf139f961a9310bb72
++   entry .enclosing   a definição dentro da qual uma macro está a ser expandida
+
+@ 0 1 0 1bf02b1186f27cad17d57852cce6cbe1
++   entry .defaulted   se ela é um parâmetro que tem um argumento predefinido
+
+@ 0 1 0 1374d6269a10492e0db6b5fe155caa33
++     entry .constructors   cada construtor que a classe declara, já que uma classe Java pode ter vários
+
+@ 0 1 0 0be617a68c2caf9513f7385739ba9aa4
++     entry .sealedClass   se cada classe que estende esta é conhecida
+
+@ 0 1 0 058054635c1f601616cc3336853b2756
++         Um método também é um termo, o seu `ref`, onde está no âmbito só pelo seu nome. Um
+
+@ 0 1 0 18f7b6d83737bd4c1257af9e51c7a589
++         `Definition.Method(symbol)(body)` define-o. Ele é declarado à parte da sua definição
+
+@ 0 1 0 03688a8902a3fb4d0327ed5d8e2bc16c
++     entry .ref   o termo que se refere ao campo, onde está no âmbito só pelo seu nome
+
+@ 0 1 0 1267e11cd42422d41352e56ee2c358b0
++   entry .fold   um resultado calculado a partir desta e de cada parte dentro dela, a qualquer profundidade
+
+@ 0 1 0 1031ff1fafaeb4c0114408438cb53a98
++   entry .sweep   o que uma função parcial faz de cada parte para a qual é definida, entre esta e cada parte dentro dela
+
+@ 0 1 0 09610bb38cf3d9040c5c6cdce62893be
++     entry .ref   o termo que se refere ao que é definido, onde está no âmbito
+
+@ 0 1 0 1fde6a6977279e2601c9dea9b48cbf83
++         termos que se referem a eles. Os termos que vêm depois dele chamam-no como
+
+@ 0 1 0 1ded19148c7bc0af1f0f405cfe217737
++   entry .Sequence   o padrão que casa com cada elemento restante de uma sequência: o `_*` de `rest*`
+
+@ 0 1 0 1441788bad795116042817530943f981
++         Um nome sozinho, `case name`, é um sobre um wildcard. O corpo do caso refere-se ao nome
+
+@ 0 1 0 0a6e1bc7de5bd0b30b588ad785349dfb
++ entry .Position   um lugar num ficheiro-fonte: onde um termo foi escrito, e portanto onde pertence um erro sobre ele
+
+@ 0 8 0 02846c1a4b693b4c0b21558e4639ec23
++   entry .expansion   onde a macro que está a ser expandida foi chamada
++   entry .path   o caminho do ficheiro-fonte, tal como o compilador o recebeu
++   entry .file   o nome do ficheiro-fonte, sem o seu diretório
++   entry .start   o offset no ficheiro-fonte do primeiro carácter
++   entry .end   o offset no ficheiro-fonte do carácter depois do último
++   entry .line   a linha do primeiro carácter, contada a partir de zero
++   entry .column   a coluna do primeiro carácter, contada a partir de zero
++   entry .content   o texto inteiro do ficheiro-fonte, se o compilador o tiver
+
+@ 0 1 0 1b83f23caf6caf00025ad46d3d7b458e
++   entry .span   outro intervalo do mesmo ficheiro-fonte, pelos seus offsets

@@ -32,11 +32,12 @@
                                                                                                   */
 package sibylline
 
-import scala.quoted.*
+import scala.quoted.Quotes
 
 import anticipation.*
 import contingency.*
 import fulminate.*
+import gigantism.*
 import gossamer.*
 import jacinta.*
 import prepositional.*
@@ -51,147 +52,144 @@ object internal:
   def argument[param](json: Json)(using param is Json.Decodable): Optional[param] =
     safely(json.as[param])
 
-  def toolkit[tools: Type](target: Expr[tools])(using Quotes): Expr[Toolkit] =
-    import quotes.reflect.*
+  def toolkit[tools: Lucid](target: Term of tools): Macro[Toolkit] =
+    // A method's annotations, and those of the methods it overrides.
+    def annotations(method: Symbol.Method): List[Term] =
+      List.concat(method.annotations, method.overridden.bind(_.annotations))
 
-    val toolType = TypeRepr.of[ability].typeSymbol
-    val aboutType = TypeRepr.of[synesthesia.about].typeSymbol
+    val owner = Type[tools].classSymbol.or(halt(m"the target's type is not a class"))
 
-    val methods = TypeRepr.of[tools].typeSymbol.declaredMethods.filter: method =>
-      val all = method.annotations ++ method.allOverriddenSymbols.flatMap(_.annotations)
-      all.exists(_.tpe.typeSymbol == toolType)
+    val methods = owner.ownMethods.filter: method =>
+      annotations(method).exists(_.tpe <:< Type[ability])
 
-    if methods.isEmpty then halt(m"no @ability-annotated methods were found on the target")
+    if List.nil(methods) then halt(m"no @ability-annotated methods were found on the target")
+
+    def explicit(method: Symbol.Method): List[Symbol.Field] = method.parameters match
+      case clause :: _ => clause
+      case _           => Nil
 
     // The wire specifications: one `Llm.Tool` per method, its parameters' schemas summoned as
     // `Schematic over JsonSchema` instances.
-    val entries = methods.map: method =>
-      val all = method.annotations ++ method.allOverriddenSymbols.flatMap(_.annotations)
+    val entries: List[Term of Llm.Tool] = methods.map: method =>
+      val about: Optional[Term of synesthesia.about] =
+        annotations(method).seek(_.tpe <:< Type[synesthesia.about]).let(_.narrow[synesthesia.about])
 
-      val description: Expr[Text] =
-        all.find(_.tpe.typeSymbol == aboutType).map: annotation =>
-          '{${annotation.asExprOf[synesthesia.about]}.text}
+      val description: Term of Text = about.lay[Term of Text]('{t""}) { about => '{$about.text} }
 
-        . getOrElse('{t""})
+      val paramNames: List[Term of Text] = explicit(method).map: param =>
+        '{${Term(param.name.s)}.tt}
 
-      val explicit = method.paramSymss.headOption.getOrElse(scala.Nil)
-      val paramNames = explicit.map: param => '{${Expr(param.name)}.tt}
+      val params: List[Term of (Text, JsonSchema)] = explicit(method).map: param =>
+        param.info.absolve match
+          case '[param] =>
+            val schematic = Term.summon[param is Schematic over JsonSchema].or:
+              halt:
+                m"there was no JSON schema for the parameter ${param.name} of ${method.name}"
 
-      val params = explicit.map: param =>
-        param.info.asType.absolve match
-          case '[param] => Expr.summon[param is Schematic over JsonSchema] match
-            case Some(schematic) => '{(${Expr(param.name)}.tt, $schematic.schema())}
-
-            case None => halt:
-              m"there was no JSON schema for the parameter ${param.name} of ${method.name}"
+            '{(${Term(param.name.s)}.tt, $schematic.schema())}
 
       ' {
-          val required: List[Text] = List.from(${Expr.ofList(paramNames)})
+          val required: List[Text] = ${Term.list(paramNames)}
 
           Llm.Tool
-            ( ${Expr(method.name)}.tt,
+            ( ${Term(method.name.s)}.tt,
               $description,
               JsonSchema.Object
-                ( properties = Map.from(${Expr.ofList(params)}),
+                ( properties = ${Term.list(params)}.to[Map],
                   required   = required ) )
         }
 
-    // The dispatcher: a match on the tool's name, decoding each argument from the model's JSON
-    // (a missing or malformed argument raises `Invalid`, which the tool loop reports back to
-    // the model as an `is_error` result), applying the method, and encoding its return value.
-    // A second, contextual parameter block is summoned here, at the expansion site.
+    // The dispatcher: a test of the tool's name against each method's, decoding each argument
+    // from the model's JSON (a missing or malformed argument raises `Invalid`, which the tool
+    // loop reports back to the model as an `is_error` result), applying the method, and encoding
+    // its return value. A second, contextual parameter block is summoned here, at the expansion
+    // site.
     def dispatch
-      ( name:    Expr[Text],
-        request: Expr[Map[Text, Json]],
-        tactic:  Expr[Tactic[Llm.Error]] )
-      ( using Quotes )
-    :   Expr[Json] =
+      ( name:    Term of Text,
+        request: Term of Map[Text, Json],
+        tactic:  Term of (? <: Tactic[Llm.Error]^) )
+    :   Macro[Json] =
 
-      val cases = methods.map: method =>
-        val explicit = method.paramSymss.headOption.getOrElse(scala.Nil)
+      def invoke(method: Symbol.Method): Term of Json =
+        val params: List[Term] = explicit(method).map: param =>
+          param.info.absolve match
+            case '[param] =>
+              val decodable = Term.summon[param is Json.Decodable].or:
+                halt:
+                  m"""
+                    could not find a contextual `${Type[param].show} is Decodable in Json`
+                    instance for the parameter ${param.name} of ${method.name}
+                  """
 
-        val params = explicit.map: param =>
-          param.info.asType.absolve match
-            case '[param] => Expr.summon[param is Json.Decodable] match
-              case Some(decodable) =>
-                ' {
-                    given paramDecodable: (param is Json.Decodable) = $decodable
+              ' {
+                  given paramDecodable: (param is Json.Decodable) = $decodable
 
-                    val value: param =
-                      $request.at(${Expr(param.name)}.tt)
-                      . let: json => internal.argument[param](json)
-                      . or:
-                          abort
-                            ( Llm.Error
-                                ( Llm.Error.Reason.Invalid,
-                                  t"the argument ${${Expr(param.name)}.tt} was malformed" ) )
-                            ( using $tactic )
+                  val value: param =
+                    $request.at(${Term(param.name.s)}.tt)
+                    . let: json => internal.argument[param](json)
+                    . or:
+                        abort
+                          ( Llm.Error
+                              ( Llm.Error.Reason.Invalid,
+                                t"the argument ${${Term(param.name.s)}.tt} was malformed" ) )
+                          ( using $tactic )
 
-                    value
-                  }
+                  value
+                }
 
-                . asTerm
-
-              case None => halt:
-                m"""
-                  could not find a contextual `${TypeRepr.of[param].show} is Decodable in Json`
-                  instance for the parameter ${param.name} of ${method.name}
-                """
-
-        val contextual = method.paramSymss.lift(1).map: paramList =>
-          paramList.map: param =>
-            param.info.asType.absolve match
-              case '[param] => Expr.summon[param] match
-                case Some(value) => value.asTerm
-
-                case None => halt:
+        def contextual(clause: List[Symbol.Field]): List[Term] = clause.map: param =>
+          param.info.absolve match
+            case '[param] =>
+              Term.summon[param].or:
+                halt:
                   m"""
                     could not summon the contextual parameter ${param.name} of ${method.name}
                     at the Toolkit construction site
                   """
 
-        val application = method.paramSymss.length match
-          case 0 => Select(target.asTerm, method)
-          case 1 => Apply(Select(target.asTerm, method), params)
-          case 2 => Apply(Apply(Select(target.asTerm, method), params), contextual.get)
-
-          case _ => halt:
-            m"""
-              tool definitions should have exactly one explicit parameter block and optionally
-              one contextual parameter block
-            """
-
-        val result: TypeRepr = method.info.absolve match
-          case MethodType(_, _, MethodType(_, _, result)) => result
-          case MethodType(_, _, result)                   => result
-          case result                                     => result
-
-        val rhs = result.asType.absolve match
-          case '[result] => Expr.summon[result is Encodable in Json] match
-            case Some(encoder) => '{$encoder.encode(${application.asExprOf[result]})}
-
-            case None => halt:
+        val application: Term = method.parameters match
+          case first :: second :: third :: _ =>
+            halt:
               m"""
-                could not find a contextual `${TypeRepr.of[result].show} is Encodable in Json`
-                instance for the return type of ${method.name}
+                tool definitions should have exactly one explicit parameter block and optionally
+                one contextual parameter block
               """
 
-        CaseDef(Literal(StringConstant(method.name)), None, rhs.asTerm)
+          case _ :: second :: _ =>
+            Term.Apply(Term.Apply(target.select(method), params*), contextual(second)*)
 
-      val wildcard =
-        val rhs =
+          case _ :: _ =>
+            Term.Apply(target.select(method), params*)
+
+          case _ =>
+            target.select(method)
+
+        method.result.absolve match
+          case '[result] =>
+            val encoder = Term.summon[result is Encodable in Json].or:
+              halt:
+                m"""
+                  could not find a contextual `${Type[result].show} is Encodable in Json`
+                  instance for the return type of ${method.name}
+                """
+
+            '{$encoder.encode(${application.narrow[result]})}
+
+      def recur(methods: List[Symbol.Method]): Term of Json = methods match
+        case method :: more =>
+          '{if $name.s == ${Term(method.name.s)} then ${invoke(method)} else ${recur(more)}}
+
+        case _ =>
           ' {
               abort(Llm.Error(Llm.Error.Reason.Invalid, t"the tool ${$name} is not defined"))
                 ( using $tactic )
             }
 
-        CaseDef(Wildcard(), None, rhs.asTerm)
-
-      Match(name.asTerm, cases :+ wildcard).asExprOf[Json]
+      recur(methods)
 
     ' {
         new Toolkit:
-          def specs: List[Llm.Tool] = List.from(${Expr.ofList(entries)})
+          def specs: List[Llm.Tool] = ${Term.list(entries)}
 
           def invoke(name: Text, arguments: Json): Json raises Llm.Error =
             val tactic: Tactic[Llm.Error] = summon[Tactic[Llm.Error]]

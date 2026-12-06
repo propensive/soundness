@@ -32,13 +32,14 @@
                                                                                                   */
 package wisteria
 
-import scala.collection.immutable as sci
-import scala.quoted.*
+import scala.quoted.{Expr, Quotes, quotes}
 import scala.reflect.ClassTag
 
 import anticipation.*
 import denominative.*
+import fulminate.*
 import gigantism.*
+import prepositional.*
 import rudiments.*
 import vacuous.*
 import denominative.dysasymptotics.linearSize
@@ -79,64 +80,55 @@ object internal:
   inline def underivable[instance](inline hint: String): Nothing =
     ${underivableMacro[instance]('hint)}
 
-  def underivableMacro[instance: Type](hint: Expr[String]): Macro[Nothing] =
-    import quotes.reflect.*
-
-    def code(tpe: TypeRepr): String = "`"+tpe.show(using Printer.TypeReprShortCode)+"`"
+  def underivableMacro[instance: Lucid](hint: Term of String): Macro[Nothing] =
+    def code(tpe: Type): String = "`"+tpe.short.s+"`"
 
     // `Decodable { type Self = value; type Form = Json }` is written `Decodable in Json`, and a
     // typeclass nested in an object, such as `Json.Decodable`, keeps the object's name. The
     // subject is the instance's `Self`, or its only type argument.
-    def describe(tpe: TypeRepr, self: Option[TypeRepr], form: Option[TypeRepr])
-    :   (String, Option[TypeRepr]) =
+    def describe(tpe: Type, self: Optional[Type], form: Optional[Type])
+    :   (String, Optional[Type]) =
 
       tpe.dealias match
-        case Refinement(parent, "Self", TypeBounds(low, _)) => describe(parent, Some(low), form)
-        case Refinement(parent, "Form", TypeBounds(low, _)) => describe(parent, self, Some(low))
-        case Refinement(parent, _, _)                       => describe(parent, self, form)
+        case Type.Refinement(parent, name, member) => name.s match
+          case "Self" => describe(parent, member, form)
+          case "Form" => describe(parent, self, member)
+          case _      => describe(parent, self, form)
 
         case other =>
-          val symbol = other.typeSymbol
-          val owner = symbol.maybeOwner
+          val name: String = other.symbol.lay("<none>"): symbol =>
+            symbol.owner match
+              case Symbol.Module(owner) => owner.name.s+"."+symbol.name.s
+              case _                    => symbol.name.s
 
-          val name =
-            if owner.isNoSymbol || owner.flags.is(Flags.Package) || !owner.flags.is(Flags.Module)
-            then symbol.name
-            else owner.name.stripSuffix("$")+"."+symbol.name
+          val suffix: String = form.lay("")(" in "+_.short.s)
 
-          val suffix = form match
-            case Some(form) => " in "+form.show(using Printer.TypeReprShortCode)
-            case None       => ""
+          val argument: Optional[Type] = other.arguments match
+            case head :: _ => head
+            case _         => Unset
 
-          ("`"+name+suffix+"`", self.orElse(other.typeArgs.headOption))
+          ("`"+name+suffix+"`", self.or(argument))
 
-    val (instance, self) = describe(TypeRepr.of[instance], None, None)
-    val subject = self.fold("this type")(code)
-
-    val more = hint.value match
-      case Some(text) if text.nonEmpty => "; "+text
-      case _                           => ""
-
+    val (instance, self) = describe(Type[instance], Unset, Unset)
+    val subject: String = self.lay("this type")(code)
+    val more: String = hint.value.lay("")(text => if text.nonEmpty then "; "+text else "")
     val reason = s"$subject is not a case class, an enum or a sealed trait$more"
 
-    Implicits.search(TypeRepr.of[Site[?, ?, ?]]) match
-      case success: ImplicitSearchSuccess => success.tree.tpe.widen.dealias.typeArgs match
-        case sci.List(owner, ConstantType(StringConstant(label)), ConstantType(kind)) =>
-          val noun = kind.value.toString
-          val site = s"the $noun `$label` of ${code(owner)}"
+    // Each message is a single line whose words are already chosen: it is reported as it is.
+    Term.summon(Type[Site[?, ?, ?]]).let: site =>
+      site.tpe.widen.dealias.arguments match
+        case owner :: Type.Constant(label: String) :: Type.Constant(kind) :: _ =>
+          val site = s"the $kind `$label` of ${code(owner)}"
 
-          report.errorAndAbort
-            ( s"$site needs a $instance instance for $subject, but none could be found " +
-              s"or derived: $reason" )
+          halt:
+            Message:
+              ( s"$site needs a $instance instance for $subject, but none could be found " +
+                s"or derived: $reason" ).tt
 
         case _ =>
           ()
 
-      case _ =>
-        ()
-
-    report.errorAndAbort
-      ( s"no $instance instance for $subject could be found or derived: $reason" )
+    halt(Message(s"no $instance instance for $subject could be found or derived: $reason".tt))
 
   // ---- vicarious.Specific integration ----
 
@@ -145,199 +137,165 @@ object internal:
   inline def overridePaths[typeclass[_], derivation]: List[Text] =
     ${overridePathsMacro[typeclass, derivation]}
 
-  def overridePathsMacro[typeclass[_]: Type, derivation: Type]: Macro[List[Text]] =
-    import quotes.reflect.*
+  def overridePathsMacro[typeclass[_]: Lucid, derivation: Lucid]: Macro[List[Text]] =
+    val paths: List[String] =
+      specificOverrides(Type[typeclass], Type[derivation]).let(_(1)).let(_.to[List]).or(Nil)
 
-    val paths = specificOverridesRepr(TypeRepr.of[typeclass], TypeRepr.of[derivation]) match
-      case Some((_, Some(keys))) => keys.to[List]
-      case _                     => Nil
+    Term.list[Text](paths.map(path => text(path.tt)))
 
-    // Hoisted from the `map` below: a quote inside a combinator lambda in a macro risks the
-    // `wildApprox` crash.
-    def liftText(path: String): Expr[Text] = '{${Expr(path)}.tt}
+  // The term for a name, as a `Text`. It is a method, and not a quote in the lambda of a `map`,
+  // which risks the `wildApprox` crash.
+  private def text(name: Text): Macro[Text] =
+    val string: Term of String = Term(name.s)
+    '{$string.tt}
 
-    Lifts.list(paths.map(liftText))
+  // The compiler's own account of a search which found nothing is reported as it is: a
+  // `Message` would lay it out again.
+  private def abort(explanation: Text)(using Quotes): Nothing =
+    quotes.reflect.report.errorAndAbort(explanation.s)
+
+  // What an in-scope `Specific` overrides, for one type being derived: the `root` type the
+  // `Specific` is of, the dotted `path` from it to the type being derived, the `specific` given,
+  // and the paths it overrides, where they could be read.
+  private case class Override
+    ( root: Type, path: String, specific: Term, keys: Optional[Set[String]] ):
+
+    def child(name: String): String = if path.isEmpty then name else path+"."+name
 
   // The override set for `root` and the typeclass `typeclassConstructor`: a reference to the
-  // in-scope `root is Specific over typeclass` given and the dotted paths it overrides — or `None`
-  // if no such `Specific` is in scope. A `Specific` whose `Transport` is for a different typeclass
-  // (`Transport { type Self = X }` is not `typeclass[X]`) is ignored. Only the override paths
-  // (string constants) are read from the given's tree; the override *values* are taken at runtime
-  // from the given's `instances` map, never by re-splicing their trees (which would move lambdas
-  // across owners and crash the inliner).
+  // in-scope `root is Specific over typeclass` given and the dotted paths it overrides — or
+  // nothing if no such `Specific` is in scope. A `Specific` whose `Transport` is for a different
+  // typeclass (`Transport { type Self = X }` is not `typeclass[X]`) is ignored. Only the override
+  // paths (string constants) are read from the given's tree; the override *values* are taken at
+  // runtime from the given's `instances` map, never by re-splicing their trees (which would move
+  // lambdas across owners and crash the inliner).
   //
-  // The paths are `None` where the given's definition cannot be read: the compiler keeps the
+  // The paths are absent where the given's definition cannot be read: the compiler keeps the
   // tree of a local definition, and not that of a member of an object or a package, nor of one
   // compiled earlier. The override is honoured all the same: where the paths are not known as
   // the code compiles, every field asks the given's `instances` for its path as the code runs.
-  private def specificOverridesRepr(using Quotes)
-    ( typeclassConstructor: quotes.reflect.TypeRepr, root: quotes.reflect.TypeRepr )
-  :   Option[(quotes.reflect.Term, Option[Set[String]])] =
+  private def specificOverrides(typeclassConstructor: Type, root: Type)(using Quotes)
+  :   Optional[(Term, Optional[Set[String]])] =
 
-    import quotes.reflect.*
+    Term.summon(Type.Refinement(Type[vicarious.Specific], "Self".tt, root)).let: specific =>
+      if transportMatches(typeclassConstructor, specific.tpe) then (specific, readKeys(specific))
+      else Unset
 
-    val specificType = Refinement(TypeRepr.of[vicarious.Specific], "Self", TypeBounds(root, root))
+  // The value of refinement type member `name` in `tpe` (walking refinement layers), if present.
+  private def refinementMember(tpe: Type, name: String)(using Quotes): Optional[Type] =
+    tpe match
+      case Type.Refinement(parent, member, value) =>
+        if member.s == name then value else refinementMember(parent, name)
 
-    Implicits.search(specificType) match
-      case success: ImplicitSearchSuccess =>
-        if transportMatches(typeclassConstructor, success.tree.tpe)
-        then Some((success.tree, readKeys(success.tree)))
-        else None
-
-      case _ =>
-        None
-
-  // The value of refinement type member `name` in `repr` (walking refinement layers), if present.
-  private def refinementMember(using Quotes)(repr: quotes.reflect.TypeRepr, name: String)
-  :   Option[quotes.reflect.TypeRepr] =
-
-    import quotes.reflect.*
-
-    repr match
-      case Refinement(_, `name`, TypeBounds(low, _)) =>
-        Some(low)
-
-      case Refinement(parent, _, _) =>
-        refinementMember(parent, name)
-
-      case AndType(left, right) =>
-        refinementMember(left, name).orElse(refinementMember(right, name))
+      case Type.Intersection(left, right) =>
+        refinementMember(left, name).or(refinementMember(right, name))
 
       // Capture checking wraps inferred types in `@scala.caps.internal.inferred` (and `@retains`
       // for captures); these are transparent to structural type inspection, so see through them —
       // otherwise the phantom `VRoot`/`VPath` carrier is invisible and per-path overrides silently
       // fall back to the default derivation.
-      case AnnotatedType(underlying, _) =>
+      case Type.Annotated(underlying) =>
         refinementMember(underlying, name)
 
       case _ =>
-        None
+        Unset
 
   // Whether the `Specific`'s `Transport`, applied at a sample type, yields `typeclass[sample]` — so
   // the override targets this typeclass and not some other.
-  private def transportMatches(using Quotes)
-    ( typeclassConstructor: quotes.reflect.TypeRepr, specific: quotes.reflect.TypeRepr )
+  private def transportMatches(typeclassConstructor: Type, specific: Type)(using Quotes)
   :   Boolean =
 
-    import quotes.reflect.*
-    val sample = TypeRepr.of[Any]
+    val sample = Type[Any]
 
-    refinementMember(specific.widen.dealias, "Transport") match
-      case Some(transport) =>
-        Refinement(transport, "Self", TypeBounds(sample, sample)) =:=
-          typeclassConstructor.appliedTo(sample)
-
-      case None =>
-        false
+    refinementMember(specific.widen.dealias, "Transport").lay(false): transport =>
+      Type.Refinement(transport, "Self".tt, sample) =:= Type.Applied(typeclassConstructor, sample)
 
   // ---- Path-specialised field resolution (the "spine") ----
 
   // A path-carrier type `field { type VRoot = root; type VPath = path }` — a phantom refinement
   // threading the override root and dotted path down the derivation so type-keyed field resolution
   // can distinguish, say, the `hero` person from the `villain` person.
-  private def carrierType(using Quotes)
-    ( field: quotes.reflect.TypeRepr, root: quotes.reflect.TypeRepr, path: String )
-  :   quotes.reflect.TypeRepr =
-
-    import quotes.reflect.*
-    val pathType = ConstantType(StringConstant(path))
-
-    val withRoot = Refinement(field, "VRoot", TypeBounds(root, root))
-    Refinement(withRoot, "VPath", TypeBounds(pathType, pathType))
+  private def carrierType(field: Type, root: Type, path: String)(using Quotes): Type =
+    Type.Refinement(Type.Refinement(field, "VRoot".tt, root), "VPath".tt, Type.Constant(path))
 
   // The override context for deriving `derivation`: the root type, the dotted path so far, a
   // reference to the in-scope `Specific` given, and the overridden paths — from a `VRoot`/`VPath`
   // carrier if present (a deeper spine type), else from an in-scope `Specific` for `derivation`
-  // itself (root, path ""). `None` when no override applies.
-  private def overrideContext(using Quotes)
-    ( typeclassConstructor: quotes.reflect.TypeRepr, derivation: quotes.reflect.TypeRepr )
-  :   Option[(quotes.reflect.TypeRepr, String, quotes.reflect.Term, Option[Set[String]])] =
+  // itself (root, path ""). Nothing when no override applies.
+  private def overrideContext(typeclassConstructor: Type, derivation: Type)(using Quotes)
+  :   Optional[Override] =
 
-    import quotes.reflect.*
+    val path: Optional[String] = refinementMember(derivation, "VPath").let:
+      case Type.Constant(path: String) => path
+      case _                           => Unset
 
-    (refinementMember(derivation, "VRoot"), refinementMember(derivation, "VPath")) match
-      case (Some(root), Some(ConstantType(StringConstant(path)))) =>
-        specificOverridesRepr(typeclassConstructor, root).map: (given_, keys) =>
-          (root, path, given_, keys)
+    val carrier: Optional[(Type, String)] =
+      refinementMember(derivation, "VRoot").let { root => path.let((root, _)) }
 
-      case _ =>
-        // `derivation` may be `T & Product` (added by `derivedOne`); strip to the bare type so the
-        // `Specific` search keys on `T`.
-        val base = productType(derivation)
+    // `derivation` may be `T & Product` (added by `derivedOne`); strip to the bare type so the
+    // `Specific` search keys on `T`.
+    val (root, parentPath) = carrier.or((productType(derivation), ""))
 
-        specificOverridesRepr(typeclassConstructor, base).map: (given_, keys) =>
-          (base, "", given_, keys)
+    specificOverrides(typeclassConstructor, root).let: (specific, keys) =>
+      Override(root, parentPath, specific, keys)
 
   // Reads the override paths (the string-literal keys) from an in-scope `Specific` given's expanded
   // `instances = Map(("path", instance), …)` body. Available for a given defined in the current
   // compilation run (the usual case: the override is defined where the derivation is requested).
   // Only the keys are read; the values stay in the runtime map.
-  private def readKeys(using Quotes)(tree: quotes.reflect.Term): Option[Set[String]] =
-    import quotes.reflect.*
-
-    def givenSymbol(term: Term): Symbol = term match
-      case Inlined(_, _, body) => givenSymbol(body)
-      case Typed(expr, _)      => givenSymbol(expr)
-      case Block(_, expr)      => givenSymbol(expr)
-      case other               => other.symbol
+  private def readKeys(specific: Term)(using Quotes): Optional[Set[String]] =
+    def definition(term: Term): Optional[Symbol] = term match
+      case Term.Inlined(_, body) => definition(body)
+      case Term.Typed(body, _)   => definition(body)
+      case Term.Block(_, body)   => definition(body)
+      case other                 => other.symbol
 
     // A symbol whose tree was not kept has a definition with no right-hand side, and one from
     // another compilation may have none to give at all.
-    val rhs: Option[Term] =
-      try
-        givenSymbol(tree).tree match
-          case valDef: ValDef => valDef.rhs
-          case defDef: DefDef => defDef.rhs
-          case _              => None
-      catch case _: Exception => None
-
-    val keys = scala.collection.mutable.LinkedHashSet[String]()
+    val body: Optional[Term] = definition(specific) match
+      case Symbol.Field(field)   => field.body
+      case Symbol.Method(method) => method.body
+      case _                     => Unset
 
     // Inline expansion wraps each tuple element in `Inlined`/`Typed`; strip those to reach the
     // string-literal path key.
-    def unwrap(tree: Tree): Tree = tree match
-      case Inlined(_, _, body) => unwrap(body)
-      case Typed(expr, _)      => unwrap(expr)
-      case Block(Nil, expr)    => unwrap(expr)
-      case other               => other
+    def unwrap(term: Term): Term = term match
+      case Term.Inlined(_, body)                        => unwrap(body)
+      case Term.Typed(body, _)                          => unwrap(body)
+      case Term.Block(statements, body) if statements.nil => unwrap(body)
+      case other                                        => other
 
-    val accumulator = new TreeAccumulator[Unit]:
-      def foldTree(state: Unit, tree: Tree)(owner: Symbol): Unit =
-        tree match
-          case Apply(_, sci.List(key, _)) => unwrap(key) match
-            case Literal(StringConstant(path)) => keys += path
-            case _                             => ()
+    body.let: body =>
+      val keys: List[Term] = body.sweep { case Term.Apply(_, key, _) => unwrap(key) }
+      keys.sweep { case Term.Literal(path: String) => path }.to[Set]
 
-          case _ =>
-            ()
+  // The fields of a case class, in the order of its parameters, and the cases of a sealed type
+  // or an enumeration, in the order they are declared; a type which is neither has none.
+  private def fields(tpe: Type)(using Quotes): List[Symbol.Field] = tpe.symbol match
+    case Symbol.Class(symbol) => symbol.fields
+    case _                    => Nil
 
-        foldOverTree(state, tree)(owner)
-
-    rhs.map: body =>
-      accumulator.foldTree((), body)(Symbol.spliceOwner)
-      keys.pipe(_.to(Set))
+  private def variants(tpe: Type)(using Quotes): List[Symbol] = tpe.symbol match
+    case Symbol.Class(symbol) => symbol.children
+    case _                    => Nil
 
   // Whether a field at `path`, of type `field`, is derived along the spine — at a carrier type,
   // which takes the path on to its own fields — because an override may lie beneath it. Where
   // the paths are known, that is where one does. Where they are not, it is every field which
   // would be derived anyway: one whose type has an instance of its own keeps that instance, and
   // `beneath` checks, as the code runs, that no override was meant for a field within it.
-  private def spinal(using Quotes)
-    ( keys:                 Option[Set[String]],
-      typeclassConstructor: quotes.reflect.TypeRepr,
-      field:                quotes.reflect.TypeRepr,
-      path:                 String )
+  private def spinal
+    ( keys: Optional[Set[String]], typeclassConstructor: Type, field: Type, path: String )
+    ( using Quotes )
   :   Boolean =
 
-    keys match
-      case Some(keys) =>
-        keys.exists(_.startsWith(path+"."))
+    def derived: Boolean =
+      val product = productType(field)
 
-      case None =>
-        val product = productType(field)
+      isProductType(product) && !fields(product).nil &&
+        !resolvableNonStructural(typeclassConstructor, product)
 
-        isProductType(product) && !product.typeSymbol.caseFields.isEmpty &&
-          !resolvableNonStructural(typeclassConstructor, product)
+    keys.lay(derived)(_.exists(_.startsWith(path+".")))
 
   // The instance for the field at `path`, where the paths a `Specific` overrides were not known
   // as the code compiled: its own instance for that path, if it has one, and otherwise the one
@@ -363,9 +321,9 @@ object internal:
 
     overridden(specific, path, default)
 
-  // A marker that `resolvableNonStructural` injects (as a synthetic `given`) into a probe's
-  // implicit scope, so the derivation macro can detect that implicit search has re-entered it for
-  // this exact instance type. Never instantiated at runtime.
+  // A marker which a re-entry probe assumes a given of (see `probe`), so the derivation macro can
+  // detect that implicit search has re-entered it for this exact instance type. Never
+  // instantiated at runtime.
   trait Reentrant[carrier]
 
   // What `deriveGraph` returns when reached only as a re-entry probe (a `Reentrant` for its own
@@ -376,166 +334,139 @@ object internal:
   // Whether `derivation` is a sum — for `derivedOne` to pick `disjunction` vs `conjunction`.
   inline def isSum[derivation]: Boolean = ${isSumMacro[derivation]}
 
-  def isSumMacro[derivation: Type]: Macro[Boolean] =
-    import quotes.reflect.*
-    Expr(isSumType(TypeRepr.of[derivation]))
+  def isSumMacro[derivation: Lucid]: Macro[Boolean] =
+    Term(isSumType(Type[derivation]))
 
-  def fieldLabels[derivation: Type]: Macro[List[Text]] =
-    import quotes.reflect.*
+  def fieldLabels[derivation: Lucid]: Macro[List[Text]] =
+    Term.list[Text](fields(productType(Type[derivation])).map(field => text(field.name)))
 
-    val labels =
-      productType(TypeRepr.of[derivation]).typeSymbol.caseFields.map: field =>
-        '{${Expr(field.name)}.tt}
-
-    '{List.from(${Expr.ofList(labels)})}
+  // Whether `tpe` is itself a sealed trait or an enum, with `children`. A singleton (case
+  // object / parameterless enum case) is the type of a *term* whose *type* symbol widens to the
+  // sum, so the term test comes first.
+  private def sealedType(tpe: Type)(using Quotes): Boolean =
+    tpe.termSymbol.absent && !variants(tpe).nil
 
   // Whether `tpe` is a sum: a sealed trait / enum with `children`. A `Variant & Parent`
-  // intersection (a sum's variant) is the variant — a product. A singleton (case object /
-  // parameterless enum case) has a *term* symbol whose *type* symbol widens to the sum, so the term
-  // test comes first.
-  def isSumType(using Quotes)(tpe: quotes.reflect.TypeRepr): Boolean =
-    import quotes.reflect.*
-
-    tpe.dealias match
-      // A variant which is itself a sealed trait, as `Edit` is a variant of `Change`, is a sum.
-      case AndType(left, _)       => isSumType(left)
-      case Refinement(base, _, _) => isSumType(base)
-
-      case other =>
-        other.termSymbol.isNoSymbol && other.typeSymbol.children.nonEmpty
+  // intersection (a sum's variant) is the variant — a product.
+  def isSumType(tpe: Type)(using Quotes): Boolean = tpe.dealias match
+    // A variant which is itself a sealed trait, as `Edit` is a variant of `Change`, is a sum.
+    case Type.Intersection(left, _)  => isSumType(left)
+    case Type.Refinement(base, _, _) => isSumType(base)
+    case other                       => sealedType(other)
 
   // Whether `tpe` is a (non-sum) product wisteria can build structurally.
-  def isProductType(using Quotes)(tpe: quotes.reflect.TypeRepr): Boolean =
-    import quotes.reflect.*
-
+  def isProductType(tpe: Type)(using Quotes): Boolean =
     !isSumType(tpe) &&
-      (tpe <:< TypeRepr.of[Product] || tpe <:< TypeRepr.of[scala.Singleton] ||
-        tpe.typeSymbol.caseFields.nonEmpty)
+      (tpe <:< Type[Product] || tpe <:< Type[scala.Singleton] || !fields(tpe).nil)
 
-  // The type of a variant: a `TypeRef` for a case-class variant, a `TermRef` for a singleton.
-  private def variantType(using Quotes)(child: quotes.reflect.Symbol): quotes.reflect.TypeRepr =
-    if child.isType then child.typeRef else child.termRef
+  // The type of a variant: the class's own for a case-class variant, the value's for a
+  // singleton.
+  private def variantType(child: Symbol)(using Quotes): Type =
+    child.reference.or(child.singleton).or(halt(m"${child.name} is neither a type nor a value"))
 
   // Whether every variant of the sum is a singleton (case object / parameterless enum case) — i.e.
   // it is a "choice". Computed here, at macro time, by symbol inspection rather than via an inline
   // `<:< Singleton` fold over `MirroredElemTypes`: that fold mis-reduces deep inside
   // `deriveGraph`'s nested inlining (a non-singleton variant is wrongly accepted), so a typeclass
   // that rejects non-choice sums would not surface its `compiletime.error`.
-  def isChoice[derivation: Type]: Macro[Boolean] =
-    import quotes.reflect.*
-    val children = TypeRepr.of[derivation].typeSymbol.children
-    val singleton = children.all(variantType(_) <:< TypeRepr.of[scala.Singleton])
-    Expr(children.nonEmpty && singleton)
+  def isChoice[derivation: Lucid]: Macro[Boolean] =
+    val children = variants(Type[derivation])
+    Term(!children.nil && children.all(variantType(_) <:< Type[scala.Singleton]))
 
   // The variant type intersected with the sum parent (`variant & derivation`): keeps a
   // parameterless enum case distinct (its bare type widens to the sum) while conforming to
   // `variant <: derivation`.
-  private def variantWith(using Quotes)
-    ( child: quotes.reflect.Symbol, parent: quotes.reflect.TypeRepr )
-  :   quotes.reflect.TypeRepr =
-
-    import quotes.reflect.*
-    AndType(instantiated(child, parent), parent)
+  private def variantWith(child: Symbol, parent: Type)(using Quotes): Type =
+    Type.Intersection(instantiated(child, parent), parent)
 
   // A generic case-class variant applied to the type arguments its parent implies: `Del[Char]`
   // for `case class Del[+element](…) extends Edit[element]` under `Edit[Char]`, where the bare
   // `Del` would leave its parameter unknown (#2446). A parameter the parent does not fix keeps
   // the bare constructor.
-  private def instantiated(using Quotes)
-    ( child: quotes.reflect.Symbol, parent: quotes.reflect.TypeRepr )
-  :   quotes.reflect.TypeRepr =
+  private def instantiated(child: Symbol, parent: Type)(using Quotes): Type = child match
+    case Symbol.Class(generic) if !generic.typeParameters.nil =>
+      typeArguments(generic, parent).lay(variantType(child)): arguments =>
+        Type.Applied(generic.tpe, arguments*)
 
-    if !child.isType || child.typeMembers.forall(!_.isTypeParam) then variantType(child)
-    else typeArguments(child, parent).fold(variantType(child))(child.typeRef.appliedTo(_))
+    case _ =>
+      variantType(child)
 
   // The type arguments of the generic class `symbol` which `tpe` fixes, read from every part of
   // `tpe` which is an applied type: `Del[?] & Edit[Char]`, from a sum's variant, fixes `Del`'s
-  // parameter through `Edit[Char]`, as `Del[element]` extends `Edit[element]`. `None` if some
+  // parameter through `Edit[Char]`, as `Del[element]` extends `Edit[element]`. `Unset` if some
   // parameter is not fixed.
-  private def typeArguments(using Quotes)
-    ( symbol: quotes.reflect.Symbol, tpe: quotes.reflect.TypeRepr )
-  :   Option[sci.List[quotes.reflect.TypeRepr]] =
+  private def typeArguments(symbol: Symbol.Class, tpe: Type)(using Quotes)
+  :   Optional[List[Type]] =
 
-    import quotes.reflect.*
+    def parts(tpe: Type): List[Type] = tpe.dealias match
+      case Type.Intersection(left, right) => List(left, right).bind(parts(_))
+      case Type.Annotated(underlying)     => parts(underlying)
+      case Type.Refinement(base, _, _)    => parts(base)
+      case other                          => List(other)
 
-    def parts(repr: TypeRepr): sci.List[TypeRepr] = repr.dealias match
-      case AndType(left, right)         => parts(left) ++ parts(right)
-      case AnnotatedType(underlying, _) => parts(underlying)
-      case Refinement(base, _, _)       => parts(base)
-      case other                        => sci.List(other)
+    val parameters: List[Symbol.Abstract] = symbol.typeParameters
+    val generic: Type = Type.Applied(symbol.tpe, parameters.map(_.tpe)*)
 
-    val parameters = symbol.typeMembers.filter(_.isTypeParam)
-    val generic = symbol.typeRef.appliedTo(parameters.map(_.typeRef))
+    val fixed: List[(Symbol, Type)] =
+      parts(tpe).filter(!_.arguments.nil).bind: part =>
+        val base: List[Type] =
+          part.symbol.let(generic.baseType(_)).lay(List[Type]())(_.arguments)
 
-    val fixed: sci.List[(Symbol, TypeRepr)] =
-      parts(tpe).filter(_.typeArgs.nonEmpty).flatMap: part =>
-        val base = generic.baseType(part.typeSymbol).typeArgs
-
-        // A wildcard, `?` in `Del[?]`, fixes nothing; it is matched by pattern, as `TypeBounds`
-        // is abstract and an `isInstanceOf` test would be unchecked.
-        base.zip(part.typeArgs).flatMap: (argument, actual) =>
+        // A wildcard, `?` in `Del[?]`, fixes nothing.
+        base.zip(part.arguments).bind: (argument, actual) =>
           actual match
-            case TypeBounds(_, _) => sci.Nil
+            case _: Type.Bounds =>
+              List[(Symbol, Type)]()
 
             case _ =>
-              if parameters.contains(argument.typeSymbol)
-              then sci.List(argument.typeSymbol -> actual)
-              else sci.Nil
+              argument.symbol.lay(List[(Symbol, Type)]()): parameter =>
+                if parameters.exists(_ == parameter) then List((parameter, actual))
+                else List[(Symbol, Type)]()
 
-    val arguments = parameters.map: parameter => fixed.find(_(0) == parameter).map(_(1))
+    val arguments: List[Type] = parameters.bind: parameter =>
+      fixed.seek(_(0) == parameter).lay(List[Type]()): pair => List(pair(1))
 
-    if arguments.forall(_.isDefined) then Some(arguments.map(_.get)) else None
+    if List.size(arguments) == List.size(parameters) then arguments else Unset
 
   // A "wrapper" given supplies `typeclass[T]` at a bare type parameter `T` — the derivation's own
   // `derived`, or a `summonFrom` catch-all routing data types in — unlike a structural codec like
   // `List[T] is Encodable` whose argument is an applied type. These are ignored during
   // field/variant resolution and reachability probing so neither re-enters the in-progress
   // derivation.
-  private def isWrapper(using Quotes)
-    ( typeclassConstructor: quotes.reflect.TypeRepr, method: quotes.reflect.Symbol )
-  :   Boolean =
-
-    import quotes.reflect.*
+  private def isWrapper(typeclassConstructor: Type, method: Symbol)(using Quotes): Boolean =
+    def strip(tpe: Type): Type = tpe match
+      case Type.Method(_, result) => strip(result)
+      case other                  => other
 
     method.info match
-      case poly: PolyType if poly.paramNames.size == 1 =>
-        def strip(tpe: TypeRepr): TypeRepr = tpe match
-          case method: MethodType => strip(method.resType)
-          case other              => other
+      case polymorphic @ Type.Polymorphic(result) if polymorphic.names.size == 1 =>
+        polymorphic.parameters.all: parameter =>
+          strip(result) =:= Type.Applied(typeclassConstructor, parameter)
 
-        strip(poly.resType) =:= typeclassConstructor.appliedTo(poly.param(0))
-
-      case _ => false
+      case _ =>
+        false
 
   // Cache for `wrappersOf`. Enumerating and `isWrapper`-filtering the companion's members is
   // repeated identically for every field resolution (`fieldInstance` runs once per field, in its
   // own expansion) and every `deriveGraph` of the same typeclass, so the result is cached across
   // expansions. Symbols are only valid within a compiler run, so entries are keyed *weakly* by the
   // dotc `Run` (a resident compiler drops each run's entries with the run itself, and stale
-  // symbols can never leak into a later run), then by the typeclass constructor's type (dotc types
-  // hash and compare structurally). Keys and values are stored as `AnyRef` because the reflection
-  // types are path-dependent on each expansion's `Quotes`; all quotes within one run share the
-  // same underlying dotc structures, so the casts are sound.
+  // symbols can never leak into a later run), then by the typeclass constructor's type (the
+  // compiler's types hash and compare structurally).
   private val wrapperCache =
-    new java.util.WeakHashMap[AnyRef, scala.collection.mutable.HashMap[AnyRef, AnyRef]]()
+    new java.util.WeakHashMap[AnyRef, scala.collection.mutable.HashMap[Type, List[Symbol]]]()
 
   // The typeclass's wrapper givens (its `derived` etc.), to be ignored during resolution/probing.
-  private def wrappersOf[typeclass[_]: Type](using Quotes): List[quotes.reflect.Symbol] =
-    import quotes.reflect.*
-    val typeclassConstructor = TypeRepr.of[typeclass]
-
+  // A wrapper takes a type parameter, so it is a method, and never a value.
+  private def wrappersOf(typeclassConstructor: Type)(using Quotes): List[Symbol] =
     def compute(): List[Symbol] =
-      val owner = typeclassConstructor.appliedTo(TypeRepr.of[Any]).typeSymbol.maybeOwner
+      Type.Applied(typeclassConstructor, Type[Any]).symbol.let(_.owner) match
+        case Symbol.Module(owner) => owner.methods.filter(isWrapper(typeclassConstructor, _))
+        case Symbol.Class(owner)  => owner.methods.filter(isWrapper(typeclassConstructor, _))
+        case _                    => Nil
 
-      if owner.isNoSymbol then Nil
-      else
-
-        (owner.methodMembers ++ owner.fieldMembers)
-          . filter(isWrapper(typeclassConstructor, _)).distinct
-
-        . to(List)
-
-    val run = quotes.asInstanceOf[runtime.impl.QuotesImpl].ctx.run
+    // The compiler's run is not something Gigantism has: it is asked of the compiler itself.
+    val run = quotes.asInstanceOf[scala.quoted.runtime.impl.QuotesImpl].ctx.run
 
     if run == null then compute()
     else
@@ -548,27 +479,20 @@ object internal:
 
         cached
 
-      perRun.synchronized:
-        perRun
-        . getOrElseUpdate(typeclassConstructor.asInstanceOf[AnyRef], compute().asInstanceOf[AnyRef])
-        . asInstanceOf[List[Symbol]]
+      perRun.synchronized(perRun.getOrElseUpdate(typeclassConstructor, compute()))
 
   // Resolves a field/variant instance via the real implicit search, ignoring the typeclass's
   // wrapper givens so it lands on a sibling synthetic given (a recursive/shared type), a codec, or
   // a leaf — never re-entering the in-progress derivation. Deferred to the use site (a sibling
   // val's nested `Quotes`) so the siblings generated alongside it are in scope.
-  def fieldInstance[typeclass[_]: Type, elem: Type]: Macro[typeclass[elem]] =
-    import quotes.reflect.*
-
-    val wrappers = wrappersOf[typeclass]
-    val instance = TypeRepr.of[typeclass[elem]]
+  def fieldInstance[typeclass[_]: Lucid, elem: Lucid]: Macro[typeclass[elem]] =
+    val wrappers = wrappersOf(Type[typeclass])
+    val instance = Type[typeclass[elem]]
 
     // Prefer a resolution that avoids the wrappers — a sibling, a codec, or a concrete leaf. Only
     // if none exists is `elem` something a wrapper handles specially, so fall back to the ordinary
     // search.
-    val result = Implicits.searchIgnoring(instance)(wrappers*) match
-      case success: ImplicitSearchSuccess => success
-      case _                              => Implicits.search(instance)
+    val result: Term = Term.summon(instance, wrappers*).or(Term.search(instance))
 
     // The found instance crosses the derivation boundary through a single erasing
     // cast: resolution readily finds honest capability-typed codecs (every given
@@ -577,195 +501,133 @@ object internal:
     // field codec is itself honestly typed at its own given, so the engine narrows
     // here, once, rather than requiring a seal at every derivation site.
     result.absolve match
-      case success: ImplicitSearchSuccess =>
-        success.tree.asExpr.absolve match
-          case '{$found: any} => '{$found.asInstanceOf[typeclass[elem]]}
-
-      case failure: ImplicitSearchFailure => report.errorAndAbort(failure.explanation)
-
-  // `self.derivedOne[elem]`, built in the given nested `Quotes` (a sibling val's scope).
-  private def derivedOneInstance(using nested: Quotes)(self: Expr[Any], elem: Type[?]): Expr[Any] =
-    import nested.reflect.*
-    val selfTerm = self.asTerm
-    val method = selfTerm.tpe.typeSymbol.methodMember("derivedOne").head
-
-    Select(selfTerm, method).appliedToType(TypeRepr.of(using elem)).asExpr
+      case Term.Failure(explanation) => abort(explanation)
+      case '{$found: any}            => '{$found.asInstanceOf[typeclass[elem]]}
 
   // The symbol the resolved given ultimately refers to — the head of the application/inlining the
   // implicit search produced. Unwraps the layers an implicit resolution may add.
-  private def rootSymbol(using Quotes)(tree: quotes.reflect.Term): quotes.reflect.Symbol =
-    import quotes.reflect.*
+  private def rootSymbol(term: Term)(using Quotes): Optional[Symbol] = term match
+    case Term.Inlined(_, body)        => rootSymbol(body)
+    case Term.TypeApply(function, _*) => rootSymbol(function)
+    case Term.Apply(function, _*)     => rootSymbol(function)
+    case Term.Typed(body, _)          => rootSymbol(body)
+    case Term.Block(_, body)          => rootSymbol(body)
+    case other                        => other.symbol
 
-    def loop(term: Term): Symbol = term match
-      case Inlined(_, _, body) => loop(body)
-      case TypeApply(fun, _)   => loop(fun)
-      case Apply(fun, _)       => loop(fun)
-      case Typed(expr, _)      => loop(expr)
-      case Block(_, expr)      => loop(expr)
-      case other               => other.symbol
+  private def sentinel(using Quotes): Symbol.Method =
+    Symbol.Method.named("wisteria.internal.reentrySentinel".tt)
+    . or(halt(m"wisteria.internal.reentrySentinel is not defined"))
 
-    loop(tree)
-
-  // Whether `tree` (the result of an implicit search) is the re-entry sentinel — i.e. the search
+  // Whether `term` (the result of an implicit search) is the re-entry sentinel — i.e. the search
   // fell through to the derivation macro, which bailed.
-  private def isSentinel(using Quotes)(tree: quotes.reflect.Term): Boolean =
-    import quotes.reflect.*
-    rootSymbol(tree) == Symbol.requiredMethod("wisteria.internal.reentrySentinel")
+  private def isSentinel(term: Term)(using Quotes): Boolean =
+    val method: Symbol = sentinel
+    rootSymbol(term).lay(false)(_ == method)
 
   // Does `typeclass[tpe]` resolve to a *non-derivation* instance — a handwritten codec, a leaf, or
   // a bridge resolution such as `Encodable in Text` → JSON? We run the compiler's own implicit
-  // search in a context augmented with a synthetic `given Reentrant[typeclass[tpe]]`. If nothing
-  // better matches, search falls through to the derivation macro (`deriveGraph`), which finds that
-  // marker and returns `reentrySentinel` rather than recursing — so a sentinel result means
-  // "structural, derive it" and any other success means "already resolvable elsewhere, don't make
-  // it a sibling". This is the one place wisteria reaches into `dotty.tools.dotc`: there is no
-  // public API to search with an extra given injected (a context-function search target is *not*
-  // synthesised by `Implicits.search`).
-  private def resolvableNonStructural(using Quotes)
-    ( typeclassConstructor: quotes.reflect.TypeRepr, tpe: quotes.reflect.TypeRepr )
+  // search with a `Reentrant[typeclass[tpe]]` assumed. If nothing better matches, search falls
+  // through to the derivation macro (`deriveGraph`), which finds that marker and returns
+  // `reentrySentinel` rather than recursing — so a sentinel result means "structural, derive it"
+  // and any other success means "already resolvable elsewhere, don't make it a sibling".
+  private def resolvableNonStructural(typeclassConstructor: Type, tpe: Type)(using Quotes)
   :   Boolean =
 
-    inferWith(typeclassConstructor.appliedTo(tpe), Nil).let(!isSentinel(_)).or(false)
+    probe(Type.Applied(typeclassConstructor, tpe), Nil).lay(false)(!isSentinel(_))
 
-  // Runs the compiler's implicit search for `instance` in a context augmented with synthetic
-  // `given`s: always a `Reentrant[instance]` (so the derivation macro, reached only as a last
-  // resort, self-bails to `reentrySentinel` rather than recursing), plus one `given` for each type
-  // in `extraGivens`. Returns the resolved tree on success (including a sentinel tree), `Unset`
-  // otherwise (no match, or an ambiguity, which `inferImplicit` reports as a non-success result).
-  // This is the one place wisteria reaches into `dotty.tools.dotc`: there is no public API to
-  // search with extra givens injected.
-  private def inferWith(using Quotes)
-    ( instance: quotes.reflect.TypeRepr, extraGivens: List[quotes.reflect.TypeRepr] )
-  :   Optional[quotes.reflect.Term] =
-
-    import quotes.reflect.*
-    import dotty.tools.dotc as dotc
-
-    given context: dotc.core.Contexts.Context =
-      quotes.asInstanceOf[runtime.impl.QuotesImpl].ctx
-
-    def syntheticGiven(name: String, info: TypeRepr): dotc.core.Symbols.Symbol =
-      dotc.core.Symbols.newSymbol
-        ( context.owner,
-          dotc.core.Names.termName(name),
-          dotc.core.Flags.Given,
-          info.asInstanceOf[dotc.core.Types.Type],
-          dotc.core.Symbols.NoSymbol,
-          dotc.util.Spans.NoCoord )
-
-    val reentrant = TypeRepr.of[Reentrant].appliedTo(instance)
-
-    val elementGivens =
-      extraGivens.indexed.map: (tpe, ordinal) => syntheticGiven("$wisteriaGiven$"+ordinal.n0, tpe)
-
-    val markers =
-      syntheticGiven("$wisteriaReentrant", reentrant) ::
-        (elementGivens: List[dotc.core.Symbols.Symbol])
-
-    val augmented = context.fresh.setScope(dotc.core.Scopes.newScopeWith(markers*))
-
-    val result =
-      new dotc.typer.Typer(0).inferImplicit
-        ( instance.asInstanceOf[dotc.core.Types.Type],
-          dotc.ast.tpd.EmptyTree,
-          context.owner.span )
-        ( using augmented )
-
-    result match
-      case success: dotc.typer.Implicits.SearchSuccess => success.tree.asInstanceOf[Term]
-      case _                                           => Unset
+  // Runs the compiler's implicit search for `instance` with givens assumed: always a
+  // `Reentrant[instance]` (so the derivation macro, reached only as a last resort, self-bails to
+  // `reentrySentinel` rather than recursing), plus one for each type in `assumptions`. It finds
+  // the resolved term on success (including a sentinel), and nothing otherwise (no match, or an
+  // ambiguity).
+  private def probe(instance: Type, assumptions: List[Type])(using Quotes): Optional[Term] =
+    Term.assuming((Type.Applied(Type[Reentrant], instance) :: assumptions)*)(instance)
 
   // Derives `typeclass[derivation]` by emitting a block of mutually-recursive synthetic
   // `given lazy val`s — one per distinct product/sum type reachable from `derivation` that a
   // structural derivation would otherwise build. Each instance is built once via `self.derivedOne`,
-  // its fields/variants resolving through `field` (a real `searchIgnoring`) onto a sibling given, a
-  // codec, or a leaf. Sharing deduplicates repeated subtrees (so a large graph stays within JVM
-  // class limits) and ties recursive types safely (a lazy val may reference itself by name). The
-  // lazy vals sit in this block at the use site, so a `summonInline[Mirror]` in a body captures the
-  // surrounding frame — letting method-local and object-nested types construct via `fromProduct`.
-  def deriveGraph[typeclass[_]: Type, derivation: Type](self: Expr[Any])
+  // its fields/variants resolving through `field` (a search which ignores the wrappers) onto a
+  // sibling given, a codec, or a leaf. Sharing deduplicates repeated subtrees (so a large graph
+  // stays within JVM class limits) and ties recursive types safely (a lazy val may reference
+  // itself by name). The lazy vals sit in this block at the use site, so a `summonInline[Mirror]`
+  // in a body captures the surrounding frame — letting method-local and object-nested types
+  // construct via `fromProduct`.
+  def deriveGraph[typeclass[_]: Lucid, derivation: Lucid](self: Term)
   :   Macro[typeclass[derivation]] =
 
-    import quotes.reflect.*
+    val derivedOne: Symbol.Method =
+      self.tpe.methods.find(_.name.s == "derivedOne")
+      . or(halt(m"the derivation defines no `derivedOne`"))
 
-    if self.asTerm.tpe.typeSymbol.methodMember("derivedOne").isEmpty then
-      report.errorAndAbort("the derivation defines no `derivedOne`")
+    val typeclassConstructor = Type[typeclass]
+    val wrappers = wrappersOf(typeclassConstructor)
+    val instanceType = Type.Applied(typeclassConstructor, Type[derivation])
 
-    val typeclassConstructor = TypeRepr.of[typeclass]
-    val wrappers = wrappersOf[typeclass]
-    val instanceTpe = typeclassConstructor.appliedTo(TypeRepr.of[derivation])
+    def instanceOf(tpe: Type): Type = Type.Applied(typeclassConstructor, tpe)
 
-    def instanceOf(tpe: TypeRepr): TypeRepr = typeclassConstructor.appliedTo(tpe)
+    def codecFunction(tpe: Type, arguments: List[Type]): Type =
+      Type.contextual(arguments.map(instanceOf), instanceOf(tpe))
 
-    def codecFunction(tpe: TypeRepr, args: List[TypeRepr]): TypeRepr =
-      defn.FunctionClass(args.size, isContextual = true).typeRef
-        . appliedTo(args.stdlib.map(instanceOf) :+ instanceOf(tpe))
-
-    def isCodec(tpe: TypeRepr, args: List[TypeRepr]): Boolean =
-      !args.nil &&
-        (Implicits.searchIgnoring(codecFunction(tpe, args))(wrappers*) match
-              case _: ImplicitSearchSuccess => true
-              case _                        => false)
+    def isCodec(tpe: Type, arguments: List[Type]): Boolean =
+      !arguments.nil && Term.summon(codecFunction(tpe, arguments), wrappers*).present
 
     // A fallback for codecs whose given carries capability parameters beyond the element instances
     // (a decoder's `Factory`/`Tactic`/`Foci`, …), which `isCodec`'s single-shape `codecFunction`
     // search cannot express. We resolve the *applied* instance (`typeclass[F[args]]`) with a
-    // synthetic `given typeclass[arg]` injected per type-arg — so the codec's (by-name) element
-    // parameter is satisfiable without deriving the element (re-entering this very type would
-    // diverge) — while its other capabilities resolve from the ambient scope. A `Reentrant` marker
-    // makes the catch-all derivation self-bail to the sentinel; a genuine codec resolves to a more
-    // specific given. It is a codec iff the search lands on a non-sentinel given that is not one of
-    // the derivation's own wrappers. Used only in `visit` (never the root `.apply` branch, which
+    // `typeclass[arg]` assumed per type-arg — so the codec's (by-name) element parameter is
+    // satisfiable without deriving the element (re-entering this very type would diverge) — while
+    // its other capabilities resolve from the ambient scope. A `Reentrant` marker makes the
+    // catch-all derivation self-bail to the sentinel; a genuine codec resolves to a more specific
+    // given. It is a codec iff the search lands on a non-sentinel given that is not one of the
+    // derivation's own wrappers. Used only in `visit` (never the root `.apply` branch, which
     // needs the contextual-function shape).
-    def codecProbe(tpe: TypeRepr, args: List[TypeRepr]): Boolean =
-      !args.nil && inferWith(instanceOf(tpe), args.map(instanceOf)).let: tree =>
+    def codecProbe(tpe: Type, arguments: List[Type]): Boolean =
+      !arguments.nil && probe(instanceOf(tpe), arguments.map(instanceOf)).lay(false): term =>
+        !isSentinel(term) && rootSymbol(term).lay(true)(!wrappers.has(_))
 
-        !isSentinel(tree) && !wrappers.has(rootSymbol(tree))
-
-      . or(false)
-
-    def fullGraph: Expr[typeclass[derivation]] =
-      // Keyed on `tpe.show`, not on the `TypeRepr` itself. Dotc types are NOT reliably
+    def fullGraph: Term of typeclass[derivation] =
+      // Keyed on `tpe.show`, not on the type itself. The compiler's types are NOT reliably
       // hash-consed, so two handles for the same type can miss each other in a hash lookup — and
       // here that is not benign: `visit` would emit a sibling lazy val for each, and two givens
       // of the same type in the block's scope are an ambiguous implicit, not a harmless
       // duplicate. (`locomotion`'s optic tests hit exactly this: `wisteria$1` and `wisteria$10`
       // both matching `Encodable in Protobuf`.) The pretty-print is the price of a canonical key;
       // the `=:=` fallback below covers lookups, but dedup has to be right at insertion.
-      val reachable = scala.collection.mutable.LinkedHashMap[String, TypeRepr]()
-      val seen = scala.collection.mutable.HashSet[String]()
+      val reachable = scala.collection.mutable.LinkedHashMap[Text, Type]()
+      val seen = scala.collection.mutable.HashSet[Text]()
 
       // A codec (`List[T]`, …) is matched first and its element types followed, so a structural
       // element wrapped in a codec still becomes a shared sibling. Only then do we ask whether a
       // non-codec type already resolves elsewhere (skip it) or must be derived structurally (a
       // sibling). The root is always derived structurally — never probed (it would otherwise find
       // its own `derives` companion given and make the block self-reference, a lazy-val cycle).
-      def visit(raw: TypeRepr, isRoot: Boolean): Unit =
+      def visit(raw: Type, isRoot: Boolean): Unit =
         val tpe = raw.dealias
         val key = tpe.show
 
         if !seen.has(key) then
           seen += key
-          val args = tpe.typeArgs.to(List)
+          val arguments = tpe.arguments
 
           // A codec is recognised by the fast `isCodec` (single contextual-function shape) or, for
           // codecs with extra capability parameters (decoders' `Factory`/`Tactic`/`Foci`), the
           // `codecProbe` fallback; either way its element types are followed so a structural
           // element wrapped in a collection still becomes a shared sibling (the recursion-through-
           // a-collection case). Only a non-codec product/sum reaches `resolvableNonStructural`,
-          // which bails at the type's own `deriveGraph` (its `Reentrant` marker is injected) so it
+          // which bails at the type's own `deriveGraph` (its `Reentrant` marker is assumed) so it
           // never recurses into fields. A codec the probe still cannot recognise (e.g. `Map[K, V]`
           // whose key uses a different typeclass) is simply not made a sibling here; it resolves at
           // the field site.
-          if isCodec(tpe, args) || codecProbe(tpe, args) then args.each(visit(_, false))
+          if isCodec(tpe, arguments) || codecProbe(tpe, arguments)
+          then arguments.each(visit(_, false))
           else if isSumType(tpe) then
             if isRoot || !resolvableNonStructural(typeclassConstructor, tpe) then
               reachable(key) = tpe
 
-              tpe.typeSymbol.children.each: child => visit(variantWith(child, tpe), false)
+              variants(tpe).each: child => visit(variantWith(child, tpe), false)
           else if isProductType(tpe) then
             // A path-carrier (a specialised spine type) is always derived; else probe as before.
-            val carrier = refinementMember(tpe, "VRoot").isDefined
+            val carrier = refinementMember(tpe, "VRoot").present
 
             if isRoot || carrier || !resolvableNonStructural(typeclassConstructor, tpe) then
               reachable(key) = tpe
@@ -773,29 +635,25 @@ object internal:
 
               // Detection is per-type: any in-scope `Specific` for this exact type specialises its
               // spine, whether `tpe` is the root or a component reached deeper in the graph.
-              overrideContext(typeclassConstructor, tpe) match
-                case Some((root, parentPath, _, keys)) =>
+              val context = overrideContext(typeclassConstructor, tpe)
+
+              fields(product).each: field =>
+                val fieldType = product.memberType(field)
+
+                context.lay(visit(fieldType, false)): context =>
                   // Spine field → specialised carrier sibling; overridden leaf → no sibling (the
                   // value comes from the given's runtime map); else a shared default sibling.
-                  product.typeSymbol.caseFields.each: field =>
-                    val fieldType = product.memberType(field)
+                  val childPath = context.child(field.name.s)
 
-                    val childPath =
-                      if parentPath.isEmpty then field.name else parentPath+"."+field.name
-
-                    // With the paths not known, an overridden leaf cannot be told from any
-                    // other, so each has its default sibling, which the override displaces as
-                    // the code runs.
-                    if keys.exists(_.has(childPath)) then
-                      ()
-                    else if spinal(keys, typeclassConstructor, fieldType, childPath) then
-                      visit(carrierType(fieldType, root, childPath), false)
-                    else
-                      visit(fieldType, false)
-
-                case None =>
-                  product.typeSymbol.caseFields.each: field =>
-                    visit(product.memberType(field), false)
+                  // With the paths not known, an overridden leaf cannot be told from any
+                  // other, so each has its default sibling, which the override displaces as
+                  // the code runs.
+                  if context.keys.lay(false)(_.has(childPath)) then
+                    ()
+                  else if spinal(context.keys, typeclassConstructor, fieldType, childPath) then
+                    visit(carrierType(fieldType, context.root, childPath), false)
+                  else
+                    visit(fieldType, false)
           else
             tpe match
               // An alias like `Optional[P]` dealiases to a union (`Unset | P`) with no type
@@ -807,9 +665,9 @@ object internal:
               // Singleton members (`Unset`, `None.type`) are sentinels handled by the union-level
               // codec itself: they can never need a sibling, and probing their resolvability
               // expands capability givens at macro time, which perturbs capture-checking state.
-              case OrType(left, right) =>
-                def branch(part: TypeRepr): Unit =
-                  if !(part.dealias <:< TypeRepr.of[scala.Singleton]) then visit(part, false)
+              case Type.Union(left, right) =>
+                def branch(part: Type): Unit =
+                  if !(part.dealias <:< Type[scala.Singleton]) then visit(part, false)
 
                 branch(left)
                 branch(right)
@@ -817,216 +675,172 @@ object internal:
               case _ =>
                 ()
 
-      val rootType = TypeRepr.of[derivation].dealias
+      val rootType = Type[derivation].dealias
       visit(rootType, isRoot = true)
 
-      val owner = Symbol.spliceOwner
-
-      val bindings0 =
-        reachable.toList.zipWithIndex.map: (entry, index) =>
+      // One given for each type reached, whose body is `self.derivedOne[tpe]`. The `field`
+      // resolutions inside `derivedOne` are made when that is expanded, in the given's own scope —
+      // where the sibling givens are.
+      val siblings: List[(Text, Type, Definition.Val)] =
+        reachable.iterator.zipWithIndex.map: (entry, index) =>
           val (key, tpe) = entry
-          val flags = Flags.Given | Flags.Lazy
+          val body = Term.TypeApply(self.select(derivedOne), tpe)
+          (key, tpe, Definition.Given(("wisteria$"+index).tt, instanceOf(tpe), body))
 
-          val symbol =
-            Symbol.newVal(owner, "wisteria$"+index, instanceOf(tpe), flags, Symbol.noSymbol)
+        . to(List)
 
-          (key, tpe, symbol)
+      val siblingByKey: Map[Text, Definition.Val] =
+        siblings.map { (key, _, definition) => key -> definition }.to[Map]
 
-      val bindings: List[(String, TypeRepr, Symbol)] = bindings0.to(List)
-
-      val symbolByKey = bindings.map { (key, _, symbol) => key -> symbol }.to[Map]
-
-      // Each body is built in the val's *own* nested `Quotes` (`symbol.asQuotes`), so the `field`
-      // resolutions inside `derivedOne` resolve in that val's scope — where the sibling givens are.
-      val definitions: List[ValDef] = bindings.map: (_, tpe, symbol) =>
-        ValDef(symbol, Some(derivedOneInstance(using symbol.asQuotes)(self, tpe.asType).asTerm))
-
-      def resolveDirect(tpe: TypeRepr): Term =
-        Implicits.searchIgnoring(instanceOf(tpe))(wrappers*).absolve match
-          case success: ImplicitSearchSuccess => success.tree
-          case failure: ImplicitSearchFailure => report.errorAndAbort(failure.explanation)
+      def resolveDirect(tpe: Type): Term = Term.search(instanceOf(tpe), wrappers*) match
+        case Term.Failure(explanation) => abort(explanation)
+        case found                     => found
 
       // The sibling for `tpe`, if one was emitted: a hash lookup on the dealiased type, falling
       // back to an `=:=` scan of the (small) binding list, so a hash-consing miss can never
       // silently change which instance a lookup resolves to.
-      def siblingSymbol(tpe: TypeRepr): Option[Symbol] =
+      def sibling(tpe: Type): Optional[Definition.Val] =
         val dealiased = tpe.dealias
 
-        symbolByKey.stdlib.get(dealiased.show).orElse:
-          bindings.reap { case (_, tpe0, symbol) if tpe0 =:= dealiased => symbol }.option
+        siblingByKey.at(dealiased.show).or:
+          siblings.reap { case (_, tpe0, definition) if tpe0 =:= dealiased => definition }
 
-      def elementInstance(tpe: TypeRepr): Term = siblingSymbol(tpe) match
-        case Some(symbol) => Ref(symbol)
-        case None         => resolveDirect(tpe)
+      def elementInstance(tpe: Type): Term = sibling(tpe).lay(resolveDirect(tpe))(_.ref)
 
-      val rootArgs = rootType.typeArgs.to(List)
+      val rootArguments = rootType.arguments
 
-      val root: Term = siblingSymbol(rootType) match
-        case Some(symbol) => Ref(symbol)
+      def unshared: Term =
+        if !isCodec(rootType, rootArguments) then resolveDirect(rootType)
+        else Term.search(codecFunction(rootType, rootArguments), wrappers*) match
+          case Term.Failure(explanation) =>
+            abort(explanation)
 
-        case None =>
-          if !isCodec(rootType, rootArgs) then resolveDirect(rootType)
-          else Implicits.searchIgnoring(codecFunction(rootType, rootArgs))(wrappers*).absolve.match
-            case success: ImplicitSearchSuccess =>
-              Select.unique(success.tree, "apply")
-              . appliedToArgs(rootArgs.stdlib.map(elementInstance))
+          case codec =>
+            Term.Apply(codec.select("apply".tt), rootArguments.map(elementInstance)*)
 
-            case failure: ImplicitSearchFailure => report.errorAndAbort(failure.explanation)
+      val root: Term = sibling(rootType).lay(unshared)(_.ref)
 
-      Block(definitions.stdlib, root.changeOwner(owner)).asExprOf[typeclass[derivation]]
+      Term.Block(siblings.map[Statement](_(2)), root).narrow[typeclass[derivation]]
 
     // If reached only as a re-entry probe (a `Reentrant` marker for this instance is in scope),
     // bail with the sentinel the prober detects — do not build the graph.
-    Implicits.search(TypeRepr.of[Reentrant].appliedTo(instanceTpe)) match
-      case _: ImplicitSearchSuccess =>
-        Ref(Symbol.requiredMethod("wisteria.internal.reentrySentinel")).appliedToType(instanceTpe)
-        . asExprOf[typeclass[derivation]]
-
-      case _ =>
-        fullGraph
+    if Term.summon(Type.Applied(Type[Reentrant], instanceType)).present
+    then Term.TypeApply(sentinel.ref, instanceType).narrow[typeclass[derivation]]
+    else fullGraph
 
 
   // Wraps a homogeneous list of field results into a frozen array, summoning the `ClassTag` at
   // the expansion site (where `result` is concrete). The array is fresh and never written after
-  // construction, so the `unsafeFrozen` boundary cast is sound.
-  private def immutableArray[result: Type](results: sci.List[Expr[result]])(using Quotes)
+  // construction, so the `unsafeFrozen` boundary cast is sound. A frozen array's type has a
+  // capture set, so it is an `Expr`, and not a `Term`.
+  private def immutableArray[result: Lucid](results: List[Term of result])(using Quotes)
   :   Expr[Array[result]^{}] =
 
-    import quotes.reflect.*
-
-    val classTag = Expr.summon[ClassTag[result]].getOrElse:
-      report.errorAndAbort("no ClassTag available for the result type")
+    val classTag =
+      Term.summon[ClassTag[result]].or(halt(m"no ClassTag available for the result type"))
 
     // Two casts: the in-quote `asInstanceOf` types the expanded TREE at the frozen form
     // (transparent inline callers see the tree's type), while the outer `Expr` cast erases
     // the fresh `any.rd` the checker puts on any frozen-array-typed quote. The array is
     // fresh and never written after construction, so asserting the frozen form is sound.
-    '{scala.Array[result](${Varargs(results)}*)(using $classTag).asInstanceOf[Array[result]^{}]}
+    ' {
+        scala.Array[result](${Term.varargs[result](results)}*)(using $classTag)
+        . asInstanceOf[Array[result]^{}]
+      }
     . asInstanceOf[Expr[Array[result]^{}]]
 
   // The derivation type may be an intersection `Variant & Parent` (when deriving a sum's
   // variant); resolve to the variant side. The parent of `Variant & Parent` is the sum, which has
   // no term symbol and does have `children`; everything else is the variant. (A parameterless enum
-  // case is a `TermRef` whose *type* symbol widens to the sum, so the term test comes first.)
-  private def productType(using Quotes)(repr: quotes.reflect.TypeRepr): quotes.reflect.TypeRepr =
-    import quotes.reflect.*
+  // case is the type of a term whose *type* symbol widens to the sum, so the term test comes
+  // first.)
+  private def productType(tpe: Type)(using Quotes): Type = tpe.dealias match
+    case Type.Intersection(left, right) =>
+      if sealedType(left) then productType(right) else productType(left)
 
-    def parent(repr: TypeRepr): Boolean =
-      repr.termSymbol.isNoSymbol && repr.typeSymbol.children.nonEmpty
-
-    repr.dealias match
-      case AndType(left, right) =>
-        if parent(left) then productType(right) else productType(left)
-
-      case Refinement(base, _, _)   => productType(base)
-      case AnnotatedType(under, _)  => productType(under)
-      case other                    => other
+    case Type.Refinement(base, _, _) => productType(base)
+    case Type.Annotated(underlying)  => productType(underlying)
+    case other                       => other
 
   // Binds a field's type for `lambda`. A quote type pattern (`case '[field]`) rebuilds the type
   // it binds without its annotations, so a frozen-array field, `Array[Long]^{}`, would bind as
   // the bare `Array[Long]`, which the capture checker reads as mutable (#2249). This binds the
   // member type itself, dealiased beneath its annotations as the pattern dealiases it.
-  private def bindField[result](using Quotes)
-    ( product: quotes.reflect.TypeRepr, field: quotes.reflect.Symbol )
-    ( lambda: [field] => Type[field] => result )
+  private def bindField[result](product: Type, field: Symbol.Field)
+    ( lambda: [field] => Lucid[field] => result )
+    ( using Quotes )
   :   result =
 
-    import quotes.reflect.*
+    def canonical(tpe: Type): Type = tpe match
+      case annotated @ Type.Annotated(underlying) => annotated.annotating(canonical(underlying))
+      case other                                  => other.dealias
 
-    def canonical(repr: TypeRepr): TypeRepr = repr match
-      case AnnotatedType(underlying, annotation) => AnnotatedType(canonical(underlying), annotation)
-      case other                                 => other.dealias
-
-    // The member type of a term field is a value type, so it is a `Type[Any]`.
-    lambda[Any](canonical(product.memberType(field)).asType.asInstanceOf[Type[Any]])
+    // The member type of a term field is a value type, so it is a `Type of Any`.
+    lambda[Any](canonical(product.memberType(field)).asInstanceOf[Type of Any].quoted)
 
   // Construct a product value from its field-value terms via the primary constructor — no
   // `Mirror`, no `fromProduct`. The constructed type is `productType(derivation)` (stripping any
-  // `over` carrier refinement). For an inner class the type carries its prefix (`Outer.Inner` /
-  // `outer.Inner`), so `New` of that type tree resolves the outer pointer automatically; type
-  // arguments (generic case classes) are reapplied to the constructor. A singleton (case object /
-  // parameterless enum case) is referenced directly.
-  private def constructProduct[derivation: Type](using Quotes)
-    ( arguments: List[quotes.reflect.Term] )
-  :   quotes.reflect.Term =
+  // `over` carrier refinement). The class is named by its own reference, which carries its
+  // *defining* prefix (e.g. the enclosing object for an inner class), giving a stable outer
+  // reference that resolves even within a nested context-bound implicit search — unlike the
+  // derivation's type, whose prefix can be the context-relative `this`; type arguments (generic
+  // case classes) are reapplied to it. A singleton (case object / parameterless enum case) is
+  // referenced directly.
+  private def constructProduct[derivation: Lucid](arguments: List[Term])(using Quotes): Term =
+    val tpe = productType(Type[derivation])
 
-    import quotes.reflect.*
-    val tpe = productType(TypeRepr.of[derivation])
-    val symbol = tpe.typeSymbol
+    tpe.termSymbol match
+      case Symbol.Module(singleton) => singleton.ref
+      case Symbol.Field(singleton)  => singleton.ref
 
-    if !tpe.termSymbol.isNoSymbol then Ref(tpe.termSymbol)
-    else
-      // `TypeTree.ref(symbol)` carries the class's *defining* prefix (e.g. the enclosing object for
-      // an inner class), giving a stable outer reference that resolves even within a nested
-      // context-bound implicit search — unlike `tpe.asType`, whose prefix can be the
-      // context-relative `this`.
-      val typeTree = tpe.typeArgs match
-        case Nil  => TypeTree.ref(symbol)
+      case _ => tpe.symbol match
+        case Symbol.Class(symbol) =>
+          Term.construct(Type.Applied(symbol.tpe, tpe.arguments*), arguments*)
 
-        case args =>
-          Applied(TypeTree.ref(symbol), args.map { arg => TypeTree.of(using arg.asType) })
-
-      Select(New(typeTree), symbol.primaryConstructor).appliedToArgs(arguments.stdlib)
+        case _ =>
+          halt(m"${tpe.short} is not a class")
 
 
-  // Retypes the constructed plain product `Term` to `derivation`. When `derivation` is a carrier
+  // Retypes the constructed plain product to `derivation`. When `derivation` is a carrier
   // refinement (`Product over Format` = `Product { type Transport = Format }`) the plain product is
   // a *supertype*, so a runtime `asInstanceOf` downcast is needed (sound: `Transport` is phantom).
-  // When `derivation` is the plain product, `asExprOf` suffices and — crucially — avoids wrapping
+  // When `derivation` is the plain product, narrowing suffices and — crucially — avoids wrapping
   // the `New` in a cast node, which makes erasure crash with "missing outer accessor" for a class
   // nested in an object/method (the `New` carries an outer pointer the cast node mishandles).
-  private def castConstructed[derivation: Type](using Quotes)(constructed: quotes.reflect.Term)
-  :   Expr[derivation] =
-
-    import quotes.reflect.*
-    val derivationType = TypeRepr.of[derivation]
-
-    if productType(derivationType) =:= derivationType then constructed.asExprOf[derivation]
+  private def castConstructed[derivation: Lucid](constructed: Term): Macro[derivation] =
+    if productType(Type[derivation]) =:= Type[derivation] then constructed.narrow[derivation]
     else
-      TypeApply(Select.unique(constructed, "asInstanceOf"), sci.List(TypeTree.of[derivation]))
-      . asExprOf[derivation]
+      Term.TypeApply(constructed.select("asInstanceOf".tt), Type[derivation]).narrow[derivation]
 
 
   // The declared name of the resolved variant/product — the term symbol for a singleton case
   // object or parameterless enum case, otherwise the type symbol.
-  private def caseName(using Quotes)(repr: quotes.reflect.TypeRepr): String =
-    val resolved = productType(repr)
-    if resolved.termSymbol.isNoSymbol then resolved.typeSymbol.name else resolved.termSymbol.name
+  private def caseName(tpe: Type)(using Quotes): Text =
+    val resolved = productType(tpe)
+    resolved.termSymbol.or(resolved.symbol).lay("<none>".tt)(_.name)
 
   // `function.apply[types]`, ready to be applied to the term arguments. Up to Scala 3.10.1 the
   // `apply` of a polymorphic function type is a polymorphic *method* taking the term parameters;
   // from 3.10.2 it is a polymorphic method returning a function value, whose own `apply` takes
   // them. Either way the result of this method takes the term arguments directly.
-  private def polyApply(using Quotes)
-    ( function: quotes.reflect.Term, types: sci.List[quotes.reflect.TypeTree] )
-  :   quotes.reflect.Term =
+  private def polyApply(function: Term, types: Type*)(using Quotes): Term =
+    val typeApplied = Term.TypeApply(function.select("apply".tt), types*)
 
-    import quotes.reflect.*
-
-    val typeApplied = TypeApply(Select.unique(function, "apply"), types)
-
-    typeApplied.tpe.widenTermRefByName match
-      case _: MethodType => typeApplied
-      case _             => Select.unique(typeApplied, "apply")
+    typeApplied.tpe.widen match
+      case Type.Method(_, _) => typeApplied
+      case _                 => typeApplied.select("apply".tt)
 
   // Applies the polymorphic-function `lambda` at type `field`, passing `value` as the value
-  // argument and `contextArgs` as the trailing context-function arguments. The applications are
-  // beta-reduced — substituting `field` and inlining the body with concrete types, exactly as the
-  // inliner does for an `inline` lambda parameter — so no residual abstract `apply` call survives
-  // (whose path-dependent `#Self` parameter types would otherwise fail to reduce).
-  private def applyLambda[field: Type]
+  // argument and `contextArguments` as the trailing context-function arguments. The applications
+  // are beta-reduced — substituting `field` and inlining the body with concrete types, exactly as
+  // the inliner does for an `inline` lambda parameter — so no residual abstract `apply` call
+  // survives (whose path-dependent `#Self` parameter types would otherwise fail to reduce).
+  private def applyLambda(field: Type, lambda: Term, value: Term, contextArguments: List[Term])
     ( using Quotes )
-    ( lambda: quotes.reflect.Term, value: Expr[Any], contextArgs: List[Expr[Any]] )
-  :   quotes.reflect.Term =
+  :   Term =
 
-    import quotes.reflect.*
-
-    def reduce(term: Term): Term = Term.betaReduce(term).getOrElse(term)
-
-    val typeApplied = polyApply(lambda, sci.List(TypeTree.of[field]))
-    val applied = reduce(Apply(typeApplied, sci.List(value.asTerm)))
-
-    reduce(Apply(Select.unique(applied, "apply"), contextArgs.stdlib.map(_.asTerm)))
+    val applied = Term.Apply(polyApply(lambda, field), value).betaReduce
+    Term.Apply(applied.select("apply".tt), contextArguments*).betaReduce
 
   // Produces the tuple of field values (each = `lambda` applied to that field with its instance,
   // default, label and index). This macro is mirror-free and does NOT construct — `build` does the
@@ -1035,275 +849,215 @@ object internal:
   // method-local / object-nested case class derive: `fromProduct` captures the outer pointer from
   // the surrounding frame, which a macro-emitted `New` cannot reach (erasure "missing outer
   // accessor"); and because the macro never embeds the `Mirror`, it never escapes its scope.
-  def buildProduct[typeclass[_]: Type, derivation <: Product: Type]
-    ( lambda: Expr[Any] )
-  :   Macro[Tuple] =
+  def buildProduct[typeclass[_]: Lucid, derivation <: Product: Lucid](lambda: Term): Macro[Tuple] =
+    val tpe = productType(Type[derivation])
+    val context = overrideContext(Type[typeclass], Type[derivation])
 
-    import quotes.reflect.*
+    val arguments = fields(tpe).indexed.map[Term]: (field, ordinal) =>
+      val fieldName = field.name.s
 
-    val tpe = productType(TypeRepr.of[derivation])
-    val symbol = tpe.typeSymbol
-    val lambdaTerm = lambda.asTerm
-    val context = overrideContext(TypeRepr.of[typeclass], TypeRepr.of[derivation])
-
-    val arguments = symbol.caseFields.zipWithIndex.map: (field, index) =>
-      val fieldName = field.name
-
-      bindField(tpe, field): [field] => binding =>
-        given Type[field] = binding
-        val indexExpr = Expr(index)
-        val nameExpr = Expr(fieldName)
-        val default = '{Default(wisteria.internal.default[derivation, field]($indexExpr))}
-        val label = '{$nameExpr.tt.aka["label"]}
-        val fieldIndex = '{$indexExpr.asInstanceOf[Int & FieldIndex[field]].aka["index"]}
+      bindField[Term](tpe, field): [field] => binding =>
+        given Lucid[field] = binding
+        val index: Term of Int = Term(ordinal.n0)
+        val name: Term of String = Term(fieldName)
+        val default: Term = '{Default(wisteria.internal.default[derivation, field]($index))}
+        val label: Term = '{$name.tt.aka["label"]}
+        val fieldIndex: Term = '{$index.asInstanceOf[Int & FieldIndex[field]].aka["index"]}
         val instance = specificFieldInstance[typeclass, field](context, tpe, fieldName)
 
-        sharedInstance[typeclass, field](index, instance): (reference, contextual) =>
-          applyLambda[field](lambdaTerm, reference, List(contextual, default, label, fieldIndex))
+        sharedInstance[typeclass, field](ordinal.n0, instance): (reference, contextual) =>
+          applyLambda(Type[field], lambda, reference, List(contextual, default, label, fieldIndex))
 
-        . asExpr
+    Term.tuple(arguments)
 
-    Expr.ofTupleFromSeq(arguments)
+  def contextsProduct[typeclass[_]: Lucid, derivation: Lucid, result: Lucid](lambda: Term)
+    ( using Quotes )
+  :   Expr[Array[result]^{}] =
 
-  def contextsProduct[typeclass[_]: Type, derivation: Type, result: Type]
-    ( lambda: Expr[Any] )
-  :   Macro[Array[result]^{}] =
+    val tpe = productType(Type[derivation])
+    val context = overrideContext(Type[typeclass], Type[derivation])
 
-    import quotes.reflect.*
+    val results = fields(tpe).indexed.map[Term of result]: (field, ordinal) =>
+      val fieldName = field.name.s
 
-    val tpe = productType(TypeRepr.of[derivation])
-    val lambdaTerm = lambda.asTerm
-    val context = overrideContext(TypeRepr.of[typeclass], TypeRepr.of[derivation])
+      bindField[Term of result](tpe, field): [field] => binding =>
+        given Lucid[field] = binding
+        val index: Term of Int = Term(ordinal.n0)
+        val name: Term of String = Term(fieldName)
+        val default: Term = '{Default(wisteria.internal.default[derivation, field]($index))}
+        val label: Term = '{$name.tt.aka["label"]}
 
-    val results = tpe.typeSymbol.caseFields.zipWithIndex.map: (field, index) =>
-      val fieldName = field.name
+        val accessor: Term of (? <: derivation -> field) =
+          ' {
+              (value: derivation) =>
+                value.asInstanceOf[Product].productElement($index).asInstanceOf[field]
+            }
 
-      bindField(tpe, field): [field] => binding =>
-        given Type[field] = binding
-        val indexExpr = Expr(index)
-        val nameExpr = Expr(fieldName)
-        val default = '{Default(wisteria.internal.default[derivation, field]($indexExpr))}
-        val label = '{$nameExpr.tt.aka["label"]}
-
-        val accessor: Expr[derivation -> field] =
-          '{value => value.asInstanceOf[Product].productElement($indexExpr).asInstanceOf[field]}
-
-        val dereference = '{$accessor.aka["dereference"]}
-        val fieldIndex = '{$indexExpr.asInstanceOf[Int & FieldIndex[field]].aka["index"]}
+        val dereference: Term = '{$accessor.aka["dereference"]}
+        val fieldIndex: Term = '{$index.asInstanceOf[Int & FieldIndex[field]].aka["index"]}
         val instance = specificFieldInstance[typeclass, field](context, tpe, fieldName)
 
-        sharedInstance[typeclass, field](index, instance): (reference, contextual) =>
+        sharedInstance[typeclass, field](ordinal.n0, instance): (reference, contextual) =>
           val arguments = List(contextual, default, label, dereference, fieldIndex)
-          applyLambda[field](lambdaTerm, reference, arguments)
+          applyLambda(Type[field], lambda, reference, arguments)
 
-        . asExprOf[result]
+        . narrow[result]
 
     immutableArray[result](results)
 
-  def fieldsProduct[typeclass[_]: Type, derivation: Type, result: Type]
-    ( product: Expr[derivation], lambda: Expr[Any] )
-  :   Macro[Array[result]^{}] =
+  def fieldsProduct[typeclass[_]: Lucid, derivation: Lucid, result: Lucid]
+    ( product: Term of derivation, lambda: Term )
+    ( using Quotes )
+  :   Expr[Array[result]^{}] =
 
-    import quotes.reflect.*
+    val tpe = productType(Type[derivation])
+    val context = overrideContext(Type[typeclass], Type[derivation])
 
-    val tpe = productType(TypeRepr.of[derivation])
-    val lambdaTerm = lambda.asTerm
-    val context = overrideContext(TypeRepr.of[typeclass], TypeRepr.of[derivation])
+    val results = fields(tpe).indexed.map[Term of result]: (field, ordinal) =>
+      val fieldName = field.name.s
 
-    val results = tpe.typeSymbol.caseFields.zipWithIndex.map: (field, index) =>
-      val fieldName = field.name
+      bindField[Term of result](tpe, field): [field] => binding =>
+        given Lucid[field] = binding
+        val index: Term of Int = Term(ordinal.n0)
+        val name: Term of String = Term(fieldName)
 
-      bindField(tpe, field): [field] => binding =>
-        given Type[field] = binding
-        val indexExpr = Expr(index)
-        val nameExpr = Expr(fieldName)
-
-        val fieldValue: Expr[Any] =
-          '{$product.asInstanceOf[Product].productElement($indexExpr).asInstanceOf[field]}
+        val fieldValue: Term =
+          '{$product.asInstanceOf[Product].productElement($index).asInstanceOf[field]}
 
         val instance = specificFieldInstance[typeclass, field](context, tpe, fieldName)
-        val contextual = '{$instance.aka["contextual"]}
-        val default = '{Default(wisteria.internal.default[derivation, field]($indexExpr))}
-        val label = '{$nameExpr.tt.aka["label"]}
-        val fieldIndex = '{$indexExpr.asInstanceOf[Int & FieldIndex[field]].aka["index"]}
+        val contextual: Term = '{$instance.aka["contextual"]}
+        val default: Term = '{Default(wisteria.internal.default[derivation, field]($index))}
+        val label: Term = '{$name.tt.aka["label"]}
+        val fieldIndex: Term = '{$index.asInstanceOf[Int & FieldIndex[field]].aka["index"]}
         val arguments = List(contextual, default, label, fieldIndex)
 
-        applyLambda[field](lambdaTerm, fieldValue, arguments).asExprOf[result]
+        applyLambda(Type[field], lambda, fieldValue, arguments).narrow[result]
 
     immutableArray[result](results)
 
-  def constructMonadic[typeclass[_]: Type, constructor[_]: Type, derivation <: Product: Type]
-    ( bind: Expr[Any], pure: Expr[Any], lambda: Expr[Any] )
+  def constructMonadic[typeclass[_]: Lucid, constructor[_]: Lucid, derivation <: Product: Lucid]
+    ( bind: Term, pure: Term, lambda: Term )
   :   Macro[constructor[derivation]] =
 
-    import quotes.reflect.*
-
-    val tpe = productType(TypeRepr.of[derivation])
-    val symbol = tpe.typeSymbol
-    val bindTerm = bind.asTerm
-    val pureTerm = pure.asTerm
-    val lambdaTerm = lambda.asTerm
-    val tupleType = TypeRepr.of[Tuple]
-    val constructorTuple = TypeRepr.of[constructor[Tuple]]
-    val derivationType = TypeRepr.of[derivation]
-    val context = overrideContext(TypeRepr.of[typeclass], derivationType)
+    val tpe = productType(Type[derivation])
+    val tupleType = Type[Tuple]
+    val constructorTuple = Type[constructor[Tuple]]
+    val derivationType = Type[derivation]
+    val context = overrideContext(Type[typeclass], derivationType)
 
     // `pure.apply[monadic](value)`
-    def applyPure(monadic: TypeRepr, value: Term): Term =
-      Apply(polyApply(pureTerm, sci.List(TypeTree.of(using monadic.asType))), sci.List(value))
+    def applyPure(monadic: Type, value: Term): Term =
+      Term.Apply(polyApply(pure, monadic), value)
 
     // `bind.apply[input, output](monad)(function)` — the poly `apply` is curried, so the function
     // argument is applied to the returned `Function1` via its own `apply`.
-    def applyBind(input: TypeRepr, output: TypeRepr, monad: Term, function: Term): Term =
-      val typed =
-        polyApply
-          ( bindTerm,
-            sci.List(TypeTree.of(using input.asType), TypeTree.of(using output.asType)) )
-
-      Apply(Select.unique(Apply(typed, sci.List(monad)), "apply"), sci.List(function))
+    def applyBind(input: Type, output: Type, monad: Term, function: Term): Term =
+      Term.Apply(Term.Apply(polyApply(bind, input, output), monad).select("apply".tt), function)
 
     // Accumulate each field monadically into a (reversed) tuple, threading through `bind`:
     //   bind(acc) { tuple => bind(lambda[field](ctx)) { value => pure(value *: tuple) } }
-    var accumulator: Term = applyPure(tupleType, '{EmptyTuple}.asTerm)
+    var accumulator: Term = applyPure(tupleType, '{EmptyTuple})
 
-    val tupleFunction =
-      MethodType(sci.List("tuple"))(_ => sci.List(tupleType), _ => constructorTuple)
+    fields(tpe).indexed.each: (field, ordinal) =>
+      val fieldName = field.name.s
 
-    symbol.caseFields.zipWithIndex.each: (field, index) =>
-      val fieldName = field.name
+      bindField[Unit](tpe, field): [field] => binding =>
+        given Lucid[field] = binding
+        val index: Term of Int = Term(ordinal.n0)
+        val name: Term of String = Term(fieldName)
+        val fieldType = Type[field]
 
-      bindField(tpe, field): [field] => binding =>
-        given Type[field] = binding
-        val indexExpr = Expr(index)
-        val nameExpr = Expr(fieldName)
-        val fieldType = TypeRepr.of[field]
-
-        val valueFunction =
-          MethodType(sci.List("value"))(_ => sci.List(fieldType), _ => constructorTuple)
-
-        val outer = Lambda(Symbol.spliceOwner, tupleFunction, { (owner, parameters) =>
-          val tupleRef = parameters.head.asInstanceOf[Term]
+        val outer = Term.lambda(("tuple".tt, tupleType))(constructorTuple): tuple =>
           val instance = specificFieldInstance[typeclass, field](context, tpe, fieldName)
-          val contextValue: Expr[Any] = instance
-          val contextual = '{$instance.aka["contextual"]}
-          val default = '{Default(wisteria.internal.default[derivation, field]($indexExpr))}
-          val label = '{$nameExpr.tt.aka["label"]}
-          val fieldIndex = '{$indexExpr.asInstanceOf[Int & FieldIndex[field]].aka["index"]}
+          val contextual: Term = '{$instance.aka["contextual"]}
+          val default: Term = '{Default(wisteria.internal.default[derivation, field]($index))}
+          val label: Term = '{$name.tt.aka["label"]}
+          val fieldIndex: Term = '{$index.asInstanceOf[Int & FieldIndex[field]].aka["index"]}
           val arguments = List(contextual, default, label, fieldIndex)
-          val monad = applyLambda[field](lambdaTerm, contextValue, arguments)
+          val monad = applyLambda(fieldType, lambda, instance, arguments)
 
-          val inner = Lambda(owner, valueFunction, { (innerOwner, innerParameters) =>
-            val valueRef = innerParameters.head.asInstanceOf[Term]
-            val prepended = '{${valueRef.asExprOf[field]} *: ${tupleRef.asExprOf[Tuple]}}.asTerm
-            applyPure(tupleType, prepended).changeOwner(innerOwner)
-          })
+          val inner = Term.lambda(("value".tt, fieldType))(constructorTuple): value =>
+            applyPure(tupleType, '{${value.narrow[field]} *: ${tuple.narrow[Tuple]}})
 
-          applyBind(fieldType, tupleType, monad, inner).changeOwner(owner)
-        })
+          applyBind(fieldType, tupleType, monad, inner)
 
         accumulator = applyBind(tupleType, tupleType, accumulator, outer)
 
     // Finally reverse the accumulated tuple and construct the product from its elements.
-    val derivationFunction =
-      val paramNames = sci.List("tuple")
-      MethodType(paramNames)(_ => sci.List(tupleType), _ => TypeRepr.of[constructor[derivation]])
-
     val product = productType(derivationType)
 
-    val finalize = Lambda(Symbol.spliceOwner, derivationFunction, { (finalOwner, parameters) =>
-      val reversed = '{${parameters.head.asInstanceOf[Term].asExprOf[Tuple]}.reverse}
+    val finalize = Term.lambda(("tuple".tt, tupleType))(Type[constructor[derivation]]): tuple =>
+      val reversed = '{${tuple.narrow[Tuple]}.reverse}
 
       // Extract each field from the (reversed) accumulated tuple and pass it to the constructor.
-      val arguments = product.typeSymbol.caseFields.zipWithIndex.map: (field, index) =>
-        bindField(product, field): [field] => binding =>
-          given Type[field] = binding
-          '{$reversed.productElement(${Expr(index)}).asInstanceOf[field]}.asTerm
+      val arguments = fields(product).indexed.map[Term]: (field, ordinal) =>
+        bindField[Term](product, field): [field] => binding =>
+          given Lucid[field] = binding
+          val index: Term of Int = Term(ordinal.n0)
+          '{$reversed.productElement($index).asInstanceOf[field]}
 
       // Cast to `derivation` (possibly a carrier refinement) — see `castConstructed`.
-      val constructed0 = constructProduct[derivation](arguments.to(List))
-      val constructed = castConstructed[derivation](constructed0).asTerm
-      applyPure(derivationType, constructed).changeOwner(finalOwner)
-    })
+      val constructed = castConstructed[derivation](constructProduct[derivation](arguments))
+      applyPure(derivationType, constructed)
 
-    applyBind(tupleType, derivationType, accumulator, finalize).asExprOf[constructor[derivation]]
+    applyBind(tupleType, derivationType, accumulator, finalize).narrow[constructor[derivation]]
 
-  def typeName[derivation: Type]: Macro[Text] =
-    import quotes.reflect.*
-    val name: String = caseName(TypeRepr.of[derivation])
-    '{${Expr(name)}.tt}
+  def typeName[derivation: Lucid]: Macro[Text] = text(caseName(Type[derivation]))
 
-  def variantLabels[derivation: Type]: Macro[List[Text]] =
-    import quotes.reflect.*
-
-    val labels = TypeRepr.of[derivation].typeSymbol.children.map: child => '{${Expr(child.name)}.tt}
-
-    '{List.from(${Expr.ofList(labels)})}
+  def variantLabels[derivation: Lucid]: Macro[List[Text]] =
+    Term.list[Text](variants(Type[derivation]).map(child => text(child.name)))
 
   // Resolves a field's typeclass instance via an inline `summonInline` at the use site. Deferring
-  // resolution to the splice site (rather than `Expr.summon` here) is what lets a recursive or
+  // resolution to the splice site (rather than summoning it here) is what lets a recursive or
   // repeated field find a sibling synthetic given generated alongside it, instead of re-deriving.
-  private def resolveField[typeclass[_]: Type, field: Type](using Quotes)
-    ( owner: quotes.reflect.TypeRepr, fieldName: String )
-  :   Expr[typeclass[field]] =
+  private def resolveField[typeclass[_]: Lucid, field: Lucid](owner: Type, fieldName: String)
+    ( using Quotes )
+  :   Term of typeclass[field] =
 
-    import quotes.reflect.*
-
-    (owner.asType, ConstantType(StringConstant(fieldName)).asType).absolve match
-      case ('[owner], '[label]) =>
-        '{wisteria.internal.sited[typeclass, field, owner, label, "field"]}
+    owner.absolve match
+      case '[owner] => Type.Constant(fieldName).absolve match
+        case '[label] => '{wisteria.internal.sited[typeclass, field, owner, label, "field"]}
 
   // The typeclass instance for a field, honoring `context` (the product's override context — read
   // once per product: root type, dotted path so far, the in-scope `Specific` given reference, and
   // its keys): an override value (from the given's runtime `instances` map), a path-specialised
   // sibling (resolved at a carrier type), or — with no `Specific` — exactly `resolveField`, so the
   // common path is unchanged.
-  private def specificFieldInstance[typeclass[_]: Type, field: Type](using Quotes)
-    ( context:
-        Option[(quotes.reflect.TypeRepr, String, quotes.reflect.Term, Option[Set[String]])],
-      owner: quotes.reflect.TypeRepr,
-      fieldName: String )
-  :   Expr[typeclass[field]] =
+  private def specificFieldInstance[typeclass[_]: Lucid, field: Lucid]
+    ( context: Optional[Override], owner: Type, fieldName: String )
+  :   Macro[typeclass[field]] =
 
-    import quotes.reflect.*
+    context.lay(resolveField[typeclass, field](owner, fieldName)): context =>
+      val childPath = context.child(fieldName)
+      val path: Term of String = Term(childPath)
+      val specific = context.specific.narrow[vicarious.Specific]
+      val spine = spinal(context.keys, Type[typeclass], Type[field], childPath)
 
-    context match
-      case None =>
-        resolveField[typeclass, field](owner, fieldName)
+      // What the derivation uses where the path has no override: a path-specialised sibling
+      // along the spine, and otherwise exactly `resolveField`.
+      val derived: Term of typeclass[field] =
+        if spine then
+          carrierType(Type[field], context.root, childPath).absolve match
+            case '[carrier] =>
+              '{wisteria.internal.field[typeclass, carrier].asInstanceOf[typeclass[field]]}
+        else
+          resolveField[typeclass, field](owner, fieldName)
 
-      case Some((root, parentPath, given_, keys)) =>
-        val childPath = if parentPath.isEmpty then fieldName else parentPath+"."+fieldName
+      // The paths were not readable, so the map is asked as the code runs.
+      def unread: Term of typeclass[field] =
+        val product = productType(Type[field])
+        val nested = isProductType(product) && !fields(product).nil
 
-        val specific = given_.asExprOf[vicarious.Specific]
-        val typeclassConstructor = TypeRepr.of[typeclass]
-        val spine = spinal(keys, typeclassConstructor, TypeRepr.of[field], childPath)
+        if nested && !spine
+        then '{wisteria.internal.beneath[typeclass[field]]($specific, $path, $derived)}
+        else '{wisteria.internal.overridden[typeclass[field]]($specific, $path, $derived)}
 
-        // What the derivation uses where the path has no override: a path-specialised sibling
-        // along the spine, and otherwise exactly `resolveField`.
-        val derived: Expr[typeclass[field]] =
-          if spine then
-            carrierType(TypeRepr.of[field], root, childPath).asType.absolve match
-              case '[carrier] =>
-                '{wisteria.internal.field[typeclass, carrier].asInstanceOf[typeclass[field]]}
-          else
-            resolveField[typeclass, field](owner, fieldName)
+      // Take the override's value from the given's runtime `instances` map (cast to the
+      // field's type) — never re-splice its tree.
+      def taken: Term of typeclass[field] =
+        '{$specific.instances($path).asInstanceOf[typeclass[field]]}
 
-        keys match
-          case Some(keys) =>
-            // Take the override's value from the given's runtime `instances` map (cast to the
-            // field's type) — never re-splice its tree.
-            if keys.has(childPath)
-            then '{$specific.instances(${Expr(childPath)}).asInstanceOf[typeclass[field]]}
-            else derived
-
-          // The paths were not readable, so the map is asked as the code runs.
-          case None =>
-            val path = Expr(childPath)
-            val product = productType(TypeRepr.of[field])
-            val nested = isProductType(product) && !product.typeSymbol.caseFields.isEmpty
-
-            if nested && !spine
-            then '{wisteria.internal.beneath[typeclass[field]]($specific, $path, $derived)}
-            else '{wisteria.internal.overridden[typeclass[field]]($specific, $path, $derived)}
+      context.keys.lay(unread)(keys => if keys.has(childPath) then taken else derived)
 
   // Binds a field/variant's resolved instance to a single val, so the lambda's value argument and
   // its `"contextual"` context argument share one instance instead of resolving it twice. Without
@@ -1311,41 +1065,33 @@ object internal:
   // doubling the generated code (and anonymous classes) for every decoder- or `contexts`-style
   // derivation. `build(ref, contextual)` produces the applied term given the shared ref and its
   // `"contextual"`-tagged view; the result is wrapped in a block that introduces the val.
-  private def sharedInstance[typeclass[_]: Type, field: Type](using Quotes)
-    ( index: Int, instance: Expr[typeclass[field]] )
-    ( build: (Expr[typeclass[field]], Expr[Any]) => quotes.reflect.Term )
-  :   quotes.reflect.Term =
+  private def sharedInstance[typeclass[_]: Lucid, field: Lucid]
+    ( index: Int, instance: Term of (? <: typeclass[field]) )
+    ( build: (Term of typeclass[field], Term) => Term )
+    ( using Quotes )
+  :   Term =
 
-    import quotes.reflect.*
+    val definition =
+      Definition.Val(("wisteria$field$"+index).tt, Type[typeclass[field]], instance)
 
-    val symbol =
-      Symbol.newVal
-        ( Symbol.spliceOwner,
-          "wisteria$field$"+index,
-          TypeRepr.of[typeclass[field]],
-          Flags.EmptyFlags,
-          Symbol.noSymbol )
+    val reference = definition.ref.narrow[typeclass[field]]
 
-    val reference = Ref(symbol).asExprOf[typeclass[field]]
-    val applied = build(reference, '{$reference.aka["contextual"]})
+    Term.Block(List(definition), build(reference, '{$reference.aka["contextual"]}))
 
-    Block(sci.List(ValDef(symbol, Some(instance.asTerm))), applied)
-
-  def getDefault[product: Type, field: Type](index: Expr[Int]): Macro[Optional[field]] =
-    import quotes.reflect.*
-
-    val methodName: String = "$lessinit$greater$default$"+(index.valueOrAbort + 1)
-    val productSymbol = TypeRepr.of[product].classSymbol
+  def getDefault[product: Lucid, field: Lucid](index: Term of Int): Macro[Optional[field]] =
+    val ordinal: Int = index.value.or(halt(m"the index of a field must be a constant"))
+    val methodName = "$lessinit$greater$default$"+(ordinal + 1)
 
     // A generic product is applied to the type arguments its type fixes; one whose type leaves
     // a parameter unknown, as a sum's variant `Del[?] & Edit[Char]` might, would be a
     // partially-applied getter, so it is treated as having no default.
-    productSymbol.flatMap: symbol =>
-      symbol.companionClass.declaredMethod(methodName).headOption.flatMap: method =>
-        val selection = Ref(symbol.companionModule).select(method)
+    val getter: Optional[Term] = Type[product].classSymbol.let: symbol =>
+      symbol.companion.let: companion =>
+        companion.method(methodName.tt).let: method =>
+          val selection = companion.ref.select(method)
 
-        if symbol.typeMembers.forall(!_.isTypeParam) then Some(selection)
-        else typeArguments(symbol, TypeRepr.of[product]).map(selection.appliedToTypes(_))
+          if symbol.typeParameters.nil then selection
+          else typeArguments(symbol, Type[product]).let(Term.TypeApply(selection, _*))
 
     // Both branches are ascribed, not bare: the macro's declared result is `Optional[field]`,
     // and the conformance check on a macro expansion dealiases opaque types on both sides,
@@ -1354,6 +1100,6 @@ object internal:
     // term-reference type (a nullary-method `ExprType`, `@uncheckedVariance` included); either
     // hides `Optional`'s underlying type, so the expansion no longer conformed to the
     // dealiased `Optional[field]`.
+    def absent: Term of Optional[field] = '{Unset: Optional[field]}
 
-    . map: selection => '{${selection.asExprOf[field]}: Optional[field]}
-    . getOrElse('{Unset: Optional[field]})
+    getter.lay(absent)(selection => '{${selection.narrow[field]}: Optional[field]})

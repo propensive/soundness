@@ -1,0 +1,63 @@
+jiku 2 language
+
+% 0 6 0 011cb9d96dde30840906980f62b02235
+
+% 0 3 0 0b95b05f612ee16c07a94a591942aea3
+
+% 0 4 0 0fa7c09da3f859ad1a3a9347480efca8
+
+@ 0 1 0 053add02f6c695311dc26f2998f4e8d6
++   baseline  32 ficheiros usam coleções ordenadas da stdlib (2026-12-06; 31 em 2026-10-21; 32 em 2026-09-25; 16 em 2026-08-01)
+
+@ 0 1 0 19bc12109e3633f112324f5d7a572b5f
++   baseline  232 ficheiros importam scala.collection, 116 deles scala.collection.mutable (2026-12-06; 239 e 115 em 2026-10-21; 228 e 106 em 2026-09-25; 219 e 170 em 2026-08-01)
+
+@ 0 2 0 10251ce89715015b14182ab13c4d71eb
++   baseline  1727 ciclos while, 993 readUnchecked, 524 charAt no core de lib (2026-12-06; 1669, 993, 514 em 2026-10-21, depois de #2274 fazer do Array congelado o único array imutável; 1606, 476, 507 em 2026-09-25)
++   criterion  nenhuma coleção expõe um apply indexado parcial (issue #1666); cada while restante tem uma forma que doc/standards/loops.md sanciona, com um comentário que nomeia o seu invariante
+
+@ 0 2 0 078b0e49756eb29e17af734357da9c36
++   done  #2299 (2026-10-21)
++   baseline  105 de 148 bibliotecas compilam para JavaScript, 115 para Native; etc/check-compatibility.py regenera e verifica o ficheiro em make build (2026-12-06; 104 e 108 de 145 em 2026-10-21; 101 de 144 em 2026-09-25; 94 de 132 em 2026-08-01)
+
+@ 0 1 0 0cf764b9b70db538003aff842a0b46dd
++   criterion  a linha de facsimile em etc/compatibility.tsv é yes para JavaScript e Native, e a sua suíte corre em ambos
+
+@ 0 2 0 12ab28cbd9072f4516f1f9453c13378d
++   baseline  cada docJar publicado está vazio; o Fuel compila páginas de API a partir das bibliotecas compiladas e dos overlays em doc/soundness/api, e elas ainda não são publicadas por release (2026-12-06)
++   criterion  cada componente publicado tem documentação de API, compilada pelo Fuel e publicada por release
+
+@ 0 1 0 179079f0e57daa171feb52e5a4e3532a
++   criterion  make translations passa em cada tag de release
+
+@ 0 2 0 0ece85d3c0167af70b9ab44e62a3015e
++   baseline  fuel search consulta uma API compilada localmente por nome, categoria, pacote, tipo de resultado ou de parâmetro; nenhuma release publicada pode ser pesquisada (2026-12-06)
++   criterion  o Fuel responde a consultas de nome, tipo e assinatura contra a release atual (o projeto Fluence, antes nomeado para isso, não está a ser desenvolvido)
+
+@ 0 2 0 1416553bd3a9f0750286c9e83cfb16ff
++   baseline  fume serve mostra uma execução ao vivo num navegador; o fume não grava nenhum registo em git note (2026-12-06)
++   criterion  o registo de uma execução de fume guardado numa git note corresponde ao que o seu painel ao vivo transmitiu
+
+@ 0 1 0 153464b7bb8092d00bd76b062f004d80
++   baseline  o fume mede a cobertura (#2488, #2515); nada a regista por commit (2026-12-06)
+
+@ 0 2 0 1fce6caa453402790e940c82e1d56b05
++   baseline  o comando watch de fume 0.17.0 termina a informar que ainda não está implementado (2026-12-06)
++   criterion  fume watch reexecuta os testes afetados quando um ficheiro-fonte muda
+
+@ 0 2 0 1e4f6e9079f7ab600ee78fb6d1e6a4b6
++   baseline  make doccheck avalia os blocos de código dos tutoriais por meio do flame (etc/doccheck.py); o fuel destaca os blocos e compila-os contra o assembly de testes quando ele está presente (2026-12-06)
++   criterion  fuel compile compila e executa todos os blocos de código em doc/, falha num que não funcione, e etc/doccheck.py é eliminado
+
+@ 0 2 0 14d5dcad18ffcedf03ad55ac91c3bd89
++   baseline  nenhum ficheiro de changelog; release_notes.py (propensive/.github) monta a secção Changes a partir dos corpos de pull requests integrados, e doc/releases guarda notas para 0.76.0–0.80.0; nada recusa uma release sem elas (2026-12-06)
++   criterion  o changelog existe; a release partilhada (configurada por etc/release) falha quando a versão lançada não tem entrada
+
+@ 0 2 0 0b9999332422a528192b68492347e469
++   baseline  etc/migration.md e 0.65.0.md–0.81.0.md existem; a diretiva de migração em etc/release condiciona a release; nenhuma verificação de pull request (2026-12-06; notas até 0.73.0 em 2026-10-21)
++   criterion  etc/migration.md existe; a release (a diretiva de migração em etc/release) recusa-se a criar a tag sem etc/migration/<version>.md; uma verificação de CI reprova cada pull request que altera lib/**/src sem tocar no etc/migration/<version>.md ainda não lançado
+
+% 0 1 0 1b9a3c7082b3de2608ea5df1668354ad
+
+@ 0 1 0 03934c878ebebff903f0c314e9004e56
++   criterion  a implementação de referência de LIRA faz a ida e volta de uma release de Soundness de forma idêntica byte a byte num teste guionizado

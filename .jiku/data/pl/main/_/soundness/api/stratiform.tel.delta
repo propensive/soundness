@@ -640,7 +640,30 @@ jiku 2 language
 +       parametrów; słowa kluczowe kompilują się do porównań spakowanych słów, gdy żadna
 +       adnotacja `@name` nie może zmienić ich nazwy.
 
-@ 0 22 0 1260573e5bd6fc610be5eddbeffa02d1
+@ 0 10 0 1f8b49af576d6674023ba9a71cae8550
++       Sam trait jest odpowiednikiem `Bintel.Parsable` w czasie działania makr: `#parse`
++       instancji otrzymuje `Term` dla `BintelReader`, ustawionego na ładunku jej wartości, i
++       zwraca `Term` zdekodowanej wartości, który generator wkleja do złożonego parsera.
++       Instancje liści w obiekcie towarzyszącym (`int`, `long`, `boolean`, `double`, `text`,
++       `string`) pokrywają typy prymitywne; własny liść to instancja napisana przez
++       użytkownika; a `case class Play(…) derives BintelInlinable.ForBintel` umieszcza
++       instancję strukturalną w obiekcie towarzyszącym `Play`, gdzie znajduje ją generator.
++       Instancja stojąca za każdym przywołanym givenem jest uzyskiwana *na żywo*, przez
++       uruchomienie wyszukiwania niejawnego w etapowym kompilatorze wewnątrz makra, więc
++       instancja i jej typ muszą być skompilowane we wcześniejszym przebiegu niż rozwinięcie,
++       które ich używa. Jest to komponent `stratiform.binaryStaged`.
+
+@ 0 8 0 120b813ae4724a81179dbd2b4df081dc
++   entry .parsable   generuje `T is Bintel.Parsable` dla klasy case lub zapieczętowanej sumy najwyższego poziomu, w czasie kompilacji
++       `BintelInlinable.parsable[T]`, związane jako given, tak by znalazło je
++       `Bintel.parse[T]`. Typ, którego generator nie potrafi zaplanować – suma na pozycji pola,
++       `Map`, pole bez instancji w zasięgu – jest błędem kompilacji nazywającym kształt.
++   entry .derived   instancja strukturalna dla klasy case, poddawana refleksji przy wywołaniu
++       Bez makra: `Lucid[Self]` przychodzi z wywołaniem `#parse`. To ją opakowuje
++       `ForBintel.derived` dla klauzuli `derives`.
++   entry .ForBintel   nośnik dla klauzuli `derives`: `case class Play(…) derives BintelInlinable.ForBintel`
+
+@ 0 22 0 0a35b11d59ab53ab1ae1e95a904b9e9a
 +         Klasa typów typowana przez `Self` nie może wystąpić w klauzuli
 +         `derives`, więc ten sparametryzowany podtrait – który *jest* `Play is
 +         BintelInlinable` – jest tym, co klauzula syntetyzuje w obiekcie towarzyszącym `Play`,
@@ -657,16 +680,26 @@ jiku 2 language
 +   entry .string   generator liścia dla `String`
 +   entry .iterable   instancja-znacznik dla powtarzalnego pola o typie elementu nadającym się do wstawiania inline
 +       Wystąpienia pola powtarzalnego są zbierane przez wygenerowany parser jego *struktury*,
-+       więc ta instancja istnieje tylko po to, by instancja elementu była osiągalna na
++       więc ta instancja istnieje jedynie, aby instancja elementu była osiągalna na
 +       drabinie; kolekcja nie ma samodzielnej postaci BinTEL, a bezpośrednie wywołanie jej
 +       generatora jest błędem kompilacji, który to stwierdza.
-+   entry #parse   generator kodu: `Expr` czytnika na ładunku wartości na `Expr` wartości
++   entry #parse   generator kodu: `Term` czytnika na ładunku wartości na `Term` wartości
 +   entry #absent   kod, który daje pole tego typu, gdy jego indeks nigdy nie pojawia się w treści struktury
 +       Przerwanie z `Tel.Error(Absent)`, o ile nie zostanie nadpisane; instancje typów
 +       prymitywnych zgłaszają błąd i kontynuują z wartością wartowniczą (`0`, `false`, `t""`),
 +       tak jak robią to instancje czasu wykonania.
 
-@ 0 21 0 1d06effa8116628808116c8b37f70a9f
+@ 0 7 0 144f1c15bbf5e7ac1e606a5395e27720
++       Ten trait jest odpowiednikiem `Tel.Parsable` w czasie działania makr: `#parse` instancji
++       otrzymuje `Term` czytnika oraz – ponieważ wartość TEL jest *wpisem*, którego
++       rozciągłość zależy od wcięcia – `Term` bieżącego wcięcia, i zwraca `Term` zdekodowanej
++       wartości, wstawiany bezpośrednio do generowanego parsera. Postać przesyłowa
++       zapieczętowanej sumy to pojedynczy związek potomny o kluczu będącym nazwą wariantu w
++       kebab-case, więc wygenerowany kod rozdziela według tego słowa kluczowego i parsuje
++       wariant na miejscu. Typ rekurencyjny wiąże się przez własny nominalny `Tel.Parsable` w
++       zasięgu.
+
+@ 0 21 0 18785f5bce1c767c1def911aeecbf8e6
 +         Klasa typów typowana przez `Self` nie może wystąpić w klauzuli `derives`, więc ten
 +         sparametryzowany podtrait – który *jest* `Play is Inlinable` – jest tym, co klauzula
 +         syntetyzuje w obiekcie towarzyszącym `Play`, gdzie znajduje go przywołanie generatora;
@@ -686,7 +719,7 @@ jiku 2 language
 +       każde wystąpienie słowa kluczowego przez generator samego elementu. Pojedynczy wpis
 +       odczytany jako kolekcja jest jednym elementem, tak jak zachowuje się
 +       `Tel.Parsable.iterable` w czasie wykonania.
-+   entry #parse   generator kodu: z `Expr` czytnika i bieżącego wcięcia do `Expr` wartości
++   entry #parse   generator kodu: z `Term` czytnika i bieżącego wcięcia do `Term` wartości
 +   entry #absent   kod, który daje pole tego typu, gdy jego słowo kluczowe nigdy nie nadchodzi
 +       Przerwanie z `Tel.Error(Absent)`, o ile nie zostanie nadpisane; instancje prymitywne
 +       zgłaszają błąd i kontynuują z wartownikiem.

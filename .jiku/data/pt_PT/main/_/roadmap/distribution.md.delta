@@ -1,0 +1,40 @@
+jiku 2 language
+
+@ 0 4 0 00e589859b071f3508fac9922d8c87fe
++ Confiar numa plataforma é confiar nas suas releases: que elas digam o que mudou, que uma mudança
++ incompatível venha com um caminho para atravessá-la, e que os ficheiros descarregados sejam os que foram
++ construídos e testados. Um programa provado correto contra uma versão de uma biblioteca não está
++ correto contra outra, substituída sem aviso.
+
+% 0 1 0 134ba95cc82b93cc1a26bca33f1ef10b
+
+@ 0 4 0 16b9f9cb72887fcb0847dbb243504790
++ Cada release é atestada. A suíte de testes inteira é executada a partir de um build limpo, e um registo
++ assinado de exatamente quais fontes foram construídos e testados é guardado no repositório, onde
++ qualquer pessoa pode verificá-lo. Uma release é feita assinando uma tag, e nada pode ser integrado
++ sem uma atestação.
+
+@ 0 1 0 07488674ffbe1595123db8ad0eb14834
++ Cada release traz instruções de migração. Cada mudança que um utilizador de uma biblioteca poderia
+
+@ 0 2 0 1676791f4fd0da340e4a692ec668e585
++ As releases já não são publicadas no Maven Central. Cada uma é uma release assinada cujos
++ ficheiros são as bibliotecas individuais, e o Crux resolve essas bibliotecas, e também as releases
+
+@ 0 1 0 1cde0732cad7601805222470112e41a5
++ de modo que um número de versão é um facto calculado a partir de uma API. As assinaturas usam um
+
+% 0 1 0 1745efb7ba92145d0854069f882ac186
+
+@ 0 3 0 1aabebfd5ded349d1818b435818d373c
++ Duas verificações completam a disciplina de releases. Uma release não pode ser feita sem um relato
++ das suas mudanças (`dist-1`), e uma mudança nos fontes de uma biblioteca não pode ser integrada a
++ menos que as instruções de migração da próxima release sejam alteradas juntamente com ela (`dist-2`).
+
+@ 0 1 0 01ef039eb2abf4941eccd6d2cd849378
++ desempacotada de novo, idêntica byte a byte (`dist-3`). Depois disso, cada release é publicada
+
+@ 0 1 0 0622247220e009ac096045fdbe9f9b6e
++ nome de domínio e verificado por DNS, e cada arquivo publicado é registado num log público que não
+
+% 0 3 0 10bd28ab74fdf99e10bd3ca722bfeeb6

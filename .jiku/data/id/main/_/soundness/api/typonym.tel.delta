@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 4 0 094684805e7b9aac069d1c7e7e74c6ac
++     Overload kedua, `reify(phantomType)`, menerima `Lucid[T]` — bukti bahwa sebuah makro dapat
++     melihat apa `T` itu — dan memberikan `Macro[Any]`: term yang tipe statisnya hanya diketahui
++     melalui sebuah batas, yang dibuat di tempat `Quotes` berada dalam cakupan. Overload ini untuk
++     dipakai di dalam implementasi makro lain, tempat tipe hanya diketahui secara abstrak:
+
+% 0 1 0 1f064a862d461db00ad6fb1ce1d9fa4b

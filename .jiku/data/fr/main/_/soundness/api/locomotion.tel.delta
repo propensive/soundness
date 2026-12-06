@@ -49,6 +49,19 @@ jiku 2 language
 +       lecture qui matérialise l'arbre à un analyseur direct. Exporté vers le package
 +       parapluie parce qu'une dérivation le nomme.
 
+@ 0 9 0 023051daa60704340522127da293c7bb
++   detail
++       `Inlinable` est la contrepartie au moment des macros de `Protobuf.Parsable` et de
++       `Protobuf.Printable` : une classe de types dont les méthodes génèrent du code au moment
++       de l'expansion des macros. `#parse` reçoit un `Term` pour le lecteur, dont la fenêtre est
++       réglée sur le contenu de la valeur, et renvoie un `Term` pour la valeur décodée ;
++       `#measure` et `#write` renvoient de même les deux passes d'affichage. Le générateur
++       insère chaque résultat directement dans l'analyseur ou l'afficheur qu'il construit, si
++       bien que les messages imbriqués, le regroupement des champs répétés, l'aiguillage des
++       `oneof` et les codecs de feuilles personnalisés sont tous intégrés en ligne dans une
++       unique méthode à plat, sans aiguillage à l'exécution, sans maps de champs et sans sauts
++       d'adaptateurs entre analyseurs composés.
+
 @ 0 7 0 0aa35c2c246dd78f0d816b4177585123
 +     detail
 +         Une classe de types typée par `Self` ne peut pas figurer dans une clause `derives`, si
@@ -58,6 +71,15 @@ jiku 2 language
 +         autre message, au moment de l'expansion, la trouve. Elle délègue chaque méthode à
 +         l'instance structurelle que construit `Inlinable.derived`, et l'échelle de résolution
 +         la déballe afin que l'instance conserve l'identité de son générateur.
+
+@ 0 3 0 132d3ed2dfffc96a1601736b04e9a7d6
++       Par défaut, c'est une erreur de compilation, _the Inlinable for `T` generates no printer_ ;
++       une instance qui redéfinit `prints` doit redéfinir cette méthode et `#write`. La table
++       circule sous forme de `Term of AnyRef`, réaffirmé avec `ProtobufSizes.of`.
+
+@ 0 2 0 1dbdbdb48c784b5303be4d63642d8550
++       L'afficheur et la table circulent sous forme de `Term of AnyRef`, réaffirmés avec
++       `ProtobufPrinter.of` et `ProtobufSizes.of`, puisque le code généré a ses captures effacées.
 
 @ 0 1 0 08179d808708256c0971c6f141825af8
 +   entry .of

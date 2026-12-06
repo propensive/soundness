@@ -14,6 +14,12 @@ jiku 2 language
 +       它是纯粹的类型层面标记：导航宏用它对参数进行类型检查，`Foreign.converter` 用它为转换后的 Scala 值赋予 `Foreign of Topic from Form` 类型。
 +       它没有运行时表示：跨越边界编组值是后端的工作，通过 JVM 上的 `ForeignLibrary`、Scala Native 调用，或 `Encodable in Wasm`/`Decodable in Js` 编解码器完成。
 
+@ 0 8 0 0b6259225397599509d90c94c6f0c9f9
++       `call` 的终端步骤。
++       它之前的步骤（把导航拆分为外来类型、成员和操作数树，并依照生态系统的定义检查调用）是共用的；`Materializer` 以 `Term of Foreign` 接收导航以及所请求的结果类型，并生成调用。
++       每个后端一个：`PanamaInvoke`（JVM Panama 下行调用）、`NativeInvoke`（Scala Native `dlsym`/`CFuncPtr` 调用）、`WasmInvoke`（组件模型导入）、`JsInvoke`（Scala.js 动态调用）和 `KotlinInvoke`（直接 JVM 调用）。
++       `Ecosystem` 在它的 `Emission` 中指明为它服务的那些物化器，`call` 加载构建放在类路径上的那一个。
+
 @ 0 5 0 0baf205adf4a9639112fc0a95ec757c1
 +       程序可以作为参数表达的 C 类型是标量 `int`、`long`、`short`、`char`（一个 `Byte`）、`double`、`float` 和 `bool`，C 字符串，以及指针。
 +       按值传递的结构体不在编组词汇之内：结构体的*字段*可以导航并有类型，但按值接收或返回结构体的函数不能被 `call`，在 Scala Native 上会报告 _xenophile: library.f uses a struct type, unsupported on native_。

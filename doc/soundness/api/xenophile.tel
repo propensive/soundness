@@ -402,8 +402,8 @@ entry .Materializer   a backend which turns a fully-applied foreign navigation i
   detail
       The terminal step of `call`. The steps before it — peeling the navigation apart into
       the foreign type, the member and the operand trees, and checking the call against the
-      ecosystem's definitions — are shared; a `Materializer` receives the navigation as an
-      `Expr[Foreign]` and the requested result type, and emits the call. There is one per
+      ecosystem's definitions — are shared; a `Materializer` receives the navigation as a
+      `Term of Foreign` and the requested result type, and emits the call. There is one per
       backend: `PanamaInvoke` (a JVM Panama downcall), `NativeInvoke` (a Scala Native
       `dlsym`/`CFuncPtr` call), `WasmInvoke` (a Component Model import), `JsInvoke` (a Scala.js
       dynamic call) and `KotlinInvoke` (a direct JVM call). An `Ecosystem` names the ones which

@@ -777,10 +777,10 @@ entry .conversions   givens that let an encodable value stand where a `Protobuf`
 
 entry .Inlinable   the compile-time code generator behind direct parsers and printers, per field type
   detail
-      `Inlinable` is the `Expr`-level counterpart of `Protobuf.Parsable` and
+      `Inlinable` is the macro-time counterpart of `Protobuf.Parsable` and
       `Protobuf.Printable`: a typeclass whose methods generate code at macro-expansion time.
-      `#parse` receives an `Expr` of the reader, its window set to the value's payload, and
-      returns an `Expr` of the decoded value; `#measure` and `#write` likewise return the two
+      `#parse` receives a `Term` for the reader, its window set to the value's payload, and
+      returns a `Term` for the decoded value; `#measure` and `#write` likewise return the two
       printing passes. The generator splices each result straight into the parser or printer
       it is building, so nested messages, repeated-field gathering, `oneof` dispatch and
       custom leaf codecs all inline into one flat method, with no runtime dispatch, no field
@@ -894,10 +894,10 @@ entry .Inlinable   the compile-time code generator behind direct parsers and pri
       — puts its field on the `Encodable in Protobuf` seam in a generated printer.
   entry #measure   generates the measuring pass: records nested sizes, returns the encoded length
       The default is a compile error, _the Inlinable for `T` generates no printer_; an
-      instance overriding `prints` must override this and `#write`. The table travels as an
-      `Expr[AnyRef]`, reasserted with `ProtobufSizes.of`.
+      instance overriding `prints` must override this and `#write`. The table travels as a
+      `Term of AnyRef`, reasserted with `ProtobufSizes.of`.
   entry #write   generates the writing pass through the printer, reading sizes back
-      The printer and table travel as `Expr[AnyRef]`s, reasserted with `ProtobufPrinter.of`
+      The printer and table travel as `Term of AnyRef`s, reasserted with `ProtobufPrinter.of`
       and `ProtobufSizes.of`, since generated code is capture-erased.
   entry #absent   generates what a field of this type yields when its number is missing
       proto3 has no required fields: the leaf instances yield their zero, a message instance

@@ -32,11 +32,11 @@
                                                                                                   */
 package kaleidoscope
 
-import java.util.regex.*
+import java.util.regex.{Pattern, PatternSyntaxException}
 
 import scala.collection.immutable.Seq
 import scala.language.experimental.pureFunctions
-import scala.quoted.*
+import scala.quoted.Quotes
 
 import anticipation.*
 import contextual.*
@@ -65,14 +65,22 @@ object internal:
   transparent inline def expandGlobRe2(inline context: StringContext): Any =
     ${globRe2('context)}
 
-  def globJvm(context: Expr[StringContext]): Macro[Any] = glob(context, false)
-  def globRe2(context: Expr[StringContext]): Macro[Any] = glob(context, true)
-  def regexJvm(context: Expr[StringContext]): Macro[Any] = regex(context, false)
-  def regexRe2(context: Expr[StringContext]): Macro[Any] = regex(context, true)
+  // An extractor is a term of whichever type its capture groups give it, known here only to be
+  // some type.
+  type Extractor = Term of (? <: Any)
 
-  private def glob(context: Expr[StringContext], re2Backend: Boolean): Macro[Any] =
-    val parts = context.value.get.parts.map(Text(_)).map(Glob.parse(_).regex.s).to(List)
+  def globJvm(context: Term of StringContext)(using Quotes): Extractor = glob(context, false)
+  def globRe2(context: Term of StringContext)(using Quotes): Extractor = glob(context, true)
+  def regexJvm(context: Term of StringContext)(using Quotes): Extractor = regex(context, false)
+  def regexRe2(context: Term of StringContext)(using Quotes): Extractor = regex(context, true)
 
+  private def literal(context: Term of StringContext)(using Quotes): StringContext =
+    context.value.or(halt(m"the pattern is not a literal"))
+
+  private def glob(context: Term of StringContext, re2Backend: Boolean)(using Quotes)
+  :   Extractor =
+
+    val parts = literal(context).parts.map(Text(_)).map(Glob.parse(_).regex.s).to(List)
     // The parts have been transformed from glob to regex syntax, so parser offsets no longer
     // correspond to the source literal; unknown origins make errors fall back to the whole
     // expansion.
@@ -83,14 +91,15 @@ object internal:
         List.fill(parts.size)((0, 0)),
         re2Backend )
 
-  private def regex(context: Expr[StringContext], re2Backend: Boolean): Macro[Any] =
-    val parts = context.value.get.parts.to(List)
+  private def regex(context: Term of StringContext, re2Backend: Boolean)(using Quotes)
+  :   Extractor =
+
+    val parts = literal(context).parts.to(List)
     extractor(parts, Interpolation.literalOrigins(context, parts.size), re2Backend)
 
   private def extractor(parts: List[String], origins: List[(Int, Int)], re2Backend: Boolean)
-  :   Macro[Any] =
-
-    import quotes.reflect.*
+    ( using Quotes )
+  :   Extractor =
 
     // A parser error's index refers to the parts joined with nothing standing in for the
     // substitutions, since a substitution binds the capture group that immediately follows it.
@@ -115,22 +124,19 @@ object internal:
 
       Regex.parse(parts.map(Text(_)))
 
-    val types = regex.captureGroups.stdlib.map: group =>
+    val types = regex.captureGroups.stdlib.map[Type]: group =>
       group.quantifier match
         case Regex.Quantifier.Exactly(1) =>
-          if group.charMatcher then TypeRepr.of[Char] else TypeRepr.of[Text]
+          if group.charMatcher then Type[Char] else Type[Text]
 
         case Regex.Quantifier.Between(0, 1) =>
-          if group.charMatcher then TypeRepr.of[Optional[Char]] else TypeRepr.of[Optional[Text]]
+          if group.charMatcher then Type[Optional[Char]] else Type[Optional[Text]]
 
         case _ =>
-          if group.charMatcher then TypeRepr.of[List[Char]] else TypeRepr.of[List[Text]]
+          if group.charMatcher then Type[List[Char]] else Type[List[Text]]
 
     // This needs to be `lazy`
-    lazy val tupleType: TypeRepr =
-      if types.length == 1 then types.head
-      else AppliedType(defn.TupleClass(types.length).info.typeSymbol.typeRef, types)
-
+    lazy val tupleType: Type = if types.length == 1 then types.head else Type.tuple(types*)
     try Pattern.compile(parts.stdlib.mkString) catch case exception: PatternSyntaxException =>
       import errorDiagnostics.emptyDiagnostics
       fail(Regex.Error(exception.getIndex, Regex.Error.Reason.InvalidPattern))
@@ -158,40 +164,38 @@ object internal:
 
         Some(Motif.parse(regex.plainPattern))
 
-    val formType: TypeRepr = if re2Backend then TypeRepr.of[Re2] else TypeRepr.of[JavaBaseRegex]
+    val formType: Type = if re2Backend then Type[Re2] else Type[JavaBaseRegex]
 
     import praxinoscope.internal.motif
 
-    val staged: Expr[Optional[Motif]] = re2Motif match
-      case Some(compiled) => '{${Expr(compiled)}: Optional[Motif]}
+    val staged: Term of Optional[Motif] = re2Motif match
+      case Some(compiled) => '{${Term(compiled)}: Optional[Motif]}
       case None           => '{Unset}
 
     // For a captureless literal, additionally compile the whole-match test by subset
     // construction to a static DFA: a specialized, allocation-free matcher that neither
     // backtracks nor tracks threads.
-    val fsa: Expr[Optional[Fsa]] = re2Motif match
+    val fsa: Term of Optional[Fsa] = re2Motif match
       case Some(compiled) if types.length == 0 =>
-        praxinoscope.internal.matcher(compiled.program) match
-          case generated: Expr[Fsa] @unchecked =>
-            val key = Expr(compiled.pattern.s)
-            '{Fsa.of($key)($generated): Optional[Fsa]}
+        val key: Term of String = Term(compiled.pattern.s)
 
-          case _ =>
-            '{Unset}
+        praxinoscope.internal.matcher(compiled.program).lay[Term of Optional[Fsa]]('{Unset}):
+          generated => '{Fsa.of($key)($generated): Optional[Fsa]}
 
       case _ =>
         '{Unset}
 
-    formType.asType.absolve match
+    formType.absolve match
       case '[form] =>
-        val engine: Expr[form is Regex.Engine] = Expr.summon[form is Regex.Engine].get
+        val engine = Term.summon[form is Regex.Engine].or:
+          halt(m"the regular expression engine is not available")
 
         if types.length == 0
-        then '{new NoExtraction[form](${Expr(parts.stdlib.head)}, $staged, $fsa)(using $engine)}
-        else tupleType.asType.absolve match
+        then '{new NoExtraction[form](${Term(parts.stdlib.head)}, $staged, $fsa)(using $engine)}
+        else tupleType.absolve match
           case '[resultType] =>
             ' {
-                new RExtractor[Option[resultType], form](${Expr(parts.stdlib)}, $staged)(using
+                new RExtractor[Option[resultType], form](${Term(parts.stdlib)}, $staged)(using
                     $engine)
               }
 

@@ -1,22 +1,52 @@
 jiku 2 language
 
-@ 0 16 0 06ca3a202a7a54020c8544e1d50ece46
+@ 0 8 0 073179c213768663167ba1c0d6491efb
++     Pustaka ini memiliki dua komponen, yang dikompilasi untuk JVM, Scala.js, dan Scala Native:
++     `vacuous.optional`, yang hanya mendefinisikan `Unset` dan alias `Optional`, dan
++     `vacuous.core`, yang memuat setiap operasi atas keduanya. Semuanya kecuali objek `Absence`
++     diekspor ke payung `soundness`. Satu-satunya given-nya berada di objek pendamping
++     (instans-instans `Default` untuk tipe-tipe yang memiliki nol yang jelas; bukti `Concrete`,
++     `Distinct`, `Mandatable`, dan `Optionality` yang didukung makro) atau di samping `Unset` di
++     dalam `Absence`, sehingga di-resolve tanpa impor. Token kapabilitas `Unsafe` juga berada di
++     sini, di bawah `unsafely` milik contingency, yang menyediakannya.
+
+@ 0 3 0 08ff7c11587c22e20de116b758bab4e0
++   entry .apply   mengubah nilai yang dapat bernilai null menjadi `Optional`: `Optional(javaResult)`
++       `Optional(value)` bernilai `Unset` ketika `value` adalah `null` dan `value` jika tidak.
++       Ini adalah titik masuk untuk hasil API Java yang dapat bernilai null:
+
+@ 0 31 0 16f3598736d76234022560a59d82f946
++ entry .Absence   objek yang memuat `Unset` dan given-given yang memungkinkannya dibandingkan
++   detail
++       `Unset` dan tipenya didefinisikan di sini, dalam komponen `vacuous.optional`, yang berada
++       di bawah bagian lain pustaka ini agar pustaka dengan dependensi yang lebih sedikit dapat
++       menyatakan bahwa sebuah nilai boleh tidak ada. Tidak ada yang merujuk ke `Absence`
++       berdasarkan nama: `Unset` diekspor di tingkat paket dan dari `Optional`, dan kedua given
++       itu ditemukan tanpa impor, baik untuk `Optional[Int]` maupun untuk union yang ditulis
++       lengkap sebagai `Unset | Int`. `Absence` tidak diekspor ke payung `soundness`.
++   refer vacuous.Unset
++   refer vacuous.Optional
 +   entry .Unset   satu-satunya nilai yang tidak ada; tipenya adalah `Unset` yang opaque
 +       `Unset` adalah tipe opaque `Unset <: Matchable & caps.Pure` sekaligus satu-satunya
 +       nilainya. Representasi dasarnya adalah `null`, sehingga nilai yang ada tidak pernah
 +       di-box dan ketiadaan tidak memakan biaya, tetapi tipenya opaque: `Unset` bukan subtipe
 +       `Null`, sehingga `nn` tidak menghapusnya dan `Unset | value` dinormalisasi secara dapat
 +       diprediksi dalam resolusi given. Tipe ini murni, sehingga `Optional[value]` murni
-+       setiap kali `value` murni. Nama ini juga diekspor di tingkat paket, sehingga `Unset`
-+       dapat dicapai hanya dengan `import soundness.*`.
++       setiap kali `value` murni. Nama ini diekspor di tingkat paket, dan dari `Optional`
++       sebagai `Optional.Unset`, sehingga `Unset` dapat dicapai hanya dengan
++       `import soundness.*`. Kompiler mencetak tipe ini sebagai `vacuous.Absence.Unset`.
 +   entry .unsetEquality   `CanEqual[value, Unset]`: nilai apa pun boleh dibandingkan dengan `Unset`
 +       Di bawah kesetaraan ketat, `optional == Unset` akan ditolak untuk `value` yang tidak
 +       memiliki `CanEqual` sendiri; given ini dan `.equalityUnset` mengizinkan perbandingan
 +       dalam kedua urutan, dan menjadi hasil kompilasi `absent` dan `present`.
 +   entry .equalityUnset   `CanEqual[Unset, value]`: `Unset` boleh dibandingkan dengan nilai apa pun
-+   entry .apply   mengubah nilai yang dapat bernilai null menjadi `Optional`: `Optional(javaResult)`
-+       `Optional(value)` bernilai `Unset` ketika `value` adalah `null` dan `value` jika tidak.
-+       Ini adalah titik masuk untuk hasil API Java yang dapat bernilai null:
++
++ entry .Unset   satu-satunya nilai yang tidak ada, diekspor dari `Absence.Unset`
++     Nilai yang dipegang setiap `Optional` ketika tidak ada, dan tipe dari nilai itu. Nilai ini
++     adalah `Absence.Unset`, diekspor di tingkat paket agar `Unset` terbaca seperti kata kunci.
++     Bandingkan dengan `== Unset` (given-given `CanEqual` di `Absence` mengizinkannya),
++     cocokkan dengan `case Unset =>`, dan konstruksi `Optional[Text]` yang tidak ada sebagai
++     `Unset` tanpa argumen tipe, karena `Unset` sesuai dengan setiap `Optional`.
 
 @ 0 3 0 03c5722b0db1c04e0b4e2566d3ca4551
 +       `Default` bersifat kovarian dan murni (langsung `scala.caps.Pure`, karena ia

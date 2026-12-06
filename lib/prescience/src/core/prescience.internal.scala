@@ -32,8 +32,13 @@
                                                                                                   */
 package prescience
 
-import scala.collection.immutable.{List, Nil}
-import scala.quoted.*
+import scala.quoted.{Quotes, quotes}
+
+import anticipation.*
+import fulminate.*
+import gigantism.*
+import prepositional.*
+import vacuous.*
 
 object internal:
 
@@ -48,57 +53,58 @@ object internal:
   // this macro's classes come from the same classloader.
   //
   // Anything else — a conditional given (an `Apply`), a lexically-scoped or
-  // same-run instance (whose classfile does not exist yet) — yields `None`,
+  // same-run instance (whose classfile does not exist yet) — yields `Unset`,
   // and the caller degrades to the next tier.
-  private[prescience] def evaluate(using Quotes)(term: quotes.reflect.Term): Option[AnyRef] =
-    import quotes.reflect.*
-
-    def loadModule(binaryName: String): Option[AnyRef] =
+  private[prescience] def evaluate(term: Term)(using Quotes): Optional[AnyRef] =
+    def loadModule(binaryName: String): Optional[AnyRef] =
       try
         val loaded = Class.forName(binaryName, true, macroClassloader).nn
-        Option(loaded.getField("MODULE$").nn.get(null))
+        Optional(loaded.getField("MODULE$").nn.get(null))
       catch
-        case _: ReflectiveOperationException => None
-        case _: LinkageError                 => None
+        case _: ReflectiveOperationException => Unset
+        case _: LinkageError                 => Unset
 
-    def invokeMember(target: AnyRef, name: String): Option[AnyRef] =
+    def invokeMember(target: AnyRef, name: String): Optional[AnyRef] =
       try
         val method = target.getClass.nn.getMethods.nn.find: method =>
           method.nn.getName == name && method.nn.getParameterCount == 0
 
-        method.flatMap: method => Option(method.nn.invoke(target))
+        method match
+          case Some(method) => Optional(method.nn.invoke(target))
+          case None         => Unset
       catch
-        case _: ReflectiveOperationException => None
-        case _: LinkageError                 => None
+        case _: ReflectiveOperationException => Unset
+        case _: LinkageError                 => Unset
 
     def moduleBinaryName(symbol: Symbol): String =
-      val name = symbol.fullName
+      val name = symbol.fullName.s
       if name.endsWith("$") then name else name+"$"
 
-    def eval(term: Term): Option[AnyRef] = term match
-      case Inlined(_, Nil, inner) => eval(inner)
-      case Typed(inner, _)        => eval(inner)
-      case Block(Nil, inner)      => eval(inner)
+    def eval(term: Term): Optional[AnyRef] = term match
+      case Term.Inlined(bindings, inner) if List.nil(bindings) => eval(inner)
+      case Term.Typed(inner, _)                                => eval(inner)
+      case Term.Block(statements, inner) if List.nil(statements) => eval(inner)
 
-      case select @ Select(qualifier, name) =>
-        if definedInCurrentRun(select.symbol) then None
-        else if select.symbol.flags.is(Flags.Module) then
-          loadModule(moduleBinaryName(select.symbol))
-        else
-          eval(qualifier).flatMap(invokeMember(_, name))
+      case select @ Term.Select(qualifier, name) =>
+        if select.symbol.lay(false)(definedInCurrentRun(_)) then Unset else select.symbol match
+          case Symbol.Module(module) => loadModule(moduleBinaryName(module))
+          case _                     => eval(qualifier).let(invokeMember(_, name.s))
 
-      case ref: Ref =>
-        val symbol = ref.symbol
+      case ident: Term.Ident =>
+        ident.symbol.let: symbol =>
+          if definedInCurrentRun(symbol) then Unset else symbol match
+            case Symbol.Module(module) =>
+              loadModule(moduleBinaryName(module))
 
-        if definedInCurrentRun(symbol) then None
-        else if symbol.flags.is(Flags.Module) then loadModule(moduleBinaryName(symbol))
-        else if symbol.owner.flags.is(Flags.Module) then
-          loadModule(moduleBinaryName(symbol.owner)).flatMap(invokeMember(_, symbol.name))
-        else
-          None
+            case _ => symbol.owner match
+              case Symbol.Module(owner) =>
+                loadModule(moduleBinaryName(owner)).let(invokeMember(_, symbol.name.s))
+
+              case _ =>
+                Unset
 
       case _ =>
-        None
+        Unset
 
     eval(term)
 
@@ -124,15 +130,14 @@ object internal:
   // progress: its classfile either does not exist yet or — worse — exists
   // stale from a previous incremental compile, so neither evaluation tier
   // may touch it and the caller must degrade to the runtime tier.
-  private def definedInCurrentRun(using Quotes)(symbol: quotes.reflect.Symbol): Boolean =
+  private def definedInCurrentRun(symbol: Symbol)(using Quotes): Boolean =
     try
       val ctx = quotes.asInstanceOf[scala.quoted.runtime.impl.QuotesImpl].ctx
       val run = ctx.run
 
       if run == null then false else
         val sources = run.nn.units.map(_.source.path).toSet
-        val position = symbol.pos
-        position.exists: position => sources.contains(position.sourceFile.path)
+        symbol.position.lay(false): position => sources.contains(position.path.s)
     catch case _: Exception => false
 
   // The macro classpath minus the current output directory, so the staging
@@ -198,14 +203,14 @@ object internal:
       finally walk.close()
     catch case _: java.io.IOException => ()
 
-  private[prescience] def summonStaged[field: Type](using Quotes): Option[Inlinable] =
-    import quotes.reflect.*
+  private[prescience] def summonStaged[field: Lucid](using Quotes): Optional[Inlinable] =
     import scala.quoted.staging
 
-    TypeRepr.of[field].classSymbol.flatMap: classSymbol =>
-      if definedInCurrentRun(classSymbol) then None else
+    Type[field].classSymbol.let: classSymbol =>
+      if definedInCurrentRun(classSymbol) then Unset else
         try
-          val clazz = Class.forName(classSymbol.fullName, false, macroClassloader).nn
+          val className = classSymbol.fullName
+          Class.forName(className.s, false, macroClassloader).nn
 
           // The compiled snippet lands in a real directory, and the inner
           // compiler's classpath excludes the current output directory, so a
@@ -221,27 +226,25 @@ object internal:
           try
             given settings: staging.Compiler.Settings =
               staging.Compiler.Settings.make
-                ( Some(outputDir), List("-experimental", "-classpath", innerClasspath) )
+                ( Some(outputDir),
+                  scala.List("-experimental", "-classpath", innerClasspath) )
 
             given staging.Compiler = staging.Compiler.make(macroClassloader)
             val started = System.nanoTime
 
             val result: Any = staging.run:
-              val quotes2 = summon[Quotes]
-              import quotes2.reflect as r2
+              // The class is looked up again by name, under the inner compiler's `Quotes`.
+              val fieldType =
+                Symbol.Class.named(className).or(throw ClassNotFoundException(className.s)).tpe
 
-              val fieldType = r2.TypeRepr.typeConstructorOf(clazz)
-
-              val target =
-                r2.Refinement
-                  ( r2.TypeRepr.of[Inlinable], "Self", r2.TypeBounds(fieldType, fieldType) )
+              val target = Type.Refinement(Type[Inlinable], "Self".tt, fieldType)
 
               // The summon is embedded in the snippet rather than performed here
               // eagerly: the run's expression builder executes post-typer (phase
               // `quotedFrontend`), where a failing implicit search asserts, while
               // an embedded `summonInline` resolves during the inner compiler's
               // own inlining phase — an ordinary search context.
-              target.asType.absolve match
+              target.absolve match
                 case '[target] => '{scala.compiletime.summonInline[target]}
 
             // The snippet's classes are now ordinary files in `outputDir`; a new
@@ -270,78 +273,63 @@ object internal:
 
             val duration = (System.nanoTime - started)/1000000L
 
-            report.info
-              ( s"staged summon for ${classSymbol.fullName} took ${duration}ms" )
+            // Gigantism and Fulminate have errors and warnings, but nothing which only informs.
+            quotes.reflect.report.info
+              ( s"staged summon for ${className.s} took ${duration}ms" )
 
             reloaded match
-              case instance: Inlinable => Some(instance)
-              case _                   => None
+              case instance: Inlinable => instance
+              case _                   => Unset
           finally if !keep then deleteTree(output)
         catch
-          case _: ReflectiveOperationException => None
-          case _: LinkageError                 => None
-          case _: AssertionError               => None
-          case _: Exception                    => None
+          case _: ReflectiveOperationException => Unset
+          case _: LinkageError                 => Unset
+          case _: AssertionError               => Unset
+          case _: Exception                    => Unset
 
   // ── The deriving macro ─────────────────────────────────────────────────────
   // One flat reader per case class: the input splits once, and each field's
   // code comes from its `Inlinable` instance — inlined when the instance is
   // evaluable at expansion time (tier A, then optionally tier B), a spliced
   // runtime call otherwise.
-  def readStaged[value: Type](input: Expr[String], staging: Expr[Boolean])(using Quotes)
-  :   Expr[value] =
+  def readStaged[value: Lucid](input: Term of String, staging: Term of Boolean): Macro[value] =
+    val useStaging: Boolean = staging.value.or(halt(m"the staging flag must be a literal"))
+    val tpe = Type[value].dealias
+    val classSymbol = tpe.classSymbol.or(halt(m"reading requires a case class"))
 
-    import quotes.reflect.*
-
-    val useStaging: Boolean = staging.valueOrAbort
-    val tpe = TypeRepr.of[value].dealias
-
-    val classSymbol = tpe.classSymbol.getOrElse:
-      report.errorAndAbort("reading requires a case class")
-
-    if !classSymbol.flags.is(Flags.Case) then
-      report.errorAndAbort("reading requires a case class")
+    if !classSymbol.caseClass then halt(m"reading requires a case class")
 
     tpe match
-      case AppliedType(_, _) =>
-        report.errorAndAbort("generic case classes are out of scope for the PoC")
+      case Type.Applied(_, _*) => halt(m"generic case classes are out of scope for the PoC")
+      case _                   => ()
 
-      case _ =>
-        ()
+    def readField(index: Int, field: Symbol.Field, parts: Term of scala.Array[String]): Term =
+      val fieldType = tpe.memberType(field).dealias
 
-    val ctor = classSymbol.primaryConstructor
-    val fields = classSymbol.caseFields
-    val arity = fields.length
-    val fieldTypes: List[TypeRepr] = fields.map: field => tpe.memberType(field).dealias
-
-    def readField(index: Int, parts: Expr[scala.Array[String]]): Term =
-      fieldTypes(index).asType.absolve match
+      fieldType.absolve match
         case '[fieldType] =>
-          val fieldExpr: Expr[String] = '{$parts(${Expr(index)})}
+          val fieldTerm: Term of String = '{$parts(${Term(index)})}
 
-          val instanceExpr: Expr[fieldType is Inlinable] =
-            Expr.summon[fieldType is Inlinable].getOrElse:
-              report.errorAndAbort
-                ( s"no Inlinable instance for field ${fields(index).name}: " +
-                  fieldTypes(index).show )
+          val instanceTerm = Term.summon[fieldType is Inlinable].or:
+            halt(m"no Inlinable instance for field ${field.name}: ${fieldType.show}")
 
-          def runtimeCall: Term = '{$instanceExpr.readRuntime($fieldExpr)}.asTerm
+          def runtimeCall: Term = '{$instanceTerm.readRuntime($fieldTerm)}
 
-          evaluate(instanceExpr.asTerm) match
-            case Some(instance) =>
-              instance.asInstanceOf[Inlinable].read(fieldExpr).asExprOf[fieldType].asTerm
+          val instance: Optional[Inlinable] = evaluate(instanceTerm) match
+            case instance: Inlinable => instance
+            case _                   => if useStaging then summonStaged[fieldType] else Unset
 
-            case None =>
-              if useStaging then
-                summonStaged[fieldType] match
-                  case Some(instance) => instance.read(fieldExpr).asExprOf[fieldType].asTerm
-                  case None           => runtimeCall
-              else
-                runtimeCall
+          instance.lay(runtimeCall)(_.read(fieldTerm).narrow[fieldType])
 
-    def construct(parts: Expr[scala.Array[String]]): Expr[value] =
-      Apply(Select(New(Inferred(tpe)), ctor), List.range(0, arity).map(readField(_, parts)))
-      . asExprOf[value]
+    def readFields(index: Int, fields: List[Symbol.Field], parts: Term of scala.Array[String])
+    :   List[Term] =
+
+      fields match
+        case field :: more => readField(index, field, parts) :: readFields(index + 1, more, parts)
+        case _             => Nil
+
+    def construct(parts: Term of scala.Array[String]): Term of value =
+      Term.construct(tpe, readFields(0, classSymbol.fields, parts)*).narrow[value]
 
     ' {
         val parts: scala.Array[String] = $input.split(",").nn.map(_.nn)

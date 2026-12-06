@@ -1,239 +1,70 @@
 jiku 2 language
 
-! The keystone item: `etc/migration.md` defines the agent-executable
-! migration-instruction format — what changed, how to detect affected code, the exact rewrite,
-! and how to verify it — and CI enforces that breaking-labeled pull requests carry instructions
-! in that format. Several tracks terminate here: it is what `api-6` flows through and what
-! `tool-5` serves to agents.
-!
-! Done when: `etc/migration.md` defines the convention, the release refuses to run without
-! `etc/migration/<version>.md`, and a CI check fails any pull request that changes `lib/**/src`
-! without touching the unreleased migration notes. The first two hold: the convention is
-! written, `0.65.0.md` onwards exist, and the `migration` directive in `etc/release` refuses a tag
-! while the version's notes are missing or another version's are unreleased. The pull-request
-! check is what remains: `main.yml` verifies the attestation and nothing else. The convention is
-! not label-based: every material change records itself in the next release's
-! `etc/migration/<version>.md`, named after that release from the start.
-!
-! ## dist-3: LIRA exists
-!
-! Horizon: near → mid
-! Baseline: the LIRA format implementation (then reliquary) reads and assembles `*.lira` files, with unit round-trips of trees, atoms, deltas and manifests; no whole-release round-trip exists (measured 2026-09-25)
-!
-! The specification gets its reference implementation: a reader and writer for `*.lira` files
-! carrying classfiles, TASTy, Scala.js IR and Native IR with a TEL manifest, round-tripping the
-! current Soundness artifacts. The `lira` repository's format modules (`Lira`, `LiraAssembler`,
-! and the disciplines over anthology, degustation, mandible and xenophile) are that
-! implementation; what the criterion still wants is the scripted test over a real release, run
-! against it.
-!
-! Done when: the reference implementation round-trips a Soundness release — every published
-! component packed into `*.lira` files and unpacked byte-identically — in a scripted test.
-!
-! ## dist-4: API-derived versioning
-!
-! Horizon: mid
-! Needs: doc-5
-!
-! Version numbers become statements about compatibility, computed from the API surface via the
-! extraction pipeline, rather than assertions of intent.
-!
-! Done when: the release pipeline computes each component's version from its extracted API
-! surface, and a scripted test demonstrates that an incompatible change forces the version it
-! should.
-!
-! ## dist-5: fury publishes LIRA
-!
-! Horizon: mid
-! Needs: tool-4
-!
-! Publishing is a build-tool concern: fury packs, signs and publishes `*.lira` files as part of
-! its ordinary release flow.
-!
-! Done when: `fury publish` produces and publishes signed `*.lira` files for a real release.
-!
-! ## dist-6: the trust infrastructure
-!
-! Horizon: mid → long
-!
-! The rest of the LIRA distribution design: quantum-safe signatures, DNS-verified namespaces,
-! and a transparency log, at minimum-viable scale.
-!
-! Done when: a `*.lira` file's signature, namespace and transparency-log inclusion are all
-! verified by a single command shipped with the tooling.
-!
-! ## dist-7: LIRA publishing, attested
-!
-! Horizon: mid
-! Needs: dist-3
-!
-! Every release is published as `*.lira` files, attested under the same git-note discipline as
-! the build itself. This is the gate's requirement: the channel that replaces Maven Central,
-! live and verifiable.
-!
-! Done when: a release ships to LIRA, attested, and `make verify-attest` covers the published
-! artifacts.
-!
-! ## dist-8: Maven Central retired
-!
-! Horizon: long
-! Needs: dist-5, dist-6, dist-7
-!
-! Beyond the gate: fury resolves dependencies from LIRA, a fresh project builds with zero Maven
-! resolution, and the release pipeline no longer publishes to Maven Central at all.
-!
-! Done when: the release script contains no Maven Central publishing step, and a fresh fury
-! project builds and runs with the Maven resolver disabled.
-!
-! ## dist-9: trust is verifiable by outsiders
-!
-! Horizon: long
-!
-! The release process is documented end-to-end so that a third party — not a maintainer — can
-! verify any release's attestation from public information alone.
-!
-! Done when: the verification instructions are published, and a scripted third-party
-! verification (no maintainer credentials, public data only) passes for the latest release.
-!
-! ## dist-10: LIRA's implementation leaves this repository
-!
-! Done: #2111 (2026-09-30)
-! Baseline was `lib/reliquary` (7,387 lines in `core`, `derive` and `test`) plus the four `lira` adapter components — `anthology.lira`, `degustation.lira`, `mandible.lira`, `xenophile.lira` — and their tests (measured 2026-09-25)
-!
-! reliquary was written here (#1700) because the libraries it needed were here, but nothing in
-! Soundness depends on it: its only in-tree consumers are the four adapter components that plug
-! each language's atomizer and discipline into its SPI, the `soundness.tool` bundle that lists
-! them, and the degustation and mandible suites that exercise those adapters. Developing LIRA is
-! not Soundness work, any more than developing fury is. reliquary and the four adapters move to
-! the `lira` repository, which pins Soundness as an ordinary consumer; the `library-archives`
-! topic, the umbrella export, the compatibility row and the doc-coverage entry go with them.
-! They arrived there in propensive/lira#26 as its `format`, `derive`, `tasty`, `classfile`,
-! `foreign` and `bundle` modules, all in package `lira`, with their suites.
-!
-! Done when:
-!
-!     test -d lib/reliquary || echo absent                          # absent
-!     ls -d lib/*/src/lira 2>/dev/null | wc -l                      # 0
-!     git grep -c reliquary -- build.mill etc doc/soundness/modules | wc -l   # 0
+@ 0 1 0 0003861a9de8b39f03fb657b189f6227
++ # Distribution und Vertrauen
+
+@ 0 4 0 17d58d9b799fa7090e75296325e7e221
++ Einer Plattform zu vertrauen heißt, ihren Releases zu vertrauen: dass sie sagen, was sich geändert
++ hat, dass eine inkompatible Änderung einen Weg hindurch mitbringt und dass die heruntergeladenen
++ Dateien die sind, die gebaut und getestet wurden. Ein Programm, das gegen eine Version einer
++ Bibliothek als korrekt bewiesen wurde, ist nicht korrekt gegen eine andere, die ohne Ankündigung
++ an ihre Stelle gesetzt wurde.
+
+@ 0 1 0 14fe6ad8dfdc83851545dbe9458a5b7e
++ ## Wo es steht
+
+@ 0 3 0 0dedf6987a4b281203aaf11b20da9e12
++ Jedes Release ist attestiert. Die ganze Testsuite läuft aus einem sauberen Build, und ein
++ signierter Nachweis darüber, welche Quellen genau gebaut und getestet wurden, wird im Repository
++ abgelegt, wo jeder ihn prüfen kann. Ein Release entsteht durch das Signieren eines Tags, und nichts
++ kann ohne Attestierung zusammengeführt werden.
+
+@ 0 4 0 151e6815a4b9478f0e04270696ee6f01
++ Jedes Release bringt Migrationsanweisungen mit. Jede Änderung, die ein Benutzer einer Bibliothek
++ bemerken könnte, ist so beschrieben, dass ein Agent sie anwenden kann: was sich geändert hat, wie
++ man den betroffenen Code findet, die genaue Umschreibung und wie man sie bestätigt. Ohne sie kann
++ kein Release erstellt werden. Das ist die Antwort auf die Frage der Stabilität. APIs dürfen sich
++ verbessern, weil es billig ist, ihnen zu folgen.
+
+@ 0 4 0 198e02c1ae1556c3006b49f7c1b21b3d
++ Releases werden nicht mehr auf Maven Central veröffentlicht. Jedes ist ein signiertes Release,
++ dessen Dateien die einzelnen Bibliotheken sind, und Crux löst sie, samt der Releases, von denen sie
++ abhängen, für die gängigen Build-Werkzeuge auf. Die mit Soundness gebauten Anwendungen und
++ Werkzeuge werden mit Xek verteilt, als einzelne ausführbare Dateien, die ihre eigenen Upgrades
++ überprüfen.
+
+@ 0 6 0 01ca49cef72a7e071668466af74ce98b
++ Lira ist das Format, das all dies ersetzen soll. Ein Archiv enthält jede kompilierte Form eines
++ Bibliotheks-Release, für die JVM, JavaScript und nativen Code, mit einem Manifest in TEL. Seine
++ Spezifikation legt fest, was es heißt, dass eine Version mit einer anderen kompatibel ist, sodass
++ eine Versionsnummer eine aus einer API berechnete Tatsache ist. Signaturen verwenden einen
++ Algorithmus, der Quantencomputern widerstehen soll. Das Format, seine Kompatibilitätsregeln und sein
++ Kommandozeilenwerkzeug sind implementiert. Die Veröffentlichung darüber ist es nicht.
+
+@ 0 1 0 0a5da0a7416139a91793700a8d8124cf
++ ## Was als Nächstes kommt
+
+@ 0 3 0 13ebc87dcb6461fa0c519910a244084a
++ Zwei Prüfungen vervollständigen die Release-Disziplin. Ein Release kann nicht ohne eine Aufstellung
++ seiner Änderungen erstellt werden (`dist-1`), und eine Änderung an den Quellen einer Bibliothek
++ kann nicht zusammengeführt werden, wenn nicht die Migrationsanweisungen für das nächste Release mit
++ ihr geändert werden (`dist-2`).
+
+@ 0 5 0 0392785f31e62cda1818e28785b68b5c
++ Liras erster Test ist ein ganzes Soundness-Release, in Archive gepackt und wieder entpackt,
++ Byte für Byte identisch (`dist-3`). Danach wird jedes Release als Lira-Archive veröffentlicht, auf
++ dieselbe Weise attestiert wie der Build (`dist-7`), und Fury packt, signiert und veröffentlicht sie
++ als gewöhnlichen Teil des Release-Vorgangs (`dist-5`). Versionsnummern werden aus der API
++ berechnet, und eine inkompatible Änderung erzwingt die Version, die ihr zukommt (`dist-4`).
+
+@ 0 4 0 04be6e9ffc30d3750d2de3ff9bd3e787
++ Der Rest des Designs handelt vom Vertrauen zwischen Fremden (`dist-6`). Ein Namensraum ist an einen
++ Domainnamen gebunden und wird über DNS überprüft, und jedes veröffentlichte Archiv wird in ein
++ öffentliches Protokoll eingetragen, das sich nicht umschreiben lässt. Ein einziger Befehl prüft die
++ Signatur eines Archivs, seinen Namensraum und seinen Eintrag im Protokoll.
+
 @ 0 3 0 0c545b0bf4e546240993b26defaa08d6
-+ Der Schlussstein-Punkt: `etc/migration.md` definiert das von Agenten ausführbare Format für
-+ Migrationsanweisungen — was sich geändert hat, wie betroffener Code zu erkennen ist, die genaue
-+ Umschreibung und wie sie zu überprüfen ist —, und die CI erzwingt, dass als inkompatibel
-+ gekennzeichnete Pull Requests Anweisungen in diesem Format tragen. Mehrere Spuren enden hier: Durch
-+ diesen Punkt fließt `api-6`, und ihn stellt `tool-5` Agenten bereit.
-+
-+ Erledigt, wenn: `etc/migration.md` die Konvention definiert, das Release sich weigert, ohne
-+ `etc/migration/<version>.md` zu laufen, und eine CI-Prüfung jeden Pull Request scheitern lässt, der
-+ `lib/**/src` ändert, ohne die unveröffentlichten Migrationshinweise anzufassen. Die ersten beiden
-+ gelten: Die Konvention ist geschrieben, `0.65.0.md` und folgende existieren, und die Direktive
-+ `migration` in `etc/release` verweigert ein Tag, solange die Hinweise der Version fehlen oder die
-+ einer anderen Version unveröffentlicht sind. Was bleibt, ist die Prüfung der Pull Requests:
-+ `main.yml` überprüft die Bestätigung und sonst nichts. Die Konvention beruht nicht auf Labels: Jede
-+ wesentliche Änderung hält sich selbst in `etc/migration/<version>.md` des nächsten Releases fest,
-+ das von Anfang an nach diesem Release benannt ist.
-+
-+ ## dist-3: LIRA existiert
-+
-+ Horizont: nah → mittel
-+ Ausgangswert: Die Implementierung des LIRA-Formats (damals reliquary) liest und assembliert `*.lira`-Dateien, mit Unit-Hin-und-Rückwegen von Bäumen, Atomen, Deltas und Manifesten; einen Hin- und Rückweg eines ganzen Releases gibt es nicht (gemessen 2026-09-25)
-+
-+ Die Spezifikation erhält ihre Referenzimplementierung: einen Leser und Schreiber für
-+ `*.lira`-Dateien, die Classfiles, TASTy, Scala.js-IR und Native-IR mit einem TEL-Manifest tragen
-+ und die aktuellen Soundness-Artefakte verlustfrei hin und zurück überführen. Die Formatmodule des
-+ Repositorys `lira` (`Lira`, `LiraAssembler` und die Disziplinen über anthology, degustation,
-+ mandible und xenophile) sind diese Implementierung; was das Kriterium noch verlangt, ist der
-+ geskriptete Test über ein echtes Release, gegen sie ausgeführt.
-+
-+ Erledigt, wenn: die Referenzimplementierung ein Soundness-Release in einem geskripteten Test hin
-+ und zurück überführt — jede veröffentlichte Komponente in `*.lira`-Dateien gepackt und
-+ byteidentisch entpackt.
-+
-+ ## dist-4: aus der API abgeleitete Versionierung
-+
-+ Horizont: mittel
-+ Benötigt: doc-5
-+
-+ Versionsnummern werden zu Aussagen über Kompatibilität, berechnet aus der API-Oberfläche über die
-+ Extraktionspipeline, statt Absichtserklärungen zu sein.
-+
-+ Erledigt, wenn: die Release-Pipeline die Version jeder Komponente aus ihrer extrahierten
-+ API-Oberfläche berechnet und ein geskripteter Test zeigt, dass eine inkompatible Änderung die
-+ Version erzwingt, die sie erzwingen sollte.
-+
-+ ## dist-5: fury veröffentlicht LIRA
-+
-+ Horizont: mittel
-+ Benötigt: tool-4
-+
-+ Veröffentlichen ist Sache des Build-Werkzeugs: fury packt, signiert und veröffentlicht
-+ `*.lira`-Dateien als Teil seines gewöhnlichen Release-Ablaufs.
-+
-+ Erledigt, wenn: `fury publish` für ein echtes Release signierte `*.lira`-Dateien erzeugt und
-+ veröffentlicht.
-+
-+ ## dist-6: die Vertrauensinfrastruktur
-+
-+ Horizont: mittel → fern
-+
-+ Der Rest des LIRA-Distributionsdesigns: quantensichere Signaturen, per DNS verifizierte
-+ Namensräume und ein Transparenzlog, im kleinsten tragfähigen Umfang.
-+
-+ Erledigt, wenn: die Signatur einer `*.lira`-Datei, ihr Namensraum und ihre Aufnahme in das
-+ Transparenzlog alle mit einem einzigen Befehl überprüft werden, der mit den Werkzeugen ausgeliefert
-+ wird.
-+
-+ ## dist-7: LIRA-Veröffentlichung, bestätigt
-+
-+ Horizont: mittel
-+ Benötigt: dist-3
-+
-+ Jedes Release wird als `*.lira`-Dateien veröffentlicht, bestätigt unter derselben Disziplin der
-+ Git-Notizen wie der Build selbst. Das ist die Anforderung des Gates: der Kanal, der Maven Central
-+ ersetzt, in Betrieb und überprüfbar.
-+
-+ Erledigt, wenn: ein Release bestätigt an LIRA ausgeliefert wird und `make verify-attest` die
-+ veröffentlichten Artefakte abdeckt.
-+
-+ ## dist-8: Maven Central ausgemustert
-+
-+ Horizont: fern
-+ Benötigt: dist-5, dist-6, dist-7
-+
-+ Jenseits des Gates: fury löst Abhängigkeiten aus LIRA auf, ein frisches Projekt baut ohne jede
-+ Maven-Auflösung, und die Release-Pipeline veröffentlicht überhaupt nicht mehr über Maven Central.
-+
-+ Erledigt, wenn: das Release-Skript keinen Schritt zur Veröffentlichung über Maven Central enthält
-+ und ein frisches fury-Projekt mit deaktiviertem Maven-Resolver baut und läuft.
-+
-+ ## dist-9: Vertrauen ist für Außenstehende überprüfbar
-+
-+ Horizont: fern
-+
-+ Der Release-Prozess ist von Anfang bis Ende dokumentiert, sodass ein Dritter — kein Maintainer —
-+ die Bestätigung jedes Releases allein aus öffentlichen Informationen überprüfen kann.
-+
-+ Erledigt, wenn: die Anweisungen zur Überprüfung veröffentlicht sind und eine geskriptete
-+ Überprüfung durch Dritte (keine Zugangsdaten von Maintainern, nur öffentliche Daten) für das
-+ neueste Release gelingt.
-+
-+ ## dist-10: LIRAs Implementierung verlässt dieses Repository
-+
-+ Erledigt: #2111 (2026-09-30)
-+ Ausgangswert war `lib/reliquary` (7.387 Zeilen in `core`, `derive` und `test`) plus die vier `lira`-Adapterkomponenten — `anthology.lira`, `degustation.lira`, `mandible.lira`, `xenophile.lira` — und ihre Tests (gemessen 2026-09-25)
-+
-+ reliquary wurde hier geschrieben (#1700), weil die Bibliotheken, die es brauchte, hier waren, aber
-+ nichts in Soundness hängt davon ab: Seine einzigen Verwender im Baum sind die vier
-+ Adapterkomponenten, die den Atomisierer und die Disziplin jeder Sprache in seine SPI einstecken,
-+ das Bündel `soundness.tool`, das sie aufführt, und die Suites von degustation und mandible, die
-+ diese Adapter prüfen. LIRA zu entwickeln ist keine Arbeit an Soundness, so wenig wie die
-+ Entwicklung von fury. reliquary und die vier Adapter ziehen in das Repository `lira` um, das
-+ Soundness als gewöhnlichen Verwender pinnt; das Topic `library-archives`, der Umbrella-Export, die
-+ Kompatibilitätszeile und der Eintrag zur Dokumentationsabdeckung gehen mit. Sie kamen dort in
-+ propensive/lira#26 als dessen Module `format`, `derive`, `tasty`, `classfile`, `foreign` und
-+ `bundle` an, alle im Paket `lira`, mit ihren Suites.
-+
-+ Erledigt, wenn:
-+
-+     test -d lib/reliquary || echo absent                          # absent
-+     ls -d lib/*/src/lira 2>/dev/null | wc -l                      # 0
-+     git grep -c reliquary -- build.mill etc doc/soundness/modules | wc -l   # 0
++ Zwei langfristige Ziele folgen. Ein neues Projekt baut und läuft, ohne dass etwas von Maven Central
++ aufgelöst wird (`dist-8`). Und der ganze Vorgang ist gut genug dokumentiert, dass ein
++ Außenstehender ohne Zugangsdaten und nur mit öffentlichen Informationen ein Release überprüft
++ (`dist-9`).

@@ -33,13 +33,14 @@
 package stratiform
 
 import scala.collection.immutable.Seq
-import scala.quoted.*
+import scala.quoted.Quotes
 
 import anticipation.*
 import denominative.*
 import fulminate.*
 import gigantism.*
 import gossamer.*
+import prepositional.*
 import rudiments.*
 import vacuous.*
 
@@ -52,126 +53,79 @@ import vacuous.*
 // (`Dynamical`-gated) runtime access. Mirrors `jacinta.internal`.
 object Stratiform:
 
-  private def refinements(using quotes: Quotes)(repr: quotes.reflect.TypeRepr)
-  :   scala.collection.immutable.Map[Text, quotes.reflect.TypeRepr] =
+  // Whether two types refer to the same definition.
+  private def alike(left: Type, right: Type)(using Quotes): Boolean =
+    left.symbol.lay(false)(symbol => right.symbol.lay(false)(_ == symbol))
 
-    import quotes.reflect.*
+  private def refinements(tpe: Type)(using Quotes): scala.collection.immutable.Map[Text, Type] =
+    tpe.dealias match
+      case Type.Refinement(parent, name, member) => refinements(parent).updated(name, member)
+      case Type.Intersection(left, right)        => refinements(left) ++ refinements(right)
+      case _                                     => scala.collection.immutable.Map()
 
-    repr.dealias match
-      case Refinement(parent, name, TypeBounds(_, hi)) => refinements(parent).updated(name.tt, hi)
-      case Refinement(parent, name, info)              => refinements(parent).updated(name.tt, info)
-      case AndType(left, right)                        => refinements(left) ++ refinements(right)
-      case _                                           => scala.collection.immutable.Map()
+  // A selection from a `Tel`, as the `Tel of <position> from <root>` which it is.
+  private def located(selection: Term of Tel, position: Type, root: Type): Macro[Tel] =
+    Type.Refinement(Type.Refinement(Type[Tel], t"Topic", position), t"Origin", root)
+    . absolve match
+      case '[type result <: Tel; result] => '{$selection.asInstanceOf[result]}
 
-  // Builds the refined type `Tel of <position> from <root>`.
-  private def telType(using quotes: Quotes)
-    ( position: quotes.reflect.TypeRepr, root: quotes.reflect.TypeRepr )
-  :   quotes.reflect.TypeRepr =
-
-    import quotes.reflect.*
-
-    Refinement
-      ( Refinement(TypeRepr.of[Tel], "Topic", TypeBounds(position, position)),
-        "Origin",
-        TypeBounds(root, root) )
-
-  // The single ordered-collection element type of `repr`, if it is one.
-  private def elementType(using quotes: Quotes)(repr: quotes.reflect.TypeRepr)
-  :   Optional[quotes.reflect.TypeRepr] =
-
-    import quotes.reflect.*
+  // The single ordered-collection element type of `tpe`, if it is one.
+  private def elementType(tpe: Type)(using Quotes): Optional[Type] =
+    def array(constructor: Type): Boolean =
+      Symbol.Class.named(t"scala.Array").lay(false): array =>
+        constructor.symbol.lay(false)(_ == array)
 
     // The opaque prelude `List`/`Sequence` don't conform to `Seq`, so match their
     // type constructors by symbol as well.
-    val listSym = TypeRepr.of[proscenium.List[Any]].typeSymbol
-    val seriesSym = TypeRepr.of[proscenium.Sequence[Any]].typeSymbol
-
-    repr.dealias match
-      case AppliedType(constructor, scala.collection.immutable.List(element))
-      if repr <:< TypeRepr.of[Seq[Any]] || constructor.typeSymbol == defn.ArrayClass ||
-        constructor.typeSymbol == listSym || constructor.typeSymbol == seriesSym =>
+    tpe.dealias match
+      case Type.Applied(constructor, element)
+      if tpe <:< Type[Seq[Any]] || array(constructor) ||
+        alike(constructor, Type[proscenium.List[Any]]) ||
+        alike(constructor, Type[proscenium.Sequence[Any]]) =>
         element
 
       case _ =>
         Unset
 
   // Reads `Topic` (position) and `Origin` (root) from a receiver, if present.
-  private def receiver(using quotes: Quotes)(self: Expr[Tel])
-  :   Optional[(quotes.reflect.TypeRepr, quotes.reflect.TypeRepr)] =
+  private def receiver(self: Term of Tel)(using Quotes): Optional[(Type, Type)] =
+    val members = refinements(self.tpe.widen).to(Map)
 
-    import quotes.reflect.*
-    val members = refinements(self.asTerm.tpe.widen).to(Map)
+    members.at(t"Topic").let: position => (position, members.at(t"Origin").or(position))
 
-    members(t"Topic").let: position => (position, members(t"Origin").or(position))
+  // The type of a field of the record at a schema position.
+  private def fieldType(position: Type, name: String)(using Quotes): Type =
+    position.classSymbol.let: classSymbol =>
+      List.iterator(classSymbol.fields).find(_.name.s == name).getOrElse(Unset)
 
-  def select(self: Expr[Tel], field: Expr[String]): Macro[Tel] =
+    . let(position.memberType(_))
+    . or(halt(m"the schema position ${position.show} has no field $name"))
 
-    def plain: Expr[Tel] =
-      if Expr.summon[(? >: Tel) is Dynamical].nil
-      then
-        halt:
-          m"""
-            dynamic field access on an unverified `Tel` requires `import dynamicAccess.dynamicTel`
-            or a `dynamically[Tel]:` block (or verify the value against a schema first)
-          """
+  // Plain (unverified) access is gated on the enabler, which is resolved at the call site.
+  private def ungated()(using Quotes): Unit =
+    if Term.summon[(? >: Tel) is Dynamical].absent then halt:
+      m"""
+        dynamic field access on an unverified `Tel` requires `import dynamicAccess.dynamicTel`
+        or a `dynamically[Tel]:` block (or verify the value against a schema first)
+      """
 
+  def select(self: Term of Tel, field: Term of String): Macro[Tel] =
+    def plain: Term of Tel =
+      ungated()
       '{$self.selectField($field)}
 
-    receiver(self) match
-      case (position0, root0) =>
-        val position = position0.asInstanceOf[quotes.reflect.TypeRepr]
-        val root = root0.asInstanceOf[quotes.reflect.TypeRepr]
+    receiver(self).lay[Term of (? <: Tel)](plain): (position, root) =>
+      field.value.lay[Term of (? <: Tel)](plain): name =>
+        located('{$self.selectField(${Term(name)})}, fieldType(position, name), root)
 
-        field.value match
-          case Some(name) => position.typeSymbol.caseFields.find(_.name == name) match
-            case Some(member) =>
-              telType(position.memberType(member), root).asType.absolve match
-                case '[type result <: Tel; result] =>
-                  '{$self.selectField(${Expr(name)}).asInstanceOf[result]}
-
-            case None =>
-              halt(m"the schema position ${position.show} has no field $name")
-
-          case None =>
-            plain
-
-      case _ =>
-        plain
-
-  def applied(self: Expr[Tel], field: Expr[String], idx: Expr[Int]): Macro[Tel] =
-    import quotes.reflect.*
-
-    def plain: Expr[Tel] =
-      if Expr.summon[(? >: Tel) is Dynamical].nil then halt:
-        m"""
-          dynamic field access on an unverified `Tel` requires `import dynamicAccess.dynamicTel`
-          or a `dynamically[Tel]:` block (or verify the value against a schema first)
-        """
-
+  def applied(self: Term of Tel, field: Term of String, idx: Term of Int): Macro[Tel] =
+    def plain: Term of Tel =
+      ungated()
       '{$self.selectFieldIndex($field, $idx)}
 
-    receiver(self) match
-      case (position0, root0) =>
-        val position = position0.asInstanceOf[TypeRepr]
-        val root = root0.asInstanceOf[TypeRepr]
+    receiver(self).lay[Term of (? <: Tel)](plain): (position, root) =>
+      field.value.lay[Term of (? <: Tel)](plain): name =>
+        val element = elementType(fieldType(position, name)).or:
+          halt(m"the field $name of ${position.show} is not an indexable collection")
 
-        field.value match
-          case Some(name) => position.typeSymbol.caseFields.find(_.name == name) match
-            case Some(member) =>
-              val element = elementType(position.memberType(member))
-
-              val elementTel = element.or:
-                halt(m"the field $name of ${position.show} is not an indexable collection")
-
-              telType(elementTel, root).asType.absolve match
-                case '[type result <: Tel; result] =>
-                  '{$self.selectRepeatedField(${Expr(name)}, $idx).asInstanceOf[result]}
-
-            case None =>
-              halt(m"the schema position ${position.show} has no field $name")
-
-          case None =>
-            plain
-
-      case _ =>
-        plain
+        located('{$self.selectRepeatedField(${Term(name)}, $idx)}, element, root)

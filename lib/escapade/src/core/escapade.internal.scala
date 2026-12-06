@@ -35,13 +35,14 @@ package escapade
 import scala.collection.immutable.List
 import scala.collection.immutable.Seq
 import scala.language.experimental.pureFunctions
-import scala.quoted.*
+import scala.quoted.Quotes
 import scala.reflect.*
 
 import anticipation.*
 import contextual.*
 import denominative.*
 import fulminate.*
+import gigantism.*
 import gossamer.*
 import hypotenuse.*
 import prepositional.*
@@ -55,42 +56,38 @@ object internal:
   // typeclasses at the macro level, run the State machine at compile time
   // to surface bracket-matching errors, and emit a runtime sequence of
   // parse/insert calls against the same State machine.
-  def eMacro(context: Expr[StringContext], insertions: Expr[Seq[Any]])(using Quotes)
-  :   Expr[Teletype] =
-
-    import quotes.reflect.*
-
+  def eMacro(context: Term of StringContext, insertions: Term of Seq[Any]): Macro[Teletype] =
     val parts: List[String] =
-      context.value.getOrElse:
+      context.value.or:
         halt(m"the StringContext extension method parameter does not appear to be inline")
 
-      . parts.toList
+      . parts.to(List)
 
-    val insertionExprs: List[Expr[Any]] = insertions.absolve match
-      case Varargs(exprs) => exprs.toList
+    val insertionTerms: List[Term of Any] = insertions.absolve match
+      case Term.Varargs(terms) => proscenium.List.iterator(terms).toList
 
     // Determine each insertion's substitution label (e.g. "esc" for stylize
     // markup, "t" for text-input). Returns None for insertions that aren't
     // labelled Substitutions.
-    def insertionLabel(head: Expr[Any]): Option[String] =
+    def insertionLabel(head: Term of Any): Optional[String] =
       head.absolve match
         case '{$value: tpe} =>
-          Expr.summon[Insertion[Ansi.Input, tpe]].flatMap: tcExpr =>
-            tcExpr.absolve match
+          Term.summon[Insertion[Ansi.Input, tpe]].let: (typeclass: Term) =>
+            typeclass match
               case '{$_ : Substitution[Ansi.Input, tpe, sub]} =>
-                TypeRepr.of[sub] match
-                  case ConstantType(StringConstant(s)) => Some(s)
-                  case _                               => None
+                Type[sub] match
+                  case Type.Constant(label: String) => label
+                  case _                            => Unset
 
-              case _ => None
-
+              case _ =>
+                Unset
     // A part ending with `\\` (raw source form: two consecutive backslash
     // chars) immediately before a Markup substitution escapes the markup —
     // the trailing `\\` is consumed and the markup is treated as a no-op.
     def escapesMarkup(partIdx: Int): Boolean =
-      partIdx < insertionExprs.length &&
+      partIdx < insertionTerms.length &&
         parts(partIdx).endsWith("\\\\") &&
-        insertionLabel(insertionExprs(partIdx)) == Some("esc")
+        insertionLabel(insertionTerms(partIdx)).lay(false)(_ == "esc")
 
     def adjustedPart(partIdx: Int): String =
       if escapesMarkup(partIdx) then parts(partIdx).dropRight(2) else parts(partIdx)
@@ -103,39 +100,39 @@ object internal:
     val firstPart = adjustedPart(0)
     rethrow(Ansi.Runtime.parse(checkState, firstPart.tt))
 
-    var runtimeExpr: Expr[Ansi.State] =
-      '{Ansi.Runtime.parse(Ansi.Runtime.initial, ${Expr(firstPart)}.tt)}
+    var runtime: Term of Ansi.State =
+      '{Ansi.Runtime.parse(Ansi.Runtime.initial, ${Term(firstPart)}.tt)}
 
     var i = 0
 
-    while i < insertionExprs.length do
-      val head = insertionExprs(i)
+    while i < insertionTerms.length do
+      val head = insertionTerms(i)
       val nextPart = adjustedPart(i + 1)
       val cancelled = escapesMarkup(i)
 
       head.absolve match
         case '{$value: tpe} =>
-          val typeclassExpr: Expr[Insertion[Ansi.Input, tpe]] =
-            Expr.summon[Insertion[Ansi.Input, tpe]].getOrElse:
-              halt(m"can't substitute ${TypeRepr.of[tpe].show} into an e-interpolator")
+          val typeclass: Term of (? <: Insertion[Ansi.Input, tpe]) =
+            Term.summon[Insertion[Ansi.Input, tpe]].or:
+              halt(m"can't substitute ${Type[tpe].show} into an e-interpolator")
 
           if cancelled then
             rethrow(Ansi.Runtime.skip(checkState))
             rethrow(Ansi.Runtime.parse(checkState, nextPart.tt))
 
-            val current = runtimeExpr
+            val current = runtime
 
-            runtimeExpr =
+            runtime =
               ' {
                   Ansi.Runtime.parse
                     ( Ansi.Runtime.skip($current),
-                      ${Expr(nextPart)}.tt )
+                      ${Term(nextPart)}.tt )
                 }
           else
-            typeclassExpr.absolve match
+            typeclass match
               case '{$_ : Substitution[Ansi.Input, tpe, sub]} =>
-                val label: String = TypeRepr.of[sub] match
-                  case ConstantType(StringConstant(s)) => s
+                val label: String = Type[sub] match
+                  case Type.Constant(label: String) => label
 
                   case _ =>
                     halt(m"expected a literal string label for the substitution")
@@ -153,20 +150,20 @@ object internal:
 
             rethrow(Ansi.Runtime.parse(checkState, nextPart.tt))
 
-            val current = runtimeExpr
+            val current = runtime
 
-            runtimeExpr =
+            runtime =
               ' {
                   Ansi.Runtime.parse
-                    ( Ansi.Runtime.insert($current, $typeclassExpr.embed($value)),
-                      ${Expr(nextPart)}.tt )
+                    ( Ansi.Runtime.insert($current, $typeclass.embed($value)),
+                      ${Term(nextPart)}.tt )
                 }
 
       i += 1
 
     rethrow(Ansi.Runtime.complete(checkState))
 
-    '{Ansi.Runtime.complete($runtimeExpr)}
+    '{Ansi.Runtime.complete($runtime)}
 
 
   opaque type CharSpan = Long

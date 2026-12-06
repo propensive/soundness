@@ -481,3 +481,57 @@ jiku 2 language
 
 @ 0 1 0 1bf7526fd025363f19350d5ea5e22009
 + entry .Xml2   warstwa obiektu towarzyszącego `Xml` zawierająca ścieżkę odczytu materializującą drzewo oraz `in[Text over Xml]`
+
+@ 0 7 0 13f682008637905c1c08275fd97b0def
++       `Inlinable` to odpowiednik `Xml.Parsable` w czasie działania makr: klasa typów, której
++       `#parse` jest generatorem działającym w czasie makra; otrzymuje `Term` czytnika
++       `Xml.Reader` ustawionego tuż wewnątrz otwartego elementu i zwraca `Term` zdekodowanej
++       wartości, który generujące makro wkleja wprost do budowanego parsera. Zagnieżdżone
++       rekordy, zbieranie kolekcji i własne parsery liści są wstawiane w jeden monomorficzny
++       parser, bez rozdziału w czasie wykonania, bez tablic instancji i bez przeskoków przez
++       adaptery między składanymi parserami. Odpowiada dokładnie `Inlinable` z jacinta dla JSON.
+
+@ 0 14 0 1b781860cb61980a1c147718ff63881e
++         Given `Inlinable` jest zwykłą wartością czasu wykonania, więc generator może wywołać
++         jego `parse` jedynie przez ewaluację givena wewnątrz makra, co wymaga kompilatora
++         etapującego, a wraz z nim jarów kompilatora, od których `xylophone.core` nie zależy.
++         Moduł `xylophone.staged` zawiera implementację, którą obiekt towarzyszący ładuje po
++         nazwie, gdy jest on na ścieżce klas makr; bez niego `summon` to `None`, a takie pole
++         idzie przez spoinę czasu wykonania.
++     entry .summon   żywa instancja dla typu pola, jeśli kompilator etapujący jest dostępny i ją znajduje
++     entry .discriminantAttribute   atrybut, według którego rozdziela `Discriminable in Xml` zapieczętowanej sumy, jeśli jest
++     entry #summon   żywa instancja dla typu pola albo `None`
++     entry #discriminantAttribute   atrybut dyskryminujący sumy albo `None`
++   entry .derived   instancja strukturalna dla klasy case
++       Odzwierciedla `Self` w chwili wywołania `parse`, więc makro nie jest potrzebne: `Lucid[Self]`
++       przychodzi wraz z wywołaniem.
++   entry .ForXml   nośnik dla klauzuli `derives`: `case class Play(…) derives Inlinable.ForXml`
+
+@ 0 26 0 087cfe6c8f8db09c03dffaea999475dd
++         Klasa typów typowana przez `Self` nie ma parametrów typu, więc nie może wystąpić w
++         klauzuli `derives`; `ForXml[value]` to sparametryzowany podtrait, który *jest* `value is
++         Inlinable`, syntetyzowany w obiekcie towarzyszącym typu, gdzie znajduje go etapujące
++         przywołanie. Drabina rozstrzygania rozpakowuje delegata, więc instancje strukturalne
++         zachowują tożsamość swoich generatorów.
++     entry .derived   nośnik nad `Inlinable.derived[value]`
++     entry #parse   deleguje do opakowanej instancji
++     entry #absent   deleguje do opakowanej instancji
++   entry .int   generator dla `Int`: ten sam odczyt co `Xml.intParsable`, z `0` przy braku
++   entry .long   generator dla `Long`
++   entry .double   generator dla `Double`
++   entry .float   generator dla `Float`
++   entry .boolean   generator dla `Boolean`
++   entry .text   generator dla `Text`: tekst elementu albo `Xml.Error.Reason.Untextual`
++   entry .string   generator dla `String`
++   entry .iterable   generator dla dowolnego `Iterable` o typie elementu dającym się wstawić
++       W pozycji pola generator rekordów nigdy go nie wywołuje: zbiera każde dziecko o tej samej
++       nazwie przez własny generator elementu. Samodzielnie odczytuje pojedynczy element jako
++       kolekcję jednoelementową, tak jak robi to `Xml.Parsable.iterable` czasu wykonania.
++   entry #parse   generator: z `Term` czytnika na `Term` wartości
++       Czytnik jest ustawiony tuż po otwarciu bieżącego elementu. `Quotes` i `Lucid[Self]`
++       przychodzą wraz z wywołaniem.
++   entry #absent   co daje pole tego typu, gdy żadne dziecko nie nosi jego nazwy
++       Odzwierciedla instancje czasu wykonania: przerwanie z `Xml.Error.Reason.Missing`, o ile
++       nie nadpisano; instancje prymitywne zgłaszają błąd i kontynuują z wartownikiem, kolekcja
++       jest pusta, a rekord zgłasza błąd raz i przyjmuje `Default` albo buduje swoje pola jako
++       nieobecne.

@@ -57,6 +57,17 @@ import xenophile.*
 // parameter types.
 type WasiFilesystemApi = Interface in Wit at "/galilei/filesystem.wit"
 
+// The first `length` bytes of `data`, as a new array. Not inlined into `wasiFilesystem`, whose body
+// expands at the summoning site: since Proscala 1.6.0 (upstream Scala `main` at def595b764), a
+// site compiled with capture checking but without separation checking, such as the WASI test
+// guest in `tests/wasm`, takes `proscenium.Array` to be pure and rejects the capture set of the
+// mutable array this copy allocates ("a pure type, it makes no sense to add a capture set to it").
+private[galilei] object WasiData:
+  def prefix(data: Data, length: Int): Data =
+    val buffer = Array.allocate[Byte](length)
+    buffer.place(data, 0, 0, length)
+    Array.freeze(buffer)
+
 package wasiApis:
   given wasiFilesystemApi: WasiFilesystemApi = Interface[Wit](cp"/galilei/filesystem.wit")
 
@@ -503,10 +514,7 @@ package filesystemBackends:
                   val available = (extent - writeOffset).min(data.length.toLong).toInt
 
                   val limited =
-                    if available == data.length then data else
-                      val array = Array.allocate[Byte](available)
-                      java.lang.System.arraycopy(Array.unsafeJvm(data), 0, array.raw, 0, available)
-                      Array.freeze(array)
+                    if available == data.length then data else WasiData.prefix(data, available)
 
                   val streamHandle =
                     target.`write-via-stream`(U64((offset + writeOffset).bits))

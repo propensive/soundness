@@ -30,11 +30,57 @@
 ┃                                                                                                  ┃
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
                                                                                                   */
-package beneficence
+package gigantism
 
-import scala.quoted.*
+import dotty.tools.dotc.util.SourcePosition
 
-def givens(using quotes: Quotes)(typeRepr: quotes.reflect.TypeRepr)
-:   List[quotes.reflect.Symbol] =
+import anticipation.*
+import vacuous.*
 
-  internal.givens(typeRepr)
+// A place in a source file, as a macro sees it: where a term was written, and so where an
+// error about it belongs. It is the compiler's own position, and not path-dependent on a
+// `Quotes`.
+//
+// Its representation is not named here. A method which takes a `Position` — `halt` does — is
+// then one any library can call or overload-resolve against without the compiler on its
+// classpath, which the compiler's own type in this alias would demand of all of them.
+opaque type Position <: Matchable & scala.caps.Pure = Matchable & scala.caps.Pure
+
+private[gigantism] def wrapPosition(position: SourcePosition): Position =
+  position.asInstanceOf[Position]
+
+object Position:
+  // Where the macro being expanded was called.
+  def expansion(using quotes: scala.quoted.Quotes): Position =
+    wrapPosition(quotes.reflect.Position.ofMacroExpansion.asInstanceOf[SourcePosition])
+
+  extension (position: Position)
+    private def raw: SourcePosition = position.asInstanceOf[SourcePosition]
+
+    // The path of the source file, as the compiler was given it.
+    def path: Text = raw.source.path.tt
+
+    // The name of the source file, without its directory.
+    def file: Text = raw.source.name.tt
+
+    // The offsets into the source file of the first character, and of the one after the last.
+    def start: Int = raw.start
+    def end: Int = raw.end
+
+    // The line and column of the first character, each counted from zero.
+    def line: Int = raw.startLine
+    def column: Int = raw.startColumn
+
+    // The whole text of the source file, if the compiler has it.
+    def content: Optional[Text] =
+      if raw.source.exists then String(raw.source.content()).tt else Unset
+
+    // The text the position covers, if the compiler has it.
+    def source: Optional[Text] =
+      if raw.source.exists && raw.span.exists
+      then String(raw.source.content(), raw.start, raw.end - raw.start).tt
+      else Unset
+
+    // Another range of the same source file, by its offsets.
+    def span(start: Int, end: Int): Position =
+      wrapPosition(SourcePosition(raw.source, dotty.tools.dotc.util.Spans.Span(start, end)))

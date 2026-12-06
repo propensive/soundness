@@ -32,10 +32,12 @@
                                                                                                   */
 package locomotion
 
-import scala.quoted.*
+import scala.quoted.Quotes
 
 import anticipation.*
 import contingency.*
+import fulminate.*
+import gigantism.*
 import prepositional.*
 
 object Inlinable:
@@ -79,10 +81,10 @@ object Inlinable:
         Some(implementation.getField("MODULE$").nn.get(null).nn.asInstanceOf[Stager])
       catch case _: ClassNotFoundException | _: LinkageError => None
 
-    def summon[field: Type](using Quotes): Option[Inlinable] = loaded.flatMap(_.summon[field])
+    def summon[field: Lucid](using Quotes): Option[Inlinable] = loaded.flatMap(_.summon[field])
 
   trait Stager:
-    def summon[field: Type](using Quotes): Option[Inlinable]
+    def summon[field: Lucid](using Quotes): Option[Inlinable]
 
   // The structural instance for a case-class message: reflects `Self` when
   // invoked (no macro — `Type[Self]` arrives with the call).
@@ -101,48 +103,52 @@ object Inlinable:
     type Self = value
     private[locomotion] def delegate: value is Inlinable = delegate0
 
-    def parse(reader: Expr[ProtobufReader])(using Quotes, Type[value]): Expr[value] =
+    def parse(reader: Term of (? <: ProtobufReader))(using Quotes, Lucid[value]): Term of value =
       delegate0.parse(reader)
 
-    override def absent(tactic: Expr[Tactic[Protobuf.Error]])(using Quotes, Type[value])
-    :   Expr[value] =
+    override def absent(tactic: Term of (? <: Tactic[Protobuf.Error]))(using Quotes, Lucid[value])
+    :   Term of value =
 
       delegate0.absent(tactic)
 
     override def prints: Boolean = delegate0.prints
 
-    override def measure(value: Expr[value], sizes: Expr[AnyRef])(using Quotes, Type[value])
-    :   Expr[Int] =
+    override def measure(value: Term of value, sizes: Term of AnyRef)(using Quotes, Lucid[value])
+    :   Term of Int =
 
       delegate0.measure(value, sizes)
 
-    override def write(value: Expr[value], printer: Expr[AnyRef], sizes: Expr[AnyRef])
-      ( using Quotes, Type[value] )
-    :   Expr[Unit] =
+    override def write(value: Term of value, printer: Term of AnyRef, sizes: Term of AnyRef)
+      ( using Quotes, Lucid[value] )
+    :   Term of Unit =
 
       delegate0.write(value, printer, sizes)
 
   private[locomotion] final class ProductInlinable[product]() extends Inlinable:
     type Self = product
 
-    def parse(reader: Expr[ProtobufReader])(using Quotes, Type[product]): Expr[product] =
+    def parse(reader: Term of (? <: ProtobufReader))(using Quotes, Lucid[product])
+    :   Term of product =
+
       inlining.productBody[product](reader)
 
-    override def absent(tactic: Expr[Tactic[Protobuf.Error]])(using Quotes, Type[product])
-    :   Expr[product] =
+    override def absent(tactic: Term of (? <: Tactic[Protobuf.Error]))(using Quotes, Lucid[product])
+    :   Term of product =
 
       inlining.productAbsent[product](tactic)
 
     override def prints: Boolean = true
 
-    override def measure(value: Expr[product], sizes: Expr[AnyRef])(using Quotes, Type[product])
-    :   Expr[Int] =
+    override def measure
+      ( value: Term of product, sizes: Term of AnyRef )
+      ( using Quotes, Lucid[product] )
+    :   Term of Int =
 
       inlining.productMeasure[product](value, sizes)
 
-    override def write(value: Expr[product], printer: Expr[AnyRef], sizes: Expr[AnyRef])
-      ( using Quotes, Type[product] )
-    :   Expr[Unit] =
+    override def write(value: Term of product, printer: Term of AnyRef, sizes: Term of AnyRef)
+      ( using Quotes, Lucid[product] )
+    :   Term of Unit =
 
       inlining.productWrite[product](value, printer, sizes)
 
@@ -155,12 +161,14 @@ object Inlinable:
   extends Inlinable:
     type Self = Iterable[element]
 
-    def parse(reader: Expr[ProtobufReader])(using Quotes, Type[Iterable[element]])
-    :   Expr[Iterable[element]] =
+    def parse(reader: Term of (? <: ProtobufReader))(using Quotes, Lucid[Iterable[element]])
+    :   Term of Iterable[element] =
 
-      quotes.reflect.report.errorAndAbort
-        ( "a repeated field parses through its message's generated parser; a " +
-          "collection has no standalone wire form" )
+      halt:
+        m"""
+          a repeated field parses through its message's generated parser; a
+          collection has no standalone wire form
+        """
 
   // The structural instance for a sealed-sum oneof: the variant is chosen
   // by a scan of the message (the lowest variant number present, its last
@@ -169,19 +177,19 @@ object Inlinable:
   private[locomotion] final class SumInlinable[sum]() extends Inlinable:
     type Self = sum
 
-    def parse(reader: Expr[ProtobufReader])(using Quotes, Type[sum]): Expr[sum] =
+    def parse(reader: Term of (? <: ProtobufReader))(using Quotes, Lucid[sum]): Term of sum =
       inlining.sumBody[sum](reader)
 
     override def prints: Boolean = true
 
-    override def measure(value: Expr[sum], sizes: Expr[AnyRef])(using Quotes, Type[sum])
-    :   Expr[Int] =
+    override def measure(value: Term of sum, sizes: Term of AnyRef)(using Quotes, Lucid[sum])
+    :   Term of Int =
 
       inlining.sumMeasure[sum](value, sizes)
 
-    override def write(value: Expr[sum], printer: Expr[AnyRef], sizes: Expr[AnyRef])
-      ( using Quotes, Type[sum] )
-    :   Expr[Unit] =
+    override def write(value: Term of sum, printer: Term of AnyRef, sizes: Term of AnyRef)
+      ( using Quotes, Lucid[sum] )
+    :   Term of Unit =
 
       inlining.sumWrite[sum](value, printer, sizes)
 
@@ -195,18 +203,18 @@ object Inlinable:
 
     override def prints: Boolean = true
 
-    override def measure(value: Expr[Int], sizes: Expr[AnyRef])(using Quotes, Type[Int])
-    :   Expr[Int] =
+    override def measure(value: Term of Int, sizes: Term of AnyRef)(using Quotes, Lucid[Int])
+    :   Term of Int =
 
       '{ProtobufPrinter.varintSize($value.toLong)}
 
-    override def write(value: Expr[Int], printer: Expr[AnyRef], sizes: Expr[AnyRef])
-      ( using Quotes, Type[Int] )
-    :   Expr[Unit] =
+    override def write(value: Term of Int, printer: Term of AnyRef, sizes: Term of AnyRef)
+      ( using Quotes, Lucid[Int] )
+    :   Term of Unit =
 
       '{ProtobufPrinter.of($printer).varint($value.toLong)}
 
-    def parse(reader: Expr[ProtobufReader])(using Quotes, Type[Int]): Expr[Int] =
+    def parse(reader: Term of (? <: ProtobufReader))(using Quotes, Lucid[Int]): Term of Int =
       '{$reader.varint().toInt}
 
   given long: (Long is Inlinable) = new Inlinable:
@@ -214,18 +222,18 @@ object Inlinable:
 
     override def prints: Boolean = true
 
-    override def measure(value: Expr[Long], sizes: Expr[AnyRef])(using Quotes, Type[Long])
-    :   Expr[Int] =
+    override def measure(value: Term of Long, sizes: Term of AnyRef)(using Quotes, Lucid[Long])
+    :   Term of Int =
 
       '{ProtobufPrinter.varintSize($value)}
 
-    override def write(value: Expr[Long], printer: Expr[AnyRef], sizes: Expr[AnyRef])
-      ( using Quotes, Type[Long] )
-    :   Expr[Unit] =
+    override def write(value: Term of Long, printer: Term of AnyRef, sizes: Term of AnyRef)
+      ( using Quotes, Lucid[Long] )
+    :   Term of Unit =
 
       '{ProtobufPrinter.of($printer).varint($value)}
 
-    def parse(reader: Expr[ProtobufReader])(using Quotes, Type[Long]): Expr[Long] =
+    def parse(reader: Term of (? <: ProtobufReader))(using Quotes, Lucid[Long]): Term of Long =
       '{$reader.varint()}
 
   given boolean: (Boolean is Inlinable) = new Inlinable:
@@ -233,18 +241,22 @@ object Inlinable:
 
     override def prints: Boolean = true
 
-    override def measure(value: Expr[Boolean], sizes: Expr[AnyRef])(using Quotes, Type[Boolean])
-    :   Expr[Int] =
+    override def measure
+      ( value: Term of Boolean, sizes: Term of AnyRef )
+      ( using Quotes, Lucid[Boolean] )
+    :   Term of Int =
 
-      Expr(1)
+      Term(1)
 
-    override def write(value: Expr[Boolean], printer: Expr[AnyRef], sizes: Expr[AnyRef])
-      ( using Quotes, Type[Boolean] )
-    :   Expr[Unit] =
+    override def write(value: Term of Boolean, printer: Term of AnyRef, sizes: Term of AnyRef)
+      ( using Quotes, Lucid[Boolean] )
+    :   Term of Unit =
 
       '{ProtobufPrinter.of($printer).varint(if $value then 1L else 0L)}
 
-    def parse(reader: Expr[ProtobufReader])(using Quotes, Type[Boolean]): Expr[Boolean] =
+    def parse(reader: Term of (? <: ProtobufReader))(using Quotes, Lucid[Boolean])
+    :   Term of Boolean =
+
       '{$reader.varint() != 0L}
 
   given double: (Double is Inlinable) = new Inlinable:
@@ -252,18 +264,18 @@ object Inlinable:
 
     override def prints: Boolean = true
 
-    override def measure(value: Expr[Double], sizes: Expr[AnyRef])(using Quotes, Type[Double])
-    :   Expr[Int] =
+    override def measure(value: Term of Double, sizes: Term of AnyRef)(using Quotes, Lucid[Double])
+    :   Term of Int =
 
-      Expr(8)
+      Term(8)
 
-    override def write(value: Expr[Double], printer: Expr[AnyRef], sizes: Expr[AnyRef])
-      ( using Quotes, Type[Double] )
-    :   Expr[Unit] =
+    override def write(value: Term of Double, printer: Term of AnyRef, sizes: Term of AnyRef)
+      ( using Quotes, Lucid[Double] )
+    :   Term of Unit =
 
       '{ProtobufPrinter.of($printer).fixed64(java.lang.Double.doubleToLongBits($value))}
 
-    def parse(reader: Expr[ProtobufReader])(using Quotes, Type[Double]): Expr[Double] =
+    def parse(reader: Term of (? <: ProtobufReader))(using Quotes, Lucid[Double]): Term of Double =
       '{java.lang.Double.longBitsToDouble($reader.fixed64())}
 
   given float: (Float is Inlinable) = new Inlinable:
@@ -271,18 +283,18 @@ object Inlinable:
 
     override def prints: Boolean = true
 
-    override def measure(value: Expr[Float], sizes: Expr[AnyRef])(using Quotes, Type[Float])
-    :   Expr[Int] =
+    override def measure(value: Term of Float, sizes: Term of AnyRef)(using Quotes, Lucid[Float])
+    :   Term of Int =
 
-      Expr(4)
+      Term(4)
 
-    override def write(value: Expr[Float], printer: Expr[AnyRef], sizes: Expr[AnyRef])
-      ( using Quotes, Type[Float] )
-    :   Expr[Unit] =
+    override def write(value: Term of Float, printer: Term of AnyRef, sizes: Term of AnyRef)
+      ( using Quotes, Lucid[Float] )
+    :   Term of Unit =
 
       '{ProtobufPrinter.of($printer).fixed32(java.lang.Float.floatToIntBits($value))}
 
-    def parse(reader: Expr[ProtobufReader])(using Quotes, Type[Float]): Expr[Float] =
+    def parse(reader: Term of (? <: ProtobufReader))(using Quotes, Lucid[Float]): Term of Float =
       '{java.lang.Float.intBitsToFloat($reader.fixed32())}
 
   given text: (Text is Inlinable) = new Inlinable:
@@ -290,18 +302,18 @@ object Inlinable:
 
     override def prints: Boolean = true
 
-    override def measure(value: Expr[Text], sizes: Expr[AnyRef])(using Quotes, Type[Text])
-    :   Expr[Int] =
+    override def measure(value: Term of Text, sizes: Term of AnyRef)(using Quotes, Lucid[Text])
+    :   Term of Int =
 
       '{ProtobufSizes.of($sizes).stashText($value.s)}
 
-    override def write(value: Expr[Text], printer: Expr[AnyRef], sizes: Expr[AnyRef])
-      ( using Quotes, Type[Text] )
-    :   Expr[Unit] =
+    override def write(value: Term of Text, printer: Term of AnyRef, sizes: Term of AnyRef)
+      ( using Quotes, Lucid[Text] )
+    :   Term of Unit =
 
       '{ProtobufPrinter.of($printer).stashedText(ProtobufSizes.of($sizes))}
 
-    def parse(reader: Expr[ProtobufReader])(using Quotes, Type[Text]): Expr[Text] =
+    def parse(reader: Term of (? <: ProtobufReader))(using Quotes, Lucid[Text]): Term of Text =
       '{$reader.text()}
 
   given data: (Data is Inlinable) = new Inlinable:
@@ -309,28 +321,28 @@ object Inlinable:
 
     override def prints: Boolean = true
 
-    override def measure(value: Expr[Data], sizes: Expr[AnyRef])(using Quotes, Type[Data])
-    :   Expr[Int] =
+    override def measure(value: Term of Data, sizes: Term of AnyRef)(using Quotes, Lucid[Data])
+    :   Term of Int =
 
       '{$value.length}
 
-    override def write(value: Expr[Data], printer: Expr[AnyRef], sizes: Expr[AnyRef])
-      ( using Quotes, Type[Data] )
-    :   Expr[Unit] =
+    override def write(value: Term of Data, printer: Term of AnyRef, sizes: Term of AnyRef)
+      ( using Quotes, Lucid[Data] )
+    :   Term of Unit =
 
       '{ProtobufPrinter.of($printer).raw($value)}
 
-    def parse(reader: Expr[ProtobufReader])(using Quotes, Type[Data]): Expr[Data] =
-      '{$reader.data()}.asInstanceOf[Expr[Data]]
+    def parse(reader: Term of (? <: ProtobufReader))(using Quotes, Lucid[Data]): Term of Data =
+      '{$reader.data()}.asInstanceOf[Term of Data]
 
   given iterable: [collection <: Iterable, element]
   =>  ( element0: element is Inlinable )
   =>  ( collection[element] is Inlinable ) =
     IterableInlinable[element](element0).asInstanceOf[collection[element] is Inlinable]
 
-// The Expr-level counterpart of `Protobuf.Parsable`: a typeclass whose
-// methods are macro-time code generators. An instance receives an `Expr` of
-// the reader — its window set to the value's payload — and returns an `Expr`
+// The term-level counterpart of `Protobuf.Parsable`: a typeclass whose
+// methods are macro-time code generators. An instance receives a `Term` of
+// the reader — its window set to the value's payload — and returns a `Term`
 // of the decoded value, which the deriving macro splices directly into its
 // generated parser — so an instance contributes *inlined* code, with no
 // runtime dispatch, no field maps and no adapter hops between composed
@@ -347,7 +359,7 @@ object Inlinable:
 // user-written instance when `locomotion.staged` is absent, degrade to a
 // spliced runtime call through the `Decodable in Protobuf` seam.
 trait Inlinable extends Typeclass:
-  def parse(reader: Expr[ProtobufReader])(using Quotes, Type[Self]): Expr[Self]
+  def parse(reader: Term of (? <: ProtobufReader))(using Quotes, Lucid[Self]): Term of Self
 
   // The printing side, for `Inlinable.printable`: whether the instance generates a printer,
   // and if so the two passes over a value in a field position or window — `measure` records
@@ -358,21 +370,21 @@ trait Inlinable extends Typeclass:
   // parse-only instance stays honest — puts its field on the `Encodable in Protobuf` seam.
   def prints: Boolean = false
 
-  def measure(value: Expr[Self], sizes: Expr[AnyRef])(using Quotes, Type[Self]): Expr[Int] =
-    quotes.reflect.report.errorAndAbort
-      ( s"the Inlinable for ${Type.show[Self]} generates no printer" )
+  def measure(value: Term of Self, sizes: Term of AnyRef)(using Quotes, Lucid[Self]): Term of Int =
+    halt(m"the Inlinable for ${Type[Self].show} generates no printer")
 
-  def write(value: Expr[Self], printer: Expr[AnyRef], sizes: Expr[AnyRef])
-    ( using Quotes, Type[Self] )
-  :   Expr[Unit] =
+  def write(value: Term of Self, printer: Term of AnyRef, sizes: Term of AnyRef)
+    ( using Quotes, Lucid[Self] )
+  :   Term of Unit =
 
-    quotes.reflect.report.errorAndAbort
-      ( s"the Inlinable for ${Type.show[Self]} generates no printer" )
+    halt(m"the Inlinable for ${Type[Self].show} generates no printer")
 
   // What a field of this type yields when its number is absent from the
   // message. Proto3 has no required fields: scalars default to zero values
   // and messages to all-fields-absent records — the structural instances
   // override accordingly; the default aborts, so a custom instance that
   // does not override is loud rather than silently wrong.
-  def absent(tactic: Expr[Tactic[Protobuf.Error]])(using Quotes, Type[Self]): Expr[Self] =
+  def absent(tactic: Term of (? <: Tactic[Protobuf.Error]))(using Quotes, Lucid[Self])
+  :   Term of Self =
+
     '{abort(Protobuf.Error(Protobuf.Error.Reason.MissingField(0)))(using $tactic)}

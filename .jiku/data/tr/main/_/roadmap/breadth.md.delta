@@ -1,131 +1,39 @@
 jiku 2 language
 
-! The list is deliberately closed: five standards, chosen because each completes a story the
-! platform already tells. JOSE/JWT is the largest hole — token-based authentication is ubiquitous,
-! and the neighboring pieces (COSE, OAuth 2, X.509) already exist. TOML is table stakes for
-! interoperating with the wider tooling world. WebAuthn completes web authentication.
-! QUIC/HTTP-3 and IMAP round out transport and mail. Only the first three sit inside the
-! production-readiness gate; the rest lie beyond it. A row is complete
-! when its module ships with tests, error pages and a topic guide — the same bar as every other
-! module, because a battery that is undocumented or partial is not included, merely present.
-@ 0 4 0 06647d503d09134b01ee509534e0e3e7
-+ Liste bilerek kapalıdır: her biri platformun zaten anlattığı bir hikâyeyi tamamladığı için seçilmiş
-+ beş standart. JOSE/JWT en büyük boşluktur: belirteç tabanlı kimlik doğrulama her yerdedir
-+ ve komşu parçalar (COSE, OAuth 2, X.509) zaten vardır. TOML, daha geniş araç dünyasıyla
-+ birlikte çalışabilmenin asgari koşuludur. WebAuthn web kimlik doğrulamasını tamamlar.
-+ QUIC/HTTP-3 ve IMAP taşımayı ve postayı tamamlar. Yalnızca ilk üçü
-+ üretime hazırlık kapısının içinde yer alır; geri kalanı onun ötesindedir. Bir satır,
-+ modülü testler, hata sayfaları ve bir konu kılavuzuyla birlikte yayımlandığında tamamlanır; bu, diğer her
-+ modül için geçerli olan çıtanın aynısıdır, çünkü belgelenmemiş ya da eksik bir pil dahil değildir, yalnızca mevcuttur.
+@ 0 4 0 17b071aba1c26a4f027ee4467adcc754
++ Soundness standartları gerçekleştirir, onlara alternatifler icat etmez. Raf uzundur: HTTP/2,
++ WebSocket, TLS, CBOR, Protocol Buffers, tar, zip, xz, PDF, TrueType, X.509, COSE, iCalendar,
++ OAuth 2, OpenAPI, Language Server Protocol, Model Context Protocol ve onlarcası daha; her biri
++ kendi belirtimine göre yazılmıştır.
 
-! Done: #2530 (2026-11-20). sigillate: `Jws`, `Jwe`, `Jwk` and `Jwt`, with every algorithm of RFC 7518
-! but `zip` compression, and EdDSA and X25519 from RFC 8037; a bearer-token handler for
-! scintillate, and key sets fetched over HTTP. The examples of RFC 7515 appendix A and RFC 7516
-! appendix A are its tests, read from the RFCs' text. enigmatic gained the primitives it lacked:
-! key derivation, AES key wrap, AES-CBC with HMAC, RSA-OAEP and RSA-PSS.
-!
-! ## brd-2: TOML
-!
-! Horizon: near
-!
-! The configuration format the wider tooling world speaks. Soundness configures itself with TEL;
-! it still reads what others write.
-!
-! Done when: the module ships with tests, error pages and a `doc/soundness/modules/` topic, and
-! passes the standard TOML compliance suite.
-!
-! ## brd-3: WebAuthn
-!
-! Horizon: mid
-! Needs: brd-1
-!
-! Passwordless authentication for the web stack, completing the story OAuth 2 and JOSE begin.
-! The COSE support it depends on — COSE keys and the asymmetric signature algorithms — arrived
-! with `brd-1`, as did the reading and chain validation of the X.509 certificates an attestation
-! carries.
-!
-! Done when: the module ships with tests, error pages and a `doc/soundness/modules/` topic, and a
-! scripted registration-and-assertion ceremony passes against a reference authenticator.
-!
-! Done: #2530 (2026-11-20). chatelaine: The relying party's two ceremonies, with every check of
-! WebAuthn Level 2 §7.1 and §7.2, and the `none` and `packed` attestation formats. The
-! reference authenticator is the specification's own: the registration and authentication
-! outputs of its test vectors, for ES256, ES384, ES512, RS256 and Ed25519 credentials, are
-! accepted, with packed attestations validated to the vectors' trust root. A software
-! authenticator in the test sources scripts whole ceremonies, and the ways they are refused.
-! A browser's virtual authenticator has not been driven.
-!
-! ## brd-4: QUIC and HTTP/3
-!
-! Horizon: long
-!
-! The transport successor. HTTP/2 and HPACK are already native; QUIC extends the same treatment
-! below them.
-!
-! Done when: the module ships with tests, error pages and a `doc/soundness/modules/` topic, and
-! interoperates with a reference HTTP/3 server and client.
-!
-! ## brd-5: IMAP
-!
-! Horizon: long
-!
-! Mail retrieval, completing what caduceus's SMTP support begins.
-!
-! Done when: the module ships with tests, error pages and a `doc/soundness/modules/` topic, and a
-! scripted session passes against a reference IMAP server.
+@ 0 4 0 06647d503d09134b01ee509534e0e3e7
++ Pilleri dahil bir platform, bir ekibin uzanıp da bulamadığı şeylerle yargılanır. Bu izlek,
++ platformun zaten anlattığı bir hikâyeyi tamamlayan kısa bir standartlar listesidir. Bir standart,
++ kütüphanesinin testleri, hata sayfaları ve bir eğitimi olduğunda mevcut sayılır; bu, her kütüphane
++ için geçerli çıtadır. Kısmi ya da belgelenmemiş olan dahil edilmez.
+
+@ 0 1 0 14fe6ad8dfdc83851545dbe9458a5b7e
++ ## Bugünkü durum
+
+@ 0 4 0 1095aafa6e721238052074baa10365f1
++ Belirteç tabanlı kimlik doğrulama tamamlanmıştır. İmzalı ve şifreli belirteçler (JOSE ve JWT),
++ RFC'lerindeki örneklere karşı test edilir. OpenID Connect bunların üzerine kurulur; WebAuthn ise
++ belirtimindeki test vektörlerine karşı test edilmiş parolasız oturum açmayı ekler. Bir sunucu kendi
++ HTTPS sertifikalarını ACME aracılığıyla edinip yenileyebilir.
+
+@ 0 1 0 0a5da0a7416139a91793700a8d8124cf
++ ## Sırada ne var
+
+@ 0 3 0 1b7bf654368c5c9f1a7df259bdb86adf
++ En yakın eksik TOML'dir (`brd-2`). Platform kendini TEL ile yapılandırır, ancak dünyanın geri kalanının
++ yazdığını okumak zorundadır ve pek çok aracın yazdığı TOML'dir. Kapının gerektirdiği son
++ standarttır.
+
+@ 0 3 0 1c354deaeb29d4491dbb6345fde2c170
++ Kapının ötesinde iki büyük standart yer alır. QUIC ve HTTP/3, HTTP/2'ye zaten uygulanan yaklaşımı
++ aşağıya, taşıma katmanına kadar uzatır (`brd-4`). IMAP, posta göndermeye yönelik mevcut desteğin
++ yanında postayı tamamlar (`brd-5`).
+
 @ 0 2 0 1eb9c784d3cbdb6002da41c832590365
-+ Tamamlandı: #2530 (2026-11-20). sigillate: `Jws`, `Jwe`, `Jwk` ve `Jwt`; `zip` sıkıştırması dışında RFC 7518'in
-+ her algoritması ile RFC 8037'den EdDSA ve X25519; scintillate için bir bearer belirteci
-+ işleyicisi ve HTTP üzerinden alınan anahtar kümeleri. RFC 7515 ek A'nın ve RFC 7516
-+ ek A'nın örnekleri, RFC'lerin metninden okunarak testleri oluşturur. enigmatic eksik temel öğelerini kazandı:
-+ anahtar türetme, AES anahtar sarmalama, HMAC ile AES-CBC, RSA-OAEP ve RSA-PSS.
-+
-+ ## brd-2: TOML
-+
-+ Ufuk: yakın
-+
-+ Daha geniş araç dünyasının konuştuğu yapılandırma biçimi. Soundness kendini TEL ile yapılandırır;
-+ yine de başkalarının yazdığını okur.
-+
-+ Tamamlanma koşulu: modül testler, hata sayfaları ve bir `doc/soundness/modules/` konusuyla yayımlanır ve
-+ standart TOML uyumluluk takımını geçer.
-+
-+ ## brd-3: WebAuthn
-+
-+ Ufuk: orta
-+ Gereksinim: brd-1
-+
-+ Web yığını için parolasız kimlik doğrulama; OAuth 2 ve JOSE'nin başlattığı hikâyeyi tamamlar.
-+ Dayandığı COSE desteği — COSE anahtarları ve asimetrik imza algoritmaları — `brd-1` ile
-+ geldi; bir tasdikin taşıdığı X.509 sertifikalarının okunması ve zincir doğrulaması da
-+ öyle.
-+
-+ Tamamlanma koşulu: modül testler, hata sayfaları ve bir `doc/soundness/modules/` konusuyla yayımlanır ve
-+ betiklenmiş bir kayıt ve doğrulama töreni, bir başvuru doğrulayıcısına karşı başarılı olur.
-+
-+ Tamamlandı: #2530 (2026-11-20). chatelaine: Güvenen tarafın iki töreni, WebAuthn Level 2 §7.1 ve
-+ §7.2'nin her denetimiyle, `none` ve `packed` tasdik biçimleriyle birlikte. Başvuru
-+ kimlik doğrulayıcısı belirtimin kendisininkidir: ES256, ES384, ES512, RS256 ve Ed25519 kimlik bilgileri için
-+ test vektörlerinin kayıt ve kimlik doğrulama çıktıları kabul edilir; packed tasdikler
-+ vektörlerin güven köküne göre doğrulanır. Test kaynaklarındaki bir yazılım kimlik
-+ doğrulayıcısı tam törenleri ve bunların reddedilme yollarını betikler.
-+ Bir tarayıcının sanal kimlik doğrulayıcısı henüz sürülmedi.
-+
-+ ## brd-4: QUIC ve HTTP/3
-+
-+ Ufuk: uzak
-+
-+ Taşımanın ardılı. HTTP/2 ve HPACK zaten yereldir; QUIC aynı yaklaşımı
-+ onların altına genişletir.
-+
-+ Tamamlanma koşulu: modül testler, hata sayfaları ve bir `doc/soundness/modules/` konusuyla yayımlanır ve
-+ bir başvuru HTTP/3 sunucusu ve istemcisiyle birlikte çalışır.
-+
-+ ## brd-5: IMAP
-+
-+ Ufuk: uzak
-+
-+ Posta alma; caduceus'un SMTP desteğinin başlattığını tamamlar.
-+
-+ Tamamlanma koşulu: modül testler, hata sayfaları ve bir `doc/soundness/modules/` konusuyla yayımlanır ve
-+ betiklenmiş bir oturum, bir başvuru IMAP sunucusuna karşı başarılı olur.
++ Liste bilerek kısadır ve kapalı değildir. Soundness ile kurulmuş gerçek bir uygulama bir standarda
++ ihtiyaç duyup başka yere gitmek zorunda kaldığında, o standart listeye katılır.

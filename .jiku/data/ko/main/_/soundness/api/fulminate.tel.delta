@@ -61,18 +61,23 @@ jiku 2 language
 +       `#text`가 적용하는 정규화입니다. 렌더러가 리터럴에 같은 규칙을 적용할 수 있도록 공개되어
 +       있습니다.
 
-@ 0 12 0 1f2e026154fad1261b754d7baeb497bb
+@ 0 14 0 0e31a1745dba1ac50fb1f2b25580ab28
 + entry .halt   매크로에서 컴파일 오류를 보고하고 전개를 중단함
 +     `Quotes`가 스코프에 있는 매크로 구현을 위한 것입니다. `halt(message)`는
 +     `Message`의 텍스트를 `report.errorAndAbort`로 보고하며(컴파일러의 `-color` 설정이
-+     켜져 있으면 `Message#colorText`를 통해 색상을 입힘), `halt(message, position)`은 위치를
-+     붙입니다. 번호가 있는 오버로드는 진단 앞에 오류의 코드를 `↯/s.25.1 `로 붙이거나
++     켜져 있으면 `Message#colorText`를 통해 색상을 입힘), `halt(message, position)`은
++     `Position`을 붙입니다. 이 위치는 Gigantism의 것으로, `Position.expansion`이나
++     `Term`의 `position`, 또는 다른 위치의 `span`에서 얻습니다. 각 형태에서 `Quotes`는 마지막
++     매개변수 절입니다. 번호가 있는 오버로드는 진단 앞에 오류의 코드를 `↯/s.25.1 `로 붙이거나
 +     (`halt(module, number, message)`, `halt(module, number, message,
 +     position)`), 사유의 번호를 포함해 `↯/s.25.1.2 `로 붙입니다(`halt(module, number,
 +     reason, message)`와 `halt(module, number, reason, message, position)`이며, 여기서
-+     `reason`은 `Clarification`입니다). 번호가 있는 형태의 위치 매개변수는 `Matchable`이며,
-+     `quotes.reflect.Position`이 아닌 값(또는 `null`)이면 위치 없이 보고합니다. 매크로가
-+     발생시키는 모든 코드는 런타임 오류와 마찬가지로 `doc/errors`에 페이지가 있습니다.
++     `reason`은 `Clarification`입니다). 번호가 있는 형태의 위치 매개변수는 `Matchable`로,
++     Gigantism의 `Position`이나 `quotes.reflect.Position`을 받으며, 둘 다 아닌 값(또는
++     `null`)이면 위치 없이 보고합니다. 매크로가 발생시키는 모든 코드는 런타임 오류와
++     마찬가지로 `doc/errors`에 페이지가 있습니다.
+
+% 0 3 0 07236422911fef840d1011ce675beda0
 
 @ 0 6 0 1d404b3ebf4c095e0bf821ba1e0aabe1
 +       `m"…"`와 다른 보간자들이 공유하는 이스케이프 규칙을, 입력에서 이스케이프를 만나는

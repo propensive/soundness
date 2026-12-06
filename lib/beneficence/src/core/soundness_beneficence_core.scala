@@ -32,4 +32,4 @@
                                                                                                   */
 package soundness
 
-export beneficence.{Findable, givens}
+export beneficence.Findable

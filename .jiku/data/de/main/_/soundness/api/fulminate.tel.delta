@@ -1,22 +1,5 @@
 jiku 2 language
 
-% 0 1 0 04ca74f1b6c0c7661e69d6bb2fe49e3d
-
-% 0 1 0 06c9b06b07d2a2cf005e60ebef404cc1
-
-@ 0 11 0 08192d9d5c0c28d8071c75301139abd5
-+       Ein Fehler wird durch drei Nummern identifiziert, die seinen Bolt-Code bilden. `module`
-+       ist die Nummer der Bibliothek, in der der Fehler liegt, wie sie die `s.tel` der
-+       Registry `bolt` vermerkt; `number` ist die eigene Nummer des Fehlers innerhalb dieser
-+       Bibliothek, die nächste freie, wenn der Fehlertyp geschrieben wird, und nie
-+       wiederverwendet (eine ausgemusterte Nummer bleibt in der Registry, als solche markiert);
-+       und `variant` ist die Nummer des Grundes des Fehlers — die `number` seines
-+       `Reason`-Falls, eines Enums, das `Clarification` erweitert — oder 0, wenn der Fehler
-+       keine Gründe hat. Der Fehler ist unter `doc/work/errors/<module>.<number>.md` mit seiner
-+       Ursache und den üblichen Abhilfen dokumentiert, sodass sich `↯/s.25.1` im Bericht eines
-+       Benutzers nachschlagen lässt, statt erraten zu werden. Ein als `Error(message)`
-+       geschriebener Fehler hat `module = 0`: keinen Code, und `getMessage` ist allein seine Meldung. Der Code ist das `↯/s.25.1.2`, mit dem `#labelled`, `getMessage` und die Meldung eines `halt` zur Kompilierzeit beginnen.
-
 @ 0 11 0 072a024119b770ae1336e2dc3698d53a
 +   entry #fullClass   der vollqualifizierte Name der Fehlerklasse, als seine Segmente
 +   entry #className   der einfache Name der Fehlerklasse
@@ -81,19 +64,24 @@ jiku 2 language
 +       Die Normalisierung, die `#text` anwendet; öffentlich, damit ein Renderer dieselbe Regel
 +       auf ein Literal anwenden kann.
 
-@ 0 12 0 1f2e026154fad1261b754d7baeb497bb
+@ 0 14 0 0e31a1745dba1ac50fb1f2b25580ab28
 + entry .halt   meldet einen Kompilierfehler aus einem Makro und bricht die Expansion ab
 +     Für Makroimplementierungen, mit `Quotes` im Geltungsbereich. `halt(message)` meldet den
 +     Text der `Message` (farbig, über `Message#colorText`, wenn die Einstellung `-color` des
 +     Compilers eingeschaltet ist) mit `report.errorAndAbort`; `halt(message, position)` hängt
-+     eine Position an. Die nummerierten Überladungen stellen der Diagnose den Code des Fehlers
-+     als `↯/s.25.1 ` voran — `halt(module, number, message)`, `halt(module, number,
-+     message, position)` — oder die Nummer seines Grundes als `↯/s.25.1.2 `:
-+     `halt(module, number, reason, message)` und `halt(module, number, reason, message,
-+     position)`, wobei `reason` eine `Clarification` ist. Der Positionsparameter der
-+     nummerierten Formen ist `Matchable`, und ein Wert, der keine
-+     `quotes.reflect.Position` (oder `null`) ist, meldet ohne Position. Jeder von einem Makro
-+     ausgelöste Code hat eine Seite in `doc/work/errors`, wie der eines Laufzeitfehlers.
++     eine `Position` an, die von Gigantism, die man aus `Position.expansion`, aus der
++     `position` eines `Term` oder aus der `span` einer anderen Position erhält. Die `Quotes`
++     sind jeweils die letzte Parameterklausel. Die nummerierten Überladungen stellen der
++     Diagnose den Code des Fehlers als `↯/s.25.1 ` voran — `halt(module, number, message)`,
++     `halt(module, number, message, position)` — oder die Nummer seines Grundes als
++     `↯/s.25.1.2 `: `halt(module, number, reason, message)` und `halt(module, number, reason,
++     message, position)`, wobei `reason` eine `Clarification` ist. Der Positionsparameter der
++     nummerierten Formen ist `Matchable`: Er nimmt eine `Position` von Gigantism oder eine
++     `quotes.reflect.Position`, und ein Wert, der keines von beiden ist (oder `null`), meldet
++     ohne Position. Jeder von einem Makro ausgelöste Code hat eine Seite in `doc/errors`, wie
++     der eines Laufzeitfehlers.
+
+% 0 3 0 07236422911fef840d1011ce675beda0
 
 @ 0 6 0 1d404b3ebf4c095e0bf821ba1e0aabe1
 +       Die Escape-Regeln, die `m"…"` und die anderen Interpolatoren teilen, als

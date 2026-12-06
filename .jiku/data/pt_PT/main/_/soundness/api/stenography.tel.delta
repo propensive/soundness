@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 025a8054b96b3e300801cac513c675c2
++       Recebe um `Type`, um `quotes.reflect.TypeRepr`, ou um argumento de tipo com um `Quotes` no
++       âmbito, e devolve o texto que `Syntax.name` teria produzido no ponto de expansão.

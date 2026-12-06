@@ -32,10 +32,12 @@
                                                                                                   */
 package jacinta
 
-import scala.quoted.*
+import scala.quoted.Quotes
 
 import anticipation.*
 import contingency.*
+import fulminate.*
+import gigantism.*
 import prepositional.*
 
 object Inlinable:
@@ -77,10 +79,10 @@ object Inlinable:
         Some(implementation.getField("MODULE$").nn.get(null).nn.asInstanceOf[Stager])
       catch case _: ClassNotFoundException | _: LinkageError => None
 
-    def summon[field: Type](using Quotes): Option[Inlinable] = loaded.flatMap(_.summon[field])
+    def summon[field: Lucid](using Quotes): Option[Inlinable] = loaded.flatMap(_.summon[field])
 
   trait Stager:
-    def summon[field: Type](using Quotes): Option[Inlinable]
+    def summon[field: Lucid](using Quotes): Option[Inlinable]
 
   // The structural instance for a case class: reflects `Self` when invoked
   // (no macro — `Type[Self]` arrives with the call).
@@ -99,31 +101,31 @@ object Inlinable:
     type Self = value
     private[jacinta] def delegate: value is Inlinable = delegate0
 
-    def parse(reader: Expr[Json.Reader])(using Quotes, Type[value]): Expr[value] =
+    def parse(reader: Term of (? <: Json.Reader))(using Quotes, Lucid[value]): Term of value =
       delegate0.parse(reader)
 
-    override def absent(tactic: Expr[Tactic[Json.Error]])(using Quotes, Type[value])
-    :   Expr[value] =
+    override def absent(tactic: Term of (? <: Tactic[Json.Error]))(using Quotes, Lucid[value])
+    :   Term of value =
 
       delegate0.absent(tactic)
 
     override def prints: Boolean = delegate0.prints
 
-    override def write(value: Expr[value], out: Expr[AnyRef])(using Quotes, Type[value])
-    :   Expr[Unit] =
+    override def write(value: Term of value, out: Term of AnyRef)(using Quotes, Lucid[value])
+    :   Term of Unit =
 
       delegate0.write(value, out)
 
   private[jacinta] final class ProductInlinable[product]() extends Inlinable:
     type Self = product
 
-    def parse(reader: Expr[Json.Reader])(using Quotes, Type[product]): Expr[product] =
+    def parse(reader: Term of (? <: Json.Reader))(using Quotes, Lucid[product]): Term of product =
       inlining.productBody[product](reader)
 
     override def prints: Boolean = true
 
-    override def write(value: Expr[product], out: Expr[AnyRef])(using Quotes, Type[product])
-    :   Expr[Unit] =
+    override def write(value: Term of product, out: Term of AnyRef)(using Quotes, Lucid[product])
+    :   Term of Unit =
 
       inlining.productWrite[product](value, out)
 
@@ -131,16 +133,16 @@ object Inlinable:
   extends Inlinable:
     type Self = Iterable[element]
 
-    def parse(reader: Expr[Json.Reader])(using Quotes, Type[Iterable[element]])
-    :   Expr[Iterable[element]] =
+    def parse(reader: Term of (? <: Json.Reader))(using Quotes, Lucid[Iterable[element]])
+    :   Term of Iterable[element] =
 
       inlining.iterableBody[Iterable[element]](reader, element0)
 
     override def prints: Boolean = element0.prints
 
-    override def write(value: Expr[Iterable[element]], out: Expr[AnyRef])
-      ( using Quotes, Type[Iterable[element]] )
-    :   Expr[Unit] =
+    override def write(value: Term of Iterable[element], out: Term of AnyRef)
+      ( using Quotes, Lucid[Iterable[element]] )
+    :   Term of Unit =
 
       inlining.iterableWrite[Iterable[element]](value, out, element0)
 
@@ -152,84 +154,84 @@ object Inlinable:
   given int: (Int is Inlinable) = new Inlinable:
     type Self = Int
 
-    def parse(reader: Expr[Json.Reader])(using Quotes, Type[Int]): Expr[Int] =
+    def parse(reader: Term of (? <: Json.Reader))(using Quotes, Lucid[Int]): Term of Int =
       '{$reader.long().toInt}
 
     override def prints: Boolean = true
 
-    override def write(value: Expr[Int], out: Expr[AnyRef])(using Quotes, Type[Int])
-    :   Expr[Unit] =
+    override def write(value: Term of Int, out: Term of AnyRef)(using Quotes, Lucid[Int])
+    :   Term of Unit =
 
       '{Json.Printable.writeLong($out, $value.toLong)}
 
   given long: (Long is Inlinable) = new Inlinable:
     type Self = Long
 
-    def parse(reader: Expr[Json.Reader])(using Quotes, Type[Long]): Expr[Long] =
+    def parse(reader: Term of (? <: Json.Reader))(using Quotes, Lucid[Long]): Term of Long =
       '{$reader.long()}
 
     override def prints: Boolean = true
 
-    override def write(value: Expr[Long], out: Expr[AnyRef])(using Quotes, Type[Long])
-    :   Expr[Unit] =
+    override def write(value: Term of Long, out: Term of AnyRef)(using Quotes, Lucid[Long])
+    :   Term of Unit =
 
       '{Json.Printable.writeLong($out, $value)}
 
   given double: (Double is Inlinable) = new Inlinable:
     type Self = Double
 
-    def parse(reader: Expr[Json.Reader])(using Quotes, Type[Double]): Expr[Double] =
+    def parse(reader: Term of (? <: Json.Reader))(using Quotes, Lucid[Double]): Term of Double =
       '{$reader.double()}
 
     override def prints: Boolean = true
 
-    override def write(value: Expr[Double], out: Expr[AnyRef])(using Quotes, Type[Double])
-    :   Expr[Unit] =
+    override def write(value: Term of Double, out: Term of AnyRef)(using Quotes, Lucid[Double])
+    :   Term of Unit =
 
       '{Json.Printable.writeDouble($out, $value)}
 
   given float: (Float is Inlinable) = new Inlinable:
     type Self = Float
 
-    def parse(reader: Expr[Json.Reader])(using Quotes, Type[Float]): Expr[Float] =
+    def parse(reader: Term of (? <: Json.Reader))(using Quotes, Lucid[Float]): Term of Float =
       '{$reader.double().toFloat}
 
   given boolean: (Boolean is Inlinable) = new Inlinable:
     type Self = Boolean
 
-    def parse(reader: Expr[Json.Reader])(using Quotes, Type[Boolean]): Expr[Boolean] =
+    def parse(reader: Term of (? <: Json.Reader))(using Quotes, Lucid[Boolean]): Term of Boolean =
       '{$reader.boolean()}
 
     override def prints: Boolean = true
 
-    override def write(value: Expr[Boolean], out: Expr[AnyRef])(using Quotes, Type[Boolean])
-    :   Expr[Unit] =
+    override def write(value: Term of Boolean, out: Term of AnyRef)(using Quotes, Lucid[Boolean])
+    :   Term of Unit =
 
       '{Json.Printable.writeBoolean($out, $value)}
 
   given text: (Text is Inlinable) = new Inlinable:
     type Self = Text
 
-    def parse(reader: Expr[Json.Reader])(using Quotes, Type[Text]): Expr[Text] =
+    def parse(reader: Term of (? <: Json.Reader))(using Quotes, Lucid[Text]): Term of Text =
       '{$reader.string()}
 
     override def prints: Boolean = true
 
-    override def write(value: Expr[Text], out: Expr[AnyRef])(using Quotes, Type[Text])
-    :   Expr[Unit] =
+    override def write(value: Term of Text, out: Term of AnyRef)(using Quotes, Lucid[Text])
+    :   Term of Unit =
 
       '{Json.Printable.writeString($out, $value.s)}
 
   given string: (String is Inlinable) = new Inlinable:
     type Self = String
 
-    def parse(reader: Expr[Json.Reader])(using Quotes, Type[String]): Expr[String] =
+    def parse(reader: Term of (? <: Json.Reader))(using Quotes, Lucid[String]): Term of String =
       '{$reader.string().s}
 
     override def prints: Boolean = true
 
-    override def write(value: Expr[String], out: Expr[AnyRef])(using Quotes, Type[String])
-    :   Expr[Unit] =
+    override def write(value: Term of String, out: Term of AnyRef)(using Quotes, Lucid[String])
+    :   Term of Unit =
 
       '{Json.Printable.writeString($out, $value)}
 
@@ -238,9 +240,9 @@ object Inlinable:
   =>  ( collection[element] is Inlinable ) =
     IterableInlinable[element](element0).asInstanceOf[collection[element] is Inlinable]
 
-// The Expr-level counterpart of `Json.Parsable`: a typeclass whose methods
-// are macro-time code generators. An instance receives an `Expr` of the
-// reader and returns an `Expr` of the decoded value, which the deriving
+// The term-level counterpart of `Json.Parsable`: a typeclass whose methods
+// are macro-time code generators. An instance receives a `Term` of the
+// reader and returns a `Term` of the decoded value, which the deriving
 // macro splices directly into its generated parser — so an instance
 // contributes *inlined* code, with no runtime dispatch, no instance arrays
 // and no adapter hops between composed parsers.
@@ -256,7 +258,7 @@ object Inlinable:
 // an earlier run than the expansion; same-run instances degrade to a spliced
 // runtime call through `Json.Field`.
 trait Inlinable extends Typeclass:
-  def parse(reader: Expr[Json.Reader])(using Quotes, Type[Self]): Expr[Self]
+  def parse(reader: Term of (? <: Json.Reader))(using Quotes, Lucid[Self]): Term of Self
 
   // The printing side, for `Inlinable.printable`: whether the instance generates a printer, and
   // if so the code that writes a value into the JSON writer, which travels as a neutral carrier
@@ -265,11 +267,10 @@ trait Inlinable extends Typeclass:
   // field on the `Encodable in Json` seam.
   def prints: Boolean = false
 
-  def write(value: Expr[Self], out: Expr[AnyRef])(using Quotes, Type[Self]): Expr[Unit] =
-    quotes.reflect.report.errorAndAbort
-      ( s"the Inlinable for ${Type.show[Self]} generates no printer" )
+  def write(value: Term of Self, out: Term of AnyRef)(using Quotes, Lucid[Self]): Term of Unit =
+    halt(m"the Inlinable for ${Type[Self].show} generates no printer")
 
   // What a field of this type yields when its key is absent from the object,
   // mirroring the runtime instances: an abort unless overridden.
-  def absent(tactic: Expr[Tactic[Json.Error]])(using Quotes, Type[Self]): Expr[Self] =
+  def absent(tactic: Term of (? <: Tactic[Json.Error]))(using Quotes, Lucid[Self]): Term of Self =
     '{Json.Parsable.missing[Self]()(using $tactic)}

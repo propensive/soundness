@@ -50,11 +50,14 @@ object Facade extends prophesy.Completable:
     ( receiver: quotes.reflect.TypeRepr, prefix: Text )
   :   List[prophesy.Completion] =
 
-    Xenophile.refinements(receiver).to(Map)(t"Transport").lay(Nil): transport =>
-      val className =
-        transport.dealias.classSymbol.map(_.fullName.replace("$.", ".").nn.tt)
+    // The receiver is the stock API's, as `Completable` has it; it is read as Gigantism's.
+    val recorded = Xenophile.refinements(gigantism.Type(receiver)).to(Map)(t"Transport")
 
-      className.map: className =>
+    recorded.lay(Nil): transport =>
+      val className =
+        transport.dealias.classSymbol.let(_.fullName.s.replace("$.", ".").nn.tt)
+
+      className.let: className =>
         KotlinDialect.resolve(className).lay(List[prophesy.Completion]()): members =>
           members.to[List].order(_(0).s).map: (name, prototype) =>
             // The `Optional` parameter list is bound to a typed local before it is read
@@ -67,7 +70,7 @@ object Facade extends prophesy.Completable:
             val signature = KotlinFacade.rendered(name, prototype)
             prophesy.Completion(name, kind, Syntax.Symbolic(signature))
 
-      . getOrElse(Nil)
+      . or(Nil)
 
   // The sole constructor: wraps a JVM value originating from Kotlin. Zero-cost at the boundary;
   // the value travels verbatim and every navigation is a direct call on it.

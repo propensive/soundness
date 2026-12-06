@@ -1,0 +1,24 @@
+jiku 2 language
+
+% 0 4 0 03fc194f6f10ce4b0dbb5efa91b2e0b1
+
+@ 0 4 0 1778ba18c248a1b70cb55b2124acdbfb
++ Uma plataforma que inclui as baterias é julgada pelo que uma equipa procura e não encontra. Este
++ tema é uma lista curta de padrões que completam uma história que a plataforma já conta. Um padrão
++ conta como presente quando a sua biblioteca tem testes, páginas de erro e um tutorial, que é o
++ critério exigido de cada biblioteca. Um que esteja parcial ou sem documentação não é incluído.
+
+@ 0 3 0 0e19d8712a92e7ff167bf1a4161e1468
++ A autenticação baseada em tokens está completa. Os tokens assinados e cifrados (JOSE e JWT)
++ são testados contra os exemplos das suas RFCs. O OpenID Connect apoia-se neles, e o WebAuthn
++ acrescenta o login sem palavra-passe, testado contra os vetores da sua especificação. Um servidor pode
+
+@ 0 1 0 0276c732c1db109d196ddb87092d7a99
++ O TOML é a lacuna mais próxima (`brd-2`). A plataforma configura-se com TEL, mas precisa de ler o que
+
+@ 0 1 0 0355e996e60cfb29051a8503a312f316
++ Dois maiores estão além do portão. QUIC e HTTP/3 levam o tratamento já dado ao HTTP/2 até à
+
+@ 0 2 0 03bfd7c871daa73d1fa46230dbb75707
++ A lista é curta de propósito, e não está fechada. Um padrão entra nela quando uma aplicação real
++ construída com o Soundness precisa dele e teve de procurá-lo noutro lugar.

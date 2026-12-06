@@ -54,7 +54,7 @@ object settings:
   // below like the tools, and resolved from its GitHub release by crux, which also forces every
   // `org.scala-lang` artifact to it: the flare plugin names the release it was built with, and
   // the fork stays TASTy-compatible across its patch releases.
-  val scalaVersion = "3.11.0-a98892d42642338d-pro-1.3.0"
+  val scalaVersion = "3.11.0-def595b7642017ba-pro-1.6.0"
 
   // The compiler *stream* — the major Scala version, without the patch level — which is what
   // decides the shape of the compiler-internal APIs a handful of modules wrap. Everything else
@@ -101,6 +101,9 @@ object settings:
     "-Zgatherable-varargs",
     "-Zretains-bounds",
     "-Zretains-skolems",
+    // A variable bound to a pattern which a given `TypeTest` checks keeps the scrutinee's type:
+    // gigantism's `case term@Term.Apply(..)` on a `Term of Int` binds a `Term.Apply of Int`.
+    "-Zscrutinee-binders",
     "-Zspreadable-varargs",
     "-Zunboxed-pure-types",
     "-Zunion-captures",
@@ -853,7 +856,8 @@ object soundness extends Fork:
     nomenclature.lexicon,
     parasite.core, parasite.jvm, polysyllabic.core, rudiments.core, spectacular.core, symbolism.core,
     pneumatic.core, pneumatic.flate, pneumatic.brotli, pneumatic.lzma, pneumatic.lzw,
-    praxinoscope.core, prepositional.core, vacuous.core, wisteria.core, vicarious.core,
+    praxinoscope.core, prepositional.core, vacuous.core, vacuous.optional, wisteria.core,
+    vicarious.core,
     serpentine.core,
     concordance.core, corpuscular.core,
     typonym.core, zephyrine.core, frontier.core, gigantism.core, stenography.core,
@@ -1582,7 +1586,7 @@ object capricious extends Library:
       settings.sep(super.scalacOptions())
 
 object cardinality extends Library:
-  object core extends Component(fulminate.core):
+  object core extends Component(fulminate.core, vacuous.core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object test extends Tests(core):
@@ -1767,8 +1771,8 @@ object concordance extends Library:
   // `at` and `prim` extensions are the whole tree's indexing vocabulary, and repackaging them
   // would force an import into almost every file that indexes anything, for no benefit — the
   // point of the split is the build graph, not the namespace.
-  object core extends Component(anticipation.text, denominative.core, prepositional.core,
-      vacuous.core):
+  object core extends Component(anticipation.text, denominative.core, fulminate.core,
+      gigantism.core, prepositional.core, vacuous.core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
 
@@ -1777,7 +1781,8 @@ object concordance extends Library:
       settings.sep(super.scalacOptions())
 
 object contextual extends Library:
-  object core extends Component(gigantism.core, prepositional.core, murmuration.core):
+  object core extends Component(gigantism.core, prepositional.core, murmuration.core,
+      fulminate.core, vacuous.core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object test extends Tests(core):
@@ -2340,7 +2345,8 @@ object gesticulate extends Library:
       super.scalacOptions().filterNot(Set("-Yexplicit-nulls", "-Yno-flexible-types"))
 
 object gigantism extends Library:
-  object core extends Component():
+  object core extends Component(prepositional.core, murmuration.core, anticipation.text,
+      vacuous.optional):
     def compileMvnDeps = Seq(mvn"org.scala-lang:scala3-compiler_3:${scalaVersion()}")
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
@@ -2744,7 +2750,7 @@ object locomotion extends Library:
     def mvnDeps = Seq(mvn"com.google.protobuf:protobuf-java:4.29.3")
 
 object mercator extends Library:
-  object core extends Component(fulminate.core):
+  object core extends Component(fulminate.core, vacuous.core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object test extends Tests(core):
@@ -3039,7 +3045,7 @@ object polyvinyl extends Library:
 // in-macro `staging.Compiler`. The `leaves` component exists to give instance
 // objects a compilation phase strictly before the `test` use site.
 object prescience extends Library:
-  object core extends Component(prepositional.core):
+  object core extends Component(prepositional.core, gigantism.core, vacuous.core):
     override def scalaJs = false // compile-time instance evaluation via the macro classloader
     override def scalacOptions = Task:
       super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium")
@@ -3762,7 +3768,12 @@ object umbrageous extends Library:
       settings.sep(super.scalacOptions())
 
 object vacuous extends Library:
-  object core extends Component(fulminate.core):
+  // `Unset` and `Optional`, with nothing beneath them but the prelude: so that Gigantism, which
+  // Fulminate and so `core` depend on, can return an `Optional`.
+  object optional extends Component(proscenium.core):
+    override def scalacOptions = Task:
+      settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
+  object core extends Component(optional, fulminate.core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object test extends Tests(core)

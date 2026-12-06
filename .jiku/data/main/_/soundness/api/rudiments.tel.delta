@@ -6,6 +6,8 @@ jiku 2 release
 @ 0 1 0 19972a86adbb03e8123d270a9a02244d
 +     memoizing idiom, under a name which says that the entry is established once.
 
+@ 0 6 0 19b69abf946e6d941e257a8e83cf6dea
+
 @ 0 1 0 194db525f946af351bdc49d79767ed6e
 +         `count()`, writes `count() = n`. The transitions `ere` and `since` recognize the lambda's
 

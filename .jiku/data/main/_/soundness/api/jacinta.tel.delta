@@ -49,8 +49,19 @@ jiku 2 release
 
 @ 0 34 0 13ac94fcf1fae65b078342dbe6729a7c
 
+@ 0 1 0 01c7549608615a7f026020777f432e8a
++       *generates* the code which would, as a `Term`. `Inlinable.parsable[T]` composes the
+
 @ 0 1 0 0c4bf4cb2336095b16baa7ebb4271b85
 +         `derives` clause. `case class Play(…) derives Inlinable.ForJson` synthesizes a
+
+@ 0 2 0 00b630ba7d7fbd02179ff537f90e8d20
++       Takes the `Term` for the reader and the `Quotes` and `Lucid[Self]` of the expansion, and
++       returns the `Term` for the decoded value, which the deriving macro splices in place. A
+
+@ 0 2 0 1088aa15812a7a64003182650f9c2896
++       `Term of Unit`. The default aborts the expansion with _the Inlinable for `T` generates
++       no printer_; an instance which overrides `#prints` to `true` overrides this
 
 @ 0 1 0 09a8332d9a7a637e1c8609815168aa86
 +       per-expansion cache which memoizes staging summons and detects recursion, and the

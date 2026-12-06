@@ -1,0 +1,28 @@
+jiku 2 language
+
+@ 0 7 0 0a3bd1787bce176e16665aa3c30d97d8
++     _Prescience_ dimostra una tecnica: una typeclass, `Inlinable`, il cui metodo principale è un
++     generatore di codice — prende un `Term` per il suo input e restituisce un `Term` per il
++     valore decodificato — così che una macro di derivazione possa inserire il codice di
++     un'istanza scritta a mano direttamente nel codice che genera, anziché una chiamata
++     all'istanza a runtime. È il meccanismo dietro le typeclass `Inlinable` dei reader e dei
++     printer in staging delle librerie di formato (`jacinta`, `breviloquence`, `locomotion`, il
++     BinTEL di `stratiform`), dimostrato qui in isolamento su un formato di trasmissione
++     giocattolo.
+
+@ 0 3 0 124b8e9e0379dd261448ddd677b46f7a
++     La difficoltà è che una macro possiede solo un `Term` per un'istanza che evoca, mentre ha
++     bisogno dell'istanza viva su cui chiamare `read`. La macro di derivazione, `Prescience.read`,
++     la ottiene in un massimo di tre livelli, campo per campo:
+
+% 0 1 0 1244a58e42f3ff8c196df02d7962002b
+
+@ 0 8 0 1edcd62601e272491b81dcdc3a66451c
++   entry #read   il codice che legge un valore di questo tipo da un'espressione `String`, generato durante l'espansione della macro
++       Chiamato dalla macro di derivazione con un `Term of String` per il testo del campo, dove
++       un `Quotes` è nell'ambito; il `Macro[Self]` che dà viene inserito nel reader generato al
++       posto di qualsiasi chiamata. Un'espressione quotata è un `Term` dove se ne attende uno,
++       quindi il corpo si scrive come un'espressione quotata.
++   entry #readRuntime   legge a runtime un valore di questo tipo da un testo, quando l'istanza non può essere valutata durante l'espansione
++       Deve dare lo stesso risultato del codice generato da `#read`, poiché quale dei due venga
++       usato dipende da dove l'istanza è definita e da come il programma viene compilato.

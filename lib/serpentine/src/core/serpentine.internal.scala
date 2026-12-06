@@ -32,11 +32,11 @@
                                                                                                   */
 package serpentine
 
-import scala.collection.immutable.{List, Nil}
-import scala.quoted.*
+import scala.quoted.Quotes
 
 import anticipation.*
 import gigantism.*
+import murmuration.*
 import prepositional.*
 import vacuous.*
 
@@ -44,95 +44,83 @@ object internal:
   // The platform-aware `p"…"` literal macro (which decodes POSIX/Windows paths) lives in galilei
   // with the OS platform types; the generic compile-time path helpers below stay here.
 
-  private def plane[path <: Path: Type](using Quotes): Optional[quotes.reflect.Symbol] =
-    import quotes.reflect.*
+  // The plane of a path's type, where it is known: not left abstract.
+  private def plane(path: Type)(using Quotes): Optional[Type] = path match
+    case '[Path { type Plane = plane }] =>
+      Type[plane].symbol.let:
+        case Symbol.Abstract(_) => Unset
+        case _                  => Type[plane]
 
-    Type.of[path] match
-      case '[type topic; Path { type Plane = plane }] =>
-        if !TypeRepr.of[plane].typeSymbol.isAbstractType then TypeRepr.of[plane].typeSymbol
-        else Unset
+    case _ =>
+      Unset
 
-      case _ =>
-        Unset
+  private def limit(path: Type)(using Quotes): Optional[Symbol] = path match
+    case '[Path { type Limit = limit }] =>
+      if Type[limit].singleton then Type[limit].symbol else Unset
 
-  private def limit[path <: Path: Type](using Quotes): Optional[quotes.reflect.Symbol] =
-    import quotes.reflect.*
+    case _ =>
+      Unset
 
-    Type.of[path].match
-      case '[type limit; Path { type Limit = limit }] =>
-        val typeRepr = TypeRepr.of[limit]
-        if typeRepr.isSingleton then typeRepr.typeSymbol else Unset
-
-      case _ =>
-        Unset
-
-
-  private def topic[path <: Path: Type](using Quotes)
-  :   Optional[Either[List[String], List[String]]] =
-
-    import quotes.reflect.*
-
-
-    def decompose[path: Type](done: List[String] = Nil)
+  private def topic(path: Type)(using Quotes): Optional[Either[List[String], List[String]]] =
+    def decompose(tuple: Type, done: List[String] = Nil)
     :   Optional[Either[List[String], List[String]]] =
 
-      Type.of[path] match
+      tuple match
         case '[type head; type tail <: Tuple; head *: tail] =>
-          TypeRepr.of[head].absolve match
-            case ConstantType(StringConstant(element)) =>
-              decompose[tail](element :: done)
+          Type[head].absolve match
+            case Type.Constant(element: String) => decompose(Type[tail], element :: done)
 
         case '[EmptyTuple] =>
           Right(done.reverse)
 
         case _ =>
-          if done.isEmpty then Unset else Left(done.reverse)
+          if List.nil(done) then Unset else Left(done.reverse)
 
-    Type.of[path] match
-      case '[type topic <: Tuple; Path { type Topic = topic }] => decompose[topic]()
+    path match
+      case '[type topic <: Tuple; Path { type Topic = topic }] => decompose(Type[topic])
       case _                                                   => Unset
 
+  private def sameRoot(left: Type, right: Type)(using Quotes): Optional[Boolean] =
+    val leftPlane = plane(left).let(_.symbol)
 
-  private def sameRoot[left <: Path: Type, right <: Path: Type](using Quotes): Optional[Boolean] =
-    import quotes.reflect.*
+    // Whether the plane both paths are on says it has one root, so that they share it.
+    def uniqueRoot: Boolean =
+      val member = leftPlane.let(_.typeMember("UniqueRoot".tt)).let:
+        case Symbol.Alias(member) => member.tpe.dealias
+        case _                    => Unset
 
-    limit[left].present && limit[left] == limit[right] || plane[left] == plane[right] &&
-      {
-        val uniqueRoot = plane[left].let(_.typeMember("UniqueRoot")).let: member =>
-          if member.exists then member.typeRef.dealias else Unset
+      member.lay(false):
+        case Type.Constant(boolean: Boolean) => boolean
+        case _                               => false
 
-        uniqueRoot.lay(false):
-          case ConstantType(BooleanConstant(boolean)) => boolean
-          case _                                      => false
-      }
+    limit(left).present && limit(left) == limit(right) ||
+      leftPlane == plane(right).let(_.symbol) && uniqueRoot
 
-
-  def toward[subject <: Path: Type, target <: Path: Type]
-    ( subject: Expr[subject], target: Expr[target] )
+  def toward[subject <: Path: Lucid, target <: Path: Lucid]
+    ( subject: Term of subject, target: Term of target )
   :   Macro[Relative] =
-
-    import quotes.reflect.*
 
     conjunction[target, subject](target, subject).absolve match
       case '{type base <: Path; $base: base} =>
-        plane[target].let(_.typeRef.asType).or(Type.of[Any]).absolve match
+        plane(Type[target]).or(Type[Any]).absolve match
           case '[plane] =>
-            topic[subject].let:
+            topic(Type[subject]).let:
               case Right(subjectDescent) =>
-                topic[base].let:
+                topic(Type[base]).let:
                   case Right(baseDescent) =>
-                    val ascent: Int = subjectDescent.length - baseDescent.length
+                    val ascent: Int = List.size(subjectDescent) - List.size(baseDescent)
 
-                    ConstantType(IntConstant(ascent)).asType.absolve match
+                    Type.Constant(ascent).absolve match
                       case '[type limit <: Int; limit] =>
-                        topic[target].let:
+                        topic(Type[target]).let:
                           case Right(targetDescent) =>
-                            val descent = targetDescent.dropRight(baseDescent.length)
+                            val descent =
+                              without(targetDescent.reverse, List.size(baseDescent)).reverse
 
-                            tuple(descent).asType.absolve match
+                            tuple(descent).absolve match
                               case '[type tuple <: Tuple; tuple] =>
-                                val varargs = Varargs(descent.map(Expr[Text](_)))
-                                '{Relative[plane, tuple, limit](${Expr(ascent)}, $varargs*)}
+                                val varargs = elements(descent)
+                                '{Relative[plane, tuple, limit](${Term(ascent)}, $varargs*)}
 
                           case Left(_) => Unset
 
@@ -145,19 +133,19 @@ object internal:
                 val ascent = '{$subject.depth - $base.depth}
                 '{Relative[plane, Tuple, Nat]($ascent, $target.descent.take($depth)*)}
 
-
-  def conjunction[left <: Path: Type, right <: Path: Type](left: Expr[left], right: Expr[right])
+  def conjunction[left <: Path: Lucid, right <: Path: Lucid]
+    ( left: Term of left, right: Term of right )
   :   Macro[Path] =
 
-    if !sameRoot[left, right].or(false) then '{$left.calculate($right)} else
-      topic[left] match
+    if !sameRoot(Type[left], Type[right]).or(false) then '{$left.calculate($right)} else
+      topic(Type[left]) match
         case Right(leftDescent) =>
-          topic[right] match
+          topic(Type[right]) match
             case Right(rightDescent) =>
               val left2 = leftDescent.asInstanceOf[List[String]]
               val right2 = rightDescent.asInstanceOf[List[String]]
 
-              calculate(left2, right2).asType.absolve match
+              calculate(left2, right2).absolve match
                 case '[type tuple <: Tuple; tuple] =>
                   '{$left.calculate($right).asInstanceOf[Path of tuple]}
 
@@ -167,25 +155,30 @@ object internal:
         case _ =>
           '{$left.calculate($right)}
 
+  // The elements of a path, as the repeated argument of a `Relative`.
+  private def elements(descent: List[String]): Macro[scala.Seq[Text]] =
+    Term.varargs(descent.map { element => Term(element.tt): Term of Text })
 
-  private def tuple(elements: List[String])(using Quotes): quotes.reflect.TypeRepr =
-    import quotes.reflect.*
+  private def tuple(elements: List[String])(using Quotes): Type =
+    elements.fold(Type[EmptyTuple]: Type): (tuple, string) =>
+      Type.Applied(Type[*:], Type.Constant(string), tuple)
 
-    elements.foldLeft(TypeRepr.of[EmptyTuple]): (tuple, string) =>
-      (ConstantType(StringConstant(string)).asType, tuple.asType).absolve match
-        case ('[element], '[type tuple <: Tuple; tuple]) => TypeRepr.of[element *: tuple]
+  // A list without the first `count` of its elements: all of it, if `count` is not positive.
+  private def without(list: List[String], count: Int): List[String] = list match
+    case _ :: tail if count > 0 => without(tail, count - 1)
+    case _                      => list
 
-
-  private def calculate(left: List[String], right: List[String])(using Quotes)
-  :   quotes.reflect.TypeRepr =
-
-    val difference = left.length - right.length
-    val left0 = left.drop(difference).to(List)
-    val right0 = right.drop(-difference).to(List)
+  private def calculate(left: List[String], right: List[String])(using Quotes): Type =
+    val difference = List.size(left) - List.size(right)
+    val left0 = without(left, difference)
+    val right0 = without(right, -difference)
 
     def recur(left: List[String], right: List[String], size: Int, count: Int): List[String] =
-      if left.isEmpty then left0.drop(size - count)
-      else if left.head == right.head then recur(left.tail, right.tail, size + 1, count + 1)
-      else recur(left.tail, right.tail, size + 1, 0)
+      (left, right) match
+        case (leftHead :: leftTail, rightHead :: rightTail) =>
+          recur(leftTail, rightTail, size + 1, if leftHead == rightHead then count + 1 else 0)
+
+        case _ =>
+          without(left0, size - count)
 
     tuple(recur(left0, right0, 0, 0).reverse)

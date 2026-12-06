@@ -128,4 +128,18 @@ jiku 2 release
 @ 0 1 0 158fed07316a419c0f847bee08269a7d
 + entry .Xml2   the layer of `Xml`'s companion holding the tree-materializing read path and `in[Text over Xml]`
 
+@ 0 3 0 1bbfd6ba58c8a34e1c246f8fefd6ab0d
++       `Inlinable` is the macro-time counterpart of `Xml.Parsable`: a typeclass whose
++       `#parse` is a macro-time generator, given a `Term` for an `Xml.Reader` positioned
++       just inside an opened element and returning a `Term` for the decoded value, which the
+
+@ 0 1 0 083d0639b701426a16185c544e7422df
++       Reflects `Self` when `parse` is invoked, so no macro is needed: `Lucid[Self]` arrives
+
+@ 0 1 0 035d6916d9d1f01b182a9e4c23fe1737
++   entry #parse   the generator: a `Term` for the reader to a `Term` for the value
+
+@ 0 1 0 0d38c958c11f59261bdcd29cff1ca2e7
++       `Lucid[Self]` arrive with the call.
+
 @ 0 31 0 13f1a258bed76235171b2efbb48ddfe0

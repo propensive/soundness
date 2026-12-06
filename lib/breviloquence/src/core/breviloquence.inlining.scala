@@ -36,11 +36,13 @@ import scala.caps
 import scala.collection.immutable.Vector
 import scala.collection.immutable.{List, Nil}
 import scala.collection.mutable as scm
-import scala.quoted.*
+import scala.quoted.Quotes
 
 import anticipation.*
 import contingency.*
 import distillate.*
+import fulminate.*
+import gigantism.*
 import prepositional.*
 import vacuous.*
 
@@ -50,6 +52,14 @@ import vacuous.*
 // only be evaluated at expansion time by an in-macro staging compiler, which
 // `breviloquence.staged` contributes as an `Inlinable.Stager`; without it, such
 // a field takes the runtime seam, and a sum is not generated.
+//
+// `Inlinable`'s methods take and return `Term`s. Its reader and its tactic are capabilities,
+// which are no `Term`'s exact topic, so each is a term known by a bound,
+// `Term of (? <: Cbor.Reader)`: in a quote it is a value of that bound, whose methods are called.
+// What looks into types and symbols, and what builds trees, is written with Gigantism too. The
+// lists of this file's own model
+// are the stdlib's, indexed by position; a list which Gigantism gives or takes is native, and is
+// converted where the two meet.
 object inlining:
 
   // The runtime seam for a field type without an `Inlinable`: a nominal
@@ -91,7 +101,7 @@ object inlining:
   private class Cache:
     val instances: scm.HashMap[String, Option[Inlinable]] = scm.HashMap()
     val active: scm.Set[String] = scm.Set()
-    val roots: scm.HashMap[String, Expr[Any]] = scm.HashMap()
+    val roots: scm.HashMap[String, Term] = scm.HashMap()
 
   // A cache for generating a printer: its runtime tier resolves printers, not parsers.
   private final class PrintingCache extends Cache
@@ -110,48 +120,39 @@ object inlining:
 
   // A recursive occurrence of the root type reads (or writes) through the instance being
   // generated.
-  private def rootFor[fieldType: Type](using Quotes): Option[Expr[Any]] =
-    import quotes.reflect.*
-
-    val name = TypeRepr.of[fieldType].dealias.show
+  private def rootFor[fieldType: Lucid](using Quotes): Option[Term] =
+    val name = Type[fieldType].dealias.show.s
 
     ongoing.value.flatMap(_.roots.get(name))
 
+  // Whether two types refer to the same definition.
+  private def alike(left: Type, right: Type)(using Quotes): Boolean =
+    left.symbol.lay(false)(symbol => right.symbol.lay(false)(_ == symbol))
+
   // Whether an implicit-search result is the `import codecs.direct` fallback given, which a
   // nominal lookup must not take: it would expand this very generator again for the field.
-  private def blanket(using Quotes)(tree: quotes.reflect.Tree): Boolean =
-    import quotes.reflect.*
+  private def blanket(term: Term)(using Quotes): Boolean = term match
+    case Term.Inlined(_, body)        => blanket(body)
+    case Term.Apply(function, _*)     => blanket(function)
+    case Term.TypeApply(function, _*) => blanket(function)
+    case Term.Block(_, result)        => blanket(result)
 
-    tree match
-      case Inlined(_, _, body)    => blanket(body)
-      case Apply(function, _)     => blanket(function)
-      case TypeApply(function, _) => blanket(function)
-      case Block(_, expression)   => blanket(expression)
-
-      case other =>
-        val symbol = other.symbol
-
-        val owners =
-          List(TypeRepr.of[Cbor.Parsable2].typeSymbol, TypeRepr.of[Cbor.Printable2].typeSymbol)
-
-        symbol.name == "generated" && owners.contains(symbol.owner)
+    case other =>
+      other.symbol.lay(false): symbol =>
+        symbol.name.s == "generated" && symbol.owner.let(_.reference).lay(false): owner =>
+          alike(owner, Type[Cbor.Parsable2]) || alike(owner, Type[Cbor.Printable2])
 
   // A type with any `Form` refinement removed: a read of `Play in Cbor` infers the instance's
   // type as `Play { type Form = Cbor }`, whose codec is `Play`'s.
-  private def formless(using Quotes)(tpe: quotes.reflect.TypeRepr): quotes.reflect.TypeRepr =
-    import quotes.reflect.*
+  private def formless(tpe: Type)(using Quotes): Type = tpe.dealias match
+    case Type.Refinement(parent, name, _) if name.s == "Form" => formless(parent)
+    case other                                                => other
 
-    tpe.dealias match
-      case Refinement(parent, "Form", _) => formless(parent)
-      case other                         => other
-
-  private def resolve[field: Type](cache: Cache)(using Quotes): Option[Inlinable] =
-    import quotes.reflect.*
-
-    val tpe = TypeRepr.of[field].dealias
+  private def resolve[field: Lucid](cache: Cache)(using Quotes): Option[Inlinable] =
+    val tpe = Type[field].dealias
 
     builtinFor(tpe).orElse:
-      cache.instances.getOrElseUpdate(tpe.show, Inlinable.Stager.summon[field].map(unwrap))
+      cache.instances.getOrElseUpdate(tpe.show.s, Inlinable.Stager.summon[field].map(unwrap))
       . orElse(structuralFor[field](cache))
       . orElse(runtimeFor[field])
 
@@ -172,80 +173,75 @@ object inlining:
   // parser's inline context, the former fails to expand the blanket
   // `summonFrom` given for recursively-derived instances, and honest
   // capability-typed codecs fail to conform to the evidence query.
-  private def runtimeFor[field: Type](using Quotes): Option[Inlinable] =
-    import quotes.reflect.*
-
-    def searched(target: TypeRepr): Option[Expr[Any]] =
-      Implicits.search(target) match
-        case success: ImplicitSearchSuccess if !blanket(success.tree) => Some(success.tree.asExpr)
-        case _                                                        => None
+  private def runtimeFor[field: Lucid](using Quotes): Option[Inlinable] =
+    def searched(target: Type): Option[Term] = Term.summon(target).option.filter(!blanket(_))
 
     ongoing.value match
       case Some(_: PrintingCache) =>
-        rootFor[field].orElse(searched(TypeRepr.of[field is Cbor.Printable]))
+        rootFor[field].orElse(searched(Type[field is Cbor.Printable]))
         . map(NominalPrinter[field](_))
-        . orElse(searched(TypeRepr.of[field is Encodable in Cbor]).map(EncodedPrinter[field](_)))
+        . orElse(searched(Type[field is Encodable in Cbor]).map(EncodedPrinter[field](_)))
 
       case _ =>
-        rootFor[field].orElse(searched(TypeRepr.of[field is Cbor.Parsable]))
+        rootFor[field].orElse(searched(Type[field is Cbor.Parsable]))
         . map(RuntimeInlinable[field](_))
-        . orElse(searched(TypeRepr.of[field is Decodable in Cbor]).map(DecodedInlinable[field](_)))
+        . orElse(searched(Type[field is Decodable in Cbor]).map(DecodedInlinable[field](_)))
 
   // The printing counterparts of the runtime tiers: a nominal `Printable` (the recursion tie,
   // or a hand-written one), called in place, and the `Encodable` seam, whose tree is written
   // in place (an element encoding to `Unset` is written as `undefined`, as the derivation
   // writes it; a record field is handled by `productWrite`, which leaves it out).
-  private final class NominalPrinter[value](printable: Expr[Any]) extends Inlinable:
+  private final class NominalPrinter[value](printable: Term) extends Inlinable:
     type Self = value
 
-    def parse(reader: Expr[Cbor.Reader])(using Quotes, Type[value]): Expr[value] =
-      quotes.reflect.report.errorAndAbort("a printer cannot parse")
+    def parse(reader: Term of (? <: Cbor.Reader))(using Quotes, Lucid[value]): Term of value =
+      halt(m"a printer cannot parse")
 
     override def prints: Boolean = true
 
-    override def write(value: Expr[value], out: Expr[AnyRef])(using Quotes, Type[value])
-    :   Expr[Unit] =
+    override def write(value: Term of value, out: Term of AnyRef)(using Quotes, Lucid[value])
+    :   Term of Unit =
 
       '{Cbor.Printable.writeField[value]($printable.asInstanceOf[AnyRef], $value, $out)}
 
-  private final class EncodedPrinter[value](val encodable: Expr[Any]) extends Inlinable:
+  private final class EncodedPrinter[value](val encodable: Term) extends Inlinable:
     type Self = value
 
-    def parse(reader: Expr[Cbor.Reader])(using Quotes, Type[value]): Expr[value] =
-      quotes.reflect.report.errorAndAbort("a printer cannot parse")
+    def parse(reader: Term of (? <: Cbor.Reader))(using Quotes, Lucid[value]): Term of value =
+      halt(m"a printer cannot parse")
 
     override def prints: Boolean = true
 
-    override def write(value: Expr[value], out: Expr[AnyRef])(using Quotes, Type[value])
-    :   Expr[Unit] =
+    override def write(value: Term of value, out: Term of AnyRef)(using Quotes, Lucid[value])
+    :   Term of Unit =
 
       ' {
           val typed = $encodable.asInstanceOf[value is Encodable in Cbor]
           Cbor.Printable.writeAst($out, Cbor.unseal(typed.encoded($value)))
         }
 
-  private final class RuntimeInlinable[value](parsable: Expr[Any]) extends Inlinable:
+  private final class RuntimeInlinable[value](parsable: Term) extends Inlinable:
     type Self = value
 
-    def parse(reader: Expr[Cbor.Reader])(using Quotes, Type[value]): Expr[value] =
+    def parse(reader: Term of (? <: Cbor.Reader))(using Quotes, Lucid[value]): Term of value =
       ' {
           Cbor.Parsable.parseField[value]
             ( $parsable.asInstanceOf[AnyRef], $reader.asInstanceOf[AnyRef] )
         }
 
-    override def absent(tactic: Expr[Tactic[Cbor.Error]])(using Quotes, Type[value])
-    :   Expr[value] =
+    override def absent(tactic: Term of (? <: Tactic[Cbor.Error]))(using Quotes, Lucid[value])
+    :   Term of value =
 
       '{Cbor.Parsable.absentField[value]($parsable.asInstanceOf[AnyRef])(using $tactic)}
 
-  private final class DecodedInlinable[value](decodable: Expr[Any]) extends Inlinable:
+  private final class DecodedInlinable[value](decodable: Term) extends Inlinable:
     type Self = value
 
-    def parse(reader: Expr[Cbor.Reader])(using Quotes, Type[value]): Expr[value] =
+    def parse(reader: Term of (? <: Cbor.Reader))(using Quotes, Lucid[value]): Term of value =
       '{$decodable.asInstanceOf[value is Decodable in Cbor].decoded($reader.value())}
 
-    override def absent(tactic: Expr[Tactic[Cbor.Error]])(using Quotes, Type[value])
-    :   Expr[value] =
+    override def absent(tactic: Term of (? <: Tactic[Cbor.Error]))(using Quotes, Lucid[value])
+    :   Term of value =
 
       ' {
           $decodable.asInstanceOf[value is Decodable in Cbor]
@@ -257,10 +253,10 @@ object inlining:
   // runs interpreted. A local def keeps each generated method
   // JIT-compilable while the call stays monomorphic and direct. Leaf
   // generators stay inline.
-  private def nested[fieldType: Type]
-    ( instance: Inlinable { type Self = fieldType }, reader: Expr[Cbor.Reader] )
+  private def nested[fieldType: Lucid]
+    ( instance: Inlinable { type Self = fieldType }, reader: Term of (? <: Cbor.Reader) )
     ( using Quotes )
-  :   Expr[fieldType] =
+  :   Term of fieldType =
 
     instance match
       case _: Inlinable.ProductInlinable[?] | _: Inlinable.IterableInlinable[?]
@@ -276,80 +272,63 @@ object inlining:
   // `Data`, read off the result of `Cbor.Reader.byteString` rather than quoted as
   // `Type.of[Data]`: under capture checking, a quoted `Array[Byte]^{}` unpickles as
   // `Array[Byte]^{any.rd}`, which no longer conforms to the type it was quoted from.
-  private def dataType(using Quotes): quotes.reflect.TypeRepr =
-    import quotes.reflect.*
+  private def dataType(using Quotes): Type =
+    Symbol.Class.named("breviloquence.Cbor.Reader".tt).let(_.method("byteString".tt))
+    . or(halt(m"Cbor.Reader has no byteString method"))
+    . result
 
-    val reader = TypeRepr.of[Cbor.Reader]
-
-    reader.memberType(reader.typeSymbol.methodMember("byteString").head).absolve match
-      case MethodType(_, _, result) => result
-
-  private def builtinFor(using Quotes)(tpe: quotes.reflect.TypeRepr): Option[Inlinable] =
-    import quotes.reflect.*
-
-    if tpe =:= TypeRepr.of[Int] then Some(Inlinable.int)
-    else if tpe =:= TypeRepr.of[Long] then Some(Inlinable.long)
-    else if tpe =:= TypeRepr.of[Double] then Some(Inlinable.double)
-    else if tpe =:= TypeRepr.of[Float] then Some(Inlinable.float)
-    else if tpe =:= TypeRepr.of[Boolean] then Some(Inlinable.boolean)
-    else if tpe =:= TypeRepr.of[Text] then Some(Inlinable.text)
-    else if tpe =:= TypeRepr.of[String] then Some(Inlinable.string)
+  private def builtinFor(tpe: Type)(using Quotes): Option[Inlinable] =
+    if tpe =:= Type[Int] then Some(Inlinable.int)
+    else if tpe =:= Type[Long] then Some(Inlinable.long)
+    else if tpe =:= Type[Double] then Some(Inlinable.double)
+    else if tpe =:= Type[Float] then Some(Inlinable.float)
+    else if tpe =:= Type[Boolean] then Some(Inlinable.boolean)
+    else if tpe =:= Type[Text] then Some(Inlinable.text)
+    else if tpe =:= Type[String] then Some(Inlinable.string)
     else if tpe =:= dataType then Some(Inlinable.byteString)
-    else if tpe =:= TypeRepr.of[Cbor] then Some(Inlinable.cbor)
+    else if tpe =:= Type[Cbor] then Some(Inlinable.cbor)
     else None
 
   // The opaque prelude `List`/`Set`/`Sequence` map to their underlying stdlib
   // collection (used to summon a `Factory`, since the opaque companion exposes
   // only a `Conversion`, not a direct instance).
-  private def aliasCollectionUnderlying(using Quotes)(tpe: quotes.reflect.TypeRepr)
-  :   Option[quotes.reflect.TypeRepr] =
-
-    import quotes.reflect.*
-    val listSym   = TypeRepr.of[proscenium.List[Any]].typeSymbol
-    val setSym    = TypeRepr.of[proscenium.Set[Any]].typeSymbol
-    val seriesSym = TypeRepr.of[proscenium.Sequence[Any]].typeSymbol
-
+  private def aliasCollectionUnderlying(tpe: Type)(using Quotes): Option[Type] =
     tpe.dealias match
-      case AppliedType(constructor, List(element)) if constructor.typeSymbol == listSym =>
-        Some(TypeRepr.of[scala.collection.immutable.List].appliedTo(element))
-
-      case AppliedType(constructor, List(element)) if constructor.typeSymbol == setSym =>
-        Some(TypeRepr.of[scala.collection.immutable.Set].appliedTo(element))
-
-      case AppliedType(constructor, List(element)) if constructor.typeSymbol == seriesSym =>
-        Some(TypeRepr.of[Vector].appliedTo(element))
+      case Type.Applied(constructor, element) =>
+        if alike(constructor, Type[proscenium.List[Any]])
+        then Some(Type.Applied(Type[scala.collection.immutable.List], element))
+        else if alike(constructor, Type[proscenium.Set[Any]])
+        then Some(Type.Applied(Type[scala.collection.immutable.Set], element))
+        else if alike(constructor, Type[proscenium.Sequence[Any]])
+        then Some(Type.Applied(Type[Vector], element))
+        else None
 
       case _ =>
         None
 
-  private def structuralFor[field: Type](cache: Cache)(using Quotes): Option[Inlinable] =
-    import quotes.reflect.*
-
-    val tpe = TypeRepr.of[field].dealias
+  private def structuralFor[field: Lucid](cache: Cache)(using Quotes): Option[Inlinable] =
+    val tpe = Type[field].dealias
 
     // A `Map` is an `Iterable` of pairs, but its wire form is a CBOR map,
     // not an array — it stays on the seam (the AST `mapDecodable`).
-    val isMap = tpe.derivesFrom(Symbol.requiredClass("scala.collection.Map"))
+    val isMap = tpe <:< Type[scala.collection.Map[?, ?]]
 
     // The opaque prelude `List`/`Set`/`Sequence` don't conform to `Iterable`, so
     // recognize their type constructors by symbol; each stages as an array
     // exactly like a stdlib collection (the element becomes the recursion
     // point, so `List[Tree]` inside `Tree` degrades `Tree`, not the whole list).
-    val listSym   = TypeRepr.of[proscenium.List[Any]].typeSymbol
-    val setSym    = TypeRepr.of[proscenium.Set[Any]].typeSymbol
-    val seriesSym = TypeRepr.of[proscenium.Sequence[Any]].typeSymbol
-
     val isAliasCollection = tpe match
-      case AppliedType(constructor, _) =>
-        val sym = constructor.typeSymbol
-        sym == listSym || sym == setSym || sym == seriesSym
+      case Type.Applied(constructor, _*) =>
+        alike(constructor, Type[proscenium.List[Any]]) ||
+          alike(constructor, Type[proscenium.Set[Any]]) ||
+          alike(constructor, Type[proscenium.Sequence[Any]])
 
       case _ =>
         false
 
-    if !isMap && (tpe <:< TypeRepr.of[Iterable[Any]] || isAliasCollection) then tpe match
-      case AppliedType(_, arguments) =>
-        arguments.last.asType.absolve match
+    if !isMap && (tpe <:< Type[Iterable[Any]] || isAliasCollection) then tpe match
+      case Type.Applied(_, arguments*) =>
+        arguments.last.absolve match
           case '[element] =>
             resolve[element](cache).map: instance =>
               Inlinable.IterableInlinable[element]
@@ -359,7 +338,7 @@ object inlining:
         None
     // A recursive occurrence degrades to the runtime seam, whose
     // derivation is lazy.
-    else if cache.active.contains(tpe.show) then None
+    else if cache.active.contains(tpe.show.s) then None
     else if productSupported(tpe) then Some(Inlinable.ProductInlinable[field]())
     else sumFor[field](cache)
 
@@ -370,106 +349,106 @@ object inlining:
   // scan-ahead of one map entry. Anything else — singleton variants,
   // `@name` renames, an unresolvable variant, a custom discriminator —
   // degrades to the runtime seam, preserving the derived semantics exactly.
-  private def sumFor[field: Type](cache: Cache)(using Quotes): Option[Inlinable] =
-    sumVariants(quotes.reflect.TypeRepr.of[field].dealias).flatMap: variants =>
+  private def sumFor[field: Lucid](cache: Cache)(using Quotes): Option[Inlinable] =
+    sumVariants(Type[field].dealias).flatMap: variants =>
       val resolvable = variants.forall: (_, variantType) =>
-        variantType.asType.absolve match
+        variantType.absolve match
           case '[variantType] => resolve[variantType](cache).isDefined
 
       if !resolvable then None
       else Inlinable.Stager.discriminantKey[field].map: key =>
-        Inlinable.SumInlinable[field](key, sumPrints(quotes.reflect.TypeRepr.of[field], key))
+        Inlinable.SumInlinable[field](key, sumPrints(Type[field], key))
+
+  // Whether a type is an application of a type constructor to arguments.
+  private def applied(tpe: Type): Boolean = tpe match
+    case Type.Applied(_, _*) => true
+    case _                   => false
+
+  // The fields of a case class, in the order of its parameters.
+  private def caseFields(classSymbol: Symbol.Class)(using Quotes): List[Symbol.Field] =
+    proscenium.List.iterator(classSymbol.fields).toList
 
   // The variants of a stageable sealed sum: `(label, type)` per variant, or
   // `None` when the shape is unsupported.
-  private def sumVariants(using Quotes)(tpe: quotes.reflect.TypeRepr)
-  :   Option[List[(String, quotes.reflect.TypeRepr)]] =
+  private def sumVariants(tpe: Type)(using Quotes): Option[List[(String, Type)]] =
+    tpe.classSymbol.option.flatMap: classSymbol =>
+      val children = proscenium.List.iterator(classSymbol.children).toList
 
-    import quotes.reflect.*
-
-    tpe.classSymbol.flatMap: classSymbol =>
-      val applied = tpe match
-        case AppliedType(_, _) => true
-        case _                 => false
-
-      val children = classSymbol.children
+      val variants = children.collect:
+        case Symbol.Class(child) if child.caseClass && !hasRenames(child) =>
+          (child.name.s, child.tpe)
 
       val supported =
-        !applied &&
-          classSymbol.flags.is(Flags.Sealed) &&
-          children.nonEmpty &&
-          children.forall: child =>
-            child.isClassDef && child.flags.is(Flags.Case) && !hasRenames(child)
+        !applied(tpe) && classSymbol.sealedClass && children.nonEmpty &&
+          variants.length == children.length
 
-      if supported then Some(children.map { child => (child.name, child.typeRef) }) else None
+      if supported then Some(variants) else None
 
-  private def productSupported(using Quotes)(tpe: quotes.reflect.TypeRepr): Boolean =
-    import quotes.reflect.*
+  private def productSupported(tpe: Type)(using Quotes): Boolean =
+    tpe.classSymbol.lay(false): classSymbol =>
+      // A class which a method or a value owns is local to it.
+      val local = classSymbol.owner match
+        case Symbol.Method(_) | Symbol.Field(_) => true
+        case _                                  => false
 
-    tpe.classSymbol.exists: classSymbol =>
-      classSymbol.flags.is(Flags.Case) &&
-        !classSymbol.owner.isTerm &&
-        (tpe match { case AppliedType(_, _) => false case _ => true }) &&
-        classSymbol.primaryConstructor.paramSymss
-          . filterNot(_.exists(_.isTypeParam)).length == 1 &&
+      classSymbol.caseClass && !local && !applied(tpe) &&
+        proscenium.List.iterator(classSymbol.constructor.parameters).length == 1 &&
         !hasRenames(classSymbol)
 
   // `@name` renames resolve through inline machinery the structural
   // generator does not replicate; annotated records stay on the AST path.
-  private def hasRenames(using Quotes)(classSymbol: quotes.reflect.Symbol): Boolean =
-    import quotes.reflect.*
+  private def hasRenames(classSymbol: Symbol.Class)(using Quotes): Boolean =
+    val parameters: List[Symbol] =
+      proscenium.List.iterator(classSymbol.constructor.parameters)
+      . flatMap(proscenium.List.iterator(_)).toList
 
-    val annotated =
-      classSymbol.primaryConstructor.paramSymss.flatten.filterNot(_.isTypeParam)
-        . flatMap(_.annotations) ++
-        classSymbol.caseFields.flatMap(_.annotations)
+    val annotated = (parameters ++ caseFields(classSymbol)).flatMap: symbol =>
+      proscenium.List.iterator(symbol.annotations)
 
-    annotated.exists: annotation => annotation.tpe <:< TypeRepr.of[adversaria.name[?]]
+    annotated.exists: annotation => annotation.tpe <:< Type[adversaria.name[?]]
 
   // ── The collection generator ───────────────────────────────────────────
   // Mirrors the AST `collectionDecodable` exactly: a definite array is
   // count-driven, an indefinite one Break-terminated — with the element's
   // generated code inlined into the loop.
-  private[breviloquence] def iterableBody[collection: Type]
-    ( reader: Expr[Cbor.Reader], element0: Inlinable )
+  private[breviloquence] def iterableBody[collection: Lucid]
+    ( reader: Term of (? <: Cbor.Reader), element0: Inlinable )
     ( using Quotes )
-  :   Expr[collection] =
+  :   Term of collection =
 
-    import quotes.reflect.*
-
-    TypeRepr.of[collection].dealias match
-      case AppliedType(_, arguments) =>
+    Type[collection].dealias match
+      case Type.Applied(_, arguments*) =>
         // The opaque prelude collections have no direct `Factory`, so build at
         // the underlying stdlib type and cast the result (a no-op at erasure).
-        val factoryType =
-          aliasCollectionUnderlying(TypeRepr.of[collection]).getOrElse(TypeRepr.of[collection])
+        val factoryType: Type =
+          aliasCollectionUnderlying(Type[collection]).getOrElse(Type[collection])
 
-        (arguments.last.asType, factoryType.asType).absolve match
-          case ('[element], '[stdlib]) =>
-            val instance = element0.asInstanceOf[Inlinable { type Self = element }]
+        arguments.last.absolve match
+          case '[element] => factoryType.absolve match
+            case '[stdlib] =>
+              val instance = element0.asInstanceOf[Inlinable { type Self = element }]
 
-            ' {
-                def parseElement(): element = ${instance.parse(reader)}
-                val factory = infer[scala.collection.Factory[element, stdlib]]
-                val builder = factory.newBuilder
-                val tactic = infer[Tactic[Cbor.Error]]
-                var remaining = CborParser.of($reader.rawParser).directOpenArray()(using tactic)
-                var run = remaining != 0
+              ' {
+                  def parseElement(): element = ${instance.parse(reader)}
+                  val factory = infer[scala.collection.Factory[element, stdlib]]
+                  val builder = factory.newBuilder
+                  val tactic = infer[Tactic[Cbor.Error]]
+                  var remaining = CborParser.of($reader.rawParser).directOpenArray()(using tactic)
+                  var run = remaining != 0
 
-                while run do
-                  if remaining < 0 && CborParser.of($reader.rawParser).directBreak()(using tactic)
-                  then run = false
-                  else
-                    builder += parseElement()
-                    remaining -= 1
-                    if remaining == 0 then run = false
+                  while run do
+                    if remaining < 0 && CborParser.of($reader.rawParser).directBreak()(using tactic)
+                    then run = false
+                    else
+                      builder += parseElement()
+                      remaining -= 1
+                      if remaining == 0 then run = false
 
-                builder.result().asInstanceOf[collection]
-              }
+                  builder.result().asInstanceOf[collection]
+                }
 
       case _ =>
-        report.errorAndAbort
-          ( "an inlinable collection requires an applied collection type" )
+        halt(m"an inlinable collection requires an applied collection type")
 
   // ── The product generator ──────────────────────────────────────────────
   // Self-contained monomorphic record parsing, mirroring the AST record
@@ -478,40 +457,44 @@ object inlining:
   // consumed name against literal strings; unknown keys and non-text-keyed
   // entries are skipped), first occurrence read per key, declared defaults
   // then absent semantics for missing fields, direct construction.
-  private[breviloquence] def productBody[product: Type](reader: Expr[Cbor.Reader])(using Quotes)
-  :   Expr[product] =
+  private[breviloquence] def productBody[product: Lucid]
+    ( reader: Term of (? <: Cbor.Reader) )
+    ( using Quotes )
+  :   Term of product =
 
     productBody[product](reader, continued())
 
-  private def productBody[product: Type](reader: Expr[Cbor.Reader], cache: Cache)(using Quotes)
-  :   Expr[product] =
+  private def productBody[product: Lucid]
+    ( reader: Term of (? <: Cbor.Reader), cache: Cache )
+    ( using Quotes )
+  :   Term of product =
 
-    import quotes.reflect.*
-
-    cache.active += TypeRepr.of[product].dealias.show
+    val name = Type[product].dealias.show.s
+    cache.active += name
 
     try productBody0[product](reader, cache)
-    finally cache.active -= TypeRepr.of[product].dealias.show
+    finally cache.active -= name
 
-  private def productBody0[product: Type](reader: Expr[Cbor.Reader], cache: Cache)(using Quotes)
-  :   Expr[product] =
+  private def productBody0[product: Lucid]
+    ( reader: Term of (? <: Cbor.Reader), cache: Cache )
+    ( using Quotes )
+  :   Term of product =
 
-    import quotes.reflect.*
-
-    val tpe = TypeRepr.of[product].dealias
+    val tpe = Type[product].dealias
 
     if !productSupported(tpe) then
-      report.errorAndAbort
-        ( s"${tpe.show} is not an inlinable product (a non-generic, top-level " +
-          "or object-nested case class with a single parameter list and no `@name` renames); " +
-          "use a `Decodable in Cbor`" )
+      halt:
+        m"""
+          ${tpe.show} is not an inlinable product (a non-generic, top-level or object-nested
+          case class with a single parameter list and no `@name` renames); use a
+          `Decodable in Cbor`
+        """
 
-    val classSymbol = tpe.classSymbol.get
-    val ctor = classSymbol.primaryConstructor
-    val fields = classSymbol.caseFields
+    val classSymbol = tpe.classSymbol.or(halt(m"${tpe.show} is not a class"))
+    val fields = caseFields(classSymbol)
     val arity = fields.length
-    val fieldNames: List[String] = fields.map(_.name)
-    val fieldTypes: List[TypeRepr] = fields.map: field => tpe.memberType(field).dealias
+    val fieldNames: List[String] = fields.map(_.name.s)
+    val fieldTypes: List[Type] = fields.map: field => tpe.memberType(field).dealias
 
     // Field names pack exactly as `directKeyWord` packs wire keys: 1-16
     // bytes, all 7-bit ASCII, little-endian into a low and high word.
@@ -536,60 +519,52 @@ object inlining:
     val packedNames: List[Option[(Long, Long)]] = List.range(0, arity).map(packedName)
 
     def body
-      ( tactic: Expr[Tactic[Cbor.Error]],
-        parser: Expr[CborParser] )
-    :   Expr[product] =
+      ( tactic: Term of (? <: Tactic[Cbor.Error]),
+        parser: Term of (? <: CborParser) )
+    :   Term of product =
 
-      val owner = Symbol.spliceOwner
+      def zero(fieldType: Type): Term =
+        if fieldType =:= Type[Int] then Term(0)
+        else if fieldType =:= Type[Long] then Term(0L)
+        else if fieldType =:= Type[Double] then Term(0.0)
+        else if fieldType =:= Type[Float] then Term(0.0f)
+        else if fieldType =:= Type[Boolean] then Term(false)
+        else fieldType.absolve match
+          case '[fieldType] => '{null.asInstanceOf[fieldType]}
 
-      val slots = List.range(0, arity).map: index =>
-        Symbol.newVal(owner, "slot"+index, fieldTypes(index), Flags.Mutable, Symbol.noSymbol)
+      val slots: List[Definition.Val] = List.range(0, arity).map: index =>
+        Definition.Var(("slot"+index).tt, fieldTypes(index), zero(fieldTypes(index)))
 
-      val seens = List.range(0, arity).map: index =>
-        Symbol.newVal(owner, "seen"+index, TypeRepr.of[Boolean], Flags.Mutable, Symbol.noSymbol)
+      val seens: List[Definition.Val] = List.range(0, arity).map: index =>
+        Definition.Var(("seen"+index).tt, Type[Boolean], Term(false))
 
-      def zero(fieldType: TypeRepr): Term =
-        if fieldType =:= TypeRepr.of[Int] then Literal(IntConstant(0))
-        else if fieldType =:= TypeRepr.of[Long] then Literal(LongConstant(0L))
-        else if fieldType =:= TypeRepr.of[Double] then Literal(DoubleConstant(0.0))
-        else if fieldType =:= TypeRepr.of[Float] then Literal(FloatConstant(0.0f))
-        else if fieldType =:= TypeRepr.of[Boolean] then Literal(BooleanConstant(false))
-        else fieldType.asType.absolve match
-          case '[fieldType] => '{null.asInstanceOf[fieldType]}.asTerm
-
-      val slotDefs = List.range(0, arity).map: index =>
-        ValDef(slots(index), Some(zero(fieldTypes(index))))
-
-      val seenDefs = List.range(0, arity).map: index =>
-        ValDef(seens(index), Some(Literal(BooleanConstant(false))))
-
-      val unit = Literal(UnitConstant())
+      val unit: Term = '{()}
 
       // Builtins read straight off the parser bound once per record,
       // skipping the Cbor.Reader rim entirely.
-      def builtinDirect(tpe: TypeRepr): Option[Expr[Any]] =
-        if tpe =:= TypeRepr.of[Int] then Some('{$parser.directLong()(using $tactic).toInt})
-        else if tpe =:= TypeRepr.of[Long] then Some('{$parser.directLong()(using $tactic)})
-        else if tpe =:= TypeRepr.of[Double] then
+      def builtinDirect(tpe: Type): Option[Term] =
+        if tpe =:= Type[Int] then Some('{$parser.directLong()(using $tactic).toInt})
+        else if tpe =:= Type[Long] then Some('{$parser.directLong()(using $tactic)})
+        else if tpe =:= Type[Double] then
           Some('{$parser.directDouble()(using $tactic)})
-        else if tpe =:= TypeRepr.of[Float] then
+        else if tpe =:= Type[Float] then
           Some('{$parser.directDouble()(using $tactic).toFloat})
-        else if tpe =:= TypeRepr.of[Boolean] then
+        else if tpe =:= Type[Boolean] then
           Some('{$parser.directBoolean()(using $tactic)})
-        else if tpe =:= TypeRepr.of[Text] then
+        else if tpe =:= Type[Text] then
           Some('{$parser.directString()(using $tactic).tt})
-        else if tpe =:= TypeRepr.of[String] then
+        else if tpe =:= Type[String] then
           Some('{$parser.directString()(using $tactic)})
         else if tpe =:= dataType then
-          Some('{$parser.directBytes()(using $tactic)})
-        else if tpe =:= TypeRepr.of[Cbor] then
+          Some('{$parser.directBytes()(using $tactic)}.untyped)
+        else if tpe =:= Type[Cbor] then
           Some('{Cbor.ast($parser.value()(using $tactic))})
         else
           None
 
       // The absent expression per field, through the ladder.
-      def fieldAbsent(index: Int): Expr[Any] =
-        fieldTypes(index).asType.absolve match
+      def fieldAbsent(index: Int): Term =
+        fieldTypes(index).absolve match
           case '[fieldType] =>
             if builtinDirect(fieldTypes(index)).isDefined then
               '{Cbor.Parsable.missing[fieldType]()(using $tactic)}
@@ -604,18 +579,13 @@ object inlining:
       // One local def per field, shaped for the JIT: non-builtin bodies are
       // potentially large, so each is emitted once and *called* from its
       // dispatch arm.
-      val readDefs = List.range(0, arity).map: index =>
-        Symbol.newMethod
-          ( owner, "readField"+index,
-            MethodType(Nil)(_ => Nil, _ => fieldTypes(index)) )
-
-      val readDefDefs: List[Statement] = List.range(0, arity).map: index =>
-        fieldTypes(index).asType.absolve match
+      val readDefs: List[Definition.Method] = List.range(0, arity).map: index =>
+        fieldTypes(index).absolve match
           case '[fieldType] =>
-            val rhs: Expr[fieldType] =
+            val rhs: Term of fieldType =
               builtinDirect(fieldTypes(index)) match
                 case Some(direct) =>
-                  direct.asExprOf[fieldType]
+                  direct.narrow[fieldType]
 
                 case None =>
                   resolve[fieldType](cache) match
@@ -627,62 +597,66 @@ object inlining:
                     case None =>
                       '{inlining.fieldSeam[fieldType]($reader.asInstanceOf[AnyRef])}
 
-            DefDef(readDefs(index), _ => Some(rhs.asTerm.changeOwner(readDefs(index))))
+            Definition.Method(("readField"+index).tt, Nil.to(proscenium.List), fieldTypes(index)):
+              _ => rhs
 
-      def arms: List[CaseDef] = List.range(0, arity).map: index =>
+      def arms: List[Term.Case] = List.range(0, arity).map: index =>
         val readAndMark =
-          Block
-            ( List
-                ( Assign(Ref(slots(index)), Apply(Ref(readDefs(index)), Nil)),
-                  Assign(Ref(seens(index)), Literal(BooleanConstant(true))) ),
+          Term.Block
+            ( List[Statement]
+                ( Term.Assign(slots(index).ref, Term.Apply(readDefs(index).ref)),
+                  Term.Assign(seens(index).ref, Term(true)) )
+              . to(proscenium.List),
               unit )
+
+        val seen = seens(index).ref.narrow[Boolean]
 
         // First occurrence wins, as the AST path's immutable map builder: a
         // repeat key's value is skipped.
-        val rhs =
-          If
-            ( '{!${Ref(seens(index)).asExprOf[Boolean]}}.asTerm,
-              readAndMark,
-              '{$parser.directSkipValue()(using $tactic)}.asTerm )
+        val rhs = Term.If('{!$seen}, readAndMark, '{$parser.directSkipValue()(using $tactic)})
 
-        CaseDef(Literal(IntConstant(index)), None, rhs)
+        Term.Case(Pattern.Value(Term(index)), rhs)
 
-      def fallthrough =
-        CaseDef(Wildcard(), None, '{$parser.directSkipValue()(using $tactic)}.asTerm)
+      def fallthrough: Term.Case =
+        Term.Case(Pattern.Wildcard(), '{$parser.directSkipValue()(using $tactic)})
 
       val remaining =
-        Symbol.newVal(owner, "remaining", TypeRepr.of[Int], Flags.Mutable, Symbol.noSymbol)
+        Definition.Var("remaining".tt, Type[Int], '{$parser.directOpenMap()(using $tactic)})
 
-      val run = Symbol.newVal(owner, "run", TypeRepr.of[Boolean], Flags.Mutable, Symbol.noSymbol)
-      val remainingRef = Ref(remaining).asExprOf[Int]
-      val runRef = Ref(run).asExprOf[Boolean]
+      val remainingRef = remaining.ref.narrow[Int]
+      val run = Definition.Var("run".tt, Type[Boolean], '{$remainingRef != 0})
+      val runRef = run.ref.narrow[Boolean]
+      val miss: Term of Int = Term(-1)
 
-      def packedChainOver(wordRef: Expr[Long], highRef: Expr[Long])(index: Int): Term =
-        if index == arity then Literal(IntConstant(-1))
+      def packedChainOver(wordRef: Term of Long, highRef: Term of Long)(index: Int): Term =
+        if index == arity then miss
         else packedNames(index) match
           case None => packedChainOver(wordRef, highRef)(index + 1)
 
-          case Some((low, highWord)) =>
-            If
-              ( '{$wordRef == ${Expr(low)} && $highRef == ${Expr(highWord)}}.asTerm,
-                Literal(IntConstant(index)),
+          case Some((lowWord, highWord)) =>
+            val low: Term of Long = Term(lowWord)
+            val high: Term of Long = Term(highWord)
+
+            Term.If
+              ( '{$wordRef == $low && $highRef == $high},
+                Term(index),
                 packedChainOver(wordRef, highRef)(index + 1) )
 
       // With enough fields, a perfect hash of their packed names in place of the chain.
-      def packedDispatch(wordRef: Expr[Long], highRef: Expr[Long]): Term =
+      // `PerfectHash` takes and gives `Expr`s.
+      def packedDispatch(wordRef: Term of Long, highRef: Term of Long): Term =
         val entries = scala.collection.Iterator.range(0, arity).flatMap: index =>
           packedNames(index).iterator.map { case (low, highWord) => (index, low, highWord) }
 
-        val hashed = PerfectHash.dispatch(entries, wordRef, highRef, Expr(-1))
-        if hashed == null then packedChainOver(wordRef, highRef)(0) else hashed.asTerm
+        val hashed = PerfectHash.dispatch(entries, wordRef.expr, highRef.expr, miss.expr)
+        if hashed == null then packedChainOver(wordRef, highRef)(0) else hashed.nn.term
 
-      def namedChain(name: Expr[String], index: Int): Expr[Int] =
-        if index == arity then Expr(-1)
+      def namedChain(name: Term of String, index: Int): Term of Int =
+        if index == arity then miss
         else
-          ' {
-              if ${Expr(fieldNames(index))} == $name then ${Expr(index)}
-              else ${namedChain(name, index + 1)}
-            }
+          val field: Term of String = Term(fieldNames(index))
+          val position: Term of Int = Term(index)
+          '{if $field == $name then $position else ${namedChain(name, index + 1)}}
 
       // One entry step: read the key (packed fast path, general otherwise),
       // dispatch, then count the entry off. A non-text key arrives as a
@@ -690,79 +664,66 @@ object inlining:
       // decoder — the key is already consumed, and the unknown arm skips
       // the value.
       def step: Term =
-        val word =
-          Symbol.newVal(owner, "word", TypeRepr.of[Long], Flags.EmptyFlags, Symbol.noSymbol)
+        val word = Definition.Val("word".tt, Type[Long], '{$parser.directKeyWord()})
+        val high = Definition.Val("high".tt, Type[Long], '{$parser.directKeyHigh})
+        val wordRef = word.ref.narrow[Long]
+        val highRef = high.ref.narrow[Long]
 
-        val high =
-          Symbol.newVal(owner, "high", TypeRepr.of[Long], Flags.EmptyFlags, Symbol.noSymbol)
-
-        val found =
-          Symbol.newVal(owner, "found", TypeRepr.of[Int], Flags.EmptyFlags, Symbol.noSymbol)
-
-        val wordRef = Ref(word).asExprOf[Long]
-        val highRef = Ref(high).asExprOf[Long]
-
-        val opaque: Expr[Int] =
+        val opaque: Term of Int =
           ' {
               val name = $parser.directKeyName()(using $tactic)
               if name == null then -1 else ${namedChain('{name.nn}, 0)}
             }
 
         val resolveStep: Term =
-          If
-            ( '{$wordRef == Cbor.Reader.KeyOpaque}.asTerm,
-              opaque.asTerm,
-              Block
-                ( List(ValDef(high, Some('{$parser.directKeyHigh}.asTerm))),
-                  packedDispatch(wordRef, highRef) ) )
+          Term.If
+            ( '{$wordRef == Cbor.Reader.KeyOpaque},
+              opaque,
+              Term.Block
+                ( List[Statement](high).to(proscenium.List), packedDispatch(wordRef, highRef) ) )
+
+        val found = Definition.Val("found".tt, Type[Int], resolveStep)
+        val cases = (arms ::: List(fallthrough)).to(proscenium.List)
 
         val entry: Term =
-          Block
-            ( List
-                ( ValDef(word, Some('{$parser.directKeyWord()}.asTerm)),
-                  Block
-                    ( List(ValDef(found, Some(resolveStep))),
-                      Match(Ref(found), arms ::: List(fallthrough)) ),
-                  Assign(Ref(remaining), '{$remainingRef - 1}.asTerm) ),
-              If
-                ( '{$remainingRef == 0}.asTerm,
-                  Assign(Ref(run), Literal(BooleanConstant(false))),
-                  unit ) )
+          Term.Block
+            ( List[Statement]
+                ( word,
+                  Term.Block
+                    ( List[Statement](found).to(proscenium.List), Term.Match(found.ref, cases) ),
+                  Term.Assign(remaining.ref, '{$remainingRef - 1}) )
+              . to(proscenium.List),
+              Term.If('{$remainingRef == 0}, Term.Assign(run.ref, Term(false)), unit) )
 
-        If
-          ( '{$remainingRef < 0 && $parser.directBreak()(using $tactic)}.asTerm,
-            Assign(Ref(run), Literal(BooleanConstant(false))),
+        Term.If
+          ( '{$remainingRef < 0 && $parser.directBreak()(using $tactic)},
+            Term.Assign(run.ref, Term(false)),
             entry )
 
       val loop: List[Statement] =
-        readDefDefs :::
-          List
-            ( ValDef(remaining, Some('{$parser.directOpenMap()(using $tactic)}.asTerm)),
-              ValDef(run, Some('{$remainingRef != 0}.asTerm)),
-              While(runRef.asTerm, step) )
+        readDefs ::: List[Statement](remaining, run, Term.While(runRef, step))
 
       val absents: List[Term] = List.range(0, arity).map: index =>
-        fieldTypes(index).asType.absolve match
+        fieldTypes(index).absolve match
           case '[fieldType] =>
+            val position: Term of Int = Term(index)
+            val absent = fieldAbsent(index).narrow[fieldType]
+
             val resolveAbsent: Term =
-              Assign
-                ( Ref(slots(index)),
+              Term.Assign
+                ( slots(index).ref,
                   ' {
-                      val declared =
-                        wisteria.internal.default[product, fieldType](${Expr(index)})
+                      val declared = wisteria.internal.default[product, fieldType]($position)
+                      if !declared.absent then declared.asInstanceOf[fieldType] else $absent
+                    } )
 
-                      if !declared.absent then declared.asInstanceOf[fieldType]
-                      else ${fieldAbsent(index).asExprOf[fieldType]}
-                    }
+            val seen = seens(index).ref.narrow[Boolean]
+            Term.If('{!$seen}, resolveAbsent, unit)
 
-                  . asTerm )
+      val construct: Term = Term.construct(tpe, slots.map(_.ref).to(proscenium.List)*)
 
-            If('{!${Ref(seens(index)).asExprOf[Boolean]}}.asTerm, resolveAbsent, unit)
-
-      val construct: Term =
-        Apply(Select(New(Inferred(tpe)), ctor), slots.map { slot => Ref(slot) })
-
-      Block(slotDefs ::: seenDefs ::: loop ::: absents, construct).asExprOf[product]
+      Term.Block((slots ::: seens ::: loop ::: absents).to(proscenium.List), construct)
+      . narrow[product]
 
     // The parser is not bound to a local: every rim call reaches it through the reader's
     // carrier and an inline cast, the one form that is exclusive in every checking mode
@@ -777,52 +738,50 @@ object inlining:
   // parser is left where it started), then parsed from the start of the
   // map as its product — the discriminant entry skips as an unknown key —
   // exactly the AST disjunction's `discriminate` + `delegate` semantics.
-  private[breviloquence] def sumBody[sum: Type](reader: Expr[Cbor.Reader], key: String)
+  private[breviloquence] def sumBody[sum: Lucid](reader: Term of (? <: Cbor.Reader), key: String)
     ( using Quotes )
-  :   Expr[sum] =
+  :   Term of sum =
 
     sumBody[sum](reader, key, continued())
 
-  private def sumBody[sum: Type](reader: Expr[Cbor.Reader], key: String, cache: Cache)
+  private def sumBody[sum: Lucid](reader: Term of (? <: Cbor.Reader), key: String, cache: Cache)
     ( using Quotes )
-  :   Expr[sum] =
+  :   Term of sum =
 
-    import quotes.reflect.*
+    val name = Type[sum].dealias.show.s
+    cache.active += name
 
-    cache.active += TypeRepr.of[sum].dealias.show
+    try sumBody0[sum](reader, key, cache) finally cache.active -= name
 
-    try sumBody0[sum](reader, key, cache) finally cache.active -= TypeRepr.of[sum].dealias.show
-
-  private def sumBody0[sum: Type](reader: Expr[Cbor.Reader], key: String, cache: Cache)
+  private def sumBody0[sum: Lucid](reader: Term of (? <: Cbor.Reader), key: String, cache: Cache)
     ( using Quotes )
-  :   Expr[sum] =
+  :   Term of sum =
 
-    import quotes.reflect.*
-
-    val variants = sumVariants(TypeRepr.of[sum].dealias).getOrElse:
-      report.errorAndAbort
-        ( s"${TypeRepr.of[sum].show} is not an inlinable sum (a non-generic " +
-          "sealed type whose variants are all case classes without `@name` renames)" )
+    val variants = sumVariants(Type[sum].dealias).getOrElse:
+      halt:
+        m"""
+          ${Type[sum].show} is not an inlinable sum (a non-generic sealed type whose variants
+          are all case classes without `@name` renames)
+        """
 
     val arity = variants.length
 
-    def dispatch(index: Int, tag: Expr[String]): Expr[sum] =
+    def dispatch(index: Int, tag: Term of String): Term of sum =
       if index == arity then
         ' {
             provide[Tactic[wisteria.Variant.Error]]:
               abort(wisteria.Variant.Error[sum]($tag.tt))
           }
       else
-        variants(index)(1).asType.absolve match
+        variants(index)(1).absolve match
           case '[type variantType <: sum; variantType] =>
             val instance = resolve[variantType](cache).getOrElse:
-              report.errorAndAbort
-                ( s"no Inlinable for variant ${variants(index)(0)}" )
+              halt(m"no Inlinable for variant ${variants(index)(0)}")
 
             . asInstanceOf[Inlinable { type Self = variantType }]
 
             ' {
-                if $tag == ${Expr(variants(index)(0))} then
+                if $tag == ${Term(variants(index)(0))} then
                   def parseVariant(): variantType = ${instance.parse(reader)}
                   parseVariant()
                 else
@@ -831,7 +790,7 @@ object inlining:
 
     ' {
         val tactic = infer[Tactic[Cbor.Error]]
-        val tag = CborParser.of($reader.rawParser).directDiscriminant(${Expr(key)})(using tactic)
+        val tag = CborParser.of($reader.rawParser).directDiscriminant(${Term(key)})(using tactic)
 
         if tag == null then abort(Cbor.Error(Cbor.Error.Reason.Absent))(using tactic)
         else
@@ -851,24 +810,20 @@ object inlining:
   // left out of the count.
   private enum Printing:
     case Generated(instance: Inlinable)
-    case Seam(encodable: Expr[Any])
+    case Seam(encodable: Term)
 
-  private def printingFor[fieldType: Type](cache: Cache)(using Quotes): Printing =
-    import quotes.reflect.*
-
+  private def printingFor[fieldType: Lucid](cache: Cache)(using Quotes): Printing =
     resolve[fieldType](cache) match
       case Some(seam: EncodedPrinter[?])     => Printing.Seam(seam.encodable)
       case Some(instance) if instance.prints => Printing.Generated(instance)
 
       case _ =>
-        val name = TypeRepr.of[fieldType].show
-        report.errorAndAbort(s"no Printable or Encodable in Cbor for $name")
+        halt(m"no Printable or Encodable in Cbor for ${Type[fieldType].show}")
 
   // Writes one value through its printing instance.
-  private def printed[fieldType: Type]
-    ( printing: Printing, value: Expr[fieldType], out: Expr[AnyRef] )
-    ( using Quotes )
-  :   Expr[Unit] =
+  private def printed[fieldType: Lucid]
+    ( printing: Printing, value: Term of fieldType, out: Term of AnyRef )
+  :   Macro[Unit] =
 
     printing match
       case Printing.Generated(instance) =>
@@ -881,45 +836,44 @@ object inlining:
             Cbor.Printable.writeAst($out, Cbor.unseal(typed.encoded($value)))
           }
 
-  private[breviloquence] def productWrite[product: Type](value: Expr[product], out: Expr[AnyRef])
+  private[breviloquence] def productWrite[product: Lucid]
+    ( value: Term of product, out: Term of AnyRef )
     ( using Quotes )
-  :   Expr[Unit] =
+  :   Term of Unit =
 
     productWrite[product](value, out, None, continued())
 
   // `discriminant`: a sum variant's key and tag, written as the map's last entry.
-  private def productWrite[product: Type]
-    ( value:        Expr[product],
-      out:          Expr[AnyRef],
+  private def productWrite[product: Lucid]
+    ( value:        Term of product,
+      out:          Term of AnyRef,
       discriminant: Option[(String, String)],
       cache:        Cache )
     ( using Quotes )
-  :   Expr[Unit] =
+  :   Term of Unit =
 
-    import quotes.reflect.*
-
-    val tpe = TypeRepr.of[product].dealias
-    val name = tpe.show
+    val tpe = Type[product].dealias
+    val name = tpe.show.s
     cache.active += name
 
     try
-      val classSymbol = tpe.classSymbol.get
-      val fields = classSymbol.caseFields
+      val classSymbol = tpe.classSymbol.or(halt(m"${tpe.show} is not a class"))
+      val fields = caseFields(classSymbol)
       val fieldTypes = fields.map(tpe.memberType(_).dealias)
 
       val printings: List[Printing] = fieldTypes.map: fieldType =>
-        fieldType.asType.absolve match
+        fieldType.absolve match
           case '[fieldType] => printingFor[fieldType](cache)
 
-      def field(index: Int): Term = Select.unique(value.asTerm, fields(index).name)
+      def field(index: Int): Term = value.untyped.select(fields(index))
 
       // Each seam field's tree, encoded before the map's head so that its count is known.
-      def withSeams(index: Int, encoded: List[Option[Expr[Cbor.Ast]]]): Expr[Unit] =
+      def withSeams(index: Int, encoded: List[Option[Term of Cbor.Ast]]): Term of Unit =
         if index == fields.length then writeMap(encoded.reverse)
-        else fieldTypes(index).asType.absolve match
+        else fieldTypes(index).absolve match
           case '[fieldType] => printings(index) match
             case Printing.Seam(encodable) =>
-              val typed = field(index).asExprOf[fieldType]
+              val typed = field(index).narrow[fieldType]
 
               ' {
                   val tree: Cbor.Ast =
@@ -932,17 +886,17 @@ object inlining:
             case _ =>
               withSeams(index + 1, None :: encoded)
 
-      def writeMap(encoded: List[Option[Expr[Cbor.Ast]]]): Expr[Unit] =
+      def writeMap(encoded: List[Option[Term of Cbor.Ast]]): Term of Unit =
         val fixed = encoded.count(_.isEmpty) + (if discriminant.isDefined then 1 else 0)
 
-        val count: Expr[Int] = encoded.flatten.foldLeft(Expr(fixed)): (total, tree) =>
+        val count: Term of Int = encoded.flatten.foldLeft(Term(fixed)): (total, tree) =>
           '{$total + (if Cbor.Printable.present($tree) then 1 else 0)}
 
-        val entries: List[Expr[Unit]] = List.range(0, fields.length).map: index =>
-          fieldTypes(index).asType.absolve match
+        val entries: List[Term of Unit] = List.range(0, fields.length).map: index =>
+          fieldTypes(index).absolve match
             case '[fieldType] =>
-              val key = Expr(fields(index).name)
-              val typed = field(index).asExprOf[fieldType]
+              val key = Term(fields(index).name.s)
+              val typed = field(index).narrow[fieldType]
 
               encoded(index) match
                 case Some(tree) =>
@@ -958,28 +912,27 @@ object inlining:
                       ${printed[fieldType](printings(index), typed, out)}
                     }
 
-        val tail: List[Expr[Unit]] = discriminant.toList.map: (key, tag) =>
+        val tail: List[Term of Unit] = discriminant.toList.map: (key, tag) =>
           ' {
-              Cbor.Printable.writeText($out, ${Expr(key)})
-              Cbor.Printable.writeText($out, ${Expr(tag)})
+              Cbor.Printable.writeText($out, ${Term(key)})
+              Cbor.Printable.writeText($out, ${Term(tag)})
             }
 
-        Expr.block('{Cbor.Printable.writeHead($out, 5, $count)} :: entries ++ tail, '{()})
+        val head: Term of Unit = '{Cbor.Printable.writeHead($out, 5, $count)}
+        Term.Block((head :: entries ++ tail).to(proscenium.List), '{()}).narrow[Unit]
 
       withSeams(0, Nil)
 
     finally cache.active -= name
 
-  private[breviloquence] def iterableWrite[collection: Type]
-    ( value: Expr[collection], out: Expr[AnyRef], element0: Inlinable )
+  private[breviloquence] def iterableWrite[collection: Lucid]
+    ( value: Term of collection, out: Term of AnyRef, element0: Inlinable )
     ( using Quotes )
-  :   Expr[Unit] =
+  :   Term of Unit =
 
-    import quotes.reflect.*
-
-    TypeRepr.of[collection].dealias match
-      case AppliedType(_, arguments) =>
-        arguments.last.asType.absolve match
+    Type[collection].dealias match
+      case Type.Applied(_, arguments*) =>
+        arguments.last.absolve match
           case '[element] =>
             val instance = element0.asInstanceOf[Inlinable { type Self = element }]
 
@@ -992,22 +945,20 @@ object inlining:
               }
 
       case _ =>
-        report.errorAndAbort
-          ( "an inlinable collection requires an applied collection type" )
+        halt(m"an inlinable collection requires an applied collection type")
 
-  private[breviloquence] def sumWrite[sum: Type](value: Expr[sum], out: Expr[AnyRef], key: String)
+  private[breviloquence] def sumWrite[sum: Lucid]
+    ( value: Term of sum, out: Term of AnyRef, key: String )
     ( using Quotes )
-  :   Expr[Unit] =
-
-    import quotes.reflect.*
+  :   Term of Unit =
 
     val cache = continued()
-    val variants = sumVariants(TypeRepr.of[sum].dealias).get
+    val variants = sumVariants(Type[sum].dealias).get
 
-    def dispatch(index: Int): Expr[Unit] =
+    def dispatch(index: Int): Term of Unit =
       if index == variants.length then '{()}
       else
-        variants(index)(1).asType.absolve match
+        variants(index)(1).absolve match
           case '[type variantType <: sum; variantType] =>
             val (tag, _) = variants(index)
             val variant = '{$value.asInstanceOf[variantType]}
@@ -1020,61 +971,55 @@ object inlining:
   // Whether a sum's variants can all be printed with its discriminant appended: each a record,
   // none with a field of the discriminant's name, which the derived encoding would overwrite in
   // place rather than append.
-  private[breviloquence] def sumPrints(using Quotes)(tpe: quotes.reflect.TypeRepr, key: String)
-  :   Boolean =
-
+  private[breviloquence] def sumPrints(tpe: Type, key: String)(using Quotes): Boolean =
     sumVariants(tpe.dealias).exists: variants =>
       variants.forall: (_, variant) =>
-        productSupported(variant) && !variant.classSymbol.get.caseFields.exists(_.name == key)
+        productSupported(variant) && variant.classSymbol.lay(true): classSymbol =>
+          !caseFields(classSymbol).exists(_.name.s == key)
 
   // Whether the generator builds a type's codec structurally, as a record: the condition on
   // `import codecs.direct`'s generated instances. A cheap shape test, so a search under the mode
   // stays cheap; a sum's discriminant is only known to the staging compiler, so a sum keeps the
   // derived path unless it has an instance of its own.
-  def generates[value: Type](using Quotes): Expr[Inlinable.Generates[value]] =
-    import quotes.reflect.*
-
-    val tpe = formless(TypeRepr.of[value])
+  def generates[value: Lucid]: Macro[Inlinable.Generates[value]] =
+    val tpe = formless(Type[value])
 
     if productSupported(tpe) then '{Inlinable.Generates[value]()}
-    else report.errorAndAbort(s"${tpe.show} has no generated codec")
+    else halt(m"${tpe.show} has no generated codec")
 
-  def inlinablePrintable[value: Type](using Quotes): Expr[value is Cbor.Printable] =
-    import quotes.reflect.*
+  // The generated instance is of a class of its own, so its term is known by a bound.
+  def inlinablePrintable[value: Lucid]: Macro[(value is Cbor.Printable)] =
+    val tpe = formless(Type[value])
 
-    val tpe = formless(TypeRepr.of[value])
-
-    if tpe =:= TypeRepr.of[value].dealias then generatedPrintable[value]
-    else tpe.asType.absolve match
+    if tpe =:= Type[value].dealias then generatedPrintable[value]
+    else tpe.absolve match
       case '[formless] =>
         '{${generatedPrintable[formless]}.asInstanceOf[value is Cbor.Printable]}
 
-  private def generatedPrintable[value: Type](using Quotes): Expr[value is Cbor.Printable] =
-    import quotes.reflect.*
-
+  private def generatedPrintable[value: Lucid]: Macro[(value is Cbor.Printable)] =
     val cache: Cache = PrintingCache()
 
     val root: Inlinable = within(cache)(resolve[value](cache)).getOrElse:
-      report.errorAndAbort
-        ( s"no Inlinable instance for ${TypeRepr.of[value].show}, and it is not " +
-          "an inlinable product, collection or key-discriminated sum; use an `Encodable in Cbor`" )
+      halt:
+        m"""
+          no Inlinable instance for ${Type[value].show}, and it is not an inlinable product,
+          collection or key-discriminated sum; use an `Encodable in Cbor`
+        """
 
     val runtime = root.isInstanceOf[NominalPrinter[?]] || root.isInstanceOf[EncodedPrinter[?]]
 
     if !root.prints || runtime then
-      report.errorAndAbort
-        ( s"${TypeRepr.of[value].show} has no generated printer; use its " +
-          "`Encodable in Cbor`" )
+      halt(m"${Type[value].show} has no generated printer; use its `Encodable in Cbor`")
 
     val instance = root.asInstanceOf[Inlinable { type Self = value }]
-    val name = TypeRepr.of[value].dealias.show
+    val name = Type[value].dealias.show.s
 
     ' {
         lazy val self: Cbor.Printable.Direct[value] =
           new Cbor.Printable.Direct[value]:
             protected def writeCarrier(value0: value, out0: AnyRef): Unit =
               $ {
-                  cache.roots(name) = 'self
+                  cache.roots(name) = 'self.untyped
                   within(cache)(instance.write('value0, 'out0))
                 }
 
@@ -1084,35 +1029,35 @@ object inlining:
       }
 
   // ── The entry macro ────────────────────────────────────────────────────
-  def inlinableParsable[value: Type](using Quotes): Expr[value is Cbor.Parsable] =
-    import quotes.reflect.*
+  def inlinableParsable[value: Lucid]: Macro[(value is Cbor.Parsable)] =
+    val tpe = formless(Type[value])
 
-    val tpe = formless(TypeRepr.of[value])
-
-    if tpe =:= TypeRepr.of[value].dealias then generatedParsable[value]
-    else tpe.asType.absolve match
+    if tpe =:= Type[value].dealias then generatedParsable[value]
+    else tpe.absolve match
       case '[formless] =>
         '{${generatedParsable[formless]}.asInstanceOf[value is Cbor.Parsable]}
 
-  private def generatedParsable[value: Type](using Quotes): Expr[value is Cbor.Parsable] =
-    import quotes.reflect.*
-
+  private def generatedParsable[value: Lucid]: Macro[(value is Cbor.Parsable)] =
     val cache: Cache = Cache()
 
     val root: Inlinable = resolve[value](cache).getOrElse:
-      report.errorAndAbort
-        ( s"no Inlinable instance for ${TypeRepr.of[value].show}, and it is not " +
-          "an inlinable product, collection or key-discriminated sum; use a `Decodable in Cbor`" )
+      halt:
+        m"""
+          no Inlinable instance for ${Type[value].show}, and it is not an inlinable product,
+          collection or key-discriminated sum; use a `Decodable in Cbor`
+        """
 
     // A runtime-tier root would find the very given under definition — an
     // infinite self-call — or add nothing over the instance it wraps.
     if root.isInstanceOf[RuntimeInlinable[?]] || root.isInstanceOf[DecodedInlinable[?]] then
-      report.errorAndAbort
-        ( s"${TypeRepr.of[value].show} has no generator of its own; use its " +
-          "existing instance directly rather than `Inlinable.parsable`" )
+      halt:
+        m"""
+          ${Type[value].show} has no generator of its own; use its existing instance directly
+          rather than `Inlinable.parsable`
+        """
 
     val instance = root.asInstanceOf[Inlinable { type Self = value }]
-    val name = TypeRepr.of[value].dealias.show
+    val name = Type[value].dealias.show.s
 
     ' {
         lazy val self: Cbor.Parsable.Direct[value] =
@@ -1121,7 +1066,7 @@ object inlining:
               // A capability class cannot be quoted into a pure hole, so
               // every use casts from the neutral carrier afresh.
               $ {
-                  cache.roots(name) = 'self
+                  cache.roots(name) = 'self.untyped
                   within(cache)(instance.parse('{reader0.asInstanceOf[Cbor.Reader]}))
                 }
 

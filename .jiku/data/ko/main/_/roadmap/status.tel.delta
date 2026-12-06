@@ -1,18 +1,158 @@
 jiku 2 language
 
-! # Machine-readable index of roadmap items. One `item` record per item across the
-! # nine track files in doc/roadmap/. This file is the single source of status:
-! # the prose files never claim completion; they link here.
-@ 0 6 0 011cb9d96dde30840906980f62b02235
-+ # Machine-readable index of roadmap items. One `item` record per item across the
-+ # nine track files in doc/roadmap/. This file is the single source of status:
-+ # the prose files never claim completion; they link here.
+% 0 6 0 011cb9d96dde30840906980f62b02235
 
-!   baseline  1669 while loops, 993 readUnchecked, 514 charAt in lib core (2026-10-21, after #2274 made the frozen Array the only immutable array; 1606, 476, 507 on 2026-09-25)
-!   criterion  no collection exposes a partial indexed apply (issue #1666); every remaining while is a shape doc/standards/loops.md sanctions, with a comment naming its invariant
+% 0 1 0 05b08efd2e9779f51030aac063c63102
+
+% 0 1 0 0816e868829daa7e0296fc50eca033a5
+
+@ 0 1 0 059f41865fc4196e08c1a9a591a1f9db
++   baseline  32개 파일이 정렬된/순서 있는 stdlib 컬렉션을 사용함 (2026-12-06; 2026-10-21에 31개; 2026-09-25에 32개; 2026-08-01에 16개)
+
+@ 0 1 0 083d852c601be438040e62ddbbb014ba
++   baseline  232개 파일이 scala.collection을 임포트하며, 그중 116개가 scala.collection.mutable을 임포트함 (2026-12-06; 2026-10-21에 239개와 115개; 2026-09-25에 228개와 106개; 2026-08-01에 219개와 170개)
+
 @ 0 2 0 076eba0b9b578ae808bc3fc5eb886f32
-+   baseline  lib 코어에 while 루프 1669개, readUnchecked 993개, charAt 514개 (2026-10-21, #2274가 동결된 Array를 유일한 불변 배열로 만든 뒤; 2026-09-25에 1606, 476, 507)
++   baseline  lib 코어에 while 루프 1727개, readUnchecked 993개, charAt 524개 (2026-12-06; 2026-10-21에 1669, 993, 514, #2274가 동결된 Array를 유일한 불변 배열로 만든 뒤; 2026-09-25에 1606, 476, 507)
 +   criterion  어떤 컬렉션도 부분적인 인덱스 apply를 노출하지 않음 (issue #1666); 남은 모든 while은 doc/standards/loops.md가 허가하는 형태이며, 그 불변식을 밝히는 주석이 달려 있음
+
+@ 0 1 0 02002b56f377481b0474718007ea7ef9
++   baseline  untrackedCaptures 사용처 337개 (2026-12-06; 2026-10-21에 385개; 2026-10-08에 484개; 2026-10-07에 507개; 2026-09-25에 468개; 2026-08-01에 288개)
+
+@ 0 1 0 1ba794b2c891c93409ed024881183e08
++   baseline  caps.unsafe 사용처 총 864개: unsafeAssumeSeparate 195개, unsafeAssumePure 296개, unsafeErasedValue 36개, untrackedCaptures 337개; 태그 없는 것 0개 (2026-12-06; 2026-10-21에 928개; 2026-10-07에 1485개; 2026-09-25에 1436개; 2026-08-01에 929개)
+
+@ 0 2 0 1b54203e361e91fa1df5081243a925c8
++   baseline  [by-name-capture] 태그 사용처 62개 (2026-12-06; 2026-10-21에 탈출구 61개; 2026-10-07에 순수 썽크 봉인 약 46개)
++   criterion  rep/byname-capture가 고정된 릴리스에서 컴파일되고 [by-name-capture] 태그가 남지 않음
+
+% 0 2 0 0c040f229b992e561d771bfd59e1cad5
 
 @ 0 1 0 06ee319e3e4aeee80d45c8b54255e182
 +   criterion  doc/standards/capabilities.md가 존재하고, 집계가 인식하는 모든 태그를 정의하며, rep/DECISIONS.md의 비법 절들이 그 문서로 링크함
+
+@ 0 3 0 1c986b1c34a79c5c1119396b164b5343
++   done  #2299 (2026-10-21)
++   baseline  148개 라이브러리 중 105개가 JavaScript용으로, 115개가 Native용으로 빌드됨; etc/check-compatibility.py가 make build에서 파일을 다시 생성하고 검사함 (2026-12-06; 2026-10-21에 145개 중 104개와 108개; 2026-09-25에 144개 중 101개; 2026-08-01에 132개 중 94개)
++   criterion  CI가 etc/compatibility.tsv를 다시 생성하고, 차이가 있으면 실패하며, 사유가 없는 제외가 없음
+
+% 0 1 0 0d3ead9ce414957215924aaf3dc99754
+
+% 1 1 0 11edbc2be65d0f9803357730e14b4dd7
+
+% 2 1 0 09f0fd9ec56cbe161a16955c6cd1e57e
+
+% 3 1 0 0b4061fdc0a9a6650c908505322b0103
+
+@ 0 2 0 1a969dc8d65a337c190827770006e607
++   baseline  facsimile은 JVM 전용임: javax.crypto에 대한 AES-CBC 호출 두 개, 그리고 galilei의 JVM 백엔드를 통한 메모리 매핑 읽기 (2026-12-06)
++   criterion  etc/compatibility.tsv에서 facsimile의 행이 JavaScript와 Native에 대해 yes이고, 그 스위트가 둘 모두에서 실행됨
+
+% 2 1 0 05939c3af384e7cb157eaf568dcd29d8
+
+% 0 1 0 0d3ead9ce414957315924aaf3dc99755
+
+% 1 1 0 15f6f44e0ffc41680b6471c9cd99ba60
+
+% 2 1 0 05ebea82cf94f33c10a77e73ee98a5a1
+
+% 3 1 0 1086d4e1c173415514c49484472d434a
+
+@ 0 2 0 1a075cee49cb5c9c1d70b5d3dbb624f8
++   baseline  enigmatic의 Keystore는 java.security.KeyStore를 감싸며 인증서만 읽음; anthology의 Apk.Signer는 java.security.Signature를 사용함 (2026-12-06)
++   criterion  enigmatic이 모든 플랫폼에서 개인 키를 포함한 PKCS#12 키스토어를 읽음; anthology의 Apk.Signer가 enigmatic으로 서명하며 java.security에서 아무것도 임포트하지 않음
+
+% 2 1 0 1a6c04a0ff5b1f9f0cd7d5f7660bd23b
+
+@ 0 2 0 0342e60df08fc49919528ec6a83cb3a4
++   baseline  bolt 코드가 없는 오류 타입 52개; 오류 페이지 261개; 동등성 스크립트 없음 (2026-12-06; 2026-10-21에 41개와 247개; 2026-09-25에 40개와 241개; 2026-08-01에 39개와 233개)
++   criterion  CI의 동등성 검사; git grep -hE 'extends +Error\((m"|[a-z])' -- lib | wc -l == 0
+
+@ 0 2 0 077d1573dbabf04418d78f69827e212a
++   baseline  게시된 모든 docJar가 비어 있음; Fuel은 컴파일된 라이브러리와 doc/soundness/api의 오버레이로부터 API 페이지를 컴파일하지만, 아직 릴리스마다 게시되지는 않음 (2026-12-06)
++   criterion  게시된 모든 구성 요소에 Fuel이 컴파일하고 릴리스마다 게시하는 API 문서가 있음
+
+% 0 1 0 00ebad01df39f26a1ca404d7982dfd5e
+
+% 1 1 0 10d5258bc44e16111f8fc23b4e9a9cee
+
+% 2 1 0 160167fbe4b0554d1e0c20c314d25719
+
+% 3 1 0 154d8336fb0d4e4510010b8e15c58e28
+
+@ 0 2 0 00c803696db1e6891d877ecc6790ed74
++   baseline  Jiku 저장소에 영어와 열두 개의 번역: fr, de, ja, ru, es, pt, it, zh, pl, tr, id, ko (2026-12-06)
++   criterion  모든 릴리스 태그에서 make translations가 통과함
+
+% 2 1 0 1e8d3673ddcdd58519d03dd69d20218e
+
+@ 0 2 0 143c36c7683fc13307dd81e4cd9a427b
++   baseline  etc/tools에 flame 0.14.0, fume 0.14.0, flare 0.15.0, fuel 0.16.0, jiku 0.12.0이 고정됨; 현재 릴리스 0.80.0; 각 Pyrocosm 릴리스는 그 도구들의 고정 버전을 옮기는 초안 풀 리퀘스트를 열며, Soundness 릴리스를 각 도구의 성공한 빌드에 묶는 것은 없음 (2026-12-06; 2026-10-21에 flame 0.8.0과 릴리스 0.72.0)
++   criterion  etc/tools에 고정된 각 도구가 새 Soundness 릴리스마다, 그 릴리스가 발표되기 전에 자체 CI에서 그 릴리스로 빌드됨
+
+% 0 1 0 0ac261ad4a27db660cb12f548a2a38ac
+
+@ 0 2 0 05955457f30e85f113347033a69572ee
++   baseline  fuel search는 로컬에서 컴파일된 API를 이름, 종류, 패키지, 결과 타입이나 매개변수 타입으로 조회함; 게시된 릴리스는 검색할 수 없음 (2026-12-06)
++   criterion  Fuel이 현재 릴리스에 대해 이름, 타입, 시그니처 질의에 답함 (한때 이 목적으로 이름 붙었던 Fluence 프로젝트는 개발되고 있지 않음)
+
+@ 0 2 0 091dbd30bea4769512767b025276a216
++   baseline  fume serve는 실행을 브라우저에서 실시간으로 보여 줌; fume은 git 노트 기록을 쓰지 않음 (2026-12-06)
++   criterion  git 노트에 보관된 fume 실행 기록이 그 실시간 대시보드가 스트리밍한 것과 일치함
+
+@ 0 1 0 10f68462b56e583c1e8e23ec0d82270b
++   baseline  fume이 커버리지를 측정함 (#2488, #2515); 커밋별로 기록하는 것은 없음 (2026-12-06)
+
+% 0 1 0 08f9d0299a6552f51c317aab12ac2b33
+
+% 1 1 0 0e56fa3fc934aa6212d7e71d3f723171
+
+% 2 1 0 1bae84acd049e43e0cd80488b6602f09
+
+% 3 1 0 08ea96905d982a2a102d9a91ee4a7ed1
+
+@ 0 2 0 1aea48c5c811a4481808b3cd5ee7227a
++   baseline  fever 0.11.0은 스크립트를 실행함; 그 compile과 lsp 명령은 구현되지 않음 (2026-12-06)
++   criterion  fever compile이 여러 모듈로 된 Scala 프로젝트를 빌드하고, fever lsp가 에디터에 진단을 제공함
+
+% 2 1 0 1ed8858ae1e9854a03ab63c2c2e24cd1
+
+% 0 1 0 08f9d0299a6552f61c317aab12ac2b34
+
+% 1 1 0 12603261f2d3dc321b06e1b62bc09dfa
+
+% 2 1 0 012372ae2a95e05311a4bcb1c719088f
+
+% 3 1 0 0e6785609a83e92f10d739ecf9a2d6cc
+
+@ 0 2 0 0fae0f7b9bb1c2821fc8fae10b49f33c
++   baseline  fume 0.17.0의 watch 명령은 아직 구현되지 않았다며 종료함 (2026-12-06)
++   criterion  소스 파일이 바뀌면 fume watch가 영향을 받는 테스트를 다시 실행함
+
+% 2 1 0 0ab588c997a3335c1c1f47badb05eca2
+
+% 0 1 0 08f9d0299a6552f71c317aab12ac2b35
+
+% 1 1 0 16696a841c730e020335dc4f180f0a84
+
+% 2 1 0 13a45e74e49a4e8a19f9d6b7b9edaf4e
+
+% 3 1 0 13777c585f2b600a0095b990184f0360
+
+@ 0 2 0 142f6a33e85cbd1316334a7764b27cdd
++   baseline  make doccheck가 flame을 통해 튜토리얼의 코드 블록을 평가함 (etc/doccheck.py); fuel은 코드 블록을 강조 표시하고, 테스트 어셈블리가 있으면 그것에 대해 컴파일함 (2026-12-06)
++   criterion  fuel compile이 doc/의 모든 코드 블록을 컴파일하고 실행하며, 실패하는 블록이 있으면 실패하고, etc/doccheck.py가 삭제됨
+
+% 2 1 0 1271875f80c3f7361e534f3187812b2b
+
+@ 0 2 0 0c1e9801441f22cd1ca71c1778c46c21
++   baseline  changelog 파일 없음; release_notes.py (propensive/.github)가 병합된 풀 리퀘스트 본문으로 Changes 절을 조립하며, doc/releases에 0.76.0–0.80.0의 노트가 있음; 노트 없는 릴리스를 거부하는 것은 없음 (2026-12-06)
++   criterion  changelog가 존재함; (etc/release로 설정된) 공유 릴리스가 릴리스되는 버전에 항목이 없으면 실패함
+
+@ 0 2 0 00825d5458e808f30f81797b20c6de63
++   baseline  etc/migration.md와 0.65.0.md–0.81.0.md가 존재함; etc/release의 마이그레이션 지시문이 릴리스를 막음; 풀 리퀘스트 검사 없음 (2026-12-06; 2026-10-21에는 0.73.0까지의 노트)
++   criterion  etc/migration.md가 존재함; 릴리스(etc/release의 마이그레이션 지시문)가 etc/migration/<version>.md 없이는 태그를 거부함; 릴리스되지 않은 etc/migration/<version>.md를 건드리지 않고 lib/**/src를 바꾸는 모든 풀 리퀘스트를 CI 검사가 실패시킴
+
+@ 0 2 0 1632942c23e21f2a023c0de2f061baa0
++   baseline  lira 0.5.0이 단위 왕복 테스트와 함께 .lira 파일을 읽고, 조립하고, 서명하고, 검증함; 릴리스 전체의 왕복은 없음 (2026-12-06)
++   criterion  LIRA 참조 구현이 스크립트로 작성된 테스트에서 Soundness 릴리스를 바이트 단위로 동일하게 왕복시킴

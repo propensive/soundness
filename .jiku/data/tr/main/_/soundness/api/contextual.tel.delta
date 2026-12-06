@@ -1,5 +1,37 @@
 jiku 2 language
 
+% 0 1 0 091e57812e250a5819e766985680ebe9
+
+@ 0 28 0 00db2b47427711d71fdc41ffd7b52b8c
++   entry .apply   `interpolation` metodunun makro gerçekleştirimi: bir sabit için `Interpolation` kurar
++       Doğrudan çağrılmaz: `interpolation[topic](context)` onu yerleştirir. `StringContext` parçalarını
++       okur, her parçanın kaynak dosyadaki başlangıç ve bitişini bulur ve ikisini de yeni bir `Interpolation`
++       üzerinde demet türleri olarak kodlar.
++   entry .decodeParts   bir makro içinde, bir `Transport` türünün kodladığı sabit parçaları, kaynak sırasıyla
++       `Interpolation.decodeParts[parts]` bir `Quotes` ve bir `Lucid[parts]` gerektirir ve tür düzeyindeki
++       demeti yeniden kaynak sırasına çevirir. Dize sabiti türü olmayan bir demet öğesi
++       açılımı durdurur.
++   entry .decodeOrigins   bir makro içinde, bir `Origins` türünün kodladığı her sabit parçanın kaynaktaki `(start, end)` konumu
++       `Interpolation.decodeOrigins[origins]` çiftleri kaynak sırasıyla döndürür; okuyamadığı bir öğe
++       bilinmeyen bir konumun işareti olan `(0, 0)` olarak çözülür.
++   entry .literalOrigins   bir `StringContext` ağacındaki her dize sabitinin kaynaktaki `(start, end)` konumu
++       `StringContext.apply(…)` ağacını `Inlined`, `Typed`, `Block` ve `Apply`
++       sarmalayıcıları boyunca dolaşarak her dize sabitinin konumunu toplar. Bulunan sayı beklenen sayıdan
++       farklıysa her parça `(0, 0)` olur; böylece hatalar yanlış bir karakter yerine
++       ifadenin tamamına düşer.
++   entry .sourcePosition   bir sabitin birleştirilmiş metnindeki bir ayrıştırıcı ofsetinin kaynak dosyadaki konumu
++       `Interpolation.sourcePosition(parts, origins, substitutionWidth, offset, length)`, bir interpolatörün
++       ayrıştırıcısının "birleştirilmiş" girdide — her boşluğun yerine `substitutionWidth` karakter konarak birleştirilmiş
++       parçalarda — bildirdiği ofseti alır ve hatalı karakterin kaynak dosyadaki `Position` değerini,
++       en az bir karakter uzunluğunda, `halt` ile bildirilmek üzere döndürür. Kaynakta değerdekinden
++       daha uzun olan kaçış dizileri (`$$` ve `\uHHHH`) hesaba katılır. Bir boşluğa ya da
++       konumu bilinmeyen bir parçaya düşen ofset
++       ifadenin tamamının konumunu verir.
++   entry .buildMapping   bir sabit parçanın değerindeki her karakter indeksini kaynak metindeki indeksine eşler
++       `Interpolation.buildMapping(source, value)`, `$$` (bir `$` için iki kaynak karakteri) ve
++       `\uHHHH` (bir için altı) durumlarını hesaba katar; sıfırın altındaki bir indeks `0` değerine, sonun ötesindeki
++       bir indeks ise son konuma eşlenir.
+
 @ 0 5 0 07e1c79395d83a880f234f89a2f493fa
 +   entry .embeddable   örtük kapsamda, `"x"` etiketli, her `Embeddable` tür için bir `Substitution`
 +       `Embeddable` olan bir `value` için bu, `Embeddable#embed` üzerinden gömen

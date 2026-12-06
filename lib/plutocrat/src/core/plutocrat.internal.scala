@@ -32,7 +32,7 @@
                                                                                                   */
 package plutocrat
 
-import scala.quoted.*
+import scala.quoted.Quotes
 
 import anticipation.*
 import contingency.*
@@ -45,6 +45,7 @@ import prepositional.*
 import rudiments.*
 import spectacular.*
 import symbolism.*
+import vacuous.*
 
 object internal:
   opaque type Money = Long
@@ -137,8 +138,8 @@ object internal:
 
     def isin: Text = t"$countryCode$nsin"
 
-  def interpolator(context: Expr[StringContext]): Macro[Isin] =
-    val text: String = context.valueOrAbort.parts.head
+  def interpolator(context: Term of StringContext): Macro[Isin] =
+    val text: String = context.value.or(halt(m"the ISIN number is not a literal")).parts.head
 
     given Diagnostics = Diagnostics.omit
 
@@ -161,7 +162,7 @@ object internal:
 
       . protect(Isin(text.tt))
 
-    '{${Expr[Long](isin)}.asInstanceOf[Isin]}
+    '{${Term[Long, Long](isin)}.asInstanceOf[Isin]}
 
   object Money:
     inline given underlying: [currency <: Label] => Underlying[Money in currency, Long] = !!

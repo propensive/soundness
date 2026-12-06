@@ -33,11 +33,12 @@
 package fulminate
 
 import scala.compiletime.*
-import scala.quoted.*
+import scala.quoted.Quotes
 
 import anticipation.*
 import gigantism.*
 import murmuration.*
+import prepositional.*
 
 object internal:
   opaque type Diagnostics = Boolean
@@ -57,20 +58,25 @@ object internal:
         import unsafeExceptions.canThrowAny
         List(infer[(? >: other.type) is Communicable].message(other))
 
-  def mMacro[param: Type](context: Expr[StringContext], subs: Expr[param]): Macro[Message] =
-    import quotes.reflect.*
+  def mMacro[param: Lucid](context: Term of StringContext, subs: Term of param): Macro[Message] =
+    // Fulminate is beneath its own `m""` interpolator, and beneath Vacuous, whose operations on
+    // an `Optional` report through it: so an error here is a `Message` made by hand, and an
+    // absent value is matched on.
+    def fail(text: String): Nothing = halt(Message(text.tt))
 
-    val parts: List[String] = context.valueOrAbort.parts.to(List)
+    val parts: List[String] = context.value match
+      case context: StringContext => context.parts.to(List)
+      case _                      => fail("the interpolated string is not a literal")
 
     def parseUnicode(part: String, current: Int): Char =
       if current + 4 > part.length
-      then report.errorAndAbort("the unicode escape is incomplete")
+      then fail("the unicode escape is incomplete")
       else
         // Four digits, each one `parseInt` reads, cannot fail to parse or overflow.
         val seq = part.substring(current, current + 4).nn
 
         if seq.forall(Character.digit(_, 16) >= 0) then Integer.parseInt(seq, 16).toChar
-        else report.errorAndAbort(s"invalid unicode escape: \\u$seq")
+        else fail(s"invalid unicode escape: \\u$seq")
 
     def decodeEscape(char: Char): Char = char match
       case 'n'   => '\n'
@@ -82,14 +88,14 @@ object internal:
       case '\\'  => '\\'
       case '"'   => '"'
       case '\''  => '\''
-      case other => report.errorAndAbort(s"the character $other should not be escaped")
+      case other => fail(s"the character $other should not be escaped")
 
     def decode(segment: String): String =
       def loop(current: Int, accumulator: String): String =
         if current >= segment.length then accumulator else segment.charAt(current) match
           case '\\' =>
             if current + 1 >= segment.length
-            then report.errorAndAbort("the final character of an m\"\" part cannot be an escape")
+            then fail("the final character of an m\"\" part cannot be an escape")
             else segment.charAt(current + 1) match
               case 'u'  => loop(current + 6, accumulator + parseUnicode(segment, current + 2))
               case char => loop(current + 2, accumulator + decodeEscape(char))
@@ -102,60 +108,53 @@ object internal:
     val groups: List[String] =
       List.iterator(parts).mkString("\u0000").split("`", -1).nn.map(_.nn).iterator.to(List)
 
-    if List.size(groups)%2 == 0
-    then report.errorAndAbort("the m\"\" interpolator has an unmatched backtick")
+    if List.size(groups)%2 == 0 then fail("the m\"\" interpolator has an unmatched backtick")
 
     // Hoisted from the `map` below: a quote (with its implicit `ToExpr` search) inside a
     // combinator lambda in a macro risks the `wildApprox` crash.
-    def liftText(text: String): Expr[Text] = '{${Expr(text)}.tt}
+    def liftText(text: String): Term of Text = '{${Term(text)}.tt}
 
-    def toMessage(items: List[String | Expr[Message]]): Expr[Message] =
-      val texts: List[String] = items.sweep { case text: String => text }
-      val msgs:  List[Expr[Message]] = items.sweep { case expr: Expr[Message] @unchecked => expr }
-      // `Lifts.list` splices `List.from` inside the quote, not a conversion: the Factory
-      // route mints a fresh capture in the *generated* code, which `Message`'s pure fields
-      // then reject at every `m""` call site.
-      val textsExpr: Expr[List[Text]] = Lifts.list(texts.map(liftText))
+    // A message is its texts and, between them, the messages substituted into it.
+    // `Term.list` splices `List.from` inside the quote, not a conversion: the Factory
+    // route mints a fresh capture in the *generated* code, which `Message`'s pure fields
+    // then reject at every `m""` call site.
+    def toMessage(texts: List[String], messages: List[Term of Message]): Term of Message =
+      val textsTerm: Term of List[Text] = Term.list[Text](texts.map(liftText))
 
-      '{Message($textsExpr, ${Lifts.list(msgs)})}
+      '{Message($textsTerm, ${Term.list[Message](messages)})}
 
 
-    def sequence(group: String, startIndex: Int, subListRef: Expr[List[Message]])
-    :   (List[String | Expr[Message]], Int) =
+    def sequence(group: String, startIndex: Int, subListRef: Term of List[Message])
+    :   (List[String], List[Term of Message], Int) =
 
       val segments = group.split("\u0000", -1).nn.map(_.nn).iterator.to(List)
-
       val count = List.size(segments)
 
       // Hoisted for the same `wildApprox` reason as `liftText` above.
-      def substitution(index: Int): Expr[Message] = '{List.at($subListRef, ${Expr(index)})}
+      def substitution(index: Int): Term of Message = '{List.at($subListRef, ${Term(index)})}
 
-      val indexed: List[(String, Int)] = segments.zip(List.range(0, count))
+      val messages: List[Term of Message] =
+        List.range(0, count - 1).map(index => substitution(startIndex + index))
 
-      val items: List[String | Expr[Message]] =
-        indexed.flatMap: (segment, index) =>
-          val text = decode(segment)
-
-          val batch: List[String | Expr[Message]] =
-            if index < count - 1 then List(text, substitution(startIndex + index)) else List(text)
-
-          batch
-
-      (items, startIndex + count - 1)
+      (segments.map(decode), messages, startIndex + count - 1)
 
 
-    def assemble(subListRef: Expr[List[Message]]): Expr[Message] =
+    def assemble(subListRef: Term of List[Message]): Term of Message =
       val indexed: List[(String, Int)] = groups.zip(List.range(0, List.size(groups)))
 
-      val (items, _) = indexed.fold((List[String | Expr[Message]](), 0)):
-        case ((accumulator, index), (group, i)) =>
-          val (groups, nextIndex) = sequence(group, index, subListRef)
+      val (texts, messages, _) =
+        indexed.fold((List[String](), List[Term of Message](), 0)):
+          case ((texts, messages, index), (group, i)) =>
+            val (texts2, messages2, nextIndex) = sequence(group, index, subListRef)
 
-          val addition: List[String | Expr[Message]] =
-            if i % 2 == 0 then groups else List(toMessage(groups))
+            // A group between backticks is a message of its own, substituted as one.
+            if i%2 == 0
+            then (List.concat(texts, texts2), List.concat(messages, messages2), nextIndex)
+            else
+              ( texts,
+                List.concat(messages, List(toMessage(texts2, messages2))),
+                nextIndex )
 
-          (List.concat(accumulator, addition), nextIndex)
-
-      toMessage(items)
+      toMessage(texts, messages)
 
     assemble('{mSubMessages[param]($subs)})

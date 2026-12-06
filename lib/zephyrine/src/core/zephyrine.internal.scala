@@ -32,27 +32,31 @@
                                                                                                   */
 package zephyrine
 
-import scala.quoted.*
+import scala.quoted.Quotes
 
+import fulminate.*
 import gigantism.*
+import prepositional.*
 import rudiments.*
+import vacuous.*
 
 object internal:
-  def consume(cursor: Expr[Cursor[?, ?]], text0: Expr[String], otherwise: Expr[Unit]): Macro[Unit] =
-    import quotes.reflect.*
+  def consume
+    ( cursor: Term of Cursor[?, ?], text0: Term of String, otherwise: Term of Unit )
+  :   Macro[Unit] =
 
-    val text = text0.valueOrAbort
+    val text = text0.value.or(halt(m"the text to consume is not a literal"))
 
-    def recur(index: Int, checks: Expr[Unit]): Expr[Unit] =
+    def recur(index: Int, checks: Term of Unit): Term of Unit =
       if index >= text.length then checks else
         val char = text.charAt(index)
 
-        val checks2 =
+        val checks2: Term of Unit =
           ' {
               $checks
               $cursor.next()
 
-              $cursor.lay($otherwise): datum => if datum != ${Expr(char)} then $otherwise
+              $cursor.lay($otherwise): datum => if datum != ${Term(char)} then $otherwise
             }
 
         recur(index + 1, checks2)

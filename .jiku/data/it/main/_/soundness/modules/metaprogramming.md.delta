@@ -1,0 +1,515 @@
+jiku 2 language
+
+@ 0 8 0 09cf4a4ec1061a9c1a5b95ebcfbbaae9
++ column  Strumento
++ column  Che cosa fa
++ row  `Term`, `Type`, `Symbol`  i termini, i tipi e le definizioni di un programma, come una macro li legge e li costruisce
++ row  `every`  raccoglie *tutte* le istanze given di un tipo visibili in un punto di chiamata
++ row  `reify`  trasforma una collezione a livello di tipo in un valore di runtime
++ row  `Syntax.name`  rende un tipo come lo si scriverebbe con gli import del chiamante
++ row  `Introspect`  mostra l'espansione di una macro come albero ispezionabile
++ row  `Classfile`  rilegge il bytecode compilato, per i rari lavori che devono vedere ciò che il compilatore ha prodotto
+
+@ 0 7 0 1c74b0b4440a09dd01603f625bc27dbf
++ Le macro di Scala 3 sono fondate su principi solidi, e povere di strumenti. Danno a una macro due
++ viste di un programma: una tipizzata, `Expr[Int]`, che si può inserire con uno splice ma non
++ scomporre, e una strutturale, un `quotes.reflect.Term`, che si può scomporre ma non inserire. Chi
++ scrive la macro converte a mano dall'una all'altra, fissa le espansioni con `println`, rende i tipi
++ con uno `show` che ignora gli import del chiamante, e non può porre una domanda innocente, «quali
++ given di questo tipo sono nell'ambito?», perché la ricerca implicita risponde con un solo given, o
++ con un'ambiguità. Queste lacune sono generiche, e ogni progetto di macro le colma di nuovo.
+
+@ 0 1 0 1e5e98a42dbe06db1ae7f2e92944a766
++ ### Scrivere una macro
+
+@ 0 4 0 1aede5f8136adf871216f5e216cfde2d
++ Una macro è un metodo inline il cui corpo inserisce, con uno splice, la chiamata a un metodo
++ ordinario, la sua *implementazione*, che il compilatore esegue dove la macro viene chiamata.
++ L'implementazione riceve ogni argomento come `Term` e restituisce il `Term` da mettere al posto
++ della chiamata. Un sonetto shakespeariano è formato da tre quartine e un distico:
+
+% 2 1 0 1aea589851eff7c51b2e487e6d29c34e
+
+% 3 1 0 12086fa8436eb1a00ebdae832c8b797e
+
+% 4 1 0 15e85c3b2acf9b01019f8e8153050b8c
+
+% 0 1 0 145cb9442d67fed80ac52879048fe215
+
+% 0 1 0 1149c0229a9c3c9e0c8d02528700b0d4
+
+% 1 1 0 1268892cb4cecd031fe43ccd4a8d95fc
+
+@ 0 7 0 0baa63fbcfff412617b1a0807b404021
++ Un `Term of Int` è un termine il cui tipo statico è `Int`. Un'espressione quotata, `'{…}`, è un
++ `Term` ovunque se ne attenda uno, e al suo interno `$quatrains` inserisce il termine come l'`Int`
++ che è. `Macro[Int]` è ciò che una macro dà: un termine il cui tipo è `Int` o più stretto, creato
++ dove i `Quotes` del compilatore, il suo contesto per l'espansione, sono a disposizione.
++ Un'implementazione dichiarata con esso non ha bisogno di una clausola `using`: i `Quotes` sono
++ nell'ambito nel suo corpo, passano a un'altra implementazione che essa chiama, e sono forniti
++ dallo splice. La macro stessa si scrive come la prevede Scala, e un argomento quotato,
++ `'quatrains`, è un `Term`:
+
+% 2 1 0 0b31f2b8df5b8ba61b85d476ffe0a59e
+
+% 0 1 0 1460ddc5c9f921c51716cc9f0e2f9d0b
+
+% 1 1 0 163bee94799195f6042bd621847d7db1
+
+% 0 1 0 12baa29107677da406501f63f468a6ed
+
+% 1 1 0 16163ebfecd96a2600b1799162d9fea9
+
+@ 0 2 0 0eb734dde6522ee112e8fce95cd50304
++ Una macro non può essere chiamata nel file sorgente che ne definisce l'implementazione, quindi gli
++ esempi qui definiscono implementazioni, e vengono compilati senza essere espansi.
+
+@ 0 4 0 178ced48206f77ac00e7584f696d1c6f
++ Un'implementazione è codice ordinario, e può fare in fase di compilazione ciò che altrimenti
++ aspetterebbe il runtime. `value` è il valore di un termine che è una costante, come
++ [`Optional`](optional-values.md), e `Term(value)` è il termine per un valore che la macro ha già:
+
+% 2 1 0 06d703e57ced3512045ae9f39190697b
+
+% 3 1 0 04256eaca1f3657a14777c840d9caf9a
+
+% 4 1 0 1f028db92b864d2e1445f11ca46060e8
+
+% 0 1 0 02ba28829593b3f1018b433537e43222
+
+% 0 1 0 1e0b2436819426680db51b420902090a
+
+% 0 1 0 109ca197722db33705bddd6aa3f9037a
+
+% 0 1 0 1f5caa4d904bbee81f3c688fd6d493e0
+
+% 1 1 0 16d0a2160c4c184c0da1484e8a5ae092
+
+@ 0 4 0 0f8c407b877f7a5c033f64d2c4b545f3
++ `sonnet(3)` si espanderebbe allora nel letterale `14`, e `sonnet(stanzas)` nell'aritmetica.
++ `textTerm` crea il termine per un `Text` che la macro ha calcolato, e gli esempi seguenti
++ restituiscono con esso ciò che trovano. È un helper, e non un'implementazione chiamata da uno
++ splice, quindi riceve i `Quotes` in una clausola `using`, come può fare qualsiasi metodo.
+
+@ 0 1 0 165cc09485c1b23215058445de149c30
++ ### Che cosa dice `of`
+
+@ 0 2 0 089eeb69121b86bb0a5781b6a4c3b4e8
++ `of` è il tipo infisso che dice *di* che cosa un termine è un termine: `Term of Int` è `Term` con il
++ suo membro di tipo `Topic` fissato come `Int`. Quanto una macro sa del tipo di un termine sta nel
++ suo tipo:
+
+% 2 1 0 11fb59d20bf0e7f716ac622a76bf9fb9
+
+@ 0 5 0 0f5941404b4765f511c17a1a07380564
++ column  Tipo
++ column  Dice
++ column  Inserito come
++ row  `Term of Int`  il tipo statico del termine è `Int`  un `Int`
++ row  `Term of (? <: Matchable)`  il tipo statico del termine è `Matchable`, o più stretto  un `Matchable`
+
+% 0 1 0 129b6fe9a7f02f52121136b9e4421880
+
+@ 0 1 0 105b06a6b5a55e5e0fe4d681ef9cb8e4
++   cell  nulla: il termine non deve nemmeno essere un valore
+
+% 0 1 0 0ed568419db6988e15566084b5954923
+
+% 1 1 0 1a8eadecc0663acd1b08d1b94578a18d
+
+@ 0 2 0 1cc3ab3f98456bc415c497d8ed741db4
++ Un termine noto tramite un limite è ciò che una macro chiede quando va bene qualsiasi sottotipo, e
++ un termine di un tipo più stretto si passa come tale senza alcuna conversione:
+
+% 2 1 0 1a267399809c0c3c1613c157adfcc075
+
+% 3 1 0 15aa3173005db34218ad890d5b1481a0
+
+% 4 1 0 0bdc2a6e2e4bf7c71822e4c3e670c6c1
+
+% 0 1 0 0e5bafae434a2ec8012bbefcf29a421c
+
+% 0 1 0 0bf06132cd5b31530b619511d318bfc6
+
+% 1 1 0 1063fb7ead0fc55c0a0f772cb9077f67
+
+@ 0 7 0 02873aac28dc4b0f00cde1b06bd4b38e
++ È anche il modo in cui una macro riceve una capability, una funzione o un array, poiché il tipo di
++ ciascuno porta un insieme di cattura, che il limite di un topic può avere e un topic no. Anche ciò
++ che un `Macro[String]` dà è noto tramite un limite: il suo corpo può dare un termine di un tipo più
++ stretto di quello che dichiara, e un `Macro[String]` è un `Macro[Matchable]`. Un parametro che
++ riceve il risultato di un'altra macro si dichiara quindi `Term of (? <: String)`, e non `Term of
++ String`. Una clausola `(using Quotes)` resta per un helper, e per un metodo il cui risultato è
++ esattamente un `Term of String`.
+
+@ 0 3 0 059c655c4ac500d61415727ba7fadd4e
++ Un termine che una macro costruisce da parti, e non da un'espressione quotata, è un `Term` nudo.
++ `narrow` gli dà un tipo statico, che viene verificato: un termine che non ha quel tipo è un errore
++ nella macro, segnalato dove la macro viene espansa.
+
+% 2 1 0 1f5ccc5d65d3b4880d163a1496ee7f15
+
+% 3 1 0 13ba5ca0b79d1ad906628824b807df97
+
+% 4 1 0 0a263838d06976261c63559ccbf2f2da
+
+% 0 1 0 0ff46091a7748163025589de381798a3
+
+% 0 1 0 1c04cbc95f2bdc1b15c0232f521fbb8b
+
+% 1 1 0 00620187e338ce181ec5d666e625ef10
+
+@ 0 1 0 19da12b228079f8417f76db1e6d3ccd9
++ ### Forme e pattern
+
+@ 0 3 0 0e28868676da3faa17bdaa93417e6b17
++ Un termine la cui forma sintattica è nota ha un sottotipo di `Term`, e ogni forma è un pattern.
++ L'argomento di un metodo inline arriva avvolto nel `Term.Inlined` che l'inlining lascia, quindi a
++ un termine si applica `uninlined` prima di confrontarlo:
+
+% 2 1 0 0ec217c450b689490b2b15ec1a0102fb
+
+% 3 1 0 175be495a3cbb9851f6d6d7d95a79a9e
+
+% 4 1 0 08c4a86f242ba6d91681b604ed12e673
+
+% 0 1 0 038aaa0832ba203f19f59a5d2fd420dc
+
+% 0 1 0 1115a1132d27cecb1dcde3d7492ccd41
+
+% 0 1 0 108e22cfa9a3d5280939f349a4540009
+
+% 0 1 0 0cb92d39f115982b09f5789d04ff106e
+
+% 0 1 0 0a2c53b7bacb91b0082e0e95d0db1b92
+
+% 0 1 0 15a06fa9006a4fa2032ed05efb818e86
+
+% 0 1 0 160e451c76ac00ab1a5584182a850656
+
+% 2 1 0 0bbe161c7e70b54e057e149ff54e29f3
+
+% 3 1 0 1b303a39b7774ea201f2d248cb64e16a
+
+@ 0 3 0 06f9f4432d3fe95b08cd0da15d2eaaf3
++ Il primo caso lega tutti gli argomenti insieme, e `Term.Apply(function, argument)` corrisponde a
++ un'applicazione a esattamente uno. Le stesse espressioni costruiscono un termine:
++ `Term.Apply(function, arguments*)` è un'applicazione. Le forme che si incontrano più spesso sono
++ queste:
+
+% 2 1 0 125a9b57194a90651ff677dd27409f4a
+
+@ 0 12 0 0082a598c0a9ce6b056d0471c14ac4f2
++ column  Forma
++ column  È
++ row  `Term.Apply(function, arguments*)`  una funzione applicata a una clausola di argomenti
++ row  `Term.TypeApply(function, types*)`  una funzione applicata a dei tipi
++ row  `Term.Select(qualifier, name)`  un membro selezionato da un qualificatore
++ row  `Term.Ident(name)`  un identificatore nudo
++ row  `Term.Literal(value)`  una costante letterale
++ row  `Term.Typed(term, tpe)`  un termine a cui è attribuito un tipo
++ row  `Term.Block(statements, result)`  un blocco
++ row  `Term.Lambda(parameters, body)`  un letterale di funzione
++ row  `Term.Match(scrutinee, cases)`  un `match`
++ row  `Term.If(condition, affirmative, negative)`  un condizionale
+
+% 1 1 0 0480bb5ab734554e02e4680a13d082b4
+
+@ 0 2 0 172f3c94c8e76f551c13f07af5115914
++ Anche un'espressione quotata è un pattern, come in Scala, e si confronta direttamente con un
++ `Term`: `case '{($left: Int) + ($right: Int)} => '{$right + $left}`.
+
+@ 0 3 0 007d244b63c3fea508d90bde707da232
++ Un `Type` funziona allo stesso modo. `Type[title]` è il tipo di un parametro di tipo come valore, e
++ le sue forme sono `Type.Applied`, `Type.Constant`, `Type.Union`, `Type.Refinement`, `Type.Method`
++ e altre:
+
+% 2 1 0 19e47da93b6c1a8201765f398dd14754
+
+% 3 1 0 0fde9e0bc695aad100ebaea5d2f7029c
+
+% 4 1 0 0ac1c30dccec4d7503e2022b6078ec75
+
+% 0 1 0 1140f87ca5951d1111345a95a6ca1ca5
+
+% 0 1 0 17dae81a733fdabc01f42af6f2b6019f
+
+% 0 1 0 1dcb0279770189481e77510be743538f
+
+% 0 1 0 0eeb97f6068ab2c50f2f7d96c5764f3f
+
+% 0 1 0 0ea57c9724c96f0d0ab6b66bcb7d96da
+
+% 0 1 0 1cc543d7b9d57ab8137a74c0376329f3
+
+% 0 1 0 100fe211733747fb10a79deae9e2f14f
+
+% 1 1 0 1d1d73fb2645ed7907d193c3f25e93d3
+
+@ 0 3 0 0eba960a8c528259161acd244957bc2a
++ Per il [tipo singleton][singleton type] `"Macbeth"`, il risultato è il titolo che il tipo contiene,
++ e per `List[Text]` è `List`. Due tipi si confrontano con `<:<` e `=:=`, e `show` scrive un tipo con
++ ogni nome per esteso.
+
+@ 0 1 0 02fe915dd53ed59e1a21ab45fd0f9359
++ ### Simboli
+
+@ 0 5 0 01ea5c08047c0922160bdf6458cacbf8
++ Un `Symbol` è una definizione: una classe, un oggetto, un metodo, un campo. Un termine o un tipo ne
++ ha uno dove fa riferimento a una definizione, e non altrimenti, quindi `symbol` dà un
++ `Optional[Symbol]`. Non c'è alcun «nessun simbolo» da verificare, e un `Symbol` in mano rappresenta
++ sempre qualcosa. Il genere di definizione che è, è un sottotipo, che si confronta come pattern, e
++ il pattern si verifica direttamente sull'`Optional`:
+
+% 2 1 0 03cd10acade8bfaf023d28f3aed58586
+
+% 3 1 0 15ef48a4a65a95ac11feb9c5957e35fc
+
+% 4 1 0 13bb14bff9ffe7fd02d659a7f97c9b02
+
+% 0 1 0 0e60ba4aa40347ac0c25cbe73ca47f59
+
+% 0 1 0 0154c1044e6c58101e433d395c97b5f2
+
+% 0 1 0 0f78f73a98479062103c4dd04fffedac
+
+% 0 1 0 0dff4d5300202d4217198cfd225e40de
+
+% 0 1 0 12186e5b989567f6179664499aaa4a33
+
+% 2 1 0 00d1306d0272b7b2067ddb3dde8cc873
+
+% 3 1 0 1cd2c35216f2c0ef08fa0b8b57168d7f
+
+@ 0 3 0 151090f3d24cadbc1268d8fb2e654f5a
++ I generi sono `Symbol.Class`, `Symbol.Module` (un oggetto), `Symbol.Method`, `Symbol.Field`,
++ `Symbol.Package`, `Symbol.Alias` e `Symbol.Abstract`, e ciascuno ha le operazioni che hanno senso
++ per esso. Solo una classe ha `fields`:
+
+% 2 1 0 1a35a708e9a4b2c10b505cf9af03128c
+
+% 3 1 0 1b230e96c7937746095fdc2f1286b616
+
+% 4 1 0 015d9f2ebc7a65ae185b47b3fa78d05f
+
+% 0 1 0 17c24abb19b036ca161a43a78a6d4e74
+
+% 0 1 0 0639bcc39320e48c1c52874e4979087e
+
+% 0 1 0 0ec07a384ed91e03012f80106972f91a
+
+% 0 1 0 17846067c35b35370cb2352b5c8423ae
+
+% 1 1 0 0b1b7e5c3cfdd23d1f90c19b94dc0a84
+
+@ 0 3 0 1dfbed7f41fdd435022b191b44b241c3
++ Per una `case class Duel(challenger: Person, opponent: Person)`, la macro si espande nella lista di
++ `challenger` e `opponent`. Che cos'altro una definizione sia stata dichiarata essere si chiede con
++ un aggettivo, come `mutable`, `contextual`, `synthetic` o `deferred`, ciascuno un `Boolean`.
+
+@ 0 1 0 17ad35374fc6913f182bbcd278a9a876
++ ### Definizioni e attraversamento
+
+@ 0 3 0 06951504eedfdbe10bb2313a15eaaa5f
++ Un argomento inline inserito due volte viene valutato due volte. Una macro che vuole che sia
++ valutato una volta sola definisce una `val` locale, e restituisce un blocco formato dalla
++ definizione e dal termine che la usa. `Definition` non è tra i nomi che `soundness` esporta, quindi
++ va importato:
+
+% 2 1 0 14639b80599091be11655fb9653b418f
+
+% 3 1 0 03a3dd23c5b1b75115898c6978abc98b
+
+% 4 1 0 174659b6945320b71e1e9dfbd0464619
+
+% 0 1 0 089af7e8759f8d4508e7305d4c55c8c9
+
+% 0 1 0 07351689156f29011f79e09217e06a74
+
+% 0 1 0 19181efe98ca563300edf35a2c859fd2
+
+% 0 1 0 1232ed3791433b380cbe4fa3b93633ad
+
+% 0 1 0 085073ad8e49c0661a4e864f0d249f8b
+
+% 1 1 0 0751a6bccc6b403a1f976c1a1cb60476
+
+@ 0 4 0 054495175e088f190dba13eedaabd36a
++ `Definition.Val` riceve un nome, un tipo e un corpo, e il suo `ref` è il termine che fa riferimento
++ al nuovo valore. `Definition.Var`, `Definition.Given` e `Definition.Method` creano gli altri generi
++ di definizione locale. Una nuova definizione appartiene al punto in cui la macro viene espansa, e
++ tutto ciò che il suo corpo definisce diventa suo: non c'è alcun proprietario da passare.
+
+@ 0 3 0 1e6a1e456b2d41460bf089e311de0060
++ Ogni termine è un albero di parti più piccole, e tre operazioni lo percorrono. `sweep` raccoglie
++ ciò che una funzione parziale fa di ogni parte per cui è definita, `fold` porta un risultato
++ attraverso ogni parte, e `rewrite` sostituisce termini:
+
+% 2 1 0 15a42643623d844016fc5662fd6bb907
+
+% 3 1 0 18e9197b0e595cbb0dcc37fa7ad0e4ec
+
+% 4 1 0 02c8ff8f2a7d96fe028ec1c0221dc04e
+
+% 0 1 0 08c076e29ac58d5903cba4b5d93358a4
+
+% 0 1 0 167db7b4aab8d88703c9e1105093b7cf
+
+% 0 1 0 00fe825bbd8f3f9f031733118986bd26
+
+% 0 1 0 115b97d28bbc52a00dc299811ca9270e
+
+% 0 1 0 04b1a5ec3e79867d15b97ebd7bf94897
+
+% 0 1 0 1c63a40b1331121809cf1005b1440032
+
+% 0 1 0 08ec40aff77579731e4bdcaa2134a9fc
+
+% 0 1 0 13da7c39e5b379480ce91825d6bff85b
+
+% 0 1 0 17f437b13d1358e31d3639acd5e29d6c
+
+% 0 1 0 012bc22466e44a9d1a40d9f4e02b1154
+
+% 0 1 0 10b8dabd8c168cbf1c70b5814e1e678a
+
+% 1 1 0 008af70d0ca761b60efd64eff1c999f3
+
+@ 0 3 0 11227016c7baf08f1f985929bd7df773
++ Ciascuna visita una parte prima delle parti di cui è fatta, nell'ordine in cui sono scritte. Dentro
++ un termine che `rewrite` sostituisce non si guarda, né dentro il suo sostituto. `children` dà le
++ parti di cui un termine è fatto direttamente.
+
+@ 0 1 0 145d13075bedf5ef06e0f647893f9364
++ ### Evocazione
+
+@ 0 2 0 0b7c2fc39687cebd0ca01f8fa8ef2b2d
++ `Term.summon` trova l'istanza [given][given] di un tipo che è nell'ambito dove la macro viene
++ espansa, e dà `Unset` dove non ce n'è nessuna:
+
+% 2 1 0 01d043838fde8e451239fe76a11bffb5
+
+% 0 1 0 14db0ee49bc02b8403bf9de14a9e54f1
+
+% 1 1 0 06ca5b1e3924da71004221f9d4cb2843
+
+% 3 1 0 030718479baabbe61ba7d5de7028e74b
+
+% 3 1 0 1ba4ca4d3f4f3c581e95b14aed4cf220
+
+% 4 1 0 1ef3f9c56b399d0f1fcb7e5a6eea1603
+
+% 0 1 0 1970f4973a3c0d0115926f85cb375098
+
+% 0 1 0 0f217464c92532e9198d0f402aa6a319
+
+% 0 1 0 037ccaf058d79a66093da9fb75e6a29b
+
+% 0 1 0 043c3b4fb2386fda043ecf79e7c54693
+
+% 1 1 0 04346837e7a49ba80cf40ae2d9e99a81
+
+@ 0 3 0 0c77f280cda5b3ed13c99e0669ce37c5
++ Ciò che viene trovato è un `Term of (? <: Prompter)`: un'istanza del tipo, il cui tipo proprio è
++ spesso più stretto. `Term.summonAll` trova ogni istanza, nell'ordine in cui il compilatore le
++ preferisce, comprese quelle ambigue tra loro. È ciò di cui è fatto `every`, più avanti.
+
+@ 0 3 0 1feac54c646e76981e063b047963a4e9
++ Una macro che vuole dire *perché* non è stato trovato nulla usa `Term.search`, che riceve il tipo
++ come valore. Dove la ricerca fallisce lascia un `Term.Failure`, che porta il resoconto del
++ compilatore stesso:
+
+% 2 1 0 044b0d22b943a0dd11e1a423349cc09d
+
+% 3 1 0 14c3783341ca964604ecc13627fe6fcf
+
+% 4 1 0 0ff9730d0573b7a207e36008957b75b2
+
+% 0 1 0 0395c461b7c16f7d024d275ce99863e2
+
+% 0 1 0 1cb6eda81d04e2ee19127d257ce2d6f0
+
+% 0 1 0 1e6ac94235e3c65d088cb519afe1a969
+
+% 0 1 0 0ea44ab9bae5fc81024af2f61c511491
+
+% 0 1 0 1ed9dd3984d3f78108b7675a305257d5
+
+% 1 1 0 15c95a46d43d10291c6580ef2fb53345
+
+@ 0 1 0 03de3a396147e38f01fe902d3295cccb
++ ### Segnalare errori
+
+@ 0 4 0 0c556ab43137d9d9148d3fc589ebb105
++ Una macro che deve fallire lo fa con `halt`, che riceve un `Message`. Gli errori di compilazione di
++ una macro sono quindi costruiti con gli stessi messaggi strutturati degli
++ [errori a runtime](errors.md), con le loro sostituzioni evidenziate dove l'output del compilatore lo
++ consente. `halt` ha il tipo `Nothing`, quindi fa da alternativa a un valore assente:
+
+% 2 1 0 02bac60457a039cd19f9f1bb4b102872
+
+% 3 1 0 1269627f1ed388da0df74a26f81dd16a
+
+% 4 1 0 1b4db4e2e949010f05a5d2766588c742
+
+% 0 1 0 09e3895fc47d60711f18bdf86d8f9853
+
+% 0 1 0 0e07e57968e96e8913461cc8feb3b0b7
+
+% 0 1 0 00729cf4e527af2306fab9278a5a48c1
+
+% 0 1 0 1c0fc3331339920315ee6a7f252e9a04
+
+% 0 1 0 106e92bc84638beb0f2dbb0ea1379487
+
+% 1 1 0 0416f5df61d2aaa7151b153da58d29fc
+
+@ 0 5 0 0e161b860d8cefe700de9bb01d359a03
++ Con il solo messaggio, l'errore viene segnalato alla chiamata della macro. Il secondo argomento è
++ una `Position`, un punto in un file sorgente, e l'errore viene allora sottolineato lì: qui,
++ sull'argomento. Un termine ha una `position`, un simbolo può averne una, e `span` dà un altro
++ intervallo dello stesso file tramite i suoi offset, ed è così che un
++ [interpolatore](interpolation.md) segnala un errore su un singolo carattere del suo letterale.
++ `warn` riceve gli stessi argomenti, e lascia proseguire l'espansione.
+
+@ 0 1 0 161d73f9b1e9f6910184cb87e7675ab3
++ ### Tipi lucidi
+
+@ 0 3 0 0917b4414f4031d806785796201c7f7e
++ Il parametro di tipo di una macro si dichiara `[role: Lucid]`. Un tipo è *lucido* dove la macro
++ può vedere che cosa sia: esiste come valore mentre la macro viene eseguita, quindi `Type[role]` lo
++ dà, e un'espressione quotata può menzionarlo:
+
+% 2 1 0 0279a60f417cac5b10c271c3a0f60b2a
+
+% 3 1 0 13e9207e5ae98e78019c51331de01965
+
+% 4 1 0 1f817ca23ada1f270a094cb549f336df
+
+% 0 1 0 0180b1f87b11a943155547614cfae272
+
+% 1 1 0 1b4c062682c2910316db1cf11ae5e3b7
+
+@ 0 4 0 1ef8f14120f47f60036029aad2dfe677
++ La macro passa avanti il proprio parametro di tipo, come in `inline def understudy[role]:
++ Option[role] = ${vacancy[role]}`. `Lucid[role]` è la prova propria del compilatore,
++ `scala.quoted.Type[role]`, sotto un nome che dice che cosa significa. Una macro non la maneggia:
++ dove vuole il tipo come valore, ha `Type[role]`.
+
+@ 0 5 0 0aae43537e84077b1776857ab6160466
++ Il codice scritto con l'API di Scala stessa incontra questo vocabolario ai suoi margini. Un
++ `Expr[Int]` è un `Term of Int` di per sé, oppure con `term`, e un `Term of Int` è un `Expr[Int]`
++ con `expr`. `Type(repr)` è il `Type` di un `quotes.reflect.TypeRepr`, e `repr` è l'inverso. Un file
++ che importa sia `soundness.*` sia `scala.quoted.*` non può nominare `Type`, che è allora ambiguo,
++ quindi il codice delle macro importa soltanto `scala.quoted.Quotes`.
+
+@ 0 3 0 18e1fbf8b499f54c1592fcecc3100e27
++ `reify` ha una seconda forma, che prende la prova `Lucid` di un tipo anziché un parametro di tipo
++ statico, da usare dentro l'implementazione di una macro dove il tipo è noto solo in astratto.
++ `reifyAs` fissa il tipo del risultato dove l'inferenza ha bisogno di aiuto.
+
+@ 0 4 0 0cff2b88671e197b058af383e54bdb18
++ Dentro una macro, dove è disponibile un `Quotes`, i metodi di estensione `syntax` e `semantics`
++ fanno lo stesso per un `Expr`, che un `Term of Int` dà come suo `expr`, o per un
++ `quotes.reflect.Symbol`. Il risultato è colorato tramite una `TastyPalette`, quindi si legge bene
++ in un terminale.

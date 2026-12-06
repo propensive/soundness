@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 094684805e7b9aac069d1c7e7e74c6ac
++     第二个重载 `reify(phantomType)` 接受一个 `Lucid[T]`（即宏能看到 `T` 是什么的证据），并给出一个 `Macro[Any]`：一个静态类型只通过上界被知晓的项，在 `Quotes` 处于作用域内之处构造。
++     它供另一个宏的实现内部使用，在那里类型只是抽象地已知的：
+
+% 0 1 0 1f064a862d461db00ad6fb1ce1d9fa4b

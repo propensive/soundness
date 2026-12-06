@@ -210,11 +210,21 @@ jiku 2 language
 +       버퍼에 유지되며(버퍼가 하나의 항목보다 커지는 유일한 곳입니다), 변형 자체의
 +       파싱이 시작되기 전에 해제됩니다.
 
+@ 0 9 0 07eef0bad29ebc49145cfe24bc6a9b08
++       `Inlinable`은 `Cbor.Parsable`과 `Cbor.Printable`의 매크로 시점 짝으로, 메서드들이
++       매크로 시점의 코드 생성기인 타입클래스입니다. 인스턴스는 리더에 대한 `Term`을 받아
++       파싱된 값에 대한 `Term`을 반환하며(또는 값과 생산자를 받아 쓰기 코드를 반환하며), 생성
++       매크로는 이를 평평하고 단형적인 파서나 프린터 하나에 곧바로 스플라이스합니다. 중첩된
++       레코드, 컬렉션 루프, 변형 분기, 사용자 정의 리프 파서가 모두 인라인되며, 런타임 분기도
++       어댑터를 거치는 단계도 없습니다. 사용자가 쓰는 진입점은 `.parsable`과 `.printable`로,
++       case 클래스, 또는 `Discriminable in Cbor`가 `Cbor.discriminatedUnion`인 봉인된
++       계층에 대해 `Cbor.Parsable`이나 `Cbor.Printable`을 생성합니다:
+
 @ 0 2 0 06cf7ba5415be13f15cc98957ddd80f5
 +       파생 코덱의 대안인 `derives Cbor.Direct`와 `import codecs.direct`는 둘 다 이 생성기를
 +       거쳐 확장됩니다.
 
-@ 0 15 0 077e93d0ea1564870fc4b0f020f3e005
+@ 0 15 0 173f3eb5b3eb608b1a967728c3bb56d5
 +   entry .parsable   case 클래스나 키로 구별하는 합 타입을 위한 단형적 `Cbor.Parsable`을 생성함
 +       `Inlinable.parsable[T]`는 매크로입니다. 컴파일 타임에 `Inlinable` 인스턴스들을 통해
 +       조합한 파서로, 중첩된 레코드, 컬렉션 루프, 변형 분기, 사용자 정의 말단 파서가 모두
@@ -226,7 +236,7 @@ jiku 2 language
 +       인스턴스가 출력하지 않는(`#prints`가 `false`인) 필드는 그 `Encodable in Cbor`
 +       이음매를 통해 씁니다.
 +   entry .derived   case 클래스의 구조적 인스턴스, 코드가 생성될 때 리플렉션으로
-+       `Inlinable.derived[T]`에는 자체 매크로가 필요 없습니다. `Type[T]`가 `parse`나
++       `Inlinable.derived[T]`에는 자체 매크로가 필요 없습니다. `Lucid[T]`가 `parse`나
 +       `write` 호출과 함께 도착합니다. `derives Inlinable.ForCbor`가 동반 객체에 두는 것이
 +       바로 이것입니다.
 +   entry .Generates   생성기가 타입의 코덱을 레코드로서 구조적으로 만든다는 증거
@@ -256,7 +266,7 @@ jiku 2 language
 +     entry #discriminantKey   판별자 키 평가의 구현
 +   entry .ForCbor   `derives Inlinable.ForCbor`: 동반 객체에 놓이는 case 클래스의 구조적 `Inlinable`
 
-@ 0 39 0 00b65a2cbea3d3a80d1804df114e9c5d
+@ 0 39 0 0fd7d086bf74613a0c26c1a685ed1614
 +         `Self` 타입 타입클래스는 `derives` 절에 나올 수 없으므로, `case class Play(…)
 +         derives Inlinable.ForCbor`는 이 매개변수화된 하위 트레이트(이것은 *곧*
 +         `Play is Inlinable`입니다)를 `Play`의 동반 객체에 합성하며, `Play`가 이후의
@@ -268,18 +278,18 @@ jiku 2 language
 +     entry #prints   감싼 인스턴스가 프린터를 생성하는지 여부
 +     entry #write   감싼 인스턴스의 writer 생성기에 위임함
 +   entry #parse   리더 표현식에서 `Self`의 항목 하나를 파싱하는 코드를 생성함
-+       `Expr[Cbor.Reader]`, `Quotes`, `Type[Self]`를 받아, 생성하는 매크로가 스플라이스하는
-+       `Expr[Self]`를 반환합니다. 직접 작성한 인스턴스의 본문은 리더의 메서드에 대한
-+       평범한 인용 코드(`'{$reader.int()}`)이며, 확장 시점에 컴파일 클래스패스에
-+       `breviloquence.staged`가 있을 때만 참조됩니다.
++       `Term of (? <: Cbor.Reader)`, `Quotes`, `Lucid[Self]`를 받아, 생성하는 매크로가
++       스플라이스하는 `Term of Self`를 반환합니다. 직접 작성한 인스턴스의 본문은 리더의
++       메서드에 대한 평범한 인용 코드(`'{$reader.int()}`)이며, 전개 시점에 컴파일
++       클래스패스에 `breviloquence.staged`가 있을 때만 참조됩니다.
 +   entry #prints   이 인스턴스가 프린터도 생성하는지 여부: 재정의하지 않으면 `false`
 +       파싱 전용 인스턴스는 정직하게 남습니다. 그 타입의 필드는 실패하는 대신 그
 +       `Encodable in Cbor` 이음매를 통해 쓰입니다.
 +   entry #write   생산자 표현식에 `Self`의 값을 쓰는 코드를 생성함
-+       생성된 코드는 캡처가 소거되므로 생산자는 `Expr[AnyRef]`로 전달되며,
++       생성된 코드는 캡처가 소거되므로 생산자는 `Term of AnyRef`로 전달되며,
 +       `Cbor.Printable`의 `write…` 메서드들이 이를 다시 단언합니다. 기본 구현은 컴파일
-+       오류 _breviloquence: the Inlinable for `T` generates no printer_를 보고합니다. 이를
-+       재정의하는 인스턴스는 `#prints`도 재정의합니다.
++       오류 _the Inlinable for `T` generates no printer_를 보고합니다. 이를 재정의하는
++       인스턴스는 `#prints`도 재정의합니다.
 +   entry #absent   `Self`의 필드에서 그 키가 맵에 없을 때 내놓는 것을 생성함
 +       재정의하지 않으면 `Cbor.Parsable.missing`을 통해 `Cbor.Error(Absent)`로 중단하며,
 +       런타임 인스턴스를 그대로 따릅니다.

@@ -170,6 +170,16 @@ jiku 2 language
 +       Protobuf` hangisiyse onun yükü; böylece kapsamda bir `Printable` olduğunda doğrudan yazdırır,
 +       aksi hâlde ağaç aracılığıyla kodlar.
 
+@ 0 8 0 00eef9cddf819063145ef15b75f4bd20
++       `Inlinable`, `Protobuf.Parsable` ve `Protobuf.Printable`'ın makro zamanındaki
++       karşılığıdır: metotları makro genişletme zamanında kod üreten bir tür sınıfı.
++       `#parse`, penceresi değerin yüküne ayarlanmış okuyucu için bir `Term` alır ve
++       çözülmüş değer için bir `Term` döndürür; `#measure` ve `#write` de benzer şekilde iki
++       yazdırma geçişini döndürür. Üreteç her sonucu kurmakta olduğu ayrıştırıcıya ya da yazıcıya
++       doğrudan ekler; böylece iç içe mesajlar, tekrarlı alan toplama, `oneof` dağıtımı ve
++       özel yaprak kodekleri, çalışma zamanı dağıtımı, alan map'leri ve bileşik ayrıştırıcılar
++       arasında bağdaştırıcı atlamaları olmadan tek bir düz metoda satır içi yerleşir.
+
 @ 0 13 0 191fc3f053c23d21163e6fb34643464c
 +         `Self` türlü bir tür sınıfı bir `derives` cümlesinde yer alamaz, bu yüzden `case class Play(…)
 +         derives Inlinable.ForProtobuf` bu parametreli alt sınıfı — ki kendisi *bir*
@@ -184,6 +194,49 @@ jiku 2 language
 +     entry #measure   yapısal örneğe devreder
 +     entry #write   yapısal örneğe devreder
 +   entry .Generates   bir türün kodekinin yapısal olarak üretilebileceğinin kanıtı: bir mesaj ya da bir oneof
+
+@ 0 41 0 1c33c985dc5cb4831b9e93d2149e3970
++         `Inlinable.Stager`, tek metodu `#summon` olan trait'tir; `locomotion.staged` onu
++         `InlinableStager.Implementation` olarak gerçekler; companion nesnesi bu
++         gerçeklemeyi ilk istendiğinde makronun kendi sınıf yükleyicisinden sınıf adıyla yükler ve
++         gerçekleme yoksa `.summon` `None` döndürür; böylece core derleyici jar'larına hiçbir bağımlılık
++         taşımaz. `ServiceLoader` yerine adıyla aranır, böylece
++         core Scala Native için derlenir.
++     entry .summon   bir alan türü için aşamalanmış `Inlinable` ya da `locomotion.staged` yoksa `None`
++     entry #summon   bir tür için `Inlinable` given'ını bir aşamalama derleyicisi içinde değerlendirir
++   entry .int   `Int` bir varint olarak okunur ve öyle yazdırılır; bulunmadığında `0`
++       Yaprak üreteçleri okuyucunun penceresini, ağaç erişimcilerinin bir alanın kaydedilmiş yükünü
++       yorumladığı biçimde okur; tek bir değer üzerinde bileşen oluşturan elle yazılmış örnekler için.
++   entry .long   `Long` bir varint olarak okunur ve yazdırılır; bulunmadığında `0L`
++   entry .boolean   `Boolean` bir varint olarak okunur ve yazdırılır; bulunmadığında `false`
++   entry .double   `Double` 64 bitlik sabit bir değer olarak okunur ve yazdırılır; bulunmadığında `0.0`
++   entry .float   `Float` 32 bitlik sabit bir değer olarak okunur ve yazdırılır; bulunmadığında `0.0f`
++   entry .text   `Text` pencereyi UTF-8 olarak okur ve boyut tablosunun geçici alanı aracılığıyla yazdırılır
++       Ölçme geçişi dizeyi bir kez `ProtobufSizes` geçici alanına kodlar
++       (`stashText`) ve konumunu ve uzunluğunu kaydeder; yazma geçişi onu dışarı kopyalar
++       (`ProtobufPrinter#stashedText`); böylece bir dize tam olarak bir kez kodlanır.
++   entry .data   `Data` pencereyi bayt olarak okur ve onları ham olarak yazdırır
++   entry .iterable   tekrarlı bir alan için öğenin örneğini taşır; kendi başına asla ayrıştırmaz
++       Bir koleksiyonun geçişleri tüm mesaja dağılmış ve paketlenmiş olabilir, bu yüzden
++       bir koleksiyon tek bir alan penceresinden ayrıştırılamaz: toplama işi mesaj
++       üretecinde yer alır. Bu örnek yalnızca öğenin `Inlinable` örneğini ona taşır ve
++       `parse` metoduna doğrudan ulaşılırsa bir derleme hatasıdır.
++   entry #parse   `Self`'i okuyucunun penceresinden okuyan kodu üretir
++   entry #prints   örneğin bir yazıcı üretip üretmediği; varsayılan olarak `false`
++       Yazdırmayan bir örnek — varsayılan budur, böylece yalnızca ayrıştıran bir örnek dürüst kalır
++       — üretilmiş bir yazıcıda alanını `Encodable in Protobuf` dikiş yerine koyar.
++   entry #measure   ölçme geçişini üretir: iç içe boyutları kaydeder, kodlanmış uzunluğu döndürür
++       Varsayılanı bir derleme hatasıdır, _the Inlinable for `T` generates no printer_;
++       `prints`'i geçersiz kılan bir örnek bunu ve `#write`'ı da geçersiz kılmalıdır. Tablo bir
++       `Term of AnyRef` olarak dolaşır ve `ProtobufSizes.of` ile yeniden öne sürülür.
++   entry #write   yazıcı aracılığıyla yazma geçişini üretir, boyutları geri okur
++       Yazıcı ve tablo `Term of AnyRef` olarak dolaşır ve `ProtobufPrinter.of`
++       ve `ProtobufSizes.of` ile yeniden öne sürülür, çünkü üretilmiş kod yakalamadan arındırılmıştır.
++   entry #absent   numarası eksik olduğunda bu türdeki bir alanın verdiği değeri üretir
++       proto3'te zorunlu alan yoktur: yaprak örnekleri sıfırlarını, bir mesaj örneği
++       tüm alanları bulunmayan bir kaydı verir; varsayılan ise verilen taktik aracılığıyla
++       `Protobuf.Error.Reason.MissingField(0)` ile sonlanır; böylece bunu geçersiz kılmayan özel bir örnek
++       sessizce yanlış olmak yerine gürültülü olur.
 
 @ 0 82 0 04de56da5f55384c19980abf3cb4e1df
 +   entry .apply   bütün bir `Data`, bir `Chain[Data]` ya da tüketilen bir `Stream[Data] over Credit` üzerinde bir ayrıştırıcı

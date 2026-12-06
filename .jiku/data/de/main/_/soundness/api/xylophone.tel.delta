@@ -493,3 +493,60 @@ jiku 2 language
 
 @ 0 1 0 1bf7526fd025363f19350d5ea5e22009
 + entry .Xml2   die Schicht des Begleitobjekts von `Xml`, die den baummaterialisierenden Lesepfad und `in[Text over Xml]` hält
+
+@ 0 7 0 13f682008637905c1c08275fd97b0def
++       `Inlinable` ist das Gegenstück zur Makrozeit von `Xml.Parsable`: eine Typklasse, deren
++       `#parse` ein Generator zur Makrozeit ist, der einen `Term` für einen `Xml.Reader` erhält,
++       der direkt innerhalb eines geöffneten Elements positioniert ist, und einen `Term` für den
++       dekodierten Wert zurückgibt, den das erzeugende Makro direkt in den Parser einspleißt, den
++       es baut. Verschachtelte Datensätze, das Sammeln in Collections und eigene Blatt-Parser
++       werden alle zu einem monomorphen Parser ohne Verteilung zur Laufzeit, ohne
++       Instanz-Arrays und ohne Adapter-Sprünge zwischen zusammengesetzten Parsern inline
++       eingebettet. Es folgt genau `Inlinable` von jacinta für JSON.
+
+@ 0 14 0 1b781860cb61980a1c147718ff63881e
++         Ein `Inlinable`-Given ist ein gewöhnlicher Laufzeitwert, sodass der Generator sein
++         `parse` nur aufrufen kann, indem er das Given innerhalb des Makros auswertet; das
++         erfordert einen Staging-Compiler und mit ihm die Compiler-JARs, von denen
++         `xylophone.core` nicht abhängt. Das Modul `xylophone.staged` enthält die
++         Implementierung, die das Begleitobjekt beim Namen lädt, wenn sie auf dem
++         Makro-Klassenpfad liegt; ohne sie ist `summon` `None`, und ein solches Feld nimmt die
++         Laufzeit-Nahtstelle.
++     entry .summon   die live Instanz für einen Feldtyp, wenn der Staging-Compiler verfügbar ist und eine findet
++     entry .discriminantAttribute   das Attribut, nach dem das `Discriminable in Xml` einer versiegelten Summe verteilt, falls vorhanden
++     entry #summon   die live Instanz für einen Feldtyp, oder `None`
++     entry #discriminantAttribute   das Diskriminanten-Attribut der Summe, oder `None`
++   entry .derived   die strukturelle Instanz für eine Case-Klasse
++       Reflektiert `Self`, wenn `parse` aufgerufen wird, sodass kein Makro nötig ist:
++       `Lucid[Self]` kommt mit dem Aufruf.
++   entry .ForXml   der Träger für die `derives`-Klausel: `case class Play(…) derives Inlinable.ForXml`
+
+@ 0 26 0 087cfe6c8f8db09c03dffaea999475dd
++         Eine `Self`-typisierte Typklasse hat keine Typparameter und kann daher nicht in einer
++         `derives`-Klausel stehen; `ForXml[value]` ist ein parametrisierter Subtrait, der ein
++         `value is Inlinable` *ist*, synthetisiert in das Begleitobjekt des Typs, wo das
++         Herbeirufen beim Staging ihn findet. Die Auflösungsleiter packt den Delegaten aus,
++         sodass strukturelle Instanzen ihre Generator-Identitäten behalten.
++     entry .derived   der Träger über `Inlinable.derived[value]`
++     entry #parse   delegiert an die verpackte Instanz
++     entry #absent   delegiert an die verpackte Instanz
++   entry .int   der Generator für `Int`: derselbe Lesevorgang wie `Xml.intParsable`, mit `0`, wenn abwesend
++   entry .long   der Generator für `Long`
++   entry .double   der Generator für `Double`
++   entry .float   der Generator für `Float`
++   entry .boolean   der Generator für `Boolean`
++   entry .text   der Generator für `Text`: der Text des Elements, oder `Xml.Error.Reason.Untextual`
++   entry .string   der Generator für `String`
++   entry .iterable   der Generator für jedes `Iterable` eines inline einbettbaren Elementtyps
++       In Feldposition ruft der Datensatz-Generator ihn nie auf: Er sammelt jedes gleichnamige
++       Kind über den eigenen Generator des Elements. Für sich allein liest er ein einzelnes
++       Element als Collection aus einem Element, wie es das Laufzeit-`Xml.Parsable.iterable`
++       tut.
++   entry #parse   der Generator: von einem `Term` für den Reader zu einem `Term` für den Wert
++       Der Reader ist so positioniert, dass das aktuelle Element gerade geöffnet ist. Die
++       `Quotes` und das `Lucid[Self]` kommen mit dem Aufruf.
++   entry #absent   was ein Feld dieses Typs liefert, wenn kein Kind seinen Namen trägt
++       Spiegelt die Laufzeitinstanzen: ein Abbruch mit `Xml.Error.Reason.Missing`, sofern nicht
++       überschrieben; die primitiven Instanzen lösen einen Fehler aus und fahren mit einem
++       Sentinel fort, eine Collection ist leer, und ein Datensatz löst einmal einen Fehler aus
++       und nimmt einen `Default` oder baut seine Felder als abwesend.

@@ -32,7 +32,7 @@
                                                                                                   */
 package obligatory
 
-import scala.quoted.*
+import scala.quoted.Quotes
 
 import anticipation.*
 import contingency.*
@@ -40,10 +40,12 @@ import distillate.*
 import fulminate.*
 import gigantism.*
 import locomotion.*
+import murmuration.*
 import parasite.*
 import prepositional.*
 import proscenium.*
 import telekinesis.*
+import vacuous.*
 
 object grpcInternal:
   // Derive a client stub for a service interface of `@rpc`-annotated methods. Each
@@ -52,121 +54,90 @@ object grpcInternal:
   // `Grpc.Channel`, with the `:path` built from `service` and the method's own name.
   // The protobuf codecs and the call's error capabilities are summoned at the call
   // site, so `remote` must be invoked where they are in scope.
-  def remote[interface: Type](channel: Expr[Grpc.Channel], service: Expr[Text])
+  def remote[interface: Lucid](channel: Term of Grpc.Channel, service: Term of Text)
   :   Macro[interface] =
 
-    import quotes.reflect.*
+    val symbol = Type[interface].classSymbol.or:
+      halt(m"${Type[interface].show} is not a trait or a class")
 
-    val rpcType = TypeRepr.of[rpc].typeSymbol
-    val interface = TypeRepr.of[interface]
+    val rpcMethods = symbol.ownMethods.filter: method =>
+      List.concat(method.annotations, method.overridden.bind(_.annotations))
+      . exists(_.tpe <:< Type[rpc])
 
-    val rpcMethods = interface.typeSymbol.declaredMethods.filter: method =>
-      val annotations = method.annotations ++ method.allOverriddenSymbols.flatMap(_.annotations)
-      annotations.exists(_.tpe.typeSymbol == rpcType)
+    val implementation = Term.implementation(Type[interface], rpcMethods): (method, arguments) =>
+      val name: Term of Text = Term(method.name)
 
-    def decls(classSymbol: Symbol) = rpcMethods.map: method =>
-      Symbol.newMethod(classSymbol, method.name, method.info, Flags.EmptyFlags, Symbol.noSymbol)
+      // The call's error capabilities are captured from the `remote` call site, so
+      // the derived methods can have the interface's plain (raises-free) signatures. A
+      // `Tactic` and a `Monitor` are capabilities, each a term known by its bound.
+      def tactic[error <: Hazard: Lucid]: Term of (? <: Tactic[error]) =
+        Term.summon[Tactic[error]].or:
+          halt(m"a contextual ${Type[Tactic[error]].show} is required")
 
-    val parents = scala.collection.immutable.List(TypeTree.of[Object], TypeTree.of[interface])
+      // Summoned at the expansion site, outside the quote: a `given Monitor` declared inside
+      // the quote would resolve to itself and recurse.
+      def summonedMonitor: Term of (? <: Monitor) =
+        Term.summon[Monitor].or(halt(m"a contextual `Monitor` instance is required"))
 
-    val module =
-      Symbol.newModule
-        ( owner    = Symbol.spliceOwner,
-          name     = Symbol.freshName(interface.typeSymbol.name),
-          modFlags = Flags.EmptyFlags,
-          clsFlags = Flags.EmptyFlags,
-          parents  = _ => parents.map(_.tpe),
-          decls    = decls,
-          privateWithin = Symbol.noSymbol )
+      def encoder[request: Lucid]: Term of (? <: (request is Encodable in Protobuf)) =
+        Term.summon[request is Encodable in Protobuf].or:
+          halt(m"no ${Type[request is Encodable in Protobuf].show} instance was found")
 
-    val classSymbol = module.moduleClass
+      def decoder[response: Lucid]: Term of (? <: (response is Decodable in Protobuf)) =
+        Term.summon[response is Decodable in Protobuf].or:
+          halt(m"no ${Type[response is Decodable in Protobuf].show} instance was found")
 
-    val defDefs = rpcMethods.map: method =>
-      val runSym = classSymbol.declaredMethod(method.name).head
+      def unsuitable: Nothing =
+        halt:
+          m"""
+            every `@rpc` method in ${Type[interface].show} must take exactly one request
+            parameter
+          """
 
-      DefDef(runSym, {
-        case scala.collection.immutable.List(params) =>
-          given Quotes = runSym.asQuotes
-          val argument = params.head
-          val name = Expr(method.name.tt)
-
-          // The call's error capabilities are captured from the `remote` call site, so
-          // the derived methods can have the interface's plain (raises-free) signatures.
-          def tactic[error <: Hazard: Type]: Expr[Tactic[error]] =
-            Expr.summon[Tactic[error]].getOrElse:
-              halt(m"a contextual ${TypeRepr.of[Tactic[error]].show} instance is required")
-
-          // Summoned at the expansion site, outside the quote: a `given Monitor` declared inside
-          // the quote would resolve to itself and recurse.
-          def monitorExpr: Expr[Monitor] = Expr.summon[Monitor] match
-            case Some(monitor) => monitor
-            case _             => halt(m"a contextual `Monitor` instance is required")
-
-          def encoder[request: Type]: Expr[request is Encodable in Protobuf] =
-            Expr.summon[request is Encodable in Protobuf].getOrElse:
-              halt(m"no ${TypeRepr.of[request is Encodable in Protobuf].show} instance was found")
-
-          def decoder[response: Type]: Expr[response is Decodable in Protobuf] =
-            Expr.summon[response is Decodable in Protobuf].getOrElse:
-              halt(m"no ${TypeRepr.of[response is Decodable in Protobuf].show} instance was found")
-
-          runSym.info.absolve match
-            case MethodType(_, scala.collection.immutable.List(parameter), result) =>
-              parameter.asType.absolve match
-                case '[request] =>
-                  val enc = encoder[request]
-                  val req = argument.asExprOf[request]
-
-                  result.asType.absolve match
-                    case '[Chain[response]] =>
-                      val dec = decoder[response]
-
-                      Some:
-                        ' {
-                            given Monitor = ${monitorExpr}
-                            given grpcTactic: Tactic[Grpc.Error] = ${tactic[Grpc.Error]}
-                            given http2Tactic: Tactic[Http2.Error] = ${tactic[Http2.Error]}
-                            given asyncTactic: Tactic[Async.Error] = ${tactic[Async.Error]}
-                            given protobufTactic: Tactic[Protobuf.Error] = ${tactic[Protobuf.Error]}
-
-                            $channel.serverStreaming[request, response]
-                              (Grpc.Method($service, $name), $req)(using $enc, $dec)
-                          }
-
-                        . asTerm
-
-                    case '[response] =>
-                      val dec = decoder[response]
-
-                      Some:
-                        ' {
-                            given Monitor = ${monitorExpr}
-                            given grpcTactic: Tactic[Grpc.Error] = ${tactic[Grpc.Error]}
-                            given http2Tactic: Tactic[Http2.Error] = ${tactic[Http2.Error]}
-                            given asyncTactic: Tactic[Async.Error] = ${tactic[Async.Error]}
-                            given protobufTactic: Tactic[Protobuf.Error] = ${tactic[Protobuf.Error]}
-
-                            $channel.unary[request, response]
-                              (Grpc.Method($service, $name), $req)(using $enc, $dec)
-                          }
-
-                        . asTerm
-
-            case _ =>
-              halt:
-                m"""
-                  every `@rpc` method in ${TypeRepr.of[interface].show} must take exactly one
-                  request parameter
-                """
+      val (parameter, argument) = (method.info, arguments) match
+        case (Type.Method(parameter :: types, _), argument :: terms)
+        if List.nil(types) && List.nil(terms) =>
+          (parameter, argument)
 
         case _ =>
-          halt:
-            m"""
-              every `@rpc` method in ${TypeRepr.of[interface].show} must take exactly one parameter
-              list
-            """
-      })
+          unsuitable
 
-    val moduleDef = ClassDef.module(module, parents, body = defDefs)
+      val result = method.info match
+        case Type.Method(_, result) => result
+        case _                      => unsuitable
 
-    Block(moduleDef.toList, Ref(module)).asExprOf[interface]
+      parameter.absolve match
+        case '[request] =>
+          val enc = encoder[request]
+          val req = argument.narrow[request]
+
+          result.absolve match
+            case '[Chain[response]] =>
+              val dec = decoder[response]
+
+              ' {
+                  given Monitor = ${summonedMonitor}
+                  given grpcTactic: Tactic[Grpc.Error] = ${tactic[Grpc.Error]}
+                  given http2Tactic: Tactic[Http2.Error] = ${tactic[Http2.Error]}
+                  given asyncTactic: Tactic[Async.Error] = ${tactic[Async.Error]}
+                  given protobufTactic: Tactic[Protobuf.Error] = ${tactic[Protobuf.Error]}
+
+                  $channel.serverStreaming[request, response]
+                    (Grpc.Method($service, $name), $req)(using $enc, $dec)
+                }
+
+            case '[response] =>
+              val dec = decoder[response]
+
+              ' {
+                  given Monitor = ${summonedMonitor}
+                  given grpcTactic: Tactic[Grpc.Error] = ${tactic[Grpc.Error]}
+                  given http2Tactic: Tactic[Http2.Error] = ${tactic[Http2.Error]}
+                  given asyncTactic: Tactic[Async.Error] = ${tactic[Async.Error]}
+                  given protobufTactic: Tactic[Protobuf.Error] = ${tactic[Protobuf.Error]}
+
+                  $channel.unary[request, response]
+                    (Grpc.Method($service, $name), $req)(using $enc, $dec)
+                }
+
+    implementation.narrow[interface]

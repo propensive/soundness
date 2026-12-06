@@ -35,6 +35,16 @@ jiku 2 language
 +       taşımaz — değeri sınırın öte yanına aktarmak arka ucun işidir: JVM'de `ForeignLibrary`
 +       aracılığıyla, Scala Native çağrısıyla ya da `Encodable in Wasm`/`Decodable in Js` kodekleriyle.
 
+@ 0 8 0 0b6259225397599509d90c94c6f0c9f9
++       `call`'un son adımı. Ondan önceki adımlar — gezinmeyi yabancı türe, üyeye ve
++       işlenen ağaçlarına ayırmak ve çağrıyı ekosistemin tanımlarına karşı denetlemek —
++       ortaktır; bir `Materializer` gezinmeyi bir
++       `Term of Foreign` olarak ve istenen sonuç türünü alır ve çağrıyı üretir. Her arka uç için bir
++       tane vardır: `PanamaInvoke` (bir JVM Panama downcall'u), `NativeInvoke` (bir Scala Native
++       `dlsym`/`CFuncPtr` çağrısı), `WasmInvoke` (bir Component Model içe aktarımı), `JsInvoke` (bir Scala.js
++       dinamik çağrısı) ve `KotlinInvoke` (doğrudan bir JVM çağrısı). Bir `Ecosystem` kendisine hizmet
++       edenleri `Emission`'ında adlandırır ve `call` derlemenin sınıf yoluna koyduğu hangisiyse onu yükler.
+
 @ 0 4 0 0f57841c765470000f7d5145e5965c1e
 +       Bir programın argüman olarak ifade edebileceği C türleri; skalerler `int`, `long`, `short`,
 +       `char` (bir `Byte`), `double`, `float` ve `bool`, C dizesi ve işaretçilerdir. Değer olarak

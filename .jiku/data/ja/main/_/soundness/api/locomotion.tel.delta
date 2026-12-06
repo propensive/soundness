@@ -128,6 +128,11 @@ jiku 2 language
 +   entry #encodableOver   `value.in[Data over Protobuf]`：メッセージのワイヤ上のバイト列
 +       `read[T in Protobuf]` の書き込み側の鏡像である。解決された何らかの `Encodable in Protobuf` のペイロードなので、`Printable` がスコープにあれば直接出力し、そうでなければツリーを通じてエンコードする。
 
+@ 0 8 0 00eef9cddf819063145ef15b75f4bd20
++       `Inlinable` は `Protobuf.Parsable` と `Protobuf.Printable` のマクロ時における対応物である。メソッドがマクロ展開時にコードを生成する型クラスである。
++       `#parse` は、ウィンドウを値のペイロードに設定した読み手の `Term` を受け取り、デコードされた値の `Term` を返す。`#measure` と `#write` も同様に、印字の二つのパスを返す。
++       ジェネレーターは各結果を組み立て中のパーサーやプリンターに直接スプライスするので、入れ子のメッセージ、repeated フィールドの収集、`oneof` のディスパッチ、独自の葉のコーデックがすべて一つの平坦なメソッドにインライン化される。実行時のディスパッチも、フィールドのマップも、合成されたパーサー間のアダプターの経由もない。
+
 @ 0 13 0 191fc3f053c23d21163e6fb34643464c
 +         `Self` 型の型クラスは `derives` 節に現れることができない。そのため `case class Play(…) derives Inlinable.ForProtobuf` は、このパラメーター化されたサブクラス（これは `Play is Inlinable` *である*）を `Play` のコンパニオンに合成し、そこで別のメッセージのジェネレーターの展開時の召喚がそれを見つける。
 +         すべてのメソッドを `Inlinable.derived` が作る構造的なインスタンスに委譲し、解決の段階がそれを包みから取り出すので、インスタンスはジェネレーターとしての同一性を保つ。
@@ -138,6 +143,35 @@ jiku 2 language
 +     entry #measure   構造的なインスタンスに委譲する
 +     entry #write   構造的なインスタンスに委譲する
 +   entry .Generates   型のコーデックを構造的に生成できることの証拠。メッセージまたは oneof
+
+@ 0 41 0 1c33c985dc5cb4831b9e93d2149e3970
++         `Inlinable.Stager` は一つのメソッド `#summon` を持つトレイトで、`locomotion.staged` が `InlinableStager.Implementation` として実装する。
++         コンパニオンオブジェクトは、最初に求められたときに、その実装をマクロ自身のクラスローダーからクラス名によって読み込み、それがなければ `.summon` は `None` を返す。そのため中核部分はコンパイラの jar に依存しない。
++         `ServiceLoader` を通さずに名前で探すのは、中核部分が Scala Native 向けにコンパイルできるようにするためである。
++     entry .summon   フィールドの型のためのステージングされた `Inlinable`。`locomotion.staged` がなければ `None`
++     entry #summon   ステージングコンパイラの中で、型のための `Inlinable` の given を評価する
++   entry .int   `Int` は varint として読まれ、varint として印字される。存在しなければ `0`
++       葉のジェネレーターは、木のアクセサーがフィールドの記録されたペイロードを解釈するのとまったく同じように、読み手のウィンドウを読む。一つの値の上で合成される手書きのインスタンスのためである。
++   entry .long   `Long` は varint として読まれ、印字される。存在しなければ `0L`
++   entry .boolean   `Boolean` は varint として読まれ、印字される。存在しなければ `false`
++   entry .double   `Double` は 64 ビットの固定長の値として読まれ、印字される。存在しなければ `0.0`
++   entry .float   `Float` は 32 ビットの固定長の値として読まれ、印字される。存在しなければ `0.0f`
++   entry .text   `Text` はウィンドウを UTF-8 として読み、サイズ表の作業領域を通して印字される
++       計測パスは文字列を一度だけ `ProtobufSizes` の作業領域にエンコードして（`stashText`）、そのオフセットと長さを記録し、書き込みパスがそれをコピーし出す（`ProtobufPrinter#stashedText`）。そのため文字列はちょうど一度だけエンコードされる。
++   entry .data   `Data` はウィンドウをバイト列として読み、それをそのまま印字する
++   entry .iterable   repeated フィールドのために要素のインスタンスを運ぶ。単独ではパースしない
++       コレクションの出現はメッセージ全体に散らばっていることがあり、パックされていることもあるので、コレクションを一つのフィールドのウィンドウからパースすることはできない。収集はメッセージのジェネレーターが行う。
++       このインスタンスは要素の `Inlinable` をそこへ運ぶだけであり、直接到達するとその `parse` はコンパイルエラーになる。
++   entry #parse   読み手のウィンドウから `Self` を読むコードを生成する
++   entry #prints   インスタンスがプリンターを生成するかどうか。既定では `false`
++       印字しないインスタンス（既定であり、そのためパース専用のインスタンスは正直なままである）は、生成されたプリンターではそのフィールドを `Encodable in Protobuf` の継ぎ目に回す。
++   entry #measure   計測パスを生成する。入れ子のサイズを記録し、エンコードされた長さを返す
++       既定ではコンパイルエラー _the Inlinable for `T` generates no printer_ になる。`prints` をオーバーライドするインスタンスは、これと `#write` をオーバーライドしなければならない。
++       表は `Term of AnyRef` として運ばれ、`ProtobufSizes.of` で型を再表明される。
++   entry #write   プリンターを通した書き込みパスを生成する。サイズを読み戻す
++       生成されたコードはキャプチャが消去されているので、プリンターと表は `Term of AnyRef` として運ばれ、`ProtobufPrinter.of` と `ProtobufSizes.of` で型を再表明される。
++   entry #absent   この型のフィールドの番号が欠けているときに生じるものを生成する
++       proto3 には必須のフィールドがない。葉のインスタンスはゼロを生じ、メッセージのインスタンスはすべてのフィールドが存在しないレコードを生じる。既定では、与えられた戦術を通して `Protobuf.Error.Reason.MissingField(0)` で中断するので、これをオーバーライドしない独自のインスタンスは、黙って誤るのではなく、はっきりと失敗する。
 
 @ 0 82 0 04de56da5f55384c19980abf3cb4e1df
 +   entry .apply   `Data` 全体、`Chain[Data]`、または消費される `Stream[Data] over Credit` に対するパーサー

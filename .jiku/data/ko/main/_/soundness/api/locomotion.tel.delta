@@ -208,6 +208,15 @@ jiku 2 language
 +       Protobuf`의 페이로드입니다. 따라서 `Printable`이 스코프에 있으면 직접 출력하고,
 +       그렇지 않으면 트리를 통해 인코딩합니다.
 
+@ 0 8 0 00eef9cddf819063145ef15b75f4bd20
++       `Inlinable`은 `Protobuf.Parsable`과 `Protobuf.Printable`의 매크로 시점 대응물로, 메서드가
++       매크로 전개 시점에 코드를 생성하는 타입클래스입니다. `#parse`는 윈도가 값의 페이로드로
++       설정된 리더에 대한 `Term`을 받아 디코딩된 값에 대한 `Term`을 반환하고, `#measure`와
++       `#write`도 마찬가지로 두 출력 단계를 반환합니다. 생성기는 각 결과를 만들고 있는 파서나
++       프린터에 곧바로 스플라이스하므로, 중첩 메시지, 반복 필드 모으기, `oneof` 분기, 사용자 정의
++       말단 코덱이 모두 하나의 평평한 메서드로 인라인되며, 런타임 분기도, 필드 맵도, 조합된 파서
++       사이의 어댑터 단계도 없습니다.
+
 @ 0 1 0 18c984cffbc18cad0c5845ef4967aab2
 +       `Inlinable`은 우산 패키지로 내보내지 않으므로 `import locomotion.Inlinable`을 씁니다.
 
@@ -252,7 +261,7 @@ jiku 2 language
 +     entry .generates   매크로 given: 메시지나 oneof이면 `Generates[T]`, 그 밖에는 실패한 탐색
 +   entry .Stager   `locomotion.staged`가 손으로 쓴 인스턴스를 확장 시점에 평가하는 데 쓰는 훅
 
-@ 0 41 0 0949830b91184e681218f23fd2ebeebb
+@ 0 41 0 1c33c985dc5cb4831b9e93d2149e3970
 +         `Inlinable.Stager`는 메서드 `#summon` 하나를 가진 트레이트로, `locomotion.staged`가
 +         `InlinableStager.Implementation`으로 구현합니다. 컴패니언 객체는 처음 요청받을 때
 +         매크로 자신의 클래스로더에서 그 구현을 클래스 이름으로 불러오며, 구현이 없으면
@@ -284,9 +293,9 @@ jiku 2 language
 +   entry #measure   측정 단계를 생성함: 중첩된 크기를 기록하고, 인코딩된 길이를 반환함
 +       기본 구현은 컴파일 오류 _the Inlinable for `T` generates no printer_입니다.
 +       `prints`를 오버라이드하는 인스턴스는 이것과 `#write`를 오버라이드해야 합니다. 표는
-+       `Expr[AnyRef]`로 전달되며, `ProtobufSizes.of`로 다시 단언됩니다.
++       `Term of AnyRef`로 전달되며, `ProtobufSizes.of`로 다시 단언됩니다.
 +   entry #write   프린터를 통한 쓰기 단계를 생성하며, 크기를 다시 읽음
-+       생성된 코드는 캡처가 소거되어 있으므로, 프린터와 표는 `Expr[AnyRef]`로 전달되어
++       생성된 코드는 캡처가 소거되어 있으므로, 프린터와 표는 `Term of AnyRef`로 전달되어
 +       `ProtobufPrinter.of`와 `ProtobufSizes.of`로 다시 단언됩니다.
 +   entry #absent   이 타입의 필드 번호가 없을 때 그 필드가 내는 값을 생성함
 +       proto3에는 필수 필드가 없습니다. 리프 인스턴스는 0 값을, 메시지 인스턴스는 모든 필드가

@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 8 0 1f374b1303040e7f03378acc5a072d34
++ detail
++     _Prescience_ illustre une technique : une classe de types, `Inlinable`, dont la méthode
++     principale est un générateur de code — elle prend un `Term` pour son entrée et renvoie un
++     `Term` pour la valeur décodée — pour qu'une macro de dérivation puisse insérer par splice le
++     code d'une instance écrite à la main directement dans le code qu'elle génère, plutôt qu'un
++     appel à l'instance à l'exécution. C'est le mécanisme derrière les classes de types `Inlinable`
++     des lecteurs et écrivains mis en étapes des bibliothèques de formats (`jacinta`,
++     `breviloquence`, `locomotion`, le BinTEL de `stratiform`), démontré ici isolément sur un
++     format de transmission jouet.
+
+@ 0 3 0 124b8e9e0379dd261448ddd677b46f7a
++     La difficulté est qu'une macro ne détient qu'un `Term` pour une instance qu'elle invoque,
++     alors qu'elle a besoin de l'instance vivante pour appeler `read`. La macro de dérivation,
++     `Prescience.read`, l'obtient en jusqu'à trois niveaux, champ par champ :
+
+% 0 1 0 1244a58e42f3ff8c196df02d7962002b
+
+@ 0 4 0 1e3343046d9b323f075cc116f3a30d99
++       Appelée par la macro de dérivation avec un `Term of String` pour le texte du champ, là où
++       un `Quotes` est dans la portée ; le `Macro[Self]` qu'elle donne est inséré par splice dans
++       le lecteur généré à la place de tout appel. Une quote est un `Term` là où l'on en attend
++       un : le corps s'écrit donc sous forme de quote.

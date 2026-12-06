@@ -404,6 +404,24 @@ jiku 2 language
 +         Comment deux types de même nom simple sont distingués dans un schéma dérivé, et comment
 +         un type atteint deux fois est reconnu.
 
+@ 0 10 0 1f8b49af576d6674023ba9a71cae8550
++       Le trait lui-même est la contrepartie au moment des macros de `Bintel.Parsable` : le
++       `#parse` d'une instance reçoit un `Term` pour le `BintelReader`, positionné sur la charge
++       utile de sa valeur, et renvoie un `Term` pour la valeur décodée, que le générateur insère
++       par splice dans l'analyseur composé. Les instances de feuilles du compagnon (`int`,
++       `long`, `boolean`, `double`, `text`, `string`) couvrent les types primitifs ; une
++       feuille personnalisée est une instance écrite par l'utilisateur ; et `case
++       class Play(…) derives BintelInlinable.ForBintel` place une instance structurelle dans le
++       compagnon de `Play`, où le générateur la trouve. L'instance derrière chaque given
++       invoqué est obtenue *à chaud*, en exécutant la recherche d'implicites dans un
++       compilateur de mise en étapes interne à la macro, si bien qu'une instance et son type
++       doivent être compilés lors d'une exécution antérieure à l'expansion qui les utilise.
++       C'est le composant `stratiform.binaryStaged`.
+
+@ 0 2 0 1c40989f55cbeb070aaf5e5963cb9959
++       Pas de macro : `Lucid[Self]` arrive avec l'appel `#parse`. C'est ce qu'enveloppe
++       `ForBintel.derived` pour une clause `derives`.
+
 @ 0 5 0 181b603b46e93bd51b7ca18fc4a69b2e
 +     detail
 +         Une classe de types typée par `Self` ne peut pas apparaître dans une clause `derives` ;
@@ -412,6 +430,19 @@ jiku 2 language
 +         L'échelle de résolution déballe le délégué, si bien qu'une instance structurelle
 +         conserve son identité de générateur.
 
+@ 0 1 0 0ce2a36661f308f5009d3831f847c443
++   entry #parse   le générateur de code : d'un `Term` pour le lecteur positionné sur la charge utile de la valeur, vers un `Term` pour la valeur
+
+@ 0 7 0 144f1c15bbf5e7ac1e606a5395e27720
++       Le trait est la contrepartie au moment des macros de `Tel.Parsable` : le `#parse` d'une
++       instance reçoit un `Term` pour le lecteur et — parce qu'une valeur TEL est une *entrée*
++       dont l'étendue dépend de son indentation — un `Term` pour l'indentation courante, et
++       renvoie un `Term` pour la valeur décodée, inséré directement par splice dans l'analyseur
++       généré. La forme de transmission d'une somme scellée est un unique composé enfant dont la
++       clé est le nom de la variante en kebab-case ; le code généré répartit donc selon ce
++       mot-clé et analyse la variante sur place. Un type récursif se referme par son propre
++       `Tel.Parsable` nominal dans la portée.
+
 @ 0 5 0 00c8fd840afb50f900314200dae9ccbd
 +     detail
 +         Une classe de types typée par `Self` ne peut pas apparaître dans une clause `derives` ;
@@ -419,3 +450,6 @@ jiku 2 language
 +         synthétise dans le compagnon de `Play`, où l'invocation du générateur le trouve ;
 +         l'échelle de résolution déballe le délégué, si bien que les instances structurelles
 +         conservent leur identité de générateur.
+
+@ 0 1 0 1728c0a6792cfbbe09acf747387ab4b6
++   entry #parse   le générateur de code : des `Term` pour le lecteur et l'indentation courante, vers un `Term` pour la valeur

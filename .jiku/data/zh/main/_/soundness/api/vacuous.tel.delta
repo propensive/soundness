@@ -1,17 +1,38 @@
 jiku 2 language
 
-@ 0 16 0 06ca3a202a7a54020c8544e1d50ece46
+@ 0 8 0 073179c213768663167ba1c0d6491efb
++     这个库有两个组件，可编译到 JVM、Scala.js 和 Scala Native：`vacuous.optional` 只定义 `Unset` 和 `Optional` 别名，`vacuous.core` 则包含对它们的所有操作。
++     除对象 `Absence` 之外，一切都导出到 `soundness` 总括包。
++     它仅有的 given 都在伴生对象中（`Default` 为具有明显零值的类型提供的实例；由宏支持的 `Concrete`、`Distinct`、`Mandatable` 和 `Optionality` 证明），或者在 `Absence` 中与 `Unset` 并列，因此无需导入即可解析。
++     `Unsafe` 能力令牌也位于这里，在提供它的 contingency 的 `unsafely` 之下。
+
+@ 0 3 0 08ff7c11587c22e20de116b758bab4e0
++   entry .apply   把可为 null 的值转换为 `Optional`：`Optional(javaResult)`
++       当 `value` 为 `null` 时，`Optional(value)` 是 `Unset`，否则是 `value`。
++       它是处理 Java API 可为 null 的结果的入口：
+
+@ 0 31 0 16f3598736d76234022560a59d82f946
++ entry .Absence   持有 `Unset` 以及使它可以被比较的 given 的对象
++   detail
++       `Unset` 及其类型在这里定义，位于 `vacuous.optional` 组件中；该组件处于库其余部分之下，因此依赖更少的库也能表达一个值可能缺失。
++       没有任何东西按名称引用 `Absence`：`Unset` 在包级别导出，也从 `Optional` 导出，而这两个 given 无需导入即可找到，对 `Optional[Int]` 和写成 `Unset | Int` 的联合同样如此。
++       `Absence` 不导出到 `soundness` 总括包。
++   refer vacuous.Unset
++   refer vacuous.Optional
 +   entry .Unset   唯一的缺失值；它的类型是不透明的 `Unset`
 +       `Unset` 既是不透明类型 `Unset <: Matchable & caps.Pure`，也是该类型唯一的值。
 +       其底层表示是 `null`，因此存在的值从不装箱，缺失也没有任何代价，但这个类型是不透明的：`Unset` 不是 `Null` 的子类型，因此 `nn` 不会去掉它，而 `Unset | value` 在 given 解析中的规范化是可预测的。
 +       它是纯的，因此只要 `value` 是纯的，`Optional[value]` 就是纯的。
-+       这个名称也在包级别导出，因此只用 `import soundness.*` 就能访问 `Unset`。
++       这个名称在包级别导出，也作为 `Optional.Unset` 从 `Optional` 导出，因此只用 `import soundness.*` 就能访问 `Unset`。
++       编译器把这个类型打印为 `vacuous.Absence.Unset`。
 +   entry .unsetEquality   `CanEqual[value, Unset]`：任何值都可以与 `Unset` 比较
 +       在严格相等下，对于自身没有 `CanEqual` 的 `value`，`optional == Unset` 本来会被拒绝；这个 given 和 `.equalityUnset` 允许以任一顺序进行这种比较，`absent` 和 `present` 正是编译成这种比较。
 +   entry .equalityUnset   `CanEqual[Unset, value]`：`Unset` 可以与任何值比较
-+   entry .apply   把可为 null 的值转换为 `Optional`：`Optional(javaResult)`
-+       当 `value` 为 `null` 时，`Optional(value)` 是 `Unset`，否则是 `value`。
-+       它是处理 Java API 可为 null 的结果的入口：
++
++ entry .Unset   唯一的缺失值，从 `Absence.Unset` 导出
++     每个 `Optional` 在缺失时所持有的值，以及该值的类型。
++     它就是 `Absence.Unset`，在包级别导出，使 `Unset` 读起来像一个关键字。
++     用 `== Unset` 比较（`Absence` 中的 `CanEqual` given 允许这样做），用 `case Unset =>` 匹配，并且用不带类型参数的 `Unset` 构造缺失的 `Optional[Text]`，因为 `Unset` 符合每个 `Optional`。
 
 @ 0 3 0 03c5722b0db1c04e0b4e2566d3ca4551
 +       `Default` 是协变且纯的（直接是 `scala.caps.Pure`，因为它是参数化的，而不是通过 `Self` 成员选择的），并且是 `Findable`，即 beneficence 用来标记其值由上下文提供的类型的标记。

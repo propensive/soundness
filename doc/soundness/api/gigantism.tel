@@ -3,44 +3,649 @@ tel 1.0
 base gigantism
 import soundness
 
-info   metaprogramming helpers: every given instance in scope, macro result types, imports at a call site
+info   a vocabulary for writing macros: one `Term`, one `Type`, `Symbol`, and every given instance in scope
 detail
-    _Gigantism_ is a small toolkit for the Soundness libraries' own macros, and for any
-    library which, like them, needs a little more from the compiler than Scala's public
-    reflection API offers.
+    _Gigantism_ is the vocabulary Soundness's macros are written in, and that of any library
+    which writes its own. It stands in place of `scala.quoted.Expr` and the `quotes.reflect`
+    API, which give a macro two views of a program, a typed one and a structural one, and a
+    conversion to write each time it moves between them.
 
-    Its central feature is `every[T]`, which collects *every* given instance of `T` visible
-    where it is called — including instances which are mutually ambiguous, which an ordinary
-    `summon` rejects — into an `Every[T]`. This is how a library lets a user enable several
-    options at once by importing several givens: the `Boolean` decoder collects
-    `Every[Truth]`, and coaxial's sockets collect `Every` socket option in scope.
+    Here there is one of each thing. A `Term` is a term of a program. A `Term of Int` is one
+    whose static type is `Int`, a `Term.Apply` is one whose shape is an application, and a
+    `Term.Apply of Int` is both. A `Type` is a type, and a `Type of Text` is statically known
+    to be `Text`. A `Symbol` is a definition, of a kind such as `Symbol.Class` or
+    `Symbol.Method`. Each is the compiler's own object behind an opaque type, so none is
+    path-dependent on a `Quotes`, and a value of any of them can be held, returned and
+    collected like any other.
 
-    ```scala
+    A macro implementation takes `Term`s and returns one. Its result is declared as a
+    `Macro[topic]`, a term whose type is `topic` or narrower, made where the compiler's `Quotes`
+    are at hand, so it needs no `using` clause. A quote is a `Term` wherever one is expected,
+    and a `Term of topic` is spliced as a value of `topic`:
+
+    ```scala fuel
+    typecheck
+    ##
     import soundness.*
+    import scala.quoted.Quotes
 
-    case class Colour(name: Text)
-
-    object Colours:
-      given red: Colour = Colour(t"red")
-      given green: Colour = Colour(t"green")
-      given blue: Colour = Colour(t"blue")
-
-    import Colours.{red, blue}
-    every[Colour].values.map(_.name)   // red and blue, in either order
+    def sonnetLines(quatrains: Term of Int): Macro[Int] =
+      val general: Term of Int = '{$quatrains*4 + 2}
+      quatrains.value.let(count => Term(count*4 + 2)).or(general)
     ```
 
-    Alongside it are `Macro[T]`, the type of a macro implementation's result; `Lifts`, which
-    lifts Soundness `List`s of expressions into quoted lists and varargs; and
-    `metaprogramming.imports`, which lists the imports in scope at a macro's call site.
+    The inline method which splices it is written as it always was, `inline def
+    sonnet(inline quatrains: Int): Int = ${sonnetLines('quatrains)}`. The shape of a term or
+    a type is matched as a pattern, `case Term.Apply(function, arguments*)` or `case
+    Type.Applied(constructor, arguments*)`. An operation which may find nothing gives an
+    `Optional`: there is no `noSymbol` to test for. A macro reports an error with fulminate's
+    `halt`, at a `Position`.
 
-    `every` and `metaprogramming` reach into the compiler's internal API
-    (`dotty.tools.dotc`), so they are tied to the compiler version Soundness is built with.
-    The library has a single source set, `gigantism.core`, and everything is exported to the
-    `soundness` umbrella.
+    The other parts of the library are older. `every[T]` collects *every* given instance of
+    `T` visible where it is called, including instances which are mutually ambiguous, which
+    an ordinary `summon` rejects, into an `Every[T]`. This is how a library lets a user
+    enable several options at once by importing several givens: the `Boolean` decoder
+    collects `Every[Truth]`, and coaxial's sockets collect `Every` socket option in scope.
+    `metaprogramming.imports` lists the imports in scope at a macro's call site.
 
+    The vocabulary and `metaprogramming` reach into the compiler's internal API
+    (`dotty.tools.dotc`), so they are tied to the compiler version Soundness is built with. A
+    library which only names `Term`, `Type` or `Position` in a signature does not need the
+    compiler on its classpath. The library has a single source set, `gigantism.core`. `Term`,
+    `Type`, `Symbol`, `Lucid`, `Macro`, `Every`, `every`, `term`, `untyped`, `Metaprogramming`
+    and `metaprogramming` are exported to the `soundness` umbrella; `Pattern`, `Definition`,
+    `Statement`, `Tree` and `Position` are reached as `gigantism.Pattern` and so on, or with
+    `import gigantism.*`.
+
+refer gigantism.Term
+refer gigantism.Type
+refer gigantism.Symbol
+refer gigantism.Lucid
+refer gigantism.Macro
 refer gigantism.Every
 refer gigantism.every
-refer gigantism.Macro
+
+entry .Term   a term of a program, as a macro sees it: `Term of Int` is one whose static type is `Int`
+  detail
+      One type stands for what `scala.quoted` splits into `Expr[topic]` and
+      `quotes.reflect.Term`. A `Term of topic` is a term whose static type is `topic`, and is
+      spliced into a quote as a value of that type. A `Term of (? <: topic)` is known by a
+      bound: it is what a search for a given instance finds, and what a capability, a function
+      or an array is passed as, since the type of each can be the bound of a term's topic
+      where it cannot be the topic. A bare `Term` says nothing of its type, and need not be a
+      value at all: the function of a `Term.Apply` is a method reference.
+
+      A term whose shape is known has a subtype of `Term`, such as `Term.Apply` or
+      `Term.Literal`, which is matched as a pattern. The argument of an inline method arrives
+      wrapped in `Term.Inlined`, so a macro applies `.uninlined` to a term before it matches
+      on its shape. The shapes which decide what is evaluated (`Term.Match`, `Term.If`,
+      `Term.While`, `Term.Lambda` and others) are members of `Term` too, inherited from
+      `TermShapes`.
+
+      ```scala fuel
+      typecheck
+      ##
+      import soundness.*
+
+      def anatomy(term: Term of Int): Macro[Text] =
+        val description: Text = term.uninlined match
+          case Term.Apply(Term.Select(_, name), arguments*) => t"$name of ${arguments.length}"
+          case Term.Select(_, name)                         => t"the member $name"
+          case Term.Ident(name)                             => t"the name $name"
+          case Term.Literal(value: Int)                     => t"the number $value"
+          case _                                            => t"something else"
+
+        '{${Term(description.s)}.tt}
+      ```
+
+      An `Expr[topic]` is a `Term of topic` by itself, or with `term`; a `Term of topic` is an
+      `Expr[topic]` by itself where a `Quotes` is in scope, or with `.expr`. The operations
+      which look through a term, `children`, `fold`, `sweep` and `rewrite`, are those of
+      `Tree`.
+  refer gigantism.TermShapes
+  refer gigantism.Tree
+  refer gigantism.Type
+  refer gigantism.term
+  entry .apply   the term for a value which is known when the macro runs: `Term(42)`
+      The value needs a `ToExpr` instance. The term's static type may be any supertype of
+      the value's, so it takes the type the context expects.
+  entry .termIsExpr   the conversion of a `Term of topic`, or of one bounded by `topic`, to an `Expr[topic]`
+      It is why a term is spliced into a quote with no conversion written.
+  entry .exprIsTerm   the conversion of an `Expr[topic]` to a `Term of topic`
+      It is why a quote stands wherever a `Term` is expected.
+  entry .summon   the given instance of a type in scope where the macro is expanded, or `Unset`
+      `Term.summon[topic]` gives an `Optional[Term of (? <: topic)]`: what is found is an
+      instance of the type, whose own type is often narrower. `Term.summon(tpe, ignoring*)`
+      takes the type as a value and gives an `Optional[Term]`, from a search which passes
+      over the given definitions it is told to ignore.
+  entry .summonAll   every given instance of a type in scope, in the order the compiler prefers them
+      Each search ignores the instances already found. Two which are ambiguous with each
+      other are both found. It is what `every` is made of.
+  entry .search   the given instance of a type held as a value, or a `Term.Failure` where there is none
+      As `.summon(tpe, ignoring*)`, but a search which fails leaves what the compiler had put
+      together when it gave up, a `Term.Failure`, whose `explanation` is the compiler's
+      account of the failure.
+  entry .unavailable   the compiler's account of why a search finds no given instance, or `Unset` where it finds one
+  entry .assuming   the given instance a search would find if instances of some other types were in scope
+      `Term.assuming(givens*)(tpe)` has no counterpart in the stock API. The term which is
+      found may refer to the assumed instances, and can then only be examined, not spliced.
+  entry .list   the term for a `List` of terms
+      `Term.list[element](terms)` takes a `List[Term of (? <: element)]` and is a `Term of
+      List[element]`. The element type is not inferred from a list of bounded terms, so it is
+      written.
+  entry .varargs   a list of terms as a repeated argument
+      `Term.varargs[element](terms)` is a `Term of scala.Seq[element]`, spliced as
+      `${…}*`. A second form, `Term.varargs(element, terms)`, takes the element type as a
+      `Type`, for a parameter of a method the macro has looked up.
+  entry .tuple   the term for a tuple of terms, in order, whatever the type of each
+  entry .lambda   the term for a function of one parameter or of two, each a name and a type
+      The body is made from the terms which refer to the parameters. `Term.Lambda` makes a
+      function of any number of parameters.
+  entry .classOf   the class of a type's values, as `classOf` gives it
+  entry .construct   the term which makes a new instance of a class from its constructor's arguments
+      `Term.construct(tpe, arguments*)` uses the primary constructor;
+      `Term.construct(tpe, constructor, arguments*)` uses one of the class's `constructors`,
+      as a Java class requires.
+  entry .expr   a `Term of topic` as an `Expr[topic]`
+  entry .value   the value of a term which is a constant, or `Unset`
+      Needs a `FromExpr` instance for the term's type. A macro which needs the value says
+      what is wrong where there is none: `count.value.or(halt(m"the count must be a
+      literal"))`.
+  entry .narrow   the same term at a static type it is checked to have: `term.narrow[Int]`
+      A term which does not have the type is an error in the macro, reported where it is
+      expanded. It is how a term which a macro has made, such as a `Term.Block`, becomes a
+      `Term of Int` to return.
+  entry .tpe   the type of a term, as a `Type`
+  entry .show   the term as source text
+  entry .symbol   the definition a term refers to, if it refers to one
+  entry .position   where the term was written, as a `Position`
+  entry .underlying   the term an argument stands for, with each local name replaced by what it is defined as
+  entry .uninlined   the term beneath the `Inlined` wrappers which an inline method's argument arrives in
+      What is known of the term's static type is kept; its shape is not.
+  entry .select   the term which selects a member of this one, by its symbol or by its name
+      By name, the term's type must have one member of that name; one of several overloads
+      is selected by its symbol, or resolved from its arguments with `.call`.
+  entry .call   the application of a member of a given name, with the overload resolved from the arguments
+  entry .betaReduce   the same term, with a function literal applied where it is written replaced by its body
+  entry .parts   the literal parts of an interpolated string, each a `Term.Literal of String` with its own position
+  entry .Varargs   matches a repeated argument which was written out, giving its terms as a `List`
+    detail
+        The counterpart of `Term.varargs`: `case Term.Varargs(elements) =>` matches a `Term
+        of scala.Seq[element]` written as literal arguments.
+    entry .unapply   the terms of a repeated argument, if they were written out one by one
+  entry .Apply   the shape of a term which applies a function to one clause of arguments
+    detail
+        Matched with its arguments written out, `Term.Apply(function, argument)`, or all
+        together, `Term.Apply(function, arguments*)`, and made the same way.
+    entry .fun   the function which is applied
+    entry .args   the arguments, as a `List`
+  entry .TypeApply   the shape of a term which applies a function to types: `Term.TypeApply(function, types*)`
+  entry .Select   the shape of a term which selects a member of a qualifier: `Term.Select(qualifier, name)`
+    entry .qualifier   the term the member is selected from
+    entry .name   the name of the member
+  entry .Ident   the shape of a term which is a bare identifier: `Term.Ident(name)`
+    entry .name   the identifier
+  entry .Literal   the shape of a term which is a literal constant: `Term.Literal(value)`
+    detail
+        The value is an `Any`, so it is matched at its type: `case Term.Literal(text: String)`.
+    entry .value   the constant
+  entry .Inlined   the shape of a term which an inline method's call, or its argument, has been expanded to
+    detail
+        `Term.Inlined(bindings, body)`: the definitions the expansion binds, and the term
+        they are in scope for.
+    entry .body   the term the bindings are in scope for
+    entry .bindings   the definitions the expansion binds
+    entry .call   the call which was expanded, which the argument of an inline method does not have
+    entry .wrap   the same expansion, with the same bindings, of another body
+  entry .Typed   the shape of a term which is ascribed a type: `Term.Typed(term, tpe)`
+    entry .body   the term which is ascribed
+    entry .ascription   the type it is ascribed
+  entry .Block   the shape of a term which is a block: `Term.Block(statements, result)`
+    detail
+        Its statements are terms and definitions; its result is the term which is its
+        value. A macro which defines a local `val` returns a block of the definition and
+        the term which uses it.
+    entry .statements   the statements, each a `Term` or a `Definition`
+    entry .result   the term which is the block's value
+
+entry .TermShapes   the mixin holding the shapes of `Term` which decide what is evaluated, and of a function
+  detail
+      Not named directly: `object Term` inherits it, so its members are used as
+      `Term.Match`, `Term.If`, `Term.Lambda` and so on.
+  refer gigantism.Term
+  entry #Match   the shape of a `match`: `Term.Match(scrutinee, cases)`
+    entry .scrutinee   the term which is matched
+    entry .cases   the cases, each a `Term.Case`
+  entry #Case   a case of a `match` or of a partial function: a pattern, perhaps a guard, and a body
+    detail
+        `Term.Case(pattern, guard, body)`, or `Term.Case(pattern, body)` to make one with no
+        guard. It is a `Tree`, and not itself a term.
+    entry .pattern   the `Pattern` the value is matched against
+    entry .guard   the condition after `if`, if there is one
+    entry .body   the term which is the case's value
+  entry #If   the shape of a conditional: `Term.If(condition, affirmative, negative)`
+  entry #While   the shape of a loop: `Term.While(condition, body)`
+  entry #Assign   the shape of a term which gives a `var` a new value: `Term.Assign(target, value)`
+  entry #This   the shape of a term which is `this`, of the class it names
+  entry #New   the shape of a term which is `new` of a type, before its constructor is applied
+      Matched only: a new instance is made with `Term.construct`.
+  entry #Repeated   the elements of a repeated argument, written out
+      Found beneath a `Term.Typed`. `Term.Varargs` matches the two together, and
+      `Term.varargs` makes them.
+  entry #Closure   the shape of a term which makes a function value of a method
+  entry #Lambda   the shape of a function literal: `Term.Lambda(parameters, body)`
+    detail
+        A partial function written as cases is one, whose body is a `Term.Match`, and so
+        is a context function. `Term.Lambda(parameters, result)(body)` makes a function of
+        the given parameters, each a name and a type, whose body is made from the terms
+        which refer to them.
+    entry .parameters   the parameters, each a `Symbol.Field`
+    entry .body   the body of the function
+  entry #Failure   the shape of what `Term.search` leaves when it finds no given instance
+    detail
+        It is not a term which can be spliced.
+    entry .explanation   the compiler's account of the failure, in the words it would use to report it
+    entry .diagnosis   the account which a diagnostic given gave of the failure, if one was a candidate
+  entry #implementation   the term for an anonymous object which extends an interface and defines some of its methods
+
+entry .term   an `Expr[topic]` as a `Term of topic`
+    An extension on `scala.quoted.Expr`. The conversion is also implicit, so it is written
+    only where no `Term` is expected.
+
+entry .untyped   an `Expr` as a `Term` which does not say what its type is
+    For an `Expr` of a type which captures, such as a capability or an impure function,
+    which cannot be the topic of a `Term`.
+
+entry .Type   a type of a program, as a macro sees it: `Type of Text` is statically known to be `Text`
+  detail
+      One type stands for both `scala.quoted.Type[topic]` and `quotes.reflect.TypeRepr`.
+      `Type[topic]` is the `Type of topic` for a type parameter which is `Lucid`, and it may
+      be of any kind: `Type[List]` is a `Type of List`. A type whose shape is known has a
+      subtype of `Type`, matched as a pattern:
+
+      ```scala fuel
+      typecheck
+      ##
+      import soundness.*
+
+      def heading[title: Lucid]: Macro[Text] =
+        val text: Text = Type[title].dealias match
+          case Type.Constant(name: String)      => name.tt
+          case Type.Applied(Type.Ref(name), _*) => name
+          case Type.Ref(name)                   => name
+          case other                            => halt(m"${other.show} has no name")
+
+        '{${Term(text.s)}.tt}
+      ```
+
+      Two types are compared with `<:<` and `=:=`. A `Type of topic` is the evidence
+      `Lucid[topic]` wherever that is wanted, so it can be named in a quote; a `Type` whose
+      topic is not known matches a quote pattern. The shapes of method types, function types
+      and bounds are inherited from `TypeShapes`.
+  refer gigantism.TypeShapes
+  refer gigantism.Lucid
+  refer gigantism.Symbol
+  entry .apply   `Type[topic]`: the type of a `Lucid` type parameter, as a value
+      An outermost `@scala.caps.internal.inferred` annotation, which would hide the type's
+      shape from every pattern, is removed. `Type(repr)` makes a `Type` of a
+      `quotes.reflect.TypeRepr`, for a macro which is only partly written in this
+      vocabulary, and does not remove it.
+  entry .untyped   `Type.untyped[topic]`: the same type, as a `Type` which does not say what it is
+      For a type which captures, such as `value => result`, which cannot be a topic.
+  entry .typeFromQuoted   a `Type of topic` as a given, wherever `topic` is `Lucid`
+  entry .typeIsQuoted   the conversion of a `Type of topic` to a `scala.quoted.Type[topic]`
+  entry .quoted   the evidence that `topic` is `Lucid`, for a type which is held only as a value
+  entry .tuple   the type of a tuple whose elements have the given types, in order
+  entry .show   the type as it would be written, with every name in full
+      Two types which are shown alike are the same type.
+  entry .short   the type as it would be written where every name in it is in scope
+  entry .dealias   the type an alias stands for
+  entry .widen   the type of a singleton type's value
+  entry .simplified   the same type, written as simply as the compiler can
+  entry .repr   the type as a `quotes.reflect.TypeRepr`, for a callee still written against the stock API
+  entry .arguments   the types a type constructor is applied to in this type; none, where it is not an application
+  entry .symbol   the definition a type refers to, if it refers to one: its class, or the alias it names
+  entry .termSymbol   the definition whose value a singleton type is the type of, if it is one's
+  entry .classSymbol   the class of a type's values, seen through its aliases, if it has one
+  entry .companion   the companion object of a type, if it has one
+  entry .methods   the methods which a value of this type has, its class's own and those it inherits
+  entry .memberType   the type a member has in a value of this type
+      The type it is declared with, with this type's arguments in place of the parameters
+      of its class. For a method it is a `Type.Method`.
+  entry .baseType   this type as an instance of a class it extends: `Iterable[Text]`, for `List[Text]`
+  entry .typeMember   the type which a type member of a given name is in a value of this type, if it has one
+  entry .term   the term a singleton type is the type of, where it can be referred to
+  entry .singleton   whether a type has exactly one value: the type of a stable path, or of a literal
+  entry .Ref   the shape of a type which refers to a named type: `Type.Ref(name)`
+    entry .name   the name of the type
+    entry .prefix   the type the name is a member of, which a local type or a type parameter does not have
+  entry .Applied   the shape of a type which applies a type constructor to arguments
+    detail
+        Matched with its arguments written out, `Type.Applied(constructor, argument)`, or
+        all together, `Type.Applied(constructor, arguments*)`, and made the same way.
+    entry .constructor   the type constructor
+    entry .args   the arguments, as a `List`
+  entry .Constant   the shape of a literal's singleton type: `Type.Constant(value)`
+    detail
+        The value is an `Any`, so it is matched at its type: `case Type.Constant(name:
+        String)`. A type which was written as an alias is one only after `dealias`.
+    entry .value   the literal
+  entry .Union   the shape of a type whose values are those of either of two types: `Type.Union(left, right)`
+  entry .Intersection   the shape of a type whose values are those of both of two types: `Type.Intersection(left, right)`
+  entry .Refinement   the shape of a type which says more of one of its parent's members
+    detail
+        `Type.Refinement(parent, name, alias)` matches and makes a type whose type member
+        `name` is fixed as an alias, or only bounded where it is given as a `Type.Bounds`.
+    entry .value   a type which is its parent's, with a value member of the given name and type
+    entry .parent   the type which is refined
+    entry .name   the name of the member
+    entry .info   what the member is declared as: for a type member, its `Type.Bounds`
+    entry .member   what the member is refined to
+  entry .Annotated   the shape of a type which carries an annotation, over the type it annotates
+    entry .annotation   the annotation, as the term which constructs it
+    entry .annotating   another type, carrying the same annotation as this one
+  entry .Lambda   the shape of a type constructor written as a function of types, over its body
+      `Type.Lambda(t"element")(_ => …)` makes `[element] =>> …`.
+  entry .ByName   the shape of the type of a by-name parameter, `=> result`
+  entry .Repeated   the shape of the type of a repeated parameter, `element*`
+
+entry .TypeShapes   the mixin holding the shapes of `Type` for methods, functions and bounds
+  detail
+      Not named directly: `object Type` inherits it, so its members are used as
+      `Type.Method`, `Type.Bounds`, `Type.function` and so on.
+  refer gigantism.Type
+  entry #function   the type of a function from the given parameters to a result
+  entry #contextual   the type of a context function whose parameters are given instances
+  entry #Contextual   the shape of the type of a context function, seen through its aliases
+    entry .parameters   the types of the given instances it takes
+    entry .result   the type of its result
+  entry #Method   the shape of the type of a method with a clause of parameters: `Type.Method(parameters, result)`
+    detail
+        The result is another `Type.Method` where there is a further clause. It is what a
+        method's symbol has as its `info`, and what `memberType` gives for a method.
+    entry .parameters   the types of the parameters
+    entry .names   the names of the parameters
+    entry .result   the type of the method's application to them
+    entry .contextual   whether the parameters are given instances: a `using` clause
+  entry #Polymorphic   the shape of the type of a method which takes type parameters, over the rest of its type
+    entry .result   the type of the rest of the method
+    entry .names   the names of the type parameters
+    entry .parameters   the types which stand for the type parameters in the rest of the method's type
+  entry #Bounds   the shape of what is known of a type which is not known exactly: `Type.Bounds(lower, upper)`
+      It stands where a type argument is a wildcard, `List[? <: Text]`, and for an abstract
+      type member. `Type.Bounds()` is the wildcard `?`.
+  entry #Flexible   the shape of a type which came from Java, where nothing says whether its values may be `null`
+
+entry .Lucid   the evidence that a macro can see what a type is: `[topic: Lucid]`
+    `Lucid[topic]` is the compiler's own evidence, `scala.quoted.Type[topic]`, under a name
+    which says what it means of the type: the type exists as a value when the macro runs, so
+    a quote may mention it. A macro's type parameter is lucid if it is declared `[topic:
+    Lucid]`, and so is a type which a quote pattern binds. A macro does not handle the
+    evidence: it takes the type as a value, where it wants one, from `Type[topic]`.
+
+entry .Macro   what a macro gives: `Quotes ?=> Term of (? <: result)`
+    A term whose type is `result` or narrower, made where the compiler's `Quotes` are at hand. A
+    macro implementation is declared with it as its result, `def twice(value: Term of (? <:
+    Int)): Macro[Int] = '{$value*2}`, and so needs no `(using Quotes)` clause. The `Quotes` are
+    in scope in its body, are passed on to another implementation it calls, as in `def
+    fourfold(value: Term of Int): Macro[Int] = twice(twice(value))`, and are supplied by the
+    splice it is called from, `${twice('value)}`. It takes type parameters as any method does:
+    `def titled[topic: Lucid]: Macro[Text]`. The alias is covariant: the body may give a term of
+    a narrower type than the macro declares, with no ascription, and a `Macro[Int]` is a
+    `Macro[Any]`. What a `Macro[Int]` gives is known by a bound, so it cannot be passed to a
+    parameter typed exactly `Term of Int`: a parameter which takes another macro's result is
+    declared `Term of (? <: Int)`, as `twice`'s is. A `(using Quotes)` clause remains for a
+    helper, and for a method whose result is exactly a `Term of result`.
+
+entry .Bounded   the evidence that one type is another, or a subtype of it
+  detail
+      What `<:<` is, as a class the compiler's interpreter can evaluate when it runs a
+      splice. It is what lets a `Term of (? <: topic)` be an `Expr[topic]`, and is not for
+      direct use.
+  entry .bounded   the one instance: every type is bounded by itself, and so, by variance, by its supertypes
+
+entry .Symbol   a definition in a program, as a macro sees it: a class, an object, a method, a field
+  detail
+      A `Symbol` is a definition which exists. An operation which may find none gives an
+      `Optional[Symbol]`, and there is no `noSymbol` to test for: `tpe.symbol.or(halt(m"…"))`
+      is a `Symbol`. What kind of definition a symbol is, the stock API asks with a flag.
+      Here each kind is a subtype, `Symbol.Class`, `Symbol.Module`, `Symbol.Method`,
+      `Symbol.Field`, `Symbol.Package`, `Symbol.Alias` or `Symbol.Abstract`, with the
+      operations which make sense of it, and a symbol is matched as the kind it is. The
+      pattern is tested of an `Optional[Symbol]`, so the result of a lookup is matched as it
+      is, and an absent symbol is of no kind:
+
+      ```scala fuel
+      typecheck
+      ##
+      import soundness.*
+
+      def billing[role: Lucid]: Macro[Text] =
+        val description: Text = Type[role].symbol.lay(t"nothing"):
+          case Symbol.Class(symbol) => t"the class ${symbol.name}"
+          case Symbol.Alias(symbol) => t"the alias ${symbol.name}"
+          case symbol               => t"the definition ${symbol.name}"
+
+        '{${Term(description.s)}.tt}
+      ```
+
+      What else a definition was declared to be is asked with an adjective: `mutable`,
+      `contextual`, `synthetic`, `deferred`, `restricted`.
+  refer gigantism.Type
+  refer gigantism.Term
+  entry .enclosing   the definition a macro is being expanded in
+  entry .name   the name of the definition
+  entry .fullName   the name of the definition in full, with its owners
+  entry .owner   the definition a symbol is declared in, which the root package does not have
+  entry .info   the type a definition is declared with
+      A field's is the type of its value. A method's is a `Type.Method` or a
+      `Type.Polymorphic`, and an abstract type's is its `Type.Bounds`.
+  entry .reference   the type a definition is, where it is a class, an alias or an abstract type
+  entry .singleton   the type which only the value a definition defines has, where it defines a value
+  entry .position   where the definition was written, if the compiler knows
+  entry .annotations   the annotations a definition was written with, each as the term which constructs it
+  entry .typeMember   the type of a given name which a definition has as a member, if it has one
+  entry .inline   whether the definition is `inline`
+  entry .mutable   whether it may be given another value: a `var`
+  entry .contextual   whether it is found by a search for a given instance
+  entry .synthetic   whether the compiler made it, and it was not written
+  entry .exported   whether it is the forwarder which an `export` clause makes
+  entry .parameter   whether it is a parameter, of a method or of a class
+  entry .defaulted   whether it is a parameter which has a default argument
+  entry .deferred   whether it is declared without being defined: an abstract member
+  entry .restricted   whether it is `private` or `protected`, and so not a member for all to use
+  entry .guarded   whether it is `protected`
+  entry .within   the package or the class which a definition is restricted to, where one is written
+  entry .foreign   whether it was defined in Java, and not in Scala
+  entry .caseValue   whether it is a case of an enumeration or a `case object`
+  entry .opaqueAlias   whether it is an `opaque type`
+  entry .lazyValue   whether it is a `lazy val`
+  entry .Class   a class or a trait, but not the class which implements an object
+    detail
+        `Symbol.Class.named(t"scala.Option")` finds one by its name in full, and a type's is
+        its `classSymbol`. A class is also a type, its `tpe`.
+    entry .named   the class of a given name in full, if there is one
+    entry .tpe   the class as a type
+    entry .companion   the object of the same name as the class, if it has one
+    entry .method   the method of a given name which the class declares itself, if it declares one
+    entry .member   the method, the value or the object of a given name which the class declares itself
+    entry .methods   the methods a class has, its own and those it inherits, or those of a given name
+    entry .ownMethods   the methods the class declares itself
+    entry .value   the value of a given name which an instance of the class has, if it has one
+    entry .values   the values an instance of the class has: its `val`s, `var`s and objects
+    entry .caseClass   whether the class is a case class
+    entry .fields   the fields a case class is made of, in the order of its parameters
+    entry .children   the cases of an enumeration or of a sealed class, in the order they are declared
+    entry .constructor   the constructor which the class is declared with
+    entry .constructors   every constructor the class declares, as a Java class may have several
+    entry .typeParameters   the type parameters the class is declared with, in order
+    entry .typeMembers   the types which are members of the class, without its type parameters
+    entry .sealedClass   whether every class which extends this one is known
+    entry .enumeration   whether the class is an enumeration
+    entry .interface   whether the class is a trait
+  entry .Module   an object, as the value it is
+    detail
+        An object is also a term, its `ref`. The static members of a Java class are its
+        companion object's.
+    entry .named   the object of a given name in full, if there is one
+    entry .ref   the term which refers to the object
+    entry .companion   the class of the same name as the object, if it has one
+    entry .method   the method of a given name which the object declares itself, if it declares one
+    entry .member   the method, the value or the object of a given name which the object declares itself
+    entry .methods   the methods an object has, its own and those it inherits, or those of a given name
+    entry .ownMethods   the methods the object declares itself
+    entry .value   the value of a given name which an object has, if it has one
+  entry .Method   a method
+    detail
+        A method is also a term, its `ref`, where it is in scope by its name alone. A method
+        of an instance is selected from the term it belongs to, with `select`.
+    entry .named   the method of a given name in full, of an object or of a class, if there is one
+    entry .local   a new method, local to the place the macro is expanded, which is not yet defined
+        `Definition.Method(symbol)(body)` defines it. It is declared apart from its
+        definition so that the bodies of several methods may call each other.
+    entry .ref   the term which refers to the method, to be applied to its arguments
+    entry .typeParameters   the method's type parameters
+    entry .parameters   the method's clauses of parameters, each a list of `Symbol.Field`s
+    entry .result   the type of the method's application to every clause of its arguments
+    entry .overridden   the methods this one overrides, nearest first
+    entry .body   what the method is defined as, where the compiler has its definition
+  entry .Field   a `val`, a `var` or a parameter
+    entry .ref   the term which refers to the field, where it is in scope by its name alone
+    entry .body   what the field is defined as, where the compiler has its definition
+  entry .Package   a package
+    entry .named   the package of a given name in full, if there is one
+    entry .methods   the methods of a given name which are defined at the top level of the package
+    entry .root   whether the package is the root package or the empty package, which have no name to write
+  entry .Alias   a type which is defined to be another: an alias, or an opaque type
+    entry .tpe   the alias as a type
+  entry .Abstract   a type which is not defined where it is declared: an abstract type member, or a type parameter
+    entry .tpe   the abstract type as a type
+
+entry .Tree   any part of a program which is written: a statement, a pattern, or a case of a `match`
+  detail
+      A term is made of trees, as a tree is of its branches, so they are what a search of a
+      term finds. Each is matched as the shape it has. The operations here are found for a
+      `Term`, a `Pattern`, a `Definition` or a `Term.Case`, and stand for the stock
+      `TreeAccumulator`, `TreeTraverser` and `TreeMap`, which are classes to be extended.
+
+      ```scala fuel
+      typecheck
+      ##
+      import soundness.*
+
+      def louder(term: Term of Int): Macro[Int] =
+        term.rewrite { case Term.Literal(value: Int) => Term(value + 1) }
+
+      def quotations(term: Term of Any): Macro[Int] =
+        val found: List[Text] = term.sweep { case Term.Literal(text: String) => text.tt }
+        Term(List.size(found))
+      ```
+  refer gigantism.Term
+  refer gigantism.Statement
+  refer gigantism.Pattern
+  entry .children   the parts this one is directly made of, in the order they are written
+  entry .fold   a result computed from this and every part within it, at any depth
+      `tree.fold(initial)((state, part) => …)` visits each part before the parts it is made
+      of, in the order they are written.
+  entry .sweep   what a partial function makes of each part it is defined for, among this and every part within it
+  entry .rewrite   the same tree, with each term a partial function is defined for replaced by what it makes of it
+      A term which is replaced is not looked into, nor is its replacement.
+
+entry .Statement   what a block is made of: a term, evaluated for its effect, or a definition
+    `Term` and `Definition` are its two subtypes, and a statement is matched as one or the
+    other.
+
+entry .Definition   a statement which introduces a name: a `val`, a `def` or a class
+  detail
+      A definition which a macro makes is of a new name, local to the place the macro is
+      expanded. The stock API has a macro say which definition owns each one it makes, and
+      move whatever a body defines to its new owner. Neither is asked of a macro here.
+
+      ```scala fuel
+      typecheck
+      ##
+      import soundness.*
+      import gigantism.Definition
+
+      def reprise(verse: Term of Int): Macro[Int] =
+        val once = Definition.Val(t"once", Type[Int], verse)
+        val value: Term of Int = once.ref.narrow[Int]
+        Term.Block(List(once), '{$value + $value}).narrow[Int]
+      ```
+  refer gigantism.Statement
+  refer gigantism.Symbol
+  entry .name   the name which is defined
+  entry .Val   the definition of a `val`, a `var` or a parameter
+    detail
+        `Definition.Val(name, tpe, body)` makes a new local `val`. As a pattern,
+        `Definition.Val(symbol, body)` gives its `Symbol.Field` and what it is defined as.
+    entry .symbol   the `Symbol.Field` which is defined
+    entry .ref   the term which refers to what is defined, where it is in scope
+    entry .body   what the name is defined as, which a parameter or an abstract member does not have
+  entry .Var   makes the definition of a new local `var`
+      A `Definition.Val` whose name may be given another value, with
+      `Term.Assign(definition.ref, value)`.
+  entry .Given   makes the definition of a new local `given`
+      A `Definition.Val` which a search for a given instance finds in the terms which follow
+      it. Its value is not made until it is first wanted.
+  entry .Method   the definition of a method
+    detail
+        `Definition.Method(name, parameters, result)(body)` makes a new local method of one
+        clause of parameters, each a name and a type, whose body is made from the terms
+        which refer to them. The terms which follow it call it as
+        `Term.Apply(definition.ref, arguments*)`.
+    entry .symbol   the `Symbol.Method` which is defined
+    entry .ref   the term which refers to the method, to be applied to its arguments
+    entry .body   what the method is defined as, which an abstract method does not have
+
+entry .Pattern   a pattern of a `case`, as a macro sees it: what a value is matched against
+  detail
+      A pattern is not a term, since it has no value, though it is written with some of the
+      same words. Its shapes are its own: a `Pattern.Typed` is `_: Text` where a `Term.Typed`
+      is `value: Text`. No test tells a pattern from a term by its tree alone, so a pattern
+      is known to be one by where it was found: in a `Term.Case`, or within another pattern.
+  refer gigantism.TermShapes
+  entry .Wildcard   the pattern which matches anything, `_`
+  entry .Sequence   the pattern which matches every remaining element of a sequence: the `_*` of `rest*`
+  entry .Bind   a pattern which gives a name to what another pattern matches: `Pattern.Bind(name, tpe, pattern)`
+    detail
+        A name on its own, `case name`, is one over a wildcard. The body of the case refers
+        to the name as `bind.symbol.ref`.
+    entry .symbol   the `Symbol.Field` which is bound
+    entry .pattern   the pattern whose match is named
+  entry .Typed   a pattern which matches what another does, where it is also a value of a type: `_: Text`
+    entry .pattern   the pattern which is ascribed
+    entry .ascription   the type the value is tested for
+  entry .Alternatives   a pattern which matches what any of several patterns does, `first | second`
+    entry .patterns   the alternatives, as a `List`
+  entry .Extractor   a pattern which takes a value apart with an `unapply` method, `Some(value)`
+    detail
+        Matched as `Pattern.Extractor(function, patterns*)`. There is no constructor: a
+        macro which wants one writes the `match` in a quote.
+    entry .function   the term for the `unapply` method
+    entry .patterns   a pattern for each part the method yields
+    entry .implicits   the given instances which the `unapply` method was passed
+  entry .Value   a pattern which matches a value equal to that of a term: a literal, or a stable name
+    detail
+        `Pattern.Value(Term(1))` is `case 1`.
+    entry .term   the term whose value is matched
+
+entry .Position   a place in a source file: where a term was written, and so where an error about it belongs
+  detail
+      It is the compiler's own position, and not path-dependent on a `Quotes`. A macro has
+      one from `Position.expansion`, from a term's `position` or from a symbol's, and passes
+      it to `halt` or `warn` as their second argument.
+  refer gigantism.Term
+  entry .expansion   where the macro being expanded was called
+  entry .path   the path of the source file, as the compiler was given it
+  entry .file   the name of the source file, without its directory
+  entry .start   the offset into the source file of the first character
+  entry .end   the offset into the source file of the character after the last
+  entry .line   the line of the first character, counted from zero
+  entry .column   the column of the first character, counted from zero
+  entry .content   the whole text of the source file, if the compiler has it
+  entry .source   the text the position covers, if the compiler has it
+  entry .span   another range of the same source file, by its offsets
 
 entry .Every   every given instance of a type visible at a call site, collected into a list
   detail
@@ -69,9 +674,9 @@ entry .Every   every given instance of a type visible at a call site, collected 
       A transparent inline given: it expands at each use site, so it sees the instances in
       scope there.
   entry .summonAll   the macro which collects every instance of a type in scope at its expansion site
-      The implementation behind `every` and `.default`. It repeatedly searches for an
-      instance while ignoring those already found, and recovers both alternatives from an
-      ambiguous search through the compiler's internal `AmbiguousImplicits`.
+      The implementation behind `every` and `.default`: `Every.summonAll[value]` takes a
+      `Lucid[value]` and a `Quotes`, and is a `Term of Every[value]`. The instances are
+      those which `Term.summonAll` finds, passed to `Every` as a repeated argument.
   entry #values   the instances found, as a standard-library `List`
       The list is the Scala standard library's, not Soundness's, because the instances
       collected may carry capabilities, which Soundness's `List` does not hold.
@@ -91,22 +696,6 @@ entry .every   collects every given instance of a type visible at the call site,
       given local: Shape = Shape(t"triangle")
       every[Shape].values.length   // 1
     ```
-
-entry .Macro   the type of a macro implementation's result: `Quotes ?=> Expr[T]`
-    A macro implementation declared to return `Macro[T]` receives the `Quotes` as a context
-    parameter, so `def impl(x: Expr[Int]): Macro[Text] = '{…}` needs no `(using Quotes)`.
-
-entry .Lifts   lifts Soundness `List`s of expressions into quoted lists and varargs
-  detail
-      The counterparts of `Expr.ofList` and `Varargs` for macro code which holds its lifted
-      expressions in a Soundness `List` rather than a standard-library `Seq`.
-  entry .list   lifts a `List` of expressions into an expression of a `List`
-  entry .varargs   lifts a `List` of expressions into a varargs argument, `Expr[Seq[T]]`
-  entry .Varargs   matches a varargs argument, giving its element expressions as a `List`
-    detail
-        The extractor counterpart of `Lifts.varargs`: `case Lifts.Varargs(elements) =>`
-        matches an `Expr[Seq[T]]` written as literal arguments.
-    entry .unapply   the element expressions of a varargs argument, if it was written as literal arguments
 
 entry .metaprogramming   compiler facilities beyond the public reflection API, for the `Quotes` in scope
     Inside a macro implementation, `metaprogramming` wraps the `Quotes` in scope as a

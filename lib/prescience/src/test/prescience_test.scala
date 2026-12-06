@@ -32,7 +32,7 @@
                                                                                                   */
 package prescience
 
-import scala.quoted.*
+import scala.quoted.Quotes
 
 import soundness.*
 
@@ -61,7 +61,7 @@ object Fahrenheit:
   given inlinable: (dummy: DummyImplicit) => (Fahrenheit is Inlinable) = new Inlinable:
     type Self = Fahrenheit
 
-    def read(input: Expr[String])(using Quotes): Expr[Fahrenheit] =
+    def read(input: Term of String): Macro[Fahrenheit] =
       '{ Fahrenheit(java.lang.Integer.parseInt($input.trim.nn)) }
 
     def readRuntime(input: String): Fahrenheit =
@@ -89,7 +89,7 @@ object Tests extends Suite("staging", m"Prescience tests"):
         given rank: (Rank is Inlinable) = new Inlinable:
           type Self = Rank
 
-          def read(input: Expr[String])(using Quotes): Expr[Rank] =
+          def read(input: Term of String): Macro[Rank] =
             '{ Rank(java.lang.Integer.parseInt($input.trim.nn)) }
 
           def readRuntime(input: String): Rank =

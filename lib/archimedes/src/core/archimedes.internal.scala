@@ -33,7 +33,7 @@
 package archimedes
 
 import scala.collection.immutable.Seq
-import scala.quoted.*
+import scala.quoted.Quotes
 
 import anticipation.*
 import contextual.*
@@ -53,34 +53,37 @@ object internal:
   // single atom node, parses the whole expression *at compile time* so a malformed
   // literal fails compilation with the parser's own diagnostic, then emits runtime
   // code that re-parses with the substitutions woven in.
-  def ergoInterpolator[parts <: Tuple: Type, origins <: Tuple: Type](insertions: Expr[Seq[Any]])
+  def ergoInterpolator[parts <: Tuple: Lucid, origins <: Tuple: Lucid]
+    ( insertions: Term of Seq[Any] )
   :   Macro[Math] =
 
-    import quotes.reflect.*
-
-    def recur[tuple: Type](strings: List[String]): List[String] = Type.of[tuple] match
+    def recur(tuple: Type, strings: List[String]): List[String] = tuple match
       case '[head *: tail] =>
-        recur[tail]
-          ( TypeRepr.of[head]
-            . literal[String]
-            . or(halt(m"an interpolator's parts are string-literal types")) :: strings )
-      case _               => strings
+        val part = Type[head] match
+          case Type.Constant(part: String) => part
+          case _                           => halt(m"an interpolator's parts are string-literal types")
 
-    val parts = recur[parts](Nil)
+        recur(Type[tail], part :: strings)
 
-    val insertionExprs: List[Expr[Any]] = insertions.absolve match
-      case Lifts.Varargs(exprs) => exprs
+      case _ =>
+        strings
 
-    val atoms: List[Expr[Mathml]] = insertionExprs.map: insertion =>
+    val parts = recur(Type[parts], Nil)
+
+    val insertionTerms: List[Term of Any] = insertions.absolve match
+      case Term.Varargs(terms) => terms
+
+    val atoms: List[Term of Mathml] = insertionTerms.map: insertion =>
       insertion.absolve match
-        case '{$value: valueType} => Expr.summon[(? >: valueType) is Encodable in Math] match
-          case Some('{$encodable: Encodable}) =>
-            '{Mathml.atom($encodable.encoded($value))}.asExprOf[Mathml]
-
-          case _ =>
-            val kind = TypeRepr.of[valueType].widen.show
-            val position = insertion.asTerm.underlyingArgument.pos
+        case '{$value: valueType} =>
+          val instance = Term.summon[(? >: valueType) is Encodable in Math].or:
+            val kind = Type[valueType].widen.show
+            val position = insertion.uninlined.position
             halt(m"a $kind cannot be embedded in ergo: it is not Encodable in Math", position)
+
+          instance.absolve match
+            case '{$encodable: Encodable} =>
+              '{Mathml.atom($encodable.encoded($value))}
 
     locally:
       // An interpolation has few substitutions, so counting them is cheap.
@@ -104,8 +107,8 @@ object internal:
 
     // Hoisted from the `map` below: a quote inside a combinator lambda in a macro risks the
     // `wildApprox` crash.
-    def liftText(part: String): Expr[Text] = '{${Expr(part)}.tt}
+    def liftText(part: String): Term of Text = '{${Term(part)}.tt}
 
-    val partExprs: Expr[Seq[Text]] = Lifts.varargs(parts.map(liftText))
+    val partTerms: Term of Seq[Text] = Term.varargs(parts.map(liftText))
 
-    '{Ergo.unsafeInterpolate($partExprs, ${Lifts.varargs(atoms)})(using Unsafe)}
+    '{Ergo.unsafeInterpolate($partTerms, ${Term.varargs(atoms)})(using Unsafe)}

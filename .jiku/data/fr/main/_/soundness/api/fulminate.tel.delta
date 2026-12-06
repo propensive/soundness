@@ -1,26 +1,5 @@
 jiku 2 language
 
-% 0 1 0 04ca74f1b6c0c7661e69d6bb2fe49e3d
-
-% 0 1 0 06c9b06b07d2a2cf005e60ebef404cc1
-
-@ 0 11 0 08192d9d5c0c28d8071c75301139abd5
-+       Une erreur est identifiée par trois nombres, qui forment son code bolt. `module` est le
-+       numéro de la bibliothèque où se trouve l'erreur, tel que l'enregistre le fichier `s.tel` du
-+       registre `bolt` ; `number` est le numéro propre de l'erreur au sein de cette bibliothèque,
-+       le prochain libre lors de l'écriture du type d'erreur, et jamais réutilisé (un numéro retiré
-+       demeure dans le registre, marqué comme tel) ; et `variant` est le numéro de la raison de
-+       l'erreur — le `number` de son cas `Reason`, une énumération qui étend `Clarification` — ou 0
-+       lorsque l'erreur n'a pas de raisons. L'erreur est documentée dans
-+       `doc/work/errors/<module>.<number>.md` avec sa cause et les remèdes habituels, de sorte que le
-+       `↯/s.25.1` d'un rapport d'utilisateur puisse être consulté plutôt que deviné. Une erreur
-+       écrite `Error(message)` a `module = 0` : pas de code, et `getMessage` est son message seul. Le code est le `↯/s.25.1.2` par lequel commencent `#labelled`, `getMessage` et le message d'un `halt` à la compilation.
-
-@ 0 3 0 026dfa7af03edfa20b5882e05bbbac91
-+     detail
-+         Le premier segment du nom pleinement qualifié de la classe, qui est le package de premier
-+         niveau pour une erreur de Soundness. Une trace de pile le nomme avec la classe de l'erreur, pour dire d'où vient l'erreur ; aucun message n'en est préfixé.
-
 @ 0 2 0 15a76e56657a48a40cd752b498335bd9
 +   entry #colourCode
 +     info
@@ -49,19 +28,23 @@ jiku 2 language
 +         La normalisation qu'applique `#text` ; publique afin qu'un moteur de rendu puisse
 +         appliquer la même règle à un littéral.
 
-@ 0 11 0 0e4bb54f70d23c3e1d3fdf44ef773b3c
-+   detail
-+       Pour les implémentations de macros, avec `Quotes` dans la portée. `halt(message)` signale le
-+       texte du `Message` (en couleur, au moyen de `Message#colorText`, lorsque le réglage `-color`
-+       du compilateur est activé) avec `report.errorAndAbort` ; `halt(message, position)` y attache
-+       une position. Les surcharges numérotées préfixent le diagnostic par le code de l'erreur sous
-+       la forme `↯/s.25.1 ` — `halt(module, number, message)`,
-+       `halt(module, number, message, position)` — ou par le numéro de sa raison sous la forme
-+       `↯/s.25.1.2 ` : `halt(module, number, reason, message)` et
-+       `halt(module, number, reason, message, position)`, où `reason` est une `Clarification`. Le
-+       paramètre de position des formes numérotées est `Matchable`, et une valeur qui n'est pas une
-+       `quotes.reflect.Position` (ou `null`) signale sans position. Chaque code levé par une macro
-+       a une page dans `doc/work/errors`, comme celui d'une erreur à l'exécution.
+@ 0 13 0 1714b8db2a5ad1680d5ae55b0d48429d
++     Pour les implémentations de macros, avec `Quotes` dans la portée. `halt(message)` signale le
++     texte du `Message` (en couleur, au moyen de `Message#colorText`, lorsque le réglage `-color`
++     du compilateur est activé) avec `report.errorAndAbort` ; `halt(message, position)` y attache
++     une `Position`, celle de Gigantism, que l'on obtient de `Position.expansion`, de la
++     `position` d'un `Term`, ou du `span` d'une autre position. Le `Quotes` est la dernière
++     clause de paramètres de chacune. Les surcharges numérotées préfixent le diagnostic par le code
++     de l'erreur sous la forme `↯/s.25.1 ` — `halt(module, number, message)`,
++     `halt(module, number, message, position)` — ou par le numéro de sa raison sous la forme
++     `↯/s.25.1.2 ` : `halt(module, number, reason, message)` et
++     `halt(module, number, reason, message, position)`, où `reason` est une `Clarification`. Le
++     paramètre de position des formes numérotées est `Matchable` : il accepte une `Position` de
++     Gigantism ou une `quotes.reflect.Position`, et une valeur qui n'est ni l'une ni l'autre (ou
++     `null`) signale sans position. Chaque code levé par une macro a une page dans `doc/errors`,
++     comme celui d'une erreur à l'exécution.
+
+% 0 3 0 07236422911fef840d1011ce675beda0
 
 @ 0 7 0 0cbdbbb29091dc811da3caee61061280
 +   detail

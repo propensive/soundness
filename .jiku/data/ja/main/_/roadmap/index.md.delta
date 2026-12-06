@@ -1,56 +1,298 @@
 jiku 2 language
 
-! - **Safety.** It is difficult or impossible to write Soundness code that fails surprisingly at
-!   runtime. Every API is total, or [declares the errors it raises](../philosophy/error-handling.md).
-!   Mutability is permitted only where separation checking proves it safe; capture checking
-!   enforces what signatures promise. Partiality anywhere — including in the Java and Scala
-!   standard libraries beneath us — undermines everything, so partial APIs are replaced, not
-!   tolerated.
-! - **Coherence.** APIs are predictable, clear and generalized. Similar things share one API;
-!   variation is a parameter, not a name. If two things share a name, they are the same thing; if
-!   they have different names, they are not.
-! - **Batteries included.** One platform for CLI applications, web applications (server and
-!   front-end), testing, scientific work and development tooling — built on
-!   open standards, not proprietary inventions, and modular enough that unused
-!   batteries cost nothing.
-! - **Parity of targets.** JVM, Android, JavaScript and WASM/WASI are all viable targets, no
-!   harder to build for than the JVM.
-! - **A native-feeling world.** Developing, debugging and running Soundness code never feels like
-!   operating an advanced system inside an environment that wasn't designed for it. Java encodings
-!   of values are never visible.
-! - **Learnable, documented, specified.** Every API is documented; every error message is
-!   informative and has a documented page; every novel idea has a specification. Documentation is
-!   written so that both people and AI agents can act on it reliably.
-! - **Migration-first stability.** APIs change whenever a better or safer design exists. Stability
-!   comes not from freezing APIs but from making migration cheap: every breaking change ships with
-!   instructions precise enough for an agent to execute.
-! - **A trusted toolchain.** Building, testing, debugging, exploring and distributing Soundness
-!   code happens through its own tools — `fury`, `fume`, `flame`, `fluence`, the `exegesis` LSP
-!   server, the `vivisection` debugger and the `synesthesia` MCP server — with releases that are
-!   attested, predictable and verifiable, and libraries distributed as LIRA files that are
-!   guaranteed to compose safely. TEL is the configuration language wherever configuration is
-!   needed. The tools that are not modules of this repository — fury, fume, flame, fluence — are
-!   developed in their own repositories; this roadmap tracks only what Soundness must provide for
-!   them. Soundness is built with the Proscala compiler, which is modifiable whenever safety
-!   demands it, under one constraint: published artifacts stay readable from the mainline Scala
-!   compiler.
+@ 0 5 0 044de29ea1b62dbd1f2abe89dc63cfe9
++ Soundness は、正しいソフトウェアを作るためのプラットフォームであり、エコシステムである。
++ そのライブラリ、コンパイラ、ツールは一緒に設計されており、そのため、ある種類のバグはまるごと書けなくなっている。どのシグネチャも認めていなかった失敗、null だった値、範囲外のインデックス、閉じた後に使われたリソース、二か所から同時に変更された状態、ビルドの下で変わってしまった依存関係である。
+
+@ 0 4 0 0cd2f7fc5526621a01c13fafece9c153
++ 目的地は、真剣なチームが実際のアプリケーションにこのプラットフォームを採用できる地点である。
++ その地点はバージョン番号ではない。
++ それはそれぞれ検査できる条件の集まりであり、下で[ゲート](#the-gate)として列挙されている。
++ このロードマップはそこへの道筋を記述する。九つのテーマがあり、それぞれに独自の最終状態と、残っている作業がある。
+
+@ 0 2 0 10ad7b4075559e8902ca3bf9b91b07ac
++ すべてのテーマは一つの哲学に仕える。その哲学は[哲学](../philosophy/composability.md)のページで述べられている。
+
 @ 0 23 0 0722b9b10867b13e004e88e981097366
-+ - **安全性。** 実行時に意外な形で失敗する Soundness のコードを書くことは、難しいか不可能である。
-+   すべての API は全域的であるか、[発生させるエラーを宣言する](../philosophy/error-handling.md)。
-+   可変性は、分離検査が安全であると証明する場所でのみ許される。キャプチャ検査は、シグネチャが約束することを強制する。
-+   どこかに部分性があれば、それが下にある Java や Scala の標準ライブラリの中であっても、すべてが損なわれる。そのため部分的な API は許容されず、置き換えられる。
-+ - **一貫性。** API は予測可能で、明確で、一般化されている。
-+   似たものは一つの API を共有し、違いは名前ではなくパラメーターである。
-+   二つのものが名前を共有するなら、それらは同じものである。異なる名前を持つなら、同じものではない。
-+ - **バッテリー同梱。** CLI アプリケーション、Web アプリケーション（サーバーとフロントエンド）、テスト、科学的な作業、開発ツールのための一つのプラットフォームである。それは独自の発明ではなくオープンな標準の上に築かれ、使われないバッテリーには何のコストもかからないほどモジュール化されている。
-+ - **ターゲットの対等性。** JVM、Android、JavaScript、WASM/WASI はすべて実用的なターゲットであり、JVM 向けより作りにくいことはない。
-+ - **ネイティブに感じられる世界。** Soundness のコードの開発、デバッグ、実行が、そのために設計されていない環境の中で高度なシステムを操作しているように感じられることは決してない。
-+   値の Java のエンコーディングが見えることは決してない。
-+ - **学習でき、文書化され、仕様化されている。** すべての API は文書化されている。すべてのエラーメッセージは情報に富み、文書化されたページを持つ。すべての新しい考えには仕様がある。
-+   ドキュメントは、人間と AI エージェントの両方がそれに基づいて確実に行動できるように書かれている。
++ - **安全性。** Soundness で書かれたコードは、実行時に思いがけず失敗しない。すべての操作は全域的であるか、
++   [発生させるエラーを宣言する](../philosophy/error-handling.md)。
++   変更はコンパイラが安全だと証明する場所でのみ許され、作用についてのシグネチャの約束は強制される。
++ - **一貫性。** 似たものは一つの API を共有し、違いは新しい名前ではなくパラメーターである。
++   同じ名前を持つ二つのものは、同じものである。
++ - **バッテリー同梱。** 一つのプラットフォームが、コマンドラインアプリケーション、Web サーバー、ブラウザのフロントエンド、テスト、科学的な作業、開発ツールに仕える。
++   オープンな標準を実装し、使われない部分には何のコストもかからないほどモジュール化されている。
++ - **ターゲットの対等性。** JVM、JavaScript、ネイティブバイナリ、WebAssembly、Android はすべて本物のターゲットであり、どれも JVM 向けより作りにくいことはない。
++ - **ネイティブに感じられる世界。** Soundness のコードの開発、デバッグ、実行が、その下にある仕組みを見せることは決してない。
++   スタックトレース、表示された値、型名は、すべてプラットフォーム自身の用語で現れる。
++ - **学習でき、文書化され、仕様化されている。** すべての API は文書化され、すべてのエラーにはコードとそれを説明するページがあり、すべての新しい考え方には仕様がある。
++   ドキュメントは、公開されるすべての言語で、人と AI エージェントのどちらもがそれに基づいて行動できるように書かれている。
 + - **移行を第一とする安定性。** より良い設計やより安全な設計が存在するときは、いつでも API が変わる。
-+   安定性は API を凍結することからではなく、移行を安価にすることから来る。破壊的な変更にはすべて、エージェントが実行できるほど正確な指示が付いている。
-+ - **信頼できるツールチェーン。** Soundness のコードのビルド、テスト、デバッグ、探索、配布は、独自のツールを通じて行われる。`fury`、`fume`、`flame`、`fluence`、`exegesis` LSP サーバー、`vivisection` デバッガー、`synesthesia` MCP サーバーである。リリースは証明され、予測可能で、検証可能であり、ライブラリは安全に組み合わさることが保証された LIRA ファイルとして配布される。
-+   設定が必要な場所ではどこでも、TEL が設定言語である。
-+   このリポジトリのモジュールではないツール、つまり fury、fume、flame、fluence は、それぞれのリポジトリで開発されている。このロードマップは、Soundness がそれらのために提供しなければならないものだけを追跡する。
-+   Soundness は Proscala コンパイラでビルドされる。Proscala は安全性が求めるときにはいつでも変更できるが、制約が一つある。公開されたアーティファクトは、メインラインの Scala コンパイラから読めるままでなければならない。
++   安定性は安価な移行から来る。互換性を壊すすべての変更は、エージェントがコードベースに適用できるほど正確な指示とともにリリースされる。
++ - **信頼できるツールチェーン。** ソフトウェアは、プラットフォームの哲学を共有するツールでビルドされ、テストされ、探索され、文書化され、配布される。
++   そしてすべてのリリースは、何がビルドされ、何がテストされ、誰が署名したかを、誰でも検証できる。
+
+@ 0 1 0 0074ddc96056f77b1cddde5c9ed31c71
++ ## エコシステム
+
+@ 0 3 0 0934adae6335b6051f8873c11248fe30
++ プラットフォームは一つのリポジトリにとどまらない。
++ ライブラリは Soundness そのものである。
++ コンパイラ、ツール、形式はそれぞれ独自のプロジェクトであり、それぞれが Soundness で作られ、独自の予定でリリースされる。
++ ロードマップはそのすべてを扱う。
+
+% 2 1 0 176b33b364343d7a029450b93a7f030a
+
+@ 0 17 0 00c69dd71256af53185cd6185afa4b84
++ column  プロジェクト
++ column  役割
++ column  現状
++ row  Soundness  ライブラリ。コレクションやテキストから HTTP、暗号、PDF まで、148 個ある  一、二週間ごとにリリースされる。各リリースは署名され、証明付きである
++ row  Proscala  コンパイラ。約百のパッチを当てた Scala 3 で、パッチの大半はキャプチャ検査に関するもの  Soundness のすべてのリリースをビルドし、3.9 以降の Scala の各バージョン向けにリリースされる
++ row  TEL  設定とデータの言語  仕様化され、Scala と Rust による実装がある。すべてのツールがこれで設定される
++ row  Pyrocosm  ツールが共有するフレームワーク。端末と Web のための一つのインターフェースモデル、共通のコマンド、エラーコード  以下のすべてのツールで使われている
++ row  Flare  リンター、および安全でない構文の集計  Soundness のすべてのライブラリをコンパイル時に検査する
++ row  Fume  テストとベンチマークのランナー  カバレッジ、Web のダッシュボード、リモート実行とともに、Soundness のすべてのテストを実行する
++ row  Flame  端末とブラウザで動く REPL  チュートリアルのすべての例を実行する
++ row  Fuel  ドキュメント。チュートリアル、API のページ、プレゼンテーション  この Web サイトを作っている
++ row  Jiku  ドキュメントをすべての言語、すべてのリリースについて保持するストア  このドキュメントを英語と十二の翻訳で保持している
++ row  Xek  アプリケーションを任意のプラットフォーム向けの単一の実行ファイルにパッケージする  ここにあるすべてのツールを配布している
++ row  Crux  署名付きのリリースとして公開されたライブラリを、中央のリポジトリなしに解決する  Soundness とそれに依存するものが現在解決される方法
++ row  Lira  ライブラリのアーカイブ。リリースのコンパイルされたあらゆる形を収める一つのファイルと、何が何と互換であるかの規則  形式は実装され、そのファイルは署名し検証できる。公開はまだ稼働していない
++ row  Fury  ビルドツール  ビルドを検証し、マシンを協調させる。まだビルドはできない
++ row  Fever  Fury とエディターのためのコンパイラサービス  スクリプトを実行する。まだプロジェクトをコンパイルできない
+
+@ 0 1 0 1583554265c7326909d5f58abf858d5a
++ ## テーマ
+
+@ 0 1 0 1c62ce8a7b5452450f364badf4708319
++ 各テーマには、ページ、項目の接頭辞、最終状態がある。
+
+@ 0 14 0 1c6165a5b4c5102508f428eb8a74bed1
++ ```tabular
++ column  テーマ
++ column  接頭辞
++ column  最終状態
++ row  [全域的な基盤](core.md)  `core`  Java と Scala の標準ライブラリが見えなくなる。封じられた一つの境界を通る以外にどのライブラリもそれに届かず、シグネチャにも、トレースにも、表示された値にも、その何ものも現れない
++ row  [ケイパビリティ、エフェクト、コンパイラ](safety.md)  `safety`  キャプチャ検査、分離検査、宣言されたエラーが例外なく成り立ち、それを可能にするコンパイラはメインラインの Scala と互換であり続ける
++ row  [プラットフォームの同等性](platforms.md)  `plat`  JavaScript、ネイティブ、WebAssembly、Android は JVM 向けより作りにくいことはない。ライブラリがあるプラットフォームから欠けるのは、そのプラットフォームがそれを支えられない場合だけである
++ row  [API の一貫性](api.md)  `api`  一つの名前は一つのものを意味し、違いはパラメーターであり、エクスポートされるすべての名前は意図してそこにある
++ row  [モジュールの境界](modularity.md)  `mod`  各ライブラリは一つの目的を持ち、各アルゴリズムの実装は一つであり、ビルドは浅く広い
++ row  [ドキュメントと学びやすさ](documentation.md)  `doc`  すべてのライブラリ、API、エラーがサポートするすべての言語で文書化され、エージェントは読むことによって何もない状態からデプロイされたアプリケーションにたどり着ける
++ row  [ツールチェーン](tooling.md)  `tool`  ビルド、テスト、探索、編集、デバッグがすべてエコシステム自身のツールで行われ、すべてのコミットがテスト、カバレッジ、ベンチマークの記録を持つ
++ row  [配布と信頼](distribution.md)  `dist`  すべてのリリースが、何が変わり、どう移行するかを述べ、署名付きの Lira のアーカイブとして公開され、部外者が検証できる
++ row  [標準の幅](breadth.md)  `brd`  本番のチームが期待する標準がすべて揃っている
++ ```
+
+@ 0 22 0 0ef3316d15853e09168116962507c1f7
++ ## 追跡するもの
++
++ 残っている作業は項目の一覧である。
++ 各項目には、決して再利用されない恒久的な識別子と、時期がある。
++ *近期*は手元の作業である。
++ *中期*は近期の作業が可能にするものである。
++ *長期*はテーマの最終状態に近づく。
++ 時期は順序であって、日付ではない。
++
++ 各項目には、実行または観察できる基準、測定された出発点、状態がある。
++ これらは、すでに完了した項目とともに
++ [`status.tel`](https://github.com/propensive/soundness/blob/main/doc/roadmap/status.tel) に記録されている。
++ 以下の表は未完了のものだけを載せる。
++
++ 全域的な基盤：
++
++ ```tabular
++ column  項目
++ column  目標
++ column  時期
++ row  `core-1`  プラットフォーム独自のソートされたコレクションと順序付きのコレクション  近期
++ row  `core-3`  Scala のコレクションを直接インポートするライブラリがない  近期から中期
++ row  `core-4`  コレクションへのインデックスが範囲外になりえない  中期
++ row  `core-5`  Java の形をしたものがトレース、値、型名に現れない  中期から長期
++ row  `core-6`  エクスポートされたどの操作も部分的でないことを監査が証明する  長期
+
+@ 0 1 0 0927220946f57a8c182e9419302c53e1
++ ケイパビリティ、エフェクト、コンパイラ：
+
+@ 0 13 0 04e17d8aeec6a9f515d0a051f1a3d015
++ ```tabular
++ column  項目
++ column  目標
++ column  時期
++ row  `safety-1`  キャプチャ検査から隠された可変フィールドがない  近期
++ row  `safety-3`  既知のすべてのコンパイラの制限に、現在のコンパイラで実行できる再現がある  近期
++ row  `safety-7`  安全でない構文の一つの集計が、各リリースで記録される  近期
++ row  `safety-12`  ケイパビリティ検査されるコードを書くための、公開された標準  近期
++ row  `safety-10`  名前渡しのパラメーターをキャプチャ集合の中で名指せる  中期
++ row  `safety-4`  どのライブラリにも検査器からの逃げ道が残っていない  中期から長期
++ row  `safety-5`  Proscala でコンパイルされたライブラリが、メインラインの Scala のプロジェクトからテストされる  長期
++ row  `safety-6`  すべてのコンポーネントが分離検査される  長期
++ ```
+
+@ 0 1 0 1477459c1e3c079e01d3c50ed41a0715
++ プラットフォームの同等性：
+
+@ 0 13 0 1081f8099299945f1e515e547a62203f
++ ```tabular
++ column  項目
++ column  目標
++ column  時期
++ row  `plat-2`  Android アプリケーションが、すべてのリリースビルドでビルドされ署名される  近期から中期
++ row  `plat-8`  JavaScript とネイティブでの PDF の読み書き  近期から中期
++ row  `plat-9`  JDK なしでのキーストアと Android パッケージの署名  近期から中期
++ row  `plat-3`  JavaScript とネイティブが、含めることのできるすべてのライブラリを含む  中期
++ row  `plat-6`  すべての Web API への型付きのアクセスを備えた、アプリケーションのターゲットとしてのブラウザ  中期
++ row  `plat-7`  コンパイルされた Scala のインターフェースが、すべてのプラットフォームでコンパイラなしに読まれる  中期
++ row  `plat-4`  最初の七つのバックエンドを越えた WebAssembly  中期から長期
++ row  `plat-5`  プラットフォームからのすべての除外が本質的なものであり、それが検査される  長期
++ ```
+
+@ 0 1 0 19544f3733a48fee1380e083fd778c4c
++ API の一貫性：
+
+@ 0 10 0 192eceee23d3b07f088db2d91ebcf82a
++ column  項目
++ column  目標
++ column  時期
++ row  `api-1`  複数の語からなる名前が、その接頭辞となる型の中に入れ子にされる  近期
++ row  `api-2`  二つの意味を持つ名前も、二つの名前を持つ意味もない  近期
++ row  `api-3`  略語が省略せずに書かれる  中期
++ row  `api-4`  命名の標準がビルドで検査される  中期
++ row  `api-7`  一般的な語が一つのライブラリに占有されない  中期
++ row  `api-5`  再検討すべき名前の一覧が空である  長期
++ row  `api-6`  API へのすべての変更に移行指示が付いたリリースが十回連続する  長期
+
+@ 0 1 0 19a0e6015d31e0d619de589b355e3fed
++ モジュールの境界：
+
+@ 0 10 0 0efe55d14b385d9b035b4f35fc373b98
++ ```tabular
++ column  項目
++ column  目標
++ column  時期
++ row  `mod-10`  基盤となるライブラリの依存が減る  近期
++ row  `mod-3`  二つの目的に仕えるライブラリが分割される  近期から中期
++ row  `mod-5`  チェックサム、ハフマン符号、可変長整数の実装がそれぞれ一つになる  中期
++ row  `mod-6`  ステージングされたコーデック生成器が一つのカーネルを共有する  中期から長期
++ row  `mod-7`  より大きな統合を、それぞれの是非に基づいて検討する  長期
++ ```
+
+@ 0 1 0 0a3a19839e554ad41e6c3165e7bae936
++ ドキュメントと学びやすさ：
+
+@ 0 9 0 19049750174ff82911790106b2502c2b
++ column  項目
++ column  目標
++ column  時期
++ row  `doc-1`  すべてのエラーにコードとページがある  近期
++ row  `doc-9`  サポートするすべての言語が各リリースで完全である  近期
++ row  `doc-5`  すべてのライブラリの API ドキュメントが公開される  中期
++ row  `doc-6`  Web サイトのすべてのページが一つのソースを持つ  中期
++ row  `doc-7`  すべての新しい考え方が、それを使う API から一つのリンクでたどれる  長期
++ row  `doc-8`  エージェントがドキュメントに従って、何もない状態からデプロイされたアプリケーションにたどり着く  長期
+
+@ 0 1 0 15f62405a5872fa8081e447857a95a51
++ ツールチェーン：
+
+@ 0 16 0 02fcccc917e69f131437038d3eea0819
++ column  項目
++ column  目標
++ column  時期
++ row  `tool-1`  すべてのツールが、Soundness の各リリースに対して、その告知の前にビルドされる  近期
++ row  `tool-3`  言語サーバーが、スクリプト化された編集セッションを通る  近期から中期
++ row  `tool-14`  Fume がソースの変更に合わせてテストを再実行する  近期から中期
++ row  `tool-4`  Fury が Soundness をビルドする  中期
++ row  `tool-13`  Fever がプロジェクトをコンパイルし、エディターに仕える  中期
++ row  `tool-15`  Fuel がドキュメントのすべての例をコンパイルし実行する  中期
++ row  `tool-5`  エージェントが MCP を通じてドキュメント、エラーページ、このロードマップに届く  中期
++ row  `tool-6`  縮小を伴う生成されたテストデータ、またはそれに反対する論証  中期
++ row  `tool-11`  テストのカバレッジがすべてのコミットについて記録される  中期
++ row  `tool-12`  ベンチマークがすべてのコミットについて記録される  中期
++ row  `tool-7`  API を名前、型、シグネチャで検索できる  長期
++ row  `tool-8`  リポジトリとともに保存されたテスト実行の記録が、ライブで表示されたものと一致する  長期
++ row  `tool-9`  TEL 以外の形式の設定を受け付けるツールがない  長期
+
+@ 0 1 0 0a210c0807137275179b2bcc1dd25cbe
++ 配布と信頼：
+
+@ 0 14 0 0ab1bd9e811f196908c2fcb95e98d7e7
++ ```tabular
++ column  項目
++ column  目標
++ column  時期
++ row  `dist-1`  変更の記述なしにリリースを行うことはできない  近期
++ row  `dist-2`  ライブラリへの変更は移行指示なしにマージできない  近期
++ row  `dist-3`  Soundness のリリース全体が、Lira のアーカイブを経由した往復をバイト単位で保つ  近期から中期
++ row  `dist-7`  すべてのリリースが証明付きの Lira のアーカイブとして公開される  中期
++ row  `dist-4`  バージョン番号が API から計算される  中期
++ row  `dist-5`  Fury が Lira のアーカイブを公開する  中期
++ row  `dist-6`  一つのコマンドが、アーカイブの署名、名前空間、公開ログ内の記載を検証する  中期から長期
++ row  `dist-8`  Maven Central から何も解決されない  長期
++ row  `dist-9`  部外者が公開情報だけからリリースを検証する  長期
++ ```
+
+@ 0 1 0 03d0ac3996d19abb022fdfe74a90d16c
++ 標準の幅：
+
+@ 0 8 0 1ba5c909407a739e01ad902a25620011
++ ```tabular
++ column  項目
++ column  目標
++ column  時期
++ row  `brd-2`  TOML  近期
++ row  `brd-4`  QUIC と HTTP/3  長期
++ row  `brd-5`  IMAP  長期
++ ```
+
+@ 0 1 0 1a0fa8641037a5d219f01a930bfebac1
++ いくつかの項目は、別のテーマの項目を待っている。
+
+@ 0 9 0 1481484527abe5ed0e5ad2c4c829795f
++ column  項目
++ column  依存先
++ column  理由
++ row  `api-6`  `dist-2`  API への変更は、移行の検査ができてから数えられる
++ row  `doc-8`  `tool-4`  ウォークスルーは Fury でビルドする
++ row  `tool-7`  `doc-5`  検索は公開された API ドキュメントを読む
++ row  `dist-4`  `doc-5`  バージョンは同じ API の記述から計算される
++ row  `dist-5`  `tool-4`  Fury は公開できる前にビルドできなければならない
++ row  `tool-4`  `tool-13`  Fury は Fever を通じて Scala をコンパイルする
+
+@ 0 2 0 0da1b61da534622b1bfc6c24619ec3e9
++ 一つの条件はエコシステムの管理の外にある。
++ 完全な HTTP と UDP を表現できるようになるには、WebAssembly の標準インターフェースが成熟しなければならず、`plat-4` はそれを待っている。
+
+@ 0 1 0 140a257abe9eca6d11e99659274b1e60
++ ## ゲート
+
+@ 0 2 0 141dc811104fc52a0e9a7da4b9a19e95
++ 次のすべてが真になったとき、プラットフォームは本番の準備ができている。
++ それぞれは、それを確立する項目を引用する。
+
+@ 0 16 0 1d1ed64287c5a7d40a815829343c211b
++ ```tabular
++ column  条件
++ column  項目
++ row  Scala のコレクションを直接インポートするライブラリがない  `core-3`
++ row  どのライブラリにも、キャプチャ検査や分離検査からの逃げ道が残っていない  `safety-4`
++ row  プラットフォームの表がビルドによって強制され、そのすべての除外に理由があり、各リリースで Android アプリケーションがビルドされ署名される  `plat-2`, `plat-3`
++ row  再検討すべき名前の一覧が空である  `api-5`
++ row  すべてのエラーにコードとページがある  `doc-1`
++ row  すべてのライブラリの API ドキュメントが公開されている  `doc-5`
++ row  Fury が Soundness をビルドし、その結果が現在のビルドと同一である  `tool-4`
++ row  言語サーバーが、スクリプト化された編集セッションを通る  `tool-3`
++ row  十回連続するリリースのすべての互換性を壊す変更に、エージェントが適用できる移行指示が付いていた  `dist-2`
++ row  すべてのリリースが証明付きの Lira のアーカイブとして公開される  `dist-7`
++ row  TOML がサポートされている  `brd-2`
++ row  エージェントがドキュメントだけを読み、エコシステムのツールだけを使って、新しいプロジェクトを何もない状態から、テストされデプロイされた JVM とブラウザ向けの Web アプリケーションに仕上げる  `doc-8`
++ ```
+
+@ 0 1 0 0eecbf911937eb9811a5ebeeea466bbf
++ 最後の条件は、他のすべての条件をまとめて試す。
+
+@ 0 10 0 08f16fddb990b5db0e4c3ebd2e68b94e
++ かつてゲートにあったいくつかの条件は、すでに満たされている。標準のコレクションの上の互換性レイヤーは空であり、すべてのライブラリにチュートリアルがあり、Fume がすべてのテストを実行し、署名付きのトークンとパスワードなしの認証がサポートされている。
++
++ ### ゲートの先
++
++ ゲートはロードマップの終わりではない。
++ その先には、Maven Central から何も解決しないビルド（`dist-8`）、QUIC と IMAP（`brd-4`、`brd-5`）、完全な同等性に達した WebAssembly（`plat-4`、`plat-5`）、そして Proscala でコンパイルされたライブラリがメインラインの Scala から使えることの継続的なテスト（`safety-5`）がある。

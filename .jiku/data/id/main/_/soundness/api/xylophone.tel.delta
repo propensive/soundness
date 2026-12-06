@@ -734,3 +734,59 @@ jiku 2 language
 +       konteks penguraian, `Tactic[Parse.Error]`, `Tactic[Xml.Error]` dan `Buffering`. Bila `T`
 +       memiliki `Xml.Parsable`, `Xml1#aggregableParsed` menang dan tidak ada pohon yang dibangun.
 +   entry #aggregableInText   `text.read[T in Xml]`: sebagaimana `#aggregableIn`, dari teks
+
+@ 0 7 0 13f682008637905c1c08275fd97b0def
++       `Inlinable` adalah padanan waktu makro dari `Xml.Parsable`: typeclass yang `#parse`-nya
++       adalah generator waktu makro, yang diberi `Term` untuk `Xml.Reader` yang diposisikan tepat
++       di dalam elemen yang telah dibuka dan mengembalikan `Term` untuk nilai yang didekode, yang
++       di-splice oleh makro pembangkit langsung ke dalam parser yang dibangunnya. Rekaman
++       bersarang, pengumpulan koleksi, dan parser daun kustom semuanya di-inline menjadi satu
++       parser monomorfik tanpa dispatch waktu eksekusi, tanpa array instans, dan tanpa lompatan
++       adaptor di antara parser-parser yang disusun. Ia mengikuti `Inlinable` milik jacinta untuk
++       JSON dengan persis.
+
+@ 0 14 0 1b781860cb61980a1c147718ff63881e
++         Given `Inlinable` adalah nilai waktu eksekusi biasa, sehingga generator hanya dapat
++         memanggil `parse`-nya dengan mengevaluasi given itu di dalam makro, yang memerlukan
++         kompiler staging dan bersamanya jar-jar kompiler yang tidak menjadi dependensi
++         `xylophone.core`. Modul `xylophone.staged` memuat implementasinya, yang dimuat objek
++         pendamping berdasarkan nama ketika modul itu berada di classpath makro; tanpanya,
++         `summon` bernilai `None` dan field semacam itu mengambil sambungan waktu eksekusi.
++     entry .summon   instans langsung untuk tipe sebuah field, bila kompiler staging tersedia dan menemukannya
++     entry .discriminantAttribute   atribut yang menjadi dasar dispatch `Discriminable in Xml` milik sebuah sum sealed, bila ada
++     entry #summon   instans langsung untuk tipe sebuah field, atau `None`
++     entry #discriminantAttribute   atribut diskriminan sum itu, atau `None`
++   entry .derived   instans struktural untuk sebuah case class
++       Merefleksikan `Self` saat `parse` dipanggil, sehingga tidak diperlukan makro: `Lucid[Self]`
++       datang bersama panggilan itu.
++   entry .ForXml   pembawa untuk klausa `derives`: `case class Play(…) derives Inlinable.ForXml`
+
+@ 0 26 0 087cfe6c8f8db09c03dffaea999475dd
++         Typeclass bertipe `Self` tidak memiliki parameter tipe, sehingga tidak dapat muncul
++         dalam klausa `derives`; `ForXml[value]` adalah subtrait berparameter yang *merupakan*
++         `value is Inlinable`, disintesis ke dalam objek pendamping tipe itu, tempat summon
++         staging menemukannya. Urutan resolusi membuka delegasi itu, sehingga instans struktural
++         mempertahankan identitas generatornya.
++     entry .derived   pembawa di atas `Inlinable.derived[value]`
++     entry #parse   mendelegasikan ke instans yang dibungkus
++     entry #absent   mendelegasikan ke instans yang dibungkus
++   entry .int   generator untuk `Int`: pembacaan yang sama dengan `Xml.intParsable`, dengan `0` bila tidak ada
++   entry .long   generator untuk `Long`
++   entry .double   generator untuk `Double`
++   entry .float   generator untuk `Float`
++   entry .boolean   generator untuk `Boolean`
++   entry .text   generator untuk `Text`: teks elemen, atau `Xml.Error.Reason.Untextual`
++   entry .string   generator untuk `String`
++   entry .iterable   generator untuk `Iterable` apa pun dengan tipe elemen yang inlinable
++       Pada posisi field, generator rekaman tidak pernah memanggilnya: ia mengumpulkan setiap
++       anak yang bernama sama melalui generator milik elemen itu sendiri. Secara tersendiri, ia
++       membaca satu elemen sebagai koleksi satu elemen, seperti yang dilakukan
++       `Xml.Parsable.iterable` pada waktu eksekusi.
++   entry #parse   generator: `Term` untuk pembaca menjadi `Term` untuk nilai
++       Pembaca diposisikan dengan elemen saat ini baru saja dibuka. `Quotes` dan `Lucid[Self]`
++       datang bersama panggilan itu.
++   entry #absent   apa yang dihasilkan field bertipe ini bila tidak ada anak yang membawa namanya
++       Mencerminkan instans-instans waktu eksekusi: pembatalan dengan `Xml.Error.Reason.Missing`
++       kecuali di-override; instans primitif memunculkan galat dan melanjutkan dengan sentinel,
++       koleksi bernilai kosong, dan rekaman memunculkan galat sekali lalu mengambil `Default`
++       atau membangun field-field-nya dalam keadaan tidak ada.

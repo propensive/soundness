@@ -1,0 +1,36 @@
+jiku 2 language
+
+@ 0 5 0 17894b81f8a22cc20575536f36a799b3
++ O software corre na JVM, em navegadores, como executáveis nativos, dentro de runtimes WebAssembly e
++ em dispositivos Android. Uma plataforma que inclui as baterias precisa incluí-las em todos esses
++ lugares. Nem todas as bibliotecas podem correr em toda a parte, já que um navegador não tem sistema de
++ ficheiros. Mas cada ausência deve ser inerente à plataforma, declarada e verificada, e construir
++ para qualquer alvo não deve ser mais difícil do que construir para a JVM.
+
+@ 0 1 0 165e58fa3cc64a68118299861fe9303a
++ Uma tabela regista, para cada uma das 148 bibliotecas, para quais plataformas ela é construída e
+
+@ 0 2 0 1cd08d1f3a2b04b31da51019e08d7078
++ row  WebAssembly  sete backends no modelo de componentes: o ambiente, os relógios, a aleatoriedade, os fluxos padrão, os ficheiros, HTTP e sockets TCP
++ row  Android  as aplicações são compiladas, empacotadas e assinadas sem o Android SDK, mas ainda não como parte de cada build
+
+@ 0 2 0 19e581d3d36c07b01da843416b97537c
++ A criptografia já não depende da plataforma: uma implementação pura das cifras, assinaturas e
++ trocas de chaves comuns serve JavaScript e o código nativo. O leitor de interfaces Scala
+
+% 0 1 0 1745efb7ba92145d0854069f882ac186
+
+@ 0 2 0 13a26d26321429ff18ad513d1f64cede
++ O Android entra no build comum, e cada release produz uma aplicação assinada (`plat-2`). Duas
++ lacunas fecham-se com isso. As keystores são lidas, e os pacotes Android assinados, com a
+
+@ 0 1 0 00d5d5ca7199cf92130d7d3a0004550e
++ ficheiros mapeados em memória e por um modo de cifra, passa para JavaScript e nativo (`plat-8`).
+
+@ 0 1 0 001797fac960c74b01c1e89cf598a842
++ JavaScript e nativo crescem então até incluir cada biblioteca cuja exclusão não seja inerente
+
+@ 0 1 0 06a70c077f1dc1af025c2b39ea9f29db
++ O navegador torna-se um alvo de aplicação completo (`plat-6`). As APIs web são acedidas por meio
+
+% 0 4 0 08fb35800ca5a422146c31a685ec39ef

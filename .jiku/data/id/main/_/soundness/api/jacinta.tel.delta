@@ -260,6 +260,19 @@ jiku 2 language
 +       `.in[Json]`. Penugasan lensa, `json.lens(_.name = t"x")`, tidak membutuhkannya.
 +   entry .encodableToJson   `Conversion[T, Json]` untuk `T` apa pun yang `Encodable in Json`
 
+@ 0 10 0 01a7bbcf10edea8903607d8067d4044a
++       `Inlinable` adalah padanan waktu makro dari `Json.Parsable` dan `Json.Printable`: jika
++       instans `Json.Parsable` *berjalan* terhadap `Json.Reader`, instans `Inlinable`
++       *menghasilkan* kode yang akan melakukannya, sebagai `Term`. `Inlinable.parsable[T]`
++       menyusun instans-instans untuk `T` dan setiap tipe field di bawahnya menjadi satu parser
++       monomorfik — variabel lokal bertipe untuk field-field, kunci yang di-dispatch dengan
++       membandingkan word terkemas terhadap literal, rekaman bersarang dan perulangan koleksi
++       yang di-inline di tempat — tanpa dispatch waktu eksekusi, tanpa array instans, dan tanpa
++       adaptor di antara parser-parser yang disusun, dan `Inlinable.printable[T]` melakukan hal
++       yang sama untuk penulisan. Hasilnya di-splice ke dalam modul yang memintanya, sehingga
++       setiap field dibaca langsung dari stream token dan tidak pernah ada pohon `Json` yang
++       dibangun.
+
 @ 0 18 0 1e8b7abf013d0d870e124f7ac30568cc
 +       Semantiknya sama dengan `Json.Parsable.derived`: nilai bawaan yang dideklarasikan dipakai
 +       untuk kunci yang hilang, penggantian nama `@name` berlaku, kunci yang tidak dikenal
@@ -306,7 +319,7 @@ jiku 2 language
 +     entry .generates   given transparent inline di balik `Generates[T]`: uji bentuk yang murah
 +   entry .Stager   hook yang dipakai `jacinta.staged` untuk mengevaluasi instans tulisan pengguna pada waktu ekspansi
 
-@ 0 39 0 1a7454cc1d391eb909182bb55ca6307f
+@ 0 39 0 0524eda1a823e435155abac44fe10c6c
 +         Given `Inlinable` adalah nilai waktu eksekusi, sehingga generator hanya dapat
 +         menjangkau kode yang dibangkitkan instans tulisan pengguna dengan menjalankan given
 +         itu di dalam makro, dalam kompiler staging. `jacinta.core` tidak bergantung pada jar
@@ -333,8 +346,8 @@ jiku 2 language
 +       Ia mencetak bila elemennya mencetak. Disusun melalui resolusi given biasa ketika graf
 +       instans di-resolve di dalam kompiler staging.
 +   entry #parse   membangkitkan kode yang membaca `Self` dari `Json.Reader`
-+       Menerima `Expr` milik reader serta `Quotes` dan `Type[Self]` milik ekspansi, dan
-+       mengembalikan `Expr` dari nilai yang didekode, yang di-splice oleh makro penderivasi di
++       Menerima `Term` untuk reader serta `Quotes` dan `Lucid[Self]` milik ekspansi, dan
++       mengembalikan `Term` untuk nilai yang didekode, yang di-splice oleh makro penderivasi di
 +       tempatnya. `def` lokal atau lambda di dalam kode yang dibangkitkan menangkap parser
 +       eksklusif secara baca-saja, sehingga body yang dibangkitkan mengikat parser sekali dan
 +       membaca melaluinya secara langsung.
@@ -342,7 +355,7 @@ jiku 2 language
 +   entry #write   membangkitkan kode yang menulis `Self` ke writer JSON
 +       Menerima nilai dan writer — yang berpindah sebagai pembawa `AnyRef` netral, karena kode
 +       yang dibangkitkan telah di-erase capture-nya, dan ditegaskan ulang per pemakaian — dan
-+       mengembalikan `Expr[Unit]`. Bawaannya menghentikan ekspansi dengan _jacinta: the
++       mengembalikan sebuah `Term of Unit`. Bawaannya menghentikan ekspansi dengan _the
 +       Inlinable for `T` generates no printer_; instans yang meng-override `#prints` menjadi
 +       `true` juga meng-override metode ini.
 +   entry #absent   membangkitkan nilai untuk kunci yang hilang dari objek

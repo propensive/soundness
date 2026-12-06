@@ -1,0 +1,71 @@
+jiku 2 language
+
+@ 0 8 0 0fd3a3fe3a82c2221cd7cc6409ca6d48
++ As macros do Scala 3 são bem fundamentadas, e carentes de ferramentas. Elas dão a uma macro duas
++ visões de um programa: uma tipada, `Expr[Int]`, que pode ser inserida por splice mas não
++ desmontada, e uma estrutural, um `quotes.reflect.Term`, que pode ser desmontada mas não inserida.
++ Quem escreve a macro converte entre elas à mão, fica a olhar para expansões com `println`,
++ renderiza tipos com um `show` que ignora os imports de quem chama, e não consegue fazer uma
++ pergunta inocente, “quais givens deste tipo estão no âmbito?”, porque a busca implícita responde
++ com um único given, ou com uma ambiguidade. Essas lacunas são genéricas, e cada projeto de macros
++ as preenche de novo.
+
+@ 0 1 0 0948972bbb3bca2d16b32d667288e9f2
++ ### Escrever uma macro
+
+@ 0 1 0 0df4507d9ab978c8026abd666b57ea45
++ precisa de cláusula `using`: os `Quotes` estão no âmbito do seu corpo, são passados a outra
+
+@ 0 1 0 13cf952c8cb270a50834c8652bdcc83d
++ Uma macro não pode ser chamada no ficheiro-fonte que define a sua implementação, de modo que os
+
+@ 0 1 0 1dd4cc64d8de64f70bce75a98a359840
++ `sonnet(3)` expandir-se-ia então para o literal `14`, e `sonnet(stanzas)` para a aritmética.
+
+@ 0 1 0 02b52901270b4ac0177d67aeb70e8dd2
++ tipo `Topic` fixado como `Int`. Aquilo que uma macro sabe do tipo de um termo está no seu tipo:
+
+@ 0 1 0 182db1a04e141f261be21612a44eaa0b
++   cell  nada: o termo nem precisa de ser um valor
+
+@ 0 1 0 10cce8c8e03394e50fa018dbcc80cc79
++ `narrow` dá-lhe um tipo estático, que é verificado: um termo que não tem o tipo é um erro na
+
+@ 0 1 0 1a9812eab063819a0a9b5477bd0323ec
++ Para uma `case class Duel(challenger: Person, opponent: Person)`, a macro expande-se para a lista
+
+@ 0 1 0 111cfe7e080ec42b0c6c194a5f88d669
++ Cada termo é uma árvore de partes menores, e três operações a percorrem. `sweep` reúne o que uma
+
+@ 0 1 0 0dfb148eae3e9d371a3a8e024c619904
++ `Term.summon` encontra a instância [given][given] de um tipo que está no âmbito onde a macro é
+
+@ 0 1 0 0272f3db9e41b64d16d40bfe58e5dce7
++ Uma macro que quer dizer *porque* nada foi encontrado usa `Term.search`, que recebe o tipo como
+
+@ 0 1 0 17c4e78521b1ef6213ce02f7d26c0527
++ ### Relatar erros
+
+@ 0 1 0 096b0c1238bf8b120a1944929f725d7d
++ Uma macro que precisa de falhar fá-lo com `halt`, que recebe uma `Message`. Os erros de compilação
+
+@ 0 3 0 117cdf766d1f05d818593963145f457d
++ `Position`, um lugar num ficheiro-fonte, e o erro é então sublinhado ali: aqui, no argumento. Um
++ termo tem uma `position`, um símbolo pode ter uma, e `span` dá outro intervalo do mesmo ficheiro
++ pelos seus offsets, que é como um [interpolador](interpolation.md) relata um erro num carácter
+
+@ 0 1 0 18fbfcbc4f99b3e3159d9f5861b2da3c
++ consegue ver o que ele é: ele existe como um valor enquanto a macro corre, de modo que
+
+@ 0 1 0 1512cec47e6390f009dc661d2b2ffc71
++ A macro passa o seu próprio parâmetro de tipo, como em `inline def understudy[role]:
+
+@ 0 1 0 134501949e224e0604118d2b2591ba12
++ ficheiro que importa tanto `soundness.*` como `scala.quoted.*` não consegue nomear `Type`, que
+
+@ 0 3 0 01ee2f2f5aa5bdd205b6c34c370e4ad3
++ `semantics` fazem o mesmo para uma `Expr`, que um `Term of Int` dá como o seu `expr`, ou para
++ um `quotes.reflect.Symbol`. O resultado é colorido por meio de uma `TastyPalette`, de modo que
++ fica bem legível num terminal.
+
+% 0 1 0 00e567b7a628485f14ac741187e05fbf

@@ -1,5 +1,38 @@
 jiku 2 language
 
+% 0 1 0 091e57812e250a5819e766985680ebe9
+
+@ 0 28 0 00db2b47427711d71fdc41ffd7b52b8c
++   entry .apply   implementasi makro dari `interpolation`: membangun `Interpolation` untuk sebuah literal
++       Tidak dipanggil langsung: `interpolation[topic](context)` men-splice-nya. Ia membaca
++       bagian-bagian `StringContext`, menemukan awal dan akhir setiap bagian dalam berkas sumber,
++       dan mengodekan keduanya sebagai tipe tuple pada `Interpolation` yang baru.
++   entry .decodeParts   bagian-bagian literal yang dikodekan oleh tipe `Transport`, dalam urutan sumber, di dalam makro
++       `Interpolation.decodeParts[parts]` membutuhkan `Quotes` dan `Lucid[parts]`, dan membalik
++       tuple tingkat tipe kembali ke urutan sumber. Elemen tuple yang bukan tipe literal string
++       membatalkan ekspansi.
++   entry .decodeOrigins   `(start, end)` sumber dari setiap bagian literal yang dikodekan oleh tipe `Origins`, di dalam makro
++       `Interpolation.decodeOrigins[origins]` mengembalikan pasangan-pasangan dalam urutan sumber;
++       elemen yang tidak dapat dibacanya didekode sebagai `(0, 0)`, penanda asal yang tidak
++       diketahui.
++   entry .literalOrigins   `(start, end)` sumber dari setiap literal string dalam pohon `StringContext`
++       Menelusuri pohon `StringContext.apply(…)` melalui pembungkus `Inlined`, `Typed`, `Block`
++       dan `Apply`, mengumpulkan posisi setiap literal string. Jika jumlah yang ditemukan berbeda
++       dari jumlah yang diharapkan, setiap bagian menjadi `(0, 0)`, agar galat mendarat pada
++       seluruh ekspresi alih-alih pada karakter yang salah.
++   entry .sourcePosition   posisi dalam berkas sumber dari sebuah offset parser ke dalam teks rakitan literal
++       `Interpolation.sourcePosition(parts, origins, substitutionWidth, offset, length)` menerima
++       offset yang dilaporkan parser interpolator ke dalam input "rakitan" — bagian-bagian yang
++       digabungkan dengan `substitutionWidth` karakter sebagai pengganti setiap lubang — dan
++       mengembalikan `Position` dalam berkas sumber dari karakter yang bermasalah, minimal satu
++       karakter panjangnya, untuk dilaporkan oleh `halt`. Escape yang lebih panjang di sumber
++       daripada di nilai (`$$` dan `\uHHHH`) dikompensasi. Offset yang jatuh di dalam lubang, atau
++       di dalam bagian yang asalnya tidak diketahui, menghasilkan posisi seluruh ekspresi.
++   entry .buildMapping   memetakan setiap indeks karakter dari nilai sebuah bagian literal ke indeksnya dalam teks sumber
++       `Interpolation.buildMapping(source, value)` memperhitungkan `$$` (dua karakter sumber untuk
++       satu `$`) dan `\uHHHH` (enam untuk satu); indeks di bawah nol dipetakan ke `0` dan indeks
++       melewati akhir ke posisi terakhir.
+
 @ 0 5 0 07e1c79395d83a880f234f89a2f493fa
 +   entry .embeddable   `Substitution` untuk setiap tipe `Embeddable`, berlabel `"x"`, dalam cakupan implisit
 +       Untuk `value` yang `Embeddable`, ini memberikan `Substitution[value.Operand, value, "x"]`,

@@ -58,3 +58,24 @@ jiku 2 language
 @ 0 2 0 0898f8d4017bc9cc129755bbc6c58708
 +       o `tels` embutido, de modo que a assinatura do `.Resolved` é a do mesmo schema escrito num
 +       ficheiro próprio, e o seu passo é `Embedded`. Um corpo que não é um schema válido lança o
+
+@ 0 3 0 0cf39dfe3bb883ea0996bb160cfdcca7
++       O próprio trait é a contraparte, em tempo de macro, de `Bintel.Parsable`: o `#parse` de
++       uma instância recebe um `Term` para o `BintelReader`, posicionado no payload do seu valor,
++       e devolve um `Term` para o valor decodificado, que o gerador insere no parser composto. As
+
+@ 0 1 0 0b053c19029b657c0218c896852288c5
++   entry #absent   o código que um campo deste tipo produz quando o seu índice nunca chega ao corpo da struct
+
+@ 0 7 0 0485d6c54f2b3dab106fe6aa449349bb
++       O trait é a contraparte em tempo de macro de `Tel.Parsable`: o `#parse` de uma instância
++       recebe um `Term` para o leitor e — como um valor TEL é uma *entrada* cuja extensão depende
++       da sua indentação — um `Term` para a indentação atual, e devolve um `Term` para o valor
++       decodificado, inserido diretamente no parser gerado. A forma de transmissão de uma soma
++       selada é um único composto filho cuja chave é o nome da variante em kebab-case, então o
++       código gerado faz o despacho por essa palavra-chave e analisa a variante no lugar. Um tipo
++       recursivo fecha-se por meio do seu próprio `Tel.Parsable` nominal no âmbito.
+
+@ 0 2 0 00a69a84768bca2002d23f1df5b26118
++   entry .iterable   uma coleção de um elemento expansível inline, recolhida ocorrência por ocorrência em posição de campo
++       Em posição de campo, o gerador derivado nunca chama o gerador desta instância: ele recolhe

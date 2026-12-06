@@ -129,6 +129,18 @@ jiku 2 language
 +       `.in[Json]`. Uma atribuição por lente, `json.lens(_.name = t"x")`, não precisa dele.
 +   entry .encodableToJson   `Conversion[T, Json]` para qualquer `T` que seja `Encodable in Json`
 
+@ 0 10 0 01a7bbcf10edea8903607d8067d4044a
++       `Inlinable` é o equivalente, em tempo de macro, de `Json.Parsable` e `Json.Printable`:
++       enquanto uma instância de `Json.Parsable` *executa* contra um `Json.Reader`, uma
++       instância de `Inlinable` *gera* o código que o faria, como um `Term`.
++       `Inlinable.parsable[T]` compõe as instâncias de `T` e de todos os tipos de campo abaixo
++       dele em um único parser monomórfico — locais tipados para os campos, chaves despachadas
++       comparando palavras compactadas com literais, registros aninhados e laços de coleção
++       expandidos no lugar —, sem despacho em tempo de execução, sem arrays de instâncias e sem
++       adaptador entre os parsers compostos, e `Inlinable.printable[T]` faz o mesmo para a
++       escrita. O resultado é inserido no módulo que o pediu, de modo que cada campo é lido
++       diretamente do stream de tokens e nenhuma árvore `Json` jamais é construída.
+
 @ 0 12 0 0204f45810cc0fb6121bfc37c441711f
 +         Uma classe de tipos tipada por `Self` não tem parâmetros de tipo, então `Inlinable`
 +         não pode aparecer em uma cláusula `derives`. `case class Play(…) derives
@@ -142,6 +154,48 @@ jiku 2 language
 +     entry #prints   se o delegado escreve
 +     entry #write   a escrita gerada do delegado
 +   entry .Generates   evidência de que o codec de um tipo é gerado estruturalmente, como um registro
+
+@ 0 39 0 0524eda1a823e435155abac44fe10c6c
++         Um given `Inlinable` é um valor de tempo de execução, então o gerador só consegue
++         chegar ao código que uma instância escrita pelo usuário gera executando esse given
++         dentro da macro, em um compilador de estágios. `jacinta.core` não depende dos jars do
++         compilador, então o trait `Stager` declara a capability e `jacinta.staged` a
++         implementa (`InlinableStager`); o companheiro carrega a implementação pelo nome da sua
++         classe quando `jacinta.staged` está no classpath da macro, e caso contrário responde
++         `None` para todo tipo, o que manda esses campos para a costura em tempo de execução. O
++         resultado de uma convocação é guardado em cache durante a expansão, então a convocação
++         em estágios de um tipo é executada no máximo uma vez, por mais que ele se repita.
++     entry .summon   o `summon[field]` do stager carregado, ou `None` sem `jacinta.staged` no classpath
++     entry #summon   avalia ao vivo, dentro da macro, o given `Inlinable` de `field`, se algum for resolvido
++   entry .int   o gerador para um campo `Int`: `reader.int()`, escrito como um número simples
++   entry .long   o gerador para um campo `Long`: `reader.long()`, escrito como um número simples
++   entry .double   o gerador para um campo `Double`: `reader.double()`, escrito como um número simples
++   entry .float   o gerador para um campo `Float`: `reader.double().toFloat`; apenas análise
++   entry .boolean   o gerador para um campo `Boolean`: `reader.boolean()`, escrito como `true` ou `false`
++   entry .text   o gerador para um campo `Text`: `reader.string()`, escrito como uma string JSON com escapes
++   entry .string   o gerador para um campo `String`: `reader.string()`, escrito como uma string JSON com escapes
++   entry .iterable   o gerador para uma coleção aplicada cujo elemento é `Inlinable`
++       `collection[element] is Inlinable` para qualquer `collection <: Iterable`, dado um
++       `element is Inlinable`: o laço gerado abre o array com `Parser#directOpenArray`, avança
++       com `Parser#directElementFirst` e `Parser#directElementNext`, analisa cada elemento
++       inline e o acrescenta ao builder da `Factory` da coleção. Escreve se o seu elemento
++       escreve. É composto pela resolução comum de givens quando o grafo de instâncias é
++       resolvido dentro do compilador de estágios.
++   entry #parse   gera o código que lê um `Self` de um `Json.Reader`
++       Recebe o `Term` do leitor e os `Quotes` e o `Lucid[Self]` da expansão, e devolve o `Term`
++       do valor decodificado, que a macro de derivação insere no lugar. Um `def` local ou uma
++       lambda no código gerado captura o parser exclusivo em modo somente leitura, então os
++       corpos gerados vinculam o parser uma vez e leem diretamente por meio dele.
++   entry #prints   se esta instância também gera um printer; `false`, a menos que sobrescrito
++   entry #write   gera o código que escreve um `Self` no escritor JSON
++       Recebe o valor e o escritor — que viaja como um portador `AnyRef` neutro, já que o
++       código gerado tem as capturas apagadas, e é reafirmado a cada uso — e devolve um
++       `Term of Unit`. O padrão aborta a expansão com _the Inlinable for `T` generates no
++       printer_; uma instância que sobrescreve `#prints` para `true` também sobrescreve
++       este.
++   entry #absent   gera o valor para uma chave que falta no objeto
++       O padrão é `Json.Parsable.missing[Self]()` por meio da tática que recebe, que lança
++       `Json.Error`; um envoltório opcional o sobrescreve para produzir o seu valor ausente.
 
 @ 0 12 0 1b5a2c595941a57b0fc21ef182d8a836
 +       Não se destina a uso direto: o objeto contém as implementações de macro em que

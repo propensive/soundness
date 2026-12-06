@@ -1,121 +1,37 @@
 jiku 2 language
 
-! The list is deliberately closed: five standards, chosen because each completes a story the
-! platform already tells. JOSE/JWT is the largest hole — token-based authentication is ubiquitous,
-! and the neighboring pieces (COSE, OAuth 2, X.509) already exist. TOML is table stakes for
-! interoperating with the wider tooling world. WebAuthn completes web authentication.
-! QUIC/HTTP-3 and IMAP round out transport and mail. Only the first three sit inside the
-! production-readiness gate; the rest lie beyond it. A row is complete
-! when its module ships with tests, error pages and a topic guide — the same bar as every other
-! module, because a battery that is undocumented or partial is not included, merely present.
-@ 0 4 0 06647d503d09134b01ee509534e0e3e7
-+ 这份清单是刻意封闭的：五项标准，每一项的入选都是因为它补全了平台已在讲述的一个故事。
-+ JOSE/JWT 是最大的缺口：基于令牌的认证无处不在，而相邻的部分（COSE、OAuth 2、X.509）已经存在。
-+ TOML 是与更广泛的工具生态互操作的基本要求。
-+ WebAuthn 补全了 Web 认证。
-+ QUIC/HTTP-3 和 IMAP 补齐了传输和邮件。
-+ 只有前三项位于生产就绪关卡之内；其余几项在关卡之外。
-+ 当一项的模块附带测试、错误页面和主题指南发布时，该项即告完成；这与其他每个模块的标准相同，因为没有文档或不完整的功能并不算“附带”，只是“存在”而已。
+@ 0 4 0 17b071aba1c26a4f027ee4467adcc754
++ Soundness 实现标准，而不是发明它们的替代品。
++ 清单已经很长：HTTP/2、WebSocket、TLS、CBOR、Protocol Buffers、tar、zip、xz、PDF、TrueType、X.509、COSE、iCalendar、OAuth 2、OpenAPI、语言服务器协议、模型上下文协议以及其他数十种，每一种都依照其规范编写。
 
-! Done: #2530 (2026-11-20). sigillate: `Jws`, `Jwe`, `Jwk` and `Jwt`, with every algorithm of RFC 7518
-! but `zip` compression, and EdDSA and X25519 from RFC 8037; a bearer-token handler for
-! scintillate, and key sets fetched over HTTP. The examples of RFC 7515 appendix A and RFC 7516
-! appendix A are its tests, read from the RFCs' text. enigmatic gained the primitives it lacked:
-! key derivation, AES key wrap, AES-CBC with HMAC, RSA-OAEP and RSA-PSS.
-!
-! ## brd-2: TOML
-!
-! Horizon: near
-!
-! The configuration format the wider tooling world speaks. Soundness configures itself with TEL;
-! it still reads what others write.
-!
-! Done when: the module ships with tests, error pages and a `doc/soundness/modules/` topic, and
-! passes the standard TOML compliance suite.
-!
-! ## brd-3: WebAuthn
-!
-! Horizon: mid
-! Needs: brd-1
-!
-! Passwordless authentication for the web stack, completing the story OAuth 2 and JOSE begin.
-! The COSE support it depends on — COSE keys and the asymmetric signature algorithms — arrived
-! with `brd-1`, as did the reading and chain validation of the X.509 certificates an attestation
-! carries.
-!
-! Done when: the module ships with tests, error pages and a `doc/soundness/modules/` topic, and a
-! scripted registration-and-assertion ceremony passes against a reference authenticator.
-!
-! Done: #2530 (2026-11-20). chatelaine: The relying party's two ceremonies, with every check of
-! WebAuthn Level 2 §7.1 and §7.2, and the `none` and `packed` attestation formats. The
-! reference authenticator is the specification's own: the registration and authentication
-! outputs of its test vectors, for ES256, ES384, ES512, RS256 and Ed25519 credentials, are
-! accepted, with packed attestations validated to the vectors' trust root. A software
-! authenticator in the test sources scripts whole ceremonies, and the ways they are refused.
-! A browser's virtual authenticator has not been driven.
-!
-! ## brd-4: QUIC and HTTP/3
-!
-! Horizon: long
-!
-! The transport successor. HTTP/2 and HPACK are already native; QUIC extends the same treatment
-! below them.
-!
-! Done when: the module ships with tests, error pages and a `doc/soundness/modules/` topic, and
-! interoperates with a reference HTTP/3 server and client.
-!
-! ## brd-5: IMAP
-!
-! Horizon: long
-!
-! Mail retrieval, completing what caduceus's SMTP support begins.
-!
-! Done when: the module ships with tests, error pages and a `doc/soundness/modules/` topic, and a
-! scripted session passes against a reference IMAP server.
+@ 0 4 0 06647d503d09134b01ee509534e0e3e7
++ 一个开箱即用的平台，要以团队伸手去找却找不到的东西来评判。
++ 本主题是一份简短的标准清单，这些标准补全了平台已在讲述的故事。
++ 当一个标准的库具备测试、错误页面和教程时，它才算存在，这也是对每个库的要求。
++ 不完整或没有文档的标准不算在内。
+
+@ 0 1 0 14fe6ad8dfdc83851545dbe9458a5b7e
++ ## 现状
+
+@ 0 4 0 1095aafa6e721238052074baa10365f1
++ 基于令牌的认证已经完整。
++ 签名和加密的令牌（JOSE 和 JWT）依照其 RFC 中的示例进行测试。
++ OpenID Connect 建立在它们之上，WebAuthn 则增加了无密码登录，并依照其规范中的测试向量进行测试。
++ 服务器可以通过 ACME 获取并续期自己的 HTTPS 证书。
+
+@ 0 1 0 0a5da0a7416139a91793700a8d8124cf
++ ## 接下来的工作
+
+@ 0 3 0 1b7bf654368c5c9f1a7df259bdb86adf
++ TOML 是最近的缺口（`brd-2`）。
++ 平台用 TEL 配置自身，但它必须读取世界其他部分所写的东西，而许多工具写的是 TOML。
++ 它是关口所要求的最后一个标准。
+
+@ 0 3 0 1c354deaeb29d4491dbb6345fde2c170
++ 关口之外还有两个更大的标准。
++ QUIC 和 HTTP/3 把已经给予 HTTP/2 的处理向下延伸到传输层（`brd-4`）。
++ IMAP 补全了邮件，与现有的发送邮件支持并列（`brd-5`）。
+
 @ 0 2 0 1eb9c784d3cbdb6002da41c832590365
-+ 已完成：#2530（2026-11-20）。
-+ sigillate：`Jws`、`Jwe`、`Jwk` 和 `Jwt`，支持 RFC 7518 中除 `zip` 压缩外的每一种算法，以及 RFC 8037 中的 EdDSA 和 X25519；为 scintillate 提供的持有者令牌处理函数，以及通过 HTTP 获取的密钥集。
-+ 它的测试是 RFC 7515 附录 A 和 RFC 7516 附录 A 中的示例，从 RFC 的文本中读取。
-+ enigmatic 获得了它所缺少的原语：密钥派生、AES 密钥包装、带 HMAC 的 AES-CBC、RSA-OAEP 和 RSA-PSS。
-+
-+ ## brd-2：TOML
-+
-+ 时间范围：近期
-+
-+ 更广泛的工具生态所使用的配置格式。
-+ Soundness 用 TEL 配置自身；但它仍然要读取别人写的东西。
-+
-+ 完成条件：该模块附带测试、错误页面和一个 `doc/soundness/modules/` 主题发布，并通过标准的 TOML 合规测试套件。
-+
-+ ## brd-3：WebAuthn
-+
-+ 时间范围：中期
-+ 依赖：brd-1
-+
-+ 为 Web 技术栈提供无密码认证，补全 OAuth 2 和 JOSE 开启的故事。
-+ 它所依赖的 COSE 支持——COSE 密钥和非对称签名算法——随 `brd-1` 一同到来，认证声明所携带的 X.509 证书的读取和证书链验证也是如此。
-+
-+ 完成条件：该模块附带测试、错误页面和一个 `doc/soundness/modules/` 主题发布，并且一套脚本化的注册与断言流程能针对参考认证器通过。
-+
-+ 已完成：#2530（2026-11-20）。
-+ chatelaine：依赖方的两套流程，包含 WebAuthn Level 2 §7.1 和 §7.2 的每一项检查，以及 `none` 和 `packed` 认证声明格式。
-+ 参考认证器就是规范自己的认证器：其测试向量中 ES256、ES384、ES512、RS256 和 Ed25519 凭据的注册与认证输出都被接受，packed 认证声明则按测试向量的信任根进行验证。
-+ 测试源码中的一个软件认证器以脚本执行完整的流程，以及这些流程被拒绝的各种方式。
-+ 尚未驱动过浏览器的虚拟认证器。
-+
-+ ## brd-4：QUIC 和 HTTP/3
-+
-+ 时间范围：远期
-+
-+ 传输层的后继者。
-+ HTTP/2 和 HPACK 已经是原生实现；QUIC 把同样的处理延伸到它们之下。
-+
-+ 完成条件：该模块附带测试、错误页面和一个 `doc/soundness/modules/` 主题发布，并能与参考 HTTP/3 服务器和客户端互操作。
-+
-+ ## brd-5：IMAP
-+
-+ 时间范围：远期
-+
-+ 邮件收取，补全 caduceus 的 SMTP 支持所开启的部分。
-+
-+ 完成条件：该模块附带测试、错误页面和一个 `doc/soundness/modules/` 主题发布，并且一次脚本化的会话能针对参考 IMAP 服务器通过。
++ 这份清单有意保持简短，但它并不封闭。
++ 当一个用 Soundness 构建的真实应用需要某个标准、并且不得不到别处去寻找时，这个标准就会加入清单。

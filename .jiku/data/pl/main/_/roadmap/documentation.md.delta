@@ -1,173 +1,56 @@
 jiku 2 language
 
-! Documentation is part of the safety story. An undocumented API invites guessing, and guessing
-! is how surprising failures happen — for people and, more acutely, for AI agents, which will
-! confidently synthesize whatever the documentation fails to say. The standard is total coverage:
-! every module documented, every error code explained, every novel idea specified, and every
-! message following a written convention.
 @ 0 5 0 0214a437a4067a1b0fce8d01dd8d2db3
-+ Dokumentacja jest częścią opowieści o bezpieczeństwie. Nieudokumentowane API zachęca do
-+ zgadywania, a zgadywanie to droga do zaskakujących porażek – dla ludzi i, jeszcze dotkliwiej,
-+ dla agentów AI, które pewnie syntetyzują wszystko, czego dokumentacja nie mówi. Standardem jest
-+ pełne pokrycie: każdy moduł udokumentowany, każdy kod błędu wyjaśniony, każda nowatorska idea
-+ wyspecyfikowana, a każdy komunikat zgodny ze spisaną konwencją.
++ Dokumentacja jest częścią opowieści o bezpieczeństwie. API bez dokumentacji zachęca do
++ zgadywania, a zgadywanie to sposób, w jaki pisze się zaskakujące awarie. Dotyczy to ludzi, a
++ jeszcze dobitniej agentów AI, które z pewnością siebie wytworzą wszystko, czego dokumentacja nie
++ wykluczy. Standardem jest pełne pokrycie: każda biblioteka wyłożona, każde API opisane, każdy
++ błąd wyjaśniony i każdy nowy pomysł wyspecyfikowany.
 
-! Done: #2306 (2026-10-21)
-!
-! `doc/standards/messages.md` was a self-declared stub, despite the message convention being
-! load-bearing across every module. The standard is now written: register, structure, vocabulary,
-! what a message must not contain, composition through `Communicable`, and log events.
-!
-! Done when:
-!
-!     grep -c 'Stub' doc/standards/messages.md    # 0
-!
-! ## doc-3: the legacy documentation systems retire
-!
-! Done: #1791 (2026-08-14)
-! Baseline was 92 files of per-module readme boilerplate, and 98 `lib/*/doc/` directories
-! (measured 2026-08-01). The boilerplate predated the monorepo; whatever in `lib/*/doc/` was
-! worth keeping moved into `doc/soundness/modules/` topics, and the rest was deleted rather than left to
-! mislead. No `lib/*/doc/` directory remains, and the boilerplate phrase matches nothing.
-!
-! ## doc-4: every module is covered by a topic
-!
-! Done: #2306 (2026-10-21)
-! Baseline was 99 topics in `doc/soundness/modules/` and 1 of 144 libraries uncovered (measured 2026-09-25; 91 topics and 35 uncovered on 2026-08-01); 101 topics cover 145 of 145 on 2026-10-21
-!
-! Every published module is covered by at least one `doc/soundness/modules/` topic, and a coverage script
-! maps modules to topics so orphans are visible: `etc/check-doc-coverage.py`, run by `make
-! build`, exits non-zero on an orphan. The last one, burdock, is covered by `packaging.md`; the
-! `COVERED_BY` entry that named that topic for ziggurat (a library #1973 removed) now names
-! burdock.
-!
-! Done when:
-!
-!     python3 etc/check-doc-coverage.py    # every library covered, exit 0
-!
-! ## doc-5: API documentation is generated and published
-!
-! Horizon: mid
-! Baseline: every published `docJar` is empty — `build.mill` overrides the task to write an empty jar (measured 2026-09-25, unchanged since 2026-08-01)
-!
-! The extraction pipeline is the shared foundation: fluence searches it (`tool-7`) and
-! API-derived versioning diffs it (`dist-4`). Published API documentation is the immediate
-! deliverable.
-!
-! Done when: every published component's documentation artifact is non-empty, and the API
-! documentation is published for every release.
-!
-! ## doc-6: the website derives from `doc/`
-!
-! Horizon: mid
-!
-! The prose under `web/res/content/` duplicates philosophy material by hand: ten pages, last
-! touched in #801, each an older and shorter copy of a `doc/philosophy/` page. The website
-! renders from `doc/` — one source, no parallel copies.
-!
-! Done when: `web/res/content/` contains no hand-maintained duplicate of any `doc/` page.
-!
-! ## doc-7: novel ideas are one hop away
-!
-! Horizon: long
-!
-! Every novel idea in Soundness — capture checking in practice, separation-checked mutability,
-! delimited scopes, declared errors — has a philosophy page, and every API that embodies the idea
-! links to it. A reader is never more than one hop from the explanation.
-!
-! Done when: a link check verifies that each philosophy page is referenced from the topic guides
-! of the modules that embody it, and it runs in the ordinary build.
-!
-! ## doc-8: the walkthrough
-!
-! Horizon: long
-! Needs: tool-2, tool-4
-!
-! The integrative test of learnability, and the gate's final criterion: a from-nothing tutorial
-! that an agent can execute end-to-end — new project, build with fury, test with fume, deploy a
-! JVM-and-JavaScript web application — using only `doc/` and ecosystem tools.
-!
-! Done when: the walkthrough is executed by an agent in CI and the run is recorded with each
-! release.
+@ 0 1 0 14fe6ad8dfdc83851545dbe9458a5b7e
++ ## Stan obecny
+
+@ 0 3 0 0960953230c521100388b2e8c60d0336
++ Każda biblioteka jest objęta samouczkiem, a kompilacja kończy się niepowodzeniem, jeśli nowa
++ biblioteka pojawi się bez niego. Każdy przykład kodu w samouczkach jest uruchamiany we Flame,
++ REPL-u, a jego nazwy są sprawdzane względem źródeł. Konwencje komunikatów o błędach są spisanym
++ standardem.
+
+@ 0 3 0 07da1f3600b960cf0ed1137dbf1f5517
++ Fuel buduje witrynę z jednego źródła. Kompiluje samouczki, standardy, strony błędów i ten plan
++ rozwoju, a ze skompilowanych bibliotek tworzy strony API, z opisami przechowywanymi obok nich.
+
+@ 0 3 0 07e17f1531d5b29c0fd04ca5d44bd125
++ Dokumentacja jest publikowana po angielsku i w dwunastu tłumaczeniach. Jiku przechowuje każdy
++ dokument raz dla każdego języka i każdego wydania i dokładnie raportuje, które wiersze tłumaczenia
++ zostały w tyle po edycji angielskiego tekstu.
+
+@ 0 1 0 0a5da0a7416139a91793700a8d8124cf
++ ## Co dalej
+
+@ 0 3 0 0e5dc6765246f73008ca75b640ba656e
++ Każdy błąd otrzymuje stały kod i stronę, która go wyjaśnia (`doc-1`). Błędy zgłaszane w czasie
++ kompilacji już je mają. Około pięćdziesięciu typów błędów czasu wykonania ich nie ma, a kontrola w
++ kompilacji będzie utrzymywać zgodność typów, kodów i stron.
+
+@ 0 2 0 0d907021d3b4c0b30d9b7ed46ce4c05d
++ Tłumaczenie, które nie nadąża za źródłem, jest gorsze niż żadne, bo się mu ufa. Każde wydanie
++ powstaje z kompletem każdego obsługiwanego języka (`doc-9`).
+
+@ 0 3 0 1adc7851be5518cc0508e87bfe204929
++ Dokumentacja API jest publikowana dla każdej biblioteki przy każdym wydaniu (`doc-5`). Ten sam
++ opis API służy wyszukiwaniu (`tool-7`) i wyliczaniu numerów wersji (`dist-4`), więc ta pozycja
++ jest podstawą obu.
+
+@ 0 4 0 0d9dcd18e2c80f6e11078837da475cd1
++ Kilka starszych stron witryny to wciąż ręcznie utrzymywane kopie dokumentów, które od tego czasu
++ przepisano. Zostają usunięte, aby każda strona miała jedno źródło (`doc-6`). Każdy nowy pomysł w
++ platformie, taki jak sprawdzanie przechwytywania w praktyce, sprawdzana mutacja czy deklarowane
++ błędy, ma własną stronę, a każdy samouczek, który na tym pomyśle polega, do niej linkuje
++ (`doc-7`).
+
 @ 0 4 0 041afab4e10e923e11e662690b80fcca
-+ Zrobione: #2306 (2026-10-21)
-+
-+ `doc/standards/messages.md` był, z własnej deklaracji, zalążkiem, mimo że konwencja komunikatów
-+ jest nośna w każdym module. Standard jest już spisany: rejestr, struktura, słownictwo, czego
-+ komunikat zawierać nie może, składanie przez `Communicable` oraz zdarzenia logu.
-+
-+ Ukończone, gdy:
-+
-+     grep -c 'Stub' doc/standards/messages.md    # 0
-+
-+ ## doc-3: starsze systemy dokumentacji zostają wycofane
-+
-+ Zrobione: #1791 (2026-08-14)
-+ Stan wyjściowy wynosił 92 pliki szablonowych readme dla poszczególnych modułów i 98 katalogów
-+ `lib/*/doc/` (pomiar 2026-08-01). Szablony były starsze niż monorepo; to, co w `lib/*/doc/`
-+ warto było zachować, przeniesiono do tematów w `doc/soundness/modules/`, a resztę usunięto, zamiast
-+ zostawiać ją, by wprowadzała w błąd. Nie pozostał żaden katalog `lib/*/doc/`, a szablonowa fraza
-+ niczego nie dopasowuje.
-+
-+ ## doc-4: każdy moduł jest objęty tematem
-+
-+ Zrobione: #2306 (2026-10-21)
-+ Stan wyjściowy wynosił 99 tematów w `doc/soundness/modules/` i 1 ze 144 bibliotek nieobjęty (pomiar 2026-09-25; 91 tematów i 35 nieobjętych w dniu 2026-08-01); w dniu 2026-10-21 101 tematów obejmuje 145 ze 145
-+
-+ Każdy publikowany moduł jest objęty co najmniej jednym tematem w `doc/soundness/modules/`, a skrypt
-+ pokrycia odwzorowuje moduły na tematy, by sieroty były widoczne:
-+ `etc/check-doc-coverage.py`, uruchamiany przez `make
-+ build`, kończy się kodem niezerowym, gdy znajdzie sierotę. Ostatnią, burdock, obejmuje
-+ `packaging.md`; wpis `COVERED_BY`, który wskazywał ten temat dla ziggurat (biblioteki usuniętej
-+ w #1973), wskazuje teraz burdock.
-+
-+ Ukończone, gdy:
-+
-+     python3 etc/check-doc-coverage.py    # every library covered, exit 0
-+
-+ ## doc-5: dokumentacja API jest generowana i publikowana
-+
-+ Horyzont: średni
-+ Stan wyjściowy: każdy publikowany `docJar` jest pusty – `build.mill` nadpisuje to zadanie tak, by zapisywało pusty jar (pomiar 2026-09-25, bez zmian od 2026-08-01)
-+
-+ Potok ekstrakcji jest wspólnym fundamentem: fluence go przeszukuje (`tool-7`), a wersjonowanie
-+ wyprowadzane z API porównuje jego wersje (`dist-4`). Bezpośrednim produktem jest publikowana
-+ dokumentacja API.
-+
-+ Ukończone, gdy: artefakt dokumentacji każdego publikowanego komponentu jest niepusty,
-+ a dokumentacja API jest publikowana dla każdego wydania.
-+
-+ ## doc-6: witryna wywodzi się z `doc/`
-+
-+ Horyzont: średni
-+
-+ Proza w `web/res/content/` ręcznie powiela materiały filozoficzne: dziesięć stron, ostatnio
-+ zmienianych w #801, każda będąca starszą i krótszą kopią strony z `doc/philosophy/`. Witryna
-+ jest generowana z `doc/` – jedno źródło, bez równoległych kopii.
-+
-+ Ukończone, gdy: `web/res/content/` nie zawiera żadnego ręcznie utrzymywanego duplikatu
-+ jakiejkolwiek strony z `doc/`.
-+
-+ ## doc-7: nowatorskie idee są o jeden krok
-+
-+ Horyzont: daleki
-+
-+ Każda nowatorska idea w Soundness – sprawdzanie przechwytywania w praktyce, mutowalność
-+ sprawdzana separacją, ograniczone zasięgi, deklarowane błędy – ma stronę filozoficzną, a każde
-+ API, które tę ideę ucieleśnia, do niej odsyła. Czytelnik nigdy nie jest dalej niż o jeden krok
-+ od wyjaśnienia.
-+
-+ Ukończone, gdy: kontrola odnośników weryfikuje, że do każdej strony filozoficznej odwołują się
-+ przewodniki tematyczne modułów, które ją ucieleśniają, i działa ona w zwykłej kompilacji.
-+
-+ ## doc-8: przewodnik od zera
-+
-+ Horyzont: daleki
-+ Wymaga: tool-2, tool-4
-+
-+ Integrujący test przystępności i ostatnie kryterium bramki: samouczek od zera, który agent może
-+ wykonać od początku do końca – nowy projekt, kompilacja za pomocą fury, testy za pomocą fume,
-+ wdrożenie aplikacji WWW na JVM i JavaScript – używając wyłącznie `doc/` i narzędzi ekosystemu.
-+
-+ Ukończone, gdy: przewodnik jest wykonywany przez agenta w CI, a przebieg jest rejestrowany
-+ z każdym wydaniem.
++ Nurt kończy się najtrudniejszym istniejącym testem przyswajalności (`doc-8`). Agent dostaje
++ dokumentację i nic więcej. Tworzy projekt, buduje go za pomocą Fury, testuje za pomocą Fume i
++ wdraża aplikację webową z serwerem na JVM i front-endem w przeglądarce. Przebieg jest powtarzany i
++ zapisywany przy każdym wydaniu.

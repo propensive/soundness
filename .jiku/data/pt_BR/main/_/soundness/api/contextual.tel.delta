@@ -1,5 +1,38 @@
 jiku 2 language
 
+% 0 1 0 091e57812e250a5819e766985680ebe9
+
+@ 0 28 0 00db2b47427711d71fdc41ffd7b52b8c
++   entry .apply   a implementação de macro de `interpolation`: constrói a `Interpolation` de um literal
++       Não é chamada diretamente: `interpolation[topic](context)` a insere. Ela lê as partes do
++       `StringContext`, encontra o início e o fim de cada parte no arquivo-fonte e codifica ambos
++       como tipos de tupla em uma nova `Interpolation`.
++   entry .decodeParts   as partes literais que um tipo `Transport` codifica, na ordem do código-fonte, dentro de uma macro
++       `Interpolation.decodeParts[parts]` precisa de um `Quotes` e de um `Lucid[parts]`, e inverte
++       a tupla em nível de tipo de volta para a ordem do código-fonte. Um elemento da tupla que
++       não é um tipo literal de string aborta a expansão.
++   entry .decodeOrigins   o `(start, end)` no código-fonte de cada parte literal que um tipo `Origins` codifica, dentro de uma macro
++       `Interpolation.decodeOrigins[origins]` retorna os pares na ordem do código-fonte; um
++       elemento que ela não consegue ler é decodificado como `(0, 0)`, o marcador de uma origem
++       desconhecida.
++   entry .literalOrigins   o `(start, end)` no código-fonte de cada literal de string em uma árvore de `StringContext`
++       Percorre a árvore de `StringContext.apply(…)` através de invólucros `Inlined`, `Typed`,
++       `Block` e `Apply`, reunindo a posição de cada literal de string. Se o número encontrado
++       difere da contagem esperada, toda parte é `(0, 0)`, para que os erros recaiam sobre a
++       expressão inteira em vez de em um caractere errado.
++   entry .sourcePosition   a posição no arquivo-fonte de um offset do parser no texto montado de um literal
++       `Interpolation.sourcePosition(parts, origins, substitutionWidth, offset, length)` recebe o
++       offset que o parser de um interpolador relata na entrada “montada” — as partes unidas com
++       `substitutionWidth` caracteres no lugar de cada lacuna — e retorna a `Position` no
++       arquivo-fonte do caractere com falha, com pelo menos um caractere de comprimento, para que
++       `halt` relate o erro nela. Os escapes que são mais longos no código-fonte do que no valor
++       (`$$` e `\uHHHH`) são compensados. Um offset que cai em uma lacuna, ou em uma parte cuja
++       origem é desconhecida, dá a posição da expressão inteira.
++   entry .buildMapping   mapeia cada índice de caractere do valor de uma parte literal para seu índice no texto-fonte
++       `Interpolation.buildMapping(source, value)` leva em conta `$$` (dois caracteres no
++       código-fonte para um `$`) e `\uHHHH` (seis para um); um índice abaixo de zero é mapeado
++       para `0`, e um além do fim, para a última posição.
+
 @ 0 5 0 07e1c79395d83a880f234f89a2f493fa
 +   entry .embeddable   uma `Substitution` para qualquer tipo `Embeddable`, com o rótulo `"x"`, no escopo implícito
 +       Para um `value` que é `Embeddable`, isto dá `Substitution[value.Operand, value, "x"]`,

@@ -1,0 +1,27 @@
+jiku 2 language
+
+@ 0 7 0 0a3bd1787bce176e16665aa3c30d97d8
++     _Prescience_ demonstruje jedną technikę: klasę typów `Inlinable`, której główna metoda jest
++     generatorem kodu – przyjmuje `Term` swojego wejścia i zwraca `Term` zdekodowanej wartości –
++     tak że makro derywujące może wstawić kod ręcznie napisanej instancji bezpośrednio do
++     generowanego kodu, zamiast wywołania instancji w czasie wykonania. To mechanizm stojący za
++     klasami typów `Inlinable` w etapowanych czytnikach i zapisywaczach bibliotek formatów
++     (`jacinta`, `breviloquence`, `locomotion`, BinTEL ze `stratiform`), udowodniony tutaj w
++     izolacji na zabawkowym formacie przesyłowym.
+
+@ 0 3 0 124b8e9e0379dd261448ddd677b46f7a
++     Trudność polega na tym, że makro ma tylko `Term` przywoływanej instancji, podczas gdy do
++     wywołania `read` potrzebuje żywej instancji. Makro derywujące, `Prescience.read`, uzyskuje
++     ją, dla każdego pola, na maksymalnie trzech poziomach:
+
+% 0 1 0 1244a58e42f3ff8c196df02d7962002b
+
+@ 0 8 0 1edcd62601e272491b81dcdc3a66451c
++   entry #read   kod odczytujący wartość tego typu z wyrażenia `String`, generowany przy rozwijaniu makra
++       Wywoływana przez makro derywujące z `Term of String` tekstu pola, gdy w zasięgu jest
++       `Quotes`; dawane przez nią `Macro[Self]` jest wstawiane do generowanego czytnika zamiast
++       jakiegokolwiek wywołania. Cytat jest `Term` tam, gdzie oczekiwany jest term, więc ciało
++       zapisuje się jako cytat.
++   entry #readRuntime   odczytuje wartość tego typu z tekstu w czasie wykonania, gdy instancji nie da się wartościować przy rozwijaniu
++       Musi dawać ten sam wynik co kod generowany przez `#read`, ponieważ to, której z nich się
++       użyje, zależy od miejsca definicji instancji i sposobu kompilacji programu.

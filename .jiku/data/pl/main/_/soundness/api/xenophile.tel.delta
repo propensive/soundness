@@ -38,6 +38,16 @@ jiku 2 language
 +       backendu, przez `ForeignLibrary` na JVM, wywołanie Scala Native lub kodeki
 +       `Encodable in Wasm`/`Decodable in Js`.
 
+@ 0 8 0 0b6259225397599509d90c94c6f0c9f9
++       Końcowy krok `call`. Kroki przed nim – rozłożenie nawigacji na obcy typ, składową i
++       drzewa operandów oraz sprawdzenie wywołania względem definicji ekosystemu – są wspólne;
++       `Materializer` otrzymuje nawigację jako `Term of Foreign` i żądany typ wyniku, i emituje
++       wywołanie. Na każdy backend przypada jeden: `PanamaInvoke` (wywołanie natywne Panama na
++       JVM), `NativeInvoke` (wywołanie `dlsym`/`CFuncPtr` w Scala Native), `WasmInvoke` (import
++       modelu komponentów), `JsInvoke` (dynamiczne wywołanie Scala.js) i `KotlinInvoke`
++       (bezpośrednie wywołanie JVM). `Ecosystem` nazywa w swoim `Emission` te, które go
++       obsługują, a `call` ładuje ten, który kompilacja umieściła na ścieżce klas.
+
 @ 0 5 0 0baf205adf4a9639112fc0a95ec757c1
 +       Typy C, które program może wyrazić jako argumenty, to skalary `int`, `long`, `short`,
 +       `char` (`Byte`), `double`, `float` i `bool`, napis C oraz wskaźniki. Struktury

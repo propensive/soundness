@@ -1,0 +1,52 @@
+jiku 2 language
+
+@ 0 6 0 0f7483ed5f71b4cc16f82763a516ad94
++ Uma assinatura só é tão honesta quanto a sua imposição. Três mecanismos tornam honestas as
++ assinaturas do Soundness. A verificação de capturas acompanha o que um valor pode alcançar, de modo
++ que um recurso não pode sobreviver ao âmbito que o abriu. A verificação de separação só permite a
++ mutação onde nenhuma outra referência pode observá-la. Os erros declarados colocam no tipo cada
++ maneira pela qual uma operação pode falhar. Um programa que compila sob os três não tem uso depois
++ do fechamento, nem condição de corrida sobre estado partilhado, nem exceção inesperada.
+
+@ 0 4 0 1b2a34b3b869bf790d769d4eb3c4a623
++ Essas verificações são acréscimos recentes ao Scala, e são exigentes. Onde o verificador ainda não
++ consegue acompanhar um programa correto, o código contraria-o à mão com uma válvula de escape, e
++ cada válvula de escape é um lugar onde a garantia repousa numa pessoa, e não numa prova. A contagem
++ de válvulas de escape é a medida deste tema, e o seu estado final é zero.
+
+@ 0 1 0 1bb195bcb1844d6901a4196019520feb
++ seja a ordem de compilação ou o diretório em que corre, mensagens de erro com códigos estáveis,
+
+@ 0 1 0 01455dd3253abf431e558fc309bd50f8
++ O Proscala acompanha o Scala de perto. É lançado para cada versão de Scala a partir da 3.9, e o
+
+@ 0 1 0 05595a8deee1c0c80c41172a97bf6a67
++ Uma restrição limita-a: uma biblioteca compilada com o Proscala continua utilizável a partir de um
+
+% 0 1 0 134ba95cc82b93cc1a26bca33f1ef10b
+
+@ 0 6 0 14d69d52ffcb530c147f9db1af18c361
++ A verificação de separação é a predefinição para cada componente, e uma dúzia abre mão dela, cada um com
++ um motivo declarado. Cada válvula de escape nas bibliotecas traz uma tag que nomeia a sua causa, e
++ o build recusa uma nova em qualquer ficheiro. Os handlers de erro são capabilities partilhadas, o
++ que removeu a maior causa isolada de válvulas de escape, e nenhuma suíte de testes precisa de uma
++ para conduzir o seu harness. O Flare conta todas as construções inseguras nos fontes e regista a
++ contagem a cada commit, de modo que a tendência faz parte da história do repositório.
+
+% 0 1 0 1745efb7ba92145d0854069f882ac186
+
+@ 0 2 0 07f963cc209ad17f0e1e951d615205af
++ conhecido e em grande parte mecânico: a classe declara-se mutável, os seus métodos de mutação o
++ dizem, e os seus utilizadores detêm-na com exclusividade. É aplicado uma classe de cada vez, porque
+
+@ 0 1 0 1fa06dfe9c2b354505fb5ec4a74fd116
++ reprodução, executada contra o compilador atual, com um veredito registado (`safety-3`), e esta
+
+@ 0 5 0 04816a141b728d3f189c610d16b82438
++ As receitas para escrever código verificado estão espalhadas por um longo registo de decisões.
++ Tornam-se um padrão publicado (`safety-12`): que tipo de capability um tipo deveria ser, como
++ escrever uma instância contextual que capture com honestidade, e o que um teste pode fazer. O censo
++ das construções inseguras é registado a cada release e substitui as contagens separadas mantidas
++ hoje (`safety-7`).
+
+% 0 4 0 04eedf8feb7bea591819b757f36a0e4b

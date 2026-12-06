@@ -35,10 +35,13 @@ package rudiments
 import java.util.concurrent.atomic as juca
 
 import scala.collection.immutable as sci
-import scala.quoted.*
+import scala.quoted.Quotes
 
+import anticipation.*
 import fulminate.*
 import gigantism.*
+import prepositional.*
+import vacuous.*
 
 // Shape recognition for `Atomic`'s `ere`/`since` transitions.
 //
@@ -49,7 +52,7 @@ import gigantism.*
 // `parasite.Promise` exist to avoid.
 //
 // The retry loop may re-run the transition under contention, so a transition must be pure. That
-// requirement cannot be *proved* here — no purity oracle exists in `quotes.reflect` — but it
+// requirement cannot be *proved* here — a macro has no purity oracle — but it
 // can be narrowed to shapes for which it is evident, and it is: `accepts` admits a closed set,
 // and
 // everything else is directed to `revise`, whose signature documents the obligation. The
@@ -58,101 +61,77 @@ import gigantism.*
 // it applies a free function to it (`combine(current, error)`, which could do anything). The
 // latter is exactly `contingency.Accrual`'s transition, and exactly the case `revise` exists for.
 object atomicMacros:
-  // What the transition does, as far as it can be recognised. `General` is admitted but has no
-  // intrinsic, so it becomes a retry loop.
+  // What the transition does, as far as it can be recognised, with the operand of one which
+  // has an intrinsic. `General` is admitted but has none, so it becomes a retry loop.
   private enum Shape:
-    case Identity, Constant, Increase, Decrease, General
+    case Identity, General
+    case Constant(operand: Term)
+    case Increase(operand: Term)
+    case Decrease(operand: Term)
 
-  private def isParam(using Quotes)(term: quotes.reflect.Term, symbol: quotes.reflect.Symbol)
-  :   Boolean =
+  private def isParam(term: Term, symbol: Symbol)(using Quotes): Boolean = term match
+    case ident: Term.Ident => ident.symbol.lay(false)(_ == symbol)
+    case _                 => false
 
-    import quotes.reflect.*
+  private def literalOne(term: Term): Boolean = term match
+    case Term.Literal(value: Int)  => value == 1
+    case Term.Literal(value: Long) => value == 1L
+    case _                         => false
 
-    term match
-      case ident: Ident => ident.symbol == symbol
-      case _            => false
+  private def strip(term: Term): Term = term match
+    case Term.Inlined(_, inner)                                  => strip(inner)
+    case Term.Block(statements, inner) if List.size(statements) == 0 => strip(inner)
+    case Term.Typed(inner, _)                                    => strip(inner)
+    case other                                                   => other
 
-  private def literalOne(using Quotes)(term: quotes.reflect.Term): Boolean =
-    import quotes.reflect.*
-
-    term match
-      case Literal(IntConstant(1))  => true
-      case Literal(LongConstant(1)) => true
-      case _                        => false
-
-  private def analyse(using Quotes)(transition: Expr[Any], numeric: Boolean)
-  :   (Shape, Option[quotes.reflect.Term]) =
-
-    import quotes.reflect.*
-
-    def strip(term: Term): Term = term match
-      case Inlined(_, _, inner) => strip(inner)
-      case Block(Nil, inner)    => strip(inner)
-      case Typed(inner, _)      => strip(inner)
-      case other                => other
-
-    // `params` is destructured with `.head` rather than by a `List(param)` pattern: `List` is
-    // `proscenium.List` under this module's prelude, and its extractor does not type the stdlib
-    // list that `quotes.reflect` hands back.
-    strip(transition.asTerm) match
-      case Lambda(params, body) if params.length == 1 =>
-        val symbol = params.head.symbol
-
+  // The transition is a term known by a bound in the macros below: its type is a function's,
+  // which captures, and so cannot be the exact `Topic` of a `Term`.
+  private def analyse(transition: Term, numeric: Boolean)(using Quotes): Shape =
+    strip(transition) match
+      case Term.Lambda(symbol :: Nil, body) =>
         // Whether a tree mentions any of `roots` — the transitioned value, and anything bound
         // out of it by a pattern.
-        def mentions(term: Tree, roots: sci.Set[Symbol]): Boolean =
-          var found = false
-
-          val traverser = new TreeTraverser:
-            override def traverseTree(tree: Tree)(owner: Symbol): Unit = tree match
-              case ident: Ident if roots.contains(ident.symbol) => found = true
-              case _                                            => traverseTreeChildren(tree)(owner)
-
-          traverser.traverseTree(term)(symbol.owner)
-
-          found
+        def mentions(tree: Tree, roots: sci.Set[Symbol]): Boolean =
+          tree.fold(false): (found, next) =>
+            found || next.match
+              case ident: Term.Ident => ident.symbol.lay(false)(roots.contains(_))
+              case _                 => false
 
         // The symbols a pattern binds, which are derived from whatever it destructures.
-        def bindings(pattern: Tree): sci.Set[Symbol] =
-          var found = sci.Set.empty[Symbol]
-
-          val traverser = new TreeTraverser:
-            override def traverseTree(tree: Tree)(owner: Symbol): Unit = tree match
-              case bind: Bind => found = found + bind.symbol; traverseTreeChildren(tree)(owner)
-              case _          => traverseTreeChildren(tree)(owner)
-
-          traverser.traverseTree(pattern)(symbol.owner)
-
-          found
+        def bindings(pattern: Pattern): sci.Set[Symbol] =
+          pattern.fold(sci.Set.empty[Symbol]): (found, next) =>
+            next match
+              case Pattern.Bind(bound, _) => found + bound
+              case _                      => found
 
         // Whether a tree is one of the shapes for which re-running is evidently harmless.
         // Deliberately closed: anything not listed is refused rather than assumed pure.
         def accepts(term: Term, roots: sci.Set[Symbol]): Boolean = strip(term) match
-          case _: Ident   => true
-          case _: Literal => true
+          case Term.Ident(_)   => true
+          case Term.Literal(_) => true
 
           // `this`, so that a field of the enclosing object may be read — `this.threshold` in
           // `telekinesis.Http2.replenish` is the witness.
-          case _: This => true
+          case Term.This(_) => true
 
-          case Select(receiver, _) => accepts(receiver, roots)
+          case Term.Select(receiver, _) => accepts(receiver, roots)
 
-          case If(cond, yes, no) =>
-            accepts(cond, roots) && accepts(yes, roots) && accepts(no, roots)
+          case Term.If(condition, affirmative, negative) =>
+            accepts(condition, roots) && accepts(affirmative, roots) && accepts(negative, roots)
 
           // A bare type application, with no argument list of its own: `asInstanceOf[t]`, and
           // any other polymorphic method referenced without being applied.
-          case TypeApply(inner, _) => accepts(inner, roots)
+          case Term.TypeApply(inner, _*) => accepts(inner, roots)
 
           // Destructuring the transitioned value makes what the patterns bind derived from it,
           // so `case Incomplete(waiting) => Incomplete(waiting + strand)` may call a method on
           // `waiting`.
-          case Match(scrutinee, cases) =>
-            accepts(scrutinee, roots) && cases.forall: caseDef =>
+          case Term.Match(scrutinee, cases) =>
+            accepts(scrutinee, roots) && List.iterator(cases).forall: clause =>
               val inner =
-                if mentions(scrutinee, roots) then roots ++ bindings(caseDef.pattern) else roots
+                if mentions(scrutinee, roots) then roots ++ bindings(clause.pattern) else roots
 
-              caseDef.guard.forall(accepts(_, inner)) && accepts(caseDef.rhs, inner)
+              clause.guard.lay(true)(accepts(_, inner)) && accepts(clause.body, inner)
 
           // Every application. What is refused is applying a FUNCTION VALUE to the
           // transitioned value: a `Function1` arriving from outside, whose `apply` is virtual
@@ -170,20 +149,19 @@ object atomicMacros:
           // `waiting + strand` both desugar to a call taking the value as the first argument,
           // indistinguishable in shape from `identity(x)`. Refusing them would refuse most of
           // the idiom this collection is written in.
-          case applied @ Apply(function, args) =>
-            val method = applied.symbol
+          case applied@Term.Apply(function, arguments*) =>
+            val opaqueFunction = applied.symbol.lay(false): method =>
+              method.name == "apply".tt &&
+                method.owner.lay(false)(_.fullName.s.startsWith("scala.Function"))
 
-            val opaqueFunction =
-              method.name == "apply" && method.owner.fullName.startsWith("scala.Function")
+            val receiver: Optional[Term] = function match
+              case Term.Select(Term.New(_), _)               => Unset
+              case Term.Select(inner, _)                     => inner
+              case Term.TypeApply(Term.Select(inner, _), _*) => inner
+              case _                                         => Unset
 
-            val receiver = function match
-              case Select(New(_), _)              => None
-              case Select(inner, _)               => Some(inner)
-              case TypeApply(Select(inner, _), _) => Some(inner)
-              case _                              => None
-
-            if opaqueFunction && args.exists(mentions(_, roots)) then false
-            else receiver.forall(accepts(_, roots)) && args.forall(accepts(_, roots))
+            if opaqueFunction && arguments.exists(mentions(_, roots)) then false
+            else receiver.lay(true)(accepts(_, roots)) && arguments.forall(accepts(_, roots))
 
           // An `inline` extension expands BEFORE this macro sees it, so an ordinary transition
           // such as `_.lower` arrives already rewritten into `text.map(x)(closure)` — a block
@@ -191,58 +169,41 @@ object atomicMacros:
           // collection's own vocabulary, so the residue of inlining is admitted and its bodies
           // are checked instead. A closure LITERAL is not the thing being guarded against; an
           // opaque function VALUE arriving from outside is, and that check is above.
-          case Block(statements, expr) =>
-            val bodies = statements.forall:
-              case defdef: DefDef => defdef.rhs.forall(accepts(_, roots))
-              case valdef: ValDef => valdef.rhs.forall(accepts(_, roots))
-              case term: Term     => accepts(term, roots)
-              case _              => false
+          case Term.Block(statements, result) =>
+            val bodies = List.iterator(statements).forall:
+              case Definition.Method(_, body) => body.lay(true)(accepts(_, roots))
+              case Definition.Val(_, body)    => body.lay(true)(accepts(_, roots))
+              case term: Term                 => accepts(term, roots)
+              case _                          => false
 
-            bodies && accepts(expr, roots)
+            bodies && accepts(result, roots)
 
-          case _: Closure => true
+          case Term.Closure(_) => true
 
           case _ => false
 
-        val roots = sci.Set(symbol)
+        val roots = sci.Set[Symbol](symbol)
 
-        val shape =
-          if !mentions(body, roots) then Shape.Constant else strip(body) match
-            case ident: Ident if ident.symbol == symbol => Shape.Identity
+        if !mentions(body, roots) then Shape.Constant(strip(body)) else strip(body) match
+          case ident: Term.Ident if isParam(ident, symbol) => Shape.Identity
 
-            case Apply(Select(left, "+"), args)
-            if numeric && args.length == 1 && isParam(left, symbol) &&
-              !mentions(args.head, roots) =>
-              Shape.Increase
+          case Term.Apply(Term.Select(left, name), argument)
+          if numeric && name == "+".tt && isParam(left, symbol) && !mentions(argument, roots) =>
+            Shape.Increase(argument)
 
-            case Apply(Select(left, "-"), args)
-            if numeric && args.length == 1 && isParam(left, symbol) &&
-              !mentions(args.head, roots) =>
-              Shape.Decrease
+          case Term.Apply(Term.Select(left, name), argument)
+          if numeric && name == "-".tt && isParam(left, symbol) && !mentions(argument, roots) =>
+            Shape.Decrease(argument)
 
-            case other =>
-              if accepts(other, roots) then Shape.General else halt:
-                m"""
-                  this transition cannot be read here, most often because it applies a function
-                  value obtained from outside; a transition may be re-run under contention, so it
-                  has to be pure, and that cannot be taken on trust from an expression whose
-                  behaviour is not visible. Use `revise`, which takes a function value and states
-                  the obligation in its signature.
-                """
-
-        val operand = shape match
-          case Shape.Constant =>
-            Some(strip(body))
-
-          case Shape.Increase | Shape.Decrease =>
-            strip(body) match
-              case Apply(Select(_, _), args) if args.length == 1 => Some(args.head)
-              case _                                             => None
-
-          case _ =>
-            None
-
-        (shape, operand)
+          case other =>
+            if accepts(other, roots) then Shape.General else halt:
+              m"""
+                this transition cannot be read here, most often because it applies a function
+                value obtained from outside; a transition may be re-run under contention, so it
+                has to be pure, and that cannot be taken on trust from an expression whose
+                behaviour is not visible. Use `revise`, which takes a function value and states
+                the obligation in its signature.
+              """
 
       case _ =>
         halt:
@@ -252,30 +213,28 @@ object atomicMacros:
           """
 
   def int
-    ( atomic:     Expr[juca.AtomicInteger],
-      transition: Expr[Int => Int],
+    ( atomic:     Term of juca.AtomicInteger,
+      transition: Term of (? <: Int => Int),
       prior:      Boolean )
   :   Macro[Int] =
 
-    import quotes.reflect.*
-
     analyse(transition, numeric = true) match
-      case (Shape.Identity, _) =>
+      case Shape.Identity =>
         '{$atomic.get()}
 
-      case (Shape.Constant, Some(operand)) =>
-        val value = operand.asExprOf[Int]
+      case Shape.Constant(operand) =>
+        val value = operand.narrow[Int]
         if prior then '{$atomic.getAndSet($value)} else '{$atomic.set($value); $value}
 
-      case (Shape.Increase, Some(operand)) =>
-        val value = operand.asExprOf[Int]
+      case Shape.Increase(operand) =>
+        val value = operand.narrow[Int]
 
         if literalOne(operand)
         then if prior then '{$atomic.getAndIncrement()} else '{$atomic.incrementAndGet()}
         else if prior then '{$atomic.getAndAdd($value)} else '{$atomic.addAndGet($value)}
 
-      case (Shape.Decrease, Some(operand)) =>
-        val value = operand.asExprOf[Int]
+      case Shape.Decrease(operand) =>
+        val value = operand.narrow[Int]
 
         if literalOne(operand)
         then if prior then '{$atomic.getAndDecrement()} else '{$atomic.decrementAndGet()}
@@ -289,7 +248,7 @@ object atomicMacros:
             var answer: Int = current
 
             while !settled do
-              val next: Int = ${Expr.betaReduce('{$transition(current)})}
+              val next: Int = ${'{$transition(current)}.term.betaReduce}
 
               // A declined transition writes nothing: no compare-and-set, and so no transfer of
               // the cache line. Java's `updateAndGet` issues one even for the identity.
@@ -297,7 +256,7 @@ object atomicMacros:
                 answer = current
                 settled = true
               else if cell.compareAndSet(current, next) then
-                answer = if ${Expr(prior)} then current else next
+                answer = if ${Term(prior)} then current else next
                 settled = true
               else
                 current = cell.get()
@@ -306,30 +265,28 @@ object atomicMacros:
           }
 
   def long
-    ( atomic:     Expr[juca.AtomicLong],
-      transition: Expr[Long => Long],
+    ( atomic:     Term of juca.AtomicLong,
+      transition: Term of (? <: Long => Long),
       prior:      Boolean )
   :   Macro[Long] =
 
-    import quotes.reflect.*
-
     analyse(transition, numeric = true) match
-      case (Shape.Identity, _) =>
+      case Shape.Identity =>
         '{$atomic.get()}
 
-      case (Shape.Constant, Some(operand)) =>
-        val value = operand.asExprOf[Long]
+      case Shape.Constant(operand) =>
+        val value = operand.narrow[Long]
         if prior then '{$atomic.getAndSet($value)} else '{$atomic.set($value); $value}
 
-      case (Shape.Increase, Some(operand)) =>
-        val value = operand.asExprOf[Long]
+      case Shape.Increase(operand) =>
+        val value = operand.narrow[Long]
 
         if literalOne(operand)
         then if prior then '{$atomic.getAndIncrement()} else '{$atomic.incrementAndGet()}
         else if prior then '{$atomic.getAndAdd($value)} else '{$atomic.addAndGet($value)}
 
-      case (Shape.Decrease, Some(operand)) =>
-        val value = operand.asExprOf[Long]
+      case Shape.Decrease(operand) =>
+        val value = operand.narrow[Long]
 
         if literalOne(operand)
         then if prior then '{$atomic.getAndDecrement()} else '{$atomic.decrementAndGet()}
@@ -343,13 +300,13 @@ object atomicMacros:
             var answer: Long = current
 
             while !settled do
-              val next: Long = ${Expr.betaReduce('{$transition(current)})}
+              val next: Long = ${'{$transition(current)}.term.betaReduce}
 
               if next == current then
                 answer = current
                 settled = true
               else if cell.compareAndSet(current, next) then
-                answer = if ${Expr(prior)} then current else next
+                answer = if ${Term(prior)} then current else next
                 settled = true
               else
                 current = cell.get()
@@ -360,19 +317,17 @@ object atomicMacros:
   // A flag has no arithmetic, so only the identity and constant shapes have an intrinsic; `!_`
   // and anything else become the retry loop.
   def bool
-    ( atomic:     Expr[juca.AtomicBoolean],
-      transition: Expr[Boolean => Boolean],
+    ( atomic:     Term of juca.AtomicBoolean,
+      transition: Term of (? <: Boolean => Boolean),
       prior:      Boolean )
   :   Macro[Boolean] =
 
-    import quotes.reflect.*
-
     analyse(transition, numeric = false) match
-      case (Shape.Identity, _) =>
+      case Shape.Identity =>
         '{$atomic.get()}
 
-      case (Shape.Constant, Some(operand)) =>
-        val value = operand.asExprOf[Boolean]
+      case Shape.Constant(operand) =>
+        val value = operand.narrow[Boolean]
         if prior then '{$atomic.getAndSet($value)} else '{$atomic.set($value); $value}
 
       case _ =>
@@ -383,13 +338,13 @@ object atomicMacros:
             var answer: Boolean = current
 
             while !settled do
-              val next: Boolean = ${Expr.betaReduce('{$transition(current)})}
+              val next: Boolean = ${'{$transition(current)}.term.betaReduce}
 
               if next == current then
                 answer = current
                 settled = true
               else if cell.compareAndSet(current, next) then
-                answer = if ${Expr(prior)} then current else next
+                answer = if ${Term(prior)} then current else next
                 settled = true
               else
                 current = cell.get()
@@ -400,18 +355,18 @@ object atomicMacros:
   // A reference cell declines by REFERENCE identity (`eq`), not `==`: a transition returning an
   // equal-but-distinct value is a genuine write, and a value type may define `==` expensively or
   // inconsistently. `Cell` is the one place where the two differ.
-  def ref[value: Type]
-    ( atomic:     Expr[juca.AtomicReference[value]],
-      transition: Expr[value => value],
+  def ref[value: Lucid]
+    ( atomic:     Term of juca.AtomicReference[value],
+      transition: Term of (? <: value => value),
       prior:      Boolean )
   :   Macro[value] =
 
     analyse(transition, numeric = false) match
-      case (Shape.Identity, _) =>
+      case Shape.Identity =>
         '{$atomic.get().asInstanceOf[value]}
 
-      case (Shape.Constant, Some(operand)) =>
-        val supplied = operand.asExprOf[value]
+      case Shape.Constant(operand) =>
+        val supplied = operand.narrow[value]
 
         if prior then '{$atomic.getAndSet($supplied).asInstanceOf[value]}
         else '{$atomic.set($supplied); $supplied}
@@ -424,13 +379,13 @@ object atomicMacros:
             var answer: value = current
 
             while !settled do
-              val next: value = ${Expr.betaReduce('{$transition(current)})}
+              val next: value = ${'{$transition(current)}.term.betaReduce}
 
               if next.asInstanceOf[AnyRef] eq current.asInstanceOf[AnyRef] then
                 answer = current
                 settled = true
               else if box.compareAndSet(current, next) then
-                answer = if ${Expr(prior)} then current else next
+                answer = if ${Term(prior)} then current else next
                 settled = true
               else
                 current = box.get().asInstanceOf[value]

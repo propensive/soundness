@@ -32,12 +32,14 @@
                                                                                                   */
 package inimitable
 
-import scala.quoted.*
+import scala.quoted.Quotes
 
 import anticipation.*
 import contingency.*
 import fulminate.*
 import gigantism.*
+import prepositional.*
+import vacuous.*
 
 object internal:
   // Where a UUID's text first departs from the canonical form, and how: eight, four, four, four
@@ -65,24 +67,8 @@ object internal:
     else
       (36, m"it has ${text.length} characters, and needs 36")
 
-  def uuid(expr: Expr[StringContext]): Macro[Uuid] =
-    import quotes.reflect.*
-
-    val text: String = expr.valueOrAbort.parts.head
-
-    // The place of the literal's text in the source, found from the `StringContext` it is a
-    // part of; the offset of a fault is counted from there.
-    def literal(term: Term): Option[Position] = term match
-      case Literal(StringConstant(_)) => Some(term.pos)
-      case Inlined(_, _, body)        => literal(body)
-      case Typed(body, _)             => literal(body)
-      case Block(_, body)             => literal(body)
-
-      case Apply(function, arguments) =>
-        (function :: arguments).iterator.flatMap(literal(_)).nextOption()
-
-      case Repeated(elements, _) => elements.iterator.flatMap(literal(_)).nextOption()
-      case _                     => None
+  def uuid(context: Term of StringContext): Macro[Uuid] =
+    val text: String = context.value.or(halt(m"the UUID is not a literal")).parts.head
 
     given Diagnostics = Diagnostics.omit
 
@@ -91,14 +77,17 @@ object internal:
         case error: Uuid.Error =>
           val (offset, reason) = fault(text)
 
-          val position: Position | Null = literal(expr.asTerm).map: origin =>
-            val start = (origin.start + offset).min((origin.end - 1).max(origin.start))
-            Position(origin.sourceFile, start, start + 1)
+          // The place of the literal's text in the source; the offset of a fault is counted
+          // from there.
+          context.parts match
+            case literal :: _ =>
+              val origin = literal.position
+              val start = (origin.start + offset).min((origin.end - 1).max(origin.start))
+              halt(m"${error.labelled}: $reason", origin.span(start, start + 1))
 
-          . orNull
-
-          halt(m"${error.labelled}: $reason", position)
+            case _ =>
+              halt(m"${error.labelled}: $reason")
 
       . protect(Uuid.parse(text.tt))
 
-    '{Uuid(${Expr(uuid.msb)}, ${Expr(uuid.lsb)})}
+    '{Uuid(${Term(uuid.msb)}, ${Term(uuid.lsb)})}

@@ -39,7 +39,7 @@ import scala.collection.immutable.Seq
 import scala.collection.immutable.VectorMap
 import scala.collection.immutable.{List, Nil, ::}
 import scala.language.dynamics
-import scala.quoted.*
+import scala.quoted.{Expr, Quotes}
 
 import anticipation.*
 import contextual.*
@@ -61,28 +61,24 @@ object internal:
   // attribute is `on`. A global attribute, such as `title`, leaves it open. An attribute which
   // is not found `on` an element may still be a global one, but one which is for other elements
   // is not an attribute of this one (#2423).
-  private def placed(using Quotes)(repr: quotes.reflect.TypeRepr): Boolean =
-    import quotes.reflect.*
-
-    repr.widen.dealias match
-      case Refinement(_, "Plane", _)     => true
-      case Refinement(parent, _, _)      => placed(parent)
-      case AndType(left, right)          => placed(left) || placed(right)
-      case _                             => false
+  private def placed(tpe: Type)(using Quotes): Boolean = tpe.widen.dealias match
+    case Type.Refinement(parent, name, _) => name.s == "Plane" || placed(parent)
+    case Type.Intersection(left, right)   => placed(left) || placed(right)
+    case _                                => false
 
   // What a rejected substitution is, and what an attribute takes, in words a reader can act on:
   // the type of the value as it would be written, without the name of the `val` it came from,
   // and the kind of the attribute by its name, not by the form the compiler prints of its type.
-  private[honeycomb] def described(using Quotes)(repr: quotes.reflect.TypeRepr): Text =
-    val name = repr.widen.dealias.typeSymbol.name
+  private[honeycomb] def described(tpe: Type)(using Quotes): Text =
+    val name: String = tpe.widen.dealias.symbol.lay("")(_.name.s)
 
     val shown: String =
-      if name.isEmpty || name.startsWith("<") || name.contains("$") then repr.widen.show else name
+      if name.isEmpty || name.startsWith("<") || name.contains("$") then tpe.widen.show.s else name
 
     ((if "AEIOUaeiou".indexOf(shown.charAt(0)) >= 0 then "an " else "a ")+shown).tt
 
-  private[honeycomb] def kind(using Quotes)(repr: quotes.reflect.TypeRepr): Text =
-    repr.dealias.typeSymbol.name match
+  private[honeycomb] def kind(tpe: Type)(using Quotes): Text =
+    tpe.dealias.symbol.lay("")(_.name.s) match
       case "Url"                           => t"a URL"
       case "Integral"                      => t"an integer"
       case "PositiveInt"                   => t"a positive integer"
@@ -106,52 +102,42 @@ object internal:
   // The names of a `ClassList[name]()`: each label of the type is checked against `CssClass`'s
   // rules here, so an invalid class name halts the expansion, and the names the expansion
   // yields need no check when the list is made.
-  def classList[name <: Label: Type]: Macro[ClassList of name] =
-    import quotes.reflect.*
-
-    def labels(repr: TypeRepr): List[String] = repr.dealias match
-      case OrType(left, right)                => labels(left) ++ labels(right)
-      case ConstantType(StringConstant(text)) => List(text)
+  def classList[name <: Label: Lucid]: Macro[(ClassList of name)] =
+    def labels(tpe: Type): List[String] = tpe.dealias match
+      case Type.Union(left, right)     => labels(left) ++ labels(right)
+      case Type.Constant(text: String) => List(text)
 
       case other =>
         halt(m"the class names should be string literals, not ${other.show}")
 
-    val limit: TypeRepr = Expr.summon[CssClass is Nominative].absolve match
-      case Some('{type limit; $nominative: (Nominative { type Limit = limit })}) =>
-        TypeRepr.of[limit]
+    val nominative = Term.summon[CssClass is Nominative].or:
+      halt(m"the rules for a CSS class name were not found")
 
-      case None =>
-        halt(m"the rules for a CSS class name were not found")
+    val limit: Type = nominative.absolve match
+      case '{type limit; $nominative: (Nominative { type Limit = limit })} => Type[limit]
 
-    val names: List[Expr[Name[CssClass]]] = labels(TypeRepr.of[name]).map: label =>
+    val names: List[Term of Name[CssClass]] = labels(Type[name]).map: label =>
       if !nomenclature.protointernal.planeAccepts(label.tt, limit)
       then halt(m"${label.tt} is not a valid CSS class name")
 
-      '{${Expr(label)}.tt.asInstanceOf[Name[CssClass]]}
+      '{${Term(label)}.tt.asInstanceOf[Name[CssClass]]}
 
-    '{new ClassList(Set(${Varargs(names)}*)) { type Topic = name }}
+    val varargs = Term.varargs[Name[CssClass]](names.to(proscenium.List))
+    '{new ClassList(Set($varargs*)) { type Topic = name }}
 
-  def extractor[parts <: Tuple: Type, origins <: Tuple: Type]
-    ( scrutinee: Expr[Html] )
+  // The lists of this file are the stdlib's, taken apart by `::`; the parts and origins which
+  // Contextual decodes, and the lists Gigantism takes, are native, and are converted where
+  // they meet.
+  def extractor[parts <: Tuple: Lucid, origins <: Tuple: Lucid](scrutinee: Term of Html)
   :   Macro[Extrapolation[Html]] =
 
-    import quotes.reflect.*
     import htmlDoms.whatwg
 
-    def recur[tuple: Type](strings: List[String]): List[String] = Type.of[tuple] match
-      case '[head *: tail] =>
-        recur[tail]
-          ( TypeRepr.of[head].literal[String]
-            . or(halt(m"an interpolator's parts are string-literal types")) :: strings )
+    val parts: List[String] = proscenium.List.iterator(Interpolation.decodeParts[parts]).toList
 
-      case _               => strings
-
-    val parts = recur[parts](Nil)
-
-    def intersect(parts: List[String], repr: TypeRepr = TypeRepr.of[Nothing]): TypeRepr =
-      parts match
-        case head :: tail => intersect(tail, OrType(repr, ConstantType(StringConstant(head))))
-        case Nil          => repr
+    def intersect(parts: List[String], tpe: Type = Type[Nothing]): Type = parts match
+      case head :: tail => intersect(tail, Type.Union(tpe, Type.Constant(head)))
+      case Nil          => tpe
 
     abortive:
       var holes: scala.collection.immutable.Map[Ordinal, Html.Hole] =
@@ -169,67 +155,78 @@ object internal:
       def nextHole() = if iterator.hasNext then iterator.next() else halt(m"too few holes")
       var index: Int = -1
 
-      var types: List[TypeRepr] = Nil
+      var types: List[Type] = Nil
 
+      // The array of extracts is mutable, so its type captures: it is a term known by a bound.
       def checkText
-        ( array: Expr[scala.Array[Any]], pattern: Html.Text, scrutinee: Expr[Html.Text] )
-      :   Expr[Boolean] =
+        ( array: Term of (? <: scala.Array[Any]), pattern: Html.Text, scrutinee: Term of Html.Text )
+      :   Term of Boolean =
 
-        '{${Expr(pattern.text)} == $scrutinee.text}
+        '{${Term(pattern.text)} == $scrutinee.text}
 
       def checkComment
-        ( array: Expr[scala.Array[Any]], pattern: Html.Comment, scrutinee: Expr[Html.Comment] )
-      :   Expr[Boolean] =
+        ( array:     Term of (? <: scala.Array[Any]),
+          pattern:   Html.Comment,
+          scrutinee: Term of Html.Comment )
+      :   Term of Boolean =
 
-        '{${Expr(pattern.text)} == $scrutinee.text}
+        '{${Term(pattern.text)} == $scrutinee.text}
 
       def checkFragment
-        ( array: Expr[scala.Array[Any]], pattern: Html.Fragment, scrutinee: Expr[Html.Fragment] )
-      :   Expr[Boolean] =
+        ( array:     Term of (? <: scala.Array[Any]),
+          pattern:   Html.Fragment,
+          scrutinee: Term of Html.Fragment )
+      :   Term of Boolean =
 
         val children = '{$scrutinee.nodes}
 
-        def elements(index: Int)(expr: Expr[Boolean]): Expr[Boolean] =
+        def elements(index: Int)(expr: Term of Boolean): Term of Boolean =
           if index == pattern.nodes.length then expr else
             val expr2 =
-              descend(array, pattern.nodes(index), '{$children(${Expr(index)})}, '{true})
+              descend(array, pattern.nodes(index), '{$children(${Term(index)}): Html}, '{true})
 
             elements(index + 1)('{$expr && $expr2})
 
         elements(0):
-          '{$scrutinee.nodes.length == ${Expr(pattern.nodes.length)}}
+          '{$scrutinee.nodes.length == ${Term(pattern.nodes.length)}}
 
       def checkElement
-        ( array: Expr[scala.Array[Any]], pattern: Html.Element, scrutinee: Expr[Html.Element] )
-      :   Expr[Boolean] =
+        ( array:     Term of (? <: scala.Array[Any]),
+          pattern:   Html.Element,
+          scrutinee: Term of Html.Element )
+      :   Term of Boolean =
 
-        def attributes(todo: List[Text])(expr: Expr[Boolean]): Expr[Boolean] = todo match
+        def attributes(todo: List[Text])(expr: Term of Boolean): Term of Boolean = todo match
           case Nil => expr
 
           case "\u0000" :: tail =>
             index += 1
-            types ::= TypeRepr.of[Map[Text, Optional[Text]]]
+            types ::= Type[Map[Text, Optional[Text]]]
             nextHole()
-            val others = Expr.ofList(pattern.attributes.keys.stdlib.toList.map(Expr(_)))
+
+            val keys = pattern.attributes.keys.stdlib.toList.map(Term(_)).to(proscenium.List)
+            val others: Term of Iterable[Text] = '{scala.List(${Term.varargs[Text](keys)}*)}
 
             ' {
                 $expr &&
-                  { $array(${Expr(index)}) = (${scrutinee}.attributes -- $others).toMap; true }
+                  { $array(${Term(index)}) = (${scrutinee}.attributes -- $others).toMap; true }
               }
 
           case head :: tail =>
             attributes(tail):
-              val boolean: Expr[Boolean] = pattern.attributes(head).let(_.s).absolve match
-                case Unset      => '{$scrutinee.attributes(${Expr(head)}) == Unset}
+              val boolean: Term of Boolean = pattern.attributes(head).let(_.s).absolve match
+                case Unset      => '{$scrutinee.attributes(${Term(head)}) == Unset}
 
                 case "\u0000" =>
                   index += 1
-                  types ::= TypeRepr.of[Text]
+                  types ::= Type[Text]
                   nextHole()
-                  '{$array(${Expr(index)}) = $scrutinee.attributes(${Expr(head)}); true}
+                  '{$array(${Term(index)}) = $scrutinee.attributes(${Term(head)}); true}
 
+                // The scrutinee is an `Optional[String]`, which the variable's type keeps
+                // (`-Zscrutinee-binders`), so the type to lift at is given.
                 case text: Text =>
-                  '{$scrutinee.attributes(${Expr(head)}) == ${Expr(text)}}
+                  '{$scrutinee.attributes(${Term(head)}) == ${Term[Text, Text](text)}}
 
               '{$expr && $boolean}
 
@@ -238,37 +235,40 @@ object internal:
         // The children access is quoted in one piece: splicing a `val children` Expr gives
         // the frozen array a reach capture (`children*.rd`) that cannot subsume into the
         // read shim's `any.rd` receiver.
-        def elements(index: Int)(expr: Expr[Boolean]): Expr[Boolean] =
+        def elements(index: Int)(expr: Term of Boolean): Term of Boolean =
           if index == pattern.children.length then expr else
             val expr2 =
               descend
                 ( array, pattern.children.readUnchecked(index),
-                  '{$scrutinee.children.readUnchecked(${Expr(index)})}, '{true} )
+                  '{$scrutinee.children.readUnchecked(${Term(index)}): Html}, '{true} )
 
             elements(index + 1)('{$expr && $expr2})
 
         val elementsChecked = elements(0):
           ' {
-              ${Expr(pattern.label)} == $scrutinee.label &&
-                $scrutinee.children.length == ${Expr(pattern.children.length)}
+              ${Term(pattern.label)} == $scrutinee.label &&
+                $scrutinee.children.length == ${Term(pattern.children.length)}
             }
 
         '{$attributesChecked && $elementsChecked}
 
       def descend
-        ( array: Expr[scala.Array[Any]], pattern: Html, scrutinee: Expr[Html], expr: Expr[Boolean] )
-      :   Expr[Boolean] =
+        ( array:     Term of (? <: scala.Array[Any]),
+          pattern:   Html,
+          scrutinee: Term of Html,
+          expr:      Term of Boolean )
+      :   Term of Boolean =
 
         pattern match
           case Html.Comment("\u0000") =>
             index += 1
             nextHole()
-            types ::= TypeRepr.of[Text]
+            types ::= Type[Text]
 
             ' {
                 $expr &&
                   $scrutinee.isInstanceOf[Html.Comment] &&
-                  { $array(${Expr(index)}) = $scrutinee.asInstanceOf[Html.Comment].text; true }
+                  { $array(${Term(index)}) = $scrutinee.asInstanceOf[Html.Comment].text; true }
               }
 
           case Html.Text("\u0000") =>
@@ -276,17 +276,17 @@ object internal:
 
             nextHole() match
               case Html.Hole.Node(label) =>
-                val tpe = whatwg.elements(label).lay(TypeRepr.of[Html.Node]): tag =>
-                  // Deliberate stdlib opt-out: the macro works in the quotes API's stdlib `List`.
-                  intersect(tag.admissible.stdlib.map(_.s).toList).asType.absolve match
-                    case '[type children <: Label; children] => TypeRepr.of[Html.Node of children]
+                val tpe = whatwg.elements(label).lay[Type](Type[Html.Node]): tag =>
+                  // Deliberate stdlib opt-out: this file's lists are the stdlib's.
+                  intersect(tag.admissible.stdlib.map(_.s).toList).absolve match
+                    case '[type children <: Label; children] => Type[Html.Node of children]
 
                 types = tpe :: types
 
               case _ =>
                 panic(m"unexpected hole type")
 
-            '{$expr && { $array(${Expr(index)}) = $scrutinee; true }}
+            '{$expr && { $array(${Term(index)}) = $scrutinee; true }}
 
           case textual@Html.Text(text) =>
             val checked = checkText(array, textual, '{$scrutinee.asInstanceOf[Html.Text]})
@@ -310,18 +310,18 @@ object internal:
 
             nextHole() match
               case Html.Hole.Element(label) =>
-                val tpe = whatwg.elements(label).lay(TypeRepr.of[Html.Element]): tag =>
-                  // Deliberate stdlib opt-out: the macro works in the quotes API's stdlib `List`.
-                  intersect(tag.admissible.stdlib.map(_.s).toList).asType.absolve match
+                val tpe = whatwg.elements(label).lay[Type](Type[Html.Element]): tag =>
+                  // Deliberate stdlib opt-out: this file's lists are the stdlib's.
+                  intersect(tag.admissible.stdlib.map(_.s).toList).absolve match
                     case '[type children <: Label; children] =>
-                      TypeRepr.of[Html.Element of children]
+                      Type[Html.Element of children]
 
                 types = tpe :: types
 
               case _ =>
                 halt(m"unexpected hole type")
 
-            '{$expr && { $array(${Expr(index)}) = $scrutinee; true }}
+            '{$expr && { $array(${Term(index)}) = $scrutinee; true }}
 
           case element: Html.Element =>
             def checked = checkElement(array, element, '{$scrutinee.asInstanceOf[Html.Element]})
@@ -331,83 +331,53 @@ object internal:
             val checked = checkFragment(array, fragment, '{$scrutinee.asInstanceOf[Html.Fragment]})
             '{$expr && $scrutinee.isInstanceOf[Html.Fragment] && $checked}
 
-      val result: Expr[Extrapolation[Html]] =
+      // The quote is given the type it is to have, which decides the type of the splice at
+      // its end; the cases below then say which of its alternatives it is.
+      val result: Term of Extrapolation[Html] =
         ' {
-            val extracts = new scala.Array[Any](${Expr(holes.size)})
+            val extracts = new scala.Array[Any](${Term(holes.size)})
             val matches: Boolean = ${descend('extracts, html, scrutinee, '{true})}
 
-            $ {
-                if holes.size == 0 then '{matches}
-                else if holes.size == 1
-                then '{if !matches then None else Some(extracts(0).asInstanceOf[Html])}
-                else '{if !matches then None else Some(Tuple.fromArray(extracts))}
-              }
+            ( $ {
+                  if holes.size == 0 then '{matches}
+                  else if holes.size == 1
+                  then '{if !matches then None else Some(extracts(0).asInstanceOf[Html])}
+                  else '{if !matches then None else Some(Tuple.fromArray(extracts))}
+                }: Extrapolation[Html] )
           }
 
-      types.length match
-        case 0 =>
+      types match
+        case Nil =>
           '{$result.asInstanceOf[Boolean]}
 
-        case 1 => types.head.asType.absolve match
+        case only :: Nil => only.absolve match
           case '[type result <: Html; result] =>
             '{$result.asInstanceOf[Option[result]]}
 
         case _ =>
-          AppliedType(defn.TupleClass(types.length).info.typeSymbol.typeRef, types.reverse)
-          . asType
-          . absolve match
+          Type.tuple(types.reverse.to(proscenium.List)*).absolve match
             case '[type result <: Tuple; result] =>
               '{$result.asInstanceOf[Option[result]]}
 
-  def interpolator[parts <: Tuple: Type, origins <: Tuple: Type]
-    ( insertions0: Expr[Seq[Any]] )
+  def interpolator[parts <: Tuple: Lucid, origins <: Tuple: Lucid](insertions0: Term of Seq[Any])
   :   Macro[Html] =
 
-    import quotes.reflect.*
     import htmlDoms.whatwg
     import Html.Hole
 
-    def recur[tuple: Type](strings: List[String]): List[String] = Type.of[tuple] match
-      case '[head *: tail] =>
-        recur[tail]
-          ( TypeRepr.of[head].literal[String]
-            . or(halt(m"an interpolator's parts are string-literal types")) :: strings )
+    val parts: List[String] = proscenium.List.iterator(Interpolation.decodeParts[parts]).toList
 
-      case _               => strings
-
-    val parts = recur[parts](Nil)
-
-    // Decode Origins into a List[(Int, Int)] of (start, end) source offsets per part.
-    def recurOrigins[tuple: Type](acc: List[(Int, Int)]): List[(Int, Int)] =
-      Type.of[tuple] match
-        case '[head *: tail] =>
-          val pair = TypeRepr.of[head].dealias match
-            case AppliedType(_, List(ConstantType(IntConstant(s)), ConstantType(IntConstant(e)))) =>
-              (s, e)
-
-            case _ =>
-              (0, 0)
-
-          recurOrigins[tail](pair :: acc)
-
-        // The Origins tuple is built innermost-first, so it is already reversed;
-        // prepend-accumulation restores source order (matching `recur` for the parts).
-        case _ =>
-          acc
-
-    val partOrigins: List[(Int, Int)] = recurOrigins[origins](Nil)
+    // The (start, end) source offsets of each part.
+    val partOrigins: List[(Int, Int)] =
+      proscenium.List.iterator(Interpolation.decodeOrigins[origins]).toList
 
     // Map a parser char-offset (within the joined input) back to a source-file
     // Position. Uses Interpolation.buildMapping so escape sequences in the
     // source (\n, \t, \uHHHH, $$, etc.) correctly resolve to the longer
     // source span. The Scala compiler's lit.pos.end is unreliable for parts
     // containing $$, so we walk forward from lit.pos.start instead.
-    val sourceFile = Position.ofMacroExpansion.sourceFile
-    val macroPos = Position.ofMacroExpansion
-
-    val sourceContent: Optional[String] = sourceFile.content match
-      case Some(s: String) => s
-      case _               => Unset
+    val macroPos = Position.expansion
+    val sourceContent: Optional[String] = macroPos.content.let(_.s)
 
     val perPart: IndexedSeq[((String, Int), Int -> Int)] =
       parts.zip(partOrigins).map: (part, origin) =>
@@ -439,15 +409,15 @@ object internal:
           val endIn = (inPart + len.max(1)).min(part.length)
           val rawStart = (srcStart + mapping(inPart)).max(srcStart)
           val rawEnd = (srcStart + mapping(endIn)).max(rawStart + 1)
-          return Position(sourceFile, rawStart, rawEnd)
+          return macroPos.span(rawStart, rawEnd)
 
         acc += partLen + 1
         i += 1
 
       macroPos
 
-    val insertions: Seq[Expr[Any]] = insertions0.absolve match
-      case Varargs(insertions) => insertions
+    val insertions: Seq[Term of Any] = insertions0.absolve match
+      case Term.Varargs(insertions) => proscenium.List.iterator(insertions).toList
 
     var holes: scala.collection.immutable.Map[Ordinal, Html.Hole] =
       scala.collection.immutable.Map()
@@ -471,11 +441,12 @@ object internal:
 
       // A type member of a refined type, by name: the `Topic` of a piece of HTML, or the `Form`
       // of a renderer, each of which is the elements the HTML may be.
-      def member(repr: TypeRepr, name: String): Optional[TypeRepr] = repr.dealias match
-        case Refinement(_, `name`, TypeBounds(_, upper)) => upper
-        case Refinement(parent, _, _)                    => member(parent, name)
+      def member(tpe: Type, name: String): Optional[Type] = tpe.dealias match
+        case refinement @ Type.Refinement(parent, label, _) => refinement.info match
+          case Type.Bounds(_, upper) if label.s == name => upper
+          case _                                        => member(parent, name)
 
-        case AndType(left, right) =>
+        case Type.Intersection(left, right) =>
           member(left, name).or(member(right, name))
 
         case _ => Unset
@@ -483,11 +454,11 @@ object internal:
       // Refuses HTML which may be an element the parent does not admit, given the type which
       // lists the elements it may be. Nothing is refused where that type does not say, or where
       // the parent takes its content model from its own parent, as `<a>` does.
-      def admit(tag: Text, elements: Optional[TypeRepr], position: Position): Unit =
-        def labels(repr: TypeRepr): Optional[scala.List[String]] = repr.dealias match
-          case ConstantType(StringConstant(label)) => scala.List(label)
+      def admit(tag: Text, elements: Optional[Type], position: Position): Unit =
+        def labels(tpe: Type): Optional[scala.List[String]] = tpe.dealias match
+          case Type.Constant(label: String) => scala.List(label)
 
-          case OrType(left, right) =>
+          case Type.Union(left, right) =>
             labels(left).let: left => labels(right).let(left ++ _)
 
           case _ =>
@@ -504,42 +475,36 @@ object internal:
       // the elements of its `Form`, and each must be a child the parent takes (#2450). The form
       // was asked to include the parent's own tag, which is true of no renderer of children, so
       // a renderable value was shown as text.
-      def renderer[value: Type](tag: Text, position: Position): Optional[Expr[Renderable]] =
-        Expr.summon[(? >: value) is Renderable] match
-          case Some('{$renderable: Renderable}) =>
-            admit(tag, member(renderable.asTerm.tpe.widen, "Form"), position)
-            renderable
-
-          case _ =>
-            Unset
+      def renderer[value: Lucid](tag: Text, position: Position): Optional[Term of Renderable] =
+        Term.summon[(? >: value) is Renderable].let: (found: Term) =>
+          found.absolve match
+            case '{$renderable: Renderable} =>
+              admit(tag, member(renderable.term.tpe.widen, "Form"), position)
+              renderable.term
 
       // The HTML of a list whose elements are HTML, or are renderable as HTML for this parent:
       // a fragment of each element's nodes, in order. `Unset` for anything else.
-      def elements(tag: Text, repr: TypeRepr, list: Expr[Any]): Optional[Expr[Html]] =
-        val position = list.asTerm.underlyingArgument.pos
+      def elements(tag: Text, tpe: Type, list: Term): Optional[Term of (? <: Html)] =
+        val position = list.underlying.position
 
         // The type of a list's elements. A list written out has the type of a list which is
         // known to have an element, an intersection, so each side is looked at.
-        def element(repr: TypeRepr): Optional[TypeRepr] = repr.dealias match
-          case wide@AppliedType(_, scala.List(element))
-            if wide <:< TypeRepr.of[proscenium.List[Any]] =>
+        def element(tpe: Type): Optional[Type] = tpe.dealias match
+          case wide @ Type.Applied(_, element) if wide <:< Type[proscenium.List[Any]] => element
+          case Type.Intersection(left, right) => element(left).or(element(right))
+          case Type.Refinement(parent, _, _)  => element(parent)
+          case _                              => Unset
 
-            element
-
-          case AndType(left, right)     => element(left).or(element(right))
-          case Refinement(parent, _, _) => element(parent)
-          case _                        => Unset
-
-        element(repr.widen).let: element =>
-          element.asType.absolve match
+        element(tpe.widen).let[Optional[Term of (? <: Html)]]: element =>
+          element.absolve match
             case '[element] =>
-              val items = list.asExprOf[proscenium.List[element]]
+              val items = list.narrow[proscenium.List[element]]
 
-              if element <:< TypeRepr.of[Html] then
+              if element <:< Type[Html] then
                 admit(tag, member(element.widen, "Topic"), position)
                 '{Html.Fragment(Html.nodes($items.asInstanceOf[proscenium.List[Html]])*)}
               else
-                renderer[element](tag, position).let: renderable =>
+                renderer[element](tag, position).let[Term of (? <: Html)]: renderable =>
                   ' {
                       val renderer = $renderable
 
@@ -550,217 +515,180 @@ object internal:
                     }
 
       // The quotes API's own lists are walked through the stdlib's iterator (a reflect boundary).
-      val iterator: scala.collection.Iterator[Expr[Any]] =
-        holes.to(List).sortBy(_(0).n0).map(_(1)).zip(insertions).map: (hole, expr) =>
+      val iterator: scala.collection.Iterator[Term of (? <: Any)] =
+        val pairs = holes.to(List).sortBy(_(0).n0).map(_(1)).zip(insertions)
+
+        pairs.map[Term of (? <: Any)]: (hole, expr) =>
+          def position: Position = expr.underlying.position
+
           expr.absolve match
             case '{$expr: value} => hole match
               case Hole.Attribute(tag, attribute) =>
-                ConstantType(StringConstant(tag.s)).asType.absolve match
-                  case '[tag] => ConstantType(StringConstant(attribute.s)).asType.absolve match
+                (Type.Constant(tag.s): Type).absolve match
+                  case '[tag] => (Type.Constant(attribute.s): Type).absolve match
                     case '[attribute] =>
-                      Expr.summon[attribute is Attribute in Whatwg on (? >: tag)]
-                      . orElse:
-                          Expr.summon[attribute is Attribute in Whatwg].filter: global =>
-                            !placed(global.asTerm.tpe)
+                      val found: Optional[Term] =
+                        Term.summon[attribute is Attribute in Whatwg on (? >: tag)].or:
+                          Term.summon[attribute is Attribute in Whatwg].let: global =>
+                            if placed(global.tpe) then Unset else global
 
-                      . match
+                      val typeclass = found.or:
+                        halt
+                          ( m"the attribute $attribute cannot be used on the element <$tag>",
+                            position )
+
+                      typeclass.absolve match
                         case
-                          Some
-                            ( ' {
-                                  type result
-                                  $typeclass: Attribute { type Topic = result }
-                                } ) =>
+                          ' {
+                              type result
+                              $typeclass: Attribute { type Topic = result }
+                            } =>
 
-                          Expr.summon[(? >: value) is Attributive to result] match
-                            case Some('{$attributive}) =>
-                              '{$attributive.attribute(${Expr(attribute)}, $expr).let(_(1))}
+                          val attributive = Term.summon[(? >: value) is Attributive to result].or:
+                            halt
+                              ( m"""
+                                  ${described(Type[value])} cannot be the value of the
+                                  attribute $attribute, which takes ${kind(Type[result])}
+                                """,
+                                position )
 
-                            case _ =>
-                              halt
-                                ( m"""
-                                    ${described(TypeRepr.of[value])} cannot be the value of the
-                                    attribute $attribute, which takes ${kind(TypeRepr.of[result])}
-                                  """,
-                                  expr.asTerm.underlyingArgument.pos )
-
-                        case _ =>
-                          halt
-                            ( m"the attribute $attribute cannot be used on the element <$tag>",
-                              expr.asTerm.underlyingArgument.pos )
+                          '{$attributive.attribute(${Term(attribute)}, $expr).let(_(1))}
 
               case Hole.Element(tag) =>
-                ConstantType(StringConstant(tag.s)).asType.absolve match
-                  case '[tag] => Expr.summon[(? >: value) is Renderable in (? >: tag)] match
-                    case Some('{$renderable: Renderable}) =>
-                      // Widened eagerly: joining the branch types under capture
-                      // checking decorates the summoned evidence's skolem, which
-                      // then fails to unify (the macro only needs `Expr[Any]`).
-                      ('{$renderable.render($expr)}: Expr[Any])
-
-                    case _ =>
+                (Type.Constant(tag.s): Type).absolve match
+                  case '[tag] =>
+                    val found = Term.summon[(? >: value) is Renderable in (? >: tag)].or:
                       halt
                         ( m"""
-                            a value of ${TypeRepr.of[value].show} is not renderable inside a <$tag>
+                            a value of ${Type[value].show} is not renderable inside a <$tag>
                             element
                           """,
-                          expr.asTerm.underlyingArgument.pos )
+                          position )
+
+                    found.absolve match
+                      case '{$renderable: Renderable} => '{$renderable.render($expr)}
 
               // A value which is already HTML is put in as the nodes it is. Its type says which
               // elements it may be, and each must be one the parent admits, as it would have to
               // be were it written in the literal (#2576).
-              case Hole.Node(tag) if TypeRepr.of[value] <:< TypeRepr.of[Html] =>
-                admit
-                  ( tag, member(TypeRepr.of[value].widen, "Topic"),
-                    expr.asTerm.underlyingArgument.pos )
-
-                (expr.asExprOf[Html]: Expr[Any])
+              case Hole.Node(tag) if Type[value] <:< Type[Html] =>
+                admit(tag, member(Type[value].widen, "Topic"), position)
+                expr.term.narrow[Html]
 
               // A list is put in element by element, where its elements are HTML or can be
               // rendered as HTML for this parent; without this, the list as a whole was shown,
               // and its text put in as one text node (#2450).
-              case Hole.Node(tag) if elements(tag, TypeRepr.of[value], expr).present =>
-                val html = elements(tag, TypeRepr.of[value], expr)
-                (html.or(halt(m"the list cannot be rendered")): Expr[Any])
+              case Hole.Node(tag) if elements(tag, Type[value], expr).present =>
+                elements(tag, Type[value], expr).or(halt(m"the list cannot be rendered"))
 
               case Hole.Node(tag) =>
-                val position = expr.asTerm.underlyingArgument.pos
-
-                renderer[value](tag, position).let: renderable =>
-                  // Widened eagerly: joining the branch types under capture checking decorates
-                  // the summoned evidence's skolem, which then fails to unify (the macro only
-                  // needs `Expr[Any]`).
-                  val rendered: Expr[Any] =
+                renderer[value](tag, position).lay[Term of (? <: Any)]
+                  ( Term.summon[(? >: value) is Showable].lay[Term of (? <: Any)]
+                      ( halt
+                          ( m"""
+                              ${described(Type[value])} is not renderable or showable
+                              inside a <$tag> element
+                            """,
+                            position ) ):
+                      found =>
+                        found.absolve match
+                          case '{$showable: Showable} => '{Html.Text($showable.text($expr))} ):
+                  renderable =>
                     ' {
                         val renderer = $renderable
                         renderer.render($expr.asInstanceOf[renderer.Self]): Html
                       }
 
-                  rendered
-
-                . or:
-                    Expr.summon[(? >: value) is Showable] match
-                      case Some('{$showable: Showable}) =>
-                        '{Html.Text($showable.text($expr))}
-
-                      case _ =>
-                        halt
-                          ( m"""
-                              ${described(TypeRepr.of[value])} is not renderable or showable
-                              inside a <$tag> element
-                            """,
-                            position )
-
-              case Hole.Comment => Expr.summon[(? >: value) is Showable] match
-                case Some(showable) =>
-                  '{$showable.text($expr)}
-
-                case None =>
+              case Hole.Comment | Hole.Text =>
+                val showable = Term.summon[(? >: value) is Showable].or:
                   halt
                     ( m"""
-                        ${described(TypeRepr.of[value])} cannot be shown as text, so it cannot be
+                        ${described(Type[value])} cannot be shown as text, so it cannot be
                         substituted here
                       """,
-                      expr.asTerm.underlyingArgument.pos )
+                      position )
 
-              case Hole.Text => Expr.summon[(? >: value) is Showable] match
-                case Some(showable) =>
-                  '{$showable.text($expr)}
-
-                case None =>
-                  halt
-                    ( m"""
-                        ${described(TypeRepr.of[value])} cannot be shown as text, so it cannot be
-                        substituted here
-                      """,
-                      expr.asTerm.underlyingArgument.pos )
+                '{$showable.text($expr)}
 
               case Hole.Tagbody =>
                 // A reflection-level test rather than a quoted type pattern
                 // (`case '[Map[Text, Optional[Text]]]`), which fails to unify
                 // against the capture-decorated scrutinee under capture checking.
-                if TypeRepr.of[value] <:< TypeRepr.of[Map[Text, Optional[Text]]] then expr else
+                if Type[value] <:< Type[Map[Text, Optional[Text]]] then expr.term else
                   halt
                     ( m"""
-                        only a ${TypeRepr.of[Map[Text, Optional[Text]]].show} can be applied in a
+                        only a ${Type[Map[Text, Optional[Text]]].show} can be applied in a
                         tag body
                       """,
-                      expr.asTerm.underlyingArgument.pos )
+                      position )
 
         . iterator
 
       // The nodes of a list of pieces of HTML. Each is a node, unless it was substituted, when it
       // may be a fragment of several: then the nodes are gathered when the code runs.
-      def nodes(pieces: Seq[Expr[Html]]): Expr[Array[Html.Node]^{}] =
+      def nodes(pieces: Seq[Term of (? <: Html)]): Expr[Array[Html.Node]^{}] =
         // Cast-erased: both arrays are frozen, though as the result of a quote each has a type
         // which says only that it can be read.
         val array: Expr[Any] =
-          if pieces.forall(_.isExprOf[Html.Node])
-          then '{Array[Html.Node](${Varargs(pieces.map(_.asExprOf[Html.Node]))}*)}
-          else '{Html.nodes(proscenium.List[Html](${Varargs(pieces)}*))}
+          if pieces.forall(_.tpe <:< Type[Html.Node]) then
+            val terms = pieces.map(_.narrow[Html.Node]).to(proscenium.List)
+            '{Array[Html.Node](${Term.varargs[Html.Node](terms)}*)}
+          else
+            '{Html.nodes(proscenium.List[Html](${Term.varargs[Html](pieces.to(proscenium.List))}*))}
 
         array.asInstanceOf[Expr[Array[Html.Node]^{}]]
 
-      def serialize(html: Html): Seq[Expr[Html]] = html match
+      def serialize(html: Html): Seq[Term of (? <: Html)] = html match
         case Html.Fragment(children*) => children.flatMap(serialize(_))
 
         case Html.Element(label, attributes, children, foreign) =>
-          val exprs = attributes.iterator.stdlib.toList.map: (key, value) =>
-            ' {
-                ( ${Expr(key)},
-                  $ {
-                      // The text is lifted as a `String` and ascribed: under capture checking
-                      // the code which `Text`'s own lifting makes is not taken for an
-                      // `Optional[Text]`, and a literal attribute did not compile (#2574).
-                      if value == "\u0000".tt then iterator.next().asExprOf[Optional[Text]]
-                      else if value == Unset then '{Unset: Optional[Text]}
-                      else '{(${Expr(value.asInstanceOf[Text].s)}.tt: Optional[Text])}
-                    } )
-              }
+          val pairs = attributes.iterator.stdlib.toList.map[Term of (Text, Optional[Text])]:
+            (key, value) =>
+              // The text is lifted as a `String` and ascribed: under capture checking
+              // the code which `Text`'s own lifting makes is not taken for an
+              // `Optional[Text]`, and a literal attribute did not compile (#2574).
+              val content: Term of Optional[Text] =
+                if value == "\u0000".tt then iterator.next().narrow[Optional[Text]]
+                else if value == Unset then '{Unset: Optional[Text]}
+                else '{(${Term(value.asInstanceOf[Text].s)}.tt: Optional[Text])}
 
-            . asExprOf[(Text, Optional[Text])]
+              '{(${Term(key)}, $content)}
 
-          val attrs = '{Attributes(${Expr.ofList(exprs)}*)}
+          val list = Term.list[(Text, Optional[Text])](pairs.to(proscenium.List))
+          val attrs = '{Attributes($list*)}
           // Cast-erased: the per-element `Expr` types are fresh-decorated, which an
           // outer seal cannot reach.
           val elements = nodes(children.stdlib.toList.flatMap(serialize(_)))
 
-          List('{Html.Element(${Expr(label)}, $attrs, $elements, ${Expr(foreign)})})
+          List[Term of (? <: Html)]:
+            '{Html.Element(${Term(label)}, $attrs, $elements, ${Term(foreign)})}
 
         case Html.Doctype(text) =>
           if text.contains(t"\u0000")
           then halt(m"cannot substitute into a document type declaration")
-          else List('{Html.Doctype(${Expr(text)})})
+          else List[Term of (? <: Html)]('{Html.Doctype(${Term(text)})})
 
         case Html.Comment(text) =>
-          // Deliberate stdlib opt-out: `recur` below walks the stdlib `List` the quotes API uses.
-          val parts = text.cut(t"\u0000").stdlib.map(_.s)
-
-          def recur(parts: List[String], expr: Expr[String]): Expr[String] = parts match
-            case Nil => expr
-
-            case head :: tail =>
-              recur(tail, '{$expr+${iterator.next().asExprOf[Text]}+${Expr(head)}})
-
-          val content = recur(parts.tail, Expr(parts.head))
-
-          List('{Html.Comment($content.tt)})
+          List[Term of (? <: Html)]('{Html.Comment(${substituted(text)}.tt)})
 
         case Html.Text("\u0000") =>
-          List(iterator.next().asExprOf[Html])
+          List[Term of (? <: Html)](iterator.next().narrow[Html])
 
         case Html.Text(text) =>
-          // Deliberate stdlib opt-out: `recur` below walks the stdlib `List` the quotes API uses.
-          val parts = text.cut(t"\u0000").stdlib.map(_.s)
+          List[Term of (? <: Html)]('{Html.Text(${substituted(text)}.tt)})
 
-          def recur(parts: List[String], expr: Expr[String]): Expr[String] = parts match
-            case Nil => expr
+      // The text of a comment or of a text node, with whatever is substituted into it.
+      def substituted(text: Text): Term of String =
+        // Deliberate stdlib opt-out: `recur` below walks this file's stdlib `List`.
+        val parts = text.cut(t"\u0000").stdlib.map(_.s)
 
-            case head :: tail =>
-              recur(tail, '{$expr+${iterator.next().asExprOf[Text]}+${Expr(head)}})
+        def recur(parts: List[String], term: Term of String): Term of String = parts match
+          case Nil => term
 
-          val content = recur(parts.tail, Expr(parts.head))
+          case head :: tail =>
+            recur(tail, '{$term+${iterator.next().narrow[Text]}+${Term(head)}})
 
-          List('{Html.Text($content.tt)})
+        recur(parts.tail, Term(parts.head))
 
       def resultType(html: Html): scala.collection.immutable.Set[String] = html match
         case Html.Text(_)               => scala.collection.immutable.Set("#text")
@@ -769,22 +697,24 @@ object internal:
         case Html.Comment(_)            => scala.collection.immutable.Set()
         case Html.Doctype(_)            => scala.collection.immutable.Set()
 
-      resultType(html)
-      . map: label => ConstantType(StringConstant(label))
-      . foldLeft(TypeRepr.of[Nothing]): (left, right) => OrType(left, right)
-      . asType
-      . absolve match
+      val topic: Type =
+        resultType(html).toList.foldLeft(Type[Nothing]: Type): (left, right) =>
+          Type.Union(left, Type.Constant(right))
+
+      topic.absolve match
         case '[type topic <: Label; topic] =>
+          // Each alternative is an `Expr` of its own type, so that the splice has the type
+          // which is their union: a term which is only bounded would be spliced as `Any`.
           ' {
               $ {
                   serialize(html).absolve match
-                    case List(one: Expr[?]) if one.isExprOf[Html.Node] => html.absolve match
-                      case _: Html.Text    => one.asExprOf[Html.Text]
-                      case _: Html.Element => one.asExprOf[Html.Element]
-                      case _: Html.Comment => one.asExprOf[Html.Comment]
-                      case _: Html.Doctype => one.asExprOf[Html.Doctype]
+                    case Seq(one) if one.tpe <:< Type[Html.Node] => html.absolve match
+                      case _: Html.Text    => one.narrow[Html.Text].expr
+                      case _: Html.Element => one.narrow[Html.Element].expr
+                      case _: Html.Comment => one.narrow[Html.Comment].expr
+                      case _: Html.Doctype => one.narrow[Html.Doctype].expr
 
-                    case many               => '{Html.Fragment(${nodes(many)}*)}
+                    case many => '{Html.Fragment(${nodes(many)}*)}
                 }
 
               . of[topic]
@@ -792,17 +722,17 @@ object internal:
             }
 
 
-  def attributes[result: Type, thisType <: Tag to result: Type]
-    ( tag: Expr[Tag], presets: Expr[Map[Text, Text]], attributes0: Expr[Seq[(String, Any)]] )
+  def attributes[result: Lucid, thisType <: Tag to result: Lucid]
+    ( tag:         Term of Tag,
+      presets:     Term of Map[Text, Text],
+      attributes0: Term of Seq[(String, Any)] )
   :   Macro[result] =
 
-    import quotes.reflect.*
+    val arguments: Seq[Term of (String, Any)] = attributes0.absolve match
+      case Term.Varargs(arguments) => proscenium.List.iterator(arguments).toList
 
-    val arguments = attributes0.absolve match
-      case Varargs(arguments) => arguments
-
-    val attributes: Seq[Expr[Optional[(Text, Optional[Text])]]] =
-      Type.of[thisType].absolve match
+    val attributes: Seq[Term of Optional[(Text, Optional[Text])]] =
+      Type[thisType].absolve match
         case
           ' [
               type topic <: Label
@@ -810,49 +740,52 @@ object internal:
               Tag { type Topic = topic; type Form = form }
             ] =>
 
-          arguments.map: argument =>
+          val topic: String = Type[topic] match
+            case Type.Constant(topic: String) => topic
+            case _                            => halt(m"unexpected type")
+
+          arguments.map[Term of Optional[(Text, Optional[Text])]]: argument =>
             argument.absolve match
-              case '{($key, $value: value)} =>
-                TypeRepr.of[topic].literal[String].let: topic =>
-                  key.asTerm match
-                    case Literal(StringConstant(key)) =>
-                      if key == "" then halt(m"HTML tag attributes must be named")
-                      else ConstantType(StringConstant(key)).asType.absolve match
-                        case '[type key <: Label; key] =>
-                          Expr.summon[key is Attribute in form on (? >: topic)]
-                          . orElse:
-                              Expr.summon[key is Attribute in form].filter: global =>
-                                !placed(global.asTerm.tpe)
+              case '{($key, $value: value)} => key.term match
+                case Term.Literal(key: String) =>
+                  if key == "" then halt(m"HTML tag attributes must be named")
+                  else (Type.Constant(key): Type).absolve match
+                    case '[type key <: Label; key] =>
+                      val found: Optional[Term] =
+                        Term.summon[key is Attribute in form on (? >: topic)].or:
+                          Term.summon[key is Attribute in form].let: global =>
+                            if placed(global.tpe) then Unset else global
 
-                          . match
-                            case Some('{type result; $expr: Attribute { type Topic = result }}) =>
-                              Expr.summon[(? >: value) is Attributive to result] match
-                                case Some('{$converter: Attributive}) =>
-                                  // Lift the key as a `String` and reconstruct the `Text` at
-                                  // runtime (`.tt`): splicing a lifted opaque `Text` literal into a
-                                  // capture-checked consumer would demand a spurious `Text^` on it.
-                                  '{$converter.attribute(${Expr(key)}.tt, $value)}
+                      val typeclass = found.or:
+                        halt(m"the attribute $key cannot be used on the element <$topic>")
 
-                                case _ => halt:
-                                  m"""
-                                    ${described(TypeRepr.of[value])} cannot be the value of the attribute $key,
-                                    which takes ${kind(TypeRepr.of[result])}
-                                  """
+                      typeclass.absolve match
+                        case '{type result; $expr: Attribute { type Topic = result }} =>
+                          val attributive =
+                            Term.summon[(? >: value) is Attributive to result].or:
+                              halt:
+                                m"""
+                                  ${described(Type[value])} cannot be the value of the attribute
+                                  $key, which takes ${kind(Type[result])}
+                                """
 
-                            case _ =>
-                              halt(m"the attribute $key cannot be used on the element <$topic>")
+                          attributive.absolve match
+                            case '{$converter: Attributive} =>
+                              // Lift the key as a `String` and reconstruct the `Text` at
+                              // runtime (`.tt`): splicing a lifted opaque `Text` literal into a
+                              // capture-checked consumer would demand a spurious `Text^` on it.
+                              '{$converter.attribute(${Term(key)}.tt, $value)}
 
-                    case _ =>
-                      halt(m"unable to determine attribute key type")
-
-                . or(halt(m"unexpected type"))
+                case _ =>
+                  halt(m"unable to determine attribute key type")
 
     // The presets are widened to the attribute map's value type so that the concatenation's
     // two operands agree; it is right-biased, so a supplied attribute overrides a preset.
     val presets2 = '{$presets: Map[Text, Optional[Text]]}
-    val supplied = '{proscenium.List.from(${Expr.ofList(attributes)}).compact.to[Map]}
+    val list = Term.list[Optional[(Text, Optional[Text])]](attributes.to(proscenium.List))
+    val supplied = '{$list.compact.to[Map]}
     val attrsExpr = '{Attributes.from($presets2 + $supplied)}
-    '{$tag.node($attrsExpr)}.asExprOf[result]
+    '{$tag.node($attrsExpr)}.term.narrow[result]
 
   // The frozen `Array[String | Null]^{}` itself: pure under `-Zfrozen-pure`, which classifies
   // an opaque alias over a frozen array as deriving from no capability class.

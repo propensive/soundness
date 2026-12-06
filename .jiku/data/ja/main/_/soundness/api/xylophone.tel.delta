@@ -346,3 +346,40 @@ jiku 2 language
 
 @ 0 1 0 1bf7526fd025363f19350d5ea5e22009
 + entry .Xml2   木を実体化する読み取り経路と `in[Text over Xml]` を持つ、`Xml` のコンパニオンのレイヤー
+
+@ 0 7 0 13f682008637905c1c08275fd97b0def
++       `Inlinable` は `Xml.Parsable` のマクロ時における対応物である。それは型クラスであり、その `#parse` はマクロ時の生成器で、開かれた要素のすぐ内側に位置する `Xml.Reader` の `Term` を受け取り、デコードされた値の `Term` を返す。生成するマクロはそれを、組み立てるパーサーにそのままスプライスする。
++       入れ子のレコード、コレクションの収集、独自の末端のパーサーはすべて、実行時の振り分けも、インスタンスの配列も、合成されたパーサー間のアダプターの経由もない、一つの単相のパーサーにインライン化される。
++       これは JSON のための jacinta の `Inlinable` にそのまま従う。
+
+@ 0 14 0 1b781860cb61980a1c147718ff63881e
++         `Inlinable` given は普通の実行時の値なので、生成器がその `parse` を呼ぶには、マクロの中で given を評価するしかない。それにはステージングコンパイラが必要であり、それとともに `xylophone.core` が依存しないコンパイラの jar も必要になる。
++         `xylophone.staged` モジュールが実装を持ち、それがマクロのクラスパスにあればコンパニオンが名前でそれを読み込む。なければ `summon` は `None` で、そうしたフィールドは実行時の継ぎ目を取る。
++     entry .summon   フィールドの型に対する実際のインスタンス。ステージングコンパイラが使えて、それが見つけた場合
++     entry .discriminantAttribute   シールされた直和の `Discriminable in Xml` が振り分けに使う属性（あれば）
++     entry #summon   フィールドの型に対する実際のインスタンス、または `None`
++     entry #discriminantAttribute   直和の判別属性、または `None`
++   entry .derived   ケースクラスに対する構造的なインスタンス
++       `parse` が呼ばれたときに `Self` をリフレクトするので、マクロは要らない。`Lucid[Self]` は呼び出しとともに届く。
++   entry .ForXml   `derives` 節のキャリア：`case class Play(…) derives Inlinable.ForXml`
+
+@ 0 26 0 087cfe6c8f8db09c03dffaea999475dd
++         `Self` で型付けされた型クラスには型パラメーターがないので、`derives` 節に現れることができない。`ForXml[value]` は `value is Inlinable` *である*パラメーター化されたサブトレイトであり、型のコンパニオンに合成され、ステージングの召喚がそこでそれを見つける。
++         解決の段階は委譲先を取り出すので、構造的なインスタンスは生成器としての同一性を保つ。
++     entry .derived   `Inlinable.derived[value]` の上のキャリア
++     entry #parse   包んだインスタンスに委譲する
++     entry #absent   包んだインスタンスに委譲する
++   entry .int   `Int` の生成器：`Xml.intParsable` と同じ読み取りで、存在しないときは `0`
++   entry .long   `Long` の生成器
++   entry .double   `Double` の生成器
++   entry .float   `Float` の生成器
++   entry .boolean   `Boolean` の生成器
++   entry .text   `Text` の生成器：要素のテキスト、または `Xml.Error.Reason.Untextual`
++   entry .string   `String` の生成器
++   entry .iterable   インライン化可能な要素型の任意の `Iterable` の生成器
++       フィールドの位置では、レコードの生成器はこれを呼ばない。同じ名前の子を、それぞれ要素自身の生成器を通じて集める。
++       単独では、実行時の `Xml.Parsable.iterable` と同じく、一つの要素を要素一つのコレクションとして読む。
++   entry #parse   生成器：リーダーの `Term` から値の `Term` へ
++       リーダーは、現在の要素が開かれた直後の位置にある。`Quotes` と `Lucid[Self]` は呼び出しとともに届く。
++   entry #absent   その名前を持つ子がないときに、この型のフィールドが与えるもの
++       実行時のインスタンスを写したものである。上書きされない限り `Xml.Error.Reason.Missing` による中断であり、プリミティブのインスタンスはエラーを発生させて番兵の値で続行し、コレクションは空になり、レコードは一度だけエラーを発生させて `Default` を取るか、フィールドが存在しないものとして組み立てる。

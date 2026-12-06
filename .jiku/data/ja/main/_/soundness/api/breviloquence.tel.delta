@@ -138,7 +138,28 @@ jiku 2 language
 +       マップを走査して位置を巻き戻し、結果はそのキーのテキストの値であり、項目がマップでない、そのキーがない、または値がテキストでないときは `null` である。
 +       マップは走査の間バッファーに保持され（バッファーが一つの項目を超えて大きくなる唯一の場所である）、バリアント自身のパースが始まる前に解放される。
 
-@ 0 39 0 00b65a2cbea3d3a80d1804df114e9c5d
+@ 0 9 0 07eef0bad29ebc49145cfe24bc6a9b08
++       `Inlinable` は `Cbor.Parsable` と `Cbor.Printable` のマクロ時の対応物であり、メソッドがマクロ時のコード生成器である型クラスである。
++       インスタンスはリーダーの `Term` を受け取り、パースした値の `Term` を返す（あるいは値と生産者を受け取り、書き込みのコードを返す）。
++       生成するマクロはそれを、一つの平坦で単相的なパーサーまたはプリンターに直接スプライスする。
++       入れ子のレコード、コレクションのループ、バリアントの振り分け、独自のリーフのパーサーはすべてインライン化され、実行時の振り分けもアダプターの経由もない。
++       ユーザー向けの入口は `.parsable` と `.printable` であり、ケースクラス、または `Discriminable in Cbor` が `Cbor.discriminatedUnion` であるシールされた階層について、`Cbor.Parsable` または `Cbor.Printable` を生成する。
+
+@ 0 15 0 173f3eb5b3eb608b1a967728c3bb56d5
++   entry .parsable   ケースクラスまたはキーで判別される直和型について、単相的な `Cbor.Parsable` を生成する
++       `Inlinable.parsable[T]` はマクロであり、コンパイル時に `Inlinable` のインスタンスを通じて組み立てられたパーサーで、入れ子のレコード、コレクションのループ、バリアントの振り分け、独自のリーフのパーサーがすべて一つにインライン化される。
++       生成器が作れない型（`breviloquence.staged` のない直和型、読めるフィールドを持たない型）は、その型を名指すコンパイルエラーになる。
++   entry .printable   ケースクラスまたはキーで判別される直和型について、単相的な `Cbor.Printable` を生成する
++       `.parsable` の書き込み側の対応物で、同じインスタンスを通じて組み立てられる。
++       値をバイトの生産者に直接書き込むプリンターであり、導出のエンコーディングとまったく同じバイト列を生み出す。
++       インスタンスが出力しない（`#prints` が `false` である）フィールドは、その `Encodable in Cbor` の継ぎ目を通じて書かれる。
++   entry .derived   ケースクラスのための構造的なインスタンス。コードが生成されるときにリフレクションで作られる
++       `Inlinable.derived[T]` は独自のマクロを必要としない。
++       `Lucid[T]` は `parse` や `write` の呼び出しとともに届く。
++       `derives Inlinable.ForCbor` がコンパニオンに置くのはこれである。
++   entry .Generates   生成器が型のコーデックをレコードとして構造的に作るという証拠
+
+@ 0 39 0 0fd7d086bf74613a0c26c1a685ed1614
 +         `Self` 型の型クラスは `derives` 節に現れることができない。
 +         そのため `case class Play(…) derives Inlinable.ForCbor` は、このパラメーター化されたサブトレイト（これは*まさに* `Play is Inlinable` である）を `Play` のコンパニオンに合成する。
 +         `Play` が後のコンパイルの実行で生成される型のフィールドであるとき、ステージングの召喚はそこでそれを見つける。
@@ -149,15 +170,15 @@ jiku 2 language
 +     entry #prints   包んだインスタンスがプリンターを生成するかどうか
 +     entry #write   包んだインスタンスのライターの生成器に委譲する
 +   entry #parse   リーダーの式から `Self` の項目を一つパースするコードを生成する
-+       `Expr[Cbor.Reader]`、`Quotes`、`Type[Self]` を受け取り、生成するマクロがスプライスする `Expr[Self]` を返す。
++       `Term of (? <: Cbor.Reader)`、`Quotes`、`Lucid[Self]` を受け取り、生成するマクロがスプライスする `Term of Self` を返す。
 +       手書きのインスタンスの本体はリーダーのメソッドに対する通常のクォートされたコード（`'{$reader.int()}`）であり、展開時に参照されるのは `breviloquence.staged` がコンパイルのクラスパスにあるときだけである。
 +   entry #prints   このインスタンスがプリンターも生成するかどうか：上書きされない限り `false`
 +       パース専用のインスタンスは正直なままである。
 +       その型のフィールドは、失敗するのではなく、その `Encodable in Cbor` の継ぎ目を通じて書かれる。
 +   entry #write   `Self` の値を生産者の式に書き込むコードを生成する
-+       生成されたコードはキャプチャが消去されているので、生産者は `Expr[AnyRef]` として運ばれる。
++       生成されたコードはキャプチャが消去されているので、生産者は `Term of AnyRef` として運ばれる。
 +       `Cbor.Printable` の `write…` メソッドがそれを再表明する。
-+       デフォルトはコンパイルエラー _breviloquence: the Inlinable for `T` generates no printer_ を報告する。
++       デフォルトはコンパイルエラー _the Inlinable for `T` generates no printer_ を報告する。
 +       これを上書きするインスタンスは `#prints` も上書きする。
 +   entry #absent   キーがマップに存在しないとき、`Self` のフィールドが返すものを生成する
 +       上書きされない限り `Cbor.Parsable.missing` を通じた `Cbor.Error(Absent)` による中断であり、実行時のインスタンスと同じである。

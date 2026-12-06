@@ -1,16 +1,5 @@
 jiku 2 language
 
-% 0 1 0 04ca74f1b6c0c7661e69d6bb2fe49e3d
-
-% 0 1 0 06c9b06b07d2a2cf005e60ebef404cc1
-
-@ 0 11 0 08192d9d5c0c28d8071c75301139abd5
-+       错误由三个数字标识，它们构成其 bolt 代码。
-+       `module` 是错误所在库的编号，记录在 `bolt` 注册表的 `s.tel` 中；`number` 是该错误在库内自己的编号，即编写该错误类型时下一个空闲的编号，且从不复用（已退役的编号留在注册表中，并加以标记）；`variant` 是错误原因的编号——即其 `Reason` 分支（一个扩展 `Clarification` 的枚举）的 `number`——若该错误没有原因则为 0。
-+       错误在 `doc/work/errors/<module>.<number>.md` 中有文档，说明其起因和常见的补救办法，因此用户报告中的 `↯/s.25.1` 可以被查到，而不必猜测。
-+       以 `Error(message)` 编写的错误的 `module = 0`：没有代码，`getMessage` 只是其消息本身。
-+       该代码就是 `#labelled`、`getMessage` 以及编译时 `halt` 的消息开头的 `↯/s.25.1.2`。
-
 @ 0 26 0 13e4e5c917863fe01be8bfb508bfd298
 +   entry .apply   将任意 `Throwable` 作为 `Error`：若它本身就是则原样返回，否则包装为 `Error.Unchecked`
 +       `Error(throwable)` 将 `Error` 原样传递，并将其他任何 `Throwable` 包装在 `Error.Unchecked` 中，保留其消息和堆栈跟踪。
@@ -75,13 +64,16 @@ jiku 2 language
 +   entry #unwrap   折叠多行字符串：各行被修剪并以空格连接，空行变为换行符
 +       即 `#text` 所应用的规范化；它是公开的，使呈现器可以对字面量应用同样的规则。
 
-@ 0 12 0 1f2e026154fad1261b754d7baeb497bb
+@ 0 14 0 0e31a1745dba1ac50fb1f2b25580ab28
 + entry .halt   从宏中报告编译错误并中止展开
 +     用于宏实现，作用域中需有 `Quotes`。
-+     `halt(message)` 通过 `report.errorAndAbort` 报告该 `Message` 的文本（当编译器的 `-color` 设置开启时，通过 `Message#colorText` 着色）；`halt(message, position)` 附加一个位置。
++     `halt(message)` 通过 `report.errorAndAbort` 报告该 `Message` 的文本（当编译器的 `-color` 设置开启时，通过 `Message#colorText` 着色）；`halt(message, position)` 附加一个 `Position`，即 Gigantism 的位置，可以从 `Position.expansion`、从 `Term` 的 `position` 或从另一个位置的 `span` 得到。
++     `Quotes` 是每个重载的最后一个参数子句。
 +     带编号的重载以错误的代码 `↯/s.25.1 ` 作为诊断信息的前缀——`halt(module, number, message)`、`halt(module, number, message, position)`——或者以其原因的编号 `↯/s.25.1.2 ` 作为前缀：`halt(module, number, reason, message)` 和 `halt(module, number, reason, message, position)`，其中 `reason` 是一个 `Clarification`。
-+     带编号形式的位置参数是 `Matchable`，不是 `quotes.reflect.Position` 的值（或 `null`）会不带位置地报告。
-+     每个由宏抛出的代码都与运行时错误一样，在 `doc/work/errors` 中有一个页面。
++     带编号形式的位置参数是 `Matchable`：它接受 Gigantism 的 `Position` 或 `quotes.reflect.Position`，两者都不是的值（或 `null`）会不带位置地报告。
++     每个由宏抛出的代码都与运行时错误一样，在 `doc/errors` 中有一个页面。
+
+% 0 3 0 07236422911fef840d1011ce675beda0
 
 @ 0 6 0 1d404b3ebf4c095e0bf821ba1e0aabe1
 +       `m"…"` 和其他插值器共用的转义规则，以运行时函数的形式提供给在输入中遇到转义的解析器。

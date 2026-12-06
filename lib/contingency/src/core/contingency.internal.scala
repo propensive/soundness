@@ -35,139 +35,148 @@ package contingency
 import scala.collection.immutable as sci
 import scala.collection.immutable.{List, Nil, ::}
 import scala.compiletime.*
-import scala.quoted.*
+import scala.quoted.{Expr, Quotes}
 
 import anticipation.*
 import denominative.*
 import fulminate.*
 import gigantism.*
+import prepositional.*
 import rudiments.*
 import vacuous.*
 
+// A capability here — a `Tactic`, a `Diagnostics`, a handler — is a term known by a bound,
+// `Term of (? <: Tactic[error])`, since its type cannot be the exact `Topic` of a `Term`. A
+// parameter whose type is a context function stays an `Expr`: the quote which is passed for it
+// must be expected to be one, or the compiler would apply it where the macro is called. It is
+// read as a `Term` (`handler.term`) wherever its tree is what matters.
 object internal:
-  def unwrap(using Quotes)(term: quotes.reflect.Term): quotes.reflect.Term =
-    import quotes.reflect.*
+  // The body of a function literal: of a block which only defines the one method.
+  private def lambdaBody(term: Term)(using Quotes): Optional[Term] = term match
+    case Term.Block(statements, _) => proscenium.List.iterator(statements).toList match
+      case Definition.Method(_, body) :: Nil => body
+      case _                                 => Unset
 
-    // A typed `recover[…]`/`mitigate[…]`/… expands to the same constructor call as the transparent
-    // form, under a `Typed` ascription from its declared result type.
-    term match
-      case Inlined(_, _, ast)                                          => unwrap(ast)
-      case Typed(ast, _)                                               => unwrap(ast)
-      case Block(List(DefDef(_, _, _, Some(Inlined(_, _, block)))), _) => unwrap(block)
-      case ast                                                         => ast
+    case _ =>
+      Unset
 
+  // A typed `recover[…]`/`mitigate[…]`/… expands to the same constructor call as the
+  // transparent form, under a `Typed` ascription from its declared result type.
+  def unwrap(term: Term)(using Quotes): Term = term match
+    case Term.Inlined(_, inner) => unwrap(inner)
+    case Term.Typed(inner, _)   => unwrap(inner)
 
-  private def caseDefs[error <: Exception: Type](using Quotes)(handler: quotes.reflect.Term)
-  :   List[quotes.reflect.CaseDef] =
-
-    import quotes.reflect.*
-
-    unwrap(handler) match
-      case Block(List(DefDef(_, _, _, Some(Match(_, cases)))), _) =>
-        cases.flatMap:
-          case caseDef@CaseDef(pattern, None, rhs) => List(caseDef)
-          case _                                   => Nil
-
-      case other =>
-        halt(24, 2, m"unexpected AST: ${other.toString}")
+    case other => lambdaBody(other) match
+      case Term.Inlined(_, block) => unwrap(block)
+      case _                      => other
 
 
-  // The error each case of a handler matches, and what it is mapped to, in the order of the
+  private def cases(handler: Term)(using Quotes): List[Term.Case] =
+    val function = unwrap(handler)
+
+    lambdaBody(function) match
+      case Term.Match(_, cases) => proscenium.List.iterator(cases).toList.filter(_.guard.absent)
+      case _                    => halt(24, 2, m"unexpected AST: ${function.show}")
+
+  // The fields of the case class a type refers to, in the order of its parameters.
+  private def fields(tpe: Type)(using Quotes): List[Symbol.Field] =
+    tpe.classSymbol.lay(Nil)(symbol => proscenium.List.iterator(symbol.fields).toList)
+
+  // The type a definition is, by its name alone.
+  private def nominal(symbol: Symbol)(using Quotes): Type =
+    symbol.reference.or(halt(24, 10, m"${symbol.name} is not a distinct `Error` type"))
+
+  // The error each case of a handler matches, and the type it is mapped to, in the order of the
   // cases. A `ListMap`, since the context function type which each of `track`, `validate`,
   // `accrue` and `handle` makes takes its parameters in the order of this map's keys, and a hashed
   // map of five or more symbols has the order of their numbers, which follows the order in which
-  // the compiler was given its sources.
-  private def mapping[error <: Exception: Type](using Quotes)(handler: quotes.reflect.Term)
-  :   sci.ListMap[quotes.reflect.Symbol, quotes.reflect.Symbol] =
+  // the compiler was given its sources. `error` is the type of what the handler's extractors
+  // are given to match.
+  private def mapping(handler: Term, error: Type)(using Quotes)
+  :   sci.ListMap[Symbol, Optional[Type]] =
 
-    import quotes.reflect.*
+    def repeated(field: Symbol.Field): Boolean = field.info match
+      case Type.Repeated(_) => true
+      case _                => false
 
-    object RepeatedParam:
-      def unapply(using quotes: Quotes)(param: quotes.reflect.Symbol)
-      :   Option[quotes.reflect.TypeRepr] =
-
-        import quotes.reflect.*
-
-        param.info match
-          case AnnotatedType(repr, Apply(Select(New(annotation), _), _))
-          if annotation.symbol == defn.RepeatedAnnot =>
-            Some(repr)
-
-          case _ => None
+    // The type of a field, as its class's name alone refers to it.
+    def fieldType(field: Symbol.Field): Type = field.info.symbol.let(_.reference).or(field.info)
 
     // Whether a pattern matches every value of `patternType`. A literal or a stable identifier
     // matches some values only, so a case which names one refines its error type: it is allowed,
     // so long as another case matches the rest (see `mapping`'s check below).
-    def exhaustive(pattern: Tree, patternType: TypeRepr): Boolean = pattern match
-      case Wildcard()             => true
-      case Typed(_, matchType)    => patternType <:< matchType.tpe
-      case Bind(_, pattern)       => exhaustive(pattern, patternType)
-      case Alternatives(patterns) => patterns.exists(exhaustive(_, patternType))
-      case Literal(_)             => false
-      case Ident(_)               => false
-      case Select(_, _)           => false
+    def exhaustive(pattern: Pattern, patternType: Type): Boolean = pattern match
+      case Pattern.Wildcard() => true
 
-      case TypedOrTest(Unapply(Select(target, method), _, params), _) =>
-        val types = patternType.typeSymbol.caseFields
+      case Pattern.Typed(Pattern.Extractor(function, parameters*), _) => function match
+        case Term.Select(_, _) =>
+          val types = fields(patternType)
+          val repetition = types.exists(repeated)
 
-        val repetition = types.exists:
-          case RepeatedParam(_) => true
-          case _                => false
+          val total = parameters.zip(types).forall: (parameter, field) =>
+            if !repeated(field) then exhaustive(parameter, fieldType(field)) else parameter match
+              case Pattern.Bind(_, Pattern.Sequence()) => true
+              case _                                   => false
 
-        val isExhaustive = params.zip(types).all:
-          case (param, pattern@RepeatedParam(patternType)) => param match
-            case Bind(_, Typed(Ident("_*"), bound)) => true
-            case other                              => false
+          if !total && repetition
+          then halt(24, 6, m"the pattern (which involves repeated parameters) is not exhaustive")
+          else total
 
-          case (param, pattern) =>
-            exhaustive(param, pattern.info.typeSymbol.typeRef)
+        case _ =>
+          halt(24, 8, m"bad pattern")
 
-        if !isExhaustive && repetition
-        then halt(24, 6, m"the pattern (which involves repeated parameters) is not exhaustive")
-        else isExhaustive
+      case Pattern.Typed(_, matchType)     => patternType <:< matchType
+      case Pattern.Bind(_, inner)          => exhaustive(inner, patternType)
+      case Pattern.Alternatives(patterns*) => patterns.exists(exhaustive(_, patternType))
+      case Pattern.Value(_)                => false
 
-      case Unapply(Select(target, method), _, params) =>
+      case Pattern.Extractor(Term.Select(_, _), parameters*) =>
         // TODO: Check that extractor is exhaustive
-        val types = patternType.typeSymbol.caseFields.map(_.info.typeSymbol.typeRef)
-        params.zip(types).all(exhaustive) || halt(24, 7, m"this type of pattern is not recognized")
+        val types = fields(patternType).map(fieldType)
 
-      case other =>
+        parameters.zip(types).forall(exhaustive)
+        || halt(24, 7, m"this type of pattern is not recognized")
+
+      case _ =>
         halt(24, 8, m"bad pattern")
 
     // The error types a case handles, each with whether the case matches every value of it.
-    def patternType(pattern: Tree): List[(TypeRepr, Boolean)] = pattern match
+    def patternType(pattern: Pattern): List[(Type, Boolean)] = pattern match
+      case Pattern.Typed(Pattern.Extractor(function, _*), tpe) => function match
+        case Term.Select(_, _) => List(tpe -> exhaustive(pattern, tpe))
+        case _                 => unrecognized()
+
       // A union-typed pattern (`case _: (AlphaError | BetaError)`) covers each member of the
-      // union, so it contributes one handler per member; taken whole, the `OrType`'s
-      // `typeSymbol` is no symbol at all, and the handler would silently register nothing
-      // (issue #1793).
-      case Typed(_, matchType)   => internal.unpack(matchType.tpe).map(_ -> true)
-      case Bind(_, pattern)      => patternType(pattern)
-      case Alternatives(patters) => patters.flatMap(patternType)
-      case Wildcard()            => halt(24, 13, m"wildcard")
+      // union, so it contributes one handler per member; taken whole, the union refers to no
+      // definition at all, and the handler would silently register nothing (issue #1793).
+      case Pattern.Typed(_, matchType)     => unpack(matchType).map(_ -> true)
+      case Pattern.Bind(_, inner)          => patternType(inner)
+      case Pattern.Alternatives(patterns*) => patterns.toList.flatMap(patternType)
+      case Pattern.Wildcard()              => halt(24, 13, m"wildcard")
 
-      case Unapply(select, _, _) =>
-        if exhaustive(pattern, TypeRepr.of[error]) then List(TypeRepr.of[error] -> true)
-        else halt(24, 14, m"Unapply ${select.symbol.declaredType.toString}")
+      case Pattern.Extractor(function, _*) =>
+        if exhaustive(pattern, error) then List(error -> true)
+        else halt(24, 14, m"Unapply ${function.show}")
 
-      case TypedOrTest(Unapply(Select(target, method), _, _), typeTree) =>
-        List(typeTree.tpe -> exhaustive(pattern, typeTree.tpe))
+      case _ =>
+        unrecognized()
 
-      case other =>
-        halt(24, 10, m"this pattern could not be recognized as a distinct `Error` type")
+    def unrecognized(): Nothing =
+      halt(24, 10, m"this pattern could not be recognized as a distinct `Error` type")
 
-    val handled: List[(Symbol, Symbol, Boolean)] = caseDefs(handler).flatMap:
-      case CaseDef(pattern, _, rhs) => rhs.asExpr.absolve match
-        case '{$rhs: rhsType} =>
-          patternType(pattern).map: (repr, total) =>
-            (repr.typeSymbol, TypeRepr.of[rhsType].typeSymbol, total)
+    val handled: List[(Symbol, Optional[Type], Boolean)] = cases(handler).flatMap: clause =>
+      val result: Optional[Type] = clause.body.tpe.widen.symbol.let(_.reference)
+
+      patternType(clause.pattern).map: (tpe, total) =>
+        (tpe.symbol.or(unrecognized()), result, total)
 
     // The handler is given every error of each type it names, so the cases for a type must
     // together match every value of it: a case which matches only some values (`case
     // Http.Error(Http.NotFound, _)`) needs another which matches the rest, or the error it does
     // not match would be a `MatchError` when the code runs (issue #2603).
-    handled.map(_(0)).distinct.each: symbol =>
+    handled.map(_(0)).distinct.foreach: symbol =>
       if !handled.exists { (covered, _, total) => covered == symbol && total } then
-        val name = symbol.name.tt
+        val name = symbol.name
 
         halt
           ( 24, 9,
@@ -178,33 +187,30 @@ object internal:
 
     handled.map { (symbol, result, _) => symbol -> result }.to(sci.ListMap)
 
-
   // Dealiased first, so an alias of a union (`type Both = AlphaError | BetaError`) decomposes
   // the same way as the union written inline.
-  def unpack(using Quotes)(repr: quotes.reflect.TypeRepr): List[quotes.reflect.TypeRepr] =
-    repr.dealias.asMatchable match
-      case quotes.reflect.OrType(left, right) => unpack(left) ++ unpack(right)
-      case other                              => List(other)
+  def unpack(tpe: Type)(using Quotes): List[Type] = tpe.dealias match
+    case Type.Union(left, right) => unpack(left) ++ unpack(right)
+    case other                   => List(other)
+
+  // The type lambda `[result] =>> (Wrapper[E1], …, Wrapper[En]) ?=> result` over the error
+  // types a handler handles, so `.protect` injects one tactic, or one `Emit`, for each.
+  private def contextLambda(wrapper: Type, errors: sci.ListMap[Symbol, Optional[Type]])
+    ( using Quotes )
+  :   Type =
+
+    val parameters = errors.keys.toList.map { error => Type.Applied(wrapper, nominal(error)) }
+
+    Type.Lambda("result".tt): arguments =>
+      Type.contextual(parameters.to(proscenium.List), proscenium.List.iterator(arguments).next())
 
 
-  def track[accrual <: Hazard: Type, focus: Type]
-    ( accrual: Expr[accrual],
+  def track[accrual <: Hazard: Lucid, focus: Lucid]
+    ( accrual: Term of accrual,
       handler: Expr[(Optional[focus] aka "prior", accrual aka "accrual") ?=> Exception ~> accrual] )
   :   Macro[Tracking[accrual, ?, focus]] =
 
-    import quotes.reflect.*
-
-    val errors = mapping(handler.asTerm)
-    val tactics = errors.keys.toList.map(_.typeRef).map(TypeRepr.of[Tactic].appliedTo(_))
-    val functionType = defn.FunctionClass(errors.size, true).typeRef
-
-    val typeLambda =
-      TypeLambda
-        ( List("result"),
-          void => List(TypeBounds(TypeRepr.of[Nothing], TypeRepr.of[Any])),
-          typeLambda => functionType.appliedTo(tactics :+ typeLambda.param(0)) )
-
-    typeLambda.asType.absolve match
+    contextLambda(Type[Tactic], mapping(handler.term, Type[Nothing])).absolve match
       case '[type typeLambda[_]; typeLambda] =>
         ' {
             Tracking[accrual, typeLambda, focus]
@@ -212,36 +218,40 @@ object internal:
           }
 
 
-  def validate[accrual: Type, focus: Type]
-    ( accrual: Expr[accrual],
+  def validate[accrual: Lucid, focus: Lucid]
+    ( accrual: Term of accrual,
       handler: Expr[(Optional[focus] aka "prior", accrual aka "accrual") ?=> Exception ~> accrual] )
   :   Macro[Any] =
 
-    import quotes.reflect.*
-
-    val errors = mapping(handler.asTerm)
-    val tactics = errors.keys.toList.map(_.typeRef).map(TypeRepr.of[Tactic].appliedTo(_))
-    val functionType = defn.FunctionClass(errors.size, true).typeRef
-
-    val typeLambda =
-      TypeLambda
-        ( List("result"),
-          void => List(TypeBounds(TypeRepr.of[Nothing], TypeRepr.of[Any])),
-          typeLambda => functionType.appliedTo(tactics :+ typeLambda.param(0)) )
-
-    typeLambda.asType.absolve match
+    contextLambda(Type[Tactic], mapping(handler.term, Type[Nothing])).absolve match
       case '[type typeLambda[_]; typeLambda] =>
         ' {
             Validate[accrual, typeLambda, focus]
               ( $accrual, (priorFocus, acc) ?=> $handler(using priorFocus, acc) )
           }
 
+  // The cases of the handler which a `track` or a `validate` was made with: its second
+  // argument, a function literal over the partial function.
+  private def within(name: Text, tracking: Term)(using Quotes)
+  :   sci.ListMap[Symbol, Optional[Type]] =
 
-  def trackWithin[accrual <: Hazard: Type, context[_]: Type, result: Type, focus: Type]
-    ( track:       Expr[Tracking[accrual, context, focus]],
+    def unreadable(): Nothing =
+      halt(m"argument to `$name` should be a partial function implemented as match cases")
+
+    unwrap(tracking) match
+      case Term.Apply(_, _, function) => lambdaBody(function) match
+        case block: Term => mapping(unwrap(block), Type[Nothing])
+        case _           => unreadable()
+
+      case _ =>
+        unreadable()
+
+
+  def trackWithin[accrual <: Hazard: Lucid, context[_]: Lucid, result: Lucid, focus: Lucid]
+    ( track:       Term of (? <: Tracking[accrual, context, focus]),
       lambda:      Expr[Foci[focus] ?=> context[result]],
-      tactic:      Expr[Tactic[accrual]],
-      diagnostics: Expr[Diagnostics] )
+      tactic:      Term of (? <: Tactic[accrual]),
+      diagnostics: Term of (? <: Diagnostics) )
   :   Macro[result] =
 
     ' {
@@ -249,28 +259,11 @@ object internal:
 
         val result: Option[result] = boundary[Option[result]]: label ?=>
           $ {
-              import quotes.reflect.*
+              val tactics: List[Term] = within("track".tt, track).toList.map: _ =>
+                '{TrackTactic(label, $track.initial, foci)(using $diagnostics)}.untyped
 
-              val cases = unwrap(track.asTerm) match
-                case Apply(_, List(_, Block(List(DefDef(_, _, _, Some(block))), _))) =>
-                  mapping(unwrap(block))
-
-                case other =>
-                  halt:
-                    m"argument to `track` should be a partial function implemented as match cases"
-
-              val tactics = cases.map: (_, _) =>
-                '{TrackTactic(label, $track.initial, foci)(using $diagnostics)}.asTerm
-
-              val contextTypeRepr = TypeRepr.of[context[result]]
-              val method = contextTypeRepr.typeSymbol.declaredMethod("apply").head
-
-              val term =
-                '{$lambda(using foci)}.asTerm.select(method).appliedToArgs(tactics.to(List))
-
-              val expr = term.asExprOf[result]
-
-              '{Some($expr)}
+              val value = applyTactics[context, result]('{$lambda(using foci)}.term, tactics)
+              '{Some($value)}
             }
 
         result match
@@ -288,10 +281,10 @@ object internal:
       }
 
 
-  def validateWithin[accrual: Type, context[_]: Type, focus: Type]
-    ( validate:    Expr[Validate[accrual, context, focus]],
+  def validateWithin[accrual: Lucid, context[_]: Lucid, focus: Lucid]
+    ( validate:    Term of (? <: Validate[accrual, context, focus]),
       lambda:      Expr[Foci[focus] ?=> context[Any]],
-      diagnostics: Expr[Diagnostics] )
+      diagnostics: Term of (? <: Diagnostics) )
   :   Macro[accrual] =
 
     ' {
@@ -299,28 +292,10 @@ object internal:
 
         boundary[Any]: label ?=>
           $ {
-              import quotes.reflect.*
+              val tactics: List[Term] = within("validate".tt, validate).toList.map: _ =>
+                '{TrackTactic(label, $validate.initial, foci)(using $diagnostics)}.untyped
 
-              val cases = unwrap(validate.asTerm) match
-                case Apply(_, List(_, Block(List(DefDef(_, _, _, Some(block))), _))) =>
-                  mapping(unwrap(block))
-
-                case other =>
-                  halt:
-                    m"""
-                      argument to `validate` should be a partial function implemented as match cases
-                    """
-
-              val tactics = cases.map: (_, _) =>
-                '{TrackTactic(label, $validate.initial, foci)(using $diagnostics)}.asTerm
-
-              val contextTypeRepr = TypeRepr.of[context[Any]]
-              val method = contextTypeRepr.typeSymbol.declaredMethod("apply").head
-
-              val term =
-                '{$lambda(using foci)}.asTerm.select(method).appliedToArgs(tactics.to(List))
-
-              term.asExpr
+              applyTactics[context, Any]('{$lambda(using foci)}.term, tactics)
             }
 
         foci.fold[accrual]($validate.initial): (priorFocus, acc) =>
@@ -328,239 +303,185 @@ object internal:
 
       }
 
-  // The type lambda `[result] => (Tactic[E1], …, Tactic[En]) ?=> result` capturing the handled
+  // The type lambda `[result] =>> (Tactic[E1], …, Tactic[En]) ?=> result` capturing the handled
   // error types of a `recover`/`mitigate`/`accrue` handler, so `.protect` injects one tactic each.
-  private def tacticLambda(using Quotes)(handler: Expr[PartialFunction[Exception, Any]])
-  :   quotes.reflect.TypeLambda =
-
-    import quotes.reflect.*
-
-    val errors = mapping[Exception](handler.asTerm)
-    val tactics = errors.keys.toList.map(_.typeRef).map(TypeRepr.of[Tactic].appliedTo(_))
-    val functionType = defn.FunctionClass(errors.size, true).typeRef
-
-    TypeLambda
-      ( List("result"),
-        void => List(TypeBounds(TypeRepr.of[Nothing], TypeRepr.of[Any])),
-        typeLambda => functionType.appliedTo(tactics :+ typeLambda.param(0)) )
+  private def tacticLambda(handler: Term)(using Quotes): Type =
+    contextLambda(Type[Tactic], mapping(handler, Type[Exception]))
 
 
-  def recoverBuild(handler: Expr[PartialFunction[Exception, Any]])(using Quotes)
-  :   Expr[Recovery[?]] =
-
-    tacticLambda(handler).asType.absolve match
+  def recoverBuild(handler: Term of PartialFunction[Exception, Any]): Macro[Recovery[?]] =
+    tacticLambda(handler).absolve match
       case '[type typeLambda[_]; typeLambda] => '{Recovery[typeLambda]($handler)}
 
 
-  def mitigateBuild(handler: Expr[PartialFunction[Exception, Any]])(using Quotes)
-  :   Expr[Mitigation[?]] =
-
-    tacticLambda(handler).asType.absolve match
+  def mitigateBuild(handler: Term of PartialFunction[Exception, Any]): Macro[Mitigation[?]] =
+    tacticLambda(handler).absolve match
       case '[type typeLambda[_]; typeLambda] => '{Mitigation[typeLambda]($handler)}
 
 
-  def accrueBuild[accrual <: Hazard: Type]
-    ( initial: Expr[accrual],
-      combine: Expr[(accrual, Exception) -> accrual],
-      handler: Expr[PartialFunction[Exception, Any]] )
-    ( using Quotes )
-  :   Expr[Accrual[accrual, ?]] =
+  def accrueBuild[accrual <: Hazard: Lucid]
+    ( initial: Term of accrual,
+      combine: Term of ((accrual, Exception) -> accrual),
+      handler: Term of PartialFunction[Exception, Any] )
+  :   Macro[Accrual[accrual, ?]] =
 
-    tacticLambda(handler).asType.absolve match
+    tacticLambda(handler).absolve match
       case '[type typeLambda[_]; typeLambda] =>
         '{Accrual[accrual, typeLambda]($handler, $initial, $combine)}
 
 
-  def handleBuild(handler: Expr[PartialFunction[Exception, Unit]])(using Quotes): Expr[Handler[?]] =
-    import quotes.reflect.*
+  def handleBuild(handler: Term of PartialFunction[Exception, Unit]): Macro[Handler[?]] =
+    contextLambda(Type[Emit], mapping(handler, Type[Exception])).absolve match
+      case '[type typeLambda[_]; typeLambda] => '{Handler[typeLambda]($handler)}
 
-    val errors = mapping[Exception](handler.asTerm)
-    val emits = errors.keys.to(List).map(_.typeRef).map(TypeRepr.of[Emit].appliedTo(_))
-    val functionType = defn.FunctionClass(errors.size, true).typeRef
-
-    val typeLambda =
-      TypeLambda
-        ( List("result"),
-          void => List(TypeBounds(TypeRepr.of[Nothing], TypeRepr.of[Any])),
-          typeLambda => functionType.appliedTo(emits :+ typeLambda.param(0)) )
-
-    typeLambda.asType.absolve match
-      case '[type typeLambda[_]; typeLambda] =>
-        '{Handler[typeLambda]($handler)}
+  // The `apply` method of the context function which a `.protect` body is.
+  private def contextMethod[context[_]: Lucid, result: Lucid](using Quotes): Symbol.Method =
+    def unusable(): Nothing = halt(m"the body of `protect` is not a context function")
+    Type[context[result]].dealias.classSymbol.or(unusable()).method("apply".tt).or(unusable())
 
   // The error types a `.protect` body's context function takes, one per `Tactic[…]`/`Emit[…]`
   // parameter of `context[result]`'s `apply`: the transparent forms give one parameter per handler
   // case, the `defer…` forms a single parameter over the union named in the type argument.
-  private def contextErrors[context[_]: Type, result: Type](using Quotes)
-  :   List[quotes.reflect.TypeRepr] =
-
-    import quotes.reflect.*
-
-    val contextTypeRepr = TypeRepr.of[context[result]]
-    val method = contextTypeRepr.typeSymbol.declaredMethod("apply").head
-
-    contextTypeRepr.memberType(method).absolve match
-      case MethodType(_, paramTypes, _) => paramTypes.map:
+  private def contextErrors[context[_]: Lucid, result: Lucid](using Quotes): List[Type] =
+    Type[context[result]].memberType(contextMethod[context, result]).absolve match
+      case Type.Method(parameters, _) => proscenium.List.iterator(parameters).toList.map:
         _.dealias.absolve match
-          case AppliedType(_, List(error)) => error
+          case Type.Applied(_, error) => error
 
   // Every member of each context parameter's error set must be matched by a case of the handler,
   // or the partial function would fail at runtime on an error the type argument admitted. For the
   // transparent forms the parameters *are* the case types, so this holds by construction.
-  private def checkCoverage(using Quotes)
-    ( name:   Text,
-      cases:  sci.Map[quotes.reflect.Symbol, quotes.reflect.Symbol],
-      errors: List[quotes.reflect.TypeRepr] )
+  private def checkCoverage
+    ( name: Text, cases: sci.ListMap[Symbol, Optional[Type]], errors: List[Type] )
+    ( using Quotes )
   :   Unit =
 
     for
       error  <- errors
       member <- unpack(error)
     do
-      if !cases.keys.exists { covered => member <:< covered.typeRef } then
+      if !cases.keys.exists { covered => member <:< nominal(covered) } then
         halt
           ( 24, 15,
             m"the `$name` handler has no case for ${member.show}, which its type argument names" )
 
   // Select `apply` on a `.protect` body and pass it one tactic per context parameter.
-  private def applyTactics[context[_]: Type, result: Type](using Quotes)
-    ( body: Expr[context[result]], tactics: List[quotes.reflect.Term] )
-  :   Expr[result] =
+  private def applyTactics[context[_]: Lucid, result: Lucid](using Quotes)
+    ( body: Term, tactics: List[Term] )
+  :   Term of result =
 
-    import quotes.reflect.*
+    Term.Apply(body.select(contextMethod[context, result]), tactics.to(proscenium.List)*)
+    . narrow[result]
 
-    val method = TypeRepr.of[context[result]].typeSymbol.declaredMethod("apply").head
-    body.asTerm.select(method).appliedToArgs(tactics).asExprOf[result]
-
-
-  def protectBody[context[_]: Type, result: Type]
-    ( handler: Expr[Handler[context]], body: Expr[context[result]], diagnostics: Expr[Diagnostics] )
-    ( using Quotes )
-  :   Expr[result] =
-
-    import quotes.reflect.*
-
-    val emits = unwrap(handler.asTerm) match
-      case Apply(_, List(Inlined(_, _, matches))) =>
-        val partialFunction = matches.asExprOf[PartialFunction[Exception, Unit]]
-        val errors = contextErrors[context, result]
-        checkCoverage("handle".tt, mapping[Exception](matches), errors)
-
-        errors.map: errorType =>
-          errorType.asType.absolve match
-            case '[type errorType <: Hazard; errorType] =>
-              val handler = '{(error: errorType) => $partialFunction(error)}
-              '{Emit($handler)(using $diagnostics)}.asTerm
-
-      case _ =>
-        halt
-          ( 24,
-            12,
-            m"argument to `handle` should be a partial function implemented as match cases" )
-
-    applyTactics[context, result](body, emits)
+  // The partial function a handler was made with: the argument of its constructor.
+  private def partialFunction(handler: Term)(using Quotes): Optional[Term] =
+    unwrap(handler) match
+      case Term.Apply(_, Term.Inlined(_, matches), _*) => matches
+      case _                                           => Unset
 
 
-  def mitigateBody[context[_]: Type, result: Type]
-    ( w: Expr[Any], body: Expr[context[result]] )
-    ( using Quotes )
-  :   Expr[result] =
+  def protectBody[context[_]: Lucid, result: Lucid]
+    ( handler:     Term of (? <: Handler[context]),
+      body:        Expr[context[result]],
+      diagnostics: Term of (? <: Diagnostics) )
+  :   Macro[result] =
 
-    import quotes.reflect.*
+    val matches = partialFunction(handler).or:
+      halt(24, 12, m"argument to `handle` should be a partial function implemented as match cases")
 
-    val tactics = unwrap(w.asTerm) match
-      case Apply(_, List(Inlined(_, _, matches))) =>
-        val partialFunction = matches.asExprOf[PartialFunction[Exception, Any]]
-        val cases = mapping[Exception](matches)
-        val errors = contextErrors[context, result]
-        checkCoverage("mitigate".tt, cases, errors)
+    val function = matches.narrow[PartialFunction[Exception, Unit]]
+    val errors = contextErrors[context, result]
+    checkCoverage("handle".tt, mapping(matches, Type[Exception]), errors)
 
-        // Each context parameter's tactic is the outer tactic for what its cases map *to*: the
-        // transparent form pairs each parameter with its own case; the typed form's single
-        // parameter takes the outer tactic for the union of every case's result type.
-        errors.map: error =>
-          val outer =
-            unpack(error).map(_.typeSymbol).flatMap(cases.get).map[TypeRepr](_.typeRef)
-            . reduceOption(OrType(_, _)).getOrElse(TypeRepr.of[Nothing])
+    val emits: List[Term] = errors.map: error =>
+      error.absolve match
+        case '[type errorType <: Hazard; errorType] =>
+          val handler = '{(error: errorType) => $function(error)}
+          '{Emit($handler)(using $diagnostics)}.untyped
 
-          outer.asType.absolve match
-            case '[type errorType <: Hazard; errorType] =>
-              Expr.summon[Tactic[errorType]] match
-                case Some(errorTactic) =>
-                  '{$errorTactic.contramap($partialFunction(_).asInstanceOf[errorType])}.asTerm
-
-                case None =>
-                  halt
-                    ( 24, 11,
-                      m"There is no available handler for ${TypeRepr.of[errorType].show}" )
-
-      case _ =>
-        halt(24, 12, m"argument to `mitigate` should be a partial function written as match cases")
-
-    applyTactics[context, result](body, tactics)
+    applyTactics[context, result](body.term, emits)
 
 
-  def recoverBody[context[_]: Type, result: Type]
-    ( w: Expr[Any], body: Expr[context[result]] )
-    ( using Quotes )
-  :   Expr[result] =
+  def mitigateBody[context[_]: Lucid, result: Lucid]
+    ( mitigation: Term of Any, body: Expr[context[result]] )
+  :   Macro[result] =
+
+    val matches = partialFunction(mitigation).or:
+      halt(24, 12, m"argument to `mitigate` should be a partial function written as match cases")
+
+    val function = matches.narrow[PartialFunction[Exception, Any]]
+    val cases = mapping(matches, Type[Exception])
+    val errors = contextErrors[context, result]
+    checkCoverage("mitigate".tt, cases, errors)
+
+    // Each context parameter's tactic is the outer tactic for what its cases map *to*: the
+    // transparent form pairs each parameter with its own case; the typed form's single
+    // parameter takes the outer tactic for the union of every case's result type.
+    val tactics: List[Term] = errors.map: error =>
+      val results: List[Type] = unpack(error).flatMap: member =>
+        member.symbol.lay(Nil)(cases.get(_).toList).flatMap(_.lay(Nil)(List(_)))
+
+      val outer: Type = results.reduceOption[Type](Type.Union(_, _)).getOrElse(Type[Nothing])
+
+      outer.absolve match
+        case '[type errorType <: Hazard; errorType] =>
+          val tactic = Term.summon[Tactic[errorType]].or:
+            halt(24, 11, m"There is no available handler for ${Type[errorType].show}")
+
+          '{$tactic.contramap($function(_).asInstanceOf[errorType])}.untyped
+
+    applyTactics[context, result](body.term, tactics)
+
+
+  def recoverBody[context[_]: Lucid, result: Lucid]
+    ( recovery: Term of Any, body: Expr[context[result]] )
+  :   Macro[result] =
 
     ' {
         scala.util.boundary[result]: label ?=>
           val tactic: Tactic[Recovery.Escape[result]] = Recovery.EscapeTactic(label)
 
           $ {
-              import quotes.reflect.*
+              val matches = partialFunction(recovery).or:
+                halt
+                  ( 24, 1,
+                    m"""
+                      argument to `recover` should be a partial function implemented as match
+                      cases
+                    """ )
 
-              val partialFunction = unwrap(w.asTerm) match
-                case Apply(_, List(Inlined(_, _, matches))) => matches
-
-                case _ =>
-                  halt
-                    ( 24, 1,
-                      m"""
-                        argument to `recover` should be a partial function implemented as match
-                        cases
-                      """ )
-
-              val pfExpr = partialFunction.asExprOf[PartialFunction[Exception, Any]]
+              val function = matches.narrow[PartialFunction[Exception, Any]]
               val errors = contextErrors[context, result]
-              checkCoverage("recover".tt, mapping[Exception](partialFunction), errors)
+              checkCoverage("recover".tt, mapping(matches, Type[Exception]), errors)
 
-              val tactics = errors.map: _ =>
+              val tactics: List[Term] = errors.map: _ =>
                 ' {
                     tactic.contramap: error =>
-                      Recovery.Escape[result]($pfExpr(error).asInstanceOf[result])
+                      Recovery.Escape[result]($function(error).asInstanceOf[result])
                   }
 
-                . asTerm
+                . untyped
 
-              applyTactics[context, result](body, tactics)
+              applyTactics[context, result](body.term, tactics)
             }
       }
 
 
-  def accrueBody[accrual <: Hazard: Type, context[_]: Type, result: Type]
-    ( w:           Expr[Any],
-      initial:     Expr[accrual],
-      combine:     Expr[(accrual, Exception) -> accrual],
+  def accrueBody[accrual <: Hazard: Lucid, context[_]: Lucid, result: Lucid]
+    ( accrual:     Term of Any,
+      initial:     Term of accrual,
+      combine:     Term of ((accrual, Exception) -> accrual),
       body:        Expr[context[result]],
-      outer:       Expr[Tactic[accrual]],
-      diagnostics: Expr[Diagnostics] )
+      outer:       Term of (? <: Tactic[accrual]),
+      diagnostics: Term of (? <: Diagnostics) )
     ( using quotes: Quotes )
-  :   Expr[result] =
+  :   Term of result =
 
-    import quotes.reflect.*
-
-    val cases = unwrap(w.asTerm) match
-      case Apply(_, Inlined(_, _, matches) :: _) =>
-        mapping[Exception](matches)
-
-      case _ =>
-        halt(24, 4, m"argument to `accrue` should be a partial function implemented as match cases")
+    val matches = partialFunction(accrual).or:
+      halt(24, 4, m"argument to `accrue` should be a partial function implemented as match cases")
 
     val errors = contextErrors[context, result]
-    checkCoverage("accrue".tt, cases, errors)
+    checkCoverage("accrue".tt, mapping(matches, Type[Exception]), errors)
 
     ' {
         val acc: Accrual.AccrueTactic[Hazard, accrual] =
@@ -572,7 +493,7 @@ object internal:
                 // The splice is typed against the quote's own `Quotes`; the tactics are terms of
                 // the outer one, so the application is made with it explicitly.
                 applyTactics[context, result](using quotes)
-                  ( body, errors.map { _ => '{acc}.asTerm } )
+                  ( body.term, errors.map { _ => '{acc}.untyped } )
               }
           catch case _: Exception => Left(acc.accumulated)
 

@@ -34,11 +34,13 @@ package cardinality
 
 import scala.compiletime.*
 import scala.compiletime.ops.double.*
-import scala.quoted.*
+import scala.quoted.Quotes
 
 import anticipation.*
 import fulminate.*
 import gigantism.*
+import prepositional.*
+import vacuous.*
 
 object internal:
   type Asym[value <: Double, truth <: Double, falsehood <: Double] <: Double =
@@ -57,42 +59,36 @@ object internal:
     Max[Max[Value1Type, Value2Type], Max[Value3Type, Value4Type]]
 
 
-  def apply[left <: Double: Type, right <: Double: Type](digits: Expr[String])
+  def apply[left <: Double: Lucid, right <: Double: Lucid](digits: Term of String)
   :   Macro[left ~ right] =
 
-    import quotes.reflect.*
+    digits.value.lay('{NumericRange($digits.toDouble)}): string =>
+      Type[left] match
+        case Type.Constant(lowerBound: Double) =>
+          Type[right] match
+            case Type.Constant(upperBound: Double) =>
+              val value = string.toDouble
 
-    digits.value match
-      case Some(string) =>
-        TypeRepr.of[left].uninferred.asMatchable match
-          case ConstantType(DoubleConstant(lowerBound)) =>
-            TypeRepr.of[right].uninferred.asMatchable match
-              case ConstantType(DoubleConstant(upperBound)) =>
-                val value = string.toDouble
+              if value < lowerBound
+              then halt
+                ( 16, 4,
+                  m"""
+                    the value $string is less than the lower bound for this value,
+                    ${lowerBound.toString}
+                  """ )
 
-                if value < lowerBound
-                then halt
-                  ( 16, 4,
-                    m"""
-                      the value $string is less than the lower bound for this value,
-                      ${lowerBound.toString}
-                    """ )
+              if value > upperBound
+              then halt
+                ( 16, 3,
+                  m"""
+                    the value $string is greater than the upper bound for this value,
+                    ${upperBound.toString}
+                  """ )
 
-                if value > upperBound
-                then halt
-                  ( 16, 3,
-                    m"""
-                      the value $string is greater than the upper bound for this value,
-                      ${upperBound.toString}
-                    """ )
+              '{${Term(value)}.asInstanceOf[left ~ right]}
 
-                '{${Expr(value)}.asInstanceOf[left ~ right]}
+            case _ =>
+              halt(16, 2, m"the upper bound must be a Double singleton literal types")
 
-              case _ =>
-                halt(16, 2, m"the upper bound must be a Double singleton literal types")
-
-          case _ =>
-            halt(16, 1, m"the lower bound must be a Double singleton literal types")
-
-      case None =>
-        '{NumericRange($digits.toDouble)}
+        case _ =>
+          halt(16, 1, m"the lower bound must be a Double singleton literal types")

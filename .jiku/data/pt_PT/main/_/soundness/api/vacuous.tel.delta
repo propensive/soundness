@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 14eb4683993e19e00d129b606bfddc8d
++       sem import, tanto para `Optional[Int]` como para a união escrita por extenso como
+
+@ 0 1 0 1b285ef4e90d8b670163a19bc86db471
++       `nn` não o remove e `Unset | value` normaliza-se de forma previsível na resolução de
+
+@ 0 2 0 1ab5fb96fdefca0e00b0c402c91905ee
++     `Absence.Unset`, exportado no nível do pacote para que `Unset` se leia como uma
++     palavra-chave. Compare com `== Unset` (os givens `CanEqual` em `Absence` admitem-no), case

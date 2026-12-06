@@ -32,12 +32,13 @@
                                                                                                   */
 package typonym
 
-import scala.quoted.*
+import scala.quoted.Quotes
 
 import gigantism.*
+import prepositional.*
 
-transparent inline def reify[phantom]: Any = ${internal.reify[phantom]}
-inline def reifyAs[phantom, result]: result = ${internal.reifyAs[phantom, result]}
+transparent inline def reify[phantom]: Any = ${internal.reify(Type[phantom])}
+inline def reifyAs[phantom, result]: result = ${internal.reifyAs[result](Type[phantom])}
 
-def reify[phantom](phantomType: Type[phantom]): Macro[Any] =
-  internal.reify[phantom](using phantomType)
+def reify[phantom](phantomType: Lucid[phantom]): Macro[Any] =
+  internal.reify(Type[phantom](using phantomType))

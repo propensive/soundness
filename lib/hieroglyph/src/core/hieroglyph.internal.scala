@@ -32,12 +32,14 @@
                                                                                                   */
 package hieroglyph
 
-import scala.quoted.*
+import scala.quoted.Quotes
 
 import anticipation.*
 import fulminate.*
 import gigantism.*
+import prepositional.*
 import symbolism.*
+import vacuous.*
 
 object internal:
   opaque type CharRange = Long
@@ -59,29 +61,30 @@ object internal:
     def to: Int = range.toInt
     def contains(char: Char): Boolean = char.toInt >= from && char.toInt <= to
 
-  def encoding(contextExpr: Expr[StringContext]): Macro[Encoding] =
-    import quotes.reflect.*
-
-    val context: StringContext = contextExpr.valueOrAbort
+  def encoding(context0: Term of StringContext): Macro[Encoding] =
+    val context: StringContext = context0.value.or(halt(m"the encoding is not a literal"))
 
     Encoding.unapply(context.parts.head.tt) match
       case None => halt(35, 2, m"the encoding ${context.parts.head.tt} was not available")
 
       case Some(encoding) =>
         if !encoding.charset.isRegistered
-        then report.warning(
-          s"the encoding ${encoding.charset.displayName} is not an IANA-registered " +
-            "encoding, and may not be universally available")
+        then warn
+          ( m"""
+              the encoding ${encoding.charset.displayName.nn.tt} is not an IANA-registered
+              encoding, and may not be universally available
+            """ )
 
         val name = context.parts.head.toLowerCase.nn
 
-        if encoding.charset.canEncode then '{Encoding.codec(${Expr(name)}.tt)}
-        else '{Encoding.decodeOnlyCodec(${Expr(name)}.tt)}
+        if encoding.charset.canEncode then '{Encoding.codec(${Term(name)}.tt)}
+        else '{Encoding.decodeOnlyCodec(${Term(name)}.tt)}
 
-  def char(contextExpr: Expr[StringContext]): Macro[Char | Text] =
-    val name: Text = contextExpr.valueOrAbort.parts.head.toUpperCase.nn.tt
+  def char(context: Term of StringContext): Macro[Char | Text] =
+    val name: Text =
+      context.value.or(halt(m"the character name is not a literal")).parts.head.toUpperCase.nn.tt
 
     Unicode(name) match
-      case char: Char => Expr(char)
-      case text: Text => Expr(text)
+      case char: Char => Term(char)
+      case text: Text => Term(text)
       case _          => halt(35, 3, m"the unicode character $name does not exist")

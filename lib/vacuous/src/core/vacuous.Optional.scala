@@ -32,22 +32,15 @@
                                                                                                   */
 package vacuous
 
-import scala.caps
 import scala.language.experimental.pureFunctions
 import scala.quoted.*
 
 import fulminate.{Diagnostics, m}
 
 object Optional:
-  // `<: caps.Pure` (not `<: Null`) makes `Unset` a pure type — so `Optional[v] = Unset | v` is pure
-  // whenever `v` is — WITHOUT exposing `Unset <: Null`, which would make `.nn` strip `Unset` and
-  // perturb how `Unset | v` normalises in given/`summonFrom` resolution. The underlying is `Null`
-  // (intersected with the erased `caps.Pure` marker so it conforms to the bound).
-  opaque type Unset <: Matchable & caps.Pure = Null & caps.Pure
-  val Unset: Unset = null.asInstanceOf[Unset]
-
-  given unsetEquality: [value] => CanEqual[value, Unset] = CanEqual.derived
-  given equalityUnset: [value] => CanEqual[Unset, value] = CanEqual.derived
+  // `Unset` is defined in the `optional` component, beneath this one; it is still to be had
+  // from here.
+  export vacuous.Unset
 
   inline def apply[value](value: value | Null): Optional[value] =
     if value == null then Unset else value

@@ -32,7 +32,7 @@
                                                                                                   */
 package hellenism
 
-import scala.quoted.*
+import scala.quoted.Quotes
 
 import anticipation.*
 import contingency.*
@@ -59,10 +59,8 @@ object internal extends Hellenism2:
   extension (classRef: ClassRef)
     def classloader: Classloader = new Classloader(classRef.getClassLoader().nn)
 
-  def classpath(context: Expr[StringContext]): Macro[Resource] =
-    import quotes.reflect.*
-
-    val name: String = context.valueOrAbort.parts.head
+  def classpath(context: Term of StringContext): Macro[Resource] =
+    val name: String = context.value.or(halt(m"the path is not a literal")).parts.head
 
     val path = safely(name.tt.as[Path on Classpath]).or:
       halt(m"the path $name is not a valid classpath path")
@@ -88,38 +86,30 @@ object internal extends Hellenism2:
       ' {
           Resource:
             Path[Classpath, Classpath.type, Tuple]
-              ( ${Expr(rootString)}.tt, (${Expr(descentStrings)}.map(_.tt)).to(List) )
+              ( ${Term(rootString)}.tt, (${Term(descentStrings)}.map(_.tt)).to(List) )
         }
 
-    val locus = ConstantType(StringConstant(name))
-
-    Refinement(TypeRepr.of[Resource], "Locus", TypeBounds(locus, locus)).asType.absolve match
+    Type.Refinement(Type[Resource], "Locus".tt, Type.Constant(name)).absolve match
       case '[type result <: Resource; result] => '{$resource.asInstanceOf[result]}
 
 trait Hellenism2:
-  def makeClass[template <: AnyKind: Type]: Macro[ClassRef] =
-    import quotes.reflect.*
+  def makeClass[template <: AnyKind: Lucid]: Macro[ClassRef] =
+    val symbol = Type[template].classSymbol.or:
+      halt(m"the type ${Type[template].show} does not have a class")
 
-    val repr = TypeRepr.of[template]
-
-    val symbol = repr.classSymbol.getOrElse:
-      halt(m"the type ${repr.show} does not have a class")
 
     // The JVM binary name: a nested member joins its owner with `$`, where `fullName` (the
     // source name) joins with `.`; a module class's own name already ends in `$`.
-    def binaryName(symbol: Symbol): String =
-      val owner = symbol.owner
+    def binaryName(symbol: Symbol): String = symbol.owner.lay(symbol.name.s): owner =>
+      owner match
+        case owner: Symbol.Package =>
+          if owner.root then symbol.name.s else owner.fullName.s+"."+symbol.name.s
 
-      if owner.isPackageDef then
-        if owner == defn.RootPackage || owner == defn.EmptyPackageClass then symbol.name
-        else owner.fullName+"."+symbol.name
-      else if owner.flags.is(Flags.Module) then
-        binaryName(owner)+symbol.name
-      else
-        binaryName(owner)+"$"+symbol.name
+        case owner =>
+          binaryName(owner)+"$"+symbol.name.s
 
     // A proper type is linked with `classOf`, binding the class the caller itself links
     // against; only an unapplied type constructor needs a lookup by name.
-    repr.asType match
-      case '[proper] => '{ClassRef(${Literal(ClassOfConstant(repr)).asExprOf[Class[?]]})}
-      case _         => '{ClassRef(Class.forName(${Expr(binaryName(symbol))}).nn)}
+    Type[template] match
+      case '[proper] => '{ClassRef(${Term.classOf(Type[template])})}
+      case _         => '{ClassRef(Class.forName(${Term(binaryName(symbol))}).nn)}

@@ -33,11 +33,13 @@
 package xenophile
 
 import scala.collection.immutable.{List, Nil, ::}
-import scala.quoted.*
+import scala.quoted.Quotes
 
 import anticipation.*
 import fulminate.*
 import denominative.Sec
+import gigantism.*
+import prepositional.*
 import rudiments.{filter, head, at}
 import vacuous.*
 
@@ -49,9 +51,7 @@ import vacuous.*
 // calls into. This v1 materializes calls to top-level (static) functions; instance receivers
 // and properties follow.
 object KotlinInvoke extends Materializer:
-  def materialize[result: Type](self: Expr[Foreign])(using quotes: Quotes): Expr[result] =
-    import quotes.reflect.*
-
+  def materialize[result: Lucid](self: Term of Foreign): Macro[result] =
     val (owner, function, _, argumentTerms) = Xenophile.navigation(self)
 
     val argumentValues = argumentTerms.to(List).map(Xenophile.convertedValue)
@@ -73,17 +73,17 @@ object KotlinInvoke extends Materializer:
     // Whether an argument's Scala type can satisfy a descriptor entry: primitives must match
     // exactly (so `Int` arguments select the `(III)I` overload, not `(JJJ)J`); reference
     // parameters accept any non-primitive argument, since the emission casts.
-    def satisfies(argument: quotes.reflect.TypeRepr, parameter: Text): Boolean =
+    def satisfies(argument: Type, parameter: Text): Boolean =
       parameter.s match
-        case "I" => argument <:< TypeRepr.of[Int]
-        case "J" => argument <:< TypeRepr.of[Long]
-        case "Z" => argument <:< TypeRepr.of[Boolean]
-        case "D" => argument <:< TypeRepr.of[Double]
-        case "F" => argument <:< TypeRepr.of[Float]
-        case "S" => argument <:< TypeRepr.of[Short]
-        case "B" => argument <:< TypeRepr.of[Byte]
-        case "C" => argument <:< TypeRepr.of[Char]
-        case _   => !(argument <:< TypeRepr.of[AnyVal])
+        case "I" => argument <:< Type[Int]
+        case "J" => argument <:< Type[Long]
+        case "Z" => argument <:< Type[Boolean]
+        case "D" => argument <:< Type[Double]
+        case "F" => argument <:< Type[Float]
+        case "S" => argument <:< Type[Short]
+        case "B" => argument <:< Type[Byte]
+        case "C" => argument <:< Type[Char]
+        case _   => !(argument <:< Type[AnyVal])
 
     val members: proscenium.List[KotlinDialect.JvmMember] =
       KotlinDialect.members(owner, function).filter: member =>
@@ -91,7 +91,7 @@ object KotlinInvoke extends Materializer:
         member.arity == argumentTerms.length && shapes.forall(satisfies)
 
     // `prim`/`sec` replace the `List(one)`/`Nil`/`_` match: the stdlib `List` extractor is the
-    // one in scope here (this file works with `quotes.reflect` trees).
+    // one in scope here.
     val member =
       members.head.lay(halt(m"$owner has no $function matching these arguments")):
         first =>
@@ -109,25 +109,30 @@ object KotlinInvoke extends Materializer:
     // kotlin-stdlib makes package-private (parts-inheritance), so emission may be inaccessible
     // even though the JVM would resolve the call through the public facade; that limitation
     // stands until a facade-owned emission strategy exists.
-    val module = Symbol.requiredClass(member.owner.s).companionModule
+    val module: Symbol.Module =
+      Symbol.Class.named(member.owner).let(_.companion).or:
+        halt(m"the class ${member.owner} is not on the classpath")
+
     val arity = argumentTerms.length
 
-    val method =
-      module.methodMember(member.jvmName.s).filter(_.paramSymss.flatten.length == arity) match
-        case method :: _ => method
-        case Nil         => halt(m"no JVM method ${member.jvmName} on ${member.owner}")
+    def parameterCount(method: Symbol.Method): Int =
+      proscenium.List.iterator(method.parameters).map(proscenium.List.size(_)).sum
 
-    val parameterTypes = Ref(module).tpe.memberType(method) match
-      case MethodType(_, types, _) => types
-      case _                       => halt(m"${member.jvmName} is not a plain method")
+    val method: Symbol.Method =
+      proscenium.List.iterator(module.methods)
+      . find { method => method.name == member.jvmName && parameterCount(method) == arity }
+      . getOrElse(halt(m"no JVM method ${member.jvmName} on ${member.owner}"))
+
+    val parameterTypes: List[Type] = module.ref.tpe.memberType(method) match
+      case Type.Method(types, _) => proscenium.List.iterator(types).toList
+      case _                     => halt(m"${member.jvmName} is not a plain method")
 
     // Arguments erase to their JVM shapes: an argument whose Scala type does not already
     // conform to the parameter (e.g. an opaque `Text` against `String`) is cast, which is free
     // at runtime.
-    val arguments = argumentValues.zip(parameterTypes).map: (term, tpe) =>
-      if term.tpe <:< tpe then term
-      else TypeApply(Select.unique(term, "asInstanceOf"), List(Inferred(tpe)))
+    val arguments: List[Term] = argumentValues.zip(parameterTypes).map: (term, tpe) =>
+      if term.tpe <:< tpe then term else Term.TypeApply(term.select("asInstanceOf".tt), tpe)
 
-    val call = Apply(Select(Ref(module), method), arguments)
+    val call = Term.Apply(module.ref.select(method), arguments.to(proscenium.List)*)
 
-    TypeApply(Select.unique(call, "asInstanceOf"), List(TypeTree.of[result])).asExprOf[result]
+    Term.TypeApply(call.select("asInstanceOf".tt), Type[result]).narrow[result]

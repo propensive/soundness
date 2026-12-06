@@ -30,57 +30,11 @@
 ┃                                                                                                  ┃
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
                                                                                                   */
-package beneficence
+package gigantism
 
-import scala.io.{Codec, Source}
-import scala.jdk.CollectionConverters.*
-import scala.quoted.*
-
-object internal:
-  def givens(using quotes: Quotes)(typeRepr: quotes.reflect.TypeRepr)
-  :   List[quotes.reflect.Symbol] =
-
-    val classLoader = this.getClass.getClassLoader.nn
-
-    val classSymbol = typeRepr.dealias.classSymbol
-
-    if classSymbol.isEmpty then Nil
-    else
-      val typeclassFqn = classSymbol.get.fullName
-      val resourcePath = s"META-INF/givens/$typeclassFqn"
-
-      val urls = classLoader.getResources(resourcePath).nn.asScala.toList
-
-      val rawEntries: List[String] = urls.flatMap: url =>
-        val source = Source.fromURL(url)(using Codec.UTF8)
-
-        try source.getLines().toList.collect:
-          case line if !line.isBlank && !line.startsWith("#") => line.trim.nn
-        finally source.close()
-
-      rawEntries.distinct.flatMap(lookup)
-
-  private def lookup(fqn: String)(using quotes: Quotes): Option[quotes.reflect.Symbol] =
-    import quotes.reflect.Symbol
-
-    val lastDot = fqn.lastIndexOf('.')
-
-    if lastDot < 0 then None
-    else
-      val ownerFqn   = fqn.take(lastDot)
-      val memberName = fqn.drop(lastDot + 1)
-
-      val owner: Option[Symbol] =
-        attempt(Symbol.requiredModule(ownerFqn))
-        . orElse(attempt(Symbol.requiredClass(ownerFqn)))
-
-      owner.flatMap: ownerSymbol =>
-        val methods = attempt(ownerSymbol.declaredMethod(memberName)).getOrElse(Nil)
-
-        if methods.nonEmpty then Some(methods.head)
-        else
-          val field = attempt(ownerSymbol.declaredField(memberName)).getOrElse(Symbol.noSymbol)
-          if field.exists then Some(field) else None
-
-  private def attempt[A](thunk: => A): Option[A] =
-    try Option(thunk) catch case _: Exception => None
+// A type is lucid where the macro can see what it is: it exists as a value when the macro runs,
+// so a quote may mention it. A macro's type parameter is lucid if it is declared
+// `[topic: Lucid]`, and so is a type which a quote pattern binds. It is the compiler's own
+// evidence, `scala.quoted.Type`, under a name which says what it means of the type; a macro
+// never handles it, and takes the type as a value, where it wants one, from `Type[topic]`.
+type Lucid[topic <: AnyKind] = scala.quoted.Type[topic]

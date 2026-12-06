@@ -1,0 +1,28 @@
+jiku 2 language
+
+@ 0 7 0 0a3bd1787bce176e16665aa3c30d97d8
++     _Prescience_ demonstra uma técnica: uma classe de tipos, `Inlinable`, cujo método principal é
++     um gerador de código — recebe um `Term` para a sua entrada e retorna um `Term` para o valor
++     decodificado — para que uma macro de derivação possa inserir por splice o código de uma
++     instância escrita à mão diretamente no código que gera, em vez de uma chamada à instância em
++     tempo de execução. É o mecanismo por trás das classes de tipos `Inlinable` dos leitores e
++     escritores em estágios das bibliotecas de formatos (`jacinta`, `breviloquence`, `locomotion`,
++     o BinTEL de `stratiform`), comprovado aqui isoladamente sobre um formato de transmissão de
++     brinquedo.
+
+@ 0 3 0 124b8e9e0379dd261448ddd677b46f7a
++     A dificuldade é que uma macro tem apenas um `Term` para uma instância que convoca, enquanto
++     precisa da instância viva para chamar `read`. A macro de derivação, `Prescience.read`, a obtém
++     em até três níveis, por campo:
+
+% 0 1 0 1244a58e42f3ff8c196df02d7962002b
+
+@ 0 8 0 1edcd62601e272491b81dcdc3a66451c
++   entry #read   o código que lê um valor deste tipo a partir de uma expressão `String`, gerado na expansão da macro
++       Chamado pela macro de derivação com um `Term of String` para o texto do campo, onde há um
++       `Quotes` em escopo; o `Macro[Self]` que ele dá é inserido por splice no leitor gerado, no
++       lugar de qualquer chamada. Uma quote é um `Term` onde quer que se espere um, de modo que o
++       corpo é escrito como uma quote.
++   entry #readRuntime   lê um valor deste tipo a partir de texto em tempo de execução, quando a instância não pode ser avaliada na expansão
++       Precisa dar o mesmo resultado que o código gerado por `#read`, já que qual dos dois é usado
++       depende de onde a instância é definida e de como o programa está sendo compilado.

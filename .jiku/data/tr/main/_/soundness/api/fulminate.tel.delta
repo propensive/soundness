@@ -73,19 +73,23 @@ jiku 2 language
 +       `#text`'in uyguladığı normalleştirme; bir işleyicinin aynı kuralı bir literale
 +       uygulayabilmesi için public'tir.
 
-@ 0 12 0 1f2e026154fad1261b754d7baeb497bb
+@ 0 14 0 0e31a1745dba1ac50fb1f2b25580ab28
 + entry .halt   bir makrodan derleme hatası bildirir ve genişletmeyi durdurur
 +     `Quotes` kapsamdayken makro gerçekleştirimleri için. `halt(message)`,
 +     `Message`'ın metnini (derleyicinin `-color` ayarı açıkken `Message#colorText` aracılığıyla renkli olarak)
-+     `report.errorAndAbort` ile bildirir; `halt(message, position)` bir konum
-+     ekler. Numaralı aşırı yüklemeler tanılamanın önüne hatanın kodunu
++     `report.errorAndAbort` ile bildirir; `halt(message, position)` Gigantism'e ait bir
++     `Position` ekler; bu, `Position.expansion`'dan, bir `Term`'ün
++     `position`'ından ya da başka bir konumun `span`'ından elde edilir. `Quotes` her birinin son
++     parametre listesidir. Numaralı aşırı yüklemeler tanılamanın önüne hatanın kodunu
 +     `↯/s.25.1 ` olarak ekler — `halt(module, number, message)`, `halt(module, number, message,
 +     position)` — ya da nedeninin numarasıyla `↯/s.25.1.2 ` olarak: `halt(module, number,
 +     reason, message)` ve `halt(module, number, reason, message, position)`; burada `reason`
 +     bir `Clarification`'dır. Numaralı biçimlerin konum parametresi
-+     `Matchable`'dır ve `quotes.reflect.Position` olmayan bir değer (ya da `null`)
-+     konumsuz bildirir. Makroların bildirdiği her kodun, bir çalışma zamanı hatasınınki gibi `doc/errors` içinde
-+     bir sayfası vardır.
++     `Matchable`'dır: bir Gigantism `Position`'ı ya da bir `quotes.reflect.Position` alır ve
++     ikisi de olmayan bir değer (ya da `null`) konumsuz bildirir. Makroların bildirdiği her kodun,
++     bir çalışma zamanı hatasınınki gibi `doc/errors` içinde bir sayfası vardır.
+
+% 0 3 0 07236422911fef840d1011ce675beda0
 
 @ 0 6 0 1d404b3ebf4c095e0bf821ba1e0aabe1
 +       `m"…"` ile diğer interpolatörlerin paylaştığı kaçış kuralları; girdisinde kaçışlarla

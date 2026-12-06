@@ -128,6 +128,18 @@ jiku 2 language
 +       mercek ataması, `json.lens(_.name = t"x")`, buna gerek duymaz.
 +   entry .encodableToJson   `Encodable in Json` olan her `T` için `Conversion[T, Json]`
 
+@ 0 10 0 01a7bbcf10edea8903607d8067d4044a
++       `Inlinable`, `Json.Parsable` ve `Json.Printable` türlerinin makro zamanındaki karşılığıdır:
++       bir `Json.Parsable` örneği bir `Json.Reader` üzerinde *çalışırken*, bir `Inlinable` örneği
++       bunu yapacak kodu bir `Term` olarak *üretir*. `Inlinable.parsable[T]`, `T` ve altındaki her
++       alan türü için örnekleri tek bir monomorfik ayrıştırıcıda birleştirir —
++       alanlar için türlü yerel değişkenler, paketlenmiş sözcüklerin değişmezlerle karşılaştırılmasıyla
++       dağıtılan anahtarlar, yerinde inline edilen iç içe kayıtlar ve koleksiyon döngüleri — ve bunu çalışma zamanı
++       dağıtımı, örnek dizileri ve birleştirilen ayrıştırıcılar arasında bağdaştırıcı olmadan yapar;
++       `Inlinable.printable[T]` aynısını yazma için yapar. Sonuç, onu isteyen modüle
++       yerleştirilir; böylece her alan doğrudan belirteç akışından okunur ve hiçbir
++       `Json` ağacı kurulmaz.
+
 @ 0 12 0 0204f45810cc0fb6121bfc37c441711f
 +         `Self` türlü bir tür sınıfının tür parametresi yoktur; bu yüzden `Inlinable` bir
 +         `derives` yan tümcesinde görünemez. `case class Play(…) derives Inlinable.ForJson`, bir
@@ -141,6 +153,47 @@ jiku 2 language
 +     entry #prints   temsilcinin yazıp yazmadığı
 +     entry #write   temsilcinin üretilmiş yazması
 +   entry .Generates   bir türün kodeğinin bir kayıt olarak yapısal biçimde üretildiğinin kanıtı
+
+@ 0 39 0 0524eda1a823e435155abac44fe10c6c
++         Bir `Inlinable` given'ı bir çalışma zamanı değeridir; bu yüzden üretici, kullanıcının yazdığı bir örneğin
++         ürettiği koda ancak o given'ı makronun içinde, bir aşamalama derleyicisinde çalıştırarak
++         ulaşabilir. `jacinta.core` derleyici jar'larına bağımlı değildir; bu yüzden `Stager` trait'i
++         yeteneği bildirir ve `jacinta.staged` onu gerçekler (`InlinableStager`);
++         companion nesnesi, `jacinta.staged` makro sınıf yolunda olduğunda gerçeklemeyi sınıf adıyla yükler,
++         aksi hâlde her tür için `None` yanıtını verir; bu da böyle alanları
++         çalışma zamanı dikiş yerine gönderir. Bir celbetmenin sonucu genişletme boyunca önbelleğe alınır; böylece bir türün
++         aşamalama celbi, tür ne kadar sık yinelenirse yinelensin en fazla bir kez çalışır.
++     entry .summon   yüklenen aşamalayıcının `summon[field]` sonucu ya da sınıf yolunda `jacinta.staged` yoksa `None`
++     entry #summon   `field` için `Inlinable` given'ını, çözümlenen bir tane varsa, makronun içinde canlı olarak değerlendirir
++   entry .int   bir `Int` alanı için üretici: `reader.int()`, yalın bir sayı olarak yazılır
++   entry .long   bir `Long` alanı için üretici: `reader.long()`, yalın bir sayı olarak yazılır
++   entry .double   bir `Double` alanı için üretici: `reader.double()`, yalın bir sayı olarak yazılır
++   entry .float   bir `Float` alanı için üretici: `reader.double().toFloat`; yalnızca ayrıştırma
++   entry .boolean   bir `Boolean` alanı için üretici: `reader.boolean()`, `true` ya da `false` olarak yazılır
++   entry .text   bir `Text` alanı için üretici: `reader.string()`, kaçışlı bir JSON dizesi olarak yazılır
++   entry .string   bir `String` alanı için üretici: `reader.string()`, kaçışlı bir JSON dizesi olarak yazılır
++   entry .iterable   öğesi `Inlinable` olan uygulanmış bir koleksiyon için üretici
++       `collection <: Iterable` olan her koleksiyon için `collection[element] is Inlinable`; koşul bir `element
++       is Inlinable` bulunmasıdır: üretilen döngü diziyi `Parser#directOpenArray` ile açar,
++       `Parser#directElementFirst` ve `Parser#directElementNext` ile ilerler, her öğeyi
++       inline olarak ayrıştırır ve koleksiyonun `Factory` oluşturucusuna ekler. Öğesi yazıyorsa
++       o da yazar. Örnek çizgesi aşamalama derleyicisinin içinde çözümlendiğinde sıradan given
++       çözümlemesiyle birleştirilir.
++   entry #parse   bir `Json.Reader` üzerinden bir `Self` okuyan kodu üretir
++       Okuyucu için `Term`'ü ve genişletmenin `Quotes` ve `Lucid[Self]` değerlerini alır ve
++       çözülen değer için `Term`'ü döndürür; türetici makro onu yerine yerleştirir. Üretilen
++       koddaki yerel bir `def` ya da lambda, özel ayrıştırıcıyı salt okunur olarak yakalar; bu yüzden
++       üretilen gövdeler ayrıştırıcıyı bir kez bağlar ve doğrudan onun üzerinden okur.
++   entry #prints   bu örneğin bir yazıcı da üretip üretmediği; geçersiz kılınmadıkça `false`
++   entry #write   bir `Self` değerini JSON yazıcısına yazan kodu üretir
++       Değeri ve yazıcıyı alır — yazıcı, üretilen kod yakalama bilgisinden arındırıldığı için nötr bir `AnyRef`
++       taşıyıcısı olarak taşınır ve her kullanımda yeniden öne sürülür — ve bir
++       `Term of Unit` döndürür. Varsayılan gerçekleme genişletmeyi _the Inlinable for `T` generates
++       no printer_ ile durdurur; `#prints` üyesini `true` olarak geçersiz kılan bir örnek bunu da
++       geçersiz kılar.
++   entry #absent   nesnede eksik olan bir anahtar için değeri üretir
++       Varsayılan, kendisine verilen taktik aracılığıyla `Json.Parsable.missing[Self]()` değeridir; bu
++       `Json.Error` bildirir; isteğe bağlı bir sarmalayıcı onu kendi yokluk değerini üretecek biçimde geçersiz kılar.
 
 @ 0 12 0 1b5a2c595941a57b0fc21ef182d8a836
 +       Doğrudan kullanım için değildir: nesne, `Inlinable.parsable`,

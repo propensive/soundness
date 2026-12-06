@@ -1,17 +1,5 @@
 jiku 2 language
 
-% 0 1 0 04ca74f1b6c0c7661e69d6bb2fe49e3d
-
-% 0 1 0 06c9b06b07d2a2cf005e60ebef404cc1
-
-@ 0 11 0 08192d9d5c0c28d8071c75301139abd5
-+       エラーは三つの番号で識別され、それがボルトコードになる。
-+       `module` はエラーがあるライブラリの番号で、`bolt` レジストリの `s.tel` が記録しているものである。
-+       `number` はそのライブラリの中でのエラー自身の番号で、エラー型を書いたときに次に空いているものが使われ、決して再利用されない（廃止された番号はそうと印を付けてレジストリに残る）。
-+       `variant` はエラーの理由の番号、つまり `Clarification` を継承する列挙型である `Reason` のケースの `number` であり、エラーに理由がなければ 0 である。
-+       エラーは `doc/work/errors/<module>.<number>.md` に、その原因と通常の対処法とともに文書化されるので、ユーザーの報告にある `↯/s.25.1` は推測するのではなく調べられる。
-+       `Error(message)` と書かれたエラーは `module = 0` であり、コードを持たず、`getMessage` はそのメッセージだけである。コードは、`#labelled`、`getMessage`、コンパイル時の `halt` のメッセージの先頭に置かれる `↯/s.25.1.2` である。
-
 @ 0 26 0 13e4e5c917863fe01be8bfb508bfd298
 +   entry .apply   任意の `Throwable` を `Error` として：それが `Error` ならそのまま、そうでなければ `Error.Unchecked` として包む
 +       `Error(throwable)` は `Error` をそのまま通し、それ以外の `Throwable` を `Error.Unchecked` に包む。これはメッセージとスタックトレースを保つ。
@@ -77,13 +65,16 @@ jiku 2 language
 +   entry #unwrap   複数行の文字列をまとめる。各行の前後の空白を除いて空白で連結し、空行を改行とする
 +       `#text` が適用する正規化である。描画器がリテラルに同じ規則を適用できるように公開されている。
 
-@ 0 12 0 1f2e026154fad1261b754d7baeb497bb
+@ 0 14 0 0e31a1745dba1ac50fb1f2b25580ab28
 + entry .halt   マクロからコンパイルエラーを報告し、展開を中止する
 +     マクロの実装用で、`Quotes` がスコープにあるときに使う。
-+     `halt(message)` は `Message` のテキストを（コンパイラの `-color` 設定が有効なときは `Message#colorText` を通して色付きで）`report.errorAndAbort` で報告し、`halt(message, position)` は位置を添える。
++     `halt(message)` は `Message` のテキストを（コンパイラの `-color` 設定が有効なときは `Message#colorText` を通して色付きで）`report.errorAndAbort` で報告し、`halt(message, position)` は Gigantism の `Position` を添える。この位置は `Position.expansion` から、`Term` の `position` から、あるいは別の位置の `span` から得られる。
++     `Quotes` はそれぞれの最後のパラメーター節である。
 +     番号付きのオーバーロードは、診断の接頭辞にエラーのコードを `↯/s.25.1 ` として付けるか（`halt(module, number, message)`、`halt(module, number, message, position)`）、その理由の番号を `↯/s.25.1.2 ` として付ける（`halt(module, number, reason, message)` と `halt(module, number, reason, message, position)`。ここで `reason` は `Clarification` である）。
-+     番号付きの形の位置パラメーターは `Matchable` であり、`quotes.reflect.Position` でない値（または `null`）では位置なしで報告する。
-+     マクロが発生させるすべてのコードは、実行時のエラーと同じく `doc/work/errors` にページを持つ。
++     番号付きの形の位置パラメーターは `Matchable` であり、Gigantism の `Position` または `quotes.reflect.Position` を受け取る。そのどちらでもない値（または `null`）では位置なしで報告する。
++     マクロが発生させるすべてのコードは、実行時のエラーと同じく `doc/errors` にページを持つ。
+
+% 0 3 0 07236422911fef840d1011ce675beda0
 
 @ 0 6 0 1d404b3ebf4c095e0bf821ba1e0aabe1
 +       `m"…"` と他の補間子が共有するエスケープの規則を、入力中でエスケープに出会うパーサーのための実行時の関数として提供する。

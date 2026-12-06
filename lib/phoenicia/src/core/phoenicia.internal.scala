@@ -33,11 +33,12 @@
 package phoenicia
 
 import scala.compiletime.asMatchable
-import scala.quoted.*
+import scala.quoted.Quotes
 
 import anticipation.*
 import contingency.*
 import fulminate.*
+import gigantism.*
 import gossamer.*
 import prepositional.*
 import rudiments.*
@@ -135,62 +136,50 @@ object internal:
   private val coverages: scala.collection.mutable.HashMap[Text, Optional[Font.Coverage]] =
     scala.collection.mutable.HashMap()
 
-  def font[family <: Label: Type, medium <: Medium: Type]
-    ( face:      Expr[Face of family],
-      provision: Expr[Typeface of family is Typesettable in (? >: medium)],
-      tactic:    Expr[Tactic[Font.Error]] )
-    ( using Quotes )
-  :   Expr[Font in medium] =
+  def font[family <: Label: Lucid, medium <: Medium: Lucid]
+    ( face:      Term of (Face of family),
+      provision: Term of (Typeface of family is Typesettable in (? >: medium)),
+      tactic:    Term of (? <: Tactic[Font.Error]) )
+  :   Macro[Font in medium] =
+
 
     check(face, provision)
     '{Font.paired[family, medium]($face)(using $provision, $tactic)}
 
   // Every `type X = …` member of a (possibly nested) refinement type, as a map.
-  private def refinements(using quotes: Quotes)(repr: quotes.reflect.TypeRepr)
-  :   scala.collection.immutable.Map[Text, quotes.reflect.TypeRepr] =
-
-    import quotes.reflect.*
-
-    strip(repr) match
-      case Refinement(parent, name, TypeBounds(_, hi)) => refinements(parent).updated(name.tt, hi)
-      case Refinement(parent, name, info)              => refinements(parent).updated(name.tt, info)
-      case AndType(left, right)                        => refinements(left) ++ refinements(right)
-      case _                                           => scala.collection.immutable.Map()
-
+  private def refinements(tpe: Type)(using Quotes): scala.collection.immutable.Map[Text, Type] =
+    strip(tpe) match
+      case Type.Refinement(parent, name, member) => refinements(parent).updated(name, member)
+      case Type.Intersection(left, right)        => refinements(left) ++ refinements(right)
+      case _                                     => scala.collection.immutable.Map()
   // Capture checking can wrap types in `AnnotatedType`s; strip them, and dealias.
-  private def strip(using quotes: Quotes)(repr: quotes.reflect.TypeRepr): quotes.reflect.TypeRepr =
-    import quotes.reflect.*
-
-    repr.dealias.asMatchable match
-      case AnnotatedType(parent, _) => strip(parent)
-      case other                    => other
-
-  private def check(using Quotes)(face: Expr[Face], provision: Expr[Typesettable]): Unit =
-    import quotes.reflect.*
-
-    val members = refinements(provision.asTerm.tpe) ++ refinements(provision.asTerm.tpe.widen)
+  private def strip(tpe: Type)(using Quotes): Type = tpe.dealias match
+    case Type.Annotated(parent)    => strip(parent)
+    case other                     => other
+  private def check(face: Term, provision: Term)(using Quotes): Unit =
+    val members = refinements(provision.tpe) ++ refinements(provision.tpe.widen)
 
     members.get(t"Locus").foreach: locus =>
-      strip(locus).asMatchable match
-        case ConstantType(StringConstant(path)) =>
+      strip(locus) match
+        case Type.Constant(path: String) =>
           coverages.getOrElseUpdate(path.tt, read(path.tt)).let: coverage =>
-            val request = refinements(face.asTerm.tpe) ++ refinements(face.asTerm.tpe.widen)
+            val request = refinements(face.tpe) ++ refinements(face.tpe.widen)
 
-            val weight: Optional[Weight] = request.get(t"Weights").map(strip).optional.let:
-              case ConstantType(IntConstant(value)) => Weight(value)
-              case _                                => Unset
+            val weight: Optional[Weight] = request.get(t"Weights").map(strip(_)).optional.let:
+              case Type.Constant(value: Int) => Weight(value)
+              case _                         => Unset
 
-            val slant: Optional[Slant] = request.get(t"Slanting").map(strip).optional.let:
-              case ConstantType(StringConstant("italic"))  => Slant.Italic
-              case ConstantType(StringConstant("upright")) => Slant.Upright
-              case _                                       => Unset
+            val slant: Optional[Slant] = request.get(t"Slanting").map(strip(_)).optional.let:
+              case Type.Constant("italic")  => Slant.Italic
+              case Type.Constant("upright") => Slant.Upright
+              case _                        => Unset
 
             val enabled: List[Face.Feature.Setting] =
               request.get(t"Enabled").map(tags).getOrElse(Nil).map(Face.Feature(_).enabled)
 
-            val name = refinements(face.asTerm.tpe.widen).get(t"Topic").map(strip).optional.let:
-              case ConstantType(StringConstant(family)) => family.tt
-              case _                                    => Unset
+            val name = refinements(face.tpe.widen).get(t"Topic").map(strip(_)).optional.let:
+              case Type.Constant(family: String) => family.tt
+              case _                             => Unset
 
             . or(t"the typeface")
 
@@ -202,14 +191,10 @@ object internal:
 
   // The literal tags in a union type such as `"onum" | "tnum"`; anything else in it — a feature
   // known only at runtime — is skipped.
-  private def tags(using quotes: Quotes)(repr: quotes.reflect.TypeRepr): List[Text] =
-    import quotes.reflect.*
-
-    strip(repr).asMatchable match
-      case OrType(left, right)               => tags(left) + tags(right)
-      case ConstantType(StringConstant(tag)) => List(tag.tt)
-      case _                                 => Nil
-
+  private def tags(tpe: Type)(using Quotes): List[Text] = strip(tpe) match
+    case Type.Union(left, right)    => tags(left) + tags(right)
+    case Type.Constant(tag: String) => List(tag.tt)
+    case _                          => Nil
   // The coverage of the font file at a classpath path, or nothing if it is not there or cannot
   // be read, in which case the check is left to runtime.
   private def read(path: Text): Optional[Font.Coverage] =

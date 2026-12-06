@@ -18,5 +18,11 @@ jiku 2 language
 @ 0 1 0 1ce40f4ae0d2b3d70890120cbf9d9854
 +       candidato a cada conversão, e a sua macro sempre aborta; onde nenhum outro candidato é
 
+@ 0 1 0 146148c54974347d0991b264d14e96d7
++ entry .Optic2   o given `Optic` de diagnóstico, que relata porque um caminho não tem lente
+
+@ 0 1 0 1dbd764b514aab910c5dab044326a5b2
++   entry #absent   nunca encontrado: aborta, dizendo porque não há lente sobre um campo
+
 @ 0 1 0 07c626fe90cada9200b1991e3f9deab4
 +       a cada lente que é buscada. A sua macro sempre aborta: para uma case class, com o campo

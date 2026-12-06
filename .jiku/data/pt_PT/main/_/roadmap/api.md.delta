@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 6 0 062dacf5a2f345540eda2b2f1407feeb
++ A previsibilidade é uma propriedade de segurança. Quem aprendeu um canto do Soundness deveria
++ conseguir adivinhar corretamente o seguinte. Operações semelhantes partilham uma única API. A
++ variação é expressa em parâmetros, e não em nomes. Os nomes são honestos: duas declarações com o
++ mesmo nome são a mesma coisa, e duas com nomes diferentes diferem no significado. Uma superfície
++ que viola essas regras custa algo a cada utilizador a cada consulta. Custa mais caro aos agentes de
++ IA, porque eles generalizam a partir de padrões mais depressa e mais longe do que as pessoas.
+
+@ 0 1 0 0ffe644bed4ed8761eda9210b05ace81
++ a plataforma inteira para o âmbito. Isso faz dos nomes exportados um único espaço partilhado, e
+
+% 0 1 0 134ba95cc82b93cc1a26bca33f1ef10b
+
+% 0 5 0 182f57af2d1473e706240cac45bd9619
+
+% 0 1 0 1745efb7ba92145d0854069f882ac186
+
+@ 0 4 0 1dbb33a12783741506ebee90e9bea981
++ Os nomes de várias palavras restantes são aninhados (`api-1`). Os nomes com dois significados são
++ unificados ou renomeados, e as famílias de sinónimos fixam-se numa só palavra (`api-2`), com uma
++ verificação no build que as mantém assim. As últimas abreviaturas são escritas por extenso
++ (`api-3`).
+
+@ 0 1 0 04c93832d86cab3e0289b8d683916a37
++ principal da sua biblioteca, ou quando o conceito é de facto genérico.
+
+@ 0 1 0 00e7872a276883061b683173653010f1
++ (`api-4`). Quando todas as categorias estiverem concluídas, o inventário é eliminado (`api-5`). A sua
+
+@ 0 3 0 153fa1d1ccdd7e4913fe35c0dee7e7b5
++ Daí em diante, a medida é a disciplina (`api-6`): dez releases consecutivas em que cada mudança na
++ superfície exportada veio acompanhada de instruções de migração. Uma API pode ser melhorada sem
++ medo quando passar para a nova é barato.

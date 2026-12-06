@@ -451,7 +451,22 @@ jiku 2 language
 +   entry .stagedParsable   `Tel.Parsable.staged` 背后的宏：为 case class 生成的单态解析器
 +       要求是顶层或嵌套在对象中、只有一个参数列表的 case class；当没有 `@name` 注解能重命名关键字时，关键字会编译为打包字的比较。
 
-@ 0 22 0 1260573e5bd6fc610be5eddbeffa02d1
+@ 0 10 0 1f8b49af576d6674023ba9a71cae8550
++       该特质本身是 `Bintel.Parsable` 在宏展开时的对应物：实例的 `#parse` 接收一个定位在其值载荷处的 `BintelReader` 的 `Term`，返回解码后值的 `Term`，生成器将其拼接进组合后的解析器。
++       伴生对象中的叶子实例（`int`、`long`、`boolean`、`double`、`text`、`string`）涵盖了原始类型；自定义叶子是用户编写的实例；`case class Play(…) derives BintelInlinable.ForBintel` 则在 `Play` 的伴生对象中放置一个结构化实例，生成器会在那里找到它。
++       每个被召唤的 given 背后的实例是*实时*获得的，即在宏内部的分阶段编译器中运行隐式搜索，因此实例及其类型必须在比使用它们的展开更早的一次编译中编译。
++       这就是 `stratiform.binaryStaged` 组件。
+
+@ 0 8 0 120b813ae4724a81179dbd2b4df081dc
++   entry .parsable   在编译时为 case class 或顶层密封和类型生成 `T is Bintel.Parsable`
++       `BintelInlinable.parsable[T]`，绑定为 given，以便 `Bintel.parse[T]` 能找到它。
++       生成器无法规划的类型——处于字段位置的和类型、`Map`、在可及范围内没有实例的字段——是指出该形状的编译错误。
++   entry .derived   case class 的结构化实例，在调用时通过反射获得
++       没有宏：`Lucid[Self]` 随 `#parse` 调用一起到达。
++       它就是 `ForBintel.derived` 为 `derives` 子句所包装的东西。
++   entry .ForBintel   `derives` 子句的载体：`case class Play(…) derives BintelInlinable.ForBintel`
+
+@ 0 22 0 0a35b11d59ab53ab1ae1e95a904b9e9a
 +         以 `Self` 为类型的类型类不能出现在 `derives` 子句中，因此这个参数化的子特质——它*就是*一个 `Play is BintelInlinable`——是该子句合成到 `Play` 的伴生对象中的东西，生成器的召唤会在那里找到它。
 +         解析阶梯会解开委托，因此结构化实例保持其生成器身份。
 +     entry .derived   基于 `BintelInlinable.derived[value]` 的载体
@@ -465,11 +480,16 @@ jiku 2 language
 +   entry .string   `String` 的叶子生成器
 +   entry .iterable   可内联元素类型的可重复字段的标记实例
 +       可重复字段的多次出现由其*结构体*生成的解析器收集，因此该实例的存在只是为了让元素的实例在阶梯中可及；集合没有独立的 BinTEL 形式，直接调用其生成器是一个指明这一点的编译错误。
-+   entry #parse   代码生成器：从定位在值载荷处的读取器的 `Expr`，得到值的 `Expr`
++   entry #parse   代码生成器：从定位在值载荷处的读取器的 `Term`，得到值的 `Term`
 +   entry #absent   当此类型字段的索引从未在结构体正文中出现时，该字段产生的代码
 +       除非被重写，否则以 `Tel.Error(Absent)` 中止；原始类型实例会抛出错误并以哨兵值（`0`、`false`、`t""`）继续，与运行时实例相同。
 
-@ 0 21 0 1d06effa8116628808116c8b37f70a9f
+@ 0 7 0 144f1c15bbf5e7ac1e606a5395e27720
++       该特质是 `Tel.Parsable` 在宏展开时的对应物：实例的 `#parse` 接收读取器的 `Term`，以及——由于 TEL 值是一个*条目*，其范围取决于其缩进——当前缩进的 `Term`，并返回解码后值的 `Term`，直接拼接到生成的解析器中。
++       密封和类型的传输形式是单个子复合项，以变体的 kebab-case 名称为键，因此生成的代码按该关键字分派，并就地解析该变体。
++       递归类型通过作用域中它自己的名义 `Tel.Parsable` 完成自引用。
+
+@ 0 21 0 18785f5bce1c767c1def911aeecbf8e6
 +         以 `Self` 为类型的类型类不能出现在 `derives` 子句中，因此这个参数化的子特质——它*就是*一个 `Play is Inlinable`——就是该子句合成到 `Play` 伴生对象中的东西，生成器的召唤会在那里找到它；解析阶梯会解开委托，使结构化实例保持其生成器身份。
 +     entry .derived   基于 `Inlinable.derived[value]` 的载体
 +     entry #parse   委托给被包装实例的生成器
@@ -483,6 +503,6 @@ jiku 2 language
 +   entry .iterable   由可内联元素构成的集合，在字段位置逐次收集每个出现
 +       在字段位置，派生生成器从不调用此实例的生成器：它通过元素自己的生成器收集关键字的每一次出现。
 +       作为集合读取的单个条目就是一个元素，与运行时的 `Tel.Parsable.iterable` 行为一致。
-+   entry #parse   代码生成器：从读取器和当前缩进的 `Expr` 得到值的 `Expr`
++   entry #parse   代码生成器：从读取器和当前缩进的 `Term` 得到值的 `Term`
 +   entry #absent   当此类型字段的关键字始终没有出现时所产生的代码
 +       除非被覆盖，否则以 `Tel.Error(Absent)` 中止；原语实例会抛出错误并以一个哨兵值继续。

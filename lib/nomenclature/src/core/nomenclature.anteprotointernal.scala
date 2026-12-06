@@ -32,11 +32,16 @@
                                                                                                   */
 package nomenclature
 
-import scala.quoted.*
+import scala.quoted.Quotes
 
+import fulminate.*
 import gigantism.*
+import prepositional.*
+import vacuous.*
 
 object anteprotointernal:
-  def staticCompanion[instance: Type]: Macro[Matchable] =
-    import quotes.reflect.*
-    Ident(TypeRepr.of[instance].typeSymbol.companionModule.termRef).asExprOf[Matchable]
+  def staticCompanion[instance: Lucid]: Macro[Matchable] =
+    val companion = Type[instance].companion.or:
+      halt(68, 6, m"the type ${Type[instance].show} has no companion object")
+
+    companion.ref.narrow[Matchable]

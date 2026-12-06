@@ -35,11 +35,13 @@ package xenophile
 import java.lang.foreign.*
 
 import scala.collection.immutable.List
-import scala.quoted.*
+import scala.quoted.{Expr, Quotes}
 
 import anticipation.*
 import fulminate.*
+import gigantism.*
 import gossamer.*
+import prepositional.*
 import rudiments.*
 import vacuous.*
 
@@ -62,7 +64,7 @@ import denominative.size
 // `pointer` argument (any other `T*`) travels as its raw address via `MemorySegment.ofAddress`.
 // A `string` result is read back out of native memory; a pointer result becomes an `Address`.
 object PanamaInvoke extends Materializer:
-  def materialize[result: Type](self: Expr[Foreign])(using quotes: Quotes): Expr[result] =
+  def materialize[result: Lucid](self: Term of Foreign): Macro[result] =
 
     // The receiver carries the source language (`Origin`) in its refined type; the C function it
     // was reached through is peeled out of the navigation tree by the shared recovery in `core`.
@@ -86,7 +88,7 @@ object PanamaInvoke extends Materializer:
     // The FFM layout of each C type, spliced directly (this module compiles on the JVM, so the
     // Panama API is quotable): the same mapping as `ForeignLibrary.layout`, resolved at compile
     // time from the header's own types.
-    def layoutFor(tpe: Foreign.Type): Expr[MemoryLayout] = tpe match
+    def layoutFor(tpe: Foreign.Type): Term of (? <: MemoryLayout) = tpe match
       case Foreign.Type.Named(t"int")    => '{ValueLayout.JAVA_INT.nn}
       case Foreign.Type.Named(t"long")   => '{ValueLayout.JAVA_LONG.nn}
       case Foreign.Type.Named(t"short")  => '{ValueLayout.JAVA_SHORT.nn}
@@ -98,11 +100,11 @@ object PanamaInvoke extends Materializer:
 
     // One `appendArgumentLayouts` per parameter rather than a varargs splice: the generated
     // splice's array cannot flow into the Java varargs formal under separation checking.
-    val base: Expr[FunctionDescriptor] = prototype.result match
+    val base: Term of FunctionDescriptor = prototype.result match
       case Foreign.Type.Named(t"void") => '{FunctionDescriptor.ofVoid().nn}
       case result                      => '{FunctionDescriptor.of(${layoutFor(result)}).nn}
 
-    val descriptor: Expr[FunctionDescriptor] =
+    val descriptor: Term of FunctionDescriptor =
       parameterTypes.fold(base): (acc, tpe) => '{$acc.appendArgumentLayouts(${layoutFor(tpe)}).nn}
 
     def isString(tpe: Foreign.Type): Boolean = tpe match
@@ -114,10 +116,11 @@ object PanamaInvoke extends Materializer:
     // Marshals each argument for `invokeWithArguments`: primitives are simply boxed; a `string`
     // is copied into `arena` (absent unless some parameter needs it); any other pointer travels
     // as a zero-length segment of its raw address.
-    def marshalled(arena: Optional[Expr[Arena]]): List[Expr[AnyRef]] =
-      // `Expr.ofList` (at the call site) takes a stdlib `Seq`: the quotes API is the boundary.
-      argumentTerms.to(proscenium.List).zip(parameterTypes).stdlib.map: (term, paramType) =>
-        val value = Xenophile.convertedValue(term).asExpr
+    def marshalled(arena: Optional[Term of Arena]): proscenium.List[Term of AnyRef] =
+      val operands = argumentTerms.to(proscenium.List).zip(parameterTypes)
+
+      operands.map[Term of AnyRef]: (term, paramType) =>
+        val value = Xenophile.convertedValue(term).narrow[Any]
 
         paramType match
           case Foreign.Type.Named(t"string") =>
@@ -131,19 +134,20 @@ object PanamaInvoke extends Materializer:
           case _ =>
             '{MemorySegment.ofAddress($value.asInstanceOf[Long]).nn}
 
-    def call(arena: Optional[Expr[Arena]]): Expr[Any] =
-      val arguments = Expr.ofList(marshalled(arena))
+    def call(arena: Optional[Term of Arena]): Term of Any =
+      val arguments = Term.varargs[AnyRef](marshalled(arena))
 
       // The `java.util.List` overload of `invokeWithArguments`, not the varargs one: the
       // generated splice's array cannot flow into the Java varargs formal under separation
       // checking.
       ' {
           ForeignLibrary
-          . downcall(${Expr(function.s)}.tt, $descriptor)
-          . invokeWithArguments(scala.jdk.javaapi.CollectionConverters.asJava($arguments))
+          . downcall(${Term(function.s)}.tt, $descriptor)
+          . invokeWithArguments
+              ( scala.jdk.javaapi.CollectionConverters.asJava(scala.List($arguments*)) ): Any
         }
 
-    val invocation: Expr[Any] =
+    val invocation: Term of Any =
       if !hasStringArg then call(Unset)
       else
         ' {
@@ -156,7 +160,7 @@ object PanamaInvoke extends Materializer:
     // simply unboxed by the cast, and `void` yields `Unit`.
     prototype.result match
       case Foreign.Type.Named(t"void") =>
-        '{$invocation; ()}.asInstanceOf[Expr[result]]
+        '{$invocation; ()}.term.narrow[result]
 
       case Foreign.Type.Named(t"string") =>
         '{ForeignLibrary.text($invocation.asInstanceOf[MemorySegment]).asInstanceOf[result]}

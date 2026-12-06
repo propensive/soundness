@@ -1,17 +1,38 @@
 jiku 2 language
 
-@ 0 16 0 06ca3a202a7a54020c8544e1d50ece46
+@ 0 8 0 073179c213768663167ba1c0d6491efb
++     ライブラリは JVM、Scala.js、Scala Native 向けにコンパイルされる二つのコンポーネントからなる。`Unset` と `Optional` エイリアスだけを定義する `vacuous.optional` と、それらに対するすべての操作を持つ `vacuous.core` である。
++     オブジェクト `Absence` を除くすべてが `soundness` のアンブレラにエクスポートされる。
++     その given はすべてコンパニオンにある（明らかなゼロを持つ型に対する `Default` のインスタンスと、マクロに支えられた `Concrete`、`Distinct`、`Mandatable`、`Optionality` の証明）か、`Absence` の中で `Unset` の隣にあるので、インポートなしに解決される。
++     `Unsafe` ケイパビリティのトークンもここにあり、それを供給する contingency の `unsafely` より下に位置する。
+
+@ 0 3 0 08ff7c11587c22e20de116b758bab4e0
++   entry .apply   null 許容の値を `Optional` に変える：`Optional(javaResult)`
++       `Optional(value)` は、`value` が `null` のときは `Unset`、そうでなければ `value` である。
++       これは Java の API の null 許容の結果への入口である。
+
+@ 0 31 0 16f3598736d76234022560a59d82f946
++ entry .Absence   `Unset` と、それを比較できるようにする given を保持するオブジェクト
++   detail
++       `Unset` とその型はここ、`vacuous.optional` コンポーネントで定義される。このコンポーネントはライブラリの残りの部分の下に位置するので、依存の少ないライブラリでも値が存在しないかもしれないと述べられる。
++       `Absence` を名前で参照するものはない。`Unset` はパッケージレベルと `Optional` からエクスポートされており、二つの given は、`Optional[Int]` に対しても、`Unset | Int` と書き出された合併型に対しても同じく、インポートなしに見つかる。
++       `Absence` は `soundness` のアンブレラにはエクスポートされない。
++   refer vacuous.Unset
++   refer vacuous.Optional
 +   entry .Unset   唯一の存在しない値。その型は不透明な `Unset` である
 +       `Unset` は、不透明型 `Unset <: Matchable & caps.Pure` でもあり、その唯一の値でもある。
 +       元になる表現は `null` なので、存在する値は決してボックス化されず、存在しないことにはコストがかからないが、型は不透明である。`Unset` は `Null` の部分型ではないので、`nn` はそれを取り除かず、`Unset | value` は given の解決において予測どおりに正規化される。
 +       これは純粋なので、`value` が純粋であれば `Optional[value]` も純粋である。
-+       名前はパッケージレベルにもエクスポートされているので、`import soundness.*` だけで `Unset` に到達できる。
++       名前はパッケージレベルと、`Optional` から `Optional.Unset` としてエクスポートされているので、`import soundness.*` だけで `Unset` に到達できる。
++       コンパイラはこの型を `vacuous.Absence.Unset` と表示する。
 +   entry .unsetEquality   `CanEqual[value, Unset]`：任意の値を `Unset` と比較できる
 +       厳格な等価性のもとでは、独自の `CanEqual` を持たない `value` に対して、そうでなければ `optional == Unset` は拒否される。この given と `.equalityUnset` は、どちらの順序でもその比較を認める。`absent` と `present` はそれにコンパイルされる。
 +   entry .equalityUnset   `CanEqual[Unset, value]`：`Unset` を任意の値と比較できる
-+   entry .apply   null 許容の値を `Optional` に変える：`Optional(javaResult)`
-+       `Optional(value)` は、`value` が `null` のときは `Unset`、そうでなければ `value` である。
-+       これは Java の API の null 許容の結果への入口である。
++
++ entry .Unset   唯一の存在しない値。`Absence.Unset` からエクスポートされている
++     すべての `Optional` が存在しないときに保持する値であり、その値の型である。
++     これは `Absence.Unset` であり、`Unset` がキーワードのように読めるようにパッケージレベルにエクスポートされている。
++     `== Unset` で比較し（`Absence` の中の `CanEqual` given がそれを認める）、`case Unset =>` でマッチし、存在しない `Optional[Text]` を型引数なしの `Unset` として構築する。`Unset` はすべての `Optional` に適合するからである。
 
 @ 0 3 0 03c5722b0db1c04e0b4e2566d3ca4551
 +       `Default` は共変で純粋であり（`Self` メンバーを通じて選択されるのではなくパラメーター化されているので、直接 `scala.caps.Pure` である）、`Findable` でもある。これは、値がコンテキストによって供給される型に対する beneficence のマーカーである。

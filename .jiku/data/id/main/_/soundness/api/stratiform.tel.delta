@@ -1124,31 +1124,31 @@ jiku 2 language
 +       parameter; kata kunci dikompilasi menjadi perbandingan packed-word ketika tidak ada
 +       anotasi `@name` yang dapat mengganti namanya.
 
-@ 0 10 0 1d5f8cc3a2c52e851d07400efd634df2
-+       Trait ini sendiri adalah padanan tingkat `Expr` dari `Bintel.Parsable`: `#parse` milik
-+       sebuah instans menerima `Expr` dari `BintelReader`, yang diposisikan pada payload
-+       nilainya, dan mengembalikan `Expr` dari nilai yang telah didekode, yang di-splice oleh
-+       generator ke dalam parser yang disusun. Instans daun dalam objek pendamping (`int`,
-+       `long`, `boolean`, `double`, `text`, `string`) mencakup tipe primitif; daun kustom adalah
-+       instans yang ditulis pengguna; dan `case class Play(…) derives BintelInlinable.ForBintel`
-+       menempatkan instans struktural di objek pendamping `Play`, tempat generator
-+       menemukannya. Instans di balik setiap given yang di-summon diperoleh *secara langsung*,
-+       dengan menjalankan pencarian implisit di dalam kompiler staging di dalam makro, sehingga
-+       sebuah instans dan tipenya harus dikompilasi dalam eksekusi yang lebih awal daripada
-+       ekspansi yang menggunakannya. Inilah komponen `stratiform.binaryStaged`.
+@ 0 10 0 1f8b49af576d6674023ba9a71cae8550
++       Trait ini sendiri adalah padanan waktu makro dari `Bintel.Parsable`: `#parse` milik sebuah
++       instans menerima `Term` untuk `BintelReader`, yang diposisikan pada payload nilainya, dan
++       mengembalikan `Term` untuk nilai yang telah didekode, yang di-splice oleh generator ke
++       dalam parser yang disusun. Instans daun dalam objek pendamping (`int`, `long`, `boolean`,
++       `double`, `text`, `string`) mencakup tipe primitif; daun kustom adalah instans yang ditulis
++       pengguna; dan `case class Play(…) derives BintelInlinable.ForBintel` menempatkan instans
++       struktural di objek pendamping `Play`, tempat generator menemukannya. Instans di balik
++       setiap given yang di-summon diperoleh *secara langsung*, dengan menjalankan pencarian
++       implisit di dalam kompiler staging di dalam makro, sehingga sebuah instans dan tipenya
++       harus dikompilasi dalam eksekusi yang lebih awal daripada ekspansi yang menggunakannya.
++       Inilah komponen `stratiform.binaryStaged`.
 
-@ 0 8 0 09ac09dfd48826e214ed65663cb974ae
+@ 0 8 0 120b813ae4724a81179dbd2b4df081dc
 +   entry .parsable   membangkitkan `T is Bintel.Parsable` untuk case class atau tipe sum sealed tingkat atas, pada waktu kompilasi
 +       `BintelInlinable.parsable[T]`, diikat sebagai given agar `Bintel.parse[T]`
 +       menemukannya. Tipe yang tidak dapat direncanakan oleh generator — tipe sum pada posisi
 +       field, sebuah `Map`, field tanpa instans yang terjangkau — menjadi galat kompilasi yang
 +       menyebutkan bentuknya.
 +   entry .derived   instans struktural untuk case class, direfleksikan saat dipanggil
-+       Tanpa makro: `Type[Self]` tiba bersama pemanggilan `#parse`. Inilah yang dibungkus
++       Tanpa makro: `Lucid[Self]` tiba bersama pemanggilan `#parse`. Inilah yang dibungkus
 +       `ForBintel.derived` untuk klausa `derives`.
 +   entry .ForBintel   pembawa untuk klausa `derives`: `case class Play(…) derives BintelInlinable.ForBintel`
 
-@ 0 22 0 1260573e5bd6fc610be5eddbeffa02d1
+@ 0 22 0 0a35b11d59ab53ab1ae1e95a904b9e9a
 +         Typeclass bertipe `Self` tidak dapat muncul dalam klausa `derives`, sehingga subtrait
 +         berparameter ini — yang *merupakan* `Play is BintelInlinable` — adalah yang
 +         disintesis oleh klausa itu ke dalam objek pendamping `Play`, tempat summon milik
@@ -1168,11 +1168,21 @@ jiku 2 language
 +       *struct*-nya, sehingga instans ini hanya ada untuk membuat instans elemennya terjangkau
 +       dalam tangga resolusi; koleksi tidak memiliki bentuk BinTEL tersendiri, dan memanggil
 +       generatornya secara langsung adalah galat kompilasi yang menyatakan hal itu.
-+   entry #parse   generator kode: dari `Expr` reader pada payload nilai, menjadi `Expr` nilai itu
++   entry #parse   generator kode: dari `Term` untuk reader pada payload nilai, menjadi `Term` untuk nilai itu
 +   entry #absent   kode yang dihasilkan field bertipe ini ketika indeksnya tidak pernah tiba dalam body struct
 +       Penghentian dengan `Tel.Error(Absent)` kecuali di-override; instans primitif memunculkan
 +       galat dan melanjutkan dengan sentinel (`0`, `false`, `t""`), seperti halnya instans waktu
 +       eksekusi.
+
+@ 0 7 0 144f1c15bbf5e7ac1e606a5395e27720
++       Trait ini adalah padanan waktu makro dari `Tel.Parsable`: `#parse` milik sebuah instans
++       menerima `Term` untuk pembaca dan — karena nilai TEL adalah sebuah *entri* yang
++       bentangannya bergantung pada indentasinya — `Term` untuk indentasi saat ini, dan
++       mengembalikan `Term` untuk nilai yang didekode, yang di-splice langsung ke dalam parser
++       hasil generasi. Bentuk transmisi sebuah sum sealed adalah satu compound anak yang dikunci
++       oleh nama varian dalam kebab-case, sehingga kode hasil generasi melakukan dispatch
++       berdasarkan kata kunci itu dan mengurai variannya di tempat. Tipe rekursif terhubung
++       melalui `Tel.Parsable` nominalnya sendiri yang ada dalam cakupan.
 
 @ 0 8 0 00262ce17d76e9cf1b5547acdbf8b223
 +       Instans adalah nilai waktu eksekusi biasa yang pembangkitan kodenya ditunda hingga
@@ -1192,7 +1202,7 @@ jiku 2 language
 +       entrinya sendiri, sesuai pembacaan mesin derivasi.
 +   entry .ForTel   pembawa untuk klausa `derives`: `case class Play(…) derives Inlinable.ForTel`
 
-@ 0 21 0 1d06effa8116628808116c8b37f70a9f
+@ 0 21 0 18785f5bce1c767c1def911aeecbf8e6
 +         Typeclass bertipe `Self` tidak dapat muncul dalam klausa `derives`, sehingga subtrait
 +         berparameter ini — yang *merupakan* `Play is Inlinable` — adalah yang disintesis oleh
 +         klausa itu ke dalam objek pendamping `Play`, tempat summon milik generator
@@ -1212,7 +1222,7 @@ jiku 2 language
 +       ia mengumpulkan setiap kemunculan kata kunci melalui generator milik elemen itu sendiri.
 +       Satu entri tunggal yang dibaca sebagai koleksi adalah satu elemen, sebagaimana perilaku
 +       `Tel.Parsable.iterable` pada waktu eksekusi.
-+   entry #parse   generator kode: dari `Expr` reader dan indentasi saat ini, menjadi `Expr` nilai itu
++   entry #parse   generator kode: dari `Term` untuk reader dan indentasi saat ini, menjadi `Term` untuk nilai itu
 +   entry #absent   kode yang dihasilkan field bertipe ini ketika kata kuncinya tidak pernah tiba
 +       Penghentian dengan `Tel.Error(Absent)` kecuali di-override; instans primitif memunculkan
 +       galat dan melanjutkan dengan sentinel.

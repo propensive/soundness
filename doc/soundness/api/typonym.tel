@@ -109,15 +109,15 @@ entry .reify   turns a literal type, or a `TypeList`, `TypeSet` or `TypeMap` of 
     Only `Int`, `Double`, `String` and `Boolean` singletons are literal types to the macro; any
     other type, at the top level or inside a collection, fails to expand.
 
-    The second overload, `reify(phantomType)`, takes a `Type[T]` and returns a `Macro[Any]` — an
-    `Expr` in a `Quotes` context — for use inside another macro's implementation, where the type
-    is known only abstractly:
+    The second overload, `reify(phantomType)`, takes a `Lucid[T]` — the evidence that a macro
+    can see what `T` is — and gives a `Macro[Any]`: a term whose static type is known only by a
+    bound, made where a `Quotes` is in scope. It is for use inside another macro's implementation,
+    where the type is known only abstractly:
 
     ```scala
-    import scala.quoted.*
     import soundness.*
 
-    def names[T: Type](using Quotes): Expr[Any] = reify(Type.of[T])
+    def names[T: Lucid]: Macro[Any] = reify(summon[Lucid[T]])
     ```
 
 entry .reifyAs   reifies a type-level value, checking it against an explicitly stated result type

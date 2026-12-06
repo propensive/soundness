@@ -217,6 +217,17 @@ jiku 2 language
 +       yang ter-resolve, sehingga ia mencetak langsung bila sebuah `Printable` berada dalam cakupan
 +       dan mengodekan melalui pohon bila tidak.
 
+@ 0 8 0 00eef9cddf819063145ef15b75f4bd20
++       `Inlinable` adalah padanan waktu makro dari `Protobuf.Parsable` dan
++       `Protobuf.Printable`: typeclass yang metode-metodenya menghasilkan kode pada waktu ekspansi
++       makro. `#parse` menerima `Term` untuk reader, dengan jendelanya diatur ke payload nilai
++       tersebut, dan mengembalikan `Term` untuk nilai yang didekode; `#measure` dan `#write`
++       dengan cara yang sama mengembalikan dua lintasan pencetakan. Generator menyisipkan (splice)
++       setiap hasil langsung ke dalam parser atau printer yang sedang dibangunnya, sehingga pesan
++       bersarang, pengumpulan field berulang, dispatch `oneof`, dan codec daun kustom semuanya
++       di-inline ke dalam satu metode datar, tanpa dispatch waktu eksekusi, tanpa map field, dan
++       tanpa lompatan adapter di antara parser-parser yang digabungkan.
+
 @ 0 1 0 18c984cffbc18cad0c5845ef4967aab2
 +       `Inlinable` tidak diekspor ke payung: tulis `import locomotion.Inlinable`.
 
@@ -262,7 +273,7 @@ jiku 2 language
 +     entry .generates   given makro: `Generates[T]` untuk sebuah pesan atau oneof, pencarian yang gagal untuk lainnya
 +   entry .Stager   hook yang dipakai `locomotion.staged` untuk mengevaluasi instans yang ditulis tangan pada waktu ekspansi
 
-@ 0 41 0 0949830b91184e681218f23fd2ebeebb
+@ 0 41 0 1c33c985dc5cb4831b9e93d2149e3970
 +         `Inlinable.Stager` adalah trait dengan satu metode `#summon`, yang diimplementasikan
 +         `locomotion.staged` sebagai `InlinableStager.Implementation`; objek pendampingnya memuat
 +         implementasi itu berdasarkan nama kelas dari classloader makro itu sendiri saat pertama kali
@@ -296,9 +307,9 @@ jiku 2 language
 +   entry #measure   menghasilkan lintasan pengukuran: mencatat ukuran bersarang, mengembalikan panjang hasil pengodean
 +       Bawaannya adalah galat kompilasi, _the Inlinable for `T` generates no printer_; instans yang
 +       meng-override `prints` harus meng-override metode ini dan `#write`. Tabel itu berpindah
-+       sebagai `Expr[AnyRef]`, yang ditegaskan ulang dengan `ProtobufSizes.of`.
++       sebagai `Term of AnyRef`, yang ditegaskan ulang dengan `ProtobufSizes.of`.
 +   entry #write   menghasilkan lintasan penulisan melalui printer, sambil membaca kembali ukuran-ukuran
-+       Printer dan tabel berpindah sebagai `Expr[AnyRef]`, yang ditegaskan ulang dengan
++       Printer dan tabel berpindah sebagai `Term of AnyRef`, yang ditegaskan ulang dengan
 +       `ProtobufPrinter.of` dan `ProtobufSizes.of`, karena capture pada kode yang dihasilkan di-erase.
 +   entry #absent   menghasilkan apa yang diberikan field bertipe ini bila nomornya tidak ada
 +       proto3 tidak memiliki field wajib: instans daun memberikan nilai nolnya, instans pesan

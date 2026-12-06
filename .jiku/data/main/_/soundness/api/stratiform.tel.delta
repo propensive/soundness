@@ -181,8 +181,27 @@ jiku 2 release
 @ 0 1 0 00801803cce0c6471316764cbbb0f20b
 +       twice is recognized.
 
+@ 0 3 0 013df0e9f9d15e7005042df954951cdb
++       The trait itself is the macro-time counterpart of `Bintel.Parsable`: an instance's
++       `#parse` receives a `Term` for the `BintelReader`, positioned at its value's payload, and
++       returns a `Term` for the decoded value, which the generator splices into the composed
+
+@ 0 1 0 04455c9a305c89a0177fecba8f515120
++       No macro: `Lucid[Self]` arrives with the `#parse` call. It is what `ForBintel.derived`
+
 @ 2 1 0 094087d7f97532651721f5d245020147
 +         A `Self`-typed typeclass cannot appear in a `derives` clause, so this parameterized
 
+@ 0 1 0 1dda84898a458f7703fd2a028d5fc323
++   entry #parse   the code generator: a `Term` for the reader at the value's payload, to a `Term` for the value
+
+@ 0 3 0 1bb7440c5026435d06702988dcbf72a1
++       The trait is the macro-time counterpart of `Tel.Parsable`: an instance's `#parse`
++       receives a `Term` for the reader and — because a TEL value is an *entry* whose extent
++       depends on its indent — a `Term` for the current indent, and returns a `Term` for the
+
 @ 2 1 0 19031935b622d92d0e6662675b7095ed
 +         A `Self`-typed typeclass cannot appear in a `derives` clause, so this parameterized
+
+@ 0 1 0 178babad4dc385ef0559dbb44999ce3c
++   entry #parse   the code generator: `Term`s for the reader and the current indent, to a `Term` for the value

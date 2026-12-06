@@ -656,7 +656,31 @@ jiku 2 language
 +       di parametri; le parole chiave vengono compilate in confronti di parole impacchettate
 +       quando nessuna annotazione `@name` può rinominarle.
 
-@ 0 22 0 1260573e5bd6fc610be5eddbeffa02d1
+@ 0 10 0 1f8b49af576d6674023ba9a71cae8550
++       Il trait stesso è la controparte in fase di macro di `Bintel.Parsable`: il `#parse` di
++       un'istanza riceve un `Term` per il `BintelReader`, posizionato sul payload del suo valore,
++       e restituisce un `Term` per il valore decodificato, che il generatore innesta nel parser
++       composto. Le istanze per le foglie nel companion (`int`, `long`, `boolean`, `double`,
++       `text`, `string`) coprono i primitivi; una foglia personalizzata è un'istanza scritta
++       dall'utente; e `case class Play(…) derives BintelInlinable.ForBintel` colloca
++       un'istanza strutturale nel companion di `Play`, dove il generatore la trova. L'istanza
++       dietro ciascun given evocato viene ottenuta *dal vivo*, eseguendo la ricerca implicita
++       dentro un compilatore di staging interno alla macro, quindi un'istanza e il suo tipo devono
++       essere compilati in un'esecuzione precedente all'espansione che li usa. Questo è il
++       componente `stratiform.binaryStaged`.
+
+@ 0 8 0 120b813ae4724a81179dbd2b4df081dc
++   entry .parsable   genera un `T is Bintel.Parsable` per una case class o una somma sealed di livello superiore, a tempo di compilazione
++       `BintelInlinable.parsable[T]`, legato come given così che `Bintel.parse[T]` lo trovi. Un
++       tipo che il generatore non riesce a pianificare — una somma in posizione di campo, una
++       `Map`, un campo senza un'istanza a portata — è un errore di compilazione che nomina la
++       forma.
++   entry .derived   l'istanza strutturale per una case class, ottenuta per riflessione quando viene invocata
++       Nessuna macro: `Lucid[Self]` arriva con la chiamata a `#parse`. È ciò che
++       `ForBintel.derived` incapsula per una clausola `derives`.
++   entry .ForBintel   il portatore per la clausola `derives`: `case class Play(…) derives BintelInlinable.ForBintel`
+
+@ 0 22 0 0a35b11d59ab53ab1ae1e95a904b9e9a
 +         Una typeclass con tipo `Self` non può comparire in una clausola `derives`, quindi questo
 +         sottotrait parametrizzato — che *è* un `Play is BintelInlinable` — è ciò che la clausola
 +         sintetizza nel companion di `Play`, dove l'evocazione del generatore lo trova. La scala
@@ -676,13 +700,23 @@ jiku 2 language
 +       *struct*, quindi questa istanza esiste solo per rendere raggiungibile nella scala
 +       l'istanza dell'elemento; una collezione non ha una forma BinTEL autonoma, e chiamarne
 +       direttamente il generatore è un errore di compilazione che lo dice.
-+   entry #parse   il generatore di codice: da un `Expr` del reader sul payload del valore a un `Expr` del valore
++   entry #parse   il generatore di codice: da un `Term` per il reader sul payload del valore a un `Term` per il valore
 +   entry #absent   il codice che produce un campo di questo tipo quando il suo indice non arriva mai nel corpo della struct
 +       Un'interruzione con `Tel.Error(Absent)` se non viene ridefinito; le istanze primitive
 +       sollevano l'errore e proseguono con un segnaposto (`0`, `false`, `t""`), come fanno le
 +       istanze a runtime.
 
-@ 0 21 0 1d06effa8116628808116c8b37f70a9f
+@ 0 7 0 144f1c15bbf5e7ac1e606a5395e27720
++       Il trait è la controparte in fase di macro di `Tel.Parsable`: il `#parse` di un'istanza
++       riceve un `Term` per il reader e — poiché un valore TEL è una *voce* la cui estensione
++       dipende dalla sua indentazione — un `Term` per l'indentazione corrente, e restituisce un
++       `Term` per il valore decodificato, inserito direttamente nel parser generato. La forma di
++       trasmissione di una somma sealed è un singolo composto figlio con chiave il nome in
++       kebab-case della variante, quindi il codice generato smista su quella parola chiave e
++       analizza la variante sul posto. Un tipo ricorsivo si chiude attraverso il proprio
++       `Tel.Parsable` nominale nell'ambito.
+
+@ 0 21 0 18785f5bce1c767c1def911aeecbf8e6
 +         Una typeclass tipizzata con `Self` non può comparire in una clausola `derives`, quindi
 +         questo sottotrait parametrizzato — che *è* un `Play is Inlinable` — è ciò che la
 +         clausola sintetizza nell'oggetto compagno di `Play`, dove l'evocazione del generatore
@@ -702,7 +736,7 @@ jiku 2 language
 +       istanza: raccoglie ogni occorrenza della parola chiave attraverso quello dell'elemento.
 +       Una voce isolata letta come collezione è un solo elemento, come si comporta
 +       `Tel.Parsable.iterable` a runtime.
-+   entry #parse   il generatore di codice: dagli `Expr` del reader e dell'indentazione corrente a un `Expr` del valore
++   entry #parse   il generatore di codice: dai `Term` per il reader e per l'indentazione corrente a un `Term` per il valore
 +   entry #absent   il codice che un campo di questo tipo produce quando la sua parola chiave non arriva mai
 +       Un'interruzione con `Tel.Error(Absent)` a meno che non sia ridefinito; le istanze
 +       primitive sollevano l'errore e proseguono con un valore segnaposto.

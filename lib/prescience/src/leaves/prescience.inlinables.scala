@@ -32,7 +32,10 @@
                                                                                                   */
 package prescience
 
-import scala.quoted.*
+import scala.quoted.Quotes
+
+import gigantism.*
+import prepositional.*
 
 // The tier-A subjects: static singletons compiled in this component, one
 // phase before the `test` use site, so the deriving macro can load them
@@ -42,7 +45,7 @@ import scala.quoted.*
 object IntInlinable extends Inlinable:
   type Self = Int
 
-  def read(input: Expr[String])(using Quotes): Expr[Int] =
+  def read(input: Term of String): Macro[Int] =
     '{java.lang.Integer.parseInt($input.trim.nn)}
 
   def readRuntime(input: String): Int =
@@ -50,7 +53,7 @@ object IntInlinable extends Inlinable:
 
 object StringInlinable extends Inlinable:
   type Self = String
-  def read(input: Expr[String])(using Quotes): Expr[String] = input
+  def read(input: Term of String): Macro[String] = input
 
   def readRuntime(input: String): String =
     throw AssertionError("runtime tier invoked for a static instance")
@@ -58,7 +61,7 @@ object StringInlinable extends Inlinable:
 object BooleanInlinable extends Inlinable:
   type Self = Boolean
 
-  def read(input: Expr[String])(using Quotes): Expr[Boolean] =
+  def read(input: Term of String): Macro[Boolean] =
     '{java.lang.Boolean.parseBoolean($input.trim.nn)}
 
   def readRuntime(input: String): Boolean =
@@ -75,7 +78,7 @@ object Celsius:
   given inlinable: (dummy: DummyImplicit) => (Celsius is Inlinable) = new Inlinable:
     type Self = Celsius
 
-    def read(input: Expr[String])(using Quotes): Expr[Celsius] =
+    def read(input: Term of String): Macro[Celsius] =
       '{Celsius(java.lang.Integer.parseInt($input.trim.nn))}
 
     def readRuntime(input: String): Celsius =

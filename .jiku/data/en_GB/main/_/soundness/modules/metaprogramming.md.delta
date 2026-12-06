@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 17ff55a9a559dfde1f2f471fbd000ddc
++ the same for an `Expr`, which a `Term of Int` gives as its `expr`, or for a
++ `quotes.reflect.Symbol`. The result is coloured through a `TastyPalette`, so it reads well at a
++ terminal.

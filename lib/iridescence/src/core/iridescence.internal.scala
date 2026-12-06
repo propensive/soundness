@@ -32,33 +32,33 @@
                                                                                                   */
 package iridescence
 
-import scala.collection.immutable.List
 import scala.collection.immutable.Seq
-import scala.quoted.*
+import scala.quoted.Quotes
 
 import anticipation.*
 import fulminate.*
 import gigantism.*
+import murmuration.*
 import prepositional.*
+import vacuous.*
 
 object internal:
-  private def named(using Quotes)(repr: quotes.reflect.TypeRepr): Text =
-    repr.widen.dealias.typeSymbol.name.tt
+  private def named(tpe: Type)(using Quotes): Text =
+    val plain = tpe.widen.dealias
+    plain.symbol.lay(plain.show)(_.name)
 
   // Why a `color` is not converted to a `form`. It always aborts: `Perceptual.unconverted` is
   // never the conversion which is found, only the account of there being none.
-  def unconverted[color <: Color: Type, form <: Color: Type]: Macro[color is Perceptual in form] =
-    import quotes.reflect.*
-
-    val source = TypeRepr.of[color].widen.dealias
-    val target = TypeRepr.of[form].widen.dealias
+  def unconverted[color <: Color: Lucid, form <: Color: Lucid]: Macro[color is Perceptual in form] =
+    val source = Type[color].widen.dealias
+    val target = Type[form].widen.dealias
 
     // `Cielab` and `Xyz` are measured against a white point, so every conversion to or from
     // either takes a `Colorimetry`.
-    val measured = List(TypeRepr.of[Cielab], TypeRepr.of[Xyz]).exists: space =>
+    val measured = List[Type](Type[Cielab], Type[Xyz]).exists: space =>
       source <:< space || target <:< space
 
-    if measured && Expr.summon[Colorimetry].isEmpty then
+    if measured && Term.summon[Colorimetry].absent then
       halt:
         m"""
           a ${named(source)} is converted to a ${named(target)} by way of a white point, and none
@@ -70,12 +70,10 @@ object internal:
 
 
   // Why no blend mode applies to a `color`. It always aborts.
-  def unmixed[color <: Color: Type]: Macro[color is Mixing] =
-    import quotes.reflect.*
+  def unmixed[color <: Color: Lucid]: Macro[color is Mixing] =
+    val space = named(Type[color])
 
-    val space = named(TypeRepr.of[color])
-
-    if Expr.summon[color is Tonal].isEmpty then
+    if Term.summon[color is Tonal].absent then
       halt:
         m"""
           the only blend mode for a $space is mixing.proportionalMixing: every other mode combines
@@ -88,17 +86,14 @@ object internal:
           mixing.proportionalMixing or mixing.multiplyMixing
         """
 
-  def rgbMacro(context: Expr[StringContext], insertions: Expr[Seq[Any]])(using Quotes)
-  :   Expr[Chroma] =
-
-    val parts: List[String] =
-      context.value.getOrElse:
+  def rgbMacro(context: Term of StringContext, insertions: Term of Seq[Any]): Macro[Chroma] =
+    val parts: Seq[String] =
+      context.value.or:
         halt(m"the StringContext extension method parameter does not appear to be inline")
 
-      . parts.toList
+      . parts
 
     if parts.length != 1 then halt(m"an rgb literal cannot have substitutions")
-
     val raw: String = parts.head
 
     val hex: String =
@@ -117,4 +112,4 @@ object internal:
     val green = Integer.parseInt(hex.substring(2, 4), 16)
     val blue = Integer.parseInt(hex.substring(4, 6), 16)
 
-    '{Chroma(${Expr(red)}, ${Expr(green)}, ${Expr(blue)})}
+    '{Chroma(${Term(red)}, ${Term(green)}, ${Term(blue)})}

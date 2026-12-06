@@ -32,12 +32,14 @@
                                                                                                   */
 package xenophile
 
-import scala.collection.immutable.{List, Nil}
-import scala.quoted.*
+import scala.collection.immutable.List
+import scala.quoted.Quotes
 
 import anticipation.*
 import fulminate.*
+import gigantism.*
 import gossamer.*
+import prepositional.*
 import rudiments.*
 import vacuous.*
 
@@ -52,9 +54,9 @@ import denominative.size
 // the C symbol is resolved at runtime with `dlsym`, wrapped as a `CFuncPtr`, and invoked.
 //
 // As with `WasmInvoke`/`JsInvoke`, every Scala Native entry point is looked up in the *downstream*
-// classpath by name (`Symbol.requiredMethod`/`requiredClass`), so this module compiles for the JVM
-// (where the macro itself runs) without any dependency on the Native runtime; the call it emits is
-// only ever expanded — and linked — at a downstream `.native` call site.
+// classpath by name (`Symbol.Method.named`, `Symbol.Class.named`), so this module compiles for the
+// JVM (where the macro itself runs) without any dependency on the Native runtime; the call it
+// emits is only ever expanded — and linked — at a downstream `.native` call site.
 //
 // Materializes a call of any arity whose parameters and result are C primitives (`int`, `long`,
 // `short`, `char`, `double`, `float`, `bool`, `void`) or C strings (`char*` ↔ `Text`): each Scala
@@ -62,27 +64,47 @@ import denominative.size
 // to a `CFuncPtr` of the matching arity, with `Text` arguments marshalled to a `CString` in a
 // `Zone` and a `Text` result read back with `fromCString`. General pointers/structs are next.
 object NativeInvoke extends Materializer:
-  def materialize[result: Type](self: Expr[Foreign])(using quotes: Quotes): Expr[result] =
-    import quotes.reflect.*
+  private def required(name: Text)(using Quotes): Symbol.Class =
+    Symbol.Class.named(name).or(halt(m"the class $name is not on the classpath"))
 
+  private def module(name: Text)(using Quotes): Symbol.Module =
+    Symbol.Module.named(name).or(halt(m"the object $name is not on the classpath"))
+
+  // The method a name stands for where it is not overloaded: the first of those so named.
+  private def first(name: Text, methods: proscenium.List[Symbol.Method])(using Quotes)
+  :   Symbol.Method =
+
+    proscenium.List.iterator(methods).nextOption().getOrElse:
+      halt(m"the method $name is not on the classpath")
+
+  // A method's parameters, clause by clause.
+  private def parameters(method: Symbol.Method)(using Quotes): List[List[Symbol.Field]] =
+    proscenium.List.iterator(method.parameters).map(proscenium.List.iterator(_).toList).toList
+
+  private def cast(term: Term, tpe: Type)(using Quotes): Term =
+    Term.TypeApply(term.select(t"asInstanceOf"), tpe)
+
+  def materialize[result: Lucid](navigated: Term of Foreign): Macro[result] =
     // The native runtime entry points, resolved from the downstream `nativelib`/`posixlib` so this
     // module needs no dependency on them (the macro runs on the JVM; the call links downstream).
     // `dlopen` is retained only for its `CString` parameter type (read off below); symbol
     // resolution itself goes through `xenophile.ForeignLibrary.resolve` (its native twin), which
     // searches the libraries loaded at runtime by `register` before the process-default lookup.
-    val dlfcn = Symbol.requiredModule("scala.scalanative.posix.dlfcn")
-    val dlopen = dlfcn.methodMember("dlopen").head
-    val resolve = Symbol.requiredMethod("xenophile.ForeignLibrary.resolve")
-    val cfuncPtr = Symbol.requiredModule("scala.scalanative.unsafe.CFuncPtr")
-    val fromPtr = cfuncPtr.methodMember("fromPtr").head
-    val cquote = Symbol.requiredClass("scala.scalanative.unsafe.CQuote")
-    val cMethod = cquote.methodMember("c").head
+    val dlfcn = module(t"scala.scalanative.posix.dlfcn")
+    val dlopen = first(t"dlopen", dlfcn.methods(t"dlopen"))
+
+    val resolve = Symbol.Method.named(t"xenophile.ForeignLibrary.resolve").or:
+      halt(m"xenophile.ForeignLibrary.resolve is not on the classpath")
+
+    val cfuncPtr = module(t"scala.scalanative.unsafe.CFuncPtr")
+    val fromPtr = first(t"fromPtr", cfuncPtr.methods(t"fromPtr"))
+    val cquote = required(t"scala.scalanative.unsafe.CQuote")
+    val cMethod = first(t"c", cquote.methods(t"c"))
 
     // The receiver carries the source language (`Origin`) in its refined type; the C function it
     // was reached through is recovered from the `Foreign.Expression` the navigation built.
-    val (_, origin) = Xenophile.receiver(self)
-
-    val (owner, function, _, argumentTerms) = Xenophile.navigation(self)
+    val (_, origin) = Xenophile.receiver(navigated)
+    val (owner, function, _, argumentTerms) = Xenophile.navigation(navigated)
 
     // Validate the call against the parsed C header and read its parameter and result types.
     val allDefinitions = Xenophile.definitions(origin, Xenophile.locusOf(origin))
@@ -103,22 +125,21 @@ object NativeInvoke extends Materializer:
     // pointer (`T*`/`void*`/opaque handle, whose Scala value is the raw-address `Address`). `cType`
     // returns the `CFuncPtr` slot type and the marshalling `Kind` it needs. The `CString` type is
     // read off `dlopen`'s own `CString` parameter, so no Native type is named here.
-    val cstringType = dlopen.paramSymss.head.head.info
-    val ptrByteType = Symbol.requiredClass("scala.scalanative.unsafe.Ptr").typeRef
-      .appliedTo(TypeRepr.of[Byte])
+    val cstringType = parameters(dlopen).head.head.info
+    val ptrByteType = Type.Applied(required(t"scala.scalanative.unsafe.Ptr").tpe, Type[Byte])
 
     enum Kind:
       case Plain, Str, Address
 
-    def cType(tpe: Foreign.Type): (TypeRepr, Kind) = tpe match
-      case Foreign.Type.Named(t"int")    => (TypeRepr.of[Int], Kind.Plain)
-      case Foreign.Type.Named(t"long")   => (TypeRepr.of[Long], Kind.Plain)
-      case Foreign.Type.Named(t"short")  => (TypeRepr.of[Short], Kind.Plain)
-      case Foreign.Type.Named(t"char")   => (TypeRepr.of[Byte], Kind.Plain)
-      case Foreign.Type.Named(t"double") => (TypeRepr.of[Double], Kind.Plain)
-      case Foreign.Type.Named(t"float")  => (TypeRepr.of[Float], Kind.Plain)
-      case Foreign.Type.Named(t"bool")   => (TypeRepr.of[Boolean], Kind.Plain)
-      case Foreign.Type.Named(t"void")   => (TypeRepr.of[Unit], Kind.Plain)
+    def cType(tpe: Foreign.Type): (Type, Kind) = tpe match
+      case Foreign.Type.Named(t"int")    => (Type[Int], Kind.Plain)
+      case Foreign.Type.Named(t"long")   => (Type[Long], Kind.Plain)
+      case Foreign.Type.Named(t"short")  => (Type[Short], Kind.Plain)
+      case Foreign.Type.Named(t"char")   => (Type[Byte], Kind.Plain)
+      case Foreign.Type.Named(t"double") => (Type[Double], Kind.Plain)
+      case Foreign.Type.Named(t"float")  => (Type[Float], Kind.Plain)
+      case Foreign.Type.Named(t"bool")   => (Type[Boolean], Kind.Plain)
+      case Foreign.Type.Named(t"void")   => (Type[Unit], Kind.Plain)
       case Foreign.Type.Named(t"string") => (cstringType, Kind.Str)
 
       case Foreign.Type.Applied(t"ptr", _) =>
@@ -127,71 +148,78 @@ object NativeInvoke extends Materializer:
       case _ =>
         halt(m"$owner.$function uses a struct type, unsupported on native")
 
-    // A stdlib view: the pairs carry `quotes.reflect.TypeRepr^` capabilities, which capture
-    // checking will not let flow into the opaque collections' traversal evidence.
+    // A stdlib view: the list is zipped against the arguments, and read by position, below.
     val paramInfo = parameterTypes.stdlib.map(cType)
     val (resultCtype, resultKind) = cType(prototype.result)
     val hasStringArg = paramInfo.exists(_._2 == Kind.Str)
     val arity = paramInfo.length
 
     // The `Ptr`↔`Long` bridges for `Address` arguments and results: `fromRawPtr`/`toRawPtr` (from
-    // the `scala.scalanative.runtime` package object, whose members dotty exposes on the package
-    // symbol) and the `Intrinsics` casts.
-    val runtimePackage = Symbol.requiredPackage("scala.scalanative.runtime")
-    val fromRawPtr = runtimePackage.methodMember("fromRawPtr").head
-    val toRawPtr = runtimePackage.methodMember("toRawPtr").head
-    val intrinsics = Symbol.requiredModule("scala.scalanative.runtime.Intrinsics")
-    val castLongToRawPtr = intrinsics.methodMember("castLongToRawPtr").head
-    val castRawPtrToLong = intrinsics.methodMember("castRawPtrToLong").head
+    // the `scala.scalanative.runtime` package object, whose members are the package's own) and
+    // the `Intrinsics` casts.
+    val runtimePackage = Symbol.Package.named(t"scala.scalanative.runtime").or:
+      halt(m"the package scala.scalanative.runtime is not on the classpath")
+
+    val fromRawPtr = first(t"fromRawPtr", runtimePackage.methods(t"fromRawPtr"))
+    val toRawPtr = first(t"toRawPtr", runtimePackage.methods(t"toRawPtr"))
+    val intrinsics = module(t"scala.scalanative.runtime.Intrinsics")
+    val castLongToRawPtr = first(t"castLongToRawPtr", intrinsics.methods(t"castLongToRawPtr"))
+    val castRawPtrToLong = first(t"castRawPtrToLong", intrinsics.methods(t"castRawPtrToLong"))
 
     // `CFuncPtr<arity>[param…, result]`.
-    val cfuncPtrN = Symbol.requiredClass(s"scala.scalanative.unsafe.CFuncPtr$arity")
-    // `TypeRepr.appliedTo` takes a stdlib `List`: the quotes API is the boundary.
-    val funcType = cfuncPtrN.typeRef.appliedTo(paramInfo.map(_._1) :+ resultCtype)
+    val cfuncPtrN = required(t"scala.scalanative.unsafe.CFuncPtr${arity.toString}")
+    val funcType = Type.Applied(cfuncPtrN.tpe, (paramInfo.map(_._1) :+ resultCtype)*)
 
     // `new CQuote(StringContext("function")).c()` — the interned C string of the symbol name. The
     // `StringContext` is built with a quote (it is plain stdlib, so its varargs are spread by the
     // quote compiler correctly) and only the Scala Native `CQuote`/`c` around it are name-resolved.
-    val context = '{_root_.scala.StringContext(${Expr(function.s)})}.asTerm
-    val quoted = Apply(Select(New(TypeTree.ref(cquote)), cquote.primaryConstructor), List(context))
-    val symbolName = Apply(Select(quoted, cMethod), Nil)
+    val context: Term = '{_root_.scala.StringContext(${Term(function.s)})}
+    val symbolName = Term.Apply(Term.construct(cquote.tpe, context).select(cMethod))
 
     // `ForeignLibrary.resolve(c"function")` — the symbol pointer from the registered libraries (or
     // the default lookup), panicking if unbound rather than returning NULL. This replaces a bare
     // `dlsym(dlopen(null, RTLD_NOW), …)`, whose default-only lookup found a symbol just when some
     // *other* reachable code had statically linked its library (`@link`), and crashed otherwise.
-    val symbol = Apply(Ref(resolve), List(symbolName))
+    val symbol = Term.Apply(resolve.ref, symbolName)
 
     // `CFuncPtr.fromPtr[CFuncPtr0[result]](symbol)` — summon the required `Tag` implicit (present
-    // downstream, where the Native runtime is on the classpath) and pass it explicitly.
-    val applied = Apply(TypeApply(Ref(fromPtr), List(Inferred(funcType))), List(symbol))
+    // downstream, where the Native runtime is on the classpath) and pass it explicitly. Its type
+    // is that of the one parameter of the method's second clause, once the method is applied to
+    // the function-pointer type.
+    val applied = Term.Apply(Term.TypeApply(fromPtr.ref, funcType), symbol)
 
-    val tagType = fromPtr.paramSymss.last.head.info.substituteTypes(
-      List(fromPtr.paramSymss.head.head), List(funcType))
-
-    val tag = Implicits.search(tagType) match
-      case success: ImplicitSearchSuccess =>
-        success.tree
+    val tagType = Type.Applied(fromPtr.info, funcType) match
+      case Type.Method(_, tagged: Type.Method) =>
+        proscenium.List.iterator(tagged.parameters).nextOption().getOrElse:
+          halt(m"could not resolve the Scala Native function-pointer tag")
 
       case _ =>
         halt(m"could not resolve the Scala Native function-pointer tag")
 
-    val funcPtr = Apply(applied, List(tag))
+    val tag = Term.summon(tagType).or:
+      halt(m"could not resolve the Scala Native function-pointer tag")
+
+    val funcPtr = Term.Apply(applied, tag)
 
     // The `Text`/`CString` marshallers, from the same `scala.scalanative.unsafe` package object as
     // `CQuote`. `toCString(str)(zone)` needs a `Zone` (the `(String)` overload is picked out by its
     // shape); `fromCString(cstr, charset)` reads one back — the default charset built with a quote,
     // since `java.*` resolves on both platforms.
-    val unsafe = cquote.owner
+    def marshallers(name: Text): proscenium.List[Symbol.Method] = cquote.owner match
+      case Symbol.Module(unsafe)  => unsafe.methods(name)
+      case Symbol.Package(unsafe) => unsafe.methods(name)
+      case _                      => halt(m"the method $name is not on the classpath")
 
-    val toCStrings = unsafe.methodMember("toCString").filter: method =>
-      method.paramSymss match
-        case List(List(param), List(_)) => param.info =:= TypeRepr.of[String]
-        case _                          => false
+    val toCStrings = proscenium.List.iterator(marshallers(t"toCString")).filter: method =>
+      parameters(method) match
+        case List(List(parameter), List(_)) => parameter.info =:= Type[String]
+        case _                              => false
 
-    val toCString = toCStrings.head
-    val fromCString = unsafe.methodMember("fromCString").head
-    val charset = '{_root_.java.nio.charset.Charset.defaultCharset().nn}.asTerm
+    val toCString = toCStrings.nextOption().getOrElse:
+      halt(m"the method toCString is not on the classpath")
+
+    val fromCString = first(t"fromCString", marshallers(t"fromCString"))
+    val charset: Term = '{_root_.java.nio.charset.Charset.defaultCharset().nn}
 
     // The invocation: each argument is unwrapped from the navigation's `Literal` (the cast unboxes
     // it from `Any`); a `string` one is marshalled to a `CString` in `zone`, and a `pointer` one
@@ -199,38 +227,37 @@ object NativeInvoke extends Materializer:
     // `fromRawPtr(castLongToRawPtr(_))`. A `string` result is read back with `fromCString`, and a
     // pointer result lowered to its raw address with `castRawPtrToLong(toRawPtr(_))`.
     def invocation(zone: Optional[Term]): Term =
-      val callArgs = argumentTerms.to(List).zip(paramInfo).map: (term, info) =>
+      val callArgs: List[Term] = argumentTerms.to(List).zip(paramInfo).map: (term, info) =>
         val (tpe, kind) = info
         val value = Xenophile.convertedValue(term)
 
         kind match
           case Kind.Str =>
-            val string = Select.unique(value, "asInstanceOf").appliedToType(TypeRepr.of[String])
             val place = zone.or(halt(m"no zone for a string argument"))
-            Apply(Apply(Ref(toCString), List(string)), List(place))
+            Term.Apply(Term.Apply(toCString.ref, cast(value, Type[String])), place)
 
           case Kind.Address =>
-            val address = Select.unique(value, "asInstanceOf").appliedToType(TypeRepr.of[Long])
-            val raw = Apply(Ref(castLongToRawPtr), List(address))
-            Apply(TypeApply(Ref(fromRawPtr), List(Inferred(TypeRepr.of[Byte]))), List(raw))
+            val raw = Term.Apply(castLongToRawPtr.ref, cast(value, Type[Long]))
+            Term.Apply(Term.TypeApply(fromRawPtr.ref, Type[Byte]), raw)
 
           case Kind.Plain =>
-            Select.unique(value, "asInstanceOf").appliedToType(tpe)
+            cast(value, tpe)
 
-      val raw = Apply(Select(funcPtr, cfuncPtrN.methodMember("apply").head), callArgs)
+      val raw =
+        Term.Apply(funcPtr.select(first(t"apply", cfuncPtrN.methods(t"apply"))), callArgs*)
 
       resultKind match
-        case Kind.Str => Apply(Ref(fromCString), List(raw, charset))
+        case Kind.Str => Term.Apply(fromCString.ref, raw, charset)
 
         case Kind.Address =>
-          val rawPtr = Apply(TypeApply(Ref(toRawPtr), List(Inferred(TypeRepr.of[Byte]))), List(raw))
-          Apply(Ref(castRawPtrToLong), List(rawPtr))
+          val rawPtr = Term.Apply(Term.TypeApply(toRawPtr.ref, Type[Byte]), raw)
+          Term.Apply(castRawPtrToLong.ref, rawPtr)
 
         case Kind.Plain => raw
 
-    val innerType = resultKind match
-      case Kind.Str     => TypeRepr.of[String]
-      case Kind.Address => TypeRepr.of[Long]
+    val innerType: Type = resultKind match
+      case Kind.Str     => Type[String]
+      case Kind.Address => Type[Long]
       case Kind.Plain   => resultCtype
 
     // A string argument's `CString` lives in a `Zone`, so wrap the call in `Zone.acquire { zone =>
@@ -238,16 +265,13 @@ object NativeInvoke extends Materializer:
     val call =
       if !hasStringArg then invocation(Unset)
       else
-        val zoneType = Symbol.requiredClass("scala.scalanative.unsafe.Zone").typeRef
-        val zoneModule = Symbol.requiredModule("scala.scalanative.unsafe.Zone")
-        val acquire = zoneModule.methodMember("acquire").head
-        val method = MethodType(List("zone"))(_ => List(zoneType), _ => innerType)
+        val zoneType = required(t"scala.scalanative.unsafe.Zone").tpe
+        val zoneModule = module(t"scala.scalanative.unsafe.Zone")
+        val acquire = first(t"acquire", zoneModule.methods(t"acquire"))
+        val lambda = Term.lambda((t"zone", zoneType))(innerType)(invocation(_))
 
-        val lambda = Lambda(Symbol.spliceOwner, method,
-          (_, params) => invocation(params.head.asInstanceOf[Term]))
-
-        Apply(TypeApply(Ref(acquire), List(Inferred(innerType))), List(lambda))
+        Term.Apply(Term.TypeApply(acquire.ref, innerType), lambda)
 
     // Coerce the result (a Scala primitive, or the `String` from `fromCString`) to `result` — for a
     // `string` result, the `String` to the `Text` it opaquely is.
-    Select.unique(call, "asInstanceOf").appliedToType(TypeRepr.of[result]).asExprOf[result]
+    cast(call, Type[result]).narrow[result]

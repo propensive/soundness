@@ -1,4 +1,12 @@
 jiku 2 release
 
+@ 0 1 0 19cc96edc586318316b31ec0030d2a58
+
+@ 0 1 0 00080427682c796d137c57e2a691bddd
++       def check[parts <: Tuple: Lucid, origins <: Tuple: Lucid]: Macro[Unit] =
+
+@ 0 1 0 1b065774cbcccb2f0efd830e0544b43b
++       `Interpolation.decodeParts[parts]` needs a `Quotes` and a `Lucid[parts]`, and reverses the
+
 @ 0 1 0 151384f315c5dbdb00be9ee3882df490
 +   entry .embeddable   a `Substitution` for any `Embeddable` type, labeled `"x"`, in implicit scope

@@ -674,3 +674,54 @@ jiku 2 language
 +       `Tactic[Parse.Error]`, `Tactic[Xml.Error]`, `Buffering`이 필요합니다. `T`에
 +       `Xml.Parsable`이 있으면 `Xml1#aggregableParsed`가 이기며 트리는 만들어지지 않습니다.
 +   entry #aggregableInText   텍스트에서 `text.read[T in Xml]`: `#aggregableIn`과 같음
+
+@ 0 7 0 13f682008637905c1c08275fd97b0def
++       `Inlinable`은 `Xml.Parsable`의 매크로 시점 대응물입니다. `#parse`가 매크로 시점의
++       생성기인 타입클래스로, 열린 요소 바로 안쪽에 위치한 `Xml.Reader`에 대한 `Term`을 받아
++       디코딩된 값에 대한 `Term`을 반환하며, 생성하는 매크로는 이것을 자신이 만드는 파서에
++       곧바로 스플라이스합니다. 중첩된 레코드, 컬렉션 수집, 사용자 정의 리프 파서가 모두 하나의
++       단형 파서로 인라인되며, 런타임 디스패치도, 인스턴스 배열도, 합성된 파서 사이의 어댑터
++       경유도 없습니다. JSON을 위한 jacinta의 `Inlinable`을 그대로 따릅니다.
+
+@ 0 14 0 1b781860cb61980a1c147718ff63881e
++         `Inlinable` given은 평범한 런타임 값이므로, 생성기가 그 `parse`를 호출하려면 매크로
++         안에서 given을 평가해야 하며, 여기에는 스테이징 컴파일러와 그와 함께 `xylophone.core`가
++         의존하지 않는 컴파일러 jar들이 필요합니다. `xylophone.staged` 모듈이 구현을 담고 있으며,
++         컴패니언은 그것이 매크로 클래스패스에 있으면 이름으로 불러옵니다. 그것이 없으면
++         `summon`은 `None`이고 그런 필드는 런타임 이음매를 택합니다.
++     entry .summon   스테이징 컴파일러를 쓸 수 있고 인스턴스를 찾으면, 필드 타입의 살아 있는 인스턴스
++     entry .discriminantAttribute   봉인된 합 타입의 `Discriminable in Xml`이 분기하는 속성, 있다면
++     entry #summon   필드 타입의 살아 있는 인스턴스, 또는 `None`
++     entry #discriminantAttribute   합 타입의 판별자 속성, 또는 `None`
++   entry .derived   case 클래스를 위한 구조적 인스턴스
++       `parse`가 호출될 때 `Self`를 리플렉션하므로 매크로가 필요 없습니다. `Lucid[Self]`는 호출과
++       함께 도착합니다.
++   entry .ForXml   `derives` 절 캐리어: `case class Play(…) derives Inlinable.ForXml`
+
+@ 0 26 0 087cfe6c8f8db09c03dffaea999475dd
++         `Self` 타입을 쓰는 타입클래스에는 타입 매개변수가 없으므로 `derives` 절에 나타날 수
++         없습니다. `ForXml[value]`는 그 자체로 `value is Inlinable`*인* 매개변수화된 하위
++         트레이트로, 타입의 컴패니언에 합성되어 들어가며, 스테이징 소환이 거기서 그것을
++         찾습니다. 해석 사다리는 위임 대상을 풀어내므로, 구조적 인스턴스는 생성기로서의
++         정체성을 유지합니다.
++     entry .derived   `Inlinable.derived[value]` 위의 캐리어
++     entry #parse   감싼 인스턴스에 위임함
++     entry #absent   감싼 인스턴스에 위임함
++   entry .int   `Int`의 생성기: `Xml.intParsable`과 같은 읽기이며, 없으면 `0`
++   entry .long   `Long`의 생성기
++   entry .double   `Double`의 생성기
++   entry .float   `Float`의 생성기
++   entry .boolean   `Boolean`의 생성기
++   entry .text   `Text`의 생성기: 요소의 텍스트, 또는 `Xml.Error.Reason.Untextual`
++   entry .string   `String`의 생성기
++   entry .iterable   인라인 가능한 요소 타입의 임의의 `Iterable`을 위한 생성기
++       필드 위치에서는 레코드 생성기가 이것을 결코 호출하지 않습니다. 같은 이름의 자식들을
++       요소 자신의 생성기로 하나씩 모읍니다. 단독으로는 런타임 `Xml.Parsable.iterable`처럼 단일
++       요소를 요소 하나짜리 컬렉션으로 읽습니다.
++   entry #parse   생성기: 리더에 대한 `Term`을 값에 대한 `Term`으로
++       리더는 현재 요소가 막 열린 위치에 있습니다. `Quotes`와 `Lucid[Self]`는 호출과 함께
++       도착합니다.
++   entry #absent   그 이름을 가진 자식이 없을 때 이 타입의 필드가 내놓는 것
++       런타임 인스턴스를 그대로 비춥니다. 오버라이드하지 않으면 `Xml.Error.Reason.Missing`으로
++       중단합니다. 원시 타입 인스턴스는 오류를 일으키고 센티널로 계속하며, 컬렉션은 비어 있고,
++       레코드는 오류를 한 번 일으킨 뒤 `Default`를 택하거나 필드들을 부재 상태로 만듭니다.

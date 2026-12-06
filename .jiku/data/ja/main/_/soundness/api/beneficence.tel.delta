@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 11 0 1e08e156e8f483ee0fa04f297f9baf6e
++     - `META-INF/givens/<typeclass>` — `Findable` な型の名前付き given のすべてを、プログラマーがそれをインポートするときに使う完全修飾名で記録する。`frontier` ライブラリは、欠けているコンテキスト値を説明するときにこの索引を読み、それを供給できる given を提案する。たとえば、欠けている `System` に対して `systems.javaBaseSystem` を提案する。
++     - `META-INF/services/probably.Suite` — すべての `probably.Suite` オブジェクトを、標準の `ServiceLoader` のレイアウトで記録する。スイートにはメインクラスがない。fume テストランナーはこの索引だけからスイートを発見するので、プラグインなしでコンパイルしたテストモジュールには実行可能なテストがない。
++     - `META-INF/probably/tests/<source>-<hash>` — ソースごとに一つのファイルで、各テスト、グループ、スイートについて、階層内での位置、種類、モニカー、タグ、行を列挙する。そうすることで、ランナーはスイートを実行することなくテストを一覧表示し、選択できる。
+
+@ 0 5 0 0764a3a78ccc696306800a097fc58294
++     - `beneficence.core` — `Findable`。ほぼすべての Soundness ライブラリの依存先である。`soundness` アンブレラにエクスポートされる。
++     - `beneficence.plugin` — `BeneficencePlugin` とそのフェーズ。コンパイラに対してビルドされ、独立した成果物として公開される。`-Xplugin:` の jar はちょうど一つのプラグインを宣言するからである。

@@ -32,10 +32,13 @@
                                                                                                   */
 package aviation
 
-import scala.quoted.*
+import scala.quoted.Quotes
 
 import anticipation.*
 import fulminate.*
+import gigantism.*
+import prepositional.*
+import vacuous.*
 
 // The macros behind aviation's diagnostic givens. Each such given is a candidate wherever its
 // type is sought, and never the one found: its macro always aborts, with an account of what is
@@ -45,18 +48,16 @@ import fulminate.*
 // in searches made throughout it: a macro which depended on those sources could not be compiled
 // before them.
 object diagnosis:
-  def refuse[result: Type](account: Expr[String])(using Quotes): Expr[result] =
-    halt(m"${account.valueOrAbort.tt}")
+  def refuse[result: Lucid](account: Term of String): Macro[result] =
+    halt(m"${account.value.or(halt(m"the account of what is missing is not a literal")).tt}")
 
   // Why one instant is not subtracted from another: they count on different timelines, or on
   // one whose resolution is not known.
-  def unsubtracted[left: Type, right: Type, result: Type](using Quotes): Expr[result] =
-    import quotes.reflect.*
+  def unsubtracted[left: Lucid, right: Lucid, result: Lucid]: Macro[result] =
+    def named(tpe: Type): Text = tpe.dealias.symbol.lay(tpe.show)(_.name)
 
-    def named(repr: TypeRepr): Text = repr.dealias.typeSymbol.name.tt
-
-    val left = TypeRepr.of[left]
-    val right = TypeRepr.of[right]
+    val left: Type = Type[left]
+    val right: Type = Type[right]
 
     if left =:= right then
       halt(m"the difference of two instants on the timeline ${named(left)} needs its Resolution")

@@ -60,6 +60,37 @@ jiku 2 language
 +     info
 +         réaffirme un analyseur qui a voyagé comme support `AnyRef`, pour les analyseurs générés
 
+@ 0 10 0 102c3ae31f953b8a030e6df9a2b4ae7e
++   detail
++       `Inlinable` est la contrepartie au moment des macros de `Cbor.Parsable` et de
++       `Cbor.Printable` : une classe de types dont les méthodes sont des générateurs de code
++       exécutés au moment des macros. Une instance reçoit un `Term` pour le lecteur et renvoie un
++       `Term` pour la valeur analysée (ou reçoit la valeur et le producteur et renvoie le code
++       d'écriture), que la macro génératrice insère directement dans un analyseur ou un afficheur
++       plat et monomorphe — enregistrements imbriqués, boucles sur les collections, répartition des
++       variantes et analyseurs de feuilles personnalisés sont tous rendus inline, sans répartition
++       à l'exécution ni intermédiaire d'adaptation. Les points d'entrée destinés à l'utilisateur
++       sont `.parsable` et `.printable`, qui génèrent un `Cbor.Parsable` ou un `Cbor.Printable`
++       pour une case class, ou pour une hiérarchie scellée dont le `Discriminable in Cbor` est
++       `Cbor.discriminatedUnion` :
+
+@ 0 2 0 1616b22feda0f22c04389c033e309622
++       `Inlinable.derived[T]` n'a besoin d'aucune macro propre : le `Lucid[T]` arrive avec l'appel
++       à `parse` ou à `write`. C'est ce que `derives Inlinable.ForCbor` place dans un objet
++       compagnon.
+
+@ 0 4 0 1ddb845b687301cc1be6ca74d4d47ba5
++       Reçoit un `Term of (? <: Cbor.Reader)`, les `Quotes` et le `Lucid[Self]`, et renvoie le
++       `Term of Self` que la macro génératrice insère. Le corps d'une instance écrite à la main est
++       du code quoté ordinaire sur les méthodes du lecteur (`'{$reader.int()}`), et n'est consulté
++       au moment de l'expansion que si `breviloquence.staged` est dans le classpath de compilation.
+
+@ 0 4 0 148cc0ed667474b10d574a24fb9baf19
++       Le producteur voyage sous forme de `Term of AnyRef`, puisque le code généré a ses captures
++       effacées ; les méthodes `write…` de `Cbor.Printable` le réaffirment. Par défaut, une
++       erreur de compilation est signalée, _the Inlinable for `T` generates no printer_ ; une
++       instance qui la redéfinit redéfinit aussi `#prints`.
+
 @ 0 3 0 0b17d588bcfe928f109981077ba59309
 +     detail
 +         Compose une boucle sur un tableau de longueur définie ou indéfinie par l'instance de

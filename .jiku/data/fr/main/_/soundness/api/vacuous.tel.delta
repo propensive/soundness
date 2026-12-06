@@ -1,14 +1,52 @@
 jiku 2 language
 
-@ 0 7 0 13522233ebdafd601915ae18a16be849
-+     detail
-+         `Unset` est à la fois le type opaque `Unset <: Matchable & caps.Pure` et son unique
-+         valeur. La représentation sous-jacente est `null` ; une valeur présente n'est donc jamais
-+         boxée et une absence ne coûte rien, mais le type est opaque : `Unset` n'est pas un
-+         sous-type de `Null` ; `nn` ne le retire donc pas et `Unset | value` se normalise de façon
-+         prévisible lors de la résolution des givens. Il est pur ; `Optional[value]` est donc pur
-+         dès que `value` l'est. Le nom est aussi exporté au niveau du package ; `Unset` s'atteint
-+         donc avec `import soundness.*` seul.
+@ 0 8 0 073179c213768663167ba1c0d6491efb
++     La bibliothèque a deux composants, compilés pour la JVM, Scala.js et Scala Native :
++     `vacuous.optional`, qui ne définit qu'`Unset` et l'alias `Optional`, et `vacuous.core`, qui
++     contient toutes les opérations sur eux. Tout, sauf l'objet `Absence`, est exporté dans le
++     package parapluie `soundness`. Ses seuls givens se trouvent dans des compagnons (les
++     instances de `Default` pour les types dotés d'un zéro évident ; les preuves `Concrete`,
++     `Distinct`, `Mandatable` et `Optionality` reposant sur des macros) ou à côté d'`Unset` dans
++     `Absence`, et se résolvent donc sans import. Le jeton de capacité `Unsafe` réside aussi ici,
++     sous le `unsafely` de contingency, qui le fournit.
+
+@ 0 26 0 1c4317be9c747e9b1828af31c8e2b309
++ entry .Absence   l'objet qui contient `Unset` et les givens qui permettent de le comparer
+
+@ 0 5 0 0c22a368e200379a15cbcb4179823426
++   detail
++       `Unset` et son type sont définis ici, dans le composant `vacuous.optional`, qui se trouve
++       sous le reste de la bibliothèque afin qu'une bibliothèque ayant moins de dépendances
++       puisse dire qu'une valeur peut être absente. Rien ne fait référence à `Absence` par son
++       nom : `Unset` est exporté au niveau du package et depuis `Optional`, et les deux givens
++       sont trouvés sans import, pour `Optional[Int]` comme pour l'union écrite en toutes
++       lettres `Unset | Int`. `Absence` n'est pas exporté dans le package parapluie `soundness`.
++   refer vacuous.Unset
++   refer vacuous.Optional
++   entry .Unset   l'unique valeur absente ; son type est le type opaque `Unset`
++       `Unset` est à la fois le type opaque `Unset <: Matchable & caps.Pure` et l'unique valeur
++       de ce type. Sa représentation sous-jacente est `null` : une valeur présente n'est donc
++       jamais mise en boîte et une absence ne coûte rien, mais le type est opaque : `Unset` n'est
++       pas un sous-type de `Null`, si bien que `nn` ne le retire pas et qu'`Unset | value` se
++       normalise de façon prévisible lors de la résolution des givens. Il est pur : `Optional[value]`
++       est donc pur chaque fois que `value` l'est. Le nom est exporté au niveau du package, et
++       depuis `Optional` sous la forme `Optional.Unset`, si bien qu'`Unset` s'atteint avec le seul
++       `import soundness.*`. Le compilateur affiche le type sous la forme
++       `vacuous.Absence.Unset`.
++   entry .unsetEquality   `CanEqual[value, Unset]` : toute valeur peut être comparée à `Unset`
++       En égalité stricte, `optional == Unset` serait sinon rejeté pour une `value` sans
++       `CanEqual` qui lui soit propre ; ce given et `.equalityUnset` admettent la comparaison
++       dans l'un ou l'autre ordre, et c'est en cela que se compilent `absent` et `present`.
++   entry .equalityUnset   `CanEqual[Unset, value]` : `Unset` peut être comparé à toute valeur
+
+@ 2 0 0 1a7d52c3bd982ae20088589c80ce33bd
++ entry .Unset   l'unique valeur absente, exportée depuis `Absence.Unset`
++     La valeur que contient tout `Optional` lorsqu'il est absent, et le type de cette valeur.
++     C'est `Absence.Unset`, exporté au niveau du package afin qu'`Unset` se lise comme un
++     mot-clé. On compare avec `== Unset` (les givens `CanEqual` d'`Absence` l'admettent), on
++     filtre avec `case Unset =>`, et on construit un `Optional[Text]` absent par `Unset` sans
++     argument de type, puisque `Unset` est conforme à tout `Optional`.
++
 
 @ 0 3 0 03c5722b0db1c04e0b4e2566d3ca4551
 +       `Default` est covariant et pur (directement `scala.caps.Pure`, puisqu'il est paramétré

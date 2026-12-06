@@ -36,7 +36,7 @@ import java.nio.charset.StandardCharsets
 
 import scala.collection.immutable.Seq
 import scala.collection.immutable.{List, Nil, ::}
-import scala.quoted.*
+import scala.quoted.{Expr, Quotes, quotes}
 
 import anticipation.*
 import denominative.*
@@ -44,6 +44,7 @@ import fulminate.*
 import gigantism.*
 import hieroglyph.*
 import kaleidoscope.*
+import prepositional.*
 import rudiments.*
 import spectacular.*
 import symbolism.*
@@ -55,16 +56,13 @@ object internal:
   // Only the final treatment differs: txt collapses runs of whitespace and
   // double-newlines into single newlines for multi-line literals.
   private def textInterpolator
-    ( context:    Expr[StringContext],
-     insertions: Expr[Seq[Any]],
-     normalize:  Boolean )
-    ( using Quotes )
-  :   Expr[Text] =
-
-    import quotes.reflect.*
+    ( context:    Term of StringContext,
+      insertions: Term of Seq[Any],
+      normalize:  Boolean )
+  :   Macro[Text] =
 
     val rawParts: List[String] =
-      context.value.getOrElse:
+      context.value.or:
         halt(m"the StringContext extension method parameter does not appear to be inline")
 
       . parts.toList
@@ -73,33 +71,33 @@ object internal:
       try TextEscapes.escape(part.tt).s catch case error: TextEscapes.Error => error match
         case TextEscapes.Error(msg) => halt(msg)
 
-    val insertionExprs: List[Expr[Any]] = insertions.absolve match
-      case Varargs(exprs) => exprs.toList
+    val insertionTerms: List[Term of Any] = insertions.absolve match
+      case Term.Varargs(terms) => proscenium.List.iterator(terms).toList
 
-    val showedInsertions: List[Expr[String]] = insertionExprs.map: expr =>
-      expr.absolve match
+    val showedInsertions: List[Term of String] = insertionTerms.map: term =>
+      term.absolve match
         case '{$value: tpe} =>
-          Expr.summon[(? >: tpe) is Showable] match
-            case Some('{$showable: Showable}) =>
-              '{$showable.text($value).s}
+          val showable = Term.summon[(? >: tpe) is Showable].or:
+            halt(m"a value of ${Type[tpe].quoted.show} is not Showable")
 
-            case _ =>
-              halt(m"a value of ${TypeRepr.of[tpe].show} is not Showable")
+          showable.absolve match
+            case '{$showable: Showable} => '{$showable.text($value).s}
 
-    var concatExpr: Expr[String] = Expr(escapedParts.head)
+    var concatenation: Term of String = Term(escapedParts.head)
     var i = 0
 
     while i < showedInsertions.length do
       val insertion = showedInsertions(i)
-      val nextPart = Expr(escapedParts(i + 1))
-      concatExpr = '{$concatExpr + $insertion + $nextPart}
+      val nextPart: Term of String = Term(escapedParts(i + 1))
+      val current = concatenation
+      concatenation = '{$current + $insertion + $nextPart}
       i += 1
 
     if normalize then
       // A manual join, not `String.join(_, array*)`: a Java varargs splice of an array value
       // is rejected under separation checking (the formal is a pure array).
       ' {
-          val parts = $concatExpr.split("\\n\\s*\\n").nn
+          val parts = $concatenation.split("\\n\\s*\\n").nn
           val builder = new java.lang.StringBuilder()
           var index = 0
 
@@ -111,13 +109,13 @@ object internal:
           anticipation.Text(builder.toString)
         }
     else
-      '{anticipation.Text($concatExpr)}
+      '{anticipation.Text($concatenation)}
 
 
-  def t(context: Expr[StringContext], insertions: Expr[Seq[Any]]): Macro[Text] =
+  def t(context: Term of StringContext, insertions: Term of Seq[Any]): Macro[Text] =
     textInterpolator(context, insertions, normalize = false)
 
-  def txt(context: Expr[StringContext], insertions: Expr[Seq[Any]]): Macro[Text] =
+  def txt(context: Term of StringContext, insertions: Term of Seq[Any]): Macro[Text] =
     textInterpolator(context, insertions, normalize = true)
 
   object opaques:
@@ -235,16 +233,21 @@ object internal:
         def segment(ascii: Ascii, interval: Interval): Ascii =
           Array.from(ascii.stdlib.slice(interval.start.n0, interval.limit.n0))
 
-  def ascii(context: Expr[StringContext], parts: Expr[Seq[Ascii]]): Macro[Ascii] =
-    val dynamicParts: List[Expr[Ascii]] = parts.absolve match
-      case Varargs(parts) => parts.to(List)
+  def ascii(context: Term of StringContext, parts: Term of Seq[Ascii]): Macro[Ascii] =
+    val dynamicParts: List[Term of Ascii] = parts.absolve match
+      case Term.Varargs(parts) => proscenium.List.iterator(parts).toList
 
-    val literalParts: List[String] = context.value.get.parts.to(List)
+    val literalParts: List[String] =
+      context.value.or:
+        halt(m"the StringContext extension method parameter does not appear to be inline")
+
+      . parts.to(List)
+
     val origins = contextual.Interpolation.literalOrigins(context, literalParts.length)
 
     // Deliberate stdlib opt-out: this file works in `sci.List` (imported above), so the opaque
     // `origins` list bridges at this boundary.
-    val staticParts: List[Expr[Ascii]] = literalParts.zip(origins.stdlib).map: (part, origin) =>
+    val staticParts: List[Term of Ascii] = literalParts.zip(origins.stdlib).map: (part, origin) =>
       val bytes: Array[Expr[Byte]]^{} = part.tt.chars.indexed.remap: (char, ordinal) =>
         if char >= 128 then
           val position =
@@ -254,51 +257,47 @@ object internal:
 
           halt(42, 2, m"$char is not a valid ASCII character", position)
 
+        // An `Expr`, as `Array.quoted` takes its elements.
         Expr[Byte](char.toByte)
 
       '{Ascii(${Array.quoted(bytes)})}
 
-    def recur(first: List[Expr[Ascii]], second: List[Expr[Ascii]], expr: Expr[Ascii]): Expr[Ascii] =
+    def recur(first: List[Term of Ascii], second: List[Term of Ascii], term: Term of Ascii)
+    :   Term of Ascii =
+
       first match
-        case head :: tail => recur(second, tail, '{$expr+$head})
-        case Nil          => expr
+        case head :: tail => recur(second, tail, '{$term+$head})
+        case Nil          => term
 
     recur(staticParts.tail.to(List), dynamicParts, staticParts.head)
 
 
-  def extractMacro[textual: Type, value: Type]
-    ( text:    Expr[textual],
-      start:   Expr[Ordinal],
+  // The term beneath every `Inlined` wrapper, whatever it binds.
+  private def unwrap(term: Term): Term = term match
+    case Term.Inlined(_, inner) => unwrap(inner)
+    case other                  => other
+
+  // The lambda and the closures made from its cases stay `Expr`s: each is of a function type,
+  // which captures, and so cannot be the `Topic` of a `Term`.
+  def extractMacro[textual: Lucid, value: Lucid]
+    ( text:    Term of textual,
+      start:   Term of Ordinal,
       lambda:  Expr[Scanner^ ?=> textual ~> value],
-      textual: Expr[textual is Textual] )
-    ( using Quotes )
-  :   Expr[Chain[value]] =
+      textual: Term of (textual is Textual) )
+  :   Macro[Chain[value]] =
 
-    import quotes.reflect.*
+    val decomposed: Optional[(Symbol.Field, proscenium.List[Term.Case])] =
+      unwrap(lambda.term) match
+        case Term.Lambda(parameters, body) =>
+          (proscenium.List.iterator(parameters).toList, unwrap(body)) match
+            case (scanner :: Nil, Term.Lambda(_, Term.Match(_, cases))) => (scanner, cases)
+            case _                                                      => Unset
 
-    def unwrap(term: Term): Term = term match
-      case Inlined(_, _, inner) => unwrap(inner)
-      case other                => other
+        case _ =>
+          Unset
 
-    val outer = unwrap(lambda.asTerm)
-
-    val decomposed: Option[(Symbol, List[CaseDef])] = outer match
-      case Block(List(DefDef(_, List(TermParamClause(List(scannerVal))), _, Some(body))), _) =>
-        val scannerSym = scannerVal.symbol
-
-        unwrap(body) match
-          case Block(List(DefDef(_, _, _, Some(Match(_, caseDefs)))), _) =>
-            Some((scannerSym, caseDefs))
-
-          case _ =>
-            None
-
-      case _ =>
-        None
-
-    decomposed match
-      case None =>
-        // Cannot decompose — fall back to a runtime driver that advances by matchEnd.
+    decomposed.lay[Term of Chain[value]]
+      ( // Cannot decompose — fall back to a runtime driver that advances by matchEnd.
         ' {
             val input = $textual.text($text)
 
@@ -314,45 +313,37 @@ object internal:
                     Chain()
 
             step($start.n0)
-          }
-
-      case Some((scannerSym, caseDefs)) =>
+          } ):
+      (scanner, cases) =>
         // Build one (Int, textual) => Option[(matchStart, matchEnd, value)] closure per case,
         // substituting the outer scanner param with a fresh local in each.
         val closures: List[Expr[(Int, textual) => Option[(Int, Int, value)]]] =
-          caseDefs.map: caseDef =>
+          proscenium.List.iterator(cases).toList.map: clause =>
             '{ (from: Int, input: textual) =>
-                val scanner = Scanner(from)
+                val local = Scanner(from)
 
                 $ {
-                    val scannerRef = 'scanner.asTerm
-                    val inputRef = 'input.asTerm
+                    val reference: Term = 'local.term
 
-                    object Subst extends TreeMap:
-                      override def transformTerm(tree: Term)(owner: Symbol): Term =
-                        tree match
-                          case Ident(_) if tree.symbol == scannerSym =>
-                            scannerRef
+                    val substituted = clause.rewrite:
+                      case ident: Term.Ident if ident.symbol.lay(false)(_ == scanner) => reference
 
-                          case _ =>
-                            super.transformTerm(tree)(owner)
+                    val result: Term of value = substituted.body.narrow[value]
 
-                    val substituted = Subst.transformCaseDef(caseDef)(Symbol.spliceOwner)
-
-                    val rhsWrapped =
+                    val found: Term of Option[(Int, Int, value)] =
                       ' {
                           Some
-                            ( ( scanner.nextStart.or(Int.MaxValue),
-                                scanner.matchEnd.or(Int.MaxValue),
-                                ${substituted.rhs.asExprOf[value]} ) )
+                            ( ( local.nextStart.or(Int.MaxValue),
+                                local.matchEnd.or(Int.MaxValue),
+                                $result ) )
                         }
 
-                      . asTerm
+                    val absent: Term of Option[(Int, Int, value)] = '{None}
+                    val matched = Term.Case(substituted.pattern, substituted.guard, found)
+                    val otherwise = Term.Case(Pattern.Wildcard(), absent)
 
-                    val matchedCase = CaseDef(substituted.pattern, substituted.guard, rhsWrapped)
-                    val wildcard = CaseDef(Wildcard(), None, '{None}.asTerm)
-                    val matchTerm = Match(inputRef, List(matchedCase, wildcard))
-                    matchTerm.asExprOf[Option[(Int, Int, value)]]
+                    Term.Match('input.term, proscenium.List(matched, otherwise))
+                    . narrow[Option[(Int, Int, value)]]
                   }
               }
 
@@ -381,66 +372,54 @@ object internal:
           }
 
 
-  def fuzzyMacro[result: Type]
-    ( text:      Expr[Text],
-      threshold: Expr[Double],
-      cases:     Expr[Text ~> result],
-      proximity: Expr[Proximity { type Operand = Double }] )
-    ( using Quotes )
-  :   Expr[result] =
+  def fuzzyMacro[result: Lucid]
+    ( text:      Term of Text,
+      threshold: Term of Double,
+      cases:     Term of (Text ~> result),
+      proximity: Term of (Proximity { type Operand = Double }) )
+  :   Macro[result] =
 
-    import quotes.reflect.*
+    val clauses: List[Term.Case] = unwrap(cases) match
+      case Term.Lambda(_, Term.Match(_, clauses)) => proscenium.List.iterator(clauses).toList
+      case _ => halt(m"fuzzy requires a partial-function literal")
 
-    def unwrap(term: Term): Term = term match
-      case Inlined(_, _, inner) => unwrap(inner)
-      case other                => other
-
-    val caseDefs: List[CaseDef] = unwrap(cases.asTerm) match
-      case Block(List(DefDef(_, _, _, Some(Match(_, cs)))), _) =>
-        cs
-
-      case _ =>
-        halt(m"fuzzy requires a partial-function literal")
-
-    def isWildcard(pattern: Tree): Boolean = pattern match
-      case Wildcard()          => true
-      case Bind(_, Wildcard()) => true
-      case _                   => false
+    def wildcard(pattern: Pattern): Boolean = pattern match
+      case Pattern.Wildcard()                  => true
+      case Pattern.Bind(_, Pattern.Wildcard()) => true
+      case _                                   => false
 
     // Find the first String literal anywhere in the pattern tree.
-    // Works for both `case "puck"` (Literal(StringConstant)) and `case t"puck"`
-    // (Unapply on a SimpleTExtractor built from the literal).
-    def findLiteral(tree: Tree): Option[String] =
-      var found: Option[String] = None
+    // Works for both `case "puck"` (a literal) and `case t"puck"` (an extractor built from the
+    // literal).
+    def literal(pattern: Pattern): Option[String] =
+      proscenium.List.iterator(pattern.sweep { case Term.Literal(text: String) => text })
+      . nextOption()
 
-      val finder = new TreeAccumulator[Unit]:
-        def foldTree(unit: Unit, t: Tree)(owner: Symbol): Unit =
-          if found.isDefined then () else t match
-            case Literal(StringConstant(s)) => found = Some(s)
-            case _                          => foldOverTree(unit, t)(owner)
+    val (specific, fallback) =
+      if clauses.nonEmpty && wildcard(clauses.last.pattern)
+      then (clauses.init, Some(clauses.last))
+      else (clauses, None)
 
-      finder.foldTree((), tree)(Symbol.spliceOwner)
-      found
-
-    val (nonWildcard, wildcard) =
-      if caseDefs.nonEmpty && isWildcard(caseDefs.last.pattern)
-      then (caseDefs.init, Some(caseDefs.last))
-      else (caseDefs, None)
-
-    nonWildcard.foreach: cd =>
-      if isWildcard(cd.pattern)
+    specific.foreach: clause =>
+      if wildcard(clause.pattern)
       then halt(m"the wildcard case in a fuzzy match must be the last case")
 
-    val patternExprs: List[Expr[Text]] = nonWildcard.map: cd =>
-      findLiteral(cd.pattern) match
-        case Some(s) => '{Text(${Expr(s)})}
-        case None    => halt(m"fuzzy case patterns must be a string literal or `t\"…\"` literal")
+    val patternExprs: List[Expr[Text]] = specific.map: clause =>
+      literal(clause.pattern) match
+        case Some(text) =>
+          '{Text(${Term(text)})}
 
-    val nonWildcardThunks = nonWildcard.map: cd => '{() => ${cd.rhs.asExprOf[result]}}
+        case None =>
+          halt(m"fuzzy case patterns must be a string literal or `t\"…\"` literal")
 
-    val wildcardThunk = wildcard.map: cd =>
-      val matchTerm = Match(text.asTerm, List(cd))
-      '{() => ${matchTerm.asExprOf[result]}}
+    // The thunks stay `Expr`s: a function type captures, so it cannot be a `Topic`.
+    val nonWildcardThunks: List[Expr[() => result]] = specific.map: clause =>
+      val body: Term of result = clause.body.narrow[result]
+      '{() => $body}
+
+    val wildcardThunk: Option[Expr[() => result]] = fallback.map: clause =>
+      val matched: Term of result = Term.Match(text, proscenium.List(clause)).narrow[result]
+      '{() => $matched}
 
     val patternsExpr = Expr.ofList(patternExprs)
     val thunksExpr = Expr.ofList(nonWildcardThunks)

@@ -40,6 +40,17 @@ jiku 2 language
 +       backend, melalui `ForeignLibrary` di JVM, pemanggilan Scala Native, atau codec
 +       `Encodable in Wasm`/`Decodable in Js`.
 
+@ 0 8 0 0b6259225397599509d90c94c6f0c9f9
++       Langkah terminal dari `call`. Langkah-langkah sebelumnya — memilah navigasi menjadi tipe
++       asing, anggota, dan pohon-pohon operand, serta memeriksa pemanggilan terhadap definisi
++       ekosistem — dipakai bersama; sebuah `Materializer` menerima navigasi sebagai
++       `Term of Foreign` beserta tipe hasil yang diminta, lalu menghasilkan pemanggilan. Ada satu
++       per backend: `PanamaInvoke` (downcall Panama JVM), `NativeInvoke` (pemanggilan
++       `dlsym`/`CFuncPtr` Scala Native), `WasmInvoke` (impor Component Model), `JsInvoke`
++       (pemanggilan dinamis Scala.js) dan `KotlinInvoke` (pemanggilan JVM langsung). Sebuah
++       `Ecosystem` menamai materializer yang melayaninya dalam `Emission`-nya, dan `call` memuat
++       mana pun yang diletakkan build di classpath.
+
 @ 0 5 0 0baf205adf4a9639112fc0a95ec757c1
 +       Tipe-tipe C yang dapat dinyatakan program sebagai argumen adalah skalar `int`, `long`,
 +       `short`, `char` (sebuah `Byte`), `double`, `float`, dan `bool`, string C, dan pointer.

@@ -33,7 +33,7 @@
 package hyperbole
 
 import scala.collection.mutable as scm
-import scala.quoted.*
+import scala.quoted.{Type, *}
 
 import dotty.tools.*, dotc.util as dtdu
 
@@ -45,37 +45,41 @@ import fulminate.*
 import gigantism.*
 import gossamer.*
 import harlequin.*
+import prepositional.*
 import rudiments.*
 import spectacular.*
 import symbolism.*
 import vacuous.*
 
 object internal:
-  def introspection[value](value: Expr[value], inlining: Expr[Boolean]): Macro[Tasty.Tree] =
-    def serialize(tree: Tasty.Tree): Expr[Tasty.Tree] = tree match
+  def introspection[value](value: Term of value, inlining: Term of Boolean): Macro[Tasty.Tree] =
+    def serialize(tree: Tasty.Tree): Term of Tasty.Tree = tree match
       case Tasty.Tree(tag, typeName, name, expr, source, nodes, param, term, definitional) =>
-        val nodes2 = nodes.map(serialize(_))
+        val nodes2: List[Term of Tasty.Tree] = nodes.map(serialize(_))
         // A concrete-scrutinee match, not an Optional combinator: an inline lambda whose
         // arms are quote literals crashes pickleQuotes (the aviation.internal caveat).
-        val param2 = param.absolve match
+        val param2: Term of (? <: Optional[Text]) = param.absolve match
           case Unset       => '{Unset}
-          case param: Text => Expr(param)
+          case param: Text => Term(param)
 
         ' {
             Tasty.Tree
-              ( ${Expr(tag)},
-                ${Expr(typeName)},
-                ${Expr(name)},
-                ${Expr(expr)},
-                ${Expr(source)},
-                ${Lifts.list(nodes2)},
+              ( ${Term(tag)},
+                ${Term(typeName)},
+                ${Term(name)},
+                ${Term(expr)},
+                ${Term(source)},
+                ${Term.list[Tasty.Tree](nodes2)},
                 $param2.asInstanceOf[Optional[Text]],
-                ${Expr(term)},
-                ${Expr(definitional)} )
+                ${Term(term)},
+                ${Term(definitional)} )
           }
 
     serialize(tastyTree[value](value, inlining))
 
+  // What follows names every node, flag and property of the stock `quotes.reflect` API as that
+  // API has them — it is a view of the stock tree, for whoever is working with it — and so it
+  // is written against that API, as are the `semantics` macros which hand it a stock symbol.
   def tastyTree[value](expr: Expr[value], inlining0: Expr[Boolean])(using Quotes): Tasty.Tree =
     import quotes.reflect.*
 
@@ -511,15 +515,15 @@ object internal:
 
     TreeBuilder.expand(' ', expr.asTerm)
 
-  def semantics[meta: Type]: Macro[Tasty.Symbol] =
+  def semantics[meta: Type](using Quotes): Expr[Tasty.Symbol] =
     import quotes.reflect.*
     introspect(TypeRepr.of[meta].dealias.typeSymbol)
 
-  def semantics(): Macro[Tasty.Symbol] =
+  def semantics()(using Quotes): Expr[Tasty.Symbol] =
     import quotes.reflect.*
     introspect(Symbol.spliceOwner)
 
-  def semantics(expr: Expr[Any]): Macro[Tasty.Symbol] =
+  def semantics(expr: Expr[Any])(using Quotes): Expr[Tasty.Symbol] =
     import quotes.reflect.*
 
     introspect:
@@ -678,19 +682,19 @@ object internal:
   def serialize(symbol: Tasty.Symbol): Macro[Tasty.Symbol] =
     // Lifted as a `String`, reconstructing the `Text` at runtime (`.tt`): `ToExpr[Text]` would
     // lift a reach capability into the generated code.
-    def liftText(text: Text): Expr[Text] = '{${Expr(text.s)}.tt}
+    def liftText(text: Text): Term of Text = '{${Term(text.s)}.tt}
 
     // Named defs, not combinator-lambda bodies: an inline lambda whose body is a quote literal
     // crashes wildApprox.
-    def liftFlag(pair: (Text, Boolean)): Expr[(Text, Boolean)] =
-      '{(${liftText(pair(0))}, ${Expr(pair(1))})}
+    def liftFlag(pair: (Text, Boolean)): Term of (Text, Boolean) =
+      '{(${liftText(pair(0))}, ${Term(pair(1))})}
 
-    def liftDetail(pair: (Text, List[Text] | Text)): Expr[(Text, List[Text] | Text)] =
+    def liftDetail(pair: (Text, List[Text] | Text)): Term of (? <: (Text, List[Text] | Text)) =
       pair.absolve match
         case (key, text: Text) => '{(${liftText(key)}, ${liftText(text)})}
 
         case (key, list: List[Text] @unchecked) =>
-          '{(${liftText(key)}, ${Lifts.list((list: List[Text]).map(liftText))})}
+          '{(${liftText(key)}, ${Term.list[Text]((list: List[Text]).map(liftText))})}
 
     val flags = symbol.flags.map(liftFlag)
     val properties = symbol.properties.map(liftFlag)
@@ -698,9 +702,9 @@ object internal:
 
     ' {
         Tasty.Symbol
-          ( ${Expr(symbol.prefix)},
-            ${Expr(symbol.name)},
-            ${Lifts.list(flags)},
-            ${Lifts.list(properties)},
-            ${Lifts.list(details)} )
+          ( ${Term(symbol.prefix)},
+            ${Term(symbol.name)},
+            ${Term.list[(Text, Boolean)](flags)},
+            ${Term.list[(Text, Boolean)](properties)},
+            ${Term.list[(Text, List[Text] | Text)](details)} )
       }

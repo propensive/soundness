@@ -1,21 +1,5 @@
 jiku 2 language
 
-% 0 1 0 04ca74f1b6c0c7661e69d6bb2fe49e3d
-
-% 0 1 0 06c9b06b07d2a2cf005e60ebef404cc1
-
-@ 0 11 0 08192d9d5c0c28d8071c75301139abd5
-+       Un errore è identificato da tre numeri, che ne formano il codice bolt. `module` è il
-+       numero della libreria in cui si trova l'errore, come lo registra l'`s.tel` del registro
-+       `bolt`; `number` è il numero proprio dell'errore all'interno di quella libreria, il primo
-+       libero quando il tipo di errore viene scritto, e mai riutilizzato (un numero ritirato
-+       resta nel registro, contrassegnato come tale); e `variant` è il numero del motivo
-+       dell'errore — il `number` del suo caso `Reason`, un enum che estende `Clarification` — o 0
-+       quando l'errore non ha motivi. L'errore è documentato in `doc/work/errors/<module>.<number>.md`
-+       con la sua causa e i rimedi consueti, così che `↯/s.25.1` nella segnalazione di un utente
-+       si possa cercare anziché indovinare. Un errore scritto `Error(message)` ha `module = 0`:
-+       nessun codice, e `getMessage` è il solo messaggio. Il codice è il `↯/s.25.1.2` con cui cominciano `#labelled`, `getMessage` e il messaggio di un `halt` a tempo di compilazione.
-
 @ 0 26 0 13e4e5c917863fe01be8bfb508bfd298
 +   entry .apply   qualsiasi `Throwable` come `Error`: se stesso se lo è, altrimenti incapsulato come `Error.Unchecked`
 +       `Error(throwable)` lascia passare invariato un `Error` e incapsula qualsiasi altro
@@ -91,20 +75,25 @@ jiku 2 language
 +       La normalizzazione che applica `#text`; pubblica così che un renderer possa applicare la
 +       stessa regola a un letterale.
 
-@ 0 5 0 0d905f6bb5b4ee8c18079002b725cb78
+@ 0 7 0 1f6b778f828741191d016b5af4dc7445
 + entry .halt   riporta un errore di compilazione da una macro e interrompe l'espansione
 +     Per le implementazioni di macro, con `Quotes` nell'ambito. `halt(message)` riporta il testo
 +     del `Message` (colorato, tramite `Message#colorText`, quando l'impostazione `-color` del
 +     compilatore è attiva) con `report.errorAndAbort`; `halt(message, position)` associa una
-+     posizione. Gli overload numerati antepongono alla diagnostica il codice dell'errore come
++     `Position`, quella di Gigantism, che si ottiene da `Position.expansion`, dalla `position` di
++     un `Term`, o dallo `span` di un'altra posizione. Il `Quotes` è l'ultima clausola di parametri
++     di ciascuna. Gli overload numerati antepongono alla diagnostica il codice dell'errore come
 
-@ 0 7 0 1e3ddf4daef2c3650aa96251f89ece52
+@ 0 7 0 0fcc197912e4f81204eddf2ac5c0596e
 +     `↯/s.25.1 ` — `halt(module, number, message)`, `halt(module, number, message,
 +     position)` — o il numero del suo motivo come `↯/s.25.1.2 `: `halt(module, number,
 +     reason, message)` e `halt(module, number, reason, message, position)`, dove `reason` è una
-+     `Clarification`. Il parametro di posizione delle forme numerate è `Matchable`, e un valore
-+     che non è una `quotes.reflect.Position` (o `null`) riporta senza posizione. Ogni codice
-+     sollevato da una macro ha una pagina in `doc/work/errors`, come quello di un errore a runtime.
++     `Clarification`. Il parametro di posizione delle forme numerate è `Matchable`: accetta una
++     `Position` di Gigantism o una `quotes.reflect.Position`, e un valore che non è né l'una né
++     l'altra (o `null`) riporta senza posizione. Ogni codice sollevato da una macro ha una pagina
++     in `doc/errors`, come quello di un errore a runtime.
+
+% 0 3 0 07236422911fef840d1011ce675beda0
 
 @ 0 6 0 1d404b3ebf4c095e0bf821ba1e0aabe1
 +       Le regole di escape che `m"…"` e gli altri interpolatori condividono, come funzioni a

@@ -160,7 +160,35 @@ jiku 2 language
 +       `null`'dır. Map, tarama süresince arabellekte tutulur — arabelleğin
 +       tek bir öğenin ötesine büyüdüğü tek yer — ve varyantın kendi ayrıştırması başlamadan önce serbest bırakılır.
 
-@ 0 39 0 00b65a2cbea3d3a80d1804df114e9c5d
+@ 0 9 0 07eef0bad29ebc49145cfe24bc6a9b08
++       `Inlinable`, `Cbor.Parsable` ve `Cbor.Printable`'ın makro zamanındaki karşılığıdır:
++       metotları makro zamanında çalışan kod üreteçleri olan bir tür sınıfı. Bir örnek, okuyucu için bir
++       `Term` alır ve ayrıştırılmış değer için bir `Term` döndürür (ya da değeri
++       ve üreticiyi alıp yazma kodunu döndürür); üreten makro bunu doğrudan tek bir düz,
++       monomorfik ayrıştırıcıya ya da yazıcıya yerleştirir — iç içe kayıtlar, koleksiyon
++       döngüleri, varyant dallanması ve özel yaprak ayrıştırıcıların hepsi inline edilir; çalışma zamanında dallanma
++       ve bağdaştırıcı atlamaları olmaz. Kullanıcıya dönük giriş noktaları `.parsable` ve `.printable`'dır;
++       bunlar bir case class için ya da `Discriminable in Cbor`'u `Cbor.discriminatedUnion` olan sealed bir
++       hiyerarşi için bir `Cbor.Parsable` ya da bir `Cbor.Printable` üretir:
+
+@ 0 15 0 173f3eb5b3eb608b1a967728c3bb56d5
++   entry .parsable   bir case class ya da anahtarla ayrıştırılan bir toplam için monomorfik bir `Cbor.Parsable` üretir
++       `Inlinable.parsable[T]` bir makrodur: derleme zamanında `Inlinable` örnekleri aracılığıyla oluşturulan
++       bir ayrıştırıcı; iç içe kayıtlar, koleksiyon döngüleri, varyant dallanması ve özel
++       yaprak ayrıştırıcıların hepsi tek bir ayrıştırıcıya inline edilir. Üretecin kuramadığı bir tür — `breviloquence.staged`
++       olmadan bir toplam, okuyabileceği hiçbir alanı olmayan bir tür — türü adlandıran bir
++       derleme hatasıdır.
++   entry .printable   bir case class ya da anahtarla ayrıştırılan bir toplam için monomorfik bir `Cbor.Printable` üretir
++       `.parsable`'ın aynı örnekler aracılığıyla oluşturulan yazma karşılığı: değeri doğrudan
++       bir bayt üreticisine yazan ve tam olarak türetilmiş kodlamanın baytlarını üreten bir
++       yazıcı. Örneği yazdırmayan bir alan (`#prints`
++       `false`'tur) `Encodable in Cbor` dikiş yeri aracılığıyla yazılır.
++   entry .derived   bir case class için, kodu üretilirken yansıma yoluyla elde edilen yapısal örnek
++       `Inlinable.derived[T]` kendine ait bir makroya ihtiyaç duymaz: `Lucid[T]`,
++       `parse` ya da `write` çağrısıyla gelir. `derives Inlinable.ForCbor`'un bir companion'a yerleştirdiği şey budur.
++   entry .Generates   üretecin bir türün kodeğini yapısal olarak, bir kayıt şeklinde kurduğunun kanıtı
+
+@ 0 39 0 0fd7d086bf74613a0c26c1a685ed1614
 +         `Self` türlü bir tür sınıfı bir `derives` ifadesinde yer alamaz, bu yüzden `case class Play(…)
 +         derives Inlinable.ForCbor`, bu parametreli alt trait'i — ki o *bir*
 +         `Play is Inlinable`'dır — `Play`'in companion'ına sentezler; `Play` daha sonraki bir derleme çalıştırmasında
@@ -172,17 +200,17 @@ jiku 2 language
 +     entry #prints   sarılmış örneğin bir yazıcı üretip üretmediği
 +     entry #write   sarılmış örneğin yazıcı üretecine devreder
 +   entry #parse   bir okuyucu ifadesinden `Self` türünde bir öğeyi ayrıştıran kodu üretir
-+       Bir `Expr[Cbor.Reader]`, `Quotes` ve `Type[Self]` alır ve üreten makronun eklediği
-+       `Expr[Self]`'i döndürür. Elle yazılmış bir örneğin gövdesi, okuyucunun metotları üzerinde sıradan
++       Bir `Term of (? <: Cbor.Reader)`, `Quotes` ve `Lucid[Self]` alır ve üreten makronun yerleştirdiği
++       `Term of Self`'i döndürür. Elle yazılmış bir örneğin gövdesi, okuyucunun metotları üzerinde sıradan
 +       alıntılanmış koddur (`'{$reader.int()}`) ve ona genişletme zamanında yalnızca
 +       `breviloquence.staged` derleme sınıf yolundayken başvurulur.
 +   entry #prints   bu örneğin bir yazıcı da üretip üretmediği: geçersiz kılınmadıkça `false`
 +       Yalnızca ayrıştıran bir örnek dürüst kalır: onun türündeki bir alan başarısız olmak yerine
 +       `Encodable in Cbor` dikiş yeri aracılığıyla yazılır.
 +   entry #write   `Self` türünde bir değeri bir üretici ifadesine yazan kodu üretir
-+       Üretilmiş kodun yakalaması silindiğinden üretici bir `Expr[AnyRef]` olarak taşınır;
-+       `Cbor.Printable`'ın `write…` metotları onu yeniden onaylar. Varsayılan, bir derleme hatası bildirir:
-+       _breviloquence: `T` için Inlinable hiçbir yazıcı üretmiyor_; bunu
++       Üretilmiş kodun yakalaması silindiğinden üretici bir `Term of AnyRef` olarak taşınır;
++       `Cbor.Printable`'ın `write…` metotları onu yeniden onaylar. Varsayılan bir derleme hatası bildirir,
++       _the Inlinable for `T` generates no printer_; bunu
 +       geçersiz kılan bir örnek `#prints`'i de geçersiz kılar.
 +   entry #absent   `Self` türünde bir alanın, anahtarı map'te yokken ne vereceğini üretir
 +       Geçersiz kılınmadıkça `Cbor.Parsable.missing` aracılığıyla `Cbor.Error(Absent)` ile bir iptal;

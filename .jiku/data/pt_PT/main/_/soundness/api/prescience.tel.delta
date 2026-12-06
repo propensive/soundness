@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 2 0 0198b8d55b6b2f09161810d0b1306dea
++     um gerador de código — recebe um `Term` para a sua entrada e devolve um `Term` para o valor
++     decodificado — para que uma macro de derivação possa inserir por splice o código de uma
+
+@ 0 1 0 04313a01c96a87f01e181355106aa3d8
++     em, no máximo, três níveis, por campo:
+
+@ 0 4 0 03990f59866cb35b0a48d11fb580e8f1
++       Chamado pela macro de derivação com um `Term of String` para o texto do campo, onde há um
++       `Quotes` no âmbito; o `Macro[Self]` que ele dá é inserido por splice no leitor gerado, no
++       lugar de qualquer chamada. Uma quote é um `Term` onde quer que se espere um, de modo que o
++       corpo é escrito como uma quote.

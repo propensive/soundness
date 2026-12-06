@@ -32,11 +32,12 @@
                                                                                                   */
 package stratiform
 
-import scala.quoted.*
+import scala.quoted.Quotes
 
 import anticipation.*
 import contingency.*
 import distillate.*
+import gigantism.*
 import gossamer.*
 import prepositional.*
 import vacuous.*
@@ -66,13 +67,13 @@ object Inlinable:
     type Self = value
     private[stratiform] def delegate: value is Inlinable = delegate0
 
-    def parse(reader: Expr[TelReader], indent: Expr[Int])(using Quotes, Type[value])
-    :   Expr[value] =
+    def parse(reader: Term of (? <: TelReader), indent: Term of Int)(using Quotes, Lucid[value])
+    :   Term of value =
 
       delegate0.parse(reader, indent)
 
-    override def absent(tactic: Expr[Tactic[Tel.Error]])(using Quotes, Type[value])
-    :   Expr[value] =
+    override def absent(tactic: Term of (? <: Tactic[Tel.Error]))(using Quotes, Lucid[value])
+    :   Term of value =
 
       delegate0.absent(tactic)
 
@@ -81,8 +82,8 @@ object Inlinable:
 
     // A record field's value is its children, one level deeper than its own
     // entry line — the derived engine's `parse(reader, indent)`.
-    def parse(reader: Expr[TelReader], indent: Expr[Int])(using Quotes, Type[product])
-    :   Expr[product] =
+    def parse(reader: Term of (? <: TelReader), indent: Term of Int)(using Quotes, Lucid[product])
+    :   Term of product =
 
       ' {
           $reader.finishLine()
@@ -98,7 +99,9 @@ object Inlinable:
   private[stratiform] final class SumInlinable[sum]() extends Inlinable:
     type Self = sum
 
-    def parse(reader: Expr[TelReader], indent: Expr[Int])(using Quotes, Type[sum]): Expr[sum] =
+    def parse(reader: Term of (? <: TelReader), indent: Term of Int)(using Quotes, Lucid[sum])
+    :   Term of sum =
+
       stagedInternal.sumBody[sum](reader, indent)
 
   private[stratiform] final class IterableInlinable[element](val element0: element is Inlinable)
@@ -109,8 +112,10 @@ object Inlinable:
     // `Tel.Parsable.iterable`'s behavior when handed a lone compound. In
     // *field* position the deriving generator never calls this: it gathers
     // each occurrence of the keyword through the element's own generator.
-    def parse(reader: Expr[TelReader], indent: Expr[Int])(using Quotes, Type[Iterable[element]])
-    :   Expr[Iterable[element]] =
+    def parse
+      ( reader: Term of (? <: TelReader), indent: Term of Int )
+      ( using Quotes, Lucid[Iterable[element]] )
+    :   Term of Iterable[element] =
 
       stagedInternal.iterableBody[Iterable[element]](reader, indent, element0)
 
@@ -123,42 +128,50 @@ object Inlinable:
   given int: (Int is Inlinable) = new Inlinable:
     type Self = Int
 
-    def parse(reader: Expr[TelReader], indent: Expr[Int])(using Quotes, Type[Int]): Expr[Int] =
+    def parse(reader: Term of (? <: TelReader), indent: Term of Int)(using Quotes, Lucid[Int])
+    :   Term of Int =
+
       '{$reader.int().lay(Tel.Parsable.scalarFault($reader, t"Int", 0)) { value => value}}
 
-    override def absent(tactic: Expr[Tactic[Tel.Error]])(using Quotes, Type[Int]): Expr[Int] =
+    override def absent(tactic: Term of (? <: Tactic[Tel.Error]))(using Quotes, Lucid[Int])
+    :   Term of Int =
+
       '{Tel.Parsable.missing[Int](0)(using $tactic)}
 
   given long: (Long is Inlinable) = new Inlinable:
     type Self = Long
 
-    def parse(reader: Expr[TelReader], indent: Expr[Int])(using Quotes, Type[Long]): Expr[Long] =
+    def parse(reader: Term of (? <: TelReader), indent: Term of Int)(using Quotes, Lucid[Long])
+    :   Term of Long =
+
       '{$reader.long().lay(Tel.Parsable.scalarFault($reader, t"Long", 0L)) { value => value}}
 
-    override def absent(tactic: Expr[Tactic[Tel.Error]])(using Quotes, Type[Long]): Expr[Long] =
+    override def absent(tactic: Term of (? <: Tactic[Tel.Error]))(using Quotes, Lucid[Long])
+    :   Term of Long =
+
       '{Tel.Parsable.missing[Long](0L)(using $tactic)}
 
   given boolean: (Boolean is Inlinable) = new Inlinable:
     type Self = Boolean
 
-    def parse(reader: Expr[TelReader], indent: Expr[Int])(using Quotes, Type[Boolean])
-    :   Expr[Boolean] =
+    def parse(reader: Term of (? <: TelReader), indent: Term of Int)(using Quotes, Lucid[Boolean])
+    :   Term of Boolean =
 
       ' {
           $reader.boolean().lay(Tel.Parsable.scalarFault($reader, t"Boolean", false)):
             value => value
         }
 
-    override def absent(tactic: Expr[Tactic[Tel.Error]])(using Quotes, Type[Boolean])
-    :   Expr[Boolean] =
+    override def absent(tactic: Term of (? <: Tactic[Tel.Error]))(using Quotes, Lucid[Boolean])
+    :   Term of Boolean =
 
       '{Tel.Parsable.missing[Boolean](false)(using $tactic)}
 
   given double: (Double is Inlinable) = new Inlinable:
     type Self = Double
 
-    def parse(reader: Expr[TelReader], indent: Expr[Int])(using Quotes, Type[Double])
-    :   Expr[Double] =
+    def parse(reader: Term of (? <: TelReader), indent: Term of Int)(using Quotes, Lucid[Double])
+    :   Term of Double =
 
       ' {
           $reader.atom().lay({ $reader.fault(Tel.Error.Reason.Absent); 0.0 }): atom =>
@@ -167,30 +180,34 @@ object Inlinable:
               0.0
         }
 
-    override def absent(tactic: Expr[Tactic[Tel.Error]])(using Quotes, Type[Double])
-    :   Expr[Double] =
+    override def absent(tactic: Term of (? <: Tactic[Tel.Error]))(using Quotes, Lucid[Double])
+    :   Term of Double =
 
       '{Tel.Parsable.missing[Double](0.0)(using $tactic)}
 
   given text: (Text is Inlinable) = new Inlinable:
     type Self = Text
 
-    def parse(reader: Expr[TelReader], indent: Expr[Int])(using Quotes, Type[Text]): Expr[Text] =
+    def parse(reader: Term of (? <: TelReader), indent: Term of Int)(using Quotes, Lucid[Text])
+    :   Term of Text =
+
       '{$reader.atom().lay({ $reader.fault(Tel.Error.Reason.Absent); t"" }) { atom => atom}}
 
-    override def absent(tactic: Expr[Tactic[Tel.Error]])(using Quotes, Type[Text]): Expr[Text] =
+    override def absent(tactic: Term of (? <: Tactic[Tel.Error]))(using Quotes, Lucid[Text])
+    :   Term of Text =
+
       '{Tel.Parsable.missing[Text](t"")(using $tactic)}
 
   given string: (String is Inlinable) = new Inlinable:
     type Self = String
 
-    def parse(reader: Expr[TelReader], indent: Expr[Int])(using Quotes, Type[String])
-    :   Expr[String] =
+    def parse(reader: Term of (? <: TelReader), indent: Term of Int)(using Quotes, Lucid[String])
+    :   Term of String =
 
       '{$reader.atom().lay({ $reader.fault(Tel.Error.Reason.Absent); "" }) { atom => atom.s}}
 
-    override def absent(tactic: Expr[Tactic[Tel.Error]])(using Quotes, Type[String])
-    :   Expr[String] =
+    override def absent(tactic: Term of (? <: Tactic[Tel.Error]))(using Quotes, Lucid[String])
+    :   Term of String =
 
       '{Tel.Parsable.missing[String]("")(using $tactic)}
 
@@ -199,11 +216,11 @@ object Inlinable:
   =>  ( collection[element] is Inlinable ) =
     IterableInlinable[element](element0).asInstanceOf[collection[element] is Inlinable]
 
-// The Expr-level counterpart of `Tel.Parsable`: a typeclass whose methods
+// The term-level counterpart of `Tel.Parsable`: a typeclass whose methods
 // are macro-time code generators, following jacinta's `Inlinable` exactly.
-// An instance receives an `Expr` of the reader (and, because a TEL value is
-// an *entry* whose extent depends on its indent, an `Expr` of the current
-// indent) and returns an `Expr` of the decoded value, which the deriving
+// An instance receives a `Term` of the reader (and, because a TEL value is
+// an *entry* whose extent depends on its indent, a `Term` of the current
+// indent) and returns a `Term` of the decoded value, which the deriving
 // macro splices directly into its generated parser — so an instance
 // contributes *inlined* code, with no runtime dispatch, no instance arrays
 // and no adapter hops between composed parsers.
@@ -219,10 +236,11 @@ object Inlinable:
 // an earlier run than the expansion; same-run instances degrade to a spliced
 // runtime call through `Tel.Field`.
 trait Inlinable extends Typeclass:
-  def parse(reader: Expr[TelReader], indent: Expr[Int])(using Quotes, Type[Self]): Expr[Self]
+  def parse(reader: Term of (? <: TelReader), indent: Term of Int)(using Quotes, Lucid[Self])
+  :   Term of Self
 
   // What a field of this type yields when its keyword never arrives,
   // mirroring the runtime instances: an abort unless overridden (the
   // primitive instances raise and continue with a sentinel).
-  def absent(tactic: Expr[Tactic[Tel.Error]])(using Quotes, Type[Self]): Expr[Self] =
+  def absent(tactic: Term of (? <: Tactic[Tel.Error]))(using Quotes, Lucid[Self]): Term of Self =
     '{abort(Tel.Error(Tel.Error.Reason.Absent))(using $tactic)}

@@ -344,3 +344,41 @@ jiku 2 language
 
 @ 0 1 0 1bf7526fd025363f19350d5ea5e22009
 + entry .Xml2   `Xml` 伴生对象中保存实体化树的读取路径和 `in[Text over Xml]` 的那一层
+
+@ 0 7 0 13f682008637905c1c08275fd97b0def
++       `Inlinable` 是 `Xml.Parsable` 在宏展开时的对应物：一个类型类，其 `#parse` 是宏展开时的生成器，接收一个定位在刚打开的元素内部的 `Xml.Reader` 的 `Term`，返回解码后值的 `Term`，由生成它的宏直接拼接进它所构建的解析器。
++       嵌套记录、集合收集和自定义叶子解析器全部内联到一个单态解析器中，没有运行时分派，没有实例数组，组合起来的解析器之间也没有适配器跳转。
++       它完全仿照 jacinta 中用于 JSON 的 `Inlinable`。
+
+@ 0 14 0 1b781860cb61980a1c147718ff63881e
++         `Inlinable` given 是普通的运行时值，因此生成器只能通过在宏内对该 given 求值来调用其 `parse`，这需要一个分阶段执行编译器，进而需要 `xylophone.core` 并不依赖的编译器 jar。
++         `xylophone.staged` 模块包含其实现，当它在宏类路径上时，伴生对象按名称加载它；没有它时，`summon` 为 `None`，这样的字段采用运行时接缝。
++     entry .summon   字段类型的实时实例，如果分阶段执行编译器可用且找到了一个
++     entry .discriminantAttribute   密封和类型的 `Discriminable in Xml` 据以分派的属性，如果有的话
++     entry #summon   字段类型的实时实例，或 `None`
++     entry #discriminantAttribute   和类型的判别属性，或 `None`
++   entry .derived   case class 的结构化实例
++       在调用 `parse` 时反射 `Self`，因此不需要宏：`Lucid[Self]` 随调用一同到来。
++   entry .ForXml   `derives` 子句的载体：`case class Play(…) derives Inlinable.ForXml`
+
+@ 0 26 0 087cfe6c8f8db09c03dffaea999475dd
++         以 `Self` 为类型的类型类没有类型参数，因此不能出现在 `derives` 子句中；`ForXml[value]` 是一个参数化的子特质，它*就是*一个 `value is Inlinable`，被合成到该类型的伴生对象中，分阶段召唤在那里找到它。
++         解析阶梯会解开这层委托，因此结构化实例保持其生成器身份。
++     entry .derived   基于 `Inlinable.derived[value]` 的载体
++     entry #parse   委托给被包装的实例
++     entry #absent   委托给被包装的实例
++   entry .int   `Int` 的生成器：与 `Xml.intParsable` 相同的读取，缺失时为 `0`
++   entry .long   `Long` 的生成器
++   entry .double   `Double` 的生成器
++   entry .float   `Float` 的生成器
++   entry .boolean   `Boolean` 的生成器
++   entry .text   `Text` 的生成器：元素的文本，或 `Xml.Error.Reason.Untextual`
++   entry .string   `String` 的生成器
++   entry .iterable   由可内联元素类型组成的任何 `Iterable` 的生成器
++       在字段位置上，记录生成器从不调用它：它通过元素自己的生成器收集每个同名子元素。
++       单独使用时，它将单个元素读取为单元素集合，与运行时的 `Xml.Parsable.iterable` 一样。
++   entry #parse   生成器：从读取器的 `Term` 到值的 `Term`
++       读取器定位在刚打开的当前元素处。
++       `Quotes` 和 `Lucid[Self]` 随调用一同到来。
++   entry #absent   当没有子元素带有其名称时，此类型的字段产出什么
++       与运行时实例一致：除非被覆盖，否则以 `Xml.Error.Reason.Missing` 中止；基本类型实例抛出错误并以哨兵值继续，集合为空，记录则抛出一次错误，并采用 `Default` 或以缺失状态构建其字段。

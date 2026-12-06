@@ -179,7 +179,38 @@ jiku 2 language
 +       Suche im Puffer gehalten — die einzige Stelle, an der der Puffer über ein einzelnes Item
 +       hinaus wächst — und freigegeben, bevor das Parsen der Variante selbst beginnt.
 
-@ 0 39 0 00b65a2cbea3d3a80d1804df114e9c5d
+@ 0 9 0 07eef0bad29ebc49145cfe24bc6a9b08
++       `Inlinable` ist das Gegenstück zu `Cbor.Parsable` und `Cbor.Printable` zur Makrozeit:
++       eine Typklasse, deren Methoden Codegeneratoren zur Makrozeit sind. Eine Instanz erhält
++       einen `Term` für den Reader und gibt einen `Term` für den geparsten Wert zurück (oder
++       erhält den Wert und den Produzenten und gibt den schreibenden Code zurück), den das
++       generierende Makro direkt in einen einzigen flachen, monomorphen Parser oder Printer
++       einspleißt — verschachtelte Datensätze, Collection-Schleifen, Verteilung auf Varianten
++       und eigene Blatt-Parser werden alle inline eingefügt, ohne Verteilung zur Laufzeit und
++       ohne Adapter-Zwischenschritte. Die Einstiegspunkte für Benutzer sind `.parsable` und
++       `.printable`, die ein `Cbor.Parsable` oder ein `Cbor.Printable` für eine Case-Klasse
++       generieren, oder für eine versiegelte Hierarchie, deren `Discriminable in Cbor`
++       `Cbor.discriminatedUnion` ist:
+
+@ 0 15 0 173f3eb5b3eb608b1a967728c3bb56d5
++   entry .parsable   generiert ein monomorphes `Cbor.Parsable` für eine Case-Klasse oder eine nach Schlüssel diskriminierte Summe
++       `Inlinable.parsable[T]` ist ein Makro: ein zur Kompilierzeit aus `Inlinable`-Instanzen
++       zusammengesetzter Parser, in den verschachtelte Datensätze, Collection-Schleifen,
++       Verteilung auf Varianten und eigene Blatt-Parser alle inline eingefügt sind. Ein Typ, den
++       der Generator nicht bauen kann — eine Summe ohne `breviloquence.staged`, ein Typ ohne
++       Felder, die er lesen kann —, ist ein Kompilierfehler, der den Typ nennt.
++   entry .printable   generiert ein monomorphes `Cbor.Printable` für eine Case-Klasse oder eine nach Schlüssel diskriminierte Summe
++       Das schreibende Gegenstück zu `.parsable`, aus denselben Instanzen zusammengesetzt: ein
++       Printer, der den Wert direkt in einen Byte-Produzenten schreibt und genau die Bytes der
++       abgeleiteten Kodierung erzeugt. Ein Feld, dessen Instanz nicht druckt (`#prints` ist
++       `false`), wird über seine Nahtstelle `Encodable in Cbor` geschrieben.
++   entry .derived   die strukturelle Instanz für eine Case-Klasse, per Reflexion, wenn ihr Code generiert wird
++       `Inlinable.derived[T]` braucht kein eigenes Makro: Der `Lucid[T]` kommt mit dem Aufruf von
++       `parse` oder `write`. Es ist das, was `derives Inlinable.ForCbor` in ein Begleitobjekt
++       setzt.
++   entry .Generates   Nachweis, dass der Generator den Codec eines Typs strukturell, als Datensatz, baut
+
+@ 0 39 0 0fd7d086bf74613a0c26c1a685ed1614
 +         Eine `Self`-typisierte Typklasse kann nicht in einer `derives`-Klausel stehen, daher
 +         synthetisiert `case class Play(…) derives Inlinable.ForCbor` diesen parametrisierten
 +         Subtrait — der ein `Play is Inlinable` *ist* — in das Begleitobjekt von `Play`, wo das
@@ -192,19 +223,19 @@ jiku 2 language
 +     entry #prints   ob die umhüllte Instanz einen Printer generiert
 +     entry #write   delegiert an den Writer-Generator der umhüllten Instanz
 +   entry #parse   generiert den Code, der ein Item von `Self` aus einem Reader-Ausdruck parst
-+       Erhält einen `Expr[Cbor.Reader]`, die `Quotes` und den `Type[Self]` und gibt den
-+       `Expr[Self]` zurück, den das generierende Makro einfügt. Der Rumpf einer von Hand
-+       geschriebenen Instanz ist gewöhnlicher gequoteter Code über den Methoden des Readers
++       Erhält einen `Term of (? <: Cbor.Reader)`, die `Quotes` und den `Lucid[Self]` und gibt den
++       `Term of Self` zurück, den das generierende Makro einspleißt. Der Rumpf einer von Hand
++       geschriebenen Instanz ist gewöhnlicher zitierter Code über den Methoden des Readers
 +       (`'{$reader.int()}`) und wird zur Expansionszeit nur herangezogen, wenn
 +       `breviloquence.staged` im Kompilier-Klassenpfad liegt.
 +   entry #prints   ob diese Instanz auch einen Printer generiert: `false`, sofern nicht überschrieben
 +       Eine Instanz, die nur parst, bleibt ehrlich: Ein Feld ihres Typs wird über seine
 +       Nahtstelle `Encodable in Cbor` geschrieben, statt zu scheitern.
 +   entry #write   generiert den Code, der einen Wert von `Self` in einen Produzenten-Ausdruck schreibt
-+       Der Produzent reist als `Expr[AnyRef]`, da generierter Code capture-gelöscht ist; die
++       Der Produzent reist als `Term of AnyRef`, da generierter Code capture-gelöscht ist; die
 +       `write…`-Methoden von `Cbor.Printable` bekräftigen ihn erneut. Die Vorgabe meldet einen
-+       Kompilierfehler, _breviloquence: the Inlinable for `T` generates no printer_; eine
-+       Instanz, die sie überschreibt, überschreibt auch `#prints`.
++       Kompilierfehler, _the Inlinable for `T` generates no printer_; eine Instanz, die sie
++       überschreibt, überschreibt auch `#prints`.
 +   entry #absent   generiert, was ein Feld von `Self` ergibt, wenn sein Schlüssel in der Map fehlt
 +       Ein Abbruch mit `Cbor.Error(Absent)` über `Cbor.Parsable.missing`, sofern nicht
 +       überschrieben, entsprechend den Laufzeitinstanzen.

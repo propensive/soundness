@@ -35,7 +35,7 @@ package urticose
 import java.io as ji
 
 import scala.compiletime.asMatchable
-import scala.quoted.*
+import scala.quoted.{Expr, Quotes, ToExpr}
 
 import anticipation.*
 import contingency.*
@@ -489,63 +489,55 @@ object internal:
     // Masked on both sides, since a subnet constructed directly may have host bits set.
     def has(address: Ipv6): Boolean = address.subnet(size) == ipv6.subnet(size)
 
-  def emailAddress(context: Expr[StringContext]): Macro[EmailAddress] = abortive:
-    val text: Text = context.valueOrAbort.parts.head.tt
-    val address = EmailAddress.parse(text)
+  // The text of a literal which has no substitutions.
+  private def literal(context: Term of StringContext)(using Quotes): Text =
+    context.value.or(halt(m"the interpolated string is not a literal")).parts.head.tt
 
-    val localPart: Expr[LocalPart] = address.localPart match
-      case LocalPart.Quoted(text)   => '{LocalPart.Quoted(${Expr(text)})}
-      case LocalPart.Unquoted(text) => '{LocalPart.Unquoted(${Expr(text)})}
+  def emailAddress(context: Term of StringContext): Macro[EmailAddress] = abortive:
+    val address = EmailAddress.parse(literal(context))
+
+    val localPart: Term of LocalPart = address.localPart match
+      case LocalPart.Quoted(text)   => '{LocalPart.Quoted(${Term(text)})}
+      case LocalPart.Unquoted(text) => '{LocalPart.Unquoted(${Term(text)})}
 
     address.domain.asMatchable.absolve match
-      case ipv6: Ipv6         => '{EmailAddress(Unset, $localPart, ${Expr(ipv6)})}
-      case hostname: Hostname => '{EmailAddress(Unset, $localPart, ${Expr(hostname)})}
-      case ipv4: Int          => '{EmailAddress(Unset, $localPart, Ipv4(${Expr(ipv4)}))}
+      case ipv6: Ipv6         => '{EmailAddress(Unset, $localPart, ${Term(ipv6)})}
+      case hostname: Hostname => '{EmailAddress(Unset, $localPart, ${Term(hostname)})}
+      case ipv4: Int          => '{EmailAddress(Unset, $localPart, Ipv4(${Term(ipv4)}))}
 
-  def hostname(context: Expr[StringContext]): Macro[Hostname] = abortive:
-    Expr(Hostname.parse(context.valueOrAbort.parts.head.tt))
+  def hostname(context: Term of StringContext): Macro[Hostname] = abortive:
+    Term(Hostname.parse(literal(context)))
 
-  def portService(context: Expr[StringContext], tcp: Boolean)
-  :   Macro[Port] =
-
-    import quotes.reflect.*
-
-    val id = context.valueOrAbort.parts.head.tt
+  def portService(context: Term of StringContext, tcp: Boolean): Macro[Port] =
+    val id = literal(context)
     val portType = if tcp then t"TCP" else t"UDP"
 
-    safely(id.as[Int]).let: portNumber =>
-      if 1 <= portNumber <= 65535 then
-        ConstantType(IntConstant(portNumber)).asType.absolve match
-          case '[number] =>
-            if tcp then '{Port.unsafe(${Expr(portNumber)}).asInstanceOf[Port over Tcp of number]}
-            else '{Port.unsafe(${Expr(portNumber)}).asInstanceOf[Port over Udp of number]}
+    def port(number: Int): Term of (? <: Port) = Type.Constant(number).absolve match
+      case '[type number <: Int; number] =>
+        if tcp then '{Port.unsafe(${Term(number)}).asInstanceOf[Port over Tcp of number]}
+        else '{Port.unsafe(${Term(number)}).asInstanceOf[Port over Udp of number]}
 
-      else
-        halt(100, 5, m"the $portType port number ${portNumber} is not in the range 1-65535")
+    def service: Int =
+      serviceNames((tcp, id)).or(halt(100, 11, m"$id is not a valid $portType port"))
 
-    . or:
-        serviceNames((tcp, id)).lay(halt(100, 11, m"$id is not a valid $portType port")):
-          case port: Int =>
-            ConstantType(IntConstant(port)).asType.absolve match
-              case '[type number <: Int; number] =>
-                if tcp then '{Port.unsafe(${Expr(port)}).asInstanceOf[Port over Tcp of number]}
-                else '{Port.unsafe(${Expr(port)}).asInstanceOf[Port over Udp of number]}
+    safely(id.as[Int]).lay(port(service)): portNumber =>
+      if 1 <= portNumber <= 65535 then port(portNumber)
+      else halt(100, 5, m"the $portType port number ${portNumber} is not in the range 1-65535")
 
-
-  def ip(context: Expr[StringContext]): Macro[Ipv4 | Ipv6] =
-    val text = context.valueOrAbort.parts.head.tt
+  def ip(context: Term of StringContext): Macro[Ipv4 | Ipv6] =
+    val text = literal(context)
 
     abortive:
       if text.contains(t".") then
         val ipv4 = text.as[Ipv4]
-        '{Ipv4(${Expr(ipv4.byte0)}, ${Expr(ipv4.byte1)}, ${Expr(ipv4.byte2)}, ${Expr(ipv4.byte3)})}
+        '{Ipv4(${Term(ipv4.byte0)}, ${Term(ipv4.byte1)}, ${Term(ipv4.byte2)}, ${Term(ipv4.byte3)})}
 
       else
         val ipv6 = text.as[Ipv6]
-        '{Ipv6(${Expr(ipv6.highBits)}, ${Expr(ipv6.lowBits)})}
+        '{Ipv6(${Term(ipv6.highBits)}, ${Term(ipv6.lowBits)})}
 
-  def subnet(context: Expr[StringContext]): Macro[Ipv4Subnet | Ipv6Subnet] =
-    val text = context.valueOrAbort.parts.head.tt
+  def subnet(context: Term of StringContext): Macro[Ipv4Subnet | Ipv6Subnet] =
+    val text = literal(context)
 
     abortive:
       val dotted = text.cut(t"/").absolve match
@@ -553,13 +545,13 @@ object internal:
 
       if dotted then
         val subnet = Ipv4Subnet.parse(text)
-        '{Ipv4Subnet(Ipv4(${Expr(subnet.ipv4.int)}), ${Expr(subnet.size)})}
+        '{Ipv4Subnet(Ipv4(${Term(subnet.ipv4.int)}), ${Term(subnet.size)})}
 
       else
         val subnet = Ipv6Subnet.parse(text)
-        val ipv6 = '{Ipv6(${Expr(subnet.ipv6.highBits)}, ${Expr(subnet.ipv6.lowBits)})}
-        '{Ipv6Subnet($ipv6, ${Expr(subnet.size)})}
+        val ipv6 = '{Ipv6(${Term(subnet.ipv6.highBits)}, ${Term(subnet.ipv6.lowBits)})}
+        '{Ipv6Subnet($ipv6, ${Term(subnet.size)})}
 
-  def mac(context: Expr[StringContext]): Macro[MacAddress] = abortive:
-    val macAddress = context.valueOrAbort.parts.head.tt.as[MacAddress]
-    '{MacAddress(${Expr(macAddress.long)})}
+  def mac(context: Term of StringContext): Macro[MacAddress] = abortive:
+    val macAddress = literal(context).as[MacAddress]
+    '{MacAddress(${Term(macAddress.long)})}

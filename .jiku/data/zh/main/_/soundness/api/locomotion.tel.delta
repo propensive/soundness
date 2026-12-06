@@ -128,6 +128,11 @@ jiku 2 language
 +   entry #encodableOver   `value.in[Data over Protobuf]`：消息的线上字节
 +       `read[T in Protobuf]` 在写入方面的镜像：解析到的任何 `Encodable in Protobuf` 的载荷，因此作用域中有 `Printable` 时直接打印，否则通过树编码。
 
+@ 0 8 0 00eef9cddf819063145ef15b75f4bd20
++       `Inlinable` 是 `Protobuf.Parsable` 和 `Protobuf.Printable` 在宏展开时的对应物：一个在宏展开时生成代码的类型类。
++       `#parse` 接收读取器的 `Term`，其窗口设置为该值的载荷，并返回解码值的 `Term`；`#measure` 和 `#write` 同样返回打印的两遍。
++       生成器把每个结果直接拼接进它正在构建的解析器或打印器，因此嵌套消息、重复字段的收集、`oneof` 分派和自定义叶编解码器全都内联成一个扁平的方法，没有运行时分派，没有字段映射，组合起来的解析器之间也没有适配器跳转。
+
 @ 0 13 0 191fc3f053c23d21163e6fb34643464c
 +         以 `Self` 为类型的类型类不能出现在 `derives` 子句中，因此 `case class Play(…) derives Inlinable.ForProtobuf` 会把这个参数化子类——它*就是*一个 `Play is Inlinable`——合成到 `Play` 的伴生对象中，另一个消息的生成器在展开时召唤就能在那里找到它。
 +         它把每个方法都委托给 `Inlinable.derived` 构建的结构实例，而解析阶梯会把它解开，使该实例保留其生成器身份。
@@ -138,6 +143,34 @@ jiku 2 language
 +     entry #measure   委托给结构实例
 +     entry #write   委托给结构实例
 +   entry .Generates   类型的编解码器可以按结构生成的证据：消息或 oneof
+
+@ 0 41 0 1c33c985dc5cb4831b9e93d2149e3970
++         `Inlinable.Stager` 是一个特质，只有一个方法 `#summon`，`locomotion.staged` 以 `InlinableStager.Implementation` 实现它；伴生对象在首次被请求时从宏自身的类加载器中按类名加载该实现，若不存在，`.summon` 返回 `None`，从而核心部分不依赖编译器 jar。
++         按名称查找而不经由 `ServiceLoader`，是为了让核心部分能为 Scala Native 编译。
++     entry .summon   字段类型经分阶段执行得到的 `Inlinable`，`locomotion.staged` 不存在时为 `None`
++     entry #summon   在分阶段执行编译器内部对某类型的 `Inlinable` given 求值
++   entry .int   `Int` 作为 varint 读取，也作为 varint 打印；不存在时为 `0`
++       叶生成器读取读取器窗口的方式，与树访问器解释字段所记录载荷的方式完全相同，以便在一个值上组合的手写实例使用。
++   entry .long   `Long` 作为 varint 读取和打印；不存在时为 `0L`
++   entry .boolean   `Boolean` 作为 varint 读取和打印；不存在时为 `false`
++   entry .double   `Double` 作为 64 位定长值读取和打印；不存在时为 `0.0`
++   entry .float   `Float` 作为 32 位定长值读取和打印；不存在时为 `0.0f`
++   entry .text   `Text` 把窗口作为 UTF-8 读取，并通过大小表的暂存区打印
++       测量遍把字符串一次性编码进 `ProtobufSizes` 的暂存区（`stashText`），记录其偏移和长度，写入遍再把它复制出来（`ProtobufPrinter#stashedText`），因此字符串恰好只编码一次。
++   entry .data   `Data` 把窗口作为字节读取，并原样打印
++   entry .iterable   为重复字段携带元素的实例；从不单独解析
++       集合的各次出现可能散布在整个消息中，并且可能是打包的，因此集合无法从单个字段窗口解析：收集工作在消息生成器中进行。
++       这个实例只是把元素的 `Inlinable` 携带给它，如果直接到达其 `parse`，则是编译错误。
++   entry #parse   生成从读取器窗口读取 `Self` 的代码
++   entry #prints   该实例是否生成打印器；默认为 `false`
++       不打印的实例——这是默认情况，因此只用于解析的实例保持诚实——在生成的打印器中让其字段走 `Encodable in Protobuf` 接缝。
++   entry #measure   生成测量遍：记录嵌套的大小，返回编码长度
++       默认实现是编译错误 _the Inlinable for `T` generates no printer_；覆盖 `prints` 的实例必须覆盖这个方法和 `#write`。
++       大小表以 `Term of AnyRef` 的形式传递，并用 `ProtobufSizes.of` 重新断言其类型。
++   entry #write   生成通过打印器进行的写入遍，并读回各个大小
++       打印器和大小表以 `Term of AnyRef` 的形式传递，并用 `ProtobufPrinter.of` 和 `ProtobufSizes.of` 重新断言其类型，因为生成的代码是擦除了捕获的。
++   entry #absent   生成当该类型字段的编号缺失时它所产生的值
++       proto3 没有必需字段：叶实例产生其零值，消息实例产生一条所有字段都不存在的记录，默认实现则通过给定的战术以 `Protobuf.Error.Reason.MissingField(0)` 中止，因此没有覆盖它的自定义实例会明确报错，而不是悄无声息地出错。
 
 @ 0 82 0 04de56da5f55384c19980abf3cb4e1df
 +   entry .apply   基于完整 `Data`、`Chain[Data]` 或被消费的 `Stream[Data] over Credit` 的解析器

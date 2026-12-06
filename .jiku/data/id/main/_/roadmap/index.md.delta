@@ -1,73 +1,315 @@
 jiku 2 language
 
-! - **Safety.** It is difficult or impossible to write Soundness code that fails surprisingly at
-!   runtime. Every API is total, or [declares the errors it raises](../philosophy/error-handling.md).
-!   Mutability is permitted only where separation checking proves it safe; capture checking
-!   enforces what signatures promise. Partiality anywhere — including in the Java and Scala
-!   standard libraries beneath us — undermines everything, so partial APIs are replaced, not
-!   tolerated.
-! - **Coherence.** APIs are predictable, clear and generalized. Similar things share one API;
-!   variation is a parameter, not a name. If two things share a name, they are the same thing; if
-!   they have different names, they are not.
-! - **Batteries included.** One platform for CLI applications, web applications (server and
-!   front-end), testing, scientific work and development tooling — built on
-!   open standards, not proprietary inventions, and modular enough that unused
-!   batteries cost nothing.
-! - **Parity of targets.** JVM, Android, JavaScript and WASM/WASI are all viable targets, no
-!   harder to build for than the JVM.
-! - **A native-feeling world.** Developing, debugging and running Soundness code never feels like
-!   operating an advanced system inside an environment that wasn't designed for it. Java encodings
-!   of values are never visible.
-! - **Learnable, documented, specified.** Every API is documented; every error message is
-!   informative and has a documented page; every novel idea has a specification. Documentation is
-!   written so that both people and AI agents can act on it reliably.
-! - **Migration-first stability.** APIs change whenever a better or safer design exists. Stability
-!   comes not from freezing APIs but from making migration cheap: every breaking change ships with
-!   instructions precise enough for an agent to execute.
-! - **A trusted toolchain.** Building, testing, debugging, exploring and distributing Soundness
-!   code happens through its own tools — `fury`, `fume`, `flame`, `fluence`, the `exegesis` LSP
-!   server, the `vivisection` debugger and the `synesthesia` MCP server — with releases that are
-!   attested, predictable and verifiable, and libraries distributed as LIRA files that are
-!   guaranteed to compose safely. TEL is the configuration language wherever configuration is
-!   needed. The tools that are not modules of this repository — fury, fume, flame, fluence — are
-!   developed in their own repositories; this roadmap tracks only what Soundness must provide for
-!   them. Soundness is built with the Proscala compiler, which is modifiable whenever safety
-!   demands it, under one constraint: published artifacts stay readable from the mainline Scala
-!   compiler.
+@ 0 5 0 044de29ea1b62dbd1f2abe89dc63cfe9
++ Soundness adalah platform dan ekosistem untuk membangun perangkat lunak yang benar. Pustaka,
++ kompiler, dan perkakasnya dirancang bersama, sehingga seluruh jenis bug tidak dapat ditulis:
++ kegagalan yang tidak diakui oleh signature mana pun, nilai yang ternyata null, indeks di luar
++ rentang, sumber daya yang dipakai setelah ditutup, state yang dimutasi dari dua tempat sekaligus,
++ dependensi yang berubah di bawah sebuah build.
+
+@ 0 4 0 0cd2f7fc5526621a01c13fafece9c153
++ Tujuannya adalah titik ketika sebuah tim yang serius dapat mengadopsi platform ini untuk aplikasi
++ sungguhan. Titik itu bukan nomor versi. Titik itu adalah serangkaian kondisi, yang masing-masing
++ dapat diperiksa, dan kondisi-kondisi itu didaftarkan di bawah sebagai [gerbang](#the-gate). Peta
++ jalan ini menjelaskan rute menuju ke sana: sembilan tema, masing-masing dengan keadaan akhirnya
++ sendiri, dan pekerjaan yang tersisa di masing-masing.
+
+@ 0 2 0 10ad7b4075559e8902ca3bf9b91b07ac
++ Setiap tema melayani satu filosofi, yang diuraikan di halaman-halaman
++ [filosofi](../philosophy/composability.md):
+
 @ 0 23 0 0722b9b10867b13e004e88e981097366
-+ - **Keamanan.** Sulit atau mustahil untuk menulis kode Soundness yang gagal secara mengejutkan pada
-+   waktu eksekusi. Setiap API bersifat total, atau
-+   [mendeklarasikan galat yang dimunculkannya](../philosophy/error-handling.md). Mutabilitas hanya
-+   diizinkan di tempat pemeriksaan separasi membuktikannya aman; pemeriksaan capture menegakkan apa
-+   yang dijanjikan signature. Ketidaktotalan di mana pun — termasuk di pustaka standar Java dan Scala
-+   di bawah kita — melemahkan segalanya, sehingga API parsial diganti, bukan ditoleransi.
-+ - **Koherensi.** API dapat diprediksi, jelas, dan digeneralisasi. Hal-hal yang serupa berbagi satu
-+   API; variasi adalah parameter, bukan nama. Jika dua hal berbagi nama, keduanya adalah hal yang
-+   sama; jika namanya berbeda, keduanya bukan hal yang sama.
-+ - **Baterai sudah termasuk.** Satu platform untuk aplikasi CLI, aplikasi web (server dan
-+   front-end), pengetesan, pekerjaan ilmiah, dan perkakas pengembangan — dibangun di atas
-+   standar terbuka, bukan temuan proprietary, dan cukup modular sehingga baterai yang tidak dipakai
-+   tidak menimbulkan biaya.
-+ - **Kesetaraan target.** JVM, Android, JavaScript, dan WASM/WASI semuanya merupakan target yang
-+   layak, dan membangun untuk masing-masing tidak lebih sulit daripada untuk JVM.
++ - **Keamanan.** Kode yang ditulis dengan Soundness tidak gagal secara mengejutkan pada waktu
++   eksekusi. Setiap operasi bersifat total, atau
++   [mendeklarasikan galat yang dimunculkannya](../philosophy/error-handling.md). Mutasi hanya
++   diizinkan di tempat kompiler membuktikannya aman, dan janji-janji sebuah signature tentang efek
++   ditegakkan.
++ - **Koherensi.** Hal-hal yang serupa berbagi satu API, dan variasi adalah parameter, bukan nama
++   baru. Dua hal dengan nama yang sama adalah hal yang sama.
++ - **Baterai sudah termasuk.** Satu platform melayani aplikasi baris perintah, server web,
++   front-end peramban, pengetesan, pekerjaan ilmiah, dan perkakas pengembangan. Platform ini
++   mengimplementasikan standar terbuka, dan cukup modular sehingga bagian yang tidak dipakai tidak
++   menimbulkan biaya.
++ - **Kesetaraan target.** JVM, JavaScript, biner native, WebAssembly, dan Android semuanya
++   merupakan target sungguhan, dan tidak ada yang lebih sulit dibangun daripada JVM.
 + - **Dunia yang terasa native.** Mengembangkan, men-debug, dan menjalankan kode Soundness tidak
-+   pernah terasa seperti mengoperasikan sistem canggih di dalam lingkungan yang tidak dirancang
-+   untuknya. Pengodean Java untuk nilai tidak pernah terlihat.
-+ - **Mudah dipelajari, terdokumentasi, terspesifikasi.** Setiap API terdokumentasi; setiap pesan
-+   galat informatif dan memiliki halaman dokumentasi; setiap gagasan baru memiliki spesifikasi.
-+   Dokumentasi ditulis agar manusia maupun agen AI dapat bertindak berdasarkan dokumentasi itu
-+   secara andal.
++   pernah memperlihatkan mesin di bawahnya. Stack trace, nilai yang dicetak, dan nama tipe
++   semuanya tampil dalam istilah platform ini sendiri.
++ - **Mudah dipelajari, terdokumentasi, terspesifikasi.** Setiap API terdokumentasi, setiap galat
++   memiliki kode dan halaman yang menjelaskannya, dan setiap gagasan baru memiliki spesifikasi.
++   Dokumentasi ditulis agar manusia maupun agen AI dapat bertindak berdasarkannya, dalam setiap
++   bahasa tempat dokumentasi itu dipublikasikan.
 + - **Stabilitas yang mengutamakan migrasi.** API berubah setiap kali ada desain yang lebih baik atau
-+   lebih aman. Stabilitas tidak datang dari membekukan API, tetapi dari membuat migrasi murah:
-+   setiap perubahan yang merusak dikirim bersama instruksi yang cukup presisi untuk dijalankan
-+   sebuah agen.
-+ - **Toolchain yang tepercaya.** Membangun, mengetes, men-debug, menjelajahi, dan mendistribusikan
-+   kode Soundness dilakukan melalui perkakasnya sendiri — `fury`, `fume`, `flame`, `fluence`,
-+   server LSP `exegesis`, debugger `vivisection`, dan server MCP `synesthesia` — dengan rilis yang
-+   beratestasi, dapat diprediksi, dan dapat diverifikasi, serta pustaka yang didistribusikan sebagai
-+   berkas LIRA yang dijamin dapat dikomposisikan dengan aman. TEL adalah bahasa konfigurasi di mana
-+   pun konfigurasi dibutuhkan. Perkakas yang bukan modul repositori ini — fury, fume, flame,
-+   fluence — dikembangkan di repositorinya masing-masing; peta jalan ini hanya melacak apa yang
-+   harus disediakan Soundness bagi perkakas-perkakas itu. Soundness dibangun dengan kompiler
-+   Proscala, yang dapat dimodifikasi kapan pun keamanan menuntutnya, dengan satu batasan: artefak
-+   yang dipublikasikan tetap dapat dibaca oleh kompiler Scala arus utama.
++   lebih aman. Stabilitas datang dari migrasi yang murah: setiap perubahan yang merusak dirilis
++   bersama instruksi yang cukup presisi untuk diterapkan sebuah agen pada sebuah basis kode.
++ - **Toolchain yang tepercaya.** Perangkat lunak dibangun, dites, dijelajahi, didokumentasikan, dan
++   didistribusikan dengan perkakas yang berbagi filosofi platform ini, dan setiap rilis dapat
++   diverifikasi oleh siapa pun: apa yang dibangun, apa yang dites, dan siapa yang
++   menandatanganinya.
+
+@ 0 1 0 0074ddc96056f77b1cddde5c9ed31c71
++ ## Ekosistem
+
+@ 0 3 0 0934adae6335b6051f8873c11248fe30
++ Platform ini lebih dari satu repositori. Pustaka-pustakanya adalah Soundness itu sendiri.
++ Kompiler, perkakas, dan format adalah proyek tersendiri, masing-masing dibangun dengan Soundness
++ dan dirilis dengan jadwalnya sendiri. Peta jalan ini mencakup semuanya.
+
+% 2 1 0 176b33b364343d7a029450b93a7f030a
+
+@ 0 17 0 00c69dd71256af53185cd6185afa4b84
++ column  Proyek
++ column  Peran
++ column  Saat ini
++ row  Soundness  pustaka-pustakanya: 148 pustaka, dari koleksi dan teks hingga HTTP, kriptografi, dan PDF  dirilis setiap satu atau dua minggu; setiap rilis ditandatangani dan beratestasi
++ row  Proscala  kompilernya: Scala 3 dengan sekitar seratus patch, sebagian besar untuk pemeriksaan capture  membangun setiap rilis Soundness, dan dirilis untuk setiap versi Scala sejak 3.9
++ row  TEL  bahasa konfigurasi dan data  terspesifikasi, dengan implementasi dalam Scala dan Rust; setiap perkakas dikonfigurasi dengannya
++ row  Pyrocosm  kerangka kerja yang dipakai bersama oleh perkakas: satu model antarmuka untuk terminal dan web, perintah bersama, kode galat  dipakai oleh setiap perkakas di bawah ini
++ row  Flare  linter, dan sensus konstruksi yang tidak aman  memeriksa setiap pustaka Soundness saat dikompilasi
++ row  Fume  runner tes dan benchmark  menjalankan setiap tes Soundness, dengan cakupan, dasbor web, dan eksekusi jarak jauh
++ row  Flame  REPL, di terminal dan di peramban  menjalankan setiap contoh dalam tutorial
++ row  Fuel  dokumentasi: tutorial, halaman API, presentasi  membangun situs web ini
++ row  Jiku  penyimpanan yang menyimpan sebuah dokumen dalam setiap bahasa dan pada setiap rilis  memuat dokumentasi ini dalam bahasa Inggris dan dua belas terjemahan
++ row  Xek  mengemas aplikasi sebagai executable tunggal untuk platform apa pun  mengirimkan setiap perkakas di sini
++ row  Crux  me-resolve pustaka yang dipublikasikan sebagai rilis bertanda tangan, tanpa repositori pusat  cara Soundness dan pustaka yang bergantung padanya di-resolve saat ini
++ row  Lira  arsip pustaka: satu berkas dengan setiap bentuk terkompilasi dari sebuah rilis, beserta aturan tentang apa yang kompatibel dengan apa  formatnya sudah diimplementasikan dan berkasnya dapat ditandatangani serta diverifikasi; publikasi belum berjalan
++ row  Fury  perkakas build  memvalidasi build dan mengoordinasikan mesin; belum dapat membangun
++ row  Fever  layanan kompiler untuk Fury dan untuk editor  menjalankan skrip; belum dapat mengompilasi proyek
+
+@ 0 1 0 1583554265c7326909d5f58abf858d5a
++ ## Tema-tema
+
+@ 0 1 0 1c62ce8a7b5452450f364badf4708319
++ Setiap tema memiliki halaman, prefiks untuk butir-butirnya, dan keadaan akhir.
+
+@ 0 14 0 1c6165a5b4c5102508f428eb8a74bed1
++ ```tabular
++ column  Tema
++ column  Prefiks
++ column  Keadaan akhir
++ row  [Fondasi total](core.md)  `core`  pustaka standar Java dan Scala tidak terlihat: tidak ada pustaka yang menjangkaunya kecuali melalui satu batas yang tersegel, dan tidak ada bagian darinya yang muncul dalam signature, trace, atau nilai yang dicetak
++ row  [Kapabilitas, efek, dan kompiler](safety.md)  `safety`  pemeriksaan capture, pemeriksaan separasi, dan galat yang dideklarasikan berlaku tanpa pengecualian, dan kompiler yang memungkinkannya tetap kompatibel dengan Scala arus utama
++ row  [Paritas platform](platforms.md)  `plat`  JavaScript, native, WebAssembly, dan Android tidak lebih sulit menjadi target build daripada JVM; sebuah pustaka absen dari sebuah platform hanya bila platform itu tidak dapat mendukungnya
++ row  [Koherensi API](api.md)  `api`  satu nama berarti satu hal, variasi adalah parameter, dan setiap nama yang diekspor ada dengan sengaja
++ row  [Batas modul](modularity.md)  `mod`  setiap pustaka memiliki satu tujuan, setiap algoritme satu implementasi, dan build-nya dangkal dan lebar
++ row  [Dokumentasi dan kemudahan dipelajari](documentation.md)  `doc`  setiap pustaka, API, dan galat terdokumentasi dalam setiap bahasa yang didukung, dan sebuah agen dapat beranjak dari nol hingga aplikasi yang ter-deploy hanya dengan membaca
++ row  [Toolchain](tooling.md)  `tool`  membangun, mengetes, menjelajahi, menyunting, dan men-debug semuanya dilakukan dengan perkakas milik ekosistem sendiri, dan setiap commit membawa catatan tes, cakupan, dan benchmark-nya
++ row  [Distribusi dan kepercayaan](distribution.md)  `dist`  setiap rilis menyebutkan apa yang berubah dan cara bermigrasi, dipublikasikan sebagai arsip Lira bertanda tangan, dan dapat diverifikasi oleh pihak luar
++ row  [Keluasan standar](breadth.md)  `brd`  standar-standar yang diharapkan tim produksi semuanya tersedia
++ ```
+
+@ 0 22 0 0ef3316d15853e09168116962507c1f7
++ ## Apa yang dilacak
++
++ Pekerjaan yang tersisa adalah daftar butir. Masing-masing memiliki identifier permanen, yang tidak
++ pernah dipakai ulang, dan sebuah horizon. *Dekat* adalah pekerjaan yang sedang ditangani.
++ *Menengah* adalah apa yang dimungkinkan oleh pekerjaan dekat. *Jauh* mendekati keadaan akhir tema
++ itu. Horizon adalah urutan, bukan tanggal.
++
++ Setiap butir memiliki kriteria yang dapat dijalankan atau diamati, titik awal yang terukur, dan
++ status. Semua ini dicatat dalam
++ [`status.tel`](https://github.com/propensive/soundness/blob/main/doc/roadmap/status.tel), bersama
++ butir-butir yang sudah selesai. Tabel-tabel di bawah hanya mencantumkan yang masih terbuka.
++
++ Fondasi total:
++
++ ```tabular
++ column  Butir
++ column  Sasaran
++ column  Horizon
++ row  `core-1`  koleksi terurut dan berurutan milik platform sendiri  dekat
++ row  `core-3`  tidak ada pustaka yang mengimpor koleksi Scala secara langsung  dekat hingga menengah
++ row  `core-4`  indeks ke dalam sebuah koleksi tidak mungkin berada di luar rentang  menengah
++ row  `core-5`  tidak ada yang berbentuk Java yang muncul dalam trace, nilai, atau nama tipe  menengah hingga jauh
++ row  `core-6`  audit membuktikan bahwa tidak ada operasi yang diekspor yang bersifat parsial  jauh
+
+@ 0 1 0 0927220946f57a8c182e9419302c53e1
++ Kapabilitas, efek, dan kompiler:
+
+@ 0 13 0 04e17d8aeec6a9f515d0a051f1a3d015
++ ```tabular
++ column  Butir
++ column  Sasaran
++ column  Horizon
++ row  `safety-1`  tidak ada field mutabel yang disembunyikan dari pemeriksaan capture  dekat
++ row  `safety-3`  setiap keterbatasan kompiler yang diketahui memiliki reproduksi yang berjalan pada kompiler saat ini  dekat
++ row  `safety-7`  satu sensus konstruksi yang tidak aman, dicatat pada setiap rilis  dekat
++ row  `safety-12`  standar yang dipublikasikan untuk menulis kode yang diperiksa kapabilitasnya  dekat
++ row  `safety-10`  parameter by-name dapat dinamai dalam capture set  menengah
++ row  `safety-4`  tidak ada pintu darurat dari pemeriksa yang tersisa di pustaka mana pun  menengah hingga jauh
++ row  `safety-5`  pustaka yang dikompilasi dengan Proscala dites dari proyek Scala arus utama  jauh
++ row  `safety-6`  setiap komponen diperiksa separasinya  jauh
++ ```
+
+@ 0 1 0 1477459c1e3c079e01d3c50ed41a0715
++ Paritas platform:
+
+@ 0 13 0 1081f8099299945f1e515e547a62203f
++ ```tabular
++ column  Butir
++ column  Sasaran
++ column  Horizon
++ row  `plat-2`  aplikasi Android dibangun dan ditandatangani dalam setiap build rilis  dekat hingga menengah
++ row  `plat-8`  pembacaan dan penulisan PDF di JavaScript dan native  dekat hingga menengah
++ row  `plat-9`  keystore, dan penandatanganan paket Android, tanpa JDK  dekat hingga menengah
++ row  `plat-3`  JavaScript dan native mencakup setiap pustaka yang dapat didukungnya  menengah
++ row  `plat-6`  peramban sebagai target aplikasi, dengan akses bertipe ke setiap API web  menengah
++ row  `plat-7`  antarmuka Scala yang telah dikompilasi dibaca tanpa kompiler, di setiap platform  menengah
++ row  `plat-4`  WebAssembly melampaui tujuh backend pertamanya  menengah hingga jauh
++ row  `plat-5`  setiap pengecualian dari sebuah platform bersifat inheren, dan hal ini diperiksa  jauh
++ ```
+
+@ 0 1 0 19544f3733a48fee1380e083fd778c4c
++ Koherensi API:
+
+@ 0 10 0 192eceee23d3b07f088db2d91ebcf82a
++ column  Butir
++ column  Sasaran
++ column  Horizon
++ row  `api-1`  nama multikata disarangkan di dalam tipe yang menjadi prefiksnya  dekat
++ row  `api-2`  tidak ada nama yang memiliki dua makna, dan tidak ada makna yang memiliki dua nama  dekat
++ row  `api-3`  singkatan ditulis lengkap  menengah
++ row  `api-4`  standar penamaan diperiksa oleh build  menengah
++ row  `api-7`  kata umum tidak diklaim oleh satu pustaka  menengah
++ row  `api-5`  inventaris nama yang perlu ditinjau ulang kosong  jauh
++ row  `api-6`  sepuluh rilis berturut-turut, dengan setiap perubahan pada API datang bersama instruksi migrasi  jauh
+
+@ 0 1 0 19a0e6015d31e0d619de589b355e3fed
++ Batas modul:
+
+@ 0 10 0 0efe55d14b385d9b035b4f35fc373b98
++ ```tabular
++ column  Butir
++ column  Sasaran
++ column  Horizon
++ row  `mod-10`  pustaka fondasional bergantung pada lebih sedikit hal  dekat
++ row  `mod-3`  pustaka yang melayani dua tujuan dipecah  dekat hingga menengah
++ row  `mod-5`  masing-masing satu implementasi untuk checksum, pengodean Huffman, dan integer berpanjang variabel  menengah
++ row  `mod-6`  generator codec bertahap berbagi satu kernel  menengah hingga jauh
++ row  `mod-7`  penyatuan yang lebih besar, masing-masing dipertimbangkan berdasarkan kelebihannya  jauh
++ ```
+
+@ 0 1 0 0a3a19839e554ad41e6c3165e7bae936
++ Dokumentasi dan kemudahan dipelajari:
+
+@ 0 9 0 19049750174ff82911790106b2502c2b
++ column  Butir
++ column  Sasaran
++ column  Horizon
++ row  `doc-1`  setiap galat memiliki kode dan halaman  dekat
++ row  `doc-9`  setiap bahasa yang didukung lengkap pada setiap rilis  dekat
++ row  `doc-5`  dokumentasi API dipublikasikan untuk setiap pustaka  menengah
++ row  `doc-6`  situs web memiliki satu sumber untuk setiap halaman  menengah
++ row  `doc-7`  setiap gagasan baru berjarak satu tautan dari API yang memakainya  jauh
++ row  `doc-8`  sebuah agen mengikuti dokumentasi dari nol hingga aplikasi yang ter-deploy  jauh
+
+@ 0 1 0 15f62405a5872fa8081e447857a95a51
++ Toolchain:
+
+@ 0 16 0 02fcccc917e69f131437038d3eea0819
++ column  Butir
++ column  Sasaran
++ column  Horizon
++ row  `tool-1`  setiap perkakas dibangun terhadap setiap rilis Soundness sebelum rilis itu diumumkan  dekat
++ row  `tool-3`  server bahasa lolos dalam sesi penyuntingan yang diskrip  dekat hingga menengah
++ row  `tool-14`  Fume menjalankan ulang tes seiring sumber berubah  dekat hingga menengah
++ row  `tool-4`  Fury membangun Soundness  menengah
++ row  `tool-13`  Fever mengompilasi proyek dan melayani editor  menengah
++ row  `tool-15`  Fuel mengompilasi dan menjalankan setiap contoh dalam dokumentasi  menengah
++ row  `tool-5`  agen menjangkau dokumentasi, halaman galat, dan peta jalan ini melalui MCP  menengah
++ row  `tool-6`  data tes yang dibangkitkan dengan penyusutan, atau argumen yang menentangnya  menengah
++ row  `tool-11`  cakupan tes dicatat untuk setiap commit  menengah
++ row  `tool-12`  benchmark dicatat untuk setiap commit  menengah
++ row  `tool-7`  API dapat dicari berdasarkan nama, tipe, dan signature  jauh
++ row  `tool-8`  catatan eksekusi tes yang disimpan bersama repositori sesuai dengan apa yang ditampilkan secara langsung  jauh
++ row  `tool-9`  tidak ada perkakas yang menerima konfigurasi dalam format apa pun selain TEL  jauh
+
+@ 0 1 0 0a210c0807137275179b2bcc1dd25cbe
++ Distribusi dan kepercayaan:
+
+@ 0 14 0 0ab1bd9e811f196908c2fcb95e98d7e7
++ ```tabular
++ column  Butir
++ column  Sasaran
++ column  Horizon
++ row  `dist-1`  rilis tidak dapat dibuat tanpa catatan tentang perubahannya  dekat
++ row  `dist-2`  perubahan pada sebuah pustaka tidak dapat di-merge tanpa instruksi migrasi  dekat
++ row  `dist-3`  seluruh rilis Soundness bertahan dalam round trip melalui arsip Lira, byte demi byte  dekat hingga menengah
++ row  `dist-7`  setiap rilis dipublikasikan sebagai arsip Lira yang beratestasi  menengah
++ row  `dist-4`  nomor versi dihitung dari API  menengah
++ row  `dist-5`  Fury memublikasikan arsip Lira  menengah
++ row  `dist-6`  satu perintah memverifikasi tanda tangan sebuah arsip, namespace-nya, dan entrinya dalam log publik  menengah hingga jauh
++ row  `dist-8`  tidak ada yang di-resolve dari Maven Central  jauh
++ row  `dist-9`  pihak luar memverifikasi sebuah rilis hanya dari informasi publik  jauh
++ ```
+
+@ 0 1 0 03d0ac3996d19abb022fdfe74a90d16c
++ Keluasan standar:
+
+@ 0 8 0 1ba5c909407a739e01ad902a25620011
++ ```tabular
++ column  Butir
++ column  Sasaran
++ column  Horizon
++ row  `brd-2`  TOML  dekat
++ row  `brd-4`  QUIC dan HTTP/3  jauh
++ row  `brd-5`  IMAP  jauh
++ ```
+
+@ 0 1 0 1a0fa8641037a5d219f01a930bfebac1
++ Beberapa butir menunggu butir lain di tema yang berbeda:
+
+@ 0 9 0 1481484527abe5ed0e5ad2c4c829795f
++ column  Butir
++ column  Menunggu
++ column  Karena
++ row  `api-6`  `dist-2`  perubahan pada API dihitung begitu pemeriksaan migrasi ada
++ row  `doc-8`  `tool-4`  panduan langkah demi langkahnya membangun dengan Fury
++ row  `tool-7`  `doc-5`  pencarian membaca dokumentasi API yang dipublikasikan
++ row  `dist-4`  `doc-5`  versi dihitung dari deskripsi API yang sama
++ row  `dist-5`  `tool-4`  Fury harus dapat membangun sebelum dapat memublikasikan
++ row  `tool-4`  `tool-13`  Fury mengompilasi Scala melalui Fever
+
+@ 0 2 0 0da1b61da534622b1bfc6c24619ec3e9
++ Satu kondisi berada di luar kendali ekosistem ini. Antarmuka standar WebAssembly harus matang
++ sebelum HTTP dan UDP dapat diekspresikan secara penuh dengannya, dan `plat-4` menunggu hal itu.
+
+@ 0 1 0 140a257abe9eca6d11e99659274b1e60
++ ## Gerbang
+
+@ 0 2 0 141dc811104fc52a0e9a7da4b9a19e95
++ Platform ini siap untuk produksi ketika semua hal berikut benar. Masing-masing mengutip butir-butir
++ yang menegakkannya.
+
+@ 0 16 0 1d1ed64287c5a7d40a815829343c211b
++ ```tabular
++ column  Kondisi
++ column  Butir
++ row  Tidak ada pustaka yang mengimpor koleksi Scala secara langsung  `core-3`
++ row  Tidak ada pintu darurat dari pemeriksaan capture atau pemeriksaan separasi yang tersisa di pustaka mana pun  `safety-4`
++ row  Tabel platform ditegakkan oleh build, setiap pengecualian di dalamnya memiliki alasan, dan aplikasi Android dibangun dan ditandatangani pada setiap rilis  `plat-2`, `plat-3`
++ row  Inventaris nama yang perlu ditinjau ulang kosong  `api-5`
++ row  Setiap galat memiliki kode dan halaman  `doc-1`
++ row  Dokumentasi API dipublikasikan untuk setiap pustaka  `doc-5`
++ row  Fury membangun Soundness, dan hasilnya identik dengan build saat ini  `tool-4`
++ row  Server bahasa lolos dalam sesi penyuntingan yang diskrip  `tool-3`
++ row  Setiap perubahan yang merusak dalam sepuluh rilis berturut-turut datang bersama instruksi migrasi yang dapat diterapkan agen  `dist-2`
++ row  Setiap rilis dipublikasikan sebagai arsip Lira yang beratestasi  `dist-7`
++ row  TOML didukung  `brd-2`
++ row  Sebuah agen, hanya dengan membaca dokumentasi, membawa proyek baru dari nol menjadi aplikasi web yang sudah dites dan di-deploy untuk JVM dan peramban, hanya dengan perkakas milik ekosistem  `doc-8`
++ ```
+
+@ 0 1 0 0eecbf911937eb9811a5ebeeea466bbf
++ Kondisi terakhir menguji semua kondisi lainnya sekaligus.
+
+@ 0 10 0 08f16fddb990b5db0e4c3ebd2e68b94e
++ Beberapa kondisi yang dulu ada di gerbang sudah terpenuhi: lapisan kompatibilitas di atas koleksi
++ standar sudah kosong, setiap pustaka memiliki tutorial, Fume menjalankan setiap tes, dan token
++ bertanda tangan serta autentikasi tanpa kata sandi sudah didukung.
++
++ ### Di luar gerbang
++
++ Gerbang bukanlah akhir peta jalan. Di baliknya terdapat build yang tidak me-resolve apa pun dari
++ Maven Central (`dist-8`), QUIC dan IMAP (`brd-4`, `brd-5`), WebAssembly dengan kesetaraan penuh
++ (`plat-4`, `plat-5`), dan tes berkelanjutan bahwa pustaka yang dikompilasi dengan Proscala dapat
++ dipakai dari Scala arus utama (`safety-5`).

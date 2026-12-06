@@ -491,3 +491,59 @@ jiku 2 language
 
 @ 0 1 0 1bf7526fd025363f19350d5ea5e22009
 + entry .Xml2   lo strato dell'oggetto compagno di `Xml` che contiene il percorso di lettura che materializza l'albero e `in[Text over Xml]`
+
+@ 0 7 0 13f682008637905c1c08275fd97b0def
++       `Inlinable` è la controparte in fase di macro di `Xml.Parsable`: una typeclass il cui
++       `#parse` è un generatore eseguito durante l'espansione delle macro, che riceve un `Term`
++       per un `Xml.Reader` posizionato subito dentro un elemento aperto e restituisce un `Term`
++       per il valore decodificato, che la macro generatrice inserisce direttamente nel parser che
++       costruisce. Record annidati, raccolta di collezioni e parser foglia personalizzati vengono
++       tutti resi inline in un unico parser monomorfo, senza smistamento a runtime, senza array
++       di istanze e senza passaggi attraverso adattatori tra parser composti. Segue esattamente
++       l'`Inlinable` di jacinta per JSON.
+
+@ 0 14 0 1b781860cb61980a1c147718ff63881e
++         Un given `Inlinable` è un normale valore a runtime, quindi il generatore può
++         chiamarne il `parse` solo valutando il given dentro la macro, il che richiede un
++         compilatore di staging e con esso i jar del compilatore da cui `xylophone.core` non
++         dipende. Il modulo `xylophone.staged` contiene l'implementazione, che l'oggetto
++         compagno carica per nome quando si trova nel classpath delle macro; senza di esso,
++         `summon` è `None` e un tale campo prende la giuntura a runtime.
++     entry .summon   l'istanza viva per il tipo di un campo, se il compilatore di staging è disponibile e ne trova una
++     entry .discriminantAttribute   l'attributo su cui smista il `Discriminable in Xml` di una somma sealed, se presente
++     entry #summon   l'istanza viva per il tipo di un campo, o `None`
++     entry #discriminantAttribute   l'attributo discriminante della somma, o `None`
++   entry .derived   l'istanza strutturale per una case class
++       Riflette `Self` quando viene invocato `parse`, quindi non serve alcuna macro:
++       `Lucid[Self]` arriva con la chiamata.
++   entry .ForXml   il portatore per la clausola `derives`: `case class Play(…) derives Inlinable.ForXml`
+
+@ 0 26 0 087cfe6c8f8db09c03dffaea999475dd
++         Una typeclass tipizzata su `Self` non ha parametri di tipo, quindi non può comparire
++         in una clausola `derives`; `ForXml[value]` è un sottotrait parametrizzato che *è* un
++         `value is Inlinable`, sintetizzato nell'oggetto compagno del tipo, dove lo trova
++         l'evocazione di staging. La scala di risoluzione scarta il delegato, così le istanze
++         strutturali mantengono l'identità dei loro generatori.
++     entry .derived   il portatore su `Inlinable.derived[value]`
++     entry #parse   delega all'istanza incapsulata
++     entry #absent   delega all'istanza incapsulata
++   entry .int   il generatore per `Int`: la stessa lettura di `Xml.intParsable`, con `0` in caso di assenza
++   entry .long   il generatore per `Long`
++   entry .double   il generatore per `Double`
++   entry .float   il generatore per `Float`
++   entry .boolean   il generatore per `Boolean`
++   entry .text   il generatore per `Text`: il testo dell'elemento, o `Xml.Error.Reason.Untextual`
++   entry .string   il generatore per `String`
++   entry .iterable   il generatore per qualsiasi `Iterable` di un tipo di elemento inlinable
++       In posizione di campo il generatore di record non lo chiama mai: raccoglie ogni figlio
++       con lo stesso nome tramite il generatore dell'elemento stesso. Da solo legge un singolo
++       elemento come una collezione di un elemento, come fa `Xml.Parsable.iterable` a
++       runtime.
++   entry #parse   il generatore: da un `Term` per il reader a un `Term` per il valore
++       Il reader è posizionato con l'elemento corrente appena aperto. I `Quotes` e il
++       `Lucid[Self]` arrivano con la chiamata.
++   entry #absent   ciò che produce un campo di questo tipo quando nessun figlio porta il suo nome
++       Rispecchia le istanze a runtime: un'interruzione con `Xml.Error.Reason.Missing` se
++       non ridefinito; le istanze primitive sollevano l'errore e proseguono con un segnaposto,
++       una collezione è vuota, e un record solleva l'errore una sola volta e prende un
++       `Default` o costruisce i suoi campi come assenti.

@@ -32,64 +32,58 @@
                                                                                                   */
 package distillate
 
-import scala.quoted.*
+import scala.quoted.Quotes
 import scala.reflect
 
 import anticipation.*
+import denominative.*
 import fulminate.*
 import gigantism.*
+import prepositional.*
+import rudiments.*
+import vacuous.*
 
 object internal:
-  def strictFailure[value: Type](format: Expr[String])(using Quotes): Expr[Nothing] =
-    import quotes.reflect.*
-
-    val name = TypeRepr.of[value].dealias.show
-
-    val library = format.valueOrAbort.tt
+  def strictFailure[value: Lucid](format: Term of String): Macro[Nothing] =
+    val name = Type[value].dealias.show
+    val library = format.value.or(halt(m"the name of the format is not a literal")).tt
 
     halt:
-      m"$library: ${name.tt} has no direct codec, and `codecs.strict` does not take the derived one"
+      m"$library: $name has no direct codec, and `codecs.strict` does not take the derived one"
 
-  def enumerable[enumeration <: reflect.Enum: Type]: Macro[enumeration is Enumerable] =
-    import quotes.reflect.*
+  def enumerable[enumeration <: reflect.Enum: Lucid]: Macro[enumeration is Enumerable] =
+    val shown = Type[enumeration].show
+    val symbol = Type[enumeration].classSymbol.or(halt(m"$shown is not an enumeration"))
 
-    val symbol = TypeRepr.of[enumeration].typeSymbol
-    val companion = Ref(symbol.companionModule).asExpr
+    val allValues =
+      symbol.companion.let: companion =>
+        companion.method("values".tt).let(companion.ref.select(_))
+      . or(halt(m"enum $shown is not a simple choice"))
 
     // The cases' names are the texts a value is found by, unless the enumeration says
     // otherwise by overriding `toString`; then the names are only known by asking each value.
-    val renamed = symbol.declaredMethods.exists(_.name == "toString")
+    val renamed = symbol.method("toString".tt).present
 
-    val cases: scala.collection.immutable.List[(Int, String)] =
-      if renamed then scala.collection.immutable.Nil
-      else symbol.children.map(_.name).zipWithIndex.map(_.swap)
+    val cases: List[(Int, String)] =
+      if renamed then Nil
+      else symbol.children.indexed.map((child, ordinal) => (ordinal.n0, child.name.s))
 
     ' {
         new Enumerable:
           type Self = enumeration
-          val name: Text = ${Expr(TypeRepr.of[enumeration].show)}.tt
+          val name: Text = ${Term(shown.s)}.tt
 
           override def value(name: Text): vacuous.Optional[enumeration] =
             val text: String = name.s
 
             $ {
-                val hashed = PerfectHash.dispatch(cases, 'text, Expr(-1))
+                val hashed = PerfectHash.dispatch(cases, 'text, Term(-1))
 
                 if hashed == null then '{indexed(name)} else '{numbered($hashed)}
               }
 
           val values: Array[enumeration]^{} =
-            $ {
-                companion.absolve match
-                  case '{$companion: companion} =>
-                    val ref =
-                      TypeRepr.of[companion].typeSymbol.declaredMethod("values")
-                      . headOption
-                      . getOrElse:
-                          halt(m"enum ${TypeRepr.of[enumeration].show} is not a simple choice")
-
-                    companion.asTerm.select(ref).asExprOf[scala.Array[enumeration]]
-              }
+            ${allValues.narrow[scala.Array[enumeration]]}
 
             . asInstanceOf[Array[enumeration]^{}]
       }

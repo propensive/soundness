@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 11 0 1e08e156e8f483ee0fa04f297f9baf6e
++     - `META-INF/givens/<typeclass>`——每个 `Findable` 类型的具名 given，按程序员导入它时所用的完全限定名称记录。`frontier` 库在解释缺失的上下文值时会读取这个索引，以建议能够提供该值的 given，例如为缺失的 `System` 建议 `systems.javaBaseSystem`。
++     - `META-INF/services/probably.Suite`——每个 `probably.Suite` 对象，采用标准的 `ServiceLoader` 布局。套件没有主类：fume 测试运行器仅凭这个索引发现套件，因此不使用该插件编译的测试模块没有可运行的测试。
++     - `META-INF/probably/tests/<source>-<hash>`——每个源文件一个文件，列出每个测试、测试组和套件，及其在层级中的位置、种类、别名、标签和行号，这样运行器无需运行套件就能列出和选择测试。
+
+@ 0 5 0 0764a3a78ccc696306800a097fc58294
++     - `beneficence.core`——`Findable`，几乎每个 Soundness 库都依赖它。导出到 `soundness` 总括包。
++     - `beneficence.plugin`——`BeneficencePlugin` 及其阶段，针对编译器构建，并作为独立的制品发布，因为一个 `-Xplugin:` jar 恰好声明一个插件。

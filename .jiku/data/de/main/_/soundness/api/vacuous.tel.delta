@@ -1,22 +1,52 @@
 jiku 2 language
 
-@ 0 16 0 06ca3a202a7a54020c8544e1d50ece46
+@ 0 8 0 073179c213768663167ba1c0d6491efb
++     Die Bibliothek hat zwei Komponenten, kompiliert für die JVM, Scala.js und Scala Native:
++     `vacuous.optional`, die allein `Unset` und den Alias `Optional` definiert, und
++     `vacuous.core`, die jede Operation darauf enthält. Alles außer dem Objekt `Absence` wird in
++     das Umbrella `soundness` exportiert. Ihre einzigen Givens liegen in Begleitobjekten (die
++     `Default`-Instanzen für die Typen mit einer offensichtlichen Null; die makrogestützten
++     Beweise `Concrete`, `Distinct`, `Mandatable` und `Optionality`) oder neben `Unset` in
++     `Absence` und werden daher ohne Import aufgelöst. Das Capability-Token `Unsafe` liegt
++     ebenfalls hier, unterhalb von `unsafely` aus Contingency, das es liefert.
+
+@ 0 3 0 08ff7c11587c22e20de116b758bab4e0
++   entry .apply   wandelt einen nullbaren Wert in ein `Optional` um: `Optional(javaResult)`
++       `Optional(value)` ist `Unset`, wenn `value` gleich `null` ist, und sonst `value`. Es ist
++       der Einstiegspunkt für das nullbare Ergebnis einer Java-API:
+
+@ 0 31 0 16f3598736d76234022560a59d82f946
++ entry .Absence   das Objekt, das `Unset` und die Givens enthält, mit denen es sich vergleichen lässt
++   detail
++       `Unset` und sein Typ sind hier definiert, in der Komponente `vacuous.optional`, die unter
++       dem Rest der Bibliothek liegt, damit eine Bibliothek mit weniger Abhängigkeiten sagen
++       kann, dass ein Wert fehlen darf. Nichts bezieht sich namentlich auf `Absence`: `Unset`
++       wird auf Paketebene und aus `Optional` exportiert, und die beiden Givens werden ohne
++       Import gefunden, für `Optional[Int]` ebenso wie für die ausgeschriebene Union
++       `Unset | Int`. `Absence` wird nicht in das Umbrella `soundness` exportiert.
++   refer vacuous.Unset
++   refer vacuous.Optional
 +   entry .Unset   der eine fehlende Wert; sein Typ ist der opake `Unset`
 +       `Unset` ist sowohl der opake Typ `Unset <: Matchable & caps.Pure` als auch dessen einziger
 +       Wert. Die zugrunde liegende Darstellung ist `null`, sodass ein vorhandener Wert nie geboxt
 +       wird und ein Fehlen nichts kostet, aber der Typ ist opak: `Unset` ist kein Untertyp von
 +       `Null`, sodass `nn` ihn nicht entfernt und sich `Unset | value` bei der Given-Auflösung
 +       vorhersehbar normalisiert. Er ist pur, sodass `Optional[value]` pur ist, wann immer
-+       `value` es ist. Der Name wird auch auf Paketebene exportiert, sodass `Unset` allein mit
-+       `import soundness.*` erreicht wird.
++       `value` es ist. Der Name wird auf Paketebene exportiert und aus `Optional` als
++       `Optional.Unset`, sodass `Unset` allein mit `import soundness.*` erreicht wird. Der
++       Compiler gibt den Typ als `vacuous.Absence.Unset` aus.
 +   entry .unsetEquality   `CanEqual[value, Unset]`: Jeder Wert darf mit `Unset` verglichen werden
 +       Unter strikter Gleichheit würde `optional == Unset` sonst für ein `value` ohne eigenes
 +       `CanEqual` abgelehnt; dieses Given und `.equalityUnset` lassen den Vergleich in beiden
 +       Reihenfolgen zu, und dazu kompilieren `absent` und `present`.
 +   entry .equalityUnset   `CanEqual[Unset, value]`: `Unset` darf mit jedem Wert verglichen werden
-+   entry .apply   wandelt einen nullbaren Wert in ein `Optional` um: `Optional(javaResult)`
-+       `Optional(value)` ist `Unset`, wenn `value` gleich `null` ist, und sonst `value`. Es ist
-+       der Einstiegspunkt für das nullbare Ergebnis einer Java-API:
++
++ entry .Unset   der eine fehlende Wert, exportiert aus `Absence.Unset`
++     Der Wert, den jedes `Optional` hält, wenn es fehlt, und der Typ dieses Werts. Er ist
++     `Absence.Unset`, auf Paketebene exportiert, sodass sich `Unset` wie ein Schlüsselwort
++     liest. Verglichen wird mit `== Unset` (die `CanEqual`-Givens in `Absence` lassen es zu),
++     abgeglichen mit `case Unset =>`, und ein fehlendes `Optional[Text]` wird als `Unset` ohne
++     Typargument konstruiert, da `Unset` zu jedem `Optional` konform ist.
 
 @ 0 3 0 03c5722b0db1c04e0b4e2566d3ca4551
 +       `Default` ist kovariant und pur (direkt `scala.caps.Pure`, da es parametrisiert ist,

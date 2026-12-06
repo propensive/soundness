@@ -1,45 +1,297 @@
 jiku 2 language
 
-! - **Safety.** It is difficult or impossible to write Soundness code that fails surprisingly at
-!   runtime. Every API is total, or [declares the errors it raises](../philosophy/error-handling.md).
-!   Mutability is permitted only where separation checking proves it safe; capture checking
-!   enforces what signatures promise. Partiality anywhere — including in the Java and Scala
-!   standard libraries beneath us — undermines everything, so partial APIs are replaced, not
-!   tolerated.
-! - **Coherence.** APIs are predictable, clear and generalized. Similar things share one API;
-!   variation is a parameter, not a name. If two things share a name, they are the same thing; if
-!   they have different names, they are not.
-! - **Batteries included.** One platform for CLI applications, web applications (server and
-!   front-end), testing, scientific work and development tooling — built on
-!   open standards, not proprietary inventions, and modular enough that unused
-!   batteries cost nothing.
-! - **Parity of targets.** JVM, Android, JavaScript and WASM/WASI are all viable targets, no
-!   harder to build for than the JVM.
-! - **A native-feeling world.** Developing, debugging and running Soundness code never feels like
-!   operating an advanced system inside an environment that wasn't designed for it. Java encodings
-!   of values are never visible.
-! - **Learnable, documented, specified.** Every API is documented; every error message is
-!   informative and has a documented page; every novel idea has a specification. Documentation is
-!   written so that both people and AI agents can act on it reliably.
-! - **Migration-first stability.** APIs change whenever a better or safer design exists. Stability
-!   comes not from freezing APIs but from making migration cheap: every breaking change ships with
-!   instructions precise enough for an agent to execute.
-! - **A trusted toolchain.** Building, testing, debugging, exploring and distributing Soundness
-!   code happens through its own tools — `fury`, `fume`, `flame`, `fluence`, the `exegesis` LSP
-!   server, the `vivisection` debugger and the `synesthesia` MCP server — with releases that are
-!   attested, predictable and verifiable, and libraries distributed as LIRA files that are
-!   guaranteed to compose safely. TEL is the configuration language wherever configuration is
-!   needed. The tools that are not modules of this repository — fury, fume, flame, fluence — are
-!   developed in their own repositories; this roadmap tracks only what Soundness must provide for
-!   them. Soundness is built with the Proscala compiler, which is modifiable whenever safety
-!   demands it, under one constraint: published artifacts stay readable from the mainline Scala
-!   compiler.
+@ 0 5 0 044de29ea1b62dbd1f2abe89dc63cfe9
++ Soundness 是一个用于构建正确软件的平台和生态系统。
++ 它的库、编译器和工具是一起设计的，因此有几类缺陷根本无法写出来：没有任何签名承认过的失败，为 null 的值，越界的索引，关闭之后仍被使用的资源，同时从两处被变更的状态，在构建之下发生改变的依赖。
+
+@ 0 4 0 0cd2f7fc5526621a01c13fafece9c153
++ 目的地是一个严肃的团队能够采用该平台开发真实应用的那一刻。
++ 那一刻不是一个版本号。
++ 它是一组条件，每一条都可以检查，下文将其列为[关口](#the-gate)。
++ 本路线图描述通往那里的路线：九个主题，每个都有自己的最终状态，以及每个主题中剩余的工作。
+
+@ 0 2 0 10ad7b4075559e8902ca3bf9b91b07ac
++ 每个主题都服务于同一种理念，[理念](../philosophy/composability.md)各页对此有详细阐述：
+
 @ 0 23 0 0722b9b10867b13e004e88e981097366
-+ - **安全。** 很难甚至不可能写出在运行时意外失败的 Soundness 代码。每个 API 要么是全函数，要么[声明它抛出的错误](../philosophy/error-handling.md)。只有在分离检查证明安全之处才允许可变性；捕获检查强制落实签名所承诺的内容。任何地方的偏函数性，包括我们底下的 Java 和 Scala 标准库中的，都会破坏一切，因此偏函数式的 API 要被替换，而不是被容忍。
-+ - **一致性。** API 可预测、清晰且通用。相似的事物共用一个 API；差异是一个参数，而不是一个名字。如果两个事物同名，它们就是同一个事物；如果名字不同，它们就不是。
-+ - **功能齐备。** 一个平台涵盖 CLI 应用、Web 应用（服务端和前端）、测试、科学计算和开发工具，构建于开放标准而非专有发明之上，并且足够模块化，未使用的部分不产生任何代价。
-+ - **目标平台对等。** JVM、Android、JavaScript 和 WASM/WASI 都是可行的目标平台，为它们构建并不比为 JVM 构建更难。
-+ - **原生般的体验。** 开发、调试和运行 Soundness 代码，从不让人感觉是在一个并非为之设计的环境中操作一套高级系统。值的 Java 编码永远不可见。
-+ - **可学习、有文档、有规范。** 每个 API 都有文档；每条错误消息都有信息量，并有一个文档页面；每个新颖的想法都有一份规范。文档的写法使人和 AI 智能体都能可靠地据此行事。
-+ - **以迁移为先的稳定性。** 只要存在更好或更安全的设计，API 就会改变。稳定性并非来自冻结 API，而是来自让迁移变得廉价：每个破坏性变更都附带足够精确、可由智能体执行的说明。
-+ - **可信的工具链。** Soundness 代码的构建、测试、调试、探索和分发都通过它自己的工具进行，即 `fury`、`fume`、`flame`、`fluence`、`exegesis` LSP 服务器、`vivisection` 调试器和 `synesthesia` MCP 服务器；发布版本经过证明、可预测且可验证，库以 LIRA 文件分发，保证能够安全地组合。凡需要配置之处，TEL 就是配置语言。那些不属于本仓库模块的工具，即 fury、fume、flame、fluence，在各自的仓库中开发；本路线图只跟踪 Soundness 必须为它们提供的东西。Soundness 使用 Proscala 编译器构建，只要安全需要就可以修改它，但受一个约束：发布的制品必须能被主线 Scala 编译器读取。
++ - **安全。** 用 Soundness 编写的代码不会在运行时意外失败。
++   每个操作要么是全函数，要么[声明它抛出的错误](../philosophy/error-handling.md)。
++   只有在编译器证明安全之处才允许变更，签名对效应所作的承诺会得到强制落实。
++ - **一致性。** 相似的事物共用一个 API，差异是一个参数，而不是一个新名字。
++   同名的两个事物就是同一个事物。
++ - **开箱即用。** 一个平台涵盖命令行应用、Web 服务器、浏览器前端、测试、科学计算和开发工具。
++   它实现开放标准，并且足够模块化，未使用的部分不产生任何代价。
++ - **目标平台对等。** JVM、JavaScript、原生二进制文件、WebAssembly 和 Android 都是真正的目标平台，为其中任何一个构建都不比为 JVM 构建更难。
++ - **原生般的体验。** 开发、调试和运行 Soundness 代码时，永远不会暴露其下的机制。
++   堆栈跟踪、打印出的值和类型名称都以平台自己的术语呈现。
++ - **可学习、有文档、有规范。** 每个 API 都有文档，每个错误都有一个代码和一个解释它的页面，每个新颖的想法都有一份规范。
++   文档的写法使人和 AI 智能体都能据此行事，无论它以哪种语言发布。
++ - **以迁移为先的稳定性。** 只要存在更好或更安全的设计，API 就会改变。
++   稳定性来自低成本的迁移：每个破坏性变更发布时都附带足够精确、可由智能体应用于代码库的说明。
++ - **可信的工具链。** 软件的构建、测试、探索、文档编写和分发都使用与平台共享同一理念的工具，每个发布版本都可以由任何人验证：构建了什么，测试了什么，由谁签名。
+
+@ 0 1 0 0074ddc96056f77b1cddde5c9ed31c71
++ ## 生态系统
+
+@ 0 3 0 0934adae6335b6051f8873c11248fe30
++ 这个平台不只是一个仓库。
++ 库就是 Soundness 本身。
++ 编译器、工具和格式各自是独立的项目，每个都用 Soundness 构建，并按自己的节奏发布。
++ 本路线图涵盖所有这些项目。
+
+% 2 1 0 176b33b364343d7a029450b93a7f030a
+
+@ 0 17 0 00c69dd71256af53185cd6185afa4b84
++ column  项目
++ column  角色
++ column  现状
++ row  Soundness  库：共 148 个，从集合和文本到 HTTP、密码学和 PDF  每一两周发布一次；每个发布版本都经过签名和证明
++ row  Proscala  编译器：带有大约一百个补丁的 Scala 3，其中大多数针对捕获检查  构建每个 Soundness 发布版本，并为从 3.9 起的每个 Scala 版本发布
++ row  TEL  配置和数据语言  已有规范，并有 Scala 和 Rust 实现；每个工具都用它配置
++ row  Pyrocosm  各工具共享的框架：终端和 Web 共用的一个界面模型、通用命令、错误代码  下列每个工具都在使用
++ row  Flare  代码检查器，以及不安全构造的普查  在每个 Soundness 库编译时对其进行检查
++ row  Fume  测试和基准测试运行器  运行每个 Soundness 测试，提供覆盖率、Web 仪表盘和远程运行
++ row  Flame  REPL，可在终端和浏览器中使用  运行教程中的每个示例
++ row  Fuel  文档：教程、API 页面、演示文稿  构建本网站
++ row  Jiku  以每种语言、在每个发布版本保存文档的存储库  以英语和十二种译文保存本文档
++ row  Xek  把应用打包成适用于任何平台的单个可执行文件  分发这里的每个工具
++ row  Crux  解析以签名发布形式发布的库，无需中央仓库  Soundness 及其依赖者如今就是这样被解析的
++ row  Lira  库归档：一个文件包含一个发布版本的每种编译形式，以及什么与什么兼容的规则  格式已实现，其文件可以签名和验证；发布尚未上线
++ row  Fury  构建工具  验证构建并协调机器；尚不能构建
++ row  Fever  为 Fury 和编辑器服务的编译器服务  运行脚本；尚不能编译项目
+
+@ 0 1 0 1583554265c7326909d5f58abf858d5a
++ ## 主题
+
+@ 0 1 0 1c62ce8a7b5452450f364badf4708319
++ 每个主题都有一个页面、一个用于其条目的前缀，以及一个最终状态。
+
+@ 0 14 0 1c6165a5b4c5102508f428eb8a74bed1
++ ```tabular
++ column  主题
++ column  前缀
++ column  最终状态
++ row  [全函数的基础](core.md)  `core`  Java 和 Scala 标准库不可见：除了通过唯一一道密封的边界之外，没有任何库触及它们，它们的任何东西都不出现在签名、跟踪或打印出的值中
++ row  [能力、效应与编译器](safety.md)  `safety`  捕获检查、分离检查和声明的错误无一例外地成立，而使这一切成为可能的编译器与主线 Scala 保持兼容
++ row  [平台对等](platforms.md)  `plat`  为 JavaScript、原生、WebAssembly 和 Android 构建不比为 JVM 构建更难；只有在平台无法支持时，某个库才会在该平台上缺席
++ row  [API 一致性](api.md)  `api`  一个名称表示一件事物，变化是参数，每个导出的名称都是有意存在的
++ row  [模块边界](modularity.md)  `mod`  每个库只有一个用途，每个算法只有一个实现，构建浅而宽
++ row  [文档与易学性](documentation.md)  `doc`  每个库、API 和错误都以每种受支持的语言编写了文档，智能体仅凭阅读就能从零走到一个已部署的应用
++ row  [工具链](tooling.md)  `tool`  构建、测试、探索、编辑和调试都用生态系统自己的工具完成，每次提交都带有其测试、覆盖率和基准测试记录
++ row  [分发与信任](distribution.md)  `dist`  每个发布版本都说明改变了什么以及如何迁移，以签名的 Lira 归档发布，并可由局外人验证
++ row  [标准覆盖广度](breadth.md)  `brd`  生产团队所期望的标准全部具备
++ ```
+
+@ 0 22 0 0ef3316d15853e09168116962507c1f7
++ ## 跟踪的内容
++
++ 剩余的工作是一份条目清单。
++ 每个条目都有一个永久标识符，永不复用，以及一个时间范围。
++ *近期*是手头的工作。
++ *中期*是近期工作使之成为可能的工作。
++ *远期*趋近于该主题的最终状态。
++ 时间范围是一种顺序，而不是日期。
++
++ 每个条目都有一个可以运行或观察的判定标准、一个测得的起点和一个状态。
++ 这些都记录在
++ [`status.tel`](https://github.com/propensive/soundness/blob/main/doc/roadmap/status.tel) 中，连同已经完成的条目。
++ 下面的表格只列出尚未完成的条目。
++
++ 全函数的基础：
++
++ ```tabular
++ column  条目
++ column  目标
++ column  时间范围
++ row  `core-1`  平台自己的排序集合和有序集合  近期
++ row  `core-3`  没有库直接导入 Scala 集合  近期至中期
++ row  `core-4`  集合的索引不可能越界  中期
++ row  `core-5`  跟踪、值或类型名称中不出现任何 Java 形态的东西  中期至远期
++ row  `core-6`  一项审计证明没有任何导出的操作是偏函数  远期
+
+@ 0 1 0 0927220946f57a8c182e9419302c53e1
++ 能力、效应与编译器：
+
+@ 0 13 0 04e17d8aeec6a9f515d0a051f1a3d015
++ ```tabular
++ column  条目
++ column  目标
++ column  时间范围
++ row  `safety-1`  没有可变字段对捕获检查隐藏  近期
++ row  `safety-3`  每个已知的编译器局限都有一个在当前编译器上运行的复现  近期
++ row  `safety-7`  一份不安全构造的普查，在每个发布版本记录  近期
++ row  `safety-12`  一份发布的、编写受能力检查代码的标准  近期
++ row  `safety-10`  传名参数可以在捕获集中被命名  中期
++ row  `safety-4`  任何库中都不再有绕过检查器的逃逸  中期至远期
++ row  `safety-5`  用 Proscala 编译的库在主线 Scala 项目中得到测试  远期
++ row  `safety-6`  每个组件都经过分离检查  远期
++ ```
+
+@ 0 1 0 1477459c1e3c079e01d3c50ed41a0715
++ 平台对等：
+
+@ 0 13 0 1081f8099299945f1e515e547a62203f
++ ```tabular
++ column  条目
++ column  目标
++ column  时间范围
++ row  `plat-2`  每次发布构建都构建并签名一个 Android 应用  近期至中期
++ row  `plat-8`  在 JavaScript 和原生平台上读写 PDF  近期至中期
++ row  `plat-9`  不依赖 JDK 的密钥库和 Android 包签名  近期至中期
++ row  `plat-3`  JavaScript 和原生平台包含它们能够支持的每个库  中期
++ row  `plat-6`  浏览器作为应用目标，可类型化地访问每个 Web API  中期
++ row  `plat-7`  在每个平台上不借助编译器读取编译后的 Scala 接口  中期
++ row  `plat-4`  WebAssembly 超越最初的七个后端  中期至远期
++ row  `plat-5`  平台上的每个排除都是固有的，并且这一点受到检查  远期
++ ```
+
+@ 0 1 0 19544f3733a48fee1380e083fd778c4c
++ API 一致性：
+
+@ 0 10 0 192eceee23d3b07f088db2d91ebcf82a
++ column  条目
++ column  目标
++ column  时间范围
++ row  `api-1`  多词名称嵌套在以其为前缀的类型之内  近期
++ row  `api-2`  没有名称有两种含义，也没有含义有两个名称  近期
++ row  `api-3`  缩写被完整拼写出来  中期
++ row  `api-4`  命名标准由构建检查  中期
++ row  `api-7`  通用的单词不被某一个库占据  中期
++ row  `api-5`  待重新考虑的名称清单为空  远期
++ row  `api-6`  连续十个发布版本中，对 API 的每一次改动都附带迁移说明  远期
+
+@ 0 1 0 19a0e6015d31e0d619de589b355e3fed
++ 模块边界：
+
+@ 0 10 0 0efe55d14b385d9b035b4f35fc373b98
++ ```tabular
++ column  条目
++ column  目标
++ column  时间范围
++ row  `mod-10`  基础库的依赖更少  近期
++ row  `mod-3`  服务于两个用途的库被拆分  近期至中期
++ row  `mod-5`  校验和、霍夫曼编码和变长整数各只有一个实现  中期
++ row  `mod-6`  分阶段的编解码器生成器共享一个内核  中期至远期
++ row  `mod-7`  更大规模的统一，每一项都按其自身价值考虑  远期
++ ```
+
+@ 0 1 0 0a3a19839e554ad41e6c3165e7bae936
++ 文档与易学性：
+
+@ 0 9 0 19049750174ff82911790106b2502c2b
++ column  条目
++ column  目标
++ column  时间范围
++ row  `doc-1`  每个错误都有一个代码和一个页面  近期
++ row  `doc-9`  每个发布版本中，每种受支持的语言都是完整的  近期
++ row  `doc-5`  为每个库发布 API 文档  中期
++ row  `doc-6`  网站的每个页面都只有一个来源  中期
++ row  `doc-7`  每个新颖想法与使用它的 API 之间只隔一个链接  远期
++ row  `doc-8`  智能体按照文档从零走到一个已部署的应用  远期
+
+@ 0 1 0 15f62405a5872fa8081e447857a95a51
++ 工具链：
+
+@ 0 16 0 02fcccc917e69f131437038d3eea0819
++ column  条目
++ column  目标
++ column  时间范围
++ row  `tool-1`  每个工具在 Soundness 发布版本公布之前都针对它构建  近期
++ row  `tool-3`  语言服务器通过一次脚本化的编辑会话  近期至中期
++ row  `tool-14`  Fume 在源码变化时重新运行测试  近期至中期
++ row  `tool-4`  Fury 构建 Soundness  中期
++ row  `tool-13`  Fever 编译项目并服务于编辑器  中期
++ row  `tool-15`  Fuel 编译并运行文档中的每个示例  中期
++ row  `tool-5`  智能体通过 MCP 获取文档、错误页面和本路线图  中期
++ row  `tool-6`  带收缩的生成式测试数据，或反对它的论证  中期
++ row  `tool-11`  每次提交都记录测试覆盖率  中期
++ row  `tool-12`  每次提交都记录基准测试  中期
++ row  `tool-7`  可以按名称、类型和签名搜索 API  远期
++ row  `tool-8`  随仓库保存的测试运行记录与实时显示的内容一致  远期
++ row  `tool-9`  没有工具接受 TEL 以外任何格式的配置  远期
+
+@ 0 1 0 0a210c0807137275179b2bcc1dd25cbe
++ 分发与信任：
+
+@ 0 14 0 0ab1bd9e811f196908c2fcb95e98d7e7
++ ```tabular
++ column  条目
++ column  目标
++ column  时间范围
++ row  `dist-1`  没有变更说明就无法发布  近期
++ row  `dist-2`  没有迁移说明，对库的改动就无法合并  近期
++ row  `dist-3`  整个 Soundness 发布版本经 Lira 归档往返后逐字节不变  近期至中期
++ row  `dist-7`  每个发布版本都以经过证明的 Lira 归档发布  中期
++ row  `dist-4`  版本号由 API 计算得出  中期
++ row  `dist-5`  Fury 发布 Lira 归档  中期
++ row  `dist-6`  一条命令验证归档的签名、命名空间及其在公开日志中的条目  中期至远期
++ row  `dist-8`  不从 Maven Central 解析任何东西  远期
++ row  `dist-9`  局外人仅凭公开信息验证一个发布版本  远期
++ ```
+
+@ 0 1 0 03d0ac3996d19abb022fdfe74a90d16c
++ 标准覆盖广度：
+
+@ 0 8 0 1ba5c909407a739e01ad902a25620011
++ ```tabular
++ column  条目
++ column  目标
++ column  时间范围
++ row  `brd-2`  TOML  近期
++ row  `brd-4`  QUIC 和 HTTP/3  远期
++ row  `brd-5`  IMAP  远期
++ ```
+
+@ 0 1 0 1a0fa8641037a5d219f01a930bfebac1
++ 有些条目要等待其他主题中的条目：
+
+@ 0 9 0 1481484527abe5ed0e5ad2c4c829795f
++ column  条目
++ column  等待
++ column  原因
++ row  `api-6`  `dist-2`  迁移检查存在之后，才开始统计对 API 的改动
++ row  `doc-8`  `tool-4`  这次完整演练用 Fury 构建
++ row  `tool-7`  `doc-5`  搜索读取已发布的 API 文档
++ row  `dist-4`  `doc-5`  版本由同一份 API 描述计算得出
++ row  `dist-5`  `tool-4`  Fury 必须先能构建，才能发布
++ row  `tool-4`  `tool-13`  Fury 通过 Fever 编译 Scala
+
+@ 0 2 0 0da1b61da534622b1bfc6c24619ec3e9
++ 有一个条件不在生态系统的控制之内。
++ WebAssembly 的标准接口必须成熟，才能用它们表达完整的 HTTP 和 UDP，而 `plat-4` 正在等待这一点。
+
+@ 0 1 0 140a257abe9eca6d11e99659274b1e60
++ ## 关口
+
+@ 0 2 0 141dc811104fc52a0e9a7da4b9a19e95
++ 当以下各条全部成立时，平台即可用于生产。
++ 每一条都引用了确立它的条目。
+
+@ 0 16 0 1d1ed64287c5a7d40a815829343c211b
++ ```tabular
++ column  条件
++ column  条目
++ row  没有库直接导入 Scala 集合  `core-3`
++ row  任何库中都不再有绕过捕获检查或分离检查的逃逸  `safety-4`
++ row  平台表由构建强制执行，其中每个排除都有原因，并且每个发布版本都构建并签名一个 Android 应用  `plat-2`, `plat-3`
++ row  待重新考虑的名称清单为空  `api-5`
++ row  每个错误都有一个代码和一个页面  `doc-1`
++ row  为每个库发布 API 文档  `doc-5`
++ row  Fury 构建 Soundness，且结果与如今的构建完全相同  `tool-4`
++ row  语言服务器通过一次脚本化的编辑会话  `tool-3`
++ row  连续十个发布版本中的每个破坏性变更都附带智能体可以应用的迁移说明  `dist-2`
++ row  每个发布版本都以经过证明的 Lira 归档发布  `dist-7`
++ row  支持 TOML  `brd-2`
++ row  一个仅阅读文档的智能体，只用生态系统的工具，就能把一个新项目从零做成一个经过测试并已部署、面向 JVM 和浏览器的 Web 应用  `doc-8`
++ ```
+
+@ 0 1 0 0eecbf911937eb9811a5ebeeea466bbf
++ 最后一个条件把所有其他条件放在一起检验。
+
+@ 0 10 0 08f16fddb990b5db0e4c3ebd2e68b94e
++ 曾经列在关口中的几个条件已经满足：标准集合之上的兼容层已经清空，每个库都有教程，Fume 运行每个测试，签名令牌和无密码认证都已得到支持。
++
++ ### 关口之外
++
++ 关口并不是路线图的终点。
++ 在它之后还有：不从 Maven Central 解析任何东西的构建（`dist-8`），QUIC 和 IMAP（`brd-4`、`brd-5`），完全对等的 WebAssembly（`plat-4`、`plat-5`），以及一项持续的测试，证明用 Proscala 编译的库可以在主线 Scala 中使用（`safety-5`）。

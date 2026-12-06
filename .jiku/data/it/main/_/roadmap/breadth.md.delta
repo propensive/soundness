@@ -1,134 +1,39 @@
 jiku 2 language
 
-! The list is deliberately closed: five standards, chosen because each completes a story the
-! platform already tells. JOSE/JWT is the largest hole — token-based authentication is ubiquitous,
-! and the neighboring pieces (COSE, OAuth 2, X.509) already exist. TOML is table stakes for
-! interoperating with the wider tooling world. WebAuthn completes web authentication.
-! QUIC/HTTP-3 and IMAP round out transport and mail. Only the first three sit inside the
-! production-readiness gate; the rest lie beyond it. A row is complete
-! when its module ships with tests, error pages and a topic guide — the same bar as every other
-! module, because a battery that is undocumented or partial is not included, merely present.
-@ 0 4 0 06647d503d09134b01ee509534e0e3e7
-+ L'elenco è deliberatamente chiuso: cinque standard, scelti perché ciascuno completa una storia
-+ che la piattaforma già racconta. JOSE/JWT è la lacuna più grande: l'autenticazione basata su
-+ token è onnipresente, e i pezzi vicini (COSE, OAuth 2, X.509) esistono già. TOML è il minimo
-+ indispensabile per interoperare con il più ampio mondo degli strumenti. WebAuthn completa
-+ l'autenticazione web. QUIC/HTTP-3 e IMAP completano il trasporto e la posta. Solo i primi tre
-+ rientrano nel cancello della prontezza per la produzione; gli altri stanno oltre. Una riga è
-+ completa quando il suo modulo viene distribuito con test, pagine di errore e una guida
-+ all'argomento: la stessa soglia di ogni altro modulo, perché una batteria non documentata o
-+ parziale non è inclusa, ma soltanto presente.
+@ 0 4 0 17b071aba1c26a4f027ee4467adcc754
++ Soundness implementa gli standard e non inventa alternative a essi. Lo scaffale è lungo: HTTP/2,
++ WebSocket, TLS, CBOR, Protocol Buffers, tar, zip, xz, PDF, TrueType, X.509, COSE, iCalendar,
++ OAuth 2, OpenAPI, il Language Server Protocol, il Model Context Protocol e decine di altri,
++ ciascuno scritto sulla base della sua specifica.
 
-! Done: #2530 (2026-11-20). sigillate: `Jws`, `Jwe`, `Jwk` and `Jwt`, with every algorithm of RFC 7518
-! but `zip` compression, and EdDSA and X25519 from RFC 8037; a bearer-token handler for
-! scintillate, and key sets fetched over HTTP. The examples of RFC 7515 appendix A and RFC 7516
-! appendix A are its tests, read from the RFCs' text. enigmatic gained the primitives it lacked:
-! key derivation, AES key wrap, AES-CBC with HMAC, RSA-OAEP and RSA-PSS.
-!
-! ## brd-2: TOML
-!
-! Horizon: near
-!
-! The configuration format the wider tooling world speaks. Soundness configures itself with TEL;
-! it still reads what others write.
-!
-! Done when: the module ships with tests, error pages and a `doc/soundness/modules/` topic, and
-! passes the standard TOML compliance suite.
-!
-! ## brd-3: WebAuthn
-!
-! Horizon: mid
-! Needs: brd-1
-!
-! Passwordless authentication for the web stack, completing the story OAuth 2 and JOSE begin.
-! The COSE support it depends on — COSE keys and the asymmetric signature algorithms — arrived
-! with `brd-1`, as did the reading and chain validation of the X.509 certificates an attestation
-! carries.
-!
-! Done when: the module ships with tests, error pages and a `doc/soundness/modules/` topic, and a
-! scripted registration-and-assertion ceremony passes against a reference authenticator.
-!
-! Done: #2530 (2026-11-20). chatelaine: The relying party's two ceremonies, with every check of
-! WebAuthn Level 2 §7.1 and §7.2, and the `none` and `packed` attestation formats. The
-! reference authenticator is the specification's own: the registration and authentication
-! outputs of its test vectors, for ES256, ES384, ES512, RS256 and Ed25519 credentials, are
-! accepted, with packed attestations validated to the vectors' trust root. A software
-! authenticator in the test sources scripts whole ceremonies, and the ways they are refused.
-! A browser's virtual authenticator has not been driven.
-!
-! ## brd-4: QUIC and HTTP/3
-!
-! Horizon: long
-!
-! The transport successor. HTTP/2 and HPACK are already native; QUIC extends the same treatment
-! below them.
-!
-! Done when: the module ships with tests, error pages and a `doc/soundness/modules/` topic, and
-! interoperates with a reference HTTP/3 server and client.
-!
-! ## brd-5: IMAP
-!
-! Horizon: long
-!
-! Mail retrieval, completing what caduceus's SMTP support begins.
-!
-! Done when: the module ships with tests, error pages and a `doc/soundness/modules/` topic, and a
-! scripted session passes against a reference IMAP server.
+@ 0 4 0 06647d503d09134b01ee509534e0e3e7
++ Una piattaforma con le batterie incluse si giudica da ciò che un team cerca e non trova. Questo
++ tema è un breve elenco di standard che completano una storia che la piattaforma già racconta. Uno
++ standard conta come presente quando la sua libreria ha test, pagine di errore e un tutorial, che è
++ il livello richiesto a ogni libreria. Uno parziale o non documentato non è incluso.
+
+@ 0 1 0 14fe6ad8dfdc83851545dbe9458a5b7e
++ ## A che punto siamo
+
+@ 0 4 0 1095aafa6e721238052074baa10365f1
++ L'autenticazione basata su token è completa. I token firmati e cifrati (JOSE e JWT) sono testati
++ sugli esempi delle rispettive RFC. OpenID Connect si basa su di essi, e WebAuthn aggiunge
++ l'accesso senza password, testato sui vettori della sua specifica. Un server può ottenere e
++ rinnovare da sé i propri certificati HTTPS tramite ACME.
+
+@ 0 1 0 0a5da0a7416139a91793700a8d8124cf
++ ## Che cosa viene dopo
+
+@ 0 3 0 1b7bf654368c5c9f1a7df259bdb86adf
++ TOML è la lacuna più vicina (`brd-2`). La piattaforma si configura con TEL, ma deve leggere ciò
++ che scrive il resto del mondo, e TOML è ciò che scrivono molti strumenti. È l'ultimo standard
++ richiesto dal cancello.
+
+@ 0 3 0 1c354deaeb29d4491dbb6345fde2c170
++ Due più grandi stanno oltre il cancello. QUIC e HTTP/3 estendono fino al trasporto il trattamento
++ già riservato a HTTP/2 (`brd-4`). IMAP completa la posta, accanto al supporto già esistente per
++ inviarla (`brd-5`).
+
 @ 0 2 0 1eb9c784d3cbdb6002da41c832590365
-+ Fatto: #2530 (2026-11-20). sigillate: `Jws`, `Jwe`, `Jwk` e `Jwt`, con ogni algoritmo della
-+ RFC 7518 tranne la compressione `zip`, ed EdDSA e X25519 dalla RFC 8037; un handler di bearer
-+ token per scintillate, e insiemi di chiavi scaricati via HTTP. Gli esempi dell'appendice A della
-+ RFC 7515 e dell'appendice A della RFC 7516 sono i suoi test, letti dal testo delle RFC. enigmatic
-+ ha acquisito le primitive che gli mancavano: derivazione di chiavi, AES key wrap, AES-CBC con
-+ HMAC, RSA-OAEP e RSA-PSS.
-+
-+ ## brd-2: TOML
-+
-+ Orizzonte: breve
-+
-+ Il formato di configurazione che parla il più ampio mondo degli strumenti. Soundness si
-+ configura con TEL; ma legge comunque ciò che scrivono gli altri.
-+
-+ Fatto quando: il modulo viene distribuito con test, pagine di errore e un argomento in
-+ `doc/soundness/modules/`, e supera la suite di conformità standard di TOML.
-+
-+ ## brd-3: WebAuthn
-+
-+ Orizzonte: medio
-+ Richiede: brd-1
-+
-+ Autenticazione senza password per lo stack web, che completa la storia iniziata da OAuth 2 e da
-+ JOSE. Il supporto per COSE da cui dipende — le chiavi COSE e gli algoritmi di firma asimmetrica —
-+ è arrivato con `brd-1`, così come la lettura e la validazione della catena dei certificati X.509
-+ che un'attestazione porta con sé.
-+
-+ Fatto quando: il modulo viene distribuito con test, pagine di errore e un argomento in
-+ `doc/soundness/modules/`, e una cerimonia scriptata di registrazione e asserzione ha esito positivo con un
-+ autenticatore di riferimento.
-+
-+ Fatto: #2530 (2026-11-20). chatelaine: le due cerimonie della relying party, con ogni controllo
-+ di WebAuthn Level 2 §7.1 e §7.2, e i formati di attestazione `none` e `packed`. L'autenticatore
-+ di riferimento è quello della specifica stessa: gli output di registrazione e di autenticazione
-+ dei suoi vettori di test, per credenziali ES256, ES384, ES512, RS256 ed Ed25519, vengono
-+ accettati, con le attestazioni packed validate fino alla radice di fiducia dei vettori. Un
-+ autenticatore software nei sorgenti dei test esegue cerimonie intere, e i modi in cui vengono
-+ rifiutate. L'autenticatore virtuale di un browser non è stato pilotato.
-+
-+ ## brd-4: QUIC e HTTP/3
-+
-+ Orizzonte: lungo
-+
-+ Il successore nel trasporto. HTTP/2 e HPACK sono già nativi; QUIC estende lo stesso trattamento
-+ al livello sottostante.
-+
-+ Fatto quando: il modulo viene distribuito con test, pagine di errore e un argomento in
-+ `doc/soundness/modules/`, e interopera con un server e un client HTTP/3 di riferimento.
-+
-+ ## brd-5: IMAP
-+
-+ Orizzonte: lungo
-+
-+ Il recupero della posta, che completa ciò che il supporto SMTP di caduceus inizia.
-+
-+ Fatto quando: il modulo viene distribuito con test, pagine di errore e un argomento in
-+ `doc/soundness/modules/`, e una sessione scriptata ha esito positivo con un server IMAP di riferimento.
++ L'elenco è breve di proposito, e non è chiuso. Uno standard vi entra quando un'applicazione reale
++ costruita con Soundness ne ha bisogno e ha dovuto rivolgersi altrove.
