@@ -59,6 +59,11 @@ object internal:
 
     extension (text: Text) inline def s: String = text.asInstanceOf[String]
 
+    // A text is a string, and is told apart as one: by the hash code the string keeps and its
+    // own `equals`, with a seeded hash that reads every character.
+    given discernible: [text <: Text] => (text is Discernible) =
+      Discernible.string.asInstanceOf[text is Discernible]
+
     given zeroic: Text is Zeroic:
       inline def zero: Text = "".tt
 
