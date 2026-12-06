@@ -46,14 +46,12 @@ object internal:
     then '{null.asInstanceOf[Optionality[value]]}
     else halt(20, 3, m"the type ${Type[value].widen.show} is not an `Optional`")
 
-  def concrete[typeRef: Lucid](using Quotes): Term of (typeRef is Concrete) =
+  def concrete[typeRef: Lucid]: Macro[typeRef is Concrete] =
     Type[typeRef].symbol match
       case Symbol.Abstract(_) => halt(20, 5, m"type ${Type[typeRef].show} is abstract")
       case _                  => '{Concrete[typeRef]()}
 
-  def distinct[typeRef: Lucid, union: Lucid](using Quotes)
-  :   Term of (typeRef is Distinct from union) =
-
+  def distinct[typeRef: Lucid, union: Lucid]: Macro[typeRef is Distinct from union] =
     concrete[typeRef]
 
     if Type[typeRef] <:< Type[union] then
@@ -65,7 +63,7 @@ object internal:
     else
       '{Distinct[typeRef, union]()}
 
-  def mandatable[typeRef: Lucid](using Quotes): Term of (typeRef is Mandatable) =
+  def mandatable[typeRef: Lucid]: Macro[typeRef is Mandatable] =
     var seen = false
 
     def recur(tpe: Type): Type = tpe match
@@ -91,8 +89,7 @@ object internal:
   // shape instead, which an absent one does not have. Its parameters stay `Expr`s, so that
   // nothing is asked of the types at the thousands of places `or` is called.
   def optimizeOr[value: Lucid](optional: Expr[Optional[value]], default: Expr[value])
-    ( using Quotes )
-  :   Term of value =
+  :   Macro[value] =
 
     optional.absolve match case '{$optional: optionalType} => check[optionalType]
 

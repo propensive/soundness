@@ -208,8 +208,7 @@ object internal:
   def track[accrual <: Hazard: Lucid, focus: Lucid]
     ( accrual: Term of accrual,
       handler: Expr[(Optional[focus] aka "prior", accrual aka "accrual") ?=> Exception ~> accrual] )
-    ( using Quotes )
-  :   Term of (? <: Tracking[accrual, ?, focus]) =
+  :   Macro[Tracking[accrual, ?, focus]] =
 
     contextLambda(Type[Tactic], mapping(handler.term, Type[Nothing])).absolve match
       case '[type typeLambda[_]; typeLambda] =>
@@ -222,8 +221,7 @@ object internal:
   def validate[accrual: Lucid, focus: Lucid]
     ( accrual: Term of accrual,
       handler: Expr[(Optional[focus] aka "prior", accrual aka "accrual") ?=> Exception ~> accrual] )
-    ( using Quotes )
-  :   Term of (? <: Any) =
+  :   Macro[Any] =
 
     contextLambda(Type[Tactic], mapping(handler.term, Type[Nothing])).absolve match
       case '[type typeLambda[_]; typeLambda] =>
@@ -254,8 +252,7 @@ object internal:
       lambda:      Expr[Foci[focus] ?=> context[result]],
       tactic:      Term of (? <: Tactic[accrual]),
       diagnostics: Term of (? <: Diagnostics) )
-    ( using Quotes )
-  :   Term of result =
+  :   Macro[result] =
 
     ' {
         val foci: Foci[focus] = TrackFoci()
@@ -288,8 +285,7 @@ object internal:
     ( validate:    Term of (? <: Validate[accrual, context, focus]),
       lambda:      Expr[Foci[focus] ?=> context[Any]],
       diagnostics: Term of (? <: Diagnostics) )
-    ( using Quotes )
-  :   Term of accrual =
+  :   Macro[accrual] =
 
     ' {
         val foci: Foci[focus] = TrackFoci()
@@ -313,16 +309,12 @@ object internal:
     contextLambda(Type[Tactic], mapping(handler, Type[Exception]))
 
 
-  def recoverBuild(handler: Term of PartialFunction[Exception, Any])(using Quotes)
-  :   Term of (? <: Recovery[?]) =
-
+  def recoverBuild(handler: Term of PartialFunction[Exception, Any]): Macro[Recovery[?]] =
     tacticLambda(handler).absolve match
       case '[type typeLambda[_]; typeLambda] => '{Recovery[typeLambda]($handler)}
 
 
-  def mitigateBuild(handler: Term of PartialFunction[Exception, Any])(using Quotes)
-  :   Term of (? <: Mitigation[?]) =
-
+  def mitigateBuild(handler: Term of PartialFunction[Exception, Any]): Macro[Mitigation[?]] =
     tacticLambda(handler).absolve match
       case '[type typeLambda[_]; typeLambda] => '{Mitigation[typeLambda]($handler)}
 
@@ -331,17 +323,14 @@ object internal:
     ( initial: Term of accrual,
       combine: Term of ((accrual, Exception) -> accrual),
       handler: Term of PartialFunction[Exception, Any] )
-    ( using Quotes )
-  :   Term of (? <: Accrual[accrual, ?]) =
+  :   Macro[Accrual[accrual, ?]] =
 
     tacticLambda(handler).absolve match
       case '[type typeLambda[_]; typeLambda] =>
         '{Accrual[accrual, typeLambda]($handler, $initial, $combine)}
 
 
-  def handleBuild(handler: Term of PartialFunction[Exception, Unit])(using Quotes)
-  :   Term of (? <: Handler[?]) =
-
+  def handleBuild(handler: Term of PartialFunction[Exception, Unit]): Macro[Handler[?]] =
     contextLambda(Type[Emit], mapping(handler, Type[Exception])).absolve match
       case '[type typeLambda[_]; typeLambda] => '{Handler[typeLambda]($handler)}
 
@@ -395,8 +384,7 @@ object internal:
     ( handler:     Term of (? <: Handler[context]),
       body:        Expr[context[result]],
       diagnostics: Term of (? <: Diagnostics) )
-    ( using Quotes )
-  :   Term of result =
+  :   Macro[result] =
 
     val matches = partialFunction(handler).or:
       halt(24, 12, m"argument to `handle` should be a partial function implemented as match cases")
@@ -416,8 +404,7 @@ object internal:
 
   def mitigateBody[context[_]: Lucid, result: Lucid]
     ( mitigation: Term of Any, body: Expr[context[result]] )
-    ( using Quotes )
-  :   Term of result =
+  :   Macro[result] =
 
     val matches = partialFunction(mitigation).or:
       halt(24, 12, m"argument to `mitigate` should be a partial function written as match cases")
@@ -448,8 +435,7 @@ object internal:
 
   def recoverBody[context[_]: Lucid, result: Lucid]
     ( recovery: Term of Any, body: Expr[context[result]] )
-    ( using Quotes )
-  :   Term of result =
+  :   Macro[result] =
 
     ' {
         scala.util.boundary[result]: label ?=>

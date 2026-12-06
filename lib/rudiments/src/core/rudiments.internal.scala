@@ -84,10 +84,10 @@ object internal:
 
       def text: Text = (left.toString+" bytes").tt
 
-  def probe[target: Lucid](using Quotes): Term of Nothing =
+  def probe[target: Lucid]: Macro[Nothing] =
     halt(23, 1, m"the type is ${Type[target].dealias.widen.show}")
 
-  def name[target: Lucid](using Quotes): Term of Text =
+  def name[target: Lucid]: Macro[Text] =
     // Under capture checking, inferred types reaching an inline call site are wrapped in
     // compiler-internal annotations (e.g. `Double @scala.caps.internal.inferred`), which would
     // otherwise leak into the rendered name. Strip any `scala.caps` annotation, recursing into
@@ -107,7 +107,7 @@ object internal:
 
     Term[Text, Text](strip(Type[target]).show)
 
-  def reflectClass[target: Lucid](using Quotes): Term of Class[target] =
+  def reflectClass[target: Lucid]: Macro[Class[target]] =
     val name: String =
       Type[target].symbol.or(halt(m"the type ${Type[target].show} has no class")).fullName.s
 

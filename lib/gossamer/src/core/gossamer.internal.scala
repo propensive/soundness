@@ -59,8 +59,7 @@ object internal:
     ( context:    Term of StringContext,
       insertions: Term of Seq[Any],
       normalize:  Boolean )
-    ( using Quotes )
-  :   Term of Text =
+  :   Macro[Text] =
 
     val rawParts: List[String] =
       context.value.or:
@@ -113,14 +112,10 @@ object internal:
       '{anticipation.Text($concatenation)}
 
 
-  def t(context: Term of StringContext, insertions: Term of Seq[Any])(using Quotes)
-  :   Term of Text =
-
+  def t(context: Term of StringContext, insertions: Term of Seq[Any]): Macro[Text] =
     textInterpolator(context, insertions, normalize = false)
 
-  def txt(context: Term of StringContext, insertions: Term of Seq[Any])(using Quotes)
-  :   Term of Text =
-
+  def txt(context: Term of StringContext, insertions: Term of Seq[Any]): Macro[Text] =
     textInterpolator(context, insertions, normalize = true)
 
   object opaques:
@@ -238,9 +233,7 @@ object internal:
         def segment(ascii: Ascii, interval: Interval): Ascii =
           Array.from(ascii.stdlib.slice(interval.start.n0, interval.limit.n0))
 
-  def ascii(context: Term of StringContext, parts: Term of Seq[Ascii])(using Quotes)
-  :   Term of Ascii =
-
+  def ascii(context: Term of StringContext, parts: Term of Seq[Ascii]): Macro[Ascii] =
     val dynamicParts: List[Term of Ascii] = parts.absolve match
       case Term.Varargs(parts) => proscenium.List.iterator(parts).toList
 
@@ -291,8 +284,7 @@ object internal:
       start:   Term of Ordinal,
       lambda:  Expr[Scanner^ ?=> textual ~> value],
       textual: Term of (textual is Textual) )
-    ( using Quotes )
-  :   Term of Chain[value] =
+  :   Macro[Chain[value]] =
 
     val decomposed: Optional[(Symbol.Field, proscenium.List[Term.Case])] =
       unwrap(lambda.term) match
@@ -385,8 +377,7 @@ object internal:
       threshold: Term of Double,
       cases:     Term of (Text ~> result),
       proximity: Term of (Proximity { type Operand = Double }) )
-    ( using Quotes )
-  :   Term of result =
+  :   Macro[result] =
 
     val clauses: List[Term.Case] = unwrap(cases) match
       case Term.Lambda(_, Term.Match(_, clauses)) => proscenium.List.iterator(clauses).toList

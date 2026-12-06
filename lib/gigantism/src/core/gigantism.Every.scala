@@ -44,7 +44,7 @@ object Every:
   // mutually-ambiguous instances: `Term.summonAll` finds them. Defined here in the companion
   // rather than a `gigantism.internal` object, which a wildcard `import gigantism.*` would
   // shadow over a consumer's own `internal`.
-  def summonAll[value: Lucid](using Quotes): Term of Every[value] =
+  def summonAll[value: Lucid]: Macro[Every[value]] =
     '{Every[value](List(${Term.varargs[value](Term.summonAll[value])}*))}
 
 // `values` is deliberately the STDLIB list: `Every` collects arbitrary given instances,

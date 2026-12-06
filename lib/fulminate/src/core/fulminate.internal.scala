@@ -58,9 +58,7 @@ object internal:
         import unsafeExceptions.canThrowAny
         List(infer[(? >: other.type) is Communicable].message(other))
 
-  def mMacro[param: Lucid](context: Term of StringContext, subs: Term of param)(using Quotes)
-  :   Term of Message =
-
+  def mMacro[param: Lucid](context: Term of StringContext, subs: Term of param): Macro[Message] =
     // Fulminate is beneath its own `m""` interpolator, and beneath Vacuous, whose operations on
     // an `Optional` report through it: so an error here is a `Message` made by hand, and an
     // absent value is matched on.

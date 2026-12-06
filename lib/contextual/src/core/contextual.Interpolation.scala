@@ -160,9 +160,7 @@ object Interpolation:
 
     expansion
 
-  def apply[topic: Lucid](context: Term of StringContext)(using Quotes)
-  :   Term of (Interpolation of topic) =
-
+  def apply[topic: Lucid](context: Term of StringContext): Macro[Interpolation of topic] =
     val parts: List[String] =
       context.value.or(halt(m"the interpolated string is not a literal")).parts.to(List)
 

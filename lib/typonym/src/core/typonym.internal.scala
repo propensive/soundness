@@ -43,10 +43,10 @@ object internal:
     case '[type tail <: Tuple; head *: tail] => Type[head] :: untuple(Type[tail])
     case _                                   => Nil
 
-  def reifyAs[result: Lucid](phantom: Type)(using Quotes): Term of result =
+  def reifyAs[result: Lucid](phantom: Type): Macro[result] =
     reify(phantom).narrow[result]
 
-  def reify(phantom: Type)(using Quotes): Term of (? <: Any) =
+  def reify(phantom: Type): Macro[Any] =
     def constant(tpe: Type): Term of (? <: Any) = tpe.absolve match
       case Type.Constant(boolean: Boolean) => Term(boolean)
       case Type.Constant(int: Int)         => Term(int)

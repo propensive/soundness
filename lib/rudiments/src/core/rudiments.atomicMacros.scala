@@ -216,8 +216,7 @@ object atomicMacros:
     ( atomic:     Term of juca.AtomicInteger,
       transition: Term of (? <: Int => Int),
       prior:      Boolean )
-    ( using Quotes )
-  :   Term of Int =
+  :   Macro[Int] =
 
     analyse(transition, numeric = true) match
       case Shape.Identity =>
@@ -269,8 +268,7 @@ object atomicMacros:
     ( atomic:     Term of juca.AtomicLong,
       transition: Term of (? <: Long => Long),
       prior:      Boolean )
-    ( using Quotes )
-  :   Term of Long =
+  :   Macro[Long] =
 
     analyse(transition, numeric = true) match
       case Shape.Identity =>
@@ -322,8 +320,7 @@ object atomicMacros:
     ( atomic:     Term of juca.AtomicBoolean,
       transition: Term of (? <: Boolean => Boolean),
       prior:      Boolean )
-    ( using Quotes )
-  :   Term of Boolean =
+  :   Macro[Boolean] =
 
     analyse(transition, numeric = false) match
       case Shape.Identity =>
@@ -362,8 +359,7 @@ object atomicMacros:
     ( atomic:     Term of juca.AtomicReference[value],
       transition: Term of (? <: value => value),
       prior:      Boolean )
-    ( using Quotes )
-  :   Term of value =
+  :   Macro[value] =
 
     analyse(transition, numeric = false) match
       case Shape.Identity =>

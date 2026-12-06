@@ -56,8 +56,7 @@ object sizedMacros:
   def read[element: Lucid, length <: Int: Lucid]
     ( array:   Term of (? <: Array[element]^{caps.any.rd} & Sized[length]),
       ordinal: Term of Ordinal )
-    ( using Quotes )
-  :   Term of Any =
+  :   Macro[Any] =
 
     val length: Int = Type[length].dealias match
       case Type.Constant(length: Int) => length
