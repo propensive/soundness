@@ -53,11 +53,11 @@ import vacuous.*
 // compiler, which `locomotion.staged` contributes as an `Inlinable.Stager`;
 // without it, such a field takes the runtime seam.
 //
-// `Inlinable`'s own methods take and return `Expr`s — its reader and its tactic are capabilities,
-// which are no `Term`'s topic, and it is a typeclass which users implement, of one shape in
-// every format — so the generators which implement them do too, and so do the quotes which
-// only pass between them. What looks into types and symbols, and what builds trees, is written
-// with Gigantism. The lists of this file's own model are the stdlib's, indexed by position; a
+// `Inlinable`'s methods take and return `Term`s. Its reader and its tactic are capabilities,
+// which are no `Term`'s exact topic, so each is a term known by a bound,
+// `Term of (? <: ProtobufReader)`: in a quote it is a value of that bound, whose methods are
+// called. What looks into types and symbols, and what builds trees, is written with Gigantism
+// too. The lists of this file's own model are the stdlib's, indexed by position; a
 // list which Gigantism gives or takes is native, and is converted where the two meet.
 object inlining:
 
@@ -75,7 +75,7 @@ object inlining:
   // evidence query from inside the generated parser's inline context, and a
   // `summonInline` there additionally fails to expand the blanket
   // `summonFrom` given for recursively-derived instances.
-  private def seamDecode[fieldType: Lucid](wire: Expr[Protobuf])(using Quotes)
+  private def seamDecode[fieldType: Lucid](wire: Term of Protobuf)(using Quotes)
   :   Term of fieldType =
 
     Term.search(Type[fieldType is Decodable in Protobuf]) match
@@ -544,15 +544,15 @@ object inlining:
   // field-number dispatch, last-occurrence-wins scalars, per-occurrence
   // gathering (packed or unpacked) for repeated fields, declared defaults
   // then proto3 absent semantics for missing fields, direct construction.
-  private[locomotion] def productBody[product: Lucid](reader: Expr[ProtobufReader])
+  private[locomotion] def productBody[product: Lucid](reader: Term of (? <: ProtobufReader))
     ( using Quotes )
-  :   Expr[product] =
+  :   Term of product =
 
     productBody[product](reader, continued())
 
-  private def productBody[product: Lucid](reader: Expr[ProtobufReader], cache: Cache)
+  private def productBody[product: Lucid](reader: Term of (? <: ProtobufReader), cache: Cache)
     ( using Quotes )
-  :   Expr[product] =
+  :   Term of product =
 
     val name = Type[product].dealias.show.s
     cache.active += name
@@ -571,9 +571,9 @@ object inlining:
     case KText    => '{Text("")}
     case KData    => '{Array.empty[Byte]}.untyped
 
-  private def productBody0[product: Lucid](reader: Expr[ProtobufReader], cache: Cache)
+  private def productBody0[product: Lucid](reader: Term of (? <: ProtobufReader), cache: Cache)
     ( using Quotes )
-  :   Expr[product] =
+  :   Term of product =
 
     val tpe = Type[product].dealias
 
@@ -594,9 +594,9 @@ object inlining:
     val declared: List[Symbol.Field] = parameters(classSymbol)
 
     def body
-      ( tactic: Expr[Tactic[Protobuf.Error]],
-        parser: Expr[ProtobufParser] )
-    :   Expr[product] =
+      ( tactic: Term of (? <: Tactic[Protobuf.Error]),
+        parser: Term of (? <: ProtobufParser) )
+    :   Term of product =
 
       // A numeric leaf with no declared default needs no `seen` flag: its slot starts at the
       // proto3 zero an absent field decodes to, so the record loop can skip the store and
@@ -1126,9 +1126,9 @@ object inlining:
   // the AST path: every field takes its declared default or proto3 absent
   // value.
   private[locomotion] def productAbsent[product: Lucid]
-    ( tactic: Expr[Tactic[Protobuf.Error]] )
+    ( tactic: Term of (? <: Tactic[Protobuf.Error]) )
     ( using Quotes )
-  :   Expr[product] =
+  :   Term of product =
 
     val cache: Cache = Cache()
     val tpe = Type[product].dealias
@@ -1179,13 +1179,13 @@ object inlining:
   // chosen occurrence is re-entered and parsed as its variant message,
   // exactly the AST disjunction's `map.contains(index + 1)` scan and
   // `Repeated(...)`'s last-occurrence payload.
-  private[locomotion] def sumBody[sum: Lucid](reader: Expr[ProtobufReader])(using Quotes)
-  :   Expr[sum] =
+  private[locomotion] def sumBody[sum: Lucid](reader: Term of (? <: ProtobufReader))(using Quotes)
+  :   Term of sum =
 
     sumBody[sum](reader, continued())
 
-  private def sumBody[sum: Lucid](reader: Expr[ProtobufReader], cache: Cache)(using Quotes)
-  :   Expr[sum] =
+  private def sumBody[sum: Lucid](reader: Term of (? <: ProtobufReader), cache: Cache)(using Quotes)
+  :   Term of sum =
 
     val name = Type[sum].dealias.show.s
     cache.active += name
@@ -1201,15 +1201,17 @@ object inlining:
           are all case classes)
         """
 
-  private def sumBody0[sum: Lucid](reader: Expr[ProtobufReader], cache: Cache)(using Quotes)
-  :   Expr[sum] =
+  private def sumBody0[sum: Lucid]
+    ( reader: Term of (? <: ProtobufReader), cache: Cache )
+    ( using Quotes )
+  :   Term of sum =
 
     val variants = oneof[sum]
     val arity = variants.length
 
-    // The chain ends in an abort, which is a term of no value's type, so it is an `Expr`.
-    def dispatch(index: Int, chosen: Term of Int, tactic: Expr[Tactic[Protobuf.Error]])
-    :   Expr[sum] =
+    // The chain ends in an abort: a quote of `Nothing`, which is a term of any type wanted.
+    def dispatch(index: Int, chosen: Term of Int, tactic: Term of (? <: Tactic[Protobuf.Error]))
+    :   Term of sum =
 
       if index == arity then
         '{abort(Protobuf.Error(Protobuf.Error.Reason.MissingField(0)))(using $tactic)}
@@ -1296,8 +1298,8 @@ object inlining:
 
   // A field's tag, known at expansion: a single literal byte for a field number up to 15 —
   // nearly every field — and a varint beyond.
-  private def tagWrite(number: Int, code: Int, printer: Expr[AnyRef])(using Quotes)
-  :   Expr[Unit] =
+  private def tagWrite(number: Int, code: Int, printer: Term of AnyRef)(using Quotes)
+  :   Term of Unit =
 
     val tag = (number << 3) | code
 
@@ -1311,8 +1313,8 @@ object inlining:
     case _              => 0
 
   // The encoded length of a builtin scalar's payload, recording a string's.
-  private def scalarSize(kind: Int, value: Term, sizes: Expr[AnyRef])(using Quotes)
-  :   Expr[Int] =
+  private def scalarSize(kind: Int, value: Term, sizes: Term of AnyRef)(using Quotes)
+  :   Term of Int =
 
     kind.absolve match
       case KInt     => '{ProtobufPrinter.varintSize(${value.narrow[Int]}.toLong)}
@@ -1335,9 +1337,9 @@ object inlining:
 
   // The payload of a builtin scalar, after its tag.
   private def scalarWrite
-    ( kind: Int, value: Term, printer: Expr[AnyRef], sizes: Expr[AnyRef] )
+    ( kind: Int, value: Term, printer: Term of AnyRef, sizes: Term of AnyRef )
     ( using Quotes )
-  :   Expr[Unit] =
+  :   Term of Unit =
 
     kind.absolve match
       case KInt  => '{ProtobufPrinter.of($printer).varint(${value.narrow[Int]}.toLong)}
@@ -1366,10 +1368,10 @@ object inlining:
 
   // The elements of a gathered field, visited through an iterator by a local recursive
   // function: no lambda, so nothing is boxed and no `var` is captured.
-  private def summed[element: Lucid](iterable: Expr[Iterable[element]])
-    ( size: Expr[element] => Expr[Int] )
+  private def summed[element: Lucid](iterable: Term of Iterable[element])
+    ( size: Term of element => Term of Int )
     ( using Quotes )
-  :   Expr[Int] =
+  :   Term of Int =
 
     ' {
         val iterator = $iterable.iterator
@@ -1384,10 +1386,10 @@ object inlining:
         recur(0)
       }
 
-  private def visited[element: Lucid](iterable: Expr[Iterable[element]])
-    ( write: Expr[element] => Expr[Unit] )
+  private def visited[element: Lucid](iterable: Term of Iterable[element])
+    ( write: Term of element => Term of Unit )
     ( using Quotes )
-  :   Expr[Unit] =
+  :   Term of Unit =
 
     ' {
         val iterator = $iterable.iterator
@@ -1404,9 +1406,9 @@ object inlining:
   // The same two walks over a frozen array, by index: a `readUnchecked` on a concrete element
   // type is an unboxed array load.
   private def summedArray[element: Lucid](array: Expr[Array[element]])
-    ( size: Expr[element] => Expr[Int] )
+    ( size: Term of element => Term of Int )
     ( using Quotes )
-  :   Expr[Int] =
+  :   Term of Int =
 
     ' {
         def recur(index: Int, total: Int): Int =
@@ -1418,9 +1420,9 @@ object inlining:
       }
 
   private def visitedArray[element: Lucid](array: Expr[Array[element]])
-    ( write: Expr[element] => Expr[Unit] )
+    ( write: Term of element => Term of Unit )
     ( using Quotes )
-  :   Expr[Unit] =
+  :   Term of Unit =
 
     ' {
         def recur(index: Int): Unit =
@@ -1441,8 +1443,8 @@ object inlining:
 
   // A message in a field position: its size goes into a slot reserved before its children
   // are measured, and the field is its tag, the length prefix and the body.
-  private def framedSize(number: Int, body: Expr[Int], sizes: Expr[AnyRef])(using Quotes)
-  :   Expr[Int] =
+  private def framedSize(number: Int, body: Term of Int, sizes: Term of AnyRef)(using Quotes)
+  :   Term of Int =
 
     ' {
         val slot = ProtobufSizes.of($sizes).reserve()
@@ -1452,9 +1454,9 @@ object inlining:
       }
 
   private def framedWrite
-    ( number: Int, body: Expr[Unit], printer: Expr[AnyRef], sizes: Expr[AnyRef] )
+    ( number: Int, body: Term of Unit, printer: Term of AnyRef, sizes: Term of AnyRef )
     ( using Quotes )
-  :   Expr[Unit] =
+  :   Term of Unit =
 
     ' {
         ${tagWrite(number, 2, printer)}
@@ -1491,21 +1493,22 @@ object inlining:
     cache.active += name
     try generate finally cache.active -= name
 
-  private[locomotion] def productMeasure[product: Lucid](value: Expr[product], sizes: Expr[AnyRef])
+  private[locomotion] def productMeasure[product: Lucid]
+    ( value: Term of product, sizes: Term of AnyRef )
     ( using Quotes )
-  :   Expr[Int] =
+  :   Term of Int =
 
     productMeasure[product](value, sizes, continued())
 
   private def productMeasure[product: Lucid]
-    ( value: Expr[product], sizes: Expr[AnyRef], cache: Cache )
+    ( value: Term of product, sizes: Term of AnyRef, cache: Cache )
     ( using Quotes )
-  :   Expr[Int] =
+  :   Term of Int =
 
-    active[product, Expr[Int]](cache):
+    active[product, Term of Int](cache):
       val (fields, fieldTypes, numbers, plans) = productShape[product](cache)
 
-      val sizesOf: List[Expr[Int]] = List.range(0, fields.length).map: index =>
+      val sizesOf: List[Term of Int] = List.range(0, fields.length).map: index =>
         val number = numbers(index)
         val tag = ProtobufPrinter.tagSize(number)
         val field = value.untyped.select(fields(index))
@@ -1514,16 +1517,16 @@ object inlining:
           case '[fieldType] =>
             val typed = field.narrow[fieldType]
 
-            def seam: Expr[Int] =
+            def seam: Term of Int =
               ' {
                   val wire = ${seamEncode[fieldType](typed)}
                   ProtobufSizes.of($sizes).stash(wire)
                   ProtobufPrinter.fieldSize(${Term(number)}, wire)
                 }
 
-            def nominal: Expr[Int] = printableFor[fieldType] match
+            def nominal: Term of Int = printableFor[fieldType] match
               case Some(printable) =>
-                val body: Expr[Int] =
+                val body: Term of Int =
                   ' {
                       Protobuf.Printable.measureField[fieldType]
                         ( $printable.asInstanceOf[AnyRef], $typed, $sizes )
@@ -1560,7 +1563,7 @@ object inlining:
               case Plan.OptionalNested(instance, innerType0) if instance.prints =>
                 innerType0.absolve match
                   case '[inner] =>
-                    val present: Expr[inner] = '{$typed.asInstanceOf[inner]}
+                    val present: Term of inner = '{$typed.asInstanceOf[inner]}
 
                     val framed =
                       framedSize
@@ -1578,15 +1581,15 @@ object inlining:
 
                     // The walk over the field's elements: by index for a frozen array,
                     // through an iterator otherwise.
-                    val sumOver: (Expr[element] => Expr[Int]) => Expr[Int] =
+                    val sumOver: (Term of element => Term of Int) => Term of Int =
                       if isFrozenArray(fieldTypes(index))
                       then summedArray('{$typed.asInstanceOf[Array[element]]})
                       else summed(iterable)
 
                     element match
                       case Elem.Scalar(kind) =>
-                        def each(item: Expr[element]): Expr[Int] = scalarSize(kind, item, sizes)
-                        val runSize: Expr[Int] = sumOver(each)
+                        def each(item: Term of element): Term of Int = scalarSize(kind, item, sizes)
+                        val runSize: Term of Int = sumOver(each)
 
                         ' {
                             val run = $runSize
@@ -1597,7 +1600,7 @@ object inlining:
                           }
 
                       case Elem.Chunk(kind) =>
-                        def each(item: Expr[element]): Expr[Int] =
+                        def each(item: Term of element): Term of Int =
                           '{${Term(tag)} + ${scalarSize(kind, item, sizes)}}
 
                         sumOver(each)
@@ -1605,7 +1608,7 @@ object inlining:
                       case Elem.Nested(instance0, _) if instance0.prints =>
                         val instance = instance0.asInstanceOf[Inlinable { type Self = element }]
 
-                        def framed(item: Expr[element]): Expr[Int] =
+                        def framed(item: Term of element): Term of Int =
                           framedSize(number, instance.measure(item, sizes), sizes)
 
                         sumOver(framed)
@@ -1613,8 +1616,8 @@ object inlining:
                       case Elem.Nested(_, _) | Elem.Runtime(_) | Elem.Seam =>
                         printableFor[element] match
                           case Some(printable) =>
-                            def framed(item: Expr[element]): Expr[Int] =
-                              val body: Expr[Int] =
+                            def framed(item: Term of element): Term of Int =
+                              val body: Term of Int =
                                 ' {
                                     Protobuf.Printable.measureField[element]
                                       ( $printable.asInstanceOf[AnyRef], $item, $sizes )
@@ -1631,7 +1634,7 @@ object inlining:
 
                 // One entry field's size with its tag: a scalar in place, a message framed.
                 def entrySize(elem: Elem, tpe: Type, number: Int, item: Term)
-                :   Option[Expr[Int]] =
+                :   Option[Term of Int] =
 
                   elem match
                     case Elem.Scalar(kind) =>
@@ -1665,7 +1668,7 @@ object inlining:
                    case '[valueT] =>
                     val entries = '{$typed.asInstanceOf[Iterable[(keyT, valueT)]]}
 
-                    def entry(item: Expr[(keyT, valueT)]): Option[Expr[Int]] =
+                    def entry(item: Term of (keyT, valueT)): Option[Term of Int] =
                       for
                         keySize   <- entrySize(key, keyType, 1, '{$item._1})
                         valueSize <- entrySize(value, valueType, 2, '{$item._2})
@@ -1683,24 +1686,24 @@ object inlining:
               case _ =>
                 nominal
 
-      sizesOf.foldLeft[Expr[Int]](Term(0)): (total, size) => '{$total + $size}
+      sizesOf.foldLeft[Term of Int](Term(0)): (total, size) => '{$total + $size}
 
   private[locomotion] def productWrite[product: Lucid]
-    ( value: Expr[product], printer: Expr[AnyRef], sizes: Expr[AnyRef] )
+    ( value: Term of product, printer: Term of AnyRef, sizes: Term of AnyRef )
     ( using Quotes )
-  :   Expr[Unit] =
+  :   Term of Unit =
 
     productWrite[product](value, printer, sizes, continued())
 
   private def productWrite[product: Lucid]
-    ( value: Expr[product], printer: Expr[AnyRef], sizes: Expr[AnyRef], cache: Cache )
+    ( value: Term of product, printer: Term of AnyRef, sizes: Term of AnyRef, cache: Cache )
     ( using Quotes )
-  :   Expr[Unit] =
+  :   Term of Unit =
 
-    active[product, Expr[Unit]](cache):
+    active[product, Term of Unit](cache):
       val (fields, fieldTypes, numbers, plans) = productShape[product](cache)
 
-      val writes: List[Expr[Unit]] = List.range(0, fields.length).map: index =>
+      val writes: List[Term of Unit] = List.range(0, fields.length).map: index =>
         val number = numbers(index)
         val field = value.untyped.select(fields(index))
 
@@ -1708,21 +1711,21 @@ object inlining:
           case '[fieldType] =>
             val typed = field.narrow[fieldType]
 
-            def seam: Expr[Unit] =
+            def seam: Term of Unit =
               ' {
                   ProtobufPrinter.of($printer).field
                     ( ${Term(number)}, ProtobufSizes.of($sizes).unstash().asInstanceOf[Protobuf] )
                 }
 
-            def tagged(kind: Int, item: Term): Expr[Unit] =
+            def tagged(kind: Int, item: Term): Term of Unit =
               ' {
                   ${tagWrite(number, wireCode(kind), printer)}
                   ${scalarWrite(kind, item, printer, sizes)}
                 }
 
-            def nominal: Expr[Unit] = printableFor[fieldType] match
+            def nominal: Term of Unit = printableFor[fieldType] match
               case Some(printable) =>
-                val body: Expr[Unit] =
+                val body: Term of Unit =
                   ' {
                       Protobuf.Printable.writeField[fieldType]
                         ( $printable.asInstanceOf[AnyRef], $typed, $printer, $sizes )
@@ -1758,7 +1761,7 @@ object inlining:
               case Plan.OptionalNested(instance, innerType0) if instance.prints =>
                 innerType0.absolve match
                   case '[inner] =>
-                    val present: Expr[inner] = '{$typed.asInstanceOf[inner]}
+                    val present: Term of inner = '{$typed.asInstanceOf[inner]}
 
                     val framed =
                       framedWrite
@@ -1774,17 +1777,17 @@ object inlining:
                   case '[element] =>
                     val iterable = '{$typed.asInstanceOf[Iterable[element]]}
 
-                    val eachOver: (Expr[element] => Expr[Unit]) => Expr[Unit] =
+                    val eachOver: (Term of element => Term of Unit) => Term of Unit =
                       if isFrozenArray(fieldTypes(index))
                       then visitedArray('{$typed.asInstanceOf[Array[element]]})
                       else visited(iterable)
 
                     element match
                       case Elem.Scalar(kind) =>
-                        def each(item: Expr[element]): Expr[Unit] =
+                        def each(item: Term of element): Term of Unit =
                           scalarWrite(kind, item, printer, sizes)
 
-                        val walk: Expr[Unit] = eachOver(each)
+                        val walk: Term of Unit = eachOver(each)
 
                         ' {
                             val run = ProtobufSizes.of($sizes).next()
@@ -1801,7 +1804,7 @@ object inlining:
                       case Elem.Nested(instance0, _) if instance0.prints =>
                         val instance = instance0.asInstanceOf[Inlinable { type Self = element }]
 
-                        def framed(item: Expr[element]): Expr[Unit] =
+                        def framed(item: Term of element): Term of Unit =
                           framedWrite(number, instance.write(item, printer, sizes), printer, sizes)
 
                         eachOver(framed)
@@ -1809,8 +1812,8 @@ object inlining:
                       case Elem.Nested(_, _) | Elem.Runtime(_) | Elem.Seam =>
                         printableFor[element] match
                           case Some(printable) =>
-                            def framed(item: Expr[element]): Expr[Unit] =
-                              val body: Expr[Unit] =
+                            def framed(item: Term of element): Term of Unit =
+                              val body: Term of Unit =
                                 ' {
                                     Protobuf.Printable.writeField[element]
                                       ( $printable.asInstanceOf[AnyRef], $item, $printer, $sizes )
@@ -1826,7 +1829,7 @@ object inlining:
               case Plan.MapGather(key, keyType, value, valueType) =>
 
                 def entryWrite(elem: Elem, tpe: Type, number: Int, item: Term)
-                :   Option[Expr[Unit]] =
+                :   Option[Term of Unit] =
 
                   elem match
                     case Elem.Scalar(kind) =>
@@ -1861,7 +1864,7 @@ object inlining:
                    case '[valueT] =>
                     val entries = '{$typed.asInstanceOf[Iterable[(keyT, valueT)]]}
 
-                    def entry(item: Expr[(keyT, valueT)]): Option[Expr[Unit]] =
+                    def entry(item: Term of (keyT, valueT)): Option[Term of Unit] =
                       for
                         keyWrite   <- entryWrite(key, keyType, 1, '{$item._1})
                         valueWrite <- entryWrite(value, valueType, 2, '{$item._2})
@@ -1878,40 +1881,42 @@ object inlining:
               case _ =>
                 nominal
 
-      Expr.block(writes, '{()})
+      Term.Block(writes.to(proscenium.List), '{()}).narrow[Unit]
 
   // A oneof is a message holding one field, numbered by the variant's
   // declaration order — `EncodableDerivation.disjunction`'s bytes. The
   // variants are tried in order; the last needs no test, the sum being
   // sealed.
-  private[locomotion] def sumMeasure[sum: Lucid](value: Expr[sum], sizes: Expr[AnyRef])
+  private[locomotion] def sumMeasure[sum: Lucid](value: Term of sum, sizes: Term of AnyRef)
     ( using Quotes )
-  :   Expr[Int] =
+  :   Term of Int =
 
     sumDispatch[sum, Int](value, continued()):
-      [variant] => (index: Int, instance: Inlinable { type Self = variant }, item: Expr[variant]) =>
-        (tpe: Lucid[variant]) ?=> framedSize(index + 1, instance.measure(item, sizes), sizes)
+      [variant] =>
+        (index: Int, instance: Inlinable { type Self = variant }, item: Term of variant) =>
+          (tpe: Lucid[variant]) ?=> framedSize(index + 1, instance.measure(item, sizes), sizes)
 
   private[locomotion] def sumWrite[sum: Lucid]
-    ( value: Expr[sum], printer: Expr[AnyRef], sizes: Expr[AnyRef] )
+    ( value: Term of sum, printer: Term of AnyRef, sizes: Term of AnyRef )
     ( using Quotes )
-  :   Expr[Unit] =
+  :   Term of Unit =
 
     sumDispatch[sum, Unit](value, continued()):
-      [variant] => (index: Int, instance: Inlinable { type Self = variant }, item: Expr[variant]) =>
-        (tpe: Lucid[variant]) ?=>
-          framedWrite(index + 1, instance.write(item, printer, sizes), printer, sizes)
+      [variant] =>
+        (index: Int, instance: Inlinable { type Self = variant }, item: Term of variant) =>
+          (tpe: Lucid[variant]) ?=>
+            framedWrite(index + 1, instance.write(item, printer, sizes), printer, sizes)
 
-  private def sumDispatch[sum: Lucid, result: Lucid](value: Expr[sum], cache: Cache)
-    ( body: [variant] => (Int, Inlinable { type Self = variant }, Expr[variant])
-                         -> Lucid[variant] ?-> Expr[result] )
+  private def sumDispatch[sum: Lucid, result: Lucid](value: Term of sum, cache: Cache)
+    ( body: [variant] => (Int, Inlinable { type Self = variant }, Term of variant)
+                         -> Lucid[variant] ?-> Term of result )
     ( using Quotes )
-  :   Expr[result] =
+  :   Term of result =
 
-    active[sum, Expr[result]](cache):
+    active[sum, Term of result](cache):
       val variants = oneof[sum]
 
-      def dispatch(index: Int): Expr[result] =
+      def dispatch(index: Int): Term of result =
         variants(index)(1).absolve match
           case '[type variantType <: sum; variantType] =>
             val instance = resolve[variantType](cache).getOrElse:
