@@ -281,7 +281,7 @@ object Term extends scala.caps.Pure, TermShapes:
     // The term which selects a member of this one: a method or a field of its type.
     def select(member: Symbol.Method | Symbol.Field)(using Quotes): Term =
       given Contexts.Context = context
-      wrapTerm(term.tree.select(member.raw))
+      positioned(term.tree.select(member.raw))
 
     // The term which selects the member of a given name, where this term's type has one
     // member of that name; one of several overloads is selected by its symbol.

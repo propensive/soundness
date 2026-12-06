@@ -290,7 +290,7 @@ object Symbol extends scala.caps.Pure:
     extension (symbol: Module)
       def ref(using Quotes): Term =
         given Contexts.Context = context
-        wrapTerm(tpd.ref(symbol.raw))
+        positioned(tpd.ref(symbol.raw))
 
       // The methods an object has, its own and those it inherits; and those it declares itself.
       def methods(using Quotes): List[Method] =
@@ -404,7 +404,7 @@ object Symbol extends scala.caps.Pure:
     extension (symbol: Field)
       def ref(using Quotes): Term =
         given Contexts.Context = context
-        wrapTerm(tpd.ref(symbol.raw))
+        positioned(tpd.ref(symbol.raw))
 
       // What the field is defined as, where the compiler has its definition: it has that of a
       // field defined in the source file being compiled, and not, as a rule, of any other.
