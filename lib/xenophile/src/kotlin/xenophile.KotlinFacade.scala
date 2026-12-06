@@ -34,12 +34,14 @@ package xenophile
 
 import scala.collection.immutable.Seq
 import scala.collection.immutable.{List, Nil, ::}
-import scala.quoted.*
+import scala.quoted.{Expr, Quotes}
 
 import anticipation.*
 import denominative.*
 import fulminate.*
+import gigantism.*
 import gossamer.*
+import prepositional.*
 import rudiments.*
 import symbolism.*
 import vacuous.*
@@ -59,18 +61,61 @@ import rudiments.sortingAlgorithms.timsort
 // results into `Optional`s. `kotlin.String` results become `Text`; other Kotlin-typed results
 // wrap as further facades.
 object KotlinFacade:
-  // `Xenophile.refinements` is Gigantism's, and this engine is still written against the stock
-  // API (see the report): the type members of a refinement, as the stock API has them.
-  private[xenophile] def refinements(using quotes: Quotes)(repr: quotes.reflect.TypeRepr)
-  :   scala.collection.immutable.Map[Text, quotes.reflect.TypeRepr] =
+  // A method's signature in a value of a given type: its parameters' names and their types, with
+  // the type's own arguments in place of its class's parameters, and what the method gives.
+  private case class Signature(names: List[Text], parameters: List[Type], result: Type)
 
-    Xenophile.refinements(gigantism.Type(repr)).view.mapValues(_.repr).toMap
+  private def signature(tpe: Type, method: Symbol.Method)(using Quotes): Optional[Signature] =
+    tpe.memberType(method) match
+      case method: Type.Method =>
+        Signature
+          ( proscenium.List.iterator(method.names).toList,
+            proscenium.List.iterator(method.parameters).toList,
+            method.result )
+
+      case _ =>
+        Unset
+
+  private def parameterTypes(tpe: Type, method: Symbol.Method)(using Quotes)
+  :   Optional[List[Type]] =
+
+    signature(tpe, method).let(_.parameters)
+
+  // The one parameter of a method which takes exactly one: a setter's.
+  private def parameterOf(tpe: Type, method: Symbol.Method)(using Quotes): Optional[Type] =
+    parameterTypes(tpe, method).or(Nil) match
+      case parameter :: Nil => parameter
+      case _                => Unset
+
+  // The methods of a JVM name which a class has, its own and those it inherits: every overload.
+  private def overloads(classSymbol: Symbol.Class, name: Text)(using Quotes)
+  :   List[Symbol.Method] =
+
+    proscenium.List.iterator(classSymbol.methods(name)).toList
+
+  // A static field of a JVM class, read: it is a value of the object the compiler gives every
+  // Java class for its statics.
+  private def static(classSymbol: Symbol.Class, name: Text)(using Quotes): Optional[Term] =
+    classSymbol.companion.let { module => module.value(name).let(module.ref.select(_)) }
+
+  private def cast(term: Term, tpe: Type)(using Quotes): Term =
+    Term.TypeApply(term.select(t"asInstanceOf"), tpe)
+
+  // The JVM class which a facade's underlying type is an instance of.
+  private def jvmClass(tpe: Type)(using Quotes): Symbol.Class =
+    tpe.classSymbol.or(halt(m"not a class type"))
+
+  // The terms of the arguments of a `Dynamic` application, which are written out one by one.
+  private def operands(arguments: Term of Seq[Any])(using Quotes): List[Term] = arguments match
+    case Term.Varargs(terms) => proscenium.List.iterator(terms).toList
+    case _                   => halt(m"the arguments must be passed directly")
+
+  private def literal(name: Term of String)(using Quotes): Text =
+    name.value.or(halt(m"the member's name must be a literal")).tt
 
   // The full applied Scala type of the facade's underlying value, from its `Transport`.
-  private def transport(using quotes: Quotes)(self: Expr[Facade]): quotes.reflect.TypeRepr =
-    import quotes.reflect.*
-
-    val recorded = refinements(self.asTerm.tpe.widen).to(Map)(t"Transport").or:
+  private def transport(self: Term)(using Quotes): Type =
+    val recorded = Xenophile.refinements(self.tpe.widen).to(Map)(t"Transport").or:
       halt(m"the facade does not record its underlying type")
 
     // The companion of a Kotlin class, a nested Java class reached through a static field, can
@@ -78,24 +123,24 @@ object KotlinFacade:
     // the module the compiler gives every Java class for its statics. An intersection of the
     // two has no class symbol, so the side which names a class is taken, the class first.
     recorded.dealias match
-      case AndType(left, right) if recorded.classSymbol.isEmpty =>
-        if left.classSymbol.isDefined then left else right
+      case Type.Intersection(left, right) if recorded.classSymbol.absent =>
+        if left.classSymbol.present then left else right
 
       case _ =>
         recorded
 
-  private def classNameOf(using quotes: Quotes)(repr: quotes.reflect.TypeRepr): Text =
+  private def classNameOf(tpe: Type)(using Quotes): Text =
     // A nested Java class's owner may surface as the module class (`Regex$.Companion`);
     // normalizing to plain dots leaves `KotlinDialect` to derive the `$`-separated binary name.
-    repr.dealias.classSymbol.map(_.fullName.replace("$.", ".").nn.tt).getOrElse:
-      halt(m"${repr.show} does not name a class")
+    tpe.dealias.classSymbol.let(_.fullName.s.replace("$.", ".").nn.tt).or:
+      halt(m"${tpe.show} does not name a class")
 
   // Renders a foreign type in Kotlin syntax — simple names, `?` for nullability — for
   // diagnostics that quote the API as its author declared it.
   private[xenophile] def kotlinType(tpe: Foreign.Type): Text = tpe match
     case Foreign.Type.Union(members) =>
       // `filter` stays on the `stdlib` view because the `List(…)` extractor in scope here is
-      // the stdlib's (this file builds `quotes.reflect` trees).
+      // the stdlib's (this file slices and zips argument lists by position).
       members.stdlib.filter(_ != Foreign.Type.Named(t"null")) match
         case List(inner) if members.size == 2 => t"${kotlinType(inner)}?"
         case _                                => members.map(kotlinType).join(t" | ")
@@ -125,12 +170,12 @@ object KotlinFacade:
 
   // Kotlin value classes mangle their members' JVM names (`-impl` hashes); such members are
   // not yet callable, and say so rather than failing obscurely downstream.
-  private def mangled(using Quotes)(className: Text, member: KotlinDialect.JvmMember): Unit =
+  private def mangled(className: Text, member: KotlinDialect.JvmMember)(using Quotes): Unit =
     if member.jvmName.s.contains("-") then
       val jvmName = member.jvmName
       halt(m"$jvmName of $className involves an unsupported Kotlin value class")
 
-  private def missing(using Quotes)(className: Text, name: Text): Nothing =
+  private def missing(className: Text, name: Text)(using Quotes): Nothing =
     val candidates = similar(className, name)
 
     if candidates.nil then halt(m"$className has no member $name")
@@ -151,40 +196,45 @@ object KotlinFacade:
 
   // Strips the explicit-nulls artifacts from a Java-typed result so the facade's types are
   // definite: the runtime null case is handled by the `Optional` wrapping, driven by metadata.
-  private def solid(using quotes: Quotes)(repr: quotes.reflect.TypeRepr)
-  :   quotes.reflect.TypeRepr =
+  private def solid(tpe: Type)(using Quotes): Type = tpe.widen match
+    case Type.Union(left, right) if right =:= Type[Null] => solid(left)
+    case Type.Flexible(underlying)                       => solid(underlying)
+    case Type.Annotated(underlying)                      => solid(underlying)
+    case other                                           => other
 
-    import quotes.reflect.*
+  // The meaningful end of a wildcard type argument, and any other argument as it is. Java and
+  // Kotlin emit use-site variance (`? super P`, `? extends R`), which reflects as bounds rather
+  // than types: a wildcard collapses to its lower bound when it has one (the parameter position
+  // of a consumer-like interface), otherwise to its upper bound.
+  private def definite(argument: Type)(using Quotes): Type = argument match
+    case Type.Bounds(low, high) => if low =:= Type[Nothing] then solid(high) else solid(low)
+    case other                  => solid(other)
 
-    repr.widen match
-      case OrType(left, right) if right =:= TypeRepr.of[Null] => solid(left)
-      case FlexibleType(underlying)                           => solid(underlying)
-      case AnnotatedType(underlying, _)                       => solid(underlying)
-      case other                                              => other
+  // Whether a type is an application of the same type constructor as another. The blessed
+  // aliases are opaque, so wildcard applications are unreducible and `<:<` cannot see through
+  // them; a type is classified by its constructor's own definition instead.
+  private def constructed(tpe: Type, like: Type)(using Quotes): Boolean =
+    def constructor(tpe: Type): Optional[Symbol] = tpe match
+      case Type.Applied(base, _*) => base.symbol
+      case other                  => other.symbol
+
+    constructor(like).lay(false) { wanted => constructor(tpe).lay(false)(_ == wanted) }
+
+  // Wraps a raw value as a facade of `tpe`, carrying the same function-typed `Selectable`
+  // refinement `make` produces — so a facade *returned from a method call* also lets bare lambdas
+  // infer against its own functional-interface methods, not only a freshly-constructed one.
+  private def refinedFacade(value: Term, tpe: Type)(using Quotes): Term =
+    val facade: Term = tpe.absolve match
+      case '[u] => '{Facade[u]($value.asInstanceOf[u])}
+
+    // Cast to the refinement at term level: binding it as a type (`'[refined]`) would let its
+    // function members' capture sets escape the nested quote.
+    cast(facade, functionRefinement(tpe))
 
   // Refines a raw call into the facade-typed result: `kotlin.String` reads as `Text`, a
   // nullable result wraps as an `Optional`, primitives and substituted type parameters pass
   // through, and any other Kotlin-typed result wraps as a further `Facade`.
-  // Wraps a raw value as a facade of `repr`, carrying the same function-typed `Selectable`
-  // refinement `make` produces — so a facade *returned from a method call* also lets bare lambdas
-  // infer against its own functional-interface methods, not only a freshly-constructed one.
-  private def refinedFacade(using quotes: Quotes)
-    ( value: Expr[Any], repr: quotes.reflect.TypeRepr )
-  :   Expr[Any] =
-
-    import quotes.reflect.*
-
-    val facade = repr.asType.absolve match
-      case '[u] => '{Facade[u]($value.asInstanceOf[u])}.asTerm
-
-    // Cast to the refinement at term level: binding it as a type (`'[refined]`) would let its
-    // function members' capture sets escape the nested quote.
-    TypeApply(Select.unique(facade, "asInstanceOf"), List(Inferred(functionRefinement(repr))))
-    . asExprOf[Any]
-
-  private def refined(using quotes: Quotes)(call: quotes.reflect.Term, km: Foreign.Type)
-  :   Expr[Any] =
-
+  private def refined(call: Term, km: Foreign.Type)(using Quotes): Term =
     val (inner, nullable) = denull(km)
 
     def passthrough(name: Text): Boolean =
@@ -197,80 +247,70 @@ object KotlinFacade:
 
     if nullable then inner match
       case Foreign.Type.Named(t"kotlin.String" | t"kotlin.CharSequence") =>
-        '{Optional(${call.asExpr}.asInstanceOf[Text | Null])}
+        '{Optional($call.asInstanceOf[Text | Null])}
 
       // A nullable primitive arrives boxed; absence maps to `Unset` and presence unboxes.
       case Foreign.Type.Named(t"kotlin.Int") =>
-        '{Optional(${call.asExpr}.asInstanceOf[java.lang.Integer | Null]).let(_.intValue)}
+        '{Optional($call.asInstanceOf[java.lang.Integer | Null]).let(_.intValue)}
 
       case Foreign.Type.Named(t"kotlin.Long") =>
-        '{Optional(${call.asExpr}.asInstanceOf[java.lang.Long | Null]).let(_.longValue)}
+        '{Optional($call.asInstanceOf[java.lang.Long | Null]).let(_.longValue)}
 
       case Foreign.Type.Named(t"kotlin.Short") =>
-        '{Optional(${call.asExpr}.asInstanceOf[java.lang.Short | Null]).let(_.shortValue)}
+        '{Optional($call.asInstanceOf[java.lang.Short | Null]).let(_.shortValue)}
 
       case Foreign.Type.Named(t"kotlin.Byte") =>
-        '{Optional(${call.asExpr}.asInstanceOf[java.lang.Byte | Null]).let(_.byteValue)}
+        '{Optional($call.asInstanceOf[java.lang.Byte | Null]).let(_.byteValue)}
 
       case Foreign.Type.Named(t"kotlin.Boolean") =>
-        '{Optional(${call.asExpr}.asInstanceOf[java.lang.Boolean | Null]).let(_.booleanValue)}
+        '{Optional($call.asInstanceOf[java.lang.Boolean | Null]).let(_.booleanValue)}
 
       case Foreign.Type.Named(t"kotlin.Double") =>
-        '{Optional(${call.asExpr}.asInstanceOf[java.lang.Double | Null]).let(_.doubleValue)}
+        '{Optional($call.asInstanceOf[java.lang.Double | Null]).let(_.doubleValue)}
 
       case Foreign.Type.Named(t"kotlin.Float") =>
-        '{Optional(${call.asExpr}.asInstanceOf[java.lang.Float | Null]).let(_.floatValue)}
+        '{Optional($call.asInstanceOf[java.lang.Float | Null]).let(_.floatValue)}
 
       case Foreign.Type.Named(t"kotlin.Char") =>
-        '{Optional(${call.asExpr}.asInstanceOf[java.lang.Character | Null]).let(_.charValue)}
+        '{Optional($call.asInstanceOf[java.lang.Character | Null]).let(_.charValue)}
 
       // A substituted type parameter is already the user's own Scala type: no facade wrapping.
-      case Foreign.Type.Named(name) if passthrough(name) => underlying.asType.absolve match
-        case '[u] => '{Optional(${call.asExpr}.asInstanceOf[u | Null])}
+      case Foreign.Type.Named(name) if passthrough(name) => underlying.absolve match
+        case '[u] => '{Optional($call.asInstanceOf[u | Null])}
 
-      case _ => underlying.asType.absolve match
+      case _ => underlying.absolve match
         case '[u] =>
-          '{Optional(${call.asExpr}.asInstanceOf[u | Null]).let { value => Facade[u](value) }}
+          '{Optional($call.asInstanceOf[u | Null]).let { value => Facade[u](value) }}
 
     else inner match
       case Foreign.Type.Named(t"kotlin.String" | t"kotlin.CharSequence") =>
-        '{${call.asExpr}.asInstanceOf[Text]}
+        '{$call.asInstanceOf[Text]}
 
       // Cast to the definite (null-stripped) type: Kotlin declares the result non-nullable,
       // which the Java view of the signature cannot express.
-      case Foreign.Type.Named(name) if passthrough(name) => underlying.asType.absolve match
-        case '[u] => '{${call.asExpr}.asInstanceOf[u]}
+      case Foreign.Type.Named(name) if passthrough(name) => underlying.absolve match
+        case '[u] => '{$call.asInstanceOf[u]}
 
       case _ =>
-        refinedFacade(call.asExpr, underlying)
+        refinedFacade(call, underlying)
 
   // The receiver, unwrapped and cast to its full applied Scala type, so that member selection
   // substitutes the class's type parameters (`getFirst` on a `Pair[Text, Text]` types as
   // `Text`) without consulting the metadata.
-  private def receiver(using quotes: Quotes)
-    ( self: Expr[Facade], repr: quotes.reflect.TypeRepr )
-  :   quotes.reflect.Term =
-
-    import quotes.reflect.*
-
-    repr.asType.absolve match
-      case '[u] => '{$self.raw.asInstanceOf[u]}.asTerm
+  private def receiver(self: Term of Facade, tpe: Type)(using Quotes): Term =
+    tpe.absolve match
+      case '[u] => '{$self.raw.asInstanceOf[u]}
 
   // Whether an argument can satisfy a JVM parameter type, given Kotlin's view of the boundary:
   // a conforming value always can; `Text` satisfies any parameter that accepts a `String` or
   // `CharSequence`; a `Facade` satisfies a parameter its underlying type conforms to.
-  private def satisfies(using quotes: Quotes)
-    ( argument: quotes.reflect.Term, parameter: quotes.reflect.TypeRepr )
-  :   Boolean =
-
-    import quotes.reflect.*
-
+  private def satisfies(argument: Term, parameter: Type)(using Quotes): Boolean =
     val target = solid(parameter)
-    val textual = argument.tpe.widen <:< TypeRepr.of[Text]
-    val stringy = TypeRepr.of[String] <:< target || target =:= TypeRepr.of[CharSequence]
+    val textual = argument.tpe.widen <:< Type[Text]
+    val stringy = Type[String] <:< target || target =:= Type[CharSequence]
 
     val transported =
-      refinements(argument.tpe.widen).to(Map)(t"Transport").lay(false)(_ <:< target)
+      Xenophile.refinements(argument.tpe.widen).to(Map)(t"Transport").lay(false)(_ <:< target)
 
     val direct = argument.tpe.widen <:< target || (textual && stringy) || transported
 
@@ -284,145 +324,106 @@ object KotlinFacade:
 
   // Whether a Scala collection argument can satisfy a Java collection parameter through an
   // `asJava` view (constant-time, no copy).
-  private def collectionCompatible(using quotes: Quotes)
-    ( argument: quotes.reflect.TypeRepr, target: quotes.reflect.TypeRepr )
-  :   Boolean =
-
-    import quotes.reflect.*
-
-    // The blessed aliases are opaque, so wildcard applications are unreducible and `<:<`
-    // cannot see through them; classify by the alias's type symbol instead.
-    def constructorOf(repr: TypeRepr): Symbol = repr match
-      case AppliedType(base, _) => base.typeSymbol
-      case other                => other.typeSymbol
-
+  private def collectionCompatible(argument: Type, target: Type)(using Quotes): Boolean =
     val mapLike =
-      target <:< TypeRepr.of[java.util.Map[?, ?]] &&
-        constructorOf(argument) == constructorOf(TypeRepr.of[Map[Any, Any]])
+      target <:< Type[java.util.Map[?, ?]] && constructed(argument, Type[Map[Any, Any]])
 
-    val setLike =
-      target <:< TypeRepr.of[java.util.Set[?]] &&
-        constructorOf(argument) == constructorOf(TypeRepr.of[Set[Any]])
+    val setLike = target <:< Type[java.util.Set[?]] && constructed(argument, Type[Set[Any]])
 
     val seqLike =
-      target <:< TypeRepr.of[java.util.Collection[?]] &&
-        (argument <:< TypeRepr.of[Seq[?]] ||
-          constructorOf(argument) == constructorOf(TypeRepr.of[proscenium.List[Any]]))
+      target <:< Type[java.util.Collection[?]] &&
+        (argument <:< Type[Seq[?]] || constructed(argument, Type[proscenium.List[Any]]))
 
     mapLike || setLike || seqLike
 
-  private def collectionAdapted(using quotes: Quotes)
-    ( argument: quotes.reflect.Term, target: quotes.reflect.TypeRepr )
-  :   Optional[quotes.reflect.Term] =
-
-    import quotes.reflect.*
-
+  private def collectionAdapted(argument: Term, target: Type)(using Quotes): Optional[Term] =
     val tpe = argument.tpe.widen
 
     if !collectionCompatible(tpe, solid(target)) then Unset else
-      val view =
-        def constructorOf(repr: TypeRepr): Symbol = repr match
-          case AppliedType(base, _) => base.typeSymbol
-          case other                => other.typeSymbol
-
-        val constructor = constructorOf(tpe)
-
-        if constructor == constructorOf(TypeRepr.of[Map[Any, Any]]) then
+      val view: Term =
+        if constructed(tpe, Type[Map[Any, Any]]) then
           ' {
               scala.jdk.javaapi.CollectionConverters.asJava
-                ( ${argument.asExprOf[Any]}.asInstanceOf[scala.collection.immutable.Map[?, ?]] )
+                ( $argument.asInstanceOf[scala.collection.immutable.Map[?, ?]] )
             }
-        else if constructor == constructorOf(TypeRepr.of[Set[Any]]) then
+        else if constructed(tpe, Type[Set[Any]]) then
           ' {
               scala.jdk.javaapi.CollectionConverters.asJava
-                ( ${argument.asExprOf[Any]}.asInstanceOf[scala.collection.immutable.Set[?]] )
+                ( $argument.asInstanceOf[scala.collection.immutable.Set[?]] )
             }
         else
           ' {
               scala.jdk.javaapi.CollectionConverters.asJava
-                ( ${argument.asExprOf[Any]}.asInstanceOf[scala.collection.immutable.Seq[?]] )
+                ( $argument.asInstanceOf[scala.collection.immutable.Seq[?]] )
             }
 
-      TypeApply(Select.unique(view.asTerm, "asInstanceOf"), List(Inferred(solid(target))))
+      cast(view, solid(target))
 
-  // The arity of a Kotlin function type, when the parameter is one.
   // A Java functional interface's single abstract method and its arity, when the parameter is
   // one (`Runnable`, `View.OnClickListener`, `java.util.function.*`, …). Kotlin's `FunctionN`
   // types are handled separately, since their adaptation implements a known interface directly.
-  private def isJavaFunctionalInterface(using quotes: Quotes)(symbol: quotes.reflect.Symbol)
-  :   Boolean =
+  private def isJavaFunctionalInterface(symbol: Symbol.Class)(using Quotes): Boolean =
+    symbol.interface && symbol.foreign && !symbol.fullName.s.startsWith("kotlin.jvm.functions.")
 
-    import quotes.reflect.*
-    val java = symbol.flags.is(Flags.Trait) && symbol.flags.is(Flags.JavaDefined)
-    java && !symbol.fullName.startsWith("kotlin.jvm.functions.")
-
-  private def javaSam(using quotes: Quotes)(target: quotes.reflect.TypeRepr)
-  :   Optional[(quotes.reflect.Symbol, Int)] =
-
-    import quotes.reflect.*
-
+  private def javaSam(target: Type)(using Quotes): Optional[(Symbol.Method, Int)] =
     // A Java method's parameter arrives as a flexible/nullable type (`Predicate[…] | Null`)
     // under explicit nulls; strip that first, or the interface's class symbol is invisible.
     solid(target).classSymbol match
-      case Some(symbol) if isJavaFunctionalInterface(symbol) =>
+      case Symbol.Class(symbol) if isJavaFunctionalInterface(symbol) =>
         // A functional interface has one abstract method — but, as Java's own rule allows, not
         // counting public `Object` methods it redeclares (`Comparator` redeclares `equals`).
-        val objectMethods = Set("equals", "hashCode", "toString")
+        val objectMethods = Set(t"equals", t"hashCode", t"toString")
 
-        val abstractMethods = symbol.methodMembers.filter: method =>
-          val deferred = method.flags.is(Flags.Deferred) && !method.flags.is(Flags.Synthetic)
-          deferred && !objectMethods.has(method.name)
+        val abstractMethods = proscenium.List.iterator(symbol.methods).filter: method =>
+          method.deferred && !method.synthetic && !objectMethods.has(method.name)
 
-        abstractMethods match
-          case List(method) => (method, method.paramSymss.flatten.length)
-          case _            => Unset
+        abstractMethods.toList match
+          case List(method) =>
+            val arity = proscenium.List.iterator(method.parameters).map(proscenium.List.size(_)).sum
+            (method, arity)
+
+          case _ =>
+            Unset
 
       case _ =>
         Unset
 
-  // Whether a *typed* Scala lambda can satisfy a Java functional-interface parameter. (An
+  // Whether a *typed* Scala lambda can satisfy a functional parameter of a given arity. (An
   // untyped lambda never reaches the macro: `Dynamic` gives arguments no expected type, so a
   // lambda's parameter types must be written — `(_: View) => …` — though a `() => …` lambda is
   // always fully typed.)
-  private def proxyCompatible(using quotes: Quotes)
-    ( argument: quotes.reflect.Term, target: quotes.reflect.TypeRepr )
-  :   Boolean =
+  private def callable(argument: Term, arity: Int)(using Quotes): Boolean = arity match
+    case 0 => argument.tpe.widen <:< Type.untyped[() => Any]
+    case 1 => argument.tpe.widen <:< Type.untyped[Nothing => Any]
+    case 2 => argument.tpe.widen <:< Type.untyped[(Nothing, Nothing) => Any]
+    case _ => false
 
-    import quotes.reflect.*
-
-    javaSam(target).lay(false): (_, arity) =>
-      arity match
-        case 0 => argument.tpe.widen <:< TypeRepr.of[() => Any]
-        case 1 => argument.tpe.widen <:< TypeRepr.of[Nothing => Any]
-        case 2 => argument.tpe.widen <:< TypeRepr.of[(Nothing, Nothing) => Any]
-        case _ => false
+  private def proxyCompatible(argument: Term, target: Type)(using Quotes): Boolean =
+    javaSam(target).lay(false): sam => callable(argument, sam(1))
 
   // Adapts a typed Scala lambda to a Java functional interface through a dynamic proxy: the
   // proxy answers `equals`/`hashCode`/`toString` itself and forwards the single abstract method
   // to the lambda, unwrapping any facade result. The `Proxy` machinery costs a reflective
   // dispatch per invocation — negligible for callbacks like click listeners.
-  private def proxyAdapted(using quotes: Quotes)
-    ( argument: quotes.reflect.Term, target: quotes.reflect.TypeRepr )
-  :   Optional[quotes.reflect.Term] =
-
-    import quotes.reflect.*
-
-    javaSam(target).let: (_, arity) =>
+  private def proxyAdapted(argument: Term, target: Type)(using Quotes): Optional[Term] =
+    javaSam(target).let: sam =>
       val interface = solid(target)
 
-      interface.asType.absolve match
+      interface.absolve match
         case '[i] =>
-          val handler: Expr[(scala.Array[Object | Null] | Null) => Object | Null] = arity match
+          // The handler and the lambdas it calls are functions, whose types capture, so they
+          // are held as `Expr`s and not as terms.
+          val handler: Expr[(scala.Array[Object | Null] | Null) => Object | Null] = sam(1) match
             case 0 =>
-              val lambda = argument.asExprOf[() => Any]
+              val lambda = '{$argument.asInstanceOf[() => Any]}
               '{_ => Kotlin.Runtime.dispatch($lambda())}
 
             case 1 =>
-              val lambda = '{${argument.asExpr}.asInstanceOf[Any => Any]}
+              val lambda = '{$argument.asInstanceOf[Any => Any]}
               '{args => Kotlin.Runtime.dispatch($lambda(args.nn(0)))}
 
             case 2 =>
-              val lambda = '{${argument.asExpr}.asInstanceOf[(Any, Any) => Any]}
+              val lambda = '{$argument.asInstanceOf[(Any, Any) => Any]}
               '{args => Kotlin.Runtime.dispatch($lambda(args.nn(0), args.nn(1)))}
 
             case _ =>
@@ -431,9 +432,9 @@ object KotlinFacade:
           // `classOf[Interface]` reaches the interface's runtime `Class` from its type, avoiding
           // any reconstruction of the JVM binary name (a nested interface such as
           // `View.OnClickListener` mangles to `View$OnClickListener`).
-          val samClass = Literal(ClassOfConstant(interface)).asExprOf[Class[i]]
+          val samClass = Term.classOf(interface).narrow[Class[i]]
 
-          val proxy =
+          val proxy: Term =
             ' {
                 val loader = $samClass.getClassLoader
                 val invocations = Kotlin.Runtime.forwarder($handler)
@@ -443,108 +444,78 @@ object KotlinFacade:
                 . asInstanceOf[i]
               }
 
-          proxy.asTerm
+          proxy
 
   // The Scala function type a Java functional-interface parameter maps to. Refining a method's
   // parameter to this — rather than leaving it `Any` under `Dynamic` — is what lets an untyped
   // lambda argument infer its parameter types: the refinement supplies the expected type.
-  private def samFunctionType(using quotes: Quotes)(target: quotes.reflect.TypeRepr)
-  :   Optional[quotes.reflect.TypeRepr] =
-
-    import quotes.reflect.*
-
+  private def samFunctionType(target: Type)(using Quotes): Optional[Type] =
     // Resolve the interface's own wildcard type arguments to concrete types first
     // (`Predicate<? super Text>` → `Predicate[Text]`), so the single abstract method's
     // signature substitutes cleanly instead of leaving an unusable `Predicate[…]#T` projection.
-    // A wildcard collapses to its lower bound when it has one (the parameter position of a
-    // consumer-like interface), otherwise its upper bound.
-    def resolved(bound: TypeRepr): TypeRepr = bound match
-      case TypeBounds(low, high) =>
-        if low =:= TypeRepr.of[Nothing] then solid(high) else solid(low)
+    val concrete = solid(target).dealias match
+      case Type.Applied(constructor, arguments*) =>
+        Type.Applied(constructor, arguments.map(definite)*)
 
       case other =>
-        solid(other)
+        other
 
-    val concrete = solid(target).dealias match
-      case AppliedType(constructor, args) => constructor.appliedTo(args.map(resolved))
-      case other                          => other
-
-    javaSam(concrete).let: (method, arity) =>
-      concrete.memberType(method).absolve match
-        case MethodType(_, paramTypes, resultType) =>
-          val args = paramTypes.map(solid(_)) :+ solid(resultType)
-          defn.FunctionClass(arity).typeRef.appliedTo(args)
-
-        case _ =>
-          Unset
+    javaSam(concrete).let: sam =>
+      signature(concrete, sam(0)).let: shape =>
+        Type.function(shape.parameters.map(solid(_)).to(proscenium.List), solid(shape.result))
 
   // Refines `Facade over T` with those of T's methods that take a single functional-interface
   // parameter, typing that parameter as a Scala function. A `Selectable` structural member: the
   // refinement gives the call site a real function expected type (so a bare lambda infers),
   // while runtime dispatch stays with `applyDynamic`, which adapts the function to the interface.
   // Overloaded names are skipped (a refinement cannot express two members of one name).
-  private def functionRefinement(using quotes: Quotes)(repr: quotes.reflect.TypeRepr)
-  :   quotes.reflect.TypeRepr =
+  private def functionRefinement(tpe: Type)(using Quotes): Type =
+    val base: Type = Type.Refinement(Type[Facade], t"Transport", tpe)
 
-    import quotes.reflect.*
-
-    val base = Refinement(TypeRepr.of[Facade], "Transport", TypeBounds(repr, repr))
-
-    repr.classSymbol.fold(base): classSymbol =>
+    tpe.classSymbol.lay(base): classSymbol =>
       // The refinement's declared result type must equal what `applyDynamic` returns at runtime,
       // or the two disagree. That holds for `Unit` and primitive/boolean results (which map to
       // themselves); a method returning a mapped reference type (a `Facade`, `Text`, `Optional`)
       // is left to the `Dynamic` path, where a bare lambda argument still cannot infer.
-      def plainResult(result: TypeRepr): Boolean =
+      def plainResult(result: Type): Boolean =
         val mapped = solid(result)
-        mapped =:= TypeRepr.of[Unit] || mapped <:< TypeRepr.of[AnyVal]
+        mapped =:= Type[Unit] || mapped <:< Type[AnyVal]
 
-      // Only members a caller could actually invoke are worth refining. A non-empty `privateWithin`
-      // marks a package-private or protected-scoped Java member (e.g. JDK 25's internal
+      // Only members a caller could actually invoke are worth refining. A member restricted to
+      // a scope is a package-private or protected-scoped Java member (e.g. JDK 25's internal
       // `Thread.uncaughtExceptionHandler(handler)`, scoped to `java.lang`); refining it both
       // exposes an inaccessible method and, worse, shadows the public `setX`-derived property of
       // the same name — so the `x = …` setter would silently never be generated.
-      def accessible(method: Symbol): Boolean =
-        !method.flags.is(Flags.Synthetic) && !method.flags.is(Flags.Private) &&
-          !method.flags.is(Flags.Protected) && method.privateWithin.isEmpty
+      def accessible(method: Symbol.Method): Boolean =
+        !method.synthetic && !method.restricted && method.within.absent
 
       // A method worth refining: it has at least one functional-interface parameter (so a lambda
       // argument benefits) and a plain result.
-      def candidate(method: Symbol): Boolean =
-        accessible(method) && (repr.memberType(method) match
-          case MethodType(_, parameters, result) =>
-            parameters.exists(samFunctionType(_).present) && plainResult(result)
+      def candidate(method: Symbol.Method): Boolean =
+        accessible(method) && signature(tpe, method).lay(false): shape =>
+          shape.parameters.exists(samFunctionType(_).present) && plainResult(shape.result)
 
-          case _ =>
-            false)
+      // One method per name (overrides and bridges duplicate a name among a class's methods);
+      // among a name's candidates take the fewest-parameter one — the public convenience
+      // overload, rather than an internal arity-padded variant (`removeIf(p, from, to)`).
+      def arity(method: Symbol.Method): Int =
+        parameterTypes(tpe, method).let(_.length).or(Int.MaxValue)
 
-      // One method per name (overrides and bridges duplicate a name in `methodMembers`); among a
-      // name's candidates take the fewest-parameter one — the public convenience overload,
-      // rather than an internal arity-padded variant (`removeIf(p, from, to)`).
-      def arity(method: Symbol): Int = repr.memberType(method) match
-        case MethodType(_, parameters, _) => parameters.length
-        case _                            => Int.MaxValue
+      val methods = proscenium.List.iterator(classSymbol.methods).toList
 
       val candidates =
-        classSymbol.methodMembers.filter(candidate).groupBy(_.name).values
-        . map(_.minBy(arity(_))).to(List)
+        methods.filter(candidate).groupBy(_.name).values.map(_.minBy(arity(_))).to(List)
 
       // A functional-interface parameter becomes a Scala function (so a lambda there infers);
       // every other parameter stays `Any`, exactly as the `Dynamic` path accepts it (preserving
       // the argument adaptations — `Text` for `String`, facade unwrapping — for non-lambda args).
-      def parameterType(parameter: TypeRepr): TypeRepr =
-        samFunctionType(parameter).or(TypeRepr.of[Any])
+      def parameterType(parameter: Type): Type = samFunctionType(parameter).or(Type[Any])
 
       val withMethods = candidates.foldLeft(base): (accumulated, method) =>
-        repr.memberType(method).absolve match
-          case MethodType(names, parameters, result) =>
-            val signature =
-              MethodType(names)(_ => parameters.map(parameterType), _ => solid(result))
-
-            Refinement(accumulated, method.name, signature)
-
-          case _ =>
-            accumulated
+        signature(tpe, method).lay(accumulated): shape =>
+          val parameters = shape.names.zip(shape.parameters.map(parameterType))
+          val member = Type.Method(parameters.to(proscenium.List), solid(shape.result))
+          Type.Refinement.value(accumulated, method.name, member)
 
       // A `setX(SAM): void` method also becomes a `var`-like getter/setter pair (`x` and `x_=`)
       // typed with the interface's function, so a lambda *assigned* with `x = …` infers its
@@ -552,84 +523,67 @@ object KotlinFacade:
       // method. Runtime dispatch of the `_=` returns to `setX` in `applied`.
       val propertyNames = candidates.map(_.name).toSet
 
-      val setters = classSymbol.methodMembers.filter: method =>
-        val named = method.name.length > 3 && method.name.startsWith("set")
+      // The function a setter takes, where it takes one and gives nothing.
+      def assigned(method: Symbol.Method): Optional[Type] =
+        signature(tpe, method).let: shape =>
+          shape.parameters match
+            case List(parameter) if solid(shape.result) =:= Type[Unit] =>
+              samFunctionType(parameter)
 
-        accessible(method) && named && (repr.memberType(method) match
-          case MethodType(_, List(parameter), result) =>
-            samFunctionType(parameter).present && solid(result) =:= TypeRepr.of[Unit]
+            case _ =>
+              Unset
 
-          case _ =>
-            false)
+      val setters =
+        methods.filter: method =>
+          val named = method.name.s.length > 3 && method.name.s.startsWith("set")
+          accessible(method) && named && assigned(method).present
 
-      . groupBy(_.name).values.map(_.head).to(List)
+        . groupBy(_.name).values.map(_.head).to(List)
 
       setters.foldLeft(withMethods): (accumulated, method) =>
-        repr.memberType(method).absolve match
-          case MethodType(_, List(parameter), _) =>
-            val property = decapitalize(method.name.substring(3).nn.tt)
+        val property = decapitalize(method.name.s.substring(3).nn.tt)
 
-            // Skip a property whose name a refined method already occupies.
-            if propertyNames.contains(property.s) then accumulated else
-              samFunctionType(parameter).lay(accumulated): function =>
-                val getter = Refinement(accumulated, property.s, function)
+        // Skip a property whose name a refined method already occupies.
+        if propertyNames.contains(property) then accumulated else
+          assigned(method).lay(accumulated): function =>
+            val getter = Type.Refinement.value(accumulated, property, function)
+            val setter = Type.Method(proscenium.List((t"value", function)), Type[Unit])
+            Type.Refinement.value(getter, t"${property}_=", setter)
 
-                val signature =
-                  MethodType(List("value"))(_ => List(function), _ => TypeRepr.of[Unit])
-
-                Refinement(getter, s"${property.s}_=", signature)
-
-          case _ =>
-            accumulated
-
-  private def samArity(using quotes: Quotes)(target: quotes.reflect.TypeRepr): Optional[Int] =
-    target.classSymbol.map(_.fullName).getOrElse("") match
+  private def samArity(target: Type)(using Quotes): Optional[Int] =
+    target.classSymbol.let(_.fullName.s).or("") match
       case "kotlin.jvm.functions.Function0" => 0
       case "kotlin.jvm.functions.Function1" => 1
       case "kotlin.jvm.functions.Function2" => 2
       case _                                => Unset
 
-  private def samCompatible(using quotes: Quotes)
-    ( argument: quotes.reflect.Term, target: quotes.reflect.TypeRepr )
-  :   Boolean =
-
-    import quotes.reflect.*
-
-    samArity(target).lay(false):
-      case 0 => argument.tpe.widen <:< TypeRepr.of[() => Any]
-      case 1 => argument.tpe.widen <:< TypeRepr.of[Nothing => Any]
-      case 2 => argument.tpe.widen <:< TypeRepr.of[(Nothing, Nothing) => Any]
-      case _ => false
+  private def samCompatible(argument: Term, target: Type)(using Quotes): Boolean =
+    samArity(target).lay(false)(callable(argument, _))
 
   // Adapts a Scala lambda to a Kotlin function-type parameter by implementing the
   // corresponding `kotlin.jvm.functions.FunctionN` interface around it. Inputs wrap as
   // `Facade`s when the lambda declares facade parameters, and a facade result unwraps, so the
   // lambda works in facade terms while Kotlin receives raw values.
-  private def samAdapted(using quotes: Quotes)
-    ( argument: quotes.reflect.Term, target: quotes.reflect.TypeRepr )
-  :   Optional[quotes.reflect.Term] =
-
-    import quotes.reflect.*
-
+  private def samAdapted(argument: Term, target: Type)(using Quotes): Optional[Term] =
     // The lambda's own declared parameter types, to decide which inputs expect facades. Scala
     // 3.10 types a lambda whose parameter is a refinement (`Facade over T`) as a refined function
     // type, `Function1[…] { def apply… }`, so the function type is read from under any
     // refinement.
-    def functionType(repr: TypeRepr): TypeRepr = repr match
-      case Refinement(parent, _, _) => functionType(parent)
-      case other                    => other
+    def functionType(tpe: Type): Type = tpe match
+      case Type.Refinement(parent, _, _) => functionType(parent)
+      case other                         => other
 
-    val declared: List[TypeRepr] = functionType(solid(argument.tpe).dealias) match
-      case AppliedType(_, arguments) => arguments.dropRight(1)
-      case _                         => Nil
+    val declared: List[Type] = functionType(solid(argument.tpe).dealias) match
+      case Type.Applied(_, arguments*) => arguments.dropRight(1).toList
+      case _                           => Nil
 
     def facaded(index: Int): Boolean =
-      declared.lift(index).map(_ <:< TypeRepr.of[Facade]).getOrElse(false)
+      declared.lift(index).map(_ <:< Type[Facade]).getOrElse(false)
 
-    def inward[p: Type](index: Int, value: Expr[p]): Expr[Any] =
+    def inward[p: Lucid](index: Int, value: Term of p): Term =
       if facaded(index) then '{Facade[p]($value)} else value
 
-    def outward(value: Expr[Any]): Expr[Any] =
+    def outward(value: Term): Term =
       ' {
           $value.absolve match
             case facade: Facade => facade.raw
@@ -640,105 +594,94 @@ object KotlinFacade:
     // rather than types; each is replaced by its meaningful end so the interface type is
     // concrete enough to implement.
     val concrete = solid(target).dealias match
-      case AppliedType(constructor, arguments) =>
-        val flattened = arguments.map:
-          case TypeBounds(low, high) =>
-            if low =:= TypeRepr.of[Nothing] then solid(high) else solid(low)
-
-          case argument =>
-            solid(argument)
-
-        AppliedType(constructor, flattened)
+      case Type.Applied(constructor, arguments*) =>
+        Type.Applied(constructor, arguments.map(definite)*)
 
       case other =>
         other
 
     samArity(target).let: arity =>
-      concrete.asType.absolve match
+      concrete.absolve match
         case '[kotlin.jvm.functions.Function0[r]] if arity == 0 =>
-          val lambda = argument.asExprOf[() => Any]
+          val lambda = '{$argument.asInstanceOf[() => Any]}
 
-          ' {
-              new kotlin.jvm.functions.Function0[r]:
-                def invoke(): r | Null = ${outward('{$lambda()})}.asInstanceOf[r]
-            }
+          val function: Term =
+            ' {
+                new kotlin.jvm.functions.Function0[r]:
+                  def invoke(): r | Null = ${outward('{$lambda()})}.asInstanceOf[r]
+              }
 
-          . asTerm
+          function
 
         case '[kotlin.jvm.functions.Function1[p, r]] if arity == 1 =>
-          val lambda = '{${argument.asExpr}.asInstanceOf[Any => Any]}
+          val lambda = '{$argument.asInstanceOf[Any => Any]}
 
-          ' {
-              new kotlin.jvm.functions.Function1[p, r]:
-                def invoke(input: p | Null): r | Null =
-                  ${outward('{$lambda(${inward[p](0, '{input.asInstanceOf[p]})})})}
-                  . asInstanceOf[r]
-            }
+          val function: Term =
+            ' {
+                new kotlin.jvm.functions.Function1[p, r]:
+                  def invoke(input: p | Null): r | Null =
+                    ${outward('{$lambda(${inward[p](0, '{input.asInstanceOf[p]})})})}
+                    . asInstanceOf[r]
+              }
 
-          . asTerm
+          function
 
         case '[kotlin.jvm.functions.Function2[p1, p2, r]] if arity == 2 =>
-          val lambda = '{${argument.asExpr}.asInstanceOf[(Any, Any) => Any]}
+          val lambda = '{$argument.asInstanceOf[(Any, Any) => Any]}
 
-          ' {
-              new kotlin.jvm.functions.Function2[p1, p2, r]:
-                def invoke(input1: p1 | Null, input2: p2 | Null): r | Null =
-                  val first = ${inward[p1](0, '{input1.asInstanceOf[p1]})}
-                  val second = ${inward[p2](1, '{input2.asInstanceOf[p2]})}
-                  ${outward('{$lambda(first, second)})}.asInstanceOf[r]
-            }
+          val function: Term =
+            ' {
+                new kotlin.jvm.functions.Function2[p1, p2, r]:
+                  def invoke(input1: p1 | Null, input2: p2 | Null): r | Null =
+                    val first = ${inward[p1](0, '{input1.asInstanceOf[p1]})}
+                    val second = ${inward[p2](1, '{input2.asInstanceOf[p2]})}
+                    ${outward('{$lambda(first, second)})}.asInstanceOf[r]
+              }
 
-          . asTerm
+          function
 
         case _ =>
           Unset
 
-  // The argument term as passed to the JVM method: facades unwrap, and anything not already
-  // conforming (an opaque `Text` against `String`) is cast, which is free at runtime.
   // An argument fitted to a parameter it does not directly conform to, when the gap is closable:
   // by primitive numeric widening (`45` to a `Long` parameter), or by an in-scope
   // `scala.Conversion`. `Unset` when no conversion applies. Used both to judge a candidate
   // overload and to emit the fitted argument, so the two never disagree.
-  private def converted(using quotes: Quotes)
-    ( argument: quotes.reflect.Term, parameter: quotes.reflect.TypeRepr )
-  :   Optional[quotes.reflect.Term] =
-
-    import quotes.reflect.*
-
+  private def converted(argument: Term, parameter: Type)(using Quotes): Optional[Term] =
     val from = argument.tpe.widen
     val to = solid(parameter)
 
     // The rank of a primitive numeric type in the widening order (`Char` sits with `Short`).
-    def rank(repr: TypeRepr): Optional[Int] =
-      if repr =:= TypeRepr.of[Byte] then 0
-      else if repr =:= TypeRepr.of[Short] then 1
-      else if repr =:= TypeRepr.of[Char] then 1
-      else if repr =:= TypeRepr.of[Int] then 2
-      else if repr =:= TypeRepr.of[Long] then 3
-      else if repr =:= TypeRepr.of[Float] then 4
-      else if repr =:= TypeRepr.of[Double] then 5
+    def rank(tpe: Type): Optional[Int] =
+      if tpe =:= Type[Byte] then 0
+      else if tpe =:= Type[Short] then 1
+      else if tpe =:= Type[Char] then 1
+      else if tpe =:= Type[Int] then 2
+      else if tpe =:= Type[Long] then 3
+      else if tpe =:= Type[Float] then 4
+      else if tpe =:= Type[Double] then 5
       else Unset
 
-    def conversionMethod(repr: TypeRepr): Optional[Text] =
-      if repr =:= TypeRepr.of[Short] then t"toShort"
-      else if repr =:= TypeRepr.of[Int] then t"toInt"
-      else if repr =:= TypeRepr.of[Long] then t"toLong"
-      else if repr =:= TypeRepr.of[Float] then t"toFloat"
-      else if repr =:= TypeRepr.of[Double] then t"toDouble"
+    def conversionMethod(tpe: Type): Optional[Text] =
+      if tpe =:= Type[Short] then t"toShort"
+      else if tpe =:= Type[Int] then t"toInt"
+      else if tpe =:= Type[Long] then t"toLong"
+      else if tpe =:= Type[Float] then t"toFloat"
+      else if tpe =:= Type[Double] then t"toDouble"
       else Unset
 
     val widened: Optional[Term] =
       rank(from).let: low =>
         rank(to).let: high =>
-          if low >= high then Unset else conversionMethod(to).let: method =>
-            Select.unique(argument, method.s)
+          if low >= high then Unset else conversionMethod(to).let(argument.select(_))
 
     // Failing a numeric widening, an in-scope implicit conversion `from => to`.
     widened.or:
-      (from.asType, to.asType).absolve match
-        case ('[a], '[b]) => Expr.summon[Conversion[a, b]] match
-          case Some(conversion) => '{$conversion(${argument.asExprOf[a]})}.asTerm
-          case None             => Unset
+      (from, to).absolve match
+        case ('[a], '[b]) =>
+          Term.summon[Conversion[a, b]].let: conversion =>
+            val fitted: Term = '{$conversion(${argument.narrow[a]})}
+            fitted
 
   // The first letter uppercased (`color` -> `Color`), for bean getter/setter synthesis.
   private def capitalize(text: Text): Text =
@@ -751,124 +694,93 @@ object KotlinFacade:
     else t"${text.s.substring(0, 1).nn.toLowerCase.nn}${text.s.substring(1).nn}"
 
   // The element type of a JVM array type (`Array[E]`), when the type is one.
-  private def arrayElement(using quotes: Quotes)(repr: quotes.reflect.TypeRepr)
-  :   Optional[quotes.reflect.TypeRepr] =
+  private def arrayElement(tpe: Type)(using Quotes): Optional[Type] = tpe.dealias match
+    case array @ Type.Applied(_, element) if constructed(array, Type[scala.Array[Any]]) =>
+      element
 
-    import quotes.reflect.*
-
-    repr.dealias match
-      case AppliedType(constructor, List(element)) if constructor.typeSymbol == defn.ArrayClass =>
-        element
-
-      case _ =>
-        Unset
+    case _ =>
+      Unset
 
   // Whether a Scala array argument can satisfy a Java array parameter. Scala arrays are
   // invariant, so `Array[Text]` does not conform to `CharSequence[]` statically — but each is a
   // JVM `String[]`/`CharSequence[]`, covariantly assignable, so an element-compatible array is
   // accepted and cast.
-  private def arrayCompatible(using quotes: Quotes)
-    ( argument: quotes.reflect.TypeRepr, target: quotes.reflect.TypeRepr )
-  :   Boolean =
-
-    import quotes.reflect.*
-
-    (arrayElement(argument), arrayElement(solid(target))).absolve match
-      case (element: TypeRepr @unchecked, wanted: TypeRepr @unchecked) =>
-        val textual = element <:< TypeRepr.of[Text]
-        val stringy = TypeRepr.of[String] <:< wanted || wanted =:= TypeRepr.of[CharSequence]
+  private def arrayCompatible(argument: Type, target: Type)(using Quotes): Boolean =
+    arrayElement(argument).lay(false): element =>
+      arrayElement(solid(target)).lay(false): wanted =>
+        val textual = element <:< Type[Text]
+        val stringy = Type[String] <:< wanted || wanted =:= Type[CharSequence]
         element <:< wanted || (textual && stringy)
 
-      case _ =>
-        false
-
-  private def arrayAdapted(using quotes: Quotes)
-    ( argument: quotes.reflect.Term, parameter: quotes.reflect.TypeRepr )
-  :   Optional[quotes.reflect.Term] =
-
-    import quotes.reflect.*
-
+  private def arrayAdapted(argument: Term, parameter: Type)(using Quotes): Optional[Term] =
     if !arrayCompatible(argument.tpe.widen, parameter) then Unset
-    else TypeApply(Select.unique(argument, "asInstanceOf"), List(Inferred(solid(parameter))))
+    else cast(argument, solid(parameter))
 
-  private def adapted(using quotes: Quotes)
-    ( argument: quotes.reflect.Term, parameter: quotes.reflect.TypeRepr )
-  :   quotes.reflect.Term =
+  // A facade argument as the value it wraps, and any other argument as it is.
+  private def bare(argument: Term)(using Quotes): Term =
+    if argument.tpe.widen <:< Type[Facade] then '{${argument.narrow[Facade]}.raw} else argument
 
-    import quotes.reflect.*
-
-    val sam =
+  // The argument term as passed to the JVM method: facades unwrap, and anything not already
+  // conforming (an opaque `Text` against `String`) is cast, which is free at runtime.
+  private def adapted(argument: Term, parameter: Type)(using Quotes): Term =
+    val bridged =
       samAdapted(argument, solid(parameter))
       . or(proxyAdapted(argument, solid(parameter)))
       . or(collectionAdapted(argument, parameter))
       . or(arrayAdapted(argument, parameter))
 
-    val unwrapped = sam.or:
-      if argument.tpe.widen <:< TypeRepr.of[Facade]
-      then '{${argument.asExprOf[Facade]}.raw}.asTerm
-      else argument
+    val fitted: Term = bridged.or(bare(argument))
 
-    if unwrapped.tpe <:< parameter then unwrapped
-    else converted(unwrapped, parameter).or:
-      TypeApply(Select.unique(unwrapped, "asInstanceOf"), List(Inferred(solid(parameter))))
+    if fitted.tpe <:< parameter then fitted
+    else converted(fitted, parameter).or(cast(fitted, solid(parameter)))
 
-  private def parameterTypes(using quotes: Quotes)
-    ( repr: quotes.reflect.TypeRepr, method: quotes.reflect.Symbol )
-  :   Optional[List[quotes.reflect.TypeRepr]] =
+  // The method of a JVM name which takes no arguments, called on the receiver.
+  private def nullary(self: Term of Facade, tpe: Type, classSymbol: Symbol.Class, name: Text)
+    ( using Quotes )
+  :   Optional[Term] =
 
-    import quotes.reflect.*
-
-    repr.memberType(method) match
-      case MethodType(_, types, _) => types
-      case _                       => Unset
+    overloads(classSymbol, name).find(parameterTypes(tpe, _).lay(false)(_.isEmpty)) match
+      case Some(method) => Term.Apply(receiver(self, tpe).select(method))
+      case None         => Unset
 
   // A zero-argument method reached as a short property name: a Java bean getter (`x` reads
   // `getX()` or `isX()`), so accessing platform state reads the natural Scala way.
-  private def beanGetter(using quotes: Quotes)
-    ( self:        Expr[Facade],
-      repr:        quotes.reflect.TypeRepr,
+  private def beanGetter
+    ( self:        Term of Facade,
+      tpe:         Type,
       className:   Text,
-      classSymbol: quotes.reflect.Symbol,
+      classSymbol: Symbol.Class,
       field:       Text )
-  :   Optional[Expr[Any]] =
-
-    import quotes.reflect.*
+    ( using Quotes )
+  :   Optional[Term] =
 
     val capital = capitalize(field)
 
-    def getter(name: Text): Optional[Expr[Any]] =
+    def getter(name: Text): Optional[Term] =
       // A stdlib view: the result is matched with `member :: _` below, and `::` in scope here is
-      // the stdlib's (this file builds `quotes.reflect` trees).
+      // the stdlib's.
       val members = KotlinDialect.members(className, name).stdlib.filter: member =>
         !member.property && member.arity == 0
 
       (members, KotlinDialect.memberPrototype(className, name)).absolve match
         case (member :: _, prototype: Prototype) =>
-          classSymbol.methodMember(member.jvmName.s)
-          . filter(parameterTypes(repr, _) == Optional(Nil)) match
-            case method :: _ =>
-              refined(Apply(Select(receiver(self, repr), method), Nil), prototype.result)
-
-            case Nil =>
-              Unset
+          nullary(self, tpe, classSymbol, member.jvmName).let(refined(_, prototype.result))
 
         case _ =>
           Unset
 
     getter(t"get$capital").or(getter(t"is$capital"))
 
-  def select(self: Expr[Facade], name: Expr[String])(using Quotes): Expr[Any] =
-    import quotes.reflect.*
-
-    val field = name.valueOrAbort.tt
-    val repr = transport(self)
-    val className = classNameOf(repr)
-    val classSymbol = repr.classSymbol.getOrElse(halt(m"not a class type"))
+  def select(self: Term of Facade, name: Term of String)(using Quotes): Term =
+    val field = literal(name)
+    val tpe = transport(self)
+    val className = classNameOf(tpe)
+    val classSymbol = jvmClass(tpe)
 
     // A stdlib view: matched with `Nil`/`member :: _`, whose extractors in scope are the stdlib's.
     KotlinDialect.members(className, field).stdlib.filter(_.property) match
       case Nil =>
-        beanGetter(self, repr, className, classSymbol, field).or(missing(className, field))
+        beanGetter(self, tpe, className, classSymbol, field).or(missing(className, field))
 
       case member :: _ =>
         val prototype =
@@ -877,82 +789,71 @@ object KotlinFacade:
         // A `const`/`@JvmField` property is a bare field — static on the companion module for an
         // `object`'s members, or an instance field otherwise — read directly.
         if member.field then
-          val static = classSymbol.companionModule.fieldMember(member.jvmName.s)
+          def instance: Term =
+            classSymbol.value(member.jvmName).let(receiver(self, tpe).select(_)).or:
+              halt(m"no JVM field ${member.jvmName} on $className")
 
-          val term =
-            if static.exists then Select(Ref(classSymbol.companionModule), static) else
-              val instance = classSymbol.fieldMember(member.jvmName.s)
-
-              if instance.exists then Select(receiver(self, repr), instance)
-              else halt(m"no JVM field ${member.jvmName} on $className")
-
-          refined(term, prototype.result)
+          refined(static(classSymbol, member.jvmName).or(instance), prototype.result)
 
         else
           mangled(className, member)
 
-          val method =
-            classSymbol.methodMember(member.jvmName.s)
-            . filter(parameterTypes(repr, _) == Optional(Nil)) match
-              case method :: _ => method
-              case Nil         => halt(m"no getter ${member.jvmName} on $className")
+          val getter = nullary(self, tpe, classSymbol, member.jvmName).or:
+            halt(m"no getter ${member.jvmName} on $className")
 
-          refined(Apply(Select(receiver(self, repr), method), Nil), prototype.result)
+          refined(getter, prototype.result)
 
   // A `setX(SAM)`-derived property assigned with `x = value` reaches this as `applyDynamic` of
   // the synthesized setter name (`x_$eq`), routing to `setX` — where the value, typed by the
   // refinement, is adapted (a lambda proxied to the interface).
-  private def setterCall(using quotes: Quotes)
-    ( self: Expr[Facade], field: Text, arguments: Expr[Seq[Any]] )
-  :   Expr[Any] =
-
-    import quotes.reflect.*
+  private def setterCall(self: Term of Facade, field: Text, arguments: Term of Seq[Any])
+    ( using Quotes )
+  :   Term =
 
     val suffix = if field.s.endsWith("_$eq") then 4 else 2
     val property = field.s.substring(0, field.s.length - suffix).nn.tt
     val setterName = t"set${capitalize(property)}"
-    val repr = transport(self)
-    val className = classNameOf(repr)
-    val classSymbol = repr.classSymbol.getOrElse(halt(m"not a class type"))
+    val tpe = transport(self)
+    val className = classNameOf(tpe)
+    val classSymbol = jvmClass(tpe)
 
-    val value = arguments match
-      case Varargs(Seq(single)) => single.asTerm
-      case _                    => halt(m"an assignment takes a single value")
+    val single: Optional[Term] = arguments match
+      case Term.Varargs(values) =>
+        proscenium.List.iterator(values).toList match
+          case List(single) => single
+          case _            => Unset
 
-    def parameterOf(method: Symbol): Optional[TypeRepr] = parameterTypes(repr, method).or(Nil) match
-      case parameter :: Nil => parameter
-      case _                => Unset
+      case _ =>
+        Unset
+
+    val value = single.or(halt(m"an assignment takes a single value"))
 
     // Find the setter and its parameter type in one pass, so the parameter accompanying the
     // matched method is the very one the match examined.
-    def search(remaining: List[Symbol]): (Symbol, TypeRepr) = remaining match
+    def search(remaining: List[Symbol.Method]): (Symbol.Method, Type) = remaining match
       case Nil => halt(m"$className has no mutable property $property")
 
       case method :: rest =>
-        parameterOf(method).lay(search(rest)): parameter =>
+        parameterOf(tpe, method).lay(search(rest)): parameter =>
           if satisfies(value, parameter) then (method, parameter) else search(rest)
 
-    val (method, parameter) = search(classSymbol.methodMember(setterName.s))
-    val call = Apply(Select(receiver(self, repr), method), List(adapted(value, parameter)))
+    val (method, parameter) = search(overloads(classSymbol, setterName))
+    val call = Term.Apply(receiver(self, tpe).select(method), adapted(value, parameter))
 
-    '{${call.asExpr}; ()}
+    '{$call; ()}
 
-  def applied(self: Expr[Facade], name: Expr[String], arguments: Expr[Seq[Any]])(using Quotes)
-  :   Expr[Any] =
+  def applied(self: Term of Facade, name: Term of String, arguments: Term of Seq[Any])
+    ( using Quotes )
+  :   Term =
 
-    import quotes.reflect.*
-
-    val field = name.valueOrAbort.tt
+    val field = literal(name)
 
     if field.s.endsWith("_$eq") || field.s.endsWith("_=")
     then return setterCall(self, field, arguments)
 
-    val repr = transport(self)
-    val className = classNameOf(repr)
-
-    val args = arguments match
-      case Varargs(exprs) => exprs.to(List).map(_.asTerm)
-      case _              => halt(m"the arguments must be passed directly")
+    val tpe = transport(self)
+    val className = classNameOf(tpe)
+    val args = operands(arguments)
 
     val candidates = KotlinDialect.members(className, field).filter: member =>
       !member.property && member.arity == args.length
@@ -971,7 +872,7 @@ object KotlinFacade:
       defaulted match
         case member :: _ =>
           val provided = args.zipWithIndex.map(_.swap).toMap
-          return bridgeCall(self, repr, className, member, provided.to(Map), prototype)
+          return bridgeCall(self, tpe, className, member, provided.to(Map), prototype)
 
         case Nil =>
           // `facade.property(x)` arrives as one Dynamic application; when the member is a
@@ -979,28 +880,27 @@ object KotlinFacade:
           if KotlinDialect.members(className, field).exists(_.property) then
             val target = select(self, name)
 
-            if target.asTerm.tpe.widen <:< TypeRepr.of[Facade]
-            then return applied(target.asExprOf[Facade], Expr("get"), arguments)
+            if target.tpe.widen <:< Type[Facade]
+            then return applied(target.narrow[Facade], Term[String, String]("get"), arguments)
 
           val declared = rendered(field, prototype)
           val count = args.length
           halt(m"$className declares $declared, which does not take $count arguments")
 
-    invocation(self, repr, className, field, args, prototype)
+    invocation(self, tpe, className, field, args, prototype)
 
   // Resolves an ordered-argument call against the Scala view of the class and emits it.
-  private def invocation(using Quotes)
-    ( self:      Expr[Facade],
-      repr:      quotes.reflect.TypeRepr,
+  private def invocation
+    ( self:      Term of Facade,
+      tpe:       Type,
       className: Text,
       field:     Text,
-      args:      List[quotes.reflect.Term],
+      args:      List[Term],
       prototype: Prototype )
-  :   Expr[Any] =
+    ( using Quotes )
+  :   Term =
 
-    import quotes.reflect.*
-
-    val classSymbol = repr.classSymbol.getOrElse(halt(m"not a class type"))
+    val classSymbol = jvmClass(tpe)
 
     val candidates = KotlinDialect.members(className, field).filter: member =>
       val fits = member.arity == args.length
@@ -1009,54 +909,42 @@ object KotlinFacade:
 
     candidates.foreach(mangled(className, _))
 
-    // Whether a parameter is the repeated (vararg) tail in the Scala view.
-    def repeated(parameter: TypeRepr): Optional[TypeRepr] = parameter match
-      case AnnotatedType(AppliedType(_, List(element)), annotation)
-      if annotation.tpe.typeSymbol == defn.RepeatedAnnot =>
-        element
-
-      case AppliedType(constructor, List(element))
-      if constructor.typeSymbol == defn.RepeatedParamClass =>
-        element
-
-      case _ =>
-        Unset
+    // The element type of a parameter list's repeated (vararg) tail in the Scala view, where
+    // it ends in one.
+    def repeated(types: List[Type]): Optional[Type] = types.lastOption match
+      case Some(Type.Repeated(element)) => element
+      case _                            => Unset
 
     // Resolution against the *Scala view* of the class: among the metadata's candidates, the
     // methods whose (substituted) parameter types every argument satisfies; a vararg tail
     // absorbs the surplus arguments, each checked against the element type.
     val resolved = candidates.flatMap: member =>
-      val real = classSymbol.methodMember(member.jvmName.s).filter: method =>
-        !method.flags.is(Flags.Synthetic) && !method.flags.is(Flags.Artifact)
+      val real = overloads(classSymbol, member.jvmName).filter: method =>
+        !method.synthetic && !method.artificial
 
       real.flatMap: method =>
-        parameterTypes(repr, method) match
-          case types: List[TypeRepr] @unchecked =>
-            types.lastOption.map(repeated).getOrElse(Unset) match
-              case element: TypeRepr @unchecked =>
-                val fixed = types.init
+        parameterTypes(tpe, method).lay(List[(Symbol.Method, List[Type])]()): types =>
+          def plain: Boolean =
+            val fits = args.zip(types).forall: (argument, parameter) =>
+              satisfies(argument, parameter)
 
-                val front = args.take(fixed.length).zip(fixed).forall: (argument, parameter) =>
-                  satisfies(argument, parameter)
+            types.length == args.length && fits
 
-                val rest = args.drop(fixed.length).all(satisfies(_, element))
-                val fits = args.length >= fixed.length && front && rest
+          val fits = repeated(types).lay(plain): element =>
+            val fixed = types.init
 
-                if fits then List((method, types)) else Nil
+            val front = args.take(fixed.length).zip(fixed).forall: (argument, parameter) =>
+              satisfies(argument, parameter)
 
-              case _ =>
-                val fits = args.zip(types).forall: (argument, parameter) =>
-                  satisfies(argument, parameter)
+            val rest = args.drop(fixed.length).all(satisfies(_, element))
+            args.length >= fixed.length && front && rest
 
-                if types.length == args.length && fits then List((method, types)) else Nil
-
-          case _ =>
-            Nil
+          if fits then List((method, types)) else Nil
 
     // Each metadata candidate scans the same-named JVM methods, so a symbol satisfiable
     // through more than one candidate would repeat; overload identity is the symbol.
     // A stdlib view, because the result is matched with `List(one)`/`one :: _` against the
-    // compiler's own `List` this file imports.
+    // stdlib `List` this file imports.
     val distinct = resolved.deduplicate(_(0)).stdlib
 
     // Exact conformance outranks adaptation, so `Text` never makes two `String`-flavoured
@@ -1069,202 +957,162 @@ object KotlinFacade:
 
       case Nil =>
         val declared = rendered(field, prototype)
-        val supplied = args.map(_.tpe.widen.show.tt).join(t", ")
+        val supplied = args.map(_.tpe.widen.show).join(t", ")
         halt(m"$className declares $declared, which cannot accept ($supplied)")
 
       case _ =>
         halt(m"the call to $className.$field is ambiguous between overloads")
 
-    val adaptedArgs = types.lastOption.map(repeated).getOrElse(Unset) match
-      case element: TypeRepr @unchecked =>
-        val fixed = types.init
+    def ordinary: List[Term] =
+      args.zip(types).map: (argument, parameter) => adapted(argument, parameter)
 
-        val front = args.take(fixed.length).zip(fixed).map: (argument, parameter) =>
-          adapted(argument, parameter)
+    val adaptedArgs = repeated(types).lay(ordinary): element =>
+      val fixed = types.init
 
-        // The element type may carry capture-set variables that a pure argument conforms to
-        // but a retype outside the inference context rejects; every element is cast to the
-        // bare class type, which is free at runtime.
-        val target = element.dealias match
-          case AppliedType(_, _) =>
-            solid(element)
+      val front = args.take(fixed.length).zip(fixed).map: (argument, parameter) =>
+        adapted(argument, parameter)
 
-          case other =>
-            other.classSymbol.map { symbol => symbol.typeRef: TypeRepr }.getOrElse(solid(element))
+      // The element type may carry capture-set variables that a pure argument conforms to
+      // but a retype outside the inference context rejects; every element is cast to the
+      // bare class type, which is free at runtime.
+      val target = element.dealias match
+        case Type.Applied(_, _*) => solid(element)
+        case other               => other.classSymbol.let(_.tpe).or(solid(element))
 
-        val rest = args.drop(fixed.length).map: argument =>
-          val unwrapped =
-            if argument.tpe.widen <:< TypeRepr.of[Facade]
-            then '{${argument.asExprOf[Facade]}.raw}.asTerm
-            else argument
+      val rest = args.drop(fixed.length).map: argument => cast(bare(argument), target)
 
-          TypeApply(Select.unique(unwrapped, "asInstanceOf"), List(Inferred(target)))
+      front :+ Term.varargs(target, rest.to(proscenium.List))
 
-        val repeatedType = AppliedType(defn.RepeatedParamClass.typeRef, List(target))
-        front :+ Typed(Repeated(rest, Inferred(target)), Inferred(repeatedType))
+    refined(Term.Apply(receiver(self, tpe).select(method), adaptedArgs*), prototype.result)
 
-      case _ =>
-        args.zip(types).map: (argument, parameter) => adapted(argument, parameter)
-
-    val call = Apply(Select(receiver(self, repr), method), adaptedArgs)
-
-    refined(call, prototype.result)
-
-  def construct[kotlinType: Type](arguments: Expr[Seq[Any]])(using Quotes): Expr[Any] =
-
-    import quotes.reflect.*
-
-    val repr = TypeRepr.of[kotlinType]
-    val className = classNameOf(repr)
-
-    val args = arguments match
-      case Varargs(exprs) => exprs.to(List).map(_.asTerm)
-      case _              => halt(m"the arguments must be passed directly")
+  def construct[kotlinType: Lucid](arguments: Term of Seq[Any])(using Quotes): Term =
+    val tpe = Type[kotlinType]
+    val className = classNameOf(tpe)
+    val args = operands(arguments)
 
     // Ensures the class resolves as Kotlin (it has metadata) before construction.
     if KotlinDialect.resolve(className).absent
     then halt(m"$className is not a Kotlin class on the compile classpath")
 
-    val classSymbol = repr.classSymbol.getOrElse(halt(m"not a class type"))
+    val classSymbol = jvmClass(tpe)
 
     // A generic class's constructor is polymorphic in the class's own type parameters, which
-    // `memberType` does not substitute; applying the constructor tree to the facade's type
-    // arguments first makes the tree's own type carry the substituted parameter types.
-    val targs = repr.dealias match
-      case AppliedType(_, targs) => targs
-      case _                     => Nil
+    // the type of the member does not substitute; applying the constructor's type to the
+    // facade's type arguments first gives the substituted parameter types.
+    val targs = proscenium.List.iterator(tpe.dealias.arguments).toList
 
-    val constructors = classSymbol.declarations.filter(_.isClassConstructor).flatMap: method =>
-      val selection = Select(New(Inferred(repr)), method)
+    val declared = proscenium.List.iterator(classSymbol.constructors).toList
 
-      val application =
-        if targs.isEmpty then selection else TypeApply(selection, targs.map(Inferred(_)))
-
-      application.tpe.widen match
-        case MethodType(_, types, _) =>
+    val constructors = declared.flatMap: constructor =>
+      Type.Applied(constructor.info, targs*) match
+        case Type.Method(parameters, _) =>
+          val types = proscenium.List.iterator(parameters).toList
           val fits = args.zip(types).forall: (argument, parameter) => satisfies(argument, parameter)
 
-          if types.length == args.length && fits then List((application, types)) else Nil
+          if types.length == args.length && fits then List((constructor, types)) else Nil
 
         case _ =>
           Nil
 
-    val (application, types) = constructors match
-      case List(one) => one
-      case one :: _  => one
-      case Nil       => halt(m"no constructor of $className accepts these arguments")
+    val (constructor, types) = constructors match
+      case one :: _ => one
+      case Nil      => halt(m"no constructor of $className accepts these arguments")
 
     val adaptedArgs = args.zip(types).map: (argument, parameter) => adapted(argument, parameter)
-
-    val created = Apply(application, adaptedArgs)
+    val created = Term.construct(tpe.dealias, constructor, adaptedArgs*)
 
     // Refine the facade type with function-typed methods, so lambdas passed to them infer
     // (`list.removeIf(x => …)` with no ascription). The tree's `asInstanceOf[refined]` carries
     // the precise type out through `make`'s transparent inlining.
-    functionRefinement(repr).asType.absolve match
+    functionRefinement(tpe).absolve match
       case '[refined] =>
-        val facade = '{Facade[kotlinType](${created.asExprOf[Any]}.asInstanceOf[kotlinType])}
+        val facade = '{Facade[kotlinType]($created.asInstanceOf[kotlinType])}
         '{$facade.asInstanceOf[refined]}
 
-  def companion[kotlinType: Type](using Quotes): Expr[Any] =
-    import quotes.reflect.*
-
-    val repr = TypeRepr.of[kotlinType]
-    val className = classNameOf(repr)
+  def companion[kotlinType: Lucid](using Quotes): Term =
+    val tpe = Type[kotlinType]
+    val className = classNameOf(tpe)
 
     val name = KotlinDialect.companionName(className).or:
       halt(m"$className has no companion object")
 
-    val classSymbol = repr.classSymbol.getOrElse(halt(m"not a class type"))
-    val field = classSymbol.companionModule.fieldMember(name.s)
+    val term = static(jvmClass(tpe), name).or:
+      halt(m"the companion object of $className is not accessible")
 
-    if !field.exists then halt(m"the companion object of $className is not accessible")
-
-    val term = Select(Ref(classSymbol.companionModule), field)
-
-    solid(term.tpe).asType.absolve match
-      case '[c] => '{Facade[c](${term.asExpr}.asInstanceOf[c])}
+    solid(term.tpe).absolve match
+      case '[c] => '{Facade[c]($term.asInstanceOf[c])}
 
   // Calls a member through its synthetic `name$default` bridge: a static method taking the
   // receiver, every declared parameter (absent ones as zero values), a bitmask of the absent
   // positions, and a marker. The bridge is ACC_SYNTHETIC — invisible to the symbol table — so
   // the call goes through `Kotlin.Runtime`'s cached `MethodHandle` rather than a direct emission.
-  private def bridgeCall(using Quotes)
-    ( self:      Expr[Facade],
-      repr:      quotes.reflect.TypeRepr,
+  private def bridgeCall
+    ( self:      Term of Facade,
+      tpe:       Type,
       className: Text,
       member:    KotlinDialect.JvmMember,
-      provided:  Map[Int, quotes.reflect.Term],
+      provided:  Map[Int, Term],
       prototype: Prototype )
-  :   Expr[Any] =
+    ( using Quotes )
+  :   Term =
 
-    import quotes.reflect.*
-
-    val classSymbol = repr.classSymbol.getOrElse(halt(m"not a class type"))
+    val classSymbol = jvmClass(tpe)
     val bridgeName = t"${member.jvmName}$$default"
 
     // The visible sibling: the real method, whose signature supplies the parameter types for
     // adaptation and zero-filling, and the precise result type.
     val method =
-      classSymbol.methodMember(member.jvmName.s)
-      . filter(parameterTypes(repr, _).let(_.length).or(-1) == member.arity) match
-        case method :: _ => method
-        case Nil         => halt(m"no JVM method ${member.jvmName} on $className")
+      overloads(classSymbol, member.jvmName)
+      . find(parameterTypes(tpe, _).let(_.length).or(-1) == member.arity)
+      . getOrElse(halt(m"no JVM method ${member.jvmName} on $className"))
 
-    val (types, result) = repr.memberType(method) match
-      case MethodType(_, types, result) => (types, result)
-      case _                            => halt(m"${member.jvmName} is unsupported")
+    val shape = signature(tpe, method).or(halt(m"${member.jvmName} is unsupported"))
+    val types = shape.parameters
 
-    def zero(parameter: TypeRepr): Expr[Any] =
-      if parameter <:< TypeRepr.of[Int] then '{0}
-      else if parameter <:< TypeRepr.of[Long] then '{0L}
-      else if parameter <:< TypeRepr.of[Boolean] then '{false}
-      else if parameter <:< TypeRepr.of[Double] then '{0.0}
-      else if parameter <:< TypeRepr.of[Float] then '{0.0f}
-      else if parameter <:< TypeRepr.of[Short] then '{0.toShort}
-      else if parameter <:< TypeRepr.of[Byte] then '{0.toByte}
-      else if parameter <:< TypeRepr.of[Char] then '{0.toChar}
+    def zero(parameter: Type): Term =
+      if parameter <:< Type[Int] then '{0}
+      else if parameter <:< Type[Long] then '{0L}
+      else if parameter <:< Type[Boolean] then '{false}
+      else if parameter <:< Type[Double] then '{0.0}
+      else if parameter <:< Type[Float] then '{0.0f}
+      else if parameter <:< Type[Short] then '{0.toShort}
+      else if parameter <:< Type[Byte] then '{0.toByte}
+      else if parameter <:< Type[Char] then '{0.toChar}
       else '{null}
 
-    val values = types.zipWithIndex.map: (parameter, index) =>
-      provided(index).let { argument => adapted(argument, parameter).asExpr }.or(zero(parameter))
+    val values: List[Term] = types.zipWithIndex.map: (parameter, index) =>
+      provided(index).let(adapted(_, parameter)).or(zero(parameter))
 
     // Bit `i` set means parameter `i` takes its default.
     val mask: Int = types.indices.filter(!provided.defines(_)).foldLeft(0): (acc, index) =>
       acc | (1 << index)
 
-    val ownerClass = Literal(ClassOfConstant(repr.dealias match
-      case AppliedType(constructor, _) => constructor
-      case other                       => other))
+    val ownerClass = Term.classOf(tpe.dealias match
+      case Type.Applied(constructor, _*) => constructor
+      case other                         => other)
 
-    val trailer = List(Expr[Int](mask).asExprOf[Any | Null], '{null}.asExprOf[Any | Null])
-    val head = receiver(self, repr).asExprOf[Any | Null]
-    val boxed = values.map(_.asExprOf[Any | Null])
-    val arguments = Varargs[Any | Null](head :: boxed ::: trailer)
+    val trailer = List[Term](Term[Int, Int](mask), '{null})
+    val boxed = (receiver(self, tpe) :: values ::: trailer).to(proscenium.List)
+    val arguments = Term.varargs[Any | Null](boxed)
 
-    val call: Expr[Any | Null] =
+    val call: Term =
       ' {
           Kotlin.Runtime.invokeDefault
-            ( ${ownerClass.asExprOf[Class[?]]},
-              ${Expr(bridgeName.s)},
+            ( $ownerClass,
+              ${Term(bridgeName.s)},
               scala.Array[Any | Null]($arguments*) )
         }
 
-    val cast = TypeApply(Select.unique(call.asTerm, "asInstanceOf"), List(Inferred(solid(result))))
-
-    refined(cast, prototype.result)
+    refined(cast(call, solid(shape.result)), prototype.result)
 
   // Assignment to a `var` property: `facade.name = value` emits the Kotlin setter.
-  def update(self: Expr[Facade], name: Expr[String], value: Expr[Any])(using Quotes)
-  :   Expr[Unit] =
+  def update(self: Term of Facade, name: Term of String, value: Term of Any)(using Quotes)
+  :   Term of Unit =
 
-    import quotes.reflect.*
-
-    val field = name.valueOrAbort.tt
-    val repr = transport(self)
-    val className = classNameOf(repr)
-
-    val classSymbol = repr.classSymbol.getOrElse(halt(m"not a class type"))
+    val field = literal(name)
+    val tpe = transport(self)
+    val className = classNameOf(tpe)
+    val classSymbol = jvmClass(tpe)
 
     // A Kotlin `var` setter, or — synthesized — a Java bean setter (`x = v` writes `setX(v)`).
     val jvmName: Text = KotlinDialect.setter(className, field).let(_.jvmName).or:
@@ -1279,71 +1127,58 @@ object KotlinFacade:
     // A setter may be overloaded (`Paint.setColor(int)` and `setColor(long)`); choose the one
     // whose parameter the assigned value fits, preferring an exact match over one reached by a
     // conversion, so an `Int` colour is not silently widened into a wide-gamut `long`.
-    def parameterOf(method: Symbol): Optional[TypeRepr] =
-      parameterTypes(repr, method).or(Nil) match
-        case parameter :: Nil => parameter
-        case _                => Unset
+    val candidates = overloads(classSymbol, jvmName).filter(parameterOf(tpe, _).present)
+    val valueType = value.tpe.widen
 
-    val candidates = classSymbol.methodMember(jvmName.s).filter(parameterOf(_).present)
-    val valueType = value.asTerm.tpe.widen
-
-    def fits(predicate: (TypeRepr) => Boolean)(method: Symbol): Boolean =
-      parameterOf(method).lay(false)(predicate(_))
+    def fits(predicate: Type => Boolean)(method: Symbol.Method): Boolean =
+      parameterOf(tpe, method).lay(false)(predicate(_))
 
     val chosen =
       candidates.find(fits(valueType <:< _))
-      . orElse(candidates.find(fits(satisfies(value.asTerm, _))))
+      . orElse(candidates.find(fits(satisfies(value, _))))
 
     val method = chosen.getOrElse(halt(m"no JVM setter $jvmName on $className"))
-    val parameter = parameterOf(method).or(halt(m"$jvmName is not a setter"))
-    val call = Apply(Select(receiver(self, repr), method), List(adapted(value.asTerm, parameter)))
+    val parameter = parameterOf(tpe, method).or(halt(m"$jvmName is not a setter"))
+    val call = Term.Apply(receiver(self, tpe).select(method), adapted(value, parameter))
 
-    '{${call.asExpr}; ()}
+    '{$call; ()}
 
   // The `facade(…) = value` form: Kotlin's `operator fun set`, its result discarded.
-  def discarded(self: Expr[Facade], name: Expr[String], arguments: Expr[Seq[Any]])(using Quotes)
-  :   Expr[Unit] =
+  def discarded(self: Term of Facade, name: Term of String, arguments: Term of Seq[Any])
+    ( using Quotes )
+  :   Term of Unit =
 
     '{${applied(self, name, arguments)}; ()}
 
   // The facade of a Kotlin `object` singleton, through its static `INSTANCE` field.
-  def singleton[kotlinType: Type](using Quotes): Expr[Any] =
-    import quotes.reflect.*
-
-    val repr = TypeRepr.of[kotlinType]
-    val className = classNameOf(repr)
+  def singleton[kotlinType: Lucid](using Quotes): Term =
+    val tpe = Type[kotlinType]
+    val className = classNameOf(tpe)
 
     if KotlinDialect.resolve(className).absent
     then halt(m"$className is not a Kotlin class on the compile classpath")
 
-    val classSymbol = repr.classSymbol.getOrElse(halt(m"not a class type"))
-    val field = classSymbol.companionModule.fieldMember("INSTANCE")
+    val term = static(jvmClass(tpe), t"INSTANCE").or(halt(m"$className is not a Kotlin object"))
 
-    if !field.exists then halt(m"$className is not a Kotlin object")
-
-    val term = Select(Ref(classSymbol.companionModule), field)
-
-    '{Facade[kotlinType](${term.asExpr}.asInstanceOf[kotlinType])}
+    '{Facade[kotlinType]($term.asInstanceOf[kotlinType])}
 
   // Named (and mixed) arguments: each named value is assigned to its declared parameter's
   // position; positional values fill the earliest unassigned positions. A full assignment
   // resolves as an ordinary call; missing positions must declare defaults, and route through
   // the `$default` bridge.
   def appliedNamed
-    ( self: Expr[Facade], name: Expr[String], arguments: Expr[Seq[(String, Any)]] )
+    ( self: Term of Facade, name: Term of String, arguments: Term of Seq[(String, Any)] )
     ( using Quotes )
-  :   Expr[Any] =
+  :   Term =
 
-    import quotes.reflect.*
-
-    val field = name.valueOrAbort.tt
-    val repr = transport(self)
-    val className = classNameOf(repr)
+    val field = literal(name)
+    val tpe = transport(self)
+    val className = classNameOf(tpe)
 
     val pairs: List[(Text, Term)] = arguments match
-      case Varargs(exprs) => exprs.to(List).map:
-        case '{($key: String, $value: v)} => (key.valueOrAbort.tt, value.asTerm)
-        case other                        => (t"", other.asTerm)
+      case Term.Varargs(terms) => proscenium.List.iterator(terms).toList.map:
+        case '{($key: String, $value: v)} => (literal(key), value.untyped)
+        case other                        => (t"", other)
 
       case _ =>
         halt(m"the arguments must be passed directly")
@@ -1400,20 +1235,18 @@ object KotlinFacade:
         . join(t", ")
         halt(m"$className.$field requires arguments for: $names")
 
-      bridgeCall(self, repr, className, member, provided, prototype)
+      bridgeCall(self, tpe, className, member, provided, prototype)
 
     . apply: ordered =>
       // `invocation` takes the argument terms as a stdlib `List`: it slices and zips them
-      // against `quotes.reflect` parameter lists, which are stdlib lists themselves.
-      invocation(self, repr, className, field, ordered.stdlib, prototype)
+      // against the parameter lists, by position.
+      invocation(self, tpe, className, field, ordered.stdlib, prototype)
 
   // The facade of an `enum class` entry, a static field of the enum's own type.
-  def enumEntry[kotlinType: Type](name: Expr[String])(using Quotes): Expr[Any] =
-    import quotes.reflect.*
-
-    val repr = TypeRepr.of[kotlinType]
-    val className = classNameOf(repr)
-    val entryName = name.valueOrAbort.tt
+  def enumEntry[kotlinType: Lucid](name: Term of String)(using Quotes): Term =
+    val tpe = Type[kotlinType]
+    val className = classNameOf(tpe)
+    val entryName = literal(name)
 
     val entries = KotlinDialect.enumEntries(className)
 
@@ -1421,47 +1254,44 @@ object KotlinFacade:
       val listed = entries.join(t", ")
       halt(m"$className has no entry $entryName; its entries are: $listed")
 
-    val classSymbol = repr.classSymbol.getOrElse(halt(m"not a class type"))
-    val field = classSymbol.companionModule.fieldMember(entryName.s)
+    val term = static(jvmClass(tpe), entryName).or(halt(m"$className has no entry $entryName"))
 
-    if !field.exists then halt(m"$className has no entry $entryName")
-
-    val term = Select(Ref(classSymbol.companionModule), field)
-
-    '{Facade[kotlinType](${term.asExpr}.asInstanceOf[kotlinType])}
+    '{Facade[kotlinType]($term.asInstanceOf[kotlinType])}
 
   // A data class's components, as a Scala tuple with each component's facade-refined type.
-  def tuple(self: Expr[Facade])(using Quotes): Expr[Any] =
-    val repr = transport(self)
-    val className = classNameOf(repr)
+  def tuple(self: Term of Facade)(using Quotes): Term =
+    val tpe = transport(self)
+    val className = classNameOf(tpe)
 
-    def components(index: Int, acc: List[Expr[Any]]): List[Expr[Any]] =
+    def components(index: Int, acc: List[Term]): List[Term] =
       val name = t"component$index"
 
-      if KotlinDialect.members(className, name).exists(!_.property)
-      then components(index + 1, applied(self, Expr(name.s), Varargs(Nil)) :: acc)
-      else acc.reverse
+      if KotlinDialect.members(className, name).exists(!_.property) then
+        val component =
+          applied(self, Term[String, String](name.s), Term.varargs[Any](proscenium.Nil))
+
+        components(index + 1, component :: acc)
+      else
+        acc.reverse
 
     components(1, Nil) match
       case Nil        => halt(m"$className declares no components to destructure")
-      case components => Expr.ofTupleFromSeq(components)
+      case components => Term.tuple(components.to(proscenium.List))
 
   // Copies a Kotlin/Java collection out to the corresponding immutable Scala collection, with
   // `String` elements reading as `Text`. The copy is explicit: facades themselves stay
   // zero-cost views.
-  def scalaCollection(self: Expr[Facade])(using Quotes): Expr[Any] =
-    import quotes.reflect.*
+  def scalaCollection(self: Term of Facade)(using Quotes): Term =
+    val tpe = transport(self)
 
-    val repr = transport(self)
-
-    def textual(element: TypeRepr): TypeRepr =
-      if solid(element) <:< TypeRepr.of[String] then TypeRepr.of[Text] else solid(element)
+    def textual(element: Type): Type =
+      if solid(element) <:< Type[String] then Type[Text] else solid(element)
 
     val unwrapped = '{$self.raw}
 
-    repr.dealias match
-      case AppliedType(constructor, List(element)) if repr <:< TypeRepr.of[java.util.List[?]] =>
-        textual(element).asType.absolve match
+    tpe.dealias match
+      case Type.Applied(_, element) if tpe <:< Type[java.util.List[?]] =>
+        textual(element).absolve match
           case '[e] =>
             ' {
                 proscenium.List.from[e]:
@@ -1469,8 +1299,8 @@ object KotlinFacade:
                   . asScala($unwrapped.asInstanceOf[java.util.List[e]])
               }
 
-      case AppliedType(constructor, List(element)) if repr <:< TypeRepr.of[java.util.Set[?]] =>
-        textual(element).asType.absolve match
+      case Type.Applied(_, element) if tpe <:< Type[java.util.Set[?]] =>
+        textual(element).absolve match
           case '[e] =>
             ' {
                 proscenium.Set.from[e]:
@@ -1478,9 +1308,8 @@ object KotlinFacade:
                   . asScala($unwrapped.asInstanceOf[java.util.Set[e]])
               }
 
-      case AppliedType(constructor, List(key, value))
-      if repr <:< TypeRepr.of[java.util.Map[?, ?]] =>
-        (textual(key).asType, textual(value).asType).absolve match
+      case Type.Applied(_, key, value) if tpe <:< Type[java.util.Map[?, ?]] =>
+        (textual(key), textual(value)).absolve match
           case ('[k], '[v]) =>
             ' {
                 proscenium.Map.from[k, v]:
@@ -1489,18 +1318,16 @@ object KotlinFacade:
               }
 
       case _ =>
-        halt(m"${repr.show} is not a collection type")
+        halt(m"${tpe.show} is not a collection type")
 
   // The underlying value at the facade's full recorded Scala type, so handing it to plain
   // Java-level code needs no cast.
-  def unwrapped(self: Expr[Facade])(using Quotes): Expr[Any] =
-    import quotes.reflect.*
-
+  def unwrapped(self: Term of Facade)(using Quotes): Term =
     // A concrete-scrutinee match rather than an Optional combinator: an inline lambda
     // whose arms are quote literals crashes pickleQuotes (the aviation.internal caveat).
-    refinements(self.asTerm.tpe.widen).get(t"Transport") match
+    Xenophile.refinements(self.tpe.widen).get(t"Transport") match
       case scala.None => '{$self.raw}
 
       case scala.Some(transport) =>
-        transport.asType.absolve match
+        transport.absolve match
           case '[u] => '{$self.raw.asInstanceOf[u]}
