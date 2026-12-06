@@ -66,8 +66,8 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
     // The real path: git reports real paths, and the system temporary directory is a symlink on
     // macOS.
     val scratch: Path on Local =
-      java.nio.file.Path.of(temporaryDirectory[Path on Local].encode.s).nn.toRealPath().nn.toString.tt
-      . as[Path on Local]
+      val path = java.nio.file.Path.of(temporaryDirectory[Path on Local].encode.s).nn
+      Universal.toString(path.toRealPath().nn).tt.as[Path on Local]
 
     def freshDir(): Path on Local =
       val name: Text = Uuid()(using capricious.Random.global).show

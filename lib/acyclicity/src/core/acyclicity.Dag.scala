@@ -156,7 +156,7 @@ final class Dag[node] private[acyclicity]
   private[acyclicity] lazy val transpose: sci.VectorMap[node, sci.Set[node]] =
     Search.transpose(adjacency.keysIterator, adjacency(_).iterator)
 
-  private def missing(node: node): Text = node.toString.tt
+  private def missing(node: node): Text = Universal.toString(node).tt
 
   // The order every whole-graph operation shares, computed once per value: dependencies first.
   private lazy val order: sci.List[node] =

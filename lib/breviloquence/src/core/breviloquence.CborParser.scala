@@ -433,7 +433,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
     if text.indexOf('\uFFFD') < 0 then text else
       val decoder = UTF_8.nn.newDecoder().nn
 
-      try decoder.decode(java.nio.ByteBuffer.wrap(source, start, length)).nn.toString
+      try Universal.toString(decoder.decode(java.nio.ByteBuffer.wrap(source, start, length)).nn)
       catch case _: java.nio.charset.CharacterCodingException =>
         abort(Cbor.Error(Reason.InvalidUtf8(errorOffset)))
 

@@ -159,8 +159,13 @@ object Math extends Mathml.Container(new Math(_)):
   given byte:       Byte is Encodable in Math       = value => Math(Mn(value.show))
   given double:     Double is Encodable in Math     = value => Math(Mn(value.precise))
   given float:      Float is Encodable in Math      = value => Math(Mn(value.precise))
-  given bigInt:     BigInt is Encodable in Math     = value => Math(Mn(value.toString.tt))
-  given bigDecimal: BigDecimal is Encodable in Math = value => Math(Mn(value.toString.tt))
+
+  given bigInt: BigInt is Encodable in Math =
+    value => Math(Mn(Universal.toString(value).tt))
+
+  given bigDecimal: BigDecimal is Encodable in Math =
+    value => Math(Mn(Universal.toString(value).tt))
+
   given text:       Text is Encodable in Math       = value => Math(Mtext(value))
   given identical:  Mathml is Encodable in Math     = node => Math(List(node))
   given self:       Math is Encodable in Math       = identity(_)

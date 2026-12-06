@@ -157,7 +157,7 @@ object Instrumenter:
     val driver: Driver = new Driver:
       override protected def newCompiler(using Context): Compiler = new TASTYCompiler:
         override protected def transformPhases: List[List[Phase]] =
-          List(new Probes(indices, unit => units.synchronized(units += unit))) ::
+          List(new Probes(indices, unit => scala.Universal.synchronized(units)(units += unit))) ::
             super.transformPhases
 
     val arguments: List[String] =
@@ -262,7 +262,8 @@ object Instrumenter:
 
           try
             walk.forEach: file =>
-              val name: String = root.relativize(file).nn.toString.replace('\\', '/').nn
+              val relative: String = scala.Universal.toString(root.relativize(file).nn)
+              val name: String = relative.replace('\\', '/').nn
               if name.endsWith(suffix) then found += name.dropRight(suffix.length)
           finally walk.close()
 
@@ -413,9 +414,10 @@ object Instrumenter:
               val file: java.nio.file.Path = root.resolve(name).nn
               java.nio.file.Files.createDirectories(file.getParent)
               java.nio.file.Files.write(file, unit(1))
-              Target(file.toString, unit(0), index)
+              Target(scala.Universal.toString(file), unit(0), index)
 
-            val result: Result = instrument(targets, classpath, classes.toString, options)
+            val output: String = scala.Universal.toString(classes)
+            val result: Result = instrument(targets, classpath, output, options)
             if result.errors.isEmpty then java.nio.file.Files.writeString(marker, "")
             result.errors
           catch case error: java.io.IOException =>
@@ -427,13 +429,14 @@ object Instrumenter:
         val listed: List[Unit] = units.flatMap: (name, _) =>
           parse(java.nio.file.Files.readString(classes.resolve(directory).nn.resolve(name)).nn)
 
-        Plan(classes.toString, listed, Nil)
+        Plan(scala.Universal.toString(classes), listed, Nil)
 
   // The entries a classloader loads from, where it says — a host which was given a classpath
   // has no need to ask — and the JVM's own otherwise.
   def classpath(loader: ClassLoader): List[String] = loader match
     case loader: java.net.URLClassLoader =>
-      loader.getURLs.nn.toList.map { url => java.nio.file.Path.of(url.nn.toURI).nn.toString }
+      loader.getURLs.nn.toList.map: url =>
+        scala.Universal.toString(java.nio.file.Path.of(url.nn.toURI).nn)
 
     case _ =>
       System.getProperty("java.class.path").nn.split(java.io.File.pathSeparator).nn.toList
@@ -479,7 +482,7 @@ object Instrumenter:
   private def trace(error: Throwable): String =
     val writer: java.io.StringWriter = new java.io.StringWriter()
     error.printStackTrace(new java.io.PrintWriter(writer))
-    writer.toString
+    scala.Universal.toString(writer)
 
   private def describe(diagnostic: Diagnostic): String =
     val position = diagnostic.pos
@@ -497,7 +500,8 @@ object Instrumenter:
 
       val names: List[String] = unit.tpdTree match
         case PackageDef(_, statements) => statements.collect:
-          case definition: TypeDef => definition.symbol.fullName.toString.stripSuffix("$")
+          case definition: TypeDef =>
+            scala.Universal.toString(definition.symbol.fullName).stripSuffix("$")
 
         case _ => Nil
 

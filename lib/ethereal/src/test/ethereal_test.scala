@@ -98,7 +98,7 @@ object Upgrades:
     . or(t"failed")
 
   def outcome: Text = Upgrade.outcome.lay(t"none"): outcome =>
-    t"${outcome.result.toString.tt} ${outcome.candidate} ${outcome.previous}"
+    t"${Universal.toString(outcome.result).tt} ${outcome.candidate} ${outcome.previous}"
 
   def pending: Text = Upgrade.pending.tt
   def enabled: Text = Upgrade.enabled.tt

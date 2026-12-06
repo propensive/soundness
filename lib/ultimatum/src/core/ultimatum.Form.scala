@@ -152,7 +152,7 @@ extends scala.caps.ExclusiveCapability, scala.caps.Stateful:
 
     val stays = focused.lay(false): widget =>
       panes.exists:
-        case Pane.Widget(_, fixture) => fixture eq widget
+        case Pane.Widget(_, fixture) => Universal.eq(fixture, widget)
         case _                       => false
 
     if !stays then
@@ -163,7 +163,8 @@ extends scala.caps.ExclusiveCapability, scala.caps.Stateful:
   // The position, within `layout.focusables`, of the focused widget (matched by
   // identity, so focus survives insertions), defaulting to the first.
   private def focusPosition(layout: Form.Layout): Int = focused.lay(0): widget =>
-    layout.focusables.where: ordinal => layout.entries(ordinal).focus.lay(false)(_ eq widget)
+    layout.focusables.where: ordinal =>
+      layout.entries(ordinal).focus.lay(false)(Universal.eq(_, widget))
     . lay(0)(_.n0)
 
   // Project the panes to a frame, overriding each widget's minimum with the live

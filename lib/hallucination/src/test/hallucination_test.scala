@@ -428,7 +428,7 @@ object Tests extends Suite("image", m"Hallucination Tests"):
 
     test(m"repacking to the same layout returns the same raster"):
       val raster = stripes
-      raster.repack[Rgb] eq raster
+      Universal.eq(raster.repack[Rgb], raster)
     . assert(_ == true)
 
     test(m"repacking to RGBA adds a fully-opaque alpha channel"):

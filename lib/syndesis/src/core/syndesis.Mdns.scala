@@ -578,7 +578,7 @@ object Mdns:
             record.ttl > 0 && unique(record) && claim.records.exists(sameSet) &&
               !claim.records.exists(_.key == record.key)
 
-        owned = owned.filter: claim => !found.exists(_ eq claim)
+        owned = owned.filter: claim => !found.exists(Universal.eq(_, claim))
         found
 
       contested.each: claim =>
@@ -719,8 +719,8 @@ object Mdns:
     :   Unit =
 
       val claimed = mutex:
-        val found = owned.filter(_ eq advertising)
-        owned = owned.filter(!_.eq(advertising))
+        val found = owned.filter(Universal.eq(_, advertising))
+        owned = owned.filter(claim => !Universal.eq(claim, advertising))
         found
 
       advertising match
@@ -748,7 +748,7 @@ object Mdns:
       val name = claim.instance.dnsName
 
       val taken = mutex:
-        owned.exists: claim2 => !(claim2 eq claim) && claim2.instance.dnsName == name
+        owned.exists: claim2 => !Universal.eq(claim2, claim) && claim2.instance.dnsName == name
 
       if taken then rename(claim, transport, attempts) else
         val probe = Probing(name, claim.records.filter(unique))
@@ -788,7 +788,7 @@ object Mdns:
               caps.unsafe.unsafeAssumeSeparate:
                 async:
                   safely(snooze(1000L))
-                  if mutex(owned.exists(_ eq claim)) then send(respond(claim.records))
+                  if mutex(owned.exists(Universal.eq(_, claim))) then send(respond(claim.records))
 
               ()
 
@@ -853,8 +853,8 @@ object Mdns:
       browsing
 
     def dismiss(browsing: Discovery.Browsing)(using Monitor^): Unit =
-      val found = mutex(browses.filter(_.browsing eq browsing))
-      mutex { browses = browses.filter(!_.browsing.eq(browsing)) }
+      val found = mutex(browses.filter(browse => Universal.eq(browse.browsing, browsing)))
+      mutex { browses = browses.filter(browse => !Universal.eq(browse.browsing, browsing)) }
 
       found.each: browse =>
         browse.requerying.asInstanceOf[Loop].stop()

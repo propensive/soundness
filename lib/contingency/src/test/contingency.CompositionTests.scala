@@ -330,7 +330,7 @@ object CompositionTests extends Suite("errors-composition", m"Contingency compos
 
         val outcome = collectLocated:
           val items = List(0, 1, 2, 3, 4).map: index =>
-            focus(prior.or(Pointer.Self)(index.toString.tt)):
+            focus(prior.or(Pointer.Self)(Universal.toString(index).tt)):
               venture(if index % 2 == 0 then index else failA(index))
 
           guard:

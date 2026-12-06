@@ -169,7 +169,7 @@ object internal:
 
           index += 1
 
-        joined.toString
+        scala.Universal.toString(joined)
 
   // ── Tier B: implicit search under an in-macro staging compiler ────────────
   // Evaluates any instance that implicit search can resolve from *global*
@@ -187,7 +187,7 @@ object internal:
     val walk = java.nio.file.Files.walk(root).nn
 
     try walk.forEach: file =>
-      val relative = root.relativize(file).nn.toString
+      val relative = scala.Universal.toString(root.relativize(file).nn)
 
       if relative.endsWith(".class") then
         loader.loadClass(relative.dropRight(6).replace(java.io.File.separatorChar, '.'))
@@ -220,7 +220,7 @@ object internal:
           // `@experimental`-tagged. The directory is deleted once the instance is
           // reconstructed (galilei's scratch directories are not available to prescience).
           val output: java.nio.file.Path = java.nio.file.Files.createTempDirectory("prescience").nn
-          val outputDir: String = output.toString
+          val outputDir: String = scala.Universal.toString(output)
           var keep: Boolean = false
 
           try

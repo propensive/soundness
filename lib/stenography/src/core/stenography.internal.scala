@@ -197,7 +197,9 @@ object internal:
     // Top-level definitions in a package are stored inside synthetic
     // `<filename>$package` classes; export forwarders for types live there.
     val directDecls = rootSym.info.decls.toList
-    val packageClasses = directDecls.filter(_.name.toString.endsWith("$package"))
+    val packageClasses = directDecls.filter: decl =>
+      Universal.toString(decl.name).endsWith("$package")
+
     val nestedDecls = packageClasses.flatMap(_.info.decls.toList)
 
     // A type alias can never be a *direct* member of a package — a top-level one lives in the
@@ -310,7 +312,7 @@ object internal:
         lambda.resType.dealias match
           case Types.RefinedType(parent, name, Types.TypeAlias(rhs))
           if parameter(parent, lambda, 0) && parameter(rhs, lambda, 1) =>
-            List(name.toString -> decl.name.toString.tt)
+            List(Universal.toString(name) -> Universal.toString(decl.name).tt)
 
           case _ =>
             Nil

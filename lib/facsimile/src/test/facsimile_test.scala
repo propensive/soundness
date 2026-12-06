@@ -138,7 +138,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
     def tempPdf(bytes: Data): Text =
       val path = jnf.Path.of(freshPath.s).nn
       jnf.Files.write(path, Array.unsafeJvm(bytes))
-      path.toString.tt
+      Universal.toString(path).tt
 
     // The path of a file which does not yet exist, in the scratch directory.
     def freshPath: Text =
@@ -1422,7 +1422,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
         while i < bytes.length do
           builder.append(f"${bytes(i) & 0xff}%02x")
           i += 1
-        builder.toString.tt
+        Universal.toString(builder).tt
 
       def xor(bytes: scala.Array[Byte], value: Int): scala.Array[Byte] =
         val out = new scala.Array[Byte](bytes.length)

@@ -32,8 +32,6 @@
                                                                                                   */
 package galilei
 
-import scala.Universal
-
 import anticipation.*
 import aperture.*
 import gossamer.*
@@ -53,6 +51,10 @@ object AccessRegister:
   // `range` is the locked byte range for a `Slice` open; a whole-entry registration has none,
   // and overlaps every range.
   private case class Registration(real: Text, atoms: Set[Mode], range: Optional[(Long, Long)])
+
+  private val mutex: Mutex = Mutex()
+  // A registration has been released, so a conflict may be gone.
+  private val released: Mutex.Condition = mutex.condition()
 
   // [synchronized] object-level registration list
   @scala.caps.unsafe.untrackedCaptures
@@ -79,7 +81,7 @@ object AccessRegister:
         leftOffset < rightOffset + rightSize && rightOffset < leftOffset + leftSize
 
   def acquire(real: Text, atoms: Set[Mode], range: Optional[(Long, Long)] = Unset): Boolean =
-    synchronized:
+    mutex:
       val real2 = normalize(real)
 
       val conflict = registrations.exists: registration =>
@@ -93,15 +95,15 @@ object AccessRegister:
 
   // The blocking variant (issue #566): waits until no conflicting registration remains,
   // rather than failing. In-process waiters are woken by `release`; fairness is the
-  // monitor's, which suffices for scope-shaped holds.
+  // mutex's, which suffices for scope-shaped holds.
   def acquireAwait(real: Text, atoms: Set[Mode], range: Optional[(Long, Long)] = Unset)
   :   Unit =
 
-    synchronized:
-      while !acquire(real, atoms, range) do Universal.wait(this)
+    mutex:
+      released.until(acquire(real, atoms, range))
 
   def release(real: Text, atoms: Set[Mode], range: Optional[(Long, Long)] = Unset): Unit =
-    synchronized:
+    mutex:
       val real2 = normalize(real)
 
       def remove(list: List[Registration]): List[Registration] = list.absolve match
@@ -110,4 +112,4 @@ object AccessRegister:
         case head :: tail                                              => head :: remove(tail)
 
       registrations = remove(registrations)
-      Universal.notifyAll(this)
+      released.broadcast()

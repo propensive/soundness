@@ -53,6 +53,6 @@ extension (float: Float) def precise: Text = Text(String.valueOf(float).nn)
 
 // The identifier of an enumeration's case, as its definition gives it, or as the enumeration's own
 // `toString` renames it.
-extension (value: scala.reflect.Enum) def identifier: Text = Text(value.toString)
+extension (value: scala.reflect.Enum) def identifier: Text = Text(Universal.toString(value))
 
 export internal.Text

@@ -161,7 +161,7 @@ object DerivationTutorial:
       scala.compiletime.summonFrom:
         case presentation: Presentation[Value] => presentation.present(item)
         case given (Value is Showable)         => item.show
-        case _                                 => item.toString.tt
+        case _                                 => Universal.toString(item).tt
 
   extension [value](value: value)
     def render(using rendering: Rendering[value]): Text = rendering.render(value)

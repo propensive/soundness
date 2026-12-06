@@ -856,7 +856,7 @@ object Tests extends Suite("arithmetic", m"Hypotenuse tests"):
           val builder = StringBuilder()
           builder.append(('1' + random.nextInt(9)).toChar)
           for _ <- 1 until digits do builder.append(('0' + random.nextInt(10)).toChar)
-          builder.toString
+          Universal.toString(builder)
 
         (0 until 60).map: _ =>
           val aText = bigText(30 + random.nextInt(40))

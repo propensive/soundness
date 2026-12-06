@@ -89,7 +89,7 @@ object Benchmarks extends Suite("parsing-bench", m"Zephyrine benchmarks"):
     var i = 0; while i < 9000 do { sb.append('a'); i += 1 }
     sb.append(' ')
     i = 0; while i < 999 do { sb.append('a'); i += 1 }
-    Text(sb.toString.nn)
+    Text(Universal.toString(sb).nn)
 
   // A short input whose first three chars match the literal "xml" used by
   // `Cursor.consume` — measures the inline `consume` macro on a hit.

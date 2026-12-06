@@ -127,7 +127,7 @@ private[stratiform] object StandardCodecs:
         val value = bytes.fuse(BigInteger.ZERO):
           state.shiftLeft(8).add(BigInteger.valueOf(next & 0xff))
 
-        Decoded.Value(value.subtract(bias).toString.tt)
+        Decoded.Value(Universal.toString(value.subtract(bias)).tt)
 
   // §6: an IEEE 754 binary64, as its bit pattern with the sign bit inverted, and a negative
   // value's other bits inverted too, so that the bytes sort numerically.

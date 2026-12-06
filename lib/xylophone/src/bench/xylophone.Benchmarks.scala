@@ -519,7 +519,7 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
         ( target = 1*Second, operationSize = size3 ):
         '{
             val utf8 = java.nio.charset.StandardCharsets.UTF_8.nn
-            val text = xylophone.Benchmarks.elem3.toString
+            val text = Universal.toString(xylophone.Benchmarks.elem3)
             java.io.OutputStream.nullOutputStream().nn.write(text.getBytes(utf8).nn)
         }
 
@@ -613,7 +613,7 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
         ( target = 1*Second, operationSize = size4 ):
         '{
             val utf8 = java.nio.charset.StandardCharsets.UTF_8.nn
-            val text = xylophone.Benchmarks.elem4.toString
+            val text = Universal.toString(xylophone.Benchmarks.elem4)
             java.io.OutputStream.nullOutputStream().nn.write(text.getBytes(utf8).nn)
         }
 
@@ -707,7 +707,7 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
         ( target = 1*Second, operationSize = size5 ):
         '{
             val utf8 = java.nio.charset.StandardCharsets.UTF_8.nn
-            val text = xylophone.Benchmarks.elem5.toString
+            val text = Universal.toString(xylophone.Benchmarks.elem5)
             java.io.OutputStream.nullOutputStream().nn.write(text.getBytes(utf8).nn)
         }
 
@@ -758,7 +758,7 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
       sb.append("</stock></book>")
       i += 1
     sb.append("</catalog>")
-    sb.toString
+    Universal.toString(sb)
 
   lazy val xml4: Text = xmlText4.tt
 
@@ -792,7 +792,7 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
       sb.append(" processed</message></entry>")
       i += 1
     sb.append("</logs>")
-    sb.toString
+    Universal.toString(sb)
 
   lazy val xml5: Text = xmlText5.tt
 

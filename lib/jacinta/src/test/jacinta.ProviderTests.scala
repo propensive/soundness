@@ -642,7 +642,7 @@ object ProviderTests extends Suite("json-provider", m"JSON Provider tests"):
       . assert(_ == Map(t"a" -> t"1"))
 
       test(m"an array without items reads as a List of raw JSON"):
-        ContainersSchema.record(containers).anything.map(_.toString.length > 0)
+        ContainersSchema.record(containers).anything.map(Universal.toString(_).length > 0)
       . assert(_ == List(true, true))
 
       test(m"a tuple-typed array reads as a List of raw JSON"):

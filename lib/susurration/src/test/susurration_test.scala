@@ -258,7 +258,7 @@ object Tests extends Suite("ssh", m"Susurration tests"):
         (% / "tmp").on[Local].open[Scratch](Read & Write): scratch ?=>
           val directory: jnf.Path = jnf.Path.of(scratch.stem.encode.s).nn
 
-          def file(name: Text): Text = directory.resolve(name.s).nn.toString.tt
+          def file(name: Text): Text = Universal.toString(directory.resolve(name.s).nn).tt
 
           def keygen(kind: Text, name: Text): Unit =
             sh"ssh-keygen -q -t $kind -N ${t""} -f ${file(name)}".exec[Exit]()

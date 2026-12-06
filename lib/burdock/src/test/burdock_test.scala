@@ -505,7 +505,10 @@ object Tests extends Suite("bootstrap", m"Burdock Tests"):
       def leftovers(cache: Text): Int =
         val dir = jnf.Paths.get(cache.s, "soundness", "jars")
         if !jnf.Files.isDirectory(dir) then 0
-        else jnf.Files.list(dir).nn.filter(_.nn.getFileName.nn.toString.nn.endsWith(".tmp")).nn.count().toInt
+        else
+          jnf.Files.list(dir).nn
+          . filter { file => Universal.toString(file.nn.getFileName.nn).nn.endsWith(".tmp") }
+          . nn.count().toInt
 
       // Requests are served on a pool (the default executor is one dispatcher thread, which would
       // serialize them and hide the bootstrap's parallelism), each after a configurable delay,

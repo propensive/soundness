@@ -437,7 +437,7 @@ object Tests extends Suite("unicode", m"Hieroglyph tests"):
               case "×" => ()
               case hex => sb.appendCodePoint(Integer.parseInt(hex, 16))
 
-            val input = sb.toString.nn.tt
+            val input = Universal.toString(sb).nn.tt
             val actual = GraphemeBreak.boundaries(input).to[List]
 
             if actual != List.from(expected) then failures = (idx.n0 + 1, rawLine) :: failures

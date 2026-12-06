@@ -56,7 +56,7 @@ object Venture:
   def failed[value]: Type[value] = Failed
 
   extension [value](venture: Type[value])
-    inline def ready: Boolean = venture.asInstanceOf[AnyRef] ne Failed
+    inline def ready: Boolean = !Universal.eq(venture.asInstanceOf[AnyRef], Failed)
 
     // Forcing requires a `Guard`: the witness of an enclosing skip-scope (a `venture` or `guard`
     // block) to which a failed venture can escape. With no skip-scope in context, forcing does

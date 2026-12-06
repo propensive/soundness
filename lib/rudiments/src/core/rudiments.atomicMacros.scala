@@ -381,7 +381,7 @@ object atomicMacros:
             while !settled do
               val next: value = ${'{$transition(current)}.term.betaReduce}
 
-              if next.asInstanceOf[AnyRef] eq current.asInstanceOf[AnyRef] then
+              if Universal.eq(next.asInstanceOf[AnyRef], current.asInstanceOf[AnyRef]) then
                 answer = current
                 settled = true
               else if box.compareAndSet(current, next) then

@@ -367,7 +367,7 @@ object Xml extends Tag.Container
   // etc.). Used by the primitive decoders so they can decide whether to
   // parse the content or `raise` for a missing / wrong-shape input.
   private def textOf(xml: Xml): Optional[BaseText] = xml match
-    case _ if xml eq Absent               => Unset
+    case _ if Universal.eq(xml, Absent)   => Unset
     case Text(text)                       => text
     case Element(_, _, Array(Text(text))) => text
     case Element(_, _, Array())           => t""
@@ -594,7 +594,7 @@ object Xml extends Tag.Container
         type Form = Xml
 
         def decoded(xml: Xml): value =
-          if xml eq Absent then
+          if Universal.eq(xml, Absent) then
             if absence.strict then abort(Xml.Error(Reason.Missing)) else Unset
           else if fault.strict then
             decodable0.decoded(xml)
@@ -724,7 +724,7 @@ object Xml extends Tag.Container
       xml =>
         provide[Tactic[Xml.Error]]:
           val text: BaseText =
-            if xml eq Absent then raise(Xml.Error(Reason.Missing)) yet t""
+            if Universal.eq(xml, Absent) then raise(Xml.Error(Reason.Missing)) yet t""
             else textOf(xml).or(raise(Xml.Error(Reason.Empty)) yet t"")
 
           summon[`value` is Decodable in BaseText].decoded(text)
@@ -1806,7 +1806,7 @@ object Xml extends Tag.Container
                   // Unknown children are skipped, and a duplicate child keeps
                   // the first occurrence — the AST derivation's `HashMap`
                   // inserts only when the label is not yet present.
-                  if !(values.readUnchecked(found).asInstanceOf[AnyRef] eq AbsentSlot)
+                  if !Universal.eq(values.readUnchecked(found).asInstanceOf[AnyRef], AbsentSlot)
                   then reader.skipElement()
                   else values(found) =
                     if focused then
@@ -1835,7 +1835,7 @@ object Xml extends Tag.Container
                     gathering.gathered(elements)
 
               case _ =>
-                if values.readUnchecked(index).asInstanceOf[AnyRef] eq AbsentSlot then
+                if Universal.eq(values.readUnchecked(index).asInstanceOf[AnyRef], AbsentSlot) then
                   val declared = entries.readUnchecked(index)(2).asInstanceOf[Optional[Any]]
 
                   values(index) =

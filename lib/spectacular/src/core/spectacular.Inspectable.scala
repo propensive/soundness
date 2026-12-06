@@ -523,7 +523,7 @@ object Inspectable extends Inspectable2:
         if todo <= 0 then "..?".tt
         // The opaque `Chain`'s runtime `toString` still comes from the underlying
         // `sci.LazyList`, so the un-forced marker is spelt `LazyList(<not computed>)`.
-        else if stream.toString == "LazyList(<not computed>)" then "∿∿∿".tt
+        else if Universal.toString(stream) == "LazyList(<not computed>)" then "∿∿∿".tt
         else stream match
           case first #:: rest => (insp().text(first).s+" ⋰ "+recur(rest, todo - 1)).tt
           case _              => "⯁ ".tt

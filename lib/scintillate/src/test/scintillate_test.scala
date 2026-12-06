@@ -100,7 +100,8 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
     private val seen: juca.AtomicReference[Text] = juca.AtomicReference(t"")
 
     private def record(chain: Chain): Unit =
-      if chain != null && chain.length > 0 then seen.set(chain(0).nn.getSerialNumber.nn.toString.tt)
+      if chain != null && chain.length > 0 then
+        seen.set(Universal.toString(chain(0).nn.getSerialNumber.nn).tt)
 
     private val trustManager = new jns.X509ExtendedTrustManager:
       def getAcceptedIssuers: Chain = scala.Array.empty[jsc.X509Certificate | Null]
@@ -784,7 +785,8 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
             socket.getOutputStream.nn.flush()
             val response = String(socket.getInputStream.nn.readAllBytes().nn, "US-ASCII").tt
             val peer = socket.getSession.nn.getPeerCertificates.nn(0).nn
-            val serial = peer.asInstanceOf[jsc.X509Certificate].getSerialNumber.nn.toString.tt
+            val number = peer.asInstanceOf[jsc.X509Certificate].getSerialNumber.nn
+            val serial = Universal.toString(number).tt
             (replaced, serial, response.contains(t"served"))
           finally socket.close()
       . assert(_ == (t"23", t"11", true))
@@ -914,7 +916,7 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
 
           val response = client.send(request, java.net.http.HttpResponse.BodyHandlers.ofString.nn).nn
           server.cancel()
-          (response.version.nn.toString.nn.tt, response.body.nn.tt)
+          (Universal.toString(response.version.nn).nn.tt, response.body.nn.tt)
 
       . assert(_ == (t"HTTP_2", t"h2-secure"))
 

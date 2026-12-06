@@ -534,7 +534,7 @@ abstract class Worker(frame: Codepoint, parent: Monitor^, probate: Probate.Share
       // original cause.
       def absorb(error: Throwable): Unit =
         escalation = escalation.lay(error): original =>
-          if original `ne` error then original.addSuppressed(error)
+          if !Universal.eq(original, error) then original.addSuppressed(error)
           original
 
       try

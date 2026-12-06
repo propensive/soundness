@@ -63,6 +63,10 @@ inline def classOf[T](using tag: scala.reflect.ClassTag[T]): Class[T] =
 // that the name is not on every type; this is the one way to ask, and inlines to that call.
 inline def runtimeClass[value](value: value): Class[? <: value] = scala.Universal.getClass(value)
 
+// The way to the universal members of `Any` and `AnyRef`, which `-Zbare-any` hides from every type:
+// `Universal.toString(value)`, `Universal.eq(left, right)`, `Universal.synchronized(lock)(body)`.
+export scala.Universal
+
 export scala.util.control.NonFatal
 
 export scala.util.boundary, boundary.break

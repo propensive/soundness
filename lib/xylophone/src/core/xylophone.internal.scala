@@ -1564,7 +1564,8 @@ object internal:
 
         val leftObjects = left.asInstanceOf[scala.Array[AnyRef | Null]]
         val rightObjects = right.asInstanceOf[scala.Array[AnyRef | Null]]
-        (leftObjects eq rightObjects) || java.util.Arrays.equals(leftObjects, rightObjects)
+        Universal.eq(leftObjects, rightObjects)
+        || java.util.Arrays.equals(leftObjects, rightObjects)
 
       // The URI bound to the prefix (`Unset` for the default namespace), or `Unset` if it is
       // unbound or has been undeclared with an empty URI.

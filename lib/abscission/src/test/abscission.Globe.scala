@@ -243,8 +243,8 @@ object Globe extends Runnable:
     say(Ducats(30).plus(Ducats(12)).text)
     say(String.valueOf(Humour.values.length).nn)
     say(String.valueOf(Humour.Choleric.warm).nn)
-    say(Humour.valueOf("Melancholic").toString)
-    say(Cue(3, 1).next.toString)
+    say(Universal.toString(Humour.valueOf("Melancholic")))
+    say(Universal.toString(Cue(3, 1).next))
     say(String.valueOf((Cue(3, 1) == Cue(3, 1))).nn)
     val dialogue = Dialogue(Speech("to be"), Dialogue(Speech("or not"), Speech("to be")))
     say(String.valueOf(words(dialogue)).nn)
@@ -274,7 +274,7 @@ object Globe extends Runnable:
     val prop: Any = property.getDeclaredConstructor().nn.newInstance()
     say(prop.asInstanceOf[Prop].name)
     say(classOf[Mask].getDeclaredConstructor().nn.newInstance().nn.text)
-    say(java.util.EnumSet.of(Season.Winter, Season.Summer).nn.toString)
+    say(Universal.toString(java.util.EnumSet.of(Season.Winter, Season.Summer).nn))
     val tally: { def +(more: Int): Int } = Tally(1)
     say(String.valueOf((tally + 1)).nn)
     say(call(null))
@@ -294,10 +294,10 @@ object Globe extends Runnable:
     val input: java.io.ObjectInputStream =
       java.io.ObjectInputStream(java.io.ByteArrayInputStream(bytes.toByteArray))
 
-    say(String.valueOf((input.readObject().nn eq Humour.Phlegmatic)).nn)
-    say(input.readObject().nn.toString)
+    say(String.valueOf(Universal.eq(input.readObject().nn, Humour.Phlegmatic)).nn)
+    say(Universal.toString(input.readObject().nn))
     say(input.readObject().nn.asInstanceOf[Letter].opened)
-    transcript.toString
+    Universal.toString(transcript)
 
   // What a test calls the closed world's own `Globe` through, since `Runnable` is the JDK's,
   // and so is the one type the two classloaders share.

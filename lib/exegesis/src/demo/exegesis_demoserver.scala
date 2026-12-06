@@ -75,6 +75,6 @@ object DemoLspServer:
           command(t"demo.reverse"):
             arguments.let(_.head).let: argument =>
               val text: Text = argument.as[Text]
-              Text(StringBuilder(text.s).reverse.toString).in[Json]
+              Text(Universal.toString(StringBuilder(text.s).reverse)).in[Json]
 
       Exit.Ok

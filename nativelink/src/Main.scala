@@ -63,20 +63,20 @@ object Main:
     // vacuous
     val present: Optional[Int] = 34
     val absent: Optional[Int] = Unset
-    out.println((present.or(0) + absent.or(8)).toString)
+    out.println(scala.Universal.toString(present.or(0) + absent.or(8)))
 
     // gossamer
     out.println(t"hello, ${args.length} args".s)
 
     // hypotenuse
     val n: U64 = 42
-    out.println(n.toString)
+    out.println(scala.Universal.toString(n))
 
     // spectacular
     out.println(43.show.s)
 
     // aviation
-    out.println(calendars.gregorianCalendar.daysInYear(Year(2000)).toString)
+    out.println(scala.Universal.toString(calendars.gregorianCalendar.daysInYear(Year(2000))))
 
     // xenophile native C FFI: real libc calls lowered by `NativeInvoke` — a nullary call and
     // (v2) calls with primitive arguments.

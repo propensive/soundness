@@ -96,7 +96,7 @@ class Charset(val encoding: Encoding)(using val sanitizer: TextSanitizer) extend
           decode()
 
       val status = decode()
-      val text = out.flip().nn.toString.tt
+      val text = Universal.toString(out.flip().nn).tt
       in.compact()
       out.clear()
 

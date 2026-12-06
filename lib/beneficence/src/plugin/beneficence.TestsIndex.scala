@@ -87,7 +87,7 @@ object TestsIndex:
       else if builder.nonEmpty && builder.last != '-' then builder.append('-')
 
     if builder.nonEmpty && builder.last == '-' then builder.setLength(builder.length - 1)
-    if builder.isEmpty then "suite" else builder.toString
+    if builder.isEmpty then "suite" else scala.Universal.toString(builder)
 
   // What an id may be, so that it can be typed on a command line unquoted: a tag's rule.
   private val Admissible = "[A-Za-z_][A-Za-z0-9_-]*".r
@@ -115,7 +115,7 @@ object TestsIndex:
       case `hole` => builder.append("\\*")
       case char   => builder.append(char)
 
-    builder.toString
+    scala.Universal.toString(builder)
 
   private def segment(text: String): String = escape(text).replace("/", "\\/").nn
 
@@ -157,7 +157,7 @@ object TestsIndex:
           builder.append(char)
           index += 1
 
-    builder.toString
+    scala.Universal.toString(builder)
 
   private def unwrap(text: String): String =
     val builder = new StringBuilder
@@ -171,7 +171,7 @@ object TestsIndex:
         builder.append
           ( line2.replaceAll("^ *", "").nn.replaceAll(" *$", "").nn.replaceAll("\\s+", " ").nn )
 
-    builder.toString
+    scala.Universal.toString(builder)
 
   // The content of an interpolated string literal with the given prefix (`m"…"`, `m"""…"""`),
   // its substitutions replaced by holes; `None` if the source is anything else.
@@ -220,7 +220,7 @@ object TestsIndex:
             builder.append(char)
             index += 1
 
-      builder.toString
+      scala.Universal.toString(builder)
 
   private val Identifier = "n\"([^\"]*)\"".r
 
@@ -279,8 +279,8 @@ object TestsIndex:
         case TypeAlias(alias) =>
           val symbol = alias.typeSymbol
 
-          if symbol.exists && symbol.name.toString == "Impromptu" &&
-            symbol.fullName.toString.startsWith("probably.")
+          if symbol.exists && scala.Universal.toString(symbol.name) == "Impromptu" &&
+            scala.Universal.toString(symbol.fullName).startsWith("probably.")
           then (None, true)
           else alias.dealias match
             case ConstantType(Constant(name: String)) => (Some(name), false)
@@ -290,7 +290,7 @@ object TestsIndex:
           (None, false)
 
     def path(symbol: Symbol): String =
-      val name = symbol.fullName.toString.replace("$.", ".").nn
+      val name = scala.Universal.toString(symbol.fullName).replace("$.", ".").nn
       if name.endsWith("$") then name.dropRight(1) else name
 
     def enclosingMethod(symbol: Symbol): Symbol =
@@ -313,7 +313,8 @@ object TestsIndex:
               case tpd.Select(qualifier, _) => suites.get(qualifier.tpe.widen.classSymbol)
               case _                        => None
 
-            if symbol.exists && symbol.maybeOwner == suite && symbol.name.toString == "testable"
+            if symbol.exists && symbol.maybeOwner == suite &&
+              scala.Universal.toString(symbol.name) == "testable"
             then Frame(topic.orElse(owner), impromptu, None, Nil)
             else if symbol.exists && symbol.is(Param) && enclosingMethod(symbol).exists
             then Frame(topic, impromptu, Some(path(enclosingMethod(symbol))), Nil)
@@ -357,7 +358,7 @@ object TestsIndex:
 
     def named(tpe: Type, name: String): Boolean =
       val symbol = tpe.typeSymbol
-      symbol.exists && symbol.name.toString == name
+      symbol.exists && scala.Universal.toString(symbol.name) == name
 
     def nameOf(pairs: List[(Symbol, tpd.Tree)]): String =
       pairs.collectFirst:
@@ -388,7 +389,7 @@ object TestsIndex:
       . getOrElse("")
 
     def kindOf(method: Symbol): String =
-      val owner = method.owner.fullName.toString
+      val owner = scala.Universal.toString(method.owner.fullName)
 
       if owner.startsWith("sedentary.Bench") then "bench"
       else if owner.startsWith("sedentary.Stress") then "stress"
@@ -542,7 +543,7 @@ object TestsIndex:
                 case tpd.Select(qualifier, _) => pairs(qualifier)
                 case _                        => Nil)
 
-              val axial = spread || method.name.toString == "over"
+              val axial = spread || scala.Universal.toString(method.name) == "over"
               spread = false
 
               emit
@@ -553,11 +554,13 @@ object TestsIndex:
                       escape(tagsOf(all)),
                       line(tree),
                       if axial then "spread" else "" ))* )
-            else if !method.name.toString.contains("$default$") then
+            else if !scala.Universal.toString(method.name).contains("$default$") then
               emit(("call" :: frame.fields ::: List(escape(path(method)), line(tree)))*)
 
           case _ =>
-            if method.exists && method.name.toString == "apply" && method.maybeOwner == suite then
+            if method.exists && scala.Universal.toString(method.name) == "apply" &&
+              method.maybeOwner == suite
+            then
               core match
                 case tpd.Select(qualifier, _) =>
                   val invoked: String = path(qualifier.tpe.widen.classSymbol)
@@ -571,7 +574,8 @@ object TestsIndex:
         core match
           case tpd.Select(qualifier, _) =>
             val saved = spread
-            spread = context.isEmpty && method.exists && method.name.toString == "over"
+            spread =
+              context.isEmpty && method.exists && scala.Universal.toString(method.name) == "over"
             try traverse(qualifier) finally spread = saved
 
           case _ =>
@@ -580,7 +584,7 @@ object TestsIndex:
         spread = false
 
         lists.flatten.foreach: argument =>
-          if block.exists(_ eq argument) then within(inner)(traverse(argument))
+          if block.exists(scala.Universal.eq(_, argument)) then within(inner)(traverse(argument))
           else traverse(argument)
 
     traverser.traverse(unit.tpdTree)

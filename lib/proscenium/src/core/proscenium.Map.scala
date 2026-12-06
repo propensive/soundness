@@ -103,7 +103,8 @@ object Map extends scala.caps.Pure:
   :   Map[key, value] =
 
     val universal: Boolean =
-      (hashable eq Hashable.Universal) && (equatable eq Equatable.Universal)
+      scala.Universal.eq(hashable, Hashable.Universal)
+      && scala.Universal.eq(equatable, Equatable.Universal)
 
     val builder: Builder[key, value]^ =
       if universal then new Builder[key, value]()

@@ -244,7 +244,7 @@ final class Digraph[node] private[acyclicity]
 
     new Digraph(sci.VectorMap.from(builder))
 
-  private def missing(node: node): Text = node.toString.tt
+  private def missing(node: node): Text = Universal.toString(node).tt
 
   def reachable(node: node): Set[node] raises Dag.Error =
     if !adjacency.contains(node) then abort(Dag.Error(Dag.Error.Reason.NodeMissing(missing(node))))

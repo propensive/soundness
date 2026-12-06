@@ -37,7 +37,6 @@ import java.lang as jl
 import java.nio.file as jnf
 import java.util as ju
 
-import scala.Universal
 import scala.caps
 import scala.collection.concurrent as scc
 import scala.unsafeExceptions.canThrowAny
@@ -98,6 +97,9 @@ object Session:
 // `reading` is called as each read begins, before it waits for anything.
 class SessionInput(stream: Text, credit: Long -> Unit, reading: () -> Unit = () => ())
 extends ji.InputStream:
+  private val mutex: Mutex = Mutex()
+  // A chunk has been pushed, or the stream has ended.
+  private val arrived: Mutex.Condition = mutex.condition()
   private val chunks: ju.ArrayDeque[Data] = ju.ArrayDeque()
   // [synchronized] offset var in InputStream subclass, not Stateful
   @caps.unsafe.untrackedCaptures private var offset: Int = 0
@@ -106,15 +108,15 @@ extends ji.InputStream:
   // [synchronized] consumed counter in InputStream subclass, not Stateful
   @caps.unsafe.untrackedCaptures private var consumed: Long = 0L
 
-  def push(bytes: Data): Unit = synchronized:
+  def push(bytes: Data): Unit = mutex:
     if !ended then chunks.addLast(bytes)
-    Universal.notifyAll(this)
+    arrived.broadcast()
 
-  def end(): Unit = synchronized:
+  def end(): Unit = mutex:
     ended = true
-    Universal.notifyAll(this)
+    arrived.broadcast()
 
-  def isEnded: Boolean = synchronized(ended)
+  def isEnded: Boolean = mutex(ended)
 
   override def read(): Int =
     val one: scala.Array[Byte] = new scala.Array[Byte](1)
@@ -124,29 +126,30 @@ extends ji.InputStream:
     reading()
     take(buffer, start, length)
 
-  private def take(buffer: scala.Array[Byte] | Null, start: Int, length: Int): Int = synchronized:
-    if length == 0 then 0 else
-      while chunks.isEmpty && !ended do Universal.wait(this)
+  private def take(buffer: scala.Array[Byte] | Null, start: Int, length: Int): Int =
+    mutex:
+      if length == 0 then 0 else
+        arrived.until(!chunks.isEmpty || ended)
 
-      if chunks.isEmpty then -1 else
-        val head: Data = chunks.peekFirst().nn
-        val count = length.min(head.length - offset)
-        jl.System.arraycopy(Array.unsafeJvm(head), offset, buffer, start, count)
-        offset += count
+        if chunks.isEmpty then -1 else
+          val head: Data = chunks.peekFirst().nn
+          val count = length.min(head.length - offset)
+          jl.System.arraycopy(Array.unsafeJvm(head), offset, buffer, start, count)
+          offset += count
 
-        if offset == head.length then
-          chunks.pollFirst()
-          offset = 0
+          if offset == head.length then
+            chunks.pollFirst()
+            offset = 0
 
-        consumed += count
+          consumed += count
 
-        if consumed >= Session.window/2 then
-          credit(consumed)
-          consumed = 0L
+          if consumed >= Session.window/2 then
+            credit(consumed)
+            consumed = 0L
 
-        count
+          count
 
-  override def available(): Int = synchronized:
+  override def available(): Int = mutex:
     var total: Int = 0
     val iterator = chunks.iterator().nn
     while iterator.hasNext do total = total + iterator.next().nn.length
@@ -253,7 +256,9 @@ class Session
 
   // ── The writer's queue: control documents go first ───────────────────────────────────────
 
-  private val outbox: Object = Object()
+  private val outbox: Mutex = Mutex()
+  // There is a frame to write, or the queue is closing, or the launcher is gone.
+  private val pending: Mutex.Condition = outbox.condition()
   private val control: ju.ArrayDeque[Data] = ju.ArrayDeque()
   private val data: ju.ArrayDeque[Data] = ju.ArrayDeque()
   // [synchronized] closing flag in non-Stateful Session
@@ -263,25 +268,25 @@ class Session
 
   def send(message: Message): Unit = enqueue(encode(message), priority = true)
 
-  private def enqueue(frame: Data, priority: Boolean): Unit = outbox.synchronized:
+  private def enqueue(frame: Data, priority: Boolean): Unit = outbox:
     if !dead && !closing then
       (if priority then control else data).addLast(frame)
-      Universal.notifyAll(outbox)
+      pending.broadcast()
 
   // Ends the session from this side: `exit-status` behind everything queued before it, then
   // the connection closes once it has been written.
-  def finish(code: Int): Unit = outbox.synchronized:
+  def finish(code: Int): Unit = outbox:
     if !dead && !closing then
       data.addLast(encode(Message.ExitStatus(code)))
       closing = true
-      Universal.notifyAll(outbox)
+      pending.broadcast()
 
   private lazy val writer: jl.Thread = Session.thread(t"session-writer"):
     var running = true
 
     while running do
-      val frame: Optional[Data] = outbox.synchronized:
-        while control.isEmpty && data.isEmpty && !closing && !dead do Universal.wait(outbox)
+      val frame: Optional[Data] = outbox:
+        pending.until(!control.isEmpty || !data.isEmpty || closing || dead)
 
         if dead then Unset
         else if !control.isEmpty then control.pollFirst().nn
@@ -305,25 +310,29 @@ class Session
 
   // ── Credit for the streams the daemon sends ─────────────────────────────────────────────
 
+  private val creditLock: Mutex = Mutex()
+  // A stream has been granted credit, or the launcher is gone.
+  private val credited: Mutex.Condition = creditLock.condition()
   private val credits: ju.HashMap[Text, Long] = ju.HashMap()
-  // [synchronized] launcherGone flag in non-Stateful Session
-  @caps.unsafe.untrackedCaptures private var launcherGone: Boolean = false
+  // Set once, by `gone`, while it holds `creditLock`, so that no waiter for credit can miss
+  // it; an atomic cell because `terminal` also reads it, holding `exitLock` instead.
+  private val launcherGone: Atomic.Bool = Atomic(false)
 
-  private def openCredit(stream: Text): Unit = credits.synchronized:
+  private def openCredit(stream: Text): Unit = creditLock:
     credits.put(stream, Session.window)
 
-  private def grant(stream: Text, bytes: Long): Unit = credits.synchronized:
+  private def grant(stream: Text, bytes: Long): Unit = creditLock:
     if credits.containsKey(stream) then credits.put(stream, credits.get(stream).nn + bytes)
-    Universal.notifyAll(credits)
+    credited.broadcast()
 
   // Waits until the stream has credit, then takes up to `want` of it; zero once the launcher
   // is gone, or the stream is not one this side sends.
-  private def allowance(stream: Text, want: Int): Int = credits.synchronized:
+  private def allowance(stream: Text, want: Int): Int = creditLock:
     var allowed = 0
     var waiting = true
 
     while waiting do
-      if launcherGone || !credits.containsKey(stream) then waiting = false
+      if launcherGone() || !credits.containsKey(stream) then waiting = false
       else
         val credit: Long = credits.get(stream).nn
 
@@ -332,7 +341,7 @@ class Session
           credits.put(stream, credit - allowed)
           waiting = false
         else
-          Universal.wait(credits)
+          credited.await()
 
     allowed
 
@@ -380,37 +389,40 @@ class Session
   // One at a time: `run`, then the launcher's `exited`, which the reader delivers here. A
   // launcher that is gone, or that never answers because it has gone, yields 127.
   private val terminalLock: Mutex = Mutex()
+  private val exitLock: Mutex = Mutex()
+  // The launcher has reported a command's exit, or is gone.
+  private val reported: Mutex.Condition = exitLock.condition()
   private val exited: ju.ArrayDeque[Int] = ju.ArrayDeque()
 
   def terminal(command: Text, arguments: List[Text], pwd: Optional[Text]): Int =
     terminalLock:
-      exited.synchronized(exited.clear())
+      exitLock(exited.clear())
       send(Message.Run(command, arguments, pwd))
 
-      exited.synchronized:
-        while exited.isEmpty && !launcherGone do Universal.wait(exited, 250L)
+      exitLock:
+        while exited.isEmpty && !launcherGone() do reported.await(250L)
         if exited.isEmpty then 127 else exited.pollFirst().nn
 
-  private def exitedWith(code: Int): Unit = exited.synchronized:
+  private def exitedWith(code: Int): Unit = exitLock:
     exited.addLast(code)
-    Universal.notifyAll(exited)
+    reported.broadcast()
 
   // ── The reader ───────────────────────────────────────────────────────────────────────────
 
   // The launcher closed the connection, or it failed: every stream from the client ends,
   // every stream to it is closed, and nothing waits for credit any longer.
   private def gone(): Unit =
-    credits.synchronized:
-      launcherGone = true
-      Universal.notifyAll(credits)
+    creditLock:
+      launcherGone() = true
+      credited.broadcast()
 
-    outbox.synchronized:
+    outbox:
       dead = true
-      Universal.notifyAll(outbox)
+      pending.broadcast()
 
     inputs.values.foreach(_.end())
     outputs.values.foreach(_.severed() = true)
-    exited.synchronized(Universal.notifyAll(exited))
+    exitLock(reported.broadcast())
 
   def start(): Unit =
     writer

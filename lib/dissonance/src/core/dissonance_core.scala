@@ -92,7 +92,7 @@ def evolve[element: ClassTag]
                   merge(Nil, edits, Atom(value, Set(iteration)) :: finish())
 
                 case edit =>
-                  panic(m"Unexpected edit: ${edit.toString}")
+                  panic(m"Unexpected edit: ${Universal.toString(edit)}")
 
               case atom :: atoms =>
                 if !atom.has(iteration - 1)

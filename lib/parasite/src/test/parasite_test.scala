@@ -1765,7 +1765,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
         supervise:
           val first = lane.submit(() => Thread.currentThread.nn)
           val second = async(lane.submit(() => Thread.currentThread.nn).await())
-          (first.await() eq second.await(), first.await().getName.nn.tt)
+          (Universal.eq(first.await(), second.await()), first.await().getName.nn.tt)
         . also(lane.close())
       . assert(_ == (true, t"illyria"))
 

@@ -1016,7 +1016,7 @@ object Jdwp:
       // the dispatcher can settle that suspension, so blocking here without pumping would
       // deadlock the invoke against its own event. Any composite processed here runs its
       // handlers nested within the current one, exactly as the top-level pump would.
-      val nested = dispatcher0().lay(false)(_ eq Thread.currentThread.nn)
+      val nested = dispatcher0().lay(false)(Universal.eq(_, Thread.currentThread.nn))
 
       if nested then
         while !promise.ready && !closed0() do

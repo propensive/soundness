@@ -78,7 +78,7 @@ object internal:
   private def stripPad(arr: Array[Any]^{}): Array[Any]^{} =
     val n = arr.length
 
-    if n > 0 && (arr.readUnchecked(n - 1).asInstanceOf[AnyRef] eq Yaml.Ast.arrayPad)
+    if n > 0 && Universal.eq(arr.readUnchecked(n - 1).asInstanceOf[AnyRef], Yaml.Ast.arrayPad)
     then arr.keep(n - 1)
     else arr
 
@@ -386,7 +386,7 @@ object internal:
           if (arr.length & 1) == 0 then serializeObject(arr) else serializeArray(stripPad(arr))
 
         case other =>
-          halt(m"unexpected YAML AST node ${other.toString.tt}")
+          halt(m"unexpected YAML AST node ${Universal.toString(other).tt}")
 
       val ofAst: Term of Yaml.Ast = serialize(ast)
 
@@ -463,7 +463,7 @@ object internal:
             else descendArray(array, stripPad(arr), scrutinee, accept)
 
           case other =>
-            halt(m"unexpected YAML AST node ${other.toString.tt}")
+            halt(m"unexpected YAML AST node ${Universal.toString(other).tt}")
 
       def descendArray
         ( array: Term of (? <: scala.Array[Any]),

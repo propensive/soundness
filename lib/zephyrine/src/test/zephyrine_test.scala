@@ -190,7 +190,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
 
             val fiber = producer.transfer: (producer, _, _) ?=>
               string.tt.chars.each: char =>
-                producer().put(char.toString)
+                producer().put(Universal.toString(char))
               producer().finish()
 
             val result = reader.fold("")(_ + _)
@@ -219,7 +219,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
 
             val fiber = producer.transfer: (producer, _, _) ?=>
               string.tt.chars.each: char =>
-                producer().put(char.toString)
+                producer().put(Universal.toString(char))
               producer().finish()
 
             val result = reader.fold("")(_ + _)
@@ -304,7 +304,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
           cursor.next()
         do ()
 
-        builder.toString
+        Universal.toString(builder)
       . assert(_ == "Hello world!")
 
       test(m"region lends the readable window with branded indexes"):
@@ -318,7 +318,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
           cursor.more
         do ()
 
-        builder.toString
+        Universal.toString(builder)
       . assert(_ == "Hello world!")
 
       test(m"Capture part of first block"):
@@ -331,7 +331,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
           for i <- 1 to 2 do cursor.next()
           cursor.clone(mark, cursor.mark)(builder.asInstanceOf[cursor.addressable.Target])
 
-        builder.toString
+        Universal.toString(builder)
       . assert(_ == "el")
 
       test(m"Capture spanning block"):
@@ -344,7 +344,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
           for i <- 1 to 3 do cursor.next()
           cursor.clone(mark, cursor.mark)(builder.asInstanceOf[cursor.addressable.Target])
 
-        builder.toString
+        Universal.toString(builder)
       . assert(_ == "llo")
 
       test(m"Capture multiply-spanning block"):
@@ -357,7 +357,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
           for i <- 1 to 4 do cursor.next()
           cursor.clone(mark, cursor.mark)(builder.asInstanceOf[cursor.addressable.Target])
 
-        builder.toString
+        Universal.toString(builder)
       . assert(_ == "lo w")
 
       test(m"Capture multiply-spanning block with nesting"):
@@ -372,7 +372,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
           cursor.clone(mark1, mark2)(builder.asInstanceOf[cursor.addressable.Target])
           for i <- 1 to 2 do cursor.next()
 
-        builder.toString
+        Universal.toString(builder)
       . assert(_ == "lo")
 
       test(m"Capture multiply-spanning block with nesting 2"):
@@ -388,7 +388,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
           for i <- 1 to 3 do cursor.next()
           cursor.clone(mark1, cursor.mark)(builder.asInstanceOf[cursor.addressable.Target])
 
-        builder.toString
+        Universal.toString(builder)
       . assert(_ == "lolo wo")
 
       test(m"Rewind, release and resume"):
@@ -415,7 +415,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
         cursor.next().also(builder.append(cursor.unsafeDatum(using Unsafe)))
         cursor.next().also(builder.append(cursor.unsafeDatum(using Unsafe)))
         cursor.next().also(builder.append(cursor.unsafeDatum(using Unsafe)))
-        builder.toString
+        Universal.toString(builder)
       . assert(_ == "onetwothreef")
 
       test(m"Rewinding"):
@@ -468,7 +468,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
           while cursor.next() do ()
           cursor.clone(mark, cursor.mark)(builder.asInstanceOf[cursor.addressable.Target])
 
-        builder.toString
+        Universal.toString(builder)
       . assert(_ == "Hello world!")
 
       for offset <- 0 to 8 do
@@ -776,13 +776,13 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
       test(m"append adds the decoded text to a builder"):
         val builder = java.lang.StringBuilder("<")
         val ok = zephyrine.Utf8.append(bytes(0xc3, 0xa9, '!'), 0, 3, builder)
-        (ok, builder.toString.tt)
+        (ok, Universal.toString(builder).tt)
       . assert(_ == (true, t"<é!"))
 
       test(m"append leaves the builder alone on malformed input"):
         val builder = java.lang.StringBuilder("<")
         val ok = zephyrine.Utf8.append(bytes(0xc3, '!'), 0, 2, builder)
-        (ok, builder.toString.tt)
+        (ok, Universal.toString(builder).tt)
       . assert(_ == (false, t"<"))
 
       test(m"asciiEnd finds the first high byte beyond a word"):
@@ -977,12 +977,12 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
       . assert(_ == 0)
 
       test(m"a record which runs off the end of the data is an error"):
-        try preamble.unpack[Envelope](0).toString.tt
+        try Universal.toString(preamble.unpack[Envelope](0)).tt
         catch case error: Structural.Error => t"${error.offset}/${error.width}/${error.size}"
       . assert(_ == t"0/12/7")
 
       test(m"a negative offset is an error"):
-        try preamble.unpack[Extent](-1).toString.tt
+        try Universal.toString(preamble.unpack[Extent](-1)).tt
         catch case error: Structural.Error => t"refused"
       . assert(_ == t"refused")
 
@@ -1017,7 +1017,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
       . assert(_ == Extent(1.toShort, 2.toShort))
 
       test(m"a record beyond the end of a view is an error"):
-        try Terrain(envelope).unpack[Extent](11L).toString.tt
+        try Universal.toString(Terrain(envelope).unpack[Extent](11L)).tt
         catch case error: Structural.Error => t"refused"
       . assert(_ == t"refused")
 
@@ -1302,7 +1302,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
           case _ => ()
 
         recur(stream)
-        builder.toString.tt
+        Universal.toString(builder).tt
       . assert(_ == exotic)
 
       test(m"char encoder duct emits UTF-8 for supplementary characters"):
@@ -1334,7 +1334,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
           case _ => ()
 
         recur(stream)
-        builder.toString.tt
+        Universal.toString(builder).tt
       . assert(_ == summon[Charset].decoded(malformed))
 
       test(m"charset ducts roundtrip through both directions"):
@@ -1352,7 +1352,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
           case _ => ()
 
         recur(decoded)
-        builder.toString.tt
+        Universal.toString(builder).tt
       . assert(_ == exotic)
 
       test(m"record streams carry heap objects with credit counted in records"):

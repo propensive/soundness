@@ -293,7 +293,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
       // convert: the standard library's own `from` would copy a built map into a tree.
       test(m"the from primitive hands a built map back uncopied"):
         val raw = cast.stdlib
-        Map.from(raw).stdlib eq raw
+        scala.Universal.eq(Map.from(raw).stdlib, raw)
       . assert(_ == true)
 
       // Keys are compared as the standard library compares them, so that a map answers the

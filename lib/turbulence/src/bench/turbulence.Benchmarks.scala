@@ -128,7 +128,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
     val unit = t"The quick brown fox — jümps over the lazy dog. café ☕ 数据 🚀\n"
     val builder = new java.lang.StringBuilder(4 << 20)
     while builder.length < (4 << 20) do builder.append(unit.s)
-    Data(builder.toString.getBytes("UTF-8").nn*)
+    Data(Universal.toString(builder).getBytes("UTF-8").nn*)
   lazy val textArray: scala.Array[Byte] = textData.asInstanceOf[scala.Array[Byte]]
 
   // The text corpus pre-compressed with gzip, for the "read a gzipped text
@@ -160,7 +160,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
     val unit = t"The quick brown fox — jümps over the lazy dog. café ☕ 数据 🚀\n"
     val builder = new java.lang.StringBuilder(256*1024 + 128)
     while builder.length < 256*1024 do builder.append(unit.s)
-    Data(builder.toString.getBytes("UTF-8").nn*)
+    Data(Universal.toString(builder).getBytes("UTF-8").nn*)
   lazy val smallTextArray: scala.Array[Byte] = smallText.asInstanceOf[scala.Array[Byte]]
 
   // The 256 KiB split into four equal parts, one per source stream for saturated fan-in.
@@ -966,7 +966,8 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             var running = true
             while running do
               val item = queue.take()
-              if item eq end then running = false else total += item.asInstanceOf[Data].length
+              if Universal.eq(item, end) then running = false
+              else total += item.asInstanceOf[Data].length
             producer.join()
             total
         }
@@ -1255,7 +1256,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             var running = true
             while running do
               val item = queue.take()
-              if item eq end then running = false else
+              if Universal.eq(item, end) then running = false else
                 val count = item.asInstanceOf[Data].length
                 total += count + (turbulence.Benchmarks.burn(count) & 1L)
             producer.join()
@@ -1607,7 +1608,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             var running = true
             while running do
               val item = queue.take()
-              if item eq end then running = false else
+              if Universal.eq(item, end) then running = false else
                 val count = item.asInstanceOf[Data].length
                 total += count + (turbulence.Benchmarks.burn(count) & 1L)
             producer.join()
@@ -1742,7 +1743,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             var running = true
             while running do
               val item = queue.take()
-              if item eq end then running = false else
+              if Universal.eq(item, end) then running = false else
                 val count = item.asInstanceOf[Data].length
                 total += count + (turbulence.Benchmarks.burn(count) & 1L)
             producer.join()

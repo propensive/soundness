@@ -982,7 +982,8 @@ object Yaml extends Yaml1, Dynamic:
     // The user-visible length of a sequence (excludes the pad sentinel).
     def sequenceLength(arr: Array[Any]^{}): Int =
       val n = arr.length
-      if n > 0 && (arr.readUnchecked(n - 1).asInstanceOf[AnyRef] eq arrayPad) then n - 1 else n
+      if n > 0 && Universal.eq(arr.readUnchecked(n - 1).asInstanceOf[AnyRef], arrayPad) then n - 1
+      else n
 
     // The number of (key, value) pairs in a mapping.
     def mappingSize(arr: Array[Any]^{}): Int = arr.length / 2
@@ -1049,7 +1050,7 @@ object Yaml extends Yaml1, Dynamic:
           // Strip the sentinel if present.
           val n = xs.length
 
-          if n > 0 && (xs(n - 1).asInstanceOf[AnyRef] eq arrayPad) then
+          if n > 0 && Universal.eq(xs(n - 1).asInstanceOf[AnyRef], arrayPad) then
             val out = Array.allocate[Any](n - 1)
             out.place(xs.asInstanceOf[Array[Any]^{}], 0, 0, n - 1)
             Some(Array.freeze(out).asInstanceOf[Array[Yaml.Ast]^{}])
@@ -1075,7 +1076,7 @@ object Yaml extends Yaml1, Dynamic:
     // instances with the same content compare equal.
 
     def deepEquals(left: Yaml.Ast, right: Yaml.Ast): Boolean =
-      if left.asInstanceOf[AnyRef] eq right.asInstanceOf[AnyRef] then true
+      if Universal.eq(left.asInstanceOf[AnyRef], right.asInstanceOf[AnyRef]) then true
       else (left, right) match
         case (a: Long, b: Long)         => a == b
         case (a: Double, b: Double)     => a == b
@@ -1109,7 +1110,8 @@ object Yaml extends Yaml1, Dynamic:
               val ax = a(i).asInstanceOf[AnyRef]
               val bx = b(i).asInstanceOf[AnyRef]
 
-              if (ax eq bx) || (ax eq arrayPad) && (bx eq arrayPad) then ()
+              if Universal.eq(ax, bx) || Universal.eq(ax, arrayPad) && Universal.eq(bx, arrayPad)
+              then ()
               else
                 equal = deepEquals(a(i).asInstanceOf[Yaml.Ast], b(i).asInstanceOf[Yaml.Ast])
 
@@ -1139,7 +1141,7 @@ object Yaml extends Yaml1, Dynamic:
         while i < xs.length do
           val item = xs(i).asInstanceOf[AnyRef]
 
-          if !(item eq arrayPad) then h = h*31 + deepHash(xs(i).asInstanceOf[Yaml.Ast])
+          if !Universal.eq(item, arrayPad) then h = h*31 + deepHash(xs(i).asInstanceOf[Yaml.Ast])
 
           i += 1
 
@@ -1156,7 +1158,7 @@ object Yaml extends Yaml1, Dynamic:
     // user-visible item count is even).
     extension (yaml: Yaml.Ast)
       inline def isAbsent:  Boolean = yaml == Unset
-      inline def isNull:    Boolean = yaml.asInstanceOf[AnyRef] eq Yaml.YamlNull
+      inline def isNull:    Boolean = Universal.eq(yaml.asInstanceOf[AnyRef], Yaml.YamlNull)
       inline def isLong:    Boolean = yaml.isInstanceOf[Long]
       inline def isDouble:  Boolean = yaml.isInstanceOf[Double]
       inline def isBcd:     Boolean = yaml.isInstanceOf[scala.Array[Double]]
@@ -1550,7 +1552,8 @@ object Yaml extends Yaml1, Dynamic:
           val n = xs.length
 
           val effective =
-            if n > 0 && (xs(n - 1).asInstanceOf[AnyRef] eq Yaml.Ast.arrayPad) then n - 1 else n
+            if n > 0 && Universal.eq(xs(n - 1).asInstanceOf[AnyRef], Yaml.Ast.arrayPad) then n - 1
+            else n
 
           val builder = factory.newBuilder
           var i = 0

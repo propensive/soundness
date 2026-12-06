@@ -117,7 +117,7 @@ private def hexOf(bytes: Data): String =
   while index < bytes.length do
     sb.append(f"${bytes.readUnchecked(index) & 0xFF}%02x") // index ranges over bytes
     index += 1
-  sb.toString
+  Universal.toString(sb)
 
 // The bytes as a chain of `size`-byte chunks, so every multi-byte item whose
 // length is not a multiple of `size` straddles a chunk boundary somewhere.

@@ -122,11 +122,11 @@ object Conformance:
     val tagsByTest = loadTagsByTest(root.resolve("tags").nn)
 
     Files.list(root).nn.iterator.nn.asScala
-      .filter(p => Files.isDirectory(p) && p.getFileName.nn.toString != "tags")
+      .filter(p => Files.isDirectory(p) && Universal.toString(p.getFileName.nn) != "tags")
       .toList
-      .sortBy(_.getFileName.nn.toString)
+      .sortBy(path => Universal.toString(path.getFileName.nn))
       .flatMap: dir =>
-        val id = dir.getFileName.nn.toString
+        val id = Universal.toString(dir.getFileName.nn)
         val inYaml = dir.resolve("in.yaml")
         if !Files.isReadable(inYaml) then None
         else
@@ -152,9 +152,9 @@ object Conformance:
       val accumulator = scala.collection.mutable.Map.empty[String, Set[String]]
       Files.list(tagsDir).nn.iterator.nn.each: tagDir =>
         if Files.isDirectory(tagDir) then
-          val tagName = tagDir.getFileName.nn.toString
+          val tagName = Universal.toString(tagDir.getFileName.nn)
           Files.list(tagDir).nn.iterator.nn.each: testLink =>
-            val testId = testLink.getFileName.nn.toString
+            val testId = Universal.toString(testLink.getFileName.nn)
             accumulator.update(testId, accumulator.getOrElse(testId, Set.empty) + tagName)
       accumulator.toMap
 
@@ -186,7 +186,7 @@ object Conformance:
               then Outcome.Passed
               else Outcome.Mismatch(actualStr, expectedStr)
         catch case e: Throwable =>
-          Outcome.UnexpectedError(e.toString.takeWhile(_ != '\n'))
+          Outcome.UnexpectedError(Universal.toString(e).takeWhile(_ != '\n'))
 
     Result(testCase, outcome)
 
@@ -378,8 +378,8 @@ object Conformance:
       else
         val last = arr(n - 1)
         val effective =
-          if last.asInstanceOf[AnyRef] eq jacinta.Json.Ast.arrayPad then n - 1
+          if Universal.eq(last.asInstanceOf[AnyRef], jacinta.Json.Ast.arrayPad) then n - 1
           else n
         (0 until effective).map(i => renderAny(arr(i))).mkString("[", ",", "]")
 
-    case other => other.toString
+    case other => Universal.toString(other)

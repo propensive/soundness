@@ -67,7 +67,7 @@ private[octogenarian] object Operations:
 
     if !mode.atoms.has(Exclusive) then block else
       val real: Text =
-        try java.nio.file.Path.of(path.encode.s).nn.toRealPath().nn.toString.tt
+        try Universal.toString(java.nio.file.Path.of(path.encode.s).nn.toRealPath().nn).tt
         catch case _: Exception => path.encode
 
       if flags.has(Git.OpenFlag.Await) then AccessRegister.acquireAwait(real, mode.atoms)

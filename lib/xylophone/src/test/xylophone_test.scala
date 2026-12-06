@@ -996,7 +996,7 @@ object Tests extends Suite("xml", m"Xylophone tests"):
       def pushed(document: Document[Xml])(using Xml.Formatting): Text =
         val builder = new java.lang.StringBuilder()
         Xml.emit[Text](document, chunk => builder.append(chunk.s))
-        builder.toString.tt
+        Universal.toString(builder).tt
 
       def lent(document: Document[Xml])(using Xml.Formatting): scala.Array[Byte] =
         val out = new java.io.ByteArrayOutputStream()

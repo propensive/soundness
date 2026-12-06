@@ -155,7 +155,7 @@ object Tests extends Suite("tel", m"Stratiform Tests"):
         val parsed = t"tel 1.0\n\n# people\nperson Kate  # lead\n  age 21\n".read[Tel]
         val builder = new jl.StringBuilder()
         Tel.emit[Text](parsed, chunk => builder.append(chunk.s))
-        builder.toString.tt == parsed.show
+        String(builder).tt == parsed.show
       . assert(identity)
 
       test(m"lend hands out borrowed blocks whose bytes equal the encoded text"):
@@ -1361,7 +1361,7 @@ object Tests extends Suite("tel", m"Stratiform Tests"):
           sb.append("node\n")
           n += 1
 
-        sb.toString.tt.read[Tel]
+        Universal.toString(sb).tt.read[Tel]
 
       test(m"nesting beyond 256 levels fail-stops type assignment"):
         capture[Tel.Error](Tel.Type.assign(deepDocument(300), treeSchema)).reason

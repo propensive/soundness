@@ -277,7 +277,7 @@ object Drain:
       case _ => ()
 
     recur()
-    builder.toString.tt
+    Universal.toString(builder).tt
 
   def data(stream: (Stream[Data] over Credit)^, credit: Int = 7): Data =
     val target = java.io.ByteArrayOutputStream()

@@ -106,7 +106,7 @@ object Benchmarks extends Suite("compression-bench", m"Pneumatic benchmarks: XZ,
         sentence = 0
       else builder.append(' ')
 
-    Data(builder.toString.getBytes("UTF-8").nn*)
+    Data(String(builder).getBytes("UTF-8").nn*)
 
   lazy val textArray: scala.Array[Byte] = text.asInstanceOf[scala.Array[Byte]]
 

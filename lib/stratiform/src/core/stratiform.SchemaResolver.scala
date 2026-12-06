@@ -121,7 +121,7 @@ object SchemaResolver:
 
     val cached = mutex(fingerprints.get(document))
 
-    if cached != null && (cached.nn.axiom eq axiom) then cached.nn else
+    if cached != null && Universal.eq(cached.nn.axiom, axiom) then cached.nn else
       val schema = document.as[Tels]
       val components = SchemaSignature.componentHashes(document, axiom)
 

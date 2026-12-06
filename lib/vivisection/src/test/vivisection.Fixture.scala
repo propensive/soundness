@@ -64,4 +64,4 @@ object Fixture:
 
     def marker(total: Int, tag: String, values: Array[Int], port: Port): Unit =
       val gateway: Port = Port(443)
-      System.out.nn.println(gateway.toString)
+      System.out.nn.println(Universal.toString(gateway))

@@ -54,10 +54,10 @@ import zephyrine.Credit
 
 // The one place where galilei reads the text of a `java.nio.file.Path` as it stands: relative
 // if the path is relative, and never resolved against the working directory (which is why this
-// is not diuretic's `generic`, and `core`, being cross-platform, cannot depend on diuretic). It
-// keeps `toString` for now, and is the single call in galilei which will take the
-// `scala.Universal.toString` backdoor.
-private[galilei] def pathText(path: jnf.Path): Text = path.toString.tt
+// is not diuretic's `generic`, and `core`, being cross-platform, cannot depend on diuretic). A
+// path's text is its `toString` and nothing else gives it, so this is the single call in galilei
+// which takes the `Universal.toString` backdoor.
+private[galilei] def pathText(path: jnf.Path): Text = Universal.toString(path).tt
 
 final val C: Drive = Drive('C')
 final val D: Drive = Drive('D')

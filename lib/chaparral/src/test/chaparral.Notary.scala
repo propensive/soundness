@@ -161,7 +161,7 @@ class Notary()(using Clock):
   private def next(): Int = counter.incrementAndGet()
 
   private def nonce(): Text =
-    val value = t"nonce-${next()}-${java.util.UUID.randomUUID().toString.tt}"
+    val value = t"nonce-${next()}-${Universal.toString(java.util.UUID.randomUUID()).tt}"
     nonces.put(value, value)
     value
 
@@ -207,8 +207,8 @@ class Notary()(using Clock):
 
       else if path.starts(t"/renewal/") then
         enquiries.add(path.skip(9))
-        val start = java.time.Instant.ofEpochMilli(windowStart.get()).toString.tt
-        val finish = java.time.Instant.ofEpochMilli(windowFinish.get()).toString.tt
+        val start = Universal.toString(java.time.Instant.ofEpochMilli(windowStart.get())).tt
+        val finish = Universal.toString(java.time.Instant.ofEpochMilli(windowFinish.get())).tt
         val window = Wire.Renewal(Wire.Span(start, finish)).in[Json].show
 
         Answer
@@ -222,7 +222,7 @@ class Notary()(using Clock):
       else if method != Http.Post then problem(Http.MethodNotAllowed, t"malformed", t"not a POST")
       else mutex(post(path, body))
     catch case error: Throwable =>
-      problem(Http.InternalServerError, t"serverInternal", error.toString.tt)
+      problem(Http.InternalServerError, t"serverInternal", Universal.toString(error).tt)
 
   // The public key a JWK holds verifies the signature, whichever of the three kinds it is.
   private def verified(jws: Jws, jwk: Jwk): Optional[Data] = jwk.keyType match

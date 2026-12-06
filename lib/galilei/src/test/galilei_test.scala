@@ -1448,7 +1448,7 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
 
             waiter.join(5000)
             var seen = scala.List[String]()
-            while !order.isEmpty do seen = seen :+ order.poll().toString
+            while !order.isEmpty do seen = seen :+ Universal.toString(order.poll())
             seen
         . check(_ == scala.List("releasing", "acquired"))
 

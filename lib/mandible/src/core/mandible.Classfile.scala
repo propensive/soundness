@@ -177,7 +177,7 @@ class Classfile private (model: jlc.ClassModel):
                   recur(todo, line, done, resetStack, count)
 
                 case other =>
-                  panic(m"did not handle ${other.toString.tt}")
+                  panic(m"did not handle ${Universal.toString(other).tt}")
 
 
         val instructions = recur(elements, Unset, Nil, Nil, 0)

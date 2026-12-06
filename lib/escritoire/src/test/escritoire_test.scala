@@ -370,7 +370,7 @@ object Tests extends Suite("table", m"Escritoire tests"):
       import columnAttenuation.ignoreAttenuation
       val layout = scaffold.layout(40).extend(scaffold.cells(Person(t"Poins", 30)))
       val hal = scaffold.cells(Person(t"Hal", 16))
-      (layout.accommodates(hal), layout.extend(hal) eq layout)
+      (layout.accommodates(hal), Universal.eq(layout.extend(hal), layout))
     . assert(_ == (true, true))
 
     test(m"a wider row is not accommodated and widens the aggregates"):
@@ -379,7 +379,7 @@ object Tests extends Suite("table", m"Escritoire tests"):
       val layout = scaffold.layout(40).extend(scaffold.cells(Person(t"Hal", 16)))
       val glendower = scaffold.cells(Person(t"Glendower", 30))
       val extended = layout.extend(glendower)
-      (layout.accommodates(glendower), extended eq layout, extended.aggregates.at(Prim).lay(0)(_.natural))
+      (layout.accommodates(glendower), Universal.eq(extended, layout), extended.aggregates.at(Prim).lay(0)(_.natural))
     . assert(_ == (false, false, 9))
 
     test(m"a Fixed column accommodates any content"):
@@ -397,7 +397,7 @@ object Tests extends Suite("table", m"Escritoire tests"):
       val layout = wrapping.layout(18).extend(wrapping.cells(Person(t"Poins", 30)))
       val longer = Scaffold[Person, Text](Column(t"Phrase", sizing = columnar.Paragraph)(_ => t"the quick brown fox jumps"), Column(t"Age")(_.age)).cells(Person(t"Hal", 16))
       val extended = layout.extend(longer)
-      (extended eq layout, extended.stable(layout))
+      (Universal.eq(extended, layout), extended.stable(layout))
     . assert(_ == (false, true))
 
     test(m"rendering row by row against an incremental layout matches the grid, in every style"):

@@ -243,7 +243,7 @@ object Atomizer:
     def signatureText(symbol: Symbol): String =
       try
         val signature = symbol.signature
-        val params = signature.paramSigs.map(_.toString).mkString(",")
+        val params = signature.paramSigs.map(Universal.toString(_)).mkString(",")
         s"($params)${signature.resultSig}"
       catch case _: Exception => ""
 

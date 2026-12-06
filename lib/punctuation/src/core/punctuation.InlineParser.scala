@@ -168,7 +168,7 @@ private[punctuation] object InlineParser:
                     list.append(LinkData(link.destination, link.title, List(child)))
 
                   case _ =>
-                    list.append(TextData(al.link.toString.tt))
+                    list.append(TextData(Universal.toString(al.link).tt))
 
                 i = al.end
 

@@ -110,7 +110,7 @@ trait Artifact:
   def kind: Artifact.Kind
 
   final override def equals(that: Any): Boolean = that.asMatchable match
-    case that: Artifact => (this eq that) || kind == that.kind && id == that.id
+    case that: Artifact => Universal.eq(this, that) || kind == that.kind && id == that.id
     case _              => false
 
   final override def hashCode: Int = kind.ordinal*31 + id.##

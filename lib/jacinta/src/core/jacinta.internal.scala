@@ -220,7 +220,7 @@ object internal:
   private def arrayElements(arr: Array[Any]^{}): Array[Any]^{} =
     val n = arr.length
 
-    if n > 0 && (arr.readUnchecked(n - 1).asInstanceOf[AnyRef] eq Json.Ast.arrayPad)
+    if n > 0 && Universal.eq(arr.readUnchecked(n - 1).asInstanceOf[AnyRef], Json.Ast.arrayPad)
     then arr.keep(n - 1)
     else arr
 
@@ -621,7 +621,7 @@ object internal:
           if (arr.length & 1) == 0 then serializeObject(arr) else serializeArray(arrayElements(arr))
 
         case other =>
-          halt(m"unexpected JSON AST node ${other.toString.tt}")
+          halt(m"unexpected JSON AST node ${Universal.toString(other).tt}")
 
       val ofAst: Term of Json.Ast = serialize(ast)
 
@@ -732,7 +732,7 @@ object internal:
             else descendArray(array, arrayElements(arr), scrutinee, accept)
 
           case other =>
-            halt(m"unexpected JSON AST node ${other.toString.tt}")
+            halt(m"unexpected JSON AST node ${Universal.toString(other).tt}")
 
       def descendArray
         ( array: Term of (? <: scala.Array[Any]),

@@ -152,7 +152,7 @@ object Tests extends Suite("streams", m"Turbulence tests"):
       test(m"Scala's Console is restored after a capture"):
         val before = scala.Console.out
         Stdio.capture(scala.Console.out.print("gone"))
-        scala.Console.out eq before
+        Universal.eq(scala.Console.out, before)
       . assert(_ == true)
 
       test(m"a thread with no diversion is not diverted"):
@@ -162,13 +162,13 @@ object Tests extends Suite("streams", m"Turbulence tests"):
       test(m"the JVM's streams are restored after a diversion"):
         val before = jl.System.out
         Stdio.capture(jl.System.out.nn.print("gone"))
-        jl.System.out.nn eq before.nn
+        Universal.eq(jl.System.out.nn, before.nn)
       . assert(_ == true)
 
       test(m"the JVM's streams are restored when the block throws"):
         val before = jl.System.out
         safely(Stdio.capture[Unit](throw Exception("boom")))
-        jl.System.out.nn eq before.nn
+        Universal.eq(jl.System.out.nn, before.nn)
       . assert(_ == true)
 
 
@@ -860,7 +860,7 @@ object Tests extends Suite("streams", m"Turbulence tests"):
           case _ => ()
 
         recur(stream)
-        builder.toString.tt
+        Universal.toString(builder).tt
       . assert(_ == original)
 
       test(m"memoize view drains a stream as one value"):

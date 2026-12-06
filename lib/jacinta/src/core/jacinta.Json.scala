@@ -899,7 +899,7 @@ object Json extends Json1, Dynamic:
         named.spot: index =>
           val key = root.objectKey(index.n0)
           val name = named(index)
-          !((key eq name) || key == name)
+          !(Universal.eq(key, name) || key == name)
 
         . absent
 
@@ -909,9 +909,10 @@ object Json extends Json1, Dynamic:
       private def slot(key: String, expected: Int): Int =
         val named = keys
 
-        if named.at(expected.z).lay(false) { name => (name eq key) || name == key } then expected
+        if named.at(expected.z).lay(false) { name => Universal.eq(name, key) || name == key }
+        then expected
         else
-          val identical = named.spot: index => named(index) eq key
+          val identical = named.spot: index => Universal.eq(named(index), key)
           identical.or(named.spot { index => named(index) == key }).lay(-1)(_.n0)
 
       // One more than the position in the object of each field's value, or zero for a field
@@ -1389,13 +1390,13 @@ object Json extends Json1, Dynamic:
         case adapter: Json.Field.Adapter[?] => adapter.source
         case other                          => other
 
-      if actual eq Json.intParsable then KindInt
-      else if actual eq Json.longParsable then KindLong
-      else if actual eq Json.doubleParsable then KindDouble
-      else if actual eq Json.floatParsable then KindFloat
-      else if actual eq Json.textParsable then KindText
-      else if actual eq Json.stringParsable then KindString
-      else if actual eq Json.booleanParsable then KindBoolean
+      if Universal.eq(actual, Json.intParsable) then KindInt
+      else if Universal.eq(actual, Json.longParsable) then KindLong
+      else if Universal.eq(actual, Json.doubleParsable) then KindDouble
+      else if Universal.eq(actual, Json.floatParsable) then KindFloat
+      else if Universal.eq(actual, Json.textParsable) then KindText
+      else if Universal.eq(actual, Json.stringParsable) then KindString
+      else if Universal.eq(actual, Json.booleanParsable) then KindBoolean
       else KindOther
 
     // Sentinel for the derived product parser's value buffer: a slot still
@@ -1453,7 +1454,7 @@ object Json extends Json1, Dynamic:
         // cache evictions, longer keys and escaped keys.
         private def indexOf(key: String): Int =
           val named = keys
-          val identical = named.spot: index => named(index) eq key
+          val identical = named.spot: index => Universal.eq(named(index), key)
 
           val found =
             identical.or(named.spot{ index => named(index) == key })
@@ -1502,7 +1503,7 @@ object Json extends Json1, Dynamic:
           var failed = false
 
           while index < count do
-            if values.readUnchecked(index).asInstanceOf[AnyRef] eq AbsentSlot then
+            if Universal.eq(values.readUnchecked(index).asInstanceOf[AnyRef], AbsentSlot) then
               val fallback = entries.readUnchecked(index)(2).asInstanceOf[Optional[Any]]
 
               if fallback.present then values(index) = fallback
@@ -1678,7 +1679,7 @@ object Json extends Json1, Dynamic:
         KeyTable.Unknown
 
     def indexOfName(name: String): Int =
-      val identical = keys.spot: index => keys(index) eq name
+      val identical = keys.spot: index => Universal.eq(keys(index), name)
 
       val found =
         identical.or(keys.spot{ index => keys(index) == name })
@@ -1824,7 +1825,9 @@ object Json extends Json1, Dynamic:
         val raw = elements.length
 
         val n =
-          if raw > 0 && (elements.readUnchecked(raw - 1).asInstanceOf[AnyRef] eq Json.Ast.arrayPad)
+          val pad = Json.Ast.arrayPad
+
+          if raw > 0 && Universal.eq(elements.readUnchecked(raw - 1).asInstanceOf[AnyRef], pad)
           then raw - 1
           else raw
 
@@ -2471,7 +2474,7 @@ object Json extends Json1, Dynamic:
       inline def isBcd: Boolean = json.isInstanceOf[scala.Array[Double]]
       inline def isString: Boolean = json.isInstanceOf[String]
       inline def isBoolean: Boolean = json.isInstanceOf[Boolean]
-      inline def isNull: Boolean = json.asInstanceOf[AnyRef] eq Json.JsonNull
+      inline def isNull: Boolean = Universal.eq(json.asInstanceOf[AnyRef], Json.JsonNull)
 
       // Objects and heterogeneous arrays share a runtime representation
       // (`Array[Any]^{}` = `[Ljava/lang/Object;`) and are distinguished by
@@ -2512,7 +2515,7 @@ object Json extends Json1, Dynamic:
         case _ =>
           val arr = json.asInstanceOf[scala.Array[?]]
           val n = arr.length
-          if n > 0 && (arr(n - 1).asInstanceOf[AnyRef] eq arrayPad) then n - 1 else n
+          if n > 0 && Universal.eq(arr(n - 1).asInstanceOf[AnyRef], arrayPad) then n - 1 else n
 
       // Materialise an array element as a `Json.Ast` node. Three cases:
       //   - `Array[Long]`: a single-Long BCD-packed number — decoded back to

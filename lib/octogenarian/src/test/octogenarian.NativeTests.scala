@@ -66,8 +66,8 @@ object NativeTests extends Suite("git-native", m"Octogenarian native backend"):
   def run(): Unit =
 
     val scratch: Path on Local =
-      java.nio.file.Path.of(temporaryDirectory[Path on Local].encode.s).nn.toRealPath().nn.toString.tt
-      . as[Path on Local]
+      val path = java.nio.file.Path.of(temporaryDirectory[Path on Local].encode.s).nn
+      Universal.toString(path.toRealPath().nn).tt.as[Path on Local]
 
     def freshDir(): Path on Local =
       val dir = scratch / Uuid()(using capricious.Random.global).show

@@ -111,7 +111,7 @@ private[octogenarian] object Store:
           recur(directory.children.to[List], Nil)
 
       // A pack which is no longer listed is read no more, and gives up its mapping.
-      known.each: pack => if !listed.exists(_ eq pack) then pack.retire()
+      known.each: pack => if !listed.exists(Universal.eq(_, pack)) then pack.retire()
 
       loaded.put(key, listed)
       listed

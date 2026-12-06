@@ -4578,7 +4578,7 @@ object nativelink extends Module:
            |      if index > 0 then builder.append('\\n')
            |      builder.append(arguments(index))
            |      index += 1
-           |    val terms: String = builder.toString.nn
+           |    val terms: String = new String(builder)
            |    val status: Int = ${crossValue}.Tests.invoke(terms.tt, { (event: probably.TestEvent) => () })
            |    java.lang.System.exit(status)
            |""".stripMargin,

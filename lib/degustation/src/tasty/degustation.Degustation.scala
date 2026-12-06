@@ -146,7 +146,7 @@ object Degustation:
       case Tree.Ident(name, tpe) =>
         try symbolOfType(tpe, name.unsigned.text, scope)
         catch case error: Unencodable =>
-          val detail = tpe.toString.take(240).nn
+          val detail = Universal.toString(tpe).take(240).nn
           throw Unencodable(t"${error.getMessage.nn} [identifier ${name.text}: $detail]")
 
       case Tree.IdentTpt(name, tpe) => symbolOfType(tpe, name, scope)
@@ -157,7 +157,7 @@ object Degustation:
 
         try select(name, prefix, scope)
         catch case error: Unencodable =>
-          val detail = prefix.toString.take(900).nn
+          val detail = Universal.toString(prefix).take(900).nn
           throw Unencodable(t"${error.getMessage.nn} [selection ${name.text} on $detail]")
 
       case Tree.SelectTpt(name, qualifier) =>
@@ -424,7 +424,7 @@ object Degustation:
               Symbol(nested.fullName, ownerKeyOf(nested), true, false, t"()", Unset, Unset)
 
           def missing: Symbol =
-            val detail = prefix.toString.take(200).nn
+            val detail = Universal.toString(prefix).take(200).nn
             throw Unencodable(t"no type $name in ${info.fullName} [prefix $detail]")
 
           universe.memberIn(info, name, Set(Kind.Type, Kind.Class))

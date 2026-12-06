@@ -1984,7 +1984,8 @@ object Html extends Tag.Container
                   // back to text equality since `Tag.foreign` mints fresh
                   // instances per element.
                   val nameMismatch =
-                    if parent.foreign then content != parent.label else openTag ne parent
+                    if parent.foreign then content != parent.label
+                    else !Universal.eq(openTag, parent)
 
                   if nameMismatch then
                     if parent.autoclose then
@@ -2145,8 +2146,8 @@ object Html extends Tag.Container
             var rootElement: Element | Null = null
 
             if fragment.nil then head match
-              case element: Element if element ne root => rootElement = element
-              case _                                   => ()
+              case element: Element if !Universal.eq(element, root) => rootElement = element
+              case _                                                => ()
             else fragment.each: node =>
               node match
                 case element: Element => if rootElement == null then rootElement = element
@@ -2160,7 +2161,9 @@ object Html extends Tag.Container
           // (e.g. input was all stray close tags), in which case `finish`
           // returns the root sentinel that was appended before `read`. Yield
           // an empty Fragment in that case rather than leaking the sentinel.
-          if fragment.nil then if head eq root then Fragment() else head else Fragment(fragment*)
+          if !fragment.nil then Fragment(fragment*)
+          else if Universal.eq(head, root) then Fragment()
+          else head
 
 
   // ───────────────────────────────────────────────────────────────────────

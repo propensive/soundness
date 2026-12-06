@@ -57,7 +57,7 @@ object Javac:
   def compiler(): jt.JavaCompiler = Javac
 
   // The system compiler is the running JDK's, so its version is the runtime's: `25.0.4`.
-  def version: Text = Runtime.version().nn.toString.tt
+  def version: Text = Universal.toString(Runtime.version().nn).tt
 
   // JavacOption → Javac.Option
   case class Option(flags: Text*)

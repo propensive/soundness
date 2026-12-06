@@ -159,7 +159,7 @@ object Benchmarks extends Suite("html-bench", m"Honeycomb benchmarks"):
       sb.append(".99</span></li>")
       i += 1
     sb.append("</ul></main></body></html>")
-    sb.toString
+    Universal.toString(sb)
 
   lazy val html4: Text = htmlText4.tt
 
@@ -196,7 +196,7 @@ object Benchmarks extends Suite("html-bench", m"Honeycomb benchmarks"):
       sb.append(" processed</td></tr>")
       i += 1
     sb.append("</tbody></table></body></html>")
-    sb.toString
+    Universal.toString(sb)
 
   lazy val html5: Text = htmlText5.tt
 

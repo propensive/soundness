@@ -105,7 +105,9 @@ object Audio:
     val samples = ji.ByteArrayInputStream(Array.unsafeJvm(audio.data))
     val ais = jss.AudioInputStream(samples, audio.format, audio.frames)
 
-    val fileType = jss.AudioSystem.getAudioFileTypes.nn.find(_.toString == formatName.s).getOrElse:
+    val fileTypes = jss.AudioSystem.getAudioFileTypes.nn
+
+    val fileType = fileTypes.find(Universal.toString(_) == formatName.s).getOrElse:
       throw RuntimeException(s"unregistered audio file format: ${formatName.s}")
 
     val out = StreamOutputStream()

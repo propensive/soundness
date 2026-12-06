@@ -96,7 +96,8 @@ class Worlds(scratch: Path on Local):
     // Every suite of the classpath is a service, and none of them is an entry point here.
     val request: Shrinker.Request =
       Shrinker.Request
-        ( classpath, output.toString, scala.Nil, scala.List(entry), keep, pin, false, true )
+        ( classpath, Universal.toString(output), scala.Nil, scala.List(entry), keep, pin, false,
+          true )
 
     World(Shrinker.shrink(request), output)
 

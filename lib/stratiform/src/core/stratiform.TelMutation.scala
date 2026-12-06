@@ -859,7 +859,7 @@ trait TelMutation:
             var i = 0
 
             while same && i < blocks.length do
-              if out(i) ne blocks.readUnchecked(i) then same = false
+              if !Universal.eq(out(i), blocks.readUnchecked(i)) then same = false
               i += 1
 
             same
@@ -880,13 +880,13 @@ trait TelMutation:
             var v = 0
 
             while v < out.length - 1 do
-              if out(v) eq vacated then out(v) = separated(out(v))
+              if Universal.eq(out(v), vacated) then out(v) = separated(out(v))
               v += 1
 
           // The final block keeps the document's original end separation: a
           // block moved to the end would otherwise turn its former
           // inter-group blank lines into stray trailing blanks.
-          if out(out.length - 1) ne blocks.readUnchecked(blocks.length - 1) then
+          if !Universal.eq(out(out.length - 1), blocks.readUnchecked(blocks.length - 1)) then
             val end = blocks.readUnchecked(blocks.length - 1).trailingBlankLines
             out(out.length - 1) = out(out.length - 1).copy(trailingBlankLines = end)
 

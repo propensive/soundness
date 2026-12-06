@@ -109,10 +109,10 @@ object Stdio:
       val current: Stdio = Stdio.current()
 
       val out: ji.PrintStream =
-        if this eq Out then target.stream(current) else current.out
+        if Universal.eq(this, Out) then target.stream(current) else current.out
 
       val err: ji.PrintStream =
-        if this eq Err then target.stream(current) else current.err
+        if Universal.eq(this, Err) then target.stream(current) else current.err
 
       Stdio.divert(Stdio(out, err, current.in, current.termcap))(block)
 

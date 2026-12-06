@@ -206,7 +206,7 @@ object internal:
             TreeBuilder.repr("FlexibleType", repr).typeChildren(tpe)
 
           case constant: ConstantType =>
-            def value = constant.constant.value.toString.tt
+            def value = Universal.toString(constant.constant.value).tt
 
             constant.constant.absolve match
               case BooleanConstant(_) => TreeBuilder.repr(t"BooleanConstant", repr, value)
@@ -485,7 +485,7 @@ object internal:
                 TreeBuilder('t', typeName, t"TypeParamClause", tree).add('a', params*)
 
               case clause =>
-                panic(m"unexpected parameter clause: ${clause.toString}")
+                panic(m"unexpected parameter clause: ${Universal.toString(clause)}")
 
             TreeBuilder(tag, typeName, t"DefDef", tree, parameter = name.tt)
             . copy(nodes = clauses.to(List))
@@ -511,7 +511,11 @@ object internal:
             . children(rhs)
 
           case _ =>
-            TreeBuilder(tag, typeName, t"?${tree.toString}: ${runtimeClass(tree).getName.nn}", tree)
+            TreeBuilder
+              ( tag,
+                typeName,
+                t"?${Universal.toString(tree)}: ${runtimeClass(tree).getName.nn}",
+                tree )
 
     TreeBuilder.expand(' ', expr.asTerm)
 

@@ -578,7 +578,9 @@ object Tests extends Suite("cli", m"Exoskeleton Tests"):
               List(Shell.Bash, Shell.Zsh, Shell.Fish, Shell.Powershell).each: shell =>
                 List(t"", t"distribution ", t"distribution gentoo -").each: keys =>
                   // Both screens when they differ, so that a failure shows what each showed.
-                  test(m"${shell.toString.tt} renders the completions of $keys as tmux does"):
+                  val name = Universal.toString(shell).tt
+
+                  test(m"$name renders the completions of $keys as tmux does"):
                     val pane = shell.pane(width = 120)(screen(keys))
                     val tmux = shell.tmux(width = 120)(screen(keys))
                     if pane == tmux then t"" else t"pane:\n$pane\ntmux:\n$tmux"

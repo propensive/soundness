@@ -259,13 +259,15 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       test(m"a literal ordinal beyond the proven length does not compile"):
         demilitarize:
           Array.fill(3)(1)(3.z)
-        . map(_.message.toString.contains("beyond the array's proven length"))
+        . map: error =>
+            Universal.toString(error.message).contains("beyond the array's proven length")
       . assert(_ == List(true))
 
       test(m"a named ordinal beyond the proven length does not compile"):
         demilitarize:
           Array.fill(3)(1)(Quat)
-        . map(_.message.toString.contains("beyond the array's proven length"))
+        . map: error =>
+            Universal.toString(error.message).contains("beyond the array's proven length")
       . assert(_ == List(true))
 
       test(m"a literal length is a proof the type records"):
@@ -296,7 +298,7 @@ object Tests extends Suite("core", m"Rudiments Tests"):
           val n = 4
           val xs = Array.fill(n)(7)
           summon[xs.type <:< Sized[?]]
-        . map(_.message.toString.contains("Cannot prove"))
+        . map(error => Universal.toString(error.message).contains("Cannot prove"))
       . assert(_ == List(true))
 
     suite(m"last and lead tests"):
@@ -977,7 +979,7 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       test(m"`retrace` visits confined indices in reverse"):
         val builder = java.lang.StringBuilder()
         text.retrace { i => builder.append(text(i)) }
-        builder.toString.tt
+        String(builder).tt
       . assert(_ == t"olleh")
 
     suite(m"Scribe tests"):
@@ -1062,7 +1064,7 @@ object Tests extends Suite("core", m"Rudiments Tests"):
           val name = surveyor.pace(_ != ':')
           val builder = java.lang.StringBuilder()
           csv.iterate(name) { i => builder.append(csv(i)) }
-          key = builder.toString.tt
+          key = String(builder).tt
           rest = (surveyor.remainder: Interval).size
 
         (key, rest)
@@ -1112,7 +1114,7 @@ object Tests extends Suite("core", m"Rudiments Tests"):
         text.survey(text.extent.capped(4)): surveyor =>
           while surveyor.more do surveyor.next(()) { char => builder.append(char) }
 
-        builder.toString.tt
+        String(builder).tt
       . assert(_ == t"abcd")
 
       test(m"a confined surveyor paces no further than its limit"):
@@ -1130,7 +1132,7 @@ object Tests extends Suite("core", m"Rudiments Tests"):
         text.survey(text.extent.beyond(2)): surveyor =>
           while surveyor.more do surveyor.next(()) { char => builder.append(char) }
 
-        builder.toString.tt
+        String(builder).tt
       . assert(_ == t"cdef")
 
       test(m"`next` consumes elements one at a time"):
@@ -1141,7 +1143,7 @@ object Tests extends Suite("core", m"Rudiments Tests"):
           while surveyor.more do surveyor.next(()) { char => builder.append(char) }
           surveyor.next(builder.append('!')) { char => builder.append(char) }
 
-        builder.toString.tt
+        String(builder).tt
       . assert(_ == t"ab!")
 
       test(m"`take` consumes a counted, clamped run"):
@@ -1181,7 +1183,7 @@ object Tests extends Suite("core", m"Rudiments Tests"):
         val text = t"abcd"
         val builder = java.lang.StringBuilder()
         text.adjacent { (left, right) => builder.append(left).nn.append(right).nn.append('.') }
-        builder.toString.tt
+        String(builder).tt
       . assert(_ == t"ab.bc.cd.")
 
       test(m"a lattice mints whole rows within the storage"):

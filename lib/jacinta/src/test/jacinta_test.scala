@@ -1674,7 +1674,7 @@ object DirectTests extends Suite("json-direct", m"Jacinta direct parsing and for
         val json = Json.make(a = 1.in[Json], b = (List(t"x", t"y"): List[Text]).in[Json], c = t"q\"\n".in[Json])
         val builder = new StringBuilder()
         Json.emit[Text](json, chunk => builder.append(chunk.s))
-        builder.toString.tt == json.show
+        Universal.toString(builder).tt == json.show
       . assert(identity)
 
       test(m"the push form of emit delivers a large document in more than one chunk"):

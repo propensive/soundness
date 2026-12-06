@@ -321,7 +321,7 @@ object Bytecode:
             case 17 => Sipush(intValue.toShort)
 
         case ldc: jlci.ConstantInstruction.LoadConstantInstruction =>
-          val text = ldc.constantValue.nn.toString.tt
+          val text = Universal.toString(ldc.constantValue.nn).tt
 
           source.opcode.nn.bytecode.absolve match
             case 18 => Ldc(text)

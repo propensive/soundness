@@ -484,7 +484,7 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
   private var utf8Value: Data = Array[Byte]()
 
   def utf8(text: String): Data =
-    if utf8Key ne text then
+    if !Universal.eq(utf8Key, text) then
       utf8Key = text
       utf8Value = Array.unsafeFrozen(text.getBytes("UTF-8").nn)
 
@@ -760,7 +760,7 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
       sb.append(s"""\"active":$active,"role":"$role"}""")
       i += 1
     sb.append("]}")
-    sb.toString.nn
+    Universal.toString(sb).nn
 
   lazy val jsonBytes4: Data = Array.unsafeFrozen(jsonText4.getBytes("UTF-8").nn)
 
@@ -792,7 +792,7 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
       play += 1
 
     text.append("]}")
-    text.toString.nn
+    Universal.toString(text).nn
 
   lazy val playsBytes: Data = Array.unsafeFrozen(playsText.getBytes("UTF-8").nn)
   lazy val playsJson: Json = playsBytes.read[Json]
@@ -816,7 +816,7 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
       sb.append(s"""\"requestId":"req-$i","userId":$userId,"message":"event $i processed"}""")
       i += 1
     sb.append("]}")
-    sb.toString.nn
+    Universal.toString(sb).nn
 
   lazy val jsonBytes5: Data = Array.unsafeFrozen(jsonText5.getBytes("UTF-8").nn)
 
@@ -847,7 +847,7 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
       sb.append(s"""\"blockNumber":$blockNumber,"nonce":$nonce,"temperatureDelta":$temperature}""")
       i += 1
     sb.append("]}")
-    sb.toString.nn
+    Universal.toString(sb).nn
 
   lazy val jsonBytes6: Data = Array.unsafeFrozen(jsonText6.getBytes("UTF-8").nn)
 
@@ -869,7 +869,7 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
       sb.append((i*37 + 1).tt.s)
       i += 1
     sb.append(']')
-    sb.toString.nn
+    Universal.toString(sb).nn
 
   lazy val jsonBytes7: Data = Array.unsafeFrozen(jsonText7.getBytes("UTF-8").nn)
 
@@ -884,7 +884,7 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
       sb.append(s"${i*7 + 1}.${(i*13 + 1) % 1000}")
       i += 1
     sb.append(']')
-    sb.toString.nn
+    Universal.toString(sb).nn
 
   lazy val jsonBytes8: Data = Array.unsafeFrozen(jsonText8.getBytes("UTF-8").nn)
 

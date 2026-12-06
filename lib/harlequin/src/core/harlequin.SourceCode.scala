@@ -481,7 +481,8 @@ object SourceCode:
   // top-level definition's `$package` carrier is its package, as Fuel keys it. A member of a
   // method, an anonymous class or a synthetic owner has no stable name, so none is given.
   private def qualifiedName(symbol: Symbols.Symbol)(using Contexts.Context): Optional[Text] =
-    def plain(symbol: Symbols.Symbol): Text = symbol.name.stripModuleClassSuffix.toString.tt
+    def plain(symbol: Symbols.Symbol): Text =
+      Universal.toString(symbol.name.stripModuleClassSuffix).tt
 
     def recur(symbol: Symbols.Symbol): Optional[Text] =
       val owner: Symbols.Symbol = symbol.owner

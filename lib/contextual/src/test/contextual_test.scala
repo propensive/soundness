@@ -46,10 +46,10 @@ object Slug:
   // does not survive separation checking here.
   def assemble(parts: List[Any], insertions: List[Any]): Text =
     val values = parts.stdlib
-    val head = values.head.toString.tt
+    val head = Universal.toString(values.head).tt
 
     val rest = values.tail.zip(insertions.stdlib).map: (part, insertion) =>
-      insertion.toString.tt+part.toString.tt
+      Universal.toString(insertion).tt+Universal.toString(part).tt
 
     (head :: rest).join
 
@@ -77,7 +77,7 @@ object Parts:
 
       Parts(Parts.texts(List.from(compiletime.constValueTuple[parts].toList)))
 
-  def texts(values: List[Any]): List[Text] = values.map(_.toString.tt)
+  def texts(values: List[Any]): List[Text] = values.map(Universal.toString(_).tt)
 
 case class Tag(name: Text)
 

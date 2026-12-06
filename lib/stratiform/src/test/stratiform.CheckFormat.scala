@@ -80,7 +80,7 @@ object CheckFormat:
       if line.startsWith("=== document ") then sections += new StringBuilder()
       else if sections.nonEmpty then sections.last.append(line).append('\n')
 
-    List.from((sections.toList.map(section => parse(Text(section.toString)))))
+    List.from((sections.toList.map(section => parse(Text(Universal.toString(section))))))
 
   private def parseValue(cursor: Cursor): CheckTree =
     cursor.skipWhitespace()
@@ -202,7 +202,7 @@ object CheckFormat:
 
     cursor.advance(1) // closing "
 
-    Text(builder.toString)
+    Text(Universal.toString(builder))
 
   private def parseChar(cursor: Cursor): Text =
     cursor.advance(1) // opening '

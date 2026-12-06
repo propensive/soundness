@@ -144,14 +144,14 @@ class GivensPhase() extends PluginPhase:
         // for value-style givens, or a plain `class X` for parameterised ones). In both
         // shapes, stripping the trailing `$` from the class name and comparing with the
         // val's name detects the synth class so we can skip past it to T.
-        val valName = valSymbol.name.toString
+        val valName = scala.Universal.toString(valSymbol.name)
 
         tpe.baseClasses.iterator.filter: cls =>
           cls.exists &&
             cls != Symbols.defn.ObjectClass &&
             cls != Symbols.defn.AnyClass &&
             cls != Symbols.defn.MatchableClass &&
-            stripDollar(cls.name.toString) != valName
+            stripDollar(scala.Universal.toString(cls.name)) != valName
 
         .nextOption().getOrElse(tpe.dealias.classSymbol)
 
@@ -159,6 +159,6 @@ class GivensPhase() extends PluginPhase:
         if name.endsWith("$") then name.dropRight(1) else name
 
       private def sourcePath(symbol: Symbols.Symbol)(using Context): String =
-        stripDollar(symbol.fullName.toString.replace("$.", ".").nn)
+        stripDollar(scala.Universal.toString(symbol.fullName).replace("$.", ".").nn)
 
     traverser.traverse(unit.tpdTree)

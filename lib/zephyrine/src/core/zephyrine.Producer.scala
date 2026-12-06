@@ -492,7 +492,8 @@ object Producer:
       val name = names(slot)
 
       val encoded: scala.Array[Byte] =
-        if cached != null && name != null && ((name eq text.asInstanceOf[AnyRef]) || name == text)
+        if cached != null && name != null
+           && (Universal.eq(name, text.asInstanceOf[AnyRef]) || name == text)
         then cached.asInstanceOf[scala.Array[Byte]]
         else
           val fresh = text.getBytes(java.nio.charset.StandardCharsets.UTF_8).nn

@@ -185,7 +185,7 @@ object Coverage:
       fresh
 
     // The sum of every tally's counters so far.
-    private[Coverage] def total(): Totals = synchronized:
+    private[Coverage] def total(): Totals = scala.Universal.synchronized(this):
       val iterator: java.util.Iterator[Tally] = tallies.iterator().nn
 
       while iterator.hasNext do
@@ -238,7 +238,7 @@ object Coverage:
   def exit(previous: Tally | Null): Unit =
     val tally: Tally | Null = current.get()
 
-    if tally != null && tally.ne(previous) then
+    if tally != null && !scala.Universal.eq(tally, previous) then
       val collector: Collector = tally.collector
       collector.close()
       val total: Totals = collector.total()
@@ -250,17 +250,19 @@ object Coverage:
   // collector was opened with: one array of counts for each unit, by the unit's index, which is
   // empty for a unit the test did not enter. The empty name holds what was reached outside any
   // test. A test run more than once (a cell of a spread, say) has the sum.
-  def drain(): java.util.Map[String, Array[Array[Long]]] = finished.synchronized:
-    val result: java.util.HashMap[String, Array[Array[Long]]] = new java.util.HashMap(finished)
-    finished.clear()
-    val total: Totals = orphans.total()
-    val sum: Array[Array[Long]] = total.copy()
-    total.subtract(drained)
-    drained = sum
-    if total.reached then result.put("", total.units)
-    result
+  def drain(): java.util.Map[String, Array[Array[Long]]] =
+    scala.Universal.synchronized(finished):
+      val result: java.util.HashMap[String, Array[Array[Long]]] = new java.util.HashMap(finished)
+      finished.clear()
+      val total: Totals = orphans.total()
+      val sum: Array[Array[Long]] = total.copy()
+      total.subtract(drained)
+      drained = sum
+      if total.reached then result.put("", total.units)
+      result
 
-  private def record(test: String, total: Totals): Unit = finished.synchronized:
-    val earlier: Array[Array[Long]] | Null = finished.get(test)
-    if earlier != null then total.add(earlier)
-    finished.put(test, total.units)
+  private def record(test: String, total: Totals): Unit =
+    scala.Universal.synchronized(finished):
+      val earlier: Array[Array[Long]] | Null = finished.get(test)
+      if earlier != null then total.add(earlier)
+      finished.put(test, total.units)

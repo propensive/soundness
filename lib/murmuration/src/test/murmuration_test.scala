@@ -113,7 +113,7 @@ object Tests extends Suite("collections", m"Murmuration tests"):
       . assert(_ == Set(2, 4, 6))
 
       test(m"mapping may change the element type"):
-        List(1, 2).map(_.toString.tt)
+        List(1, 2).map(Universal.toString(_).tt)
       . assert(_ == List(t"1", t"2"))
 
       // A `Map` is `Mappable` over its *values*: mapping preserves the keys, which is the whole

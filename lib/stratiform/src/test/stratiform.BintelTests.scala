@@ -180,7 +180,7 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
           sb.append(f"${data.readUnchecked(i) & 0xff}%02X") // bounded by the loop
           if i + 1 < data.length then sb.append(' ')
           i += 1
-        sb.toString
+        String(sb)
 
       val vectors: List[(Long, String)] = List(
         0L     -> "00",
@@ -266,7 +266,7 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
         sb.append(f"${data.readUnchecked(i) & 0xff}%02X") // bounded by the loop
         if i + 1 < data.length then sb.append(' ')
         i += 1
-      sb.toString
+      String(sb)
 
     def hexBytes(s: String): Seq[Byte] =
       val arr = new scala.Array[Byte](s.length / 2)
@@ -1129,7 +1129,7 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
 
         capture[Tel.Error](Bintel.parse[Tests.Person](bytes)).reason match
           case Tel.Error.Reason.NotScalar(atom, expected) => (atom.s, expected.s)
-          case other                                     => (other.toString, "")
+          case other                                     => (Universal.toString(other), "")
       . assert(_ == ("abc", "Int"))
 
       test(m"a sum's variant is chosen by its keyword index"):

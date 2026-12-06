@@ -124,7 +124,7 @@ object Shrinker:
 
         try
           walk.iterator.nn.asScala.toList.filter(jnf.Files.isRegularFile(_)).map: file =>
-            root.relativize(file).nn.toString.replace('\\', '/').nn
+            scala.Universal.toString(root.relativize(file).nn).replace('\\', '/').nn
         finally walk.close()
 
     def read(name: String): Array[Byte] =
@@ -408,11 +408,11 @@ object Shrinker:
   // has no need to ask — and the JVM's own otherwise; each as an absolute path.
   def classpath(loader: ClassLoader): List[String] = loader match
     case loader: java.net.URLClassLoader =>
-      loader.getURLs.nn.toList.map { url => jnf.Path.of(url.nn.toURI).nn.toString }
+      loader.getURLs.nn.toList.map { url => scala.Universal.toString(jnf.Path.of(url.nn.toURI).nn) }
 
     case _ =>
       System.getProperty("java.class.path").nn.split(java.io.File.pathSeparator).nn.toList
-      . map { entry => jnf.Path.of(entry.nn).nn.toAbsolutePath.nn.toString }
+      . map { entry => scala.Universal.toString(jnf.Path.of(entry.nn).nn.toAbsolutePath.nn) }
 
   // Shrinks a classpath. `progress` is told what is being done, as it is begun: a large
   // classpath takes minutes, most of them in the compiler.
@@ -600,16 +600,20 @@ object Shrinker:
           progress(s"recompiling what ${roots.size} roots reach, of ${units.size} units")
 
           Shaker.shake
-            ( units.toList.sorted.map(dotted), roots.toList, request.classpath, staging.toString,
-              request.options, progress )
+            ( units.toList.sorted.map(dotted), roots.toList, request.classpath,
+              scala.Universal.toString(staging), request.options, progress )
 
       def emitted(): Map[String, jnf.Path] =
         val walk = jnf.Files.walk(staging).nn
 
         try
-          walk.iterator.nn.asScala.toList.filter(_.toString.endsWith(classSuffix)).map: file =>
-            val name: String = staging.relativize(file).nn.toString.replace('\\', '/').nn
-            name.dropRight(classSuffix.length) -> file
+          walk.iterator.nn.asScala.toList
+          . filter(scala.Universal.toString(_).endsWith(classSuffix))
+          . map: file =>
+              val name: String =
+                scala.Universal.toString(staging.relativize(file).nn).replace('\\', '/').nn
+
+              name.dropRight(classSuffix.length) -> file
           . toMap
         finally walk.close()
 

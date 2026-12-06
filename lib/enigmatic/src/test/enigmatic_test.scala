@@ -1639,7 +1639,7 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
 
         List
          ( parsed.getSubjectX500Principal.nn.getName.nn.tt,
-           parsed.getSerialNumber.nn.toString.nn.tt,
+           Universal.toString(parsed.getSerialNumber.nn).nn.tt,
            parsed.getNotBefore.nn.getTime.show )
       . assert(_ == List(t"CN=asn1.example.com,O=Propensive,C=GB", t"1", t"1600000000000"))
 
@@ -1915,7 +1915,7 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
               socket.getInputStream.nn.read()
               failure.complete(t"")
             finally socket.close()
-          catch case error: Exception => failure.complete(error.toString.tt)
+          catch case error: Exception => failure.complete(Universal.toString(error).tt)
 
         val server = java.lang.Thread(runnable)
         server.start()
@@ -1933,7 +1933,7 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
               socket.getOutputStream.nn.flush()
               failure.get(10, juc.TimeUnit.SECONDS).nn
             finally socket.close()
-          catch case error: Exception => error.toString.tt
+          catch case error: Exception => Universal.toString(error).tt
           finally
             serverSocket.close()
             server.join(10000)

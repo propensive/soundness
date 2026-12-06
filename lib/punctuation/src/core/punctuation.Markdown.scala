@@ -207,7 +207,7 @@ object Markdown:
     // `Markdown.Node` is an open trait, so a node which is neither a `Layout` nor a `Prose`
     // is marked as having no rendering of its own, exactly as spectacular's own fallback does.
     case node =>
-      t"“${node.toString.tt}”"
+      t"“${Universal.toString(node).tt}”"
 
   private def inspectItems(items: scala.collection.immutable.List[List[Layout]]): Text =
     items.map(inspectNodes(_)).join(t"[", t", ", t"]")

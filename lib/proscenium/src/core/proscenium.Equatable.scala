@@ -53,7 +53,7 @@ object Equatable:
   object Identity extends Hashable, Equatable:
     type Self = AnyRef
     def hash(value: AnyRef): Int = System.identityHashCode(value)
-    def equal(left: AnyRef, right: AnyRef): Boolean = left eq right
+    def equal(left: AnyRef, right: AnyRef): Boolean = scala.Universal.eq(left, right)
 
 trait Equatable extends scala.caps.Pure:
   type Self

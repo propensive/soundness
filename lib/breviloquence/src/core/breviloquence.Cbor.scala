@@ -459,7 +459,8 @@ object Cbor extends Cbor1, Dynamic:
     def length(cbor: Ast): Int =
       val array = cbor.asInstanceOf[scala.Array[AnyRef]]
       val count = array.length
-      if count > 0 && (array(count - 1).asInstanceOf[AnyRef] eq Sentinel) then count - 1 else count
+      if count > 0 && Universal.eq(array(count - 1).asInstanceOf[AnyRef], Sentinel) then count - 1
+      else count
 
     def size(cbor: Ast): Int = cbor.asInstanceOf[Array[Any]^{}].length/2
 
@@ -698,7 +699,7 @@ object Cbor extends Cbor1, Dynamic:
       inline def isFloat: Boolean = cbor.isInstanceOf[Double]
       inline def isTextString: Boolean = cbor.isInstanceOf[String]
       inline def isBoolean: Boolean = cbor.isInstanceOf[Boolean]
-      inline def nullary: Boolean = cbor.asInstanceOf[AnyRef] eq Cbor.CborNull
+      inline def nullary: Boolean = Universal.eq(cbor.asInstanceOf[AnyRef], Cbor.CborNull)
       inline def isTag: Boolean = cbor.isInstanceOf[Cbor.Tag]
 
       // Byte strings have runtime class `[B`; arrays/maps have `[Ljava/lang/Object;`.

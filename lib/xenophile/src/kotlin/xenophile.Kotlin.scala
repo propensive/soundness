@@ -109,7 +109,7 @@ object Kotlin:
 
       (proxy, method, arguments) =>
         method.nn.getName match
-          case "equals"   => java.lang.Boolean.valueOf(proxy.nn eq arguments.nn(0))
+          case "equals"   => java.lang.Boolean.valueOf(Universal.eq(proxy.nn, arguments.nn(0)))
           case "hashCode" => java.lang.Integer.valueOf(java.lang.System.identityHashCode(proxy))
           case "toString" => s"<function proxy>"
           case _          => handler(arguments)

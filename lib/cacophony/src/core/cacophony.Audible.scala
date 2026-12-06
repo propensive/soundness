@@ -59,7 +59,7 @@ trait Audible extends Typeclass:
           case _: jss.UnsupportedAudioFileException => abort(Audio.Error(this))
           case _: ji.IOException                    => abort(Audio.Error(this))
 
-      if fileFormat.getType.nn.toString != name.s then abort(Audio.Error(this))
+      if Universal.toString(fileFormat.getType.nn) != name.s then abort(Audio.Error(this))
 
       val raw: jss.AudioInputStream =
         try jss.AudioSystem.getAudioInputStream(ji.ByteArrayInputStream(rawBytes)).nn

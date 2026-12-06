@@ -218,7 +218,8 @@ object Atomic:
         while !settled do
           val next: value = transition(current)
 
-          if next.asInstanceOf[AnyRef] eq current.asInstanceOf[AnyRef] then settled = true
+          if Universal.eq(next.asInstanceOf[AnyRef], current.asInstanceOf[AnyRef])
+          then settled = true
           else if box.compareAndSet(current, next) then
             current = next
             settled = true

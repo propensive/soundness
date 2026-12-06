@@ -120,7 +120,7 @@ extension [self, node](graph: self)(using nodal: self is Nodal by node)
   :   Set[node] raises Dag.Error =
 
     if !nodal.has(graph, node)
-    then abort(Dag.Error(Dag.Error.Reason.NodeMissing(node.toString.tt)))
+    then abort(Dag.Error(Dag.Error.Reason.NodeMissing(Universal.toString(node).tt)))
     else reach.reachable(graph, node)
 
   // Every implied edge made explicit, for any graph: one search per node.

@@ -396,16 +396,16 @@ object Tui:
 
     // Insert immediately before `reference` (by identity); appends if it is absent.
     def insertBefore(reference: Pane, pane: Pane): Unit = alter: panes =>
-      val index = panes.indexWhere(_ eq reference)
+      val index = panes.indexWhere(Universal.eq(_, reference))
       if index < 0 then panes :+ pane else place(panes, index, pane)
 
     // Insert immediately after `reference` (by identity); appends if it is absent.
     def insertAfter(reference: Pane, pane: Pane): Unit = alter: panes =>
-      val index = panes.indexWhere(_ eq reference)
+      val index = panes.indexWhere(Universal.eq(_, reference))
       if index < 0 then panes :+ pane else place(panes, index + 1, pane)
 
     // Remove `reference` (by identity), if present.
-    def remove(reference: Pane): Unit = alter(_.filter(_ ne reference))
+    def remove(reference: Pane): Unit = alter(_.filter(!Universal.eq(_, reference)))
 
   object Block:
     import profanity.*

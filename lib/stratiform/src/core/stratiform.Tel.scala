@@ -963,7 +963,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
                     // AST's `field()` semantics — and skips the rest. When the
                     // first fill came from a positional atom, the duplicate is
                     // §20.2 step 5c's E308 (the atom wins).
-                    if !(values(found).asInstanceOf[AnyRef] eq AbsentSlot) then
+                    if !Universal.eq(values(found).asInstanceOf[AnyRef], AbsentSlot) then
                       if atomFilled(found)
                       then raise(Tel.Error(Tel.Error.Reason.NonRepeatableTooMany))(using tactic)
 
@@ -999,7 +999,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
                       gathering.gathered(elements)
 
                 case _ => ()
-            else if values(index).asInstanceOf[AnyRef] eq AbsentSlot then
+            else if Universal.eq(values(index).asInstanceOf[AnyRef], AbsentSlot) then
               val fallback = entries.readUnchecked(index)(2).asInstanceOf[Optional[Any]]
 
               if fallback.present then values(index) = fallback
