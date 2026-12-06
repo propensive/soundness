@@ -36,7 +36,7 @@ import scala.caps
 import scala.collection.immutable.Vector
 import scala.collection.immutable.{List, Nil}
 import scala.collection.mutable as scm
-import scala.quoted.{Expr, Quotes}
+import scala.quoted.Quotes
 
 import anticipation.*
 import contingency.*
@@ -53,10 +53,11 @@ import vacuous.*
 // `breviloquence.staged` contributes as an `Inlinable.Stager`; without it, such
 // a field takes the runtime seam, and a sum is not generated.
 //
-// `Inlinable`'s own methods take and return `Expr`s — its reader and its tactic are capabilities,
-// which are no `Term`'s topic, and it is a typeclass which users implement, of one shape in
-// every format — so the generators which implement them do too. What looks into types and
-// symbols, and what builds trees, is written with Gigantism. The lists of this file's own model
+// `Inlinable`'s methods take and return `Term`s. Its reader and its tactic are capabilities,
+// which are no `Term`'s exact topic, so each is a term known by a bound,
+// `Term of (? <: Cbor.Reader)`: in a quote it is a value of that bound, whose methods are called.
+// What looks into types and symbols, and what builds trees, is written with Gigantism too. The
+// lists of this file's own model
 // are the stdlib's, indexed by position; a list which Gigantism gives or takes is native, and is
 // converted where the two meet.
 object inlining:
@@ -193,26 +194,26 @@ object inlining:
   private final class NominalPrinter[value](printable: Term) extends Inlinable:
     type Self = value
 
-    def parse(reader: Expr[Cbor.Reader])(using Quotes, Lucid[value]): Expr[value] =
+    def parse(reader: Term of (? <: Cbor.Reader))(using Quotes, Lucid[value]): Term of value =
       halt(m"a printer cannot parse")
 
     override def prints: Boolean = true
 
-    override def write(value: Expr[value], out: Expr[AnyRef])(using Quotes, Lucid[value])
-    :   Expr[Unit] =
+    override def write(value: Term of value, out: Term of AnyRef)(using Quotes, Lucid[value])
+    :   Term of Unit =
 
       '{Cbor.Printable.writeField[value]($printable.asInstanceOf[AnyRef], $value, $out)}
 
   private final class EncodedPrinter[value](val encodable: Term) extends Inlinable:
     type Self = value
 
-    def parse(reader: Expr[Cbor.Reader])(using Quotes, Lucid[value]): Expr[value] =
+    def parse(reader: Term of (? <: Cbor.Reader))(using Quotes, Lucid[value]): Term of value =
       halt(m"a printer cannot parse")
 
     override def prints: Boolean = true
 
-    override def write(value: Expr[value], out: Expr[AnyRef])(using Quotes, Lucid[value])
-    :   Expr[Unit] =
+    override def write(value: Term of value, out: Term of AnyRef)(using Quotes, Lucid[value])
+    :   Term of Unit =
 
       ' {
           val typed = $encodable.asInstanceOf[value is Encodable in Cbor]
@@ -222,25 +223,25 @@ object inlining:
   private final class RuntimeInlinable[value](parsable: Term) extends Inlinable:
     type Self = value
 
-    def parse(reader: Expr[Cbor.Reader])(using Quotes, Lucid[value]): Expr[value] =
+    def parse(reader: Term of (? <: Cbor.Reader))(using Quotes, Lucid[value]): Term of value =
       ' {
           Cbor.Parsable.parseField[value]
             ( $parsable.asInstanceOf[AnyRef], $reader.asInstanceOf[AnyRef] )
         }
 
-    override def absent(tactic: Expr[Tactic[Cbor.Error]])(using Quotes, Lucid[value])
-    :   Expr[value] =
+    override def absent(tactic: Term of (? <: Tactic[Cbor.Error]))(using Quotes, Lucid[value])
+    :   Term of value =
 
       '{Cbor.Parsable.absentField[value]($parsable.asInstanceOf[AnyRef])(using $tactic)}
 
   private final class DecodedInlinable[value](decodable: Term) extends Inlinable:
     type Self = value
 
-    def parse(reader: Expr[Cbor.Reader])(using Quotes, Lucid[value]): Expr[value] =
+    def parse(reader: Term of (? <: Cbor.Reader))(using Quotes, Lucid[value]): Term of value =
       '{$decodable.asInstanceOf[value is Decodable in Cbor].decoded($reader.value())}
 
-    override def absent(tactic: Expr[Tactic[Cbor.Error]])(using Quotes, Lucid[value])
-    :   Expr[value] =
+    override def absent(tactic: Term of (? <: Tactic[Cbor.Error]))(using Quotes, Lucid[value])
+    :   Term of value =
 
       ' {
           $decodable.asInstanceOf[value is Decodable in Cbor]
@@ -253,9 +254,9 @@ object inlining:
   // JIT-compilable while the call stays monomorphic and direct. Leaf
   // generators stay inline.
   private def nested[fieldType: Lucid]
-    ( instance: Inlinable { type Self = fieldType }, reader: Expr[Cbor.Reader] )
+    ( instance: Inlinable { type Self = fieldType }, reader: Term of (? <: Cbor.Reader) )
     ( using Quotes )
-  :   Expr[fieldType] =
+  :   Term of fieldType =
 
     instance match
       case _: Inlinable.ProductInlinable[?] | _: Inlinable.IterableInlinable[?]
@@ -411,9 +412,9 @@ object inlining:
   // count-driven, an indefinite one Break-terminated — with the element's
   // generated code inlined into the loop.
   private[breviloquence] def iterableBody[collection: Lucid]
-    ( reader: Expr[Cbor.Reader], element0: Inlinable )
+    ( reader: Term of (? <: Cbor.Reader), element0: Inlinable )
     ( using Quotes )
-  :   Expr[collection] =
+  :   Term of collection =
 
     Type[collection].dealias match
       case Type.Applied(_, arguments*) =>
@@ -456,13 +457,17 @@ object inlining:
   // consumed name against literal strings; unknown keys and non-text-keyed
   // entries are skipped), first occurrence read per key, declared defaults
   // then absent semantics for missing fields, direct construction.
-  private[breviloquence] def productBody[product: Lucid](reader: Expr[Cbor.Reader])(using Quotes)
-  :   Expr[product] =
+  private[breviloquence] def productBody[product: Lucid]
+    ( reader: Term of (? <: Cbor.Reader) )
+    ( using Quotes )
+  :   Term of product =
 
     productBody[product](reader, continued())
 
-  private def productBody[product: Lucid](reader: Expr[Cbor.Reader], cache: Cache)(using Quotes)
-  :   Expr[product] =
+  private def productBody[product: Lucid]
+    ( reader: Term of (? <: Cbor.Reader), cache: Cache )
+    ( using Quotes )
+  :   Term of product =
 
     val name = Type[product].dealias.show.s
     cache.active += name
@@ -470,8 +475,10 @@ object inlining:
     try productBody0[product](reader, cache)
     finally cache.active -= name
 
-  private def productBody0[product: Lucid](reader: Expr[Cbor.Reader], cache: Cache)(using Quotes)
-  :   Expr[product] =
+  private def productBody0[product: Lucid]
+    ( reader: Term of (? <: Cbor.Reader), cache: Cache )
+    ( using Quotes )
+  :   Term of product =
 
     val tpe = Type[product].dealias
 
@@ -512,9 +519,9 @@ object inlining:
     val packedNames: List[Option[(Long, Long)]] = List.range(0, arity).map(packedName)
 
     def body
-      ( tactic: Expr[Tactic[Cbor.Error]],
-        parser: Expr[CborParser] )
-    :   Expr[product] =
+      ( tactic: Term of (? <: Tactic[Cbor.Error]),
+        parser: Term of (? <: CborParser) )
+    :   Term of product =
 
       def zero(fieldType: Type): Term =
         if fieldType =:= Type[Int] then Term(0)
@@ -731,24 +738,24 @@ object inlining:
   // parser is left where it started), then parsed from the start of the
   // map as its product — the discriminant entry skips as an unknown key —
   // exactly the AST disjunction's `discriminate` + `delegate` semantics.
-  private[breviloquence] def sumBody[sum: Lucid](reader: Expr[Cbor.Reader], key: String)
+  private[breviloquence] def sumBody[sum: Lucid](reader: Term of (? <: Cbor.Reader), key: String)
     ( using Quotes )
-  :   Expr[sum] =
+  :   Term of sum =
 
     sumBody[sum](reader, key, continued())
 
-  private def sumBody[sum: Lucid](reader: Expr[Cbor.Reader], key: String, cache: Cache)
+  private def sumBody[sum: Lucid](reader: Term of (? <: Cbor.Reader), key: String, cache: Cache)
     ( using Quotes )
-  :   Expr[sum] =
+  :   Term of sum =
 
     val name = Type[sum].dealias.show.s
     cache.active += name
 
     try sumBody0[sum](reader, key, cache) finally cache.active -= name
 
-  private def sumBody0[sum: Lucid](reader: Expr[Cbor.Reader], key: String, cache: Cache)
+  private def sumBody0[sum: Lucid](reader: Term of (? <: Cbor.Reader), key: String, cache: Cache)
     ( using Quotes )
-  :   Expr[sum] =
+  :   Term of sum =
 
     val variants = sumVariants(Type[sum].dealias).getOrElse:
       halt:
@@ -759,7 +766,7 @@ object inlining:
 
     val arity = variants.length
 
-    def dispatch(index: Int, tag: Expr[String]): Expr[sum] =
+    def dispatch(index: Int, tag: Term of String): Term of sum =
       if index == arity then
         ' {
             provide[Tactic[wisteria.Variant.Error]]:
@@ -774,7 +781,7 @@ object inlining:
             . asInstanceOf[Inlinable { type Self = variantType }]
 
             ' {
-                if $tag == ${Expr(variants(index)(0))} then
+                if $tag == ${Term(variants(index)(0))} then
                   def parseVariant(): variantType = ${instance.parse(reader)}
                   parseVariant()
                 else
@@ -783,7 +790,7 @@ object inlining:
 
     ' {
         val tactic = infer[Tactic[Cbor.Error]]
-        val tag = CborParser.of($reader.rawParser).directDiscriminant(${Expr(key)})(using tactic)
+        val tag = CborParser.of($reader.rawParser).directDiscriminant(${Term(key)})(using tactic)
 
         if tag == null then abort(Cbor.Error(Cbor.Error.Reason.Absent))(using tactic)
         else
@@ -815,9 +822,9 @@ object inlining:
 
   // Writes one value through its printing instance.
   private def printed[fieldType: Lucid]
-    ( printing: Printing, value: Expr[fieldType], out: Expr[AnyRef] )
+    ( printing: Printing, value: Term of fieldType, out: Term of AnyRef )
     ( using Quotes )
-  :   Expr[Unit] =
+  :   Term of Unit =
 
     printing match
       case Printing.Generated(instance) =>
@@ -830,20 +837,21 @@ object inlining:
             Cbor.Printable.writeAst($out, Cbor.unseal(typed.encoded($value)))
           }
 
-  private[breviloquence] def productWrite[product: Lucid](value: Expr[product], out: Expr[AnyRef])
+  private[breviloquence] def productWrite[product: Lucid]
+    ( value: Term of product, out: Term of AnyRef )
     ( using Quotes )
-  :   Expr[Unit] =
+  :   Term of Unit =
 
     productWrite[product](value, out, None, continued())
 
   // `discriminant`: a sum variant's key and tag, written as the map's last entry.
   private def productWrite[product: Lucid]
-    ( value:        Expr[product],
-      out:          Expr[AnyRef],
+    ( value:        Term of product,
+      out:          Term of AnyRef,
       discriminant: Option[(String, String)],
       cache:        Cache )
     ( using Quotes )
-  :   Expr[Unit] =
+  :   Term of Unit =
 
     val tpe = Type[product].dealias
     val name = tpe.show.s
@@ -861,7 +869,7 @@ object inlining:
       def field(index: Int): Term = value.untyped.select(fields(index))
 
       // Each seam field's tree, encoded before the map's head so that its count is known.
-      def withSeams(index: Int, encoded: List[Option[Expr[Cbor.Ast]]]): Expr[Unit] =
+      def withSeams(index: Int, encoded: List[Option[Term of Cbor.Ast]]): Term of Unit =
         if index == fields.length then writeMap(encoded.reverse)
         else fieldTypes(index).absolve match
           case '[fieldType] => printings(index) match
@@ -879,16 +887,16 @@ object inlining:
             case _ =>
               withSeams(index + 1, None :: encoded)
 
-      def writeMap(encoded: List[Option[Expr[Cbor.Ast]]]): Expr[Unit] =
+      def writeMap(encoded: List[Option[Term of Cbor.Ast]]): Term of Unit =
         val fixed = encoded.count(_.isEmpty) + (if discriminant.isDefined then 1 else 0)
 
-        val count: Expr[Int] = encoded.flatten.foldLeft(Expr(fixed)): (total, tree) =>
+        val count: Term of Int = encoded.flatten.foldLeft(Term(fixed)): (total, tree) =>
           '{$total + (if Cbor.Printable.present($tree) then 1 else 0)}
 
-        val entries: List[Expr[Unit]] = List.range(0, fields.length).map: index =>
+        val entries: List[Term of Unit] = List.range(0, fields.length).map: index =>
           fieldTypes(index).absolve match
             case '[fieldType] =>
-              val key = Expr(fields(index).name.s)
+              val key = Term(fields(index).name.s)
               val typed = field(index).narrow[fieldType]
 
               encoded(index) match
@@ -905,22 +913,23 @@ object inlining:
                       ${printed[fieldType](printings(index), typed, out)}
                     }
 
-        val tail: List[Expr[Unit]] = discriminant.toList.map: (key, tag) =>
+        val tail: List[Term of Unit] = discriminant.toList.map: (key, tag) =>
           ' {
-              Cbor.Printable.writeText($out, ${Expr(key)})
-              Cbor.Printable.writeText($out, ${Expr(tag)})
+              Cbor.Printable.writeText($out, ${Term(key)})
+              Cbor.Printable.writeText($out, ${Term(tag)})
             }
 
-        Expr.block('{Cbor.Printable.writeHead($out, 5, $count)} :: entries ++ tail, '{()})
+        val head: Term of Unit = '{Cbor.Printable.writeHead($out, 5, $count)}
+        Term.Block((head :: entries ++ tail).to(proscenium.List), '{()}).narrow[Unit]
 
       withSeams(0, Nil)
 
     finally cache.active -= name
 
   private[breviloquence] def iterableWrite[collection: Lucid]
-    ( value: Expr[collection], out: Expr[AnyRef], element0: Inlinable )
+    ( value: Term of collection, out: Term of AnyRef, element0: Inlinable )
     ( using Quotes )
-  :   Expr[Unit] =
+  :   Term of Unit =
 
     Type[collection].dealias match
       case Type.Applied(_, arguments*) =>
@@ -939,14 +948,15 @@ object inlining:
       case _ =>
         halt(m"an inlinable collection requires an applied collection type")
 
-  private[breviloquence] def sumWrite[sum: Lucid](value: Expr[sum], out: Expr[AnyRef], key: String)
+  private[breviloquence] def sumWrite[sum: Lucid]
+    ( value: Term of sum, out: Term of AnyRef, key: String )
     ( using Quotes )
-  :   Expr[Unit] =
+  :   Term of Unit =
 
     val cache = continued()
     val variants = sumVariants(Type[sum].dealias).get
 
-    def dispatch(index: Int): Expr[Unit] =
+    def dispatch(index: Int): Term of Unit =
       if index == variants.length then '{()}
       else
         variants(index)(1).absolve match
