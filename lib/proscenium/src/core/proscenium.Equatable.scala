@@ -41,7 +41,8 @@ object Equatable:
   // that the two agree for the type, as the language requires of every `equals` and
   // `hashCode`.
   object Universal extends Discernible.Derived[Any]:
-    def hash(value: Any): Long = Discernible.finish(Discernible.step(0L, value.##.toLong))
+    def digest(value: Any): Long = value.##.toLong
+    def hash(value: Any): Long = Discernible.finish(value.##.toLong)
 
     def hash(value: Any, seed: Long): Long =
       Discernible.finish(Discernible.step(seed, value.##.toLong))
@@ -64,8 +65,8 @@ object Equatable:
   // equal values in different places stay distinct, and a large value is never hashed through.
   // An identity hash differs from one run to the next, so these keys have no perfect map.
   object Identity extends Discernible.Derived[AnyRef]:
-    def hash(value: AnyRef): Long =
-      Discernible.finish(Discernible.step(0L, System.identityHashCode(value).toLong))
+    def digest(value: AnyRef): Long = System.identityHashCode(value).toLong
+    def hash(value: AnyRef): Long = Discernible.finish(System.identityHashCode(value).toLong)
 
     def hash(value: AnyRef, seed: Long): Long =
       Discernible.finish(Discernible.step(seed, System.identityHashCode(value).toLong))

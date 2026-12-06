@@ -51,11 +51,12 @@ import vacuous.*
 // Whether keeping a map's keys by a `Discernible` costs anything against `equals` and
 // `hashCode`. Each key type is declared twice with the same fields: once deriving an instance,
 // so that its maps are tables hashed and compared by it, and once plain, so that its maps are
-// the universal table. The standard library's persistent map of the plain keys is the third
-// engine. The maps are read through the `stdlib` bridge, as the standard library's own is, so
+// the universal table. `Trusted` is the plain keys in the table of the first, by the universal
+// instance: what the universal table would cost if there were only the one. The standard
+// library's persistent map of the plain keys is the last engine. The maps are read through the `stdlib` bridge, as the standard library's own is, so
 // that all three engines are called the same way.
 enum Engine:
-  case Discerned, Universal, Stdlib
+  case Discerned, Trusted, Universal, Stdlib
 
 // Whether the instance's own `equal` and `hash` cost more than a case class's `==` and `##`.
 enum Comparison:
@@ -116,6 +117,22 @@ object Benchmarks extends Suite("discernible-bench", m"Proscenium key benchmarks
 
     built.stdlib
 
+  // The plain keys by the universal instance, in the table that is hashed by an instance.
+  def trusted[key](keys: Array[key]^{}): sci.Map[key, Int] =
+    val policy = Hashtable.policy(Equatable.universal[key])
+    val builder: Map.Builder[key, Int]^ = new Map.Builder[key, Int](policy)
+    var index = 0
+
+    // Bounded by the keys.
+    while index < size do
+      builder(keys(index)) = index
+      index += 1
+
+    builder.result()
+
+  def buildTrustedScenes(): sci.Map[PlainScene, Int] = trusted(plainScenes)
+  def buildTrustedRoles(): sci.Map[PlainRole, Int] = trusted(plainRoles)
+
   def buildStdlibScenes(): sci.Map[PlainScene, Int] =
     val builder = sci.HashMap.newBuilder[PlainScene, Int]
     (0 until size).foreach { index => builder.addOne((plainScenes(index), index)) }
@@ -140,6 +157,8 @@ object Benchmarks extends Suite("discernible-bench", m"Proscenium key benchmarks
 
   lazy val sceneMap: sci.Map[Scene, Int] = buildScenes()
   lazy val plainSceneMap: sci.Map[PlainScene, Int] = buildPlainScenes()
+  lazy val trustedSceneMap: sci.Map[PlainScene, Int] = buildTrustedScenes()
+  lazy val trustedRoleMap: sci.Map[PlainRole, Int] = buildTrustedRoles()
   lazy val stdlibSceneMap: sci.Map[PlainScene, Int] = buildStdlibScenes()
   lazy val roleMap: sci.Map[Role, Int] = buildRoles()
   lazy val plainRoleMap: sci.Map[PlainRole, Int] = buildPlainRoles()
@@ -159,6 +178,8 @@ object Benchmarks extends Suite("discernible-bench", m"Proscenium key benchmarks
 
   def lookupScenes(): Int = lookup(sceneMap, scenes2)
   def lookupPlainScenes(): Int = lookup(plainSceneMap, plainScenes2)
+  def lookupTrustedScenes(): Int = lookup(trustedSceneMap, plainScenes2)
+  def lookupTrustedRoles(): Int = lookup(trustedRoleMap, plainRoles2)
   def lookupStdlibScenes(): Int = lookup(stdlibSceneMap, plainScenes2)
   def lookupRoles(): Int = lookup(roleMap, roles2)
   def lookupPlainRoles(): Int = lookup(plainRoleMap, plainRoles2)
@@ -227,6 +248,8 @@ object Benchmarks extends Suite("discernible-bench", m"Proscenium key benchmarks
     val expected = size*(size - 1)/2
     assert(lookupScenes() == expected, "a discerned scene was not found")
     assert(lookupPlainScenes() == expected, "a universal scene was not found")
+    assert(lookupTrustedScenes() == expected, "a trusted scene was not found")
+    assert(lookupTrustedRoles() == expected, "a trusted role was not found")
     assert(lookupStdlibScenes() == expected, "a stdlib scene was not found")
     assert(lookupRoles() == expected, "a discerned role was not found")
     assert(lookupPlainRoles() == expected, "a universal role was not found")
@@ -243,6 +266,7 @@ object Benchmarks extends Suite("discernible-bench", m"Proscenium key benchmarks
 
     . over(Engine):
         case Engine.Discerned => '{ proscenium.Benchmarks.lookupScenes() }
+        case Engine.Trusted   => '{ proscenium.Benchmarks.lookupTrustedScenes() }
         case Engine.Universal => '{ proscenium.Benchmarks.lookupPlainScenes() }
         case Engine.Stdlib    => '{ proscenium.Benchmarks.lookupStdlibScenes() }
 
@@ -253,6 +277,7 @@ object Benchmarks extends Suite("discernible-bench", m"Proscenium key benchmarks
 
     . over(Engine):
         case Engine.Discerned => '{ proscenium.Benchmarks.lookupRoles() }
+        case Engine.Trusted   => '{ proscenium.Benchmarks.lookupTrustedRoles() }
         case Engine.Universal => '{ proscenium.Benchmarks.lookupPlainRoles() }
         case Engine.Stdlib    => '{ proscenium.Benchmarks.lookupStdlibRoles() }
 
@@ -263,6 +288,7 @@ object Benchmarks extends Suite("discernible-bench", m"Proscenium key benchmarks
 
     . over(Engine):
         case Engine.Discerned => '{ proscenium.Benchmarks.buildScenes().size }
+        case Engine.Trusted   => '{ proscenium.Benchmarks.buildTrustedScenes().size }
         case Engine.Universal => '{ proscenium.Benchmarks.buildPlainScenes().size }
         case Engine.Stdlib    => '{ proscenium.Benchmarks.buildStdlibScenes().size }
 
@@ -273,6 +299,7 @@ object Benchmarks extends Suite("discernible-bench", m"Proscenium key benchmarks
 
     . over(Engine):
         case Engine.Discerned => '{ proscenium.Benchmarks.buildRoles().size }
+        case Engine.Trusted   => '{ proscenium.Benchmarks.buildTrustedRoles().size }
         case Engine.Universal => '{ proscenium.Benchmarks.buildPlainRoles().size }
         case Engine.Stdlib    => '{ proscenium.Benchmarks.buildStdlibRoles().size }
 
