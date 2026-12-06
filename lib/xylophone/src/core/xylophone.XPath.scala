@@ -414,7 +414,7 @@ object XPath extends Format:
     then (if value > 0 then t"Infinity" else t"-Infinity")
     else if value == Math.floor(value) && Math.abs(value) < 1e15
     then value.toLong.tt
-    else value.precise
+    else Text(value)
 
   // XPath 1.0 literals have no escape mechanism: a literal containing one
   // quote kind is rendered with the other, and a literal containing both is

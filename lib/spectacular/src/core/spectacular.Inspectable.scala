@@ -129,13 +129,13 @@ object Inspectable extends Inspectable2:
     case Float.PositiveInfinity => "Float.PositiveInfinity".tt
     case Float.NegativeInfinity => "Float.NegativeInfinity".tt
     case float if float.isNaN   => "Float.NaN".tt
-    case float                  => (float.precise.s+"F").tt
+    case float                  => (Text(float).s+"F").tt
 
   given double: [double <: Double] => double is Inspectable =
     case Double.PositiveInfinity => "Double.PositiveInfinity".tt
     case Double.NegativeInfinity => "Double.NegativeInfinity".tt
     case double if double.isNaN  => "Double.NaN".tt
-    case double                  => double.precise
+    case double                  => Text(double)
 
   given boolean: [boolean <: Boolean] => boolean is Inspectable = boolean =>
     if boolean then "true".tt else "false".tt
@@ -302,7 +302,7 @@ object Inspectable extends Inspectable2:
     if nan then "NaN"
     else if double == Double.PositiveInfinity then "∞"
     else if double == Double.NegativeInfinity then "-∞"
-    else double.precise.s
+    else Text(double).s
 
   // The remaining hypotenuse numerics: two rationals, which render as a fraction, and two
   // arbitrary-precision decimals. Each keeps hypotenuse's own textual form and adds the suffix

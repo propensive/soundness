@@ -951,7 +951,7 @@ object Svg:
 
     private[savagery] def markup: Xml =
       val attrs = VectorMap.newBuilder[Text, Text]
-      def pair(point: Point): Text = t"${point.x.precise},${point.y.precise}"
+      def pair(point: Point): Text = t"${Text(point.x)},${Text(point.y)}"
       attrs += t"points" -> points.map(pair).join(t" ")
       Figure.decorate(attrs, id, transforms, style)
       val label = if closed then t"polygon" else t"polyline"

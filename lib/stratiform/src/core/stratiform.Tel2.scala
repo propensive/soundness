@@ -730,7 +730,7 @@ trait Tel2 extends Tel3:
 
   given doubleEncodable: Double is Tel.Encodable =
     Tel.Encodable(() => Morphology.Real, Tel.Nature.Scalar): d =>
-      Tel.scalar(d.precise)
+      Tel.scalar(Text(d))
 
   given booleanEncodable: Boolean is Tel.Encodable =
     Tel.Encodable(() => Morphology.Bool, Tel.Nature.Scalar): b =>

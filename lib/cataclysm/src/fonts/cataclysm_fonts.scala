@@ -59,7 +59,7 @@ extension (face: Face)
     val slant: List[(Text, Text)] = face.slant match
       case Slant.Upright        => Nil
       case Slant.Italic         => List(t"font-style" -> t"italic")
-      case Slant.Oblique(angle) => List(t"font-style" -> t"oblique ${angle.precise}deg")
+      case Slant.Oblique(angle) => List(t"font-style" -> t"oblique ${Text(angle)}deg")
 
     val stretch: List[(Text, Text)] =
       if face.stretch == Stretch.Normal then Nil else List(t"font-stretch" -> face.stretch.show)
@@ -68,7 +68,7 @@ extension (face: Face)
       if face.variations.nil then Nil
       else
         def variation(variation: Variation): Text =
-          t"\"${variation.axis.tag}\" ${variation.value.precise}"
+          t"\"${variation.axis.tag}\" ${Text(variation.value)}"
 
         List(t"font-variation-settings" -> face.variations.map(variation).join(t", "))
 

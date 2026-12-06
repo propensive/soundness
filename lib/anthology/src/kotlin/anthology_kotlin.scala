@@ -53,10 +53,10 @@ object kotlincOptions:
 
   object compatibility:
     def api(version: Kotlinc.Versions) =
-      Kotlinc.Option[Kotlinc.Versions](t"-api-version", version.precise)
+      Kotlinc.Option[Kotlinc.Versions](t"-api-version", Text(version))
 
     def language(version: Kotlinc.Versions) =
-      Kotlinc.Option[Kotlinc.Versions](t"-language-version", version.precise)
+      Kotlinc.Option[Kotlinc.Versions](t"-language-version", Text(version))
 
     def jdkRelease(version: Int) =
       Kotlinc.Option[Kotlinc.Versions](t"-Xjdk-release=${version.show}")

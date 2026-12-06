@@ -57,6 +57,18 @@ object internal:
     def apply(bytes: Array[Byte]^{}): Text =
       make(String(bytes.asInstanceOf[scala.Array[Byte]], StandardCharsets.US_ASCII))
 
+    // The text of a primitive value, as the JVM writes it. For a `Double` or a `Float` that is the
+    // shortest decimal which reads back as exactly the value: what a machine-readable format
+    // writes. Text which a person is to read comes from a `Decimalizer` instead.
+    def apply(boolean: Boolean): Text = make(String.valueOf(boolean).nn)
+    def apply(byte: Byte): Text = make(String.valueOf(byte.toInt).nn)
+    def apply(short: Short): Text = make(String.valueOf(short.toInt).nn)
+    def apply(int: Int): Text = make(String.valueOf(int).nn)
+    def apply(long: Long): Text = make(String.valueOf(long).nn)
+    def apply(float: Float): Text = make(String.valueOf(float).nn)
+    def apply(double: Double): Text = make(String.valueOf(double).nn)
+    def apply(char: Char): Text = make(String.valueOf(char).nn)
+
     extension (text: Text) inline def s: String = text.asInstanceOf[String]
 
     given zeroic: Text is Zeroic:

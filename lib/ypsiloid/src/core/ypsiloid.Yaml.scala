@@ -1598,7 +1598,7 @@ object Yaml extends Yaml1, Dynamic:
                 else (rawKey: Any).asMatchable match
                   case s: String                    => s.tt
                   case k: Long                      => k.tt
-                  case k: Double                    => k.precise
+                  case k: Double                    => Text(k)
                   case k: Boolean                   => k.tt
 
                   case other =>
@@ -4767,7 +4767,7 @@ object Yaml extends Yaml1, Dynamic:
           if value.asInstanceOf[AnyRef] == null then Yaml.Ast.Str(t"")
           else value.asInstanceOf[Matchable] match
             case scalar: Long    => Yaml.Ast.Str(scalar.tt)
-            case scalar: Double  => Yaml.Ast.Str(scalar.precise)
+            case scalar: Double  => Yaml.Ast.Str(Text(scalar))
             case scalar: Boolean => Yaml.Ast.Str(scalar.tt)
             case _               => value
 
@@ -6251,7 +6251,7 @@ object Yaml extends Yaml1, Dynamic:
                   else (rawKey: Any).asMatchable match
                     case s: String                    => s.tt
                     case k: Long                      => k.tt
-                    case k: Double                    => k.precise
+                    case k: Double                    => Text(k)
                     case k: Boolean                   => k.tt
 
                     case other =>
@@ -6483,7 +6483,7 @@ object Yaml extends Yaml1, Dynamic:
       if value.isNaN then builder.append(t".nan")
       else if value == Double.PositiveInfinity then builder.append(t".inf")
       else if value == Double.NegativeInfinity then builder.append(t"-.inf")
-      else builder.append(value.precise)
+      else builder.append(Text(value))
 
       line()
 

@@ -48,7 +48,7 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
 
   object Presentation extends Derivation[Presentation]:
     given Presentation[Text] = identity(_)
-    given Presentation[Double] = _.precise
+    given Presentation[Double] = Text(_)
     given Presentation[Boolean] = boolean => if boolean then t"yes" else t"no"
     given Presentation[Int] = _.show
 

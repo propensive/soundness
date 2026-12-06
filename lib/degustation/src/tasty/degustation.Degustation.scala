@@ -1112,8 +1112,8 @@ object Degustation:
       case Constant.ShortValue(value)  => value.tt.s
       case Constant.IntValue(value)    => value.tt.s
       case Constant.LongValue(value)   => value.tt.s + "L"
-      case Constant.FloatValue(value)  => value.precise.s + "f"
-      case Constant.DoubleValue(value) => value.precise.s + "d"
+      case Constant.FloatValue(value)  => Text(value).s + "f"
+      case Constant.DoubleValue(value) => Text(value).s + "d"
       case Constant.CharValue(value)   => escapedChar(value)
       case Constant.StringValue(value) => escapedString(value.s)
       case Constant.ClassValue(tpe)    => "classOf[" + typeShow(tpe, scope) + "]"

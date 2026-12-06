@@ -49,7 +49,7 @@ object Delta:
   val Right: Delta = Delta(1.0f, 0.0f)
 
   given showable: Delta is Showable =
-    delta => t"${delta.dx.precise} ${delta.dy.precise}"
+    delta => t"${Text(delta.dx)} ${Text(delta.dy)}"
 
   // Labelled like `Point`'s, but with the `dx`/`dy` names which distinguish a displacement from
   // the absolute position it would otherwise render identically to.

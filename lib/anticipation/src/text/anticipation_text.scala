@@ -46,13 +46,8 @@ extension (byte: Byte) def tt: Text = Text(String.valueOf(byte.toInt).nn)
 extension (char: Char) def tt: Text = Text(String.valueOf(char).nn)
 extension (boolean: Boolean) def tt: Text = Text(String.valueOf(boolean).nn)
 
-// The shortest decimal text which reads back as exactly this value: what a machine-readable format
-// writes. Text which a person is to read comes from a `Decimalizer` instead.
-extension (double: Double) def precise: Text = Text(String.valueOf(double).nn)
-extension (float: Float) def precise: Text = Text(String.valueOf(float).nn)
-
-// The identifier of an enumeration's case, as its definition gives it, or as the enumeration's own
-// `toString` renames it.
+// The identifier of an enumeration's case, as its definition gives it. A format which wants another
+// name for it transforms this one, through `distillate.Identifiable`.
 extension (value: scala.reflect.Enum) def identifier: Text = Text(Universal.toString(value))
 
 export internal.Text

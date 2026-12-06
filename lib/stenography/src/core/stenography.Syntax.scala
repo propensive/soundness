@@ -643,8 +643,8 @@ object Syntax:
             case BooleanConstant(false)    => Primitive("false")
             case StringConstant(string)    => Primitive(s"\"$string\"")
             case CharConstant(char)        => Primitive(s"'$char'")
-            case DoubleConstant(double)    => Primitive(double.precise.s)
-            case FloatConstant(float)      => Primitive(s"${float.precise.s}F")
+            case DoubleConstant(double)    => Primitive(Text(double).s)
+            case FloatConstant(float)      => Primitive(s"${Text(float).s}F")
             case UnitConstant()            => Primitive("()")
             case NullConstant()            => Primitive("null")
 

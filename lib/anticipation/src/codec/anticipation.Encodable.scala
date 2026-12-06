@@ -47,11 +47,11 @@ object Encodable:
     long => Array((56 to 0 by -8).map(long >> _).map(_.toByte)*)
 
   given int: Int is Encodable in Text = _.tt
-  given double: Double is Encodable in Text = _.precise
+  given double: Double is Encodable in Text = Text(_)
   given byte: Byte is Encodable in Text = _.tt
   given short: Short is Encodable in Text = _.tt
   given long: Long is Encodable in Text = _.tt
-  given float: Float is Encodable in Text = _.precise
+  given float: Float is Encodable in Text = Text(_)
   given text: Text is Encodable in Text = identity(_)
   given char: Char is Encodable in Text = _.tt
   given string: String is Encodable in Text = _.tt

@@ -611,7 +611,7 @@ object Cbor extends Cbor1, Dynamic:
           if double.isNaN then builder.append(t"NaN")
           else if double == Double.PositiveInfinity then builder.append(t"Infinity")
           else if double == Double.NegativeInfinity then builder.append(t"-Infinity")
-          else builder.append(double.precise)
+          else builder.append(Text(double))
 
         else if cbor.isTextString then
           builder.append('"')
