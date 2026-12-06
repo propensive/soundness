@@ -492,7 +492,29 @@ jiku 2 language
 +       パラメーターリストを一つだけ持つ、トップレベルまたはオブジェクトの中に入れ子になったケースクラスを必要とする。
 +       `@name` アノテーションでキーワードの名前が変えられない場合、キーワードはパックされたワードの比較にコンパイルされる。
 
-@ 0 22 0 1260573e5bd6fc610be5eddbeffa02d1
+!         A `Self`-typed typeclass cannot appear in a `derives` clause, so this parameterized
+!         subtrait — which *is* a `Play is BintelInlinable` — is what the clause synthesizes into
+!         `Play`'s companion, where the generator's summon finds it. The resolution ladder
+!         unwraps the delegate, so a structural instance keeps its generator identity.
+!     entry .derived   the carrier over `BintelInlinable.derived[value]`
+!     entry #parse   delegates to the wrapped instance's generator
+!     entry #absent   delegates to the wrapped instance's absence handling
+!   entry .int   the leaf generator for `Int`: the scalar's text parsed as an integer, `NotScalar` otherwise
+!   entry .long   the leaf generator for `Long`
+!   entry .boolean   the leaf generator for `Boolean`: `true` or `false`, `NotScalar` otherwise
+!   entry .double   the leaf generator for `Double`
+!   entry .text   the leaf generator for `Text`: the scalar's text as it is
+!   entry .string   the leaf generator for `String`
+!   entry .iterable   a marker instance for a repeatable field of an inlinable element type
+!       A repeatable field's occurrences are gathered by its *struct's* generated parser, so
+!       this instance exists only to make the element's instance reachable in the ladder; a
+!       collection has no standalone BinTEL form, and calling its generator directly is a
+!       compile error saying so.
+!   entry #parse   the code generator: an `Expr` of the reader at the value's payload, to an `Expr` of the value
+!   entry #absent   the code a field of this type yields when its index never arrives in the struct body
+!       An abort with `Tel.Error(Absent)` unless overridden; the primitive instances raise and
+!       continue with a sentinel (`0`, `false`, `t""`), as the runtime instances do.
+@ 0 22 0 0a35b11d59ab53ab1ae1e95a904b9e9a
 +         `Self` で型付けされた型クラスは `derives` 節に現れることができないので、この型パラメーター付きのサブトレイト（これは `Play is BintelInlinable` *である*）が、節によって `Play` のコンパニオンに合成されるものであり、生成器の召喚はそこでそれを見つける。
 +         解決の段階はデリゲートを取り出すので、構造的なインスタンスは生成器としての同一性を保つ。
 +     entry .derived   `BintelInlinable.derived[value]` に対するキャリア
@@ -512,7 +534,28 @@ jiku 2 language
 +       上書きされない限り、`Tel.Error(Absent)` による中断である。
 +       プリミティブのインスタンスは、実行時のインスタンスと同じく、エラーを発生させたうえで番兵（`0`、`false`、`t""`）とともに処理を続ける。
 
-@ 0 21 0 1d06effa8116628808116c8b37f70a9f
+!         A `Self`-typed typeclass cannot appear in a `derives` clause, so this parameterized
+!         subtrait — which *is* a `Play is Inlinable` — is what the clause synthesizes into
+!         `Play`'s companion, where the generator's summon finds it; the resolution ladder
+!         unwraps the delegate so structural instances keep their generator identities.
+!     entry .derived   the carrier over `Inlinable.derived[value]`
+!     entry #parse   delegates to the wrapped instance's generator
+!     entry #absent   delegates to the wrapped instance's absence handling
+!   entry .int   the leaf generator for `Int`, mirroring `Tel.Parsable`'s instance, with its `Absent`/`NotScalar` split
+!   entry .long   the leaf generator for `Long`
+!   entry .boolean   the leaf generator for `Boolean`
+!   entry .double   the leaf generator for `Double`, parsing the atom's text
+!   entry .text   the leaf generator for `Text`: the atom, `Absent` if there is none
+!   entry .string   the leaf generator for `String`
+!   entry .iterable   a collection of an inlinable element, gathered occurrence by occurrence in field position
+!       In field position the deriving generator never calls this instance's generator: it
+!       gathers each occurrence of the keyword through the element's own. A lone entry read as a
+!       collection is one element, as the runtime `Tel.Parsable.iterable` behaves.
+!   entry #parse   the code generator: `Expr`s of the reader and the current indent, to an `Expr` of the value
+!   entry #absent   the code a field of this type yields when its keyword never arrives
+!       An abort with `Tel.Error(Absent)` unless overridden; the primitive instances raise and
+!       continue with a sentinel.
+@ 0 21 0 18785f5bce1c767c1def911aeecbf8e6
 +         `Self` で型付けされた型クラスは `derives` 節に現れることができないので、このパラメーター付きのサブトレイト（それ自体が `Play is Inlinable` *である*）を、節が `Play` のコンパニオンに合成する。生成器の召喚はそこでそれを見つける。解決の段階はデリゲートを展開するので、構造的なインスタンスは生成器としての同一性を保つ。
 +     entry .derived   `Inlinable.derived[value]` の上のキャリア
 +     entry #parse   包んでいるインスタンスの生成器に委譲する

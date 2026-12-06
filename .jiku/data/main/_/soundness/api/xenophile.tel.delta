@@ -6,6 +6,10 @@ jiku 2 release
 @ 0 1 0 0f3f1adbede5412104b0f9b2b7c2863f
 +       marshaling the value across the boundary is the backend's work, through `ForeignLibrary`
 
+@ 0 2 0 16ae42208bbcc71f0d7da2ef5a817c31
++       ecosystem's definitions — are shared; a `Materializer` receives the navigation as a
++       `Term of Foreign` and the requested result type, and emits the call. There is one per
+
 @ 0 1 0 069e1c60c7d73bda09df04aceeac95d3
 +       value are outside the marshaling vocabulary: a struct's *fields* navigate and type, but
 

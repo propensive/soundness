@@ -63,7 +63,12 @@ jiku 2 language
 +       Normalisasi yang diterapkan `#text`; publik agar sebuah penampil dapat menerapkan aturan
 +       yang sama pada sebuah literal.
 
-@ 0 5 0 0d905f6bb5b4ee8c18079002b725cb78
+! entry .halt   reports a compile error from a macro and aborts the expansion
+!     For macro implementations, with `Quotes` in scope. `halt(message)` reports the
+!     `Message`'s text (colored, through `Message#colorText`, when the compiler's `-color`
+!     setting is on) with `report.errorAndAbort`; `halt(message, position)` attaches a
+!     position. The numbered overloads prefix the diagnostic with the error's code as
+@ 0 7 0 1f6b778f828741191d016b5af4dc7445
 + entry .halt   melaporkan galat kompilasi dari sebuah makro dan membatalkan ekspansi
 +     Untuk implementasi makro, dengan `Quotes` dalam cakupan. `halt(message)` melaporkan teks
 +     `Message` itu (berwarna, melalui `Message#colorText`, ketika pengaturan `-color` kompiler

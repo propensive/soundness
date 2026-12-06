@@ -24,5 +24,23 @@ jiku 2 release
 @ 0 1 0 0ea897fd54a8f52909f8ca12de73d743
 +   entry .of   reasserts a parser which traveled as an `AnyRef` carrier, for generated parsers
 
+@ 0 3 0 0545bd2786b4b30b1827544ca627cd26
++       `Inlinable` is the macro-time counterpart of `Cbor.Parsable` and `Cbor.Printable`: a
++       typeclass whose methods are macro-time code generators. An instance receives a
++       `Term` for the reader and returns a `Term` for the parsed value (or receives the value
+
+@ 0 1 0 1f084f60e01370721d5e347a58123b18
++       `Inlinable.derived[T]` needs no macro of its own: the `Lucid[T]` arrives with the
+
+@ 0 2 0 1e4c70c81931ba6310eaa04e99567f11
++       Receives a `Term of (? <: Cbor.Reader)`, the `Quotes` and the `Lucid[Self]`, and returns
++       the `Term of Self` the generating macro splices. A hand-written instance's body is ordinary
+
+@ 0 1 0 046093cfd0eaa00d1c2cc2732a456f34
++       The producer travels as a `Term of AnyRef`, since generated code is capture-erased;
+
+@ 0 1 0 1142d0fe5c50af50088bcb7137f5d945
++       _the Inlinable for `T` generates no printer_; an instance which
+
 @ 0 1 0 010c253c866b47f6071816ee90ec4af2
 +       are recognized by symbol and built at their underlying type.

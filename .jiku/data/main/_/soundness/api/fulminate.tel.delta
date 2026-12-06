@@ -16,6 +16,23 @@ jiku 2 release
 @ 0 1 0 116b3d6fe709ed181af0bfb818057488
 +     `Message`'s text (colored, through `Message#colorText`, when the compiler's `-color`
 
+@ 0 1 0 05ebc505fd26e1f71013e5530e5ae2a6
++     `Position`, Gigantism's, which is had from `Position.expansion`, from a `Term`'s
++     `position`, or from another position's `span`. The `Quotes` is the last parameter
++     clause of each. The numbered overloads prefix the diagnostic with the error's code as
+
+@ 0 2 0 1e5f25e17529005c1f4a46a5f0fbefeb
++     forms is `Matchable`: it takes a Gigantism `Position` or a `quotes.reflect.Position`, and
++     a value which is neither (or `null`) reports without one. Every macro-raised code has a page in `doc/errors`, like a runtime
+
+@ 0 1 0 17aa25563b6ef5f20ef33c4527c8861e
++     import scala.quoted.Quotes
+
+@ 0 3 0 10016dc451d614d11402a18768058b9a
++     def check(count: Term of Int)(using Quotes): Term of Int =
++       val value: Int = count.value.or(halt(m"the count must be a literal", count.position))
++       if value > 0 then count else halt(m"the count must be positive", count.position)
+
 @ 0 1 0 068b5683631a7b940cf1b1d5dc4e448e
 +       `standardEscape` is one step of that loop. The recognized escapes are `\\`, `\n`, `\r`,
 

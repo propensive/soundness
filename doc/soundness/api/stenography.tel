@@ -212,10 +212,9 @@ entry .Syntax   a Scala type as a tree in its source form, written as text again
       typecheck
       ##
       import soundness.*
-      import scala.quoted.*
+      import scala.quoted.Quotes
 
-      def rendered[T: Type](using Quotes): Text =
-        Syntax(quotes.reflect.TypeRepr.of[T]).qualified
+      def rendered[T: Lucid](using Quotes): Text = Syntax(Type[T].repr).qualified
       ```
 
       A skolem, the compiler's `?1` for the unstable argument of a dependent method, is
@@ -467,16 +466,16 @@ entry .internal   the macro-side entry points: a type rendered against the impor
       `internal.name` is what a library's own macro calls to render a type for its users: it
       is how frontier writes the types in a missing-given diagnostic, how spectacular's
       `Showable` names a type it cannot show, and how hyperbole labels a tree. It does
-      everything `Syntax.name` does, but takes the type as a `TypeRepr` or a `Type` within an
-      existing macro rather than as a type argument at the call site.
+      everything `Syntax.name` does, but takes the type as a `Type`, a `TypeRepr` or a `Lucid`
+      type parameter within an existing macro rather than as a type argument at the call site.
 
       ```scala fuel
       typecheck
       ##
       import soundness.*
-      import scala.quoted.*
+      import scala.quoted.Quotes
 
-      def explain[T: Type](using Quotes): Text = t"no instance for ${stenography.internal.name[T]}"
+      def explain[T: Lucid](using Quotes): Text = t"no instance for ${stenography.internal.name[T]}"
       ```
 
       The imports are those at the macro's expansion site, gathered as `Syntax.name` gathers
@@ -488,6 +487,6 @@ entry .internal   the macro-side entry points: a type rendered against the impor
       imports alone.
   refer stenography.Syntax
   entry .name   a type rendered as source text against the imports at the current macro expansion
-      Takes a `quotes.reflect.TypeRepr`, or a type argument with a `Quotes` in scope, and
-      returns the text `Syntax.name` would have produced at the expansion site.
+      Takes a `Type`, a `quotes.reflect.TypeRepr`, or a type argument with a `Quotes` in scope,
+      and returns the text `Syntax.name` would have produced at the expansion site.
   entry .designator   the macro behind `Syntax.name`: the rendered type as a `Text` literal

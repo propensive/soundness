@@ -1090,9 +1090,9 @@ entry .CborParser   the streaming CBOR parser: one data item at a time off a `Cu
 
 entry .Inlinable   the compile-time code generator for direct codecs: `Inlinable.parsable[T]` and `Inlinable.printable[T]`
   detail
-      `Inlinable` is the `Expr`-level counterpart of `Cbor.Parsable` and `Cbor.Printable`: a
-      typeclass whose methods are macro-time code generators. An instance receives an
-      `Expr` of the reader and returns an `Expr` of the parsed value (or receives the value
+      `Inlinable` is the macro-time counterpart of `Cbor.Parsable` and `Cbor.Printable`: a
+      typeclass whose methods are macro-time code generators. An instance receives a
+      `Term` for the reader and returns a `Term` for the parsed value (or receives the value
       and the producer and returns the writing code), which the generating macro splices
       directly into one flat, monomorphic parser or printer — nested records, collection
       loops, variant dispatch and custom leaf parsers all inline, with no runtime dispatch
@@ -1156,7 +1156,7 @@ entry .Inlinable   the compile-time code generator for direct codecs: `Inlinable
       derived encoding's bytes. A field whose instance does not print (`#prints` is
       `false`) is written through its `Encodable in Cbor` seam.
   entry .derived   the structural instance for a case class, by reflection when its code is generated
-      `Inlinable.derived[T]` needs no macro of its own: the `Type[T]` arrives with the
+      `Inlinable.derived[T]` needs no macro of its own: the `Lucid[T]` arrives with the
       `parse` or `write` call. It is what `derives Inlinable.ForCbor` places in a companion.
   entry .Generates   evidence that the generator builds a type's codec structurally, as a record
     detail
@@ -1194,17 +1194,17 @@ entry .Inlinable   the compile-time code generator for direct codecs: `Inlinable
     entry #prints   whether the wrapped instance generates a printer
     entry #write   delegates to the wrapped instance's writer generator
   entry #parse   generates the code which parses one item of `Self` from a reader expression
-      Receives an `Expr[Cbor.Reader]`, the `Quotes` and the `Type[Self]`, and returns the
-      `Expr[Self]` the generating macro splices. A hand-written instance's body is ordinary
+      Receives a `Term of (? <: Cbor.Reader)`, the `Quotes` and the `Lucid[Self]`, and returns
+      the `Term of Self` the generating macro splices. A hand-written instance's body is ordinary
       quoted code over the reader's methods (`'{$reader.int()}`), and is consulted at
       expansion time only with `breviloquence.staged` on the compile classpath.
   entry #prints   whether this instance also generates a printer: `false` unless overridden
       A parse-only instance stays honest: a field of its type is written through its
       `Encodable in Cbor` seam rather than failing.
   entry #write   generates the code which writes a value of `Self` into a producer expression
-      The producer travels as an `Expr[AnyRef]`, since generated code is capture-erased;
+      The producer travels as a `Term of AnyRef`, since generated code is capture-erased;
       `Cbor.Printable`'s `write…` methods reassert it. The default reports a compile error,
-      _breviloquence: the Inlinable for `T` generates no printer_; an instance which
+      _the Inlinable for `T` generates no printer_; an instance which
       overrides it also overrides `#prints`.
   entry #absent   generates what a field of `Self` yields when its key is absent from the map
       An abort with `Cbor.Error(Absent)` through `Cbor.Parsable.missing` unless overridden,

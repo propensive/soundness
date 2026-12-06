@@ -78,7 +78,19 @@ jiku 2 language
 +       La normalización que aplica `#text`; es pública para que un representador pueda aplicar
 +       la misma regla a un literal.
 
-@ 0 12 0 1f2e026154fad1261b754d7baeb497bb
+! entry .halt   reports a compile error from a macro and aborts the expansion
+!     For macro implementations, with `Quotes` in scope. `halt(message)` reports the
+!     `Message`'s text (colored, through `Message#colorText`, when the compiler's `-color`
+!     setting is on) with `report.errorAndAbort`; `halt(message, position)` attaches a
+!     position. The numbered overloads prefix the diagnostic with the error's code as
+!     `↯/s.25.1 ` — `halt(module, number, message)`, `halt(module, number, message,
+!     position)` — or with its reason's number as `↯/s.25.1.2 `: `halt(module, number,
+!     reason, message)` and `halt(module, number, reason, message, position)`, where `reason`
+!     is a `Clarification`. The position parameter of the numbered
+!     forms is `Matchable`, and a value which is not a `quotes.reflect.Position` (or `null`)
+!     reports without one. Every macro-raised code has a page in `doc/errors`, like a runtime
+!     error's.
+@ 0 14 0 0e31a1745dba1ac50fb1f2b25580ab28
 + entry .halt   informa de un error de compilación desde una macro y aborta la expansión
 +     Para implementaciones de macros, con `Quotes` en el ámbito. `halt(message)` informa del
 +     texto del `Message` (en color, a través de `Message#colorText`, cuando está activado el

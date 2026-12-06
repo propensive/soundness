@@ -2368,9 +2368,9 @@ entry .Renderable   a value which renders as `Xml` of a given form
 
 entry .Inlinable   a compiletime code generator for reading a type from XML, composed into one flat parser
   detail
-      `Inlinable` is the `Expr`-level counterpart of `Xml.Parsable`: a typeclass whose
-      `#parse` is a macro-time generator, given an `Expr` of an `Xml.Reader` positioned
-      just inside an opened element and returning an `Expr` of the decoded value, which the
+      `Inlinable` is the macro-time counterpart of `Xml.Parsable`: a typeclass whose
+      `#parse` is a macro-time generator, given a `Term` for an `Xml.Reader` positioned
+      just inside an opened element and returning a `Term` for the decoded value, which the
       generating macro splices straight into the parser it builds. Nested records,
       collection gathering and custom leaf parsers all inline into one monomorphic parser
       with no runtime dispatch, no instance arrays and no adapter hops between composed
@@ -2437,7 +2437,7 @@ entry .Inlinable   a compiletime code generator for reading a type from XML, com
     entry #summon   the live instance for a field type, or `None`
     entry #discriminantAttribute   the sum's discriminant attribute, or `None`
   entry .derived   the structural instance for a case class
-      Reflects `Self` when `parse` is invoked, so no macro is needed: `Type[Self]` arrives
+      Reflects `Self` when `parse` is invoked, so no macro is needed: `Lucid[Self]` arrives
       with the call.
   entry .ForXml   the `derives`-clause carrier: `case class Play(…) derives Inlinable.ForXml`
     detail
@@ -2460,9 +2460,9 @@ entry .Inlinable   a compiletime code generator for reading a type from XML, com
       In field position the record generator never calls it: it gathers each same-named
       child through the element's own generator. On its own it reads a single element as a
       one-element collection, as the runtime `Xml.Parsable.iterable` does.
-  entry #parse   the generator: an `Expr` of the reader to an `Expr` of the value
+  entry #parse   the generator: a `Term` for the reader to a `Term` for the value
       The reader is positioned with the current element just opened. The `Quotes` and the
-      `Type[Self]` arrive with the call.
+      `Lucid[Self]` arrive with the call.
   entry #absent   what a field of this type yields when no child carries its name
       Mirrors the runtime instances: an abort with `Xml.Error.Reason.Missing` unless
       overridden; the primitive instances raise and continue with a sentinel, a collection

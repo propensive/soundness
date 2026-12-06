@@ -791,12 +791,6 @@ entry .subtypes   `tuple.subtypes[S]`: the components of a tuple type which are 
     A transparent inline type-level filter, used by derivation code; not exported to the
     umbrella.
 
-entry .literal   reads a literal constant out of a `TypeRepr`, in a macro
-    `repr.literal[Int]` (or any primitive, `String`, `Unit` or `Null`) is the constant a
-    `ConstantType` holds, as an `Optional`, and `Unset` for any other type or a constant of
-    another kind. An extension on `quotes.reflect.TypeRepr` for macro authors; not exported to
-    the umbrella.
-
 entry .Atomic   atomic cells over the JDK's atomics: `Atomic.Int`, `Atomic.Long`, `Atomic.Bool`, `Atomic.Ref` and the arrays
   detail
       An `Atomic` cell is a value shared between threads whose reads and writes are atomic and

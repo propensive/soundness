@@ -1,6 +1,22 @@
 jiku 2 language
 
-@ 0 16 0 06ca3a202a7a54020c8544e1d50ece46
+!   entry .Unset   the one absent value; its type is the opaque `Unset`
+!       `Unset` is both the opaque type `Unset <: Matchable & caps.Pure` and the one value of
+!       it. The underlying representation is `null`, so a present value is never boxed and
+!       an absence costs nothing, but the type is opaque: `Unset` is not a subtype of `Null`,
+!       so `nn` does not strip it and `Unset | value` normalizes predictably in given
+!       resolution. It is pure, so `Optional[value]` is pure whenever `value` is. The name
+!       is exported at the package level too, so `Unset` is reached with `import soundness.*`
+!       alone.
+!   entry .unsetEquality   `CanEqual[value, Unset]`: any value may be compared with `Unset`
+!       Under strict equality, `optional == Unset` would otherwise be rejected for a `value`
+!       with no `CanEqual` of its own; this given and `.equalityUnset` admit the comparison
+!       in either order, which is what `absent` and `present` compile to.
+!   entry .equalityUnset   `CanEqual[Unset, value]`: `Unset` may be compared with any value
+!   entry .apply   turns a nullable value into an `Optional`: `Optional(javaResult)`
+!       `Optional(value)` is `Unset` when `value` is `null` and `value` otherwise. It is the
+!       entry point for a Java API's nullable result:
+@ 0 3 0 08ff7c11587c22e20de116b758bab4e0
 +   entry .Unset   l'unico valore assente; il suo tipo è l'opaco `Unset`
 +       `Unset` è sia il tipo opaco `Unset <: Matchable & caps.Pure` sia l'unico suo valore.
 +       La rappresentazione sottostante è `null`, quindi un valore presente non subisce mai il

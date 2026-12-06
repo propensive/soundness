@@ -306,7 +306,46 @@ jiku 2 language
 +     entry .generates   given transparent inline di balik `Generates[T]`: uji bentuk yang murah
 +   entry .Stager   hook yang dipakai `jacinta.staged` untuk mengevaluasi instans tulisan pengguna pada waktu ekspansi
 
-@ 0 39 0 1a7454cc1d391eb909182bb55ca6307f
+!         An `Inlinable` given is a runtime value, so the generator can only reach the code a
+!         user-written instance generates by running that given inside the macro, in a staging
+!         compiler. `jacinta.core` does not depend on the compiler jars, so the trait `Stager`
+!         declares the capability and `jacinta.staged` implements it (`InlinableStager`); the
+!         companion loads the implementation by its class name when `jacinta.staged` is on the
+!         macro classpath, and otherwise answers `None` for every type, which sends such fields
+!         to the runtime seam. A summon's result is cached for the expansion, so a type's
+!         staging summon runs at most once however often it recurs.
+!     entry .summon   the loaded stager's `summon[field]`, or `None` with no `jacinta.staged` on the classpath
+!     entry #summon   evaluates the `Inlinable` given for `field` live, inside the macro, if one resolves
+!   entry .int   the generator for an `Int` field: `reader.int()`, written as a bare number
+!   entry .long   the generator for a `Long` field: `reader.long()`, written as a bare number
+!   entry .double   the generator for a `Double` field: `reader.double()`, written as a bare number
+!   entry .float   the generator for a `Float` field: `reader.double().toFloat`; parse only
+!   entry .boolean   the generator for a `Boolean` field: `reader.boolean()`, written as `true` or `false`
+!   entry .text   the generator for a `Text` field: `reader.string()`, written as an escaped JSON string
+!   entry .string   the generator for a `String` field: `reader.string()`, written as an escaped JSON string
+!   entry .iterable   the generator for an applied collection whose element is `Inlinable`
+!       `collection[element] is Inlinable` for any `collection <: Iterable`, given an `element
+!       is Inlinable`: the generated loop opens the array with `Parser#directOpenArray`, steps
+!       with `Parser#directElementFirst` and `Parser#directElementNext`, parses each element
+!       inline and adds it to the collection's `Factory` builder. It prints if its element
+!       prints. Composed through ordinary given resolution when the instance graph is resolved
+!       inside the staging compiler.
+!   entry #parse   generates the code which reads a `Self` from a `Json.Reader`
+!       Takes the `Expr` of the reader and the `Quotes` and `Type[Self]` of the expansion, and
+!       returns the `Expr` of the decoded value, which the deriving macro splices in place. A
+!       local `def` or lambda in the generated code captures the exclusive parser read-only, so
+!       generated bodies bind the parser once and read through it directly.
+!   entry #prints   whether this instance also generates a printer; `false` unless overridden
+!   entry #write   generates the code which writes a `Self` into the JSON writer
+!       Takes the value and the writer — which travels as a neutral `AnyRef` carrier, since
+!       generated code is capture-erased, and is reasserted per use — and returns an
+!       `Expr[Unit]`. The default aborts the expansion with _jacinta: the Inlinable for `T`
+!       generates no printer_; an instance which overrides `#prints` to `true` overrides this
+!       too.
+!   entry #absent   generates the value for a key missing from the object
+!       The default is `Json.Parsable.missing[Self]()` through the tactic it is given, which
+!       raises `Json.Error`; an optional wrapper overrides it to produce its absent value.
+@ 0 39 0 0524eda1a823e435155abac44fe10c6c
 +         Given `Inlinable` adalah nilai waktu eksekusi, sehingga generator hanya dapat
 +         menjangkau kode yang dibangkitkan instans tulisan pengguna dengan menjalankan given
 +         itu di dalam makro, dalam kompiler staging. `jacinta.core` tidak bergantung pada jar

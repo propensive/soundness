@@ -6,6 +6,12 @@ jiku 2 release
 @ 0 1 0 1f03716c251317ea10a8ddf0da4a64ec
 +       method does not recognize is retried as its type symbol's reference, and otherwise
 
+@ 6 1 0 0e6607b5a624f4670ef7f72c0928cad4
++       import scala.quoted.Quotes
+
+@ 0 2 0 1216a4d79c3023e302c7000990b6dcab
++       def rendered[T: Lucid](using Quotes): Text = Syntax(Type[T].repr).qualified
+
 @ 0 2 0 08a177b303533316145b88f2fbc4dece
 +   entry .symbolic   a name as a `Syntax.Symbolic`, without the `_$` prefix of a compiler-synthesized name
 +       For a type parameter or other bare name read from the compiler, whose synthesized form
@@ -15,3 +21,17 @@ jiku 2 release
 
 @ 0 1 0 1f16cf70779ce90d0e303d8d82a12fc7
 +       named node 0, so it is parenthesized wherever it is enclosed.
+
+@ 0 2 0 0a8fbffe32a9f18c0dcf7e44ad2785d4
++       everything `Syntax.name` does, but takes the type as a `Type`, a `TypeRepr` or a `Lucid`
++       type parameter within an existing macro rather than as a type argument at the call site.
+
+@ 6 1 0 06725d3956a69aea0efcbdaeab26629a
++       import scala.quoted.Quotes
+
+@ 0 1 0 09dfdaaa771a79d20e9bc403c61159ba
++       def explain[T: Lucid](using Quotes): Text = t"no instance for ${stenography.internal.name[T]}"
+
+@ 0 2 0 075d9ea9edd2161a0abc1f44fcd02125
++       Takes a `Type`, a `quotes.reflect.TypeRepr`, or a type argument with a `Quotes` in scope,
++       and returns the text `Syntax.name` would have produced at the expansion site.

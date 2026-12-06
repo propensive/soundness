@@ -12,8 +12,8 @@ detail
 
     - `META-INF/givens/<typeclass>` — every named given of a `Findable` type, by the fully
       qualified name a programmer would import it by. The `frontier` library's explanation of
-      a missing contextual value reads this index (through `givens`) to propose the givens
-      which would supply it, such as `systems.javaBaseSystem` for a missing `System`.
+      a missing contextual value reads this index to propose the givens which would supply
+      it, such as `systems.javaBaseSystem` for a missing `System`.
     - `META-INF/services/probably.Suite` — every `probably.Suite` object, in the standard
       `ServiceLoader` layout. A suite has no main class: the fume test runner discovers
       suites from this index alone, so a test module compiled without the plugin has no
@@ -51,14 +51,13 @@ detail
 
     The library has two components:
 
-    - `beneficence.core` — `Findable` and the `givens` lookup, a dependency of almost every
-      Soundness library. Exported to the `soundness` umbrella.
+    - `beneficence.core` — `Findable`, a dependency of almost every Soundness library.
+      Exported to the `soundness` umbrella.
     - `beneficence.plugin` — `BeneficencePlugin` and its phase, built against the compiler
       and published as a standalone artifact, since a `-Xplugin:` jar declares exactly one
       plugin.
 
 refer beneficence.Findable
-refer beneficence.givens
 refer beneficence.BeneficencePlugin
 
 entry .Findable   marks a type whose named givens are recorded in the `META-INF/givens` index
@@ -109,34 +108,6 @@ entry .Findable   marks a type whose named givens are recorded in the `META-INF/
       (`System`, `Clock`, `Random`, `Timezone`, `Environment`, `Serializable`,
       `Deserializable`, …), which is what lets a compile error for a missing one suggest the
       import which would supply it.
-  refer beneficence.givens
-
-entry .givens   the givens recorded on the compiler's classpath for a typeclass, for use in a macro
-    `givens(typeRepr)` is a macro-time lookup: given a `TypeRepr` inside a `Quotes` context, it
-    reads every `META-INF/givens/<typeclass>` resource on the classpath of the macro's own
-    classloader (the class of the dealiased type names the file), skips blank lines and `#`
-    comments, removes duplicates, and resolves each fully qualified name to the `Symbol` of the
-    given, as a method or a field of its owning object or class. A name which no longer
-    resolves is silently dropped, and a type with no class symbol gives `Nil`.
-
-    ```scala
-    import scala.quoted.*
-    import soundness.*
-
-    def candidates[typeclass: Type](using Quotes): scala.collection.immutable.List[Text] =
-      import quotes.reflect.*
-      givens(TypeRepr.of[typeclass]).map(_.fullName.tt)
-    ```
-
-    The result is the stdlib `List` of `quotes.reflect.Symbol`, since it is used only by
-    macro code. `frontier` uses it to propose the givens that would satisfy a missing
-    contextual parameter.
-
-entry .internal   the classpath reader behind `givens`
-  hidden
-  detail
-      Not for direct use: `givens` delegates to it.
-  entry .givens   reads and resolves the `META-INF/givens` entries for a type; see `beneficence.givens`
 
 entry .BeneficencePlugin   the compiler plugin which writes the givens, suites and tests indexes
   detail

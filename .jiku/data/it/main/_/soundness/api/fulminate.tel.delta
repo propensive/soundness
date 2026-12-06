@@ -91,14 +91,26 @@ jiku 2 language
 +       La normalizzazione che applica `#text`; pubblica così che un renderer possa applicare la
 +       stessa regola a un letterale.
 
-@ 0 5 0 0d905f6bb5b4ee8c18079002b725cb78
+! entry .halt   reports a compile error from a macro and aborts the expansion
+!     For macro implementations, with `Quotes` in scope. `halt(message)` reports the
+!     `Message`'s text (colored, through `Message#colorText`, when the compiler's `-color`
+!     setting is on) with `report.errorAndAbort`; `halt(message, position)` attaches a
+!     position. The numbered overloads prefix the diagnostic with the error's code as
+@ 0 7 0 1f6b778f828741191d016b5af4dc7445
 + entry .halt   riporta un errore di compilazione da una macro e interrompe l'espansione
 +     Per le implementazioni di macro, con `Quotes` nell'ambito. `halt(message)` riporta il testo
 +     del `Message` (colorato, tramite `Message#colorText`, quando l'impostazione `-color` del
 +     compilatore è attiva) con `report.errorAndAbort`; `halt(message, position)` associa una
 +     posizione. Gli overload numerati antepongono alla diagnostica il codice dell'errore come
 
-@ 0 7 0 1e3ddf4daef2c3650aa96251f89ece52
+!     `↯/s.25.1 ` — `halt(module, number, message)`, `halt(module, number, message,
+!     position)` — or with its reason's number as `↯/s.25.1.2 `: `halt(module, number,
+!     reason, message)` and `halt(module, number, reason, message, position)`, where `reason`
+!     is a `Clarification`. The position parameter of the numbered
+!     forms is `Matchable`, and a value which is not a `quotes.reflect.Position` (or `null`)
+!     reports without one. Every macro-raised code has a page in `doc/errors`, like a runtime
+!     error's.
+@ 0 7 0 0fcc197912e4f81204eddf2ac5c0596e
 +     `↯/s.25.1 ` — `halt(module, number, message)`, `halt(module, number, message,
 +     position)` — o il numero del suo motivo come `↯/s.25.1.2 `: `halt(module, number,
 +     reason, message)` e `halt(module, number, reason, message, position)`, dove `reason` è una

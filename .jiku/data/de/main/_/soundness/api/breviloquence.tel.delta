@@ -179,7 +179,46 @@ jiku 2 language
 +       Suche im Puffer gehalten — die einzige Stelle, an der der Puffer über ein einzelnes Item
 +       hinaus wächst — und freigegeben, bevor das Parsen der Variante selbst beginnt.
 
-@ 0 39 0 00b65a2cbea3d3a80d1804df114e9c5d
+!         A `Self`-typed typeclass cannot appear in a `derives` clause, so `case class Play(…)
+!         derives Inlinable.ForCbor` synthesizes this parameterized subtrait — which *is* a
+!         `Play is Inlinable` — into `Play`'s companion, where the staging summon finds it when
+!         `Play` is a field of a type being generated in a later compilation run. It delegates
+!         every operation to the structural instance it wraps.
+!     entry .derived   the `derives` hook: wraps `Inlinable.derived[T]`
+!     entry #parse   delegates to the wrapped instance's generator
+!     entry #absent   delegates to the wrapped instance's absent-field generator
+!     entry #prints   whether the wrapped instance generates a printer
+!     entry #write   delegates to the wrapped instance's writer generator
+!   entry #parse   generates the code which parses one item of `Self` from a reader expression
+!       Receives an `Expr[Cbor.Reader]`, the `Quotes` and the `Type[Self]`, and returns the
+!       `Expr[Self]` the generating macro splices. A hand-written instance's body is ordinary
+!       quoted code over the reader's methods (`'{$reader.int()}`), and is consulted at
+!       expansion time only with `breviloquence.staged` on the compile classpath.
+!   entry #prints   whether this instance also generates a printer: `false` unless overridden
+!       A parse-only instance stays honest: a field of its type is written through its
+!       `Encodable in Cbor` seam rather than failing.
+!   entry #write   generates the code which writes a value of `Self` into a producer expression
+!       The producer travels as an `Expr[AnyRef]`, since generated code is capture-erased;
+!       `Cbor.Printable`'s `write…` methods reassert it. The default reports a compile error,
+!       _breviloquence: the Inlinable for `T` generates no printer_; an instance which
+!       overrides it also overrides `#prints`.
+!   entry #absent   generates what a field of `Self` yields when its key is absent from the map
+!       An abort with `Cbor.Error(Absent)` through `Cbor.Parsable.missing` unless overridden,
+!       mirroring the runtime instances.
+!   entry .int   the leaf generator for `Int`: `reader.int()`
+!   entry .long   the leaf generator for `Long`: `reader.long()`
+!   entry .double   the leaf generator for `Double`: `reader.double()`
+!   entry .float   the leaf generator for `Float`: `reader.double().toFloat`
+!   entry .boolean   the leaf generator for `Boolean`: `reader.boolean()`
+!   entry .text   the leaf generator for `Text`: `reader.text()`
+!   entry .string   the leaf generator for `String`: `reader.string()`
+!   entry .byteString   the leaf generator for `Data`: `reader.byteString()`
+!   entry .cbor   the leaf generator for a `Cbor` field: one whole item kept as a document
+!   entry .iterable   the generator for any `Iterable` collection of an inlinable element
+!       Composes a loop over a definite- or indefinite-length array through the element's
+!       instance and the collection's `Factory`; Soundness's own `List`, `Set` and `Sequence`
+!       are recognized by symbol and built at their underlying type.
+@ 0 39 0 0fd7d086bf74613a0c26c1a685ed1614
 +         Eine `Self`-typisierte Typklasse kann nicht in einer `derives`-Klausel stehen, daher
 +         synthetisiert `case class Play(…) derives Inlinable.ForCbor` diesen parametrisierten
 +         Subtrait — der ein `Play is Inlinable` *ist* — in das Begleitobjekt von `Play`, wo das

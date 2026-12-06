@@ -1785,7 +1785,7 @@ entry .Inlinable   a compile-time code generator for one type's JSON parser and 
   detail
       `Inlinable` is the macro-time counterpart of `Json.Parsable` and `Json.Printable`: where
       a `Json.Parsable` instance *runs* against a `Json.Reader`, an `Inlinable` instance
-      *generates* the code which would, as an `Expr`. `Inlinable.parsable[T]` composes the
+      *generates* the code which would, as a `Term`. `Inlinable.parsable[T]` composes the
       instances for `T` and every field type beneath it into a single monomorphic parser —
       typed locals for the fields, keys dispatched by comparing packed words against
       literals, nested records and collection loops inlined in place — with no runtime
@@ -1931,16 +1931,16 @@ entry .Inlinable   a compile-time code generator for one type's JSON parser and 
       prints. Composed through ordinary given resolution when the instance graph is resolved
       inside the staging compiler.
   entry #parse   generates the code which reads a `Self` from a `Json.Reader`
-      Takes the `Expr` of the reader and the `Quotes` and `Type[Self]` of the expansion, and
-      returns the `Expr` of the decoded value, which the deriving macro splices in place. A
+      Takes the `Term` for the reader and the `Quotes` and `Lucid[Self]` of the expansion, and
+      returns the `Term` for the decoded value, which the deriving macro splices in place. A
       local `def` or lambda in the generated code captures the exclusive parser read-only, so
       generated bodies bind the parser once and read through it directly.
   entry #prints   whether this instance also generates a printer; `false` unless overridden
   entry #write   generates the code which writes a `Self` into the JSON writer
       Takes the value and the writer — which travels as a neutral `AnyRef` carrier, since
       generated code is capture-erased, and is reasserted per use — and returns an
-      `Expr[Unit]`. The default aborts the expansion with _jacinta: the Inlinable for `T`
-      generates no printer_; an instance which overrides `#prints` to `true` overrides this
+      `Term of Unit`. The default aborts the expansion with _the Inlinable for `T` generates
+      no printer_; an instance which overrides `#prints` to `true` overrides this
       too.
   entry #absent   generates the value for a key missing from the object
       The default is `Json.Parsable.missing[Self]()` through the tactic it is given, which

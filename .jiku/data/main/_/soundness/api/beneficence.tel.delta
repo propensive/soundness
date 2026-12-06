@@ -1,0 +1,15 @@
+jiku 2 release
+
+@ 0 2 0 1f1ab9d846f4b4c21c28a887f45beb4f
++       a missing contextual value reads this index to propose the givens which would supply
++       it, such as `systems.javaBaseSystem` for a missing `System`.
+
+@ 0 2 0 0e2f76b83e5af667044346906dd5001d
++     - `beneficence.core` — `Findable`, a dependency of almost every Soundness library.
++       Exported to the `soundness` umbrella.
+
+@ 0 1 0 1f163f1f18d047531b0c3e039aed5092
+
+@ 0 1 0 05d1090f77b738141f38f8bd85f66b62
+
+@ 0 27 0 0970c03636ead9661180f8149970afe7

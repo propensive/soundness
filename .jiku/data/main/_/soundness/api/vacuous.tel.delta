@@ -1,7 +1,47 @@
 jiku 2 release
 
-@ 0 1 0 0549dc5ba251fcb502a5760caa3d9f7f
+@ 0 5 0 125c903d2069cb331bb505aa1802fec0
++     The library has two components, compiled for the JVM, Scala.js and Scala Native:
++     `vacuous.optional`, which defines `Unset` and the `Optional` alias alone, and
++     `vacuous.core`, which has every operation on them. Everything but the object `Absence`
++     is exported to the `soundness` umbrella. Its only givens are in companions (`Default`'s
++     instances for the types with an obvious zero; the macro-backed `Concrete`, `Distinct`,
++     `Mandatable` and `Optionality` proofs) or beside `Unset` in `Absence`, and so resolve
++     with no import. The `Unsafe` capability token also lives here, below
+
+@ 0 13 0 1b18dd857234e50a008cc32ca7e9fb76
+
+@ 0 1 0 09872fa6552841cc0660c34d6268ed76
++ entry .Absence   the object which holds `Unset` and the givens which let it be compared
++   detail
++       `Unset` and its type are defined here, in the `vacuous.optional` component, which sits
++       beneath the rest of the library so that a library with fewer dependencies can say that a
++       value may be absent. Nothing refers to `Absence` by name: `Unset` is exported at the
++       package level and from `Optional`, and the two givens are found without an import,
++       for `Optional[Int]` and for the union written out as `Unset | Int` alike. `Absence` is
++       not exported to the `soundness` umbrella.
++   refer vacuous.Unset
++   refer vacuous.Optional
++   entry .Unset   the one absent value; its type is the opaque `Unset`
++       `Unset` is both the opaque type `Unset <: Matchable & caps.Pure` and the one value of
++       it. The underlying representation is `null`, so a present value is never boxed and
++       an absence costs nothing, but the type is opaque: `Unset` is not a subtype of `Null`,
 +       so `nn` does not strip it and `Unset | value` normalizes predictably in given
++       resolution. It is pure, so `Optional[value]` is pure whenever `value` is. The name
++       is exported at the package level, and from `Optional` as `Optional.Unset`, so `Unset`
++       is reached with `import soundness.*` alone. The compiler prints the type as
++       `vacuous.Absence.Unset`.
++   entry .unsetEquality   `CanEqual[value, Unset]`: any value may be compared with `Unset`
++       Under strict equality, `optional == Unset` would otherwise be rejected for a `value`
++       with no `CanEqual` of its own; this given and `.equalityUnset` admit the comparison
++       in either order, which is what `absent` and `present` compile to.
++   entry .equalityUnset   `CanEqual[Unset, value]`: `Unset` may be compared with any value
++
++ entry .Unset   the one absent value, exported from `Absence.Unset`
+
+@ 0 2 0 1fdc24017c885e30171d0bba7e0456f4
++     `Absence.Unset`, exported at the package level so that `Unset` reads as a keyword.
++     Compare with `== Unset` (the `CanEqual` givens in `Absence` admit it), match with
 
 @ 0 1 0 113ef9ad84c5584b0847ee72b54dc723
 +       parameterized rather than selected through a `Self` member), and `Findable`,

@@ -61,7 +61,19 @@ jiku 2 language
 +       `#text`가 적용하는 정규화입니다. 렌더러가 리터럴에 같은 규칙을 적용할 수 있도록 공개되어
 +       있습니다.
 
-@ 0 12 0 1f2e026154fad1261b754d7baeb497bb
+! entry .halt   reports a compile error from a macro and aborts the expansion
+!     For macro implementations, with `Quotes` in scope. `halt(message)` reports the
+!     `Message`'s text (colored, through `Message#colorText`, when the compiler's `-color`
+!     setting is on) with `report.errorAndAbort`; `halt(message, position)` attaches a
+!     position. The numbered overloads prefix the diagnostic with the error's code as
+!     `↯/s.25.1 ` — `halt(module, number, message)`, `halt(module, number, message,
+!     position)` — or with its reason's number as `↯/s.25.1.2 `: `halt(module, number,
+!     reason, message)` and `halt(module, number, reason, message, position)`, where `reason`
+!     is a `Clarification`. The position parameter of the numbered
+!     forms is `Matchable`, and a value which is not a `quotes.reflect.Position` (or `null`)
+!     reports without one. Every macro-raised code has a page in `doc/errors`, like a runtime
+!     error's.
+@ 0 14 0 0e31a1745dba1ac50fb1f2b25580ab28
 + entry .halt   매크로에서 컴파일 오류를 보고하고 전개를 중단함
 +     `Quotes`가 스코프에 있는 매크로 구현을 위한 것입니다. `halt(message)`는
 +     `Message`의 텍스트를 `report.errorAndAbort`로 보고하며(컴파일러의 `-color` 설정이

@@ -1,0 +1,18 @@
+jiku 2 release
+
+@ 0 1 0 001d34b04d29cad201c05674ff21384d
++     code generator — it takes a `Term` for its input and returns a `Term` for the decoded value —
+
+@ 0 1 0 10ae4005122946a605ad59b5178a3322
++     The difficulty is that a macro holds only a `Term` for an instance it summons, while it needs
+
+@ 0 1 0 19cc96edc586318316b31ec0030d2a58
++       import scala.quoted.Quotes
+
+@ 0 1 0 1054f55a7d8350bc18d85b66a33a2ede
++           def read(input: Term of String)(using Quotes): Term of Rank =
+
+@ 0 2 0 16938d5b950e06981f7b89fd6df63607
++       Called by the deriving macro with a `Term of String` for the field's text and a `Quotes`;
++       the returned `Term of Self` is spliced into the generated reader in place of any call. A
++       quote is a `Term` where one is expected, so the body is written as a quote.

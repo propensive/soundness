@@ -96,9 +96,9 @@ entry .Interpolation   one interpolated literal, with its target, its parts and 
       typecheck
       ##
       import soundness.*
-      import scala.quoted.*
+      import scala.quoted.Quotes
 
-      def check[parts <: Tuple: Type, origins <: Tuple: Type](using Quotes): Expr[Unit] =
+      def check[parts <: Tuple: Lucid, origins <: Tuple: Lucid](using Quotes): Term of Unit =
         val parts: List[String] = Interpolation.decodeParts[parts]
         val origins: List[(Int, Int)] = Interpolation.decodeOrigins[origins]
 
@@ -113,7 +113,7 @@ entry .Interpolation   one interpolated literal, with its target, its parts and 
       `StringContext`, finds each part's start and end in the source file, and encodes both as
       tuple types on a new `Interpolation`.
   entry .decodeParts   the literal parts a `Transport` type encodes, in source order, inside a macro
-      `Interpolation.decodeParts[parts]` needs a `Quotes` and a `Type[parts]`, and reverses the
+      `Interpolation.decodeParts[parts]` needs a `Quotes` and a `Lucid[parts]`, and reverses the
       type-level tuple back into source order. A tuple element which is not a string-literal
       type aborts the expansion.
   entry .decodeOrigins   the source `(start, end)` of each literal part an `Origins` type encodes, inside a macro

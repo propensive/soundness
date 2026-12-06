@@ -77,14 +77,26 @@ jiku 2 language
 +       A normalização que `#text` aplica; pública para que um renderizador possa aplicar a mesma
 +       regra a um literal.
 
-@ 0 5 0 0d905f6bb5b4ee8c18079002b725cb78
+! entry .halt   reports a compile error from a macro and aborts the expansion
+!     For macro implementations, with `Quotes` in scope. `halt(message)` reports the
+!     `Message`'s text (colored, through `Message#colorText`, when the compiler's `-color`
+!     setting is on) with `report.errorAndAbort`; `halt(message, position)` attaches a
+!     position. The numbered overloads prefix the diagnostic with the error's code as
+@ 0 7 0 1f6b778f828741191d016b5af4dc7445
 + entry .halt   informa um erro de compilação a partir de uma macro e aborta a expansão
 +     Para implementações de macros, com `Quotes` em escopo. `halt(message)` informa o texto da
 +     `Message` (com cores, por meio de `Message#colorText`, quando a configuração `-color` do
 +     compilador está ativada) com `report.errorAndAbort`; `halt(message, position)` anexa uma
 +     posição. As sobrecargas numeradas prefixam o diagnóstico com o código do erro como
 
-@ 0 7 0 1e3ddf4daef2c3650aa96251f89ece52
+!     `↯/s.25.1 ` — `halt(module, number, message)`, `halt(module, number, message,
+!     position)` — or with its reason's number as `↯/s.25.1.2 `: `halt(module, number,
+!     reason, message)` and `halt(module, number, reason, message, position)`, where `reason`
+!     is a `Clarification`. The position parameter of the numbered
+!     forms is `Matchable`, and a value which is not a `quotes.reflect.Position` (or `null`)
+!     reports without one. Every macro-raised code has a page in `doc/errors`, like a runtime
+!     error's.
+@ 0 7 0 0fcc197912e4f81204eddf2ac5c0596e
 +     `↯/s.25.1 ` — `halt(module, number, message)`, `halt(module, number, message,
 +     position)` — ou com o número do seu motivo como `↯/s.25.1.2 `: `halt(module, number,
 +     reason, message)` e `halt(module, number, reason, message, position)`, em que `reason` é

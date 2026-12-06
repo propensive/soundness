@@ -1070,7 +1070,17 @@ jiku 2 language
 +       매개변수 목록이 하나뿐인 최상위 또는 객체 안에 중첩된 case 클래스가 필요합니다. `@name`
 +       애너테이션이 이름을 바꿀 수 없을 때 키워드는 패킹된 워드 비교로 컴파일됩니다.
 
-@ 0 10 0 1d5f8cc3a2c52e851d07400efd634df2
+!       The trait itself is the `Expr`-level counterpart of `Bintel.Parsable`: an instance's
+!       `#parse` receives an `Expr` of the `BintelReader`, positioned at its value's payload, and
+!       returns an `Expr` of the decoded value, which the generator splices into the composed
+!       parser. The leaf instances in the companion (`int`, `long`, `boolean`, `double`, `text`,
+!       `string`) cover the primitives; a custom leaf is a user-written instance; and `case
+!       class Play(…) derives BintelInlinable.ForBintel` places a structural instance in `Play`'s
+!       companion, where the generator finds it. The instance behind each summoned given is
+!       obtained *live*, by running the implicit search inside an in-macro staging compiler, so
+!       an instance and its type must be compiled in an earlier run than the expansion which
+!       uses them. This is the `stratiform.binaryStaged` component.
+@ 0 10 0 1f8b49af576d6674023ba9a71cae8550
 +       트레이트 자체는 `Bintel.Parsable`의 `Expr` 수준 대응물입니다. 인스턴스의 `#parse`는 값의
 +       페이로드에 위치한 `BintelReader`의 `Expr`을 받아 디코딩된 값의 `Expr`을 반환하며,
 +       생성기는 이를 조립된 파서에 스플라이스합니다. 컴패니언의 리프 인스턴스(`int`, `long`,
@@ -1082,7 +1092,15 @@ jiku 2 language
 +       그 타입은 그것을 쓰는 전개보다 앞선 실행에서 컴파일되어 있어야 합니다. 이것이
 +       `stratiform.binaryStaged` 컴포넌트입니다.
 
-@ 0 8 0 09ac09dfd48826e214ed65663cb974ae
+!   entry .parsable   generates a `T is Bintel.Parsable` for a case class or a top-level sealed sum, at compile time
+!       `BintelInlinable.parsable[T]`, bound as a given so that `Bintel.parse[T]` finds it. A
+!       type the generator cannot plan — a sum in field position, a `Map`, a field with no
+!       instance in reach — is a compile error naming the shape.
+!   entry .derived   the structural instance for a case class, reflected when invoked
+!       No macro: `Type[Self]` arrives with the `#parse` call. It is what `ForBintel.derived`
+!       wraps for a `derives` clause.
+!   entry .ForBintel   the `derives`-clause carrier: `case class Play(…) derives BintelInlinable.ForBintel`
+@ 0 8 0 120b813ae4724a81179dbd2b4df081dc
 +   entry .parsable   case 클래스나 최상위 봉인된 합 타입에 대한 `T is Bintel.Parsable`을 컴파일 타임에 생성함
 +       `BintelInlinable.parsable[T]`로, `Bintel.parse[T]`가 찾을 수 있도록 given으로
 +       바인딩됩니다. 생성기가 계획할 수 없는 타입(필드 위치의 합 타입, `Map`, 닿는 범위에
@@ -1092,7 +1110,29 @@ jiku 2 language
 +       위해 `ForBintel.derived`가 감싸는 것이 이것입니다.
 +   entry .ForBintel   `derives` 절 캐리어: `case class Play(…) derives BintelInlinable.ForBintel`
 
-@ 0 22 0 1260573e5bd6fc610be5eddbeffa02d1
+!         A `Self`-typed typeclass cannot appear in a `derives` clause, so this parameterized
+!         subtrait — which *is* a `Play is BintelInlinable` — is what the clause synthesizes into
+!         `Play`'s companion, where the generator's summon finds it. The resolution ladder
+!         unwraps the delegate, so a structural instance keeps its generator identity.
+!     entry .derived   the carrier over `BintelInlinable.derived[value]`
+!     entry #parse   delegates to the wrapped instance's generator
+!     entry #absent   delegates to the wrapped instance's absence handling
+!   entry .int   the leaf generator for `Int`: the scalar's text parsed as an integer, `NotScalar` otherwise
+!   entry .long   the leaf generator for `Long`
+!   entry .boolean   the leaf generator for `Boolean`: `true` or `false`, `NotScalar` otherwise
+!   entry .double   the leaf generator for `Double`
+!   entry .text   the leaf generator for `Text`: the scalar's text as it is
+!   entry .string   the leaf generator for `String`
+!   entry .iterable   a marker instance for a repeatable field of an inlinable element type
+!       A repeatable field's occurrences are gathered by its *struct's* generated parser, so
+!       this instance exists only to make the element's instance reachable in the ladder; a
+!       collection has no standalone BinTEL form, and calling its generator directly is a
+!       compile error saying so.
+!   entry #parse   the code generator: an `Expr` of the reader at the value's payload, to an `Expr` of the value
+!   entry #absent   the code a field of this type yields when its index never arrives in the struct body
+!       An abort with `Tel.Error(Absent)` unless overridden; the primitive instances raise and
+!       continue with a sentinel (`0`, `false`, `t""`), as the runtime instances do.
+@ 0 22 0 0a35b11d59ab53ab1ae1e95a904b9e9a
 +         `Self` 타입을 쓰는 타입클래스는 `derives` 절에 나타날 수 없으므로, 그 절이 `Play`의
 +         컴패니언에 합성해 넣는 것은 이 매개변수화된 하위 트레이트이며, 이것은 그 자체로
 +         `Play is BintelInlinable`*입니다*. 생성기의 소환이 거기서 그것을 찾습니다. 해석 사다리는
@@ -1132,7 +1172,28 @@ jiku 2 language
 +       읽는 방식입니다.
 +   entry .ForTel   `derives` 절 캐리어: `case class Play(…) derives Inlinable.ForTel`
 
-@ 0 21 0 1d06effa8116628808116c8b37f70a9f
+!         A `Self`-typed typeclass cannot appear in a `derives` clause, so this parameterized
+!         subtrait — which *is* a `Play is Inlinable` — is what the clause synthesizes into
+!         `Play`'s companion, where the generator's summon finds it; the resolution ladder
+!         unwraps the delegate so structural instances keep their generator identities.
+!     entry .derived   the carrier over `Inlinable.derived[value]`
+!     entry #parse   delegates to the wrapped instance's generator
+!     entry #absent   delegates to the wrapped instance's absence handling
+!   entry .int   the leaf generator for `Int`, mirroring `Tel.Parsable`'s instance, with its `Absent`/`NotScalar` split
+!   entry .long   the leaf generator for `Long`
+!   entry .boolean   the leaf generator for `Boolean`
+!   entry .double   the leaf generator for `Double`, parsing the atom's text
+!   entry .text   the leaf generator for `Text`: the atom, `Absent` if there is none
+!   entry .string   the leaf generator for `String`
+!   entry .iterable   a collection of an inlinable element, gathered occurrence by occurrence in field position
+!       In field position the deriving generator never calls this instance's generator: it
+!       gathers each occurrence of the keyword through the element's own. A lone entry read as a
+!       collection is one element, as the runtime `Tel.Parsable.iterable` behaves.
+!   entry #parse   the code generator: `Expr`s of the reader and the current indent, to an `Expr` of the value
+!   entry #absent   the code a field of this type yields when its keyword never arrives
+!       An abort with `Tel.Error(Absent)` unless overridden; the primitive instances raise and
+!       continue with a sentinel.
+@ 0 21 0 18785f5bce1c767c1def911aeecbf8e6
 +         `Self` 타입을 쓰는 타입클래스는 `derives` 절에 나타날 수 없으므로, 그 절이 `Play`의
 +         컴패니언에 합성해 넣는 것은 이 매개변수화된 하위 트레이트이며, 이것은 그 자체로
 +         `Play is Inlinable`*입니다*. 생성기의 소환이 거기서 그것을 찾으며, 해석 사다리는 위임

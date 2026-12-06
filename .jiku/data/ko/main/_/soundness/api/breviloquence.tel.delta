@@ -214,7 +214,22 @@ jiku 2 language
 +       파생 코덱의 대안인 `derives Cbor.Direct`와 `import codecs.direct`는 둘 다 이 생성기를
 +       거쳐 확장됩니다.
 
-@ 0 15 0 077e93d0ea1564870fc4b0f020f3e005
+!   entry .parsable   generates a monomorphic `Cbor.Parsable` for a case class or a key-discriminated sum
+!       `Inlinable.parsable[T]` is a macro: a parser composed through `Inlinable` instances
+!       at compile time, with nested records, collection loops, variant dispatch and custom
+!       leaf parsers all inlined into one. A type the generator cannot build — a sum without
+!       `breviloquence.staged`, a type with no fields it can read — is a compile error naming
+!       the type.
+!   entry .printable   generates a monomorphic `Cbor.Printable` for a case class or a key-discriminated sum
+!       The writing counterpart of `.parsable`, composed through the same instances: a
+!       printer which writes the value straight into a byte producer, producing exactly the
+!       derived encoding's bytes. A field whose instance does not print (`#prints` is
+!       `false`) is written through its `Encodable in Cbor` seam.
+!   entry .derived   the structural instance for a case class, by reflection when its code is generated
+!       `Inlinable.derived[T]` needs no macro of its own: the `Type[T]` arrives with the
+!       `parse` or `write` call. It is what `derives Inlinable.ForCbor` places in a companion.
+!   entry .Generates   evidence that the generator builds a type's codec structurally, as a record
+@ 0 15 0 173f3eb5b3eb608b1a967728c3bb56d5
 +   entry .parsable   case 클래스나 키로 구별하는 합 타입을 위한 단형적 `Cbor.Parsable`을 생성함
 +       `Inlinable.parsable[T]`는 매크로입니다. 컴파일 타임에 `Inlinable` 인스턴스들을 통해
 +       조합한 파서로, 중첩된 레코드, 컬렉션 루프, 변형 분기, 사용자 정의 말단 파서가 모두
@@ -256,7 +271,46 @@ jiku 2 language
 +     entry #discriminantKey   판별자 키 평가의 구현
 +   entry .ForCbor   `derives Inlinable.ForCbor`: 동반 객체에 놓이는 case 클래스의 구조적 `Inlinable`
 
-@ 0 39 0 00b65a2cbea3d3a80d1804df114e9c5d
+!         A `Self`-typed typeclass cannot appear in a `derives` clause, so `case class Play(…)
+!         derives Inlinable.ForCbor` synthesizes this parameterized subtrait — which *is* a
+!         `Play is Inlinable` — into `Play`'s companion, where the staging summon finds it when
+!         `Play` is a field of a type being generated in a later compilation run. It delegates
+!         every operation to the structural instance it wraps.
+!     entry .derived   the `derives` hook: wraps `Inlinable.derived[T]`
+!     entry #parse   delegates to the wrapped instance's generator
+!     entry #absent   delegates to the wrapped instance's absent-field generator
+!     entry #prints   whether the wrapped instance generates a printer
+!     entry #write   delegates to the wrapped instance's writer generator
+!   entry #parse   generates the code which parses one item of `Self` from a reader expression
+!       Receives an `Expr[Cbor.Reader]`, the `Quotes` and the `Type[Self]`, and returns the
+!       `Expr[Self]` the generating macro splices. A hand-written instance's body is ordinary
+!       quoted code over the reader's methods (`'{$reader.int()}`), and is consulted at
+!       expansion time only with `breviloquence.staged` on the compile classpath.
+!   entry #prints   whether this instance also generates a printer: `false` unless overridden
+!       A parse-only instance stays honest: a field of its type is written through its
+!       `Encodable in Cbor` seam rather than failing.
+!   entry #write   generates the code which writes a value of `Self` into a producer expression
+!       The producer travels as an `Expr[AnyRef]`, since generated code is capture-erased;
+!       `Cbor.Printable`'s `write…` methods reassert it. The default reports a compile error,
+!       _breviloquence: the Inlinable for `T` generates no printer_; an instance which
+!       overrides it also overrides `#prints`.
+!   entry #absent   generates what a field of `Self` yields when its key is absent from the map
+!       An abort with `Cbor.Error(Absent)` through `Cbor.Parsable.missing` unless overridden,
+!       mirroring the runtime instances.
+!   entry .int   the leaf generator for `Int`: `reader.int()`
+!   entry .long   the leaf generator for `Long`: `reader.long()`
+!   entry .double   the leaf generator for `Double`: `reader.double()`
+!   entry .float   the leaf generator for `Float`: `reader.double().toFloat`
+!   entry .boolean   the leaf generator for `Boolean`: `reader.boolean()`
+!   entry .text   the leaf generator for `Text`: `reader.text()`
+!   entry .string   the leaf generator for `String`: `reader.string()`
+!   entry .byteString   the leaf generator for `Data`: `reader.byteString()`
+!   entry .cbor   the leaf generator for a `Cbor` field: one whole item kept as a document
+!   entry .iterable   the generator for any `Iterable` collection of an inlinable element
+!       Composes a loop over a definite- or indefinite-length array through the element's
+!       instance and the collection's `Factory`; Soundness's own `List`, `Set` and `Sequence`
+!       are recognized by symbol and built at their underlying type.
+@ 0 39 0 0fd7d086bf74613a0c26c1a685ed1614
 +         `Self` 타입 타입클래스는 `derives` 절에 나올 수 없으므로, `case class Play(…)
 +         derives Inlinable.ForCbor`는 이 매개변수화된 하위 트레이트(이것은 *곧*
 +         `Play is Inlinable`입니다)를 `Play`의 동반 객체에 합성하며, `Play`가 이후의

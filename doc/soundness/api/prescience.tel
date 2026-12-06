@@ -6,14 +6,14 @@ import soundness
 info   a proof of concept: typeclass instances that generate code at macro expansion, evaluated live by the deriving macro
 detail
     _Prescience_ demonstrates one technique: a typeclass, `Inlinable`, whose primary method is a
-    code generator — it takes an `Expr` of its input and returns an `Expr` of the decoded value —
+    code generator — it takes a `Term` for its input and returns a `Term` for the decoded value —
     so that a deriving macro can splice a hand-written instance's code directly into the code it
     generates, rather than a call to the instance at runtime. It is the mechanism behind the
     `Inlinable` typeclasses of the format libraries' staged readers and writers (`jacinta`,
     `breviloquence`, `locomotion`, `stratiform`'s BinTEL), proved here in isolation over a toy
     wire format.
 
-    The difficulty is that a macro holds only an `Expr` of an instance it summons, while it needs
+    The difficulty is that a macro holds only a `Term` for an instance it summons, while it needs
     the live instance to call `read` on. The deriving macro, `Prescience.read`, obtains it in up
     to three tiers, per field:
 
@@ -63,7 +63,7 @@ entry .Inlinable   a typeclass whose instances generate the code which reads the
       ```scala
       import soundness.*
       import prescience.*
-      import scala.quoted.*
+      import scala.quoted.Quotes
 
       case class Rank(value: Int)
 
@@ -71,7 +71,7 @@ entry .Inlinable   a typeclass whose instances generate the code which reads the
         given inlinable: (Rank is Inlinable) = new Inlinable:
           type Self = Rank
 
-          def read(input: Expr[String])(using Quotes): Expr[Rank] =
+          def read(input: Term of String)(using Quotes): Term of Rank =
             '{Rank(java.lang.Integer.parseInt($input.trim.nn))}
 
           def readRuntime(input: String): Rank =
@@ -84,8 +84,9 @@ entry .Inlinable   a typeclass whose instances generate the code which reads the
       or scoped lexically, only ever through `#readRuntime`.
   refer prescience.Prescience
   entry #read   the code reading a value of this type from a `String` expression, generated at macro expansion
-      Called by the deriving macro with an `Expr[String]` of the field's text and a `Quotes`; the
-      returned `Expr[Self]` is spliced into the generated reader in place of any call.
+      Called by the deriving macro with a `Term of String` for the field's text and a `Quotes`;
+      the returned `Term of Self` is spliced into the generated reader in place of any call. A
+      quote is a `Term` where one is expected, so the body is written as a quote.
   entry #readRuntime   reads a value of this type from text at runtime, when the instance cannot be evaluated at expansion
       Must give the same result as the code `#read` generates, since which of the two is used
       depends on where the instance is defined and how the program is being compiled.
