@@ -115,7 +115,40 @@ object Map extends scala.caps.Pure:
     if map.isInstanceOf[DiscernedMap[?, ?]] then map.asInstanceOf[DiscernedMap[?, ?]].policy
     else if map.isInstanceOf[KeyedMap[?, ?]]
     then Hashtable.policy(map.asInstanceOf[KeyedMap[Any, ?]].discernible)
+    else if map.isInstanceOf[PerfectMap.Discerned[?, ?]]
+    then Hashtable.policy(map.asInstanceOf[PerfectMap.Discerned[Any, ?]].policy)
     else null
+
+  // The exact instance a map keeps its keys by, if it has one of its own: the keys of such a
+  // map are told apart by one word each, which is what a perfect hash of them is found over.
+  private def exact[key](map: sci.Map[key, ?]): Discernible.Exact[key] | Null =
+    val kept = policy(map)
+
+    if kept != null && kept.isInstanceOf[Discernible.Exact[?]]
+    then kept.asInstanceOf[Discernible.Exact[key]]
+    else null
+
+  // The word of each key of `map`, in the order it yields them; or `null`, if its keys are
+  // not kept by an exact instance of its own, or one of them is `null`.
+  def words[key, value](map: Map[key, value]): scala.Array[Long]^{} | Null =
+    val instance = exact(map)
+
+    if instance == null then null else
+      val words: scala.Array[Long]^ = new scala.Array[Long](map.size)
+      val iterator = map.keysIterator
+      var index = 0
+      var sound = true
+
+      // Terminated by the source's own state.
+      while sound && iterator.hasNext do
+        val key = iterator.next()
+
+        if key == null then sound = false else
+          words(index) = instance.word(key)
+          index += 1
+
+      // [transfer] freeze: the words are written only above, and never after this
+      if sound then scala.caps.unsafe.unsafeAssumePure(words) else null
 
   // The map while it is being filled. Only an exclusive reference can write to it, and the
   // only one there is belongs to the block `build` runs. Up to `Hashtable.Compact` entries are
@@ -313,6 +346,50 @@ object Map extends scala.caps.Pure:
       // [transfer] freeze: the table is written only above, and never after this
       val table: scala.Array[Any]^{} = scala.caps.unsafe.unsafeAssumePure(slots)
       of(make(table))
+
+  // The same for a map whose keys are kept by an exact instance (see `words`), read through a
+  // perfect hash of their words: `make` supplies a `PerfectMap.Discerned` over the slots, the
+  // word beside each, and the instance, which is the map's own and never the caller's. As
+  // little is taken on trust: `map` is handed back as it was if it has no such instance, or
+  // the hash sends a key outside `capacity` slots or two keys to the same one.
+  def discerned[key, value](map: Map[key, value], capacity: Int)
+    ( make: (scala.Array[Any]^{}, scala.Array[Long]^{}, Discernible.Exact[key])
+            =>  PerfectMap.Discerned[key, value] )
+  :   Map[key, value] =
+
+    val instance = exact(map)
+
+    if instance == null then map else
+      val count = map.size
+      // [construction-fresh] empty arrays, which nothing could write to
+      val none: scala.Array[Any]^{} = scala.caps.unsafe.unsafeAssumePure(new scala.Array[Any](0))
+      val blank: scala.Array[Long]^{} = scala.caps.unsafe.unsafeAssumePure(new scala.Array[Long](0))
+      val probe = make(none, blank, instance)
+      val slots: scala.Array[Any]^ = new scala.Array[Any](capacity << 1)
+      val words: scala.Array[Long]^ = new scala.Array[Long](capacity)
+      val iterator = map.iterator
+      var sound = count <= capacity
+
+      // Terminated by the source's own state.
+      while sound && iterator.hasNext do
+        val pair = iterator.next()
+        val key = pair._1
+
+        if key == null then sound = false else
+          val word = instance.word(key)
+          val at = probe.index(word)
+
+          if at < 0 || at >= capacity || slots(at << 1) != null then sound = false else
+            slots(at << 1) = key
+            slots((at << 1) + 1) = pair._2
+            words(at) = word
+
+      if !sound then map else
+        // [transfer] freeze: the table is written only above, and never after this
+        val table: scala.Array[Any]^{} = scala.caps.unsafe.unsafeAssumePure(slots)
+        // [transfer] freeze: as for the slots
+        val stored: scala.Array[Long]^{} = scala.caps.unsafe.unsafeAssumePure(words)
+        of(make(table, stored, instance))
 
   // `.to[Map]` support (see `List`): the conversion is on `Map.type` only, so it cannot
   // expose members of `Map` values.

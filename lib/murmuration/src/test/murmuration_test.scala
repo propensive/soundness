@@ -51,6 +51,12 @@ case class Suit(rank: Int)
 // takes from it is exercised as the hint it is rather than the promise it looks like.
 case class Miscounted(elements: List[Int], claim: Int)
 
+// Keys kept by an exact `Discernible`: an enumeration by its ordinal, a record by its one field.
+enum Play derives Discernible:
+  case Lear, Hamlet, Macbeth, Othello, Tempest, Cymbeline, Pericles
+
+case class Verse(number: Int) derives Discernible
+
 object Miscounted:
   given traversable: Miscounted is Traversable by Int =
     elements => Iterator.from(List.iterator(elements.elements))
@@ -993,6 +999,67 @@ object Tests extends Suite("collections", m"Murmuration tests"):
         val same = pairs.optimize
         (perfect(same), same == pairs)
       . assert(_ == (false, true))
+
+    suite(m"Maps optimized by a perfect hash of their keys' words"):
+      def discerned[key, value](map: Map[key, value]): Boolean =
+        map.stdlib.isInstanceOf[proscenium.PerfectMap.Discerned[?, ?]]
+
+      // Every play but the first and the last, so that the key whose word is zero is absent.
+      val acts: Map[Play, Int] = Map.build[Play, Int]: map =>
+        map(Play.Hamlet) = 5
+        map(Play.Macbeth) = 6
+        map(Play.Othello) = 7
+        map(Play.Tempest) = 8
+        map(Play.Cymbeline) = 9
+
+      val quick: Map[Play, Int] = acts.optimize
+
+      val verses: Map[Verse, Int] = Map.build[Verse, Int]: map =>
+        var number = 1
+
+        while number <= 300 do
+          map(Verse(number*7919 + 13)) = number*number
+          number += 1
+
+      test(m"an optimized map of enumeration keys is read by their words"):
+        discerned(quick)
+      . assert(_ == true)
+
+      test(m"an optimized map of enumeration keys finds every key"):
+        acts.all { entry => quick.at(entry(0)) == entry(1) }
+      . assert(_ == true)
+
+      test(m"an optimized map of enumeration keys finds no absent key"):
+        (quick.at(Play.Lear), quick.at(Play.Pericles), quick.defines(Play.Lear))
+      . assert(_ == (Unset, Unset, false))
+
+      test(m"an optimized map of enumeration keys equals its source"):
+        quick == acts && acts == quick && quick.size == 5
+      . assert(_ == true)
+
+      test(m"defining a key on a map optimized by words gives them all"):
+        val more = quick.define(Play.Lear, 4)
+        (more == acts.define(Play.Lear, 4), more.at(Play.Lear), quick.at(Play.Lear))
+      . assert(_ == (true, 4, Unset))
+
+      test(m"omitting a key from a map optimized by words leaves the rest"):
+        val fewer = quick.omit(Play.Hamlet)
+        (fewer == acts.omit(Play.Hamlet), fewer.at(Play.Hamlet), fewer.at(Play.Tempest))
+      . assert(_ == (true, Unset, 8))
+
+      test(m"a map of three hundred one-field records is optimized"):
+        val fast = verses.optimize
+
+        ( discerned(fast),
+          verses.all { entry => fast.at(entry(0)) == entry(1) },
+          fast.at(Verse(0)),
+          fast.at(Verse(14)),
+          fast == verses )
+      . assert(_ == (true, true, Unset, Unset, true))
+
+      test(m"a map of four enumeration keys is left as it was"):
+        discerned(acts.omit(Play.Hamlet).optimize)
+      . assert(_ == false)
 
     suite(m"Maps fixed by a perfect hash of literal keys"):
       def perfect[key, value](map: Map[key, value]): Boolean =
