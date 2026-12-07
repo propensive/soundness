@@ -122,6 +122,64 @@ final class IntData(val size: Int):
   def readUnboxed(offset: Int): Long = read(unboxed.stdlib, offset)
   def readStdlib(offset: Int): Long = read(stdlib, offset)
 
+  // The same three of a set of the keys.
+  def gatherUnboxed(): Set[Int] =
+    Set.build[Int]: set =>
+      var index = 0
+
+      // Bounded by the keys.
+      while index < size do
+        set.add(keys(index))
+        index += 1
+
+  def gathered[element: Discernible](elements: Array[element]^{}): sci.Set[element] =
+    val built = Set.build[element]: set =>
+      var index = 0
+
+      // Bounded by the keys.
+      while index < size do
+        set.add(elements(index))
+        index += 1
+
+    built.stdlib
+
+  def gatherGeneric(): sci.Set[Int] = gathered[Int](keys)
+
+  def gatherStdlib(): sci.Set[Int] =
+    val builder = sci.HashSet.newBuilder[Int]
+    var index = 0
+
+    // Bounded by the keys.
+    while index < size do
+      builder.addOne(keys(index))
+      index += 1
+
+    builder.result()
+
+  lazy val unboxedSet: Set[Int] = gatherUnboxed()
+  lazy val genericSet: sci.Set[Int] = gatherGeneric()
+  lazy val stdlibSet: sci.Set[Int] = gatherStdlib()
+
+  // How many of the keys, displaced by `offset`, are members.
+  def members(set: sci.Set[Int], offset: Int): Int =
+    var total = 0
+    var index = 0
+
+    // Bounded by the keys.
+    while index < size do
+      if set.contains(sought(index) + offset) then total += 1
+      index += 1
+
+    total
+
+  def membersUnboxed(offset: Int): Int = members(unboxedSet.stdlib, offset)
+  def membersGeneric(offset: Int): Int = members(genericSet, offset)
+  def membersStdlib(offset: Int): Int = members(stdlibSet, offset)
+
+  def soundSets: Boolean =
+    membersUnboxed(0) == size && membersGeneric(0) == size && membersStdlib(0) == size &&
+      membersUnboxed(1) == 0 && membersGeneric(1) == 0 && membersStdlib(1) == 0
+
   def sound: Boolean =
     val hits = size.toLong*(size - 1)/2
     val misses = -size.toLong

@@ -382,6 +382,10 @@ object Benchmarks extends Suite("discernible-bench", m"Proscenium key benchmarks
     assert(many.sound, "the maps of many integers disagree")
     assert(few.generic.isInstanceOf[FlatMap[?, ?]], "the generic map of integers is not a table")
     assert(few.unboxed.stdlib.isInstanceOf[Unboxed.IntInt], "the map of integers is boxed")
+    assert(few.soundSets, "the sets of a few integers disagree")
+    assert(many.soundSets, "the sets of many integers disagree")
+    assert(few.unboxedSet.stdlib.isInstanceOf[Unboxed.IntRoster], "the set of integers is boxed")
+    assert(few.genericSet.isInstanceOf[KeyedSet[?]], "the generic set of integers is not a table")
 
     val bench = Bench()
 
@@ -582,3 +586,63 @@ object Benchmarks extends Suite("discernible-bench", m"Proscenium key benchmarks
         case Unboxing.Unboxed => '{ proscenium.Benchmarks.many.buildUnboxed().stdlib.size }
         case Unboxing.Generic => '{ proscenium.Benchmarks.many.buildGeneric().size }
         case Unboxing.Stdlib  => '{ proscenium.Benchmarks.many.buildStdlib().size }
+
+    bench(m"Ask a set of 1024 integers for members")
+      ( target = 1*Second,
+        baseline = Unboxing.Generic,
+        comparison = Baseline(compare = Min) )
+
+    . over(Unboxing):
+        case Unboxing.Unboxed => '{ proscenium.Benchmarks.few.membersUnboxed(0) }
+        case Unboxing.Generic => '{ proscenium.Benchmarks.few.membersGeneric(0) }
+        case Unboxing.Stdlib  => '{ proscenium.Benchmarks.few.membersStdlib(0) }
+
+    bench(m"Ask a set of 1024 integers for strangers")
+      ( target = 1*Second,
+        baseline = Unboxing.Generic,
+        comparison = Baseline(compare = Min) )
+
+    . over(Unboxing):
+        case Unboxing.Unboxed => '{ proscenium.Benchmarks.few.membersUnboxed(1) }
+        case Unboxing.Generic => '{ proscenium.Benchmarks.few.membersGeneric(1) }
+        case Unboxing.Stdlib  => '{ proscenium.Benchmarks.few.membersStdlib(1) }
+
+    bench(m"Build a set of 1024 integers")
+      ( target = 1*Second,
+        baseline = Unboxing.Generic,
+        comparison = Baseline(compare = Min) )
+
+    . over(Unboxing):
+        case Unboxing.Unboxed => '{ proscenium.Benchmarks.few.gatherUnboxed().stdlib.size }
+        case Unboxing.Generic => '{ proscenium.Benchmarks.few.gatherGeneric().size }
+        case Unboxing.Stdlib  => '{ proscenium.Benchmarks.few.gatherStdlib().size }
+
+    bench(m"Ask a set of a million integers for members")
+      ( target = 1*Second,
+        baseline = Unboxing.Generic,
+        comparison = Baseline(compare = Min) )
+
+    . over(Unboxing):
+        case Unboxing.Unboxed => '{ proscenium.Benchmarks.many.membersUnboxed(0) }
+        case Unboxing.Generic => '{ proscenium.Benchmarks.many.membersGeneric(0) }
+        case Unboxing.Stdlib  => '{ proscenium.Benchmarks.many.membersStdlib(0) }
+
+    bench(m"Ask a set of a million integers for strangers")
+      ( target = 1*Second,
+        baseline = Unboxing.Generic,
+        comparison = Baseline(compare = Min) )
+
+    . over(Unboxing):
+        case Unboxing.Unboxed => '{ proscenium.Benchmarks.many.membersUnboxed(1) }
+        case Unboxing.Generic => '{ proscenium.Benchmarks.many.membersGeneric(1) }
+        case Unboxing.Stdlib  => '{ proscenium.Benchmarks.many.membersStdlib(1) }
+
+    bench(m"Build a set of a million integers")
+      ( target = 1*Second,
+        baseline = Unboxing.Generic,
+        comparison = Baseline(compare = Min) )
+
+    . over(Unboxing):
+        case Unboxing.Unboxed => '{ proscenium.Benchmarks.many.gatherUnboxed().stdlib.size }
+        case Unboxing.Generic => '{ proscenium.Benchmarks.many.gatherGeneric().size }
+        case Unboxing.Stdlib  => '{ proscenium.Benchmarks.many.gatherStdlib().size }
