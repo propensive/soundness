@@ -101,8 +101,7 @@ object Joinable:
         type Part = textual
 
         def assemble(parts: Iterator[textual]^): textual =
-          joinable.join
-            ( Reshapable.build(parts, scala.collection.immutable.List.newBuilder[textual]) )
+          joinable.join(List.build[textual] { list => parts.each(list.add(_)) }.stdlib)
 
     trait Fallback:
       given interleaving: [self, element, result]
