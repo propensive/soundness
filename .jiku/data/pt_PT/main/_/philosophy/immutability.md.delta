@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 6 0 0552366253bcff7f1b6b04fb768d571c
++ Um valor que é partilhado não muda. Depois de construído, um valor imutável permanece como
++ era, e qualquer operação que o alteraria devolve em vez disso um novo valor. Isso elimina
++ categorias inteiras de bugs — surpresas de aliasing, condições de corrida e mudanças sentidas à
++ distância — e torna o valor seguro para entregar a qualquer thread ou âmbito sem cópia
++ defensiva. O seu significado é fixado no momento em que é criado, e código executado em outro
++ lugar não pode invalidá-lo.
+
+% 0 1 0 170a07e5c5c0d03d1097c2ae31342f00
+
+@ 0 3 0 0f1bccecfa25abe407a4566f07b421d7
++ **O que tem uma história é imutável.** Uma pilha de desfazer, um diff entre duas versões e um
++ ecrã de terminal comparado com o anterior precisam todos do valor antigo intacto. Com valores
++ imutáveis, mantê-lo custa uma referência.
+
+@ 0 5 0 17864de0e29890171ed6dc2ee11ab219
++ Reconstruir não é de graça. Uma atualização por lente aloca um objeto por nível em que desce, e
++ uma coleção que cresce um elemento de cada vez aloca a cada passo. Para uma edição ocasional
++ isso é desprezível, porque as alocações são jovens e de vida curta. Para um parser que preenche
++ um mapa de dez mil entradas, um codec que prepara a sua saída ou um laço que acumula um
++ resultado, pode ser a maior parte do tempo de execução.

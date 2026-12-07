@@ -1,0 +1,15 @@
+jiku 2 language
+
+% 0 1 0 114f576f1aac0dbc17b0188744a24c3d
+
+@ 1 1 0 1bd599f41cd576ca1f0e45789b6945b6
++   term exclusivo
+
+% 2 1 0 18c69657fd6125fe133801d3a3ddc779
+
+@ 0 3 0 022a51219bd8e58c09b0f6da2f49d5bc
++       Descreve uma referência que é a única que pode escrever em um valor mutável. O compilador
++       verifica que não existe um segundo escritor, de modo que uma mudança feita por meio de
++       uma referência exclusiva não pode surpreender nenhum outro código.
+
+@ 1 1 0 16d598e800a4ed421d492b45b375c8f1

@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 3 0 10601aa65af829ca0a62bcb6fe31537c
++ Setiap koleksi bersifat [imutabel][immutable]. `define` dan `omit` memberikan map baru, dan `ages`
++ tidak berubah setelah keduanya, sebagaimana dituntut oleh
++ [imutabilitas](../../philosophy/immutability.md) dari setiap nilai yang dibagikan.
++ [Flag bit](flags.md) menyimpan sebuah set case dari sebuah enumerasi dalam satu word.
+
+@ 0 4 0 0c8ca1f94acb7a110a090709f1cec11e
++ Hanya builder yang dapat menulis ke map itu, dan builder tidak dapat meninggalkan bloknya:
++ menyimpan referensi kepadanya untuk nanti merupakan galat kompilasi. Jadi map itu imutabel sejak
++ `build` mengembalikan nilai, dan sama dengan map lain mana pun yang memiliki entri-entri yang sama,
++ bagaimanapun map itu dibuat. Pengisian di tempat di bawah pemilik tunggal adalah
++ [mutasi yang diperiksa](../../philosophy/checked-mutation.md).

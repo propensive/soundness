@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 3 0 10601aa65af829ca0a62bcb6fe31537c
++ Toda colección es [inmutable]. `define` y `omit` dan mapas nuevos, y `ages` no cambia después
++ de ninguno de los dos, como pide la [inmutabilidad](../../philosophy/immutability.md) de todo
++ valor que se comparte. [Indicadores de bits](flags.md) contiene un conjunto de casos de una
++ enumeración en una sola palabra.
+
+@ 0 4 0 0c8ca1f94acb7a110a090709f1cec11e
++ Solo el builder puede escribir en el mapa, y el builder no puede salir de su bloque: guardar
++ una referencia a él para más tarde es un error de compilación. Así, el mapa es inmutable desde
++ el momento en que `build` retorna, e igual a cualquier otro mapa con las mismas entradas, se
++ haya construido como se haya construido. Llenar en su sitio bajo un único dueño es la [mutación
++ comprobada](../../philosophy/checked-mutation.md).

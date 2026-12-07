@@ -1,0 +1,5 @@
+jiku 2 release
+
+@ 0 1 0 1200120ae870bd3d0f584e2695ec444b
++ discipline as freezing an array, [checked mutation](../../philosophy/checked-mutation.md), and
++ it is what makes the immutability below free, not copied.

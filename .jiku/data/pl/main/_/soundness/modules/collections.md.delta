@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 3 0 10601aa65af829ca0a62bcb6fe31537c
++ Każda kolekcja jest [niemutowalna][niemutowalny]. `define` i `omit` dają nowe mapy, a `ages`
++ po obu pozostaje bez zmian, tak jak [niemutowalność](../../philosophy/immutability.md)
++ wymaga od każdej wartości, która jest współdzielona. [Flagi bitowe](flags.md) przechowują zbiór
++ przypadków wyliczenia w jednym słowie.
+
+@ 0 4 0 0c8ca1f94acb7a110a090709f1cec11e
++ Do mapy może pisać tylko budowniczy, a budowniczy nie może opuścić swojego bloku: zachowanie
++ referencji do niego na później jest błędem kompilacji. Mapa jest więc niemutowalna od chwili,
++ gdy `build` zwraca wynik, i równa każdej innej mapie z tymi samymi wpisami, niezależnie od tego,
++ jak tamtą utworzono. Wypełnianie w miejscu pod jednym właścicielem to
++ [sprawdzana mutacja](../../philosophy/checked-mutation.md).

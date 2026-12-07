@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 5 0 1051a6da44e5c1ce0b0491b70d5fd9e8
++ `freeze` özel süzgeci tüketir ve derleyicinin ayrılık denetimi `filter`'ın sonraki her
++ kullanımını reddeder. Verdiği şey dondurulmuş biçimdir; bu biçim iş parçacıkları arasında paylaşılabilir,
++ bir veri yapısında tutulabilir ve her yerden sorgulanabilir, ama asla üzerine yazılamaz. Bu,
++ bir diziyi dondurmakla aynı disiplindir, yani
++ [denetimli değişikliktir](../../philosophy/checked-mutation.md), ve aşağıdaki değişmezliği
++ kopyalı değil bedava kılan şey budur.

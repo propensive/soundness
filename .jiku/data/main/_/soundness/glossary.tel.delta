@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 2 0 0 16c9994539f6cc8e0f6e521feffaa4df
++ define exclusive
++   link  /doc/philosophy/checked-mutation.md
++   definition
++       Describes a reference which is the only one that may write to a mutable value. The
++       compiler checks that no second writer exists, so a change made through an exclusive
++       reference cannot surprise any other code.
++
+
+@ 1 0 0 056a6c84f04ce7271a55b70321265768
++   link  /doc/philosophy/checked-mutation.md

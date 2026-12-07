@@ -1,6 +1,64 @@
 jiku 2 language
 
-@ 0 3 0 11d3a506df59e74815430f822edcd165
-+ Współdzielone komórki są narzędziem niskopoziomowym, a zbiór bibliotek używa ich tam, gdzie
-+ przedmiotem jest współbieżność: przy nadzorowaniu zadań, akumulowaniu błędów w zasięgu i w
-+ pierścieniach przekazywania pod jądrem strumieniowym. Nie modeluje się nimi wartości.
+@ 0 6 0 0a85f1331f79d2b605aff98bcc966ecd
++ Wartość, która jest współdzielona, się nie zmienia. Raz skonstruowana niemutowalna wartość
++ pozostaje taka, jaka była, a każda operacja, która by ją zmieniła, zwraca zamiast tego nową
++ wartość. Eliminuje to całe kategorie błędów – niespodzianki związane z aliasowaniem, wyścigi
++ danych i zmiany odczuwane na odległość – i sprawia, że wartość można bezpiecznie przekazać
++ dowolnemu wątkowi lub zasięgowi bez kopiowania obronnego. Jej znaczenie jest ustalone w chwili
++ jej utworzenia i nie może go unieważnić kod działający gdzieś indziej.
+
+@ 0 5 0 02b63d65c20af32b155686bcc745b234
++ Gwarancja leżąca u podstaw jest taka, że żadna referencja nie obserwuje zmiany, której sama nie
++ dokonała. Niemutowalność jest jednym z dwóch sposobów jej dotrzymania. Drugim jest pozwolić
++ wartości się zmieniać, podczas gdy kompilator dowodzi, że ma ona jednego piszącego, czyli
++ [sprawdzana mutacja](checked-mutation.md). Te dwa sposoby ze sobą nie konkurują. Wartość jest
++ budowana lub strumieniowana pod drugim, a publikowana pod pierwszym.
+
+@ 0 4 0 021819ff4d421c94109ca13f15b26463
++ Niemutowalność jest faktem dotyczącym referencji i nie potrzebuje drugiej rodziny typów. `Data`
++ to tablica bajtów, przez którą żadna referencja nie może pisać, i to samo dotyczy zamrożonej
++ tablicy, zamrożonego filtra Blooma i `Dag`. Każde z nich zostało wypełnione w miejscu przez
++ swojego jedynego właściciela, a potem [zamrożone](checked-mutation.md), co oznaczało oddanie
++ prawa do zapisu i nie skopiowało niczego.
+
+@ 0 1 0 0715f4e5d2b53d3a14c52cbf6309a3c9
++ ## Gdzie wartość powinna być niemutowalna
+
+@ 0 1 0 0ed813d51eaf70c31ec86cf1bf749e9a
++ Sprawdzianem jest to, czy wartość będzie trzymać więcej niż jedna strona.
+
+@ 0 4 0 185e432932f9dc6e0043060fc3c2dd65
++ **To, co przekracza granicę, jest niemutowalne.** Wynik metody publicznej, komunikat wysłany do
++ innego zadania, wpis w pamięci podręcznej i pole klasy case – wszystkie trzyma kod, którego
++ autor nie widzi. `Text`, `List`, `Map`, `Set`, `Data`, `Json` i każdy błąd są z tego powodu
++ niemutowalne, podobnie jak każda kolekcja zwracana przez metodę.
+
+@ 0 3 0 0cb3855742c7159f03bbf01c638114bf
++ **To, co edytuje się rzadko, jest niemutowalne.** Konfiguracja, która zmienia się raz na
++ godzinę, albo dokument z jednym podmienionym polem nic nie zyskuje na zapisie w miejscu.
++ Soczewka jest krótsza, a poprzednia wartość pozostaje dostępna dla każdego, kto wciąż ją trzyma.
+
+@ 0 3 0 02459541b252dafc0c098fe840d6a7da
++ **To, co ma historię, jest niemutowalne.** Stos cofania, różnica między dwiema wersjami i ekran
++ terminala porównywany z poprzednim potrzebują nienaruszonej starej wartości. Przy niemutowalnych
++ wartościach jej zachowanie kosztuje jedną referencję.
+
+@ 0 5 0 1c2daf6dc122097b0d41d8d49d99b116
++ Odbudowa nie jest darmowa. Aktualizacja przez soczewkę alokuje jeden obiekt na każdy poziom, po
++ którym schodzi, a kolekcja powiększana po jednym elemencie alokuje na każdym kroku. Przy
++ sporadycznej edycji jest to pomijalne, bo alokacje są młode i krótkotrwałe. Dla parsera
++ wypełniającego mapę o dziesięciu tysiącach wpisów, kodeka przygotowującego swoje wyjście czy
++ pętli akumulującej wynik może to być większość czasu działania.
+
+@ 0 5 0 0903b4c03abaff181f2519ec28d83141
++ Niemutowalność była kiedyś odpowiedzią także tam, ponieważ mutowalnej struktury nie dało się
++ uczynić bezpieczną, a alokacja była ceną bezpieczeństwa. Już nie jest. Struktura, która jest
++ wypełniana, ma jednego właściciela, kompilator potrafi to udowodnić, więc wypełnia się ją
++ w miejscu i zamraża, gdy jest kompletna. Niemutowalna wartość jest tym, co otrzymuje reszta
++ programu.
+
+@ 0 3 0 11c1376aacfcb9e5055a4892e5725ee8
++ Zobacz [sprawdzaną mutację](checked-mutation.md), by dowiedzieć się, jak bezpiecznie zmienia się
++ wartość w miejscu, oraz [stany niemożliwe](impossible-states.md), by poznać pokrewną dyscyplinę
++ dotyczącą tego, czym może być wartość.

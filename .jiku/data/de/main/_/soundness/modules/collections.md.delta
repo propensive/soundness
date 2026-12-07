@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 3 0 10601aa65af829ca0a62bcb6fe31537c
++ Jede Collection ist [unveränderlich]. `define` und `omit` liefern neue Maps, und `ages` ist nach
++ beiden unverändert, wie es die [Unveränderlichkeit](../../philosophy/immutability.md) von jedem
++ Wert verlangt, der geteilt wird. [Bit-Flags](flags.md) halten eine Menge von Fällen einer
++ Aufzählung in einem einzigen Wort.
+
+@ 0 4 0 0c8ca1f94acb7a110a090709f1cec11e
++ Nur der Builder kann in die Map schreiben, und der Builder kann seinen Block nicht verlassen:
++ Eine Referenz auf ihn für später aufzubewahren, ist ein Kompilierfehler. Also ist die Map ab dem
++ Moment unveränderlich, in dem `build` zurückkehrt, und gleich jeder anderen Map mit denselben
++ Einträgen, wie auch immer jene entstanden ist. Das Füllen an Ort und Stelle unter einem einzigen
++ Besitzer ist [geprüfte Veränderung](../../philosophy/checked-mutation.md).

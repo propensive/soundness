@@ -143,7 +143,8 @@ Out.println(frozen.hits(t"fourth").inspect)
 `freeze` consumes the exclusive filter, and the compiler's separation checking rejects any
 later use of `filter`. What it gives is the frozen form, which may be shared across threads,
 held in a data structure and queried from anywhere, but never written to. This is the same
-discipline as freezing an array, and it is what makes the immutability below free, not copied.
+discipline as freezing an array, [checked mutation](../../philosophy/checked-mutation.md), and
+it is what makes the immutability below free, not copied.
 
 ### Immutability
 

@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 1ad5a6cf193e8b5710816907abce7039
++ nenhum dos dois, como a [imutabilidade](../../philosophy/immutability.md) exige de todo valor
++ que é partilhado. [Flags de bits](flags.md) guarda um conjunto de casos de uma enumeração numa
++ única palavra.

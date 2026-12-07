@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 3 0 10601aa65af829ca0a62bcb6fe31537c
++ Ogni collezione è [immutabile]. `define` e `omit` danno nuove mappe, e `ages` resta invariata dopo
++ entrambe, come l'[immutabilità](../../philosophy/immutability.md) richiede a ogni valore condiviso.
++ [I flag di bit](flags.md) contengono un insieme di casi di un'enumerazione in un'unica parola.
+
+@ 0 4 0 0c8ca1f94acb7a110a090709f1cec11e
++ Solo il builder può scrivere sulla mappa, e il builder non può uscire dal suo blocco: conservarne
++ un riferimento per dopo è un errore di compilazione. Così la mappa è immutabile dal momento in cui
++ `build` restituisce il controllo, ed è uguale a qualunque altra mappa con le stesse voci, comunque
++ sia stata creata. Riempire sul posto sotto un unico proprietario è
++ [mutazione verificata](../../philosophy/checked-mutation.md).

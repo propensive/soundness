@@ -1,0 +1,223 @@
+jiku 2 language
+
+@ 0 1 0 134510b03c72fde30bcca623f14d44ea
++ # Mutação verificada
+
+@ 0 6 0 02325c700e7206be10d4cae93ac1598a
++ Alterar um valor no lugar é seguro quando só uma referência pode fazê-lo. Todo perigo do estado
++ mutável — uma coleção alterada enquanto é lida, um buffer escrito por duas threads, um
++ resultado que muda depois de retornado — precisa de uma segunda parte que consiga ver a
++ mudança. A verificação de separação permite ao compilador provar que não há nenhuma, de modo
++ que um array mutável, um builder de mapa ou o estado de um parser é uma parte comum e
++ verificada de uma API, e é a estrutura preferida onde quer que seja mais rápida do que
++ reconstruir.
+
+@ 0 3 0 07c9e734057c658305fd4de150289869
++ A regra é mutação ou compartilhamento, e nunca os dois ao mesmo tempo. Um valor com um único
++ escritor pode mudar. Um valor com muitos detentores não pode, e é [imutável](immutability.md).
++ O congelamento transforma o primeiro no segundo.
+
+@ 0 1 0 1e754297eb67a7c913bbb5ed3c907eae
++ ## Um único escritor
+
+@ 0 2 0 1957530209bdc5540672ab7715d92414
++ Uma referência a um valor mutável é *exclusiva* ou não é. Qualquer referência pode ler. Só uma
++ exclusiva pode escrever, e há no máximo uma delas por vez:
+
+% 2 1 0 15faa7b154ef2dc70803d200670e5962
+
+% 3 1 0 0c6c6470528733030e527a07f6befdc2
+
+% 4 1 0 10fa8ea12067560a1cd71d5e783787b9
+
+% 0 1 0 19ddf0d9bedd42ef154d158eef9da269
+
+% 0 1 0 1fbd4f77df6eed971186f976f7ceed9d
+
+% 0 1 0 14ba72b9c90c52720de9f93128916455
+
+% 0 1 0 0334152ed47bec301ce635ff6df68e98
+
+% 1 1 0 136a3c74770090251efa3eab65d79c66
+
+@ 0 4 0 04056ae6c85ef2a00a6c4cac3cc95255
++ `Array.allocate` dá o array ao código que o pediu, e esse código escreve nele diretamente, sem
++ invólucro e sem cópia. O que ele não pode fazer é deixar que exista um segundo escritor.
++ Entregar o array a duas tarefas que escrevem nele é um erro de compilação, porque cada uma
++ veria mudanças feitas pela outra.
+
+@ 0 5 0 0ffea49a1eb6c80806df656121c58b26
++ O mesmo vale para todo tipo mutável da coleção. Um método que altera seu receptor é declarado
++ como um método `update`, e só pode ser chamado por meio de uma referência exclusiva. É assim
++ que uma `Topology` acrescenta uma aresta e um filtro de Bloom um elemento, e é assim que o
++ `Cursor` de um parser avança. Quem tem uma referência comum pode ler os três e não pode alterar
++ nenhum.
+
+@ 0 1 0 11179ecf32ba01db16b1ee7ce6ffd2ee
++ ## Congelamento
+
+@ 0 2 0 01975bbd943676980e27764f2205c14a
++ Um valor que foi preenchido costuma ser desejado por mais de uma parte. `freeze` recebe a
++ referência exclusiva e devolve uma imutável para o mesmo objeto:
+
+% 2 1 0 1992a44702cf04ea1a4be9d2a0b7c4bc
+
+% 3 1 0 148b5f163a5480031e7028a35d48adc4
+
+% 4 1 0 1f6d40edb3b27f0b0460d3b6a7e73cb1
+
+% 0 1 0 1e2da81021d40aba05b19a35c5609d39
+
+% 0 1 0 00ae948b705e7414130ecbfb65ddee85
+
+% 1 1 0 01510d3a78f791351c67bd8307624418
+
+@ 0 3 0 07cf27c87db560aa0007f681b90f803d
++ Nada é copiado. O array em `frozen` é o array que foi preenchido, e é imutável porque a única
++ referência que podia escrever nele foi abandonada. Um array congelado é, portanto, o mesmo tipo
++ sem escritor, e um `Data` é exatamente isso para bytes.
+
+@ 0 5 0 143d7b0050adf77b0883d1bf54afe6b6
++ Estruturas maiores seguem o mesmo percurso. Uma `Topology` é editada no lugar enquanto um grafo
++ é montado, e `Dag(topology)` a consome para dar um grafo imutável que nunca pode ser editado
++ pelas costas de quem o detém. Um filtro de Bloom é preenchido com `add` e congelado antes de
++ ser compartilhado. O caminho de volta é `thaw`, que dá uma *cópia* exclusiva, já que o original
++ congelado pode ter outros leitores que precisam continuar a vê-lo inalterado.
+
+@ 0 1 0 02f19738e57444eb142f932219d8dddd
++ ## Emprestar um builder
+
+@ 0 1 0 099adeaf7290738b1541c63dde0a89d3
++ Muitas vezes o estágio mutável não tem vida própria, e um bloco basta para contê-lo:
+
+% 2 1 0 0a28adf75edac5130a63713d029b7b01
+
+% 3 1 0 18acdae30f8d50080058635803aed9c3
+
+% 4 1 0 1971ac923fa3fc481a9e5e8753a0390d
+
+% 0 1 0 036e3d18961ea15012c1a11ed7c15bb9
+
+% 0 1 0 11e84dd3395ae40706ff932a92a6dd4f
+
+% 0 1 0 0242fd058a6ed51b174516bb8f02d8b9
+
+% 0 1 0 08ee33db6bc61a321dd907dc77496e1e
+
+% 1 1 0 04a4809381a7bb851936b7b67c58b3b8
+
+@ 0 5 0 0d6241aec6f7dace1f49820758f5d731
++ `Map.build` empresta ao bloco um builder, e o builder não pode sair. Guardar uma referência a
++ ele para depois não compila. Assim, quando o bloco retorna, seu único escritor já não existe, e
++ `court` é um `Map` imutável comum, igual a qualquer outro com as mesmas entradas.
++ `Array.scribe`, `Text.build` e `Data.build` emprestam um escritor da mesma maneira, e a maioria
++ dos valores montados a partir de muitas partes é feita por um deles.
+
+@ 0 1 0 0c24429e7f176afa09875b8a1416b8a3
++ ## Por que mutar
+
+@ 0 1 0 0b448f50f8a06e430519bb90ee16c8ea
++ Porque é mais rápido, muitas vezes por um fator grande, e já não custa nada em segurança.
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 7 0 0e5938d335baedc51dafc7756dc4c221
++ column  Trabalho
++ column  Sem mutação
++ column  Com ela
++ row  preencher um mapa  uma nova árvore para cada entrada  uma tabela plana escrita no lugar
++ row  preparar bytes de saída  um elemento encaixotado para cada byte  um array plano de bytes
++ row  percorrer uma origem  uma nova célula para cada elemento  um iterador que não aloca nada
++ row  ler a entrada  uma cópia de cada bloco  uma janela para o próprio buffer
+
+% 1 1 0 10ee2145b851764105ad28786e6259e7
+
+@ 0 5 0 00eb62e8fbd07f7806d429e8922bc4ce
++ Um mapa de cinco entradas ou mais que é preenchido por meio de `Map.build` é uma tabela de hash
++ plana. Ele é construído entre duas vezes e meia e sete vezes mais rápido do que a árvore
++ persistente que substituiu, e é lido de cinco a seis vezes mais rápido. Os codecs de compressão
++ preparam sua saída em arrays planos de bytes que o dono deles faz crescer. O núcleo de
++ streaming entrega a um parser uma janela para o seu buffer e não copia nada, o que só é correto
++ porque um `Stream` é exclusivo, com um único consumidor.
+
+@ 0 4 0 04e0bf266e8d515612493b7c066244f2
++ Cada um desses casos já foi escrito com estruturas imutáveis, ou com estruturas mutáveis que o
++ compilador não conseguia ver. O primeiro era lento e o segundo era uma promessa em um
++ comentário. A regra de design agora é escolher a estrutura para o trabalho. Um valor que está
++ sendo construído, transmitido em stream ou acumulado é mutável e tem um único dono. Um valor
++ que é publicado é congelado.
+
+@ 0 1 0 00f34d32b8242ea30c20ee68fb4b1c5b
++ ## Escopos e células compartilhadas
+
+@ 0 1 0 16e872f2b28f99651ae280f2cbe03bf0
++ Dois tipos de mutação são mantidos seguros por algo que não é um dono único.
+
+@ 0 5 0 13af18f09d9cbe6016cbd399f722efcf
++ Um **`Canvas`**, obtido ao abrir um [raster](/doc/soundness/modules/images.md) para escrita,
++ muta pixels no lugar, porque gerar uma imagem grande uma chamada de função de pixel por vez é a
++ forma errada para um algoritmo de desenho. A mutação é confinada ao bloco `open` e restrita
++ pela concessão `Write`, e `snapshot` tira uma cópia independente para qualquer coisa que
++ precise sobreviver ao bloco.
+
+@ 0 6 0 0a8e15aefea063fe0e716c0e2b0e99b9
++ Uma **célula atômica** é a exceção deliberada. Todo o propósito de um `Atomic[Int]` ou de um
++ `Atomic.Ref[State]` é que duas threads vejam um mesmo local, então nenhuma análise de aliasing
++ pode ajudar, e nenhuma é tentada. O que a substitui é uma garantia diferente. O local é uma
++ única palavra de máquina, e toda operação sobre ele é indivisível, então não há estado
++ intermediário para outra thread observar. O tipo não promete que a mutação é invisível. Promete
++ que ela não pode ser flagrada pela metade.
+
+@ 0 3 0 0e3023c2c745f16610f073cc91b7e76c
++ É por isso que as operações têm o nome do valor que devolvem. `count.ere(_ + 1)` produz o valor
++ que deslocou, e `count.since(_ + 1)` o valor que instalou, de modo que quem chama consegue
++ saber se foi ele, e não outro, quem fez a transição:
+
+% 2 1 0 0415f99d8999e3450225fae788aa431a
+
+% 3 1 0 00fd24ccf75c521411a43b80fafd8940
+
+% 4 1 0 089abcc0a749eb771ed8d745bc4e9852
+
+% 0 1 0 1673e2b6ab600dac1654a0c5e24eff3e
+
+% 1 1 0 07ca53e1605b0ff40a810b4aabcb1e78
+
+@ 0 3 0 080489171dd29eac130de2ae8492445e
++ Células compartilhadas são uma ferramenta de baixo nível, usada onde a concorrência é o
++ assunto: supervisionar tarefas, acumular erros ao longo de um escopo e os anéis de passagem por
++ baixo do núcleo de streaming. Não é assim que um valor é modelado.
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Quanto custa
+
+@ 0 4 0 15b077bc8535a5dd1148f2b5831c0817
++ **A posse aparece nas assinaturas.** Um array exclusivo é um `Array[Int]^` e um congelado é um
++ `Array[Int]^{}`. Um parâmetro que assume a posse é marcado com `consume`, e um método que
++ escreve é um método `update`. Isso é sintaxe que um leitor precisa aprender, e ela se propaga a
++ toda assinatura pela qual o valor passa.
+
+@ 0 4 0 0c31d17c9a399ecb06af4f1bd3bfb13c
++ **Algumas formas familiares são recusadas.** Uma `var` não pode guardar um buffer exclusivo,
++ uma closure que captura um deles se torna ela mesma exclusiva, e duas visões de uma mesma
++ estrutura mutável não podem ambas escrever. Código que está correto mas se apoia em aliasing
++ precisa ser remodelado antes de compilar, e uma dúzia de módulos ainda não passa pela
++ verificação de separação por esse motivo.
+
+@ 0 5 0 0d60f5bdd3a1d7191258d0a103dd880e
++ **A prova tem um núcleo de confiança.** O próprio `freeze` é escrito com uma válvula de escape
++ do verificador. Ele é correto porque `consume` aposenta o escritor, mas esse argumento é feito
++ por seu autor. Cada uma dessas válvulas traz uma etiqueta que nomeia sua justificativa, e o
++ número delas em cada arquivo é contado e só pode cair. O [roteiro de
++ segurança](../roadmap/safety.md) as acompanha até zero.
+
+@ 0 3 0 16dcc08e0636ea36077477ca0df37dca
++ A troca em relação à imutabilidade em toda parte é favorável. As anotações são pagas uma vez,
++ por quem escreve a estrutura. A velocidade é aproveitada por todos os que a chamam, e a
++ garantia de que nenhuma referência vê uma mudança que não fez é a mesma que a imutabilidade
++ dava.
+
+@ 0 3 0 0703832ee7d54853159277bccbafa65d
++ Veja [verificação de capturas](capture-checking.md) para a análise que prova que um escritor
++ está sozinho, [imutabilidade](immutability.md) para os valores que resultam, e [custo
++ zero](zero-cost.md) para saber por que a prova não deixa nada para trás em tempo de execução.

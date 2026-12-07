@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 5 0 1051a6da44e5c1ce0b0491b70d5fd9e8
++ `freeze` konsumuje filtr na wyłączność, a sprawdzanie separacji w kompilatorze odrzuca każde
++ późniejsze użycie `filter`. W zamian daje postać zamrożoną, którą można współdzielić między
++ wątkami, przechowywać w strukturze danych i odpytywać z dowolnego miejsca, ale nigdy do niej
++ nie zapisywać. To ta sama dyscyplina co zamrażanie tablicy,
++ [sprawdzana mutacja](../../philosophy/checked-mutation.md), i to dzięki niej opisana niżej
++ niemutowalność jest darmowa, a nie kopiowana.

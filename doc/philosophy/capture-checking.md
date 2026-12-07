@@ -80,7 +80,9 @@ compiles.
 The modules that depend on this — the kernel itself and its immediate consumers — are
 compiled with separation checking enabled, so the guarantee is checked rather than
 documented. This is what allows a zero-copy design to be offered as an ordinary API
-instead of as an unsafe one with a warning attached.
+instead of as an unsafe one with a warning attached. The same analysis lets an array, a
+map builder or a graph be changed in place by its single owner, which is
+[checked mutation](checked-mutation.md).
 
 ## What the compiler asks of you
 
