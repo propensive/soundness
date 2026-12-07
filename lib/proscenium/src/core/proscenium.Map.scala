@@ -99,16 +99,71 @@ object Map extends scala.caps.Pure:
   // carries with it, and keeps when a key is added or removed, when it is concatenated, and
   // when its values are mapped. An operation which makes a map of *other* keys builds it
   // afresh, by the instance found there.
+  //
+  // A map from `Int`s or `Long`s is a table of those, with nothing boxed (see `Unboxed`), and
+  // its values are unboxed too if they are `Int`s, `Long`s or `Double`s. That is decided
+  // where `build` is called, by the `Shape` found for the types it is called with: a call
+  // which knows its key type only as a type parameter finds the generic one, and makes the
+  // generic table, whatever the keys turn out to be.
   def build[key, value](lambda: Builder[key, value]^ => Unit)
-    ( using discernible: key is Discernible )
+    ( using discernible: key is Discernible, shape: Shape[key, value] )
   :   Map[key, value] =
 
+    // An unboxed table tells its keys apart as primitives, which is what their own instance
+    // does; with any other in scope, the map is the one that instance asks for.
+    val filler: Unboxed.Boxed | Null = if discernible.native then shape.filler() else null
+
     val builder: Builder[key, value]^ =
-      if discernible.native then new Builder[key, value]()
+      if filler != null then new Builder[key, value](null, filler)
+      else if discernible.native then new Builder[key, value]()
       else new Builder[key, value](Hashtable.policy(discernible))
 
     lambda(builder)
     of(builder.result())
+
+  object Shape extends Shape.Keyed:
+    // Those which are found for more than one type, shared by them all.
+    private[proscenium] object Boxes extends Shape[Any, Any]:
+      private[proscenium] def filler(): Unboxed.Boxed | Null = null
+
+    private[proscenium] object IntKeys extends Shape[Int, Any]:
+      private[proscenium] def filler(): Unboxed.Boxed | Null = new Unboxed.IntRefFiller()
+
+    private[proscenium] object LongKeys extends Shape[Long, Any]:
+      private[proscenium] def filler(): Unboxed.Boxed | Null = new Unboxed.LongRefFiller()
+
+    // For any types: the generic table.
+    trait Generic extends scala.caps.Pure:
+      given boxed: [key, value] => Shape[key, value] = Boxes.asInstanceOf[Shape[key, value]]
+
+    // For keys which are primitives, and values of any type: unboxed keys.
+    trait Keyed extends Generic:
+      given intKeyed: [value] => Shape[Int, value] = IntKeys.asInstanceOf[Shape[Int, value]]
+      given longKeyed: [value] => Shape[Long, value] = LongKeys.asInstanceOf[Shape[Long, value]]
+
+    given intInt: Shape[Int, Int]:
+      private[proscenium] def filler(): Unboxed.Boxed | Null = new Unboxed.IntIntFiller()
+
+    given intLong: Shape[Int, Long]:
+      private[proscenium] def filler(): Unboxed.Boxed | Null = new Unboxed.IntLongFiller()
+
+    given intDouble: Shape[Int, Double]:
+      private[proscenium] def filler(): Unboxed.Boxed | Null = new Unboxed.IntDoubleFiller()
+
+    given longInt: Shape[Long, Int]:
+      private[proscenium] def filler(): Unboxed.Boxed | Null = new Unboxed.LongIntFiller()
+
+    given longLong: Shape[Long, Long]:
+      private[proscenium] def filler(): Unboxed.Boxed | Null = new Unboxed.LongLongFiller()
+
+    given longDouble: Shape[Long, Double]:
+      private[proscenium] def filler(): Unboxed.Boxed | Null = new Unboxed.LongDoubleFiller()
+
+  // Which table `build` makes for a key type and a value type: an unboxed one, for those
+  // which have one, and otherwise the generic table. An instance is found for any two types.
+  sealed abstract class Shape[key, value] extends scala.caps.Pure:
+    // A new filler of the unboxed table, or `null` for the generic one.
+    private[proscenium] def filler(): Unboxed.Boxed | Null
 
   // The instance a map carries, if it keeps its keys by one other than `==` and `##`.
   private def policy(map: sci.Map[?, ?]): Hashtable.Policy | Null =
@@ -158,9 +213,15 @@ object Map extends scala.caps.Pure:
   // A builder for keys kept by another policy than the universal one has that `policy`, and
   // keeps each slot's hash in `wide`, in full, where the universal table keeps `hashes`:
   // every operation asks first which it is.
-  final class Builder[key, value] private[proscenium] (policy: Hashtable.Policy | Null)
+  //
+  // A builder of an unboxed table (see `Unboxed`) has a `filler`, which holds everything:
+  // the operations here reach it boxed, and `update`, which knows the types where it is
+  // called, reaches it directly.
+  final class Builder[key, value] private[proscenium]
+    ( policy: Hashtable.Policy | Null, val filler: Unboxed.Boxed | Null )
   extends scala.caps.Mutable:
-    private[proscenium] def this() = this(null)
+    private[proscenium] def this(policy: Hashtable.Policy | Null) = this(policy, null)
+    private[proscenium] def this() = this(null, null)
 
     private var slots: scala.Array[Any]^ = new scala.Array[Any](Hashtable.Compact << 1)
     private var hashes: scala.Array[Int]^ = new scala.Array[Int](0)
@@ -168,10 +229,11 @@ object Map extends scala.caps.Pure:
     private var shift: Int = if policy == null then Hashtable.Shift else Hashtable.WideShift
     private var count: Int = 0
 
-    def size: Int = count
+    def size: Int = if filler != null then filler.held else count
 
     def defines(key: key): Boolean =
-      if policy != null then
+      if filler != null then filler.holds(key)
+      else if policy != null then
         if wide.length == 0 then Hashtable.scan(slots, count, key, policy) >= 0
         else Hashtable.find(slots, wide, shift, key, policy) >= 0
       else
@@ -180,8 +242,12 @@ object Map extends scala.caps.Pure:
         if hashes.length == 0 then Hashtable.scan(slots, count, marked) >= 0
         else Hashtable.find(slots, hashes, shift, marked) >= 0
 
-    update def update(key: key, value: value): Unit =
-      if policy != null then fill(key, value, policy) else fill(key, value)
+    // Writes an entry, boxed. `map(key) = value` is `update`, below, which comes here unless
+    // it can do better.
+    update def put(key: key, value: value): Unit =
+      if filler != null then filler.place(key, value)
+      else if policy != null then fill(key, value, policy)
+      else fill(key, value)
 
     private update def fill(key: key, value: value): Unit =
       val marked = Hashtable.marked(key)
@@ -295,7 +361,8 @@ object Map extends scala.caps.Pure:
       shift -= 1
 
     private[proscenium] update def result(): sci.Map[key, value] =
-      if policy != null then
+      if filler != null then filler.finish().asInstanceOf[sci.Map[key, value]]
+      else if policy != null then
         // A map which keeps another policy is always a table, however few its entries: the
         // standard library's small maps would compare its keys by `==`.
         if wide.length == 0 then tabulate(policy)
@@ -314,6 +381,64 @@ object Map extends scala.caps.Pure:
         // [transfer] freeze: as for the slots
         val stored = scala.caps.unsafe.unsafeAssumePure(hashes)
         new FlatMap[key, value](table, stored, shift, count)
+
+  // `map(key) = value` on a builder. Where the types are known to be those of an unboxed
+  // table, and the builder is filling one, the entry is written to it as primitives.
+  extension [key, value](builder: Builder[key, value]^)
+    inline def update(key: key, value: value): Unit =
+      scala.compiletime.summonFrom:
+        case given (`key` =:= Int) => scala.compiletime.summonFrom:
+          case given (`value` =:= Int) => builder.filler match
+            case filler: Unboxed.IntIntFiller =>
+              filler.put(key.asInstanceOf[Int], value.asInstanceOf[Int])
+
+            case _ => builder.put(key, value)
+
+          case given (`value` =:= Long) => builder.filler match
+            case filler: Unboxed.IntLongFiller =>
+              filler.put(key.asInstanceOf[Int], value.asInstanceOf[Long])
+
+            case _ => builder.put(key, value)
+
+          case given (`value` =:= Double) => builder.filler match
+            case filler: Unboxed.IntDoubleFiller =>
+              filler.put(key.asInstanceOf[Int], value.asInstanceOf[Double])
+
+            case _ => builder.put(key, value)
+
+          case _ => builder.filler match
+            case filler: Unboxed.IntRefFiller =>
+              filler.put(key.asInstanceOf[Int], value)
+
+            case _ => builder.put(key, value)
+
+        case given (`key` =:= Long) => scala.compiletime.summonFrom:
+          case given (`value` =:= Int) => builder.filler match
+            case filler: Unboxed.LongIntFiller =>
+              filler.put(key.asInstanceOf[Long], value.asInstanceOf[Int])
+
+            case _ => builder.put(key, value)
+
+          case given (`value` =:= Long) => builder.filler match
+            case filler: Unboxed.LongLongFiller =>
+              filler.put(key.asInstanceOf[Long], value.asInstanceOf[Long])
+
+            case _ => builder.put(key, value)
+
+          case given (`value` =:= Double) => builder.filler match
+            case filler: Unboxed.LongDoubleFiller =>
+              filler.put(key.asInstanceOf[Long], value.asInstanceOf[Double])
+
+            case _ => builder.put(key, value)
+
+          case _ => builder.filler match
+            case filler: Unboxed.LongRefFiller =>
+              filler.put(key.asInstanceOf[Long], value)
+
+            case _ => builder.put(key, value)
+
+        case _ =>
+          builder.put(key, value)
 
   // The entries of `map` laid out for a perfect hash of its keys, which `make` supplies as a
   // `PerfectMap` over whatever slots it is given: it is made once over none, to ask where each

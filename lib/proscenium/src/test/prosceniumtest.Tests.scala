@@ -737,3 +737,122 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
           entrances.all { entrance => map.at(entrance) == entrance.act },
           map.at(Entrance(2, 0, false)) )
       . assert(_ == (50, true, Unset))
+
+    // A map built from `Int` or `Long` keys is a table of primitives. Its class is the one
+    // thing only the runtime can say; everything else must be indistinguishable.
+    suite(m"Unboxed maps"):
+      def unboxed[key, value](map: Map[key, value]): Text =
+        map.stdlib.getClass.getSimpleName.nn.tt
+
+      val squares: Map[Int, Int] = Map.build[Int, Int]: map =>
+        var index = -500
+
+        while index < 500 do
+          map(index*7919) = index*index
+          index += 1
+
+      def generic[key: Discernible, value](pairs: List[(key, value)]): Map[key, value] =
+        Map.build[key, value] { map => pairs.each { pair => map(pair(0)) = pair(1) } }
+
+      test(m"a map from integers to integers is a table of them"):
+        unboxed(squares)
+      . assert(_ == t"IntInt")
+
+      test(m"an unboxed map finds every key, zero and the negatives among them"):
+        (-500 until 500).forall { index => squares.at(index*7919) == index*index }
+      . assert(_ == true)
+
+      test(m"an unboxed map finds no key that was not put in it"):
+        (squares.at(1), squares.at(-1), squares.at(Int.MinValue), squares.defines(7919*500))
+      . assert(_ == (Unset, Unset, Unset, false))
+
+      test(m"an unboxed map has the size of its keys"):
+        (squares.size, Map.keys(squares).size, List.size(Map.values(squares)))
+      . assert(_ == (1000, 1000, 1000))
+
+      test(m"an unboxed map equals the literal with the same entries"):
+        val built = Map.build[Int, Int] { map => List(0, 1, 2, 3, 4, 5).each { n => map(n) = n*n } }
+        val literal = Map(0 -> 0, 1 -> 1, 2 -> 4, 3 -> 9, 4 -> 16, 5 -> 25)
+        built == literal && literal == built && built.## == literal.##
+      . assert(_ == true)
+
+      test(m"a key written twice to an unboxed map is one key"):
+        val map = Map.build[Int, Int]: map =>
+          map(0) = 1
+          map(7) = 1
+          map(0) = 2
+          map(7) = 3
+
+        (map.size, map.at(0), map.at(7))
+      . assert(_ == (2, 2, 3))
+
+      test(m"the builder of an unboxed map answers what it holds"):
+        var seen: (Boolean, Boolean, Boolean, Int) = (false, false, false, 0)
+
+        Map.build[Int, Int]: map =>
+          map(0) = 1
+          map(9) = 2
+          seen = (map.defines(0), map.defines(9), map.defines(8), map.size)
+
+        seen
+      . assert(_ == (true, true, false, 2))
+
+      test(m"an empty unboxed build is the empty map"):
+        Map.build[Int, Int] { map => () }
+      . assert(_ == Map.empty[Int, Int])
+
+      test(m"defining a key on an unboxed map gives a map with them all"):
+        val more = squares.define(1, -1).define(0, -2)
+        (more.size, more.at(1), more.at(0), squares.at(1), squares.at(0), more.at(7919))
+      . assert(_ == (1001, -1, -2, Unset, 0, 1))
+
+      test(m"omitting a key from an unboxed map leaves the rest"):
+        val fewer = squares.omit(0).omit(7919)
+        (fewer.size, fewer.at(0), fewer.at(7919), fewer.at(-7919), squares.size)
+      . assert(_ == (998, Unset, Unset, 1, 1000))
+
+      test(m"a map from longs to doubles is a table of them"):
+        val map = Map.build[Long, Double]: map =>
+          map(0L) = 0.5
+          map(Long.MaxValue) = 1.5
+          map(Long.MinValue) = -1.5
+          map(1L << 40) = 2.5
+
+        (unboxed(map), map.at(0L), map.at(Long.MaxValue), map.at(Long.MinValue), map.at(1L << 40),
+            map.at(1L))
+      . assert(_ == (t"LongDouble", 0.5, 1.5, -1.5, 2.5, Unset))
+
+      test(m"a map from integers to texts keeps its keys unboxed"):
+        val map = Map.build[Int, Text]: map =>
+          map(0) = t"Lear"
+          map(-1) = t"Kent"
+          map(80) = t"Fool"
+
+        (unboxed(map), map.at(0), map.at(-1), map.at(80), map.at(1))
+      . assert(_ == (t"IntRef", t"Lear", t"Kent", t"Fool", Unset))
+
+      test(m"a map from longs to integers is a table of them"):
+        val map = Map.build[Long, Int] { map => for n <- 0 to 99 do map(n.toLong << 33) = n }
+        (unboxed(map), map.size, map.at(5L << 33), map.at(5L))
+      . assert(_ == (t"LongInt", 100, 5, Unset))
+
+      test(m"a build which knows its key type only as a parameter is generic"):
+        val map = generic(List(1 -> 1, 2 -> 4, 3 -> 9, 4 -> 16, 5 -> 25))
+        (unboxed(map) == t"IntInt", map.at(3), map == Map(1 -> 1, 2 -> 4, 3 -> 9, 4 -> 16, 5 -> 25))
+      . assert(_ == (false, 9, true))
+
+      test(m"integer keys kept by another instance are not unboxed"):
+        given Int is Discernible = Discernible.by[Int] { number => (number%10).toLong }
+
+        val map = Map.build[Int, Int]: map =>
+          map(3) = 1
+          map(13) = 2
+
+        (unboxed(map) == t"IntInt", map.size, map.at(23))
+      . assert(_ == (false, 1, 2))
+
+      test(m"an unboxed map is traversed over every entry"):
+        var total = 0L
+        squares.stdlib.foreachEntry { (key, value) => total += value }
+        total
+      . assert(_ == 83333500L)

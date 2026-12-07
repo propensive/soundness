@@ -3432,3 +3432,27 @@ typeclasses that gained a tactic (`Computable`, `Connectable`) got factories for
 instances; `mitigate` inside an `inline def` cannot supply the protected call's tactic
 (delegate to a non-inline method); and `daemon[E]:` demands a pure body, so a daemon that
 also uses a tactic carries the error out through a promise.
+
+## Specialized traits cannot be capabilities (2026-12-07)
+
+`proscenium.Unboxed.Filler[key: Specialized, value: Specialized]`, the builder of an unboxed
+hash table, holds exclusive arrays and counters, and so wants to be `caps.Mutable` with
+`update` methods, as `Map.Builder` is. It cannot be: a class which extends the trait at
+particular types is rejected with "Reference `any` is not included in the allowed capture set
+{} of the self type of trait `Unboxed$$Filler$$sp$scala$Int$scala$Int`". The interface the
+compiler generates for each specialization has an empty capture set, whatever the trait it is
+generated from declares. Without `Mutable`, each `var` is then rejected unless it is
+`@untrackedCaptures`.
+
+Tag `[specialized-interface]`; 5 sites, all the state of `Unboxed.Filler`. The proof beside
+them: a filler is constructed only by a `Map.Shape`, handed straight to a `Map.Builder`, and
+reached only through it, and `Map.Builder` is the tracked, exclusive capability that `Map.build`
+lends to its block. Retiring them needs generated specialization interfaces to carry their
+trait's capture set, a compiler change.
+
+Two neighbours, found in the same work and not hatches. A specialized trait cannot extend a
+class: `inline trait Table[…] extends sci.AbstractMap[…]` crashes the JVM backend ("Invalid
+interfaces in …$sp$…"), so `Table` extends the `sci.Map` trait and each concrete class names
+`AbstractMap` first. And an `inline def build` which passes its block on to an ordinary method
+loses the check that the block's exclusive parameter does not escape: `Map.build` therefore
+stays an ordinary method, and the choice of table is a `Map.Shape` found at the call.

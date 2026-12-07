@@ -105,6 +105,7 @@ TAGS = {
   'pump-overlap':       'a pump consumes its target, which is read again afterwards',
   'quote-wall':         'a capture crossing a quote/splice boundary',
   'registry-lifetime':  'a handle smuggled through an application-lifetime registry',
+  'specialized-interface': 'a specialized trait cannot be `Mutable`: the interface generated for each specialization has an empty capture set',
   'stdio-readonly':     'a writer held through a read-only standard-streams reference',
   'iterator-inner':     'the inner iterator of `Iterator.flatMap`, held untyped because no field may hold a fresh capability',
   'stdlib-boundary':    'the stdlib iterator view minted for a stdlib or JDK API',

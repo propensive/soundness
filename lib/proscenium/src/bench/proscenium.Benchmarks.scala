@@ -67,6 +67,11 @@ enum Kept:
 enum Grown:
   case Discerned, Stdlib
 
+// A map from `Int` to `Int`: the unboxed table `Map.build` makes, the generic table of boxes,
+// and the standard library's.
+enum Unboxing:
+  case Unboxed, Generic, Stdlib
+
 // Whether the instance's own `equal` and `hash` cost more than a case class's `==` and `##`.
 enum Comparison:
   case Instance, Native
@@ -85,6 +90,10 @@ object Benchmarks extends Suite("discernible-bench", m"Proscenium key benchmarks
   given device: BenchmarkDevice = LocalhostDevice
 
   inline val size = 1024
+
+  // Small enough to stay in the nearest cache, and large enough to leave it.
+  val few: IntData = new IntData(1024)
+  val many: IntData = new IntData(1 << 20)
 
   val names: Array[String]^{} = Array.tabulate(size) { index => "player-"+index }
 
@@ -369,6 +378,11 @@ object Benchmarks extends Suite("discernible-bench", m"Proscenium key benchmarks
     assert(lookupGrownStdlibRoles() == expected, "a role is not in the grown stdlib map")
     assert(grownScenes.isInstanceOf[KeyedMap[?, ?]], "grown scenes are not in the trie")
 
+    assert(few.sound, "the maps of a few integers disagree")
+    assert(many.sound, "the maps of many integers disagree")
+    assert(few.generic.isInstanceOf[FlatMap[?, ?]], "the generic map of integers is not a table")
+    assert(few.unboxed.stdlib.isInstanceOf[Unboxed.IntInt], "the map of integers is boxed")
+
     val bench = Bench()
 
     bench(m"Look up 1024 keys of two integers")
@@ -508,3 +522,63 @@ object Benchmarks extends Suite("discernible-bench", m"Proscenium key benchmarks
     . over(Grown):
         case Grown.Discerned => '{ proscenium.Benchmarks.lookupGrownRoles() }
         case Grown.Stdlib    => '{ proscenium.Benchmarks.lookupGrownStdlibRoles() }
+
+    bench(m"Look up 1024 integer keys which are there")
+      ( target = 1*Second,
+        baseline = Unboxing.Generic,
+        comparison = Baseline(compare = Min) )
+
+    . over(Unboxing):
+        case Unboxing.Unboxed => '{ proscenium.Benchmarks.few.readUnboxed(0) }
+        case Unboxing.Generic => '{ proscenium.Benchmarks.few.readGeneric(0) }
+        case Unboxing.Stdlib  => '{ proscenium.Benchmarks.few.readStdlib(0) }
+
+    bench(m"Look up 1024 integer keys which are not there")
+      ( target = 1*Second,
+        baseline = Unboxing.Generic,
+        comparison = Baseline(compare = Min) )
+
+    . over(Unboxing):
+        case Unboxing.Unboxed => '{ proscenium.Benchmarks.few.readUnboxed(1) }
+        case Unboxing.Generic => '{ proscenium.Benchmarks.few.readGeneric(1) }
+        case Unboxing.Stdlib  => '{ proscenium.Benchmarks.few.readStdlib(1) }
+
+    bench(m"Build a map of 1024 integer keys")
+      ( target = 1*Second,
+        baseline = Unboxing.Generic,
+        comparison = Baseline(compare = Min) )
+
+    . over(Unboxing):
+        case Unboxing.Unboxed => '{ proscenium.Benchmarks.few.buildUnboxed().stdlib.size }
+        case Unboxing.Generic => '{ proscenium.Benchmarks.few.buildGeneric().size }
+        case Unboxing.Stdlib  => '{ proscenium.Benchmarks.few.buildStdlib().size }
+
+    bench(m"Look up a million integer keys which are there")
+      ( target = 1*Second,
+        baseline = Unboxing.Generic,
+        comparison = Baseline(compare = Min) )
+
+    . over(Unboxing):
+        case Unboxing.Unboxed => '{ proscenium.Benchmarks.many.readUnboxed(0) }
+        case Unboxing.Generic => '{ proscenium.Benchmarks.many.readGeneric(0) }
+        case Unboxing.Stdlib  => '{ proscenium.Benchmarks.many.readStdlib(0) }
+
+    bench(m"Look up a million integer keys which are not there")
+      ( target = 1*Second,
+        baseline = Unboxing.Generic,
+        comparison = Baseline(compare = Min) )
+
+    . over(Unboxing):
+        case Unboxing.Unboxed => '{ proscenium.Benchmarks.many.readUnboxed(1) }
+        case Unboxing.Generic => '{ proscenium.Benchmarks.many.readGeneric(1) }
+        case Unboxing.Stdlib  => '{ proscenium.Benchmarks.many.readStdlib(1) }
+
+    bench(m"Build a map of a million integer keys")
+      ( target = 1*Second,
+        baseline = Unboxing.Generic,
+        comparison = Baseline(compare = Min) )
+
+    . over(Unboxing):
+        case Unboxing.Unboxed => '{ proscenium.Benchmarks.many.buildUnboxed().stdlib.size }
+        case Unboxing.Generic => '{ proscenium.Benchmarks.many.buildGeneric().size }
+        case Unboxing.Stdlib  => '{ proscenium.Benchmarks.many.buildStdlib().size }
