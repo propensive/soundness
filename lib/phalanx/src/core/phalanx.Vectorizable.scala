@@ -104,5 +104,29 @@ object Vectorizable:
 
       recur()
 
+  // A stream is read from where it stands, a refill at a time. One which is read to its end
+  // is closed. One whose loop was settled before the end is left open, at the first element
+  // the loop did not take, for whatever reads it next.
+  given stream: (buffering: Buffering) => (Stream[Data] over Credit) is Sequential:
+    type Operand = Byte
+    type Form = Data
+
+    def sweep(source: (Stream[Data] over Credit)^)
+      ( lambda: (region: Region[Data]) => (Interval in region.type) => Int )
+    :   Unit =
+
+      val block = buffering.transfer(Substrate.Bytes)
+
+      def recur(): Unit = source.refill(Credit(block)) match
+        case count: Int =>
+          val taken = source.lend[Int](lambda)
+          source.skip(taken)
+          if taken >= count then recur()
+
+        case _ =>
+          source.close()
+
+      recur()
+
 trait Vectorizable extends Typeclass, Operable, Formal:
   type Medium = Form

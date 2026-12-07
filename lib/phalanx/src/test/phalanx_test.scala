@@ -75,15 +75,17 @@ object Tests extends Suite("simd", m"Phalanx tests"):
   val sizes: List[Int] =
     List(0, 1, 2, 15, 16, 17, 31, 32, 33, 63, 64, 65, 127, 128, 129, 200, 513)
 
-  // The same elements as `data` gives, as a cursor to which they arrive `part` at a time.
-  def cursor(seed: Int, size: Int, part: Int): Cursor[Data, {}]^ =
+  // The same elements as `data` gives, `part` at a time.
+  def chunks(seed: Int, size: Int, part: Int): Chain[Data] =
     def recur(start: Int): List[Data] =
       if start >= size then List() else
         val length = part.min(size - start)
         val next: Data = Array.tabulate(length)(index => element(seed)(start + index))
         next :: recur(start + part)
 
-    Cursor(recur(0).to[Chain])
+    recur(0).to[Chain]
+
+  def cursor(seed: Int, size: Int, part: Int): Cursor[Data, {}]^ = Cursor(chunks(seed, size, part))
 
   val parts: List[Int] = List(1, 7, 16, 33, 100, 1000)
 
@@ -436,6 +438,21 @@ object Tests extends Suite("simd", m"Phalanx tests"):
 
           found == earliest(size)(one(_) == 100) && total == tally(size)(one(_) > 0) &&
             source.finished
+      . assert(_ == List())
+
+      test(m"A count over a stream is carried from one refill to the next"):
+        partwise: (size, part) =>
+          val source = Stream(chunks(1, size, part))
+          source.simd(byte => (byte > 40).count) == tally(size)(one(_) > 40)
+      . assert(_ == List())
+
+      test(m"A search of a stream leaves it open at the element it found"):
+        partwise: (size, part) =>
+          val source = Stream(chunks(1, size, part))
+          val found: Optional[Ordinal] = source.simd(byte => (byte == 100).first)
+          val rest: Int = source.simd(byte => (byte == byte).count)
+
+          found == earliest(size)(one(_) == 100) && rest == found.lay(0)(size - _.n0)
       . assert(_ == List())
 
     suite(m"Refusals"):
