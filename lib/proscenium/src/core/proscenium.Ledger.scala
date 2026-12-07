@@ -54,6 +54,25 @@ object Ledger:
   def from[key, value](pairs: IterableOnce[(key, value)]^): Ledger[key, value] =
     of(sci.VectorMap.from(pairs))
 
+  // Allocate → mutate → freeze, for a ledger, as `Map.build` is for a map: the block is lent
+  // an exclusive `Builder` to write to, and what it has written comes back as an ordinary
+  // immutable `Ledger`, its keys in the order each was first written —
+  //     Ledger.build[Int, Text]: ledger =>
+  //       ledger(8) = t"eight"
+  def build[key, value](lambda: Builder[key, value]^ => Unit): Ledger[key, value] =
+    val builder: Builder[key, value]^ = new Builder[key, value]()
+    lambda(builder)
+    of(builder.result())
+
+  // The ledger while it is being filled. Only an exclusive reference can write to it, and the
+  // only one there is belongs to the block `build` runs.
+  final class Builder[key, value] private[proscenium] () extends scala.caps.Mutable:
+    private val buffer: scala.collection.mutable.Builder[(key, value), sci.VectorMap[key, value]] =
+      sci.VectorMap.newBuilder[key, value]
+
+    update def update(key: key, value: value): Unit = buffer.addOne((key, value))
+    private[proscenium] update def result(): sci.VectorMap[key, value] = buffer.result()
+
   // `.to(Ledger)` support (see `List`): the conversion is on `Ledger.type` only, so it cannot
   // expose members of `Ledger` values.
   given factory: [key, value]

@@ -139,6 +139,32 @@ object Sequence extends scala.caps.Pure:
   def from[element](elements: IterableOnce[element]^): Sequence[element] =
     of(sci.Vector.from(elements))
 
+  // Allocate → mutate → freeze, for a sequence, as `List.build` is for a list: the block is
+  // lent an exclusive `Builder` to append to, and what it has appended comes back as an
+  // ordinary immutable `Sequence`, in the order it arrived —
+  //     Sequence.build[Int]: sequence =>
+  //       sequence.add(8)
+  def build[element](lambda: Builder[element]^ => Unit): Sequence[element] =
+    val builder: Builder[element]^ = new Builder[element]()
+    lambda(builder)
+    of(builder.result())
+
+  // The sequence while it is being filled. Only an exclusive reference can append to it, and
+  // the only one there is belongs to the block `build` runs.
+  final class Builder[element] private[proscenium] () extends scala.caps.Mutable:
+    private val buffer: scala.collection.mutable.Builder[element, sci.Vector[element]] =
+      sci.Vector.newBuilder[element]
+
+    private var count: Int = 0
+
+    def size: Int = count
+
+    update def add(element: element): Unit =
+      buffer.addOne(element)
+      count += 1
+
+    private[proscenium] update def result(): sci.Vector[element] = buffer.result()
+
   def unapplySeq[element](sequence: Sequence[element]): Option[Seq[element]] = Some(sequence.stdlib)
 
   // Deliberately NO `Conversion[Sequence[e], Seq[e]]`: with `implicitConversions` enabled

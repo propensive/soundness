@@ -57,13 +57,15 @@ enum Play derives Discernible:
 
 case class Verse(number: Int) derives Discernible
 
+// An element which only its derived instance finds again, when its weight is not a number.
+case class Burden(pounds: Double) derives Discernible
+
 object Miscounted:
   given traversable: Miscounted is Traversable by Int =
     elements => Iterator.from(List.iterator(elements.elements))
 
   given reshapable: Miscounted is Reshapable.Stable by Int to List[Int] =
-    elements =>
-      List.from(Reshapable.build(elements, scala.collection.immutable.List.newBuilder[Int]))
+    elements => List.build[Int]: list => elements.each(list.add(_))
 
   given countable: Miscounted is Countable:
     def size(self: Miscounted): Int = self.claim
@@ -1060,6 +1062,56 @@ object Tests extends Suite("collections", m"Murmuration tests"):
       test(m"a map of four enumeration keys is left as it was"):
         discerned(acts.omit(Play.Hamlet).optimize)
       . assert(_ == false)
+
+    suite(m"Shapes rebuilt by the instance of their elements"):
+      val nan = Burden(Double.NaN)
+
+      val burdens: Set[Burden] = Set.build[Burden]: set =>
+        set.add(nan)
+        set.add(Burden(1.0))
+        set.add(Burden(2.0))
+
+      val loads: Map[Burden, Int] = Map.build[Burden, Int]: map =>
+        map(nan) = 1
+        map(Burden(1.0)) = 2
+
+      test(m"a filtered set of derived elements is rebuilt by their instance"):
+        val kept = burdens.filter(_ != Burden(1.0))
+        (kept.has(nan), kept.has(Burden(1.0)), (kept :+ nan) == kept)
+      . assert(_ == (true, false, true))
+
+      test(m"a set remapped to derived elements is built by their instance"):
+        val made = Set(1.0, 2.0, Double.NaN).remap(Burden(_))
+        (made.has(nan), made.has(Burden(2.0)), made.has(Burden(3.0)))
+      . assert(_ == (true, true, false))
+
+      test(m"a list converted to a set of derived elements finds them again"):
+        val made = List(nan, Burden(1.0), nan).to[Set]
+        (made.has(nan), made.has(Burden(1.0)), made.has(Burden(2.0)))
+      . assert(_ == (true, true, false))
+
+      test(m"a filtered map of derived keys is rebuilt by their instance"):
+        val kept = loads.filter(_(1) < 2)
+        (kept.at(nan), kept.at(Burden(1.0)))
+      . assert(_ == (1, Unset))
+
+      test(m"pairs converted to a map of derived keys find them again"):
+        val made = List(nan -> 1, Burden(1.0) -> 2, nan -> 3).to[Map]
+        (made.at(nan), made.at(Burden(1.0)), made.at(Burden(2.0)))
+      . assert(_ == (3, 2, Unset))
+
+      test(m"a filtered list keeps its order"):
+        List(5, 3, 8, 1, 9, 2).filter(_ > 2)
+      . assert(_ == List(5, 3, 8, 9))
+
+      test(m"a filtered ledger keeps the order of its keys"):
+        Ledger(t"Lear" -> 80, t"Kent" -> 48, t"Edgar" -> 28).filter(_(1) < 60).to[List]
+      . assert(_ == List(t"Kent" -> 48, t"Edgar" -> 28))
+
+      test(m"a list of more elements than a buffer holds converts to an array"):
+        val array = List.range(0, 100).to[Array]
+        (array.length, array.to[List])
+      . assert(_ == (100, List.range(0, 100)))
 
     suite(m"Maps fixed by a perfect hash of literal keys"):
       def perfect[key, value](map: Map[key, value]): Boolean =

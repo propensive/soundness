@@ -145,6 +145,26 @@ object List extends scala.caps.Pure:
   def from[element](elements: IterableOnce[element]^): List[element] =
     of(sci.List.from(elements))
 
+  // Allocate → mutate → freeze, for a list, as `Map.build` is for a map: the block is lent an
+  // exclusive `Builder` to append to, and what it has appended comes back as an ordinary
+  // immutable `List`, in the order it arrived, without being copied —
+  //     List.build[Int]: list =>
+  //       list.add(8)
+  def build[element](lambda: Builder[element]^ => Unit): List[element] =
+    val builder: Builder[element]^ = new Builder[element]()
+    lambda(builder)
+    of(builder.result())
+
+  // The list while it is being filled. Only an exclusive reference can append to it, and the
+  // only one there is belongs to the block `build` runs.
+  final class Builder[element] private[proscenium] () extends scala.caps.Mutable:
+    private val buffer: scala.collection.mutable.ListBuffer[element] =
+      new scala.collection.mutable.ListBuffer[element]()
+
+    def size: Int = buffer.length
+    update def add(element: element): Unit = buffer.addOne(element)
+    private[proscenium] update def result(): sci.List[element] = buffer.result()
+
   def unapplySeq[element](list: List[element]): Option[Seq[element]] = Some(list.stdlib)
 
   def fill[element](count: Int)(element: => element): List[element] =

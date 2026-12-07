@@ -266,6 +266,7 @@ lib/gigantism/src/core/gigantism.Every.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0
 lib/gossamer/src/core/gossamer.AsciiBuilder.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	1	0	0
 lib/gossamer/src/core/gossamer.Builder.scala	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/gossamer/src/core/gossamer.Cuttable.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0
+lib/gossamer/src/core/gossamer.Joinable.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0
 lib/gossamer/src/core/gossamer.Writing.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0
 lib/gossamer/src/core/gossamer.internal.scala	0	0	0	0	0	0	0	0	0	0	4	0	1	0	2	0	0
 lib/gossamer/src/core/gossamer_core.scala	0	0	0	0	2	6	0	0	0	0	1	0	0	0	1	0	0
@@ -370,10 +371,10 @@ lib/mosquito/src/core/mosquito.Matrix.scala	0	0	0	0	1	4	0	0	0	1	2	0	0	0	0	0	0
 lib/mosquito/src/core/mosquito.internal.scala	0	0	0	0	0	0	0	0	0	1	2	0	0	0	0	0	0
 lib/mosquito/src/test/mosquito_test.scala	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0
 lib/murmuration/src/bench/murmuration.Benchmarks.scala	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0	0
-lib/murmuration/src/core/murmuration.Convertible.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	2	0	0
+lib/murmuration/src/core/murmuration.Convertible.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	1	0	0
 lib/murmuration/src/core/murmuration.Iterator.scala	1	0	1	0	0	0	0	0	1	1	0	0	0	0	2	0	0
-lib/murmuration/src/core/murmuration.Reshapable.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	3	0	0
-lib/murmuration/src/core/murmuration_core.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0
+lib/murmuration/src/core/murmuration.Reshapable.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	1	0	0
+lib/murmuration/src/core/murmuration_core.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0
 lib/murmuration/src/test/murmuration_test.scala	0	0	0	0	0	0	0	0	0	0	14	0	10	1	0	0	0
 lib/nomenclature/src/core/nomenclature.CssClass.scala	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0
 lib/nomenclature/src/core/nomenclature.DomId.scala	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0

@@ -639,3 +639,43 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
       test(m"a set of derived elements equals one of the same elements"):
         weights(1.0, 2.0, 3.0) == weights(3.0, 2.0, 1.0) && weights(1.0) != weights(2.0)
       . assert(_ == true)
+
+    suite(m"Building the ordered shapes in place"):
+      test(m"a built list holds what was added, in order"):
+        List.build[Text]: list =>
+          list.add(t"Hamlet")
+          list.add(t"Ophelia")
+          list.add(t"Hamlet")
+      . assert(_ == List(t"Hamlet", t"Ophelia", t"Hamlet"))
+
+      test(m"an empty build is the empty list"):
+        List.build[Text] { list => () }
+      . assert(_ == List.empty[Text])
+
+      test(m"a built sequence holds what was added, in order"):
+        var seen = 0
+
+        val sequence = Sequence.build[Int]: sequence =>
+          for number <- 1 to 100 do sequence.add(number*number)
+          seen = sequence.size
+
+        (seen, sequence == Sequence.from((1 to 100).map { number => number*number }))
+      . assert(_ == (100, true))
+
+      test(m"a built ledger keeps its keys in the order they were written"):
+        Ledger.build[Text, Int]: ledger =>
+          ledger(t"Lear") = 80
+          ledger(t"Kent") = 48
+          ledger(t"Lear") = 81
+      . assert(_ == Ledger(t"Lear" -> 81, t"Kent" -> 48))
+
+      test(m"a gathered array is exactly as long as what was added"):
+        val array = Array.gather[Int]: array =>
+          for number <- 1 to 40 do array.add(number)
+
+        (array.length, array.to[List])
+      . assert(_ == (40, List.range(1, 41)))
+
+      test(m"an empty gathering is the empty array"):
+        Array.gather[Int] { array => () }.length
+      . assert(_ == 0)
