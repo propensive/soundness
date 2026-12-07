@@ -54,6 +54,8 @@ import rudiments.occupied
 case class Role(name: String, act: Int) derives Discernible
 case class Scene(act: Int, number: Int, lines: Long) derives Discernible
 case class Act(number: Int) derives Discernible
+case class Entrance(act: Int, scene: Short, aside: Boolean) derives Discernible
+case class Measure(feet: Int, stress: Float) derives Discernible
 case class Weight(pounds: Double) derives Discernible
 case class Casting(role: Role, player: String) derives Discernible
 
@@ -679,3 +681,59 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
       test(m"an empty gathering is the empty array"):
         Array.gather[Int] { array => () }.length
       . assert(_ == 0)
+
+    suite(m"Products packed into one word"):
+      val entrance = summon[Entrance is Discernible]
+      val measure = summon[Measure is Discernible]
+
+      def word[value](discernible: value is Discernible, value: value): Long =
+        discernible.asInstanceOf[Discernible.Exact[value]].word(value)
+
+      val acts: List[Int] = List(0, 1, -1, Int.MaxValue, Int.MinValue)
+      val scenes: List[Int] = List(0, 1, -1, 32767, -32768)
+
+      val entrances: List[Entrance] = List.build[Entrance]: list =>
+        acts.each: act =>
+          scenes.each: scene =>
+            list.add(Entrance(act, scene.toShort, true))
+            list.add(Entrance(act, scene.toShort, false))
+
+      def distinct(lambda: Entrance => Long): Int =
+        Set.size(Set.build[Long] { set => entrances.each { entrance => set.add(lambda(entrance)) } })
+
+      test(m"a product of primitives which fit in a word is exact"):
+        (entrance.isInstanceOf[Discernible.Exact[?]], measure.isInstanceOf[Discernible.Exact[?]])
+      . assert(_ == (true, true))
+
+      test(m"a product of primitives which do not fit is not exact"):
+        summon[Scene is Discernible].isInstanceOf[Discernible.Exact[?]]
+      . assert(_ == false)
+
+      test(m"different packed products have different words"):
+        distinct(word(entrance, _))
+      . assert(_ == 50)
+
+      test(m"different packed products have different hashes"):
+        distinct(entrance.hash(_))
+      . assert(_ == 50)
+
+      test(m"packed products are equal exactly when their fields are"):
+        entrances.all: left =>
+          entrances.all { right => entrance.equal(left, right) == (left == right) }
+      . assert(_ == true)
+
+      test(m"a packed floating-point field is told apart by its bits"):
+        ( measure.equal(Measure(1, Float.NaN), Measure(1, Float.NaN)),
+          measure.equal(Measure(1, 0.0f), Measure(1, -0.0f)),
+          word(measure, Measure(-1, -1.5f)) == word(measure, Measure(-1, -1.5f)),
+          word(measure, Measure(-1, 1.5f)) == word(measure, Measure(0, 1.5f)) )
+      . assert(_ == (true, false, true, false))
+
+      test(m"a map of packed keys finds each of them and no other"):
+        val map = Map.build[Entrance, Int]: map =>
+          entrances.each { entrance => map(entrance) = entrance.act }
+
+        ( map.size,
+          entrances.all { entrance => map.at(entrance) == entrance.act },
+          map.at(Entrance(2, 0, false)) )
+      . assert(_ == (50, true, Unset))
