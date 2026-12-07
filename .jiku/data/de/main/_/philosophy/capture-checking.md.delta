@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 1a178ce69274af1d15cde2108fc830d2
++ Die Module, die davon abhängen — der Kern selbst und seine unmittelbaren Verwender —, werden
++ mit aktiviertem Separation-Checking kompiliert, sodass die Garantie geprüft statt nur
++ dokumentiert wird. Das erlaubt es, ein Zero-Copy-Design als gewöhnliche API anzubieten statt
++ als unsichere mit beigefügter Warnung. Dieselbe Analyse lässt ein Array, einen Map-Builder oder
++ einen Graphen von seinem einzigen Besitzer an Ort und Stelle ändern: Das ist die
++ [geprüfte Veränderung](checked-mutation.md).

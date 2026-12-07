@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 1a178ce69274af1d15cde2108fc830d2
++ Buna bağlı olan modüller — çekirdeğin kendisi ve doğrudan tüketicileri — ayrılık
++ denetimi etkin olarak derlenir; böylece güvence belgelenmekle kalmaz, denetlenir. Sıfır kopyalı
++ bir tasarımın, uyarı iliştirilmiş güvensiz bir API olarak değil, sıradan bir API olarak
++ sunulabilmesini sağlayan budur. Aynı çözümleme, bir dizinin, bir map oluşturucusunun ya da bir
++ çizgenin tek sahibi tarafından yerinde değiştirilmesine olanak tanır; bu da
++ [denetimli değişikliktir](checked-mutation.md).

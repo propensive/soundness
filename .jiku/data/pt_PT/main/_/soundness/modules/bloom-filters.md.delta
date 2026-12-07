@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1165a42d9dac480c1840de50264f6b83
++ `freeze` consome o filtro exclusivo, e a verificação de separação do compilador rejeita
++ qualquer uso posterior de `filter`. O que ele dá é a forma congelada, que pode ser partilhada
++ entre threads, guardada numa estrutura de dados e consultada de qualquer lugar, mas nunca
++ escrita. Essa é a mesma disciplina de congelar um array, a [mutação
++ verificada](../../philosophy/checked-mutation.md), e é o que torna gratuita, e não copiada, a

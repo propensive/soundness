@@ -1,1 +1,68 @@
 jiku 2 language
+
+@ 0 6 0 0a85f1331f79d2b605aff98bcc966ecd
++ Ein Wert, der geteilt wird, ändert sich nicht. Einmal konstruiert, bleibt ein unveränderlicher
++ Wert, wie er war, und jede Operation, die ihn verändern würde, liefert stattdessen einen neuen
++ Wert. Das beseitigt ganze Kategorien von Fehlern — Überraschungen durch Aliasing, Data Races und
++ Änderungen, die sich aus der Ferne bemerkbar machen — und macht es sicher, den Wert ohne
++ defensives Kopieren an jeden Thread oder Geltungsbereich zu übergeben. Seine Bedeutung steht im
++ Moment seiner Erzeugung fest und kann nicht durch Code ungültig gemacht werden, der anderswo
++ läuft.
+
+@ 0 5 0 02b63d65c20af32b155686bcc745b234
++ Die Garantie darunter ist, dass keine Referenz eine Änderung beobachtet, die sie nicht selbst
++ vorgenommen hat. Unveränderlichkeit ist einer von zwei Wegen, sie zu halten. Der andere ist,
++ einen Wert sich ändern zu lassen, während der Compiler beweist, dass er einen einzigen
++ Schreiber hat: die [geprüfte Veränderung](checked-mutation.md). Die beiden konkurrieren nicht.
++ Ein Wert wird unter der zweiten aufgebaut oder gestreamt und unter der ersten veröffentlicht.
+
+@ 0 4 0 021819ff4d421c94109ca13f15b26463
++ Unveränderlichkeit ist eine Tatsache über Referenzen und braucht keine zweite Familie von
++ Typen. Ein `Data` ist ein Array von Bytes, durch das keine Referenz schreiben kann, und
++ dasselbe gilt für ein eingefrorenes Array, einen eingefrorenen Bloom-Filter und einen `Dag`.
++ Jedes wurde von seinem einzigen Besitzer an Ort und Stelle gefüllt und dann
++ [eingefroren](checked-mutation.md), was das Schreibrecht aufgab und nichts kopierte.
+
+@ 0 1 0 0715f4e5d2b53d3a14c52cbf6309a3c9
++ ## Wo ein Wert unveränderlich sein sollte
+
+@ 0 1 0 0ed813d51eaf70c31ec86cf1bf749e9a
++ Der Prüfstein ist, ob mehr als eine Partei den Wert halten wird.
+
+@ 0 4 0 185e432932f9dc6e0043060fc3c2dd65
++ **Was eine Grenze überquert, ist unveränderlich.** Das Ergebnis einer öffentlichen Methode,
++ eine Nachricht an eine andere Aufgabe, ein Eintrag in einem Cache und ein Feld einer Case-Klasse
++ werden alle von Code gehalten, den der Autor nicht sehen kann. `Text`, `List`, `Map`, `Set`,
++ `Data`, `Json` und jeder Fehler sind aus diesem Grund unveränderlich, ebenso jede Collection,
++ die eine Methode zurückgibt.
+
+@ 0 3 0 0cb3855742c7159f03bbf01c638114bf
++ **Was selten bearbeitet wird, ist unveränderlich.** Eine Konfiguration, die sich einmal pro
++ Stunde ändert, oder ein Dokument, in dem ein Feld ersetzt wird, gewinnt nichts dadurch, an Ort
++ und Stelle beschrieben zu werden. Eine Linse ist kürzer, und der vorherige Wert bleibt jedem
++ verfügbar, der ihn noch hält.
+
+@ 0 3 0 02459541b252dafc0c098fe840d6a7da
++ **Was eine Geschichte hat, ist unveränderlich.** Ein Undo-Stapel, ein Diff zwischen zwei
++ Versionen und ein Terminalbildschirm, der mit dem vorherigen verglichen wird, brauchen alle den
++ alten Wert unversehrt. Mit unveränderlichen Werten kostet es eine Referenz, ihn zu behalten.
+
+@ 0 5 0 1c2daf6dc122097b0d41d8d49d99b116
++ Neuaufbau ist nicht kostenlos. Eine Aktualisierung über eine Linse alloziert ein Objekt pro
++ Ebene, die sie hinabsteigt, und eine Collection, die Element für Element wächst, alloziert bei
++ jedem Schritt. Für eine gelegentliche Bearbeitung ist das vernachlässigbar, weil die
++ Allokationen jung und kurzlebig sind. Für einen Parser, der eine Map mit zehntausend Einträgen
++ füllt, einen Codec, der seine Ausgabe bereitstellt, oder eine Schleife, die ein Ergebnis
++ ansammelt, kann es den größten Teil der Laufzeit ausmachen.
+
+@ 0 5 0 0903b4c03abaff181f2519ec28d83141
++ Unveränderlichkeit war einst auch dort die Antwort, weil sich eine veränderliche Struktur nicht
++ sicher machen ließ und die Allokation der Preis der Sicherheit war. Das ist sie nicht mehr.
++ Eine Struktur, die gefüllt wird, hat einen Besitzer, der Compiler kann das beweisen, und so
++ wird sie an Ort und Stelle gefüllt und eingefroren, wenn sie vollständig ist. Der
++ unveränderliche Wert ist das, was der Rest des Programms erhält.
+
+@ 0 3 0 11c1376aacfcb9e5055a4892e5725ee8
++ Siehe [geprüfte Veränderung](checked-mutation.md) dafür, wie ein Wert sicher an Ort und Stelle
++ geändert wird, und [unmögliche Zustände](impossible-states.md) für die verwandte Disziplin
++ darüber, was ein Wert sein darf.

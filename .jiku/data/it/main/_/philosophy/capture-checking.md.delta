@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 1a178ce69274af1d15cde2108fc830d2
++ I moduli che dipendono da questo — il kernel stesso e i suoi consumatori immediati — sono
++ compilati con il controllo di separazione abilitato, quindi la garanzia è verificata invece che
++ documentata. È questo che permette di offrire un design a copia zero come un'API ordinaria invece
++ che come un'API non sicura con un avvertimento allegato. La stessa analisi permette che un array,
++ il builder di una mappa o un grafo sia modificato sul posto dal suo unico proprietario, cioè la
++ [mutazione verificata](checked-mutation.md).

@@ -1,1 +1,65 @@
 jiku 2 language
+
+@ 0 6 0 0a85f1331f79d2b605aff98bcc966ecd
++ Nilai yang dibagikan tidak berubah. Begitu dikonstruksi, sebuah nilai imutabel tetap seperti
++ adanya, dan operasi apa pun yang akan mengubahnya justru mengembalikan nilai baru. Ini
++ menghilangkan seluruh golongan bug — kejutan aliasing, data race, dan perubahan yang terasa dari
++ kejauhan — dan membuat nilai itu aman untuk diserahkan kepada thread atau cakupan mana pun tanpa
++ penyalinan defensif. Maknanya ditetapkan pada saat ia dibuat, dan kode yang berjalan di tempat
++ lain tidak dapat membatalkannya.
+
+@ 0 5 0 02b63d65c20af32b155686bcc745b234
++ Jaminan yang mendasarinya adalah bahwa tidak ada referensi yang mengamati perubahan yang tidak
++ dibuatnya sendiri. Imutabilitas adalah salah satu dari dua cara untuk menjaganya. Cara yang lain
++ adalah membiarkan sebuah nilai berubah sementara kompiler membuktikan bahwa nilai itu memiliki
++ penulis tunggal, yaitu [mutasi yang diperiksa](checked-mutation.md). Keduanya tidak bersaing.
++ Sebuah nilai dibangun atau dialirkan di bawah yang kedua, dan dipublikasikan di bawah yang
++ pertama.
+
+@ 0 4 0 021819ff4d421c94109ca13f15b26463
++ Imutabilitas adalah fakta tentang referensi, dan tidak membutuhkan keluarga tipe kedua. `Data`
++ adalah array byte yang tidak dapat ditulisi melalui referensi mana pun, dan hal yang sama berlaku
++ untuk array beku, Bloom filter beku, dan `Dag`. Masing-masing diisi di tempat oleh pemilik
++ tunggalnya lalu [dibekukan](checked-mutation.md), yang melepaskan hak untuk menulis dan tidak
++ menyalin apa pun.
+
+@ 0 1 0 0715f4e5d2b53d3a14c52cbf6309a3c9
++ ## Di mana sebuah nilai harus imutabel
+
+@ 0 1 0 0ed813d51eaf70c31ec86cf1bf749e9a
++ Ujiannya adalah apakah lebih dari satu pihak akan memegang nilai itu.
+
+@ 0 4 0 185e432932f9dc6e0043060fc3c2dd65
++ **Apa yang melintasi batas bersifat imutabel.** Hasil sebuah metode publik, pesan yang dikirim ke
++ tugas lain, entri dalam cache, dan field sebuah case class semuanya dipegang oleh kode yang tidak
++ dapat dilihat penulisnya. `Text`, `List`, `Map`, `Set`, `Data`, `Json`, dan setiap galat bersifat
++ imutabel karena alasan itu, dan begitu pula setiap koleksi yang dikembalikan sebuah metode.
+
+@ 0 3 0 0cb3855742c7159f03bbf01c638114bf
++ **Apa yang jarang disunting bersifat imutabel.** Konfigurasi yang berubah sejam sekali, atau
++ dokumen dengan satu field yang diganti, tidak memperoleh apa-apa dari penulisan di tempat. Sebuah
++ lens lebih ringkas, dan nilai sebelumnya tetap tersedia bagi siapa pun yang masih memegangnya.
+
+@ 0 3 0 02459541b252dafc0c098fe840d6a7da
++ **Apa yang memiliki riwayat bersifat imutabel.** Tumpukan undo, diff antara dua versi, dan layar
++ terminal yang dibandingkan dengan layar sebelumnya semuanya membutuhkan nilai lama yang utuh.
++ Dengan nilai imutabel, menyimpannya berharga satu referensi.
+
+@ 0 5 0 1c2daf6dc122097b0d41d8d49d99b116
++ Pembangunan ulang tidak gratis. Pembaruan lens mengalokasikan satu objek per tingkat yang
++ ditelusurinya, dan koleksi yang ditumbuhkan satu elemen demi satu elemen mengalokasikan pada
++ setiap langkah. Untuk penyuntingan sesekali hal itu dapat diabaikan, karena alokasinya muda dan
++ berumur pendek. Untuk parser yang mengisi map berisi sepuluh ribu entri, codec yang menampung
++ keluarannya, atau perulangan yang mengakumulasi sebuah hasil, hal itu dapat memakan sebagian besar
++ waktu eksekusi.
+
+@ 0 5 0 0903b4c03abaff181f2519ec28d83141
++ Dahulu imutabilitas juga menjadi jawabannya di sana, karena struktur mutabel tidak dapat dibuat
++ aman, dan alokasi adalah harga keamanan. Kini tidak lagi. Struktur yang sedang diisi memiliki satu
++ pemilik, kompiler dapat membuktikannya, sehingga struktur itu diisi di tempat dan dibekukan ketika
++ sudah lengkap. Nilai imutabel itulah yang diterima oleh bagian program lainnya.
+
+@ 0 3 0 11c1376aacfcb9e5055a4892e5725ee8
++ Lihat [mutasi yang diperiksa](checked-mutation.md) untuk bagaimana sebuah nilai diubah di tempat
++ dengan aman, dan [keadaan mustahil](impossible-states.md) untuk disiplin terkait tentang apa yang
++ boleh menjadi sebuah nilai.

@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 3 0 10601aa65af829ca0a62bcb6fe31537c
++ Her koleksiyon [değişmezdir][immutable]. `define` ve `omit` yeni eşlemler verir ve `ages` ikisinden
++ sonra da değişmeden kalır; tıpkı [değişmezliğin](../../philosophy/immutability.md) paylaşılan her
++ değerden istediği gibi.
++ [Bit bayrakları](flags.md), bir numaralandırmanın durumlarından oluşan bir kümeyi tek bir sözcükte tutar.
+
+@ 0 4 0 0c8ca1f94acb7a110a090709f1cec11e
++ Map'e yalnızca oluşturucu yazabilir ve oluşturucu bloğundan çıkamaz: ona daha sonrası için bir
++ başvuru tutmak bir derleme hatasıdır. Böylece map, `build` döndüğü andan itibaren değişmezdir ve
++ nasıl oluşturulmuş olursa olsun aynı girdilere sahip başka her map'e eşittir. Tek bir sahibin
++ elinde yerinde doldurmak [denetimli değişikliktir](../../philosophy/checked-mutation.md).

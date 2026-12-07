@@ -1,1 +1,63 @@
 jiku 2 language
+
+@ 0 6 0 0a85f1331f79d2b605aff98bcc966ecd
++ Paylaşılan bir değer değişmez. Bir kez oluşturulduktan sonra değişmez bir değer olduğu gibi kalır
++ ve onu değiştirecek her işlem bunun yerine yeni bir değer döndürür. Bu, bütün hata kategorilerini
++ (beklenmedik takma adlar, veri yarışları ve uzaktan hissedilen değişiklikler) ortadan kaldırır
++ ve değeri, savunmacı kopyalama yapmadan herhangi bir iş parçacığına ya da kapsama güvenle
++ verilebilir kılar. Anlamı oluşturulduğu anda sabitlenir ve başka bir yerde çalışan kod tarafından
++ geçersiz kılınamaz.
+
+@ 0 5 0 02b63d65c20af32b155686bcc745b234
++ Bunun altındaki güvence, hiçbir başvurunun kendi yapmadığı bir değişikliği gözlemlememesidir.
++ Değişmezlik, bu güvenceyi korumanın iki yolundan biridir. Diğeri, derleyici tek bir yazarı
++ olduğunu kanıtlarken bir değerin değişmesine izin vermektir; bu da
++ [denetimli değişikliktir](checked-mutation.md). İkisi birbiriyle yarışmaz. Bir değer ikincisinin
++ altında kurulur ya da akıtılır, ilkinin altında yayımlanır.
+
+@ 0 4 0 021819ff4d421c94109ca13f15b26463
++ Değişmezlik başvurulara ilişkin bir olgudur ve ikinci bir tür ailesine ihtiyaç duymaz. Bir `Data`,
++ üzerinden hiçbir başvurunun yazamadığı bir bayt dizisidir; aynısı dondurulmuş bir dizi,
++ dondurulmuş bir Bloom filtresi ve bir `Dag` için de geçerlidir. Her biri tek sahibi tarafından
++ yerinde doldurulmuş, ardından [dondurulmuştur](checked-mutation.md); bu, yazma hakkından
++ vazgeçmiş ve hiçbir şey kopyalamamıştır.
+
+@ 0 1 0 0715f4e5d2b53d3a14c52cbf6309a3c9
++ ## Bir değerin değişmez olması gereken yerler
+
+@ 0 1 0 0ed813d51eaf70c31ec86cf1bf749e9a
++ Ölçüt, değeri birden çok tarafın tutup tutmayacağıdır.
+
+@ 0 4 0 185e432932f9dc6e0043060fc3c2dd65
++ **Bir sınırı geçen şey değişmezdir.** Genel bir metodun sonucu, başka bir göreve gönderilen bir
++ ileti, bir önbellekteki bir girdi ve bir case sınıfının bir alanı, hepsi yazarın göremediği kod
++ tarafından tutulur. `Text`, `List`, `Map`, `Set`, `Data`, `Json` ve her hata bu nedenle
++ değişmezdir; bir metodun döndürdüğü her koleksiyon da öyle.
+
+@ 0 3 0 0cb3855742c7159f03bbf01c638114bf
++ **Seyrek düzenlenen şey değişmezdir.** Saatte bir değişen bir yapılandırma ya da tek bir alanı
++ değiştirilen bir belge, yerinde yazılmaktan hiçbir şey kazanmaz. Bir mercek daha kısadır ve
++ önceki değer, onu hâlâ tutan herkes için erişilebilir kalır.
+
+@ 0 3 0 02459541b252dafc0c098fe840d6a7da
++ **Geçmişi olan şey değişmezdir.** Bir geri alma yığını, iki sürüm arasındaki bir fark ve bir
++ öncekiyle karşılaştırılan bir uçbirim ekranı, hepsi eski değerin bozulmamış olmasına ihtiyaç
++ duyar. Değişmez değerlerle onu saklamak tek bir başvuruya mal olur.
+
+@ 0 5 0 1c2daf6dc122097b0d41d8d49d99b116
++ Yeniden oluşturmak bedava değildir. Bir mercek güncellemesi indiği her düzey için bir nesne
++ ayırır ve her seferinde bir öğe büyütülen bir koleksiyon her adımda bellek ayırır. Ara sıra
++ yapılan bir düzenleme için bu önemsizdir, çünkü ayırmalar genç ve kısa ömürlüdür. On bin girdili
++ bir map'i dolduran bir ayrıştırıcı, çıktısını hazırlayan bir kodek ya da bir sonucu biriktiren
++ bir döngü için ise çalışma süresinin çoğunu oluşturabilir.
+
+@ 0 5 0 0903b4c03abaff181f2519ec28d83141
++ Bir zamanlar orada da yanıt değişmezlikti; çünkü değişebilir bir yapı güvenli kılınamıyordu ve
++ bellek ayırma, güvenliğin bedeliydi. Artık öyle değil. Doldurulmakta olan bir yapının tek bir
++ sahibi vardır, derleyici bunu kanıtlayabilir ve böylece yapı yerinde doldurulur, tamamlandığında
++ dondurulur. Programın geri kalanının aldığı şey değişmez değerdir.
+
+@ 0 3 0 11c1376aacfcb9e5055a4892e5725ee8
++ Bir değerin yerinde nasıl güvenle değiştirildiği için [denetimli değişiklik](checked-mutation.md)
++ belgesine, bir değerin ne olabileceğine ilişkin yakın disiplin için
++ [imkânsız durumlar](impossible-states.md) belgesine bakınız.

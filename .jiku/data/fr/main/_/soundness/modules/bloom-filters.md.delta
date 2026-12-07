@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 5 0 1051a6da44e5c1ce0b0491b70d5fd9e8
++ `freeze` consomme le filtre exclusif, et le contrôle de séparation du compilateur rejette
++ toute utilisation ultérieure de `filter`. Ce qu'il donne est la forme gelée, qui peut être
++ partagée entre threads, conservée dans une structure de données et interrogée de n'importe
++ où, mais jamais modifiée. C'est la même discipline que pour geler un tableau, la
++ [mutation contrôlée](../../philosophy/checked-mutation.md), et c'est ce qui rend l'immuabilité
++ décrite ci-dessous gratuite, et non copiée.
