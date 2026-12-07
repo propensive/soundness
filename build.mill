@@ -901,7 +901,7 @@ object soundness extends Fork:
 
   object sci extends Bundle(abacist.core, acyclicity.core, baroque.core, cardinality.core,
     charisma.core, geodesy.angle, geodesy.core, hypotenuse.core, metamorphose.core, mosquito.core,
-    quantitative.core, quantitative.units):
+    phalanx.core, quantitative.core, quantitative.units):
     def summary = "Numeric and scientific computing: units, matrices, geometry and precision"
 
   object test extends Bundle(capricious.core, sedentary.core, tarantula.core,
@@ -2960,6 +2960,24 @@ object perihelion extends Library:
   object test extends Tests(core, jacinta.core, scintillate.server, eucalyptus.core, galilei.jvm,
       enigmatic.tls)
 
+// SIMD over Zephyrine's windows: a lambda over the lanes of a collection is compiled, by a macro,
+// into a loop of Java Vector API instructions and into a sequential loop which runs where the
+// API is absent.
+object phalanx extends Library:
+  object core extends Component(zephyrine.core, gigantism.core):
+    // The vector kernels are written against `jdk.incubator.vector`, which only a JVM has: the
+    // JVM variant generates them, and the crosses compile a stub which generates none, so that
+    // every loop there is the sequential one (the split zephyrine makes for `WordLoad`).
+    override def sources = Task.Sources(moduleDir, moduleDir / os.up / "core-jvm")
+    override def jsSources = Task.Sources(moduleDir, moduleDir / os.up / "core-portable")
+    override def nativeSources = Task.Sources(moduleDir, moduleDir / os.up / "core-portable")
+    override def scalacOptions = Task:
+      settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
+  object test extends Tests(core, capricious.core):
+    override def scalacOptions = Task:
+      settings.sep(super.scalacOptions())
+  object bench extends Benchmarks(core, quantitative.units)
+
 object phoenicia extends Library:
   object core extends Component(quantitative.units, zephyrine.layout, turbulence.core):
     override def scalacOptions = Task:
@@ -4074,7 +4092,7 @@ val allLibraries: Seq[Library] = Seq(
   kaleidoscope, larceny, legerdemain, locomotion, mandible, mercator, metamorphose,
   monotonous,
   mosquito, murmuration, nomenclature, obligatory, octogenarian, orthodoxy, panopticon, parasite,
-  perihelion, phoenicia, plutocrat, pneumatic, polysyllabic, polyvinyl, praxinoscope,
+  perihelion, phalanx, phoenicia, plutocrat, pneumatic, polysyllabic, polyvinyl, praxinoscope,
   prepositional,
   prescience,
   probably, profanity, prophesy,

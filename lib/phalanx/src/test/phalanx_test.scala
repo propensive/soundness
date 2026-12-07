@@ -1,0 +1,392 @@
+                                                                                                  /*
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃                                                                                                  ┃
+┃                                                   ╭───╮                                          ┃
+┃                                                   │   │                                          ┃
+┃                                                   │   │                                          ┃
+┃   ╭───────╮╭─────────╮╭───╮ ╭───╮╭───╮╌────╮╭────╌┤   │╭───╮╌────╮╭────────╮╭───────╮╭───────╮   ┃
+┃   │   ╭───╯│   ╭─╮   ││   │ │   ││   ╭─╮   ││   ╭─╮   ││   ╭─╮   ││   ╭─╮  ││   ╭───╯│   ╭───╯   ┃
+┃   │   ╰───╮│   │ │   ││   │ │   ││   │ │   ││   │ │   ││   │ │   ││   ╰─╯  ││   ╰───╮│   ╰───╮   ┃
+┃   ╰───╮   ││   │ │   ││   │ │   ││   │ │   ││   │ │   ││   │ │   ││   ╭────╯╰───╮   │╰───╮   │   ┃
+┃   ╭───╯   ││   ╰─╯   ││   ╰─╯   ││   │ │   ││   ╰─╯   ││   │ │   ││   ╰────╮╭───╯   │╭───╯   │   ┃
+┃   ╰───────╯╰─────────╯╰────╌╰───╯╰───╯ ╰───╯╰────╌╰───╯╰───╯ ╰───╯╰────────╯╰───────╯╰───────╯   ┃
+┃                                                                                                  ┃
+┃    Soundness, version 0.64.0.                                                                    ┃
+┃    © Copyright 2021-25 Jon Pretty, Propensive OÜ.                                                ┃
+┃                                                                                                  ┃
+┃    The primary distribution site is:                                                             ┃
+┃                                                                                                  ┃
+┃        https://soundness.dev/                                                                    ┃
+┃                                                                                                  ┃
+┃    Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file     ┃
+┃    except in compliance with the License. You may obtain a copy of the License at                ┃
+┃                                                                                                  ┃
+┃        https://www.apache.org/licenses/LICENSE-2.0                                               ┃
+┃                                                                                                  ┃
+┃    Unless required by applicable law or agreed to in writing,  software distributed under the    ┃
+┃    License is distributed on an "AS IS" BASIS,  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,    ┃
+┃    either express or implied. See the License for the specific language governing permissions    ┃
+┃    and limitations under the License.                                                            ┃
+┃                                                                                                  ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+                                                                                                  */
+package phalanx
+
+import soundness.*
+
+// Every loop is checked against the same computation made one element at a time from the
+// function which generated the data, and at every length from none to several vectors' worth,
+// so that the whole vectors, the elements left over, and the loops which have neither are all
+// covered. Whether the vector kernels ran is reported, since a JVM started without
+// `jdk.incubator.vector` runs only the sequential ones, and passes.
+object Tests extends Suite("simd", m"Phalanx tests"):
+  def element(seed: Int)(index: Int): Byte = ((index*37 + seed*11)%256).toByte
+  def data(seed: Int, size: Int): Data = Array.tabulate(size)(element(seed))
+  def fresh(seed: Int, size: Int): Array[Byte]^ = Array.thaw(data(seed, size))
+
+  def expected(size: Int)(lambda: Int => Int): List[Byte] =
+    Array.tabulate(size)(index => lambda(index).toByte).to[List]
+
+  def tally(size: Int)(predicate: Int => Boolean): Int =
+    def recur(index: Int, total: Int): Int =
+      if index >= size then total else recur(index + 1, if predicate(index) then total + 1 else total)
+
+    recur(0, 0)
+
+  def earliest(size: Int)(predicate: Int => Boolean): Optional[Ordinal] =
+    def recur(index: Int): Optional[Ordinal] =
+      if index >= size then Unset else if predicate(index) then index.z else recur(index + 1)
+
+    recur(0)
+
+  def latest(size: Int)(predicate: Int => Boolean): Optional[Ordinal] =
+    def recur(index: Int): Optional[Ordinal] =
+      if index < 0 then Unset else if predicate(index) then index.z else recur(index - 1)
+
+    recur(size - 1)
+
+  def extreme(size: Int)(choose: (Int, Int) => Int)(lambda: Int => Int): Optional[Byte] =
+    def recur(index: Int, best: Int): Int =
+      if index >= size then best else recur(index + 1, choose(best, lambda(index)))
+
+    if size == 0 then Unset else recur(1, lambda(0)).toByte
+
+  val sizes: List[Int] =
+    List(0, 1, 2, 15, 16, 17, 31, 32, 33, 63, 64, 65, 127, 128, 129, 200, 513)
+
+  // The lengths at which a loop disagrees with its expectation.
+  def failures(check: Int => Boolean): List[Int] = sizes.filter(!check(_))
+
+  def run(): Unit =
+    java.lang.System.out.nn.println:
+      if Engine.vectorized then "Phalanx: the vector kernels are running."
+      else "Phalanx: no Vector API was found; only the sequential kernels are running."
+
+    val one = element(1)
+    val two = element(2)
+
+    suite(m"Transformations"):
+      test(m"A store into a lane rewrites its collection in place"):
+        failures: size =>
+          val bytes: Array[Byte]^ = fresh(1, size)
+          bytes.simd(byte => byte() = byte*3 + 1)
+          Array.freeze(bytes).to[List] == expected(size)(one(_)*3 + 1)
+      . assert(_ == List())
+
+      test(m"Two collections may be stored into the first"):
+        failures: size =>
+          val left: Array[Byte]^ = fresh(1, size)
+          val right: Data = data(2, size)
+
+          left.simd: x =>
+            right.simd: y =>
+              x() = x + y
+
+          Array.freeze(left).to[List] == expected(size)(index => one(index) + two(index))
+      . assert(_ == List())
+
+      test(m"Two collections may be stored into the second"):
+        failures: size =>
+          val left: Data = data(1, size)
+          val right: Array[Byte]^ = fresh(2, size)
+
+          left.simd: x =>
+            right.simd: y =>
+              y() = x - y
+
+          Array.freeze(right).to[List] == expected(size)(index => one(index) - two(index))
+      . assert(_ == List())
+
+      test(m"Two collections may be stored into a third"):
+        failures: size =>
+          val left: Data = data(1, size)
+          val right: Data = data(2, size)
+          val third: Array[Byte]^ = fresh(3, size)
+
+          left.simd: x =>
+            right.simd: y =>
+              third.simd: z =>
+                z() = x*y
+
+          Array.freeze(third).to[List] == expected(size)(index => one(index)*two(index))
+      . assert(_ == List())
+
+      test(m"A lane read after its store is still the element loaded"):
+        failures: size =>
+          val left: Array[Byte]^ = fresh(1, size)
+          val right: Array[Byte]^ = fresh(2, size)
+
+          left.simd: x =>
+            right.simd: y =>
+              x() = x + y
+              y() = x - y
+
+          Array.freeze(left).to[List] == expected(size)(index => one(index) + two(index)) &&
+            Array.freeze(right).to[List] == expected(size)(index => one(index) - two(index))
+      . assert(_ == List())
+
+      test(m"A conditional store leaves the other elements alone"):
+        failures: size =>
+          val bytes: Array[Byte]^ = fresh(1, size)
+
+          bytes.simd: byte =>
+            if byte < 0 then byte() = 0
+
+          Array.freeze(bytes).to[List] ==
+            expected(size)(index => if one(index) < 0 then 0 else one(index))
+      . assert(_ == List())
+
+      test(m"A conditional value chooses lane by lane"):
+        failures: size =>
+          val bytes: Array[Byte]^ = fresh(1, size)
+          bytes.simd(byte => byte() = if byte < 0 then -byte else byte)
+
+          Array.freeze(bytes).to[List] ==
+            expected(size)(index => if one(index) < 0 then -one(index) else one(index))
+      . assert(_ == List())
+
+      test(m"An operand from outside the loop is the same in every lane"):
+        failures: size =>
+          val gain: Byte = 5
+          val bytes: Array[Byte]^ = fresh(1, size)
+          bytes.simd(byte => byte() = byte*gain - 7)
+          Array.freeze(bytes).to[List] == expected(size)(one(_)*5 - 7)
+      . assert(_ == List())
+
+      test(m"Bitwise operations work lane by lane"):
+        failures: size =>
+          val left: Array[Byte]^ = fresh(1, size)
+          val right: Data = data(2, size)
+
+          left.simd: x =>
+            right.simd: y =>
+              x() = ((x & 0x0f) | 0x30) ^ ~y
+
+          Array.freeze(left).to[List] ==
+            expected(size)(index => ((one(index) & 0x0f) | 0x30) ^ ~two(index))
+      . assert(_ == List())
+
+      test(m"A value defined in the loop may be used more than once"):
+        failures: size =>
+          val bytes: Array[Byte]^ = fresh(1, size)
+
+          bytes.simd: byte =>
+            val doubled = byte*2
+            byte() = doubled + doubled
+
+          Array.freeze(bytes).to[List] == expected(size)(one(_)*4)
+      . assert(_ == List())
+
+      test(m"A loop runs over the shorter of two collections"):
+        failures: size =>
+          val left: Array[Byte]^ = fresh(1, size + 9)
+          val right: Data = data(2, size)
+
+          left.simd: x =>
+            right.simd: y =>
+              x() = x + y
+
+          Array.freeze(left).to[List] == expected(size + 9): index =>
+            if index < size then one(index) + two(index) else one(index)
+      . assert(_ == List())
+
+      test(m"A lane may be collected into a collection of its own"):
+        failures: size =>
+          val left: Data = data(1, size + 3)
+          val right: Data = data(2, size)
+          val both: Data = left.simd(x => right.simd(y => (x + y).collect))
+          both.to[List] == expected(size)(index => one(index) + two(index))
+      . assert(_ == List())
+
+      test(m"An array which may be written elsewhere may be read by a loop"):
+        failures: size =>
+          val left: Array[Byte]^ = fresh(1, size)
+          val right: Array[Byte]^ = fresh(2, size)
+
+          left.simd: x =>
+            right.simd: y =>
+              x() = x + y
+
+          Array.freeze(left).to[List] == expected(size)(index => one(index) + two(index))
+      . assert(_ == List())
+
+      // Nothing refuses this, though the plan for the library expected separation checking to.
+      // It is well defined while a loop reads and writes only the element at one position,
+      // each loaded before it is stored; a loop which reads its neighbours could not allow it.
+      test(m"A collection read and stored into in one loop is each element with itself"):
+        failures: size =>
+          val bytes: Array[Byte]^ = fresh(1, size)
+
+          bytes.simd: x =>
+            bytes.simd: y =>
+              x() = x + y
+
+          Array.freeze(bytes).to[List] == expected(size)(one(_)*2)
+      . assert(_ == List())
+
+    suite(m"Reductions"):
+      test(m"The sum of the elements wraps as a byte"):
+        failures: size =>
+          def recur(index: Int, total: Int): Int =
+            if index >= size then total else recur(index + 1, total + one(index))
+
+          data(1, size).simd(_.sum) == recur(0, 0).toByte
+      . assert(_ == List())
+
+      test(m"The sum of products of two collections"):
+        failures: size =>
+          def recur(index: Int, total: Int): Int =
+            if index >= size then total else recur(index + 1, total + one(index)*two(index))
+
+          val left = data(1, size)
+          val right = data(2, size)
+          left.simd(x => right.simd(y => (x*y).sum)) == recur(0, 0).toByte
+      . assert(_ == List())
+
+      test(m"The least and greatest elements in one pass"):
+        failures: size =>
+          val bytes = data(1, size)
+          val (least, greatest) = bytes.simd(byte => (byte.min, byte.max))
+
+          least == extreme(size)(_.min(_))(one(_)) && greatest == extreme(size)(_.max(_))(one(_))
+      . assert(_ == List())
+
+      test(m"The number of elements which satisfy a condition"):
+        failures: size =>
+          data(1, size).simd(byte => (byte > 40 && byte != 77).count) ==
+            tally(size)(index => one(index) > 40 && one(index) != 77)
+      . assert(_ == List())
+
+      test(m"Whether any element satisfies a condition"):
+        failures: size =>
+          data(1, size).simd(byte => (byte == 100).any) ==
+            (tally(size)(index => one(index) == 100) > 0)
+      . assert(_ == List())
+
+      test(m"Whether every element satisfies a condition"):
+        failures: size =>
+          data(1, size).simd(byte => (byte != 100).all) ==
+            (tally(size)(index => one(index) == 100) == 0)
+      . assert(_ == List())
+
+      test(m"A reduction may follow a store"):
+        failures: size =>
+          val bytes: Array[Byte]^ = fresh(1, size)
+
+          val negatives: Int = bytes.simd: byte =>
+            if byte < 0 then byte() = 0
+            (byte < 0).count
+
+          negatives == tally(size)(one(_) < 0) &&
+            Array.freeze(bytes).to[List] ==
+              expected(size)(index => if one(index) < 0 then 0 else one(index))
+      . assert(_ == List())
+
+    suite(m"Searches"):
+      test(m"The first element which satisfies a condition"):
+        failures: size =>
+          data(1, size).simd(byte => (byte == 'x' || byte < -120).first) ==
+            earliest(size)(index => one(index) == 'x'.toByte || one(index) < -120)
+      . assert(_ == List())
+
+      test(m"The last element which satisfies a condition"):
+        failures: size =>
+          data(1, size).simd(byte => (byte >= 121).last) == latest(size)(one(_) >= 121)
+      . assert(_ == List())
+
+      test(m"A condition which no element satisfies is not found"):
+        failures: size =>
+          val bytes = data(1, size)
+          bytes.simd(byte => (byte != byte).first).absent &&
+            bytes.simd(byte => (!(byte == byte)).last).absent
+      . assert(_ == List())
+
+      test(m"The first place at which two collections differ"):
+        failures: size =>
+          val left: Data = data(1, size)
+          val changed: Array[Byte]^ = fresh(1, size)
+          val place = size*2/3
+          if size > 0 then changed(place) = (one(place) + 1).toByte
+          val right: Data = Array.freeze(changed)
+
+          left.simd(x => right.simd(y => (x != y).first)) ==
+            (if size == 0 then Unset else place.z)
+      . assert(_ == List())
+
+      test(m"A search and a count in one pass"):
+        failures: size =>
+          val (found, total) = data(1, size).simd: byte =>
+            ((byte == 100).first, (byte > 0).count)
+
+          found == earliest(size)(one(_) == 100) && total == tally(size)(one(_) > 0)
+      . assert(_ == List())
+
+    suite(m"Refusals"):
+      test(m"A lane cannot be what a loop gives"):
+        demilitarize:
+          data(1, 8).simd(byte => byte + 1)
+        . map(_.message.toString.contains("a lane cannot leave its loop"))
+      . assert(_ == List(true))
+
+      test(m"A lane cannot be stored into twice"):
+        demilitarize:
+          val bytes: Array[Byte]^ = fresh(1, 8)
+
+          bytes.simd: byte =>
+            byte() = 1
+            byte() = 2
+        . map(_.message.toString.contains("has already been stored into"))
+      . assert(_ == List(true))
+
+      test(m"An operand must fit in a lane"):
+        demilitarize:
+          data(1, 8).simd(byte => (byte == 1000).count)
+        . map(_.message.toString.contains("does not fit in a lane of bytes"))
+      . assert(_ == List(true))
+
+      test(m"An operand of another type is not a byte in every lane"):
+        demilitarize:
+          val limit: Int = 100
+          data(1, 8).simd(byte => (byte < limit).count)
+        . map(_.message.toString.contains("only a byte can be the same in every lane"))
+      . assert(_ == List(true))
+
+      test(m"An expression outside the vocabulary of lanes cannot be read"):
+        demilitarize:
+          data(1, 8).simd(byte => byte.hashCode)
+        . map(_.message.toString.contains("cannot be compiled into a loop over lanes"))
+      . assert(_ == List(true))
+
+      test(m"A tuple of results must hold only reductions"):
+        demilitarize:
+          data(1, 8).simd(byte => (byte.sum, 7))
+        . map(_.message.toString.contains("must be a reduction"))
+      . assert(_ == List(true))
+
+      test(m"A frozen collection cannot be stored into"):
+        demilitarize:
+          data(1, 8).simd(byte => byte() = byte*2)
+        . map(_.message.toString.contains("is an exclusive capture set"))
+        . filter(_ == true)
+        . to[Set]
+      . assert(_ == Set(true))

@@ -1,0 +1,992 @@
+                                                                                                  /*
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃                                                                                                  ┃
+┃                                                   ╭───╮                                          ┃
+┃                                                   │   │                                          ┃
+┃                                                   │   │                                          ┃
+┃   ╭───────╮╭─────────╮╭───╮ ╭───╮╭───╮╌────╮╭────╌┤   │╭───╮╌────╮╭────────╮╭───────╮╭───────╮   ┃
+┃   │   ╭───╯│   ╭─╮   ││   │ │   ││   ╭─╮   ││   ╭─╮   ││   ╭─╮   ││   ╭─╮  ││   ╭───╯│   ╭───╯   ┃
+┃   │   ╰───╮│   │ │   ││   │ │   ││   │ │   ││   │ │   ││   │ │   ││   ╰─╯  ││   ╰───╮│   ╰───╮   ┃
+┃   ╰───╮   ││   │ │   ││   │ │   ││   │ │   ││   │ │   ││   │ │   ││   ╭────╯╰───╮   │╰───╮   │   ┃
+┃   ╭───╯   ││   ╰─╯   ││   ╰─╯   ││   │ │   ││   ╰─╯   ││   │ │   ││   ╰────╮╭───╯   │╭───╯   │   ┃
+┃   ╰───────╯╰─────────╯╰────╌╰───╯╰───╯ ╰───╯╰────╌╰───╯╰───╯ ╰───╯╰────────╯╰───────╯╰───────╯   ┃
+┃                                                                                                  ┃
+┃    Soundness, version 0.64.0.                                                                    ┃
+┃    © Copyright 2021-25 Jon Pretty, Propensive OÜ.                                                ┃
+┃                                                                                                  ┃
+┃    The primary distribution site is:                                                             ┃
+┃                                                                                                  ┃
+┃        https://soundness.dev/                                                                    ┃
+┃                                                                                                  ┃
+┃    Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file     ┃
+┃    except in compliance with the License. You may obtain a copy of the License at                ┃
+┃                                                                                                  ┃
+┃        https://www.apache.org/licenses/LICENSE-2.0                                               ┃
+┃                                                                                                  ┃
+┃    Unless required by applicable law or agreed to in writing,  software distributed under the    ┃
+┃    License is distributed on an "AS IS" BASIS,  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,    ┃
+┃    either express or implied. See the License for the specific language governing permissions    ┃
+┃    and limitations under the License.                                                            ┃
+┃                                                                                                  ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+                                                                                                  */
+package phalanx
+
+import scala.quoted.{Expr, Quotes}
+
+import anticipation.*
+import denominative.*
+import fulminate.*
+import gigantism.*
+import prepositional.*
+import vacuous.*
+import zephyrine.*
+
+// The reader of a loop, and the generator of its sequential kernel.
+//
+// A nest of binders arrives as nested markers, `internal.read` and `internal.write`, each holding
+// a collection, its instance and a lambda of one lane. `Reader` turns the innermost lambda into
+// a `Plan`: the values stored, the reductions accumulated, and the loop-invariant operands,
+// which are evaluated once, before the loop. Everything a lambda may say is one of the shapes
+// matched here, and anything else is refused where it stands.
+//
+// A plan is then written out twice: by `Vectors`, as a loop of Vector API instructions over as
+// many whole vectors as the collections hold, and here, as a loop of one element at a time,
+// which finishes what the vector loop leaves and is the whole loop where there is none. Both
+// are made from the same plan, so they cannot disagree about what the lambda means.
+object protointernal:
+  enum Operator:
+    case Add, Subtract, Multiply, And, Or, Xor
+
+  enum Comparison:
+    case Equal, Unequal, Less, LessOrEqual, Greater, GreaterOrEqual
+
+  // A value in every lane: an element loaded from the collection of that number, an operand
+  // evaluated before the loop, or what an instruction makes of others.
+  enum Value:
+    case Element(lane: Int)
+    case Constant(index: Int)
+    case Binary(operator: Operator, left: Value, right: Value)
+    case Negation(value: Value)
+    case Complement(value: Value)
+    case Blend(condition: Condition, affirmative: Value, negative: Value)
+
+  enum Condition:
+    case Compare(comparison: Comparison, left: Value, right: Value)
+    case Conjunction(left: Condition, right: Condition)
+    case Disjunction(left: Condition, right: Condition)
+    case Inversion(condition: Condition)
+
+  enum Reduction:
+    case Sum(value: Value)
+    case Minimum(value: Value)
+    case Maximum(value: Value)
+    case Count(condition: Condition)
+    case Exists(condition: Condition)
+    case Forall(condition: Condition)
+    case First(condition: Condition)
+    case Last(condition: Condition)
+
+  case class Store(lane: Int, value: Value, condition: Optional[Condition])
+  // A collection in the loop, with its instance for reading and its instance for writing. As
+  // the lambdas are read, the writer is the one the collection has, if any; in a finished
+  // plan, it is there only if the loop stores into the collection.
+  case class Binder(collection: Term, reader: Term, writer: Optional[Term])
+
+  case class Plan
+    ( binders:    List[Binder],
+      constants:  List[Expr[Byte]],
+      stores:     List[Store],
+      reductions: List[Reduction],
+      tuple:      Boolean,
+      collected:  Optional[Value] )
+
+  // A local variable of the generated code: how it is read, and how it is assigned.
+  class Variable[value](val read: Expr[value], val assign: Expr[value] => Expr[Unit])
+
+  private def strip(term: Term): Term = term match
+    case Term.Inlined(_, inner)                                      => strip(inner)
+    case Term.Block(statements, inner) if List.size(statements) == 0 => strip(inner)
+    case Term.Typed(inner, _)                                        => strip(inner)
+    case other                                                       => other
+
+  // Reads a nest of binders, from the outermost marker inwards.
+  private def plan(tree: Term)(using Quotes): Plan =
+    var binders: List[Binder] = List()
+    var parameters: List[Symbol] = List()
+    var constants: List[Expr[Byte]] = List()
+    var stores: List[Store] = List()
+    var reductions: List[Reduction] = List()
+    var reduced: Boolean = false
+    var tuple: Boolean = false
+    var collected: Optional[Value] = Unset
+    var values: List[(Symbol, Value)] = List()
+    var conditions: List[(Symbol, Condition)] = List()
+
+    def find[entry](entries: List[(Symbol, entry)], symbol: Symbol): Optional[entry] =
+      entries match
+        case (key, entry) :: tail => if key == symbol then entry else find(tail, symbol)
+        case _                    => Unset
+
+    def position(symbols: List[Symbol], symbol: Symbol, index: Int): Optional[Int] =
+      symbols match
+        case head :: tail => if head == symbol then index else position(tail, symbol, index + 1)
+        case _            => Unset
+
+    def lane(term: Term): Optional[Int] = term match
+      case ident: Term.Ident => ident.symbol.let(position(parameters, _, 0))
+      case _                 => Unset
+
+    def laned(term: Term): Boolean = term.tpe <:< Type[Lane[?]]
+    def masked(term: Term): Boolean = term.tpe <:< Type[Mask]
+
+    // Whether a tree mentions a lane, or a value made from one.
+    def mentions(tree: Tree): Boolean =
+      tree.fold(false): (found, next) =>
+        found || next.match
+          case ident: Term.Ident =>
+            ident.symbol.lay(false): symbol =>
+              position(parameters, symbol, 0).present || find(values, symbol).present ||
+                find(conditions, symbol).present
+
+          case _ =>
+            false
+
+    // An operand which is the same in every lane, and so is evaluated before the loop.
+    def constant(term: Term): Value =
+      val byte: Expr[Byte] = term match
+        case Term.Literal(value: Byte) =>
+          Expr(value)
+
+        case Term.Literal(value: Int) =>
+          if value < -128 || value > 255
+          then halt(m"the value $value does not fit in a lane of bytes", term.position)
+          else Expr(value.toByte)
+
+        case Term.Literal(value: Char) =>
+          if value > 255
+          then halt(m"the character does not fit in a lane of bytes", term.position)
+          else Expr(value.toByte)
+
+        case other =>
+          if !(other.tpe <:< Type[Byte]) then
+            val message =
+              m"""
+                only a byte can be the same in every lane of bytes, and this operand is a
+                ${other.tpe.widen.show}
+              """
+
+            halt(message, other.position)
+
+          other.narrow[Byte].expr
+
+      val index = List.size(constants)
+      constants = List.append(constants, byte)
+      Value.Constant(index)
+
+    def value(term: Term): Value =
+      val stripped = strip(term)
+
+      stripped match
+        case ident: Term.Ident if lane(ident).present =>
+          lane(ident).lay(constant(ident))(Value.Element(_))
+
+        case ident: Term.Ident if ident.symbol.lay(false)(find(values, _).present) =>
+          ident.symbol.let(find(values, _)).or(constant(ident))
+
+        case Term.Apply(Term.Select(receiver, name), argument) if laned(receiver) =>
+          val operator: Operator = name.s match
+            case "+" => Operator.Add
+            case "-" => Operator.Subtract
+            case "*" => Operator.Multiply
+            case "&" => Operator.And
+            case "|" => Operator.Or
+            case "^" => Operator.Xor
+
+            case _ =>
+              halt(m"the operation $name cannot make a lane", stripped.position)
+
+          Value.Binary(operator, value(receiver), value(argument))
+
+        case Term.Select(receiver, name) if laned(receiver) && name.s == "unary_-" =>
+          Value.Negation(value(receiver))
+
+        case Term.Select(receiver, name) if laned(receiver) && name.s == "unary_~" =>
+          Value.Complement(value(receiver))
+
+        case Term.If(test, affirmative, negative) =>
+          Value.Blend(condition(test), value(affirmative), value(negative))
+
+        case other =>
+          if mentions(other)
+          then halt(m"this expression cannot be compiled into a loop over lanes", other.position)
+          else constant(other)
+
+    def condition(term: Term): Condition =
+      val stripped = strip(term)
+
+      stripped match
+        case ident: Term.Ident if ident.symbol.lay(false)(find(conditions, _).present) =>
+          ident.symbol.let(find(conditions, _)).or:
+            halt(m"this condition cannot be read", stripped.position)
+
+        // The conversion which lets a mask be the condition of an `if`.
+        case Term.Apply(Term.Select(_, name), inner) if name.s == "apply" && masked(inner) =>
+          condition(inner)
+
+        case Term.Apply(Term.Select(receiver, name), argument) if laned(receiver) =>
+          val comparison: Comparison = name.s match
+            case "==" => Comparison.Equal
+            case "!=" => Comparison.Unequal
+            case "<"  => Comparison.Less
+            case "<=" => Comparison.LessOrEqual
+            case ">"  => Comparison.Greater
+            case ">=" => Comparison.GreaterOrEqual
+
+            case _ =>
+              halt(m"the operation $name cannot make a mask", stripped.position)
+
+          Condition.Compare(comparison, value(receiver), value(argument))
+
+        case Term.Apply(Term.Select(receiver, name), argument) if masked(receiver) =>
+          name.s match
+            case "&&" => Condition.Conjunction(condition(receiver), condition(argument))
+            case "||" => Condition.Disjunction(condition(receiver), condition(argument))
+
+            case _ =>
+              halt(m"the operation $name cannot make a mask", stripped.position)
+
+        case Term.Select(receiver, name) if masked(receiver) && name.s == "unary_!" =>
+          Condition.Inversion(condition(receiver))
+
+        case other =>
+          halt(m"this condition cannot be compiled into a loop over lanes", other.position)
+
+    def reduction(term: Term): Optional[Reduction] = strip(term) match
+      case Term.Select(receiver, name) if laned(receiver) => name.s match
+        case "sum" => Reduction.Sum(value(receiver))
+        case "min" => Reduction.Minimum(value(receiver))
+        case "max" => Reduction.Maximum(value(receiver))
+        case _     => Unset
+
+      case Term.Select(receiver, name) if masked(receiver) => name.s match
+        case "count" => Reduction.Count(condition(receiver))
+        case "any"   => Reduction.Exists(condition(receiver))
+        case "all"   => Reduction.Forall(condition(receiver))
+        case "first" => Reduction.First(condition(receiver))
+        case "last"  => Reduction.Last(condition(receiver))
+        case _       => Unset
+
+      case _ =>
+        Unset
+
+    def guarded(guard: Optional[Condition], condition: Condition): Condition =
+      guard.lay(condition)(Condition.Conjunction(_, condition))
+
+    def store(lane: Int, value: Value, guard: Optional[Condition], term: Term): Unit =
+      def unconditional(stores: List[Store]): Boolean = stores match
+        case head :: tail => (head.lane == lane && head.condition.absent) || unconditional(tail)
+        case _            => false
+
+      if guard.absent && unconditional(stores)
+      then halt(m"this lane has already been stored into", term.position)
+
+      if List.at(binders, lane).writer.absent
+      then halt(m"the collection of this lane cannot be stored into", term.position)
+
+      stores = List.append(stores, Store(lane, value, guard))
+
+    // Reads a statement, which gives nothing: a store, a conditional of statements, or a
+    // sequence of them. Anything else is not a statement, and is left for the caller.
+    def statement(term: Term, guard: Optional[Condition]): Boolean =
+      val stripped = strip(term)
+
+      stripped match
+        case Term.Apply(Term.Select(receiver, name), argument)
+        if name.s == "update" && lane(strip(receiver)).present =>
+          lane(strip(receiver)).let(store(_, value(argument), guard, stripped))
+          true
+
+        case Term.If(test, affirmative, negative) if stripped.tpe <:< Type[Unit] =>
+          val mask = condition(test)
+
+          statement(affirmative, guarded(guard, mask)) &&
+            statement(negative, guarded(guard, Condition.Inversion(mask)))
+
+        case Term.Literal(_: Unit) =>
+          true
+
+        case Term.Block(statements, result) =>
+          var accepted = true
+
+          List.iterator(statements).foreach:
+            case Definition.Val(symbol, body) =>
+              body.let(define(symbol, _))
+
+            case inner: Term =>
+              if !statement(inner, guard) then accepted = false
+
+            case other =>
+              accepted = false
+
+          accepted && statement(result, guard)
+
+        case _ =>
+          false
+
+    def define(symbol: Symbol, body: Term): Unit =
+      if masked(body) then conditions = (symbol, condition(body)) :: conditions
+      else values = (symbol, value(body)) :: values
+
+    def reduce(found: List[Reduction], several: Boolean, term: Term): Unit =
+      if reduced then halt(m"a loop can give only one result", term.position)
+      reduced = true
+      reductions = found
+      tuple = several
+
+    // The marker which a binder leaves: its collection, its instance for reading, its
+    // instance for writing if it has one, and its lambda.
+    def marker(term: Term): Optional[(Term, Term, Optional[Term], Term)] =
+      def owned(applied: Term, name: String): Boolean = applied.symbol.lay(false): method =>
+        method.name.s == name &&
+          method.owner.lay(false)(_.fullName.s.startsWith("phalanx.internal"))
+
+      term match
+        case applied@Term.Apply(Term.Apply(_, collection, reader), lambda)
+        if owned(applied, "readable") =>
+          (collection, reader, Unset, lambda)
+
+        case applied@Term.Apply(Term.Apply(_, collection, reader, writer), lambda)
+        if owned(applied, "writable") =>
+          (collection, reader, writer, lambda)
+
+        case _ =>
+          Unset
+
+    // Reads what a lambda gives, and gives back the lane, if any, which it leaves unused.
+    def body(term: Term): Optional[Value] =
+      val stripped = strip(term)
+
+      marker(stripped).lay(result(stripped)): (collection, reader, writer, lambda) =>
+        bind(collection, reader, writer, lambda)
+
+    def result(term: Term): Optional[Value] = term match
+      case Term.Block(statements, last) =>
+        List.iterator(statements).foreach:
+          case Definition.Val(symbol, body) =>
+            body.let(define(symbol, _))
+
+          case inner: Term =>
+            if !statement(inner, Unset)
+            then halt(m"this statement cannot be compiled into a loop over lanes", inner.position)
+
+          case other =>
+            halt(m"only a value can be defined in a loop over lanes", term.position)
+
+        body(last)
+
+      case Term.Select(receiver, name) if laned(receiver) && name.s == "collect" =>
+        reduce(List(), false, term)
+        collected = value(receiver)
+        Unset
+
+      case other =>
+        if statement(other, Unset) then Unset else reduction(other).lay(several(other)): found =>
+          reduce(List(found), false, other)
+          Unset
+
+    // A tuple of reductions, or else a lane.
+    def several(term: Term): Optional[Value] = term match
+      case Term.Apply(Term.TypeApply(Term.Select(_, name), _*), elements*)
+      if name.s == "apply" && term.tpe <:< Type[Tuple] =>
+        var found: List[Reduction] = List()
+
+        elements.foreach: element =>
+          val next: Reduction = reduction(element).or:
+            halt(m"every element of a loop's result must be a reduction", element.position)
+
+          found = List.append(found, next)
+
+        reduce(found, true, term)
+        Unset
+
+      case other =>
+        value(other)
+
+    def bind(collection: Term, reader: Term, writer: Optional[Term], lambda: Term)
+    :   Optional[Value] =
+
+      val inner: Term = strip(lambda) match
+        case Term.Lambda(_ :: Nil, inner) => strip(inner)
+        case other                        => other
+
+      inner match
+        case Term.Lambda(parameter :: Nil, inner) =>
+          if !(parameter.info <:< Type[Lane[Byte]])
+          then halt(m"only lanes of bytes can be compiled into a loop so far", collection.position)
+
+          binders = List.append(binders, Binder(collection, reader, writer))
+          parameters = List.append(parameters, parameter)
+          body(inner)
+
+        case other =>
+          halt(m"a loop over lanes must be written as a lambda", lambda.position)
+
+    val escaped: Optional[Value] =
+      marker(tree).lay(halt(m"this loop over lanes cannot be read")):
+        (collection, reader, writer, lambda) => bind(collection, reader, writer, lambda)
+
+    if escaped.present then
+      val message =
+        m"""
+          a lane cannot leave its loop: reduce it, as in `(x + y).sum`, collect it, as in
+          `(x + y).collect`, or store it into a lane, as in `x() = x + y`
+        """
+
+      halt(message, tree.position)
+
+    // The collections which the loop writes are those whose lanes it stores into.
+    def stored(lane: Int, stores: List[Store]): Boolean = stores match
+      case head :: tail => head.lane == lane || stored(lane, tail)
+      case _            => false
+
+    def written(binders: List[Binder], lane: Int): List[Binder] = binders match
+      case head :: tail =>
+        val writer = if stored(lane, stores) then head.writer else Unset
+        head.copy(writer = writer) :: written(tail, lane + 1)
+
+      case _ =>
+        List()
+
+    Plan(written(binders, 0), constants, stores, reductions, tuple, collected)
+
+  def loop(marker: Expr[Any]): Macro[Any] =
+    val found: Plan = plan(strip(marker.untyped))
+    val results: List[Type] = List.map(found.reductions, resultType)
+
+    // A collected lane leaves the loop in a `Collected`, since the type of a frozen array cannot
+    // be named to the lenders the loop runs inside.
+    if found.collected.present
+    then '{${assemble[phalanx.internal.Collected](found)}.data}.untyped.narrow[Any]
+    else
+      val tpe: Type =
+        if found.tuple then Type.tuple(List.iterator(results).toSeq*) else results match
+          case head :: _ => head
+          case _         => Type[Unit]
+
+      tpe.absolve match
+        case '[result] => assemble[result](found).term
+
+  private def resultType(reduction: Reduction)(using Quotes): Type = reduction match
+    case Reduction.Sum(_)     => Type[Byte]
+    case Reduction.Minimum(_) => Type[Optional[Byte]]
+    case Reduction.Maximum(_) => Type[Optional[Byte]]
+    case Reduction.Count(_)   => Type[Int]
+    case Reduction.Exists(_)  => Type[Boolean]
+    case Reduction.Forall(_)  => Type[Boolean]
+    case Reduction.First(_)   => Type[Optional[Ordinal]]
+    case Reduction.Last(_)    => Type[Optional[Ordinal]]
+
+  // The pieces of generated code: a value bound once, several of them, a variable, and a
+  // sequence of statements.
+  def let[value: Lucid, result: Lucid](value: Expr[value])(body: Expr[value] => Expr[result])
+    ( using Quotes )
+  :   Expr[result] =
+
+    ' {
+        val bound: value = $value
+        ${body('bound)}
+      }
+
+  def lets[value: Lucid, result: Lucid](values: List[Expr[value]])
+    ( body: List[Expr[value]] => Expr[result] )
+    ( using Quotes )
+  :   Expr[result] =
+
+    values match
+      case head :: tail =>
+        def remainder(bound: Expr[value]): Expr[result] = lets(tail): rest => body(bound :: rest)
+        let(head)(remainder)
+
+      case _ =>
+        body(List())
+
+  def variable[value: Lucid, result: Lucid](initial: Expr[value])
+    ( body: Variable[value] => Expr[result] )
+    ( using Quotes )
+  :   Expr[result] =
+
+    ' {
+        var cell: value = $initial
+
+        $ {
+            def assign(value: Expr[value]): Expr[Unit] =
+              Term.Assign('cell.term.underlying, value.term).narrow[Unit].expr
+
+            body(Variable('cell, assign))
+          }
+      }
+
+  def sequence(statements: List[Expr[Unit]])(using Quotes): Expr[Unit] = statements match
+    case head :: tail =>
+      ' {
+          $head
+          ${sequence(tail)}
+        }
+
+    case _ =>
+      '{()}
+
+  // The lanes a plan reads, so that no element is loaded which nothing uses.
+  def used(plan: Plan): List[Int] =
+    var found: List[Int] = List()
+
+    def read(value: Value): Unit = value match
+      case Value.Element(lane) =>
+        found = lane :: found
+
+      case Value.Constant(_) =>
+        ()
+
+      case Value.Binary(_, left, right) =>
+        read(left)
+        read(right)
+
+      case Value.Negation(inner) =>
+        read(inner)
+
+      case Value.Complement(inner) =>
+        read(inner)
+
+      case Value.Blend(test, affirmative, negative) =>
+        tested(test)
+        read(affirmative)
+        read(negative)
+
+    def tested(condition: Condition): Unit = condition match
+      case Condition.Compare(_, left, right) =>
+        read(left)
+        read(right)
+
+      case Condition.Conjunction(left, right) =>
+        tested(left)
+        tested(right)
+
+      case Condition.Disjunction(left, right) =>
+        tested(left)
+        tested(right)
+
+      case Condition.Inversion(inner) =>
+        tested(inner)
+
+    List.iterator(plan.stores).foreach: store =>
+      read(store.value)
+      store.condition.let(tested(_))
+
+    List.iterator(plan.reductions).foreach:
+      case Reduction.Sum(inner)     => read(inner)
+      case Reduction.Minimum(inner) => read(inner)
+      case Reduction.Maximum(inner) => read(inner)
+      case Reduction.Count(inner)   => tested(inner)
+      case Reduction.Exists(inner)  => tested(inner)
+      case Reduction.Forall(inner)  => tested(inner)
+      case Reduction.First(inner)   => tested(inner)
+      case Reduction.Last(inner)    => tested(inner)
+
+    found
+
+  // Whether the loop must go on: always, if it stores anything or accumulates over every
+  // element, and otherwise only until each of its searches is settled.
+  def continuing(plan: Plan, accumulators: List[Variable[Int]])(using Quotes)
+  :   Optional[Expr[Boolean]] =
+
+    def recur(reductions: List[Reduction], accumulators: List[Variable[Int]])
+    :   Optional[Expr[Boolean]] =
+
+      (reductions, accumulators) match
+        case (reduction :: reductions, accumulator :: accumulators) =>
+          val unsettled: Optional[Expr[Boolean]] = reduction match
+            case Reduction.Exists(_) => '{${accumulator.read} == 0}
+            case Reduction.Forall(_) => '{${accumulator.read} != 0}
+            case Reduction.First(_)  => '{${accumulator.read} < 0}
+            case _                   => Unset
+
+          unsettled.let: unsettled =>
+            recur(reductions, accumulators).let: rest => '{$unsettled || $rest}
+
+        case _ =>
+          '{false}
+
+    if List.size(plan.stores) > 0 || List.size(plan.reductions) == 0 then Unset
+    else recur(plan.reductions, accumulators)
+
+  private def initial(reduction: Reduction)(using Quotes): Expr[Int] = reduction match
+    case Reduction.Sum(_)     => '{0}
+    case Reduction.Minimum(_) => '{127}
+    case Reduction.Maximum(_) => '{-128}
+    case Reduction.Count(_)   => '{0}
+    case Reduction.Exists(_)  => '{0}
+    case Reduction.Forall(_)  => '{1}
+    case Reduction.First(_)   => '{-1}
+    case Reduction.Last(_)    => '{-1}
+
+  private def scalar(value: Value, lanes: List[Expr[Byte]], constants: List[Expr[Byte]])
+    ( using Quotes )
+  :   Expr[Byte] =
+
+    value match
+      case Value.Element(lane)   => List.at(lanes, lane)
+      case Value.Constant(index) => List.at(constants, index)
+
+      case Value.Binary(operator, left0, right0) =>
+        val left = scalar(left0, lanes, constants)
+        val right = scalar(right0, lanes, constants)
+
+        operator match
+          case Operator.Add      => '{($left + $right).toByte}
+          case Operator.Subtract => '{($left - $right).toByte}
+          case Operator.Multiply => '{($left*$right).toByte}
+          case Operator.And      => '{($left & $right).toByte}
+          case Operator.Or       => '{($left | $right).toByte}
+          case Operator.Xor      => '{($left ^ $right).toByte}
+
+      case Value.Negation(inner) =>
+        '{(-${scalar(inner, lanes, constants)}).toByte}
+
+      case Value.Complement(inner) =>
+        '{(~${scalar(inner, lanes, constants)}).toByte}
+
+      case Value.Blend(condition, affirmative, negative) =>
+        ' {
+            if ${test(condition, lanes, constants)} then ${scalar(affirmative, lanes, constants)}
+            else ${scalar(negative, lanes, constants)}
+          }
+
+  private def test(condition: Condition, lanes: List[Expr[Byte]], constants: List[Expr[Byte]])
+    ( using Quotes )
+  :   Expr[Boolean] =
+
+    condition match
+      case Condition.Compare(comparison, left0, right0) =>
+        val left = scalar(left0, lanes, constants)
+        val right = scalar(right0, lanes, constants)
+
+        comparison match
+          case Comparison.Equal          => '{$left == $right}
+          case Comparison.Unequal        => '{$left != $right}
+          case Comparison.Less           => '{$left < $right}
+          case Comparison.LessOrEqual    => '{$left <= $right}
+          case Comparison.Greater        => '{$left > $right}
+          case Comparison.GreaterOrEqual => '{$left >= $right}
+
+      case Condition.Conjunction(left, right) =>
+        '{${test(left, lanes, constants)} && ${test(right, lanes, constants)}}
+
+      case Condition.Disjunction(left, right) =>
+        '{${test(left, lanes, constants)} || ${test(right, lanes, constants)}}
+
+      case Condition.Inversion(inner) =>
+        '{!${test(inner, lanes, constants)}}
+
+  // One element's worth of the loop: load what is read, work out everything which is to be
+  // stored before storing any of it, so that every lane is the element which was loaded, and
+  // then accumulate.
+  private def iteration
+    ( plan:         Plan,
+      arrays:       List[Expr[scala.Array[Byte]]],
+      targets:      List[Optional[Expr[scala.Array[Byte]^]]],
+      offsets:      List[Expr[Int]],
+      constants:    List[Expr[Byte]],
+      accumulators: List[Variable[Int]],
+      index:        Expr[Int] )
+    ( using Quotes )
+  :   Expr[Unit] =
+
+    val reads = used(plan)
+
+    def loads(lane: Int, arrays: List[Expr[scala.Array[Byte]]], offsets: List[Expr[Int]])
+    :   List[Expr[Byte]] =
+
+      (arrays, offsets) match
+        case (array :: arrays, offset :: offsets) =>
+          val load: Expr[Byte] = if List.has(reads, lane) then '{$array($offset + $index)} else '{0}
+          load :: loads(lane + 1, arrays, offsets)
+
+        case _ =>
+          List()
+
+    lets[Byte, Unit](loads(0, arrays, offsets)): lanes =>
+      val values = List.map(plan.stores, store => scalar(store.value, lanes, constants))
+
+      def guard(store: Store): Expr[Boolean] =
+        store.condition.lay('{true})(test(_, lanes, constants))
+
+      val guards: List[Expr[Boolean]] = List.map(plan.stores, guard)
+
+      lets[Byte, Unit](values): values =>
+        lets[Boolean, Unit](guards): guards =>
+          def writes(stores: List[Store], values: List[Expr[Byte]], guards: List[Expr[Boolean]])
+          :   List[Expr[Unit]] =
+
+            (stores, values, guards) match
+              case (store :: stores, value :: values, guard :: guards) =>
+                val offset = List.at(offsets, store.lane)
+
+                val write: Expr[Unit] = List.at(targets, store.lane).lay('{()}): array =>
+                  if store.condition.absent then '{$array($offset + $index) = $value}
+                  else '{if $guard then $array($offset + $index) = $value}
+
+                write :: writes(stores, values, guards)
+
+              case _ =>
+                List()
+
+          def updates(reductions: List[Reduction], accumulators: List[Variable[Int]])
+          :   List[Expr[Unit]] =
+
+            (reductions, accumulators) match
+              case (reduction :: reductions, accumulator :: accumulators) =>
+                val current = accumulator.read
+
+                val update: Expr[Unit] = reduction match
+                  case Reduction.Sum(value) =>
+                    accumulator.assign('{$current + ${scalar(value, lanes, constants)}})
+
+                  case Reduction.Minimum(value) =>
+                    ' {
+                        val element: Int = ${scalar(value, lanes, constants)}.toInt
+                        if element < $current then ${accumulator.assign('element)}
+                      }
+
+                  case Reduction.Maximum(value) =>
+                    ' {
+                        val element: Int = ${scalar(value, lanes, constants)}.toInt
+                        if element > $current then ${accumulator.assign('element)}
+                      }
+
+                  case Reduction.Count(condition) =>
+                    ' {
+                        if ${test(condition, lanes, constants)}
+                        then ${accumulator.assign('{$current + 1})}
+                      }
+
+                  case Reduction.Exists(condition) =>
+                    '{if ${test(condition, lanes, constants)} then ${accumulator.assign('{1})}}
+
+                  case Reduction.Forall(condition) =>
+                    '{if !${test(condition, lanes, constants)} then ${accumulator.assign('{0})}}
+
+                  case Reduction.First(condition) =>
+                    ' {
+                        if $current < 0 && ${test(condition, lanes, constants)}
+                        then ${accumulator.assign(index)}
+                      }
+
+                  case Reduction.Last(condition) =>
+                    '{if ${test(condition, lanes, constants)} then ${accumulator.assign(index)}}
+
+                update :: updates(reductions, accumulators)
+
+              case _ =>
+                List()
+
+          sequence:
+            List.concat
+              ( writes(plan.stores, values, guards), updates(plan.reductions, accumulators) )
+
+  // What the loop gives, from what it has accumulated.
+  private def outcome[result: Lucid]
+    ( plan: Plan, accumulators: List[Variable[Int]], length: Expr[Int] )
+    ( using Quotes )
+  :   Expr[result] =
+
+    def results(reductions: List[Reduction], accumulators: List[Variable[Int]]): List[Term] =
+      (reductions, accumulators) match
+        case (reduction :: reductions, accumulator :: accumulators) =>
+          val current = accumulator.read
+
+          val result: Term = reduction match
+            case Reduction.Sum(_) =>
+              '{$current.toByte}
+
+            case Reduction.Minimum(_) | Reduction.Maximum(_) =>
+              '{(if $length == 0 then Unset else $current.toByte): Optional[Byte]}
+
+            case Reduction.Count(_) =>
+              current
+
+            case Reduction.Exists(_) | Reduction.Forall(_) =>
+              '{$current != 0}
+
+            case Reduction.First(_) | Reduction.Last(_) =>
+              '{(if $current < 0 then Unset else Ordinal.zerary($current)): Optional[Ordinal]}
+
+          result :: results(reductions, accumulators)
+
+        case _ =>
+          List()
+
+    val terms = results(plan.reductions, accumulators)
+
+    if plan.tuple then Term.tuple(terms).narrow[result].expr else terms match
+      case head :: _ => head.narrow[result].expr
+      case _         => '{()}.term.narrow[result].expr
+
+  // One kernel: the vector loop, if there is to be one, then the sequential loop from wherever
+  // that stopped, then what the two have accumulated.
+  private def kernel[result: Lucid]
+    ( plan:      Plan,
+      arrays:    List[Expr[scala.Array[Byte]]],
+      targets:   List[Optional[Expr[scala.Array[Byte]^]]],
+      offsets:   List[Expr[Int]],
+      length:    Expr[Int],
+      constants: List[Expr[Byte]],
+      vector:    Boolean )
+    ( using Quotes )
+  :   Expr[result] =
+
+    def accumulate(reductions: List[Reduction])(body: List[Variable[Int]] => Expr[result])
+    :   Expr[result] =
+
+      reductions match
+        case reduction :: tail =>
+          variable[Int, result](initial(reduction)): accumulator =>
+            accumulate(tail): rest => body(accumulator :: rest)
+
+        case _ =>
+          body(List())
+
+    accumulate(plan.reductions): accumulators =>
+      variable[Int, result]('{0}): index =>
+        val vectors: Expr[Unit] =
+          if !vector then '{()}
+          else Vectors.loop(plan, arrays, targets, offsets, length, constants, accumulators, index)
+
+        val proceed: Expr[Boolean] = continuing(plan, accumulators).or('{true})
+
+        ' {
+            $vectors
+
+            while ${index.read} < $length && $proceed do
+              ${iteration(plan, arrays, targets, offsets, constants, accumulators, index.read)}
+              ${index.assign('{${index.read} + 1})}
+
+            ${outcome[result](plan, accumulators, length)}
+          }
+
+  // The kernel which runs: the vector one, in a class of its own, where the Vector API was
+  // found when the first loop ran and there is at least a vector's worth to do, and otherwise
+  // the sequential one.
+  private def kernels[result: Lucid]
+    ( plan:      Plan,
+      arrays:    List[Expr[scala.Array[Byte]]],
+      targets:   List[Optional[Expr[scala.Array[Byte]^]]],
+      offsets:   List[Expr[Int]],
+      length:    Expr[Int],
+      constants: List[Expr[Byte]] )
+    ( using Quotes )
+  :   Expr[result] =
+
+    if !Vectors.generated
+    then kernel[result](plan, arrays, targets, offsets, length, constants, false)
+    else
+      ' {
+          if Engine.vectorized && $length >= 16 then
+            val vectors: phalanx.internal.Kernel[result] = new phalanx.internal.Kernel[result]:
+              def run(): result =
+                ${kernel[result](plan, arrays, targets, offsets, length, constants, true)}
+
+            vectors.run()
+          else
+            ${kernel[result](plan, arrays, targets, offsets, length, constants, false)}
+        }
+
+  private def assemble[result: Lucid](plan: Plan)(using Quotes): Expr[result] =
+    def least(lengths: List[Expr[Int]]): Expr[Int] = lengths match
+      case head :: Nil  => head
+      case head :: tail => '{Math.min($head, ${least(tail)})}
+      case _            => '{0}
+
+    def nest
+      ( binders:   List[Binder],
+        arrays:    List[Expr[scala.Array[Byte]]],
+        targets:   List[Optional[Expr[scala.Array[Byte]^]]],
+        offsets:   List[Expr[Int]],
+        lengths:   List[Expr[Int]],
+        constants: List[Expr[Byte]] )
+    :   Expr[result] =
+
+      binders match
+        case binder :: rest =>
+          def reading: Expr[result] =
+            val lambda =
+              ' {
+                  (region: Region[Data]) => (range: Interval in region.type) =>
+                    region.borrow[result](range): (array, offset, length) =>
+                      $ {
+                          nest
+                            ( rest,
+                              List.append(arrays, 'array),
+                              List.append(targets, Unset),
+                              List.append(offsets, 'offset),
+                              List.append(lengths, 'length),
+                              constants )
+                        }
+                }
+
+            Term.Apply
+              ( binder.reader.call("lend".tt, Type[result])(binder.collection),
+                lambda.untyped )
+
+            . narrow[result].expr
+
+          binder.writer.lay(reading): writer =>
+            val lambda =
+              ' {
+                  (slate: Slate[Data]) => (space: Interval in slate.type) =>
+                    slate.borrow[result](space): (array, offset, length) =>
+                      $ {
+                          nest
+                            ( rest,
+                              List.append(arrays, 'array),
+                              List.append(targets, 'array),
+                              List.append(offsets, 'offset),
+                              List.append(lengths, 'length),
+                              constants )
+                        }
+                }
+
+            Term.Apply
+              ( writer.call("entrust".tt, Type[result])(binder.collection),
+                lambda.untyped )
+
+            . narrow[result].expr
+
+        case _ =>
+          let[Int, result](least(lengths)): length =>
+            plan.collected.lay(kernels[result](plan, arrays, targets, offsets, length, constants)):
+              value =>
+                // A collected lane is stored into an array of its own, which is one more
+                // collection in the loop, made for it and frozen when the loop is done.
+                val store = Store(List.size(plan.binders), value, Unset)
+                val collecting = plan.copy(stores = List.append(plan.stores, store))
+
+                val built: Expr[phalanx.internal.Collected] =
+                  ' {
+                      phalanx.internal.Collected:
+                        Data.build($length): array =>
+                          $ {
+                              kernels[Unit]
+                                ( collecting,
+                                  List.append(arrays, 'array),
+                                  List.append(targets, 'array),
+                                  List.append(offsets, '{0}),
+                                  length,
+                                  constants )
+                            }
+                    }
+
+                built.term.narrow[result].expr
+
+    lets[Byte, result](plan.constants): constants =>
+      nest(plan.binders, List(), List(), List(), List(), constants)

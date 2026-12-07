@@ -115,6 +115,7 @@ orthodoxy	yes	no	no	no		`java.security.SecureRandom`, absent from both javalibs;
 panopticon	yes	yes	yes	js		
 parasite	yes	core	yes	core	backends: core-jvm+core-native; JVM-only: jvm	`jvm` is `java.lang.management` heap/GC introspection; Scala.js has no threads for the supervisors to fork
 perihelion	yes	no	no	no		depends on JVM-only `exoskeleton.core` and `telekinesis.jvm`
+phalanx	yes	yes	yes	js	backends: core-jvm+core-portable	
 phoenicia	yes	yes	yes	js		
 plutocrat	yes	yes	yes	js		
 pneumatic	yes	yes	yes	js		

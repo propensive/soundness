@@ -1,0 +1,240 @@
+                                                                                                  /*
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃                                                                                                  ┃
+┃                                                   ╭───╮                                          ┃
+┃                                                   │   │                                          ┃
+┃                                                   │   │                                          ┃
+┃   ╭───────╮╭─────────╮╭───╮ ╭───╮╭───╮╌────╮╭────╌┤   │╭───╮╌────╮╭────────╮╭───────╮╭───────╮   ┃
+┃   │   ╭───╯│   ╭─╮   ││   │ │   ││   ╭─╮   ││   ╭─╮   ││   ╭─╮   ││   ╭─╮  ││   ╭───╯│   ╭───╯   ┃
+┃   │   ╰───╮│   │ │   ││   │ │   ││   │ │   ││   │ │   ││   │ │   ││   ╰─╯  ││   ╰───╮│   ╰───╮   ┃
+┃   ╰───╮   ││   │ │   ││   │ │   ││   │ │   ││   │ │   ││   │ │   ││   ╭────╯╰───╮   │╰───╮   │   ┃
+┃   ╭───╯   ││   ╰─╯   ││   ╰─╯   ││   │ │   ││   ╰─╯   ││   │ │   ││   ╰────╮╭───╯   │╭───╯   │   ┃
+┃   ╰───────╯╰─────────╯╰────╌╰───╯╰───╯ ╰───╯╰────╌╰───╯╰───╯ ╰───╯╰────────╯╰───────╯╰───────╯   ┃
+┃                                                                                                  ┃
+┃    Soundness, version 0.64.0.                                                                    ┃
+┃    © Copyright 2021-25 Jon Pretty, Propensive OÜ.                                                ┃
+┃                                                                                                  ┃
+┃    The primary distribution site is:                                                             ┃
+┃                                                                                                  ┃
+┃        https://soundness.dev/                                                                    ┃
+┃                                                                                                  ┃
+┃    Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file     ┃
+┃    except in compliance with the License. You may obtain a copy of the License at                ┃
+┃                                                                                                  ┃
+┃        https://www.apache.org/licenses/LICENSE-2.0                                               ┃
+┃                                                                                                  ┃
+┃    Unless required by applicable law or agreed to in writing,  software distributed under the    ┃
+┃    License is distributed on an "AS IS" BASIS,  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,    ┃
+┃    either express or implied. See the License for the specific language governing permissions    ┃
+┃    and limitations under the License.                                                            ┃
+┃                                                                                                  ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+                                                                                                  */
+package phalanx
+
+import ambience.*, environments.javaBaseEnvironment, systems.javaBaseSystem
+import anticipation.*
+import contingency.*, strategies.throwUnsafely
+import denominative.*
+import fulminate.*
+import hellenism.*, classloaders.threadContextClassloader
+import prepositional.*
+import probably.*
+import proscenium.*
+import quantitative.*
+import sedentary.*
+import symbolism.*
+import temporaryDirectories.systemTemporaryDirectory
+import vacuous.*
+import zephyrine.{Region, Words}
+
+// Whether a loop over lanes is worth having. Each row runs one loop over the same 64 KiB of
+// text three ways: as a Phalanx loop; as the plain loop over elements which anyone would write,
+// and which the JIT compiler vectorizes by itself where it can; and, for the searches, as the
+// eight-bytes-at-a-time loop over `zephyrine.Words` which the parsers use today.
+//
+// The Phalanx rows run their vector kernels only in a JVM started with
+// `--add-modules jdk.incubator.vector`, which `JDK_JAVA_OPTIONS` passes to the JVM that takes
+// the measurements; without it they measure the sequential kernels, and `run` says which.
+enum Loop:
+  case Phalanx, Plain, Swar
+
+object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
+  given device: BenchmarkDevice = LocalhostDevice
+
+  val size: Int = 65536
+
+  // Printable ASCII with a newline every 61 bytes, and nothing which a JSON string scan would
+  // stop at before the last few bytes.
+  val text: Data = Array.tabulate(size): index =>
+    if index == size - 3 then '"'.toByte
+    else if index%61 == 60 then '\n'.toByte
+    else ('a' + index%26).toByte
+
+  // The same text, with one byte changed near the end.
+  val other: Data = Array.tabulate(size): index =>
+    if index == size - 5 then '?'.toByte
+    else if index == size - 3 then '"'.toByte
+    else if index%61 == 60 then '\n'.toByte
+    else ('a' + index%26).toByte
+
+  def newlinesPhalanx(): Int = text.simd(byte => (byte == '\n').count)
+
+  def newlinesPlain(): Int =
+    var total = 0
+    var index = 0
+
+    while index < size do
+      if text(index) == '\n' then total += 1
+      index += 1
+
+    total
+
+  // The stop set of a JSON string: a quote, a backslash or a control character.
+  def stopPhalanx(): Int =
+    text.simd(byte => (byte == '"' || byte == '\\' || byte < ' ' && byte != '\n').first)
+    . lay(-1)(_.n0)
+
+  def stopPlain(): Int =
+    var found = -1
+    var index = 0
+
+    while found < 0 && index < size do
+      val byte = text(index)
+      if byte == '"' || byte == '\\' || byte < ' ' && byte != '\n' then found = index
+      index += 1
+
+    found
+
+  // The words are read from the text's own array, which a region lends for the scan.
+  def stopSwar(): Int =
+    Region.spanning[Int](text): region =>
+      range =>
+        region.borrow(range): (raw, start, length) =>
+          val quote = Words.replicate('"')
+          val slash = Words.replicate('\\')
+          val space = Words.replicate(' ')
+          val newline = Words.replicate('\n')
+          var found = -1
+          var index = start
+
+          while found < 0 && index + 8 <= start + length do
+            val word = Words.load(raw, index)
+
+            val stops =
+              Words.matches(word, quote) | Words.matches(word, slash) |
+                (Words.below(word, space) & ~Words.matches(word, newline))
+
+            if stops != 0L then found = index + Words.first(stops) else index += 8
+
+          while found < 0 && index < start + length do
+            val byte = raw(index)
+            if byte == '"' || byte == '\\' || byte < ' ' && byte != '\n' then found = index
+            index += 1
+
+          found
+
+  def differencePhalanx(): Int =
+    text.simd(left => other.simd(right => (left != right).first)).lay(-1)(_.n0)
+
+  def differencePlain(): Int =
+    var found = -1
+    var index = 0
+
+    while found < 0 && index < size do
+      if text(index) != other(index) then found = index
+      index += 1
+
+    found
+
+  def extremesPhalanx(): Int =
+    val (least, greatest) = text.simd(byte => (byte.min, byte.max))
+    least.lay(0)(_.toInt)*256 + greatest.lay(0)(_.toInt)
+
+  def extremesPlain(): Int =
+    var least: Int = 127
+    var greatest: Int = -128
+    var index = 0
+
+    while index < size do
+      val byte: Int = text(index)
+      if byte < least then least = byte
+      if byte > greatest then greatest = byte
+      index += 1
+
+    least*256 + greatest
+
+  // An element-wise transformation into a new array: the shape the JIT compiler vectorizes
+  // best by itself.
+  def upperPhalanx(): Int =
+    val upper: Data = text.simd(byte => (byte & 0x5f).collect)
+    upper.length
+
+  def upperPlain(): Int =
+    val upper: Data = Data.build(size): array =>
+      var index = 0
+
+      while index < size do
+        array(index) = (text(index) & 0x5f).toByte
+        index += 1
+
+    upper.length
+
+  def run(): Unit =
+    java.lang.System.out.nn.println:
+      if Engine.vectorized then "Phalanx: the vector kernels are being measured."
+      else "Phalanx: no Vector API was found; the sequential kernels are being measured."
+
+    assert(newlinesPhalanx() == newlinesPlain(), "the counts of newlines differ")
+    assert(stopPhalanx() == stopPlain(), "the Phalanx search differs from the plain one")
+    assert(stopSwar() == stopPlain(), "the SWAR search differs from the plain one")
+    assert(differencePhalanx() == differencePlain(), "the first differences differ")
+    assert(extremesPhalanx() == extremesPlain(), "the extremes differ")
+
+    val bench = Bench()
+
+    bench(m"Count the newlines in 64 KiB of text")
+      ( target = 1*Second,
+        baseline = Loop.Plain,
+        comparison = Baseline(compare = Min) )
+
+    . over(Loop):
+        case Loop.Phalanx => '{ phalanx.Benchmarks.newlinesPhalanx() }
+        case Loop.Plain   => '{ phalanx.Benchmarks.newlinesPlain() }
+
+    bench(m"Find the end of a 64 KiB JSON string")
+      ( target = 1*Second,
+        baseline = Loop.Plain,
+        comparison = Baseline(compare = Min) )
+
+    . over(Loop):
+        case Loop.Phalanx => '{ phalanx.Benchmarks.stopPhalanx() }
+        case Loop.Plain   => '{ phalanx.Benchmarks.stopPlain() }
+        case Loop.Swar    => '{ phalanx.Benchmarks.stopSwar() }
+
+    bench(m"Find where two 64 KiB texts first differ")
+      ( target = 1*Second,
+        baseline = Loop.Plain,
+        comparison = Baseline(compare = Min) )
+
+    . over(Loop):
+        case Loop.Phalanx => '{ phalanx.Benchmarks.differencePhalanx() }
+        case Loop.Plain   => '{ phalanx.Benchmarks.differencePlain() }
+
+    bench(m"Find the least and greatest bytes of 64 KiB")
+      ( target = 1*Second,
+        baseline = Loop.Plain,
+        comparison = Baseline(compare = Min) )
+
+    . over(Loop):
+        case Loop.Phalanx => '{ phalanx.Benchmarks.extremesPhalanx() }
+        case Loop.Plain   => '{ phalanx.Benchmarks.extremesPlain() }
+
+    bench(m"Make an upper-case copy of 64 KiB of text")
+      ( target = 1*Second,
+        baseline = Loop.Plain,
+        comparison = Baseline(compare = Min) )
+
+    . over(Loop):
+        case Loop.Phalanx => '{ phalanx.Benchmarks.upperPhalanx() }
+        case Loop.Plain   => '{ phalanx.Benchmarks.upperPlain() }

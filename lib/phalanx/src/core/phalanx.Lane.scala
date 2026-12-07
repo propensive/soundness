@@ -1,0 +1,86 @@
+                                                                                                  /*
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃                                                                                                  ┃
+┃                                                   ╭───╮                                          ┃
+┃                                                   │   │                                          ┃
+┃                                                   │   │                                          ┃
+┃   ╭───────╮╭─────────╮╭───╮ ╭───╮╭───╮╌────╮╭────╌┤   │╭───╮╌────╮╭────────╮╭───────╮╭───────╮   ┃
+┃   │   ╭───╯│   ╭─╮   ││   │ │   ││   ╭─╮   ││   ╭─╮   ││   ╭─╮   ││   ╭─╮  ││   ╭───╯│   ╭───╯   ┃
+┃   │   ╰───╮│   │ │   ││   │ │   ││   │ │   ││   │ │   ││   │ │   ││   ╰─╯  ││   ╰───╮│   ╰───╮   ┃
+┃   ╰───╮   ││   │ │   ││   │ │   ││   │ │   ││   │ │   ││   │ │   ││   ╭────╯╰───╮   │╰───╮   │   ┃
+┃   ╭───╯   ││   ╰─╯   ││   ╰─╯   ││   │ │   ││   ╰─╯   ││   │ │   ││   ╰────╮╭───╯   │╭───╯   │   ┃
+┃   ╰───────╯╰─────────╯╰────╌╰───╯╰───╯ ╰───╯╰────╌╰───╯╰───╯ ╰───╯╰────────╯╰───────╯╰───────╯   ┃
+┃                                                                                                  ┃
+┃    Soundness, version 0.64.0.                                                                    ┃
+┃    © Copyright 2021-25 Jon Pretty, Propensive OÜ.                                                ┃
+┃                                                                                                  ┃
+┃    The primary distribution site is:                                                             ┃
+┃                                                                                                  ┃
+┃        https://soundness.dev/                                                                    ┃
+┃                                                                                                  ┃
+┃    Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file     ┃
+┃    except in compliance with the License. You may obtain a copy of the License at                ┃
+┃                                                                                                  ┃
+┃        https://www.apache.org/licenses/LICENSE-2.0                                               ┃
+┃                                                                                                  ┃
+┃    Unless required by applicable law or agreed to in writing,  software distributed under the    ┃
+┃    License is distributed on an "AS IS" BASIS,  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,    ┃
+┃    either express or implied. See the License for the specific language governing permissions    ┃
+┃    and limitations under the License.                                                            ┃
+┃                                                                                                  ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+                                                                                                  */
+package phalanx
+
+import vacuous.*
+
+// A `Lane` stands, inside a `simd` lambda, for one element of a collection in every lane
+// of a SIMD register at once. It is never constructed and its methods are never called:
+// the lambda is read by a macro, which compiles each operation into a vector instruction, and
+// into the same operation on a single element where vector instructions are not available. So
+// the members below are the whole vocabulary of a loop body, and an expression which is not
+// written with them is refused by the typer, not by the macro.
+//
+// Arithmetic is lane-wise and wraps at the width of the element, as the instruction does:
+// `x*2` on bytes is a byte. That is the reason a lane is not typed as its element, whose own
+// `*` gives an `Int`.
+object Lane:
+  // What may stand on the right of an operator: another lane, or a value which is the same in
+  // every lane and is evaluated once, before the loop. An overload for each would stop a
+  // literal from narrowing to the element's type, so the alternatives are a union, and whether
+  // a value suits the lanes it meets is checked when the lambda is read.
+  type Operand[element] = Lane[element] | Byte | Short | Int | Long | Float | Double | Char
+
+sealed abstract class Lane[element]:
+  def + (right: Lane.Operand[element]): Lane[element]
+  def - (right: Lane.Operand[element]): Lane[element]
+  def * (right: Lane.Operand[element]): Lane[element]
+  def & (right: Lane.Operand[element]): Lane[element]
+  def | (right: Lane.Operand[element]): Lane[element]
+  def ^ (right: Lane.Operand[element]): Lane[element]
+  def unary_- : Lane[element]
+  def unary_~ : Lane[element]
+
+  def == (right: Lane.Operand[element]): Mask
+  def != (right: Lane.Operand[element]): Mask
+  def < (right: Lane.Operand[element]): Mask
+  def <= (right: Lane.Operand[element]): Mask
+  def > (right: Lane.Operand[element]): Mask
+  def >= (right: Lane.Operand[element]): Mask
+
+  // The store, `x() = x + y`: the element of the lane's collection becomes the value. Reading
+  // the lane after the store still gives the element that was loaded, so the order of a loop's
+  // statements does not matter. The collection must be `Processable`, and the reference to it
+  // exclusive.
+  def update(value: Lane.Operand[element]): Unit
+
+  // The reductions: each makes the value of the loop from every element, and so may only be
+  // what the lambda gives, alone or in a tuple. The sum wraps, as the additions do; the least
+  // and greatest of no elements are `Unset`.
+  def sum: element
+  def min: Optional[element]
+  def max: Optional[element]
+
+  // The lane's values as a collection of their own, as long as the shortest in the loop. It
+  // can only be the whole of what the lambda gives.
+  def collect: Array[element]^{}
