@@ -856,3 +856,60 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
         squares.stdlib.foreachEntry { (key, value) => total += value }
         total
       . assert(_ == 83333500L)
+
+    suite(m"Unboxed sets"):
+      val odds: Set[Int] = Set.build[Int]: set =>
+        var index = -500
+
+        while index < 500 do
+          set.add(index*2 + 1)
+          set.add(index*2 + 1)
+          index += 1
+
+      test(m"a set of integers holds each element once"):
+        (Set.size(odds), (-500 until 500).forall { index => Set.has(odds, index*2 + 1) })
+      . assert(_ == (1000, true))
+
+      test(m"a set of integers holds no element that was not added"):
+        (Set.has(odds, 0), Set.has(odds, 2), Set.has(odds, 1001), Set.has(odds, Int.MinValue))
+      . assert(_ == (false, false, false, false))
+
+      test(m"a set of integers equals the literal with the same elements"):
+        val built = Set.build[Int] { set => List(0, -1, 5, 0, 7).each(set.add(_)) }
+        built == Set(0, -1, 5, 7) && Set(0, -1, 5, 7) == built
+      . assert(_ == true)
+
+      test(m"a set of integers is updated and combined as any other"):
+        val more = Set.insert(Set.insert(odds, 0), 1)
+        val both = Set.intersect(odds, Set(1, 2, 3))
+        val rest = Set.except(odds, Set(1, 3))
+        (Set.size(more), Set.has(more, 0), both == Set(1, 3), Set.size(rest), Set.has(rest, 1))
+      . assert(_ == (1001, true, true, 998, false))
+
+      test(m"a set of longs holds zero and the extremes"):
+        val set = Set.build[Long]: set =>
+          set.add(0L)
+          set.add(Long.MaxValue)
+          set.add(Long.MinValue)
+          set.add(0L)
+
+        (Set.size(set), Set.has(set, 0L), Set.has(set, Long.MaxValue), Set.has(set, 1L))
+      . assert(_ == (3, true, true, false))
+
+      test(m"the builder of a set of integers answers what it holds"):
+        var seen: (Boolean, Boolean, Int) = (false, false, 0)
+
+        Set.build[Int]: set =>
+          set.add(0)
+          set.add(9)
+          seen = (set.has(0), set.has(8), set.size)
+
+        seen
+      . assert(_ == (true, false, 2))
+
+      test(m"the builder of a set cannot outlive its block"):
+        demilitarize:
+          var later: () => Unit = () => ()
+          Set.build[Int] { set => later = () => set.add(1) }
+          later()
+      . assert(!_.nil)

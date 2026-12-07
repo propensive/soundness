@@ -74,28 +74,60 @@ object Set extends scala.caps.Pure:
   // carries with it, and keeps when an element is added or removed and through a union, an
   // intersection or a difference. An operation which rebuilds a set from its elements, as a
   // `filter` or a `map` does, builds it afresh.
+  //
+  // A set of `Int`s or `Long`s is a table of those, with nothing boxed, as a map of such keys
+  // is (see `Unboxed`): that is decided where `build` is called, by the `Map.Shape` found for
+  // the element type there.
   def build[element](lambda: Builder[element]^ => Unit)
-    ( using discernible: element is Discernible )
+    ( using discernible: element is Discernible, shape: Map.Shape[element, Any] )
   :   Set[element] =
 
+    val filler: Unboxed.Boxed | Null = if discernible.native then shape.filler() else null
+
     val builder: Builder[element]^ =
-      if discernible.native then new Builder[element](null)
-      else new Builder[element](Hashtable.policy(discernible))
+      if filler != null then new Builder[element](null, filler)
+      else if discernible.native then new Builder[element](null, null)
+      else new Builder[element](Hashtable.policy(discernible), null)
 
     lambda(builder)
     of(builder.result())
 
-  // The set while it is being filled: a `Map.Builder` whose keys are the elements.
-  final class Builder[element] private[proscenium] (policy: Hashtable.Policy | Null)
+  // The set while it is being filled: a `Map.Builder` whose keys are the elements. One with
+  // a `filler` is filling an unboxed table, which `add` reaches directly where it knows the
+  // element type.
+  final class Builder[element] private[proscenium]
+    ( policy: Hashtable.Policy | Null, val filler: Unboxed.Boxed | Null )
   extends scala.caps.Mutable:
-    private val entries: Map.Builder[element, Any]^ = new Map.Builder[element, Any](policy)
+    private val entries: Map.Builder[element, Any]^ =
+      new Map.Builder[element, Any](policy, filler)
 
     def size: Int = entries.size
     def has(element: element): Boolean = entries.defines(element)
-    update def add(element: element): Unit = entries(element) = ()
+
+    // Adds an element, boxed. `set.add(element)` is the extension below, which comes here
+    // unless it can do better.
+    update def put(element: element): Unit = entries.put(element, ())
 
     private[proscenium] update def result(): sci.Set[element] =
       new KeyedSet[element](entries.result(), policy)
+
+  // `set.add(element)` on a builder. Where the element type is known to be that of an unboxed
+  // table, and the builder is filling one, the element is written to it as a primitive. (The
+  // type parameter is in backticks in the patterns because a lower-case name in a type
+  // pattern would otherwise bind a new type, which anything matches.)
+  extension [element](builder: Builder[element]^)
+    inline def add(element: element): Unit =
+      scala.compiletime.summonFrom:
+        case given (`element` =:= Int) => builder.filler match
+          case filler: Unboxed.IntRefFiller => filler.put(element.asInstanceOf[Int], ())
+          case _                            => builder.put(element)
+
+        case given (`element` =:= Long) => builder.filler match
+          case filler: Unboxed.LongRefFiller => filler.put(element.asInstanceOf[Long], ())
+          case _                             => builder.put(element)
+
+        case _ =>
+          builder.put(element)
 
   // `.to[Set]` support (see `List`): the conversion is on `Set.type` only, so it cannot
   // expose members of `Set` values.
