@@ -57,11 +57,9 @@ import xenophile.*
 // parameter types.
 type WasiFilesystemApi = Interface in Wit at "/galilei/filesystem.wit"
 
-// The first `length` bytes of `data`, as a new array. Not inlined into `wasiFilesystem`, whose body
-// expands at the summoning site: since Proscala 1.6.0 (upstream Scala `main` at def595b764), a
-// site compiled with capture checking but without separation checking, such as the WASI test
-// guest in `tests/wasm`, takes `proscenium.Array` to be pure and rejects the capture set of the
-// mutable array this copy allocates ("a pure type, it makes no sense to add a capture set to it").
+// The first `length` bytes of `data`, as a new array. A method of its own, not part of
+// `wasiFilesystem`, whose body expands at every summoning site: the copy is compiled once, here,
+// and needs no escape to a raw JVM array.
 private[galilei] object WasiData:
   def prefix(data: Data, length: Int): Data =
     val buffer = Array.allocate[Byte](length)
