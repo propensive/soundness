@@ -1854,6 +1854,9 @@ entry .Region   a bounds-safe fragment of a medium's storage: an opaque referenc
       `Addressable`: the region is bound to a stable name and the lambda receives it with its
       branded interval, `offset until limit` clamped into the storage, so the totality
       invariant is established by construction.
+  entry .spanning   lends a region over the whole of a byte array which may be read
+      For a consumer which holds an array, and not a stream or a cursor, as a SIMD loop
+      over a `Data` does. Nothing of the array is kept once the lambda has returned.
   entry .apply   the element at a branded ordinal: total, with no bounds check
   entry .visit   runs a lambda on each branded ordinal of a range, in order
   entry .visit8   runs a lambda on eight consecutive ordinals at a time, with a second for the tail
@@ -1894,6 +1897,7 @@ entry .Slate   the writable counterpart of `Region`: a duct's output storage, wr
   refer zephyrine.Region
   refer zephyrine.Duct
   entry .over   lends a slate over exclusive storage, with its extent clamped to the storage's true extent
+  entry .spanning   lends a slate over the whole of an exclusive byte array
   entry .update   writes an element at a branded ordinal
   entry .visit   runs a lambda on each branded ordinal of a range, in order
   entry .unsafeRaw   the raw exclusive storage, behind `Unsafe`

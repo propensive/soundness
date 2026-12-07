@@ -1,0 +1,173 @@
+tel 1.0
+
+base phalanx
+import soundness
+
+info   SIMD loops over collections, written as lambdas and compiled to vector instructions
+detail
+    _Phalanx_ compiles a loop over one or more collections into SIMD instructions. The loop is
+    written as a lambda on one element of each collection, a `Lane`, and the lambda is read
+    by a macro: it is never run. Each operation on a lane becomes one instruction of the
+    JVM's Vector API, `jdk.incubator.vector`, applied to a whole register of elements at each
+    step.
+
+    ```scala
+    import soundness.*
+    import codepages.utf8Codepage
+
+    val speech: Data = t"To be, or not to be".in[Data]
+
+    speech.simd(byte => (byte == ',').count)   // 1
+    speech.simd(byte => (byte == ',').first)   // the sixth byte
+    ```
+
+    A `simd` inside another's lambda adds its collection to the same loop, and `x() = value`
+    stores into a lane's collection. Which collections a loop writes is read from its body,
+    and only those must be exclusive:
+
+    ```scala
+    import soundness.*
+
+    val ones: Data = Array.fill[Byte](8)(1)
+    val twos: Data = Array.fill[Byte](8)(2)
+    val threes = Array.allocate[Byte](8)
+
+    ones.simd: x =>
+      twos.simd: y =>
+        threes.simd: z =>
+          z() = x + y
+    ```
+
+    The same lambda is also compiled into a sequential loop, which runs on a JVM started
+    without `--add-modules jdk.incubator.vector`, and on Scala.js and Scala Native. The two
+    give the same results. Storage is reached only through zephyrine's `Region` and `Slate`,
+    so no loop needs `Unsafe`.
+
+    Lanes are of bytes, and the collections are arrays of bytes, frozen or exclusive.
+
+    The library has a single component, `phalanx.core`, whose vector kernels are in a source
+    set for the JVM alone. `simd`, `Mask` and `Vectorizable` are exported to the `soundness`
+    umbrella. `Lane` is not, since parasite exports a `Lane` of its own, and a loop seldom
+    needs to name the type.
+
+refer phalanx.Lane
+refer phalanx.Mask
+refer phalanx.Vectorizable
+
+entry .simd   takes a collection into a SIMD loop, naming one of its elements as a `Lane`
+  detail
+      `collection.simd(lane => body)` is a loop over the collection. The body is an expression
+      of the lane, and what the loop gives is what the body gives: nothing, when the body only
+      stores; a reduction such as `lane.sum` or `(lane == 0).first`; a tuple of reductions,
+      computed in one pass; or the array of `collect`.
+
+      A `simd` in the body adds another collection to the same loop. The loop runs over as
+      many elements as the shortest of its collections holds.
+
+      ```scala
+      import soundness.*
+      import codepages.utf8Codepage
+
+      val quarto: Data = t"too too sallied flesh".in[Data]
+      val folio: Data = t"too too solid flesh".in[Data]
+
+      quarto.simd(left => folio.simd(right => (left != right).first))   // the tenth byte
+      ```
+
+      A body which cannot be compiled into vector instructions is a compile error, at the
+      expression which cannot. A collection whose lane is stored into must be exclusive;
+      every other is only read.
+  refer phalanx.Lane
+  refer phalanx.Mask
+
+entry .Lane   one element of a collection, in every position of a SIMD register at once
+  detail
+      A `Lane[element]` is the parameter of a `simd` lambda. It is never constructed, and its
+      methods are never called: they are the vocabulary of a loop body, which the macro
+      compiles. Arithmetic wraps at the width of the element, as the instructions do, so
+      `x*2` on a lane of bytes is a lane of bytes.
+
+      The right operand of an operator is another lane, or a value from outside the loop,
+      which is evaluated once and is the same for every element.
+  refer phalanx.Mask
+  entry .Operand   what may stand on the right of an operator: a lane, or a number which is the same for every element
+  entry #+   the sum of two lanes, element by element, wrapping at the element's width
+  entry #-   the difference of two lanes, element by element, wrapping at the element's width
+  entry #*   the product of two lanes, element by element, wrapping at the element's width
+  entry #&   the bitwise conjunction of two lanes
+  entry #|   the bitwise disjunction of two lanes
+  entry #^   the bitwise exclusive disjunction of two lanes
+  entry #unary_-   the negation of each element
+  entry #unary_~   the bitwise complement of each element
+  entry #==   the condition that an element equals another
+  entry #!=   the condition that an element differs from another
+  entry #<   the condition that an element is less than another
+  entry #<=   the condition that an element is no greater than another
+  entry #>   the condition that an element is greater than another
+  entry #>=   the condition that an element is no less than another
+  entry #update   stores a value into the lane's collection: `x() = x + y`
+      The element of the lane's collection becomes the value, at every position of the loop.
+      Under an `if`, only the elements which satisfy the condition are stored. The lane still
+      stands for the element which was loaded, so the order of a loop's statements does not
+      matter. A lane cannot be stored into twice without a condition.
+  entry #sum   the sum of every element, wrapping at the element's width
+  entry #min   the least element, or `Unset` if the loop has no elements
+  entry #max   the greatest element, or `Unset` if the loop has no elements
+  entry #collect   the lane's values as a new frozen array, as long as the loop
+      It can only be the whole of what a loop gives.
+
+entry .Mask   what a comparison of lanes gives: one truth for each element
+  detail
+      A `Mask` is used as the condition of an `if`, where it chooses between two lanes element
+      by element, or decides which elements a store reaches. It is reduced to a value by
+      `#count`, `#any`, `#all`, `#first` or `#last`. Like a `Lane`, it is never constructed.
+
+      ```scala
+      import soundness.*
+
+      val bytes = Array.thaw(Array.fill[Byte](8)(-1))
+
+      bytes.simd: byte =>
+        if byte < 0 then byte() = 0
+      ```
+  refer phalanx.Lane
+  entry .condition   lets a `Mask` stand as the condition of an `if` in a loop body
+  entry #&&   the condition that both conditions hold
+  entry #||   the condition that either condition holds
+  entry #unary_!   the condition that a condition does not hold
+  entry #count   the number of elements which satisfy the condition
+  entry #any   whether any element satisfies the condition
+  entry #all   whether every element satisfies the condition
+  entry #first   the position of the first element which satisfies the condition, or `Unset`
+      The search stops at the first register which holds such an element.
+  entry #last   the position of the last element which satisfies the condition, or `Unset`
+
+entry .Vectorizable   a collection whose elements can be read, and rewritten in place, many at a time
+  detail
+      An instance lends the collection's storage to a loop: as a zephyrine `Region`, with the
+      extent which may be read, to a loop which only reads the collection, and as a `Slate`
+      to one which stores into its lane. A slate can only be had of an exclusive reference,
+      so a frozen array can be read by a loop but never written. Its `Operand` is the
+      element, and its `Form` the zephyrine medium whose storage holds the elements.
+  entry .bytes   any array of bytes, frozen or exclusive
+  entry #Medium   the zephyrine medium whose storage holds the elements
+  entry #lend   lends the collection's storage, as a `Region` and its extent, to a lambda
+  entry #entrust   lends an exclusive collection's storage, as a `Slate` and its extent, to a lambda
+
+entry .Engine   whether the JVM's Vector API is there for loops to use
+  entry .vectorized   whether `jdk.incubator.vector` could be loaded: always `false` on Scala.js and Scala Native
+      It is asked once, when the first loop runs. A loop runs its vector instructions if it
+      is `true` and its sequential loop otherwise.
+
+entry .Vectors   the generator of a loop's vector kernel, for the macro
+  hidden
+
+entry .internal   the home of the markers the binders leave for the macro
+  hidden
+  detail
+      Not for direct use: `Scope` tells an inner `simd` from the outermost, `bound` is what
+      an inner one expands to, and `Kernel` is the class a vector kernel is compiled into, so
+      that a class which holds a loop still loads without the Vector API.
+
+entry .protointernal   the macro which reads a nest of `simd` lambdas and generates its loops
+  hidden

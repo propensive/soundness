@@ -1,0 +1,257 @@
+## SIMD
+
+### About
+
+A processor can apply one instruction to sixteen, thirty-two or sixty-four bytes at once. This
+is [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data), and it makes a
+search through an array of bytes, or a count of them, several times faster than a loop which
+takes one byte at a time.
+
+A SIMD loop is written as a lambda on one element of a collection. The lambda is never run. It
+is read as the code compiles, and compiled into a loop of vector instructions, so the body is
+written once, for one element, and is applied to a whole register of elements at each step.
+
+The vector instructions are those of the JVM's [Vector API](https://openjdk.org/jeps/537). The
+same lambda is also compiled into an ordinary loop, which runs wherever the Vector API is not
+available, and gives the same results.
+
+### On vector loops
+
+A SIMD loop written by hand has more ways to go wrong than the loop it replaces. The array
+must be divided into whole registers and the few elements left over. Each operation must be
+chosen for the width of the element. A search must turn a register of answers into one
+position. And the same code must still run on a machine, or a JVM, which has no vector
+instructions to offer.
+
+None of that is written here. The parameter of the lambda is a *lane*: a value which stands
+for one element in every position of the register at once. Its operators are the vocabulary
+of vector instructions and nothing more, so an expression which could not become vector
+instructions does not compile. The division into registers, the elements left over, and the
+loop for a JVM without the Vector API are all generated from the one lambda.
+
+The JVM already turns the simplest loops into vector instructions by itself. It does not do so
+for a loop which stops early, as a search does, or one which counts under a condition, and
+those are the loops which gain the most.
+
+Everything comes from the `soundness` package. The second import chooses the encoding of the
+text in the samples, and the last lets them print their results:
+
+```scala
+import soundness.*
+import codepages.utf8Codepage
+import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
+```
+
+### Counting and searching
+
+`simd` takes a collection into a loop, and names one of its elements for the lambda. A
+comparison of that element gives a condition, and `count` is the number of elements which
+satisfy it:
+
+```scala
+val speech: Data = t"To be, or not to be, that is the question".in[Data]
+
+val commas: Int = speech.simd(byte => (byte == ',').count)
+```
+
+`first` and `last` search. Each gives the position of an element which satisfies the
+condition, or `Unset` if there is none. `any` and `all` ask only whether there is one:
+
+```scala
+val comma: Optional[Ordinal] = speech.simd(byte => (byte == ',').first)
+val vowel: Optional[Ordinal] = speech.simd(byte => (byte == 'u' || byte == 'i').last)
+val plain: Boolean = speech.simd(byte => (byte >= 0).all)
+```
+
+```scala fuel
+run
+##
+Out.println(commas.inspect)
+Out.println(comma.inspect)
+Out.println(vowel.inspect)
+Out.println(plain.inspect)
+```
+
+A position is an `Ordinal`, which `inspect` writes as the place it names, so the first comma
+is the sixth byte. A present optional value is written between corner brackets. A search stops
+at the first register which holds an answer, and does not read the rest of the collection.
+
+### Reducing
+
+`sum`, `min` and `max` reduce the elements themselves to one value. The arithmetic is that of
+the vector instructions: an element of a collection of bytes is a byte, so the sum wraps at
+eight bits, as `x*2` does. `min` and `max` are `Unset` for a collection with no elements.
+
+A tuple of reductions is computed in a single pass:
+
+```scala
+val (least, greatest) = speech.simd(byte => (byte.min, byte.max))
+```
+
+```scala fuel
+run
+##
+Out.println(least.inspect)
+Out.println(greatest.inspect)
+```
+
+### Several collections
+
+A `simd` inside the lambda of another adds its collection to the same loop. The nest is one
+loop body, in which each lambda names one element of its own collection, at the same position:
+
+```scala
+val quarto: Data = t"O that this too too sallied flesh would melt".in[Data]
+val folio: Data = t"O that this too too solid flesh would melt".in[Data]
+
+val difference: Optional[Ordinal] =
+  quarto.simd: left =>
+    folio.simd: right =>
+      (left != right).first
+```
+
+```scala fuel
+run
+##
+Out.println(difference.inspect)
+```
+
+The loop runs over as many elements as the shortest of its collections holds.
+
+### Storing
+
+A lane is stored into with `x() = value`, which rewrites the element in its own collection.
+A store under a condition leaves the other elements as they were:
+
+```scala
+val shout = Array.thaw(speech)
+
+shout.simd: byte =>
+  if byte >= 'a' && byte <= 'z' then byte() = byte - 32
+
+val shouted: Data = Array.freeze(shout)
+```
+
+```scala fuel
+run
+##
+Out.println(shouted.ascii)
+```
+
+The result may be stored into any collection of the loop: the first, the second, or a third
+which is not read at all. Here two arrays are added, and neither is changed:
+
+```scala
+val ones: Data = Array.fill[Byte](8)(1)
+val twos: Data = Array.fill[Byte](8)(2)
+val threes = Array.allocate[Byte](8)
+
+ones.simd: x =>
+  twos.simd: y =>
+    threes.simd: z =>
+      z() = x + y
+```
+
+A lane always stands for the element which was loaded, even after a store into it. The order
+of the statements in a loop therefore does not matter, and two results can be stored in one
+pass, each computed from the original elements:
+
+```scala
+val sums = Array.thaw(ones)
+val differences = Array.thaw(twos)
+
+sums.simd: x =>
+  differences.simd: y =>
+    x() = x + y
+    y() = x - y
+```
+
+`collect` gives the result as a new array, without one having been made for it:
+
+```scala
+val sevens: Data = ones.simd(x => twos.simd(y => (x + y*3).collect))
+```
+
+### Exclusive and frozen arrays
+
+Which collections a loop writes is read from its body. Only a collection whose lane is stored
+into must be *exclusive*: an array which belongs to the code that made it, such as one fresh
+from `Array.allocate` or `Array.thaw`. Every other collection in the loop is only read, and may
+be shared.
+
+A frozen array, such as a `Data`, can never be stored into, and capture checking rejects a
+loop which tries. This is the same discipline as everywhere else an array is written to,
+[checked mutation](../../philosophy/checked-mutation.md).
+
+### The vocabulary of a loop
+
+A loop body is an expression of lanes. A value from outside the loop may be used in it
+wherever a lane may: it is evaluated once, before the loop, and is the same for every element.
+A `val` in the body names an intermediate result:
+
+```scala
+val gain: Byte = 3
+
+val scaled: Data = ones.simd: byte =>
+  val doubled = byte*2
+  (doubled*gain + doubled).collect
+```
+
+The operations of a lane and of a condition:
+
+```tabular
+column  Operation
+column  Applies to
+column  Yields
+row  `+`, `-`, `*`, unary `-`  lanes  a lane, wrapping at the element's width
+row  `&`, `|`, `^`, `~`  lanes  a lane
+row  `==`, `!=`, `<`, `<=`, `>`, `>=`  lanes  a condition
+row  `&&`, `||`, `!`  conditions  a condition
+row  `if`…`then`…`else`  a condition and two lanes  a lane, chosen element by element
+row  `sum`  a lane  an element
+row  `min`, `max`  a lane  an optional element
+row  `collect`  a lane  a new frozen array
+row  `count`  a condition  an `Int`
+row  `any`, `all`  a condition  a `Boolean`
+row  `first`, `last`  a condition  an optional `Ordinal`
+```
+
+A lane cannot be used in any other way, since nothing else has a vector instruction. A loop
+which would give a lane as its result has no meaning either, because the lane exists only
+inside the loop:
+
+```scala fuel
+compile
+errors show
+##
+speech.simd(byte => byte + 1)
+```
+
+### Without the Vector API
+
+The Vector API is an incubating module of the JVM, and a JVM offers it only when it is started
+with `--add-modules jdk.incubator.vector`. A program need not be compiled differently for it.
+Each loop asks, as it starts, whether the module is there, and runs its vector instructions if
+it is, and its ordinary loop if it is not. On Scala.js and Scala Native there is only the
+ordinary loop.
+
+The two give the same results, since both are compiled from the same lambda. Only the speed
+differs. With the Vector API, a count, a search or a pair of reductions over bytes runs
+several times faster than a loop written by hand. A loop which only stores a value computed
+from each element gains little, because the JVM turns that loop into vector instructions
+whoever writes it.
+
+### The collections of a loop
+
+A collection can be taken into a loop if it is `Vectorizable`. Its instance lends the
+collection's storage to the loop through the same bounds-safe windows that
+[streams](streams.md) are read through, so no loop reaches outside its collections.
+
+Arrays of bytes, frozen or exclusive, are the collections there are instances for, so a lane
+is a lane of bytes.
+
+### Related
+
+- [Binary data](binary-data.md) reads fixed-width records from the same arrays of bytes.
+- [Streams](streams.md) covers bytes which arrive in parts, and are not all in one array.
+- [Collections](collections.md) describes arrays, and how an exclusive one is frozen.
