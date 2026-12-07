@@ -487,14 +487,46 @@ Only the builder can write to the map, and the builder cannot leave its block: k
 reference to it for later is a compile error. So the map is immutable from the moment `build`
 returns, and equal to any other map with the same entries, however that one was made.
 
+`Set.build` does the same for a set, whose builder has `add`:
+
+```scala fuel
+run
+##
+val small = Set.build[Int]: set =>
+  set.add(2)
+  set.add(3)
+  set.add(2)
+
+Out.println(small.inspect)
+```
+
 #### Keys told apart another way
 
-Two keys of a map are the same key when they are equal. That is a policy, and `Map.build` takes
-it from the context: an `Equatable`, which says when two keys are the same, and a `Hashable`
-which agrees with it. For every type they are `==` and the ordinary hash, unless another is in
-scope.
+Two keys of a map are the same key when they are equal. That is a policy, and `Map.build` and
+`Set.build` take it from the context, as a `Discernible`: one instance which both says when two
+keys are the same and hashes them. Equal keys must have equal hashes, or a map loses what was
+put in it, and an instance cannot break that rule, because it cannot be written by hand. It is
+derived from the type's fields, or made from projections of a value, and the equality and the
+hash are both read from those same parts:
 
-The usual reason to choose another is to tell keys apart by *which object* they are. Notes
+```scala fuel
+run
+##
+case class Scene(act: Int, number: Int) derives Discernible
+
+val lines = Map.build[Scene, Int]: map =>
+  map(Scene(1, 1)) = 175
+  map(Scene(1, 2)) = 258
+
+Out.println(lines.at(Scene(1, 2)).inspect)
+
+val anyCase = Discernible.by[Text](_.lower.s)
+Out.println(anyCase.equal(t"Lear", t"LEAR").inspect)
+```
+
+A type with no instance of its own is compared by `==` and hashed by the ordinary hash.
+
+One reason to choose another policy is to tell keys apart by *which object* they are. Notes
 attached to the nodes of an immutable tree must not merge two nodes which happen to be equal,
 and a large node should not be hashed through on every lookup.
 `equalities.identityEquality` chooses that:
@@ -579,9 +611,11 @@ which is made once and read a great many times.
 
 It helps a map keyed by numbers most, which reads about twice as fast. A map keyed by text
 reads faster when its keys are usually found, and slower when they usually are not, since a
-text which is absent must still be compared with the one in its slot. A map of four entries or
-fewer, or one whose keys are not all texts, all `Int`s, all `Long`s or all `Char`s, is given
-back as it was.
+text which is absent must still be compared with the one in its slot. A map whose keys have a
+`Discernible` which gives each a single word, such as an enumeration's or that of `Scene`
+above, is optimized through those words. A map of four entries or fewer, or one whose keys are
+of no such kind and are not all texts, all `Int`s, all `Long`s or all `Char`s, is given back
+as it was.
 
 ### Lazy chains
 

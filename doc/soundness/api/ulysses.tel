@@ -11,9 +11,9 @@ detail
     bits an element, whatever the elements' size: a `false` is always right, and a `true` is
     right but for a false-positive rate fixed when the filter is built. The filter is built from
     the two numbers that matter — roughly how many elements it will hold, and the rate to
-    tolerate — and derives its bit-array size and number of hash positions from them. Any
-    `Digestible` value can be an element, and the hash algorithm is a type parameter, chosen
-    like any other `gastronomy` digest.
+    tolerate — and derives its bit-array size and number of hash positions from them. An
+    element is hashed by its `Discernible`, unless a hash algorithm is named as a type
+    parameter, when it is digested like any other `gastronomy` digest.
 
     ```scala
     import soundness.*
@@ -41,8 +41,9 @@ detail
 
     The library has a single source set, `ulysses.core`, which compiles for the JVM, Scala.js
     and Scala Native. `BloomFilter`, `Bibliography`, `Cadence` and `Palimpsest` are exported to
-    the `soundness` umbrella. There is no choice package; the hash algorithm of a filter is
-    chosen by type, with a `Hash` given in scope (`Blake3.hash`, or a provider such as
+    the `soundness` umbrella. There is no choice package; a filter hashes by its elements'
+    `Discernible` unless a hash algorithm is named by type (`BloomFilter[Text](n, p)[Blake3]`),
+    with a `Hash` given in scope (`Blake3.hash`, or a provider such as
     `providers.soundnessProvider`), and a non-cryptographic algorithm such as `Murmur3` or
     `Crc32` needs `cryptoPermits.permitNonCryptographicHashes` imported by name.
 
@@ -54,17 +55,19 @@ refer gastronomy.Digestible
 
 entry .BloomFilter   a probabilistic set: a `false` from `hits` is definitive, a `true` is probable
   detail
-      A `BloomFilter[element, algorithm]` remembers which elements were added as bits alone. Each
-      element is digested once under `algorithm`, and its first two 64-bit words `h₁` and `h₂`
-      give the `#hashCount` bit positions `(h₁ + i·h₂) mod #bitSize` (Kirsch–Mitzenmacher double
-      hashing, the scheme Guava uses); an algorithm whose digest is shorter than sixteen bytes,
-      such as a CRC, is re-applied under a counter until enough bytes are gathered. Adding an
-      element sets its positions; `#hits` checks them.
+      A `BloomFilter[element, algorithm]` remembers which elements were added as bits alone. Two
+      64-bit words for each element, `h₁` and `h₂`, give the `#hashCount` bit positions
+      `(h₁ + i·h₂) mod #bitSize` (Kirsch–Mitzenmacher double hashing, the scheme Guava uses).
+      Adding an element sets its positions; `#hits` checks them.
 
-      Elements enter through `gastronomy`'s `Digestible` typeclass, so text, numbers and case
-      classes are usable as elements with no preparation. The algorithm is part of the type:
-      two filters over the same elements agree only if they agree on the algorithm, and a filter
-      whose bits are kept must be rebuilt under the same one.
+      `algorithm` says where the words come from. It is `Discernible` unless another is named:
+      the words are two seeded hashes from the element's `Discernible`, which allocates nothing,
+      and since that instance also decides equality, an element which was added is always
+      reported. Naming a hash algorithm (`BloomFilter[Text](n, p)[Murmur3]`) takes the words
+      from one digest of the element under it, through `gastronomy`'s `Digestible`; an algorithm
+      whose digest is shorter than sixteen bytes, such as a CRC, is re-applied under a counter
+      until enough bytes are gathered. Two filters over the same elements agree only if they
+      agree on the algorithm, and a filter whose bits are kept should name one.
 
       Access is tracked by separation checking, as an `Array`'s is. `BloomFilter.apply` gives an
       exclusive filter (`BloomFilter[…]^`), on which `#add` and `#addAll` set bits in place;

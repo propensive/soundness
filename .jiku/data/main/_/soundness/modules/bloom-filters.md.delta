@@ -1,0 +1,37 @@
+jiku 2 release
+
+@ 0 2 0 147ad11774d098601397f11e05f0795c
++ A filter hashes its elements by their `Discernible`, the same instance which says when two of
++ them are equal, so an element which was added is always found again. A hash algorithm can be
++ named instead, as a type. A filter can be filled in place while it is new, and is then frozen. A
+
+@ 0 2 0 0783a574a0f07d210a37b9b4e6049a2e
++ Anything with a `Discernible` instance can be an element. Text and numbers have one, and a
++ case class or an enumeration gets one with `derives Discernible`.
+
+@ 0 6 0 1c4579dc026aa27a1b5d27b3a7aa8079
++ Every bit position is derived from two 64-bit words for the element, `h₁` and `h₂`: position
++ *i* is `h₁ + i·h₂`, modulo the size of the bit array. This is the double-hashing scheme which
++ Guava also uses, and it costs the two words once for each element, however many positions are
++ needed.
+
+@ 0 2 0 0b7040fc13f27a621debba7bf6c7fdf5
++ Unless an algorithm is named, the two words are the element's `Discernible` hash under two
++ fixed seeds. Nothing is allocated to make them, and this is the fastest way to fill or query a
++ filter. The same instance decides when two elements are equal, so equal elements always set
++ the same bits, whatever equality the instance defines.
+
+@ 0 4 0 0330bff726a1c32a195be868e573a559
++ Those hashes are not cryptographic, and are not promised to stay the same from one release to
++ the next. A filter whose elements an adversary may choose, or whose bits are stored and read
++ again by other code, names a hash algorithm instead. The algorithm is then part of the
++ filter's type, the elements must be [digestible](hashing.md#hashing-your-own-types), and the
++ two words are the first sixteen bytes of one digest of the element. An algorithm whose digest
++ is shorter than that, such as a CRC, is applied again under a counter until enough bytes have
++ been gathered. Two filters over the same elements agree only if they agree on the algorithm.
+
+@ 2 0 0 15089becd1028a420392898541dfb8df
++ `Murmur3`, the 128-bit MurmurHash3, is the algorithm which Guava's filters use, and costs
++ about a fifth as much for each element as the cryptographic BLAKE3. It is chosen by naming it,
++ behind the same [permit](hashing.md#fast-hashing) as the checksums:
++
