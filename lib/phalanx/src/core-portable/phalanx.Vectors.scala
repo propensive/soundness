@@ -49,7 +49,8 @@ object Vectors:
       length:       Expr[Int],
       constants:    List[Expr[Byte]],
       accumulators: List[protointernal.Variable[Int]],
-      index:        protointernal.Variable[Int] )
+      index:        protointernal.Variable[Int],
+      base:         Expr[Int] )
     ( using Quotes )
   :   Expr[Unit] =
 

@@ -98,6 +98,7 @@ object protointernal:
       stores:     List[Store],
       reductions: List[Reduction],
       tuple:      Boolean,
+      sequential: Boolean,
       collected:  Optional[Value] )
 
   // A local variable of the generated code: how it is read, and how it is assigned.
@@ -119,6 +120,7 @@ object protointernal:
     var reduced: Boolean = false
     var tuple: Boolean = false
     var collected: Optional[Value] = Unset
+    var sequential: Boolean = false
     var values: List[(Symbol, Value)] = List()
     var conditions: List[(Symbol, Condition)] = List()
 
@@ -290,6 +292,9 @@ object protointernal:
       if guard.absent && unconditional(stores)
       then halt(m"this lane has already been stored into", term.position)
 
+      if sequential
+      then halt(m"a source which arrives in parts cannot be stored into", term.position)
+
       stores = List.append(stores, Store(lane, value, guard))
 
     // Reads a statement, which gives nothing: a store, a conditional of statements, or a
@@ -373,6 +378,10 @@ object protointernal:
         body(last)
 
       case Term.Select(receiver, name) if laned(receiver) && name.s == "collect" =>
+        if sequential then
+          val message = m"the elements of a source which arrives in parts cannot be collected"
+          halt(message, term.position)
+
         reduce(List(), false, term)
         collected = value(receiver)
         Unset
@@ -411,6 +420,15 @@ object protointernal:
           if !(parameter.info <:< Type[Lane[Byte]])
           then halt(m"only lanes of bytes can be compiled into a loop so far", collection.position)
 
+          val parts = instance.tpe <:< Type[Vectorizable.Sequential]
+
+          if sequential || parts && List.size(binders) > 0 then
+            val message =
+              m"a source which arrives in parts must be the only collection of its loop"
+
+            halt(message, collection.position)
+
+          sequential = parts
           binders = List.append(binders, Binder(collection, instance))
           parameters = List.append(parameters, parameter)
           body(inner)
@@ -440,7 +458,7 @@ object protointernal:
       case head :: tail => head.copy(stored = stored(lane, stores)) :: written(tail, lane + 1)
       case _            => List()
 
-    Plan(written(binders, 0), constants, stores, reductions, tuple, collected)
+    Plan(written(binders, 0), constants, stores, reductions, tuple, sequential, collected)
 
   def loop(marker: Expr[Any]): Macro[Any] =
     val found: Plan = plan(strip(marker.untyped))
@@ -589,7 +607,7 @@ object protointernal:
         case (reduction :: reductions, accumulator :: accumulators) =>
           val unsettled: Optional[Expr[Boolean]] = reduction match
             case Reduction.Exists(_) => '{${accumulator.read} == 0}
-            case Reduction.Forall(_) => '{${accumulator.read} != 0}
+            case Reduction.Forall(_) => '{${accumulator.read} == 0}
             case Reduction.First(_)  => '{${accumulator.read} < 0}
             case _                   => Unset
 
@@ -608,7 +626,7 @@ object protointernal:
     case Reduction.Maximum(_) => '{-128}
     case Reduction.Count(_)   => '{0}
     case Reduction.Exists(_)  => '{0}
-    case Reduction.Forall(_)  => '{1}
+    case Reduction.Forall(_)  => '{0}
     case Reduction.First(_)   => '{-1}
     case Reduction.Last(_)    => '{-1}
 
@@ -680,7 +698,8 @@ object protointernal:
       offsets:      List[Expr[Int]],
       constants:    List[Expr[Byte]],
       accumulators: List[Variable[Int]],
-      index:        Expr[Int] )
+      index:        Expr[Int],
+      base:         Expr[Int] )
     ( using Quotes )
   :   Expr[Unit] =
 
@@ -753,19 +772,28 @@ object protointernal:
                       }
 
                   case Reduction.Exists(condition) =>
-                    '{if ${test(condition, lanes, constants)} then ${accumulator.assign('{1})}}
+                    ' {
+                        if $current == 0 && ${test(condition, lanes, constants)}
+                        then ${accumulator.assign('{$base + $index + 1})}
+                      }
 
                   case Reduction.Forall(condition) =>
-                    '{if !${test(condition, lanes, constants)} then ${accumulator.assign('{0})}}
+                    ' {
+                        if $current == 0 && !${test(condition, lanes, constants)}
+                        then ${accumulator.assign('{$base + $index + 1})}
+                      }
 
                   case Reduction.First(condition) =>
                     ' {
                         if $current < 0 && ${test(condition, lanes, constants)}
-                        then ${accumulator.assign(index)}
+                        then ${accumulator.assign('{$base + $index})}
                       }
 
                   case Reduction.Last(condition) =>
-                    '{if ${test(condition, lanes, constants)} then ${accumulator.assign(index)}}
+                    ' {
+                        if ${test(condition, lanes, constants)}
+                        then ${accumulator.assign('{$base + $index})}
+                      }
 
                 update :: updates(reductions, accumulators)
 
@@ -776,7 +804,7 @@ object protointernal:
             List.concat
               ( writes(plan.stores, values, guards), updates(plan.reductions, accumulators) )
 
-  // What the loop gives, from what it has accumulated.
+  // What the loop gives, from what it has accumulated over `length` elements.
   private def outcome[result: Lucid]
     ( plan: Plan, accumulators: List[Variable[Int]], length: Expr[Int] )
     ( using Quotes )
@@ -788,8 +816,10 @@ object protointernal:
           val current = accumulator.read
 
           val result: Term = reduction match
+            // Ascribed, since a tuple is made of its elements' types, and that of a bare
+            // `toByte` is the method's, not `Byte`.
             case Reduction.Sum(_) =>
-              '{$current.toByte}
+              '{$current.toByte: Byte}
 
             case Reduction.Minimum(_) | Reduction.Maximum(_) =>
               '{(if $length == 0 then Unset else $current.toByte): Optional[Byte]}
@@ -797,8 +827,11 @@ object protointernal:
             case Reduction.Count(_) =>
               current
 
-            case Reduction.Exists(_) | Reduction.Forall(_) =>
+            case Reduction.Exists(_) =>
               '{$current != 0}
+
+            case Reduction.Forall(_) =>
+              '{$current == 0}
 
             case Reduction.First(_) | Reduction.Last(_) =>
               '{(if $current < 0 then Unset else Ordinal.zerary($current)): Optional[Ordinal]}
@@ -814,8 +847,61 @@ object protointernal:
       case head :: _ => head.narrow[result].expr
       case _         => '{()}.term.narrow[result].expr
 
-  // One kernel: the vector loop, if there is to be one, then the sequential loop from wherever
-  // that stopped, then what the two have accumulated.
+  // Several variables, each with its first value.
+  private def variables[result: Lucid](initials: List[Expr[Int]])
+    ( body: List[Variable[Int]] => Expr[result] )
+    ( using Quotes )
+  :   Expr[result] =
+
+    initials match
+      case head :: tail =>
+        def remainder(first: Variable[Int]): Expr[result] =
+          variables(tail)(rest => body(first :: rest))
+
+        variable[Int, result](head)(remainder)
+
+      case _ =>
+        body(List())
+
+  // The loop over one stretch of elements which are all there: the vector loop, if there is
+  // to be one, then the sequential loop from wherever that stopped. Both accumulate into the
+  // same variables, and both number the elements from `base`, which is how many the loop
+  // had seen before this stretch.
+  private def window[result: Lucid]
+    ( plan:         Plan,
+      arrays:       List[Expr[scala.Array[Byte]]],
+      targets:      List[Optional[Expr[scala.Array[Byte]^]]],
+      offsets:      List[Expr[Int]],
+      length:       Expr[Int],
+      constants:    List[Expr[Byte]],
+      accumulators: List[Variable[Int]],
+      base:         Expr[Int],
+      vector:       Boolean )
+    ( conclusion: Expr[result] )
+    ( using Quotes )
+  :   Expr[result] =
+
+    variable[Int, result]('{0}): index =>
+      val vectors: Expr[Unit] =
+        if !vector then '{()} else
+          Vectors.loop
+            ( plan, arrays, targets, offsets, length, constants, accumulators, index, base )
+
+      val proceed: Expr[Boolean] = continuing(plan, accumulators).or('{true})
+      val position: Expr[Int] = index.read
+
+      ' {
+          $vectors
+
+          while ${index.read} < $length && $proceed do
+            ${iteration(plan, arrays, targets, offsets, constants, accumulators, position, base)}
+            ${index.assign('{${index.read} + 1})}
+
+          $conclusion
+        }
+
+  // One kernel, for collections which are all there: a single stretch, and then what it has
+  // accumulated.
   private def kernel[result: Lucid]
     ( plan:      Plan,
       arrays:    List[Expr[scala.Array[Byte]]],
@@ -827,34 +913,10 @@ object protointernal:
     ( using Quotes )
   :   Expr[result] =
 
-    def accumulate(reductions: List[Reduction])(body: List[Variable[Int]] => Expr[result])
-    :   Expr[result] =
-
-      reductions match
-        case reduction :: tail =>
-          variable[Int, result](initial(reduction)): accumulator =>
-            accumulate(tail): rest => body(accumulator :: rest)
-
-        case _ =>
-          body(List())
-
-    accumulate(plan.reductions): accumulators =>
-      variable[Int, result]('{0}): index =>
-        val vectors: Expr[Unit] =
-          if !vector then '{()}
-          else Vectors.loop(plan, arrays, targets, offsets, length, constants, accumulators, index)
-
-        val proceed: Expr[Boolean] = continuing(plan, accumulators).or('{true})
-
-        ' {
-            $vectors
-
-            while ${index.read} < $length && $proceed do
-              ${iteration(plan, arrays, targets, offsets, constants, accumulators, index.read)}
-              ${index.assign('{${index.read} + 1})}
-
-            ${outcome[result](plan, accumulators, length)}
-          }
+    variables[result](List.map(plan.reductions, initial)): accumulators =>
+      window[result]
+        ( plan, arrays, targets, offsets, length, constants, accumulators, '{0}, vector )
+        ( outcome[result](plan, accumulators, length) )
 
   // The kernel which runs: the vector one, in a class of its own, where the Vector API was
   // found when the first loop ran and there is at least a vector's worth to do, and otherwise
@@ -971,4 +1033,111 @@ object protointernal:
                 built.term.narrow[result].expr
 
     lets[Byte, result](plan.constants): constants =>
-      nest(plan.binders, List(), List(), List(), List(), constants)
+      if plan.sequential then sweep[result](plan, constants)
+      else nest(plan.binders, List(), List(), List(), List(), constants)
+
+  // Where a loop which only searches has stopped: at the element which settled the last of
+  // its searches.
+  private def settled(reductions: List[Reduction], accumulators: List[Variable[Int]])
+    ( using Quotes )
+  :   Expr[Int] =
+
+    (reductions, accumulators) match
+      case (reduction :: reductions, accumulator :: accumulators) =>
+        val place: Expr[Int] = reduction match
+          case Reduction.First(_) => accumulator.read
+          case _                  => '{${accumulator.read} - 1}
+
+        if List.size(reductions) == 0 then place
+        else '{Math.max($place, ${settled(reductions, accumulators)})}
+
+      case _ =>
+        '{0}
+
+  // One part of a source which arrives in parts: a stretch of the loop, run on variables of
+  // its own, which begin as what the loop has accumulated so far and are stored back when the
+  // stretch is done. It gives the number of elements it has taken, which is all of them unless
+  // the loop has found everything it was searching for.
+  private def part
+    ( plan:      Plan,
+      array:     Expr[scala.Array[Byte]],
+      offset:    Expr[Int],
+      length:    Expr[Int],
+      constants: List[Expr[Byte]],
+      carried:   List[Variable[Int]],
+      base:      Variable[Int],
+      vector:    Boolean )
+    ( using Quotes )
+  :   Expr[Int] =
+
+    variables[Int](List.map(carried, _.read)): accumulators =>
+      def carry(carried: List[Variable[Int]], accumulators: List[Variable[Int]])
+      :   List[Expr[Unit]] =
+
+        (carried, accumulators) match
+          case (outer :: carried, inner :: accumulators) =>
+            outer.assign(inner.read) :: carry(carried, accumulators)
+
+          case _ =>
+            List()
+
+      val count: Expr[Int] = continuing(plan, accumulators).lay(length): unsettled =>
+        val place: Expr[Int] = settled(plan.reductions, accumulators)
+        '{if $unsettled then $length else $place - ${base.read}}
+
+      val conclusion: Expr[Int] =
+        ' {
+            ${sequence(carry(carried, accumulators))}
+            val taken: Int = $count
+            ${base.assign('{${base.read} + taken})}
+            taken
+          }
+
+      window[Int]
+        ( plan, List(array), List(Unset), List(offset), length, constants, accumulators,
+          base.read, vector )
+        ( conclusion )
+
+  // The loop over a source which arrives in parts: what it accumulates is carried from one
+  // part to the next, with the number of elements seen so far, and becomes the loop's result
+  // when the source has no more parts or the loop needs none.
+  private def sweep[result: Lucid](plan: Plan, constants: List[Expr[Byte]])(using Quotes)
+  :   Expr[result] =
+
+    plan.binders match
+      case binder :: _ =>
+        variables[result](List.map(plan.reductions, initial)): carried =>
+          variable[Int, result]('{0}): base =>
+            val lambda =
+              ' {
+                  (region: Region[Data]) => (range: Interval in region.type) =>
+                    region.borrow[Int](range): (array, offset, length) =>
+                      $ {
+                          def stretch(vector: Boolean): Expr[Int] =
+                            part(plan, 'array, 'offset, 'length, constants, carried, base, vector)
+
+                          if !Vectors.generated then stretch(false) else
+                            ' {
+                                if Engine.vectorized && length >= 16 then
+                                  val vectors: phalanx.internal.Kernel[Int] =
+                                    new phalanx.internal.Kernel[Int]:
+                                      def run(): Int = ${stretch(true)}
+
+                                  vectors.run()
+                                else
+                                  ${stretch(false)}
+                              }
+                        }
+                }
+
+            val swept: Expr[Unit] =
+              Term.Apply(binder.instance.call("sweep".tt)(binder.collection), lambda.untyped)
+              . narrow[Unit].expr
+
+            ' {
+                $swept
+                ${outcome[result](plan, carried, base.read)}
+              }
+
+      case _ =>
+        halt(m"this loop over lanes has no collection")

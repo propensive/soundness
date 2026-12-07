@@ -132,7 +132,8 @@ object Vectors:
       length:       Expr[Int],
       constants:    List[Expr[Byte]],
       accumulators: List[Variable[Int]],
-      index:        Variable[Int] )
+      index:        Variable[Int],
+      base:         Expr[Int] )
     ( using Quotes )
   :   Expr[Unit] =
 
@@ -239,27 +240,34 @@ object Vectors:
 
                     case Reduction.Exists(condition) =>
                       ' {
-                          if ${mask(condition, lanes, constants)}.anyTrue()
-                          then ${accumulator.assign('{1})}
+                          if $current == 0 then
+                            val hit: Int = ${mask(condition, lanes, constants)}.firstTrue()
+
+                            if hit < $step
+                            then ${accumulator.assign('{$base + $position + hit + 1})}
                         }
 
                     case Reduction.Forall(condition) =>
                       ' {
-                          if !${mask(condition, lanes, constants)}.allTrue()
-                          then ${accumulator.assign('{0})}
+                          if $current == 0 then
+                            val hit: Int =
+                              ${mask(condition, lanes, constants)}.not().nn.firstTrue()
+
+                            if hit < $step
+                            then ${accumulator.assign('{$base + $position + hit + 1})}
                         }
 
                     case Reduction.First(condition) =>
                       ' {
                           if $current < 0 then
                             val hit: Int = ${mask(condition, lanes, constants)}.firstTrue()
-                            if hit < $step then ${accumulator.assign('{$position + hit})}
+                            if hit < $step then ${accumulator.assign('{$base + $position + hit})}
                         }
 
                     case Reduction.Last(condition) =>
                       ' {
                           val hit: Int = ${mask(condition, lanes, constants)}.lastTrue()
-                          if hit >= 0 then ${accumulator.assign('{$position + hit})}
+                          if hit >= 0 then ${accumulator.assign('{$base + $position + hit})}
                         }
 
                   update :: updates(reductions, accumulators, vectors)

@@ -39,15 +39,36 @@ import denominative.*
 import prepositional.*
 import zephyrine.*
 
-// A collection whose elements can be read, and rewritten in place, many at a time. An instance
-// lends the collection's storage to a loop for as long as the loop runs, and the loop never
-// holds it afterwards: as a Zephyrine `Region`, with the extent which may be read, to a loop
-// which only reads the collection, and as a `Slate` to one which stores into it. A slate can
-// only be had of an exclusive reference, so a frozen collection can be read by a loop, but
-// never written. `Operand` is the element, and `Medium` the Zephyrine medium whose storage
-// holds it.
+// What can be taken into a SIMD loop. `Operand` is the element, and `Medium` the Zephyrine
+// medium whose storage holds it. An instance is one of two kinds, which say how the storage
+// is reached, and so what a loop over it may do.
 object Vectorizable:
-  given bytes: Array[Byte] is Vectorizable:
+  // A collection which is all there at once: its storage is lent whole, for as long as the
+  // loop runs, and the loop never holds it afterwards. A loop which only reads the collection
+  // is lent a Zephyrine `Region`, with the extent which may be read, and one which stores
+  // into it a `Slate`, which can only be had of an exclusive reference: so a frozen collection
+  // can be read by a loop, but never written. Several of these can be in one loop, each
+  // read at the same position.
+  trait Contiguous extends Vectorizable:
+    def lend[result](collection: Self^{caps.any.rd})
+      ( lambda: (region: Region[Medium]) => (Interval in region.type) => result )
+    :   result
+
+    def entrust[result](collection: Self^)
+      ( lambda: (slate: Slate[Medium]) => (Interval in slate.type) => result )
+    :   result
+
+  // A source whose elements arrive in parts, such as a cursor: each part is lent in turn, as
+  // a `Region`, to a lambda which gives the number of its elements it has taken. If it takes
+  // fewer than it was lent, the loop has all it needs: nothing more is asked of the source,
+  // which is left at the first element not taken. A loop over such a source has no other
+  // collection, since the parts of two would not line up, and cannot store.
+  trait Sequential extends Vectorizable:
+    def sweep(source: Self^)
+      ( lambda: (region: Region[Medium]) => (Interval in region.type) => Int )
+    :   Unit
+
+  given bytes: Array[Byte] is Contiguous:
     type Operand = Byte
     type Form = Data
 
@@ -63,13 +84,25 @@ object Vectorizable:
 
       Slate.spanning[result](collection)(lambda)
 
+  // A cursor is read from where it stands. What it has buffered is one part; the next is
+  // asked for only when the loop has taken the whole of the last, so a search which finds
+  // its element never waits for input which comes after it.
+  given cursor: [cap^] => Cursor[Data, cap] is Sequential:
+    type Operand = Byte
+    type Form = Data
+
+    def sweep(source: Cursor[Data, cap]^)
+      ( lambda: (region: Region[Data]) => (Interval in region.type) => Int )
+    :   Unit =
+
+      def recur(): Unit =
+        if source.more then
+          val size = source.available
+          val taken = source.lend[Int](lambda)
+          source.skip(taken)
+          if taken >= size then recur()
+
+      recur()
+
 trait Vectorizable extends Typeclass, Operable, Formal:
   type Medium = Form
-
-  def lend[result](collection: Self^{caps.any.rd})
-    ( lambda: (region: Region[Medium]) => (Interval in region.type) => result )
-  :   result
-
-  def entrust[result](collection: Self^)
-    ( lambda: (slate: Slate[Medium]) => (Interval in slate.type) => result )
-  :   result

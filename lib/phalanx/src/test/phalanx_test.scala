@@ -49,7 +49,8 @@ object Tests extends Suite("simd", m"Phalanx tests"):
 
   def tally(size: Int)(predicate: Int => Boolean): Int =
     def recur(index: Int, total: Int): Int =
-      if index >= size then total else recur(index + 1, if predicate(index) then total + 1 else total)
+      if index >= size then total
+      else recur(index + 1, if predicate(index) then total + 1 else total)
 
     recur(0, 0)
 
@@ -73,6 +74,22 @@ object Tests extends Suite("simd", m"Phalanx tests"):
 
   val sizes: List[Int] =
     List(0, 1, 2, 15, 16, 17, 31, 32, 33, 63, 64, 65, 127, 128, 129, 200, 513)
+
+  // The same elements as `data` gives, as a cursor to which they arrive `part` at a time.
+  def cursor(seed: Int, size: Int, part: Int): Cursor[Data, {}]^ =
+    def recur(start: Int): List[Data] =
+      if start >= size then List() else
+        val length = part.min(size - start)
+        val next: Data = Array.tabulate(length)(index => element(seed)(start + index))
+        next :: recur(start + part)
+
+    Cursor(recur(0).to[Chain])
+
+  val parts: List[Int] = List(1, 7, 16, 33, 100, 1000)
+
+  // The lengths, and the sizes of part, at which a loop disagrees with its expectation.
+  def partwise(check: (Int, Int) => Boolean): List[(Int, Int)] =
+    sizes.bind(size => parts.map(part => (size, part))).filter((size, part) => !check(size, part))
 
   // The lengths at which a loop disagrees with its expectation.
   def failures(check: Int => Boolean): List[Int] = sizes.filter(!check(_))
@@ -341,6 +358,86 @@ object Tests extends Suite("simd", m"Phalanx tests"):
           found == earliest(size)(one(_) == 100) && total == tally(size)(one(_) > 0)
       . assert(_ == List())
 
+    suite(m"Sources which arrive in parts"):
+      test(m"A count is carried from one part of a cursor to the next"):
+        partwise: (size, part) =>
+          val source = cursor(1, size, part)
+          source.simd(byte => (byte > 40).count) == tally(size)(one(_) > 40) && source.finished
+      . assert(_ == List())
+
+      test(m"A search leaves a cursor at the element it found"):
+        partwise: (size, part) =>
+          val source = cursor(1, size, part)
+          val found: Optional[Ordinal] = source.simd(byte => (byte == 100 || byte < -120).first)
+          val expectation = earliest(size)(index => one(index) == 100 || one(index) < -120)
+
+          found == expectation &&
+            found.lay(source.finished)(place => source.position == place && source.more)
+      . assert(_ == List())
+
+      test(m"A second search goes on from where the first stopped"):
+        partwise: (size, part) =>
+          val source = cursor(1, size, part)
+          val first: Optional[Ordinal] = source.simd(byte => (byte > 100).first)
+
+          first.lay(true): place =>
+            source.advance()
+            val second: Optional[Ordinal] = source.simd(byte => (byte > 100).first)
+
+            def recur(index: Int): Optional[Ordinal] =
+              if index >= size then Unset
+              else if one(index) > 100 then (index - place.n0 - 1).z else recur(index + 1)
+
+            second == recur(place.n0 + 1)
+      . assert(_ == List())
+
+      test(m"Whether any element satisfies a condition stops at the first which does"):
+        partwise: (size, part) =>
+          val source = cursor(1, size, part)
+          val found: Boolean = source.simd(byte => (byte == 77).any)
+          val expectation = earliest(size)(one(_) == 77)
+
+          found == expectation.present &&
+            expectation.lay(source.finished)(place => source.position == place)
+      . assert(_ == List())
+
+      test(m"Whether every element satisfies a condition stops at the first which does not"):
+        partwise: (size, part) =>
+          val source = cursor(1, size, part)
+          val held: Boolean = source.simd(byte => (byte != 77).all)
+          val expectation = earliest(size)(one(_) == 77)
+
+          held == expectation.absent &&
+            expectation.lay(source.finished)(place => source.position == place)
+      . assert(_ == List())
+
+      test(m"The last element which satisfies a condition, across parts"):
+        partwise: (size, part) =>
+          val source = cursor(1, size, part)
+          source.simd(byte => (byte >= 121).last) == latest(size)(one(_) >= 121) && source.finished
+      . assert(_ == List())
+
+      test(m"The sum, the least and the greatest, across parts"):
+        partwise: (size, part) =>
+          def total(index: Int, sum: Int): Int =
+            if index >= size then sum else total(index + 1, sum + one(index))
+
+          val (sum, least, greatest) =
+            cursor(1, size, part).simd(byte => (byte.sum, byte.min, byte.max))
+
+          sum == total(0, 0).toByte && least == extreme(size)(_.min(_))(one(_)) &&
+            greatest == extreme(size)(_.max(_))(one(_))
+      . assert(_ == List())
+
+      test(m"A search and a count in one pass read every part"):
+        partwise: (size, part) =>
+          val source = cursor(1, size, part)
+          val (found, total) = source.simd(byte => ((byte == 100).first, (byte > 0).count))
+
+          found == earliest(size)(one(_) == 100) && total == tally(size)(one(_) > 0) &&
+            source.finished
+      . assert(_ == List())
+
     suite(m"Refusals"):
       test(m"A lane cannot be what a loop gives"):
         demilitarize:
@@ -381,6 +478,24 @@ object Tests extends Suite("simd", m"Phalanx tests"):
         demilitarize:
           data(1, 8).simd(byte => (byte.sum, 7))
         . map(_.message.toString.contains("must be a reduction"))
+      . assert(_ == List(true))
+
+      test(m"A source which arrives in parts is the only collection of its loop"):
+        demilitarize:
+          cursor(1, 8, 4).simd(x => data(1, 8).simd(y => (x == y).count))
+        . map(_.message.toString.contains("must be the only collection of its loop"))
+      . assert(_ == List(true))
+
+      test(m"A source which arrives in parts cannot be stored into"):
+        demilitarize:
+          cursor(1, 8, 4).simd(byte => byte() = 0)
+        . map(_.message.toString.contains("cannot be stored into"))
+      . assert(_ == List(true))
+
+      test(m"The elements of a source which arrives in parts cannot be collected"):
+        demilitarize:
+          cursor(1, 8, 4).simd(byte => (byte + 1).collect)
+        . map(_.message.toString.contains("cannot be collected"))
       . assert(_ == List(true))
 
       test(m"A frozen collection cannot be stored into"):
