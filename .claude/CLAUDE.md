@@ -111,7 +111,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Tests extend `Suite(name)` class and implement `run()` method
 - Test names should be descriptive, but under 70 characters
 - Test assertions use fluent pattern (`. assert(_ == expectedValue)`)
-- Strong emphasis on compile-time type safety and immutability
+- Strong emphasis on compile-time type safety: shared values are immutable, and mutation is
+  exclusive and checked by the compiler (`doc/philosophy/checked-mutation.md`)
 - Example data comes from Shakespeare: no arbitrary or real people, no company structure
   (`ceo`, `Employee`, `Org`), no `foo`/`bar`/`baz`. Choose an example for the feature it must
   show, not for its likeness to the one it replaces. `doc/standards/examples.md` has the palette

@@ -1,6 +1,1 @@
 jiku 2 language
-
-@ 0 3 0 11d3a506df59e74815430f822edcd165
-+ Paylaşılan hücreler düşük düzeyli bir araçtır ve koleksiyon onları eşzamanlılığın konu olduğu
-+ yerlerde kullanır: görevleri denetlemek, bir kapsam boyunca hataları biriktirmek ve akış çekirdeğinin
-+ altındaki devir halkaları. Bir değerin modellenme biçimi bunlar değildir.

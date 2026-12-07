@@ -1,0 +1,6 @@
+jiku 2 release
+
+@ 0 1 0 0907742668004efc0e32d526d43d7e7c
++ instead of as an unsafe one with a warning attached. The same analysis lets an array, a
++ map builder or a graph be changed in place by its single owner, which is
++ [checked mutation](checked-mutation.md).

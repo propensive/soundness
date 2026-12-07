@@ -1,6 +1,1 @@
 jiku 2 language
-
-@ 0 3 0 11d3a506df59e74815430f822edcd165
-+ Células compartilhadas são uma ferramenta de baixo nível, e a coleção de bibliotecas as usa onde
-+ a concorrência é o assunto: supervisionar tarefas, acumular erros ao longo de um escopo e os
-+ anéis de passagem por baixo do núcleo de streaming. Não é assim que um valor é modelado.

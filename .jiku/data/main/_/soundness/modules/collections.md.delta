@@ -1,0 +1,9 @@
+jiku 2 release
+
+@ 0 2 0 13345ee15d412c6603739cdf25628214
++ after both, as [immutability](../../philosophy/immutability.md) asks of every value which is
++ shared. [Bit flags](flags.md) holds a set of an enumeration's cases in a single word.
+
+@ 0 1 0 1560398611d876320127c4a3f9aa93f7
++ returns, and equal to any other map with the same entries, however that one was made. Filling
++ in place under a single owner is [checked mutation](../../philosophy/checked-mutation.md).

@@ -1,6 +1,1 @@
 jiku 2 language
-
-@ 0 3 0 11d3a506df59e74815430f822edcd165
-+ Las celdas compartidas son una herramienta de bajo nivel, y la colección las usa donde el tema es
-+ la concurrencia: supervisar tareas, acumular errores a lo largo de un ámbito y los anillos de
-+ traspaso que hay por debajo del núcleo de flujos. No son la forma de modelar un valor.

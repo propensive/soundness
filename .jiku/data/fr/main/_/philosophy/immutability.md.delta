@@ -1,7 +1,1 @@
 jiku 2 language
-
-@ 0 3 0 11d3a506df59e74815430f822edcd165
-+ Les cellules partagées sont un outil de bas niveau, et la collection les utilise là où la
-+ concurrence est le sujet : la supervision des tâches, l'accumulation d'erreurs dans une portée,
-+ et les anneaux de passation sous le noyau de streaming. Ce n'est pas ainsi qu'une valeur est
-+ modélisée.

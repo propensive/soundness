@@ -1,7 +1,1 @@
 jiku 2 language
-
-@ 0 3 0 11d3a506df59e74815430f822edcd165
-+ Gemeinsame Zellen sind ein Werkzeug der unteren Ebene, und die Bibliothekssammlung verwendet sie dort, wo
-+ Nebenläufigkeit das Thema ist: beim Überwachen von Aufgaben, beim Sammeln von Fehlern über einen
-+ Geltungsbereich hinweg und in den Übergaberingen unter dem Streaming-Kern. Sie sind nicht die
-+ Art, wie ein Wert modelliert wird.
