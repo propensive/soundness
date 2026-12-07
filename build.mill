@@ -54,7 +54,7 @@ object settings:
   // below like the tools, and resolved from its GitHub release by crux, which also forces every
   // `org.scala-lang` artifact to it: the flare plugin names the release it was built with, and
   // the fork stays TASTy-compatible across its patch releases.
-  val scalaVersion = "3.11.0-def595b7642017ba-pro-1.6.0"
+  val scalaVersion = "3.11.0-def595b7642017ba-pro-1.6.1"
 
   // The compiler *stream* — the major Scala version, without the patch level — which is what
   // decides the shape of the compiler-internal APIs a handful of modules wrap. Everything else
@@ -93,6 +93,9 @@ object settings:
     // type (it is marked `@unchecked`), and the methods marked `@distinct` are checked where
     // their types are chosen.
     "-Zdistinct-unions",
+    // Frontier's catch-all is an explanation: never a candidate in a search, and expanded only
+    // when a missing contextual value is reported, to supply the message.
+    "-Zexplanation-givens",
     "-Zgiven-prefixes",
     "-Zinline-source-maps",
     "-Zopaque-mutability",
