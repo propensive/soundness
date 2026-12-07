@@ -1,4 +1,30 @@
 jiku 2 release
 
+@ 0 3 0 1e55bc5f3f40153f0660485f0778c0a0
++     tolerate — and derives its bit-array size and number of hash positions from them. An
++     element is hashed by its `Discernible`, unless a hash algorithm is named as a type
++     parameter, when it is digested like any other `gastronomy` digest.
+
+@ 0 2 0 10c13ec7106183eb1ae3caed6a960e6d
++     the `soundness` umbrella. There is no choice package; a filter hashes by its elements'
++     `Discernible` unless a hash algorithm is named by type (`BloomFilter[Text](n, p)[Blake3]`),
++     with a `Hash` given in scope (`Blake3.hash`, or a provider such as
+
+@ 0 6 0 133567eb6130358415b8db95a4664150
++       A `BloomFilter[element, algorithm]` remembers which elements were added as bits alone. Two
++       64-bit words for each element, `h₁` and `h₂`, give the `#hashCount` bit positions
++       `(h₁ + i·h₂) mod #bitSize` (Kirsch–Mitzenmacher double hashing, the scheme Guava uses).
++       Adding an element sets its positions; `#hits` checks them.
+
+@ 0 4 0 17e27a7dbf27f05a0bb0c806073a99ce
++       `algorithm` says where the words come from. It is `Discernible` unless another is named:
++       the words are two seeded hashes from the element's `Discernible`, which allocates nothing,
++       and since that instance also decides equality, an element which was added is always
++       reported. Naming a hash algorithm (`BloomFilter[Text](n, p)[Murmur3]`) takes the words
++       from one digest of the element under it, through `gastronomy`'s `Digestible`; an algorithm
++       whose digest is shorter than sixteen bytes, such as a CRC, is re-applied under a counter
++       until enough bytes are gathered. Two filters over the same elements agree only if they
++       agree on the algorithm, and a filter whose bits are kept should name one.
+
 @ 0 1 0 0ca7cca3265b7ca8074560e042ace1bd
 +       offset its `Cadence` gives, so that each overwrites part of its neighbors. A trailing

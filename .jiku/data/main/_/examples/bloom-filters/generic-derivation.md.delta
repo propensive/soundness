@@ -1,0 +1,19 @@
+jiku 2 release
+
+@ 0 2 0 12deb46e7500fe721165d0583dce403f
++ An element enters a Bloom filter through its `Discernible`, and a case class derives one from
++ its fields. A filter of a new type therefore needs one word written for that type.
+
+@ 2 3 0 0d9901b742dea79513f4cc795974e802
+
+@ 0 1 0 057004c99954661918576e08fee7e990
++   highlight derives Discernible  hashed and compared through its three fields
+
+@ 2 2 0 0083bc75c2d4cac40bbd753da45adaf0
++       case class Exit(act: Int, scene: Int, role: Text) derives Discernible
+
+@ 0 2 0 1626a2ef618fc6e613ba01bef78987f6
+
+@ 0 2 0 000d28fe21165b0f147567ae51689ff6
++ [Keys told apart another way](../../soundness/modules/collections.md#keys-told-apart-another-way)
++ explains what a `Discernible` is, and why its hash cannot disagree with its equality.
