@@ -1,4 +1,7 @@
 jiku 2 release
 
+@ 0 1 0 1fb8ee3e366bee0703952465d0a30ff0
++ that `raises Http.Error` or `logs Exec.Event` — they let a signature say in plain words
+
 @ 0 1 0 11a84c25204e1eea01be1ee940fb9784
 + deeply parameterized one.

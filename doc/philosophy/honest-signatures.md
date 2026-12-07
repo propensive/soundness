@@ -34,14 +34,14 @@ trait Showable:
 ```
 
 No error, no context, no capability — because showing a value, in general, needs none.
-An instance that *does* need something declares it in its own signature, where it is
-true:
+`Decodable` is the same, and declares no error. An instance that *does* need something
+declares it in its own signature, where it is true:
 
 ```scala fuel
 parse
 substitute ???  ...
 ##
-given (Tactic[CryptoError]) => PrivateKey is Showable = ???
+given Tactic[Timezone.Error] => Timezone is Decodable in Text = ???
 ```
 
 The consequence is that the effective requirements of generic code are decided by the

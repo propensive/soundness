@@ -1,0 +1,6 @@
+jiku 2 release
+
+@ 0 3 0 00ad984ce4800d6512bcb7a69906e927
++ This is why a match that misses a case is reported by the compiler and not left to
++ review, why an unused import is reported too, and why a deliberately partial match must
++ say so with `.absolve` rather than being silently permitted. The discipline costs nothing except accidental

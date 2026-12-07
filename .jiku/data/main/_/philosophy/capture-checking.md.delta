@@ -1,6 +1,24 @@
 jiku 2 release
 
-@ 0 1 0 0907742668004efc0e32d526d43d7e7c
-+ instead of as an unsafe one with a warning attached. The same analysis lets an array, a
-+ map builder or a graph be changed in place by its single owner, which is
-+ [checked mutation](checked-mutation.md).
+@ 0 1 0 02279e19d37c1c41190b1cd223689e5c
++ val lines = file.open[File]()(file.source[Text])
+
+@ 0 4 0 01f34c38e9c594f41e5bdafa6a8be6ae
++ Separation checking is enabled for almost every library, and the dozen which opt out each
++ state a reason, so the guarantee is checked rather than documented. This is what allows a
++ zero-copy design to be offered as an ordinary API instead of as an unsafe one with a
++ warning attached. The same analysis lets an array, a map builder or a graph be changed in
++ place by its single owner, which is [checked mutation](checked-mutation.md).
+
+@ 0 3 0 1fa4e603c6a4fd780ca4c157b259c6af
++ not yet — the virtual machine of the regular-expression engine, whose hot loop swaps two
++ lists of threads held in arrays, is not capture-checked at all, because the checker
++ cannot yet express code of that shape efficiently.
+
+@ 0 5 0 1be9382b0b8f0aec0f4a99e89a726b1f
++ **Some escape hatches remain.** `caps.unsafe.unsafeAssumePure`,
++ `caps.unsafe.unsafeAssumeSeparate` and `@caps.unsafe.untrackedCaptures` exist for the
++ places where the checker cannot yet see what the author can prove, and there are several
++ hundred uses of them. Each is a hole in the guarantee. Each carries a tag naming its
++ justification, and the number in each file is counted and may only fall — which is the
++ right way to hold such a thing, but it is not the same as not needing them.

@@ -10,11 +10,12 @@ right name in the right place removes the need for a comment to explain it.
 Names are also unique across the whole of Soundness. Every public type has one meaning
 in the `soundness` namespace: there is one `Path`, one `Message`, one `Error`, and a
 module needing a distinct concept coins a distinct name — `Teletype`, not another
-`String`; `GitHash`, not another `Hash`. Uniqueness is what makes the umbrella import
+`String` — or nests the name under the type it belongs to: `Git.Hash`, `Http.Error`,
+`Socket.Backend`. Uniqueness is what makes the umbrella import
 possible: `import soundness.*` never forces a choice between two things called the same,
 a bare name in documentation or an error message is unambiguous, and moving code between
 modules never silently changes which `Path` it means. Where the same word genuinely
-suits two things, one of them is renamed rather than qualified forever.
+suits two unrelated things, one of them is renamed.
 
 Descriptiveness extends to the smallest names. Type parameters are words, not letters:
 a method is generic over `element`, `format`, `duration` or `plane` — never `A`, `B`,
@@ -33,7 +34,7 @@ parse
 ##
 5.25.pm on 2018-Aug-11
 key.uncloak(message.decrypt.as[Text])
-worktree.merge(GitBranch(t"feature"), ff = FastForward.Never)
+worktree.merge(Git.Branch(t"feature"), worktree.head(), ff = FastForward.Never)
 path.open[Directory](Read & Exclusive)
 ```
 

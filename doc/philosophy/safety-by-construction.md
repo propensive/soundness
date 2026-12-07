@@ -60,13 +60,13 @@ the type system rather than merely validating itself:
 ```scala fuel
 parse
 ##
-p"/home/user/data.csv"                // a Path, on a specific platform
-n"worker"                             // a Name, valid for its plane
+p"/home/hamlet/elsinore.csv"          // a Path, on a specific platform
+n"hamlet"                             // a Name, valid for its plane
 % / "lear" / "kent"                   // Path of ("kent", "lear") — the elements in the type
 ```
 
-The last is the strongest form: the path's element names are in its type, so code that
-receives it knows exactly where it points. That precision is only available for literals,
+A path has the strongest form: its element names are in its type, whether it is written
+as a literal or built with `/`, so code that receives it knows exactly where it points. That precision is only available for literals,
 which is the honest limit of the technique — text obtained at runtime yields the general
 type, because nothing more is known about it.
 

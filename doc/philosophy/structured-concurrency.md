@@ -78,11 +78,11 @@ This is the same discipline that [honest signatures](honest-signatures.md) apply
 failure. A caller can see, from the type alone, whether a method might park the thread it
 is called on.
 
-Underneath, the unit of execution is a `Strand` rather than a thread, with the four
-operations suspension needs: interrupt, join, park and unpark. Because a supervisor
-supplies strands and a supervisor is a value, a scheduler that is not built on threads —
-an event loop over WebAssembly's waitable sets — plugs in without changing any code that
-spawns or awaits.
+Underneath, the unit of execution is a `Strand` rather than a thread, with the three
+operations suspension needs of it: interrupt, join and unpark. Parking is done by the
+supervisor. Because a supervisor supplies strands and a supervisor is a value, a scheduler
+that is not built on threads — an event loop over WebAssembly's waitable sets — plugs in
+without changing any code that spawns or awaits.
 
 ## A daemon's errors do not travel backward
 

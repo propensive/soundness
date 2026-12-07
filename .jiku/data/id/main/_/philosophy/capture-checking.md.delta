@@ -1,6 +1,12 @@
 jiku 2 language
 
-@ 0 6 0 1a178ce69274af1d15cde2108fc830d2
+! The modules that depend on this — the kernel itself and its immediate consumers — are
+! compiled with separation checking enabled, so the guarantee is checked rather than
+! documented. This is what allows a zero-copy design to be offered as an ordinary API
+! instead of as an unsafe one with a warning attached. The same analysis lets an array, a
+! map builder or a graph be changed in place by its single owner, which is
+! [checked mutation](checked-mutation.md).
+@ 0 5 0 1afe94bfff491cef07343a56dc646b3b
 + Modul-modul yang bergantung pada hal ini — kernel itu sendiri dan konsumen langsungnya —
 + dikompilasi dengan pemeriksaan separasi diaktifkan, sehingga jaminannya diperiksa, bukan sekadar
 + didokumentasikan. Inilah yang memungkinkan desain zero-copy ditawarkan sebagai API biasa, alih-alih

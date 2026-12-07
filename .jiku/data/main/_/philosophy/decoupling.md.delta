@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 1af3ddb0acfc9b4204c3dd869e53a412
++ `Paths`, `Urls`, `HttpStreams`, and a handful more. Each names one concept that
+
+@ 0 1 0 096a030d4d4e036c053f93b57d2a74a5
++ same shape gives [sockets](/doc/soundness/modules/sockets.md) a `Socket.Backend`,

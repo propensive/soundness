@@ -79,8 +79,9 @@ checking on every build.
 Being honest about this matters more than the claim itself.
 
 **Checked arithmetic costs what it checks.** Importing `arithmeticOptions.checkedOverflow`
-adds a real test to every addition. The default is unchecked, so the cost is paid only
-where it is asked for — but where it is asked for, it is paid.
+adds a real test to every addition of the fixed-width integer types. There is no default:
+the policy is imported, checked or unchecked, so the cost is paid only where it is asked
+for — but where it is asked for, it is paid.
 
 **Validation costs once, at construction.** Turning text into a `Port` parses and range-checks
 it. The saving is that nothing downstream checks again, not that the first check is free.

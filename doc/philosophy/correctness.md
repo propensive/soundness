@@ -58,9 +58,9 @@ build, exhaustively, and reports every site affected by adding an enumeration ca
 question is therefore never *whether* to do the analysis but *who* does it — and the
 answer is the same every time.
 
-This is why exhaustivity warnings are treated as errors rather than as noise, why
-`-Wunused` is on, and why a deliberately partial match must say so with `.absolve`
-rather than being silently permitted. The discipline costs nothing except accidental
+This is why a match that misses a case is reported by the compiler and not left to
+review, why an unused import is reported too, and why a deliberately partial match must
+say so with `.absolve` rather than being silently permitted. The discipline costs nothing except accidental
 partiality, which is the kind that becomes a bug.
 
 ## What correctness is not

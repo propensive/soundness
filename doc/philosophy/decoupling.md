@@ -37,7 +37,7 @@ HTTP library declares that it accepts anything abstractable across `Instants`. N
 mentions the other, and neither is loaded unless the program uses it.
 
 These markers are small and there are not many: `Instants`, `Durations`, `Dates`,
-`Paths`, `Urls`, `HttpStreams`, `Text`, and a handful more. Each names one concept that
+`Paths`, `Urls`, `HttpStreams`, and a handful more. Each names one concept that
 several libraries need to agree about, and defines nothing but the agreement.
 
 ## What it buys
@@ -65,7 +65,7 @@ are supplied separately.
 in the [filesystem](/doc/soundness/modules/filesystem.md) API is defined in terms of them. The
 `java.nio` implementation, the WASI implementation over `wasi:filesystem`, and any
 future one are interchangeable, and the user-facing API mentions no platform at all. The
-same shape gives [sockets](/doc/soundness/modules/sockets.md) a `SocketBackend`,
+same shape gives [sockets](/doc/soundness/modules/sockets.md) a `Socket.Backend`,
 [compression](/doc/soundness/modules/compression.md) its per-platform DEFLATE engines, and
 [images](/doc/soundness/modules/images.md) their codecs.
 

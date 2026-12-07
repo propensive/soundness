@@ -1,4 +1,11 @@
 jiku 2 release
 
+@ 0 2 0 0dab245b88231b5f08383edc3b101c4a
++ `Decodable` is the same, and declares no error. An instance that *does* need something
++ declares it in its own signature, where it is true:
+
+@ 0 1 0 0576420aca7e7e5e1922ada5e9e10712
++ given Tactic[Timezone.Error] => Timezone is Decodable in Text = ???
+
 @ 0 1 0 03d425be86b6757412a0e8198ab1b4d7
 + The failure mode is easy to recognize once named. An interface is widened so that the

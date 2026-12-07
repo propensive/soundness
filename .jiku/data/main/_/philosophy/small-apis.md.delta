@@ -1,4 +1,7 @@
 jiku 2 release
 
+@ 0 1 0 14fd256185fc5c240d7fc2c713faccf9
++ row  `source`  exposes a value as a stream  `Streamable`
+
 @ 0 1 0 000a85f9488e2d04094f69636348beae
 + **Typeclasses supply the meaning.** `read` is one method whose behavior comes from a

@@ -1,0 +1,15 @@
+jiku 2 release
+
+@ 0 1 0 0e3aa5c3f59330cb0eab1ef7d39c1c8a
++ def loadConfiguration(path: Path on Linux): Configuration raises Io.Error raises Json.Error
+
+@ 0 2 0 16c27b77347cb600119f1f58c7c30738
++         case Io.Error(path, _, _, _) => Configuration.default
++         case error: Json.Error      => abort(StartupError(error))
+
+@ 0 1 0 1e8c6e8b5643336c0ccfda48fd2cda45
++ def parseAge(text: Text): Int raises Number.Error =
+
+@ 0 2 0 110193681c9d2ad21680d38d3d7002cc
++ def lenientAge(text: Text): Int raises Number.Error =
++   raise(Number.Error(text, Int, Unparseable)) yet 0    // records, continues with 0
