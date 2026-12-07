@@ -58,6 +58,15 @@ import vacuous.*
 enum Engine:
   case Discerned, Trusted, Universal, Stdlib
 
+// The same question of a set, which has no table of its own: it is the keys of a map. And of
+// the persistent trie a map of discerned keys grows when it is updated, against the standard
+// library's, which is what a universal map grows.
+enum Kept:
+  case Discerned, Universal, Stdlib
+
+enum Grown:
+  case Discerned, Stdlib
+
 // Whether the instance's own `equal` and `hash` cost more than a case class's `==` and `##`.
 enum Comparison:
   case Instance, Native
@@ -185,6 +194,97 @@ object Benchmarks extends Suite("discernible-bench", m"Proscenium key benchmarks
   def lookupPlainRoles(): Int = lookup(plainRoleMap, plainRoles2)
   def lookupStdlibRoles(): Int = lookup(stdlibRoleMap, plainRoles2)
 
+  def buildSceneSet(): sci.Set[Scene] =
+    val built = Set.build[Scene]: set =>
+      (0 until size).foreach { index => set.add(scenes(index)) }
+
+    built.stdlib
+
+  def buildPlainSceneSet(): sci.Set[PlainScene] =
+    val built = Set.build[PlainScene]: set =>
+      (0 until size).foreach { index => set.add(plainScenes(index)) }
+
+    built.stdlib
+
+  def buildStdlibSceneSet(): sci.Set[PlainScene] =
+    val builder = sci.HashSet.newBuilder[PlainScene]
+    (0 until size).foreach { index => builder.addOne(plainScenes(index)) }
+    builder.result()
+
+  def buildRoleSet(): sci.Set[Role] =
+    val built = Set.build[Role]: set =>
+      (0 until size).foreach { index => set.add(roles(index)) }
+
+    built.stdlib
+
+  def buildPlainRoleSet(): sci.Set[PlainRole] =
+    val built = Set.build[PlainRole]: set =>
+      (0 until size).foreach { index => set.add(plainRoles(index)) }
+
+    built.stdlib
+
+  def buildStdlibRoleSet(): sci.Set[PlainRole] =
+    val builder = sci.HashSet.newBuilder[PlainRole]
+    (0 until size).foreach { index => builder.addOne(plainRoles(index)) }
+    builder.result()
+
+  lazy val sceneSet: sci.Set[Scene] = buildSceneSet()
+  lazy val plainSceneSet: sci.Set[PlainScene] = buildPlainSceneSet()
+  lazy val stdlibSceneSet: sci.Set[PlainScene] = buildStdlibSceneSet()
+  lazy val roleSet: sci.Set[Role] = buildRoleSet()
+  lazy val plainRoleSet: sci.Set[PlainRole] = buildPlainRoleSet()
+  lazy val stdlibRoleSet: sci.Set[PlainRole] = buildStdlibRoleSet()
+
+  // Every element asked for once, by a fresh object equal to the one in the set.
+  def members[element](set: sci.Set[element], present: Array[element]^{}): Int =
+    var total = 0
+    var index = 0
+
+    // Bounded by the elements.
+    while index < size do
+      if set.contains(present(index)) then total += 1
+      index += 1
+
+    total
+
+  def membersScenes(): Int = members(sceneSet, scenes2)
+  def membersPlainScenes(): Int = members(plainSceneSet, plainScenes2)
+  def membersStdlibScenes(): Int = members(stdlibSceneSet, plainScenes2)
+  def membersRoles(): Int = members(roleSet, roles2)
+  def membersPlainRoles(): Int = members(plainRoleSet, plainRoles2)
+  def membersStdlibRoles(): Int = members(stdlibRoleSet, plainRoles2)
+
+  // A persistent map grown one key at a time from empty: the trie of discerned keys against
+  // the standard library's.
+  lazy val noScenes: sci.Map[Scene, Int] = Map.build[Scene, Int] { map => () }.stdlib
+  lazy val noRoles: sci.Map[Role, Int] = Map.build[Role, Int] { map => () }.stdlib
+
+  def grow[key](empty: sci.Map[key, Int], keys: Array[key]^{}): sci.Map[key, Int] =
+    var map = empty
+    var index = 0
+
+    // Bounded by the keys.
+    while index < size do
+      map = map.updated(keys(index), index)
+      index += 1
+
+    map
+
+  def growScenes(): sci.Map[Scene, Int] = grow(noScenes, scenes)
+  def growStdlibScenes(): sci.Map[PlainScene, Int] = grow(sci.HashMap.empty, plainScenes)
+  def growRoles(): sci.Map[Role, Int] = grow(noRoles, roles)
+  def growStdlibRoles(): sci.Map[PlainRole, Int] = grow(sci.HashMap.empty, plainRoles)
+
+  lazy val grownScenes: sci.Map[Scene, Int] = growScenes()
+  lazy val grownStdlibScenes: sci.Map[PlainScene, Int] = growStdlibScenes()
+  lazy val grownRoles: sci.Map[Role, Int] = growRoles()
+  lazy val grownStdlibRoles: sci.Map[PlainRole, Int] = growStdlibRoles()
+
+  def lookupGrownScenes(): Int = lookup(grownScenes, scenes2)
+  def lookupGrownStdlibScenes(): Int = lookup(grownStdlibScenes, plainScenes2)
+  def lookupGrownRoles(): Int = lookup(grownRoles, roles2)
+  def lookupGrownStdlibRoles(): Int = lookup(grownStdlibRoles, plainRoles2)
+
   // Each key hashed, and compared with its equal and with its neighbour.
   def discernScenes(): Long =
     val discernible = summon[Scene is Discernible]
@@ -257,6 +357,18 @@ object Benchmarks extends Suite("discernible-bench", m"Proscenium key benchmarks
     assert(sceneMap.isInstanceOf[DiscernedMap[?, ?]], "scenes are not kept by their instance")
     assert(plainSceneMap.isInstanceOf[FlatMap[?, ?]], "plain scenes are not in the universal table")
 
+    assert(membersScenes() == size, "a discerned scene is not in its set")
+    assert(membersPlainScenes() == size, "a universal scene is not in its set")
+    assert(membersStdlibScenes() == size, "a stdlib scene is not in its set")
+    assert(membersRoles() == size, "a discerned role is not in its set")
+    assert(membersPlainRoles() == size, "a universal role is not in its set")
+    assert(membersStdlibRoles() == size, "a stdlib role is not in its set")
+    assert(lookupGrownScenes() == expected, "a scene is not in the grown map")
+    assert(lookupGrownStdlibScenes() == expected, "a scene is not in the grown stdlib map")
+    assert(lookupGrownRoles() == expected, "a role is not in the grown map")
+    assert(lookupGrownStdlibRoles() == expected, "a role is not in the grown stdlib map")
+    assert(grownScenes.isInstanceOf[KeyedMap[?, ?]], "grown scenes are not in the trie")
+
     val bench = Bench()
 
     bench(m"Look up 1024 keys of two integers")
@@ -320,3 +432,79 @@ object Benchmarks extends Suite("discernible-bench", m"Proscenium key benchmarks
     . over(Comparison):
         case Comparison.Instance => '{ proscenium.Benchmarks.discernRoles() }
         case Comparison.Native   => '{ proscenium.Benchmarks.nativeRoles() }
+
+    bench(m"Ask a set of 1024 keys of two integers for each")
+      ( target = 1*Second,
+        baseline = Kept.Stdlib,
+        comparison = Baseline(compare = Min) )
+
+    . over(Kept):
+        case Kept.Discerned => '{ proscenium.Benchmarks.membersScenes() }
+        case Kept.Universal => '{ proscenium.Benchmarks.membersPlainScenes() }
+        case Kept.Stdlib    => '{ proscenium.Benchmarks.membersStdlibScenes() }
+
+    bench(m"Ask a set of 1024 keys of a string and an integer for each")
+      ( target = 1*Second,
+        baseline = Kept.Stdlib,
+        comparison = Baseline(compare = Min) )
+
+    . over(Kept):
+        case Kept.Discerned => '{ proscenium.Benchmarks.membersRoles() }
+        case Kept.Universal => '{ proscenium.Benchmarks.membersPlainRoles() }
+        case Kept.Stdlib    => '{ proscenium.Benchmarks.membersStdlibRoles() }
+
+    bench(m"Build a set of 1024 keys of two integers")
+      ( target = 1*Second,
+        baseline = Kept.Stdlib,
+        comparison = Baseline(compare = Min) )
+
+    . over(Kept):
+        case Kept.Discerned => '{ proscenium.Benchmarks.buildSceneSet().size }
+        case Kept.Universal => '{ proscenium.Benchmarks.buildPlainSceneSet().size }
+        case Kept.Stdlib    => '{ proscenium.Benchmarks.buildStdlibSceneSet().size }
+
+    bench(m"Build a set of 1024 keys of a string and an integer")
+      ( target = 1*Second,
+        baseline = Kept.Stdlib,
+        comparison = Baseline(compare = Min) )
+
+    . over(Kept):
+        case Kept.Discerned => '{ proscenium.Benchmarks.buildRoleSet().size }
+        case Kept.Universal => '{ proscenium.Benchmarks.buildPlainRoleSet().size }
+        case Kept.Stdlib    => '{ proscenium.Benchmarks.buildStdlibRoleSet().size }
+
+    bench(m"Grow a persistent map by 1024 keys of two integers")
+      ( target = 1*Second,
+        baseline = Grown.Stdlib,
+        comparison = Baseline(compare = Min) )
+
+    . over(Grown):
+        case Grown.Discerned => '{ proscenium.Benchmarks.growScenes().size }
+        case Grown.Stdlib    => '{ proscenium.Benchmarks.growStdlibScenes().size }
+
+    bench(m"Grow a persistent map by 1024 keys of a string and an integer")
+      ( target = 1*Second,
+        baseline = Grown.Stdlib,
+        comparison = Baseline(compare = Min) )
+
+    . over(Grown):
+        case Grown.Discerned => '{ proscenium.Benchmarks.growRoles().size }
+        case Grown.Stdlib    => '{ proscenium.Benchmarks.growStdlibRoles().size }
+
+    bench(m"Look up 1024 keys of two integers in a grown map")
+      ( target = 1*Second,
+        baseline = Grown.Stdlib,
+        comparison = Baseline(compare = Min) )
+
+    . over(Grown):
+        case Grown.Discerned => '{ proscenium.Benchmarks.lookupGrownScenes() }
+        case Grown.Stdlib    => '{ proscenium.Benchmarks.lookupGrownStdlibScenes() }
+
+    bench(m"Look up 1024 keys of a string and an integer in a grown map")
+      ( target = 1*Second,
+        baseline = Grown.Stdlib,
+        comparison = Baseline(compare = Min) )
+
+    . over(Grown):
+        case Grown.Discerned => '{ proscenium.Benchmarks.lookupGrownRoles() }
+        case Grown.Stdlib    => '{ proscenium.Benchmarks.lookupGrownStdlibRoles() }
