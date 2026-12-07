@@ -306,7 +306,7 @@ extends sci.AbstractMap[key, value]:
 
   override def size: Int = count
   override def knownSize: Int = count
-  override def isEmpty: Boolean = false
+  override def isEmpty: Boolean = count == 0
   override def contains(key: key): Boolean = slot(key) >= 0
 
   override def apply(key: key): value =

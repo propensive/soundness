@@ -959,3 +959,136 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
         Set.iterator(set).foreach { element => total += element + 1 }
         (set == Set(0L, 5L, -5L), Set(0L, 5L, -5L) == set, total, Set.iterator(set).size)
       . assert(_ == (true, true, 3L, 3))
+
+    // A builder held outside a block is a mutable map: written, read, emptied of keys one at
+    // a time or all at once, and frozen. Each kind of table is put through the same long,
+    // repeatable sequence of operations beside a `java.util.HashMap`, and must agree with it
+    // at every step, since removal moves entries about.
+    suite(m"Maps and sets filled, read and emptied in place"):
+      inline def churned[key: Discernible](steps: Int, range: Int)(inline make: Int => key)
+        ( using Map.Shape[key, Int] )
+      :   (Boolean, Text) =
+
+        val table = Map.allocate[key, Int]()
+        val reference = new java.util.HashMap[key, java.lang.Integer]()
+        var state = 88172645463325252L
+        var agreed = true
+        var step = 0
+
+        while step < steps do
+          state ^= state << 13
+          state ^= state >>> 7
+          state ^= state << 17
+          val key = make(((state >>> 8)%range).toInt)
+          val choice = ((state >>> 40)%4).toInt
+
+          if choice < 2 then
+            table(key) = step
+            reference.put(key, java.lang.Integer.valueOf(step))
+          else if choice == 2 then
+            if table.remove(key) != (reference.remove(key) != null) then agreed = false
+          else
+            val expected = reference.get(key)
+            val wanted: Int = if expected == null then -1 else expected.nn.intValue
+            if table.fetch(key, -1) != wanted then agreed = false
+            if table.defines(key) != (expected != null) then agreed = false
+
+          if table.size != reference.size then agreed = false
+          step += 1
+
+        val frozen = Map.freeze(table)
+        var whole = frozen.size == reference.size
+
+        reference.forEach: (key, value) =>
+          if Map.at(frozen, key.nn) != value.nn.intValue then whole = false
+
+        (agreed && whole, frozen.stdlib.getClass.getSimpleName.nn.tt)
+
+      test(m"an unboxed map of integers agrees with a reference through churn"):
+        churned[Int](200000, 300)(_ - 150)
+      . assert(_ == (true, t"IntInt"))
+
+      test(m"an unboxed map of integers agrees while it grows"):
+        churned[Int](200000, 50000)(_*7919)
+      . assert(_ == (true, t"IntInt"))
+
+      test(m"an unboxed map of longs agrees with a reference through churn"):
+        churned[Long](200000, 400)(_.toLong << 31)
+      . assert(_ == (true, t"LongInt"))
+
+      test(m"an unboxed map of characters agrees with a reference through churn"):
+        churned[Char](100000, 120)(_.toChar)
+      . assert(_ == (true, t"CharRef"))
+
+      test(m"a boxed map of texts agrees with a reference through churn"):
+        churned[Text](200000, 300) { number => ("key-"+number).tt }
+      . assert(_(0) == true)
+
+      test(m"a boxed map of a few texts agrees while it stays small"):
+        churned[Text](50000, 4) { number => ("key-"+number).tt }
+      . assert(_(0) == true)
+
+      test(m"a map kept by a derived instance agrees with a reference"):
+        churned[Role](200000, 300) { number => Role("role-"+number, number%3) }
+      . assert(_(0) == true)
+
+      test(m"a map which was cleared is as it was when it was made"):
+        val table = Map.allocate[Int, Int]()
+        for number <- 0 until 1000 do table(number) = number
+        val before = (table.size, table.fetch(0, -1), table.fetch(999, -1))
+        table.clear()
+        val after = (table.size, table.fetch(0, -1), table.defines(999))
+        table(7) = 49
+        (before, after, table.size, table.fetch(7, -1), Map.freeze(table) == Map(7 -> 49))
+      . assert(_ == ((1000, 0, 999), (0, -1, false), 1, 49, true))
+
+      test(m"a map emptied key by key freezes to the empty map"):
+        val table = Map.allocate[Text, Int]()
+        for number <- 0 until 100 do table(("key-"+number).tt) = number
+        for number <- 0 until 100 do table.remove(("key-"+number).tt)
+        val frozen = Map.freeze(table)
+        (frozen.size, frozen.nil, frozen == Map.empty[Text, Int])
+      . assert(_ == (0, true, true))
+
+      test(m"a set filled and emptied in place agrees with a reference"):
+        val set = Set.allocate[Int]()
+        val reference = new java.util.HashSet[java.lang.Integer]()
+        var state = 2463534242L
+        var agreed = true
+
+        for step <- 0 until 200000 do
+          state ^= state << 13
+          state ^= state >>> 7
+          state ^= state << 17
+          val element = ((state >>> 8)%500).toInt - 250
+
+          if (state >>> 40)%3 == 0 then
+            val boxed = java.lang.Integer.valueOf(element)
+            if set.remove(element) != reference.remove(boxed) then agreed = false
+          else
+            set.add(element)
+            reference.add(java.lang.Integer.valueOf(element))
+
+          if set.has(element) != reference.contains(java.lang.Integer.valueOf(element))
+          then agreed = false
+          if set.size != reference.size then agreed = false
+
+        val frozen = Set.freeze(set)
+        (agreed, Set.size(frozen) == reference.size, Set.has(frozen, 0) == reference.contains(java.lang.Integer.valueOf(0)))
+      . assert(_ == (true, true, true))
+
+      test(m"a set of texts filled and emptied in place agrees too"):
+        val set = Set.allocate[Text]()
+        for number <- 0 until 100 do set.add(("key-"+number).tt)
+        for number <- 0 until 100 by 2 do set.remove(("key-"+number).tt)
+        val held = (set.size, set.has(t"key-1"), set.has(t"key-2"))
+        set.clear()
+        (held, set.size, set.has(t"key-1"))
+      . assert(_ == ((50, true, false), 0, false))
+
+      test(m"a frozen builder cannot be written to again"):
+        demilitarize:
+          val table = Map.allocate[Int, Int]()
+          val frozen = Map.freeze(table)
+          table(1) = 2
+      . assert(!_.nil)

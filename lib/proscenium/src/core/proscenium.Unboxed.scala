@@ -84,11 +84,21 @@ object Unboxed:
       case _: Byte   => new scala.Array[Byte](size).asInstanceOf[scala.Array[element]^]
       case _         => new scala.Array[Any](size).asInstanceOf[scala.Array[element]^]
 
+  // The value an emptied slot is left holding: nothing, so that a reference is not kept.
+  inline def vacant[value]: value = inline erasedValue[value] match
+    case _: Int    => 0.asInstanceOf[value]
+    case _: Long   => 0L.asInstanceOf[value]
+    case _: Double => 0.0.asInstanceOf[value]
+    case _         => null.asInstanceOf[value]
+
   // What generic code may ask of a filler, whatever its types: the same operations, boxed.
   trait Boxed:
     def held: Int
     def holds(key: Any): Boolean
+    def fetch(key: Any, absent: Any): Any
     def place(key: Any, value: Any): Unit
+    def discard(key: Any): Boolean
+    def reset(): Unit
     def finish(): sci.Map[Any, Any]
 
   // The same of a set's filler.
@@ -96,6 +106,8 @@ object Unboxed:
     def held: Int
     def holds(element: Any): Boolean
     def include(element: Any): Unit
+    def exclude(element: Any): Boolean
+    def reset(): Unit
     def finish(): sci.Set[Any]
 
   // The table. `keys` and `values` have one slot more than the table's capacity: the last is
@@ -286,6 +298,85 @@ object Unboxed:
         keys(index) = key
         values(index) = value
 
+    // The value for `key`, or `default`.
+    def read(key: key, default: value): value =
+      if key == blank[key] then (if zeroed then values(keys.length - 1) else default) else
+        val mask = keys.length - 2
+        var index = spread[key](key, shift)
+        var result = default
+        var searching = true
+
+        // Bounded by the load.
+        while searching do
+          val found = keys(index)
+
+          if found == key then
+            result = values(index)
+            searching = false
+          else if found == blank[key] then searching = false
+          else index = (index + 1) & mask
+
+        result
+
+    // Removes `key`, and says whether it was there. The entries which were probed past the
+    // slot it leaves are moved back into it, so that every probe still ends at an empty slot
+    // and no slot is ever marked as deleted.
+    def remove(key: key): Boolean =
+      if key == blank[key] then
+        val present = zeroed
+
+        if present then
+          zeroed = false
+          values(keys.length - 1) = vacant[value]
+          count -= 1
+
+        present
+      else
+        val mask = keys.length - 2
+        var index = spread[key](key, shift)
+        var state = 0
+
+        // Bounded by the load.
+        while state == 0 do
+          val found = keys(index)
+
+          if found == key then state = 1
+          else if found == blank[key] then state = -1
+          else index = (index + 1) & mask
+
+        if state > 0 then
+          var hole = index
+          var next = (hole + 1) & mask
+
+          // Bounded by the load: the run of occupied slots after the hole ends.
+          while keys(next) != blank[key] do
+            val ideal = spread[key](keys(next), shift)
+
+            // An entry stays if its own slot lies after the hole and no later than itself.
+            val stays =
+              if hole <= next then hole < ideal && ideal <= next
+              else hole < ideal || ideal <= next
+
+            if !stays then
+              keys(hole) = keys(next)
+              values(hole) = values(next)
+              hole = next
+
+            next = (next + 1) & mask
+
+          keys(hole) = blank[key]
+          values(hole) = vacant[value]
+          count -= 1
+
+        state > 0
+
+    def clear(): Unit =
+      keys = array[key](17)
+      values = array[value](17)
+      shift = 28
+      count = 0
+      zeroed = false
+
     def result(): sci.Map[key, value] =
       // [transfer] freeze: the builder's block has returned, retiring every writer
       val frozen = scala.caps.unsafe.unsafeAssumePure(keys)
@@ -296,8 +387,14 @@ object Unboxed:
     def held: Int = count
     def holds(key: Any): Boolean = defines(key.asInstanceOf[key])
 
+    def fetch(key: Any, absent: Any): Any =
+      read(key.asInstanceOf[key], absent.asInstanceOf[value])
+
     def place(key: Any, value: Any): Unit =
       put(key.asInstanceOf[key], value.asInstanceOf[value])
+
+    def discard(key: Any): Boolean = remove(key.asInstanceOf[key])
+    def reset(): Unit = clear()
 
     def finish(): sci.Map[Any, Any] = result().asInstanceOf[sci.Map[Any, Any]]
 
@@ -445,6 +542,58 @@ object Unboxed:
         if keys(index) == blank[element] then count += 1
         keys(index) = element
 
+    // Removes `element`, and says whether it was there, closing the gap as `Filler` does.
+    def remove(element: element): Boolean =
+      if element == blank[element] then
+        val present = zeroed
+
+        if present then
+          zeroed = false
+          count -= 1
+
+        present
+      else
+        val mask = keys.length - 1
+        var index = spread[element](element, shift)
+        var state = 0
+
+        // Bounded by the load.
+        while state == 0 do
+          val found = keys(index)
+
+          if found == element then state = 1
+          else if found == blank[element] then state = -1
+          else index = (index + 1) & mask
+
+        if state > 0 then
+          var hole = index
+          var next = (hole + 1) & mask
+
+          // Bounded by the load: the run of occupied slots after the hole ends.
+          while keys(next) != blank[element] do
+            val ideal = spread[element](keys(next), shift)
+
+            val stays =
+              if hole <= next then hole < ideal && ideal <= next
+              else hole < ideal || ideal <= next
+
+            if !stays then
+              keys(hole) = keys(next)
+              hole = next
+
+            next = (next + 1) & mask
+
+          keys(hole) = blank[element]
+          count -= 1
+
+        state > 0
+
+    def clear(): Unit =
+      keys = array[element](16)
+      shift = 28
+      count = 0
+      zeroed = false
+
     def result(): sci.Set[element] =
       // [transfer] freeze: the builder's block has returned, retiring every writer
       val frozen = scala.caps.unsafe.unsafeAssumePure(keys)
@@ -453,6 +602,8 @@ object Unboxed:
     def held: Int = count
     def holds(element: Any): Boolean = has(element.asInstanceOf[element])
     def include(element: Any): Unit = add(element.asInstanceOf[element])
+    def exclude(element: Any): Boolean = remove(element.asInstanceOf[element])
+    def reset(): Unit = clear()
     def finish(): sci.Set[Any] = result().asInstanceOf[sci.Set[Any]]
 
   // The copies: a table and its filler for each pair of types, and a set's for each element

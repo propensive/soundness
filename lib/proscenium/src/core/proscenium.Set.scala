@@ -82,20 +82,30 @@ object Set extends scala.caps.Pure:
     ( using discernible: element is Discernible, shape: Map.Shape[element, Any] )
   :   Set[element] =
 
-    val filler: Unboxed.BoxedSet | Null =
-      if discernible.native then shape.gatherer() else null
-
-    val builder: Builder[element]^ =
-      if filler != null then new Builder[element](null, filler)
-      else if discernible.native then new Builder[element](null, null)
-      else new Builder[element](Hashtable.policy(discernible), null)
-
+    val builder: Builder[element]^ = allocate[element]()
     lambda(builder)
     of(builder.result())
 
+  // A set to be filled, asked and emptied in place: the builder `build` lends to its block,
+  // but held for as long as it is wanted. `freeze` makes it an ordinary immutable `Set`,
+  // without copying it.
+  def allocate[element]()
+    ( using discernible: element is Discernible, shape: Map.Shape[element, Any] )
+  :   Builder[element]^ =
+
+    val filler: Unboxed.BoxedSet | Null =
+      if discernible.native then shape.gatherer() else null
+
+    if filler != null then new Builder[element](null, filler)
+    else if discernible.native then new Builder[element](null, null)
+    else new Builder[element](Hashtable.policy(discernible), null)
+
+  // Freezing consumes the builder, as `Map.freeze` does.
+  def freeze[element](consume builder: Builder[element]^): Set[element] = of(builder.result())
+
   // The set while it is being filled. One with a `filler` is filling an unboxed table, which
-  // `add` reaches directly where it knows the element type; any other is a `Map.Builder`
-  // whose keys are the elements.
+  // the operations reach directly where they know the element type; any other is a
+  // `Map.Builder` whose keys are the elements.
   final class Builder[element] private[proscenium]
     ( policy: Hashtable.Policy | Null, val filler: Unboxed.BoxedSet | Null )
   extends scala.caps.Mutable:
@@ -103,23 +113,56 @@ object Set extends scala.caps.Pure:
 
     def size: Int = if filler != null then filler.held else entries.size
 
-    def has(element: element): Boolean =
-      if filler != null then filler.holds(element) else entries.defines(element)
+    // The three operations on an element, boxed. `set.has(element)`, `set.add(element)` and
+    // `set.remove(element)` are the extensions below, which come to these unless they can do
+    // better.
+    def holds(element: element): Boolean =
+      if filler != null then filler.holds(element) else entries.holds(element)
 
-    // Adds an element, boxed. `set.add(element)` is the extension below, which comes here
-    // unless it can do better.
     update def put(element: element): Unit =
       if filler != null then filler.include(element) else entries.put(element, ())
+
+    update def discard(element: element): Boolean =
+      if filler != null then filler.exclude(element) else entries.discard(element)
+
+    // Empties the set, which is then as it was when it was made.
+    update def clear(): Unit = if filler != null then filler.reset() else entries.clear()
 
     private[proscenium] update def result(): sci.Set[element] =
       if filler != null then filler.finish().asInstanceOf[sci.Set[element]]
       else new KeyedSet[element](entries.result(), policy)
 
-  // `set.add(element)` on a builder. Where the element type is known to be that of an unboxed
-  // table, and the builder is filling one, the element is written to it as a primitive. (The
-  // type parameter is in backticks in the patterns because a lower-case name in a type
-  // pattern would otherwise bind a new type, which anything matches.)
+  // The operations on a builder's elements. Where the element type is known to be that of
+  // an unboxed table, and the builder is filling one, each reaches it with a primitive; any
+  // other goes to the boxed method of the builder. (The type parameter is in backticks in the
+  // patterns because a lower-case name in a type pattern would otherwise bind a new type,
+  // which anything matches.)
   extension [element](builder: Builder[element]^)
+    inline def has(element: element): Boolean =
+      scala.compiletime.summonFrom:
+        case given (`element` =:= Int) => builder.filler match
+          case filler: Unboxed.IntGatherer => filler.has(element.asInstanceOf[Int])
+          case _                           => builder.holds(element)
+
+        case given (`element` =:= Long) => builder.filler match
+          case filler: Unboxed.LongGatherer => filler.has(element.asInstanceOf[Long])
+          case _                           => builder.holds(element)
+
+        case given (`element` =:= Char) => builder.filler match
+          case filler: Unboxed.CharGatherer => filler.has(element.asInstanceOf[Char])
+          case _                           => builder.holds(element)
+
+        case given (`element` =:= Short) => builder.filler match
+          case filler: Unboxed.ShortGatherer => filler.has(element.asInstanceOf[Short])
+          case _                           => builder.holds(element)
+
+        case given (`element` =:= Byte) => builder.filler match
+          case filler: Unboxed.ByteGatherer => filler.has(element.asInstanceOf[Byte])
+          case _                           => builder.holds(element)
+
+        case _ =>
+          builder.holds(element)
+
     inline def add(element: element): Unit =
       scala.compiletime.summonFrom:
         case given (`element` =:= Int) => builder.filler match
@@ -144,6 +187,32 @@ object Set extends scala.caps.Pure:
 
         case _ =>
           builder.put(element)
+
+    // Removes an element, and says whether it was there.
+    inline def remove(element: element): Boolean =
+      scala.compiletime.summonFrom:
+        case given (`element` =:= Int) => builder.filler match
+          case filler: Unboxed.IntGatherer => filler.remove(element.asInstanceOf[Int])
+          case _                           => builder.discard(element)
+
+        case given (`element` =:= Long) => builder.filler match
+          case filler: Unboxed.LongGatherer => filler.remove(element.asInstanceOf[Long])
+          case _                           => builder.discard(element)
+
+        case given (`element` =:= Char) => builder.filler match
+          case filler: Unboxed.CharGatherer => filler.remove(element.asInstanceOf[Char])
+          case _                           => builder.discard(element)
+
+        case given (`element` =:= Short) => builder.filler match
+          case filler: Unboxed.ShortGatherer => filler.remove(element.asInstanceOf[Short])
+          case _                           => builder.discard(element)
+
+        case given (`element` =:= Byte) => builder.filler match
+          case filler: Unboxed.ByteGatherer => filler.remove(element.asInstanceOf[Byte])
+          case _                           => builder.discard(element)
+
+        case _ =>
+          builder.discard(element)
 
   // `.to[Set]` support (see `List`): the conversion is on `Set.type` only, so it cannot
   // expose members of `Set` values.

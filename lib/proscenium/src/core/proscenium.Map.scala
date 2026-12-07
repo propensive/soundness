@@ -111,14 +111,26 @@ object Map extends scala.caps.Pure:
 
     // An unboxed table tells its keys apart as primitives, which is what their own instance
     // does; with any other in scope, the map is the one that instance asks for.
+    val builder: Builder[key, value]^ = allocate[key, value]()
+    lambda(builder)
+    of(builder.result())
+
+  // A map to be filled, read and emptied in place: the builder `build` lends to its block,
+  // but held for as long as it is wanted — in a field, say, of something which is itself
+  // exclusive. It is the kind of table `build` would make for the same types. `freeze` makes
+  // it an ordinary immutable `Map`, without copying it.
+  def allocate[key, value]()(using discernible: key is Discernible, shape: Shape[key, value])
+  :   Builder[key, value]^ =
+
     val filler: Unboxed.Boxed | Null = if discernible.native then shape.filler() else null
 
-    val builder: Builder[key, value]^ =
-      if filler != null then new Builder[key, value](null, filler)
-      else if discernible.native then new Builder[key, value]()
-      else new Builder[key, value](Hashtable.policy(discernible))
+    if filler != null then new Builder[key, value](null, filler)
+    else if discernible.native then new Builder[key, value]()
+    else new Builder[key, value](Hashtable.policy(discernible))
 
-    lambda(builder)
+  // Freezing consumes the builder: `consume` retires every writer, so its table can be the
+  // map's as it stands, exactly as `Array.freeze` hands over an array.
+  def freeze[key, value](consume builder: Builder[key, value]^): Map[key, value] =
     of(builder.result())
 
   object Shape extends Shape.Keyed:
@@ -261,23 +273,115 @@ object Map extends scala.caps.Pure:
 
     def size: Int = if filler != null then filler.held else count
 
-    def defines(key: key): Boolean =
-      if filler != null then filler.holds(key)
-      else if policy != null then
-        if wide.length == 0 then Hashtable.scan(slots, count, key, policy) >= 0
-        else Hashtable.find(slots, wide, shift, key, policy) >= 0
+    // The slot holding `key` in this builder's own arrays, or -1.
+    private def slot(key: key): Int =
+      if policy != null then
+        if wide.length == 0 then Hashtable.scan(slots, count, key, policy)
+        else Hashtable.find(slots, wide, shift, key, policy)
       else
         val marked = Hashtable.marked(key)
 
-        if hashes.length == 0 then Hashtable.scan(slots, count, marked) >= 0
-        else Hashtable.find(slots, hashes, shift, marked) >= 0
+        if hashes.length == 0 then Hashtable.scan(slots, count, marked)
+        else Hashtable.find(slots, hashes, shift, marked)
 
-    // Writes an entry, boxed. `map(key) = value` is `update`, below, which comes here unless
-    // it can do better.
+    // The four operations on an entry, boxed. `map.defines(key)`, `map.fetch(key, absent)`,
+    // `map(key) = value` and `map.remove(key)` are the extensions below, which come to these
+    // unless they can do better.
+    def holds(key: key): Boolean = if filler != null then filler.holds(key) else slot(key) >= 0
+
+    def lookup(key: key, absent: value): value =
+      if filler != null then filler.fetch(key, absent).asInstanceOf[value] else
+        val at = slot(key)
+        if at < 0 then absent else slots((at << 1) + 1).asInstanceOf[value]
+
     update def put(key: key, value: value): Unit =
       if filler != null then filler.place(key, value)
       else if policy != null then fill(key, value, policy)
       else fill(key, value)
+
+    update def discard(key: key): Boolean =
+      if filler != null then filler.discard(key) else
+        val at = slot(key)
+
+        if at >= 0 then
+          if policy != null then (if wide.length == 0 then unpack(at) else vacate(at, policy))
+          else if hashes.length == 0 then unpack(at)
+          else vacate(at)
+
+        at >= 0
+
+    // Empties the map, which is then as it was when it was made.
+    update def clear(): Unit =
+      if filler != null then filler.reset() else
+        slots = new scala.Array[Any](Hashtable.Compact << 1)
+        hashes = new scala.Array[Int](0)
+        wide = new scala.Array[Long](0)
+        shift = if policy == null then Hashtable.Shift else Hashtable.WideShift
+        count = 0
+
+    // Removes a packed entry: the last takes its place.
+    private update def unpack(at: Int): Unit =
+      val last = count - 1
+      slots(at << 1) = slots(last << 1)
+      slots((at << 1) + 1) = slots((last << 1) + 1)
+      slots(last << 1) = null
+      slots((last << 1) + 1) = null
+      count -= 1
+
+    // Removes the entry in a slot of the table. The entries which were probed past it are
+    // moved back into the gap, so that every probe still ends at an empty slot and no slot is
+    // ever marked as deleted.
+    private update def vacate(at: Int): Unit =
+      val mask = hashes.length - 1
+      var hole = at
+      var next = (hole + 1) & mask
+
+      // Bounded by the load: the run of occupied slots after the hole ends.
+      while slots(next << 1) != null do
+        val ideal = (hashes(next)*0x9E3779B9) >>> shift
+
+        // An entry stays if its own slot lies after the hole and no later than itself.
+        val stays =
+          if hole <= next then hole < ideal && ideal <= next
+          else hole < ideal || ideal <= next
+
+        if !stays then
+          slots(hole << 1) = slots(next << 1)
+          slots((hole << 1) + 1) = slots((next << 1) + 1)
+          hashes(hole) = hashes(next)
+          hole = next
+
+        next = (next + 1) & mask
+
+      slots(hole << 1) = null
+      slots((hole << 1) + 1) = null
+      count -= 1
+
+    // The same in a table kept by a policy, whose stored hashes say where each entry belongs.
+    private update def vacate(at: Int, policy: Hashtable.Policy): Unit =
+      val mask = wide.length - 1
+      var hole = at
+      var next = (hole + 1) & mask
+
+      // Bounded by the load: the run of occupied slots after the hole ends.
+      while slots(next << 1) != null do
+        val ideal = (wide(next) >>> shift).toInt
+
+        val stays =
+          if hole <= next then hole < ideal && ideal <= next
+          else hole < ideal || ideal <= next
+
+        if !stays then
+          slots(hole << 1) = slots(next << 1)
+          slots((hole << 1) + 1) = slots((next << 1) + 1)
+          wide(hole) = wide(next)
+          hole = next
+
+        next = (next + 1) & mask
+
+      slots(hole << 1) = null
+      slots((hole << 1) + 1) = null
+      count -= 1
 
     private update def fill(key: key, value: value): Unit =
       val marked = Hashtable.marked(key)
@@ -412,9 +516,160 @@ object Map extends scala.caps.Pure:
         val stored = scala.caps.unsafe.unsafeAssumePure(hashes)
         new FlatMap[key, value](table, stored, shift, count)
 
-  // `map(key) = value` on a builder. Where the types are known to be those of an unboxed
-  // table, and the builder is filling one, the entry is written to it as primitives.
+  // The operations on a builder's entries: `map.defines(key)`, `map.fetch(key, absent)`,
+  // `map(key) = value` and `map.remove(key)`. Where the types are known to be those of an
+  // unboxed table, and the builder is filling one, each reaches it with primitives; any
+  // other goes to the boxed method of the builder. (The type parameters are in backticks in
+  // the patterns because a lower-case name in a type pattern would otherwise bind a new
+  // type, which anything matches.)
   extension [key, value](builder: Builder[key, value]^)
+    inline def defines(key: key): Boolean =
+      scala.compiletime.summonFrom:
+        case given (`key` =:= Int) => scala.compiletime.summonFrom:
+          case given (`value` =:= Int) => builder.filler match
+            case filler: Unboxed.IntIntFiller =>
+              filler.defines(key.asInstanceOf[Int])
+
+            case _ => builder.holds(key)
+
+          case given (`value` =:= Long) => builder.filler match
+            case filler: Unboxed.IntLongFiller =>
+              filler.defines(key.asInstanceOf[Int])
+
+            case _ => builder.holds(key)
+
+          case given (`value` =:= Double) => builder.filler match
+            case filler: Unboxed.IntDoubleFiller =>
+              filler.defines(key.asInstanceOf[Int])
+
+            case _ => builder.holds(key)
+
+          case _ => builder.filler match
+            case filler: Unboxed.IntRefFiller =>
+              filler.defines(key.asInstanceOf[Int])
+
+            case _ => builder.holds(key)
+
+        case given (`key` =:= Long) => scala.compiletime.summonFrom:
+          case given (`value` =:= Int) => builder.filler match
+            case filler: Unboxed.LongIntFiller =>
+              filler.defines(key.asInstanceOf[Long])
+
+            case _ => builder.holds(key)
+
+          case given (`value` =:= Long) => builder.filler match
+            case filler: Unboxed.LongLongFiller =>
+              filler.defines(key.asInstanceOf[Long])
+
+            case _ => builder.holds(key)
+
+          case given (`value` =:= Double) => builder.filler match
+            case filler: Unboxed.LongDoubleFiller =>
+              filler.defines(key.asInstanceOf[Long])
+
+            case _ => builder.holds(key)
+
+          case _ => builder.filler match
+            case filler: Unboxed.LongRefFiller =>
+              filler.defines(key.asInstanceOf[Long])
+
+            case _ => builder.holds(key)
+
+        case given (`key` =:= Char) => builder.filler match
+          case filler: Unboxed.CharRefFiller =>
+            filler.defines(key.asInstanceOf[Char])
+
+          case _ => builder.holds(key)
+
+        case given (`key` =:= Short) => builder.filler match
+          case filler: Unboxed.ShortRefFiller =>
+            filler.defines(key.asInstanceOf[Short])
+
+          case _ => builder.holds(key)
+
+        case given (`key` =:= Byte) => builder.filler match
+          case filler: Unboxed.ByteRefFiller =>
+            filler.defines(key.asInstanceOf[Byte])
+
+          case _ => builder.holds(key)
+
+        case _ =>
+          builder.holds(key)
+
+    // The value for a key, or `absent` if it has none.
+    inline def fetch(key: key, absent: value): value =
+      scala.compiletime.summonFrom:
+        case given (`key` =:= Int) => scala.compiletime.summonFrom:
+          case given (`value` =:= Int) => builder.filler match
+            case filler: Unboxed.IntIntFiller =>
+              filler.read(key.asInstanceOf[Int], absent.asInstanceOf[Int]).asInstanceOf[value]
+
+            case _ => builder.lookup(key, absent)
+
+          case given (`value` =:= Long) => builder.filler match
+            case filler: Unboxed.IntLongFiller =>
+              filler.read(key.asInstanceOf[Int], absent.asInstanceOf[Long]).asInstanceOf[value]
+
+            case _ => builder.lookup(key, absent)
+
+          case given (`value` =:= Double) => builder.filler match
+            case filler: Unboxed.IntDoubleFiller =>
+              filler.read(key.asInstanceOf[Int], absent.asInstanceOf[Double]).asInstanceOf[value]
+
+            case _ => builder.lookup(key, absent)
+
+          case _ => builder.filler match
+            case filler: Unboxed.IntRefFiller =>
+              filler.read(key.asInstanceOf[Int], absent).asInstanceOf[value]
+
+            case _ => builder.lookup(key, absent)
+
+        case given (`key` =:= Long) => scala.compiletime.summonFrom:
+          case given (`value` =:= Int) => builder.filler match
+            case filler: Unboxed.LongIntFiller =>
+              filler.read(key.asInstanceOf[Long], absent.asInstanceOf[Int]).asInstanceOf[value]
+
+            case _ => builder.lookup(key, absent)
+
+          case given (`value` =:= Long) => builder.filler match
+            case filler: Unboxed.LongLongFiller =>
+              filler.read(key.asInstanceOf[Long], absent.asInstanceOf[Long]).asInstanceOf[value]
+
+            case _ => builder.lookup(key, absent)
+
+          case given (`value` =:= Double) => builder.filler match
+            case filler: Unboxed.LongDoubleFiller =>
+              filler.read(key.asInstanceOf[Long], absent.asInstanceOf[Double]).asInstanceOf[value]
+
+            case _ => builder.lookup(key, absent)
+
+          case _ => builder.filler match
+            case filler: Unboxed.LongRefFiller =>
+              filler.read(key.asInstanceOf[Long], absent).asInstanceOf[value]
+
+            case _ => builder.lookup(key, absent)
+
+        case given (`key` =:= Char) => builder.filler match
+          case filler: Unboxed.CharRefFiller =>
+            filler.read(key.asInstanceOf[Char], absent).asInstanceOf[value]
+
+          case _ => builder.lookup(key, absent)
+
+        case given (`key` =:= Short) => builder.filler match
+          case filler: Unboxed.ShortRefFiller =>
+            filler.read(key.asInstanceOf[Short], absent).asInstanceOf[value]
+
+          case _ => builder.lookup(key, absent)
+
+        case given (`key` =:= Byte) => builder.filler match
+          case filler: Unboxed.ByteRefFiller =>
+            filler.read(key.asInstanceOf[Byte], absent).asInstanceOf[value]
+
+          case _ => builder.lookup(key, absent)
+
+        case _ =>
+          builder.lookup(key, absent)
+
     inline def update(key: key, value: value): Unit =
       scala.compiletime.summonFrom:
         case given (`key` =:= Int) => scala.compiletime.summonFrom:
@@ -468,19 +723,99 @@ object Map extends scala.caps.Pure:
             case _ => builder.put(key, value)
 
         case given (`key` =:= Char) => builder.filler match
-          case filler: Unboxed.CharRefFiller => filler.put(key.asInstanceOf[Char], value)
-          case _                            => builder.put(key, value)
+          case filler: Unboxed.CharRefFiller =>
+            filler.put(key.asInstanceOf[Char], value)
+
+          case _ => builder.put(key, value)
 
         case given (`key` =:= Short) => builder.filler match
-          case filler: Unboxed.ShortRefFiller => filler.put(key.asInstanceOf[Short], value)
-          case _                            => builder.put(key, value)
+          case filler: Unboxed.ShortRefFiller =>
+            filler.put(key.asInstanceOf[Short], value)
+
+          case _ => builder.put(key, value)
 
         case given (`key` =:= Byte) => builder.filler match
-          case filler: Unboxed.ByteRefFiller => filler.put(key.asInstanceOf[Byte], value)
-          case _                            => builder.put(key, value)
+          case filler: Unboxed.ByteRefFiller =>
+            filler.put(key.asInstanceOf[Byte], value)
+
+          case _ => builder.put(key, value)
 
         case _ =>
           builder.put(key, value)
+
+    // Removes a key, and says whether it was there.
+    inline def remove(key: key): Boolean =
+      scala.compiletime.summonFrom:
+        case given (`key` =:= Int) => scala.compiletime.summonFrom:
+          case given (`value` =:= Int) => builder.filler match
+            case filler: Unboxed.IntIntFiller =>
+              filler.remove(key.asInstanceOf[Int])
+
+            case _ => builder.discard(key)
+
+          case given (`value` =:= Long) => builder.filler match
+            case filler: Unboxed.IntLongFiller =>
+              filler.remove(key.asInstanceOf[Int])
+
+            case _ => builder.discard(key)
+
+          case given (`value` =:= Double) => builder.filler match
+            case filler: Unboxed.IntDoubleFiller =>
+              filler.remove(key.asInstanceOf[Int])
+
+            case _ => builder.discard(key)
+
+          case _ => builder.filler match
+            case filler: Unboxed.IntRefFiller =>
+              filler.remove(key.asInstanceOf[Int])
+
+            case _ => builder.discard(key)
+
+        case given (`key` =:= Long) => scala.compiletime.summonFrom:
+          case given (`value` =:= Int) => builder.filler match
+            case filler: Unboxed.LongIntFiller =>
+              filler.remove(key.asInstanceOf[Long])
+
+            case _ => builder.discard(key)
+
+          case given (`value` =:= Long) => builder.filler match
+            case filler: Unboxed.LongLongFiller =>
+              filler.remove(key.asInstanceOf[Long])
+
+            case _ => builder.discard(key)
+
+          case given (`value` =:= Double) => builder.filler match
+            case filler: Unboxed.LongDoubleFiller =>
+              filler.remove(key.asInstanceOf[Long])
+
+            case _ => builder.discard(key)
+
+          case _ => builder.filler match
+            case filler: Unboxed.LongRefFiller =>
+              filler.remove(key.asInstanceOf[Long])
+
+            case _ => builder.discard(key)
+
+        case given (`key` =:= Char) => builder.filler match
+          case filler: Unboxed.CharRefFiller =>
+            filler.remove(key.asInstanceOf[Char])
+
+          case _ => builder.discard(key)
+
+        case given (`key` =:= Short) => builder.filler match
+          case filler: Unboxed.ShortRefFiller =>
+            filler.remove(key.asInstanceOf[Short])
+
+          case _ => builder.discard(key)
+
+        case given (`key` =:= Byte) => builder.filler match
+          case filler: Unboxed.ByteRefFiller =>
+            filler.remove(key.asInstanceOf[Byte])
+
+          case _ => builder.discard(key)
+
+        case _ =>
+          builder.discard(key)
 
   // The entries of `map` laid out for a perfect hash of its keys, which `make` supplies as a
   // `PerfectMap` over whatever slots it is given: it is made once over none, to ask where each
