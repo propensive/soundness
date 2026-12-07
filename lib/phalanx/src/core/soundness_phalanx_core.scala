@@ -34,4 +34,4 @@ package soundness
 
 // `Lane` is not exported: Parasite's `Lane` has the name, and a loop's lambda never needs to
 // write it.
-export phalanx.{Mask, Processable, simd, Vectorizable}
+export phalanx.{Mask, simd, Vectorizable}

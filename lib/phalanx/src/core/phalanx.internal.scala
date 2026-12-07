@@ -53,41 +53,19 @@ object internal:
   // How a collected lane leaves its loop: see `protointernal.loop`.
   final class Collected(val data: Data)
 
-  // The markers which the inner binders leave. They hold what the outermost binder needs of
-  // each: the collection, its instance for reading, its instance for writing if it has one,
-  // and the lambda.
-  def readable[collection, element, result]
+  // The marker which an inner binder leaves. It holds what the outermost binder needs of it:
+  // the collection, its instance, and the lambda.
+  def bound[collection, element, result]
     ( source: collection, vectorizable: collection is Vectorizable by element in Data )
     ( body: Scope ?=> Lane[element] => result )
   :   result =
 
     phantom
 
-  def writable[collection, element, result]
-    ( source:       collection,
-      vectorizable: collection is Vectorizable by element in Data,
-      processable:  collection is Processable by element in Data )
-    ( body: Scope ?=> Lane[element] => result )
-  :   result =
-
-    phantom
-
-  transparent inline def reading[collection, element, result]
+  transparent inline def binding[collection, element, result]
     ( inline source:       collection,
       inline vectorizable: collection is Vectorizable by element in Data )
     ( inline body: Scope ?=> Lane[element] => result )
   :   Any =
 
-    ${protointernal.loop('{readable[collection, element, result](source, vectorizable)(body)})}
-
-  transparent inline def writing[collection, element, result]
-    ( inline source:       collection,
-      inline vectorizable: collection is Vectorizable by element in Data,
-      inline processable:  collection is Processable by element in Data )
-    ( inline body: Scope ?=> Lane[element] => result )
-  :   Any =
-
-    $ {
-        protointernal.loop:
-          '{writable[collection, element, result](source, vectorizable, processable)(body)}
-      }
+    ${protointernal.loop('{bound[collection, element, result](source, vectorizable)(body)})}

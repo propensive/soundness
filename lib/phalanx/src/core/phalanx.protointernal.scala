@@ -88,10 +88,9 @@ object protointernal:
     case Last(condition: Condition)
 
   case class Store(lane: Int, value: Value, condition: Optional[Condition])
-  // A collection in the loop, with its instance for reading and its instance for writing. As
-  // the lambdas are read, the writer is the one the collection has, if any; in a finished
-  // plan, it is there only if the loop stores into the collection.
-  case class Binder(collection: Term, reader: Term, writer: Optional[Term])
+  // A collection in the loop, with its instance, and whether the loop stores into it, which
+  // is known once the whole of the loop has been read.
+  case class Binder(collection: Term, instance: Term, stored: Boolean = false)
 
   case class Plan
     ( binders:    List[Binder],
@@ -291,9 +290,6 @@ object protointernal:
       if guard.absent && unconditional(stores)
       then halt(m"this lane has already been stored into", term.position)
 
-      if List.at(binders, lane).writer.absent
-      then halt(m"the collection of this lane cannot be stored into", term.position)
-
       stores = List.append(stores, Store(lane, value, guard))
 
     // Reads a statement, which gives nothing: a store, a conditional of statements, or a
@@ -344,31 +340,22 @@ object protointernal:
       reductions = found
       tuple = several
 
-    // The marker which a binder leaves: its collection, its instance for reading, its
-    // instance for writing if it has one, and its lambda.
-    def marker(term: Term): Optional[(Term, Term, Optional[Term], Term)] =
-      def owned(applied: Term, name: String): Boolean = applied.symbol.lay(false): method =>
-        method.name.s == name &&
-          method.owner.lay(false)(_.fullName.s.startsWith("phalanx.internal"))
+    // The marker which a binder leaves: its collection, its instance and its lambda.
+    def marker(term: Term): Optional[(Term, Term, Term)] = term match
+      case applied@Term.Apply(Term.Apply(_, collection, instance), lambda) =>
+        applied.symbol.let: method =>
+          val owned = method.owner.lay(false)(_.fullName.s.startsWith("phalanx.internal"))
+          if owned && method.name.s == "bound" then (collection, instance, lambda) else Unset
 
-      term match
-        case applied@Term.Apply(Term.Apply(_, collection, reader), lambda)
-        if owned(applied, "readable") =>
-          (collection, reader, Unset, lambda)
-
-        case applied@Term.Apply(Term.Apply(_, collection, reader, writer), lambda)
-        if owned(applied, "writable") =>
-          (collection, reader, writer, lambda)
-
-        case _ =>
-          Unset
+      case _ =>
+        Unset
 
     // Reads what a lambda gives, and gives back the lane, if any, which it leaves unused.
     def body(term: Term): Optional[Value] =
       val stripped = strip(term)
 
-      marker(stripped).lay(result(stripped)): (collection, reader, writer, lambda) =>
-        bind(collection, reader, writer, lambda)
+      marker(stripped).lay(result(stripped)): (collection, instance, lambda) =>
+        bind(collection, instance, lambda)
 
     def result(term: Term): Optional[Value] = term match
       case Term.Block(statements, last) =>
@@ -413,8 +400,7 @@ object protointernal:
       case other =>
         value(other)
 
-    def bind(collection: Term, reader: Term, writer: Optional[Term], lambda: Term)
-    :   Optional[Value] =
+    def bind(collection: Term, instance: Term, lambda: Term): Optional[Value] =
 
       val inner: Term = strip(lambda) match
         case Term.Lambda(_ :: Nil, inner) => strip(inner)
@@ -425,7 +411,7 @@ object protointernal:
           if !(parameter.info <:< Type[Lane[Byte]])
           then halt(m"only lanes of bytes can be compiled into a loop so far", collection.position)
 
-          binders = List.append(binders, Binder(collection, reader, writer))
+          binders = List.append(binders, Binder(collection, instance))
           parameters = List.append(parameters, parameter)
           body(inner)
 
@@ -434,7 +420,7 @@ object protointernal:
 
     val escaped: Optional[Value] =
       marker(tree).lay(halt(m"this loop over lanes cannot be read")):
-        (collection, reader, writer, lambda) => bind(collection, reader, writer, lambda)
+        (collection, instance, lambda) => bind(collection, instance, lambda)
 
     if escaped.present then
       val message =
@@ -451,12 +437,8 @@ object protointernal:
       case _            => false
 
     def written(binders: List[Binder], lane: Int): List[Binder] = binders match
-      case head :: tail =>
-        val writer = if stored(lane, stores) then head.writer else Unset
-        head.copy(writer = writer) :: written(tail, lane + 1)
-
-      case _ =>
-        List()
+      case head :: tail => head.copy(stored = stored(lane, stores)) :: written(tail, lane + 1)
+      case _            => List()
 
     Plan(written(binders, 0), constants, stores, reductions, tuple, collected)
 
@@ -935,12 +917,12 @@ object protointernal:
                 }
 
             Term.Apply
-              ( binder.reader.call("lend".tt, Type[result])(binder.collection),
+              ( binder.instance.call("lend".tt, Type[result])(binder.collection),
                 lambda.untyped )
 
             . narrow[result].expr
 
-          binder.writer.lay(reading): writer =>
+          if !binder.stored then reading else
             val lambda =
               ' {
                   (slate: Slate[Data]) => (space: Interval in slate.type) =>
@@ -957,7 +939,7 @@ object protointernal:
                 }
 
             Term.Apply
-              ( writer.call("entrust".tt, Type[result])(binder.collection),
+              ( binder.instance.call("entrust".tt, Type[result])(binder.collection),
                 lambda.untyped )
 
             . narrow[result].expr

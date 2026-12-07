@@ -32,7 +32,7 @@
                                                                                                   */
 package phalanx
 
-import scala.compiletime.{summonFrom, summonInline}
+import scala.compiletime.summonFrom
 
 import anticipation.*
 import prepositional.*
@@ -48,9 +48,7 @@ import prepositional.*
 // elements as the shortest collection in it holds.
 //
 // The outermost binder is the macro. An inner one finds the `Scope` which the outer lambda
-// supplies, and leaves only a marker for the outer one to read. Either way, the collection's
-// `Processable` instance goes with it if there is one, for the loop to use if it stores. (The
-// backticks keep the type pattern from binding type variables of its own.)
+// supplies, and leaves only a marker for the outer one to read.
 //
 // A frozen collection cannot be stored into: capture checking finds that where the collection
 // is lent to the loop, since the instance's `entrust` takes an exclusive reference.
@@ -62,25 +60,7 @@ extension [collection](inline source: collection)
 
     summonFrom:
       case scope: phalanx.internal.Scope =>
-        summonFrom:
-          case _: (`collection` is Processable by `element` in Data) =>
-            phalanx.internal.writable[collection, element, result]
-              ( source,
-                vectorizable,
-                summonInline[collection is Processable by element in Data] )
-              ( body )
-
-          case _ =>
-            phalanx.internal.readable[collection, element, result](source, vectorizable)(body)
+        phalanx.internal.bound[collection, element, result](source, vectorizable)(body)
 
       case _ =>
-        summonFrom:
-          case _: (`collection` is Processable by `element` in Data) =>
-            phalanx.internal.writing[collection, element, result]
-              ( source,
-                vectorizable,
-                summonInline[collection is Processable by element in Data] )
-              ( body )
-
-          case _ =>
-            phalanx.internal.reading[collection, element, result](source, vectorizable)(body)
+        phalanx.internal.binding[collection, element, result](source, vectorizable)(body)

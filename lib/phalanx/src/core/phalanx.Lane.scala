@@ -70,8 +70,7 @@ sealed abstract class Lane[element]:
 
   // The store, `x() = x + y`: the element of the lane's collection becomes the value. Reading
   // the lane after the store still gives the element that was loaded, so the order of a loop's
-  // statements does not matter. The collection must be `Processable`, and the reference to it
-  // exclusive.
+  // statements does not matter. The reference to the collection must be exclusive.
   def update(value: Lane.Operand[element]): Unit
 
   // The reductions: each makes the value of the loop from every element, and so may only be
