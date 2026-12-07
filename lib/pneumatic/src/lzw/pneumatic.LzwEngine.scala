@@ -65,8 +65,10 @@ private[pneumatic] trait LzwEngine extends caps.Mutable:
   update def gather(): Data = Array.unsafeFrozen(pending.take())
 
 private[pneumatic] class LzwEncoder(earlyChange: Boolean) extends LzwEngine:
-  private val codes: scala.collection.mutable.HashMap[(Int, Byte), Int] =
-    scala.collection.mutable.HashMap()
+  // The code for each sequence which has one, keyed by the code of all but its last byte and
+  // that byte, packed into one `Int`: a code is less than 4096, so it sits above the byte's
+  // eight bits. A table of primitives, read once for every byte of input.
+  private val codes: Map.Builder[Int, Int]^ = Map.allocate[Int, Int]()
 
   private var nextCode = 258
   private var width = 9
@@ -96,13 +98,13 @@ private[pneumatic] class LzwEncoder(earlyChange: Boolean) extends LzwEngine:
     while i < length do
       val byte = bytes.readUnchecked(offset + i)
 
-      if prefix < 0 then prefix = byte & 0xff else codes.at((prefix, byte)) match
-        case code: Int =>
-          prefix = code
+      if prefix < 0 then prefix = byte & 0xff else
+        val sequence = (prefix << 8) | (byte & 0xff)
+        val code = codes.fetch(sequence, -1)
 
-        case _ =>
+        if code >= 0 then prefix = code else
           emit(prefix)
-          codes((prefix, byte)) = nextCode
+          codes(sequence) = nextCode
           nextCode += 1
 
           // The decoder's table trails by one entry, so its thresholds sit one lower.
