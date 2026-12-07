@@ -1,5 +1,17 @@
 jiku 2 language
 
+@ 0 10 0 15bfd0453f66c18f012963d89268bb5b
++ column  Yaptığı
++ column  Tür sınıfı
++ row  `read`  bir kaynağı bir değer olarak okur  `Readable`
++ row  `as`  kodunu çözer  `Decodable`
++ row  `show`  bir insan için görüntüler  `Showable`
++ row  `inspect`  bir programcı için görüntüler  `Inspectable`
++ row  `in`  bir biçime kodlar  `Encodable`
++ row  `source`  bir değeri bir akış olarak sunar  `Streamable`
++ row  `digest`  karmasını alır  `Digestible`
++ row  `serialize`  baytları bir taban kodlamasında görüntüler  `Serializable`
+
 @ 0 3 0 0e984adb3e9ef6d901bd4d4c2f5a5a74
 + **Anlamı tür sınıfları sağlar.** `read`, davranışı bir `Readable` örneğinden gelen
 + tek bir metottur; `as` bir `Decodable` örneğinden, `show` bir `Showable` örneğinden. Metot

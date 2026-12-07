@@ -53,7 +53,7 @@ parse
 ##
 supervise:
   recover:
-    case error: HttpError => fallback
+    case error: Http.Error => fallback
   . protect:
       async(url"https://example.com/".fetch().receive[Text])
 ```

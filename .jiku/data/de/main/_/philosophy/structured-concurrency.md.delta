@@ -9,17 +9,16 @@ jiku 2 language
 + denselben klaren Anfang und dasselbe klare Ende hat wie sequenzielle Arbeit, und keine Aufgabe
 + überdauert den Geltungsbereich, der sie gestartet hat.
 
-@ 0 5 0 07e0656a60d750cd13e2f053a5af4af4
-+ **Ein Fehlschlag hat ein Ziel.** Ein Thread, der wirft, hat niemanden, dem er berichten
-+ könnte, daher wird seine Exception ausgegeben oder verschluckt oder an einen Handler
-+ geliefert, der keine Ahnung hat, was versucht wurde. Der Fehlschlag einer Aufgabe wird mitsamt
-+ seinem Typ an den Code geliefert, der auf sie wartet. Beendet das den Rumpf des
-+ Geltungsbereichs, so bringt der Geltungsbereich die noch laufenden Aufgaben zum Abschluss,
-+ bevor er zurückkehrt, sodass nichts mehr im Auftrag einer bereits fehlgeschlagenen Berechnung
-+ arbeitet.
-
 @ 0 4 0 019259e8d8f8e5b7113c3318476125fd
 + column  Ein Kind, das noch läuft, wenn der Rumpf endet
 + row  `probates.awaitProbate`  wird abgewartet
 + row  `probates.cancelProbate`  wird abgebrochen
 + row  `probates.panicProbate`  ist eine Panic
+
+@ 0 5 0 025974edef5dfe2b1e0231fe84619b48
++ Darunter ist die Ausführungseinheit ein `Strand` statt eines Threads, mit den drei
++ Operationen, die die Suspendierung von ihm braucht: unterbrechen, warten und entparken. Das
++ Parken übernimmt der Supervisor. Da ein
++ Supervisor Stränge liefert und ein Supervisor ein Wert ist, lässt sich ein Scheduler, der nicht
++ auf Threads aufbaut — eine Ereignisschleife über den Waitable Sets von WebAssembly —, einsetzen,
++ ohne Code zu ändern, der Aufgaben startet oder auf sie wartet.

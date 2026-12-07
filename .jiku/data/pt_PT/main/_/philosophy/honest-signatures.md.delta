@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0e11ce052a9c47d91fb7056c853d1170
++ nada disso. `Decodable` é igual, e não declara nenhum erro. Uma instância que *de facto* precisa
++ de algo declara-o na sua própria assinatura, onde é verdade:

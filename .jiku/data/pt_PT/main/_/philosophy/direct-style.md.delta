@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 1a53a398efa9c246004fb179118890d8
++ falível em estilo direto não é um valor da mesma forma. Para guardar uma delas, esta é escrita
++ como uma função, cujo tipo carrega os erros que ela levanta. Que ela precise de ser embrulhada
++ é uma admissão de que o embrulho tinha a sua utilidade.

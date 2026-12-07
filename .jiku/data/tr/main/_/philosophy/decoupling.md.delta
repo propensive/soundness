@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 3 0 0d3be60cae26986f1930931d4c47a5d8
++ Bu işaretleyiciler küçüktür ve çok sayıda değildir: `Instants`, `Durations`, `Dates`,
++ `Paths`, `Urls`, `HttpStreams` ve birkaç tane daha. Her biri, birkaç kütüphanenin
++ üzerinde anlaşması gereken tek bir kavramı adlandırır ve anlaşmadan başka hiçbir şey tanımlamaz.
+
+@ 0 7 0 062525aeee5a91d0035c3064ad7bd485
++ `FilesystemBackend`; stat, open, read, write, list, link ve delete işlemlerini toplar;
++ [dosya sistemi](/doc/soundness/modules/filesystem.md) API'sindeki her şey bunlar cinsinden tanımlanır.
++ `java.nio` gerçeklemesi, `wasi:filesystem` üzerindeki WASI gerçeklemesi ve gelecekteki herhangi
++ bir gerçekleme birbirinin yerine geçebilir ve kullanıcıya dönük API hiçbir platformdan söz etmez. Aynı
++ biçim, [soketlere](/doc/soundness/modules/sockets.md) bir `Socket.Backend`,
++ [sıkıştırmaya](/doc/soundness/modules/compression.md) platforma özgü DEFLATE motorlarını ve
++ [görüntülere](/doc/soundness/modules/images.md) kodeklerini verir.

@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 3 0 0d3be60cae26986f1930931d4c47a5d8
++ これらのマーカーは小さく、数も多くない。`Instants`、`Durations`、`Dates`、`Paths`、`Urls`、`HttpStreams`、そしてほかに一握りである。
++ それぞれが、いくつかのライブラリが合意する必要のある一つの概念を名指しし、その合意以外には何も定義しない。
+
+@ 0 7 0 062525aeee5a91d0035c3064ad7bd485
++ `FilesystemBackend` は stat、open、read、write、list、link、delete を集めたものであり、
++ [ファイルシステム](/doc/soundness/modules/filesystem.md)の API のすべてはそれらによって定義されている。
++ `java.nio` による実装も、`wasi:filesystem` の上の WASI による実装も、将来のどの実装も交換可能であり、ユーザーに向けた API はどのプラットフォームにも全く言及しない。
++ 同じ形が、[ソケット](/doc/soundness/modules/sockets.md)に `Socket.Backend` を、
++ [圧縮](/doc/soundness/modules/compression.md)にプラットフォームごとの DEFLATE エンジンを、
++ [画像](/doc/soundness/modules/images.md)にそのコーデックを与えている。

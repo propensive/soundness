@@ -38,7 +38,7 @@ row  `as`  decodes  `Decodable`
 row  `show`  renders for a person  `Showable`
 row  `inspect`  renders for a programmer  `Inspectable`
 row  `in`  encodes into a format  `Encodable`
-row  `stream`  exposes a value as a stream  `Streamable`
+row  `source`  exposes a value as a stream  `Streamable`
 row  `digest`  hashes  `Digestible`
 row  `serialize`  renders bytes in a base encoding  `Serializable`
 ```

@@ -1,9 +1,27 @@
 jiku 2 language
 
-@ 0 6 0 1a178ce69274af1d15cde2108fc830d2
-+ Die Module, die davon abhängen — der Kern selbst und seine unmittelbaren Verwender —, werden
-+ mit aktiviertem Separation-Checking kompiliert, sodass die Garantie geprüft statt nur
+% 0 1 0 0d8d0636b697e0fd057b1ffb5b230a8d
+
+@ 0 5 0 1afe94bfff491cef07343a56dc646b3b
++ Separation-Checking ist für fast jede Bibliothek aktiviert, und das Dutzend, das darauf
++ verzichtet, nennt jeweils einen Grund, sodass die Garantie geprüft statt nur
 + dokumentiert wird. Das erlaubt es, ein Zero-Copy-Design als gewöhnliche API anzubieten statt
 + als unsichere mit beigefügter Warnung. Dieselbe Analyse lässt ein Array, einen Map-Builder oder
 + einen Graphen von seinem einzigen Besitzer an Ort und Stelle ändern: Das ist die
 + [geprüfte Veränderung](checked-mutation.md).
+
+@ 0 5 0 09f0f38f5066561608c91b6081372ba1
++ **Es reift noch.** Capture-Checking ist ein Merkmal des Compilers auf Forschungsniveau, und
++ Soundness verwendet einen Fork mit Korrekturen, die noch nicht upstream sind. Manche Idiome,
++ die funktionieren sollten, tun es noch nicht — die virtuelle Maschine der Engine für reguläre
++ Ausdrücke, deren heiße Schleife zwei in Arrays gehaltene Thread-Listen vertauscht, wird
++ überhaupt nicht mit Capture-Checking geprüft, weil der Checker Code dieser Gestalt noch nicht
++ effizient ausdrücken kann.
+
+@ 0 6 0 142776d87df4b1bd002e6f4739a716ee
++ **Einige Notausgänge bleiben.** `caps.unsafe.unsafeAssumePure`,
++ `caps.unsafe.unsafeAssumeSeparate` und `@caps.unsafe.untrackedCaptures` existieren für die
++ Stellen, an denen der Checker noch nicht sehen kann, was der Autor beweisen kann, und es gibt
++ mehrere hundert Verwendungen davon. Jede ist ein Loch in der Garantie. Jede trägt ein Tag, das
++ ihre Begründung benennt, und die Anzahl in jeder Datei wird gezählt und darf nur sinken — das
++ ist der richtige Umgang mit so etwas, aber es ist nicht dasselbe, wie sie nicht zu brauchen.

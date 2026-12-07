@@ -2,3 +2,6 @@ jiku 2 release
 
 @ 0 1 0 070498ee81d0cc010a9b29becae434b7
 + Nothing in that line is special-cased for its neighbors. Decompression does not know it
+
+@ 0 1 0 048b8df7a8940f68003ffcbe2eec68df
++     case error: Http.Error => fallback

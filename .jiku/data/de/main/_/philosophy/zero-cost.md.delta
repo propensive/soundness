@@ -4,3 +4,9 @@ jiku 2 language
 + Eine Performance-Behauptung, die nur aufgestellt wird, hört gern auf, wahr zu sein – eine
 + Inline-Annotation entfernt, eine Typklassenmethode, die nicht mehr spezialisiert wird, und die
 + Garantie ist stillschweigend verschwunden, während die Dokumentation sie noch verspricht.
+
+@ 0 4 0 1252c821f40970130ea0a6825541ac38
++ **Geprüfte Arithmetik kostet, was sie prüft.** Ein Import von `arithmeticOptions.checkedOverflow`
++ fügt jeder Addition der Ganzzahltypen fester Breite einen echten Test hinzu. Es gibt keine
++ Vorgabe: Die Richtlinie wird importiert, geprüft oder ungeprüft, sodass die Kosten nur dort
++ anfallen, wo sie verlangt werden – aber wo sie verlangt werden, fallen sie an.

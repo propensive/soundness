@@ -1,0 +1,20 @@
+jiku 2 release
+
+@ 0 4 0 0dd8a4ed52c710071984974dfc0e93f0
++ `Optional` cannot stack. `Optional[value]` is the union `Unset | value`, and a union
++ absorbs a repeated member, so `Optional[Optional[Int]]` *is* `Optional[Int]` — the same
++ type, by ordinary type equality. The compiler also reports a union whose members a running
++ program could not tell apart, so such a type is flagged where it is written.
+
+@ 0 3 0 10ba29072c05022618c7c5fa0446f5d9
++ to something already optional would merge two absences that were meant to be distinct. A
++ generic method may still take an `Optional[value]`, and is written without ceremony:
+
+@ 0 1 0 01e464c011f04054191668e880db99ee
++ def firstOrElse[value](values: List[Optional[value]], fallback: value): value =
+
+@ 3 0 0 1c00bbf8cb54197d0a53bcede96ca0b5
++ The check is made later, where the type is chosen. A method whose result would be
++ ambiguous for an optional `value` is marked `@distinct`, and a call which instantiates it
++ that way is reported.
++

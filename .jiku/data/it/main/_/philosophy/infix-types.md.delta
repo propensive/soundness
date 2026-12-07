@@ -1,10 +1,10 @@
 jiku 2 language
 
-@ 0 12 0 154695aec7a1bf79013d5b383bdc86d9
+@ 0 12 0 09951465c4443a1e041d820d1e49d337
 + Soundness usa tipi infissi ovunque, in modo che un tipo si legga come una frase anziché come un
 + groviglio di parentesi. Scritti come preposizioni e verbi — `Path on Linux`, `Html of "br"`,
 + `Text is Decodable in Json`, `Quantity is Multiplicable by Duration`, un metodo che
-+ `raises HttpError` o `logs ExecEvent` — permettono a una firma di dire a parole semplici che cos'è
++ `raises Http.Error` o `logs Exec.Event` — permettono a una firma di dire a parole semplici che cos'è
 + un valore e di che cosa ha bisogno un'operazione, il che contribuisce a far leggere il codice come
 + [prosa elegante](elegant-prose.md). La loro vera forza è che si [compongono](composability.md):
 + ciascuno aggiunge un'ulteriore clausola a un tipo senza annidamento, così

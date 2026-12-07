@@ -1,0 +1,11 @@
+jiku 2 release
+
+@ 0 2 0 0ddec22a910a85e718ef127f2ec6637e
++ that `bytes.read[Audio in Wave]` reads a WAV file, and that `text.read[Sheet]` reads
++ CSV — one verb, meaning the same thing across every format. The same analogy runs
+
+@ 0 1 0 1c6a9ad2c4b3da5d1d7ca29d1cb1c063
++ be shown is `value.show`, whatever streams is `value.source[Data]`, every checked
+
+@ 0 1 0 12cea3836f3c8d9115628600dc5a06b1
++ worktree.merge(Git.Branch(t"feature"), worktree.head(), ff = FastForward.Never)

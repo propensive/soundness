@@ -1,5 +1,18 @@
 jiku 2 language
 
+@ 0 11 0 12be3e04fd714ac313b3c6d6d8533b03
++ column  Verbo
++ column  Faz
++ column  Classe de tipos
++ row  `read`  lê uma origem como um valor  `Readable`
++ row  `as`  decodifica  `Decodable`
++ row  `show`  renderiza para uma pessoa  `Showable`
++ row  `inspect`  renderiza para um programador  `Inspectable`
++ row  `in`  codifica em um formato  `Encodable`
++ row  `source`  expõe um valor como um stream  `Streamable`
++ row  `digest`  calcula o hash  `Digestible`
++ row  `serialize`  renderiza bytes em uma codificação em base  `Serializable`
+
 @ 0 3 0 0e984adb3e9ef6d901bd4d4c2f5a5a74
 + **Classes de tipos fornecem o significado.** `read` é um único método cujo comportamento vem de
 + uma instância de `Readable`; `as`, de um `Decodable`; `show`, de um `Showable`. O método é um nome

@@ -7,6 +7,10 @@ jiku 2 language
 + Komunikat czytany przez człowieka i struktura dopasowywana przez program to dwa przedstawienia
 + jednej wartości, więc nigdy nie mogą się rozmijać.
 
+% 0 7 0 19efc852ed752c50050ba03e3d271164
+
+% 0 6 0 1a738b61346401a4026fd075343d8058
+
 @ 0 4 0 1aa054d31564a2231b06a9c278ca7fef
 + Obrona polega na tym, że ceremonia jest proporcjonalna do wagi błędu i płaci się ją raz na typ
 + błędu, a korzyść spływa w każdym handlerze – oraz na tym, że alternatywa degraduje się

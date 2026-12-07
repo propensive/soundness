@@ -1,10 +1,10 @@
 jiku 2 language
 
-@ 0 12 0 154695aec7a1bf79013d5b383bdc86d9
+@ 0 12 0 09951465c4443a1e041d820d1e49d337
 + Soundness memakai tipe infiks di mana-mana, sehingga sebuah tipe terbaca sebagai frasa, bukan
 + sebagai kekusutan kurung. Ditulis sebagai kata depan dan kata kerja — `Path on Linux`, `Html of
 + "br"`, `Text is Decodable in Json`, `Quantity is Multiplicable by Duration`, sebuah metode yang
-+ `raises HttpError` atau `logs ExecEvent` — tipe infiks memungkinkan sebuah signature menyatakan
++ `raises Http.Error` atau `logs Exec.Event` — tipe infiks memungkinkan sebuah signature menyatakan
 + dengan kata-kata sederhana apa sebuah nilai itu dan apa yang dibutuhkan sebuah operasi, dan ini
 + bagian dari upaya membuat kode terbaca seperti [prosa yang elegan](elegant-prose.md). Kekuatan
 + sejatinya adalah bahwa tipe infiks dapat [dikomposisikan](composability.md): masing-masing

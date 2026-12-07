@@ -7,6 +7,10 @@ jiku 2 language
 + que uma pessoa lê e a estrutura que um programa casa são duas renderizações de um mesmo valor,
 + então nunca podem discordar.
 
+% 0 7 0 19efc852ed752c50050ba03e3d271164
+
+% 0 6 0 1a738b61346401a4026fd075343d8058
+
 @ 0 4 0 1aa054d31564a2231b06a9c278ca7fef
 + A defesa é que a cerimônia é proporcional à importância do erro e é paga uma vez por tipo de
 + erro, enquanto o benefício é colhido em cada handler — e que a alternativa se degrada de forma

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 0b6786896b3efd9b00c42d5cc938274b
++ Por eso una coincidencia a la que le falta un caso la señala el compilador y no se deja a la
++ revisión, por eso una importación sin usar también se señala, y por eso una coincidencia parcial
++ deliberada debe decirlo con `.absolve` en lugar de permitirse en silencio. La disciplina no cuesta
++ nada salvo la parcialidad accidental, que es la que acaba convirtiéndose en un error.

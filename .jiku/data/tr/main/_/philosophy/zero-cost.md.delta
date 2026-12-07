@@ -4,3 +4,9 @@ jiku 2 language
 + Yalnızca dile getirilen bir performans iddiası doğru olmaktan çıkma eğilimindedir: bir inline ek açıklaması
 + kaldırılır, bir tür sınıfı metodu artık özelleşmez ve belgeler hâlâ vaat ederken güvence sessizce
 + ortadan kalkar.
+
+@ 0 4 0 1252c821f40970130ea0a6825541ac38
++ **Denetlenen aritmetik, denetlediği kadar maliyetlidir.** `arithmeticOptions.checkedOverflow` içe
++ aktarıldığında sabit genişlikli tamsayı türlerinin her toplamasına gerçek bir sınama eklenir.
++ Varsayılan yoktur: ilke, denetimli ya da denetimsiz olarak içe aktarılır; bu yüzden bedel yalnızca
++ istendiği yerde ödenir, ama istendiği yerde de ödenir.

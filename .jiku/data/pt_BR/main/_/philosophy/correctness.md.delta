@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 0b6786896b3efd9b00c42d5cc938274b
++ É por isso que um casamento que deixa passar um caso é apontado pelo compilador, e não deixado
++ para a revisão, que um import não usado também é apontado, e que um casamento deliberadamente
++ parcial precisa dizê-lo com `.absolve`, em vez de ser permitido em silêncio. A disciplina não
++ custa nada além da parcialidade acidental, que é a que vira bug.

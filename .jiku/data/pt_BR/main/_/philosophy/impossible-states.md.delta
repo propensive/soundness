@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 000347b3f28669ab049cfc4aa0696fe3
++ **Os tipos ficam mais específicos, e a inferência trabalha mais.** Um método que recebia um `Int`
++ agora recebe um `Port over Tcp`, e quem chama precisa produzir um. Esse é o ponto — mas significa,
++ sim, que uma refatoração se propaga mais longe do que se propagaria.

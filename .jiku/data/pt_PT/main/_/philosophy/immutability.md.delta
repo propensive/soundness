@@ -8,7 +8,18 @@ jiku 2 language
 + defensiva. O seu significado é fixado no momento em que é criado, e código executado em outro
 + lugar não pode invalidá-lo.
 
+@ 0 1 0 0fa2b6379c4b2f89067af6ada59e75af
++ A imutabilidade é um facto sobre referências, e não precisa de uma segunda família de tipos. Um
+
+@ 0 1 0 1c695a970dc874661ab2c35d04890af5
++ array congelado, um filtro de Bloom congelado e um `Dag`. Cada um foi preenchido no lugar pelo
+
 % 0 1 0 170a07e5c5c0d03d1097c2ae31342f00
+
+@ 0 3 0 139a0a68396b33bf186c5db5dc306a8d
++ enviada a outra tarefa, uma entrada numa cache e um campo de uma case class são todos detidos
++ por código que o autor não consegue ver. `Text`, `List`, `Map`, `Set`, `Data`, `Json` e todos os
++ erros são imutáveis por esse motivo, e também o é cada coleção que um método devolve.
 
 @ 0 3 0 0f1bccecfa25abe407a4566f07b421d7
 + **O que tem uma história é imutável.** Uma pilha de desfazer, um diff entre duas versões e um
@@ -21,3 +32,6 @@ jiku 2 language
 + isso é desprezível, porque as alocações são jovens e de vida curta. Para um parser que preenche
 + um mapa de dez mil entradas, um codec que prepara a sua saída ou um laço que acumula um
 + resultado, pode ser a maior parte do tempo de execução.
+
+@ 0 1 0 183438b5d67069a003f60cac384e1236
++ tornada segura, e a alocação era o preço da segurança. Já não é. Uma estrutura que está a ser

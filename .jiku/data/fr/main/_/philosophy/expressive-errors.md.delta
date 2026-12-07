@@ -7,6 +7,10 @@ jiku 2 language
 + fragile à tous égards. Le message que lit une personne et la structure que filtre un programme
 + sont deux rendus d'une même valeur, si bien qu'ils ne peuvent jamais diverger.
 
+% 0 7 0 19efc852ed752c50050ba03e3d271164
+
+% 0 6 0 1a738b61346401a4026fd075343d8058
+
 @ 0 4 0 1aa054d31564a2231b06a9c278ca7fef
 + Pour sa défense, ce cérémonial est proportionnel à l'importance de l'erreur et se paie une fois
 + par type d'erreur, tandis que le bénéfice se récolte dans chaque gestionnaire — et l'alternative

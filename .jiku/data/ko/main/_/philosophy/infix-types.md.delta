@@ -1,10 +1,10 @@
 jiku 2 language
 
-@ 0 12 0 154695aec7a1bf79013d5b383bdc86d9
+@ 0 12 0 09951465c4443a1e041d820d1e49d337
 + Soundness는 어디서나 중위 타입을 사용하여, 타입이 괄호의 뒤엉킴이 아니라 하나의 구절처럼
 + 읽히게 합니다. 전치사와 동사로 쓰인 중위 타입(`Path on Linux`, `Html of
 + "br"`, `Text is Decodable in Json`, `Quantity is Multiplicable by Duration`, 그리고
-+ `raises HttpError`나 `logs ExecEvent`인 메서드)은 시그니처가 값이 무엇이고 연산에 무엇이
++ `raises Http.Error`나 `logs Exec.Event`인 메서드)은 시그니처가 값이 무엇이고 연산에 무엇이
 + 필요한지를 평이한 말로 표현하게 해 주며, 이는 코드를 [우아한 산문](elegant-prose.md)처럼
 + 읽히게 하는 일의 일부입니다. 중위 타입의 진정한 힘은 [조합](composability.md)된다는 데
 + 있습니다. 각각이 중첩 없이 타입에 절을 하나씩 더하므로,

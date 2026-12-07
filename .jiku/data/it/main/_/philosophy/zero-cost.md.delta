@@ -4,3 +4,9 @@ jiku 2 language
 + Un'affermazione sulle prestazioni che viene solo enunciata tende a smettere di essere vera: si
 + rimuove un'annotazione inline, un metodo di typeclass non viene più specializzato, e la garanzia
 + scompare in silenzio mentre la documentazione la promette ancora.
+
+@ 0 4 0 1252c821f40970130ea0a6825541ac38
++ **L'aritmetica verificata costa quanto verifica.** Importare `arithmeticOptions.checkedOverflow`
++ aggiunge un vero test a ogni addizione dei tipi interi a larghezza fissa. Non c'è un
++ comportamento predefinito: la politica si importa, verificata o non verificata, quindi il
++ costo si paga solo dove lo si chiede; ma dove lo si chiede, si paga.

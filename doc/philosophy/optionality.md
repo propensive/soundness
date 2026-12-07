@@ -60,10 +60,10 @@ inhabitants and no agreed meaning, and it arises whenever a lookup that may fail
 a value that may itself be absent. Code that meets one usually flattens it and hopes the
 two absences meant the same thing.
 
-`Optional` cannot stack, and not by a rule that forbids it. `Optional[value]` is the union
-`Unset | value`, and a union absorbs a repeated member, so `Optional[Optional[Int]]`
-*is* `Optional[Int]` — the same type, arrived at by ordinary type equality rather than by
-a check that rejects it.
+`Optional` cannot stack. `Optional[value]` is the union `Unset | value`, and a union
+absorbs a repeated member, so `Optional[Optional[Int]]` *is* `Optional[Int]` — the same
+type, by ordinary type equality. The compiler also reports a union whose members a running
+program could not tell apart, so such a type is flagged where it is written.
 
 The ambiguous type therefore never arises to be flattened away. There is no `Some(None)`
 to disambiguate because there is nothing for it to be.
@@ -86,16 +86,19 @@ Two things, and they are worth stating plainly.
 
 The first is the price of that absorption. It works because the compiler can see both
 members of the union — and for an *abstract* type it cannot: a `value` later instantiated
-to something already optional would merge two absences that were meant to be distinct. So
-a generic method taking an `Optional[value]` needs evidence that `value` is a definite
-type, and the evidence appears in the signature:
+to something already optional would merge two absences that were meant to be distinct. A
+generic method may still take an `Optional[value]`, and is written without ceremony:
 
 ```scala fuel
 parse
 ##
-def firstOrElse[value: Concrete](values: List[Optional[value]], fallback: value): value =
+def firstOrElse[value](values: List[Optional[value]], fallback: value): value =
   values.compact.head.or(fallback)
 ```
+
+The check is made later, where the type is chosen. A method whose result would be
+ambiguous for an optional `value` is marked `@distinct`, and a call which instantiates it
+that way is reported.
 
 The second is that `Optional` is not a monad and does not pretend to be one. There is no
 `flatMap` threading absence through a `for` comprehension. Absence is handled where it

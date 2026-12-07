@@ -1,5 +1,12 @@
 jiku 2 language
 
+@ 0 3 0 18f0220f4715505817d841918539e005
++ Ningún error, ningún contexto, ninguna capacidad, porque mostrar un valor, en general, no necesita
++ nada de eso. `Decodable` es igual, y no declara ningún error. Una instancia que *sí* necesita algo
++ lo declara en su propia signatura, donde es cierto:
+
+% 0 1 0 1fb9bee0b40c6c38012a13a7723dd0f2
+
 @ 0 2 0 0c5a258a72eab7b30bb99e8e54ada5c1
 + El modo de fallo es fácil de reconocer una vez que tiene nombre. Se ensancha una interfaz para que
 + quepa la implementación más exigente:

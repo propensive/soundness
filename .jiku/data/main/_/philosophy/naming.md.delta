@@ -1,0 +1,11 @@
+jiku 2 release
+
+@ 0 1 0 13ffefd9e478dfcf14492ea63a6bb81f
++ `String` — or nests the name under the type it belongs to: `Git.Hash`, `Http.Error`,
++ `Socket.Backend`. Uniqueness is what makes the umbrella import
+
+@ 0 1 0 0fe4a80b430c0d610b43baae0fd5b676
++ suits two unrelated things, one of them is renamed.
+
+@ 0 1 0 11502d4557f8f4841271a24c6191f9fa
++ worktree.merge(Git.Branch(t"feature"), worktree.head(), ff = FastForward.Never)

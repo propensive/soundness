@@ -1,10 +1,10 @@
 jiku 2 language
 
-@ 0 12 0 154695aec7a1bf79013d5b383bdc86d9
+@ 0 12 0 09951465c4443a1e041d820d1e49d337
 + Soundness utilise partout des types infixes, afin qu'un type se lise comme une phrase plutôt que
 + comme un enchevêtrement de crochets. Écrits sous forme de prépositions et de verbes —
 + `Path on Linux`, `Html of "br"`, `Text is Decodable in Json`,
-+ `Quantity is Multiplicable by Duration`, une méthode qui `raises HttpError` ou `logs ExecEvent` —,
++ `Quantity is Multiplicable by Duration`, une méthode qui `raises Http.Error` ou `logs Exec.Event` —,
 + ils permettent à une signature de dire en mots simples ce qu'est une valeur et ce dont une
 + opération a besoin, ce qui contribue à faire se lire le code comme une
 + [prose élégante](elegant-prose.md). Leur véritable force est qu'ils se

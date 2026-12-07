@@ -1,5 +1,13 @@
 jiku 2 language
 
+@ 0 3 0 18f0220f4715505817d841918539e005
++ Bez błędu, bez kontekstu, bez zdolności – ponieważ pokazanie wartości w ogólności niczego
++ takiego nie potrzebuje. `Decodable` jest taka sama i nie deklaruje żadnego błędu. Instancja,
++ która *czegoś* potrzebuje, deklaruje to we własnej
++ sygnaturze, gdzie jest to prawdą:
+
+% 0 1 0 1fb9bee0b40c6c38012a13a7723dd0f2
+
 @ 0 2 0 0c5a258a72eab7b30bb99e8e54ada5c1
 + Ten tryb awarii łatwo rozpoznać, gdy już ma nazwę. Interfejs jest poszerzany tak, by
 + zmieściła się w nim najbardziej wymagająca implementacja:

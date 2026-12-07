@@ -1,0 +1,10 @@
+jiku 2 language
+
+% 0 2 0 14723ae5d00edd620da70f3e19978f27
+
+@ 0 5 0 023469931accffe11058722446d595c5
++ Sebuah path memiliki bentuk terkuatnya: nama-nama elemennya ada dalam tipenya, baik path itu ditulis
++ sebagai satu literal maupun dibangun dari beberapa literal dengan `/`, sehingga kode yang
++ menerimanya tahu persis ke mana path itu menunjuk. Presisi itu hanya tersedia untuk literal, dan
++ itulah batas jujur dari teknik ini — teks yang diperoleh pada waktu eksekusi menghasilkan tipe yang
++ umum, karena tidak ada lagi yang diketahui tentangnya.

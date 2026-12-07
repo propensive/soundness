@@ -4,3 +4,10 @@ jiku 2 language
 + Twierdzenie o wydajności, które jest tylko wypowiedziane, ma tendencję do przestawania być
 + prawdziwym – usunięta adnotacja inline, metoda klasy typów, która już się nie specjalizuje, i
 + gwarancja po cichu znika, podczas gdy dokumentacja wciąż ją obiecuje.
+
+@ 0 4 0 1252c821f40970130ea0a6825541ac38
++ **Sprawdzana arytmetyka kosztuje tyle, ile sprawdza.** Zaimportowanie
++ `arithmeticOptions.checkedOverflow` dodaje prawdziwy test do każdego dodawania typów
++ całkowitych o stałej szerokości. Nie ma ustawienia domyślnego: politykę się importuje,
++ sprawdzaną albo niesprawdzaną, więc koszt ponosi się tylko tam, gdzie się o to prosi – ale tam,
++ gdzie się o to prosi, ponosi się go.

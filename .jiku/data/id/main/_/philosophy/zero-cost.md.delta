@@ -4,3 +4,10 @@ jiku 2 language
 + Klaim kinerja yang hanya dinyatakan cenderung berhenti menjadi benar — sebuah anotasi inline dihapus,
 + sebuah metode typeclass tidak lagi terspesialisasi, dan jaminannya diam-diam hilang sementara
 + dokumentasi masih menjanjikannya.
+
+@ 0 4 0 1252c821f40970130ea0a6825541ac38
++ **Aritmetika yang diperiksa berharga sebesar apa yang diperiksanya.** Mengimpor
++ `arithmeticOptions.checkedOverflow` menambahkan pengujian sungguhan pada setiap penjumlahan tipe
++ bilangan bulat berlebar tetap. Tidak ada pilihan bawaan: kebijakannya diimpor, dengan atau tanpa
++ pemeriksaan, sehingga biayanya hanya dibayar di tempat yang memintanya —
++ tetapi di tempat yang memintanya, biaya itu dibayar.

@@ -1,0 +1,12 @@
+jiku 2 release
+
+@ 0 2 0 1a374ae51bd088cc002a750132ea7827
++ p"/home/hamlet/elsinore.csv"          // a Path, on a specific platform
++ n"hamlet"                             // a Name, valid for its plane
+
+@ 0 4 0 050ad6494fcaf1041d27097ddb74da24
++ A path has the strongest form: its element names are in its type, whether it is written
++ as one literal or built from several with `/`, so code that receives it knows exactly
++ where it points. That precision is only available for literals, which is the honest limit
++ of the technique — text obtained at runtime yields the general type, because nothing more
++ is known about it.

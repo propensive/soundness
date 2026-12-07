@@ -1,7 +1,12 @@
 jiku 2 language
 
-@ 0 12 0 154695aec7a1bf79013d5b383bdc86d9
+@ 0 12 0 09951465c4443a1e041d820d1e49d337
 + Soundness 处处使用中缀类型，使类型读起来像一个短语，而不是一团方括号。
-+ 它们写成介词和动词——`Path on Linux`、`Html of "br"`、`Text is Decodable in Json`、`Quantity is Multiplicable by Duration`、一个 `raises HttpError` 或 `logs ExecEvent` 的方法——让签名用平实的语言说出一个值是什么、一个操作需要什么，这是让代码读起来像[优雅的散文](elegant-prose.md)的一部分。
-+ 它们真正的力量在于可以[组合](composability.md)：每一个都为类型添加一个子句而无需嵌套，因此 `Html.Element of "ul" over "li" in Whatwg` 的构建方式与一段英语描述完全相同，而同一个 `of`、`in`、`by` 或 `over` 无论出现在哪里都表达同样的含义。
++ 它们写成介词和动词——`Path on Linux`、`Html of "br"`、`Text is Decodable in Json`、
++ `Quantity is Multiplicable by Duration`、
++ 一个 `raises Http.Error` 或 `logs Exec.Event` 的方法——让签名用平实的语言说出一个值是什么、一个操作需要什么，
++ 这是让代码读起来像[优雅的散文](elegant-prose.md)的一部分。
++ 它们真正的力量在于可以[组合](composability.md)：每一个都为类型添加一个子句而无需嵌套，
++ 因此 `Html.Element of "ul" over "li" in Whatwg` 的构建方式与一段英语描述完全相同，而同一个 `of`、`in`、
++ `by` 或 `over` 无论出现在哪里都表达同样的含义。
 + 理解了一个这样的类型的读者，可以类推读懂下一个；编写者可以依次说出各个部分来描述一个精确的类型，而不必组装一个深度参数化的类型。

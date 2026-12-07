@@ -1,0 +1,10 @@
+jiku 2 language
+
+% 0 2 0 14723ae5d00edd620da70f3e19978f27
+
+@ 0 5 0 023469931accffe11058722446d595c5
++ Ein Pfad hat die stärkste Form: Seine Elementnamen stehen in seinem Typ, ob er als ein einziges Literal
++ geschrieben oder mit `/` aus mehreren gebaut wird, sodass Code,
++ der ihn empfängt, genau weiß, wohin er zeigt. Diese Präzision gibt es nur für Literale, und das
++ ist die ehrliche Grenze der Technik — zur Laufzeit gewonnener Text ergibt den allgemeinen Typ,
++ weil nichts weiter über ihn bekannt ist.

@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 4 0 1bbac7a64ab7c6b613d54ec2151ebf69
++ `Optional` tidak dapat bertumpuk. `Optional[value]`
++ adalah union `Unset | value`, dan sebuah union menyerap anggota yang berulang, sehingga
++ `Optional[Optional[Int]]` *adalah* `Optional[Int]` — tipe yang sama, melalui kesamaan
++ tipe biasa. Kompiler juga melaporkan union yang anggota-anggotanya tidak dapat dibedakan oleh
++ program yang sedang berjalan, sehingga tipe semacam itu ditandai di tempat ia ditulis.
+
+@ 0 4 0 0fcebb8d785a448418d4d6b095f82bc4
++ Yang pertama adalah harga dari penyerapan itu. Penyerapan berhasil karena kompiler dapat melihat
++ kedua anggota union — dan untuk tipe *abstrak* kompiler tidak dapat melihatnya: sebuah `value` yang
++ kemudian diinstansiasi menjadi sesuatu yang sudah opsional akan menggabungkan dua ketiadaan yang
++ dimaksudkan berbeda. Metode generik tetap boleh menerima `Optional[value]`, dan ditulis tanpa
++ upacara apa pun:
+
+% 0 1 0 0a74aa0f9885d1311819c0fd258819d5
+
+@ 0 3 0 079ffe9fe9d1253d069823947e0a80a5
++ Pemeriksaannya dilakukan belakangan, di tempat tipe itu dipilih. Metode yang hasilnya akan ambigu
++ untuk `value` yang opsional ditandai `@distinct`, dan pemanggilan yang menginstansiasinya dengan cara
++ itu dilaporkan.

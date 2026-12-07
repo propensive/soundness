@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 9 0 0461068ad0e5dbd109811255608ad08b
++ Prosa dapat dipelajari melalui analogi, demikian pula API yang dirancang dengan baik. Pembaca yang
++ telah melihat `text.read[Json]` seharusnya dapat menebak dengan benar bahwa `text.read[Markdown]`
++ mengurai Markdown, bahwa `bytes.read[Audio in Wave]` membaca berkas WAV, dan bahwa
++ `text.read[Sheet]` membaca CSV — satu kata kerja, dengan makna yang sama di setiap format.
++ Analogi yang sama berlaku di seluruh kosakata: apa pun yang dapat didekode adalah `text.as[T]`, apa
++ pun yang dapat ditampilkan adalah `value.show`, apa pun yang mengalir sebagai stream adalah
++ `value.source[Data]`, setiap literal yang diperiksa adalah sebuah interpolator (`url"…"`, `p"…"`,
++ `json"…"`, `v"…"`), dan setiap bentuk terserialisasi melakukan perjalanan pulang-pergi melalui
++ pasangan operasi yang sama. Mempelajari satu sudut Soundness berarti mempelajari tata bahasa
++ seluruhnya.
+
+% 0 1 0 1a4beb222a1cbb4a01c4f0509ae31b94

@@ -6,3 +6,5 @@ jiku 2 language
 + était compressée. Comme chaque étape est une valeur, la chaîne peut être assemblée à l'exécution,
 + conservée dans une variable, ou construite par une fonction qui décide de quelles étapes une tâche
 + donnée a besoin.
+
+% 0 1 0 1aed845f9a8d19361f733d4392a1f738

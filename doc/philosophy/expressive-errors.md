@@ -36,19 +36,20 @@ built with the `m"…"` interpolator from those same values:
 ```scala fuel
 parse
 ##
-object IpAddressError:
-  enum Reason(val number: Int) extends Clarification:
-    case Ipv4ByteOutOfRange(byte: Int)        extends Reason(1)
-    case Ipv4ByteNotNumeric(byte: Text)       extends Reason(2)
-    case Ipv6WrongNumberOfGroups(count: Int)  extends Reason(7)
-    case Ipv6MultipleDoubleColons             extends Reason(8)
+object IpAddress:
+  object Error:
+    enum Reason(val number: Int) extends Clarification:
+      case Ipv4ByteOutOfRange(byte: Int)        extends Reason(1)
+      case Ipv4ByteNotNumeric(byte: Text)       extends Reason(2)
+      case Ipv6WrongNumberOfGroups(count: Int)  extends Reason(7)
+      case Ipv6MultipleDoubleColons             extends Reason(8)
 
-  object Reason:
-    given communicable: Reason is Communicable =
-      case Ipv4ByteOutOfRange(byte)       => m"the number $byte is not in the range 0-255"
-      case Ipv4ByteNotNumeric(byte)       => m"the part $byte is not a number"
-      case Ipv6WrongNumberOfGroups(count) => m"the address has $count groups, but should have 8"
-      case Ipv6MultipleDoubleColons       => m":: appears more than once"
+    object Reason:
+      given communicable: Reason is Communicable =
+        case Ipv4ByteOutOfRange(byte)       => m"the number $byte is not in the range 0-255"
+        case Ipv4ByteNotNumeric(byte)       => m"the part $byte is not a number"
+        case Ipv6WrongNumberOfGroups(count) => m"the address has $count groups, but should have 8"
+        case Ipv6MultipleDoubleColons       => m":: appears more than once"
 ```
 
 Note that a reason may carry data of its own — the byte that was out of range, the number

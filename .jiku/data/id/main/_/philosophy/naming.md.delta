@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 9 0 16a651a08cc9de6c0618de17568473be
++ Nama-nama juga unik di seluruh Soundness. Setiap tipe publik memiliki satu makna dalam namespace
++ `soundness`: hanya ada satu `Path`, satu `Message`, satu `Error`, dan modul yang membutuhkan konsep
++ tersendiri menciptakan nama tersendiri — `Teletype`, bukan `String` yang lain — atau menyarangkan
++ nama itu di bawah tipe yang memilikinya: `Git.Hash`, `Http.Error`, `Socket.Backend`.
++ Keunikan inilah yang memungkinkan impor payung: `import soundness.*` tidak pernah
++ memaksa pilihan di antara dua hal yang bernama sama, sebuah nama polos dalam dokumentasi atau pesan
++ galat tidak ambigu, dan memindahkan kode antarmodul tidak pernah diam-diam mengubah `Path` mana yang
++ dimaksudnya. Bila kata yang sama memang cocok untuk dua hal yang tidak berkaitan, salah satunya
++ diganti namanya.
+
+% 0 1 0 1a4beb222a1cbb4a01c4f0509ae31b94

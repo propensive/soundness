@@ -13,3 +13,10 @@ jiku 2 language
 + row  `probates.awaitProbate`  기다림
 + row  `probates.cancelProbate`  취소됨
 + row  `probates.panicProbate`  패닉이 됨
+
+@ 0 5 0 025974edef5dfe2b1e0231fe84619b48
++ 그 아래에서 실행의 단위는 스레드가 아니라 `Strand`이며, 일시 중단이 그것에 요구하는 세 가지 연산인
++ 인터럽트, 조인, 언파킹을 갖추고 있습니다. 파킹은 수퍼바이저가 합니다. 수퍼바이저가 스트랜드를
++ 공급하고 수퍼바이저는
++ 값이므로, 스레드 위에 만들어지지 않은 스케줄러(WebAssembly의 대기 가능 집합 위의 이벤트
++ 루프)도 작업을 생성하거나 기다리는 코드를 전혀 바꾸지 않고 끼워 넣을 수 있습니다.

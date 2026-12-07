@@ -50,7 +50,7 @@ typed error and the response is chosen at the call site:
 ```scala fuel
 parse
 ##
-def parsePort(text: Text): Port raises PortError raises NumberError
+def parsePort(text: Text): Port raises Port.Error raises Number.Error
 ```
 
 **Narrow the input type.** Best of all, where it is available: if the operation is

@@ -117,7 +117,7 @@ strategy in scope. The check has not disappeared; it has moved to a single place
 left a proof behind.
 
 **Types get more specific, and inference works harder.** A method that used to take an
-`Int` now takes a `Port[Tcp]`, and callers must produce one. That is the point — but it
+`Int` now takes a `Port over Tcp`, and callers must produce one. That is the point — but it
 does mean a refactor propagates further than it would have.
 
 **Not everything can be ruled out.** A hostname's syntax is checkable; whether it

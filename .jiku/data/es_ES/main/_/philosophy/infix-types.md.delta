@@ -1,10 +1,10 @@
 jiku 2 language
 
-@ 0 12 0 154695aec7a1bf79013d5b383bdc86d9
+@ 0 12 0 09951465c4443a1e041d820d1e49d337
 + Soundness usa tipos infijos en todas partes, para que un tipo se lea como una frase y no como
 + una maraña de corchetes. Escritos como preposiciones y verbos —`Path on Linux`, `Html of "br"`,
 + `Text is Decodable in Json`, `Quantity is Multiplicable by Duration`, un método que
-+ `raises HttpError` o `logs ExecEvent`—, permiten que una signatura diga con palabras sencillas
++ `raises Http.Error` o `logs Exec.Event`—, permiten que una signatura diga con palabras sencillas
 + qué es un valor y qué necesita una operación, lo cual forma parte de hacer que el código se lea
 + como [prosa elegante](elegant-prose.md). Su verdadera fuerza es que se
 + [componen](composability.md): cada uno añade una cláusula más a un tipo sin anidar, de modo que
