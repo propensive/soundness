@@ -63,6 +63,40 @@ object Set extends scala.caps.Pure:
   def from[element](elements: IterableOnce[element]^): Set[element] =
     of(sci.Set.from(elements))
 
+  // Allocate → mutate → freeze, for a set, as `Map.build` is for a map: the block is lent an
+  // exclusive `Builder` to fill in place, and what it has filled comes back as an ordinary
+  // immutable `Set` without being copied —
+  //     Set.build[Int]: set =>
+  //       set.add(8)
+  // The elements are kept by the `Discernible` found for them where the set is built, exactly
+  // as `Map.build` keeps a map's keys: in a flat hash table, by `==` and `##` if the instance
+  // agrees with them, and otherwise hashed and compared by the instance, which the set
+  // carries with it, and keeps when an element is added or removed and through a union, an
+  // intersection or a difference. An operation which rebuilds a set from its elements, as a
+  // `filter` or a `map` does, builds it afresh.
+  def build[element](lambda: Builder[element]^ => Unit)
+    ( using discernible: element is Discernible )
+  :   Set[element] =
+
+    val builder: Builder[element]^ =
+      if discernible.native then new Builder[element](null)
+      else new Builder[element](Hashtable.policy(discernible))
+
+    lambda(builder)
+    of(builder.result())
+
+  // The set while it is being filled: a `Map.Builder` whose keys are the elements.
+  final class Builder[element] private[proscenium] (policy: Hashtable.Policy | Null)
+  extends scala.caps.Mutable:
+    private val entries: Map.Builder[element, Any]^ = new Map.Builder[element, Any](policy)
+
+    def size: Int = entries.size
+    def has(element: element): Boolean = entries.defines(element)
+    update def add(element: element): Unit = entries(element) = ()
+
+    private[proscenium] update def result(): sci.Set[element] =
+      new KeyedSet[element](entries.result(), policy)
+
   // `.to[Set]` support (see `List`): the conversion is on `Set.type` only, so it cannot
   // expose members of `Set` values.
   given factory: [element]

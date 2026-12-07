@@ -550,3 +550,92 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
         val map = Map.build[Act, Int] { map => for number <- 1 to 9 do map(Act(number)) = number }
         (Map.keys(map).size, List.size(Map.values(map)))
       . assert(_ == (9, 9))
+
+    // `Set.build` is `Map.build` for a set. `Weight(Double.NaN)` tells the two policies apart:
+    // the derived instance finds it again, and `==` never would.
+    suite(m"Building a set in place"):
+      val nan = Weight(Double.NaN)
+
+      def weights(pounds: Double*): Set[Weight] = Set.build[Weight]: set =>
+        pounds.foreach { pound => set.add(Weight(pound)) }
+
+      test(m"a built set equals the literal with the same elements"):
+        Set.build[Int] { set => List(1, 2, 3, 4, 5, 6).each(set.add(_)) }
+      . assert(_ == Set(1, 2, 3, 4, 5, 6))
+
+      test(m"an element added twice to a built set is one element"):
+        val set = Set.build[Text]: set =>
+          set.add(t"Hamlet")
+          set.add(t"Ophelia")
+          set.add(t"Hamlet")
+
+        (Set.size(set), Set.has(set, t"Hamlet"), Set.has(set, t"Laertes"))
+      . assert(_ == (2, true, false))
+
+      test(m"the builder answers what it holds while it is being filled"):
+        var seen: (Boolean, Boolean, Int) = (false, false, 0)
+
+        Set.build[Text]: set =>
+          set.add(t"Hamlet")
+          seen = (set.has(t"Hamlet"), set.has(t"Ophelia"), set.size)
+
+        seen
+      . assert(_ == (true, false, 1))
+
+      test(m"an empty build is the empty set"):
+        Set.build[Text] { set => () }
+      . assert(_ == Set.empty[Text])
+
+      test(m"a large built set holds every element and no other"):
+        val set = Set.build[Int]: set =>
+          var index = 0
+
+          while index < 10000 do
+            set.add(index*3)
+            index += 1
+
+        (Set.size(set), (0 until 10000).forall { index => Set.has(set, index*3) }, Set.has(set, 1))
+      . assert(_ == (10000, true, false))
+
+      test(m"a set keeps its elements by a derived instance"):
+        val set = weights(Double.NaN, 0.0, Double.NaN)
+        (Set.size(set), Set.has(set, nan), Set.has(set, Weight(-0.0)))
+      . assert(_ == (2, true, false))
+
+      test(m"a set of derived elements keeps its instance when it is updated"):
+        val set = Set.insert(Set.insert(weights(1.0, 2.0, 3.0, 4.0, 5.0, 6.0), nan), nan)
+        (Set.size(set), Set.has(set, nan), Set.size(Set.except(set, weights(Double.NaN))))
+      . assert(_ == (7, true, 6))
+
+      test(m"an empty set of derived elements keeps its instance"):
+        val set = Set.insert(Set.insert(weights(), nan), nan)
+        (Set.size(set), Set.has(set, nan))
+      . assert(_ == (1, true))
+
+      test(m"a union of sets of derived elements is made by their instance"):
+        val set = Set.concat(weights(Double.NaN, 1.0), weights(Double.NaN, 2.0))
+        (Set.size(set), Set.has(set, nan), Set.size(Set.insert(set, nan)))
+      . assert(_ == (3, true, 3))
+
+      test(m"an intersection of sets of derived elements is made by it too"):
+        val set = Set.intersect(weights(Double.NaN, 1.0, 2.0), weights(Double.NaN, 2.0, 3.0))
+        (Set.size(set), Set.has(set, nan), Set.size(Set.insert(set, nan)))
+      . assert(_ == (2, true, 2))
+
+      test(m"a difference of sets of derived elements is made by it too"):
+        val set = Set.except(weights(Double.NaN, 1.0, 2.0), weights(2.0, 3.0))
+        (Set.size(set), Set.has(set, nan), Set.size(Set.insert(set, nan)))
+      . assert(_ == (2, true, 2))
+
+      test(m"the keys of a map of derived keys are kept by its instance"):
+        val map = Map.build[Weight, Int]: map =>
+          map(nan) = 1
+          map(Weight(1.0)) = 2
+
+        val keys = Map.keys(map)
+        (Set.size(keys), Set.has(keys, nan), Set.size(Set.insert(keys, nan)))
+      . assert(_ == (2, true, 2))
+
+      test(m"a set of derived elements equals one of the same elements"):
+        weights(1.0, 2.0, 3.0) == weights(3.0, 2.0, 1.0) && weights(1.0) != weights(2.0)
+      . assert(_ == true)
