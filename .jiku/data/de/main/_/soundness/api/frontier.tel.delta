@@ -1,33 +1,60 @@
 jiku 2 language
 
-!   entry .explainMissingContext   explains a failed implicit search as a tree of candidates and classpath proposals
-!       A `transparent inline given` of type `[any] => any`, marked
-!       `@scala.annotation.internal.diagnostic`, so it is a candidate in every implicit search.
-!       When tried, it repeats the search without itself: if the search succeeds, the catch-all
-!       fails, so that the compiler selects the instance itself with its type variables still
-!       open; if the search fails, the catch-all aborts with a rendered `Diagnostic` tree, which
-!       the compiler reports as the error if no other candidate succeeds. Where the search fails
-!       with the account of another given marked `@scala.annotation.internal.diagnostic`, as a
-!       lens's does when a case class has no such field, the catch-all aborts with that account
-!       and draws no tree. For a target
-!       `NotGiven[X]` it succeeds trivially, so that the compiler's per-candidate negation turns
-!       it into a failure and `NotGiven`'s own instances decide, and `NotGiven[X]` holds exactly
-!       when there is no `X`.
+@ 0 6 0 1ff96398e59b9cba0e784ab326fd42cb
++     Es arbeitet über ein einziges Catch-all-Given, `explainMissingContext`, vom Typ
++     `[any] => any`, das in keiner Suche je ein Kandidat ist. Ist eine Suche fehlgeschlagen und
++     steht der Compiler kurz davor, den kontextuellen Wert als fehlend zu melden, expandiert er
++     das Catch-all ein einziges Mal, für den gesuchten Typ: Das Catch-all führt die Suche selbst
++     erneut aus, baut einen `Diagnostic`-Baum dessen, was fehlte, und bricht mit diesem Baum,
++     dargestellt als Meldung, ab. Das Catch-all trägt nie einen Term zu einem Programm bei: Es
++     dient rein der Diagnose.
+
+@ 0 9 0 03f1f6706e4f0f750423c454043d38a8
++     Es stützt sich auf die Annotation `@scala.annotation.internal.explanation`, die im
++     Proscala-Compiler existiert, mit dem Soundness gebaut wird. Ein Given mit dieser Annotation
++     wird aus den Kandidaten jeder Suche herausgehalten, sodass eine gelingende Suche mit dem
++     Catch-all im Geltungsbereich nichts zusätzlich kostet und sich `summonFrom`, vorgegebene
++     `using`-Argumente und `NotGiven` verhalten wie ohne es; schlägt eine Suche jedoch fehl,
++     expandiert der Compiler das Given, und die Meldung, mit der es abbricht, wird wörtlich an
++     Stelle der eigenen Meldung des Compilers (und jedes `@implicitNotFound`) berichtet. Ein
++     Fehlschlag, der eine Mehrdeutigkeit ist oder bereits die Auskunft eines mit
++     `@scala.annotation.internal.diagnostic` markierten Givens trägt, bleibt, was er ist. Unter
++     einem Compiler ohne die Annotation ist das Catch-all nicht verwendbar.
+
+@ 0 12 0 10f1c4b65001ca26185cc9a3e605b659
++     Der Compiler behandelt die Annotation nur unter seiner Option `-Zexplanation-givens` so. Das
++     Catch-all ist außerdem mit `@scala.annotation.internal.diagnostic` markiert, wonach sich ein
++     Compiler ohne diese Option richtet, und zwar unter seiner Option `-Zdiagnostic-givens`: Das
++     Catch-all ist dann in jeder Suche ein Kandidat, der überall fehlschlägt, wo die Suche ohne
++     es gelingt, und dessen Meldung aufbewahrt wird, wenn die Suche fehlschlägt. Die Erklärungen
++     sind dieselben, auch wenn eine davon an einer Anforderung innerhalb einer Kette wurzeln
++     kann, und eine Suche, die über in Companions gefundene Givens gelingt, ist langsamer. Ein
++     Programm, in dessen Geltungsbereich das Catch-all liegt, wie bei jedem Programm, das
++     `soundness.*` importiert, muss mit einer der beiden Optionen kompiliert werden, am besten
++     mit beiden. Mit keiner von beiden ist das Catch-all ein gewöhnlicher Kandidat. Im Rumpf
++     einer `inline`-Methode, wo es nicht expandiert wird, wird es dann an Stelle eines Givens
++     aus einem Companion gewählt, und das Ergebnis der Suche hat den Typ `Nothing`: Ein Operator
++     wie `*` schlägt dort mit `Nothing#Result is not defined in inferred type` fehl.
+
+@ 0 5 0 0c1ada0bf6a87ff908710d8b35be5a8c
++     In einer Kette von `using`-Klauseln wurzelt die Erklärung an dem Wert, nach dem gefragt
++     wurde, und folgt der Kette hinab zu jedem fehlenden Wert. Eine Erklärung ist begrenzt: Eine
++     Kette von Kandidaten, die tiefer als sechs reicht, oder mehr als 256 implizite Suchen in
++     einer Erklärung werden als fehlend gemeldet statt verfolgt, und der dargestellte Baum wird
++     bei 100 Zeilen abgeschnitten.
+
 @ 0 10 0 1ab49b0c3cb578750f0bada973234071
 +   entry .explainMissingContext   erklärt eine fehlgeschlagene implizite Suche als Baum von Kandidaten und Vorschlägen vom Klassenpfad
 +       Ein `transparent inline given` vom Typ `[any] => any`, mit
-+       `@scala.annotation.internal.diagnostic` markiert, sodass es in jeder impliziten Suche ein
-+       Kandidat ist. Wird es versucht, wiederholt es die Suche ohne sich selbst: Gelingt die Suche,
-+       schlägt das Catch-all fehl, damit der Compiler die Instanz selbst wählt, während seine
-+       Typvariablen noch offen sind; schlägt die Suche fehl, bricht das Catch-all mit einem
-+       dargestellten `Diagnostic`-Baum ab, den der Compiler als Fehler meldet, wenn kein anderer
-+       Kandidat gelingt. Wo die Suche mit der Auskunft eines anderen, mit
-+       `@scala.annotation.internal.diagnostic` markierten Givens fehlschlägt, wie es bei dem einer
-+       Linse der Fall ist, wenn eine Case-Klasse kein solches Feld hat, bricht das Catch-all mit
-+       dieser Auskunft ab und zeichnet keinen Baum. Für ein Ziel `NotGiven[X]` gelingt es
-+       trivial, sodass die Negation pro Kandidat im Compiler es in einen Fehlschlag verwandelt
-+       und die eigenen Instanzen von `NotGiven` entscheiden, und `NotGiven[X]` gilt genau dann,
-+       wenn es kein `X` gibt.
++       `@scala.annotation.internal.explanation` markiert, sodass es unter `-Zexplanation-givens`
++       in keiner impliziten Suche ein Kandidat ist und nur für eine fehlgeschlagene Suche
++       expandiert wird. Es wiederholt die Suche und bricht mit einem dargestellten
++       `Diagnostic`-Baum ab, den der Compiler als Fehler meldet. Wo die Suche mit der Auskunft
++       eines anderen, mit `@scala.annotation.internal.diagnostic` markierten Givens fehlschlägt,
++       wie es bei dem einer Linse der Fall ist, wenn eine Case-Klasse kein solches Feld hat,
++       bricht das Catch-all mit dieser Auskunft ab und zeichnet keinen Baum. Für ein Ziel
++       `NotGiven[X]` liefert es keine Auskunft, und die eigene Meldung des Compilers wird
++       berichtet.
 
 @ 0 7 0 1b0960efde2b2c321c235d3887d5f90b
 +   entry .render   stellt einen Diagnosebaum als ANSI-farbigen Text unter einer Überschrift dar, begrenzt auf eine Höchstzahl von Zeilen
@@ -45,3 +72,12 @@ jiku 2 language
 +       seiner Kinder, so wie `delicious.Markup` sie liest. Ohne die Marker ist es derselbe Text,
 +       sodass ein Leser reinen Textes nichts verliert. Das erklärende Makro schreibt dies, wenn der
 +       Compiler mit `-Zsemantic-diagnostics` läuft.
+
+@ 0 7 0 0c521dbc5443aa4a1639f4ffe8469ce1
++       Nicht zur direkten Verwendung. Jeder Schritt vom Catch-all zu seinem Makro muss `transparent
++       inline` sein: Nur transparente Inline-Aufrufe werden während der Typisierung expandiert,
++       daher würde ein nicht transparenter Schritt das Makro unexpandiert lassen, wenn der
++       Compiler nach einer Erklärung fragt, und es würde keine gegeben.
++   entry .explanation   der transparente Inline-Einstiegspunkt des erklärenden Makros
++   entry .explain   das Makro, das eine Suche erneut ausführt und ihr `Diagnostic` baut und darstellt
++   entry .NoCandidates   passt auf einen Fehlschlag einer impliziten Suche, die keine Kandidaten hatte, und liefert dessen Erklärung

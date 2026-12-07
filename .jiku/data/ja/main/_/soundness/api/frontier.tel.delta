@@ -1,26 +1,37 @@
 jiku 2 language
 
-!   entry .explainMissingContext   explains a failed implicit search as a tree of candidates and classpath proposals
-!       A `transparent inline given` of type `[any] => any`, marked
-!       `@scala.annotation.internal.diagnostic`, so it is a candidate in every implicit search.
-!       When tried, it repeats the search without itself: if the search succeeds, the catch-all
-!       fails, so that the compiler selects the instance itself with its type variables still
-!       open; if the search fails, the catch-all aborts with a rendered `Diagnostic` tree, which
-!       the compiler reports as the error if no other candidate succeeds. Where the search fails
-!       with the account of another given marked `@scala.annotation.internal.diagnostic`, as a
-!       lens's does when a case class has no such field, the catch-all aborts with that account
-!       and draws no tree. For a target
-!       `NotGiven[X]` it succeeds trivially, so that the compiler's per-candidate negation turns
-!       it into a failure and `NotGiven`'s own instances decide, and `NotGiven[X]` holds exactly
-!       when there is no `X`.
+@ 0 6 0 1ff96398e59b9cba0e784ab326fd42cb
++     これは、型 `[any] => any` の一つの包括的な given `explainMissingContext` を通じて動作し、この given が探索の候補となることはない。
++     探索が失敗し、コンパイラがコンテキスト値を見つからないものとして報告しようとするとき、コンパイラは求められていた型について、この包括的な given を一度だけ展開する。
++     包括的な given はそれ自身が探索をやり直し、見つからなかったものの `Diagnostic` 木を組み立て、その木を描画したものをメッセージとして中断する。
++     この包括的な given がプログラムに項を与えることはない。純粋に診断のためのものである。
+
+@ 0 9 0 03f1f6706e4f0f750423c454043d38a8
++     これはアノテーション `@scala.annotation.internal.explanation` に依存しており、このアノテーションは Soundness のビルドに使う Proscala コンパイラに存在する。
++     これを持つ given はあらゆる探索の候補から除かれるので、成功する探索は、包括的な given がスコープにあっても余分なコストを一切払わず、`summonFrom`、デフォルトの `using` 引数、`NotGiven` は、それがない場合と同じように振る舞う。
++     ただし探索が失敗すると、コンパイラはその given を展開し、それが中断時に出したメッセージを、コンパイラ自身のメッセージ（および `@implicitNotFound` のメッセージ）の代わりにそのまま報告する。
++     曖昧さによる失敗や、`@scala.annotation.internal.diagnostic` が付いた given による説明をすでに持つ失敗は、それをそのまま保つ。
++     このアノテーションを持たないコンパイラでは、この包括的な given は使えない。
+
+@ 0 12 0 10f1c4b65001ca26185cc9a3e605b659
++     コンパイラがこのアノテーションをそのように扱うのは、オプション `-Zexplanation-givens` を指定したときだけである。
++     この包括的な given には `@scala.annotation.internal.diagnostic` も付いており、そのオプションを持たないコンパイラは、オプション `-Zdiagnostic-givens` のもとでこちらに従う。その場合、包括的な given はあらゆる探索の候補となり、それなしで探索が成功するところでは必ず失敗し、探索が失敗した場合にはそのメッセージが保持される。
++     説明の内容は同じだが、連鎖の途中にある要件を根とする説明になることがあり、コンパニオンで見つかる given を通じて成功する探索は遅くなる。
++     `soundness.*` をインポートするすべてのプログラムのように、この包括的な given をスコープに持つプログラムは、二つのオプションのいずれかを付けてコンパイルしなければならず、両方を付けてコンパイルするのが最もよい。
++     どちらもなければ、この包括的な given は通常の候補である。
++     `inline` メソッドの本体では展開されないので、コンパニオンの given の代わりに選ばれ、探索の結果の型は `Nothing` になる。そこでは `*` のような演算子が `Nothing#Result is not defined in inferred type` で失敗する。
+
+@ 0 5 0 0c1ada0bf6a87ff908710d8b35be5a8c
++     `using` 節の連鎖では、説明は求められた値を根とし、連鎖をたどって、見つからないそれぞれの値にまで至る。
++     説明には上限がある。
++     深さが六を超える候補の連鎖や、一つの説明の中で 256 回を超える暗黙の探索は、たどられずに見つからないものとして報告され、描画された木は 100 行で切り詰められる。
+
 @ 0 10 0 1ab49b0c3cb578750f0bada973234071
 +   entry .explainMissingContext   失敗した暗黙の探索を、候補とクラスパス上の提案の木として説明する
-+       `@scala.annotation.internal.diagnostic` が付いた型 `[any] => any` の `transparent inline given` であり、そのためあらゆる暗黙の探索で候補となる。
-+       試されると、自身を除いて探索を繰り返す。
-+       探索が成功すれば包括的な given は失敗し、コンパイラが型変数を開いたまま自らインスタンスを選ぶようにする。
-+       探索が失敗すれば、包括的な given は描画された `Diagnostic` 木とともに中断し、他のどの候補も成功しなければ、コンパイラはそれをエラーとして報告する。
++       `@scala.annotation.internal.explanation` が付いた型 `[any] => any` の `transparent inline given` であり、そのため `-Zexplanation-givens` のもとでは、どの暗黙の探索でも候補とならず、失敗した探索に対してだけ展開される。
++       探索を繰り返し、描画された `Diagnostic` 木とともに中断し、コンパイラはそれをエラーとして報告する。
 +       探索が、`@scala.annotation.internal.diagnostic` が付いた別の given による説明とともに失敗する場合（ケースクラスにそのようなフィールドがないときのレンズの given がそうである）、包括的な given はその説明とともに中断し、木は描かない。
-+       対象が `NotGiven[X]` の場合は自明に成功する。そうすることで、コンパイラの候補ごとの否定がそれを失敗に変え、`NotGiven` 自身のインスタンスが決定し、`NotGiven[X]` は `X` がないときにちょうど成り立つ。
++       対象が `NotGiven[X]` の場合は説明を与えず、コンパイラ自身のメッセージが報告される。
 
 @ 0 7 0 1b0960efde2b2c321c235d3887d5f90b
 +   entry .render   診断の木を、見出しの下に、最大で上限の行数まで、ANSI で色付けしたテキストとして描画する
@@ -31,3 +42,10 @@ jiku 2 language
 @ 0 5 0 12945470fc64eb0300d17119ca9757c3
 +   entry .markup   診断の木を意味論的なマークアップとして描画する。`.render` が書くテキストから色を除き、構造に印を付けたもの
 +       木の周りには `tree` マーカーが、各ノードの行とその子の行の周りには `node` マーカーが置かれ、`delicious.Markup` がそれらを読む。マーカーを取り除けば同じテキストなので、プレーンテキストの読み手は何も失わない。コンパイラが `-Zsemantic-diagnostics` 付きで動くとき、説明用のマクロがこれを書く。
+
+@ 0 7 0 0c521dbc5443aa4a1639f4ffe8469ce1
++       直接使うためのものではない。
++       包括的な given からそのマクロまでのすべての段階は `transparent inline` でなければならない。型付けの間に展開されるのは transparent inline の呼び出しだけなので、transparent でない段階があると、コンパイラが説明を求めたときにマクロが展開されないまま残り、説明は何も与えられない。
++   entry .explanation   説明するマクロの、transparent inline の入口
++   entry .explain   探索をやり直し、その `Diagnostic` を組み立てて描画するマクロ
++   entry .NoCandidates   候補のなかった暗黙の探索の失敗に一致し、その説明を与える

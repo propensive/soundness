@@ -1,32 +1,60 @@
 jiku 2 language
 
-!       A `transparent inline given` of type `[any] => any`, marked
-!       `@scala.annotation.internal.diagnostic`, so it is a candidate in every implicit search.
-!       When tried, it repeats the search without itself: if the search succeeds, the catch-all
-!       fails, so that the compiler selects the instance itself with its type variables still
-!       open; if the search fails, the catch-all aborts with a rendered `Diagnostic` tree, which
-!       the compiler reports as the error if no other candidate succeeds. Where the search fails
-!       with the account of another given marked `@scala.annotation.internal.diagnostic`, as a
-!       lens's does when a case class has no such field, the catch-all aborts with that account
-!       and draws no tree. For a target
-!       `NotGiven[X]` it succeeds trivially, so that the compiler's per-candidate negation turns
-!       it into a failure and `NotGiven`'s own instances decide, and `NotGiven[X]` holds exactly
-!       when there is no `X`.
+@ 0 6 0 1ff96398e59b9cba0e784ab326fd42cb
++     Elle fonctionne au moyen d'un unique given fourre-tout, `explainMissingContext`, de type
++     `[any] => any`, qui n'est jamais candidat dans une recherche. Lorsqu'une recherche a échoué
++     et que le compilateur s'apprête à signaler la valeur contextuelle comme manquante, il
++     développe le fourre-tout une seule fois, pour le type recherché : le fourre-tout relance
++     lui-même la recherche, construit un arbre `Diagnostic` de ce qui manquait et abandonne avec
++     cet arbre rendu comme message. Le fourre-tout n'apporte jamais de terme à un programme : il
++     est purement diagnostique.
+
+@ 0 9 0 03f1f6706e4f0f750423c454043d38a8
++     Elle repose sur l'annotation `@scala.annotation.internal.explanation`, qui existe dans le
++     compilateur Proscala avec lequel Soundness est construit. Un given qui la porte est écarté
++     des candidats de toute recherche : une recherche qui réussit ne coûte donc rien de plus
++     lorsque le fourre-tout est dans la portée, et `summonFrom`, les arguments `using` par défaut
++     et `NotGiven` se comportent comme sans lui ; mais lorsqu'une recherche échoue, le
++     compilateur développe le given, et le message avec lequel celui-ci abandonne est signalé
++     tel quel à la place de celui du compilateur (et de tout `@implicitNotFound`). Un échec qui
++     est une ambiguïté, ou qui porte déjà l'explication d'un given marqué
++     `@scala.annotation.internal.diagnostic`, reste signalé comme tel. Avec un compilateur
++     dépourvu de l'annotation, le fourre-tout n'est pas utilisable.
+
+@ 0 12 0 10f1c4b65001ca26185cc9a3e605b659
++     Le compilateur ne traite ainsi l'annotation qu'avec son option `-Zexplanation-givens`. Le
++     fourre-tout est aussi marqué `@scala.annotation.internal.diagnostic`, et c'est sur cette
++     annotation que se règle un compilateur dépourvu de cette option, avec son option
++     `-Zdiagnostic-givens` : le fourre-tout est alors candidat dans toute recherche, il échoue
++     partout où la recherche réussit sans lui, et son message est conservé si la recherche
++     échoue. Les explications sont les mêmes, bien que l'une d'elles puisse avoir pour racine
++     une exigence au sein d'une chaîne, et une recherche qui réussit grâce à des givens trouvés
++     dans des compagnons est plus lente. Un programme qui a le fourre-tout dans sa portée, comme
++     tout programme qui importe `soundness.*`, doit être compilé avec l'une des deux options,
++     et gagne à l'être avec les deux. Sans aucune des deux, le fourre-tout est un candidat
++     ordinaire. Dans le corps d'une méthode `inline`, où il n'est pas développé, il est alors
++     choisi à la place d'un given d'un compagnon, et le résultat de la recherche a le type
++     `Nothing` : un opérateur tel que `*` y échoue avec
++     `Nothing#Result is not defined in inferred type`.
+
+@ 0 5 0 0c1ada0bf6a87ff908710d8b35be5a8c
++     Dans une chaîne de clauses `using`, l'explication a pour racine la valeur qui a été
++     demandée, et suit la chaîne jusqu'à chaque valeur manquante. Une explication est bornée :
++     une chaîne de candidats de plus de six niveaux, ou plus de 256 recherches implicites dans
++     une même explication, est signalée comme manquante plutôt que suivie, et l'arbre rendu est
++     coupé à 100 lignes.
+
 @ 0 9 0 02da27ac24e296aa1a92598338d96925
 +     detail
 +         Un `transparent inline given` de type `[any] => any`, marqué
-+         `@scala.annotation.internal.diagnostic`, de sorte qu'il est candidat dans toute recherche
-+         implicite. Lorsqu'il est essayé, il répète la recherche sans lui-même : si la recherche
-+         réussit, le fourre-tout échoue, afin que le compilateur sélectionne lui-même l'instance
-+         avec ses variables de type encore ouvertes ; si la recherche échoue, le fourre-tout
-+         abandonne avec un arbre `Diagnostic` rendu, que le compilateur signale comme erreur si
-+         aucun autre candidat ne réussit. Lorsque la recherche échoue avec l'explication d'un autre
-+         given marqué `@scala.annotation.internal.diagnostic`, comme le fait celui d'une lentille
-+         quand une case class n'a pas un tel champ, le fourre-tout abandonne avec cette explication
-+         et ne dessine aucun arbre. Pour une cible `NotGiven[X]`, il réussit trivialement,
-+         afin que la négation par candidat du compilateur le transforme en échec et que les propres
-+         instances de `NotGiven` décident ; `NotGiven[X]` est alors vrai exactement lorsqu'il n'y a
-+         pas de `X`.
++         `@scala.annotation.internal.explanation`, de sorte que, avec `-Zexplanation-givens`, il
++         n'est candidat dans aucune recherche implicite et n'est développé que pour une recherche
++         qui a échoué. Il répète la recherche et abandonne avec un arbre `Diagnostic` rendu, que
++         le compilateur signale comme erreur. Lorsque la recherche échoue avec l'explication d'un
++         autre given marqué `@scala.annotation.internal.diagnostic`, comme le fait celui d'une
++         lentille quand une case class n'a pas un tel champ, le fourre-tout abandonne avec cette
++         explication et ne dessine aucun arbre. Pour une cible `NotGiven[X]`, il ne donne aucune
++         explication, et c'est le message du compilateur lui-même qui est signalé.
 
 @ 0 1 0 188e10b0c8c260761ca7e138300fae63
 +   entry .render
@@ -53,3 +81,10 @@ jiku 2 language
 +         de ses enfants, tels que `delicious.Markup` les lit. Débarrassé des marqueurs, c'est le même
 +         texte, si bien qu'un lecteur de texte simple n'y perd rien. La macro d'explication l'écrit
 +         lorsque le compilateur s'exécute avec `-Zsemantic-diagnostics`.
+
+@ 0 5 0 19813f1fd1fc04a605301bc2cfbf7eb2
++   detail
++       Non destiné à un usage direct. Chaque étape entre le fourre-tout et sa macro doit être
++       `transparent inline` : seuls les appels transparent inline sont expansés pendant le
++       typage ; une étape non transparente laisserait donc la macro non expansée lorsque le
++       compilateur demande une explication, et aucune ne serait donnée.

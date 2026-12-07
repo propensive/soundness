@@ -1,32 +1,56 @@
 jiku 2 language
 
-!   entry .explainMissingContext   explains a failed implicit search as a tree of candidates and classpath proposals
-!       A `transparent inline given` of type `[any] => any`, marked
-!       `@scala.annotation.internal.diagnostic`, so it is a candidate in every implicit search.
-!       When tried, it repeats the search without itself: if the search succeeds, the catch-all
-!       fails, so that the compiler selects the instance itself with its type variables still
-!       open; if the search fails, the catch-all aborts with a rendered `Diagnostic` tree, which
-!       the compiler reports as the error if no other candidate succeeds. Where the search fails
-!       with the account of another given marked `@scala.annotation.internal.diagnostic`, as a
-!       lens's does when a case class has no such field, the catch-all aborts with that account
-!       and draws no tree. For a target
-!       `NotGiven[X]` it succeeds trivially, so that the compiler's per-candidate negation turns
-!       it into a failure and `NotGiven`'s own instances decide, and `NotGiven[X]` holds exactly
-!       when there is no `X`.
+@ 0 6 0 1ff96398e59b9cba0e784ab326fd42cb
++     Ele funciona por meio de um único given catch-all, `explainMissingContext`, do tipo
++     `[any] => any`, que nunca é candidato em uma busca. Quando uma busca falhou e o compilador
++     está prestes a relatar o valor contextual como ausente, ele expande o catch-all uma única vez,
++     para o tipo que era buscado: o próprio catch-all executa a busca de novo, constrói uma árvore
++     `Diagnostic` do que estava ausente e aborta com essa árvore renderizada como mensagem. O
++     catch-all nunca contribui com um termo para um programa: ele é puramente diagnóstico.
+
+@ 0 9 0 03f1f6706e4f0f750423c454043d38a8
++     Ele depende da anotação `@scala.annotation.internal.explanation`, que existe no compilador
++     Proscala com que o Soundness é construído. Um given que a carrega fica fora dos candidatos de
++     toda busca, então uma busca que tem sucesso não custa nada a mais com o catch-all em escopo,
++     e `summonFrom`, argumentos `using` padrão e `NotGiven` se comportam como sem ele; mas, quando
++     uma busca falha, o compilador expande o given, e a mensagem com que ele aborta é relatada
++     literalmente no lugar da do próprio compilador (e de qualquer `@implicitNotFound`). Uma falha
++     que é uma ambiguidade, ou que já tem o relato de um given marcado com
++     `@scala.annotation.internal.diagnostic`, mantém a sua própria mensagem. Sob um compilador sem
++     a anotação, o catch-all não pode ser usado.
+
+@ 0 12 0 10f1c4b65001ca26185cc9a3e605b659
++     O compilador só trata a anotação assim sob sua opção `-Zexplanation-givens`. O catch-all
++     também é marcado com `@scala.annotation.internal.diagnostic`, que é pelo que se guia um
++     compilador sem essa opção, sob sua opção `-Zdiagnostic-givens`: o catch-all é então candidato
++     em toda busca, falha sempre que a busca tem sucesso sem ele, e sua mensagem é guardada se a
++     busca falha. As explicações são as mesmas, embora uma delas possa ter como raiz um requisito
++     dentro de uma cadeia, e uma busca que tem sucesso por meio de givens encontrados em objetos
++     companheiros seja mais lenta. Um programa que tenha o catch-all em escopo, como todo programa
++     que importa `soundness.*`, precisa ser compilado com uma das duas opções, e o melhor é
++     compilá-lo com ambas. Sem nenhuma delas, o catch-all é um candidato comum. No corpo
++     de um método `inline`, onde não é expandido, ele é então escolhido no lugar de um given de
++     um objeto companheiro, e o resultado da busca tem o tipo `Nothing`: um operador como `*`
++     falha ali com `Nothing#Result is not defined in inferred type`.
+
+@ 0 5 0 0c1ada0bf6a87ff908710d8b35be5a8c
++     Em uma cadeia de cláusulas `using`, a explicação tem como raiz o valor que foi pedido e
++     segue a cadeia para baixo até cada valor ausente. Uma explicação é limitada: uma cadeia de
++     candidatos com mais de seis níveis de profundidade, ou mais de 256 buscas implícitas em uma
++     explicação, é relatada como ausente em vez de ser seguida, e a árvore renderizada é cortada
++     em 100 linhas.
+
 @ 0 10 0 1ab49b0c3cb578750f0bada973234071
 +   entry .explainMissingContext   explica uma busca implícita que falhou como uma árvore de candidatos e de propostas do classpath
 +       Um `transparent inline given` do tipo `[any] => any`, marcado com
-+       `@scala.annotation.internal.diagnostic`, de modo que é candidato em toda busca implícita.
-+       Quando tentado, ele repete a busca sem si mesmo: se a busca tem sucesso, o catch-all
-+       falha, para que o próprio compilador selecione a instância com suas variáveis de tipo
-+       ainda abertas; se a busca falha, o catch-all aborta com uma árvore `Diagnostic`
-+       renderizada, que o compilador relata como o erro se nenhum outro candidato tiver sucesso.
-+       Quando a busca falha com o relato de outro given marcado com
++       `@scala.annotation.internal.explanation`, de modo que, sob `-Zexplanation-givens`, não é
++       candidato em nenhuma busca implícita e só é expandido para uma busca que falhou. Ele repete
++       a busca e aborta com uma árvore `Diagnostic` renderizada, que o compilador relata como o
++       erro. Quando a busca falha com o relato de outro given marcado com
 +       `@scala.annotation.internal.diagnostic`, como faz a de uma lente quando uma case class não
 +       tem tal campo, o catch-all aborta com esse relato e não desenha árvore alguma.
-+       Para um alvo `NotGiven[X]`, ele tem sucesso trivialmente, para que a negação por candidato
-+       do compilador o transforme em uma falha e as próprias instâncias de `NotGiven` decidam, e
-+       `NotGiven[X]` vale exatamente quando não há `X`.
++       Para um alvo `NotGiven[X]`, ele não dá relato algum, e a mensagem do próprio compilador é
++       relatada.
 
 @ 0 7 0 1b0960efde2b2c321c235d3887d5f90b
 +   entry .render   renderiza uma árvore de diagnóstico como texto com cores ANSI, sob um título, até um limite de linhas
@@ -43,3 +67,12 @@ jiku 2 language
 +       seus filhos, como `delicious.Markup` os lê. Sem os marcadores é o mesmo texto, então um leitor
 +       de texto simples não perde nada. A macro de explicação escreve isso quando o compilador roda
 +       com `-Zsemantic-diagnostics`.
+
+@ 0 7 0 0c521dbc5443aa4a1639f4ffe8469ce1
++       Não é para uso direto. Todo passo do catch-all até sua macro deve ser
++       `transparent inline`: só chamadas transparent inline são expandidas durante a tipagem,
++       então um passo não transparente deixaria a macro sem expandir quando o compilador pede uma
++       explicação, e nenhuma seria dada.
++   entry .explanation   o ponto de entrada transparent inline da macro de explicação
++   entry .explain   a macro que executa uma busca de novo e constrói e renderiza seu `Diagnostic`
++   entry .NoCandidates   casa uma falha de busca implícita que não teve candidatos, dando sua explicação
