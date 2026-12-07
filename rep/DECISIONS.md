@@ -3444,9 +3444,10 @@ compiler generates for each specialization has an empty capture set, whatever th
 generated from declares. Without `Mutable`, each `var` is then rejected unless it is
 `@untrackedCaptures`.
 
-Tag `[specialized-interface]`; 5 sites, all the state of `Unboxed.Filler`. The proof beside
-them: a filler is constructed only by a `Map.Shape`, handed straight to a `Map.Builder`, and
-reached only through it, and `Map.Builder` is the tracked, exclusive capability that `Map.build`
+Tag `[specialized-interface]`; 9 sites, all the state of `Unboxed.Filler` (5) and of
+`Unboxed.Gatherer` (4), its counterpart for a set. The proof beside them: a filler is
+constructed only by a `Map.Shape`, handed straight to a `Map.Builder` or a `Set.Builder`, and
+reached only through it, and the builder is the tracked, exclusive capability that `build`
 lends to its block. Retiring them needs generated specialization interfaces to carry their
 trait's capture set, a compiler change.
 

@@ -913,3 +913,49 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
           Set.build[Int] { set => later = () => set.add(1) }
           later()
       . assert(!_.nil)
+
+    suite(m"Unboxed keys of the smaller primitives"):
+      def table(collection: Any): Text = collection.getClass.getSimpleName.nn.tt
+      def keyed[key, value](map: Map[key, value]): Text = table(map.stdlib)
+      def held[element](set: Set[element]): Text = table(set.stdlib)
+
+      test(m"a set of integers is a table of them, with no values"):
+        held(Set.build[Int] { set => List(3, 0, -3).each(set.add(_)) })
+      . assert(_ == t"IntRoster")
+
+      test(m"a map from characters keeps its keys unboxed"):
+        val map = Map.build[Char, Text]: map =>
+          map('a') = t"Antony"
+          map('c') = t"Cleopatra"
+          map(0.toChar) = t"nobody"
+          map('a') = t"Agrippa"
+
+        (keyed(map), map.size, map.at('a'), map.at('c'), map.at(0.toChar), map.at('b'))
+      . assert(_ == (t"CharRef", 3, t"Agrippa", t"Cleopatra", t"nobody", Unset))
+
+      test(m"a map from bytes finds every byte"):
+        val map = Map.build[Byte, Int] { map => for n <- -128 to 127 do map(n.toByte) = n }
+        (keyed(map), map.size, (-128 to 127).forall { n => map.at(n.toByte) == n })
+      . assert(_ == (t"ByteRef", 256, true))
+
+      test(m"a map from shorts finds the extremes and zero"):
+        val map = Map.build[Short, Text]: map =>
+          map(Short.MinValue) = t"least"
+          map(0.toShort) = t"none"
+          map(Short.MaxValue) = t"most"
+
+        (keyed(map), map.at(Short.MinValue), map.at(0.toShort), map.at(Short.MaxValue),
+            map.at(1.toShort))
+      . assert(_ == (t"ShortRef", t"least", t"none", t"most", Unset))
+
+      test(m"a set of characters holds each once"):
+        val set = Set.build[Char] { set => t"mississippi".s.foreach(set.add(_)) }
+        (held(set), Set.size(set), Set.has(set, 's'), Set.has(set, 'x'))
+      . assert(_ == (t"CharRoster", 4, true, false))
+
+      test(m"an unboxed set equals a literal and is traversed whole"):
+        val set = Set.build[Long] { set => List(0L, 5L, -5L, 5L).each(set.add(_)) }
+        var total = 0L
+        Set.iterator(set).foreach { element => total += element + 1 }
+        (set == Set(0L, 5L, -5L), Set(0L, 5L, -5L) == set, total, Set.iterator(set).size)
+      . assert(_ == (true, true, 3L, 3))

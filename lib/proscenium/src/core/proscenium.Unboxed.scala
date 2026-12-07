@@ -44,8 +44,10 @@ import scala.specialize.Specialized
 //
 // `Table` and `Filler` are specialized traits: each is written once, for any key and value,
 // and a class which extends one at particular types gets a copy of its body compiled for
-// them. The classes below are those copies, for `Int` and `Long` keys with `Int`, `Long`,
-// `Double` and any other values; a map of any other types is the generic table.
+// them. The classes at the end are those copies: for `Int` and `Long` keys with `Int`,
+// `Long`, `Double` and any other values, and for `Char`, `Short` and `Byte` keys with values
+// of any type. `Roster` and `Gatherer` are the same for a set, of any of those five as its
+// elements. A map or a set of any other types is the generic table.
 //
 // A key is its own hash, so there is no array of hashes, and equality is `==` on the
 // primitive, which is what the universal table means by it for keys of one type. An empty
@@ -58,19 +60,28 @@ import scala.specialize.Specialized
 object Unboxed:
   // A key's slot in a table of `1 << (32 - shift)` slots.
   inline def spread[key](key: key, shift: Int): Int = inline erasedValue[key] match
-    case _: Int  => (key.asInstanceOf[Int]*0x9E3779B9) >>> shift
-    case _: Long => ((key.asInstanceOf[Long]*0x9E3779B97F4A7C15L) >>> 32).toInt >>> shift
+    case _: Int   => (key.asInstanceOf[Int]*0x9E3779B9) >>> shift
+    case _: Long  => ((key.asInstanceOf[Long]*0x9E3779B97F4A7C15L) >>> 32).toInt >>> shift
+    case _: Char  => (key.asInstanceOf[Char].toInt*0x9E3779B9) >>> shift
+    case _: Short => (key.asInstanceOf[Short].toInt*0x9E3779B9) >>> shift
+    case _: Byte  => (key.asInstanceOf[Byte].toInt*0x9E3779B9) >>> shift
 
   // The key which marks an empty slot.
   inline def blank[key]: key = inline erasedValue[key] match
-    case _: Int  => 0.asInstanceOf[key]
-    case _: Long => 0L.asInstanceOf[key]
+    case _: Int   => 0.asInstanceOf[key]
+    case _: Long  => 0L.asInstanceOf[key]
+    case _: Char  => 0.toChar.asInstanceOf[key]
+    case _: Short => 0.toShort.asInstanceOf[key]
+    case _: Byte  => 0.toByte.asInstanceOf[key]
 
   inline def array[element](size: Int): scala.Array[element]^ =
     inline erasedValue[element] match
       case _: Int    => new scala.Array[Int](size).asInstanceOf[scala.Array[element]^]
       case _: Long   => new scala.Array[Long](size).asInstanceOf[scala.Array[element]^]
       case _: Double => new scala.Array[Double](size).asInstanceOf[scala.Array[element]^]
+      case _: Char   => new scala.Array[Char](size).asInstanceOf[scala.Array[element]^]
+      case _: Short  => new scala.Array[Short](size).asInstanceOf[scala.Array[element]^]
+      case _: Byte   => new scala.Array[Byte](size).asInstanceOf[scala.Array[element]^]
       case _         => new scala.Array[Any](size).asInstanceOf[scala.Array[element]^]
 
   // What generic code may ask of a filler, whatever its types: the same operations, boxed.
@@ -79,6 +90,13 @@ object Unboxed:
     def holds(key: Any): Boolean
     def place(key: Any, value: Any): Unit
     def finish(): sci.Map[Any, Any]
+
+  // The same of a set's filler.
+  trait BoxedSet:
+    def held: Int
+    def holds(element: Any): Boolean
+    def include(element: Any): Unit
+    def finish(): sci.Set[Any]
 
   // The table. `keys` and `values` have one slot more than the table's capacity: the last is
   // the key zero's, in use if `zeroed`.
@@ -283,9 +301,162 @@ object Unboxed:
 
     def finish(): sci.Map[Any, Any] = result().asInstanceOf[sci.Map[Any, Any]]
 
-  // The copies: a table and its filler for each pair of types. Each is the trait's body,
-  // compiled for those types, and nothing else.
+  // A set's table: the map's, without the values. Whether the element zero is a member is
+  // `zeroed`, and needs no slot.
+  inline trait Roster[element: Specialized]
+    ( keys: scala.Array[element]^{}, shift: Int, count: Int, zeroed: Boolean )
+  extends sci.Set[element]:
 
+    // [synchronized] the tree is a cache of what the table already determines: racing threads
+    // build equal trees, and `@volatile` publishes whichever is kept safely
+    @scala.caps.unsafe.untrackedCaptures
+    @volatile
+    private var tree: sci.Set[element] | Null = null
+
+    private def persistent: sci.Set[element] =
+      val cached = tree
+
+      if cached != null then cached else
+        val builder = sci.HashSet.newBuilder[element]
+        foreach: element => builder.addOne(element)
+        val built = builder.result()
+        tree = built
+        built
+
+    def contains(element: element): Boolean =
+      if element == blank[element] then zeroed else
+        val mask = keys.length - 1
+        var index = spread[element](element, shift)
+        var result = 0
+
+        // Bounded by the load: at most half the slots are occupied.
+        while result == 0 do
+          val found = keys(index)
+
+          if found == element then result = 1
+          else if found == blank[element] then result = -1
+          else index = (index + 1) & mask
+
+        result > 0
+
+    override def size: Int = count
+    override def knownSize: Int = count
+    override def isEmpty: Boolean = count == 0
+
+    def iterator: scala.collection.Iterator[element] =
+      val members = scala.collection.Iterator.range(0, keys.length).map(keys(_))
+      val present = members.filter(_ != blank[element])
+      if zeroed then scala.collection.Iterator.single(blank[element]) ++ present else present
+
+    override def foreach[result](lambda: element => result): Unit =
+      var index = 0
+
+      // Bounded by the table.
+      while index < keys.length do
+        val element = keys(index)
+        if element != blank[element] then lambda(element)
+        index += 1
+
+      if zeroed then lambda(blank[element])
+
+    // Adding an element that is there, or removing one that is not, changes nothing, and so
+    // builds nothing.
+    def incl(element: element): sci.Set[element] =
+      if contains(element) then this else persistent.incl(element)
+
+    def excl(element: element): sci.Set[element] =
+      if contains(element) then persistent.excl(element) else this
+
+  // The set's table while it is being filled: `Filler`, without the values. Its state is
+  // untracked for the same reason, and is held only by a `Set.Builder`.
+  inline trait Gatherer[element: Specialized] extends BoxedSet:
+    // [specialized-interface] held only by a tracked `Set.Builder`, which alone writes to it
+    @scala.caps.unsafe.untrackedCaptures
+    private var keys: scala.Array[element]^ = array[element](16)
+
+    // [specialized-interface] held only by a tracked `Set.Builder`, which alone writes to it
+    @scala.caps.unsafe.untrackedCaptures
+    private var shift: Int = 28
+
+    // [specialized-interface] held only by a tracked `Set.Builder`, which alone writes to it
+    @scala.caps.unsafe.untrackedCaptures
+    private var count: Int = 0
+
+    // [specialized-interface] held only by a tracked `Set.Builder`, which alone writes to it
+    @scala.caps.unsafe.untrackedCaptures
+    private var zeroed: Boolean = false
+
+    // The set of the right class over the array, which is frozen.
+    protected def roster
+      ( keys: scala.Array[element]^{}, shift: Int, count: Int, zeroed: Boolean )
+    :   sci.Set[element]
+
+    def size: Int = count
+
+    def has(element: element): Boolean =
+      if element == blank[element] then zeroed else
+        val mask = keys.length - 1
+        var index = spread[element](element, shift)
+        var result = 0
+
+        // Bounded by the load.
+        while result == 0 do
+          val found = keys(index)
+
+          if found == element then result = 1
+          else if found == blank[element] then result = -1
+          else index = (index + 1) & mask
+
+        result > 0
+
+    private def grow(): Unit =
+      val capacity = keys.length
+      val keys2 = array[element](capacity << 1)
+      val mask = (capacity << 1) - 1
+      var from = 0
+
+      // Bounded by the table; the probe within by the load.
+      while from < capacity do
+        val element = keys(from)
+
+        if element != blank[element] then
+          var index = spread[element](element, shift - 1)
+          while keys2(index) != blank[element] do index = (index + 1) & mask
+          keys2(index) = element
+
+        from += 1
+
+      keys = keys2
+      shift -= 1
+
+    def add(element: element): Unit =
+      if element == blank[element] then
+        if !zeroed then count += 1
+        zeroed = true
+      else
+        if (count + 1) << 1 > keys.length then grow()
+        val mask = keys.length - 1
+        var index = spread[element](element, shift)
+
+        // Bounded by the load.
+        while keys(index) != blank[element] && keys(index) != element do
+          index = (index + 1) & mask
+
+        if keys(index) == blank[element] then count += 1
+        keys(index) = element
+
+    def result(): sci.Set[element] =
+      // [transfer] freeze: the builder's block has returned, retiring every writer
+      val frozen = scala.caps.unsafe.unsafeAssumePure(keys)
+      roster(frozen, shift, count, zeroed)
+
+    def held: Int = count
+    def holds(element: Any): Boolean = has(element.asInstanceOf[element])
+    def include(element: Any): Unit = add(element.asInstanceOf[element])
+    def finish(): sci.Set[Any] = result().asInstanceOf[sci.Set[Any]]
+
+  // The copies: a table and its filler for each pair of types, and a set's for each element
+  // type. Each is the trait's body, compiled for those types, and nothing else.
   final class IntInt
     ( keys:   scala.Array[Int]^{},
       values: scala.Array[Int]^{},
@@ -437,3 +608,105 @@ object Unboxed:
     :   sci.Map[Long, Any] =
 
       new LongRef(keys, values, shift, count, zeroed)
+
+  final class CharRef
+    ( keys:   scala.Array[Char]^{},
+      values: scala.Array[Any]^{},
+      shift:  Int,
+      count:  Int,
+      zeroed: Boolean )
+  extends sci.AbstractMap[Char, Any], Table[Char, Any](keys, values, shift, count, zeroed)
+
+  final class CharRefFiller extends Filler[Char, Any]:
+    protected def table
+      ( keys:   scala.Array[Char]^{},
+        values: scala.Array[Any]^{},
+        shift:  Int,
+        count:  Int,
+        zeroed: Boolean )
+    :   sci.Map[Char, Any] =
+
+      new CharRef(keys, values, shift, count, zeroed)
+
+  final class ShortRef
+    ( keys:   scala.Array[Short]^{},
+      values: scala.Array[Any]^{},
+      shift:  Int,
+      count:  Int,
+      zeroed: Boolean )
+  extends sci.AbstractMap[Short, Any], Table[Short, Any](keys, values, shift, count, zeroed)
+
+  final class ShortRefFiller extends Filler[Short, Any]:
+    protected def table
+      ( keys:   scala.Array[Short]^{},
+        values: scala.Array[Any]^{},
+        shift:  Int,
+        count:  Int,
+        zeroed: Boolean )
+    :   sci.Map[Short, Any] =
+
+      new ShortRef(keys, values, shift, count, zeroed)
+
+  final class ByteRef
+    ( keys:   scala.Array[Byte]^{},
+      values: scala.Array[Any]^{},
+      shift:  Int,
+      count:  Int,
+      zeroed: Boolean )
+  extends sci.AbstractMap[Byte, Any], Table[Byte, Any](keys, values, shift, count, zeroed)
+
+  final class ByteRefFiller extends Filler[Byte, Any]:
+    protected def table
+      ( keys:   scala.Array[Byte]^{},
+        values: scala.Array[Any]^{},
+        shift:  Int,
+        count:  Int,
+        zeroed: Boolean )
+    :   sci.Map[Byte, Any] =
+
+      new ByteRef(keys, values, shift, count, zeroed)
+
+  final class IntRoster(keys: scala.Array[Int]^{}, shift: Int, count: Int, zeroed: Boolean)
+  extends sci.AbstractSet[Int], Roster[Int](keys, shift, count, zeroed)
+
+  final class IntGatherer extends Gatherer[Int]:
+    protected def roster(keys: scala.Array[Int]^{}, shift: Int, count: Int, zeroed: Boolean)
+    :   sci.Set[Int] =
+
+      new IntRoster(keys, shift, count, zeroed)
+
+  final class LongRoster(keys: scala.Array[Long]^{}, shift: Int, count: Int, zeroed: Boolean)
+  extends sci.AbstractSet[Long], Roster[Long](keys, shift, count, zeroed)
+
+  final class LongGatherer extends Gatherer[Long]:
+    protected def roster(keys: scala.Array[Long]^{}, shift: Int, count: Int, zeroed: Boolean)
+    :   sci.Set[Long] =
+
+      new LongRoster(keys, shift, count, zeroed)
+
+  final class CharRoster(keys: scala.Array[Char]^{}, shift: Int, count: Int, zeroed: Boolean)
+  extends sci.AbstractSet[Char], Roster[Char](keys, shift, count, zeroed)
+
+  final class CharGatherer extends Gatherer[Char]:
+    protected def roster(keys: scala.Array[Char]^{}, shift: Int, count: Int, zeroed: Boolean)
+    :   sci.Set[Char] =
+
+      new CharRoster(keys, shift, count, zeroed)
+
+  final class ShortRoster(keys: scala.Array[Short]^{}, shift: Int, count: Int, zeroed: Boolean)
+  extends sci.AbstractSet[Short], Roster[Short](keys, shift, count, zeroed)
+
+  final class ShortGatherer extends Gatherer[Short]:
+    protected def roster(keys: scala.Array[Short]^{}, shift: Int, count: Int, zeroed: Boolean)
+    :   sci.Set[Short] =
+
+      new ShortRoster(keys, shift, count, zeroed)
+
+  final class ByteRoster(keys: scala.Array[Byte]^{}, shift: Int, count: Int, zeroed: Boolean)
+  extends sci.AbstractSet[Byte], Roster[Byte](keys, shift, count, zeroed)
+
+  final class ByteGatherer extends Gatherer[Byte]:
+    protected def roster(keys: scala.Array[Byte]^{}, shift: Int, count: Int, zeroed: Boolean)
+    :   sci.Set[Byte] =
+
+      new ByteRoster(keys, shift, count, zeroed)

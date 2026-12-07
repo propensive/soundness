@@ -82,7 +82,8 @@ object Set extends scala.caps.Pure:
     ( using discernible: element is Discernible, shape: Map.Shape[element, Any] )
   :   Set[element] =
 
-    val filler: Unboxed.Boxed | Null = if discernible.native then shape.filler() else null
+    val filler: Unboxed.BoxedSet | Null =
+      if discernible.native then shape.gatherer() else null
 
     val builder: Builder[element]^ =
       if filler != null then new Builder[element](null, filler)
@@ -92,24 +93,27 @@ object Set extends scala.caps.Pure:
     lambda(builder)
     of(builder.result())
 
-  // The set while it is being filled: a `Map.Builder` whose keys are the elements. One with
-  // a `filler` is filling an unboxed table, which `add` reaches directly where it knows the
-  // element type.
+  // The set while it is being filled. One with a `filler` is filling an unboxed table, which
+  // `add` reaches directly where it knows the element type; any other is a `Map.Builder`
+  // whose keys are the elements.
   final class Builder[element] private[proscenium]
-    ( policy: Hashtable.Policy | Null, val filler: Unboxed.Boxed | Null )
+    ( policy: Hashtable.Policy | Null, val filler: Unboxed.BoxedSet | Null )
   extends scala.caps.Mutable:
-    private val entries: Map.Builder[element, Any]^ =
-      new Map.Builder[element, Any](policy, filler)
+    private val entries: Map.Builder[element, Any]^ = new Map.Builder[element, Any](policy)
 
-    def size: Int = entries.size
-    def has(element: element): Boolean = entries.defines(element)
+    def size: Int = if filler != null then filler.held else entries.size
+
+    def has(element: element): Boolean =
+      if filler != null then filler.holds(element) else entries.defines(element)
 
     // Adds an element, boxed. `set.add(element)` is the extension below, which comes here
     // unless it can do better.
-    update def put(element: element): Unit = entries.put(element, ())
+    update def put(element: element): Unit =
+      if filler != null then filler.include(element) else entries.put(element, ())
 
     private[proscenium] update def result(): sci.Set[element] =
-      new KeyedSet[element](entries.result(), policy)
+      if filler != null then filler.finish().asInstanceOf[sci.Set[element]]
+      else new KeyedSet[element](entries.result(), policy)
 
   // `set.add(element)` on a builder. Where the element type is known to be that of an unboxed
   // table, and the builder is filling one, the element is written to it as a primitive. (The
@@ -119,12 +123,24 @@ object Set extends scala.caps.Pure:
     inline def add(element: element): Unit =
       scala.compiletime.summonFrom:
         case given (`element` =:= Int) => builder.filler match
-          case filler: Unboxed.IntRefFiller => filler.put(element.asInstanceOf[Int], ())
-          case _                            => builder.put(element)
+          case filler: Unboxed.IntGatherer => filler.add(element.asInstanceOf[Int])
+          case _                           => builder.put(element)
 
         case given (`element` =:= Long) => builder.filler match
-          case filler: Unboxed.LongRefFiller => filler.put(element.asInstanceOf[Long], ())
-          case _                             => builder.put(element)
+          case filler: Unboxed.LongGatherer => filler.add(element.asInstanceOf[Long])
+          case _                           => builder.put(element)
+
+        case given (`element` =:= Char) => builder.filler match
+          case filler: Unboxed.CharGatherer => filler.add(element.asInstanceOf[Char])
+          case _                           => builder.put(element)
+
+        case given (`element` =:= Short) => builder.filler match
+          case filler: Unboxed.ShortGatherer => filler.add(element.asInstanceOf[Short])
+          case _                           => builder.put(element)
+
+        case given (`element` =:= Byte) => builder.filler match
+          case filler: Unboxed.ByteGatherer => filler.add(element.asInstanceOf[Byte])
+          case _                           => builder.put(element)
 
         case _ =>
           builder.put(element)

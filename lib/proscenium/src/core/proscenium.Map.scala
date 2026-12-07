@@ -129,8 +129,32 @@ object Map extends scala.caps.Pure:
     private[proscenium] object IntKeys extends Shape[Int, Any]:
       private[proscenium] def filler(): Unboxed.Boxed | Null = new Unboxed.IntRefFiller()
 
+      private[proscenium] override def gatherer(): Unboxed.BoxedSet | Null =
+        new Unboxed.IntGatherer()
+
     private[proscenium] object LongKeys extends Shape[Long, Any]:
       private[proscenium] def filler(): Unboxed.Boxed | Null = new Unboxed.LongRefFiller()
+
+      private[proscenium] override def gatherer(): Unboxed.BoxedSet | Null =
+        new Unboxed.LongGatherer()
+
+    private[proscenium] object CharKeys extends Shape[Char, Any]:
+      private[proscenium] def filler(): Unboxed.Boxed | Null = new Unboxed.CharRefFiller()
+
+      private[proscenium] override def gatherer(): Unboxed.BoxedSet | Null =
+        new Unboxed.CharGatherer()
+
+    private[proscenium] object ShortKeys extends Shape[Short, Any]:
+      private[proscenium] def filler(): Unboxed.Boxed | Null = new Unboxed.ShortRefFiller()
+
+      private[proscenium] override def gatherer(): Unboxed.BoxedSet | Null =
+        new Unboxed.ShortGatherer()
+
+    private[proscenium] object ByteKeys extends Shape[Byte, Any]:
+      private[proscenium] def filler(): Unboxed.Boxed | Null = new Unboxed.ByteRefFiller()
+
+      private[proscenium] override def gatherer(): Unboxed.BoxedSet | Null =
+        new Unboxed.ByteGatherer()
 
     // For any types: the generic table.
     trait Generic extends scala.caps.Pure:
@@ -140,6 +164,9 @@ object Map extends scala.caps.Pure:
     trait Keyed extends Generic:
       given intKeyed: [value] => Shape[Int, value] = IntKeys.asInstanceOf[Shape[Int, value]]
       given longKeyed: [value] => Shape[Long, value] = LongKeys.asInstanceOf[Shape[Long, value]]
+      given charKeyed: [value] => Shape[Char, value] = CharKeys.asInstanceOf[Shape[Char, value]]
+      given shortKeyed: [value] => Shape[Short, value] = ShortKeys.asInstanceOf[Shape[Short, value]]
+      given byteKeyed: [value] => Shape[Byte, value] = ByteKeys.asInstanceOf[Shape[Byte, value]]
 
     given intInt: Shape[Int, Int]:
       private[proscenium] def filler(): Unboxed.Boxed | Null = new Unboxed.IntIntFiller()
@@ -164,6 +191,9 @@ object Map extends scala.caps.Pure:
   sealed abstract class Shape[key, value] extends scala.caps.Pure:
     // A new filler of the unboxed table, or `null` for the generic one.
     private[proscenium] def filler(): Unboxed.Boxed | Null
+
+    // A new filler of the unboxed set of these keys, or `null` if they have none.
+    private[proscenium] def gatherer(): Unboxed.BoxedSet | Null = null
 
   // The instance a map carries, if it keeps its keys by one other than `==` and `##`.
   private def policy(map: sci.Map[?, ?]): Hashtable.Policy | Null =
@@ -436,6 +466,18 @@ object Map extends scala.caps.Pure:
               filler.put(key.asInstanceOf[Long], value)
 
             case _ => builder.put(key, value)
+
+        case given (`key` =:= Char) => builder.filler match
+          case filler: Unboxed.CharRefFiller => filler.put(key.asInstanceOf[Char], value)
+          case _                            => builder.put(key, value)
+
+        case given (`key` =:= Short) => builder.filler match
+          case filler: Unboxed.ShortRefFiller => filler.put(key.asInstanceOf[Short], value)
+          case _                            => builder.put(key, value)
+
+        case given (`key` =:= Byte) => builder.filler match
+          case filler: Unboxed.ByteRefFiller => filler.put(key.asInstanceOf[Byte], value)
+          case _                            => builder.put(key, value)
 
         case _ =>
           builder.put(key, value)
