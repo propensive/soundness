@@ -78,6 +78,16 @@ object Region:
     val region: Region[medium] = storage.asInstanceOf[AnyRef]
     lambda(region)(Interval.zerary(start, end).asInstanceOf[Interval in region.type])
 
+  // The whole of a byte array as a region, for a consumer which holds an array and not a
+  // stream or a cursor (Phalanx's loops over a `Data`). Any reference which may read the array
+  // will do, and nothing of it is kept once the lambda has returned.
+  inline def spanning[result](bytes: Array[Byte]^{caps.any.rd})
+    ( inline lambda: (region: Region[Data]) => (Interval in region.type) => result )
+  :   result =
+
+    // [java-boundary] the region is read, never written, and the array is not retained
+    over[Data, result](using Addressable.bytes)(Array.unsafeJvm(bytes), 0, bytes.length)(lambda)
+
   extension [medium](region: Region[medium])(using addressable: medium is Addressable)
     // Total: only branded ordinals are accepted, and only the trusted combinators produce them.
     inline def apply(index: Ordinal in region.type): addressable.Operand =

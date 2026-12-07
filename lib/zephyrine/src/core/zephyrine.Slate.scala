@@ -61,6 +61,14 @@ object Slate:
     val slate: Slate[medium] = storage.asInstanceOf[AnyRef]
     lambda(slate)(Interval.zerary(start, end).asInstanceOf[Interval in slate.type])
 
+  // The whole of an exclusive byte array as a slate: the writable twin of `Region.spanning`.
+  inline def spanning[result](bytes: Array[Byte]^)
+    ( inline lambda: (slate: Slate[Data]) => (Interval in slate.type) => result )
+  :   result =
+
+    val size = bytes.length
+    over[Data, result](using Addressable.bytes)(bytes.raw, 0, size)(lambda)
+
   extension [medium](slate: Slate[medium])(using addressable: medium is Addressable)
     inline def update(index: Ordinal in slate.type, operand: addressable.Operand): Unit =
       val ordinal: Ordinal = index
