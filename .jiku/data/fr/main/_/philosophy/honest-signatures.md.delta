@@ -1,5 +1,12 @@
 jiku 2 language
 
+@ 0 3 0 18f0220f4715505817d841918539e005
++ Ni erreur, ni contexte, ni capacité — parce qu'afficher une valeur, en général, n'en demande
++ aucune. Il en va de même de `Decodable`, qui ne déclare aucune erreur. Une instance qui a
++ *effectivement* besoin de quelque chose le déclare dans sa propre signature, là où c'est vrai :
+
+% 0 1 0 1fb9bee0b40c6c38012a13a7723dd0f2
+
 @ 0 2 0 0c5a258a72eab7b30bb99e8e54ada5c1
 + Le mode d'échec est facile à reconnaître une fois nommé. Une interface est élargie pour que
 + l'implémentation la plus exigeante y trouve sa place :

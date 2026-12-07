@@ -1,5 +1,18 @@
 jiku 2 language
 
+@ 0 11 0 12be3e04fd714ac313b3c6d6d8533b03
++ column  동사
++ column  하는 일
++ column  타입클래스
++ row  `read`  소스를 값으로 읽음  `Readable`
++ row  `as`  디코딩함  `Decodable`
++ row  `show`  사람을 위해 렌더링함  `Showable`
++ row  `inspect`  프로그래머를 위해 렌더링함  `Inspectable`
++ row  `in`  형식으로 인코딩함  `Encodable`
++ row  `source`  값을 스트림으로 노출함  `Streamable`
++ row  `digest`  해시함  `Digestible`
++ row  `serialize`  바이트를 기수 인코딩으로 렌더링함  `Serializable`
+
 @ 0 3 0 0e984adb3e9ef6d901bd4d4c2f5a5a74
 + **타입클래스가 의미를 제공합니다.** `read`는 `Readable` 인스턴스에서 동작을 얻는 하나의
 + 메서드이고, `as`는 `Decodable`에서, `show`는 `Showable`에서 얻습니다. 메서드는 구현이 아니라

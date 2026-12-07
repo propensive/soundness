@@ -1,19 +1,11 @@
 jiku 2 language
 
-! Soundness uses infix types throughout, so that a type reads as a phrase rather than a
-! tangle of brackets. Written as prepositions and verbs — `Path on Linux`, `Html of
-! "br"`, `Text is Decodable in Json`, `Quantity is Multiplicable by Duration`, a method
-! that `raises HttpError` or `logs ExecEvent` — they let a signature say in plain words
-! what a value is and what an operation needs, which is part of making code read like
-! [elegant prose](elegant-prose.md). Their real power is that they
-! [compose](composability.md): each adds one more clause to a type without nesting, so
-! `Html.Element of "ul" over "li" in Whatwg` builds up exactly as an English description
-! would, and the same `of`, `in`, `by`, or `over` carries the same meaning wherever it
-! appears. A reader who has understood one such type can read the next by analogy, and a
-! writer can describe a precise type by naming its parts in turn rather than assembling a
-! deeply parameterized one.
 @ 0 12 0 09951465c4443a1e041d820d1e49d337
 + Soundness は全体を通じて中置型を使うので、型は括弧のもつれではなく句として読める。
-+ 前置詞と動詞として書かれた型（`Path on Linux`、`Html of "br"`、`Text is Decodable in Json`、`Quantity is Multiplicable by Duration`、`raises HttpError` や `logs ExecEvent` するメソッド）によって、シグネチャは値が何であり、操作が何を必要とするかを平易な言葉で述べられる。これはコードを[優雅な散文](elegant-prose.md)のように読めるようにすることの一部である。
-+ その本当の力は、[合成できる](composability.md)ことにある。それぞれが入れ子なしに型に節を一つ加えるので、`Html.Element of "ul" over "li" in Whatwg` はちょうど英語の記述と同じように組み上がり、同じ `of`、`in`、`by`、`over` は現れる場所にかかわらず同じ意味を運ぶ。
++ 前置詞と動詞として書かれた型（`Path on Linux`、`Html of "br"`、`Text is Decodable in Json`、
++ `Quantity is Multiplicable by Duration`、`raises Http.Error` や `logs Exec.Event` するメソッド）によって、シグネチャは値が何であり、
++ 操作が何を必要とするかを平易な言葉で述べられる。これはコードを[優雅な散文](elegant-prose.md)のように読めるようにすることの一部である。
++ その本当の力は、[合成できる](composability.md)ことにある。それぞれが入れ子なしに型に節を一つ加えるので、
++ `Html.Element of "ul" over "li" in Whatwg` はちょうど英語の記述と同じように組み上がり、同じ `of`、`in`、`by`、
++ `over` は現れる場所にかかわらず同じ意味を運ぶ。
 + そのような型を一つ理解した読み手は、次の型を類推で読めるし、書き手は深くパラメーター化された型を組み立てるのではなく、その部分を順に名指すことで正確な型を記述できる。

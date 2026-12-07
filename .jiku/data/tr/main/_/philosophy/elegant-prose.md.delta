@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 9 0 0461068ad0e5dbd109811255608ad08b
++ Düzyazı benzetme yoluyla öğrenilebilir; iyi tasarlanmış bir API de öyle. Daha önce
++ `text.read[Json]` görmüş bir okuyucu, `text.read[Markdown]` ifadesinin Markdown ayrıştırdığını,
++ `bytes.read[Audio in Wave]` ifadesinin bir WAV dosyası okuduğunu ve `text.read[Sheet]` ifadesinin
++ CSV okuduğunu doğru tahmin etmelidir: tek bir fiil, her biçimde aynı anlamı taşır. Aynı benzetme
++ tüm sözcük dağarcığında sürer: kodu çözülebilen her şey `text.as[T]`, gösterilebilen
++ her şey `value.show`, akış olarak okunabilen her şey `value.source[Data]`, denetlenen her
++ sabit değer bir interpolatördür (`url"…"`, `p"…"`, `json"…"`, `v"…"`) ve serileştirilmiş her
++ biçim aynı işlem çifti üzerinden gidip gelir. Soundness'ın bir köşesini öğrenmek,
++ tamamının dilbilgisini öğrenmektir.
+
+% 0 1 0 1a4beb222a1cbb4a01c4f0509ae31b94

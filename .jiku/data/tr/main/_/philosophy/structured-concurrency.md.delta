@@ -13,3 +13,11 @@ jiku 2 language
 + row  `probates.awaitProbate`  beklenir
 + row  `probates.cancelProbate`  iptal edilir
 + row  `probates.panicProbate`  bir paniğe yol açar
+
+@ 0 5 0 025974edef5dfe2b1e0231fe84619b48
++ Altta, yürütme birimi bir iş parçacığı değil, askıya almanın ondan beklediği üç işleme
++ sahip bir `Strand` değeridir: kesme, birleştirme ve parktan çıkarma. Park etmeyi
++ denetleyici yapar. Lifleri bir
++ denetleyici sağladığından ve denetleyici bir değer olduğundan, iş parçacıkları üzerine kurulmamış bir
++ zamanlayıcı (WebAssembly'nin beklenebilir kümeleri üzerinde bir olay döngüsü), başlatan ya da bekleyen
++ hiçbir kodu değiştirmeden takılabilir.

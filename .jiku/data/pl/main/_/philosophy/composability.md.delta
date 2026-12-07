@@ -5,3 +5,5 @@ jiku 2 language
 + że czyta z pliku; dekoder nie wie, że jego wejście było skompresowane. Ponieważ każdy etap
 + jest wartością, łańcuch można złożyć w czasie wykonania, przechować w zmiennej albo zbudować
 + funkcją, która decyduje, jakich etapów potrzebuje konkretne zadanie.
+
+% 0 1 0 1aed845f9a8d19361f733d4392a1f738

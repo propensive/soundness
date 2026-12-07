@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 07cafa29f2339a68170e9112f9ed5923
++ Por baixo, a unidade de execução é um `Strand`, e não uma thread, com as três operações que
++ a suspensão exige dele: interromper, fazer join e desestacionar. O estacionamento é feito pelo
++ supervisor. Como um supervisor fornece fios e um supervisor é um valor, um escalonador que não é
++ construído sobre threads — um laço de eventos sobre os waitable sets do WebAssembly — encaixa-se
++ sem mudar nenhum código que cria ou aguarda tarefas.

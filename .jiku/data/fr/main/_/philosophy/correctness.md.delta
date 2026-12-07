@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 4 0 0b6786896b3efd9b00c42d5cc938274b
++ C'est pourquoi un filtrage qui oublie un cas est signalé par le compilateur au lieu
++ d'être laissé à la relecture, pourquoi un import inutilisé est signalé lui aussi, et
++ pourquoi un filtrage délibérément partiel doit le dire avec `.absolve` au lieu d'être
++ permis en silence. La discipline ne coûte rien, hormis la partialité accidentelle, qui
++ est celle qui devient un bogue.

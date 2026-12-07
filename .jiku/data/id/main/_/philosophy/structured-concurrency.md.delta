@@ -14,3 +14,10 @@ jiku 2 language
 + row  `probates.awaitProbate`  ditunggu
 + row  `probates.cancelProbate`  dibatalkan
 + row  `probates.panicProbate`  menjadi panic
+
+@ 0 5 0 025974edef5dfe2b1e0231fe84619b48
++ Di bawahnya, unit eksekusinya adalah `Strand`, bukan thread, dengan tiga operasi yang dibutuhkan
++ penangguhan darinya: interrupt, join, dan unpark. Parking dilakukan oleh supervisor. Karena
++ supervisor menyediakan strand dan supervisor adalah sebuah nilai, penjadwal yang tidak dibangun di
++ atas thread — event loop di atas waitable set milik WebAssembly — dapat dipasang tanpa mengubah kode
++ apa pun yang menjalankan atau menunggu tugas.

@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 0e05879e9fe3503c1126cbd5de547e0c
++ aos [sockets](/doc/soundness/modules/sockets.md) um `Socket.Backend`, à
++ [compressão](/doc/soundness/modules/compression.md) os seus motores DEFLATE por plataforma, e às
++ [imagens](/doc/soundness/modules/images.md) os seus codecs.

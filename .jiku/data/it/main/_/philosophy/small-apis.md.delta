@@ -1,5 +1,15 @@
 jiku 2 language
 
+@ 0 8 0 101f2915f46d87cf0e71efb443b9ad0f
++ row  `read`  legge una sorgente come valore  `Readable`
++ row  `as`  decodifica  `Decodable`
++ row  `show`  rende per una persona  `Showable`
++ row  `inspect`  rende per un programmatore  `Inspectable`
++ row  `in`  codifica in un formato  `Encodable`
++ row  `source`  espone un valore come stream  `Streamable`
++ row  `digest`  calcola l'hash  `Digestible`
++ row  `serialize`  rende i byte in una codifica in base  `Serializable`
+
 @ 0 3 0 0e984adb3e9ef6d901bd4d4c2f5a5a74
 + **Le typeclass forniscono il significato.** `read` è un unico metodo il cui comportamento viene da
 + un'istanza di `Readable`; `as` da un `Decodable`; `show` da uno `Showable`. Il metodo è il nome di

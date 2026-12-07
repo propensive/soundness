@@ -1,5 +1,18 @@
 jiku 2 language
 
+@ 0 11 0 12be3e04fd714ac313b3c6d6d8533b03
++ column  動詞
++ column  働き
++ column  型クラス
++ row  `read`  ソースを値として読む  `Readable`
++ row  `as`  デコードする  `Decodable`
++ row  `show`  人間向けに描画する  `Showable`
++ row  `inspect`  プログラマー向けに描画する  `Inspectable`
++ row  `in`  形式へエンコードする  `Encodable`
++ row  `source`  値をストリームとして公開する  `Streamable`
++ row  `digest`  ハッシュする  `Digestible`
++ row  `serialize`  バイトを基数エンコーディングで描画する  `Serializable`
+
 @ 0 3 0 0e984adb3e9ef6d901bd4d4c2f5a5a74
 + **型クラスが意味を与える。**
 + `read` は、その動作が `Readable` インスタンスから来る一つのメソッドである。

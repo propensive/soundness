@@ -1,15 +1,26 @@
 jiku 2 language
 
-! The modules that depend on this — the kernel itself and its immediate consumers — are
-! compiled with separation checking enabled, so the guarantee is checked rather than
-! documented. This is what allows a zero-copy design to be offered as an ordinary API
-! instead of as an unsafe one with a warning attached. The same analysis lets an array, a
-! map builder or a graph be changed in place by its single owner, which is
-! [checked mutation](checked-mutation.md).
+% 0 1 0 0d8d0636b697e0fd057b1ffb5b230a8d
+
 @ 0 5 0 1afe94bfff491cef07343a56dc646b3b
-+ Buna bağlı olan modüller — çekirdeğin kendisi ve doğrudan tüketicileri — ayrılık
-+ denetimi etkin olarak derlenir; böylece güvence belgelenmekle kalmaz, denetlenir. Sıfır kopyalı
++ Ayrılık denetimi neredeyse her kütüphane için etkindir ve bunun dışında kalan bir düzine kütüphanenin
++ her biri bir gerekçe belirtir; böylece güvence belgelenmekle kalmaz, denetlenir. Sıfır kopyalı
 + bir tasarımın, uyarı iliştirilmiş güvensiz bir API olarak değil, sıradan bir API olarak
 + sunulabilmesini sağlayan budur. Aynı çözümleme, bir dizinin, bir map oluşturucusunun ya da bir
 + çizgenin tek sahibi tarafından yerinde değiştirilmesine olanak tanır; bu da
 + [denetimli değişikliktir](checked-mutation.md).
+
+@ 0 5 0 09f0f38f5066561608c91b6081372ba1
++ **Hâlâ olgunlaşmaktadır.** Yakalama denetimi derleyicinin araştırma düzeyindeki bir özelliğidir ve
++ Soundness, henüz ana projeye aktarılmamış düzeltmeler içeren bir çatal kullanır. Çalışması gereken
++ bazı deyimler henüz çalışmıyor — düzenli ifade motorunun, sıcak döngüsü dizilerde tutulan iki iş
++ parçacığı listesini takas eden sanal makinesi hiç yakalama denetiminden geçmez; çünkü denetleyici bu
++ biçimdeki kodu henüz verimli olarak ifade edemez.
+
+@ 0 6 0 142776d87df4b1bd002e6f4739a716ee
++ **Bazı kaçış kapıları hâlâ vardır.** `caps.unsafe.unsafeAssumePure`,
++ `caps.unsafe.unsafeAssumeSeparate` ve `@caps.unsafe.untrackedCaptures`, denetleyicinin yazarın
++ kanıtlayabildiğini henüz göremediği yerler için mevcuttur ve bunların birkaç yüz kullanımı
++ vardır. Her biri güvencede bir deliktir. Her biri gerekçesini adlandıran bir etiket taşır
++ ve her dosyadaki sayı sayılır, yalnızca azalabilir — bu, böyle bir şeyi tutmanın doğru yoludur,
++ ama onlara hiç ihtiyaç duymamakla aynı şey değildir.

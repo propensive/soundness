@@ -1,27 +1,14 @@
 jiku 2 language
 
-! Soundness uses infix types throughout, so that a type reads as a phrase rather than a
-! tangle of brackets. Written as prepositions and verbs — `Path on Linux`, `Html of
-! "br"`, `Text is Decodable in Json`, `Quantity is Multiplicable by Duration`, a method
-! that `raises HttpError` or `logs ExecEvent` — they let a signature say in plain words
-! what a value is and what an operation needs, which is part of making code read like
-! [elegant prose](elegant-prose.md). Their real power is that they
-! [compose](composability.md): each adds one more clause to a type without nesting, so
-! `Html.Element of "ul" over "li" in Whatwg` builds up exactly as an English description
-! would, and the same `of`, `in`, `by`, or `over` carries the same meaning wherever it
-! appears. A reader who has understood one such type can read the next by analogy, and a
-! writer can describe a precise type by naming its parts in turn rather than assembling a
-! deeply parameterized one.
 @ 0 12 0 09951465c4443a1e041d820d1e49d337
-+ Soundness her yerde infix türler kullanır; böylece bir tür, köşeli parantez yumağı yerine
-+ bir söz öbeği gibi okunur. İlgeçler ve fiiller olarak yazılırlar (`Path on Linux`, `Html of
-+ "br"`, `Text is Decodable in Json`, `Quantity is Multiplicable by Duration`, `raises HttpError`
-+ ya da `logs ExecEvent` olan bir metot) ve bir imzanın bir değerin ne olduğunu ve bir işlemin neye ihtiyaç duyduğunu
-+ düz sözcüklerle söylemesini sağlarlar; bu da kodu [zarif düzyazı](elegant-prose.md) gibi okutmanın
-+ bir parçasıdır. Asıl güçleri
-+ [birleşebilmeleridir](composability.md): her biri iç içe geçmeden bir türe bir ifade daha ekler; böylece
-+ `Html.Element of "ul" over "li" in Whatwg` tıpkı İngilizce bir betimlemenin yapacağı gibi
-+ kurulur ve aynı `of`, `in`, `by` ya da `over` göründüğü her yerde aynı anlamı
-+ taşır. Böyle bir türü anlamış bir okuyucu bir sonrakini benzetme yoluyla okuyabilir; bir
-+ yazar da kesin bir türü, derinlemesine parametreleştirilmiş bir tür kurmak yerine parçalarını
-+ sırayla adlandırarak betimleyebilir.
++ Soundness her yerde infix türler kullanır; böylece bir tür, köşeli parantez yumağı yerine bir söz
++ öbeği gibi okunur. İlgeçler ve fiiller olarak yazılırlar (`Path on Linux`, `Html of "br"`,
++ `Text is Decodable in Json`, `Quantity is Multiplicable by Duration`, `raises Http.Error` ya da
++ `logs Exec.Event` olan bir metot) ve bir imzanın bir değerin ne olduğunu ve bir işlemin neye ihtiyaç
++ duyduğunu düz sözcüklerle söylemesini sağlarlar; bu da kodu [zarif düzyazı](elegant-prose.md) gibi
++ okutmanın bir parçasıdır. Asıl güçleri [birleşebilmeleridir](composability.md): her biri iç içe
++ geçmeden bir türe bir ifade daha ekler; böylece `Html.Element of "ul" over "li" in Whatwg` tıpkı
++ İngilizce bir betimlemenin yapacağı gibi kurulur ve aynı `of`, `in`, `by` ya da `over` göründüğü her
++ yerde aynı anlamı taşır. Böyle bir türü anlamış bir okuyucu bir sonrakini benzetme yoluyla
++ okuyabilir; bir yazar da kesin bir türü, derinlemesine parametreleştirilmiş bir tür kurmak yerine
++ parçalarını sırayla adlandırarak betimleyebilir.

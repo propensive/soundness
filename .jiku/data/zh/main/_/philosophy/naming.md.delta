@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 9 0 16a651a08cc9de6c0618de17568473be
++ 名称在整个 Soundness 中也是唯一的。
++ 每个公共类型在 `soundness` 命名空间中只有一个含义：只有一个 `Path`、一个 `Message`、一个 `Error`，需要不同概念的模块会创造一个不同的名称——是 `Teletype`，
++ 而不是又一个 `String`——或者把名称嵌套在它所属的类型之下：`Git.Hash`、`Http.Error`、`Socket.Backend`。
++ 唯一性使总括包导入成为可能：`import soundness.*` 绝不会迫使人在两个同名的东西之间作出选择，文档或错误消息中的裸名称不会有歧义，在模块之间移动代码也绝不会悄悄改变它所指的 `Path`。
++ 当同一个词确实适合两个互不相关的东西时，其中之一会被重命名。
+
+% 0 1 0 1a4beb222a1cbb4a01c4f0509ae31b94

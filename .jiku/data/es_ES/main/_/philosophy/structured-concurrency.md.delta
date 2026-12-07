@@ -8,16 +8,16 @@ jiku 2 language
 + código corriente, así que el trabajo en paralelo tiene el mismo principio y fin claros que el
 + trabajo secuencial, y ninguna tarea sobrevive al ámbito que la lanzó.
 
-@ 0 5 0 07e0656a60d750cd13e2f053a5af4af4
-+ **Un fallo tiene adónde ir.** Un hilo que lanza una excepción no tiene a quién informar, así que
-+ su excepción se imprime, o se pierde, o se entrega a un manejador que no tiene ni idea de qué se
-+ estaba intentando. El fallo de una tarea se entrega, con su tipo, al código que la espera. Si eso
-+ pone fin al cuerpo del ámbito, el ámbito decide la suerte de las tareas que siguen ejecutándose
-+ antes de volver, de modo que nada queda trabajando en nombre de un cálculo que ya ha fallado.
-
 @ 0 5 0 11d214f00e0320fe003754b2fbbc91d8
 + column  Importación
 + column  Una hija que sigue ejecutándose cuando termina el cuerpo
 + row  `probates.awaitProbate`  se espera
 + row  `probates.cancelProbate`  se cancela
 + row  `probates.panicProbate`  provoca un pánico
+
+@ 0 5 0 025974edef5dfe2b1e0231fe84619b48
++ Por debajo, la unidad de ejecución es una `Strand` en lugar de un hilo, con las tres operaciones
++ que la suspensión necesita de ella: interrumpir, unirse y desaparcar. De aparcar se encarga el
++ supervisor. Como un supervisor proporciona las hebras y un supervisor es un valor, un planificador
++ que no se construye sobre hilos —un bucle de eventos sobre los conjuntos esperables de
++ WebAssembly— se conecta sin cambiar nada del código que genera o espera tareas.

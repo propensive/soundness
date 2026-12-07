@@ -5,3 +5,5 @@ jiku 2 language
 + de um arquivo; o decodificador não sabe que sua entrada estava comprimida. Como cada estágio é um
 + valor, a cadeia pode ser montada em tempo de execução, guardada em uma variável ou construída por
 + uma função que decide de quais estágios um trabalho específico precisa.
+
+% 0 1 0 1aed845f9a8d19361f733d4392a1f738

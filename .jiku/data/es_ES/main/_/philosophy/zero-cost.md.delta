@@ -4,3 +4,9 @@ jiku 2 language
 + Una afirmación sobre rendimiento que solo se enuncia tiende a dejar de ser cierta: se elimina una
 + anotación inline, un método de una clase de tipos deja de especializarse, y la garantía
 + desaparece en silencio mientras la documentación sigue prometiéndola.
+
+@ 0 4 0 1252c821f40970130ea0a6825541ac38
++ **La aritmética comprobada cuesta lo que comprueba.** Importar
++ `arithmeticOptions.checkedOverflow` añade una comprobación real a cada suma de los tipos enteros
++ de ancho fijo. No hay valor por defecto: la política se importa, comprobada o sin comprobar, así
++ que el coste solo se paga donde se pide; pero donde se pide, se paga.

@@ -1,0 +1,10 @@
+jiku 2 language
+
+% 0 2 0 14723ae5d00edd620da70f3e19978f27
+
+@ 0 5 0 023469931accffe11058722446d595c5
++ Um caminho tem a forma mais forte: os nomes de seus elementos estão em seu tipo, seja ele escrito
++ como um único literal ou construído a partir de vários com `/`, então o
++ código que o recebe sabe exatamente para onde ele aponta. Essa precisão só está disponível para
++ literais, o que é o limite honesto da técnica — um texto obtido em tempo de execução dá o tipo
++ geral, porque nada mais se sabe sobre ele.

@@ -1,0 +1,10 @@
+jiku 2 language
+
+% 0 2 0 14723ae5d00edd620da70f3e19978f27
+
+@ 0 5 0 023469931accffe11058722446d595c5
++ Ścieżka ma najsilniejszą postać: nazwy jej elementów są w jej typie, niezależnie od tego, czy
++ zapisano ją jako jeden literał, czy zbudowano z kilku za pomocą `/`, więc kod,
++ który ją otrzymuje, wie dokładnie, dokąd ona wskazuje. Ta precyzja jest dostępna tylko dla
++ literałów, co jest uczciwą granicą tej techniki – tekst uzyskany w czasie wykonania daje typ
++ ogólny, ponieważ nic więcej o nim nie wiadomo.

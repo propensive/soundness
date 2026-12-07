@@ -1,0 +1,15 @@
+jiku 2 language
+
+% 0 1 0 12aee36031b98a1117906efbccbe4c2a
+
+@ 0 2 0 0e8ec6f97d8c682503985060b32c339d
++ Diese Eigenschaft gibt die monadische Kodierung preis. `IO[Either[Http.Error, Text]]` trägt
++ dieselbe Information und kann an nichts übergeben werden, das `Text` erwartet.
+
+@ 0 5 0 1331b4ef86e0b02e0e11ce730b160fa4
++ **Manches Nachdenken fällt mit einem expliziten Wert tatsächlich leichter.** Ein monadischer
++ Wert kann gespeichert, wiederholt oder an einen Kombinator übergeben werden, der ihn dreimal
++ ausführt. Ein fehlbarer Ausdruck im direkten Stil ist nicht in derselben Weise ein Wert. Um
++ einen festzuhalten, schreibt man ihn als Funktion, deren Typ die Fehler trägt, die sie
++ auslöst. Dass er überhaupt eingepackt werden muss, ist das
++ Eingeständnis, dass der Wrapper einen Nutzen hatte.

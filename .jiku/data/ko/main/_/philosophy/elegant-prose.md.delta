@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 9 0 0461068ad0e5dbd109811255608ad08b
++ 산문은 유추로 배울 수 있으며, 잘 설계된 API도 그렇습니다. `text.read[Json]`을 본 독자는
++ `text.read[Markdown]`이 Markdown을 파싱하고, `bytes.read[Audio in Wave]`가 WAV 파일을 읽으며,
++ `text.read[Sheet]`가 CSV를 읽는다고 올바르게 짐작할 것입니다. 동사 하나가 모든 형식에서 같은
++ 뜻을 지닙니다. 같은 유추가 어휘 전체를 관통합니다. 디코딩할 수 있는 것은 무엇이든
++ `text.as[T]`이고, 보여 줄 수 있는 것은 무엇이든 `value.show`이며, 스트리밍하는 것은 무엇이든
++ `value.source[Data]`이고, 모든 검사되는 리터럴은 보간자(`url"…"`, `p"…"`, `json"…"`, `v"…"`)이며,
++ 모든 직렬화 형식은 같은 연산 쌍으로 왕복합니다. Soundness의 한 귀퉁이를 배우는 것은 그 전체의
++ 문법을 배우는 것입니다.
+
+% 0 1 0 1a4beb222a1cbb4a01c4f0509ae31b94

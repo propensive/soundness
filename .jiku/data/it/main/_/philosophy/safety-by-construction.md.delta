@@ -1,0 +1,10 @@
+jiku 2 language
+
+% 0 2 0 14723ae5d00edd620da70f3e19978f27
+
+@ 0 5 0 023469931accffe11058722446d595c5
++ Un percorso ha la forma più forte: i nomi dei suoi elementi sono nel suo tipo, che sia scritto
++ come un solo letterale o costruito a partire da più letterali con `/`, quindi il
++ codice che lo riceve sa esattamente dove punta. Questa precisione è disponibile solo per i
++ letterali, ed è il limite onesto della tecnica — il testo ottenuto a runtime produce il tipo
++ generale, perché di esso non si sa niente di più.

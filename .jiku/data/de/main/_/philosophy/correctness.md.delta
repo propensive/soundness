@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 4 0 0b6786896b3efd9b00c42d5cc938274b
++ Deshalb wird ein Musterabgleich, dem ein Fall fehlt, vom Compiler gemeldet und nicht dem Review
++ überlassen, deshalb wird auch ein ungenutzter Import gemeldet, und deshalb muss ein bewusst
++ partieller Musterabgleich das mit `.absolve`
++ sagen, statt stillschweigend erlaubt zu werden. Die Disziplin kostet nichts außer versehentlicher
++ Partialität, und das ist die Art, die zum Bug wird.

@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 000347b3f28669ab049cfc4aa0696fe3
++ **I tipi diventano più specifici, e l'inferenza lavora di più.** Un metodo che prima prendeva un
++ `Int` ora prende un `Port over Tcp`, e i chiamanti devono produrne uno. È proprio questo lo scopo — ma
++ significa che un refactoring si propaga più lontano di quanto avrebbe fatto.

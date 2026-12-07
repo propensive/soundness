@@ -1,0 +1,11 @@
+jiku 2 language
+
+% 0 2 0 14723ae5d00edd620da70f3e19978f27
+
+@ 0 5 0 023469931accffe11058722446d595c5
++ Bir yol en güçlü biçime sahiptir: ister tek bir sabit değer olarak yazılsın ister
++ birkaç sabit değerden `/` ile kurulsun,
++ öğe adları türündedir; bu yüzden onu
++ alan kod tam olarak nereyi gösterdiğini bilir. Bu kesinlik yalnızca sabit değerler için mümkündür;
++ tekniğin dürüst sınırı da budur: çalışma zamanında elde edilen metin genel
++ türü verir, çünkü onun hakkında daha fazlası bilinmez.

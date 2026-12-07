@@ -1,15 +1,26 @@
 jiku 2 language
 
-! The modules that depend on this — the kernel itself and its immediate consumers — are
-! compiled with separation checking enabled, so the guarantee is checked rather than
-! documented. This is what allows a zero-copy design to be offered as an ordinary API
-! instead of as an unsafe one with a warning attached. The same analysis lets an array, a
-! map builder or a graph be changed in place by its single owner, which is
-! [checked mutation](checked-mutation.md).
+% 0 1 0 0d8d0636b697e0fd057b1ffb5b230a8d
+
 @ 0 5 0 1afe94bfff491cef07343a56dc646b3b
-+ Modul-modul yang bergantung pada hal ini — kernel itu sendiri dan konsumen langsungnya —
-+ dikompilasi dengan pemeriksaan separasi diaktifkan, sehingga jaminannya diperiksa, bukan sekadar
++ Pemeriksaan separasi diaktifkan untuk hampir setiap pustaka, dan selusin pustaka yang tidak
++ mengikutinya masing-masing menyatakan alasannya, sehingga jaminannya diperiksa, bukan sekadar
 + didokumentasikan. Inilah yang memungkinkan desain zero-copy ditawarkan sebagai API biasa, alih-alih
 + sebagai API tidak aman yang disertai peringatan. Analisis yang sama memungkinkan sebuah array,
 + builder map, atau graf diubah di tempat oleh pemilik tunggalnya, yaitu
 + [mutasi yang diperiksa](checked-mutation.md).
+
+@ 0 5 0 09f0f38f5066561608c91b6081372ba1
++ **Fitur ini masih terus matang.** Pemeriksaan capture adalah fitur kompiler yang berkelas riset,
++ dan Soundness menggunakan fork dengan perbaikan yang belum masuk ke upstream. Beberapa idiom yang
++ seharusnya berfungsi belum berfungsi — mesin virtual dari mesin ekspresi reguler, yang loop panasnya
++ menukar dua daftar thread yang disimpan dalam array, sama sekali tidak diperiksa capture-nya, karena
++ pemeriksa belum dapat mengungkapkan kode berbentuk seperti itu secara efisien.
+
+@ 0 6 0 142776d87df4b1bd002e6f4739a716ee
++ **Beberapa pintu darurat masih ada.** `caps.unsafe.unsafeAssumePure`,
++ `caps.unsafe.unsafeAssumeSeparate`, dan `@caps.unsafe.untrackedCaptures` ada untuk tempat-tempat di
++ mana pemeriksa belum dapat melihat apa yang dapat dibuktikan penulisnya, dan ada beberapa ratus
++ penggunaannya. Masing-masing adalah lubang dalam jaminan. Masing-masing membawa tag yang menyebut
++ pembenarannya, dan jumlahnya di setiap berkas dihitung dan hanya boleh turun — yang merupakan cara
++ yang benar untuk memperlakukan hal semacam itu, tetapi tidak sama dengan tidak membutuhkannya.

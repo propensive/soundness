@@ -1,15 +1,29 @@
 jiku 2 language
 
-! The modules that depend on this — the kernel itself and its immediate consumers — are
-! compiled with separation checking enabled, so the guarantee is checked rather than
-! documented. This is what allows a zero-copy design to be offered as an ordinary API
-! instead of as an unsafe one with a warning attached. The same analysis lets an array, a
-! map builder or a graph be changed in place by its single owner, which is
-! [checked mutation](checked-mutation.md).
+% 0 1 0 0d8d0636b697e0fd057b1ffb5b230a8d
+
 @ 0 5 0 1afe94bfff491cef07343a56dc646b3b
-+ Les modules qui en dépendent — le noyau lui-même et ses consommateurs immédiats — sont
-+ compilés avec le contrôle de séparation activé, si bien que la garantie est vérifiée
++ Le contrôle de séparation est activé pour presque toutes les bibliothèques, et la douzaine
++ qui s'en dispensent en donnent chacune la raison, si bien que la garantie est vérifiée
 + plutôt que documentée. C'est ce qui permet de proposer une conception sans copie comme
 + une API ordinaire, plutôt que comme une API non sûre assortie d'un avertissement. La même
 + analyse permet à un tableau, à un builder de map ou à un graphe d'être modifié sur place par
 + son unique propriétaire : c'est la [mutation contrôlée](checked-mutation.md).
+
+@ 0 5 0 09f0f38f5066561608c91b6081372ba1
++ **Il est encore en cours de maturation.** Le contrôle des captures est une
++ fonctionnalité du compilateur de niveau recherche, et Soundness utilise une version
++ dérivée comportant des corrections pas encore intégrées en amont. Certains idiomes qui
++ devraient fonctionner ne fonctionnent pas encore — la machine virtuelle du moteur
++ d'expressions régulières, dont la boucle critique échange deux listes de threads
++ conservées dans des tableaux, n'est soumise à aucun contrôle des captures, parce que le
++ vérificateur ne sait pas encore exprimer efficacement un code de cette forme.
+
+@ 0 6 0 142776d87df4b1bd002e6f4739a716ee
++ **Quelques échappatoires subsistent.** `caps.unsafe.unsafeAssumePure`,
++ `caps.unsafe.unsafeAssumeSeparate` et `@caps.unsafe.untrackedCaptures` existent pour les
++ endroits où le vérificateur ne voit pas encore ce que l'auteur peut prouver, et l'on en
++ compte plusieurs centaines d'utilisations. Chacune est un trou dans la garantie. Chacune
++ porte une étiquette qui nomme sa justification, et leur nombre dans chaque fichier est
++ compté et ne peut que diminuer — ce qui est la bonne manière de tenir une telle chose,
++ mais ce n'est pas la même chose que de ne pas en avoir besoin.

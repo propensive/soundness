@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 4 0 1bbac7a64ab7c6b613d54ec2151ebf69
++ `Optional` kann sich nicht stapeln. `Optional[value]` ist die Union `Unset | value`, und eine
++ Union absorbiert ein wiederholtes Mitglied, sodass `Optional[Optional[Int]]` `Optional[Int]`
++ *ist* – derselbe Typ, durch gewöhnliche Typgleichheit. Der Compiler meldet außerdem eine Union,
++ deren Mitglieder ein laufendes Programm nicht unterscheiden könnte, sodass ein solcher Typ dort
++ beanstandet wird, wo er geschrieben steht.
+
+@ 0 4 0 0fcebb8d785a448418d4d6b095f82bc4
++ Das erste ist der Preis dieser Absorption. Sie funktioniert, weil der Compiler beide Mitglieder
++ der Union sehen kann – und bei einem *abstrakten* Typ kann er das nicht: Ein `value`, der später
++ mit etwas bereits Optionalem instanziiert wird, würde zwei Abwesenheiten verschmelzen, die
++ verschieden gemeint waren. Eine generische Methode darf dennoch ein `Optional[value]`
++ nehmen und wird ohne Umstände geschrieben:
+
+% 0 1 0 0a74aa0f9885d1311819c0fd258819d5
+
+@ 0 3 0 079ffe9fe9d1253d069823947e0a80a5
++ Die Prüfung erfolgt später, dort, wo der Typ gewählt wird. Eine Methode, deren Ergebnis bei
++ einem optionalen `value` mehrdeutig wäre, wird mit `@distinct` markiert, und ein Aufruf, der sie
++ so instanziiert, wird gemeldet.

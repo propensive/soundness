@@ -5,3 +5,5 @@ jiku 2 language
 + non sa di leggere da un file; il decodificatore non sa che il suo input era compresso. Poiché ogni
 + stadio è un valore, la catena può essere assemblata a runtime, tenuta in una variabile, o
 + costruita da una funzione che decide di quali stadi ha bisogno un certo lavoro.
+
+% 0 1 0 1aed845f9a8d19361f733d4392a1f738

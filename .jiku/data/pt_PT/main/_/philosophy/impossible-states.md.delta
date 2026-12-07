@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 065dc9044aee4ebd0a2bc07ffb9cfd25
++ agora recebe um `Port over Tcp`, e quem chama precisa de produzir um. Esse é o ponto — mas significa,
++ sim, que uma refatoração se propaga mais longe do que se propagaria.

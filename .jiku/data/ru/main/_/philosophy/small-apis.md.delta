@@ -1,5 +1,18 @@
 jiku 2 language
 
+@ 0 11 0 12be3e04fd714ac313b3c6d6d8533b03
++ column  Глагол
++ column  Что делает
++ column  Класс типов
++ row  `read`  читает источник как значение  `Readable`
++ row  `as`  декодирует  `Decodable`
++ row  `show`  отрисовывает для человека  `Showable`
++ row  `inspect`  отрисовывает для программиста  `Inspectable`
++ row  `in`  кодирует в формат  `Encodable`
++ row  `source`  представляет значение как поток данных  `Streamable`
++ row  `digest`  хеширует  `Digestible`
++ row  `serialize`  отрисовывает байты в базовой кодировке  `Serializable`
+
 @ 0 3 0 0e984adb3e9ef6d901bd4d4c2f5a5a74
 + **Классы типов дают смысл.** `read` — один метод, поведение которого берётся из экземпляра
 + `Readable`; `as` — из `Decodable`; `show` — из `Showable`. Метод — это имя для *отношения*, а не

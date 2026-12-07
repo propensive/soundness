@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 9 0 0461068ad0e5dbd109811255608ad08b
++ A prosa se aprende por analogia, e uma API bem projetada também. Um leitor que viu
++ `text.read[Json]` deve adivinhar corretamente que `text.read[Markdown]` analisa Markdown, que
++ `bytes.read[Audio in Wave]` lê um arquivo WAV e que `text.read[Sheet]` lê CSV — um único
++ verbo, com o mesmo significado em todos os formatos. A mesma analogia percorre todo o
++ vocabulário: tudo o que pode ser decodificado é `text.as[T]`, tudo o que pode ser exibido é
++ `value.show`, tudo o que é transmitido em stream é `value.source[Data]`, todo literal
++ verificado é um interpolador (`url"…"`, `p"…"`, `json"…"`, `v"…"`), e toda forma serializada faz
++ a ida e volta pelo mesmo par de operações. Aprender um canto do Soundness é aprender a gramática
++ de todo ele.
+
+% 0 1 0 1a4beb222a1cbb4a01c4f0509ae31b94

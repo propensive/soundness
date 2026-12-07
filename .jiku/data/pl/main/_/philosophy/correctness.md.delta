@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 4 0 0b6786896b3efd9b00c42d5cc938274b
++ Dlatego dopasowanie, które pomija przypadek, zgłasza kompilator, a nie zostawia się go
++ przeglądowi kodu, dlatego nieużywany import też jest zgłaszany i dlatego celowo częściowe
++ dopasowanie musi to zaznaczyć przez
++ `.absolve`, zamiast być po cichu dopuszczane. Ta dyscyplina nie kosztuje niczego poza
++ przypadkową częściowością, czyli tą, która staje się błędem.

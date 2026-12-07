@@ -1,16 +1,27 @@
 jiku 2 language
 
-! The modules that depend on this — the kernel itself and its immediate consumers — are
-! compiled with separation checking enabled, so the guarantee is checked rather than
-! documented. This is what allows a zero-copy design to be offered as an ordinary API
-! instead of as an unsafe one with a warning attached. The same analysis lets an array, a
-! map builder or a graph be changed in place by its single owner, which is
-! [checked mutation](checked-mutation.md).
+% 0 1 0 0d8d0636b697e0fd057b1ffb5b230a8d
+
 @ 0 5 0 1afe94bfff491cef07343a56dc646b3b
-+ これに依存するモジュール、つまりカーネル自体とその直接の利用者は、分離検査を有効にしてコンパイルされる。
++ 分離検査はほとんどすべてのライブラリで有効になっており、それを外している十ほどのライブラリはそれぞれ理由を述べている。
 + そのため、この保証は文書化されるのではなく検査される。
 + これによって、ゼロコピーの設計を、警告付きの安全でない API としてではなく、普通の API として提供できる。
 
 @ 1 0 0 1611881b5a7d48101a41075248341806
 + 同じ解析によって、配列、マップのビルダー、グラフを、その単一の所有者がその場で変更できる。
 + それが[検査された変更](checked-mutation.md)である。
+
+@ 0 5 0 09f0f38f5066561608c91b6081372ba1
++ **まだ成熟の途中である。**
++ キャプチャ検査はコンパイラの研究段階の機能であり、Soundness はまだ上流に入っていない修正を含むフォークを使っている。
++ うまくいくはずの慣用句の中には、まだうまくいかないものもある。
++ 正規表現エンジンの仮想マシンは、そのホットループが配列に保持された二つのスレッドのリストを入れ替えるもので、キャプチャ検査を全く受けていない。
++ 検査器が、その形のコードをまだ効率よく表現できないからだ。
+
+@ 0 6 0 142776d87df4b1bd002e6f4739a716ee
++ **逃げ道がいくつか残っている。**
++ `caps.unsafe.unsafeAssumePure`、`caps.unsafe.unsafeAssumeSeparate`、`@caps.unsafe.untrackedCaptures` は、
++ 作者が証明できることを検査器がまだ見られない場所のために存在し、その使用は数百か所ある。
++ それぞれが保証に開いた穴である。
++ それぞれにその正当化を名指すタグが付き、各ファイルの中の数は数えられていて、減ることしか許されない。
++ それはそうしたものを扱う正しいやり方だが、それらを必要としないこととは同じではない。

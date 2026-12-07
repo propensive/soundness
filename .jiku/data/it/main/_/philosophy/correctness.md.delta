@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 4 0 0b6786896b3efd9b00c42d5cc938274b
++ È per questo che un match a cui manca un caso è segnalato dal compilatore e non lasciato alla
++ revisione, che anche un import inutilizzato è segnalato, e che un match deliberatamente parziale
++ deve dichiararlo con `.absolve` anziché
++ essere consentito in silenzio. La disciplina non costa nulla se non la parzialità accidentale, che è
++ proprio quella che diventa un bug.

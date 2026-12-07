@@ -1,15 +1,27 @@
 jiku 2 language
 
-! The modules that depend on this — the kernel itself and its immediate consumers — are
-! compiled with separation checking enabled, so the guarantee is checked rather than
-! documented. This is what allows a zero-copy design to be offered as an ordinary API
-! instead of as an unsafe one with a warning attached. The same analysis lets an array, a
-! map builder or a graph be changed in place by its single owner, which is
-! [checked mutation](checked-mutation.md).
+% 0 1 0 0d8d0636b697e0fd057b1ffb5b230a8d
+
 @ 0 5 0 1afe94bfff491cef07343a56dc646b3b
-+ Moduły, które od tego zależą – samo jądro i jego bezpośredni konsumenci – są kompilowane z
-+ włączonym sprawdzaniem separacji, więc gwarancja jest sprawdzana, a nie tylko udokumentowana. To
++ Sprawdzanie separacji jest włączone dla prawie każdej biblioteki, a każda z tuzina, które z niego
++ rezygnują, podaje powód, więc gwarancja jest sprawdzana, a nie tylko udokumentowana. To
 + pozwala zaoferować projekt bez kopiowania jako zwykłe API, a nie jako niebezpieczne API z
 + dołączonym ostrzeżeniem. Ta sama analiza pozwala, by tablicę, budowniczego mapy czy graf
 + zmieniał w miejscu jego jedyny właściciel, i to jest właśnie
 + [sprawdzana mutacja](checked-mutation.md).
+
+@ 0 5 0 09f0f38f5066561608c91b6081372ba1
++ **To wciąż dojrzewa.** Sprawdzanie przechwytywania to funkcja kompilatora na poziomie badawczym,
++ a Soundness używa forka z poprawkami, których jeszcze nie ma w głównym repozytorium. Niektóre
++ idiomy, które powinny działać, jeszcze nie działają – maszyna wirtualna silnika wyrażeń
++ regularnych, której gorąca pętla zamienia miejscami dwie listy wątków trzymane w tablicach, w
++ ogóle nie podlega sprawdzaniu przechwytywania, ponieważ mechanizm sprawdzający nie potrafi
++ jeszcze wydajnie wyrazić kodu o takim kształcie.
+
+@ 0 6 0 142776d87df4b1bd002e6f4739a716ee
++ **Pozostają pewne furtki.** `caps.unsafe.unsafeAssumePure`,
++ `caps.unsafe.unsafeAssumeSeparate` i `@caps.unsafe.untrackedCaptures` istnieją dla miejsc, w
++ których mechanizm sprawdzający nie widzi jeszcze tego, co autor potrafi udowodnić, a ich użyć
++ jest kilkaset. Każde to dziura w gwarancji. Każde nosi znacznik nazywający jego uzasadnienie,
++ a ich liczba w każdym pliku jest zliczana i może tylko maleć – co jest właściwym sposobem
++ traktowania takich rzeczy, ale nie jest tym samym, co brak potrzeby ich używania.

@@ -66,9 +66,10 @@ n"hamlet"                             // a Name, valid for its plane
 ```
 
 A path has the strongest form: its element names are in its type, whether it is written
-as a literal or built with `/`, so code that receives it knows exactly where it points. That precision is only available for literals,
-which is the honest limit of the technique — text obtained at runtime yields the general
-type, because nothing more is known about it.
+as one literal or built from several with `/`, so code that receives it knows exactly
+where it points. That precision is only available for literals, which is the honest limit
+of the technique — text obtained at runtime yields the general type, because nothing more
+is known about it.
 
 ## What can and cannot be checked this way
 

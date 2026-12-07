@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 3 0 0d3be60cae26986f1930931d4c47a5d8
++ Ces marqueurs sont petits et peu nombreux : `Instants`, `Durations`, `Dates`, `Paths`,
++ `Urls`, `HttpStreams`, et quelques autres. Chacun nomme un concept sur lequel
++ plusieurs bibliothèques doivent s'accorder, et ne définit rien d'autre que cet accord.
+
+@ 0 7 0 062525aeee5a91d0035c3064ad7bd485
++ `FilesystemBackend` réunit stat, open, read, write, list, link et delete ; tout ce que
++ contient l'API de [système de fichiers](/doc/soundness/modules/filesystem.md) est défini en ces
++ termes. L'implémentation sur `java.nio`, l'implémentation WASI sur `wasi:filesystem` et
++ toute implémentation future sont interchangeables, et l'API destinée à l'utilisateur ne
++ mentionne aucune plateforme. La même forme donne aux [sockets](/doc/soundness/modules/sockets.md)
++ un `Socket.Backend`, à la [compression](/doc/soundness/modules/compression.md) ses moteurs DEFLATE
++ par plateforme, et aux [images](/doc/soundness/modules/images.md) leurs codecs.

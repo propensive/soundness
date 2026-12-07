@@ -1,0 +1,14 @@
+jiku 2 language
+
+% 0 1 0 12aee36031b98a1117906efbccbe4c2a
+
+@ 0 2 0 0e8ec6f97d8c682503985060b32c339d
++ C'est la propriété que l'encodage monadique sacrifie. `IO[Either[Http.Error, Text]]` porte la même
++ information et ne peut être passé à rien de ce qui attend un `Text`.
+
+@ 0 5 0 1331b4ef86e0b02e0e11ce730b160fa4
++ **Certains raisonnements sont réellement plus faciles avec une valeur explicite.** Une valeur
++ monadique peut être stockée, relancée, ou passée à un combinateur qui l'exécute trois fois. Une
++ expression faillible en style direct n'est pas une valeur au même sens. Pour en conserver une, on
++ l'écrit sous forme de fonction, dont le type porte les erreurs qu'elle lève. Qu'il faille
++ l'envelopper pour cela revient à admettre que l'enveloppe avait son utilité.

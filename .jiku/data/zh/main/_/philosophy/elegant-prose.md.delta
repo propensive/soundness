@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 9 0 0461068ad0e5dbd109811255608ad08b
++ 散文可以通过类比来学习，设计良好的 API 也是如此。
++ 见过 `text.read[Json]` 的读者应当能正确地猜到，`text.read[Markdown]` 解析 Markdown，
++ `bytes.read[Audio in Wave]` 读取 WAV 文件，`text.read[Sheet]` 读取 CSV：一个动词，在每种格式中含义相同。
++ 同样的类比贯穿整套词汇：凡是可以解码的，都是 `text.as[T]`；凡是可以显示的，都是 `value.show`；凡是可以流式传输的，都是 `value.source[Data]`；
++ 每个受检字面量都是一个插值器（`url"…"`、`p"…"`、`json"…"`、`v"…"`）；每种序列化形式都通过同一对操作往返。
++ 学会 Soundness 的一个角落，就是学会了它全部的语法。
+
+% 0 1 0 1a4beb222a1cbb4a01c4f0509ae31b94

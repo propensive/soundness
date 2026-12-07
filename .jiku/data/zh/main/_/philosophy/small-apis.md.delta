@@ -1,5 +1,18 @@
 jiku 2 language
 
+@ 0 11 0 12be3e04fd714ac313b3c6d6d8533b03
++ column  动词
++ column  作用
++ column  类型类
++ row  `read`  把来源读取为一个值  `Readable`
++ row  `as`  解码  `Decodable`
++ row  `show`  为人渲染  `Showable`
++ row  `inspect`  为程序员渲染  `Inspectable`
++ row  `in`  编码为某种格式  `Encodable`
++ row  `source`  把值暴露为流  `Streamable`
++ row  `digest`  计算哈希  `Digestible`
++ row  `serialize`  以基编码渲染字节  `Serializable`
+
 @ 0 3 0 0e984adb3e9ef6d901bd4d4c2f5a5a74
 + **类型类提供含义。**
 + `read` 是一个方法，其行为来自 `Readable` 实例；`as` 来自 `Decodable`；`show` 来自 `Showable`。

@@ -1,0 +1,14 @@
+jiku 2 language
+
+% 0 1 0 12aee36031b98a1117906efbccbe4c2a
+
+@ 0 2 0 0e8ec6f97d8c682503985060b32c339d
++ È la proprietà a cui la codifica monadica rinuncia. `IO[Either[Http.Error, Text]]` porta la stessa
++ informazione e non può essere passato a nulla che si aspetti `Text`.
+
+@ 0 5 0 1331b4ef86e0b02e0e11ce730b160fa4
++ **Alcuni ragionamenti sono davvero più facili con un valore esplicito.** Un valore monadico si può
++ memorizzare, ritentare o passare a un combinatore che lo esegue tre volte. Un'espressione in stile
++ diretto che può fallire non è un valore nello stesso senso. Per conservarne una, la si scrive come
++ funzione, il cui tipo porta gli errori che solleva. Il
++ fatto stesso che la si debba avvolgere ammette che l'involucro aveva una sua utilità.

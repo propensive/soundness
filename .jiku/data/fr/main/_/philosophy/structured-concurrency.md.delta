@@ -8,15 +8,15 @@ jiku 2 language
 + parallèle a donc un début et une fin aussi nets que le travail séquentiel, et aucune tâche ne survit
 + à la portée qui l'a lancée.
 
-@ 0 5 0 07e0656a60d750cd13e2f053a5af4af4
-+ **Un échec a un endroit où aller.** Un thread qui lance une exception n'a personne à qui la signaler ;
-+ son exception est donc affichée, ou avalée, ou remise à un gestionnaire qui n'a aucune idée de ce qui
-+ était tenté. L'échec d'une tâche est remis, avec son type, au code qui l'attend. Si cela met fin au
-+ corps de la portée, celle-ci règle le sort des tâches encore en cours avant de rendre la main, de
-+ sorte que rien ne continue à travailler pour le compte d'un calcul qui a déjà échoué.
-
 @ 0 4 0 019259e8d8f8e5b7113c3318476125fd
 + column  Un enfant encore en cours lorsque le corps se termine
 + row  `probates.awaitProbate`  est attendu
 + row  `probates.cancelProbate`  est annulé
 + row  `probates.panicProbate`  provoque une panique
+
+@ 0 5 0 025974edef5dfe2b1e0231fe84619b48
++ En dessous, l'unité d'exécution est un `Strand` plutôt qu'un thread, avec les trois opérations que
++ la suspension attend de lui : interrompre, joindre et réveiller. La mise en attente est assurée par
++ le superviseur. Comme un superviseur fournit les brins et qu'un superviseur est une valeur, un
++ ordonnanceur qui n'est pas construit sur des threads — une boucle d'événements sur les ensembles
++ attendables de WebAssembly — se branche sans changer le moindre code qui lance ou attend des tâches.

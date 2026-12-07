@@ -1,0 +1,10 @@
+jiku 2 language
+
+% 0 2 0 14723ae5d00edd620da70f3e19978f27
+
+@ 0 5 0 023469931accffe11058722446d595c5
++ Una ruta tiene la forma más fuerte: los nombres de sus elementos están en su tipo, tanto si se
++ escribe como un solo literal como si se construye a partir de varios con `/`, así que el
++ código que la recibe sabe exactamente adónde apunta. Esa precisión solo está disponible para los
++ literales, que es el límite honesto de la técnica: el texto obtenido en tiempo de ejecución da el tipo
++ general, porque no se sabe nada más de él.

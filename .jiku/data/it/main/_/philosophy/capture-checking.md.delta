@@ -1,15 +1,27 @@
 jiku 2 language
 
-! The modules that depend on this — the kernel itself and its immediate consumers — are
-! compiled with separation checking enabled, so the guarantee is checked rather than
-! documented. This is what allows a zero-copy design to be offered as an ordinary API
-! instead of as an unsafe one with a warning attached. The same analysis lets an array, a
-! map builder or a graph be changed in place by its single owner, which is
-! [checked mutation](checked-mutation.md).
+% 0 1 0 0d8d0636b697e0fd057b1ffb5b230a8d
+
 @ 0 5 0 1afe94bfff491cef07343a56dc646b3b
-+ I moduli che dipendono da questo — il kernel stesso e i suoi consumatori immediati — sono
-+ compilati con il controllo di separazione abilitato, quindi la garanzia è verificata invece che
++ Il controllo di separazione è abilitato per quasi tutte le librerie, e la dozzina che vi rinuncia
++ ne dichiara ciascuna il motivo, quindi la garanzia è verificata invece che
 + documentata. È questo che permette di offrire un design a copia zero come un'API ordinaria invece
 + che come un'API non sicura con un avvertimento allegato. La stessa analisi permette che un array,
 + il builder di una mappa o un grafo sia modificato sul posto dal suo unico proprietario, cioè la
 + [mutazione verificata](checked-mutation.md).
+
+@ 0 5 0 09f0f38f5066561608c91b6081372ba1
++ **È ancora in via di maturazione.** Il capture checking è una funzionalità del compilatore di
++ livello sperimentale, e Soundness usa un fork con correzioni non ancora integrate a monte. Alcuni
++ idiomi che dovrebbero funzionare ancora non funzionano — la macchina virtuale del motore di
++ espressioni regolari, il cui ciclo critico scambia due liste di thread tenute in array, non è
++ affatto sottoposta al capture checking, perché il controllore non riesce ancora a esprimere in
++ modo efficiente codice di quella forma.
+
+@ 0 6 0 142776d87df4b1bd002e6f4739a716ee
++ **Restano alcune vie di fuga.** `caps.unsafe.unsafeAssumePure`,
++ `caps.unsafe.unsafeAssumeSeparate` e `@caps.unsafe.untrackedCaptures` esistono per i punti in cui
++ il controllore non riesce ancora a vedere ciò che l'autore può dimostrare, e i loro usi sono
++ diverse centinaia. Ognuno è un buco nella garanzia. Ognuno porta un tag che ne nomina la
++ giustificazione, e il loro numero in ogni file è contato e può solo diminuire — che è il modo
++ giusto di tenere una cosa del genere, ma non equivale a non averne bisogno.

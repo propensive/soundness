@@ -1,5 +1,18 @@
 jiku 2 language
 
+@ 0 11 0 12be3e04fd714ac313b3c6d6d8533b03
++ column  Czasownik
++ column  Działanie
++ column  Klasa typów
++ row  `read`  odczytuje źródło jako wartość  `Readable`
++ row  `as`  dekoduje  `Decodable`
++ row  `show`  przedstawia dla człowieka  `Showable`
++ row  `inspect`  przedstawia dla programisty  `Inspectable`
++ row  `in`  koduje do formatu  `Encodable`
++ row  `source`  udostępnia wartość jako strumień  `Streamable`
++ row  `digest`  haszuje  `Digestible`
++ row  `serialize`  przedstawia bajty w kodowaniu bazowym  `Serializable`
+
 @ 0 3 0 0e984adb3e9ef6d901bd4d4c2f5a5a74
 + **Znaczenie dostarczają klasy typów.** `read` to jedna metoda, której zachowanie pochodzi z
 + instancji `Readable`; `as` – z `Decodable`; `show` – z `Showable`. Metoda jest nazwą

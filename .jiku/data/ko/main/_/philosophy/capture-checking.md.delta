@@ -1,13 +1,24 @@
 jiku 2 language
 
-! The modules that depend on this — the kernel itself and its immediate consumers — are
-! compiled with separation checking enabled, so the guarantee is checked rather than
-! documented. This is what allows a zero-copy design to be offered as an ordinary API
-! instead of as an unsafe one with a warning attached. The same analysis lets an array, a
-! map builder or a graph be changed in place by its single owner, which is
-! [checked mutation](checked-mutation.md).
+% 0 1 0 0d8d0636b697e0fd057b1ffb5b230a8d
+
 @ 0 5 0 1afe94bfff491cef07343a56dc646b3b
-+ 여기에 의존하는 모듈, 즉 커널 자체와 그 직접적인 소비자들은 분리 검사를 켠 채로 컴파일되므로, 이
++ 분리 검사는 거의 모든 라이브러리에서 켜져 있고, 이를 켜지 않는 열두어 개는 저마다 이유를 밝히므로, 이
 + 보장은 문서로 적혀 있는 것이 아니라 검사됩니다. 그 덕분에 무복사 설계를 경고문이 붙은 안전하지 않은
 + API가 아니라 평범한 API로 제공할 수 있습니다. 같은 분석 덕분에 배열, 맵 빌더, 그래프를 단일 소유자가
 + 제자리에서 바꿀 수 있으며, 그것이 [검사되는 변경](checked-mutation.md)입니다.
+
+@ 0 5 0 09f0f38f5066561608c91b6081372ba1
++ **아직 성숙해 가는 중입니다.** 캡처 검사는 컴파일러의 연구 수준 기능이며, Soundness는 아직
++ 업스트림에 반영되지 않은 수정을 담은 포크를 사용합니다. 동작해야 마땅한 일부 관용구가 아직
++ 동작하지 않습니다. 정규 표현식 엔진의 가상 머신은 핫 루프에서 배열에 담긴 두 스레드 목록을
++ 맞바꾸는데, 캡처 검사를 전혀 받지 않습니다. 검사기가 그런 모양의 코드를 아직 효율적으로
++ 표현할 수 없기 때문입니다.
+
+@ 0 6 0 142776d87df4b1bd002e6f4739a716ee
++ **일부 탈출구가 남아 있습니다.** `caps.unsafe.unsafeAssumePure`,
++ `caps.unsafe.unsafeAssumeSeparate`, `@caps.unsafe.untrackedCaptures`는 작성자는 증명할 수 있지만
++ 검사기는 아직 볼 수 없는 곳을 위해 존재하며, 수백 군데에서 사용됩니다. 각 사용은 보장에 난
++ 구멍입니다. 각각에는 그 근거를 가리키는 태그가 달려 있고, 파일마다 그 수를 세어 줄어들 수만
++ 있게 합니다. 그것이 이런 것을 다루는 올바른 방법이지만, 그런 것이 필요 없는 것과
++ 같지는 않습니다.
