@@ -1,0 +1,37 @@
+jiku 2 language
+
+@ 0 3 0 09b68c9765f8e37e0b0c5f45ceaa9b5c
++     `[any] => any`, que nunca é candidato numa busca. Quando uma busca falhou e o compilador
++     está prestes a relatar o valor contextual como ausente, ele expande o catch-all uma única vez,
++     para o tipo que era buscado: o próprio catch-all executa a busca de novo, constrói uma árvore
+
+@ 0 9 0 1a5317afffccacd819d5523e04dd21d7
++     Ele depende da anotação `@scala.annotation.internal.explanation`, que existe no compilador
++     Proscala com que o Soundness é construído. Um given que a carrega fica fora dos candidatos de
++     cada busca, então uma busca que tem sucesso não custa nada a mais com o catch-all em âmbito,
++     e `summonFrom`, argumentos `using` predefinidos e `NotGiven` comportam-se como sem ele; mas, quando
++     uma busca falha, o compilador expande o given, e a mensagem com que ele aborta é relatada
++     literalmente no lugar da do próprio compilador (e de qualquer `@implicitNotFound`). Uma falha
++     que é uma ambiguidade, ou que já tem o relato de um given marcado com
++     `@scala.annotation.internal.diagnostic`, mantém a sua própria mensagem. Sob um compilador sem
++     a anotação, o catch-all não pode ser usado.
+
+@ 0 9 0 036b1785af2552b00f0f9d1b212806c3
++     O compilador só trata a anotação assim sob a sua opção `-Zexplanation-givens`. O catch-all
++     também é marcado com `@scala.annotation.internal.diagnostic`, que é pelo que se guia um
++     compilador sem essa opção, sob a sua opção `-Zdiagnostic-givens`: o catch-all é então candidato
++     em cada busca, falha sempre que a busca tem sucesso sem ele, e a sua mensagem é guardada se a
++     busca falha. As explicações são as mesmas, embora uma delas possa ter como raiz um requisito
++     dentro de uma cadeia, e uma busca que tem sucesso por meio de givens encontrados em objetos
++     companheiros seja mais lenta. Um programa que tenha o catch-all em âmbito, como cada programa
++     que importa `soundness.*`, precisa de ser compilado com uma das duas opções, e o melhor é
++     compilá-lo com ambas. Sem nenhuma delas, o catch-all é um candidato comum. No corpo
+
+@ 0 5 0 1e3c06cb665d62b11382035f2445a68f
++     Numa cadeia de cláusulas `using`, a explicação tem como raiz o valor que foi pedido e
++     segue a cadeia para baixo até cada valor ausente. Uma explicação é limitada: uma cadeia de
++     candidatos com mais de seis níveis de profundidade, ou mais de 256 buscas implícitas numa
++     explicação, é relatada como ausente em vez de ser seguida, e a árvore renderizada é cortada
++     em 100 linhas.
+
+% 0 2 0 1f7ef6045bece5a713c61037c6e12657

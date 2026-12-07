@@ -37,5 +37,6 @@ import frontier.*
 // An old-style `implicit`, not a `given`: wildcard imports exclude givens, and
 // this catch-all must be in scope for anyone who writes `import soundness.*`
 // without a separate `given` selector.
+@scala.annotation.internal.explanation
 @scala.annotation.internal.diagnostic
 transparent inline implicit def explainMissingContext[any]: any = internal.explanation[any]

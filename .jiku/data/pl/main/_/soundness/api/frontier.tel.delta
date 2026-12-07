@@ -1,20 +1,58 @@
 jiku 2 language
 
-@ 0 13 0 07bf53af54ef7dfb058d0d7f6911fe89
+@ 0 6 0 1ff96398e59b9cba0e784ab326fd42cb
++     Działa za pomocą jednego givena typu catch-all, `explainMissingContext`, o typie
++     `[any] => any`, który nigdy nie jest kandydatem w wyszukiwaniu. Gdy wyszukiwanie zawiodło,
++     a kompilator ma właśnie zgłosić brak wartości kontekstowej, rozwija given catch-all jeden
++     raz, dla poszukiwanego typu: given catch-all sam ponownie uruchamia wyszukiwanie, buduje
++     drzewo `Diagnostic` tego, czego brakowało, i przerywa z tym drzewem przedstawionym jako
++     komunikat. Given catch-all nigdy nie wnosi do programu żadnego termu: jest czysto
++     diagnostyczny.
+
+@ 0 9 0 03f1f6706e4f0f750423c454043d38a8
++     Opiera się na adnotacji `@scala.annotation.internal.explanation`, która istnieje w
++     kompilatorze Proscala, z którym budowane jest Soundness. Given z tą adnotacją jest pomijany
++     wśród kandydatów każdego wyszukiwania, więc udane wyszukiwanie nie kosztuje nic więcej, gdy
++     given catch-all jest w zasięgu, a `summonFrom`, domyślne argumenty `using` i `NotGiven`
++     zachowują się tak jak bez niego; ale gdy wyszukiwanie zawiedzie, kompilator rozwija ten
++     given, a komunikat, z którym ten przerywa, zgłasza dosłownie zamiast własnego (i zamiast
++     ewentualnego `@implicitNotFound`). Niepowodzenie, które jest niejednoznacznością albo ma już
++     wyjaśnienie givena oznaczonego `@scala.annotation.internal.diagnostic`, zachowuje własny
++     komunikat. W kompilatorze bez tej adnotacji given catch-all nie nadaje się do użytku.
+
+@ 0 12 0 10f1c4b65001ca26185cc9a3e605b659
++     Kompilator traktuje adnotację w ten sposób tylko z opcją `-Zexplanation-givens`. Given
++     catch-all jest też oznaczony `@scala.annotation.internal.diagnostic` i tym kieruje się
++     kompilator bez tamtej opcji, z opcją `-Zdiagnostic-givens`: given catch-all jest wtedy
++     kandydatem w każdym wyszukiwaniu, zawodzi wszędzie tam, gdzie wyszukiwanie udaje się bez
++     niego, a jego komunikat zostaje zachowany, jeśli wyszukiwanie zawiedzie. Wyjaśnienia są
++     takie same, choć korzeniem któregoś może być wymaganie wewnątrz łańcucha, a wyszukiwanie,
++     które udaje się dzięki givenom znalezionym w obiektach towarzyszących, jest wolniejsze.
++     Program, który ma given catch-all w zasięgu, jak każdy program importujący `soundness.*`,
++     musi być kompilowany z jedną z tych dwóch opcji, a najlepiej z obiema. Bez żadnej z nich
++     given catch-all jest zwykłym kandydatem. W ciele metody `inline`, gdzie nie jest rozwijany,
++     zostaje wtedy wybrany zamiast givena z obiektu towarzyszącego, a wynik wyszukiwania ma typ
++     `Nothing`: operator taki jak `*` zawodzi tam z komunikatem
++     `Nothing#Result is not defined in inferred type`.
+
+@ 0 5 0 0c1ada0bf6a87ff908710d8b35be5a8c
++     W łańcuchu klauzul `using` korzeniem wyjaśnienia jest wartość, o którą poproszono, a
++     wyjaśnienie podąża łańcuchem w dół do każdej brakującej wartości. Wyjaśnienie jest
++     ograniczone: łańcuch kandydatów głębszy niż sześć albo ponad 256 wyszukiwań niejawnych w
++     jednym wyjaśnieniu jest zgłaszany jako brakujący zamiast być śledzony, a przedstawione
++     drzewo jest ucinane na 100 wierszach.
+
+@ 0 10 0 1ab49b0c3cb578750f0bada973234071
 +   entry .explainMissingContext   wyjaśnia nieudane wyszukiwanie niejawne jako drzewo kandydatów i propozycji ze ścieżki klas
 +       `transparent inline given` typu `[any] => any`, oznaczony
-+       `@scala.annotation.internal.diagnostic`, więc jest kandydatem w każdym wyszukiwaniu
-+       niejawnym. Gdy zostaje wypróbowany, powtarza wyszukiwanie bez siebie: jeśli wyszukiwanie
-+       się uda, given catch-all zawodzi, aby kompilator sam wybrał instancję przy wciąż
-+       otwartych zmiennych typu; jeśli wyszukiwanie zawiedzie, given catch-all przerywa z
-+       przedstawionym drzewem `Diagnostic`, które kompilator zgłasza jako błąd, jeśli żaden
-+       inny kandydat się nie powiedzie. Gdy wyszukiwanie zawodzi z wyjaśnieniem innego givena
++       `@scala.annotation.internal.explanation`, więc z opcją `-Zexplanation-givens` nie jest
++       kandydatem w żadnym wyszukiwaniu niejawnym i jest rozwijany tylko dla wyszukiwania, które
++       zawiodło. Powtarza wyszukiwanie i przerywa z przedstawionym drzewem `Diagnostic`, które
++       kompilator zgłasza jako błąd. Gdy wyszukiwanie zawodzi z wyjaśnieniem innego givena
 +       oznaczonego `@scala.annotation.internal.diagnostic`, jak dzieje się z wyjaśnieniem
 +       soczewki, gdy klasa case nie ma takiego pola, given catch-all przerywa z tym
-+       wyjaśnieniem i nie rysuje drzewa. Dla celu `NotGiven[X]` udaje się trywialnie, tak aby
-+       negacja stosowana przez kompilator do każdego kandydata zamieniła go w niepowodzenie, a
-+       decydowały własne instancje `NotGiven`, i `NotGiven[X]` zachodzi dokładnie wtedy, gdy nie
-+       ma `X`.
++       wyjaśnieniem i nie rysuje drzewa. Dla celu `NotGiven[X]` nie podaje żadnego wyjaśnienia
++       i zgłaszany jest własny komunikat kompilatora.
 
 @ 0 7 0 1b0960efde2b2c321c235d3887d5f90b
 +   entry .render   przedstawia drzewo diagnostyczne jako tekst kolorowany ANSI, pod nagłówkiem, z limitem liczby wierszy
@@ -31,3 +69,12 @@ jiku 2 language
 +       tak jak odczytuje je `delicious.Markup`. Po usunięciu znaczników jest to ten sam tekst, więc
 +       odbiorca zwykłego tekstu niczego nie traci. Makro wyjaśniające pisze to, gdy kompilator działa
 +       z `-Zsemantic-diagnostics`.
+
+@ 0 7 0 0c521dbc5443aa4a1639f4ffe8469ce1
++       Nie do bezpośredniego użytku. Każdy krok od givena catch-all do jego makra musi być
++       `transparent inline`: tylko wywołania transparent inline są rozwijane podczas
++       typowania, więc krok nieprzezroczysty pozostawiłby makro nierozwinięte, gdy kompilator
++       prosi o wyjaśnienie, i żadne nie zostałoby podane.
++   entry .explanation   punkt wejścia transparent inline makra wyjaśniającego
++   entry .explain   makro, które ponownie uruchamia wyszukiwanie oraz buduje i przedstawia jego `Diagnostic`
++   entry .NoCandidates   dopasowuje niepowodzenie wyszukiwania niejawnego bez kandydatów, podając jego wyjaśnienie

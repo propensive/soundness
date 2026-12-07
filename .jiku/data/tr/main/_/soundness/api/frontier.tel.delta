@@ -1,19 +1,57 @@
 jiku 2 language
 
-@ 0 13 0 07bf53af54ef7dfb058d0d7f6911fe89
+@ 0 6 0 1ff96398e59b9cba0e784ab326fd42cb
++     `[any] => any` türünde tek bir hepsini yakalayan given, `explainMissingContext`
++     aracılığıyla çalışır; bu given hiçbir aramada aday değildir. Bir arama başarısız olup
++     derleyici bağlamsal değerin eksik olduğunu bildirmek üzereyken, derleyici hepsini yakalayan
++     given'ı aranan tür için bir kez genişletir: hepsini yakalayan given aramayı kendisi yeniden
++     çalıştırır, eksik olanın bir `Diagnostic` ağacını oluşturur ve iletisi o ağacın işlenmiş
++     hâli olarak sonlanır. Hepsini yakalayan given bir programa hiçbir zaman bir terim katmaz:
++     tamamen tanılama amaçlıdır.
+
+@ 0 9 0 03f1f6706e4f0f750423c454043d38a8
++     Soundness'ın derlendiği Proscala derleyicisinde bulunan
++     `@scala.annotation.internal.explanation` ek açıklamasına dayanır. Onu taşıyan bir given her
++     aramanın adaylarının dışında bırakılır; bu yüzden başarılı olan bir arama, hepsini yakalayan
++     given kapsamdayken fazladan hiçbir şeye mal olmaz ve `summonFrom`, varsayılan `using`
++     argümanları ve `NotGiven` onsuz olduğu gibi davranır; ancak bir arama başarısız olduğunda
++     derleyici given'ı genişletir ve given'ın sonlanırken verdiği ileti, derleyicinin kendi
++     iletisinin (ve herhangi bir `@implicitNotFound`'un) yerine aynen bildirilir. Bir belirsizlik
++     olan ya da `@scala.annotation.internal.diagnostic` ile işaretlenmiş bir given'ın
++     açıklamasını zaten taşıyan bir başarısızlık, kendi iletisini korur. Ek açıklamaya sahip
++     olmayan bir derleyici altında hepsini yakalayan given kullanılamaz.
+
+@ 0 12 0 10f1c4b65001ca26185cc9a3e605b659
++     Derleyici ek açıklamayı yalnızca `-Zexplanation-givens` seçeneği altında böyle ele alır.
++     Hepsini yakalayan given ayrıca `@scala.annotation.internal.diagnostic` ile de
++     işaretlenmiştir; o seçeneği bulunmayan bir derleyici, `-Zdiagnostic-givens` seçeneği altında
++     bu ek açıklamayı esas alır: hepsini yakalayan given bu durumda her aramada bir adaydır,
++     aramanın onsuz başarılı olduğu her yerde başarısız olur ve arama başarısız olursa iletisi
++     saklanır. Açıklamalar aynıdır; yalnızca bir açıklamanın kökü zincirin içindeki bir
++     gereksinim olabilir ve companion nesnelerinde bulunan given'lar aracılığıyla başarılı olan
++     bir arama daha yavaştır. Hepsini yakalayan given'ı kapsamında bulunduran bir program —
++     `soundness.*`'ı içe aktaran her program gibi — bu iki seçenekten biriyle derlenmelidir; en
++     iyisi ikisiyle birlikte derlemektir. İkisi de yoksa hepsini yakalayan given sıradan bir
++     adaydır. Genişletilmediği bir `inline` metodun gövdesinde bu durumda bir companion
++     nesnesindeki given yerine o seçilir ve aramanın sonucu `Nothing` türünde olur: `*` gibi bir
++     operatör orada `Nothing#Result is not defined in inferred type` ile başarısız olur.
+
+@ 0 5 0 0c1ada0bf6a87ff908710d8b35be5a8c
++     `using` yan tümcelerinden oluşan bir zincirde açıklamanın kökü istenen değerdir ve
++     açıklama, zinciri eksik olan her değere kadar aşağı doğru izler. Bir açıklama sınırlıdır:
++     altıdan daha derin bir aday zinciri ya da bir açıklamada 256'dan fazla örtük arama,
++     izlenmek yerine eksik olarak bildirilir ve işlenen ağaç 100 satırda kesilir.
+
+@ 0 10 0 1ab49b0c3cb578750f0bada973234071
 +   entry .explainMissingContext   başarısız bir örtük aramayı adaylardan ve sınıf yolu önerilerinden oluşan bir ağaç olarak açıklar
-+       `[any] => any` türünde, `@scala.annotation.internal.diagnostic` ile
-+       işaretlenmiş bir `transparent inline given`; bu yüzden her örtük aramada bir adaydır.
-+       Denendiğinde aramayı kendisi olmadan yineler: arama başarılı olursa hepsini yakalayan given
-+       başarısız olur; böylece derleyici, tür değişkenleri hâlâ açıkken örneği kendisi
-+       seçer; arama başarısız olursa hepsini yakalayan given işlenmiş bir `Diagnostic` ağacıyla sonlanır;
-+       başka hiçbir aday başarılı olmazsa derleyici bunu hata olarak bildirir. Arama,
-+       `@scala.annotation.internal.diagnostic` ile işaretlenmiş başka bir given'ın açıklamasıyla başarısız olduğunda —
-+       bir case class'ta öyle bir alan olmadığında bir merceğinki gibi — hepsini yakalayan given o açıklamayla sonlanır
-+       ve ağaç çizmez. Bir
-+       `NotGiven[X]` hedefi için önemsiz biçimde başarılı olur; böylece derleyicinin aday başına olumsuzlaması
-+       onu bir başarısızlığa çevirir ve kararı `NotGiven`'ın kendi örnekleri verir; `NotGiven[X]` tam olarak
-+       hiçbir `X` olmadığında geçerlidir.
++       `[any] => any` türünde, `@scala.annotation.internal.explanation` ile işaretlenmiş bir
++       `transparent inline given`; bu yüzden `-Zexplanation-givens` altında hiçbir örtük aramada
++       aday değildir ve yalnızca başarısız olmuş bir arama için genişletilir. Aramayı yineler ve
++       işlenmiş bir `Diagnostic` ağacıyla sonlanır; derleyici bunu hata olarak bildirir. Arama,
++       `@scala.annotation.internal.diagnostic` ile işaretlenmiş başka bir given'ın açıklamasıyla
++       başarısız olduğunda — bir case class'ta öyle bir alan olmadığında bir merceğinki gibi —
++       hepsini yakalayan given o açıklamayla sonlanır ve ağaç çizmez. Bir `NotGiven[X]` hedefi
++       için açıklama vermez ve derleyicinin kendi iletisi bildirilir.
 
 @ 0 7 0 1b0960efde2b2c321c235d3887d5f90b
 +   entry .render   bir tanılama ağacını bir başlık altında, en fazla bir satır sınırına kadar ANSI renkli metin olarak işler
@@ -30,3 +68,12 @@ jiku 2 language
 +       çevresine de bir `node` işaretleyicisi konur; `delicious.Markup` bunları böyle okur. İşaretleyiciler
 +       çıkarıldığında metin aynıdır; dolayısıyla düz metin okuyan bir okuyucu hiçbir şey kaybetmez. Açıklayan
 +       makro, derleyici `-Zsemantic-diagnostics` ile çalıştığında bunu yazar.
+
+@ 0 7 0 0c521dbc5443aa4a1639f4ffe8469ce1
++       Doğrudan kullanım için değildir. Hepsini yakalayan given'dan makrosuna kadar her adım
++       `transparent inline` olmalıdır: tür denetimi sırasında yalnızca transparent inline
++       çağrılar genişletilir, bu yüzden transparent olmayan bir adım, derleyici bir açıklama
++       istediğinde makroyu genişletilmemiş bırakırdı ve hiçbir açıklama verilmezdi.
++   entry .explanation   açıklayan makronun transparent inline giriş noktası
++   entry .explain   bir aramayı yeniden çalıştıran ve onun `Diagnostic`'ini oluşturup işleyen makro
++   entry .NoCandidates   hiç adayı olmayan bir örtük arama başarısızlığıyla eşleşir ve onun açıklamasını verir
