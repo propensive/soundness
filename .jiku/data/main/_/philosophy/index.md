@@ -36,7 +36,7 @@ row  a value changed behind its holder's back  what is shared is [immutable](imm
 ## Maintainable
 
 Code is read far more often than it is written, and changed by people who did not write
-it. Five principles make it say what it does. A signature states everything an operation
+it. Four principles make it say what it does. A signature states everything an operation
 needs and nothing it does not, which is an [honest signature](honest-signatures.md).
 [Names](naming.md) are chosen to be read in place, and each means one thing everywhere.
 One operation has one name, whatever type it applies to, which keeps an

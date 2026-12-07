@@ -13,11 +13,9 @@ jiku 2 language
 + [kapı](#the-gate) olarak listelenir. Bu yol haritası oraya giden güzergâhı anlatır: her birinin kendi
 + son durumu olan dokuz izlek ve her birinde kalan iş.
 
-! Every theme serves one philosophy, set out in the [philosophy](../philosophy/composability.md)
-! pages:
 @ 0 2 0 02f56404619edad0116cfff323d3a0b0
-+ Her izlek, [felsefe](../philosophy/composability.md) sayfalarında ortaya konan tek bir felsefeye
-+ hizmet eder:
++ Her izlek, [felsefe](../philosophy/index.md) sayfalarında ortaya konan tek bir felsefeye hizmet
++ eder:
 
 @ 0 23 0 0722b9b10867b13e004e88e981097366
 + - **Güvenlik.** Soundness ile yazılan kod çalışma zamanında şaşırtıcı biçimde başarısız olmaz. Her

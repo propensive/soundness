@@ -1,0 +1,131 @@
+jiku 2 language
+
+@ 0 1 0 1b96840e1f7540d91903c5fb45ecdb2d
++ # Kontinuierliche Migration
+
+@ 0 5 0 0ae0dfa65bccc5ea19ac6a52ee0d6b7b
++ Ein Entwurf, der sich als falsch erweist, wird sofort ersetzt, und der Code, der ihn verwendet
++ hat, wird auf seinen Nachfolger umgestellt. Nichts wird behalten, weil es teuer wäre, es zu
++ ändern, denn es zu ändern ist nicht teuer: Jedes Release bringt Anweisungen mit, die für die
++ Anwendung durch ein Sprachmodell geschrieben sind und eine Codebasis auf den aktuellen Stand
++ bringen. Das Aktualisieren wird routiniert, kontinuierlich, billig und vertraut, und damit
++ entfällt der Grund, aus dem es Altlasten gibt.
+
+@ 0 1 0 09082a3acfa83da810984444edccada9
++ ## Was Altlasten sind
+
+@ 0 5 0 1814690a9b2a791f1a7ed8ba79ec42e2
++ Eine Altlast ist ein Entwurf, von dem bekannt ist, dass er falsch ist, und der trotzdem
++ behalten wird. Er wird behalten, weil Code von ihm abhängt und es mehr kostet, diesen Code von
++ Hand umzuschreiben, als mit dem Fehler zu leben. Die üblichen Antworten sind allesamt Arten,
++ mit ihm zu leben: eine als veraltet markierte Methode neben ihrem Ersatz, eine
++ Kompatibilitätsschicht, eine Hauptversion, deren Übernahme die Nutzer jahrelang aufschieben.
+
+@ 0 4 0 10bc9c38dded8eab0123a292e38dbb31
++ Die Kosten wachsen wie mit Zinseszins. Solange der alte Entwurf besteht, wird neuer Code gegen
++ ihn geschrieben, und jede Zeile erhöht den Preis dafür, ihn jemals zu entfernen. Ein Projekt in
++ dieser Lage investiert in etwas, gegen das es sich bereits entschieden hat. Der Fehler ist
++ klein an dem Tag, an dem er bemerkt wird, und es sind die Jahre, in denen auf ihm aufgebaut
++ wird, die ihn dauerhaft machen.
+
+@ 0 3 0 0a39d08be53eff5f02e105fa4b91cb89
++ Stabilität ist der Name, den man dieser Regelung gibt, und sie hat einen echten Zweck: Sie
++ schützt die Nutzer vor Arbeit. Aber sie schützt sie, indem sie jede Entscheidung in dem
++ Augenblick festschreibt, in dem sie getroffen wurde, auch die falschen.
+
+@ 0 1 0 0e1d142d2dc8c7a41e85b97e1059725e
++ ## Was sich geändert hat
+
+@ 0 4 0 1f29ca22eafcc7641802f24ea4e55089
++ Die Arbeit einer Aktualisierung ist größtenteils mechanisch. Ein Name ist umgezogen, ein
++ Parameter kam hinzu, eine Methode deklariert nun einen Fehler, zwei Typen wurden
++ zusammengeführt. Ein Mensch findet das mühsam und erledigt es langsam, weshalb Aktualisierungen
++ teuer waren. Ein Sprachmodell erledigt es schnell und findet es nicht mühsam, sofern ihm genau
++ gesagt wird, was sich geändert hat.
+
+@ 0 6 0 0f54d2de542a1a700a0fd410db0a5b6e
++ Also sagt jedes Release genau, was sich geändert hat. Jede Änderung, die ein Nutzer einer
++ Bibliothek beobachten könnte, hat einen Eintrag in den Migrationshinweisen dieses Release: eine
++ Umbenennung mit dem alten und dem neuen Namen in voller Länge, eine verschobene Definition,
++ eine geänderte Signatur, eine entfernte Methode, eine Vorgabe oder ein Verhalten, das nun
++ anders ist. Die Hinweise sind für ein Modell geschrieben und nicht für einen Menschen. Sie sind
++ dicht, präzise und vollständig, und sie sagen, was sich geändert hat, während sie es dem Modell
++ überlassen, herauszufinden, wie sich eine bestimmte Codebasis anpassen sollte.
+
+@ 0 4 0 0194b9c64d3f79250895b6f38250ce30
++ Eine Aktualisierung ist dann eine einzige Anweisung. Um ein Projekt von einem Release auf ein
++ späteres zu bringen, liest ein Modell die Hinweise jedes Release dazwischen, der Reihe nach,
++ und wendet sie an. Der Compiler prüft das Ergebnis, denn eine übersehene Umbenennung kompiliert
++ nicht, und was der Compiler meldet, geht an das Modell zurück.
+
+@ 0 1 0 1261c902000a01fa0c935e05f8efde3c
++ ## Was es möglich macht
+
+@ 0 3 0 1a87083ff8660302031b212ebb129297
++ **Ein falscher Entwurf sammelt sich nicht an.** Wird ein besserer oder sichererer Entwurf
++ gefunden, ersetzt er den alten im nächsten Release, und der alte wird gelöscht. Niemand
++ schreibt neuen Code gegen einen abgelösten Entwurf, weil es ihn nicht mehr gibt.
+
+@ 0 3 0 0a4739013943287c1d6072fe6dae4f51
++ **Kleine Schritte, oft getan.** Releases sind häufig, sodass jedes nur wenige Änderungen
++ bringt, und wenige Änderungen anzuwenden ist leicht zu tun und leicht zu prüfen. Die lange
++ aufgeschobene Aktualisierung, die gefährlich ist, weil sie groß ist, entsteht gar nicht erst.
+
+@ 0 4 0 1a151353f6b699d9188c7fb9ce6ddab4
++ **Ein Weg für jede Sache.** Eine Bibliothek, die nie etwas entfernt, sammelt für jede Aufgabe
++ mehrere Wege an, und ihre Nutzer müssen lernen, welcher der aktuelle ist. Hier ist der
++ abgelöste Weg verschwunden, und das trägt dazu bei, dass eine [API klein](small-apis.md) und
++ ihre [Namen](naming.md) eindeutig bleiben.
+
+@ 0 4 0 1a655b7f43a781340bd5268867514022
++ **Korrekturen erreichen die Nutzer.** Die Korrektur einer Signatur, die nicht
++ [ehrlich](honest-signatures.md) war, oder einer Operation, die nicht
++ [total](total-transitions.md) war, ist eine brechende Änderung. In einem Projekt, das den Code
++ seiner Nutzer nicht brechen darf, wartet eine solche Korrektur, manchmal für immer. Hier wird
++ sie ausgeliefert.
+
+@ 0 1 0 16e893e277109b5a0cb7c7fcac9cbdf5
++ ## Die Disziplin, die es verlangt
+
+@ 0 5 0 1fc16d6b1abd4ca812ffbd0bfa52f451
++ Die Regelung trägt nur, wenn die Hinweise vollständig sind, also wird Vollständigkeit
++ durchgesetzt, wo es möglich ist. Als Regel gilt: Eine Änderung, die ein Nutzer beobachten
++ könnte, wird zusammen mit ihrem Eintrag gemergt. Ein Release kann nicht ohne seine Hinweise
++ entstehen, und die Hinweise eines Release können nicht unter dem Namen eines anderen stehen
++ bleiben. Eine veröffentlichte Datei wird korrigiert, wenn sie sich als falsch herausstellt, und
++ sonst nicht angerührt.
+
+@ 0 4 0 139c86f58c522ae318374eb1a8cad7aa
++ Die Hinweise sind außerdem nur so gut wie ihre Präzision. „Die Parser-API wurde überarbeitet“
++ nützt einem Modell nichts. Ein Eintrag nennt die alte und die neue Definition in voller Länge,
++ gibt die Änderung der Bedeutung an, wo es eine gibt, und nennt die Anpassung, wo sie sich nicht
++ aus der Änderung selbst erschließen lässt.
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Was es kostet
+
+@ 0 3 0 0907b211445a95951be46d0974171b88
++ **Nutzer müssen aktualisieren, und zwar immer wieder.** Es gibt keine langlebige alte Version,
++ auf der man bleiben könnte. Ein Projekt, das viele Releases zurückfällt, hat viele Sätze von
++ Hinweisen anzuwenden, und obwohl jeder davon mechanisch ist, ist die Summe nicht nichts.
+
+@ 0 3 0 060c1b5be1df3b52063c243b07aa3b6d
++ **Es hängt von einem fähigen Modell ab.** Die Hinweise setzen einen Leser voraus, der eine
++ präzise Beschreibung verstehen und über eine ganze Codebasis hinweg anwenden kann. Ein Team,
++ das von Hand aktualisiert, erhält dieselben Informationen und hat weniger davon.
+
+@ 0 3 0 0a9b91bf2d6717c609a5576759b45573
++ **Der Compiler findet, was bricht, und nicht, was sich stillschweigend ändert.** Eine
++ übersehene Umbenennung kompiliert nicht. Eine geänderte Vorgabe schon. Solche Änderungen sind
++ diejenigen, die die Hinweise am sorgfältigsten beschreiben müssen, und diejenigen, die ein
++ Reviewer lesen sollte.
+
+@ 0 3 0 00029e07b1651fe61f147952da39e322
++ **Veröffentlichte Beispiele veralten.** Ein Blogbeitrag oder eine Antwort, die gegen ein altes
++ Release geschrieben wurde, kompiliert womöglich nicht mehr. Die Dokumentation wird bei jedem
++ Release neu gebaut und geprüft; der Rest des Internets nicht.
+
+@ 0 2 0 01d19499283181e9089ba0bdf95b4ade
++ Siehe [Skalierung](scale.md) dafür, warum der Compiler es sicher macht, eine mechanische
++ Änderung überall anzuwenden, und [generierter Code](generated-code.md) für das Vertrauen, das
++ damit in ein Modell gesetzt wird.

@@ -12,11 +12,8 @@ jiku 2 language
 + 나열되어 있습니다. 이 로드맵은 그곳에 이르는 경로를 설명합니다. 아홉 개의 테마가 있고,
 + 각각에 고유한 최종 상태와 남은 작업이 있습니다.
 
-! Every theme serves one philosophy, set out in the [philosophy](../philosophy/composability.md)
-! pages:
 @ 0 2 0 02f56404619edad0116cfff323d3a0b0
-+ 모든 테마는 [철학](../philosophy/composability.md) 페이지에서 설명하는 하나의 철학을 위해
-+ 존재합니다.
++ 모든 테마는 [철학](../philosophy/index.md) 페이지에서 설명하는 하나의 철학을 위해 존재합니다.
 
 @ 0 23 0 0722b9b10867b13e004e88e981097366
 + - **안전성.** Soundness로 작성한 코드는 런타임에 예기치 않게 실패하지 않습니다. 모든 연산은

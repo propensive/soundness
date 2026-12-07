@@ -1,0 +1,203 @@
+jiku 2 language
+
+@ 0 1 0 006ad7624ac00c880c1809dd6158c92e
++ # Kode yang dihasilkan
+
+@ 0 5 0 15cdc5ef689b3fc70c979f8c837df867
++ Model bahasa menulis kode lebih cepat daripada yang dapat dibaca siapa pun. Yang dapat
++ dipercaya dari kode itu adalah apa yang telah diperiksa kompiler, sehingga semakin banyak yang
++ diperiksa kompiler, semakin banyak bagian program yang dapat diterima tanpa dibaca.
++ Prinsip-prinsip dalam esai-esai ini dipilih untuk membuat program benar. Prinsip-prinsip itu
++ juga menjadikan program yang dapat dikompilasi sebagai sesuatu yang sifatnya diketahui, siapa
++ pun penulisnya.
+
+@ 0 1 0 0b349d9e682296bb0f7105b5c1ecd63e
++ ## Masalah pada kode yang tampak masuk akal
+
+@ 0 3 0 17351faa9e9afdb31fc18f5a388c05c2
++ Model menghasilkan apa yang paling mungkin, berdasarkan apa yang pernah dilihatnya. Sering kali
++ apa yang paling mungkin itu benar. Ketika salah, ia salah dengan cara yang tampak benar:
++ kodenya memiliki bentuk yang lazim, memakai nama yang lazim, dan menangani kasus yang lazim.
+
+@ 0 5 0 177b1effe2bae6dd1bd3b02c2ea692d4
++ Kesalahannya adalah kesalahan yang sudah dikenal. Kegagalan yang tidak ditangani, karena contoh
++ yang ditirunya tidak menanganinya. Kasus yang tidak dipertimbangkan. Nilai yang diandaikan ada.
++ Sumber daya yang digunakan setelah cakupannya berakhir. Loop yang kuadratik karena setiap
++ langkahnya memanggil sesuatu yang linear. Manusia juga membuat kesalahan-kesalahan ini, tetapi
++ manusia membuatnya dengan lambat, dan peninjau punya waktu untuk melihatnya.
+
+@ 0 3 0 18043c7db6221d771f0608ea04d87435
++ Tinjauan tidak mampu mengimbangi kode yang dihasilkan secepat ini, dan tes hanya memeriksa
++ kasus-kasus yang terpikirkan oleh seseorang. Yang mampu mengimbanginya adalah pemeriksaan yang
++ diterapkan pada setiap baris, oleh sesuatu yang tidak lelah dan tidak mengandaikan bahwa
++ kodenya mungkin baik-baik saja.
+
+@ 0 1 0 0b0c820d2cc17c9b04bcb827a1e9d13c
++ ## Apa yang diketahui tentang program yang dapat dikompilasi
+
+@ 0 1 0 12c847103ede1e29033ba7fa3353fa71
++ Masing-masing berikut ini adalah kesalahan yang mudah dibuat model, dan tidak satu pun dapat
++ dikompilasi:
+
+% 2 1 0 1a37a68737f017ae0ec7bd55a34e282c
+
+% 3 1 0 01e6f6d2e253b7e20bd18385e661a6ed
+
+% 4 1 0 0b9325791bedb4ef19fbcf4928c5115d
+
+% 0 1 0 01217ef28cc2c9f510e0d4ada4c0c13d
+
+% 0 1 0 1fc7952b8c70857b073a49c414ab9e8a
+
+% 0 1 0 06a5a8a6aa94a68e006a43468867356f
+
+% 0 1 0 196f2aa4d2797a531d6eb4d6ed024a60
+
+% 1 1 0 0d4af1212a2476300ebc47200e0f105f
+
+@ 0 1 0 002f98a7e1b0fd2916c87b4c01717ebd
++ Maka program yang dapat dikompilasi membawa jaminan yang berlaku untuk seluruh isinya:
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 9 0 01a649ba82f582d51486ce65684ea629
++ column  Diketahui tentang setiap baris
++ column  Karena
++ row  setiap kegagalan ditangani, atau dideklarasikan oleh metode yang dapat menyebabkannya  [penanganan galat](error-handling.md)
++ row  tidak ada nilai yang digunakan sebelum ketiadaannya ditangani  [opsionalitas](optionality.md)
++ row  tidak ada literal URL, path, tanggal, atau pola yang salah bentuk  [keamanan melalui konstruksi](safety-by-construction.md)
++ row  tidak ada sumber daya yang digunakan di luar blok yang membukanya  [pemeriksaan capture](capture-checking.md)
++ row  tidak ada nilai yang diubah oleh dua penulis  [mutasi yang diperiksa](checked-mutation.md)
++ row  tidak ada tugas yang dibiarkan berjalan ketika cakupannya berakhir  [konkurensi terstruktur](structured-concurrency.md)
++ row  tidak ada signature yang menyembunyikan sebuah persyaratan  [signature jujur](honest-signatures.md)
+
+% 1 1 0 1b6d1ee6f3875e801bea2a6b710e617c
+
+@ 0 1 0 14f030d2407593e718ad30ae5b27b546
++ ## Setiap kasus, dan setiap input
+
+@ 0 2 0 0a4462c25e2505020692cf9100a27dff
++ Dua jaminan paling penting bagi kode yang dihasilkan, karena keduanya menyangkut apa yang
++ terlewat, dan apa yang terlewat adalah hal yang paling kecil kemungkinannya disadari pembaca.
+
+@ 0 5 0 148238c62a3f036c131c0e345a04649f
++ **Totalitas.** Sebuah operasi terdefinisi untuk setiap input yang diterimanya. `head` dari
++ sebuah list tidak melempar eksepsi ketika list itu kosong, dan pencarian tidak melempar eksepsi
++ ketika kuncinya tidak ada: masing-masing mengembalikan nilai yang mungkin tidak ada, atau
++ menerima input yang jawabannya selalu ada. Model tidak dapat memanggil operasi parsial secara
++ tidak sengaja jika tidak ada yang ditawarkan. Lihat [transisi total](total-transitions.md).
+
+@ 0 5 0 1bc76e6c438b0dc90329be8f7c8b9e7a
++ **Exhaustivitas.** Sebuah `match` pada enumerasi atau tipe sealed diperiksa terhadap semua
++ case-nya, dan yang melewatkan sebuah case dilaporkan. Hal ini berlaku ketika kode ditulis dan,
++ yang lebih berguna, ketika tipe itu kelak mendapat case baru: setiap `match` yang belum
++ mempertimbangkannya dicantumkan. Model yang menambahkan sebuah keadaan ke mesin keadaan diberi
++ tahu setiap tempat yang kini harus menanganinya, termasuk tempat-tempat yang tidak pernah
++ dibacanya.
+
+@ 0 2 0 1fb63e4aa516ede0010418c8ad81842b
++ Jika parsialitas memang dimaksudkan, hal itu dituliskan. Pencocokan yang sengaja mengabaikan
++ sebagian case menyatakan `absolve`, dan pemanggilan yang kegagalannya sengaja dibiarkan tidak
++ ditangani menyatakan `unsafely`.
+
+@ 0 1 0 197742a85909c28a19bf217279ad560e
++ ## Lambat tanpa sengaja
+
+@ 0 5 0 0c948ef251cb211314b281fa47893620
++ Kode bisa benar tetapi tetap salah untuk tujuannya, dengan memakan waktu yang tumbuh lebih
++ cepat daripada yang dimaksudkan penulisnya. Menghitung panjang sebuah linked list di dalam loop
++ yang menelusurinya adalah kuadratik. Begitu pula membacanya berdasarkan posisi. Kode semacam
++ itu mudah ditulis, lulus tesnya pada input kecil, dan gagal di produksi pada input besar. Model
++ menulisnya dengan mudah, karena bentuk yang lambat dan bentuk yang cepat tampak serupa.
+
+@ 0 2 0 00ad9092ce9dd3031d0b1a9f5a198205
++ Karena itu, operasi yang biayanya lebih buruk daripada yang disiratkan namanya tidak tersedia
++ sampai biaya itu diakui:
+
+% 2 1 0 02084bf1258f32941d438d9bf64a3409
+
+% 3 1 0 02fcb3fb05cc744108865c9779a8dec8
+
+% 4 1 0 1ac5b74fab577b6818cf537d7ecfee86
+
+% 0 1 0 10b3b1ef2cf3b8da12c8bbd0493dd4c8
+
+% 0 1 0 1eac187c940d1bf409a9d7daa925123f
+
+% 1 1 0 139d2b7ff4ade75b12952fb3afce6d8e
+
+@ 0 5 0 18062f579b533ecf1c94120815f3b58e
++ `size` pada sebuah `List` menelusuri seluruh list, dan tidak dapat dikompilasi tanpa impor
++ tersebut, yang menyatakan di dalam kode sumber bahwa biayanya diketahui dan diterima. Membaca
++ list berdasarkan posisi dijaga oleh `linearAccess`, dan menghitung panjang sekuens lazy yang
++ mungkin tidak pernah berakhir dijaga oleh `unboundedSize`. Operasi yang cepat tidak memerlukan
++ pengakuan, sehingga cara langsung untuk menulis sesuatu juga merupakan cara yang efisien.
+
+@ 0 1 0 0ea3e61cd5dedd47085b1bb7a3a83b1f
++ ## Apa yang tersisa untuk dibaca
+
+@ 0 2 0 17e2e856d32d2f87103e4fe46f2753c2
++ Peninjau kode yang dihasilkan masih punya pekerjaan, dan pekerjaan itu berbeda dan lebih kecil.
+
+@ 0 5 0 145bb031036698150e8a64d6b8b8885f
++ **Tempat-tempat sebuah pemeriksaan dikesampingkan.** Masing-masing memiliki nama, dan satu
++ pencarian menemukan semuanya: `unsafely`, `absolve`, impor dari `dysasymptotics`, impor
++ `strategies.throwUnsafely`. Perubahan yang tidak menambahkan satu pun dari semua itu tidak
++ menambahkan kegagalan yang tidak diperiksa, pencocokan parsial, ataupun biaya yang tidak
++ diakui. Perubahan yang menambahkan salah satunya telah menyatakan ke mana harus melihat.
+
+@ 0 3 0 0cfaefc3b75f11df03c2365ddfcf7ab5
++ **Signature-nya.** Karena sebuah signature jujur tentang apa yang dibutuhkan sebuah operasi dan
++ bagaimana operasi itu dapat gagal, membaca signature dari apa yang ditambahkan berarti membaca
++ kontraknya. Body-nya diperiksa terhadap signature tersebut.
+
+@ 0 4 0 1c7395eb8f20eaac1bc6d01c002b34c9
++ **Maksudnya.** Tidak ada kompiler yang tahu untuk apa sebuah program dibuat. Kode bisa total,
++ aman, dan cepat, tetapi menghitung hal yang salah: rumus yang salah dengan satuan yang benar,
++ kueri yang benar terhadap tabel yang salah. Inilah yang masih harus dinilai manusia, dan untuk
++ inilah tes masih ada. Dengan tersingkirnya galat-galat mekanis, ke sinilah perhatian dapat
++ diarahkan.
+
+@ 0 1 0 0a923bf5a9394f431c8d91d191c4d7cf
++ ## Mengapa hal ini cocok bagi model
+
+@ 0 5 0 00f04775fa501229061c9785eb9a2f40
++ Model mengoreksi pekerjaannya ketika ia diberi tahu secara persis apa yang salah. Galat
++ kompilasi melakukan hal itu, pada barisnya, dalam istilah kesalahannya: tipe galat tanpa
++ handler, case yang tidak tercakup, kapabilitas yang akan lolos. Banyak
++ [galat](expressive-errors.md) membawa sebuah kode, dan kode itu memiliki halaman yang
++ menjelaskan penyebabnya dan perbaikan yang lazim. Model membacanya, mengubah kodenya, dan
++ mencoba lagi, dan siklus itu tidak memerlukan siapa pun untuk mengawasinya.
+
+@ 0 4 0 010337ce8ccb6cfa0c3fc009248b5df0
++ Model juga menggeneralisasi dari apa yang pernah dilihatnya, sehingga sebuah pustaka membantu
++ atau menghambatnya bergantung pada seberapa teratur pustaka itu. Satu kata kerja untuk satu
++ operasi, preposisi yang sama dengan makna yang sama di setiap tipe, dan satu nama untuk setiap
++ konsep berarti bahwa tebakan yang benar di satu pustaka adalah tebakan yang benar di pustaka
++ berikutnya. Lihat [API kecil](small-apis.md) dan [penamaan](naming.md).
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Apa biayanya
+
+@ 0 3 0 1729407f2f52aafb18a2f2ee518b79c3
++ **Kompiler sama ketatnya terhadap model seperti terhadap manusia.** Percobaan pertama sering
++ gagal dikompilasi, dan mungkin perlu beberapa putaran sebelum berhasil. Itulah pemeriksaan yang
++ sedang bekerja, dan hal itu memakan waktu dan token.
+
+@ 0 4 0 1c41f5723eedfdba171710c55318548e
++ **Model baru melihat sedikit kode semacam ini.** Di dunia ini jauh lebih banyak Scala biasa
++ daripada kode yang ditulis dengan cara ini, sehingga naluri pertama model sering kali adalah
++ bentuk yang biasa, yang ditolak. Dokumentasi ditulis untuk dibaca oleh model maupun manusia,
++ dan kesenjangan itu hanya menyempit seiring dokumentasi itu dibaca.
+
+@ 0 3 0 182a0b6a901b304605a27d6fce598d86
++ **Program yang dapat dikompilasi belum tentu program yang benar.** Jaminan-jaminan di atas
++ menyangkut satu golongan galat, dan golongan itu besar. Jaminan itu tidak mengatakan apa pun
++ tentang apakah program melakukan apa yang diinginkan, dan godaan untuk memperlakukan build yang
++ hijau sebagai tinjauan yang selesai harus dilawan.
+
+@ 0 3 0 109d69c20a80799a06ffb2cb14400bac
++ Lihat [kebenaran](correctness.md) untuk keyakinan yang mendasarinya, [skala](scale.md) untuk
++ alasan mengapa kompiler melihat apa yang tidak dapat dilihat model, dan [migrasi
++ berkelanjutan](continuous-migration.md) untuk peningkatan versi yang dijadikan rutin oleh hal
++ ini.

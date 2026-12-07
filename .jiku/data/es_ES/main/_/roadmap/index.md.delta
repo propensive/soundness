@@ -14,11 +14,9 @@ jiku 2 language
 + ruta describe el camino hasta él: nueve temas, cada uno con su propio estado final, y el trabajo
 + que queda en cada uno.
 
-! Every theme serves one philosophy, set out in the [philosophy](../philosophy/composability.md)
-! pages:
 @ 0 2 0 02f56404619edad0116cfff323d3a0b0
 + Cada tema sirve a una única filosofía, expuesta en las páginas de
-+ [filosofía](../philosophy/composability.md):
++ [filosofía](../philosophy/index.md):
 
 @ 0 23 0 0722b9b10867b13e004e88e981097366
 + - **Seguridad.** El código escrito con Soundness no falla de forma sorprendente en tiempo de

@@ -1,0 +1,127 @@
+jiku 2 language
+
+@ 0 1 0 1b96840e1f7540d91903c5fb45ecdb2d
++ # Migración continua
+
+@ 0 5 0 0ae0dfa65bccc5ea19ac6a52ee0d6b7b
++ Un diseño que resulta ser erróneo se sustituye de inmediato, y el código que lo usaba se
++ traslada a su sustituto. Nada se conserva porque cambiarlo sería caro, puesto que cambiarlo no
++ es caro: cada versión lleva instrucciones, escritas para que las aplique un modelo de lenguaje,
++ con las que poner al día una base de código. Actualizar se vuelve rutinario, continuo, barato y
++ familiar, y eso elimina la razón por la que existe el código heredado.
+
+@ 0 1 0 09082a3acfa83da810984444edccada9
++ ## Qué es el código heredado
+
+@ 0 5 0 1814690a9b2a791f1a7ed8ba79ec42e2
++ El código heredado es un diseño que se sabe erróneo y que se conserva de todos modos. Se
++ conserva porque hay código que depende de él, y reescribir ese código a mano cuesta más que
++ convivir con el error. Las respuestas habituales son todas maneras de convivir con él: un
++ método obsoleto junto a su sustituto, una capa de compatibilidad, una versión mayor que los
++ usuarios tardan años en adoptar.
+
+@ 0 4 0 10bc9c38dded8eab0123a292e38dbb31
++ El coste se acumula. Mientras el diseño antiguo sigue en pie, se escribe código nuevo sobre él,
++ y cada línea sube el precio de eliminarlo algún día. Un proyecto en esta situación está
++ invirtiendo en algo que ya ha decidido descartar. El error es pequeño el día en que se
++ advierte, y son los años de construir encima de él los que lo hacen permanente.
+
+@ 0 3 0 0a39d08be53eff5f02e105fa4b91cb89
++ Estabilidad es el nombre que se da a este arreglo, y tiene un propósito real: protege a los
++ usuarios del trabajo. Pero los protege fijando cada decisión en el momento en que se tomó,
++ incluidas las que eran erróneas.
+
+@ 0 1 0 0e1d142d2dc8c7a41e85b97e1059725e
++ ## Qué ha cambiado
+
+@ 0 4 0 1f29ca22eafcc7641802f24ea4e55089
++ El trabajo de una actualización es en su mayor parte mecánico. Un nombre se ha movido, se ha
++ añadido un parámetro, un método declara ahora un error, dos tipos se han fusionado. A una
++ persona esto le resulta tedioso y lo hace despacio, y por eso las actualizaciones eran caras.
++ Un modelo de lenguaje lo hace deprisa y no lo encuentra tedioso, siempre que se le diga
++ exactamente qué ha cambiado.
+
+@ 0 6 0 0f54d2de542a1a700a0fd410db0a5b6e
++ Así que cada versión dice exactamente qué ha cambiado. Todo cambio que un usuario de una
++ biblioteca pudiera observar tiene una entrada en las notas de migración de esa versión: un
++ cambio de nombre con el nombre antiguo y el nuevo completos, una definición trasladada, una
++ signatura modificada, un método eliminado, un valor por defecto o un comportamiento que ahora
++ es distinto. Las notas se escriben para un modelo y no para una persona. Son densas, precisas y
++ completas, y dicen qué ha cambiado, dejando que el modelo deduzca cómo debe adaptarse una base
++ de código concreta.
+
+@ 0 4 0 0194b9c64d3f79250895b6f38250ce30
++ Una actualización es entonces una sola instrucción. Para llevar un proyecto de una versión a
++ otra posterior, un modelo lee las notas de cada versión intermedia, en orden, y las aplica. El
++ compilador comprueba el resultado, puesto que un cambio de nombre que se haya pasado por alto
++ no compila, y lo que el compilador notifica vuelve al modelo.
+
+@ 0 1 0 1261c902000a01fa0c935e05f8efde3c
++ ## Qué hace posible
+
+@ 0 3 0 1a87083ff8660302031b212ebb129297
++ **Un diseño erróneo no se acumula.** Cuando se encuentra un diseño mejor o más seguro,
++ sustituye al antiguo en la versión siguiente, y el antiguo se elimina. Nadie escribe código
++ nuevo sobre un diseño que ha sido reemplazado, porque ya no está ahí.
+
+@ 0 3 0 0a4739013943287c1d6072fe6dae4f51
++ **Pasos pequeños, dados a menudo.** Las versiones son frecuentes, de modo que cada una trae
++ pocos cambios, y aplicar pocos cambios es fácil de hacer y fácil de revisar. La actualización
++ largamente aplazada, que es peligrosa porque es grande, no llega a darse.
+
+@ 0 4 0 1a151353f6b699d9188c7fb9ce6ddab4
++ **Una sola manera de hacer cada cosa.** Una biblioteca que nunca elimina nada acumula varias
++ maneras de hacer cada tarea, y sus usuarios deben aprender cuál es la vigente. Aquí la manera
++ reemplazada ha desaparecido, y eso es parte de lo que mantiene una [API pequeña](small-apis.md)
++ y sus [nombres](naming.md) únicos.
+
+@ 0 4 0 1a655b7f43a781340bd5268867514022
++ **Las correcciones llegan a los usuarios.** Arreglar una signatura que no era
++ [honesta](honest-signatures.md), o una operación que no era [total](total-transitions.md), es
++ un cambio incompatible. En un proyecto que no puede romper el código de sus usuarios, un
++ arreglo así espera, a veces para siempre. Aquí se publica.
+
+@ 0 1 0 16e893e277109b5a0cb7c7fcac9cbdf5
++ ## La disciplina que exige
+
+@ 0 5 0 1fc16d6b1abd4ca812ffbd0bfa52f451
++ El arreglo solo se sostiene si las notas están completas, así que la completitud se impone allí
++ donde es posible. Por norma, un cambio que un usuario pudiera observar se fusiona junto con su
++ entrada. No se puede publicar una versión sin sus notas, y las notas de una versión no pueden
++ quedar bajo el nombre de otra. Un fichero ya publicado se corrige si se descubre que es
++ erróneo, y en caso contrario no se toca.
+
+@ 0 4 0 139c86f58c522ae318374eb1a8cad7aa
++ Además, las notas valen solo lo que vale su precisión. «Se ha rehecho la API del analizador» no
++ le sirve de nada a un modelo. Una entrada nombra la definición antigua y la nueva completas,
++ enuncia el cambio de significado cuando lo hay, y da la adaptación cuando no puede deducirse
++ del propio cambio.
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Lo que cuesta
+
+@ 0 3 0 0907b211445a95951be46d0974171b88
++ **Los usuarios deben actualizar, y seguir actualizando.** No hay una versión antigua de larga
++ vida en la que quedarse. Un proyecto que se queda muchas versiones atrás tiene muchos juegos de
++ notas que aplicar y, aunque cada uno es mecánico, el total no es despreciable.
+
+@ 0 3 0 060c1b5be1df3b52063c243b07aa3b6d
++ **Depende de un modelo capaz.** Las notas presuponen un lector que pueda entender una
++ descripción precisa y aplicarla a toda una base de código. Un equipo que actualiza a mano
++ recibe la misma información, y le saca menos provecho.
+
+@ 0 3 0 0a9b91bf2d6717c609a5576759b45573
++ **El compilador encuentra lo que se rompe, y no lo que cambia en silencio.** Un cambio de
++ nombre que se haya pasado por alto no compila. Un valor por defecto modificado, sí. Esos
++ cambios son los que las notas deben describir con más cuidado, y los que un revisor debería
++ leer.
+
+@ 0 3 0 00029e07b1651fe61f147952da39e322
++ **Los ejemplos publicados caducan.** Una entrada de blog o una respuesta escritas para una
++ versión antigua pueden dejar de compilar. La documentación se reconstruye y se comprueba en
++ cada versión; el resto de internet, no.
+
+@ 0 2 0 01d19499283181e9089ba0bdf95b4ade
++ Véase [escala](scale.md) para saber por qué el compilador hace que un cambio mecánico pueda
++ aplicarse en todas partes sin riesgo, y [código generado](generated-code.md) para la confianza
++ que esto deposita en un modelo.

@@ -1,0 +1,197 @@
+jiku 2 language
+
+@ 0 1 0 006ad7624ac00c880c1809dd6158c92e
++ # Código generado
+
+@ 0 5 0 15cdc5ef689b3fc70c979f8c837df867
++ Un modelo de lenguaje escribe código más deprisa de lo que nadie puede leerlo. Lo que puede
++ darse por bueno de ese código es lo que el compilador ha comprobado, y por eso, cuanto más
++ comprueba un compilador, mayor es la parte de un programa que puede aceptarse sin leerla. Los
++ principios de estos ensayos se eligieron para que los programas fueran correctos. También hacen
++ que un programa que compila sea una cantidad conocida, lo haya escrito quien lo haya escrito.
+
+@ 0 1 0 0b349d9e682296bb0f7105b5c1ecd63e
++ ## El problema del código verosímil
+
+@ 0 3 0 17351faa9e9afdb31fc18f5a388c05c2
++ Un modelo produce lo que es probable, dado lo que ha visto. La mayoría de las veces, lo
++ probable es correcto. Cuando se equivoca, se equivoca de una manera que parece correcta: el
++ código tiene la forma habitual, usa los nombres habituales y trata el caso habitual.
+
+@ 0 5 0 177b1effe2bae6dd1bd3b02c2ea692d4
++ Los errores son los de siempre. El fallo que no se trató, porque el ejemplo al que se parece no
++ lo trataba. El caso que no se tuvo en cuenta. El valor que se dio por presente. El recurso
++ usado después de que terminara su ámbito. El bucle que es cuadrático porque cada paso llama a
++ algo lineal. Una persona también comete estos errores, pero los comete despacio, y un revisor
++ tiene tiempo de mirar.
+
+@ 0 3 0 18043c7db6221d771f0608ea04d87435
++ La revisión no escala hasta el código producido a este ritmo, y las pruebas solo comprueban los
++ casos en los que alguien pensó. Lo que escala es una comprobación que se aplica a cada línea,
++ hecha por algo que no se cansa ni da por supuesto que el código probablemente esté bien.
+
+@ 0 1 0 0b0c820d2cc17c9b04bcb827a1e9d13c
++ ## Lo que se sabe de un programa que compila
+
+@ 0 1 0 12c847103ede1e29033ba7fa3353fa71
++ Cada uno de estos es un error que un modelo comete con facilidad, y ninguno compila:
+
+% 2 1 0 1a37a68737f017ae0ec7bd55a34e282c
+
+% 3 1 0 01e6f6d2e253b7e20bd18385e661a6ed
+
+% 4 1 0 0b9325791bedb4ef19fbcf4928c5115d
+
+% 0 1 0 01217ef28cc2c9f510e0d4ada4c0c13d
+
+% 0 1 0 1fc7952b8c70857b073a49c414ab9e8a
+
+% 0 1 0 06a5a8a6aa94a68e006a43468867356f
+
+% 0 1 0 196f2aa4d2797a531d6eb4d6ed024a60
+
+% 1 1 0 0d4af1212a2476300ebc47200e0f105f
+
+@ 0 1 0 002f98a7e1b0fd2916c87b4c01717ebd
++ Así, un programa que sí compila lleva garantías que valen para todo él:
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 9 0 01a649ba82f582d51486ce65684ea629
++ column  Lo que se sabe de cada línea
++ column  Porque
++ row  todo fallo se trata, o lo declara el método que puede causarlo  [gestión de errores](error-handling.md)
++ row  ningún valor se usa antes de haber resuelto su ausencia  [opcionalidad](optionality.md)
++ row  ningún literal de URL, ruta, fecha o patrón está mal formado  [seguridad por construcción](safety-by-construction.md)
++ row  ningún recurso se usa fuera del bloque que lo abrió  [comprobación de capturas](capture-checking.md)
++ row  ningún valor es modificado por dos escritores  [mutación comprobada](checked-mutation.md)
++ row  ninguna tarea queda en ejecución cuando termina su ámbito  [concurrencia estructurada](structured-concurrency.md)
++ row  ninguna signatura oculta un requisito  [signaturas honestas](honest-signatures.md)
+
+% 1 1 0 1b6d1ee6f3875e801bea2a6b710e617c
+
+@ 0 1 0 14f030d2407593e718ad30ae5b27b546
++ ## Todos los casos y todas las entradas
+
+@ 0 2 0 0a4462c25e2505020692cf9100a27dff
++ Dos garantías son las que más importan para el código generado, porque atañen a lo que se
++ omitió, y lo que se omitió es lo que un lector tiene menos probabilidades de advertir.
+
+@ 0 5 0 148238c62a3f036c131c0e345a04649f
++ **Totalidad.** Una operación está definida para toda entrada que acepta. El `head` de una lista
++ no lanza una excepción cuando la lista está vacía, y una búsqueda no la lanza cuando falta la
++ clave: cada una devuelve un valor que puede estar ausente, o toma una entrada para la que la
++ respuesta siempre existe. Un modelo no puede llamar por accidente a una operación parcial donde
++ no se ofrece ninguna. Véase [transiciones totales](total-transitions.md).
+
+@ 0 5 0 1bc76e6c438b0dc90329be8f7c8b9e7a
++ **Exhaustividad.** Un `match` sobre una enumeración o un tipo sellado se comprueba frente a
++ todos sus casos, y el que omite alguno se notifica. Esto vale cuando se escribe el código y, lo
++ que es más útil, cuando más tarde el tipo gana un caso: se enumera cada `match` que no lo ha
++ tenido en cuenta. A un modelo que añade un estado a una máquina de estados se le indica cada
++ lugar que ahora debe tratarlo, incluidos los lugares que nunca leyó.
+
+@ 0 2 0 1fb63e4aa516ede0010418c8ad81842b
++ Donde la parcialidad es intencionada, queda escrita. Una coincidencia de patrones que ignora
++ casos deliberadamente dice `absolve`, y una llamada cuyo fallo se deja deliberadamente sin
++ tratar dice `unsafely`.
+
+@ 0 1 0 197742a85909c28a19bf217279ad560e
++ ## Lento por accidente
+
+@ 0 5 0 0c948ef251cb211314b281fa47893620
++ El código puede ser correcto y aun así no servir para su propósito, por tardar un tiempo que
++ crece más deprisa de lo que su autor pretendía. Contar una lista enlazada dentro de un bucle
++ que la recorre es cuadrático. También lo es leerla por posición. Ese código es fácil de
++ escribir, pasa sus pruebas con entradas pequeñas y falla en producción con las grandes. Un
++ modelo lo escribe con facilidad, puesto que la forma lenta y la rápida se parecen.
+
+@ 0 2 0 00ad9092ce9dd3031d0b1a9f5a198205
++ Por eso, una operación cuyo coste es peor de lo que sugiere su nombre no está disponible hasta
++ que se ha reconocido ese coste:
+
+% 2 1 0 02084bf1258f32941d438d9bf64a3409
+
+% 3 1 0 02fcb3fb05cc744108865c9779a8dec8
+
+% 4 1 0 1ac5b74fab577b6818cf537d7ecfee86
+
+% 0 1 0 10b3b1ef2cf3b8da12c8bbd0493dd4c8
+
+% 0 1 0 1eac187c940d1bf409a9d7daa925123f
+
+% 1 1 0 139d2b7ff4ade75b12952fb3afce6d8e
+
+@ 0 5 0 18062f579b533ecf1c94120815f3b58e
++ `size` sobre una `List` recorre la lista entera, y no compila sin la importación, que declara
++ en el código fuente que el coste se conoce y se acepta. Leer una lista por posición está
++ condicionado a `linearAccess`, y contar una secuencia perezosa que quizá no termine nunca, a
++ `unboundedSize`. Las operaciones rápidas no necesitan ningún reconocimiento, de modo que la
++ manera directa de escribir algo es también la eficiente.
+
+@ 0 1 0 0ea3e61cd5dedd47085b1bb7a3a83b1f
++ ## Lo que queda por leer
+
+@ 0 2 0 17e2e856d32d2f87103e4fe46f2753c2
++ Quien revisa código generado sigue teniendo trabajo, y es una tarea distinta y más pequeña.
+
+@ 0 5 0 145bb031036698150e8a64d6b8b8885f
++ **Los lugares donde se dejó de lado una comprobación.** Cada uno tiene nombre, y una búsqueda
++ los encuentra todos: `unsafely`, `absolve`, una importación desde `dysasymptotics`, una
++ importación de `strategies.throwUnsafely`. Un cambio que no añade ninguno de ellos no ha
++ añadido ningún fallo sin comprobar, ninguna coincidencia parcial y ningún coste sin reconocer.
++ Un cambio que añade alguno ha dicho dónde mirar.
+
+@ 0 3 0 0cfaefc3b75f11df03c2365ddfcf7ab5
++ **Las signaturas.** Como una signatura es honesta acerca de lo que una operación necesita y de
++ cómo puede fallar, leer las signaturas de lo que se ha añadido es leer su contrato. Los cuerpos
++ se comprueban frente a ellas.
+
+@ 0 4 0 1c7395eb8f20eaac1bc6d01c002b34c9
++ **La intención.** Ningún compilador sabe para qué era el programa. El código puede ser total,
++ seguro y rápido, y calcular lo que no es: la fórmula equivocada con las unidades correctas, la
++ consulta correcta sobre la tabla equivocada. Esto es lo que una persona debe seguir juzgando, y
++ para lo que siguen sirviendo las pruebas. Eliminados los errores mecánicos, es ahí adonde puede
++ ir la atención.
+
+@ 0 1 0 0a923bf5a9394f431c8d91d191c4d7cf
++ ## Por qué esto le conviene a un modelo
+
+@ 0 5 0 00f04775fa501229061c9785eb9a2f40
++ Un modelo corrige su trabajo cuando se le dice con precisión qué está mal. Un error de
++ compilación hace eso, en la línea, en los términos de la equivocación: un tipo de error sin
++ manejador, un caso sin cubrir, una capacidad que escaparía. Muchos
++ [errores](expressive-errors.md) llevan un código, y el código tiene una página que explica la
++ causa y el remedio habitual. El modelo la lee, cambia el código y vuelve a intentarlo, y el
++ ciclo no necesita que nadie lo supervise.
+
+@ 0 4 0 010337ce8ccb6cfa0c3fc009248b5df0
++ Un modelo también generaliza a partir de lo que ha visto, de modo que una biblioteca le ayuda o
++ le estorba según lo regular que sea. Un verbo para una operación, la misma preposición con el
++ mismo significado en todos los tipos y un nombre para cada concepto hacen que un acierto en una
++ biblioteca sea un acierto en la siguiente. Véase [API pequeñas](small-apis.md) y
++ [nombres](naming.md).
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Lo que cuesta
+
+@ 0 3 0 1729407f2f52aafb18a2f2ee518b79c3
++ **El compilador es estricto con un modelo igual que con una persona.** Un primer intento a
++ menudo no compila, y pueden pasar varias rondas antes de que lo haga. Eso es la comprobación
++ funcionando, y cuesta tiempo y tokens.
+
+@ 0 4 0 1c41f5723eedfdba171710c55318548e
++ **Un modelo ha visto poco código como este.** Hay en el mundo mucho más Scala corriente que
++ código escrito de esta manera, así que el primer instinto de un modelo suele ser la forma
++ corriente, que se rechaza. La documentación está escrita para que la lean tanto modelos como
++ personas, y la distancia solo se reduce a medida que se lee.
+
+@ 0 3 0 182a0b6a901b304605a27d6fce598d86
++ **Un programa que compila no es un programa correcto.** Las garantías anteriores se refieren a
++ una clase de errores, y es una clase grande. No dicen nada sobre si el programa hace lo que se
++ quería, y conviene resistir la tentación de tomar un build en verde por una revisión terminada.
+
+@ 0 3 0 109d69c20a80799a06ffb2cb14400bac
++ Véase [corrección](correctness.md) para la convicción de fondo, [escala](scale.md) para saber
++ por qué el compilador ve lo que un modelo no puede ver, y [migración
++ continua](continuous-migration.md) para las actualizaciones que esto vuelve rutinarias.

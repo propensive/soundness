@@ -1,0 +1,140 @@
+jiku 2 language
+
+@ 0 1 0 16f07c8a1585557c1554462833449e08
++ # Skalierung
+
+@ 0 6 0 04c5b39e2797f29c012d80b566e9300c
++ Eine Garantie ist so viel wert, wie sie Code abdeckt. Eine Regel, die ein sorgfältiger Autor in
++ einer Datei einhalten kann, geht in hundert Dateien, unter zehn Autoren, über fünf Jahre
++ verloren. Die Typen von Scala können eine Einschränkung einmal formulieren und sie bei jeder
++ Verwendung prüfen lassen, im ganzen Projekt und über jede Bibliothek hinweg, von der das
++ Projekt abhängt, bei jedem Build. Das lässt die Korrektheit das Wachstum überstehen: einer
++ Codebasis, eines Teams, einer Last und des Anteils am Code, den ein Sprachmodell geschrieben
++ hat.
+
+@ 0 1 0 18a183f295777bc50c4abc866e3e606b
++ ## Eine einmal formulierte Einschränkung wird überall geprüft
+
+@ 0 4 0 0a97ac74ebb1aaa605f107298245fbd1
++ Was ein großes Programm falsch macht, ist meist eine Unstimmigkeit zwischen zwei Stellen. Eine
++ Methode beginnt, auf eine neue Weise fehlzuschlagen, und ihre Aufrufer wissen es nicht. Einer
++ Aufzählung wird ein Fall hinzugefügt, und ein `match` in einem anderen Modul berücksichtigt ihn
++ nicht. Ein Wert, der immer vorhanden war, wird optional, und Code drei Aufrufe entfernt nimmt
++ weiterhin an, er sei da.
+
+@ 0 2 0 07efd643ecdf77841bb2d4e07d5e224c
++ Jedes davon ist eine Tatsache über eine Definition, die bei jeder Verwendung beachtet werden
++ muss, und hier steht jede in einem Typ:
+
+% 0 1 0 12705ff5e291290d17fbc8389d59ef4a
+
+% 0 1 0 1460ddc5c9f921c51716cc9f0e2f9d0b
+
+% 0 1 0 18eafb32caed3dd50f976e787bd035ca
+
+% 0 1 0 116760ea0c7b28751111b57d2ae8f094
+
+% 0 1 0 13eeb5ce3cc5eb87029452454206a11c
+
+% 0 1 0 145580b2af1ae82f04e12a9073d0d8a3
+
+% 0 1 0 067c5b5cd635d6b71f502133a4b65f67
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 5 0 11b39107c2b71b0f1fc202d1644572c2
++ Ein vierter `Mood` wird bei jedem `match` gemeldet, das ihn nicht behandelt. Ein zweiter
++ Fehler, der an `soliloquy` deklariert wird, verhindert, dass irgendein Aufrufer kompiliert, bis
++ er eine Reaktion hat. `understudy` kann nirgends als `Player` verwendet werden, bis seine
++ Abwesenheit behandelt ist. Wer die Änderung vornimmt, muss nicht wissen, wo diese Stellen sind
++ oder dass es sie gibt.
+
+@ 0 1 0 0eb75890b49100551447001721029587
++ ## Der Compiler liest alles, jedes Mal
+
+@ 0 5 0 1b63d391ef3bf6841341904dcffcd7b1
++ Ein Mensch hat einen kleinen Teil eines Programms im Kopf und denkt über diesen Teil gut nach.
++ Der Compiler hat alles im Blick. Um eine Zeile zu prüfen, zieht er womöglich einen Typ heran,
++ der in einer anderen Bibliothek definiert ist, einen Kontextwert, der weit entfernt in einem
++ Companion-Objekt deklariert ist, die Fehler, die eine Methode vier Aufrufe tiefer auslöst, und
++ die Capabilities, die eine hereingereichte Funktion erfasst. Nichts davon muss dort sichtbar
++ sein, wo die Zeile geschrieben wird.
+
+@ 0 5 0 0bd8ee6a9ff60abc16f11e2ab0248f73
++ Er tut das bei jedem Build für das ganze Projekt, und er ermüdet nicht, wenn das Projekt
++ wächst. Die 148 Bibliotheken von Soundness teilen sich einen Namensraum, in dem jeder
++ öffentliche Name eines bedeutet, und jede [Signatur ist ehrlich](honest-signatures.md) darüber,
++ was sie braucht. Das sind Eigenschaften des Ganzen, und nur etwas, das das Ganze liest, kann
++ sie aufrechterhalten.
+
+@ 0 1 0 1ba8c4eca2b11673125375698e9703b7
++ ## Was ein Sprachmodell nicht sehen kann
+
+@ 0 6 0 02bcbec801aa0ba314040c5158ca4108
++ Ein Sprachmodell denkt über den Text nach, der vor ihm liegt. Darin ist es gut: Es schreibt
++ eine plausible Methode, im Idiom des umgebenden Codes, schneller als ein Mensch. Was es nicht
++ hat, ist der Rest des Programms. Es hat das Modul nicht gelesen, das den Typ definiert, den es
++ verwendet. Es weiß nicht, dass eine Methode, die es aufruft, letzte Woche einen Fehler
++ hinzubekommen hat, oder dass ein Name, den es gewählt hat, anderswo vergeben ist, oder dass der
++ Wert, der ihm übergeben wurde, fehlen kann. Es füllt diese Lücken mit dem Üblichen, und das
++ Übliche ist manchmal falsch.
+
+@ 0 6 0 0793aed1ce90e3d9045927de67a830cb
++ Das sind genau die Tatsachen, die ein Compiler hat. Er bringt die verstreuten Einzelheiten in
++ den Geltungsbereich, die entscheiden, ob eine Zeile richtig ist, und meldet eine Unstimmigkeit
++ dort, wo sie auftritt, in den Begriffen des [Fehlers](expressive-errors.md) und der Stelle. Die
++ Arbeitsteilung ist eine natürliche. Das Modell schlägt Code aus dem vor, was es sehen kann, der
++ Compiler prüft ihn gegen alles andere, und das Modell korrigiert, was gemeldet wird. Von keinem
++ wird verlangt, was der andere besser kann.
+
+@ 0 3 0 0040476c9302963e0f526ab9489c9842
++ Je mehr von der Bedeutung eines Programms in seinen Typen steht, desto mehr davon kann diese
++ Schleife prüfen. Eine Codebasis, in der Fehlschlag, Abwesenheit, Besitz und Kosten alle in
++ Signaturen stehen, kann ein Modell erweitern, ohne sie ganz gelesen zu haben.
+
+@ 0 1 0 0874258ffc3a46570be96ec349fb6c39
++ ## Andere Arten von Wachstum
+
+@ 0 2 0 1ea4c83c90f231830f62c5b3f1b0f9f0
++ **Mehr Menschen.** Eine Konvention muss gelehrt, erinnert und im Review durchgesetzt werden.
++ Ein Typ wird durchgesetzt, ohne dass jemand darum gebeten wird, sodass ein Team wachsen kann,
++ ohne dass seine Regeln erodieren.
+
+@ 0 2 0 0f1efee3e95d53b51bd87c4a69e270a5
++ **Mehr Zeit.** Code überlebt die Erinnerung daran, warum er geschrieben wurde. Was im Kopf
++ seines Autors war, ist verloren; was in einer Signatur steht, wird auch zehn Jahre später noch
++ geprüft.
+
+@ 0 3 0 05ddfda198c30b190256819287eac0e3
++ **Mehr Last.** [Strukturierte Nebenläufigkeit](structured-concurrency.md) hält tausend Aufgaben
++ so geordnet wie eine, und [geprüfte Veränderung](checked-mutation.md) erlaubt es, die schnelle
++ Struktur ohne Data Race zu verwenden.
+
+@ 0 3 0 11491b639bb74a7f04d2b017711a2fe7
++ **Mehr Bibliotheken.** [Entkopplung](decoupling.md) bedeutet, dass die Übernahme einer
++ Bibliothek die anderen nicht mit sich bringt, und eindeutige [Namen](naming.md) bedeuten, dass
++ die Übernahme aller keinen Konflikt verursacht.
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Was es kostet
+
+@ 0 3 0 1b49497cffb443ac1efae2ecca0b54b2
++ **Die Kompilierzeit wächst mit dem Programm.** Alles zu prüfen dauert länger, als nichts zu
++ prüfen, und ein großes Projekt wartet darauf. Inkrementelle Builds begrenzen die Kosten und
++ beseitigen sie nicht.
+
+@ 0 4 0 077992e577a54dcd010be98634430b3b
++ **Eine Änderung pflanzt sich fort.** Eine Signatur, die einen Fehler hinzubekommt, oder ein
++ Parameter, der optional wird, muss überall beantwortet werden, wo sie verwendet werden. Das ist
++ der Zweck, und es heißt dennoch, dass eine kleine Änderung an einer viel verwendeten Definition
++ eine große Bearbeitung ist. Es ist die Art von Bearbeitung, die ein Sprachmodell gut erledigt,
++ wenn es die Liste der Stellen hat, die der Compiler liefert.
+
+@ 0 3 0 05f5b448aa5402540ceb1c86f95e4fa6
++ **Nur was formuliert ist, wird geprüft.** Eine Einschränkung, die in einem Kommentar lebt oder
++ in der Reihenfolge, in der Methoden zufällig aufgerufen werden, skaliert hier nicht besser als
++ anderswo. Die Disziplin besteht darin, solche Dinge in Typen zu verlagern, und das ist Arbeit.
+
+@ 0 2 0 08e0c360b1c2ff1d1434ca071390e295
++ Siehe [Korrektheit](correctness.md) dafür, was die Prüfung feststellt, und [generierter
++ Code](generated-code.md) dafür, was es bedeutet, wenn der Autor eine Maschine ist.

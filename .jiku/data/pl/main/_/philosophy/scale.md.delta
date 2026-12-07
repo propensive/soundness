@@ -1,0 +1,134 @@
+jiku 2 language
+
+@ 0 1 0 16f07c8a1585557c1554462833449e08
++ # Skala
+
+@ 0 6 0 04c5b39e2797f29c012d80b566e9300c
++ Gwarancja jest warta tyle, ile kodu obejmuje. Reguła, której staranny autor potrafi
++ przestrzegać w jednym pliku, ginie w stu plikach, wśród dziesięciu autorów, na przestrzeni
++ pięciu lat. Typy Scali pozwalają wyrazić ograniczenie raz i sprawdzać je przy każdym użyciu, w
++ całym projekcie i w każdej bibliotece, od której projekt zależy, za każdym razem, gdy jest on
++ budowany. To właśnie pozwala poprawności przetrwać wzrost: bazy kodu, zespołu, obciążenia i tej
++ części kodu, którą napisał model językowy.
+
+@ 0 1 0 18a183f295777bc50c4abc866e3e606b
++ ## Ograniczenie wyrażone raz jest sprawdzane wszędzie
+
+@ 0 4 0 0a97ac74ebb1aaa605f107298245fbd1
++ Większość tego, co czyni duży program błędnym, to niezgodność między dwoma miejscami. Metoda
++ zaczyna zawodzić w nowy sposób, a jej wywołujący o tym nie wiedzą. Do wyliczenia dochodzi
++ przypadek, a `match` w innym module go nie uwzględnia. Wartość, która zawsze była obecna, staje
++ się opcjonalna, a kod trzy wywołania dalej wciąż zakłada, że ona tam jest.
+
+@ 0 2 0 07efd643ecdf77841bb2d4e07d5e224c
++ Każda z tych rzeczy jest faktem o jednej definicji, który trzeba uszanować przy każdym użyciu,
++ a tutaj każda jest w typie:
+
+% 0 1 0 12705ff5e291290d17fbc8389d59ef4a
+
+% 0 1 0 1460ddc5c9f921c51716cc9f0e2f9d0b
+
+% 0 1 0 18eafb32caed3dd50f976e787bd035ca
+
+% 0 1 0 116760ea0c7b28751111b57d2ae8f094
+
+% 0 1 0 13eeb5ce3cc5eb87029452454206a11c
+
+% 0 1 0 145580b2af1ae82f04e12a9073d0d8a3
+
+% 0 1 0 067c5b5cd635d6b71f502133a4b65f67
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 5 0 11b39107c2b71b0f1fc202d1644572c2
++ Dodanie czwartego `Mood` jest zgłaszane przy każdym `match`, który go nie obsługuje.
++ Zadeklarowanie drugiego błędu w `soliloquy` wstrzymuje kompilację każdego wywołującego, dopóki
++ nie będzie on miał na ten błąd reakcji. `understudy` nie może być nigdzie użyty jako `Player`,
++ dopóki nie rozstrzygnie się jego możliwy brak. Autor zmiany nie musi wiedzieć, gdzie są te
++ miejsca ani że w ogóle istnieją.
+
+@ 0 1 0 0eb75890b49100551447001721029587
++ ## Kompilator czyta wszystko, za każdym razem
+
+@ 0 5 0 1b63d391ef3bf6841341904dcffcd7b1
++ Człowiek ma w głowie małą część programu i dobrze o tej części rozumuje. Kompilator ma w niej
++ całość. Aby sprawdzić jedną linię, może sięgnąć do typu zdefiniowanego w innej bibliotece, do
++ wartości kontekstowej zadeklarowanej w odległym obiekcie towarzyszącym, do błędów zgłaszanych
++ przez metodę cztery wywołania niżej i do zdolności przechwyconych przez funkcję, którą
++ przekazano. Żadna z tych rzeczy nie musi być widoczna tam, gdzie napisano tę linię.
+
+@ 0 5 0 0bd8ee6a9ff60abc16f11e2ab0248f73
++ Robi to dla całego projektu przy każdym budowaniu i nie męczy się, gdy projekt rośnie. 148
++ bibliotek Soundness współdzieli jedną przestrzeń nazw, w której każda publiczna nazwa znaczy
++ jedno, a każda [sygnatura uczciwie mówi](honest-signatures.md), czego potrzebuje. To własności
++ całości i utrzymać je może tylko coś, co czyta całość.
+
+@ 0 1 0 1ba8c4eca2b11673125375698e9703b7
++ ## Czego model językowy nie widzi
+
+@ 0 6 0 02bcbec801aa0ba314040c5158ca4108
++ Model językowy rozumuje o tekście, który ma przed sobą. Jest w tym dobry: napisze wiarygodnie
++ wyglądającą metodę, w idiomie otaczającego ją kodu, szybciej niż człowiek. Nie ma natomiast
++ reszty programu. Nie przeczytał modułu, który definiuje używany przez niego typ. Nie wie, że
++ metoda, którą wywołuje, w zeszłym tygodniu zyskała błąd, ani że nazwa, którą wybrał, jest
++ zajęta gdzie indziej, ani że wartości, którą mu podano, może nie być. Wypełnia te luki tym, co
++ zwykłe, a to, co zwykłe, bywa błędne.
+
+@ 0 6 0 0793aed1ce90e3d9045927de67a830cb
++ To dokładnie te fakty, którymi dysponuje kompilator. Sprowadza on w zasięg rozproszone
++ szczegóły, które decydują o tym, czy linia jest poprawna, i zgłasza niezgodność tam, gdzie ona
++ występuje, w kategoriach [błędu](expressive-errors.md) i miejsca. Podział pracy jest naturalny.
++ Model proponuje kod na podstawie tego, co widzi, kompilator sprawdza go względem całej reszty,
++ a model poprawia to, co zostało zgłoszone. Od żadnego z nich nie wymaga się tego, co drugi robi
++ lepiej.
+
+@ 0 3 0 0040476c9302963e0f526ab9489c9842
++ Im większa część znaczenia programu jest w jego typach, tym większą jego część ta pętla potrafi
++ sprawdzić. Baza kodu, w której niepowodzenie, brak wartości, własność i koszt są wyrażone w
++ sygnaturach, to taka, którą model może rozbudowywać, nie przeczytawszy jej w całości.
+
+@ 0 1 0 0874258ffc3a46570be96ec349fb6c39
++ ## Inne rodzaje wzrostu
+
+@ 0 2 0 1ea4c83c90f231830f62c5b3f1b0f9f0
++ **Więcej ludzi.** Konwencji trzeba nauczyć, trzeba ją pamiętać i egzekwować w przeglądzie kodu.
++ Typ jest egzekwowany bez proszenia kogokolwiek, więc zespół może rosnąć, a jego reguły nie
++ ulegają erozji.
+
+@ 0 2 0 0f1efee3e95d53b51bd87c4a69e270a5
++ **Więcej czasu.** Kod żyje dłużej niż pamięć o tym, dlaczego go napisano. To, co było w głowie
++ jego autora, przepada; to, co jest w sygnaturze, jest wciąż sprawdzane dziesięć lat później.
+
+@ 0 3 0 05ddfda198c30b190256819287eac0e3
++ **Więcej obciążenia.** [Współbieżność strukturalna](structured-concurrency.md) utrzymuje tysiąc
++ zadań w takim samym porządku jak jedno, a [sprawdzana mutacja](checked-mutation.md) pozwala
++ używać szybkiej struktury bez wyścigu danych.
+
+@ 0 3 0 11491b639bb74a7f04d2b017711a2fe7
++ **Więcej bibliotek.** [Rozprzęgnięcie](decoupling.md) oznacza, że przyjęcie jednej biblioteki
++ nie ciągnie za sobą pozostałych, a unikatowe [nazwy](naming.md) oznaczają, że przyjęcie ich
++ wszystkich nie powoduje żadnej kolizji.
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Ile to kosztuje
+
+@ 0 3 0 1b49497cffb443ac1efae2ecca0b54b2
++ **Czas kompilacji rośnie wraz z programem.** Sprawdzanie wszystkiego trwa dłużej niż
++ niesprawdzanie niczego i duży projekt na nie czeka. Budowanie przyrostowe ogranicza ten koszt,
++ ale go nie usuwa.
+
+@ 0 4 0 077992e577a54dcd010be98634430b3b
++ **Zmiana się propaguje.** Na sygnaturę, która zyskuje błąd, albo na parametr, który staje się
++ opcjonalny, trzeba odpowiedzieć wszędzie, gdzie się ich używa. Taki jest cel, a mimo to oznacza
++ to, że mała zmiana w szeroko używanej definicji jest dużą edycją. To ten rodzaj edycji, z
++ którym model językowy radzi sobie dobrze, gdy dostanie listę miejsc dostarczoną przez
++ kompilator.
+
+@ 0 3 0 05f5b448aa5402540ceb1c86f95e4fa6
++ **Sprawdzane jest tylko to, co wyrażono.** Ograniczenie, które żyje w komentarzu albo w
++ kolejności, w jakiej akurat wywołuje się metody, skaluje się tutaj nie lepiej niż gdziekolwiek
++ indziej. Dyscyplina polega na przenoszeniu takich rzeczy do typów, a to jest praca.
+
+@ 0 2 0 08e0c360b1c2ff1d1434ca071390e295
++ Zobacz [poprawność](correctness.md), by dowiedzieć się, co to sprawdzanie ustala, oraz [kod
++ generowany](generated-code.md), by dowiedzieć się, co to znaczy, gdy autorem jest maszyna.

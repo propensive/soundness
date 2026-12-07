@@ -1,0 +1,121 @@
+jiku 2 language
+
+@ 0 1 0 09c4aededf5ac59a1f5910dbc8f0cb9e
++ # Neden Soundness
+
+@ 0 5 0 021cb67ae369c6160308409b1086bf74
++ Yazılım, yazarının kastettiğini yapmalı, değiştirmesi kolay kalmalı, dağılmadan büyümeli, hızlı
++ çalışmalı ve büyük bir kısmı bir makine tarafından yazıldığında da güvenilir kalmalıdır.
++ Bunların her biri genellikle bir disiplin işidir: dikkatli yazarların, dikkatli gözden
++ geçirenlerin ve pek çok testin işi. Burada her biri derleyicinin sorumluluğu kılınır; böylece,
++ kim ya da ne yazmış olursa olsun, derlenen her programın bir özelliği olur.
+
+@ 0 3 0 02f06868b121032a12e4be5d801737b9
++ Bu belgeler bunun nasıl olduğunu açıklar. Her biri tasarımın bir ilkesini ele alır, neyi
++ dışladığını gösterir ve neye mal olduğunu söyler. Herhangi bir sırayla okunabilirler; bu sayfa
++ onları, bir okuyucunun yazılımından ne isteyebileceğine göre düzenler.
+
+@ 0 1 0 0f4d228c4b56514e05a6035a3a833637
++ ## Güvenilir
+
+@ 0 6 0 125f0f2c6760b19b011e073ebd8ffa5f
++ Derlenen bir program pek çok konuda zaten doğrudur. [Doğruluk](correctness.md), diğer her
++ ilkenin hizmet ettiği amaçtır ve iki kurala dayanır. Bir tür yalnızca geçerli değerleri kabul
++ eder; böylece bir [imkânsız durum](impossible-states.md) yazılamaz. Ve her işlem kabul ettiği
++ her girdi için tanımlıdır; böylece bir [eksiksiz geçiş](total-transitions.md) geçerli bir
++ durumdan asla geçersiz bir duruma çıkmaz.
+
+@ 0 1 0 0904a1e948470c2c1dae2cdad40e39a3
++ Gerisi bu ikisine bağlı kalmaktan doğar:
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 9 0 17e5429c881d84691ce1570b02b27aca
++ column  Olamayacak şey
++ column  Nedeni
++ row  kaynak kodda hatalı biçimlenmiş bir URL, tarih ya da yol  sabit değerler kod derlenirken denetlenir: [oluşturma yoluyla güvenlik](safety-by-construction.md)
++ row  bir null ya da yokluk için unutulmuş bir denetim  yokluk türün içindedir: [isteğe bağlılık](optionality.md)
++ row  hiçbir imzanın kabul etmediği bir başarısızlık  hatalar bildirilir ve yanıtı çağıran seçer: [hata işleme](error-handling.md)
++ row  yalnızca bir şeylerin ters gittiğini söyleyen bir hata  hata, nedenini taşıyan bir değerdir: [ifade gücü yüksek hatalar](expressive-errors.md)
++ row  kapatıldıktan sonra okunan bir dosya  bir yetenek bloğunun dışına çıkamaz: [sınırlandırılmış kapsamlar](delimited-scopes.md) ve [yakalama denetimi](capture-checking.md)
++ row  kendisine ihtiyaç duyan işten uzun yaşayan bir görev  görevlerinin sahibi bir kapsamdır: [yapılandırılmış eşzamanlılık](structured-concurrency.md)
++ row  sahibinin haberi olmadan değiştirilen bir değer  paylaşılan şey [değişmezdir](immutability.md), değişen şeyin ise tek yazarı vardır: [denetimli değişiklik](checked-mutation.md)
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 0226ac95ee404b3c14a86d5a49aa0cba
++ ## Bakımı kolay
+
+@ 0 7 0 0f519ffb57bc8d051d2992f2edb32e04
++ Kod, yazıldığından çok daha sık okunur ve onu yazmamış kişilerce değiştirilir. Dört ilke, kodun
++ ne yaptığını söylemesini sağlar. Bir imza, bir işlemin ihtiyaç duyduğu her şeyi belirtir,
++ ihtiyaç duymadığı hiçbir şeyi belirtmez; bu bir [dürüst imzadır](honest-signatures.md).
++ [Adlar](naming.md) yerinde okunmak üzere seçilir ve her biri her yerde tek bir anlama gelir.
++ Hangi türe uygulanırsa uygulansın tek işlemin tek adı vardır; bu da bir [API'yi
++ küçük](small-apis.md) tutar. [Infix türler](infix-types.md) bir türün bir söz öbeği gibi
++ okunmasını sağlar. Dördünün de amacı, kodun konusu hakkında [zarif bir
++ düzyazı](elegant-prose.md) gibi okunmasıdır.
+
+@ 0 7 0 1efd7e971842e2e502113297ba4d339a
++ Beş ilke daha, kodun nasıl bir araya getirildiğini yönetir. [Doğrudan stil](direct-style.md)
++ bir programı, etkileri türlerde olan ve değerlerinin çevresinde sarmalayıcı bulunmayan sıradan
++ adımlardan oluşan bir dizi olarak tutar. Bir [sınırlandırılmış kapsam](delimited-scopes.md),
++ bir yeteneğin nerede geçerli olduğunu kodun biçiminde gösterir. [Bildirimsel
++ bağlam](declarative-context.md), bir biçim ya da bir hata stratejisi gibi bir davranış
++ seçimini, kapsamda ne bulunduğuna bağlı bir mesele kılar.
++ [Birleştirilebilirlik](composability.md) parçaların özel durumlar olmadan birleşmesi,
++ [bağımsızlaştırma](decoupling.md) ise kütüphanelerin birbirine bağımlı olmadan iş birliği
++ yapması demektir.
+
+@ 0 1 0 0153ae122654f1a1184c49800e9d5310
++ ## Ölçeklenebilir
+
+@ 0 5 0 0d072beb9e7d813e15d1c0d09d9c9241
++ Tek bir dosyada geçerli olan bir özellik kolaydır. Yukarıdaki özellikler bütün bir proje
++ boyunca geçerlidir; çünkü derleyici, kaç tane olurlarsa olsunlar ve birbirlerinden ne kadar
++ uzak olurlarsa olsunlar, her tanımın her kullanımını her derlemede denetler. [Ölçek](scale.md)
++ belgesi, bir kod tabanı, bir ekip ya da bir yük büyüdükçe bunun neden daha çok önem kazandığını
++ ve neden tam da bir dil modelinin ihtiyaç duyduğu yardım olduğunu açıklar.
+
+@ 0 1 0 1d51e0a9469cf0cc000b62ebdb385d35
++ ## Hızlı
+
+@ 0 5 0 0c2e5167bf741af31635dff059319af7
++ Güvenliğin bedeli kod derlenirken ödenir. Bir güvence taşıyan türler, betimledikleri çıplak
++ değerlere silinir; böylece denetlenmiş kod, denetlenmemiş kodun çalışacağı kadar hızlı çalışır.
++ [Sıfır maliyet](zero-cost.md) ilkesi budur. Bir değeri yerinde değiştirmenin onu yeniden
++ kurmaktan daha hızlı olduğu yerde, [denetimli değişiklik](checked-mutation.md) hızlı yapıyı
++ aynı zamanda güvenli yapı kılar.
+
+@ 0 1 0 14c8480a5a952f9d03f7aac693e806e6
++ ## Mirastan arınmış
+
+@ 0 5 0 06184ee327d1db261f14a5fc8fcbb378
++ Yanlış olduğu anlaşılan bir tasarım bir sonraki sürümde değiştirilir ve üzerine başka hiçbir
++ şey kurulmaz. Bu karşılanabilir bir bedeldir; çünkü her sürüm, bir kod tabanını o sürüme
++ taşımak için, bir dil modeline yönelik yazılmış talimatlar taşır. Yükseltme sıradanlaşır ve
++ [sürekli geçiş](continuous-migration.md), yalnızca uyumluluk olsun diye korunan uyumluluğun
++ yerini alır.
+
+@ 0 1 0 15d2121b6cf6bc3f094ae9917c7270bd
++ ## Makine yazdığında da güvenilir
+
+@ 0 6 0 0bbd6f12e4d5e6e513bbec7dffd86fa0
++ Bir dil modeli akla yatkın kodu hızla yazar ve kimse bunun tamamını özenle okuyamaz.
++ Güvenilebilecek olan, derleyicinin dışladığı her şeydir ve burada bu, ters giden şeylerin
++ çoğudur: ele alınmamış bir başarısızlık, gözden kaçmış bir durum, bulunmayan bir değer, dışarı
++ kaçmış bir kaynak, yazarının amaçlamadığı bir biçimde yavaş olan bir işlem. [Üretilen
++ kod](generated-code.md) belgesi, derlenen bir programın ne olduğunun bilindiğini ve bir insanın
++ denetlemesine ne kaldığını anlatır.
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Maliyeti
+
+@ 0 6 0 0e713993fd6b99371e76b0dd1440faf1
++ Her belge kendi hesabıyla biter ve üç maliyet bunların çoğunda ortaktır. Derleme daha uzun
++ sürer; çünkü derleyici, aksi hâlde testlerin, gözden geçirmenin ya da kullanıcıların yapacağı
++ işi yapmaktadır. Öğrenilecek bir söz dağarcığı vardır ve bu, bir Scala programcısının zaten
++ bildiği kütüphanelerin söz dağarcığı değildir. Ayrıca tasarım, derleyicinin yeni olan
++ özelliklerine dayanır; bunların bazıları derleyicinin bir çatalındadır. [Yol
++ haritası](../roadmap/index.md), bunların her birinin daha ne kadar yol alması gerektiğini
++ söyler.

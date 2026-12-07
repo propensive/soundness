@@ -1,0 +1,129 @@
+jiku 2 language
+
+@ 0 1 0 1b96840e1f7540d91903c5fb45ecdb2d
++ # La migration continue
+
+@ 0 5 0 0ae0dfa65bccc5ea19ac6a52ee0d6b7b
++ Une conception qui se révèle mauvaise est remplacée aussitôt, et le code qui l'utilisait est
++ déplacé vers ce qui la remplace. Rien n'est conservé au motif qu'il coûterait cher de le changer,
++ puisque le changer ne coûte pas cher : chaque version est accompagnée d'instructions, écrites
++ pour être appliquées par un modèle de langage, qui mettent une base de code à jour. La mise à
++ niveau devient routinière, continue, peu coûteuse et familière, ce qui supprime la raison d'être
++ de l'héritage.
+
+@ 0 1 0 09082a3acfa83da810984444edccada9
++ ## Ce qu'est l'héritage
+
+@ 0 5 0 1814690a9b2a791f1a7ed8ba79ec42e2
++ L'héritage, c'est une conception que l'on sait mauvaise et que l'on garde quand même. On la
++ garde parce que du code en dépend, et que réécrire ce code à la main coûte plus cher que de
++ vivre avec l'erreur. Les réponses habituelles sont toutes des façons de vivre avec : une méthode
++ dépréciée à côté de sa remplaçante, une couche de compatibilité, une version majeure que les
++ utilisateurs repoussent pendant des années.
+
+@ 0 4 0 10bc9c38dded8eab0123a292e38dbb31
++ Le coût se cumule. Tant que l'ancienne conception est en place, du code nouveau s'écrit contre
++ elle, et chaque ligne augmente le prix à payer pour la retirer un jour. Un projet dans cette
++ situation investit dans quelque chose qu'il a déjà décidé d'écarter. L'erreur est petite le jour
++ où on la remarque, et ce sont les années passées à bâtir dessus qui la rendent définitive.
+
+@ 0 3 0 0a39d08be53eff5f02e105fa4b91cb89
++ On donne à cet arrangement le nom de stabilité, et il a une vraie utilité : il épargne du travail
++ aux utilisateurs. Mais il le leur épargne en figeant chaque décision au moment où elle a été
++ prise, y compris celles qui étaient mauvaises.
+
+@ 0 1 0 0e1d142d2dc8c7a41e85b97e1059725e
++ ## Ce qui a changé
+
+@ 0 4 0 1f29ca22eafcc7641802f24ea4e55089
++ Le travail d'une mise à niveau est surtout mécanique. Un nom a été déplacé, un paramètre a été
++ ajouté, une méthode déclare désormais une erreur, deux types ont été fusionnés. Une personne
++ trouve cela fastidieux et le fait lentement, et c'est pourquoi les mises à niveau coûtaient cher.
++ Un modèle de langage le fait vite et ne le trouve pas fastidieux, pourvu qu'on lui dise
++ exactement ce qui a changé.
+
+@ 0 6 0 0f54d2de542a1a700a0fd410db0a5b6e
++ Chaque version dit donc exactement ce qui a changé. Tout changement que l'utilisateur d'une
++ bibliothèque pourrait observer a une entrée dans les notes de migration de cette version : un
++ renommage avec l'ancien et le nouveau nom en entier, une définition déplacée, une signature
++ modifiée, une méthode supprimée, une valeur par défaut ou un comportement qui n'est plus le
++ même. Les notes sont écrites pour un modèle et non pour une personne. Elles sont denses,
++ précises et complètes, et elles disent ce qui a changé en laissant au modèle le soin de trouver
++ comment une base de code donnée doit s'adapter.
+
+@ 0 4 0 0194b9c64d3f79250895b6f38250ce30
++ Une mise à niveau tient alors en une instruction. Pour faire passer un projet d'une version à
++ une version ultérieure, un modèle lit les notes de chaque version intermédiaire, dans l'ordre,
++ et les applique. Le compilateur vérifie le résultat, puisqu'un renommage oublié ne compile pas,
++ et ce que le compilateur signale retourne au modèle.
+
+@ 0 1 0 1261c902000a01fa0c935e05f8efde3c
++ ## Ce que cela rend possible
+
+@ 0 3 0 1a87083ff8660302031b212ebb129297
++ **Une mauvaise conception ne s'accumule pas.** Lorsqu'une conception meilleure ou plus sûre est
++ trouvée, elle remplace l'ancienne dans la version suivante, et l'ancienne est supprimée.
++ Personne n'écrit de code nouveau contre une conception dépassée, parce qu'elle n'est plus là.
+
+@ 0 3 0 0a4739013943287c1d6072fe6dae4f51
++ **De petits pas, faits souvent.** Les versions sont fréquentes, si bien que chacune apporte peu
++ de changements, et appliquer peu de changements est facile à faire et facile à relire. La mise à
++ niveau longtemps repoussée, dangereuse parce qu'elle est grosse, ne se présente pas.
+
+@ 0 4 0 1a151353f6b699d9188c7fb9ce6ddab4
++ **Une seule façon de faire chaque chose.** Une bibliothèque qui ne retire jamais rien accumule
++ plusieurs façons d'accomplir chaque tâche, et ses utilisateurs doivent apprendre laquelle est
++ en vigueur. Ici, la façon dépassée a disparu, ce qui contribue à garder une
++ [API réduite](small-apis.md) et ses [noms](naming.md) uniques.
+
+@ 0 4 0 1a655b7f43a781340bd5268867514022
++ **Les corrections atteignent les utilisateurs.** Corriger une signature qui n'était pas
++ [honnête](honest-signatures.md), ou une opération qui n'était pas
++ [totale](total-transitions.md), est un changement incompatible. Dans un projet qui ne peut pas
++ casser le code de ses utilisateurs, une telle correction attend, parfois pour toujours. Ici,
++ elle est livrée.
+
+@ 0 1 0 16e893e277109b5a0cb7c7fcac9cbdf5
++ ## La discipline que cela exige
+
+@ 0 5 0 1fc16d6b1abd4ca812ffbd0bfa52f451
++ L'arrangement ne tient que si les notes sont complètes, et leur complétude est donc imposée là
++ où elle peut l'être. Par règle, un changement qu'un utilisateur pourrait observer est fusionné
++ avec son entrée. Une version ne peut pas être publiée sans ses notes, et les notes d'une version
++ ne peuvent pas être laissées sous le nom d'une autre. Un fichier publié est corrigé s'il se
++ révèle faux, et sinon laissé tel quel.
+
+@ 0 4 0 139c86f58c522ae318374eb1a8cad7aa
++ Les notes ne valent aussi que par leur précision. « L'API de l'analyseur a été remaniée » n'est
++ d'aucune utilité pour un modèle. Une entrée nomme en entier l'ancienne définition et la
++ nouvelle, énonce le changement de sens lorsqu'il y en a un, et donne l'adaptation lorsqu'elle ne
++ peut pas se déduire du changement lui-même.
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Ce que cela coûte
+
+@ 0 3 0 0907b211445a95951be46d0974171b88
++ **Les utilisateurs doivent mettre à niveau, et continuer de le faire.** Il n'y a pas d'ancienne
++ version maintenue longtemps sur laquelle rester. Un projet qui prend de nombreuses versions de
++ retard a de nombreux jeux de notes à appliquer, et bien que chacun soit mécanique, le total
++ n'est pas négligeable.
+
+@ 0 3 0 060c1b5be1df3b52063c243b07aa3b6d
++ **Cela dépend d'un modèle capable.** Les notes supposent un lecteur qui sait comprendre une
++ description précise et l'appliquer à toute une base de code. Une équipe qui met à niveau à la
++ main reçoit la même information, et en tire moins de bénéfice.
+
+@ 0 3 0 0a9b91bf2d6717c609a5576759b45573
++ **Le compilateur trouve ce qui casse, et non ce qui change en silence.** Un renommage oublié ne
++ compile pas. Une valeur par défaut modifiée, si. Ces changements-là sont ceux que les notes
++ doivent décrire avec le plus de soin, et ceux qu'un relecteur devrait lire.
+
+@ 0 3 0 00029e07b1651fe61f147952da39e322
++ **Les exemples publiés se périment.** Un billet de blog ou une réponse écrits contre une
++ ancienne version peuvent ne plus compiler. La documentation est reconstruite et vérifiée à
++ chaque version ; le reste d'Internet ne l'est pas.
+
+@ 0 2 0 01d19499283181e9089ba0bdf95b4ade
++ Voir [l'échelle](scale.md) pour la raison pour laquelle le compilateur rend un changement
++ mécanique sûr à appliquer partout, et [le code généré](generated-code.md) pour la confiance que
++ cela place dans un modèle.
