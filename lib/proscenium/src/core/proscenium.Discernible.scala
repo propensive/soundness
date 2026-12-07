@@ -53,6 +53,10 @@ import scala.quoted.*
 // its arguments, and `finish` is a bijection, so if two folds end the same and every word
 // but one was the same, that one was too: `residual` leaves one part uncompared. For an
 // `Exact` instance, whose canonical form is a single word, nothing at all remains to compare.
+//
+// A product is exact when it has one part which is, and also when its parts are primitives
+// which fit in sixty-four bits together — two `Int`s, or an `Int`, a `Short` and a `Boolean` —
+// since those are packed side by side into one word.
 object Discernible:
   // One word folded into the state. For a fixed word it is a bijection of the state, and for
   // a fixed state a bijection of the word: `residual` depends on both.
@@ -227,6 +231,27 @@ object Discernible:
         tpe =:= TypeRepr.of[Byte] || tpe =:= TypeRepr.of[Char] || tpe =:= TypeRepr.of[Boolean] ||
         tpe =:= TypeRepr.of[Double] || tpe =:= TypeRepr.of[Float]
 
+    // How many bits of its word a primitive needs: its word, cut to that many, is still its
+    // own for each value.
+    private def width(tpe: TypeRepr): Int =
+      if tpe =:= TypeRepr.of[Boolean] then 1
+      else if tpe =:= TypeRepr.of[Byte] then 8
+      else if tpe =:= TypeRepr.of[Short] || tpe =:= TypeRepr.of[Char] then 16
+      else if tpe =:= TypeRepr.of[Int] || tpe =:= TypeRepr.of[Float] then 32
+      else 64
+
+    // Several primitives which fit in sixty-four bits together are one word: each cut to its
+    // width, side by side. No two different sets of values make the same word.
+    private def packable(members: scala.List[Member]): Boolean =
+      members.length > 1 && members.forall(_.part == Part.Primitive) &&
+        members.map { member => width(member.reader.tpe) }.sum <= 64
+
+    private def packed(members: scala.List[Member], value: Term): Expr[Long] =
+      members.foldLeft('{0L}: Expr[Long]): (state, member) =>
+        val bits = width(member.reader.tpe)
+        val mask = (1L << bits) - 1L
+        '{($state << ${Expr(bits)}) | (${wordOf(member, value, None)} & ${Expr(mask)})}
+
     private def recursive(tpe: TypeRepr): Boolean =
       val plain = tpe.dealias
 
@@ -399,6 +424,18 @@ object Discernible:
 
                   override def equal(left: self, right: self): Boolean =
                     ${same(member, 'left.asTerm, 'right.asTerm, false)}
+              }
+
+          case members if packable(members) =>
+            ' {
+                new Exact[self]:
+                  def word(value: self): Long = ${packed(members, 'value.asTerm)}
+
+                  override def hash(value: self): Long =
+                    Discernible.finish(Discernible.step(0L, ${packed(members, 'value.asTerm)}))
+
+                  override def equal(left: self, right: self): Boolean =
+                    ${conjunction(members, 'left.asTerm, 'right.asTerm, false)}
               }
 
           case members =>
