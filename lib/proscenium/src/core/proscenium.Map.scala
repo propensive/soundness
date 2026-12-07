@@ -456,7 +456,11 @@ object Map extends scala.caps.Pure:
     map.updated(index, value0)
 
   def omit[key, value](map: Map[key, value], index: key): Map[key, value] = map.removed(index)
-  def keys[key, value](map: Map[key, value]): Set[key] = Set.of(map.keySet)
+  // The keys of a map kept by a policy of its own are a set kept by the same one.
+  def keys[key, value](map: Map[key, value]): Set[key] =
+    val kept = policy(map)
+    if kept == null then Set.of(map.keySet) else Set.of(new KeyedSet[key](map, kept))
+
   def values[key, value](map: Map[key, value]): List[value] = List.of(map.values.toList)
 
   // A left operand whose keys are kept by a policy of their own takes the right's entries
