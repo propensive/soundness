@@ -10,7 +10,9 @@ jiku 2 language
 + それはそれぞれ検査できる条件の集まりであり、下で[ゲート](#the-gate)として列挙されている。
 + このロードマップはそこへの道筋を記述する。九つのテーマがあり、それぞれに独自の最終状態と、残っている作業がある。
 
-@ 0 2 0 10ad7b4075559e8902ca3bf9b91b07ac
+! Every theme serves one philosophy, set out in the [philosophy](../philosophy/composability.md)
+! pages:
+@ 0 2 0 02f56404619edad0116cfff323d3a0b0
 + すべてのテーマは一つの哲学に仕える。その哲学は[哲学](../philosophy/composability.md)のページで述べられている。
 
 @ 0 23 0 0722b9b10867b13e004e88e981097366

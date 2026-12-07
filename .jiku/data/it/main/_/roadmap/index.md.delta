@@ -14,7 +14,9 @@ jiku 2 language
 + descrive il percorso per arrivarci: nove temi, ciascuno con il proprio stato finale, e il lavoro
 + che resta in ciascuno.
 
-@ 0 2 0 10ad7b4075559e8902ca3bf9b91b07ac
+! Every theme serves one philosophy, set out in the [philosophy](../philosophy/composability.md)
+! pages:
+@ 0 2 0 02f56404619edad0116cfff323d3a0b0
 + Ogni tema serve un'unica filosofia, esposta nelle pagine di
 + [filosofia](../philosophy/composability.md):
 

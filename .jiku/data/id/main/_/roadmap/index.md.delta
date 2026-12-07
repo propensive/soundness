@@ -14,7 +14,9 @@ jiku 2 language
 + jalan ini menjelaskan rute menuju ke sana: sembilan tema, masing-masing dengan keadaan akhirnya
 + sendiri, dan pekerjaan yang tersisa di masing-masing.
 
-@ 0 2 0 10ad7b4075559e8902ca3bf9b91b07ac
+! Every theme serves one philosophy, set out in the [philosophy](../philosophy/composability.md)
+! pages:
+@ 0 2 0 02f56404619edad0116cfff323d3a0b0
 + Setiap tema melayani satu filosofi, yang diuraikan di halaman-halaman
 + [filosofi](../philosophy/composability.md):
 
