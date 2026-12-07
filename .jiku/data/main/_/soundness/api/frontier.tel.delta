@@ -1,9 +1,32 @@
 jiku 2 release
 
+@ 0 4 0 0d5efbafb06e8d8c1d06bb83059230ca
++     which is never a candidate in a search. When a search has failed, and the compiler is about
++     to report the contextual value as missing, it expands the catch-all once, for the type
++     which was sought: the catch-all runs the search again itself, builds a `Diagnostic` tree
++     of what was missing, and aborts with that tree rendered as the message. The catch-all never
+
+@ 0 7 0 078b94650e82336d0a4c194a77e1e2f2
++     It relies on the annotation `@scala.annotation.internal.explanation`, which exists in the
++     Proscala compiler that Soundness builds with. A given carrying it is left out of the
++     candidates of every search, so a search which succeeds costs nothing more with the
++     catch-all in scope, and `summonFrom`, default `using` arguments and `NotGiven` behave as
++     they do without it; but when a search fails, the compiler expands the given, and the
++     message it aborts with is reported verbatim in place of the compiler's own (and of any
++     `@implicitNotFound`). A failure which is an ambiguity, or which already has the account of
++     a given marked `@scala.annotation.internal.diagnostic`, keeps that. Under a compiler
++     without the annotation the catch-all is not usable.
+
 @ 2 0 0 1e66a6e7c5ef1dc61f0e87624a6daeac
-+     The compiler treats the annotation so only under its option `-Zdiagnostic-givens`, so a
-+     program which has the catch-all in scope, as every program which imports `soundness.*`
-+     does, must be compiled with that option. Without it the catch-all is an ordinary candidate.
++     The compiler treats the annotation so only under its option `-Zexplanation-givens`. The
++     catch-all is also marked `@scala.annotation.internal.diagnostic`, which is what a compiler
++     without that option goes by, under its option `-Zdiagnostic-givens`: the catch-all is then
++     a candidate in every search, which fails wherever the search succeeds without it, and
++     whose message is kept if the search fails. The explanations are the same, though one may
++     be rooted at a requirement within a chain, and a search which succeeds through givens
++     found in companions is slower. A program which has the catch-all in scope, as every
++     program which imports `soundness.*` does, must be compiled with one of the two options,
++     and is best compiled with both. With neither, the catch-all is an ordinary candidate.
 +     In the body of an `inline` method, where it is not expanded, it is then chosen in place of
 +     a given from a companion, and the search's result has the type `Nothing`: an operator
 +     such as `*` fails there with `Nothing#Result is not defined in inferred type`.
@@ -11,11 +34,19 @@ jiku 2 release
 
 @ 0 7 0 089e84904c826b330b8813870e61fc4d
 
-@ 0 1 0 19dc82904eec48e504202748d1300253
-+       the compiler reports as the error if no other candidate succeeds. Where the search fails
+@ 0 2 0 0c4bd274801892f80ed70362b51a7cf9
++     In a chain of `using` clauses, the explanation is rooted at the value which was asked
++     for, and follows the chain down to each value which is missing. An explanation is
+
+@ 0 8 0 1feaff5c7b936837096488470089d3b3
++       `@scala.annotation.internal.explanation`, so, under `-Zexplanation-givens`, it is a
++       candidate in no implicit search, and
++       is expanded only for a search which has failed. It repeats the search and aborts with a
++       rendered `Diagnostic` tree, which the compiler reports as the error. Where the search fails
 +       with the account of another given marked `@scala.annotation.internal.diagnostic`, as a
 +       lens's does when a case class has no such field, the catch-all aborts with that account
-+       and draws no tree. For a target
++       and draws no tree. For a target `NotGiven[X]` it gives no account, and the compiler's
++       own message is reported.
 
 @ 0 1 0 068885fafc17772f00330f1b461e67b0
 +   entry .render   renders a diagnostic tree as ANSI-colored text, under a headline, to at most a limit of lines
@@ -25,3 +56,7 @@ jiku 2 release
 
 @ 0 1 0 14fa5f4740dd496b06071a0c70ffce1d
 +   entry .markup   renders a diagnostic tree as semantic markup: the text `.render` writes, without its colors, with its structure marked
+
+@ 0 2 0 10b3d57d4427bf5812491e5ffea17bf8
++       step would leave the macro unexpanded when the compiler asks for an explanation, and
++       none would be given.

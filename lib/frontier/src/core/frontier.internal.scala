@@ -702,19 +702,20 @@ object internal:
 
     // Build the diagnostic tree rooted at the type Frontier was asked to
     // resolve, with its tried candidates and proposed alternatives beneath it.
-    // In a using-clause chain the surviving report is the one for the deepest
-    // missing implicit (the catch-all expands there first, and its rendered
-    // tree is preserved verbatim by the `@internal.diagnostic` machinery), so
-    // the user sees the innermost cause.
+    // In a using-clause chain the report is rooted at the type which was asked
+    // for (the compiler expands the catch-all once, for the search which
+    // failed), and follows the chain down to each missing value.
     def buildDiagnostic(missing: Missing): Diagnostic =
       val children = missing.available.map(toDiagnostic) ++ missing.candidates.map(toDiagnostic)
       Diagnostic.Resolving(missing.name, Unset, children.to(proscenium.List))
 
-    // The catch-all is marked `@internal.diagnostic`, so aborting here makes
-    // the candidate fail the search normally (`summonFrom` and default `using`
+    // The catch-all is marked `@internal.explanation`: the compiler expands it
+    // only for a search which has failed, and the tree it aborts with becomes
+    // the message. It is marked `@internal.diagnostic` too: compiled without
+    // `-Zexplanation-givens` it is a candidate in every search, and aborting
+    // here makes it fail the search normally (`summonFrom` and default `using`
     // arguments behave; `NotGiven` needs the special case below), while the
-    // rendered tree becomes the authoritative message if the overall search
-    // fails.
+    // rendered tree becomes the message if the whole search fails.
     def emit(missing: Missing): Term of target =
       another.let(abort(_))
       abort(message(buildDiagnostic(missing), headline(missing)))

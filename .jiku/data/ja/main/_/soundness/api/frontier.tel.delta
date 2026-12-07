@@ -1,6 +1,19 @@
 jiku 2 language
 
-@ 0 13 0 07bf53af54ef7dfb058d0d7f6911fe89
+!   entry .explainMissingContext   explains a failed implicit search as a tree of candidates and classpath proposals
+!       A `transparent inline given` of type `[any] => any`, marked
+!       `@scala.annotation.internal.diagnostic`, so it is a candidate in every implicit search.
+!       When tried, it repeats the search without itself: if the search succeeds, the catch-all
+!       fails, so that the compiler selects the instance itself with its type variables still
+!       open; if the search fails, the catch-all aborts with a rendered `Diagnostic` tree, which
+!       the compiler reports as the error if no other candidate succeeds. Where the search fails
+!       with the account of another given marked `@scala.annotation.internal.diagnostic`, as a
+!       lens's does when a case class has no such field, the catch-all aborts with that account
+!       and draws no tree. For a target
+!       `NotGiven[X]` it succeeds trivially, so that the compiler's per-candidate negation turns
+!       it into a failure and `NotGiven`'s own instances decide, and `NotGiven[X]` holds exactly
+!       when there is no `X`.
+@ 0 10 0 1ab49b0c3cb578750f0bada973234071
 +   entry .explainMissingContext   失敗した暗黙の探索を、候補とクラスパス上の提案の木として説明する
 +       `@scala.annotation.internal.diagnostic` が付いた型 `[any] => any` の `transparent inline given` であり、そのためあらゆる暗黙の探索で候補となる。
 +       試されると、自身を除いて探索を繰り返す。

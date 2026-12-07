@@ -18,23 +18,31 @@ detail
     ```
 
     It works through a single catch-all given, `explainMissingContext`, of type `[any] => any`,
-    which is a candidate for every search. When it is tried, it re-runs the search itself and
-    either finds that the search succeeds without it, in which case it fails and lets the
-    compiler choose the instance with its type inference intact, or builds a `Diagnostic` tree
-    of what was missing and aborts with that tree rendered as the message. The catch-all never
+    which is never a candidate in a search. When a search has failed, and the compiler is about
+    to report the contextual value as missing, it expands the catch-all once, for the type
+    which was sought: the catch-all runs the search again itself, builds a `Diagnostic` tree
+    of what was missing, and aborts with that tree rendered as the message. The catch-all never
     contributes a term to a program: it is purely diagnostic.
 
-    It relies on the annotation `@scala.annotation.internal.diagnostic`, which exists in the
-    Proscala compiler that Soundness builds with. A given carrying it which aborts during an
-    implicit search fails as an ordinary candidate would, so `summonFrom`, default `using`
-    arguments and `NotGiven` behave as they do without it; but the compiler keeps its errors as
-    a `DiagnosticFailure`, and if the whole search fails, that message is reported verbatim in
-    place of the compiler's own (and of any `@implicitNotFound`). Under a compiler without the
-    annotation the catch-all is not usable.
+    It relies on the annotation `@scala.annotation.internal.explanation`, which exists in the
+    Proscala compiler that Soundness builds with. A given carrying it is left out of the
+    candidates of every search, so a search which succeeds costs nothing more with the
+    catch-all in scope, and `summonFrom`, default `using` arguments and `NotGiven` behave as
+    they do without it; but when a search fails, the compiler expands the given, and the
+    message it aborts with is reported verbatim in place of the compiler's own (and of any
+    `@implicitNotFound`). A failure which is an ambiguity, or which already has the account of
+    a given marked `@scala.annotation.internal.diagnostic`, keeps that. Under a compiler
+    without the annotation the catch-all is not usable.
 
-    The compiler treats the annotation so only under its option `-Zdiagnostic-givens`, so a
-    program which has the catch-all in scope, as every program which imports `soundness.*`
-    does, must be compiled with that option. Without it the catch-all is an ordinary candidate.
+    The compiler treats the annotation so only under its option `-Zexplanation-givens`. The
+    catch-all is also marked `@scala.annotation.internal.diagnostic`, which is what a compiler
+    without that option goes by, under its option `-Zdiagnostic-givens`: the catch-all is then
+    a candidate in every search, which fails wherever the search succeeds without it, and
+    whose message is kept if the search fails. The explanations are the same, though one may
+    be rooted at a requirement within a chain, and a search which succeeds through givens
+    found in companions is slower. A program which has the catch-all in scope, as every
+    program which imports `soundness.*` does, must be compiled with one of the two options,
+    and is best compiled with both. With neither, the catch-all is an ordinary candidate.
     In the body of an `inline` method, where it is not expanded, it is then chosen in place of
     a given from a companion, and the search's result has the type `Nothing`: an operator
     such as `*` fails there with `Nothing#Result is not defined in inferred type`.
@@ -52,8 +60,8 @@ detail
     summon[Char is Concatenable]   // does not compile
     ```
 
-    In a chain of `using` clauses, the explanation shown is the one for the deepest missing
-    value — the innermost cause — since the catch-all expands there first. An explanation is
+    In a chain of `using` clauses, the explanation is rooted at the value which was asked
+    for, and follows the chain down to each value which is missing. An explanation is
     bounded: a chain of candidates deeper than six, or more than 256 implicit searches in one
     explanation, is reported as missing rather than followed, and the rendered tree is cut at
     100 lines.
@@ -73,17 +81,14 @@ entry .context   the choice package holding the catch-all given `explainMissingC
   refer soundness.explainMissingContext
   entry .explainMissingContext   explains a failed implicit search as a tree of candidates and classpath proposals
       A `transparent inline given` of type `[any] => any`, marked
-      `@scala.annotation.internal.diagnostic`, so it is a candidate in every implicit search.
-      When tried, it repeats the search without itself: if the search succeeds, the catch-all
-      fails, so that the compiler selects the instance itself with its type variables still
-      open; if the search fails, the catch-all aborts with a rendered `Diagnostic` tree, which
-      the compiler reports as the error if no other candidate succeeds. Where the search fails
+      `@scala.annotation.internal.explanation`, so, under `-Zexplanation-givens`, it is a
+      candidate in no implicit search, and
+      is expanded only for a search which has failed. It repeats the search and aborts with a
+      rendered `Diagnostic` tree, which the compiler reports as the error. Where the search fails
       with the account of another given marked `@scala.annotation.internal.diagnostic`, as a
       lens's does when a case class has no such field, the catch-all aborts with that account
-      and draws no tree. For a target
-      `NotGiven[X]` it succeeds trivially, so that the compiler's per-candidate negation turns
-      it into a failure and `NotGiven`'s own instances decide, and `NotGiven[X]` holds exactly
-      when there is no `X`.
+      and draws no tree. For a target `NotGiven[X]` it gives no account, and the compiler's
+      own message is reported.
 
       ```scala
       import frontier.context.explainMissingContext
@@ -169,8 +174,8 @@ entry .internal   the macro behind `explainMissingContext`
   detail
       Not for direct use. Every step from the catch-all to its macro must be `transparent
       inline`: only transparent inline calls are expanded during typing, so a non-transparent
-      step would leave the macro unexpanded while the catch-all is tried, and the search would
-      spuriously succeed.
+      step would leave the macro unexpanded when the compiler asks for an explanation, and
+      none would be given.
   entry .explanation   the transparent inline entry point of the explaining macro
   entry .explain   the macro which re-runs a search and builds and renders its `Diagnostic`
   entry .NoCandidates   matches an implicit search failure which had no candidates, giving its explanation
