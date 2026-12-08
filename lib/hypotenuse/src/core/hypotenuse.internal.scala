@@ -52,20 +52,23 @@ object internal:
     case 32 => B32
     case 64 => B64
 
-  opaque type B64 = Long
-  opaque type B32 = Int
-  opaque type B16 = Short
-  opaque type B8  = Byte
-  opaque type U64 = Long
-  opaque type U32 = Int
-  opaque type U16 = Short
-  opaque type U8  = Byte
-  opaque type S64 = Long
-  opaque type S32 = Int
-  opaque type S16 = Short
-  opaque type S8  = Byte
-  opaque type F64 = Double
-  opaque type F32 = Float
+  // Each is known to be a value of a primitive type, though not which: so an array of them is
+  // known to be an array of primitives, which is what lets one be lent whole to a loop over
+  // its elements (`zephyrine.Region.spanning`, and `phalanx` above it).
+  opaque type B64 <: AnyVal = Long
+  opaque type B32 <: AnyVal = Int
+  opaque type B16 <: AnyVal = Short
+  opaque type B8  <: AnyVal = Byte
+  opaque type U64 <: AnyVal = Long
+  opaque type U32 <: AnyVal = Int
+  opaque type U16 <: AnyVal = Short
+  opaque type U8  <: AnyVal = Byte
+  opaque type S64 <: AnyVal = Long
+  opaque type S32 <: AnyVal = Int
+  opaque type S16 <: AnyVal = Short
+  opaque type S8  <: AnyVal = Byte
+  opaque type F64 <: AnyVal = Double
+  opaque type F32 <: AnyVal = Float
 
   object F64:
     final val Min: F64 = Double.MinValue
