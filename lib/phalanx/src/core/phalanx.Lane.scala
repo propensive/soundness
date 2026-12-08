@@ -70,6 +70,11 @@ sealed abstract class Lane[element]:
   def > (right: Lane.Operand[element]): Mask
   def >= (right: Lane.Operand[element]): Mask
 
+  // The lane of only those elements which satisfy a condition. It is not an operand: it is
+  // reduced, to the sum, the least or the greatest of the elements which are there; or
+  // collected, into an array of just those elements; or stored, where the condition holds.
+  def filter(condition: Mask): Lane[element]
+
   // The store, `x() = x + y`: the element of the lane's collection becomes the value. Reading
   // the lane after the store still gives the element that was loaded, so the order of a loop's
   // statements does not matter. The reference to the collection must be exclusive.

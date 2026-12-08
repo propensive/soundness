@@ -235,6 +235,38 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
 
     total
 
+  // Filtered lanes: the text without its newlines, and the sum of the readings above a bound.
+  def keptPhalanx(): Int = text.simd(byte => byte.filter(byte != '\n').collect).length
+
+  def keptPlain(): Int =
+    var kept = 0
+
+    val all: Data = Data.build(size): array =>
+      var index = 0
+
+      while index < size do
+        val byte = text(index)
+
+        if byte != '\n' then
+          array(kept) = byte
+          kept += 1
+
+        index += 1
+
+    kept + all.length - size
+
+  def highPhalanx(): Int = readings.simd(x => x.filter(x > 900).sum)
+
+  def highPlain(): Int =
+    var total = 0
+    var index = 0
+
+    while index < 16384 do
+      if readings(index) > 900 then total += readings(index)
+      index += 1
+
+    total
+
   def run(): Unit =
     java.lang.System.out.nn.println:
       if Engine.vectorized then "Phalanx: the vector kernels are being measured."
@@ -249,6 +281,8 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
     assert(linesPhalanx() == newlinesPlain(), "the lines are not the newlines")
     assert(dotPhalanx() == dotPlain(), "the dot products differ")
     assert(abovePhalanx() == abovePlain(), "the counts of readings differ")
+    assert(keptPhalanx() == keptPlain(), "the lengths of the text without newlines differ")
+    assert(highPhalanx() == highPlain(), "the sums of the high readings differ")
 
     val bench = Bench()
 
@@ -324,3 +358,21 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
     . over(Loop):
         case Loop.Phalanx => '{ phalanx.Benchmarks.abovePhalanx() }
         case Loop.Plain   => '{ phalanx.Benchmarks.abovePlain() }
+
+    bench(m"Collect 64 KiB of text without its newlines")
+      ( target = 1*Second,
+        baseline = Loop.Plain,
+        comparison = Baseline(compare = Min) )
+
+    . over(Loop):
+        case Loop.Phalanx => '{ phalanx.Benchmarks.keptPhalanx() }
+        case Loop.Plain   => '{ phalanx.Benchmarks.keptPlain() }
+
+    bench(m"Sum the ints above a bound among 16384")
+      ( target = 1*Second,
+        baseline = Loop.Plain,
+        comparison = Baseline(compare = Min) )
+
+    . over(Loop):
+        case Loop.Phalanx => '{ phalanx.Benchmarks.highPhalanx() }
+        case Loop.Plain   => '{ phalanx.Benchmarks.highPlain() }

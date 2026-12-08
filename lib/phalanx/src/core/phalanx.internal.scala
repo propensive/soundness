@@ -35,6 +35,7 @@ package phalanx
 import anticipation.*
 import denominative.*
 import prepositional.*
+import rudiments.*
 import zephyrine.*
 
 object internal:
@@ -62,6 +63,18 @@ object internal:
         destination: Int,
         length:      Int )
     :   Unit
+
+  // As `collect`, for a loop which keeps only some of its elements, and says how many: the
+  // array is as long as that.
+  def gather[element](length: Int, tag: scala.reflect.ClassTag[element])
+    ( fill: scala.Array[element]^ => Int )
+  :   Collected[element] =
+
+    given scala.reflect.ClassTag[element] = tag
+    val array: Array[element]^ = Array.allocate[element](length)
+    val kept: Int = fill(array.raw)
+    val whole: Array[element]^{} = Array.freeze(array)
+    Collected(if kept == length then whole else whole.segment(Prim till kept.z))
 
   // A duct made from a lambda. Each step is one run of its loop, over as many elements as
   // the input holds and the output has room for. Each element of the input is one of the

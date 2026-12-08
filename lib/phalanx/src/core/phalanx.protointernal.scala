@@ -74,6 +74,10 @@ object protointernal:
     case Complement(value: Value)
     case Blend(condition: Condition, affirmative: Value, negative: Value)
 
+    // A lane of which only the elements which satisfy a condition are there. It is only ever
+    // the whole of what is reduced, collected or stored.
+    case Filtered(value: Value, condition: Condition)
+
   enum Condition:
     case Compare(comparison: Comparison, left: Value, right: Value)
     case Conjunction(left: Condition, right: Condition)
@@ -90,7 +94,17 @@ object protointernal:
     case First(condition: Condition)
     case Last(condition: Condition)
 
-  case class Store(lane: Int, value: Value, condition: Optional[Condition])
+  // A store into a lane's collection, of a value, perhaps only where a condition holds. A
+  // `packed` store is of a filtered lane which is collected: its elements go next to one
+  // another, each at the place given by the count of those before it, which is the
+  // reduction of that number.
+  case class Store
+    ( lane: Int, value: Value, condition: Optional[Condition], packed: Optional[Int] = Unset )
+
+  // The condition by which a value is filtered, if it is.
+  def sifted(value: Value): Optional[Condition] = value match
+    case Value.Filtered(_, condition) => condition
+    case _                            => Unset
 
   // A condition which a whole word of eight elements can be tested for at once, with the
   // arithmetic of `zephyrine.Words`: whether an element is a given operand, or is below one,
@@ -116,6 +130,7 @@ object protointernal:
       constants:  List[Term],
       stores:     List[Store],
       reductions: List[Reduction],
+      visible:    Int,
       tuple:      Boolean,
       sequential: Boolean,
       collected:  Optional[Value],
@@ -249,10 +264,23 @@ object protointernal:
       constants = List.append(constants, operand)
       Value.Constant(index)
 
+    // A value which is every element of a lane, and so can be an operand.
+    def whole(term: Term): Value = value(term) match
+      case Value.Filtered(_, _) =>
+        val message = m"a filtered lane can only be reduced, collected or stored"
+        halt(message, term.position)
+
+      case other =>
+        other
+
     def value(term: Term): Value =
       val stripped = strip(term)
 
       stripped match
+        case Term.Apply(Term.Select(receiver, name), argument)
+        if laned(receiver) && name.s == "filter" =>
+          Value.Filtered(whole(receiver), condition(argument))
+
         case ident: Term.Ident if lane(ident).present =>
           lane(ident).lay(constant(ident))(Value.Element(_))
 
@@ -286,20 +314,20 @@ object protointernal:
             case _ =>
               ()
 
-          Value.Binary(operator, value(receiver), value(argument))
+          Value.Binary(operator, whole(receiver), whole(argument))
 
         case Term.Select(receiver, name) if laned(receiver) && name.s == "unary_-" =>
-          Value.Negation(value(receiver))
+          Value.Negation(whole(receiver))
 
         case Term.Select(receiver, name) if laned(receiver) && name.s == "unary_~" =>
           if kind.lay(false)(floating(_)) then
             val message = m"lanes of floats and doubles have no bitwise operations"
             halt(message, stripped.position)
 
-          Value.Complement(value(receiver))
+          Value.Complement(whole(receiver))
 
         case Term.If(test, affirmative, negative) =>
-          Value.Blend(condition(test), value(affirmative), value(negative))
+          Value.Blend(condition(test), whole(affirmative), whole(negative))
 
         case other =>
           if mentions(other)
@@ -330,7 +358,7 @@ object protointernal:
             case _ =>
               halt(m"the operation $name cannot make a mask", stripped.position)
 
-          Condition.Compare(comparison, value(receiver), value(argument))
+          Condition.Compare(comparison, whole(receiver), whole(argument))
 
         case Term.Apply(Term.Select(receiver, name), argument) if masked(receiver) =>
           name.s match
@@ -378,7 +406,13 @@ object protointernal:
       if sequential
       then halt(m"a source which arrives in parts cannot be stored into", term.position)
 
-      stores = List.append(stores, Store(lane, value, guard))
+      // A filtered lane is stored where its condition holds.
+      value match
+        case Value.Filtered(inner, condition) =>
+          stores = List.append(stores, Store(lane, inner, guarded(guard, condition)))
+
+        case other =>
+          stores = List.append(stores, Store(lane, other, guard))
 
     // Reads a statement, which gives nothing: a store, a conditional of statements, or a
     // sequence of them. Anything else is not a statement, and is left for the caller.
@@ -531,7 +565,7 @@ object protointernal:
         val made: Value = body(inner).or:
           halt(m"the lambda of a duct must give a lane, the element of its output", inner.position)
 
-        if reduced || List.size(stores) > 0 then
+        if reduced || List.size(stores) > 0 || sifted(made).present then
           val message = m"the lambda of a duct can only give the element of its output"
           halt(message, inner.position)
 
@@ -586,9 +620,24 @@ object protointernal:
 
         halt(message, tree.position)
 
+    // The least or the greatest of a filtered lane is nothing if no element satisfied the
+    // condition, so each has a count of those which did, after the reductions the loop gives.
+    def counts(reductions: List[Reduction]): List[Reduction] = reductions match
+      case Reduction.Minimum(Value.Filtered(_, condition)) :: tail =>
+        Reduction.Count(condition) :: counts(tail)
+
+      case Reduction.Maximum(Value.Filtered(_, condition)) :: tail =>
+        Reduction.Count(condition) :: counts(tail)
+
+      case _ :: tail =>
+        counts(tail)
+
+      case _ =>
+        List()
+
     Plan
-      ( sort, written(binders, 0), constants, stores, reductions, tuple, sequential, collected,
-        permit )
+      ( sort, written(binders, 0), constants, stores, List.concat(reductions, counts(reductions)),
+        List.size(reductions), tuple, sequential, collected, permit )
 
   // What is known of a kind: the type of its elements; the type of a variable wide enough
   // to accumulate them in, which for bytes and shorts is `Int`, as their arithmetic is; and
@@ -639,6 +688,15 @@ object protointernal:
     case Kind.Doubles =>
       if greatest then '{Double.PositiveInfinity}.term else '{Double.NegativeInfinity}.term
 
+  // The reductions which a loop gives: those its lambda named, without the counts which
+  // follow them.
+  private def shown(plan: Plan): List[Reduction] =
+    def recur(reductions: List[Reduction], left: Int): List[Reduction] = reductions match
+      case head :: tail if left > 0 => head :: recur(tail, left - 1)
+      case _                        => List()
+
+    recur(plan.reductions, plan.visible)
+
   private def operands[element: Lucid](plan: Plan)(using Quotes): List[Expr[element]] =
     List.map(plan.constants, _.narrow[element].expr)
 
@@ -653,7 +711,7 @@ object protointernal:
           '{${assemble[element, phalanx.internal.Collected[element]](found)}.array}.untyped
           . narrow[Any]
         else
-          val results: List[Type] = List.map(found.reductions, resultType[element])
+          val results: List[Type] = List.map(shown(found), resultType[element])
 
           val tpe: Type =
             if found.tuple then Type.tuple(List.iterator(results).toSeq*) else results match
@@ -841,6 +899,10 @@ object protointernal:
         read(affirmative)
         read(negative)
 
+      case Value.Filtered(inner, condition) =>
+        read(inner)
+        tested(condition)
+
     def tested(condition: Condition): Unit = condition match
       case Condition.Compare(_, left, right) =>
         read(left)
@@ -1008,6 +1070,10 @@ object protointernal:
             else ${scalar(kind, negative, lanes, constants)}
           }
 
+      // Whether the element is there is for whatever reduces or stores it to say.
+      case Value.Filtered(inner, _) =>
+        scalar(kind, inner, lanes, constants)
+
   private def test[element: Lucid]
     ( kind:      Kind,
       condition: Condition,
@@ -1091,8 +1157,13 @@ object protointernal:
                 val offset = List.at(offsets, store.lane)
 
                 val write: Expr[Unit] = List.at(targets, store.lane).lay('{()}): array =>
-                  if store.condition.absent then '{$array($offset + $index) = $value}
-                  else '{if $guard then $array($offset + $index) = $value}
+                  def placed: Expr[Unit] =
+                    if store.condition.absent then '{$array($offset + $index) = $value}
+                    else '{if $guard then $array($offset + $index) = $value}
+
+                  store.packed.lay(placed): slot =>
+                    val kept: Expr[Int] = List.at(accumulators, slot).count
+                    '{if $guard then $array($offset + $kept) = $value}
 
                 write :: writes(stores, values, guards)
 
@@ -1112,15 +1183,22 @@ object protointernal:
                 def wider(value: Value): Term =
                   widened(kind, scalar(kind, value, lanes, constants).untyped)
 
+                // What a filtered lane is reduced by is done only where its condition holds.
+                def sifting(value: Value, update: Expr[Unit]): Expr[Unit] =
+                  sifted(value).lay(update): condition => '{if ${met(condition)} then $update}
+
+                def bounded(value: Value, greatest: Boolean): Expr[Unit] =
+                  accumulator.hold(extreme(kind, greatest, accumulator.held, wider(value)))
+
                 val update: Expr[Unit] = reduction match
                   case Reduction.Sum(value) =>
-                    accumulator.hold(accumulator.held.call("+".tt)(wider(value)))
+                    sifting(value, accumulator.hold(accumulator.held.call("+".tt)(wider(value))))
 
                   case Reduction.Minimum(value) =>
-                    accumulator.hold(extreme(kind, false, accumulator.held, wider(value)))
+                    sifting(value, bounded(value, false))
 
                   case Reduction.Maximum(value) =>
-                    accumulator.hold(extreme(kind, true, accumulator.held, wider(value)))
+                    sifting(value, bounded(value, true))
 
                   case Reduction.Count(condition) =>
                     '{if ${met(condition)} then ${accumulator.put('{$current + 1})}}
@@ -1161,39 +1239,58 @@ object protointernal:
     ( using Quotes )
   :   Expr[result] =
 
-    def results(reductions: List[Reduction], accumulators: List[Accumulator]): List[Term] =
+    val every: List[Accumulator] = accumulators
+
+    // `left` is how many of the reductions are still to be given, and `count` the place, in
+    // the reductions the loop does not give, of the next count of a filtered lane's elements.
+    def results
+      ( reductions: List[Reduction], accumulators: List[Accumulator], left: Int, count: Int )
+    :   List[Term] =
+
       (reductions, accumulators) match
-        case (reduction :: reductions, accumulator :: accumulators) =>
+        case (reduction :: reductions, accumulator :: accumulators) if left > 0 =>
           val current = accumulator.count
           def narrow: Expr[element] = narrowed[element](plan.kind, accumulator.held)
 
-          val result: Term = reduction match
+          // How many elements the least or the greatest was taken of.
+          def among(value: Value): Expr[Int] =
+            if sifted(value).absent then length else List.at(every, count).count
+
+          def next(value: Value): Int = if sifted(value).absent then count else count + 1
+
+          val found: (Term, Int) = reduction match
             // Ascribed, since a tuple is made of its elements' types, and that of a bare
             // conversion is the method's, not the element's.
             case Reduction.Sum(_) =>
-              '{$narrow: element}
+              ('{$narrow: element}, count)
 
-            case Reduction.Minimum(_) | Reduction.Maximum(_) =>
-              '{(if $length == 0 then Unset else $narrow): Optional[element]}
+            case Reduction.Minimum(value) =>
+              ( '{(if ${among(value)} == 0 then Unset else $narrow): Optional[element]},
+                next(value) )
+
+            case Reduction.Maximum(value) =>
+              ( '{(if ${among(value)} == 0 then Unset else $narrow): Optional[element]},
+                next(value) )
 
             case Reduction.Count(_) =>
-              current
+              (current, count)
 
             case Reduction.Exists(_) =>
-              '{$current != 0}
+              ('{$current != 0}, count)
 
             case Reduction.Forall(_) =>
-              '{$current == 0}
+              ('{$current == 0}, count)
 
             case Reduction.First(_) | Reduction.Last(_) =>
-              '{(if $current < 0 then Unset else Ordinal.zerary($current)): Optional[Ordinal]}
+              ( '{(if $current < 0 then Unset else Ordinal.zerary($current)): Optional[Ordinal]},
+                count )
 
-          result :: results(reductions, accumulators)
+          found(0) :: results(reductions, accumulators, left - 1, found(1))
 
         case _ =>
           List()
 
-    val terms = results(plan.reductions, accumulators)
+    val terms = results(plan.reductions, accumulators, plan.visible, plan.visible)
 
     if plan.tuple then Term.tuple(terms).narrow[result].expr else terms match
       case head :: _ => head.narrow[result].expr
@@ -1415,7 +1512,14 @@ object protointernal:
     ( using Quotes )
   :   Expr[result] =
 
-    if !Vectors.generated
+    // A loop which packs the elements it keeps runs one at a time: bringing the kept
+    // elements of a vector together is an instruction only some processors have, and
+    // where it is not one it is far slower than not using vectors at all.
+    def packs(stores: List[Store]): Boolean = stores match
+      case head :: tail => head.packed.present || packs(tail)
+      case _            => false
+
+    if !Vectors.generated || packs(plan.stores)
     then kernel[element, result](plan, arrays, targets, offsets, length, constants, false)
     else
       ' {
@@ -1499,26 +1603,54 @@ object protointernal:
             plan.collected.lay(plain): value =>
               // A collected lane is stored into an array of its own, which is one more
               // collection in the loop, made for it and frozen when the loop is done.
-              val store = Store(List.size(plan.binders), value, Unset)
-              val collecting = plan.copy(stores = List.append(plan.stores, store))
+              val lane: Int = List.size(plan.binders)
 
               val tag: Expr[scala.reflect.ClassTag[element]] =
                 Expr.summon[scala.reflect.ClassTag[element]].getOrElse:
                   halt(m"the elements of this loop cannot be collected")
 
-              val built: Expr[phalanx.internal.Collected[element]] =
-                ' {
-                    phalanx.internal.collect[element]($length, $tag): array =>
-                      $ {
-                          kernels[element, Unit]
-                            ( collecting,
-                              List.append(arrays, 'array),
-                              List.append(targets, 'array),
-                              List.append(offsets, '{0}),
-                              length,
-                              constants )
-                        }
-                  }
+              val built: Expr[phalanx.internal.Collected[element]] = value match
+                // The elements of a filtered lane are packed together, and the loop gives
+                // how many there were, which is the length of what is collected.
+                case Value.Filtered(inner, condition) =>
+                  val store = Store(lane, inner, condition, 0)
+
+                  val packing =
+                    plan.copy
+                      ( stores     = List.append(plan.stores, store),
+                        reductions = List(Reduction.Count(condition)),
+                        visible    = 1,
+                        tuple      = false )
+
+                  ' {
+                      phalanx.internal.gather[element]($length, $tag): array =>
+                        $ {
+                            kernels[element, Int]
+                              ( packing,
+                                List.append(arrays, 'array),
+                                List.append(targets, 'array),
+                                List.append(offsets, '{0}),
+                                length,
+                                constants )
+                          }
+                    }
+
+                case other =>
+                  val store = Store(lane, other, Unset)
+                  val collecting = plan.copy(stores = List.append(plan.stores, store))
+
+                  ' {
+                      phalanx.internal.collect[element]($length, $tag): array =>
+                        $ {
+                            kernels[element, Unit]
+                              ( collecting,
+                                List.append(arrays, 'array),
+                                List.append(targets, 'array),
+                                List.append(offsets, '{0}),
+                                length,
+                                constants )
+                          }
+                    }
 
               built.untyped.narrow[result].expr
 

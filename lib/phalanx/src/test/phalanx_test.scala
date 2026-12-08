@@ -506,6 +506,73 @@ object Tests extends Suite("simd", m"Phalanx tests"):
           doubles.simd(_.sum) == total(0, 0.0)
       . assert(_ == List())
 
+    suite(m"Filtered lanes"):
+      test(m"The sum, the least and the greatest of the elements which satisfy a condition"):
+        failures: size =>
+          def int(index: Int): Int = (index*7919)%1000 - 500
+          val ints: Array[Int]^{} = Array.tabulate(size)(int)
+
+          def fold(index: Int, sum: Int, least: Optional[Int], greatest: Optional[Int])
+          :   (Int, Optional[Int], Optional[Int]) =
+
+            if index >= size then (sum, least, greatest)
+            else if int(index)%3 != 0 then fold(index + 1, sum, least, greatest)
+            else
+              val value = int(index)
+
+              fold
+                ( index + 1, sum + value, least.lay(value)(_.min(value)),
+                  greatest.lay(value)(_.max(value)) )
+
+          val third: Array[Int]^{} = Array.tabulate(size)(index => int(index)%3)
+
+          val found = ints.simd: x =>
+            third.simd: y =>
+              val kept = x.filter(y == 0)
+              (kept.sum, kept.min, kept.max)
+
+          found == fold(0, 0, Unset, Unset)
+      . assert(_ == List())
+
+      test(m"The elements which satisfy a condition are collected next to one another"):
+        failures: size =>
+          def recur(index: Int): List[Byte] =
+            if index >= size then List()
+            else if one(index) > 20 then (one(index)*2).toByte :: recur(index + 1)
+            else recur(index + 1)
+
+          val kept: Data = data(1, size).simd(byte => (byte*2).filter(byte > 20).collect)
+          kept.to[List] == recur(0)
+      . assert(_ == List())
+
+      test(m"No elements, or all of them, may satisfy the condition"):
+        failures: size =>
+          val bytes: Data = data(1, size)
+
+          bytes.simd(byte => byte.filter(byte != byte).collect).length == 0 &&
+            bytes.simd(byte => byte.filter(byte == byte).collect).to[List] == bytes.to[List] &&
+            bytes.simd(byte => byte.filter(byte != byte).min).absent
+      . assert(_ == List())
+
+      test(m"A filtered lane is stored where its condition holds"):
+        failures: size =>
+          val bytes: Array[Byte]^ = fresh(1, size)
+          bytes.simd(byte => byte() = (byte + 1).filter(byte < 0))
+
+          Array.freeze(bytes).to[List] ==
+            expected(size)(index => if one(index) < 0 then one(index) + 1 else one(index))
+      . assert(_ == List())
+
+      test(m"The least of the elements of a cursor which satisfy a condition"):
+        partwise: (size, part) =>
+          def recur(index: Int, least: Optional[Byte]): Optional[Byte] =
+            if index >= size then least
+            else if one(index) <= 50 then recur(index + 1, least)
+            else recur(index + 1, least.lay(one(index))(_.min(one(index)).toByte))
+
+          cursor(1, size, part).simd(byte => byte.filter(byte > 50).min) == recur(0, Unset)
+      . assert(_ == List())
+
     suite(m"Sources which arrive in parts"):
       test(m"A count is carried from one part of a cursor to the next"):
         partwise: (size, part) =>
@@ -736,6 +803,12 @@ object Tests extends Suite("simd", m"Phalanx tests"):
           val ints: Array[Int]^{} = Array.tabulate(8)(index => index)
           ints.simd(x => (x == 1.5).count)
         . map(_.message.toString.contains("cannot hold a number with a fraction"))
+      . assert(_ == List(true))
+
+      test(m"A filtered lane is not an operand"):
+        demilitarize:
+          data(1, 8).simd(byte => (byte.filter(byte > 0) + 1).sum)
+        . map(_.message.toString.contains("can only be reduced, collected or stored"))
       . assert(_ == List(true))
 
       test(m"A frozen collection cannot be stored into"):

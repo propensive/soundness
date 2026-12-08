@@ -168,6 +168,10 @@ object Vectors:
             . nn
           }
 
+      // Which of the elements are there is for whatever reduces or stores them to say.
+      case Value.Filtered(inner, _) =>
+        vector(inner, lanes, constants)
+
   private def mask[boxed: Lucid]
     ( condition: Condition,
       lanes:     List[Expr[Vector[boxed]]],
@@ -319,12 +323,23 @@ object Vectors:
                   val place: Term = '{$offset + $position}.untyped
 
                   val write: Expr[Unit] = List.at(targets, store.lane).lay('{()}): array =>
-                    val stored: Term =
+                    def placed: Term =
                       if store.condition.absent
                       then concrete(kind, value).call("intoArray".tt)(array.untyped, place)
                       else
                         concrete(kind, value)
                         . call("intoArray".tt)(array.untyped, place, guard.untyped)
+
+                    // The elements which are kept are brought to the front of the vector,
+                    // and the whole of it is stored after those kept before. What follows
+                    // them in it is written over by the next store, or is past the end of
+                    // what the loop will say it kept; and it is within the array, since no
+                    // more can have been kept than the loop has passed.
+                    val stored: Term = store.packed.lay(placed): slot =>
+                      val kept: Expr[Int] = List.at(accumulators, slot).count
+
+                      concrete(kind, '{$value.compress($guard).nn})
+                      . call("intoArray".tt)(array.untyped, '{$offset + $kept}.untyped)
 
                     stored.narrow[Unit].expr
 
@@ -332,6 +347,15 @@ object Vectors:
 
                 case _ =>
                   List()
+
+            // A value as a vector, with `neutral` in the place of every element which a
+            // filter leaves out.
+            def sieved(value: Value, neutral: Term): Expr[Vector[boxed]] =
+              val operand = vector(value, lanes, constants)
+
+              protointernal.sifted(value).lay(operand): condition =>
+                val only = mask(condition, lanes, constants)
+                '{${broadcast(kind, species, neutral)}.blend($operand, $only).nn}
 
             def updates
               ( reductions:   List[Reduction],
@@ -344,17 +368,26 @@ object Vectors:
                   val current = accumulator.count
 
                   val update: Expr[Unit] = reduction match
+                    // A filtered lane is accumulated as a vector in which the elements
+                    // which do not satisfy its condition have given way to one which
+                    // changes nothing: nought in a sum, and the bound the accumulator began
+                    // at in a least or a greatest. The choice is made before the
+                    // accumulation, and so is not one more step between each accumulation
+                    // and the next.
                     case Reduction.Sum(value) =>
                       held.lay('{()}): held =>
-                        held.assign('{${held.read}.add(${vector(value, lanes, constants)}).nn})
+                        val operand = sieved(value, protointernal.integral(kind, 0))
+                        held.assign('{${held.read}.add($operand).nn})
 
                     case Reduction.Minimum(value) =>
                       held.lay('{()}): held =>
-                        held.assign('{${held.read}.min(${vector(value, lanes, constants)}).nn})
+                        val operand = sieved(value, protointernal.extremity(kind, true))
+                        held.assign('{${held.read}.min($operand).nn})
 
                     case Reduction.Maximum(value) =>
                       held.lay('{()}): held =>
-                        held.assign('{${held.read}.max(${vector(value, lanes, constants)}).nn})
+                        val operand = sieved(value, protointernal.extremity(kind, false))
+                        held.assign('{${held.read}.max($operand).nn})
 
                     case Reduction.Count(condition) =>
                       accumulator.put:
