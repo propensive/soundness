@@ -281,6 +281,64 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
 
     places.length
 
+  // What a parser does with each line of a buffer it has been lent: from where it stands,
+  // find the next line feed or carriage return. `Swar` is the loop which the TEL parser has
+  // for this, of eight bytes at a time. The Phalanx loop is over the window from the
+  // parser's position to the end of the buffer, which is made again for each line, so this
+  // row measures what a short search costs to begin, sixty-one bytes at a time.
+  def endsSwar(): Int =
+    Region.spanning[Byte, Int](text): region =>
+      range =>
+        region.borrow(range): (raw, start, length) =>
+          val feed = Words.replicate('\n')
+          val carriage = Words.replicate('\r')
+          val end = start + length
+          var position = start
+          var lines = 0
+
+          while position < end do
+            var scanning = true
+
+            while scanning && position + 8 <= end do
+              val word = Words.load(raw, position)
+              val found = Words.matches(word, feed) | Words.matches(word, carriage)
+
+              if found != 0L then
+                position += Words.first(found)
+                scanning = false
+              else position += 8
+
+            if scanning then
+              while position < end && raw(position) != '\n' && raw(position) != '\r' do
+                position += 1
+
+            if position < end then
+              lines += 1
+              position += 1
+
+          lines
+
+  def endsPhalanx(): Int =
+    Region.spanning[Byte, Int](text): region =>
+      range =>
+        region.borrow(range): (raw, start, length) =>
+          val end = start + length
+          var position = start
+          var lines = 0
+
+          while position < end do
+            val found: Optional[Ordinal] =
+              Region.over[Data, Optional[Ordinal]](raw, position, end): window =>
+                extent => window.simd(extent)(byte => (byte == '\n' || byte == '\r').first)
+
+            position = found.lay(end)(position + _.n0)
+
+            if position < end then
+              lines += 1
+              position += 1
+
+          lines
+
   // A stencil: the difference of each byte from the one before it, as a delta filter makes.
   def deltaPhalanx(): Int =
     val deltas: Data = text.simd(byte => (byte - byte.earlier(1)).sweep)
@@ -320,6 +378,7 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
     assert(differencePhalanx() == differencePlain(), "the first differences differ")
     assert(extremesPhalanx() == extremesPlain(), "the extremes differ")
     assert(linesPhalanx() == linesSeek(), "the counts of lines differ")
+    assert(endsPhalanx() == endsSwar(), "the counts of line ends differ")
     assert(linesPhalanx() == newlinesPlain(), "the lines are not the newlines")
     assert(dotPhalanx() == dotPlain(), "the dot products differ")
     assert(abovePhalanx() == abovePlain(), "the counts of readings differ")
@@ -418,6 +477,15 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
     . over(Loop):
         case Loop.Phalanx => '{ phalanx.Benchmarks.placesPhalanx() }
         case Loop.Plain   => '{ phalanx.Benchmarks.placesPlain() }
+
+    bench(m"Find the end of every line of 64 KiB from a lent buffer")
+      ( target = 1*Second,
+        baseline = Loop.Swar,
+        comparison = Baseline(compare = Min) )
+
+    . over(Loop):
+        case Loop.Phalanx => '{ phalanx.Benchmarks.endsPhalanx() }
+        case Loop.Swar    => '{ phalanx.Benchmarks.endsSwar() }
 
     bench(m"Take the difference of each byte of 64 KiB from the one before")
       ( target = 1*Second,
