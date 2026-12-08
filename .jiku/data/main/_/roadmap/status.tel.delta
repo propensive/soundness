@@ -39,9 +39,13 @@ jiku 2 release
 @ 0 1 0 068c2b0765b3d8d301638f6f35edbfb5
 +   criterion  doc/standards/capabilities.md exists, defines every tag the census recognizes, and rep/DECISIONS.md's recipe sections link to it
 
-@ 0 1 0 0f4ff6b1961158631e7b1d7f2d769737
+@ 0 2 0 0dc0dcbd00f7c47016ed4ce89be1e923
 +   done  #2299 (2026-10-21)
-+   baseline  105 of 148 libraries build for JavaScript, 115 for Native; etc/check-compatibility.py regenerates and checks the file in make build (2026-12-06; 104 and 108 of 145 on 2026-10-21; 101 of 144 on 2026-09-25; 94 of 132 on 2026-08-01)
++   baseline  105 of 148 libraries build for JavaScript, 115 for Native; etc/check-compatibility.py derives the matrix and checks etc/compatibility.tel against it in make build (2026-12-06; 104 and 108 of 145 on 2026-10-21; 101 of 144 on 2026-09-25; 94 of 132 on 2026-08-01)
++   criterion  CI derives the matrix from the build, fails where etc/compatibility.tel disagrees, and no exclusion lacks a reason
+
+@ 0 1 0 1d5dac460d0144ed0e9ce85ab7f751a9
++   criterion  every exclusion in etc/compatibility.tel has the cause inherent; the check in CI requires a cause of every exclusion
 
 @ 3 0 0 0732d77ff98923ba0031d9174fb3d665
 +   id plat-8
@@ -49,7 +53,7 @@ jiku 2 release
 +   horizon near-mid
 +   status open
 +   baseline  facsimile is JVM-only: two AES-CBC calls on javax.crypto, and memory-mapped reads through galilei's JVM backend (2026-12-06)
-+   criterion  facsimile's row in etc/compatibility.tsv is yes for JavaScript and Native, and its suite runs on both
++   criterion  the PDF row of etc/compatibility.tel is yes for JavaScript and Native, and its suite runs on both
 +
 + item
 +   id plat-9

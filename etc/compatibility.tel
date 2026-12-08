@@ -1,0 +1,1431 @@
+tel 1.0
+  # Which features of Soundness work on which platforms, and on what terms. The website renders
+  # this document as the table on its compatibility page: one column for each `platform`, and one
+  # row for each `feature`, or for each `part` of a feature whose parts fare differently.
+  # etc/compatibility.md is the text which introduces the table.
+  #
+  # The schema comes first, and the document begins at the first line which is not indented.
+  # What a renderer or a program must decide is an atom from a closed vocabulary. What only a
+  # reader needs is prose: a phrase, or Markdown where the description of the field says so.
+  #
+  # Only what is not a plain tick is written. A cell which is absent takes the cell which the same
+  # row has for the platform its platform `follows`, and failing that the platform's `default`.
+  # Most features are computation, which is the same everywhere, so most rows have no cells.
+  #
+  # etc/check-compatibility.py, which `make build` runs, checks what this schema cannot state:
+  #   1. every `platform` of a row names a declared `platform`, every `group` a declared `group`;
+  #   2. every library under lib/ is a `module` of exactly one feature, and where the feature has
+  #      parts, of exactly one of its parts;
+  #   3. a cell has only the members its verdict admits (the table above `Cell`);
+  #   4. each row agrees with the build: what build.mill compiles a row's libraries for decides
+  #      which verdicts the row may give for Scala.js, Scala Native and WebAssembly.
+
+  name compatibility
+
+  # ---------------------------------------------------------------------------
+  # Vocabularies
+  # ---------------------------------------------------------------------------
+
+  scalar Support
+    description
+        The verdict of a cell. `yes`: everything the feature offers works. `partial`: it works, but
+        some operations are missing or it needs something of the platform. `no`: it could be
+        offered, or was meant to be, and is not. `inapplicable`: the question has no meaning on
+        this platform. `unverified`: it is expected to work and nothing has yet shown that it does.
+    pattern yes|partial|no|inapplicable|unverified
+
+  scalar Evidence
+    description
+        What stands behind a claim, strongest first. `tested`: the test suite runs on the platform
+        in every build. `linked`: a program which uses the feature is linked and run. `compiled`:
+        the code is compiled for the platform and never run. `sample`: a sample application has
+        been built by hand. `none`: nothing.
+    pattern tested|linked|compiled|sample|none
+
+  scalar Integration
+    description
+        What a user does to get the feature on a platform. `automatic`: nothing, since the same
+        dependency and the same imports serve every platform. `import`: one import chooses the
+        platform's implementation. `artifact`: a further dependency is added to the build.
+        `manual`: the user supplies an implementation or some glue code.
+    pattern automatic|import|artifact|manual
+
+  scalar Cause
+    description
+        Why a feature is absent, or absent in part. `inherent`: the platform has nothing to build
+        it on, and never will. `upstream`: it waits on a standard, a compiler or a runtime outside
+        Soundness. `dependency`: it waits on another feature of Soundness. `pending`: nothing
+        prevents it, and the work has not been done.
+    pattern inherent|upstream|dependency|pending
+
+  scalar RequirementKind
+    description
+        What kind of thing a requirement is. `runtime`: a version of the platform's runtime.
+        `flag`: an option given to the runtime or the linker. `library`: a native library or a
+        system package. `tool`: a program needed to build. `host`: something the embedding host
+        must grant, such as a WASI interface or an Android permission.
+    pattern runtime|flag|library|tool|host
+
+  scalar Version
+    description
+        A version number, compared part by part.
+    pattern [0-9]+(\.[0-9]+)*
+
+  # ---------------------------------------------------------------------------
+  # Records
+  # ---------------------------------------------------------------------------
+
+  record Requirement
+    description
+        One thing a platform, or a feature on a platform, needs before it works.
+    field kind RequirementKind
+    field detail String
+      description
+          The requirement as a reader should see it: "JDK 21 or later".
+    field minimum Version optional
+      description
+          For a `runtime` requirement, the lowest version which satisfies it, for comparison.
+    field scope String optional
+      description
+          The part of the feature which has the requirement, where it is not the whole of it.
+
+  record Platform
+    description
+        A column of the table.
+    field id Identifier key
+    field title String
+    field toolchain String optional
+      description
+          The compiler back end, linker or runtime, with the version the build pins.
+    field artifact String optional
+      description
+          The suffix of the published artifacts for this platform, where they are separate.
+    field evidence Evidence
+      description
+          What every `yes` and `partial` in this column rests upon, unless the cell says otherwise.
+    field default Support
+      description
+          The verdict of a row which has no cell for this platform, and none to follow.
+    field follows Identifier optional
+      description
+          Another platform, whose cell a row's absent cell for this platform repeats. A cell so
+          repeated keeps its members, and rests on this platform's evidence.
+    field requires Requirement optional repeatable
+      description
+          What every program on this platform needs.
+    field summary String
+      description
+          Markdown. What it means to run on this platform, shown above the column or beside it.
+
+  record Group
+    description
+        A heading under which rows are gathered.
+    field id Identifier key
+    field title String
+    field summary String optional
+
+  # The members of a cell, and the verdicts each may accompany (rule 3 above):
+  #
+  #   integration, use, backend, since   yes, partial
+  #   requires, differs, evidence        yes, partial
+  #   lacks                              partial
+  #   cause                              no, partial
+  #   reason                             no and inapplicable (where it is required), unverified
+  #   cause                              recommended for every `no`; roadmap item plat-5 requires it
+  #   roadmap                            no, partial, unverified
+  #   note                               any
+  #
+  # A `partial` cell has at least one of `lacks`, `requires`, `differs` and `note`: the thing
+  # which makes it less than `yes`.
+
+  record Cell
+    description
+        A feature on a platform. The platform's `id` and the `support` are written on the line, and a cell
+        which is a plain tick or cross needs no more: `platform native yes`. The other members qualify
+        the verdict, and each belongs with certain verdicts only, as the table above says.
+    field id Identifier key
+    field support Support
+    field integration Integration optional
+      description
+          Absent means `automatic`.
+    field use String optional repeatable
+      description
+          A line of code or of build definition which the integration asks for, verbatim.
+    field backend String optional
+      description
+          What the feature is implemented over on this platform: "java.nio.channels".
+    field requires Requirement optional repeatable
+    field lacks String optional repeatable
+      description
+          A phrase naming one operation or capability which is missing here.
+    field differs String optional repeatable
+      description
+          A sentence stating one way in which behavior here is not the JVM's.
+    field cause Cause optional
+    field reason String optional
+      description
+          A sentence saying why the feature is absent, or why the question does not arise.
+    field roadmap Identifier optional repeatable
+      description
+          The roadmap item which would change this cell.
+    field since Version optional
+      description
+          The release of Soundness in which the feature first worked here.
+    field evidence Evidence optional
+      description
+          Overrides the platform's evidence for this cell.
+    field note String optional
+      description
+          Markdown, for whatever the other members cannot say. Shown when the cell is opened.
+
+  record Part
+    description
+        A row beneath a feature, for a feature whose parts fare differently. A feature with parts
+        has no cells of its own: its cell in each column is `yes` if every part's is, `no` if
+        every part's is, `inapplicable` if every part's is, and `partial` otherwise. A part with
+        no `module` is supplied by all of the feature's.
+    field id Identifier key
+    field title String
+    field module Identifier optional repeatable
+      description
+          The libraries which supply this part, where they are fewer than the feature's.
+    field platform Cell optional repeatable
+    field note String optional
+      description
+          Markdown, about the part as a whole.
+
+  record Feature
+    description
+        A row of the table: something a user wants to do, named as a user would name it.
+    field id Identifier key
+    field title String
+    field group Identifier
+    field module Identifier repeatable
+      description
+          A library, by its directory under lib/, which supplies the feature. The build's record
+          of that library's platforms is the evidence the cells are checked against.
+    field tutorial Identifier optional
+      description
+          The tutorial which documents the feature, by its file name in doc/soundness/modules.
+    field summary String optional
+    field platform Cell optional repeatable
+    field part Part optional repeatable
+
+  document
+    field platform Platform repeatable
+    field group Group optional repeatable
+    field feature Feature repeatable
+
+platform jvm
+  title  JVM
+  toolchain  Scala 3, on a Java virtual machine
+  evidence tested
+  default yes
+  summary
+      The reference platform. Every feature is written for the JVM first, and its tests run
+      there on every build. A feature which needs a later version of Java than the rest says so.
+
+platform native
+  title  Scala Native
+  toolchain  Scala Native 0.5.13
+  artifact  _native0.5
+  evidence linked
+  default yes
+  follows js
+  requires tool  clang, to link an executable
+  summary
+      An executable compiled ahead of time, which needs no virtual machine. Every build links a
+      program from a selection of the libraries, runs it, and runs their test suites.
+
+platform js
+  title  Scala.js
+  toolchain  Scala.js 1.22
+  artifact  _sjs1_3
+  evidence compiled
+  default yes
+  summary
+      JavaScript, for a browser or for Node.js. A tick means both. Every build compiles the
+      libraries for Scala.js and links a selection of them, and runs none of their tests.
+
+platform wasm
+  title  WebAssembly in a browser
+  toolchain  the WebAssembly back end of Scala.js
+  evidence none
+  default yes
+  follows js
+  summary
+      A WebAssembly module loaded by JavaScript, in place of the JavaScript which Scala.js would
+      otherwise produce. It is the same code with the same host, so each row repeats its answer
+      for Scala.js. No build links the libraries this way, and nothing here has been tried.
+
+platform wasi
+  title  WebAssembly component
+  toolchain  the WebAssembly back end of Scala.js, with the component model
+  evidence compiled
+  default yes
+  follows js
+  requires runtime  a host with the garbage-collection, function-reference and exception-handling proposals
+  summary
+      A component, which runs outside a browser, in a host such as Wasmtime. It reaches the
+      world only through the WASI interfaces which its host grants. Computation needs none of
+      them, and is the same code as for Scala.js. A feature which needs one has a backend for
+      it, and every build links those backends into components and runs them.
+
+platform android
+  title  Android
+  toolchain  D8, from the JVM's bytecode
+  evidence sample
+  default unverified
+  summary
+      An application on the Android Runtime, which runs the JVM's code against Android's own
+      part of the Java library. A sample application is compiled, packaged and signed. No
+      feature has been tested there one by one, so every row is unverified until it has.
+
+group foundations
+  title  Foundations
+
+group data-formats
+  title  Data formats
+
+group time-quantity-and-locale
+  title  Time, quantity and locale
+
+group filesystem-processes-and-the-environment
+  title  Filesystem, processes and the environment
+
+group networking-and-the-web
+  title  Networking and the web
+
+group command-line-and-terminal
+  title  Command line and terminal
+
+group compiler-tooling-and-agents
+  title  Compiler, tooling and agents
+
+feature text
+  title  Text
+  group foundations
+  module gossamer
+  tutorial text
+  summary  writing, slicing, searching and rendering text, with the types that are textual
+
+feature characters
+  title  Characters
+  group foundations
+  module hieroglyph
+  tutorial characters
+  summary  encodings, Unicode properties, widths and grapheme clusters
+
+feature numbers
+  title  Numbers
+  group foundations
+  module cardinality
+  module hypotenuse
+  tutorial numbers
+  summary  checked arithmetic, bit manipulation, precision, ordinals and bounded numbers
+
+feature mathematics
+  title  Mathematics
+  group foundations
+  module baroque
+  module metamorphose
+  module mosquito
+  tutorial mathematics
+  summary  complex numbers, vectors, matrices and permutations
+
+feature optional-values
+  title  Optional Values
+  group foundations
+  module vacuous
+  tutorial optional-values
+  summary  absence without `Option`, and what it costs
+
+feature errors
+  title  Errors
+  group foundations
+  module contingency
+  module fulminate
+  tutorial errors
+  summary  declaring that code can fail, choosing a strategy, and recovering
+
+feature patterns
+  title  Patterns
+  group foundations
+  module kaleidoscope
+  module praxinoscope
+  tutorial patterns
+  summary  regular expressions and globs, checked as the code compiles
+
+feature interpolation
+  title  Interpolation
+  group foundations
+  module contextual
+  tutorial interpolation
+  summary  writing an interpolator of your own
+
+feature names
+  title  Names
+  group foundations
+  module nomenclature
+  tutorial names
+  summary  identifiers validated against a plane of rules
+
+feature decoding
+  title  Decoding
+  group foundations
+  module distillate
+  tutorial decoding
+  summary  turning text into typed values, and extracting them in patterns
+
+feature display
+  title  Display
+  group foundations
+  module spectacular
+  tutorial display
+  summary  showing and inspecting values
+
+feature annotations
+  title  Annotations
+  group foundations
+  module adversaria
+  tutorial annotations
+  summary  reading annotations at compiletime
+
+feature generic-data
+  title  Generic Data
+  group foundations
+  module austronesian
+  tutorial generic-data
+  summary  a representation every format can be converted through
+
+feature records
+  title  Records
+  group foundations
+  module polyvinyl
+  tutorial records
+  summary  typed records from a specification
+
+feature catalogs
+  title  Catalogs
+  group foundations
+  module vicarious
+  tutorial catalogs
+  summary  a value for every field of a type, addressed by path
+
+feature optics
+  title  Optics
+  group foundations
+  module panopticon
+  tutorial optics
+  summary  updating nested immutable values
+
+feature flags
+  title  Bit Flags
+  group foundations
+  module vexillology
+  tutorial flags
+  summary  sets of flags as bits
+
+feature bloom-filters
+  title  Bloom Filters
+  group foundations
+  module ulysses
+  tutorial bloom-filters
+  summary  probabilistic membership
+
+feature caching
+  title  Caching
+  group foundations
+  module camouflage
+  tutorial caching
+  summary  an LRU cache and expiring values
+
+feature uuid
+  title  UUIDs
+  group foundations
+  module inimitable
+  tutorial uuid
+  summary  generating, parsing and combining UUIDs
+
+feature randomness
+  title  Randomness
+  group foundations
+  module capricious
+  tutorial randomness
+  summary  random values, distributions and reproducible runs
+  platform wasi yes
+    integration import
+    evidence linked
+
+feature versioning
+  title  Versioning
+  group foundations
+  module revolution
+  tutorial versioning
+  summary  versions and manifests
+  platform js no
+    cause upstream
+    reason  `java.util.jar.Manifest` is absent from the Scala.js javalib; `semver` is pure.
+  platform native yes
+
+feature diffing
+  title  Diffing
+  group foundations
+  module dissonance
+  tutorial diffing
+  summary  diffs, patches and evolutions
+
+feature trees
+  title  Trees
+  group foundations
+  module dendrology
+  tutorial trees
+  summary  trees and graphs drawn as diagrams
+
+feature graphs
+  title  Graphs
+  group foundations
+  module acyclicity
+  tutorial graphs
+  summary  building, ordering, folding and drawing graphs
+
+feature supporting-libraries
+  title  Supporting libraries
+  group foundations
+  module anticipation
+  module beneficence
+  module concordance
+  module corpuscular
+  module delicious
+  module denominative
+  module frontier
+  module mercator
+  module murmuration
+  module prepositional
+  module prophesy
+  module proscenium
+  module rudiments
+  module stenography
+  module symbolism
+  module tessellate
+  module wisteria
+  summary  the collections, typeclasses and macros beneath the other features, which are not used directly
+
+feature json
+  title  JSON
+  group data-formats
+  module jacinta
+  tutorial json
+  summary  parsing, typed access, building, schemas and validation
+  platform js partial
+    lacks  typed records from a JSON schema, which is fetched over HTTP as the code compiles
+    cause dependency
+
+feature yaml
+  title  YAML
+  group data-formats
+  module ypsiloid
+  tutorial yaml
+  summary  parsing, tags, anchors and encoding
+
+feature xml
+  title  XML
+  group data-formats
+  module xylophone
+  tutorial xml
+  summary  nodes, namespaces, XPath and schemas
+
+feature cbor
+  title  CBOR
+  group data-formats
+  module breviloquence
+  tutorial cbor
+  summary  binary JSON-like encoding, with tags and diagnostic notation
+
+feature csv
+  title  CSV
+  group data-formats
+  module caesura
+  tutorial csv
+  summary  rows, headers and formats, decoded to case classes
+
+feature tel
+  title  TEL
+  group data-formats
+  module stratiform
+  tutorial tel
+  summary  the indentation-based data language, its schemas and editing
+
+feature protobuf
+  title  Protocol Buffers
+  group data-formats
+  module locomotion
+  tutorial protobuf
+  summary  messages, fields and compatibility
+
+feature markdown
+  title  Markdown
+  group data-formats
+  module punctuation
+  tutorial markdown
+  summary  parsing, rendering and writing back
+  platform js partial
+    lacks  rendering to a terminal with highlighted code, which uses the Scala compiler
+    cause inherent
+
+feature base-encoding
+  title  Base Encoding
+  group data-formats
+  module monotonous
+  tutorial base-encoding
+  summary  Base64, hexadecimal and other alphabets
+
+feature compression
+  title  Compression
+  group data-formats
+  module pneumatic
+  tutorial compression
+  summary  compressing values and streams
+
+feature hashing
+  title  Hashing
+  group data-formats
+  module gastronomy
+  tutorial hashing
+  summary  digests, checksums and fast hashing
+
+feature media-types
+  title  Media Types
+  group data-formats
+  module gesticulate
+  tutorial media-types
+  summary  media types, and types that know theirs
+
+feature time
+  title  Time
+  group time-quantity-and-locale
+  module aviation
+  tutorial time
+  summary  dates, times, instants, zones, calendars, recurrences and formatting
+  platform wasi yes
+    integration import
+    evidence linked
+
+feature quantities
+  title  Quantities
+  group time-quantity-and-locale
+  module abacist
+  module quantitative
+  tutorial quantities
+  summary  units, dimensions and conversions, checked at compiletime
+
+feature money
+  title  Money
+  group time-quantity-and-locale
+  module plutocrat
+  tutorial money
+  summary  amounts, splitting, prices and tax
+
+feature geography
+  title  Geography
+  group time-quantity-and-locale
+  module geodesy
+  tutorial geography
+  summary  angles, compass points and locations
+
+feature chemistry
+  title  Chemistry
+  group time-quantity-and-locale
+  module charisma
+  tutorial chemistry
+  summary  elements, molecules, formulas and equations
+
+feature colors
+  title  Colors
+  group time-quantity-and-locale
+  module iridescence
+  tutorial colors
+  summary  color spaces, mixing, distance and palettes
+
+feature internationalization
+  title  Internationalization
+  group time-quantity-and-locale
+  module cosmopolite
+  tutorial internationalization
+  summary  translations and locales
+
+feature hyphenation
+  title  Hyphenation
+  group time-quantity-and-locale
+  module polysyllabic
+  tutorial hyphenation
+  summary  hyphenating and syllabifying words
+
+feature paths
+  title  Paths
+  group filesystem-processes-and-the-environment
+  module serpentine
+  tutorial paths
+  summary  building, relating and deconstructing paths
+
+feature environment
+  title  Environment
+  group filesystem-processes-and-the-environment
+  module ambience
+  tutorial environment
+  summary  variables, properties, directories and the machine
+  platform wasi yes
+    integration import
+    evidence linked
+
+feature streams
+  title  Streams
+  group filesystem-processes-and-the-environment
+  module turbulence
+  module zephyrine
+  tutorial streams
+  summary  reading, writing and composing streams of data
+  platform wasi yes
+    integration import
+    evidence linked
+
+feature processes
+  title  Processes
+  group filesystem-processes-and-the-environment
+  module guillotine
+  tutorial processes
+  summary  defining, running and piping commands
+  platform js no
+    reason  Scala.js has nothing with which to start a process.
+  platform native partial
+    differs  The start time and the CPU usage of a process are not reported.
+
+feature concurrency
+  title  Concurrency
+  group filesystem-processes-and-the-environment
+  module parasite
+  tutorial concurrency
+  summary  supervised tasks, cancellation and promises
+  platform jvm yes
+    requires runtime  JDK 21 or later
+      minimum 21
+      scope  virtual threads
+  platform js partial
+    integration import
+    use  import threads.javascriptThreads
+    differs  Scala.js has no threads, and every task runs on the event loop.
+    lacks  inspecting the heap and the garbage collector
+  platform native partial
+    lacks  virtual threads
+    lacks  inspecting the heap and the garbage collector
+  platform wasi unverified
+    reason  No build runs concurrent tasks inside a component.
+
+feature logging
+  title  Logging
+  group filesystem-processes-and-the-environment
+  module eucalyptus
+  tutorial logging
+  summary  loggers, levels and routing
+  platform js partial
+    lacks  logging to syslog, which runs a process
+    cause dependency
+  platform native yes
+
+feature classpath
+  title  Classpaths
+  group filesystem-processes-and-the-environment
+  module hellenism
+  tutorial classpath
+  summary  resources, classloaders and services
+  platform js partial
+    lacks  a classpath of files and directories
+    cause dependency
+  platform native partial
+    lacks  a classpath of files and directories
+    lacks  classloaders and service loading
+    cause inherent
+    note
+        The classpath of a Scala Native program is linked into its executable.
+
+feature packaging
+  title  Packaging
+  group filesystem-processes-and-the-environment
+  module burdock
+  tutorial packaging
+  summary  slim JARs whose dependencies are fetched by hash
+  platform js no
+    cause dependency
+    reason  Packaging; depends on JVM-only `telekinesis.jvm` and `galilei.jvm`.
+
+feature daemons
+  title  Daemons
+  group filesystem-processes-and-the-environment
+  module ethereal
+  tutorial daemons
+  summary  long-running applications with fast clients
+  platform js no
+    cause dependency
+    reason  Transitively JVM-only (networking/crypto/fs/process).
+
+feature docker
+  title  Containers
+  group filesystem-processes-and-the-environment
+  module embarcadero
+  tutorial docker
+  summary  building and reading images, and talking to a daemon
+  platform js partial
+    lacks  opening an image by its path in the filesystem
+    lacks  talking to a container daemon
+    cause dependency
+
+feature git
+  title  Git
+  group filesystem-processes-and-the-environment
+  module octogenarian
+  tutorial git
+  summary  repositories, commits, branches and remotes
+  platform js no
+    cause dependency
+    reason  It reads a repository from the filesystem, for which Scala.js has no backend.
+  platform native partial
+    differs  A commit is stamped in UTC.
+
+feature ssh
+  title  SSH
+  group filesystem-processes-and-the-environment
+  module susurration
+  tutorial ssh
+  summary  host keys, transports and remote commands
+  platform js no
+    cause dependency
+    reason  SSH-2 over `enigmatic.core`, which has no JS crypto provider.
+  platform native yes
+
+feature database
+  title  Databases
+  group filesystem-processes-and-the-environment
+  module anamnesis
+  module gnossienne
+  tutorial database
+  summary  declaring, storing and querying
+
+feature filesystem
+  title  Filesystem
+  group filesystem-processes-and-the-environment
+  module galilei
+  module aperture
+  module imperial
+  module surveillance
+  tutorial filesystem
+  summary  files, directories, links, permissions and the things a filesystem holds
+  part files
+    title  Files and directories
+    module galilei
+    platform jvm yes
+      integration import
+      use  import filesystemBackends.javaBaseFilesystem
+      backend  java.nio.file
+    platform native yes
+      integration import
+      use  import filesystemBackends.scalaNativeFilesystem
+      backend  Scala Native's implementation of java.nio.file
+    platform js no
+      reason  There is no filesystem backend for Scala.js. A browser gives a page no filesystem.
+    platform wasi partial
+      integration import
+      use  import filesystemBackends.wasiFilesystem
+      use  import wasiApis.wasiFilesystemApi
+      backend  wasi:filesystem
+      requires host  the `wasi:filesystem` interfaces
+      lacks  memory-mapped files
+      lacks  file locking
+      cause upstream
+      evidence linked
+  part opening
+    title  Opening and creating resources
+    module aperture
+  part standard-directories
+    title  Standard directories
+    module imperial
+    platform js no
+      cause dependency
+      reason  It depends on running processes, which Scala.js cannot do.
+    platform native yes
+    platform wasi no
+      cause dependency
+      reason  It depends on running processes, which a component cannot do.
+  part watching
+    title  Watching for changes
+    module surveillance
+    platform js no
+      cause upstream
+      reason  Java's `WatchService` is absent from Scala.js, and is only a stub on Scala Native.
+
+feature archives
+  title  Archives
+  group filesystem-processes-and-the-environment
+  module zeppelin
+  module bitumen
+  tutorial archives
+  summary  reading and writing ZIP, TAR and `ar` archives
+  part zip
+    title  ZIP archives
+    module zeppelin
+  part tar
+    title  TAR and `ar` archives
+    module bitumen
+    platform js partial
+      lacks  reading and writing an archive in a file
+      cause dependency
+      note
+          An archive is read from bytes and written to bytes on every platform. The operations
+          which open one by its path use the JVM's filesystem backend.
+
+feature network-addresses
+  title  Network Addresses
+  group networking-and-the-web
+  module urticose
+  tutorial network-addresses
+  summary  URLs, hostnames, IP addresses and ports
+
+feature http-server
+  title  HTTP Server
+  group networking-and-the-web
+  module perihelion
+  module scintillate
+  tutorial http-server
+  summary  servers, responses, WebSockets and HTTP/2
+  platform js no
+    cause dependency
+    reason  Depends on JVM-only `exoskeleton.core` and `telekinesis.jvm`; HTTP server via `telekinesis`/`coaxial` sockets.
+
+feature rpc
+  title  RPC
+  group networking-and-the-web
+  module obligatory
+  tutorial rpc
+  summary  interfaces over JSON-RPC, gRPC and server-sent events
+  platform js partial
+    lacks  JSON-RPC
+    lacks  gRPC
+    cause dependency
+    note
+        Both are built on the JVM's HTTP client and server.
+
+feature email
+  title  Email
+  group networking-and-the-web
+  module caduceus
+  tutorial email
+  summary  composing and sending
+
+feature oauth
+  title  OAuth 2
+  group networking-and-the-web
+  module orthodoxy
+  tutorial oauth
+  summary  tokens and credentials
+  platform js no
+    cause upstream
+    reason  `java.security.SecureRandom`, absent from both javalibs; `server` is over `telekinesis.jvm`.
+
+feature jose
+  title  JOSE
+  group networking-and-the-web
+  module sigillate
+  tutorial jose
+  summary  signed and encrypted tokens: JWS, JWE, JWK and JWT
+  platform js no
+    cause dependency
+    reason  JOSE over `enigmatic.core`, which has no JS crypto provider; RSA and ECDSA are JVM-only, so Native is not enabled.
+
+feature webauthn
+  title  WebAuthn
+  group networking-and-the-web
+  module chatelaine
+  tutorial webauthn
+  summary  passwordless sign-in with passkeys and security keys
+  platform js no
+    cause dependency
+    reason  WebAuthn over `enigmatic.cose` and `enigmatic.x509`; ECDSA and RSA, which every credential uses, are JVM-only.
+
+feature openapi
+  title  OpenAPI
+  group networking-and-the-web
+  module apoplexy
+  tutorial openapi
+  summary  typed clients from a document
+  platform js no
+    cause dependency
+    reason  Depends on JVM-only `jacinta.schema` and `orthodoxy.core`.
+
+feature service-discovery
+  title  Service Discovery
+  group networking-and-the-web
+  module syndesis
+  tutorial service-discovery
+  summary  advertising and browsing services
+  platform js no
+    reason  MDNS over multicast UDP and a background responder: no sockets or threads on Scala.js.
+  platform native yes
+
+feature web-automation
+  title  Web Automation
+  group networking-and-the-web
+  module tarantula
+  tutorial web-automation
+  summary  driving a browser
+  platform js no
+    cause dependency
+    reason  Browser automation; depends on JVM-only `guillotine`/`telekinesis.jvm`.
+
+feature html
+  title  HTML
+  group networking-and-the-web
+  module honeycomb
+  tutorial html
+  summary  constructing, checking, rendering and parsing HTML
+
+feature pages
+  title  Web Pages
+  group networking-and-the-web
+  module graffiti
+  tutorial pages
+  summary  whole pages from archetypes
+
+feature css
+  title  CSS
+  group networking-and-the-web
+  module cataclysm
+  tutorial css
+  summary  writing, validating and rendering stylesheets
+
+feature forms
+  title  Forms
+  group networking-and-the-web
+  module legerdemain
+  tutorial forms
+  summary  rendering and handling forms
+
+feature svg
+  title  SVG
+  group networking-and-the-web
+  module savagery
+  tutorial svg
+  summary  shapes, paths, transforms and documents
+
+feature charts
+  title  Charts
+  group networking-and-the-web
+  module tasseomancy
+  tutorial charts
+  summary  series, chart kinds and rendering
+
+feature label-placement
+  title  Label placement
+  group networking-and-the-web
+  module cartouche
+  tutorial label-placement
+  summary  captions that avoid their obstacles
+
+feature images
+  title  Images
+  group networking-and-the-web
+  module hallucination
+  tutorial images
+  summary  pixels, canvases and conversion
+
+feature audio
+  title  Audio
+  group networking-and-the-web
+  module cacophony
+  tutorial audio
+  summary  reading, writing, recording and playback
+  platform js no
+    reason  Audio (`javax.sound.sampled`).
+
+feature fonts
+  title  Fonts
+  group networking-and-the-web
+  module phoenicia
+  tutorial fonts
+  summary  loading, measuring and subsetting
+
+feature pdf
+  title  PDF
+  group networking-and-the-web
+  module facsimile
+  tutorial pdf
+  summary  creating, reading and editing documents
+  platform js no
+    reason  Memory-mapped random-access reads (`galilei.jvm` `Ram`), JCE.
+
+feature mathematical-markup
+  title  Mathematical Markup
+  group networking-and-the-web
+  module archimedes
+  tutorial mathematical-markup
+  summary  MathML trees
+
+feature automatic-https
+  title  Automatic HTTPS
+  group networking-and-the-web
+  module chaparral
+  tutorial automatic-https
+  summary  obtaining and renewing certificates from an ACME authority
+  platform js no
+    cause dependency
+    reason  ACME over `sigillate`, whose JWS needs RSA or ECDSA account keys; those are JVM-only.
+
+feature sockets
+  title  Sockets
+  group networking-and-the-web
+  module coaxial
+  tutorial sockets
+  summary  TCP, UDP and Unix-domain sockets, as clients and as servers
+  platform jvm yes
+    integration import
+    use  import socketBackends.javaBaseSockets
+    backend  java.nio.channels
+  platform native partial
+    integration import
+    use  import socketBackends.scalaNativeSockets
+    backend  Scala Native's sockets
+    lacks  Unix-domain sockets
+  platform js no
+    reason  There is no socket backend for Scala.js. A browser gives a page no sockets.
+  platform wasi partial
+    integration import
+    use  import socketBackends.wasiSockets
+    backend  wasi:sockets
+    requires host  the `wasi:sockets` interfaces
+    lacks  UDP
+    lacks  Unix-domain sockets
+    lacks  multicast
+    lacks  TLS
+    cause upstream
+    roadmap plat-4
+    evidence linked
+
+feature cryptography
+  title  Cryptography
+  group networking-and-the-web
+  module enigmatic
+  tutorial cryptography
+  summary  ciphers, signatures, key exchange, certificates and TLS
+  part modern
+    title  AES, AES-GCM, ChaCha20, HMAC, X25519 and Ed25519
+    platform jvm yes
+      backend  the Java Cryptography Architecture
+    platform native yes
+      backend  an implementation in Scala
+    platform js yes
+      backend  an implementation in Scala
+  part classical
+    title  RSA, DSA, ECDSA and the legacy ciphers
+    platform jvm yes
+      backend  the Java Cryptography Architecture
+    platform native partial
+      integration artifact
+      backend  OpenSSL
+      requires library  OpenSSL
+    platform js no
+      cause pending
+      reason  The implementation in Scala does not include them.
+  part post-quantum
+    title  ML-DSA signatures
+    platform jvm partial
+      requires runtime  JDK 24 or later
+        minimum 24
+    platform native partial
+      integration artifact
+      backend  OpenSSL
+      requires library  OpenSSL
+    platform js no
+      cause pending
+      reason  The implementation in Scala does not include them.
+  part tls
+    title  TLS
+    platform jvm yes
+    platform js no
+      reason  The TLS component is built for the JVM only.
+
+feature http-client
+  title  HTTP client
+  group networking-and-the-web
+  module telekinesis
+  tutorial http-client
+  summary  sending HTTP requests and reading their responses
+  platform jvm yes
+    integration import
+    use  import httpBackends.javaNetHttp
+    backend  java.net.http, or Soundness's own HTTP/1.1 and HTTP/2 over a socket
+  platform native partial
+    integration import
+    use  import httpBackends.soundnessHttp
+    backend  Soundness's own HTTP/1.1 over a socket
+    lacks  HTTP/2
+  platform js no
+    reason  There is no HTTP backend for Scala.js.
+  platform wasi partial
+    integration import
+    use  import httpBackends.wasiHttp
+    use  import wasiApis.wasiHttpApi
+    backend  wasi:http
+    requires host  the `wasi:http` interfaces
+    cause upstream
+    roadmap plat-4
+    evidence linked
+    note
+        What a component can do over HTTP is what the standard `wasi:http` interfaces allow,
+        and those are not yet complete.
+
+feature dom
+  title  The browser's document
+  group networking-and-the-web
+  module querencia
+  tutorial dom
+  summary  reading and changing the page a program runs in
+  platform native inapplicable
+    reason  There is a document only in a browser.
+  platform js yes
+  platform wasi inapplicable
+    reason  A component has no page.
+
+feature cli
+  title  Command-Line Applications
+  group command-line-and-terminal
+  module exoskeleton
+  module virility
+  tutorial cli
+  summary  entry points, arguments, flags, completions and help
+  platform js partial
+    lacks  installing tab-completions
+    lacks  generating manual pages
+    cause dependency
+
+feature terminal
+  title  Terminal
+  group command-line-and-terminal
+  module clavichord
+  module escapade
+  module profanity
+  tutorial terminal
+  summary  styled text, input, menus and layout
+
+feature terminal-emulator
+  title  Terminal Emulation
+  group command-line-and-terminal
+  module yossarian
+  tutorial terminal-emulator
+  summary  feeding and inspecting a terminal
+
+feature tables
+  title  Tables
+  group command-line-and-terminal
+  module escritoire
+  tutorial tables
+  summary  tabulating values at any width
+
+feature gauges
+  title  Gauges
+  group command-line-and-terminal
+  module ultimatum
+  tutorial gauges
+  summary  statuses as gauges
+
+feature syntax-highlighting
+  title  Syntax Highlighting
+  group command-line-and-terminal
+  module harlequin
+  tutorial syntax-highlighting
+  summary  highlighting, types and completions
+  platform js no
+    cause inherent
+    reason  Syntax highlighting via `anthology.scala` (the compiler).
+
+feature compiler
+  title  Compilation
+  group compiler-tooling-and-agents
+  module abscission
+  module anthology
+  module mandible
+  tutorial compiler
+  summary  configuring and running compilers, and producing artifacts
+  platform js no
+    cause inherent
+    reason  Shrinks a classpath by recompiling it from its TASTy with the compiler (dotty); Scala/Java/Kotlin compilers and the JS, Native, DEX and APK linkers (dotty, `hellenism`); depends on JVM-only `hyperbole`.
+
+feature staging
+  title  Staging
+  group compiler-tooling-and-agents
+  module superlunary
+  tutorial staging
+  summary  quotes, splices and rigs
+  platform js no
+    reason  JVM runtime staging backend (`anthology.scala`, `guillotine`).
+
+feature debugging
+  title  Debugging
+  group compiler-tooling-and-agents
+  module vivisection
+  tutorial debugging
+  summary  sessions, breakpoints and stepping
+  platform js no
+    cause inherent
+    reason  JDI debugger over `coaxial.jvm`.
+
+feature stack-traces
+  title  Stack Traces
+  group compiler-tooling-and-agents
+  module digression
+  tutorial stack-traces
+  summary  capturing, demangling and resolving traces
+
+feature lsp
+  title  Language Server Protocol
+  group compiler-tooling-and-agents
+  module exegesis
+  tutorial lsp
+  summary  defining and running a server
+  platform js no
+    cause dependency
+    reason  LSP server; depends on JVM-only `ethereal`/`exoskeleton`.
+
+feature acp
+  title  ACP
+  group compiler-tooling-and-agents
+  module espionage
+  tutorial acp
+  summary  the agent client protocol
+  platform js no
+    cause dependency
+    reason  Transitively JVM-only through `obligatory.json`.
+
+feature mcp
+  title  MCP
+  group compiler-tooling-and-agents
+  module synesthesia
+  tutorial mcp
+  summary  the model context protocol
+  platform js no
+    reason  `core` serves MCP over stdio/HTTP (`obligatory.json`, `scintillate.server`); `content` is pure.
+
+feature llm
+  title  Language Models
+  group compiler-tooling-and-agents
+  module sibylline
+  tutorial llm
+  summary  conversations, tools and structured answers
+  platform js no
+    cause dependency
+    reason  Transitively JVM-only (networking/crypto/fs/process).
+
+feature compiler-plugin
+  title  The compiler plugin
+  group compiler-tooling-and-agents
+  module umbrageous
+  summary  the plugin with which Soundness itself is compiled
+  platform js no
+    cause inherent
+    reason  Compiler plugin: uses the JVM-only dotty compiler API.
+
+feature compiletime-evaluation
+  title  Evaluating instances as code compiles
+  group compiler-tooling-and-agents
+  module prescience
+  platform js no
+    cause inherent
+    reason  Expansion-time instance evaluation via the macro classloader.
+
+feature compiled-interfaces
+  title  Reading compiled Scala interfaces
+  group compiler-tooling-and-agents
+  module degustation
+  summary  the reader of TASTy files
+  platform js no
+    reason  `core` reads files through galilei's filesystem backend, which has no Scala.js implementation; `tasty`, the atomizer itself, crosses everywhere.
+  platform native yes
+
+feature foreign-interop
+  title  Foreign interoperability
+  group compiler-tooling-and-agents
+  module xenophile
+  module diuretic
+  tutorial foreign-interop
+  summary  calling code written in other languages, and using their types
+  part foreign-functions
+    title  Foreign functions and interfaces
+    module xenophile
+    platform jvm yes
+      backend  Java's foreign function and memory API
+    platform native yes
+      backend  Scala Native's own foreign function interface
+    platform js yes
+      backend  JavaScript, through interfaces read from TypeScript and WebIDL
+    platform wasi yes
+      backend  WIT: an interface of the component's world is called, or exported, as typed Scala
+      evidence linked
+    note
+        What can be called differs by platform, because each platform has its own foreign code.
+        C is reached from the JVM and from Scala Native, JavaScript from Scala.js, and other
+        components from a WebAssembly component. Kotlin and Java facades are JVM only.
+  part java-types
+    title  Java's own types
+    module diuretic
+    platform js no
+      cause upstream
+      reason  `java.io.File` and `java.nio.file.Path` are absent from Scala.js, and `java.net.URL` and `java.time` from Scala Native.
+
+feature metaprogramming
+  title  Metaprogramming
+  group compiler-tooling-and-agents
+  module gigantism
+  module typonym
+  module hyperbole
+  tutorial metaprogramming
+  summary  type-level computation, and the tools for writing macros
+  part type-level
+    title  Type-level computation
+    module gigantism
+    module typonym
+  part inspection
+    title  Inspecting compiled code
+    module hyperbole
+    platform js no
+      cause dependency
+      reason  It depends on the Scala compiler, which runs on the JVM. The reader of compiled interfaces alone works everywhere.
+
+feature testing
+  title  Testing
+  group compiler-tooling-and-agents
+  module probably
+  module chiaroscuro
+  module larceny
+  module sedentary
+  tutorial testing
+  summary  test suites, assertions, compile errors as test results, and benchmarks
+  part suites
+    title  Test suites and assertions
+    module probably
+    module chiaroscuro
+    platform js partial
+      lacks  the diagnosis of a failed assertion, which compiles its predicate again as the test runs
+      lacks  instrumenting compiled classes
+      cause inherent
+  part compile-errors
+    title  Compile errors as test results
+    module larceny
+    platform js no
+      cause inherent
+      reason  It is a plugin of the Scala compiler, which runs on the JVM.
+  part benchmarks
+    title  Benchmarks
+    module sedentary
+    platform jvm yes
+      requires runtime  JDK 21 or later
+        minimum 21
+    platform js no
+      cause dependency
+      reason  It depends on staging and on the Scala compiler, which run on the JVM.

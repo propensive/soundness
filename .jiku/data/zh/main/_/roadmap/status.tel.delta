@@ -31,10 +31,13 @@ jiku 2 language
 @ 0 1 0 06ee319e3e4aeee80d45c8b54255e182
 +   criterion  doc/standards/capabilities.md 存在，定义了普查识别的每个标签，且 rep/DECISIONS.md 的配方各节链接到它
 
-@ 0 3 0 1c986b1c34a79c5c1119396b164b5343
+@ 0 3 0 1722aef7b0408c8716a1dd33a6332ce8
 +   done  #2299 (2026-10-21)
-+   baseline  148 个库中有 105 个可为 JavaScript 构建，115 个可为 Native 构建；etc/check-compatibility.py 在 make build 中重新生成并检查该文件（2026-12-06；2026-10-21 为 145 个中的 104 和 108 个；2026-09-25 为 144 个中的 101 个；2026-08-01 为 132 个中的 94 个）
-+   criterion  CI 重新生成 etc/compatibility.tsv，在出现分歧时失败，且没有排除项缺少原因
++   baseline  148 个库中有 105 个可为 JavaScript 构建，115 个可为 Native 构建；etc/check-compatibility.py 在 make build 中推导出矩阵并据此检查 etc/compatibility.tel（2026-12-06；2026-10-21 为 145 个中的 104 和 108 个；2026-09-25 为 144 个中的 101 个；2026-08-01 为 132 个中的 94 个）
++   criterion  CI 从构建中推导出矩阵，在 etc/compatibility.tel 与之不一致处失败，且没有排除项缺少原因
+
+@ 0 1 0 177d3f3b24d38def1a98209ee070ea32
++   criterion  etc/compatibility.tel 中的每个排除项的起因都是固有的；CI 中的检查要求每个排除项都有起因
 
 % 0 1 0 0d3ead9ce414957215924aaf3dc99754
 
@@ -44,11 +47,11 @@ jiku 2 language
 
 % 3 1 0 0b4061fdc0a9a6650c908505322b0103
 
-@ 0 2 0 1a969dc8d65a337c190827770006e607
+@ 0 2 0 1571e6eb6ab4293c1d29d4da6ddca123
 +   baseline  facsimile 仅支持 JVM：在 javax.crypto 上有两次 AES-CBC 调用，并通过 galilei 的 JVM 后端进行内存映射读取（2026-12-06）
-+   criterion  facsimile 在 etc/compatibility.tsv 中的行对 JavaScript 和 Native 均为 yes，且其套件在两者上都能运行
++   criterion  etc/compatibility.tel 中的 PDF 行对 JavaScript 和 Native 均为 yes，且其套件在两者上都能运行
 
-% 2 1 0 05939c3af384e7cb157eaf568dcd29d8
+% 2 1 0 1c48986609df3f98096c17e01e903959
 
 % 0 1 0 0d3ead9ce414957315924aaf3dc99755
 

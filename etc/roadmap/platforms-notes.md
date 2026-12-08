@@ -51,17 +51,19 @@ row  plat-7  degustation atomizes TASTy without the compiler  mid  plat-3
 Horizon: near
 Baseline: 104 of 145 rows build for JavaScript, 108 for Native; 34 JavaScript exclusions, every one with a reason (measured 2026-10-21; 101 of 144 on 2026-09-25; 94 of 132 on 2026-08-01)
 
-`etc/compatibility.tsv` records the matrix, and `etc/check-compatibility.py` (run by `make
-build`) regenerates its platform columns from `build.mill` — each component's `scalaJs`/
-`scalaNative` flags and `sources`/`jsSources`/`nativeSources` source sets — and fails on any
-divergence from the committed copy or on an exclusion with no reason in `notes`. The matrix is
-therefore a contract: a module added without a row, or a flag flipped without the file, fails
-the build, and the only hand-written content is the reason for every `no` or `core` cell.
+`etc/compatibility.tel` records the matrix, by feature, and `etc/check-compatibility.py` (run by
+`make build`) derives each library's platforms from `build.mill` — each component's `scalaJs`/
+`scalaNative` flags and `sources`/`jsSources`/`nativeSources` source sets — and fails if a row
+claims support the build does not have, leaves support the build has gained unrecorded, or gives
+an exclusion with no `reason`. The matrix is therefore a contract: a library added without a
+row, or a flag flipped without the file, fails the build. (Until 2026-12-08 the matrix was
+`etc/compatibility.tsv`, one generated row per library; the TEL table is written by hand, and
+is what the website's compatibility page shows.)
 
-Done when: the ordinary build regenerates the manifest, fails on divergence from the committed
-copy, and no exclusion row has an empty reason — met by `etc/check-compatibility.py`. Interim gauge:
+Done when: the ordinary build derives the manifest, fails where the committed table disagrees
+with it, and no exclusion has an empty reason — met by `etc/check-compatibility.py`. Interim gauge:
 
-    grep -v '^#' etc/compatibility.tsv | awk -F'\t' '$3=="yes"{n++} END{print n}'    # 104 → 145 minus inherent exclusions
+    python3 etc/check-compatibility.py --table | awk -F'\t' '$3=="yes"{n++} END{print n}'    # 104 → 145 minus inherent exclusions
 
 ## plat-2: Android in the ordinary build
 
@@ -146,8 +148,8 @@ The end-state, stated as a fact about the manifest: no exclusion reason anywhere
 "not yet". Every reason is inherent — the platform cannot support the capability — and the
 manifest's reasons are themselves the completion signal.
 
-Done when: every exclusion reason in `etc/compatibility.tsv` describes an inherent platform
-limitation, and a reason vocabulary check in CI enforces the distinction.
+Done when: every exclusion in `etc/compatibility.tel` has the `cause` `inherent`, and the check
+in CI requires a `cause` of every exclusion.
 
 ## plat-7: degustation atomizes TASTy without the compiler
 

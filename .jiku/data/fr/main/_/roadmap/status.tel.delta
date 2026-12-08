@@ -31,18 +31,27 @@ jiku 2 language
 @ 0 1 0 06ee319e3e4aeee80d45c8b54255e182
 +   criterion  doc/standards/capabilities.md existe, définit chaque tag que reconnaît le recensement, et les sections de recettes de rep/DECISIONS.md y renvoient
 
-@ 0 3 0 1c986b1c34a79c5c1119396b164b5343
+@ 0 3 0 1722aef7b0408c8716a1dd33a6332ce8
 +   done  #2299 (2026-10-21)
-+   baseline  105 bibliothèques sur 148 se construisent pour JavaScript, 115 pour Native ; etc/check-compatibility.py régénère et vérifie le fichier dans make build (2026-12-06 ; 104 et 108 sur 145 le 2026-10-21 ; 101 sur 144 le 2026-09-25 ; 94 sur 132 le 2026-08-01)
-+   criterion  la CI régénère etc/compatibility.tsv, échoue en cas de divergence, et aucune exclusion n'est dépourvue de raison
++   baseline  105 bibliothèques sur 148 se construisent pour JavaScript, 115 pour Native ; etc/check-compatibility.py dérive la matrice et vérifie etc/compatibility.tel par rapport à elle dans make build (2026-12-06 ; 104 et 108 sur 145 le 2026-10-21 ; 101 sur 144 le 2026-09-25 ; 94 sur 132 le 2026-08-01)
++   criterion  la CI dérive la matrice à partir du build, échoue là où etc/compatibility.tel est en désaccord, et aucune exclusion n'est dépourvue de raison
+
+@ 0 1 0 177d3f3b24d38def1a98209ee070ea32
++   criterion  chaque exclusion de etc/compatibility.tel a la cause inhérente ; la vérification en CI exige une cause pour chaque exclusion
+
+@ 3 0 0 0732d77ff98923ba0031d9174fb3d665
++   id plat-8
++   track platforms
++   horizon near-mid
++   status open
 
 @ 0 4 0 0b4061fdc0a9a6650c908505322b0103
 
-@ 0 2 0 1a969dc8d65a337c190827770006e607
+@ 0 2 0 1571e6eb6ab4293c1d29d4da6ddca123
 +   baseline  facsimile ne fonctionne que sur la JVM : deux appels AES-CBC à javax.crypto, et des lectures mappées en mémoire par le backend JVM de galilei (2026-12-06)
-+   criterion  la ligne de facsimile dans etc/compatibility.tsv vaut yes pour JavaScript et Native, et sa suite s'exécute sur les deux
++   criterion  la ligne PDF de etc/compatibility.tel vaut yes pour JavaScript et Native, et sa suite s'exécute sur les deux
 
-% 2 1 0 05939c3af384e7cb157eaf568dcd29d8
+% 2 1 0 1c48986609df3f98096c17e01e903959
 
 % 0 1 0 0d3ead9ce414957315924aaf3dc99755
 
@@ -55,6 +64,9 @@ jiku 2 language
 @ 0 2 0 1a075cee49cb5c9c1d70b5d3dbb624f8
 +   baseline  le Keystore d'enigmatic enveloppe java.security.KeyStore et ne lit que des certificats ; l'Apk.Signer d'anthology utilise java.security.Signature (2026-12-06)
 +   criterion  enigmatic lit les magasins de clés PKCS#12, clés privées comprises, sur chaque plateforme ; l'Apk.Signer d'anthology signe avec enigmatic et n'importe rien de java.security
+
+@ 2 0 0 1eedef772e30fabe0f90b7b9dbdc69de
++ item
 
 @ 2 1 0 1a6c04a0ff5b1f9f0cd7d5f7660bd23b
 

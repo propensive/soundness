@@ -31,10 +31,13 @@ jiku 2 language
 @ 0 1 0 06ee319e3e4aeee80d45c8b54255e182
 +   criterion  doc/standards/capabilities.md existiert, definiert jeden Tag, den der Zensus kennt, und die Rezeptabschnitte von rep/DECISIONS.md verweisen darauf
 
-@ 0 3 0 1c986b1c34a79c5c1119396b164b5343
+@ 0 3 0 1722aef7b0408c8716a1dd33a6332ce8
 +   done  #2299 (2026-10-21)
-+   baseline  105 von 148 Bibliotheken bauen für JavaScript, 115 für Native; etc/check-compatibility.py erzeugt und prüft die Datei in make build neu (2026-12-06; 104 und 108 von 145 am 2026-10-21; 101 von 144 am 2026-09-25; 94 von 132 am 2026-08-01)
-+   criterion  die CI erzeugt etc/compatibility.tsv neu, schlägt bei Abweichung fehl, und kein Ausschluss ist ohne Grund
++   baseline  105 von 148 Bibliotheken bauen für JavaScript, 115 für Native; etc/check-compatibility.py leitet die Matrix ab und prüft etc/compatibility.tel in make build dagegen (2026-12-06; 104 und 108 von 145 am 2026-10-21; 101 von 144 am 2026-09-25; 94 von 132 am 2026-08-01)
++   criterion  die CI leitet die Matrix aus dem Build ab, schlägt fehl, wo etc/compatibility.tel abweicht, und kein Ausschluss ist ohne Grund
+
+@ 0 1 0 177d3f3b24d38def1a98209ee070ea32
++   criterion  jeder Ausschluss in etc/compatibility.tel hat die Ursache inhärent; die Prüfung in der CI verlangt für jeden Ausschluss eine Ursache
 
 % 0 1 0 0d3ead9ce414957215924aaf3dc99754
 
@@ -44,11 +47,11 @@ jiku 2 language
 
 % 3 1 0 0b4061fdc0a9a6650c908505322b0103
 
-@ 0 2 0 1a969dc8d65a337c190827770006e607
+@ 0 2 0 1571e6eb6ab4293c1d29d4da6ddca123
 +   baseline  facsimile läuft nur auf der JVM: zwei AES-CBC-Aufrufe über javax.crypto und speicherabgebildete Lesezugriffe über das JVM-Backend von galilei (2026-12-06)
-+   criterion  die Zeile von facsimile in etc/compatibility.tsv ist für JavaScript und Native yes, und seine Suite läuft auf beiden
++   criterion  die PDF-Zeile von etc/compatibility.tel ist für JavaScript und Native yes, und seine Suite läuft auf beiden
 
-% 2 1 0 05939c3af384e7cb157eaf568dcd29d8
+% 2 1 0 1c48986609df3f98096c17e01e903959
 
 % 0 1 0 0d3ead9ce414957315924aaf3dc99755
 
