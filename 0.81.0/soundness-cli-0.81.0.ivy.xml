@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ivy-module version="2.0" xmlns:e="http://ant.apache.org/ivy/extra">
+    <info organisation="dev.propensive" module="soundness-cli" revision="0.81.0" status="release">
+        <description/>
+    </info>
+    <configurations>
+        <conf name="pom" visibility="public" description=""/>
+        <conf extends="runtime" name="test" visibility="public" description=""/>
+        <conf name="provided" visibility="public" description=""/>
+        <conf name="optional" visibility="public" description=""/>
+        <conf name="compile" visibility="public" description=""/>
+        <conf extends="compile" name="runtime" visibility="public" description=""/>
+    </configurations>
+    <publications>
+        <artifact name="soundness-cli" type="pom" ext="pom" conf="pom"/>
+        <artifact name="soundness-cli" type="jar" ext="jar" conf="compile"/>
+    </publications>
+    <dependencies>
+        <dependency org="dev.propensive" name="burdock-boot" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="burdock-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="dendrology-tree" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="dendrology-dag" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency 
+        org="dev.propensive" name="exoskeleton-completions" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency org="dev.propensive" name="escritoire-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="ethereal-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="galilei-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="galilei-jvm" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="eucalyptus-ansi" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="eucalyptus-syslog" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="guillotine-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="escapade-csi" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="escapade-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="escapade-io" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="escapade-graphics" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="digression-ansi" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="imperial-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="profanity-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="clavichord-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="surveillance-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="punctuation-ansi" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency 
+        org="dev.propensive" name="hallucination-canvas" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency org="dev.propensive" name="hallucination-bmp" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="hallucination-gif" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="hallucination-jpeg" rev="0.81.0" conf="compile->compile;runtime->runtime">
+        </dependency>
+        <dependency org="dev.propensive" name="hallucination-png" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="hallucination-webp" rev="0.81.0" conf="compile->compile;runtime->runtime">
+        </dependency>
+        <dependency 
+        org="dev.propensive" name="hallucination-formats" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency org="dev.propensive" name="tessellate-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="ultimatum-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="ultimatum-tables" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="xenophile-native" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="exoskeleton-args" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="exoskeleton-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency 
+        org="dev.propensive" name="exoskeleton-manpage" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency org="dev.propensive" name="virility-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+    </dependencies>
+</ivy-module>

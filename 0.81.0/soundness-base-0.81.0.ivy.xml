@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ivy-module version="2.0" xmlns:e="http://ant.apache.org/ivy/extra">
+    <info organisation="dev.propensive" module="soundness-base" revision="0.81.0" status="release">
+        <description/>
+    </info>
+    <configurations>
+        <conf name="pom" visibility="public" description=""/>
+        <conf extends="runtime" name="test" visibility="public" description=""/>
+        <conf name="provided" visibility="public" description=""/>
+        <conf name="optional" visibility="public" description=""/>
+        <conf name="compile" visibility="public" description=""/>
+        <conf extends="compile" name="runtime" visibility="public" description=""/>
+    </configurations>
+    <publications>
+        <artifact name="soundness-base" type="pom" ext="pom" conf="pom"/>
+        <artifact name="soundness-base" type="jar" ext="jar" conf="compile"/>
+    </publications>
+    <dependencies>
+        <dependency org="dev.propensive" name="ambience-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="aperture-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="aviation-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="contextual-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="contingency-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="denominative-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="digression-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="diuretic-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="fulminate-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="hieroglyph-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="adversaria-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="turbulence-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="turbulence-stdio" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="turbulence-async" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="eucalyptus-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="gossamer-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="gossamer-codec" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="gossamer-lexicon" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="fulminate-print" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="inimitable-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="iridescence-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="kaleidoscope-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="mercator-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="nomenclature-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency 
+        org="dev.propensive" name="nomenclature-lexicon" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency org="dev.propensive" name="parasite-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="parasite-jvm" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="polysyllabic-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="rudiments-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="spectacular-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="symbolism-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="pneumatic-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="pneumatic-flate" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="pneumatic-brotli" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="pneumatic-lzma" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="pneumatic-lzw" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="praxinoscope-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="prepositional-core" rev="0.81.0" conf="compile->compile;runtime->runtime">
+        </dependency>
+        <dependency org="dev.propensive" name="vacuous-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="vacuous-optional" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="wisteria-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="vicarious-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="serpentine-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="concordance-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="corpuscular-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="typonym-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="zephyrine-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="frontier-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="gigantism-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="stenography-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="prophesy-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="murmuration-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="beneficence-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="proscenium-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="prescience-core" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="prescience-leaves" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="hypotenuse-check" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="anticipation-codec" rev="0.81.0" conf="compile->compile;runtime->runtime">
+        </dependency>
+        <dependency org="dev.propensive" name="anticipation-color" rev="0.81.0" conf="compile->compile;runtime->runtime">
+        </dependency>
+        <dependency 
+        org="dev.propensive" name="anticipation-generic" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency org="dev.propensive" name="anticipation-focus" rev="0.81.0" conf="compile->compile;runtime->runtime">
+        </dependency>
+        <dependency org="dev.propensive" name="anticipation-gfx" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="anticipation-http" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="anticipation-log" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency 
+        org="dev.propensive" name="anticipation-opaque" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency org="dev.propensive" name="anticipation-path" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="anticipation-print" rev="0.81.0" conf="compile->compile;runtime->runtime">
+        </dependency>
+        <dependency org="dev.propensive" name="anticipation-text" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="anticipation-time" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="anticipation-url" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="anticipation-net" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="anticipation-uuid" rev="0.81.0" conf="compile->compile;runtime->runtime"/>
+    </dependencies>
+</ivy-module>

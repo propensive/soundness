@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ivy-module version="2.0" xmlns:e="http://ant.apache.org/ivy/extra">
+    <info organisation="dev.propensive" module="soundness-data_native0.5_3" revision="0.81.0" status="release">
+        <description/>
+    </info>
+    <configurations>
+        <conf name="pom" visibility="public" description=""/>
+        <conf extends="runtime" name="test" visibility="public" description=""/>
+        <conf name="provided" visibility="public" description=""/>
+        <conf name="optional" visibility="public" description=""/>
+        <conf name="compile" visibility="public" description=""/>
+        <conf extends="compile" name="runtime" visibility="public" description=""/>
+    </configurations>
+    <publications>
+        <artifact name="soundness-data_native0.5_3" type="pom" ext="pom" conf="pom"/>
+        <artifact name="soundness-data_native0.5_3" type="jar" ext="jar" conf="compile"/>
+    </publications>
+    <dependencies>
+        <dependency 
+        org="dev.propensive" name="caesura-core_native0.5_3" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="dissonance-core_native0.5_3" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="enigmatic-asn1_native0.5_3" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="enigmatic-core_native0.5_3" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="gastronomy-core_native0.5_3" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="gastronomy-multihash_native0.5_3" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="chiaroscuro-core_native0.5_3" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="chiaroscuro-render_native0.5_3" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="jacinta-core_native0.5_3" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="monotonous-core_native0.5_3" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="panopticon-core_native0.5_3" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="camouflage-core_native0.5_3" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="ulysses-core_native0.5_3" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="polyvinyl-core_native0.5_3" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="zephyrine-layout_native0.5_3" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="zeppelin-core_native0.5_3" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="xylophone-core_native0.5_3" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="anamnesis-core_native0.5_3" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="jacinta-time_native0.5_3" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="gnossienne-core_native0.5_3" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="stratiform-core_native0.5_3" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="stratiform-time_native0.5_3" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="vexillology-core_native0.5_3" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="enigmatic-cose_native0.5_3" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="enigmatic-openssl_native0.5_3" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="enigmatic-x509_native0.5_3" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="bitumen-core_native0.5_3" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="breviloquence-core_native0.5_3" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="distillate-core_native0.5_3" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="embarcadero-oci_native0.5_3" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="locomotion-core_native0.5_3" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="ypsiloid-core_native0.5_3" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="stratiform-base256_native0.5_3" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="caesura-http_native0.5_3" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="breviloquence-http_native0.5_3" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="locomotion-http_native0.5_3" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="bitumen-media_native0.5_3" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="pneumatic-media_native0.5_3" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="zeppelin-media_native0.5_3" rev="0.81.0" conf="compile->compile;runtime->runtime">
+</dependency>
+    </dependencies>
+</ivy-module>
