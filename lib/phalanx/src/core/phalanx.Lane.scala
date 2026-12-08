@@ -76,11 +76,11 @@ sealed abstract class Lane[element]:
   // bytes is at position 0 again after 256 elements.
   def index: Lane[element]
 
-  // The neighbours of each element: the element of the same collection which is `distance`
+  // The neighbors of each element: the element of the same collection which is `distance`
   // before it, or after it. Where there is none, because that would be before the first
-  // element of the loop or after its last, the neighbour is nought. The distance is the same
+  // element of the loop or after its last, the neighbor is nought. The distance is the same
   // for every element, and is evaluated once. Only an element of a collection has
-  // neighbours, not a value made from one; and a collection whose neighbours are read
+  // neighbors, not a value made from one; and a collection whose neighbors are read
   // cannot be stored into by the same loop.
   def earlier(distance: Int): Lane[element]
   def later(distance: Int): Lane[element]

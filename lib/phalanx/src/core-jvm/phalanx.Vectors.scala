@@ -303,7 +303,7 @@ object Vectors:
             List()
 
       // The positions of a vector's elements are that of its first in every lane, with the
-      // number of each lane added to it. A neighbour is loaded as a vector from as far along
+      // number of each lane added to it. A neighbor is loaded as a vector from as far along
       // as its distance, and the loop keeps to the positions at which the whole of every such
       // vector is within it.
       def extra(extra: protointernal.Extra): Expr[Vector[boxed]] = extra match
@@ -311,7 +311,7 @@ object Vectors:
           val first: Term = protointernal.positional(kind, '{$base + $position})
           '{${broadcast(kind, species, first)}.addIndex(1).nn}
 
-        case protointernal.Extra.Neighbour(lane, shift) =>
+        case protointernal.Extra.Neighbor(lane, shift) =>
           val array = List.at(arrays, lane)
           val offset = List.at(offsets, lane)
           '{$species.fromArray($array, $offset + $position + $shift).nn}
@@ -461,7 +461,7 @@ object Vectors:
                 ( List.concat(writes(plan.stores, values, guards), placed),
                   updates(plan.reductions, accumulators, vectors) )
 
-    // Whether there is another whole vector to take. A loop which reads neighbours ahead of
+    // Whether there is another whole vector to take. A loop which reads neighbors ahead of
     // the position stops as far short of the end as they reach, and one which reads them
     // behind it did not begin at the start, so its vectors are not counted from there.
     def more(bound: Expr[Int], step: Expr[Int]): Expr[Boolean] =

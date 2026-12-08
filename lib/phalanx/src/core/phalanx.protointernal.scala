@@ -93,12 +93,12 @@ object protointernal:
     // lanes' type.
     case Position
 
-    // A neighbour: the element of a collection which is some distance from the one at the
+    // A neighbor: the element of a collection which is some distance from the one at the
     // loop's position, and nought where that is outside the loop. It is read through the
     // lane of that number, `shift` ahead of the position, which is behind it if negative.
     // The distance is an expression of the lambda's until the loop evaluates it, once, and
     // a value after.
-    case Neighbour(lane: Int, shift: Expr[Int])
+    case Neighbor(lane: Int, shift: Expr[Int])
 
   enum Condition:
     case Compare(comparison: Comparison, left: Value, right: Value)
@@ -171,7 +171,7 @@ object protointernal:
       located:    Optional[Locating] = Unset,
       extras:     List[Extra]        = List(),
 
-      // How far the neighbours which the loop reads are behind the position, at most, and
+      // How far the neighbors which the loop reads are behind the position, at most, and
       // how far ahead of it, once that is known.
       margin:     Optional[(Expr[Int], Expr[Int])] = Unset )
 
@@ -330,23 +330,23 @@ object protointernal:
           val source: Int = lane(strip(receiver)).or:
             val message =
               m"""
-                only an element of a collection has neighbours, and this is a value made from
-                one: take the neighbour first, as in `x.earlier(1) + 1`
+                only an element of a collection has neighbors, and this is a value made from
+                one: take the neighbor first, as in `x.earlier(1) + 1`
               """
 
             halt(message, receiver.position)
 
           if duct then
-            val message = m"the lambda of a duct cannot use the neighbours of an element"
+            val message = m"the lambda of a duct cannot use the neighbors of an element"
             halt(message, stripped.position)
 
           if mentions(distance) then
-            val message = m"the distance to a neighbour must be the same for every element"
+            val message = m"the distance to a neighbor must be the same for every element"
             halt(message, distance.position)
 
           val reach: Expr[Int] = distance.narrow[Int].expr
           val shift: Expr[Int] = if name.s == "earlier" then '{-$reach} else reach
-          extras = List.append(extras, Extra.Neighbour(source, shift))
+          extras = List.append(extras, Extra.Neighbor(source, shift))
           Value.Extra(List.size(extras) - 1)
 
         // Every lane of a loop is at the same position, so whose index it is does not matter.
@@ -682,36 +682,36 @@ object protointernal:
 
     val sort: Kind = kind.or(halt(m"this loop over lanes has no collection"))
 
-    // A loop which reads the neighbours of an element reads its collection at positions it
+    // A loop which reads the neighbors of an element reads its collection at positions it
     // has passed, or has yet to reach. A source which arrives in parts has only the part it
-    // is at. And a collection which the same loop stored into would give neighbours which had
+    // is at. And a collection which the same loop stored into would give neighbors which had
     // already been written, or had not, as the loop happened to run.
-    def neighbourly(extras: List[Extra]): Unit = extras match
-      case Extra.Neighbour(lane, _) :: tail =>
+    def neighborly(extras: List[Extra]): Unit = extras match
+      case Extra.Neighbor(lane, _) :: tail =>
         if sequential then
           val message =
-            m"a source which arrives in parts does not have the neighbours of an element to read"
+            m"a source which arrives in parts does not have the neighbors of an element to read"
 
           halt(message, tree.position)
 
         if stored(lane, stores) then
           val message =
             m"""
-              a collection whose elements are read as neighbours cannot be stored into by the
+              a collection whose elements are read as neighbors cannot be stored into by the
               same loop: store into another collection
             """
 
           halt(message, tree.position)
 
-        neighbourly(tail)
+        neighborly(tail)
 
       case _ :: tail =>
-        neighbourly(tail)
+        neighborly(tail)
 
       case _ =>
         ()
 
-    neighbourly(extras)
+    neighborly(extras)
 
     // A collection which is stored into is lent to the loop by its `Updatable` instance, which
     // is looked for only now that the loop is known to store into it.
@@ -1364,12 +1364,12 @@ object protointernal:
         case _ =>
           List()
 
-    // A neighbour is loaded if it is within the loop, and is nought if it is not.
+    // A neighbor is loaded if it is within the loop, and is nought if it is not.
     def extra(extra: Extra): Expr[element] = extra match
       case Extra.Position =>
         positional(kind, '{$base + $index}).narrow[element].expr
 
-      case Extra.Neighbour(lane, shift) =>
+      case Extra.Neighbor(lane, shift) =>
         val array = List.at(arrays, lane)
         val offset = List.at(offsets, lane)
 
@@ -1736,7 +1736,7 @@ object protointernal:
               ${index.assign('{${index.read} + 1})}
           }
 
-      // The vector loop of a loop which reads neighbours begins where every neighbour behind
+      // The vector loop of a loop which reads neighbors begins where every neighbor behind
       // the position is within the loop, so the elements before that are taken one at a time.
       val lead: Expr[Unit] = if !vector then '{()} else plan.margin.lay('{()}): (behind, ahead) =>
         singly('{Math.min($behind, $length)})
@@ -1781,13 +1781,13 @@ object protointernal:
     chosen[result](plan, length): vector =>
       kernel[element, result](plan, arrays, targets, offsets, length, constants, vector)
 
-  // What a loop which reads neighbours needs before it runs. The distances are evaluated,
+  // What a loop which reads neighbors needs before it runs. The distances are evaluated,
   // once; how far they reach behind the position and ahead of it is worked out from them;
-  // and a collection whose neighbours are read is copied if it turns out to be one which
+  // and a collection whose neighbors are read is copied if it turns out to be one which
   // the loop stores into too, by another name. A lane is the element which was loaded, and
-  // a neighbour which had already been written over would not be: the loop would give one
+  // a neighbor which had already been written over would not be: the loop would give one
   // thing with vectors and another without.
-  private def neighbouring[element: Lucid, result: Lucid]
+  private def neighboring[element: Lucid, result: Lucid]
     ( plan:    Plan,
       arrays:  List[Expr[scala.Array[element]]],
       targets: List[Optional[Expr[scala.Array[element]^]]] )
@@ -1795,16 +1795,16 @@ object protointernal:
     ( using Quotes )
   :   Expr[result] =
 
-    // The distances of the neighbours, in the order of the extras they are among.
+    // The distances of the neighbors, in the order of the extras they are among.
     def distances(extras: List[Extra]): List[Expr[Int]] = extras match
-      case Extra.Neighbour(_, shift) :: tail => shift :: distances(tail)
+      case Extra.Neighbor(_, shift) :: tail => shift :: distances(tail)
       case _ :: tail                         => distances(tail)
       case _                                 => List()
 
     def evaluated(extras: List[Extra], shifts: List[Expr[Int]]): List[Extra] =
       (extras, shifts) match
-        case (Extra.Neighbour(lane, _) :: extras, shift :: shifts) =>
-          Extra.Neighbour(lane, shift) :: evaluated(extras, shifts)
+        case (Extra.Neighbor(lane, _) :: extras, shift :: shifts) =>
+          Extra.Neighbor(lane, shift) :: evaluated(extras, shifts)
 
         case (extra :: extras, shifts) =>
           extra :: evaluated(extras, shifts)
@@ -1821,7 +1821,7 @@ object protointernal:
         '{0}
 
     def tapped(lane: Int, extras: List[Extra]): Boolean = extras match
-      case Extra.Neighbour(source, _) :: tail => source == lane || tapped(lane, tail)
+      case Extra.Neighbor(source, _) :: tail => source == lane || tapped(lane, tail)
       case _ :: tail                          => tapped(lane, tail)
       case _                                  => false
 
@@ -1919,7 +1919,7 @@ object protointernal:
 
         case _ =>
           let[Int, result](least(lengths)): length =>
-            neighbouring[element, result](plan, arrays, targets):
+            neighboring[element, result](plan, arrays, targets):
               leaf(length, targets, offsets, constants)
 
     // The loop itself, once every collection has been lent.

@@ -263,7 +263,7 @@ object Tests extends Suite("simd", m"Phalanx tests"):
 
       // Nothing refuses this, though the plan for the library expected separation checking to.
       // It is well defined while a loop reads and writes only the element at one position,
-      // each loaded before it is stored; a loop which reads its neighbours could not allow it.
+      // each loaded before it is stored; a loop which reads its neighbors could not allow it.
       test(m"A collection read and stored into in one loop is each element with itself"):
         failures: size =>
           val bytes: Array[Byte]^ = fresh(1, size)
@@ -504,8 +504,8 @@ object Tests extends Suite("simd", m"Phalanx tests"):
             tally(size)(index => one(index) == index.toByte)
       . assert(_ == List())
 
-    suite(m"Neighbours"):
-      // An element which is outside the loop, as its neighbours are nought.
+    suite(m"Neighbors"):
+      // An element which is outside the loop, as its neighbors are nought.
       def at(size: Int)(index: Int): Int = if index < 0 || index >= size then 0 else one(index)
 
       test(m"The difference of each element from the one before it"):
@@ -534,7 +534,7 @@ object Tests extends Suite("simd", m"Phalanx tests"):
             at(size)(index - 1) + at(size)(index) + at(size)(index + 1)
       . assert(_ == List())
 
-      test(m"A neighbour at a distance which is found when the loop runs"):
+      test(m"A neighbor at a distance which is found when the loop runs"):
         failures: size =>
           List(0, 3, 16, 40, 700).all: distance =>
             val source: Data = data(1, size)
@@ -548,7 +548,7 @@ object Tests extends Suite("simd", m"Phalanx tests"):
               at(size)(index + distance) - at(size)(index - distance*2)
       . assert(_ == List())
 
-      test(m"A reduction over neighbours"):
+      test(m"A reduction over neighbors"):
         failures: size =>
           def int(index: Int): Int = if index < 0 || index >= size then 0 else (index*7919)%1000
           val ints: Array[Int]^{} = Array.tabulate(size)(int(_))
@@ -557,7 +557,7 @@ object Tests extends Suite("simd", m"Phalanx tests"):
             tally(size)(index => int(index) > int(index - 1))
       . assert(_ == List())
 
-      test(m"The neighbours of two collections"):
+      test(m"The neighbors of two collections"):
         failures: size =>
           val left: Data = data(1, size)
           val right: Data = data(2, size)
@@ -568,7 +568,7 @@ object Tests extends Suite("simd", m"Phalanx tests"):
             tally(size)(index => at(size)(index - 2).toByte == other(index + 3).toByte)
       . assert(_ == List())
 
-      test(m"The neighbours of doubles"):
+      test(m"The neighbors of doubles"):
         failures: size =>
           def double(index: Int): Double = if index < 0 || index >= size then 0.0 else index*0.5
           val doubles: Array[Double]^{} = Array.tabulate(size)(double(_))
@@ -582,7 +582,7 @@ object Tests extends Suite("simd", m"Phalanx tests"):
             Array.tabulate(size)(index => (double(index + 1) - double(index - 1))/2).to[List]
       . assert(_ == List())
 
-      test(m"A collection stored into under another name gives the neighbours it had"):
+      test(m"A collection stored into under another name gives the neighbors it had"):
         failures: size =>
           val shared: Array[Byte]^ = fresh(1, size)
 
@@ -594,7 +594,7 @@ object Tests extends Suite("simd", m"Phalanx tests"):
             expected(size)(index => at(size)(index - 1) + at(size)(index + 1))
       . assert(_ == List())
 
-      test(m"A neighbour and the index in one loop"):
+      test(m"A neighbor and the index in one loop"):
         failures: size =>
           def int(index: Int): Int = if index < 0 || index >= size then 0 else (index*7919)%1000
           val ints: Array[Int]^{} = Array.tabulate(size)(int(_))
@@ -1083,35 +1083,35 @@ object Tests extends Suite("simd", m"Phalanx tests"):
         . map(_.message.toString.contains("must be a reduction"))
       . assert(_ == List(true))
 
-      test(m"A collection whose neighbours are read is not stored into by the same loop"):
+      test(m"A collection whose neighbors are read is not stored into by the same loop"):
         demilitarize:
           fresh(1, 8).simd(byte => byte() = byte - byte.earlier(1))
         . map(_.message.toString.contains("cannot be stored into by the same loop"))
       . assert(_ == List(true))
 
-      test(m"A source which arrives in parts has no neighbours to read"):
+      test(m"A source which arrives in parts has no neighbors to read"):
         demilitarize:
           cursor(1, 8, 4).simd(byte => (byte == byte.earlier(1)).count)
-        . map(_.message.toString.contains("does not have the neighbours"))
+        . map(_.message.toString.contains("does not have the neighbors"))
       . assert(_ == List(true))
 
-      test(m"Only an element of a collection has neighbours"):
+      test(m"Only an element of a collection has neighbors"):
         demilitarize:
           data(1, 8).simd(byte => ((byte + 1).earlier(1) == 0).count)
-        . map(_.message.toString.contains("only an element of a collection has neighbours"))
+        . map(_.message.toString.contains("only an element of a collection has neighbors"))
       . assert(_ == List(true))
 
-      test(m"The distance to a neighbour is the same for every element"):
+      test(m"The distance to a neighbor is the same for every element"):
         demilitarize:
           val ints: Array[Int]^{} = Array.tabulate(8)(index => index)
           ints.simd(x => (x.earlier(if x > 0 then 1 else 2) == 0).count)
         . map(_.message.toString.contains("must be the same for every element"))
       . assert(_ == List(true))
 
-      test(m"The lambda of a duct cannot use neighbours"):
+      test(m"The lambda of a duct cannot use neighbors"):
         demilitarize:
           Duct.simd[Byte](byte => byte - byte.earlier(1))
-        . map(_.message.toString.contains("cannot use the neighbours of an element"))
+        . map(_.message.toString.contains("cannot use the neighbors of an element"))
       . assert(_ == List(true))
 
       test(m"The lambda of a duct cannot use the index"):
