@@ -43,7 +43,8 @@ import vacuous.*
 //
 // Arithmetic is lane-wise and wraps at the width of the element, as the instruction does:
 // `x*2` on bytes is a byte. That is the reason a lane is not typed as its element, whose own
-// `*` gives an `Int`.
+// `*` gives an `Int`. A lane may be of bytes, shorts, ints, longs, floats or doubles; only
+// floats and doubles are divided, and only the others have bitwise operations.
 object Lane:
   // What may stand on the right of an operator: another lane, or a value which is the same in
   // every lane and is evaluated once, before the loop. An overload for each would stop a
@@ -55,6 +56,7 @@ sealed abstract class Lane[element]:
   def + (right: Lane.Operand[element]): Lane[element]
   def - (right: Lane.Operand[element]): Lane[element]
   def * (right: Lane.Operand[element]): Lane[element]
+  def / (right: Lane.Operand[element]): Lane[element]
   def & (right: Lane.Operand[element]): Lane[element]
   def | (right: Lane.Operand[element]): Lane[element]
   def ^ (right: Lane.Operand[element]): Lane[element]

@@ -203,6 +203,38 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
 
     count
 
+  // Lanes of other types: a dot product of doubles, whose additions the JIT compiler may not
+  // reorder and so does not vectorize, and a count of ints under a condition.
+  val weights: Array[Double]^{} = Array.tabulate(8192)(index => (index%13)*0.25)
+  val samples: Array[Double]^{} = Array.tabulate(8192)(index => (index%7)*2.0)
+  val readings: Array[Int]^{} = Array.tabulate(16384)(index => (index*7919)%1000)
+
+  def dotPhalanx(): Double =
+    import simdPermits.permitReassociation
+    weights.simd(x => samples.simd(y => (x*y).sum))
+
+  def dotPlain(): Double =
+    var total = 0.0
+    var index = 0
+
+    while index < 8192 do
+      total += weights(index)*samples(index)
+      index += 1
+
+    total
+
+  def abovePhalanx(): Int = readings.simd(x => (x > 900).count)
+
+  def abovePlain(): Int =
+    var total = 0
+    var index = 0
+
+    while index < 16384 do
+      if readings(index) > 900 then total += 1
+      index += 1
+
+    total
+
   def run(): Unit =
     java.lang.System.out.nn.println:
       if Engine.vectorized then "Phalanx: the vector kernels are being measured."
@@ -215,6 +247,8 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
     assert(extremesPhalanx() == extremesPlain(), "the extremes differ")
     assert(linesPhalanx() == linesSeek(), "the counts of lines differ")
     assert(linesPhalanx() == newlinesPlain(), "the lines are not the newlines")
+    assert(dotPhalanx() == dotPlain(), "the dot products differ")
+    assert(abovePhalanx() == abovePlain(), "the counts of readings differ")
 
     val bench = Bench()
 
@@ -272,3 +306,21 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
     . over(Loop):
         case Loop.Phalanx => '{ phalanx.Benchmarks.linesPhalanx() }
         case Loop.Seek    => '{ phalanx.Benchmarks.linesSeek() }
+
+    bench(m"The dot product of two arrays of 8192 doubles")
+      ( target = 1*Second,
+        baseline = Loop.Plain,
+        comparison = Baseline(compare = Min) )
+
+    . over(Loop):
+        case Loop.Phalanx => '{ phalanx.Benchmarks.dotPhalanx() }
+        case Loop.Plain   => '{ phalanx.Benchmarks.dotPlain() }
+
+    bench(m"Count the ints above a bound among 16384")
+      ( target = 1*Second,
+        baseline = Loop.Plain,
+        comparison = Baseline(compare = Min) )
+
+    . over(Loop):
+        case Loop.Phalanx => '{ phalanx.Benchmarks.abovePhalanx() }
+        case Loop.Plain   => '{ phalanx.Benchmarks.abovePlain() }

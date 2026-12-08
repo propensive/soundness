@@ -34,29 +34,109 @@ package phalanx
 
 import scala.quoted.{Expr, Quotes}
 
-import jdk.incubator.vector.{ByteVector, VectorMask, VectorOperators, VectorSpecies}
+import jdk.incubator.vector.{ByteVector, DoubleVector, FloatVector, IntVector, LongVector,
+    ShortVector, Vector, VectorMask, VectorOperators, VectorSpecies}
 
+import anticipation.*
+import gigantism.*
 import vacuous.*
 
-import protointernal.{Comparison, Condition, Operator, Plan, Reduction, Store, Value, Variable}
+import protointernal.{Accumulator, Comparison, Condition, Kind, Operator, Plan, Reduction, Store,
+    Value, Variable}
 
 // The generator of vector kernels: a plan, written as a loop of Vector API instructions over as
 // many whole vectors of the preferred width as the collections hold. It leaves `index` at the
 // first element it has not dealt with, and what it has accumulated in the same variables the
 // sequential loop goes on with, so the two are one loop in two strides.
 //
+// The instructions are those of `Vector`, which every kind of vector has, so that one
+// generator serves every kind; a vector is taken as the class of its own kind only to be
+// stored into an array or reduced to an element, which `Vector` cannot do. `boxed` is the type
+// by which the Vector API names a kind's elements.
+//
 // Nothing here is run where a loop is: these are quotes, which become the body of an
 // `internal.Kernel` in the class which uses the loop.
 object Vectors:
   val generated: Boolean = true
 
-  private type Bytes = ByteVector
-  private type Truths = VectorMask[java.lang.Byte]
-  private type Species = VectorSpecies[java.lang.Byte]
+  private def boxed(kind: Kind)(using Quotes): Type = kind match
+    case Kind.Bytes   => Type[java.lang.Byte]
+    case Kind.Shorts  => Type[java.lang.Short]
+    case Kind.Ints    => Type[java.lang.Integer]
+    case Kind.Longs   => Type[java.lang.Long]
+    case Kind.Floats  => Type[java.lang.Float]
+    case Kind.Doubles => Type[java.lang.Double]
 
-  private def vector(value: Value, lanes: List[Expr[Bytes]], constants: List[Expr[Bytes]])
+  private def preferred[boxed: Lucid](kind: Kind)(using Quotes): Expr[VectorSpecies[boxed]] =
+    val species: Term = kind match
+      case Kind.Bytes   => '{ByteVector.SPECIES_PREFERRED.nn}.untyped
+      case Kind.Shorts  => '{ShortVector.SPECIES_PREFERRED.nn}.untyped
+      case Kind.Ints    => '{IntVector.SPECIES_PREFERRED.nn}.untyped
+      case Kind.Longs   => '{LongVector.SPECIES_PREFERRED.nn}.untyped
+      case Kind.Floats  => '{FloatVector.SPECIES_PREFERRED.nn}.untyped
+      case Kind.Doubles => '{DoubleVector.SPECIES_PREFERRED.nn}.untyped
+
+    species.narrow[VectorSpecies[boxed]].expr
+
+  // A vector as the class of its kind.
+  private def concrete[boxed: Lucid](kind: Kind, vector: Expr[Vector[boxed]])(using Quotes)
+  :   Term =
+
+    kind match
+      case Kind.Bytes   => '{$vector.asInstanceOf[ByteVector]}.untyped
+      case Kind.Shorts  => '{$vector.asInstanceOf[ShortVector]}.untyped
+      case Kind.Ints    => '{$vector.asInstanceOf[IntVector]}.untyped
+      case Kind.Longs   => '{$vector.asInstanceOf[LongVector]}.untyped
+      case Kind.Floats  => '{$vector.asInstanceOf[FloatVector]}.untyped
+      case Kind.Doubles => '{$vector.asInstanceOf[DoubleVector]}.untyped
+
+  // An element in every lane of a vector.
+  private def broadcast[boxed: Lucid]
+    ( kind: Kind, species: Expr[VectorSpecies[boxed]], operand: Term )
     ( using Quotes )
-  :   Expr[Bytes] =
+  :   Expr[Vector[boxed]] =
+
+    val made: Term = kind match
+      case Kind.Bytes =>
+        val shape = species.untyped.narrow[VectorSpecies[java.lang.Byte]].expr
+        '{ByteVector.broadcast($shape, ${operand.narrow[Byte].expr}).nn}.untyped
+
+      case Kind.Shorts =>
+        val shape = species.untyped.narrow[VectorSpecies[java.lang.Short]].expr
+        '{ShortVector.broadcast($shape, ${operand.narrow[Short].expr}).nn}.untyped
+
+      case Kind.Ints =>
+        val shape = species.untyped.narrow[VectorSpecies[java.lang.Integer]].expr
+        '{IntVector.broadcast($shape, ${operand.narrow[Int].expr}).nn}.untyped
+
+      case Kind.Longs =>
+        val shape = species.untyped.narrow[VectorSpecies[java.lang.Long]].expr
+        '{LongVector.broadcast($shape, ${operand.narrow[Long].expr}).nn}.untyped
+
+      case Kind.Floats =>
+        val shape = species.untyped.narrow[VectorSpecies[java.lang.Float]].expr
+        '{FloatVector.broadcast($shape, ${operand.narrow[Float].expr}).nn}.untyped
+
+      case Kind.Doubles =>
+        val shape = species.untyped.narrow[VectorSpecies[java.lang.Double]].expr
+        '{DoubleVector.broadcast($shape, ${operand.narrow[Double].expr}).nn}.untyped
+
+    made.narrow[Vector[boxed]].expr
+
+  // What a vector's lanes reduce to under an operator, as a value of the type its kind is
+  // accumulated in.
+  private def reduced[boxed: Lucid]
+    ( kind: Kind, vector: Expr[Vector[boxed]], operator: Expr[VectorOperators.Associative] )
+    ( using Quotes )
+  :   Term =
+
+    protointernal.widened
+      ( kind, concrete(kind, vector).call("reduceLanes".tt)(operator.untyped) )
+
+  private def vector[boxed: Lucid]
+    ( value: Value, lanes: List[Expr[Vector[boxed]]], constants: List[Expr[Vector[boxed]]] )
+    ( using Quotes )
+  :   Expr[Vector[boxed]] =
 
     value match
       case Value.Element(lane)   => List.at(lanes, lane)
@@ -70,15 +150,16 @@ object Vectors:
           case Operator.Add      => '{$left.add($right).nn}
           case Operator.Subtract => '{$left.sub($right).nn}
           case Operator.Multiply => '{$left.mul($right).nn}
-          case Operator.And      => '{$left.and($right).nn}
-          case Operator.Or       => '{$left.or($right).nn}
+          case Operator.Divide   => '{$left.div($right).nn}
+          case Operator.And      => '{$left.lanewise(VectorOperators.AND.nn, $right).nn}
+          case Operator.Or       => '{$left.lanewise(VectorOperators.OR.nn, $right).nn}
           case Operator.Xor      => '{$left.lanewise(VectorOperators.XOR.nn, $right).nn}
 
       case Value.Negation(inner) =>
         '{${vector(inner, lanes, constants)}.neg().nn}
 
       case Value.Complement(inner) =>
-        '{${vector(inner, lanes, constants)}.not().nn}
+        '{${vector(inner, lanes, constants)}.lanewise(VectorOperators.NOT.nn).nn}
 
       case Value.Blend(condition, affirmative, negative) =>
         ' {
@@ -87,9 +168,12 @@ object Vectors:
             . nn
           }
 
-  private def mask(condition: Condition, lanes: List[Expr[Bytes]], constants: List[Expr[Bytes]])
+  private def mask[boxed: Lucid]
+    ( condition: Condition,
+      lanes:     List[Expr[Vector[boxed]]],
+      constants: List[Expr[Vector[boxed]]] )
     ( using Quotes )
-  :   Expr[Truths] =
+  :   Expr[VectorMask[boxed]] =
 
     condition match
       case Condition.Compare(comparison, left0, right0) =>
@@ -124,87 +208,125 @@ object Vectors:
       case Condition.Inversion(inner) =>
         '{${mask(inner, lanes, constants)}.not().nn}
 
-  def loop
+  def loop[element: Lucid]
     ( plan:         Plan,
-      arrays:       List[Expr[scala.Array[Byte]]],
-      targets:      List[Optional[Expr[scala.Array[Byte]^]]],
+      arrays:       List[Expr[scala.Array[element]]],
+      targets:      List[Optional[Expr[scala.Array[element]^]]],
       offsets:      List[Expr[Int]],
       length:       Expr[Int],
-      constants:    List[Expr[Byte]],
-      accumulators: List[Variable[Int]],
+      constants:    List[Expr[element]],
+      accumulators: List[Accumulator],
       index:        Variable[Int],
       base:         Expr[Int] )
     ( using Quotes )
   :   Expr[Unit] =
 
+    boxed(plan.kind).absolve match
+      case '[boxed] =>
+        generate[element, boxed]
+          ( plan, arrays, targets, offsets, length, constants, accumulators, index, base )
+
+  private def generate[element: Lucid, boxed: Lucid]
+    ( plan:         Plan,
+      arrays:       List[Expr[scala.Array[element]]],
+      targets:      List[Optional[Expr[scala.Array[element]^]]],
+      offsets:      List[Expr[Int]],
+      length:       Expr[Int],
+      constants:    List[Expr[element]],
+      accumulators: List[Accumulator],
+      index:        Variable[Int],
+      base:         Expr[Int] )
+    ( using Quotes )
+  :   Expr[Unit] =
+
+    val kind: Kind = plan.kind
     val reads = protointernal.used(plan)
     val proceed: Expr[Boolean] = protointernal.continuing(plan, accumulators).or('{true})
 
     // The reductions which accumulate a vector have a variable for it; the rest go straight
     // into the sequential loop's.
-    def accumulate(reductions: List[Reduction], species: Expr[Species])
-      ( body: List[Optional[Variable[Bytes]]] => Expr[Unit] )
+    def accumulate(reductions: List[Reduction], species: Expr[VectorSpecies[boxed]])
+      ( body: List[Optional[Variable[Vector[boxed]]]] => Expr[Unit] )
     :   Expr[Unit] =
 
       reductions match
         case reduction :: tail =>
-          val initial: Optional[Expr[Bytes]] = reduction match
-            case Reduction.Sum(_)     => '{ByteVector.zero($species).nn}
-            case Reduction.Minimum(_) => '{ByteVector.broadcast($species, 127.toByte).nn}
-            case Reduction.Maximum(_) => '{ByteVector.broadcast($species, (-128).toByte).nn}
-            case _                    => Unset
+          val initial: Optional[Expr[Vector[boxed]]] = reduction match
+            // Made by the kind's own `broadcast`, as every vector here is which is not
+            // loaded: the zero which a species keeps is an object on the heap, and a
+            // variable which begins as one is a vector on the heap at every step.
+            case Reduction.Sum(_) =>
+              broadcast(kind, species, protointernal.integral(kind, 0))
+
+            case Reduction.Minimum(_) =>
+              broadcast(kind, species, protointernal.extremity(kind, true))
+
+            case Reduction.Maximum(_) =>
+              broadcast(kind, species, protointernal.extremity(kind, false))
+
+            case _ =>
+              Unset
 
           initial.lay(accumulate(tail, species) { rest => body(Unset :: rest) }): initial =>
-            protointernal.variable[Bytes, Unit](initial): accumulator =>
+            protointernal.variable[Vector[boxed], Unit](initial): accumulator =>
               accumulate(tail, species): rest => body(accumulator :: rest)
 
         case _ =>
           body(List())
 
     def iteration
-      ( species:   Expr[Species],
+      ( species:   Expr[VectorSpecies[boxed]],
         step:      Expr[Int],
-        constants: List[Expr[Bytes]],
-        vectors:   List[Optional[Variable[Bytes]]] )
+        constants: List[Expr[Vector[boxed]]],
+        vectors:   List[Optional[Variable[Vector[boxed]]]] )
     :   Expr[Unit] =
 
       val position = index.read
 
-      def loads(lane: Int, arrays: List[Expr[scala.Array[Byte]]], offsets: List[Expr[Int]])
-      :   List[Expr[Bytes]] =
+      def loads(lane: Int, arrays: List[Expr[scala.Array[element]]], offsets: List[Expr[Int]])
+      :   List[Expr[Vector[boxed]]] =
 
         (arrays, offsets) match
           case (array :: arrays, offset :: offsets) =>
-            val load: Expr[Bytes] =
-              if List.has(reads, lane)
-              then '{ByteVector.fromArray($species, $array, $offset + $position).nn}
-              else '{ByteVector.zero($species).nn}
+            val load: Expr[Vector[boxed]] =
+              if List.has(reads, lane) then '{$species.fromArray($array, $offset + $position).nn}
+              else broadcast(kind, species, protointernal.integral(kind, 0))
 
             load :: loads(lane + 1, arrays, offsets)
 
           case _ =>
             List()
 
-      protointernal.lets[Bytes, Unit](loads(0, arrays, offsets)): lanes =>
+      protointernal.lets[Vector[boxed], Unit](loads(0, arrays, offsets)): lanes =>
         val values = List.map(plan.stores, store => vector(store.value, lanes, constants))
 
-        def guard(store: Store): Expr[Truths] =
+        def guard(store: Store): Expr[VectorMask[boxed]] =
           store.condition.lay('{$species.maskAll(true).nn})(mask(_, lanes, constants))
 
-        val guards: List[Expr[Truths]] = List.map(plan.stores, guard)
+        val guards: List[Expr[VectorMask[boxed]]] = List.map(plan.stores, guard)
 
-        protointernal.lets[Bytes, Unit](values): values =>
-          protointernal.lets[Truths, Unit](guards): guards =>
-            def writes(stores: List[Store], values: List[Expr[Bytes]], guards: List[Expr[Truths]])
+        protointernal.lets[Vector[boxed], Unit](values): values =>
+          protointernal.lets[VectorMask[boxed], Unit](guards): guards =>
+            def writes
+              ( stores: List[Store],
+                values: List[Expr[Vector[boxed]]],
+                guards: List[Expr[VectorMask[boxed]]] )
             :   List[Expr[Unit]] =
 
               (stores, values, guards) match
                 case (store :: stores, value :: values, guard :: guards) =>
                   val offset = List.at(offsets, store.lane)
+                  val place: Term = '{$offset + $position}.untyped
 
                   val write: Expr[Unit] = List.at(targets, store.lane).lay('{()}): array =>
-                    if store.condition.absent then '{$value.intoArray($array, $offset + $position)}
-                    else '{$value.intoArray($array, $offset + $position, $guard)}
+                    val stored: Term =
+                      if store.condition.absent
+                      then concrete(kind, value).call("intoArray".tt)(array.untyped, place)
+                      else
+                        concrete(kind, value)
+                        . call("intoArray".tt)(array.untyped, place, guard.untyped)
+
+                    stored.narrow[Unit].expr
 
                   write :: writes(stores, values, guards)
 
@@ -213,13 +335,13 @@ object Vectors:
 
             def updates
               ( reductions:   List[Reduction],
-                accumulators: List[Variable[Int]],
-                vectors:      List[Optional[Variable[Bytes]]] )
+                accumulators: List[Accumulator],
+                vectors:      List[Optional[Variable[Vector[boxed]]]] )
             :   List[Expr[Unit]] =
 
               (reductions, accumulators, vectors) match
                 case (reduction :: reductions, accumulator :: accumulators, held :: vectors) =>
-                  val current = accumulator.read
+                  val current = accumulator.count
 
                   val update: Expr[Unit] = reduction match
                     case Reduction.Sum(value) =>
@@ -235,16 +357,14 @@ object Vectors:
                         held.assign('{${held.read}.max(${vector(value, lanes, constants)}).nn})
 
                     case Reduction.Count(condition) =>
-                      accumulator.assign:
+                      accumulator.put:
                         '{$current + ${mask(condition, lanes, constants)}.trueCount()}
 
                     case Reduction.Exists(condition) =>
                       ' {
                           if $current == 0 then
                             val hit: Int = ${mask(condition, lanes, constants)}.firstTrue()
-
-                            if hit < $step
-                            then ${accumulator.assign('{$base + $position + hit + 1})}
+                            if hit < $step then ${accumulator.put('{$base + $position + hit + 1})}
                         }
 
                     case Reduction.Forall(condition) =>
@@ -253,21 +373,20 @@ object Vectors:
                             val hit: Int =
                               ${mask(condition, lanes, constants)}.not().nn.firstTrue()
 
-                            if hit < $step
-                            then ${accumulator.assign('{$base + $position + hit + 1})}
+                            if hit < $step then ${accumulator.put('{$base + $position + hit + 1})}
                         }
 
                     case Reduction.First(condition) =>
                       ' {
                           if $current < 0 then
                             val hit: Int = ${mask(condition, lanes, constants)}.firstTrue()
-                            if hit < $step then ${accumulator.assign('{$base + $position + hit})}
+                            if hit < $step then ${accumulator.put('{$base + $position + hit})}
                         }
 
                     case Reduction.Last(condition) =>
                       ' {
                           val hit: Int = ${mask(condition, lanes, constants)}.lastTrue()
-                          if hit >= 0 then ${accumulator.assign('{$base + $position + hit})}
+                          if hit >= 0 then ${accumulator.put('{$base + $position + hit})}
                         }
 
                   update :: updates(reductions, accumulators, vectors)
@@ -284,27 +403,25 @@ object Vectors:
     // out.
     def settle
       ( reductions:   List[Reduction],
-        accumulators: List[Variable[Int]],
-        vectors:      List[Optional[Variable[Bytes]]] )
+        accumulators: List[Accumulator],
+        vectors:      List[Optional[Variable[Vector[boxed]]]] )
     :   List[Expr[Unit]] =
 
       (reductions, accumulators, vectors) match
         case (reduction :: reductions, accumulator :: accumulators, held :: vectors) =>
-          val current = accumulator.read
-
           val settled: Expr[Unit] = held.lay('{()}): held =>
             reduction match
               case Reduction.Sum(_) =>
-                accumulator.assign:
-                  '{$current + ${held.read}.reduceLanes(VectorOperators.ADD.nn)}
+                val sum: Term = reduced(kind, held.read, '{VectorOperators.ADD.nn})
+                accumulator.hold(accumulator.held.call("+".tt)(sum))
 
               case Reduction.Minimum(_) =>
-                accumulator.assign:
-                  '{Math.min($current, ${held.read}.reduceLanes(VectorOperators.MIN.nn).toInt)}
+                val least: Term = reduced(kind, held.read, '{VectorOperators.MIN.nn})
+                accumulator.hold(protointernal.extreme(kind, false, accumulator.held, least))
 
               case Reduction.Maximum(_) =>
-                accumulator.assign:
-                  '{Math.max($current, ${held.read}.reduceLanes(VectorOperators.MAX.nn).toInt)}
+                val greatest: Term = reduced(kind, held.read, '{VectorOperators.MAX.nn})
+                accumulator.hold(protointernal.extreme(kind, true, accumulator.held, greatest))
 
               case _ =>
                 '{()}
@@ -315,15 +432,15 @@ object Vectors:
           List()
 
     ' {
-        val species: Species = ByteVector.SPECIES_PREFERRED.nn
+        val species: VectorSpecies[boxed] = ${preferred[boxed](kind)}
         val step: Int = species.length()
         val bound: Int = species.loopBound($length)
 
         $ {
-            val broadcasts: List[Expr[Bytes]] =
-              List.map(constants, constant => '{ByteVector.broadcast(species, $constant).nn})
+            val broadcasts: List[Expr[Vector[boxed]]] =
+              List.map(constants, constant => broadcast(kind, 'species, constant.untyped))
 
-            protointernal.lets[Bytes, Unit](broadcasts): constants =>
+            protointernal.lets[Vector[boxed], Unit](broadcasts): constants =>
               accumulate(plan.reductions, 'species): vectors =>
                 ' {
                     while ${index.read} < bound && $proceed do

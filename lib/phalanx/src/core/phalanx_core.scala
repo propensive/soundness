@@ -34,7 +34,6 @@ package phalanx
 
 import scala.compiletime.summonFrom
 
-import anticipation.*
 import prepositional.*
 import zephyrine.*
 
@@ -72,3 +71,6 @@ extension [collection](inline source: collection)
 extension (duct: Duct.type)
   transparent inline def simd[element](inline body: Lane[element] => Lane[element]): Any =
     ${phalanx.protointernal.duct('body)}
+
+package simdPermits:
+  given permitReassociation: Reassociation = Reassociation()

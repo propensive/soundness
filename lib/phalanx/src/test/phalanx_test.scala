@@ -397,6 +397,108 @@ object Tests extends Suite("simd", m"Phalanx tests"):
           found == earliest(size)(one(_) == 100) && total == tally(size)(one(_) > 0)
       . assert(_ == List())
 
+    suite(m"Lanes of other types"):
+      test(m"Lanes of shorts wrap as shorts do"):
+        failures: size =>
+          def short(index: Int): Short = (index*1237 + 5).toShort
+          val shorts: Array[Short]^ = Array.thaw(Array.tabulate(size)(short))
+          shorts.simd(x => x() = x*3 + 1000)
+
+          Array.freeze(shorts).to[List] ==
+            Array.tabulate(size)(index => (short(index)*3 + 1000).toShort).to[List]
+      . assert(_ == List())
+
+      test(m"Lanes of ints are stored under a condition"):
+        failures: size =>
+          def int(index: Int): Int = index*1000003 - 40000000
+          val left: Array[Int]^ = Array.thaw(Array.tabulate(size)(int))
+          val right: Array[Int]^{} = Array.tabulate(size)(index => index - 30)
+
+          left.simd: x =>
+            right.simd: y =>
+              if x < 0 && y != 7 then x() = (x ^ y) - 1
+
+          Array.freeze(left).to[List] == Array.tabulate(size): index =>
+            if int(index) < 0 && index - 30 != 7 then (int(index) ^ (index - 30)) - 1
+            else int(index)
+          . to[List]
+      . assert(_ == List())
+
+      test(m"Lanes of ints are reduced and searched"):
+        failures: size =>
+          def int(index: Int): Int = (index*7919)%1000 - 500
+          val ints: Array[Int]^{} = Array.tabulate(size)(int)
+          val threshold: Int = 400
+
+          def fold(index: Int, sum: Int, least: Int, greatest: Int): (Int, Int, Int) =
+            if index >= size then (sum, least, greatest) else
+              fold(index + 1, sum + int(index), least.min(int(index)), greatest.max(int(index)))
+
+          val (sum, least, greatest) = ints.simd(x => (x.sum, x.min, x.max))
+          val expectation = fold(0, 0, Int.MaxValue, Int.MinValue)
+
+          sum == expectation(0) && least == (if size == 0 then Unset else expectation(1)) &&
+            greatest == (if size == 0 then Unset else expectation(2)) &&
+            ints.simd(x => (x > threshold).count) == tally(size)(int(_) > 400) &&
+            ints.simd(x => (x == -493).first) == earliest(size)(int(_) == -493) &&
+            ints.simd(x => (x > threshold).last) == latest(size)(int(_) > 400)
+      . assert(_ == List())
+
+      test(m"Lanes of longs are multiplied and summed"):
+        failures: size =>
+          def long(index: Int): Long = index*10000000019L - 5
+          val longs: Array[Long]^{} = Array.tabulate(size)(long)
+
+          def total(index: Int, sum: Long): Long =
+            if index >= size then sum else total(index + 1, sum + long(index)*3 - 1)
+
+          val tripled: Array[Long]^{} = longs.simd(x => (x*3 - 1).collect)
+
+          longs.simd(x => (x*3 - 1).sum) == total(0, 0L) &&
+            tripled.to[List] == Array.tabulate(size)(index => long(index)*3 - 1).to[List]
+      . assert(_ == List())
+
+      test(m"Lanes of floats are scaled, divided and compared"):
+        failures: size =>
+          def float(index: Int): Float = index*0.75f - 20.0f
+          val floats: Array[Float]^ = Array.thaw(Array.tabulate(size)(float))
+          val divisor: Float = 3.0f
+
+          floats.simd: x =>
+            if x >= 0 then x() = x*0.5 + 1 else x() = -x/divisor
+
+          Array.freeze(floats).to[List] == Array.tabulate(size): index =>
+            if float(index) >= 0 then float(index)*0.5f + 1 else -float(index)/3.0f
+          . to[List]
+      . assert(_ == List())
+
+      test(m"The least and greatest of lanes of doubles"):
+        failures: size =>
+          def double(index: Int): Double = ((index*7919)%1000)*0.001 - 0.5
+          val doubles: Array[Double]^{} = Array.tabulate(size)(double)
+
+          def fold(index: Int, least: Double, greatest: Double): (Double, Double) =
+            if index >= size then (least, greatest)
+            else fold(index + 1, least.min(double(index)), greatest.max(double(index)))
+
+          val (least, greatest) = doubles.simd(x => (x.min, x.max))
+          val expectation = fold(0, Double.PositiveInfinity, Double.NegativeInfinity)
+
+          least == (if size == 0 then Unset else expectation(0)) &&
+            greatest == (if size == 0 then Unset else expectation(1))
+      . assert(_ == List())
+
+      test(m"A sum of doubles is permitted by an import"):
+        failures: size =>
+          import simdPermits.permitReassociation
+          val doubles: Array[Double]^{} = Array.tabulate(size)(index => (index%7).toDouble)
+
+          def total(index: Int, sum: Double): Double =
+            if index >= size then sum else total(index + 1, sum + index%7)
+
+          doubles.simd(_.sum) == total(0, 0.0)
+      . assert(_ == List())
+
     suite(m"Sources which arrive in parts"):
       test(m"A count is carried from one part of a cursor to the next"):
         partwise: (size, part) =>
@@ -553,7 +655,7 @@ object Tests extends Suite("simd", m"Phalanx tests"):
         demilitarize:
           val limit: Int = 100
           data(1, 8).simd(byte => (byte < limit).count)
-        . map(_.message.toString.contains("only a byte can be the same in every lane"))
+        . map(_.message.toString.contains("must be of type"))
       . assert(_ == List(true))
 
       test(m"An expression outside the vocabulary of lanes cannot be read"):
@@ -592,6 +694,42 @@ object Tests extends Suite("simd", m"Phalanx tests"):
         . map(_.message.toString.contains("Lane"))
         . to[Set]
       . assert(_ == Set(true))
+
+      test(m"A sum of floats is refused without the permit"):
+        demilitarize:
+          val floats: Array[Float]^{} = Array.tabulate(8)(_.toFloat)
+          floats.simd(_.sum)
+        . map(_.message.toString.contains("permitReassociation"))
+      . assert(_ == List(true))
+
+      test(m"The lanes of one loop are all of the same type"):
+        demilitarize:
+          val ints: Array[Int]^{} = Array.tabulate(8)(index => index)
+          val longs: Array[Long]^{} = Array.tabulate(8)(_.toLong)
+          ints.simd(x => longs.simd(y => (x.max, y.max)))
+        . map(_.message.toString.contains("must all be of the same type"))
+      . assert(_ == List(true))
+
+      test(m"Lanes of ints are not divided"):
+        demilitarize:
+          val ints: Array[Int]^{} = Array.tabulate(8)(index => index)
+          ints.simd(x => (x/2).max)
+        . map(_.message.toString.contains("only lanes of floats and doubles can be divided"))
+      . assert(_ == List(true))
+
+      test(m"Lanes of doubles have no bitwise operations"):
+        demilitarize:
+          val doubles: Array[Double]^{} = Array.tabulate(8)(_.toDouble)
+          doubles.simd(x => (x & 1).max)
+        . map(_.message.toString.contains("have no bitwise operations"))
+      . assert(_ == List(true))
+
+      test(m"A lane of ints cannot hold a number with a fraction"):
+        demilitarize:
+          val ints: Array[Int]^{} = Array.tabulate(8)(index => index)
+          ints.simd(x => (x == 1.5).count)
+        . map(_.message.toString.contains("cannot hold a number with a fraction"))
+      . assert(_ == List(true))
 
       test(m"A frozen collection cannot be stored into"):
         demilitarize:

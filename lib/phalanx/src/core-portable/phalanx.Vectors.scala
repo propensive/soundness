@@ -34,6 +34,7 @@ package phalanx
 
 import scala.quoted.{Expr, Quotes}
 
+import gigantism.*
 import vacuous.*
 
 // The generator of vector kernels, where there are none to generate: every loop compiled for
@@ -41,14 +42,14 @@ import vacuous.*
 object Vectors:
   val generated: Boolean = false
 
-  def loop
+  def loop[element: Lucid]
     ( plan:         protointernal.Plan,
-      arrays:       List[Expr[scala.Array[Byte]]],
-      targets:      List[Optional[Expr[scala.Array[Byte]^]]],
+      arrays:       List[Expr[scala.Array[element]]],
+      targets:      List[Optional[Expr[scala.Array[element]^]]],
       offsets:      List[Expr[Int]],
       length:       Expr[Int],
-      constants:    List[Expr[Byte]],
-      accumulators: List[protointernal.Variable[Int]],
+      constants:    List[Expr[element]],
+      accumulators: List[protointernal.Accumulator],
       index:        protointernal.Variable[Int],
       base:         Expr[Int] )
     ( using Quotes )

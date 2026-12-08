@@ -95,7 +95,7 @@ object Vectorizable:
       def recur(): Unit =
         if source.more then
           val size = source.available
-          val taken = source.lend[Int](region => range => region.borrow[Int](range)(lambda))
+          val taken = source.lend[Int]: region => range => region.borrow[Int](range)(lambda)
           source.skip(taken)
           if taken >= size then recur()
 
@@ -115,7 +115,7 @@ object Vectorizable:
 
       def recur(): Unit = source.refill(Credit(block)) match
         case count: Int =>
-          val taken = source.lend[Int](region => range => region.borrow[Int](range)(lambda))
+          val taken = source.lend[Int]: region => range => region.borrow[Int](range)(lambda)
           source.skip(taken)
           if taken >= count then recur()
 

@@ -86,8 +86,20 @@ object internal:
           loop.run(input, origin, output, destination, length)
           Duct.Progress(length, length)
 
+  // What a loop does with the permit it needed: nothing, but the loop has named it.
+  inline def permitted(permit: Reassociation): Unit = ()
+
   // How a collected lane leaves its loop: see `protointernal.loop`.
-  final class Collected(val data: Data)
+  final class Collected[element](val array: Array[element]^{})
+
+  // An array for a loop to fill with what it collects, frozen once the loop has filled it.
+  def collect[element](length: Int, tag: scala.reflect.ClassTag[element])
+    ( fill: scala.Array[element]^ => Unit )
+  :   Collected[element] =
+
+    val array: Array[element]^ = Array.allocate[element](length)(using tag)
+    fill(array.raw)
+    Collected(Array.freeze(array))
 
   // The marker which an inner binder leaves. It holds what the outermost binder needs of it:
   // the collection, its instance, and the lambda.
