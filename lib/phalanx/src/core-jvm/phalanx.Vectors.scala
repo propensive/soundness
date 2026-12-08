@@ -141,6 +141,7 @@ object Vectors:
     value match
       case Value.Element(lane)   => List.at(lanes, lane)
       case Value.Constant(index) => List.at(constants, index)
+      case Value.Index           => List.at(lanes, List.size(lanes) - 1)
 
       case Value.Binary(operator, left0, right0) =>
         val left = vector(left0, lanes, constants)
@@ -301,7 +302,15 @@ object Vectors:
           case _ =>
             List()
 
-      protointernal.lets[Vector[boxed], Unit](loads(0, arrays, offsets)): lanes =>
+      val loaded: List[Expr[Vector[boxed]]] = loads(0, arrays, offsets)
+
+      // The positions of a vector's elements are that of its first in every lane, with the
+      // number of each lane added to it.
+      val every: List[Expr[Vector[boxed]]] = if !plan.indexed then loaded else
+        val first: Term = protointernal.positional(kind, '{$base + $position})
+        List.append(loaded, '{${broadcast(kind, species, first)}.addIndex(1).nn})
+
+      protointernal.lets[Vector[boxed], Unit](every): lanes =>
         val values = List.map(plan.stores, store => vector(store.value, lanes, constants))
 
         def guard(store: Store): Expr[VectorMask[boxed]] =
@@ -427,9 +436,18 @@ object Vectors:
                 case _ =>
                   List()
 
+            // The positions of the elements of this vector which are being located are
+            // read from the bits of its mask, and go after those found before it, of which
+            // the count is taken before these are added to it.
+            val placed: List[Expr[Unit]] = plan.located.lay(List()): locating =>
+              locating.target.lay(List()): target =>
+                val found: Expr[Int] = List.at(accumulators, locating.slot).count
+                val bits = '{${mask(locating.condition, lanes, constants)}.toLong()}
+                List('{phalanx.internal.scatter($bits, $base + $position, $target, $found)})
+
             protointernal.sequence:
               List.concat
-                ( writes(plan.stores, values, guards),
+                ( List.concat(writes(plan.stores, values, guards), placed),
                   updates(plan.reductions, accumulators, vectors) )
 
     // What the vector accumulators hold goes into the sequential loop's when the vectors run

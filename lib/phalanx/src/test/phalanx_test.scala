@@ -74,6 +74,14 @@ object Tests extends Suite("simd", m"Phalanx tests"):
 
     if size == 0 then Unset else recur(1, lambda(0)).toByte
 
+  // The positions at which a predicate holds, in order.
+  def places(size: Int)(predicate: Int => Boolean): List[Ordinal] =
+    def recur(index: Int): List[Ordinal] =
+      if index >= size then List()
+      else if predicate(index) then index.z :: recur(index + 1) else recur(index + 1)
+
+    recur(0)
+
   val sizes: List[Int] =
     List(0, 1, 2, 15, 16, 17, 31, 32, 33, 63, 64, 65, 127, 128, 129, 200, 513)
 
@@ -397,6 +405,101 @@ object Tests extends Suite("simd", m"Phalanx tests"):
             ((byte == 100).first, (byte > 0).count)
 
           found == earliest(size)(one(_) == 100) && total == tally(size)(one(_) > 0)
+      . assert(_ == List())
+
+    suite(m"Positions"):
+      test(m"The position of every element which satisfies a condition"):
+        failures: size =>
+          val found: Array[Ordinal]^{} = data(1, size).simd(byte => (byte > 40).positions)
+          found.to[List] == places(size)(one(_) > 40)
+      . assert(_ == List())
+
+      test(m"The positions of elements which are few and far between"):
+        failures: size =>
+          val found: Array[Ordinal]^{} = data(1, size).simd(byte => (byte == 100).positions)
+          found.to[List] == places(size)(one(_) == 100)
+      . assert(_ == List())
+
+      test(m"Every position, and none"):
+        failures: size =>
+          val bytes: Data = data(1, size)
+          val every: Array[Ordinal]^{} = bytes.simd(byte => (byte == byte).positions)
+          val none: Array[Ordinal]^{} = bytes.simd(byte => (byte != byte).positions)
+
+          every.to[List] == places(size)(_ => true) && none.length == 0
+      . assert(_ == List())
+
+      test(m"The positions at which two collections differ"):
+        failures: size =>
+          val left: Data = data(1, size)
+          val right: Data = Array.tabulate(size)(index => if index%5 == 0 then 0 else one(index))
+
+          val found: Array[Ordinal]^{} =
+            left.simd(x => right.simd(y => (x != y).positions))
+
+          found.to[List] == places(size)(index => index%5 == 0 && one(index) != 0)
+      . assert(_ == List())
+
+      test(m"The positions in a collection of ints"):
+        failures: size =>
+          val ints: Array[Int]^{} = Array.tabulate(size)(index => (index*7919)%1000)
+          val found: Array[Ordinal]^{} = ints.simd(x => (x > 900).positions)
+          found.to[List] == places(size)(index => (index*7919)%1000 > 900)
+      . assert(_ == List())
+
+      test(m"The positions in a collection of doubles"):
+        failures: size =>
+          val doubles: Array[Double]^{} = Array.tabulate(size)(index => (index%7)*0.5)
+          val found: Array[Ordinal]^{} = doubles.simd(x => (x >= 2.5).positions)
+          found.to[List] == places(size)(index => (index%7)*0.5 >= 2.5)
+      . assert(_ == List())
+
+    suite(m"Index lanes"):
+      test(m"The index numbers the elements of a collection"):
+        failures: size =>
+          val ints: Array[Int]^ = Array.allocate[Int](size)
+          ints.simd(x => x() = x.index)
+          Array.freeze(ints).to[List] == Array.tabulate(size)(index => index).to[List]
+      . assert(_ == List())
+
+      test(m"The index is an operand like any other lane"):
+        failures: size =>
+          def int(index: Int): Int = (index*7919)%1000
+          val ints: Array[Int]^{} = Array.tabulate(size)(int(_))
+
+          def weighted(index: Int, total: Int): Int =
+            if index >= size then total else weighted(index + 1, total + int(index)*index)
+
+          ints.simd(x => (x*x.index).total) == weighted(0, 0)
+      . assert(_ == List())
+
+      test(m"The index of a lane of bytes wraps as a byte does"):
+        failures: size =>
+          val bytes: Array[Byte]^ = fresh(1, size)
+          bytes.simd(byte => byte() = byte.index + 1)
+          Array.freeze(bytes).to[List] == expected(size)(_ + 1)
+      . assert(_ == List())
+
+      test(m"The index of a lane of doubles is a double"):
+        failures: size =>
+          val doubles: Array[Double]^ = Array.allocate[Double](size)
+          doubles.simd(x => x() = x.index*0.5)
+          Array.freeze(doubles).to[List] == Array.tabulate(size)(_*0.5).to[List]
+      . assert(_ == List())
+
+      test(m"The indices of the elements which satisfy a condition may be swept"):
+        failures: size =>
+          def int(index: Int): Int = (index*7919)%1000
+          val ints: Array[Int]^{} = Array.tabulate(size)(int(_))
+          val found: Array[Int]^{} = ints.simd(x => x.index.filter(x > 900).sweep)
+
+          found.to[List] == places(size)(index => int(index) > 900).map(_.n0)
+      . assert(_ == List())
+
+      test(m"The index of a source which arrives in parts is counted across its parts"):
+        partwise: (size, part) =>
+          cursor(1, size, part).simd(byte => (byte == byte.index).count) ==
+            tally(size)(index => one(index) == index.toByte)
       . assert(_ == List())
 
     suite(m"Lanes of other types"):
@@ -814,6 +917,24 @@ object Tests extends Suite("simd", m"Phalanx tests"):
         . map(_.message.toString.contains("cannot be swept"))
       . assert(_ == List(true))
 
+      test(m"The positions in a source which arrives in parts are not made into an array"):
+        demilitarize:
+          cursor(1, 8, 4).simd(byte => (byte == 0).positions)
+        . map(_.message.toString.contains("cannot be made into an array"))
+      . assert(_ == List(true))
+
+      test(m"Positions are the whole of what a loop gives"):
+        demilitarize:
+          data(1, 8).simd(byte => ((byte == 0).count, (byte == 0).positions))
+        . map(_.message.toString.contains("must be a reduction"))
+      . assert(_ == List(true))
+
+      test(m"The lambda of a duct cannot use the index"):
+        demilitarize:
+          Duct.simd[Byte](byte => byte + byte.index)
+        . map(_.message.toString.contains("cannot use the position of an element"))
+      . assert(_ == List(true))
+
       test(m"The lambda of a duct must give a lane"):
         demilitarize:
           Duct.simd[Byte](byte => (byte == 0).count)
@@ -878,7 +999,8 @@ object Backends:
   import Tests.{cursor, data, earliest, expected, extreme, fresh, tally}
 
   type Results =
-    (Int, Optional[Ordinal], Optional[Byte], List[Byte], List[Byte], Int, List[Byte])
+    ( Int, Optional[Ordinal], Optional[Byte], List[Byte], List[Byte], Int, List[Byte],
+      List[Ordinal] )
 
   private def one(index: Int): Byte = Tests.element(1)(index)
 
@@ -889,7 +1011,8 @@ object Backends:
       expected(size)(one(_)).filter(_ > 20),
       expected(size)(index => if one(index) < 0 then -one(index) else one(index)),
       tally(size)(one(_) > 40),
-      expected(size)(one(_) ^ 0x5a) )
+      expected(size)(one(_) ^ 0x5a),
+      Tests.places(size)(one(_) > 100) )
 
   def sequential(size: Int, part: Int): Results =
     import simdBackends.soundnessSimd
@@ -900,6 +1023,7 @@ object Backends:
     val stored: Data = Array.freeze(copy)
     val kept: Data = bytes.simd(byte => byte.filter(byte > 20).sweep)
     val output: Data = Duct.feed(bytes, Duct.simd[Byte](byte => byte ^ 0x5a))
+    val found: Array[Ordinal]^{} = bytes.simd(byte => (byte > 100).positions)
 
     ( bytes.simd(byte => (byte > 40).count),
       bytes.simd(byte => (byte == 100).first),
@@ -907,7 +1031,8 @@ object Backends:
       kept.to[List],
       stored.to[List],
       cursor(1, size, part).simd(byte => (byte > 40).count),
-      output.to[List] )
+      output.to[List],
+      found.to[List] )
 
   def adaptive(size: Int, part: Int): Results =
     import simdBackends.adaptiveSimd
@@ -918,6 +1043,7 @@ object Backends:
     val stored: Data = Array.freeze(copy)
     val kept: Data = bytes.simd(byte => byte.filter(byte > 20).sweep)
     val output: Data = Duct.feed(bytes, Duct.simd[Byte](byte => byte ^ 0x5a))
+    val found: Array[Ordinal]^{} = bytes.simd(byte => (byte > 100).positions)
 
     ( bytes.simd(byte => (byte > 40).count),
       bytes.simd(byte => (byte == 100).first),
@@ -925,7 +1051,8 @@ object Backends:
       kept.to[List],
       stored.to[List],
       cursor(1, size, part).simd(byte => (byte > 40).count),
-      output.to[List] )
+      output.to[List],
+      found.to[List] )
 
   def vector(size: Int, part: Int): Results =
     import simdBackends.jdkIncubatorVector
@@ -936,6 +1063,7 @@ object Backends:
     val stored: Data = Array.freeze(copy)
     val kept: Data = bytes.simd(byte => byte.filter(byte > 20).sweep)
     val output: Data = Duct.feed(bytes, Duct.simd[Byte](byte => byte ^ 0x5a))
+    val found: Array[Ordinal]^{} = bytes.simd(byte => (byte > 100).positions)
 
     ( bytes.simd(byte => (byte > 40).count),
       bytes.simd(byte => (byte == 100).first),
@@ -943,7 +1071,8 @@ object Backends:
       kept.to[List],
       stored.to[List],
       cursor(1, size, part).simd(byte => (byte > 40).count),
-      output.to[List] )
+      output.to[List],
+      found.to[List] )
 
 // A collection which a loop can read, and cannot store into: it is `Vectorizable`, and has no
 // `Updatable`.

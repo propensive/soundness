@@ -70,6 +70,12 @@ sealed abstract class Lane[element]:
   def > (right: Lane.Operand[element]): Mask
   def >= (right: Lane.Operand[element]): Mask
 
+  // The position of each element, counted from where the loop began, as a lane of the same
+  // type as this one: `x() = x.index` numbers the elements of a collection. It wraps, or is
+  // rounded, as any number that large is when it is made a number of that type, so a lane of
+  // bytes is at position 0 again after 256 elements.
+  def index: Lane[element]
+
   // The lane of only those elements which satisfy a condition. It is not an operand: it is
   // reduced, to the sum, the least or the greatest of the elements which are there; or
   // swept, into an array of just those elements; or stored, where the condition holds.

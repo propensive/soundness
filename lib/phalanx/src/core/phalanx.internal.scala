@@ -114,6 +114,24 @@ object internal:
     fill(array.raw)
     Swept(Array.freeze(array))
 
+  // How the positions which a loop found leave it, as a swept lane does.
+  final class Located(val array: Array[Ordinal]^{})
+
+  // An array of `count` positions for a loop to fill, frozen once the loop has filled it.
+  def locate(count: Int)(fill: scala.Array[Ordinal]^ => Unit): Located =
+    val array: Array[Ordinal]^ = Array.allocate[Ordinal](count)
+    fill(array.raw)
+    Located(Array.freeze(array))
+
+  // The positions of the elements of one vector which satisfy a condition, from the bits of
+  // its mask: the lowest bit is the element at `origin`. They are written into `target` from
+  // `count` on, in order.
+  @tailrec
+  def scatter(bits: Long, origin: Int, target: scala.Array[Ordinal]^, count: Int): Unit =
+    if bits != 0L then
+      target(count) = Ordinal.zerary(origin + java.lang.Long.numberOfTrailingZeros(bits))
+      scatter(bits & (bits - 1L), origin, target, count + 1)
+
   // The marker which an inner binder leaves. It holds what the outermost binder needs of it:
   // the collection, its instance, and the lambda.
   def bound[collection, element, result]

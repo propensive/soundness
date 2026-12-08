@@ -54,3 +54,7 @@ sealed abstract class Mask:
   def all: Boolean
   def first: Optional[Ordinal]
   def last: Optional[Ordinal]
+
+  // The position of every element for which the mask holds, in order, as a collection of
+  // their own. Like a swept lane, it can only be the whole of what the lambda gives.
+  def positions: Array[Ordinal]^{}

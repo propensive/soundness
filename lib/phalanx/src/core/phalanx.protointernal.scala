@@ -74,6 +74,10 @@ object protointernal:
   enum Value:
     case Element(lane: Int)
     case Constant(index: Int)
+
+    // The position of each element, counted from where the loop began, as a value of the
+    // lanes' type. A kernel has it after the elements it loaded, as one more lane.
+    case Index
     case Binary(operator: Operator, left: Value, right: Value)
     case Negation(value: Value)
     case Complement(value: Value)
@@ -105,6 +109,16 @@ object protointernal:
   // reduction of that number.
   case class Store
     ( lane: Int, value: Value, condition: Optional[Condition], packed: Optional[Int] = Unset )
+
+  // The positions of the elements which satisfy a condition, which a loop gives as an array
+  // of their own. Each is written into `target` at the place given by the count of those
+  // before it, which is the reduction of the number `slot`. The loop is run twice: once to
+  // count them, so that the array can be made as long as it must be, when there is no target
+  // yet; and once to write them.
+  case class Locating
+    ( condition: Condition,
+      slot:      Int                                      = 0,
+      target:    Optional[Expr[scala.Array[Ordinal]^]]    = Unset )
 
   // The condition by which a value is filtered, if it is.
   def sifted(value: Value): Optional[Condition] = value match
@@ -140,7 +154,9 @@ object protointernal:
       sequential: Boolean,
       swept:      Optional[Value],
       permit:     Optional[Term],
-      dispatch:   Dispatch )
+      dispatch:   Dispatch,
+      located:    Optional[Locating] = Unset,
+      indexed:    Boolean            = false )
 
   // A local variable of the generated code: how it is read, and how it is assigned.
   class Variable[value](val read: Expr[value], val assign: Expr[value] => Expr[Unit])
@@ -163,6 +179,8 @@ object protointernal:
     var reduced: Boolean = false
     var tuple: Boolean = false
     var swept: Optional[Value] = Unset
+    var located: Optional[Condition] = Unset
+    var indexed: Boolean = false
     var sequential: Boolean = false
     var values: List[(Symbol, Value)] = List()
     var conditions: List[(Symbol, Condition)] = List()
@@ -289,6 +307,17 @@ object protointernal:
 
         case ident: Term.Ident if lane(ident).present =>
           lane(ident).lay(constant(ident))(Value.Element(_))
+
+        // Every lane of a loop is at the same position, so whose index it is does not matter.
+        case Term.Select(receiver, name) if laned(receiver) && name.s == "index" =>
+          whole(receiver)
+
+          if duct then
+            val message = m"the lambda of a duct cannot use the position of an element"
+            halt(message, stripped.position)
+
+          indexed = true
+          Value.Index
 
         case ident: Term.Ident if ident.symbol.lay(false)(find(values, _).present) =>
           ident.symbol.let(find(values, _)).or(constant(ident))
@@ -506,6 +535,17 @@ object protointernal:
         swept = value(receiver)
         Unset
 
+      case Term.Select(receiver, name) if masked(receiver) && name.s == "positions" =>
+        if sequential then
+          val message =
+            m"the positions in a source which arrives in parts cannot be made into an array"
+
+          halt(message, term.position)
+
+        reduce(List(), false, term)
+        located = condition(receiver)
+        Unset
+
       case other =>
         if statement(other, Unset) then Unset else reduction(other).lay(several(other)): found =>
           reduce(List(found), false, other)
@@ -661,7 +701,8 @@ object protointernal:
 
     Plan
       ( sort, written(binders, 0), constants, stores, List.concat(reductions, counts(reductions)),
-        List.size(reductions), tuple, sequential, swept, permit, dispatch )
+        List.size(reductions), tuple, sequential, swept, permit, dispatch,
+        located.let(Locating(_)), indexed )
 
   // What is known of a kind: the type of its elements; the type of a variable wide enough
   // to accumulate them in, which for bytes and shorts is `Int`, as their arithmetic is; and
@@ -797,6 +838,8 @@ object protointernal:
         if found.swept.present then
           '{${assemble[element, phalanx.internal.Swept[element]](found)}.array}.untyped
           . narrow[Any]
+        else if found.located.present then
+          '{${assemble[element, phalanx.internal.Located](found)}.array}.untyped.narrow[Any]
         else
           val results: List[Type] = List.map(shown(found), resultType[element])
 
@@ -974,6 +1017,9 @@ object protointernal:
       case Value.Constant(_) =>
         ()
 
+      case Value.Index =>
+        ()
+
       case Value.Binary(_, left, right) =>
         read(left)
         read(right)
@@ -1013,6 +1059,8 @@ object protointernal:
       read(store.value)
       store.condition.let(tested(_))
 
+    plan.located.let(_.condition).let(tested(_))
+
     List.iterator(plan.reductions).foreach:
       case Reduction.Sum(inner)     => read(inner)
       case Reduction.Minimum(inner) => read(inner)
@@ -1049,6 +1097,16 @@ object protointernal:
 
     if List.size(plan.stores) > 0 || List.size(plan.reductions) == 0 then Unset
     else recur(plan.reductions, accumulators)
+
+  // A position, as a value of a kind: it wraps, or is rounded, as any number that large is
+  // when it is made one of that kind.
+  def positional(kind: Kind, position: Expr[Int])(using Quotes): Term = kind match
+    case Kind.Bytes   => '{$position.toByte}.untyped
+    case Kind.Shorts  => '{$position.toShort}.untyped
+    case Kind.Ints    => position.untyped
+    case Kind.Longs   => '{$position.toLong}.untyped
+    case Kind.Floats  => '{$position.toFloat}.untyped
+    case Kind.Doubles => '{$position.toDouble}.untyped
 
   // The arithmetic of one element. An operator is the elements' own, found as the compiler
   // would find it; for bytes and shorts, whose arithmetic is that of `Int`, what it gives is
@@ -1131,6 +1189,7 @@ object protointernal:
     value match
       case Value.Element(lane)   => List.at(lanes, lane)
       case Value.Constant(index) => List.at(constants, index)
+      case Value.Index           => List.at(lanes, List.size(lanes) - 1)
 
       case Value.Binary(operator, left0, right0) =>
         val left = scalar(kind, left0, lanes, constants).untyped
@@ -1228,7 +1287,13 @@ object protointernal:
         case _ =>
           List()
 
-    lets[element, Unit](loads(0, arrays, offsets)): lanes =>
+    val loaded: List[Expr[element]] = loads(0, arrays, offsets)
+
+    val every: List[Expr[element]] =
+      if !plan.indexed then loaded
+      else List.append(loaded, positional(kind, '{$base + $index}).narrow[element].expr)
+
+    lets[element, Unit](every): lanes =>
       val values = List.map(plan.stores, store => scalar(kind, store.value, lanes, constants))
 
       def guard(store: Store): Expr[Boolean] =
@@ -1319,9 +1384,24 @@ object protointernal:
               case _ =>
                 List()
 
+          // The position of an element which is being located goes after those found before
+          // it, of which the count is taken before this element is added to it.
+          val placed: List[Expr[Unit]] = plan.located.lay(List()): locating =>
+            locating.target.lay(List()): target =>
+              val found: Expr[Int] = List.at(accumulators, locating.slot).count
+
+              val place: Expr[Unit] =
+                ' {
+                    if ${test(kind, locating.condition, lanes, constants)}
+                    then $target($found) = Ordinal.zerary($base + $index)
+                  }
+
+              List(place)
+
           sequence:
             List.concat
-              ( writes(plan.stores, values, guards), updates(plan.reductions, accumulators) )
+              ( List.concat(writes(plan.stores, values, guards), placed),
+                updates(plan.reductions, accumulators) )
 
   // What the loop gives, from what it has accumulated over `length` elements.
   private def outcome[element: Lucid, result: Lucid]
@@ -1664,8 +1744,37 @@ object protointernal:
 
         case _ =>
           let[Int, result](least(lengths)): length =>
-            def plain: Expr[result] =
+            def unswept: Expr[result] =
               kernels[element, result](plan, arrays, targets, offsets, length, constants)
+
+            // The positions of the elements which satisfy a condition are counted by one
+            // run of the loop, and written by a second into an array of that length.
+            def plain: Expr[result] = plan.located.lay(unswept): locating =>
+              val count: List[Reduction] = List(Reduction.Count(locating.condition))
+              val counting = plan.copy(reductions = count, visible = 1, located = Unset)
+
+              val built: Expr[phalanx.internal.Located] =
+                ' {
+                    val total: Int =
+                      $ {
+                          kernels[element, Int]
+                            ( counting, arrays, targets, offsets, length, constants )
+                        }
+
+                    phalanx.internal.locate(total): positions =>
+                      $ {
+                          val placing =
+                            plan.copy
+                              ( reductions = count,
+                                visible    = 0,
+                                located    = locating.copy(target = 'positions) )
+
+                          kernels[element, Unit]
+                            ( placing, arrays, targets, offsets, length, constants )
+                        }
+                  }
+
+              built.untyped.narrow[result].expr
 
             plan.swept.lay(plain): value =>
               // A swept lane is stored into an array of its own, which is one more

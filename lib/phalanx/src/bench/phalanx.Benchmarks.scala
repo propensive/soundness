@@ -256,6 +256,31 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
 
     kept + all.length - size
 
+  // The position of every newline, which is the index of its lines that a parser makes of a
+  // text. The plain loop counts them and then writes them, as the Phalanx loop does.
+  def placesPhalanx(): Int = text.simd(byte => (byte == '\n').positions).length
+
+  def placesPlain(): Int =
+    var count = 0
+    var index = 0
+
+    while index < size do
+      if text(index) == '\n' then count += 1
+      index += 1
+
+    val places = new scala.Array[Int](count)
+    var next = 0
+    index = 0
+
+    while index < size do
+      if text(index) == '\n' then
+        places(next) = index
+        next += 1
+
+      index += 1
+
+    places.length
+
   def highPhalanx(): Int = readings.simd(x => x.filter(x > 900).total)
 
   def highPlain(): Int =
@@ -368,6 +393,15 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
     . over(Loop):
         case Loop.Phalanx => '{ phalanx.Benchmarks.keptPhalanx() }
         case Loop.Plain   => '{ phalanx.Benchmarks.keptPlain() }
+
+    bench(m"Find the position of every newline in 64 KiB of text")
+      ( target = 1*Second,
+        baseline = Loop.Plain,
+        comparison = Baseline(compare = Min) )
+
+    . over(Loop):
+        case Loop.Phalanx => '{ phalanx.Benchmarks.placesPhalanx() }
+        case Loop.Plain   => '{ phalanx.Benchmarks.placesPlain() }
 
     bench(m"Sum the ints above a bound among 16384")
       ( target = 1*Second,
