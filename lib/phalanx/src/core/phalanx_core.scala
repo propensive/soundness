@@ -55,7 +55,7 @@ import zephyrine.*
 // is lent to the loop, since the instance's `entrust` takes an exclusive reference.
 extension [collection](inline source: collection)
   transparent inline def simd[element, result]
-    ( using inline vectorizable: collection is Vectorizable by element in Data )
+    ( using inline vectorizable: collection is Vectorizable by element )
     ( inline body: phalanx.internal.Scope ?=> Lane[element] => result )
   :   Any =
 

@@ -1195,17 +1195,16 @@ object protointernal:
           def reading: Expr[result] =
             val lambda =
               ' {
-                  (region: Region[Data]) => (range: Interval in region.type) =>
-                    region.borrow[result](range): (array, offset, length) =>
-                      $ {
-                          nest
-                            ( rest,
-                              List.append(arrays, 'array),
-                              List.append(targets, Unset),
-                              List.append(offsets, 'offset),
-                              List.append(lengths, 'length),
-                              constants )
-                        }
+                  (array: scala.Array[Byte], offset: Int, length: Int) =>
+                    $ {
+                        nest
+                          ( rest,
+                            List.append(arrays, 'array),
+                            List.append(targets, Unset),
+                            List.append(offsets, 'offset),
+                            List.append(lengths, 'length),
+                            constants )
+                      }
                 }
 
             Term.Apply
@@ -1217,17 +1216,16 @@ object protointernal:
           if !binder.stored then reading else
             val lambda =
               ' {
-                  (slate: Slate[Data]) => (space: Interval in slate.type) =>
-                    slate.borrow[result](space): (array, offset, length) =>
-                      $ {
-                          nest
-                            ( rest,
-                              List.append(arrays, 'array),
-                              List.append(targets, 'array),
-                              List.append(offsets, 'offset),
-                              List.append(lengths, 'length),
-                              constants )
-                        }
+                  (array: scala.Array[Byte]^, offset: Int, length: Int) =>
+                    $ {
+                        nest
+                          ( rest,
+                            List.append(arrays, 'array),
+                            List.append(targets, 'array),
+                            List.append(offsets, 'offset),
+                            List.append(lengths, 'length),
+                            constants )
+                      }
                 }
 
             Term.Apply
@@ -1340,24 +1338,23 @@ object protointernal:
           variable[Int, result]('{0}): base =>
             val lambda =
               ' {
-                  (region: Region[Data]) => (range: Interval in region.type) =>
-                    region.borrow[Int](range): (array, offset, length) =>
-                      $ {
-                          def stretch(vector: Boolean): Expr[Int] =
-                            part(plan, 'array, 'offset, 'length, constants, carried, base, vector)
+                  (array: scala.Array[Byte], offset: Int, length: Int) =>
+                    $ {
+                        def stretch(vector: Boolean): Expr[Int] =
+                          part(plan, 'array, 'offset, 'length, constants, carried, base, vector)
 
-                          if !Vectors.generated then stretch(false) else
-                            ' {
-                                if Engine.vectorized && length >= 16 then
-                                  val vectors: phalanx.internal.Kernel[Int] =
-                                    new phalanx.internal.Kernel[Int]:
-                                      def run(): Int = ${stretch(true)}
+                        if !Vectors.generated then stretch(false) else
+                          ' {
+                              if Engine.vectorized && length >= 16 then
+                                val vectors: phalanx.internal.Kernel[Int] =
+                                  new phalanx.internal.Kernel[Int]:
+                                    def run(): Int = ${stretch(true)}
 
-                                  vectors.run()
-                                else
-                                  ${stretch(false)}
-                              }
-                        }
+                                vectors.run()
+                              else
+                                ${stretch(false)}
+                            }
+                      }
                 }
 
             val swept: Expr[Unit] =

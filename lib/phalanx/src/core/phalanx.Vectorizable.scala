@@ -39,66 +39,63 @@ import denominative.*
 import prepositional.*
 import zephyrine.*
 
-// What can be taken into a SIMD loop. `Operand` is the element, and `Medium` the Zephyrine
-// medium whose storage holds it. An instance is one of two kinds, which say how the storage
-// is reached, and so what a loop over it may do.
+// What can be taken into a SIMD loop. `Operand` is the element. An instance is one of two
+// kinds, which say how the storage is reached, and so what a loop over it may do. Either way
+// the loop is lent the array which holds the elements, with the offset and the length of the
+// stretch it may use, only for as long as it runs; an instance gets them from one of
+// Zephyrine's windows, a `Region` or a `Slate`, so that the stretch is in range by
+// construction.
 object Vectorizable:
-  // A collection which is all there at once: its storage is lent whole, for as long as the
-  // loop runs, and the loop never holds it afterwards. A loop which only reads the collection
-  // is lent a Zephyrine `Region`, with the extent which may be read, and one which stores
-  // into it a `Slate`, which can only be had of an exclusive reference: so a frozen collection
-  // can be read by a loop, but never written. Several of these can be in one loop, each
-  // read at the same position.
+  // A collection which is all there at once. A loop which only reads it is lent its array to
+  // read, and one which stores into it is lent the array exclusively, which only an exclusive
+  // reference to the collection allows: so a frozen collection can be read by a loop, but
+  // never written. Several of these can be in one loop, each read at the same position.
   trait Contiguous extends Vectorizable:
     def lend[result](collection: Self^{caps.any.rd})
-      ( lambda: (region: Region[Medium]) => (Interval in region.type) => result )
+      ( lambda: (scala.Array[Operand], Int, Int) => result )
     :   result
 
-    def entrust[result](collection: Self^)
-      ( lambda: (slate: Slate[Medium]) => (Interval in slate.type) => result )
+    def entrust[result](collection: Self^)(lambda: (scala.Array[Operand]^, Int, Int) => result)
     :   result
 
-  // A source whose elements arrive in parts, such as a cursor: each part is lent in turn, as
-  // a `Region`, to a lambda which gives the number of its elements it has taken. If it takes
-  // fewer than it was lent, the loop has all it needs: nothing more is asked of the source,
-  // which is left at the first element not taken. A loop over such a source has no other
-  // collection, since the parts of two would not line up, and cannot store.
+  // A source whose elements arrive in parts, such as a cursor: each part is lent in turn to
+  // a lambda which gives the number of its elements it has taken. If it takes fewer than it
+  // was lent, the loop has all it needs: nothing more is asked of the source, which is left
+  // at the first element not taken. A loop over such a source has no other collection, since
+  // the parts of two would not line up, and cannot store.
   trait Sequential extends Vectorizable:
-    def sweep(source: Self^)
-      ( lambda: (region: Region[Medium]) => (Interval in region.type) => Int )
-    :   Unit
+    def sweep(source: Self^)(lambda: (scala.Array[Operand], Int, Int) => Int): Unit
 
-  given bytes: Array[Byte] is Contiguous:
-    type Operand = Byte
-    type Form = Data
+  // An array of any primitive type, frozen or not. Which of those types a loop can be
+  // compiled for is the macro's to say.
+  given primitives: [element <: AnyVal] => Array[element] is Contiguous:
+    type Operand = element
 
-    def lend[result](collection: Array[Byte]^{caps.any.rd})
-      ( lambda: (region: Region[Data]) => (Interval in region.type) => result )
+    def lend[result](collection: Array[element]^{caps.any.rd})
+      ( lambda: (scala.Array[element], Int, Int) => result )
     :   result =
 
-      Region.spanning[result](collection)(lambda)
+      Region.spanning[element, result](collection): region =>
+        range => region.borrow[result](range)(lambda)
 
-    def entrust[result](collection: Array[Byte]^)
-      ( lambda: (slate: Slate[Data]) => (Interval in slate.type) => result )
+    def entrust[result](collection: Array[element]^)
+      ( lambda: (scala.Array[element]^, Int, Int) => result )
     :   result =
 
-      Slate.spanning[result](collection)(lambda)
+      Slate.spanning[element, result](collection): slate =>
+        space => slate.borrow[result](space)(lambda)
 
   // A cursor is read from where it stands. What it has buffered is one part; the next is
   // asked for only when the loop has taken the whole of the last, so a search which finds
   // its element never waits for input which comes after it.
   given cursor: [cap^] => Cursor[Data, cap] is Sequential:
     type Operand = Byte
-    type Form = Data
 
-    def sweep(source: Cursor[Data, cap]^)
-      ( lambda: (region: Region[Data]) => (Interval in region.type) => Int )
-    :   Unit =
-
+    def sweep(source: Cursor[Data, cap]^)(lambda: (scala.Array[Byte], Int, Int) => Int): Unit =
       def recur(): Unit =
         if source.more then
           val size = source.available
-          val taken = source.lend[Int](lambda)
+          val taken = source.lend[Int](region => range => region.borrow[Int](range)(lambda))
           source.skip(taken)
           if taken >= size then recur()
 
@@ -109,17 +106,16 @@ object Vectorizable:
   // the loop did not take, for whatever reads it next.
   given stream: (buffering: Buffering) => (Stream[Data] over Credit) is Sequential:
     type Operand = Byte
-    type Form = Data
 
     def sweep(source: (Stream[Data] over Credit)^)
-      ( lambda: (region: Region[Data]) => (Interval in region.type) => Int )
+      ( lambda: (scala.Array[Byte], Int, Int) => Int )
     :   Unit =
 
       val block = buffering.transfer(Substrate.Bytes)
 
       def recur(): Unit = source.refill(Credit(block)) match
         case count: Int =>
-          val taken = source.lend[Int](lambda)
+          val taken = source.lend[Int](region => range => region.borrow[Int](range)(lambda))
           source.skip(taken)
           if taken >= count then recur()
 
@@ -128,5 +124,4 @@ object Vectorizable:
 
       recur()
 
-trait Vectorizable extends Typeclass, Operable, Formal:
-  type Medium = Form
+trait Vectorizable extends Typeclass, Operable

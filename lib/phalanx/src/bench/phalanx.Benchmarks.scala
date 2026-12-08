@@ -108,7 +108,7 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
 
   // The words are read from the text's own array, which a region lends for the scan.
   def stopSwar(): Int =
-    Region.spanning[Int](text): region =>
+    Region.spanning[Byte, Int](text): region =>
       range =>
         region.borrow(range): (raw, start, length) =>
           val quote = Words.replicate('"')
