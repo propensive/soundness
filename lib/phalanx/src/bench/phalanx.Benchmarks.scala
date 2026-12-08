@@ -55,8 +55,9 @@ import zephyrine.{Cursor, Region, Words}
 // eight-bytes-at-a-time loop over `zephyrine.Words` which the parsers use today.
 //
 // The Phalanx rows run their vector kernels only in a JVM started with
-// `--add-modules jdk.incubator.vector`, which `JDK_JAVA_OPTIONS` passes to the JVM that takes
-// the measurements; without it they measure the sequential kernels, and `run` says which.
+// `--add-modules jdk.incubator.vector`, which `etc/ci/fume-run.sh` asks for; with
+// `SOUNDNESS_SEQUENTIAL_SIMD` set it does not, and they measure the sequential kernels. `run`
+// says which.
 enum Loop:
   case Phalanx, Plain, Swar, Seek
 

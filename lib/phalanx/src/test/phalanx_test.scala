@@ -40,7 +40,8 @@ import zephyrine.{Region, Slate}
 // function which generated the data, and at every length from none to several vectors' worth,
 // so that the whole vectors, the elements left over, and the loops which have neither are all
 // covered. Whether the vector kernels ran is reported, since a JVM started without
-// `jdk.incubator.vector` runs only the sequential ones, and passes.
+// `jdk.incubator.vector` runs only the sequential ones, and passes: `etc/ci/fume-run.sh` asks
+// for the module unless `SOUNDNESS_SEQUENTIAL_SIMD` is set.
 object Tests extends Suite("simd", m"Phalanx tests"):
   import simdBackends.adaptiveSimd
 
