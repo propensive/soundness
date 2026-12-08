@@ -703,6 +703,24 @@ object Tests extends Suite("dag", m"Acyclicity Tests"):
         (table(reached), reached.has(3), reached.has(2))
       . assert(_ == (t"IntRoster", false, true))
 
+      test(m"a graph of texts mapped to integers is searched unboxed"):
+        val lengths = parts.map(_.length)
+        val reached = unsafely(lengths.reachable(4))
+        (table(reached), reached.has(5), lengths.size)
+      . assert(_ == (t"IntRoster", true, 2))
+
+      test(m"a graph of integers mapped to texts is searched in the generic table"):
+        val named = Dag(2 -> 1, 3 -> 2).map { scene => if scene < 3 then t"early" else t"late" }
+        val reached = unsafely(named.reachable(t"late"))
+        (table(reached) == t"IntRoster", reached.size)
+      . assert(_ == (false, 2))
+
+      test(m"a graph whose nodes are replaced by graphs of integers is unboxed"):
+        val expanded = parts.flatMap { part => Dag(part.length -> part.length*10) }
+        val reached = unsafely(expanded.reachable(4))
+        (table(reached), reached.has(40), reached.has(50))
+      . assert(_ == (t"IntRoster", true, true))
+
       test(m"a graph made for a wider node type takes that type"):
         val wider: Dag[Int | Text] = Dag(2 -> 1, 3 -> 2)
         table(wider.reachable(3)) == t"IntRoster"

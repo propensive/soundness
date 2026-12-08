@@ -205,6 +205,12 @@ final class Dag[node] private[acyclicity]
     then abort(Dag.Error(Dag.Error.Reason.Cyclic))
     else new Dag(including(to).adjacency.updated(from, adjacency.getOrElse(from, sci.Set()) + to))
 
+  // Renames the nodes, answering a `Digraph`, since two nodes may merge into a cycle. A method
+  // here as well as the `Mappable` instance, for the reason `Digraph#map` gives: it takes the
+  // shape of the new nodes' table where the call is written.
+  def map[node2](lambda: node => node2)(using Map.Shape[node2, Any]): Digraph[node2] =
+    digraph.renamed(lambda)
+
   @targetName("addEdge")
   infix def + (edge: (node, node)): Digraph[node] = digraph + edge
 
@@ -249,7 +255,7 @@ final class Dag[node] private[acyclicity]
 
   // Substitutes a graph for each node: the nodes of `lambda(a)` point at every node of
   // `lambda(b)` for each edge `a -> b`, and at their own successors within `lambda(a)`.
-  def flatMap[node2](lambda: node => Dag[node2]): Digraph[node2] =
+  def flatMap[node2](lambda: node => Dag[node2])(using Map.Shape[node2, Any]): Digraph[node2] =
     val builder = scm.LinkedHashMap[node2, sci.Set[node2]]()
 
     adjacency.foreach: (node, targets) =>

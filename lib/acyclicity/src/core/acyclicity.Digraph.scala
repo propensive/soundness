@@ -214,7 +214,16 @@ final class Digraph[node] private[acyclicity]
 
   // Renames the nodes (the `Mappable` instance's `map`); where two nodes map to one, their edges
   // are united rather than one set being lost, and the result may therefore contain a cycle.
-  private[acyclicity] def renamed[node2](lambda: node => node2): Digraph[node2] =
+  // Renames the nodes; two which are given the same name merge, with their edges united. A
+  // method here rather than the `Mappable` instance alone, which generic code still finds:
+  // a typeclass's `map` has no place for the shape of the new nodes' table, and this takes
+  // it where the call is written, with the new node type known.
+  def map[node2](lambda: node => node2)(using Map.Shape[node2, Any]): Digraph[node2] =
+    renamed(lambda)
+
+  private[acyclicity] def renamed[node2](lambda: node => node2)(using Map.Shape[node2, Any])
+  :   Digraph[node2] =
+
     val builder = scm.LinkedHashMap[node2, sci.Set[node2]]()
 
     adjacency.foreach: (node, targets) =>
