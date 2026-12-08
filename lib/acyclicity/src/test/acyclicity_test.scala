@@ -653,3 +653,57 @@ object Tests extends Suite("dag", m"Acyclicity Tests"):
       test(m"a layer's links are pairs of positions in the two layers"):
         diamond.layered.links.at(Prim)
       . assert(_ == List((0, 0), (0, 1)))
+
+    suite(m"Graphs searched in the table of their nodes"):
+      def table(collection: Any): Text = collection.getClass.getSimpleName.nn.tt
+
+      // Each scene depends on the two before it.
+      val scenes: Dag[Int] =
+        Dag((3 to 40).flatMap { scene => scala.Seq(scene -> (scene - 1), scene -> (scene - 2)) }*)
+      val parts: Dag[Text] = Dag(t"Lear" -> t"Kent", t"Kent" -> t"Edgar", t"Lear" -> t"Edgar")
+
+      test(m"what an integer node reaches is an unboxed set"):
+        val reached = scenes.reachable(20)
+        (table(reached), reached.size, reached.has(1), reached.has(21))
+      . assert(_ == (t"IntRoster", 20, true, false))
+
+      test(m"what a text node reaches is the generic set"):
+        val reached = parts.reachable(t"Kent")
+        (table(reached) == t"IntRoster", reached.size, reached.has(t"Edgar"))
+      . assert(_ == (false, 2, true))
+
+      test(m"a graph of integers is ordered with dependencies first"):
+        var index = 0
+
+        val place = Map.build[Int, Int]: map =>
+          scenes.linearized.each: scene =>
+            map(scene) = index
+            index += 1
+
+        def at(scene: Int): Int = place.at(scene).or(-1)
+        (place.size, (3 to 40).forall { scene => at(scene) > at(scene - 1).max(at(scene - 2)) })
+      . assert(_ == (40, true))
+
+      test(m"an edge which would close a cycle of integers is refused"):
+        capture[Dag.Error](scenes.add(1, 40)).reason
+      . assert(_ == Dag.Error.Reason.Cyclic)
+
+      test(m"a cycle among integers is found"):
+        Digraph(1 -> 2, 2 -> 3, 3 -> 1).cycle
+      . assert(_ == List(1, 2, 3, 1))
+
+      test(m"a graph of integers keeps its table when frozen and thawed"):
+        val reached = scenes.freeze.snapshot.reachable(5)
+        (table(reached), reached.size)
+      . assert(_ == (t"IntRoster", 5))
+
+      test(m"a graph keeps its table when a node is added or bypassed"):
+        import dysasymptotics.linearScan
+        val reached = scenes.including(41).bypass(3).reachable(5)
+        (table(reached), reached.has(3), reached.has(2))
+      . assert(_ == (t"IntRoster", false, true))
+
+      test(m"a graph made for a wider node type takes that type"):
+        val wider: Dag[Int | Text] = Dag(2 -> 1, 3 -> 2)
+        table(wider.reachable(3)) == t"IntRoster"
+      . assert(_ == false)

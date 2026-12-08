@@ -65,7 +65,7 @@ import prepositional.*
 // `doc/standards/loops.md` sanctions — index arithmetic derived from the data — with the
 // invariant that bounds each stated above it.
 object Topology:
-  def apply[node](): Topology[node]^ = new Topology()
+  def apply[node]()(using Map.Shape[node, Any]): Topology[node]^ = new Topology()
 
   // Freezing consumes the handle: `consume` statically retires every writer, so the surviving
   // reference can drop its exclusivity without copying — the launder only forgets a capability
@@ -77,6 +77,7 @@ object Topology:
   // A frozen topology from an order (dependencies first) and the successor relation: nodes
   // arrive already ordered, so no edge needs reordering.
   private[acyclicity] def of[node](order: List[node], successors: node => sc.Iterator[node])
+    ( using Map.Shape[node, Any] )
   :   Topology[node]^{} =
 
     val topology: Topology[node]^ = new Topology()
@@ -93,7 +94,7 @@ object Topology:
 
   // A fresh, editable copy of a frozen topology.
   def apply[node](frozen: Topology[node]^{}): Topology[node]^ =
-    val topology: Topology[node]^ = new Topology()
+    val topology: Topology[node]^ = new Topology()(using frozen.shape)
     val nodes = List.iterator(frozen.linearized)
     while nodes.hasNext do topology.add(nodes.next())
     val again = List.iterator(frozen.linearized)
@@ -140,7 +141,7 @@ object Topology:
 
   // Thawing a persistent graph: nodes in topological order, so no edge needs reordering.
   def apply[node](dag: Dag[node]): Topology[node]^ =
-    val topology: Topology[node]^ = new Topology()
+    val topology: Topology[node]^ = new Topology()(using dag.shape)
     val order = List.iterator(dag.linearized)
     while order.hasNext do topology.add(order.next())
     val entries = dag.adjacency.iterator
@@ -180,6 +181,7 @@ object Topology:
     raw ^ (raw >>> 16)
 
 final class Topology[node] private[acyclicity]()
+  ( using private[acyclicity] val shape: Map.Shape[node, Any] )
 extends caps.ExclusiveCapability, caps.Stateful:
   private[acyclicity] var count: Int = 0       // ids allocated, removed ones included
   private[acyclicity] var living: Int = 0

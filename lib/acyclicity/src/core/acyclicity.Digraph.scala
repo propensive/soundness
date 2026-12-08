@@ -56,7 +56,7 @@ import vacuous.*
 object Digraph:
   // From edges alone: both ends of every edge become nodes, in order of first appearance.
   @targetName("fromEdges")
-  def apply[node](edges: (node, node)*): Digraph[node] =
+  def apply[node](edges: (node, node)*)(using Map.Shape[node, Any]): Digraph[node] =
     val builder = scm.LinkedHashMap[node, sci.Set[node]]()
 
     edges.foreach: (from, to) =>
@@ -70,7 +70,9 @@ object Digraph:
   // tuple built with `->` infers its right-hand type through the opaque alias, and only a free
   // variable then unifies with it.
   @targetName("fromPairs")
-  def apply[node, successors <: Set[node]](nodes: (node, successors)*): Digraph[node] =
+  def apply[node, successors <: Set[node]](nodes: (node, successors)*)(using Map.Shape[node, Any])
+  :   Digraph[node] =
+
     val builder = scm.LinkedHashMap[node, sci.Set[node]]()
 
     nodes.foreach: (node, targets) =>
@@ -82,15 +84,20 @@ object Digraph:
 
   // From a node set and each node's successors; a successor outside the set becomes a node.
   @targetName("fromNodes")
-  def apply[node](nodes: Set[node])(successors: node => Set[node]): Digraph[node] =
+  def apply[node](nodes: Set[node])(successors: node => Set[node])(using Map.Shape[node, Any])
+  :   Digraph[node] =
+
     new Digraph(Search.adjacency(Set.iterator(nodes), node => Set.iterator(successors(node))))
 
   @targetName("fromAdjacency")
-  def apply[node](adjacency: Map[node, Set[node]]): Digraph[node] =
+  def apply[node](adjacency: Map[node, Set[node]])(using Map.Shape[node, Any]): Digraph[node] =
     val successors = (node: node) => Set.iterator(Map.at(adjacency, node))
     Digraph.of(Search.adjacency(Set.iterator(Map.keys(adjacency)), successors))
 
-  private[acyclicity] def of[node](adjacency: sci.VectorMap[node, sci.Set[node]]): Digraph[node] =
+  private[acyclicity] def of[node](adjacency: sci.VectorMap[node, sci.Set[node]])
+    ( using Map.Shape[node, Any] )
+  :   Digraph[node] =
+
     new Digraph(adjacency)
 
   given nodal: [node] => (Digraph[node] is Nodal by node) = new Nodal:
@@ -133,7 +140,8 @@ object Digraph:
         self.renamed(lambda)
 
 final class Digraph[node] private[acyclicity]
-  ( private[acyclicity] val adjacency: sci.VectorMap[node, sci.Set[node]] ):
+  ( private[acyclicity] val adjacency: sci.VectorMap[node, sci.Set[node]] )
+  ( using private[acyclicity] val shape: Map.Shape[node, Any] ):
 
   private[acyclicity] lazy val transpose: sci.VectorMap[node, sci.Set[node]] =
     Search.transpose(adjacency.keysIterator, adjacency(_).iterator)
