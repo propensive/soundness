@@ -1,20 +1,13 @@
 jiku 2 language
 
-! Soundness configures behavior declaratively, through contextual values in scope rather
-! than through arguments threaded by hand or flags consulted at runtime. Choosing an
-! output format, an error strategy, a character encoding, or a particular implementation
-! is a matter of bringing the right `given` into scope, after which the choice applies
-! automatically to everything within that scope. Because the configuration is
-! declarative, it is independent of control flow and easy to reason about: what is in
-! scope determines what happens, wherever the affected code runs.
 @ 0 7 0 0ab709aefabb7c4c02133d0b67cc1901
-+ Soundness davranışı bildirimsel olarak, elle aktarılan argümanlar ya da çalışma zamanında
-+ başvurulan bayraklar yerine kapsamdaki bağlamsal değerler aracılığıyla yapılandırır. Bir
-+ çıktı biçimi, bir hata stratejisi, bir karakter kodlaması ya da belirli bir gerçekleme seçmek,
-+ doğru `given`'ı kapsama getirmekten ibarettir; ardından seçim, o kapsamdaki her şeye
-+ otomatik olarak uygulanır. Yapılandırma bildirimsel olduğu için
-+ denetim akışından bağımsızdır ve üzerinde akıl yürütmesi kolaydır: etkilenen kod nerede çalışırsa çalışsın,
-+ ne olacağını kapsamda ne olduğu belirler.
++ Bir davranış seçimi bir kez, görünür tek bir yerde yapılır ve erişimindeki her şeye uygulanır. Bir
++ çıktı biçimi, bir hata stratejisi, bir karakter kodlaması ya da belirli bir gerçekleme asla bir
++ program boyunca elle aktarılan bir argüman ve asla çalışma zamanında başvurulan bir bayrak değildir.
++ Soundness bunların her birini bağlamsal bir değer yapar: doğru `given`'ı kapsama getirmek, seçimi o
++ kapsamdaki tüm kod için yapar. Yapılandırma bildirimsel olduğu için denetim akışından bağımsızdır ve
++ üzerinde akıl yürütmesi kolaydır: etkilenen kod nerede çalışırsa çalışsın, ne olacağını kapsamda ne
++ olduğu belirler.
 
 @ 0 4 0 1bd3fad75da0c917098d8bf383270c31
 + **Yeniden düzenleme davranışı sessizce değiştirebilir.** Bir fonksiyonu başka bir dosyaya taşımak, onu

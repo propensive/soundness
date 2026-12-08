@@ -1,5 +1,13 @@
 jiku 2 language
 
+@ 0 6 0 036b79bb48a450e21f7c87d536f7ea72
++ Bir program, adımların yalın bir dizisi olarak okunur ve biçimi sorunun biçimini izler.
++ Başarısızlık, eşzamansızlık ve bağlamın hepsi oradadır ve hepsi denetlenir; yine de hiçbir değer,
++ diğerleriyle birlikte map ve flatMap edilmesi gereken bir sarmalayıcının içinde durmaz.
++ Soundness bu etkileri yeteneklerde ve türlerde taşır; böylece kod, bir değeri bir monad içinden
++ geçiren bir birleştirici zinciri olarak değil, sıradan kodun birleştiği gibi, çağrılarla,
++ bloklarla ve yerel değerlerle birleşir.
+
 % 0 1 0 12aee36031b98a1117906efbccbe4c2a
 
 @ 0 2 0 0e8ec6f97d8c682503985060b32c339d

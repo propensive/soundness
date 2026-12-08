@@ -1,20 +1,14 @@
 jiku 2 language
 
-! Soundness configures behavior declaratively, through contextual values in scope rather
-! than through arguments threaded by hand or flags consulted at runtime. Choosing an
-! output format, an error strategy, a character encoding, or a particular implementation
-! is a matter of bringing the right `given` into scope, after which the choice applies
-! automatically to everything within that scope. Because the configuration is
-! declarative, it is independent of control flow and easy to reason about: what is in
-! scope determines what happens, wherever the affected code runs.
 @ 0 7 0 0ab709aefabb7c4c02133d0b67cc1901
-+ Soundness configura il comportamento in modo dichiarativo, attraverso valori contestuali
-+ nell'ambito anziché attraverso argomenti passati a mano o flag consultate a runtime. Scegliere
-+ un formato di output, una strategia di errore, una codifica dei caratteri o una particolare
-+ implementazione significa portare nell'ambito il `given` giusto, dopodiché la scelta si applica
-+ automaticamente a tutto ciò che sta in quell'ambito. Poiché la configurazione è dichiarativa, è
-+ indipendente dal flusso di controllo e facile da ragionare: ciò che è nell'ambito determina ciò
-+ che accade, ovunque venga eseguito il codice interessato.
++ Una scelta di comportamento si fa una volta sola, in un unico punto ben visibile, e si applica a
++ tutto ciò che ne è alla portata. Un formato di output, una strategia di errore, una codifica dei
++ caratteri o una particolare implementazione non è mai un argomento passato a mano attraverso un
++ programma, e non è mai una flag consultata a runtime. Soundness fa di ciascuno un valore
++ contestuale: portare nell'ambito il `given` giusto compie la scelta per tutto il codice che sta in
++ quell'ambito. Poiché la configurazione è dichiarativa, è indipendente dal flusso di controllo e
++ facile da ragionare: ciò che è nell'ambito determina ciò che accade, ovunque venga eseguito il
++ codice interessato.
 
 @ 0 4 0 1bd3fad75da0c917098d8bf383270c31
 + **Il refactoring può cambiare il comportamento in silenzio.** Spostare una funzione in un altro

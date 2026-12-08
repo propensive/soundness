@@ -1,27 +1,15 @@
 jiku 2 language
 
-! Soundness uses infix types throughout, so that a type reads as a phrase rather than a
-! tangle of brackets. Written as prepositions and verbs — `Path on Linux`, `Html of
-! "br"`, `Text is Decodable in Json`, `Quantity is Multiplicable by Duration`, a method
-! that `raises Http.Error` or `logs Exec.Event` — they let a signature say in plain words
-! what a value is and what an operation needs, which is part of making code read like
-! [elegant prose](elegant-prose.md). Their real power is that they
-! [compose](composability.md): each adds one more clause to a type without nesting, so
-! `Html.Element of "ul" over "li" in Whatwg` builds up exactly as an English description
-! would, and the same `of`, `in`, `by`, or `over` carries the same meaning wherever it
-! appears. A reader who has understood one such type can read the next by analogy, and a
-! writer can describe a precise type by naming its parts in turn rather than assembling a
-! deeply parameterized one.
 @ 0 12 0 03cc4cb32a917cc603a155b6393d39da
-+ Soundness usa tipi infissi ovunque, in modo che un tipo si legga come una frase anziché come un
-+ groviglio di parentesi. Scritti come preposizioni e verbi — `Path on Linux`, `Html of "br"`,
-+ `Text is Decodable in Json`, `Quantity is Multiplicable by Duration`, un metodo che
-+ `raises Http.Error` o `logs Exec.Event` — permettono a una firma di dire a parole semplici che cos'è
-+ un valore e di che cosa ha bisogno un'operazione, il che contribuisce a far leggere il codice come
-+ [prosa elegante](elegant-prose.md). La loro vera forza è che si [compongono](composability.md):
++ Un tipo si legge come una frase, e dice a parole semplici che cos'è un valore e di che cosa ha
++ bisogno un'operazione. Soundness scrive i suoi tipi in forma infissa ovunque, come preposizioni e
++ verbi — `Path on Linux`, `Html of "br"`, `Text is Decodable in Json`,
++ `Quantity is Multiplicable by Duration`, un metodo che `raises Http.Error` o `logs Exec.Event` — là
++ dove le parentesi annidate formerebbero un groviglio, il che contribuisce a far leggere il codice
++ come [prosa elegante](elegant-prose.md). La loro vera forza è che si [compongono](composability.md):
 + ciascuno aggiunge un'ulteriore clausola a un tipo senza annidamento, così
-+ `Html.Element of "ul" over "li" in Whatwg` si costruisce esattamente come farebbe una descrizione
-+ in inglese, e lo stesso `of`, `in`, `by` o `over` porta lo stesso significato ovunque compaia. Un
++ `Html.Element of "ul" over "li" in Whatwg` si costruisce esattamente come farebbe una descrizione in
++ inglese, e lo stesso `of`, `in`, `by` o `over` porta lo stesso significato ovunque compaia. Un
 + lettore che ha capito uno di questi tipi può leggere il successivo per analogia, e chi scrive può
 + descrivere un tipo preciso nominandone le parti una dopo l'altra anziché assemblarne uno
 + profondamente parametrizzato.

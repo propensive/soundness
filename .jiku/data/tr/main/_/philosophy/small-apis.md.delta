@@ -1,5 +1,14 @@
 jiku 2 language
 
+@ 0 6 0 03cd65d591242b0c1aff64b52fc1b166
++ Bir şeyi yapmanın tek bir bariz yolu olduğunda öğrenilecek daha az, hatırlanacak daha az şey
++ vardır ve yanlış varyanta uzanma olasılığı daha düşüktür. Soundness, bir işleme tek bir ad
++ vererek API'lerini küçük tutar. Tek bir çok biçimli
++ metot (`read`, `as`, `show`), yalnızca neye uygulandıklarında farklılaşan bir neredeyse-kopyalar
++ ailesi yerine, onu destekleyen her türe hizmet eder. Bir API'nin yapabileceklerinin genişliği,
++ sunduğu metot sayısından
++ değil, kapsadığı türlerin yelpazesinden gelir.
+
 @ 0 10 0 15bfd0453f66c18f012963d89268bb5b
 + column  Yaptığı
 + column  Tür sınıfı

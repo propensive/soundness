@@ -1,5 +1,13 @@
 jiku 2 language
 
+@ 0 5 0 07bf979a0e4bb8780a20e0133d6cdd68
++ Um erro diz exatamente o que deu errado: o que era esperado, o que foi encontrado e onde. No
++ Soundness, um erro é um valor imutável que carrega esses detalhes por inteiro, e nunca uma
++ simples mensagem ou um código opaco. Como esses detalhes são dados estruturados, eles podem ser
++ inspecionados, renderizados de forma legível para uma pessoa ou casados por código de
++ tratamento, e a mesma riqueza que ajuda um desenvolvedor a diagnosticar uma falha permite que um
++ programa responda a ela com precisão.
+
 @ 0 5 0 0d9fb50b0e765b46144f2f79a2990494
 + Um handler que casa pela estrutura é verificado pelo compilador — um motivo renomeado quebra o
 + casamento, e não o comportamento em produção — e pode ser exatamente tão discriminante quanto a

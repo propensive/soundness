@@ -1,5 +1,13 @@
 jiku 2 language
 
+@ 0 6 0 12c3650544bab900008f5bab452ce1ef
++ Seseorang yang memahami domainnya dapat membaca sebuah metode dengan lantang dan memahami apa yang
++ dilakukannya. Kode dalam Soundness seharusnya terbaca seperti prosa yang elegan, dan inilah tujuan
++ yang dilayani oleh beberapa prinsip lainnya: [gaya langsung](direct-style.md), [penamaan](naming.md)
++ yang cermat, [API kecil](small-apis.md), dan [signature jujur](honest-signatures.md) semuanya ada
++ agar makna kode muncul ke permukaan dan mesinnya surut ke belakang. Kejelasan bagi pembaca
++ diperlakukan sebagai tujuan utama desain, bukan sebagai efek samping yang kebetulan menguntungkan.
+
 @ 0 9 0 0461068ad0e5dbd109811255608ad08b
 + Prosa dapat dipelajari melalui analogi, demikian pula API yang dirancang dengan baik. Pembaca yang
 + telah melihat `text.read[Json]` seharusnya dapat menebak dengan benar bahwa `text.read[Markdown]`

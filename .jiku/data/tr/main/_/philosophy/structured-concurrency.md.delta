@@ -1,18 +1,13 @@
 jiku 2 language
 
-! Concurrency in Soundness is structured: tasks are spawned within a scope that owns
-! them, and that scope does not complete until its tasks have. A failure in one task
-! reaches the code that awaits it rather than vanishing unnoticed, and
-! canceling a scope cancels everything beneath it. Concurrent lifetimes nest like the
-! blocks of ordinary code, so parallel work has the same clear beginning and end as
-! sequential work, and no task outlives the scope that launched it.
 @ 0 6 0 117c3fccee64b15d17cb28b5383042eb
-+ Soundness'ta eşzamanlılık yapılandırılmıştır: görevler, onların sahibi olan bir kapsam içinde
-+ başlatılır ve bu kapsam, görevleri tamamlanmadan tamamlanmaz. Bir görevdeki hata
-+ fark edilmeden kaybolmak yerine onu bekleyen koda ulaşır ve
++ Hiçbir görev ona ihtiyaç duyan işten uzun yaşamaz ve bir görevdeki hiçbir hata fark edilmeden
++ kaybolmaz. Soundness'ta eşzamanlılık yapılandırılmıştır: görevler, onların sahibi olan bir kapsam
++ içinde başlatılır ve bu kapsam, görevleri tamamlanmadan tamamlanmaz. Bir görevdeki hata
++ onu bekleyen koda ulaşır ve
 + bir kapsamı iptal etmek altındaki her şeyi iptal eder. Eşzamanlı yaşam süreleri sıradan kodun
 + blokları gibi iç içe geçer; böylece paralel iş de sıralı iş kadar net bir başlangıca ve sona
-+ sahiptir ve hiçbir görev onu başlatan kapsamdan uzun yaşamaz.
++ sahiptir.
 
 @ 0 4 0 019259e8d8f8e5b7113c3318476125fd
 + column  Gövde bittiğinde hâlâ çalışan bir alt öğe

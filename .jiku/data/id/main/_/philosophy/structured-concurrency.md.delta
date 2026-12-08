@@ -1,18 +1,13 @@
 jiku 2 language
 
-! Concurrency in Soundness is structured: tasks are spawned within a scope that owns
-! them, and that scope does not complete until its tasks have. A failure in one task
-! reaches the code that awaits it rather than vanishing unnoticed, and
-! canceling a scope cancels everything beneath it. Concurrent lifetimes nest like the
-! blocks of ordinary code, so parallel work has the same clear beginning and end as
-! sequential work, and no task outlives the scope that launched it.
 @ 0 6 0 117c3fccee64b15d17cb28b5383042eb
-+ Konkurensi dalam Soundness bersifat terstruktur: tugas-tugas dijalankan di dalam sebuah cakupan yang
-+ memilikinya, dan cakupan itu tidak selesai sebelum tugas-tugasnya selesai. Kegagalan dalam satu tugas
-+ mencapai kode yang menunggunya, alih-alih lenyap tanpa disadari, dan membatalkan sebuah cakupan
-+ membatalkan segala sesuatu di bawahnya. Masa hidup konkuren bersarang seperti blok-blok kode biasa,
-+ sehingga pekerjaan paralel memiliki awal dan akhir yang sejelas pekerjaan sekuensial, dan tidak ada
-+ tugas yang hidup lebih lama daripada cakupan yang meluncurkannya.
++ Tidak ada tugas yang hidup lebih lama daripada pekerjaan yang membutuhkannya, dan tidak ada
++ kegagalan dalam sebuah tugas yang lenyap tanpa disadari. Konkurensi dalam Soundness bersifat
++ terstruktur: tugas-tugas dijalankan di dalam sebuah cakupan yang memilikinya, dan cakupan itu tidak
++ selesai sebelum tugas-tugasnya selesai. Kegagalan dalam satu tugas mencapai kode yang menunggunya,
++ dan membatalkan sebuah cakupan membatalkan segala sesuatu di bawahnya. Masa hidup konkuren bersarang
++ seperti blok-blok kode biasa, sehingga pekerjaan paralel memiliki awal dan akhir yang sejelas
++ pekerjaan sekuensial.
 
 @ 0 5 0 11d214f00e0320fe003754b2fbbc91d8
 + column  Impor

@@ -1,5 +1,15 @@
 jiku 2 language
 
+@ 0 6 0 0fd575cf47b50f8f141050558f51d3f8
++ El código que se demuestra correcto se ejecuta tan rápido como la versión sin comprobar que habría
++ escrito a mano un programador descuidado.
++ Soundness paga su seguridad en tiempo de compilación, no en tiempo de ejecución. Los tipos
++ opacos, la expansión inline y el cálculo a nivel de tipos hacen que las garantías que lleva un
++ tipo —las unidades de una magnitud, un nombre validado, una ruta comprobada— se compilen por lo
++ general en el valor desnudo que envuelven, sin asignar ningún objeto envoltorio y sin dejar
++ ninguna comprobación por ejecutar. Por tanto, la seguridad no es un impuesto sobre el
++ rendimiento.
+
 @ 0 3 0 03566b013a540b9118efea850ad75d97
 + Una afirmación sobre rendimiento que solo se enuncia tiende a dejar de ser cierta: se elimina una
 + anotación inline, un método de una clase de tipos deja de especializarse, y la garantía

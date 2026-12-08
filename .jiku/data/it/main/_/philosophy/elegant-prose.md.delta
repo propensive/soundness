@@ -1,5 +1,14 @@
 jiku 2 language
 
+@ 0 6 0 12c3650544bab900008f5bab452ce1ef
++ Chi conosce il dominio può leggere un metodo ad alta voce e capire che cosa fa. Il codice in
++ Soundness dovrebbe leggersi come prosa elegante, ed è questo lo scopo al servizio del quale stanno
++ diversi altri principi: lo [stile diretto](direct-style.md), la cura nella
++ [scelta dei nomi](naming.md), le [API piccole](small-apis.md) e le
++ [firme oneste](honest-signatures.md) esistono tutti affinché il significato del codice affiori in
++ superficie e il meccanismo passi in secondo piano. La chiarezza per il lettore è trattata come un
++ obiettivo primario del design, non come un suo fortunato effetto collaterale.
+
 @ 0 9 0 0461068ad0e5dbd109811255608ad08b
 + La prosa si impara per analogia, e così un'API ben progettata. Un lettore che ha visto
 + `text.read[Json]` dovrebbe indovinare correttamente che `text.read[Markdown]` analizza

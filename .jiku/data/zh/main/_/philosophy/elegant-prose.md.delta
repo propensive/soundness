@@ -1,5 +1,12 @@
 jiku 2 language
 
+@ 0 6 0 12c3650544bab900008f5bab452ce1ef
++ 了解该领域的人能把一个方法大声读出来，并理解它做什么。
++ Soundness 中的代码应当读起来像优雅的散文，这也是其他几项原则所服务的目标：
++ [直接风格](direct-style.md)、审慎的[命名](naming.md)、[小型 API](small-apis.md) 和[诚实签名](honest-signatures.md)的存在，
++ 都是为了让代码的含义浮现出来，让机制退居幕后。
++ 对读者的清晰被视为设计的首要目标，而不是设计的一个幸运的副作用。
+
 @ 0 9 0 0461068ad0e5dbd109811255608ad08b
 + 散文可以通过类比来学习，设计良好的 API 也是如此。
 + 见过 `text.read[Json]` 的读者应当能正确地猜到，`text.read[Markdown]` 解析 Markdown，

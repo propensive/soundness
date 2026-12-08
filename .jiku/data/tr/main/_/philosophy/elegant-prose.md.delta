@@ -1,5 +1,13 @@
 jiku 2 language
 
+@ 0 6 0 12c3650544bab900008f5bab452ce1ef
++ Alanı bilen biri bir metodu yüksek sesle okuyup ne yaptığını anlayabilir. Soundness'taki kod
++ zarif bir düzyazı gibi okunmalıdır ve diğer ilkelerin birkaçının hizmet ettiği amaç budur:
++ [doğrudan stil](direct-style.md), özenli [adlandırma](naming.md),
++ [küçük API'ler](small-apis.md) ve [dürüst imzalar](honest-signatures.md), hepsi
++ kodun anlamı yüzeye çıksın ve mekanizma geri plana çekilsin diye vardır. Okuyucu için açıklık,
++ tasarımın şanslı bir yan etkisi olarak değil, birincil hedefi olarak ele alınır.
+
 @ 0 9 0 0461068ad0e5dbd109811255608ad08b
 + Düzyazı benzetme yoluyla öğrenilebilir; iyi tasarlanmış bir API de öyle. Daha önce
 + `text.read[Json]` görmüş bir okuyucu, `text.read[Markdown]` ifadesinin Markdown ayrıştırdığını,

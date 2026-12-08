@@ -1,5 +1,14 @@
 jiku 2 language
 
+@ 0 6 0 0d5c578bbbdcb9120b5890e120b41de3
++ Eine Bibliothek lässt sich für sich allein übernehmen und kann sich ändern, ohne die anderen zu
++ stören. Voneinander unabhängige Module von Soundness hängen nicht direkt voneinander ab, selbst
++ wenn sie zusammenarbeiten müssen. Kleine gemeinsame Abstraktionen, nämlich Typklassen, die nur
++ beschreiben, was nötig ist, lassen zwei Module kooperieren, ohne dass eines vom anderen weiß.
++ Die nahtlose Integration, die Benutzer erleben, entsteht aus diesen gemeinsamen
++ Schnittstellen, nicht aus einem Geflecht harter Abhängigkeiten zwischen Komponenten, die getrennt
++ bleiben sollten.
+
 @ 0 3 0 0d3be60cae26986f1930931d4c47a5d8
 + Diese Marker sind klein, und es gibt nicht viele: `Instants`, `Durations`, `Dates`, `Paths`,
 + `Urls`, `HttpStreams` und eine Handvoll weitere. Jeder benennt ein Konzept, über das sich

@@ -1,5 +1,13 @@
 jiku 2 language
 
+@ 0 6 0 036b79bb48a450e21f7c87d536f7ea72
++ Ein Programm liest sich als geradlinige Folge von Schritten, und seine Gestalt folgt der Gestalt
++ des Problems. Fehlschlag, Asynchronität und Kontext sind alle vorhanden und alle geprüft, und
++ doch steckt kein Wert in einem Wrapper, der per Map und Flat-Map mit den anderen verknüpft werden
++ muss. Soundness trägt diese Effekte in Capabilities und in Typen, sodass sich Code so
++ zusammensetzen lässt wie gewöhnlicher Code, mit Aufrufen, Blöcken und lokalen Werten, und nicht
++ als Kette von Kombinatoren, die einen Wert durch eine Monade fädeln.
+
 % 0 1 0 12aee36031b98a1117906efbccbe4c2a
 
 @ 0 2 0 0e8ec6f97d8c682503985060b32c339d

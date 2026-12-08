@@ -1,20 +1,13 @@
 jiku 2 language
 
-! Soundness configures behavior declaratively, through contextual values in scope rather
-! than through arguments threaded by hand or flags consulted at runtime. Choosing an
-! output format, an error strategy, a character encoding, or a particular implementation
-! is a matter of bringing the right `given` into scope, after which the choice applies
-! automatically to everything within that scope. Because the configuration is
-! declarative, it is independent of control flow and easy to reason about: what is in
-! scope determines what happens, wherever the affected code runs.
 @ 0 7 0 0ab709aefabb7c4c02133d0b67cc1901
-+ O Soundness configura o comportamento de forma declarativa, por meio de valores contextuais no
-+ escopo, e não por argumentos passados à mão ou por flags consultadas em tempo de execução. Escolher
-+ um formato de saída, uma estratégia de erros, uma codificação de caracteres ou uma implementação
-+ específica é questão de trazer o `given` certo para o escopo, e a partir daí a escolha se aplica
-+ automaticamente a tudo dentro desse escopo. Como a configuração é declarativa, ela é independente
-+ do fluxo de controle e fácil de raciocinar: o que está no escopo determina o que acontece, onde
-+ quer que o código afetado execute.
++ Uma escolha de comportamento é feita uma única vez, em um único lugar visível, e se aplica a tudo
++ o que está ao seu alcance. Um formato de saída, uma estratégia de erros, uma codificação de
++ caracteres ou uma implementação específica nunca é um argumento passado à mão por um programa, e
++ nunca uma flag consultada em tempo de execução. O Soundness faz de cada um deles um valor
++ contextual: trazer o `given` certo para o escopo faz a escolha para todo o código desse escopo.
++ Como a configuração é declarativa, ela é independente do fluxo de controle e fácil de raciocinar:
++ o que está no escopo determina o que acontece, onde quer que o código afetado execute.
 
 @ 0 4 0 1bd3fad75da0c917098d8bf383270c31
 + **A refatoração pode mudar o comportamento silenciosamente.** Mover uma função para outro arquivo a

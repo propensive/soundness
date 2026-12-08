@@ -1,19 +1,13 @@
 jiku 2 language
 
-! Concurrency in Soundness is structured: tasks are spawned within a scope that owns
-! them, and that scope does not complete until its tasks have. A failure in one task
-! reaches the code that awaits it rather than vanishing unnoticed, and
-! canceling a scope cancels everything beneath it. Concurrent lifetimes nest like the
-! blocks of ordinary code, so parallel work has the same clear beginning and end as
-! sequential work, and no task outlives the scope that launched it.
 @ 0 6 0 117c3fccee64b15d17cb28b5383042eb
-+ Nebenläufigkeit ist in Soundness strukturiert: Aufgaben werden innerhalb eines Geltungsbereichs
-+ gestartet, der sie besitzt, und dieser Geltungsbereich endet erst, wenn seine Aufgaben beendet
-+ sind. Ein Fehlschlag in einer Aufgabe erreicht den Code, der auf sie wartet, statt unbemerkt zu
-+ verschwinden, und das Abbrechen eines Geltungsbereichs bricht alles darunter ab. Nebenläufige
++ Keine Aufgabe überdauert die Arbeit, die sie gebraucht hat, und kein Fehlschlag in einer Aufgabe
++ verschwindet unbemerkt. Nebenläufigkeit ist in Soundness strukturiert: Aufgaben werden innerhalb
++ eines Geltungsbereichs gestartet, der sie besitzt, und dieser Geltungsbereich endet erst, wenn
++ seine Aufgaben beendet sind. Ein Fehlschlag in einer Aufgabe erreicht den Code, der auf sie
++ wartet, und das Abbrechen eines Geltungsbereichs bricht alles darunter ab. Nebenläufige
 + Lebensdauern verschachteln sich wie die Blöcke gewöhnlichen Codes, sodass parallele Arbeit
-+ denselben klaren Anfang und dasselbe klare Ende hat wie sequenzielle Arbeit, und keine Aufgabe
-+ überdauert den Geltungsbereich, der sie gestartet hat.
++ denselben klaren Anfang und dasselbe klare Ende hat wie sequenzielle Arbeit.
 
 @ 0 4 0 019259e8d8f8e5b7113c3318476125fd
 + column  Ein Kind, das noch läuft, wenn der Rumpf endet

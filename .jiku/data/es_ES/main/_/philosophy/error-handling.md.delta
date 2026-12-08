@@ -1,5 +1,15 @@
 jiku 2 language
 
+@ 0 9 0 049634a57b4e80a019abf669a4bfb6b5
++ Ningún fallo pasa inadvertido, y ninguno tiene que tratarse en el lugar equivocado. Una operación
++ declara en su tipo los errores que puede lanzar, y quien la llama elige una estrategia —lanzar,
++ recuperarse con un valor por defecto, acumular varios fallos o tratar el fallo como un resultado
++ comprobado— sin que la operación necesite saber cuál. Soundness separa así el código que puede
++ fallar de la decisión sobre qué hacer cuando falla. El fallo es visible en los tipos, con la
++ disciplina de las excepciones comprobadas pero sin nada de su rigidez, y el mismo código falible
++ puede usarse de forma insegura durante el prototipado y hacerse totalmente seguro más adelante,
++ sin reescribirlo. Los propios errores son [valores expresivos e inmutables](expressive-errors.md).
+
 % 0 1 0 15f4f0042e1d4f091299f95c67f99df4
 
 % 0 2 0 09378c90f2eff4750a2183251b648630

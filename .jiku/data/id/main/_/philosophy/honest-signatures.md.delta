@@ -1,5 +1,14 @@
 jiku 2 language
 
+@ 0 6 0 01e61d5c1770285d015b2411d99741aa
++ Pembaca dapat memercayai sebuah signature. Di Soundness, signature mengatakan kebenaran, seluruh
++ kebenaran, dan tidak lain selain kebenaran tentang apa yang dibutuhkan sebuah operasi. Bagian yang
++ terpenting adalah *tidak lain selain*: sebuah signature tidak mendeklarasikan persyaratan apa pun
++ kecuali persyaratan itu selalu dibutuhkan. Sebuah typeclass mendeskripsikan satu-satunya kapabilitas
++ yang diabstraksikannya, tanpa memperluas metode-metodenya untuk mengakomodasi apa yang mungkin
++ diinginkan suatu implementasi — tidak ada parameter konteks "untuk berjaga-jaga", tidak ada galat
++ yang dideklarasikan karena satu implementasi dapat gagal.
+
 @ 0 3 0 18f0220f4715505817d841918539e005
 + Tanpa galat, tanpa konteks, tanpa kapabilitas — karena menampilkan sebuah nilai, secara umum, tidak
 + membutuhkan satu pun. `Decodable` juga demikian, dan tidak mendeklarasikan galat apa pun. Instans

@@ -1,16 +1,11 @@
 jiku 2 language
 
-! Concurrency in Soundness is structured: tasks are spawned within a scope that owns
-! them, and that scope does not complete until its tasks have. A failure in one task
-! reaches the code that awaits it rather than vanishing unnoticed, and
-! canceling a scope cancels everything beneath it. Concurrent lifetimes nest like the
-! blocks of ordinary code, so parallel work has the same clear beginning and end as
-! sequential work, and no task outlives the scope that launched it.
 @ 0 6 0 117c3fccee64b15d17cb28b5383042eb
++ どのタスクもそれを必要とした作業より長く生きることはなく、タスクでの失敗が気づかれずに消えることもない。
 + Soundness の並行性は構造化されている。
 + タスクはそれを所有するスコープの中で生成され、そのスコープはタスクが完了するまで完了しない。
-+ あるタスクでの失敗は、気づかれずに消えるのではなく、それを待つコードに届き、スコープをキャンセルするとその下にあるすべてがキャンセルされる。
-+ 並行する生存期間は通常のコードのブロックのように入れ子になるので、並列の作業は逐次の作業と同じく明確な始まりと終わりを持ち、どのタスクもそれを起動したスコープより長く生きることはない。
++ あるタスクでの失敗はそれを待つコードに届き、スコープをキャンセルするとその下にあるすべてがキャンセルされる。
++ 並行する生存期間は通常のコードのブロックのように入れ子になるので、並列の作業は逐次の作業と同じく明確な始まりと終わりを持つ。
 
 @ 0 5 0 11d214f00e0320fe003754b2fbbc91d8
 + column  インポート

@@ -1,5 +1,12 @@
 jiku 2 language
 
+@ 0 5 0 07bf979a0e4bb8780a20e0133d6cdd68
++ Błąd mówi dokładnie, co poszło nie tak: czego oczekiwano, co znaleziono i gdzie. W Soundness błąd
++ jest niemutowalną wartością, która niesie te szczegóły w całości, a nigdy gołym komunikatem czy
++ nieprzejrzystym kodem. Ponieważ te szczegóły są ustrukturyzowanymi danymi, można je badać,
++ czytelnie przedstawiać człowiekowi lub dopasowywać w kodzie obsługi, a to samo bogactwo, które
++ pomaga programiście zdiagnozować usterkę, pozwala programowi precyzyjnie na nią zareagować.
+
 @ 0 5 0 0d9fb50b0e765b46144f2f79a2990494
 + Handler dopasowujący strukturę jest sprawdzany przez kompilator – zmiana nazwy przyczyny psuje
 + dopasowanie, a nie zachowanie produkcyjne – i może rozróżniać dokładnie tak precyzyjnie, jak

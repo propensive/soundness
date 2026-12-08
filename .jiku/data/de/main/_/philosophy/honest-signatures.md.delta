@@ -1,5 +1,14 @@
 jiku 2 language
 
+@ 0 6 0 01e61d5c1770285d015b2411d99741aa
++ Einer Signatur kann der Leser glauben. In Soundness sagt sie die Wahrheit, die ganze Wahrheit und
++ nichts als die Wahrheit darüber, was eine Operation braucht. Der wichtigste Teil ist das
++ *nichts als*: Eine Signatur deklariert keine Anforderung, die nicht immer gebraucht wird. Eine
++ Typklasse beschreibt die einzelne Capability, die sie abstrahiert, ohne ihre Methoden so zu
++ erweitern, dass sie aufnehmen, was irgendeine Implementierung wollen könnte — kein
++ Kontextparameter „für alle Fälle“, kein deklarierter Fehler, weil eine Implementierung scheitern
++ kann.
+
 @ 0 3 0 18f0220f4715505817d841918539e005
 + Kein Fehler, kein Kontext, keine Capability — denn einen Wert anzuzeigen braucht im Allgemeinen
 + nichts davon. Für `Decodable` gilt dasselbe: Es deklariert keinen Fehler. Eine Instanz, die

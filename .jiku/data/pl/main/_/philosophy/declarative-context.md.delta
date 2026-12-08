@@ -1,20 +1,14 @@
 jiku 2 language
 
-! Soundness configures behavior declaratively, through contextual values in scope rather
-! than through arguments threaded by hand or flags consulted at runtime. Choosing an
-! output format, an error strategy, a character encoding, or a particular implementation
-! is a matter of bringing the right `given` into scope, after which the choice applies
-! automatically to everything within that scope. Because the configuration is
-! declarative, it is independent of control flow and easy to reason about: what is in
-! scope determines what happens, wherever the affected code runs.
 @ 0 7 0 0ab709aefabb7c4c02133d0b67cc1901
-+ Soundness konfiguruje zachowanie deklaratywnie, za pomocą wartości kontekstowych w zasięgu, a
-+ nie argumentów przekazywanych ręcznie ani flag sprawdzanych w czasie wykonania. Wybór formatu
-+ wyjściowego, strategii obsługi błędów, kodowania znaków czy konkretnej implementacji sprowadza
-+ się do wprowadzenia odpowiedniego `given` do zasięgu, po czym wybór stosuje się automatycznie do
-+ wszystkiego w tym zasięgu. Ponieważ konfiguracja jest deklaratywna, jest niezależna od przepływu
-+ sterowania i łatwo o niej wnioskować: to, co jest w zasięgu, określa, co się dzieje, gdziekolwiek
-+ działa kod, którego to dotyczy.
++ Wyboru zachowania dokonuje się raz, w jednym widocznym miejscu, i stosuje się on do wszystkiego,
++ co pozostaje w jego obrębie. Format wyjściowy, strategia obsługi błędów, kodowanie znaków czy
++ konkretna implementacja nigdy nie są argumentem przekazywanym ręcznie przez cały program ani
++ flagą sprawdzaną w czasie wykonania. Soundness czyni każdą z tych rzeczy wartością kontekstową:
++ wprowadzenie odpowiedniego `given` do zasięgu rozstrzyga wybór dla całego kodu w tym zasięgu.
++ Ponieważ konfiguracja jest deklaratywna, jest niezależna od przepływu sterowania i łatwo o niej
++ wnioskować: to, co jest w zasięgu, określa, co się dzieje, gdziekolwiek działa kod, którego to
++ dotyczy.
 
 @ 0 4 0 1bd3fad75da0c917098d8bf383270c31
 + **Refaktoryzacja może po cichu zmienić zachowanie.** Przeniesienie funkcji do innego pliku

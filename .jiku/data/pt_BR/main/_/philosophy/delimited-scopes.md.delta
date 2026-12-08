@@ -1,5 +1,13 @@
 jiku 2 language
 
+@ 0 6 0 003abe92187e86b815db8b9647e5bfd3
++ O alcance de uma capability é visível na forma do código. Um arquivo está aberto, um erro é
++ tratado ou uma tarefa pode ser iniciada exatamente dentro de um bloco, e em nenhum lugar além
++ dele. O Soundness usa funções de contexto para delimitar esses blocos: entrar em um deles torna
++ os valores contextuais pertinentes disponíveis dentro dele, e eles são retirados em sua
++ fronteira. Esse confinamento estrutural é o que a
++ [verificação de capturas](capture-checking.md) então impõe nos tipos.
+
 @ 0 2 0 041357adc9ce06910eb2b54437ef843f
 + O mesmo padrão introduz um recurso, um handler de erros, um contexto de concorrência e um segredo
 + emprestado. Reconhecê-lo uma vez significa reconhecer todos eles:

@@ -1,5 +1,13 @@
 jiku 2 language
 
+@ 0 6 0 077fe11f7992f02415fec2b53e88f3b5
++ Sesuatu yang dinamai dengan baik terbaca dengan benar dan tidak membutuhkan komentar untuk
++ menjelaskannya, sedangkan yang dinamai dengan buruk mengaburkan setiap baris yang memakainya. Karena
++ itu nama-nama dalam Soundness dipilih dengan cermat. Metode, tipe, dan nilai kontekstual dinamai
++ sedemikian rupa sehingga ekspresi yang dibentuknya terbaca sebagai bahasa alami, dan konvensi yang
++ konsisten berarti sebuah nama membawa makna yang sama di mana pun ia muncul. Penamaan yang baik
++ tidak terpisahkan dari upaya membuat kode terbaca seperti [prosa yang elegan](elegant-prose.md).
+
 @ 0 9 0 16a651a08cc9de6c0618de17568473be
 + Nama-nama juga unik di seluruh Soundness. Setiap tipe publik memiliki satu makna dalam namespace
 + `soundness`: hanya ada satu `Path`, satu `Message`, satu `Error`, dan modul yang membutuhkan konsep

@@ -1,5 +1,13 @@
 jiku 2 language
 
+@ 0 6 0 1755902a7057eeb00786ae75cf4ad0c7
++ Um programa lê-se como uma sequência simples de passos, e a sua forma segue a forma do problema.
++ Falha, assincronia e contexto estão todos presentes e são todos verificados, e ainda assim nenhum
++ valor fica dentro de um embrulho que precisa de ser combinado com os outros por meio de map e
++ flatMap. O Soundness carrega esses efeitos em capabilities e em tipos, de modo que o código se
++ compõe como código comum se compõe, com chamadas, blocos e valores locais, e não como uma cadeia
++ de combinadores que conduz um valor através de uma mónada.
+
 @ 0 3 0 1a53a398efa9c246004fb179118890d8
 + falível em estilo direto não é um valor da mesma forma. Para guardar uma delas, esta é escrita
 + como uma função, cujo tipo carrega os erros que ela levanta. Que ela precise de ser embrulhada

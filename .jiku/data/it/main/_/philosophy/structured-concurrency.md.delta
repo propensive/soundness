@@ -1,18 +1,13 @@
 jiku 2 language
 
-! Concurrency in Soundness is structured: tasks are spawned within a scope that owns
-! them, and that scope does not complete until its tasks have. A failure in one task
-! reaches the code that awaits it rather than vanishing unnoticed, and
-! canceling a scope cancels everything beneath it. Concurrent lifetimes nest like the
-! blocks of ordinary code, so parallel work has the same clear beginning and end as
-! sequential work, and no task outlives the scope that launched it.
 @ 0 6 0 117c3fccee64b15d17cb28b5383042eb
-+ In Soundness la concorrenza è strutturata: i task vengono generati all'interno di un ambito che li
-+ possiede, e quell'ambito non si completa finché non si sono completati i suoi task. Un fallimento
-+ in un task raggiunge il codice che lo attende invece di svanire inosservato, e annullare un ambito
-+ annulla tutto ciò che sta sotto di esso. Le durate di vita concorrenti si annidano come i blocchi
-+ del codice ordinario, così il lavoro parallelo ha lo stesso inizio e la stessa fine chiari del
-+ lavoro sequenziale, e nessun task sopravvive all'ambito che lo ha lanciato.
++ Nessun task sopravvive al lavoro che ne aveva bisogno, e nessun fallimento in un task svanisce
++ inosservato. In Soundness la concorrenza è strutturata: i task vengono generati all'interno di un
++ ambito che li possiede, e quell'ambito non si completa finché non si sono completati i suoi task. Un
++ fallimento in un task raggiunge il codice che lo attende, e annullare un ambito annulla tutto ciò
++ che sta sotto di esso. Le durate di vita concorrenti si annidano come i blocchi del codice
++ ordinario, così il lavoro parallelo ha lo stesso inizio e la stessa fine chiari del lavoro
++ sequenziale.
 
 @ 0 4 0 019259e8d8f8e5b7113c3318476125fd
 + column  Un figlio ancora in esecuzione quando il corpo finisce

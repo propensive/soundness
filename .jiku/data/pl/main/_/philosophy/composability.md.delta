@@ -1,5 +1,14 @@
 jiku 2 language
 
+@ 0 7 0 1cf40ceee8488cd711d464addac5a0d9
++ Mały zestaw części obejmuje ogromny zakres zastosowań, gdy części łączą się bez przypadków
++ szczególnych, a połączenie zachowuje się tak, jak każą oczekiwać jego części. Czytelnik, który
++ zna elementy, zna wtedy całość i nie musi uczyć się osobnej reguły dla każdego ich zestawienia.
++ Soundness jest zbudowane tak, by składać się właśnie w ten sposób: wynik jednej operacji jest
++ wejściem następnej, typy łączą się w bogatsze typy, a zdolności zagnieżdżają się w zdolnościach.
++ Składalność jest ograniczeniem nałożonym na projekt od samego początku, a nie własnością, na
++ którą liczy się po fakcie.
+
 @ 0 4 0 03327d91e199b4c10b6c13e101d670ff
 + Nic w tym wierszu nie jest przypadkiem szczególnym dla swoich sąsiadów. Dekompresja nie wie,
 + że czyta z pliku; dekoder nie wie, że jego wejście było skompresowane. Ponieważ każdy etap

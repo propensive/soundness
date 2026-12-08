@@ -1,27 +1,14 @@
 jiku 2 language
 
-! Soundness uses infix types throughout, so that a type reads as a phrase rather than a
-! tangle of brackets. Written as prepositions and verbs — `Path on Linux`, `Html of
-! "br"`, `Text is Decodable in Json`, `Quantity is Multiplicable by Duration`, a method
-! that `raises Http.Error` or `logs Exec.Event` — they let a signature say in plain words
-! what a value is and what an operation needs, which is part of making code read like
-! [elegant prose](elegant-prose.md). Their real power is that they
-! [compose](composability.md): each adds one more clause to a type without nesting, so
-! `Html.Element of "ul" over "li" in Whatwg` builds up exactly as an English description
-! would, and the same `of`, `in`, `by`, or `over` carries the same meaning wherever it
-! appears. A reader who has understood one such type can read the next by analogy, and a
-! writer can describe a precise type by naming its parts in turn rather than assembling a
-! deeply parameterized one.
 @ 0 12 0 03cc4cb32a917cc603a155b6393d39da
-+ Soundness wszędzie używa typów infiksowych, tak aby typ czytał się jak fraza, a nie jak
-+ gąszcz nawiasów. Zapisywane jako przyimki i czasowniki – `Path on Linux`, `Html of
-+ "br"`, `Text is Decodable in Json`, `Quantity is Multiplicable by Duration`, metoda,
-+ która `raises Http.Error` lub `logs Exec.Event` – pozwalają sygnaturze powiedzieć prostymi
-+ słowami, czym jest wartość i czego potrzebuje operacja, co jest częścią tego, by kod
-+ czytał się jak [elegancka proza](elegant-prose.md). Ich prawdziwa siła polega na tym, że
-+ się [składają](composability.md): każdy dodaje do typu jeszcze jedną klauzulę bez
-+ zagnieżdżania, więc `Html.Element of "ul" over "li" in Whatwg` buduje się dokładnie tak
-+ jak opis po angielsku, a te same `of`, `in`, `by` czy `over` niosą to samo znaczenie,
-+ gdziekolwiek się pojawią. Czytelnik, który zrozumiał jeden taki typ, odczyta następny
-+ przez analogię, a piszący może opisać precyzyjny typ, nazywając po kolei jego części,
-+ zamiast składać głęboko sparametryzowany typ.
++ Typ czyta się jak fraza i mówi prostymi słowami, czym jest wartość i czego potrzebuje operacja.
++ Soundness wszędzie zapisuje swoje typy infiksowo, jako przyimki i czasowniki – `Path on Linux`,
++ `Html of "br"`, `Text is Decodable in Json`, `Quantity is Multiplicable by Duration`, metoda,
++ która `raises Http.Error` lub `logs Exec.Event` – tam, gdzie zagnieżdżone nawiasy tworzyłyby
++ gąszcz, co jest częścią tego, by kod czytał się jak [elegancka proza](elegant-prose.md). Ich
++ prawdziwa siła polega na tym, że się [składają](composability.md): każdy dodaje do typu jeszcze
++ jedną klauzulę bez zagnieżdżania, więc `Html.Element of "ul" over "li" in Whatwg` buduje się
++ dokładnie tak jak opis po angielsku, a te same `of`, `in`, `by` czy `over` niosą to samo
++ znaczenie, gdziekolwiek się pojawią. Czytelnik, który zrozumiał jeden taki typ, odczyta następny
++ przez analogię, a piszący może opisać precyzyjny typ, nazywając po kolei jego części, zamiast
++ składać głęboko sparametryzowany typ.

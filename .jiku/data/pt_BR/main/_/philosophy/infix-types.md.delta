@@ -1,23 +1,11 @@
 jiku 2 language
 
-! Soundness uses infix types throughout, so that a type reads as a phrase rather than a
-! tangle of brackets. Written as prepositions and verbs — `Path on Linux`, `Html of
-! "br"`, `Text is Decodable in Json`, `Quantity is Multiplicable by Duration`, a method
-! that `raises Http.Error` or `logs Exec.Event` — they let a signature say in plain words
-! what a value is and what an operation needs, which is part of making code read like
-! [elegant prose](elegant-prose.md). Their real power is that they
-! [compose](composability.md): each adds one more clause to a type without nesting, so
-! `Html.Element of "ul" over "li" in Whatwg` builds up exactly as an English description
-! would, and the same `of`, `in`, `by`, or `over` carries the same meaning wherever it
-! appears. A reader who has understood one such type can read the next by analogy, and a
-! writer can describe a precise type by naming its parts in turn rather than assembling a
-! deeply parameterized one.
 @ 0 12 0 03cc4cb32a917cc603a155b6393d39da
-+ O Soundness usa tipos infixos em toda parte, para que um tipo se leia como uma frase, e não como
-+ um emaranhado de colchetes. Escritos como preposições e verbos — `Path on Linux`, `Html of
-+ "br"`, `Text is Decodable in Json`, `Quantity is Multiplicable by Duration`, um método que
-+ `raises Http.Error` ou `logs Exec.Event` —, eles permitem que uma assinatura diga em palavras
-+ simples o que um valor é e do que uma operação precisa, o que é parte de fazer o código se ler
++ Um tipo se lê como uma frase, e diz em palavras simples o que um valor é e do que uma operação
++ precisa. O Soundness escreve seus tipos de forma infixa em toda parte, como preposições e
++ verbos — `Path on Linux`, `Html of "br"`, `Text is Decodable in Json`, `Quantity is Multiplicable
++ by Duration`, um método que `raises Http.Error` ou `logs Exec.Event` —, onde colchetes aninhados
++ formariam um emaranhado, o que é parte de fazer o código se ler
 + como [prosa elegante](elegant-prose.md). Seu verdadeiro poder está em que eles se
 + [compõem](composability.md): cada um acrescenta mais uma cláusula a um tipo sem aninhamento,
 + então `Html.Element of "ul" over "li" in Whatwg` se constrói exatamente como uma descrição em

@@ -1,5 +1,13 @@
 jiku 2 language
 
+@ 0 6 0 003abe92187e86b815db8b9647e5bfd3
++ Die Reichweite einer Capability ist an der Gestalt des Codes sichtbar. Eine Datei ist offen, ein
++ Fehler wird behandelt oder eine Aufgabe darf gestartet werden – genau innerhalb eines Blocks und
++ nirgends darüber hinaus. Soundness verwendet Kontextfunktionen, um diese Blöcke abzugrenzen: Wer
++ einen betritt, macht darin die betreffenden Kontextwerte verfügbar, und an seiner Grenze werden
++ sie wieder zurückgezogen. Diese strukturelle Eingrenzung erzwingt dann
++ das [Capture-Checking](capture-checking.md) in den Typen.
+
 @ 0 2 0 041357adc9ce06910eb2b54437ef843f
 + Dasselbe Muster führt eine Ressource, einen Fehler-Handler, einen Nebenläufigkeitskontext und ein
 + verliehenes Geheimnis ein. Wer es einmal erkennt, erkennt sie alle:

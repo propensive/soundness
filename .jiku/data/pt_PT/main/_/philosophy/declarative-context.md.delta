@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 7 0 1fddf40dfa7b335e0ba88b681e6c5b28
++ Uma escolha de comportamento é feita uma única vez, num único lugar visível, e aplica-se a tudo
++ o que está ao seu alcance. Um formato de saída, uma estratégia de erros, uma codificação de
++ caracteres ou uma implementação específica nunca é um argumento passado à mão por um programa, e
++ nunca uma flag consultada em tempo de execução. O Soundness faz de cada um deles um valor
++ contextual: trazer o `given` certo para o âmbito faz a escolha para todo o código desse âmbito.
++ Como a configuração é declarativa, ela é independente do fluxo de controlo e fácil de raciocinar:
++ o que está no âmbito determina o que acontece, onde quer que o código afetado execute.

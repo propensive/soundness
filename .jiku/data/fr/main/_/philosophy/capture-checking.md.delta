@@ -1,5 +1,14 @@
 jiku 2 language
 
+@ 0 6 0 06e40c4e91943e8416c2b5ff78b0a605
++ Une ressource, un gestionnaire d'erreurs ou un contexte de concurrence ne peut pas
++ s'échapper du bloc qui l'a établi, et le compilateur prouve qu'il ne le fait pas.
++ Soundness utilise le contrôle des captures de Scala pour renforcer les garanties
++ qu'expriment déjà ses [capacités délimitées](delimited-scopes.md). Le contrôle des
++ captures suit les capacités dont dépend une valeur, si bien qu'une fuite est une erreur
++ de compilation. Ce que la délimitation énonce par la structure, le contrôle des captures
++ l'impose par le type.
+
 % 0 1 0 0d8d0636b697e0fd057b1ffb5b230a8d
 
 @ 0 5 0 1afe94bfff491cef07343a56dc646b3b

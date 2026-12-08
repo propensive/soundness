@@ -1,5 +1,12 @@
 jiku 2 language
 
+@ 0 6 0 06e40c4e91943e8416c2b5ff78b0a605
++ Bir kaynak, bir hata işleyicisi ya da bir eşzamanlılık bağlamı onu kuran bloktan kaçamaz ve
++ derleyici kaçmadığını kanıtlar. Soundness, [kapsamlı yeteneklerinin](delimited-scopes.md) zaten
++ ifade ettiği güvenceleri güçlendirmek için Scala'nın yakalama denetimini kullanır. Yakalama
++ denetimi, bir değerin hangi yeteneklere bağlı olduğunu izler; böylece bir kaçış, derleme hatası olur.
++ Kapsamlamanın yapı yoluyla belirttiğini, yakalama denetimi tür yoluyla zorunlu kılar.
+
 % 0 1 0 0d8d0636b697e0fd057b1ffb5b230a8d
 
 @ 0 5 0 1afe94bfff491cef07343a56dc646b3b

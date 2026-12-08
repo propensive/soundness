@@ -1,25 +1,13 @@
 jiku 2 language
 
-! Soundness uses infix types throughout, so that a type reads as a phrase rather than a
-! tangle of brackets. Written as prepositions and verbs — `Path on Linux`, `Html of
-! "br"`, `Text is Decodable in Json`, `Quantity is Multiplicable by Duration`, a method
-! that `raises Http.Error` or `logs Exec.Event` — they let a signature say in plain words
-! what a value is and what an operation needs, which is part of making code read like
-! [elegant prose](elegant-prose.md). Their real power is that they
-! [compose](composability.md): each adds one more clause to a type without nesting, so
-! `Html.Element of "ul" over "li" in Whatwg` builds up exactly as an English description
-! would, and the same `of`, `in`, `by`, or `over` carries the same meaning wherever it
-! appears. A reader who has understood one such type can read the next by analogy, and a
-! writer can describe a precise type by naming its parts in turn rather than assembling a
-! deeply parameterized one.
 @ 0 12 0 03cc4cb32a917cc603a155b6393d39da
-+ Soundness는 어디서나 중위 타입을 사용하여, 타입이 괄호의 뒤엉킴이 아니라 하나의 구절처럼
-+ 읽히게 합니다. 전치사와 동사로 쓰인 중위 타입(`Path on Linux`, `Html of
++ 타입은 하나의 구절처럼 읽히며, 값이 무엇이고 연산에 무엇이 필요한지를 평이한 말로 표현합니다.
++ Soundness는 중첩된 괄호라면 뒤엉킴이 되었을 곳에서, 어디서나 타입을 전치사와 동사로 된 중위
++ 형태(`Path on Linux`, `Html of
 + "br"`, `Text is Decodable in Json`, `Quantity is Multiplicable by Duration`, 그리고
-+ `raises Http.Error`나 `logs Exec.Event`인 메서드)은 시그니처가 값이 무엇이고 연산에 무엇이
-+ 필요한지를 평이한 말로 표현하게 해 주며, 이는 코드를 [우아한 산문](elegant-prose.md)처럼
-+ 읽히게 하는 일의 일부입니다. 중위 타입의 진정한 힘은 [조합](composability.md)된다는 데
-+ 있습니다. 각각이 중첩 없이 타입에 절을 하나씩 더하므로,
++ `raises Http.Error`나 `logs Exec.Event`인 메서드)로 쓰며, 이는 코드를
++ [우아한 산문](elegant-prose.md)처럼 읽히게 하는 일의 일부입니다. 중위 타입의 진정한 힘은
++ [조합](composability.md)된다는 데 있습니다. 각각이 중첩 없이 타입에 절을 하나씩 더하므로,
 + `Html.Element of "ul" over "li" in Whatwg`는 영어 설명이 쌓여 가는 방식과 똑같이 구성되며,
 + 같은 `of`, `in`, `by`, `over`는 어디에 나타나든 같은 의미를 지닙니다. 이런 타입 하나를
 + 이해한 독자는 다음 타입을 유추로 읽을 수 있고, 작성자는 깊이 매개변수화된 타입을 조립하는

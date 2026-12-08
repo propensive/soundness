@@ -1,5 +1,13 @@
 jiku 2 language
 
+@ 0 6 0 03cd65d591242b0c1aff64b52fc1b166
++ Bila ada satu cara yang jelas untuk melakukan sesuatu, lebih sedikit yang harus dipelajari, lebih
++ sedikit yang harus diingat, dan lebih kecil kemungkinan meraih varian yang salah. Soundness menjaga
++ API-nya tetap kecil dengan memberi satu operasi satu nama. Satu metode polimorfik — `read`, `as`,
++ `show` — melayani setiap tipe yang mendukungnya, alih-alih sekumpulan metode yang nyaris kembar dan
++ hanya berbeda pada sasaran penerapannya. Keluasan kemampuan sebuah API berasal dari rentang tipe
++ yang dijangkaunya, bukan dari jumlah metode yang ditawarkannya.
+
 @ 0 8 0 101f2915f46d87cf0e71efb443b9ad0f
 + row  `read`  membaca sebuah sumber sebagai nilai  `Readable`
 + row  `as`  mendekode  `Decodable`

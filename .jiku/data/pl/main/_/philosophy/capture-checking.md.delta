@@ -1,5 +1,13 @@
 jiku 2 language
 
+@ 0 6 0 06e40c4e91943e8416c2b5ff78b0a605
++ Zasób, handler błędów czy kontekst współbieżności nie może wymknąć się z bloku, który go
++ ustanowił, a kompilator dowodzi, że tak się nie dzieje. Soundness wykorzystuje sprawdzanie
++ przechwytywania w Scali, aby wzmocnić gwarancje, które już wyrażają jego [zdolności o
++ ograniczonym zasięgu](delimited-scopes.md). Sprawdzanie przechwytywania śledzi, od których
++ zdolności zależy wartość, więc takie wymknięcie się jest błędem kompilacji. To, co zasięgi
++ wyrażają przez strukturę, sprawdzanie przechwytywania egzekwuje przez typ.
+
 % 0 1 0 0d8d0636b697e0fd057b1ffb5b230a8d
 
 @ 0 5 0 1afe94bfff491cef07343a56dc646b3b

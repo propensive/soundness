@@ -1,5 +1,14 @@
 jiku 2 language
 
+@ 0 6 0 0fd575cf47b50f8f141050558f51d3f8
++ Kode yang terbukti benar berjalan secepat versi tanpa pemeriksaan yang akan ditulis tangan oleh
++ pemrogram yang ceroboh. Soundness membayar keamanannya pada waktu kompilasi, bukan pada waktu
++ eksekusi. Tipe opaque, inlining, dan komputasi tingkat tipe berarti bahwa jaminan yang dibawa sebuah
++ tipe — satuan pada sebuah kuantitas, nama yang telah divalidasi, path yang telah diperiksa —
++ biasanya terkompilasi menjadi nilai polos yang dibungkusnya, tanpa objek pembungkus yang
++ dialokasikan dan tanpa pemeriksaan yang tersisa untuk dijalankan. Karena itu, keamanan bukanlah
++ pajak atas kinerja.
+
 @ 0 3 0 03566b013a540b9118efea850ad75d97
 + Klaim kinerja yang hanya dinyatakan cenderung berhenti menjadi benar — sebuah anotasi inline dihapus,
 + sebuah metode typeclass tidak lagi terspesialisasi, dan jaminannya diam-diam hilang sementara

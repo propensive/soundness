@@ -1,3 +1,13 @@
 jiku 2 language
 
+@ 0 7 0 1cc4d073dc6bc863070b7e97a3b181ef
++ Un programme qui commence dans un état correct ne peut jamais en sortir. Il en va ainsi dès lors que
++ tous les états de départ sont valides et que chaque opération qui fait passer une valeur d'un état à
++ un autre est totale — définie pour chaque entrée qu'on peut lui donner. C'est la seconde règle d'or,
++ compagne de celle qui consiste à rendre [les états impossibles non
++ représentables](impossible-states.md). La partialité — une opération indéfinie pour certaines de ses
++ entrées — est la brèche par laquelle les états invalides se réintroduisent ; Soundness l'élimine
++ donc dès la conception, généralement en donnant à une opération un type de retour assez riche pour
++ exprimer les cas qu'elle ne pourrait pas traiter autrement.
+
 % 0 1 0 01900b053273edd0028956c556090432

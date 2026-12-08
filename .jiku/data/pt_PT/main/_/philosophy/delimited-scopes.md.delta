@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 01b43cf23a7f80631b35d2d91409d787
++ O alcance de uma capability é visível na forma do código. Um ficheiro está aberto, um erro é
++ tratado ou uma tarefa pode ser iniciada exatamente dentro de um bloco, e em nenhum lugar além
++ dele. O Soundness usa funções de contexto para delimitar esses blocos: entrar num deles torna
++ os valores contextuais pertinentes disponíveis dentro dele, e eles são retirados na sua
++ fronteira. Esse confinamento estrutural é o que a

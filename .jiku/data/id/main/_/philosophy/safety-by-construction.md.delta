@@ -1,5 +1,14 @@
 jiku 2 language
 
+@ 0 6 0 11ac58e4d0bc8095102810a2c6c328f1
++ URL, tanggal, atau ekspresi reguler yang salah bentuk di dalam kode sumber sebuah program adalah
++ galat kompilasi, dan tidak pernah menjadi kegagalan yang menunggu pada waktu eksekusi. Soundness
++ membuat nilai yang tidak valid mustahil dibuat sejak awal, dengan memeriksanya saat kode
++ dikompilasi. Salah satu keyakinan pemandunya adalah bahwa analisis statis apa pun yang dapat
++ dilakukan seorang pemrogram dapat dilakukan kompiler dengan lebih baik — dan analisis apa pun yang
++ dapat dilakukan kompiler, semestinya dilakukan olehnya. Karena itu, nilai yang ada sudah diketahui
++ berformat benar, dan kode yang menerimanya tidak perlu memeriksanya lagi.
+
 % 0 2 0 14723ae5d00edd620da70f3e19978f27
 
 @ 0 5 0 023469931accffe11058722446d595c5

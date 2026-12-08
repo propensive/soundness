@@ -1,5 +1,13 @@
 jiku 2 language
 
+@ 0 5 0 07bf979a0e4bb8780a20e0133d6cdd68
++ Sebuah galat menyatakan dengan tepat apa yang salah: apa yang diharapkan, apa yang ditemukan, dan di
++ mana. Dalam Soundness, galat adalah nilai imutabel yang membawa detail itu secara lengkap, dan tidak
++ pernah berupa pesan polos atau kode yang buram. Karena detail itu berupa data terstruktur, detail
++ tersebut dapat diperiksa, dirender agar mudah dibaca manusia, atau dicocokkan oleh kode penanganan,
++ dan kekayaan yang sama yang membantu pengembang mendiagnosis kesalahan juga memungkinkan program
++ menanggapinya secara presisi.
+
 @ 0 5 0 0d9fb50b0e765b46144f2f79a2990494
 + Handler yang mencocokkan struktur diperiksa oleh kompiler — alasan yang diganti namanya merusak
 + pencocokannya, bukan perilaku produksi — dan dapat sediskriminatif yang dibutuhkan situasinya,
