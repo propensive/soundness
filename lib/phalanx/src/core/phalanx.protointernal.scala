@@ -108,6 +108,21 @@ object protointernal:
     // a value after.
     case Neighbor(lane: Int, shift: Expr[Int])
 
+    // What a table has for each element: the entry which the low four bits of a value number,
+    // of the table of that number. Unlike the two above, it is made from another value, so it
+    // is worked out once the lanes it is made from are there, and takes its place then.
+    case Lookup(table: Int, index: Value)
+
+    // The total of a value so far: of its elements up to and including the one at the loop's
+    // position. What it has come to is kept from each element to the next, in a variable of
+    // its own after those of the loop's reductions.
+    case Running(value: Value)
+
+  // A table which a loop looks elements up in: sixteen entries, lent to the loop as an array
+  // which is long enough to be loaded as a vector of any width.
+  case class Table
+    ( collection: Term, array: Optional[Term] = Unset, offset: Optional[Expr[Int]] = Unset )
+
   // Which way an element's bits are moved: up; down, with the sign bit kept in the places
   // left empty; or down, with noughts there.
   enum Shift:
@@ -206,7 +221,8 @@ object protointernal:
       // unsigned numbers.
       lane:       Optional[Type] = Unset,
       unsigned:   Boolean        = false,
-      charted:    Optional[Charting] = Unset )
+      charted:    Optional[Charting] = Unset,
+      tables:     List[Table]        = List() )
 
   // A local variable of the generated code: how it is read, and how it is assigned.
   class Variable[value](val read: Expr[value], val assign: Expr[value] => Expr[Unit])
@@ -232,6 +248,7 @@ object protointernal:
     var located: Optional[Condition] = Unset
     var charted: Optional[Condition] = Unset
     var extras: List[Extra] = List()
+    var tables: List[Table] = List()
     var laneType: Optional[Type] = Unset
     var unsigned: Boolean = false
     var sequential: Boolean = false
@@ -505,6 +522,37 @@ object protointernal:
           val reach: Expr[Int] = distance.narrow[Int].expr
           val shift: Expr[Int] = if name.s == "earlier" then '{-$reach} else reach
           extras = List.append(extras, Extra.Neighbor(source, shift))
+          Value.Extra(List.size(extras) - 1)
+
+        case Term.Apply(Term.Select(receiver, name), table)
+        if laned(receiver) && name.s == "lookup" =>
+          val operand: Value = whole(receiver)
+
+          if kind.lay(true)(_ != Kind.Bytes) then
+            val message = m"only lanes of bytes are looked up in a table"
+            halt(151, 4, message, stripped.position)
+
+          if duct then
+            val message = m"the lambda of a duct cannot look an element up in a table"
+            halt(151, 8, message, stripped.position)
+
+          if mentions(table) then
+            val message = m"a table is the same for every element of a loop"
+            halt(151, 3, message, table.position)
+
+          tables = List.append(tables, Table(table))
+          extras = List.append(extras, Extra.Lookup(List.size(tables) - 1, operand))
+          Value.Extra(List.size(extras) - 1)
+
+        case Term.Select(receiver, name) if laned(receiver) && name.s == "totals" =>
+          numeric(stripped)
+          val operand: Value = whole(receiver)
+
+          if duct then
+            val message = m"the lambda of a duct cannot keep a running total"
+            halt(151, 8, message, stripped.position)
+
+          extras = List.append(extras, Extra.Running(operand))
           Value.Extra(List.size(extras) - 1)
 
         case Term.Apply(Term.Select(receiver, name), count)
@@ -1001,8 +1049,13 @@ object protointernal:
       case _ :: tail             => summed(tail)
       case _                     => false
 
+    def running(extras: List[Extra]): Boolean = extras match
+      case Extra.Running(_) :: _ => true
+      case _ :: tail             => running(tail)
+      case _                     => false
+
     val permit: Optional[Term] =
-      if !floating(sort) || !summed(reductions) then Unset
+      if !floating(sort) || !(summed(reductions) || running(extras)) then Unset
       else Expr.summon[Reassociation].map(_.untyped).getOrElse:
         val message =
           m"""
@@ -1030,7 +1083,8 @@ object protointernal:
     Plan
       ( sort, written(binders, 0), constants, stores, List.concat(reductions, counts(reductions)),
         List.size(reductions), tuple, sequential, swept, permit, dispatch,
-        located.let(Locating(_)), extras, Unset, laneType, unsigned, charted.let(Charting(_)) )
+        located.let(Locating(_)), extras, Unset, laneType, unsigned, charted.let(Charting(_)),
+        tables )
 
   // What is known of a kind: the type of its elements; the type of a variable wide enough
   // to accumulate them in, which for bytes and shorts is `Int`, as their arithmetic is; and
@@ -1210,7 +1264,7 @@ object protointernal:
   // to do, and the sequential one otherwise; and a loop which packs the elements it keeps
   // runs one at a time, since bringing the kept elements of a vector together is an
   // instruction which only some processors have, and where it is not one it is far slower
-  // than not using vectors at all.
+  // than not using vectors at all; as does a loop which keeps a running total.
   private def chosen[result: Lucid](plan: Plan, length: Expr[Int])
     ( kernel: Boolean => Expr[result] )
     ( using Quotes )
@@ -1220,6 +1274,13 @@ object protointernal:
       case head :: tail => head.packed.present || packs(tail)
       case _            => false
 
+    // A running total carries from each element to the next, so a vector of them is made in
+    // as many steps as its width has bits, which is slower than one element at a time.
+    def carried(extras: List[Extra]): Boolean = extras match
+      case Extra.Running(_) :: _ => true
+      case _ :: tail             => carried(tail)
+      case _                     => false
+
     def vectors: Expr[result] =
       ' {
           val vectors: phalanx.internal.Kernel[result] = new phalanx.internal.Kernel[result]:
@@ -1228,12 +1289,16 @@ object protointernal:
           vectors.run()
         }
 
-    if !Vectors.widths && mixed(plan) then kernel(false) else plan.dispatch match
+    // A table is looked up in a vector of sixteen lanes or more, which a loop whose collections
+    // are of several kinds need not have.
+    val narrow: Boolean = mixed(plan) && (!Vectors.widths || List.size(plan.tables) > 0)
+
+    if narrow then kernel(false) else plan.dispatch match
       case Dispatch.Sequential => kernel(false)
       case Dispatch.Vector     => vectors
 
       case Dispatch.Adaptive =>
-        if packs(plan.stores) then kernel(false)
+        if packs(plan.stores) || carried(plan.extras) then kernel(false)
         else '{if Engine.vectorized && $length >= 16 then $vectors else ${kernel(false)}}
 
   def loop(marker: Expr[Any], backend: Expr[SimdBackend]): Macro[Any] =
@@ -1432,7 +1497,23 @@ object protointernal:
       case Reduction.First(_)  => ('{-1}.untyped, Type[Int])
       case Reduction.Last(_)   => ('{-1}.untyped, Type[Int])
 
-    List.map(plan.reductions, initial)
+    // A running total begins at nought, and is kept as an element.
+    def totals(extras: List[Extra]): List[(Term, Type)] = extras match
+      case Extra.Running(_) :: tail => (integral(plan.kind, 0), element(plan.kind)) :: totals(tail)
+      case _ :: tail                => totals(tail)
+      case _                        => List()
+
+    List.concat(List.map(plan.reductions, initial), totals(plan.extras))
+
+  // The place, among a loop's variables, of the one which the running total at some place
+  // among its extras is kept in: they follow those of the reductions, in order.
+  def tally(plan: Plan, slot: Int): Int =
+    def before(extras: List[Extra], left: Int, count: Int): Int = extras match
+      case Extra.Running(_) :: tail if left > 0 => before(tail, left - 1, count + 1)
+      case _ :: tail if left > 0                => before(tail, left - 1, count)
+      case _                                    => count
+
+    List.size(plan.reductions) + before(plan.extras, slot, 0)
 
   // The lanes a plan reads, so that no element is loaded which nothing uses.
   def used(plan: Plan): List[Int] =
@@ -1493,6 +1574,11 @@ object protointernal:
     plan.located.let(_.condition).let(tested(_))
     plan.charted.let(_.condition).let(tested(_))
 
+    List.iterator(plan.extras).foreach:
+      case Extra.Lookup(_, index) => read(index)
+      case Extra.Running(value)   => read(value)
+      case _                      => ()
+
     List.iterator(plan.reductions).foreach:
       case Reduction.Sum(inner)     => read(inner)
       case Reduction.Minimum(inner) => read(inner)
@@ -1533,6 +1619,15 @@ object protointernal:
   def reversed[entry](entries: List[entry], done: List[entry]): List[entry] = entries match
     case head :: tail => reversed(tail, head :: done)
     case _            => done
+
+  // A list with another entry at one place.
+  def replaced[entry](entries: List[entry], index: Int, entry: entry): List[entry] =
+    entries match
+      case head :: tail =>
+        if index == 0 then entry :: tail else head :: replaced(tail, index - 1, entry)
+
+      case _ =>
+        List()
 
   // A position, as a value of a kind: it wraps, or is rounded, as any number that large is
   // when it is made one of that kind.
@@ -1895,10 +1990,56 @@ object protointernal:
             else $nothing
           }
 
+      // Worked out below, from the lanes which are there by then.
+      case Extra.Lookup(_, _) | Extra.Running(_) =>
+        nothing
+
     val every: List[Expr[element]] =
       List.concat(loads(0, arrays, offsets), reversed(List.map(plan.extras, extra), List()))
 
-    lets[element, Unit](every): lanes =>
+    // An extra which is made from other lanes, as a value of the lanes so far.
+    type Lanes = List[Expr[element]]
+
+    def derived(extra: Extra, slot: Int, lanes: Lanes): Optional[Expr[element]] = extra match
+      // The total so far is what it was with this element added, and is kept for the next.
+      case Extra.Running(value) =>
+        val state: Accumulator = List.at(accumulators, tally(plan, slot))
+        val addend: Term = scalar(kind, value, lanes, constants).untyped
+
+        ' {
+            val next: element = ${narrowed[element](kind, state.held.call("+".tt)(addend))}
+            ${state.hold('next.untyped)}
+            next
+          }
+
+      case Extra.Lookup(table, index) =>
+        val found: Table = List.at(plan.tables, table)
+        val operand: Expr[Byte] = scalar(kind, index, lanes, constants).untyped.narrow[Byte].expr
+
+        found.array.let: array =>
+          found.offset.let: offset =>
+            val entries: Expr[scala.Array[Byte]] = array.narrow[scala.Array[Byte]].expr
+            '{$entries($offset + ($operand & 15))}.untyped.narrow[element].expr
+
+      case _ =>
+        Unset
+
+    // The lanes, each extra which is made from others having been worked out in its turn and
+    // put in its place among them.
+    def staged(basic: List[Expr[element]])(body: List[Expr[element]] => Expr[Unit]): Expr[Unit] =
+      def recur(extras: List[Extra], slot: Int, lanes: List[Expr[element]]): Expr[Unit] =
+        extras match
+          case extra :: tail =>
+            derived(extra, slot, lanes).lay(recur(tail, slot + 1, lanes)): made =>
+              let[element, Unit](made): value =>
+                recur(tail, slot + 1, replaced(lanes, List.size(lanes) - 1 - slot, value))
+
+          case _ =>
+            body(lanes)
+
+      lets[element, Unit](basic)(recur(plan.extras, 0, _))
+
+    staged(every): lanes =>
       val values = List.map(plan.stores, store => scalar(kind, store.value, lanes, constants))
 
       def guard(store: Store): Expr[Boolean] =
@@ -2498,8 +2639,55 @@ object protointernal:
             neighboring[element, result](plan, arrays, targets):
               leaf(length, targets, offsets, constants)
 
-    // The loop itself, once every collection has been lent.
+    // The tables of a loop, each lent as its first sixteen entries in an array of sixty-four:
+    // the padding is nought, which is what a table has beyond its end.
+    def tabled(tables: List[Table], done: List[Table])(body: List[Table] => Expr[result])
+    :   Expr[result] =
+
+      tables match
+        case table :: tail =>
+          val lane: Type = plan.lane.or(protointernal.element(plan.kind))
+
+          lane.absolve match
+            case '[lane] =>
+              val tag: Expr[scala.reflect.ClassTag[lane]] =
+                Expr.summon[scala.reflect.ClassTag[lane]].getOrElse:
+                  halt(151, 4, m"only lanes of bytes are looked up in a table")
+
+              val lambda =
+                ' {
+                    (array: scala.Array[lane], offset: Int, length: Int) =>
+                      val view: scala.Array[Byte] = array.asInstanceOf[scala.Array[Byte]]
+
+                      $ {
+                          val lent = table.copy(array = 'view.untyped, offset = 'offset)
+                          tabled(tail, List.append(done, lent))(body)
+                        }
+                  }
+
+              val lender: Term =
+                '{phalanx.internal}.untyped
+                . call("tabled".tt, lane, Type[result])(table.collection, tag.untyped)
+
+              Term.Apply(lender, lambda.untyped).narrow[result].expr
+
+        case _ =>
+          body(done)
+
+    // The loop, once every collection has been lent, and then every table.
     def leaf
+      ( length:    Expr[Int],
+        targets:   List[Optional[Term]],
+        offsets:   List[Expr[Int]],
+        constants: List[Expr[element]] )
+      ( plan: Plan, arrays: List[Term] )
+    :   Expr[result] =
+
+      tabled(plan.tables, List()): tables =>
+        loops(length, targets, offsets, constants)(plan.copy(tables = tables), arrays)
+
+    // The loop itself.
+    def loops
       ( length:    Expr[Int],
         targets:   List[Optional[Term]],
         offsets:   List[Expr[Int]],

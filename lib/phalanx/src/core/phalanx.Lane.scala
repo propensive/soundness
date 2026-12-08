@@ -123,6 +123,17 @@ sealed abstract class Lane[element]:
   @targetName("greaterOrEqual")
   def >= (right: element): Mask
 
+  // The running total: the lane of the totals of the elements up to and including each one.
+  // It wraps as the element's arithmetic does, and a running total of floats or doubles
+  // needs the permit which their total does.
+  def totals: Lane[element]
+
+  // What a table has for each element: the entry of the table which the low four bits of the
+  // element number. A table has sixteen entries: one with fewer is nought beyond its end, and
+  // one with more is not read beyond its sixteenth. The table is the same for every element.
+  // Only a lane of bytes is looked up.
+  def lookup(table: Array[element]^{}): Lane[element]
+
   // The lane of another type which each element is as a number of that type: what the same
   // conversion of the element gives, so a whole number which is too large for the type loses
   // its upper bits, and a fraction is cut off. An element of a type which is unsigned is

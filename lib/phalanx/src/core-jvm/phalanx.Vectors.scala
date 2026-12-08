@@ -485,7 +485,8 @@ object Vectors:
         step:      Expr[Int],
         constants: List[Expr[Vector[boxed]]],
         vectors:   List[Optional[Variable[Vector[boxed]]]],
-        mixing:    Optional[Mixing] )
+        mixing:    Optional[Mixing],
+        tables:    List[Expr[Vector[boxed]]] )
     :   Expr[Unit] =
 
       val position = index.read
@@ -543,12 +544,79 @@ object Vectors:
         case protointernal.Extra.Neighbor(lane, shift) =>
           fetched(lane, List.at(arrays, lane), '{${List.at(offsets, lane)} + $position + $shift})
 
+        // Worked out below, from the lanes which are there by then.
+        case protointernal.Extra.Lookup(_, _) | protointernal.Extra.Running(_) =>
+          broadcast(kind, species, protointernal.integral(kind, 0))
+
       val every: List[Expr[Vector[boxed]]] =
         List.concat
           ( loads(0, arrays, offsets),
             protointernal.reversed(List.map(plan.extras, extra), List()) )
 
-      protointernal.lets[Vector[boxed], Unit](every): lanes =>
+      // An extra which is made from other lanes, as a vector of the lanes so far. An element
+      // is looked up in a table by the instruction which chooses the lanes of one vector by
+      // the numbers in another: the table is the one, and the low four bits of each element
+      // the other.
+      def derived(extra: protointernal.Extra, slot: Int, lanes: List[Expr[Vector[boxed]]])
+      :   Optional[Expr[Vector[boxed]]] =
+
+        extra match
+          // The running totals of a vector's elements are made in as many steps as double
+          // one to its length: at each, every lane is added to the one as far below it as the
+          // step, so that it has the sum of twice as many as before. The total up to the
+          // vector is then added to every lane, and the last lane is the total up to the next.
+          case protointernal.Extra.Running(value) =>
+            val state: Accumulator = List.at(accumulators, protointernal.tally(plan, slot))
+            val addend: Expr[Vector[boxed]] = vector(value, lanes, constants)
+            val carried: Expr[Vector[boxed]] = broadcast(kind, species, state.held)
+
+            ' {
+                var sums: Vector[boxed] = $addend
+                var reach: Int = 1
+
+                while reach < $step do
+                  sums = sums.add(sums.unslice(reach)).nn
+                  reach = reach*2
+
+                val totals: Vector[boxed] = sums.add($carried).nn
+
+                $ {
+                    state.hold:
+                      concrete(kind, 'totals).call("lane".tt)('{$step - 1}.untyped)
+                  }
+
+                totals
+              }
+
+          case protointernal.Extra.Lookup(table, index) =>
+            val entries: Expr[Vector[boxed]] = List.at(tables, table)
+            val operand: Expr[Vector[boxed]] = vector(index, lanes, constants)
+            val nibbles = '{$operand.lanewise(VectorOperators.AND.nn, 15L).nn}
+            '{$nibbles.selectFrom($entries).nn}
+
+          case _ =>
+            Unset
+
+      def staged(basic: List[Expr[Vector[boxed]]])
+        ( body: List[Expr[Vector[boxed]]] => Expr[Unit] )
+      :   Expr[Unit] =
+
+        def recur(extras: List[protointernal.Extra], slot: Int, lanes: List[Expr[Vector[boxed]]])
+        :   Expr[Unit] =
+
+          extras match
+            case extra :: tail =>
+              derived(extra, slot, lanes).lay(recur(tail, slot + 1, lanes)): made =>
+                protointernal.let[Vector[boxed], Unit](made): value =>
+                  val place: Int = List.size(lanes) - 1 - slot
+                  recur(tail, slot + 1, protointernal.replaced(lanes, place, value))
+
+            case _ =>
+              body(lanes)
+
+        protointernal.lets[Vector[boxed], Unit](basic)(recur(plan.extras, 0, _))
+
+      staged(every): lanes =>
         val values = List.map(plan.stores, store => vector(store.value, lanes, constants))
 
         def guard(store: Store): Expr[VectorMask[boxed]] =
@@ -817,15 +885,24 @@ object Vectors:
       val broadcasts: List[Expr[Vector[boxed]]] =
         List.map(constants, constant => broadcast(kind, species, constant.untyped))
 
-      protointernal.lets[Vector[boxed], Unit](broadcasts): constants =>
-        accumulate(plan.reductions, species): vectors =>
-          ' {
-              while ${more(bound, step, mixing)} && $proceed do
-                ${iteration(species, step, constants, vectors, mixing)}
-                ${index.assign('{${index.read} + $step})}
+      // Each table is a vector, loaded once: its array is long enough for one of any width.
+      def entries(table: protointernal.Table): Expr[Vector[boxed]] =
+        val loaded: Optional[Expr[Vector[boxed]]] = table.array.let: array =>
+          table.offset.let: offset =>
+            '{$species.fromArray(${array.narrow[AnyRef].expr}, $offset).nn}
 
-              ${protointernal.sequence(settle(plan.reductions, accumulators, vectors))}
-            }
+        loaded.or(broadcast(kind, species, protointernal.integral(kind, 0)))
+
+      protointernal.lets[Vector[boxed], Unit](broadcasts): constants =>
+        protointernal.lets[Vector[boxed], Unit](List.map(plan.tables, entries)): tables =>
+          accumulate(plan.reductions, species): vectors =>
+            ' {
+                while ${more(bound, step, mixing)} && $proceed do
+                  ${iteration(species, step, constants, vectors, mixing, tables)}
+                  ${index.assign('{${index.read} + $step})}
+
+                ${protointernal.sequence(settle(plan.reductions, accumulators, vectors))}
+              }
 
     // The vector of each other kind, and the lanes of the longest of them all.
     def others(kinds: List[Kind], lanes: Expr[Int], done: List[(Kind, Term)], longest: Expr[Int])

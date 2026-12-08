@@ -521,6 +521,127 @@ object Tests extends Suite("simd", m"Phalanx tests"):
             none.to[List] == Array.tabulate((size + 63)/64)(index => B64(0L)).to[List]
       . assert(_ == List())
 
+    suite(m"Lookup tables"):
+      // The hexadecimal digit of a number from nought to fifteen.
+      val digits: Data = Array.tabulate(16)(index => "0123456789abcdef".charAt(index).toByte)
+      def digit(nibble: Int): Byte = "0123456789abcdef".charAt(nibble & 15).toByte
+
+      test(m"Each element is looked up by its low four bits"):
+        failures: size =>
+          data(1, size).simd(byte => byte.lookup(digits).sweep).to[List] ==
+            expected(size)(index => digit(one(index)))
+      . assert(_ == List())
+
+      test(m"The upper half of each byte is looked up once it is shifted down"):
+        failures: size =>
+          val upper: Array[Byte]^ = Array.allocate[Byte](size)
+          val lower: Array[Byte]^ = Array.allocate[Byte](size)
+
+          data(1, size).simd: byte =>
+            upper.simd: high =>
+              lower.simd: low =>
+                high() = (byte >>> 4).lookup(digits)
+                low() = byte.lookup(digits)
+
+          Array.freeze(upper).to[List] == expected(size)(index => digit((one(index) & 0xff) >>> 4)) &&
+            Array.freeze(lower).to[List] == expected(size)(index => digit(one(index)))
+      . assert(_ == List())
+
+      test(m"A table of fewer than sixteen entries is nought beyond its end"):
+        failures: size =>
+          val short: Data = Array.tabulate(5)(index => (index + 65).toByte)
+
+          data(1, size).simd(byte => (byte.lookup(short) == 0).count) ==
+            tally(size)(index => (one(index) & 15) >= 5)
+      . assert(_ == List())
+
+      test(m"What is looked up is an operand like any other"):
+        failures: size =>
+          val weights: Data = Array.tabulate(16)(index => (index*index).toByte)
+          def weight(index: Int): Int = (one(index) & 15)*(one(index) & 15)
+
+          data(1, size).simd(byte => (byte.lookup(weights) + 1).total) ==
+            sum(size)(index => weight(index) + 1).toByte
+      . assert(_ == List())
+
+      test(m"A table of patterns of bits"):
+        failures: size =>
+          val patterns: Array[B8]^{} = Array.tabulate(size)(index => one(index).bits)
+          val reversed: Array[B8]^{} = Array.tabulate(16)(index => (15 - index).toByte.bits)
+
+          patterns.simd(x => (x.lookup(reversed) == 0x0f).count) ==
+            tally(size)(index => (one(index) & 15) == 0)
+      . assert(_ == List())
+
+    suite(m"Running totals"):
+      def int(index: Int): Int = (index*7919)%1000 - 300
+      def ints(size: Int): Array[Int]^{} = Array.tabulate(size)(int(_))
+      def running(size: Int)(lambda: Int => Int): List[Int] =
+        Array.tabulate(size)(index => sum(index + 1)(lambda)).to[List]
+
+      test(m"A running total is the total of the elements so far"):
+        failures: size =>
+          ints(size).simd(_.totals.sweep).to[List] == running(size)(int(_))
+      . assert(_ == List())
+
+      test(m"A running total of bytes wraps as a byte does"):
+        failures: size =>
+          data(1, size).simd(_.totals.sweep).to[List] == running(size)(one(_)).map(_.toByte)
+      . assert(_ == List())
+
+      test(m"A running total is stored in place of its elements"):
+        failures: size =>
+          val target: Array[Int]^ = Array.thaw(ints(size))
+          target.simd(x => x() = x.totals)
+          Array.freeze(target).to[List] == running(size)(int(_))
+      . assert(_ == List())
+
+      test(m"A running total is taken of any lane, and is an operand like any other"):
+        failures: size =>
+          def each(index: Int): Int = sum(index + 1)(int(_)*2 + 1) - int(index)
+          ints(size).simd(x => ((x*2 + 1).totals - x).sweep).to[List] ==
+            Array.tabulate(size)(each(_)).to[List]
+      . assert(_ == List())
+
+      test(m"The first element at which a running total passes a bound is found"):
+        failures: size =>
+          ints(size).simd(x => ((if x < 0 then -x else x).totals > 5000).first) ==
+            earliest(size)(index => sum(index + 1)(int(_).abs) > 5000)
+      . assert(_ == List())
+
+      test(m"Two running totals are kept in one loop"):
+        failures: size =>
+          ints(size).simd(x => (x.totals + (x*x).totals).sweep).to[List] ==
+            running(size)(index => int(index) + int(index)*int(index))
+      . assert(_ == List())
+
+      test(m"A running total of longs"):
+        failures: size =>
+          val longs: Array[Long]^{} = Array.tabulate(size)(index => int(index).toLong << 33)
+
+          longs.simd(_.totals.sweep).to[List] ==
+            running(size)(int(_)).map(_.toLong << 33)
+      . assert(_ == List())
+
+      test(m"A running total of doubles, with reassociation permitted"):
+        import simdPermits.permitReassociation
+
+        failures: size =>
+          val doubles: Array[Double]^{} = Array.tabulate(size)(index => int(index).toDouble)
+          doubles.simd(_.totals.sweep).to[List] == running(size)(int(_)).map(_.toDouble)
+      . assert(_ == List())
+
+      test(m"A running total is carried from one part of a source to the next"):
+        partwise: (size, part) =>
+          cursor(1, size, part).simd(byte => (byte.totals == 0).count) ==
+            tally(size)(index => sum(index + 1)(one(_)).toByte == 0)
+      . assert(_ == List())
+
+      test(m"The Vector API keeps the running totals which one element at a time gives"):
+        if !Engine.vectorized then List()
+        else partwise((size, part) => Carried.vector(size, part) == Carried.reference(size))
+      . assert(_ == List())
+
     suite(m"Index lanes"):
       test(m"The index numbers the elements of a collection"):
         failures: size =>
@@ -1576,6 +1697,33 @@ object Tests extends Suite("simd", m"Phalanx tests"):
         . map(_.message.toString.contains("cannot be made into an array"))
       . assert(_ == List(true))
 
+      test(m"Only bytes are looked up in a table"):
+        demilitarize:
+          val ints: Array[Int]^{} = Array.tabulate(8)(index => index)
+          ints.simd(x => x.lookup(ints).total)
+        . map(_.message.toString.contains("only lanes of bytes are looked up"))
+      . assert(_ == List(true))
+
+      test(m"Patterns of bits have no running total"):
+        demilitarize:
+          val patterns: Array[B8]^{} = Array.tabulate(8)(index => index.toByte.bits)
+          patterns.simd(x => (x.totals == 0).count)
+        . map(_.message.toString.contains("a pattern of bits is not a number"))
+      . assert(_ == List(true))
+
+      test(m"A running total of doubles needs the permit which their total does"):
+        demilitarize:
+          val doubles: Array[Double]^{} = Array.tabulate(8)(index => index.toDouble)
+          doubles.simd(x => (x.totals > 10.0).count)
+        . map(_.message.toString.contains("permitReassociation"))
+      . assert(_ == List(true))
+
+      test(m"The lambda of a duct cannot keep a running total"):
+        demilitarize:
+          Duct.simd[Byte](byte => byte.totals)
+        . map(_.message.toString.contains("cannot keep a running total"))
+      . assert(_ == List(true))
+
       test(m"The lambda of a duct cannot use the index"):
         demilitarize:
           Duct.simd[Byte](byte => byte + byte.index)
@@ -1741,6 +1889,39 @@ object Backends:
       bytes.simd(byte => (byte > byte.later(3)).count),
       bytes.simd(byte => byte.int.total),
       narrowed.to[List] )
+
+// Running totals, which the backend which adapts keeps one element at a time: only a loop
+// compiled for the Vector API keeps them a vector at a time, and it is not linked on a JVM
+// which has none.
+object Carried:
+  import simdBackends.jdkIncubatorVector
+  import simdPermits.permitReassociation
+
+  def reading(index: Int): Int = (index*7919)%1000 - 300
+
+  type Results = (List[Int], List[Byte], Optional[Ordinal], List[Long], List[Double], Int)
+
+  def reference(size: Int): Results =
+    def total(index: Int): Int = Tests.sum(index + 1)(reading(_))
+
+    ( Array.tabulate(size)(total(_)).to[List],
+      Array.tabulate(size)(index => Tests.sum(index + 1)(Tests.element(1)(_)).toByte).to[List],
+      Tests.earliest(size)(index => Tests.sum(index + 1)(reading(_).abs) > 5000),
+      Array.tabulate(size)(index => total(index).toLong << 33).to[List],
+      Array.tabulate(size)(index => total(index).toDouble).to[List],
+      Tests.tally(size)(index => Tests.sum(index + 1)(Tests.element(1)(_)).toByte == 0) )
+
+  def vector(size: Int, part: Int): Results =
+    val ints: Array[Int]^{} = Array.tabulate(size)(reading(_))
+    val longs: Array[Long]^{} = Array.tabulate(size)(index => reading(index).toLong << 33)
+    val doubles: Array[Double]^{} = Array.tabulate(size)(index => reading(index).toDouble)
+
+    ( ints.simd(_.totals.sweep).to[List],
+      Tests.data(1, size).simd(_.totals.sweep).to[List],
+      ints.simd(x => ((if x < 0 then -x else x).totals > 5000).first),
+      longs.simd(_.totals.sweep).to[List],
+      doubles.simd(_.totals.sweep).to[List],
+      Tests.cursor(1, size, part).simd(byte => (byte.totals == 0).count) )
 
 // A collection which a loop can read, and cannot store into: it is `Vectorizable`, and has no
 // `Updatable`.

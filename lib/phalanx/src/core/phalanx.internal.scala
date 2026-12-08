@@ -133,6 +133,26 @@ object internal:
       target(count) = Ordinal.zerary(origin + java.lang.Long.numberOfTrailingZeros(bits))
       scatter(bits & (bits - 1L), origin, target, count + 1)
 
+  // The first sixteen entries of a table, in an array of sixty-four: long enough to be loaded
+  // as a vector of any width, and nought where the table has no entry.
+  def padded[element <: AnyVal](table: Array[element]^{}, tag: scala.reflect.ClassTag[element])
+  :   Array[element]^{} =
+
+    val buffer: Array[element]^ = Array.allocate[element](64)(using tag)
+
+    Vectorizable.primitives[element].lend[Unit](table): (source, offset, length) =>
+      java.lang.System.arraycopy(source, offset, buffer.raw, 0, Math.min(16, length))
+
+    Array.freeze(buffer)
+
+  // Lends a table to a loop, padded.
+  def tabled[element <: AnyVal, result]
+    ( table: Array[element]^{}, tag: scala.reflect.ClassTag[element] )
+    ( lambda: (scala.Array[element], Int, Int) => result )
+  :   result =
+
+    Vectorizable.primitives[element].lend[result](padded[element](table, tag))(lambda)
+
   // How the map of what a loop found leaves it, as a swept lane does.
   final class Charted(val array: Array[B64]^{})
 

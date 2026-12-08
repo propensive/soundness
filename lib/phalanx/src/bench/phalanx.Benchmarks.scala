@@ -38,6 +38,7 @@ import contingency.*, strategies.throwUnsafely
 import denominative.*
 import fulminate.*
 import hellenism.*, classloaders.threadContextClassloader
+import hypotenuse.*
 import prepositional.*
 import probably.*
 import proscenium.*
@@ -396,6 +397,55 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
 
     total
 
+  // A lookup: the hexadecimal digit of the low four bits of each byte.
+  val digits: Data = Array.tabulate(16)(index => "0123456789abcdef".charAt(index).toByte)
+
+  def digitsPhalanx(): Int =
+    val low: Data = text.simd(byte => byte.lookup(digits).sweep)
+    low.length
+
+  def digitsPlain(): Int =
+    val low: Data = Data.build(size): array =>
+      var index = 0
+
+      while index < size do
+        array(index) = digits(text(index) & 15)
+        index += 1
+
+    low.length
+
+  // A bitmap: one bit for each byte of the text, set where it is a newline.
+  def bitmapPhalanx(): Int =
+    val bits: Array[B64]^{} = text.simd(byte => (byte == '\n').bitmap)
+    bits.length
+
+  def bitmapPlain(): Int =
+    val bits = new scala.Array[Long](size/64)
+    var index = 0
+
+    while index < size do
+      if text(index) == '\n' then bits(index >> 6) |= 1L << (index & 63)
+      index += 1
+
+    bits.length
+
+  // Carried state: the running total of the readings.
+  def runningPhalanx(): Int =
+    val totals: Array[Int]^{} = readings.simd(_.totals.sweep)
+    totals.length
+
+  def runningPlain(): Int =
+    val totals = new scala.Array[Int](16384)
+    var total = 0
+    var index = 0
+
+    while index < 16384 do
+      total += readings(index)
+      totals(index) = total
+      index += 1
+
+    totals.length
+
   def run(): Unit =
     java.lang.System.out.nn.println:
       if Engine.vectorized then "Phalanx: the vector kernels are being measured."
@@ -552,3 +602,30 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
     . over(Loop):
         case Loop.Phalanx => '{ phalanx.Benchmarks.highPhalanx() }
         case Loop.Plain   => '{ phalanx.Benchmarks.highPlain() }
+
+    bench(m"Look up the low four bits of each byte of 64 KiB")
+      ( target = 1*Second,
+        baseline = Loop.Plain,
+        comparison = Baseline(compare = Min) )
+
+    . over(Loop):
+        case Loop.Phalanx => '{ phalanx.Benchmarks.digitsPhalanx() }
+        case Loop.Plain   => '{ phalanx.Benchmarks.digitsPlain() }
+
+    bench(m"Map the newlines of 64 KiB of text to a bitmap")
+      ( target = 1*Second,
+        baseline = Loop.Plain,
+        comparison = Baseline(compare = Min) )
+
+    . over(Loop):
+        case Loop.Phalanx => '{ phalanx.Benchmarks.bitmapPhalanx() }
+        case Loop.Plain   => '{ phalanx.Benchmarks.bitmapPlain() }
+
+    bench(m"Keep the running total of 16384 ints")
+      ( target = 1*Second,
+        baseline = Loop.Plain,
+        comparison = Baseline(compare = Min) )
+
+    . over(Loop):
+        case Loop.Phalanx => '{ phalanx.Benchmarks.runningPhalanx() }
+        case Loop.Plain   => '{ phalanx.Benchmarks.runningPlain() }
