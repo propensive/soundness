@@ -93,7 +93,7 @@ hellenism	yes	core	yes	core	backends: core-jvm+core-native; JVM-only: jvm	`jvm` 
 hieroglyph	yes	yes	yes	js	backends: core-jvm+core-native	
 honeycomb	yes	yes	yes	js		
 hyperbole	yes	no	no	no	everywhere: tasty	`core` depends on JVM-only `harlequin.core` (the compiler); `tasty`, the compiler-free TASTy reader over `tasty-core`, crosses everywhere; `stacks` reads the filesystem (`galilei.jvm`)
-hypotenuse	yes	yes	yes	js		
+hypotenuse	yes	yes	yes	js	backends: core-jvm+core-portable	
 imperial	yes	no	yes	no		transitively JS-incapable through `guillotine`
 inimitable	yes	yes	yes	js		
 iridescence	yes	yes	yes	js		
