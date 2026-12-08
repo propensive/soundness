@@ -297,20 +297,20 @@ object protointernal:
           m"""
             the lanes of one loop must all be of the same type where they are used, and this
             one is not of the type the loop works in: convert each element as it is loaded,
-            as in `x.toInt`, and what is stored as it is stored, as in `x() = y.toByte`
+            as in `x.int`, and what is stored as it is stored, as in `x() = y.byte`
           """
 
         halt(151, 4, message, term.position)
 
     // The kind which a conversion gives, if a method is one.
     def conversion(name: Text): Optional[Kind] = name.s match
-      case "toByte"   => Kind.Bytes
-      case "toShort"  => Kind.Shorts
-      case "toInt"    => Kind.Ints
-      case "toLong"   => Kind.Longs
-      case "toFloat"  => Kind.Floats
-      case "toDouble" => Kind.Doubles
-      case _          => Unset
+      case "byte"   => Kind.Bytes
+      case "short"  => Kind.Shorts
+      case "int"    => Kind.Ints
+      case "long"   => Kind.Longs
+      case "float"  => Kind.Floats
+      case "double" => Kind.Doubles
+      case _        => Unset
 
     // Whether a term is something a kernel loads: an element of a collection, a neighbor
     // of one, or its position. Those are what can be converted as they are loaded.
@@ -421,8 +421,8 @@ object protointernal:
             val message =
               m"""
                 only an element of a collection can be converted, as it is loaded: write
-                `a.toInt + b.toInt`, and not `(a + b).toInt`; or convert what is stored, as in
-                `x() = (a + b).toInt`
+                `a.int + b.int`, and not `(a + b).int`; or convert what is stored, as in
+                `x() = (a + b).int`
               """
 
             halt(151, 4, message, stripped.position)

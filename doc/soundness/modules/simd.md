@@ -286,13 +286,13 @@ Out.println(product.inspect)
 ### Conversions
 
 A loop works in one type, which is the type of every operation in it. A collection of another
-type takes part by being converted. An element is converted as it is loaded, with `toByte`,
-`toShort`, `toInt`, `toLong`, `toFloat` or `toDouble`, which give what the same conversion of
-a number gives. So the bytes of a text can be totaled as ints, and the total does not wrap at
+type takes part by being converted. An element is converted as it is loaded, with `byte`,
+`short`, `int`, `long`, `float` or `double`, which give what the conversion of a number to
+that type gives. So the bytes of a text can be totaled as ints, and the total does not wrap at
 eight bits:
 
 ```scala
-val checksum: Int = speech.simd(byte => byte.toInt.total)
+val checksum: Int = speech.simd(byte => byte.int.total)
 ```
 
 What a loop stores is converted as it is stored, when it is stored into a collection of
@@ -304,11 +304,11 @@ val narrow = Array.allocate[Byte](1000)
 
 speech.simd: byte =>
   wide.simd: int =>
-    int() = byte.toInt*1000
+    int() = byte.int*1000
 
 readings.simd: reading =>
   narrow.simd: byte =>
-    byte() = (reading - 500).toByte
+    byte() = (reading - 500).byte
 ```
 
 ```scala fuel
@@ -319,7 +319,7 @@ Out.println(checksum.inspect)
 
 Those are the only conversions: of an element, a neighbor or an index as it is loaded, and of
 the whole of what is stored. An expression in the middle of a loop is not converted, so
-`a.toInt + b.toInt` is written, and not `(a + b).toInt`. An element of an unsigned type, such
+`a.int + b.int` is written, and not `(a + b).int`. An element of an unsigned type, such
 as `U8`, is converted as the number it stands for.
 
 With the Vector API, each step of such a loop takes as many elements as fit in a register of
@@ -473,7 +473,7 @@ row  `&`, `|`, `^`, `~`  lanes of whole numbers  a lane
 row  `==`, `!=`, `<`, `<=`, `>`, `>=`  lanes  a condition
 row  `&&`, `||`, `!`  conditions  a condition
 row  `if`…`then`…`else`  a condition and two lanes  a lane, chosen element by element
-row  `toByte`, `toShort`, `toInt`, `toLong`, `toFloat`, `toDouble`  an element, as it is loaded, or what is stored  a lane of that type
+row  `byte`, `short`, `int`, `long`, `float`, `double`  an element, as it is loaded, or what is stored  a lane of that type
 row  `index`  a lane  the lane of the positions of its elements
 row  `earlier`, `later`  an element and a distance  the lane of its neighbors
 row  `filter`  a lane and a condition  the lane of the elements which satisfy the condition

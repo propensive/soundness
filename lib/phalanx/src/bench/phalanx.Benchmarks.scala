@@ -342,7 +342,7 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
 
   // Width change: the bytes of the text, totaled as ints, so that the total does not wrap;
   // and widened into an array of ints.
-  def sumPhalanx(): Int = text.simd(byte => byte.toInt.total)
+  def sumPhalanx(): Int = text.simd(byte => byte.int.total)
 
   def sumPlain(): Int =
     var total = 0
@@ -355,7 +355,7 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
     total
 
   def widePhalanx(): Int =
-    val wide: Array[Int]^{} = text.simd(byte => (byte.toInt*3).sweep)
+    val wide: Array[Int]^{} = text.simd(byte => (byte.int*3).sweep)
     wide.length
 
   def widePlain(): Int =

@@ -870,7 +870,7 @@ object Tests extends Suite("simd", m"Phalanx tests"):
 
       test(m"The total of bytes as ints does not wrap"):
         failures: size =>
-          data(1, size).simd(byte => byte.toInt.total) == summed(size)(one(_).toLong).toInt
+          data(1, size).simd(byte => byte.int.total) == summed(size)(one(_).toLong).toInt
       . assert(_ == List())
 
       test(m"Bytes are widened into a collection of ints"):
@@ -879,7 +879,7 @@ object Tests extends Suite("simd", m"Phalanx tests"):
 
           data(1, size).simd: byte =>
             wide.simd: int =>
-              int() = byte.toInt*300
+              int() = byte.int*300
 
           Array.freeze(wide).to[List] == Array.tabulate(size)(index => one(index)*300).to[List]
       . assert(_ == List())
@@ -890,14 +890,14 @@ object Tests extends Suite("simd", m"Phalanx tests"):
 
           ints(size).simd: int =>
             narrow.simd: byte =>
-              byte() = (int*3 + 1).toByte
+              byte() = (int*3 + 1).byte
 
           Array.freeze(narrow).to[List] == expected(size)(index => int(index)*3 + 1)
       . assert(_ == List())
 
       test(m"Ints are narrowed to bytes as they are loaded"):
         failures: size =>
-          ints(size).simd(int => (int.toByte > 100).count) ==
+          ints(size).simd(int => (int.byte > 100).count) ==
             tally(size)(index => int(index).toByte > 100)
       . assert(_ == List())
 
@@ -905,8 +905,8 @@ object Tests extends Suite("simd", m"Phalanx tests"):
         failures: size =>
           val octets: Array[U8]^{} = Array.tabulate(size)(index => U8(number(index).toByte.bits))
 
-          octets.simd(x => x.toInt.total) == summed(size)(number(_).toLong).toInt &&
-            octets.simd(x => (x.toLong*x.toLong).total) ==
+          octets.simd(x => x.int.total) == summed(size)(number(_).toLong).toInt &&
+            octets.simd(x => (x.long*x.long).total) ==
               summed(size)(index => number(index).toLong*number(index))
       . assert(_ == List())
 
@@ -916,7 +916,7 @@ object Tests extends Suite("simd", m"Phalanx tests"):
           val left: Array[Short]^{} = Array.tabulate(size)(short(_))
           val right: Array[Short]^{} = Array.tabulate(size)(index => short(index + 3))
 
-          left.simd(x => right.simd(y => (x.toLong*y.toLong).total)) ==
+          left.simd(x => right.simd(y => (x.long*y.long).total)) ==
             summed(size)(index => short(index).toLong*short(index + 3))
       . assert(_ == List())
 
@@ -927,13 +927,13 @@ object Tests extends Suite("simd", m"Phalanx tests"):
 
           ints(size).simd: int =>
             halves.simd: half =>
-              half() = int.toDouble/2
+              half() = int.double/2
 
           val halved: Array[Double]^{} = Array.freeze(halves)
 
           halved.simd: half =>
             whole.simd: int =>
-              int() = (half*3).toInt
+              int() = (half*3).int
 
           halved.to[List] == Array.tabulate(size)(int(_).toDouble/2).to[List] &&
             Array.freeze(whole).to[List] ==
@@ -948,7 +948,7 @@ object Tests extends Suite("simd", m"Phalanx tests"):
 
           floats.simd: float =>
             bytes.simd: byte =>
-              byte() = float.toByte
+              byte() = float.byte
 
           Array.freeze(bytes).to[List] == Array.tabulate(size)(float(_).toInt.toByte).to[List]
       . assert(_ == List())
@@ -973,8 +973,8 @@ object Tests extends Suite("simd", m"Phalanx tests"):
 
             if size == 0 then Unset else recur(1, lambda(0))
 
-          words.simd(x => x.toFloat.maximum) == greatest(index => float(word(index)))(_.max(_)) &&
-            quads.simd(x => x.toDouble.maximum) ==
+          words.simd(x => x.float.maximum) == greatest(index => float(word(index)))(_.max(_)) &&
+            quads.simd(x => x.double.maximum) ==
               greatest(index => double(quad(index)))(_.max(_))
       . assert(_ == List())
 
@@ -982,9 +982,9 @@ object Tests extends Suite("simd", m"Phalanx tests"):
         failures: size =>
           val bytes: Data = data(1, size)
 
-          bytes.simd(byte => (byte.toInt - byte.earlier(1).toInt).total) ==
+          bytes.simd(byte => (byte.int - byte.earlier(1).int).total) ==
             (if size == 0 then 0 else one(size - 1).toInt) &&
-            bytes.simd(byte => byte.index.toInt.filter(byte.toInt > 100).sweep).to[List] ==
+            bytes.simd(byte => byte.index.int.filter(byte.int > 100).sweep).to[List] ==
               places(size)(one(_) > 100).map(_.n0)
       . assert(_ == List())
 
@@ -995,7 +995,7 @@ object Tests extends Suite("simd", m"Phalanx tests"):
 
           octets.simd: x =>
             wide.simd: int =>
-              int() = (x + x).toInt
+              int() = (x + x).int
 
           Array.freeze(wide).to[List] ==
             Array.tabulate(size)(index => (number(index)*2)%256).to[List]
@@ -1003,7 +1003,7 @@ object Tests extends Suite("simd", m"Phalanx tests"):
 
       test(m"The bytes of a cursor are totaled as ints"):
         partwise: (size, part) =>
-          cursor(1, size, part).simd(byte => byte.toInt.total) ==
+          cursor(1, size, part).simd(byte => byte.int.total) ==
             summed(size)(one(_).toLong).toInt
       . assert(_ == List())
 
@@ -1436,7 +1436,7 @@ object Tests extends Suite("simd", m"Phalanx tests"):
 
       test(m"Only an element is converted, or what is stored"):
         demilitarize:
-          data(1, 8).simd(byte => (byte + byte).toInt.total)
+          data(1, 8).simd(byte => (byte + byte).int.total)
         . map(_.message.toString.contains("only an element of a collection can be converted"))
       . assert(_ == List(true))
 
@@ -1546,7 +1546,7 @@ object Backends:
     val output: Data = Duct.feed(bytes, Duct.simd[Byte](byte => byte ^ 0x5a))
     val found: Array[Ordinal]^{} = bytes.simd(byte => (byte > 100).positions)
     val narrow: Array[Byte]^ = fresh(1, size)
-    bytes.simd(byte => narrow.simd(low => low() = (byte.toInt*300 + 7).toByte))
+    bytes.simd(byte => narrow.simd(low => low() = (byte.int*300 + 7).byte))
     val narrowed: Data = Array.freeze(narrow)
 
     ( bytes.simd(byte => (byte > 40).count),
@@ -1558,7 +1558,7 @@ object Backends:
       output.to[List],
       found.to[List],
       bytes.simd(byte => (byte > byte.later(3)).count),
-      bytes.simd(byte => byte.toInt.total),
+      bytes.simd(byte => byte.int.total),
       narrowed.to[List] )
 
   def adaptive(size: Int, part: Int): Results =
@@ -1572,7 +1572,7 @@ object Backends:
     val output: Data = Duct.feed(bytes, Duct.simd[Byte](byte => byte ^ 0x5a))
     val found: Array[Ordinal]^{} = bytes.simd(byte => (byte > 100).positions)
     val narrow: Array[Byte]^ = fresh(1, size)
-    bytes.simd(byte => narrow.simd(low => low() = (byte.toInt*300 + 7).toByte))
+    bytes.simd(byte => narrow.simd(low => low() = (byte.int*300 + 7).byte))
     val narrowed: Data = Array.freeze(narrow)
 
     ( bytes.simd(byte => (byte > 40).count),
@@ -1584,7 +1584,7 @@ object Backends:
       output.to[List],
       found.to[List],
       bytes.simd(byte => (byte > byte.later(3)).count),
-      bytes.simd(byte => byte.toInt.total),
+      bytes.simd(byte => byte.int.total),
       narrowed.to[List] )
 
   def vector(size: Int, part: Int): Results =
@@ -1598,7 +1598,7 @@ object Backends:
     val output: Data = Duct.feed(bytes, Duct.simd[Byte](byte => byte ^ 0x5a))
     val found: Array[Ordinal]^{} = bytes.simd(byte => (byte > 100).positions)
     val narrow: Array[Byte]^ = fresh(1, size)
-    bytes.simd(byte => narrow.simd(low => low() = (byte.toInt*300 + 7).toByte))
+    bytes.simd(byte => narrow.simd(low => low() = (byte.int*300 + 7).byte))
     val narrowed: Data = Array.freeze(narrow)
 
     ( bytes.simd(byte => (byte > 40).count),
@@ -1610,7 +1610,7 @@ object Backends:
       output.to[List],
       found.to[List],
       bytes.simd(byte => (byte > byte.later(3)).count),
-      bytes.simd(byte => byte.toInt.total),
+      bytes.simd(byte => byte.int.total),
       narrowed.to[List] )
 
 // A collection which a loop can read, and cannot store into: it is `Vectorizable`, and has no
