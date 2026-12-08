@@ -54,7 +54,7 @@ object Textual:
     val classTag: ClassTag[Text] = summon[ClassTag[Text]]
 
     def show[value](value: value)(using show: Show[value]): Text = show.text(value)
-    def single(operand: Char): Text = operand.toString.tt
+    def single(operand: Char): Text = operand.tt
     def fromChar(char: Char): Char = char
     def text(text: Text): Text = text
     def length(text: Text): Int = text.s.length
@@ -78,7 +78,8 @@ object Textual:
     override def lastIndexOf(text: Text, sub: Text): Optional[Ordinal] =
       text.s.lastIndexOf(sub.s).puncture(-1).let(_.z)
 
-    def builder(size: Optional[Int]): Builder[Text] = TextBuilder(size)
+    def builder(size: Optional[Int]): Builder[Text] =
+      size.lay(TextBuilder())(TextBuilder(_))
     def size(text: Self): Int = text.length
 
 trait Textual extends Typeclass.Pure, Countable, Segmentable, Zeroic, Applicable:

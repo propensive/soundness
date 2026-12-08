@@ -324,7 +324,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
       // convert: the standard library's own `from` would copy a built map into a tree.
       test(m"the from primitive hands a built map back uncopied"):
         val raw = cast.stdlib
-        Map.from(raw).stdlib eq raw
+        scala.Universal.eq(Map.from(raw).stdlib, raw)
       . assert(_ == true)
 
       // Keys are compared as the standard library compares them, so that a map answers the
@@ -687,7 +687,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
       val measure = summon[Measure is Discernible]
 
       def word[value](discernible: value is Discernible, value: value): Long =
-        discernible.asInstanceOf[Discernible.Exact[value]].word(value)
+        Universal.cast[Discernible.Exact[value]](discernible).word(value)
 
       val acts: List[Int] = List(0, 1, -1, Int.MaxValue, Int.MinValue)
       val scenes: List[Int] = List(0, 1, -1, 32767, -32768)
@@ -742,7 +742,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
     // thing only the runtime can say; everything else must be indistinguishable.
     suite(m"Unboxed maps"):
       def unboxed[key, value](map: Map[key, value]): Text =
-        map.stdlib.getClass.getSimpleName.nn.tt
+        runtimeClass(map.stdlib).getSimpleName.nn.tt
 
       val squares: Map[Int, Int] = Map.build[Int, Int]: map =>
         var index = -500
@@ -915,7 +915,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
       . assert(!_.nil)
 
     suite(m"Unboxed keys of the smaller primitives"):
-      def table(collection: Any): Text = collection.getClass.getSimpleName.nn.tt
+      def table(collection: Any): Text = runtimeClass(collection).getSimpleName.nn.tt
       def keyed[key, value](map: Map[key, value]): Text = table(map.stdlib)
       def held[element](set: Set[element]): Text = table(set.stdlib)
 
@@ -1002,7 +1002,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
         reference.forEach: (key, value) =>
           if Map.at(frozen, key.nn) != value.nn.intValue then whole = false
 
-        (agreed && whole, frozen.stdlib.getClass.getSimpleName.nn.tt)
+        (agreed && whole, runtimeClass(frozen.stdlib).getSimpleName.nn.tt)
 
       test(m"an unboxed map of integers agrees with a reference through churn"):
         churned[Int](200000, 300)(_ - 150)

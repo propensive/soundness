@@ -52,16 +52,16 @@ object CanvasHandle:
 
       inline erasedValue[Channel.Storage[layout]] match
         case _: Byte =>
-          canvas.raster.buffer.asInstanceOf[scala.Array[Byte]^](index) = Pixel.value(pixel).toByte
+          Universal.cast[scala.Array[Byte]^](canvas.raster.buffer)(index) = Pixel.value(pixel).toByte
 
         case _: Short =>
-          canvas.raster.buffer.asInstanceOf[scala.Array[Short]^](index) = Pixel.value(pixel).toShort
+          Universal.cast[scala.Array[Short]^](canvas.raster.buffer)(index) = Pixel.value(pixel).toShort
 
         case _: Int =>
-          canvas.raster.buffer.asInstanceOf[scala.Array[Int]^](index) = Pixel.value(pixel).toInt
+          Universal.cast[scala.Array[Int]^](canvas.raster.buffer)(index) = Pixel.value(pixel).toInt
 
         case _: Long =>
-          canvas.raster.buffer.asInstanceOf[scala.Array[Long]^](index) = Pixel.value(pixel)
+          Universal.cast[scala.Array[Long]^](canvas.raster.buffer)(index) = Pixel.value(pixel)
 
 // The scoped capability for pixel access to an open raster. Writes through a `Write`-granted
 // canvas mutate the raster's buffer in place, with the same semantics as writing through an
@@ -73,5 +73,5 @@ extends caps.ExclusiveCapability:
   def height: Int = raster.height
 
   def snapshot: Raster by layout =
-    Raster.build(raster.width, raster.height, raster.descriptor)(raster.word(_))
-    . asInstanceOf[Raster by layout]
+    Universal.cast[Raster by layout]:
+      Raster.build(raster.width, raster.height, raster.descriptor)(raster.word(_))

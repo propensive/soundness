@@ -66,8 +66,8 @@ object Aggregable:
     override def accept(stream: (Stream[Data] over Credit)^): Data =
       // Ownership moves through a neutral carrier: the trait's `accept` cannot
       // declare `consume`, so the transfer to (consuming) `gather` is by convention.
-      val streamRef: AnyRef = stream.asInstanceOf[AnyRef]
-      gather(streamRef.asInstanceOf[(Stream[Data] over Credit)^])
+      val streamRef: AnyRef = Universal.cast[AnyRef](stream)
+      gather(Universal.cast[(Stream[Data] over Credit)^](streamRef))
 
     def aggregate(source0: Chain[Data]): Data =
       val size = source0.fold(0)(_ + _.length)
@@ -97,24 +97,24 @@ object Aggregable:
     override def accept(stream: (Stream[Text] over Credit)^): Text =
       // Ownership moves through a neutral carrier: the trait's `accept` cannot
       // declare `consume`, so the transfer to (consuming) `gather` is by convention.
-      val streamRef: AnyRef = stream.asInstanceOf[AnyRef]
-      gather(streamRef.asInstanceOf[(Stream[Text] over Credit)^])
+      val streamRef: AnyRef = Universal.cast[AnyRef](stream)
+      gather(Universal.cast[(Stream[Text] over Credit)^](streamRef))
 
     def aggregate(source0: Chain[Text]): Text =
       var source = source0
 
-      val builder = new StringBuilder()
+      val builder = TextBuilder()
 
       while !source.nil do
         source match
           case first #:: rest =>
-            builder.append(first.s)
+            builder.append(first)
             source = rest
 
           case _ =>
             ()
 
-      builder.toString.tt
+      builder()
 
   given stream: [element, element2] => (aggregable: element2 is Aggregable by element)
   =>  Chain[element2] is Aggregable by element =

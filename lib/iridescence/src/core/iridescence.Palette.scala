@@ -56,5 +56,5 @@ into trait Palette extends Selectable:
     Srgb(channel(_.red), channel(_.green), channel(_.blue))
 
   final def selectDynamic(name: String): Form =
-    try getClass.getMethod(name).nn.invoke(this).asInstanceOf[Form]
+    try Universal.cast[Form](runtimeClass(this).getMethod(name).nn.invoke(this))
     catch case _: NoSuchMethodException => panic(m"field $name is not defined for this palette")

@@ -297,7 +297,7 @@ object Tests extends Suite("typenames", m"Stenography Tests"):
     . assert(_ == t"=> Int")
 
     test(m"Equal designators are interned as one instance"):
-      Designator(t"a.b#C") eq Designator(t"a.b#C")
+      Universal.eq(Designator(t"a.b#C"), Designator(t"a.b#C"))
     . assert(identity(_))
 
     test(m"A designator made by its case constructor equals an interned one"):

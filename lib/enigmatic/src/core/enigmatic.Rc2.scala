@@ -45,7 +45,7 @@ object Rc2:
   =>  ( mode Permits padding )
   =>  ( crypto: Crypto { def rc2: Crypto.SymmetricCipher } )
   =>  ( Rc2[bits] over mode against padding ) =
-    Rc2(blockMode, blockPadding, crypto.rc2).asInstanceOf[Rc2[bits] over mode against padding]
+    Universal.cast[Rc2[bits] over mode against padding](Rc2(blockMode, blockPadding, crypto.rc2))
 
 class Rc2[bits <: 40 | 64 | 128: ValueOf]
   ( mode: BlockCipher.Mode, padding: BlockCipher.Padding, cipher: Crypto.SymmetricCipher )

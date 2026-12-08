@@ -38,4 +38,4 @@ object Base24:
       case value: Base24 => value
 
   def unapply(value: Int): Option[Base24] =
-    if value < 0 || value > 23 then None else Some(value.asInstanceOf[Base24])
+    if value < 0 || value > 23 then None else Some(Universal.cast[Base24](value))

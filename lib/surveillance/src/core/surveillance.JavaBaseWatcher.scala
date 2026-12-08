@@ -140,24 +140,26 @@ object JavaBaseWatcher extends Watcher uses parasite.unsupervised:
                              val spool:  Relay[Watch.Event],
                              val filter: Text -> Boolean ):
 
+    private val directory: Text = pathText(base)
+
     def put(event: jnf.WatchEvent[?]): Unit =
       event.context.nn.absolve match
         case path: jnf.Path =>
-          val name = path.toString.tt
+          val name = pathText(path)
 
           if filter(name) then
             try
               event.kind match
                 case ENTRY_CREATE =>
                   if base.resolve(path).nn.toFile.nn.isDirectory
-                  then spool.put(Watch.Event.NewDirectory(base.toString.show, name))
-                  else spool.put(Watch.Event.NewFile(base.toString.show, name))
+                  then spool.put(Watch.Event.NewDirectory(directory, name))
+                  else spool.put(Watch.Event.NewFile(directory, name))
 
                 case ENTRY_MODIFY =>
-                  spool.put(Watch.Event.Modify(base.toString.show, name))
+                  spool.put(Watch.Event.Modify(directory, name))
 
                 case ENTRY_DELETE =>
-                  spool.put(Watch.Event.Delete(base.toString.show, name))
+                  spool.put(Watch.Event.Delete(directory, name))
 
                 case _ =>
                   ()

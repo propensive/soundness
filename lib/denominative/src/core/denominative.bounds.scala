@@ -53,19 +53,19 @@ extension [countable: Countable](value: countable)
   transparent inline def ult: Optional[Ordinal in value.type] =
     scala.compiletime.summonFrom:
       case _: (`countable` <:< Populated) =>
-        (countable.size(value) - 1).z.asInstanceOf[Ordinal in value.type]
+        Universal.cast[Ordinal in value.type]((countable.size(value) - 1).z)
 
       case _ =>
         if countable.size(value) >= 1
-        then (countable.size(value) - 1).z.asInstanceOf[Ordinal in value.type]
+        then Universal.cast[Ordinal in value.type]((countable.size(value) - 1).z)
         else Unset
 
   inline def pen: Optional[Ordinal in value.type] =
     if countable.size(value) >= 2
-    then (countable.size(value) - 2).z.asInstanceOf[Ordinal in value.type]
+    then Universal.cast[Ordinal in value.type]((countable.size(value) - 2).z)
     else Unset
 
   inline def ant: Optional[Ordinal in value.type] =
     if countable.size(value) >= 3
-    then (countable.size(value) - 3).z.asInstanceOf[Ordinal in value.type]
+    then Universal.cast[Ordinal in value.type]((countable.size(value) - 3).z)
     else Unset

@@ -32,6 +32,8 @@
                                                                                                   */
 package surveillance
 
+import java.nio.file as jnf
+
 import anticipation.*
 import prepositional.*
 
@@ -40,6 +42,13 @@ import prepositional.*
 transparent inline def watch(using handle: Watch.Handle^): handle.type = handle
 
 export Watch.Event.{NewFile, NewDirectory, Modify, Delete}
+
+// The one place where surveillance reads the text of a `java.nio.file.Path` as it stands: a
+// watched directory may be relative, and an event's context and a filename always are, so the
+// path is never resolved against the working directory (which is why this is not diuretic's
+// `generic`). It is the single call in surveillance which takes the `Universal.toString`
+// backdoor.
+private[surveillance] def pathText(path: jnf.Path): Text = Universal.toString(path).tt
 
 // An object rather than a package, since its given is a capability.
 object watchers extends anticipation.Durable uses JavaBaseWatcher:

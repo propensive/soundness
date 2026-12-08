@@ -131,6 +131,78 @@ object Url:
   =>  ( (HttpUrl is Instantiable across Urls from Text)^{tactic} ) =
     _.as[HttpUrl]
 
+  // The five components of a URL or of a reference to one, as the pattern of RFC 3986 Appendix B
+  // divides it: scheme, authority, path, query and fragment. All but the path may be absent.
+  private def components(text: Text)
+  :   (Optional[Text], Optional[Text], Text, Optional[Text], Optional[Text]) =
+
+    val hash = text.offsetOf(t"#")
+    val fragment: Optional[Text] = hash.let(text.after(_))
+    val unfragmented: Text = hash.lay(text)(text.before(_))
+    val qmark = unfragmented.offsetOf(t"?")
+    val query: Optional[Text] = qmark.let(unfragmented.after(_))
+    val hierarchy: Text = qmark.lay(unfragmented)(unfragmented.before(_))
+    val slash = hierarchy.offsetOf(t"/")
+
+    // A colon names a scheme only if something precedes it, and no slash does
+    val scheme: Optional[Text] = hierarchy.offsetOf(t":").let: colon =>
+      if colon.n0 > 0 && slash.lay(true)(colon.n0 < _.n0) then hierarchy.before(colon) else Unset
+
+    val rest: Text = scheme.lay(hierarchy)(name => hierarchy.skip(name.length + 1))
+
+    if rest.starts(t"//") then
+      val authority: Text = rest.skip(2)
+      val pathStart = authority.offsetOf(t"/")
+      val host: Text = pathStart.lay(authority)(authority.before(_))
+      val path: Text = pathStart.lay(t"")(start => authority.skip(start.n0))
+      (scheme, host, path, query, fragment)
+    else
+      (scheme, Unset, rest, query, fragment)
+
+  // The path of a relative-path reference, placed in the directory of the base path (RFC 3986
+  // §5.2.3)
+  private def merge(authority: Optional[Text], base: Text, path: Text): Text =
+    if authority.present && base == t"" then t"/$path"
+    else base.offsetOf(t"/", Rtl).lay(path)(slash => t"${base.before(slash)}/$path")
+
+  // A path without its `.` and `..` segments, each `..` taking the segment before it too, but
+  // never the root of an absolute path (RFC 3986 §5.2.4). A final `.` or `..` leaves the path
+  // ending in a slash.
+  private def undot(path: Text): Text =
+    val absolute = path.starts(t"/")
+
+    def recur(todo: List[Text], done: List[Text]): List[Text] = todo match
+      case Nil =>
+        done.reverse
+
+      case segment :: more =>
+        val dot = segment == t"."
+        val dots = segment == t".."
+
+        val kept: List[Text] =
+          if dot then done
+          else if dots then done match
+            case _ :: Nil if absolute => done
+            case _ :: prior           => prior
+            case Nil                  => done
+          else segment :: done
+
+        recur(more, if (dot || dots) && more.nil then t"" :: kept else kept)
+
+    recur(path.cut(t"/"), Nil).join(t"/")
+
+  // A URL's text, put together from its components (RFC 3986 §5.3)
+  private def recompose
+    ( scheme:    Optional[Text],
+      authority: Optional[Text],
+      path:      Text,
+      query:     Optional[Text],
+      fragment:  Optional[Text] )
+  :   Text =
+
+    val prefix = t"${scheme.lay(t"")(name => t"$name:")}${authority.lay(t"")(t"//"+_)}"
+    t"$prefix$path${query.lay(t"")(t"?"+_)}${fragment.lay(t"")(t"#"+_)}"
+
   // UrlError → Url.Error
   object Error:
     given communicable: Reason is Communicable =
@@ -189,3 +261,30 @@ extends Root(t"${origin.scheme}:${origin.authority.lay(t"")(t"//"+_.show)}$locat
   def requestTarget: Text = location+query.lay(t"")(t"?"+_)
   def host: Optional[Host] = authority.let(_.host)
   def path: Path on Www = location.as[Path on Www]
+
+  // The URL which `reference` refers to when it is found at this URL, by the reference
+  // resolution of RFC 3986 §5.2. A reference with a scheme stands for itself; any other takes
+  // this URL's scheme, and its authority, path and query in turn, as far as the reference
+  // lacks them: a relative path is merged with this URL's path (§5.2.3), and dot segments are
+  // removed (§5.2.4). The fragment is always the reference's. Both are taken apart as text, so
+  // a `location` which holds a `?query` of its own, as one made from a request target does, is
+  // resolved as the URL it shows as.
+  def resolve(reference: Text)(using Tactic[Url.Error]): Url[Label] =
+    val (scheme0, authority0, path0, query0, _) = Url.components(Url.showable.text(this))
+    val (scheme1, authority1, path1, query1, fragment1) = Url.components(reference)
+
+    val target: Text =
+      if scheme1.present
+      then Url.recompose(scheme1, authority1, Url.undot(path1), query1, fragment1)
+      else if authority1.present
+      then Url.recompose(scheme0, authority1, Url.undot(path1), query1, fragment1)
+      else if path1 == t"" then
+        val query2: Optional[Text] = if query1.present then query1 else query0
+        Url.recompose(scheme0, authority0, path0, query2, fragment1)
+      else if path1.starts(t"/")
+      then Url.recompose(scheme0, authority0, Url.undot(path1), query1, fragment1)
+      else
+        val merged = Url.undot(Url.merge(authority0, path0, path1))
+        Url.recompose(scheme0, authority0, merged, query1, fragment1)
+
+    target.as[Url[Label]]

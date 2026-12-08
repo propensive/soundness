@@ -62,13 +62,13 @@ object protointernal extends anteprotointernal:
 
     given typeable: [base <: AnyUnit, quanta <: Quanta[base]] => Typeable[quanta]:
       def unapply(count: Any): Option[count.type & quanta] = count.asMatchable match
-        case count: Long => Some(count.asInstanceOf[count.type & quanta])
+        case count: Long => Some(Universal.cast[count.type & quanta](count))
         case _           => None
 
-    def fromLong[quanta](long: Long): quanta = long.asInstanceOf[quanta]
+    def fromLong[quanta](long: Long): quanta = Universal.cast[quanta](long)
 
     given integral: [base <: AnyUnit, quanta <: Quanta[base]] => Integral[quanta] =
-      summon[Integral[Long]].asInstanceOf[Integral[quanta]]
+      Universal.cast[Integral[quanta]](summon[Integral[Long]])
 
     // `base` and `form` are taken from the expected type, e.g. `val weight: Weight =
     // Quanta(5, 6)`, `date + Quanta(2)`, or — where no expected type is available — a type
@@ -124,7 +124,7 @@ object protointernal extends anteprotointernal:
         val nonzero = named.filter(_(0)(1) != 0)
         val shown = if nonzero.isEmpty then named.takeRight(1) else nonzero
 
-        val text = shown.map { case ((_, value), name) => value.toString+name.s }
+        val text = shown.map { case ((_, value), name) => value.tt.s+name.s }
         (names.prefix.s+text.mkString(names.separator.s)).tt
 
       case _ =>
@@ -132,7 +132,7 @@ object protointernal extends anteprotointernal:
         val components = count.components.stdlib
         val nonzero = components.filter(_(1) != 0)
         val shown = if nonzero.isEmpty then components.takeRight(1) else nonzero
-        shown.map { (unit, count) => count.toString+unit }.mkString(" ").tt
+        shown.map { (unit, count) => count.tt.s+unit }.mkString(" ").tt
 
     // The components of a `Quanta` are recovered by a macro reading its type, so inspection has to
     // be inline too — and therefore comes as the same pair as `showable`, with structured `Self`
@@ -143,7 +143,9 @@ object protointernal extends anteprotointernal:
     inline def inspectQuanta[base <: AnyUnit, quanta <: Quanta[base]]: quanta is Inspectable =
       count =>
         val components = count.components.stdlib
-        components.map { pair => pair(1).toString+pair(0) }.mkString("Quanta(", " ", ")").tt
+        components.map { pair => pair(1).tt.s+pair(0) }
+        . mkString("Quanta(", " ", ")")
+        . tt
 
     inline given inspectable: [base <: AnyUnit, form <: Divisions]
     =>  (Quanta[base] in form) is Inspectable =

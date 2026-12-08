@@ -47,7 +47,7 @@ object ProtobufReader:
   private[locomotion] def apply(parser: ProtobufParser^, tactic: Tactic[Protobuf.Error])
   :   ProtobufReader^ =
 
-    new ProtobufReader(parser.asInstanceOf[AnyRef], tactic.asInstanceOf[AnyRef])
+    new ProtobufReader(Universal.cast[AnyRef](parser), Universal.cast[AnyRef](tactic))
 
   // Reasserts the capability of a reader that travelled as a neutral carrier — the
   // generated parsers' `parseCarrier(reader0: AnyRef)` entry, which is spliced into user
@@ -55,7 +55,7 @@ object ProtobufReader:
   // expression itself lands in the user module: a method's `^` result is read-only in a
   // module that is capture-checked but not separation-checked, and only the cast (or a
   // parameter) yields the exclusive reader every `update` call needs.
-  inline def of(carrier: AnyRef): ProtobufReader^ = carrier.asInstanceOf[ProtobufReader^]
+  inline def of(carrier: AnyRef): ProtobufReader^ = Universal.cast[ProtobufReader^](carrier)
 
 // The public, restricted rim of the Protobuf wire parser, handed to
 // `Protobuf.Parsable` instances so they can consume fields straight off the
@@ -71,7 +71,7 @@ object ProtobufReader:
 // call, and nothing of it may be retained afterwards.
 final class ProtobufReader private (parser0: AnyRef, tactic0: AnyRef)
 extends caps.ExclusiveCapability, caps.Stateful:
-  private inline def parser: ProtobufParser^ = parser0.asInstanceOf[ProtobufParser^]
+  private inline def parser: ProtobufParser^ = Universal.cast[ProtobufParser^](parser0)
 
   // The sealed conduit for generated parsers: package-private, so the only
   // path to the wrapped capabilities from outside locomotion is through the
@@ -81,7 +81,8 @@ extends caps.ExclusiveCapability, caps.Stateful:
   // without this class's per-field forwarders.
   private[locomotion] def rawParser: AnyRef = parser0
   private[locomotion] def rawTactic: AnyRef = tactic0
-  private inline def tactic: Tactic[Protobuf.Error] = tactic0.asInstanceOf[Tactic[Protobuf.Error]]
+  private inline def tactic: Tactic[Protobuf.Error] = Universal.cast[Tactic[Protobuf.Error]]
+    ( tactic0 )
 
   // ── The message steps: the next field's tag while the window has
   // content, then per-field reads. `enterField` narrows the window to one

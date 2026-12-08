@@ -109,7 +109,7 @@ package teletypeables:
             val lastRow: Int = length/columns
             val indexedRows: List[(List[(Text, Juxtaposition)], Ordinal)] = rows.indexed
 
-            indexedRows.map: (comparison2, ordinal) =>
+            val lines = indexedRows.map: (comparison2, ordinal) =>
               val first = ordinal.n0 == 0
               val last = ordinal.n0 == lastRow
 
@@ -145,8 +145,7 @@ package teletypeables:
               e"$line1\n$line2\n"
 
             // The mapped lines only read the two summary buffers; laundered pure.
-
-            . asInstanceOf[List[Teletype]]
+            Universal.cast[List[Teletype]](lines)
             . join(topRule, midRule, penultimateRule, bottomRule)
 
           else

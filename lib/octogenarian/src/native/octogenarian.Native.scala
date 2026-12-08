@@ -60,7 +60,7 @@ class Native(transports: List[Transport] = Nil) extends Git.Backend:
   // Filesystem failures are reported as `Unexpected`, with the failure's own message as detail.
   private def io[result](block: Tactic[Io.Error] ?=> result)(using Tactic[Git.Error]): result =
     try throwErrors[Io.Error](block)
-    catch case error: Io.Error => abort(Git.Error(Reason.Unexpected, error.toString.tt))
+    catch case error: Io.Error => abort(Git.Error(Reason.Unexpected, error.message.text))
 
   private def unsupported(operation: Text)(using Tactic[Git.Error]): Nothing =
     abort(Git.Error(Reason.Unsupported(operation)))

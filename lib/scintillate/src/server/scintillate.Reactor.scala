@@ -145,7 +145,7 @@ object Reactor:
     // [registry-lifetime] cast-erased AnyRef cursor handle field
     @scala.caps.unsafe.untrackedCaptures
     private val cursor0: AnyRef =
-      Cursor[Data](new scala.Array[Byte](0).asInstanceOf[Data]).asInstanceOf[AnyRef]
+      Universal.cast[AnyRef](Cursor[Data](Universal.cast[Data](new scala.Array[Byte](0))))
 
     private var queued: Long = 0L
     private var halted: Boolean = false
@@ -234,8 +234,8 @@ object Reactor:
       . protect:
         // The head is parsed in place: the cursor borrows the accumulator's first
         // `headEnd` bytes, which nothing writes until the parse has returned.
-        val cursor = cursor0.asInstanceOf[Cursor[Data, {}]^]
-        cursor.repoint(accumulator.asInstanceOf[AnyRef], headEnd)
+        val cursor = Universal.cast[Cursor[Data, {}]^](cursor0)
+        cursor.repoint(Universal.cast[AnyRef](accumulator), headEnd)
         val head = Http.Request.parseHead(cursor)
         val facts = SocketServer.factsOf(head)
 
@@ -270,12 +270,12 @@ object Reactor:
     // handler, and queue the serialized response.
     private update def serve(head: Http.Request.Head, reactor: Reactor^): Unit =
       val bodyRef: AnyRef =
-        if contentLength == 0 then Http.emptyBody().asInstanceOf[AnyRef]
+        if contentLength == 0 then Universal.cast[AnyRef](Http.emptyBody())
         else
           val bodyData: Data =
-            java.util.Arrays.copyOfRange(accumulator, headEnd, needed).nn.asInstanceOf[Data]
+            Universal.cast[Data](java.util.Arrays.copyOfRange(accumulator, headEnd, needed).nn)
 
-          bodyData.stream.asInstanceOf[AnyRef]
+          Universal.cast[AnyRef](bodyData.stream)
 
       val keep0 = keep
 
@@ -309,7 +309,7 @@ object Reactor:
             head.headers,
             new Spring[Data]:
               def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
-                bodyRef.asInstanceOf[Stream[Data] over Credit] )
+                Universal.cast[Stream[Data] over Credit](bodyRef) )
 
       val connection = new Http.Connection(request, false, reactor.port, respond)
 
@@ -335,8 +335,8 @@ object Reactor:
       closing = true
 
     private update def queue(bytes: Data): Unit =
-      outbound.add(jnio.ByteBuffer.wrap(bytes.asInstanceOf[scala.Array[Byte]]).nn)
-      queued += bytes.asInstanceOf[scala.Array[Byte]].length
+      outbound.add(jnio.ByteBuffer.wrap(Universal.cast[scala.Array[Byte]](bytes)).nn)
+      queued += Universal.cast[scala.Array[Byte]](bytes).length
 
     private update def enqueue(bytes: Data): Unit =
       queue(bytes)
@@ -412,7 +412,7 @@ object Reactor:
       var item = mailbox.drain()
 
       while item != null do
-        val channel = item.asInstanceOf[jnc.SocketChannel]
+        val channel = Universal.cast[jnc.SocketChannel](item)
 
         try
           channel.configureBlocking(false)
@@ -437,7 +437,7 @@ object Reactor:
         if key.isValid then
           // The audited attachment recovery: `attachment` is `AnyRef` by JDK signature;
           // the connection was attached by this lane and is only ever recovered here.
-          val connection = key.attachment.asInstanceOf[Connection^]
+          val connection = Universal.cast[Connection^](key.attachment)
 
           if key.isReadable then connection.readable(buffer, reactor)
           if key.isValid && key.isWritable then connection.writable()

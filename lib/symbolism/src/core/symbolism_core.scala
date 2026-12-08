@@ -53,7 +53,8 @@ extension [augend](left: augend)
 
     scala.compiletime.summonFrom:
       case op: (`augend` is AddOp by `addend`) =>
-        op.op(left.asInstanceOf, right.asInstanceOf).asInstanceOf[addable.Result]
+        Universal.cast[addable.Result]
+          ( op.op(Universal.cast[op.Self](left), Universal.cast[op.Operand](right)) )
 
       case _ =>
         addable.add(left, right)
@@ -66,7 +67,8 @@ extension [minuend](left: minuend)
 
     scala.compiletime.summonFrom:
       case op: (`minuend` is SubOp by `subtrahend`) =>
-        op.op(left.asInstanceOf, right.asInstanceOf).asInstanceOf[subtractable.Result]
+        Universal.cast[subtractable.Result]
+          ( op.op(Universal.cast[op.Self](left), Universal.cast[op.Operand](right)) )
 
       case _ =>
         subtractable.subtract(left, right)
@@ -79,7 +81,8 @@ extension [dividend](left: dividend)
 
     scala.compiletime.summonFrom:
       case op: (`dividend` is DivOp by `divisor`) =>
-        op.op(left.asInstanceOf, right.asInstanceOf).asInstanceOf[divisible.Result]
+        Universal.cast[divisible.Result]
+          ( op.op(Universal.cast[op.Self](left), Universal.cast[op.Operand](right)) )
 
       case _ =>
         divisible.divide(left, right)
@@ -93,7 +96,8 @@ extension [multiplicand](left: multiplicand)
 
     scala.compiletime.summonFrom:
       case op: (`multiplicand` is MulOp by `multiplier`) =>
-        op.op(left.asInstanceOf, right.asInstanceOf).asInstanceOf[multiplicable.Result]
+        Universal.cast[multiplicable.Result]
+          ( op.op(Universal.cast[op.Self](left), Universal.cast[op.Operand](right)) )
 
       case _ =>
         multiplicable.multiply(left, right)

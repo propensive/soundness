@@ -374,7 +374,7 @@ object Typescript:
       // A string literal's *value* is the token, so `"a"` and `'a'` — the same literal type written
       // two ways — lex identically and cannot differ in any encoding computed from these tokens.
       def string(start: Int, quote: Char): Int raises Typescript.Error =
-        val builder = StringBuilder()
+        val builder = TextBuilder()
         var end = start + 1
 
         while end < text.length && text.charAt(end) != quote do
@@ -389,7 +389,7 @@ object Typescript:
         then abort:
           Typescript.Error(Reason.Syntax(t"the string literal is unterminated", t"$quote"))
 
-        tokens += Token.Str(builder.toString.tt)
+        tokens += Token.Str(builder())
         end + 1
 
       while index < text.length do
@@ -425,10 +425,11 @@ object Typescript:
 
             case scala.None =>
               if singles.indexOf(char.toInt) >= 0 then
-                tokens += Token.Punct(char.toString.tt)
+                tokens += Token.Punct(char.tt)
                 index += 1
               else
-                abort(Typescript.Error(Reason.Syntax(t"unexpected character", char.toString.tt)))
+                val unexpected = char.tt
+                abort(Typescript.Error(Reason.Syntax(t"unexpected character", unexpected)))
 
       tokens.toList.to(List)
 

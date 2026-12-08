@@ -83,38 +83,38 @@ trait Protobuf2:
   given aliasListEncodable: [list <: List, element]
   =>  ( encodable: => (element is Encodable in Protobuf)^ )
   =>  ( (list[element] is Encodable in Protobuf)^ ) =
-    listEncodable[scala.collection.immutable.List, element]
-    . asInstanceOf[(list[element] is Encodable in Protobuf)^]
+    Universal.cast[(list[element] is Encodable in Protobuf)^]:
+      listEncodable[scala.collection.immutable.List, element]
 
   given aliasListDecodable: [list <: List, element]
   =>  ( decodable: => (element is Decodable in Protobuf)^ )
   =>  ( (list[element] is Decodable in Protobuf)^ ) =
-    listDecodable[scala.collection.immutable.List, element]
-    . asInstanceOf[(list[element] is Decodable in Protobuf)^]
+    Universal.cast[(list[element] is Decodable in Protobuf)^]:
+      listDecodable[scala.collection.immutable.List, element]
 
   given aliasSetEncodable: [set <: Set, element]
   =>  ( encodable: => (element is Encodable in Protobuf)^ )
   =>  ( (set[element] is Encodable in Protobuf)^ ) =
-    listEncodable[scala.collection.immutable.Set, element]
-    . asInstanceOf[(set[element] is Encodable in Protobuf)^]
+    Universal.cast[(set[element] is Encodable in Protobuf)^]:
+      listEncodable[scala.collection.immutable.Set, element]
 
   given aliasSetDecodable: [set <: Set, element]
   =>  ( decodable: => (element is Decodable in Protobuf)^ )
   =>  ( (set[element] is Decodable in Protobuf)^ ) =
-    listDecodable[scala.collection.immutable.Set, element]
-    . asInstanceOf[(set[element] is Decodable in Protobuf)^]
+    Universal.cast[(set[element] is Decodable in Protobuf)^]:
+      listDecodable[scala.collection.immutable.Set, element]
 
   given aliasSeriesEncodable: [sequence <: Sequence, element]
   =>  ( encodable: => (element is Encodable in Protobuf)^ )
   =>  ( (sequence[element] is Encodable in Protobuf)^ ) =
-    listEncodable[Vector, element]
-    . asInstanceOf[(sequence[element] is Encodable in Protobuf)^]
+    Universal.cast[(sequence[element] is Encodable in Protobuf)^]:
+      listEncodable[Vector, element]
 
   given aliasSeriesDecodable: [sequence <: Sequence, element]
   =>  ( decodable: => (element is Decodable in Protobuf)^ )
   =>  ( (sequence[element] is Decodable in Protobuf)^ ) =
-    listDecodable[Vector, element]
-    . asInstanceOf[(sequence[element] is Decodable in Protobuf)^]
+    Universal.cast[(sequence[element] is Decodable in Protobuf)^]:
+      listDecodable[Vector, element]
 
   // A frozen array of any other element — messages, text, bytes — is an unpacked repeated
   // field, as a `List` of them is; the packable scalars' arrays pack, in `object Protobuf`.
@@ -147,13 +147,13 @@ trait Protobuf2:
           if !bytes.nil && Chain.tail(bytes).nil then Protobuf.message(Chain.head(bytes))
           else Protobuf.message(Aggregable.bytesData.aggregate(bytes))
 
-        message.as[value].asInstanceOf[value in Protobuf]
+        Universal.cast[value in Protobuf](message.as[value])
 
       // Gathered once into a single block, rather than materialised as a chain of cells
       // and then copied, as the trait's default would.
       override def accept(stream: (Stream[Data] over Credit)^): value in Protobuf =
-        Protobuf.message(Aggregable.bytesData.accept(stream)).as[value]
-        . asInstanceOf[value in Protobuf]
+        Universal.cast[value in Protobuf]:
+          Protobuf.message(Aggregable.bytesData.accept(stream)).as[value]
 
   // The write-side mirror of `read[Play in Protobuf]`: `play.in[Data over Protobuf]` is the
   // message's wire bytes. `.in[Protobuf]` is already direct wherever a `Printable` exists (its
@@ -161,7 +161,7 @@ trait Protobuf2:
   given encodableOver: [value] => (encodable: (value is Encodable in Protobuf)^)
   =>  ( (value is Encodable in (Data over Protobuf))^{encodable} ) =
 
-    value => encodable.encode(value).payload.asInstanceOf[Data over Protobuf]
+    value => Universal.cast[Data over Protobuf](encodable.encode(value).payload)
 
   // Unpacked `repeated`: each element is emitted as a separate field (one tag per
   // value). This is the fallback for elements with no `Packable` instance — strings,
@@ -250,19 +250,19 @@ trait Protobuf1 extends Protobuf2:
         // path pulls the chain's cells as the parser needs them.
         bytes match
           case block #:: rest if rest.nil =>
-            parseDirect(ProtobufParser(block), parsable).asInstanceOf[value in Protobuf]
+            Universal.cast[value in Protobuf](parseDirect(ProtobufParser(block), parsable))
 
           case _ =>
-            parseDirect(ProtobufParser(bytes), parsable).asInstanceOf[value in Protobuf]
+            Universal.cast[value in Protobuf](parseDirect(ProtobufParser(bytes), parsable))
 
       // The parameter is not `consume`: `Aggregable.accept`'s signature is pinned
       // non-consuming by overrides in modules outside separation checking, so the stream
       // crosses to the consuming parser as a neutral reference — each accept call delivers
       // a stream that is used exactly once, by construction.
       override def accept(stream: (Stream[Data] over Credit)^): value in Protobuf =
-        val moved: AnyRef = stream.asInstanceOf[AnyRef]
-        parseDirect(ProtobufParser(moved.asInstanceOf[(Stream[Data] over Credit)^]), parsable)
-        . asInstanceOf[value in Protobuf]
+        val moved: AnyRef = Universal.cast[AnyRef](stream)
+        Universal.cast[value in Protobuf]:
+          parseDirect(ProtobufParser(Universal.cast[(Stream[Data] over Credit)^](moved)), parsable)
 
   // Whole-`Data` direct read: when the entire content is already in hand,
   // parse it in place rather than wrapping it in a one-element stream.
@@ -273,7 +273,7 @@ trait Protobuf1 extends Protobuf2:
   =>  ( tactic: Tactic[Protobuf.Error] )
   =>  ( (Data is Readable to (value in Protobuf))^{parsable, tactic} ) =
 
-    (data: Data) => parseDirect(ProtobufParser(data), parsable).asInstanceOf[value in Protobuf]
+    (data: Data) => Universal.cast[value in Protobuf](parseDirect(ProtobufParser(data), parsable))
 
   // The failing halves of the `codecs.strict` pairs in `object Protobuf`: above `Protobuf2`'s
   // derived entries, which they shadow for every type under the mode, and below the pairs,
@@ -341,7 +341,7 @@ object Protobuf extends Protobuf1:
   =>  ( tactic: Tactic[Protobuf.Error] )
   =>  ( (Data is Readable to (value in Protobuf))^{tactic} ) =
 
-    (data: Data) => Protobuf.message(data).as[value].asInstanceOf[value in Protobuf]
+    (data: Data) => Universal.cast[value in Protobuf](Protobuf.message(data).as[value])
 
   inline given encodableDerived: [value]
   =>  ( derived: Codecs.Derived, printable: (value is Protobuf.Printable)^ )
@@ -382,7 +382,7 @@ object Protobuf extends Protobuf1:
 
       protected def parseCarrier(reader: AnyRef): value
 
-      def parse(reader: ProtobufReader^): value = parseCarrier(reader.asInstanceOf[AnyRef])
+      def parse(reader: ProtobufReader^): value = parseCarrier(Universal.cast[AnyRef](reader))
 
     def apply[value](parser: (reader: ProtobufReader^) => value)
     :   ((value is Protobuf.Parsable)^{parser}) =
@@ -397,8 +397,8 @@ object Protobuf extends Protobuf1:
     // is capture-erased — and the capability is reasserted here, at the
     // audited point, exactly as the reader's own rim accessors do.
     def parseField[value](parsable: AnyRef, reader: AnyRef): value =
-      parsable.asInstanceOf[value is Protobuf.Parsable]
-      . parse(reader.asInstanceOf[ProtobufReader^])
+      Universal.cast[value is Protobuf.Parsable](parsable)
+      . parse(Universal.cast[ProtobufReader^](reader))
 
     // The universal bridge from the AST world: materialize the window as a
     // message and decode it. Types with only a `Decodable in Protobuf` keep
@@ -426,10 +426,10 @@ object Protobuf extends Protobuf1:
       protected def writeCarrier(value: value, printer: AnyRef, sizes: AnyRef): Unit
 
       def measure(value: value, sizes: ProtobufSizes^): Int =
-        measureCarrier(value, sizes.asInstanceOf[AnyRef])
+        measureCarrier(value, Universal.cast[AnyRef](sizes))
 
       def write(value: value, printer: ProtobufPrinter^, sizes: ProtobufSizes^): Unit =
-        writeCarrier(value, printer.asInstanceOf[AnyRef], sizes.asInstanceOf[AnyRef])
+        writeCarrier(value, Universal.cast[AnyRef](printer), Universal.cast[AnyRef](sizes))
 
     def apply[value]
       ( measure0: (value, ProtobufSizes^) => Int,
@@ -447,14 +447,14 @@ object Protobuf extends Protobuf1:
     // (a recursive message's own instance, or a hand-written one), as `Parsable.parseField`:
     // the carriers are reasserted here, at the audited point.
     def measureField[value](printable: AnyRef, value: value, sizes: AnyRef): Int =
-      printable.asInstanceOf[value is Protobuf.Printable]
-      . measure(value, sizes.asInstanceOf[ProtobufSizes^])
+      Universal.cast[value is Protobuf.Printable](printable)
+      . measure(value, Universal.cast[ProtobufSizes^](sizes))
 
     def writeField[value](printable: AnyRef, value: value, printer: AnyRef, sizes: AnyRef)
     :   Unit =
 
-      printable.asInstanceOf[value is Protobuf.Printable]
-      . write(value, printer.asInstanceOf[ProtobufPrinter^], sizes.asInstanceOf[ProtobufSizes^])
+      Universal.cast[value is Protobuf.Printable](printable)
+      . write(value, Universal.cast[ProtobufPrinter^](printer), Universal.cast[ProtobufSizes^](sizes))
 
     // The bridge from the AST world: the value's message, encoded once in the measuring pass
     // and written in the second.
@@ -470,7 +470,7 @@ object Protobuf extends Protobuf1:
           wire.payload.length
 
         def write(value: value, printer: ProtobufPrinter^, sizes: ProtobufSizes^): Unit =
-          printer.raw(sizes.unstash().asInstanceOf[Protobuf].payload)
+          printer.raw(Universal.cast[Protobuf](sizes.unstash()).payload)
 
     // The printer a type generated once, into its companion, with `derives Protobuf.Direct`.
     given declared: [value] => (direct: Protobuf.Direct[value]) => value is Protobuf.Printable =
@@ -767,7 +767,7 @@ object Protobuf extends Protobuf1:
       type Form = Protobuf
 
       def encoded(value: value): Protobuf =
-        value.let(_.asInstanceOf[inner]).let(encodable.encode(_)).or(Absent)
+        value.let(Universal.cast[inner](_)).let(encodable.encode(_)).or(Absent)
 
   given optionalDecodable: [inner <: value, value >: Unset.type: Mandatable to inner]
   =>  ( decodable: => (inner is Decodable in Protobuf)^ )
@@ -828,41 +828,41 @@ object Protobuf extends Protobuf1:
   given packedListEncodable: [list <: List, element]
   =>  ( encodable: => (element is Encodable in Protobuf)^, packable: element is Packable )
   =>  ( (list[element] is Encodable in Protobuf)^ ) =
-    packedEncodable[scala.collection.immutable.List, element]
-    . asInstanceOf[(list[element] is Encodable in Protobuf)^]
+    Universal.cast[(list[element] is Encodable in Protobuf)^]:
+      packedEncodable[scala.collection.immutable.List, element]
 
   given packedListDecodable: [list <: List, element]
   =>  ( decodable: => (element is Decodable in Protobuf)^, packable: element is Packable )
   =>  ( tactic: Tactic[Protobuf.Error] )
   =>  ( (list[element] is Decodable in Protobuf)^{tactic} ) =
-    packedDecodable[scala.collection.immutable.List, element]
-    . asInstanceOf[(list[element] is Decodable in Protobuf)^{tactic}]
+    Universal.cast[(list[element] is Decodable in Protobuf)^{tactic}]:
+      packedDecodable[scala.collection.immutable.List, element]
 
   given packedSetEncodable: [set <: Set, element]
   =>  ( encodable: => (element is Encodable in Protobuf)^, packable: element is Packable )
   =>  ( (set[element] is Encodable in Protobuf)^ ) =
-    packedEncodable[scala.collection.immutable.Set, element]
-    . asInstanceOf[(set[element] is Encodable in Protobuf)^]
+    Universal.cast[(set[element] is Encodable in Protobuf)^]:
+      packedEncodable[scala.collection.immutable.Set, element]
 
   given packedSetDecodable: [set <: Set, element]
   =>  ( decodable: => (element is Decodable in Protobuf)^, packable: element is Packable )
   =>  ( tactic: Tactic[Protobuf.Error] )
   =>  ( (set[element] is Decodable in Protobuf)^{tactic} ) =
-    packedDecodable[scala.collection.immutable.Set, element]
-    . asInstanceOf[(set[element] is Decodable in Protobuf)^{tactic}]
+    Universal.cast[(set[element] is Decodable in Protobuf)^{tactic}]:
+      packedDecodable[scala.collection.immutable.Set, element]
 
   given packedSeriesEncodable: [sequence <: Sequence, element]
   =>  ( encodable: => (element is Encodable in Protobuf)^, packable: element is Packable )
   =>  ( (sequence[element] is Encodable in Protobuf)^ ) =
-    packedEncodable[Vector, element]
-    . asInstanceOf[(sequence[element] is Encodable in Protobuf)^]
+    Universal.cast[(sequence[element] is Encodable in Protobuf)^]:
+      packedEncodable[Vector, element]
 
   given packedSeriesDecodable: [sequence <: Sequence, element]
   =>  ( decodable: => (element is Decodable in Protobuf)^, packable: element is Packable )
   =>  ( tactic: Tactic[Protobuf.Error] )
   =>  ( (sequence[element] is Decodable in Protobuf)^{tactic} ) =
-    packedDecodable[Vector, element]
-    . asInstanceOf[(sequence[element] is Decodable in Protobuf)^{tactic}]
+    Universal.cast[(sequence[element] is Decodable in Protobuf)^{tactic}]:
+      packedDecodable[Vector, element]
 
   // A frozen array of packable scalars — `Array[Long]^{}`, `Array[Double]^{}` — is a packed
   // `repeated` field too, in the unboxed representation: a generated parser fills it without

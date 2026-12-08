@@ -73,7 +73,7 @@ object Pdf:
     val xrefOffset = body.length
 
     def pad(value: Int): Text =
-      val digits = value.toString
+      val digits = value.tt.s
       ("0".repeat(10 - digits.length).nn + digits).tt
 
     val table =
@@ -301,7 +301,7 @@ object Pdf:
         // A `match`, not `.let`: the frozen member of the `Optional` union freshens under
         // `let`'s type-variable instantiation.
         def encodingTable(name: Optional[Text]): Optional[Array[Char]^{}] =
-          name.asInstanceOf[Matchable] match
+          Universal.cast[Matchable](name) match
             case t"WinAnsiEncoding"  => PdfEncoding.winAnsi: Array[Char]^{}
             case t"MacRomanEncoding" => PdfEncoding.macRoman: Array[Char]^{}
             case t"StandardEncoding" => PdfEncoding.standard: Array[Char]^{}
@@ -464,7 +464,7 @@ object Pdf:
         string.to[List].map(_.toInt & 0xff)
 
     def decode(string: Data): Text =
-      val builder = StringBuilder()
+      val builder = TextBuilder()
 
       codes(string).each: code =>
         val mapped: Optional[Text] = common.toUnicode.let(_(code)).or:
@@ -475,9 +475,9 @@ object Pdf:
         val fallback: Text =
           if !common.twoByte && code >= 32 && code <= 126 then code.toChar.show else t"�"
 
-        builder.append(mapped.or(fallback).s)
+        builder.append(mapped.or(fallback))
 
-      builder.toString.tt
+      builder()
 
   // PdfInfo → Pdf.Info
   object Info:
@@ -505,7 +505,7 @@ object Pdf:
       val ts = timing.timestamp
 
       def pad(n: Int, width: Int): Text =
-        val digits = n.toString
+        val digits = n.tt.s
         ("0".repeat(width - digits.length).nn + digits).tt
 
       val year: Int = ts.year.apply()
@@ -1323,7 +1323,7 @@ extends caps.ExclusiveCapability:
   // A, B, ..., Z, AA, BB, ..., ZZ, AAA, ... — the same letter repeated, per the spec.
   private def alphabetic(number: Long): Text =
     if number <= 0 then t"" else
-      val letter = ('A' + ((number - 1)%26)).toChar.toString
+      val letter = (('A' + ((number - 1)%26)).toChar).tt.s
       letter.repeat((((number - 1)/26) + 1).toInt).nn.tt
 
   // The document-level XMP packet, undecoded: XML parsing belongs downstream.

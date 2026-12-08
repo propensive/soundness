@@ -32,11 +32,12 @@
                                                                                                   */
 package honeycomb
 
+import anticipation.*
 import gossamer.*
 import spectacular.*
 
 object Rev:
-  given showable: Rev is Showable = _.toString.show.lower
+  given showable: Rev is Showable = _.identifier.lower
 
 enum Rev:
   case

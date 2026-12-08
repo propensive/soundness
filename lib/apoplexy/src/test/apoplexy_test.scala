@@ -217,7 +217,7 @@ components:
 
     test(m"a reference outside the components is an error"):
       given OpenApi = refstore
-      capture[OpenApi.Error](OpenApi.Ref(t"#/paths/x".as[JsonPointer]).asInstanceOf[OpenApi.Referable[OpenApi.Parameter]]())
+      capture[OpenApi.Error](Universal.cast[OpenApi.Referable[OpenApi.Parameter]](OpenApi.Ref(t"#/paths/x".as[JsonPointer]))())
     .assert(_.reason == OpenApi.Error.Reason.UnsupportedRef(t"#/paths/x"))
 
     test(m"a server URL resolves its variables to their defaults"):

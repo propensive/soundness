@@ -79,7 +79,7 @@ object Teletypeable extends Teletypeable2:
 
   given throwable: Throwable is Teletypeable = throwable =>
     // The simple name: the trailing run of characters after the last `.` in the binary name.
-    val name: Text = throwable.getClass.getName.nn.show.keep(_ != '.', Bidi.Rtl)
+    val name: Text = runtimeClass(throwable).getName.nn.show.keep(_ != '.', Bidi.Rtl)
 
     Teletype.styled[String](name.s)(_.copy(fg = Chroma(0xdc133b)))
 

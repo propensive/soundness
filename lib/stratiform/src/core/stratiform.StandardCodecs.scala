@@ -127,7 +127,7 @@ private[stratiform] object StandardCodecs:
         val value = bytes.fuse(BigInteger.ZERO):
           state.shiftLeft(8).add(BigInteger.valueOf(next & 0xff))
 
-        Decoded.Value(value.subtract(bias).toString.tt)
+        Decoded.Value(Universal.toString(value.subtract(bias)).tt)
 
   // §6: an IEEE 754 binary64, as its bit pattern with the sign bit inverted, and a negative
   // value's other bits inverted too, so that the bytes sort numerically.
@@ -175,7 +175,7 @@ private[stratiform] object StandardCodecs:
     else if value == 0.0 then (if 1.0/value < 0.0 then "-0" else "0")
     else if value < 0.0 then "-"+render(-value)
     else
-      val platform = java.lang.Double.toString(value).toLowerCase
+      val platform = Text(value).s.toLowerCase
       val mark = platform.indexOf('e')
       val mantissa = if mark < 0 then platform else platform.substring(0, mark)
       val power = if mark < 0 then "0" else platform.substring(mark + 1).stripPrefix("+")
@@ -208,7 +208,8 @@ private[stratiform] object StandardCodecs:
       val low = Integer.parseInt(digits.substring(0, 1))
 
       def candidate(digit: Int): Optional[(java.math.BigDecimal, (String, Int))] =
-        val single: (String, Int) = if digit == 10 then ("1", n + 1) else (digit.toString, n)
+        val single: (String, Int) =
+          if digit == 10 then ("1", n + 1) else (digit.tt.s, n)
         val text = single(0)+"e"+(single(1) - 1)
 
         if java.lang.Double.parseDouble(text) != value then Unset
@@ -245,14 +246,14 @@ private[stratiform] object StandardCodecs:
       if bytes.length != count
       then Decoded.Failure(t"$name is $count bytes, not ${bytes.length}")
       else
-        val builder = StringBuilder()
+        val builder = TextBuilder()
 
         (0 until count).foreach: index =>
           if hyphens(2*index) then builder.append('-')
           val byte = bytes.u8(index)
-          builder.append(Integer.toHexString(byte | 0x100).substring(1))
+          builder.append(Integer.toHexString(byte | 0x100).substring(1).tt)
 
-        Decoded.Value(builder.toString.tt)
+        Decoded.Value(builder())
 
   // §7: the RFC 9562 hyphenated form, in lowercase, as its sixteen bytes.
   val uuid: Tel.Codec =

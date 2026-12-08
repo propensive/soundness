@@ -106,7 +106,7 @@ object internal:
             builder.append(parts(index).nn.replaceAll("\\s\\s*", " ").nn.trim.nn)
             index += 1
 
-          anticipation.Text(builder.toString)
+          anticipation.Text(String(builder))
         }
     else
       '{anticipation.Text($concatenation)}
@@ -171,17 +171,17 @@ object internal:
 
       given showable: Ascii is Showable =
         // Read-only use of the underlying JVM array: the `String` constructor copies.
-        ascii => String(ascii.asInstanceOf[scala.Array[Byte]], StandardCharsets.US_ASCII).nn.tt
+        ascii => String(Universal.cast[scala.Array[Byte]](ascii), StandardCharsets.US_ASCII).nn.tt
 
       // `Ascii` erases to an array of bytes, so without an instance it renders as an array of
       // numbers, and its `Showable` produces bare text, indistinguishable from a `Text`. The
       // bytes are shown as the characters they encode, escaped as a text literal's characters
       // are escaped, and marked `ascii"…"`, which is close to the source form.
       given inspectable: [ascii <: Ascii] => ascii is Inspectable = ascii =>
-        val builder: StringBuilder = new StringBuilder("ascii\"")
-        showable.text(ascii).each: char => builder.append(Inspectable.escape(char, true).s)
+        val builder: TextBuilder = TextBuilder().append("ascii\"".tt)
+        showable.text(ascii).each: char => builder.append(Inspectable.escape(char, true))
 
-        builder.append('"').toString.tt
+        builder.append('"')()
 
       given concatenable: Ascii is Concatenable:
         type Result = Ascii
@@ -198,7 +198,7 @@ object internal:
 
         // The erasure of the opaque alias is the underlying JVM array, so the `ClassTag` is
         // the element tag's array form; synthesis cannot see through the stdlib's opaque.
-        val classTag: ClassTag[Ascii] = summon[ClassTag[Byte]].wrap.asInstanceOf[ClassTag[Ascii]]
+        val classTag: ClassTag[Ascii] = Universal.cast[ClassTag[Ascii]](summon[ClassTag[Byte]].wrap)
 
         def apply(text: Text): Ascii = text.sysData
         def single(operand: Byte): Ascii = Array(operand)
@@ -206,10 +206,10 @@ object internal:
 
         // Read from the underlying JVM array: `ascii.length` and `ascii.size` are both the
         // extensions this instance provides, so neither can be defined by the other.
-        def length(ascii: Ascii): Int = ascii.asInstanceOf[scala.Array[Byte]].length
+        def length(ascii: Ascii): Int = Universal.cast[scala.Array[Byte]](ascii).length
 
         def text(ascii: Ascii): Text =
-          String(ascii.asInstanceOf[scala.Array[Byte]], StandardCharsets.US_ASCII).nn.tt
+          String(Universal.cast[scala.Array[Byte]](ascii), StandardCharsets.US_ASCII).nn.tt
 
         def access(ascii: Ascii, index: Ordinal): Byte =
           ascii.readUnchecked(index.n0)

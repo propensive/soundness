@@ -38,7 +38,7 @@ object Panic:
   def apply(error: Exception): Panic =
     Panic
       ( m"""
-          an ${error.getClass.getName.nn.tt} exception was unexpectedly thrown; the error was:
+          an ${runtimeClass(error).getName.nn.tt} exception was unexpectedly thrown; the error was:
           ${Option(error.getMessage).getOrElse("[null]").tt}
         """ )
 

@@ -1387,7 +1387,7 @@ private[pneumatic] final class Inflater(nowrap: Boolean) extends InflateEngine:
   // parameter; it is sound because the engine only ever reads the input, and the driving ducts
   // release the reference (by re-feeding an empty buffer) before their step returns.
   update def setInput(buffer: scala.Array[Byte]^{caps.any.rd}, offset: Int, length: Int): Unit =
-    nextIn = buffer.asInstanceOf[scala.Array[Byte]]
+    nextIn = Universal.cast[scala.Array[Byte]](buffer)
     nextInIndex = offset
     availIn = length
 

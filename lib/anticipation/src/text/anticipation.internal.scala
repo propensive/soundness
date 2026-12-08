@@ -49,20 +49,32 @@ object internal:
   object Text:
     // `caps.Pure` is an erased marker, so `Text` still erases to `String`; this cast is a
     // runtime no-op that lets the capture checker treat `Text` as a pure type.
-    private inline def make(string: String): Text = string.asInstanceOf[Text]
+    private inline def make(string: String): Text = Universal.cast[Text](string)
 
     def apply(string: String): Text = make(string)
-    def apply(chars: Array[Char]^{}): Text = make(String(chars.asInstanceOf[scala.Array[Char]]))
+    def apply(chars: Array[Char]^{}): Text = make(String(Universal.cast[scala.Array[Char]](chars)))
 
     def apply(bytes: Array[Byte]^{}): Text =
-      make(String(bytes.asInstanceOf[scala.Array[Byte]], StandardCharsets.US_ASCII))
+      make(String(Universal.cast[scala.Array[Byte]](bytes), StandardCharsets.US_ASCII))
 
-    extension (text: Text) inline def s: String = text.asInstanceOf[String]
+    // The text of a primitive value, as the JVM writes it. For a `Double` or a `Float` that is the
+    // shortest decimal which reads back as exactly the value: what a machine-readable format
+    // writes. Text which a person is to read comes from a `Decimalizer` instead.
+    def apply(boolean: Boolean): Text = make(String.valueOf(boolean).nn)
+    def apply(byte: Byte): Text = make(String.valueOf(byte.toInt).nn)
+    def apply(short: Short): Text = make(String.valueOf(short.toInt).nn)
+    def apply(int: Int): Text = make(String.valueOf(int).nn)
+    def apply(long: Long): Text = make(String.valueOf(long).nn)
+    def apply(float: Float): Text = make(String.valueOf(float).nn)
+    def apply(double: Double): Text = make(String.valueOf(double).nn)
+    def apply(char: Char): Text = make(String.valueOf(char).nn)
+
+    extension (text: Text) inline def s: String = Universal.cast[String](text)
 
     // A text is a string, and is told apart as one: by the hash code the string keeps and its
     // own `equals`, with a seeded hash that reads every character.
     given discernible: [text <: Text] => (text is Discernible) =
-      Discernible.string.asInstanceOf[text is Discernible]
+      scala.Universal.cast[text is Discernible](Discernible.string)
 
     given zeroic: Text is Zeroic:
       inline def zero: Text = "".tt
@@ -106,7 +118,7 @@ object internal:
       chars =>
         val builder = java.lang.StringBuilder()
         chars.each(builder.append(_))
-        make(builder.toString)
+        make(String(builder))
 
     given inclusive: Text is murmuration.Inclusive by Char =
       (text, char) => text.s.indexOf(char.toInt) >= 0
@@ -116,14 +128,14 @@ object internal:
       self =>
         val builder = java.lang.StringBuilder()
         traversable.traverse(self).each(builder.append(_))
-        make(builder.toString)
+        make(String(builder))
 
     // `StringBuilder#reverse` is surrogate-pair-aware.
     given reversible: [text <: Text] => (text is murmuration.Reversible { type Result = Text }) =
       new murmuration.Reversible:
         type Self = text
         type Result = Text
-        def reverse(value: text): Text = make(StringBuilder(value.s).reverse.nn.toString.nn)
+        def reverse(value: text): Text = make(StringBuilder(value.s).reverse.result())
 
     given fromExpr: (fromExpr: FromExpr[String]) => FromExpr[Text]:
       def unapply(expr: Expr[Text])(using Quotes): Option[Text] = fromExpr.unapply(expr).map(make)
@@ -142,5 +154,5 @@ object internal:
 
     given typeable: Typeable[Text]:
       def unapply(value: Any): Option[value.type & Text] = value.asMatchable match
-        case string: String => Some(make(string).asInstanceOf[value.type & Text])
+        case string: String => Some(Universal.cast[value.type & Text](make(string)))
         case _              => None

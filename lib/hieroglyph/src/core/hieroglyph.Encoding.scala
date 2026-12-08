@@ -98,5 +98,3 @@ class Encoding(name0: Text):
 
   def decoder(using TextSanitizer): Charset = Charset(this)
   lazy val charset: jnc.Charset = jnc.Charset.forName(name0.s).nn
-
-  override def toString: String = s"enc\"${charset.displayName}\""

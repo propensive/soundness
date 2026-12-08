@@ -249,7 +249,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
           . assert(_ == t"line1\r\nline2\r\n")
 
           test(m"Long body at block size $blockSize"):
-            val payload = (0 until 1000).map(i => (i%10).toString.tt).reduce(_ + _)
+            val payload = (0 until 1000).map(i => (i%10).show).reduce(_ + _)
             val fixture = t"HTTP/1.1 200 OK\r\n\r\n$payload"
             bodyText(Http.Response.parse(chunks(fixture, blockSize)))
 
@@ -607,7 +607,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
       // Answers with the client's ephemeral port: two requests over a reused
       // (kept-alive) connection see the same value.
       server.createContext("/port", { exchange =>
-        val data = String.valueOf(exchange.nn.getRemoteAddress.nn.getPort).nn.getBytes("UTF-8").nn
+        val data = exchange.nn.getRemoteAddress.nn.getPort.tt.s.getBytes("UTF-8").nn
         exchange.nn.sendResponseHeaders(200, data.length)
         exchange.nn.getResponseBody.nn.write(data)
         exchange.nn.close() })
@@ -766,8 +766,8 @@ object Tests extends Suite("http", m"Telekinesis tests"):
       // HEADERS with a 200 and a DATA frame.
       def h2Server(): javax.net.ssl.SSLServerSocket =
         val serverSocket =
-          serverContext.getServerSocketFactory.nn.createServerSocket(0).nn
-          . asInstanceOf[javax.net.ssl.SSLServerSocket]
+          Universal.cast[javax.net.ssl.SSLServerSocket]:
+            serverContext.getServerSocketFactory.nn.createServerSocket(0).nn
 
         val params = serverSocket.getSSLParameters.nn
         params.setApplicationProtocols(scala.Array[String | Null]("h2"))

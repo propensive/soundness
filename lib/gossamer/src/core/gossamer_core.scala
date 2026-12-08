@@ -89,6 +89,19 @@ extension (module: Array.type)
     lambda(array.raw)
     Array.freeze(array)
 
+extension [textual](self: Builder[textual])
+  // The content of this builder once `block` has run, with the builder contextually available to
+  // it as `builder`, for `append` and `appendln`.
+  def build(block: Builder[textual] aka "builder" ?=> Unit): textual =
+    // A `Builder` accumulates mutable state, so under capture checking it is a capability. It is
+    // used only synchronously within `build` (the block cannot outlive this frame), so it is
+    // laundered to a pure `Builder[textual]` rather than threading `^` through the whole builder
+    // DSL (`append`/`appendln`/`builder`).
+    // [live-view] builder laundered to pure Builder for DSL block
+    val builder: Builder[textual] = scala.caps.unsafe.unsafeAssumePure(self)
+    block(using builder.aka["builder"])
+    self()
+
 extension (module: Text.type)
   def build(block: TextBuilder aka "builder" ?=> Unit): Text =
     val builder = TextBuilder()
@@ -137,11 +150,11 @@ extension [textual](text: textual)
     ( using cuttable: textual is Cuttable by delimiter )
   :   List[textual] { type Occupied = true } =
 
-    // The proof is spelt as a refinement of the list rather than `& Populated` (the same type,
-    // one subtype further down): pattern inference binds `case List(a, b) =>` on a refinement
-    // but approximates an intersection scrutinee's element to `Any`.
-    cuttable.cut(text, delimiter, if limit <= 0 then Int.MaxValue else limit)
-    . asInstanceOf[List[textual] { type Occupied = true }]
+    Universal.cast[List[textual] { type Occupied = true }]:
+      // The proof is spelt as a refinement of the list rather than `& Populated` (the same type,
+      // one subtype further down): pattern inference binds `case List(a, b) =>` on a refinement
+      // but approximates an intersection scrutinee's element to `Any`.
+      cuttable.cut(text, delimiter, if limit <= 0 then Int.MaxValue else limit)
 
 // One `Traversable`-driven block serves every receiver: the native shapes (`List`, `Chain`,
 // `Sequence`, …) through their own instances, and external `Iterable`s through the blanket
@@ -303,7 +316,7 @@ extension [textual: Textual { type Result = Char } as instance](text: textual)
   inline def upper: textual = textual.map(text)(_.toUpper)
 
   def broken(predicate: (Char, Char) => Boolean, break: Char = '\u200b'): textual =
-    val breakText = instance.apply(break.toString.tt)
+    val breakText = instance.apply(break.show)
     val builder = textual.builder()
 
     @tailrec
@@ -542,7 +555,7 @@ extension (text: Text)
         n += 1
 
       matcher.appendTail(builder)
-      builder.toString.nn.tt
+      String(builder).tt
 
   inline def urlEncode: Text = URLEncoder.encode(text.s, "UTF-8").nn.tt
   inline def urlDecode: Text = URLDecoder.decode(text.s, "UTF-8").nn.tt
@@ -637,14 +650,9 @@ extension [self, element, result](values: self)
 
         result
 
-extension (builder: StringBuilder)
-  def add(text: Text): Unit = builder.append(text.s)
-  def add(char: Char): Unit = builder.append(char)
-  def text: Text = builder.toString.tt
-
 package decimalConverters:
   given javaDecimalConverter: DecimalConverter:
-    def decimalize(double: Double): Text = double.toString.tt
+    def decimalize(double: Double): Text = Text(double)
 
 package caseSensitivity:
   given caseSensitive: CaseSensitivity = _ == _

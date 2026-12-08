@@ -53,14 +53,14 @@ private def joined
     right:     String = "" )
 :   String =
 
-  val builder = StringBuilder(left)
+  val builder = TextBuilder().append(left.tt)
 
   texts.each: text =>
-    if ordinal.n0 > 0 then builder.append(separator)
-    builder.append(text.s)
+    if ordinal.n0 > 0 then builder.append(separator.tt)
+    builder.append(text)
 
-  builder.append(right)
-  builder.toString
+  builder.append(right.tt)
+  builder().s
 
 object Syntax:
   inline def name[designator <: AnyKind]: Text = ${stenography.internal.designator[designator]}
@@ -106,7 +106,7 @@ object Syntax:
 
     val raw = base(rt.underlying)
 
-    if raw.isEmpty then "self".tt else (raw.head.toLower.toString + raw.drop(1)).tt
+    if raw.isEmpty then "self".tt else (raw.head.toLower.tt.s + raw.drop(1)).tt
 
   // The elements of a `@retains[…]` capture set. Several capabilities are joined into a single
   // type argument with `|`, and `Nothing` stands for the empty set.
@@ -405,7 +405,7 @@ object Syntax:
   private def skolemInfo(using Quotes)(repr: quotes.reflect.TypeRepr): quotes.reflect.TypeRepr =
     repr.absolve match
       case skolem: dotty.tools.dotc.core.Types.SkolemType =>
-        skolem.info.asInstanceOf[quotes.reflect.TypeRepr]
+        Universal.cast[quotes.reflect.TypeRepr](skolem.info)
 
   // What a type member aliases, where it is an alias rather than a bounded member, taken one
   // step in, so that an alias the member names is kept rather than dealiased away. The Quotes
@@ -420,8 +420,8 @@ object Syntax:
       case impl: scala.quoted.runtime.impl.QuotesImpl =>
         given dotty.tools.dotc.core.Contexts.Context = impl.ctx
 
-        ref.asInstanceOf[Types.TypeRef].info match
-          case Types.TypeAlias(alias) => alias.asInstanceOf[quotes.reflect.TypeRepr]
+        Universal.cast[Types.TypeRef](ref).info match
+          case Types.TypeAlias(alias) => Universal.cast[quotes.reflect.TypeRepr](alias)
           case _                      => Unset
 
       case _ =>
@@ -436,12 +436,12 @@ object Syntax:
     quotes.absolve match
       case impl: scala.quoted.runtime.impl.QuotesImpl =>
         given dotty.tools.dotc.core.Contexts.Context = impl.ctx
-        val typeRef = ref.asInstanceOf[Types.TypeRef]
+        val typeRef = Universal.cast[Types.TypeRef](ref)
 
         if !typeRef.symbol.is(Flags.Exported) then Unset else typeRef.info match
           case Types.TypeAlias(alias) =>
             stenography.internal.renamed(alias).fold(Unset): target =>
-              target.asInstanceOf[quotes.reflect.TypeRepr]
+              Universal.cast[quotes.reflect.TypeRepr](target)
 
           case _ =>
             Unset
@@ -637,14 +637,14 @@ object Syntax:
           constant.absolve match
             case ByteConstant(byte)        => Primitive(s"$byte.toByte")
             case ShortConstant(short)      => Primitive(s"$short.toShort")
-            case IntConstant(int)          => Primitive(int.toString.tt)
+            case IntConstant(int)          => Primitive(int.tt)
             case LongConstant(long)        => Primitive(s"${long}L")
             case BooleanConstant(true)     => Primitive("true")
             case BooleanConstant(false)    => Primitive("false")
             case StringConstant(string)    => Primitive(s"\"$string\"")
             case CharConstant(char)        => Primitive(s"'$char'")
-            case DoubleConstant(double)    => Primitive(s"${double.toString}")
-            case FloatConstant(float)      => Primitive(s"${float.toString}F")
+            case DoubleConstant(double)    => Primitive(Text(double).s)
+            case FloatConstant(float)      => Primitive(s"${Text(float).s}F")
             case UnitConstant()            => Primitive("()")
             case NullConstant()            => Primitive("null")
 

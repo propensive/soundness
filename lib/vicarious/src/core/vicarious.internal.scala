@@ -183,4 +183,4 @@ object internal:
 
     recur("", Type[key]).absolve match
       case '[type proxyType <: Proxy[key, value, 0]; proxyType] =>
-        '{Proxy[key, value, 0](0).asInstanceOf[proxyType]}
+        '{Universal.cast[proxyType](Proxy[key, value, 0](0))}

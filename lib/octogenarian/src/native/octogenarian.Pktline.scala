@@ -77,11 +77,11 @@ private[octogenarian] object Pktline:
     val output = java.io.ByteArrayOutputStream()
 
     def write(parts: List[Data]): Unit = parts match
-      case part :: rest => output.write(part.asInstanceOf[scala.Array[Byte]]); write(rest)
+      case part :: rest => output.write(Universal.cast[scala.Array[Byte]](part)); write(rest)
       case _            => ()
 
     groups.each(write(_))
-    output.toByteArray.nn.asInstanceOf[Data]
+    Universal.cast[Data](output.toByteArray.nn)
 
   object Reader:
     // A reader over a pull endpoint, which it alone drains. A JDK stream cannot carry the
@@ -98,7 +98,7 @@ private[octogenarian] object Pktline:
     def exactly(count: Int)(using Tactic[Git.Error]): Optional[Data] =
       // The buffer travels through the recursion rather than being captured by it.
       def recur(buffer: scala.Array[Byte]^, position: Int): Optional[Data] =
-        if position >= count then buffer.asInstanceOf[Data] else
+        if position >= count then Universal.cast[Data](buffer) else
           val read = input.read(buffer, position, count - position)
 
           if read < 0 then

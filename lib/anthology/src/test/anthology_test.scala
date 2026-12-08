@@ -107,22 +107,24 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
     . assert(_ == List(t"-scalajs"))
 
     test(m"The module system is part of the JavaScript node's identity"):
-      initialOf(sjsEdges(), anthology.Js(anthology.Js.Module.CommonJs))
-      . asInstanceOf[StandardConfig].moduleKind
+      Universal.cast[StandardConfig]:
+        initialOf(sjsEdges(), anthology.Js(anthology.Js.Module.CommonJs))
+      . moduleKind
     . assert(_ == ModuleKind.CommonJSModule)
 
     test(m"The ES-module edge produces an ES module"):
-      initialOf(sjsEdges(), anthology.Js(anthology.Js.Module.Es))
-      . asInstanceOf[StandardConfig].moduleKind
+      Universal.cast[StandardConfig]:
+        initialOf(sjsEdges(), anthology.Js(anthology.Js.Module.Es))
+      . moduleKind
     . assert(_ == ModuleKind.ESModule)
 
     test(m"The browser Wasm edge enables the WebAssembly backend"):
-      initialOf(sjsEdges(), anthology.Wasm).asInstanceOf[StandardConfig]
+      Universal.cast[StandardConfig](initialOf(sjsEdges(), anthology.Wasm))
       . esFeatures.useWebAssembly
     . assert(_ == true)
 
     test(m"The dex edge defaults to API level 26"):
-      initialOf(dexEdges(), Dex).asInstanceOf[DexConfiguration].minApi
+      Universal.cast[DexConfiguration](initialOf(dexEdges(), Dex)).minApi
     . assert(_ == 26)
 
     // The toolchain DAG: path search and validation, checked without invoking any tool.
@@ -324,14 +326,14 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
     . assert(_ == true)
 
     test(m"The APK edge defaults to API level 26"):
-      initialOf(apkEdges(), Apk).asInstanceOf[Apk.Configuration].minApi
+      Universal.cast[Apk.Configuration](initialOf(apkEdges(), Apk)).minApi
     . assert(_ == 26)
 
     test(m"The APK API level configures both dexing and packaging"):
       val setting = apkOptions.minApi(24)
 
-      ( setting.edit(Dex, initialOf(dexEdges(), Dex)).asInstanceOf[DexConfiguration].minApi,
-        setting.edit(Apk, initialOf(apkEdges(), Apk)).asInstanceOf[Apk.Configuration].minApi )
+      ( Universal.cast[DexConfiguration](setting.edit(Dex, initialOf(dexEdges(), Dex))).minApi,
+        Universal.cast[Apk.Configuration](setting.edit(Apk, initialOf(apkEdges(), Apk))).minApi )
     . assert(_ == (24, 24))
 
     test(m"The WASI component edge is not available without toolchain and WIT world"):
@@ -431,7 +433,7 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
 
           test(m"A portable compilation emits sjsir"):
             Files.list(Paths.get(out.encode.s)).nn.iterator.nn.asScala
-            . exists(_.getFileName.nn.toString.endsWith(".sjsir"))
+            . exists { file => Universal.toString(file.getFileName.nn).endsWith(".sjsir") }
           . check(_ == true)
 
           temporaryDirectory[soundness.Path on Local].open[Scratch](Read & Write): handle ?=>
@@ -464,7 +466,8 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
     proscalaLibrary().let: lib =>
       supervise:
         val jars = List("scala-library.jar", "scala3-library.jar").map(lib.resolve(_).nn)
-        val classpath = LocalClasspath(jars.map { jar => Classpath.Entry.Jar(jar.toString.tt) }*)
+        val classpath =
+          LocalClasspath(jars.map { jar => Classpath.Entry.Jar(Universal.toString(jar).tt) }*)
         temporaryDirectory[soundness.Path on Local].open[Scratch](Read & Write): handle ?=>
           val out: soundness.Path on Local = handle.stem
 
@@ -484,7 +487,7 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
 
           test(m"The Java compiler reports the runtime's version"):
             Javac(Nil).version
-          . assert(_ == Runtime.version().nn.toString.tt)
+          . assert(_ == Universal.toString(Runtime.version().nn).tt)
 
           // Byte determinism (LIRA §17): the same sources under the same compiler yield the same
           // bytes, which a build tool relies on to check a rebuild by comparison. The TASTy UUID
@@ -500,7 +503,7 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
                 . filter(Files.isRegularFile(_))
                 . map: file =>
                     val hex = java.util.HexFormat.of().nn.formatHex(Files.readAllBytes(file)).nn
-                    (root.relativize(file).nn.toString, hex)
+                    (Universal.toString(root.relativize(file).nn), hex)
                 . sortBy(_(0))
 
               val first = emitted(Paths.get(out.encode.s).nn)
@@ -649,7 +652,7 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
 
           test(m"A native compilation emits nir"):
             Files.list(Paths.get(out.encode.s)).nn.iterator.nn.asScala
-            . exists(_.getFileName.nn.toString.endsWith(".nir"))
+            . exists { file => Universal.toString(file.getFileName.nn).endsWith(".nir") }
           . check(_ == true)
 
           safely(nativeEdges()).let: edges =>
@@ -706,7 +709,7 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
 
           test(m"A Kotlin compilation emits classfiles"):
             Files.list(Paths.get(out.encode.s, "demo")).nn.iterator.nn.asScala
-            . exists(_.getFileName.nn.toString == "GreetingKt.class")
+            . exists { file => Universal.toString(file.getFileName.nn) == "GreetingKt.class" }
           . check(_ == true)
 
           val broken: Text =
@@ -766,18 +769,21 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
     proscalaLibrary().let: lib =>
       def contents = Files.list(lib).nn.iterator.nn.asScala
 
+      def holds(prefix: String): Boolean =
+        contents.exists { jar => Universal.toString(jar.getFileName.nn).startsWith(prefix) }
+
       val complete =
         fixed.all { name => Files.exists(lib.resolve(name.s)) }
-        && contents.exists(_.getFileName.nn.toString.startsWith("scalajs-javalib"))
-        && contents.exists(_.getFileName.nn.toString.startsWith("scalajs-library_2.13"))
+        && holds("scalajs-javalib")
+        && holds("scalajs-library_2.13")
 
       if !complete then Unset else
         val globbed = Files.list(lib).nn.iterator.nn.asScala.to(scala.List).filter: jar =>
-          val name = jar.getFileName.nn.toString
+          val name = Universal.toString(jar.getFileName.nn)
           name.startsWith("scalajs-javalib") || name.startsWith("scalajs-library_2.13")
 
         val jars = fixed.stdlib.map { name => lib.resolve(name.s).nn } ++ globbed
-        LocalClasspath(jars.map { jar => Classpath.Entry.Jar(jar.toString.tt) }*)
+        LocalClasspath(jars.map { jar => Classpath.Entry.Jar(Universal.toString(jar).tt) }*)
 
   // Yields the Scala Native compiler plugin and the runtime JARs a native compilation needs
   // (from the coursier cache, alongside the fork standard library), when all are present.
@@ -813,10 +819,11 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
       . let: base =>
           val jars = artifacts.stdlib.map { jar => base.resolve(jar.s).nn }
           val stdlib = scala.collection.immutable.List("scala-library.jar", "scala3-library.jar").map(proscala.resolve(_).nn)
-          val plugin = unsafely(jars.head.toString.tt.as[soundness.Path on Local])
+          val plugin = unsafely(Universal.toString(jars.head).tt.as[soundness.Path on Local])
 
           val classpath =
             LocalClasspath
-              ((jars.tail ++ stdlib).map { jar => Classpath.Entry.Jar(jar.toString.tt) }*)
+              ( (jars.tail ++ stdlib).map { jar =>
+                  Classpath.Entry.Jar(Universal.toString(jar).tt) }* )
 
           (NirPlugin(plugin), classpath)

@@ -83,16 +83,16 @@ object LengthPrefix:
                 // Each byte is masked before it is shifted: `Data`'s operand is a SIGNED `Byte`,
                 // so a length byte of 128 or more would sign-extend on widening and corrupt the
                 // length — every record longer than 127 bytes among them.
-                (byte0.asInstanceOf[Byte] & 0xff) << 24 | (byte1.asInstanceOf[Byte] & 0xff) << 16 |
-                  (byte2.asInstanceOf[Byte] & 0xff) << 8 | (byte3.asInstanceOf[Byte] & 0xff)
+                (Universal.cast[Byte](byte0) & 0xff) << 24 | (Universal.cast[Byte](byte1) & 0xff) << 16 |
+                  (Universal.cast[Byte](byte2) & 0xff) << 8 | (Universal.cast[Byte](byte3) & 0xff)
 
       val framed =
         Framable.frames[Data]:
           length.let: length =>
             // The inline `take` expansion re-infers a fresh `any.rd` on the frozen chunk;
             // the cast reasserts the frozen form, which `take` already guarantees.
-            cursor.take(fail())(length).asInstanceOf[Data]
+            Universal.cast[Data](cursor.take(fail())(length))
 
-      framed.asInstanceOf[Iterator[Data]^{input, this}]
+      Universal.cast[Iterator[Data]^{input, this}](framed)
 
 sealed trait LengthPrefix

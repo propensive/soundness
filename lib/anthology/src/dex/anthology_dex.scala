@@ -139,7 +139,8 @@ object dexEdges:
       try
         List.from:
           walk.iterator.nn.asScala.filter: path =>
-            path.toString.endsWith(".class") && !path.toString.endsWith("module-info.class")
+            val name: String = Universal.toString(path)
+            name.endsWith(".class") && !name.endsWith("module-info.class")
       finally walk.close()
 
     object handler extends DiagnosticsHandler:

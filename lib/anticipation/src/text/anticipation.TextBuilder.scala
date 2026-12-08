@@ -30,17 +30,69 @@
 ┃                                                                                                  ┃
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
                                                                                                   */
-package gossamer
+package anticipation
 
-import anticipation.*
-import vacuous.*
+// The mutable accumulator of text: Soundness's counterpart of `StringBuilder`, which it wraps. Its
+// content is read with `apply()`, as a `Text`, so that accumulating text never needs `toString`.
+// `size` is the number of characters to make room for at first.
+final class TextBuilder(size: Int) extends Builder[Text]:
+  def this() = this(16)
 
-class TextBuilder(size: Optional[Int] = Unset) extends Builder[Text](size):
-  private val builder: StringBuilder = size.lay(StringBuilder())(StringBuilder(_))
+  private val builder: java.lang.StringBuilder = java.lang.StringBuilder(size)
 
-  protected def put(text: Text): Unit = builder.append(text)
+  protected def put(text: Text): Unit = builder.append(text.s)
   protected def putChar(char: Char): Unit = builder.append(char)
   def put(char: Char): Unit = builder.append(char)
-  protected def wipe(): Unit = builder.clear()
-  protected def result(): Text = builder.toString().tt
+  protected def wipe(): Unit = builder.setLength(0)
+  protected def result(): Text = String(builder).tt
   def length: Int = builder.length
+
+  override def append(text: Text): this.type =
+    builder.append(text.s)
+    this
+
+  override def append(char: Char): this.type =
+    builder.append(char)
+    this
+
+  def append(int: Int): this.type =
+    builder.append(int)
+    this
+
+  def append(long: Long): this.type =
+    builder.append(long)
+    this
+
+  // The part of `text` from index `start` up to, but not including, `end`
+  def append(text: Text, start: Int, end: Int): this.type =
+    builder.append(text.s, start, end)
+    this
+
+  // `count` characters of `chars`, from index `start`
+  def append(chars: scala.Array[Char], start: Int, count: Int): this.type =
+    builder.append(chars, start, count)
+    this
+
+  def appendCodepoint(codepoint: Int): this.type =
+    builder.appendCodePoint(codepoint)
+    this
+
+  def insert(index: Int, text: Text): this.type =
+    builder.insert(index, text.s)
+    this
+
+  def insert(index: Int, char: Char): this.type =
+    builder.insert(index, char)
+    this
+
+  def at(index: Int): Char = builder.charAt(index)
+  def last: Char = builder.charAt(builder.length - 1)
+  def update(index: Int, char: Char): Unit = builder.setCharAt(index, char)
+
+  // Keeps the first `length` characters, discarding the rest
+  def truncate(length: Int): this.type =
+    builder.setLength(length)
+    this
+
+  // The content from index `start` up to, but not including, `end`
+  def slice(start: Int, end: Int): Text = builder.substring(start, end).nn.tt

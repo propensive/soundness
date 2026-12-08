@@ -75,15 +75,15 @@ object Handle:
   =>  ( (handle is Writable by Data)^{tactic} ) = (handle, stream) =>
     // The non-consume `write` crosses to the consuming pump as a neutral
     // reference (the `accept` convention).
-    stream.asInstanceOf[AnyRef].asInstanceOf[(Stream[Data] over Credit)^]
-    . pump(handle.intake().asInstanceOf[AnyRef].asInstanceOf[(Intake[Data] over Credit)^])
+    Universal.cast[(Stream[Data] over Credit)^](Universal.cast[AnyRef](stream))
+    . pump(Universal.cast[(Intake[Data] over Credit)^](Universal.cast[AnyRef](handle.intake())))
 
   given sink: [handle <: (Handle & Granting[Grant.Write])^]
   =>  ( tactic: Emit[Truncation.Error] )
   =>  ( (handle is Sink by Data over Credit)^{tactic} ) =
     // The intake crosses through an `AnyRef` rim, as `pump` above: it belongs to the
     // single-owner handle it is minted from.
-    handle => handle.intake().asInstanceOf[AnyRef].asInstanceOf[(Intake[Data] over Credit)^]
+    handle => Universal.cast[(Intake[Data] over Credit)^](Universal.cast[AnyRef](handle.intake()))
 
   // The `read`/`write` operations are direct extensions as well as `Streamable`/`Writable`
   // typeclass givens, because summoning a typeclass on a *scoped* capability's refined type
@@ -102,7 +102,7 @@ object Handle:
     :   Unit =
 
       streamable.stream(source)
-      . pump(handle.intake().asInstanceOf[AnyRef].asInstanceOf[(Intake[Data] over Credit)^])
+      . pump(Universal.cast[(Intake[Data] over Credit)^](Universal.cast[AnyRef](handle.intake())))
 
 // An open file's endpoints: the whole content as a chain (`reader`/`writer`) and the streaming
 // forms (`source`/`intake`) a backend serves from its own buffers. Each takes the truncation

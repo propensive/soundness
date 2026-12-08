@@ -615,5 +615,3 @@ final class PerfectHash private[proscenium]
             }
 
     '{$result.toInt}
-
-  override def toString: String = program.mkString("PerfectHash(", ", ", s") into $capacity")

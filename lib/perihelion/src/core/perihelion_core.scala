@@ -90,7 +90,7 @@ inline def webSocket[state](initial: state = ())[message]
 
   val decode: Message => message =
     inline if compiletime.constValue[RawMessage[message]]
-    then ((incoming: Message) => incoming).asInstanceOf[Message => message]
+    then Universal.cast[Message => message]((incoming: Message) => incoming)
     else (incoming: Message) => ingressive.deserialize(incoming.bytes)
 
   Websocket(request, Websocket.key(request), initial, decode, handle)
@@ -118,8 +118,8 @@ given overIngressive: [transport, value]
 =>  ( Charset, Tactic[Hazard] )
 =>  (value over transport) is Ingressive =
   bytes =>
-    codec.decoded(format.decoded(summon[Charset].decoded(bytes)))
-    . asInstanceOf[value over transport]
+    Universal.cast[value over transport]:
+      codec.decoded(format.decoded(summon[Charset].decoded(bytes)))
 
 // Tag a value with the transport format it should ride, so a reply resolves the
 // `over`-composed `Transmissible`. `over` is a phantom type member, so this is a
@@ -132,7 +132,7 @@ given overIngressive: [transport, value]
 extension [self](value: self)
   transparent inline def over[transport]: Any = compiletime.summonFrom:
     case transferable: (`self` is Transferable by `transport`) => transferable.transfer(value)
-    case _                                                     => value.asInstanceOf[self over transport]
+    case _                                                     => Universal.cast[self over transport](value)
 
 // Reads the handshake header block — up to and including the CRLFCRLF terminator —
 // from the connection's pull endpoint, consuming *exactly* the header bytes: anything
@@ -266,10 +266,10 @@ given wsClient: ( online:            Online,
       // A neutral reference: the endpoint is read here (for the handshake) and then
       // stored on the connection for the frame reader; a capability-typed binding
       // would be hidden from the later use by the statement rule.
-      val inboundRef: AnyRef = duplex.source.asInstanceOf[AnyRef]
+      val inboundRef: AnyRef = Universal.cast[AnyRef](duplex.source)
 
       val headerBytes =
-        readHandshake(inboundRef.asInstanceOf[(zephyrine.Stream[Data] over zephyrine.Credit)^])
+        readHandshake(Universal.cast[(zephyrine.Stream[Data] over zephyrine.Credit)^](inboundRef))
 
       val response: Http.Response = Http.Response.parse(Chain(headerBytes))
 

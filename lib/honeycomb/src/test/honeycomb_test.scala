@@ -509,7 +509,7 @@ object Tests extends Suite("html", m"Honeycombd Tests"):
           try
             input.read[Html of Phrasing]
             Html.Position(0.u, 0.u)
-          catch case e: Parse.Error => e.position.asInstanceOf[Html.Position]
+          catch case e: Parse.Error => Universal.cast[Html.Position](e.position)
 
         def focus(input: Text): Text =
           val pos = position(input)

@@ -121,7 +121,7 @@ private[enigmatic] def securityException(error: Throwable, name: String): Boolea
   def recur(cls: Class[?] | Null): Boolean =
     cls != null && (cls.nn.getName == name || recur(cls.nn.getSuperclass))
 
-  recur(error.getClass)
+  recur(runtimeClass(error))
 
 // The `Crypto.Error.Reason` a provider's failure stands for: the pure-Scala provider's
 // `CryptoFailure` carries its reason; a JVM provider's `javax.crypto`/`java.security` exceptions

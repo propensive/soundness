@@ -94,7 +94,7 @@ object Dictionary:
     val empty: Alphabet = new Alphabet:
       def size = 0
       def slot(char: Char): Int = -1
-      def char(slot: Int): Char = throw IndexOutOfBoundsException(slot.toString)
+      def char(slot: Int): Char = throw IndexOutOfBoundsException(slot.tt.s)
 
   // A small alphabet for `Dictionary`: a fixed mapping from char to a
   // dense slot index in `[0, size)`. Chars not in the alphabet return
@@ -113,7 +113,7 @@ object Dictionary:
   // `+`/`++` rebuild the trie with an alphabet derived from the keys.
   def empty[value: ClassTag]: Dictionary[value] =
     val emptyInts: Array[Int]^{} = Array.empty[Int]
-    val emptyValues = Array.empty[AnyRef].asInstanceOf[Array[AnyRef | Null]^{}]
+    val emptyValues = Universal.cast[Array[AnyRef | Null]^{}](Array.empty[AnyRef])
 
     new Dictionary[value]
       ( emptyInts, emptyValues, emptyInts, emptyInts, emptyInts, Alphabet.empty, summon )
@@ -196,7 +196,7 @@ object Dictionary:
           node = node.children.getOrElseUpdate(c, new NodeBuilder)
           i += 1
 
-      if live then node.value = v.asInstanceOf[AnyRef]
+      if live then node.value = Universal.cast[AnyRef](v)
 
     // BFS assignment of node ids gives root = 0, then nodes at depth 1,
     // then depth 2, etc. — convenient when the AC build needs to access
@@ -224,7 +224,7 @@ object Dictionary:
 
     val childrenArr = Array.allocate[Int](nodeCount*alpha)
     childrenArr.fill(-1)
-    val valuesArr = Array.allocate[AnyRef](nodeCount).asInstanceOf[Array[AnyRef | Null]^]
+    val valuesArr = Universal.cast[Array[AnyRef | Null]^](Array.allocate[AnyRef](nodeCount))
 
     i = 0
 
@@ -335,7 +335,7 @@ final class Dictionary[+meaning]
 
   // Value at `node`, or `null` if no key terminates here.
   inline def value(node: Int): meaning | Null =
-    values.readUnchecked(node).asInstanceOf[meaning | Null]
+    Universal.cast[meaning | Null](values.readUnchecked(node))
 
   // Exact lookup of a full key. `Unset` if the key is not in the trie.
   def apply(key: Text): Optional[meaning] =
@@ -350,7 +350,7 @@ final class Dictionary[+meaning]
 
     if node < 0 then Unset else
       val v = values.readUnchecked(node)
-      if v == null then Unset else v.asInstanceOf[meaning]
+      if v == null then Unset else Universal.cast[meaning](v)
 
   // Slice variant: lookup against `buffer[offset, offset + length)`
   // without allocating a `Text`. Useful in hot loops that already hold a
@@ -365,7 +365,7 @@ final class Dictionary[+meaning]
 
     if node < 0 then Unset else
       val v = values.readUnchecked(node)
-      if v == null then Unset else v.asInstanceOf[meaning]
+      if v == null then Unset else Universal.cast[meaning](v)
 
   // Number of stored entries (nodes whose value is non-null).
   def size: Int =
@@ -385,22 +385,22 @@ final class Dictionary[+meaning]
 
     while i < values.length do
       val v = values.readUnchecked(i)
-      if v != null then buffer += v.asInstanceOf[meaning]
+      if v != null then buffer += Universal.cast[meaning](v)
       i += 1
 
     buffer
 
   // Iterate over `(key, value)` pairs by walking the trie in alphabet
-  // order. Allocates an `ArrayBuffer` and a `StringBuilder` shared
+  // order. Allocates an `ArrayBuffer` and a `TextBuilder` shared
   // across recursive descents.
   def entries: Iterable[(Text, meaning)] =
     val buffer = ArrayBuffer[(Text, meaning)]()
-    val key = new java.lang.StringBuilder
+    val key = TextBuilder()
     val alpha = alphabet.size
 
     def walk(node: Int): Unit =
       val v = values.readUnchecked(node)
-      if v != null then buffer += ((key.toString.nn.tt, v.asInstanceOf[meaning]))
+      if v != null then buffer += ((key(), Universal.cast[meaning](v)))
       var sl = 0
 
       while sl < alpha do
@@ -409,7 +409,7 @@ final class Dictionary[+meaning]
         if child >= 0 then
           key.append(alphabet.char(sl))
           walk(child)
-          key.setLength(key.length - 1)
+          key.truncate(key.length - 1)
 
         sl += 1
 
@@ -426,5 +426,5 @@ final class Dictionary[+meaning]
     this ++ Iterable(entry)
 
   def ++ [meaning2 >: meaning: ClassTag](extras: Iterable[(Text, meaning2)]): Dictionary[meaning2] =
-    val combined = entries.asInstanceOf[Iterable[(Text, meaning2)]] ++ extras
+    val combined = Universal.cast[Iterable[(Text, meaning2)]](entries) ++ extras
     Dictionary[meaning2](combined.toSeq*)

@@ -131,7 +131,7 @@ object Relative:
     relative0 =>
       relative0 match
         case _: Relative =>
-          val relative = relative0.asInstanceOf[Relative on filesystem]
+          val relative = Universal.cast[Relative on filesystem](relative0)
 
           val descent0 = relative.descent.stdlib
 
@@ -179,11 +179,11 @@ case class Relative(ascent: Int, descent: List[Text] = Nil) extends Planar, Topi
   inline def on[filesystem]: Relative of Topic under Limit on filesystem =
     summonFrom:
       case compliant: (Plane is Compliant on `filesystem`) =>
-        this.asInstanceOf[Relative of Topic under Limit on filesystem]
+        Universal.cast[Relative of Topic under Limit on filesystem](this)
 
       case _ =>
         check[Topic, filesystem](descent)
-        this.asInstanceOf[Relative of Topic under Limit on filesystem]
+        Universal.cast[Relative of Topic under Limit on filesystem](this)
 
   inline def unqualified: Relative of Topic under Limit = this
 

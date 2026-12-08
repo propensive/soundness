@@ -1093,7 +1093,7 @@ object Acp:
 
       if handler == null then default else
         val invoke: Turned1[payload, result] =
-          handler.asInstanceOf[Acp.Registry.Slot[Turned1[payload, result]]].value
+          Universal.cast[Acp.Registry.Slot[Turned1[payload, result]]](handler).value
 
         invoke(using sessionId.aka["sessionId"], payload, emitter())
 
@@ -1103,7 +1103,7 @@ object Acp:
 
       if handler == null then default else
         val invoke: Turned2[payload1, payload2, result] =
-          handler.asInstanceOf[Acp.Registry.Slot[Turned2[payload1, payload2, result]]].value
+          Universal.cast[Acp.Registry.Slot[Turned2[payload1, payload2, result]]](handler).value
 
         invoke(using sessionId.aka["sessionId"], payload1, payload2, emitter())
 
@@ -1114,7 +1114,7 @@ object Acp:
 
       if handler == null then default else
         val invoke: Turned3[payload1, payload2, payload3, result] =
-          handler.asInstanceOf[Acp.Registry.Slot[Turned3[payload1, payload2, payload3, result]]]
+          Universal.cast[Acp.Registry.Slot[Turned3[payload1, payload2, payload3, result]]](handler)
           . value
 
         invoke(using sessionId.aka["sessionId"], payload1, payload2, payload3, emitter())
@@ -1122,7 +1122,7 @@ object Acp:
     // The terminal bundle, restored from its slot; `null` if terminals were never registered.
     private def terminals: Terminals | Null =
       if handlers.terminal0 == null then null
-      else handlers.terminal0.asInstanceOf[Acp.Registry.Slot[Terminals]].value
+      else Universal.cast[Acp.Registry.Slot[Terminals]](handlers.terminal0).value
 
     // Session
 

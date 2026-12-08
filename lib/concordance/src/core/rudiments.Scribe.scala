@@ -84,13 +84,13 @@ object Scribe:
   // (`Scribe[element]^{any.rd}`), which then fails to match capture-free summons.
   given countable: [element] => Scribe[element] is Countable:
     def size(self: Scribe[element]): Int =
-      self.asInstanceOf[Core].buffer.asInstanceOf[scala.Array[element]].length
+      Universal.cast[scala.Array[element]](Universal.cast[Core](self).buffer).length
 
   def apply[element](buffer: scala.Array[element]^): Scribe[element] =
-    new Core(buffer.asInstanceOf[AnyRef], false)
+    new Core(Universal.cast[AnyRef](buffer), false)
 
   private[rudiments] def growing[element](buffer: scala.Array[element]): Scribe[element] =
-    new Core(buffer.asInstanceOf[AnyRef], true)
+    new Core(Universal.cast[AnyRef](buffer), true)
 
   // The LEB128 length of `value`, read as an unsigned 64-bit quantity: 1 to 10 bytes.
   def varintLength(value: Long): Int =
@@ -178,7 +178,7 @@ object Scribe:
   // than a `ClassTag`: an inline `append` would otherwise materialize its tag — a
   // `ClassValue` lookup — on every call, ahead of the growth test it is only needed behind.
   private[rudiments] def reserve[element](core: Core, extra: Int): Unit =
-    val target = core.buffer.asInstanceOf[scala.Array[element]^]
+    val target = Universal.cast[scala.Array[element]^](core.buffer)
     val required = core.mark + extra
 
     if required > target.length then
@@ -186,38 +186,38 @@ object Scribe:
       while capacity < required do capacity *= 2
 
       val bigger: scala.Array[element]^ =
-        java.lang.reflect.Array.newInstance(target.getClass.getComponentType.nn, capacity)
-        . asInstanceOf[scala.Array[element]^]
+        Universal.cast[scala.Array[element]^]:
+          java.lang.reflect.Array.newInstance(runtimeClass(target).getComponentType.nn, capacity)
 
       System.arraycopy(target, 0, bigger, 0, core.mark)
-      core.buffer = bigger.asInstanceOf[AnyRef]
+      core.buffer = Universal.cast[AnyRef](bigger)
 
   private[rudiments] inline def over[element, result](buffer: scala.Array[element]^)
     ( inline lambda: (scribe: Scribe[element]) => (Interval in scribe.type) => result )
   :   result =
 
     val scribe = Scribe[element](buffer)
-    lambda(scribe)(Interval.initial(buffer.length).asInstanceOf[Interval in scribe.type])
+    lambda(scribe)(Universal.cast[Interval in scribe.type](Interval.initial(buffer.length)))
 
   extension [element](scribe: Scribe[element])
     inline def update(index: Ordinal in scribe.type, value: element): Unit =
       val ordinal: Ordinal = index
       // The cast re-asserts the exclusivity the carrier forgot: the array is reached only
       // through this scribe, which the lender confines to one lambda.
-      scribe.asInstanceOf[Core].buffer.asInstanceOf[scala.Array[element]^](ordinal.n0) = value
+      Universal.cast[scala.Array[element]^](Universal.cast[Core](scribe).buffer)(ordinal.n0) = value
 
     inline def apply(index: Ordinal in scribe.type): element =
       val ordinal: Ordinal = index
-      scribe.asInstanceOf[Core].buffer.asInstanceOf[scala.Array[element]](ordinal.n0)
+      Universal.cast[scala.Array[element]](Universal.cast[Core](scribe).buffer)(ordinal.n0)
 
     // Sequential writes for data-dependent positions: each `append` writes at the scribe's own
     // cursor and advances it, clamping silently at the end of the buffer, so no position a
     // caller can reach is out of range. The dominant safe form for compaction and filtering
     // loops, whose write index advances irregularly while the read index scans.
     inline def append(value: element): Unit =
-      val core = scribe.asInstanceOf[Core]
+      val core = Universal.cast[Core](scribe)
       if core.growable then Scribe.reserve[element](core, 1)
-      val target = core.buffer.asInstanceOf[scala.Array[element]^]
+      val target = Universal.cast[scala.Array[element]^](core.buffer)
 
       if core.mark < target.length then
         target(core.mark) = value
@@ -229,45 +229,45 @@ object Scribe:
     // class was used at all — one `arraycopy` per chunk rather than a byte at a time.
     @targetName("appendArray")
     inline def append(source: Array[element]^{}): Unit =
-      val core = scribe.asInstanceOf[Core]
+      val core = Universal.cast[Core](scribe)
       val count = source.length
       if core.growable then Scribe.reserve[element](core, count)
-      val target = core.buffer.asInstanceOf[scala.Array[element]^]
+      val target = Universal.cast[scala.Array[element]^](core.buffer)
       val room = count.min(target.length - core.mark)
 
       if room > 0 then
-        System.arraycopy(source.asInstanceOf[scala.Array[element]], 0, target, core.mark, room)
+        System.arraycopy(Universal.cast[scala.Array[element]](source), 0, target, core.mark, room)
         core.mark += room
 
     // A window of the source, for framing formats which append a slice of a larger block.
     inline def append(source: Array[element]^{}, from: Int, count: Int): Unit =
 
-      val core = scribe.asInstanceOf[Core]
+      val core = Universal.cast[Core](scribe)
       if core.growable then Scribe.reserve[element](core, count)
-      val target = core.buffer.asInstanceOf[scala.Array[element]^]
+      val target = Universal.cast[scala.Array[element]^](core.buffer)
       val room = count.min(target.length - core.mark)
 
       if room > 0 then
-        System.arraycopy(source.asInstanceOf[scala.Array[element]], from, target, core.mark, room)
+        System.arraycopy(Universal.cast[scala.Array[element]](source), from, target, core.mark, room)
         core.mark += room
 
     // The number of elements appended so far.
-    inline def mark: Int = scribe.asInstanceOf[Core].mark
+    inline def mark: Int = Universal.cast[Core](scribe).mark
 
     // Bulk copy of a whole frozen array into the scribe at `at`, clamped to the space that
     // remains: the confined form of `place`. Returns the count copied.
     inline def place(source: Array[element]^{}, at: Ordinal in scribe.type): Int =
 
       val ordinal: Ordinal = at
-      val core = scribe.asInstanceOf[Core]
+      val core = Universal.cast[Core](scribe)
 
       if core.growable then Scribe.reserve[element](core, ordinal.n0 + source.length - core.mark)
 
-      val target: scala.Array[element]^ = core.buffer.asInstanceOf[scala.Array[element]^]
+      val target: scala.Array[element]^ = Universal.cast[scala.Array[element]^](core.buffer)
       val count = source.length.min(target.length - ordinal.n0)
 
       System.arraycopy
-        ( source.asInstanceOf[scala.Array[element]], 0, target, ordinal.n0, count )
+        ( Universal.cast[scala.Array[element]](source), 0, target, ordinal.n0, count )
 
       count
 
@@ -281,20 +281,20 @@ extension (scribe: Scribe[Byte])
   // it is.
   inline def appendVarint(value: Long): Unit =
     if (value & ~0x7fL) == 0L then scribe.append(value.toByte) else
-      val core = scribe.asInstanceOf[Scribe.Core]
+      val core = Universal.cast[Scribe.Core](scribe)
       val count = Scribe.varintLength(value)
       if core.growable then Scribe.reserve[Byte](core, count)
-      val target = core.buffer.asInstanceOf[scala.Array[Byte]^]
+      val target = Universal.cast[scala.Array[Byte]^](core.buffer)
 
       if core.mark + count <= target.length
       then core.mark = Scribe.varintInto(target, core.mark, value)
 
   // The UTF-8 encoding of `string`, encoded straight into the buffer: no intermediate array.
   inline def appendUtf8(string: String): Unit =
-    val core = scribe.asInstanceOf[Scribe.Core]
+    val core = Universal.cast[Scribe.Core](scribe)
     val count = Scribe.utf8Length(string)
     if core.growable then Scribe.reserve[Byte](core, count)
-    val target = core.buffer.asInstanceOf[scala.Array[Byte]^]
+    val target = Universal.cast[scala.Array[Byte]^](core.buffer)
 
     if core.mark + count <= target.length
     then core.mark = Scribe.utf8Into(target, core.mark, string, 0)
@@ -319,17 +319,17 @@ extension (companion: Array.type)
     val scribe = Scribe.growing[element](new scala.Array[element](hint.max(16)))
     lambda(scribe)
 
-    val core = scribe.asInstanceOf[Scribe.Core]
+    val core = Universal.cast[Scribe.Core](scribe)
     val written = core.mark
-    val target = core.buffer.asInstanceOf[scala.Array[element]]
+    val target = Universal.cast[scala.Array[element]](core.buffer)
 
     // No copy when the buffer was filled exactly.
-    if written == target.length then target.asInstanceOf[Array[element]^{}]
+    if written == target.length then Universal.cast[Array[element]^{}](target)
     else
       val exact: scala.Array[element]^ = new scala.Array[element](written)
       System.arraycopy(target, 0, exact, 0, written)
 
-      exact.asInstanceOf[Array[element]^{}]
+      Universal.cast[Array[element]^{}](exact)
 
   // Allocate, lend, freeze: `lambda` receives the scribe and its branded extent, and the
   // frozen result is returned once the only writer has been retired.
@@ -339,4 +339,4 @@ extension (companion: Array.type)
 
     val buffer: scala.Array[element]^ = new scala.Array[element](size.max(0))
     Scribe.over[element, Unit](buffer)(lambda)
-    buffer.asInstanceOf[Array[element]^{}]
+    Universal.cast[Array[element]^{}](buffer)

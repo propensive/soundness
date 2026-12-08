@@ -36,4 +36,4 @@ import prepositional.*
 
 trait Entity extends Operable, scala.caps.Pure:
   def ref: Operand
-  def reference: Reference[this.type] = ref.asInstanceOf[Reference[this.type]]
+  def reference: Reference[this.type] = Universal.cast[Reference[this.type]](ref)

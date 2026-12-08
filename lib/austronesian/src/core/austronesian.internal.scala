@@ -58,7 +58,7 @@ object internal:
 
       // The union's array member drags a read capability through the opaque alias;
       // laundered (the cast is a no-op at erasure).
-      pojo.asInstanceOf[Pojo]
+      Universal.cast[Pojo](pojo)
 
 
     given text: Text is Encodable:
@@ -114,72 +114,73 @@ object internal:
     given list: [collection <: Iterable, element: Encodable in Pojo]
     =>  collection[element] is Encodable in Pojo =
 
-      iterable => scala.Array.from(iterable.map(_.encode.asInstanceOf[Object])).asInstanceOf[Pojo]
+      iterable => Universal.cast[Pojo]
+        ( scala.Array.from(iterable.map(value => Universal.cast[Object](value.encode))) )
 
     // Alias counterparts of `list`/`collection`: the opaque prelude collections
     // do not conform to `Iterable`, so each gets its own instance built at the
     // underlying stdlib type and cast (a no-op at erasure).
     given listEncodable: [list <: List, element: Encodable in Pojo]
     =>  list[element] is Encodable in Pojo =
-      list.asInstanceOf[list[element] is Encodable in Pojo]
+      Universal.cast[list[element] is Encodable in Pojo](list)
 
     given setEncodable: [set <: Set, element: Encodable in Pojo]
     =>  set[element] is Encodable in Pojo =
-      list.asInstanceOf[set[element] is Encodable in Pojo]
+      Universal.cast[set[element] is Encodable in Pojo](list)
 
     given seriesEncodable: [sequence <: Sequence, element: Encodable in Pojo]
     =>  sequence[element] is Encodable in Pojo =
-      list.asInstanceOf[sequence[element] is Encodable in Pojo]
+      Universal.cast[sequence[element] is Encodable in Pojo](list)
 
     given text2: Text is Decodable:
       type Form = Pojo
 
-      inline def decoded(value: Pojo): Text = value.asInstanceOf[Text]
+      inline def decoded(value: Pojo): Text = Universal.cast[Text](value)
 
     given string2: String is Decodable:
       type Form = Pojo
 
-      inline def decoded(value: Pojo): String = value.asInstanceOf[String]
+      inline def decoded(value: Pojo): String = Universal.cast[String](value)
 
     given int2: Int is Decodable:
       type Form = Pojo
 
-      inline def decoded(value: Pojo): Int = value.asInstanceOf[Int]
+      inline def decoded(value: Pojo): Int = Universal.cast[Int](value)
 
     given long2: Long is Decodable:
       type Form = Pojo
 
-      inline def decoded(value: Pojo): Long = value.asInstanceOf[Long]
+      inline def decoded(value: Pojo): Long = Universal.cast[Long](value)
 
     given float2: Float is Decodable:
       type Form = Pojo
 
-      inline def decoded(value: Pojo): Float = value.asInstanceOf[Float]
+      inline def decoded(value: Pojo): Float = Universal.cast[Float](value)
 
     given double2: Double is Decodable:
       type Form = Pojo
 
-      inline def decoded(value: Pojo): Double = value.asInstanceOf[Double]
+      inline def decoded(value: Pojo): Double = Universal.cast[Double](value)
 
     given char2: Char is Decodable:
       type Form = Pojo
 
-      inline def decoded(value: Pojo): Char = value.asInstanceOf[Char]
+      inline def decoded(value: Pojo): Char = Universal.cast[Char](value)
 
     given boolean2: Boolean is Decodable:
       type Form = Pojo
 
-      inline def decoded(value: Pojo): Boolean = value.asInstanceOf[Boolean]
+      inline def decoded(value: Pojo): Boolean = Universal.cast[Boolean](value)
 
     given byte2: Byte is Decodable:
       type Form = Pojo
 
-      inline def decoded(value: Pojo): Byte = value.asInstanceOf[Byte]
+      inline def decoded(value: Pojo): Byte = Universal.cast[Byte](value)
 
     given short2: Short is Decodable:
       type Form = Pojo
 
-      inline def decoded(value: Pojo): Short = value.asInstanceOf[Short]
+      inline def decoded(value: Pojo): Short = Universal.cast[Short](value)
 
     // The element decoder is taken by-name (not as a context bound) so that a type recursive
     // through a collection (`case class Tree(…, children: List[Tree])`) derives: wisteria's
@@ -207,22 +208,22 @@ object internal:
     =>  ( tactic: Tactic[Pojo.Error] )
     =>  ( decodable: => element is Decodable in Pojo )
     =>  list[element] is Decodable in Pojo =
-      collection[scala.collection.immutable.List, element]
-      . asInstanceOf[list[element] is Decodable in Pojo]
+      Universal.cast[list[element] is Decodable in Pojo]:
+        collection[scala.collection.immutable.List, element]
 
     given setDecodable: [set <: Set, element]
     =>  ( tactic: Tactic[Pojo.Error] )
     =>  ( decodable: => element is Decodable in Pojo )
     =>  set[element] is Decodable in Pojo =
-      collection[scala.collection.immutable.Set, element]
-      . asInstanceOf[set[element] is Decodable in Pojo]
+      Universal.cast[set[element] is Decodable in Pojo]:
+        collection[scala.collection.immutable.Set, element]
 
     given seriesDecodable: [sequence <: Sequence, element]
     =>  ( tactic: Tactic[Pojo.Error] )
     =>  ( decodable: => element is Decodable in Pojo )
     =>  sequence[element] is Decodable in Pojo =
-      collection[Vector, element]
-      . asInstanceOf[sequence[element] is Decodable in Pojo]
+      Universal.cast[sequence[element] is Decodable in Pojo]:
+        collection[Vector, element]
 
     extension (pojo: Pojo)
       inline def as[entity: Decodable in Pojo]: entity = entity.decoded(pojo)

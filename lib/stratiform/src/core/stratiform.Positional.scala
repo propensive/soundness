@@ -175,4 +175,4 @@ private[stratiform] object Positional:
 
         index += 1
 
-    assigned.asInstanceOf[Array[List[Tel.Atom]]^{}]
+    Universal.cast[Array[List[Tel.Atom]]^{}](assigned)

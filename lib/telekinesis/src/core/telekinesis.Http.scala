@@ -33,7 +33,6 @@
 package telekinesis
 
 import java.lang as jl
-import java.net as jn
 
 import scala.caps
 import scala.language.dynamics
@@ -105,7 +104,16 @@ object Http:
   case class Header(key: Text, value: Text)
 
   object Method:
-    given showable: Method is Showable = _.toString.tt.upper
+    given showable: Method is Showable =
+      case Http.Get     => t"GET"
+      case Http.Head    => t"HEAD"
+      case Http.Post    => t"POST"
+      case Http.Put     => t"PUT"
+      case Http.Delete  => t"DELETE"
+      case Http.Connect => t"CONNECT"
+      case Http.Options => t"OPTIONS"
+      case Http.Trace   => t"TRACE"
+      case Http.Patch   => t"PATCH"
 
     // The canonical spellings are matched first: upper-casing the text allocates, and a
     // request's method is nearly always one of these already.
@@ -400,19 +408,20 @@ object Http:
     // `scratchHeaders`, which re-asserts the exclusive view.
     private val scratchHeaders0: jl.ThreadLocal[AnyRef] =
       jl.ThreadLocal.withInitial: () =>
-        new scala.Array[Http.Header | Null](32).asInstanceOf[AnyRef]
+        Universal.cast[AnyRef](new scala.Array[Http.Header | Null](32))
 
       . nn
 
     private def scratchHeaders(): scala.Array[Http.Header | Null]^ =
-      scratchHeaders0.get().nn.asInstanceOf[scala.Array[Http.Header | Null]^]
+      Universal.cast[scala.Array[Http.Header | Null]^](scratchHeaders0.get().nn)
 
     private def growScratch(scratch: scala.Array[Http.Header | Null]^)
     :   scala.Array[Http.Header | Null]^ =
 
-      val grown: AnyRef = java.util.Arrays.copyOf(scratch, scratch.length*2).nn.asInstanceOf[AnyRef]
+      val grown: AnyRef = Universal.cast[AnyRef]
+        ( java.util.Arrays.copyOf(scratch, scratch.length*2).nn )
       scratchHeaders0.set(grown)
-      grown.asInstanceOf[scala.Array[Http.Header | Null]^]
+      Universal.cast[scala.Array[Http.Header | Null]^](grown)
 
     @scala.annotation.tailrec
     private def listHeaders
@@ -453,7 +462,7 @@ object Http:
         while !found && cursor.more do
           if cursor.position.n0 > limit then abort(Http.Request.Error(reason))
 
-          val bytes = cursor.unsafeBuffer(using Unsafe).asInstanceOf[scala.Array[Byte]]
+          val bytes = Universal.cast[scala.Array[Byte]](cursor.unsafeBuffer(using Unsafe))
           val from = cursor.unsafePos(using Unsafe)
           val end = cursor.unsafeWriteEnd(using Unsafe)
           var index = from
@@ -467,7 +476,7 @@ object Http:
         // and then a `String` copied out of that.
         cursor.slice(start, cursor.mark): (bytes, offset, length) =>
           jl.String
-            ( bytes.asInstanceOf[scala.Array[Byte]], offset, length,
+            ( Universal.cast[scala.Array[Byte]](bytes), offset, length,
               java.nio.charset.StandardCharsets.US_ASCII )
 
           . nn.tt
@@ -571,11 +580,11 @@ object Http:
       // every `Request` value. The neutral carrier keeps the spring's result
       // from naming the non-local cursor (the `-scalajs` row enforces the
       // hiding rule where the JVM row does not).
-      val cursorRef: AnyRef = cursor.asInstanceOf[AnyRef]
+      val cursorRef: AnyRef = Universal.cast[AnyRef](cursor)
 
       val spring: Spring[Data]^ = new Spring[Data]:
         def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
-          streamOf(cursorRef.asInstanceOf[Cursor[Data, {}]^])
+          streamOf(Universal.cast[Cursor[Data, {}]^](cursorRef))
 
       Request
         ( head.method,
@@ -679,7 +688,7 @@ object Http:
 
           if ended then Unset
           else if cursor.more then
-            storage = cursor.unsafeBuffer(using Unsafe).asInstanceOf[AnyRef]
+            storage = Universal.cast[AnyRef](cursor.unsafeBuffer(using Unsafe))
             start0 = cursor.unsafePos(using Unsafe)
             val available = cursor.unsafeWriteEnd(using Unsafe) - start0
             val readable = remaining.min(available)
@@ -975,7 +984,7 @@ object Http:
 
           case Body.Fixed(data) =>
             if hasContentLength then ("", "", false)
-            else ("content-length", jl.Integer.toString(data.length).nn, false)
+            else ("content-length", data.length.tt.s, false)
 
           case Body.Flowing(_) =>
             if explicitChunked && chunkable then ("", "", true)
@@ -1008,7 +1017,7 @@ object Http:
           put(bytes, put(bytes, at, extraValue), crlf)
 
       put(bytes, at7, crlf)
-      (bytes.asInstanceOf[Data], chunked)
+      (Universal.cast[Data](bytes), chunked)
 
     def parse(stream: Chain[Data], bodiless: Boolean = false)
     :   Response raises Http.Response.Error =
@@ -1050,7 +1059,7 @@ object Http:
         cursor.expect('T')(expected('T'))
         cursor.expect('P')(expected('P'))
         cursor.expect('/')(expected('/'))
-        cursor.seek(' '.toByte.asInstanceOf[cursor.addressable.Operand])
+        cursor.seek(Universal.cast[cursor.addressable.Operand](' '.toByte))
         Http.Version.parse(Ascii(cursor.grab(start, cursor.mark)).show)
 
       cursor.next()
@@ -1095,7 +1104,7 @@ object Http:
       val status = Http.Status.unapply(code).optional.or:
         abort(Http.Response.Error(Http.Response.Error.Reason.Status(code.show)))
 
-      cursor.seek('\r'.toByte.asInstanceOf[cursor.addressable.Operand])
+      cursor.seek(Universal.cast[cursor.addressable.Operand]('\r'.toByte))
       cursor.next()
       cursor.expect('\n')(expected('\n'))
 
@@ -1120,7 +1129,7 @@ object Http:
         else
           val header: Text = cursor.hold:
             val start = cursor.mark
-            cursor.seek(':'.toByte.asInstanceOf[cursor.addressable.Operand])
+            cursor.seek(Universal.cast[cursor.addressable.Operand](':'.toByte))
             Ascii(cursor.grab(start, cursor.mark)).show
 
           cursor.next()
@@ -1129,7 +1138,7 @@ object Http:
 
           val value: Text = cursor.hold:
             val start = cursor.mark
-            cursor.seek('\r'.toByte.asInstanceOf[cursor.addressable.Operand])
+            cursor.seek(Universal.cast[cursor.addressable.Operand]('\r'.toByte))
             Ascii(cursor.grab(start, cursor.mark)).show
 
           cursor.advance()
@@ -1173,12 +1182,12 @@ object Http:
       // through the spring, and the client API keeps `Response` pure (the honest
       // capturing form is reserved for server-side handler results). Neutral
       // carrier: see `Request.parse`.
-      val cursorRef: AnyRef = cursor.asInstanceOf[AnyRef]
+      val cursorRef: AnyRef = Universal.cast[AnyRef](cursor)
 
       def remainder(): Http.Body =
         val spring: Spring[Data]^ = new Spring[Data]:
           def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
-            streamOf(cursorRef.asInstanceOf[Cursor[Data, {}]^])
+            streamOf(Universal.cast[Cursor[Data, {}]^](cursorRef))
 
         // [live-view] pure client Response body over live cursor
         Http.Body.Flowing(caps.unsafe.unsafeAssumePure(spring))
@@ -1190,12 +1199,11 @@ object Http:
           def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
             if stream0.absent then
               stream0 =
-                fixed.lay(Request.chunkedBody(cursorRef.asInstanceOf[Cursor[Data, {}]^])):
-                  length => Request.fixedBody(cursorRef.asInstanceOf[Cursor[Data, {}]^], length)
+                Universal.cast[AnyRef]:
+                  fixed.lay(Request.chunkedBody(Universal.cast[Cursor[Data, {}]^](cursorRef))):
+                    length => Request.fixedBody(Universal.cast[Cursor[Data, {}]^](cursorRef), length)
 
-                . asInstanceOf[AnyRef]
-
-            stream0.asInstanceOf[(Stream[Data] over Credit)^]
+            Universal.cast[(Stream[Data] over Credit)^](stream0)
 
         // [live-view] pure client Response body over live cursor
         Http.Body.Flowing(caps.unsafe.unsafeAssumePure(spring))
@@ -1385,11 +1393,11 @@ object Http:
           // The spring crosses the recursion as a neutral reference: a
           // capability-typed binding of a parameter would hide it from the
           // recursive call under the statement rule.
-          def loop(uri: jn.URI, method: Http.Method, bodyRef: AnyRef, remaining: Int)
+          def loop(current: Url[Label], method: Http.Method, bodyRef: AnyRef, remaining: Int)
           :   Http.Response =
 
-            val bodyFn = bodyRef.asInstanceOf[Spring[Data]^]
-            val response = backend.request(uri.toString.tt, method, httpRequest.textHeaders, bodyFn)
+            val bodyFn = Universal.cast[Spring[Data]^](bodyRef)
+            val response = backend.request(current.show, method, httpRequest.textHeaders, bodyFn)
             val code = response.status.code
 
             if !isRedirect(code) || remaining <= 0 then response else
@@ -1398,26 +1406,29 @@ object Http:
                   response
 
                 case header: Http.Header =>
-                  // Drain the discarded intermediate body to free its connection.
-                  safely(response.body.stream.drain { _ => _ => () })
+                  // A `Location` which resolves to no valid URL ends the chain: the response
+                  // is returned as it is, with its body unread.
+                  safely(current.resolve(header.value)).lay(response): nextUrl =>
+                    // Drain the discarded intermediate body to free its connection.
+                    safely(response.body.stream.drain { _ => _ => () })
 
-                  val nextUri = uri.resolve(jn.URI.create(header.value.s).nn).nn
-                  Log.fine(Http.Event.Redirect(uri.toString.tt, nextUri.toString.tt))
-                  val nextMethod = redirectMethod(code, method)
+                    Log.fine(Http.Event.Redirect(current.show, nextUrl.show))
+                    val nextMethod = redirectMethod(code, method)
 
-                  val nextBody: AnyRef =
-                    if nextMethod == method then bodyRef else
-                      val empty: Spring[Data] = new Spring[Data]:
-                        def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
-                          Http.emptyBody()
+                    val nextBody: AnyRef =
+                      if nextMethod == method then bodyRef else
+                        val empty: Spring[Data] = new Spring[Data]:
+                          def apply()(using Tactic[Truncation.Error])
+                          :   (Stream[Data] over Credit)^ =
 
-                      empty.asInstanceOf[AnyRef]
+                            Http.emptyBody()
 
-                  loop(nextUri, nextMethod, nextBody, remaining - 1)
+                        Universal.cast[AnyRef](empty)
+
+                    loop(nextUrl, nextMethod, nextBody, remaining - 1)
 
           logResponse:
-            loop(jn.URI.create(url.show.s).nn, httpRequest.method,
-                httpRequest.body.asInstanceOf[AnyRef], redirection.value)
+            loop(url, httpRequest.method, Universal.cast[AnyRef](httpRequest.body), redirection.value)
 
   // An `Http.Client` is a capability: its instances are constructed from other capabilities (a
   // `Tactic`, an `Online` token, a backend) which they retain — a given that takes capabilities

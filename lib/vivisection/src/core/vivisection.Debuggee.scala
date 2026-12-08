@@ -32,7 +32,6 @@
                                                                                                   */
 package vivisection
 
-import java.lang as jl
 import java.net as jn
 
 import scala.caps
@@ -125,14 +124,14 @@ object Debuggee:
       // standard output before the program runs; the drain watches for that announcement, which
       // may arrive split across chunks, until it is heard.
       val announced: Promise[Int] = Promise()
-      val heard = jl.StringBuilder()
+      val heard = TextBuilder()
 
       val outDrain: Task[Unit] = async:
         safely:
           job.stdout().chunks.each: chunk =>
             if target.port == 0 && !announced.ready then
-              heard.append(chunk.stdlib.map(_.toChar).mkString)
-              Debuggee.announcement(heard.toString).let(announced.offer(_))
+              heard.append(chunk.stdlib.map(_.toChar).mkString.tt)
+              Debuggee.announcement(heard().s).let(announced.offer(_))
 
             console.out.put(chunk)
 

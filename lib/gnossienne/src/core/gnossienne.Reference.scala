@@ -71,9 +71,9 @@ trait Reference(private val rawKey: Any):
   type Result
 
   def key(using resolvable: Result is Resolvable): resolvable.Operand =
-    rawKey.asInstanceOf[resolvable.Operand]
+    Universal.cast[resolvable.Operand](rawKey)
 
   def apply()(using resolvable: Result is Resolvable)
   :   (Tactic[Reference.Error]^) ?->{this} Result =
 
-    resolvable.resolve(key.asInstanceOf[resolvable.Operand])
+    resolvable.resolve(Universal.cast[resolvable.Operand](key))

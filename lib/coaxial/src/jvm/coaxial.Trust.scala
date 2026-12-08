@@ -92,16 +92,16 @@ object Trust:
 
     // A manual join: a Java varargs splice of an array value is rejected under separation
     // checking (the formal is a pure array).
-    val joined = StringBuilder()
+    val joined = TextBuilder()
 
     var index = 0
 
     while index < retained.length do
-      if joined.nonEmpty then joined.append(", ")
-      joined.append(retained(index))
+      if !joined.nil then joined.append(t", ")
+      joined.append(retained(index).tt)
       index += 1
 
-    js.Security.setProperty("jdk.tls.disabledAlgorithms", joined.toString)
+    js.Security.setProperty("jdk.tls.disabledAlgorithms", joined().s)
 
 // Which certificate chains to trust beyond an intact, current chain to a
 // platform anchor.

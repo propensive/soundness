@@ -44,7 +44,7 @@ import prepositional.*
 // by `JsInvoke`; a value lacking a codec cannot cross a JS boundary, reported at compile time.
 object Js:
   def apply(value: Any): Js = new Js(value)
-  extension (js: Js) def as[carrier]: carrier = js.value.asInstanceOf[carrier]
+  extension (js: Js) def as[carrier]: carrier = Universal.cast[carrier](js.value)
 
   // Builds an `Encodable in Js` that also exposes the `Carrier` type the value is passed as.
   private def enc[self, carrier0](lambda: self => carrier0)

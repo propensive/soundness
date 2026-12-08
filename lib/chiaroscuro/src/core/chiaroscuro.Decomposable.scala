@@ -113,7 +113,7 @@ trait Decomposable2 extends Decomposable3:
             value =>
               val inside = value match
                 case Unset => Decomposition.Primitive(t"Unset", t"∅", Unset)
-                case other => decomposable.decomposition(other.asInstanceOf[inner])
+                case other => decomposable.decomposition(Universal.cast[inner](other))
 
               Decomposition.Sum(t"Optional", inside, value)
 
@@ -129,10 +129,10 @@ trait Decomposable2 extends Decomposable3:
       value => Decomposition.Primitive(shortName[entity], inspectable.text(value), value)
 
   def primitive[value](name: Text): value is Decomposable =
-    value => Decomposition.Primitive(name, value.toString.tt, value)
+    value => Decomposition.Primitive(name, Universal.toString(value).tt, value)
 
   def any[value]: value is Decomposable =
-    value => Decomposition.Primitive(t"Any", value.toString.tt, value)
+    value => Decomposition.Primitive(t"Any", Universal.toString(value).tt, value)
 
   object Derivation extends Derivable[Decomposable]:
     inline def conjunction[derivation <: Product: ProductReflection]: derivation is Decomposable =
@@ -158,4 +158,4 @@ trait Decomposable2 extends Decomposable3:
 
 trait Decomposable3:
   given fallback: [value] => value is Decomposable =
-    value => Decomposition.Primitive(t"Any", value.toString.tt, value)
+    value => Decomposition.Primitive(t"Any", Universal.toString(value).tt, value)

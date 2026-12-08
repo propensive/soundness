@@ -216,14 +216,14 @@ final class ParagraphBuilder(val line: Ordinal) extends LeafBuilder:
   // paragraph text. CommonMark allows LRDs to span multiple lines, so the
   // parser works on the joined text rather than line-by-line.
   private def extractLinkRefs(refs: LinkRefs): Unit =
-    val builder = new StringBuilder
+    val builder = TextBuilder()
     var first = true
 
     for line <- lines do
       if first then first = false else builder.append('\n')
-      builder.append(line.s)
+      builder.append(line)
 
-    joinedText = builder.toString
+    joinedText = builder().s
 
     val n = joinedText.length
     var pos = 0
@@ -272,13 +272,13 @@ extends LeafBuilder:
   def addLine(text: Text): Unit = content += text
 
   def finish(refs: LinkRefs): Optional[Layout] =
-    val builder = new StringBuilder
+    val builder = TextBuilder()
 
     for line <- content do
-      builder.append(line.s)
+      builder.append(line)
       builder.append('\n')
 
-    Layout.CodeBlock(line, info, builder.toString.tt)
+    Layout.CodeBlock(line, info, builder())
 
 final class IndentedCodeBlockBuilder(val line: Ordinal) extends LeafBuilder:
   // Holds raw content lines after stripping the 4-column indent. Trailing
@@ -290,10 +290,10 @@ final class IndentedCodeBlockBuilder(val line: Ordinal) extends LeafBuilder:
   def finish(refs: LinkRefs): Optional[Layout] =
     while content.nonEmpty && ParserSupport.isBlank(content.last) do content.dropRightInPlace(1)
 
-    val builder = new StringBuilder
+    val builder = TextBuilder()
 
     for line <- content do
-      builder.append(line.s)
+      builder.append(line)
       builder.append('\n')
 
-    Layout.CodeBlock(line, Nil, builder.toString.tt)
+    Layout.CodeBlock(line, Nil, builder())

@@ -161,7 +161,7 @@ extends Lsp, caps.ExclusiveCapability:
   private def focused0[result](uri: Text)(default: result)(handler: AnyRef | Null): result =
     if handler == null then default else
       val invoke: Focused[result] =
-        handler.asInstanceOf[Lsp.Registry.Slot[Focused[result]]].value
+        Universal.cast[Lsp.Registry.Slot[Focused[result]]](handler).value
 
       states.at(uri).lay(missing(uri, default)): state =>
         invoke(using Document(state), space(), emitter())
@@ -172,7 +172,7 @@ extends Lsp, caps.ExclusiveCapability:
 
     if handler == null then default else
       val invoke: Focused1[payload, result] =
-        handler.asInstanceOf[Lsp.Registry.Slot[Focused1[payload, result]]].value
+        Universal.cast[Lsp.Registry.Slot[Focused1[payload, result]]](handler).value
 
       states.at(uri).lay(missing(uri, default)): state =>
         invoke(using payload, Document(state), space(), emitter())
@@ -184,7 +184,7 @@ extends Lsp, caps.ExclusiveCapability:
 
     if handler == null then default else
       val invoke: Focused2[payload1, payload2, result] =
-        handler.asInstanceOf[Lsp.Registry.Slot[Focused2[payload1, payload2, result]]].value
+        Universal.cast[Lsp.Registry.Slot[Focused2[payload1, payload2, result]]](handler).value
 
       states.at(uri).lay(missing(uri, default)): state =>
         invoke(using payload1, payload2, Document(state), space(), emitter())
@@ -196,7 +196,7 @@ extends Lsp, caps.ExclusiveCapability:
 
     if handler == null then default else
       val invoke: Focused3[payload1, payload2, payload3, result] =
-        handler.asInstanceOf[Lsp.Registry.Slot[Focused3[payload1, payload2, payload3, result]]]
+        Universal.cast[Lsp.Registry.Slot[Focused3[payload1, payload2, payload3, result]]](handler)
         . value
 
       states.at(uri).lay(missing(uri, default)): state =>
@@ -205,7 +205,7 @@ extends Lsp, caps.ExclusiveCapability:
   private def ambient0[result](default: result)(handler: AnyRef | Null): result =
     if handler == null then default else
       val invoke: Ambient[result] =
-        handler.asInstanceOf[Lsp.Registry.Slot[Ambient[result]]].value
+        Universal.cast[Lsp.Registry.Slot[Ambient[result]]](handler).value
 
       invoke(using space(), emitter())
 
@@ -215,7 +215,7 @@ extends Lsp, caps.ExclusiveCapability:
 
     if handler == null then default else
       val invoke: Ambient1[payload, result] =
-        handler.asInstanceOf[Lsp.Registry.Slot[Ambient1[payload, result]]].value
+        Universal.cast[Lsp.Registry.Slot[Ambient1[payload, result]]](handler).value
 
       invoke(using payload, space(), emitter())
 

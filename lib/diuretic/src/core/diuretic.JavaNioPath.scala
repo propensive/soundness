@@ -46,7 +46,7 @@ object JavaNioPath extends Instantiable, Abstractable:
   type Result = Text
 
   def apply(path: Text): jnf.Path = jnf.Paths.get(path.s).nn
-  def genericize(value: jnf.Path): Text = value.toAbsolutePath.nn.toString.tt
+  def genericize(value: jnf.Path): Text = Universal.toString(value.toAbsolutePath.nn).tt
 
 // `java.nio.file.Path` can stand in for a soundness path abstraction (moved here from
 // `anticipation.path` to keep that module Scala.js-portable).

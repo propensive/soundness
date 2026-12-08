@@ -67,8 +67,10 @@ object Apoplexy:
   private val specs: scala.collection.mutable.HashMap[Text, OpenApi] =
     scala.collection.mutable.HashMap()
 
+  private val specsMutex: Mutex = Mutex()
+
   private def resource(using Quotes)(source: Text): Text =
-    val stream = Optional(getClass.getResourceAsStream(source.s)).or:
+    val stream = Optional(runtimeClass(this).getResourceAsStream(source.s)).or:
       halt(m"could not read the OpenAPI spec at $source on the classpath")
 
     scala.io.Source.fromInputStream(stream).mkString.tt
@@ -80,7 +82,7 @@ object Apoplexy:
   private def spec(using Quotes)(source: Text): OpenApi =
     val content = resource(source)
 
-    specs.synchronized:
+    specsMutex:
       specs.at(key(source, content)).or:
         val doc =
           safely(content.read[OpenApi]).or:
@@ -241,7 +243,7 @@ object Apoplexy:
         definition.kind match
           case OpenApi.SecurityScheme.Kind.ApiKey if text =>
             val name: Term of String = Term(definition.name.or(scheme).s)
-            val typed = '{$credential.asInstanceOf[Credential { type Result = Text }]}
+            val typed = '{Universal.cast[Credential { type Result = Text }]($credential)}
 
             definition.`in`.or(t"header") match
               case t"query"  => Presentation.Parameter('{($name.tt, $typed.value)})
@@ -251,11 +253,11 @@ object Apoplexy:
           case OpenApi.SecurityScheme.Kind.Http | OpenApi.SecurityScheme.Kind.OAuth2
             | OpenApi.SecurityScheme.Kind.OpenIdConnect if auth =>
             Presentation.Header:
-              '{Api.httpAuth($credential.asInstanceOf[Credential { type Result <: Auth }])}
+              '{Api.httpAuth(Universal.cast[Credential { type Result <: Auth }]($credential))}
 
           case OpenApi.SecurityScheme.Kind.Http | OpenApi.SecurityScheme.Kind.OAuth2
             | OpenApi.SecurityScheme.Kind.OpenIdConnect if token =>
-            val typed = '{$credential.asInstanceOf[Credential { type Result = Authorization }]}
+            val typed = '{Universal.cast[Credential { type Result = Authorization }]($credential)}
             val strings = Term.list[String](scopes.map[Term of String](scope => Term(scope.s)))
             val scopesExpr: Term of List[Text] = '{$strings.map(_.tt)}
 
@@ -516,7 +518,7 @@ object Apoplexy:
 
   private def statusOf(key: Text): Optional[Http.Status] =
     scala.collection.immutable.ArraySeq.unsafeWrapArray(Http.Status.values)
-    . find(_.code.toString == key.s)
+    . find { status => status.code.tt.s == key.s }
     . optional
 
   // The declared error responses of an operation, each with the payload its body construes: a
@@ -617,7 +619,7 @@ object Apoplexy:
         if many then Type.Applied(Type[List], refined) else refined
 
     val name: Text = failure.status match
-      case status: Http.Status => status.toString.tt
+      case status: Http.Status => status.identifier
 
       case _ =>
         if failure.key == t"default" then t"OtherError"
@@ -813,7 +815,7 @@ object Apoplexy:
                 bare(Type.untyped[Data]).symbol.lay(false)(_ == symbol)
 
             val postable: Term of (? <: (carrier is Postable)) =
-              if frozenData then '{Postable.data}.asInstanceOf[Expr[carrier is Postable]]
+              if frozenData then Universal.cast[Expr[carrier is Postable]]('{Postable.data})
               else Term.summon[carrier is Postable].or:
                 val advice = t"import its entry from `postables`"
                 val body = t"the ${carrierType.show} request body of $verb $locus"
@@ -880,7 +882,7 @@ object Apoplexy:
                   headers = $headersExpr,
                   accept  = $acceptExpr )
 
-            Api.Response.make(request).asInstanceOf[result]
+            Universal.cast[result](Api.Response.make(request))
           }
 
   // Invokes the sole non-DELETE method of a complete endpoint (the `apply`
@@ -969,7 +971,7 @@ object Apoplexy:
 
     apiType(t"/", source, transport).absolve match
       case '[type result <: Api; result] =>
-        '{Api.make(Api.Request(Http.Get, $baseExpr, t"/")).asInstanceOf[result]}
+        '{Universal.cast[result](Api.make(Api.Request(Http.Get, $baseExpr, t"/")))}
 
   // The name of the member a dynamic selection or application names
   private def member(using Quotes)(field: Term of String): Text =
@@ -1001,7 +1003,7 @@ object Apoplexy:
 
     apiType(newLocus, source, wire).absolve match
       case '[type result <: Api; result] =>
-        '{Api.make($self.request.copy(path = $locusExpr.tt)).asInstanceOf[result]}
+        '{Universal.cast[result](Api.make($self.request.copy(path = $locusExpr.tt)))}
 
   def applied(self: Term of Api, field: Term of String, args: Term of Seq[Any])(using Quotes)
   :   Term =
@@ -1071,8 +1073,8 @@ object Apoplexy:
               val rendered = $showable.text($value)
               val updated = $self.request.substitutions.define($paramExpr.tt, rendered)
 
-              Api.make($self.request.copy(path = $locusExpr.tt, substitutions = updated))
-              . asInstanceOf[result]
+              Universal.cast[result]:
+                Api.make($self.request.copy(path = $locusExpr.tt, substitutions = updated))
             }
 
   def appliedNamed
@@ -1108,10 +1110,12 @@ object Apoplexy:
   private val specJsons: scala.collection.mutable.HashMap[Text, Json] =
     scala.collection.mutable.HashMap()
 
+  private val specJsonsMutex: Mutex = Mutex()
+
   private def specJson(using Quotes)(source: Text): Json =
     val content = resource(source)
 
-    specJsons.synchronized:
+    specJsonsMutex:
       specJsons.at(key(source, content)).or:
         val json =
           safely(OpenApi.sourceJson(content)).or:
@@ -1289,9 +1293,9 @@ object Apoplexy:
 
             if many then
               val tactic = providerTactic(m"reading the ${failure.key} response of $verb $key")
-              '{Api.Records.list($json, $transform)(using $tactic).asInstanceOf[List[refined]]}
+              '{Universal.cast[List[refined]](Api.Records.list($json, $transform)(using $tactic))}
             else
-              '{Api.Records.build($json, $transform).asInstanceOf[refined]}
+              '{Universal.cast[refined](Api.Records.build($json, $transform))}
 
     // The raise of one declared failure: the error constructed by class, with its payload and
     // (for a range or `default` class) the status, through its own tactic
@@ -1308,8 +1312,8 @@ object Apoplexy:
 
       errorType.absolve match
         case '[error] =>
-          val errorExpr = '{$construction.asInstanceOf[error & Hazard]}
-          '{$tactic.asInstanceOf[Tactic[error & Hazard]].abort($errorExpr)}
+          val errorExpr = '{Universal.cast[error & Hazard]($construction)}
+          '{Universal.cast[Tactic[error & Hazard]]($tactic).abort($errorExpr)}
 
     val status0: Term of Http.Status = '{$response.status}
     val code0: Term of Int = '{$response.status.code}
@@ -1370,9 +1374,9 @@ object Apoplexy:
       case '[type refined <: Record; refined] =>
         if many then
           val tactic = providerTactic(m"reading a response with record()")
-          '{Api.Records.list($json, $transform)(using $tactic).asInstanceOf[List[refined]]}
+          '{Universal.cast[List[refined]](Api.Records.list($json, $transform)(using $tactic))}
         else
-          '{Api.Records.build($json, $transform).asInstanceOf[refined]}
+          '{Universal.cast[refined](Api.Records.build($json, $transform))}
 
   // `Api.Response.tuple()`: as `record()`, as a named tuple read eagerly
   def tupleMacro(self: Term of Api.Response, json: Term of Json)(using Quotes): Term =
@@ -1388,9 +1392,9 @@ object Apoplexy:
       case '[type tuple <: NamedTuple.AnyNamedTuple; tuple] =>
         if many then
           val tactic = providerTactic(m"reading a response with tuple()")
-          '{Api.Records.repeated(t"", $json)(using $tactic).map($make(_)).asInstanceOf[List[tuple]]}
+          '{Universal.cast[List[tuple]](Api.Records.repeated(t"", $json)(using $tactic).map($make(_)))}
         else
-          '{$make($json).asInstanceOf[tuple]}
+          '{Universal.cast[tuple]($make($json))}
 
   // The `Tactic` through which an array response's elements are read, found where the macro is
   // expanded: an array response which is not an array fails through it

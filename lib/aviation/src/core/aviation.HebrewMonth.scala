@@ -44,7 +44,7 @@ import symbolism.*
 object HebrewMonth extends MonthRadix:
   given showable: HebrewMonth is Showable =
     case AdarSheni => t"Adar II"
-    case month     => month.toString.tt
+    case month     => month.identifier
 
   given multiply: Int is Multiplicable by this.type to (Timespan of this.type) =
     Multiplicable: (n, _) => Timespan(this, n)

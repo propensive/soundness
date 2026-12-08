@@ -52,6 +52,13 @@ import turbulence.{Aggregable, Streamable}
 import vacuous.*
 import zephyrine.Credit
 
+// The one place where galilei reads the text of a `java.nio.file.Path` as it stands: relative
+// if the path is relative, and never resolved against the working directory (which is why this
+// is not diuretic's `generic`, and `core`, being cross-platform, cannot depend on diuretic). A
+// path's text is its `toString` and nothing else gives it, so this is the single call in galilei
+// which takes the `Universal.toString` backdoor.
+private[galilei] def pathText(path: jnf.Path): Text = Universal.toString(path).tt
+
 final val C: Drive = Drive('C')
 final val D: Drive = Drive('D')
 
@@ -642,7 +649,7 @@ extension [plane: Filesystem](path: Path on plane over Btrfs)
       current.parent.lay(current): parent =>
         if parent.entryIdentity.let(_.device) == device then ascend(parent) else current
 
-    Btrfs.Subvolume(ascend(path).asInstanceOf[Path on plane over Btrfs])
+    Btrfs.Subvolume(Universal.cast[Path on plane over Btrfs](ascend(path)))
 
   // Whether the entry is itself the root of a subvolume. Total rather than raising, like
   // `exists`: an entry whose inode cannot be read is not a subvolume root as far as any

@@ -67,13 +67,13 @@ extension (store: Acme.Store.type)
     // A name for a file from a URL or a list of names: what is not a letter, a digit, a period
     // or a hyphen becomes an underscore.
     def slug(text: Text): Text =
-      val builder = java.lang.StringBuilder()
+      val builder = TextBuilder()
 
       text.s.codePoints.nn.forEach: point =>
         val plain = java.lang.Character.isLetterOrDigit(point) || point == '.' || point == '-'
-        builder.appendCodePoint(if plain then point else '_')
+        builder.appendCodepoint(if plain then point else '_')
 
-      builder.toString.tt
+      builder()
 
     def recall(name: Text): Optional[Text] =
       try String(jnf.Files.readAllBytes(base.resolve(name.s)), jnc.StandardCharsets.UTF_8).tt
@@ -97,7 +97,7 @@ extension (store: Acme.Store.type)
         jnf.Files.move(partial, target, jnf.StandardCopyOption.REPLACE_EXISTING)
         ()
       catch case error: ji.IOException =>
-        val detail = t"$name could not be written to ${base.toString.tt}"
+        val detail = t"$name could not be written to ${root.generic}"
         abort(Acme.Error(Acme.Error.Reason.Storage(detail)))
 
     new Acme.Store:

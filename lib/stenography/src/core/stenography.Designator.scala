@@ -48,7 +48,9 @@ object Designator:
   private val interned: java.util.WeakHashMap[Designator, java.lang.ref.WeakReference[Designator]] =
     java.util.WeakHashMap()
 
-  private def intern(designator: Designator): Designator = interned.synchronized:
+  private val mutex: Mutex = Mutex()
+
+  private def intern(designator: Designator): Designator = mutex:
     val existing = interned.get(designator)
     val instance = if existing == null then null else existing.get()
 
@@ -87,7 +89,7 @@ enum Designator:
 
   override def equals(that: Any): Boolean = that match
     case that: Designator =>
-      (this eq that) || hashCode == that.hashCode && ((this, that) match
+      Universal.eq(this, that) || hashCode == that.hashCode && ((this, that) match
         case (Top(name), Top(name2))                    => name == name2
         case (Term(parent, name), Term(parent2, name2)) => name == name2 && parent == parent2
         case (Type(parent, name), Type(parent2, name2)) => name == name2 && parent == parent2

@@ -56,6 +56,6 @@ object Variant:
   // VariantIndex → Variant.Index
   object Index:
     inline def apply[variant](int: Int): Int & Index[variant] =
-      int.asInstanceOf[Int & Index[variant]]
+      Universal.cast[Int & Index[variant]](int)
 
   sealed trait Index[variant]

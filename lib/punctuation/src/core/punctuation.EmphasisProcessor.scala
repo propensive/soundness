@@ -124,7 +124,7 @@ final class InlineList:
 
   def iterator: Iterator[InlineNode]^{this, caps.any} = new Iterator[InlineNode]:
     private var cur: InlineNode | Null = first
-    private var node0: InlineNode = null.asInstanceOf[InlineNode]
+    private var node0: InlineNode = Universal.cast[InlineNode](null)
 
     update def advance(): Boolean = cur match
       case null => false
@@ -309,7 +309,7 @@ private[punctuation] object EmphasisProcessor:
       case d: DelimData        => appendUnmatchedDelim(d, builder)
 
   private def appendUnmatchedDelim(d: DelimData, builder: mutable.ListBuffer[Prose]): Unit =
-    if d.length > 0 then builder += Prose.Textual(d.char.toString.repeat(d.length).nn.tt)
+    if d.length > 0 then builder += Prose.Textual(d.char.tt.s.repeat(d.length).nn.tt)
 
   private def childProse(children: List[InlineNode]): List[Prose] =
     val builder = mutable.ListBuffer[Prose]()

@@ -108,7 +108,6 @@ object Face:
       case _              => false
 
     override def hashCode: Int = tag.##
-    override def toString: String = tag.s
 
   // A face of a typeface: regular and upright unless told otherwise. The typeface's family is
   // the face's `Topic`, so `Inter.bold` is a `Face of "Inter"`.

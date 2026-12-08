@@ -69,7 +69,7 @@ object Loggable:
     // (a cast: the element type's capture set is a type argument, out of `unsafeAssumePure`'s
     // reach).
     val sinks0: Every[LogSink[event, carrier]^{}] =
-      sinks.asInstanceOf[Every[LogSink[event, carrier]^{}]]
+      Universal.cast[Every[LogSink[event, carrier]^{}]](sinks)
 
     new Loggable:
       type Self = event

@@ -83,14 +83,14 @@ object Term extends scala.caps.Pure, TermShapes:
   given termIsExpr: [topic, term <: Term]
   =>  (Quotes, Bounded[term, Term { type Topic <: topic }])
   =>  Conversion[term, Expr[topic]] =
-    _.asInstanceOf[Term of topic].expr
+    term => Universal.cast[Term of topic](term).expr
   given exprIsTerm: [topic] => Conversion[Expr[topic], Term of topic] = _.term
 
   // The term for a value which is known when the macro runs. Its static type may be any
   // supertype of the value's — the one the context expects — so that the value's own type is
   // still what decides how it is lifted.
   def apply[value, topic >: value](value: value)(using ToExpr[value], Quotes): Term of topic =
-    Expr(value).term.asInstanceOf[Term of topic]
+    Universal.cast[Term of topic](Expr(value).term)
 
   // The given instance of a type which is in scope where the macro is expanded, if there is
   // one. It is a term known by a bound: what is found for a type is an instance of it, whose
@@ -129,10 +129,10 @@ object Term extends scala.caps.Pure, TermShapes:
           if unusable(symbol) then found else collect(symbol :: ignored, success.tree :: found)
 
         case failure =>
-          failure.asInstanceOf[tpd.Tree].tpe match
+          Universal.cast[tpd.Tree](failure).tpe match
             case ambiguous: AmbiguousImplicits =>
-              val first = ambiguous.alt1.tree.asInstanceOf[stock.Term]
-              val second = ambiguous.alt2.tree.asInstanceOf[stock.Term]
+              val first = Universal.cast[stock.Term](ambiguous.alt1.tree)
+              val second = Universal.cast[stock.Term](ambiguous.alt2.tree)
               val symbols = scala.List(underlying(first), underlying(second))
 
               if symbols.exists(unusable(_)) then found
@@ -147,30 +147,30 @@ object Term extends scala.caps.Pure, TermShapes:
   // which passes over the given definitions it is told to ignore.
   def summon(tpe: Type, ignoring: Symbol*)(using quotes: Quotes): Optional[Term] =
     import quotes.reflect as stock
-    val ignored = List.iterator(ignoring).map(_.raw.asInstanceOf[stock.Symbol]).toList
+    val ignored = List.iterator(ignoring).map(value => Universal.cast[stock.Symbol](value.raw)).toList
 
-    stock.Implicits.searchIgnoring(tpe.rawType.asInstanceOf[stock.TypeRepr])(ignored*) match
-      case success: stock.ImplicitSearchSuccess => wrapTerm(success.tree.asInstanceOf[tpd.Tree])
+    stock.Implicits.searchIgnoring(Universal.cast[stock.TypeRepr](tpe.rawType))(ignored*) match
+      case success: stock.ImplicitSearchSuccess => wrapTerm(Universal.cast[tpd.Tree](success.tree))
       case _                                    => Unset
 
   // What the same search leaves: the given instance, or, where there is none, a
   // `Term.Failure`, which is as much of one as the compiler had put together when it gave up.
   def search(tpe: Type, ignoring: Symbol*)(using quotes: Quotes): Term =
     import quotes.reflect as stock
-    val ignored = List.iterator(ignoring).map(_.raw.asInstanceOf[stock.Symbol]).toList
+    val ignored = List.iterator(ignoring).map(value => Universal.cast[stock.Symbol](value.raw)).toList
 
-    stock.Implicits.searchIgnoring(tpe.rawType.asInstanceOf[stock.TypeRepr])(ignored*) match
-      case success: stock.ImplicitSearchSuccess => wrapTerm(success.tree.asInstanceOf[tpd.Tree])
-      case failure                              => wrapTerm(failure.asInstanceOf[tpd.Tree])
+    stock.Implicits.searchIgnoring(Universal.cast[stock.TypeRepr](tpe.rawType))(ignored*) match
+      case success: stock.ImplicitSearchSuccess => wrapTerm(Universal.cast[tpd.Tree](success.tree))
+      case failure                              => wrapTerm(Universal.cast[tpd.Tree](failure))
 
   // The compiler's account of why the same search finds no given instance — that there is
   // none, that two are ambiguous, that one was found which needs another that is missing — in
   // the words it would use to report it; and nothing, where the search finds one.
   def unavailable(tpe: Type, ignoring: Symbol*)(using quotes: Quotes): Optional[Text] =
     import quotes.reflect as stock
-    val ignored = List.iterator(ignoring).map(_.raw.asInstanceOf[stock.Symbol]).toList
+    val ignored = List.iterator(ignoring).map(value => Universal.cast[stock.Symbol](value.raw)).toList
 
-    stock.Implicits.searchIgnoring(tpe.rawType.asInstanceOf[stock.TypeRepr])(ignored*) match
+    stock.Implicits.searchIgnoring(Universal.cast[stock.TypeRepr](tpe.rawType))(ignored*) match
       case failure: stock.ImplicitSearchFailure => failure.explanation.tt
       case _                                    => Unset
 
@@ -217,7 +217,7 @@ object Term extends scala.caps.Pure, TermShapes:
   // The term for a list of terms, and for a list of terms as a repeated argument.
   // The class of a type's values, as `classOf` gives it.
   def classOf(tpe: Type)(using Quotes): Term of Class[?] =
-    positioned[Term](tpd.clsOf(tpe.rawType)(using context)).asInstanceOf[Term of Class[?]]
+    Universal.cast[Term of Class[?]](positioned[Term](tpd.clsOf(tpe.rawType)(using context)))
 
   // The term which makes a new instance of a class, from the arguments of its primary
   // constructor; the class's type arguments are those of the type.
@@ -237,13 +237,13 @@ object Term extends scala.caps.Pure, TermShapes:
   def list[element: Lucid](terms: List[Term of (? <: element)])(using Quotes)
   :   Term of List[element] =
 
-    List.quoted[element](terms.map(_.asInstanceOf[Term of element].expr)).term
+    List.quoted[element](terms.map(value => Universal.cast[Term of element](value).expr)).term
 
   def varargs[element: Lucid](terms: List[Term of (? <: element)])(using Quotes)
   :   Term of scala.Seq[element] =
 
     // `Varargs` takes a stdlib `Seq`: the hop is confined here.
-    val elements = List.iterator(terms).map(_.asInstanceOf[Term of element].expr).toSeq
+    val elements = List.iterator(terms).map(value => Universal.cast[Term of element](value).expr).toSeq
     scala.quoted.Varargs(elements).term
 
   // A list of terms as a repeated argument whose element type is held as a value: that of a
@@ -255,7 +255,7 @@ object Term extends scala.caps.Pure, TermShapes:
 
   extension [topic](term: Term of topic)
     def expr(using Quotes): Expr[topic] =
-      ExprImpl(term.tree, SpliceScope.getCurrent(using context)).asInstanceOf[Expr[topic]]
+      Universal.cast[Expr[topic]](ExprImpl(term.tree, SpliceScope.getCurrent(using context)))
 
     // The value of a term which is a constant, or is built only of constants; a macro which
     // needs one says what is wrong where there is none, with `.or(halt(..))`.
@@ -304,10 +304,10 @@ object Term extends scala.caps.Pure, TermShapes:
     // compiler would resolve it for a call which was written, from the arguments' types.
     def call(name: Text, types: Type*)(arguments: Term*)(using quotes: Quotes): Term =
       import quotes.reflect as stock
-      val targets = List.iterator(types).map(_.rawType.asInstanceOf[stock.TypeRepr]).toList
-      val operands = List.iterator(arguments).map(_.tree.asInstanceOf[stock.Term]).toList
-      val receiver = term.tree.asInstanceOf[stock.Term]
-      wrapTerm(stock.Select.overloaded(receiver, name.s, targets, operands).asInstanceOf[tpd.Tree])
+      val targets = List.iterator(types).map(value => Universal.cast[stock.TypeRepr](value.rawType)).toList
+      val operands = List.iterator(arguments).map(value => Universal.cast[stock.Term](value.tree)).toList
+      val receiver = Universal.cast[stock.Term](term.tree)
+      wrapTerm(Universal.cast[tpd.Tree](stock.Select.overloaded(receiver, name.s, targets, operands)))
 
   // The same term, with a function literal which is applied where it is written replaced by
   // its body, and its parameters by their arguments.
@@ -316,7 +316,7 @@ object Term extends scala.caps.Pure, TermShapes:
   extension (term: Term)
     def betaReduce(using Quotes): Term of term.Topic =
       val expr = ExprImpl(term.tree, SpliceScope.getCurrent(using context))
-      Expr.betaReduce(expr).term.asInstanceOf[Term of term.Topic]
+      Universal.cast[Term of term.Topic](Expr.betaReduce(expr).term)
 
   // The term beneath the `Inlined` wrappers which the argument of an inline method arrives in,
   // and the term itself where there are none; a macro applies it to any term whose shape it is
@@ -324,7 +324,7 @@ object Term extends scala.caps.Pure, TermShapes:
   extension [topic](term: Term of topic)
     def uninlined: Term of topic = term.tree match
       case tpd.Inlined(_, Nil, expansion) =>
-        wrapTerm(expansion).asInstanceOf[Term of topic].uninlined
+        Universal.cast[Term of topic](wrapTerm(expansion)).uninlined
 
       case _ =>
         term
@@ -348,7 +348,7 @@ object Term extends scala.caps.Pure, TermShapes:
         case _ =>
           found
 
-      recur(term.tree, scala.Nil).reverse.to(List).asInstanceOf[List[Literal of String]]
+      Universal.cast[List[Literal of String]](recur(term.tree, scala.Nil).reverse.to(List))
 
   // The terms of a repeated argument, where they were written out one by one: the counterpart
   // of `Term.varargs`.
@@ -366,19 +366,19 @@ object Term extends scala.caps.Pure, TermShapes:
 
     // Its arguments are written out, or are a list followed by `*`.
     def apply(function: Term, arguments: Term*)(using Quotes): Apply =
-      val raw = List.iterator(arguments).map(_.asInstanceOf[tpd.Tree]).toList
+      val raw = List.iterator(arguments).map(Universal.cast[tpd.Tree](_)).toList
       positioned(tpd.Apply(function.tree, raw)(using context))
 
     // Matched with its arguments written out, `Term.Apply(function, argument)`, or all
     // together, `Term.Apply(function, arguments*)`.
     def unapplySeq(term: Apply): (Term, scala.Seq[Term]) =
-      (term.fun, List.iterator(term.args).toSeq.asInstanceOf[scala.Seq[Term]])
+      (term.fun, Universal.cast[scala.Seq[Term]](List.iterator(term.args).toSeq))
 
     extension (term: Apply)
-      def fun: Term = wrapTerm(term.tree.asInstanceOf[tpd.Apply].fun)
+      def fun: Term = wrapTerm(Universal.cast[tpd.Apply](term.tree).fun)
 
       def args: List[Term] =
-        List.from(term.tree.asInstanceOf[tpd.Apply].args).map(wrapTerm(_))
+        List.from(Universal.cast[tpd.Apply](term.tree).args).map(wrapTerm(_))
 
   // The shape of a term which applies a function to types.
   opaque type TypeApply <: Term = Term
@@ -392,7 +392,7 @@ object Term extends scala.caps.Pure, TermShapes:
       positioned(tpd.TypeApply(function.tree, raw))
 
     def unapplySeq(term: TypeApply)(using Quotes): (Term, scala.Seq[Type]) =
-      val applied = term.tree.asInstanceOf[tpd.TypeApply]
+      val applied = Universal.cast[tpd.TypeApply](term.tree)
       (wrapTerm(applied.fun), applied.args.map(argument => wrapType(argument.tpe)))
 
   // The shape of a term which selects a member of a qualifier.
@@ -404,8 +404,8 @@ object Term extends scala.caps.Pure, TermShapes:
     def unapply(term: Select): (Term, Text) = (term.qualifier, term.name)
 
     extension (term: Select)
-      def qualifier: Term = wrapTerm(term.tree.asInstanceOf[tpd.Select].qualifier)
-      def name: Text = term.tree.asInstanceOf[tpd.Select].name.toString.tt
+      def qualifier: Term = wrapTerm(Universal.cast[tpd.Select](term.tree).qualifier)
+      def name: Text = scala.Universal.toString(Universal.cast[tpd.Select](term.tree).name).tt
 
   // The shape of a term which is a bare identifier.
   opaque type Ident <: Term = Term
@@ -415,7 +415,7 @@ object Term extends scala.caps.Pure, TermShapes:
 
     def unapply(term: Ident): Some[Text] = Some(term.name)
 
-    extension (term: Ident) def name: Text = term.tree.asInstanceOf[tpd.Ident].name.toString.tt
+    extension (term: Ident) def name: Text = scala.Universal.toString(Universal.cast[tpd.Ident](term.tree).name).tt
 
   // The shape of a term which is a literal constant.
   opaque type Literal <: Term = Term
@@ -425,7 +425,7 @@ object Term extends scala.caps.Pure, TermShapes:
 
     def unapply(term: Literal): Some[Any] = Some(term.value)
 
-    extension (term: Literal) def value: Any = term.tree.asInstanceOf[tpd.Literal].const.value
+    extension (term: Literal) def value: Any = Universal.cast[tpd.Literal](term.tree).const.value
 
   // The shape of a term which an inline method's call, or its argument, has been expanded to:
   // the definitions the expansion binds, and the term they are in scope for.
@@ -437,23 +437,23 @@ object Term extends scala.caps.Pure, TermShapes:
     def unapply(term: Inlined): (List[Definition], Term) = (term.bindings, term.body)
 
     extension (term: Inlined)
-      def body: Term = wrapTerm(term.tree.asInstanceOf[tpd.Inlined].expansion)
+      def body: Term = wrapTerm(Universal.cast[tpd.Inlined](term.tree).expansion)
 
       def bindings: List[Definition] =
-        List.from(term.tree.asInstanceOf[tpd.Inlined].bindings).asInstanceOf[List[Definition]]
+        Universal.cast[List[Definition]](List.from(Universal.cast[tpd.Inlined](term.tree).bindings))
 
       // The call which was expanded: the application of the inline method, with its
       // arguments as they were written. The argument of an inline method has none.
       def call: Optional[Term] =
-        val call = term.tree.asInstanceOf[tpd.Inlined].call
+        val call = Universal.cast[tpd.Inlined](term.tree).call
         if call.isEmpty then Unset else wrapTerm(call)
 
       // The same expansion — of the same call, with the same bindings — of another body.
       def wrap(body: Term)(using Quotes): Inlined =
-        val inlined = term.tree.asInstanceOf[tpd.Inlined]
+        val inlined = Universal.cast[tpd.Inlined](term.tree)
 
-        wrapTerm(tpd.cpy.Inlined(inlined)(inlined.call, inlined.bindings, body.tree)(using context))
-        . asInstanceOf[Inlined]
+        Universal.cast[Inlined]:
+          wrapTerm(tpd.cpy.Inlined(inlined)(inlined.call, inlined.bindings, body.tree)(using context))
 
   // The shape of a term which is ascribed a type.
   opaque type Typed <: Term = Term
@@ -468,8 +468,8 @@ object Term extends scala.caps.Pure, TermShapes:
     def unapply(term: Typed): (Term, Type) = (term.body, term.ascription)
 
     extension (term: Typed)
-      def body: Term = wrapTerm(term.tree.asInstanceOf[tpd.Typed].expr)
-      def ascription: Type = wrapType(term.tree.asInstanceOf[tpd.Typed].tpt.tpe)
+      def body: Term = wrapTerm(Universal.cast[tpd.Typed](term.tree).expr)
+      def ascription: Type = wrapType(Universal.cast[tpd.Typed](term.tree).tpt.tpe)
 
   // The shape of a term which is a block: its statements, and the term which is its value.
   opaque type Block <: Term = Term
@@ -478,16 +478,16 @@ object Term extends scala.caps.Pure, TermShapes:
     given test: TypeTest[Optional[Tree], Block] = shapeTest(_.isInstanceOf[tpd.Block])
 
     def apply(statements: List[Statement], result: Term)(using Quotes): Block =
-      val raw = List.iterator(statements).map(_.asInstanceOf[tpd.Tree]).toList
+      val raw = List.iterator(statements).map(Universal.cast[tpd.Tree](_)).toList
       positioned(tpd.Block(raw, result.tree)(using context))
 
     def unapply(term: Block): (List[Statement], Term) = (term.statements, term.result)
 
     extension (term: Block)
-      def result: Term = wrapTerm(term.tree.asInstanceOf[tpd.Block].expr)
+      def result: Term = wrapTerm(Universal.cast[tpd.Block](term.tree).expr)
 
       def statements: List[Statement] =
-        List.from(term.tree.asInstanceOf[tpd.Block].stats).asInstanceOf[List[Statement]]
+        Universal.cast[List[Statement]](List.from(Universal.cast[tpd.Block](term.tree).stats))
 
 // A tree which Gigantism makes has no position of its own, and the compiler requires one of
 // every tree it is given: it takes that of the macro's expansion.
@@ -498,22 +498,22 @@ private[gigantism] def positioned[shape <: Tree](tree: tpd.Tree)(using Quotes): 
     case Some(position) => tree.withSpan(position.span)
     case None           => tree
 
-  placed.asInstanceOf[shape]
+  Universal.cast[shape](placed)
 
 private[gigantism] def context(using quotes: Quotes): Contexts.Context =
-  quotes.asInstanceOf[QuotesImpl].ctx
+  Universal.cast[QuotesImpl](quotes).ctx
 
 // The bridge between a term and the compiler's tree, for the shapes defined in other files,
 // where `Term` is opaque.
-private[gigantism] def wrapTerm(tree: tpd.Tree): Term = tree.asInstanceOf[Term]
-extension (term: Term) private[gigantism] def tree: tpd.Tree = term.asInstanceOf[tpd.Tree]
+private[gigantism] def wrapTerm(tree: tpd.Tree): Term = Universal.cast[Term](tree)
+extension (term: Term) private[gigantism] def tree: tpd.Tree = Universal.cast[tpd.Tree](term)
 
 extension [topic](expr: Expr[topic])
-  def term: Term of topic = expr.asInstanceOf[ExprImpl].tree.asInstanceOf[Term of topic]
+  def term: Term of topic = Universal.cast[Term of topic](Universal.cast[ExprImpl](expr).tree)
 
 // The same, as a term which does not say what its type is. Under capture checking, a type
 // which captures — a capability, such as a `Tactic`, or an impure function — cannot be a
 // `Topic`, which is invariant, so `expr.term` does not check for an `Expr` of one; this does,
 // as `Type.untyped` does for a type.
 extension (expr: Expr[Any])
-  def untyped: Term = expr.asInstanceOf[ExprImpl].tree.asInstanceOf[Term]
+  def untyped: Term = Universal.cast[Term](Universal.cast[ExprImpl](expr).tree)

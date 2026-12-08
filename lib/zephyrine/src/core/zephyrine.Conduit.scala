@@ -105,7 +105,7 @@ object Conduit:
     // `Blockpool` so a block reused across conduit instances is always type-correct.
     // The cast erases the allocation's fresh capture before `getClass`, which needs
     // no capability: only the runtime class is retained.
-    val storageClass: Class[?] = addressable0.allocate(0).asInstanceOf[AnyRef].getClass.nn
+    val storageClass: Class[?] = runtimeClass(Universal.cast[AnyRef](addressable0.allocate(0))).nn
 
     // The write side; single writer. Without recycling, blocks are minted at the
     // size `reserve` is asked for, between `block` and `ceiling`: a bulk `put`
@@ -135,7 +135,7 @@ object Conduit:
       // [abstract-storage] abstract Storage block var
       @caps.unsafe.untrackedCaptures
       private var current: addressable0.Storage =
-        addressable0.allocate(0).asInstanceOf[addressable0.Storage]
+        Universal.cast[addressable0.Storage](addressable0.allocate(0))
 
       private var minted: Boolean = false
       private var capacity: Int = block
@@ -145,16 +145,15 @@ object Conduit:
       // from the shared cross-conduit `Blockpool` (recycling mode mints only
       // `ceiling`-sized blocks, so any pooled block fits), or freshly allocated.
       private def mint(size: Int): addressable0.Storage =
-        ( if recycle then
-            val reused = core.freelist.poll()
+        Universal.cast[addressable0.Storage]:
+          ( if recycle then
+              val reused = core.freelist.poll()
 
-            if reused != null then reused else
-              val pooled = Blockpool.poll(storageClass, ceiling)
-              if pooled != null then pooled else addressable0.allocate(ceiling)
-          else
-            addressable0.allocate(size) )
-
-        . asInstanceOf[addressable0.Storage]
+              if reused != null then reused else
+                val pooled = Blockpool.poll(storageClass, ceiling)
+                if pooled != null then pooled else addressable0.allocate(ceiling)
+            else
+              addressable0.allocate(size) )
 
       // Advisory free space: block-sized credit for each free ring slot, plus
       // the room left in the block being written. Zero exactly when `reserve`
@@ -162,7 +161,7 @@ object Conduit:
       def demand: Credit =
         Credit(core.handoff.free.toLong*block + (capacity - mark0))
 
-      protected def buffer0: AnyRef = current.asInstanceOf[AnyRef]
+      protected def buffer0: AnyRef = Universal.cast[AnyRef](current)
       def mark: Int = mark0
 
       update def reserve(min: Int): Int =
@@ -210,7 +209,7 @@ object Conduit:
             addressable0.copyChunk
               ( source,
                 offset.n0 + done,
-                current.asInstanceOf[addressable0.Storage^],
+                Universal.cast[addressable0.Storage^](current),
                 mark0,
                 count )
 
@@ -220,7 +219,7 @@ object Conduit:
           publish()
 
           core.handoff.offer
-            ( Block(backing.asInstanceOf[AnyRef], offset.n0, size, recyclable = false) )
+            ( Block(Universal.cast[AnyRef](backing), offset.n0, size, recyclable = false) )
 
       override update def flush(): Unit = publish()
 
@@ -237,7 +236,7 @@ object Conduit:
       // `reserve` mints a fresh block, sized to its request.
       private update def publish(): Unit =
         if mark0 > 0 then
-          core.handoff.offer(Block(current.asInstanceOf[AnyRef], 0, mark0, recyclable = true))
+          core.handoff.offer(Block(Universal.cast[AnyRef](current), 0, mark0, recyclable = true))
           mark0 = 0
           capacity = 0
 
@@ -251,7 +250,7 @@ object Conduit:
       // [abstract-storage] abstract Storage var in stream endpoint
       @caps.unsafe.untrackedCaptures
       private var storage: addressable0.Storage =
-        addressable0.allocate(0).asInstanceOf[addressable0.Storage]
+        Universal.cast[addressable0.Storage](addressable0.allocate(0))
 
       private var start0: Int = 0
       private var limit0: Int = 0
@@ -283,11 +282,11 @@ object Conduit:
 
         if adoptedCount == 0 then null else
           val item = adopted(adoptedIndex)
-          adopted.asInstanceOf[scala.Array[AnyRef | Null]^](adoptedIndex) = null
+          Universal.cast[scala.Array[AnyRef | Null]^](adopted)(adoptedIndex) = null
           adoptedIndex += 1
           item
 
-      protected def storage0: AnyRef = storage.asInstanceOf[AnyRef]
+      protected def storage0: AnyRef = Universal.cast[AnyRef](storage)
       def start: Int = start0
       def limit: Int = limit0
 
@@ -325,8 +324,8 @@ object Conduit:
                 // of allocating afresh.
                 if recycle then
                   if recyclable0 && addressable0.storageSize(storage) == ceiling then
-                    Blockpool.offer(storageClass, ceiling, storage.asInstanceOf[AnyRef])
-                    storage = addressable0.allocate(0).asInstanceOf[addressable0.Storage]
+                    Blockpool.offer(storageClass, ceiling, Universal.cast[AnyRef](storage))
+                    storage = Universal.cast[addressable0.Storage](addressable0.allocate(0))
                     recyclable0 = false
                     start0 = 0
                     limit0 = 0
@@ -355,10 +354,10 @@ object Conduit:
                 // collector.
                 if recycle && recyclable0 && addressable0.storageSize(storage) == ceiling
                 then
-                  if !core.freelist.offer(storage.asInstanceOf[AnyRef])
-                  then Blockpool.offer(storageClass, ceiling, storage.asInstanceOf[AnyRef])
+                  if !core.freelist.offer(Universal.cast[AnyRef](storage))
+                  then Blockpool.offer(storageClass, ceiling, Universal.cast[AnyRef](storage))
 
-                storage = received.storage.asInstanceOf[addressable0.Storage]
+                storage = Universal.cast[addressable0.Storage](received.storage)
                 recyclable0 = received.recyclable
                 start0 = received.start
                 end0 = received.start + received.size

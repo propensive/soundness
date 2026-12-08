@@ -134,7 +134,7 @@ object Tests extends Suite("java", m"Diuretic Tests"):
     suite(m"java.net.URL tests"):
       test(m"Instantiate a URL from text"):
         JavaNetUrl(t"https://soundness.dev/index.html")
-      . assert(_.toString.nn == "https://soundness.dev/index.html")
+      . assert(Universal.toString(_).nn == "https://soundness.dev/index.html")
 
       test(m"Abstract a URL to text"):
         JavaNetUrl.genericize(jn.URI("https://soundness.dev/").nn.toURL().nn)

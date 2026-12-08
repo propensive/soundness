@@ -388,22 +388,22 @@ object Http2:
       daemon:
         try
           recover:
-            case error: Socket.Error => failure.offer(error.asInstanceOf[AnyRef])
+            case error: Socket.Error => failure.offer(Universal.cast[AnyRef](error))
 
           . protect:
             endpoint.duplex: duplex =>
               val connection = Http2.Connection(duplex)
               connection.start()
-              ready.offer(connection.asInstanceOf[AnyRef])
+              ready.offer(Universal.cast[AnyRef](connection))
               Promise[Unit]().await()
 
         finally if !ready.ready then ready.cancel()
 
       def unready(): Nothing =
-        if failure.ready then abort(failure.await().asInstanceOf[Socket.Error])
+        if failure.ready then abort(Universal.cast[Socket.Error](failure.await()))
         else abort(Async.Error(Async.Error.Reason.Cancelled))
 
-      safely(ready.await()).lay(unready())(_.asInstanceOf[Http2.Connection^{monitor, caps.any}])
+      safely(ready.await()).lay(unready())(Universal.cast[Http2.Connection^{monitor, caps.any}](_))
 
   // A scoped session on an `Http2.Endpoint`: the multiplexed connection is opened
   // and its handshake completed, then the live `Http2.Connection` is lent to the
@@ -700,21 +700,21 @@ object Http2:
           // construction, and its context function must stay pure.
           val duplex0: Duplex = duplex
           val outbound0: Relay[Frame] = outbound
-          val self: AnyRef = this.asInstanceOf[AnyRef]
+          val self: AnyRef = Universal.cast[AnyRef](this)
 
           val writer = daemon:
             duplex0.send(zephyrine.Stream(connectionPreface))
 
             outbound0.stream.records.each: frame => duplex0.send(zephyrine.Stream(frame.serialize))
 
-          val frameReaderRef: AnyRef = FrameReader(duplex0.source).asInstanceOf[AnyRef]
+          val frameReaderRef: AnyRef = Universal.cast[AnyRef](FrameReader(duplex0.source))
 
           val reader = daemon:
             // A protocol error tears down just this connection; throw it to the enclosing
             // `contain`, which runs `tearDown()` and stops the reader.
             given Tactic[Http2.Error] = AsyncTactic()
 
-            val frameReader = frameReaderRef.asInstanceOf[FrameReader^]
+            val frameReader = Universal.cast[FrameReader^](frameReaderRef)
             val decoder = Hpack()
             var continue = true
 
@@ -722,7 +722,7 @@ object Http2:
               case Unset        => continue = false
 
               case frame: Frame =>
-                continue = dispatch(self.asInstanceOf[Http2.Connection], frame, decoder)
+                continue = dispatch(Universal.cast[Http2.Connection](self), frame, decoder)
 
           (writer, reader)
 
@@ -825,28 +825,28 @@ object Http2:
           // The adopted stream is held through a neutral carrier: an exclusive
           // field would be read-only, so the accessor re-asserts the ownership
           // this wrapper took at construction.
-          private val held: AnyRef = underlying0.asInstanceOf[AnyRef]
+          private val held: AnyRef = Universal.cast[AnyRef](underlying0)
 
           private def underlying: (zephyrine.Stream[Array[Bytes]^{}] over Credit)^ =
-            held.asInstanceOf[(zephyrine.Stream[Array[Bytes]^{}] over Credit)^]
+            Universal.cast[(zephyrine.Stream[Array[Bytes]^{}] over Credit)^](held)
 
           update def refill(demand: Credit): Optional[Int] = underlying.refill(demand)
 
           protected def storage0: AnyRef =
             val current = underlying
-            current.unsafeStorage(using Unsafe).asInstanceOf[AnyRef]
+            Universal.cast[AnyRef](current.unsafeStorage(using Unsafe))
 
           def start: Int = underlying.start
           def limit: Int = underlying.limit
 
           update def skip(count: Int): Unit =
-            val window = storage0.asInstanceOf[scala.Array[AnyRef]]
+            val window = Universal.cast[scala.Array[AnyRef]](storage0)
             val offset = underlying.start
             var index = 0
             var bytes = 0
 
             while index < count do
-              bytes += window(offset + index).asInstanceOf[Bytes].length
+              bytes += Universal.cast[Bytes](window(offset + index)).length
               index += 1
 
             underlying.skip(count)
@@ -1037,7 +1037,7 @@ object Http2:
 
     // A socket-backed `Duplex` captures its I/O capabilities, so it crosses into
     // the reader/writer daemons (and reaches `close`) as a neutral `AnyRef` rim.
-    private val duplexRef: AnyRef = duplex.asInstanceOf[AnyRef]
+    private val duplexRef: AnyRef = Universal.cast[AnyRef](duplex)
 
     private[telekinesis] val streams: scc.TrieMap[Int, Http2.Stream] = scc.TrieMap()
     private val outbound: Relay[Frame] = Relay()
@@ -1113,22 +1113,22 @@ object Http2:
           // construction, and its context function must stay pure.
           val duplex0Ref: AnyRef = duplexRef
           val outbound0: Relay[Frame] = outbound
-          val self: AnyRef = this.asInstanceOf[AnyRef]
+          val self: AnyRef = Universal.cast[AnyRef](this)
 
           val writer = daemon:
-            val duplex0 = duplex0Ref.asInstanceOf[Duplex^]
+            val duplex0 = Universal.cast[Duplex^](duplex0Ref)
 
             outbound0.stream.records.each: frame => duplex0.send(zephyrine.Stream(frame.serialize))
 
           val frameReaderRef: AnyRef =
-            FrameReader(duplexRef.asInstanceOf[Duplex^].source).asInstanceOf[AnyRef]
+            Universal.cast[AnyRef](FrameReader(Universal.cast[Duplex^](duplexRef).source))
 
           val reader = daemon:
             // A protocol error tears down just this connection; throw it to the
             // enclosing `contain`, which runs `tearDown()` and stops the reader.
             given Tactic[Http2.Error] = AsyncTactic()
 
-            val frameReader = frameReaderRef.asInstanceOf[FrameReader^]
+            val frameReader = Universal.cast[FrameReader^](frameReaderRef)
 
             // The server's first read: consume and validate the client
             // connection preface before frame-parsing.
@@ -1141,9 +1141,9 @@ object Http2:
               case Unset        => continue = false
 
               case frame: Frame =>
-                continue = dispatch(self.asInstanceOf[Http2.ServerConnection], frame, decoder)
+                continue = dispatch(Universal.cast[Http2.ServerConnection](self), frame, decoder)
 
-            self.asInstanceOf[Http2.ServerConnection].accepted.stop()
+            Universal.cast[Http2.ServerConnection](self).accepted.stop()
 
           (writer, reader)
 
@@ -1194,4 +1194,4 @@ object Http2:
       accepted.stop()
       reader.cancel()
       writer.cancel()
-      duplexRef.asInstanceOf[Duplex^].close()
+      Universal.cast[Duplex^](duplexRef).close()

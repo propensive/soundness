@@ -68,43 +68,44 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
   def apply[topic <: AnyKind](using quoted: Lucid[topic], quotes: Quotes)
   :   Type of topic =
 
-    unmarked(quoted.asInstanceOf[TypeImpl].typeTree.tpe)(using context).asInstanceOf[Type of topic]
+    Universal.cast[Type of topic]
+      ( unmarked(Universal.cast[TypeImpl](quoted).typeTree.tpe)(using context) )
 
   // The type which the stock reflection API has as a `TypeRepr`: for a macro which is only
   // partly written with this vocabulary, or which calls one that is not.
   def apply(using quotes: Quotes)(repr: quotes.reflect.TypeRepr): Type =
-    wrapType(repr.asInstanceOf[Types.Type])
+    wrapType(Universal.cast[Types.Type](repr))
 
   // The same type, as a `Type` which does not say what it is. Under capture checking, a type
   // which captures — an impure function type, `value => result` — cannot be a `Topic`, which is
   // invariant, so `Type[value => result]` does not check; this does.
   def untyped[topic <: AnyKind](using quoted: Lucid[topic], quotes: Quotes): Type =
-    wrapType(unmarked(quoted.asInstanceOf[TypeImpl].typeTree.tpe)(using context))
+    wrapType(unmarked(Universal.cast[TypeImpl](quoted).typeTree.tpe)(using context))
 
   // The type of a tuple whose elements have the given types, in order.
   def tuple(elements: Type*)(using Quotes): Type =
     given Contexts.Context = context
     wrapType:
-      Symbols.defn.tupleType(List.iterator(elements).map(_.asInstanceOf[Types.Type]).toList)
+      Symbols.defn.tupleType(List.iterator(elements).map(Universal.cast[Types.Type](_)).toList)
 
   extension [topic <: AnyKind](tpe: Type of topic)
     // The evidence that `topic` is `Lucid`, for a type which is held only as a value.
     def quoted(using Quotes): scala.quoted.Type[topic] =
-      TypeImpl(typeTree(tpe.rawType)(using context), SpliceScope.getCurrent(using context))
-      . asInstanceOf[scala.quoted.Type[topic]]
+      Universal.cast[scala.quoted.Type[topic]]:
+        TypeImpl(typeTree(tpe.rawType)(using context), SpliceScope.getCurrent(using context))
 
   extension (tpe: Type)
     // The type as it would be written, with every name in full: two types which are shown
     // alike are the same type.
     def show(using quotes: Quotes): Text =
       import quotes.reflect.*
-      tpe.rawType.asInstanceOf[TypeRepr].show.tt
+      Universal.cast[TypeRepr](tpe.rawType).show.tt
 
     // The type as it would be written where every name in it is in scope: with no name in
     // full, so two types which are shown alike in short need not be the same type.
     def short(using quotes: Quotes): Text =
       import quotes.reflect.*
-      val repr = unmarked(tpe.rawType)(using context).asInstanceOf[TypeRepr]
+      val repr = Universal.cast[TypeRepr](unmarked(tpe.rawType)(using context))
       repr.show(using Printer.TypeReprShortCode).tt
 
     def dealias(using Quotes): Type = wrapType(tpe.rawType.dealias(using context))
@@ -117,7 +118,7 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
     // The type as the stock API has it, for a callee which is still written against that. It
     // goes when the last of those is converted.
     def repr(using quotes: Quotes): quotes.reflect.TypeRepr =
-      tpe.rawType.asInstanceOf[quotes.reflect.TypeRepr]
+      Universal.cast[quotes.reflect.TypeRepr](tpe.rawType)
 
     // The types a type constructor is applied to in this type, in order; a type which is not
     // an application has none.
@@ -139,13 +140,13 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
     // The class of a type's values, seen through its aliases, if it has one.
     def classSymbol(using Quotes): Optional[Symbol.Class] =
       given Contexts.Context = context
-      optional(tpe.rawType.classSymbol).asInstanceOf[Optional[Symbol.Class]]
+      Universal.cast[Optional[Symbol.Class]](optional(tpe.rawType.classSymbol))
 
     // The companion object of a type: the object of the same name as the class or the alias
     // which the type refers to, if it has one.
     def companion(using Quotes): Optional[Symbol.Module] =
       given Contexts.Context = context
-      optional(tpe.rawType.typeSymbol.companionModule).asInstanceOf[Optional[Symbol.Module]]
+      Universal.cast[Optional[Symbol.Module]](optional(tpe.rawType.typeSymbol.companionModule))
 
     // The methods which a value of this type has, its class's own and those it inherits.
     def methods(using Quotes): List[Symbol.Method] =
@@ -154,7 +155,7 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
       val all = tpe.rawType.typeSymbol.typeRef.allMembers.iterator.map(_.symbol).filter: member =>
         member.isTerm && member.is(Flags.Method) && !member.isConstructor
 
-      List.from(all.toList).map(member => wrapSymbol(member).asInstanceOf[Symbol.Method])
+      List.from(all.toList).map(member => Universal.cast[Symbol.Method](wrapSymbol(member)))
 
     // Whether every value of this type is a value of another.
     infix def <:< (other: Type)(using Quotes): Boolean =
@@ -211,11 +212,11 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
 
     extension (tpe: Ref)
       def name(using Quotes): Text =
-        tpe.rawType.asInstanceOf[Types.TypeRef].name(using context).toString.tt
+        scala.Universal.toString(Universal.cast[Types.TypeRef](tpe.rawType).name(using context)).tt
 
       // The type the name is a member of: the type of the object or the package it is in, or
       // of the `this` of an enclosing class. A local type, or a type parameter, has none.
-      def prefix: Optional[Type] = tpe.rawType.asInstanceOf[Types.TypeRef].prefix match
+      def prefix: Optional[Type] = Universal.cast[Types.TypeRef](tpe.rawType).prefix match
         case Types.NoPrefix => Unset
         case prefix         => wrapType(prefix)
 
@@ -228,19 +229,19 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
 
     // Its arguments are written out, or are a list followed by `*`.
     def apply(constructor: Type, arguments: Type*)(using Quotes): Applied =
-      val raw = List.iterator(arguments).map(_.asInstanceOf[Types.Type]).toList
+      val raw = List.iterator(arguments).map(Universal.cast[Types.Type](_)).toList
       wrapType(constructor.rawType.appliedTo(raw)(using context))
 
     // Matched with its arguments written out, `Type.Applied(constructor, argument)`, or all
     // together, `Type.Applied(constructor, arguments*)`.
     def unapplySeq(tpe: Applied): (Type, scala.Seq[Type]) =
-      (tpe.constructor, List.iterator(tpe.args).toSeq.asInstanceOf[scala.Seq[Type]])
+      (tpe.constructor, Universal.cast[scala.Seq[Type]](List.iterator(tpe.args).toSeq))
 
     extension (tpe: Applied)
-      def constructor: Type = wrapType(tpe.rawType.asInstanceOf[Types.AppliedType].tycon)
+      def constructor: Type = wrapType(Universal.cast[Types.AppliedType](tpe.rawType).tycon)
 
       def args: List[Type] =
-        List.from(tpe.rawType.asInstanceOf[Types.AppliedType].args).map(wrapType(_))
+        List.from(Universal.cast[Types.AppliedType](tpe.rawType).args).map(wrapType(_))
 
   // The shape of a type which carries an annotation, over the type it annotates. Capture
   // checking leaves such annotations on the parts of a type it has inferred.
@@ -250,16 +251,16 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
     given test: TypeTest[Type, Annotated] = typeShapeTest(_.isInstanceOf[Types.AnnotatedType])
 
     def unapply(tpe: Annotated): Some[Type] =
-      Some(wrapType(tpe.rawType.asInstanceOf[Types.AnnotatedType].parent))
+      Some(wrapType(Universal.cast[Types.AnnotatedType](tpe.rawType).parent))
 
     extension (tpe: Annotated)
       // The annotation, as the term which constructs it.
       def annotation(using Quotes): Term =
-        wrapTerm(tpe.rawType.asInstanceOf[Types.AnnotatedType].annot.tree(using context))
+        wrapTerm(Universal.cast[Types.AnnotatedType](tpe.rawType).annot.tree(using context))
 
       // Another type, carrying the same annotation as this one.
       def annotating(other: Type)(using Quotes): Annotated =
-        val annotation = tpe.rawType.asInstanceOf[Types.AnnotatedType].annot
+        val annotation = Universal.cast[Types.AnnotatedType](tpe.rawType).annot
         wrapType(Types.AnnotatedType(other.rawType, annotation)(using context))
 
   // The shape of a type constructor which is written as a function of types, over its body.
@@ -277,10 +278,10 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
       wrapType:
         Types.HKTypeLambda(parameters)
           ( _ => parameters.map(_ => Types.TypeBounds.empty),
-            lambda => body(List.from(lambda.paramRefs).asInstanceOf[List[Type]]).rawType )
+            lambda => body(Universal.cast[List[Type]](List.from(lambda.paramRefs))).rawType )
 
     def unapply(tpe: Lambda): Some[Type] =
-      Some(wrapType(tpe.rawType.asInstanceOf[Types.HKTypeLambda].resType))
+      Some(wrapType(Universal.cast[Types.HKTypeLambda](tpe.rawType).resType))
 
   // The shape of the type of a by-name parameter, `=> result`.
   opaque type ByName <: Type = Type
@@ -292,7 +293,7 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
       wrapType(Types.ExprType(result.rawType)(using context))
 
     def unapply(tpe: ByName): Some[Type] =
-      Some(wrapType(tpe.rawType.asInstanceOf[Types.ExprType].resType))
+      Some(wrapType(Universal.cast[Types.ExprType](tpe.rawType).resType))
 
   // The shape of the type of a repeated parameter, `element*`. The compiler has it in two
   // forms, by where the method was compiled: its own `<repeated>[element]`, and a sequence
@@ -342,7 +343,7 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
     def unapply(tpe: Constant): Some[Any] = Some(tpe.value)
 
     extension (tpe: Constant)
-      def value: Any = tpe.rawType.asInstanceOf[Types.ConstantType].value.value
+      def value: Any = Universal.cast[Types.ConstantType](tpe.rawType).value.value
 
   // The shape of a type whose values are those of either of two types.
   opaque type Union <: Type = Type
@@ -356,7 +357,7 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
     // Either side of a union which the compiler inferred may be marked as `Type[topic]` may
     // be, and has the mark removed in the same way.
     def unapply(tpe: Union)(using Quotes): (Type, Type) =
-      val union = tpe.rawType.asInstanceOf[Types.OrType]
+      val union = Universal.cast[Types.OrType](tpe.rawType)
       (wrapType(unmarked(union.tp1)(using context)), wrapType(unmarked(union.tp2)(using context)))
 
   // The shape of a type which says more of one of its parent's members: for a type member,
@@ -389,19 +390,19 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
       (tpe.parent, tpe.name, tpe.member)
 
     extension (tpe: Refinement)
-      def parent: Type = wrapType(tpe.rawType.asInstanceOf[Types.RefinedType].parent)
-      def name: Text = tpe.rawType.asInstanceOf[Types.RefinedType].refinedName.toString.tt
+      def parent: Type = wrapType(Universal.cast[Types.RefinedType](tpe.rawType).parent)
+      def name: Text = scala.Universal.toString(Universal.cast[Types.RefinedType](tpe.rawType).refinedName).tt
 
       // What the member is declared as: for a type member, its `Type.Bounds`, which are the
       // same type twice for an alias.
-      def info: Type = wrapType(tpe.rawType.asInstanceOf[Types.RefinedType].refinedInfo)
+      def info: Type = wrapType(Universal.cast[Types.RefinedType](tpe.rawType).refinedInfo)
 
       // What the member is refined to: the type a type member is an alias of, the type of a
       // value member, or, for a type member which is only bounded, its upper bound.
       def member(using Quotes): Type =
         given Contexts.Context = context
 
-        tpe.rawType.asInstanceOf[Types.RefinedType].refinedInfo match
+        Universal.cast[Types.RefinedType](tpe.rawType).refinedInfo match
           case Types.TypeAlias(alias) => wrapType(alias)
           case bounds: Types.TypeBounds => wrapType(bounds.hi)
           case other                  => wrapType(other)
@@ -417,15 +418,15 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
       wrapType(Types.AndType(left.rawType, right.rawType)(using context))
 
     def unapply(tpe: Intersection): (Type, Type) =
-      val intersection = tpe.rawType.asInstanceOf[Types.AndType]
+      val intersection = Universal.cast[Types.AndType](tpe.rawType)
       (wrapType(intersection.tp1), wrapType(intersection.tp2))
 
 // A type whose static type is not known still matches a quote, as a type of any kind. It is
 // here, where it yields to the conversion of a `Type of topic` in `Type` itself.
 private[gigantism] trait TypeFallback:
   given anyTypeIsQuoted: Quotes => Conversion[Type, scala.quoted.Type[AnyKind]] = tpe =>
-    TypeImpl(typeTree(tpe.rawType)(using context), SpliceScope.getCurrent(using context))
-    . asInstanceOf[scala.quoted.Type[AnyKind]]
+    Universal.cast[scala.quoted.Type[AnyKind]]:
+      TypeImpl(typeTree(tpe.rawType)(using context), SpliceScope.getCurrent(using context))
 
 // A tree for a type, at the position of the macro's expansion: the compiler requires every
 // tree it is given to have one.
@@ -439,19 +440,19 @@ private[gigantism] def typeTree(tpe: Types.Type)(using Contexts.Context): tpd.Tr
 private def unmarked(tpe: Types.Type)(using Contexts.Context): Types.Type = tpe match
   case Types.AnnotatedType(parent, annotation) =>
     val symbol = annotation.symbol
-    val internal = symbol.owner.fullName.toString.startsWith("scala.caps.internal")
+    val internal = scala.Universal.toString(symbol.owner.fullName).startsWith("scala.caps.internal")
 
-    if symbol.name.toString == "inferred" && internal then unmarked(parent) else tpe
+    if scala.Universal.toString(symbol.name) == "inferred" && internal then unmarked(parent) else tpe
 
   case _ =>
     tpe
 
-private[gigantism] def wrapType(raw: Types.Type): Type = raw.asInstanceOf[Type]
-extension (tpe: Type) private[gigantism] def rawType: Types.Type = tpe.asInstanceOf[Types.Type]
+private[gigantism] def wrapType(raw: Types.Type): Type = Universal.cast[Type](raw)
+extension (tpe: Type) private[gigantism] def rawType: Types.Type = Universal.cast[Types.Type](tpe)
 
 private[gigantism] def typeShapeTest[shape <: Type](predicate: Types.Type -> Boolean)
 :   TypeTest[Type, shape] =
 
   new TypeTest[Type, shape]:
     def unapply(tpe: Type): Option[tpe.type & shape] =
-      if predicate(tpe.rawType) then Some(tpe.asInstanceOf[tpe.type & shape]) else None
+      if predicate(tpe.rawType) then Some(Universal.cast[tpe.type & shape](tpe)) else None

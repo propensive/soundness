@@ -96,15 +96,15 @@ object Html4Transitional:
   def attribute[self <: Label: ValueOf, plane <: Label: Reifiable to List[String], topic]()
   :   self is Attribute on plane of topic in Html4Transitional =
 
-    new Attribute(valueOf[self].tt, plane.reify.map(_.tt).to[Set], false)
-    . asInstanceOf[self is Attribute on plane of topic in Html4Transitional]
+    Universal.cast[self is Attribute on plane of topic in Html4Transitional]:
+      new Attribute(valueOf[self].tt, plane.reify.map(_.tt).to[Set], false)
 
 
   def globalAttribute[self <: Label: ValueOf, topic]()
   :   self is Attribute of topic in Html4Transitional =
 
-    new Attribute(valueOf[self].tt, Set(), true)
-    . asInstanceOf[self is Attribute of topic in Html4Transitional]
+    Universal.cast[self is Attribute of topic in Html4Transitional]:
+      new Attribute(valueOf[self].tt, Set(), true)
 
   // Core attributes (most elements)
   given id: ("id" is Attribute of Id) = globalAttribute()
@@ -528,10 +528,10 @@ class Html4Transitional() extends Dom:
     val list: List[(Text, Attribute)] =
       Html4Transitional.membersOfType[honeycomb.Attribute]
       . fold(proscenium.Map[Text, Attribute]()): (map, next) =>
-        val coerced = next.asInstanceOf[Attribute]
+        val coerced = Universal.cast[Attribute](next)
 
         val merged =
-          map.at(coerced.label).let(_.merge(coerced).asInstanceOf[Attribute]).or(coerced)
+          map.at(coerced.label).let(value => Universal.cast[Attribute](value.merge(coerced))).or(coerced)
 
         map.define(coerced.label, merged)
 

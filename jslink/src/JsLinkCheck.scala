@@ -31,21 +31,21 @@ object Main:
 
     // jacinta (JSON parse) + wisteria (derived decoder into a case class)
     val point: Point = unsafely(t"""{ "x": 1, "y": 2 }""".read[Json].as[Point])
-    out.println(point.x.toString)
+    out.println(scala.Universal.toString(point.x))
 
     // ypsiloid (YAML parse — exercises the pooled-parser path)
     val yaml = unsafely(t"x: 1\ny: 2\n".read[Yaml])
-    out.println(yaml.toString)
+    out.println(scala.Universal.toString(yaml))
 
     // hypotenuse (numeric / bit types)
     val n: U64 = 42
-    out.println(n.toString)
+    out.println(scala.Universal.toString(n))
 
     // spectacular (Show)
     out.println(43.show.s)
 
     // aviation (calendar arithmetic — the SAM-fixed givens)
-    out.println(calendars.gregorianCalendar.daysInYear(Year(2000)).toString)
+    out.println(scala.Universal.toString(calendars.gregorianCalendar.daysInYear(Year(2000))))
 
     // parasite (the eager single-threaded JavaScript threading model, #1450): forking, gathering
     // and awaiting must link without reaching any JVM threading primitive.
@@ -53,4 +53,4 @@ object Main:
       import threads.javascriptThreads
       import probates.cancelProbate
       val gathered = unsafely(supervise(List(async(6), async(7)).sequence.await()))
-      out.println(gathered.toString)
+      out.println(scala.Universal.toString(gathered))

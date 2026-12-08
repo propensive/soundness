@@ -365,7 +365,7 @@ def cli[bus <: Matchable](using executive: Executive)
         def dispatch(signal: Signal): SignalResponse =
           safely:
             val invocation = clientState.invocation.await(250.0*Milli(Second))
-            invocation.asInstanceOf[Cli].dispatchSignal(signal)
+            Universal.cast[Cli](invocation).dispatchSignal(signal)
 
           . or(SignalResponse.Reject)
 
@@ -501,7 +501,7 @@ def cli[bus <: Matchable](using executive: Executive)
                   resident,
                   login )
 
-          clientState.invocation.offer(cli.asInstanceOf[AnyRef])
+          clientState.invocation.offer(Universal.cast[AnyRef](cli))
 
           if cli.proceed then
             // [by-name-receiver] block arguments resident and cli share daemon state
@@ -525,7 +525,7 @@ def cli[bus <: Matchable](using executive: Executive)
             exitStatus = Exit(141)
 
           case Survivable(throwable) =>
-            Log.fail(DaemonLogEvent.Failure(throwable.toString.tt))
+            Log.fail(DaemonLogEvent.Failure(throwable.gist))
             exitStatus = handler.handle(throwable)(using stdio)
 
         finally

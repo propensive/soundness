@@ -83,8 +83,9 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
 
   def run(): Unit = proscalaLibrary().let: lib =>
     val jars = scala.List("scala-library.jar", "scala3-library.jar").map(lib.resolve(_).nn)
-    val classpath = LocalClasspath(jars.map { jar => Classpath.Entry.Jar(jar.toString.tt) }*)
-    val libraryPaths = jars.map { jar => Text(jar.toString) }
+    val classpath =
+      LocalClasspath(jars.map { jar => Classpath.Entry.Jar(Universal.toString(jar).tt) }*)
+    val libraryPaths = jars.map { jar => Text(Universal.toString(jar)) }
 
     // The fixture is compiled into a scratch directory that lives only as long as the loan, so
     // whatever reads the TASTy files does so inside `use`; only the result escapes.
@@ -107,8 +108,8 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
 
           val tastyFiles = Files.walk(Paths.get(out.encode.s)).nn.iterator.nn.asScala
             . to(scala.List)
-            . filter { path => path.toString.endsWith(".tasty") }
-            . map { path => Text(path.toString) }
+            . filter { path => Universal.toString(path).endsWith(".tasty") }
+            . map { path => Text(Universal.toString(path)) }
 
           use(List.from(tastyFiles), List.from((Text(out.encode.s) :: libs)))
 
@@ -126,12 +127,12 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
     def oracleListing(source: Text): scala.List[(Text, Boolean, Text, List[Text])] =
       compileWith(source, classpath, libraryPaths, false): (tastyFiles, classpath0) =>
         degustation.Oracle.atomize(tastyFiles, classpath0).stdlib
-        . map { atom => (atom.key, atom.replaceable, atom.encoding.serialize[Hex], atom.references.map(_.toString.tt)) }
+        . map { atom => (atom.key, atom.replaceable, atom.encoding.serialize[Hex], atom.references.map(Universal.toString(_).tt)) }
         . sortBy(_(0).s)
 
     def fullListing(source: Text): scala.List[(Text, Boolean, Text, List[Text])] =
       atomize(source)
-      . map { atom => (atom.key, atom.replaceable, atom.encoding.serialize[Hex], atom.references.map(_.toString.tt)) }
+      . map { atom => (atom.key, atom.replaceable, atom.encoding.serialize[Hex], atom.references.map(Universal.toString(_).tt)) }
       . sortBy(_(0).s)
 
     lazy val baseline = listing(fixture)
@@ -356,7 +357,7 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
       test(m"the compiler-free atomizer agrees with the compiler oracle: $name"):
         val ours = fullListing(source)
         val theirs = oracleListing(source)
-        ours.zip(theirs).find(_ != _).map(_.toString.take(600)).getOrElse(s"${ours.length}/${theirs.length}")
+        ours.zip(theirs).find(_ != _).map(Universal.toString(_).take(600)).getOrElse(s"${ours.length}/${theirs.length}")
       . assert(_ == s"${oracleListing(source).length}/${oracleListing(source).length}")
 
     test(m"adding a sealed child changes the sealed template's atom"):
@@ -375,15 +376,15 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
 
     if Files.isDirectory(corpus) then
       val corpusTasty = Files.walk(corpus).nn.iterator.nn.asScala.to(scala.List)
-        . filter { path => path.toString.endsWith(".tasty") }
-        . map { path => Text(path.toString) }
+        . filter { path => Universal.toString(path).endsWith(".tasty") }
+        . map { path => Text(Universal.toString(path)) }
 
       // The module's dependencies are resolved from the build's own output, which carries every
       // library the corpus module refers to.
       val outputs = Files.walk(Paths.get(Workspace.root, "out").nn, 4).nn.iterator.nn.asScala.to(scala.List)
         . filter { path => path.endsWith("compile.dest/classes") && Files.isDirectory(path) }
-        . filter { path => !path.toString.contains("/test/") }
-        . map { path => Text(path.toString) }
+        . filter { path => !Universal.toString(path).contains("/test/") }
+        . map { path => Text(Universal.toString(path)) }
 
       val corpusClasspath = List.from((outputs ++ libraryPaths))
 

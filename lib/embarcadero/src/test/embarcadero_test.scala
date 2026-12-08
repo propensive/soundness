@@ -150,7 +150,7 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests"):
       // frozen chunk to an `any.rd` that leaks out of the partial function.
       val layoutData = entries.sweep[Data, List[Data]]:
         case file: Tar.Entry.File if file.entryName == t"oci-layout" =>
-          file.data.memoize.asInstanceOf[Data]
+          Universal.cast[Data](file.data.memoize)
 
       test(m"archive contains the oci-layout marker and index.json"):
         (names.has(t"oci-layout"), names.has(t"index.json"))
@@ -585,6 +585,7 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests"):
       def runRouter
           ( serverSide: Duplex,
             calls:      scala.collection.mutable.ArrayBuffer[Text],
+            mutex:      Mutex,
             responses:  Map[Text, Data],
             failures:   Set[Text] = Set() )
           ( using monitor: Monitor, probate: Probate )
@@ -620,7 +621,7 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests"):
                 case Frame.Headers(id, block, _, _) =>
                   val fields = hpack.decode(block)
                   val path = fields.seek(_.name == t":path").let(_.value).or(t"")
-                  calls.synchronized(calls.append(path))
+                  mutex(calls.append(path))
 
                   val status = hpack.encode(List(Hpack.Entry(t":status", t"200"),
                       Hpack.Entry(t"content-type", t"application/grpc")))
@@ -657,7 +658,8 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests"):
         supervise:
           val (clientSide, serverSide) = pair()
           val calls = scala.collection.mutable.ArrayBuffer[Text]()
-          runRouter(serverSide, calls, lifecycleResponses(5678))
+          val mutex: Mutex = Mutex()
+          runRouter(serverSide, calls, mutex, lifecycleResponses(5678))
 
           case class Loopback(duplex: Duplex)
           given (Loopback is Connectable) = Connectable((loopback, _) => loopback.duplex)
@@ -669,7 +671,7 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests"):
             given containerd: (Containerd^) = Containerd(endpoint, t"example")
             val spec = Container(t"web", image = t"img:1")
             val pid = spec.open[Workload]() { workload ?=> workload.pid }
-            (pid, calls.synchronized(List.from(calls)))
+            (pid, mutex(List.from(calls)))
       . assert(_ == (4321, List(t"$containersService/Create", t"$tasksService/Create",
           t"$tasksService/Delete", t"$containersService/Delete")))
 
@@ -677,7 +679,8 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests"):
         supervise:
           val (clientSide, serverSide) = pair()
           val calls = scala.collection.mutable.ArrayBuffer[Text]()
-          runRouter(serverSide, calls, lifecycleResponses(5678))
+          val mutex: Mutex = Mutex()
+          runRouter(serverSide, calls, mutex, lifecycleResponses(5678))
 
           case class Loopback(duplex: Duplex)
           given (Loopback is Connectable) = Connectable((loopback, _) => loopback.duplex)
@@ -692,7 +695,7 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests"):
             val (pid, exit) = spec.open[Workload](Read & embarcadero.Launch & Signalling): workload ?=>
               (workload.pid, workload.await().exitStatus)
 
-            (pid, exit, calls.synchronized(List.from(calls)))
+            (pid, exit, mutex(List.from(calls)))
       . assert(_ == (5678, 7, List(t"$containersService/Create", t"$tasksService/Create",
           t"$tasksService/Start", t"$tasksService/Wait", t"$tasksService/Kill",
           t"$tasksService/Wait", t"$tasksService/Delete", t"$containersService/Delete")))
@@ -701,7 +704,8 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests"):
         supervise:
           val (clientSide, serverSide) = pair()
           val calls = scala.collection.mutable.ArrayBuffer[Text]()
-          runRouter(serverSide, calls, lifecycleResponses(5678))
+          val mutex: Mutex = Mutex()
+          runRouter(serverSide, calls, mutex, lifecycleResponses(5678))
 
           case class Loopback(duplex: Duplex)
           given (Loopback is Connectable) = Connectable((loopback, _) => loopback.duplex)
@@ -719,7 +723,7 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests"):
                 t"returned"
               catch case _: java.lang.IllegalStateException => t"escaped"
 
-            (outcome, calls.synchronized(List.from(calls)))
+            (outcome, mutex(List.from(calls)))
       . assert(_ == (t"escaped", List(t"$containersService/Create", t"$tasksService/Create",
           t"$tasksService/Start", t"$tasksService/Kill", t"$tasksService/Wait",
           t"$tasksService/Delete", t"$containersService/Delete")))
@@ -728,7 +732,8 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests"):
         supervise:
           val (clientSide, serverSide) = pair()
           val calls = scala.collection.mutable.ArrayBuffer[Text]()
-          runRouter(serverSide, calls, Map(), failures = Set(t"$containersService/Create"))
+          val mutex: Mutex = Mutex()
+          runRouter(serverSide, calls, mutex, Map(), failures = Set(t"$containersService/Create"))
 
           case class Loopback(duplex: Duplex)
           given (Loopback is Connectable) = Connectable((loopback, _) => loopback.duplex)
@@ -740,7 +745,7 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests"):
             given containerd: (Containerd^) = Containerd(endpoint, t"example")
             val spec = Container(t"web", image = t"img:1")
             val result = safely(spec.open[Workload]() { workload ?=> () })
-            (result.absent, calls.synchronized(List.from(calls)))
+            (result.absent, mutex(List.from(calls)))
       . assert(_ == (true, List(t"$containersService/Create")))
 
     suite(m"containerd timestamps via the generic time abstraction"):

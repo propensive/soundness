@@ -127,6 +127,6 @@ object Main extends Run:
       new wit.Ok(())
     catch
       case throwable: Throwable =>
-        System.out.nn.println("EXCEPTION: " + throwable.getClass.getName + ": " + throwable.getMessage)
+        System.out.nn.println("EXCEPTION: " + scala.Universal.getClass(throwable).getName + ": " + throwable.getMessage)
         throwable.getStackTrace.nn.take(12).foreach { e => System.out.nn.println("  at " + e) }
         new wit.Err(())

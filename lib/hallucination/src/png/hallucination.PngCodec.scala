@@ -137,8 +137,8 @@ private[hallucination] object PngCodec:
             Raster.Error(Png(), Reason.Truncated)(using error.diagnostics)
 
         . protect:
-            concatenate(Zlib.compression.decompress(Chain(deflated)))
-            . asInstanceOf[Array[Byte]^{}]
+            Universal.cast[Array[Byte]^{}]:
+              concatenate(Zlib.compression.decompress(Chain(deflated)))
 
       val channels = colorType match
         case 0 => 1

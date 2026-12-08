@@ -458,7 +458,7 @@ object SourceCode:
           ()
 
         setup
-          ( args.toArray(new scala.Array[String | Null](0)).nn.asInstanceOf[scala.Array[String]],
+          ( Universal.cast[scala.Array[String]](args.toArray(new scala.Array[String | Null](0)).nn),
             base )
 
         . map(_(1)).get
@@ -474,14 +474,15 @@ object SourceCode:
     (run, context, collected.to(List))
 
   private def syntaxOf(using quotes: scala.quoted.Quotes)(tpe: Types.Type): Syntax =
-    Syntax(tpe.asInstanceOf[quotes.reflect.TypeRepr])
+    Syntax(Universal.cast[quotes.reflect.TypeRepr](tpe))
 
   // The owner-qualified name of a completion's symbol, in the shape a documentation key takes
   // (`gossamer.Text#length`): `#` after a class or trait, `.` after an object or a package. A
   // top-level definition's `$package` carrier is its package, as Fuel keys it. A member of a
   // method, an anonymous class or a synthetic owner has no stable name, so none is given.
   private def qualifiedName(symbol: Symbols.Symbol)(using Contexts.Context): Optional[Text] =
-    def plain(symbol: Symbols.Symbol): Text = symbol.name.stripModuleClassSuffix.toString.tt
+    def plain(symbol: Symbols.Symbol): Text =
+      Universal.toString(symbol.name.stripModuleClassSuffix).tt
 
     def recur(symbol: Symbols.Symbol): Optional[Text] =
       val owner: Symbols.Symbol = symbol.owner
@@ -642,7 +643,7 @@ object SourceCode:
       qualifier.lay(Unset): tree =>
         import quotes.reflect.*
 
-        val repr = tree.tpe.widen.asInstanceOf[TypeRepr]
+        val repr = Universal.cast[TypeRepr](tree.tpe.widen)
         val dynamicClass = Symbol.requiredClass("scala.Dynamic")
 
         if !repr.derivesFrom(dynamicClass) then Unset else
@@ -737,7 +738,7 @@ object SourceCode:
     val found: scm.HashMap[(Int, Int), prophesy.Elaboration] = scm.HashMap()
 
     run.units.each: unit =>
-      val root = unit.tpdTree.asInstanceOf[quotes.reflect.Tree]
+      val root = Universal.cast[quotes.reflect.Tree](unit.tpdTree)
 
       prophesy.Elaboration.scan(root).each: elaboration =>
         found((elaboration.start, elaboration.end)) = elaboration
@@ -778,7 +779,7 @@ object SourceCode:
       import gossamer.*
       import spectacular.*
 
-      given showable: Role is Showable = _.toString.tt.lower
+      given showable: Role is Showable = _.identifier.lower
 
     // The role of a term or type token: whether it is a `Binding` (a `val`/`def`/parameter or
     // pattern name, a class/type/type-parameter definition) or a `Usage` referring to one

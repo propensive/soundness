@@ -95,8 +95,8 @@ object protointernal:
     // The cast happens on the `Expr`, outside the quote: any frozen-array-typed term inside
     // the quote picks up a fresh `any.rd` capability that cannot flow into `^{}`.
     // [quote-wall] a frozen literal built inside the quote re-minted at the splice
-    '{Array.from(${Term(bytes.stdlib)})}
-    . asInstanceOf[Expr[Array[Byte]^{}]]
+    Universal.cast[Expr[Array[Byte]^{}]]:
+      '{Array.from(${Term(bytes.stdlib)})}
 
   def parseU64(digits: Term of String): Macro[Long] = digits.value.absolve match
     case Unset          => '{JLong.parseUnsignedLong($digits)}

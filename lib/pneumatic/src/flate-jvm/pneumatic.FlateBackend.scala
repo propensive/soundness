@@ -48,19 +48,19 @@ private final class JavaDeflateEngine(level: Int, nowrap: Boolean) extends Defla
   private val deflater: juz.Deflater = juz.Deflater(level, nowrap)
 
   update def setInput(buffer: scala.Array[Byte]^{caps.any.rd}): Unit =
-    deflater.setInput(buffer.asInstanceOf[scala.Array[Byte]])
+    deflater.setInput(Universal.cast[scala.Array[Byte]](buffer))
 
   update def setInput(buffer: scala.Array[Byte]^{caps.any.rd}, offset: Int, length: Int): Unit =
-    deflater.setInput(buffer.asInstanceOf[scala.Array[Byte]], offset, length)
+    deflater.setInput(Universal.cast[scala.Array[Byte]](buffer), offset, length)
 
   update def deflate(target: scala.Array[Byte]^, offset: Int, space: Int): Int =
-    deflater.deflate(target.asInstanceOf[scala.Array[Byte]], offset, space)
+    deflater.deflate(Universal.cast[scala.Array[Byte]](target), offset, space)
 
   update def deflate(target: scala.Array[Byte]^, offset: Int, space: Int, flush: Int): Int =
     val flushMode =
       if flush == Flate.ZSyncFlush then juz.Deflater.SYNC_FLUSH else juz.Deflater.NO_FLUSH
 
-    deflater.deflate(target.asInstanceOf[scala.Array[Byte]], offset, space, flushMode)
+    deflater.deflate(Universal.cast[scala.Array[Byte]](target), offset, space, flushMode)
 
   update def finish(): Unit = deflater.finish()
   def finished: Boolean = deflater.finished
@@ -71,15 +71,15 @@ private final class JavaInflateEngine(nowrap: Boolean) extends InflateEngine:
   private val inflater: juz.Inflater = juz.Inflater(nowrap)
 
   update def setInput(buffer: scala.Array[Byte]^{caps.any.rd}): Unit =
-    inflater.setInput(buffer.asInstanceOf[scala.Array[Byte]])
+    inflater.setInput(Universal.cast[scala.Array[Byte]](buffer))
 
   update def setInput(buffer: scala.Array[Byte]^{caps.any.rd}, offset: Int, length: Int): Unit =
-    inflater.setInput(buffer.asInstanceOf[scala.Array[Byte]], offset, length)
+    inflater.setInput(Universal.cast[scala.Array[Byte]](buffer), offset, length)
 
   update def inflate(target: scala.Array[Byte]^): Int = inflate(target, 0, target.length)
 
   update def inflate(target: scala.Array[Byte]^, offset: Int, space: Int): Int =
-    try inflater.inflate(target.asInstanceOf[scala.Array[Byte]], offset, space)
+    try inflater.inflate(Universal.cast[scala.Array[Byte]](target), offset, space)
     catch case error: juz.DataFormatException =>
       Corruption.corrupt(""+error.getMessage)
 
@@ -91,7 +91,7 @@ private final class JavaCrc32 extends FlateChecksum:
   private val crc: juz.CRC32 = juz.CRC32()
 
   update def update(buffer: scala.Array[Byte]^{caps.any.rd}, index: Int, length: Int): Unit =
-    crc.update(buffer.asInstanceOf[scala.Array[Byte]], index, length)
+    crc.update(Universal.cast[scala.Array[Byte]](buffer), index, length)
 
   update def reset(): Unit = crc.reset()
   def value: Long = crc.getValue

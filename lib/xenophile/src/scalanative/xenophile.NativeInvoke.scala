@@ -167,7 +167,7 @@ object NativeInvoke extends Materializer:
     val castRawPtrToLong = first(t"castRawPtrToLong", intrinsics.methods(t"castRawPtrToLong"))
 
     // `CFuncPtr<arity>[param…, result]`.
-    val cfuncPtrN = required(t"scala.scalanative.unsafe.CFuncPtr${arity.toString}")
+    val cfuncPtrN = required(t"scala.scalanative.unsafe.CFuncPtr$arity")
     val funcType = Type.Applied(cfuncPtrN.tpe, (paramInfo.map(_._1) :+ resultCtype)*)
 
     // `new CQuote(StringContext("function")).c()` — the interned C string of the symbol name. The

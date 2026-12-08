@@ -66,7 +66,7 @@ object internal:
 
     def invokeMember(target: AnyRef, name: String): Optional[AnyRef] =
       try
-        val method = target.getClass.nn.getMethods.nn.find: method =>
+        val method = runtimeClass(target).nn.getMethods.nn.find: method =>
           method.nn.getName == name && method.nn.getParameterCount == 0
 
         method match
@@ -112,14 +112,14 @@ object internal:
     // The Splicer installs the macro classloader as the thread context
     // classloader for the duration of the expansion.
     val contextual = Thread.currentThread.nn.getContextClassLoader
-    if contextual != null then contextual else getClass.getClassLoader.nn
+    if contextual != null then contextual else runtimeClass(this).getClassLoader.nn
 
   // The current compilation's output directory, through the compiler's own
   // context (reachable because `scala3-compiler` is on this module's
   // classpath). `None` when the output is virtual or the internals shift.
   private def currentOutputDirectory(using Quotes): Option[String] =
     try
-      val ctx = quotes.asInstanceOf[scala.quoted.runtime.impl.QuotesImpl].ctx
+      val ctx = Universal.cast[scala.quoted.runtime.impl.QuotesImpl](quotes).ctx
       given dotty.tools.dotc.core.Contexts.Context = ctx
       import dotty.tools.dotc.config.Settings.Setting.value
 
@@ -132,7 +132,7 @@ object internal:
   // may touch it and the caller must degrade to the runtime tier.
   private def definedInCurrentRun(symbol: Symbol)(using Quotes): Boolean =
     try
-      val ctx = quotes.asInstanceOf[scala.quoted.runtime.impl.QuotesImpl].ctx
+      val ctx = Universal.cast[scala.quoted.runtime.impl.QuotesImpl](quotes).ctx
       val run = ctx.run
 
       if run == null then false else
@@ -169,7 +169,7 @@ object internal:
 
           index += 1
 
-        joined.toString
+        scala.Universal.toString(joined)
 
   // ── Tier B: implicit search under an in-macro staging compiler ────────────
   // Evaluates any instance that implicit search can resolve from *global*
@@ -187,7 +187,7 @@ object internal:
     val walk = java.nio.file.Files.walk(root).nn
 
     try walk.forEach: file =>
-      val relative = root.relativize(file).nn.toString
+      val relative = scala.Universal.toString(root.relativize(file).nn)
 
       if relative.endsWith(".class") then
         loader.loadClass(relative.dropRight(6).replace(java.io.File.separatorChar, '.'))
@@ -220,7 +220,7 @@ object internal:
           // `@experimental`-tagged. The directory is deleted once the instance is
           // reconstructed (galilei's scratch directories are not available to prescience).
           val output: java.nio.file.Path = java.nio.file.Files.createTempDirectory("prescience").nn
-          val outputDir: String = output.toString
+          val outputDir: String = scala.Universal.toString(output)
           var keep: Boolean = false
 
           try

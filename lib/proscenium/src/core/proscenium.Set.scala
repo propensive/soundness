@@ -46,7 +46,7 @@ object Set extends scala.caps.Pure:
   // `of` is a plain method, not `inline`: inline expansion of the cast inside capturing
   // lambdas crashes the capture checker's boxer (boxDeeply assertion).
   private[proscenium] def of[element](set: sci.Set[element]): Set[element] =
-    set.asInstanceOf[Set[element]]
+    Universal.cast[Set[element]](set)
 
   def apply[element](elements: element*): Set[element] = of(sci.Set(elements*))
   def empty[element]: Set[element] = of(sci.Set.empty[element])
@@ -129,7 +129,7 @@ object Set extends scala.caps.Pure:
     update def clear(): Unit = if filler != null then filler.reset() else entries.clear()
 
     private[proscenium] update def result(): sci.Set[element] =
-      if filler != null then filler.finish().asInstanceOf[sci.Set[element]]
+      if filler != null then Universal.cast[sci.Set[element]](filler.finish())
       else new KeyedSet[element](entries.result(), policy)
 
   // The operations on a builder's elements. Where the element type is known to be that of
@@ -141,23 +141,23 @@ object Set extends scala.caps.Pure:
     inline def has(element: element): Boolean =
       scala.compiletime.summonFrom:
         case given (`element` =:= Int) => builder.filler match
-          case filler: Unboxed.IntGatherer => filler.has(element.asInstanceOf[Int])
+          case filler: Unboxed.IntGatherer => filler.has(Universal.cast[Int](element))
           case _                           => builder.holds(element)
 
         case given (`element` =:= Long) => builder.filler match
-          case filler: Unboxed.LongGatherer => filler.has(element.asInstanceOf[Long])
+          case filler: Unboxed.LongGatherer => filler.has(Universal.cast[Long](element))
           case _                           => builder.holds(element)
 
         case given (`element` =:= Char) => builder.filler match
-          case filler: Unboxed.CharGatherer => filler.has(element.asInstanceOf[Char])
+          case filler: Unboxed.CharGatherer => filler.has(Universal.cast[Char](element))
           case _                           => builder.holds(element)
 
         case given (`element` =:= Short) => builder.filler match
-          case filler: Unboxed.ShortGatherer => filler.has(element.asInstanceOf[Short])
+          case filler: Unboxed.ShortGatherer => filler.has(Universal.cast[Short](element))
           case _                           => builder.holds(element)
 
         case given (`element` =:= Byte) => builder.filler match
-          case filler: Unboxed.ByteGatherer => filler.has(element.asInstanceOf[Byte])
+          case filler: Unboxed.ByteGatherer => filler.has(Universal.cast[Byte](element))
           case _                           => builder.holds(element)
 
         case _ =>
@@ -166,23 +166,23 @@ object Set extends scala.caps.Pure:
     inline def add(element: element): Unit =
       scala.compiletime.summonFrom:
         case given (`element` =:= Int) => builder.filler match
-          case filler: Unboxed.IntGatherer => filler.add(element.asInstanceOf[Int])
+          case filler: Unboxed.IntGatherer => filler.add(Universal.cast[Int](element))
           case _                           => builder.put(element)
 
         case given (`element` =:= Long) => builder.filler match
-          case filler: Unboxed.LongGatherer => filler.add(element.asInstanceOf[Long])
+          case filler: Unboxed.LongGatherer => filler.add(Universal.cast[Long](element))
           case _                           => builder.put(element)
 
         case given (`element` =:= Char) => builder.filler match
-          case filler: Unboxed.CharGatherer => filler.add(element.asInstanceOf[Char])
+          case filler: Unboxed.CharGatherer => filler.add(Universal.cast[Char](element))
           case _                           => builder.put(element)
 
         case given (`element` =:= Short) => builder.filler match
-          case filler: Unboxed.ShortGatherer => filler.add(element.asInstanceOf[Short])
+          case filler: Unboxed.ShortGatherer => filler.add(Universal.cast[Short](element))
           case _                           => builder.put(element)
 
         case given (`element` =:= Byte) => builder.filler match
-          case filler: Unboxed.ByteGatherer => filler.add(element.asInstanceOf[Byte])
+          case filler: Unboxed.ByteGatherer => filler.add(Universal.cast[Byte](element))
           case _                           => builder.put(element)
 
         case _ =>
@@ -192,23 +192,23 @@ object Set extends scala.caps.Pure:
     inline def remove(element: element): Boolean =
       scala.compiletime.summonFrom:
         case given (`element` =:= Int) => builder.filler match
-          case filler: Unboxed.IntGatherer => filler.remove(element.asInstanceOf[Int])
+          case filler: Unboxed.IntGatherer => filler.remove(Universal.cast[Int](element))
           case _                           => builder.discard(element)
 
         case given (`element` =:= Long) => builder.filler match
-          case filler: Unboxed.LongGatherer => filler.remove(element.asInstanceOf[Long])
+          case filler: Unboxed.LongGatherer => filler.remove(Universal.cast[Long](element))
           case _                           => builder.discard(element)
 
         case given (`element` =:= Char) => builder.filler match
-          case filler: Unboxed.CharGatherer => filler.remove(element.asInstanceOf[Char])
+          case filler: Unboxed.CharGatherer => filler.remove(Universal.cast[Char](element))
           case _                           => builder.discard(element)
 
         case given (`element` =:= Short) => builder.filler match
-          case filler: Unboxed.ShortGatherer => filler.remove(element.asInstanceOf[Short])
+          case filler: Unboxed.ShortGatherer => filler.remove(Universal.cast[Short](element))
           case _                           => builder.discard(element)
 
         case given (`element` =:= Byte) => builder.filler match
-          case filler: Unboxed.ByteGatherer => filler.remove(element.asInstanceOf[Byte])
+          case filler: Unboxed.ByteGatherer => filler.remove(Universal.cast[Byte](element))
           case _                           => builder.discard(element)
 
         case _ =>
@@ -227,7 +227,7 @@ object Set extends scala.caps.Pure:
           sci.Set.newBuilder[element].mapResult(of(_))
 
   extension [element](set: Set[element])
-    inline def stdlib: sci.Set[element] = set.asInstanceOf[sci.Set[element]]
+    inline def stdlib: sci.Set[element] = Universal.cast[sci.Set[element]](set)
 
   // Lifting and unlifting for macros; see `List`'s companion for the full rationale
   // (public `from` splice, backticked pattern types, unlift limited to produced shapes).

@@ -71,7 +71,7 @@ object Streamer:
   // prints itself.
   private def equip(): Unit =
     safely:
-      val module = Class.forName("probably.Dissector$", true, getClass.getClassLoader).nn
+      val module = Class.forName("probably.Dissector$", true, runtimeClass(this).getClassLoader).nn
 
       module.getField("MODULE$").nn.get(null).nn.absolve match
         case diagnostician: Diagnostician => Diagnostician.install(diagnostician)
@@ -96,10 +96,10 @@ object Streamer:
 
     def renderMember(member: Tels.Member): Text = member match
       case Tels.Field(required, repeatable, keyword, fieldType, _, _, _, _) =>
-        t"$keyword:${required.toString}:${repeatable.toString}:${renderType(fieldType)}"
+        t"$keyword:${required.identifier}:${repeatable.identifier}:${renderType(fieldType)}"
 
       case Tels.SelectRef(required, repeatable, reference) =>
-        t"select:$reference:${required.toString}:${repeatable.toString}"
+        t"select:$reference:${required.identifier}:${repeatable.identifier}"
 
       case Tels.Exclude(keyword) =>
         t"exclude:$keyword"
@@ -158,7 +158,7 @@ object Streamer:
         send(fingerprint)
         equip()
 
-        val moduleClass = Class.forName(suite.s + "$", true, getClass.getClassLoader).nn
+        val moduleClass = Class.forName(suite.s + "$", true, runtimeClass(this).getClassLoader).nn
         val instance = moduleClass.getField("MODULE$").nn.get(null).nn
 
         instance.absolve match

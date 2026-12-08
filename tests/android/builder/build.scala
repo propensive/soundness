@@ -82,7 +82,7 @@ object build:
 
     val classes = Paths.get(outDir, "classes").nn
     Files.createDirectories(classes)
-    val classesPath: Path on Local = unsafely(classes.toString.tt.as[Path on Local])
+    val classesPath: Path on Local = unsafely(scala.Universal.toString(classes).tt.as[Path on Local])
 
     supervise:
       val process =

@@ -81,8 +81,9 @@ object Tests extends Suite("css", m"Cataclysm Tests"):
   // ── value-tokenizer helpers ──────────────────────────────────────────────
   def vt(text: Text): List[ValueToken] = ValueTokenizer.tokens(text)
   val ws: ValueToken = ValueToken.Whitespace
-  def num(n: Int): ValueToken = ValueToken.Number(n, true, n.toString.tt)
-  def dim(n: Int, unit: Text): ValueToken = ValueToken.Dimension(n, unit, (n.toString+unit.s).tt)
+  def num(n: Int): ValueToken = ValueToken.Number(n, true, n.show)
+  def dim(n: Int, unit: Text): ValueToken =
+    ValueToken.Dimension(n, unit, (n.tt.s+unit.s).tt)
 
   // ── value-matcher helpers ────────────────────────────────────────────────
   def vm(property: Text, value: Text): Optional[Outcome] =

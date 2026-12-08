@@ -390,7 +390,7 @@ object Tests extends Suite("errors", m"Contingency"):
 
       test(m"a Disturbance keeps the throwable as its cause"):
         val thrown = IllegalStateException("adrift")
-        capture[Disturbance](pacify(throw thrown)).getCause.nn eq thrown
+        Universal.eq(capture[Disturbance](pacify(throw thrown)).getCause.nn, thrown)
       . assert(_ == true)
 
       test(m"a Disturbance names what was thrown"):

@@ -156,7 +156,7 @@ private[hallucination] object GifCodec:
             // beyond a small palette (as few as two entries), which previously crashed;
             // an out-of-range entry now composites as opaque black.
             val screenScribe = Scribe(screen)
-            val frame = Scribe(indices.asInstanceOf[scala.Array[Byte]^])
+            val frame = Scribe(Universal.cast[scala.Array[Byte]^](indices))
 
             screenScribe.lattice(width): target =>
               frame.lattice(frameWidth): source =>

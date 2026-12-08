@@ -131,9 +131,9 @@ private[facsimile] object ContentWriter:
         // stdlib bridge (`foreach`) and a `Double`-first match: the frozen-array union member
         // takes a reach capture under pattern binding that `each`'s `Traversable` rejects.
         elements.stdlib.foreach: element =>
-          (element.asInstanceOf[Matchable]: @unchecked) match
+          (Universal.cast[Matchable](element): @unchecked) match
             case gap: Double => out(t"${num(gap)}")
-            case data        => string(data.asInstanceOf[Data])
+            case data        => string(Universal.cast[Data](data))
 
         out(t"] TJ\n")
 
@@ -228,13 +228,13 @@ private[facsimile] final class DataBuilder extends scala.caps.Mutable:
       this += bytes.readUnchecked(index)
       index += 1
 
-  def result(): Data = java.util.Arrays.copyOf(storage, size0).nn.asInstanceOf[Data]
+  def result(): Data = Universal.cast[Data](java.util.Arrays.copyOf(storage, size0).nn)
 
 // An exclusive, writable view of an array reached through a read-only path (an untracked
 // field, or a closure capture): update sites route through this rebind, as in pneumatic's
 // `writable`.
 private[facsimile] def writable[element](array: scala.Array[element]): scala.Array[element]^ =
-  array.asInstanceOf[scala.Array[element]]
+  Universal.cast[scala.Array[element]](array)
 
 // A freshly-allocated array with a PURE type (the Java `copyOf` result adapts), as
 // hallucination's `pureBytes`: writes route through `writable`.

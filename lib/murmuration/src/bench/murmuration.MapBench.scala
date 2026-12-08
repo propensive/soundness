@@ -161,7 +161,7 @@ object MapBench:
     var index = 0
 
     while index < keys.length do
-      if map.getOrElse(keys(index), Absent) ne Absent then found += 1
+      if !Universal.eq(map.getOrElse(keys(index), Absent), Absent) then found += 1
       index += 1
 
     found
@@ -174,7 +174,7 @@ object MapBench:
     var index = 0
 
     while index < keys.length do
-      if map.getOrElse(keys(index), Absent) ne Absent then found += 1
+      if !Universal.eq(map.getOrElse(keys(index), Absent), Absent) then found += 1
       index += 1
 
     found
@@ -200,7 +200,7 @@ object MapBench:
     var index = 0
 
     while index < keys.length do
-      if map.getOrElse(keys(index), Absent) ne Absent then found += 1
+      if !Universal.eq(map.getOrElse(keys(index), Absent), Absent) then found += 1
       index += 1
 
     found
@@ -213,7 +213,7 @@ object MapBench:
     var index = 0
 
     while index < keys.length do
-      if map.getOrDefault(keys(index), Absent) ne Absent then found += 1
+      if !Universal.eq(map.getOrDefault(keys(index), Absent), Absent) then found += 1
       index += 1
 
     found

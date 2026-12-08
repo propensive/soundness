@@ -76,7 +76,7 @@ trait Yaml2:
       type Form = Yaml
 
       def encoded(value: value): Yaml =
-        value.let(_.asInstanceOf[inner]).let(encodable.encode(_))
+        value.let(Universal.cast[inner](_)).let(encodable.encode(_))
         . or(Yaml.ast(Yaml.Ast(Unset)))
 
   // The `optionalityOptions` policies, captured at resolution: an absent key and a YAML
@@ -145,7 +145,7 @@ trait Yaml2:
   =>  ( formatting: Yaml.Formatting )
   =>  ( (value is Encodable in (Text over Yaml))^{encodable} ) =
 
-    value => encodable.encode(value).show.asInstanceOf[Text over Yaml]
+    value => Universal.cast[Text over Yaml](encodable.encode(value).show)
 
   // `source.read[Play in Yaml]` shorthand for `source.read[Yaml].as[Play]`. Mirrors `jacinta`'s
   // `aggregableDirect` for `value in Json`: held here, below `Yaml1`'s `aggregableParsed`, so
@@ -161,15 +161,17 @@ trait Yaml2:
       type Operand = Text
 
       def aggregate(stream: Chain[Text]): value in Yaml =
-        fromText(summon[Text is Aggregable by Text].aggregate(stream))
-        . as[value].asInstanceOf[value in Yaml]
+        Universal.cast[value in Yaml]:
+          fromText(summon[Text is Aggregable by Text].aggregate(stream))
+          . as[value]
 
       override def accept(stream: (Stream[Text] over Credit)^): value in Yaml =
-        // See `aggregable` above.
-        fromStream
-          ( utf8Stream(stream.asInstanceOf[AnyRef].asInstanceOf[(Stream[Text] over Credit)^]) )
+        Universal.cast[value in Yaml]:
+          // See `aggregable` above.
+          fromStream
+            ( utf8Stream(Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream))) )
 
-        . as[value].asInstanceOf[value in Yaml]
+          . as[value]
 
   object DecodableDerivation extends Derivable[Decodable in Yaml]:
     // Scans the venture slots and constructs positionally through the threaded `Mirror` — a
@@ -193,7 +195,7 @@ trait Yaml2:
       val failed = active && slots.spot{ slot => !slots(slot).ready }.present
       var slot = 0
 
-      if failed then null.asInstanceOf[derivation]
+      if failed then Universal.cast[derivation](null)
       else
         val arguments = Array.allocate[Any](slots.length)
         slot = 0
@@ -229,7 +231,7 @@ trait Yaml2:
 
       val arr: Array[Any]^{} | Null = yaml.root.asMatchable match
         case xs: (Array[?]^{}) @unchecked if (xs.length & 1) == 0 =>
-          xs.asInstanceOf[Array[Any]^{}]
+          Universal.cast[Array[Any]^{}](xs)
 
         case _ => null
 
@@ -278,11 +280,11 @@ trait Yaml2:
         var i = 0
 
         while i < n && found == null do
-          val entryKey = arr.readUnchecked(i).asInstanceOf[Yaml.Ast]
+          val entryKey = Universal.cast[Yaml.Ast](arr.readUnchecked(i))
 
           (entryKey: Any).asMatchable match
             case s: String if s == target =>
-              found = arr.readUnchecked(i + 1).asInstanceOf[Yaml.Ast]
+              found = Universal.cast[Yaml.Ast](arr.readUnchecked(i + 1))
 
             case _ => ()
 
@@ -386,7 +388,7 @@ trait Yaml2:
                         // (the caller sees the focus delta, or the tracking scope is tainted),
                         // so siblings keep accruing. Fail-fast scopes abort as before.
                         if infer[Foci[Yaml.Focus]].active
-                        then raise(Yaml.Error(Reason.Absent)) yet null.asInstanceOf[derivation]
+                        then raise(Yaml.Error(Reason.Absent)) yet Universal.cast[derivation](null)
                         else abort(Yaml.Error(Reason.Absent))
 
   object EncodableDerivation extends Derivable[Encodable in Yaml]:
@@ -409,8 +411,8 @@ trait Yaml2:
                 val encoded = contextual.encode(field).root
 
                 if !(encoded == Unset) then
-                  entries += Yaml.Ast.Str(key).asInstanceOf[Any]
-                  entries += encoded.asInstanceOf[Any]
+                  entries += Universal.cast[Any](Yaml.Ast.Str(key))
+                  entries += Universal.cast[Any](encoded)
 
           Yaml.ast(Yaml.Ast.mapFromAnyArray(Array.from(entries)))
 
@@ -453,18 +455,17 @@ trait Yaml1 extends Yaml2:
       type Operand = Text
 
       def aggregate(stream: Chain[Text]): value in Yaml =
-        parseDirect(fromText(summon[Text is Aggregable by Text].aggregate(stream)), parsable)
-        . asInstanceOf[value in Yaml]
+        Universal.cast[value in Yaml]:
+          parseDirect(fromText(summon[Text is Aggregable by Text].aggregate(stream)), parsable)
 
       override def accept(stream: (Stream[Text] over Credit)^): value in Yaml =
-        // See `aggregable`.
-        parseDirect
-          ( fromStream
-              ( utf8Stream
-                  ( stream.asInstanceOf[AnyRef].asInstanceOf[(Stream[Text] over Credit)^] ) ),
-            parsable )
-
-        . asInstanceOf[value in Yaml]
+        Universal.cast[value in Yaml]:
+          // See `aggregable`.
+          parseDirect
+            ( fromStream
+                ( utf8Stream
+                    ( Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream)) ) ),
+              parsable )
 
   // `in[Text over Yaml]`, printed directly wherever a `Printable` exists: above `Yaml2`'s
   // `encodableOver`, which builds the tree and renders it.
@@ -472,7 +473,7 @@ trait Yaml1 extends Yaml2:
   =>  ( formatting: Yaml.Formatting )
   =>  ( (value is Encodable in (Text over Yaml))^{printable} ) =
 
-    value => Printable.print(value).asInstanceOf[Text over Yaml]
+    value => Universal.cast[Text over Yaml](Printable.print(value))
 
   // The failing halves of the `codecs.strict` pairs in `object Yaml`: above `Yaml2`'s tree
   // entries, which they shadow for every type under the mode, and below the pairs, which take
@@ -499,7 +500,7 @@ object Yaml extends Yaml1, Dynamic:
   // scalar may overrun a block. The text is that `show` renders.
   def emit(yaml: Yaml)(using formatting: Formatting, buffering: Buffering): Iterator[Text]^ =
     val block = buffering.capacity(Substrate.Chars)
-    val builder = java.lang.StringBuilder()
+    val builder = TextBuilder()
     val first = YamlEmitter.start(builder, unseal(yaml))
 
     new Iterator[Text]:
@@ -510,8 +511,8 @@ object Yaml extends Yaml1, Dynamic:
       // that fits on one line.
       update def advance(): Boolean = (builder.length > 0 || !pending.nil) && {
         pending = YamlEmitter.fill(builder, pending, block)
-        block0 = builder.toString.tt
-        builder.setLength(0)
+        block0 = builder()
+        builder.clear()
         true }
 
       def current: Text = block0
@@ -530,10 +531,10 @@ object Yaml extends Yaml1, Dynamic:
   // visible on one line and is distinguishable from the `Text` holding the same document.
   given inspectable: [yaml <: Yaml] => yaml is Inspectable = yaml =>
     given formatting: Formatting = new Formatting {}
-    val builder: StringBuilder = new StringBuilder()
-    unseal(yaml: Yaml).show.each: char => builder.append(Inspectable.escape(char).s)
+    val builder: TextBuilder = TextBuilder()
+    unseal(yaml: Yaml).show.each: char => builder.append(Inspectable.escape(char))
 
-    ("yaml\""+builder.toString+"\"").tt
+    ("yaml\""+builder().s+"\"").tt
 
   // Controls how a `Yaml` value is serialized. YAML's block style is fixed and round-trip-
   // constrained, so this currently carries no options; importing `formatting.blockYamlFormatting`
@@ -612,10 +613,10 @@ object Yaml extends Yaml1, Dynamic:
     // `ᵃˢᵗ`, so that a bare node is distinguishable from the `Yaml` which wraps it.
     given inspectable: [ast <: Ast] => ast is Inspectable = ast =>
       given formatting: Formatting = new Formatting {}
-      val builder: StringBuilder = new StringBuilder()
-      renderAst(ast: Ast).each: char => builder.append(Inspectable.escape(char).s)
+      val builder: TextBuilder = TextBuilder()
+      renderAst(ast: Ast).each: char => builder.append(Inspectable.escape(char))
 
-      ("yaml\""+builder.toString+"\"ᵃˢᵗ").tt
+      ("yaml\""+builder().s+"\"ᵃˢᵗ").tt
 
     def name: Text = "YAML"
 
@@ -912,7 +913,7 @@ object Yaml extends Yaml1, Dynamic:
       ( value: Long | Double | Bcd | Boolean | String | Array[Any]^{} | YamlNull.type | Unset )
     :   Yaml.Ast =
 
-      value.asInstanceOf[Yaml.Ast]
+      Universal.cast[Yaml.Ast](value)
 
     inline def apply
       ( value:
@@ -935,12 +936,12 @@ object Yaml extends Yaml1, Dynamic:
     def Sequence(items: Array[Yaml.Ast]^{}): Yaml.Ast =
       val n = items.length
 
-      if (n & 1) == 1 then items.asInstanceOf[Yaml.Ast]
+      if (n & 1) == 1 then Universal.cast[Yaml.Ast](items)
       else
         val padded = Array.allocate[Any](n + 1)
-        padded.place(items.asInstanceOf[Array[Any]^{}], 0, 0, n)
+        padded.place(Universal.cast[Array[Any]^{}](items), 0, 0, n)
         padded(n) = arrayPad
-        Array.freeze(padded).asInstanceOf[Yaml.Ast]
+        Universal.cast[Yaml.Ast](Array.freeze(padded))
 
     // Wrap parallel keys/values as a mapping node, flattened to alternating
     // `[k0, v0, k1, v1, ...]`. The result has even length.
@@ -951,11 +952,11 @@ object Yaml extends Yaml1, Dynamic:
 
       while i < n do
         val (k, v) = entries.readUnchecked(i)
-        arr(i*2) = k.asInstanceOf[Any]
-        arr(i*2 + 1) = v.asInstanceOf[Any]
+        arr(i*2) = Universal.cast[Any](k)
+        arr(i*2 + 1) = Universal.cast[Any](v)
         i += 1
 
-      Array.freeze(arr).asInstanceOf[Yaml.Ast]
+      Universal.cast[Yaml.Ast](Array.freeze(arr))
 
     // Build a sequence directly from an `Array[Any]^{}` of items whose
     // ownership the caller yields (no copy if the length is already odd;
@@ -963,26 +964,27 @@ object Yaml extends Yaml1, Dynamic:
     private[ypsiloid] def seqFromAnyArray(items: Array[Any]^{caps.any.rd}): Yaml.Ast =
       val n = items.length
 
-      if (n & 1) == 1 then items.asInstanceOf[Yaml.Ast]
+      if (n & 1) == 1 then Universal.cast[Yaml.Ast](items)
       else
         val padded = Array.allocate[Any](n + 1)
         padded.place(items, 0, 0, n)
         padded(n) = arrayPad
-        Array.freeze(padded).asInstanceOf[Yaml.Ast]
+        Universal.cast[Yaml.Ast](Array.freeze(padded))
 
     // Build a mapping directly from a flat `Array[Any]^{}` of alternating
     // key/value entries. Length must be even.
     private[ypsiloid] def mapFromAnyArray(entries: Array[Any]^{caps.any.rd}): Yaml.Ast =
       // Via `AnyRef`: casting the frozen parameter to the pure `Ast` union directly makes
       // the checker demand `^{}` of the parameter reference, which carries `entries.rd`.
-      entries.asInstanceOf[AnyRef].asInstanceOf[Yaml.Ast]
+      Universal.cast[Yaml.Ast](Universal.cast[AnyRef](entries))
 
     // ── Inspection ──────────────────────────────────────────────────────────
 
     // The user-visible length of a sequence (excludes the pad sentinel).
     def sequenceLength(arr: Array[Any]^{}): Int =
       val n = arr.length
-      if n > 0 && (arr.readUnchecked(n - 1).asInstanceOf[AnyRef] eq arrayPad) then n - 1 else n
+      if n > 0 && Universal.eq(Universal.cast[AnyRef](arr.readUnchecked(n - 1)), arrayPad) then n - 1
+      else n
 
     // The number of (key, value) pairs in a mapping.
     def mappingSize(arr: Array[Any]^{}): Int = arr.length / 2
@@ -994,7 +996,7 @@ object Yaml extends Yaml1, Dynamic:
       var i = 0
 
       while i < n do
-        body(arr.readUnchecked(i).asInstanceOf[Yaml.Ast])
+        body(Universal.cast[Yaml.Ast](arr.readUnchecked(i)))
         i += 1
 
     // Apply `body(key, value)` to each entry of a mapping. Used by Map/case-
@@ -1005,8 +1007,8 @@ object Yaml extends Yaml1, Dynamic:
 
       while i < n do
         body
-          ( arr.readUnchecked(i).asInstanceOf[Yaml.Ast],
-            arr.readUnchecked(i + 1).asInstanceOf[Yaml.Ast] )
+          ( Universal.cast[Yaml.Ast](arr.readUnchecked(i)),
+            Universal.cast[Yaml.Ast](arr.readUnchecked(i + 1)) )
 
         i += 2
 
@@ -1049,12 +1051,12 @@ object Yaml extends Yaml1, Dynamic:
           // Strip the sentinel if present.
           val n = xs.length
 
-          if n > 0 && (xs(n - 1).asInstanceOf[AnyRef] eq arrayPad) then
+          if n > 0 && Universal.eq(Universal.cast[AnyRef](xs(n - 1)), arrayPad) then
             val out = Array.allocate[Any](n - 1)
-            out.place(xs.asInstanceOf[Array[Any]^{}], 0, 0, n - 1)
-            Some(Array.freeze(out).asInstanceOf[Array[Yaml.Ast]^{}])
+            out.place(Universal.cast[Array[Any]^{}](xs), 0, 0, n - 1)
+            Some(Universal.cast[Array[Yaml.Ast]^{}](Array.freeze(out)))
           else
-            Some(xs.asInstanceOf[Array[Yaml.Ast]^{}])
+            Some(Universal.cast[Array[Yaml.Ast]^{}](xs))
 
         case _ => None
 
@@ -1065,7 +1067,7 @@ object Yaml extends Yaml1, Dynamic:
           val n = xs.length / 2
 
           Some(Array.tabulate(n): i =>
-            (xs(i*2).asInstanceOf[Yaml.Ast], xs(i*2 + 1).asInstanceOf[Yaml.Ast]))
+            (Universal.cast[Yaml.Ast](xs(i*2)), Universal.cast[Yaml.Ast](xs(i*2 + 1))))
 
         case _ => None
 
@@ -1075,7 +1077,7 @@ object Yaml extends Yaml1, Dynamic:
     // instances with the same content compare equal.
 
     def deepEquals(left: Yaml.Ast, right: Yaml.Ast): Boolean =
-      if left.asInstanceOf[AnyRef] eq right.asInstanceOf[AnyRef] then true
+      if Universal.eq(Universal.cast[AnyRef](left), Universal.cast[AnyRef](right)) then true
       else (left, right) match
         case (a: Long, b: Long)         => a == b
         case (a: Double, b: Double)     => a == b
@@ -1086,13 +1088,13 @@ object Yaml extends Yaml1, Dynamic:
         // to a `Long`, `Double`, or another `Bcd`, when their canonical
         // BigDecimal projections compare equal.
         case (a: scala.Array[Double] @unchecked, b: scala.Array[Double] @unchecked) =>
-          a.asInstanceOf[Bcd].toBigDecimal == Bcd.adopt(b).toBigDecimal
+          Universal.cast[Bcd](a).toBigDecimal == Bcd.adopt(b).toBigDecimal
 
         case (a: scala.Array[Double] @unchecked, b: Long) =>
-          a.asInstanceOf[Bcd].toBigDecimal == BigDecimal(b)
+          Universal.cast[Bcd](a).toBigDecimal == BigDecimal(b)
 
         case (a: scala.Array[Double] @unchecked, b: Double) =>
-          a.asInstanceOf[Bcd].toBigDecimal == BigDecimal(b)
+          Universal.cast[Bcd](a).toBigDecimal == BigDecimal(b)
 
         case (a: Long, b: scala.Array[Double] @unchecked) =>
           BigDecimal(a) == Bcd.adopt(b).toBigDecimal
@@ -1106,12 +1108,13 @@ object Yaml extends Yaml1, Dynamic:
             var equal = true
 
             while i < a.length && equal do
-              val ax = a(i).asInstanceOf[AnyRef]
-              val bx = b(i).asInstanceOf[AnyRef]
+              val ax = Universal.cast[AnyRef](a(i))
+              val bx = Universal.cast[AnyRef](b(i))
 
-              if (ax eq bx) || (ax eq arrayPad) && (bx eq arrayPad) then ()
+              if Universal.eq(ax, bx) || Universal.eq(ax, arrayPad) && Universal.eq(bx, arrayPad)
+              then ()
               else
-                equal = deepEquals(a(i).asInstanceOf[Yaml.Ast], b(i).asInstanceOf[Yaml.Ast])
+                equal = deepEquals(Universal.cast[Yaml.Ast](a(i)), Universal.cast[Yaml.Ast](b(i)))
 
               i += 1
 
@@ -1137,9 +1140,9 @@ object Yaml extends Yaml1, Dynamic:
         var i = 0
 
         while i < xs.length do
-          val item = xs(i).asInstanceOf[AnyRef]
+          val item = Universal.cast[AnyRef](xs(i))
 
-          if !(item eq arrayPad) then h = h*31 + deepHash(xs(i).asInstanceOf[Yaml.Ast])
+          if !Universal.eq(item, arrayPad) then h = h*31 + deepHash(Universal.cast[Yaml.Ast](xs(i)))
 
           i += 1
 
@@ -1156,7 +1159,7 @@ object Yaml extends Yaml1, Dynamic:
     // user-visible item count is even).
     extension (yaml: Yaml.Ast)
       inline def isAbsent:  Boolean = yaml == Unset
-      inline def isNull:    Boolean = yaml.asInstanceOf[AnyRef] eq Yaml.YamlNull
+      inline def isNull:    Boolean = Universal.eq(Universal.cast[AnyRef](yaml), Yaml.YamlNull)
       inline def isLong:    Boolean = yaml.isInstanceOf[Long]
       inline def isDouble:  Boolean = yaml.isInstanceOf[Double]
       inline def isBcd:     Boolean = yaml.isInstanceOf[scala.Array[Double]]
@@ -1166,35 +1169,35 @@ object Yaml extends Yaml1, Dynamic:
 
       inline def isObject: Boolean =
         yaml.isInstanceOf[scala.Array[AnyRef]] &&
-          (yaml.asInstanceOf[scala.Array[?]].length & 1) == 0
+          (Universal.cast[scala.Array[?]](yaml).length & 1) == 0
 
       inline def isArray: Boolean =
         yaml.isInstanceOf[scala.Array[AnyRef]] &&
-          (yaml.asInstanceOf[scala.Array[?]].length & 1) == 1
+          (Universal.cast[scala.Array[?]](yaml).length & 1) == 1
 
       private def expected(yamlPrimitive: Yaml.Primitive)(using Tactic[Yaml.Error]): Unit =
         raise:
           Yaml.Error(if isAbsent then Reason.Absent else Reason.NotType(primitive, yamlPrimitive))
 
-      inline def arrayLength: Int = Yaml.Ast.sequenceLength(yaml.asInstanceOf[Array[Any]^{}])
+      inline def arrayLength: Int = Yaml.Ast.sequenceLength(Universal.cast[Array[Any]^{}](yaml))
 
       inline def arrayElement(index: Int): Yaml.Ast =
-        yaml.asInstanceOf[Array[Yaml.Ast]^{}].readUnchecked(index)
+        Universal.cast[Array[Yaml.Ast]^{}](yaml).readUnchecked(index)
 
-      inline def objectSize: Int = yaml.asInstanceOf[Array[Any]^{}].length/2
+      inline def objectSize: Int = Universal.cast[Array[Any]^{}](yaml).length/2
 
       inline def objectKey(index: Int): String =
-        yaml.asInstanceOf[Array[Any]^{}].readUnchecked(index*2).asInstanceOf[String]
+        Universal.cast[String](Universal.cast[Array[Any]^{}](yaml).readUnchecked(index*2))
 
       inline def objectValue(index: Int): Yaml.Ast =
-        yaml.asInstanceOf[Array[Any]^{}].readUnchecked(index*2 + 1).asInstanceOf[Yaml.Ast]
+        Universal.cast[Yaml.Ast](Universal.cast[Array[Any]^{}](yaml).readUnchecked(index*2 + 1))
 
       // Linear scan for a key — returns the pair-indexed position (i.e.
       // `objectKey(result)` retrieves the key, `objectValue(result)` the
       // value) or `-1` if the key is absent. Only string-typed keys match.
       def objectIndexOf(key: String): Int =
         if !isObject then -1 else
-          val arr = yaml.asInstanceOf[scala.Array[?]]
+          val arr = Universal.cast[scala.Array[?]](yaml)
           val len = arr.length
           var i = 0
           var hit = -1
@@ -1210,26 +1213,26 @@ object Yaml extends Yaml1, Dynamic:
 
       def array(using Tactic[Yaml.Error]): Array[Yaml.Ast]^{} =
         if isArray then
-          val full = yaml.asInstanceOf[Array[Yaml.Ast]^{}]
+          val full = Universal.cast[Array[Yaml.Ast]^{}](yaml)
           val n = arrayLength
 
           if n == full.length then full else Array.tabulate(n)(full.readUnchecked(_))
         else
           expected(Yaml.Primitive.Sequence) yet Array[Yaml.Ast]()
 
-      def double(using Tactic[Yaml.Error]): Double = yaml.asInstanceOf[Matchable] match
+      def double(using Tactic[Yaml.Error]): Double = Universal.cast[Matchable](yaml) match
         case value: Double                         => value
         case value: Long                           => value.toDouble
         case value: scala.Array[Double] @unchecked => Bcd.adopt(value).toDouble
         case _                                     => expected(Yaml.Primitive.Decimal) yet 0.0
 
-      def long(using Tactic[Yaml.Error]): Long = yaml.asInstanceOf[Matchable] match
+      def long(using Tactic[Yaml.Error]): Long = Universal.cast[Matchable](yaml) match
         case value: Long                           => value
         case value: Double                         => value.toLong
         case value: scala.Array[Double] @unchecked => Bcd.adopt(value).toLong.or(0L)
         case _                                     => expected(Yaml.Primitive.Integer) yet 0L
 
-      def bcd(using Tactic[Yaml.Error]): Bcd = yaml.asInstanceOf[Matchable] match
+      def bcd(using Tactic[Yaml.Error]): Bcd = Universal.cast[Matchable](yaml) match
         case value: scala.Array[Double] @unchecked => Bcd.adopt(value)
         case value: Long                           => Bcd(BigDecimal(value))
         case value: Double                         => Bcd(BigDecimal(value))
@@ -1238,10 +1241,10 @@ object Yaml extends Yaml1, Dynamic:
           expected(Yaml.Primitive.Decimal) yet Bcd(BigDecimal(0))
 
       def string(using Tactic[Yaml.Error]): Text =
-        if isString then yaml.asInstanceOf[String].tt else expected(Yaml.Primitive.Str) yet t""
+        if isString then Universal.cast[String](yaml).tt else expected(Yaml.Primitive.Str) yet t""
 
       def boolean(using Tactic[Yaml.Error]): Boolean =
-        if isBoolean then yaml.asInstanceOf[Boolean] else expected(Yaml.Primitive.Bool) yet false
+        if isBoolean then Universal.cast[Boolean](yaml) else expected(Yaml.Primitive.Bool) yet false
 
       def primitive: Yaml.Primitive = Yaml.primitive(yaml)
 
@@ -1250,10 +1253,10 @@ object Yaml extends Yaml1, Dynamic:
   // `object Yaml` extends `Dynamic`, which suppresses the universal-apply
   // synthesis for `Yaml(...)` once the primary constructor takes more than
   // one parameter; these explicit overloads forward to the constructor.
-  def apply(value: Any): Yaml = new Yaml(value.asInstanceOf[Yaml.Ast])
+  def apply(value: Any): Yaml = new Yaml(Universal.cast[Yaml.Ast](value))
 
   def apply(value: Any, positions: Optional[Yaml.PositionIndex]): Yaml =
-    new Yaml(value.asInstanceOf[Yaml.Ast], positions)
+    new Yaml(Universal.cast[Yaml.Ast](value), positions)
 
   // Canonical external accessor for the underlying AST. The `root`
   // field on `class Yaml` is package-private so that breaking through
@@ -1350,8 +1353,8 @@ object Yaml extends Yaml1, Dynamic:
     var i = 0
 
     elements.each: element =>
-      arr(i*2)     = Yaml.Ast.Str(element(0).tt).asInstanceOf[Any]
-      arr(i*2 + 1) = element(1).root.asInstanceOf[Any]
+      arr(i*2)     = Universal.cast[Any](Yaml.Ast.Str(element(0).tt))
+      arr(i*2 + 1) = Universal.cast[Any](element(1).root)
       i += 1
 
     Yaml.ast(Yaml.Ast.mapFromAnyArray(Array.freeze(arr)))
@@ -1517,24 +1520,24 @@ object Yaml extends Yaml1, Dynamic:
         foci:   Foci[Yaml.Focus] )
   =>  ( decodable: => (element is Decodable in Yaml)^ )
   =>  ( (list[element] is Decodable in Yaml)^{tactic, caps.any} ) =
-    iterable[scala.collection.immutable.List, element]
-    . asInstanceOf[(list[element] is Decodable in Yaml)^{tactic, caps.any}]
+    Universal.cast[(list[element] is Decodable in Yaml)^{tactic, caps.any}]:
+      iterable[scala.collection.immutable.List, element]
 
   given setDecodable: [set <: Set, element]
   =>  ( tactic: Tactic[Yaml.Error],
         foci:   Foci[Yaml.Focus] )
   =>  ( decodable: => (element is Decodable in Yaml)^ )
   =>  ( (set[element] is Decodable in Yaml)^{tactic, caps.any} ) =
-    iterable[scala.collection.immutable.Set, element]
-    . asInstanceOf[(set[element] is Decodable in Yaml)^{tactic, caps.any}]
+    Universal.cast[(set[element] is Decodable in Yaml)^{tactic, caps.any}]:
+      iterable[scala.collection.immutable.Set, element]
 
   given seriesDecodable: [sequence <: Sequence, element]
   =>  ( tactic: Tactic[Yaml.Error],
         foci:   Foci[Yaml.Focus] )
   =>  ( decodable: => (element is Decodable in Yaml)^ )
   =>  ( (sequence[element] is Decodable in Yaml)^{tactic, caps.any} ) =
-    iterable[Vector, element]
-    . asInstanceOf[(sequence[element] is Decodable in Yaml)^{tactic, caps.any}]
+    Universal.cast[(sequence[element] is Decodable in Yaml)^{tactic, caps.any}]:
+      iterable[Vector, element]
 
   given iterable: [collection <: Iterable, element]
   =>  ( factory:   Factory[element, collection[element]],
@@ -1550,7 +1553,8 @@ object Yaml extends Yaml1, Dynamic:
           val n = xs.length
 
           val effective =
-            if n > 0 && (xs(n - 1).asInstanceOf[AnyRef] eq Yaml.Ast.arrayPad) then n - 1 else n
+            if n > 0 && Universal.eq(Universal.cast[AnyRef](xs(n - 1)), Yaml.Ast.arrayPad) then n - 1
+            else n
 
           val builder = factory.newBuilder
           var i = 0
@@ -1562,14 +1566,14 @@ object Yaml extends Yaml1, Dynamic:
               val base = prior.let(_.pointer).or(YamlPath())
               Yaml.Focus(base.prepend(ordinal))
             }):
-              builder += decodable.decoded(new Yaml(xs(i).asInstanceOf[Yaml.Ast]))
+              builder += decodable.decoded(new Yaml(Universal.cast[Yaml.Ast](xs(i))))
 
             i += 1
 
           builder.result()
 
         case other =>
-          raise(Yaml.Error(Reason.NotType(primitive(other.asInstanceOf[Yaml.Ast]),
+          raise(Yaml.Error(Reason.NotType(primitive(Universal.cast[Yaml.Ast](other)),
                                          Yaml.Primitive.Sequence)))
 
           factory.newBuilder.result()
@@ -1587,24 +1591,26 @@ object Yaml extends Yaml1, Dynamic:
             var i = 0
 
             while i < n do
-              val rawKey = xs(i*2).asInstanceOf[Yaml.Ast]
-              val rawValue = xs(i*2 + 1).asInstanceOf[Yaml.Ast]
+              val rawKey = Universal.cast[Yaml.Ast](xs(i*2))
+              val rawValue = Universal.cast[Yaml.Ast](xs(i*2 + 1))
 
               val keyText: Text =
                 if rawKey.isNull then t"null"
                 else (rawKey: Any).asMatchable match
                   case s: String                    => s.tt
-                  case k: (Long | Double | Boolean) => k.toString.tt
+                  case k: Long                      => k.tt
+                  case k: Double                    => Text(k)
+                  case k: Boolean                   => k.tt
 
                   case other =>
-                    abort(Yaml.Error(Reason.NotType(primitive(other.asInstanceOf[Yaml.Ast]),
+                    abort(Yaml.Error(Reason.NotType(primitive(Universal.cast[Yaml.Ast](other)),
                                                    Yaml.Primitive.Str)))
 
               entries(keyText) = value.decoded(new Yaml(rawValue))
               i += 1
 
         case other =>
-          raise(Yaml.Error(Reason.NotType(primitive(other.asInstanceOf[Yaml.Ast]),
+          raise(Yaml.Error(Reason.NotType(primitive(Universal.cast[Yaml.Ast](other)),
                                          Yaml.Primitive.Mapping)))
 
           Map.empty
@@ -1655,20 +1661,20 @@ object Yaml extends Yaml1, Dynamic:
   given listEncodable: [list <: List, element]
   =>  ( encodable: => (element is Encodable in Yaml)^ )
   =>  ( (list[element] is Encodable in Yaml)^ ) =
-    iterableEncodable[scala.collection.immutable.List, element]
-    . asInstanceOf[(list[element] is Encodable in Yaml)^]
+    Universal.cast[(list[element] is Encodable in Yaml)^]:
+      iterableEncodable[scala.collection.immutable.List, element]
 
   given setAliasEncodable: [set <: Set, element]
   =>  ( encodable: => (element is Encodable in Yaml)^ )
   =>  ( (set[element] is Encodable in Yaml)^ ) =
-    iterableEncodable[scala.collection.immutable.Set, element]
-    . asInstanceOf[(set[element] is Encodable in Yaml)^]
+    Universal.cast[(set[element] is Encodable in Yaml)^]:
+      iterableEncodable[scala.collection.immutable.Set, element]
 
   given seriesAliasEncodable: [sequence <: Sequence, element]
   =>  ( encodable: => (element is Encodable in Yaml)^ )
   =>  ( (sequence[element] is Encodable in Yaml)^ ) =
-    iterableEncodable[Vector, element]
-    . asInstanceOf[(sequence[element] is Encodable in Yaml)^]
+    Universal.cast[(sequence[element] is Encodable in Yaml)^]:
+      iterableEncodable[Vector, element]
 
   given iterableEncodable: [collection <: Iterable, element]
   =>  ( encodable: => (element is Encodable in Yaml)^ )
@@ -1687,8 +1693,8 @@ object Yaml extends Yaml1, Dynamic:
     var i = 0
 
     entries.each: (k, v) =>
-      arr(i*2) = Yaml.Ast.Str(k.encode).asInstanceOf[Any]
-      arr(i*2 + 1) = encodable.encode(v).root.asInstanceOf[Any]
+      arr(i*2) = Universal.cast[Any](Yaml.Ast.Str(k.encode))
+      arr(i*2 + 1) = Universal.cast[Any](encodable.encode(v).root)
       i += 1
 
     Yaml.ast(Yaml.Ast.mapFromAnyArray(Array.freeze(arr)))
@@ -1742,14 +1748,14 @@ object Yaml extends Yaml1, Dynamic:
             val out =
               if existing >= 0 then
                 val arr = Array.allocate[Any](xs.length)
-                arr.place(xs.asInstanceOf[Array[Any]^{}], 0, 0, xs.length)
-                arr(existing + 1) = Yaml.Ast.Str(kind).asInstanceOf[Any]
+                arr.place(Universal.cast[Array[Any]^{}](xs), 0, 0, xs.length)
+                arr(existing + 1) = Universal.cast[Any](Yaml.Ast.Str(kind))
                 Array.freeze(arr)
               else
                 val arr = Array.allocate[Any](xs.length + 2)
-                arr.place(xs.asInstanceOf[Array[Any]^{}], 0, 0, xs.length)
-                arr(xs.length)     = Yaml.Ast.Str(label).asInstanceOf[Any]
-                arr(xs.length + 1) = Yaml.Ast.Str(kind).asInstanceOf[Any]
+                arr.place(Universal.cast[Array[Any]^{}](xs), 0, 0, xs.length)
+                arr(xs.length)     = Universal.cast[Any](Yaml.Ast.Str(label))
+                arr(xs.length + 1) = Universal.cast[Any](Yaml.Ast.Str(kind))
                 Array.freeze(arr)
 
             Yaml.ast(Yaml.Ast.mapFromAnyArray(out))
@@ -1757,8 +1763,8 @@ object Yaml extends Yaml1, Dynamic:
           case _ =>
             // Not a mapping — wrap in a one-entry mapping.
             val arr = Array.allocate[Any](2)
-            arr(0) = Yaml.Ast.Str(label).asInstanceOf[Any]
-            arr(1) = Yaml.Ast.Str(kind).asInstanceOf[Any]
+            arr(0) = Universal.cast[Any](Yaml.Ast.Str(label))
+            arr(1) = Universal.cast[Any](Yaml.Ast.Str(kind))
             Yaml.ast(Yaml.Ast.mapFromAnyArray(Array.freeze(arr)))
 
       def variant(yaml: Yaml): Yaml =
@@ -1777,10 +1783,10 @@ object Yaml extends Yaml1, Dynamic:
             if existing < 0 then yaml
             else
               val arr = Array.allocate[Any](xs.length - 2)
-              arr.place(xs.asInstanceOf[Array[Any]^{}], 0, 0, existing)
+              arr.place(Universal.cast[Array[Any]^{}](xs), 0, 0, existing)
 
               arr.place
-                ( xs.asInstanceOf[Array[Any]^{}],
+                ( Universal.cast[Array[Any]^{}](xs),
                   existing + 2,
                   existing,
                   xs.length - existing - 2 )
@@ -1860,7 +1866,7 @@ object Yaml extends Yaml1, Dynamic:
   private[ypsiloid] def utf8Stream(consume stream: (Stream[Text] over Credit)^)(using Buffering)
   :   (Stream[Data] over Credit)^ =
 
-    stream.via(hieroglyph.codepages.utf8Codepage).asInstanceOf[(Stream[Data] over Credit)^]
+    Universal.cast[(Stream[Data] over Credit)^](stream.via(hieroglyph.codepages.utf8Codepage))
 
   given aggregable: (tactic: Tactic[Parse.Error], tracking: PositionTracking)
   =>  ( (Yaml is Aggregable by Text)^{tactic} ) =
@@ -1876,7 +1882,7 @@ object Yaml extends Yaml1, Dynamic:
         // and cursor as a neutral reference; each accept delivers a
         // single-use stream.
         fromStream
-          ( utf8Stream(stream.asInstanceOf[AnyRef].asInstanceOf[(Stream[Text] over Credit)^]) )
+          ( utf8Stream(Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream))) )
 
   // Byte sources (files, HTTP bodies) skip transcoding entirely: the parser
   // reads the bytes as delivered, and `skipBom()` already absorbs a UTF-8 BOM.
@@ -1890,7 +1896,7 @@ object Yaml extends Yaml1, Dynamic:
 
       override def accept(stream: (Stream[Data] over Credit)^): Yaml =
         // See `aggregable` above.
-        fromStream(stream.asInstanceOf[AnyRef].asInstanceOf[(Stream[Data] over Credit)^])
+        fromStream(Universal.cast[(Stream[Data] over Credit)^](Universal.cast[AnyRef](stream)))
 
   // Multi-document reads (`---`-separated YAML) through the uniform `.read`
   // API: `text.read[List[Yaml]]` yields one `Yaml` per document. Backed by
@@ -1907,7 +1913,7 @@ object Yaml extends Yaml1, Dynamic:
       override def accept(stream: (Stream[Text] over Credit)^): List[Yaml] =
         // See `aggregable` above.
         fromStreamAll:
-          utf8Stream(stream.asInstanceOf[AnyRef].asInstanceOf[(Stream[Text] over Credit)^])
+          utf8Stream(Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream)))
 
   // HTTP content-type integration. `Abstractable across HttpStreams` makes a
   // `Yaml` value usable as an HTTP request/response body (telekinesis derives
@@ -1936,7 +1942,7 @@ object Yaml extends Yaml1, Dynamic:
   =>  ( text: (value is Encodable in (Text over Yaml))^, codepage: hieroglyph.Codepage )
   =>  ( (value is Encodable in (Data over Yaml))^{text} ) =
 
-    value => codepage.encoded(text.encode(value)).asInstanceOf[Data over Yaml]
+    value => Universal.cast[Data over Yaml](codepage.encoded(text.encode(value)))
 
   def primitive(ast: Yaml.Ast): Yaml.Primitive =
     if ast.isNull then Yaml.Primitive.Null
@@ -1960,9 +1966,9 @@ object Yaml extends Yaml1, Dynamic:
     // the pool's construction guarantee, reasserted at the rim by `borrow()`.
     private val pool: ThreadLocal[AnyRef] =
       new ThreadLocal[AnyRef]:
-        override def initialValue(): AnyRef = (new Parser).asInstanceOf[AnyRef]
+        override def initialValue(): AnyRef = Universal.cast[AnyRef](new Parser)
 
-    private def borrow(): Parser^ = pool.get.nn.asInstanceOf[Parser^]
+    private def borrow(): Parser^ = Universal.cast[Parser^](pool.get.nn)
 
     // Untracked entry points — preserved byte-identical to the historical
     // shape so callers that don't need position tracking pay no cost.
@@ -2174,11 +2180,11 @@ object Yaml extends Yaml1, Dynamic:
     update def resetText(input: Text): Unit =
       import hieroglyph.codepages.utf8Codepage
       val data: Data = input.in[Data]
-      cursor0 = makeCursor(data).asInstanceOf[AnyRef]
+      cursor0 = Universal.cast[AnyRef](makeCursor(data))
       resetParserState()
 
     update def resetData(input: Data): Unit =
-      cursor0 = makeCursor(input).asInstanceOf[AnyRef]
+      cursor0 = Universal.cast[AnyRef](makeCursor(input))
       resetParserState()
 
     // As `resetData`, over a pull endpoint: the cursor refills from the
@@ -2186,7 +2192,7 @@ object Yaml extends Yaml1, Dynamic:
     // block. The stream is adopted by the cursor — single ownership passes
     // with the call, by the `accept` convention.
     update def resetStream(consume input: (Stream[Data] over Credit)^)(using Buffering): Unit =
-      cursor0 = makeStreamCursor(input).asInstanceOf[AnyRef]
+      cursor0 = Universal.cast[AnyRef](makeStreamCursor(input))
       resetParserState()
 
     // Build a `Cursor[Data, {}]` with the appropriate `Lineation`. The two
@@ -2299,7 +2305,7 @@ object Yaml extends Yaml1, Dynamic:
       val end = cursor.mark(using heldToken.nn)
 
       cursor.slice(start, end): (storage, off, len) =>
-        val arr = storage.asInstanceOf[scala.Array[Byte]]
+        val arr = Universal.cast[scala.Array[Byte]](storage)
         new String(arr, off, len, java.nio.charset.StandardCharsets.UTF_8)
 
     private update inline def holding[result](inline action: => result): result =
@@ -2637,13 +2643,13 @@ object Yaml extends Yaml1, Dynamic:
             if sawYaml then errorAt(Issue.DuplicateYamlDirective)
             sawYaml = true
             if argText.isEmpty then errorAt(Issue.YamlDirectiveRequiresVersion)
-            val parts = argText.split("\\s+").nn.asInstanceOf[scala.Array[String]]
+            val parts = Universal.cast[scala.Array[String]](argText.split("\\s+").nn)
             if parts.length != 1 then errorAt(Issue.YamlDirectiveTooManyArguments)
 
             if !parts(0).matches("\\d+\\.\\d+") then errorAt(Issue.YamlDirectiveInvalidVersion)
 
           case "TAG" =>
-            val parts = argText.split("\\s+").nn.asInstanceOf[scala.Array[String]]
+            val parts = Universal.cast[scala.Array[String]](argText.split("\\s+").nn)
             if parts.length != 2 then errorAt(Issue.TagDirectiveRequiresHandleAndPrefix)
             tagHandles(parts(0)) = parts(1)
 
@@ -3888,12 +3894,12 @@ object Yaml extends Yaml1, Dynamic:
       if (n & 1) == 1 then
         val arr = Array.allocate[Any](n)
         buf.copyToArray(arr.raw)
-        Array.freeze(arr).asInstanceOf[Yaml.Ast]
+        Universal.cast[Yaml.Ast](Array.freeze(arr))
       else
         val arr = Array.allocate[Any](n + 1)
         buf.copyToArray(arr.raw)
         arr(n) = Yaml.Ast.arrayPad
-        Array.freeze(arr).asInstanceOf[Yaml.Ast]
+        Universal.cast[Yaml.Ast](Array.freeze(arr))
 
     // The buffer was filled with alternating key/value items, so the count
     // is already even; copy directly into a flat `Array[Any]`.
@@ -3901,7 +3907,7 @@ object Yaml extends Yaml1, Dynamic:
       val n = buf.length
       val arr = Array.allocate[Any](n)
       buf.copyToArray(arr.raw)
-      Array.freeze(arr).asInstanceOf[Yaml.Ast]
+      Universal.cast[Yaml.Ast](Array.freeze(arr))
 
     // Within a flow context, whitespace and newlines are insignificant
     // separators; comments still apply but require leading whitespace
@@ -4759,13 +4765,15 @@ object Yaml extends Yaml1, Dynamic:
           // Non-specific tags, and `!!str`, force the string type for plain scalars (preventing
           // implicit type resolution into int/bool/etc). A bare tag with no scalar content is the
           // empty string, not the literal text "null".
-          if value.asInstanceOf[AnyRef] == null then Yaml.Ast.Str(t"")
-          else value.asInstanceOf[Matchable] match
-            case scalar: (Long | Double | Boolean) => Yaml.Ast.Str(scalar.toString.tt)
-            case _                                 => value
+          if Universal.cast[AnyRef](value) == null then Yaml.Ast.Str(t"")
+          else Universal.cast[Matchable](value) match
+            case scalar: Long    => Yaml.Ast.Str(scalar.tt)
+            case scalar: Double  => Yaml.Ast.Str(Text(scalar))
+            case scalar: Boolean => Yaml.Ast.Str(scalar.tt)
+            case _               => value
 
         case "!!int" =>
-          value.asInstanceOf[Matchable] match
+          Universal.cast[Matchable](value) match
             case _: Long   => value
             case d: Double => Yaml.Ast.Integer(d.toLong)
 
@@ -4776,7 +4784,7 @@ object Yaml extends Yaml1, Dynamic:
             case _         => value
 
         case "!!float" =>
-          value.asInstanceOf[Matchable] match
+          Universal.cast[Matchable](value) match
             case _: Double => value
             case n: Long   => Yaml.Ast.Decimal(n.toDouble)
 
@@ -4787,7 +4795,7 @@ object Yaml extends Yaml1, Dynamic:
             case _         => value
 
         case "!!bool" =>
-          value.asInstanceOf[Matchable] match
+          Universal.cast[Matchable](value) match
             case _: Boolean                  => value
             case "true" | "True" | "TRUE"    => Yaml.Ast.Bool(true)
             case "false" | "False" | "FALSE" => Yaml.Ast.Bool(false)
@@ -6114,9 +6122,9 @@ object Yaml extends Yaml1, Dynamic:
     // Rim call points for derived code: the derivation's lambda holds the reader as a neutral
     // `AnyRef` carrier (a function type may not take a `^` parameter); these reassert it.
     def parseField[value](field: value is Yaml.Field, carrier: AnyRef, node: Yaml.Ast): value =
-      field.parse(carrier.asInstanceOf[Yaml.Reader^], node)
+      field.parse(Universal.cast[Yaml.Reader^](carrier), node)
 
-    def readerOf(carrier: AnyRef): Yaml.Reader^ = carrier.asInstanceOf[Yaml.Reader^]
+    def readerOf(carrier: AnyRef): Yaml.Reader^ = Universal.cast[Yaml.Reader^](carrier)
 
     // The value under `key` in a mapping, or null for none (and for a mapping of the wrong
     // shape). Only string keys match, as the tree decoder's lookup.
@@ -6210,19 +6218,19 @@ object Yaml extends Yaml1, Dynamic:
     given list: [list <: List, element] => (field: => (element is Yaml.Field)^)
     =>  ( (list[element] is Yaml.Field)^{field} ) =
 
-      iterable[scala.collection.immutable.List, element]
-      . asInstanceOf[(list[element] is Yaml.Field)^{field}]
+      Universal.cast[(list[element] is Yaml.Field)^{field}]:
+        iterable[scala.collection.immutable.List, element]
 
     given set: [set <: Set, element] => (field: => (element is Yaml.Field)^)
     =>  ( (set[element] is Yaml.Field)^{field} ) =
 
-      iterable[scala.collection.immutable.Set, element]
-      . asInstanceOf[(set[element] is Yaml.Field)^{field}]
+      Universal.cast[(set[element] is Yaml.Field)^{field}]:
+        iterable[scala.collection.immutable.Set, element]
 
     given series: [sequence <: Sequence, element] => (field: => (element is Yaml.Field)^)
     =>  ( (sequence[element] is Yaml.Field)^{field} ) =
 
-      iterable[Vector, element].asInstanceOf[(sequence[element] is Yaml.Field)^{field}]
+      Universal.cast[(sequence[element] is Yaml.Field)^{field}](iterable[Vector, element])
 
     // A mapping with text keys, as the tree decoder's `map`: a scalar key is stringified.
     given map: [value] => (field: => (value is Yaml.Field)^)
@@ -6233,22 +6241,24 @@ object Yaml extends Yaml1, Dynamic:
 
         def parse(reader: Yaml.Reader^, node: Yaml.Ast): Map[Text, value] =
           if node.isObject then
-            val entries = node.asInstanceOf[Array[Any]^{}]
+            val entries = Universal.cast[Array[Any]^{}](node)
 
             Map.build[Text, value]: result =>
               Interval.zerary(0, node.objectSize).each: ordinal =>
-                val rawKey = entries.stdlib(ordinal.n0*2).asInstanceOf[Yaml.Ast]
+                val rawKey = Universal.cast[Yaml.Ast](entries.stdlib(ordinal.n0*2))
 
                 val key: Text =
                   if rawKey.isNull then t"null"
                   else (rawKey: Any).asMatchable match
                     case s: String                    => s.tt
-                    case k: (Long | Double | Boolean) => k.toString.tt
+                    case k: Long                      => k.tt
+                    case k: Double                    => Text(k)
+                    case k: Boolean                   => k.tt
 
                     case other =>
                       reader.tactic.abort:
                         Yaml.Error:
-                          Reason.NotType(Yaml.primitive(other.asInstanceOf[Yaml.Ast]),
+                          Reason.NotType(Yaml.primitive(Universal.cast[Yaml.Ast](other)),
                               Yaml.Primitive.Str)
 
                 result(key) = field.parse(reader, node.objectValue(ordinal.n0))
@@ -6325,7 +6335,7 @@ object Yaml extends Yaml1, Dynamic:
 
       val failed = active && slots.spot{ slot => !slots(slot).ready }.present
 
-      if failed then null.asInstanceOf[derivation]
+      if failed then Universal.cast[derivation](null)
       else reflection.fromProduct(ArrayProduct(Array.tabulate(slots.length)(slots.stdlib(_).vouch)))
 
     // The derived parse lambda takes the reader as a neutral `AnyRef` carrier (a function type
@@ -6335,7 +6345,7 @@ object Yaml extends Yaml1, Dynamic:
       type Self = derivation
 
       def parse(reader: Yaml.Reader^, node: Yaml.Ast): derivation =
-        lambda(reader.asInstanceOf[AnyRef], node)
+        lambda(Universal.cast[AnyRef](reader), node)
 
     inline def conjunction[derivation <: Product: ProductReflection]
     :   (derivation is Yaml.Field)^ =
@@ -6444,7 +6454,7 @@ object Yaml extends Yaml1, Dynamic:
   // Each completed line is handed on once the text reaches `limit`, so a value can be emitted
   // a block at a time.
   final class Out private[ypsiloid]
-    ( private[ypsiloid] val builder: java.lang.StringBuilder,
+    ( private[ypsiloid] val builder: TextBuilder,
       limit:   Int,
       deliver: Text => Unit )
   extends caps.ExclusiveCapability, caps.Stateful:
@@ -6458,8 +6468,8 @@ object Yaml extends Yaml1, Dynamic:
 
     private[ypsiloid] update def flush(): Unit =
       if builder.length > 0 then
-        deliver(builder.toString.tt)
-        builder.setLength(0)
+        deliver(builder())
+        builder.clear()
 
     private inline def lead(): Unit = if marked then builder.append(' ')
 
@@ -6471,16 +6481,16 @@ object Yaml extends Yaml1, Dynamic:
     update def double(value: Double): Unit =
       lead()
 
-      if value.isNaN then builder.append(".nan")
-      else if value == Double.PositiveInfinity then builder.append(".inf")
-      else if value == Double.NegativeInfinity then builder.append("-.inf")
-      else builder.append(value.toString)
+      if value.isNaN then builder.append(t".nan")
+      else if value == Double.PositiveInfinity then builder.append(t".inf")
+      else if value == Double.NegativeInfinity then builder.append(t"-.inf")
+      else builder.append(Text(value))
 
       line()
 
     update def boolean(value: Boolean): Unit =
       lead()
-      builder.append(if value then "true" else "false")
+      builder.append(if value then t"true" else t"false")
       line()
 
     update def string(value: String): Unit =
@@ -6490,13 +6500,13 @@ object Yaml extends Yaml1, Dynamic:
 
     update def nullValue(): Unit =
       lead()
-      builder.append("null")
+      builder.append(t"null")
       line()
 
     // An empty mapping or sequence, on one line.
     update def empty(mapping: Boolean): Unit =
       lead()
-      builder.append(if mapping then "{}" else "[]")
+      builder.append(if mapping then t"{}" else t"[]")
       line()
 
     // The `key:` marker of a mapping entry.
@@ -6534,7 +6544,7 @@ object Yaml extends Yaml1, Dynamic:
         line()
       else
         val outer = open()
-        val frame = YamlEmitter.Frame(ast.asInstanceOf[Array[Any]^{}], level, 0)
+        val frame = YamlEmitter.Frame(Universal.cast[Array[Any]^{}](ast), level, 0)
         YamlEmitter.fill(builder, List(frame), Int.MaxValue)
         close(outer)
         if builder.length >= limit then flush()
@@ -6542,9 +6552,9 @@ object Yaml extends Yaml1, Dynamic:
   object Writable extends Writable1:
     // Rim call points for derived code, as `Field`'s.
     def writeField[value](writable: value is Yaml.Writable, value: value, carrier: AnyRef): Unit =
-      writable.write(value, carrier.asInstanceOf[Yaml.Out^])
+      writable.write(value, Universal.cast[Yaml.Out^](carrier))
 
-    def keyOf(carrier: AnyRef, key: String): Unit = carrier.asInstanceOf[Yaml.Out^].key(key)
+    def keyOf(carrier: AnyRef, key: String): Unit = Universal.cast[Yaml.Out^](carrier).key(key)
 
     given int: Int is Yaml.Writable = (value, out) => out.long(value.toLong)
     given long: Long is Yaml.Writable = (value, out) => out.long(value)
@@ -6564,7 +6574,7 @@ object Yaml extends Yaml1, Dynamic:
         override def absent(value: value): Boolean = value.absent
 
         def write(value: value, out: Yaml.Out^): Unit =
-          value.let { inner => writable.write(inner.asInstanceOf[inner], out) }.or(out.nullValue())
+          value.let { inner => writable.write(Universal.cast[inner](inner), out) }.or(out.nullValue())
 
     given option: [value] => (writable: (value is Yaml.Writable)^)
     =>  ( (Option[value] is Yaml.Writable)^{writable} ) =
@@ -6597,19 +6607,19 @@ object Yaml extends Yaml1, Dynamic:
     given list: [list <: List, element] => (writable: (element is Yaml.Writable)^)
     =>  ( (list[element] is Yaml.Writable)^{writable} ) =
 
-      iterable[scala.collection.immutable.List, element]
-      . asInstanceOf[(list[element] is Yaml.Writable)^{writable}]
+      Universal.cast[(list[element] is Yaml.Writable)^{writable}]:
+        iterable[scala.collection.immutable.List, element]
 
     given set: [set <: Set, element] => (writable: (element is Yaml.Writable)^)
     =>  ( (set[element] is Yaml.Writable)^{writable} ) =
 
-      iterable[scala.collection.immutable.Set, element]
-      . asInstanceOf[(set[element] is Yaml.Writable)^{writable}]
+      Universal.cast[(set[element] is Yaml.Writable)^{writable}]:
+        iterable[scala.collection.immutable.Set, element]
 
     given series: [sequence <: Sequence, element] => (writable: (element is Yaml.Writable)^)
     =>  ( (sequence[element] is Yaml.Writable)^{writable} ) =
 
-      iterable[Vector, element].asInstanceOf[(sequence[element] is Yaml.Writable)^{writable}]
+      Universal.cast[(sequence[element] is Yaml.Writable)^{writable}](iterable[Vector, element])
 
     given map: [key: Encodable in Text, value] => (writable: (value is Yaml.Writable)^)
     =>  ( (Map[key, value] is Yaml.Writable)^{writable} ) =
@@ -6664,9 +6674,9 @@ object Yaml extends Yaml1, Dynamic:
     // A value's block-style YAML text through its `Printable`, whole: the text `show` renders
     // for its tree.
     def print[value](value: value)(using printable: (value is Yaml.Printable)^): Text =
-      val builder = java.lang.StringBuilder()
+      val builder = TextBuilder()
       printable.write(value, Yaml.Out(builder, Int.MaxValue, _ => ()))
-      builder.toString.tt
+      builder()
 
     // The same text in blocks of the `Buffering` capacity, each handed to `deliver` as it
     // fills, so no text of the whole value is built.
@@ -6674,7 +6684,7 @@ object Yaml extends Yaml1, Dynamic:
       ( using printable: (value is Yaml.Printable)^, buffering: Buffering )
     :   Unit =
 
-      val out = Yaml.Out(java.lang.StringBuilder(), buffering.capacity(Substrate.Chars), deliver)
+      val out = Yaml.Out(TextBuilder(), buffering.capacity(Substrate.Chars), deliver)
       printable.write(value, out)
       out.flush()
 
@@ -6709,7 +6719,7 @@ object Yaml extends Yaml1, Dynamic:
         if absent0(value) then out.empty(mapping = true)
         else
           val outer = out.open()
-          lambda(value, out.asInstanceOf[AnyRef])
+          lambda(value, Universal.cast[AnyRef](out))
           out.close(outer)
 
     inline def conjunction[derivation <: Product: ProductReflection]
@@ -6852,8 +6862,8 @@ extends Dynamic derives CanEqual:
 
     while i < n do
       updated(i) =
-        if i == index then value.encode.root.asInstanceOf[Any]
-        else root.arrayElement(i).asInstanceOf[Any]
+        if i == index then Universal.cast[Any](value.encode.root)
+        else Universal.cast[Any](root.arrayElement(i))
 
       i += 1
 
@@ -6880,7 +6890,7 @@ extends Dynamic derives CanEqual:
       raise(Yaml.Error(Reason.NotType(Yaml.primitive(root), Yaml.Primitive.Mapping)))
       this
     else
-      val arr = root.asInstanceOf[Array[Any]^{}]
+      val arr = Universal.cast[Array[Any]^{}](root)
       val len = arr.length
 
       root.objectIndexOf(field) match
@@ -6888,13 +6898,13 @@ extends Dynamic derives CanEqual:
           val out = Array.allocate[Any](len + 2)
           out.place(arr, 0, 0, len)
           out(len)     = field
-          out(len + 1) = value.root.asInstanceOf[Any]
+          out(len + 1) = Universal.cast[Any](value.root)
           Yaml.ast(Yaml.Ast.mapFromAnyArray(Array.freeze(out)))
 
         case index =>
           val out = Array.allocate[Any](len)
           out.place(arr, 0, 0, len)
-          out(index*2 + 1) = value.root.asInstanceOf[Any]
+          out(index*2 + 1) = Universal.cast[Any](value.root)
           Yaml.ast(Yaml.Ast.mapFromAnyArray(Array.freeze(out)))
 
   private[ypsiloid] def delete(field: String): Yaml raises Yaml.Error =
@@ -6902,7 +6912,7 @@ extends Dynamic derives CanEqual:
       raise(Yaml.Error(Reason.NotType(Yaml.primitive(root), Yaml.Primitive.Mapping)))
       this
     else
-      val arr = root.asInstanceOf[Array[Any]^{}]
+      val arr = Universal.cast[Array[Any]^{}](root)
       val len = arr.length
 
       root.objectIndexOf(field) match

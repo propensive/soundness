@@ -126,8 +126,8 @@ object timestampInternal:
         val minutes = (afterHours/60_000L).toInt
         val seconds = (afterHours%60_000L)/1000.0
 
-        Timespan(days = days, hours = hours, minutes = minutes, seconds = Quantity(seconds))
-        . asInstanceOf[Difference]
+        Universal.cast[Difference]:
+          Timespan(days = days, hours = hours, minutes = minutes, seconds = Quantity(seconds))
 
     given timestampDecodable: Tactic[Timestamp.Error] => Timestamp is Decodable in Text = text =>
       import calendars.gregorianCalendar
@@ -229,7 +229,7 @@ object timestampInternal:
 
         if left == right then !strict else (left < right)^greaterThan
 
-    given dateComparable: Date is Comparable = Comparable.long.asInstanceOf[Date is Comparable]
+    given dateComparable: Date is Comparable = Universal.cast[Date is Comparable](Comparable.long)
 
     // `Orderable`'s `Self` is invariant, so `Date` (above) and `Timestamp` each need their own
     // instance even though the comparison is identical.
@@ -244,7 +244,7 @@ object timestampInternal:
         if left == right then !strict else (left < right)^greaterThan
 
     given timestampComparable: Timestamp is Comparable =
-      Comparable.long.asInstanceOf[Timestamp is Comparable]
+      Universal.cast[Timestamp is Comparable](Comparable.long)
 
     given dateWorkingDays: Holidays => (hebdomad: Hebdomad) => Date is Addable:
       type Operand = WorkingDays
@@ -346,7 +346,7 @@ object timestampInternal:
       ( m"the time $value could not be parsed because $reason" )
 
   object Date:
-    def julianDay(day: Int): Date = (day.toLong*aviation.internal.MillisPerDay).asInstanceOf[Date]
+    def julianDay(day: Int): Date = Universal.cast[Date](day.toLong*aviation.internal.MillisPerDay)
 
     inline def apply(using calendar: Calendar)
       ( year: calendar.Annual, month: calendar.Mensual, day: calendar.Diurnal )
@@ -437,7 +437,7 @@ object timestampInternal:
 
   extension (date: Date)
     def addDays(count: Int): Date =
-      (underlying(date) + count.toLong*aviation.internal.MillisPerDay).asInstanceOf[Date]
+      Universal.cast[Date](underlying(date) + count.toLong*aviation.internal.MillisPerDay)
 
   // Calendar-free (Gregorian) accessors for a `Monthstamp`, matching the `Month` enum it is tagged
   // with — so `monthstamp.year`/`.month` need no calendar in scope.

@@ -46,7 +46,7 @@ trait Receivable2:
 
     Receivable:
       body =>
-        content(body.asInstanceOf[AnyRef].asInstanceOf[(Stream[Data] over Credit)^].memoize.utf8)
+        content(Universal.cast[(Stream[Data] over Credit)^](Universal.cast[AnyRef](body)).memoize.utf8)
 
 object Receivable extends Receivable2:
   // A named SAM rather than a function type: a function type may not take a
@@ -71,7 +71,7 @@ object Receivable extends Receivable2:
 
   given text: (tactic: Tactic[Http.Error], truncation: Tactic[Truncation.Error])
   =>  ( (Text is Receivable)^{tactic, truncation} ) =
-    Receivable(_.asInstanceOf[AnyRef].asInstanceOf[(Stream[Data] over Credit)^].memoize.utf8)
+    Receivable(value => Universal.cast[(Stream[Data] over Credit)^](Universal.cast[AnyRef](value)).memoize.utf8)
 
   given streamable: [stream] => (aggregable: (stream is Aggregable by Data)^)
   =>  ( tactic: Tactic[Http.Error], truncation: Tactic[Truncation.Error] )

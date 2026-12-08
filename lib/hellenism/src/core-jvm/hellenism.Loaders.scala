@@ -101,7 +101,7 @@ private[hellenism] object Loaders:
   // The entry a `URLClassLoader` URL denotes, or `Unset` for a protocol the model has no case for.
   def entry(url: jn.URL): Optional[Classpath.Entry] = url.getProtocol.nn.tt match
     case t"jrt"             => Classpath.Entry.JavaRuntime
-    case t"http" | t"https" => Classpath.Entry.Url(url.toString.tt)
+    case t"http" | t"https" => Classpath.Entry.Url(url.toExternalForm.nn.tt)
 
     case t"file" =>
       val path: Text = url.getPath.nn.tt
@@ -162,7 +162,7 @@ private[hellenism] object Loaders:
         case Classloader.Delegation.Preferential =>
           new jn.URLClassLoader(urls, parent):
             override def loadClass(name: String | Null, resolve: Boolean): Class[?] | Null =
-              getClassLoadingLock(name).nn.synchronized:
+              Universal.synchronized(getClassLoadingLock(name).nn):
                 val loaded = findLoadedClass(name)
 
                 if loaded != null then
@@ -228,7 +228,7 @@ private[hellenism] object Loaders:
       // per-name loading lock and after `findLoadedClass`, so that a class is defined once.
       override def loadClass(name: String | Null, resolve: Boolean): Class[?] | Null =
         if !preferential then super.loadClass(name, resolve) else
-          getClassLoadingLock(name).nn.synchronized:
+          Universal.synchronized(getClassLoadingLock(name).nn):
             val loaded = findLoadedClass(name)
 
             if loaded != null then

@@ -36,6 +36,8 @@ import scala.compiletime.asMatchable
 
 import anticipation.*
 import gossamer.*
+import prepositional.*
+import spectacular.*
 import anthology.Toolchain.Triple
 
 object Artifact:
@@ -84,15 +86,18 @@ object Artifact:
   def ir(id: Text): Ir = Declared.Ir(id)
   def application(id: Text): Application = Declared.Application(id)
 
+  // An artifact as the expression which declares its node: identity is by kind and `id`, so
+  // this is the same text whether the format is built in or declared as data.
+  given showable: Artifact is Showable = artifact =>
+    artifact.kind match
+      case Kind.Source      => t"Artifact.source(${artifact.id})"
+      case Kind.Ir          => t"Artifact.ir(${artifact.id})"
+      case Kind.Application => t"Artifact.application(${artifact.id})"
+
   private object Declared:
-    class Source(val id: Text) extends Artifact.Source:
-      override def toString: String = s"Artifact.source($id)"
-
-    class Ir(val id: Text) extends Artifact.Ir:
-      override def toString: String = s"Artifact.ir($id)"
-
-    class Application(val id: Text) extends Artifact.Application:
-      override def toString: String = s"Artifact.application($id)"
+    class Source(val id: Text) extends Artifact.Source
+    class Ir(val id: Text) extends Artifact.Ir
+    class Application(val id: Text) extends Artifact.Application
 
 // A node of a `Toolchain`: a source language, an intermediate representation or an application
 // format. Identity is by kind and `id`, whether the format is built in or declared as data
@@ -105,7 +110,7 @@ trait Artifact:
   def kind: Artifact.Kind
 
   final override def equals(that: Any): Boolean = that.asMatchable match
-    case that: Artifact => (this eq that) || kind == that.kind && id == that.id
+    case that: Artifact => Universal.eq(this, that) || kind == that.kind && id == that.id
     case _              => false
 
   final override def hashCode: Int = kind.ordinal*31 + id.##

@@ -655,7 +655,7 @@ object Tests extends Suite("dag", m"Acyclicity Tests"):
       . assert(_ == List((0, 0), (0, 1)))
 
     suite(m"Graphs searched in the table of their nodes"):
-      def table(collection: Any): Text = collection.getClass.getSimpleName.nn.tt
+      def table(collection: Any): Text = runtimeClass(collection).getSimpleName.nn.tt
 
       // Each scene depends on the two before it.
       val scenes: Dag[Int] =

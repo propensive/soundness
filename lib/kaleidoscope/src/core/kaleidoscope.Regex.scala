@@ -536,7 +536,8 @@ object Regex:
 case class Regex(pattern: Text, groups: List[Regex.Group]) extends Formal:
   // A retag alone: an engine which validates its patterns (RE2) admits them through its own
   // method, `re2`, so that every `Regex in Re2` has been checked against its subset.
-  private[kaleidoscope] def to[form: Regex.Engine]: Regex in form = asInstanceOf[Regex in form]
+  private[kaleidoscope] def to[form: Regex.Engine]: Regex in form = Universal.cast[Regex in form]
+    ( this )
 
   // This regex for the RE2 engine, parsed into its praxinoscope form now, so that a pattern
   // outside the RE2 subset is raised here rather than at its first use.

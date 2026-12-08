@@ -54,7 +54,7 @@ extension [element](edit: Diff.Edit[element])
   // The `Retained` producer for a single edit: the cast *is* the mint, used only at a site where
   // presence is established by construction — an edit whose `value` was just supplied. (The same
   // discipline as `occupied`: one check, here construction itself, recorded in the type.)
-  def retained: edit.type & Retained = edit.asInstanceOf[edit.type & Retained]
+  def retained: edit.type & Retained = Universal.cast[edit.type & Retained](edit)
 
 // A single accessor that dispatches at compile time on the edit's type: an edit statically
 // known to be `Retained` returns a bare `element` with no absence-handling; any other edit
@@ -65,17 +65,17 @@ extension [element](edit: Diff.Edit[element])
 // sends implicit-scope computation through `wildApprox`, which crashes on the intersection.
 extension [element, editType <: Diff.Edit[element]](edit: editType)
   transparent inline def kept: Optional[element] = summonFrom:
-    case _: (`editType` <:< Retained) => edit.value.asInstanceOf[element]
+    case _: (`editType` <:< Retained) => Universal.cast[element](edit.value)
     case _                            => edit.value
 
 extension [element](diff: Diff[element])
   // The `Retained` producer for a whole `Diff`, sanctioned only where every edit passed to the
   // constructor was itself `Retained` (the varargs field cannot carry the brand through, so it
   // is re-established on the assembled value).
-  def retained: diff.type & Retained = diff.asInstanceOf[diff.type & Retained]
+  def retained: diff.type & Retained = Universal.cast[diff.type & Retained](diff)
 
 extension [element](diff: Diff[element] & Retained)
   // Transfers a `Diff`'s retention proof back to its edits: a `Diff & Retained` was assembled
   // exclusively from retained edits, so re-minting each one discharges no new obligation.
   def retentions: List[Diff.Edit[element] & Retained] =
-    diff.edits.to(List).asInstanceOf[List[Diff.Edit[element] & Retained]]
+    Universal.cast[List[Diff.Edit[element] & Retained]](diff.edits.to(List))

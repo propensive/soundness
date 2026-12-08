@@ -56,6 +56,12 @@ package filesystemBackends:
       private def javaPath(path: Path on Plane): jnf.Path =
         jnf.Path.of(Path.encodable.encode(path).s).nn
 
+      // The text of a file's real path: it is absolute, so its generic text is the path as it
+      // stands.
+      private def realText(path: jnf.Path): Text =
+        import anticipation.pathInterfaces.javaNioPath
+        path.toRealPath().nn.generic
+
       private def dereferenceOptions(dereference: Boolean): List[jnf.LinkOption] =
         if dereference then Nil else List(jnf.LinkOption.NOFOLLOW_LINKS)
 
@@ -155,11 +161,11 @@ package filesystemBackends:
 
       def linkTarget(path: Path on Plane)(using Tactic[Io.Error]): Text =
         protect(path, Operation.Metadata):
-          jnf.Files.readSymbolicLink(javaPath(path)).nn.toString.nn.tt
+          pathText(jnf.Files.readSymbolicLink(javaPath(path)).nn)
 
       def realPath(path: Path on Plane)(using Tactic[Io.Error]): Text =
         protect(path, Operation.Metadata):
-          javaPath(path).toRealPath().nn.toString.nn.tt
+          realText(javaPath(path))
 
       def exists(path: Path on Plane, dereference: Boolean): Boolean =
         jnf.Files.exists(javaPath(path), dereferenceOptions(dereference)*)
@@ -179,7 +185,7 @@ package filesystemBackends:
 
             try
               stream.iterator().nn.asScala
-              . map(_.getFileName.nn.toString.tt)
+              . map(entry => pathText(entry.getFileName.nn))
               . toList
               . to(Chain)
             finally stream.close()
@@ -370,7 +376,7 @@ package filesystemBackends:
 
         protect(path, Operation.Open):
           val file = javaPath(path)
-          val key = file.toRealPath().nn.toString
+          val key = realText(file).s
 
           SharedLocks.acquire(key, file) match
             case None =>

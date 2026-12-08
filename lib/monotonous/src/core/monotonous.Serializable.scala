@@ -152,7 +152,7 @@ object Serializable:
           out(o) = padByte
           o += 1
 
-        out.asInstanceOf[Array[Byte]^{}]
+        Universal.cast[Array[Byte]^{}](out)
 
       // Base32: five input bytes become eight characters; trailing groups of
       // 1/2/3/4 bytes emit 2/4/5/7 characters, padded to a multiple of eight.

@@ -55,11 +55,11 @@ object Slate:
     // The cast erases the exclusive capture for the read-only size query: passing an
     // exclusive reference into a `{caps.any.rd}` parameter is rejected when `Storage` is
     // abstract, and nothing of the reference is retained.
-    val size = addressable.storageSize(storage.asInstanceOf[addressable.Storage])
+    val size = addressable.storageSize(Universal.cast[addressable.Storage](storage))
     val start = offset.max(0).min(size)
     val end = limit.max(start).min(size)
-    val slate: Slate[medium] = storage.asInstanceOf[AnyRef]
-    lambda(slate)(Interval.zerary(start, end).asInstanceOf[Interval in slate.type])
+    val slate: Slate[medium] = Universal.cast[AnyRef](storage)
+    lambda(slate)(Universal.cast[Interval in slate.type](Interval.zerary(start, end)))
 
   // The whole of an exclusive array of a primitive type as a slate: the writable twin of
   // `Region.spanning`.
@@ -68,13 +68,13 @@ object Slate:
   :   result =
 
     val size = array.length
-    val slate: Slate[Array[element]^{}] = array.raw.asInstanceOf[AnyRef]
-    lambda(slate)(Interval.zerary(0, size).asInstanceOf[Interval in slate.type])
+    val slate: Slate[Array[element]^{}] = scala.Universal.cast[AnyRef](array.raw)
+    lambda(slate)(scala.Universal.cast[Interval in slate.type](Interval.zerary(0, size)))
 
   extension [medium](slate: Slate[medium])(using addressable: medium is Addressable)
     inline def update(index: Ordinal in slate.type, operand: addressable.Operand): Unit =
       val ordinal: Ordinal = index
-      addressable.storageUpdate(slate.asInstanceOf[addressable.Storage^], ordinal.n0, operand)
+      addressable.storageUpdate(Universal.cast[addressable.Storage^](slate), ordinal.n0, operand)
 
     inline def visit(range: Interval in slate.type)
       ( inline lambda: (Ordinal in slate.type) => Unit )
@@ -85,11 +85,11 @@ object Slate:
       val end: Int = interval.limit.n0
 
       while index < end do
-        lambda(Ordinal.zerary(index).asInstanceOf[Ordinal in slate.type])
+        lambda(Universal.cast[Ordinal in slate.type](Ordinal.zerary(index)))
         index += 1
 
     inline def unsafeRaw(using Unsafe): addressable.Storage^ =
-      slate.asInstanceOf[addressable.Storage^]
+      Universal.cast[addressable.Storage^](slate)
 
   // The writable twin of `Region#borrow`: the raw array, exclusive, with the branded interval's
   // offset and length, for the APIs that fill an `(array, offset, length)` triple —
@@ -100,7 +100,7 @@ object Slate:
     :   result =
 
       val interval: Interval = space
-      lambda(slate.asInstanceOf[scala.Array[Byte]^], interval.start.n0, interval.size)
+      lambda(scala.Universal.cast[scala.Array[Byte]^](slate), interval.start.n0, interval.size)
 
   // The same borrow, of a slate over an array of any other primitive type, which only
   // `spanning` makes.
@@ -110,4 +110,4 @@ object Slate:
     :   result =
 
       val interval: Interval = space
-      lambda(slate.asInstanceOf[scala.Array[element]^], interval.start.n0, interval.size)
+      lambda(scala.Universal.cast[scala.Array[element]^](slate), interval.start.n0, interval.size)

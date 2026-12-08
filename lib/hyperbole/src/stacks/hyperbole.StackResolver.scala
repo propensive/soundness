@@ -100,6 +100,9 @@ extends StackTrace.Resolver:
   private val tastyFiles: mutable.HashMap[Text, Optional[Tasty.File]] = mutable.HashMap()
   private val sourceFiles: mutable.HashMap[Text, Optional[Sequence[Text]]] = mutable.HashMap()
   private val smaps: mutable.HashMap[Text, Optional[Smap]] = mutable.HashMap()
+  private val tastyFilesMutex: Mutex = Mutex()
+  private val sourceFilesMutex: Mutex = Mutex()
+  private val smapsMutex: Mutex = Mutex()
 
   def resolve(frame0: StackTrace.Frame): StackTrace.Frame =
     val frame = expand(frame0)
@@ -150,7 +153,7 @@ extends StackTrace.Resolver:
   // Mandible does the reading.
   private def smap(name: Text): Optional[Smap] =
     if name.s.isEmpty then Unset
-    else smaps.synchronized(smaps.getOrElseUpdate(name, loadSmap(name)))
+    else smapsMutex(smaps.getOrElseUpdate(name, loadSmap(name)))
 
   private def loadSmap(name: Text): Optional[Smap] =
     val resource = (name.s.replace('.', '/').nn+".class").tt
@@ -180,7 +183,7 @@ extends StackTrace.Resolver:
 
   private def tastyFile(name: Text): Optional[Tasty.File] =
     if name.s.isEmpty then Unset
-    else tastyFiles.synchronized(tastyFiles.getOrElseUpdate(name, load(name.s)))
+    else tastyFilesMutex(tastyFiles.getOrElseUpdate(name, load(name.s)))
 
   // TASTy is written once per top-level class, so a frame in a nested, anonymous or module class
   // resolves through the outermost class enclosing it, which is what stripping `$`-separated
@@ -204,7 +207,7 @@ extends StackTrace.Resolver:
   // A `Sequence`, not a `List`: the only thing a cached source file is ever asked for is one
   // line by number, which is O(1) here and would be a linear walk on a list.
   private def lines(path: Text): Optional[Sequence[Text]] =
-    sourceFiles.synchronized:
+    sourceFilesMutex:
       sourceFiles.getOrElseUpdate
         ( path,
           file(path).let: file =>

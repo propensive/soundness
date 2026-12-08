@@ -62,7 +62,8 @@ object Loadable:
   def whole[source](source: source)(using readable: (source is Readable to Data)^)
   :   (Stream[Data] over Credit)^ =
 
-    Stream(readable.read(source)).asInstanceOf[AnyRef].asInstanceOf[(Stream[Data] over Credit)^]
+    Universal.cast[(Stream[Data] over Credit)^]
+      ( Universal.cast[AnyRef](Stream(readable.read(source))) )
 
   inline def fromText[result <: Documentary](consume stream: (Stream[Text] over Credit)^)
   :   Document[result] =

@@ -55,7 +55,7 @@ object Enumerable:
 
 trait Enumerable:
   type Self <: reflect.Enum
-  private lazy val valuesMap: Map[Text, Self] = values.stdlib.indexBy(_.toString.tt)
+  private lazy val valuesMap: Map[Text, Self] = values.stdlib.indexBy(_.identifier)
   val name: Text
   val values: Array[Self]^{}
 
@@ -69,7 +69,7 @@ trait Enumerable:
   protected def numbered(index: Int): Optional[Self] =
     if index < 0 then Unset else values.at(index.z)
 
-  def name(value: Self): Text = value.toString.tt
+  def name(value: Self): Text = value.identifier
   def index(value: Self): Int = value.ordinal
 
   def value(ordinal: Ordinal): Optional[Self] =

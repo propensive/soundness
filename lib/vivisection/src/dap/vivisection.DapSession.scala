@@ -276,7 +276,7 @@ private[vivisection] class DapSession(emit: Json => Unit)
       given (Tactic[Hazard]^) = ThrowTactic()
 
       try dispatch(request, json)
-      catch case error: Exception => fail(request, error.toString.tt)
+      catch case error: Exception => fail(request, error.gist)
 
   private def dispatch(request: Dap.Envelope, json: Json)(using Tactic[Hazard]): Unit =
     request.command.or(t"") match

@@ -56,7 +56,7 @@ object ProviderTests extends Suite("json-provider", m"JSON Provider tests"):
   // A field selected by name, as one must be when its name is that of a JVM `Object` method: its
   // reading, applied to the `Tactic` in scope
   def field[value](record: Record, name: String): value raises Json.Provider.Error =
-    record.selectDynamic(name).asInstanceOf[value raises Json.Provider.Error]
+    Universal.cast[value raises Json.Provider.Error](record.selectDynamic(name))
 
   // Every `Json.Provider.Error` raised in `body`, in order, each under its own `venture`
   private inline def collect(inline body: Unit raises Json.Provider.Error tracks Pointer)
@@ -469,7 +469,7 @@ object ProviderTests extends Suite("json-provider", m"JSON Provider tests"):
 
       test(m"a property named after a JVM Object method is not selectable by name"):
         demilitarize(CodecovSchema.record(codecov).coverage.let(_.notify.let(_.email)))
-      . assert(_.exists(_.message.contains("notify in class Object")))
+      . assert(_.exists(_.message.contains("notify is a universal member of AnyRef")))
 
       val build = json(t"""{"steps": [{"name": "gcr.io/cloud-builders/docker", "args": ["build", "."], "timeout": "120s", "allowExitCodes": [0, 1]}, {"name": "x", "timeout": "2m"}], "tags": ["ci"]}""")
 
@@ -642,7 +642,7 @@ object ProviderTests extends Suite("json-provider", m"JSON Provider tests"):
       . assert(_ == Map(t"a" -> t"1"))
 
       test(m"an array without items reads as a List of raw JSON"):
-        ContainersSchema.record(containers).anything.map(_.toString.length > 0)
+        ContainersSchema.record(containers).anything.map(Universal.toString(_).length > 0)
       . assert(_ == List(true, true))
 
       test(m"a tuple-typed array reads as a List of raw JSON"):

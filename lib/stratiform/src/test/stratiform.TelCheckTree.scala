@@ -70,7 +70,7 @@ object TelCheckTree:
            t"reference" -> ofOptional(p.reference)(r => CheckTree.Str(r.text)),
            t"layers"    -> CheckTree.Sequence((p.layers.map(l => CheckTree.Str(l))).to[List]),
            t"signature" -> ofOptional(p.signature)(s => CheckTree.Str(s)),
-           t"sigil"     -> ofOptional(p.sigil)(c => CheckTree.Str(Text(c.toString))),
+           t"sigil"     -> ofOptional(p.sigil)(c => CheckTree.Str(Text(c.tt.s))),
            t"children"  -> ofArray(p.children)(ofBlock) ) )
 
   private def ofLineEndings(lineEndings: Tel.LineEndings): CheckTree = lineEndings match

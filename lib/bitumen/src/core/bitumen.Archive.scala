@@ -199,7 +199,7 @@ object Archive:
     private var lookahead: Optional[entry] = Unset
     private var unread: Optional[Archive.Body] = Unset
     private var finished: Boolean = false
-    private var head: entry = null.asInstanceOf[entry]
+    private var head: entry = Universal.cast[entry](null)
 
     // Parse forward from the cursor to the next entry, or to the end of the archive.
     protected update def parse(): Unit
@@ -234,7 +234,7 @@ object Archive:
     ( truncated: (Int, Int) => Nothing )
   :   Data =
 
-    cursor.take(truncated(count, cursor.available))(count).asInstanceOf[Data]
+    Universal.cast[Data](cursor.take(truncated(count, cursor.available))(count))
 
   // Pulls an entry's `size` bytes off the shared cursor in bounded chunks, consuming the
   // trailing padding after the final one. The closure is handed to `Body.deferred`, whose
@@ -264,7 +264,7 @@ object Archive:
 
         // The inline `take` expansion re-infers a fresh `any.rd` on the frozen chunk; the
         // cast reasserts the frozen form, which `take` already guarantees.
-        val data = cursor.take(truncated(count, cursor.available))(count).asInstanceOf[Data]
+        val data = Universal.cast[Data](cursor.take(truncated(count, cursor.available))(count))
 
         consumed() = consumed() + count
         data

@@ -112,7 +112,7 @@ package httpBackends:
       // cast supplies the refinement `Foreign.apply` would carry, whose transparent-inline
       // expansion is deferred inside this `inline given`.)
       val outgoingRequest =
-        Foreign["outgoing-request", Wit].asInstanceOf[Foreign of "outgoing-request" from Wit]
+        Universal.cast[Foreign of "outgoing-request" from Wit](Foreign["outgoing-request", Wit])
 
       val requestHandle =
         outgoingRequest.constructor(fieldsHandle).call[Wasm.Handle of "outgoing-request"]()
@@ -138,7 +138,7 @@ package httpBackends:
           (bodyHandle, writeHandle)
 
       val outgoingHandler =
-        Foreign["outgoing-handler", Wit].asInstanceOf[Foreign of "outgoing-handler" from Wit]
+        Universal.cast[Foreign of "outgoing-handler" from Wit](Foreign["outgoing-handler", Wit])
 
       val futureHandle =
         outgoingHandler.handle(requestHandle, Unset)
@@ -154,7 +154,7 @@ package httpBackends:
         writeHandle.dispose()
 
         val outgoingBody =
-          Foreign["outgoing-body", Wit].asInstanceOf[Foreign of "outgoing-body" from Wit]
+          Universal.cast[Foreign of "outgoing-body" from Wit](Foreign["outgoing-body", Wit])
 
         outgoingBody.finish(bodyHandle, Unset).call[Unit]()
 
@@ -224,7 +224,7 @@ object WasiHttpServer:
 
     def bytes(text: Text): Data = Array.unsafeFrozen(text.s.getBytes(StandardCharsets.UTF_8).nn)
 
-    val requestHandle = new Wasm.Handle(request).asInstanceOf[Wasm.Handle of "incoming-request"]
+    val requestHandle = Universal.cast[Wasm.Handle of "incoming-request"](new Wasm.Handle(request))
     val incoming: Foreign of "incoming-request" from Wit = requestHandle
 
     val method: Http.Method =
@@ -284,7 +284,7 @@ object WasiHttpServer:
       fields.append(header.key, bytes(header.value)).call[Unit]()
 
     val outgoingResponse =
-      Foreign["outgoing-response", Wit].asInstanceOf[Foreign of "outgoing-response" from Wit]
+      Universal.cast[Foreign of "outgoing-response" from Wit](Foreign["outgoing-response", Wit])
 
     val responseHandle =
       outgoingResponse.constructor(fieldsHandle).call[Wasm.Handle of "outgoing-response"]()
@@ -297,10 +297,10 @@ object WasiHttpServer:
     // The outparam is set before the body is written, so the host can stream the response; the
     // response's ownership passes into `set` (wrapped as the `ok` arm of its `result` parameter).
     val outparamHandle =
-      new Wasm.Handle(responseOut).asInstanceOf[Wasm.Handle of "response-outparam"]
+      Universal.cast[Wasm.Handle of "response-outparam"](new Wasm.Handle(responseOut))
 
     val responseOutparam =
-      Foreign["response-outparam", Wit].asInstanceOf[Foreign of "response-outparam" from Wit]
+      Universal.cast[Foreign of "response-outparam" from Wit](Foreign["response-outparam", Wit])
 
     responseOutparam.set(outparamHandle, responseHandle).call[Unit]()
 
@@ -320,6 +320,6 @@ object WasiHttpServer:
       writeHandle.dispose()
 
     val outgoingBody =
-      Foreign["outgoing-body", Wit].asInstanceOf[Foreign of "outgoing-body" from Wit]
+      Universal.cast[Foreign of "outgoing-body" from Wit](Foreign["outgoing-body", Wit])
 
     outgoingBody.finish(outBodyHandle, Unset).call[Unit]()

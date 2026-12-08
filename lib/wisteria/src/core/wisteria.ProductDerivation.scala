@@ -123,7 +123,7 @@ object ProductDerivation:
       ( using fieldIndex:  Int & FieldIndex[field] aka "index" )
     :   field =
 
-      product.productElement(fieldIndex.asInstanceOf[Int]).asInstanceOf[field]
+      Universal.cast[field](product.productElement(Universal.cast[Int](fieldIndex)))
 
 
     // Not `transparent`: see `contexts`.

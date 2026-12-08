@@ -46,7 +46,7 @@ object BorderStyle:
         left:   BoxLine = BoxLine.Blank )
     :   Text =
 
-      charset(top, right, bottom, left).toString.tt
+      charset(top, right, bottom, left).tt
 
     BorderStyle
       ( horizontal  = glyph(right = line, left = line),

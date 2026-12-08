@@ -110,7 +110,7 @@ private[pneumatic] trait BrotliAccumulator extends caps.Mutable:
       System.arraycopy(input, 0, grown, 0, length0)
       input = grown
 
-    System.arraycopy(bytes.asInstanceOf[scala.Array[Byte]], offset, input, length0, length)
+    System.arraycopy(Universal.cast[scala.Array[Byte]](bytes), offset, input, length0, length)
     length0 += length
 
 // Accumulates the whole compressed stream, then decodes it in one pass (see `BrotliDecoder`).
@@ -158,7 +158,7 @@ private[pneumatic] class BrotliStage(engine0: => BrotliEngine^) extends Duct[Dat
     val sourceInterval: Interval = range
 
     source.borrow(range): (bytes, offset, length) =>
-      engine.accept(bytes.asInstanceOf[Array[Byte]^{caps.any.rd}], offset, length)
+      engine.accept(Universal.cast[Array[Byte]^{caps.any.rd}](bytes), offset, length)
 
     Duct.Progress(sourceInterval.size, target.borrow(space)(engine.deliver(_, _, _)))
 

@@ -109,7 +109,7 @@ private[octogenarian] object Index:
     if !file.existent() then empty else parse(file.read[Data])
 
   def parse(data: Data)(using Tactic[Git.Error]): Contents =
-    val array = data.asInstanceOf[scala.Array[Byte]]
+    val array = Universal.cast[scala.Array[Byte]](data)
     val buffer = ByteBuffer.wrap(array).nn
 
     if array.length < 12 || buffer.getInt(0) != 0x44495243
@@ -187,7 +187,7 @@ private[octogenarian] object Index:
         val signature = String(array, position, 4, "UTF-8").nn.tt
         val length = buffer.getInt(position + 4)
         val content = java.util.Arrays.copyOfRange(array, position + 8, position + 8 + length).nn
-        extensions(position + 8 + length, Extension(signature, content.asInstanceOf[Data]) :: acc)
+        extensions(position + 8 + length, Extension(signature, Universal.cast[Data](content)) :: acc)
 
     Contents(version, parsed, extensions(afterEntries, Nil))
 
@@ -252,11 +252,11 @@ private[octogenarian] object Index:
       if !volatile.has(extension.signature) then
         out.write(extension.signature.s.getBytes("UTF-8").nn)
         int(extension.data.length)
-        out.write(extension.data.asInstanceOf[scala.Array[Byte]])
+        out.write(Universal.cast[scala.Array[Byte]](extension.data))
 
-    val body = out.toByteArray.nn.asInstanceOf[Data]
+    val body = Universal.cast[Data](out.toByteArray.nn)
     val trailer = Objects.unhex(body.digest[Sha1].serialize[Hex])
-    Store.concatenate(body, trailer.asInstanceOf[Data])
+    Store.concatenate(body, Universal.cast[Data](trailer))
 
   // Written through `index.lock`, which another git process would also take.
   def write(gitDir: Path on Local, contents: Contents)

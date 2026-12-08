@@ -82,7 +82,7 @@ class Password private[enigmatic] (private[enigmatic] val secret: Secret^):
       buffer.get(chars)
       if buffer.hasArray then ju.Arrays.fill(buffer.array.nn, '\u0000')
 
-      try block(using Cleartext(chars.asInstanceOf[Array[Char]^{}]))
+      try block(using Cleartext(Universal.cast[Array[Char]^{}](chars)))
       finally ju.Arrays.fill(chars, '\u0000')
 
 // The scoped view of a password's cleartext, lent within `uncloak` as a mutable char array,
@@ -93,7 +93,7 @@ class Password private[enigmatic] (private[enigmatic] val secret: Secret^):
 // shared capability's classifier); `chars` re-exposes the mutable view for zeroing.
 class Cleartext private[enigmatic] (private val secret: Array[Char]^{})
 extends caps.SharedCapability:
-  def chars: scala.Array[Char] = secret.asInstanceOf[scala.Array[Char]]
+  def chars: scala.Array[Char] = Universal.cast[scala.Array[Char]](secret)
 
 // The cleartext lent within an `uncloak` block, reached contextually: `cleartext.chars` rather
 // than `summon[Cleartext].chars`, following the same idiom as parasite's `monitor`.

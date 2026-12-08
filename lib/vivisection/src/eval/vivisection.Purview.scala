@@ -82,7 +82,7 @@ class Purview(classpath: LocalClasspath):
         args.add(entries.s)
         args.add("")
         val array = args.toArray(new scala.Array[String | Null](0)).nn
-        setup(array.asInstanceOf[scala.Array[String]], initCtx.fresh).map(_(1)).get
+        setup(Universal.cast[scala.Array[String]](array), initCtx.fresh).map(_(1)).get
 
     // `ReadPositions` makes the unpickler read the TASTy Positions section, so unpickled trees
     // carry their source spans — which is how `elaborations` tells inferred arguments from
@@ -174,7 +174,7 @@ class Purview(classpath: LocalClasspath):
 
       method.defTree match
         case defDef: tpd.DefDef =>
-          prophesy.Elaboration.scan(using quotes)(defDef.asInstanceOf[quotes.reflect.Tree])
+          prophesy.Elaboration.scan(using quotes)(Universal.cast[quotes.reflect.Tree](defDef))
 
         case _ =>
           List()
@@ -191,7 +191,7 @@ class Purview(classpath: LocalClasspath):
 
       val entries =
         for (name, tpe) <- bindings(className, methodName) yield
-          val repr = tpe.asInstanceOf[quotes.reflect.TypeRepr]
+          val repr = Universal.cast[quotes.reflect.TypeRepr](tpe)
           (name, normalise(Syntax(using quotes)(repr).qualified))
 
       entries.to(Map)

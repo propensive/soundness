@@ -74,7 +74,7 @@ object Base extends BaseLayout(Unset)(using BaseLayout.Dir(false, Nil)):
 
   object Proc extends BaseLayout[Mono["proc"]](t"proc"):
     def apply(pid: Pid): BaseLayout[(Pid, "proc")] =
-      BaseLayout(pid.value.toString.tt, readOnly = true)
+      BaseLayout(pid.value.tt, readOnly = true)
 
     object Sys extends BaseLayout[("sys", "proc")](t"sys", readOnly = true)
 

@@ -221,13 +221,12 @@ private[gastronomy] object PureHashes:
     private var d0 = 0x10325476
     private var m: scala.Array[Int]^ = new scala.Array[Int](16)
 
-    private val shifts: Array[Int]^{} = scala.Array(
-      7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22,
-      5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20,
-      4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23,
-      6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21)
-
-    . asInstanceOf[Array[Int]^{}]
+    private val shifts: Array[Int]^{} = Universal.cast[Array[Int]^{}]:
+      scala.Array(
+        7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22,
+        5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20,
+        4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23,
+        6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21)
 
     protected def bitLengthBytes: Int = 8
 

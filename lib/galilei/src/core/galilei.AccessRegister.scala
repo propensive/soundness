@@ -52,6 +52,10 @@ object AccessRegister:
   // and overlaps every range.
   private case class Registration(real: Text, atoms: Set[Mode], range: Optional[(Long, Long)])
 
+  private val mutex: Mutex = Mutex()
+  // A registration has been released, so a conflict may be gone.
+  private val released: Mutex.Condition = mutex.condition()
+
   // [synchronized] object-level registration list
   @scala.caps.unsafe.untrackedCaptures
   private var registrations: List[Registration] = Nil
@@ -60,8 +64,8 @@ object AccessRegister:
   // as the same file; a file about to be created cannot be resolved, so it falls back to its
   // normalized absolute form.
   private[galilei] def key(path: java.nio.file.Path): Text =
-    try path.toRealPath().nn.toString.tt
-    catch case _: Exception => path.toAbsolutePath.nn.normalize.nn.toString.tt
+    try pathText(path.toRealPath().nn)
+    catch case _: Exception => pathText(path.toAbsolutePath.nn.normalize.nn)
 
   // The filesystem root would defeat the `+ "/"` prefix test, so it is normalized to empty.
   private def normalize(real: Text): Text = if real == t"/" then t"" else real
@@ -77,7 +81,7 @@ object AccessRegister:
         leftOffset < rightOffset + rightSize && rightOffset < leftOffset + leftSize
 
   def acquire(real: Text, atoms: Set[Mode], range: Optional[(Long, Long)] = Unset): Boolean =
-    synchronized:
+    mutex:
       val real2 = normalize(real)
 
       val conflict = registrations.exists: registration =>
@@ -91,15 +95,15 @@ object AccessRegister:
 
   // The blocking variant (issue #566): waits until no conflicting registration remains,
   // rather than failing. In-process waiters are woken by `release`; fairness is the
-  // monitor's, which suffices for scope-shaped holds.
+  // mutex's, which suffices for scope-shaped holds.
   def acquireAwait(real: Text, atoms: Set[Mode], range: Optional[(Long, Long)] = Unset)
   :   Unit =
 
-    synchronized:
-      while !acquire(real, atoms, range) do wait()
+    mutex:
+      released.until(acquire(real, atoms, range))
 
   def release(real: Text, atoms: Set[Mode], range: Optional[(Long, Long)] = Unset): Unit =
-    synchronized:
+    mutex:
       val real2 = normalize(real)
 
       def remove(list: List[Registration]): List[Registration] = list.absolve match
@@ -108,4 +112,4 @@ object AccessRegister:
         case head :: tail                                              => head :: remove(tail)
 
       registrations = remove(registrations)
-      notifyAll()
+      released.broadcast()

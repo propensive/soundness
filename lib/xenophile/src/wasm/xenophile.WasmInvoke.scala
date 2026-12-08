@@ -145,7 +145,7 @@ object WasmInvoke extends Materializer:
 
     def isTuple(scala: Type, arity: Int): Boolean = scala.dealias match
       case Type.Applied(tuple, arguments*) =>
-        val tupleClass = Symbol.Class.named(("scala.Tuple"+arity.toString).tt)
+        val tupleClass = Symbol.Class.named(t"scala.Tuple$arity")
         arguments.length == arity && tupleClass.lay(false)(defined(tuple, _))
 
       case _ =>
@@ -238,7 +238,7 @@ object WasmInvoke extends Materializer:
 
           val derived = derivedBuffer.result()
           val carriers = derived.map(_(0))
-          val arity = elements.size.toString
+          val arity = elements.size
           val tupleCarrier = Type.Applied(required(t"scala.scalajs.wit.Tuple$arity").tpe, carriers*)
 
           val scalaTuple = Symbol.Module.named(t"scala.Tuple$arity").or:
@@ -254,7 +254,7 @@ object WasmInvoke extends Materializer:
 
             while indexed.hasNext do
               val (derivation, index) = indexed.next()
-              decodedBuffer += derivation(1)(carried.select(("_"+(index + 1).toString).tt))
+              decodedBuffer += derivation(1)(carried.select(t"_${index + 1}"))
 
             val decoded = decodedBuffer.result()
 
@@ -272,7 +272,7 @@ object WasmInvoke extends Materializer:
 
           val decode: Term -> Term = call =>
             val mapper = Term.lambda((t"element", Type[Any]))(elementType)(elementDecode(_))
-            val elements = '{$call.asInstanceOf[_root_.scala.Array[Any]]}
+            val elements = '{Universal.cast[_root_.scala.Array[Any]]($call)}
 
             val wrapped: Term =
               '{_root_.scala.collection.immutable.ArraySeq.unsafeWrapArray($elements)}
@@ -324,7 +324,7 @@ object WasmInvoke extends Materializer:
                 // `java.util.Optional` is nameable here, so ordinary quotes suffice; an absent
                 // value becomes `Unset`.
                 val decode: Term -> Term = call =>
-                  '{  val option = $call.asInstanceOf[java.util.Optional[Any]]
+                  '{  val option = Universal.cast[java.util.Optional[Any]]($call)
                       if option.isPresent then ${innerDecode('{option.get})} else Unset  }
 
                 (Type.Applied(optionClass.tpe, innerCarrier), decode)
@@ -448,7 +448,7 @@ object WasmInvoke extends Materializer:
     // selected by name at runtime from the sealed facade trait's children.
     def caseArgument(topic: Text, value: Term): (Type, Term) =
       val facade = facadeOf(topic)
-      val selector: Term = '{$value.asInstanceOf[Wasm.Case].name.s}
+      val selector: Term = '{Universal.cast[Wasm.Case]($value).name.s}
 
       val named: List[Term.Case] = cases(facade).flatMap:
         case child @ Symbol.Module(module) =>
@@ -501,7 +501,7 @@ object WasmInvoke extends Materializer:
         val applier = companion(symbol).ref.select(t"apply")
 
         val built = elements.zipWithIndex.map: (element, index) =>
-          buildFacade(element, value.select(("_"+(index + 1).toString).tt))
+          buildFacade(element, value.select(t"_${index + 1}"))
 
         Term.Apply(Term.TypeApply(applier, elements*), built*)
 
@@ -517,7 +517,7 @@ object WasmInvoke extends Materializer:
           val field = symbol.value(parameter.name).or:
             halt(m"the record ${symbol.name} has no field ${parameter.name}")
 
-          buildFacade(target.memberType(field), value.select(("_"+(index + 1).toString).tt))
+          buildFacade(target.memberType(field), value.select(t"_${index + 1}"))
 
         Term.Apply(companion(symbol).ref.select(t"apply"), built*)
 
@@ -559,7 +559,7 @@ object WasmInvoke extends Materializer:
           halt(m"the variant case $topic.$caseName carries no payload")
 
       val caseValueType = caseClass.tpe.memberType(valueField)
-      val payload: Term = '{$value.asInstanceOf[Wasm.Variant[Any]].payload}
+      val payload: Term = '{Universal.cast[Wasm.Variant[Any]]($value).payload}
       val built = buildFacade(caseValueType, cast(payload, payloadType))
       (facade.tpe, Term.Apply(companion(caseClass).ref.select(t"apply"), built))
 
@@ -577,7 +577,7 @@ object WasmInvoke extends Materializer:
         // handle.
         case Type.Refinement(base, t"Topic", Type.Constant(topic: String))
         if base =:= Type[Wasm.Handle] =>
-          val encoded: Term = '{$value.asInstanceOf[Wasm.Handle].value}
+          val encoded: Term = '{Universal.cast[Wasm.Handle]($value).value}
           (facadeOf(topic.tt).tpe, encoded, false)
 
         case Type.Refinement(base, t"Topic", Type.Constant(topic: String))
@@ -613,7 +613,7 @@ object WasmInvoke extends Materializer:
                       case Unset => java.util.Optional.empty[Any]().nn
 
                       case value =>
-                        java.util.Optional.of($encodable.encoded(value.asInstanceOf[inner]).value)
+                        java.util.Optional.of($encodable.encoded(Universal.cast[inner](value)).value)
                         . nn  }
 
               (Type.Applied(optionClass.tpe, carrierType(encodable)), encoded, true)
@@ -640,11 +640,11 @@ object WasmInvoke extends Materializer:
 
           while indexed.hasNext do
             val (element, index) = indexed.next()
-            encodedBuffer += encodedArgument(value.select(("_"+(index + 1).toString).tt), element)
+            encodedBuffer += encodedArgument(value.select(t"_${index + 1}"), element)
 
           val encodedElements = encodedBuffer.result()
           val carriers = encodedElements.map(_(0))
-          val tupleClass = required(("scala.scalajs.wit.Tuple"+elements.length.toString).tt)
+          val tupleClass = required(t"scala.scalajs.wit.Tuple${elements.length}")
           val applier = Term.TypeApply(companion(tupleClass).ref.select(t"apply"), carriers*)
           val constructed: Term = Term.Apply(applier, encodedElements.map(_(1))*)
 
@@ -737,18 +737,18 @@ object WasmInvoke extends Materializer:
     def camel(part: String): String =
       if part.isEmpty then part else part.substring(0, 1).nn.toUpperCase.nn + part.substring(1).nn
 
-    val base = definedIn.s.split("@").nn.head.toString
-    val namespace = base.split(":").nn.head.toString
-    val path = base.split(":").nn.last.toString.replace("/", ".").nn.replace("-", "_").nn
+    val base = definedIn.s.split("@").nn.head.nn
+    val namespace = base.split(":").nn.head.nn
+    val path = base.split(":").nn.last.nn.replace("/", ".").nn.replace("-", "_").nn
     val parts = name.s.split("-").nn
-    val className = new java.lang.StringBuilder()
+    val className = TextBuilder()
     var index = 0
 
     while index < parts.length do
-      className.append(camel(parts(index).nn.toString))
+      className.append(camel(parts(index).nn).tt)
       index += 1
 
-    required(s"scala.scalajs.$namespace.$path.$className".tt)
+    required(s"scala.scalajs.$namespace.$path.${className().s}".tt)
 
   // The WIT carrier a leaf result type crosses the boundary as, paired with a function decoding
   // that carrier (an `Any`, the erased `witImportCall` result) back to the result, using its
@@ -760,7 +760,7 @@ object WasmInvoke extends Materializer:
 
     // Ascribed: the call's own type is `codec.Self`, a member of the codec's path, which the
     // check of a macro's expansion does not take for the result type it is an alias of.
-    val decode: Term -> Term = call => '{$decodable.decoded(Wasm($call)).asInstanceOf[result]}
+    val decode: Term -> Term = call => '{Universal.cast[result]($decodable.decoded(Wasm($call)))}
     (carrierType(decodable), decode)
 
   // The `Carrier` type of a summoned `Encodable`/`Decodable in Wasm` codec, read from the `Carrier`

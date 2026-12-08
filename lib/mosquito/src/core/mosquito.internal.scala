@@ -57,38 +57,40 @@ object internal:
   // method's type parameters rather than fresh pattern variables.
   private[mosquito] inline def plus[a, b, r](left: a, right: b): r = summonFrom:
     case op: (`a` is AddOp by `b`) =>
-      op.op(left.asInstanceOf, right.asInstanceOf).asInstanceOf[r]
+      Universal.cast[r](op.op(Universal.cast[op.Self](left), Universal.cast[op.Operand](right)))
 
     case addable: (`a` is Addable by `b`) =>
-      addable.add(left.asInstanceOf, right.asInstanceOf).asInstanceOf[r]
+      Universal.cast[r]
+        ( addable.add(Universal.cast[addable.Self](left), Universal.cast[addable.Operand](right)) )
 
   private[mosquito] inline def minus[a, b, r](left: a, right: b): r = summonFrom:
     case op: (`a` is SubOp by `b`) =>
-      op.op(left.asInstanceOf, right.asInstanceOf).asInstanceOf[r]
+      Universal.cast[r](op.op(Universal.cast[op.Self](left), Universal.cast[op.Operand](right)))
 
     case subtractable: (`a` is Subtractable by `b`) =>
-      subtractable.subtract(left.asInstanceOf, right.asInstanceOf).asInstanceOf[r]
+      Universal.cast[r](subtractable.subtract(Universal.cast[subtractable.Self](left), Universal.cast[subtractable.Operand](right)))
 
   private[mosquito] inline def times[a, b, r](left: a, right: b): r = summonFrom:
     case op: (`a` is MulOp by `b`) =>
-      op.op(left.asInstanceOf, right.asInstanceOf).asInstanceOf[r]
+      Universal.cast[r](op.op(Universal.cast[op.Self](left), Universal.cast[op.Operand](right)))
 
     case multiplicable: (`a` is Multiplicable by `b`) =>
-      multiplicable.multiply(left.asInstanceOf, right.asInstanceOf).asInstanceOf[r]
+      Universal.cast[r](multiplicable.multiply(Universal.cast[multiplicable.Self](left), Universal.cast[multiplicable.Operand](right)))
 
   private[mosquito] inline def over[a, b, r](left: a, right: b): r = summonFrom:
     case op: (`a` is DivOp by `b`) =>
-      op.op(left.asInstanceOf, right.asInstanceOf).asInstanceOf[r]
+      Universal.cast[r](op.op(Universal.cast[op.Self](left), Universal.cast[op.Operand](right)))
 
     case divisible: (`a` is Divisible by `b`) =>
-      divisible.divide(left.asInstanceOf, right.asInstanceOf).asInstanceOf[r]
+      Universal.cast[r](divisible.divide(Universal.cast[divisible.Self](left), Universal.cast[divisible.Operand](right)))
 
   // Negation has no `Op` counterpart in symbolism, so only the instance itself is summoned —
   // as a `summonFrom` pattern, not `summonInline`, which would type it as the trait and box
   // through the erased `negate`; the pattern binds it at its own type, whose `inline def
   // negate` is one instruction.
   private[mosquito] inline def negated[a, r](operand: a): r = summonFrom:
-    case negatable: (`a` is Negatable) => negatable.negate(operand.asInstanceOf).asInstanceOf[r]
+    case negatable: (`a` is Negatable) => Universal.cast[r]
+      ( negatable.negate(Universal.cast[negatable.Self](operand)) )
 
   // The product of the `i`th element of one array and the `j`th of another, for the cross
   // products: at this level, not nested in them, as nested inline methods are not supported.
@@ -121,7 +123,7 @@ object internal:
     var i = 0
 
     while iterator.hasNext do
-      buffer(i) = iterator.next().asInstanceOf[element]
+      buffer(i) = Universal.cast[element](iterator.next())
       i += 1
 
     Array.freeze(buffer)
@@ -357,15 +359,15 @@ object internal:
     given inspectable: [element: Inspectable, vector <: Vector[element, ?]]
     =>  vector is Inspectable = vector =>
 
-      val builder: StringBuilder = new StringBuilder("⟨")
+      val builder: TextBuilder = TextBuilder().append(t"⟨")
       var index = 0
 
       while index < vector.data.length do
-        if index > 0 then builder.append(" ∣ ")
-        builder.append(element.text(vector.data.readUnchecked(index)).s)
+        if index > 0 then builder.append(t" ∣ ")
+        builder.append(element.text(vector.data.readUnchecked(index)))
         index += 1
 
-      builder.append("⟩").toString.tt
+      builder.append(t"⟩")()
 
     given showable: [size <: Int: ValueOf, element: Showable] => Text is Measurable
     =>  Vector[element, size] is Showable =
@@ -543,7 +545,7 @@ object internal:
     override def equals(right: Any): Boolean = right.asMatchable match
       // The cast is unchecked (the alias erases to `Object`): `same` compares element by
       // element through the JVM's generic array access, whatever the two element kinds.
-      case that: Vector[?, ?] => Array.same(data, that.data.asInstanceOf[Array[value]^{}])
+      case that: Vector[?, ?] => Array.same(data, Universal.cast[Array[value]^{}](that.data))
       case _                  => false
 
     override def hashCode: Int =
@@ -557,5 +559,3 @@ object internal:
         index += 1
 
       scala.util.hashing.MurmurHash3.finalizeHash(hash, data.length)
-
-    override def toString: String = data.stdlib.mkString("Vector(", ", ", ")")

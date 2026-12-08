@@ -74,7 +74,7 @@ object Benchmarks extends Suite("dsv-bench", m"Caesura benchmarks"):
       sb.append(i).append(',').append(i*2).append(',').append(i*3).append(',')
         .append(i*4).append(',').append(i*5).append('\n')
       i += 1
-    sb.toString
+    scala.Universal.toString(sb)
 
   // Medium unquoted: 1 000 rows × 8 cols of mixed numeric/short text.
   lazy val csvMedium: String =
@@ -90,7 +90,7 @@ object Benchmarks extends Suite("dsv-bench", m"Caesura benchmarks"):
         .append(i*1.25).append(',')
         .append("event_").append(i).append('\n')
       i += 1
-    sb.toString
+    scala.Universal.toString(sb)
 
   // Medium quoted: 1 000 rows × 8 cols, every cell wrapped in "...". A handful
   // of cells contain embedded commas and "" escapes to exercise the slow path.
@@ -107,7 +107,7 @@ object Benchmarks extends Suite("dsv-bench", m"Caesura benchmarks"):
         .append('"').append(i*1.25).append('"').append(',')
         .append('"').append("event_").append(i).append('"').append('\n')
       i += 1
-    sb.toString
+    scala.Universal.toString(sb)
 
   // Large unquoted: 100 000 rows × 10 cols mixed. Pure throughput.
   lazy val csvLarge: String =
@@ -125,7 +125,7 @@ object Benchmarks extends Suite("dsv-bench", m"Caesura benchmarks"):
         .append("category-").append(i % 50).append(',')
         .append((i*7919L)%100003L).append('\n')
       i += 1
-    sb.toString
+    scala.Universal.toString(sb)
 
   // Medium TSV: same shape as csvMedium but tab-delimited, no quoting.
   lazy val tsvMedium: String =
@@ -141,7 +141,7 @@ object Benchmarks extends Suite("dsv-bench", m"Caesura benchmarks"):
         .append(i*1.25).append('\t')
         .append("event_").append(i).append('\n')
       i += 1
-    sb.toString
+    scala.Universal.toString(sb)
 
   // Text views (for Caesura).
   lazy val csvSmallText:        Text = Text(csvSmall)

@@ -32,11 +32,12 @@
                                                                                                   */
 package honeycomb
 
+import anticipation.*
 import gossamer.*
 import spectacular.*
 
 object Preload:
-  given showable: Preload is Showable = _.toString.show.lower
+  given showable: Preload is Showable = _.identifier.lower
 
 enum Preload:
   case None, Metadata, Auto

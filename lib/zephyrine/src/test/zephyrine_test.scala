@@ -168,7 +168,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
       . assert(_ == List("1234", "5678", "9012", "3456", "78"))
 
       for i <- 0 to 30 do
-        val string = (0 to i).map(_.toString).foldLeft("")(_ + _)
+        val string = (0 to i).map(_.tt.s).foldLeft("")(_ + _)
         test(m"String length $i, sent whole, async puts"):
           supervise:
             val producer = Producer[Text](5, 2)
@@ -190,7 +190,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
 
             val fiber = producer.transfer: (producer, _, _) ?=>
               string.tt.chars.each: char =>
-                producer().put(char.toString)
+                producer().put(Universal.toString(char))
               producer().finish()
 
             val result = reader.fold("")(_ + _)
@@ -219,7 +219,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
 
             val fiber = producer.transfer: (producer, _, _) ?=>
               string.tt.chars.each: char =>
-                producer().put(char.toString)
+                producer().put(Universal.toString(char))
               producer().finish()
 
             val result = reader.fold("")(_ + _)
@@ -304,7 +304,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
           cursor.next()
         do ()
 
-        builder.toString
+        Universal.toString(builder)
       . assert(_ == "Hello world!")
 
       test(m"region lends the readable window with branded indexes"):
@@ -318,7 +318,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
           cursor.more
         do ()
 
-        builder.toString
+        Universal.toString(builder)
       . assert(_ == "Hello world!")
 
       test(m"Capture part of first block"):
@@ -329,9 +329,9 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
         cursor.hold:
           val mark = cursor.mark
           for i <- 1 to 2 do cursor.next()
-          cursor.clone(mark, cursor.mark)(builder.asInstanceOf[cursor.addressable.Target])
+          cursor.clone(mark, cursor.mark)(Universal.cast[cursor.addressable.Target](builder))
 
-        builder.toString
+        Universal.toString(builder)
       . assert(_ == "el")
 
       test(m"Capture spanning block"):
@@ -342,9 +342,9 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
         cursor.hold:
           val mark = cursor.mark
           for i <- 1 to 3 do cursor.next()
-          cursor.clone(mark, cursor.mark)(builder.asInstanceOf[cursor.addressable.Target])
+          cursor.clone(mark, cursor.mark)(Universal.cast[cursor.addressable.Target](builder))
 
-        builder.toString
+        Universal.toString(builder)
       . assert(_ == "llo")
 
       test(m"Capture multiply-spanning block"):
@@ -355,9 +355,9 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
         cursor.hold:
           val mark = cursor.mark
           for i <- 1 to 4 do cursor.next()
-          cursor.clone(mark, cursor.mark)(builder.asInstanceOf[cursor.addressable.Target])
+          cursor.clone(mark, cursor.mark)(Universal.cast[cursor.addressable.Target](builder))
 
-        builder.toString
+        Universal.toString(builder)
       . assert(_ == "lo w")
 
       test(m"Capture multiply-spanning block with nesting"):
@@ -369,10 +369,10 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
           val mark1 = cursor.mark
           for i <- 1 to 2 do cursor.next()
           val mark2 = cursor.mark
-          cursor.clone(mark1, mark2)(builder.asInstanceOf[cursor.addressable.Target])
+          cursor.clone(mark1, mark2)(Universal.cast[cursor.addressable.Target](builder))
           for i <- 1 to 2 do cursor.next()
 
-        builder.toString
+        Universal.toString(builder)
       . assert(_ == "lo")
 
       test(m"Capture multiply-spanning block with nesting 2"):
@@ -384,11 +384,11 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
           val mark1 = cursor.mark
           for i <- 1 to 2 do cursor.next()
           val mark2 = cursor.mark
-          cursor.clone(mark1, mark2)(builder.asInstanceOf[cursor.addressable.Target])
+          cursor.clone(mark1, mark2)(Universal.cast[cursor.addressable.Target](builder))
           for i <- 1 to 3 do cursor.next()
-          cursor.clone(mark1, cursor.mark)(builder.asInstanceOf[cursor.addressable.Target])
+          cursor.clone(mark1, cursor.mark)(Universal.cast[cursor.addressable.Target](builder))
 
-        builder.toString
+        Universal.toString(builder)
       . assert(_ == "lolo wo")
 
       test(m"Rewind, release and resume"):
@@ -415,7 +415,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
         cursor.next().also(builder.append(cursor.unsafeDatum(using Unsafe)))
         cursor.next().also(builder.append(cursor.unsafeDatum(using Unsafe)))
         cursor.next().also(builder.append(cursor.unsafeDatum(using Unsafe)))
-        builder.toString
+        Universal.toString(builder)
       . assert(_ == "onetwothreef")
 
       test(m"Rewinding"):
@@ -466,9 +466,9 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
         cursor.hold:
           val mark = cursor.mark
           while cursor.next() do ()
-          cursor.clone(mark, cursor.mark)(builder.asInstanceOf[cursor.addressable.Target])
+          cursor.clone(mark, cursor.mark)(Universal.cast[cursor.addressable.Target](builder))
 
-        builder.toString
+        Universal.toString(builder)
       . assert(_ == "Hello world!")
 
       for offset <- 0 to 8 do
@@ -549,7 +549,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
 
       test(m"Cursor[Data] seek finds byte"):
         val cursor = byteCursor
-        cursor.seek(15.toByte.asInstanceOf[cursor.addressable.Operand])
+        cursor.seek(Universal.cast[cursor.addressable.Operand](15.toByte))
         cursor.unsafeDatum(using Unsafe)
 
       . assert(_ == 15.toByte)
@@ -776,13 +776,13 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
       test(m"append adds the decoded text to a builder"):
         val builder = java.lang.StringBuilder("<")
         val ok = zephyrine.Utf8.append(bytes(0xc3, 0xa9, '!'), 0, 3, builder)
-        (ok, builder.toString.tt)
+        (ok, Universal.toString(builder).tt)
       . assert(_ == (true, t"<é!"))
 
       test(m"append leaves the builder alone on malformed input"):
         val builder = java.lang.StringBuilder("<")
         val ok = zephyrine.Utf8.append(bytes(0xc3, '!'), 0, 2, builder)
-        (ok, builder.toString.tt)
+        (ok, Universal.toString(builder).tt)
       . assert(_ == (false, t"<"))
 
       test(m"asciiEnd finds the first high byte beyond a word"):
@@ -977,17 +977,17 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
       . assert(_ == 0)
 
       test(m"a record which runs off the end of the data is an error"):
-        try preamble.unpack[Envelope](0).toString.tt
+        try Universal.toString(preamble.unpack[Envelope](0)).tt
         catch case error: Structural.Error => t"${error.offset}/${error.width}/${error.size}"
       . assert(_ == t"0/12/7")
 
       test(m"a negative offset is an error"):
-        try preamble.unpack[Extent](-1).toString.tt
+        try Universal.toString(preamble.unpack[Extent](-1)).tt
         catch case error: Structural.Error => t"refused"
       . assert(_ == t"refused")
 
       test(m"a section longer than the data is an error"):
-        try Data(0, 1, 0, 2).unpack[Extent](0, 3).length.toString.tt
+        try Data(0, 1, 0, 2).unpack[Extent](0, 3).length.show
         catch case error: Structural.Error => t"refused"
       . assert(_ == t"refused")
 
@@ -1017,7 +1017,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
       . assert(_ == Extent(1.toShort, 2.toShort))
 
       test(m"a record beyond the end of a view is an error"):
-        try Offheap(envelope).unpack[Extent](11L).toString.tt
+        try Universal.toString(Offheap(envelope).unpack[Extent](11L)).tt
         catch case error: Structural.Error => t"refused"
       . assert(_ == t"refused")
 
@@ -1294,7 +1294,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
 
         def recur(stream: (Stream[Text] over Credit)^): Unit = stream.refill(Credit(8)) match
           case count: Int =>
-            val window = unsafely(stream.unsafeStorage).asInstanceOf[scala.Array[Char]]
+            val window = Universal.cast[scala.Array[Char]](unsafely(stream.unsafeStorage))
             builder.append(String(window, stream.start, count))
             stream.skip(count)
             recur(stream)
@@ -1302,7 +1302,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
           case _ => ()
 
         recur(stream)
-        builder.toString.tt
+        Universal.toString(builder).tt
       . assert(_ == exotic)
 
       test(m"char encoder duct emits UTF-8 for supplementary characters"):
@@ -1326,7 +1326,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
 
         def recur(stream: (Stream[Text] over Credit)^): Unit = stream.refill(Credit(8)) match
           case count: Int =>
-            val window = unsafely(stream.unsafeStorage).asInstanceOf[scala.Array[Char]]
+            val window = Universal.cast[scala.Array[Char]](unsafely(stream.unsafeStorage))
             builder.append(String(window, stream.start, count))
             stream.skip(count)
             recur(stream)
@@ -1334,7 +1334,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
           case _ => ()
 
         recur(stream)
-        builder.toString.tt
+        Universal.toString(builder).tt
       . assert(_ == summon[Charset].decoded(malformed))
 
       test(m"charset ducts roundtrip through both directions"):
@@ -1344,7 +1344,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
 
         def recur(decoded: (Stream[Text] over Credit)^): Unit = decoded.refill(Credit(4)) match
           case count: Int =>
-            val window = unsafely(decoded.unsafeStorage).asInstanceOf[scala.Array[Char]]
+            val window = Universal.cast[scala.Array[Char]](unsafely(decoded.unsafeStorage))
             builder.append(String(window, decoded.start, count))
             decoded.skip(count)
             recur(decoded)
@@ -1352,7 +1352,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
           case _ => ()
 
         recur(decoded)
-        builder.toString.tt
+        Universal.toString(builder).tt
       . assert(_ == exotic)
 
       test(m"record streams carry heap objects with credit counted in records"):
@@ -1362,10 +1362,10 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
 
         def recur(stream: (Stream[Array[String]^{}] over Credit)^): Unit = stream.refill(Credit(7)) match
           case count: Int =>
-            val window = unsafely(stream.unsafeStorage).asInstanceOf[scala.Array[AnyRef]]
+            val window = Universal.cast[scala.Array[AnyRef]](unsafely(stream.unsafeStorage))
 
             for index <- 0 until count
-            do collected = window(stream.start + index).asInstanceOf[String] :: collected
+            do collected = Universal.cast[String](window(stream.start + index)) :: collected
 
             stream.skip(count)
             recur(stream)
@@ -1830,13 +1830,14 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
     type Transport = Credit
 
     private val block: Int = 16
-    private val storage: addressable.Storage = addressable.allocate(block).asInstanceOf[addressable.Storage]
+    private val storage: addressable.Storage = Universal.cast[addressable.Storage]
+      ( addressable.allocate(block) )
     private val target: addressable.Target = addressable.blank(64)
     private var mark1: Int = 0
     var credit: Long = Long.MaxValue
 
     def demand: Credit = Credit(credit)
-    protected def buffer0: AnyRef = storage.asInstanceOf[AnyRef]
+    protected def buffer0: AnyRef = Universal.cast[AnyRef](storage)
     def mark: Int = mark1
 
     update def reserve(min: Int): Int =
@@ -1885,10 +1886,11 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
       val targetInterval: Interval = space
       val targetOffset = targetInterval.start.n0
       val targetSpace = targetInterval.size
-      val bytes = unsafely(source.unsafeRaw.asInstanceOf[scala.Array[Byte]])
+      val bytes = unsafely(Universal.cast[scala.Array[Byte]](source.unsafeRaw))
 
       val out: scala.Array[Byte]^ =
-        unsafely(target.unsafeRaw.asInstanceOf[scala.Array[Byte]]).asInstanceOf[scala.Array[Byte]^]
+        Universal.cast[scala.Array[Byte]^]
+          ( unsafely(Universal.cast[scala.Array[Byte]](target.unsafeRaw)) )
 
       var consumed: Int = 0
       var produced: Int = 0
@@ -1938,9 +1940,9 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
     // The adopted stream is held through a neutral carrier: Stream is deliberately not
     // Unscoped, so an exclusive field would be read-only; the accessor re-asserts the
     // ownership this wrapper took at construction.
-    private val held: AnyRef = underlying0.asInstanceOf[AnyRef]
+    private val held: AnyRef = Universal.cast[AnyRef](underlying0)
     private def underlying: (Stream[Data] over Credit)^ =
-      held.asInstanceOf[(Stream[Data] over Credit)^]
+      Universal.cast[(Stream[Data] over Credit)^](held)
 
     var demands: List[Long] = Nil
 
@@ -1950,7 +1952,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
 
     protected def storage0: AnyRef =
       val current = underlying
-      unsafely(current.unsafeStorage).asInstanceOf[AnyRef]
+      Universal.cast[AnyRef](unsafely(current.unsafeStorage))
     def start: Int = underlying.start
     def limit: Int = underlying.limit
     update def skip(count: Int): Unit = underlying.skip(count)

@@ -195,7 +195,7 @@ object Html extends Tag.Container
   given strictLoadable: (dom: Dom, tactic: Tactic[Parse.Error], tracking: PositionTracking)
   =>  ( strict: NotGiven[Html.Recovery.Permissive] )
   =>  ( (Html is Loadable by BaseText)^{tactic, caps.any} ) = stream =>
-    loaded(stream.asInstanceOf[AnyRef], permissive = false, tracking)
+    loaded(Universal.cast[AnyRef](stream), permissive = false, tracking)
 
   // The single place `.load[Html]` branches on position tracking. With
   // `parsing.trackPositions` in scope the parser records source positions and the resulting
@@ -208,7 +208,7 @@ object Html extends Tag.Container
   :   Document[Html] =
 
     val root = Tag.root(Set(t"html"))
-    val stream = streamRef.asInstanceOf[(Stream[BaseText] over Credit)^]
+    val stream = Universal.cast[(Stream[BaseText] over Credit)^](streamRef)
 
     val parser = tracking match
       case PositionTracking.On  => HtmlParser.fromStreamTracked(stream, permissive)
@@ -293,7 +293,7 @@ object Html extends Tag.Container
     given Tactic[Parse.Error] = lenientTactic
 
     lenient(Document(Fragment(), Provenance(dom))):
-      loaded(stream.asInstanceOf[AnyRef], permissive = true, tracking)
+      loaded(Universal.cast[AnyRef](stream), permissive = true, tracking)
 
   // Up to 32 levels of two-space indentation
   private val indentation: BaseText =
@@ -336,10 +336,10 @@ object Html extends Tag.Container
     val markup: BaseText = Producer.collect[BaseText](): producer =>
       writeHtml(producer, htmlDoms.whatwg, node, 0, false, Mode.Whitespace)
 
-    val builder: StringBuilder = new StringBuilder()
-    markup.each: char => builder.append(Inspectable.escape(char).s)
+    val builder: TextBuilder = TextBuilder()
+    markup.each: char => builder.append(Inspectable.escape(char))
 
-    ("html\""+builder.toString+"\"").tt
+    ("html\""+builder().s+"\"").tt
 
   // HTML5 text-content escaping: `&`, `<` and `>`. Raw-text elements such as `script` and `style`
   // use `Mode.Raw` and are written verbatim by `writeHtml`.
@@ -1085,9 +1085,9 @@ object Html extends Tag.Container
       // Ownership moves through a neutral carrier: `Aggregable.accept` (this
       // factory's caller) cannot declare `consume` on its trait signature, so
       // the endpoint's single-ownership transfer is by convention here.
-      val inputRef: AnyRef = input.asInstanceOf[AnyRef]
+      val inputRef: AnyRef = Universal.cast[AnyRef](input)
 
-      val stream = inputRef.asInstanceOf[(Stream[BaseText] over Credit)^]
+      val stream = Universal.cast[(Stream[BaseText] over Credit)^](inputRef)
       new HtmlParser(Cursor[BaseText](stream), permissive)
 
     // Tracked variants, for `.load[Html]` under `parsing.trackPositions`: the cursor keeps
@@ -1105,8 +1105,8 @@ object Html extends Tag.Container
     :   HtmlParser^ =
 
       import zephyrine.lineation.linefeedChar
-      val inputRef: AnyRef = input.asInstanceOf[AnyRef]
-      val stream = inputRef.asInstanceOf[(Stream[BaseText] over Credit)^]
+      val inputRef: AnyRef = Universal.cast[AnyRef](input)
+      val stream = Universal.cast[(Stream[BaseText] over Credit)^](inputRef)
       new HtmlParser(Cursor[BaseText](stream), permissive, tracking = true)
 
   // An exclusive, stateful capability, like `caesura`'s parser: it CONSUMES its
@@ -1119,7 +1119,7 @@ object Html extends Tag.Container
     ( using dom: Dom )
   extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[BaseText, Char]:
     // The parser-local snapshot (`Cursor.Snapshot`) takes the consumed cursor.
-    cursor0 = cursor1.asInstanceOf[AnyRef]
+    cursor0 = Universal.cast[AnyRef](cursor1)
     private var heldToken: Cursor.Held | Null = null
 
     type Anchor = Cursor.Mark
@@ -1144,7 +1144,7 @@ object Html extends Tag.Container
       cursor.mark(using heldToken.nn)
 
     protected def slice(start: Cursor.Mark, end: Cursor.Mark): BaseText =
-      cursor.grab(start, end)(using Cursor.shared).asInstanceOf[BaseText]
+      Universal.cast[BaseText](cursor.grab(start, end)(using Cursor.shared))
 
     // ASCII-range character predicates and case fold. Lower the per-character
     // overhead from `Character.isLetter`/`Character.isDigit`/`Character.toLowerCase`
@@ -1173,7 +1173,7 @@ object Html extends Tag.Container
       // A stable binding: the inline `cursor` accessor is not a valid prefix for
       // the path-dependent `addressable.Target`.
       val cursor1: Cursor[BaseText, ?]^ = cursor
-      cursor1.clone(start, end)(target.asInstanceOf[cursor1.addressable.Target])
+      cursor1.clone(start, end)(Universal.cast[cursor1.addressable.Target](target))
 
     protected update def computePosition
       ( start: Optional[Cursor.Mark] = Unset,
@@ -1263,7 +1263,7 @@ object Html extends Tag.Container
     :   Html =
 
       val buffer: jl.StringBuilder = jl.StringBuilder()
-      def result(): BaseText = buffer.toString.tt.also(buffer.setLength(0))
+      def result(): BaseText = String(buffer).tt.also(buffer.setLength(0))
       var content: BaseText = t""
       var extra: Attributes = Attributes.empty
       // The positions of `extra`'s attributes (tracked parses only; empty for none).
@@ -1984,7 +1984,8 @@ object Html extends Tag.Container
                   // back to text equality since `Tag.foreign` mints fresh
                   // instances per element.
                   val nameMismatch =
-                    if parent.foreign then content != parent.label else openTag ne parent
+                    if parent.foreign then content != parent.label
+                    else !Universal.eq(openTag, parent)
 
                   if nameMismatch then
                     if parent.autoclose then
@@ -2145,8 +2146,8 @@ object Html extends Tag.Container
             var rootElement: Element | Null = null
 
             if fragment.nil then head match
-              case element: Element if element ne root => rootElement = element
-              case _                                   => ()
+              case element: Element if !Universal.eq(element, root) => rootElement = element
+              case _                                                => ()
             else fragment.each: node =>
               node match
                 case element: Element => if rootElement == null then rootElement = element
@@ -2160,7 +2161,9 @@ object Html extends Tag.Container
           // (e.g. input was all stray close tags), in which case `finish`
           // returns the root sentinel that was appended before `read`. Yield
           // an empty Fragment in that case rather than leaking the sentinel.
-          if fragment.nil then if head eq root then Fragment() else head else Fragment(fragment*)
+          if !fragment.nil then Fragment(fragment*)
+          else if Universal.eq(head, root) then Fragment()
+          else head
 
 
   // ───────────────────────────────────────────────────────────────────────
@@ -2197,16 +2200,12 @@ object Html extends Tag.Container
       case Fragment(Comment(text0)) => text0 == text
       case _                        => false
 
-    override def toString(): String = this.show.s
-
   object Text:
     // Character data inside foreign content (MathML, SVG), as `Element.foreign` builds elements.
     def foreign(text: BaseText): Html of "#foreign" = Text(text).of["#foreign"]
 
   case class Text(text: BaseText) extends Node:
     type Topic = "#text"
-
-    override def toString(): String = this.show.s
 
     override def equals(that: Any): Boolean = that match
       case Fragment(textual: Text) => this == textual
@@ -2234,8 +2233,6 @@ object Html extends Tag.Container
       children:   Array[Node]^{},
       foreign:    Boolean )
   extends Node, Topical, Transportive, Dynamic:
-    override def toString(): String = this.show.s
-
     override def / (tag: Tag): Fragment of tag.Topic in tag.Form =
       val children2 = children.sweep:
         case element@Element(tag.label, _, _, _) => element.of[tag.Topic].in[tag.Form]
@@ -2245,13 +2242,13 @@ object Html extends Tag.Container
       Fragment[tag.Topic]
         // [java-boundary] raw array cast for vararg splat
         ( caps.unsafe.unsafeAssumePure
-            ( Array.unsafeJvm(children2)
-              . asInstanceOf[scala.Array[(Element of tag.Topic) { type Form = tag.Form }]] )* )
+            ( Universal.cast[scala.Array[(Element of tag.Topic) { type Form = tag.Form }]]
+                ( Array.unsafeJvm(children2) ) )* )
 
       . in[tag.Form]
 
     override def body: Fragment of this.Topic over this.Transport in this.Form =
-      val nodes = children.remap(_.of[this.Topic]).asInstanceOf[Array[Node of this.Topic]^{}]
+      val nodes = Universal.cast[Array[Node of this.Topic]^{}](children.remap(_.of[this.Topic]))
       Fragment[this.Topic](nodes*)
       . over[this.Transport].in[this.Form]
 
@@ -2260,8 +2257,8 @@ object Html extends Tag.Container
         case fragment: Fragment =>
           Element
             ( label, attributes,
-              (Array.from(fragment.nodes).asInstanceOf[Array[Node]^{}] + children)
-              . asInstanceOf[Array[Node]^{}],
+              Universal.cast[Array[Node]^{}]:
+                (Universal.cast[Array[Node]^{}](Array.from(fragment.nodes)) + children) ,
               foreign )
 
         case node: Node =>
@@ -2290,14 +2287,14 @@ object Html extends Tag.Container
         label == this.label && attributes.equalsAttributes(this.attributes) &&
           foreign == this.foreign &&
           ju.Arrays.equals
-            ( Array.unsafeJvm(children).asInstanceOf[scala.Array[Object | Null]],
-              Array.unsafeJvm(this.children).asInstanceOf[scala.Array[Object | Null]] )
+            ( Universal.cast[scala.Array[Object | Null]](Array.unsafeJvm(children)),
+              Universal.cast[scala.Array[Object | Null]](Array.unsafeJvm(this.children)) )
 
       case _ =>
         false
 
     override def hashCode: Int =
-      ju.Arrays.hashCode(Array.unsafeJvm(children).asInstanceOf[scala.Array[Object | Null]]) ^
+      ju.Arrays.hashCode(Universal.cast[scala.Array[Object | Null]](Array.unsafeJvm(children))) ^
         attributes.hashAttributes ^ label.##
 
     transparent inline def selectDynamic(name: Label): Any =
@@ -2325,7 +2322,7 @@ object Html extends Tag.Container
             case Unset => Element(label, attributes.removed(name.tt), children, foreign)
 
             case pair =>
-              val (key, value) = pair.asInstanceOf[(BaseText, Optional[BaseText])]
+              val (key, value) = Universal.cast[(BaseText, Optional[BaseText])](pair)
               Element(label, attributes.updated(key, value), children, foreign)
 
           . of[this.Topic]
@@ -2339,7 +2336,7 @@ object Html extends Tag.Container
             case Unset => Element(label, attributes.removed(name.tt), children, foreign)
 
             case pair =>
-              val (key, value) = pair.asInstanceOf[(BaseText, Optional[BaseText])]
+              val (key, value) = Universal.cast[(BaseText, Optional[BaseText])](pair)
               Element(label, attributes.updated(key, value), children, foreign)
 
           . of[this.Topic]
@@ -2353,7 +2350,6 @@ object Html extends Tag.Container
 
   case class Fragment(nodes: Node*) extends Html:
     override def hashCode: Int = if nodes.length == 1 then nodes(0).hashCode else nodes.hashCode
-    override def toString(): String = this.show.s
 
     override def equals(that: Any): Boolean = that match
       case Fragment(nodes0*) => nodes0 == nodes
@@ -2378,11 +2374,12 @@ sealed into trait Html extends Topical, Documentary, Formal:
   type Chunks = Text
   type Form <: Dom
 
-  private[honeycomb] def of[topic <: Label]: this.type of topic = asInstanceOf[this.type of topic]
-  private[honeycomb] def in[form]: this.type in form = asInstanceOf[this.type in form]
+  private[honeycomb] def of[topic <: Label]: this.type of topic = Universal.cast[this.type of topic]
+    ( this )
+  private[honeycomb] def in[form]: this.type in form = Universal.cast[this.type in form](this)
 
   private[honeycomb] def over[transport <: Label]: this.type over transport =
-    asInstanceOf[this.type over transport]
+    Universal.cast[this.type over transport](this)
 
   def / (tag: Tag): Html.Fragment of tag.Topic in tag.Form =
     Html.Fragment().of[tag.Topic].in[tag.Form]

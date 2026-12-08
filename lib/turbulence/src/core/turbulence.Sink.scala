@@ -57,7 +57,7 @@ object Sink:
     // SAM expansion turns this given into an anonymous class that hides the
     // evidence; the pure thunk empties the capture.
     // [anon-fresh-field] scala.js SAM anonymous class hides tactic evidence
-    val cut: () -> AnyRef = caps.unsafe.unsafeAssumePure: () => streamCut.asInstanceOf[AnyRef]
+    val cut: () -> AnyRef = caps.unsafe.unsafeAssumePure: () => Universal.cast[AnyRef](streamCut)
 
     value =>
       new Intake[Data]:
@@ -70,7 +70,7 @@ object Sink:
         private var broken: Boolean = false
 
         def demand: Credit = Credit(if broken then 0 else Long.MaxValue)
-        protected def buffer0: AnyRef = storage.asInstanceOf[AnyRef]
+        protected def buffer0: AnyRef = Universal.cast[AnyRef](storage)
         def mark: Int = mark0
 
         update def reserve(min: Int): Int =
@@ -95,7 +95,7 @@ object Sink:
           val written: Long = total
 
           try value.close() catch case _: ji.IOException =>
-            raise(Truncation.Error(written.b))(using cut().asInstanceOf[Emit[Truncation.Error]^])
+            raise(Truncation.Error(written.b))(using Universal.cast[Emit[Truncation.Error]^](cut()))
 
         private update def drain(): Unit =
           if mark0 > 0 && !broken then
@@ -109,7 +109,7 @@ object Sink:
               { val written: Long = total
 
                 raise(Truncation.Error(written.b))
-                  ( using cut().asInstanceOf[Emit[Truncation.Error]^] ) }
+                  ( using Universal.cast[Emit[Truncation.Error]^](cut()) ) }
 
           mark0 = 0
 
@@ -119,7 +119,7 @@ object Sink:
     // SAM expansion turns this given into an anonymous class that hides the
     // evidence; the pure thunk empties the capture.
     // [anon-fresh-field] scala.js SAM anonymous class hides tactic evidence
-    val cut: () -> AnyRef = caps.unsafe.unsafeAssumePure: () => streamCut.asInstanceOf[AnyRef]
+    val cut: () -> AnyRef = caps.unsafe.unsafeAssumePure: () => Universal.cast[AnyRef](streamCut)
 
     value =>
       new Intake[Data]:
@@ -132,7 +132,7 @@ object Sink:
         private var broken: Boolean = false
 
         def demand: Credit = Credit(if broken then 0 else Long.MaxValue)
-        protected def buffer0: AnyRef = storage.asInstanceOf[AnyRef]
+        protected def buffer0: AnyRef = Universal.cast[AnyRef](storage)
         def mark: Int = mark0
 
         update def reserve(min: Int): Int =
@@ -154,7 +154,7 @@ object Sink:
           val written: Long = total
 
           try value.close() catch case _: Exception =>
-            raise(Truncation.Error(written.b))(using cut().asInstanceOf[Emit[Truncation.Error]^])
+            raise(Truncation.Error(written.b))(using Universal.cast[Emit[Truncation.Error]^](cut()))
 
         private update def drain(): Unit =
           if mark0 > 0 && !broken then
@@ -168,7 +168,7 @@ object Sink:
                   { val written: Long = total
 
                     raise(Truncation.Error(written.b))
-                      ( using cut().asInstanceOf[Emit[Truncation.Error]^] ) }
+                      ( using Universal.cast[Emit[Truncation.Error]^](cut()) ) }
 
               total += mark0
             catch case _: Exception =>
@@ -177,7 +177,7 @@ object Sink:
               { val written: Long = total
 
                 raise(Truncation.Error(written.b))
-                  ( using cut().asInstanceOf[Emit[Truncation.Error]^] ) }
+                  ( using Universal.cast[Emit[Truncation.Error]^](cut()) ) }
 
           mark0 = 0
 
@@ -197,7 +197,7 @@ object Sink:
       // [abstract-storage] cast-erased abstract Storage field in anonymous Intake
       @caps.unsafe.untrackedCaptures
       private val storage: addressable0.Storage =
-        addressable0.allocate(block).asInstanceOf[addressable0.Storage]
+        Universal.cast[addressable0.Storage](addressable0.allocate(block))
 
       private var mark0: Int = 0
       private var chunks: List[medium] = Nil
@@ -206,7 +206,7 @@ object Sink:
       // hands them to `write`, so it truly accepts everything — a bound here
       // would be a fiction, not backpressure.
       def demand: Credit = Credit(Long.MaxValue)
-      protected def buffer0: AnyRef = storage.asInstanceOf[AnyRef]
+      protected def buffer0: AnyRef = Universal.cast[AnyRef](storage)
       def mark: Int = mark0
 
       update def reserve(min: Int): Int =

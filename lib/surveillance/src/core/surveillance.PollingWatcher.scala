@@ -81,7 +81,7 @@ extends Watcher uses parasite.unsupervised:
       spool:     Relay[Watch.Event] )
   :   Unit =
 
-    val base = directory.toString.show
+    val base = pathText(directory)
 
     current.each: (name, entry) =>
       previous(name) match

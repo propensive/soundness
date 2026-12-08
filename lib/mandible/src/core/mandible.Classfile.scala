@@ -62,7 +62,7 @@ object Classfile:
   // `Method#bytecode`, which raises the same error.
   def apply(data: Data): Classfile raises Error =
     try
-      val model = jlc.ClassFile.of().nn.parse(data.asInstanceOf[scala.Array[Byte]]).nn
+      val model = jlc.ClassFile.of().nn.parse(Universal.cast[scala.Array[Byte]](data)).nn
       model.attributes.nn
       model.methods.nn
       new Classfile(model)
@@ -93,7 +93,7 @@ class Classfile private (model: jlc.ClassModel):
         String(attribute.contents.nn, StandardCharsets.UTF_8).tt
 
   class Method(model: jlc.MethodModel):
-    def name: Text = model.methodName.nn.toString.tt
+    def name: Text = model.methodName.nn.stringValue.nn.tt
 
     // The JDK decodes a method's code only when it is asked for, so this is where a malformed
     // code attribute shows: as the JDK's `IllegalArgumentException`, or as one of the failures
@@ -177,7 +177,7 @@ class Classfile private (model: jlc.ClassModel):
                   recur(todo, line, done, resetStack, count)
 
                 case other =>
-                  panic(m"did not handle ${other.toString.tt}")
+                  panic(m"did not handle ${Universal.toString(other).tt}")
 
 
         val instructions = recur(elements, Unset, Nil, Nil, 0)

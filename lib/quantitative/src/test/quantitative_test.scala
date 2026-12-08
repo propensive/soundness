@@ -486,11 +486,11 @@ object Tests extends Suite("units", m"Quantitative Tests"):
       . assert(_ == t"30.0 °F")
 
       test(m"Check stored Celsius value"):
-        Celsius(30).toString.show
+        Universal.toString(Celsius(30)).show
       . assert(_ == t"303.15")
 
       test(m"Check stored Fahrenheit value"):
-        Fahrenheit(32).toString.show
+        Universal.toString(Fahrenheit(32)).show
       . assert(_ == t"273.15")
 
       test(m"Convert Fahrenheit value to Kelvin"):

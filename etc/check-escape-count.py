@@ -7,7 +7,7 @@ Counts, per file, every place the capture checker is overruled by hand — the f
 `!!`, the erased-evidence operator over `unsafeErasedValue`). It also counts the casts that
 move a capability past the checker without any hatch: a cast to `AnyRef`, the "neutral carrier"
 that a capability is stored as and later recovered from, and a cast whose target type carries a
-capture set (`x.asInstanceOf[Reader^]`), which reasserts one.
+capture set (`Universal.cast[Reader^](x)`), which reasserts one.
 A file may never gain more of any of them than `etc/escape-baseline.tsv` records; when a change
 removes some, run with `--update` to lower the baseline and lock the improvement in.
 
@@ -57,7 +57,7 @@ WRAPPERS = [
 ]
 
 # Casts are counted by their type argument, read with balanced brackets, since a capturing target
-# type is often nested (`asInstanceOf[(Stream[Text] over Credit)^]`).
+# type is often nested (`Universal.cast[(Stream[Text] over Credit)^](…)`).
 CASTS = ['anyRefCast', 'captureCast']
 
 # The `.stdlib` bridge and its shapes. A continuation line writes the bridge as `. stdlib`, so
@@ -138,12 +138,16 @@ def tagged(raw, index):
   return None
 
 
+# A cast is written `Universal.cast[T](value)`: `asInstanceOf` is hidden under `-Zbare-any`.
+CAST = 'Universal.cast['
+
+
 def casts(line):
   found = []
   start = 0
 
-  while (begin := line.find('.asInstanceOf[', start)) >= 0:
-    end = begin+len('.asInstanceOf[')
+  while (begin := line.find(CAST, start)) >= 0:
+    end = begin+len(CAST)
     depth = 1
 
     while end < len(line) and depth:
@@ -151,7 +155,7 @@ def casts(line):
       elif line[end] == ']': depth -= 1
       end += 1
 
-    found.append(line[begin+len('.asInstanceOf['):end-1])
+    found.append(line[begin+len(CAST):end-1])
     start = end
 
   return found

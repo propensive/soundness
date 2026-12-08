@@ -42,4 +42,4 @@ object Bounded:
   private val instance: Bounded[Any, Any] = Bounded()
 
   given bounded: [subtype] => Bounded[subtype, subtype] =
-    instance.asInstanceOf[Bounded[subtype, subtype]]
+    Universal.cast[Bounded[subtype, subtype]](instance)

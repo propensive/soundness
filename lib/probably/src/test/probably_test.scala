@@ -90,7 +90,7 @@ object Tests extends Suite("testing", m"Probably Tests"):
   // a directory of classes or a jar.
   def indexed(source: Text): List[Text] =
     val location =
-      java.io.File(getClass.getProtectionDomain.nn.getCodeSource.nn.getLocation.nn.toURI)
+      java.io.File(runtimeClass(this).getProtectionDomain.nn.getCodeSource.nn.getLocation.nn.toURI)
 
     val directory = "META-INF/probably/tests/"
     def lines(bytes: scala.Array[Byte]): List[Text] = String(bytes, "UTF-8").tt.cut(t"\n")
@@ -239,7 +239,7 @@ object Tests extends Suite("testing", m"Probably Tests"):
         // open the collectors a host would leave to the runner, and drain first what anything
         // before them left behind.
         test(m"a test is credited with what it reaches and nothing else"):
-          Instrumenter.activate(getClass.getClassLoader.nn)
+          Instrumenter.activate(runtimeClass(this).getClassLoader.nn)
           val casket: Lottery = probed.make(5)
           probed.drained()
           val portia = Coverage.enter("portia")

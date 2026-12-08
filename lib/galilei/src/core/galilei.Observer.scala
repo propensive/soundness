@@ -41,6 +41,7 @@ import anticipation.*
 import contingency.*
 import fulminate.*
 import prepositional.*
+import rudiments.*
 import serpentine.*
 import turbulence.*
 import vacuous.*
@@ -104,6 +105,8 @@ object Observer:
     @caps.unsafe.untrackedCaptures
     private var current: Version | Null = null
 
+    private val mutex: Mutex = Mutex()
+
     // Maps whatever the name leads to, with its edition. The name can be moved onto between
     // the two being read, so the edition is taken on either side of the mapping, and the
     // mapping kept only if they agree.
@@ -125,9 +128,9 @@ object Observer:
 
     private[galilei] def open()(using Tactic[Io.Error]): Unit =
       val version = acquire()
-      synchronized { current = version }
+      mutex { current = version }
 
-    private[galilei] def close(): Unit = synchronized:
+    private[galilei] def close(): Unit = mutex:
       val version = current
 
       if version != null then
@@ -135,15 +138,15 @@ object Observer:
         release(version)
         current = null
 
-    def edition: Edition = synchronized(current.nn.edition)
+    def edition: Edition = mutex(current.nn.edition)
 
     def map[result](lambda: Offheap^ => result): result =
-      val version: Version = synchronized:
+      val version: Version = mutex:
         val held = current.nn
         held.readers.incrementAndGet()
         held
 
-      try lambda(version.mapping) finally synchronized:
+      try lambda(version.mapping) finally mutex:
         version.readers.decrementAndGet()
         release(version)
 
@@ -151,7 +154,7 @@ object Observer:
       if editionOf(path, backend) == edition then false else
         val version = acquire()
 
-        synchronized:
+        mutex:
           val previous = current
 
           if previous != null && previous.edition == version.edition then

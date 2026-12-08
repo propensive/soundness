@@ -65,7 +65,7 @@ object angleInternal:
     // Degrees at full precision, unlike `angleShowable`, which fixes one decimal place because
     // it is for display: an inspection which rounded would hide the state it exists to show.
     given inspectable: [angle <: Angle] => angle is Inspectable = angle =>
-      ((angle: Angle).degrees.toString+"°").tt
+      (Text((angle: Angle).degrees).s+"°").tt
 
   extension (angle: Angle)
     def degrees: Double = angle*180/π

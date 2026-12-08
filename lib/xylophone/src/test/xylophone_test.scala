@@ -553,7 +553,7 @@ object Tests extends Suite("xml", m"Xylophone tests"):
     suite(m"Position ranges"):
       def focus(input: Text): Text =
         val error = capture[Parse.Error](input.read[Xml])
-        val pos = error.position.asInstanceOf[Xml.Position]
+        val pos = Universal.cast[Xml.Position](error.position)
         val start = pos.offset.or(0)
         val length = pos.length.or(0)
         input.s.substring(start, (start + length).min(input.s.length)).nn.tt
@@ -575,8 +575,10 @@ object Tests extends Suite("xml", m"Xylophone tests"):
       . assert(_.s.contains("x"))
 
       test(m"Position ranges are non-empty for parse errors"):
-        capture[Parse.Error](t"<a></b>".read[Xml])
-        . position.asInstanceOf[Xml.Position].length
+        Universal.cast[Xml.Position]:
+          capture[Parse.Error](t"<a></b>".read[Xml])
+          . position
+        . length
       . assert(_ != Unset)
 
 
@@ -996,7 +998,7 @@ object Tests extends Suite("xml", m"Xylophone tests"):
       def pushed(document: Document[Xml])(using Xml.Formatting): Text =
         val builder = new java.lang.StringBuilder()
         Xml.emit[Text](document, chunk => builder.append(chunk.s))
-        builder.toString.tt
+        Universal.toString(builder).tt
 
       def lent(document: Document[Xml])(using Xml.Formatting): scala.Array[Byte] =
         val out = new java.io.ByteArrayOutputStream()
@@ -1004,14 +1006,14 @@ object Tests extends Suite("xml", m"Xylophone tests"):
         Xml.lend(document): region =>
           interval =>
             val extent: Interval = interval
-            val raw = unsafely(region.unsafeRaw.asInstanceOf[scala.Array[Byte]])
+            val raw = unsafely(Universal.cast[scala.Array[Byte]](region.unsafeRaw))
             out.write(raw, extent.start.n0, extent.size)
 
         out.toByteArray.nn
 
       def encoded(document: Document[Xml])(using Xml.Formatting): scala.Array[Byte] =
         val out = new java.io.ByteArrayOutputStream()
-        Xml.emit[Data](document, chunk => out.write(chunk.asInstanceOf[scala.Array[Byte]]))
+        Xml.emit[Data](document, chunk => out.write(Universal.cast[scala.Array[Byte]](chunk)))
         out.toByteArray.nn
 
       def utf8(text: Text): scala.Array[Byte] = text.s.getBytes("UTF-8").nn
@@ -1270,7 +1272,7 @@ object Tests extends Suite("xml", m"Xylophone tests"):
       // The bytes as two chunks, cut at `at` — inside a multi-byte sequence, for the
       // refill-boundary tests.
       def split(bytes: Data, at: Int): Chain[Data] =
-        val raw = bytes.asInstanceOf[scala.Array[Byte]]
+        val raw = Universal.cast[scala.Array[Byte]](bytes)
         Chain
           ( Array.unsafeFrozen(java.util.Arrays.copyOfRange(raw, 0, at).nn),
             Array.unsafeFrozen(java.util.Arrays.copyOfRange(raw, at, raw.length).nn) )
@@ -1337,14 +1339,14 @@ object Tests extends Suite("xml", m"Xylophone tests"):
       test(m"Text-source error offsets are char offsets"):
         val input = t"<a>é😀</b>"
         val error = capture[Parse.Error](input.read[Xml])
-        val pos = error.position.asInstanceOf[Xml.Position]
+        val pos = Universal.cast[Xml.Position](error.position)
         val start = pos.offset.or(0)
         input.s.substring(start, (start + pos.length.or(0)).min(input.s.length)).nn.tt
       . assert(_.s.contains("b"))
 
       test(m"Byte-source error offsets are byte offsets"):
         val error = capture[Parse.Error](utf8(t"<a>é😀</b>").read[Xml])
-        error.position.asInstanceOf[Xml.Position].offset
+        Universal.cast[Xml.Position](error.position).offset
       . assert(_ == 11)
 
     suite(m"Document load tests"):

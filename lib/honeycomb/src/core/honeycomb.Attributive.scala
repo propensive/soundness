@@ -56,7 +56,7 @@ object Attributive:
 
   given int: Int is Attributive to Whatwg.Integral = _ -> _.show
   given posInt: Int is Attributive to Whatwg.PositiveInt = _ -> _.show
-  given double: Double is Attributive to Whatwg.Decimal = _ -> _.toString.tt
+  given double: Double is Attributive to Whatwg.Decimal = _ -> Text(_)
   given domId: (Name[DomId] is Attributive to Whatwg.Id) = _ -> _
   given cssClass: (Name[CssClass] is Attributive to Whatwg.CssClassList) = _ -> _
   // An empty list of classes or IDs omits the attribute, as `boolean` does for `false`

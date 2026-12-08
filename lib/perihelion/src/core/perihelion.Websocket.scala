@@ -169,7 +169,7 @@ object Websocket:
 
       val spring: Spring[Data]^ = new Spring[Data]:
         def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
-          inbound.asInstanceOf[(Stream[Data] over Credit)^]
+          Universal.cast[(Stream[Data] over Credit)^](inbound)
 
       val stream = Reader(spring, channel).messages.map(_.bytes)
 
@@ -417,20 +417,21 @@ object Websocket:
     // single consumer of the reader endpoint.
     // Cast whole: a tuple binding of the two exclusive endpoints would place
     // both in one inferred type, which separation checking rejects.
-    private val endpoints: (AnyRef, AnyRef) = Conduit[Data]().asInstanceOf[(AnyRef, AnyRef)]
+    private val endpoints: (AnyRef, AnyRef) = Universal.cast[(AnyRef, AnyRef)](Conduit[Data]())
+    private val mutex: Mutex = Mutex()
 
     private def intake: (Intake[Data] over Credit)^ =
-      endpoints(0).asInstanceOf[(Intake[Data] over Credit)^]
+      Universal.cast[(Intake[Data] over Credit)^](endpoints(0))
 
     // The single reader endpoint: consumed exactly once, by the pump that writes
     // the upgraded connection's outgoing bytes.
     private[perihelion] def stream: (Stream[Data] over Credit)^ =
-      endpoints(1).asInstanceOf[(Stream[Data] over Credit)^]
+      Universal.cast[(Stream[Data] over Credit)^](endpoints(1))
 
     // Mask each frame once, here, on its way out: every frame reaching the conduit
     // is already complete and unmasked (a Reader auto-reply, a handler `Reply`, a
     // `send`, or a `close`), so a client masks it and a server passes it through.
-    private[perihelion] def enqueue(frame: Data): Unit = synchronized:
+    private[perihelion] def enqueue(frame: Data): Unit = mutex:
       intake.put(masking.outbound(frame))
       // Flushed per frame: the conduit otherwise buffers a full block before
       // publishing, but an interactive protocol must deliver each frame promptly.
@@ -441,7 +442,7 @@ object Websocket:
       // One message serializes to one complete frame; see `Transmissible`.
       enqueue(Message.transmissible.serialize(message).memoize)
 
-    def stop(): Unit = synchronized(intake.finish())
+    def stop(): Unit = mutex(intake.finish())
 
     def close(code: Int = 1000): Unit logs Websocket.Event =
       Log.info(Websocket.Event.Closed(code))
@@ -467,8 +468,8 @@ object Websocket:
           given Diagnostics = error.diagnostics
           Websocket.Error(Websocket.Error.Reason.Truncated)
 
-        val cursorRef: AnyRef = Cursor[Data](body()).asInstanceOf[AnyRef]
-        inline def cursor: Cursor[Data, {}]^ = cursorRef.asInstanceOf[Cursor[Data, {}]^]
+        val cursorRef: AnyRef = Universal.cast[AnyRef](Cursor[Data](body()))
+        inline def cursor: Cursor[Data, {}]^ = Universal.cast[Cursor[Data, {}]^](cursorRef)
 
         // Validate `data` as UTF-8. `whole` marks a complete message, where a
         // trailing partial multi-byte sequence is an error; for a fragment prefix it
@@ -558,14 +559,14 @@ class Websocket[message, state]
     // Bound before the fiber spawns: the async body must not capture the
     // instance under construction, so everything it needs becomes a local.
     val channel0 = channel
-    val bodyRef: AnyRef = request.body.asInstanceOf[AnyRef]
+    val bodyRef: AnyRef = Universal.cast[AnyRef](request.body)
     val initial0 = initial
-    val decodeRef: AnyRef = decode.asInstanceOf[AnyRef]
+    val decodeRef: AnyRef = Universal.cast[AnyRef](decode)
     // A neutral reference: a capability-typed binding of the handler would hide
     // it from the recursive loop under the statement rule. Repackaged as a plain
     // curried function since a context function cannot be bound unapplied.
     val handleRef: AnyRef =
-      { (s: state) => (m: message) => handle(using s)(m) }.asInstanceOf[AnyRef]
+      Universal.cast[AnyRef]({ (s: state) => (m: message) => handle(using s)(m) })
 
     async:
       recover:
@@ -582,8 +583,8 @@ class Websocket[message, state]
           messages.flow(channel0.stop() yet state):
             Log.fine(Websocket.Event.Received(next.bytes.length))
 
-            handleRef.asInstanceOf[state => message => Control[state]]
-              (state)(decodeRef.asInstanceOf[Message => message](next)) match
+            Universal.cast[state => message => Control[state]](handleRef)
+              (state)(Universal.cast[Message => message](decodeRef)(next)) match
               case Continue(state2) =>
                 loop(more, state2.or(state))
 
@@ -600,4 +601,4 @@ class Websocket[message, state]
                 channel0.stop()
                 state2.or(state)
 
-        loop(Reader(bodyRef.asInstanceOf[Spring[Data]^], channel0).messages, initial0)
+        loop(Reader(Universal.cast[Spring[Data]^](bodyRef), channel0).messages, initial0)

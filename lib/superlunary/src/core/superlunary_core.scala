@@ -59,11 +59,11 @@ package embeddings:
           val cached = array(${Expr(allocation)})
 
           if cached.isInstanceOf[References.Boxed]
-          then cached.asInstanceOf[References.Boxed].value.asInstanceOf[value]
+          then Universal.cast[value](Universal.cast[References.Boxed](cached).value)
           else
             // The transport was embedded by this same `Stageable`, so it extracts.
             val extracted =
-              unsafely(stageable.extract[value](cached.asInstanceOf[refs.Transport]))
+              unsafely(stageable.extract[value](Universal.cast[refs.Transport](cached)))
 
             array(${Expr(allocation)}) = References.Boxed(extracted)
             extracted

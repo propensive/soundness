@@ -114,14 +114,14 @@ private[cataclysm] object CssParser:
     private def node(): Node =
       val line = cursor.line
       val column = cursor.column
-      val buf = java.lang.StringBuilder()
+      val buf = TextBuilder()
       var depth = 0
       var colonAt = -1
       var block = false
       var scanning = true
 
       def whitespace(): Unit =
-        if buf.length > 0 && buf.charAt(buf.length - 1) != ' ' then buf.append(' ')
+        if buf.length > 0 && buf.at(buf.length - 1) != ' ' then buf.append(' ')
 
       while scanning do
         val datum = cursor.peek
@@ -181,7 +181,7 @@ private[cataclysm] object CssParser:
               buf.append(other)
               cursor.advance()
 
-      val text = buf.toString.nn.tt.trim
+      val text = buf().trim
 
       if block then
         val enclosing = descriptive
@@ -204,8 +204,8 @@ private[cataclysm] object CssParser:
         val (name, prelude) = atRule(text)
         Node.At(name, prelude, Unset)
       else if colonAt >= 0 then
-        val property = buf.substring(0, colonAt).nn.tt.trim
-        val value = buf.substring(colonAt + 1).nn.tt.trim
+        val property = buf.slice(0, colonAt).trim
+        val value = buf.slice(colonAt + 1, buf.length).trim
         if validating then validate(property, value, line, column)
         Node.Declaration(property, value)
       else
@@ -294,7 +294,7 @@ private[cataclysm] object CssParser:
 
     // Consume the body of a quoted string verbatim into `buf`; the opening
     // quote is already appended and read.
-    private def string(quote: Char, buf: java.lang.StringBuilder): Unit =
+    private def string(quote: Char, buf: TextBuilder): Unit =
       var scanning = true
 
       while scanning do

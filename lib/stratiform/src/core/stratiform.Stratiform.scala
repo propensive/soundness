@@ -67,7 +67,7 @@ object Stratiform:
   private def located(selection: Term of Tel, position: Type, root: Type): Macro[Tel] =
     Type.Refinement(Type.Refinement(Type[Tel], t"Topic", position), t"Origin", root)
     . absolve match
-      case '[type result <: Tel; result] => '{$selection.asInstanceOf[result]}
+      case '[type result <: Tel; result] => '{Universal.cast[result]($selection)}
 
   // The single ordered-collection element type of `tpe`, if it is one.
   private def elementType(tpe: Type)(using Quotes): Optional[Type] =

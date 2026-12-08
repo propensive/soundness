@@ -80,7 +80,7 @@ object Traversable extends Traversable2:
   // the receiver admits the whole read-only spectrum. Capture-set polymorphism (rather
   // than a fixed `any.rd` bound) lets boxed capture variables instantiate too.
   given frozenArray: [element, refs^] => (Array[element]^{refs}) is Traversable by element =
-    array => Iterator.array(array.asInstanceOf[scala.Array[element]])
+    array => Iterator.array(Universal.cast[scala.Array[element]](array))
 
   // A `Sized` array is its own instance rather than a subtype-parametric widening of the one
   // above: a type variable bounded by a capturing type is elaborated as `array^{any.rd}`, so
@@ -88,7 +88,7 @@ object Traversable extends Traversable2:
   // (`Array[Int]^{} is Traversable`). Spelling the brand in the Self keeps the shape exact.
   given sizedFrozenArray: [element, refs^, length <: Int]
   =>  (Array[element]^{refs} & Sized[length]) is Traversable by element =
-    array => Iterator.array(array.asInstanceOf[scala.Array[element]])
+    array => Iterator.array(Universal.cast[scala.Array[element]](array))
 
   // Java collections traverse through `.asScala`, so `javaCollection.to[List]` (and `[Set]`,
   // `[Map]`, …) work with no explicit conversion — the builder is the standard-library converter.

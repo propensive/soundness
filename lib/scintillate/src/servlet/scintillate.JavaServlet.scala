@@ -89,7 +89,7 @@ open class JavaServlet(handle: Http.Connection => Http.Response) extends jsh.Htt
     // re-typed at each use site.
     val in: AnyRef = request.getInputStream().nn
     val servletResponse0: AnyRef = servletResponse
-    val streamError0: AnyRef = summon[Tactic[Truncation.Error]].asInstanceOf[AnyRef]
+    val streamError0: AnyRef = Universal.cast[AnyRef](summon[Tactic[Truncation.Error]])
 
     val httpRequest =
       Http.Request
@@ -100,12 +100,12 @@ open class JavaServlet(handle: Http.Connection => Http.Response) extends jsh.Htt
           body        =
             new Spring[Data]:
               def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
-                Streamable.inputStream.stream(in.asInstanceOf[ji.InputStream]),
+                Streamable.inputStream.stream(Universal.cast[ji.InputStream](in)),
           textHeaders = headers )
 
     val respond: Http.Connection.Respond^ = new Http.Connection.Respond:
       def apply(response: Http.Response^)(using Tactic[Truncation.Error]): Unit =
-        val servletResponse1 = servletResponse0.asInstanceOf[jsh.HttpServletResponse]
+        val servletResponse1 = Universal.cast[jsh.HttpServletResponse](servletResponse0)
         servletResponse1.setStatus(response.status.code)
 
         response.textHeaders.each:

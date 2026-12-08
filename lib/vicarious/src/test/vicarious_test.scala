@@ -68,7 +68,7 @@ object Tests extends Suite("proxy", m"Vicarious Tests"):
       . assert(_ == Set("opponent.name", "challenger.age"))
 
       test(m"Specific stores the instance for a path"):
-        duelSpecific.instances("opponent.name").asInstanceOf[AnyRef] eq nameCodec
+        Universal.eq(Universal.cast[AnyRef](duelSpecific.instances("opponent.name")), nameCodec)
       . assert(identity(_))
 
       test(m"An invalid field path does not compile"):
@@ -89,9 +89,9 @@ object Tests extends Suite("proxy", m"Vicarious Tests"):
       val duel = Duel(Person("Tybalt", 24), Person("Mercutio", 26))
 
       test(m"A catalog has a value for the root and for every field"):
-        catalog(duel)([field] => (field: field) => field.toString).size
+        catalog(duel)([field] => (field: field) => Universal.toString(field)).size
       . assert(_ == 7)
 
       test(m"A catalog's values are in depth-first order"):
-        catalog(duel)([field] => (field: field) => field.toString).values.readUnchecked(5)
+        catalog(duel)([field] => (field: field) => Universal.toString(field)).values.readUnchecked(5)
       . assert(_ == "Mercutio")

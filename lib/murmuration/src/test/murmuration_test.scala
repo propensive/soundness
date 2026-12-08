@@ -121,7 +121,7 @@ object Tests extends Suite("collections", m"Murmuration tests"):
       . assert(_ == Set(2, 4, 6))
 
       test(m"mapping may change the element type"):
-        List(1, 2).map(_.toString.tt)
+        List(1, 2).map(Universal.toString(_).tt)
       . assert(_ == List(t"1", t"2"))
 
       // A `Map` is `Mappable` over its *values*: mapping preserves the keys, which is the whole
@@ -1114,7 +1114,7 @@ object Tests extends Suite("collections", m"Murmuration tests"):
       . assert(_ == (100, List.range(0, 100)))
 
     suite(m"Shapes rebuilt in the table of their elements"):
-      def table(collection: Any): Text = collection.getClass.getSimpleName.nn.tt
+      def table(collection: Any): Text = runtimeClass(collection).getSimpleName.nn.tt
 
       val lines: List[Int] = List.range(1, 41)
       val parts: List[Text] = List(t"Lear", t"Kent", t"Edgar", t"Edmund", t"Regan", t"Goneril")

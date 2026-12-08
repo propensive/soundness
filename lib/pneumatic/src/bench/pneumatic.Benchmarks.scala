@@ -77,7 +77,7 @@ object Benchmarks extends Suite("compression-bench", m"Pneumatic benchmarks: XZ,
   // 4 MB of semi-compressible bytes: the same repeating low-period pattern as the turbulence
   // benchmarks, so the Gzip and Brotli rows here are comparable with those.
   lazy val pattern: Data = Data.fill(4 << 20)(i => ((i*31 + (i >> 6)) & 0xff).toByte)
-  lazy val patternArray: scala.Array[Byte] = pattern.asInstanceOf[scala.Array[Byte]]
+  lazy val patternArray: scala.Array[Byte] = Universal.cast[scala.Array[Byte]](pattern)
 
   // ~4 MB of prose-shaped text: words drawn from a small vocabulary by a fixed linear
   // congruential generator, so every run compresses exactly the same bytes.
@@ -106,13 +106,13 @@ object Benchmarks extends Suite("compression-bench", m"Pneumatic benchmarks: XZ,
         sentence = 0
       else builder.append(' ')
 
-    Data(builder.toString.getBytes("UTF-8").nn*)
+    Data(String(builder).getBytes("UTF-8").nn*)
 
-  lazy val textArray: scala.Array[Byte] = text.asInstanceOf[scala.Array[Byte]]
+  lazy val textArray: scala.Array[Byte] = Universal.cast[scala.Array[Byte]](text)
 
   // The corpora pre-compressed by each codec, for the decompression rows.
   lazy val xzPattern: Data = pattern.stream.compress[Xz].memoize
-  lazy val xzPatternArray: scala.Array[Byte] = xzPattern.asInstanceOf[scala.Array[Byte]]
+  lazy val xzPatternArray: scala.Array[Byte] = Universal.cast[scala.Array[Byte]](xzPattern)
   lazy val xzText: Data = text.stream.compress[Xz].memoize
 
   // The pattern corpus as an `.xz` stream with no integrity check, isolating the container
@@ -121,7 +121,7 @@ object Benchmarks extends Suite("compression-bench", m"Pneumatic benchmarks: XZ,
     val chunks = Xz.drive(XzCompressorEngine(Xz.DefaultPreset, XzCheck.None), Chain(pattern))
     Array.from(chunks.stdlib.map(_.stdlib).flatten)
 
-  lazy val xzTextArray: scala.Array[Byte] = xzText.asInstanceOf[scala.Array[Byte]]
+  lazy val xzTextArray: scala.Array[Byte] = Universal.cast[scala.Array[Byte]](xzText)
   lazy val lzma2Pattern: Data = pattern.stream.compress[Lzma2].memoize
   lazy val lzma2Text: Data = text.stream.compress[Lzma2].memoize
   lazy val lzwPattern: Data = pattern.stream.compress[Lzw].memoize

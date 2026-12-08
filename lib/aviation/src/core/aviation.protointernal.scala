@@ -85,18 +85,20 @@ object protointernal:
     given inspectable: [instant <: Instant] => instant is Inspectable = instant =>
       t"⧗${raw(instant)}"
 
-    def Min[transport]: Instant over transport = Long.MinValue.asInstanceOf[Instant over transport]
-    def Max[transport]: Instant over transport = Long.MaxValue.asInstanceOf[Instant over transport]
+    def Min[transport]: Instant over transport = Universal.cast[Instant over transport]
+      ( Long.MinValue )
+    def Max[transport]: Instant over transport = Universal.cast[Instant over transport]
+      ( Long.MaxValue )
 
     // Construct in an explicit chronometry from its raw tick value (grounding code uses
     // `Instant.of[Unix]` with epoch milliseconds; `monotonic` uses `Instant.of[Monotonic]` with
     // nanoseconds).
     def of[transport](ticks: Long): Instant over transport =
-      ticks.asInstanceOf[Instant over transport]
+      Universal.cast[Instant over transport](ticks)
 
     // Construct in the import-selected default chronometry.
     def apply(millis: Long)(using ambient: Chronometry.Ambient): Instant over ambient.Transport =
-      millis.asInstanceOf[Instant over ambient.Transport]
+      Universal.cast[Instant over ambient.Transport](millis)
 
     inline given underlying: [transport] => Underlying[Instant over transport, Long] = !!
 
@@ -110,7 +112,7 @@ object protointernal:
         type Origin = Long
         type Result = Long
         type Domain = Instants
-        def apply(long: Long): Self = long.asInstanceOf[Self]
+        def apply(long: Long): Self = Universal.cast[Self](long)
         def genericize(instant: Self): Long = raw(instant)
 
     inline given orderable: [transport] => (Instant over transport) is Orderable:
@@ -124,7 +126,7 @@ object protointernal:
         if left.long == right.long then !strict else (left.long < right.long) ^ greaterThan
 
     given comparable: [transport] => (Instant over transport) is Comparable =
-      Comparable.long.asInstanceOf[(Instant over transport) is Comparable]
+      Universal.cast[(Instant over transport) is Comparable](Comparable.long)
 
     // Arithmetic converts a `Duration` (seconds) to the timeline's own ticks via its `Resolution`,
     // so it works whatever the resolution (milliseconds for `Unix`/`Tai`, nanoseconds for

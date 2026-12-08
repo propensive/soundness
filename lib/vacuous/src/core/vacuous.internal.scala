@@ -43,7 +43,7 @@ import prepositional.*
 object internal:
   def check[value: Lucid]: Macro[Optionality[value]] =
     if Type[Unset.type] <:< Type[value].widen
-    then '{null.asInstanceOf[Optionality[value]]}
+    then '{Universal.cast[Optionality[value]](null)}
     else halt(20, 3, m"the type ${Type[value].widen.show} is not an `Optional`")
 
   def concrete[typeRef: Lucid]: Macro[typeRef is Concrete] =
@@ -136,4 +136,4 @@ object internal:
       case optimized: Term => optimized.narrow[Any]
       case _               => fallback.narrow[Any]
 
-    '{$optimized.asInstanceOf[value]}
+    '{Universal.cast[value]($optimized)}

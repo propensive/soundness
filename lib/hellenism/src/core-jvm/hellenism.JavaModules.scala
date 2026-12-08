@@ -79,7 +79,7 @@ private[hellenism] trait JavaModules:
 
       try
         stream.forEach: file =>
-          val name = file.nn.getFileName.nn.toString.dropRight(6)
+          val name = Universal.toString(file.nn.getFileName.nn).dropRight(6)
           if name != "module-info" && name != "package-info" then names += name
       finally stream.close()
 

@@ -363,32 +363,32 @@ object atomicMacros:
 
     analyse(transition, numeric = false) match
       case Shape.Identity =>
-        '{$atomic.get().asInstanceOf[value]}
+        '{Universal.cast[value]($atomic.get())}
 
       case Shape.Constant(operand) =>
         val supplied = operand.narrow[value]
 
-        if prior then '{$atomic.getAndSet($supplied).asInstanceOf[value]}
+        if prior then '{Universal.cast[value]($atomic.getAndSet($supplied))}
         else '{$atomic.set($supplied); $supplied}
 
       case _ =>
         ' {
             val box = $atomic
-            var current: value = box.get().asInstanceOf[value]
+            var current: value = Universal.cast[value](box.get())
             var settled: Boolean = false
             var answer: value = current
 
             while !settled do
               val next: value = ${'{$transition(current)}.term.betaReduce}
 
-              if next.asInstanceOf[AnyRef] eq current.asInstanceOf[AnyRef] then
+              if Universal.eq(Universal.cast[AnyRef](next), Universal.cast[AnyRef](current)) then
                 answer = current
                 settled = true
               else if box.compareAndSet(current, next) then
                 answer = if ${Term(prior)} then current else next
                 settled = true
               else
-                current = box.get().asInstanceOf[value]
+                current = Universal.cast[value](box.get())
 
             answer
           }

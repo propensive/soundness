@@ -62,7 +62,7 @@ extension (interval: Interval)
   inline def unsafeAttested[within](within: within)(using erased unsafe: Unsafe)
   :   Interval in within.type =
 
-    interval.asInstanceOf[Interval in within.type]
+    Universal.cast[Interval in within.type](interval)
 
 extension [self](value: self)(using applicable: Applicable { type Self = self })
   inline def defines(index: applicable.Operand): Boolean = applicable.contains(value, index)
@@ -75,7 +75,8 @@ extension [self](value: self)(using applicable: Applicable { type Self = self })
   // immutable receivers on stable paths, like `within` and `at`'s confined branch. Not `inline`:
   // see the note on `prim`/`sec`/`ter` below (same capture-checking issue).
   def confine(index: applicable.Operand): Optional[applicable.Operand in value.type] =
-    if applicable.contains(value, index) then index.asInstanceOf[applicable.Operand in value.type]
+    if applicable.contains(value, index) then Universal.cast[applicable.Operand in value.type]
+      ( index )
     else Unset
 
   // The fused form of `confine` and `let`: the checked index reaches the lambda already confined,
@@ -88,7 +89,7 @@ extension [self](value: self)(using applicable: Applicable { type Self = self })
   :   Optional[result] =
 
     if applicable.contains(value, index)
-    then lambda(index.asInstanceOf[applicable.Operand in value.type])
+    then lambda(Universal.cast[applicable.Operand in value.type](index))
     else Unset
 
   // As `confine`, minus the check: mints `Operand in value.type` on the caller's word, gated by
@@ -100,7 +101,7 @@ extension [self](value: self)(using applicable: Applicable { type Self = self })
   def unsafeAttested(index: applicable.Operand)(using erased unsafe: Unsafe)
   :   applicable.Operand in value.type =
 
-    index.asInstanceOf[applicable.Operand in value.type]
+    Universal.cast[applicable.Operand in value.type](index)
 
   // The block-scoped form: the attestation's extent is the lambda —
   //     array.unsafeAttested(ordinal): ordinal => array(ordinal)   // total inside
@@ -108,7 +109,7 @@ extension [self](value: self)(using applicable: Applicable { type Self = self })
     (inline lambda: (applicable.Operand in value.type) => result)(using erased unsafe: Unsafe)
   :   result =
 
-    lambda(index.asInstanceOf[applicable.Operand in value.type])
+    lambda(Universal.cast[applicable.Operand in value.type](index))
 
 
   // A single `at` that dispatches at compile time on the index type: an index statically known to
@@ -127,10 +128,10 @@ extension [self](value: self)(using applicable: Applicable { type Self = self })
 
     summonFrom:
       case _: (`index` <:< (applicable.Operand in value.type)) =>
-        applicable.access(value, ordinal.asInstanceOf[applicable.Operand])
+        applicable.access(value, Universal.cast[applicable.Operand](ordinal))
 
       case _ =>
-        val key: applicable.Operand = ordinal.asInstanceOf[applicable.Operand]
+        val key: applicable.Operand = Universal.cast[applicable.Operand](ordinal)
 
         // A receiver whose instance can check and read in one probe (a map's) does; any other
         // is checked and then read, exactly as before. The question is asked of the instance
@@ -149,10 +150,10 @@ extension [self](value: self)(using applicable: Applicable { type Self = self })
 
     summonFrom:
       case _: (`index` <:< (applicable.Operand in value.type)) =>
-        applicable.access(value, ordinal.asInstanceOf[applicable.Operand])
+        applicable.access(value, Universal.cast[applicable.Operand](ordinal))
 
       case _ =>
-        val key: applicable.Operand = ordinal.asInstanceOf[applicable.Operand]
+        val key: applicable.Operand = Universal.cast[applicable.Operand](ordinal)
 
         // A receiver whose instance can check and read in one probe (a map's) does; any other
         // is checked and then read, exactly as before. The question is asked of the instance
@@ -172,7 +173,7 @@ extension [self](value: self)(using applicable: Applicable { type Self = self })
 extension [self](value: self)(using countable: Countable { type Self = self })
   def sized[length <: Int](using length: ValueOf[length]): Optional[self & Sized[length]] =
     if countable.size(value) == length.value
-    then value.asInstanceOf[self & Sized[length]]
+    then Universal.cast[self & Sized[length]](value)
     else Unset
 
 // A literal ordinal on a `Sized` array is confined at compile time: `sizedMacros.read` checks

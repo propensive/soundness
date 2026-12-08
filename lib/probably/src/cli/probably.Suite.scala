@@ -67,17 +67,17 @@ object Suite:
   // The id derived from a title: its letters and digits in lower case, with each run of
   // anything else as one `-`, and none at either end; `suite` if that leaves nothing.
   def derive(title: Text): Text =
-    val builder: StringBuilder = StringBuilder()
+    val builder: TextBuilder = TextBuilder()
 
     title.s.toLowerCase.nn.foreach: char =>
       if char.alphanumeric then builder.append(char)
-      else if builder.length > 0 && builder.charAt(builder.length - 1) != '-'
+      else if builder.length > 0 && builder.last != '-'
       then builder.append('-')
 
-    if builder.length > 0 && builder.charAt(builder.length - 1) == '-'
-    then builder.setLength(builder.length - 1)
+    if builder.length > 0 && builder.last == '-'
+    then builder.truncate(builder.length - 1)
 
-    if builder.length == 0 then t"suite" else builder.toString.tt
+    if builder.length == 0 then t"suite" else builder()
 
   // The plain-`java` entry point: a suite has no `main` (a host, normally fume, drives it through
   // `invoke`), so a repository wanting one — for CI, or for a host too old to read the jar's

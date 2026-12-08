@@ -59,7 +59,7 @@ object Stream:
 
     // Cast-erased optional carrier, as `Cursor` holds it.
     val backing0: Optional[AnyRef] =
-      addressable0.backing(value).asInstanceOf[Optional[AnyRef]]
+      Universal.cast[Optional[AnyRef]](addressable0.backing(value))
 
     new Stream[medium]:
       type Transport = Credit
@@ -69,8 +69,8 @@ object Stream:
       // [abstract-storage] abstract Storage in anonymous Stream
       @caps.unsafe.untrackedCaptures
       private val storage: addressable0.Storage =
-        backing0.or(addressable0.allocate(size.max(1)).asInstanceOf[AnyRef])
-        . asInstanceOf[addressable0.Storage]
+        Universal.cast[addressable0.Storage]:
+          backing0.or(Universal.cast[AnyRef](addressable0.allocate(size.max(1))))
       private var start0: Int = 0
       private var limit0: Int = 0
       private var loaded: Boolean = backing0.present
@@ -79,7 +79,7 @@ object Stream:
       // region ranges stay valid indefinitely — safe to share by reference.
       override def regionStable: Boolean = true
 
-      protected def storage0: AnyRef = storage.asInstanceOf[AnyRef]
+      protected def storage0: AnyRef = Universal.cast[AnyRef](storage)
       def start: Int = start0
       def limit: Int = limit0
       update def skip(count: Int): Unit = start0 += count
@@ -124,7 +124,7 @@ object Stream:
       // [abstract-storage] abstract Storage var in anonymous Stream
       @caps.unsafe.untrackedCaptures
       private var storage: addressable0.Storage =
-        addressable0.allocate(0).asInstanceOf[addressable0.Storage]
+        Universal.cast[addressable0.Storage](addressable0.allocate(0))
 
       private var start0: Int = 0
       private var limit0: Int = 0
@@ -133,10 +133,10 @@ object Stream:
 
       // Owned storage of at least `size`: the current one when it is ours and big enough.
       private def scratch(size: Int): AnyRef =
-        if owned && addressable0.storageSize(storage) >= size then storage.asInstanceOf[AnyRef]
-        else addressable0.allocate(size).asInstanceOf[AnyRef]
+        if owned && addressable0.storageSize(storage) >= size then Universal.cast[AnyRef](storage)
+        else Universal.cast[AnyRef](addressable0.allocate(size))
 
-      protected def storage0: AnyRef = storage.asInstanceOf[AnyRef]
+      protected def storage0: AnyRef = Universal.cast[AnyRef](storage)
       def start: Int = start0
       def limit: Int = limit0
       update def skip(count: Int): Unit = start0 += count
@@ -160,14 +160,14 @@ object Stream:
               // the single-chunk factory lends its value; any other is copied into
               // owned scratch storage. A borrowed backing is never reused as scratch.
               val backing: Optional[AnyRef] =
-                addressable0.backing(chunk).asInstanceOf[Optional[AnyRef]]
+                Universal.cast[Optional[AnyRef]](addressable0.backing(chunk))
 
-              storage = backing.or(scratch(size)).asInstanceOf[addressable0.Storage]
+              storage = Universal.cast[addressable0.Storage](backing.or(scratch(size)))
               owned = backing.absent
 
               if owned then
                 addressable0.copyChunk
-                  ( chunk, 0, storage.asInstanceOf[addressable0.Storage^], 0, size )
+                  ( chunk, 0, Universal.cast[addressable0.Storage^](storage), 0, size )
 
               start0 = 0
               limit0 = size.min(granted)
@@ -198,7 +198,7 @@ extends caps.ExclusiveCapability, caps.Stateful:
     ( inline lambda: (region: Region[medium]) => (Interval in region.type) => result )
   :   result =
 
-    Region.over[medium, result](storage0.asInstanceOf[addressable.Storage], start, limit)(lambda)
+    Region.over[medium, result](Universal.cast[addressable.Storage](storage0), start, limit)(lambda)
 
   // The raw backing storage, for fan-out plumbing that shares region ranges
   // across endpoints by reference and for kernels whose index arithmetic
@@ -206,7 +206,7 @@ extends caps.ExclusiveCapability, caps.Stateful:
   // `storage0`; since `Addressable` instances are unique per medium, the cast
   // is sound.
   final def unsafeStorage(using Unsafe): addressable.Storage =
-    storage0.asInstanceOf[addressable.Storage]
+    Universal.cast[addressable.Storage](storage0)
 
   protected def storage0: AnyRef
   def start: Int

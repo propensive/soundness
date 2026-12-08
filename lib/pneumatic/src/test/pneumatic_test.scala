@@ -97,7 +97,7 @@ object Tests extends Suite("compression", m"Pneumatic tests"):
 
       // Varied enough to push the code table through its 9-, 10- and 11-bit widths.
       val variedData: Chain[Data] =
-        proscenium.Chain(Array.from((0 until 20000).map { index => ((index*index + index/3)%251).toByte }).asInstanceOf[Data])
+        proscenium.Chain(Universal.cast[Data](Array.from((0 until 20000).map { index => ((index*index + index/3)%251).toByte })))
 
       test(m"Roundtrip compress/decompress across LZW width growth"):
         variedData.compress[Lzw].decompress[Lzw]
@@ -813,7 +813,7 @@ object Tests extends Suite("compression", m"Pneumatic tests"):
 
         while draining do stream.refill(Credit(3)) match
           case count: Int =>
-            val window = unsafely(stream.unsafeStorage).asInstanceOf[scala.Array[Byte]]
+            val window = Universal.cast[scala.Array[Byte]](unsafely(stream.unsafeStorage))
             var index = 0
             while index < count do
               builder += window(stream.start + index)
@@ -842,12 +842,13 @@ class Gather2() extends Intake[Data]:
   type Transport = Credit
 
   private val block: Int = 16
-  private val storage: addressable.Storage = addressable.allocate(block).asInstanceOf[addressable.Storage]
+  private val storage: addressable.Storage = Universal.cast[addressable.Storage]
+    ( addressable.allocate(block) )
   private val target: addressable.Target = addressable.blank(64)
   private var mark1: Int = 0
 
   def demand: Credit = Credit(Long.MaxValue)
-  protected def buffer0: AnyRef = storage.asInstanceOf[AnyRef]
+  protected def buffer0: AnyRef = Universal.cast[AnyRef](storage)
   def mark: Int = mark1
 
   update def reserve(min: Int): Int =

@@ -183,7 +183,7 @@ private[anthology] def processReporter(process: Compiler.Process)
 
   new Reporter with UniqueMessagePositions with HideNonSensicalMessages:
     def doReport(diagnostic: Diagnostic)(using dtdc.Contexts.Context): Unit =
-      Log.fine(Compiler.Event.Notice(diagnostic.toString.tt))
+      Log.fine(Compiler.Event.Notice(Universal.toString(diagnostic).tt))
       process.put(notice(diagnostic))
 
 // A callback which relays whole-percentage progress to the given `Compiler.Process`, and

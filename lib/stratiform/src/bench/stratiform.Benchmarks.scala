@@ -96,7 +96,7 @@ object Benchmarks extends Suite("tel-bench", m"Stratiform parser benchmarks"):
 
   // Load a benchmark resource as raw UTF-8 bytes.
   private def loadBytes(name: String): Data =
-    val stream = getClass.getResourceAsStream("/stratiform/" + name)
+    val stream = runtimeClass(this).getResourceAsStream("/stratiform/" + name)
     if stream == null then sys.error("missing benchmark resource: " + name)
     val out = new _root_.java.io.ByteArrayOutputStream
     val buf = new scala.Array[Byte](8192)
@@ -235,7 +235,7 @@ object Benchmarks extends Suite("tel-bench", m"Stratiform parser benchmarks"):
         '{
             val out = java.io.OutputStream.nullOutputStream().nn
             val tel = stratiform.Benchmarks.logsParsed
-            Tel.emit[Data](tel, chunk => out.write(chunk.asInstanceOf[scala.Array[Byte]]))
+            Tel.emit[Data](tel, chunk => out.write(Universal.cast[scala.Array[Byte]](chunk)))
         }
 
       bench(m"lend, borrowed UTF-8 blocks")(target = 1*Second, operationSize = size):
@@ -245,7 +245,7 @@ object Benchmarks extends Suite("tel-bench", m"Stratiform parser benchmarks"):
             Tel.lend(stratiform.Benchmarks.logsParsed): region =>
               interval =>
                 val extent: Interval = interval
-                val raw = unsafely(region.unsafeRaw.asInstanceOf[scala.Array[Byte]])
+                val raw = unsafely(Universal.cast[scala.Array[Byte]](region.unsafeRaw))
                 out.write(raw, extent.start.n0, extent.size)
         }
 
@@ -281,7 +281,7 @@ object Benchmarks extends Suite("tel-bench", m"Stratiform parser benchmarks"):
         '{
             val out = java.io.OutputStream.nullOutputStream().nn
             val tel = stratiform.Benchmarks.logsEncoded
-            Tel.emit[Data](tel, chunk => out.write(chunk.asInstanceOf[scala.Array[Byte]]))
+            Tel.emit[Data](tel, chunk => out.write(Universal.cast[scala.Array[Byte]](chunk)))
         }
 
       bench(m"lend, borrowed UTF-8 blocks")(target = 1*Second, operationSize = size):
@@ -291,7 +291,7 @@ object Benchmarks extends Suite("tel-bench", m"Stratiform parser benchmarks"):
             Tel.lend(stratiform.Benchmarks.logsEncoded): region =>
               interval =>
                 val extent: Interval = interval
-                val raw = unsafely(region.unsafeRaw.asInstanceOf[scala.Array[Byte]])
+                val raw = unsafely(Universal.cast[scala.Array[Byte]](region.unsafeRaw))
                 out.write(raw, extent.start.n0, extent.size)
         }
 

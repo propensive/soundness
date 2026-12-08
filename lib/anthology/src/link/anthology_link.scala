@@ -47,6 +47,7 @@ import ambience.*
 import anticipation.*
 import contingency.*
 import digression.*
+import fulminate.*
 import galilei.*
 import hellenism.*
 import parasite.*
@@ -171,7 +172,7 @@ object sjsEdges:
         else if level == Level.Info then Log.info(LinkEvent.Message(message.tt))
         else Log.fine(LinkEvent.Message(message.tt))
 
-      def trace(error: => Throwable): Unit = Log.warn(LinkEvent.Message(error.toString.tt))
+      def trace(error: => Throwable): Unit = Log.warn(LinkEvent.Message(error.gist))
 
     try
       val outPath = jnf.Paths.get(out.encode.s).nn

@@ -63,13 +63,13 @@ extension [countable: Countable](value: countable)
   // immutable receivers on stable paths, like `within` and `confine`; a mutable countable
   // that shrinks after the brand is minted invalidates it.
   inline def extent: Interval in value.type =
-    Interval.initial(countable.size(value)).asInstanceOf[Interval in value.type]
+    Universal.cast[Interval in value.type](Interval.initial(countable.size(value)))
 
   inline def iterate(inline lambda: (Ordinal in value.type) => Unit): Unit =
     var index: Int = 0
 
     while index < countable.size(value) do
-      lambda(Ordinal.zerary(index).asInstanceOf[Ordinal in value.type])
+      lambda(Universal.cast[Ordinal in value.type](Ordinal.zerary(index)))
       index += 1
 
   // As `iterate`, over a branded sub-interval: a sub-interval of a valid extent is itself
@@ -83,7 +83,7 @@ extension [countable: Countable](value: countable)
     val end: Int = interval.limit.n0
 
     while index < end do
-      lambda(Ordinal.zerary(index).asInstanceOf[Ordinal in value.type])
+      lambda(Universal.cast[Ordinal in value.type](Ordinal.zerary(index)))
       index += 1
 
   // The collecting counterpart of `iterate`: one element per ordinal, in order, so building a
@@ -106,10 +106,10 @@ extension [countable: Countable](value: countable)
     var found: Int = -1
 
     while found < 0 && index < size do
-      if predicate(Ordinal.zerary(index).asInstanceOf[Ordinal in value.type]) then found = index
+      if predicate(Universal.cast[Ordinal in value.type](Ordinal.zerary(index))) then found = index
       else index += 1
 
-    if found < 0 then Unset else Ordinal.zerary(found).asInstanceOf[Ordinal in value.type]
+    if found < 0 then Unset else Universal.cast[Ordinal in value.type](Ordinal.zerary(found))
 
   // As `spot`, scanning from the limit of an already-scanned branded interval: the resume
   // point of a two-phase scan. A branded interval's limit is a safe scan START (the loop
@@ -123,10 +123,10 @@ extension [countable: Countable](value: countable)
     var found: Int = -1
 
     while found < 0 && index < size do
-      if predicate(Ordinal.zerary(index).asInstanceOf[Ordinal in value.type]) then found = index
+      if predicate(Universal.cast[Ordinal in value.type](Ordinal.zerary(index))) then found = index
       else index += 1
 
-    if found < 0 then Unset else Ordinal.zerary(found).asInstanceOf[Ordinal in value.type]
+    if found < 0 then Unset else Universal.cast[Ordinal in value.type](Ordinal.zerary(found))
 
   // The longest prefix whose every index satisfies the predicate, as a branded interval —
   // possibly empty, possibly the whole extent. Its `limit` is the stopping index, so
@@ -140,10 +140,10 @@ extension [countable: Countable](value: countable)
     var index: Int = 0
     val size: Int = countable.size(value)
 
-    while index < size && predicate(Ordinal.zerary(index).asInstanceOf[Ordinal in value.type])
+    while index < size && predicate(Universal.cast[Ordinal in value.type](Ordinal.zerary(index)))
     do index += 1
 
-    Interval.zerary(0, index).asInstanceOf[Interval in value.type]
+    Universal.cast[Interval in value.type](Interval.zerary(0, index))
 
   // As `prefix`, resuming from the limit of `after`: EXTENDS `after` by the longest run
   // satisfying the predicate — the second and subsequent stages of a multi-stage scan
@@ -160,10 +160,10 @@ extension [countable: Countable](value: countable)
     var index: Int = interval.limit.n0
     val size: Int = countable.size(value)
 
-    while index < size && predicate(Ordinal.zerary(index).asInstanceOf[Ordinal in value.type])
+    while index < size && predicate(Universal.cast[Ordinal in value.type](Ordinal.zerary(index)))
     do index += 1
 
-    Interval.zerary(interval.start.n0, index).asInstanceOf[Interval in value.type]
+    Universal.cast[Interval in value.type](Interval.zerary(interval.start.n0, index))
 
   // The interval remaining after dropping the longest suffix whose indexes satisfy the
   // predicate, never shrinking below `floor` elements: the trailing-trim shape
@@ -174,17 +174,17 @@ extension [countable: Countable](value: countable)
     var count: Int = countable.size(value)
     val least: Int = floor.max(0)
 
-    while count > least && predicate(Ordinal.zerary(count - 1).asInstanceOf[Ordinal in value.type])
+    while count > least && predicate(Universal.cast[Ordinal in value.type](Ordinal.zerary(count - 1)))
     do count -= 1
 
-    Interval.zerary(0, count).asInstanceOf[Interval in value.type]
+    Universal.cast[Interval in value.type](Interval.zerary(0, count))
 
   // As `iterate`, in reverse: from the last index down to the first.
   inline def retrace(inline lambda: (Ordinal in value.type) => Unit): Unit =
     var index: Int = countable.size(value) - 1
 
     while index >= 0 do
-      lambda(Ordinal.zerary(index).asInstanceOf[Ordinal in value.type])
+      lambda(Universal.cast[Ordinal in value.type](Ordinal.zerary(index)))
       index -= 1
 
 // Iteration over an interval's ordinals. The two overloads live here, at package level, rather
@@ -211,7 +211,7 @@ extension [form](range: Interval in form)
     val end: Int = interval.limit.n0
 
     while index < end do
-      lambda(Ordinal.zerary(index).asInstanceOf[Ordinal in form])
+      lambda(Universal.cast[Ordinal in form](Ordinal.zerary(index)))
       index += 1
 
 // Whether every ordinal of the interval satisfies the predicate, stopping at the first that does
@@ -236,7 +236,7 @@ extension [form](range: Interval in form)
     var result = true
 
     while result && index < end do
-      result = predicate(Ordinal.zerary(index).asInstanceOf[Ordinal in form])
+      result = predicate(Universal.cast[Ordinal in form](Ordinal.zerary(index)))
       index += 1
 
     result
@@ -272,18 +272,18 @@ extension (ordinal: Ordinal)
 
 extension [form](ordinal: Ordinal in form)
   inline infix def thru (right: Ordinal in form): Interval in form =
-    Interval.sized(ordinal.n0, right.n0 - ordinal.n0 + 1).asInstanceOf[Interval in form]
+    Universal.cast[Interval in form](Interval.sized(ordinal.n0, right.n0 - ordinal.n0 + 1))
 
   inline infix def till (right: Ordinal in form): Interval in form =
-    Interval.sized(ordinal.n0, right.n0 - ordinal.n0).asInstanceOf[Interval in form]
+    Universal.cast[Interval in form](Interval.sized(ordinal.n0, right.n0 - ordinal.n0))
 
 // Brand-preserving narrowing: a sub-interval of a valid extent is itself valid, so clamping
 // preserves the brand. `capped` keeps at most the first `count` indexes of the extent.
 extension [form](range: Interval in form)
   inline def capped(count: Int): Interval in form =
     val interval: Interval = range
-    Interval.sized(interval.start.n0, interval.size.min(count.max(0)))
-    . asInstanceOf[Interval in form]
+    Universal.cast[Interval in form]:
+      Interval.sized(interval.start.n0, interval.size.min(count.max(0)))
 
   // The complement of `capped`: drop the first `count` indexes rather than keep them. Named
   // `beyond` because `skip`, `keep` and `after` are rudiments' segment vocabulary, and a
@@ -294,8 +294,8 @@ extension [form](range: Interval in form)
     val interval: Interval = range
     val dropped: Int = count.max(0).min(interval.size)
 
-    Interval.sized(interval.start.n0 + dropped, interval.size - dropped)
-    . asInstanceOf[Interval in form]
+    Universal.cast[Interval in form]:
+      Interval.sized(interval.start.n0 + dropped, interval.size - dropped)
 
 export denominative.internal.{Ordinal, Interval, Span, Coextent}
 
@@ -325,25 +325,25 @@ package ordinalTextualizables:
 
   given englishOrdinal: Ordinal is Textualizable = ordinal =>
     ordinal.n1%100 match
-      case 11 | 12 | 13 => ordinal.n1.toString+"th"
+      case 11 | 12 | 13 => ordinal.n1.tt.s+"th"
 
       case _ =>
         (ordinal.n1%10) match
-          case 1 => ordinal.n1.toString+"st"
-          case 2 => ordinal.n1.toString+"nd"
-          case 3 => ordinal.n1.toString+"rd"
-          case _ => ordinal.n1.toString+"th"
+          case 1 => ordinal.n1.tt.s+"st"
+          case 2 => ordinal.n1.tt.s+"nd"
+          case 3 => ordinal.n1.tt.s+"rd"
+          case _ => ordinal.n1.tt.s+"th"
 
   given englishSuperscriptOrdinal: Ordinal is Textualizable = ordinal =>
     ordinal.n1%100 match
-      case 11 | 12 | 13 => ordinal.n1.toString+"ᵗʰ"
+      case 11 | 12 | 13 => ordinal.n1.tt.s+"ᵗʰ"
 
       case _ =>
         (ordinal.n1%10) match
-          case 1 => ordinal.n1.toString+"ˢᵗ"
-          case 2 => ordinal.n1.toString+"ⁿᵈ"
-          case 3 => ordinal.n1.toString+"ʳᵈ"
-          case _ => ordinal.n1.toString+"ᵗʰ"
+          case 1 => ordinal.n1.tt.s+"ˢᵗ"
+          case 2 => ordinal.n1.tt.s+"ⁿᵈ"
+          case 3 => ordinal.n1.tt.s+"ʳᵈ"
+          case _ => ordinal.n1.tt.s+"ᵗʰ"
 
   given frenchOrdinal: Ordinal is Textualizable = ordinal =>
     if ordinal.n1 == 1 then "1ᵉʳ" else s"${ordinal.n1}ᵉ"

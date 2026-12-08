@@ -62,7 +62,7 @@ enum Tint derives CanEqual:
   case Pale, Deep
 
 object Tint:
-  given encodable: Tint is Encodable in Text = _.toString.tt.lower
+  given encodable: Tint is Encodable in Text = tint => Universal.toString(tint).tt.lower
 
 object VerifyTests extends Suite("tel-verify", m"Stratiform verify tests"):
   def keywords(struct: Tels.Struct): List[Text] =

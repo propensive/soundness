@@ -113,9 +113,10 @@ object KotlinDialect extends Dialect:
 
   // Cached per type name for the lifetime of a compilation run, like the core `parsed` cache.
   private val cache: scm.HashMap[Text, Optional[Resolution]] = scm.HashMap()
+  private val mutex: Mutex = Mutex()
 
   private def resolved(typeName: Text): Optional[Resolution] =
-    cache.synchronized(cache.getOrElseUpdate(typeName, compute(typeName)))
+    mutex(cache.getOrElseUpdate(typeName, compute(typeName)))
 
   // Loads a class through this object's own classloader — the macro classloader, which sees the
   // unified downstream compile classpath — without running its static initializers. A nested
@@ -124,7 +125,7 @@ object KotlinDialect extends Dialect:
   private def loadable(name: Text): Optional[Class[?]] =
     def attempt(name: Text): Optional[Class[?]] =
       harmlessly:
-        val loader = KotlinDialect.getClass.getClassLoader
+        val loader = runtimeClass(KotlinDialect).getClassLoader
         if loader == null then Unset else Optional(Class.forName(name.s, false, loader))
 
     def nested(name: Text): Optional[Class[?]] =

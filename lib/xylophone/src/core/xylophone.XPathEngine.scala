@@ -585,9 +585,9 @@ private[xylophone] object XPathEngine:
 
       case "concat" =>
         if args.length < 2 then abort(Error(Reason.BadArity(name)))
-        val builder = StringBuilder()
-        arguments.each: argument => builder.append(argument.text.s)
-        Value.Textual(builder.toString.nn.tt)
+        val builder = TextBuilder()
+        arguments.each: argument => builder.append(argument.text)
+        Value.Textual(builder())
 
       case "starts-with" =>
         arity(2, 2)
@@ -618,14 +618,14 @@ private[xylophone] object XPathEngine:
         val limit =
           if args.length == 3 then start + xpathRound(args(2).number) else Double.PositiveInfinity
 
-        val builder = StringBuilder()
+        val builder = TextBuilder()
         var position = 1
 
         while position <= whole.length do
           if position >= start && position < limit then builder.append(whole.charAt(position - 1))
           position += 1
 
-        Value.Textual(builder.toString.nn.tt)
+        Value.Textual(builder())
 
       case "string-length" =>
         arity(0, 1)
@@ -634,7 +634,7 @@ private[xylophone] object XPathEngine:
       case "normalize-space" =>
         arity(0, 1)
         val whole = defaulted.text.s
-        val builder = StringBuilder()
+        val builder = TextBuilder()
         var pending = false
         var index = 0
 
@@ -650,14 +650,14 @@ private[xylophone] object XPathEngine:
 
           index += 1
 
-        Value.Textual(builder.toString.nn.tt)
+        Value.Textual(builder())
 
       case "translate" =>
         arity(3, 3)
         val whole = args(0).text.s
         val from = args(1).text.s
         val to = args(2).text.s
-        val builder = StringBuilder()
+        val builder = TextBuilder()
         var index = 0
 
         while index < whole.length do
@@ -669,7 +669,7 @@ private[xylophone] object XPathEngine:
 
           index += 1
 
-        Value.Textual(builder.toString.nn.tt)
+        Value.Textual(builder())
 
       case "boolean" =>
         arity(1, 1)

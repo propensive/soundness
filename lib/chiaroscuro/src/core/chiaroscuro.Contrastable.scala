@@ -63,7 +63,7 @@ object Contrastable:
         def show(value: derivation) = summonFrom:
           case given (`derivation` is Showable)          => value.show
           case given (`derivation` is Encodable in Text) => value.encode
-          case _                                         => value.toString.tt
+          case _                                         => Universal.toString(value).tt
 
         if left == right then Juxtaposition.Same(show(left)) else
           val map = contexts[derivation](): [field] =>
@@ -76,7 +76,7 @@ object Contrastable:
         def show(value: derivation) = summonFrom:
           case given (`derivation` is Showable)          => value.show
           case given (`derivation` is Encodable in Text) => value.encode
-          case _                                         => value.toString.tt
+          case _                                         => Universal.toString(value).tt
 
         def decompose(value: derivation): Decomposition = summonFrom:
           case given (`derivation` is Decomposable) => value.decompose
@@ -120,7 +120,8 @@ object Contrastable:
         val leftMsg = Option(left.getMessage).fold(t"null")(_.nn.tt)
         val rightMsg = Option(right.getMessage).fold(t"null")(_.nn.tt)
 
-        if left.getClass == right.getClass && leftMsg == rightMsg then Juxtaposition.Same(leftMsg)
+        if runtimeClass(left) == runtimeClass(right) && leftMsg == rightMsg
+        then Juxtaposition.Same(leftMsg)
         else Juxtaposition.Different(leftMsg, rightMsg)
 
     given double: Double is Contrastable.Foundation = (left, right) =>

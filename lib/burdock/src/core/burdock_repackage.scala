@@ -105,7 +105,9 @@ def repackage(arguments: List[Text]): Unit = application(arguments):
 
       val inputJar: Path on Local = connection match
         case jar: jn.JarURLConnection =>
-          jnf.Paths.get(jar.getJarFileURL.nn.toURI.nn).nn.toString.nn.tt.as[Path on Local]
+          // A `file:` URI names an absolute path, so its generic text is the path as it stands.
+          import anticipation.pathInterfaces.javaNioPath
+          jnf.Paths.get(jar.getJarFileURL.nn.toURI.nn).nn.generic.as[Path on Local]
 
         case _ =>
           abort(UserError(m"Burdock can only repackage a JAR file, not a directory"))

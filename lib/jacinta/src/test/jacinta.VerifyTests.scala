@@ -55,7 +55,7 @@ enum Hue derives CanEqual:
   case Crimson, Viridian
 
 object Hue:
-  given encodable: Hue is Encodable in Text = _.toString.tt.lower
+  given encodable: Hue is Encodable in Text = Universal.toString(_).tt.lower
 
 object VerifyTests extends Suite("json-verify", m"Jacinta verify tests"):
   def run(): Unit =

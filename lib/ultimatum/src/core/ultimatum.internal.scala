@@ -56,7 +56,7 @@ object internal:
   // `caps.Pure` is an erased marker, so each type still erases to its representation; the casts
   // are runtime no-ops that let the capture checker treat the status as pure.
   object Fraction:
-    private inline def make(value: Double): Fraction = value.asInstanceOf[Fraction]
+    private inline def make(value: Double): Fraction = Universal.cast[Fraction](value)
 
     def apply(value: Double): Fraction =
       make(if value.isNaN then 0.0 else value.max(0.0).min(1.0))
@@ -77,12 +77,12 @@ object internal:
     given gaugeable: Gauging => Fraction is Gaugeable = bars.smoothBar
 
     extension (fraction: Fraction)
-      def value: Double = fraction.asInstanceOf[Double]
+      def value: Double = Universal.cast[Double](fraction)
       def percentage: Int = (fraction.value*100).toInt
       def complete: Boolean = fraction.value >= 1.0
 
   object Countdown:
-    private inline def make(duration: Duration): Countdown = duration.asInstanceOf[Countdown]
+    private inline def make(duration: Duration): Countdown = Universal.cast[Countdown](duration)
 
     // Clamped at zero, so a deadline that has passed reads as `0s` rather than as a negative
     // interval.
@@ -91,4 +91,4 @@ object internal:
 
     given gaugeable: Gauging => Countdown is Gaugeable = timers.compactCountdown
 
-    extension (countdown: Countdown) def duration: Duration = countdown.asInstanceOf[Duration]
+    extension (countdown: Countdown) def duration: Duration = Universal.cast[Duration](countdown)

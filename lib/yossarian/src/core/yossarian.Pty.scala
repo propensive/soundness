@@ -124,7 +124,7 @@ case class Pty(buffer: Screen[Style], state: Pty.State, output: Relay[Text]):
   // sequence; the incomplete sequence is kept, as `pending`, and resumed by the next `consume`.
   def consume(fresh: Text): Pty raises Pty.Error =
     val input = if state.pending.nil then fresh else t"${state.pending}$fresh"
-    val escBuffer = StringBuilder()
+    val escBuffer = TextBuilder()
     val buffer2: Screen[Style] = buffer.copy()
 
     // Pre-compute UAX #29 grapheme boundaries for the whole input. Normal-
@@ -763,7 +763,7 @@ case class Pty(buffer: Screen[Style], state: Pty.State, output: Relay[Text]):
           case Osc =>
             current match
               case '\u0007' =>
-                osc(escBuffer.text.also(escBuffer.clear()))
+                osc(escBuffer().also(escBuffer.clear()))
                 proceed(Normal)
 
               case '\u001b' =>
@@ -776,7 +776,7 @@ case class Pty(buffer: Screen[Style], state: Pty.State, output: Relay[Text]):
           case Osc2 =>
             current match
               case '\\' =>
-                osc(escBuffer.text.also(escBuffer.clear()))
+                osc(escBuffer().also(escBuffer.clear()))
                 proceed(Normal)
 
               case char =>
@@ -799,7 +799,7 @@ case class Pty(buffer: Screen[Style], state: Pty.State, output: Relay[Text]):
                 proceed(Csi)
 
               case char if '\u0040' <= char <= '\u007e' =>
-                csi(escBuffer.text.also(escBuffer.clear()), char)
+                csi(escBuffer().also(escBuffer.clear()), char)
                 proceed(Normal)
 
               case char =>
@@ -813,7 +813,7 @@ case class Pty(buffer: Screen[Style], state: Pty.State, output: Relay[Text]):
                 proceed(Csi2)
 
               case char if '\u0040' <= char <= '\u007e' =>
-                csi(escBuffer.text.also(escBuffer.clear()), char)
+                csi(escBuffer().also(escBuffer.clear()), char)
                 proceed(Normal)
 
               case char =>

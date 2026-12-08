@@ -88,7 +88,7 @@ object ContentLength:
               var index = 0
 
               while !cursor.finished && cursor.unsafeDatum(using Unsafe) != colon do
-                val byte = lower(cursor.unsafeDatum(using Unsafe).asInstanceOf[Byte])
+                val byte = lower(Universal.cast[Byte](cursor.unsafeDatum(using Unsafe)))
                 if index >= name.length || byte != name.s.charAt(index).toByte then matches = false
                 index += 1
                 cursor.next()
@@ -103,7 +103,7 @@ object ContentLength:
               var digits = false
 
               while !cursor.finished && cursor.unsafeDatum(using Unsafe) != cr do
-                val byte = cursor.unsafeDatum(using Unsafe).asInstanceOf[Byte]
+                val byte = Universal.cast[Byte](cursor.unsafeDatum(using Unsafe))
 
                 if matches && byte >= 48 && byte <= 57 then
                   value = value*10 + (byte - 48)
@@ -121,9 +121,9 @@ object ContentLength:
           if length < 0 then abort(Framing.Error(Framing.Error.Reason.MalformedLength))
           // The inline `take` expansion re-infers a fresh `any.rd` on the frozen chunk;
           // the cast reasserts the frozen form, which `take` already guarantees.
-          cursor.take(fail())(length).asInstanceOf[Data]
+          Universal.cast[Data](cursor.take(fail())(length))
 
       val framed = Framable.frames[Data](frame())
-      framed.asInstanceOf[Iterator[Data]^{input, this}]
+      Universal.cast[Iterator[Data]^{input, this}](framed)
 
 sealed trait ContentLength

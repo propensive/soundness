@@ -80,11 +80,11 @@ object stagedInternal:
 
   private def macroClassloader: ClassLoader =
     val contextual = Thread.currentThread.nn.getContextClassLoader
-    if contextual != null then contextual else getClass.getClassLoader.nn
+    if contextual != null then contextual else runtimeClass(this).getClassLoader.nn
 
   private def currentOutputDirectory(using Quotes): Option[String] =
     try
-      val ctx = quotes.asInstanceOf[scala.quoted.runtime.impl.QuotesImpl].ctx
+      val ctx = Universal.cast[scala.quoted.runtime.impl.QuotesImpl](quotes).ctx
       given dotty.tools.dotc.core.Contexts.Context = ctx
       import dotty.tools.dotc.config.Settings.Setting.value
 
@@ -97,7 +97,7 @@ object stagedInternal:
   // caller degrade to a runtime seam.
   private def definedInCurrentRun(using Quotes)(symbol: quotes.reflect.Symbol): Boolean =
     try
-      val ctx = quotes.asInstanceOf[scala.quoted.runtime.impl.QuotesImpl].ctx
+      val ctx = Universal.cast[scala.quoted.runtime.impl.QuotesImpl](quotes).ctx
       val run = ctx.run
 
       if run == null then false else
@@ -118,7 +118,7 @@ object stagedInternal:
 
       case Some(excluded) =>
         val entries = full.split(separator).nn
-        val joined = StringBuilder()
+        val joined = TextBuilder()
         var index = 0
 
         while index < entries.length do
@@ -129,12 +129,12 @@ object stagedInternal:
             catch case _: java.io.IOException => true
 
           if retain then
-            if joined.nonEmpty then joined.append(separator)
-            joined.append(entry)
+            if !joined.nil then joined.append(separator.tt)
+            joined.append(entry.tt)
 
           index += 1
 
-        joined.toString
+        joined().s
 
   // ── Type transport into the staging context ────────────────────────────
   // The outer macro's `Type` cannot cross into the inner compiler, so a type
@@ -274,7 +274,7 @@ object stagedInternal:
   // ladder works with the delegate so generator identities stay
   // recognizable.
   private def unwrap(instance: Inlinable): Inlinable = instance match
-    case derived: Inlinable.ForTel[?]  => derived.delegate.asInstanceOf[Inlinable]
+    case derived: Inlinable.ForTel[?]  => Universal.cast[Inlinable](derived.delegate)
     case other                         => other
 
   // The runtime tiers, resolved with a reflection-level implicit search at
@@ -299,13 +299,13 @@ object stagedInternal:
 
       ' {
           Tel.Parsable.parseField[value]
-            ( $parsing.asInstanceOf[AnyRef], $reader.asInstanceOf[AnyRef], $indent )
+            ( Universal.cast[AnyRef]($parsing), Universal.cast[AnyRef]($reader), $indent )
         }
 
     override def absent(tactic: Term of (? <: Tactic[Tel.Error]))(using Quotes, Lucid[value])
     :   Term of value =
 
-      '{Tel.Parsable.absentField[value]($parsing.asInstanceOf[AnyRef])(using $tactic)}
+      '{Tel.Parsable.absentField[value](Universal.cast[AnyRef]($parsing))(using $tactic)}
 
   private def builtinFor(tpe: Type)(using Quotes): Option[Inlinable] =
     if tpe =:= Type[Int] then Some(Inlinable.int)
@@ -374,7 +374,7 @@ object stagedInternal:
           case '[element] =>
             resolve[element](cache).map: instance =>
               Inlinable.IterableInlinable[element]
-                ( instance.asInstanceOf[element is Inlinable] )
+                ( Universal.cast[element is Inlinable](instance) )
 
       case _ =>
         None
@@ -470,14 +470,14 @@ object stagedInternal:
     elementType.absolve match
       case '[element] => factoryType.absolve match
         case '[stdlib] =>
-          val instance = element0.asInstanceOf[Inlinable { type Self = element }]
+          val instance = Universal.cast[Inlinable { type Self = element }](element0)
 
           ' {
               def parseElement(): element = ${instance.parse(reader, indent)}
               val factory = infer[scala.collection.Factory[element, stdlib]]
               val builder = factory.newBuilder
               builder += parseElement()
-              builder.result().asInstanceOf[collection]
+              Universal.cast[collection](builder.result())
             }
 
   // ── The product generator ──────────────────────────────────────────────
@@ -583,7 +583,7 @@ object stagedInternal:
       else if fieldType =:= Type[Double] then Term(0.0)
       else if fieldType =:= Type[Boolean] then Term(false)
       else fieldType.absolve match
-        case '[fieldType] => '{null.asInstanceOf[fieldType]}
+        case '[fieldType] => '{Universal.cast[fieldType](null)}
 
     // A slot, its definition and its reference are one value.
     val slots: List[Definition.Val] = List.range(0, arity).map: index =>
@@ -620,7 +620,7 @@ object stagedInternal:
           fieldTypes(index).absolve match
             case '[fieldType] => elementOf(index).absolve match
               case '[element] =>
-                val instance = element0.asInstanceOf[Inlinable { type Self = element }]
+                val instance = Universal.cast[Inlinable { type Self = element }](element0)
 
                 // Opaque alias fields have no direct `Factory`: summon at the
                 // underlying stdlib type and cast (a no-op at erasure).
@@ -629,8 +629,8 @@ object stagedInternal:
                     case Some(underlying) => underlying.absolve match
                       case '[stdlib] =>
                         ' {
-                            infer[scala.collection.Factory[element, stdlib]].newBuilder
-                            . asInstanceOf[scm.Builder[element, fieldType]]
+                            Universal.cast[scm.Builder[element, fieldType]]:
+                              infer[scala.collection.Factory[element, stdlib]].newBuilder
                           }
 
                     case None =>
@@ -686,7 +686,7 @@ object stagedInternal:
         case Plan.Nested(instance0) =>
           fieldTypes(index).absolve match
             case '[fieldType] =>
-              val instance = instance0.asInstanceOf[Inlinable { type Self = fieldType }]
+              val instance = Universal.cast[Inlinable { type Self = fieldType }](instance0)
 
               Some:
                 method("parseNested"+index, fieldTypes(index))(instance.parse(reader, indent))
@@ -709,7 +709,7 @@ object stagedInternal:
         case '[fieldType] =>
           plans(index) match
             case Plan.Leaf(instance0) =>
-              val instance = instance0.asInstanceOf[Inlinable { type Self = fieldType }]
+              val instance = Universal.cast[Inlinable { type Self = fieldType }](instance0)
 
               firstWins
                 ( index,
@@ -750,7 +750,7 @@ object stagedInternal:
 
               val append: Term =
                 ' {
-                    $bufferRef.asInstanceOf[scm.ListBuffer[Any]].addOne
+                    Universal.cast[scm.ListBuffer[Any]]($bufferRef).addOne
                       ( Tel.Parsable.focusing($foci, $reader, ${keyText(index)}):
                           Tel.Parsable.parseElement($instanceRef, $reader, $indent) )
                   }
@@ -833,7 +833,7 @@ object stagedInternal:
                 ' {
                     val declared = wisteria.internal.default[product, fieldType]($position)
 
-                    if !declared.absent then declared.asInstanceOf[fieldType]
+                    if !declared.absent then Universal.cast[fieldType](declared)
                     else Tel.Parsable.focusingUnlocated($foci, ${keyText(index)})($onAbsent)
                   } )
 
@@ -843,11 +843,11 @@ object stagedInternal:
 
           plans(index) match
             case Plan.Leaf(instance0) =>
-              val instance = instance0.asInstanceOf[Inlinable { type Self = fieldType }]
+              val instance = Universal.cast[Inlinable { type Self = fieldType }](instance0)
               whenUnseen(instance.absent(tactic))
 
             case Plan.Nested(instance0) =>
-              val instance = instance0.asInstanceOf[Inlinable { type Self = fieldType }]
+              val instance = Universal.cast[Inlinable { type Self = fieldType }](instance0)
               whenUnseen(instance.absent(tactic))
 
             case Plan.Gather(_) =>
@@ -949,8 +949,8 @@ object stagedInternal:
             val label = variants(index)(0)
 
             val instance =
-              resolve[variantType](cache).getOrElse(halt(m"no Inlinable for variant $label"))
-              . asInstanceOf[Inlinable { type Self = variantType }]
+              Universal.cast[Inlinable { type Self = variantType }]:
+                resolve[variantType](cache).getOrElse(halt(m"no Inlinable for variant $label"))
 
             val name = wireNames(index)
 
@@ -1012,10 +1012,10 @@ object stagedInternal:
             protected def parseEntry(reader0: AnyRef, indent: Int): value =
               // A capability class cannot be quoted into a pure hole, so
               // every use casts from the neutral carrier afresh.
-              reader0.asInstanceOf[TelReader].finishLine()
+              Universal.cast[TelReader](reader0).finishLine()
               val indent1 = indent + 1
-              ${productFields[value]('{reader0.asInstanceOf[TelReader]}, 'indent1, cache)}
+              ${productFields[value]('{Universal.cast[TelReader](reader0)}, 'indent1, cache)}
 
             protected def parseWhole(reader0: AnyRef): value =
-              ${productFields[value]('{reader0.asInstanceOf[TelReader]}, '{0}, cache)}
+              ${productFields[value]('{Universal.cast[TelReader](reader0)}, '{0}, cache)}
       }

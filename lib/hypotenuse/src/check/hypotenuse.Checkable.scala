@@ -38,7 +38,7 @@ object Checkable:
   // The cast fixes the invariant element type only: `Array.same` compares via `equals`,
   // which is safe across element types.
   given frozenArray: [left, right] => (Array[left]^{}) is Checkable against (Array[right]^{}) =
-    (left, right) => Array.same(left, right.asInstanceOf[Array[left]^{}])
+    (left, right) => Array.same(left, Universal.cast[Array[left]^{}](right))
 
   given stream: [left, right] => (left is Checkable against right)
   =>  Chain[left] is Checkable against Chain[right] =

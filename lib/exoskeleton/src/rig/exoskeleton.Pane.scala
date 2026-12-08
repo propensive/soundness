@@ -203,13 +203,14 @@ object Pane:
 
     // Bytes of a UTF-8 character split between chunks, held until the rest of it arrives.
     private val partial: Atomic.Ref[Data] = Atomic.Ref(Array.empty[Byte])
+    private val mutex: Mutex = Mutex()
 
     def width: Int = size()(0)
     def height: Int = size()(1)
 
     // Writes to the terminal, from the test and from the task answering queries, one at a time.
     def send(job: Command.OnTerminal.Job[Label], bytes: Data)(using Tactic[Pane.Error]): Unit =
-      synchronized:
+      mutex:
         mitigate:
           case Truncation.Error(_) => Pane.Error(Pane.Error.Reason.SessionDied)
 

@@ -42,6 +42,7 @@ import galilei.*
 import gossamer.*
 import pneumatic.*
 import prepositional.*
+import rudiments.*
 import serpentine.*
 import vacuous.*
 import zephyrine.*
@@ -113,7 +114,7 @@ private[octogenarian] object Packfile:
       search(0, count)
 
   def loadIndex(data: Data)(using Tactic[Git.Error]): Index =
-    val array = data.asInstanceOf[scala.Array[Byte]]
+    val array = Universal.cast[scala.Array[Byte]](data)
     val buffer = ByteBuffer.wrap(array).nn
 
     if buffer.getInt(0) != 0xff744f63 || buffer.getInt(4) != 2
@@ -155,7 +156,7 @@ private[octogenarian] object Packfile:
   def header(view: Expanse^, offset: Long)(using Tactic[Git.Error]): Entry =
     // No header is longer than 32 bytes, but the last entry may lie nearer the end than that.
     val length = (view.size - offset).min(32L).toInt
-    val bytes = view.read(offset, length).asInstanceOf[scala.Array[Byte]]
+    val bytes = Universal.cast[scala.Array[Byte]](view.read(offset, length))
     val first = bytes(0) & 0xff
     val typeCode = (first >> 4) & 7
 
@@ -199,8 +200,8 @@ private[octogenarian] object Packfile:
 
   // Applies a delta to its base: a source size, a target size, then copy and insert instructions.
   def applyDelta(base: Data, delta: Data): Data =
-    val source = base.asInstanceOf[scala.Array[Byte]]
-    val instructions = delta.asInstanceOf[scala.Array[Byte]]
+    val source = Universal.cast[scala.Array[Byte]](base)
+    val instructions = Universal.cast[scala.Array[Byte]](delta)
 
     // A little-endian base-128 size, returned with the position after it.
     def varint(position: Int, value: Long, shift: Int): (Long, Int) =
@@ -245,7 +246,7 @@ private[octogenarian] object Packfile:
         recur(position + 1 + opcode)
 
     recur(start)
-    target.toByteArray.nn.asInstanceOf[Data]
+    Universal.cast[Data](target.toByteArray.nn)
 
 // One pack on disk, with its index loaded. The pack is mapped into memory when an object is first
 // read from it, and stays mapped until the pack is retired, so that a read costs no system call.
@@ -264,9 +265,11 @@ private[octogenarian] class Packfile(val pack: Path on Local, val index: Packfil
   private val retired: java.util.concurrent.atomic.AtomicBoolean =
     java.util.concurrent.atomic.AtomicBoolean(false)
 
+  private val mutex: Mutex = Mutex()
+
   def contains(hash: Git.Hash): Boolean = index.offsetOf(hash).present
 
-  private def acquire()(using Tactic[Io.Error]): Optional[FilesystemBackend.Mapping] = synchronized:
+  private def acquire()(using Tactic[Io.Error]): Optional[FilesystemBackend.Mapping] = mutex:
     if retired.get then Unset else
       if mapping == null then
         // [synchronized] kept in the field above, and unmapped by `unmap`
@@ -282,12 +285,12 @@ private[octogenarian] class Packfile(val pack: Path on Local, val index: Packfil
       mapping = null
       held.unmap()
 
-  private def release(): Unit = synchronized:
+  private def release(): Unit = mutex:
     if readers.decrementAndGet() == 0 && retired.get then unmap()
 
   // Called when the pack is no longer among its directory's: nothing more is read from it, and
   // it is unmapped as soon as whatever is reading from it has finished.
-  def retire(): Unit = synchronized:
+  def retire(): Unit = mutex:
     retired.set(true)
     if readers.get == 0 then unmap()
 

@@ -115,8 +115,8 @@ object Tests extends Suite("websocket", m"Perihelion tests"):
 
     def readHead(in: java.io.InputStream): Text =
       val builder = StringBuilder()
-      while !builder.toString.endsWith("\r\n\r\n") do builder.append(in.read.toChar)
-      builder.toString.tt
+      while !Universal.toString(builder).endsWith("\r\n\r\n") do builder.append(in.read.toChar)
+      Universal.toString(builder).tt
 
     def octets(text: String): scala.Array[Byte] = text.getBytes("UTF-8").nn
 

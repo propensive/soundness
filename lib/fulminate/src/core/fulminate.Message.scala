@@ -55,9 +55,9 @@ object Message:
       case _: (message *: tail) =>
         messages.absolve match
           case message *: tail =>
-            val message2 = message.asInstanceOf[message]
+            val message2 = Universal.cast[message](message)
             val communicable = infer[(? >: message) is Communicable]
-            apply[tail](tail.asInstanceOf[tail], communicable.message(message2) :: done)
+            apply[tail](Universal.cast[tail](tail), communicable.message(message2) :: done)
 
       case _ =>
         done.reverse.to(List)
@@ -94,7 +94,6 @@ case class Message(texts: List[Text], messages: List[Message] = Nil):
     recur(initial, texts, messages, 0)
 
   def text: Text = unwrap(fold[String]("") { (acc, next, level) => acc+next })
-  override def toString(): String = text.s
 
   def colorText: Text = unwrap:
     val esc = 27.toChar
@@ -106,17 +105,17 @@ case class Message(texts: List[Text], messages: List[Message] = Nil):
         case _ => s"$acc$esc[3m$esc[1m$next$esc[0m"
 
   def unwrap(string: String): Text =
-    val buffer: StringBuilder = StringBuilder()
+    val buffer: TextBuilder = TextBuilder()
 
     def recur(lines: List[String]): Text = lines.absolve match
-      case Nil => buffer.toString.nn.tt
+      case Nil => buffer()
 
       case line :: tail =>
-        if line.forall(_.isWhitespace) then buffer.append("\n") else
-          if !buffer.isEmpty then buffer.append(" ")
+        if line.forall(_.isWhitespace) then buffer.append("\n".tt) else
+          if !buffer.nil then buffer.append(" ".tt)
 
-          buffer.append:
-            line.nn.replaceAll("^ *", "").nn.replaceAll(" *$", "").nn.replaceAll("\\s+", " ")
+          val trimmed = line.nn.replaceAll("^ *", "").nn.replaceAll(" *$", "").nn
+          buffer.append(trimmed.replaceAll("\\s+", " ").nn.tt)
 
         recur(tail)
 

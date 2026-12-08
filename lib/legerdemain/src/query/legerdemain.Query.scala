@@ -107,7 +107,7 @@ object Query extends Dynamic:
           if !slots.readUnchecked(slot).ready then failed = true
           slot += 1
 
-      if failed then null.asInstanceOf[derivation]
+      if failed then Universal.cast[derivation](null)
       else
         val arguments = Array.allocate[Any](slots.length)
         slot = 0
@@ -157,7 +157,7 @@ object Query extends Dynamic:
     case given (`value` is Encodable in Text) => value => Query(value.encode)
 
     case given ProductReflection[`value` & Product] =>
-      EncodableDerivation.conjunction[value & Product].asInstanceOf[value is Encodable in Query]
+      Universal.cast[value is Encodable in Query](EncodableDerivation.conjunction[value & Product])
 
   // The URL-encoded form, agreeing with `encodable` and `queryString`: `Query.show` must
   // not disagree with `Query.encode` (#1500). The debug rendering lives in `inspectable`.
@@ -187,14 +187,15 @@ object Query extends Dynamic:
                   if infer[Foci[Pointer]].active
                   then
                     raise(Query.Error(Query.Error.Reason.Missing))
-                    null.asInstanceOf[value]
+                    Universal.cast[value](null)
                   else
                     abort(Query.Error(Query.Error.Reason.Missing))
 
                 . apply(_.as)
 
       case given ProductReflection[`value` & Product] =>
-        DecodableDerivation.conjunction[value & Product].asInstanceOf[value is Decodable in Query]
+        Universal.cast[value is Decodable in Query]
+          ( DecodableDerivation.conjunction[value & Product] )
 
   inline def applyDynamicNamed(method: "make")(inline parameters: (Label, Any)*): Query =
     ${legerdemain.internal.query('parameters)}

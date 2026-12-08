@@ -456,23 +456,23 @@ object snakeyamlWalks:
   import org.snakeyaml.engine.v2.api.{Load, LoadSettings}
 
   private def load(text: String): AnyRef =
-    Load(LoadSettings.builder.nn.build.nn).loadFromString(text).nn.asInstanceOf[AnyRef]
+    Universal.cast[AnyRef](Load(LoadSettings.builder.nn.build.nn).loadFromString(text).nn)
 
   private def mapping(node: AnyRef): java.util.Map[String, AnyRef] =
-    node.asInstanceOf[java.util.Map[String, AnyRef]]
+    Universal.cast[java.util.Map[String, AnyRef]](node)
 
   private def sequence(node: AnyRef): List[AnyRef] =
-    val list = node.asInstanceOf[java.util.List[AnyRef]]
+    val list = Universal.cast[java.util.List[AnyRef]](node)
     val builder = List.newBuilder[AnyRef]
     val iterator = list.iterator.nn
     while iterator.hasNext do builder += iterator.next.nn
     builder.result()
 
-  private def string(node: AnyRef): String = node.asInstanceOf[String]
-  private def int(node: AnyRef): Int = node.asInstanceOf[Number].intValue
-  private def long(node: AnyRef): Long = node.asInstanceOf[Number].longValue
-  private def double(node: AnyRef): Double = node.asInstanceOf[Number].doubleValue
-  private def boolean(node: AnyRef): Boolean = node.asInstanceOf[java.lang.Boolean].booleanValue
+  private def string(node: AnyRef): String = Universal.cast[String](node)
+  private def int(node: AnyRef): Int = Universal.cast[Number](node).intValue
+  private def long(node: AnyRef): Long = Universal.cast[Number](node).longValue
+  private def double(node: AnyRef): Double = Universal.cast[Number](node).doubleValue
+  private def boolean(node: AnyRef): Boolean = Universal.cast[java.lang.Boolean](node).booleanValue
 
   private def field(node: java.util.Map[String, AnyRef], name: String): AnyRef =
     node.get(name).nn
@@ -571,8 +571,8 @@ object aaltoWalks:
   private val factory = com.fasterxml.aalto.stax.InputFactoryImpl()
 
   private def reader(text: String): XMLStreamReader2 =
-    factory.createXMLStreamReader(java.io.StringReader(text)).nn
-    . asInstanceOf[XMLStreamReader2]
+    Universal.cast[XMLStreamReader2]:
+      factory.createXMLStreamReader(java.io.StringReader(text)).nn
 
   private def text(in: XMLStreamReader2): String = in.getElementText.nn
 

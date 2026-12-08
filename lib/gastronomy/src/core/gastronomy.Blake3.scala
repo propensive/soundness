@@ -58,13 +58,12 @@ object Blake3:
   private final val DeriveKeyMaterial = 64
 
   private final val Iv: Array[Int]^{} =
-    scala.Array      ( 0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
-        0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19 )
-
-    . asInstanceOf[Array[Int]^{}]
+    Universal.cast[Array[Int]^{}]:
+      scala.Array      ( 0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+          0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19 )
 
   private final val MsgPermutation: Array[Int]^{} =
-    scala.Array(2, 6, 3, 10, 7, 0, 4, 13, 1, 11, 12, 5, 9, 14, 15, 8).asInstanceOf[Array[Int]^{}]
+    Universal.cast[Array[Int]^{}](scala.Array(2, 6, 3, 10, 7, 0, 4, 13, 1, 11, 12, 5, 9, 14, 15, 8))
 
   // The message schedule, flattened: entry 16r + i is the permutation applied r times to i, so
   // each round reads its words straight from the block through its row, and the block is never
@@ -74,7 +73,8 @@ object Blake3:
     def permuted(times: Int, index: Int): Int =
       if times == 0 then index else permuted(times - 1, MsgPermutation.readUnchecked(index))
 
-    scala.Array.tabulate(112) { entry => permuted(entry/16, entry%16) }.asInstanceOf[Array[Int]^{}]
+    Universal.cast[Array[Int]^{}]
+      ( scala.Array.tabulate(112) { entry => permuted(entry/16, entry%16) } )
 
   // The schedule as the JVM array, read natively in `round`; `Array.unsafeJvm` asserts only that
   // the rounds do not write to it. A `def`, as `ivWords` is, since a JVM-array field would make

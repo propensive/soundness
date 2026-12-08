@@ -96,8 +96,10 @@ object LocalClasspath:
       val own: List[Text] = loader.java match
         case urlLoader: jn.URLClassLoader =>
           List.from(urlLoader.getURLs.nn.iterator.map(_.nn)).bind: url =>
-            if url.getProtocol.nn == "file"
-            then List(jnf.Path.of(url.toURI.nn).nn.toString.nn.tt)
+            // A `file:` URI names an absolute path, so its generic text is the path as it stands.
+            import anticipation.pathInterfaces.javaNioPath
+
+            if url.getProtocol.nn == "file" then List(jnf.Path.of(url.toURI.nn).nn.generic)
             else Nil
 
         case _ =>

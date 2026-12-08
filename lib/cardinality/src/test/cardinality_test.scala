@@ -135,7 +135,7 @@ object Tests extends Suite("ranges", m"Cardinality tests"):
           val x: -2.0 ~ 1.0 = 0.0
           val y: -3.0 ~ 4.0 = 0.0
           val z: -8.0 ~ 4.0 = x*y
-      . assert(_.seek(_.message.toString.contains("(-8.0d : scala.Double) ~ (6.0d : scala.Double)")).present)
+      . assert(_.seek(_.message.contains("(-8.0d : scala.Double) ~ (6.0d : scala.Double)")).present)
 
       test(m"The product does not fit a range truncated at the naive lower bound"):
         demilitarize:
@@ -173,7 +173,7 @@ object Tests extends Suite("ranges", m"Cardinality tests"):
           val y: -1.0 ~ 1.0 = 0.5
           val z: 0.0 ~ 100.0 = x/y
       . assert:
-          _.seek(_.message.toString.contains("(-Infinityd : scala.Double) ~ (Infinityd : scala.Double)"))
+          _.seek(_.message.contains("(-Infinityd : scala.Double) ~ (Infinityd : scala.Double)"))
           . present
 
     suite(m"Runtime behaviour"):

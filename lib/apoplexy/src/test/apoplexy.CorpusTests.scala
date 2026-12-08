@@ -74,7 +74,7 @@ object CorpusTests extends Suite("openapi-corpus", m"OpenAPI corpus tests"):
   // The fixtures are named by `Text`, so they are read through the classloader directly rather
   // than the literal-only `cp""` interpolator
   def text(path: Text): Text =
-    val stream = Optional(getClass.getResourceAsStream(path.s)).or:
+    val stream = Optional(runtimeClass(this).getResourceAsStream(path.s)).or:
       panic(m"the fixture $path is not on the classpath")
 
     scala.io.Source.fromInputStream(stream).mkString.tt

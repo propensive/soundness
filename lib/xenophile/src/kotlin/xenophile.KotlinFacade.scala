@@ -225,7 +225,7 @@ object KotlinFacade:
   // infer against its own functional-interface methods, not only a freshly-constructed one.
   private def refinedFacade(value: Term, tpe: Type)(using Quotes): Term =
     val facade: Term = tpe.absolve match
-      case '[u] => '{Facade[u]($value.asInstanceOf[u])}
+      case '[u] => '{Facade[u](Universal.cast[u]($value))}
 
     // Cast to the refinement at term level: binding it as a type (`'[refined]`) would let its
     // function members' capture sets escape the nested quote.
@@ -247,49 +247,49 @@ object KotlinFacade:
 
     if nullable then inner match
       case Foreign.Type.Named(t"kotlin.String" | t"kotlin.CharSequence") =>
-        '{Optional($call.asInstanceOf[Text | Null])}
+        '{Optional(Universal.cast[Text | Null]($call))}
 
       // A nullable primitive arrives boxed; absence maps to `Unset` and presence unboxes.
       case Foreign.Type.Named(t"kotlin.Int") =>
-        '{Optional($call.asInstanceOf[java.lang.Integer | Null]).let(_.intValue)}
+        '{Optional(Universal.cast[java.lang.Integer | Null]($call)).let(_.intValue)}
 
       case Foreign.Type.Named(t"kotlin.Long") =>
-        '{Optional($call.asInstanceOf[java.lang.Long | Null]).let(_.longValue)}
+        '{Optional(Universal.cast[java.lang.Long | Null]($call)).let(_.longValue)}
 
       case Foreign.Type.Named(t"kotlin.Short") =>
-        '{Optional($call.asInstanceOf[java.lang.Short | Null]).let(_.shortValue)}
+        '{Optional(Universal.cast[java.lang.Short | Null]($call)).let(_.shortValue)}
 
       case Foreign.Type.Named(t"kotlin.Byte") =>
-        '{Optional($call.asInstanceOf[java.lang.Byte | Null]).let(_.byteValue)}
+        '{Optional(Universal.cast[java.lang.Byte | Null]($call)).let(_.byteValue)}
 
       case Foreign.Type.Named(t"kotlin.Boolean") =>
-        '{Optional($call.asInstanceOf[java.lang.Boolean | Null]).let(_.booleanValue)}
+        '{Optional(Universal.cast[java.lang.Boolean | Null]($call)).let(_.booleanValue)}
 
       case Foreign.Type.Named(t"kotlin.Double") =>
-        '{Optional($call.asInstanceOf[java.lang.Double | Null]).let(_.doubleValue)}
+        '{Optional(Universal.cast[java.lang.Double | Null]($call)).let(_.doubleValue)}
 
       case Foreign.Type.Named(t"kotlin.Float") =>
-        '{Optional($call.asInstanceOf[java.lang.Float | Null]).let(_.floatValue)}
+        '{Optional(Universal.cast[java.lang.Float | Null]($call)).let(_.floatValue)}
 
       case Foreign.Type.Named(t"kotlin.Char") =>
-        '{Optional($call.asInstanceOf[java.lang.Character | Null]).let(_.charValue)}
+        '{Optional(Universal.cast[java.lang.Character | Null]($call)).let(_.charValue)}
 
       // A substituted type parameter is already the user's own Scala type: no facade wrapping.
       case Foreign.Type.Named(name) if passthrough(name) => underlying.absolve match
-        case '[u] => '{Optional($call.asInstanceOf[u | Null])}
+        case '[u] => '{Optional(Universal.cast[u | Null]($call))}
 
       case _ => underlying.absolve match
         case '[u] =>
-          '{Optional($call.asInstanceOf[u | Null]).let { value => Facade[u](value) }}
+          '{Optional(Universal.cast[u | Null]($call)).let { value => Facade[u](value) }}
 
     else inner match
       case Foreign.Type.Named(t"kotlin.String" | t"kotlin.CharSequence") =>
-        '{$call.asInstanceOf[Text]}
+        '{Universal.cast[Text]($call)}
 
       // Cast to the definite (null-stripped) type: Kotlin declares the result non-nullable,
       // which the Java view of the signature cannot express.
       case Foreign.Type.Named(name) if passthrough(name) => underlying.absolve match
-        case '[u] => '{$call.asInstanceOf[u]}
+        case '[u] => '{Universal.cast[u]($call)}
 
       case _ =>
         refinedFacade(call, underlying)
@@ -299,7 +299,7 @@ object KotlinFacade:
   // `Text`) without consulting the metadata.
   private def receiver(self: Term of Facade, tpe: Type)(using Quotes): Term =
     tpe.absolve match
-      case '[u] => '{$self.raw.asInstanceOf[u]}
+      case '[u] => '{Universal.cast[u]($self.raw)}
 
   // Whether an argument can satisfy a JVM parameter type, given Kotlin's view of the boundary:
   // a conforming value always can; `Text` satisfies any parameter that accepts a `String` or
@@ -344,17 +344,17 @@ object KotlinFacade:
         if constructed(tpe, Type[Map[Any, Any]]) then
           ' {
               scala.jdk.javaapi.CollectionConverters.asJava
-                ( $argument.asInstanceOf[scala.collection.immutable.Map[?, ?]] )
+                ( Universal.cast[scala.collection.immutable.Map[?, ?]]($argument) )
             }
         else if constructed(tpe, Type[Set[Any]]) then
           ' {
               scala.jdk.javaapi.CollectionConverters.asJava
-                ( $argument.asInstanceOf[scala.collection.immutable.Set[?]] )
+                ( Universal.cast[scala.collection.immutable.Set[?]]($argument) )
             }
         else
           ' {
               scala.jdk.javaapi.CollectionConverters.asJava
-                ( $argument.asInstanceOf[scala.collection.immutable.Seq[?]] )
+                ( Universal.cast[scala.collection.immutable.Seq[?]]($argument) )
             }
 
       cast(view, solid(target))
@@ -418,15 +418,15 @@ object KotlinFacade:
 
           val handler: Term of (? <: Arguments => Object | Null) = sam(1) match
             case 0 =>
-              val lambda = '{$argument.asInstanceOf[() => Any]}
+              val lambda = '{Universal.cast[() => Any]($argument)}
               '{(args: Arguments) => Kotlin.Runtime.dispatch($lambda())}
 
             case 1 =>
-              val lambda = '{$argument.asInstanceOf[Any => Any]}
+              val lambda = '{Universal.cast[Any => Any]($argument)}
               '{(args: Arguments) => Kotlin.Runtime.dispatch($lambda(args.nn(0)))}
 
             case 2 =>
-              val lambda = '{$argument.asInstanceOf[(Any, Any) => Any]}
+              val lambda = '{Universal.cast[(Any, Any) => Any]($argument)}
               '{(args: Arguments) => Kotlin.Runtime.dispatch($lambda(args.nn(0), args.nn(1)))}
 
             case _ =>
@@ -442,9 +442,9 @@ object KotlinFacade:
                 val loader = $samClass.getClassLoader
                 val invocations = Kotlin.Runtime.forwarder($handler)
 
-                java.lang.reflect.Proxy
-                . newProxyInstance(loader, scala.Array($samClass), invocations)
-                . asInstanceOf[i]
+                Universal.cast[i]:
+                  java.lang.reflect.Proxy
+                  . newProxyInstance(loader, scala.Array($samClass), invocations)
               }
 
           proxy
@@ -606,39 +606,39 @@ object KotlinFacade:
     samArity(target).let: arity =>
       concrete.absolve match
         case '[kotlin.jvm.functions.Function0[r]] if arity == 0 =>
-          val lambda = '{$argument.asInstanceOf[() => Any]}
+          val lambda = '{Universal.cast[() => Any]($argument)}
 
           val function: Term =
             ' {
                 new kotlin.jvm.functions.Function0[r]:
-                  def invoke(): r | Null = ${outward('{$lambda()})}.asInstanceOf[r]
+                  def invoke(): r | Null = Universal.cast[r](${outward('{$lambda()})})
               }
 
           function
 
         case '[kotlin.jvm.functions.Function1[p, r]] if arity == 1 =>
-          val lambda = '{$argument.asInstanceOf[Any => Any]}
+          val lambda = '{Universal.cast[Any => Any]($argument)}
 
           val function: Term =
             ' {
                 new kotlin.jvm.functions.Function1[p, r]:
                   def invoke(input: p | Null): r | Null =
-                    ${outward('{$lambda(${inward[p](0, '{input.asInstanceOf[p]})})})}
-                    . asInstanceOf[r]
+                    Universal.cast[r]:
+                      ${outward('{$lambda(${inward[p](0, '{Universal.cast[p](input)})})})}
               }
 
           function
 
         case '[kotlin.jvm.functions.Function2[p1, p2, r]] if arity == 2 =>
-          val lambda = '{$argument.asInstanceOf[(Any, Any) => Any]}
+          val lambda = '{Universal.cast[(Any, Any) => Any]($argument)}
 
           val function: Term =
             ' {
                 new kotlin.jvm.functions.Function2[p1, p2, r]:
                   def invoke(input1: p1 | Null, input2: p2 | Null): r | Null =
-                    val first = ${inward[p1](0, '{input1.asInstanceOf[p1]})}
-                    val second = ${inward[p2](1, '{input2.asInstanceOf[p2]})}
-                    ${outward('{$lambda(first, second)})}.asInstanceOf[r]
+                    val first = ${inward[p1](0, '{Universal.cast[p1](input1)})}
+                    val second = ${inward[p2](1, '{Universal.cast[p2](input2)})}
+                    Universal.cast[r](${outward('{$lambda(first, second)})})
               }
 
           function
@@ -1028,8 +1028,8 @@ object KotlinFacade:
     // the precise type out through `make`'s transparent inlining.
     functionRefinement(tpe).absolve match
       case '[refined] =>
-        val facade = '{Facade[kotlinType]($created.asInstanceOf[kotlinType])}
-        '{$facade.asInstanceOf[refined]}
+        val facade = '{Facade[kotlinType](Universal.cast[kotlinType]($created))}
+        '{Universal.cast[refined]($facade)}
 
   def companion[kotlinType: Lucid](using Quotes): Term =
     val tpe = Type[kotlinType]
@@ -1042,7 +1042,7 @@ object KotlinFacade:
       halt(m"the companion object of $className is not accessible")
 
     solid(term.tpe).absolve match
-      case '[c] => '{Facade[c]($term.asInstanceOf[c])}
+      case '[c] => '{Facade[c](Universal.cast[c]($term))}
 
   // Calls a member through its synthetic `name$default` bridge: a static method taking the
   // receiver, every declared parameter (absent ones as zero values), a bitmask of the absent
@@ -1159,7 +1159,7 @@ object KotlinFacade:
 
     val term = static(jvmClass(tpe), t"INSTANCE").or(halt(m"$className is not a Kotlin object"))
 
-    '{Facade[kotlinType]($term.asInstanceOf[kotlinType])}
+    '{Facade[kotlinType](Universal.cast[kotlinType]($term))}
 
   // Named (and mixed) arguments: each named value is assigned to its declared parameter's
   // position; positional values fill the earliest unassigned positions. A full assignment
@@ -1255,7 +1255,7 @@ object KotlinFacade:
 
     val term = static(jvmClass(tpe), entryName).or(halt(m"$className has no entry $entryName"))
 
-    '{Facade[kotlinType]($term.asInstanceOf[kotlinType])}
+    '{Facade[kotlinType](Universal.cast[kotlinType]($term))}
 
   // A data class's components, as a Scala tuple with each component's facade-refined type.
   def tuple(self: Term of Facade)(using Quotes): Term =
@@ -1295,7 +1295,7 @@ object KotlinFacade:
             ' {
                 proscenium.List.from[e]:
                   scala.jdk.javaapi.CollectionConverters
-                  . asScala($unwrapped.asInstanceOf[java.util.List[e]])
+                  . asScala(Universal.cast[java.util.List[e]]($unwrapped))
               }
 
       case Type.Applied(_, element) if tpe <:< Type[java.util.Set[?]] =>
@@ -1304,7 +1304,7 @@ object KotlinFacade:
             ' {
                 proscenium.Set.from[e]:
                   scala.jdk.javaapi.CollectionConverters
-                  . asScala($unwrapped.asInstanceOf[java.util.Set[e]])
+                  . asScala(Universal.cast[java.util.Set[e]]($unwrapped))
               }
 
       case Type.Applied(_, key, value) if tpe <:< Type[java.util.Map[?, ?]] =>
@@ -1313,7 +1313,7 @@ object KotlinFacade:
             ' {
                 proscenium.Map.from[k, v]:
                   scala.jdk.javaapi.CollectionConverters
-                  . asScala($unwrapped.asInstanceOf[java.util.Map[k, v]])
+                  . asScala(Universal.cast[java.util.Map[k, v]]($unwrapped))
               }
 
       case _ =>
@@ -1329,4 +1329,4 @@ object KotlinFacade:
 
       case scala.Some(transport) =>
         transport.absolve match
-          case '[u] => '{$self.raw.asInstanceOf[u]}
+          case '[u] => '{Universal.cast[u]($self.raw)}

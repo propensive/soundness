@@ -337,7 +337,7 @@ object Motif:
 
       val name =
         if current != '{' then
-          val single = String.valueOf(current).nn
+          val single = current.tt.s
           index += 1
           single
         else
@@ -779,14 +779,14 @@ object Motif:
     // empty if the first consuming op is not unique and single-valued. Seeking jumps between
     // occurrences of this literal with `Symbolizer.find` rather than stepping positions.
     lazy val prefix: Text =
-      val builder = StringBuilder()
+      val builder = TextBuilder()
 
       def recur(pcs: List[Int], accepts: Boolean): Unit =
         if !accepts && builder.length < 32 then pcs match
           case pc :: Nil => ops.readUnchecked(pc).absolve match
             case Program.Op.Symbol(bounds, next) =>
               if bounds.length == 2 && bounds.readUnchecked(0) == bounds.readUnchecked(1) then
-                builder.append(new String(Character.toChars(bounds.readUnchecked(0))))
+                builder.appendCodepoint(bounds.readUnchecked(0))
                 val (symbols, accepts2) = reach(next :: Nil)
                 recur(symbols, accepts2)
 
@@ -794,7 +794,7 @@ object Motif:
             ()
 
       recur(opening(0), nullable)
-      builder.toString.tt
+      builder()
 
   object Ranges:
     import rudiments.*

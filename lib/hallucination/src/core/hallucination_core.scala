@@ -45,14 +45,14 @@ extension [layout <: Tuple](raster: Raster by layout)
     val index = y*raster.width + x
 
     inline erasedValue[Channel.Storage[layout]] match
-      case _: Byte  => Pixel.make(raster.buffer.asInstanceOf[scala.Array[Byte]](index)&0xffL)
-      case _: Short => Pixel.make(raster.buffer.asInstanceOf[scala.Array[Short]](index)&0xffffL)
-      case _: Int   => Pixel.make(raster.buffer.asInstanceOf[scala.Array[Int]](index)&0xffffffffL)
-      case _: Long  => Pixel.make(raster.buffer.asInstanceOf[scala.Array[Long]](index))
+      case _: Byte  => Pixel.make(Universal.cast[scala.Array[Byte]](raster.buffer)(index)&0xffL)
+      case _: Short => Pixel.make(Universal.cast[scala.Array[Short]](raster.buffer)(index)&0xffffL)
+      case _: Int   => Pixel.make(Universal.cast[scala.Array[Int]](raster.buffer)(index)&0xffffffffL)
+      case _: Long  => Pixel.make(Universal.cast[scala.Array[Long]](raster.buffer)(index))
 
 extension (raster: Raster)
   // Repacks every pixel into the given layout, converting colour models where the channel sets
   // differ. Alpha is carried over when both layouts have it; the identity repack (already in the
   // target layout) is free.
   inline def repack[layout <: Tuple]: Raster by layout =
-    Raster.repack(raster, Descriptor.of[layout]).asInstanceOf[Raster by layout]
+    Universal.cast[Raster by layout](Raster.repack(raster, Descriptor.of[layout]))

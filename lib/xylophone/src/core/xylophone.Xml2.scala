@@ -51,14 +51,14 @@ trait Xml2 extends Xml3:
   =>  ( formatting: Xml.Formatting )
   =>  ( (value is Encodable in (Text over Xml))^{encodable} ) =
 
-    value => Xml.showable[Xml].text(encodable.encode(value)).asInstanceOf[Text over Xml]
+    value => Universal.cast[Text over Xml](Xml.showable[Xml].text(encodable.encode(value)))
 
   // `play.in[Data over Xml]`: the same text, encoded in the `Codepage` in scope.
   given encodableOverData: [value]
   =>  ( text: (value is Encodable in (Text over Xml))^, codepage: hieroglyph.Codepage )
   =>  ( (value is Encodable in (Data over Xml))^{text} ) =
 
-    value => codepage.encoded(text.encode(value)).asInstanceOf[Data over Xml]
+    value => Universal.cast[Data over Xml](codepage.encoded(text.encode(value)))
 
   // `source.read[Play in Xml]` shorthand for `source.read[Xml].as[Play]`.
   // Mirrors `jacinta`'s `aggregableDirect` for `value in Json`. The `Form`
@@ -74,13 +74,13 @@ trait Xml2 extends Xml3:
       type Operand = Data
 
       def aggregate(input: Chain[Data]): value in Xml =
-        Xml.XmlParser.fromDataChain(input).parseXml(keepHeader = false).as[value]
-        . asInstanceOf[value in Xml]
+        Universal.cast[value in Xml]:
+          Xml.XmlParser.fromDataChain(input).parseXml(keepHeader = false).as[value]
 
       override def accept(stream: (Stream[Data] over Credit)^): value in Xml =
-        // Parsed as it arrives, not gathered first as the trait's default `accept` would.
-        Xml.XmlParser.fromStream(Xml.adopted(stream)).parseXml(keepHeader = false).as[value]
-        . asInstanceOf[value in Xml]
+        Universal.cast[value in Xml]:
+          // Parsed as it arrives, not gathered first as the trait's default `accept` would.
+          Xml.XmlParser.fromStream(Xml.adopted(stream)).parseXml(keepHeader = false).as[value]
 
   given aggregableInText: [value: Decodable in Xml]
   =>  ( schema: XmlSchema, scope: Xml.Scope, namespacing: Xml.Namespacing )
@@ -92,10 +92,10 @@ trait Xml2 extends Xml3:
       type Operand = Text
 
       def aggregate(input: Chain[Text]): value in Xml =
-        Xml.XmlParser.fromChain(input).parseXml(keepHeader = false).as[value]
-        . asInstanceOf[value in Xml]
+        Universal.cast[value in Xml]:
+          Xml.XmlParser.fromChain(input).parseXml(keepHeader = false).as[value]
 
       override def accept(stream: (Stream[Text] over Credit)^): value in Xml =
-        // Parsed as it arrives, not gathered first as the trait's default `accept` would.
-        Xml.XmlParser.fromTextStream(Xml.adopted(stream)).parseXml(keepHeader = false).as[value]
-        . asInstanceOf[value in Xml]
+        Universal.cast[value in Xml]:
+          // Parsed as it arrives, not gathered first as the trait's default `accept` would.
+          Xml.XmlParser.fromTextStream(Xml.adopted(stream)).parseXml(keepHeader = false).as[value]

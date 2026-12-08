@@ -60,36 +60,36 @@ import scala.specialize.Specialized
 object Unboxed:
   // A key's slot in a table of `1 << (32 - shift)` slots.
   inline def spread[key](key: key, shift: Int): Int = inline erasedValue[key] match
-    case _: Int   => (key.asInstanceOf[Int]*0x9E3779B9) >>> shift
-    case _: Long  => ((key.asInstanceOf[Long]*0x9E3779B97F4A7C15L) >>> 32).toInt >>> shift
-    case _: Char  => (key.asInstanceOf[Char].toInt*0x9E3779B9) >>> shift
-    case _: Short => (key.asInstanceOf[Short].toInt*0x9E3779B9) >>> shift
-    case _: Byte  => (key.asInstanceOf[Byte].toInt*0x9E3779B9) >>> shift
+    case _: Int   => (Universal.cast[Int](key)*0x9E3779B9) >>> shift
+    case _: Long  => ((Universal.cast[Long](key)*0x9E3779B97F4A7C15L) >>> 32).toInt >>> shift
+    case _: Char  => (Universal.cast[Char](key).toInt*0x9E3779B9) >>> shift
+    case _: Short => (Universal.cast[Short](key).toInt*0x9E3779B9) >>> shift
+    case _: Byte  => (Universal.cast[Byte](key).toInt*0x9E3779B9) >>> shift
 
   // The key which marks an empty slot.
   inline def blank[key]: key = inline erasedValue[key] match
-    case _: Int   => 0.asInstanceOf[key]
-    case _: Long  => 0L.asInstanceOf[key]
-    case _: Char  => 0.toChar.asInstanceOf[key]
-    case _: Short => 0.toShort.asInstanceOf[key]
-    case _: Byte  => 0.toByte.asInstanceOf[key]
+    case _: Int   => Universal.cast[key](0)
+    case _: Long  => Universal.cast[key](0L)
+    case _: Char  => Universal.cast[key](0.toChar)
+    case _: Short => Universal.cast[key](0.toShort)
+    case _: Byte  => Universal.cast[key](0.toByte)
 
   inline def array[element](size: Int): scala.Array[element]^ =
     inline erasedValue[element] match
-      case _: Int    => new scala.Array[Int](size).asInstanceOf[scala.Array[element]^]
-      case _: Long   => new scala.Array[Long](size).asInstanceOf[scala.Array[element]^]
-      case _: Double => new scala.Array[Double](size).asInstanceOf[scala.Array[element]^]
-      case _: Char   => new scala.Array[Char](size).asInstanceOf[scala.Array[element]^]
-      case _: Short  => new scala.Array[Short](size).asInstanceOf[scala.Array[element]^]
-      case _: Byte   => new scala.Array[Byte](size).asInstanceOf[scala.Array[element]^]
-      case _         => new scala.Array[Any](size).asInstanceOf[scala.Array[element]^]
+      case _: Int    => Universal.cast[scala.Array[element]^](new scala.Array[Int](size))
+      case _: Long   => Universal.cast[scala.Array[element]^](new scala.Array[Long](size))
+      case _: Double => Universal.cast[scala.Array[element]^](new scala.Array[Double](size))
+      case _: Char   => Universal.cast[scala.Array[element]^](new scala.Array[Char](size))
+      case _: Short  => Universal.cast[scala.Array[element]^](new scala.Array[Short](size))
+      case _: Byte   => Universal.cast[scala.Array[element]^](new scala.Array[Byte](size))
+      case _         => Universal.cast[scala.Array[element]^](new scala.Array[Any](size))
 
   // The value an emptied slot is left holding: nothing, so that a reference is not kept.
   inline def vacant[value]: value = inline erasedValue[value] match
-    case _: Int    => 0.asInstanceOf[value]
-    case _: Long   => 0L.asInstanceOf[value]
-    case _: Double => 0.0.asInstanceOf[value]
-    case _         => null.asInstanceOf[value]
+    case _: Int    => Universal.cast[value](0)
+    case _: Long   => Universal.cast[value](0L)
+    case _: Double => Universal.cast[value](0.0)
+    case _         => Universal.cast[value](null)
 
   // What generic code may ask of a filler, whatever its types: the same operations, boxed.
   trait Boxed:
@@ -385,18 +385,18 @@ object Unboxed:
       table(frozen, stored, shift, count, zeroed)
 
     def held: Int = count
-    def holds(key: Any): Boolean = defines(key.asInstanceOf[key])
+    def holds(key: Any): Boolean = defines(Universal.cast[key](key))
 
     def fetch(key: Any, absent: Any): Any =
-      read(key.asInstanceOf[key], absent.asInstanceOf[value])
+      read(Universal.cast[key](key), Universal.cast[value](absent))
 
     def place(key: Any, value: Any): Unit =
-      put(key.asInstanceOf[key], value.asInstanceOf[value])
+      put(Universal.cast[key](key), Universal.cast[value](value))
 
-    def discard(key: Any): Boolean = remove(key.asInstanceOf[key])
+    def discard(key: Any): Boolean = remove(Universal.cast[key](key))
     def reset(): Unit = clear()
 
-    def finish(): sci.Map[Any, Any] = result().asInstanceOf[sci.Map[Any, Any]]
+    def finish(): sci.Map[Any, Any] = Universal.cast[sci.Map[Any, Any]](result())
 
   // A set's table: the map's, without the values. Whether the element zero is a member is
   // `zeroed`, and needs no slot.
@@ -600,11 +600,11 @@ object Unboxed:
       roster(frozen, shift, count, zeroed)
 
     def held: Int = count
-    def holds(element: Any): Boolean = has(element.asInstanceOf[element])
-    def include(element: Any): Unit = add(element.asInstanceOf[element])
-    def exclude(element: Any): Boolean = remove(element.asInstanceOf[element])
+    def holds(element: Any): Boolean = has(Universal.cast[element](element))
+    def include(element: Any): Unit = add(Universal.cast[element](element))
+    def exclude(element: Any): Boolean = remove(Universal.cast[element](element))
     def reset(): Unit = clear()
-    def finish(): sci.Set[Any] = result().asInstanceOf[sci.Set[Any]]
+    def finish(): sci.Set[Any] = Universal.cast[sci.Set[Any]](result())
 
   // The copies: a table and its filler for each pair of types, and a set's for each element
   // type. Each is the trait's body, compiled for those types, and nothing else.

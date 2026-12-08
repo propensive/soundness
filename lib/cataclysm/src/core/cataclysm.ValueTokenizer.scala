@@ -110,7 +110,7 @@ private[cataclysm] object ValueTokenizer:
 
     private def string(quote: Char): ValueToken =
       cursor.advance()
-      val buf = java.lang.StringBuilder()
+      val buf = TextBuilder()
       var continue = true
 
       while continue do
@@ -136,22 +136,22 @@ private[cataclysm] object ValueTokenizer:
             buf.append(char)
             cursor.advance()
 
-      ValueToken.Quoted(buf.toString.nn.tt)
+      ValueToken.Quoted(buf())
 
     private def hash(): ValueToken =
       cursor.advance()
-      val buf = java.lang.StringBuilder()
+      val buf = TextBuilder()
 
       while !cursor.peek.isEnd && identChar(peekChar) do
         buf.append(peekChar)
         cursor.advance()
 
-      ValueToken.Hash(buf.toString.nn.tt)
+      ValueToken.Hash(buf())
 
     // ── numbers, percentages and dimensions ───────────────────────────────────
 
     private def number(): ValueToken =
-      val buf = java.lang.StringBuilder()
+      val buf = TextBuilder()
 
       if cursor.peek == '+' || cursor.peek == '-' then
         buf.append(peekChar)
@@ -181,7 +181,7 @@ private[cataclysm] object ValueTokenizer:
           buf.append(peekChar)
           cursor.advance()
 
-      classify(buf.toString.nn)
+      classify(buf().s)
 
     private def exponentAhead(): Boolean =
       digit(peek2) || ((peek2 == '+' || peek2 == '-') && digit(peek3))
@@ -200,13 +200,13 @@ private[cataclysm] object ValueTokenizer:
     // ── identifiers, functions and urls ───────────────────────────────────────
 
     private def readName(): Text =
-      val buf = java.lang.StringBuilder()
+      val buf = TextBuilder()
 
       while !cursor.peek.isEnd && identChar(peekChar) do
         buf.append(peekChar)
         cursor.advance()
 
-      buf.toString.nn.tt
+      buf()
 
     private def identOrFunction(): ValueToken =
       val name = readName()
@@ -225,7 +225,7 @@ private[cataclysm] object ValueTokenizer:
 
       if cursor.peek == '"' || cursor.peek == '\'' then ValueToken.Function(t"url")
       else
-        val buf = java.lang.StringBuilder()
+        val buf = TextBuilder()
 
         while !cursor.peek.isEnd && cursor.peek != ')' && !whitespaceChar(peekChar) do
           buf.append(peekChar)
@@ -233,7 +233,7 @@ private[cataclysm] object ValueTokenizer:
 
         skipSpaces()
         if cursor.peek == ')' then cursor.advance()
-        ValueToken.Url(buf.toString.nn.tt)
+        ValueToken.Url(buf())
 
     private def skipSpaces(): Unit =
       while !cursor.peek.isEnd && whitespaceChar(peekChar) do cursor.advance()

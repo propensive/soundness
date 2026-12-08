@@ -46,7 +46,7 @@ object Probed:
 // suite's. The class is loaded from `cache`, so a `Probed` is used only while `cache` exists.
 class Probed(cache: String):
   import Probed.name
-  private val parent: ClassLoader = getClass.getClassLoader.nn
+  private val parent: ClassLoader = runtimeClass(this).getClassLoader.nn
 
   private val classpath: scala.List[String] = Instrumenter.classpath(parent)
 
@@ -75,7 +75,7 @@ class Probed(cache: String):
   def make(threshold: Int): Lottery =
     val casket: Class[?] = loader.loadClass(name).nn
     val constructor: java.lang.reflect.Constructor[?] = casket.getConstructor(Integer.TYPE).nn
-    constructor.newInstance(Int.box(threshold)).asInstanceOf[Lottery]
+    Universal.cast[Lottery](constructor.newInstance(Int.box(threshold)))
 
   // What each name is credited with since the last time this was asked: every probe reached,
   // as its kind and the method it is in, with the number of times it was reached.

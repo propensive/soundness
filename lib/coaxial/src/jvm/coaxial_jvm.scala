@@ -79,13 +79,15 @@ private case class UdpCourier(address: jn.InetAddress, port: Int, socket: jn.Dat
 private case class UdpBinding(socket: jn.DatagramSocket, datagramSize: Int)
 
 // A channel joined to a multicast group on each of `interfaces`. Sends to the group select the
-// outgoing interface on the channel, so they are serialised through the binding's monitor.
+// outgoing interface on the channel, so they are serialised through the binding's mutex.
 private case class MulticastBinding
   ( channel:      jnc.DatagramChannel,
     group:        jn.InetAddress,
     port:         Int,
     interfaces:   List[jn.NetworkInterface],
-    datagramSize: Int )
+    datagramSize: Int ):
+
+  val mutex: Mutex = Mutex()
 
 // The local interfaces behind urticose's descriptions, by index; one no longer present is
 // skipped.
@@ -145,7 +147,7 @@ package socketBackends:
         private var total: Long = 0
         private var ended: Boolean = false
 
-        protected def storage0: AnyRef = storage.asInstanceOf[AnyRef]
+        protected def storage0: AnyRef = Universal.cast[AnyRef](storage)
         def start: Int = start0
         def limit: Int = limit0
         update def skip(count: Int): Unit = start0 += count
@@ -256,7 +258,7 @@ package socketBackends:
         case _: jn.SocketTimeoutException => abort(Socket.Error(Socket.Error.Reason.Timeout))
         case _: ji.IOException            => abort(Socket.Error(Socket.Error.Reason.Accept))
 
-      val address = packet.getSocketAddress.nn.asInstanceOf[jn.InetSocketAddress]
+      val address = Universal.cast[jn.InetSocketAddress](packet.getSocketAddress.nn)
 
       Packet
         ( Array.unsafeFrozen(array.take(packet.getLength)),
@@ -313,7 +315,7 @@ package socketBackends:
 
       // The channel is blocking, so `receive` yields a sender rather than `null`.
       val source =
-        try binding.channel.receive(buffer).nn.asInstanceOf[jn.InetSocketAddress]
+        try Universal.cast[jn.InetSocketAddress](binding.channel.receive(buffer).nn)
         catch case _: ji.IOException => abort(Socket.Error(Socket.Error.Reason.Accept))
 
       buffer.flip()
@@ -332,7 +334,7 @@ package socketBackends:
 
         jn.InetSocketAddress(address, binding.port)
 
-      try binding.synchronized:
+      try binding.mutex:
         binding.interfaces.each: nic =>
           binding.channel.setOption(jn.StandardSocketOptions.IP_MULTICAST_IF, nic)
           binding.channel.send(ByteBuffer.wrap(bytes), destination(nic))
@@ -343,7 +345,7 @@ package socketBackends:
 
       val target = jn.InetSocketAddress(inetAddress(destination), port.number)
 
-      try binding.synchronized(binding.channel.send(ByteBuffer.wrap(Array.unsafeJvm(data)), target))
+      try binding.mutex(binding.channel.send(ByteBuffer.wrap(Array.unsafeJvm(data)), target))
       catch case _: ji.IOException => abort(Socket.Error(Socket.Error.Reason.Transmit))
 
     // Closing the channel drops its memberships and unblocks a pending receive.
@@ -644,7 +646,7 @@ def streamsDuplex
         private var limit0: Int = 0
         private var ended: Boolean = false
 
-        protected def storage0: AnyRef = storage.asInstanceOf[AnyRef]
+        protected def storage0: AnyRef = Universal.cast[AnyRef](storage)
         def start: Int = start0
         def limit: Int = limit0
         update def skip(count: Int): Unit = start0 += count
@@ -707,7 +709,7 @@ private[coaxial] def channelDuplex(socketChannel: jnc.SocketChannel): Duplex = n
       private var limit0: Int = 0
       private var ended: Boolean = false
 
-      protected def storage0: AnyRef = storage.asInstanceOf[AnyRef]
+      protected def storage0: AnyRef = Universal.cast[AnyRef](storage)
       def start: Int = start0
       def limit: Int = limit0
       update def skip(count: Int): Unit = start0 += count

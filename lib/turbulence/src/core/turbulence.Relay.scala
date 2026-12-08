@@ -76,7 +76,7 @@ class Relay[record]():
   def chain: Chain[record] =
     def pull(): Chain[record] = queue.take().nn match
       case Relay.Termination => Chain()
-      case value             => value.asInstanceOf[record] #:: pull()
+      case value             => Universal.cast[record](value) #:: pull()
 
     Chain.defer(pull())
 
@@ -99,11 +99,11 @@ class Relay[record]():
       queue.poll(nanos, juc.TimeUnit.NANOSECONDS) match
         case null              => batch.reverse #:: open()
         case Relay.Termination => Chain(batch.reverse)
-        case value             => settle(value.asInstanceOf[record] :: batch)
+        case value             => settle(Universal.cast[record](value) :: batch)
 
     def open(): Chain[List[record]] = queue.take().nn match
       case Relay.Termination => Chain()
-      case value             => settle(List(value.asInstanceOf[record]))
+      case value             => settle(List(Universal.cast[record](value)))
 
     Chain.defer(open())
 
@@ -129,7 +129,7 @@ class Relay[record]():
       private var limit0: Int = 0
       private var ended: Boolean = false
 
-      protected def storage0: AnyRef = storage.asInstanceOf[AnyRef]
+      protected def storage0: AnyRef = Universal.cast[AnyRef](storage)
       def start: Int = start0
       def limit: Int = limit0
       update def skip(count: Int): Unit = start0 += count
@@ -151,7 +151,7 @@ class Relay[record]():
                 Unset
 
               case first =>
-                storage.asInstanceOf[scala.Array[AnyRef]^](0) = first.asInstanceOf[AnyRef]
+                Universal.cast[scala.Array[AnyRef]^](storage)(0) = Universal.cast[AnyRef](first)
                 limit0 = 1
 
                 // Opportunistic batching: whatever else has already arrived
@@ -167,8 +167,8 @@ class Relay[record]():
                     draining = false
 
                   case record =>
-                    storage.asInstanceOf[scala.Array[AnyRef]^](limit0) =
-                      record.asInstanceOf[AnyRef]
+                    Universal.cast[scala.Array[AnyRef]^](storage)(limit0) =
+                      Universal.cast[AnyRef](record)
 
                     limit0 += 1
 

@@ -35,7 +35,7 @@ package stratiform
 import java.util as ju
 
 import anticipation.*
-import rudiments.{each, exists, map, head}
+import rudiments.{Mutex, each, exists, map, head}
 import contingency.*
 import distillate.*
 import gossamer.*
@@ -113,14 +113,15 @@ object SchemaResolver:
 
   // Keyed by identity, since `Tel` does not override `equals`.
   private val fingerprints: ju.WeakHashMap[Tel, Fingerprint] = ju.WeakHashMap()
+  private val mutex: Mutex = Mutex()
 
   private def fingerprint(document: Tel, axiom: Tels)
     ( using Tactic[Bintel.Error], Tactic[Tel.Error] )
   :   Fingerprint =
 
-    val cached = fingerprints.synchronized(fingerprints.get(document))
+    val cached = mutex(fingerprints.get(document))
 
-    if cached != null && (cached.nn.axiom eq axiom) then cached.nn else
+    if cached != null && Universal.eq(cached.nn.axiom, axiom) then cached.nn else
       val schema = document.as[Tels]
       val components = SchemaSignature.componentHashes(document, axiom)
 
@@ -129,7 +130,7 @@ object SchemaResolver:
         schema.layers.stdlib.map(_.name).zip(components(1).stdlib).to(List)
 
       val result = Fingerprint(axiom, components(0), layers)
-      fingerprints.synchronized(fingerprints.put(document, result))
+      mutex(fingerprints.put(document, result))
       result
 
   // Step 0 for a TEL document (§8.4): the schema an inline schema's `body`
@@ -140,7 +141,7 @@ object SchemaResolver:
   // error it triggers, and the document then has no document schema.
   def inlineSchema(body: Tel): Resolved raises Tel.Error raises Bintel.Error =
     val axiom = Tels.Axiom.tels
-    val root = Tel.Type.assign(body, axiom).asInstanceOf[Tel.Element.Node]
+    val root = Universal.cast[Tel.Element.Node](Tel.Type.assign(body, axiom))
     val composed = Tels.Validation.validate(body.as[Tels])
 
     Resolved(composed, body, SchemaSignature.fromElement(root, axiom), Step.Embedded)

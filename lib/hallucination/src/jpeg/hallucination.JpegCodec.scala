@@ -112,14 +112,14 @@ private[hallucination] final class JpegDecoder(bytes: scala.Array[Byte]) extends
   // across all scans.
   // `AnyRef` field + exclusive-view accessor: a typed nested-array field's element types
   // are elaborated with fresh read capabilities that nothing can satisfy.
-  private var coefficients0: AnyRef = (new scala.Array[scala.Array[Int]](0)).asInstanceOf[AnyRef]
+  private var coefficients0: AnyRef = Universal.cast[AnyRef](new scala.Array[scala.Array[Int]](0))
 
   private inline def coefficients: scala.Array[scala.Array[Int]] =
-    coefficients0.asInstanceOf[scala.Array[scala.Array[Int]]]
+    Universal.cast[scala.Array[scala.Array[Int]]](coefficients0)
 
   // The zig-zag scan order: `Unzigzag(k)` is the natural (row-major) block index of the k-th
   // coefficient in the bitstream.
-  private val Unzigzag: Array[Int]^{} = scala.Array(
+  private val Unzigzag: Array[Int]^{} = Universal.cast[Array[Int]^{}](scala.Array(
     0, 1, 8, 16, 9, 2, 3, 10,
     17, 24, 32, 25, 18, 11, 4, 5,
     12, 19, 26, 33, 40, 48, 41, 34,
@@ -127,7 +127,7 @@ private[hallucination] final class JpegDecoder(bytes: scala.Array[Byte]) extends
     35, 42, 49, 56, 57, 50, 43, 36,
     29, 22, 15, 23, 30, 37, 44, 51,
     58, 59, 52, 45, 38, 31, 39, 46,
-    53, 60, 61, 54, 47, 55, 62, 63).asInstanceOf[Array[Int]^{}]
+    53, 60, 61, 54, 47, 55, 62, 63))
 
   private def bad()(using Tactic[Raster.Error]): Nothing =
     abort(Raster.Error(Jpeg(), Reason.Bitstream))
@@ -152,7 +152,7 @@ private[hallucination] final class JpegDecoder(bytes: scala.Array[Byte]) extends
         val parsed = JpegParser.parseSof(reader, marker)
         // The freshly-parsed frame has no other alias; laundered so the loop-consumption
         // check does not reject the assignment.
-        frame = parsed.asInstanceOf[AnyRef].asInstanceOf[Optional[JpegFrame]]
+        frame = Universal.cast[Optional[JpegFrame]](Universal.cast[AnyRef](parsed))
 
         // Built with an explicit loop: `map` to a fresh nested array trips ClassTag
         // synthesis under capture checking.
@@ -164,7 +164,7 @@ private[hallucination] final class JpegDecoder(bytes: scala.Array[Byte]) extends
           planes(index) = new scala.Array[Int](component.blockWidth*component.blockHeight*64)
           index += 1
 
-        coefficients0 = planes.asInstanceOf[AnyRef]
+        coefficients0 = Universal.cast[AnyRef](planes)
 
       else if marker == JpegMarker.Sos then
         val current = frame.lay(bad())(identity)
@@ -223,7 +223,8 @@ private[hallucination] final class JpegDecoder(bytes: scala.Array[Byte]) extends
 
   private update def loadQuantizationTables()(using Tactic[Raster.Error]): Unit =
     // A pure view of the parser's freshly-built result, for the `Optional` reads below.
-    val tables = JpegParser.parseDqt(reader).asInstanceOf[scala.Array[Optional[scala.Array[Int]]]]
+    val tables = Universal.cast[scala.Array[Optional[scala.Array[Int]]]]
+      ( JpegParser.parseDqt(reader) )
     var index = 0
 
     while index < 4 do
@@ -327,7 +328,7 @@ private[hallucination] final class JpegDecoder(bytes: scala.Array[Byte]) extends
               val component = components(i)
               val globalIndex = scan.componentIndices(i)
               // An exclusive view of this decoder's own plane, for the writes below.
-              val planes0 = coefficients0.asInstanceOf[scala.Array[scala.Array[Int]]]
+              val planes0 = Universal.cast[scala.Array[scala.Array[Int]]](coefficients0)
               val plane = writable[Int](planes0(globalIndex))
               var vPos = 0
 
@@ -526,7 +527,7 @@ private[hallucination] final class JpegDecoder(bytes: scala.Array[Byte]) extends
       // the error convention is available.
       val quant = quantTables(component.quantizationTableIndex).lay(bad())(identity)
 
-      val coeff = coefficients0.asInstanceOf[scala.Array[scala.Array[Int]]](index)
+      val coeff = Universal.cast[scala.Array[scala.Array[Int]]](coefficients0)(index)
       planes(index) = renderPlane(component, quant, coeff)
       index += 1
 
@@ -599,7 +600,7 @@ private[hallucination] final class JpegDecoder(bytes: scala.Array[Byte]) extends
     new JpegColorConverter:
       def convert(buffers0: AnyRef, output: scala.Array[Byte]): Unit =
         inline def buffers(index: Int): scala.Array[Byte] =
-          buffers0.asInstanceOf[scala.Array[scala.Array[Byte]]](index)
+          Universal.cast[scala.Array[scala.Array[Byte]]](buffers0)(index)
 
         val width = output.length/3
         var x = 0

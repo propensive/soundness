@@ -96,7 +96,7 @@ object Asn1:
 
   given aggregable: (tactic: Tactic[Asn1.Error]^)
   =>  ( ((Asn1 in Der) is Aggregable by Data)^{tactic, caps.any} ) =
-    bytes => Parser.parse(bytes.read[Data]).asInstanceOf[Asn1 in Der]
+    bytes => scala.Universal.cast[Asn1 in Der](Parser.parse(bytes.read[Data]))
 
   // The DER encoding of a single value. Each node renders its own content into its own producer,
   // because a definite-length prefix must be written before the content it measures, and because
@@ -691,19 +691,19 @@ object Asn1:
         case BadTime(offset)           => m"a malformed time value was found at byte $offset"
 
         case BadBoolean(offset, byte) =>
-          m"a boolean with the content byte ${byte.toString} was found at byte $offset"
+          m"a boolean with the content byte $byte was found at byte $offset"
 
         case BadLength(offset, tag, length) =>
-          m"the tag ${tag.toString} had the invalid length ${length.toString} at byte $offset"
+          m"the tag $tag had the invalid length $length at byte $offset"
 
         case BadUnusedBits(offset, count) =>
-          m"a bit string declaring ${count.toString} unused bits was found at byte $offset"
+          m"a bit string declaring $count unused bits was found at byte $offset"
 
         case NotPrimitive(offset, tag) =>
-          m"the tag ${tag.toString} was encoded in constructed form at byte $offset"
+          m"the tag $tag was encoded in constructed form at byte $offset"
 
         case NotConstructed(offset, tag) =>
-          m"the tag ${tag.toString} was encoded in primitive form at byte $offset"
+          m"the tag $tag was encoded in primitive form at byte $offset"
 
     enum Reason(val number: Int) extends Clarification:
       case Truncated(offset: Long) extends Reason(1)

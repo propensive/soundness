@@ -108,7 +108,7 @@ object Cose:
         labelled(header, 1L).let: value => safely(value.long)
 
   private[enigmatic] def readByteString(ast: Cbor.Ast)(using Tactic[Cose.Error]): Data =
-    if ast.isByteString then ast.asInstanceOf[Data]
+    if ast.isByteString then Universal.cast[Data](ast)
     else abort(Cose.Error(Cose.Error.Reason.MalformedStructure))
 
   // Internal constructor that refines the phantom `Form` and `Operand` types.
@@ -167,7 +167,7 @@ object Cose:
 
     if !ast.isTag then abort(Cose.Error(Cose.Error.Reason.MalformedStructure))
 
-    val tag       = ast.asInstanceOf[Cbor.Tag]
+    val tag       = Universal.cast[Cbor.Tag](ast)
     val tagNumber = tag.tag
 
     val contextString = tagNumber match
@@ -177,7 +177,7 @@ object Cose:
       case Cose.Tag.Mac   => Cose.Context.Mac
       case other          => abort(Cose.Error(Cose.Error.Reason.UnknownTag(other)))
 
-    val body = tag.value.asInstanceOf[Cbor.Ast]
+    val body = Universal.cast[Cbor.Ast](tag.value)
 
     if !body.isArray || body.elements != 4 then
       abort(Cose.Error(Cose.Error.Reason.MalformedStructure))
@@ -362,13 +362,13 @@ object Cose:
         case DetachedPayloadRequired         => m"the COSE message has a detached payload"
 
         case UnknownTag(tag) =>
-          m"the CBOR tag ${tag.toString} is not a COSE message tag"
+          m"the CBOR tag $tag is not a COSE message tag"
 
         case UnsupportedAlgorithm(id) =>
-          m"the COSE algorithm identifier ${id.toString} is not supported"
+          m"the COSE algorithm identifier $id is not supported"
 
         case AlgorithmMismatch(want, got) =>
-          m"expected COSE algorithm ${want.toString} but found ${got.toString}"
+          m"expected COSE algorithm $want but found $got"
 
     enum Reason(val number: Int) extends Clarification:
       case MalformedStructure                              extends Reason(1)

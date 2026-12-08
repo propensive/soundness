@@ -169,7 +169,6 @@ trait protointernal extends caps.Pure:
       case _             => false
 
     override def hashCode: Int = name.hashCode
-    override def toString(): String = name
 
   class DimensionRef(val ref: Type, val name: String):
     def dimensionality(using Quotes): Dimensionality = Dimensionality(Map(this -> 1))
@@ -203,7 +202,6 @@ trait protointernal extends caps.Pure:
       case _                  => false
 
     override def hashCode: Int = name.hashCode
-    override def toString(): String = name
 
 
   def normalizable[source <: Measure: Lucid, result <: Measure: Lucid]

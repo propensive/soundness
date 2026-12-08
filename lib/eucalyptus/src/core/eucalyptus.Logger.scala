@@ -71,13 +71,13 @@ object Logger:
   :   Logger[eventType, loggingType] =
 
     val spool: Relay[format] =
-      registry
-      . computeIfAbsent((codepoint, destination), _ =>
-          establish[format, target](destination)
-            ( using writable, addressable, buffering, monitor, codepoint, probate ))
+      Universal.cast[Relay[format]]:
+        registry
+        . computeIfAbsent((codepoint, destination), _ =>
+            establish[format, target](destination)
+              ( using writable, addressable, buffering, monitor, codepoint, probate ))
 
-      . nn
-      . asInstanceOf[Relay[format]]
+        . nn
 
     // The enqueue closure retains the formatter and writer, whose lifetime is the global
     // spool registry's (application-wide, by design of the shared-spool scheme); laundered

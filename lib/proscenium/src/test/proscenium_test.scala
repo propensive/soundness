@@ -219,7 +219,7 @@ object Tests extends Suite("prelude", m"Proscenium Tests"):
       . assert(_ == List(2, 4, 6))
 
       test(m"mapping may change the element type"):
-        Array(1, 2, 3).map(_.toString).to[List]
+        Array(1, 2, 3).map(String.valueOf(_).nn).to[List]
       . assert(_ == List("1", "2", "3"))
 
       test(m"place transfers a window"):
@@ -426,7 +426,9 @@ object Tests extends Suite("prelude", m"Proscenium Tests"):
 
       test(m"the same keys always give the same program"):
         val keys = PerfectHashProbe.keys(8L, 300)
-        found(keys, 1).toString == found(keys, 1).toString
+        val first = found(keys, 1)
+        val second = found(keys, 1)
+        first.steps == second.steps && first.capacity == second.capacity
       . assert(_ == true)
 
       test(m"two equal keys cannot be separated"):
@@ -470,7 +472,8 @@ object Tests extends Suite("prelude", m"Proscenium Tests"):
       test(m"writing the value a key already has changes nothing"):
         val value = "Illyria"
         val map = KeyedMap.empty[Int, String](Colliding).updated(1, value).updated(5, value)
-        (map.updated(5, value) eq map, map.removed(9) eq map, map.removed(13) eq map)
+        (Universal.eq(map.updated(5, value), map), Universal.eq(map.removed(9), map),
+         Universal.eq(map.removed(13), map))
       . assert(_ == (true, true, true))
 
       test(m"a persistent map shares what an update does not touch"):

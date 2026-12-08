@@ -1879,14 +1879,14 @@ object Tests extends Suite("simd", m"Phalanx tests"):
       . assert(_ == List())
 
       test(m"A loop is not compiled where no backend is in scope"):
-        Ungated.refusals.map(_.message.toString.contains("simdBackends.adaptiveSimd"))
+        Ungated.refusals.map(_.message.contains("simdBackends.adaptiveSimd"))
       . assert(_ == List(true))
 
       test(m"A backend must be known where its loop is written"):
         def late(using backend: SimdBackend): List[Boolean] =
           demilitarize:
             data(1, 8).simd(byte => (byte == 0).count)
-          . map(_.message.toString.contains("known only when the loop runs"))
+          . map(_.message.contains("known only when the loop runs"))
 
         late
       . assert(_ == List(true))
@@ -1895,13 +1895,13 @@ object Tests extends Suite("simd", m"Phalanx tests"):
       test(m"A lane cannot be what a loop gives"):
         demilitarize:
           data(1, 8).simd(byte => byte + 1)
-        . map(_.message.toString.contains("a lane cannot leave its loop"))
+        . map(_.message.contains("a lane cannot leave its loop"))
       . assert(_ == List(true))
 
       test(m"A refusal carries the code of its error"):
         demilitarize:
           data(1, 8).simd(byte => byte + 1)
-        . map(_.message.toString.contains("151.2"))
+        . map(_.message.contains("151.2"))
       . assert(_ == List(true))
 
       test(m"A lane cannot be stored into twice"):
@@ -1911,51 +1911,51 @@ object Tests extends Suite("simd", m"Phalanx tests"):
           bytes.simd: byte =>
             byte() = 1
             byte() = 2
-        . map(_.message.toString.contains("has already been stored into"))
+        . map(_.message.contains("has already been stored into"))
       . assert(_ == List(true))
 
       test(m"An operand must fit in a lane"):
         demilitarize:
           data(1, 8).simd(byte => (byte == 1000).count)
-        . map(_.message.toString.contains("does not fit in a lane of bytes"))
+        . map(_.message.contains("does not fit in a lane of bytes"))
       . assert(_ == List(true))
 
       test(m"An operand of another type is not a byte in every lane"):
         demilitarize:
           val limit: Int = 100
           data(1, 8).simd(byte => (byte < limit).count)
-        . map(_.message.toString.contains("must be of type"))
+        . map(_.message.contains("must be of type"))
       . assert(_ == List(true))
 
       test(m"An expression outside the vocabulary of lanes cannot be read"):
         demilitarize:
           data(1, 8).simd(byte => byte.hashCode)
-        . map(_.message.toString.contains("cannot be compiled into a loop over lanes"))
+        . map(_.message.contains("cannot be compiled into a loop over lanes"))
       . assert(_ == List(true))
 
       test(m"A tuple of results must hold only reductions"):
         demilitarize:
           data(1, 8).simd(byte => (byte.total, 7))
-        . map(_.message.toString.contains("must be a reduction"))
+        . map(_.message.contains("must be a reduction"))
       . assert(_ == List(true))
 
       test(m"A source which arrives in parts is the only collection of its loop"):
         demilitarize:
           cursor(1, 8, 4).simd(x => data(1, 8).simd(y => (x == y).count))
-        . map(_.message.toString.contains("must be the only collection of its loop"))
+        . map(_.message.contains("must be the only collection of its loop"))
       . assert(_ == List(true))
 
       test(m"A source which arrives in parts cannot be stored into"):
         demilitarize:
           cursor(1, 8, 4).simd(byte => byte() = 0)
-        . map(_.message.toString.contains("cannot be stored into"))
+        . map(_.message.contains("cannot be stored into"))
       . assert(_ == List(true))
 
       test(m"A region cannot be stored into"):
         demilitarize:
           Region.spanning[Byte, Unit](data(1, 8)): region =>
             range => region.simd(range)(byte => byte() = 0)
-        . map(_.message.toString.contains("cannot be stored into"))
+        . map(_.message.contains("cannot be stored into"))
       . assert(_ == List(true))
 
       test(m"A collection which is only vectorizable can be read by a loop"):
@@ -1966,7 +1966,7 @@ object Tests extends Suite("simd", m"Phalanx tests"):
       test(m"A collection which is not updatable cannot be stored into"):
         demilitarize:
           Folio(data(1, 8)).simd(byte => byte() = 0)
-        . map(_.message.toString.contains("cannot be stored into"))
+        . map(_.message.contains("cannot be stored into"))
       . assert(_ == List(true))
 
       test(m"A collection which is not updatable may share a loop with one which is stored"):
@@ -1983,57 +1983,57 @@ object Tests extends Suite("simd", m"Phalanx tests"):
       test(m"The elements of a source which arrives in parts cannot be swept"):
         demilitarize:
           cursor(1, 8, 4).simd(byte => (byte + 1).sweep)
-        . map(_.message.toString.contains("cannot be swept"))
+        . map(_.message.contains("cannot be swept"))
       . assert(_ == List(true))
 
       test(m"The positions in a source which arrives in parts are not made into an array"):
         demilitarize:
           cursor(1, 8, 4).simd(byte => (byte == 0).positions)
-        . map(_.message.toString.contains("cannot be made into an array"))
+        . map(_.message.contains("cannot be made into an array"))
       . assert(_ == List(true))
 
       test(m"Positions are the whole of what a loop gives"):
         demilitarize:
           data(1, 8).simd(byte => ((byte == 0).count, (byte == 0).positions))
-        . map(_.message.toString.contains("must be a reduction"))
+        . map(_.message.contains("must be a reduction"))
       . assert(_ == List(true))
 
       test(m"A collection whose neighbors are read is not stored into by the same loop"):
         demilitarize:
           fresh(1, 8).simd(byte => byte() = byte - byte.earlier(1))
-        . map(_.message.toString.contains("cannot be stored into by the same loop"))
+        . map(_.message.contains("cannot be stored into by the same loop"))
       . assert(_ == List(true))
 
       test(m"A source which arrives in parts has no neighbors to read"):
         demilitarize:
           cursor(1, 8, 4).simd(byte => (byte == byte.earlier(1)).count)
-        . map(_.message.toString.contains("does not have the neighbors"))
+        . map(_.message.contains("does not have the neighbors"))
       . assert(_ == List(true))
 
       test(m"Only an element of a collection has neighbors"):
         demilitarize:
           data(1, 8).simd(byte => ((byte + 1).earlier(1) == 0).count)
-        . map(_.message.toString.contains("only an element of a collection has neighbors"))
+        . map(_.message.contains("only an element of a collection has neighbors"))
       . assert(_ == List(true))
 
       test(m"The distance to a neighbor is the same for every element"):
         demilitarize:
           val ints: Array[Int]^{} = Array.tabulate(8)(index => index)
           ints.simd(x => (x.earlier(if x > 0 then 1 else 2) == 0).count)
-        . map(_.message.toString.contains("must be the same for every element"))
+        . map(_.message.contains("must be the same for every element"))
       . assert(_ == List(true))
 
       test(m"The lambda of a duct cannot use neighbors"):
         demilitarize:
           Duct.simd[Byte](byte => byte - byte.earlier(1))
-        . map(_.message.toString.contains("cannot use the neighbors of an element"))
+        . map(_.message.contains("cannot use the neighbors of an element"))
       . assert(_ == List(true))
 
       test(m"An unsigned lane has no negative operand"):
         demilitarize:
           val octets: Array[U8]^{} = Array.tabulate(8)(index => U8(index.toByte.bits))
           octets.simd(x => (x > -1).count)
-        . map(_.message.toString.contains("does not fit in a lane"))
+        . map(_.message.contains("does not fit in a lane"))
       . assert(_ == List(true))
 
       test(m"An operand of an unsigned lane is of its type, not of the primitive it is"):
@@ -2041,62 +2041,62 @@ object Tests extends Suite("simd", m"Phalanx tests"):
           val octets: Array[U8]^{} = Array.tabulate(8)(index => U8(index.toByte.bits))
           val limit: Byte = 3
           octets.simd(x => (x > limit).count)
-        . map(_.message.toString.contains("must be of type"))
+        . map(_.message.contains("must be of type"))
       . assert(_ == List(true))
 
       test(m"Lanes of a type and of the primitive it is do not share a loop"):
         demilitarize:
           val octets: Array[U8]^{} = Array.tabulate(8)(index => U8(index.toByte.bits))
           octets.simd(x => data(1, 8).simd(y => ((x == 0).count, (y == 0).count)))
-        . map(_.message.toString.contains("must all be of the same type"))
+        . map(_.message.contains("must all be of the same type"))
       . assert(_ == List(true))
 
       test(m"Only an element is converted, or what is stored"):
         demilitarize:
           data(1, 8).simd(byte => (byte + byte).int.total)
-        . map(_.message.toString.contains("only an element of a collection can be converted"))
+        . map(_.message.contains("only an element of a collection can be converted"))
       . assert(_ == List(true))
 
       test(m"A collection of another type takes part in a loop only by conversion"):
         demilitarize:
           val ints: Array[Int]^{} = Array.tabulate(8)(index => index)
           ints.simd(int => data(1, 8).simd(byte => ((int > 0).count, (byte > 0).count)))
-        . map(_.message.toString.contains("must all be of the same type"))
+        . map(_.message.contains("must all be of the same type"))
       . assert(_ == List(true))
 
       test(m"Patterns of bits are not added to"):
         demilitarize:
           val patterns: Array[B8]^{} = Array.tabulate(8)(index => index.toByte.bits)
           patterns.simd(x => ((x + 1) == 0).count)
-        . map(_.message.toString.contains("a pattern of bits is not a number"))
+        . map(_.message.contains("a pattern of bits is not a number"))
       . assert(_ == List(true))
 
       test(m"Patterns of bits are not ordered"):
         demilitarize:
           val patterns: Array[B8]^{} = Array.tabulate(8)(index => index.toByte.bits)
           patterns.simd(x => (x < 3).count)
-        . map(_.message.toString.contains("a pattern of bits is not a number"))
+        . map(_.message.contains("a pattern of bits is not a number"))
       . assert(_ == List(true))
 
       test(m"Patterns of bits have no total, least or greatest"):
         demilitarize:
           val patterns: Array[B8]^{} = Array.tabulate(8)(index => index.toByte.bits)
           patterns.simd(x => (x.total, x.maximum))
-        . map(_.message.toString.contains("a pattern of bits is not a number"))
+        . map(_.message.contains("a pattern of bits is not a number"))
       . assert(_ == List(true))
 
       test(m"Patterns of bits are not converted to numbers"):
         demilitarize:
           val patterns: Array[B8]^{} = Array.tabulate(8)(index => index.toByte.bits)
           patterns.simd(x => x.int.total)
-        . map(_.message.toString.contains("a pattern of bits is not a number"))
+        . map(_.message.contains("a pattern of bits is not a number"))
       . assert(_ == List(true))
 
       test(m"Patterns of bits have no index"):
         demilitarize:
           val patterns: Array[B8]^{} = Array.tabulate(8)(index => index.toByte.bits)
           patterns.simd(x => (x == x.index).count)
-        . map(_.message.toString.contains("a pattern of bits is not a number"))
+        . map(_.message.contains("a pattern of bits is not a number"))
       . assert(_ == List(true))
 
       test(m"A lane is shifted by a number written in the loop, within its width"):
@@ -2104,53 +2104,53 @@ object Tests extends Suite("simd", m"Phalanx tests"):
           val places: Int = 3
           data(1, 8).simd(byte => ((byte << 9) == 0).count)
           data(1, 8).simd(byte => ((byte << places) == 0).count)
-        . map(_.message.toString.contains("from nought to 7"))
+        . map(_.message.contains("from nought to 7"))
       . assert(_ == List(true, true))
 
       test(m"The bitmap of a source which arrives in parts is not made"):
         demilitarize:
           cursor(1, 8, 4).simd(byte => (byte == 0).bitmap)
-        . map(_.message.toString.contains("cannot be made into an array"))
+        . map(_.message.contains("cannot be made into an array"))
       . assert(_ == List(true))
 
       test(m"Only bytes are looked up in a table"):
         demilitarize:
           val ints: Array[Int]^{} = Array.tabulate(8)(index => index)
           ints.simd(x => x.lookup(ints).total)
-        . map(_.message.toString.contains("only lanes of bytes are looked up"))
+        . map(_.message.contains("only lanes of bytes are looked up"))
       . assert(_ == List(true))
 
       test(m"Patterns of bits have no running total"):
         demilitarize:
           val patterns: Array[B8]^{} = Array.tabulate(8)(index => index.toByte.bits)
           patterns.simd(x => (x.totals == 0).count)
-        . map(_.message.toString.contains("a pattern of bits is not a number"))
+        . map(_.message.contains("a pattern of bits is not a number"))
       . assert(_ == List(true))
 
       test(m"A running total of doubles needs the permit which their total does"):
         demilitarize:
           val doubles: Array[Double]^{} = Array.tabulate(8)(index => index.toDouble)
           doubles.simd(x => (x.totals > 10.0).count)
-        . map(_.message.toString.contains("permitReassociation"))
+        . map(_.message.contains("permitReassociation"))
       . assert(_ == List(true))
 
       test(m"A collection which is taken in groups is not read as a whole"):
         demilitarize:
           data(1, 8).simd(byte => (byte.every(2) + byte).total)
-        . map(_.message.toString.contains("is taken in groups of 2"))
+        . map(_.message.contains("is taken in groups of 2"))
       . assert(_ == List(true))
 
       test(m"A collection which is taken in groups is not stored into as a whole"):
         demilitarize:
           val bytes: Array[Byte]^ = fresh(1, 8)
           bytes.simd(byte => byte() = byte.every(2))
-        . map(_.message.toString.contains("is taken in groups of 2"))
+        . map(_.message.contains("is taken in groups of 2"))
       . assert(_ == List(true))
 
       test(m"A collection is taken in groups of one size"):
         demilitarize:
           data(1, 8).simd(byte => (byte.every(2) + byte.every(3)).total)
-        . map(_.message.toString.contains("groups of one size"))
+        . map(_.message.contains("groups of one size"))
       . assert(_ == List(true))
 
       test(m"The size of a group and a place in it are written in the loop"):
@@ -2159,7 +2159,7 @@ object Tests extends Suite("simd", m"Phalanx tests"):
           data(1, 8).simd(byte => byte.every(size).total)
           data(1, 8).simd(byte => byte.every(9).total)
           data(1, 8).simd(byte => byte.every(2, 2).total)
-        . map(_.message.toString.contains("written in the loop"))
+        . map(_.message.contains("written in the loop"))
       . assert(_ == List(true, true, true))
 
       test(m"Only bytes are taken as elements of another type"):
@@ -2167,7 +2167,7 @@ object Tests extends Suite("simd", m"Phalanx tests"):
           val ints: Array[Int]^{} = Array.tabulate(8)(index => index)
           ints.simd(_.littleEndian[Long].total)
           data(1, 8).simd(_.littleEndian[Byte].total)
-        . map(_.message.toString.contains("which has more than one"))
+        . map(_.message.contains("which has more than one"))
       . assert(_ == List(true, true))
 
       test(m"A collection is not stored into both as bytes and as elements"):
@@ -2177,13 +2177,13 @@ object Tests extends Suite("simd", m"Phalanx tests"):
           bytes.simd: byte =>
             byte.littleEndian[Short]() = 1
             byte.every(2, 1)() = 0
-        . map(_.message.toString.contains("and not as both in one loop"))
+        . map(_.message.contains("and not as both in one loop"))
       . assert(_ == List(true))
 
       test(m"The bytes of a source which arrives in parts are not taken as elements"):
         demilitarize:
           cursor(1, 8, 4).simd(_.littleEndian[Int].total)
-        . map(_.message.toString.contains("cannot be taken in groups"))
+        . map(_.message.contains("cannot be taken in groups"))
       . assert(_ == List(true))
 
       test(m"A loop which reads the neighbors of an offheap's bytes stores into nothing"):
@@ -2191,44 +2191,44 @@ object Tests extends Suite("simd", m"Phalanx tests"):
           val view: Offheap = Offheap(data(1, 8))
           val bytes: Array[Byte]^ = fresh(1, 8)
           view.simd(left => bytes.simd(right => right() = left.earlier(1)))
-        . map(_.message.toString.contains("stores into nothing"))
+        . map(_.message.contains("stores into nothing"))
       . assert(_ == List(true))
 
       test(m"An offheap which is not a holding is not stored into"):
         demilitarize:
           val view: Offheap = Offheap(data(1, 8))
           view.simd(byte => byte() = 0)
-        . map(_.message.toString.contains("is stored into"))
+        . map(_.message.contains("is stored into"))
       . assert(_ == List(true))
 
       test(m"A source which arrives in parts is not taken in groups"):
         demilitarize:
           cursor(1, 8, 4).simd(byte => byte.every(2).total)
-        . map(_.message.toString.contains("cannot be taken in groups"))
+        . map(_.message.contains("cannot be taken in groups"))
       . assert(_ == List(true))
 
       test(m"The lambda of a duct cannot take its elements in groups"):
         demilitarize:
           Duct.simd[Byte](byte => byte.every(2))
-        . map(_.message.toString.contains("cannot take its elements in groups"))
+        . map(_.message.contains("cannot take its elements in groups"))
       . assert(_ == List(true))
 
       test(m"The lambda of a duct cannot keep a running total"):
         demilitarize:
           Duct.simd[Byte](byte => byte.totals)
-        . map(_.message.toString.contains("cannot keep a running total"))
+        . map(_.message.contains("cannot keep a running total"))
       . assert(_ == List(true))
 
       test(m"The lambda of a duct cannot use the index"):
         demilitarize:
           Duct.simd[Byte](byte => byte + byte.index)
-        . map(_.message.toString.contains("cannot use the position of an element"))
+        . map(_.message.contains("cannot use the position of an element"))
       . assert(_ == List(true))
 
       test(m"The lambda of a duct must give a lane"):
         demilitarize:
           Duct.simd[Byte](byte => (byte == 0).count)
-        . map(_.message.toString.contains("Lane"))
+        . map(_.message.contains("Lane"))
         . to[Set]
       . assert(_ == Set(true))
 
@@ -2236,7 +2236,7 @@ object Tests extends Suite("simd", m"Phalanx tests"):
         demilitarize:
           val floats: Array[Float]^{} = Array.tabulate(8)(_.toFloat)
           floats.simd(_.total)
-        . map(_.message.toString.contains("permitReassociation"))
+        . map(_.message.contains("permitReassociation"))
       . assert(_ == List(true))
 
       test(m"The lanes of one loop are all of the same type"):
@@ -2244,40 +2244,40 @@ object Tests extends Suite("simd", m"Phalanx tests"):
           val ints: Array[Int]^{} = Array.tabulate(8)(index => index)
           val longs: Array[Long]^{} = Array.tabulate(8)(_.toLong)
           ints.simd(x => longs.simd(y => (x.maximum, y.maximum)))
-        . map(_.message.toString.contains("must all be of the same type"))
+        . map(_.message.contains("must all be of the same type"))
       . assert(_ == List(true))
 
       test(m"Lanes of ints are not divided"):
         demilitarize:
           val ints: Array[Int]^{} = Array.tabulate(8)(index => index)
           ints.simd(x => (x/2).maximum)
-        . map(_.message.toString.contains("only lanes of floats and doubles can be divided"))
+        . map(_.message.contains("only lanes of floats and doubles can be divided"))
       . assert(_ == List(true))
 
       test(m"Lanes of doubles have no bitwise operations"):
         demilitarize:
           val doubles: Array[Double]^{} = Array.tabulate(8)(_.toDouble)
           doubles.simd(x => (x & 1).maximum)
-        . map(_.message.toString.contains("have no bitwise operations"))
+        . map(_.message.contains("have no bitwise operations"))
       . assert(_ == List(true))
 
       test(m"A lane of ints cannot hold a number with a fraction"):
         demilitarize:
           val ints: Array[Int]^{} = Array.tabulate(8)(index => index)
           ints.simd(x => (x == 1.5).count)
-        . map(_.message.toString.contains("cannot hold a number with a fraction"))
+        . map(_.message.contains("cannot hold a number with a fraction"))
       . assert(_ == List(true))
 
       test(m"A filtered lane is not an operand"):
         demilitarize:
           data(1, 8).simd(byte => (byte.filter(byte > 0) + 1).total)
-        . map(_.message.toString.contains("can only be reduced, swept or stored"))
+        . map(_.message.contains("can only be reduced, swept or stored"))
       . assert(_ == List(true))
 
       test(m"A frozen collection cannot be stored into"):
         demilitarize:
           data(1, 8).simd(byte => byte() = byte*2)
-        . map(_.message.toString.contains("is an exclusive capture set"))
+        . map(_.message.contains("is an exclusive capture set"))
         . filter(_ == true)
         . to[Set]
       . assert(_ == Set(true))

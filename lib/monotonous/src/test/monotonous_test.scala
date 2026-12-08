@@ -269,7 +269,7 @@ object Drain:
 
     def recur(): Unit = stream.refill(Credit(credit)) match
       case count: Int =>
-        val window = unsafely(stream.unsafeStorage).asInstanceOf[scala.Array[Char]]
+        val window = Universal.cast[scala.Array[Char]](unsafely(stream.unsafeStorage))
         builder.append(String(window, stream.start, count))
         stream.skip(count)
         recur()
@@ -277,14 +277,14 @@ object Drain:
       case _ => ()
 
     recur()
-    builder.toString.tt
+    Universal.toString(builder).tt
 
   def data(stream: (Stream[Data] over Credit)^, credit: Int = 7): Data =
     val target = java.io.ByteArrayOutputStream()
 
     def recur(): Unit = stream.refill(Credit(credit)) match
       case count: Int =>
-        val window = unsafely(stream.unsafeStorage).asInstanceOf[scala.Array[Byte]]
+        val window = Universal.cast[scala.Array[Byte]](unsafely(stream.unsafeStorage))
         target.write(window, stream.start, count)
         stream.skip(count)
         recur()

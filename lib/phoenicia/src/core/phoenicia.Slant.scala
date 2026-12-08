@@ -40,12 +40,12 @@ object Slant:
   given showable: Slant is Showable =
     case Upright        => t"upright"
     case Italic         => t"italic"
-    case Oblique(angle) => t"oblique ${angle.toString}°"
+    case Oblique(angle) => t"oblique ${Text(angle)}°"
 
   given inspectable: Slant is Inspectable =
     case Upright        => t"Slant.Upright"
     case Italic         => t"Slant.Italic"
-    case Oblique(angle) => t"Slant.Oblique(${angle.toString})"
+    case Oblique(angle) => t"Slant.Oblique(${Text(angle)})"
 
 // Whether a face leans: upright, a true italic (drawn separately), or an oblique (slanted
 // upright) at an angle in degrees, leaning right when positive.

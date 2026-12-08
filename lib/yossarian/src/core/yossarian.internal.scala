@@ -76,12 +76,13 @@ object internal:
 
     // Exclusive views for writes: the untracked fields read as read-only.
     private inline def styleTarget: scala.Array[styling]^ =
-      styleBuffer.asInstanceOf[scala.Array[styling]^]
+      Universal.cast[scala.Array[styling]^](styleBuffer)
 
     private inline def graphemeTarget: scala.Array[Grapheme]^ =
-      graphemeBuffer.asInstanceOf[scala.Array[Grapheme]^]
+      Universal.cast[scala.Array[Grapheme]^](graphemeBuffer)
 
-    private inline def linkTarget: scala.Array[Text]^ = linkBuffer.asInstanceOf[scala.Array[Text]^]
+    private inline def linkTarget: scala.Array[Text]^ = Universal.cast[scala.Array[Text]^]
+      ( linkBuffer )
 
     def capacity: Int = graphemeBuffer.length
     def height: Int = capacity/width
@@ -107,7 +108,7 @@ object internal:
       new Screen(graphemeBuffer.length, blank, styleBuffer, graphemeBuffer, linkBuffer)
 
     def render: Text =
-      val sb = StringBuilder()
+      val sb = TextBuilder()
       var y = 0
 
       while y < height do
@@ -115,13 +116,13 @@ object internal:
 
         while x < width do
           val s = graphemeBuffer(y*width + x).text.s
-          if s.nonEmpty then sb.append(s)
+          if s.nonEmpty then sb.append(s.tt)
           x += 1
 
         if y < height - 1 then sb.append('\n')
         y += 1
 
-      sb.text
+      sb()
 
     def find(text: Text): Optional[Screen[styling]] = line.render.offsetOf(text).let: ordinal =>
       val index = ordinal.n0

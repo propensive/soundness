@@ -76,13 +76,15 @@ private case class UdpCourier(address: jn.InetAddress, port: Int, socket: jn.Dat
 private case class UdpBinding(socket: jn.DatagramSocket, datagramSize: Int)
 
 // A datagram socket joined to a multicast group on each of `interfaces`. Sends to the group select
-// the outgoing interface on the socket, so they are serialised through the binding's monitor.
+// the outgoing interface on the socket, so they are serialised through the binding's mutex.
 private case class MulticastBinding
   ( socket:       jn.DatagramSocket,
     group:        jn.InetAddress,
     port:         Int,
     interfaces:   List[jn.NetworkInterface],
-    datagramSize: Int )
+    datagramSize: Int ):
+
+  val mutex: Mutex = Mutex()
 
 // The local interfaces behind urticose's descriptions, by index; one no longer present is
 // skipped.
@@ -132,7 +134,7 @@ package socketBackends:
         private var total: Long = 0
         private var ended: Boolean = false
 
-        protected def storage0: AnyRef = storage.asInstanceOf[AnyRef]
+        protected def storage0: AnyRef = Universal.cast[AnyRef](storage)
         def start: Int = start0
         def limit: Int = limit0
         update def skip(count: Int): Unit = start0 += count
@@ -231,7 +233,7 @@ package socketBackends:
         case _: jn.SocketTimeoutException => abort(Socket.Error(Socket.Error.Reason.Timeout))
         case _: ji.IOException            => abort(Socket.Error(Socket.Error.Reason.Accept))
 
-      val address = packet.getSocketAddress.nn.asInstanceOf[jn.InetSocketAddress]
+      val address = Universal.cast[jn.InetSocketAddress](packet.getSocketAddress.nn)
 
       val ip = address.getAddress.nn.absolve match
         case ip: jn.Inet4Address =>
@@ -342,7 +344,7 @@ package socketBackends:
         case nic :: _ => destination(nic)
         case _        => jn.InetSocketAddress(binding.group, binding.port)
 
-      try binding.synchronized:
+      try binding.mutex:
         val packet = jn.DatagramPacket(bytes, bytes.length, target.getAddress, target.getPort)
         binding.socket.send(packet)
       catch case _: ji.IOException => abort(Socket.Error(Socket.Error.Reason.Transmit))
@@ -353,7 +355,7 @@ package socketBackends:
       val address = jn.InetAddress.getByAddress(Array.unsafeJvm(destination.bytes)).nn
       val bytes = Array.unsafeJvm(data)
 
-      try binding.synchronized:
+      try binding.mutex:
         binding.socket.send(jn.DatagramPacket(bytes, bytes.length, address, port.number))
       catch case _: ji.IOException => abort(Socket.Error(Socket.Error.Reason.Transmit))
 
@@ -630,7 +632,7 @@ private[coaxial] def streamsDuplex(in: ji.InputStream, out: ji.OutputStream)(shu
         private var limit0: Int = 0
         private var ended: Boolean = false
 
-        protected def storage0: AnyRef = storage.asInstanceOf[AnyRef]
+        protected def storage0: AnyRef = Universal.cast[AnyRef](storage)
         def start: Int = start0
         def limit: Int = limit0
         update def skip(count: Int): Unit = start0 += count
@@ -710,7 +712,7 @@ private[coaxial] def opensslError(): String =
   val error = libcrypto.ERR_get_error()
 
   if error == 0L then "unknown error"
-  else fromCString(libcrypto.ERR_error_string(error, null.asInstanceOf[Ptr[Byte]]))
+  else fromCString(libcrypto.ERR_error_string(error, Universal.cast[Ptr[Byte]](null)))
 
 // Presents a connected SSL BIO chain as a `Duplex`, mirroring `streamsDuplex`: the read side
 // blocks in `BIO_read` directly into the endpoint's buffer, and a non-positive result (a
@@ -728,7 +730,7 @@ private[coaxial] def bioDuplex(bio: Ptr[Byte], context: Ptr[Byte]): Duplex =
         private var limit0: Int = 0
         private var ended: Boolean = false
 
-        protected def storage0: AnyRef = storage.asInstanceOf[AnyRef]
+        protected def storage0: AnyRef = Universal.cast[AnyRef](storage)
         def start: Int = start0
         def limit: Int = limit0
         update def skip(count: Int): Unit = start0 += count
@@ -747,7 +749,7 @@ private[coaxial] def bioDuplex(bio: Ptr[Byte], context: Ptr[Byte]): Duplex =
               // `atUnsafe` is Scala Native's array-to-pointer view — its bounds-checked `at`
               // is shadowed by rudiments' `at` extension; the indices here are in range by
               // construction.)
-              val pure = storage.asInstanceOf[scala.Array[Byte]]
+              val pure = Universal.cast[scala.Array[Byte]](storage)
               val count = libcrypto.BIO_read(bio, pure.atUnsafe(0), capacity.min(granted))
 
               if count <= 0 then
@@ -770,7 +772,7 @@ private[coaxial] def bioDuplex(bio: Ptr[Byte], context: Ptr[Byte]): Duplex =
           // A pointer into the raw array for `BIO_write`: genuinely unsafe, so the evidence is
           // given explicitly, with no tactic beside it.
           given Unsafe = Unsafe
-          val array = region.unsafeRaw.asInstanceOf[scala.Array[Byte]]
+          val array = Universal.cast[scala.Array[Byte]](region.unsafeRaw)
           var written = 0
 
           while written < count do

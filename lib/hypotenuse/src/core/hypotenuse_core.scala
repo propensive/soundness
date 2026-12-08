@@ -63,7 +63,7 @@ extension [self](self: self)(using traversable: self is Traversable)
   :   Optional[traversable.Operand] =
 
     var started = false
-    var current: traversable.Operand = null.asInstanceOf[traversable.Operand]
+    var current: traversable.Operand = Universal.cast[traversable.Operand](null)
 
     traversable.traverse(self).each: element =>
       if !started || element < current then current = element
@@ -76,7 +76,7 @@ extension [self](self: self)(using traversable: self is Traversable)
   :   Optional[traversable.Operand] =
 
     var started = false
-    var current: traversable.Operand = null.asInstanceOf[traversable.Operand]
+    var current: traversable.Operand = Universal.cast[traversable.Operand](null)
 
     traversable.traverse(self).each: element =>
       if !started || element > current then current = element
@@ -184,7 +184,7 @@ extension (float: Float)
   inline def scalb(scale: Int): Float = math.scalb(float, scale)
 
   @targetName("signumFloat")
-  inline def signum: -1.0F | 0.0F | 1.0F = math.signum(float).asInstanceOf[-1.0F | 0.0F | 1.0F]
+  inline def signum: -1.0F | 0.0F | 1.0F = Universal.cast[-1.0F | 0.0F | 1.0F](math.signum(float))
 
   @targetName("ulpFloat")
   inline def ulp: Float = math.ulp(float)
@@ -249,7 +249,7 @@ extension (double: Double)
   inline def scalb(scale: Int): Double = math.scalb(double, scale)
 
   @targetName("signumDouble")
-  inline def signum: -1.0 | 0.0 | 1.0 = math.signum(double).asInstanceOf[-1.0 | 0.0 | 1.0]
+  inline def signum: -1.0 | 0.0 | 1.0 = Universal.cast[-1.0 | 0.0 | 1.0](math.signum(double))
 
   @targetName("ulpDouble")
   inline def ulp: Double = math.ulp(double)
@@ -286,7 +286,7 @@ extension (double: Double)
 
 extension (byte: Byte)
   @targetName("bitsByte")
-  inline def bits: B8 = byte.asInstanceOf[B8]
+  inline def bits: B8 = Universal.cast[B8](byte)
 
   @targetName("longByte")
   inline def long: Long = byte.toLong
@@ -329,7 +329,7 @@ extension (byte: Byte)
 
 extension (short: Short)
   @targetName("bitsShort")
-  inline def bits: B16 = short.asInstanceOf[B16]
+  inline def bits: B16 = Universal.cast[B16](short)
 
   @targetName("longShort")
   inline def long: Long = short.toLong
@@ -366,7 +366,7 @@ extension (short: Short)
 
 extension (int: Int)
   @targetName("bitsInt")
-  inline def bits: B32 = int.asInstanceOf[B32]
+  inline def bits: B32 = Universal.cast[B32](int)
 
   @targetName("longInt")
   inline def long: Long = int.toLong
@@ -412,7 +412,7 @@ extension (long: Long)
   inline def abs: Long = math.abs(long)
 
   @targetName("bitsLong")
-  inline def bits: B64 = long.asInstanceOf[B64]
+  inline def bits: B64 = Universal.cast[B64](long)
 
   @targetName("octalLong")
   inline def octal: Text = JLong.toOctalString(long).nn.tt
@@ -450,7 +450,7 @@ extension (doubleObject: Double.type)
 
 extension (shortObject: Short.type)
   @unexported
-  inline def apply(bits: B16): Short = bits.asInstanceOf[Short]
+  inline def apply(bits: B16): Short = Universal.cast[Short](bits)
 
   @unexported
   def apply(bytes: Array[Byte]^{}): Short =
@@ -458,7 +458,7 @@ extension (shortObject: Short.type)
 
 extension (intObject: Int.type)
   @unexported
-  inline def apply(bits: B32): Int = bits.asInstanceOf[Int]
+  inline def apply(bits: B32): Int = Universal.cast[Int](bits)
 
   @unexported
   def apply(bytes: Array[Byte]^{}): Int =
@@ -474,7 +474,7 @@ extension (intObject: Int.type)
 
 extension (longObject: Long.type)
   @unexported
-  inline def apply(bits: B64): Long = bits.asInstanceOf[Long]
+  inline def apply(bits: B64): Long = Universal.cast[Long](bits)
 
   @unexported
   def apply(bytes: Array[Byte]^{}): Long =

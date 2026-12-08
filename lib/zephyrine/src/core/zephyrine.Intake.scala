@@ -72,7 +72,7 @@ trait Intake[medium](using val addressable: medium is Addressable) extends Produ
   // Implementations provide the untyped `buffer0`; since `Addressable`
   // instances are unique per medium, the cast in `buffer` is sound.
   final def unsafeBuffer(using Unsafe): addressable.Storage =
-    buffer0.asInstanceOf[addressable.Storage]
+    Universal.cast[addressable.Storage](buffer0)
 
   protected def buffer0: AnyRef
   def mark: Int

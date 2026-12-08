@@ -146,7 +146,7 @@ object Degustation:
       case Tree.Ident(name, tpe) =>
         try symbolOfType(tpe, name.unsigned.text, scope)
         catch case error: Unencodable =>
-          val detail = tpe.toString.take(240).nn
+          val detail = Universal.toString(tpe).take(240).nn
           throw Unencodable(t"${error.getMessage.nn} [identifier ${name.text}: $detail]")
 
       case Tree.IdentTpt(name, tpe) => symbolOfType(tpe, name, scope)
@@ -157,7 +157,7 @@ object Degustation:
 
         try select(name, prefix, scope)
         catch case error: Unencodable =>
-          val detail = prefix.toString.take(900).nn
+          val detail = Universal.toString(prefix).take(900).nn
           throw Unencodable(t"${error.getMessage.nn} [selection ${name.text} on $detail]")
 
       case Tree.SelectTpt(name, qualifier) =>
@@ -171,7 +171,7 @@ object Degustation:
       case Tree.TypeApply(function, _)           => symbolOf(function, scope)
 
       case other =>
-        throw Unencodable(t"symbol of ${other.getClass.getSimpleName.nn}")
+        throw Unencodable(t"symbol of ${runtimeClass(other).getSimpleName.nn}")
 
     private def symbolOfType(tpe: Type, name: Text, scope: Scope): Symbol = tpe match
       case Type.TermRefDirect(address)     => local(address, scope)
@@ -200,7 +200,7 @@ object Degustation:
       case Type.Bounds(low, high, _)         => symbolOfType(high.or(low), name, scope)
 
       case other =>
-        throw Unencodable(t"symbol of type ${other.getClass.getSimpleName.nn}")
+        throw Unencodable(t"symbol of type ${runtimeClass(other).getSimpleName.nn}")
 
     // A definition in one of the module's files, by address.
     private def local(address: Int, scope: Scope): Symbol =
@@ -424,7 +424,7 @@ object Degustation:
               Symbol(nested.fullName, ownerKeyOf(nested), true, false, t"()", Unset, Unset)
 
           def missing: Symbol =
-            val detail = prefix.toString.take(200).nn
+            val detail = Universal.toString(prefix).take(200).nn
             throw Unencodable(t"no type $name in ${info.fullName} [prefix $detail]")
 
           universe.memberIn(info, name, Set(Kind.Type, Kind.Class))
@@ -1092,7 +1092,7 @@ object Degustation:
             case Resolution.Class(info, _, _) => info.fullName
 
             case _ =>
-              throw Unencodable(t"type symbol of ${other.getClass.getSimpleName.nn}")
+              throw Unencodable(t"type symbol of ${runtimeClass(other).getSimpleName.nn}")
 
       symbol(tpe, scope)
 
@@ -1108,12 +1108,12 @@ object Degustation:
       case Constant.NullValue          => "null"
       case Constant.TrueValue          => "true"
       case Constant.FalseValue         => "false"
-      case Constant.ByteValue(value)   => value.toString
-      case Constant.ShortValue(value)  => value.toString
-      case Constant.IntValue(value)    => value.toString
-      case Constant.LongValue(value)   => value.toString + "L"
-      case Constant.FloatValue(value)  => value.toString + "f"
-      case Constant.DoubleValue(value) => value.toString + "d"
+      case Constant.ByteValue(value)   => value.tt.s
+      case Constant.ShortValue(value)  => value.tt.s
+      case Constant.IntValue(value)    => value.tt.s
+      case Constant.LongValue(value)   => value.tt.s + "L"
+      case Constant.FloatValue(value)  => Text(value).s + "f"
+      case Constant.DoubleValue(value) => Text(value).s + "d"
       case Constant.CharValue(value)   => escapedChar(value)
       case Constant.StringValue(value) => escapedString(value.s)
       case Constant.ClassValue(tpe)    => "classOf[" + typeShow(tpe, scope) + "]"
@@ -1132,7 +1132,7 @@ object Degustation:
       case _ =>
         char < ' ' || char == '\u007f' || char.control
 
-    private def escaped(builder: java.lang.StringBuilder, char: Char): Unit =
+    private def escaped(builder: TextBuilder, char: Char): Unit =
       val replacement = char match
         case '\b'                      => "\\b"
         case '\t'                      => "\\t"
@@ -1143,23 +1143,23 @@ object Degustation:
         case '\''                      => "\\'"
         case '\\'                      => "\\\\"
         case _ if requiresFormat(char) => "\\u%04x".format(char.toInt)
-        case _                         => char.toString
+        case _                         => char.tt.s
 
-      builder.append(replacement)
+      builder.append(replacement.tt)
 
     private def escapedChar(char: Char): String =
-      val builder = java.lang.StringBuilder()
+      val builder = TextBuilder()
       builder.append('\'')
       escaped(builder, char)
       builder.append('\'')
-      builder.toString.nn
+      builder().s
 
     private def escapedString(text: String): String =
-      val builder = java.lang.StringBuilder()
+      val builder = TextBuilder()
       builder.append('"')
       text.foreach(escaped(builder, _))
       builder.append('"')
-      builder.toString.nn
+      builder().s
 
     // --- flags and keys -----------------------------------------------------------------------
 
@@ -1806,7 +1806,7 @@ object Degustation:
             tag(out, 'T')
             encodeTypeHere(Universe.typeOf(other))
 
-          case other => throw Unencodable(t"term ${other.getClass.getSimpleName.nn}")
+          case other => throw Unencodable(t"term ${runtimeClass(other).getSimpleName.nn}")
 
         def quotation(method: Text, tpe: Type, argument: Tree): Unit =
           tag(out, 'a')

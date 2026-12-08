@@ -32,11 +32,12 @@
                                                                                                   */
 package honeycomb
 
+import anticipation.*
 import gossamer.*
 import spectacular.*
 
 object Wrap:
-  given showable: Wrap is Showable = _.toString.show.lower
+  given showable: Wrap is Showable = _.identifier.lower
 
 enum Wrap:
   case Soft, Hard

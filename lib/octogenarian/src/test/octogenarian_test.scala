@@ -66,8 +66,8 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
     // The real path: git reports real paths, and the system temporary directory is a symlink on
     // macOS.
     val scratch: Path on Local =
-      java.nio.file.Path.of(temporaryDirectory[Path on Local].encode.s).nn.toRealPath().nn.toString.tt
-      . as[Path on Local]
+      val path = java.nio.file.Path.of(temporaryDirectory[Path on Local].encode.s).nn
+      Universal.toString(path.toRealPath().nn).tt.as[Path on Local]
 
     def freshDir(): Path on Local =
       val name: Text = Uuid()(using capricious.Random.global).show
@@ -672,7 +672,7 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
           withWorktree: worktree ?=>
             val hash = commitFile(t"a", t"a\n", t"first")
             val entry = worktree.treeAt(worktree.commitAt(hash).tree).head.or(abort(Git.Error(Git.Error.Reason.Unexpected)))
-            String(worktree.blobAt(entry.hash).asInstanceOf[scala.Array[Byte]], "UTF-8").nn.tt
+            String(Universal.cast[scala.Array[Byte]](worktree.blobAt(entry.hash)), "UTF-8").nn.tt
         .assert(_ == t"a\n")
 
       // ----- compare-and-swap ----------------------------------------------------

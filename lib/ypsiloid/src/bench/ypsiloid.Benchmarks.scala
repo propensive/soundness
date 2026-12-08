@@ -177,7 +177,7 @@ limits:
       sb.append("\n  score: ").append((i*7)%100).append('.').append(i%10)
       sb.append('\n')
       i += 1
-    sb.toString.tt
+    Universal.toString(sb).tt
 
   // Fixture 4: deeply nested block structures (5 levels) — stresses
   // recursive descent and block-context indent tracking.

@@ -73,11 +73,11 @@ object bintelInternal:
 
   private def macroClassloader: ClassLoader =
     val contextual = Thread.currentThread.nn.getContextClassLoader
-    if contextual != null then contextual else getClass.getClassLoader.nn
+    if contextual != null then contextual else runtimeClass(this).getClassLoader.nn
 
   private def currentOutputDirectory(using Quotes): Option[String] =
     try
-      val ctx = quotes.asInstanceOf[scala.quoted.runtime.impl.QuotesImpl].ctx
+      val ctx = Universal.cast[scala.quoted.runtime.impl.QuotesImpl](quotes).ctx
       given dotty.tools.dotc.core.Contexts.Context = ctx
       import dotty.tools.dotc.config.Settings.Setting.value
 
@@ -89,7 +89,7 @@ object bintelInternal:
   // on an incremental build), so instance evaluation must refuse it.
   private def definedInCurrentRun(using Quotes)(symbol: quotes.reflect.Symbol): Boolean =
     try
-      val ctx = quotes.asInstanceOf[scala.quoted.runtime.impl.QuotesImpl].ctx
+      val ctx = Universal.cast[scala.quoted.runtime.impl.QuotesImpl](quotes).ctx
       val run = ctx.run
 
       if run == null then false else
@@ -110,7 +110,7 @@ object bintelInternal:
 
       case Some(excluded) =>
         val entries = full.split(separator).nn
-        val joined = StringBuilder()
+        val joined = TextBuilder()
         var index = 0
 
         while index < entries.length do
@@ -121,12 +121,12 @@ object bintelInternal:
             catch case _: java.io.IOException => true
 
           if retain then
-            if joined.nonEmpty then joined.append(separator)
-            joined.append(entry)
+            if !joined.nil then joined.append(separator.tt)
+            joined.append(entry.tt)
 
           index += 1
 
-        joined.toString
+        joined().s
 
   // ── Type transport into the staging context ────────────────────────────
 
@@ -289,7 +289,7 @@ object bintelInternal:
   // recognizable.
   private def unwrap(instance: BintelInlinable): BintelInlinable = instance match
     case derived: BintelInlinable.ForBintel[?] =>
-      derived.delegate.asInstanceOf[BintelInlinable]
+      Universal.cast[BintelInlinable](derived.delegate)
 
     case other =>
       other
@@ -585,7 +585,7 @@ object bintelInternal:
         else if fieldType =:= Type[Double] then Term(0.0)
         else if fieldType =:= Type[Boolean] then Term(false)
         else fieldType.absolve match
-          case '[fieldType] => '{null.asInstanceOf[fieldType]}
+          case '[fieldType] => '{Universal.cast[fieldType](null)}
 
       // A slot, its definition and its reference are one value.
       val slots: List[Definition.Val] = List.range(0, arity).map: index =>
@@ -661,7 +661,7 @@ object bintelInternal:
           case Some(name) => '{$parser.directEncodedScalar(${Term(name)})(using $btactic)}
           case None       => '{$parser.directScalar()(using $btactic)}
 
-        '{$decoder.asInstanceOf[Any is Decodable in Text].decoded(Text($atom))}
+        '{Universal.cast[Any is Decodable in Text]($decoder).decoded(Text($atom))}
 
       // Per-field gathering state for repeatable fields: a typed builder. Opaque alias
       // fields have no direct `Factory`, so one is summoned at the underlying stdlib type
@@ -677,8 +677,8 @@ object bintelInternal:
                       case Some(underlying) => underlying.absolve match
                         case '[stdlib] =>
                           ' {
-                              infer[scala.collection.Factory[element, stdlib]].newBuilder
-                              . asInstanceOf[scm.Builder[element, fieldType]]
+                              Universal.cast[scm.Builder[element, fieldType]]:
+                                infer[scala.collection.Factory[element, stdlib]].newBuilder
                             }
 
                       case None =>
@@ -728,7 +728,7 @@ object bintelInternal:
             fieldTypes(index).absolve match
               case '[fieldType] =>
                 val raw =
-                  instance.asInstanceOf[BintelInlinable { type Self = fieldType }]
+                  Universal.cast[BintelInlinable { type Self = fieldType }](instance)
                   . parse(reader)
 
                 method(fieldTypes(index))(focusedOver[fieldType](raw))
@@ -738,18 +738,18 @@ object bintelInternal:
               case '[innerType] => fieldTypes(index).absolve match
                 case '[fieldType] =>
                   val raw =
-                    instance.asInstanceOf[BintelInlinable { type Self = innerType }]
+                    Universal.cast[BintelInlinable { type Self = innerType }](instance)
                     . parse(reader)
 
                   method(fieldTypes(index)):
-                    focusedOver[fieldType]('{$raw.asInstanceOf[fieldType]})
+                    focusedOver[fieldType]('{Universal.cast[fieldType]($raw)})
 
           case Plan.SeamText(decoder, encoding) =>
             fieldTypes(index).absolve match
               case '[fieldType] =>
                 method(fieldTypes(index)):
                   focusedOver[fieldType]
-                    ( '{${seamRead(decoder, encoding)}.asInstanceOf[fieldType]} )
+                    ( '{Universal.cast[fieldType](${seamRead(decoder, encoding)})} )
 
           case Plan.Gather(element, elementType) =>
             elementType.absolve match
@@ -762,11 +762,11 @@ object bintelInternal:
                       leafRead(kind).narrow[element]
 
                     case Elem.Nested(instance0) =>
-                      instance0.asInstanceOf[BintelInlinable { type Self = element }]
+                      Universal.cast[BintelInlinable { type Self = element }](instance0)
                       . parse(reader)
 
                     case Elem.SeamText(decoder, encoding) =>
-                      '{${seamRead(decoder, encoding)}.asInstanceOf[element]}
+                      '{Universal.cast[element](${seamRead(decoder, encoding)})}
 
                   method(Type[Unit])('{$builder += ${focusedOver[element](occurrence)}})
 
@@ -827,7 +827,7 @@ object bintelInternal:
           case '[fieldType] =>
             def gathered: Term of fieldType =
               val builder = builders(index).ref
-              '{$builder.asInstanceOf[scm.Builder[?, fieldType]].result()}
+              '{Universal.cast[scm.Builder[?, fieldType]]($builder).result()}
 
             // A custom scalar aborts: a quote of `Nothing`, which is a term of any type wanted.
             val absentTerm: Term of fieldType = plans(index) match
@@ -836,10 +836,10 @@ object bintelInternal:
                 '{Tel.Parsable.missing[fieldType]($sentinel)(using $tactic)}
 
               case Plan.OptionalLeaf(_) | Plan.OptionalNested(_, _) =>
-                '{vacuous.Unset.asInstanceOf[fieldType]}
+                '{Universal.cast[fieldType](vacuous.Unset)}
 
               case Plan.Nested(instance) =>
-                instance.asInstanceOf[BintelInlinable { type Self = fieldType }]
+                Universal.cast[BintelInlinable { type Self = fieldType }](instance)
                 . absent(tactic)
 
               case Plan.SeamText(_, _) =>
@@ -854,7 +854,7 @@ object bintelInternal:
                   ' {
                       val declared = wisteria.internal.default[product, fieldType]($position)
 
-                      if !declared.absent then declared.asInstanceOf[fieldType]
+                      if !declared.absent then Universal.cast[fieldType](declared)
                       else Tel.Parsable.focusingUnlocated($foci, $keyword)($absentTerm)
                     } )
 
@@ -878,8 +878,8 @@ object bintelInternal:
         val tactic = infer[Tactic[Tel.Error]]
         val foci = infer[Foci[Tel.Focus]]
         val focused = foci.active
-        val parser = $reader.rawParser.asInstanceOf[BintelParser]
-        val btactic = $reader.rawTactic.asInstanceOf[Tactic[Bintel.Error]]
+        val parser = Universal.cast[BintelParser]($reader.rawParser)
+        val btactic = Universal.cast[Tactic[Bintel.Error]]($reader.rawTactic)
         ${body('tactic, 'foci, 'focused, 'parser, 'btactic)}
       }
 
@@ -914,10 +914,9 @@ object bintelInternal:
     val arity = variants.length
 
     def instanceFor[variantType: Lucid](index: Int): BintelInlinable { type Self = variantType } =
-      resolve[variantType](cache).getOrElse:
-        halt(m"no BintelInlinable for variant ${variants(index)(0)}")
-
-      . asInstanceOf[BintelInlinable { type Self = variantType }]
+      Universal.cast[BintelInlinable { type Self = variantType }]:
+        resolve[variantType](cache).getOrElse:
+          halt(m"no BintelInlinable for variant ${variants(index)(0)}")
 
     // A keyword index with no variant aborts: a quote of `Nothing`, which is a term of any type
     // wanted.
@@ -960,8 +959,8 @@ object bintelInternal:
 
     ' {
         val tactic = infer[Tactic[Tel.Error]]
-        val parser = $reader.rawParser.asInstanceOf[BintelParser]
-        val btactic = $reader.rawTactic.asInstanceOf[Tactic[Bintel.Error]]
+        val parser = Universal.cast[BintelParser]($reader.rawParser)
+        val btactic = Universal.cast[Tactic[Bintel.Error]]($reader.rawTactic)
         val total = parser.directCount()(using btactic)
 
         if total == 0 then abort(Tel.Error(Tel.Error.Reason.Absent))(using tactic)
@@ -987,10 +986,9 @@ object bintelInternal:
       if productSupported(tpe) then BintelInlinable.ProductInlinable[value]()
       else if sumVariants(tpe).isDefined then BintelInlinable.SumInlinable[value]()
       else
-        summonViaStaging[value].getOrElse:
-          halt(m"${tpe.show} is not an inlinable BinTEL struct or sum; use `Bintel.read`")
-
-        . asInstanceOf[BintelInlinable { type Self = value }]
+        Universal.cast[BintelInlinable { type Self = value }]:
+          summonViaStaging[value].getOrElse:
+            halt(m"${tpe.show} is not an inlinable BinTEL struct or sum; use `Bintel.read`")
 
     ' {
         // Sealed per the codec-thunk pattern: the generated body resolves its
@@ -1001,5 +999,5 @@ object bintelInternal:
             protected def parseCarrier(reader0: AnyRef): value =
               // A capability class cannot be quoted into a pure hole, so
               // every use casts from the neutral carrier afresh.
-              ${instance.parse('{reader0.asInstanceOf[BintelReader]})}
+              ${instance.parse('{Universal.cast[BintelReader](reader0)})}
       }

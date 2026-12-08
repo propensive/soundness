@@ -33,7 +33,6 @@
 package turbulence
 
 import java.io as ji
-import java.lang as jl
 import java.nio.charset as jnc
 
 import anticipation.*
@@ -75,7 +74,7 @@ object LineSeparation:
           type Upstream = Credit
 
           // The incomplete current line, carried across steps.
-          private val partial: jl.StringBuilder = jl.StringBuilder(64)
+          private val partial: TextBuilder = TextBuilder(64)
 
           // A separator's first char at a window boundary (10 or 13; 0 = none).
           private var pending: Int = 0
@@ -111,8 +110,8 @@ object LineSeparation:
             emitted += 1
 
           private update def newline(): Unit =
-            val line = partial.toString.tt
-            partial.setLength(0)
+            val line = partial()
+            partial.clear()
             emit(line)
 
           // Apply `action` to the current line state, staging completed lines.
@@ -133,11 +132,11 @@ object LineSeparation:
             var written: Int = 0
 
             if emitted > 0 then
-              slots(at) = out0.asInstanceOf[AnyRef]
+              slots(at) = Universal.cast[AnyRef](out0)
               written = 1
 
               if emitted == 2 then
-                slots(at + 1) = out1.asInstanceOf[AnyRef]
+                slots(at + 1) = Universal.cast[AnyRef](out1)
                 written = 2
 
               emitted = 0
@@ -184,11 +183,11 @@ object LineSeparation:
             val targetSpace = targetInterval.size
             // The kernel's own index arithmetic: it takes responsibility for the bounds.
             given Unsafe = Unsafe
-            val chars = source.unsafeRaw.asInstanceOf[scala.Array[Char]]
+            val chars = Universal.cast[scala.Array[Char]](source.unsafeRaw)
 
             val slots: scala.Array[AnyRef]^ =
-              target.unsafeRaw.asInstanceOf[scala.Array[AnyRef]]
-              . asInstanceOf[scala.Array[AnyRef]^]
+              Universal.cast[scala.Array[AnyRef]^]:
+                Universal.cast[scala.Array[AnyRef]](target.unsafeRaw)
 
             var consumed: Int = 0
             var produced: Int = 0
@@ -295,23 +294,23 @@ object LineSeparation:
 
               // The final line, if the input didn't end with a separator.
               if partial.length > 0 then
-                lines ::= partial.toString.tt
-                partial.setLength(0)
+                lines ::= partial()
+                partial.clear()
 
               tail = lines.reverse
 
             var count: Int = 0
 
             val slots: scala.Array[AnyRef]^ =
-              // The kernel's own index arithmetic: it takes responsibility for the bounds.
-              given Unsafe = Unsafe
-              target.unsafeRaw.asInstanceOf[scala.Array[AnyRef]]
-              . asInstanceOf[scala.Array[AnyRef]^]
+              Universal.cast[scala.Array[AnyRef]^]:
+                // The kernel's own index arithmetic: it takes responsibility for the bounds.
+                given Unsafe = Unsafe
+                Universal.cast[scala.Array[AnyRef]](target.unsafeRaw)
 
             while count < targetSpace && !tail.nil do
               tail match
                 case first :: rest =>
-                  slots(targetOffset + count) = first.asInstanceOf[AnyRef]
+                  slots(targetOffset + count) = Universal.cast[AnyRef](first)
                   tail = rest
                   count += 1
 
@@ -351,11 +350,11 @@ object LineSeparation:
       type Upstream = Credit
 
       // The incomplete current line's bytes, carried across steps: the
-      // counterpart of the char duct's `StringBuilder`, and free of its coder
+      // counterpart of the char duct's `TextBuilder`, and free of its coder
       // trap, since bytes carry no encoding state to inflate.
       // Not a `Scribe`: this is a long-lived field which is reset and reused across steps, and
-      // decoded through `toString(charset)`. `Array.collect` lends a scribe and freezes it when
-      // the lender returns — that confinement is exactly what makes the freeze sound — so a
+      // decoded through `String(bytes, charset)`. `Array.collect` lends a scribe and freezes it
+      // when the lender returns — that confinement is exactly what makes the freeze sound — so a
       // resettable buffer held as a field is a different shape, not a missing method.
       private val partial: ji.ByteArrayOutputStream = ji.ByteArrayOutputStream(64)
 
@@ -382,7 +381,7 @@ object LineSeparation:
         emitted += 1
 
       private update def newline(): Unit =
-        val line = partial.toString(charset).nn.tt
+        val line = String(partial.toByteArray.nn, charset).tt
         partial.reset()
         emit(line)
 
@@ -401,11 +400,11 @@ object LineSeparation:
         var written: Int = 0
 
         if emitted > 0 then
-          slots(at) = out0.asInstanceOf[AnyRef]
+          slots(at) = Universal.cast[AnyRef](out0)
           written = 1
 
           if emitted == 2 then
-            slots(at + 1) = out1.asInstanceOf[AnyRef]
+            slots(at + 1) = Universal.cast[AnyRef](out1)
             written = 2
 
           emitted = 0
@@ -449,11 +448,11 @@ object LineSeparation:
         val targetSpace = targetInterval.size
         // The kernel's own index arithmetic: it takes responsibility for the bounds.
         given Unsafe = Unsafe
-        val bytes = source.unsafeRaw.asInstanceOf[scala.Array[Byte]]
+        val bytes = Universal.cast[scala.Array[Byte]](source.unsafeRaw)
 
         val slots: scala.Array[AnyRef]^ =
-          target.unsafeRaw.asInstanceOf[scala.Array[AnyRef]]
-          . asInstanceOf[scala.Array[AnyRef]^]
+          Universal.cast[scala.Array[AnyRef]^]:
+            Universal.cast[scala.Array[AnyRef]](target.unsafeRaw)
 
         var consumed: Int = 0
         var produced: Int = 0
@@ -544,7 +543,7 @@ object LineSeparation:
             emitted = 0
 
           if partial.size > 0 then
-            lines ::= partial.toString(charset).nn.tt
+            lines ::= String(partial.toByteArray.nn, charset).tt
             partial.reset()
 
           tail = lines.reverse
@@ -552,15 +551,15 @@ object LineSeparation:
         var count: Int = 0
 
         val slots: scala.Array[AnyRef]^ =
-          // The kernel's own index arithmetic: it takes responsibility for the bounds.
-          given Unsafe = Unsafe
-          target.unsafeRaw.asInstanceOf[scala.Array[AnyRef]]
-          . asInstanceOf[scala.Array[AnyRef]^]
+          Universal.cast[scala.Array[AnyRef]^]:
+            // The kernel's own index arithmetic: it takes responsibility for the bounds.
+            given Unsafe = Unsafe
+            Universal.cast[scala.Array[AnyRef]](target.unsafeRaw)
 
         while count < targetSpace && !tail.nil do
           tail match
             case first :: rest =>
-              slots(targetOffset + count) = first.asInstanceOf[AnyRef]
+              slots(targetOffset + count) = Universal.cast[AnyRef](first)
               tail = rest
               count += 1
 

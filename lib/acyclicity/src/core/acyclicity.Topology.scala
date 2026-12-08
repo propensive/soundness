@@ -343,9 +343,9 @@ extends caps.ExclusiveCapability, caps.Stateful:
       val id = count
       count += 1
       living += 1
-      names(id) = node.asInstanceOf[AnyRef]
+      names(id) = Universal.cast[AnyRef](node)
       alive(id) = true
-      keys(slot) = node.asInstanceOf[AnyRef]
+      keys(slot) = Universal.cast[AnyRef](node)
       hashes(slot) = hash
       ids(slot) = id
       occupied += 1
@@ -675,7 +675,7 @@ extends caps.ExclusiveCapability, caps.Stateful:
 
   // ─── reading ──────────────────────────────────────────────────────────────
 
-  private[acyclicity] def name(id: Int): node = names(id).asInstanceOf[node]
+  private[acyclicity] def name(id: Int): node = Universal.cast[node](names(id))
 
   // Everything a node reaches, itself included: depth-first over the out-lists, marking on push,
   // so every id is pushed at most once and a stack of `count` entries suffices.

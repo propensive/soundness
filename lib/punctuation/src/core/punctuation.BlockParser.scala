@@ -447,7 +447,7 @@ private[punctuation] final class BlockParser:
         !insideAnyListWithListMarker(residual0)
 
     if canLazyContinue then
-      val para = deepest.asInstanceOf[ParagraphBuilder]
+      val para = Universal.cast[ParagraphBuilder](deepest)
       para.addLine(residual0)
       return
 

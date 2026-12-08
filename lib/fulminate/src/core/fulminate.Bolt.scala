@@ -186,5 +186,3 @@ case class Bolt
           third + fourth + rest
 
       s"$orange↯${colored(this)}$reset".tt
-
-  override def toString: String = text.s

@@ -69,7 +69,7 @@ object Xenophile:
     val className =
       dialectType.symbol.lay("")(_.fullName.s).replaceAll("\\$\\.", "\\$").nn
 
-    harmlessly(Class.forName(className).nn.getField("MODULE$").nn.get(null).nn.asInstanceOf[Dialect])
+    harmlessly(Universal.cast[Dialect](Class.forName(className).nn.getField("MODULE$").nn.get(null).nn))
     . or(halt(m"could not load the grammar for the foreign source language"))
 
   // Resolves the emission backend for a source language by reading the `Emission` member of its
@@ -101,7 +101,7 @@ object Xenophile:
     def load(name: Text): Optional[Materializer] =
       harmlessly:
         val module = Class.forName(name.s+"$").nn
-        module.getField("MODULE$").nn.get(null).nn.asInstanceOf[Materializer]
+        Universal.cast[Materializer](module.getField("MODULE$").nn.get(null).nn)
 
     var found: Optional[Materializer] = Unset
 
@@ -199,9 +199,9 @@ object Xenophile:
     scala.collection.mutable.HashMap()
 
   def definitions(origin: Type, path: Text)(using Quotes): Map[Text, Map[Text, Prototype]] =
-    parsed.synchronized:
+    Universal.synchronized(parsed):
       parsed.at(path).or:
-        val stream = Optional(getClass.getResourceAsStream(path.s)).or:
+        val stream = Optional(runtimeClass(this).getResourceAsStream(path.s)).or:
           halt(m"could not read foreign definitions at $path on the classpath")
 
         val content = scala.io.Source.fromInputStream(stream).mkString.tt
@@ -310,7 +310,7 @@ object Xenophile:
   // A foreign expression, as the `Foreign` of the type it is known to have.
   private def typed(expression: Term of Foreign.Expression, tpe: Type): Macro[Foreign] =
     tpe.absolve match
-      case '[type result <: Foreign; result] => '{Foreign.make($expression).asInstanceOf[result]}
+      case '[type result <: Foreign; result] => '{Universal.cast[result](Foreign.make($expression))}
 
   // Builds the `Expression` for a single method argument. Every argument arrives as a `Foreign`
   // (either already, or converted from a Scala value at the call site by the `converter`
@@ -460,7 +460,7 @@ object Xenophile:
     Type.Refinement(Type.Refinement(Type[Interface], t"Form", Type[form]), t"Locus", locus)
     . absolve match
       case '[type result <: Interface; result] =>
-        '{(new Interface {}).asInstanceOf[result]}
+        '{Universal.cast[result](new Interface {})}
 
   // The `Locative` overload: read the `Locus` singleton path type from the argument (a hellenism
   // `Resource`, or any other value carrying a `Locus`).

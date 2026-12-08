@@ -148,8 +148,8 @@ object Discernible:
 
       recur(0, step(seed, value.length.toLong))
 
-    def equal(left: String, right: String): Boolean = left.equals(right)
-    def residual(left: String, right: String): Boolean = left.equals(right)
+    def equal(left: String, right: String): Boolean = scala.Universal.equals(left, right)
+    def residual(left: String, right: String): Boolean = scala.Universal.equals(left, right)
     private[proscenium] override def native: Boolean = true
 
   given int: Ints.type = Ints
@@ -288,7 +288,7 @@ object Discernible:
           Select(value, field)
 
         case None => reader.tpe.asType match
-          case '[variant] => '{${value.asExpr}.asInstanceOf[variant]}.asTerm
+          case '[variant] => '{Universal.cast[variant](${value.asExpr})}.asTerm
           case _          => report.errorAndAbort(s"${reader.tpe.show} is not a type of values")
 
     // The word of a primitive part.

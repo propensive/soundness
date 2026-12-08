@@ -62,13 +62,13 @@ object Timespan:
   // `Int is Multiplicable by <radix>.type` givens live on each radix's companion object so they are
   // in implicit scope at the `n*Radix` call site; this builder backs them.
   def apply[radix <: Radix](unit: radix, n: Int): Timespan of radix = unit match
-    case Year          => Timespan(years = n).asInstanceOf[Timespan of radix]
-    case _: MonthRadix => Timespan(months = n).asInstanceOf[Timespan of radix]
-    case Week          => Timespan(weeks = n).asInstanceOf[Timespan of radix]
-    case Day           => Timespan(days = n).asInstanceOf[Timespan of radix]
-    case Hour          => Timespan(hours = n).asInstanceOf[Timespan of radix]
-    case Minute        => Timespan(minutes = n).asInstanceOf[Timespan of radix]
-    case _             => Timespan().asInstanceOf[Timespan of radix]
+    case Year          => Universal.cast[Timespan of radix](Timespan(years = n))
+    case _: MonthRadix => Universal.cast[Timespan of radix](Timespan(months = n))
+    case Week          => Universal.cast[Timespan of radix](Timespan(weeks = n))
+    case Day           => Universal.cast[Timespan of radix](Timespan(days = n))
+    case Hour          => Universal.cast[Timespan of radix](Timespan(hours = n))
+    case Minute        => Universal.cast[Timespan of radix](Timespan(minutes = n))
+    case _             => Universal.cast[Timespan of radix](Timespan())
 
   // ISO-8601 duration text, e.g. `P1Y2M3DT4H5M6S`. Zero components are omitted; the all-zero span
   // is `PT0S`. Fractional seconds render with a decimal point.
@@ -80,7 +80,7 @@ object Timespan:
     val secondsText =
       if seconds == 0.0 then t""
       else if seconds == seconds.toLong.toDouble then t"${seconds.toLong}S"
-      else t"${seconds.toString.tt}S"
+      else t"${Text(seconds)}S"
 
     val date =
       List(part(span.years, t"Y"), part(span.months, t"M"), part(span.weeks, t"W"),
@@ -127,57 +127,54 @@ object Timespan:
   given addable: [left <: Radix, right <: Radix]
   =>  (Timespan of left) is Addable by (Timespan of right) to (Timespan of (left & right)) =
     Addable: (a, b) =>
-      Timespan
-        ( a.years + b.years,
-          a.months + b.months,
-          a.weeks + b.weeks,
-          a.days + b.days,
-          a.hours + b.hours,
-          a.minutes + b.minutes,
-          a.seconds + b.seconds )
-
-      . asInstanceOf[Timespan of (left & right)]
+      Universal.cast[Timespan of (left & right)]:
+        Timespan
+          ( a.years + b.years,
+            a.months + b.months,
+            a.weeks + b.weeks,
+            a.days + b.days,
+            a.hours + b.hours,
+            a.minutes + b.minutes,
+            a.seconds + b.seconds )
 
   given subtractable: [left <: Radix, right <: Radix]
   =>  (Timespan of left) is Subtractable by (Timespan of right) to (Timespan of (left & right)) =
     Subtractable: (a, b) =>
-      Timespan
-        ( a.years - b.years,
-          a.months - b.months,
-          a.weeks - b.weeks,
-          a.days - b.days,
-          a.hours - b.hours,
-          a.minutes - b.minutes,
-          a.seconds - b.seconds )
-
-      . asInstanceOf[Timespan of (left & right)]
+      Universal.cast[Timespan of (left & right)]:
+        Timespan
+          ( a.years - b.years,
+            a.months - b.months,
+            a.weeks - b.weeks,
+            a.days - b.days,
+            a.hours - b.hours,
+            a.minutes - b.minutes,
+            a.seconds - b.seconds )
 
   given multiplicable: [topic <: Radix]
   =>  (Timespan of topic) is Multiplicable by Int to (Timespan of topic) =
     Multiplicable: (span, n) =>
-      Timespan
-        ( span.years*n,
-          span.months*n,
-          span.weeks*n,
-          span.days*n,
-          span.hours*n,
-          span.minutes*n,
-          Quantity(span.seconds.value*n) )
-
-      . asInstanceOf[Timespan of topic]
+      Universal.cast[Timespan of topic]:
+        Timespan
+          ( span.years*n,
+            span.months*n,
+            span.weeks*n,
+            span.days*n,
+            span.hours*n,
+            span.minutes*n,
+            Quantity(span.seconds.value*n) )
 
   // Folding a physical seconds `Quantity` into a timespan adds `Seconds[1]` to its radix set.
   given quantityAddable: [topic <: Radix, units <: Measure: Normalizable to Seconds[1]]
   =>  (Timespan of topic) is Addable by Quantity[units] to (Timespan of (topic & Seconds[1])) =
     Addable: (span, quantity) =>
       val updated = span.copy(seconds = span.seconds + quantity.normalize)
-      updated.asInstanceOf[Timespan of (topic & Seconds[1])]
+      Universal.cast[Timespan of (topic & Seconds[1])](updated)
 
   given quantitySubtractable: [topic <: Radix, units <: Measure: Normalizable to Seconds[1]]
   =>  (Timespan of topic) is Subtractable by Quantity[units] to (Timespan of (topic & Seconds[1])) =
     Subtractable: (span, quantity) =>
       val updated = span.copy(seconds = span.seconds - quantity.normalize)
-      updated.asInstanceOf[Timespan of (topic & Seconds[1])]
+      Universal.cast[Timespan of (topic & Seconds[1])](updated)
 
   // A timespan with no irregular radices is a definite duration, so quantity arithmetic takes it
   // as an operand, as it takes a bare `RegularRadix`: `Metre/(3*Minute)` is a speed. On the right
@@ -222,7 +219,7 @@ object Timespan:
       type Result = Long
 
       def apply(nanoseconds: Long): Timespan of topic =
-        Timespan(seconds = Quantity(nanoseconds/1_000_000_000.0)).asInstanceOf[Timespan of topic]
+        Universal.cast[Timespan of topic](Timespan(seconds = Quantity(nanoseconds/1_000_000_000.0)))
 
       def genericize(span: Timespan of topic): Long =
         val days = span.days.toLong + span.weeks.toLong*7
@@ -324,9 +321,9 @@ object Timespan:
 
       val clockface =
         Clockface
-          ( (rem/(3600L*nanos)).toInt.asInstanceOf[Base24],
-            ((rem/(60L*nanos))%60).toInt.asInstanceOf[Base60],
-            ((rem/nanos)%60).toInt.asInstanceOf[Base60],
+          ( Universal.cast[Base24]((rem/(3600L*nanos)).toInt),
+            Universal.cast[Base60](((rem/(60L*nanos))%60).toInt),
+            Universal.cast[Base60](((rem/nanos)%60).toInt),
             (rem%nanos).toInt )
 
       Timestamp(date, clockface)
@@ -342,7 +339,7 @@ object Timespan:
       val timestamps = summon[Timestamp is Addable by (Timespan of topic) to Timestamp]
       val dateSpan = Timespan(span.years, span.months, span.weeks, span.days)
       val subSpan = Timespan(hours = span.hours, minutes = span.minutes, seconds = span.seconds)
-      val wall = timestamps.add(moment.timestamp, dateSpan.asInstanceOf[Timespan of topic])
+      val wall = timestamps.add(moment.timestamp, Universal.cast[Timespan of topic](dateSpan))
       val zoned = Moment(wall.date, wall.time, moment.timezone)
       val seconds = physicalSeconds(subSpan)
 

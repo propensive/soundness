@@ -767,7 +767,7 @@ private[octogenarian] object Workspace:
     else split
 
   private def binary(data: Data): Boolean =
-    val array = data.asInstanceOf[scala.Array[Byte]]
+    val array = Universal.cast[scala.Array[Byte]](data)
 
     def recur
       ( index: Int )

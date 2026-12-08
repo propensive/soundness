@@ -61,7 +61,7 @@ object EmailAddress:
   given inspectable: [email <: EmailAddress] => email is Inspectable = email => email.text
 
   def parse(text: Text): EmailAddress raises EmailAddress.Error =
-    val buffer: StringBuilder = StringBuilder()
+    val buffer: TextBuilder = TextBuilder()
     if text.nil then abort(EmailAddress.Error(Empty))
 
     def quoted(index: Ordinal, escape: Boolean): (LocalPart, Ordinal) = text(index) match
@@ -71,7 +71,7 @@ object EmailAddress:
           quoted(index + 1, false)
         else
           if text(index + 1) == '@'
-          then (LocalPart.Quoted(buffer.text), index + 2)
+          then (LocalPart.Quoted(buffer()), index + 2)
           else abort(EmailAddress.Error(UnescapedQuote))
 
       case '\\' =>
@@ -91,7 +91,7 @@ object EmailAddress:
           if dot then raise(EmailAddress.Error(TerminalPeriod))
           if buffer.length > 64 then raise(EmailAddress.Error(LongLocalPart))
 
-          (LocalPart.Unquoted(buffer.text), index + 1)
+          (LocalPart.Unquoted(buffer()), index + 1)
 
         case '.' =>
           if dot then raise(EmailAddress.Error(SuccessivePeriods))

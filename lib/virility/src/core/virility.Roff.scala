@@ -56,16 +56,16 @@ object Roff:
   def escape(text: Text): Text = escape(text, quotable = false)
 
   private def escape(text: Text, quotable: Boolean): Text =
-    val builder = StringBuilder()
+    val builder = TextBuilder()
 
     text.s.foreach:
-      case '\\'             => builder.append("\\[rs]")
-      case '-' if !quotable => builder.append("\\-")
+      case '\\'             => builder.append(t"\\[rs]")
+      case '-' if !quotable => builder.append(t"\\-")
       case '\n'             => builder.append(' ')
-      case '"' if quotable  => builder.append("\\[dq]")
+      case '"' if quotable  => builder.append(t"\\[dq]")
       case other            => builder.append(other)
 
-    builder.toString.nn.tt
+    builder()
 
   def quote(text: Text): Text = t"\"${escape(text, quotable = true)}\""
 

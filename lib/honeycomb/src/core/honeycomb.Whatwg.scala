@@ -140,13 +140,13 @@ object Whatwg:
   def attribute[self  <: Label: ValueOf, plane <: Label: Reifiable to List[String], topic]()
   :   self is Attribute on plane of topic in Whatwg =
 
-    new Attribute(valueOf[self].tt, plane.reify.pipe{ x => x.map(_.tt).to[Set] }, false)
-    . asInstanceOf[self is Attribute on plane of topic in Whatwg]
+    Universal.cast[self is Attribute on plane of topic in Whatwg]:
+      new Attribute(valueOf[self].tt, plane.reify.pipe{ x => x.map(_.tt).to[Set] }, false)
 
 
   def globalAttribute[self  <: Label: ValueOf, topic](): self is Attribute of topic in Whatwg =
-    new Attribute(valueOf[self].tt, Set(), true)
-    . asInstanceOf[self is Attribute of topic in Whatwg]
+    Universal.cast[self is Attribute of topic in Whatwg]:
+      new Attribute(valueOf[self].tt, Set(), true)
 
   given abbr: ("abbr" is Attribute on "th" of Textual) = attribute()
   given accept: ("accept" is Attribute on "input" of MimeList) = attribute()

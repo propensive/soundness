@@ -50,29 +50,29 @@ object Showable:
     ( using traversable: values is Traversable )
   :   Text =
 
-    val builder = java.lang.StringBuilder(left)
+    val builder = TextBuilder().append(left.tt)
     var first = true
 
     traversable.traverse(values).each: value =>
-      if first then first = false else builder.append(separator)
-      builder.append(value)
+      if first then first = false else builder.append(separator.tt)
+      builder.append(String.valueOf(value).nn.tt)
 
-    builder.append(right).toString.tt
+    builder.append(right.tt)()
 
   given showable: [value: Textualizable] => value is Showable = value.textual(_)
   given text: [text <: Text] => text is Showable = identity(_)
   given string: String is Showable = _.tt
-  given char: Char is Showable = char => char.toString.tt
-  given long: Long is Showable = long => long.toString.tt
-  given int: Int is Showable = int => int.toString.tt
-  given short: Short is Showable = short => short.toString.tt
-  given byte: Byte is Showable = byte => byte.toString.tt
+  given char: Char is Showable = char => char.tt
+  given long: Long is Showable = long => long.tt
+  given int: Int is Showable = int => int.tt
+  given short: Short is Showable = short => short.tt
+  given byte: Byte is Showable = byte => byte.tt
   given message: Message is Showable = _.text
   given double: (decimalizer: DecimalConverter) => Double is Showable = decimalizer.decimalize(_)
   given boolean: (affirmation: Affirmation) => Boolean is Showable = affirmation(_)
   given option: [value: Showable] => Option[value] is Showable = _.fold("none".tt)(value.text(_))
   given memory: Memory is Showable = _.text
-  given enumeration: [enumeration <: reflect.Enum] => enumeration is Showable = _.toString.tt
+  given enumeration: [enumeration <: reflect.Enum] => enumeration is Showable = _.identifier
 
   given set: [element: Showable] => Set[element] is Showable =
     set => enclose(set.map(_.show), "{", ", ", "}")
@@ -87,7 +87,7 @@ object Showable:
   given none: None.type is Showable = none => "none".tt
 
   given specializable: Specializable is Showable = value =>
-    value.getClass.nn.getName.nn.split("\\.").nn.last.nn.dropRight(1).toLowerCase.nn.tt
+    runtimeClass(value).nn.getName.nn.split("\\.").nn.last.nn.dropRight(1).toLowerCase.nn.tt
 
   given zerary: Ordinal is Showable = ordinal => s"${ordinal.n0}.₀".tt
 

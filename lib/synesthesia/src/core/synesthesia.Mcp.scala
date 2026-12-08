@@ -172,7 +172,7 @@ object Mcp:
                 case error: JsonRpc.Error => failure(MethodNotFound, error.message.text)
 
                 case Survivable(error) =>
-                  failure(InternalError, t"Internal error: ${error.toString}")
+                  failure(InternalError, t"Internal error: ${error.gist}")
 
             case _ =>
               Http.Response
@@ -183,7 +183,7 @@ object Mcp:
         catch
           case Survivable(error) =>
             Http.Response(Http.Ok, mcpSessionId = id):
-              JsonRpc.failure(InternalError, t"Internal error: ${error.toString}")
+              JsonRpc.failure(InternalError, t"Internal error: ${error.gist}")
 
   // The correlation id of a request, read on its own so that a failure can echo it whatever
   // else the request lacks.
@@ -347,7 +347,7 @@ object Mcp:
 
   object LoggingLevel:
     given encodable: LoggingLevel is Json.Encodable =
-      Json.Encodable{ () => Morphology.Str }(_.toString.tt.lower.in[Json])
+      Json.Encodable{ () => Morphology.Str }(_.identifier.lower.in[Json])
 
     given decodable: Tactic[Json.Error] => LoggingLevel is Json.Decodable =
       Json.Decodable(Morphology.Str): json =>
@@ -698,6 +698,7 @@ object Mcp:
 
   object Interface:
     private val cache: scm.HashMap[Text, Interface] = scm.HashMap()
+    private val cacheMutex: Mutex = Mutex()
 
     // Sse values are records, so the interface streams on the boxed medium.
     given streamable: Interface is Streamable by Array[Sse] over zephyrine.Credit =
@@ -708,14 +709,14 @@ object Mcp:
       ( using spec: server.type is Mcp.Specification )
     :   Interface =
 
-      cache.synchronized:
+      cacheMutex:
         cache.establish(sessionId):
           new Interface(sessionId, server, spec)
 
     // Forgets the interface of a terminated session, ending its event stream so that an open
     // `GET` finishes. Answers whether there was one.
     private[synesthesia] def evict(sessionId: Text): Boolean =
-      cache.synchronized(cache.remove(sessionId)) match
+      cacheMutex(cache.remove(sessionId)) match
         case Some(interface) =>
           interface.stop()
           true
@@ -814,11 +815,7 @@ object Mcp:
         case error: JsonRpc.Error => ThrowTactic[JsonRpc.Error]().abort(error)
 
         case Survivable(error) =>
-          val message = error.getMessage match
-            case null            => error.toString.tt
-            case message: String => message.tt
-
-          CallTool(content = List(TextContent(message)), isError = true)
+          CallTool(content = List(TextContent(error.gist)), isError = true)
 
     def `tools/list`(_meta: Optional[Json]): ListTools =
       ListTools(tools = spec.tools())
@@ -942,17 +939,18 @@ object Mcp:
     import Mcp.*
 
     private val sessions: scm.HashMap[Text, Session] = scm.HashMap()
+    private val sessionsMutex: Mutex = Mutex()
 
     type Session <: Mcp.Session
     type Origin = Mcp.Client
 
-    def session(id: Text): Session = sessions.synchronized(sessions.establish(id)(initialize()))
+    def session(id: Text): Session = sessionsMutex(sessions.establish(id)(initialize()))
 
     // Ends a session, forgetting its state and its interface together, since an interface is only
     // meaningful while its session exists. Answers whether the session was known.
     def terminate(id: Text): Boolean =
       val interface = Mcp.Interface.evict(id)
-      sessions.synchronized(sessions.remove(id)).isDefined || interface
+      sessionsMutex(sessions.remove(id)).isDefined || interface
 
     def initialize(): Session
 

@@ -109,7 +109,7 @@ private def hex(s: String): Data =
   while index < out.length do
     out(index) = Integer.parseInt(clean.substring(index*2, index*2 + 2), 16).toByte
     index += 1
-  out.asInstanceOf[Data]
+  Universal.cast[Data](out)
 
 private def hexOf(bytes: Data): String =
   val sb = new StringBuilder
@@ -117,7 +117,7 @@ private def hexOf(bytes: Data): String =
   while index < bytes.length do
     sb.append(f"${bytes.readUnchecked(index) & 0xFF}%02x") // index ranges over bytes
     index += 1
-  sb.toString
+  Universal.toString(sb)
 
 // The bytes as a chain of `size`-byte chunks, so every multi-byte item whose
 // length is not a multiple of `size` straddles a chunk boundary somewhere.

@@ -38,6 +38,7 @@ import anticipation.*
 import contingency.*
 import distillate.*
 import fulminate.*
+import gossamer.*
 import prepositional.*
 import spectacular.*
 
@@ -53,15 +54,15 @@ object internal:
     // characters are escaped exactly as a text literal's are.
     // `Name` is covariant in its plane, so `Name[Any]` bounds every name.
     given inspectable: [name <: Name[Any]] => name is Inspectable = name =>
-      val builder: StringBuilder = new StringBuilder("n\"")
+      val builder: TextBuilder = TextBuilder().append(t"n\"")
       val string: String = (name: Text).s
       var index: Int = 0
 
       while index < string.length do
-        builder.append(Inspectable.escape(string.charAt(index), true).s)
+        builder.append(Inspectable.escape(string.charAt(index), true))
         index += 1
 
-      builder.append('"').toString.tt
+      builder.append('"')()
 
     inline given decodable: [plane] => (plane is Nominative, Tactic[Name.Error])
     =>  Name[plane] is Decodable in Text =

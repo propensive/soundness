@@ -57,7 +57,7 @@ object Writable:
 
     // The non-consume `write` signature crosses to the consuming drain as a
     // neutral reference (the `accept` convention).
-    stream.asInstanceOf[AnyRef].asInstanceOf[(Stream[Data] over Credit)^].drain: region =>
+    Universal.cast[(Stream[Data] over Credit)^](Universal.cast[AnyRef](stream)).drain: region =>
       range =>
         if !failed then
           val interval: Interval = range
@@ -88,8 +88,8 @@ object Writable:
     (outputStream, stream) =>
       drain
         ( outputStream,
-          stream.asInstanceOf[AnyRef].asInstanceOf[(Stream[Text] over Credit)^].via(encoder)
-          . asInstanceOf[(Stream[Data] over Credit)^] )
+          Universal.cast[(Stream[Data] over Credit)^]:
+            Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream)).via(encoder) )
 
   // Operand adapters: a byte writer accepts characters through the encoder
   // duct, and vice versa.
@@ -100,8 +100,8 @@ object Writable:
     (target, stream) =>
       writable0.write
         ( target,
-          stream.asInstanceOf[AnyRef].asInstanceOf[(Stream[Data] over Credit)^].via(decoder)
-          . asInstanceOf[(Stream[Text] over Credit)^] )
+          Universal.cast[(Stream[Text] over Credit)^]:
+            Universal.cast[(Stream[Data] over Credit)^](Universal.cast[AnyRef](stream)).via(decoder) )
 
   given encodingAdapter: [writable]
   =>  ( writable0: (writable is Writable by Data)^, encoder: Codepage, buffering: Buffering )
@@ -110,8 +110,8 @@ object Writable:
     (target, stream) =>
       writable0.write
         ( target,
-          stream.asInstanceOf[AnyRef].asInstanceOf[(Stream[Text] over Credit)^].via(encoder)
-          . asInstanceOf[(Stream[Data] over Credit)^] )
+          Universal.cast[(Stream[Data] over Credit)^]:
+            Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream)).via(encoder) )
 
   // A medium writer accepts a record stream of its own chunks: each record is
   // one chunk, written in order — the shape of an event log, where every
@@ -125,7 +125,7 @@ object Writable:
       writable0.write
         ( target,
           Stream
-            ( stream.asInstanceOf[AnyRef].asInstanceOf[(Stream[Array[medium]^{}] over Credit)^]
+            ( Universal.cast[(Stream[Array[medium]^{}] over Credit)^](Universal.cast[AnyRef](stream))
               . records ) )
 
   given channel: (streamCut: Emit[Truncation.Error], buffering: Buffering)
@@ -135,7 +135,7 @@ object Writable:
       var total: Long = 0L
       var failed: Boolean = false
 
-      stream.asInstanceOf[AnyRef].asInstanceOf[(Stream[Data] over Credit)^].drain: region =>
+      Universal.cast[(Stream[Data] over Credit)^](Universal.cast[AnyRef](stream)).drain: region =>
         range =>
           if !failed then
             val interval: Interval = range

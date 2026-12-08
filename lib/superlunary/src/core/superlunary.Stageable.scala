@@ -62,8 +62,8 @@ object Stageable:
         scala.Array.from(text.nn.as[Json](using Json.decodable).as[List[Json]].stdlib)
 
     inline def serialize(value: scala.Array[Object]): Text =
-      val roots = Array.from(value.iterator.map { obj => Json.unseal(obj.asInstanceOf[Json]) })
-      Json.ast(Json.Ast.arr(roots.asInstanceOf[Array[Any]])).encode
+      val roots = Array.from(value.iterator.map { obj => Json.unseal(Universal.cast[Json](obj)) })
+      Json.ast(Json.Ast.arr(Universal.cast[Array[Any]](roots))).encode
 
     inline def embed[entity](value: entity): Json =
       provide[entity is Encodable in Json](value.in[Json])
@@ -79,10 +79,10 @@ object Stageable:
     type Form = scala.Array[Pojo]
 
     inline def deserialize(value: scala.Array[Pojo] | Null): scala.Array[Object] =
-      value.asInstanceOf[scala.Array[Object]]
+      Universal.cast[scala.Array[Object]](value)
 
     inline def serialize(value: scala.Array[Object]): scala.Array[Pojo] =
-      value.asInstanceOf[scala.Array[Pojo]]
+      Universal.cast[scala.Array[Pojo]](value)
 
     inline def embed[entity](value: entity): Pojo =
       infer[entity is Encodable in Pojo].encoded(value)

@@ -56,7 +56,7 @@ package randomization:
 
 package randomTexts:
   given naughtyStringsText: Text is Randomizable:
-    val resource = getClass.getResourceAsStream("/capricious/blns.txt").nn
+    val resource = runtimeClass(this).getResourceAsStream("/capricious/blns.txt").nn
     val blns = Array.from(scala.io.Source.fromInputStream(resource).getLines().map(_.tt))
 
     def randomize(random: Random) = blns.readUnchecked(random.long().toInt.abs%blns.length)

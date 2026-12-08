@@ -43,6 +43,6 @@ object Types:
     def shapes(): Unit =
       val list: List[Int] = List(1, 2, 3)
       val pair: (Int, String) = (1, "a")
-      val function: Int => String = _.toString
+      val function: Int => String = String.valueOf(_).nn
       val option: Option[Int] = Some(5)
       System.out.nn.println("here")

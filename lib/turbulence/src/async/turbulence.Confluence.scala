@@ -87,10 +87,10 @@ object Confluence:
     // neutral carrier and is re-asserted exclusive inside: one consuming fiber per
     // source by construction.
     while iterator.hasNext do
-      val handoff: AnyRef = iterator.next().asInstanceOf[AnyRef]
+      val handoff: AnyRef = Universal.cast[AnyRef](iterator.next())
 
       async:
-        val source = handoff.asInstanceOf[(Stream[medium] over Credit)^]
+        val source = Universal.cast[(Stream[medium] over Credit)^](handoff)
         val stable: Boolean = source.regionStable
 
         // A shared (stable) block costs no memory, so pull the whole window at
@@ -115,7 +115,7 @@ object Confluence:
                   val fresh = addressable0.allocate(count)
 
                   addressable0.transfer
-                    ( source.unsafeStorage(using Unsafe).asInstanceOf[addressable0.Storage],
+                    ( Universal.cast[addressable0.Storage](source.unsafeStorage(using Unsafe)),
                       source.start, fresh, 0, count )
 
                   fresh
@@ -126,7 +126,7 @@ object Confluence:
               // close to release an abandoned merge: the pumps are children of
               // the enclosing scope, and cancelling it interrupts the put.
               queue.put
-                ( Block(storage.asInstanceOf[AnyRef], if stable then start else 0, count) )
+                ( Block(Universal.cast[AnyRef](storage), if stable then start else 0, count) )
 
             case _ =>
               continue = false
@@ -143,14 +143,14 @@ object Confluence:
       // [abstract-storage] cast-erased abstract Storage field in anonymous Stream
       @caps.unsafe.untrackedCaptures
       private var storage: addressable0.Storage =
-        addressable0.allocate(0).asInstanceOf[addressable0.Storage]
+        Universal.cast[addressable0.Storage](addressable0.allocate(0))
 
       private var start0: Int = 0
       private var limit0: Int = 0
       private var end0: Int = 0
       private var ended: Boolean = false
 
-      protected def storage0: AnyRef = storage.asInstanceOf[AnyRef]
+      protected def storage0: AnyRef = Universal.cast[AnyRef](storage)
       def start: Int = start0
       def limit: Int = limit0
       update def skip(count: Int): Unit = start0 += count
@@ -175,7 +175,7 @@ object Confluence:
               case received: Block =>
                 // A shared block may reference a sub-range of a source's buffer,
                 // so it carries its own start.
-                storage = received.storage.asInstanceOf[addressable0.Storage]
+                storage = Universal.cast[addressable0.Storage](received.storage)
                 start0 = received.start
                 end0 = received.start + received.size
                 limit0 = start0 + received.size.min(granted)

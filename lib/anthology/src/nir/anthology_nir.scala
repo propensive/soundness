@@ -157,12 +157,16 @@ object nativeEdges:
 
         val artifact = Await.result(Build.build(config), 1800.seconds)
 
+        // The artifact is beneath the absolute base directory, so its generic text is the path
+        // as it stands.
+        import anticipation.pathInterfaces.javaNioPath
+
         val path: Path on Local =
           mitigate:
             case error: Path.Error =>
               Link.Error(Link.Error.Reason.Packaging(error.message.text))(using error.diagnostics)
 
-          . protect(artifact.toString.tt.as[Path on Local])
+          . protect(artifact.generic.as[Path on Local])
 
         Deliverable.Product(path)
 

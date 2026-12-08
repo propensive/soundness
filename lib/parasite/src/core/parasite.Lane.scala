@@ -79,14 +79,14 @@ final class Lane private (name: Text, stack: Optional[Memory]):
   private def run(): Unit =
     val next: Runnable = queue.take().nn
 
-    if next ne Lane.this.stop then
+    if !Universal.eq(next, Lane.this.stop) then
       next.run()
       run()
 
   private val stop: Runnable = () => ()
 
   // Whether the calling thread is the lane's own.
-  def current: Boolean = Thread.currentThread.nn eq thread
+  def current: Boolean = Universal.eq(Thread.currentThread.nn, thread)
 
   // Runs `block` on the lane's thread, after everything submitted before it, as a task of its
   // result. What the block throws is thrown again in the task, and so is delivered when the
