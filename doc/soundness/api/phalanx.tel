@@ -14,6 +14,7 @@ detail
     ```scala
     import soundness.*
     import codepages.utf8Codepage
+    import simdBackends.adaptiveSimd
 
     val speech: Data = t"To be, or not to be".in[Data]
 
@@ -27,6 +28,7 @@ detail
 
     ```scala
     import soundness.*
+    import simdBackends.adaptiveSimd
 
     val ones: Data = Array.fill[Byte](8)(1)
     val twos: Data = Array.fill[Byte](8)(2)
@@ -45,6 +47,7 @@ detail
     ```scala
     import soundness.*
     import codepages.utf8Codepage
+    import simdBackends.adaptiveSimd
 
     val lines: Data = t"To be, or not to be,\nthat is the question:\n".in[Data]
     val cursor = Cursor(lines)
@@ -59,26 +62,37 @@ detail
     wherever its condition allows. Storage is reached only through zephyrine's `Region` and
     `Slate`, so no loop needs `Unsafe`.
 
+    Which of the two a loop is, is the choice of a `SimdBackend`, imported from
+    `simdBackends` where the loop is written: `adaptiveSimd` generates both, and each loop
+    runs its vector instructions where the Vector API is found; `jdkIncubatorVector`
+    generates the vector instructions alone; and `soundnessSimd` the sequential loop alone.
+    There is no default, so a loop does not compile until one is in scope.
+
     A lane is of bytes, shorts, ints, longs, floats or doubles: the collections are arrays of
-    those, frozen or exclusive, and the sources are cursors and streams of bytes. A sum of
+    those, frozen or exclusive, and the sources are cursors and streams of bytes. A total of
     floats or doubles needs `simdPermits.permitReassociation`, since a vector loop adds
     them in another order.
 
     The library has a single component, `phalanx.core`, whose vector kernels are in a source
-    set for the JVM alone. `simd`, `Mask`, `Vectorizable` and `Reassociation` are exported to
-    the `soundness` umbrella, with the choice package `simdPermits`. `Lane` is not, since parasite exports a `Lane` of its own, and a loop seldom
-    needs to name the type.
+    set for the JVM alone. `simd`, `Mask`, `Vectorizable`, `SimdBackend` and `Reassociation`
+    are exported to the `soundness` umbrella, with the choice packages `simdBackends` and
+    `simdPermits`. `Lane` is not, since parasite exports a `Lane` of its own, and a loop
+    seldom needs to name the type.
 
 refer phalanx.Lane
 refer phalanx.Mask
+refer phalanx.SimdBackend
 refer phalanx.Vectorizable
 
 entry .simd   takes a collection into a SIMD loop, naming one of its elements as a `Lane`
   detail
       `collection.simd(lane => body)` is a loop over the collection. The body is an expression
       of the lane, and what the loop gives is what the body gives: nothing, when the body only
-      stores; a reduction such as `lane.sum` or `(lane == 0).first`; a tuple of reductions,
-      computed in one pass; or the array of `collect`.
+      stores; a reduction such as `lane.total` or `(lane == 0).first`; a tuple of reductions,
+      computed in one pass; or the array of `sweep`.
+
+      The loop is compiled for the `SimdBackend` which is in scope, and does not compile
+      where none is.
 
       A `simd` in the body adds another collection to the same loop. The loop runs over as
       many elements as the shortest of its collections holds.
@@ -86,6 +100,7 @@ entry .simd   takes a collection into a SIMD loop, naming one of its elements as
       ```scala
       import soundness.*
       import codepages.utf8Codepage
+      import simdBackends.adaptiveSimd
 
       val quarto: Data = t"too too sallied flesh".in[Data]
       val folio: Data = t"too too solid flesh".in[Data]
@@ -101,6 +116,7 @@ entry .simd   takes a collection into a SIMD loop, naming one of its elements as
       every other is only read.
   refer phalanx.Lane
   refer phalanx.Mask
+  refer phalanx.SimdBackend
 
 entry .Lane   one element of a collection, in every position of a SIMD register at once
   detail
@@ -129,40 +145,42 @@ entry .Lane   one element of a collection, in every position of a SIMD register 
   entry #>   the condition that an element is greater than another
   entry #>=   the condition that an element is no less than another
   entry #filter   the lane of only those elements which satisfy a condition
-      A filtered lane is reduced, collected or stored, and is not an operand. Its `#sum`,
-      `#min` and `#max` are taken over the elements which are there; `#collect` gives an
-      array of just those elements, next to one another; and stored, it is a store where
+      A filtered lane is reduced, swept or stored, and is not an operand. Its `#total`,
+      `#minimum` and `#maximum` are taken over the elements which are there; `#sweep` gives
+      an array of just those elements, next to one another; and stored, it is a store where
       the condition holds.
 
       ```scala
       import soundness.*
+      import simdBackends.adaptiveSimd
 
       val readings = Array.tabulate(1000)(index => (index*7919)%1000)
 
-      readings.simd(x => x.filter(x > 900).sum)       // the sum of the readings above 900
-      readings.simd(x => x.filter(x > 900).collect)   // an array of those readings
+      readings.simd(x => x.filter(x > 900).total)   // the total of the readings above 900
+      readings.simd(x => x.filter(x > 900).sweep)   // an array of those readings
       ```
   entry #update   stores a value into the lane's collection: `x() = x + y`
       The element of the lane's collection becomes the value, at every position of the loop.
       Under an `if`, only the elements which satisfy the condition are stored. The lane still
       stands for the element which was loaded, so the order of a loop's statements does not
       matter. A lane cannot be stored into twice without a condition.
-  entry #sum   the sum of every element, wrapping at the element's width
-      A sum of floats or doubles depends on the order of the additions, which a vector loop
-      changes, so it compiles only where `simdPermits.permitReassociation` is imported.
-  entry #min   the least element, or `Unset` if the loop has no elements
-  entry #max   the greatest element, or `Unset` if the loop has no elements
-  entry #collect   the lane's values as a new frozen array, as long as the loop
+  entry #total   the sum of every element, wrapping at the element's width
+      A total of floats or doubles depends on the order of the additions, which a vector
+      loop changes, so it compiles only where `simdPermits.permitReassociation` is imported.
+  entry #minimum   the least element, or `Unset` if the loop has no elements
+  entry #maximum   the greatest element, or `Unset` if the loop has no elements
+  entry #sweep   the lane's values as a new frozen array, as long as the loop
       It can only be the whole of what a loop gives.
 
 entry .Mask   what a comparison of lanes gives: one truth for each element
   detail
       A `Mask` is used as the condition of an `if`, where it chooses between two lanes element
       by element, or decides which elements a store reaches. It is reduced to a value by
-      `#count`, `#any`, `#all`, `#first` or `#last`. Like a `Lane`, it is never constructed.
+      `#count`, `#exists`, `#all`, `#first` or `#last`. Like a `Lane`, it is never constructed.
 
       ```scala
       import soundness.*
+      import simdBackends.adaptiveSimd
 
       val bytes = Array.thaw(Array.fill[Byte](8)(-1))
 
@@ -175,7 +193,7 @@ entry .Mask   what a comparison of lanes gives: one truth for each element
   entry #||   the condition that either condition holds
   entry #unary_!   the condition that a condition does not hold
   entry #count   the number of elements which satisfy the condition
-  entry #any   whether any element satisfies the condition
+  entry #exists   whether any element satisfies the condition
   entry #all   whether every element satisfies the condition
   entry #first   the position of the first element which satisfies the condition, or `Unset`
       The search stops at the first register which holds such an element.
@@ -194,7 +212,7 @@ entry .Vectorizable   what can be taken into a SIMD loop: a collection, or a sou
     entry #lend   lends the collection's array, with the offset and length of what may be read, to a lambda
     entry #entrust   lends an exclusive collection's array, with the offset and length of what may be written, to a lambda
   entry .Sequential   a source whose elements arrive in parts, each lent in turn
-    entry #sweep   lends each part, as an array with its offset and length, to a lambda which gives how many elements it took
+    entry #relay   lends each part, as an array with its offset and length, to a lambda which gives how many elements it took
         If the lambda takes fewer elements than it was lent, nothing more is asked of the
         source, which is left at the first element not taken.
   entry .For   the instance a binder asks for: one for the collection's type, or for a type which that one refines
@@ -206,6 +224,39 @@ entry .Vectorizable   what can be taken into a SIMD loop: a collection, or a sou
       A stream read to its end is closed. One whose loop was settled earlier is left open, at
       the first element the loop did not take.
 
+entry .SimdBackend   how the loops of a scope are run: with the Vector API, without it, or with whichever is there
+  detail
+      A loop is compiled where it is written, and its backend decides the code which is
+      generated for it. So the backend is the one in scope at the loop, chosen by importing
+      a member of `simdBackends`, and it must be one of the three types here: a backend which
+      is known only when the loop runs, such as a `using` parameter of type `SimdBackend`,
+      is a compile error.
+
+      ```scala
+      import soundness.*
+      import codepages.utf8Codepage
+      import simdBackends.soundnessSimd
+
+      val speech: Data = t"To be, or not to be".in[Data]
+
+      speech.simd(byte => (byte == ',').count)   // 1, counted one byte at a time
+      ```
+  refer phalanx.simdBackends
+  entry .Adaptive   the backend whose loops hold both vector instructions and a sequential loop, and choose as they run
+      A loop runs its vector instructions where `jdk.incubator.vector` was found and there
+      is at least a register's worth to do, and its sequential loop otherwise. The sweep of
+      a filtered lane always runs sequentially. On Scala.js and Scala Native every loop is
+      the sequential one.
+  entry .JdkIncubatorVector   the backend whose loops are the vector instructions of `jdk.incubator.vector` alone
+      Its loops fail to link on a JVM started without `--add-modules jdk.incubator.vector`,
+      and it is a compile error on Scala.js and Scala Native.
+  entry .Soundness   the backend whose loops are sequential, and name nothing of the Vector API
+
+entry .simdBackends   the choice package of backends for SIMD loops
+  entry .adaptiveSimd   runs each loop with the Vector API where the JVM has it, and sequentially where it does not
+  entry .jdkIncubatorVector   runs every loop with the Vector API, which the JVM must have
+  entry .soundnessSimd   runs every loop sequentially, in Soundness's own code
+
 entry .Reassociation   the permit for a loop to add floats or doubles in another order than they stand in
   detail
       A vector loop adds the elements of each lane before it adds the lanes together, so its
@@ -215,12 +266,13 @@ entry .Reassociation   the permit for a loop to add floats or doubles in another
 
       ```scala
       import soundness.*
+      import simdBackends.adaptiveSimd
       import simdPermits.permitReassociation
 
       val weights = Array.tabulate(8)(index => index*0.25)
       val samples = Array.tabulate(8)(index => index*2.0)
 
-      weights.simd(x => samples.simd(y => (x*y).sum))   // 70.0
+      weights.simd(x => samples.simd(y => (x*y).total))   // 70.0
       ```
 
 entry .simdPermits   the choice package of permits for SIMD loops
@@ -228,8 +280,8 @@ entry .simdPermits   the choice package of permits for SIMD loops
 
 entry .Engine   whether the JVM's Vector API is there for loops to use
   entry .vectorized   whether `jdk.incubator.vector` could be loaded: always `false` on Scala.js and Scala Native
-      It is asked once, when the first loop runs. A loop runs its vector instructions if it
-      is `true` and its sequential loop otherwise.
+      It is asked once, when the first loop runs. A loop compiled for the `Adaptive` backend
+      runs its vector instructions if it is `true` and its sequential loop otherwise.
 
 entry .Vectors   the generator of a loop's vector kernel, for the macro
   hidden

@@ -13,7 +13,8 @@ written once, for one element, and is applied to a whole register of elements at
 
 The vector instructions are those of the JVM's [Vector API](https://openjdk.org/jeps/537). The
 same lambda is also compiled into an ordinary loop, which runs wherever the Vector API is not
-available, and gives the same results.
+available, and gives the same results. Which of the two a program's loops are is the choice
+of a [backend](#backends), made by an import.
 
 ### On vector loops
 
@@ -34,11 +35,13 @@ for a loop which stops early, as a search does, or one which counts under a cond
 those are the loops which gain the most.
 
 Everything comes from the `soundness` package. The second import chooses the encoding of the
-text in the samples, and the last lets them print their results:
+text in the samples, the third chooses the [backend](#backends) of their loops, and the last
+lets them print their results:
 
 ```scala
 import soundness.*
 import codepages.utf8Codepage
+import simdBackends.adaptiveSimd
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
 ```
 
@@ -55,7 +58,8 @@ val commas: Int = speech.simd(byte => (byte == ',').count)
 ```
 
 `first` and `last` search. Each gives the position of an element which satisfies the
-condition, or `Unset` if there is none. `any` and `all` ask only whether there is one:
+condition, or `Unset` if there is none. `exists` asks only whether there is one, and `all`
+whether every element is one:
 
 ```scala
 val comma: Optional[Ordinal] = speech.simd(byte => (byte == ',').first)
@@ -78,14 +82,15 @@ at the first register which holds an answer, and does not read the rest of the c
 
 ### Reducing
 
-`sum`, `min` and `max` reduce the elements themselves to one value. The arithmetic is that of
-the vector instructions: an element of a collection of bytes is a byte, so the sum wraps at
-eight bits, as `x*2` does. `min` and `max` are `Unset` for a collection with no elements.
+`total`, `minimum` and `maximum` reduce the elements themselves to one value: their sum, the
+least of them and the greatest. The arithmetic is that of the vector instructions: an element
+of a collection of bytes is a byte, so the total wraps at eight bits, as `x*2` does. `minimum`
+and `maximum` are `Unset` for a collection with no elements.
 
 A tuple of reductions is computed in a single pass:
 
 ```scala
-val (least, greatest) = speech.simd(byte => (byte.min, byte.max))
+val (least, greatest) = speech.simd(byte => (byte.minimum, byte.maximum))
 ```
 
 ```scala fuel
@@ -166,10 +171,10 @@ sums.simd: x =>
     y() = x - y
 ```
 
-`collect` gives the result as a new array, without one having been made for it:
+`sweep` gives the result as a new array, without one having been made for it:
 
 ```scala
-val sevens: Data = ones.simd(x => twos.simd(y => (x + y*3).collect))
+val sevens: Data = ones.simd(x => twos.simd(y => (x + y*3).sweep))
 ```
 
 ### Numbers
@@ -182,7 +187,7 @@ of ints wraps as an `Int` does:
 val readings = Array.tabulate(1000)(index => (index*7919)%1000)
 
 val high: Int = readings.simd(x => (x > 900).count)
-val (lowest, highest) = readings.simd(x => (x.min, x.max))
+val (lowest, highest) = readings.simd(x => (x.minimum, x.maximum))
 ```
 
 Lanes of floats and doubles are divided, which the others are not, and have no bitwise
@@ -192,7 +197,7 @@ operations:
 val weights = Array.tabulate(8)(index => index*0.25)
 val samples = Array.tabulate(8)(index => index*2.0)
 
-val halved = weights.simd(x => (x/2).collect)
+val halved = weights.simd(x => (x/2).sweep)
 ```
 
 The sum of floats or doubles depends on the order in which they are added, and a vector loop
@@ -205,7 +210,7 @@ compile:
 compile
 errors show
 ##
-weights.simd(x => samples.simd(y => (x*y).sum))
+weights.simd(x => samples.simd(y => (x*y).total))
 ```
 
 An import says that the difference is acceptable. Sums of whole numbers are exact, and need
@@ -214,7 +219,7 @@ none:
 ```scala
 import simdPermits.permitReassociation
 
-val product: Double = weights.simd(x => samples.simd(y => (x*y).sum))
+val product: Double = weights.simd(x => samples.simd(y => (x*y).total))
 ```
 
 ```scala fuel
@@ -228,20 +233,20 @@ Out.println(product.inspect)
 
 ### Filtering
 
-`filter` gives the lane of only those elements which satisfy a condition. The sum, the least
-and the greatest of a filtered lane are taken over those elements alone, and the least or
-greatest of none is `Unset`. Collected, a filtered lane is an array of just those elements,
+`filter` gives the lane of only those elements which satisfy a condition. The total, the
+least and the greatest of a filtered lane are taken over those elements alone, and the least
+or greatest of none is `Unset`. Swept, a filtered lane is an array of just those elements,
 next to one another:
 
 ```scala
-val highest: Int = readings.simd(x => x.filter(x > 900).sum)
-val letters: Data = speech.simd(byte => byte.filter(byte >= 'a' && byte <= 'z').collect)
+val excess: Int = readings.simd(x => x.filter(x > 900).total)
+val letters: Data = speech.simd(byte => byte.filter(byte >= 'a' && byte <= 'z').sweep)
 ```
 
 ```scala fuel
 run
 ##
-Out.println(highest.inspect)
+Out.println(excess.inspect)
 Out.println(letters.ascii)
 ```
 
@@ -279,11 +284,11 @@ Out.println(place.inspect)
 
 A position is counted from where the source stood when the loop began. Nothing after the
 element found is asked of the source, which matters to a parser reading from a connection
-whose other end is waiting for a reply. `first`, `any` and `all` stop like this. Every other
+whose other end is waiting for a reply. `first`, `exists` and `all` stop like this. Every other
 reduction reads the source to its end, and a stream which has been read to its end is closed.
 
 A loop over such a source has no other collection, since the parts of two would not line up.
-It cannot store, and it cannot `collect`.
+It cannot store, and it cannot `sweep`.
 
 ### Ducts
 
@@ -326,7 +331,7 @@ val gain: Byte = 3
 
 val scaled: Data = ones.simd: byte =>
   val doubled = byte*2
-  (doubled*gain + doubled).collect
+  (doubled*gain + doubled).sweep
 ```
 
 The operations of a lane and of a condition:
@@ -342,11 +347,11 @@ row  `==`, `!=`, `<`, `<=`, `>`, `>=`  lanes  a condition
 row  `&&`, `||`, `!`  conditions  a condition
 row  `if`…`then`…`else`  a condition and two lanes  a lane, chosen element by element
 row  `filter`  a lane and a condition  the lane of the elements which satisfy the condition
-row  `sum`  a lane  an element
-row  `min`, `max`  a lane  an optional element
-row  `collect`  a lane  a new frozen array
+row  `total`  a lane  an element
+row  `minimum`, `maximum`  a lane  an optional element
+row  `sweep`  a lane  a new frozen array
 row  `count`  a condition  an `Int`
-row  `any`, `all`  a condition  a `Boolean`
+row  `exists`, `all`  a condition  a `Boolean`
 row  `first`, `last`  a condition  an optional `Ordinal`
 ```
 
@@ -361,16 +366,37 @@ errors show
 speech.simd(byte => byte + 1)
 ```
 
-### Without the Vector API
+### Backends
+
+A loop is compiled where it is written, for the *backend* which is in scope there. A backend
+is chosen by an import, and there is no default: a loop does not compile until one of the
+three has been imported.
+
+```tabular
+column  Import
+column  What each loop is
+row  `simdBackends.adaptiveSimd`  both loops, of which the vector instructions run where the JVM has the Vector API, and the ordinary loop where it has not
+row  `simdBackends.jdkIncubatorVector`  the vector instructions alone
+row  `simdBackends.soundnessSimd`  the ordinary loop alone
+```
 
 The Vector API is an incubating module of the JVM, and a JVM offers it only when it is started
-with `--add-modules jdk.incubator.vector`. A program need not be compiled differently for it.
-Each loop asks, as it starts, whether the module is there, and runs its vector instructions if
-it is, and its ordinary loop if it is not. On Scala.js and Scala Native there is only the
-ordinary loop.
+with `--add-modules jdk.incubator.vector`. With `adaptiveSimd`, a program need not be compiled
+differently for it. Each loop asks, as it starts, whether the module is there, and runs its
+vector instructions if it is, and its ordinary loop if it is not. On Scala.js and Scala Native
+there is only the ordinary loop.
 
-The two give the same results, since both are compiled from the same lambda. Only the speed
-differs. With the Vector API, a count, a search or a pair of reductions over bytes runs
+`jdkIncubatorVector` is for a program which is always started with the module. Its loops ask
+nothing and hold no ordinary loop, so one which runs on a JVM without the module fails to
+link, and the backend does not compile for Scala.js or Scala Native. `soundnessSimd` is its
+opposite: no loop names the Vector API at all.
+
+A backend must be known where its loop is written, since it decides the code which is
+generated. A method which takes a `SimdBackend` as a `using` parameter cannot pass the choice
+on to a loop in its body.
+
+The backends give the same results, since both loops are compiled from the same lambda. Only
+the speed differs. With the Vector API, a count, a search or a pair of reductions over bytes runs
 several times faster than a loop written by hand. A loop which only stores a value computed
 from each element gains little, because the JVM turns that loop into vector instructions
 whoever writes it.
@@ -379,6 +405,11 @@ A search of bytes is fast even without the Vector API. Where its condition is ma
 equalities and upper bounds, such as `byte == '"' || byte < ' '`, the ordinary loop tests
 eight bytes at a time with the arithmetic of a 64-bit word, and looks at a byte only when the
 test says it may be the one.
+
+The sweep of a filtered lane is the one loop which `adaptiveSimd` always runs as an ordinary
+loop. Bringing together the elements of a register which are kept is a single instruction on
+some processors and a slow imitation of one on others, and the ordinary loop is faster than
+the imitation. `jdkIncubatorVector` uses the Vector API for it all the same.
 
 ### The collections of a loop
 
