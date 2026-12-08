@@ -46,7 +46,7 @@ import sedentary.*
 import symbolism.*
 import temporaryDirectories.systemTemporaryDirectory
 import vacuous.*
-import zephyrine.{Region, Words}
+import zephyrine.{Cursor, Region, Words}
 
 // Whether a loop over lanes is worth having. Each row runs one loop over the same 64 KiB of
 // text three ways: as a Phalanx loop; as the plain loop over elements which anyone would write,
@@ -57,7 +57,7 @@ import zephyrine.{Region, Words}
 // `--add-modules jdk.incubator.vector`, which `JDK_JAVA_OPTIONS` passes to the JVM that takes
 // the measurements; without it they measure the sequential kernels, and `run` says which.
 enum Loop:
-  case Phalanx, Plain, Swar
+  case Phalanx, Plain, Swar, Seek
 
 object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
   given device: BenchmarkDevice = LocalhostDevice
@@ -180,6 +180,29 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
 
     upper.length
 
+  // The lines of the text, as a parser finds them: a search for each newline from a cursor,
+  // which is then moved past it. `seek` is the cursor's own search, an element at a time.
+  def linesPhalanx(): Int =
+    val cursor = Cursor(text)
+    var count = 0
+
+    while cursor.simd(byte => (byte == '\n').first).present do
+      cursor.advance()
+      count += 1
+
+    count
+
+  def linesSeek(): Int =
+    val cursor = Cursor(text)
+    val newline = '\n'.toByte.asInstanceOf[cursor.addressable.Operand]
+    var count = 0
+
+    while cursor.seek(newline) do
+      cursor.advance()
+      count += 1
+
+    count
+
   def run(): Unit =
     java.lang.System.out.nn.println:
       if Engine.vectorized then "Phalanx: the vector kernels are being measured."
@@ -190,6 +213,8 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
     assert(stopSwar() == stopPlain(), "the SWAR search differs from the plain one")
     assert(differencePhalanx() == differencePlain(), "the first differences differ")
     assert(extremesPhalanx() == extremesPlain(), "the extremes differ")
+    assert(linesPhalanx() == linesSeek(), "the counts of lines differ")
+    assert(linesPhalanx() == newlinesPlain(), "the lines are not the newlines")
 
     val bench = Bench()
 
@@ -238,3 +263,12 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
     . over(Loop):
         case Loop.Phalanx => '{ phalanx.Benchmarks.upperPhalanx() }
         case Loop.Plain   => '{ phalanx.Benchmarks.upperPlain() }
+
+    bench(m"Find every line of 64 KiB of text through a cursor")
+      ( target = 1*Second,
+        baseline = Loop.Seek,
+        comparison = Baseline(compare = Min) )
+
+    . over(Loop):
+        case Loop.Phalanx => '{ phalanx.Benchmarks.linesPhalanx() }
+        case Loop.Seek    => '{ phalanx.Benchmarks.linesSeek() }

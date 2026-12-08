@@ -88,6 +88,21 @@ object protointernal:
     case Last(condition: Condition)
 
   case class Store(lane: Int, value: Value, condition: Optional[Condition])
+
+  // A condition which a whole word of eight elements can be tested for at once, with the
+  // arithmetic of `zephyrine.Words`: whether an element is a given operand, or is below one,
+  // and either or both of two such conditions. The test of a word may say that an element
+  // satisfies the condition when none does, but never the reverse, so a word which it clears
+  // can be passed over, and one which it does not is gone through an element at a time. So
+  // a condition which no word can be tested for is one which any element `May` satisfy: it
+  // adds nothing beside another which must hold too, and beside one which need not, leaves
+  // nothing to test for.
+  enum Scan:
+    case May
+    case Matches(lane: Int, constant: Int)
+    case Below(lane: Int, constant: Int, inclusive: Boolean)
+    case Either(left: Scan, right: Scan)
+    case Both(left: Scan, right: Scan)
   // A collection in the loop, with its instance, and whether the loop stores into it, which
   // is known once the whole of the loop has been read.
   case class Binder(collection: Term, instance: Term, stored: Boolean = false)
@@ -917,6 +932,126 @@ object protointernal:
       case head :: _ => head.narrow[result].expr
       case _         => '{()}.term.narrow[result].expr
 
+  // The condition under which a loop without the Vector API can pass over a word at a time:
+  // it stores nothing, every one of its reductions is a search for an element, and each
+  // search is for a condition a word can be tested for. What is given is the condition that
+  // any of the searches has found something, and it must be upon a single lane.
+  private def scan(plan: Plan): Optional[Scan] =
+    def read(condition: Condition): Scan = condition match
+      case Condition.Compare(comparison, Value.Element(lane), Value.Constant(constant)) =>
+        comparison match
+          case Comparison.Equal       => Scan.Matches(lane, constant)
+          case Comparison.Less        => Scan.Below(lane, constant, false)
+          case Comparison.LessOrEqual => Scan.Below(lane, constant, true)
+          case _                      => Scan.May
+
+      case Condition.Disjunction(left, right) =>
+        either(read(left), read(right))
+
+      case Condition.Conjunction(left, right) =>
+        (read(left), read(right)) match
+          case (Scan.May, right) => right
+          case (left, Scan.May)  => left
+          case (left, right)     => Scan.Both(left, right)
+
+      case _ =>
+        Scan.May
+
+    def either(left: Scan, right: Scan): Scan = (left, right) match
+      case (Scan.May, _) => Scan.May
+      case (_, Scan.May) => Scan.May
+      case _             => Scan.Either(left, right)
+
+    def search(reduction: Reduction): Scan = reduction match
+      case Reduction.First(condition)  => read(condition)
+      case Reduction.Exists(condition) => read(condition)
+      case _                           => Scan.May
+
+    def all(reductions: List[Reduction]): Scan = reductions match
+      case head :: Nil  => search(head)
+      case head :: tail => either(search(head), all(tail))
+      case _            => Scan.May
+
+    def uniform(scan: Scan, expected: Int): Boolean = scan match
+      case Scan.May                 => false
+      case Scan.Matches(lane, _)    => lane == expected
+      case Scan.Below(lane, _, _)   => lane == expected
+      case Scan.Either(left, right) => uniform(left, expected) && uniform(right, expected)
+      case Scan.Both(left, right)   => uniform(left, expected) && uniform(right, expected)
+
+    if List.size(plan.stores) > 0 then Unset else
+      val found = all(plan.reductions)
+      if uniform(found, scanned(found)) then found else Unset
+
+  // The lane which a scan is upon.
+  private def scanned(scan: Scan): Int = scan match
+    case Scan.May               => 0
+    case Scan.Matches(lane, _)  => lane
+    case Scan.Below(lane, _, _) => lane
+    case Scan.Either(left, _)   => scanned(left)
+    case Scan.Both(left, _)     => scanned(left)
+
+  // The words a scan is compared with, each made once, before the loop: for an operand to be
+  // matched, the operand in every lane; and for one to be below, the bound in every lane, and
+  // a word which flags every lane if every element is below the bound. An element is below
+  // a bound if it is negative, or is less than it as the non-negative numbers they then both
+  // are; a bound which is not positive has only the negative elements below it.
+  private def comparands(scan: Scan, constants: List[Expr[Byte]])(using Quotes)
+  :   List[Expr[Long]] =
+
+    scan match
+      case Scan.May =>
+        List()
+
+      case Scan.Matches(_, constant) =>
+        List('{Words.replicate(${List.at(constants, constant)}.toInt)})
+
+      case Scan.Below(_, constant, inclusive) =>
+        val operand: Expr[Int] = '{${List.at(constants, constant)}.toInt}
+        val bound: Expr[Int] = if inclusive then '{$operand + 1} else operand
+
+        List
+          ( '{Words.replicate(Math.max(0, Math.min($bound, 127)))},
+            '{if $bound > 127 then Words.HighBits else 0L} )
+
+      case Scan.Either(left, right) =>
+        List.concat(comparands(left, constants), comparands(right, constants))
+
+      case Scan.Both(left, right) =>
+        List.concat(comparands(left, constants), comparands(right, constants))
+
+  // The lanes of a word which may satisfy a scan, flagged in their high bits, and the
+  // comparands which the scan did not use.
+  private def flags(scan: Scan, word: Expr[Long], comparands: List[Expr[Long]])(using Quotes)
+  :   (Expr[Long], List[Expr[Long]]) =
+
+    scan match
+      case Scan.May =>
+        ('{Words.HighBits}, comparands)
+
+      case Scan.Matches(_, _) =>
+        comparands match
+          case operand :: rest => ('{Words.matches($word, $operand)}, rest)
+          case _               => ('{0L}, comparands)
+
+      case Scan.Below(_, _, _) =>
+        comparands match
+          case bound :: every :: rest =>
+            ('{Words.below($word, $bound) | Words.nonAscii($word) | $every}, rest)
+
+          case _ =>
+            ('{0L}, comparands)
+
+      case Scan.Either(left0, right0) =>
+        val (left, rest) = flags(left0, word, comparands)
+        val (right, last) = flags(right0, word, rest)
+        ('{$left | $right}, last)
+
+      case Scan.Both(left0, right0) =>
+        val (left, rest) = flags(left0, word, comparands)
+        val (right, last) = flags(right0, word, rest)
+        ('{$left & $right}, last)
+
   // Several variables, each with its first value.
   private def variables[result: Lucid](initials: List[Expr[Int]])
     ( body: List[Variable[Int]] => Expr[result] )
@@ -960,11 +1095,36 @@ object protointernal:
       val proceed: Expr[Boolean] = continuing(plan, accumulators).or('{true})
       val position: Expr[Int] = index.read
 
+      val each: Expr[Unit] =
+        iteration(plan, arrays, targets, offsets, constants, accumulators, position, base)
+
+      // Where there are no vectors, a loop which only searches goes a word of eight elements
+      // at a time for as long as there is a whole word left, and looks at an element only if
+      // it may be what the loop is searching for.
+      val words: Expr[Unit] = if vector then '{()} else scan(plan).lay('{()}): scan =>
+        val array: Expr[scala.Array[Byte]] = List.at(arrays, scanned(scan))
+        val offset: Expr[Int] = List.at(offsets, scanned(scan))
+
+        lets[Long, Unit](comparands(scan, constants)): comparands =>
+          ' {
+              while ${index.read} + 8 <= $length && $proceed do
+                val word: Long = Words.load($array, $offset + ${index.read})
+                val flagged: Long = ${flags(scan, 'word, comparands)(0)}
+
+                if flagged == 0L then ${index.assign('{${index.read} + 8})} else
+                  // No element before the first which is flagged can satisfy the condition,
+                  // so that one is looked at, and the next word begins after it.
+                  ${index.assign('{${index.read} + Words.first(flagged)})}
+                  $each
+                  ${index.assign('{${index.read} + 1})}
+            }
+
       ' {
           $vectors
+          $words
 
           while ${index.read} < $length && $proceed do
-            ${iteration(plan, arrays, targets, offsets, constants, accumulators, position, base)}
+            $each
             ${index.assign('{${index.read} + 1})}
 
           $conclusion

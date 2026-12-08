@@ -352,6 +352,43 @@ object Tests extends Suite("simd", m"Phalanx tests"):
             (if size == 0 then Unset else place.z)
       . assert(_ == List())
 
+      test(m"A search for an element below a bound, whatever the bound"):
+        failures: size =>
+          val bounds: List[Byte] = List(-128, -100, -1, 0, 1, 2, 31, 32, 100, 126, 127)
+
+          bounds.filter: bound =>
+            val limit: Int = bound.toInt
+
+            data(1, size).simd(byte => (byte < bound).first) != earliest(size)(one(_) < limit) ||
+              data(2, size).simd(byte => (byte <= bound).first) !=
+                earliest(size)(two(_) <= limit)
+
+          . to[List] == List()
+      . assert(_ == List())
+
+      test(m"A search for an element which is one of several"):
+        failures: size =>
+          val targets: List[Byte] = List(-128, -1, 0, 1, 77, 127)
+
+          targets.filter: target =>
+            val sought: Int = target.toInt
+
+            data(1, size).simd(byte => (byte == target || byte == 13).first) !=
+              earliest(size)(index => one(index) == sought || one(index) == 13) ||
+              data(1, size).simd(byte => (byte == target).any) !=
+                earliest(size)(one(_) == sought).present
+
+          . to[List] == List()
+      . assert(_ == List())
+
+      test(m"A search for an element which satisfies both of two conditions"):
+        failures: size =>
+          data(1, size).simd(byte => (byte < 64 && byte <= 3).first) ==
+            earliest(size)(one(_) <= 3) &&
+            data(1, size).simd(byte => (byte < 0 && byte == -5).first) ==
+              earliest(size)(one(_) == -5)
+      . assert(_ == List())
+
       test(m"A search and a count in one pass"):
         failures: size =>
           val (found, total) = data(1, size).simd: byte =>
