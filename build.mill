@@ -2964,7 +2964,7 @@ object perihelion extends Library:
 // into a loop of Java Vector API instructions and into a sequential loop which runs where the
 // API is absent.
 object phalanx extends Library:
-  object core extends Component(zephyrine.core, gigantism.core):
+  object core extends Component(zephyrine.core, gigantism.core, hypotenuse.core):
     // The vector kernels are written against `jdk.incubator.vector`, which only a JVM has: the
     // JVM variant generates them, and the crosses compile a stub which generates none, so that
     // every loop there is the sequential one (the split zephyrine makes for `WordLoad`).

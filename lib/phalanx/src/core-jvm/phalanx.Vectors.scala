@@ -126,12 +126,15 @@ object Vectors:
   // What a vector's lanes reduce to under an operator, as a value of the type its kind is
   // accumulated in.
   private def reduced[boxed: Lucid]
-    ( kind: Kind, vector: Expr[Vector[boxed]], operator: Expr[VectorOperators.Associative] )
+    ( kind:     Kind,
+      vector:   Expr[Vector[boxed]],
+      operator: Expr[VectorOperators.Associative],
+      unsigned: Boolean = false )
     ( using Quotes )
   :   Term =
 
-    protointernal.widened
-      ( kind, concrete(kind, vector).call("reduceLanes".tt)(operator.untyped) )
+    protointernal.ranked
+      ( kind, unsigned, concrete(kind, vector).call("reduceLanes".tt)(operator.untyped) )
 
   private def vector[boxed: Lucid]
     ( value: Value, lanes: List[Expr[Vector[boxed]]], constants: List[Expr[Vector[boxed]]] )
@@ -204,6 +207,18 @@ object Vectors:
           case Comparison.GreaterOrEqual =>
             '{$left.compare(VectorOperators.GE.nn, $right).nn}
 
+          case Comparison.Lower =>
+            '{$left.compare(VectorOperators.ULT.nn, $right).nn}
+
+          case Comparison.LowerOrEqual =>
+            '{$left.compare(VectorOperators.ULE.nn, $right).nn}
+
+          case Comparison.Higher =>
+            '{$left.compare(VectorOperators.UGT.nn, $right).nn}
+
+          case Comparison.HigherOrEqual =>
+            '{$left.compare(VectorOperators.UGE.nn, $right).nn}
+
       case Condition.Conjunction(left, right) =>
         '{${mask(left, lanes, constants)}.and(${mask(right, lanes, constants)}).nn}
 
@@ -264,10 +279,10 @@ object Vectors:
               broadcast(kind, species, protointernal.integral(kind, 0))
 
             case Reduction.Minimum(_) =>
-              broadcast(kind, species, protointernal.extremity(kind, true))
+              broadcast(kind, species, protointernal.extremity(kind, true, plan.unsigned))
 
             case Reduction.Maximum(_) =>
-              broadcast(kind, species, protointernal.extremity(kind, false))
+              broadcast(kind, species, protointernal.extremity(kind, false, plan.unsigned))
 
             case _ =>
               Unset
@@ -399,15 +414,25 @@ object Vectors:
                         val operand = sieved(value, protointernal.integral(kind, 0))
                         held.assign('{${held.read}.add($operand).nn})
 
+                    // The least and greatest of unsigned elements have instructions of
+                    // their own.
                     case Reduction.Minimum(value) =>
                       held.lay('{()}): held =>
-                        val operand = sieved(value, protointernal.extremity(kind, true))
-                        held.assign('{${held.read}.min($operand).nn})
+                        val operand =
+                          sieved(value, protointernal.extremity(kind, true, plan.unsigned))
+
+                        if !plan.unsigned then held.assign('{${held.read}.min($operand).nn}) else
+                          held.assign:
+                            '{${held.read}.lanewise(VectorOperators.UMIN.nn, $operand).nn}
 
                     case Reduction.Maximum(value) =>
                       held.lay('{()}): held =>
-                        val operand = sieved(value, protointernal.extremity(kind, false))
-                        held.assign('{${held.read}.max($operand).nn})
+                        val operand =
+                          sieved(value, protointernal.extremity(kind, false, plan.unsigned))
+
+                        if !plan.unsigned then held.assign('{${held.read}.max($operand).nn}) else
+                          held.assign:
+                            '{${held.read}.lanewise(VectorOperators.UMAX.nn, $operand).nn}
 
                     case Reduction.Count(condition) =>
                       accumulator.put:
@@ -485,11 +510,17 @@ object Vectors:
                 accumulator.hold(accumulator.held.call("+".tt)(sum))
 
               case Reduction.Minimum(_) =>
-                val least: Term = reduced(kind, held.read, '{VectorOperators.MIN.nn})
+                val least: Term =
+                  if !plan.unsigned then reduced(kind, held.read, '{VectorOperators.MIN.nn})
+                  else reduced(kind, held.read, '{VectorOperators.UMIN.nn}, true)
+
                 accumulator.hold(protointernal.extreme(kind, false, accumulator.held, least))
 
               case Reduction.Maximum(_) =>
-                val greatest: Term = reduced(kind, held.read, '{VectorOperators.MAX.nn})
+                val greatest: Term =
+                  if !plan.unsigned then reduced(kind, held.read, '{VectorOperators.MAX.nn})
+                  else reduced(kind, held.read, '{VectorOperators.UMAX.nn}, true)
+
                 accumulator.hold(protointernal.extreme(kind, true, accumulator.held, greatest))
 
               case _ =>

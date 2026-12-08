@@ -217,6 +217,27 @@ val samples = Array.tabulate(8)(index => index*2.0)
 val halved = weights.simd(x => (x/2).sweep)
 ```
 
+A lane may also be of a type which is one of those numbers underneath, such as the unsigned
+`U8` and `U32`. Its arithmetic is the primitive's, and its order is the type's own, so a `U8`
+of 200 is greater than one of 100, which the bytes they are would not be:
+
+```scala
+val levels: Array[U8]^{} = Array.tabulate(256)(index => U8(index.toByte.bits))
+
+val loud: Int = levels.simd(level => (level > 200).count)
+val (quietest, loudest) = levels.simd(level => (level.minimum, level.maximum))
+```
+
+```scala fuel
+run
+##
+Out.println(loud.inspect)
+Out.println(loudest.let(_.text).inspect)
+```
+
+An operand from outside such a loop is a literal which the type can hold, or a value of the
+type itself.
+
 `index` is the position of each element, as a lane of the same type as the one it is asked
 of. It is an operand like any other, so it can number the elements of a collection, or weight
 them:
@@ -498,6 +519,11 @@ val newline: Optional[Ordinal] = window.lend[Optional[Ordinal]]: region =>
 The loop reads only what was lent, and does not move the cursor. A `Slate`, the window a duct
 is given for its output, is taken into a loop in the same way, as `slate.simd(space)`, and
 can be stored into; a `Region` cannot.
+
+A type which is a primitive underneath can be the element of a lane if it is `Broadcastable`,
+which says which primitive it is, and whether its values are ordered as signed numbers or as
+unsigned ones. Every one of the fixed-width numbers, `U8` to `U64`, `S8` to `S64`, `B8` to
+`B64`, `F32` and `F64`, is.
 
 Arrays of every primitive type are both. Cursors and streams of bytes are `Vectorizable`
 alone: what has been read from one is gone, so there is nothing to store into, and a loop

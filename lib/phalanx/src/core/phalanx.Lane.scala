@@ -44,12 +44,16 @@ import vacuous.*
 // Arithmetic is lane-wise and wraps at the width of the element, as the instruction does:
 // `x*2` on bytes is a byte. That is the reason a lane is not typed as its element, whose own
 // `*` gives an `Int`. A lane may be of bytes, shorts, ints, longs, floats or doubles; only
-// floats and doubles are divided, and only the others have bitwise operations.
+// floats and doubles are divided, and only the others have bitwise operations. It may also be
+// of a type which is one of those underneath, and is `Broadcastable`, such as Hypotenuse's
+// `U8`: the lane is then of the primitive's instructions, ordered as the type says.
 object Lane:
   // What may stand on the right of an operator: another lane, or a value which is the same in
   // every lane and is evaluated once, before the loop. An overload for each would stop a
   // literal from narrowing to the element's type, so the alternatives are a union, and whether
-  // a value suits the lanes it meets is checked when the lambda is read.
+  // a value suits the lanes it meets is checked when the lambda is read. A value of the
+  // element's own type is not among them, since a union cannot have a member which is not yet
+  // known: each operator has a second form which takes one.
   type Operand[element] = Lane[element] | Byte | Short | Int | Long | Float | Double | Char
 
 sealed abstract class Lane[element]:
@@ -60,6 +64,29 @@ sealed abstract class Lane[element]:
   def & (right: Lane.Operand[element]): Lane[element]
   def | (right: Lane.Operand[element]): Lane[element]
   def ^ (right: Lane.Operand[element]): Lane[element]
+
+  // The same, of an operand of the element's own type.
+  @targetName("add")
+  def + (right: element): Lane[element]
+
+  @targetName("subtract")
+  def - (right: element): Lane[element]
+
+  @targetName("multiply")
+  def * (right: element): Lane[element]
+
+  @targetName("divide")
+  def / (right: element): Lane[element]
+
+  @targetName("conjoin")
+  def & (right: element): Lane[element]
+
+  @targetName("disjoin")
+  def | (right: element): Lane[element]
+
+  @targetName("exclude")
+  def ^ (right: element): Lane[element]
+
   def unary_- : Lane[element]
   def unary_~ : Lane[element]
 
@@ -69,6 +96,24 @@ sealed abstract class Lane[element]:
   def <= (right: Lane.Operand[element]): Mask
   def > (right: Lane.Operand[element]): Mask
   def >= (right: Lane.Operand[element]): Mask
+
+  @targetName("equal")
+  def == (right: element): Mask
+
+  @targetName("unequal")
+  def != (right: element): Mask
+
+  @targetName("less")
+  def < (right: element): Mask
+
+  @targetName("lessOrEqual")
+  def <= (right: element): Mask
+
+  @targetName("greater")
+  def > (right: element): Mask
+
+  @targetName("greaterOrEqual")
+  def >= (right: element): Mask
 
   // The position of each element, counted from where the loop began, as a lane of the same
   // type as this one: `x() = x.index` numbers the elements of a collection. It wraps, or is
@@ -94,6 +139,9 @@ sealed abstract class Lane[element]:
   // the lane after the store still gives the element that was loaded, so the order of a loop's
   // statements does not matter. The reference to the collection must be exclusive.
   def update(value: Lane.Operand[element]): Unit
+
+  @targetName("store")
+  def update(value: element): Unit
 
   // The reductions: each makes the value of the loop from every element, and so may only be
   // what the lambda gives, alone or in a tuple. The sum wraps, as the additions do; the least

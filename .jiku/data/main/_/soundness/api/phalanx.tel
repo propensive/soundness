@@ -74,8 +74,8 @@ detail
     them in another order.
 
     The library has a single component, `phalanx.core`, whose vector kernels are in a source
-    set for the JVM alone. `simd`, `Mask`, `Vectorizable`, `Updatable`, `Window`, `SimdBackend`
-    and `Reassociation` are exported to the `soundness` umbrella, with the choice packages
+    set for the JVM alone. `simd`, `Mask`, `Vectorizable`, `Updatable`, `Broadcastable`, `Window`,
+    `SimdBackend` and `Reassociation` are exported to the `soundness` umbrella, with the choice packages
     `simdBackends` and `simdPermits`. `Lane` is not, since parasite exports a `Lane` of its
     own, and a loop seldom needs to name the type.
 
@@ -131,7 +131,10 @@ entry .Lane   one element of a collection, in every position of a SIMD register 
       `x*2` on a lane of bytes is a lane of bytes.
 
       The right operand of an operator is another lane, or a value from outside the loop,
-      which is evaluated once and is the same for every element.
+      which is evaluated once and is the same for every element. Each operator has two
+      forms: one for a lane or a number, and one for a value of the element's own type.
+
+      The element is a primitive number, or a type which is `Broadcastable` as one.
   refer phalanx.Mask
   entry .Operand   what may stand on the right of an operator: a lane, or a number which is the same for every element
   entry #+   the sum of two lanes, element by element, wrapping at the element's width
@@ -277,6 +280,45 @@ entry .Vectorizable   what can be taken into a SIMD loop and read: a collection,
   entry .stream   a stream of bytes, read a refill at a time
       A stream read to its end is closed. One whose loop was settled earlier is left open, at
       the first element the loop did not take.
+
+entry .Broadcastable   what can be the element of a lane, beside the primitive numbers: a type which is one of them underneath
+  detail
+      `Form` is the primitive which the type is, as `U8 is Broadcastable in Byte`. An
+      instance is one of two kinds, which say how the type's values are ordered: `Signed`,
+      as the primitive's are, or `Unsigned`, as the numbers which their bits are when no bit
+      is a sign. A loop over an array of the type is compiled as a loop over the primitive,
+      whose comparisons, least and greatest are the unsigned instructions if the type is
+      unsigned.
+
+      An instance promises that the type is erased to its form, as an opaque alias of a
+      primitive is, and that it is bounded by `AnyVal`, so that an array of it is an array
+      which can be lent to a loop.
+
+      ```scala
+      import soundness.*
+      import simdBackends.adaptiveSimd
+
+      val levels: Array[U8]^{} = Array.tabulate(256)(index => U8(index.toByte.bits))
+
+      levels.simd(level => (level > 200).count)   // 55, where bytes would give none
+      ```
+  refer phalanx.Lane
+  entry .Signed   a type whose values are ordered as its primitive's are
+  entry .Unsigned   a type whose values are ordered as unsigned numbers; a type of bit patterns is ordered so too
+  entry .u8   `U8` is an unsigned byte
+  entry .u16   `U16` is an unsigned short
+  entry .u32   `U32` is an unsigned int
+  entry .u64   `U64` is an unsigned long
+  entry .s8   `S8` is a byte
+  entry .s16   `S16` is a short
+  entry .s32   `S32` is an int
+  entry .s64   `S64` is a long
+  entry .b8   `B8` is a byte, ordered as unsigned
+  entry .b16   `B16` is a short, ordered as unsigned
+  entry .b32   `B32` is an int, ordered as unsigned
+  entry .b64   `B64` is a long, ordered as unsigned
+  entry .f32   `F32` is a float
+  entry .f64   `F64` is a double
 
 entry .Updatable   what a SIMD loop can store into: a collection whose lane is the target of `x() = value`
   detail

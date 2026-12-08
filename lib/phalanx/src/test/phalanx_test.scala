@@ -716,6 +716,140 @@ object Tests extends Suite("simd", m"Phalanx tests"):
           doubles.simd(_.total) == total(0, 0.0)
       . assert(_ == List())
 
+    suite(m"Elements which are primitives underneath"):
+      // The numbers which the unsigned bytes of these tests stand for.
+      def number(index: Int): Int = (index*37 + 11)%256
+      def u8(value: Int): U8 = U8(value.toByte.bits)
+      def octets(size: Int): Array[U8]^{} = Array.tabulate(size)(index => u8(number(index)))
+      def shown(value: U8): Int = value.text.s.toInt
+
+      def bound(size: Int)(choose: (Int, Int) => Int): Int =
+        def recur(index: Int, best: Int): Int =
+          if index >= size then best else recur(index + 1, choose(best, number(index)))
+
+        if size == 0 then -1 else recur(1, number(0))
+
+      test(m"Unsigned bytes are compared as the numbers they stand for"):
+        failures: size =>
+          octets(size).simd(x => (x > 200).count) == tally(size)(number(_) > 200) &&
+            octets(size).simd(x => (x <= 127).count) == tally(size)(number(_) <= 127)
+      . assert(_ == List())
+
+      test(m"The least and greatest of unsigned bytes"):
+        failures: size =>
+          val (least, greatest) = octets(size).simd(x => (x.minimum, x.maximum))
+
+          least.lay(-1)(shown(_)) == bound(size)(_.min(_)) &&
+            greatest.lay(-1)(shown(_)) == bound(size)(_.max(_))
+      . assert(_ == List())
+
+      test(m"An operand of the elements' own type"):
+        failures: size =>
+          val limit: U8 = u8(180)
+          octets(size).simd(x => (x >= limit).count) == tally(size)(number(_) >= 180)
+      . assert(_ == List())
+
+      test(m"Unsigned bytes are stored, and their arithmetic wraps"):
+        failures: size =>
+          val bytes: Array[U8]^ = Array.thaw(octets(size))
+          bytes.simd(x => if x > 100 then x() = x + 200)
+          val stored: Array[U8]^{} = Array.freeze(bytes)
+
+          stored.to[List].map(shown(_)) == Array.tabulate(size): index =>
+            if number(index) > 100 then (number(index) + 200)%256 else number(index)
+          . to[List]
+      . assert(_ == List())
+
+      test(m"A sweep of unsigned bytes is an array of them"):
+        failures: size =>
+          val kept: Array[U8]^{} = octets(size).simd(x => x.filter(x > 128).sweep)
+
+          kept.to[List].map(shown(_)) ==
+            Array.tabulate(size)(number(_)).to[List].filter(_ > 128)
+      . assert(_ == List())
+
+      test(m"A search of unsigned bytes"):
+        failures: size =>
+          octets(size).simd(x => (x > 250).first) == earliest(size)(number(_) > 250) &&
+            octets(size).simd(x => (x > 250).positions).to[List] == places(size)(number(_) > 250)
+      . assert(_ == List())
+
+      test(m"The total of unsigned bytes wraps as a byte does"):
+        failures: size =>
+          def sum(index: Int, total: Int): Int =
+            if index >= size then total else sum(index + 1, (total + number(index))%256)
+
+          shown(octets(size).simd(_.total)) == sum(0, 0)
+      . assert(_ == List())
+
+      test(m"Unsigned ints above the sign bit are the greater"):
+        failures: size =>
+          def word(index: Int): Long = (index*0x1f3d5b79L)&0xffffffffL
+          val words: Array[U32]^{} = Array.tabulate(size)(index => U32(word(index).toInt.bits))
+          val (least, greatest) = words.simd(x => (x.minimum, x.maximum))
+
+          def extreme(choose: (Long, Long) => Long): Long =
+            def recur(index: Int, best: Long): Long =
+              if index >= size then best else recur(index + 1, choose(best, word(index)))
+
+            if size == 0 then -1L else recur(1, word(0))
+
+          words.simd(x => (x >= 0x80000000L).count) == tally(size)(word(_) >= 0x80000000L) &&
+            least.lay(-1L)(_.text.s.toLong) == extreme(_.min(_)) &&
+            greatest.lay(-1L)(_.text.s.toLong) == extreme(_.max(_))
+      . assert(_ == List())
+
+      test(m"Unsigned longs above the sign bit are the greater"):
+        failures: size =>
+          def quad(index: Int): Long = index*0x9e3779b97f4a7c15L
+          val quads: Array[U64]^{} = Array.tabulate(size)(index => U64(quad(index).bits))
+
+          def below(left: Long, right: Long): Boolean =
+            java.lang.Long.compareUnsigned(left, right) < 0
+
+          def extreme(greatest: Boolean): Optional[Long] =
+            def recur(index: Int, best: Long): Long =
+              if index >= size then best
+              else if below(best, quad(index)) == greatest then recur(index + 1, quad(index))
+              else recur(index + 1, best)
+
+            if size == 0 then Unset else recur(1, quad(0))
+
+          val (least, greatest) = quads.simd(x => (x.minimum, x.maximum))
+
+          least.let(_.bits) == extreme(false).let(_.bits) &&
+            greatest.let(_.bits) == extreme(true).let(_.bits)
+      . assert(_ == List())
+
+      test(m"Unsigned shorts"):
+        failures: size =>
+          def short(index: Int): Int = (index*7919 + 40000)%65536
+          val shorts: Array[U16]^{} = Array.tabulate(size)(index => U16(short(index).toShort.bits))
+
+          shorts.simd(x => (x > 40000).count) == tally(size)(short(_) > 40000)
+      . assert(_ == List())
+
+      test(m"Signed bytes of a type of their own are ordered as bytes are"):
+        failures: size =>
+          val bytes: Array[S8]^{} = Array.tabulate(size)(index => S8(one(index).bits))
+          bytes.simd(x => (x < 0).count) == tally(size)(one(_) < 0)
+      . assert(_ == List())
+
+      test(m"Doubles of a type of their own"):
+        failures: size =>
+          val doubles: Array[F64]^{} = Array.tabulate(size)(index => F64((index%7)*0.5))
+          val (count, greatest) = doubles.simd(x => ((x >= 2.5).count, x.maximum))
+
+          count == tally(size)(index => (index%7)*0.5 >= 2.5) &&
+            greatest.lay(-1.0)(_.double) == (if size == 0 then -1.0 else if size < 7 then (size - 1)*0.5 else 3.0)
+      . assert(_ == List())
+
+      test(m"The neighbors of unsigned bytes"):
+        failures: size =>
+          val rises: Int = octets(size).simd(x => (x > x.earlier(1)).count)
+          rises == tally(size)(index => number(index) > (if index == 0 then 0 else number(index - 1)))
+      . assert(_ == List())
+
     suite(m"Filtered lanes"):
       test(m"The sum, the least and the greatest of the elements which satisfy a condition"):
         failures: size =>
@@ -1119,6 +1253,28 @@ object Tests extends Suite("simd", m"Phalanx tests"):
         demilitarize:
           Duct.simd[Byte](byte => byte - byte.earlier(1))
         . map(_.message.toString.contains("cannot use the neighbors of an element"))
+      . assert(_ == List(true))
+
+      test(m"An unsigned lane has no negative operand"):
+        demilitarize:
+          val octets: Array[U8]^{} = Array.tabulate(8)(index => U8(index.toByte.bits))
+          octets.simd(x => (x > -1).count)
+        . map(_.message.toString.contains("does not fit in a lane"))
+      . assert(_ == List(true))
+
+      test(m"An operand of an unsigned lane is of its type, not of the primitive it is"):
+        demilitarize:
+          val octets: Array[U8]^{} = Array.tabulate(8)(index => U8(index.toByte.bits))
+          val limit: Byte = 3
+          octets.simd(x => (x > limit).count)
+        . map(_.message.toString.contains("must be of type"))
+      . assert(_ == List(true))
+
+      test(m"Lanes of a type and of the primitive it is do not share a loop"):
+        demilitarize:
+          val octets: Array[U8]^{} = Array.tabulate(8)(index => U8(index.toByte.bits))
+          octets.simd(x => data(1, 8).simd(y => (y == 0).count))
+        . map(_.message.toString.contains("must all be of the same type"))
       . assert(_ == List(true))
 
       test(m"The lambda of a duct cannot use the index"):
