@@ -64,17 +64,17 @@ object internal:
         length:      Int )
     :   Unit
 
-  // As `collect`, for a loop which keeps only some of its elements, and says how many: the
+  // As `sweep`, for a loop which keeps only some of its elements, and says how many: the
   // array is as long as that.
   def gather[element](length: Int, tag: scala.reflect.ClassTag[element])
     ( fill: scala.Array[element]^ => Int )
-  :   Collected[element] =
+  :   Swept[element] =
 
     given scala.reflect.ClassTag[element] = tag
     val array: Array[element]^ = Array.allocate[element](length)
     val kept: Int = fill(array.raw)
     val whole: Array[element]^{} = Array.freeze(array)
-    Collected(if kept == length then whole else whole.segment(Prim till kept.z))
+    Swept(if kept == length then whole else whole.segment(Prim till kept.z))
 
   // A duct made from a lambda. Each step is one run of its loop, over as many elements as
   // the input holds and the output has room for. Each element of the input is one of the
@@ -102,17 +102,17 @@ object internal:
   // What a loop does with the permit it needed: nothing, but the loop has named it.
   inline def permitted(permit: Reassociation): Unit = ()
 
-  // How a collected lane leaves its loop: see `protointernal.loop`.
-  final class Collected[element](val array: Array[element]^{})
+  // How a swept lane leaves its loop: see `protointernal.loop`.
+  final class Swept[element](val array: Array[element]^{})
 
-  // An array for a loop to fill with what it collects, frozen once the loop has filled it.
-  def collect[element](length: Int, tag: scala.reflect.ClassTag[element])
+  // An array for a loop to fill with what it sweeps, frozen once the loop has filled it.
+  def sweep[element](length: Int, tag: scala.reflect.ClassTag[element])
     ( fill: scala.Array[element]^ => Unit )
-  :   Collected[element] =
+  :   Swept[element] =
 
     val array: Array[element]^ = Array.allocate[element](length)(using tag)
     fill(array.raw)
-    Collected(Array.freeze(array))
+    Swept(Array.freeze(array))
 
   // The marker which an inner binder leaves. It holds what the outermost binder needs of it:
   // the collection, its instance, and the lambda.
@@ -125,8 +125,12 @@ object internal:
 
   transparent inline def binding[collection, element, result]
     ( inline source:       collection,
-      inline vectorizable: Vectorizable.For[collection, element] )
+      inline vectorizable: Vectorizable.For[collection, element],
+      inline backend:      SimdBackend )
     ( inline body: Scope ?=> Lane[element] => result )
   :   Any =
 
-    ${phalanx.protointernal.loop('{bound[collection, element, result](source, vectorizable)(body)})}
+    $ {
+        phalanx.protointernal.loop
+          ( '{bound[collection, element, result](source, vectorizable)(body)}, 'backend )
+      }

@@ -43,8 +43,8 @@ import zephyrine.*
 
 // The reader of a loop, and the generator of its sequential kernel.
 //
-// A nest of binders arrives as nested markers, `internal.read` and `internal.write`, each holding
-// a collection, its instance and a lambda of one lane. `Reader` turns the innermost lambda into
+// A nest of binders arrives as nested markers, `internal.bound`, each holding a collection,
+// its instance and a lambda of one lane. `Reader` turns the innermost lambda into
 // a `Plan`: the values stored, the reductions accumulated, and the loop-invariant operands,
 // which are evaluated once, before the loop. Everything a lambda may say is one of the shapes
 // matched here, and anything else is refused where it stands.
@@ -64,6 +64,11 @@ object protointernal:
   enum Comparison:
     case Equal, Unequal, Less, LessOrEqual, Greater, GreaterOrEqual
 
+  // Which of a loop's two kernels its backend has generated: the vector one alone, the
+  // sequential one alone, or both, for the loop to choose between when it runs.
+  enum Dispatch:
+    case Vector, Sequential, Adaptive
+
   // A value in every lane: an element loaded from the collection of that number, an operand
   // evaluated before the loop, or what an instruction makes of others.
   enum Value:
@@ -75,7 +80,7 @@ object protointernal:
     case Blend(condition: Condition, affirmative: Value, negative: Value)
 
     // A lane of which only the elements which satisfy a condition are there. It is only ever
-    // the whole of what is reduced, collected or stored.
+    // the whole of what is reduced, swept or stored.
     case Filtered(value: Value, condition: Condition)
 
   enum Condition:
@@ -95,7 +100,7 @@ object protointernal:
     case Last(condition: Condition)
 
   // A store into a lane's collection, of a value, perhaps only where a condition holds. A
-  // `packed` store is of a filtered lane which is collected: its elements go next to one
+  // `packed` store is of a filtered lane which is swept: its elements go next to one
   // another, each at the place given by the count of those before it, which is the
   // reduction of that number.
   case class Store
@@ -133,8 +138,9 @@ object protointernal:
       visible:    Int,
       tuple:      Boolean,
       sequential: Boolean,
-      collected:  Optional[Value],
-      permit:     Optional[Term] )
+      swept:      Optional[Value],
+      permit:     Optional[Term],
+      dispatch:   Dispatch )
 
   // A local variable of the generated code: how it is read, and how it is assigned.
   class Variable[value](val read: Expr[value], val assign: Expr[value] => Expr[Unit])
@@ -147,7 +153,7 @@ object protointernal:
 
   // Reads a nest of binders, from the outermost marker inwards; or, for a duct, the one lambda
   // which gives each element of its output from an element of its input.
-  private def plan(tree: Term, duct: Boolean)(using Quotes): Plan =
+  private def plan(tree: Term, duct: Boolean, dispatch: Dispatch)(using Quotes): Plan =
     var kind: Optional[Kind] = Unset
     var binders: List[Binder] = List()
     var parameters: List[Symbol] = List()
@@ -156,7 +162,7 @@ object protointernal:
     var reductions: List[Reduction] = List()
     var reduced: Boolean = false
     var tuple: Boolean = false
-    var collected: Optional[Value] = Unset
+    var swept: Optional[Value] = Unset
     var sequential: Boolean = false
     var values: List[(Symbol, Value)] = List()
     var conditions: List[(Symbol, Condition)] = List()
@@ -267,7 +273,7 @@ object protointernal:
     // A value which is every element of a lane, and so can be an operand.
     def whole(term: Term): Value = value(term) match
       case Value.Filtered(_, _) =>
-        val message = m"a filtered lane can only be reduced, collected or stored"
+        val message = m"a filtered lane can only be reduced, swept or stored"
         halt(message, term.position)
 
       case other =>
@@ -376,18 +382,18 @@ object protointernal:
 
     def reduction(term: Term): Optional[Reduction] = strip(term) match
       case Term.Select(receiver, name) if laned(receiver) => name.s match
-        case "sum" => Reduction.Sum(value(receiver))
-        case "min" => Reduction.Minimum(value(receiver))
-        case "max" => Reduction.Maximum(value(receiver))
-        case _     => Unset
+        case "total"   => Reduction.Sum(value(receiver))
+        case "minimum" => Reduction.Minimum(value(receiver))
+        case "maximum" => Reduction.Maximum(value(receiver))
+        case _         => Unset
 
       case Term.Select(receiver, name) if masked(receiver) => name.s match
-        case "count" => Reduction.Count(condition(receiver))
-        case "any"   => Reduction.Exists(condition(receiver))
-        case "all"   => Reduction.Forall(condition(receiver))
-        case "first" => Reduction.First(condition(receiver))
-        case "last"  => Reduction.Last(condition(receiver))
-        case _       => Unset
+        case "count"  => Reduction.Count(condition(receiver))
+        case "exists" => Reduction.Exists(condition(receiver))
+        case "all"    => Reduction.Forall(condition(receiver))
+        case "first"  => Reduction.First(condition(receiver))
+        case "last"   => Reduction.Last(condition(receiver))
+        case _        => Unset
 
       case _ =>
         Unset
@@ -494,13 +500,13 @@ object protointernal:
 
         body(last)
 
-      case Term.Select(receiver, name) if laned(receiver) && name.s == "collect" =>
+      case Term.Select(receiver, name) if laned(receiver) && name.s == "sweep" =>
         if sequential then
-          val message = m"the elements of a source which arrives in parts cannot be collected"
+          val message = m"the elements of a source which arrives in parts cannot be swept"
           halt(message, term.position)
 
         reduce(List(), false, term)
-        collected = value(receiver)
+        swept = value(receiver)
         Unset
 
       case other =>
@@ -585,8 +591,8 @@ object protointernal:
     if escaped.present then
       val message =
         m"""
-          a lane cannot leave its loop: reduce it, as in `(x + y).sum`, collect it, as in
-          `(x + y).collect`, or store it into a lane, as in `x() = x + y`
+          a lane cannot leave its loop: reduce it, as in `(x + y).total`, sweep it, as in
+          `(x + y).sweep`, or store it into a lane, as in `x() = x + y`
         """
 
       halt(message, tree.position)
@@ -637,7 +643,7 @@ object protointernal:
 
     Plan
       ( sort, written(binders, 0), constants, stores, List.concat(reductions, counts(reductions)),
-        List.size(reductions), tuple, sequential, collected, permit )
+        List.size(reductions), tuple, sequential, swept, permit, dispatch )
 
   // What is known of a kind: the type of its elements; the type of a variable wide enough
   // to accumulate them in, which for bytes and shorts is `Int`, as their arithmetic is; and
@@ -700,15 +706,78 @@ object protointernal:
   private def operands[element: Lucid](plan: Plan)(using Quotes): List[Expr[element]] =
     List.map(plan.constants, _.narrow[element].expr)
 
-  def loop(marker: Expr[Any]): Macro[Any] =
-    val found: Plan = plan(strip(marker.untyped), false)
+  // What a backend generates. It is read from the type of the backend in scope, which has to
+  // be one of the three which `simdBackends` has: a loop is compiled where it is written, so
+  // a backend which is known only when the loop runs could not have decided its code. Where
+  // no vector kernel can be generated, which is everywhere but a JVM, the backend which
+  // adapts has only the sequential one to choose, and the one which is the Vector API is
+  // refused.
+  private def dispatch(backend: Expr[SimdBackend])(using Quotes): Dispatch =
+    val term: Term = strip(backend.untyped)
+
+    if term.tpe <:< Type[SimdBackend.Soundness] then Dispatch.Sequential
+    else if term.tpe <:< Type[SimdBackend.Adaptive]
+    then if Vectors.generated then Dispatch.Adaptive else Dispatch.Sequential
+    else if term.tpe <:< Type[SimdBackend.JdkIncubatorVector] then
+      if Vectors.generated then Dispatch.Vector else
+        val message =
+          m"""
+            the Vector API is part of the JVM alone: a loop for another platform is compiled
+            with `simdBackends.adaptiveSimd` or `simdBackends.soundnessSimd`
+          """
+
+        halt(message, term.position)
+    else
+      val message =
+        m"""
+          a loop is compiled for its backend where it is written, so the backend must be one
+          of `simdBackends.adaptiveSimd`, `simdBackends.jdkIncubatorVector` and
+          `simdBackends.soundnessSimd`, and not one which is known only when the loop runs
+        """
+
+      halt(message, term.position)
+
+  // The kernel which a loop runs. The vector one is the body of a class of its own, which is
+  // loaded only when it runs. Where the backend has generated both, the vector one runs if
+  // the Vector API was found when the first loop ran and there is at least a vector's worth
+  // to do, and the sequential one otherwise; and a loop which packs the elements it keeps
+  // runs one at a time, since bringing the kept elements of a vector together is an
+  // instruction which only some processors have, and where it is not one it is far slower
+  // than not using vectors at all.
+  private def chosen[result: Lucid](plan: Plan, length: Expr[Int])
+    ( kernel: Boolean => Expr[result] )
+    ( using Quotes )
+  :   Expr[result] =
+
+    def packs(stores: List[Store]): Boolean = stores match
+      case head :: tail => head.packed.present || packs(tail)
+      case _            => false
+
+    def vectors: Expr[result] =
+      ' {
+          val vectors: phalanx.internal.Kernel[result] = new phalanx.internal.Kernel[result]:
+            def run(): result = ${kernel(true)}
+
+          vectors.run()
+        }
+
+    plan.dispatch match
+      case Dispatch.Sequential => kernel(false)
+      case Dispatch.Vector     => vectors
+
+      case Dispatch.Adaptive =>
+        if packs(plan.stores) then kernel(false)
+        else '{if Engine.vectorized && $length >= 16 then $vectors else ${kernel(false)}}
+
+  def loop(marker: Expr[Any], backend: Expr[SimdBackend]): Macro[Any] =
+    val found: Plan = plan(strip(marker.untyped), false, dispatch(backend))
 
     element(found.kind).absolve match
       case '[element] =>
-        // A collected lane leaves the loop in a `Collected`, since the type of a frozen array
+        // A swept lane leaves the loop in a `Swept`, since the type of a frozen array
         // cannot be named to the lenders the loop runs inside.
-        if found.collected.present then
-          '{${assemble[element, phalanx.internal.Collected[element]](found)}.array}.untyped
+        if found.swept.present then
+          '{${assemble[element, phalanx.internal.Swept[element]](found)}.array}.untyped
           . narrow[Any]
         else
           val results: List[Type] = List.map(shown(found), resultType[element])
@@ -729,8 +798,8 @@ object protointernal:
   // The loop is an `internal.Loop`, a class of its own, which is given the arrays of each step
   // and so holds none: the vector one where the Vector API was found, which is the only case
   // in which its class is loaded, and otherwise the sequential one.
-  def duct(lambda: Expr[Any]): Macro[Any] =
-    val found: Plan = plan(strip(lambda.untyped), true)
+  def duct(lambda: Expr[Any], backend: Expr[SimdBackend]): Macro[Any] =
+    val found: Plan = plan(strip(lambda.untyped), true, dispatch(backend))
 
     def loop(vector: Boolean): Expr[phalanx.internal.Loop] =
       ' {
@@ -756,8 +825,11 @@ object protointernal:
                 }
         }
 
-    val made =
-      if !Vectors.generated then '{phalanx.internal.Stage(${loop(false)})} else
+    val made = found.dispatch match
+      case Dispatch.Sequential => '{phalanx.internal.Stage(${loop(false)})}
+      case Dispatch.Vector     => '{phalanx.internal.Stage(${loop(true)})}
+
+      case Dispatch.Adaptive =>
         ' {
             if Engine.vectorized then phalanx.internal.Stage(${loop(true)})
             else phalanx.internal.Stage(${loop(false)})
@@ -1499,9 +1571,7 @@ object protointernal:
         ( plan, arrays, targets, offsets, length, constants, accumulators, '{0}, vector )
         ( outcome[element, result](plan, accumulators, length) )
 
-  // The kernel which runs: the vector one, in a class of its own, where the Vector API was
-  // found when the first loop ran and there is at least a vector's worth to do, and otherwise
-  // the sequential one.
+  // The kernel which runs, of the two for collections which are all there.
   private def kernels[element: Lucid, result: Lucid]
     ( plan:      Plan,
       arrays:    List[Expr[scala.Array[element]]],
@@ -1512,29 +1582,8 @@ object protointernal:
     ( using Quotes )
   :   Expr[result] =
 
-    // A loop which packs the elements it keeps runs one at a time: bringing the kept
-    // elements of a vector together is an instruction only some processors have, and
-    // where it is not one it is far slower than not using vectors at all.
-    def packs(stores: List[Store]): Boolean = stores match
-      case head :: tail => head.packed.present || packs(tail)
-      case _            => false
-
-    if !Vectors.generated || packs(plan.stores)
-    then kernel[element, result](plan, arrays, targets, offsets, length, constants, false)
-    else
-      ' {
-          if Engine.vectorized && $length >= 16 then
-            val vectors: phalanx.internal.Kernel[result] = new phalanx.internal.Kernel[result]:
-              def run(): result =
-                $ {
-                    kernel[element, result]
-                      ( plan, arrays, targets, offsets, length, constants, true )
-                  }
-
-            vectors.run()
-          else
-            ${kernel[element, result](plan, arrays, targets, offsets, length, constants, false)}
-        }
+    chosen[result](plan, length): vector =>
+      kernel[element, result](plan, arrays, targets, offsets, length, constants, vector)
 
   private def assemble[element: Lucid, result: Lucid](plan: Plan)(using Quotes): Expr[result] =
     def least(lengths: List[Expr[Int]]): Expr[Int] = lengths match
@@ -1600,18 +1649,18 @@ object protointernal:
             def plain: Expr[result] =
               kernels[element, result](plan, arrays, targets, offsets, length, constants)
 
-            plan.collected.lay(plain): value =>
-              // A collected lane is stored into an array of its own, which is one more
+            plan.swept.lay(plain): value =>
+              // A swept lane is stored into an array of its own, which is one more
               // collection in the loop, made for it and frozen when the loop is done.
               val lane: Int = List.size(plan.binders)
 
               val tag: Expr[scala.reflect.ClassTag[element]] =
                 Expr.summon[scala.reflect.ClassTag[element]].getOrElse:
-                  halt(m"the elements of this loop cannot be collected")
+                  halt(m"the elements of this loop cannot be swept")
 
-              val built: Expr[phalanx.internal.Collected[element]] = value match
+              val built: Expr[phalanx.internal.Swept[element]] = value match
                 // The elements of a filtered lane are packed together, and the loop gives
-                // how many there were, which is the length of what is collected.
+                // how many there were, which is the length of what is swept.
                 case Value.Filtered(inner, condition) =>
                   val store = Store(lane, inner, condition, 0)
 
@@ -1637,13 +1686,13 @@ object protointernal:
 
                 case other =>
                   val store = Store(lane, other, Unset)
-                  val collecting = plan.copy(stores = List.append(plan.stores, store))
+                  val sweeping = plan.copy(stores = List.append(plan.stores, store))
 
                   ' {
-                      phalanx.internal.collect[element]($length, $tag): array =>
+                      phalanx.internal.sweep[element]($length, $tag): array =>
                         $ {
                             kernels[element, Unit]
-                              ( collecting,
+                              ( sweeping,
                                 List.append(arrays, 'array),
                                 List.append(targets, 'array),
                                 List.append(offsets, '{0}),
@@ -1659,7 +1708,7 @@ object protointernal:
       else
         // A source which arrives in parts is one of bytes.
         val bytes: List[Expr[Byte]] = List.map(constants, _.untyped.narrow[Byte].expr)
-        sweep[result](plan, bytes)
+        relay[result](plan, bytes)
 
     // The permit which a sum of floats or doubles needed is named in the loop, so that the
     // import which supplied it is seen to be used.
@@ -1734,7 +1783,7 @@ object protointernal:
   // The loop over a source which arrives in parts: what it accumulates is carried from one
   // part to the next, with the number of elements seen so far, and becomes the loop's result
   // when the source has no more parts or the loop needs none.
-  private def sweep[result: Lucid](plan: Plan, constants: List[Expr[Byte]])(using Quotes)
+  private def relay[result: Lucid](plan: Plan, constants: List[Expr[Byte]])(using Quotes)
   :   Expr[result] =
 
     plan.binders match
@@ -1745,29 +1794,17 @@ object protointernal:
               ' {
                   (array: scala.Array[Byte], offset: Int, length: Int) =>
                     $ {
-                        def stretch(vector: Boolean): Expr[Int] =
+                        chosen[Int](plan, 'length): vector =>
                           part(plan, 'array, 'offset, 'length, constants, carried, base, vector)
-
-                        if !Vectors.generated then stretch(false) else
-                          ' {
-                              if Engine.vectorized && length >= 16 then
-                                val vectors: phalanx.internal.Kernel[Int] =
-                                  new phalanx.internal.Kernel[Int]:
-                                    def run(): Int = ${stretch(true)}
-
-                                vectors.run()
-                              else
-                                ${stretch(false)}
-                            }
                       }
                 }
 
-            val swept: Expr[Unit] =
-              Term.Apply(binder.instance.call("sweep".tt)(binder.collection), lambda.untyped)
+            val relayed: Expr[Unit] =
+              Term.Apply(binder.instance.call("relay".tt)(binder.collection), lambda.untyped)
               . narrow[Unit].expr
 
             ' {
-                $swept
+                $relayed
                 ${outcome[Byte, result](plan, carried, base.read)}
               }
 

@@ -72,7 +72,7 @@ sealed abstract class Lane[element]:
 
   // The lane of only those elements which satisfy a condition. It is not an operand: it is
   // reduced, to the sum, the least or the greatest of the elements which are there; or
-  // collected, into an array of just those elements; or stored, where the condition holds.
+  // swept, into an array of just those elements; or stored, where the condition holds.
   def filter(condition: Mask): Lane[element]
 
   // The store, `x() = x + y`: the element of the lane's collection becomes the value. Reading
@@ -83,10 +83,10 @@ sealed abstract class Lane[element]:
   // The reductions: each makes the value of the loop from every element, and so may only be
   // what the lambda gives, alone or in a tuple. The sum wraps, as the additions do; the least
   // and greatest of no elements are `Unset`.
-  def sum: element
-  def min: Optional[element]
-  def max: Optional[element]
+  def total: element
+  def minimum: Optional[element]
+  def maximum: Optional[element]
 
   // The lane's values as a collection of their own, as long as the shortest in the loop. It
   // can only be the whole of what the lambda gives.
-  def collect: Array[element]^{}
+  def sweep: Array[element]^{}

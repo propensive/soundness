@@ -50,7 +50,7 @@ sealed abstract class Mask:
   // The reductions of a mask. `first` and `last` are the positions of the earliest and latest
   // elements for which it holds, counted from the start of the shortest collection in the loop.
   def count: Int
-  def any: Boolean
+  def exists: Boolean
   def all: Boolean
   def first: Optional[Ordinal]
   def last: Optional[Ordinal]

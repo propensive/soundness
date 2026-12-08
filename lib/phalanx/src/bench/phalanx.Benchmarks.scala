@@ -43,6 +43,7 @@ import probably.*
 import proscenium.*
 import quantitative.*
 import sedentary.*
+import simdBackends.adaptiveSimd
 import symbolism.*
 import temporaryDirectories.systemTemporaryDirectory
 import vacuous.*
@@ -148,7 +149,7 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
     found
 
   def extremesPhalanx(): Int =
-    val (least, greatest) = text.simd(byte => (byte.min, byte.max))
+    val (least, greatest) = text.simd(byte => (byte.minimum, byte.maximum))
     least.lay(0)(_.toInt)*256 + greatest.lay(0)(_.toInt)
 
   def extremesPlain(): Int =
@@ -167,7 +168,7 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
   // An element-wise transformation into a new array: the shape the JIT compiler vectorizes
   // best by itself.
   def upperPhalanx(): Int =
-    val upper: Data = text.simd(byte => (byte & 0x5f).collect)
+    val upper: Data = text.simd(byte => (byte & 0x5f).sweep)
     upper.length
 
   def upperPlain(): Int =
@@ -211,7 +212,7 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
 
   def dotPhalanx(): Double =
     import simdPermits.permitReassociation
-    weights.simd(x => samples.simd(y => (x*y).sum))
+    weights.simd(x => samples.simd(y => (x*y).total))
 
   def dotPlain(): Double =
     var total = 0.0
@@ -236,7 +237,7 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
     total
 
   // Filtered lanes: the text without its newlines, and the sum of the readings above a bound.
-  def keptPhalanx(): Int = text.simd(byte => byte.filter(byte != '\n').collect).length
+  def keptPhalanx(): Int = text.simd(byte => byte.filter(byte != '\n').sweep).length
 
   def keptPlain(): Int =
     var kept = 0
@@ -255,7 +256,7 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
 
     kept + all.length - size
 
-  def highPhalanx(): Int = readings.simd(x => x.filter(x > 900).sum)
+  def highPhalanx(): Int = readings.simd(x => x.filter(x > 900).total)
 
   def highPlain(): Int =
     var total = 0
@@ -359,7 +360,7 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
         case Loop.Phalanx => '{ phalanx.Benchmarks.abovePhalanx() }
         case Loop.Plain   => '{ phalanx.Benchmarks.abovePlain() }
 
-    bench(m"Collect 64 KiB of text without its newlines")
+    bench(m"Sweep 64 KiB of text without its newlines")
       ( target = 1*Second,
         baseline = Loop.Plain,
         comparison = Baseline(compare = Min) )

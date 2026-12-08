@@ -64,7 +64,7 @@ object Vectorizable:
   // at the first element not taken. A loop over such a source has no other collection, since
   // the parts of two would not line up, and cannot store.
   trait Sequential extends Vectorizable:
-    def sweep(source: Self^)(lambda: (scala.Array[Operand], Int, Int) => Int): Unit
+    def relay(source: Self^)(lambda: (scala.Array[Operand], Int, Int) => Int): Unit
 
   // An array of any primitive type, frozen or not. Which of those types a loop can be
   // compiled for is the macro's to say.
@@ -91,7 +91,7 @@ object Vectorizable:
   given cursor: [cap^] => Cursor[Data, cap] is Sequential:
     type Operand = Byte
 
-    def sweep(source: Cursor[Data, cap]^)(lambda: (scala.Array[Byte], Int, Int) => Int): Unit =
+    def relay(source: Cursor[Data, cap]^)(lambda: (scala.Array[Byte], Int, Int) => Int): Unit =
       def recur(): Unit =
         if source.more then
           val size = source.available
@@ -107,7 +107,7 @@ object Vectorizable:
   given stream: (buffering: Buffering) => (Stream[Data] over Credit) is Sequential:
     type Operand = Byte
 
-    def sweep(source: (Stream[Data] over Credit)^)
+    def relay(source: (Stream[Data] over Credit)^)
       ( lambda: (scala.Array[Byte], Int, Int) => Int )
     :   Unit =
 

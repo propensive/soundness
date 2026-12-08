@@ -40,6 +40,8 @@ import soundness.*
 // covered. Whether the vector kernels ran is reported, since a JVM started without
 // `jdk.incubator.vector` runs only the sequential ones, and passes.
 object Tests extends Suite("simd", m"Phalanx tests"):
+  import simdBackends.adaptiveSimd
+
   def element(seed: Int)(index: Int): Byte = ((index*37 + seed*11)%256).toByte
   def data(seed: Int, size: Int): Data = Array.tabulate(size)(element(seed))
   def fresh(seed: Int, size: Int): Array[Byte]^ = Array.thaw(data(seed, size))
@@ -229,11 +231,11 @@ object Tests extends Suite("simd", m"Phalanx tests"):
             if index < size then one(index) + two(index) else one(index)
       . assert(_ == List())
 
-      test(m"A lane may be collected into a collection of its own"):
+      test(m"A lane may be swept into a collection of its own"):
         failures: size =>
           val left: Data = data(1, size + 3)
           val right: Data = data(2, size)
-          val both: Data = left.simd(x => right.simd(y => (x + y).collect))
+          val both: Data = left.simd(x => right.simd(y => (x + y).sweep))
           both.to[List] == expected(size)(index => one(index) + two(index))
       . assert(_ == List())
 
@@ -269,7 +271,7 @@ object Tests extends Suite("simd", m"Phalanx tests"):
           def recur(index: Int, total: Int): Int =
             if index >= size then total else recur(index + 1, total + one(index))
 
-          data(1, size).simd(_.sum) == recur(0, 0).toByte
+          data(1, size).simd(_.total) == recur(0, 0).toByte
       . assert(_ == List())
 
       test(m"The sum of products of two collections"):
@@ -279,13 +281,13 @@ object Tests extends Suite("simd", m"Phalanx tests"):
 
           val left = data(1, size)
           val right = data(2, size)
-          left.simd(x => right.simd(y => (x*y).sum)) == recur(0, 0).toByte
+          left.simd(x => right.simd(y => (x*y).total)) == recur(0, 0).toByte
       . assert(_ == List())
 
       test(m"The least and greatest elements in one pass"):
         failures: size =>
           val bytes = data(1, size)
-          val (least, greatest) = bytes.simd(byte => (byte.min, byte.max))
+          val (least, greatest) = bytes.simd(byte => (byte.minimum, byte.maximum))
 
           least == extreme(size)(_.min(_))(one(_)) && greatest == extreme(size)(_.max(_))(one(_))
       . assert(_ == List())
@@ -298,7 +300,7 @@ object Tests extends Suite("simd", m"Phalanx tests"):
 
       test(m"Whether any element satisfies a condition"):
         failures: size =>
-          data(1, size).simd(byte => (byte == 100).any) ==
+          data(1, size).simd(byte => (byte == 100).exists) ==
             (tally(size)(index => one(index) == 100) > 0)
       . assert(_ == List())
 
@@ -375,7 +377,7 @@ object Tests extends Suite("simd", m"Phalanx tests"):
 
             data(1, size).simd(byte => (byte == target || byte == 13).first) !=
               earliest(size)(index => one(index) == sought || one(index) == 13) ||
-              data(1, size).simd(byte => (byte == target).any) !=
+              data(1, size).simd(byte => (byte == target).exists) !=
                 earliest(size)(one(_) == sought).present
 
           . to[List] == List()
@@ -434,7 +436,7 @@ object Tests extends Suite("simd", m"Phalanx tests"):
             if index >= size then (sum, least, greatest) else
               fold(index + 1, sum + int(index), least.min(int(index)), greatest.max(int(index)))
 
-          val (sum, least, greatest) = ints.simd(x => (x.sum, x.min, x.max))
+          val (sum, least, greatest) = ints.simd(x => (x.total, x.minimum, x.maximum))
           val expectation = fold(0, 0, Int.MaxValue, Int.MinValue)
 
           sum == expectation(0) && least == (if size == 0 then Unset else expectation(1)) &&
@@ -452,9 +454,9 @@ object Tests extends Suite("simd", m"Phalanx tests"):
           def total(index: Int, sum: Long): Long =
             if index >= size then sum else total(index + 1, sum + long(index)*3 - 1)
 
-          val tripled: Array[Long]^{} = longs.simd(x => (x*3 - 1).collect)
+          val tripled: Array[Long]^{} = longs.simd(x => (x*3 - 1).sweep)
 
-          longs.simd(x => (x*3 - 1).sum) == total(0, 0L) &&
+          longs.simd(x => (x*3 - 1).total) == total(0, 0L) &&
             tripled.to[List] == Array.tabulate(size)(index => long(index)*3 - 1).to[List]
       . assert(_ == List())
 
@@ -481,7 +483,7 @@ object Tests extends Suite("simd", m"Phalanx tests"):
             if index >= size then (least, greatest)
             else fold(index + 1, least.min(double(index)), greatest.max(double(index)))
 
-          val (least, greatest) = doubles.simd(x => (x.min, x.max))
+          val (least, greatest) = doubles.simd(x => (x.minimum, x.maximum))
           val expectation = fold(0, Double.PositiveInfinity, Double.NegativeInfinity)
 
           least == (if size == 0 then Unset else expectation(0)) &&
@@ -492,7 +494,7 @@ object Tests extends Suite("simd", m"Phalanx tests"):
         val squares = Array.tabulate(100)(index => index*index)
         val doubled = Array.thaw(squares)
         doubled.simd(x => x() = x*2)
-        (squares.simd(x => (x > 9000).count), Array.freeze(doubled).simd(_.max))
+        (squares.simd(x => (x > 9000).count), Array.freeze(doubled).simd(_.maximum))
       . assert(_ == (5, 19602))
 
       test(m"A sum of doubles is permitted by an import"):
@@ -503,7 +505,7 @@ object Tests extends Suite("simd", m"Phalanx tests"):
           def total(index: Int, sum: Double): Double =
             if index >= size then sum else total(index + 1, sum + index%7)
 
-          doubles.simd(_.sum) == total(0, 0.0)
+          doubles.simd(_.total) == total(0, 0.0)
       . assert(_ == List())
 
     suite(m"Filtered lanes"):
@@ -529,19 +531,19 @@ object Tests extends Suite("simd", m"Phalanx tests"):
           val found = ints.simd: x =>
             third.simd: y =>
               val kept = x.filter(y == 0)
-              (kept.sum, kept.min, kept.max)
+              (kept.total, kept.minimum, kept.maximum)
 
           found == fold(0, 0, Unset, Unset)
       . assert(_ == List())
 
-      test(m"The elements which satisfy a condition are collected next to one another"):
+      test(m"The elements which satisfy a condition are swept next to one another"):
         failures: size =>
           def recur(index: Int): List[Byte] =
             if index >= size then List()
             else if one(index) > 20 then (one(index)*2).toByte :: recur(index + 1)
             else recur(index + 1)
 
-          val kept: Data = data(1, size).simd(byte => (byte*2).filter(byte > 20).collect)
+          val kept: Data = data(1, size).simd(byte => (byte*2).filter(byte > 20).sweep)
           kept.to[List] == recur(0)
       . assert(_ == List())
 
@@ -549,9 +551,9 @@ object Tests extends Suite("simd", m"Phalanx tests"):
         failures: size =>
           val bytes: Data = data(1, size)
 
-          bytes.simd(byte => byte.filter(byte != byte).collect).length == 0 &&
-            bytes.simd(byte => byte.filter(byte == byte).collect).to[List] == bytes.to[List] &&
-            bytes.simd(byte => byte.filter(byte != byte).min).absent
+          bytes.simd(byte => byte.filter(byte != byte).sweep).length == 0 &&
+            bytes.simd(byte => byte.filter(byte == byte).sweep).to[List] == bytes.to[List] &&
+            bytes.simd(byte => byte.filter(byte != byte).minimum).absent
       . assert(_ == List())
 
       test(m"A filtered lane is stored where its condition holds"):
@@ -570,7 +572,7 @@ object Tests extends Suite("simd", m"Phalanx tests"):
             else if one(index) <= 50 then recur(index + 1, least)
             else recur(index + 1, least.lay(one(index))(_.min(one(index)).toByte))
 
-          cursor(1, size, part).simd(byte => byte.filter(byte > 50).min) == recur(0, Unset)
+          cursor(1, size, part).simd(byte => byte.filter(byte > 50).minimum) == recur(0, Unset)
       . assert(_ == List())
 
     suite(m"Sources which arrive in parts"):
@@ -609,7 +611,7 @@ object Tests extends Suite("simd", m"Phalanx tests"):
       test(m"Whether any element satisfies a condition stops at the first which does"):
         partwise: (size, part) =>
           val source = cursor(1, size, part)
-          val found: Boolean = source.simd(byte => (byte == 77).any)
+          val found: Boolean = source.simd(byte => (byte == 77).exists)
           val expectation = earliest(size)(one(_) == 77)
 
           found == expectation.present &&
@@ -638,7 +640,7 @@ object Tests extends Suite("simd", m"Phalanx tests"):
             if index >= size then sum else total(index + 1, sum + one(index))
 
           val (sum, least, greatest) =
-            cursor(1, size, part).simd(byte => (byte.sum, byte.min, byte.max))
+            cursor(1, size, part).simd(byte => (byte.total, byte.minimum, byte.maximum))
 
           sum == total(0, 0).toByte && least == extreme(size)(_.min(_))(one(_)) &&
             greatest == extreme(size)(_.max(_))(one(_))
@@ -702,6 +704,34 @@ object Tests extends Suite("simd", m"Phalanx tests"):
           output.to[List] == expected(size)(index => (one(index) + 1)*2)
       . assert(_ == List())
 
+    suite(m"Backends"):
+      test(m"The sequential backend gives what a loop of one element at a time gives"):
+        partwise((size, part) => Backends.sequential(size, part) == Backends.reference(size))
+      . assert(_ == List())
+
+      test(m"The adaptive backend gives what a loop of one element at a time gives"):
+        partwise((size, part) => Backends.adaptive(size, part) == Backends.reference(size))
+      . assert(_ == List())
+
+      // Its loops cannot be linked on a JVM which has no Vector API, so they are not run there.
+      test(m"The Vector API backend gives what a loop of one element at a time gives"):
+        if !Engine.vectorized then List()
+        else partwise((size, part) => Backends.vector(size, part) == Backends.reference(size))
+      . assert(_ == List())
+
+      test(m"A loop is not compiled where no backend is in scope"):
+        Ungated.refusals.map(_.message.toString.contains("simdBackends.adaptiveSimd"))
+      . assert(_ == List(true))
+
+      test(m"A backend must be known where its loop is written"):
+        def late(using backend: SimdBackend): List[Boolean] =
+          demilitarize:
+            data(1, 8).simd(byte => (byte == 0).count)
+          . map(_.message.toString.contains("known only when the loop runs"))
+
+        late
+      . assert(_ == List(true))
+
     suite(m"Refusals"):
       test(m"A lane cannot be what a loop gives"):
         demilitarize:
@@ -740,7 +770,7 @@ object Tests extends Suite("simd", m"Phalanx tests"):
 
       test(m"A tuple of results must hold only reductions"):
         demilitarize:
-          data(1, 8).simd(byte => (byte.sum, 7))
+          data(1, 8).simd(byte => (byte.total, 7))
         . map(_.message.toString.contains("must be a reduction"))
       . assert(_ == List(true))
 
@@ -756,10 +786,10 @@ object Tests extends Suite("simd", m"Phalanx tests"):
         . map(_.message.toString.contains("cannot be stored into"))
       . assert(_ == List(true))
 
-      test(m"The elements of a source which arrives in parts cannot be collected"):
+      test(m"The elements of a source which arrives in parts cannot be swept"):
         demilitarize:
-          cursor(1, 8, 4).simd(byte => (byte + 1).collect)
-        . map(_.message.toString.contains("cannot be collected"))
+          cursor(1, 8, 4).simd(byte => (byte + 1).sweep)
+        . map(_.message.toString.contains("cannot be swept"))
       . assert(_ == List(true))
 
       test(m"The lambda of a duct must give a lane"):
@@ -772,7 +802,7 @@ object Tests extends Suite("simd", m"Phalanx tests"):
       test(m"A sum of floats is refused without the permit"):
         demilitarize:
           val floats: Array[Float]^{} = Array.tabulate(8)(_.toFloat)
-          floats.simd(_.sum)
+          floats.simd(_.total)
         . map(_.message.toString.contains("permitReassociation"))
       . assert(_ == List(true))
 
@@ -780,21 +810,21 @@ object Tests extends Suite("simd", m"Phalanx tests"):
         demilitarize:
           val ints: Array[Int]^{} = Array.tabulate(8)(index => index)
           val longs: Array[Long]^{} = Array.tabulate(8)(_.toLong)
-          ints.simd(x => longs.simd(y => (x.max, y.max)))
+          ints.simd(x => longs.simd(y => (x.maximum, y.maximum)))
         . map(_.message.toString.contains("must all be of the same type"))
       . assert(_ == List(true))
 
       test(m"Lanes of ints are not divided"):
         demilitarize:
           val ints: Array[Int]^{} = Array.tabulate(8)(index => index)
-          ints.simd(x => (x/2).max)
+          ints.simd(x => (x/2).maximum)
         . map(_.message.toString.contains("only lanes of floats and doubles can be divided"))
       . assert(_ == List(true))
 
       test(m"Lanes of doubles have no bitwise operations"):
         demilitarize:
           val doubles: Array[Double]^{} = Array.tabulate(8)(_.toDouble)
-          doubles.simd(x => (x & 1).max)
+          doubles.simd(x => (x & 1).maximum)
         . map(_.message.toString.contains("have no bitwise operations"))
       . assert(_ == List(true))
 
@@ -807,8 +837,8 @@ object Tests extends Suite("simd", m"Phalanx tests"):
 
       test(m"A filtered lane is not an operand"):
         demilitarize:
-          data(1, 8).simd(byte => (byte.filter(byte > 0) + 1).sum)
-        . map(_.message.toString.contains("can only be reduced, collected or stored"))
+          data(1, 8).simd(byte => (byte.filter(byte > 0) + 1).total)
+        . map(_.message.toString.contains("can only be reduced, swept or stored"))
       . assert(_ == List(true))
 
       test(m"A frozen collection cannot be stored into"):
@@ -818,3 +848,83 @@ object Tests extends Suite("simd", m"Phalanx tests"):
         . filter(_ == true)
         . to[Set]
       . assert(_ == Set(true))
+
+// The same loops for each backend. A loop is compiled for the backend which is in scope where
+// it is written, so each of these is a different compilation of the same lambdas: a count, a
+// search, a reduction, a filtered sweep, a conditional store, a loop over a cursor, and a duct.
+object Backends:
+  import Tests.{cursor, data, earliest, expected, extreme, fresh, tally}
+
+  type Results =
+    (Int, Optional[Ordinal], Optional[Byte], List[Byte], List[Byte], Int, List[Byte])
+
+  private def one(index: Int): Byte = Tests.element(1)(index)
+
+  def reference(size: Int): Results =
+    ( tally(size)(one(_) > 40),
+      earliest(size)(one(_) == 100),
+      extreme(size)(_.max(_))(one(_)),
+      expected(size)(one(_)).filter(_ > 20),
+      expected(size)(index => if one(index) < 0 then -one(index) else one(index)),
+      tally(size)(one(_) > 40),
+      expected(size)(one(_) ^ 0x5a) )
+
+  def sequential(size: Int, part: Int): Results =
+    import simdBackends.soundnessSimd
+
+    val bytes: Data = data(1, size)
+    val copy: Array[Byte]^ = fresh(1, size)
+    copy.simd(byte => if byte < 0 then byte() = -byte)
+    val stored: Data = Array.freeze(copy)
+    val kept: Data = bytes.simd(byte => byte.filter(byte > 20).sweep)
+    val output: Data = Duct.feed(bytes, Duct.simd[Byte](byte => byte ^ 0x5a))
+
+    ( bytes.simd(byte => (byte > 40).count),
+      bytes.simd(byte => (byte == 100).first),
+      bytes.simd(_.maximum),
+      kept.to[List],
+      stored.to[List],
+      cursor(1, size, part).simd(byte => (byte > 40).count),
+      output.to[List] )
+
+  def adaptive(size: Int, part: Int): Results =
+    import simdBackends.adaptiveSimd
+
+    val bytes: Data = data(1, size)
+    val copy: Array[Byte]^ = fresh(1, size)
+    copy.simd(byte => if byte < 0 then byte() = -byte)
+    val stored: Data = Array.freeze(copy)
+    val kept: Data = bytes.simd(byte => byte.filter(byte > 20).sweep)
+    val output: Data = Duct.feed(bytes, Duct.simd[Byte](byte => byte ^ 0x5a))
+
+    ( bytes.simd(byte => (byte > 40).count),
+      bytes.simd(byte => (byte == 100).first),
+      bytes.simd(_.maximum),
+      kept.to[List],
+      stored.to[List],
+      cursor(1, size, part).simd(byte => (byte > 40).count),
+      output.to[List] )
+
+  def vector(size: Int, part: Int): Results =
+    import simdBackends.jdkIncubatorVector
+
+    val bytes: Data = data(1, size)
+    val copy: Array[Byte]^ = fresh(1, size)
+    copy.simd(byte => if byte < 0 then byte() = -byte)
+    val stored: Data = Array.freeze(copy)
+    val kept: Data = bytes.simd(byte => byte.filter(byte > 20).sweep)
+    val output: Data = Duct.feed(bytes, Duct.simd[Byte](byte => byte ^ 0x5a))
+
+    ( bytes.simd(byte => (byte > 40).count),
+      bytes.simd(byte => (byte == 100).first),
+      bytes.simd(_.maximum),
+      kept.to[List],
+      stored.to[List],
+      cursor(1, size, part).simd(byte => (byte > 40).count),
+      output.to[List] )
+
+// A loop where no backend has been imported: what the compiler says of it.
+object Ungated:
+  def refusals: List[CompileError] =
+    demilitarize:
+      Tests.data(1, 8).simd(byte => (byte == 0).count)

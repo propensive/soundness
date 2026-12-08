@@ -34,7 +34,10 @@ package soundness
 
 // `Lane` is not exported: Parasite's `Lane` has the name, and a loop's lambda never needs to
 // write it.
-export phalanx.{Mask, Reassociation, simd, Vectorizable}
+export phalanx.{Mask, Reassociation, simd, SimdBackend, Vectorizable}
 
 package simdPermits:
   export phalanx.simdPermits.permitReassociation
+
+package simdBackends:
+  export phalanx.simdBackends.{adaptiveSimd, jdkIncubatorVector, soundnessSimd}

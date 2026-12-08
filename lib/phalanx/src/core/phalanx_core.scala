@@ -43,7 +43,7 @@ import zephyrine.*
 // read from its body, and only those are asked for an exclusive reference.
 //
 // What a nest gives is what its innermost lambda gives: nothing, a reduction such as
-// `(x*y).sum` or `(x == 0).first`, or a tuple of reductions. The loop runs over as many
+// `(x*y).total` or `(x == 0).first`, or a tuple of reductions. The loop runs over as many
 // elements as the shortest collection in it holds.
 //
 // The outermost binder is the macro. An inner one finds the `Scope` which the outer lambda
@@ -51,9 +51,13 @@ import zephyrine.*
 //
 // A frozen collection cannot be stored into: capture checking finds that where the collection
 // is lent to the loop, since the instance's `entrust` takes an exclusive reference.
+//
+// A loop is compiled for the `SimdBackend` in scope, which is one of `simdBackends`: there is
+// no loop without one.
 extension [collection](inline source: collection)
   transparent inline def simd[element, result]
-    ( using inline vectorizable: Vectorizable.For[collection, element] )
+    ( using inline vectorizable: Vectorizable.For[collection, element],
+            inline backend:      SimdBackend )
     ( inline body: phalanx.internal.Scope ?=> Lane[element] => result )
   :   Any =
 
@@ -62,14 +66,22 @@ extension [collection](inline source: collection)
         phalanx.internal.bound[collection, element, result](source, vectorizable)(body)
 
       case _ =>
-        phalanx.internal.binding[collection, element, result](source, vectorizable)(body)
+        phalanx.internal.binding[collection, element, result](source, vectorizable, backend)(body)
 
 // A duct made from a lambda: a stage of a stream, each element of whose output is what the
 // lambda makes of the element at the same place in its input. The lambda is read as a loop
 // body is, and every step of the duct is one loop, over as much as it is given at a time.
 extension (duct: Duct.type)
-  transparent inline def simd[element](inline body: Lane[element] => Lane[element]): Any =
-    ${phalanx.protointernal.duct('body)}
+  transparent inline def simd[element](using inline backend: SimdBackend)
+    ( inline body: Lane[element] => Lane[element] )
+  :   Any =
+
+    ${phalanx.protointernal.duct('body, 'backend)}
 
 package simdPermits:
   given permitReassociation: Reassociation = Reassociation()
+
+package simdBackends:
+  given jdkIncubatorVector: SimdBackend.JdkIncubatorVector = SimdBackend.JdkIncubatorVector()
+  given soundnessSimd: SimdBackend.Soundness = SimdBackend.Soundness()
+  given adaptiveSimd: SimdBackend.Adaptive = SimdBackend.Adaptive()
