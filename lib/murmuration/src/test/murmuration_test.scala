@@ -1113,6 +1113,57 @@ object Tests extends Suite("collections", m"Murmuration tests"):
         (array.length, array.to[List])
       . assert(_ == (100, List.range(0, 100)))
 
+    suite(m"Shapes rebuilt in the table of their elements"):
+      def table(collection: Any): Text = collection.getClass.getSimpleName.nn.tt
+
+      val lines: List[Int] = List.range(1, 41)
+      val parts: List[Text] = List(t"Lear", t"Kent", t"Edgar", t"Edmund", t"Regan", t"Goneril")
+
+      test(m"a list of integers converts to an unboxed set"):
+        val made = lines.to[Set]
+        (table(made), made.size, made.has(17), made.has(41))
+      . assert(_ == (t"IntRoster", 40, true, false))
+
+      test(m"pairs of integers convert to an unboxed map"):
+        val made = lines.map { line => line -> line*line }.to[Map]
+        (table(made), made.size, made.at(7), made.at(41))
+      . assert(_ == (t"IntInt", 40, 49, Unset))
+
+      test(m"pairs keyed by integers convert to a map of unboxed keys"):
+        val made = parts.map { part => part.length -> part }.to[Map]
+        (table(made), made.at(5), made.at(3))
+      . assert(_ == (t"IntRef", t"Regan", Unset))
+
+      test(m"a filtered set of integers is rebuilt unboxed"):
+        val kept = lines.to[Set].filter(_%2 == 0)
+        (table(kept), kept.size, kept.has(18), kept.has(17))
+      . assert(_ == (t"IntRoster", 20, true, false))
+
+      test(m"a set of texts remapped to their lengths is built unboxed"):
+        val made = parts.to[Set].remap(_.length)
+        (table(made), made.size, made.has(7), made.has(3))
+      . assert(_ == (t"IntRoster", 4, true, false))
+
+      test(m"a filtered map of integers is rebuilt unboxed"):
+        val kept = lines.map { line => line -> line*line }.to[Map].filter(_(1) > 100)
+        (table(kept), kept.size, kept.at(11), kept.at(10))
+      . assert(_ == (t"IntInt", 30, 121, Unset))
+
+      test(m"elements grouped by an integer are kept under unboxed keys"):
+        val grouped = parts.group(_.length)
+        (table(grouped), grouped.at(4), grouped.at(6))
+      . assert(_ == (t"IntRef", List(t"Lear", t"Kent"), List(t"Edmund")))
+
+      test(m"a sequence of a union's cases converts to a set of the union"):
+        def gather(parts: (Int | Text)*): Set[Int | Text] = parts.to[Set]
+        val made = gather(1, t"Lear", 2)
+        (made.size, made.has(2), made.has(t"Lear"))
+      . assert(_ == (3, true, true))
+
+      test(m"a set of texts is still the generic table"):
+        table(parts.to[Set]) == t"IntRoster"
+      . assert(_ == false)
+
     suite(m"Maps fixed by a perfect hash of literal keys"):
       def perfect[key, value](map: Map[key, value]): Boolean =
         map.stdlib.isInstanceOf[proscenium.PerfectMap[?, ?]]

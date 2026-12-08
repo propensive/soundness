@@ -47,7 +47,12 @@ import prepositional.*
 // Every shape is filled in place, through its own `build`: the iterator is drained into a
 // builder lent for the purpose, and no standard-library builder is named here. A `Set` and a
 // `Map` are built by the `Discernible` found for their new elements or keys where the
-// operation is written, so a set of a type which derives one is rebuilt by it.
+// operation is written, so a set of a type which derives one is rebuilt by it. Their
+// `Map.Shape` is found there too, where the new types are known: that is what lets a set of
+// `Int`s, or a map from them, be rebuilt as an unboxed table, which a `build` written here,
+// knowing its types only as parameters, could not choose. It is summoned when the given is
+// inlined rather than taken as a parameter, as `Convertible`'s is, and for its reason: a
+// shape is chosen by the element type, so a search for one has to settle that type early.
 //
 // `reshape`'s parameter is a *capturing* iterator (`Iterator[Operand]^`): the iterators produced
 // by `map` et al capture the caller's lambda, and a pure parameter type would reject them. Strict
@@ -65,9 +70,15 @@ object Reshapable extends Reshapable.Fallback:
   =>  list is Reshapable.Stable by element2 to List[element2] =
     elements => List.build[element2]: list => elements.each(list.add(_))
 
-  given set: [element, element2: Discernible, set <: Set[element]]
+  inline given set: [element, element2, set <: Set[element]]
+  =>  ( discernible: element2 is Discernible )
   =>  set is Reshapable by element2 to Set[element2] =
-    elements => Set.build[element2]: set => elements.each(set.add(_))
+    gathered[element2, set](discernible, scala.compiletime.summonInline[Map.Shape[element2, Any]])
+
+  def gathered[element, set](discernible: element is Discernible, shape: Map.Shape[element, Any])
+  :   set is Reshapable by element to Set[element] =
+
+    elements => Set.build[element] { set => elements.each(set.add(_)) }(using discernible, shape)
 
   // `Text` rebuilds from its own characters, so the generic operations (`keep`, `skip`, `filter`,
   // …) serve text as well as collections, with no competing text-only extension at the umbrella.
@@ -95,11 +106,18 @@ object Reshapable extends Reshapable.Fallback:
     elements => Array.gather[element2]: array => elements.each(array.add(_))
 
   // A `Map` rebuilt from pairs remains a `Map`, filled in place.
-  given map: [key, value, key2: Discernible, value2]
+  inline given map: [key, value, key2, value2]
+  =>  ( discernible: key2 is Discernible )
   =>  Map[key, value] is Reshapable by (key2, value2) to Map[key2, value2] =
+    filled[key, value, key2, value2]
+      ( discernible, scala.compiletime.summonInline[Map.Shape[key2, value2]] )
+
+  def filled[key, value, key2, value2](discernible: key2 is Discernible, shape: Map.Shape[key2, value2])
+  :   Map[key, value] is Reshapable by (key2, value2) to Map[key2, value2] =
+
     elements =>
-      Map.build[key2, value2]: map =>
-        elements.each: pair => map(pair(0)) = pair(1)
+      Map.build[key2, value2] { map => elements.each { pair => map(pair(0)) = pair(1) } }
+        ( using discernible, shape )
 
   // A `Ledger` rebuilt from pairs remains a `Ledger`, and legitimately `Stable`: insertion
   // order is its identity, so it carries the whole order-sensitive surface (`sort`, `distinct`,

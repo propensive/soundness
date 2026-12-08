@@ -153,8 +153,16 @@ extension [self](self: self)(using traversable: self is Traversable)
     reshapable.reshape(traversable.traverse(self).zip(thatTraversable.traverse(that)))
 
   // Each group is rebuilt in the source's own shape.
-  def group[key, result](lambda: traversable.Operand => key)
+  inline def group[key, result](lambda: traversable.Operand => key)
     ( using reshapable: self is Reshapable by traversable.Operand to result )
+  :   Map[key, result] =
+
+    grouped[key, result](lambda)(using reshapable, scala.compiletime.summonInline[Map.Shape[key, result]])
+
+  // `group`, with the shape of its map: found by `group` once its types are decided.
+  def grouped[key, result](lambda: traversable.Operand => key)
+    ( using reshapable: self is Reshapable by traversable.Operand to result,
+            shape:      Map.Shape[key, result] )
   :   Map[key, result] =
 
     val groups =
