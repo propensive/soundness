@@ -110,8 +110,9 @@ object protointernal:
     case Term.Typed(inner, _)                                        => strip(inner)
     case other                                                       => other
 
-  // Reads a nest of binders, from the outermost marker inwards.
-  private def plan(tree: Term)(using Quotes): Plan =
+  // Reads a nest of binders, from the outermost marker inwards; or, for a duct, the one lambda
+  // which gives each element of its output from an element of its input.
+  private def plan(tree: Term, duct: Boolean)(using Quotes): Plan =
     var binders: List[Binder] = List()
     var parameters: List[Symbol] = List()
     var constants: List[Expr[Byte]] = List()
@@ -436,9 +437,34 @@ object protointernal:
         case other =>
           halt(m"a loop over lanes must be written as a lambda", lambda.position)
 
+    // The lambda of a duct: its parameter is the first lane, the input, and what it gives is
+    // stored into the second, the output.
+    def stage(lambda: Term): Unit = strip(lambda) match
+      case Term.Lambda(parameter :: Nil, inner) =>
+        if !(parameter.info <:< Type[Lane[Byte]])
+        then halt(m"only lanes of bytes can be compiled into a duct so far", lambda.position)
+
+        parameters = List(parameter)
+
+        val made: Value = body(inner).or:
+          halt(m"the lambda of a duct must give a lane, the element of its output", inner.position)
+
+        if reduced || List.size(stores) > 0 then
+          val message = m"the lambda of a duct can only give the element of its output"
+          halt(message, inner.position)
+
+        stores = List(Store(1, made, Unset))
+
+      case other =>
+        halt(m"a duct over lanes must be written as a lambda", lambda.position)
+
     val escaped: Optional[Value] =
-      marker(tree).lay(halt(m"this loop over lanes cannot be read")):
-        (collection, instance, lambda) => bind(collection, instance, lambda)
+      if duct then
+        stage(tree)
+        Unset
+      else
+        marker(tree).lay(halt(m"this loop over lanes cannot be read")):
+          (collection, instance, lambda) => bind(collection, instance, lambda)
 
     if escaped.present then
       val message =
@@ -461,7 +487,7 @@ object protointernal:
     Plan(written(binders, 0), constants, stores, reductions, tuple, sequential, collected)
 
   def loop(marker: Expr[Any]): Macro[Any] =
-    val found: Plan = plan(strip(marker.untyped))
+    val found: Plan = plan(strip(marker.untyped), false)
     val results: List[Type] = List.map(found.reductions, resultType)
 
     // A collected lane leaves the loop in a `Collected`, since the type of a frozen array cannot
@@ -476,6 +502,50 @@ object protointernal:
 
       tpe.absolve match
         case '[result] => assemble[result](found).term
+
+  // A duct whose every step is one loop: over as many elements as its input holds and its
+  // output has room for, each element of the output made from the one at the same place in
+  // the input. The operands from outside the lambda are evaluated before each of those loops,
+  // as they are before any other.
+  //
+  // The loop is an `internal.Loop`, a class of its own, which is given the arrays of each step
+  // and so holds none: the vector one where the Vector API was found, which is the only case
+  // in which its class is loaded, and otherwise the sequential one.
+  def duct(lambda: Expr[Any]): Macro[Any] =
+    val found: Plan = plan(strip(lambda.untyped), true)
+
+    def loop(vector: Boolean): Expr[phalanx.internal.Loop] =
+      ' {
+          new phalanx.internal.Loop:
+            def run
+              ( input:       scala.Array[Byte],
+                origin:      Int,
+                output:      scala.Array[Byte]^,
+                destination: Int,
+                length:      Int )
+            :   Unit =
+
+              $ {
+                  lets[Byte, Unit](found.constants): constants =>
+                    kernel[Unit]
+                      ( found,
+                        List('input, 'output),
+                        List(Unset, 'output),
+                        List('origin, 'destination),
+                        'length,
+                        constants,
+                        vector )
+                }
+        }
+
+    val made =
+      if !Vectors.generated then '{phalanx.internal.Stage(${loop(false)})} else
+        ' {
+            if Engine.vectorized then phalanx.internal.Stage(${loop(true)})
+            else phalanx.internal.Stage(${loop(false)})
+          }
+
+    made.term
 
   private def resultType(reduction: Reduction)(using Quotes): Type = reduction match
     case Reduction.Sum(_)     => Type[Byte]
@@ -856,7 +926,7 @@ object protointernal:
     initials match
       case head :: tail =>
         def remainder(first: Variable[Int]): Expr[result] =
-          variables(tail)(rest => body(first :: rest))
+          variables(tail): rest => body(first :: rest)
 
         variable[Int, result](head)(remainder)
 

@@ -33,7 +33,9 @@
 package phalanx
 
 import anticipation.*
+import denominative.*
 import prepositional.*
+import zephyrine.*
 
 object internal:
   // What a binder's lambda supplies to the binders inside it, which is how each of them knows
@@ -49,6 +51,40 @@ object internal:
   // and verifies on a JVM which was started without `jdk.incubator.vector`.
   trait Kernel[+result]:
     def run(): result
+
+  // The loop of a duct: `length` elements of `input`, from `origin`, each made into the
+  // element at the same place of `output`, from `destination`.
+  trait Loop:
+    def run
+      ( input:       scala.Array[Byte],
+        origin:      Int,
+        output:      scala.Array[Byte]^,
+        destination: Int,
+        length:      Int )
+    :   Unit
+
+  // A duct made from a lambda. Each step is one run of its loop, over as many elements as
+  // the input holds and the output has room for. Each element of the input is one of the
+  // output, so the demand downstream is the demand upstream.
+  final class Stage(loop: Loop) extends Duct[Data, Data]:
+    type Transport = Credit
+    type Upstream = Credit
+
+    def regulation: Credit is Regulation = Regulation.credit
+    def translate(demand: Credit): Credit = demand
+
+    def step
+      ( source: Region[Data] )
+      ( range: Interval in source.type )
+      ( target: Slate[Data] )
+      ( space: Interval in target.type )
+    :   Duct.Progress =
+
+      source.borrow[Duct.Progress](range): (input, origin, available) =>
+        target.borrow[Duct.Progress](space): (output, destination, room) =>
+          val length: Int = available.min(room)
+          loop.run(input, origin, output, destination, length)
+          Duct.Progress(length, length)
 
   // How a collected lane leaves its loop: see `protointernal.loop`.
   final class Collected(val data: Data)
@@ -68,4 +104,4 @@ object internal:
     ( inline body: Scope ?=> Lane[element] => result )
   :   Any =
 
-    ${protointernal.loop('{bound[collection, element, result](source, vectorizable)(body)})}
+    ${phalanx.protointernal.loop('{bound[collection, element, result](source, vectorizable)(body)})}

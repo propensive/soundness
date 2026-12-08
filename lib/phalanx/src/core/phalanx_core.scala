@@ -36,6 +36,7 @@ import scala.compiletime.summonFrom
 
 import anticipation.*
 import prepositional.*
+import zephyrine.*
 
 // The binder. It takes one collection into a loop and names one of its elements, as a `Lane`,
 // for the lambda; a binder inside another's lambda adds its collection to the same loop, so
@@ -64,3 +65,10 @@ extension [collection](inline source: collection)
 
       case _ =>
         phalanx.internal.binding[collection, element, result](source, vectorizable)(body)
+
+// A duct made from a lambda: a stage of a stream, each element of whose output is what the
+// lambda makes of the element at the same place in its input. The lambda is read as a loop
+// body is, and every step of the duct is one loop, over as much as it is given at a time.
+extension (duct: Duct.type)
+  transparent inline def simd[element](inline body: Lane[element] => Lane[element]): Any =
+    ${phalanx.protointernal.duct('body)}

@@ -455,6 +455,40 @@ object Tests extends Suite("simd", m"Phalanx tests"):
           found == earliest(size)(one(_) == 100) && rest == found.lay(0)(size - _.n0)
       . assert(_ == List())
 
+    suite(m"Ducts"):
+      test(m"A duct made from a lambda transforms every element of a stream"):
+        partwise: (size, part) =>
+          val output: Data =
+            Stream(chunks(1, size, part)).viaDuct(Duct.simd[Byte](byte => byte*3 + 1)).memoize
+
+          output.to[List] == expected(size)(one(_)*3 + 1)
+      . assert(_ == List())
+
+      test(m"A duct may choose each element by a condition"):
+        partwise: (size, part) =>
+          val stage = Duct.simd[Byte](byte => if byte < 0 then -byte else byte)
+          val output: Data = Stream(chunks(1, size, part)).viaDuct(stage).memoize
+
+          output.to[List] ==
+            expected(size)(index => if one(index) < 0 then -one(index) else one(index))
+      . assert(_ == List())
+
+      test(m"A duct uses a value from outside its lambda"):
+        failures: size =>
+          val key: Byte = 0x5a
+          val output: Data = Duct.feed(data(1, size), Duct.simd[Byte](byte => byte ^ key))
+          output.to[List] == expected(size)(one(_) ^ 0x5a)
+      . assert(_ == List())
+
+      test(m"Two ducts in one pipeline"):
+        failures: size =>
+          val output: Data =
+            data(1, size).stream.viaDuct(Duct.simd[Byte](_ + 1)).viaDuct(Duct.simd[Byte](_*2))
+            . memoize
+
+          output.to[List] == expected(size)(index => (one(index) + 1)*2)
+      . assert(_ == List())
+
     suite(m"Refusals"):
       test(m"A lane cannot be what a loop gives"):
         demilitarize:
@@ -514,6 +548,13 @@ object Tests extends Suite("simd", m"Phalanx tests"):
           cursor(1, 8, 4).simd(byte => (byte + 1).collect)
         . map(_.message.toString.contains("cannot be collected"))
       . assert(_ == List(true))
+
+      test(m"The lambda of a duct must give a lane"):
+        demilitarize:
+          Duct.simd[Byte](byte => (byte == 0).count)
+        . map(_.message.toString.contains("Lane"))
+        . to[Set]
+      . assert(_ == Set(true))
 
       test(m"A frozen collection cannot be stored into"):
         demilitarize:
