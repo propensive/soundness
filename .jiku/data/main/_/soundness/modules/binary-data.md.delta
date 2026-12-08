@@ -1,5 +1,8 @@
 jiku 2 release
 
+@ 0 1 0 19516ecf3de5c41910f349a4574eb6fc
++ The same call reads a record from an `Expanse`, such as an `Offheap` of memory-mapped bytes,
+
 @ 1 0 0 05379442125b483c0fa7601737add2cc
 + substitute Array[Byte]  Array[Byte]^
 

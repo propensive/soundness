@@ -9,6 +9,44 @@ jiku 2 release
 +       of a message on a live stream. It is the safe way to take what a scan over the lent
 +       region has dealt with.
 
+@ 0 1 0 1697104509eaad480ac7b84102fc11d4
++ entry .Offheap   an `Expanse` whose bytes are in memory, and are read where they lie: a mapped file, or bytes on the heap
+
+@ 0 3 0 1ca64f8c03ce12b2013b3f56a7def43a
++       narrower view of the same memory. An offheap belongs to a scope -- a file is mapped for
++       the length of a block -- so it is lent as a tracked `Offheap^`, and nothing loads from
++       memory which is no longer mapped. `Offheap(data)` is one over bytes which are already on
+
+@ 1 0 0 0904e64b384911781678950725daca05
++   entry #memory   the memory itself, as the platform's own type for it, or `Unset` if the view cannot give it
++       On the JVM the type is `java.lang.foreign.MemorySegment`, which a mapped file gives;
++       on Scala.js and Scala Native there is no such type, and every view gives `Unset`. It
++       is for code which has instructions of the platform's to run over the memory, as a
++       [SIMD loop](../modules/simd.md) has. It is good for as long as the view is, and is
++       read-only unless the view is a `Holding`.
+
+@ 0 1 0 19c4dcbb472ab02916a937b1469e605e
++     repeated section of `count` records as an array. On an `Expanse`, such as an `Offheap` of
+
+@ 0 1 0 1c20bcc328e8566b052a425d501b2b14
++ entry .Segment   the platform's own type for memory which need not be on the heap, which `Offheap#memory` gives
+
+@ 2 0 0 05f75a5b3e3bdc5b121c3e8a020f114f
++       On the JVM it is `java.lang.foreign.MemorySegment`. On Scala.js and Scala Native there
++       is no such type, and it has no values.
++
++ entry .Holding   an `Offheap` which can be changed where it lies: stored to at an offset, and expanded
++   detail
+
+@ 0 1 0 0d8f4cf87083945e1a83c5e80dcf998d
++ entry .Viewable   the typeclass of a value whose bytes can be lent as an `Offheap` for the length of a block
+
+@ 0 1 0 1afb2bdfbaa1258f1fc651d1dd3496e9
++       already on the heap, and an offheap which is already in hand. A format which is read in
+
+@ 0 1 0 1f5a413d6ebc3f1a1294b0883652e9e3
++   entry #view   lends the value's bytes as an `Offheap`
+
 @ 1 0 0 0b9619a73547aee1138cd0b121d126c2
 +   entry #rebuild   as `hold`, lending two empty holdings besides, for what a block keeps while it makes the value's bytes anew
 +       Beside a file the two are files, which are deleted when the block ends; for anything

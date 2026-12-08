@@ -43,4 +43,4 @@ import prepositional.*
 // a name which is published again and again -- offer to open it as a form, when the lender is
 // itself a capability, and so cannot be what a typeclass is an instance for. The form is.
 trait Surveyable extends Typeclass, Operable, Resultant:
-  def survey[result](view: Terrain^, flags: List[Operand])(block: (Result^) ?=> result): result
+  def survey[result](view: Offheap^, flags: List[Operand])(block: (Result^) ?=> result): result

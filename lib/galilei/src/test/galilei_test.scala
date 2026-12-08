@@ -662,6 +662,10 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
           unsafely(viewFile.mapped(_.size))
         . check(_ == 16L)
 
+        test(m"A mapped view gives the memory its bytes lie in"):
+          unsafely(viewFile.mapped(_.memory.present))
+        . check(_ == true)
+
         test(m"A mapped view loads a byte"):
           unsafely(viewFile.mapped(_.u8(10L)))
         . check(_ == 0x41)
@@ -764,7 +768,7 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
         test(m"A mapped view cannot escape its scope"):
           demilitarize:
             import strategies.throwUnsafely
-            val escaped: Terrain^ = viewFile.mapped(identity(_))
+            val escaped: Offheap^ = viewFile.mapped(identity(_))
           . map(_.message)
         . check(_.exists(_.tt.contains(t"outlives its scope")))
 
@@ -797,7 +801,7 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
         val otherFile: Path on Linux = unsafely(publishRoot / "other")
         val absentFile: Path on Linux = unsafely(publishRoot / "absent")
 
-        def text(view: Terrain^): Text = view.read(0L, view.size.toInt).utf8
+        def text(view: Offheap^): Text = view.read(0L, view.size.toInt).utf8
 
         test(m"Publishing writes the encoded value under the name"):
           unsafely:
@@ -910,17 +914,17 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
 
         test(m"An observer opens its version as the form it was given"):
           // A form which is read in place: here, the first bytes of the view, as a number.
-          given surveyable: (Text is Surveyable by Nothing to Terrain) = new Surveyable:
+          given surveyable: (Text is Surveyable by Nothing to Offheap) = new Surveyable:
             type Self = Text
             type Operand = Nothing
-            type Result = Terrain
+            type Result = Offheap
 
-            def survey[result](view: Terrain^, flags: List[Nothing])(block: (Terrain^) ?=> result)
+            def survey[result](view: Offheap^, flags: List[Nothing])(block: (Offheap^) ?=> result)
             :   result =
 
               block(using view)
 
-          unsafely(indexFile.observe[Text](_.open() { (view: Terrain^) ?=> view.size }))
+          unsafely(indexFile.observe[Text](_.open() { (view: Offheap^) ?=> view.size }))
         . check(_ > 0L)
 
     suite(m"Changing a file in place"):

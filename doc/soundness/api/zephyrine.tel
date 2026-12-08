@@ -887,18 +887,24 @@ entry .Malleable   an `Expanse` whose bytes may also be replaced in place, as a 
       The region is fixed: `write` may not extend beyond `size`.
   entry #write   replaces the bytes at `offset` with `data`
 
-entry .Terrain   an `Expanse` whose bytes are in memory, and are read where they lie: a mapped file, or bytes on the heap
+entry .Offheap   an `Expanse` whose bytes are in memory, and are read where they lie: a mapped file, or bytes on the heap
   detail
       Integers are loaded at any offset, little-endian, with no copy, and a `slice` is a
-      narrower view of the same memory. A terrain belongs to a scope -- a file is mapped for
-      the length of a block -- so it is lent as a tracked `Terrain^`, and nothing loads from
-      memory which is no longer mapped. `Terrain(data)` is one over bytes which are already on
+      narrower view of the same memory. An offheap belongs to a scope -- a file is mapped for
+      the length of a block -- so it is lent as a tracked `Offheap^`, and nothing loads from
+      memory which is no longer mapped. `Offheap(data)` is one over bytes which are already on
       the heap.
   entry #u8   the unsigned byte at an offset, as an `Int`
   entry #u16   the unsigned 16-bit integer at an offset, as an `Int`
   entry #u32   the unsigned 32-bit integer at an offset, as a `Long`
   entry #u64   the 64-bit integer at an offset, as a `Long`
   entry #i32   the 32 bits at an offset as a signed `Int`
+  entry #memory   the memory itself, as the platform's own type for it, or `Unset` if the view cannot give it
+      On the JVM the type is `java.lang.foreign.MemorySegment`, which a mapped file gives;
+      on Scala.js and Scala Native there is no such type, and every view gives `Unset`. It
+      is for code which has instructions of the platform's to run over the memory, as a
+      [SIMD loop](../modules/simd.md) has. It is good for as long as the view is, and is
+      read-only unless the view is a `Holding`.
   entry #slice   a view of part of the memory, sharing it and its lifetime
   entry #same   whether the bytes at an offset are those of some `Data`, compared in place
   entry #compare   the order of some bytes relative to some `Data`, compared in place, a proper prefix sorting first
@@ -952,7 +958,7 @@ entry .Structural   the typeclass of a type with a fixed layout in bytes: a reco
 entry .unpack   reads a record of fixed layout from `Data`, or from an `Expanse`, at an offset
     `data.unpack[T](offset)` checks once that the whole record is there, raising
     `Structural.Error` if it is not, and then loads it. `data.unpack[T](offset, count)` reads a
-    repeated section of `count` records as an array. On an `Expanse`, such as a `Terrain` of
+    repeated section of `count` records as an array. On an `Expanse`, such as an `Offheap` of
     mapped memory, the offset is a `Long`, and only the record's own bytes are read.
 
 entry .pack   the bytes of a value of fixed layout: exactly as many as its layout is wide
@@ -968,7 +974,12 @@ entry .byteOrders   the byte orders, each a given to import by name where a layo
 entry .layoutInternal   the macro behind `Structural.derived`, and the stores it expands to
   hidden
 
-entry .Holding   a `Terrain` which can be changed where it lies: stored to at an offset, and expanded
+entry .Segment   the platform's own type for memory which need not be on the heap, which `Offheap#memory` gives
+  detail
+      On the JVM it is `java.lang.foreign.MemorySegment`. On Scala.js and Scala Native there
+      is no such type, and it has no values.
+
+entry .Holding   an `Offheap` which can be changed where it lies: stored to at an offset, and expanded
   detail
       What a format which is kept and altered in place is altered through: a file mapped for
       writing by the one process which owns it (galilei's `hold`), or bytes on the heap
@@ -985,12 +996,12 @@ entry .Holding   a `Terrain` which can be changed where it lies: stored to at an
   entry #expand   makes the holding at least a given size, the new bytes zero; it never shrinks
   entry #flush   makes what has been stored durable, where there is a file for it to be durable in
 
-entry .Viewable   the typeclass of a value whose bytes can be lent as a `Terrain` for the length of a block
+entry .Viewable   the typeclass of a value whose bytes can be lent as an `Offheap` for the length of a block
   detail
       A path is `Viewable`, its file being mapped for the block; so are an image which is
-      already on the heap, and a terrain which is already in hand. A format which is read in
+      already on the heap, and an offheap which is already in hand. A format which is read in
       place is opened from any of them alike.
-  entry #view   lends the value's bytes as a `Terrain`
+  entry #view   lends the value's bytes as an `Offheap`
   entry #hold   lends the value's bytes for changing, as a `Holding`, or answers `otherwise` if they cannot be changed
       A file is mapped for writing under an exclusive lock, and a holding in hand is lent as it
       is; bytes which are immutable, like anything which does not say otherwise, answer

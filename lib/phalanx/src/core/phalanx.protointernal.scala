@@ -223,8 +223,8 @@ object protointernal:
       // the loop takes it a group at a time.
       stride:     Int            = 1,
 
-      // Whether the collection lends a segment of memory, and not an array: it is then what
-      // stands in the place of the array, and is read and written through `Vectors.offheap`.
+      // Whether the collection is an `Offheap`, and not one which lends an array: it is then
+      // what stands in the place of the array, and is read and written through itself.
       foreign:    Boolean        = false )
 
   case class Plan
@@ -1139,7 +1139,7 @@ object protointernal:
             halt(151, 7, message, collection.position)
 
           sequential = parts
-          val remote: Boolean = Vectors.foreign(instance)
+          val remote: Boolean = instance.tpe <:< Type[Vectorizable.Detached]
 
           binders =
             List.append(binders, Binder(collection, instance, Unset, form, order, lane, 1, remote))
@@ -1236,13 +1236,13 @@ object protointernal:
 
           halt(151, 5, message, tree.position)
 
-        // A segment of memory may be the one another collection lends, by another name, and
-        // cannot be told from it or copied as an array is.
+        // An `Offheap` may be the memory of another collection, by another name, and cannot
+        // be told from it or copied as an array is.
         if remote(lane, binders) && List.size(stores) > 0 then
           val message =
             m"""
-              a loop which reads the neighbors of bytes lent as a segment of memory stores
-              into nothing: sweep what it makes, or reduce it
+              a loop which reads the neighbors of the bytes of an `Offheap` stores into
+              nothing: sweep what it makes, or reduce it
             """
 
           halt(151, 5, message, tree.position)
@@ -1265,14 +1265,19 @@ object protointernal:
       def refused: Nothing =
         val message =
           m"""
-            this collection cannot be stored into: it is `Offheap`, so a loop may read it,
-            but it is not `Offheap.Updatable`
+            this collection cannot be stored into: it is an `Offheap`, which a loop may read,
+            and only one which is a `Holding` is stored into
           """
 
         halt(151, 5, message, collection.position)
 
-      if binder.foreign then Vectors.updater(collection).or(refused)
-      else collection.tpe.widen.absolve match
+      // An `Offheap` is stored into if it is a `Holding`, which its type says: the instance
+      // is then only a mark that it is.
+      def holding: Term =
+        if collection.tpe.widen <:< Type[Holding] then '{phalanx.internal.offheap}.untyped
+        else refused
+
+      if binder.foreign then holding else collection.tpe.widen.absolve match
         case '[collection] => binder.lane.or(element(binder.kind)).absolve match
           case '[element] =>
             Expr.summon[Updatable.For[collection, element]].map(_.untyped).getOrElse:
@@ -1957,7 +1962,7 @@ object protointernal:
 
     recur(plan.binders, lane)
 
-  // Whether the collection of a lane lends a segment of memory, and not an array.
+  // Whether the collection of a lane is an `Offheap`, and not one which lends an array.
   def foreign(plan: Plan, lane: Int): Boolean =
     def recur(binders: List[Binder], index: Int): Boolean = binders match
       case head :: tail => if index == 0 then head.foreign else recur(tail, index - 1)
@@ -1965,10 +1970,10 @@ object protointernal:
 
     recur(plan.binders, lane)
 
-  // The object whose `load8`, `store8` and the rest read and write what the collection of a
-  // lane lends: an array, or a segment of memory.
+  // The object whose `load8`, `store8` and the rest read and write what stands for the
+  // collection of a lane: an array, or an `Offheap`.
   def reader(plan: Plan, lane: Int)(using Quotes): Term =
-    if foreign(plan, lane) then Vectors.offheap else '{phalanx.internal}.untyped
+    if foreign(plan, lane) then '{phalanx.internal.offheap}.untyped else '{phalanx.internal}.untyped
 
   // Whether a loop takes any of its collections a group at a time.
   def grouping(plan: Plan): Boolean =
@@ -2271,7 +2276,8 @@ object protointernal:
       protointernal.element(source).absolve match
         case '[source] =>
           val loaded: Term =
-            if foreign(plan, lane) then Vectors.offheap.call("load8".tt)(array, place.untyped)
+            if foreign(plan, lane)
+            then '{phalanx.internal.offheap}.untyped.call("load8".tt)(array, place.untyped)
             else '{${array.narrow[scala.Array[source]].expr}($place)}.untyped
 
           converted(source, order, kind, loaded).narrow[element].expr
@@ -2431,7 +2437,7 @@ object protointernal:
                     val written: Term =
                       if !foreign(plan, store.lane)
                       then target.call("update".tt)(place.untyped, suited)
-                      else Vectors.offheap.call("store8".tt)(target, place.untyped, suited)
+                      else reader(plan, store.lane).call("store8".tt)(target, place.untyped, suited)
 
                     written.narrow[Unit].expr
 
@@ -2791,7 +2797,8 @@ object protointernal:
       constants:    List[Expr[element]],
       accumulators: List[Accumulator],
       base:         Expr[Int],
-      vector:       Boolean )
+      vector:       Boolean,
+      memories:     List[Optional[Term]] = List() )
     ( conclusion: Expr[result] )
     ( using Quotes )
   :   Expr[result] =
@@ -2800,7 +2807,8 @@ object protointernal:
       val vectors: Expr[Unit] =
         if !vector then '{()} else
           Vectors.loop[element]
-            ( plan, arrays, targets, offsets, length, constants, accumulators, index, base )
+            ( plan, arrays, targets, offsets, length, constants, accumulators, index, base,
+              memories )
 
       val proceed: Expr[Boolean] = continuing(plan, accumulators).or('{true})
       val position: Expr[Int] = index.read
@@ -2833,7 +2841,7 @@ object protointernal:
                   ${index.assign('{${index.read} + 1})}
             }
 
-      // A segment of memory is not read a word at a time: only an array is.
+      // An `Offheap` is not read a word at a time: only an array is.
       val words: Expr[Unit] = if vector then '{()} else scan(plan).lay('{()}): scan =>
         if foreign(plan, scanned(scan)) then '{()} else wordwise(scan)
 
@@ -2866,13 +2874,15 @@ object protointernal:
       offsets:   List[Expr[Int]],
       length:    Expr[Int],
       constants: List[Expr[element]],
-      vector:    Boolean )
+      vector:    Boolean,
+      memories:  List[Optional[Term]] = List() )
     ( using Quotes )
   :   Expr[result] =
 
     accumulating[result](initials(plan)): accumulators =>
       window[element, result]
-        ( plan, arrays, targets, offsets, length, constants, accumulators, '{0}, vector )
+        ( plan, arrays, targets, offsets, length, constants, accumulators, '{0}, vector,
+          memories )
         ( outcome[element, result](plan, accumulators, length) )
 
   // The kernel which runs, of the two for collections which are all there.
@@ -2886,8 +2896,42 @@ object protointernal:
     ( using Quotes )
   :   Expr[result] =
 
+    // Whether every collection of the loop lends an array.
+    def grounded(binders: List[Binder]): Boolean = binders match
+      case head :: tail => !head.foreign && grounded(tail)
+      case _            => true
+
+    def plain(vector: Boolean, memories: List[Optional[Term]]): Expr[result] =
+      kernel[element, result]
+        ( plan, arrays, targets, offsets, length, constants, vector, memories )
+
+    // The vector kernel of a loop which has an `Offheap` among its collections reads and
+    // writes the memory which the `Offheap` gives. One which gives none leaves the loop to
+    // take one element at a time. The memory is asked for, and not lent to a lambda which
+    // the kernel would run inside: so deep in calls, the JIT compiler no longer makes the
+    // Vector API's own methods part of the loop, which then runs five times slower.
+    def lent(lane: Int, pending: List[Term], memories: List[Optional[Term]]): Expr[result] =
+      pending match
+        case array :: tail =>
+          if !foreign(plan, lane) then lent(lane + 1, tail, List.append(memories, Unset)) else
+            val view: Expr[Offheap] = array.narrow[Offheap].expr
+
+            def inside(memory: Expr[zephyrine.Segment]): Expr[result] =
+              lent(lane + 1, tail, List.append(memories, memory.untyped))
+
+            ' {
+                $view.memory.lay(${plain(false, List())}): memory =>
+                  val segment: zephyrine.Segment = memory
+                  ${inside('segment)}
+              }
+
+        case _ =>
+          plain(true, memories)
+
     chosen[result](plan, length): vector =>
-      kernel[element, result](plan, arrays, targets, offsets, length, constants, vector)
+      if !vector then plain(false, List())
+      else if !grounded(plan.binders) then lent(0, arrays, List())
+      else plain(true, List())
 
   // What a loop which reads neighbors needs before it runs. The distances are evaluated,
   // once; how far they reach behind the position and ahead of it is worked out from them;
@@ -3064,13 +3108,31 @@ object protointernal:
 
             . narrow[result].expr
 
-          // A collection which lends a segment of memory lends it whole: the loop begins at
-          // its first byte.
+          // An `Offheap` stands for itself in the loop, whole: the loop begins at its first
+          // byte. It is lent as a `Holding` if the loop stores into it.
           def remote: Expr[result] =
-            Vectors.lent[result](binder.instance, binder.collection, binder.updater):
-              (segment, length) =>
-                val target: Optional[Term] = binder.updater.let(_ => segment)
-                within(segment, target, '{0}, length)
+            def writing: Expr[Any] =
+              ' {
+                  (view: Holding^) =>
+                    val length: Int = Math.toIntExact(view.size)
+                    ${within('view.untyped, 'view.untyped, '{0}, 'length)}
+                }
+
+            def reading: Expr[Any] =
+              ' {
+                  (view: Offheap^) =>
+                    val length: Int = Math.toIntExact(view.size)
+                    ${within('view.untyped, Unset, '{0}, 'length)}
+                }
+
+            val lambda: Term = (if binder.updater.present then writing else reading).untyped
+
+            val method: Text = if binder.updater.present then "held".tt else "viewed".tt
+
+            Term.Apply
+              ( '{phalanx.internal}.untyped.call(method, Type[result])(binder.collection), lambda )
+
+            . narrow[result].expr
 
           if binder.foreign then remote else binder.updater.lay(reading)(entrusted(_))
 

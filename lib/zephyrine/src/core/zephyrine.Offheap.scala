@@ -33,14 +33,15 @@
 package zephyrine
 
 import anticipation.*
+import vacuous.*
 
-object Terrain:
+object Offheap:
   // A view of bytes which are already on the heap, for reading a format designed for mapped
   // memory out of `Data` -- a message, a fixture, an image not yet written to a file. It
   // captures nothing, since `Data` is immutable and owned by nobody.
-  def apply(data: Data): Terrain = Heap(data, 0, data.length)
+  def apply(data: Data): Offheap = Heap(data, 0, data.length)
 
-  private final class Heap(data: Data, start: Int, extent: Int) extends Terrain:
+  private final class Heap(data: Data, start: Int, extent: Int) extends Offheap:
     def size: Long = extent.toLong
 
     private inline def at(offset: Long, width: Long): Int =
@@ -55,7 +56,7 @@ object Terrain:
     def u64(offset: Long): Long = data.u64(at(offset, 8L))
     def i32(offset: Long): Int = data.i32(at(offset, 4L))
 
-    def slice(offset: Long, length: Long): Terrain^{this} =
+    def slice(offset: Long, length: Long): Offheap^{this} =
       Heap(data, at(offset, length), length.toInt)
 
     def read(offset: Long, length: Int): Data =
@@ -82,7 +83,7 @@ object Terrain:
 // An `Expanse` whose bytes are in memory -- those of a memory-mapped file, above all -- so that
 // values are *loaded* from it in place, where an expanse can only `read` a copy onto the heap.
 // Formats designed for random access (an index, a table of fixed-width rows) are parsed
-// directly out of a `Terrain`, so that several processes mapping one file share a single copy of
+// directly out of an `Offheap`, so that several processes mapping one file share a single copy of
 // it in the page cache. It is read-only.
 //
 // Integers are little-endian, whatever the platform, and may be loaded from any offset; no
@@ -90,15 +91,15 @@ object Terrain:
 // is met with an exception rather than an out-of-bounds load.
 //
 // A view is lent, not given: whoever provides one owns the memory behind it, and passes the
-// view as a tracked `Terrain^` for a scope, at whose end the memory is unmapped. Capture
+// view as a tracked `Offheap^` for a scope, at whose end the memory is unmapped. Capture
 // checking keeps the view -- and every `slice` of it, which captures it -- from outliving that
-// scope; code which receives one declares it as `Terrain^` likewise. Being read-only, a view
+// scope; code which receives one declares it as `Offheap^` likewise. Being read-only, a view
 // may be shared between threads.
 //
 // The bytes are as stable as their source: a file which is replaced by renaming a new one over
 // it (and never rewritten in place) presents the same bytes for as long as it stays mapped, and
 // a provider need not defend against anything else.
-trait Terrain extends Expanse:
+trait Offheap extends Expanse:
 
   def u8(offset: Long): Int
   def u16(offset: Long): Int
@@ -108,8 +109,15 @@ trait Terrain extends Expanse:
   // The 32-bit word at `offset` as a signed `Int`: `u32` without the widening.
   def i32(offset: Long): Int
 
+  // The memory itself, as the platform's own type for it, if the platform has one and these
+  // bytes lie in a value of it: for code which has instructions of the platform's to run
+  // over it, as a loop of vector instructions has. It is good for as long as the view is, and
+  // no longer; and it is read-only unless the view is a `Holding`. A view which cannot give
+  // it gives `Unset`, as every view does on a platform which has no such type.
+  def memory: Optional[Segment] = Unset
+
   // A view of `length` bytes from `offset`, sharing this view's memory and its lifetime.
-  def slice(offset: Long, length: Long): Terrain^{this}
+  def slice(offset: Long, length: Long): Offheap^{this}
 
   // `read`, an expanse's one operation, copies `length` bytes from `offset` onto the heap, for
   // when they must become a value which outlives the view -- a `Text`, say.

@@ -1,6 +1,15 @@
 jiku 2 language
 
-@ 0 9 0 0ccdbc369a6ab185079e5eb2dd3d6b63
+! `Terrain(data)` is a view of bytes which are already in memory, for reading a format which is
+! designed for a mapped file from `Data` instead. A path is `Viewable`, the typeclass of a value
+! which can lend a view of its bytes, so a format which is read in place is opened straight from
+! its file. [RaTEL](tel.md#ratel) is such a format, a TEL document laid out so that one record is
+! found without reading the rest, and `file.open[Ratel]()` maps the file for the length of its
+! block. A file which is read through `Viewable` is mapped under a shared lock, where `mapped`
+! takes none: any number of readers hold it together, and it is `Busy` while a `hold` of the
+! same file lasts, as a `hold` is while any reader does. The lock is taken on the JVM; on Scala
+! Native the file is mapped without one.
+@ 0 9 0 088a5ee5e300ec201bbdd2eed5f9530e
 + `Terrain(data)` — представление байтов, которые уже находятся в памяти, чтобы читать формат,
 + рассчитанный на отображённый файл, вместо этого из `Data`. Путь является `Viewable` — это класс
 + типов значения, которое может предоставить на время представление своих байтов, — поэтому формат,

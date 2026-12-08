@@ -335,8 +335,8 @@ Out.println(middle.utf8)
 Out.println(file.read[Text])
 ```
 
-`mapped` maps a whole file for reading, and lends a `Terrain` view of it for the length of a
-block. A `Terrain` is an `Expanse`, with its `size` and its copying `read`, whose bytes are in
+`mapped` maps a whole file for reading, and lends an `Offheap` view of it for the length of a
+block. An `Offheap` is an `Expanse`, with its `size` and its copying `read`, whose bytes are in
 memory. Nothing is copied: integers are loaded from the mapped memory in place, little-endian
 and at any offset, and a `slice` is a narrower view of the same memory. Several processes
 which map one file share a single copy of it, in the operating system's page cache, which is
@@ -374,7 +374,7 @@ row  `compare`  the order of some bytes relative to some `Data`, compared in pla
 
 The file is unmapped when the block ends. The view, and every slice of it, is a [capability]
 confined to the block, so a load from memory which is no longer mapped cannot be written. A
-method which receives a view declares it as `Terrain^`. The same loads are
+method which receives a view declares it as `Offheap^`. The same loads are
 available on `Data`, with a big-endian `u16be`, `i32be`, `u32be` and `u64be` beside them, so a
 parser reads a format the same way from either.
 
@@ -383,7 +383,7 @@ place: a view goes on seeing the file it mapped, unchanged, for as long as it is
 is available on the JVM and on Scala Native; WASI has no memory mapping, and reports
 `Unsupported`.
 
-`Terrain(data)` is a view of bytes which are already in memory, for reading a format which is
+`Offheap(data)` is a view of bytes which are already in memory, for reading a format which is
 designed for a mapped file from `Data` instead. A path is `Viewable`, the typeclass of a value
 which can lend a view of its bytes, so a format which is read in place is opened straight from
 its file. [RaTEL](tel.md#ratel) is such a format, a TEL document laid out so that one record is
@@ -393,7 +393,7 @@ takes none: any number of readers hold it together, and it is `Busy` while a `ho
 same file lasts, as a `hold` is while any reader does. The lock is taken on the JVM; on Scala
 Native the file is mapped without one.
 
-`hold` maps a whole file for changing where it lies, and lends a `Holding`: a `Terrain` which
+`hold` maps a whole file for changing where it lies, and lends a `Holding`: an `Offheap` which
 is stored to as well as loaded from. `set8`, `set16`, `set32` and `set64` store an integer at
 an offset, `write` stores some `Data`, `zero` clears a range and `move` copies one within the
 file, and `expand` makes the holding longer, and the file with it. A file which is not there is
@@ -449,7 +449,7 @@ Out.println(file.read[Text])
 ```
 
 `observe` gives an `Observer`, which reads what the owner publishes. Its `map` lends a
-`Terrain` view of the version it holds, and its `refresh` moves it to the version which the
+`Offheap` view of the version it holds, and its `refresh` moves it to the version which the
 name now leads to, and says whether there was one:
 
 ```scala fuel

@@ -34,7 +34,6 @@ package phalanx
 
 import scala.quoted.{Expr, Quotes}
 
-import fulminate.*
 import gigantism.*
 import vacuous.*
 
@@ -47,22 +46,6 @@ object Vectors:
   // than one kind.
   val widths: Boolean = false
 
-  // Whether a collection lends a segment of memory, and not an array: none does here.
-  def foreign(instance: Term)(using Quotes): Boolean = false
-
-  // The object which reads and writes a segment of memory: there is none here, so it is the
-  // one which reads and writes an array, and is never asked to.
-  def offheap(using Quotes): Term = '{phalanx.internal}.untyped
-
-  def updater(collection: Term)(using Quotes): Optional[Term] = Unset
-
-  def lent[result: Lucid](instance: Term, collection: Term, updater: Optional[Term])
-    ( within: (Term, Expr[Int]) => Expr[result] )
-    ( using Quotes )
-  :   Expr[result] =
-
-    halt(151, 10, m"only a JVM has collections which lend a segment of memory")
-
   def loop[element: Lucid]
     ( plan:         protointernal.Plan,
       arrays:       List[Term],
@@ -72,7 +55,8 @@ object Vectors:
       constants:    List[Expr[element]],
       accumulators: List[protointernal.Accumulator],
       index:        protointernal.Variable[Int],
-      base:         Expr[Int] )
+      base:         Expr[Int],
+      memories:     List[Optional[Term]] )
     ( using Quotes )
   :   Expr[Unit] =
 

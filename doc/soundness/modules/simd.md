@@ -695,26 +695,34 @@ The loop reads only what was lent, and does not move the cursor. A `Slate`, the 
 is given for its output, is taken into a loop in the same way, as `slate.simd(space)`, and
 can be stored into; a `Region` cannot.
 
-On the JVM, memory which is not on the heap is a collection of bytes too: a file which has
-been mapped into memory, or memory which another language allocated. A
-`java.lang.foreign.MemorySegment` is taken into a loop as an array of bytes is, and the loop
-reads it where it lies:
+Bytes which are not on the heap are a collection too. An `Offheap` is a view of bytes
+wherever they lie: those of a [file which is mapped into memory](filesystem.md), above all. A
+loop takes one as it takes an array of bytes, and reads it in place, without copying any of it
+onto the heap:
 
 ```scala
-val segment: java.lang.foreign.MemorySegment =
-  java.lang.foreign.Arena.ofAuto().nn.allocate(1024L).nn
+val play: Offheap = Offheap(lines)
 
-segment.simd(byte => byte() = byte.index)
-val noughts: Int = segment.simd(byte => (byte == 0).count)
-val largest: Int = segment.simd(_.littleEndian[Int].maximum).or(0)
+val breaks: Int = play.simd(byte => (byte == '\n').count)
+val widest: Int = play.simd(_.littleEndian[Short].int.maximum).or(0)
 ```
 
-Such a collection is `Offheap`, a kind of `Vectorizable` which lends a segment of memory in
-place of an array, and a type of one's own which holds a segment can be given an instance. A
-loop stores into one which is `Offheap.Updatable` as well. A segment of memory is both, and
-whether it may in fact be written is the segment's own to say: a store into a read-only
-segment fails when the loop runs. A loop takes a segment of fewer than 2³¹ bytes, and a longer
-one is taken a slice at a time.
+An `Offheap` is read-only. A `Holding` is an `Offheap` which can be changed where it lies, and
+a loop stores into one as it stores into an exclusive array. No instance of `Updatable` is
+asked for: that the collection is a `Holding` is enough.
+
+```scala
+val draft: Holding = Holding(lines)
+
+draft.simd: byte =>
+  if byte >= 'a' && byte <= 'z' then byte() = byte - 32
+```
+
+Where an `Offheap` can give the memory its bytes are in, as a mapped file on the JVM does,
+the loop runs its vector instructions over that memory. Where it cannot, as on Scala.js and
+Scala Native, or for the views above, which are of bytes on the heap, the loop takes one
+element at a time. A loop takes an `Offheap` of fewer than 2³¹ bytes, and a longer one is
+taken a slice at a time.
 
 A type which is a primitive underneath can be the element of a lane if it is `Broadcastable`,
 which says which primitive it is, and whether its values are signed numbers, unsigned numbers

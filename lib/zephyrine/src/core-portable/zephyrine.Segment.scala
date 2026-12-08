@@ -30,7 +30,8 @@
 ┃                                                                                                  ┃
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
                                                                                                   */
-package soundness
+package zephyrine
 
-// The JVM half of Phalanx: the collections which lend a segment of memory, which only a JVM has.
-export phalanx.Offheap
+// The platform's own type for a stretch of memory which need not be on the heap. This
+// platform has none, so there is no value of this type, and no `Offheap` gives one.
+final class Segment private ()

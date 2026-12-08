@@ -47,7 +47,7 @@ import zephyrine.*
 //
 // Reading is all that an instance offers. A collection whose lane a loop stores into must be
 // `Updatable` as well.
-object Vectorizable extends VectorizablePlatform:
+object Vectorizable:
   // A collection which is all there at once, whose array is lent to the loop to read. Several
   // of these can be in one loop, each read at the same position.
   trait Contiguous extends Vectorizable:
@@ -62,6 +62,17 @@ object Vectorizable extends VectorizablePlatform:
   // the parts of two would not line up.
   trait Chunked extends Vectorizable:
     def relay(source: Self^)(lambda: (scala.Array[Operand], Int, Int) => Int): Unit
+
+  // A collection of bytes which need not be in an array on the heap: an `Offheap`, such as
+  // a file which is mapped into memory. It is all there at once, and can share a loop with
+  // others. The loop reads it where it lies, through the `Offheap` itself, and with vector
+  // instructions wherever the `Offheap` lends its memory; and stores into it if it is a
+  // `Holding`, which needs no instance of `Updatable`.
+  trait Detached extends Vectorizable
+
+  // Bytes which lie wherever an `Offheap` has them.
+  given offheap: [captures^, offheap <: Offheap^{captures}] => offheap is Detached:
+    type Operand = Byte
 
   // An array of any primitive type, frozen or not. Which of those types a loop can be
   // compiled for is the macro's to say.

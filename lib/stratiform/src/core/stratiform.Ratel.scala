@@ -81,7 +81,7 @@ object Ratel:
   // An image is `Viewable`, as the view of its bytes where they lie on the heap, so it is
   // opened as a file which holds it is.
   given viewable: [ratel <: Ratel] => ratel is Viewable:
-    def view[result](value: ratel)(lambda: Terrain^ => result): result = lambda(value.terrain)
+    def view[result](value: ratel)(lambda: Offheap^ => result): result = lambda(value.offheap)
 
   // Anything `Viewable` -- a path, an image, a view -- is opened as `Ratel` for reading in
   // place: `file.open[Ratel]()`. The reader is given to the block, and to nothing beyond it.
@@ -110,7 +110,7 @@ object Ratel:
       type Operand = Ratel.Flag
       type Result = Reader
 
-      def survey[result](view: Terrain^, flags: List[Ratel.Flag])(block: (Reader^) ?=> result)
+      def survey[result](view: Offheap^, flags: List[Ratel.Flag])(block: (Reader^) ?=> result)
       :   result =
 
         reading(view, Read, flags, Array.empty[Byte])(block)
@@ -123,7 +123,7 @@ object Ratel:
       type Operand = Ratel.Flag
       type Result = Reader
 
-      def survey[result](view: Terrain^, flags: List[Ratel.Flag])(block: (Reader^) ?=> result)
+      def survey[result](view: Offheap^, flags: List[Ratel.Flag])(block: (Reader^) ?=> result)
       :   result =
 
         reading(view, Read, flags, signatureOf[topic])(block)
@@ -200,14 +200,14 @@ object Ratel:
 
   // `expected` is the signature the image must carry, or nothing if any will do.
   private def reading[grants <: Grant, result]
-    ( view: Terrain^, mode: Mode granting grants, flags: List[Ratel.Flag], expected: Data )
+    ( view: Offheap^, mode: Mode granting grants, flags: List[Ratel.Flag], expected: Data )
     ( block: ((Reader & Granting[grants])^) ?=> result )
     ( using tactic: Tactic[Ratel.Error] )
   :   result =
 
     // An image which is read is not changed: one is changed through `owning`, below.
     if mode.atoms.has(Write) then fail(Error.Reason.Unwritable)
-    val terrain: Terrain^{view} = view
+    val offheap: Offheap^{view} = view
     val opening = inspected(view, flags)
 
     if expected.length > 0 && RatelBytes.order(expected, opening.signature) != 0
@@ -215,7 +215,7 @@ object Ratel:
 
     val reader = new Reader(opening) with Granting[grants]:
       type Topic = Unit
-      protected def view: Terrain^{this} = terrain
+      protected def view: Offheap^{this} = offheap
 
     if flags.has(Flag.Verify) then reader.verify()
     block(using reader)
@@ -234,7 +234,7 @@ object Ratel:
 
   // An image as its flags have it inspected: only an owner which asks to salvage one is given
   // one which is dirty.
-  private def inspected(view: Terrain^, flags: List[Ratel.Flag], owning: Boolean = false)
+  private def inspected(view: Offheap^, flags: List[Ratel.Flag], owning: Boolean = false)
     ( using Tactic[Ratel.Error] )
   :   Opening =
 
@@ -264,7 +264,7 @@ object Ratel:
 
     val editor = new RatelEditor(opening) with Granting[grants]:
       type Topic = Unit
-      protected def view: Terrain^{this} = held
+      protected def view: Offheap^{this} = held
       protected def holding: Holding^{this} = held
 
     editor.begin()
@@ -306,7 +306,7 @@ object Ratel:
       canonical:  Boolean                = false )
 
   private[stratiform] def open
-    ( view: Terrain^, codecs: Tel.Codec.Bindings = Tel.Codec.Bindings.all )
+    ( view: Offheap^, codecs: Tel.Codec.Bindings = Tel.Codec.Bindings.all )
     ( using Tactic[Ratel.Error] )
   :   Reader^{view} =
 
@@ -317,7 +317,7 @@ object Ratel:
   // and its signature, the directories of tables and indexes -- is checked here, in the order
   // the specification gives, and nothing else is read until it is asked for.
   private[stratiform] def inspect
-    ( view: Terrain^, codecs: Tel.Codec.Bindings, salvage: Boolean = false )
+    ( view: Offheap^, codecs: Tel.Codec.Bindings, salvage: Boolean = false )
     ( using Tactic[Ratel.Error] )
   :   Opening =
 
@@ -591,7 +591,7 @@ object Ratel:
     // The view the image is read from. It is a member which a reader of this module defines,
     // and not a parameter, since a parameter which is tracked would be part of the type of
     // every reader, and so of every member of a record which is read through one.
-    protected def view: Terrain^{this}
+    protected def view: Offheap^{this}
 
     // The brand of this reader, which every row it gives carries, as `Row of reader.Topic`:
     // a type which belongs to this reader alone, so that a row is read through the reader of
@@ -1420,9 +1420,9 @@ object Ratel:
       visited.containsKey(table) && visited.get(table).get(row)
 
   // A reader for this module's own use, whose brand nothing outside can name.
-  private final class Unbranded(terrain: Terrain^, opening: Opening) extends Reader(opening):
+  private final class Unbranded(offheap: Offheap^, opening: Opening) extends Reader(opening):
     type Topic = Unit
-    protected def view: Terrain^{this} = terrain
+    protected def view: Offheap^{this} = offheap
 
   // One record, read in place: a row of a table, or a struct whose members are flattened
   // into the row of the struct which holds it. A member is named by its keyword; one which
@@ -2791,4 +2791,4 @@ case class Ratel(data: Data):
   type Topic
 
   // A view of the image where it lies on the heap, for reading it without a file.
-  def terrain: Terrain = Terrain(data)
+  def offheap: Offheap = Offheap(data)

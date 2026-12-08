@@ -268,13 +268,13 @@ object RatelTests extends Suite("ratel", m"Stratiform RaTEL tests"):
       . assert(_ == t"First letter")
 
       test(m"the image passes verification"):
-        Ratel.open(Terrain(image)).verify()
+        Ratel.open(Offheap(image)).verify()
       . assert(_ == ())
 
     suite(m"Reading in place"):
       val element = Tel.Type.assign(folio, folioSchema, Tel.Validator.Registry.builtins, Tel.Codec.Bindings.all)
       val image: Ratel = folio.ratel(folioSchema)
-      val reader: Ratel.Reader = Ratel.open(image.terrain)
+      val reader: Ratel.Reader = Ratel.open(image.offheap)
       given reader.type = reader
       val plays = reader.root / t"play"
       def play(title: Text): Ratel.Row of reader.Topic =
@@ -423,7 +423,7 @@ object RatelTests extends Suite("ratel", m"Stratiform RaTEL tests"):
       . assert(_ >= 3)
 
       test(m"an image whose index is a deep tree passes verification"):
-        Ratel.open(Terrain(deep)).verify()
+        Ratel.open(Offheap(deep)).verify()
       . assert(_ == ())
 
       test(m"a key is found by a descent through the branches"):
@@ -443,7 +443,7 @@ object RatelTests extends Suite("ratel", m"Stratiform RaTEL tests"):
       . assert(_ == key(2*7919%1000, 400))
 
       test(m"a deep tree materialises to the model which was written"):
-        hex(Ratel.open(Terrain(deep)).materialise().bintel(catalogueSchema, Tel.Codec.Bindings.all))
+        hex(Ratel.open(Offheap(deep)).materialise().bintel(catalogueSchema, Tel.Codec.Bindings.all))
       . assert: bytes =>
           val element = Tel.Type.assign(entries(1000, 400), catalogueSchema)
           bytes == hex(element.bintel(catalogueSchema, Tel.Codec.Bindings.all))
@@ -453,7 +453,7 @@ object RatelTests extends Suite("ratel", m"Stratiform RaTEL tests"):
       . assert(_ == key(61, 600))
 
       test(m"an image with spilled entries passes verification"):
-        Ratel.open(Terrain(spilled)).verify()
+        Ratel.open(Offheap(spilled)).verify()
       . assert(_ == ())
 
       test(m"spilled entries are walked in the order of their keys"):
@@ -607,7 +607,7 @@ object RatelTests extends Suite("ratel", m"Stratiform RaTEL tests"):
       . assert(_ == 3L)
 
       test(m"a view of an image is opened"):
-        Terrain(image.data).open[Ratel]()(ratel.schema.name)
+        Offheap(image.data).open[Ratel]()(ratel.schema.name)
       . assert(_ == t"folio")
 
       test(m"an image is verified as it is opened"):
@@ -670,7 +670,7 @@ object RatelTests extends Suite("ratel", m"Stratiform RaTEL tests"):
             val element =
               Tel.Type.assign(testcase.source.read[Tel], schema, Tel.Validator.Registry.builtins, codecs)
 
-            val reader = Ratel.open(Terrain(Ratel.encode(element, schema, codecs).data), codecs)
+            val reader = Ratel.open(Offheap(Ratel.encode(element, schema, codecs).data), codecs)
             reader.verify()
             hex(reader.materialise().bintel(schema, codecs)) == hex(element.bintel(schema, codecs))
           . assert(_ == true)
@@ -681,7 +681,7 @@ object RatelTests extends Suite("ratel", m"Stratiform RaTEL tests"):
 
             val written = Ratel.encode(element, schema, codecs).data
             val target = Holding()
-            Ratel.open(Terrain(written), codecs).seal(target)
+            Ratel.open(Offheap(written), codecs).seal(target)
             same(committed(target), written)
           . assert(_ == true)
 
@@ -696,7 +696,7 @@ object RatelTests extends Suite("ratel", m"Stratiform RaTEL tests"):
       val leaf = pages(image, 0)
 
       test(m"an untouched image is sound"):
-        Ratel.open(Terrain(image)).verify()
+        Ratel.open(Offheap(image)).verify()
       . assert(_ == ())
 
       test(m"↯/t.5.26: the slot of a member which is absent, if it is not zero, is reported"):
@@ -905,7 +905,7 @@ object RatelTests extends Suite("ratel", m"Stratiform RaTEL tests"):
 
       test(m"↯/t.5.19: an encoding with no codec bound to it is refused"):
         val folioImage = folio.ratel(folioSchema)
-        capture[Ratel.Error](Ratel.open(folioImage.terrain, Tel.Codec.Bindings.none)).reason
+        capture[Ratel.Error](Ratel.open(folioImage.offheap, Tel.Codec.Bindings.none)).reason
       . assert(_ == Reason.CodecUnresolved)
 
       test(m"↯/t.5.20: bytes which a codec rejects fail their access"):
@@ -1067,7 +1067,7 @@ object RatelTests extends Suite("ratel", m"Stratiform RaTEL tests"):
         val revised: Tel =
           t"tel 1.0\n\nentry\n  name alpha\n\nentry\n  name beta\n  info  Second letter\n".read[Tel]
 
-        def info(view: Terrain, key: Text): Optional[Text] =
+        def info(view: Offheap, key: Text): Optional[Text] =
           view.open[Ratel]() { (ratel.root / t"entry").find(key).let(_.text(t"info")) }
 
         test(m"an image published under a name is read in place from the file"):
@@ -2008,7 +2008,7 @@ object RatelTests extends Suite("ratel", m"Stratiform RaTEL tests"):
           unsafely:
             val shut: Path on Local = directory / "catalogue.ratel"
             ledger.open[Ratel]()(ratel.seal(shut))
-            shut.mapped { terrain => same(terrain.read(0L, terrain.size.toInt), expected) }
+            shut.mapped { offheap => same(offheap.read(0L, offheap.size.toInt), expected) }
         . check(_ == true)
 
         test(m"the files which were spared for sealing it are gone"):

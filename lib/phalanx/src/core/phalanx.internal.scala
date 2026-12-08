@@ -133,6 +133,34 @@ object internal:
       target(count) = Ordinal.zerary(origin + java.lang.Long.numberOfTrailingZeros(bits))
       scatter(bits & (bits - 1L), origin, target, count + 1)
 
+  // Lends an `Offheap` to a loop which reads it, and a `Holding` to one which stores into it.
+  def viewed[result](view: Offheap^)(lambda: Offheap^{view} => result): result = lambda(view)
+  def held[result](holding: Holding^)(lambda: Holding^{holding} => result): result = lambda(holding)
+
+  // What `load8`, `store8` and the rest below are for an array, for bytes which lie wherever
+  // an `Offheap` has them: the loops which take one element at a time read and write through
+  // the `Offheap` itself, whose whole numbers have their least significant byte first.
+  object offheap:
+    inline def load8(view: Offheap^, place: Int): Byte = view.u8(place.toLong).toByte
+    inline def load16(view: Offheap^, place: Int): Short = view.u16(place.toLong).toShort
+    inline def load32(view: Offheap^, place: Int): Int = view.i32(place.toLong)
+    inline def load64(view: Offheap^, place: Int): Long = view.u64(place.toLong)
+
+    inline def store8(holding: Holding^, place: Int, value: Byte): Unit =
+      holding.set8(place.toLong, value.toInt)
+
+    inline def store16(holding: Holding^, place: Int, value: Short): Unit =
+      holding.set16(place.toLong, value.toInt)
+
+    inline def store32(holding: Holding^, place: Int, value: Int): Unit =
+      holding.set32(place.toLong, value.toLong)
+
+    inline def store64(holding: Holding^, place: Int, value: Long): Unit =
+      holding.set64(place.toLong, value)
+
+  inline def load8(bytes: scala.Array[Byte], place: Int): Byte = bytes(place)
+  inline def store8(bytes: scala.Array[Byte]^, place: Int, value: Byte): Unit = bytes(place) = value
+
   // The two, four or eight bytes of an array from `place` on, as one whole number, the least
   // significant byte first; and the bytes of such a number, stored there.
   inline def load16(bytes: scala.Array[Byte], place: Int): Short =

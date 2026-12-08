@@ -48,7 +48,7 @@ import simdBackends.adaptiveSimd
 import symbolism.*
 import temporaryDirectories.systemTemporaryDirectory
 import vacuous.*
-import zephyrine.{Cursor, Region, Words}
+import zephyrine.{Cursor, Offheap, Region, Words}
 
 // Whether a loop over lanes is worth having. Each row runs one loop over the same 64 KiB of
 // text three ways: as a Phalanx loop; as the plain loop over elements which anyone would write,
@@ -529,8 +529,9 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
 
     total
 
-  // Memory which is not on the heap: the same text, in a segment of memory of its own.
-  val remote: java.lang.foreign.MemorySegment =
+  // Bytes which are not on the heap: the same text, in a segment of memory of its own, read
+  // through an `Offheap` which gives that memory.
+  val segment: java.lang.foreign.MemorySegment =
     val segment = java.lang.foreign.Arena.global().nn.allocate(size.toLong).nn
     val byte = java.lang.foreign.ValueLayout.JAVA_BYTE.nn
     var index = 0
@@ -541,6 +542,22 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
 
     segment
 
+  val remote: Offheap = new Offheap:
+    private val byte = java.lang.foreign.ValueLayout.JAVA_BYTE.nn
+    def size: Long = segment.byteSize()
+
+    override def memory: Optional[zephyrine.Segment] = segment
+
+    def u8(offset: Long): Int = segment.get(byte, offset) & 0xff
+    def u16(offset: Long): Int = u8(offset) | (u8(offset + 1) << 8)
+    def i32(offset: Long): Int = u16(offset) | (u16(offset + 2) << 16)
+    def u32(offset: Long): Long = i32(offset) & 0xffffffffL
+    def u64(offset: Long): Long = u32(offset) | (u32(offset + 4) << 32)
+    def slice(offset: Long, length: Long): Offheap = this
+    def read(offset: Long, length: Int): Data = Array.tabulate(length)(index => u8(offset + index).toByte)
+    def same(offset: Long, data: Data): Boolean = false
+    def compare(offset: Long, length: Long, data: Data): Int = 0
+
   def remotePhalanx(): Int = remote.simd(byte => (byte == '\n').count)
 
   def remotePlain(): Int =
@@ -549,7 +566,7 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
     var index = 0
 
     while index < size do
-      if remote.get(byte, index.toLong) == '\n' then total += 1
+      if segment.get(byte, index.toLong) == '\n' then total += 1
       index += 1
 
     total

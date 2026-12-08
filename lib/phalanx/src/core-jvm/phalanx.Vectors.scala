@@ -393,37 +393,6 @@ object Vectors:
   // than one kind.
   val widths: Boolean = true
 
-  // Whether a collection lends a segment of memory, and not an array.
-  def foreign(instance: Term)(using Quotes): Boolean = instance.tpe <:< Type[Offheap]
-
-  // The object which reads and writes a segment of memory, an element at a time.
-  def offheap(using Quotes): Term = '{phalanx.Offheap}.untyped
-
-  // The instance by which a collection which lends a segment is stored into, if it has one.
-  def updater(collection: Term)(using Quotes): Optional[Term] =
-    collection.tpe.widen.absolve match
-      case '[collection] =>
-        Expr.summon[Offheap.Updatable { type Self >: collection }].map(_.untyped).getOrElse(Unset)
-
-  // The rest of a loop, inside the lending of a segment: given the segment, and how many
-  // bytes it has.
-  def lent[result: Lucid](instance: Term, collection: Term, updater: Optional[Term])
-    ( within: (Term, Expr[Int]) => Expr[result] )
-    ( using Quotes )
-  :   Expr[result] =
-
-    val lambda =
-      ' {
-          (segment: MemorySegment^) =>
-            val length: Int = Math.toIntExact(segment.byteSize())
-            ${within('segment.untyped, 'length)}
-        }
-
-    val lender: Term = updater.lay(instance.call("lend".tt, Type[result])(collection)): updater =>
-      updater.call("entrust".tt, Type[result])(collection)
-
-    Term.Apply(lender, lambda.untyped).narrow[result].expr
-
   def loop[element: Lucid]
     ( plan:         Plan,
       arrays:       List[Term],
@@ -433,14 +402,16 @@ object Vectors:
       constants:    List[Expr[element]],
       accumulators: List[Accumulator],
       index:        Variable[Int],
-      base:         Expr[Int] )
+      base:         Expr[Int],
+      memories:     List[Optional[Term]] )
     ( using Quotes )
   :   Expr[Unit] =
 
     boxed(plan.kind).absolve match
       case '[boxed] =>
         generate[element, boxed]
-          ( plan, arrays, targets, offsets, length, constants, accumulators, index, base )
+          ( plan, arrays, targets, offsets, length, constants, accumulators, index, base,
+            memories )
 
   private def generate[element: Lucid, boxed: Lucid]
     ( plan:         Plan,
@@ -451,11 +422,22 @@ object Vectors:
       constants:    List[Expr[element]],
       accumulators: List[Accumulator],
       index:        Variable[Int],
-      base:         Expr[Int] )
+      base:         Expr[Int],
+      memories:     List[Optional[Term]] )
     ( using Quotes )
   :   Expr[Unit] =
 
     val kind: Kind = plan.kind
+
+    // The memory which the `Offheap` of a lane has lent, which the vectors of that lane are
+    // loaded from and stored into.
+    def memory(lane: Int): Expr[MemorySegment] =
+      def recur(memories: List[Optional[Term]], index: Int): Optional[Term] = memories match
+        case head :: tail => if index == 0 then head else recur(tail, index - 1)
+        case _            => Unset
+
+      recur(memories, lane).or(List.at(arrays, lane)).narrow[MemorySegment].expr
+
     val reads = protointernal.used(plan)
     val proceed: Expr[Boolean] = protointernal.continuing(plan, accumulators).or('{true})
 
@@ -736,8 +718,8 @@ object Vectors:
 
       // A vector of a collection's elements, as one of the kind the loop works in: loaded
       // as a vector of their own kind and converted, if that is another.
-      // A vector loaded from what the collection of a lane lends, at a place in it: an
-      // array, or a segment of memory. And a vector stored there.
+      // A vector loaded from where the elements of a lane's collection are, at a place in
+      // it: an array, or the memory which an `Offheap` has lent. And a vector stored there.
       def load[sort: Lucid]
         ( shape: Expr[VectorSpecies[sort]], lane: Int, array: Term, place: Expr[Int] )
       :   Expr[Vector[sort]] =
@@ -745,7 +727,7 @@ object Vectors:
         if !protointernal.foreign(plan, lane)
         then '{$shape.fromArray(${array.narrow[AnyRef].expr}, $place).nn}
         else
-          val segment: Expr[MemorySegment] = array.narrow[MemorySegment].expr
+          val segment: Expr[MemorySegment] = memory(lane)
           '{$shape.fromMemorySegment($segment, $place.toLong, ByteOrder.LITTLE_ENDIAN.nn).nn}
 
       def save[sort: Lucid]
@@ -756,7 +738,7 @@ object Vectors:
           concrete[sort](form, vector).call("intoArray".tt)(array, place.untyped)
           . narrow[Unit].expr
         else
-          val segment: Expr[MemorySegment] = array.narrow[MemorySegment].expr
+          val segment: Expr[MemorySegment] = memory(lane)
           '{$vector.intoMemorySegment($segment, $place.toLong, ByteOrder.LITTLE_ENDIAN.nn)}
 
       // The vector of bytes.
