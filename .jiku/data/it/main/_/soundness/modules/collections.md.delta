@@ -11,3 +11,68 @@ jiku 2 language
 + `build` restituisce il controllo, ed è uguale a qualunque altra mappa con le stesse voci, comunque
 + sia stata creata. Riempire sul posto sotto un unico proprietario è
 + [mutazione verificata](../../philosophy/checked-mutation.md).
+
+@ 0 1 0 1529ca81070c7220008cc9322e59131c
++ `Set.build` fa lo stesso per un insieme, il cui builder ha `add`:
+
+% 2 1 0 00ec8420ad891cfe14765525c588a68b
+
+% 3 1 0 01ce04b3da0a1de412c576c70d08154f
+
+% 4 1 0 01f5631c3ac96ed10ca41e0e161d4649
+
+% 0 1 0 13cc4d34c9c877e912eb1a8a8f3677e0
+
+% 1 1 0 02f1ccae9820eff2088f85e06302ef43
+
+% 0 1 0 09c5d0340737790411e914a1ceb26d68
+
+% 1 1 0 02c8607e7513d2f0032665b089711f16
+
+% 0 1 0 073f3758ccb3231e19c380c3413b09c3
+
+% 1 1 0 010bf34298e79646053d36c7cef3d880
+
+@ 0 6 0 1a26aa0e1294b4ca183da05281fc426c
++ Due chiavi di una mappa sono la stessa chiave quando sono uguali. Questa è una policy, e
++ `Map.build` e `Set.build` la prendono dal contesto, come `Discernible`: un'unica istanza che dice
++ quando due chiavi sono la stessa e insieme ne calcola l'hash. Chiavi uguali devono avere hash
++ uguali, altrimenti una mappa perde ciò che vi è stato messo, e un'istanza non può violare questa
++ regola, perché non può essere scritta a mano. Viene derivata dai campi del tipo, o creata da
++ proiezioni di un valore, e l'uguaglianza e l'hash vengono letti entrambi da quelle stesse parti:
+
+@ 0 21 0 0a2d3028b4780fed1cf50ee87fbe673c
++ ```scala fuel
++ run
++ ##
++ case class Scene(act: Int, number: Int) derives Discernible
+
+@ 2 0 0 13b3010e43a9f6920185a7e5156d9c8e
++ val lines = Map.build[Scene, Int]: map =>
++   map(Scene(1, 1)) = 175
++   map(Scene(1, 2)) = 258
++
++ Out.println(lines.at(Scene(1, 2)).inspect)
++
++ val anyCase = Discernible.by[Text](_.lower.s)
++ Out.println(anyCase.equal(t"Lear", t"LEAR").inspect)
++ ```
++
++ Un tipo senza un'istanza propria viene confrontato con `==` e il suo hash si calcola con l'hash
++ ordinario.
++
++ Una ragione per scegliere un'altra policy è distinguere le chiavi in base a *quale oggetto* sono.
++ Le note attaccate ai nodi di un albero immutabile non devono fondere due nodi che si trovano a
++ essere uguali, e un nodo grande non dovrebbe essere percorso per intero dall'hash a ogni ricerca.
++ `equalities.identityEquality` sceglie questo:
++
+
+@ 0 7 0 1bc7adc40807421f17f3b2fef44f9361
++ Giova soprattutto a una mappa con chiavi numeriche, che si legge circa due volte più in fretta.
++ Una mappa con chiavi testuali si legge più in fretta quando le sue chiavi di solito vengono
++ trovate, e più lentamente quando di solito non lo sono, perché un testo assente va comunque
++ confrontato con quello nel suo slot. Una mappa le cui chiavi hanno un `Discernible` che dà a
++ ciascuna un'unica parola, come quello di un'enumerazione o quello di `Scene` qui sopra, viene
++ ottimizzata attraverso quelle parole. Una mappa di quattro voci o meno, o una le cui chiavi non
++ sono di nessuno di questi generi e non sono tutte testi, tutte `Int`, tutte `Long` o tutte `Char`,
++ viene restituita così com'era.

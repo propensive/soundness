@@ -1,5 +1,41 @@
 jiku 2 language
 
+@ 0 7 0 1cf56f545947859a17797b45a37c47df
++     **Filtr Blooma**, `BloomFilter`, odpowiada na pytanie „czy ten element mógł zostać dodany?” za
++     pomocą kilku bitów na element, niezależnie od rozmiaru elementów: `false` jest zawsze trafne,
++     a `true` – trafne z dokładnością do odsetka fałszywych trafień ustalonego przy budowie filtra.
++     Filtr buduje się z dwóch istotnych liczb – mniej więcej ile elementów będzie przechowywał i
++     jaki odsetek błędów jest dopuszczalny – i wyprowadza z nich rozmiar tablicy bitów oraz liczbę
++     pozycji haszowania. Element jest haszowany przez swoje `Discernible`, chyba że algorytm
++     haszowania zostanie wskazany jako parametr typu – wtedy jest skracany jak każdy inny skrót
++     `gastronomy`.
+
+@ 0 7 0 0a7d779f8d96f0e11f57204343151ce8
++     Biblioteka ma jeden zbiór źródeł, `ulysses.core`, kompilowany na JVM, Scala.js i Scala Native.
++     `BloomFilter`, `Bibliography`, `Cadence` i `Palimpsest` są eksportowane do modułu zbiorczego
++     `soundness`. Nie ma pakietu wyboru; filtr haszuje przez `Discernible` swoich elementów, chyba
++     że algorytm haszowania zostanie wskazany typem (`BloomFilter[Text](n, p)[Blake3]`), z givenem
++     `Hash` w zasięgu (`Blake3.hash` lub dostawcą, takim jak `providers.soundnessProvider`), a
++     algorytm niekryptograficzny, taki jak `Murmur3` lub `Crc32`, wymaga zaimportowania po nazwie
++     `cryptoPermits.permitNonCryptographicHashes`.
+
+@ 0 4 0 195eedde5225dd1c1ba2daf135f553fc
++       `BloomFilter[element, algorithm]` zapamiętuje, które elementy dodano, wyłącznie w postaci
++       bitów. Dwa słowa 64-bitowe dla każdego elementu, `h₁` i `h₂`, dają `#hashCount` pozycji
++       bitów `(h₁ + i·h₂) mod #bitSize` (podwójne haszowanie Kirscha–Mitzenmachera, schemat używany
++       przez Guavę). Dodanie elementu ustawia jego pozycje; `#hits` je sprawdza.
+
+@ 0 8 0 16783854154625cd0fa64f1d201af94c
++       `algorithm` mówi, skąd pochodzą te słowa. Jest nim `Discernible`, chyba że wskazano inny:
++       słowa są wtedy dwoma haszami z ziarnem, uzyskanymi z `Discernible` elementu, co niczego nie
++       alokuje, a ponieważ ta sama instancja rozstrzyga też o równości, element, który został
++       dodany, jest zawsze zgłaszany. Wskazanie algorytmu haszowania
++       (`BloomFilter[Text](n, p)[Murmur3]`) bierze słowa z jednego skrótu elementu obliczonego tym
++       algorytmem, przez `Digestible` z `gastronomy`; algorytm, którego skrót jest krótszy niż
++       szesnaście bajtów, taki jak CRC, jest stosowany ponownie z licznikiem, aż zbierze się dość
++       bajtów. Dwa filtry nad tymi samymi elementami są zgodne tylko wtedy, gdy zgadzają się co do
++       algorytmu, a filtr, którego bity się przechowuje, powinien jakiś wskazać.
+
 @ 0 6 0 0450822459eee1f20f7aeabc1cecdbfb
 +       Palimpsest koduje `n` haszy po `H` bajtów w `H + k_i + k_r·(n − 2) + 1` bajtach (lub
 +       `H + 1` dla jednego) zamiast `H·n`, nakładając XOR-em każdy hasz na wspólną treść z

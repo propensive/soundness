@@ -1,5 +1,44 @@
 jiku 2 language
 
+@ 0 5 0 04e6f34383ca815709ec674cc4bbd4d1
++ Sebuah filter melakukan hash atas elemen-elemennya dengan `Discernible` mereka, instans yang sama
++ yang menyatakan kapan dua di antaranya sama, sehingga elemen yang telah ditambahkan selalu
++ ditemukan kembali. Sebagai gantinya, sebuah algoritme hash dapat disebut, sebagai sebuah tipe.
++ Filter dapat diisi di tempat selagi masih baru, lalu dibekukan. Filter beku bersifat
++ [imutabel][immutable]: `+` dan `++` menghasilkan filter baru dan membiarkan yang lama tidak
++ berubah, sehingga filter beku dibagikan dan diakumulasikan seaman nilai lain mana pun.
+
+@ 0 2 0 04757a66ceb3cf0f03c1cd19ad461f6f
++ Apa pun yang memiliki instans `Discernible` dapat menjadi elemen. Teks dan bilangan memilikinya,
++ dan sebuah case class atau enumerasi memperolehnya dengan `derives Discernible`.
+
+@ 0 4 0 049886357040430d08690926b10e36a6
++ Setiap posisi bit diturunkan dari dua word 64-bit untuk elemen itu, `h₁` dan `h₂`: posisi *i*
++ adalah `h₁ + i·h₂`, modulo ukuran array bit. Ini adalah skema double hashing yang juga dipakai
++ Guava, dan biayanya kedua word itu sekali untuk setiap elemen, berapa pun posisi yang dibutuhkan.
+
+@ 0 4 0 0208d9fb5828a80a18143ad4f3731a40
++ Kecuali jika sebuah algoritme disebut, kedua word itu adalah hash `Discernible` elemen tersebut
++ di bawah dua seed tetap. Tidak ada yang dialokasikan untuk membuatnya, dan inilah cara tercepat
++ untuk mengisi atau mengkueri sebuah filter. Instans yang sama menentukan kapan dua elemen sama,
++ sehingga elemen-elemen yang sama selalu menyetel bit-bit yang sama, apa pun kesamaan yang
++ didefinisikan instans itu.
+
+@ 0 7 0 168de36351fd260d1dc2ce8f1a6a9f6f
++ Hash-hash itu tidak kriptografis, dan tidak dijanjikan tetap sama dari satu rilis ke rilis
++ berikutnya. Filter yang elemen-elemennya dapat dipilih oleh lawan, atau yang bit-bitnya disimpan
++ dan dibaca lagi oleh kode lain, menyebut sebuah algoritme hash sebagai gantinya. Algoritme itu
++ lalu menjadi bagian dari tipe filter, elemen-elemennya harus
++ [dapat di-digest](hashing.md#hashing-your-own-types), dan kedua word itu adalah enam belas byte
++ pertama dari satu digest elemen. Algoritme yang digest-nya lebih pendek dari itu, seperti CRC,
++ diterapkan lagi di bawah sebuah penghitung sampai cukup byte terkumpul. Dua filter atas elemen
++ yang sama hanya sepakat jika keduanya sepakat tentang algoritmenya.
+
+@ 0 3 0 0b02aacba7c4ed721100101ab7aaea41
++ `Murmur3`, MurmurHash3 128-bit, adalah algoritme yang dipakai filter-filter Guava, dan memakan
++ biaya sekitar seperlima dari BLAKE3 yang kriptografis untuk setiap elemen. Ia dipilih dengan
++ menyebutnya, di balik [izin](hashing.md#fast-hashing) yang sama dengan checksum:
+
 @ 0 5 0 1051a6da44e5c1ce0b0491b70d5fd9e8
 + `freeze` mengonsumsi filter eksklusif itu, dan pemeriksaan separasi kompiler menolak pemakaian
 + `filter` apa pun sesudahnya. Yang diberikannya adalah bentuk beku, yang boleh dibagikan antar

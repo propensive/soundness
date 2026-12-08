@@ -1,5 +1,47 @@
 jiku 2 language
 
+@ 0 5 0 04e6f34383ca815709ec674cc4bbd4d1
++ Ein Filter hasht seine Elemente über ihr `Discernible`, dieselbe Instanz, die sagt, wann zwei von
++ ihnen gleich sind, sodass ein hinzugefügtes Element immer wiedergefunden wird. Stattdessen kann
++ ein Hash-Algorithmus genannt werden, als Typ. Ein Filter kann, solange er neu ist, an Ort und
++ Stelle gefüllt werden und wird dann eingefroren. Ein eingefrorener Filter ist [unveränderlich]:
++ `+` und `++` liefern einen neuen Filter und lassen den alten unverändert, sodass eingefrorene
++ Filter so sicher geteilt und angesammelt werden wie jeder andere Wert.
+
+@ 0 2 0 04757a66ceb3cf0f03c1cd19ad461f6f
++ Alles mit einer `Discernible`-Instanz kann ein Element sein. Text und Zahlen haben eine, und eine
++ Case-Klasse oder eine Aufzählung erhält eine mit `derives Discernible`.
+
+@ 0 4 0 049886357040430d08690926b10e36a6
++ Jede Bitposition wird aus zwei 64-Bit-Wörtern für das Element abgeleitet, `h₁` und `h₂`: Die
++ Position *i* ist `h₁ + i·h₂`, modulo der Größe des Bit-Arrays. Das ist das
++ Double-Hashing-Verfahren, das auch Guava verwendet, und es kostet die beiden Wörter einmal pro
++ Element, egal wie viele Positionen gebraucht werden.
+
+@ 0 4 0 0208d9fb5828a80a18143ad4f3731a40
++ Sofern kein Algorithmus genannt ist, sind die beiden Wörter der `Discernible`-Hash des Elements
++ unter zwei festen Seeds. Um sie zu erzeugen, wird nichts alloziert, und dies ist der schnellste
++ Weg, einen Filter zu befüllen oder abzufragen. Dieselbe Instanz entscheidet, wann zwei Elemente
++ gleich sind, sodass gleiche Elemente immer dieselben Bits setzen, welche Gleichheit die Instanz
++ auch definiert.
++
++ Diese Hashes sind nicht kryptografisch, und es wird nicht zugesichert, dass sie von einem Release
++ zum nächsten gleich bleiben. Ein Filter, dessen Elemente ein Angreifer wählen kann oder dessen
++ Bits gespeichert und von anderem Code wieder gelesen werden, nennt stattdessen einen
++ Hash-Algorithmus. Der Algorithmus ist dann Teil des Filtertyps, die Elemente müssen
++ [hashbar](hashing.md#hashing-your-own-types) sein, und die beiden Wörter sind die ersten sechzehn
++ Bytes eines einzigen Hashwerts des Elements. Ein Algorithmus, dessen Hashwert kürzer ist, etwa ein
++ CRC, wird unter einem Zähler erneut angewandt, bis genug Bytes gesammelt sind. Zwei Filter über
++ denselben Elementen stimmen nur überein, wenn sie im Algorithmus übereinstimmen.
+
+@ 0 7 0 168de36351fd260d1dc2ce8f1a6a9f6f
++ `Murmur3`, das 128-Bit-MurmurHash3, ist der Algorithmus, den die Filter von Guava verwenden, und
++ kostet pro Element etwa ein Fünftel dessen, was das kryptografische BLAKE3 kostet. Er wird
++ gewählt, indem man ihn nennt, hinter derselben [Erlaubnis](hashing.md#fast-hashing) wie die
++ Prüfsummen:
+
+@ 0 4 0 05b57879a78d9ae6038ef3a74112e370
+
 @ 0 5 0 1051a6da44e5c1ce0b0491b70d5fd9e8
 + `freeze` verbraucht den exklusiven Filter, und das Separation-Checking des Compilers weist jede
 + spätere Verwendung von `filter` zurück. Was es liefert, ist die eingefrorene Form, die zwischen

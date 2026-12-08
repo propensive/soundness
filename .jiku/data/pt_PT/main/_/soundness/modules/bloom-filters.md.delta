@@ -1,5 +1,21 @@
 jiku 2 language
 
+@ 0 6 0 006d625124b2673c077069f3a69e0504
++ Um filtro faz o hash dos seus elementos pelo `Discernible` deles, a mesma instância que diz quando
++ dois deles são iguais, então um elemento que foi adicionado é sempre encontrado de novo. Um
++ algoritmo de hash pode ser nomeado no seu lugar, como um tipo. Um filtro pode ser preenchido no
++ lugar enquanto é novo, e depois é congelado. Um filtro congelado é [imutável]: `+` e `++` dão um
++ novo filtro e deixam o antigo inalterado, então filtros congelados são partilhados e acumulados
++ com a mesma segurança que qualquer outro valor.
+
+% 0 4 0 132fc01499abd6541546d6ff5f8beb06
+
+@ 0 4 0 1fb3f10d0d640f9f1f2cf384245d37a6
++ A menos que um algoritmo seja nomeado, as duas palavras são o hash do `Discernible` do elemento
++ sob duas sementes fixas. Nada é alocado para produzi-las, e essa é a maneira mais rápida de
++ preencher ou consultar um filtro. A mesma instância decide quando dois elementos são iguais, então
++ elementos iguais ligam sempre os mesmos bits, seja qual for a igualdade que a instância define.
+
 @ 0 5 0 1165a42d9dac480c1840de50264f6b83
 + `freeze` consome o filtro exclusivo, e a verificação de separação do compilador rejeita
 + qualquer uso posterior de `filter`. O que ele dá é a forma congelada, que pode ser partilhada

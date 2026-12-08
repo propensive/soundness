@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 3 0 1391299eea1d9ad20bb813bc0db9f781
++ Um elemento entra num filtro de Bloom pelo seu `Discernible`, e uma case class deriva um a
++ partir dos seus campos. Um filtro de um novo tipo, portanto, precisa de uma única palavra escrita
++ para esse tipo.
+
+% 0 3 0 1588f1b52489ad411b6819fe3d2ec06d

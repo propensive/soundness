@@ -12,3 +12,64 @@ jiku 2 language
 + momento em que `build` retorna, e igual a qualquer outro mapa com as mesmas entradas, seja qual
 + for a forma como esse outro foi feito. Preencher no lugar sob um único dono é a [mutação
 + verificada](../../philosophy/checked-mutation.md).
+
+@ 0 1 0 1529ca81070c7220008cc9322e59131c
++ `Set.build` faz o mesmo para um conjunto, cujo builder tem `add`:
+
+% 2 1 0 00ec8420ad891cfe14765525c588a68b
+
+% 3 1 0 01ce04b3da0a1de412c576c70d08154f
+
+% 4 1 0 01f5631c3ac96ed10ca41e0e161d4649
+
+% 0 1 0 13cc4d34c9c877e912eb1a8a8f3677e0
+
+% 1 1 0 02f1ccae9820eff2088f85e06302ef43
+
+% 0 1 0 09c5d0340737790411e914a1ceb26d68
+
+% 1 1 0 02c8607e7513d2f0032665b089711f16
+
+% 0 1 0 073f3758ccb3231e19c380c3413b09c3
+
+% 1 1 0 010bf34298e79646053d36c7cef3d880
+
+@ 0 6 0 1a26aa0e1294b4ca183da05281fc426c
++ Duas chaves de um mapa são a mesma chave quando são iguais. Isso é uma política, e `Map.build` e
++ `Set.build` a tomam do contexto, como um `Discernible`: uma única instância que tanto diz quando
++ duas chaves são a mesma quanto faz o hash delas. Chaves iguais precisam ter hashes iguais, ou um
++ mapa perde o que foi posto nele, e uma instância não pode quebrar essa regra, porque não pode ser
++ escrita à mão. Ela é derivada dos campos do tipo, ou feita a partir de projeções de um valor, e a
++ igualdade e o hash são ambos lidos dessas mesmas partes:
+
+@ 0 21 0 0a2d3028b4780fed1cf50ee87fbe673c
++ ```scala fuel
++ run
++ ##
++ case class Scene(act: Int, number: Int) derives Discernible
++
++ val lines = Map.build[Scene, Int]: map =>
++   map(Scene(1, 1)) = 175
++   map(Scene(1, 2)) = 258
++
++ Out.println(lines.at(Scene(1, 2)).inspect)
++
++ val anyCase = Discernible.by[Text](_.lower.s)
++ Out.println(anyCase.equal(t"Lear", t"LEAR").inspect)
++ ```
++
++ Um tipo sem instância própria é comparado por `==` e tem o hash calculado pelo hash comum.
++
++ Um motivo para escolher outra política é distinguir as chaves por *qual objeto* elas são.
++ Anotações anexadas aos nós de uma árvore imutável não devem fundir dois nós que por acaso são
++ iguais, e um nó grande não deveria ser percorrido por inteiro pelo hash a cada consulta.
++ `equalities.identityEquality` escolhe isso:
+
+@ 0 7 0 1bc7adc40807421f17f3b2fef44f9361
++ O ganho é maior para um mapa com chaves numéricas, que é lido cerca de duas vezes mais rápido. Um
++ mapa com chaves de texto é lido mais rápido quando suas chaves costumam ser encontradas, e mais
++ devagar quando costumam não ser, já que um texto ausente ainda precisa ser comparado com o que
++ está no seu slot. Um mapa cujas chaves têm um `Discernible` que dá a cada uma uma única palavra,
++ como o de uma enumeração ou o de `Scene` acima, é otimizado por meio dessas palavras. Um mapa de
++ quatro entradas ou menos, ou um cujas chaves não sejam de nenhum desses tipos e não sejam todas
++ textos, todas `Int`s, todas `Long`s ou todas `Char`s, é devolvido como estava.

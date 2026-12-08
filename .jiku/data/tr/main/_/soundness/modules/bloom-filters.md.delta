@@ -1,5 +1,43 @@
 jiku 2 language
 
+@ 0 5 0 04e6f34383ca815709ec674cc4bbd4d1
++ Bir süzgeç öğelerinin karmasını onların `Discernible` örneğiyle alır; bu, ikisinin ne zaman eşit
++ olduğunu söyleyen örneğin ta kendisidir, bu yüzden eklenmiş bir öğe her zaman yeniden bulunur. Bunun yerine
++ bir tür olarak bir karma algoritması adlandırılabilir. Bir süzgeç yeniyken yerinde doldurulabilir, ardından dondurulur.
++ Dondurulmuş bir süzgeç [değişmezdir][immutable]: `+` ve `++` yeni bir süzgeç verir ve eskisini değiştirmeden bırakır; bu nedenle
++ dondurulmuş süzgeçler diğer her değer kadar güvenle paylaşılır ve biriktirilir.
+
+@ 0 2 0 04757a66ceb3cf0f03c1cd19ad461f6f
++ `Discernible` örneği olan her şey bir öğe olabilir. Metin ve sayıların bir örneği vardır; bir
++ case class ya da bir numaralandırma ise `derives Discernible` ile bir örnek edinir.
+
+@ 0 4 0 049886357040430d08690926b10e36a6
++ Her bit konumu, öğe için iki 64 bitlik sözcükten, `h₁` ve `h₂`'den türetilir: *i* konumu,
++ bit dizisinin boyutuna göre modülo `h₁ + i·h₂`'dir. Bu, Guava'nın da kullandığı
++ çift karma şemasıdır ve kaç konum gerekirse gereksin her öğe için iki sözcüğe bir kez
++ mal olur.
+
+@ 0 4 0 0208d9fb5828a80a18143ad4f3731a40
++ Bir algoritma adlandırılmadıkça, iki sözcük öğenin iki sabit tohum altındaki `Discernible` karmasıdır.
++ Bunları üretmek için bellekte hiçbir şey ayrılmaz ve bu, bir süzgeci doldurmanın ya da sorgulamanın en hızlı
++ yoludur. İki öğenin ne zaman eşit olduğuna aynı örnek karar verir; bu yüzden örnek hangi eşitliği
++ tanımlarsa tanımlasın, eşit öğeler her zaman aynı bitleri ayarlar.
+
+@ 0 7 0 168de36351fd260d1dc2ce8f1a6a9f6f
++ Bu karmalar kriptografik değildir ve bir sürümden ötekine aynı kalacakları vaat edilmez.
++ Öğelerini bir hasmın seçebildiği ya da bitleri saklanıp başka kod tarafından yeniden okunan bir süzgeç,
++ bunun yerine bir karma algoritması adlandırır. O zaman algoritma süzgecin türünün bir parçasıdır,
++ öğeler [özetlenebilir](hashing.md#hashing-your-own-types) olmalıdır ve
++ iki sözcük öğenin tek bir özetinin ilk on altı baytıdır. Özeti bundan kısa olan,
++ CRC gibi bir algoritma, yeterli bayt toplanana dek bir sayaç altında yeniden
++ uygulanır. Aynı öğeler üzerindeki iki süzgeç yalnızca algoritmada uyuşuyorlarsa uyuşur.
++
++ 128 bitlik MurmurHash3 olan `Murmur3`, Guava'nın süzgeçlerinin kullandığı algoritmadır ve
++ öğe başına kriptografik BLAKE3'ün beşte biri kadar maliyetlidir. Sağlama toplamlarıyla aynı
++ [izin](hashing.md#fast-hashing) arkasında, adı verilerek seçilir:
+
+@ 0 4 0 05b57879a78d9ae6038ef3a74112e370
+
 @ 0 5 0 1051a6da44e5c1ce0b0491b70d5fd9e8
 + `freeze` özel süzgeci tüketir ve derleyicinin ayrılık denetimi `filter`'ın sonraki her
 + kullanımını reddeder. Verdiği şey dondurulmuş biçimdir; bu biçim iş parçacıkları arasında paylaşılabilir,

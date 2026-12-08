@@ -11,3 +11,58 @@ jiku 2 language
 + 因此从 `build` 返回的那一刻起，映射就是不可变的，并且与条目相同的任何其他映射相等，
 + 无论那个映射是如何构造的。
 + 在单一所有者之下就地填充，就是[受检修改](../../philosophy/checked-mutation.md)。
+
+@ 0 1 0 1529ca81070c7220008cc9322e59131c
++ `Set.build` 为集合做同样的事，其构建器具有 `add`：
+
+% 2 1 0 00ec8420ad891cfe14765525c588a68b
+
+% 3 1 0 01ce04b3da0a1de412c576c70d08154f
+
+% 4 1 0 01f5631c3ac96ed10ca41e0e161d4649
+
+% 0 1 0 13cc4d34c9c877e912eb1a8a8f3677e0
+
+% 1 1 0 02f1ccae9820eff2088f85e06302ef43
+
+% 0 1 0 09c5d0340737790411e914a1ceb26d68
+
+% 1 1 0 02c8607e7513d2f0032665b089711f16
+
+% 0 1 0 073f3758ccb3231e19c380c3413b09c3
+
+% 1 1 0 010bf34298e79646053d36c7cef3d880
+
+@ 0 6 0 1a26aa0e1294b4ca183da05281fc426c
++ 映射的两个键相等时，它们就是同一个键。
++ 这是一种策略，`Map.build` 和 `Set.build` 从上下文中以 `Discernible` 的形式取得它：一个既说明两个键何时相同、又为它们计算哈希的实例。
++ 相等的键必须有相等的哈希，否则映射会丢失放入其中的东西；而实例无法违反这条规则，因为它不能手写。
++ 它由类型的字段派生，或由一个值的投影构成，相等性和哈希都从这些相同的部分读出：
+
+@ 0 21 0 0a2d3028b4780fed1cf50ee87fbe673c
++ ```scala fuel
++ run
++ ##
++ case class Scene(act: Int, number: Int) derives Discernible
++
++ val lines = Map.build[Scene, Int]: map =>
++   map(Scene(1, 1)) = 175
++   map(Scene(1, 2)) = 258
++
++ Out.println(lines.at(Scene(1, 2)).inspect)
++
++ val anyCase = Discernible.by[Text](_.lower.s)
++ Out.println(anyCase.equal(t"Lear", t"LEAR").inspect)
++ ```
++
++ 没有自己的实例的类型用 `==` 比较，用普通的哈希计算哈希。
++
++ 选择另一种策略的一个原因，是按键是*哪个对象*来区分它们。
++ 附加在不可变树的节点上的注记，不能把两个恰好相等的节点合并，而且不应该在每次查找时都对一个很大的节点完整地计算哈希。
++ `equalities.identityEquality` 选择的就是这种策略：
+
+@ 0 7 0 1bc7adc40807421f17f3b2fef44f9361
++ 它对以数字为键的映射帮助最大，读取速度约快一倍。
++ 以文本为键的映射，在键通常能找到时读取更快，在通常找不到时则更慢，因为不存在的文本仍然必须与其槽位中的文本比较。
++ 如果映射的键具有一个为每个键给出单个字的 `Discernible`，例如枚举的 `Discernible` 或上文 `Scene` 的 `Discernible`，就通过这些字进行优化。
++ 含四个或更少条目的映射，或者键不属于这样的种类、且不全是文本、不全是 `Int`、不全是 `Long` 也不全是 `Char` 的映射，会原样交回。

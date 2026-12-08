@@ -12,3 +12,65 @@ jiku 2 language
 + gdy `build` zwraca wynik, i równa każdej innej mapie z tymi samymi wpisami, niezależnie od tego,
 + jak tamtą utworzono. Wypełnianie w miejscu pod jednym właścicielem to
 + [sprawdzana mutacja](../../philosophy/checked-mutation.md).
+
+@ 0 1 0 1529ca81070c7220008cc9322e59131c
++ `Set.build` robi to samo dla zbioru, którego budowniczy ma `add`:
+
+% 2 1 0 00ec8420ad891cfe14765525c588a68b
+
+% 3 1 0 01ce04b3da0a1de412c576c70d08154f
+
+% 4 1 0 01f5631c3ac96ed10ca41e0e161d4649
+
+% 0 1 0 13cc4d34c9c877e912eb1a8a8f3677e0
+
+% 1 1 0 02f1ccae9820eff2088f85e06302ef43
+
+% 0 1 0 09c5d0340737790411e914a1ceb26d68
+
+% 1 1 0 02c8607e7513d2f0032665b089711f16
+
+% 0 1 0 073f3758ccb3231e19c380c3413b09c3
+
+% 1 1 0 010bf34298e79646053d36c7cef3d880
+
+@ 0 6 0 1a26aa0e1294b4ca183da05281fc426c
++ Dwa klucze mapy są tym samym kluczem, gdy są równe. To jest polityka, a `Map.build` i `Set.build`
++ biorą ją z kontekstu, jako `Discernible`: jedną instancję, która zarówno mówi, kiedy dwa klucze są
++ takie same, jak i je haszuje. Równe klucze muszą mieć równe hasze, inaczej mapa gubi to, co do
++ niej włożono, a instancja nie może złamać tej reguły, ponieważ nie da się jej napisać ręcznie.
++ Jest wyprowadzana z pól typu albo tworzona z projekcji wartości, a równość i hasz są odczytywane z
++ tych samych części:
+
+@ 0 21 0 0a2d3028b4780fed1cf50ee87fbe673c
++ ```scala fuel
++ run
++ ##
++ case class Scene(act: Int, number: Int) derives Discernible
++
++ val lines = Map.build[Scene, Int]: map =>
++   map(Scene(1, 1)) = 175
++   map(Scene(1, 2)) = 258
++
++ Out.println(lines.at(Scene(1, 2)).inspect)
++
++ val anyCase = Discernible.by[Text](_.lower.s)
++ Out.println(anyCase.equal(t"Lear", t"LEAR").inspect)
++ ```
++
++ Typ bez własnej instancji jest porównywany przez `==` i haszowany zwykłym haszem.
++
++ Jednym z powodów, by wybrać inną politykę, jest rozróżnianie kluczy według tego, *którym obiektem*
++ są. Notatki dołączone do węzłów niemutowalnego drzewa nie mogą zlewać dwóch węzłów, które akurat
++ są równe, a duży węzeł nie powinien być haszowany w całości przy każdym wyszukaniu. Wybiera to
++ `equalities.identityEquality`:
+
+@ 0 7 0 1bc7adc40807421f17f3b2fef44f9361
++ Najbardziej pomaga mapie z kluczami liczbowymi, którą odczytuje się mniej więcej dwa razy
++ szybciej. Mapa z kluczami tekstowymi odczytuje się szybciej, gdy jej klucze zwykle są znajdowane,
++ a wolniej, gdy zwykle ich nie ma, ponieważ nieobecny tekst i tak trzeba porównać z tym, który
++ zajmuje jego slot. Mapa, której klucze mają `Discernible` dające każdemu z nich pojedyncze słowo,
++ takie jak `Discernible` wyliczenia albo `Scene` powyżej, jest optymalizowana przez te słowa. Mapa
++ z czterema lub mniej wpisami albo taka, której klucze nie są żadnego takiego rodzaju i nie są
++ wszystkie tekstami, wszystkie `Int`, wszystkie `Long` albo wszystkie `Char`, jest zwracana bez
++ zmian.

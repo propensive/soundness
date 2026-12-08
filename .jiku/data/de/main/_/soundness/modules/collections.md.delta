@@ -12,3 +12,67 @@ jiku 2 language
 + Moment unveränderlich, in dem `build` zurückkehrt, und gleich jeder anderen Map mit denselben
 + Einträgen, wie auch immer jene entstanden ist. Das Füllen an Ort und Stelle unter einem einzigen
 + Besitzer ist [geprüfte Veränderung](../../philosophy/checked-mutation.md).
+
+@ 0 1 0 1529ca81070c7220008cc9322e59131c
++ `Set.build` leistet dasselbe für eine Menge, deren Builder `add` besitzt:
+
+% 2 1 0 00ec8420ad891cfe14765525c588a68b
+
+% 3 1 0 01ce04b3da0a1de412c576c70d08154f
+
+% 4 1 0 01f5631c3ac96ed10ca41e0e161d4649
+
+% 0 1 0 13cc4d34c9c877e912eb1a8a8f3677e0
+
+% 1 1 0 02f1ccae9820eff2088f85e06302ef43
+
+% 0 1 0 09c5d0340737790411e914a1ceb26d68
+
+% 1 1 0 02c8607e7513d2f0032665b089711f16
+
+% 0 1 0 073f3758ccb3231e19c380c3413b09c3
+
+% 1 1 0 010bf34298e79646053d36c7cef3d880
+
+@ 0 6 0 1a26aa0e1294b4ca183da05281fc426c
++ Zwei Schlüssel einer Map sind derselbe Schlüssel, wenn sie gleich sind. Das ist eine Richtlinie,
++ und `Map.build` und `Set.build` nehmen sie aus dem Kontext, als ein `Discernible`: eine einzige
++ Instanz, die sowohl sagt, wann zwei Schlüssel dieselben sind, als auch sie hasht. Gleiche
++ Schlüssel müssen gleiche Hashes haben, sonst verliert eine Map, was in sie gelegt wurde, und eine
++ Instanz kann diese Regel nicht brechen, weil sie nicht von Hand geschrieben werden kann. Sie wird
++ aus den Feldern des Typs abgeleitet oder aus Projektionen eines Werts gebildet, und die Gleichheit
++ und der Hash werden beide aus genau diesen Teilen gelesen:
+
+@ 0 21 0 0a2d3028b4780fed1cf50ee87fbe673c
++ ```scala fuel
++ run
++ ##
++ case class Scene(act: Int, number: Int) derives Discernible
+
+@ 2 0 0 13b3010e43a9f6920185a7e5156d9c8e
++ val lines = Map.build[Scene, Int]: map =>
++   map(Scene(1, 1)) = 175
++   map(Scene(1, 2)) = 258
++
++ Out.println(lines.at(Scene(1, 2)).inspect)
++
++ val anyCase = Discernible.by[Text](_.lower.s)
++ Out.println(anyCase.equal(t"Lear", t"LEAR").inspect)
++ ```
++
++ Ein Typ ohne eigene Instanz wird mit `==` verglichen und mit dem gewöhnlichen Hash gehasht.
++
++ Ein Grund, eine andere Richtlinie zu wählen, ist, Schlüssel danach zu unterscheiden, *welches
++ Objekt* sie sind. Notizen, die an den Knoten eines unveränderlichen Baums hängen, dürfen zwei
++ Knoten, die zufällig gleich sind, nicht zusammenlegen, und ein großer Knoten sollte nicht bei
++ jedem Nachschlagen durchgehasht werden. `equalities.identityEquality` wählt genau das:
++
+
+@ 0 7 0 1bc7adc40807421f17f3b2fef44f9361
++ Am meisten hilft es einer Map mit Zahlen als Schlüsseln, die etwa doppelt so schnell liest. Eine
++ Map mit Text als Schlüsseln liest schneller, wenn ihre Schlüssel meist gefunden werden, und
++ langsamer, wenn meist nicht, da ein fehlender Text trotzdem mit dem in seinem Slot verglichen
++ werden muss. Eine Map, deren Schlüssel ein `Discernible` haben, das jedem ein einzelnes Wort gibt,
++ etwa das einer Aufzählung oder das von `Scene` oben, wird über diese Wörter optimiert. Eine Map
++ mit vier oder weniger Einträgen oder eine, deren Schlüssel von keiner solchen Art und nicht alle
++ Texte, alle `Int`s, alle `Long`s oder alle `Char`s sind, wird unverändert zurückgegeben.

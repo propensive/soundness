@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 2 0 0706fe2d0b09703c09bb327eb9b09370
++ Un elemento entra en un filtro de Bloom a través de su `Discernible`, y una case class deriva uno
++ a partir de sus campos. Por eso un filtro de un tipo nuevo necesita que se escriba una sola
++ palabra para ese tipo.
+
+@ 0 2 0 09f3597285024fd008454e5cf188408f
++   label Un filtro de un tipo propio
++   highlight derives Discernible  su hash se calcula y se compara a través de sus tres campos
+
+% 0 1 0 13c5bfa7dd0cc9cb16bc7df0f76f6ef4
+
+@ 0 2 0 142a9fa979adcc0b1b8825c0270c02fa
++ [Claves que se distinguen de otra
++ manera](../../soundness/modules/collections.md#keys-told-apart-another-way) explica qué es un
++ `Discernible`, y por qué su hash no puede discrepar de su igualdad.

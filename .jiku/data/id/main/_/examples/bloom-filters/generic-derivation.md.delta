@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 2 0 0706fe2d0b09703c09bb327eb9b09370
++ Sebuah elemen masuk ke Bloom filter melalui `Discernible`-nya, dan sebuah case class menurunkan
++ `Discernible` itu dari field-field-nya. Karena itu, filter untuk tipe baru hanya memerlukan satu
++ kata yang ditulis untuk tipe itu.
+
+@ 0 2 0 09f3597285024fd008454e5cf188408f
++   label Filter untuk tipe buatan sendiri
++   highlight derives Discernible  di-hash dan dibandingkan melalui ketiga field-nya
+
+% 0 1 0 13c5bfa7dd0cc9cb16bc7df0f76f6ef4
+
+@ 0 2 0 142a9fa979adcc0b1b8825c0270c02fa
++ [Kunci yang dibedakan dengan cara lain](../../soundness/modules/collections.md#keys-told-apart-another-way)
++ menjelaskan apa itu `Discernible`, dan mengapa hash-nya tidak mungkin bertentangan dengan
++ kesamaannya.

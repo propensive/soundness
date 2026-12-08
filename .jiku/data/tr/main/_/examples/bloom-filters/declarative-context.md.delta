@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 3 0 1107cf252da2731a10426b0b6af543b0
++ Bir karma algoritması adlandıran bir Bloom filtresi, her biti bir öğenin özetinden alır ve
++ özeti üreten karma bağlamdan gelir. Algoritma filtrenin türünün de bir parçasıdır; bu yüzden farklı
++ seçimlerle oluşturulmuş iki filtre aynı türden değerler değildir.
+
+% 0 1 0 119ddf14cec2d778068dd3e29cc1c010
+
+% 0 1 0 1024e182fb790aaa10f25ecc13c1622d

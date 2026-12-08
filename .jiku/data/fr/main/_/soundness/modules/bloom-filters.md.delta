@@ -1,5 +1,46 @@
 jiku 2 language
 
+@ 0 5 0 04e6f34383ca815709ec674cc4bbd4d1
++ Un filtre hache ses éléments par leur `Discernible`, la même instance qui dit quand deux d'entre
++ eux sont égaux ; un élément qui a été ajouté est donc toujours retrouvé. Un algorithme de hachage
++ peut être nommé à la place, comme un type. Un filtre peut être rempli sur place tant qu'il est
++ neuf, puis il est gelé. Un filtre gelé est [immuable] : `+` et `++` donnent un nouveau filtre et
++ laissent l'ancien inchangé ; les filtres gelés se partagent et s'accumulent donc aussi sûrement
++ que n'importe quelle autre valeur.
+
+@ 0 2 0 04757a66ceb3cf0f03c1cd19ad461f6f
++ Tout ce qui a une instance de `Discernible` peut être un élément. Le texte et les nombres en ont
++ une, et une case class ou une énumération en obtient une avec `derives Discernible`.
+
+@ 0 4 0 049886357040430d08690926b10e36a6
++ Chaque position de bit est dérivée de deux mots de 64 bits pour l'élément, `h₁` et `h₂` : la
++ position *i* est `h₁ + i·h₂`, modulo la taille du tableau de bits. C'est le schéma de double
++ hachage qu'utilise aussi Guava, et il coûte les deux mots une seule fois par élément, quel que
++ soit le nombre de positions nécessaires.
+
+@ 0 4 0 0208d9fb5828a80a18143ad4f3731a40
++ À moins qu'un algorithme ne soit nommé, les deux mots sont le hachage `Discernible` de l'élément
++ sous deux graines fixes. Rien n'est alloué pour les produire, et c'est la manière la plus rapide
++ de remplir ou d'interroger un filtre. La même instance décide quand deux éléments sont égaux ; des
++ éléments égaux activent donc toujours les mêmes bits, quelle que soit l'égalité que définit
++ l'instance.
+
+@ 0 7 0 168de36351fd260d1dc2ce8f1a6a9f6f
++ Ces hachages ne sont pas cryptographiques, et rien ne promet qu'ils resteront les mêmes d'une
++ version à la suivante. Un filtre dont un adversaire peut choisir les éléments, ou dont les bits
++ sont stockés puis relus par un autre code, nomme plutôt un algorithme de hachage. L'algorithme
++ fait alors partie du type du filtre, les éléments doivent être
++ [hachables](hashing.md#hashing-your-own-types), et les deux mots sont les seize premiers octets
++ d'un unique condensé de l'élément. Un algorithme dont le condensé est plus court que cela, comme
++ un CRC, est appliqué de nouveau avec un compteur jusqu'à ce que suffisamment d'octets aient été
++ rassemblés. Deux filtres sur les mêmes éléments ne concordent que s'ils s'accordent sur
++ l'algorithme.
+
+@ 0 3 0 0b02aacba7c4ed721100101ab7aaea41
++ `Murmur3`, le MurmurHash3 sur 128 bits, est l'algorithme qu'utilisent les filtres de Guava, et
++ coûte par élément environ un cinquième de ce que coûte BLAKE3, cryptographique. On le choisit en
++ le nommant, derrière le même [permis](hashing.md#fast-hashing) que les sommes de contrôle :
+
 @ 0 5 0 1051a6da44e5c1ce0b0491b70d5fd9e8
 + `freeze` consomme le filtre exclusif, et le contrôle de séparation du compilateur rejette
 + toute utilisation ultérieure de `filter`. Ce qu'il donne est la forme gelée, qui peut être
