@@ -158,6 +158,26 @@ entry .Lane   one element of a collection, in every position of a SIMD register 
 
       ramp.simd(x => x() = x.index*10)   // 0, 10, 20, 30, 40, 50, 60, 70
       ```
+  entry #earlier   the neighbour of each element which is a given distance before it in its collection
+      Where that would be before the first element of the loop, the neighbour is nought.
+      The distance is evaluated once, and is the same for every element. Only an element of
+      a collection has neighbours, not a value made from one; a collection whose neighbours
+      are read cannot be stored into by the same loop; and a cursor, a stream and the lambda
+      of a duct have none to read.
+
+      ```scala
+      import soundness.*
+      import simdBackends.adaptiveSimd
+
+      val readings = Array.tabulate(1000)(index => (index*7919)%1000)
+      val steps = Array.allocate[Int](1000)
+
+      readings.simd: x =>
+        steps.simd: step =>
+          step() = x - x.earlier(1)   // each reading's rise over the one before it
+      ```
+  entry #later   the neighbour of each element which is a given distance after it in its collection
+      Where that would be after the last element of the loop, the neighbour is nought.
   entry #filter   the lane of only those elements which satisfy a condition
       A filtered lane is reduced, swept or stored, and is not an operand. Its `#total`,
       `#minimum` and `#maximum` are taken over the elements which are there; `#sweep` gives

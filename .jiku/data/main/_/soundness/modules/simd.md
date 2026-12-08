@@ -284,6 +284,37 @@ Out.println(letters.ascii)
 A filtered lane is not an operand, since its elements are no longer one to each position. It
 may be stored, which stores it only where its condition holds.
 
+### Neighbours
+
+`earlier` and `later` give the neighbours of an element: the element of the same collection
+which is some distance before it, or after it. A loop which uses them computes each result
+from several elements, as a difference or a moving sum does:
+
+```scala
+val steps = Array.allocate[Int](1000)
+
+readings.simd: x =>
+  steps.simd: step =>
+    step() = x - x.earlier(1)
+
+val peaks: Int = readings.simd(x => (x > x.earlier(1) && x > x.later(1)).count)
+```
+
+```scala fuel
+run
+##
+Out.println(peaks.inspect)
+```
+
+Where there is no neighbour, because it would be before the first element of the loop or
+after its last, the neighbour is nought. So the first of the `steps` is the first reading
+itself. The distance is evaluated once, before the loop, and is the same for every element.
+
+Only an element of a collection has neighbours, so `x.earlier(1) + 1` is written, and not
+`(x + 1).earlier(1)`. A collection whose neighbours are read cannot be stored into by the
+same loop, since a neighbour which had already been written over would no longer be the
+element that was there: the results go into another collection.
+
 ### Cursors and streams
 
 A [cursor](streams.md#parsing-with-a-cursor) or a stream is a source whose elements arrive
@@ -319,7 +350,8 @@ whose other end is waiting for a reply. `first`, `exists` and `all` stop like th
 reduction reads the source to its end, and a stream which has been read to its end is closed.
 
 A loop over such a source has no other collection, since the parts of two would not line up.
-It cannot store, and it cannot make an array with `sweep` or `positions`.
+It cannot store, it cannot make an array with `sweep` or `positions`, and its elements have no
+neighbours to read.
 
 ### Ducts
 
@@ -378,6 +410,7 @@ row  `==`, `!=`, `<`, `<=`, `>`, `>=`  lanes  a condition
 row  `&&`, `||`, `!`  conditions  a condition
 row  `if`…`then`…`else`  a condition and two lanes  a lane, chosen element by element
 row  `index`  a lane  the lane of the positions of its elements
+row  `earlier`, `later`  an element and a distance  the lane of its neighbours
 row  `filter`  a lane and a condition  the lane of the elements which satisfy the condition
 row  `total`  a lane  an element
 row  `minimum`, `maximum`  a lane  an optional element
