@@ -484,6 +484,21 @@ of its lanes if the collection is `Updatable` as well. Each instance lends the c
 storage to the loop through the same bounds-safe windows that [streams](streams.md) are read
 through, so no loop reaches outside its collections.
 
+A window of bytes which a cursor, a stream or a duct has lent is a collection too. Such a
+window comes as a `Region` and the interval of it which may be read, and the two are given to
+the loop together:
+
+```scala
+val window = Cursor(lines)
+
+val newline: Optional[Ordinal] = window.lend[Optional[Ordinal]]: region =>
+  range => region.simd(range)(byte => (byte == '\n').first)
+```
+
+The loop reads only what was lent, and does not move the cursor. A `Slate`, the window a duct
+is given for its output, is taken into a loop in the same way, as `slate.simd(space)`, and
+can be stored into; a `Region` cannot.
+
 Arrays of every primitive type are both. Cursors and streams of bytes are `Vectorizable`
 alone: what has been read from one is gone, so there is nothing to store into, and a loop
 which tries does not compile. The second instance is asked for only where a loop stores, so a

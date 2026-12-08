@@ -74,10 +74,10 @@ detail
     them in another order.
 
     The library has a single component, `phalanx.core`, whose vector kernels are in a source
-    set for the JVM alone. `simd`, `Mask`, `Vectorizable`, `Updatable`, `SimdBackend` and
-    `Reassociation` are exported to the `soundness` umbrella, with the choice packages `simdBackends` and
-    `simdPermits`. `Lane` is not, since parasite exports a `Lane` of its own, and a loop
-    seldom needs to name the type.
+    set for the JVM alone. `simd`, `Mask`, `Vectorizable`, `Updatable`, `Window`, `SimdBackend`
+    and `Reassociation` are exported to the `soundness` umbrella, with the choice packages
+    `simdBackends` and `simdPermits`. `Lane` is not, since parasite exports a `Lane` of its
+    own, and a loop seldom needs to name the type.
 
 refer phalanx.Lane
 refer phalanx.Mask
@@ -108,6 +108,10 @@ entry .simd   takes a collection into a SIMD loop, naming one of its elements as
 
       quarto.simd(left => folio.simd(right => (left != right).first))   // the tenth byte
       ```
+
+      A window of bytes is taken into a loop with its interval, as `region.simd(range)` for
+      a `Region` which was lent to be read, and `slate.simd(space)` for a `Slate` which was
+      lent to be written.
 
       On `Duct`, `Duct.simd[Byte](lambda)` is a duct, each element of whose output is what
       the lambda makes of the element at the same place in its input.
@@ -297,6 +301,30 @@ entry .Updatable   what a SIMD loop can store into: a collection whose lane is t
   entry #entrust   lends an exclusive collection's array, with the offset and length of what may be written, to a lambda
   entry .For   the instance a store asks for: one for the collection's type, or for a type which that one refines
   entry .primitives   an array of any primitive type
+
+entry .Window   a window of bytes as a collection of a loop: a `Region` or a `Slate`, with the interval lent with it
+  detail
+      Zephyrine lends a window as two values, the window and the branded interval of it
+      which may be used. `region.simd(range)` and `slate.simd(space)` give them to a loop
+      together, as one of these, which lasts only as long as the loop.
+
+      ```scala
+      import soundness.*
+      import codepages.utf8Codepage
+      import simdBackends.adaptiveSimd
+
+      val cursor = Cursor(t"To be,\nor not to be".in[Data])
+
+      cursor.lend[Optional[Ordinal]]: region =>
+        range => region.simd(range)(byte => (byte == '\n').first)   // the seventh byte
+      ```
+  refer phalanx.Vectorizable
+  refer phalanx.Updatable
+  entry .Reading   a `Region` and its interval: a window which a loop can read, and cannot store into
+    entry .vectorizable   lends the window's bytes to be read
+  entry .Writing   a `Slate` and its interval: a window which a loop can store into, and can read
+    entry .vectorizable   lends the window's bytes to be read
+    entry .updatable   lends the window's bytes to be written
 
 entry .SimdBackend   how the loops of a scope are run: with the Vector API, without it, or with whichever is there
   detail
