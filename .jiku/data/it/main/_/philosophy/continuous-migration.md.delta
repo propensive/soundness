@@ -1,0 +1,127 @@
+jiku 2 language
+
+@ 0 1 0 1b96840e1f7540d91903c5fb45ecdb2d
++ # Migrazione continua
+
+@ 0 5 0 0ae0dfa65bccc5ea19ac6a52ee0d6b7b
++ Un design che si rivela sbagliato viene sostituito subito, e il codice che lo usava viene
++ spostato sul suo sostituto. Niente viene conservato perché cambiarlo sarebbe costoso, dato che
++ cambiarlo non è costoso: ogni release porta con sé istruzioni, scritte perché le applichi un
++ modello linguistico, per aggiornare una codebase. Aggiornare diventa un'operazione di routine,
++ continua, economica e familiare, e questo elimina la ragione per cui il legacy esiste.
+
+@ 0 1 0 09082a3acfa83da810984444edccada9
++ ## Che cos'è il legacy
+
+@ 0 5 0 1814690a9b2a791f1a7ed8ba79ec42e2
++ Il legacy è un design che si sa essere sbagliato e che viene conservato comunque. Viene
++ conservato perché del codice ne dipende, e riscrivere quel codice a mano costa più che
++ convivere con l'errore. Le risposte abituali sono tutte modi di conviverci: un metodo deprecato
++ accanto al suo sostituto, uno strato di compatibilità, una versione maggiore che gli utenti
++ rimandano per anni prima di adottarla.
+
+@ 0 4 0 10bc9c38dded8eab0123a292e38dbb31
++ Il costo si accumula. Finché il vecchio design resta in piedi, il nuovo codice viene scritto su
++ di esso, e ogni riga alza il prezzo della sua eventuale rimozione. Un progetto in questa
++ posizione sta investendo in qualcosa contro cui ha già deciso. L'errore è piccolo il giorno in
++ cui viene notato, e sono gli anni passati a costruirci sopra a renderlo permanente.
+
+@ 0 3 0 0a39d08be53eff5f02e105fa4b91cb89
++ Stabilità è il nome dato a questa disposizione, e ha uno scopo reale: protegge gli utenti dal
++ lavoro. Ma li protegge fissando ogni decisione nel momento in cui è stata presa, comprese
++ quelle sbagliate.
+
+@ 0 1 0 0e1d142d2dc8c7a41e85b97e1059725e
++ ## Che cosa è cambiato
+
+@ 0 4 0 1f29ca22eafcc7641802f24ea4e55089
++ Il lavoro di un aggiornamento è per lo più meccanico. Un nome è stato spostato, è stato
++ aggiunto un parametro, un metodo ora dichiara un errore, due tipi sono stati fusi. Una persona
++ lo trova tedioso e lo fa lentamente, ed è per questo che gli aggiornamenti erano costosi. Un
++ modello linguistico lo fa rapidamente e non lo trova tedioso, purché gli si dica esattamente
++ che cosa è cambiato.
+
+@ 0 6 0 0f54d2de542a1a700a0fd410db0a5b6e
++ Perciò ogni release dice esattamente che cosa è cambiato. Ogni modifica che l'utente di una
++ libreria potrebbe osservare ha una voce nelle note di migrazione di quella release: una
++ ridenominazione con il vecchio e il nuovo nome per esteso, una definizione spostata, una firma
++ modificata, un metodo rimosso, un valore predefinito o un comportamento che ora è diverso. Le
++ note sono scritte per un modello e non per una persona. Sono dense, precise e complete, e
++ dicono che cosa è cambiato lasciando al modello il compito di capire come debba adattarsi una
++ particolare codebase.
+
+@ 0 4 0 0194b9c64d3f79250895b6f38250ce30
++ Un aggiornamento è allora una sola istruzione. Per portare un progetto da una release a una
++ successiva, un modello legge le note di ogni release intermedia, in ordine, e le applica. Il
++ compilatore verifica il risultato, dato che una ridenominazione sfuggita non compila, e ciò che
++ il compilatore segnala torna al modello.
+
+@ 0 1 0 1261c902000a01fa0c935e05f8efde3c
++ ## Che cosa rende possibile
+
+@ 0 3 0 1a87083ff8660302031b212ebb129297
++ **Un design sbagliato non si accumula.** Quando si trova un design migliore o più sicuro,
++ questo sostituisce il vecchio nella release successiva, e il vecchio viene eliminato. Nessuno
++ scrive nuovo codice su un design superato, perché non c'è più.
+
+@ 0 3 0 0a4739013943287c1d6072fe6dae4f51
++ **Piccoli passi, fatti spesso.** Le release sono frequenti, quindi ciascuna porta poche
++ modifiche, e applicare poche modifiche è facile da fare e facile da rivedere. L'aggiornamento a
++ lungo rimandato, pericoloso perché grande, non si presenta.
+
+@ 0 4 0 1a151353f6b699d9188c7fb9ce6ddab4
++ **Un solo modo di fare ogni cosa.** Una libreria che non rimuove mai nulla accumula più modi di
++ svolgere ogni compito, e i suoi utenti devono imparare qual è quello attuale. Qui il modo
++ superato è sparito, il che è parte di ciò che mantiene un'[API piccola](small-apis.md) e i suoi
++ [nomi](naming.md) unici.
+
+@ 0 4 0 1a655b7f43a781340bd5268867514022
++ **Le correzioni arrivano agli utenti.** La correzione di una firma che non era
++ [onesta](honest-signatures.md), o di un'operazione che non era [totale](total-transitions.md),
++ è una modifica incompatibile. In un progetto che non può rompere il codice dei suoi utenti, una
++ correzione del genere aspetta, a volte per sempre. Qui viene rilasciata.
+
+@ 0 1 0 16e893e277109b5a0cb7c7fcac9cbdf5
++ ## La disciplina che richiede
+
+@ 0 5 0 1fc16d6b1abd4ca812ffbd0bfa52f451
++ La disposizione regge solo se le note sono complete, quindi la completezza è fatta rispettare
++ dove è possibile. Per regola, una modifica che un utente potrebbe osservare viene integrata
++ insieme alla sua voce. Una release non può essere fatta senza le sue note, e le note di una
++ release non possono essere lasciate sotto il nome di un'altra. Un file rilasciato viene
++ corretto se si scopre che è sbagliato, e altrimenti lasciato com'è.
+
+@ 0 4 0 139c86f58c522ae318374eb1a8cad7aa
++ Le note, inoltre, valgono quanto la loro precisione. «L'API del parser è stata rielaborata» non
++ serve a nulla a un modello. Una voce nomina per esteso la vecchia definizione e la nuova,
++ enuncia il cambiamento di significato dove ce n'è uno, e fornisce l'adattamento dove non lo si
++ può ricavare dalla modifica stessa.
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Quanto costa
+
+@ 0 3 0 0907b211445a95951be46d0974171b88
++ **Gli utenti devono aggiornare, e continuare ad aggiornare.** Non c'è una vecchia versione di
++ lunga durata su cui restare. Un progetto che resta indietro di molte release ha molte serie di
++ note da applicare, e benché ciascuna sia meccanica, il totale non è nullo.
+
+@ 0 3 0 060c1b5be1df3b52063c243b07aa3b6d
++ **Dipende da un modello capace.** Le note presuppongono un lettore in grado di capire una
++ descrizione precisa e di applicarla a un'intera codebase. Un team che aggiorna a mano riceve le
++ stesse informazioni, e ne trae meno beneficio.
+
+@ 0 3 0 0a9b91bf2d6717c609a5576759b45573
++ **Il compilatore trova ciò che si rompe, e non ciò che cambia in silenzio.** Una
++ ridenominazione sfuggita non compila. Un valore predefinito modificato sì. Sono queste le
++ modifiche che le note devono descrivere con più cura, e quelle che un revisore dovrebbe
++ leggere.
+
+@ 0 3 0 00029e07b1651fe61f147952da39e322
++ **Gli esempi pubblicati invecchiano.** Un post di un blog o una risposta scritti per una
++ vecchia release possono non compilare più. La documentazione viene ricostruita e verificata a
++ ogni release; il resto di internet no.
+
+@ 0 2 0 01d19499283181e9089ba0bdf95b4ade
++ Vedi [scalabilità](scale.md) per il motivo per cui il compilatore rende sicura da applicare ovunque
++ una modifica meccanica, e [codice generato](generated-code.md) per la fiducia che questo ripone
++ in un modello.

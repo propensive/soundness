@@ -1,0 +1,139 @@
+jiku 2 language
+
+@ 0 1 0 16f07c8a1585557c1554462833449e08
++ # L'échelle
+
+@ 0 6 0 04c5b39e2797f29c012d80b566e9300c
++ Une garantie vaut en proportion de la quantité de code qu'elle couvre. Une règle qu'un auteur
++ soigneux peut tenir dans un fichier se perd dans cent, entre dix auteurs, en cinq ans. Les types
++ de Scala peuvent énoncer une contrainte une fois et la faire vérifier à chaque usage, dans tout
++ un projet et dans chaque bibliothèque dont le projet dépend, à chaque build. C'est ce qui permet
++ à la correction de survivre à la croissance : celle d'une base de code, d'une équipe, d'une
++ charge, et de la part du code qu'un modèle de langage a écrite.
+
+@ 0 1 0 18a183f295777bc50c4abc866e3e606b
++ ## Une contrainte énoncée une fois est vérifiée partout
+
+@ 0 4 0 0a97ac74ebb1aaa605f107298245fbd1
++ L'essentiel de ce qui rend faux un grand programme est un désaccord entre deux endroits. Une
++ méthode se met à échouer d'une façon nouvelle, et ses appelants ne le savent pas. Un cas est
++ ajouté à une énumération, et un `match` dans un autre module n'en tient pas compte. Une valeur
++ qui était toujours présente devient optionnelle, et du code situé trois appels plus loin suppose
++ encore qu'elle est là.
+
+@ 0 2 0 07efd643ecdf77841bb2d4e07d5e224c
++ Chacun de ces cas est un fait sur une définition qui doit être respecté à chaque usage, et ici
++ chacun est dans un type :
+
+% 0 1 0 12705ff5e291290d17fbc8389d59ef4a
+
+% 0 1 0 1460ddc5c9f921c51716cc9f0e2f9d0b
+
+% 0 1 0 18eafb32caed3dd50f976e787bd035ca
+
+% 0 1 0 116760ea0c7b28751111b57d2ae8f094
+
+% 0 1 0 13eeb5ce3cc5eb87029452454206a11c
+
+% 0 1 0 145580b2af1ae82f04e12a9073d0d8a3
+
+% 0 1 0 067c5b5cd635d6b71f502133a4b65f67
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 5 0 11b39107c2b71b0f1fc202d1644572c2
++ L'ajout d'un quatrième `Mood` est signalé à chaque `match` qui ne le traite pas. Déclarer une
++ seconde erreur sur `soliloquy` empêche chaque appelant de compiler tant qu'il n'a pas de
++ réponse. `understudy` ne peut être utilisé nulle part comme un `Player` tant que son absence n'a
++ pas été traitée. L'auteur du changement n'a pas besoin de savoir où sont ces endroits, ni même
++ qu'ils existent.
+
+@ 0 1 0 0eb75890b49100551447001721029587
++ ## Le compilateur lit tout, à chaque fois
+
+@ 0 5 0 1b63d391ef3bf6841341904dcffcd7b1
++ Une personne garde à l'esprit une petite partie d'un programme, et raisonne bien sur cette
++ partie. Le compilateur le garde tout entier. Pour vérifier une ligne, il peut consulter un type
++ défini dans une autre bibliothèque, une valeur contextuelle déclarée dans un objet compagnon
++ lointain, les erreurs levées par une méthode quatre appels plus bas, et les capacités capturées
++ par une fonction passée en argument. Rien de tout cela n'a besoin d'être visible là où la ligne
++ est écrite.
+
+@ 0 5 0 0bd8ee6a9ff60abc16f11e2ab0248f73
++ Il le fait pour la totalité d'un projet à chaque build, et ne se fatigue pas à mesure que le
++ projet grandit. Les 148 bibliothèques de Soundness partagent un seul espace de noms dans lequel
++ chaque nom public signifie une seule chose, et chaque
++ [signature est honnête](honest-signatures.md) sur ce dont elle a besoin. Ce sont des propriétés
++ de l'ensemble, et seul ce qui lit l'ensemble peut les maintenir.
+
+@ 0 1 0 1ba8c4eca2b11673125375698e9703b7
++ ## Ce qu'un modèle de langage ne peut pas voir
+
+@ 0 6 0 02bcbec801aa0ba314040c5158ca4108
++ Un modèle de langage raisonne sur le texte qu'il a devant lui. Il y excelle : il écrira une
++ méthode plausible, dans l'idiome du code qui l'entoure, plus vite qu'une personne. Ce qu'il n'a
++ pas, c'est le reste du programme. Il n'a pas lu le module qui définit le type qu'il utilise. Il
++ ne sait pas qu'une méthode qu'il appelle a gagné une erreur la semaine dernière, ni qu'un nom
++ qu'il a choisi est pris ailleurs, ni que la valeur qu'on lui a remise peut être absente. Il
++ comble ces lacunes par ce qui est habituel, et ce qui est habituel est parfois faux.
+
+@ 0 6 0 0793aed1ce90e3d9045927de67a830cb
++ Ce sont exactement les faits dont dispose un compilateur. Il amène dans la portée les détails
++ épars qui décident si une ligne est juste, et signale un désaccord là où il se produit, en
++ indiquant l'[erreur](expressive-errors.md) et l'endroit. La division du travail est naturelle.
++ Le modèle propose du code à partir de ce qu'il voit, le compilateur le vérifie contre tout le
++ reste, et le modèle corrige ce qui est signalé. À aucun des deux on ne demande ce que l'autre
++ fait mieux.
+
+@ 0 3 0 0040476c9302963e0f526ab9489c9842
++ Plus le sens d'un programme est dans ses types, plus cette boucle peut en vérifier. Une base de
++ code où l'échec, l'absence, la propriété et le coût sont tous énoncés dans les signatures est
++ une base qu'un modèle peut étendre sans l'avoir lue en entier.
+
+@ 0 1 0 0874258ffc3a46570be96ec349fb6c39
++ ## D'autres formes de croissance
+
+@ 0 2 0 1ea4c83c90f231830f62c5b3f1b0f9f0
++ **Plus de personnes.** Une convention doit être enseignée, retenue et imposée à la relecture. Un
++ type est imposé sans que l'on demande rien à personne, si bien qu'une équipe peut grandir sans
++ que ses règles s'érodent.
+
+@ 0 2 0 0f1efee3e95d53b51bd87c4a69e270a5
++ **Plus de temps.** Le code survit au souvenir de la raison pour laquelle il a été écrit. Ce qui
++ était dans la tête de son auteur est perdu ; ce qui est dans une signature est encore vérifié
++ dix ans plus tard.
+
+@ 0 3 0 05ddfda198c30b190256819287eac0e3
++ **Plus de charge.** La [concurrence structurée](structured-concurrency.md) garde mille tâches
++ aussi ordonnées qu'une seule, et la [mutation contrôlée](checked-mutation.md) permet d'utiliser
++ la structure rapide sans accès concurrent aux données.
+
+@ 0 3 0 11491b639bb74a7f04d2b017711a2fe7
++ **Plus de bibliothèques.** Le [découplage](decoupling.md) signifie qu'adopter une bibliothèque
++ n'amène pas les autres avec elle, et des [noms](naming.md) uniques signifient que les adopter
++ toutes ne cause aucun conflit.
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Ce que cela coûte
+
+@ 0 3 0 1b49497cffb443ac1efae2ecca0b54b2
++ **Le temps de compilation croît avec le programme.** Tout vérifier prend plus de temps que ne
++ rien vérifier, et un grand projet doit l'attendre. Les builds incrémentaux limitent le coût,
++ sans le supprimer.
+
+@ 0 4 0 077992e577a54dcd010be98634430b3b
++ **Un changement se propage.** Une signature qui gagne une erreur, ou un paramètre qui devient
++ optionnel, appelle une réponse partout où ils sont utilisés. C'est le but, et cela signifie tout
++ de même qu'un petit changement à une définition très utilisée est une grosse modification. C'est
++ le genre de modification qu'un modèle de langage fait bien, à partir de la liste d'endroits que
++ fournit le compilateur.
+
+@ 0 3 0 05f5b448aa5402540ceb1c86f95e4fa6
++ **Seul ce qui est énoncé est vérifié.** Une contrainte qui vit dans un commentaire, ou dans
++ l'ordre dans lequel il se trouve que les méthodes sont appelées, ne passe pas mieux à l'échelle
++ ici qu'ailleurs. La discipline consiste à déplacer ces choses dans les types, et c'est du
++ travail.
+
+@ 0 2 0 08e0c360b1c2ff1d1434ca071390e295
++ Voir [la correction](correctness.md) pour ce que la vérification établit, et
++ [le code généré](generated-code.md) pour ce que cela signifie quand l'auteur est une machine.

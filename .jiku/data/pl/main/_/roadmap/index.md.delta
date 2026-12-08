@@ -13,9 +13,8 @@ jiku 2 language
 + je poniżej jako [bramkę](#the-gate). Ten plan rozwoju opisuje drogę do niego: dziewięć nurtów,
 + każdy z własnym stanem końcowym, oraz pracę, która pozostała w każdym z nich.
 
-@ 0 2 0 10ad7b4075559e8902ca3bf9b91b07ac
-+ Każdy nurt służy jednej filozofii, rozwiniętej na stronach
-+ [filozofii](../philosophy/composability.md):
+@ 0 2 0 02f56404619edad0116cfff323d3a0b0
++ Każdy nurt służy jednej filozofii, rozwiniętej na stronach [filozofii](../philosophy/index.md):
 
 @ 0 23 0 0722b9b10867b13e004e88e981097366
 + - **Bezpieczeństwo.** Kod napisany z Soundness nie zawodzi w zaskakujący sposób w czasie

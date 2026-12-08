@@ -1,0 +1,128 @@
+jiku 2 language
+
+@ 0 1 0 1b96840e1f7540d91903c5fb45ecdb2d
++ # Migrasi berkelanjutan
+
+@ 0 5 0 0ae0dfa65bccc5ea19ac6a52ee0d6b7b
++ Desain yang terbukti salah langsung diganti, dan kode yang menggunakannya dipindahkan ke
++ penggantinya. Tidak ada yang dipertahankan karena mengubahnya akan mahal, sebab mengubahnya
++ memang tidak mahal: setiap rilis membawa instruksi, yang ditulis untuk diterapkan oleh model
++ bahasa, guna memutakhirkan sebuah basis kode. Peningkatan versi menjadi rutin, berkelanjutan,
++ murah, dan akrab, dan hal itu menghilangkan alasan keberadaan legacy.
+
+@ 0 1 0 09082a3acfa83da810984444edccada9
++ ## Apa itu legacy
+
+@ 0 5 0 1814690a9b2a791f1a7ed8ba79ec42e2
++ Legacy adalah desain yang diketahui salah tetapi tetap dipertahankan. Desain itu dipertahankan
++ karena ada kode yang bergantung padanya, dan menulis ulang kode itu dengan tangan lebih mahal
++ daripada hidup bersama kesalahannya. Jawaban-jawaban yang lazim semuanya adalah cara untuk
++ hidup bersamanya: metode yang sudah deprecated di samping penggantinya, lapisan kompatibilitas,
++ versi mayor yang adopsinya ditunda pengguna selama bertahun-tahun.
+
+@ 0 4 0 10bc9c38dded8eab0123a292e38dbb31
++ Biayanya berlipat ganda. Selama desain lama masih berdiri, kode baru ditulis di atasnya, dan
++ setiap baris menaikkan harga untuk menyingkirkannya kelak. Proyek dalam posisi ini sedang
++ berinvestasi pada sesuatu yang sudah diputuskannya untuk ditinggalkan. Kesalahan itu kecil pada
++ hari ia disadari, dan tahun-tahun membangun di atasnyalah yang membuatnya permanen.
+
+@ 0 3 0 0a39d08be53eff5f02e105fa4b91cb89
++ Stabilitas adalah nama yang diberikan untuk pengaturan ini, dan tujuannya nyata: ia melindungi
++ pengguna dari pekerjaan. Tetapi ia melindungi mereka dengan membekukan setiap keputusan pada
++ saat keputusan itu dibuat, termasuk keputusan yang salah.
+
+@ 0 1 0 0e1d142d2dc8c7a41e85b97e1059725e
++ ## Apa yang berubah
+
+@ 0 4 0 1f29ca22eafcc7641802f24ea4e55089
++ Pekerjaan dalam sebuah peningkatan versi sebagian besar bersifat mekanis. Sebuah nama
++ berpindah, sebuah parameter ditambahkan, sebuah metode kini mendeklarasikan galat, dua tipe
++ digabungkan. Manusia menganggap pekerjaan ini membosankan dan mengerjakannya dengan lambat, dan
++ itulah sebabnya peningkatan versi dulu mahal. Model bahasa mengerjakannya dengan cepat dan
++ tidak menganggapnya membosankan, asalkan ia diberi tahu secara persis apa yang berubah.
+
+@ 0 6 0 0f54d2de542a1a700a0fd410db0a5b6e
++ Maka setiap rilis menyatakan secara persis apa yang berubah. Setiap perubahan yang dapat
++ diamati oleh pengguna sebuah pustaka memiliki entri dalam catatan migrasi rilis tersebut:
++ penggantian nama dengan nama lama dan nama baru secara lengkap, definisi yang dipindahkan,
++ signature yang berubah, metode yang dihapus, nilai bawaan atau perilaku yang kini berbeda.
++ Catatan itu ditulis untuk model, bukan untuk manusia. Catatan itu padat, presisi, dan lengkap,
++ dan menyatakan apa yang berubah sambil menyerahkan kepada model untuk menentukan bagaimana
++ sebuah basis kode tertentu harus menyesuaikan diri.
+
+@ 0 4 0 0194b9c64d3f79250895b6f38250ce30
++ Dengan demikian, sebuah peningkatan versi adalah satu instruksi. Untuk memindahkan proyek dari
++ satu rilis ke rilis yang lebih baru, model membaca catatan setiap rilis di antara keduanya,
++ secara berurutan, lalu menerapkannya. Kompiler memeriksa hasilnya, karena penggantian nama yang
++ terlewat tidak dapat dikompilasi, dan apa yang dilaporkan kompiler dikembalikan kepada model.
+
+@ 0 1 0 1261c902000a01fa0c935e05f8efde3c
++ ## Apa yang dimungkinkannya
+
+@ 0 3 0 1a87083ff8660302031b212ebb129297
++ **Desain yang salah tidak menumpuk.** Ketika desain yang lebih baik atau lebih aman ditemukan,
++ desain itu menggantikan yang lama pada rilis berikutnya, dan yang lama dihapus. Tidak ada yang
++ menulis kode baru di atas desain yang sudah digantikan, karena desain itu sudah tidak ada.
+
+@ 0 3 0 0a4739013943287c1d6072fe6dae4f51
++ **Langkah kecil, diambil sering.** Rilis dilakukan sering, sehingga masing-masing membawa
++ sedikit perubahan, dan menerapkan sedikit perubahan mudah dikerjakan dan mudah ditinjau.
++ Peningkatan versi yang lama ditunda, yang berbahaya karena besar, tidak pernah muncul.
+
+@ 0 4 0 1a151353f6b699d9188c7fb9ce6ddab4
++ **Satu cara untuk setiap hal.** Pustaka yang tidak pernah menghapus apa pun mengumpulkan
++ beberapa cara untuk mengerjakan setiap tugas, dan penggunanya harus mempelajari mana yang masih
++ berlaku. Di sini cara yang sudah digantikan telah hilang, dan itu sebagian dari apa yang
++ menjaga sebuah [API tetap kecil](small-apis.md) dan [nama-namanya](naming.md) tetap unik.
+
+@ 0 4 0 1a655b7f43a781340bd5268867514022
++ **Koreksi sampai ke pengguna.** Perbaikan atas signature yang tidak
++ [jujur](honest-signatures.md), atau atas operasi yang tidak [total](total-transitions.md),
++ adalah perubahan yang merusak kompatibilitas. Dalam proyek yang tidak boleh merusak kode
++ penggunanya, perbaikan semacam itu menunggu, kadang selamanya. Di sini perbaikan itu dirilis.
+
+@ 0 1 0 16e893e277109b5a0cb7c7fcac9cbdf5
++ ## Disiplin yang dituntutnya
+
+@ 0 5 0 1fc16d6b1abd4ca812ffbd0bfa52f451
++ Pengaturan ini hanya bertahan jika catatannya lengkap, sehingga kelengkapan ditegakkan di mana
++ pun hal itu mungkin. Menurut aturan, perubahan yang dapat diamati pengguna digabungkan bersama
++ entrinya. Sebuah rilis tidak dapat dibuat tanpa catatannya, dan catatan satu rilis tidak dapat
++ dibiarkan di bawah nama rilis lain. Berkas yang sudah dirilis dikoreksi jika ternyata salah,
++ dan selain itu dibiarkan apa adanya.
+
+@ 0 4 0 139c86f58c522ae318374eb1a8cad7aa
++ Catatan itu juga hanya sebaik presisinya. "API parser dirombak" tidak berguna bagi model.
++ Sebuah entri menyebut definisi lama dan definisi baru secara lengkap, menyatakan perubahan
++ makna jika ada, dan memberikan penyesuaiannya jika penyesuaian itu tidak dapat disimpulkan dari
++ perubahannya sendiri.
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Apa biayanya
+
+@ 0 3 0 0907b211445a95951be46d0974171b88
++ **Pengguna harus meningkatkan versi, dan terus melakukannya.** Tidak ada versi lama berumur
++ panjang untuk ditinggali. Proyek yang tertinggal banyak rilis memiliki banyak kumpulan catatan
++ untuk diterapkan, dan meskipun masing-masing bersifat mekanis, jumlah keseluruhannya bukan
++ tidak berarti.
+
+@ 0 3 0 060c1b5be1df3b52063c243b07aa3b6d
++ **Pendekatan ini bergantung pada model yang cakap.** Catatan itu mengandaikan pembaca yang
++ dapat memahami deskripsi yang presisi dan menerapkannya di seluruh basis kode. Tim yang
++ meningkatkan versi dengan tangan mendapat informasi yang sama, dan manfaat yang lebih sedikit
++ darinya.
+
+@ 0 3 0 0a9b91bf2d6717c609a5576759b45573
++ **Kompiler menemukan apa yang rusak, bukan apa yang berubah secara diam-diam.** Penggantian
++ nama yang terlewat gagal dikompilasi. Nilai bawaan yang berubah tidak. Perubahan semacam itulah
++ yang harus dijelaskan catatan dengan paling cermat, dan yang semestinya dibaca oleh peninjau.
+
+@ 0 3 0 00029e07b1651fe61f147952da39e322
++ **Contoh yang sudah diterbitkan menjadi basi.** Tulisan blog atau jawaban yang ditulis untuk
++ rilis lama mungkin tidak lagi dapat dikompilasi. Dokumentasi dibangun ulang dan diperiksa pada
++ setiap rilis; bagian internet lainnya tidak.
+
+@ 0 2 0 01d19499283181e9089ba0bdf95b4ade
++ Lihat [skala](scale.md) untuk alasan mengapa kompiler membuat perubahan mekanis aman diterapkan
++ di mana-mana, dan [kode yang dihasilkan](generated-code.md) untuk kepercayaan yang diletakkan
++ hal ini pada sebuah model.

@@ -14,9 +14,9 @@ jiku 2 language
 + Cette feuille de route décrit l'itinéraire qui y mène : neuf chantiers, chacun avec son propre état
 + final, et le travail qui reste dans chacun.
 
-@ 0 2 0 10ad7b4075559e8902ca3bf9b91b07ac
+@ 0 2 0 02f56404619edad0116cfff323d3a0b0
 + Chaque chantier sert une seule philosophie, développée dans les pages de
-+ [philosophie](../philosophy/composability.md) :
++ [philosophie](../philosophy/index.md) :
 
 @ 0 23 0 0722b9b10867b13e004e88e981097366
 + - **Sûreté.** Le code écrit avec Soundness n'échoue pas de manière surprenante à l'exécution.

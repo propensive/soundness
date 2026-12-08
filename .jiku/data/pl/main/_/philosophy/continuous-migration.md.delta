@@ -1,0 +1,125 @@
+jiku 2 language
+
+@ 0 1 0 1b96840e1f7540d91903c5fb45ecdb2d
++ # Ciągła migracja
+
+@ 0 5 0 0ae0dfa65bccc5ea19ac6a52ee0d6b7b
++ Projekt, który okazuje się błędny, jest od razu zastępowany, a kod, który z niego korzystał,
++ zostaje przeniesiony na jego następcę. Niczego nie zachowuje się dlatego, że zmiana byłaby
++ kosztowna, bo zmiana kosztowna nie jest: każde wydanie zawiera instrukcje, napisane tak, by
++ zastosował je model językowy, pozwalające doprowadzić bazę kodu do aktualnego stanu.
++ Aktualizowanie staje się rutynowe, ciągłe, tanie i znajome, a to usuwa powód, dla którego
++ istnieją zaszłości.
+
+@ 0 1 0 09082a3acfa83da810984444edccada9
++ ## Czym są zaszłości
+
+@ 0 5 0 1814690a9b2a791f1a7ed8ba79ec42e2
++ Zaszłość to projekt, o którym wiadomo, że jest błędny, a który mimo to się utrzymuje. Utrzymuje
++ się go, ponieważ zależy od niego kod, a ręczne przepisanie tego kodu kosztuje więcej niż życie
++ z pomyłką. Zwykłe odpowiedzi to wszystko sposoby życia z nią: metoda oznaczona jako
++ przestarzała obok swojej następczyni, warstwa zgodności, wersja główna, której przyjęcie
++ użytkownicy odkładają latami.
+
+@ 0 4 0 10bc9c38dded8eab0123a292e38dbb31
++ Koszt narasta. Dopóki stary projekt stoi, pisze się pod niego nowy kod, a każda linia podnosi
++ cenę jego ewentualnego usunięcia. Projekt programistyczny w takim położeniu inwestuje w coś,
++ przeciw czemu już się opowiedział. W dniu, w którym pomyłkę zauważono, jest ona mała, a trwałą
++ czynią ją lata budowania na niej.
+
+@ 0 3 0 0a39d08be53eff5f02e105fa4b91cb89
++ Taki układ nazywa się stabilnością i ma on rzeczywisty cel: chroni użytkowników przed pracą.
++ Chroni ich jednak, utrwalając każdą decyzję w chwili, w której ją podjęto, łącznie z tymi,
++ które były błędne.
+
+@ 0 1 0 0e1d142d2dc8c7a41e85b97e1059725e
++ ## Co się zmieniło
+
+@ 0 4 0 1f29ca22eafcc7641802f24ea4e55089
++ Praca przy aktualizacji jest w większości mechaniczna. Nazwa się przeniosła, doszedł parametr,
++ metoda deklaruje teraz błąd, dwa typy połączono. Człowieka to nuży i robi to powoli, i dlatego
++ aktualizacje były kosztowne. Model językowy robi to szybko i go to nie nuży, pod warunkiem że
++ powie mu się dokładnie, co się zmieniło.
+
+@ 0 6 0 0f54d2de542a1a700a0fd410db0a5b6e
++ Każde wydanie mówi więc dokładnie, co się zmieniło. Każda zmiana, którą użytkownik biblioteki
++ mógłby zaobserwować, ma wpis w notach migracyjnych tego wydania: zmiana nazwy ze starą i nową
++ nazwą w pełnym brzmieniu, przeniesiona definicja, zmieniona sygnatura, usunięta metoda, wartość
++ domyślna lub zachowanie, które jest teraz inne. Noty są pisane dla modelu, a nie dla człowieka.
++ Są gęste, precyzyjne i kompletne, i mówią, co się zmieniło, pozostawiając modelowi ustalenie,
++ jak powinna się dostosować konkretna baza kodu.
+
+@ 0 4 0 0194b9c64d3f79250895b6f38250ce30
++ Aktualizacja jest wtedy jednym poleceniem. Aby przenieść projekt z jednego wydania na
++ późniejsze, model czyta po kolei noty każdego wydania pomiędzy nimi i je stosuje. Kompilator
++ sprawdza wynik, ponieważ przeoczona zmiana nazwy się nie kompiluje, a to, co zgłasza
++ kompilator, wraca do modelu.
+
+@ 0 1 0 1261c902000a01fa0c935e05f8efde3c
++ ## Co to umożliwia
+
+@ 0 3 0 1a87083ff8660302031b212ebb129297
++ **Błędny projekt się nie nawarstwia.** Gdy znajdzie się lepszy lub bezpieczniejszy projekt, w
++ następnym wydaniu zastępuje on stary, a stary zostaje usunięty. Nikt nie pisze nowego kodu pod
++ projekt, który został zastąpiony, bo już go nie ma.
+
+@ 0 3 0 0a4739013943287c1d6072fe6dae4f51
++ **Małe kroki, stawiane często.** Wydania są częste, więc każde przynosi kilka zmian, a kilka
++ zmian łatwo zastosować i łatwo przejrzeć. Długo odkładana aktualizacja, niebezpieczna dlatego,
++ że duża, w ogóle się nie pojawia.
+
+@ 0 4 0 1a151353f6b699d9188c7fb9ce6ddab4
++ **Jeden sposób na każdą rzecz.** Biblioteka, która nigdy niczego nie usuwa, gromadzi po kilka
++ sposobów wykonania każdego zadania, a jej użytkownicy muszą się uczyć, który jest aktualny.
++ Tutaj zastąpiony sposób znika, i między innymi dzięki temu [API pozostaje małe](small-apis.md),
++ a jego [nazwy](naming.md) unikatowe.
+
+@ 0 4 0 1a655b7f43a781340bd5268867514022
++ **Poprawki docierają do użytkowników.** Poprawienie sygnatury, która nie była
++ [uczciwa](honest-signatures.md), albo operacji, która nie była [totalna](total-transitions.md),
++ jest zmianą łamiącą zgodność. W projekcie, który nie może niczego zepsuć swoim użytkownikom,
++ taka poprawka czeka, czasem w nieskończoność. Tutaj trafia do wydania.
+
+@ 0 1 0 16e893e277109b5a0cb7c7fcac9cbdf5
++ ## Dyscyplina, której to wymaga
+
+@ 0 5 0 1fc16d6b1abd4ca812ffbd0bfa52f451
++ Układ działa tylko wtedy, gdy noty są kompletne, więc kompletność jest egzekwowana tam, gdzie
++ się da. Zgodnie z regułą zmiana, którą użytkownik mógłby zaobserwować, jest scalana razem ze
++ swoim wpisem. Wydania nie można przygotować bez jego not, a not jednego wydania nie można
++ pozostawić pod nazwą innego. Opublikowany plik poprawia się, jeśli okaże się błędny, a poza tym
++ zostawia w spokoju.
+
+@ 0 4 0 139c86f58c522ae318374eb1a8cad7aa
++ Noty są też warte tylko tyle, ile ich precyzja. „Przerobiono API parsera” na nic się modelowi
++ nie przyda. Wpis podaje starą definicję i nową w pełnym brzmieniu, opisuje zmianę znaczenia,
++ jeśli taka zaszła, i podaje sposób dostosowania kodu tam, gdzie nie da się go wywnioskować z
++ samej zmiany.
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Ile to kosztuje
+
+@ 0 3 0 0907b211445a95951be46d0974171b88
++ **Użytkownicy muszą aktualizować, i to stale.** Nie ma długo utrzymywanej starej wersji, na
++ której można by pozostać. Projekt, który zostanie wiele wydań w tyle, ma do zastosowania wiele
++ zestawów not, i choć każdy jest mechaniczny, ich suma nie jest zerowa.
+
+@ 0 3 0 060c1b5be1df3b52063c243b07aa3b6d
++ **Wszystko zależy od zdolnego modelu.** Noty zakładają czytelnika, który potrafi zrozumieć
++ precyzyjny opis i zastosować go w całej bazie kodu. Zespół, który aktualizuje ręcznie, dostaje
++ te same informacje, ale ma z nich mniejszy pożytek.
+
+@ 0 3 0 0a9b91bf2d6717c609a5576759b45573
++ **Kompilator znajduje to, co się psuje, a nie to, co po cichu się zmienia.** Przeoczona zmiana
++ nazwy się nie kompiluje. Zmieniona wartość domyślna – owszem. Właśnie takie zmiany noty muszą
++ opisywać najstaranniej i właśnie je powinien przeczytać recenzent.
+
+@ 0 3 0 00029e07b1651fe61f147952da39e322
++ **Opublikowane przykłady się starzeją.** Wpis na blogu albo odpowiedź napisana pod stare
++ wydanie może się już nie kompilować. Dokumentacja jest przy każdym wydaniu budowana od nowa i
++ sprawdzana; reszta internetu nie.
+
+@ 0 2 0 01d19499283181e9089ba0bdf95b4ade
++ Zobacz [skalę](scale.md), by dowiedzieć się, dlaczego dzięki kompilatorowi mechaniczną zmianę
++ można bezpiecznie zastosować wszędzie, oraz [kod generowany](generated-code.md), by poznać
++ zaufanie, jakim obdarza się tu model.

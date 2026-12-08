@@ -1,0 +1,195 @@
+jiku 2 language
+
+@ 0 1 0 006ad7624ac00c880c1809dd6158c92e
++ # Üretilen Kod
+
+@ 0 5 0 15cdc5ef689b3fc70c979f8c837df867
++ Bir dil modeli, kodu herhangi birinin okuyabileceğinden daha hızlı yazar. O kod hakkında
++ güvenilebilecek olan, derleyicinin denetlediğidir; dolayısıyla derleyici ne kadar çok şeyi
++ denetlerse, bir programın o kadar büyük bir kısmı okunmadan kabul edilebilir. Bu belgelerdeki
++ ilkeler programları doğru kılmak için seçildi. Aynı ilkeler, derlenen bir programı, kim yazmış
++ olursa olsun, ne olduğu bilinen bir şeye dönüştürür.
+
+@ 0 1 0 0b349d9e682296bb0f7105b5c1ecd63e
++ ## Akla yatkın kodun sorunu
+
+@ 0 3 0 17351faa9e9afdb31fc18f5a388c05c2
++ Bir model, gördüklerine bakarak olası olanı üretir. Olası olan çoğu zaman doğrudur. Yanlış
++ olduğunda ise doğru görünen bir biçimde yanlıştır: kod alışılmış biçimdedir, alışılmış adları
++ kullanır ve alışılmış durumu ele alır.
+
+@ 0 5 0 177b1effe2bae6dd1bd3b02c2ea692d4
++ Hatalar tanıdık hatalardır. Ele alınmamış başarısızlık; çünkü benzediği örnek de onu ele
++ almamıştı. Düşünülmemiş durum. Var olduğu varsayılan değer. Kapsamı bittikten sonra kullanılan
++ kaynak. Her adımı doğrusal bir şey çağırdığı için karesel olan döngü. İnsan da bu hataları
++ yapar, ama yavaş yapar ve gözden geçirenin bakacak zamanı olur.
+
+@ 0 3 0 18043c7db6221d771f0608ea04d87435
++ Gözden geçirme, bu hızla üretilen koda ölçeklenmez; testler ise yalnızca birinin aklına gelen
++ durumları denetler. Ölçeklenen şey, yorulmayan ve kodun büyük olasılıkla sorunsuz olduğunu
++ varsaymayan bir şeyin her satıra uyguladığı bir denetimdir.
+
+@ 0 1 0 0b0c820d2cc17c9b04bcb827a1e9d13c
++ ## Derlenen bir programın ne olduğu bilinir
+
+@ 0 1 0 12c847103ede1e29033ba7fa3353fa71
++ Bunların her biri bir modelin kolayca yaptığı bir hatadır ve hiçbiri derlenmez:
+
+% 2 1 0 1a37a68737f017ae0ec7bd55a34e282c
+
+% 3 1 0 01e6f6d2e253b7e20bd18385e661a6ed
+
+% 4 1 0 0b9325791bedb4ef19fbcf4928c5115d
+
+% 0 1 0 01217ef28cc2c9f510e0d4ada4c0c13d
+
+% 0 1 0 1fc7952b8c70857b073a49c414ab9e8a
+
+% 0 1 0 06a5a8a6aa94a68e006a43468867356f
+
+% 0 1 0 196f2aa4d2797a531d6eb4d6ed024a60
+
+% 1 1 0 0d4af1212a2476300ebc47200e0f105f
+
+@ 0 1 0 002f98a7e1b0fd2916c87b4c01717ebd
++ Dolayısıyla derlenen bir program, tamamı için geçerli olan güvenceler taşır:
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 9 0 01a649ba82f582d51486ce65684ea629
++ column  Her satır için bilinen
++ column  Nedeni
++ row  her başarısızlık ele alınır ya da ona yol açabilen metot tarafından bildirilir  [hata işleme](error-handling.md)
++ row  hiçbir değer, yokluğu ele alınmadan kullanılmaz  [isteğe bağlılık](optionality.md)
++ row  hiçbir sabit URL, yol, tarih ya da örüntü hatalı biçimlenmiş değildir  [oluşturma yoluyla güvenlik](safety-by-construction.md)
++ row  hiçbir kaynak, onu açan bloğun dışında kullanılmaz  [yakalama denetimi](capture-checking.md)
++ row  hiçbir değer iki yazar tarafından değiştirilmez  [denetimli değişiklik](checked-mutation.md)
++ row  kapsamı bittiğinde hiçbir görev çalışır durumda bırakılmaz  [yapılandırılmış eşzamanlılık](structured-concurrency.md)
++ row  hiçbir imza bir gereksinimi gizlemez  [dürüst imzalar](honest-signatures.md)
+
+% 1 1 0 1b6d1ee6f3875e801bea2a6b710e617c
+
+@ 0 1 0 14f030d2407593e718ad30ae5b27b546
++ ## Her durum ve her girdi
+
+@ 0 2 0 0a4462c25e2505020692cf9100a27dff
++ Üretilen kod için en çok iki güvence önem taşır; çünkü bunlar dışarıda bırakılanla ilgilidir ve
++ dışarıda bırakılan, bir okuyucunun fark etme olasılığı en düşük olan şeydir.
+
+@ 0 5 0 148238c62a3f036c131c0e345a04649f
++ **Eksiksizlik.** Bir işlem, kabul ettiği her girdi için tanımlıdır. Bir listenin `head` işlemi
++ liste boşken bir şey fırlatmaz, bir arama da anahtar bulunmadığında bir şey fırlatmaz: her biri
++ ya bulunmayabilecek bir değer döndürür ya da yanıtın her zaman var olduğu bir girdi alır.
++ Hiçbir kısmi işlemin sunulmadığı yerde bir model yanlışlıkla kısmi bir işlem çağıramaz.
++ [Eksiksiz geçişler](total-transitions.md) belgesine bakınız.
+
+@ 0 5 0 1bc76e6c438b0dc90329be8f7c8b9e7a
++ **Kapsayıcılık.** Bir numaralandırma ya da sealed bir tür üzerindeki bir `match`, türün bütün
++ durumlarına karşı denetlenir ve bir durumu atlayan eşleme bildirilir. Bu, kod yazılırken
++ geçerlidir; daha da yararlısı, tür sonradan bir durum kazandığında da geçerlidir: onu hesaba
++ katmamış her `match` listelenir. Bir durum makinesine bir durum ekleyen bir modele, artık onu
++ ele alması gereken her yer, hiç okumadığı yerler de dâhil, söylenir.
+
+@ 0 2 0 1fb63e4aa516ede0010418c8ad81842b
++ Kısmilik kastedildiği yerde yazıya dökülür. Durumları bilinçli olarak yok sayan bir eşleme
++ `absolve` der; başarısızlığı bilinçli olarak ele alınmadan bırakılan bir çağrı ise `unsafely`
++ der.
+
+@ 0 1 0 197742a85909c28a19bf217279ad560e
++ ## Yanlışlıkla yavaş
+
+@ 0 5 0 0c948ef251cb211314b281fa47893620
++ Kod doğru olup yine de amacı için yanlış olabilir: yazarının amaçladığından daha hızlı büyüyen
++ bir süre harcayarak. Bağlı bir listeyi, üzerinde dönen bir döngünün içinde saymak kareseldir.
++ Onu konuma göre okumak da öyle. Böyle bir kodu yazmak kolaydır; küçük girdilerde testlerini
++ geçer ve üretimde büyük girdilerde başarısız olur. Yavaş biçim ile hızlı biçim birbirine
++ benzediğinden, bir model onu kolayca yazar.
+
+@ 0 2 0 00ad9092ce9dd3031d0b1a9f5a198205
++ Bu yüzden maliyeti adının düşündürdüğünden kötü olan bir işlem, maliyet kabul edilene dek
++ kullanılamaz:
+
+% 2 1 0 02084bf1258f32941d438d9bf64a3409
+
+% 3 1 0 02fcb3fb05cc744108865c9779a8dec8
+
+% 4 1 0 1ac5b74fab577b6818cf537d7ecfee86
+
+% 0 1 0 10b3b1ef2cf3b8da12c8bbd0493dd4c8
+
+% 0 1 0 1eac187c940d1bf409a9d7daa925123f
+
+% 1 1 0 139d2b7ff4ade75b12952fb3afce6d8e
+
+@ 0 5 0 18062f579b533ecf1c94120815f3b58e
++ Bir `List` üzerinde `size` bütün listeyi dolaşır ve içe aktarım olmadan derlenmez; bu içe
++ aktarım, maliyetin bilindiğini ve kabul edildiğini kaynak kodda belirtir. Bir listeyi konuma
++ göre okumak `linearAccess` ile, hiç bitmeyebilecek tembel bir diziyi saymak ise `unboundedSize`
++ ile kapılanmıştır. Hızlı işlemler hiçbir kabul gerektirmez; böylece bir şeyi yazmanın dolaysız
++ yolu aynı zamanda verimli yoludur.
+
+@ 0 1 0 0ea3e61cd5dedd47085b1bb7a3a83b1f
++ ## Okumaya ne kalır
+
+@ 0 2 0 17e2e856d32d2f87103e4fe46f2753c2
++ Üretilen kodu gözden geçiren birinin hâlâ yapacak işi vardır; ama bu farklı ve daha küçük bir
++ iştir.
+
+@ 0 5 0 145bb031036698150e8a64d6b8b8885f
++ **Bir denetimin bir kenara bırakıldığı yerler.** Her birinin bir adı vardır ve bir arama
++ hepsini bulur: `unsafely`, `absolve`, `dysasymptotics` paketinden bir içe aktarım,
++ `strategies.throwUnsafely` içe aktarımı. Bunların hiçbirini eklemeyen bir değişiklik,
++ denetlenmemiş bir başarısızlık, kısmi bir eşleme ya da kabul edilmemiş bir maliyet
++ eklememiştir. Birini ekleyen bir değişiklik ise nereye bakılacağını söylemiştir.
+
+@ 0 3 0 0cfaefc3b75f11df03c2365ddfcf7ab5
++ **İmzalar.** Bir imza, bir işlemin neye ihtiyaç duyduğu ve nasıl başarısız olabileceği
++ konusunda dürüst olduğundan, eklenenlerin imzalarını okumak sözleşmesini okumaktır. Gövdeler
++ onlara karşı denetlenir.
+
+@ 0 4 0 1c7395eb8f20eaac1bc6d01c002b34c9
++ **Niyet.** Hiçbir derleyici programın ne için olduğunu bilmez. Kod eksiksiz, güvenli ve hızlı
++ olup yine de yanlış şeyi hesaplayabilir: doğru birimlerle yanlış formül, yanlış tabloya karşı
++ doğru sorgu. Bir insanın hâlâ yargıya varması gereken ve testlerin hâlâ var olma nedeni olan
++ şey budur. Mekanik hatalar ortadan kalktığında dikkat buraya yönelebilir.
+
+@ 0 1 0 0a923bf5a9394f431c8d91d191c4d7cf
++ ## Bu neden bir modele uygundur
+
+@ 0 5 0 00f04775fa501229061c9785eb9a2f40
++ Bir model, neyin yanlış olduğu kendisine kesin olarak söylendiğinde işini düzeltir. Bir derleme
++ hatası bunu yapar; satırında ve hatanın kendi terimleriyle: işleyicisi olmayan bir hata türü,
++ kapsanmayan bir durum, dışarı kaçacak bir yetenek. Pek çok [hata](expressive-errors.md) bir kod
++ taşır ve bu kodun, nedeni ve alışılmış çareyi açıklayan bir sayfası vardır. Model onu okur,
++ kodu değiştirir ve yeniden dener; bu döngü kimsenin gözetimine ihtiyaç duymaz.
+
+@ 0 4 0 010337ce8ccb6cfa0c3fc009248b5df0
++ Bir model ayrıca gördüklerinden genelleme yapar; bu yüzden bir kütüphane ne kadar düzenli
++ olduğuna bağlı olarak ona yardım eder ya da onu engeller. Tek işlem için tek fiil, her türde
++ aynı anlama gelen aynı ilgeç ve her kavram için tek ad, bir kütüphanedeki doğru bir tahminin
++ bir sonrakinde de doğru bir tahmin olması demektir. [Küçük API'ler](small-apis.md) ve
++ [adlandırma](naming.md) belgelerine bakınız.
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Maliyeti
+
+@ 0 3 0 1729407f2f52aafb18a2f2ee518b79c3
++ **Derleyici bir modele de bir insana olduğu kadar katıdır.** İlk deneme çoğu kez derlenmez ve
++ derlenene dek birkaç tur geçebilir. Bu, denetimin işlemesidir; zamana ve token'a mal olur.
+
+@ 0 4 0 1c41f5723eedfdba171710c55318548e
++ **Bir model bu koddan pek az görmüştür.** Dünyada bu biçimde yazılmış koddan çok daha fazla
++ sıradan Scala vardır; bu yüzden bir modelin ilk içgüdüsü çoğu kez sıradan biçimdir ve o da
++ reddedilir. Belgeler insanlar kadar modeller tarafından da okunmak üzere yazılır ve bu açıklık
++ ancak belgeler okundukça daralır.
+
+@ 0 3 0 182a0b6a901b304605a27d6fce598d86
++ **Derlenen bir program doğru bir program değildir.** Yukarıdaki güvenceler bir hata sınıfıyla,
++ hem de büyük bir sınıfla ilgilidir. Programın isteneni yapıp yapmadığı konusunda hiçbir şey
++ söylemezler ve yeşil bir derlemeyi bitmiş bir gözden geçirme saymanın çekiciliğine direnmek
++ gerekir.
+
+@ 0 3 0 109d69c20a80799a06ffb2cb14400bac
++ Alttaki inanç için [doğruluk](correctness.md) belgesine, derleyicinin bir modelin göremediğini
++ neden gördüğü için [ölçek](scale.md) belgesine, bunun sıradanlaştırdığı yükseltmeler için
++ [sürekli geçiş](continuous-migration.md) belgesine bakınız.
