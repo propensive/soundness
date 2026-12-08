@@ -61,13 +61,15 @@ object Slate:
     val slate: Slate[medium] = storage.asInstanceOf[AnyRef]
     lambda(slate)(Interval.zerary(start, end).asInstanceOf[Interval in slate.type])
 
-  // The whole of an exclusive byte array as a slate: the writable twin of `Region.spanning`.
-  inline def spanning[result](bytes: Array[Byte]^)
-    ( inline lambda: (slate: Slate[Data]) => (Interval in slate.type) => result )
+  // The whole of an exclusive array of a primitive type as a slate: the writable twin of
+  // `Region.spanning`.
+  inline def spanning[element <: AnyVal, result](array: Array[element]^)
+    ( inline lambda: (slate: Slate[Array[element]^{}]) => (Interval in slate.type) => result )
   :   result =
 
-    val size = bytes.length
-    over[Data, result](using Addressable.bytes)(bytes.raw, 0, size)(lambda)
+    val size = array.length
+    val slate: Slate[Array[element]^{}] = array.raw.asInstanceOf[AnyRef]
+    lambda(slate)(Interval.zerary(0, size).asInstanceOf[Interval in slate.type])
 
   extension [medium](slate: Slate[medium])(using addressable: medium is Addressable)
     inline def update(index: Ordinal in slate.type, operand: addressable.Operand): Unit =
@@ -99,3 +101,13 @@ object Slate:
 
       val interval: Interval = space
       lambda(slate.asInstanceOf[scala.Array[Byte]^], interval.start.n0, interval.size)
+
+  // The same borrow, of a slate over an array of any other primitive type, which only
+  // `spanning` makes.
+  extension [element <: AnyVal](slate: Slate[Array[element]^{}])
+    inline def borrow[result](space: Interval in slate.type)
+      ( inline lambda: (scala.Array[element]^, Int, Int) => result )
+    :   result =
+
+      val interval: Interval = space
+      lambda(slate.asInstanceOf[scala.Array[element]^], interval.start.n0, interval.size)
