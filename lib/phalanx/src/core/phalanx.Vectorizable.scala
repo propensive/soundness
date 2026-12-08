@@ -47,7 +47,7 @@ import zephyrine.*
 //
 // Reading is all that an instance offers. A collection whose lane a loop stores into must be
 // `Updatable` as well.
-object Vectorizable:
+object Vectorizable extends VectorizablePlatform:
   // A collection which is all there at once, whose array is lent to the loop to read. Several
   // of these can be in one loop, each read at the same position.
   trait Contiguous extends Vectorizable:

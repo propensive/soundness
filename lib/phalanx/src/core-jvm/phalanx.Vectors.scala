@@ -32,6 +32,9 @@
                                                                                                   */
 package phalanx
 
+import java.lang.foreign.MemorySegment
+import java.nio.ByteOrder
+
 import scala.quoted.{Expr, Quotes}
 
 import jdk.incubator.vector.{ByteVector, DoubleVector, FloatVector, IntVector, LongVector,
@@ -390,6 +393,37 @@ object Vectors:
   // than one kind.
   val widths: Boolean = true
 
+  // Whether a collection lends a segment of memory, and not an array.
+  def foreign(instance: Term)(using Quotes): Boolean = instance.tpe <:< Type[Offheap]
+
+  // The object which reads and writes a segment of memory, an element at a time.
+  def offheap(using Quotes): Term = '{phalanx.Offheap}.untyped
+
+  // The instance by which a collection which lends a segment is stored into, if it has one.
+  def updater(collection: Term)(using Quotes): Optional[Term] =
+    collection.tpe.widen.absolve match
+      case '[collection] =>
+        Expr.summon[Offheap.Updatable { type Self >: collection }].map(_.untyped).getOrElse(Unset)
+
+  // The rest of a loop, inside the lending of a segment: given the segment, and how many
+  // bytes it has.
+  def lent[result: Lucid](instance: Term, collection: Term, updater: Optional[Term])
+    ( within: (Term, Expr[Int]) => Expr[result] )
+    ( using Quotes )
+  :   Expr[result] =
+
+    val lambda =
+      ' {
+          (segment: MemorySegment^) =>
+            val length: Int = Math.toIntExact(segment.byteSize())
+            ${within('segment.untyped, 'length)}
+        }
+
+    val lender: Term = updater.lay(instance.call("lend".tt, Type[result])(collection)): updater =>
+      updater.call("entrust".tt, Type[result])(collection)
+
+    Term.Apply(lender, lambda.untyped).narrow[result].expr
+
   def loop[element: Lucid]
     ( plan:         Plan,
       arrays:       List[Term],
@@ -702,6 +736,29 @@ object Vectors:
 
       // A vector of a collection's elements, as one of the kind the loop works in: loaded
       // as a vector of their own kind and converted, if that is another.
+      // A vector loaded from what the collection of a lane lends, at a place in it: an
+      // array, or a segment of memory. And a vector stored there.
+      def load[sort: Lucid]
+        ( shape: Expr[VectorSpecies[sort]], lane: Int, array: Term, place: Expr[Int] )
+      :   Expr[Vector[sort]] =
+
+        if !protointernal.foreign(plan, lane)
+        then '{$shape.fromArray(${array.narrow[AnyRef].expr}, $place).nn}
+        else
+          val segment: Expr[MemorySegment] = array.narrow[MemorySegment].expr
+          '{$shape.fromMemorySegment($segment, $place.toLong, ByteOrder.LITTLE_ENDIAN.nn).nn}
+
+      def save[sort: Lucid]
+        ( form: Kind, vector: Expr[Vector[sort]], lane: Int, array: Term, place: Expr[Int] )
+      :   Expr[Unit] =
+
+        if !protointernal.foreign(plan, lane) then
+          concrete[sort](form, vector).call("intoArray".tt)(array, place.untyped)
+          . narrow[Unit].expr
+        else
+          val segment: Expr[MemorySegment] = array.narrow[MemorySegment].expr
+          '{$vector.intoMemorySegment($segment, $place.toLong, ByteOrder.LITTLE_ENDIAN.nn)}
+
       // The vector of bytes.
       def octets: Expr[VectorSpecies[Bytes]] =
         other(Kind.Bytes).narrow[VectorSpecies[Bytes]].expr
@@ -725,8 +782,7 @@ object Vectors:
           case '[origin] =>
             val from: Expr[VectorSpecies[origin]] = other(sort).narrow[VectorSpecies[origin]].expr
 
-            val loaded: Expr[Vector[origin]] =
-              '{$from.fromArray(${array.narrow[AnyRef].expr}, $place).nn}
+            val loaded: Expr[Vector[origin]] = load[origin](from, lane, array, place)
 
             val picked: Expr[Vector[origin]] = gather.lay(loaded): shuffle =>
               '{$loaded.rearrange(${shuffle.narrow[VectorShuffle[origin]].expr}).nn}
@@ -783,10 +839,8 @@ object Vectors:
         // the same bytes.
         case protointernal.Extra.Packed(lane, sort, order, big) =>
           val size: Int = width(sort)/8
-          val bytes: Expr[VectorSpecies[Bytes]] = octets
-          val array: Expr[AnyRef] = List.at(arrays, lane).narrow[AnyRef].expr
           val place: Expr[Int] = '{${List.at(offsets, lane)} + $position*${Expr(size)}}
-          val loaded: Expr[Vector[Bytes]] = '{$bytes.fromArray($array, $place).nn}
+          val loaded: Expr[Vector[Bytes]] = load[Bytes](octets, lane, List.at(arrays, lane), place)
 
           val ordered: Expr[Vector[Bytes]] = if !big then loaded else
             val mirror: Expr[VectorShuffle[Bytes]] =
@@ -994,8 +1048,7 @@ object Vectors:
                       case _ =>
                         Unset
 
-                  def loaded: Expr[Vector[target]] =
-                    '{$into.fromArray(${array.narrow[AnyRef].expr}, $place).nn}
+                  def loaded: Expr[Vector[target]] = load[target](into, lane, array, place)
 
                   // If no element of a group is left as it was, and the vector is of whole
                   // groups which are all the loop's, it need not begin as what the array has:
@@ -1039,9 +1092,7 @@ object Vectors:
 
                         '{if $exact then $afresh else $mended}
 
-                  concrete[target](sort, made)
-                  . call("intoArray".tt)(array, place.untyped)
-                  . narrow[Unit].expr
+                  save[target](sort, made, lane, array, place)
 
             // Every store into a collection of the bytes of elements of another kind, as
             // one store of a vector of bytes. Each value is made a vector of that kind,
@@ -1123,8 +1174,7 @@ object Vectors:
                   case _ =>
                     List()
 
-              val before: Expr[Vector[Bytes]] =
-                '{$bytes.fromArray(${array.narrow[AnyRef].expr}, $place).nn}
+              val before: Expr[Vector[Bytes]] = load[Bytes](bytes, lane, array, place)
 
               val mended: Expr[Vector[Bytes]] = blended(before, plan.stores, every, each)
 
@@ -1141,9 +1191,7 @@ object Vectors:
                 case _ =>
                   mended
 
-              concrete[Bytes](Kind.Bytes, made)
-              . call("intoArray".tt)(array, place.untyped)
-              . narrow[Unit].expr
+              save[Bytes](Kind.Bytes, made, lane, array, place)
 
             def writes
               ( stores: List[Store],
@@ -1178,7 +1226,7 @@ object Vectors:
                   val (sort, _) = protointernal.laneKind(plan, store.lane)
 
                   val write: Expr[Unit] = List.at(targets, store.lane).lay('{()}): array =>
-                    def whole: Term = concrete(kind, value).call("intoArray".tt)(array, place)
+                    def whole: Term = save[boxed](kind, value, store.lane, array, at).untyped
 
                     // A store of some lanes is a store of the whole vector, in which the
                     // other lanes are what the array had there already: it is loaded, the
@@ -1189,10 +1237,10 @@ object Vectors:
                     // lanes which are left as they were are elements which are there.
                     def partial: Term =
                       val before: Expr[Vector[boxed]] =
-                        '{$species.fromArray(${array.narrow[AnyRef].expr}, $at).nn}
+                        load[boxed](species, store.lane, array, at)
 
-                      concrete(kind, '{$before.blend($value, $guard).nn})
-                      . call("intoArray".tt)(array, place)
+                      save[boxed](kind, '{$before.blend($value, $guard).nn}, store.lane, array, at)
+                      . untyped
 
                     // A store into a collection of another kind is of the vector converted
                     // to that kind, under the same lanes of it. Its mask is made again from
@@ -1209,17 +1257,14 @@ object Vectors:
                         val reach: Expr[VectorMask[target]] =
                           '{VectorMask.fromLong($into, $guard.toLong()).nn}
 
-                        val all: Expr[Unit] =
-                          concrete[target](sort, suited).call("intoArray".tt)(array, place)
-                          . narrow[Unit].expr
+                        val all: Expr[Unit] = save[target](sort, suited, store.lane, array, at)
 
                         val before: Expr[Vector[target]] =
-                          '{$into.fromArray(${array.narrow[AnyRef].expr}, $at).nn}
+                          load[target](into, store.lane, array, at)
 
                         val some: Expr[Unit] =
-                          concrete[target](sort, '{$before.blend($suited, $reach).nn})
-                          . call("intoArray".tt)(array, place)
-                          . narrow[Unit].expr
+                          save[target]
+                            ( sort, '{$before.blend($suited, $reach).nn}, store.lane, array, at )
 
                         if store.condition.present then some.untyped
                         else '{if $into.length() > ${mixing.lanes} then $some else $all}.untyped

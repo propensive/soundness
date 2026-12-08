@@ -915,6 +915,128 @@ object Tests extends Suite("simd", m"Phalanx tests"):
           . ==(sum(size)(index => int(index) + (int(index) >> 24)))
       . assert(_ == List())
 
+    suite(m"Memory which is not on the heap"):
+      import java.lang.foreign.{Arena, MemorySegment, ValueLayout}
+
+      val byte: ValueLayout.OfByte = ValueLayout.JAVA_BYTE.nn
+
+      // A segment of memory outside the heap which holds what `data` gives, for as long as a
+      // lambda runs.
+      def native[result](seed: Int, size: Int)(lambda: MemorySegment => result): result =
+        val arena: Arena = Arena.ofConfined().nn
+
+        try
+          val whole: MemorySegment = arena.allocate(Math.max(size, 1).toLong).nn
+          val segment: MemorySegment = whole.asSlice(0L, size.toLong).nn
+
+          def fill(index: Int): Unit =
+            if index < size then
+              segment.set(byte, index.toLong, element(seed)(index))
+              fill(index + 1)
+
+          fill(0)
+          lambda(segment)
+        finally arena.close()
+
+      def held(segment: MemorySegment): List[Byte] =
+        Array.tabulate(segment.byteSize().toInt)(index => segment.get(byte, index.toLong)).to[List]
+
+      test(m"The bytes of a segment are counted, searched and totaled"):
+        failures: size =>
+          native(1, size): segment =>
+            segment.simd(byte => (byte > 40).count) == tally(size)(one(_) > 40) &&
+              segment.simd(byte => (byte == 100).first) == earliest(size)(one(_) == 100) &&
+              segment.simd(byte => byte.int.total) == sum(size)(one(_).toInt)
+      . assert(_ == List())
+
+      test(m"A segment is stored into in place"):
+        failures: size =>
+          native(1, size): segment =>
+            segment.simd(byte => byte() = byte ^ 0x5a)
+            held(segment) == expected(size)(one(_) ^ 0x5a)
+      . assert(_ == List())
+
+      test(m"A segment is stored into where a condition holds"):
+        failures: size =>
+          native(1, size): segment =>
+            segment.simd(byte => if byte < 0 then byte() = -byte)
+
+            held(segment) == expected(size): index =>
+              if one(index) < 0 then -one(index) else one(index)
+      . assert(_ == List())
+
+      test(m"A segment and an array share a loop"):
+        failures: size =>
+          native(1, size): segment =>
+            data(2, size).simd(left => segment.simd(right => right() = left + right))
+            held(segment) == expected(size)(index => one(index) + two(index))
+      . assert(_ == List())
+
+      test(m"What a loop makes of a segment is swept onto the heap"):
+        failures: size =>
+          native(1, size): segment =>
+            segment.simd(byte => (byte - byte.earlier(1)).sweep).to[List] ==
+              expected(size)(index => one(index) - (if index == 0 then 0 else one(index - 1)))
+      . assert(_ == List())
+
+      test(m"The bytes of a segment are taken as the ints they hold"):
+        failures: size =>
+          def int(index: Int): Int =
+            (one(4*index) & 0xff) | ((one(4*index + 1) & 0xff) << 8) |
+              ((one(4*index + 2) & 0xff) << 16) | (one(4*index + 3) << 24)
+
+          native(1, size): segment =>
+            segment.simd(_.littleEndian[Int].total) == sum(size/4)(int(_)) &&
+              segment.simd(_.bigEndian[Int].total) ==
+              sum(size/4)(index => java.lang.Integer.reverseBytes(int(index)))
+      . assert(_ == List())
+
+      test(m"Ints are stored into a segment as their bytes"):
+        failures: size =>
+          def int(index: Int): Int = (index*2654435761L).toInt
+          val ints: Array[Int]^{} = Array.tabulate(size)(int(_))
+
+          native(1, 4*size): segment =>
+            ints.simd(x => segment.simd(byte => byte.bigEndian[Int]() = x))
+
+            held(segment) == Array.tabulate(4*size): index =>
+              (int(index/4) >>> (8*(3 - index%4))).toByte
+            . to[List]
+      . assert(_ == List())
+
+      test(m"Each byte of an array becomes two digits in a segment"):
+        val digits: Data = Array.tabulate(16)(index => "0123456789abcdef".charAt(index).toByte)
+        def digit(nibble: Int): Byte = "0123456789abcdef".charAt(nibble & 15).toByte
+
+        failures: size =>
+          native(1, 2*size): segment =>
+            data(1, size).simd: byte =>
+              segment.simd: letter =>
+                letter.every(2)() = (byte >>> 4).lookup(digits)
+                letter.every(2, 1)() = byte.lookup(digits)
+
+            held(segment) == expected(2*size): index =>
+              if index%2 == 0 then digit((one(index/2) & 0xff) >>> 4) else digit(one(index/2))
+      . assert(_ == List())
+
+      test(m"A segment which is an array on the heap is taken as one which is not"):
+        failures: size =>
+          val bytes: scala.Array[Byte] = new scala.Array[Byte](size)
+          val segment: MemorySegment = MemorySegment.ofArray(bytes).nn
+          segment.simd(byte => byte() = byte.index + 1)
+          held(segment) == expected(size)(_ + 1)
+      . assert(_ == List())
+
+      test(m"The sequential backend reads and writes a segment"):
+        failures: size =>
+          def short(index: Int): Int =
+            ((one(2*index) & 0xff) | (one(2*index + 1) << 8)).toShort.toInt
+
+          native(1, size): segment =>
+            Segments.sequential(segment) == sum(size/2)(short(_)) &&
+              held(segment) == expected(size)(one(_) ^ 0x5a)
+      . assert(_ == List())
+
     suite(m"Index lanes"):
       test(m"The index numbers the elements of a collection"):
         failures: size =>
@@ -2043,6 +2165,14 @@ object Tests extends Suite("simd", m"Phalanx tests"):
         . map(_.message.toString.contains("cannot be taken in groups"))
       . assert(_ == List(true))
 
+      test(m"A loop which reads the neighbors of a segment's bytes stores into nothing"):
+        demilitarize:
+          val segment = java.lang.foreign.MemorySegment.ofArray(new scala.Array[Byte](8)).nn
+          val bytes: Array[Byte]^ = fresh(1, 8)
+          segment.simd(left => bytes.simd(right => right() = left.earlier(1)))
+        . map(_.message.toString.contains("stores into nothing"))
+      . assert(_ == List(true))
+
       test(m"A source which arrives in parts is not taken in groups"):
         demilitarize:
           cursor(1, 8, 4).simd(byte => byte.every(2).total)
@@ -2226,6 +2356,15 @@ object Backends:
       bytes.simd(byte => (byte > byte.later(3)).count),
       bytes.simd(byte => byte.int.total),
       narrowed.to[List] )
+
+// A segment of memory under the backend which takes one element at a time.
+object Segments:
+  import simdBackends.soundnessSimd
+
+  def sequential(segment: java.lang.foreign.MemorySegment): Int =
+    val total: Int = segment.simd(_.littleEndian[Short].int.total)
+    segment.simd(byte => byte() = byte ^ 0x5a)
+    total
 
 // Running totals, which the backend which adapts keeps one element at a time: only a loop
 // compiled for the Vector API keeps them a vector at a time, and it is not linked on a JVM

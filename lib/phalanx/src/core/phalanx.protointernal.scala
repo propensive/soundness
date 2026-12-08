@@ -221,7 +221,11 @@ object protointernal:
 
       // How many of its elements the collection gives the loop at each position: one, unless
       // the loop takes it a group at a time.
-      stride:     Int            = 1 )
+      stride:     Int            = 1,
+
+      // Whether the collection lends a segment of memory, and not an array: it is then what
+      // stands in the place of the array, and is read and written through `Vectors.offheap`.
+      foreign:    Boolean        = false )
 
   case class Plan
     ( kind:       Kind,
@@ -1135,7 +1139,11 @@ object protointernal:
             halt(151, 7, message, collection.position)
 
           sequential = parts
-          binders = List.append(binders, Binder(collection, instance, Unset, form, order, lane))
+          val remote: Boolean = Vectors.foreign(instance)
+
+          binders =
+            List.append(binders, Binder(collection, instance, Unset, form, order, lane, 1, remote))
+
           parameters = List.append(parameters, parameter)
           body(inner)
 
@@ -1207,6 +1215,10 @@ object protointernal:
     // has passed, or has yet to reach. A source which arrives in parts has only the part it
     // is at. And a collection which the same loop stored into would give neighbors which had
     // already been written, or had not, as the loop happened to run.
+    def remote(lane: Int, binders: List[Binder]): Boolean = binders match
+      case head :: tail => if lane == 0 then head.foreign else remote(lane - 1, tail)
+      case _            => false
+
     def neighborly(extras: List[Extra]): Unit = extras match
       case Extra.Neighbor(lane, _) :: tail =>
         if sequential then
@@ -1220,6 +1232,17 @@ object protointernal:
             m"""
               a collection whose elements are read as neighbors cannot be stored into by the
               same loop: store into another collection
+            """
+
+          halt(151, 5, message, tree.position)
+
+        // A segment of memory may be the one another collection lends, by another name, and
+        // cannot be told from it or copied as an array is.
+        if remote(lane, binders) && List.size(stores) > 0 then
+          val message =
+            m"""
+              a loop which reads the neighbors of bytes lent as a segment of memory stores
+              into nothing: sweep what it makes, or reduce it
             """
 
           halt(151, 5, message, tree.position)
@@ -1239,7 +1262,17 @@ object protointernal:
     def updater(binder: Binder): Term =
       val collection: Term = binder.collection
 
-      collection.tpe.widen.absolve match
+      def refused: Nothing =
+        val message =
+          m"""
+            this collection cannot be stored into: it is `Offheap`, so a loop may read it,
+            but it is not `Offheap.Updatable`
+          """
+
+        halt(151, 5, message, collection.position)
+
+      if binder.foreign then Vectors.updater(collection).or(refused)
+      else collection.tpe.widen.absolve match
         case '[collection] => binder.lane.or(element(binder.kind)).absolve match
           case '[element] =>
             Expr.summon[Updatable.For[collection, element]].map(_.untyped).getOrElse:
@@ -1924,6 +1957,19 @@ object protointernal:
 
     recur(plan.binders, lane)
 
+  // Whether the collection of a lane lends a segment of memory, and not an array.
+  def foreign(plan: Plan, lane: Int): Boolean =
+    def recur(binders: List[Binder], index: Int): Boolean = binders match
+      case head :: tail => if index == 0 then head.foreign else recur(tail, index - 1)
+      case _            => false
+
+    recur(plan.binders, lane)
+
+  // The object whose `load8`, `store8` and the rest read and write what the collection of a
+  // lane lends: an array, or a segment of memory.
+  def reader(plan: Plan, lane: Int)(using Quotes): Term =
+    if foreign(plan, lane) then Vectors.offheap else '{phalanx.internal}.untyped
+
   // Whether a loop takes any of its collections a group at a time.
   def grouping(plan: Plan): Boolean =
     def recur(binders: List[Binder]): Boolean = binders match
@@ -2224,7 +2270,10 @@ object protointernal:
 
       protointernal.element(source).absolve match
         case '[source] =>
-          val loaded: Term = '{${array.narrow[scala.Array[source]].expr}($place)}.untyped
+          val loaded: Term =
+            if foreign(plan, lane) then Vectors.offheap.call("load8".tt)(array, place.untyped)
+            else '{${array.narrow[scala.Array[source]].expr}($place)}.untyped
+
           converted(source, order, kind, loaded).narrow[element].expr
 
     def loads(lane: Int, arrays: List[Term], offsets: List[Expr[Int]])
@@ -2267,31 +2316,41 @@ object protointernal:
       case Extra.Packed(lane, sort, order, big) =>
         val offset = List.at(offsets, lane)
         val size: Expr[Int] = Expr(stride(plan, lane))
-        val bytes: Expr[scala.Array[Byte]] = List.at(arrays, lane).narrow[scala.Array[Byte]].expr
         val place: Expr[Int] = '{$offset + $index*$size}
+
+        // The bytes as a whole number, least significant first, read from the array or the
+        // segment of memory which the collection lends.
+        def bits(method: Text): Term =
+          reader(plan, lane).call(method)(List.at(arrays, lane), place.untyped)
 
         val loaded: Term = sort match
           case Kind.Shorts =>
-            val bits: Expr[Short] = '{phalanx.internal.load16($bytes, $place)}
-            (if big then '{java.lang.Short.reverseBytes($bits)} else bits).untyped
+            val bits16: Expr[Short] = bits("load16".tt).narrow[Short].expr
+            (if big then '{java.lang.Short.reverseBytes($bits16)} else bits16).untyped
 
           case Kind.Ints =>
-            val bits: Expr[Int] = '{phalanx.internal.load32($bytes, $place)}
-            (if big then '{java.lang.Integer.reverseBytes($bits)} else bits).untyped
+            val bits32: Expr[Int] = bits("load32".tt).narrow[Int].expr
+            (if big then '{java.lang.Integer.reverseBytes($bits32)} else bits32).untyped
 
           case Kind.Floats =>
-            val bits: Expr[Int] = '{phalanx.internal.load32($bytes, $place)}
-            val ordered: Expr[Int] = if big then '{java.lang.Integer.reverseBytes($bits)} else bits
+            val bits32: Expr[Int] = bits("load32".tt).narrow[Int].expr
+
+            val ordered: Expr[Int] =
+              if big then '{java.lang.Integer.reverseBytes($bits32)} else bits32
+
             '{java.lang.Float.intBitsToFloat($ordered)}.untyped
 
           case Kind.Doubles =>
-            val bits: Expr[Long] = '{phalanx.internal.load64($bytes, $place)}
-            val ordered: Expr[Long] = if big then '{java.lang.Long.reverseBytes($bits)} else bits
+            val bits64: Expr[Long] = bits("load64".tt).narrow[Long].expr
+
+            val ordered: Expr[Long] =
+              if big then '{java.lang.Long.reverseBytes($bits64)} else bits64
+
             '{java.lang.Double.longBitsToDouble($ordered)}.untyped
 
           case _ =>
-            val bits: Expr[Long] = '{phalanx.internal.load64($bytes, $place)}
-            (if big then '{java.lang.Long.reverseBytes($bits)} else bits).untyped
+            val bits64: Expr[Long] = bits("load64".tt).narrow[Long].expr
+            (if big then '{java.lang.Long.reverseBytes($bits64)} else bits64).untyped
 
         converted(sort, order, kind, loaded).narrow[element].expr
 
@@ -2368,7 +2427,13 @@ object protointernal:
                   def single(place: Expr[Int]): Expr[Unit] =
                     val (sort, _) = laneKind(plan, store.lane)
                     val suited: Term = converted(kind, plan.unsigned, sort, value.untyped)
-                    target.call("update".tt)(place.untyped, suited).narrow[Unit].expr
+
+                    val written: Term =
+                      if !foreign(plan, store.lane)
+                      then target.call("update".tt)(place.untyped, suited)
+                      else Vectors.offheap.call("store8".tt)(target, place.untyped, suited)
+
+                    written.narrow[Unit].expr
 
                   // The bytes of the value, as an element of another kind, in the place of
                   // a group: its bits as a whole number, turned about if the most
@@ -2406,7 +2471,7 @@ object protointernal:
                       else if width(sort) == 32 then "store32".tt
                       else "store64".tt
 
-                    '{phalanx.internal}.untyped.call(method)(target, place.untyped, bits)
+                    reader(plan, store.lane).call(method)(target, place.untyped, bits)
                     . narrow[Unit].expr
 
                   def put(place: Expr[Int]): Expr[Unit] =
@@ -2747,7 +2812,7 @@ object protointernal:
       // Where there are no vectors, a loop over bytes which only searches goes a word of
       // eight elements at a time for as long as there is a whole word left, and looks at an
       // element only if it may be what the loop is searching for.
-      val words: Expr[Unit] = if vector then '{()} else scan(plan).lay('{()}): scan =>
+      def wordwise(scan: Scan): Expr[Unit] =
         val array: Expr[scala.Array[Byte]] =
           List.at(arrays, scanned(scan)).narrow[scala.Array[Byte]].expr
 
@@ -2767,6 +2832,10 @@ object protointernal:
                   $each
                   ${index.assign('{${index.read} + 1})}
             }
+
+      // A segment of memory is not read a word at a time: only an array is.
+      val words: Expr[Unit] = if vector then '{()} else scan(plan).lay('{()}): scan =>
+        if foreign(plan, scanned(scan)) then '{()} else wordwise(scan)
 
       def singly(limit: Expr[Int]): Expr[Unit] =
         ' {
@@ -2881,7 +2950,9 @@ object protointernal:
 
       arrays match
         case array :: tail =>
-          if !tapped(lane, plan.extras) then sources(lane + 1, tail, array :: done)(body) else
+          if !tapped(lane, plan.extras) || foreign(plan, lane)
+          then sources(lane + 1, tail, array :: done)(body)
+          else
             protointernal.element(laneKind(plan, lane)(0)).absolve match
               case '[form] =>
                 val typed: Expr[scala.Array[form]] = array.narrow[scala.Array[form]].expr
@@ -2987,11 +3058,21 @@ object protointernal:
 
             . narrow[result].expr
 
-          binder.updater.lay(reading): updater =>
+          def entrusted(updater: Term): Expr[result] =
             Term.Apply
               ( updater.call("entrust".tt, Type[result])(binder.collection), lending(true) )
 
             . narrow[result].expr
+
+          // A collection which lends a segment of memory lends it whole: the loop begins at
+          // its first byte.
+          def remote: Expr[result] =
+            Vectors.lent[result](binder.instance, binder.collection, binder.updater):
+              (segment, length) =>
+                val target: Optional[Term] = binder.updater.let(_ => segment)
+                within(segment, target, '{0}, length)
+
+          if binder.foreign then remote else binder.updater.lay(reading)(entrusted(_))
 
         case _ =>
           let[Int, result](least(lengths)): length =>

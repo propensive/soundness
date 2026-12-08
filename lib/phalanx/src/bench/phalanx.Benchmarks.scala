@@ -529,6 +529,31 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
 
     total
 
+  // Memory which is not on the heap: the same text, in a segment of memory of its own.
+  val remote: java.lang.foreign.MemorySegment =
+    val segment = java.lang.foreign.Arena.global().nn.allocate(size.toLong).nn
+    val byte = java.lang.foreign.ValueLayout.JAVA_BYTE.nn
+    var index = 0
+
+    while index < size do
+      segment.set(byte, index.toLong, text(index))
+      index += 1
+
+    segment
+
+  def remotePhalanx(): Int = remote.simd(byte => (byte == '\n').count)
+
+  def remotePlain(): Int =
+    val byte = java.lang.foreign.ValueLayout.JAVA_BYTE.nn
+    var total = 0
+    var index = 0
+
+    while index < size do
+      if remote.get(byte, index.toLong) == '\n' then total += 1
+      index += 1
+
+    total
+
   def run(): Unit =
     java.lang.System.out.nn.println:
       if Engine.vectorized then "Phalanx: the vector kernels are being measured."
@@ -548,6 +573,7 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
     assert(keptPhalanx() == keptPlain(), "the lengths of the text without newlines differ")
     assert(highPhalanx() == highPlain(), "the sums of the high readings differ")
     assert(wordsPhalanx() == wordsPlain(), "the totals of the big-endian ints differ")
+    assert(remotePhalanx() == newlinesPlain(), "the counts of newlines off the heap differ")
     assert(decodePhalanx() == decodePlain(), "the lengths of the decoded bytes differ")
 
     val bench = Bench()
@@ -750,3 +776,12 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
     . over(Loop):
         case Loop.Phalanx => '{ phalanx.Benchmarks.wordsPhalanx() }
         case Loop.Plain   => '{ phalanx.Benchmarks.wordsPlain() }
+
+    bench(m"Count the newlines in 64 KiB of text which is not on the heap")
+      ( target = 1*Second,
+        baseline = Loop.Plain,
+        comparison = Baseline(compare = Min) )
+
+    . over(Loop):
+        case Loop.Phalanx => '{ phalanx.Benchmarks.remotePhalanx() }
+        case Loop.Plain   => '{ phalanx.Benchmarks.remotePlain() }
