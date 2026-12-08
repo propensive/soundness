@@ -97,6 +97,15 @@ Out.println(pauses.to[List].inspect)
 The loop runs twice, once to count the positions and once to write them, so the array is
 made exactly as long as it must be.
 
+`bitmap` gives the same answer in another form: one bit for each element, set where the
+element satisfies the condition, in an array of 64-bit words, the lowest bit of each word
+first. A map of this kind is what a parser scans for the next quote or the next comma without
+looking at the text again:
+
+```scala
+val marks: Array[B64]^{} = speech.simd(byte => (byte == ',').bitmap)
+```
+
 ### Reducing
 
 `total`, `minimum` and `maximum` reduce the elements themselves to one value: their sum, the
@@ -379,6 +388,119 @@ Only an element of a collection has neighbors, so `x.earlier(1) + 1` is written,
 same loop, since a neighbor which had already been written over would no longer be the
 element that was there: the results go into another collection.
 
+### Bits and tables
+
+The bits of each element of a lane of whole numbers are moved by `<<`, `>>` and `>>>`, as an
+`Int`'s are: up; down, keeping the sign; and down, filling with noughts. The number of places
+is written in the loop, and is less than the width of an element.
+
+`lookup` replaces each element with an entry of a table. The table has sixteen entries, and
+the entry is chosen by the low four bits of the element. This is one instruction, and many
+transformations of bytes are made from it: here each byte is written as two hexadecimal
+digits, one found from its upper half and one from its lower:
+
+```scala
+val digits: Data = t"0123456789abcdef".in[Data]
+
+val uppers: Data = speech.simd(byte => (byte >>> 4).lookup(digits).sweep)
+val lowers: Data = speech.simd(byte => byte.lookup(digits).sweep)
+```
+
+```scala fuel
+run
+##
+Out.println(uppers.ascii)
+Out.println(lowers.ascii)
+```
+
+A table with fewer than sixteen entries is nought beyond its end, and only a lane of bytes is
+looked up. The table is the same for every element.
+
+### Running totals
+
+`totals` is the lane of the totals so far: each of its elements is the sum of the elements up
+to and including the one at that position. It is how a loop carries something from each
+element to the next:
+
+```scala
+val cumulative: Array[Int]^{} = readings.simd(_.totals.sweep)
+val crossing: Optional[Ordinal] = readings.simd(x => (x.totals > 10000).first)
+```
+
+```scala fuel
+run
+##
+Out.println(crossing.inspect)
+```
+
+A running total is a lane like any other, so it may be an operand, compared, or stored. The
+running total of floats or doubles needs the same permit as their total. A source which
+arrives in parts carries its running totals from each part to the next.
+
+### Groups of elements
+
+Every loop so far has given one element for each it reads. `every` takes a collection in
+groups: `x.every(2)` is the lane of the first of each pair of elements, and `x.every(2, 1)`
+the lane of the second. A loop which takes a collection so has one position for each whole
+group, so it gives fewer elements than it reads. Here two hexadecimal digits become one byte:
+
+```scala
+val written: Data = t"546f2062652c206f72206e6f7420746f206265".in[Data]
+
+val decoded: Data = written.simd: digit =>
+  val high = digit.every(2)
+  val low = digit.every(2, 1)
+  ((((high & 15) + (high >>> 6)*9) << 4) | ((low & 15) + (low >>> 6)*9)).sweep
+```
+
+```scala fuel
+run
+##
+Out.println(decoded.ascii)
+```
+
+A store into one of each group goes the other way, and gives more elements than the loop
+reads. Each byte of `speech` becomes two digits:
+
+```scala
+val encoded = Array.allocate[Byte](2*speech.length)
+
+speech.simd: byte =>
+  encoded.simd: digit =>
+    digit.every(2)() = (byte >>> 4).lookup(digits)
+    digit.every(2, 1)() = byte.lookup(digits)
+```
+
+The size of a group, from two to eight, and the place of an element in it are written in the
+loop. A collection is taken in groups of one size, and its lane is then used only through
+`every`. Elements left over at the end, which do not make a whole group, are not part of the
+loop. A store into one place of each group leaves the others as they were.
+
+### Bytes as other types
+
+A binary format holds its numbers as bytes. `littleEndian` and `bigEndian` take the bytes of
+a collection of bytes as elements of another type, two, four or eight bytes each, with the
+least significant byte first or the most. The collection is read where it is, without being
+copied into an array of the wider type:
+
+```scala
+val packet: Data = Array[Byte](0, 0, 1, 0, 0, 0, 0, 2, 0, 0, 3, 0)
+
+val words: Array[Int]^{} = packet.simd(_.bigEndian[Int].sweep)
+val sum: Int = packet.simd(_.littleEndian[Short].int.total)
+```
+
+```scala fuel
+run
+##
+Out.println(words.to[List].inspect)
+Out.println(sum.inspect)
+```
+
+This is a loop over groups, as `every` makes, of as many bytes as an element has. The
+element is converted as it is loaded, as any other is, so the shorts above are totaled as
+ints. A store into such a lane, `x.bigEndian[Int]() = y`, writes the bytes of each element.
+
 ### Cursors and streams
 
 A [cursor](streams.md#parsing-with-a-cursor) or a stream is a source whose elements arrive
@@ -414,8 +536,8 @@ whose other end is waiting for a reply. `first`, `exists` and `all` stop like th
 reduction reads the source to its end, and a stream which has been read to its end is closed.
 
 A loop over such a source has no other collection, since the parts of two would not line up.
-It cannot store, it cannot make an array with `sweep` or `positions`, and its elements have no
-neighbors to read.
+It cannot store, it cannot make an array with `sweep`, `positions` or `bitmap`, and its
+elements have no neighbors to read and are not taken in groups.
 
 ### Ducts
 
@@ -470,12 +592,17 @@ column  Yields
 row  `+`, `-`, `*`, unary `-`  lanes  a lane, wrapping at the element's width
 row  `/`  lanes of floats or doubles  a lane
 row  `&`, `|`, `^`, `~`  lanes of whole numbers  a lane
+row  `<<`, `>>`, `>>>`  a lane of whole numbers and a number of places  a lane
 row  `==`, `!=`, `<`, `<=`, `>`, `>=`  lanes  a condition
 row  `&&`, `||`, `!`  conditions  a condition
 row  `if`…`then`…`else`  a condition and two lanes  a lane, chosen element by element
 row  `byte`, `short`, `int`, `long`, `float`, `double`  an element, as it is loaded, or what is stored  a lane of that type
 row  `index`  a lane  the lane of the positions of its elements
 row  `earlier`, `later`  an element and a distance  the lane of its neighbors
+row  `every`  an element, the size of a group, and a place in it  the lane of one of each group
+row  `littleEndian`, `bigEndian`  an element of a collection of bytes  the lane of the elements of another type which the bytes are
+row  `lookup`  a lane of bytes and a table  the lane of the table's entries
+row  `totals`  a lane  the lane of its running totals
 row  `filter`  a lane and a condition  the lane of the elements which satisfy the condition
 row  `total`  a lane  an element
 row  `minimum`, `maximum`  a lane  an optional element
@@ -484,6 +611,7 @@ row  `count`  a condition  an `Int`
 row  `exists`, `all`  a condition  a `Boolean`
 row  `first`, `last`  a condition  an optional `Ordinal`
 row  `positions`  a condition  a new frozen array of `Ordinal`s
+row  `bitmap`  a condition  a new frozen array of `B64`s
 ```
 
 A lane cannot be used in any other way, since nothing else has a vector instruction. A loop
@@ -537,10 +665,13 @@ equalities and upper bounds, such as `byte == '"' || byte < ' '`, the ordinary l
 eight bytes at a time with the arithmetic of a 64-bit word, and looks at a byte only when the
 test says it may be the one.
 
-The sweep of a filtered lane is the one loop which `adaptiveSimd` always runs as an ordinary
-loop. Bringing together the elements of a register which are kept is a single instruction on
-some processors and a slow imitation of one on others, and the ordinary loop is faster than
-the imitation. `jdkIncubatorVector` uses the Vector API for it all the same.
+There are two loops which `adaptiveSimd` always runs as an ordinary loop. One is the sweep of
+a filtered lane. Bringing together the elements of a register which are kept is a single
+instruction on some processors and a slow imitation of one on others, and the ordinary loop
+is faster than the imitation. The other is a loop which keeps a running total: each total
+depends on the one before it, so a register of them takes several instructions to make, and
+one element at a time is faster. `jdkIncubatorVector` uses the Vector API for both all the
+same.
 
 ### The collections of a loop
 
@@ -563,6 +694,27 @@ val newline: Optional[Ordinal] = window.lend[Optional[Ordinal]]: region =>
 The loop reads only what was lent, and does not move the cursor. A `Slate`, the window a duct
 is given for its output, is taken into a loop in the same way, as `slate.simd(space)`, and
 can be stored into; a `Region` cannot.
+
+On the JVM, memory which is not on the heap is a collection of bytes too: a file which has
+been mapped into memory, or memory which another language allocated. A
+`java.lang.foreign.MemorySegment` is taken into a loop as an array of bytes is, and the loop
+reads it where it lies:
+
+```scala
+val segment: java.lang.foreign.MemorySegment =
+  java.lang.foreign.Arena.ofAuto().nn.allocate(1024L).nn
+
+segment.simd(byte => byte() = byte.index)
+val noughts: Int = segment.simd(byte => (byte == 0).count)
+val largest: Int = segment.simd(_.littleEndian[Int].maximum).or(0)
+```
+
+Such a collection is `Offheap`, a kind of `Vectorizable` which lends a segment of memory in
+place of an array, and a type of one's own which holds a segment can be given an instance. A
+loop stores into one which is `Offheap.Updatable` as well. A segment of memory is both, and
+whether it may in fact be written is the segment's own to say: a store into a read-only
+segment fails when the loop runs. A loop takes a segment of fewer than 2³¹ bytes, and a longer
+one is taken a slice at a time.
 
 A type which is a primitive underneath can be the element of a lane if it is `Broadcastable`,
 which says which primitive it is, and whether its values are signed numbers, unsigned numbers

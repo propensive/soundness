@@ -62,6 +62,9 @@ jiku 2 release
 +     error 11
 +       summary  A neighbor cannot be read
 +       source lib/phalanx/src/core/phalanx.protointernal.scala
++     error 12
++       summary  A collection cannot be taken in groups so
++       source lib/phalanx/src/core/phalanx.protointernal.scala
 +
 
 @ 0 21 0 0d2dc1725921a567009f72d0f9c220ed

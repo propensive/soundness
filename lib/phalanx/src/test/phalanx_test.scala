@@ -820,6 +820,25 @@ object Tests extends Suite("simd", m"Phalanx tests"):
           packed(size, 4, true)(int(_)).simd(_.bigEndian[Int].total) == sum(size)(int(_))
       . assert(_ == List())
 
+      test(m"A packet of bytes is read as the numbers it holds"):
+        val packet: Data = Array[Byte](0, 0, 1, 0, 0, 0, 0, 2, 0, 0, 3, 0)
+
+        ( packet.simd(_.bigEndian[Int].sweep).to[List],
+          packet.simd(_.littleEndian[Short].int.total) )
+      . assert(_ == (List(256, 2, 768), 516))
+
+      test(m"Hexadecimal digits are read as the text they spell"):
+        def bytes(text: String): Data = Array.tabulate(text.length)(text.charAt(_).toByte)
+        val written: Data = bytes("546f2062652c206f72206e6f7420746f206265")
+
+        val decoded: Data = written.simd: digit =>
+          val high = digit.every(2)
+          val low = digit.every(2, 1)
+          ((((high & 15) + (high >>> 6)*9) << 4) | ((low & 15) + (low >>> 6)*9)).sweep
+
+        decoded.to[List] == bytes("To be, or not to be").to[List]
+      . assert(_ == true)
+
       test(m"Bytes which do not make up a whole element are left over"):
         failures: size =>
           data(1, size).simd(_.littleEndian[Int].sweep).length == size/4
