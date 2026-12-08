@@ -836,6 +836,29 @@ object Tests extends Suite("simd", m"Phalanx tests"):
           shorts.simd(x => (x > 40000).count) == tally(size)(short(_) > 40000)
       . assert(_ == List())
 
+      test(m"Patterns of bits have the bitwise operations and equality"):
+        failures: size =>
+          val patterns: Array[B8]^{} = Array.tabulate(size)(index => one(index).bits)
+          val masked: Array[B8]^ = Array.allocate[B8](size)
+
+          patterns.simd: x =>
+            masked.simd: y =>
+              y() = (x & 0x0f) | ~x ^ 0x30
+
+          Array.freeze(masked).to[List] ==
+            expected(size)(index => (one(index) & 0x0f) | ~one(index) ^ 0x30).map(_.bits) &&
+            patterns.simd(x => (x == 0x41).count) == tally(size)(one(_) == 0x41) &&
+            patterns.simd(x => (x != 0x41).first) == earliest(size)(one(_) != 0x41)
+      . assert(_ == List())
+
+      test(m"Patterns of bits are swept, and stored under a condition"):
+        failures: size =>
+          val patterns: Array[B8]^{} = Array.tabulate(size)(index => one(index).bits)
+          val kept: Array[B8]^{} = patterns.simd(x => x.filter((x & 1) == 1).sweep)
+
+          kept.to[List] == expected(size)(one(_)).filter(byte => (byte & 1) == 1).map(_.bits)
+      . assert(_ == List())
+
       test(m"Signed bytes of a type of their own are ordered as bytes are"):
         failures: size =>
           val bytes: Array[S8]^{} = Array.tabulate(size)(index => S8(one(index).bits))
@@ -1445,6 +1468,41 @@ object Tests extends Suite("simd", m"Phalanx tests"):
           val ints: Array[Int]^{} = Array.tabulate(8)(index => index)
           ints.simd(int => data(1, 8).simd(byte => ((int > 0).count, (byte > 0).count)))
         . map(_.message.toString.contains("must all be of the same type"))
+      . assert(_ == List(true))
+
+      test(m"Patterns of bits are not added to"):
+        demilitarize:
+          val patterns: Array[B8]^{} = Array.tabulate(8)(index => index.toByte.bits)
+          patterns.simd(x => ((x + 1) == 0).count)
+        . map(_.message.toString.contains("a pattern of bits is not a number"))
+      . assert(_ == List(true))
+
+      test(m"Patterns of bits are not ordered"):
+        demilitarize:
+          val patterns: Array[B8]^{} = Array.tabulate(8)(index => index.toByte.bits)
+          patterns.simd(x => (x < 3).count)
+        . map(_.message.toString.contains("a pattern of bits is not a number"))
+      . assert(_ == List(true))
+
+      test(m"Patterns of bits have no total, least or greatest"):
+        demilitarize:
+          val patterns: Array[B8]^{} = Array.tabulate(8)(index => index.toByte.bits)
+          patterns.simd(x => (x.total, x.maximum))
+        . map(_.message.toString.contains("a pattern of bits is not a number"))
+      . assert(_ == List(true))
+
+      test(m"Patterns of bits are not converted to numbers"):
+        demilitarize:
+          val patterns: Array[B8]^{} = Array.tabulate(8)(index => index.toByte.bits)
+          patterns.simd(x => x.int.total)
+        . map(_.message.toString.contains("a pattern of bits is not a number"))
+      . assert(_ == List(true))
+
+      test(m"Patterns of bits have no index"):
+        demilitarize:
+          val patterns: Array[B8]^{} = Array.tabulate(8)(index => index.toByte.bits)
+          patterns.simd(x => (x == x.index).count)
+        . map(_.message.toString.contains("a pattern of bits is not a number"))
       . assert(_ == List(true))
 
       test(m"The lambda of a duct cannot use the index"):

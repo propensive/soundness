@@ -565,9 +565,14 @@ is given for its output, is taken into a loop in the same way, as `slate.simd(sp
 can be stored into; a `Region` cannot.
 
 A type which is a primitive underneath can be the element of a lane if it is `Broadcastable`,
-which says which primitive it is, and whether its values are ordered as signed numbers or as
-unsigned ones. Every one of the fixed-width numbers, `U8` to `U64`, `S8` to `S64`, `B8` to
+which says which primitive it is, and whether its values are signed numbers, unsigned numbers
+or patterns of bits. Every one of the fixed-width types, `U8` to `U64`, `S8` to `S64`, `B8` to
 `B64`, `F32` and `F64`, is.
+
+A pattern of bits is not a number. A lane of `B8` to `B64` has the bitwise operations and
+equality, and can be stored, filtered, swept and searched; it has no arithmetic, no order, no
+total, least or greatest, and no conversion to a number, and a loop which asks for one does
+not compile.
 
 Arrays of every primitive type are both. Cursors and streams of bytes are `Vectorizable`
 alone: what has been read from one is gone, so there is nothing to store into, and a loop

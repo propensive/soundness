@@ -302,6 +302,32 @@ object protointernal:
 
         halt(151, 4, message, term.position)
 
+    // Whether a lane is of patterns of bits, which are not numbers.
+    def patterns(lane: Type): Boolean =
+      val primitive: Boolean =
+        lane <:< Type[Lane[Byte]] || lane <:< Type[Lane[Short]] || lane <:< Type[Lane[Int]] ||
+          lane <:< Type[Lane[Long]] || lane <:< Type[Lane[Float]] || lane <:< Type[Lane[Double]]
+
+      !primitive && lane.dealias.arguments.match
+        case head :: Nil =>
+          head.absolve match
+            case '[element] => Expr.summon[element is Broadcastable.Bitwise].isDefined
+
+        case _ =>
+          false
+
+    // Refuses what would treat a pattern of bits as a number.
+    def numeric(term: Term): Unit =
+      if patterns(term.tpe.widen) then
+        val message =
+          m"""
+            a lane of patterns of bits has the bitwise operations and equality, and no others:
+            a pattern of bits is not a number, so it is not added to, ordered, totaled or
+            converted
+          """
+
+        halt(151, 4, message, term.position)
+
     // The kind which a conversion gives, if a method is one.
     def conversion(name: Text): Optional[Kind] = name.s match
       case "byte"   => Kind.Bytes
@@ -406,6 +432,7 @@ object protointernal:
       stripped match
         case Term.Select(receiver, name) if laned(receiver) && conversion(name).present =>
           val inner: Term = strip(receiver)
+          numeric(inner)
           val (before, _, _) = classify(inner.tpe.widen, inner)
 
           // A conversion of a lane to the type it has already is no conversion.
@@ -466,6 +493,7 @@ object protointernal:
 
         // Every lane of a loop is at the same position, so whose index it is does not matter.
         case Term.Select(receiver, name) if laned(receiver) && name.s == "index" =>
+          numeric(stripped)
           if lane(strip(receiver)).absent then whole(receiver)
 
           if duct then
@@ -494,6 +522,13 @@ object protointernal:
           val fractional: Boolean = kind.lay(false)(floating(_))
 
           operator match
+            case Operator.Add | Operator.Subtract | Operator.Multiply | Operator.Divide =>
+              numeric(stripped)
+
+            case _ =>
+              ()
+
+          operator match
             case Operator.Divide if !fractional =>
               val message = m"only lanes of floats and doubles can be divided"
               halt(151, 4, message, stripped.position)
@@ -508,6 +543,7 @@ object protointernal:
           Value.Binary(operator, whole(receiver), whole(argument))
 
         case Term.Select(receiver, name) if laned(receiver) && name.s == "unary_-" =>
+          numeric(stripped)
           Value.Negation(whole(receiver))
 
         case Term.Select(receiver, name) if laned(receiver) && name.s == "unary_~" =>
@@ -544,6 +580,8 @@ object protointernal:
           // elements are ordered.
           val left: Value = whole(receiver)
 
+          if name.s != "==" && name.s != "!=" then numeric(strip(receiver))
+
           val comparison: Comparison = name.s match
             case "==" => Comparison.Equal
             case "!=" => Comparison.Unequal
@@ -572,11 +610,15 @@ object protointernal:
           halt(151, 1, m"this condition cannot be compiled into a loop over lanes", other.position)
 
     def reduction(term: Term): Optional[Reduction] = strip(term) match
-      case Term.Select(receiver, name) if laned(receiver) => name.s match
-        case "total"   => Reduction.Sum(value(receiver))
-        case "minimum" => Reduction.Minimum(value(receiver))
-        case "maximum" => Reduction.Maximum(value(receiver))
-        case _         => Unset
+      case Term.Select(receiver, name) if laned(receiver) =>
+        if name.s == "total" || name.s == "minimum" || name.s == "maximum"
+        then numeric(strip(receiver))
+
+        name.s match
+          case "total"   => Reduction.Sum(value(receiver))
+          case "minimum" => Reduction.Minimum(value(receiver))
+          case "maximum" => Reduction.Maximum(value(receiver))
+          case _         => Unset
 
       case Term.Select(receiver, name) if masked(receiver) => name.s match
         case "count"  => Reduction.Count(condition(receiver))
@@ -623,6 +665,7 @@ object protointernal:
           val stored: Value = operand match
             case Term.Select(inner, name)
             if laned(inner) && conversion(name).present && !loaded(strip(inner)) =>
+              numeric(strip(inner))
               value(inner)
 
             case _ =>
@@ -977,7 +1020,13 @@ object protointernal:
       case '[lane] =>
         def has[instance: Lucid]: Boolean = Expr.summon[instance].isDefined
 
-        if has[lane is Broadcastable.Unsigned in Byte] then (Kind.Bytes, true)
+        // A type of bit patterns is of no order, and is kept as unsigned since it has to be
+        // one or the other: nothing in a loop over such lanes is ordered.
+        if has[lane is Broadcastable.Bitwise in Byte] then (Kind.Bytes, true)
+        else if has[lane is Broadcastable.Bitwise in Short] then (Kind.Shorts, true)
+        else if has[lane is Broadcastable.Bitwise in Int] then (Kind.Ints, true)
+        else if has[lane is Broadcastable.Bitwise in Long] then (Kind.Longs, true)
+        else if has[lane is Broadcastable.Unsigned in Byte] then (Kind.Bytes, true)
         else if has[lane is Broadcastable.Unsigned in Short] then (Kind.Shorts, true)
         else if has[lane is Broadcastable.Unsigned in Int] then (Kind.Ints, true)
         else if has[lane is Broadcastable.Unsigned in Long] then (Kind.Longs, true)

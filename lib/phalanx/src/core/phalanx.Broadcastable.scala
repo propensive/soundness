@@ -38,8 +38,9 @@ import prepositional.*
 // What can be the element of a lane, beside the primitive numbers themselves: a type which is
 // one of them underneath, and can therefore be broadcast, one value to every lane of a
 // register. `Form` is the primitive it is: `U8 is Broadcastable in Byte`. An instance is one of
-// two kinds, which say how its values are ordered, since that is not the primitive's to say: a
-// `U8` of 200 is the byte -56, and is greater than a `U8` of 100.
+// three kinds, which say what its values are, since that is not the primitive's to say: a
+// `U8` of 200 is the byte -56, and is greater than a `U8` of 100; and a `B8` is eight bits,
+// which are not a number at all.
 //
 // An instance promises that its type is erased to its form, as an opaque alias of a primitive
 // is: a loop reads an array of the one as an array of the other. That is all it has to say,
@@ -49,15 +50,22 @@ object Broadcastable:
   // A type whose values are ordered as its form's are.
   trait Signed extends Broadcastable
 
-  // A type whose values are ordered as the unsigned numbers with its form's bits. A type of
-  // bit patterns, which has no order of its own to disagree, is ordered so too.
+  // A type whose values are ordered as the unsigned numbers with its form's bits.
   trait Unsigned extends Broadcastable
+
+  // A type whose values are patterns of bits, and not numbers. A lane of them has the
+  // bitwise operations and equality, and nothing which would treat a pattern as a number: no
+  // arithmetic, no order, no total, least or greatest, and no conversion to a number.
+  trait Bitwise extends Broadcastable
 
   private def signed[self, form]: self is Signed in form =
     new Signed { type Self = self; type Form = form }
 
   private def unsigned[self, form]: self is Unsigned in form =
     new Unsigned { type Self = self; type Form = form }
+
+  private def bitwise[self, form]: self is Bitwise in form =
+    new Bitwise { type Self = self; type Form = form }
 
   // Hypotenuse's numbers. Their companions cannot hold these, since Hypotenuse is below
   // Phalanx, so they are here, in the typeclass's.
@@ -69,10 +77,10 @@ object Broadcastable:
   given s16: S16 is Signed in Short = signed
   given s32: S32 is Signed in Int = signed
   given s64: S64 is Signed in Long = signed
-  given b8: B8 is Unsigned in Byte = unsigned
-  given b16: B16 is Unsigned in Short = unsigned
-  given b32: B32 is Unsigned in Int = unsigned
-  given b64: B64 is Unsigned in Long = unsigned
+  given b8: B8 is Bitwise in Byte = bitwise
+  given b16: B16 is Bitwise in Short = bitwise
+  given b32: B32 is Bitwise in Int = bitwise
+  given b64: B64 is Bitwise in Long = bitwise
   given f32: F32 is Signed in Float = signed
   given f64: F64 is Signed in Double = signed
 

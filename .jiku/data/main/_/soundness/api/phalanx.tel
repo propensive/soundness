@@ -306,11 +306,13 @@ entry .Vectorizable   what can be taken into a SIMD loop and read: a collection,
 entry .Broadcastable   what can be the element of a lane, beside the primitive numbers: a type which is one of them underneath
   detail
       `Form` is the primitive which the type is, as `U8 is Broadcastable in Byte`. An
-      instance is one of two kinds, which say how the type's values are ordered: `Signed`,
-      as the primitive's are, or `Unsigned`, as the numbers which their bits are when no bit
-      is a sign. A loop over an array of the type is compiled as a loop over the primitive,
-      whose comparisons, least and greatest are the unsigned instructions if the type is
-      unsigned.
+      instance is one of three kinds, which say what the type's values are: `Signed`
+      numbers, ordered as the primitive's are; `Unsigned` numbers, ordered as their bits are
+      when no bit is a sign; or `Bitwise`, patterns of bits which are not numbers at all. A
+      loop over an array of the type is compiled as a loop over the primitive, whose
+      comparisons, least and greatest are the unsigned instructions if the type is
+      unsigned, and which has only the bitwise operations and equality if the type is of
+      patterns of bits.
 
       An instance promises that the type is erased to its form, as an opaque alias of a
       primitive is, and that it is bounded by `AnyVal`, so that an array of it is an array
@@ -326,7 +328,11 @@ entry .Broadcastable   what can be the element of a lane, beside the primitive n
       ```
   refer phalanx.Lane
   entry .Signed   a type whose values are ordered as its primitive's are
-  entry .Unsigned   a type whose values are ordered as unsigned numbers; a type of bit patterns is ordered so too
+  entry .Unsigned   a type whose values are ordered as unsigned numbers
+  entry .Bitwise   a type whose values are patterns of bits, and not numbers
+      A lane of such a type has `&`, `|`, `^`, `~`, `==` and `!=`, and can be stored,
+      filtered, swept and searched. Arithmetic, an ordered comparison, `total`, `minimum`,
+      `maximum`, `index` and a conversion to a number are each a compile error.
   entry .u8   `U8` is an unsigned byte
   entry .u16   `U16` is an unsigned short
   entry .u32   `U32` is an unsigned int
@@ -335,10 +341,10 @@ entry .Broadcastable   what can be the element of a lane, beside the primitive n
   entry .s16   `S16` is a short
   entry .s32   `S32` is an int
   entry .s64   `S64` is a long
-  entry .b8   `B8` is a byte, ordered as unsigned
-  entry .b16   `B16` is a short, ordered as unsigned
-  entry .b32   `B32` is an int, ordered as unsigned
-  entry .b64   `B64` is a long, ordered as unsigned
+  entry .b8   `B8` is eight bits, held in a byte
+  entry .b16   `B16` is sixteen bits, held in a short
+  entry .b32   `B32` is thirty-two bits, held in an int
+  entry .b64   `B64` is sixty-four bits, held in a long
   entry .f32   `F32` is a float
   entry .f64   `F64` is a double
 
