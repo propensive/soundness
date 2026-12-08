@@ -128,6 +128,20 @@ entry .Lane   one element of a collection, in every position of a SIMD register 
   entry #<=   the condition that an element is no greater than another
   entry #>   the condition that an element is greater than another
   entry #>=   the condition that an element is no less than another
+  entry #filter   the lane of only those elements which satisfy a condition
+      A filtered lane is reduced, collected or stored, and is not an operand. Its `#sum`,
+      `#min` and `#max` are taken over the elements which are there; `#collect` gives an
+      array of just those elements, next to one another; and stored, it is a store where
+      the condition holds.
+
+      ```scala
+      import soundness.*
+
+      val readings = Array.tabulate(1000)(index => (index*7919)%1000)
+
+      readings.simd(x => x.filter(x > 900).sum)       // the sum of the readings above 900
+      readings.simd(x => x.filter(x > 900).collect)   // an array of those readings
+      ```
   entry #update   stores a value into the lane's collection: `x() = x + y`
       The element of the lane's collection becomes the value, at every position of the loop.
       Under an `if`, only the elements which satisfy the condition are stored. The lane still

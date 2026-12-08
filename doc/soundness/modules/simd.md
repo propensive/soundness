@@ -226,6 +226,28 @@ Out.println(halved.to[List].inspect)
 Out.println(product.inspect)
 ```
 
+### Filtering
+
+`filter` gives the lane of only those elements which satisfy a condition. The sum, the least
+and the greatest of a filtered lane are taken over those elements alone, and the least or
+greatest of none is `Unset`. Collected, a filtered lane is an array of just those elements,
+next to one another:
+
+```scala
+val highest: Int = readings.simd(x => x.filter(x > 900).sum)
+val letters: Data = speech.simd(byte => byte.filter(byte >= 'a' && byte <= 'z').collect)
+```
+
+```scala fuel
+run
+##
+Out.println(highest.inspect)
+Out.println(letters.ascii)
+```
+
+A filtered lane is not an operand, since its elements are no longer one to each position. It
+may be stored, which stores it only where its condition holds.
+
 ### Cursors and streams
 
 A [cursor](streams.md#parsing-with-a-cursor) or a stream is a source whose elements arrive
@@ -319,6 +341,7 @@ row  `&`, `|`, `^`, `~`  lanes of whole numbers  a lane
 row  `==`, `!=`, `<`, `<=`, `>`, `>=`  lanes  a condition
 row  `&&`, `||`, `!`  conditions  a condition
 row  `if`…`then`…`else`  a condition and two lanes  a lane, chosen element by element
+row  `filter`  a lane and a condition  the lane of the elements which satisfy the condition
 row  `sum`  a lane  an element
 row  `min`, `max`  a lane  an optional element
 row  `collect`  a lane  a new frozen array
