@@ -72,7 +72,7 @@ private[hypotenuse] object Binary16:
     val raw: Int = JFloat.floatToRawIntBits(float)
     val sign: Int = (raw >>> 16) & 0x8000
 
-    if float != float then
+    if !Universal.equal(float, float) then
       val fraction: Int = ((raw & 0x007fe000) >> 13) | ((raw & 0x00001ff0) >> 4) | (raw & 0xf)
       (sign | 0x7c00 | fraction).toShort
     else
@@ -87,7 +87,7 @@ private[hypotenuse] object Binary16:
     val raw: Long = JDouble.doubleToRawLongBits(double)
     val sign: Int = ((raw >>> 48) & 0x8000L).toInt
 
-    if double != double then (sign | 0x7e00 | ((raw >>> 42) & 0x1ffL).toInt).toShort else
+    if !Universal.equal(double, double) then (sign | 0x7e00 | ((raw >>> 42) & 0x1ffL).toInt).toShort else
       val magnitude: Double = if double < 0.0 then -double else double
 
       if magnitude >= 65520.0 then (sign | 0x7c00).toShort

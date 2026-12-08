@@ -95,7 +95,7 @@ object decimalInternal:
     // (`Double.toString`), so `Decimal(0.1)` is exactly `0.1` — not the 55-digit binary
     // expansion that `java.math.BigDecimal`'s `Double` constructor produces.
     def apply(value: Double): Decimal raises Decimal.Error =
-      if value == 0.0 then Zero
+      if Universal.equal(value, 0.0) then Zero
       else if !java.lang.Double.isFinite(value)
       then abort(Decimal.Error(Text(value)))
       else parse(Text(value))

@@ -163,18 +163,18 @@ extends Rig:
 
           def keyOf(method: jdk.jfr.consumer.RecordedMethod): String =
             val cls = method.getType.nn.getName
-            (if cls == null then "?" else cls) + "\t" + method.getName
+            (if cls == null then "?" else cls.nn) + "\t" + method.getName
 
           def count(key: String): Unit =
             val previous = counts.get(key)
-            counts.put(key, (if previous == null then 0L else previous) + 1L)
+            counts.put(key, (if previous == null then 0L else previous.nn) + 1L)
 
           while i < events.size do
             val event = events.get(i).nn
             val stack = event.getStackTrace
 
-            if stack != null && !stack.getFrames.nn.isEmpty then
-              val frames = stack.getFrames.nn
+            if stack != null && !stack.nn.getFrames.nn.isEmpty then
+              val frames = stack.nn.getFrames.nn
 
               if ${Expr(inclusive0)} then
                 // Keyed by name: each frame carries its own `RecordedMethod` object.
@@ -183,7 +183,7 @@ extends Rig:
                 def countFrames(j: Int): Unit =
                   if j < frames.size then
                     val method = frames.get(j).nn.getMethod
-                    if method != null && seen.add(keyOf(method)) then count(keyOf(method))
+                    if method != null && seen.add(keyOf(method.nn)) then count(keyOf(method.nn))
                     countFrames(j + 1)
 
                 countFrames(0)
@@ -192,7 +192,7 @@ extends Rig:
                 val method = frames.get(0).nn.getMethod
 
                 if method != null then
-                  count(keyOf(method))
+                  count(keyOf(method.nn))
                   total += 1L
 
             i += 1

@@ -569,7 +569,7 @@ extends Ratel.Reader(opening):
     def within(inner: Int, child: Long): Unit = reindex(inner, child, plan(inner).entries, adding)
 
     def chosen(variants: List[RatelLayout.Variant], tag: Long, payload: Long): Unit =
-      variants.seek(_.keywordIndex == tag).let(_.payload).let:
+      variants.seek(_.keywordIndex.toLong == tag).let(_.payload).let:
         case Payload.Record(inner, _) => within(inner, payload)
         case _                        => ()
 
@@ -610,7 +610,7 @@ extends Ratel.Reader(opening):
       freeRow(inner, child)
 
     def chosen(variants: List[RatelLayout.Variant], tag: Long, payload: Long): Unit =
-      variants.seek(_.keywordIndex == tag).let(_.payload).let:
+      variants.seek(_.keywordIndex.toLong == tag).let(_.payload).let:
         case Payload.Record(inner, _)   => within(inner, payload)
         case Payload.Value(_, intern)   => abandon(intern, payload)
         case Payload.Flag               => ()
@@ -953,7 +953,7 @@ extends Ratel.Reader(opening):
           val pairs = listed(found.table, parent, found.slot, 8L)
 
           val mine = pairs.zip(List.range(0, pairs.size)).seek: (pair, number) =>
-            word(pair + 4) == row && variants.seek(_.keywordIndex == word(pair)).let(_.payload).let:
+            word(pair + 4) == row && variants.seek(_.keywordIndex.toLong == word(pair)).let(_.payload).let:
               case Payload.Record(inner, _) => inner == table
               case _                        => false
             . or(false)
@@ -1400,7 +1400,7 @@ extends Ratel.Reader(opening):
     ( using Tactic[Ratel.Error] )
   :   Unit =
 
-    variants.seek(_.keywordIndex == tag).let(_.payload).let:
+    variants.seek(_.keywordIndex.toLong == tag).let(_.payload).let:
       case Payload.Record(inner, _) => dismiss(inner, payload)
       case Payload.Value(_, intern) => abandon(intern, payload)
       case Payload.Flag             => ()

@@ -99,7 +99,7 @@ package stdios:
             var index = 0
 
             while index < data.length do
-              array(offset + index) = data.readUnchecked(index)
+              array.nn(offset + index) = data.readUnchecked(index) // SPIKE proscala#110
               index += 1
 
             if data.length == 0 then -1 else data.length

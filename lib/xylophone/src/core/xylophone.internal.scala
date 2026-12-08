@@ -2139,7 +2139,7 @@ object internal:
             Array[Xml.Field | Null](${Term.varargs[Xml.Field | Null](fieldInstances)}*)
 
           lazy val repeatables: Array[Boolean]^{} =
-            instances.remap: instance => instance != null && Xml.Parsable.repeats(instance)
+            instances.remap: instance => instance != null && Xml.Parsable.repeats(instance.nn) // SPIKE proscala#110
 
           lazy val fallbacks: Array[Any]^{} = Array[Any](${Term.varargs[Any](defaults)}*)
           val fallback: Optional[() => value] = $defaultExpr

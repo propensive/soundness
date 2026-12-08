@@ -875,7 +875,7 @@ object Ratel:
         out.add(Tel.Element.Node(keywordIndex, struct, children))
 
       def variant(variants: List[RatelLayout.Variant], tag: Long, payload: Long, slot: Slot): Unit =
-        val chosen = variants.seek(_.keywordIndex == tag).or(fail(Reason.BadTag))
+        val chosen = variants.seek(_.keywordIndex.toLong == tag).or(fail(Reason.BadTag))
 
         chosen.payload match
           case Payload.Record(table, struct) =>
@@ -1393,7 +1393,7 @@ object Ratel:
         free(page.link, steps + 1)
 
       free(tree.freeHead, 0L)
-      if reached.cardinality != tree.pages then fail(Reason.BadTree)
+      if reached.cardinality.toLong != tree.pages then fail(Reason.BadTree)
 
       // An index has an entry for every child of every host.
       @scala.annotation.tailrec
@@ -2279,7 +2279,7 @@ object Ratel:
       if position < 0 || position >= found.length then fail(Reason.BadRecordIndex)
       val pair = found.offset + 8*position
       val tag = reader.word(pair)
-      (variants.seek(_.keywordIndex == tag).or(fail(Reason.BadTag)), reader.word(pair + 4))
+      (variants.seek(_.keywordIndex.toLong == tag).or(fail(Reason.BadTag)), reader.word(pair + 4))
 
     // The keyword of the variant which the filling at a position is of.
     def keyword(ordinal: Ordinal)

@@ -72,7 +72,7 @@ private[octogenarian] object Workspace:
   def mode(onDisk: Int, recorded: Optional[Int])(using settings: Settings): Int =
     if onDisk == Index.symlink then onDisk
     else recorded match
-      case Index.symlink if !settings.symlinks => Index.symlink
+      case mode: Int if mode == Index.symlink && !settings.symlinks => Index.symlink // SPIKE: Optional
 
       case recorded: Int if !settings.fileMode && kindOf(recorded) == 0 =>
         if recorded == Index.executable then recorded else Index.regular

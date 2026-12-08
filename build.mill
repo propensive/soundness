@@ -54,7 +54,7 @@ object settings:
   // below like the tools, and resolved from its GitHub release by crux, which also forces every
   // `org.scala-lang` artifact to it: the flare plugin names the release it was built with, and
   // the fork stays TASTy-compatible across its patch releases.
-  val scalaVersion = "3.11.0-6ea694122ce127de-pro-1.6.3"
+  val scalaVersion = "3.11.0-b720f667a0b812c0-pro-1.6.99"
 
   // The compiler *stream* — the major Scala version, without the patch level — which is what
   // decides the shape of the compiler-internal APIs a handful of modules wrap. Everything else
@@ -100,6 +100,7 @@ object settings:
     "-Zinline-source-maps",
     "-Zopaque-mutability",
     "-Zbare-any",
+    "-Zbare-equality",
     "-Zpure-iarrays",
     "-Zfrozen-pure",
     "-Zgatherable-varargs",
@@ -573,7 +574,7 @@ extends BaseScalaModule, SonatypeCentralPublishModule, PlatformCross:
   // A bare component sits beneath proscenium, so it has no `Gatherable` instance to receive
   // its repeated parameters with: they stay the stdlib `Seq` the language gives them.
   override def scalacOptions = Task:
-    settings.scalaOptions.filterNot(_ == "-Zgatherable-varargs")
+    settings.scalaOptions.filterNot(Set("-Zgatherable-varargs", "-Zbare-equality"))
 
 trait Component(dependencies: PublishModule*)
 extends BaseScalaModule, SonatypeCentralPublishModule, PlatformCross:
@@ -2695,6 +2696,8 @@ object larceny extends Library:
   object plugin extends Component():
     override def scalaJs = false // compiler plugin: uses the JVM-only dotty compiler API
     def compileMvnDeps = Seq(mvn"org.scala-lang:scala3-compiler_3:${scalaVersion()}")
+    // SPIKE: no proscenium root import here, so no `==` extension
+    override def scalacOptions = Task(super.scalacOptions().filterNot(_ == "-Zbare-equality"))
 
   object test extends Tests
 
@@ -3116,7 +3119,7 @@ object proscenium extends Library:
     // variadic constructors (`Sequence(a, b)`, `Map(k -> v)`) build straight from the `Seq` the
     // language passes. Gathering that into a `List` first would copy every literal twice.
     override def scalacOptions = Task:
-      settings.sep(super.scalacOptions().filterNot(_ == "-Zgatherable-varargs") :+ "-Yno-predef")
+      settings.sep(super.scalacOptions().filterNot(Set("-Zgatherable-varargs", "-Zbare-equality")) :+ "-Yno-predef")
   object test extends Tests(core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions())
@@ -3791,6 +3794,8 @@ object umbrageous extends Library:
   object plugin extends Component():
     override def scalaJs = false // compiler plugin: uses the JVM-only dotty compiler API
     def compileMvnDeps = Seq(mvn"org.scala-lang:scala3-compiler_3:${scalaVersion()}")
+    // SPIKE: no proscenium root import here, so no `==` extension
+    override def scalacOptions = Task(super.scalacOptions().filterNot(_ == "-Zbare-equality"))
 
   object test extends Tests(plugin):
     override def scalacOptions = Task:

@@ -331,7 +331,7 @@ trait Yaml2:
             // conjunctions detect wrong-shape and may further
             // short-circuit via a user-supplied `Default[Nested]`.
             def decodeNow(): field =
-              if found != null then context.decoded(new Yaml(found))
+              if found != null then context.decoded(new Yaml(found.nn)) // SPIKE proscala#110
               else default.or(context.decoded(new Yaml(Yaml.Ast(Unset))))
 
             if !active then Venture(decodeNow())
@@ -1158,7 +1158,7 @@ object Yaml extends Yaml1, Dynamic:
     // from sequences (odd-length, with a trailing `arrayPad` sentinel when the
     // user-visible item count is even).
     extension (yaml: Yaml.Ast)
-      inline def isAbsent:  Boolean = yaml == Unset
+      inline def isAbsent:  Boolean = Universal.equal(yaml, Unset) // SPIKE
       inline def isNull:    Boolean = Universal.eq(Universal.cast[AnyRef](yaml), Yaml.YamlNull)
       inline def isLong:    Boolean = yaml.isInstanceOf[Long]
       inline def isDouble:  Boolean = yaml.isInstanceOf[Double]
@@ -2711,9 +2711,9 @@ object Yaml extends Yaml1, Dynamic:
         val mk = cursor.mark
 
         val isBom =
-          cursor.more && cursor.unsafeDatum(using Unsafe) == (-17).toByte &&
-            { cursor.next(); cursor.more && cursor.unsafeDatum(using Unsafe) == (-69).toByte } &&
-            { cursor.next(); cursor.more && cursor.unsafeDatum(using Unsafe) == (-65).toByte }
+          cursor.more && Universal.equal(cursor.unsafeDatum(using Unsafe), (-17).toByte) &&
+            { cursor.next(); cursor.more && Universal.equal(cursor.unsafeDatum(using Unsafe), (-69).toByte) } &&
+            { cursor.next(); cursor.more && Universal.equal(cursor.unsafeDatum(using Unsafe), (-65).toByte) }
 
         if isBom then cursor.next() else cursor.cue(mk)
 
@@ -6403,7 +6403,7 @@ object Yaml extends Yaml1, Dynamic:
               val found = Yaml.Field.lookup(mapping, key.s)
 
               def parseNow(): field =
-                if found != null then Yaml.Field.parseField(contextual, carrier, found)
+                if found != null then Yaml.Field.parseField(contextual, carrier, found.nn) // SPIKE proscala#110
                 else default.or(Yaml.Field.parseField(contextual, carrier, Yaml.Ast(Unset)))
 
               if !active then Venture(parseNow())

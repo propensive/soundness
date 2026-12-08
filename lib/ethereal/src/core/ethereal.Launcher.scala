@@ -383,7 +383,7 @@ object Launcher:
           children.to[List].sweep { case Tel.Element.Value(`field`, _, text) => text }
 
         def flag(field: Int): Boolean = children.exists:
-          case Tel.Element.Node(`field`, Tels.Flag, _) => true
+          case Tel.Element.Node(key, Tels.Flag, _) if key == field => true // SPIKE: Optional
           case _                                       => false
 
         def int(field: Int): Int = text(field).as[Int]

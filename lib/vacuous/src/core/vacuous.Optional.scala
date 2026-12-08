@@ -43,7 +43,7 @@ object Optional:
   export vacuous.Unset
 
   inline def apply[value](value: value | Null): Optional[value] =
-    if value == null then Unset else value
+    if Universal.equal(value, null) then Unset else Universal.cast[value](value) // SPIKE: proscala narrowing
 
   inline def check[value]: Unit = ${internal.check[value]}
 

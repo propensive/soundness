@@ -3853,7 +3853,7 @@ extends Dynamic, Topical, Original derives CanEqual:
           case _                             => false
 
         case right: Double => left.asMatchable match
-          case left: Long   => left == right
+          case left: Long   => left.toDouble == right // SPIKE
           case left: Int    => BigDecimal(Bcd.bcdIntText(left)) == BigDecimal(right)
           case left: Double => left == right
 

@@ -294,7 +294,7 @@ private[stratiform] object RatelTransfer:
 
       // What a select's payload is in the new image, for the variant its tag chooses.
       def choice(variants: List[RatelLayout.Variant], tag: Long, payload: Long, slot: Slot): Long =
-        variants.seek(_.keywordIndex == tag).or(fail(Reason.BadTag)).payload match
+        variants.seek(_.keywordIndex.toLong == tag).or(fail(Reason.BadTag)).payload match
           case Payload.Record(inner, _) =>
             child(inner, payload, slot)
 
@@ -306,7 +306,7 @@ private[stratiform] object RatelTransfer:
 
       // The room which a select's payload will take in the variable region.
       def burden(variants: List[RatelLayout.Variant], tag: Long, payload: Long): Long =
-        variants.seek(_.keywordIndex == tag).or(fail(Reason.BadTag)).payload match
+        variants.seek(_.keywordIndex.toLong == tag).or(fail(Reason.BadTag)).payload match
           case Payload.Value(scalar, intern) =>
             weight(intern, canon(scalar, source.bytes(intern, payload)))
 
@@ -776,7 +776,7 @@ private[stratiform] object RatelTransfer:
         struct(source.plan(table).entries, source.address(table, row))
 
       def chosen(variants: List[RatelLayout.Variant], tag: Long, payload: Long): Unit =
-        variants.seek(_.keywordIndex == tag).or(fail(Reason.BadTag)).payload match
+        variants.seek(_.keywordIndex.toLong == tag).or(fail(Reason.BadTag)).payload match
           case Payload.Flag =>
             put(varint(_, tag))
 

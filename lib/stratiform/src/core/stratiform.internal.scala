@@ -1413,7 +1413,7 @@ object internal:
               ( ${Term.varargs[Tel.Field | Null](fieldInstances.to(proscenium.List))}* )
 
           lazy val repeatables: Array[Boolean]^{} =
-            instances.remap: instance => instance != null && Tel.Parsable.repeats(instance)
+            instances.remap: instance => instance != null && Tel.Parsable.repeats(instance.nn) // SPIKE: narrowing
 
           lazy val fallbacks: Array[Any]^{} =
             Array[Any](${Term.varargs[Any](defaults.to(proscenium.List))}*)
