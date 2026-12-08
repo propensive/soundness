@@ -47,7 +47,7 @@ object InlinableStager:
 
   private def currentOutputDirectory(using Quotes): Option[String] =
     try
-      val ctx = quotes.asInstanceOf[scala.quoted.runtime.impl.QuotesImpl].ctx
+      val ctx = Universal.cast[scala.quoted.runtime.impl.QuotesImpl](quotes).ctx
       given dotty.tools.dotc.core.Contexts.Context = ctx
       import dotty.tools.dotc.config.Settings.Setting.value
 
@@ -60,7 +60,7 @@ object InlinableStager:
   // caller degrade to a runtime seam.
   private def definedInCurrentRun(using Quotes)(symbol: quotes.reflect.Symbol): Boolean =
     try
-      val ctx = quotes.asInstanceOf[scala.quoted.runtime.impl.QuotesImpl].ctx
+      val ctx = Universal.cast[scala.quoted.runtime.impl.QuotesImpl](quotes).ctx
       val run = ctx.run
 
       if run == null then false else

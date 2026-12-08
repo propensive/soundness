@@ -113,7 +113,7 @@ trait Decomposable2 extends Decomposable3:
             value =>
               val inside = value match
                 case Unset => Decomposition.Primitive(t"Unset", t"∅", Unset)
-                case other => decomposable.decomposition(other.asInstanceOf[inner])
+                case other => decomposable.decomposition(Universal.cast[inner](other))
 
               Decomposition.Sum(t"Optional", inside, value)
 

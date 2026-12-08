@@ -123,10 +123,10 @@ private[hallucination] object Vp8Encoder:
       val rows = new scala.Array[scala.Array[Int]](mbWidth)
       var i = 0
       while i < rows.length do { rows(i) = new scala.Array[Int](9); i += 1 }
-      rows.asInstanceOf[AnyRef]
+      Universal.cast[AnyRef](rows)
     
     private inline def topComplexityRows(index: Int): scala.Array[Int] =
-      topComplexity.asInstanceOf[scala.Array[scala.Array[Int]]](index)
+      Universal.cast[scala.Array[scala.Array[Int]]](topComplexity)(index)
 
     private var leftComplexity: scala.Array[Int]^ = new scala.Array[Int](9)
 
@@ -146,14 +146,14 @@ private[hallucination] object Vp8Encoder:
         while mbx < mbWidth do
           // Macroblock header: DC luma mode, DC chroma mode (no segment or skip flag).
           header.writeTree
-            ( keyframeYmodeTree.asInstanceOf[scala.Array[Int]],
-              keyframeYmodeProbs.asInstanceOf[scala.Array[Int]],
+            ( Universal.cast[scala.Array[Int]](keyframeYmodeTree),
+              Universal.cast[scala.Array[Int]](keyframeYmodeProbs),
               0,
               DcPred )
 
           header.writeTree
-            ( keyframeUvModeTree.asInstanceOf[scala.Array[Int]],
-              keyframeUvModeProbs.asInstanceOf[scala.Array[Int]],
+            ( Universal.cast[scala.Array[Int]](keyframeUvModeTree),
+              Universal.cast[scala.Array[Int]](keyframeUvModeProbs),
               0,
               DcPred )
 
@@ -306,8 +306,8 @@ private[hallucination] object Vp8Encoder:
         val token =
           if absValue == 0 then
             partition.writeTree
-              ( dctTokenTree.asInstanceOf[scala.Array[Int]],
-                tokenProbs.asInstanceOf[scala.Array[Int]],
+              ( Universal.cast[scala.Array[Int]](dctTokenTree),
+                Universal.cast[scala.Array[Int]](tokenProbs),
                 probOffset,
                 Dct0,
                 startIndex )
@@ -316,8 +316,8 @@ private[hallucination] object Vp8Encoder:
             Dct0
           else if absValue <= 4 then
             partition.writeTree
-              ( dctTokenTree.asInstanceOf[scala.Array[Int]],
-                tokenProbs.asInstanceOf[scala.Array[Int]],
+              ( Universal.cast[scala.Array[Int]](dctTokenTree),
+                Universal.cast[scala.Array[Int]](tokenProbs),
                 probOffset,
                 absValue,
                 startIndex )
@@ -331,8 +331,8 @@ private[hallucination] object Vp8Encoder:
               else if absValue <= 66 then DctCat5 else DctCat6
 
             partition.writeTree
-              ( dctTokenTree.asInstanceOf[scala.Array[Int]],
-                tokenProbs.asInstanceOf[scala.Array[Int]],
+              ( Universal.cast[scala.Array[Int]](dctTokenTree),
+                Universal.cast[scala.Array[Int]](tokenProbs),
                 probOffset,
                 category,
                 startIndex )
@@ -357,8 +357,8 @@ private[hallucination] object Vp8Encoder:
         val band = coeffBands.readUnchecked(firstCoeff.max(endOfBlock))
 
         partition.writeTree
-          ( dctTokenTree.asInstanceOf[scala.Array[Int]],
-            tokenProbs.asInstanceOf[scala.Array[Int]],
+          ( Universal.cast[scala.Array[Int]](dctTokenTree),
+            Universal.cast[scala.Array[Int]](tokenProbs),
             coeffIndex(plane, band, complexity, 0),
             DctEob )
 

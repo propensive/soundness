@@ -249,13 +249,13 @@ object internal:
         text => apply(text.as[Int])
 
       def unsafe[transport](value: Int): Port over transport =
-        value.asInstanceOf[Port over transport]
+        Universal.cast[Port over transport](value)
 
       // A numbered port. The transport is taken from an explicit type argument
       // (`Port[Udp](8237)`) or inferred from the expected type (`Port(8237)` where a
       // `Port over Udp` is wanted).
       def apply[transport](value: Int): (Port over transport) raises Port.Error =
-        if 1 <= value <= 65535 then value.asInstanceOf[Port over transport] else abort(Port.Error())
+        if 1 <= value <= 65535 then Universal.cast[Port over transport](value) else abort(Port.Error())
 
       // A port that was unused a moment ago: an ephemeral probe socket of the right kind for
       // the transport is bound and then released, so that the caller can bind the port itself.
@@ -264,7 +264,7 @@ object internal:
       // bound socket which port it got is free of this race; scintillate's servers report it as
       // `Service#port`.
       def apply[transport]()(using allocatable: transport is Allocatable): Port over transport =
-        allocatable.unused().asInstanceOf[Port over transport]
+        Universal.cast[Port over transport](allocatable.unused())
 
       // PortError → Port.Error
       case class Error()(using Diagnostics)
@@ -515,8 +515,8 @@ object internal:
 
     def port(number: Int): Term of (? <: Port) = Type.Constant(number).absolve match
       case '[type number <: Int; number] =>
-        if tcp then '{Port.unsafe(${Term(number)}).asInstanceOf[Port over Tcp of number]}
-        else '{Port.unsafe(${Term(number)}).asInstanceOf[Port over Udp of number]}
+        if tcp then '{Universal.cast[Port over Tcp of number](Port.unsafe(${Term(number)}))}
+        else '{Universal.cast[Port over Udp of number](Port.unsafe(${Term(number)}))}
 
     def service: Int =
       serviceNames((tcp, id)).or(halt(100, 11, m"$id is not a valid $portType port"))

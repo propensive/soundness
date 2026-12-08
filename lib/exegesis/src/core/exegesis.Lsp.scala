@@ -2622,23 +2622,23 @@ object Lsp:
     private def rule(slot: scala.Option[AnyRef]): Optional[Lsp.Proxy.Rewriter] =
       slot.getOrElse(null) match
         case null          => Unset
-        case value: AnyRef => value.asInstanceOf[Lsp.Proxy.Rewriter]
+        case value: AnyRef => Universal.cast[Lsp.Proxy.Rewriter](value)
 
     private def outbound(hook: AnyRef | Null): Optional[(Text, Json) -> Transit] =
       if hook == null then Unset else
         val relay: (Text, Json) -> Transit =
-          hook.asInstanceOf[Lsp.Registry.Slot[(Text, Json) -> Transit]].value
+          Universal.cast[Lsp.Registry.Slot[(Text, Json) -> Transit]](hook).value
 
         relay
 
     private def inbound(hook: AnyRef | Null): Optional[InboundHook] =
       if hook == null then Unset else
-        val relay: InboundHook = hook.asInstanceOf[Lsp.Registry.Slot[InboundHook]].value
+        val relay: InboundHook = Universal.cast[Lsp.Registry.Slot[InboundHook]](hook).value
 
         relay
 
     private def connected(block: AnyRef | Null): (() -> Unit) | Null =
-      if block == null then null else block.asInstanceOf[Lsp.Registry.Slot[() -> Unit]].value
+      if block == null then null else Universal.cast[Lsp.Registry.Slot[() -> Unit]](block).value
 
     // The id of a message, if the peer chose a string for it: the form `JsonRpc.call` mints, and so
     // the form a response to a request the proxy made itself comes back under.

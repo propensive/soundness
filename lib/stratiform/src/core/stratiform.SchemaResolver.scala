@@ -141,7 +141,7 @@ object SchemaResolver:
   // error it triggers, and the document then has no document schema.
   def inlineSchema(body: Tel): Resolved raises Tel.Error raises Bintel.Error =
     val axiom = Tels.Axiom.tels
-    val root = Tel.Type.assign(body, axiom).asInstanceOf[Tel.Element.Node]
+    val root = Universal.cast[Tel.Element.Node](Tel.Type.assign(body, axiom))
     val composed = Tels.Validation.validate(body.as[Tels])
 
     Resolved(composed, body, SchemaSignature.fromElement(root, axiom), Step.Embedded)

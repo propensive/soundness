@@ -44,7 +44,7 @@ package writables:
     type Operand = Array[Teletype]^{}
 
     def write(target: Self, stream: (Stream[Array[Teletype]^{}] over Credit)^): Unit =
-      stream.asInstanceOf[AnyRef].asInstanceOf[(Stream[Array[Teletype]^{}] over Credit)^]
+      Universal.cast[(Stream[Array[Teletype]^{}] over Credit)^](Universal.cast[AnyRef](stream))
       . records.each(Out.print(_))
 
   given errTeletypeWritable: Stdio => Err.type is Writable by (Array[Teletype]^{}) = new Writable:
@@ -52,5 +52,5 @@ package writables:
     type Operand = Array[Teletype]^{}
 
     def write(target: Self, stream: (Stream[Array[Teletype]^{}] over Credit)^): Unit =
-      stream.asInstanceOf[AnyRef].asInstanceOf[(Stream[Array[Teletype]^{}] over Credit)^]
+      Universal.cast[(Stream[Array[Teletype]^{}] over Credit)^](Universal.cast[AnyRef](stream))
       . records.each(Err.print(_))

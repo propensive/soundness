@@ -238,7 +238,7 @@ object Benchmarks extends Suite("threads-bench", m"Effect runtimes: Soundness vs
       var sum = 0L
       var i = 0
       while i < ops do
-        sum += queue.take().asInstanceOf[Integer].intValue
+        sum += Universal.cast[Integer](queue.take()).intValue
         i += 1
       producer.await()
       sum
@@ -340,13 +340,13 @@ object Benchmarks extends Suite("threads-bench", m"Effect runtimes: Soundness vs
       running:
         val queue = Handoff(capacity)
         val producer = async:
-          batches.each(batch => queue.offer(batch.asInstanceOf[AnyRef]))
+          batches.each(batch => queue.offer(Universal.cast[AnyRef](batch)))
           queue.finish()
         var sum = 0L
         var taken = 0
         val count = batches.size
         while taken < count do
-          val batch = queue.take().asInstanceOf[Array[Int]]
+          val batch = Universal.cast[Array[Int]](queue.take())
           var i = 0
           while i < batch.length do
             sum += work(batch.readUnchecked(i), rounds)

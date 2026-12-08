@@ -342,12 +342,12 @@ object Tests extends Suite("streams", m"Turbulence tests"):
 
       object GeneralStore:
         given GeneralStore is Writable by Data = (store, stream) =>
-          zephyrine.chain(stream.asInstanceOf[AnyRef].asInstanceOf[(Stream[Data] over Credit)^]).each: data =>
+          zephyrine.chain(Universal.cast[(Stream[Data] over Credit)^](Universal.cast[AnyRef](stream))).each: data =>
             data.each: byte =>
               store.arrayBuffer.append(byte)
 
         given GeneralStore is Writable by Text = (store, stream) =>
-          zephyrine.chain(stream.asInstanceOf[AnyRef].asInstanceOf[(Stream[Text] over Credit)^]).each: text =>
+          zephyrine.chain(Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream))).each: text =>
             text.in[Data].each: byte =>
               store.arrayBuffer.append(byte)
 
@@ -357,7 +357,7 @@ object Tests extends Suite("streams", m"Turbulence tests"):
 
       object ByteStore:
         given ByteStore is Writable by Data = (store, stream) =>
-          zephyrine.chain(stream.asInstanceOf[AnyRef].asInstanceOf[(Stream[Data] over Credit)^]).each: data =>
+          zephyrine.chain(Universal.cast[(Stream[Data] over Credit)^](Universal.cast[AnyRef](stream))).each: data =>
             data.each: byte =>
               store.arrayBuffer.append(byte)
 
@@ -369,7 +369,7 @@ object Tests extends Suite("streams", m"Turbulence tests"):
 
       object TextStore:
         given TextStore is Writable by Text = (store, stream) =>
-          zephyrine.chain(stream.asInstanceOf[AnyRef].asInstanceOf[(Stream[Text] over Credit)^]).each: text =>
+          zephyrine.chain(Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream))).each: text =>
             store.text = store.text + text
 
       test(m"Write Text to some reference with Text and Data instances"):
@@ -695,10 +695,11 @@ object Tests extends Suite("streams", m"Turbulence tests"):
         val pieces = scala.collection.mutable.ListBuffer[Data]()
         var index = 0
 
-        if chunk == 0 then pieces += bytes.asInstanceOf[Data] else
+        if chunk == 0 then pieces += Universal.cast[Data](bytes) else
           while index < bytes.length do
             val size = chunk.min(bytes.length - index)
-            pieces += java.util.Arrays.copyOfRange(bytes, index, index + size).nn.asInstanceOf[Data]
+            pieces += Universal.cast[Data]
+              ( java.util.Arrays.copyOfRange(bytes, index, index + size).nn )
             index += size
 
         Iterator.from(pieces.iterator).stream.delineate.records.to[List]
@@ -852,7 +853,7 @@ object Tests extends Suite("streams", m"Turbulence tests"):
 
         def recur(stream: (Stream[Text] over Credit)^): Unit = stream.refill(Credit(64)) match
           case count: Int =>
-            val window = unsafely(stream.unsafeStorage).asInstanceOf[scala.Array[Char]]
+            val window = Universal.cast[scala.Array[Char]](unsafely(stream.unsafeStorage))
             builder.append(String(window, stream.start, count))
             stream.skip(count)
             recur(stream)
@@ -907,11 +908,12 @@ object Tests extends Suite("streams", m"Turbulence tests"):
           val builder = scala.collection.immutable.List.newBuilder[AnyRef]
           var index = 0
           while index < sources.length do
-            builder += summon[Data is Streamable by Data over Credit].stream(sources(index)).asInstanceOf[AnyRef]
+            builder += Universal.cast[AnyRef]
+              ( summon[Data is Streamable by Data over Credit].stream(sources(index)) )
             index += 1
           val endpoints = builder.result()
 
-          val merged = Confluence(endpoints.map(_.asInstanceOf[Stream[Data] over Credit])*)
+          val merged = Confluence(endpoints.map(Universal.cast[Stream[Data] over Credit](_))*)
           val gathered = Gather2().ingest(merged)
           gathered.data.to[List].sort
       . assert(_ == List.from((1 to 4).flatMap { index => scala.List.fill(1000)(index.toByte) }))
@@ -971,11 +973,12 @@ object Tests extends Suite("streams", m"Turbulence tests"):
           var index = 0
           while index < 3 do
             builder +=
-              summon[Data is Streamable by Data over Credit].stream(mixed)
-              . compress[Gzip].decompress[Gzip].asInstanceOf[AnyRef]
+              Universal.cast[AnyRef]:
+                summon[Data is Streamable by Data over Credit].stream(mixed)
+                . compress[Gzip].decompress[Gzip]
             index += 1
 
-          val merged = Confluence(builder.result().map(_.asInstanceOf[Stream[Data] over Credit])*)
+          val merged = Confluence(builder.result().map(Universal.cast[Stream[Data] over Credit](_))*)
           val gathered = Gather2().ingest(merged)
           gathered.data.length
       . assert(_ == mixed.length*3)
@@ -1002,10 +1005,10 @@ object Tests extends Suite("streams", m"Turbulence tests"):
           var index = 0
 
           while index < 4 do
-            builder += Meter(chunkStream(256), counters(index)).asInstanceOf[AnyRef]
+            builder += Universal.cast[AnyRef](Meter(chunkStream(256), counters(index)))
             index += 1
 
-          val merged = Confluence(builder.result().map(_.asInstanceOf[Stream[Data] over Credit])*)
+          val merged = Confluence(builder.result().map(Universal.cast[Stream[Data] over Credit](_))*)
           awaitStability(counters)
 
           // Queue capacity is `depth.max(sources.length)` transfer blocks: four, plus
@@ -1028,11 +1031,11 @@ object Tests extends Suite("streams", m"Turbulence tests"):
             var index = 0
 
             while index < 4 do
-              builder += Meter(chunkStream(256), counters(index)).asInstanceOf[AnyRef]
+              builder += Universal.cast[AnyRef](Meter(chunkStream(256), counters(index)))
               index += 1
 
             val merged =
-              Confluence(builder.result().map(_.asInstanceOf[Stream[Data] over Credit])*)
+              Confluence(builder.result().map(Universal.cast[Stream[Data] over Credit](_))*)
 
             // Never read: the pumps fill the queue and park, and only cancellation
             // of this scope may release them. The sleep is interrupted by `cancel`.
@@ -1131,12 +1134,13 @@ class Gather2() extends Intake[Data]:
   type Transport = Credit
 
   private val block: Int = 16
-  private val storage: addressable.Storage = addressable.allocate(block).asInstanceOf[addressable.Storage]
+  private val storage: addressable.Storage = Universal.cast[addressable.Storage]
+    ( addressable.allocate(block) )
   private val target: addressable.Target = addressable.blank(64)
   private var mark1: Int = 0
 
   def demand: Credit = Credit(Long.MaxValue)
-  protected def buffer0: AnyRef = storage.asInstanceOf[AnyRef]
+  protected def buffer0: AnyRef = Universal.cast[AnyRef](storage)
   def mark: Int = mark1
 
   update def reserve(min: Int): Int =
@@ -1171,16 +1175,16 @@ extends Stream[Data]:
   // The adopted stream is held through a neutral carrier: Stream is deliberately not
   // Unscoped, so an exclusive field would be read-only; the accessor re-asserts the
   // ownership this wrapper took at construction.
-  private val held: AnyRef = underlying0.asInstanceOf[AnyRef]
+  private val held: AnyRef = Universal.cast[AnyRef](underlying0)
 
   private def underlying: (Stream[Data] over Credit)^ =
-    held.asInstanceOf[(Stream[Data] over Credit)^]
+    Universal.cast[(Stream[Data] over Credit)^](held)
 
   update def refill(demand: Credit): Optional[Int] = underlying.refill(demand)
 
   protected def storage0: AnyRef =
     val current = underlying
-    unsafely(current.unsafeStorage).asInstanceOf[AnyRef]
+    Universal.cast[AnyRef](unsafely(current.unsafeStorage))
 
   def start: Int = underlying.start
   def limit: Int = underlying.limit

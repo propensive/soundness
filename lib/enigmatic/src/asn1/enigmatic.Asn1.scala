@@ -96,7 +96,7 @@ object Asn1:
 
   given aggregable: (tactic: Tactic[Asn1.Error]^)
   =>  ( ((Asn1 in Der) is Aggregable by Data)^{tactic, caps.any} ) =
-    bytes => Parser.parse(bytes.read[Data]).asInstanceOf[Asn1 in Der]
+    bytes => scala.Universal.cast[Asn1 in Der](Parser.parse(bytes.read[Data]))
 
   // The DER encoding of a single value. Each node renders its own content into its own producer,
   // because a definite-length prefix must be written before the content it measures, and because

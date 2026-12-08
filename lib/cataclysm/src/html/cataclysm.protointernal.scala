@@ -114,4 +114,4 @@ private[cataclysm] object protointernal:
       halt(m"the resource carries no path (it has no `Locus`)")
 
     Type.Refinement(Type[Styles], "Locus".tt, locus).absolve match
-      case '[type result <: Styles; result] => '{(new Styles {}).asInstanceOf[result]}
+      case '[type result <: Styles; result] => '{Universal.cast[result](new Styles {})}

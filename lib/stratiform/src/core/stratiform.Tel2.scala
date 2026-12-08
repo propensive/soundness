@@ -161,22 +161,22 @@ trait Tel2 extends Tel3:
   =>  ( tactic: Tactic[Tel.Error] )
   =>  ( field: => (element is Tel.Field)^ )
   =>  list[element] is Tel.Field =
-    Tel.Field(Tel.Parsable.iterable[scala.collection.immutable.List, element](field))
-    . asInstanceOf[list[element] is Tel.Field]
+    Universal.cast[list[element] is Tel.Field]:
+      Tel.Field(Tel.Parsable.iterable[scala.collection.immutable.List, element](field))
 
   given fieldSet: [set <: Set, element]
   =>  ( tactic: Tactic[Tel.Error] )
   =>  ( field: => (element is Tel.Field)^ )
   =>  set[element] is Tel.Field =
-    Tel.Field(Tel.Parsable.iterable[scala.collection.immutable.Set, element](field))
-    . asInstanceOf[set[element] is Tel.Field]
+    Universal.cast[set[element] is Tel.Field]:
+      Tel.Field(Tel.Parsable.iterable[scala.collection.immutable.Set, element](field))
 
   given fieldSeries: [sequence <: Sequence, element]
   =>  ( tactic: Tactic[Tel.Error] )
   =>  ( field: => (element is Tel.Field)^ )
   =>  sequence[element] is Tel.Field =
-    Tel.Field(Tel.Parsable.iterable[Vector, element](field))
-    . asInstanceOf[sequence[element] is Tel.Field]
+    Universal.cast[sequence[element] is Tel.Field]:
+      Tel.Field(Tel.Parsable.iterable[Vector, element](field))
 
   // Element-wise `Tel.Field` for `Optional`, resolved during derivation:
   // the inner instance comes from the field fallback chain (by-name, so
@@ -199,14 +199,14 @@ trait Tel2 extends Tel3:
   given encodableOver: [value] => (encodable: (value is anticipation.Encodable in Tel)^)
   =>  ( (value is anticipation.Encodable in (Text over Tel))^{encodable} ) =
 
-    value => Tel.showable.text(encodable.encode(value)).asInstanceOf[Text over Tel]
+    value => Universal.cast[Text over Tel](Tel.showable.text(encodable.encode(value)))
 
   // `play.in[Data over Tel]`: the same text, encoded in the `Codepage` in scope.
   given encodableOverData: [value]
   =>  ( text: (value is anticipation.Encodable in (Text over Tel))^, codepage: hieroglyph.Codepage )
   =>  ( (value is anticipation.Encodable in (Data over Tel))^{text} ) =
 
-    value => codepage.encoded(text.encode(value)).asInstanceOf[Data over Tel]
+    value => Universal.cast[Data over Tel](codepage.encoded(text.encode(value)))
 
   // The AST-materializing read path: `source.read[Play in Tel]` shorthand for
   // `source.read[Tel].as[Play]`. Mirrors `jacinta`'s `aggregableDirect` for
@@ -225,10 +225,10 @@ trait Tel2 extends Tel3:
       type Operand = Data
 
       def aggregate(source: Chain[Data]): value in Tel =
-        Tel.parseTracking(Tel.concatenate(source)).as[value].asInstanceOf[value in Tel]
+        Universal.cast[value in Tel](Tel.parseTracking(Tel.concatenate(source)).as[value])
 
       override def accept(stream: (zephyrine.Stream[Data] over zephyrine.Credit)^): value in Tel =
-        Tel.parseTracking(Tel.streamed(stream)).as[value].asInstanceOf[value in Tel]
+        Universal.cast[value in Tel](Tel.parseTracking(Tel.streamed(stream)).as[value])
 
   object ParsableDerivation extends Derivable[Tel.Field]:
     inline def conjunction[derivation <: Product: ProductReflection]
@@ -290,7 +290,7 @@ trait Tel2 extends Tel3:
       val failed = active && slots.spot{ slot => !slots(slot).ready }.present
       var slot = 0
 
-      if failed then null.asInstanceOf[derivation]
+      if failed then Universal.cast[derivation](null)
       else
         val arguments = Array.allocate[Any](slots.length)
         slot = 0
@@ -510,8 +510,9 @@ trait Tel2 extends Tel3:
 
                 . or:
                     if infer[Foci[Tel.Focus]].active
-                    then raise(Tel.Error(Tel.Error.Reason.Absent)) yet null
-                      . asInstanceOf[derivation]
+                    then
+                      Universal.cast[derivation]:
+                        raise(Tel.Error(Tel.Error.Reason.Absent)) yet null
                     else abort(Tel.Error(Tel.Error.Reason.Absent))
 
   object EncodableDerivation extends Derivable[Tel.Encodable]:
@@ -753,10 +754,10 @@ trait Tel2 extends Tel3:
       override def optional: Boolean = true
 
       def encoded(opt: value): Tel =
-        opt.let(_.asInstanceOf[inner]).lay(emptyDocument)(encodable.encoded(_))
+        opt.let(Universal.cast[inner](_)).lay(emptyDocument)(encodable.encoded(_))
 
       override def constructed(opt: value): Tel =
-        opt.let(_.asInstanceOf[inner]).lay(emptyDocument)(encodable.constructed(_))
+        opt.let(Universal.cast[inner](_)).lay(emptyDocument)(encodable.constructed(_))
 
   // The `optionalityOptions` policies, captured at resolution. A missing keyword and a keyword
   // with neither atoms nor children are both TEL's spelling of absence: `Unset` unless strict,
@@ -922,7 +923,7 @@ extends Tel.Decodable:
       case compound: Tel.Compound =>
         builder += element0.decoded(telVal)
 
-    builder.result().asInstanceOf[result]
+    Universal.cast[result](builder.result())
 
 // The encoding counterpart of `RepeatedDecodable`: a collection written as a document of its
 // elements' compounds.

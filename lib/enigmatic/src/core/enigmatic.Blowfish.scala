@@ -45,8 +45,8 @@ object Blowfish:
   =>  ( mode Permits padding )
   =>  ( crypto: Crypto { def blowfish: Crypto.SymmetricCipher } )
   =>  ( Blowfish[bits] over mode against padding ) =
-    Blowfish(blockMode, blockPadding, crypto.blowfish)
-    . asInstanceOf[Blowfish[bits] over mode against padding]
+    Universal.cast[Blowfish[bits] over mode against padding]:
+      Blowfish(blockMode, blockPadding, crypto.blowfish)
 
 class Blowfish[bits <: 128 | 256 | 448: ValueOf]
   ( mode: BlockCipher.Mode, padding: BlockCipher.Padding, cipher: Crypto.SymmetricCipher )

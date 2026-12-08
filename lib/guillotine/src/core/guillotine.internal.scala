@@ -234,4 +234,4 @@ object internal:
 
     Type.Refinement(Type[Command], "Exec".tt, executable).absolve match
       case '[type commandType <: Command; commandType] =>
-        '{$command.asInstanceOf[commandType]}
+        '{Universal.cast[commandType]($command)}

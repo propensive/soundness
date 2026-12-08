@@ -479,7 +479,7 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
         val arena = java.lang.foreign.Arena.global().nn
         val libc = ForeignLibrary.system(t"long strlen(const char* s);")
         val text = arena.allocateFrom("hello, world").nn
-        libc.handle(t"strlen").invokeWithArguments(text).nn.asInstanceOf[Long]
+        Universal.cast[Long](libc.handle(t"strlen").invokeWithArguments(text).nn)
       . assert(_ == 12L)
 
       // The bare `invoke`, on a module that also depends on the Wasm, JS, Kotlin and Scala Native

@@ -153,11 +153,11 @@ object internal:
 
         val encoding: Term of Boolean =
           if pattern.encoding == Unset then '{$scrutinee.encoding == Unset}
-          else '{$scrutinee.encoding == ${Term(pattern.encoding.asInstanceOf[Text])}}
+          else '{$scrutinee.encoding == ${Term(Universal.cast[Text](pattern.encoding))}}
 
         val standalone: Term of Boolean =
           if pattern.standalone == Unset then '{$scrutinee.standalone == Unset}
-          else '{$scrutinee.standalone == ${Term(pattern.standalone.asInstanceOf[Boolean])}}
+          else '{$scrutinee.standalone == ${Term(Universal.cast[Boolean](pattern.standalone))}}
 
         '{${Term(pattern.version)} == $scrutinee.version && $encoding && $standalone}
 
@@ -214,11 +214,11 @@ object internal:
                   // for before it is read: `pick` throws for a key which is not there.
                   ' {
                       Attributes.holds
-                        ($scrutinee.attributes.asInstanceOf[Attributes], ${Term(head)}) &&
+                        (Universal.cast[Attributes]($scrutinee.attributes), ${Term(head)}) &&
                         {
                           $array(${Term(index)}) =
                             Attributes.pick
-                              ( $scrutinee.attributes.asInstanceOf[Attributes], ${Term(head)} )
+                              ( Universal.cast[Attributes]($scrutinee.attributes), ${Term(head)} )
 
                           true
                         }
@@ -227,9 +227,9 @@ object internal:
                 case text: Text =>
                   ' {
                       Attributes.holds
-                        ($scrutinee.attributes.asInstanceOf[Attributes], ${Term(head)}) &&
+                        (Universal.cast[Attributes]($scrutinee.attributes), ${Term(head)}) &&
                         Attributes.pick
-                          ( $scrutinee.attributes.asInstanceOf[Attributes],
+                          ( Universal.cast[Attributes]($scrutinee.attributes),
                             ${Term(head)} ) ==
                         ${Term(text)}
                     }
@@ -279,7 +279,7 @@ object internal:
             ' {
                 $expr && $scrutinee.isInstanceOf[Xml.Comment] &&
                   {
-                    $array(${Term(index)}) = $scrutinee.asInstanceOf[Xml.Comment].text
+                    $array(${Term(index)}) = Universal.cast[Xml.Comment]($scrutinee).text
                     true
                   }
               }
@@ -299,7 +299,7 @@ object internal:
 
             ' {
                 $expr && $scrutinee.isInstanceOf[Xml.Cdata] &&
-                  { $array(${Term(index)}) = $scrutinee.asInstanceOf[Xml.Cdata].text; true }
+                  { $array(${Term(index)}) = Universal.cast[Xml.Cdata]($scrutinee).text; true }
               }
 
           case Xml.Text("\u0000") =>
@@ -315,7 +315,7 @@ object internal:
             '{$expr && { $array(${Term(index)}) = $scrutinee; true }}
 
           case textual@Xml.Text(text) =>
-            val checked = checkText(array, textual, '{$scrutinee.asInstanceOf[Xml.Text]})
+            val checked = checkText(array, textual, '{Universal.cast[Xml.Text]($scrutinee)})
             '{$expr && $scrutinee.isInstanceOf[Xml.Text] && $checked}
 
           case comment@Xml.Comment(text) =>
@@ -325,7 +325,7 @@ object internal:
                 ${t"<!--$$text-->"}
               """
 
-            val checked = checkComment(array, comment, '{$scrutinee.asInstanceOf[Xml.Comment]})
+            val checked = checkComment(array, comment, '{Universal.cast[Xml.Comment]($scrutinee)})
 
             '{$expr && $scrutinee.isInstanceOf[Xml.Comment] && $checked}
 
@@ -336,7 +336,7 @@ object internal:
                 ${t"<![CDATA[$$text]]>"}
               """
 
-            val checked = checkCdata(array, cdata, '{$scrutinee.asInstanceOf[Xml.Cdata]})
+            val checked = checkCdata(array, cdata, '{Universal.cast[Xml.Cdata]($scrutinee)})
 
             '{$expr && $scrutinee.isInstanceOf[Xml.Cdata] && $checked}
 
@@ -344,7 +344,7 @@ object internal:
             if data.contains("\u0000") || target.contains("\u0000")
             then halt(m"only the entire data part of a processing instruction can be matched")
 
-            val checked = checkPi(array, pi, '{$scrutinee.asInstanceOf[Xml.ProcessingInstruction]})
+            val checked = checkPi(array, pi, '{Universal.cast[Xml.ProcessingInstruction]($scrutinee)})
             '{$expr && $scrutinee.isInstanceOf[Xml.ProcessingInstruction] && $checked}
 
           case Xml.Element("\u0000", _, _) =>
@@ -360,15 +360,15 @@ object internal:
             '{$expr && { $array(${Term(index)}) = $scrutinee; true }}
 
           case element: Xml.Element =>
-            def checked = checkElement(array, element, '{$scrutinee.asInstanceOf[Xml.Element]})
+            def checked = checkElement(array, element, '{Universal.cast[Xml.Element]($scrutinee)})
             '{$expr && $scrutinee.isInstanceOf[Xml.Element] && $checked}
 
           case header: Xml.Header =>
-            def checked = checkHeader(array, header, '{$scrutinee.asInstanceOf[Xml.Header]})
+            def checked = checkHeader(array, header, '{Universal.cast[Xml.Header]($scrutinee)})
             '{$expr && $scrutinee.isInstanceOf[Xml.Header] && $checked}
 
           case fragment@Xml.Fragment(nodes*) =>
-            val checked = checkFragment(array, fragment, '{$scrutinee.asInstanceOf[Xml.Fragment]})
+            val checked = checkFragment(array, fragment, '{Universal.cast[Xml.Fragment]($scrutinee)})
             '{$expr && $scrutinee.isInstanceOf[Xml.Fragment] && $checked}
 
           case Xml.Doctype(_) =>
@@ -391,7 +391,7 @@ object internal:
               $ {
                   if holeCount == 0 then '{matches}
                   else if holeCount == 1
-                  then '{if !matches then None else Some(extracts(0).asInstanceOf[Xml])}
+                  then '{if !matches then None else Some(Universal.cast[Xml](extracts(0)))}
                   else '{if !matches then None else Some(Tuple.fromArray(extracts))}
                 }
 
@@ -400,11 +400,11 @@ object internal:
 
       types match
         case Nil =>
-          '{$result.asInstanceOf[Boolean]}
+          '{Universal.cast[Boolean]($result)}
 
         case only :: Nil => only.absolve match
           case '[type result <: Xml; result] =>
-            '{$result.asInstanceOf[Option[result]]}
+            '{Universal.cast[Option[result]]($result)}
 
           case _ =>
             halt:
@@ -416,7 +416,7 @@ object internal:
         case _ =>
           Type.tuple(types.reverse.to(proscenium.List)*).absolve match
             case '[type result <: Tuple; result] =>
-              '{$result.asInstanceOf[Option[result]]}
+              '{Universal.cast[Option[result]]($result)}
 
   // Parses the literal at macro-expansion time with `XPathReader` (the same
   // parser the runtime `Decodable` uses, so the compile-time check can never
@@ -451,8 +451,8 @@ object internal:
       '{(${Term(prefix.s)}.tt, ${Term(uri.s)}.tt)}
 
     // [quote-wall] the opaque is transparent here, so the quoted literal re-mints `any.rd`
-    '{Scope(${Term.varargs[(Text, Text)](pairs.to(proscenium.List))}*)}
-    . asInstanceOf[Expr[Scope]]
+    Universal.cast[Expr[Scope]]:
+      '{Scope(${Term.varargs[(Text, Text)](pairs.to(proscenium.List))}*)}
 
   // Whether `namespaceOptions.lenientNamespaces` is in scope at the expansion site
   private def lenient(using Quotes): Boolean =
@@ -844,7 +844,7 @@ object internal:
             prefix != t"xmlns" && !inner.binds(prefix)
 
           val children = scala.collection.immutable.ArraySeq
-          . unsafeWrapArray(element.children.asInstanceOf[scala.Array[Xml.Node]]).toList
+          . unsafeWrapArray(Universal.cast[scala.Array[Xml.Node]](element.children)).toList
 
           here ++ children.flatMap(undeclaredPrefixes(_, inner))
 
@@ -866,10 +866,10 @@ object internal:
 
           case Xml.Header(version, encoding, standalone, _) =>
             val encoding2: Term of (? <: Optional[Text]) =
-              if encoding == Unset then '{Unset} else Term(encoding.asInstanceOf[Text])
+              if encoding == Unset then '{Unset} else Term(Universal.cast[Text](encoding))
 
             val standalone2: Term of (? <: Optional[Boolean]) =
-              if standalone == Unset then '{Unset} else Term(standalone.asInstanceOf[Boolean])
+              if standalone == Unset then '{Unset} else Term(Universal.cast[Boolean](standalone))
 
             List[Term of (? <: Xml.Node)]:
               '{Xml.Header(${Term(version)}, $encoding2, $standalone2)}
@@ -893,7 +893,7 @@ object internal:
             // The array is frozen, which is no `Term`'s topic: the quote stays an `Expr`.
             val elements =
               val serialized = scala.collection.immutable.ArraySeq
-              . unsafeWrapArray(children.asInstanceOf[scala.Array[Xml.Node]])
+              . unsafeWrapArray(Universal.cast[scala.Array[Xml.Node]](children))
               . flatMap(serialize(_, own))
               . toList
 
@@ -1147,7 +1147,7 @@ object internal:
         i += 2
 
       if found == null then throw new NoSuchElementException(s"key not found: $key")
-      else found.nn.asInstanceOf[Text]
+      else Universal.cast[Text](found.nn)
 
     extension (attrs: Attributes)
       // Not `inline`: expansion outside this file re-typechecks the body where the opaque
@@ -1164,7 +1164,7 @@ object internal:
         var i = 0
 
         while i < n do
-          if a(i) == keyStr then return a(i + 1).asInstanceOf[Text]
+          if a(i) == keyStr then return Universal.cast[Text](a(i + 1))
           i += 2
 
         throw new NoSuchElementException(s"key not found: $key")
@@ -1179,7 +1179,7 @@ object internal:
         var i = 0
 
         while i < n do
-          if a(i) == keyStr then return a(i + 1).asInstanceOf[Text]
+          if a(i) == keyStr then return Universal.cast[Text](a(i + 1))
           i += 2
 
         Unset
@@ -1208,30 +1208,30 @@ object internal:
       // The keys at the even slots, the values at the odd ones, read in place through the
       // immutable view of the storage.
       def keys: Iterator[Text]^ =
-        val a = storage(attrs).asInstanceOf[Array[AnyRef | Null]^{}]
+        val a = Universal.cast[Array[AnyRef | Null]^{}](storage(attrs))
 
         new Iterator[Text]:
           private var i: Int = -2
           update def advance(): Boolean = { i += 2; i < a.length }
-          def current: Text = a.readUnchecked(i).asInstanceOf[Text]
+          def current: Text = Universal.cast[Text](a.readUnchecked(i))
 
       def values: Iterator[Text]^ =
-        val a = storage(attrs).asInstanceOf[Array[AnyRef | Null]^{}]
+        val a = Universal.cast[Array[AnyRef | Null]^{}](storage(attrs))
 
         new Iterator[Text]:
           private var i: Int = -1
           update def advance(): Boolean = { i += 2; i < a.length }
-          def current: Text = a.readUnchecked(i).asInstanceOf[Text]
+          def current: Text = Universal.cast[Text](a.readUnchecked(i))
 
       def iterator: Iterator[(Text, Text)]^ =
-        val a = storage(attrs).asInstanceOf[Array[AnyRef | Null]^{}]
+        val a = Universal.cast[Array[AnyRef | Null]^{}](storage(attrs))
 
         new Iterator[(Text, Text)]:
           private var i: Int = -2
           update def advance(): Boolean = { i += 2; i < a.length }
 
           def current: (Text, Text) =
-            (a.readUnchecked(i).asInstanceOf[Text], a.readUnchecked(i + 1).asInstanceOf[Text])
+            (Universal.cast[Text](a.readUnchecked(i)), Universal.cast[Text](a.readUnchecked(i + 1)))
 
       def toMap: Map[Text, Text] =
         val a = storage(attrs)
@@ -1243,7 +1243,7 @@ object internal:
           var i = 0
 
           while i < a.length do
-            b += ((a(i).asInstanceOf[Text], a(i + 1).asInstanceOf[Text]))
+            b += ((Universal.cast[Text](a(i)), Universal.cast[Text](a(i + 1))))
             i += 2
 
           Map.from(b.result())
@@ -1255,7 +1255,7 @@ object internal:
         var i = 0
 
         while i < a.length do
-          action(a(i).asInstanceOf[Text], a(i + 1).asInstanceOf[Text])
+          action(Universal.cast[Text](a(i)), Universal.cast[Text](a(i + 1)))
           i += 2
 
       def foreachPair(action: (Text, Text) => Unit): Unit = eachPair(action)
@@ -1266,7 +1266,7 @@ object internal:
         var i = 0
 
         while i < a.length do
-          b += f((a(i).asInstanceOf[Text], a(i + 1).asInstanceOf[Text]))
+          b += f((Universal.cast[Text](a(i)), Universal.cast[Text](a(i + 1))))
           i += 2
 
         b.result()
@@ -1540,7 +1540,7 @@ object internal:
           found
 
     private[xylophone] inline def storage(scope: Scope): scala.Array[String] =
-      scope.asInstanceOf[scala.Array[String]]
+      Universal.cast[scala.Array[String]](scope)
 
     // The index of the last key slot holding `prefix`, or -1; searched from the end so that
     // a later binding shadows an earlier one.
@@ -1562,8 +1562,8 @@ object internal:
         val left = storage(scope)
         val right = storage(other)
 
-        val leftObjects = left.asInstanceOf[scala.Array[AnyRef | Null]]
-        val rightObjects = right.asInstanceOf[scala.Array[AnyRef | Null]]
+        val leftObjects = Universal.cast[scala.Array[AnyRef | Null]](left)
+        val rightObjects = Universal.cast[scala.Array[AnyRef | Null]](right)
         Universal.eq(leftObjects, rightObjects)
         || java.util.Arrays.equals(leftObjects, rightObjects)
 
@@ -1726,7 +1726,7 @@ object internal:
       else if fieldType =:= Type[Float] then Term(0.0f)
       else if fieldType =:= Type[Boolean] then Term(false)
       else fieldType.absolve match
-        case '[fieldType] => '{null.asInstanceOf[fieldType]}
+        case '[fieldType] => '{Universal.cast[fieldType](null)}
 
     def construct(arguments: List[Term]): Term of value =
       Term.construct(tpe, arguments.to(proscenium.List)*).narrow[value]
@@ -1759,7 +1759,7 @@ object internal:
       val absent: Term = kinds(index) match
         case InstanceK =>
           ' {
-              $instances.readUnchecked(${Term(index)}).asInstanceOf[fieldType is Xml.Field]
+              Universal.cast[fieldType is Xml.Field]($instances.readUnchecked(${Term(index)}))
               . absent()(using $tactic, $foci)
             }
 
@@ -1785,9 +1785,9 @@ object internal:
 
       ' {
           val declared =
-            $fallbacks.readUnchecked(${Term(index)}).asInstanceOf[Optional[fieldType]]
+            Universal.cast[Optional[fieldType]]($fallbacks.readUnchecked(${Term(index)}))
 
-          if !declared.absent then declared.asInstanceOf[fieldType]
+          if !declared.absent then Universal.cast[fieldType](declared)
           else
             Xml.Parsable.focusing($foci, ${keyOf(keys, index)})
               ( ${missing[fieldType](index, tactic, foci, instances)} )
@@ -1805,13 +1805,13 @@ object internal:
       // `@attribute` fields are read from the element's open tag.
       // [quote-wall] the opaque is transparent here, so its synthesized `Type` re-mints `any.rd`
       given Lucid[Attributes] =
-        scala.quoted.Type.of[Array[String]^{}].asInstanceOf[Lucid[Attributes]]
+        Universal.cast[Lucid[Attributes]](scala.quoted.Type.of[Array[String]^{}])
 
       // The read-site capabilities, bound once per record.
       ' {
           val foci = $reader.foci
           val tactic = $reader.errorTactic
-          val attributes = $reader.attributes().asInstanceOf[Attributes]
+          val attributes = Universal.cast[Attributes]($reader.attributes())
 
           $ {
               record
@@ -1880,7 +1880,8 @@ object internal:
 
                 case InstanceK =>
                   ' {
-                      $instances.readUnchecked(${Term(index)}).asInstanceOf[fieldType is Xml.Field]
+                      Universal.cast[fieldType is Xml.Field]
+                        ( $instances.readUnchecked(${Term(index)}) )
                       . attribute($value)(using $tactic, $foci)
                     }
 
@@ -1958,18 +1959,18 @@ object internal:
 
                 val append: Term =
                   ' {
-                      $bufferRef.asInstanceOf[Buffer].addOne
+                      Universal.cast[Buffer]($bufferRef).addOne
                         ( Xml.Parsable.focusing($foci, $keyText):
                             Xml.Parsable.parseElement
-                              ( $instances.readUnchecked(${Term(index)}).asInstanceOf[Xml.Parsing],
+                              ( Universal.cast[Xml.Parsing]($instances.readUnchecked(${Term(index)})),
                                 $reader ) )
                     }
 
                 val read: Term =
                   ' {
                       Xml.Parsable.focusing($foci, $keyText):
-                        $instances.readUnchecked(${Term(index)})
-                        . asInstanceOf[fieldType is Xml.Field]
+                        Universal.cast[fieldType is Xml.Field]:
+                          $instances.readUnchecked(${Term(index)})
                         . parse($reader)
                     }
 
@@ -2058,7 +2059,7 @@ object internal:
                       ' {
                           Xml.Parsable.focusing($foci, $keyText):
                             Xml.Parsable.gathered[fieldType]
-                              ( $instances.readUnchecked(${Term(index)}).asInstanceOf[Xml.Parsing],
+                              ( Universal.cast[Xml.Parsing]($instances.readUnchecked(${Term(index)})),
                                 $bufferRef match
                                   case null   => proscenium.Nil
                                   case buffer => buffer.toList.to(proscenium.List) )
@@ -2096,7 +2097,7 @@ object internal:
                     if $repeatables.readUnchecked(${Term(index)}) then
                       Xml.Parsable.focusing($foci, ${keyOf(keys, index)}):
                         Xml.Parsable.gathered[fieldType]
-                          ( $instances.readUnchecked(${Term(index)}).asInstanceOf[Xml.Parsing],
+                          ( Universal.cast[Xml.Parsing]($instances.readUnchecked(${Term(index)})),
                             proscenium.Nil )
                     else
                       $fallback

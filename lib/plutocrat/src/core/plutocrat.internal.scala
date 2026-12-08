@@ -52,7 +52,7 @@ object internal:
   opaque type Isin = Long
 
   extension (value: Long) protected def to[currency <: Label]: Money in currency =
-    value.asInstanceOf[Money in currency]
+    Universal.cast[Money in currency](value)
 
   object Isin:
     def apply(isin: Text): Isin raises Isin.Error =
@@ -162,7 +162,7 @@ object internal:
 
       . protect(Isin(text.tt))
 
-    '{${Term[Long, Long](isin)}.asInstanceOf[Isin]}
+    '{Universal.cast[Isin](${Term[Long, Long](isin)})}
 
   object Money:
     inline given underlying: [currency <: Label] => Underlying[Money in currency, Long] = !!
@@ -175,7 +175,7 @@ object internal:
       val c2 = ((currency.s.charAt(1) - 'A') & 0b11111L) << 54
       val c3 = ((currency.s.charAt(2) - 'A') & 0b11111L) << 49
 
-      (value & ((1L << 49) - 1L) | c1 | c2 | c3).asInstanceOf[Money in currency]
+      Universal.cast[Money in currency](value & ((1L << 49) - 1L) | c1 | c2 | c3)
 
 
     protected[plutocrat] def apply[currency <: Label](currency: Text, value: Double)

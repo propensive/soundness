@@ -55,9 +55,9 @@ object Message:
       case _: (message *: tail) =>
         messages.absolve match
           case message *: tail =>
-            val message2 = message.asInstanceOf[message]
+            val message2 = Universal.cast[message](message)
             val communicable = infer[(? >: message) is Communicable]
-            apply[tail](tail.asInstanceOf[tail], communicable.message(message2) :: done)
+            apply[tail](Universal.cast[tail](tail), communicable.message(message2) :: done)
 
       case _ =>
         done.reverse.to(List)

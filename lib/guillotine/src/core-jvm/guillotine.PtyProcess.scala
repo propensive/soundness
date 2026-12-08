@@ -591,7 +591,7 @@ extends java.lang.Process:
     override def read(bytes: scala.Array[Byte] | Null, offset: Int, length: Int): Int =
       mutex:
         if !ended() && length > 0 && position() == chunk().length then
-          val next = chunks.take().asInstanceOf[Array[Byte]^{}]
+          val next = Universal.cast[Array[Byte]^{}](chunks.take())
           chunk() = next
           position() = 0
           ended() = next.length == 0
@@ -599,7 +599,7 @@ extends java.lang.Process:
         if length == 0 then 0 else if ended() then -1 else
           val current = chunk()
           val count = Math.min(length, current.length - position())
-          System.arraycopy(current.asInstanceOf[AnyRef], position(), bytes, offset, count)
+          System.arraycopy(Universal.cast[AnyRef](current), position(), bytes, offset, count)
           position() = position() + count
           count
 

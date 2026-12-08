@@ -134,7 +134,7 @@ trait Json2 extends Json3:
       caps.unsafe.unsafeAssumePure: () => Morphology.Opt(encodable.shape())
 
     Json.Encodable(shape): value =>
-      value.let(_.asInstanceOf[inner]).let(encodable.encode(_)).or(Json.ast(Json.Ast(Unset)))
+      value.let(Universal.cast[inner](_)).let(encodable.encode(_)).or(Json.ast(Json.Ast(Unset)))
 
   // The `Optional` and `Option` decoders consult the three `optionalityOptions` policies,
   // captured here at resolution (a lexically-imported given outranks the companion defaults).
@@ -219,24 +219,24 @@ trait Json2 extends Json3:
         foci:   Foci[Json.Focus] )
   =>  ( field: => (element is Json.Field)^ )
   =>  list[element] is Json.Field =
-    Json.Field(Json.Parsable.iterable[scala.collection.immutable.List, element](field))
-    . asInstanceOf[list[element] is Json.Field]
+    Universal.cast[list[element] is Json.Field]:
+      Json.Field(Json.Parsable.iterable[scala.collection.immutable.List, element](field))
 
   given fieldSet: [set <: Set, element]
   =>  ( tactic: Tactic[Json.Error],
         foci:   Foci[Json.Focus] )
   =>  ( field: => (element is Json.Field)^ )
   =>  set[element] is Json.Field =
-    Json.Field(Json.Parsable.iterable[scala.collection.immutable.Set, element](field))
-    . asInstanceOf[set[element] is Json.Field]
+    Universal.cast[set[element] is Json.Field]:
+      Json.Field(Json.Parsable.iterable[scala.collection.immutable.Set, element](field))
 
   given fieldSeries: [sequence <: Sequence, element]
   =>  ( tactic: Tactic[Json.Error],
         foci:   Foci[Json.Focus] )
   =>  ( field: => (element is Json.Field)^ )
   =>  sequence[element] is Json.Field =
-    Json.Field(Json.Parsable.iterable[Vector, element](field))
-    . asInstanceOf[sequence[element] is Json.Field]
+    Universal.cast[sequence[element] is Json.Field]:
+      Json.Field(Json.Parsable.iterable[Vector, element](field))
 
   given fieldMap: [key: distillate.Decodable in Text, element]
   =>  Tactic[Json.Error]
@@ -261,7 +261,7 @@ trait Json2 extends Json3:
   =>  ( encodable: (value is anticipation.Encodable in Json)^, formatting: Json.Formatting )
   =>  ( (value is anticipation.Encodable in (Text over Json))^{encodable} ) =
 
-    value => encodable.encode(value).show.asInstanceOf[Text over Json]
+    value => Universal.cast[Text over Json](encodable.encode(value).show)
 
   // `play.in[Data over Json]`: the same text, encoded in the `Codepage` in scope.
   given encodableOverData: [value]
@@ -269,7 +269,7 @@ trait Json2 extends Json3:
         codepage: hieroglyph.Codepage )
   =>  ( (value is anticipation.Encodable in (Data over Json))^{text} ) =
 
-    value => codepage.encoded(text.encode(value)).asInstanceOf[Data over Json]
+    value => Universal.cast[Data over Json](codepage.encoded(text.encode(value)))
 
   // The AST-materializing read path: parse the whole input into a `Json`,
   // then decode. Lives at this priority so `object Json`'s direct-parsing
@@ -289,10 +289,11 @@ trait Json2 extends Json3:
 
         def aggregate(bytes: Chain[Data]): value in Json =
           // The parser consumes an `Iterator`, which only the stdlib view of a `Chain` offers.
-          Json.readJson(Iterator.from(Chain.iterator(bytes))).as[value].asInstanceOf[value in Json]
+          Universal.cast[value in Json]
+            ( Json.readJson(Iterator.from(Chain.iterator(bytes))).as[value] )
 
         override def accept(stream: (Stream[Data] over Credit)^): value in Json =
-          Json.readJson(stream).as[value].asInstanceOf[value in Json]
+          Universal.cast[value in Json](Json.readJson(stream).as[value])
 
   inline given decodable: [value] => value is Json.Decodable = summonFrom:
     // `Json` decodes to itself. Handled here (not as a separate carrier given) so it
@@ -300,7 +301,7 @@ trait Json2 extends Json3:
     // `jsonDecodable` for a `Json is Decodable in Json` summon (which must beat
     // distillate's `generic`).
     case _: (`value` =:= Json) =>
-      Json.Decodable[Json](Morphology.Any)(identity(_)).asInstanceOf[value is Json.Decodable]
+      Universal.cast[value is Json.Decodable](Json.Decodable[Json](Morphology.Any)(identity(_)))
 
     case given (`value` is distillate.Decodable in Text) =>
       // The decode lambda closes over the `provide`-summoned tactic, which shares the
@@ -391,7 +392,7 @@ trait Json2 extends Json3:
                   // never used (the caller sees the focus delta, or the tracking scope is
                   // tainted), so siblings keep accruing. Fail-fast scopes abort as before.
                   if infer[Foci[Json.Focus]].active
-                  then raise(Json.Error(Reason.Absent)) yet null.asInstanceOf[derivation]
+                  then raise(Json.Error(Reason.Absent)) yet Universal.cast[derivation](null)
                   else abort(Json.Error(Reason.Absent))
 
               . apply: wire =>
@@ -558,8 +559,8 @@ trait Json2 extends Json3:
                     if !encoded.isAbsent then
                       // Written through exclusive views: the arrays are captured by this
                       // closure, which leaves the captured references read-only.
-                      labels.asInstanceOf[scala.Array[String]^](count) = key.s
-                      values.asInstanceOf[scala.Array[Any]^](count) = encoded
+                      Universal.cast[scala.Array[String]^](labels)(count) = key.s
+                      Universal.cast[scala.Array[Any]^](values)(count) = encoded
                       count += 1
 
             if count == arity
@@ -613,12 +614,12 @@ trait Json1 extends Json2:
         // general path hands the parser an `Iterator`, which has no native counterpart.
         bytes match
           case block #:: rest if rest.nil =>
-            parseDirect(block, parsable).asInstanceOf[value in Json]
+            Universal.cast[value in Json](parseDirect(block, parsable))
 
-          case _ => parseDirect(bytes.iterator, parsable).asInstanceOf[value in Json]
+          case _ => Universal.cast[value in Json](parseDirect(bytes.iterator, parsable))
 
       override def accept(stream: (Stream[Data] over Credit)^): value in Json =
-        parseDirect(stream, parsable).asInstanceOf[value in Json]
+        Universal.cast[value in Json](parseDirect(stream, parsable))
 
   // Whole-`Data` direct read: when the entire content is already in hand,
   // parse it in place rather than wrapping it in a one-element stream —
@@ -630,7 +631,7 @@ trait Json1 extends Json2:
   =>  ( tactic: Tactic[Parse.Error], tracking: PositionTracking )
   =>  ( (Data is Readable to (value in Json))^{parsable, tactic} ) =
 
-    data => parseDirect(data, parsable).asInstanceOf[value in Json]
+    data => Universal.cast[value in Json](parseDirect(data, parsable))
 
   // `in[Text over Json]`, printed directly wherever a `Printable` exists and the formatting is
   // compact: above `Json2`'s `encodableOver`, which builds the tree and renders it, as it still
@@ -646,7 +647,7 @@ trait Json1 extends Json2:
         else if formatting.trailingNewline then t"${Json.Printable.print(value)}\n"
         else Json.Printable.print(value)
 
-      text.asInstanceOf[Text over Json]
+      Universal.cast[Text over Json](text)
 
   // The failing halves of the `codecs.strict` pairs in `object Json`: above `Json2`'s derived
   // entries, which they shadow for every type under the mode, and below the pairs, which take
@@ -944,7 +945,7 @@ object Json extends Json1, Dynamic:
 
         if position >= 0 then entry(2).decoded(new Json(root.objectValue(position)))
         else
-          val fallback = entry(3)().asInstanceOf[Optional[Any]]
+          val fallback = Universal.cast[Optional[Any]](entry(3)())
           if fallback.present then fallback else entry(2).decoded(new Json(Json.Ast(Unset)))
 
       def decoded(json: Json): derivation =
@@ -982,7 +983,7 @@ object Json extends Json1, Dynamic:
               values(index.n0) = decodeField(entry, root, position)
               if foci.length > before then failed = true
 
-        if failed then null.asInstanceOf[derivation] else make(Array.freeze(values))
+        if failed then Universal.cast[derivation](null) else make(Array.freeze(values))
 
   // The decoding counterpart of `Json.Encodable`: a `Decodable in Json` that also
   // carries the `Morphology` of exactly what it reads, so `jsonSchematics.decodable` and
@@ -1002,7 +1003,7 @@ object Json extends Json1, Dynamic:
       protected def writeCarrier(value: value, out: AnyRef): Unit
 
       def write(value: value, out: Json.Ast.Out^): Unit =
-        writeCarrier(value, out.asInstanceOf[AnyRef])
+        writeCarrier(value, Universal.cast[AnyRef](out))
 
     // The bridge from the AST world: the value's tree, encoded and written compactly in place.
     def fromEncodable[value](encodable: (value is anticipation.Encodable in Json)^)
@@ -1034,7 +1035,7 @@ object Json extends Json1, Dynamic:
     // The writers generated printers call: the writer travels as a neutral carrier, and is
     // reasserted here, at the audited point. Public because generated printers are spliced
     // into user modules.
-    private inline def of(out: AnyRef): Json.Ast.Out^ = out.asInstanceOf[Json.Ast.Out^]
+    private inline def of(out: AnyRef): Json.Ast.Out^ = Universal.cast[Json.Ast.Out^](out)
 
     def writeAscii(out: AnyRef, value: String): Unit = of(out).ascii(value)
     def writeString(out: AnyRef, value: String): Unit = of(out).string(value)
@@ -1052,7 +1053,7 @@ object Json extends Json1, Dynamic:
     // The call point for a nominal `Printable` in a field position of a generated printer (a
     // recursive record's own instance, or a hand-written one).
     def writeField[value](printable: AnyRef, value: value, out: AnyRef): Unit =
-      printable.asInstanceOf[value is Json.Printable].write(value, of(out))
+      Universal.cast[value is Json.Printable](printable).write(value, of(out))
 
   // The direct-printing counterpart of `Json.Encodable`: writes a value's compact JSON text
   // straight into a writer, with no tree built. It is reached through `in[Text over Json]` and
@@ -1106,7 +1107,7 @@ object Json extends Json1, Dynamic:
 
       protected def parseCarrier(reader: AnyRef): value
 
-      def parse(reader: Json.Reader^): value = parseCarrier(reader.asInstanceOf[AnyRef])
+      def parse(reader: Json.Reader^): value = parseCarrier(Universal.cast[AnyRef](reader))
 
     // The call points for a nominal `Parsing` instance in a field position
     // of a *generated* parser (a recursive record's own `Parsable`, a
@@ -1114,10 +1115,10 @@ object Json extends Json1, Dynamic:
     // neutral carriers — generated code is capture-erased — and the
     // capability is reasserted here, at the audited point.
     def parseField[value](parsing: AnyRef, reader: AnyRef): value =
-      parsing.asInstanceOf[value is Json.Parsing].parse(reader.asInstanceOf[Json.Reader^])
+      Universal.cast[value is Json.Parsing](parsing).parse(Universal.cast[Json.Reader^](reader))
 
     def absentField[value](parsing: AnyRef)(using Tactic[Json.Error]): value =
-      parsing.asInstanceOf[value is Json.Parsing].absent()
+      Universal.cast[value is Json.Parsing](parsing).absent()
 
     def apply[value](shape0: => Morphology)(parser: (reader: Json.Reader^) => value)
     :   ((value is Json.Parsable)^{parser}) =
@@ -1503,8 +1504,8 @@ object Json extends Json1, Dynamic:
           var failed = false
 
           while index < count do
-            if Universal.eq(values.readUnchecked(index).asInstanceOf[AnyRef], AbsentSlot) then
-              val fallback = entries.readUnchecked(index)(2).asInstanceOf[Optional[Any]]
+            if Universal.eq(Universal.cast[AnyRef](values.readUnchecked(index)), AbsentSlot) then
+              val fallback = Universal.cast[Optional[Any]](entries.readUnchecked(index)(2))
 
               if fallback.present then values(index) = fallback
               else if focused then
@@ -1524,7 +1525,7 @@ object Json extends Json1, Dynamic:
           // Construction is gated on a full set of clean slots, so user constructor code never
           // sees a garbage value; on failure the returned value is never used (the caller's
           // tracking scope is tainted by the errors recorded above).
-          if failed then null.asInstanceOf[derivation] else make(Array.freeze(values))
+          if failed then Universal.cast[derivation](null) else make(Array.freeze(values))
 
   // The direct-parsing counterpart of `Json.Decodable`: consumes JSON tokens
   // from a `Json.Reader` instead of walking a materialized `Json`, so
@@ -1696,7 +1697,7 @@ object Json extends Json1, Dynamic:
       type Self = value
 
       private[jacinta] def source: value is Json.Parsing =
-        source0.asInstanceOf[value is Json.Parsing]
+        Universal.cast[value is Json.Parsing](source0)
 
       def parse(reader: Json.Reader^): value = source.parse(reader)
       def shape(): Morphology = source.shape()
@@ -1705,8 +1706,8 @@ object Json extends Json1, Dynamic:
     def apply[value](parsing: (value is Json.Parsing)^)
     :   ((value is Json.Field)^{parsing}) =
 
-      Adapter[value](parsing.asInstanceOf[AnyRef])
-      . asInstanceOf[(value is Json.Field)^{parsing}]
+      Universal.cast[(value is Json.Field)^{parsing}]:
+        Adapter[value](Universal.cast[AnyRef](parsing))
 
   // The operational face of direct parsing: how a value is read from a
   // `Json.Reader`, whether directly or through the AST bridge. This is the
@@ -1761,7 +1762,7 @@ object Json extends Json1, Dynamic:
         override def accept(stream: (Stream[Data] over Credit)^): Json.Ast =
           // See `readJson`: the non-consume `accept` signature crosses to the
           // consuming parser as a neutral reference.
-          Json.Ast.parse(stream.asInstanceOf[AnyRef].asInstanceOf[(Stream[Data] over Credit)^])
+          Json.Ast.parse(Universal.cast[(Stream[Data] over Credit)^](Universal.cast[AnyRef](stream)))
 
     // `Json.Ast` is an opaque union of primitives and arrays, so there is no reflection to derive
     // from, and its `Showable` (below) needs a `Formatting` which a debugger has no way to supply.
@@ -1807,10 +1808,10 @@ object Json extends Json1, Dynamic:
         while index < n do
           newlineIndent(level)
 
-          out.string(node.readUnchecked(index*2).asInstanceOf[String])
+          out.string(Universal.cast[String](node.readUnchecked(index*2)))
           out.ascii(":")
           if indented then out.ascii(" ")
-          recur(node.readUnchecked(index*2 + 1).asInstanceOf[Json.Ast], level + 1)
+          recur(Universal.cast[Json.Ast](node.readUnchecked(index*2 + 1)), level + 1)
 
           if index < last then out.ascii(",")
           index += 1
@@ -1827,7 +1828,7 @@ object Json extends Json1, Dynamic:
         val n =
           val pad = Json.Ast.arrayPad
 
-          if raw > 0 && Universal.eq(elements.readUnchecked(raw - 1).asInstanceOf[AnyRef], pad)
+          if raw > 0 && Universal.eq(Universal.cast[AnyRef](elements.readUnchecked(raw - 1)), pad)
           then raw - 1
           else raw
 
@@ -1838,7 +1839,7 @@ object Json extends Json1, Dynamic:
         while index < n do
           newlineIndent(level)
 
-          recur(elements.readUnchecked(index).asInstanceOf[Json.Ast], level + 1)
+          recur(Universal.cast[Json.Ast](elements.readUnchecked(index)), level + 1)
           if index < last then out.ascii(",")
           index += 1
 
@@ -1901,7 +1902,7 @@ object Json extends Json1, Dynamic:
           // High-precision number — emit the canonical JSON-number text from the
           // BCD nibble stream directly; this preserves all digits the parser saw,
           // in contrast to a `Double.toString` round-trip.
-          out.bcd(bcd.asInstanceOf[Bcd])
+          out.bcd(Universal.cast[Bcd](bcd))
 
         case bcds: scala.Array[Long] @unchecked =>
           writeBcdLongArray(bcds)
@@ -2009,9 +2010,9 @@ object Json extends Json1, Dynamic:
     // The block classes keying the shared `Blockpool`: the cast erases the allocation's fresh
     // capture before `getClass`, which needs no capability (as `Conduit` does).
     private val bytesClass: Class[?] =
-      runtimeClass((new scala.Array[Byte](0)).asInstanceOf[AnyRef]).nn
+      runtimeClass(Universal.cast[AnyRef](new scala.Array[Byte](0))).nn
     private val charsClass: Class[?] =
-      runtimeClass((new scala.Array[Char](0)).asInstanceOf[AnyRef]).nn
+      runtimeClass(Universal.cast[AnyRef](new scala.Array[Char](0))).nn
 
     private[jacinta] final class Bytes(lending: Producer.Lending[Data], block: Int) extends Out:
       // The byte block and the char scratch are leased from the shared `Blockpool` and offered
@@ -2023,7 +2024,7 @@ object Json extends Json1, Dynamic:
       private val current: scala.Array[Byte]^ =
         Blockpool.poll(bytesClass, block) match
           case null   => new scala.Array[Byte](block)
-          case pooled => pooled.asInstanceOf[scala.Array[Byte]]
+          case pooled => Universal.cast[scala.Array[Byte]](pooled)
 
       private var index: Int = 0
 
@@ -2034,7 +2035,7 @@ object Json extends Json1, Dynamic:
       private val scratch: scala.Array[Char] =
         Blockpool.poll(charsClass, block) match
           case null   => new scala.Array[Char](block)
-          case pooled => pooled.asInstanceOf[scala.Array[Char]]
+          case pooled => Universal.cast[scala.Array[Char]](pooled)
 
       // A high surrogate awaiting its low half across a scratch boundary, or zero.
       private var pending: Char = 0
@@ -2275,8 +2276,8 @@ object Json extends Json1, Dynamic:
       // Flushes the last block and returns both buffers to the pool; the writer is spent.
       update def finish(): Unit =
         publish()
-        Blockpool.offer(bytesClass, block, current.asInstanceOf[AnyRef])
-        Blockpool.offer(charsClass, block, scratch.asInstanceOf[AnyRef])
+        Blockpool.offer(bytesClass, block, Universal.cast[AnyRef](current))
+        Blockpool.offer(charsClass, block, Universal.cast[AnyRef](scratch))
 
     case class Position
       ( line:                Int,
@@ -2407,7 +2408,7 @@ object Json extends Json1, Dynamic:
 
       // Asserted: `JsonArray`'s `Array` members decorate the union read-only under
       // separation checking, but AST arrays are internal, never-mutated data.
-      value.asInstanceOf[Ast]
+      Universal.cast[Ast](value)
 
     // Build an object node from parallel `keys` and `values` arrays. The result
     // is stored as a single `Array[Any]^{}` of length `2 * keys.length`, with keys
@@ -2474,7 +2475,7 @@ object Json extends Json1, Dynamic:
       inline def isBcd: Boolean = json.isInstanceOf[scala.Array[Double]]
       inline def isString: Boolean = json.isInstanceOf[String]
       inline def isBoolean: Boolean = json.isInstanceOf[Boolean]
-      inline def isNull: Boolean = Universal.eq(json.asInstanceOf[AnyRef], Json.JsonNull)
+      inline def isNull: Boolean = Universal.eq(Universal.cast[AnyRef](json), Json.JsonNull)
 
       // Objects and heterogeneous arrays share a runtime representation
       // (`Array[Any]^{}` = `[Ljava/lang/Object;`) and are distinguished by
@@ -2484,13 +2485,13 @@ object Json extends Json1, Dynamic:
       // a distinct runtime class.
       inline def isObject: Boolean =
         json.isInstanceOf[scala.Array[AnyRef]] &&
-          (json.asInstanceOf[scala.Array[?]].length & 1) == 0
+          (Universal.cast[scala.Array[?]](json).length & 1) == 0
 
       inline def isArray: Boolean =
         json.isInstanceOf[scala.Array[Long]] ||
           json.isInstanceOf[scala.Array[Int]] ||
           (json.isInstanceOf[scala.Array[AnyRef]] &&
-            (json.asInstanceOf[scala.Array[?]].length & 1) == 1)
+            (Universal.cast[scala.Array[?]](json).length & 1) == 1)
 
       // True when the array is in either unboxed number-only form (BCD-packed).
       inline def isNumberArray: Boolean =
@@ -2513,9 +2514,9 @@ object Json extends Json1, Dynamic:
         case smalls: (Array[Int]^{}) @unchecked  => smalls.length
 
         case _ =>
-          val arr = json.asInstanceOf[scala.Array[?]]
+          val arr = Universal.cast[scala.Array[?]](json)
           val n = arr.length
-          if n > 0 && Universal.eq(arr(n - 1).asInstanceOf[AnyRef], arrayPad) then n - 1 else n
+          if n > 0 && Universal.eq(Universal.cast[AnyRef](arr(n - 1)), arrayPad) then n - 1 else n
 
       // Materialise an array element as a `Json.Ast` node. Three cases:
       //   - `Array[Long]`: a single-Long BCD-packed number — decoded back to
@@ -2535,20 +2536,20 @@ object Json extends Json1, Dynamic:
           Json.Ast(smalls.readUnchecked(index))
 
         case _ =>
-          json.asInstanceOf[Array[Json.Ast]^{}].readUnchecked(index)
+          Universal.cast[Array[Json.Ast]^{}](json).readUnchecked(index)
 
       // The number of key/value pairs in an object node.
-      inline def objectSize: Int = json.asInstanceOf[Array[Any]^{}].length/2
+      inline def objectSize: Int = Universal.cast[Array[Any]^{}](json).length/2
 
       inline def objectKey(index: Int): String =
-        json.asInstanceOf[Array[Any]^{}].readUnchecked(index*2).asInstanceOf[String]
+        Universal.cast[String](Universal.cast[Array[Any]^{}](json).readUnchecked(index*2))
 
       inline def objectValue(index: Int): Json.Ast =
-        json.asInstanceOf[Array[Any]^{}].readUnchecked(index*2 + 1).asInstanceOf[Json.Ast]
+        Universal.cast[Json.Ast](Universal.cast[Array[Any]^{}](json).readUnchecked(index*2 + 1))
 
       // Linear scan for a key. Returns the value index (in pair units) or -1.
       def objectIndexOf(key: String): Int =
-        val arr = json.asInstanceOf[Array[Any]^{}]
+        val arr = Universal.cast[Array[Any]^{}](json)
         val len = arr.length
         var i = 0
 
@@ -2565,25 +2566,25 @@ object Json extends Json1, Dynamic:
           val out = Array.allocate[Json.Ast](count)
           var i = 0
           while i < count do { out(i) = json.arrayElement(i); i += 1 }
-          Array.freeze(out).asInstanceOf[Array[Json.Ast]^{}]
+          Universal.cast[Array[Json.Ast]^{}](Array.freeze(out))
 
         case smalls: (Array[Int]^{}) @unchecked =>
           val count = smalls.length
           val out = Array.allocate[Json.Ast](count)
           var i = 0
           while i < count do { out(i) = json.arrayElement(i); i += 1 }
-          Array.freeze(out).asInstanceOf[Array[Json.Ast]^{}]
+          Universal.cast[Array[Json.Ast]^{}](Array.freeze(out))
 
         case _ =>
           if isArray then
-            val full = json.asInstanceOf[Array[Json.Ast]^{}]
+            val full = Universal.cast[Array[Json.Ast]^{}](json)
             val n = json.arrayLength
 
             if n == full.length then full else Array.tabulate(n)(full.readUnchecked(_))
           else
             // hoisted: a fresh array built inside `yet`'s by-name operand (which
             // captures the ambient Tactic) could not escape it
-            val empty = Array[Json.Ast]().asInstanceOf[Array[Json.Ast]^{}]
+            val empty = Universal.cast[Array[Json.Ast]^{}](Array[Json.Ast]())
             expected(Json.Primitive.Array) yet empty
 
       def double: Double raises Json.Error = json.asMatchable match
@@ -2620,10 +2621,10 @@ object Json extends Json1, Dynamic:
         else Json.Primitive.Null
 
       def string: Text raises Json.Error =
-        if isString then json.asInstanceOf[Text] else expected(Json.Primitive.String) yet t""
+        if isString then Universal.cast[Text](json) else expected(Json.Primitive.String) yet t""
 
       def boolean: Boolean raises Json.Error =
-        if isBoolean then json.asInstanceOf[Boolean] else expected(Json.Primitive.Boolean) yet false
+        if isBoolean then Universal.cast[Boolean](json) else expected(Json.Primitive.Boolean) yet false
 
       // Returns a (keys, values) view over an object node. This *materialises*
       // two new frozen arrays from the flat alternating layout, so prefer
@@ -2632,24 +2633,24 @@ object Json extends Json1, Dynamic:
         if !isObject
         then
           val empty =
-            (Array[String](), Array[Json.Ast]())
-            . asInstanceOf[(Array[String]^{}, Array[Json.Ast]^{})]
+            Universal.cast[(Array[String]^{}, Array[Json.Ast]^{})]:
+              (Array[String](), Array[Json.Ast]())
 
           expected(Json.Primitive.Object) yet empty
         else
-          val arr = json.asInstanceOf[Array[Any]^{}]
+          val arr = Universal.cast[Array[Any]^{}](json)
           val n = arr.length/2
           val keys = Array.allocate[String](n)
           val values = Array.allocate[Json.Ast](n)
           var i = 0
 
           while i < n do
-            keys(i) = arr.readUnchecked(i*2).asInstanceOf[String]
-            values(i) = arr.readUnchecked(i*2 + 1).asInstanceOf[Json.Ast]
+            keys(i) = Universal.cast[String](arr.readUnchecked(i*2))
+            values(i) = Universal.cast[Json.Ast](arr.readUnchecked(i*2 + 1))
             i += 1
 
-          (Array.freeze(keys).asInstanceOf[Array[String]^{}],
-           Array.freeze(values).asInstanceOf[Array[Json.Ast]^{}])
+          (Universal.cast[Array[String]^{}](Array.freeze(keys)),
+           Universal.cast[Array[Json.Ast]^{}](Array.freeze(values)))
 
       def number: Long | Double | Bcd raises Json.Error =
         if isLong then long
@@ -2665,23 +2666,23 @@ object Json extends Json1, Dynamic:
     // member): passing it through `Ast.apply` freshens both unions' frozen-array
     // members to distinct `any.rd` roots that cannot flow into each other.
     def parse(source: Data)(using mode: NumberMode): Json.Ast raises Parse.Error =
-      Parser.parse(source, mode).asInstanceOf[Json.Ast]
+      Universal.cast[Json.Ast](Parser.parse(source, mode))
 
     def parse(source: Data, holes: Boolean)(using mode: NumberMode): Json.Ast raises Parse.Error =
-      Parser.parse(source, holes, mode).asInstanceOf[Json.Ast]
+      Universal.cast[Json.Ast](Parser.parse(source, holes, mode))
 
     // The consumed input is handed on inside the method body itself, not a `raises` lambda,
     // which could not consume a parameter of the enclosing method.
     def parse(consume input: Iterator[Data]^)(using mode: NumberMode, tactic: Tactic[Parse.Error])
     :   Json.Ast =
 
-      Parser.parse(input, mode).asInstanceOf[Json.Ast]
+      Universal.cast[Json.Ast](Parser.parse(input, mode))
 
     def parse(consume input: Iterator[Data]^, holes: Boolean)
       ( using mode: NumberMode, tactic: Tactic[Parse.Error] )
     :   Json.Ast =
 
-      Parser.parse(input, holes, mode).asInstanceOf[Json.Ast]
+      Universal.cast[Json.Ast](Parser.parse(input, holes, mode))
 
     private[jacinta] def parseTracked(source: Data)(using mode: NumberMode)
     :   (Json.Ast, Json.PositionIndex) raises Parse.Error =
@@ -2698,7 +2699,7 @@ object Json extends Json1, Dynamic:
       ( using mode: NumberMode, tactic: Tactic[Parse.Error] )
     :   Json.Ast =
 
-      Parser.parse(input, mode).asInstanceOf[Json.Ast]
+      Universal.cast[Json.Ast](Parser.parse(input, mode))
 
     private[jacinta] def parseTracked(consume input: (Stream[Data] over Credit)^)
       ( using mode: NumberMode, tactic: Tactic[Parse.Error] )
@@ -2751,17 +2752,17 @@ object Json extends Json1, Dynamic:
     ( using Tactic[Parse.Error], PositionTracking )
   :   Json =
 
-    val ref: AnyRef = input.asInstanceOf[AnyRef]
+    val ref: AnyRef = Universal.cast[AnyRef](input)
 
     summon[PositionTracking] match
       case PositionTracking.On =>
         val (ast, index) =
-          Json.Ast.parseTracked(ref.asInstanceOf[(Stream[Data] over Credit)^])
+          Json.Ast.parseTracked(Universal.cast[(Stream[Data] over Credit)^](ref))
 
         new Json(ast, index)
 
       case PositionTracking.Off =>
-        Json(Json.Ast.parse(ref.asInstanceOf[(Stream[Data] over Credit)^]))
+        Json(Json.Ast.parse(Universal.cast[(Stream[Data] over Credit)^](ref)))
 
   // Direct-parsing counterpart of `readJson`: drives a `Json.Parsable`
   // instance over the input through a `Json.Reader`, so no AST is built for
@@ -2808,10 +2809,10 @@ object Json extends Json1, Dynamic:
     ( using tactic: Tactic[Parse.Error], tracking: PositionTracking, mode: NumberMode )
   :   value =
 
-    val ref: AnyRef = input.asInstanceOf[AnyRef]
+    val ref: AnyRef = Universal.cast[AnyRef](input)
     val parser = Parser.borrow()
     parser.tracking = tracking == PositionTracking.On
-    parser.resetStream(ref.asInstanceOf[(Stream[Data] over Credit)^])
+    parser.resetStream(Universal.cast[(Stream[Data] over Credit)^](ref))
     parser.holes = false
     parser.numberMode = mode
     parser.directBegin()
@@ -3016,24 +3017,24 @@ object Json extends Json1, Dynamic:
         foci:   Foci[Json.Focus] )
   =>  ( parsable: => (element is Json.Parsable)^ )
   =>  list[element] is Json.Parsable =
-    Json.Parsable.iterable[scala.collection.immutable.List, element](parsable)
-    . asInstanceOf[list[element] is Json.Parsable]
+    Universal.cast[list[element] is Json.Parsable]:
+      Json.Parsable.iterable[scala.collection.immutable.List, element](parsable)
 
   given setParsable: [set <: Set, element]
   =>  ( tactic: Tactic[Json.Error],
         foci:   Foci[Json.Focus] )
   =>  ( parsable: => (element is Json.Parsable)^ )
   =>  set[element] is Json.Parsable =
-    Json.Parsable.iterable[scala.collection.immutable.Set, element](parsable)
-    . asInstanceOf[set[element] is Json.Parsable]
+    Universal.cast[set[element] is Json.Parsable]:
+      Json.Parsable.iterable[scala.collection.immutable.Set, element](parsable)
 
   given seriesParsable: [sequence <: Sequence, element]
   =>  ( tactic: Tactic[Json.Error],
         foci:   Foci[Json.Focus] )
   =>  ( parsable: => (element is Json.Parsable)^ )
   =>  sequence[element] is Json.Parsable =
-    Json.Parsable.iterable[Vector, element](parsable)
-    . asInstanceOf[sequence[element] is Json.Parsable]
+    Universal.cast[sequence[element] is Json.Parsable]:
+      Json.Parsable.iterable[Vector, element](parsable)
 
   given mapParsable: [key: distillate.Decodable in Text, element]
   =>  Tactic[Json.Error]
@@ -3143,7 +3144,7 @@ object Json extends Json1, Dynamic:
         val builder = scala.collection.immutable.List.newBuilder[Json.Ast]
         traversable.traverse(values).map(encodable.encoded(_).root).each(builder += _)
         val roots = Array.from(builder.result())
-        Json.ast(Json.Ast.arr(roots.asInstanceOf[Array[Any]^{}]))
+        Json.ast(Json.Ast.arr(Universal.cast[Array[Any]^{}](roots)))
 
   given array: [collection <: Iterable, element]
   =>  ( factory: Factory[element, collection[element]],
@@ -3188,24 +3189,24 @@ object Json extends Json1, Dynamic:
         foci:   Foci[Json.Focus] )
   =>  ( decodable: => (element is Json.Decodable)^ )
   =>  list[element] is Json.Decodable =
-    array[scala.collection.immutable.List, element]
-    . asInstanceOf[list[element] is Json.Decodable]
+    Universal.cast[list[element] is Json.Decodable]:
+      array[scala.collection.immutable.List, element]
 
   given setDecodable: [set <: Set, element]
   =>  ( tactic: Tactic[Json.Error],
         foci:   Foci[Json.Focus] )
   =>  ( decodable: => (element is Json.Decodable)^ )
   =>  set[element] is Json.Decodable =
-    array[scala.collection.immutable.Set, element]
-    . asInstanceOf[set[element] is Json.Decodable]
+    Universal.cast[set[element] is Json.Decodable]:
+      array[scala.collection.immutable.Set, element]
 
   given seriesDecodable: [sequence <: Sequence, element]
   =>  ( tactic: Tactic[Json.Error],
         foci:   Foci[Json.Focus] )
   =>  ( decodable: => (element is Json.Decodable)^ )
   =>  sequence[element] is Json.Decodable =
-    array[Vector, element]
-    . asInstanceOf[sequence[element] is Json.Decodable]
+    Universal.cast[sequence[element] is Json.Decodable]:
+      array[Vector, element]
 
   given map: [key: distillate.Decodable in Text, element]
   =>  ( decodable: => (element is Json.Decodable)^ )
@@ -3252,7 +3253,7 @@ object Json extends Json1, Dynamic:
       val keysArr = keys.map(_.encode.s).to[Array]
 
       Json.ast
-        ( Json.Ast.obj(keysArr.asInstanceOf[Array[String]^{}], values.asInstanceOf[Array[Any]^{}]) )
+        ( Json.Ast.obj(Universal.cast[Array[String]^{}](keysArr), Universal.cast[Array[Any]^{}](values)) )
 
   given jsonEncodableInText: Json is anticipation.Encodable in Text = json =>
     given Formatting = Formatting(Unset, false)
@@ -3370,12 +3371,12 @@ object Json extends Json1, Dynamic:
     text => Chain(text.in[Data](using codepages.utf8Codepage)).read[Json]
 
   def applyDynamicNamed(methodName: "make")(elements: (String, Json)*): Json =
-    val keys: Array[String]^{} = elements.map(_(0)).to[Array].asInstanceOf[Array[String]^{}]
+    val keys: Array[String]^{} = Universal.cast[Array[String]^{}](elements.map(_(0)).to[Array])
 
     val values: Array[Json.Ast]^{} =
-      elements.map(_(1).root).to[Array].asInstanceOf[Array[Json.Ast]^{}]
+      Universal.cast[Array[Json.Ast]^{}](elements.map(_(1).root).to[Array])
 
-    Json(Json.Ast.obj(keys, values.asInstanceOf[Array[Any]^{}]))
+    Json(Json.Ast.obj(keys, Universal.cast[Array[Any]^{}](values)))
 
   def discriminatedUnion[value](label: Text): value is Discriminable in Json =
     DiscriminantField(label)
@@ -3484,7 +3485,7 @@ object Json extends Json1, Dynamic:
     // The interned name of an opaque key, for generated parsers: the reader travels as a
     // neutral carrier, since generated code is capture-erased, and is reasserted here, at the
     // audited point. Public because generated parsers are spliced into user modules.
-    def keyNameOf(reader: AnyRef): String | Null = reader.asInstanceOf[Json.Reader^].keyName()
+    def keyNameOf(reader: AnyRef): String | Null = Universal.cast[Json.Reader^](reader).keyName()
 
     // Only jacinta's read path (`Json.parseDirect`) constructs readers, so the
     // parser-pool invariants (one exclusive `Parser` per thread) and the
@@ -3493,7 +3494,7 @@ object Json extends Json1, Dynamic:
     // pattern): the fields stay pure, and each accessor reasserts the type at
     // the rim — the audited point.
     private[jacinta] def apply(parser: Parser^, tactic: Tactic[Parse.Error]): Json.Reader^ =
-      new Json.Reader(parser.asInstanceOf[AnyRef], tactic.asInstanceOf[AnyRef])
+      new Json.Reader(Universal.cast[AnyRef](parser), Universal.cast[AnyRef](tactic))
 
   // The public, restricted rim of the JSON tokenizer, handed to `Json.Parsable`
   // instances so they can consume JSON tokens straight off the input without an
@@ -3508,7 +3509,7 @@ object Json extends Json1, Dynamic:
   // and nothing of it may be retained afterwards.
   final class Reader private (parser0: AnyRef, tactic0: AnyRef)
   extends caps.ExclusiveCapability, caps.Stateful:
-    private inline def parser: Parser^ = parser0.asInstanceOf[Parser^]
+    private inline def parser: Parser^ = Universal.cast[Parser^](parser0)
 
     // The sealed conduit for generated parsers: package-private, so the only
     // path to the wrapped capabilities from outside jacinta is through the
@@ -3518,7 +3519,7 @@ object Json extends Json1, Dynamic:
     // this class's per-token forwarders (measured at ~3% of a parse).
     private[jacinta] def rawParser: AnyRef = parser0
     private[jacinta] def rawTactic: AnyRef = tactic0
-    private inline def tactic: Tactic[Parse.Error] = tactic0.asInstanceOf[Tactic[Parse.Error]]
+    private inline def tactic: Tactic[Parse.Error] = Universal.cast[Tactic[Parse.Error]](tactic0)
 
     // ── Scalars: one JSON value each. Numbers coerce exactly as the
     // `Json.Ast` accessors do, so direct and AST reads yield equal values. ──
@@ -3604,7 +3605,7 @@ object Json extends Json1, Dynamic:
 
 class Json(rootValue: Any, positions: Optional[Json.PositionIndex] = Unset)
 extends Dynamic, Topical, Original derives CanEqual:
-  private[jacinta] def root: Json.Ast = rootValue.asInstanceOf[Json.Ast]
+  private[jacinta] def root: Json.Ast = Universal.cast[Json.Ast](rootValue)
   def positionIndex: Optional[Json.PositionIndex] = positions
 
   // Total field access used by the schema-typed navigation macros and by
@@ -3675,7 +3676,7 @@ extends Dynamic, Topical, Original derives CanEqual:
 
 
   private[jacinta] def modify(field: String, value: Json): Json =
-    val arr = root.asInstanceOf[Array[Any]^{}]
+    val arr = Universal.cast[Array[Any]^{}](root)
     val len = arr.length
     val n = len/2
 
@@ -3694,7 +3695,7 @@ extends Dynamic, Topical, Original derives CanEqual:
         Json.ast(Json.Ast(Array.freeze(out)))
 
   private[jacinta] def delete(field: String): Json =
-    val arr = root.asInstanceOf[Array[Any]^{}]
+    val arr = Universal.cast[Array[Any]^{}](root)
     val len = arr.length
 
     root.objectIndexOf(field) match
@@ -3729,7 +3730,7 @@ extends Dynamic, Topical, Original derives CanEqual:
         // BCD-packed number array — same recursion as `Array[Double]` so
         // arrays of equal values hash identically regardless of which
         // backing representation the parser picked.
-        val ast = value.asInstanceOf[Json.Ast]
+        val ast = Universal.cast[Json.Ast](value)
         val n = value.length
         var acc = n.##
         var i = 0
@@ -3749,7 +3750,7 @@ extends Dynamic, Topical, Original derives CanEqual:
       case value: scala.Array[Int] @unchecked =>
         // Number array in single-Int small-BCD form — recurse per element
         // for cross-form equality with the boxed/Double/Long array shapes.
-        val ast = value.asInstanceOf[Json.Ast]
+        val ast = Universal.cast[Json.Ast](value)
         val n = value.length
         var acc = n.##
         var i = 0
@@ -3762,7 +3763,7 @@ extends Dynamic, Topical, Original derives CanEqual:
 
       case value: (Array[Any]^{}) @unchecked =>
         // Heterogeneous array or object, distinguished by parity.
-        val ast = value.asInstanceOf[Json.Ast]
+        val ast = Universal.cast[Json.Ast](value)
 
         if ast.isObject then
           val n = ast.objectSize
@@ -3837,7 +3838,7 @@ extends Dynamic, Topical, Original derives CanEqual:
           case left: Double                  => left == right
 
           case left: scala.Array[Double] @unchecked =>
-            left.asInstanceOf[Bcd].toBigDecimal == BigDecimal(right)
+            Universal.cast[Bcd](left).toBigDecimal == BigDecimal(right)
 
           case _                             => false
 
@@ -3847,7 +3848,7 @@ extends Dynamic, Topical, Original derives CanEqual:
           case left: Double => BigDecimal(Bcd.bcdIntText(right)) == BigDecimal(left)
 
           case left: scala.Array[Double] @unchecked =>
-            left.asInstanceOf[Bcd].toBigDecimal == BigDecimal(Bcd.bcdIntText(right))
+            Universal.cast[Bcd](left).toBigDecimal == BigDecimal(Bcd.bcdIntText(right))
 
           case _                             => false
 
@@ -3857,7 +3858,7 @@ extends Dynamic, Topical, Original derives CanEqual:
           case left: Double => left == right
 
           case left: scala.Array[Double] @unchecked =>
-            left.asInstanceOf[Bcd].toBigDecimal == BigDecimal(right)
+            Universal.cast[Bcd](left).toBigDecimal == BigDecimal(right)
 
           case _                             => false
 
@@ -3871,20 +3872,20 @@ extends Dynamic, Topical, Original derives CanEqual:
 
         case right: scala.Array[Long] @unchecked =>
           // BCD-Long-packed number array.
-          val rightAst = right.asInstanceOf[Json.Ast]
+          val rightAst = Universal.cast[Json.Ast](right)
 
           left.asMatchable match
             case _: scala.Array[Long] @unchecked => arrayEq(left, rightAst)
             case _: scala.Array[Int] @unchecked  => arrayEq(left, rightAst)
 
-            case _: scala.Array[AnyRef] @unchecked if left.asInstanceOf[Json.Ast].isArray =>
+            case _: scala.Array[AnyRef] @unchecked if Universal.cast[Json.Ast](left).isArray =>
               arrayEq(left, rightAst)
 
             case _ => false
 
         case right: scala.Array[Double] @unchecked =>
           // High-precision number (`Bcd`).
-          val rb = right.asInstanceOf[Bcd]
+          val rb = Universal.cast[Bcd](right)
 
           left.asMatchable match
             case left: Long   => BigDecimal(left) == rb.toBigDecimal
@@ -3892,31 +3893,31 @@ extends Dynamic, Topical, Original derives CanEqual:
             case left: Double => BigDecimal(left) == rb.toBigDecimal
 
             case left: scala.Array[Double] @unchecked =>
-              left.asInstanceOf[Bcd].toBigDecimal == rb.toBigDecimal
+              Universal.cast[Bcd](left).toBigDecimal == rb.toBigDecimal
 
             case _                             => false
 
         case right: scala.Array[Int] @unchecked =>
           // Number array in single-Int small-BCD form.
-          val rightAst = right.asInstanceOf[Json.Ast]
+          val rightAst = Universal.cast[Json.Ast](right)
 
           left.asMatchable match
             case _: scala.Array[Int] @unchecked  => arrayEq(left, rightAst)
             case _: scala.Array[Long] @unchecked => arrayEq(left, rightAst)
 
-            case _: scala.Array[AnyRef] @unchecked if left.asInstanceOf[Json.Ast].isArray =>
+            case _: scala.Array[AnyRef] @unchecked if Universal.cast[Json.Ast](left).isArray =>
               arrayEq(left, rightAst)
 
             case _ => false
 
         case right: (Array[Any]^{}) @unchecked =>
           // Heterogeneous array or object, distinguished by parity.
-          val rightAst = right.asInstanceOf[Json.Ast]
+          val rightAst = Universal.cast[Json.Ast](right)
           val rightIsObject = rightAst.isObject
 
           left.asMatchable match
             case _: scala.Array[AnyRef] @unchecked =>
-              val leftAst = left.asInstanceOf[Json.Ast]
+              val leftAst = Universal.cast[Json.Ast](left)
 
               if rightIsObject then
                 if leftAst.isObject then objectEq(leftAst, rightAst) else false

@@ -74,7 +74,7 @@ object Streamable:
   // A `Text` value streamed as bytes, through the encoder duct.
   given textData: (encoder: Codepage, buffering: Buffering)
   =>  Text is Streamable by Data over Credit =
-    value => Stream(value).via(encoder).asInstanceOf[(Stream[Data] over Credit)^]
+    value => Universal.cast[(Stream[Data] over Credit)^](Stream(value).via(encoder))
 
   // A lazy chain of chunks is a source, though its production is beyond
   // demand control; demand bounds only the exposure of each chunk.
@@ -97,26 +97,26 @@ object Streamable:
   =>  ( (input is Streamable by Data over Credit)^{tactic} ) =
     // Laundered for the Scala.js pipeline, as `Sink.outputStream` (see #1520).
     // [anon-fresh-field] scala.js SAM anonymous class hides tactic evidence
-    val t: () -> AnyRef = caps.unsafe.unsafeAssumePure: () => tactic.asInstanceOf[AnyRef]
+    val t: () -> AnyRef = caps.unsafe.unsafeAssumePure: () => Universal.cast[AnyRef](tactic)
 
     value =>
       Streamable.stream(jn.channels.Channels.newChannel(value).nn)
-        ( using t().asInstanceOf[Tactic[Truncation.Error]^], summon[Buffering] )
+        ( using Universal.cast[Tactic[Truncation.Error]^](t()), summon[Buffering] )
 
   given channel: (tactic: Tactic[Truncation.Error], buffering: Buffering)
   =>  ( (jn.channels.ReadableByteChannel is Streamable by Data over Credit)^{tactic} ) =
     // Laundered for the Scala.js pipeline, as `Sink.outputStream` (see #1520).
     // [anon-fresh-field]
-    val t: () -> AnyRef = caps.unsafe.unsafeAssumePure: () => tactic.asInstanceOf[AnyRef]
+    val t: () -> AnyRef = caps.unsafe.unsafeAssumePure: () => Universal.cast[AnyRef](tactic)
 
     value =>
-      Streamable.stream(value)(using t().asInstanceOf[Tactic[Truncation.Error]^], summon[Buffering])
+      Streamable.stream(value)(using Universal.cast[Tactic[Truncation.Error]^](t()), summon[Buffering])
 
   given reader: [input <: ji.Reader] => (tactic: Tactic[Truncation.Error], buffering: Buffering)
   =>  ( (input is Streamable by Text over Credit)^{tactic} ) =
     // Laundered for the Scala.js pipeline, as `Sink.outputStream` (see #1520).
     // [anon-fresh-field]
-    val t: () -> AnyRef = caps.unsafe.unsafeAssumePure: () => tactic.asInstanceOf[AnyRef]
+    val t: () -> AnyRef = caps.unsafe.unsafeAssumePure: () => Universal.cast[AnyRef](tactic)
 
     value =>
       new Stream[Text]:
@@ -129,7 +129,7 @@ object Streamable:
         private var total: Long = 0
         private var ended: Boolean = false
 
-        protected def storage0: AnyRef = storage.asInstanceOf[AnyRef]
+        protected def storage0: AnyRef = Universal.cast[AnyRef](storage)
         def start: Int = start0
         def limit: Int = limit0
         update def skip(count: Int): Unit = start0 += count
@@ -162,7 +162,7 @@ object Streamable:
                 { val received: Long = total
 
                 abort(Truncation.Error(received.b))
-                  ( using t().asInstanceOf[Tactic[Truncation.Error]^] ) }
+                  ( using Universal.cast[Tactic[Truncation.Error]^](t()) ) }
 
         override update def close(): Unit =
           ended = true
@@ -186,7 +186,7 @@ object Streamable:
       private var total: Long = 0
       private var ended: Boolean = false
 
-      protected def storage0: AnyRef = storage.asInstanceOf[AnyRef]
+      protected def storage0: AnyRef = Universal.cast[AnyRef](storage)
       def start: Int = start0
       def limit: Int = limit0
       update def skip(count: Int): Unit = start0 += count

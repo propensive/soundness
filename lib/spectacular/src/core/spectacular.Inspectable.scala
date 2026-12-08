@@ -195,14 +195,14 @@ object Inspectable extends Inspectable2:
     namedTupleInspectable[named]
 
   private transparent inline def tupleInspectable[tuple <: Tuple]: tuple is Inspectable = value =>
-    elements[scala.EmptyTuple, tuple](value.asInstanceOf[Product], 0, "")
+    elements[scala.EmptyTuple, tuple](Universal.cast[Product](value), 0, "")
     . or(unrenderable(value))
 
   private transparent inline def namedTupleInspectable[named <: scala.NamedTuple.AnyNamedTuple]
   :   named is Inspectable =
 
     value =>
-      val product = value.asInstanceOf[Product]
+      val product = Universal.cast[Product](value)
 
       elements[scala.NamedTuple.Names[named], scala.NamedTuple.DropNames[named]](product, 0, "")
       . or(unrenderable(value))
@@ -229,12 +229,12 @@ object Inspectable extends Inspectable2:
     inline compiletime.erasedValue[tuple] match
       case _: (head *: tail) =>
         val inspectable = compiletime.summonInline[head is Inspectable]
-        val text = inspectable.text(product.productElement(index).asInstanceOf[head]).s
+        val text = inspectable.text(Universal.cast[head](product.productElement(index))).s
         val separator = if index == 0 then "" else " ╱ "
 
         inline compiletime.erasedValue[names] match
           case _: (name *: names2) =>
-            val label = compiletime.constValue[name].asInstanceOf[String]
+            val label = Universal.cast[String](compiletime.constValue[name])
             elements[names2, tail](product, index + 1, done+separator+label+":"+text)
 
           case _ =>
@@ -611,7 +611,7 @@ trait Inspectable2:
 
       optional =>
         optional.let: present =>
-          s"｢${inspectable.text(present.asInstanceOf[mandatable.Result])}｣".tt
+          s"｢${inspectable.text(Universal.cast[mandatable.Result](present))}｣".tt
 
         . or("○".tt)
 

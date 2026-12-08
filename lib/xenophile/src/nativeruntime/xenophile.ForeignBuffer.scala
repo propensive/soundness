@@ -74,5 +74,5 @@ class ForeignBuffer(private[xenophile] val memory: Ptr[Byte], val size: Int):
 
     Array.freeze(array)
 
-  def int: Int = !memory.asInstanceOf[Ptr[Int]]
+  def int: Int = !Universal.cast[Ptr[Int]](memory)
   def free(): Unit = stdlib.free(memory)

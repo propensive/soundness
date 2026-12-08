@@ -46,10 +46,10 @@ import vacuous.*
 // `Definition` are its two subtypes, and a statement is matched as one or the other.
 opaque type Statement <: Tree = Tree
 
-private[gigantism] def wrapStatement(tree: tpd.Tree): Statement = tree.asInstanceOf[Statement]
+private[gigantism] def wrapStatement(tree: tpd.Tree): Statement = Universal.cast[Statement](tree)
 
 extension (statement: Statement)
-  private[gigantism] def statementTree: tpd.Tree = statement.asInstanceOf[tpd.Tree]
+  private[gigantism] def statementTree: tpd.Tree = Universal.cast[tpd.Tree](statement)
 
 // A statement which introduces a name: a `val`, a `def` or a class.
 opaque type Definition <: Statement = Statement
@@ -69,7 +69,7 @@ object Definition extends scala.caps.Pure:
   given test: TypeTest[Optional[Tree], Definition] = shapeTest(_.isInstanceOf[tpd.MemberDef])
 
   extension (definition: Definition)
-    def name: Text = scala.Universal.toString(definition.statementTree.asInstanceOf[tpd.MemberDef].name).tt
+    def name: Text = scala.Universal.toString(Universal.cast[tpd.MemberDef](definition.statementTree).name).tt
 
   // The definition of a `val`, a `var` or a parameter.
   opaque type Val <: Definition = Definition
@@ -87,7 +87,7 @@ object Definition extends scala.caps.Pure:
 
     extension (definition: Val)
       def symbol(using Quotes): Symbol.Field =
-        wrapSymbol(definition.statementTree.symbol(using context)).asInstanceOf[Symbol.Field]
+        Universal.cast[Symbol.Field](wrapSymbol(definition.statementTree.symbol(using context)))
 
       // The term which refers to what is defined, where it is in scope.
       def ref(using Quotes): Term = definition.symbol.ref
@@ -95,7 +95,7 @@ object Definition extends scala.caps.Pure:
       // What the name is defined as, which a parameter or an abstract member does not have.
       def body(using Quotes): Optional[Term] =
         given Contexts.Context = context
-        val rhs = definition.statementTree.asInstanceOf[tpd.ValDef].rhs
+        val rhs = Universal.cast[tpd.ValDef](definition.statementTree).rhs
         if rhs.isEmpty then Unset else wrapTerm(rhs)
 
   // The definition of a new local `var`: a `Definition.Val` whose name may be given another
@@ -135,7 +135,7 @@ object Definition extends scala.caps.Pure:
         tpd.DefDef
           ( symbol.raw.asTerm,
             parameters =>
-              body(List.from(parameters.flatten).asInstanceOf[List[Term]]).tree
+              body(Universal.cast[List[Term]](List.from(parameters.flatten))).tree
               . changeNonLocalOwners(symbol.raw) )
 
     def unapply(definition: Method)(using Quotes): (Symbol.Method, Optional[Term]) =
@@ -143,7 +143,7 @@ object Definition extends scala.caps.Pure:
 
     extension (definition: Method)
       def symbol(using Quotes): Symbol.Method =
-        wrapSymbol(definition.statementTree.symbol(using context)).asInstanceOf[Symbol.Method]
+        Universal.cast[Symbol.Method](wrapSymbol(definition.statementTree.symbol(using context)))
 
       // The term which refers to the method, to be applied to its arguments.
       def ref(using Quotes): Term = definition.symbol.ref
@@ -151,5 +151,5 @@ object Definition extends scala.caps.Pure:
       // What the method is defined as, which an abstract method does not have.
       def body(using Quotes): Optional[Term] =
         given Contexts.Context = context
-        val rhs = definition.statementTree.asInstanceOf[tpd.DefDef].rhs
+        val rhs = Universal.cast[tpd.DefDef](definition.statementTree).rhs
         if rhs.isEmpty then Unset else wrapTerm(rhs)

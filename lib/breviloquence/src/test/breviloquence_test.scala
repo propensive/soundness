@@ -109,7 +109,7 @@ private def hex(s: String): Data =
   while index < out.length do
     out(index) = Integer.parseInt(clean.substring(index*2, index*2 + 2), 16).toByte
     index += 1
-  out.asInstanceOf[Data]
+  Universal.cast[Data](out)
 
 private def hexOf(bytes: Data): String =
   val sb = new StringBuilder

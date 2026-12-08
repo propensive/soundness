@@ -272,7 +272,7 @@ object WasmInvoke extends Materializer:
 
           val decode: Term -> Term = call =>
             val mapper = Term.lambda((t"element", Type[Any]))(elementType)(elementDecode(_))
-            val elements = '{$call.asInstanceOf[_root_.scala.Array[Any]]}
+            val elements = '{Universal.cast[_root_.scala.Array[Any]]($call)}
 
             val wrapped: Term =
               '{_root_.scala.collection.immutable.ArraySeq.unsafeWrapArray($elements)}
@@ -324,7 +324,7 @@ object WasmInvoke extends Materializer:
                 // `java.util.Optional` is nameable here, so ordinary quotes suffice; an absent
                 // value becomes `Unset`.
                 val decode: Term -> Term = call =>
-                  '{  val option = $call.asInstanceOf[java.util.Optional[Any]]
+                  '{  val option = Universal.cast[java.util.Optional[Any]]($call)
                       if option.isPresent then ${innerDecode('{option.get})} else Unset  }
 
                 (Type.Applied(optionClass.tpe, innerCarrier), decode)
@@ -448,7 +448,7 @@ object WasmInvoke extends Materializer:
     // selected by name at runtime from the sealed facade trait's children.
     def caseArgument(topic: Text, value: Term): (Type, Term) =
       val facade = facadeOf(topic)
-      val selector: Term = '{$value.asInstanceOf[Wasm.Case].name.s}
+      val selector: Term = '{Universal.cast[Wasm.Case]($value).name.s}
 
       val named: List[Term.Case] = cases(facade).flatMap:
         case child @ Symbol.Module(module) =>
@@ -559,7 +559,7 @@ object WasmInvoke extends Materializer:
           halt(m"the variant case $topic.$caseName carries no payload")
 
       val caseValueType = caseClass.tpe.memberType(valueField)
-      val payload: Term = '{$value.asInstanceOf[Wasm.Variant[Any]].payload}
+      val payload: Term = '{Universal.cast[Wasm.Variant[Any]]($value).payload}
       val built = buildFacade(caseValueType, cast(payload, payloadType))
       (facade.tpe, Term.Apply(companion(caseClass).ref.select(t"apply"), built))
 
@@ -577,7 +577,7 @@ object WasmInvoke extends Materializer:
         // handle.
         case Type.Refinement(base, t"Topic", Type.Constant(topic: String))
         if base =:= Type[Wasm.Handle] =>
-          val encoded: Term = '{$value.asInstanceOf[Wasm.Handle].value}
+          val encoded: Term = '{Universal.cast[Wasm.Handle]($value).value}
           (facadeOf(topic.tt).tpe, encoded, false)
 
         case Type.Refinement(base, t"Topic", Type.Constant(topic: String))
@@ -613,7 +613,7 @@ object WasmInvoke extends Materializer:
                       case Unset => java.util.Optional.empty[Any]().nn
 
                       case value =>
-                        java.util.Optional.of($encodable.encoded(value.asInstanceOf[inner]).value)
+                        java.util.Optional.of($encodable.encoded(Universal.cast[inner](value)).value)
                         . nn  }
 
               (Type.Applied(optionClass.tpe, carrierType(encodable)), encoded, true)
@@ -760,7 +760,7 @@ object WasmInvoke extends Materializer:
 
     // Ascribed: the call's own type is `codec.Self`, a member of the codec's path, which the
     // check of a macro's expansion does not take for the result type it is an alias of.
-    val decode: Term -> Term = call => '{$decodable.decoded(Wasm($call)).asInstanceOf[result]}
+    val decode: Term -> Term = call => '{Universal.cast[result]($decodable.decoded(Wasm($call)))}
     (carrierType(decodable), decode)
 
   // The `Carrier` type of a summoned `Encodable`/`Decodable in Wasm` codec, read from the `Carrier`

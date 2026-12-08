@@ -766,8 +766,8 @@ object Tests extends Suite("http", m"Telekinesis tests"):
       // HEADERS with a 200 and a DATA frame.
       def h2Server(): javax.net.ssl.SSLServerSocket =
         val serverSocket =
-          serverContext.getServerSocketFactory.nn.createServerSocket(0).nn
-          . asInstanceOf[javax.net.ssl.SSLServerSocket]
+          Universal.cast[javax.net.ssl.SSLServerSocket]:
+            serverContext.getServerSocketFactory.nn.createServerSocket(0).nn
 
         val params = serverSocket.getSSLParameters.nn
         params.setApplicationProtocols(scala.Array[String | Null]("h2"))

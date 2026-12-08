@@ -117,7 +117,7 @@ object internal:
   private def located(selection: Term of Json, position: Type, root: Type): Macro[Json] =
     Type.Refinement(Type.Refinement(Type[Json], t"Topic", position), t"Origin", root)
     . absolve match
-      case '[type result <: Json; result] => '{$selection.asInstanceOf[result]}
+      case '[type result <: Json; result] => '{Universal.cast[result]($selection)}
 
   // The single ordered-collection element type of `tpe`, if it is one (`List`,
   // `Vector`, `Seq`, `Chain`, `Array`); `Set` is excluded as it has
@@ -220,7 +220,7 @@ object internal:
   private def arrayElements(arr: Array[Any]^{}): Array[Any]^{} =
     val n = arr.length
 
-    if n > 0 && Universal.eq(arr.readUnchecked(n - 1).asInstanceOf[AnyRef], Json.Ast.arrayPad)
+    if n > 0 && Universal.eq(Universal.cast[AnyRef](arr.readUnchecked(n - 1)), Json.Ast.arrayPad)
     then arr.keep(n - 1)
     else arr
 
@@ -418,11 +418,11 @@ object internal:
             case Type.Applied(constructor, element) if aliasCollection(constructor) =>
               element.absolve match
                 case '[t] =>
-                  spreadIterable[t]('{$value.asInstanceOf[Iterable[t]]}, Type[tpe], pos)
+                  spreadIterable[t]('{Universal.cast[Iterable[t]]($value)}, Type[tpe], pos)
 
             case _ => Type[tpe] match
               case '[Iterable[t]] =>
-                spreadIterable[t]('{$value.asInstanceOf[Iterable[t]]}, Type[tpe], pos)
+                spreadIterable[t]('{Universal.cast[Iterable[t]]($value)}, Type[tpe], pos)
 
               case _ =>
                 halt(m"a `*`-spread requires an Iterable, but got ${Type[tpe].show}", pos)
@@ -436,7 +436,7 @@ object internal:
             case '[Map[Text, Json]] =>
               ' {
                   // Staged code: the spliced expression must produce a stdlib `Iterable`.
-                  $value.asInstanceOf[Map[Text, Json]].stdlib.iterator.map: (key, json) =>
+                  Universal.cast[Map[Text, Json]]($value).stdlib.iterator.map: (key, json) =>
                     (key.s, json.root)
 
                   . toList
@@ -497,8 +497,8 @@ object internal:
           case None =>
             ' {
                 Json.Ast.arr
-                  ( Array[Json.Ast](${Term.varargs[Json.Ast](values)}*)
-                    . asInstanceOf[Array[Any]^{}] )
+                  ( Universal.cast[Array[Any]^{}]
+                      ( Array[Json.Ast](${Term.varargs[Json.Ast](values)}*) ) )
               }
 
           case Some(rest) =>
@@ -506,7 +506,7 @@ object internal:
                 val all =
                   scala.collection.immutable.List(${Term.varargs[Json.Ast](values)}*) ++ $rest
 
-                Json.Ast.arr(Array.from(all).asInstanceOf[Array[Any]^{}])
+                Json.Ast.arr(Universal.cast[Array[Any]^{}](Array.from(all)))
               }
 
       def serializeObject(node: Array[Any]^{}): Term of Json.Ast =
@@ -516,7 +516,7 @@ object internal:
         // it gives (on the left).
         val pieces: scala.List[scala.Either[Rest, (String, Term of Json.Ast)]] =
           (0 until n).toList.map: i =>
-            val k = node.readUnchecked(i*2).asInstanceOf[String]
+            val k = Universal.cast[String](node.readUnchecked(i*2))
             val v = node.readUnchecked(i*2 + 1)
 
             if k == MarkerString then
@@ -542,7 +542,7 @@ object internal:
           ' {
               Json.Ast.obj
                 ( Array[String](${Term.varargs[String](keys)}*),
-                  Array[Json.Ast](${Term.varargs[Json.Ast](values)}*).asInstanceOf[Array[Any]^{}] )
+                  Universal.cast[Array[Any]^{}](Array[Json.Ast](${Term.varargs[Json.Ast](values)}*)) )
             }
         else
           val groups: List[Rest] =
@@ -561,7 +561,7 @@ object internal:
 
               val keysArr: Array[String]^{} = Array.from(all.map(_(0)))
               val valuesArr: Array[Json.Ast]^{} = Array.from(all.map(_(1)))
-              Json.Ast.obj(keysArr, valuesArr.asInstanceOf[Array[Any]^{}])
+              Json.Ast.obj(keysArr, Universal.cast[Array[Any]^{}](valuesArr))
             }
 
       def serialize(node: Any): Term of Json.Ast = node.asMatchable match
@@ -592,7 +592,7 @@ object internal:
           // High-precision BCD value parsed at compile time. Reconstruct it
           // at runtime from its canonical text form so the literal stays
           // independent of the parser's internal nibble layout.
-          val b = bcd.asInstanceOf[Bcd]
+          val b = Universal.cast[Bcd](bcd)
           val full = b.text
           val negative = b.negative
 
@@ -674,22 +674,22 @@ object internal:
 
           case s: String =>
             ' {
-                $accept && $scrutinee.isString && $scrutinee.asInstanceOf[String] == ${Term(s)}
+                $accept && $scrutinee.isString && Universal.cast[String]($scrutinee) == ${Term(s)}
               }
 
           case b: Boolean =>
             ' {
-                $accept && $scrutinee.isBoolean && $scrutinee.asInstanceOf[Boolean] == ${Term(b)}
+                $accept && $scrutinee.isBoolean && Universal.cast[Boolean]($scrutinee) == ${Term(b)}
               }
 
           case l: Long =>
             ' {
-                $accept && $scrutinee.isLong && $scrutinee.asInstanceOf[Long] == ${Term(l)}
+                $accept && $scrutinee.isLong && Universal.cast[Long]($scrutinee) == ${Term(l)}
               }
 
           case d: Double =>
             ' {
-                $accept && $scrutinee.isDouble && $scrutinee.asInstanceOf[Double] == ${Term(d)}
+                $accept && $scrutinee.isDouble && Universal.cast[Double]($scrutinee) == ${Term(d)}
               }
 
           case bcd: scala.Array[Long] @unchecked =>
@@ -697,11 +697,11 @@ object internal:
             // compare the scrutinee's BCD against the same literal text
             // form, going via `BigDecimal` so a parsed `Bcd("1.0")` matches
             // a literal `1` in the pattern (and vice versa).
-            val s = bcd.asInstanceOf[Bcd].text
+            val s = Universal.cast[Bcd](bcd).text
 
             ' {
                 $accept && $scrutinee.isBcd &&
-                  $scrutinee.asInstanceOf[Bcd].toBigDecimal == BigDecimal(${Term(s)})
+                  Universal.cast[Bcd]($scrutinee).toBigDecimal == BigDecimal(${Term(s)})
               }
 
           case null | Json.JsonNull =>
@@ -787,7 +787,7 @@ object internal:
                     k += 1
 
                   $array(${Term(idx)}) =
-                    Json.ast(Json.Ast.arr(tail.asInstanceOf[Array[Any]^{}]))
+                    Json.ast(Json.Ast.arr(Universal.cast[Array[Any]^{}](tail)))
 
                   true
                 }
@@ -863,11 +863,11 @@ object internal:
 
         val literalKeys =
           (0 until pairs).toList.collect:
-            case i if node.readUnchecked(i*2).asInstanceOf[String] != MarkerString =>
-              node.readUnchecked(i*2).asInstanceOf[String]
+            case i if Universal.cast[String](node.readUnchecked(i*2)) != MarkerString =>
+              Universal.cast[String](node.readUnchecked(i*2))
 
         val hasRest: Boolean =
-          (0 until pairs).exists: i => node.readUnchecked(i*2).asInstanceOf[String] == MarkerString
+          (0 until pairs).exists: i => Universal.cast[String](node.readUnchecked(i*2)) == MarkerString
 
         // Initial: object-shape and key cardinality.
         val cardinality: Term of Boolean =
@@ -909,7 +909,7 @@ object internal:
         var i = 0
 
         while i < pairs do
-          val k = node.readUnchecked(i*2).asInstanceOf[String]
+          val k = Universal.cast[String](node.readUnchecked(i*2))
           val v = node.readUnchecked(i*2 + 1)
           if k == MarkerString then
             // Rest hole — capture remaining keys/values as a Json object
@@ -948,7 +948,7 @@ object internal:
             val valueExpr =
               ' {
                   val idx2 = $scrutinee.objectIndexOf($keyLiteral)
-                  if idx2 < 0 then null.asInstanceOf[Json.Ast] else $scrutinee.objectValue(idx2)
+                  if idx2 < 0 then Universal.cast[Json.Ast](null) else $scrutinee.objectValue(idx2)
                 }
 
             combined = descend(array, v, valueExpr, combined)
@@ -977,7 +977,7 @@ object internal:
             ( $ {
                   if numberOfHoles == 0 then '{matches}
                   else if numberOfHoles == 1 then
-                    '{if !matches then None else Some(extracts(0).asInstanceOf[Json])}
+                    '{if !matches then None else Some(Universal.cast[Json](extracts(0)))}
                   else
                     '{if !matches then None else Some(Tuple.fromArray(extracts))}
                 }: Extrapolation[Json] )
@@ -985,17 +985,17 @@ object internal:
 
       types match
         case Nil =>
-          '{$result.asInstanceOf[Boolean]}
+          '{Universal.cast[Boolean]($result)}
 
         case only :: Nil =>
           only.absolve match
             case '[type result <: Json; result] =>
-              '{$result.asInstanceOf[Option[result]]}
+              '{Universal.cast[Option[result]]($result)}
 
         case _ =>
           Type.tuple(types.reverse*).absolve match
             case '[type result <: Tuple; result] =>
-              '{$result.asInstanceOf[Option[result]]}
+              '{Universal.cast[Option[result]]($result)}
 
   // ── Staged parser generation ──────────────────────────────────────────────
   // Generates a monomorphic `Json.Parsable` for a case class: field values
@@ -1116,7 +1116,7 @@ object internal:
       else if fieldType =:= Type[Float] then Term(0.0f)
       else if fieldType =:= Type[Boolean] then Term(false)
       else fieldType.absolve match
-        case '[fieldType] => '{null.asInstanceOf[fieldType]}
+        case '[fieldType] => '{Universal.cast[fieldType](null)}
 
     // The reader, the foci and the tactic are capabilities, each a term known by its bound. The
     // arrays are frozen, and stay `Expr`s: each is passed as the quote of a value in a quote,
@@ -1166,7 +1166,7 @@ object internal:
 
               case InstanceK =>
                 ' {
-                    $instances.readUnchecked($index).asInstanceOf[fieldType is Json.Field]
+                    Universal.cast[fieldType is Json.Field]($instances.readUnchecked($index))
                     . parse($reader)
                   }
 
@@ -1277,7 +1277,7 @@ object internal:
             val onAbsent: Term of fieldType = local.field.kind match
               case InstanceK =>
                 ' {
-                    $instances.readUnchecked($index).asInstanceOf[fieldType is Json.Field]
+                    Universal.cast[fieldType is Json.Field]($instances.readUnchecked($index))
                     . absent()(using $tactic)
                   }
 
@@ -1286,9 +1286,9 @@ object internal:
             val resolve: Term =
               ' {
                   val declared =
-                    $fallbacks.readUnchecked($index).asInstanceOf[Optional[fieldType]]
+                    Universal.cast[Optional[fieldType]]($fallbacks.readUnchecked($index))
 
-                  if !declared.absent then declared.asInstanceOf[fieldType]
+                  if !declared.absent then Universal.cast[fieldType](declared)
                   else
                     Json.Parsable.focusing($foci, $keys.readUnchecked($index).tt)
                       ( $onAbsent )
@@ -1433,7 +1433,7 @@ object internal:
 
             ' {
                 if $wireVariants.readUnchecked($index) == $wireString then
-                  $variants.readUnchecked($index).asInstanceOf[variantType is Json.Field]
+                  Universal.cast[variantType is Json.Field]($variants.readUnchecked($index))
                   . parse($reader)
                 else
                   ${dispatch(rest, reader, wire, wireString, variants, wireVariants)}

@@ -106,8 +106,8 @@ private[proscenium] object Hashtable:
 
   // The packed entries as one of the standard library's small maps, in the order they came.
   def compact[key, value](slots: scala.Array[Any], count: Int): sci.Map[key, value] =
-    def key(index: Int): key = unmarked(slots(index << 1)).asInstanceOf[key]
-    def value(index: Int): value = slots((index << 1) + 1).asInstanceOf[value]
+    def key(index: Int): key = Universal.cast[key](unmarked(slots(index << 1)))
+    def value(index: Int): value = Universal.cast[value](slots((index << 1) + 1))
 
     if count == 0 then sci.Map.empty[key, value]
     else if count == 1 then new sci.Map.Map1(key(0), value(0))
@@ -179,7 +179,7 @@ private[proscenium] object Hashtable:
       val key = slots(from)
 
       if key != null
-      then builder.addOne((unmarked(key).asInstanceOf[key], slots(from + 1).asInstanceOf[value]))
+      then builder.addOne((Universal.cast[key](unmarked(key)), Universal.cast[value](slots(from + 1))))
 
       from += 2
 
@@ -217,15 +217,15 @@ extends sci.AbstractMap[key, value]:
 
   override def apply(key: key): value =
     val index = slot(key)
-    if index < 0 then default(key) else slots((index << 1) + 1).asInstanceOf[value]
+    if index < 0 then default(key) else Universal.cast[value](slots((index << 1) + 1))
 
   override def getOrElse[value2 >: value](key: key, default: => value2): value2 =
     val index = slot(key)
-    if index < 0 then default else slots((index << 1) + 1).asInstanceOf[value]
+    if index < 0 then default else Universal.cast[value](slots((index << 1) + 1))
 
   def get(key: key): scala.Option[value] =
     val index = slot(key)
-    if index < 0 then scala.None else scala.Some(slots((index << 1) + 1).asInstanceOf[value])
+    if index < 0 then scala.None else scala.Some(Universal.cast[value](slots((index << 1) + 1)))
 
   // Over the slot numbers rather than a cursor of its own: the stdlib's range iterator holds
   // the position, and the closures hold only the frozen table.
@@ -233,8 +233,8 @@ extends sci.AbstractMap[key, value]:
     def occupied(index: Int): Boolean = slots(index << 1) != null
 
     scala.collection.Iterator.range(0, hashes.length).filter(occupied(_)).map: index =>
-      ( Hashtable.unmarked(slots(index << 1)).asInstanceOf[key],
-        slots((index << 1) + 1).asInstanceOf[value] )
+      ( Universal.cast[key](Hashtable.unmarked(slots(index << 1))),
+        Universal.cast[value](slots((index << 1) + 1)) )
 
   override def foreachEntry[result](lambda: (key, value) => result): Unit =
     var from = 0
@@ -243,7 +243,7 @@ extends sci.AbstractMap[key, value]:
       val key = slots(from)
 
       if key != null
-      then lambda(Hashtable.unmarked(key).asInstanceOf[key], slots(from + 1).asInstanceOf[value])
+      then lambda(Universal.cast[key](Hashtable.unmarked(key)), Universal.cast[value](slots(from + 1)))
 
       from += 2
 

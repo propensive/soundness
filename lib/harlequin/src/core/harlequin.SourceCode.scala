@@ -458,7 +458,7 @@ object SourceCode:
           ()
 
         setup
-          ( args.toArray(new scala.Array[String | Null](0)).nn.asInstanceOf[scala.Array[String]],
+          ( Universal.cast[scala.Array[String]](args.toArray(new scala.Array[String | Null](0)).nn),
             base )
 
         . map(_(1)).get
@@ -474,7 +474,7 @@ object SourceCode:
     (run, context, collected.to(List))
 
   private def syntaxOf(using quotes: scala.quoted.Quotes)(tpe: Types.Type): Syntax =
-    Syntax(tpe.asInstanceOf[quotes.reflect.TypeRepr])
+    Syntax(Universal.cast[quotes.reflect.TypeRepr](tpe))
 
   // The owner-qualified name of a completion's symbol, in the shape a documentation key takes
   // (`gossamer.Text#length`): `#` after a class or trait, `.` after an object or a package. A
@@ -643,7 +643,7 @@ object SourceCode:
       qualifier.lay(Unset): tree =>
         import quotes.reflect.*
 
-        val repr = tree.tpe.widen.asInstanceOf[TypeRepr]
+        val repr = Universal.cast[TypeRepr](tree.tpe.widen)
         val dynamicClass = Symbol.requiredClass("scala.Dynamic")
 
         if !repr.derivesFrom(dynamicClass) then Unset else
@@ -738,7 +738,7 @@ object SourceCode:
     val found: scm.HashMap[(Int, Int), prophesy.Elaboration] = scm.HashMap()
 
     run.units.each: unit =>
-      val root = unit.tpdTree.asInstanceOf[quotes.reflect.Tree]
+      val root = Universal.cast[quotes.reflect.Tree](unit.tpdTree)
 
       prophesy.Elaboration.scan(root).each: elaboration =>
         found((elaboration.start, elaboration.end)) = elaboration

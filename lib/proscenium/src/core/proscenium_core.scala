@@ -57,7 +57,7 @@ export Predef
 // so every call yielded `Class[Object]` at runtime. This inline version summons the class token
 // at each call site instead (where the type argument is concrete).
 inline def classOf[T](using tag: scala.reflect.ClassTag[T]): Class[T] =
-  tag.runtimeClass.asInstanceOf[Class[T]]
+  Universal.cast[Class[T]](tag.runtimeClass)
 
 // The class a value is an instance of. Under `-Zbare-any` a value has no `getClass` member, so
 // that the name is not on every type; this is the one way to ask, and inlines to that call.

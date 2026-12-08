@@ -49,7 +49,7 @@ object Bcd:
   // Adopt a freshly-built `Array[Double]` as a `Bcd`. `Bcd` is a pure value — an opaque alias
   // for an immutable array — so this is where the mutable array's capability is discharged,
   // once, rather than at every call site that has one to hand.
-  def adopt(array: scala.Array[Double]^{caps.any.rd}): Bcd = array.asInstanceOf[Bcd]
+  def adopt(array: scala.Array[Double]^{caps.any.rd}): Bcd = Universal.cast[Bcd](array)
 
   // Header masks for the raw-bits layout. Data words use all 64 bits.
   private inline val SignBit      = 0x8000_0000_0000_0000L  // bit 63

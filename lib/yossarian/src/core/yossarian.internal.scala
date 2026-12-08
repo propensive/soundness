@@ -76,12 +76,13 @@ object internal:
 
     // Exclusive views for writes: the untracked fields read as read-only.
     private inline def styleTarget: scala.Array[styling]^ =
-      styleBuffer.asInstanceOf[scala.Array[styling]^]
+      Universal.cast[scala.Array[styling]^](styleBuffer)
 
     private inline def graphemeTarget: scala.Array[Grapheme]^ =
-      graphemeBuffer.asInstanceOf[scala.Array[Grapheme]^]
+      Universal.cast[scala.Array[Grapheme]^](graphemeBuffer)
 
-    private inline def linkTarget: scala.Array[Text]^ = linkBuffer.asInstanceOf[scala.Array[Text]^]
+    private inline def linkTarget: scala.Array[Text]^ = Universal.cast[scala.Array[Text]^]
+      ( linkBuffer )
 
     def capacity: Int = graphemeBuffer.length
     def height: Int = capacity/width

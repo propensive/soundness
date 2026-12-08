@@ -108,7 +108,7 @@ object Cose:
         labelled(header, 1L).let: value => safely(value.long)
 
   private[enigmatic] def readByteString(ast: Cbor.Ast)(using Tactic[Cose.Error]): Data =
-    if ast.isByteString then ast.asInstanceOf[Data]
+    if ast.isByteString then Universal.cast[Data](ast)
     else abort(Cose.Error(Cose.Error.Reason.MalformedStructure))
 
   // Internal constructor that refines the phantom `Form` and `Operand` types.
@@ -167,7 +167,7 @@ object Cose:
 
     if !ast.isTag then abort(Cose.Error(Cose.Error.Reason.MalformedStructure))
 
-    val tag       = ast.asInstanceOf[Cbor.Tag]
+    val tag       = Universal.cast[Cbor.Tag](ast)
     val tagNumber = tag.tag
 
     val contextString = tagNumber match
@@ -177,7 +177,7 @@ object Cose:
       case Cose.Tag.Mac   => Cose.Context.Mac
       case other          => abort(Cose.Error(Cose.Error.Reason.UnknownTag(other)))
 
-    val body = tag.value.asInstanceOf[Cbor.Ast]
+    val body = Universal.cast[Cbor.Ast](tag.value)
 
     if !body.isArray || body.elements != 4 then
       abort(Cose.Error(Cose.Error.Reason.MalformedStructure))

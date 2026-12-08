@@ -49,7 +49,7 @@ import rudiments.*
 object Wasm:
   def apply(value: Any): Wasm = new Wasm(value)
 
-  extension (wasm: Wasm) def as[carrier]: carrier = wasm.value.asInstanceOf[carrier]
+  extension (wasm: Wasm) def as[carrier]: carrier = Universal.cast[carrier](wasm.value)
 
   // Builds an `Encodable in Wasm` that also exposes the `Carrier` type the value is passed as.
   // The conversion is a pure function (`->`): the anonymous codec instance retains it, and a
@@ -134,7 +134,7 @@ object Wasm:
   // of that foreign type; `invoke` selects the corresponding facade case object at runtime.
   object Case:
     def apply[topic <: Label](name: Text): Case of topic =
-      new Case(name).asInstanceOf[Case of topic]
+      Universal.cast[Case of topic](new Case(name))
 
     // The case's lower-kebab-case name, recovered from a facade case object's class (the same
     // spelling `apply` accepts, and the same derivation as `Wasm.Error.name`).
@@ -188,7 +188,7 @@ object Wasm:
       transparent inline def apply[payload](payload: payload)
       :   (Variant[payload] of topic) { type Case = name } =
 
-        new Variant(payload).asInstanceOf[(Variant[payload] of topic) { type Case = name }]
+        Universal.cast[(Variant[payload] of topic) { type Case = name }](new Variant(payload))
 
     given interoperable: [topic <: Label, name <: Label, payload]
     =>  ( (Variant[payload] of topic) { type Case = name } is Interoperable in Wit of topic ) =

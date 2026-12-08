@@ -54,7 +54,7 @@ object Zlib:
   // and how many compressed bytes it consumed: for formats which concatenate zlib streams
   // without framing them, as git's packfiles do, so that the next one can be found.
   def inflate(data: Data, offset: Int)(using tactic: Tactic[Compression.Error]): (Data, Int) =
-    val input = data.asInstanceOf[scala.Array[Byte]]
+    val input = Universal.cast[scala.Array[Byte]](data)
     val available = input.length - offset
     val output = java.io.ByteArrayOutputStream()
 
@@ -77,6 +77,6 @@ object Zlib:
     val engine: InflateEngine^ = FlateBackend.inflater(false)
     engine.setInput(input, offset, available)
     val consumed = Corruption.guard(tactic)(recur(engine, new scala.Array[Byte](65536)))
-    (output.toByteArray.nn.asInstanceOf[Data], consumed)
+    (Universal.cast[Data](output.toByteArray.nn), consumed)
 
 sealed trait Zlib extends Compressor

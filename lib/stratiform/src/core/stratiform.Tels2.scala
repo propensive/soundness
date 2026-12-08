@@ -894,8 +894,8 @@ object TelsDerivation extends Derivable[TelSchematic over Tels.Type]:
                 TelsDerivation.layerOf(grouping, label),
                 TelsDerivation.storageOf(layout, label) )
 
-    productSchematic(identity, () => members)
-    . asInstanceOf[derivation is TelSchematic over Tels.Type]
+    Universal.cast[derivation is TelSchematic over Tels.Type]:
+      productSchematic(identity, () => members)
 
   // The schematic for a sum: `schema()` indirects to the named select; the select
   // itself is surfaced through `selectDefinitions` for registration, and the
@@ -1002,5 +1002,5 @@ object TelsDerivation extends Derivable[TelSchematic over Tels.Type]:
 
       array.to[proscenium.List]
 
-    selectSchematic(identity, variants, TelsDerivation.retractions[derivation])
-    . asInstanceOf[derivation is TelSchematic over Tels.Type]
+    Universal.cast[derivation is TelSchematic over Tels.Type]:
+      selectSchematic(identity, variants, TelsDerivation.retractions[derivation])

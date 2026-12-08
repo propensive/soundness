@@ -248,8 +248,9 @@ object Apk extends Artifact.Application:
       val stream = ji.FileInputStream(keystore.s)
       try store.load(stream, storePass.s.toCharArray) finally stream.close()
 
-      val privateKey = store.getKey(alias.s, keyPass.s.toCharArray).nn.asInstanceOf[js.PrivateKey]
-      val certificate = store.getCertificate(alias.s).nn.asInstanceOf[jsc.X509Certificate]
+      val privateKey = Universal.cast[js.PrivateKey]
+        ( store.getKey(alias.s, keyPass.s.toCharArray).nn )
+      val certificate = Universal.cast[jsc.X509Certificate](store.getCertificate(alias.s).nn)
       val certificateDer = Array.unsafeFrozen(certificate.getEncoded.nn)
       val publicKeyDer = Array.unsafeFrozen(certificate.getPublicKey.nn.getEncoded.nn)
 

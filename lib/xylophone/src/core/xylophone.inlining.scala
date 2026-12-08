@@ -157,7 +157,7 @@ object inlining:
   // ladder works with the delegate so generator identities stay
   // recognizable.
   private def unwrap(instance: Inlinable): Inlinable = instance match
-    case derived: Inlinable.ForXml[?]  => derived.delegate.asInstanceOf[Inlinable]
+    case derived: Inlinable.ForXml[?]  => Universal.cast[Inlinable](derived.delegate)
     case other                         => other
 
   // The runtime tiers, resolved with a reflection-level implicit search at
@@ -181,7 +181,7 @@ object inlining:
     def parse(reader: Term of (? <: Xml.Reader))(using Quotes, Lucid[value]): Term of value =
       ' {
           Xml.Parsable.parseField[value]
-            ( $parsing.asInstanceOf[AnyRef], $reader.asInstanceOf[AnyRef] )
+            ( Universal.cast[AnyRef]($parsing), Universal.cast[AnyRef]($reader) )
         }
 
     override def absent
@@ -189,7 +189,7 @@ object inlining:
       ( using Quotes, Lucid[value] )
     :   Term of value =
 
-      '{Xml.Parsable.absentField[value]($parsing.asInstanceOf[AnyRef])(using $tactic, $foci)}
+      '{Xml.Parsable.absentField[value](Universal.cast[AnyRef]($parsing))(using $tactic, $foci)}
 
   private def builtinFor(tpe: Type)(using Quotes): Option[Inlinable] =
     if tpe =:= Type[Int] then Some(Inlinable.int)
@@ -242,7 +242,7 @@ object inlining:
           case '[element] =>
             resolve[element](cache).map: instance =>
               Inlinable.IterableInlinable[element]
-                ( instance.asInstanceOf[element is Inlinable] )
+                ( Universal.cast[element is Inlinable](instance) )
 
       case _ =>
         None
@@ -339,14 +339,14 @@ object inlining:
     elementType.absolve match
       case '[element] => factoryType.absolve match
         case '[stdlib] =>
-          val instance = element0.asInstanceOf[Inlinable { type Self = element }]
+          val instance = Universal.cast[Inlinable { type Self = element }](element0)
 
           ' {
               def parseElement(): element = ${instance.parse(reader)}
               val factory = infer[scala.collection.Factory[element, stdlib]]
               val builder = factory.newBuilder
               builder += parseElement()
-              builder.result().asInstanceOf[collection]
+              Universal.cast[collection](builder.result())
             }
 
   private[xylophone] def iterableAbsent[collection: Lucid](element0: Inlinable)(using Quotes)
@@ -357,8 +357,10 @@ object inlining:
     elementType.absolve match
       case '[element] => factoryType.absolve match
         case '[stdlib] =>
-          '{ infer[scala.collection.Factory[element, stdlib]].newBuilder.result()
-            . asInstanceOf[collection] }
+          ' {
+              Universal.cast[collection]:
+                infer[scala.collection.Factory[element, stdlib]].newBuilder.result()
+            }
 
   // ── The product generator ──────────────────────────────────────────────
   // Self-contained monomorphic element parsing, mirroring the staged
@@ -494,7 +496,7 @@ object inlining:
       else if fieldType =:= Type[Float] then Term(0.0f)
       else if fieldType =:= Type[Boolean] then Term(false)
       else fieldType.absolve match
-        case '[fieldType] => '{null.asInstanceOf[fieldType]}
+        case '[fieldType] => '{Universal.cast[fieldType](null)}
 
     // A slot, its definition and its reference are one value.
     val slots: List[Definition.Val] = List.range(0, arity).map: index =>
@@ -531,7 +533,7 @@ object inlining:
           fieldTypes(index).absolve match
             case '[fieldType] => elementOf(index).absolve match
               case '[element] =>
-                val instance = element0.asInstanceOf[Inlinable { type Self = element }]
+                val instance = Universal.cast[Inlinable { type Self = element }](element0)
 
                 // Opaque alias fields have no direct `Factory`: summon at the
                 // underlying stdlib type and cast (a no-op at erasure).
@@ -540,8 +542,8 @@ object inlining:
                     case Some(underlying) => underlying.absolve match
                       case '[stdlib] =>
                         ' {
-                            infer[scala.collection.Factory[element, stdlib]].newBuilder
-                            . asInstanceOf[scm.Builder[element, fieldType]]
+                            Universal.cast[scm.Builder[element, fieldType]]:
+                              infer[scala.collection.Factory[element, stdlib]].newBuilder
                           }
 
                     case None =>
@@ -597,7 +599,7 @@ object inlining:
         case Plan.Nested(instance0) =>
           fieldTypes(index).absolve match
             case '[fieldType] =>
-              val instance = instance0.asInstanceOf[Inlinable { type Self = fieldType }]
+              val instance = Universal.cast[Inlinable { type Self = fieldType }](instance0)
               Some(method("parseNested"+index, fieldTypes(index))(instance.parse(reader)))
 
         case _ =>
@@ -618,7 +620,7 @@ object inlining:
         case '[fieldType] =>
           plans(index) match
             case Plan.Leaf(instance0) =>
-              val instance = instance0.asInstanceOf[Inlinable { type Self = fieldType }]
+              val instance = Universal.cast[Inlinable { type Self = fieldType }](instance0)
 
               firstWins
                 ( index,
@@ -657,7 +659,7 @@ object inlining:
 
               val append: Term =
                 ' {
-                    $bufferRef.asInstanceOf[scm.ListBuffer[Any]].addOne
+                    Universal.cast[scm.ListBuffer[Any]]($bufferRef).addOne
                       ( Xml.Parsable.focusing($foci, ${keyText(index)}):
                           Xml.Parsable.parseElement($instanceRef, $reader) )
                   }
@@ -746,7 +748,7 @@ object inlining:
                 ' {
                     val declared = wisteria.internal.default[product, fieldType]($position)
 
-                    if !declared.absent then declared.asInstanceOf[fieldType]
+                    if !declared.absent then Universal.cast[fieldType](declared)
                     else Xml.Parsable.focusing($foci, ${keyText(index)})($onAbsent)
                   } )
 
@@ -756,11 +758,11 @@ object inlining:
 
           plans(index) match
             case Plan.Leaf(instance0) =>
-              val instance = instance0.asInstanceOf[Inlinable { type Self = fieldType }]
+              val instance = Universal.cast[Inlinable { type Self = fieldType }](instance0)
               whenUnseen(instance.absent(tactic, foci))
 
             case Plan.Nested(instance0) =>
-              val instance = instance0.asInstanceOf[Inlinable { type Self = fieldType }]
+              val instance = Universal.cast[Inlinable { type Self = fieldType }](instance0)
               whenUnseen(instance.absent(tactic, foci))
 
             case Plan.Gather(_) =>
@@ -845,17 +847,17 @@ object inlining:
               ' {
                   val declared = wisteria.internal.default[product, fieldType]($position)
 
-                  if !declared.absent then declared.asInstanceOf[fieldType]
+                  if !declared.absent then Universal.cast[fieldType](declared)
                   else Xml.Parsable.focusing($foci, $keyText)($onAbsent)
                 }
 
             val argument: Term of fieldType = plans(index) match
               case Plan.Leaf(instance0) =>
-                declared(instance0.asInstanceOf[Inlinable { type Self = fieldType }]
+                declared(Universal.cast[Inlinable { type Self = fieldType }](instance0)
                   . absent(tactic, foci))
 
               case Plan.Nested(instance0) =>
-                declared(instance0.asInstanceOf[Inlinable { type Self = fieldType }]
+                declared(Universal.cast[Inlinable { type Self = fieldType }](instance0)
                   . absent(tactic, foci))
 
               case Plan.Gather(element0) =>
@@ -959,8 +961,8 @@ object inlining:
           val label = variants(index)(0)
 
           val instance =
-            resolve[variantType](cache).getOrElse(halt(m"no Inlinable for variant $label"))
-            . asInstanceOf[Inlinable { type Self = variantType }]
+            Universal.cast[Inlinable { type Self = variantType }]:
+              resolve[variantType](cache).getOrElse(halt(m"no Inlinable for variant $label"))
 
           ' {
               if $wire == ${Term(label)} then
@@ -1012,14 +1014,14 @@ object inlining:
 
     val tpe = Type[value].dealias
 
-    if tpe =:= Type[Int] then Some('{anticipation.Text($value.asInstanceOf[Int]).s})
-    else if tpe =:= Type[Long] then Some('{anticipation.Text($value.asInstanceOf[Long]).s})
+    if tpe =:= Type[Int] then Some('{anticipation.Text(Universal.cast[Int]($value)).s})
+    else if tpe =:= Type[Long] then Some('{anticipation.Text(Universal.cast[Long]($value)).s})
     else if tpe =:= Type[Double] then
-      Some('{anticipation.Text($value.asInstanceOf[Double]).s})
-    else if tpe =:= Type[Text] then Some('{$value.asInstanceOf[Text].s})
-    else if tpe =:= Type[String] then Some('{$value.asInstanceOf[String]})
+      Some('{anticipation.Text(Universal.cast[Double]($value)).s})
+    else if tpe =:= Type[Text] then Some('{Universal.cast[Text]($value).s})
+    else if tpe =:= Type[String] then Some('{Universal.cast[String]($value)})
     else if tpe =:= Type[Boolean] then
-      Some('{if $value.asInstanceOf[Boolean] then "true" else "false"})
+      Some('{if Universal.cast[Boolean]($value) then "true" else "false"})
     else
       None
 
@@ -1079,7 +1081,7 @@ object inlining:
           halt(m"no Encodable in Xml for ${tpe.show}")
 
       ' {
-          val nodes = Xml.Printable.nodes($label, $encodable.asInstanceOf[AnyRef], $value)
+          val nodes = Xml.Printable.nodes($label, Universal.cast[AnyRef]($encodable), $value)
 
           if Xml.Printable.some(nodes) then
             $opening
@@ -1094,7 +1096,7 @@ object inlining:
         case Some(inner) if item(inner) =>
           inner.absolve match
             case '[inner] =>
-              val inner: Term of inner = '{$value.asInstanceOf[inner]}
+              val inner: Term of inner = '{Universal.cast[inner]($value)}
               val present = element[inner](inner, label, out, opening, state)
               '{if !Xml.Printable.absent($value) then $present}
 
@@ -1106,7 +1108,7 @@ object inlining:
                     def write(item: item): Unit =
                       ${element[item]('item, label, out, opening, state)}
 
-                    $value.asInstanceOf[Iterable[item]].foreach(write)
+                    Universal.cast[Iterable[item]]($value).foreach(write)
                   }
 
           case _ =>
@@ -1120,7 +1122,7 @@ object inlining:
                 case Some(printable) =>
                   ' {
                       $opening
-                      val carrier = $printable.asInstanceOf[AnyRef]
+                      val carrier = Universal.cast[AnyRef]($printable)
                       Xml.Printable.writeField(carrier, $value, $label, $out)
                     }
 
@@ -1191,7 +1193,7 @@ object inlining:
     if tpe =:= Type[value].dealias then generatedPrintable[value]
     else tpe.absolve match
       case '[formless] =>
-        '{${generatedPrintable[formless]}.asInstanceOf[value is Xml.Printable]}
+        '{Universal.cast[value is Xml.Printable](${generatedPrintable[formless]})}
 
   private def generatedPrintable[value: Lucid]: Macro[(value is Xml.Printable)] =
     val tpe = Type[value].dealias
@@ -1231,7 +1233,7 @@ object inlining:
     if tpe =:= Type[value].dealias then generatedParsable[value]
     else tpe.absolve match
       case '[formless] =>
-        '{${generatedParsable[formless]}.asInstanceOf[value is Xml.Parsable]}
+        '{Universal.cast[value is Xml.Parsable](${generatedParsable[formless]})}
 
   private def generatedParsable[value: Lucid]: Macro[(value is Xml.Parsable)] =
     val cache: Cache = Cache()
@@ -1254,7 +1256,7 @@ object inlining:
               // every use casts from the neutral carrier afresh.
               $ {
                   cache.roots(name) = 'self.untyped
-                  within(cache)(productFields[value]('{reader0.asInstanceOf[Xml.Reader]}, cache))
+                  within(cache)(productFields[value]('{Universal.cast[Xml.Reader](reader0)}, cache))
                 }
 
             override def absent()(using tactic: Tactic[Xml.Error], foci: Foci[Xml.Focus]): value =

@@ -124,7 +124,7 @@ final class InlineList:
 
   def iterator: Iterator[InlineNode]^{this, caps.any} = new Iterator[InlineNode]:
     private var cur: InlineNode | Null = first
-    private var node0: InlineNode = null.asInstanceOf[InlineNode]
+    private var node0: InlineNode = Universal.cast[InlineNode](null)
 
     update def advance(): Boolean = cur match
       case null => false

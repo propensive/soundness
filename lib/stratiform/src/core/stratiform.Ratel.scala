@@ -2523,7 +2523,7 @@ object Ratel:
     // member is read, that is taken on trust from the member's type.
     // The cast asserts the brand alone: the reader is tracked afterwards as it was before.
     private def branded[brand](reader: Reader^): (Reader of brand)^{reader} =
-      reader.asInstanceOf[(Reader of brand)^{reader}]
+      Universal.cast[(Reader of brand)^{reader}](reader)
 
     private[stratiform] def bound(reader: Reader^, row: Row): (Reader of row.Topic)^{reader} =
       branded[row.Topic](reader)

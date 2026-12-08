@@ -569,7 +569,7 @@ extends Git.Backend:
       val (exit, stdout, stderr) = runData(dirArgs(gitDir) + List(t"cat-file", t"--batch"), input)
       if exit != Exit.Ok then abort(Git.Error(Commandline.reason(stderr), stderr.trim))
 
-      val array = stdout.asInstanceOf[scala.Array[Byte]]
+      val array = Universal.cast[scala.Array[Byte]](stdout)
       val length = array.length
 
       def lineEnd(from: Int): Int =
@@ -588,7 +588,7 @@ extends Git.Backend:
               val size = safely(sizeText.as[Int]).or(0)
               val start = end + 1
               val content = java.util.Arrays.copyOfRange(array, start, start + size).nn
-              val data = content.asInstanceOf[Data]
+              val data = Universal.cast[Data](content)
 
               val next = Git.Object.Kind.parse(kindText).lay(acc): kind =>
                 (Git.Hash.unsafe(hash), kind, data) :: acc

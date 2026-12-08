@@ -119,7 +119,7 @@ object internal:
   // classpath). `None` when the output is virtual or the internals shift.
   private def currentOutputDirectory(using Quotes): Option[String] =
     try
-      val ctx = quotes.asInstanceOf[scala.quoted.runtime.impl.QuotesImpl].ctx
+      val ctx = Universal.cast[scala.quoted.runtime.impl.QuotesImpl](quotes).ctx
       given dotty.tools.dotc.core.Contexts.Context = ctx
       import dotty.tools.dotc.config.Settings.Setting.value
 
@@ -132,7 +132,7 @@ object internal:
   // may touch it and the caller must degrade to the runtime tier.
   private def definedInCurrentRun(symbol: Symbol)(using Quotes): Boolean =
     try
-      val ctx = quotes.asInstanceOf[scala.quoted.runtime.impl.QuotesImpl].ctx
+      val ctx = Universal.cast[scala.quoted.runtime.impl.QuotesImpl](quotes).ctx
       val run = ctx.run
 
       if run == null then false else

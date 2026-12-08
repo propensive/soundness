@@ -299,21 +299,21 @@ extends sci.AbstractMap[key, value]:
 
   override def apply(key: key): value =
     val at = slot(key)
-    if at < 0 then default(key) else slots((at << 1) + 1).asInstanceOf[value]
+    if at < 0 then default(key) else Universal.cast[value](slots((at << 1) + 1))
 
   override def getOrElse[value2 >: value](key: key, default: => value2): value2 =
     val at = slot(key)
-    if at < 0 then default else slots((at << 1) + 1).asInstanceOf[value]
+    if at < 0 then default else Universal.cast[value](slots((at << 1) + 1))
 
   def get(key: key): scala.Option[value] =
     val at = slot(key)
-    if at < 0 then scala.None else scala.Some(slots((at << 1) + 1).asInstanceOf[value])
+    if at < 0 then scala.None else scala.Some(Universal.cast[value](slots((at << 1) + 1)))
 
   def iterator: scala.collection.Iterator[(key, value)] =
     def occupied(at: Int): Boolean = slots(at << 1) != null
 
     scala.collection.Iterator.range(0, slots.length >> 1).filter(occupied(_)).map: at =>
-      (slots(at << 1).asInstanceOf[key], slots((at << 1) + 1).asInstanceOf[value])
+      (Universal.cast[key](slots(at << 1)), Universal.cast[value](slots((at << 1) + 1)))
 
   override def foreachEntry[result](lambda: (key, value) => result): Unit =
     var from = 0
@@ -321,7 +321,7 @@ extends sci.AbstractMap[key, value]:
     // Bounded by the table.
     while from < slots.length do
       val key = slots(from)
-      if key != null then lambda(key.asInstanceOf[key], slots(from + 1).asInstanceOf[value])
+      if key != null then lambda(Universal.cast[key](key), Universal.cast[value](slots(from + 1)))
       from += 2
 
   def removed(key: key): sci.Map[key, value] =

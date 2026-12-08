@@ -39,4 +39,4 @@ export NumericRange.`~`
 
 extension (value: Double)
   def force[min <: Double, max <: Double]: min ~ max =
-    value.asInstanceOf[min ~ max]
+    Universal.cast[min ~ max](value)

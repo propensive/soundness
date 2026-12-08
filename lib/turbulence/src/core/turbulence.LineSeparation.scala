@@ -132,11 +132,11 @@ object LineSeparation:
             var written: Int = 0
 
             if emitted > 0 then
-              slots(at) = out0.asInstanceOf[AnyRef]
+              slots(at) = Universal.cast[AnyRef](out0)
               written = 1
 
               if emitted == 2 then
-                slots(at + 1) = out1.asInstanceOf[AnyRef]
+                slots(at + 1) = Universal.cast[AnyRef](out1)
                 written = 2
 
               emitted = 0
@@ -183,11 +183,11 @@ object LineSeparation:
             val targetSpace = targetInterval.size
             // The kernel's own index arithmetic: it takes responsibility for the bounds.
             given Unsafe = Unsafe
-            val chars = source.unsafeRaw.asInstanceOf[scala.Array[Char]]
+            val chars = Universal.cast[scala.Array[Char]](source.unsafeRaw)
 
             val slots: scala.Array[AnyRef]^ =
-              target.unsafeRaw.asInstanceOf[scala.Array[AnyRef]]
-              . asInstanceOf[scala.Array[AnyRef]^]
+              Universal.cast[scala.Array[AnyRef]^]:
+                Universal.cast[scala.Array[AnyRef]](target.unsafeRaw)
 
             var consumed: Int = 0
             var produced: Int = 0
@@ -302,15 +302,15 @@ object LineSeparation:
             var count: Int = 0
 
             val slots: scala.Array[AnyRef]^ =
-              // The kernel's own index arithmetic: it takes responsibility for the bounds.
-              given Unsafe = Unsafe
-              target.unsafeRaw.asInstanceOf[scala.Array[AnyRef]]
-              . asInstanceOf[scala.Array[AnyRef]^]
+              Universal.cast[scala.Array[AnyRef]^]:
+                // The kernel's own index arithmetic: it takes responsibility for the bounds.
+                given Unsafe = Unsafe
+                Universal.cast[scala.Array[AnyRef]](target.unsafeRaw)
 
             while count < targetSpace && !tail.nil do
               tail match
                 case first :: rest =>
-                  slots(targetOffset + count) = first.asInstanceOf[AnyRef]
+                  slots(targetOffset + count) = Universal.cast[AnyRef](first)
                   tail = rest
                   count += 1
 
@@ -400,11 +400,11 @@ object LineSeparation:
         var written: Int = 0
 
         if emitted > 0 then
-          slots(at) = out0.asInstanceOf[AnyRef]
+          slots(at) = Universal.cast[AnyRef](out0)
           written = 1
 
           if emitted == 2 then
-            slots(at + 1) = out1.asInstanceOf[AnyRef]
+            slots(at + 1) = Universal.cast[AnyRef](out1)
             written = 2
 
           emitted = 0
@@ -448,11 +448,11 @@ object LineSeparation:
         val targetSpace = targetInterval.size
         // The kernel's own index arithmetic: it takes responsibility for the bounds.
         given Unsafe = Unsafe
-        val bytes = source.unsafeRaw.asInstanceOf[scala.Array[Byte]]
+        val bytes = Universal.cast[scala.Array[Byte]](source.unsafeRaw)
 
         val slots: scala.Array[AnyRef]^ =
-          target.unsafeRaw.asInstanceOf[scala.Array[AnyRef]]
-          . asInstanceOf[scala.Array[AnyRef]^]
+          Universal.cast[scala.Array[AnyRef]^]:
+            Universal.cast[scala.Array[AnyRef]](target.unsafeRaw)
 
         var consumed: Int = 0
         var produced: Int = 0
@@ -551,15 +551,15 @@ object LineSeparation:
         var count: Int = 0
 
         val slots: scala.Array[AnyRef]^ =
-          // The kernel's own index arithmetic: it takes responsibility for the bounds.
-          given Unsafe = Unsafe
-          target.unsafeRaw.asInstanceOf[scala.Array[AnyRef]]
-          . asInstanceOf[scala.Array[AnyRef]^]
+          Universal.cast[scala.Array[AnyRef]^]:
+            // The kernel's own index arithmetic: it takes responsibility for the bounds.
+            given Unsafe = Unsafe
+            Universal.cast[scala.Array[AnyRef]](target.unsafeRaw)
 
         while count < targetSpace && !tail.nil do
           tail match
             case first :: rest =>
-              slots(targetOffset + count) = first.asInstanceOf[AnyRef]
+              slots(targetOffset + count) = Universal.cast[AnyRef](first)
               tail = rest
               count += 1
 

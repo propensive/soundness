@@ -166,7 +166,7 @@ object PdfFile:
     :   result =
 
       val pdf = Pdf.blank()
-      val outcome = block(using pdf.asInstanceOf[Pdf & Granting[Grant.Read & Grant.Write]])
+      val outcome = block(using Universal.cast[Pdf & Granting[Grant.Read & Grant.Write]](pdf))
       PdfFile.commit(value.generic, flags, PdfWriter.full(pdf))
       outcome
 
@@ -217,7 +217,7 @@ class PdfFile private (origin: PdfFile.Origin):
 
               // A `match`, not `.let`: the frozen member of the `Optional` union freshens
               // under `let`'s type-variable instantiation.
-              increment.asInstanceOf[Matchable] match
+              Universal.cast[Matchable](increment) match
                 case bytes: (Array[Byte]^{}) @unchecked =>
                   ram.grow(source.size + bytes.length)
                   ram(source.size) = bytes
@@ -245,7 +245,7 @@ class PdfFile private (origin: PdfFile.Origin):
     val version = Pdf.readVersion(source) // check the header before anything else is trusted
     val pdf = Pdf(source, Xref.load(source), version)
     Pdf.unlock(pdf, password)
-    val outcome = block(using pdf.asInstanceOf[Pdf & Granting[grants]])
+    val outcome = block(using Universal.cast[Pdf & Granting[grants]](pdf))
 
     val increment: Optional[Data] =
       if writable && pdf.dirty then

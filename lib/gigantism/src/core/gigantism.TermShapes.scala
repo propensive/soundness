@@ -55,16 +55,16 @@ trait TermShapes:
 
     def apply(scrutinee: Term, cases: List[Case])(using Quotes): Match =
       given Contexts.Context = context
-      val raw = List.iterator(cases).map(_.rawTree.asInstanceOf[tpd.CaseDef]).toList
+      val raw = List.iterator(cases).map(value => Universal.cast[tpd.CaseDef](value.rawTree)).toList
       positioned(tpd.Match(scrutinee.tree, raw))
 
     def unapply(term: Match): (Term, List[Case]) = (term.scrutinee, term.cases)
 
     extension (term: Match)
-      def scrutinee: Term = wrapTerm(term.tree.asInstanceOf[tpd.Match].selector)
+      def scrutinee: Term = wrapTerm(Universal.cast[tpd.Match](term.tree).selector)
 
       def cases: List[Case] =
-        List.from(term.tree.asInstanceOf[tpd.Match].cases).asInstanceOf[List[Case]]
+        Universal.cast[List[Case]](List.from(Universal.cast[tpd.Match](term.tree).cases))
 
   // A case of a `match`, or of a partial function: a pattern, perhaps a guard, and the term
   // which is its value where the pattern matches and the guard holds. It is not itself a term.
@@ -77,8 +77,8 @@ trait TermShapes:
       given Contexts.Context = context
 
       val condition: tpd.Tree =
-        if guard.asInstanceOf[AnyRef | Null] == null then tpd.EmptyTree
-        else guard.asInstanceOf[tpd.Tree]
+        if Universal.cast[AnyRef | Null](guard) == null then tpd.EmptyTree
+        else Universal.cast[tpd.Tree](guard)
 
       positioned(tpd.CaseDef(pattern.rawTree, condition, body.tree))
 
@@ -88,11 +88,12 @@ trait TermShapes:
       (clause.pattern, clause.guard, clause.body)
 
     extension (clause: Case)
-      def pattern: Pattern = clause.rawTree.asInstanceOf[tpd.CaseDef].pat.asInstanceOf[Pattern]
-      def body: Term = wrapTerm(clause.rawTree.asInstanceOf[tpd.CaseDef].body)
+      def pattern: Pattern = Universal.cast[Pattern]
+        ( Universal.cast[tpd.CaseDef](clause.rawTree).pat )
+      def body: Term = wrapTerm(Universal.cast[tpd.CaseDef](clause.rawTree).body)
 
       def guard: Optional[Term] =
-        val guard = clause.rawTree.asInstanceOf[tpd.CaseDef].guard
+        val guard = Universal.cast[tpd.CaseDef](clause.rawTree).guard
         if guard.isEmpty then Unset else wrapTerm(guard)
 
   // The shape of a term which is one of two, by a condition.
@@ -105,7 +106,7 @@ trait TermShapes:
       positioned(tpd.If(condition.tree, affirmative.tree, negative.tree)(using context))
 
     def unapply(term: If): (Term, Term, Term) =
-      val raw = term.tree.asInstanceOf[tpd.If]
+      val raw = Universal.cast[tpd.If](term.tree)
       (wrapTerm(raw.cond), wrapTerm(raw.thenp), wrapTerm(raw.elsep))
 
   // The shape of a term which evaluates another for as long as a condition holds.
@@ -118,7 +119,7 @@ trait TermShapes:
       positioned(tpd.WhileDo(condition.tree, body.tree)(using context))
 
     def unapply(term: While): (Term, Term) =
-      val raw = term.tree.asInstanceOf[tpd.WhileDo]
+      val raw = Universal.cast[tpd.WhileDo](term.tree)
       (wrapTerm(raw.cond), wrapTerm(raw.body))
 
   // The shape of a term which gives a `var` a new value.
@@ -131,7 +132,7 @@ trait TermShapes:
       positioned(tpd.Assign(target.tree, value.tree)(using context))
 
     def unapply(term: Assign): (Term, Term) =
-      val raw = term.tree.asInstanceOf[tpd.Assign]
+      val raw = Universal.cast[tpd.Assign](term.tree)
       (wrapTerm(raw.lhs), wrapTerm(raw.rhs))
 
   // The shape of a term which is `this`: the instance of the class it names.
@@ -163,7 +164,7 @@ trait TermShapes:
     extension (term: Failure)
       // The compiler's account of the failure, in the words it would use to report it.
       def explanation(using Quotes): Text =
-        term.tree.tpe.asInstanceOf[Implicits.SearchFailureType].explanation(using context).tt
+        Universal.cast[Implicits.SearchFailureType](term.tree.tpe).explanation(using context).tt
 
       // The account which a diagnostic given, one that aborts with a message of its own
       // instead of being an instance, gave of the failure, if one was a candidate.
@@ -177,7 +178,7 @@ trait TermShapes:
 
   object New:
     given test: TypeTest[Optional[Tree], New] = shapeTest(_.isInstanceOf[tpd.New])
-    def unapply(term: New): Some[Type] = Some(wrapType(term.tree.asInstanceOf[tpd.New].tpt.tpe))
+    def unapply(term: New): Some[Type] = Some(wrapType(Universal.cast[tpd.New](term.tree).tpt.tpe))
 
   // The shape of a term which is the elements of a repeated argument, written out. It is found
   // beneath a `Term.Typed`; `Term.Varargs` matches the two together, and `Term.varargs` makes
@@ -196,7 +197,7 @@ trait TermShapes:
       positioned(tpd.SeqLiteral(raw, typeTree(element.rawType)))
 
     def unapplySeq(term: Repeated): Some[scala.Seq[Term]] =
-      Some(term.tree.asInstanceOf[tpd.SeqLiteral].elems.map(wrapTerm(_)))
+      Some(Universal.cast[tpd.SeqLiteral](term.tree).elems.map(wrapTerm(_)))
 
   // The shape of a term which makes a function value of a method: what a lambda ends in,
   // after the definition of the method which is its body.
@@ -206,7 +207,7 @@ trait TermShapes:
     given test: TypeTest[Optional[Tree], Closure] = shapeTest(_.isInstanceOf[tpd.Closure])
 
     def unapply(term: Closure): Some[Term] =
-      Some(wrapTerm(term.tree.asInstanceOf[tpd.Closure].meth))
+      Some(wrapTerm(Universal.cast[tpd.Closure](term.tree).meth))
 
   // The shape of a term which is a function literal: its parameters, and its body. A partial
   // function written as cases is one, whose body is a `Term.Match`, and so is a context
@@ -234,7 +235,7 @@ trait TermShapes:
     :   Lambda =
 
       given Contexts.Context = context
-      val signature = Type.Method(parameters, result).rawType.asInstanceOf[Types.MethodType]
+      val signature = Universal.cast[Types.MethodType](Type.Method(parameters, result).rawType)
 
       // The function's method becomes the owner of whatever its body defines, as a new
       // definition's does: of the definitions the macro made, and of those in a term which was
@@ -246,7 +247,7 @@ trait TermShapes:
         tpd.Closure
           ( method,
             arguments =>
-              body(List.from(arguments.head).asInstanceOf[List[Term]]).tree
+              body(Universal.cast[List[Term]](List.from(arguments.head))).tree
               . changeNonLocalOwners(method) )
 
     def unapply(term: Lambda)(using Quotes): (List[Symbol.Field], Term) =
@@ -256,8 +257,8 @@ trait TermShapes:
       def parameters(using Quotes): List[Symbol.Field] =
         given Contexts.Context = context
 
-        List.from(method(term.tree).nn.paramss.head.map(_.symbol))
-        . asInstanceOf[List[Symbol.Field]]
+        Universal.cast[List[Symbol.Field]]:
+          List.from(method(term.tree).nn.paramss.head.map(_.symbol))
 
       def body(using Quotes): Term =
         given Contexts.Context = context
@@ -275,9 +276,9 @@ trait TermShapes:
 
     import quotes.reflect as stock
 
-    val parent = interface.rawType.asInstanceOf[stock.TypeRepr]
+    val parent = Universal.cast[stock.TypeRepr](interface.rawType)
     val parents = scala.List(stock.Inferred(stock.TypeRepr.of[Object]), stock.Inferred(parent))
-    val declared = List.iterator(methods).map(_.asInstanceOf[stock.Symbol]).toList
+    val declared = List.iterator(methods).map(Universal.cast[stock.Symbol](_)).toList
 
     def declarations(owner: stock.Symbol): scala.List[stock.Symbol] = declared.map: method =>
       stock.Symbol.newMethod
@@ -299,14 +300,14 @@ trait TermShapes:
       stock.DefDef
         ( definition,
           parameters =>
-            val arguments = List.from(parameters.flatten).asInstanceOf[List[Term]]
+            val arguments = Universal.cast[List[Term]](List.from(parameters.flatten))
 
             val made =
-              body(using definition.asQuotes)(method.asInstanceOf[Symbol.Method], arguments)
+              body(using definition.asQuotes)(Universal.cast[Symbol.Method](method), arguments)
 
-            Some(made.tree.asInstanceOf[stock.Term]) )
+            Some(Universal.cast[stock.Term](made.tree)) )
 
     val (value, definition) = stock.ClassDef.module(module, parents, body = definitions)
 
     wrapTerm:
-      stock.Block(scala.List(value, definition), stock.Ref(module)).asInstanceOf[tpd.Tree]
+      Universal.cast[tpd.Tree](stock.Block(scala.List(value, definition), stock.Ref(module)))

@@ -80,12 +80,12 @@ object TestClient:
     readFile:
       t"contents of ${path}"
 
-    Acp.Service(registry, state).asInstanceOf[AnyRef]
+    Universal.cast[AnyRef](Acp.Service(registry, state))
 
-  private def service: Acp.Service = fixture.asInstanceOf[Acp.Service]
+  private def service: Acp.Service = Universal.cast[Acp.Service](fixture)
 
   private val dispatch0: AnyRef =
-    val serving: Acp.Client = fixture.asInstanceOf[Acp.Service]
+    val serving: Acp.Client = Universal.cast[Acp.Service](fixture)
     val session: Json => Optional[Json] =
       // [test-harness] test fixture builds dispatchers over cast service
       caps.unsafe.unsafeAssumeSeparate(JsonRpc.serve[Acp.Client.Session](serving))
@@ -107,10 +107,10 @@ object TestClient:
         else terminal(json)
 
     // [test-harness] test route closure over dispatchers, cast to AnyRef
-    caps.unsafe.unsafeAssumeSeparate(route).asInstanceOf[AnyRef]
+    Universal.cast[AnyRef](caps.unsafe.unsafeAssumeSeparate(route))
 
   def dispatch(json: Json): Optional[Json] =
-    dispatch0.asInstanceOf[Json => Optional[Json]](json)
+    Universal.cast[Json => Optional[Json]](dispatch0)(json)
 
   // Dispatch plus the service's fault-aware conclusion, as the exchange performs it.
   def roundtrip(json: Json): Optional[Json] = service.conclude(json, dispatch(json))
@@ -345,13 +345,13 @@ object Tests extends Suite("acp", m"Espionage Tests"):
     suite(m"Permission outcome codecs"):
       test(m"a selection encodes with its discriminator"):
         import dynamicAccess.dynamicJson
-        val json = Selected(t"allow").asInstanceOf[RequestPermissionOutcome].in[Json]
+        val json = Universal.cast[RequestPermissionOutcome](Selected(t"allow")).in[Json]
         (json.outcome.as[Text], json.optionId.as[Text])
       . assert(_ == (t"selected", t"allow"))
 
       test(m"a cancellation encodes with its discriminator"):
         import dynamicAccess.dynamicJson
-        Cancelled.asInstanceOf[RequestPermissionOutcome].in[Json].outcome.as[Text]
+        Universal.cast[RequestPermissionOutcome](Cancelled).in[Json].outcome.as[Text]
       . assert(_ == t"cancelled")
 
     suite(m"Capability derivation"):

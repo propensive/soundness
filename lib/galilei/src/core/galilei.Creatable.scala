@@ -190,7 +190,7 @@ object Creation:
           backend.open
             ( temporary, List(OpenFlag.Write, OpenFlag.Create), umask.mode(Umask.fileBits) ):
             handle =>
-            block(using handle.asInstanceOf[Handle & Granting[Grant.Read & Grant.Write]])
+            block(using Universal.cast[Handle & Granting[Grant.Read & Grant.Write]](handle))
 
         backend.move(temporary, value, true, false)
         outcome

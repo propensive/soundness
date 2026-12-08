@@ -280,7 +280,8 @@ object internal:
     // A `StyleWord` is a `Long`, so an `Array[StyleWord]` is an unboxed `long[]`; the
     // opaque type hides that from callers, so expose the `ClassTag` (cells stored in a
     // grid need it to allocate without boxing).
-    given classTag: ClassTag[StyleWord] = summon[ClassTag[Long]].asInstanceOf[ClassTag[StyleWord]]
+    given classTag: ClassTag[StyleWord] = Universal.cast[ClassTag[StyleWord]]
+      ( summon[ClassTag[Long]] )
 
     inline def apply(raw: Long): StyleWord = raw
 

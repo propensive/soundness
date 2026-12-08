@@ -96,14 +96,14 @@ object TestServer:
       Unset
 
     resolveCompletion(item[CompletionItem].copy(detail = t"resolved"))
-    LspSession(registry, t"Test", t"1.0").asInstanceOf[AnyRef]
+    Universal.cast[AnyRef](LspSession(registry, t"Test", t"1.0"))
 
-  private val dispatch0: AnyRef = Lsp.Dispatch(fixture.asInstanceOf[Lsp]).asInstanceOf[AnyRef]
+  private val dispatch0: AnyRef = Universal.cast[AnyRef](Lsp.Dispatch(Universal.cast[Lsp](fixture)))
 
-  def session: LspSession^ = fixture.asInstanceOf[LspSession]
+  def session: LspSession^ = Universal.cast[LspSession](fixture)
 
   def dispatch(json: Json): Optional[Json] =
-    dispatch0.asInstanceOf[Json => Optional[Json]](json)
+    Universal.cast[Json => Optional[Json]](dispatch0)(json)
 
   // Dispatch plus the session's fault-aware conclusion, as `Lsp.listen` performs it.
   def roundtrip(json: Json): Optional[Json] = session.conclude(json, dispatch(json))

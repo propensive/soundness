@@ -85,7 +85,7 @@ object internal:
                     ${Text(upperBound)}
                   """ )
 
-              '{${Term(value)}.asInstanceOf[left ~ right]}
+              '{Universal.cast[left ~ right](${Term(value)})}
 
             case _ =>
               halt(16, 2, m"the upper bound must be a Double singleton literal types")

@@ -59,10 +59,10 @@ object Syslog:
       syslog.tag match
         case tag: Text => mute[guillotine.Exec.Event]:
           val job = sh"logger -t $tag".fork[Unit]()
-          job.stdin(stream.asInstanceOf[AnyRef].asInstanceOf[(Stream[Text] over Credit)^])
+          job.stdin(Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream)))
 
         case _ => mute[guillotine.Exec.Event]:
           val job = sh"logger".fork[Unit]()
-          job.stdin(stream.asInstanceOf[AnyRef].asInstanceOf[(Stream[Text] over Credit)^])
+          job.stdin(Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream)))
 
 case class Syslog(tag: Optional[Text] = Unset)

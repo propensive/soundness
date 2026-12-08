@@ -38,4 +38,4 @@ object Base60:
       case value: Base60 => value
 
   def unapply(value: Int): Option[Base60] =
-    if value < 0 || value > 59 then None else Some(value.asInstanceOf[Base60])
+    if value < 0 || value > 59 then None else Some(Universal.cast[Base60](value))

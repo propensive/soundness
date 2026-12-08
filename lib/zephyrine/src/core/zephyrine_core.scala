@@ -151,7 +151,7 @@ extension [in, transport](consume stream: (Stream[in] over transport)^)
         case count: Int =>
           if count > 0 then
             intake.absorb
-              ( stream.unsafeStorage(using Unsafe).asInstanceOf[intake.addressable.Storage],
+              ( Universal.cast[intake.addressable.Storage](stream.unsafeStorage(using Unsafe)),
                 stream.start,
                 count )
 
@@ -179,7 +179,7 @@ extension [medium, transport, target <: (Intake[medium] over transport)](consume
         case count: Int =>
           if count > 0 then
             intake.absorb
-              ( stream.unsafeStorage(using Unsafe).asInstanceOf[intake.addressable.Storage],
+              ( Universal.cast[intake.addressable.Storage](stream.unsafeStorage(using Unsafe)),
                 stream.start,
                 count )
 
@@ -390,7 +390,7 @@ def streamOf[data](cursor: Cursor[data, {}]^, length: Optional[Long] = Unset)
     update def refill(demand: Credit): Optional[Int] =
       if remaining <= 0 then Unset
       else if cursor.more then
-        storage = cursor.unsafeBuffer(using Unsafe).asInstanceOf[AnyRef]
+        storage = Universal.cast[AnyRef](cursor.unsafeBuffer(using Unsafe))
         start0 = cursor.unsafePos(using Unsafe)
         val available = cursor.unsafeWriteEnd(using Unsafe) - start0
         val readable = if remaining < available then remaining.toInt else available
@@ -466,11 +466,11 @@ def streamOf(cursor: Cursor[Data, {}]^, delimiter: Cursor.Delimiter)
     // Cast-erased, as the length-bounded factory's snapshot is: the scratch is reached only
     // through this endpoint.
     private update def exposeJoined(count: Int): Int =
-      expose(joined.asInstanceOf[AnyRef], 0, count, false)
+      expose(Universal.cast[AnyRef](joined), 0, count, false)
 
     private update def exposeCursor(count: Int): Int =
       expose
-        ( cursor.unsafeBuffer(using Unsafe).asInstanceOf[AnyRef],
+        ( Universal.cast[AnyRef](cursor.unsafeBuffer(using Unsafe)),
           cursor.unsafePos(using Unsafe),
           count,
           true )
@@ -618,7 +618,7 @@ def streamOf(expanse: Expanse^, offset: Long, length: Long)(using buffering: Buf
 
         if granted == 0 then 0 else
           val count = (end - position).min(block.toLong).toInt
-          storage = expanse.read(position, count).asInstanceOf[AnyRef]
+          storage = Universal.cast[AnyRef](expanse.read(position, count))
           position += count
           start0 = 0
           limit0 = count
@@ -630,7 +630,7 @@ private def chunkIterator[medium](consume stream: (Stream[medium] over Credit)^)
 
   new Iterator[medium]:
     private val block: Int = buffering.transfer(stream.addressable.substrate)
-    private var chunk: medium = null.asInstanceOf[medium]
+    private var chunk: medium = Universal.cast[medium](null)
     private var done: Boolean = false
 
     update def advance(): Boolean = !done && (stream.refill(Credit(block)) match
@@ -660,16 +660,16 @@ private def recordIterator[record]
     // the refill contract (an unskipped region is reported, not extended).
     // Held as `AnyRef`: a mutable-array field would make the instance Unscoped, which could
     // not capture the stream (the `Stream` adapters' `[abstract-storage]` precedent).
-    private var storage: AnyRef = new scala.Array[AnyRef](0).asInstanceOf[AnyRef]
+    private var storage: AnyRef = Universal.cast[AnyRef](new scala.Array[AnyRef](0))
     private var index: Int = 0
     private var limit: Int = 0
     private var consumed: Int = 0
     private var done: Boolean = false
-    private var head: record = null.asInstanceOf[record]
+    private var head: record = Universal.cast[record](null)
 
     update def advance(): Boolean =
       if index < limit || (!done && replenish()) then
-        head = storage.asInstanceOf[scala.Array[AnyRef]](index).asInstanceOf[record]
+        head = Universal.cast[record](Universal.cast[scala.Array[AnyRef]](storage)(index))
         index += 1
         true
       else
@@ -684,7 +684,7 @@ private def recordIterator[record]
 
       stream.refill(Credit(block)) match
         case count: Int =>
-          storage = stream.unsafeStorage(using Unsafe).asInstanceOf[AnyRef]
+          storage = Universal.cast[AnyRef](stream.unsafeStorage(using Unsafe))
           index = stream.start
           limit = stream.start + count
           consumed = count
@@ -712,7 +712,7 @@ private def throughDuct[in, out, upTransport, downTransport]
     // [abstract-storage] abstract duct output Storage in anonymous Stream
     @caps.unsafe.untrackedCaptures
     private val storage: duct.output.Storage =
-      duct.output.allocate(capacity).asInstanceOf[duct.output.Storage]
+      Universal.cast[duct.output.Storage](duct.output.allocate(capacity))
 
     private var start0: Int = 0
     private var limit0: Int = 0
@@ -722,9 +722,9 @@ private def throughDuct[in, out, upTransport, downTransport]
     // Re-asserts the exclusivity the cast-erased field forgot: the buffer is
     // reached only through this (exclusive) endpoint.
     private def exclusive(): duct.output.Storage^ =
-      storage.asInstanceOf[duct.output.Storage^]
+      Universal.cast[duct.output.Storage^](storage)
 
-    protected def storage0: AnyRef = storage.asInstanceOf[AnyRef]
+    protected def storage0: AnyRef = Universal.cast[AnyRef](storage)
     def start: Int = start0
     def limit: Int = limit0
     update def skip(count: Int): Unit = start0 += count
@@ -761,7 +761,7 @@ private def throughDuct[in, out, upTransport, downTransport]
                     // coincide, even though their paths differ.
                     val progress =
                       Region.over[in, Duct.Progress](using duct.input)
-                        ( stream.unsafeStorage(using Unsafe).asInstanceOf[duct.input.Storage],
+                        ( Universal.cast[duct.input.Storage](stream.unsafeStorage(using Unsafe)),
                           stream.start, stream.start + count )
                         ( region => range =>
                             Slate.over[out, Duct.Progress](using duct.output)
@@ -794,7 +794,7 @@ private def truncateStream[medium](consume stream: (Stream[medium] over Credit)^
 
     private var remaining: Long = count.max(0)
 
-    protected def storage0: AnyRef = stream.unsafeStorage(using Unsafe).asInstanceOf[AnyRef]
+    protected def storage0: AnyRef = Universal.cast[AnyRef](stream.unsafeStorage(using Unsafe))
     def start: Int = stream.start
 
     def limit: Int =
@@ -822,7 +822,7 @@ private def discardStream[medium](consume stream: (Stream[medium] over Credit)^,
 
     private var pending: Long = count.max(0)
 
-    protected def storage0: AnyRef = stream.unsafeStorage(using Unsafe).asInstanceOf[AnyRef]
+    protected def storage0: AnyRef = Universal.cast[AnyRef](stream.unsafeStorage(using Unsafe))
     def start: Int = stream.start
     def limit: Int = stream.limit
     update def skip(elements: Int): Unit = stream.skip(elements)
@@ -858,12 +858,12 @@ private def intakeThroughDuct[in, out, upTransport, downTransport]
     // [abstract-storage] abstract duct input Storage in anonymous Intake
     @caps.unsafe.untrackedCaptures
     private val storage: duct.input.Storage =
-      duct.input.allocate(capacity).asInstanceOf[duct.input.Storage]
+      Universal.cast[duct.input.Storage](duct.input.allocate(capacity))
 
     private var mark0: Int = 0
 
     def demand: upTransport = duct.translate(intake.demand)
-    protected def buffer0: AnyRef = storage.asInstanceOf[AnyRef]
+    protected def buffer0: AnyRef = Universal.cast[AnyRef](storage)
     def mark: Int = mark0
 
     // `commit` always drains the whole buffer through the duct (partial
@@ -881,7 +881,7 @@ private def intakeThroughDuct[in, out, upTransport, downTransport]
           Region.over[in, Duct.Progress](using duct.input)(storage, offset, mark0): region =>
             range =>
               Slate.over[out, Duct.Progress](using duct.output)
-                ( intake.unsafeBuffer(using Unsafe).asInstanceOf[duct.output.Storage^],
+                ( Universal.cast[duct.output.Storage^](intake.unsafeBuffer(using Unsafe)),
                   intake.mark, intake.mark + free ): slate =>
                   slateSpace => duct.step(region)(range)(slate)(slateSpace)
 
@@ -900,7 +900,7 @@ private def intakeThroughDuct[in, out, upTransport, downTransport]
 
         produced =
           Slate.over[out, Int](using duct.output)
-            ( intake.unsafeBuffer(using Unsafe).asInstanceOf[duct.output.Storage^],
+            ( Universal.cast[duct.output.Storage^](intake.unsafeBuffer(using Unsafe)),
               intake.mark, intake.mark + free ): slate =>
               slateSpace => duct.flush(slate)(slateSpace)
 

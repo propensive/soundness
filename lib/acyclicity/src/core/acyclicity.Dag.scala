@@ -282,7 +282,7 @@ final class Dag[node] private[acyclicity]
 
     Map.from(values)
 
-  override def equals(other: Any): Boolean = other.asInstanceOf[Matchable] match
+  override def equals(other: Any): Boolean = Universal.cast[Matchable](other) match
     case that: Dag[?] => adjacency == that.adjacency
     case _            => false
 

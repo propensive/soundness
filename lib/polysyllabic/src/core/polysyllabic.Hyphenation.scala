@@ -215,7 +215,7 @@ object Hyphenation:
           val v = values.readUnchecked(emit)
 
           if v != null then
-            mergePattern(scores, j - depth.readUnchecked(emit) + 1, v.asInstanceOf[Array[Byte]^{}])
+            mergePattern(scores, j - depth.readUnchecked(emit) + 1, Universal.cast[Array[Byte]^{}](v))
 
           emit = dictLink.readUnchecked(emit)
 

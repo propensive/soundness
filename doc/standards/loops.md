@@ -199,7 +199,7 @@ rest work on an `Ordinal in xs.type` without an upcast, and `i + 1` and `i - j` 
 brand-generic givens in `Ordinal`'s companion (the result is a plain `Ordinal`, since
 arithmetic leaves the proven range). The upcast `(i: Ordinal).n0` is no longer needed anywhere.
 What makes this work is inside `denominative.internal`: every inline extension there widens
-its receiver with an erased cast (`ordinal.asInstanceOf[Int]`), because the inliner cannot
+its receiver with an erased cast (`Universal.cast[Int](ordinal)`), because the inliner cannot
 retype a bare or ascribed receiver against the brand once the call crosses a compilation
 unit. Keep that discipline when adding one.
 

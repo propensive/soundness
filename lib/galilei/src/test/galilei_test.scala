@@ -50,7 +50,7 @@ case class Manifest(text: Text) extends Documentary:
 object Manifest:
   given loadable: (buffering: Buffering) => Manifest is Loadable by Data = stream =>
     val bytes: Data =
-      stream.asInstanceOf[AnyRef].asInstanceOf[(Stream[Data] over Credit)^].memoize
+      Universal.cast[(Stream[Data] over Credit)^](Universal.cast[AnyRef](stream)).memoize
 
     Document(Manifest(bytes.utf8), bytes.length)
 

@@ -45,7 +45,7 @@ private[proscenium] object KeyedMap:
     override def hashCode: Int = hashable.hash(key)
 
     override def equals(that: Any): Boolean =
-      that.isInstanceOf[Slot[?]] && equatable.equal(key, that.asInstanceOf[Slot[key]].key)
+      that.isInstanceOf[Slot[?]] && equatable.equal(key, Universal.cast[Slot[key]](that).key)
 
   def empty[key, value](hashable: key is Hashable, equatable: key is Equatable)
   :   KeyedMap[key, value] =

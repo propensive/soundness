@@ -219,7 +219,7 @@ private[pneumatic] class LzwStage(engine0: => LzwEngine^) extends Duct[Data, Dat
     val sourceInterval: Interval = range
 
     source.borrow(range): (bytes, offset, length) =>
-      engine.accept(bytes.asInstanceOf[Array[Byte]^{caps.any.rd}], offset, length)
+      engine.accept(Universal.cast[Array[Byte]^{caps.any.rd}](bytes), offset, length)
 
     Duct.Progress(sourceInterval.size, target.borrow(space)(engine.deliver(_, _, _)))
 

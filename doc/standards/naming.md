@@ -86,7 +86,7 @@ follow the general factory naming scheme.
 ### `of`
 
 Used only as an instance method that narrows a type to a phantom-parameterized
-form `X of Y`. The body is always a cast (`asInstanceOf`), and the return type
+form `X of Y`. The body is always a cast (`Universal.cast`), and the return type
 is literally `this.type of topic`. These methods are private to their
 respective packages.
 

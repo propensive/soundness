@@ -165,7 +165,7 @@ object Tests extends Suite("tel", m"Stratiform Tests"):
         Tel.lend(parsed): region =>
           interval =>
             val extent: Interval = interval
-            out.write(unsafely(region.unsafeRaw.asInstanceOf[scala.Array[Byte]]), extent.start.n0, extent.size)
+            out.write(unsafely(Universal.cast[scala.Array[Byte]](region.unsafeRaw)), extent.start.n0, extent.size)
 
         java.util.Arrays.equals(out.toByteArray, parsed.show.s.getBytes("UTF-8"))
       . assert(identity)
@@ -173,7 +173,7 @@ object Tests extends Suite("tel", m"Stratiform Tests"):
       test(m"emit as UTF-8 bytes matches the encoded text, including non-ASCII"):
         val parsed = t"name Cæsar ☃ 😀\n".read[Tel]
         val out = new java.io.ByteArrayOutputStream()
-        Tel.emit[Data](parsed, chunk => out.write(chunk.asInstanceOf[scala.Array[Byte]]))
+        Tel.emit[Data](parsed, chunk => out.write(Universal.cast[scala.Array[Byte]](chunk)))
         java.util.Arrays.equals(out.toByteArray, parsed.show.s.getBytes("UTF-8"))
       . assert(identity)
 
@@ -229,7 +229,7 @@ object Tests extends Suite("tel", m"Stratiform Tests"):
         Tel.lend(tel): region =>
           interval =>
             val extent: Interval = interval
-            val raw = unsafely(region.unsafeRaw.asInstanceOf[scala.Array[Byte]])
+            val raw = unsafely(Universal.cast[scala.Array[Byte]](region.unsafeRaw))
             out.write(raw, extent.start.n0, extent.size)
 
         out.toByteArray.nn

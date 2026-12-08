@@ -158,12 +158,12 @@ private[facsimile] object TextExtractor:
       // Guard-plus-cast, not a type-test pattern: binding a `ShowTexts` refines its
       // frozen-array-union field with capture variables the checker cannot discharge.
       case operator if operator.isInstanceOf[Pdf.Operator.ShowTexts] =>
-        operator.asInstanceOf[Pdf.Operator.ShowTexts].elements
-        . asInstanceOf[List[Matchable]] // pure view; same erasure
+        Universal.cast[List[Matchable]]:
+          Universal.cast[Pdf.Operator.ShowTexts](operator).elements  // pure view; same erasure
         . stdlib.foreach: element =>
-          (element.asInstanceOf[Matchable]: @unchecked) match
+          (Universal.cast[Matchable](element): @unchecked) match
             case adjustment: Double => kern(adjustment)
-            case bytes              => show(bytes.asInstanceOf[Data])
+            case bytes              => show(Universal.cast[Data](bytes))
 
       case Pdf.Operator.NextLineShow(bytes) =>
         offset(0, -leading)

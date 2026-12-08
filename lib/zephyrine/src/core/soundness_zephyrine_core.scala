@@ -55,11 +55,11 @@ extension [in, transport](consume stream: (Stream[in] over transport)^)
             buffering: Buffering )
   :   (Stream[ductile.Result] over ductile.Transport)^ =
 
-    // The call's dependent result widens to a `Ductile{...}#Result` projection rather than
-    // narrowing back to this forwarder's `ductile.Result`; the value is returned unchanged,
-    // so the cast only restores the dependent typing the export forwarder would have lost.
-    zephyrine.via[in, transport](stream)[stage](stage)(using ductile, buffering)
-    . asInstanceOf[(Stream[ductile.Result] over ductile.Transport)^]
+    Universal.cast[(Stream[ductile.Result] over ductile.Transport)^]:
+      // The call's dependent result widens to a `Ductile{...}#Result` projection rather than
+      // narrowing back to this forwarder's `ductile.Result`; the value is returned unchanged,
+      // so the cast only restores the dependent typing the export forwarder would have lost.
+      zephyrine.via[in, transport](stream)[stage](stage)(using ductile, buffering)
 
 extension [out, transport](consume intake: (Intake[out] over transport)^)
   def accepting[stage](consume stage: stage^)
@@ -67,9 +67,9 @@ extension [out, transport](consume intake: (Intake[out] over transport)^)
             buffering: Buffering )
   :   (Intake[ductile.Operand] over ductile.Upstream)^ =
 
-    // See `via` above.
-    zephyrine.accepting[out, transport](intake)[stage](stage)(using ductile, buffering)
-    . asInstanceOf[(Intake[ductile.Operand] over ductile.Upstream)^]
+    Universal.cast[(Intake[ductile.Operand] over ductile.Upstream)^]:
+      // See `via` above.
+      zephyrine.accepting[out, transport](intake)[stage](stage)(using ductile, buffering)
 
 package parsing:
   export zephyrine.parsing.trackPositions

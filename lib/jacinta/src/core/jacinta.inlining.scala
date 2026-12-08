@@ -148,7 +148,7 @@ object inlining:
   // ladder works with the delegate so generator identities (product,
   // collection) stay recognizable.
   private def unwrap(instance: Inlinable): Inlinable = instance match
-    case derived: Inlinable.ForJson[?] => derived.delegate.asInstanceOf[Inlinable]
+    case derived: Inlinable.ForJson[?] => Universal.cast[Inlinable](derived.delegate)
     case other                         => other
 
   // The runtime tiers, resolved with a reflection-level implicit search at
@@ -190,7 +190,7 @@ object inlining:
     override def write(value: Term of value, out: Term of AnyRef)(using Quotes, Lucid[value])
     :   Term of Unit =
 
-      '{Json.Printable.writeField[value]($printable.asInstanceOf[AnyRef], $value, $out)}
+      '{Json.Printable.writeField[value](Universal.cast[AnyRef]($printable), $value, $out)}
 
   private final class EncodedPrinter[value](val encodable: Term) extends Inlinable:
     type Self = value
@@ -204,7 +204,7 @@ object inlining:
     :   Term of Unit =
 
       ' {
-          val typed = $encodable.asInstanceOf[value is anticipation.Encodable in Json]
+          val typed = Universal.cast[value is anticipation.Encodable in Json]($encodable)
           Json.Printable.writeAst($out, Json.unseal(typed.encoded($value)))
         }
 
@@ -214,13 +214,13 @@ object inlining:
     def parse(reader: Term of (? <: Json.Reader))(using Quotes, Lucid[value]): Term of value =
       ' {
           Json.Parsable.parseField[value]
-            ( $parsing.asInstanceOf[AnyRef], $reader.asInstanceOf[AnyRef] )
+            ( Universal.cast[AnyRef]($parsing), Universal.cast[AnyRef]($reader) )
         }
 
     override def absent(tactic: Term of (? <: Tactic[Json.Error]))(using Quotes, Lucid[value])
     :   Term of value =
 
-      '{Json.Parsable.absentField[value]($parsing.asInstanceOf[AnyRef])(using $tactic)}
+      '{Json.Parsable.absentField[value](Universal.cast[AnyRef]($parsing))(using $tactic)}
 
   // Composition points become local defs rather than textual inlining: a
   // fully-flattened parser exceeds HotSpot's huge-method bytecode limit and
@@ -271,7 +271,7 @@ object inlining:
           case '[element] =>
             resolve[element](cache).map: instance =>
               Inlinable.IterableInlinable[element]
-                ( instance.asInstanceOf[element is Inlinable] )
+                ( Universal.cast[element is Inlinable](instance) )
 
       case _ =>
         None
@@ -347,7 +347,7 @@ object inlining:
         arguments.last.absolve match
           case '[element] => factoryType.absolve match
             case '[stdlib] =>
-              val instance = element0.asInstanceOf[Inlinable { type Self = element }]
+              val instance = Universal.cast[Inlinable { type Self = element }](element0)
 
               ' {
                   def parseElement(): element = ${instance.parse(reader)}
@@ -355,8 +355,8 @@ object inlining:
                   val builder = factory.newBuilder
                   val foci = infer[Foci[Json.Focus]]
                   val focused = foci.active
-                  val parser = $reader.rawParser.asInstanceOf[Parser]
-                  val ptactic = $reader.rawTactic.asInstanceOf[Tactic[Parse.Error]]
+                  val parser = Universal.cast[Parser]($reader.rawParser)
+                  val ptactic = Universal.cast[Tactic[Parse.Error]]($reader.rawTactic)
                   parser.directOpenArray()(using ptactic)
                   var index = 0
                   var continue = parser.directElementFirst()(using ptactic)
@@ -371,7 +371,7 @@ object inlining:
                     index += 1
                     continue = parser.directElementNext()(using ptactic)
 
-                  builder.result().asInstanceOf[collection]
+                  Universal.cast[collection](builder.result())
                 }
 
       case _ =>
@@ -458,7 +458,7 @@ object inlining:
         else if fieldType =:= Type[Float] then Term(0.0f)
         else if fieldType =:= Type[Boolean] then Term(false)
         else fieldType.absolve match
-          case '[fieldType] => '{null.asInstanceOf[fieldType]}
+          case '[fieldType] => '{Universal.cast[fieldType](null)}
 
       // A slot, its definition and its reference are one value.
       val slots: List[Definition.Val] = List.range(0, arity).map: index =>
@@ -494,7 +494,7 @@ object inlining:
             else
               resolve[fieldType](cache) match
                 case Some(instance0) =>
-                  instance0.asInstanceOf[Inlinable { type Self = fieldType }].absent(tactic)
+                  Universal.cast[Inlinable { type Self = fieldType }](instance0).absent(tactic)
 
                 case None =>
                   ' {
@@ -522,7 +522,7 @@ object inlining:
                   case None =>
                     resolve[fieldType](cache) match
                       case Some(instance0) =>
-                        instance0.asInstanceOf[Inlinable { type Self = fieldType }]
+                        Universal.cast[Inlinable { type Self = fieldType }](instance0)
                         . parse(reader)
 
                       case None =>
@@ -620,7 +620,7 @@ object inlining:
         // brace that became visible only after a refill.
         val opaque: Term of Int =
           ' {
-              val name = Json.Reader.keyNameOf($reader.asInstanceOf[AnyRef])
+              val name = Json.Reader.keyNameOf(Universal.cast[AnyRef]($reader))
               if name == null then -2 else ${namedChain('{name.nn}, 0)}
             }
 
@@ -672,7 +672,7 @@ object inlining:
                   ' {
                       val declared = wisteria.internal.default[product, fieldType]($position)
 
-                      if !declared.absent then declared.asInstanceOf[fieldType]
+                      if !declared.absent then Universal.cast[fieldType](declared)
                       else Json.Parsable.focusing($foci, $key.tt)($absent)
                     } )
 
@@ -688,8 +688,8 @@ object inlining:
         val foci = infer[Foci[Json.Focus]]
         val focused = foci.active
         val tactic = infer[Tactic[Json.Error]]
-        val parser = $reader.rawParser.asInstanceOf[Parser]
-        val ptactic = $reader.rawTactic.asInstanceOf[Tactic[Parse.Error]]
+        val parser = Universal.cast[Parser]($reader.rawParser)
+        val ptactic = Universal.cast[Tactic[Parse.Error]]($reader.rawTactic)
         ${body('foci, 'focused, 'tactic, 'parser, 'ptactic)}
       }
 
@@ -757,7 +757,8 @@ object inlining:
             printings(index) match
               case Printing.Seam(encodable) =>
                 ' {
-                    val codec = $encodable.asInstanceOf[fieldType is anticipation.Encodable in Json]
+                    val codec = Universal.cast[fieldType is anticipation.Encodable in Json]
+                      ( $encodable )
                     val tree = Json.unseal(codec.encoded($typed))
 
                     if Json.Printable.present(tree) then
@@ -769,7 +770,7 @@ object inlining:
                   }
 
               case Printing.Generated(instance) =>
-                val typedInstance = instance.asInstanceOf[Inlinable { type Self = fieldType }]
+                val typedInstance = Universal.cast[Inlinable { type Self = fieldType }](instance)
 
                 ' {
                     ${opening(index, written)}
@@ -794,11 +795,11 @@ object inlining:
       case Type.Applied(_, arguments*) =>
         arguments.last.absolve match
           case '[element] =>
-            val instance = element0.asInstanceOf[Inlinable { type Self = element }]
+            val instance = Universal.cast[Inlinable { type Self = element }](element0)
 
             ' {
                 // The opaque prelude collections erase to their stdlib counterparts.
-                val elements = $value.asInstanceOf[Iterable[element]].iterator
+                val elements = Universal.cast[Iterable[element]]($value).iterator
                 Json.Printable.writeAscii($out, "[")
                 def write(element: element): Unit = ${instance.write('element, out)}
 
@@ -830,7 +831,7 @@ object inlining:
     if tpe =:= Type[value].dealias then generatedPrintable[value]
     else tpe.absolve match
       case '[formless] =>
-        '{${generatedPrintable[formless]}.asInstanceOf[value is Json.Printable]}
+        '{Universal.cast[value is Json.Printable](${generatedPrintable[formless]})}
 
   private def generatedPrintable[value: Lucid]: Macro[(value is Json.Printable)] =
     val cache: Cache = PrintingCache()
@@ -846,7 +847,7 @@ object inlining:
     if !root.prints || runtime then
       halt(m"${Type[value].show} has no generated printer; use its `Encodable in Json`")
 
-    val instance = root.asInstanceOf[Inlinable { type Self = value }]
+    val instance = Universal.cast[Inlinable { type Self = value }](root)
     val name = Type[value].dealias.show.s
 
     ' {
@@ -870,7 +871,7 @@ object inlining:
     if tpe =:= Type[value].dealias then generatedParsable[value]
     else tpe.absolve match
       case '[formless] =>
-        '{${generatedParsable[formless]}.asInstanceOf[value is Json.Parsable]}
+        '{Universal.cast[value is Json.Parsable](${generatedParsable[formless]})}
 
   private def generatedParsable[value: Lucid]: Macro[(value is Json.Parsable)] =
     val cache: Cache = Cache()
@@ -891,7 +892,7 @@ object inlining:
           `derived` rather than `Inlinable.parsable`
         """
 
-    val instance = root.asInstanceOf[Inlinable { type Self = value }]
+    val instance = Universal.cast[Inlinable { type Self = value }](root)
     val name = Type[value].dealias.show.s
 
     ' {
@@ -902,7 +903,7 @@ object inlining:
               // every use casts from the neutral carrier afresh.
               $ {
                   cache.roots(name) = 'self.untyped
-                  within(cache)(instance.parse('{reader0.asInstanceOf[Json.Reader]}))
+                  within(cache)(instance.parse('{Universal.cast[Json.Reader](reader0)}))
                 }
 
         // Sealed per the codec-thunk pattern, like the staged instances: the

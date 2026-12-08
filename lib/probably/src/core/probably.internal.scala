@@ -198,7 +198,7 @@ object internal:
     handle[test, Unit]('{pure[test]($test)}, predicate, '{(trial: Trial[test]) => ()}, true, captureChecked)
 
   private def captureChecked(using Quotes): Boolean =
-    val context = quotes.asInstanceOf[scala.quoted.runtime.impl.QuotesImpl].ctx
+    val context = Universal.cast[scala.quoted.runtime.impl.QuotesImpl](quotes).ctx
     dotty.tools.dotc.config.Feature.ccEnabled(using context)
 
   def pure[test](test: Test[test]): Test[test] = test
@@ -297,9 +297,9 @@ object internal:
     // the runner has workers: the traversal carries on and a worker runs it later. `check`
     // (its value flows onward) and an assertion from a unit compiled without capture checking
     // always run inline.
-    if discard && !selected then ().asInstanceOf[result]
+    if discard && !selected then Universal.cast[result](())
     else if discard && verified && runner.queued then
       runner.defer(test.id, () => execute())
-      ().asInstanceOf[result]
+      Universal.cast[result](())
     else
       execute()

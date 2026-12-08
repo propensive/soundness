@@ -107,7 +107,7 @@ object OpenApi:
         def lookup(components: Components, name: Text): Optional[value] =
           map(components).at(name) match
             case found: Ref => Unset
-            case found      => found.asInstanceOf[Optional[value]]
+            case found      => Universal.cast[Optional[value]](found)
 
   // Which map in `Components` holds a kind of component, and under what pointer prefix
   trait Componental extends Typeclass.Pure:
@@ -133,7 +133,7 @@ object OpenApi:
           abort(OpenApi.Error(OpenApi.Error.Reason.UnsupportedRef(reference)))
 
       case value =>
-        value.asInstanceOf[value]
+        Universal.cast[value](value)
 
   object Parameter:
     object In:
@@ -347,18 +347,18 @@ object OpenApi:
   // already a string) becomes the string JSON requires.
   private[apoplexy] def translate(node: Yaml.Ast): Json.Ast =
     if node.isNull || node.isAbsent then Json.Ast(Json.JsonNull)
-    else if node.isBoolean then Json.Ast(node.asInstanceOf[Boolean])
-    else if node.isLong then Json.Ast(node.asInstanceOf[Long])
-    else if node.isDouble then Json.Ast(node.asInstanceOf[Double])
-    else if node.isBcd then Json.Ast(Bcd.adopt(node.asInstanceOf[scala.Array[Double]]))
-    else if node.isString then Json.Ast(node.asInstanceOf[String])
+    else if node.isBoolean then Json.Ast(Universal.cast[Boolean](node))
+    else if node.isLong then Json.Ast(Universal.cast[Long](node))
+    else if node.isDouble then Json.Ast(Universal.cast[Double](node))
+    else if node.isBcd then Json.Ast(Bcd.adopt(Universal.cast[scala.Array[Double]](node)))
+    else if node.isString then Json.Ast(Universal.cast[String](node))
     else if node.isArray then
       val elements = Array.tabulate[Any](node.arrayLength): index =>
         translate(node.arrayElement(index))
 
       Json.Ast.arr(elements)
     else
-      val entries = node.asInstanceOf[Array[Any]]
+      val entries = Universal.cast[Array[Any]](node)
       val size = node.objectSize
 
       def key(index: Int): String = (entries.readUnchecked(index*2): Matchable) match

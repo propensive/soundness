@@ -672,7 +672,7 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
           withWorktree: worktree ?=>
             val hash = commitFile(t"a", t"a\n", t"first")
             val entry = worktree.treeAt(worktree.commitAt(hash).tree).head.or(abort(Git.Error(Git.Error.Reason.Unexpected)))
-            String(worktree.blobAt(entry.hash).asInstanceOf[scala.Array[Byte]], "UTF-8").nn.tt
+            String(Universal.cast[scala.Array[Byte]](worktree.blobAt(entry.hash)), "UTF-8").nn.tt
         .assert(_ == t"a\n")
 
       // ----- compare-and-swap ----------------------------------------------------

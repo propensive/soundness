@@ -58,7 +58,7 @@ object CrLf:
           cursor.hold:
             val start = cursor.mark
 
-            if !cursor.finished && cursor.seek(Cr.toByte.asInstanceOf[cursor.addressable.Operand])
+            if !cursor.finished && cursor.seek(Universal.cast[cursor.addressable.Operand](Cr.toByte))
             then cursor.grab(start, cursor.mark).also:
               cursor.next()
 
@@ -67,6 +67,6 @@ object CrLf:
               else cursor.next()
             else if cursor.mark == start then Unset else cursor.grab(start, cursor.mark)
 
-      framed.asInstanceOf[Iterator[Text]^{input, this}]
+      Universal.cast[Iterator[Text]^{input, this}](framed)
 
 sealed trait CrLf

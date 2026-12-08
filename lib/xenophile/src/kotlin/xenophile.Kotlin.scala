@@ -99,8 +99,8 @@ object Kotlin:
 
     // Unwraps a facade returned from an adapted lambda, so Kotlin/Java receives the raw value.
     def dispatch(result: Any | Null): Object | Null = result match
-      case facade: Facade => facade.raw.asInstanceOf[Object | Null]
-      case other          => other.asInstanceOf[Object | Null]
+      case facade: Facade => Universal.cast[Object | Null](facade.raw)
+      case other          => Universal.cast[Object | Null](other)
 
     // The invocation handler behind a functional-interface proxy: `equals`/`hashCode`/`toString`
     // answer locally; everything else (the single abstract method) forwards to the lambda.
@@ -131,7 +131,7 @@ object Kotlin:
       val argumentList = java.util.ArrayList[AnyRef]()
 
       arguments.foreach: argument =>
-        argumentList.add(argument.asInstanceOf[AnyRef])
+        argumentList.add(Universal.cast[AnyRef](argument))
         ()
 
       handle.nn.invokeWithArguments(argumentList)

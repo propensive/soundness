@@ -85,7 +85,7 @@ private[octogenarian] object Merging:
   private def terminated(line: Text): Text = if line.ends(t"\n") then line else t"$line\n"
 
   private def binary(data: Data): Boolean =
-    val array = data.asInstanceOf[scala.Array[Byte]]
+    val array = Universal.cast[scala.Array[Byte]](data)
 
     def recur
       ( index: Int )

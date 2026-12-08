@@ -1599,7 +1599,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests"):
         test(m"a document of another schema is rejected"):
           val bytes = Launcher.encode(Launcher.Message.ExitStatus(7)).to[List].stdlib.toArray
           bytes(6) = (bytes(6) ^ 0x01).toByte
-          Launcher.decode(bytes.asInstanceOf[Array[Byte]]).absent
+          Launcher.decode(Universal.cast[Array[Byte]](bytes)).absent
         . check(_ == true)
 
         test(m"readDocument takes exactly one document from a stream"):

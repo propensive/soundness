@@ -196,7 +196,7 @@ object Tests extends Suite("acme", m"Chaparral tests"):
     val context = jns.SSLContext.getInstance("TLS").nn
     context.init(null, scala.Array(trustManager), java.security.SecureRandom())
     val socket = context.getSocketFactory.nn.createSocket("127.0.0.1", port).nn
-    val secure = socket.asInstanceOf[jns.SSLSocket]
+    val secure = Universal.cast[jns.SSLSocket](socket)
 
     try
       val parameters = secure.getSSLParameters.nn
@@ -876,7 +876,8 @@ object Tests extends Suite("acme", m"Chaparral tests"):
           // (an `OCTET STRING` of a `SEQUENCE` of a `[0]`, each with two octets of header).
           val factory = java.security.cert.CertificateFactory.getInstance("X.509").nn
           val pem = java.io.ByteArrayInputStream(leaf.pem.serialize.s.getBytes("US-ASCII"))
-          val parsed = factory.generateCertificate(pem).nn.asInstanceOf[java.security.cert.X509Certificate]
+          val parsed = Universal.cast[java.security.cert.X509Certificate]
+            ( factory.generateCertificate(pem).nn )
           val extension = parsed.getExtensionValue("2.5.29.35").nn
           val encoder = java.util.Base64.getUrlEncoder.nn.withoutPadding.nn
           val key = encoder.encodeToString(java.util.Arrays.copyOfRange(extension, 6, extension.length)).nn

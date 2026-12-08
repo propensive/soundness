@@ -217,9 +217,9 @@ object Atomizer:
           // underlying is always a proper type (typically a named reference), so this
           // cannot recurse unboundedly.
           if runtimeClass(tpe).getName.nn.endsWith("LazyRef") then
-            val context = quotes.asInstanceOf[scala.quoted.runtime.impl.QuotesImpl].ctx
-            val lazyRef = tpe.asInstanceOf[dotty.tools.dotc.core.Types.LazyRef]
-            encodeType(out, lazyRef.ref(using context).asInstanceOf[TypeRepr], binders)
+            val context = Universal.cast[scala.quoted.runtime.impl.QuotesImpl](quotes).ctx
+            val lazyRef = Universal.cast[dotty.tools.dotc.core.Types.LazyRef](tpe)
+            encodeType(out, Universal.cast[TypeRepr](lazyRef.ref(using context)), binders)
           else
             throw Unencodable(s"type ${runtimeClass(tpe).getName}")
 
@@ -609,7 +609,7 @@ object Atomizer:
               case classDef: ClassDef =>
                 classDef.parents.map:
                   case tpt: TypeTree => tpt.tpe
-                  case parent        => parent.asInstanceOf[Term].tpe
+                  case parent        => Universal.cast[Term](parent).tpe
 
               case _ => scala.Nil
 

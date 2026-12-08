@@ -272,7 +272,7 @@ object Globe extends Runnable:
     say(scene.setting.text)
     val property: Class[?] = Class.forName("abscission.Prop").nn
     val prop: Any = property.getDeclaredConstructor().nn.newInstance()
-    say(prop.asInstanceOf[Prop].name)
+    say(Universal.cast[Prop](prop).name)
     say(classOf[Mask].getDeclaredConstructor().nn.newInstance().nn.text)
     say(Universal.toString(java.util.EnumSet.of(Season.Winter, Season.Summer).nn))
     val tally: { def +(more: Int): Int } = Tally(1)
@@ -296,7 +296,7 @@ object Globe extends Runnable:
 
     say(String.valueOf(Universal.eq(input.readObject().nn, Humour.Phlegmatic)).nn)
     say(Universal.toString(input.readObject().nn))
-    say(input.readObject().nn.asInstanceOf[Letter].opened)
+    say(Universal.cast[Letter](input.readObject().nn).opened)
     Universal.toString(transcript)
 
   // What a test calls the closed world's own `Globe` through, since `Runnable` is the JDK's,

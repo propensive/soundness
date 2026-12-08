@@ -79,7 +79,8 @@ object Markdown:
         // The non-consume `accept` crosses to the consuming factory as a
         // neutral reference; each accept delivers a single-use stream.
         Parser.parse:
-          stream.asInstanceOf[AnyRef].asInstanceOf[(zephyrine.Stream[Text] over zephyrine.Credit)^]
+          Universal.cast[(zephyrine.Stream[Text] over zephyrine.Credit)^]
+            ( Universal.cast[AnyRef](stream) )
 
   // FIXME: This implementation needs to be cleaned up
   private def url(text: Text): Text =

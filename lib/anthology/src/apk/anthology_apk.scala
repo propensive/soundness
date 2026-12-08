@@ -65,8 +65,8 @@ object apkOptions:
     def appliesTo(format: Artifact): Boolean = format == Apk || format == Dex
 
     def edit(format: Artifact, settings: Any): Any = format match
-      case Dex => settings.asInstanceOf[DexConfiguration].copy(minApi = level)
-      case _   => settings.asInstanceOf[Apk.Configuration].copy(minApi = level)
+      case Dex => Universal.cast[DexConfiguration](settings).copy(minApi = level)
+      case _   => Universal.cast[Apk.Configuration](settings).copy(minApi = level)
 
   def targetApi(level: Int): Toolchain.Setting = apk(_.copy(targetApi = level))
   def packageName(name: Text): Toolchain.Setting = apk(_.copy(packageName = name))

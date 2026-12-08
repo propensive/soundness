@@ -428,7 +428,7 @@ object internal:
           val tactic = Term.summon[Tactic[errorType]].or:
             halt(24, 11, m"There is no available handler for ${Type[errorType].show}")
 
-          '{$tactic.contramap($function(_).asInstanceOf[errorType])}.untyped
+          '{$tactic.contramap(error => Universal.cast[errorType]($function(error)))}.untyped
 
     applyTactics[context, result](body.term, tactics)
 
@@ -457,7 +457,7 @@ object internal:
               val tactics: List[Term] = errors.map: _ =>
                 ' {
                     tactic.contramap: error =>
-                      Recovery.Escape[result]($function(error).asInstanceOf[result])
+                      Recovery.Escape[result](Universal.cast[result]($function(error)))
                   }
 
                 . untyped

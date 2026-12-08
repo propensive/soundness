@@ -79,7 +79,7 @@ extension (interval: denominative.Interval)
   inline def unsafeAttested[within](within: within)(using erased unsafe: vacuous.Unsafe)
   :   prepositional.`in`[denominative.Interval, within.type] =
 
-    interval.asInstanceOf[prepositional.`in`[denominative.Interval, within.type]]
+    Universal.cast[prepositional.`in`[denominative.Interval, within.type]](interval)
 
 extension [self](value: self)(using applicable: denominative.Applicable { type Self = self })
   // `defines` and `confine` duplicate the (one-line) `rudiments.Deindex` bodies rather than
@@ -91,7 +91,7 @@ extension [self](value: self)(using applicable: denominative.Applicable { type S
   :   vacuous.Optional[prepositional.`in`[applicable.Operand, value.type]] =
 
     if applicable.contains(value, index)
-    then index.asInstanceOf[prepositional.`in`[applicable.Operand, value.type]]
+    then Universal.cast[prepositional.`in`[applicable.Operand, value.type]](index)
     else vacuous.Unset
 
   // Duplicated for the same reason as `confine`.
@@ -100,21 +100,21 @@ extension [self](value: self)(using applicable: denominative.Applicable { type S
   :   vacuous.Optional[result] =
 
     if applicable.contains(value, index)
-    then lambda(index.asInstanceOf[prepositional.`in`[applicable.Operand, value.type]])
+    then lambda(Universal.cast[prepositional.`in`[applicable.Operand, value.type]](index))
     else vacuous.Unset
 
   // Re-declared like the rest of the group; see `rudiments.unsafeAttested` for the discipline.
   def unsafeAttested(index: applicable.Operand)(using erased unsafe: vacuous.Unsafe)
   :   prepositional.`in`[applicable.Operand, value.type] =
 
-    index.asInstanceOf[prepositional.`in`[applicable.Operand, value.type]]
+    Universal.cast[prepositional.`in`[applicable.Operand, value.type]](index)
 
   inline def unsafeAttested[result](index: applicable.Operand)
     ( inline lambda: prepositional.`in`[applicable.Operand, value.type] => result )
     ( using erased unsafe: vacuous.Unsafe )
   :   result =
 
-    lambda(index.asInstanceOf[prepositional.`in`[applicable.Operand, value.type]])
+    lambda(Universal.cast[prepositional.`in`[applicable.Operand, value.type]](index))
 
 
   // The index parameter is typed directly as `applicable.Operand` (not a bounded type

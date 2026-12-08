@@ -461,8 +461,8 @@ object Instrumenter:
       val (module, instance) = runtime(loader)
 
       val drained: java.util.Map[String, Array[Array[Long]]] =
-        module.getMethod("drain").nn.invoke(instance)
-        . asInstanceOf[java.util.Map[String, Array[Array[Long]]]]
+        Universal.cast[java.util.Map[String, Array[Array[Long]]]]:
+          module.getMethod("drain").nn.invoke(instance)
 
       val reached: ListBuffer[Reached] = ListBuffer()
 

@@ -46,7 +46,7 @@ object Set extends scala.caps.Pure:
   // `of` is a plain method, not `inline`: inline expansion of the cast inside capturing
   // lambdas crashes the capture checker's boxer (boxDeeply assertion).
   private[proscenium] def of[element](set: sci.Set[element]): Set[element] =
-    set.asInstanceOf[Set[element]]
+    Universal.cast[Set[element]](set)
 
   def apply[element](elements: element*): Set[element] = of(sci.Set(elements*))
   def empty[element]: Set[element] = of(sci.Set.empty[element])
@@ -76,7 +76,7 @@ object Set extends scala.caps.Pure:
           sci.Set.newBuilder[element].mapResult(of(_))
 
   extension [element](set: Set[element])
-    inline def stdlib: sci.Set[element] = set.asInstanceOf[sci.Set[element]]
+    inline def stdlib: sci.Set[element] = Universal.cast[sci.Set[element]](set)
 
   // Lifting and unlifting for macros; see `List`'s companion for the full rationale
   // (public `from` splice, backticked pattern types, unlift limited to produced shapes).

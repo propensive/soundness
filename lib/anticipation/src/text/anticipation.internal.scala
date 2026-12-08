@@ -49,13 +49,13 @@ object internal:
   object Text:
     // `caps.Pure` is an erased marker, so `Text` still erases to `String`; this cast is a
     // runtime no-op that lets the capture checker treat `Text` as a pure type.
-    private inline def make(string: String): Text = string.asInstanceOf[Text]
+    private inline def make(string: String): Text = Universal.cast[Text](string)
 
     def apply(string: String): Text = make(string)
-    def apply(chars: Array[Char]^{}): Text = make(String(chars.asInstanceOf[scala.Array[Char]]))
+    def apply(chars: Array[Char]^{}): Text = make(String(Universal.cast[scala.Array[Char]](chars)))
 
     def apply(bytes: Array[Byte]^{}): Text =
-      make(String(bytes.asInstanceOf[scala.Array[Byte]], StandardCharsets.US_ASCII))
+      make(String(Universal.cast[scala.Array[Byte]](bytes), StandardCharsets.US_ASCII))
 
     // The text of a primitive value, as the JVM writes it. For a `Double` or a `Float` that is the
     // shortest decimal which reads back as exactly the value: what a machine-readable format
@@ -69,7 +69,7 @@ object internal:
     def apply(double: Double): Text = make(String.valueOf(double).nn)
     def apply(char: Char): Text = make(String.valueOf(char).nn)
 
-    extension (text: Text) inline def s: String = text.asInstanceOf[String]
+    extension (text: Text) inline def s: String = Universal.cast[String](text)
 
     given zeroic: Text is Zeroic:
       inline def zero: Text = "".tt
@@ -149,5 +149,5 @@ object internal:
 
     given typeable: Typeable[Text]:
       def unapply(value: Any): Option[value.type & Text] = value.asMatchable match
-        case string: String => Some(make(string).asInstanceOf[value.type & Text])
+        case string: String => Some(Universal.cast[value.type & Text](make(string)))
         case _              => None

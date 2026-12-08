@@ -1596,7 +1596,7 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
         val factory = jsc.CertificateFactory.getInstance("X.509").nn
         val bytes = ji.ByteArrayInputStream(Array.unsafeJvm(certificate.in[Der].data))
 
-        factory.generateCertificate(bytes).nn.asInstanceOf[jsc.X509Certificate]
+        Universal.cast[jsc.X509Certificate](factory.generateCertificate(bytes).nn)
 
       def publicKey(certificate: Certificate): js.PublicKey = parse(certificate).getPublicKey.nn
 
@@ -1900,15 +1900,15 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
         val loopback = java.net.InetAddress.getLoopbackAddress
 
         val serverSocket =
-          serverContext.getServerSocketFactory.nn.createServerSocket(0, 1, loopback).nn
-          . asInstanceOf[jns.SSLServerSocket]
+          Universal.cast[jns.SSLServerSocket]:
+            serverContext.getServerSocketFactory.nn.createServerSocket(0, 1, loopback).nn
 
         serverSocket.setSoTimeout(10000)
         val failure = juc.CompletableFuture[Text]()
 
         val runnable: Runnable = () =>
           try
-            val socket = serverSocket.accept().nn.asInstanceOf[jns.SSLSocket]
+            val socket = Universal.cast[jns.SSLSocket](serverSocket.accept().nn)
             try
               socket.setSoTimeout(10000)
               socket.startHandshake()
@@ -1923,8 +1923,8 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
         val outcome: Text =
           try
             val socket =
-              clientContext.getSocketFactory.nn.createSocket(loopback, serverSocket.getLocalPort).nn
-              . asInstanceOf[jns.SSLSocket]
+              Universal.cast[jns.SSLSocket]:
+                clientContext.getSocketFactory.nn.createSocket(loopback, serverSocket.getLocalPort).nn
 
             try
               socket.setSoTimeout(10000)

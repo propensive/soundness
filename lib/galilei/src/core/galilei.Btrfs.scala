@@ -67,7 +67,7 @@ object Btrfs:
   def unapply[plane](path: Path on plane)(using FilesystemBackend on plane)
   :   Option[Path on plane over Btrfs] =
 
-    if storageFormat(path) == t"btrfs" then Some(path.asInstanceOf[Path on plane over Btrfs])
+    if storageFormat(path) == t"btrfs" then Some(Universal.cast[Path on plane over Btrfs](path))
     else None
 
   // A btrfs subvolume, named by the directory it is rooted at (issue #567). Btrfs partitions
@@ -87,7 +87,7 @@ object Ext4:
   def unapply[plane](path: Path on plane)(using FilesystemBackend on plane)
   :   Option[Path on plane over Ext4] =
 
-    if storageFormat(path) == t"ext4" then Some(path.asInstanceOf[Path on plane over Ext4])
+    if storageFormat(path) == t"ext4" then Some(Universal.cast[Path on plane over Ext4](path))
     else None
 
 sealed trait Ext4 extends Attributed
@@ -96,7 +96,7 @@ object Apfs:
   def unapply[plane](path: Path on plane)(using FilesystemBackend on plane)
   :   Option[Path on plane over Apfs] =
 
-    if storageFormat(path) == t"apfs" then Some(path.asInstanceOf[Path on plane over Apfs])
+    if storageFormat(path) == t"apfs" then Some(Universal.cast[Path on plane over Apfs](path))
     else None
 
 sealed trait Apfs extends CreationTimed, Attributed
@@ -105,7 +105,7 @@ object Ntfs:
   def unapply[plane](path: Path on plane)(using FilesystemBackend on plane)
   :   Option[Path on plane over Ntfs] =
 
-    if storageFormat(path) == t"ntfs" then Some(path.asInstanceOf[Path on plane over Ntfs])
+    if storageFormat(path) == t"ntfs" then Some(Universal.cast[Path on plane over Ntfs](path))
     else None
 
 sealed trait Ntfs extends CreationTimed, Attributed

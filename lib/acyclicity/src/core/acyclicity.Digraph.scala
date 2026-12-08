@@ -265,7 +265,7 @@ final class Digraph[node] private[acyclicity]
       case Left(_)  => abort(Dag.Error(Dag.Error.Reason.Cyclic))
       case Right(_) => Dag.unchecked(adjacency)
 
-  override def equals(other: Any): Boolean = other.asInstanceOf[Matchable] match
+  override def equals(other: Any): Boolean = Universal.cast[Matchable](other) match
     case that: Digraph[?] => adjacency == that.adjacency
     case _                => false
 

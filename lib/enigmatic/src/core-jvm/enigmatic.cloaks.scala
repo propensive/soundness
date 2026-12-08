@@ -165,7 +165,7 @@ private[enigmatic] class VeiledOffHeapCloak extends Cloak, caps.SharedCapability
   private val random = js.SecureRandom()
   // Stored as the frozen form: a bare mutable `Array` field would carry a fresh read
   // capability, which this shared-capability class's classifier forbids.
-  private val keyBytes: Array[Byte]^{} = freshKey().asInstanceOf[Array[Byte]^{}]
+  private val keyBytes: Array[Byte]^{} = Universal.cast[Array[Byte]^{}](freshKey())
 
   def cloak(bytes: scala.Array[Byte]): Secret^{this} =
     val nonce = new scala.Array[Byte](12)
@@ -173,7 +173,7 @@ private[enigmatic] class VeiledOffHeapCloak extends Cloak, caps.SharedCapability
 
     val ciphertext =
       aes[scala.Array[Byte]]
-        ( keyBytes.asInstanceOf[scala.Array[Byte]], jc.Cipher.ENCRYPT_MODE, nonce )
+        ( Universal.cast[scala.Array[Byte]](keyBytes), jc.Cipher.ENCRYPT_MODE, nonce )
         ( _.doFinal(bytes).nn )
 
     ju.Arrays.fill(bytes, 0.toByte)
@@ -194,11 +194,11 @@ private[enigmatic] class VeiledOffHeapCloak extends Cloak, caps.SharedCapability
           val cleartext: Array[Byte]^{} =
             try
               aes[Array[Byte]^{}]
-                ( keyBytes.asInstanceOf[scala.Array[Byte]], jc.Cipher.DECRYPT_MODE, nonce )
-                ( _.doFinal(recovered).nn.asInstanceOf[Array[Byte]^{}] )
+                ( Universal.cast[scala.Array[Byte]](keyBytes), jc.Cipher.DECRYPT_MODE, nonce )
+                (value =>  Universal.cast[Array[Byte]^{}](value.doFinal(recovered).nn) )
             finally ju.Arrays.fill(recovered, 0.toByte)
 
-          val cleartext0 = cleartext.asInstanceOf[scala.Array[Byte]]
+          val cleartext0 = Universal.cast[scala.Array[Byte]](cleartext)
           try block(cleartext0) finally ju.Arrays.fill(cleartext0, 0.toByte)
 
     cleanable(secret, arena, segment)

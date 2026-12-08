@@ -50,7 +50,7 @@ import vacuous.*
 opaque type Pattern <: Tree = Tree
 
 object Pattern extends scala.caps.Pure:
-  private def wrap(tree: tpd.Tree): Pattern = tree.asInstanceOf[Pattern]
+  private def wrap(tree: tpd.Tree): Pattern = Universal.cast[Pattern](tree)
 
   private def wildcard(tree: tpd.Tree): Boolean = tree match
     case ident: tpd.Ident => ident.name == StdNames.nme.WILDCARD
@@ -104,9 +104,9 @@ object Pattern extends scala.caps.Pure:
 
     extension (bind: Bind)
       def symbol(using Quotes): Symbol.Field =
-        wrapSymbol(bind.rawTree.symbol(using context)).asInstanceOf[Symbol.Field]
+        Universal.cast[Symbol.Field](wrapSymbol(bind.rawTree.symbol(using context)))
 
-      def pattern: Pattern = wrap(bind.rawTree.asInstanceOf[tpd.Bind].body)
+      def pattern: Pattern = wrap(Universal.cast[tpd.Bind](bind.rawTree).body)
 
   // A pattern which matches what another does, where it is also a value of a type:
   // `_: Text`, or an extractor whose argument's type the scrutinee is tested for.
@@ -123,8 +123,8 @@ object Pattern extends scala.caps.Pure:
     def unapply(pattern: Typed): (Pattern, Type) = (pattern.pattern, pattern.ascription)
 
     extension (typed: Typed)
-      def pattern: Pattern = wrap(typed.rawTree.asInstanceOf[tpd.Typed].expr)
-      def ascription: Type = wrapType(typed.rawTree.asInstanceOf[tpd.Typed].tpt.tpe)
+      def pattern: Pattern = wrap(Universal.cast[tpd.Typed](typed.rawTree).expr)
+      def ascription: Type = wrapType(Universal.cast[tpd.Typed](typed.rawTree).tpt.tpe)
 
   // A pattern which matches what any of several patterns does, `first | second`.
   opaque type Alternatives <: Pattern = Pattern
@@ -137,11 +137,11 @@ object Pattern extends scala.caps.Pure:
       positioned(tpd.Alternative(List.iterator(patterns).map(_.rawTree).toList))
 
     def unapplySeq(pattern: Alternatives): Some[scala.Seq[Pattern]] =
-      Some(pattern.rawTree.asInstanceOf[tpd.Alternative].trees.map(wrap(_)))
+      Some(Universal.cast[tpd.Alternative](pattern.rawTree).trees.map(wrap(_)))
 
     extension (alternatives: Alternatives)
       def patterns: List[Pattern] =
-        List.from(alternatives.rawTree.asInstanceOf[tpd.Alternative].trees.map(wrap(_)))
+        List.from(Universal.cast[tpd.Alternative](alternatives.rawTree).trees.map(wrap(_)))
 
   // A pattern which takes a value apart with an `unapply` method, `Some(value)`: the term for
   // the method, and a pattern for each part it yields. Matched with its patterns written out,
@@ -154,17 +154,17 @@ object Pattern extends scala.caps.Pure:
     given test: TypeTest[Optional[Tree], Extractor] = shapeTest(_.isInstanceOf[tpd.UnApply])
 
     def unapplySeq(pattern: Extractor): (Term, scala.Seq[Pattern]) =
-      (pattern.function, pattern.rawTree.asInstanceOf[tpd.UnApply].patterns.map(wrap(_)))
+      (pattern.function, Universal.cast[tpd.UnApply](pattern.rawTree).patterns.map(wrap(_)))
 
     extension (extractor: Extractor)
-      def function: Term = wrapTerm(extractor.rawTree.asInstanceOf[tpd.UnApply].fun)
+      def function: Term = wrapTerm(Universal.cast[tpd.UnApply](extractor.rawTree).fun)
 
       def patterns: List[Pattern] =
-        List.from(extractor.rawTree.asInstanceOf[tpd.UnApply].patterns.map(wrap(_)))
+        List.from(Universal.cast[tpd.UnApply](extractor.rawTree).patterns.map(wrap(_)))
 
       // The given instances which the `unapply` method was passed.
       def implicits: List[Term] =
-        List.from(extractor.rawTree.asInstanceOf[tpd.UnApply].implicits.map(wrapTerm(_)))
+        List.from(Universal.cast[tpd.UnApply](extractor.rawTree).implicits.map(wrapTerm(_)))
 
   // A pattern which matches a value equal to that of a term: a literal, `case 1`, or a stable
   // name, `case None`.

@@ -129,8 +129,8 @@ private[galilei] object PointerMapping:
   // empty file is not mapped at all: `mmap` refuses a length of zero, and there is nothing to
   // load.
   def apply(name: String, extent: Long): Optional[PointerMapping] =
-    val nowhere = null.asInstanceOf[Ptr[Byte]]
-    val failed = mman.MAP_FAILED.asInstanceOf[Ptr[Byte]]
+    val nowhere = Universal.cast[Ptr[Byte]](null)
+    val failed = Universal.cast[Ptr[Byte]](mman.MAP_FAILED)
 
     if extent == 0L then new PointerMapping(nowhere, 0L) else
       // The mapping is made within the zone which holds the C string, but the capability over
@@ -157,7 +157,7 @@ extends PointerTerrain(first, initial), FilesystemBackend.Hold:
   private val extent: juca.AtomicLong = juca.AtomicLong(initial)
 
   // Not `.nn`: the origin of an empty holding, which is not mapped, is null.
-  override protected def origin: Ptr[Byte] = start.get.asInstanceOf[Ptr[Byte]]
+  override protected def origin: Ptr[Byte] = Universal.cast[Ptr[Byte]](start.get)
   override def size: Long = extent.get
 
   override def slice(offset: Long, length: Long): zephyrine.Terrain =
@@ -236,8 +236,8 @@ extends PointerTerrain(first, initial), FilesystemBackend.Hold:
       try unistd.close(descriptor) finally PointerHolding.held.remove(name)
 
 private[galilei] object PointerHolding:
-  val nowhere: Ptr[Byte] = null.asInstanceOf[Ptr[Byte]]
-  val failed: Ptr[Byte] = mman.MAP_FAILED.asInstanceOf[Ptr[Byte]]
+  val nowhere: Ptr[Byte] = Universal.cast[Ptr[Byte]](null)
+  val failed: Ptr[Byte] = Universal.cast[Ptr[Byte]](mman.MAP_FAILED)
 
   // The files this process holds, by name. The lock on a file is a POSIX record lock, as the
   // JVM's is, so that the two exclude each other; but such a lock belongs to the process, and

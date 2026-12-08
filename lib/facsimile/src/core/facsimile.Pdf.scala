@@ -301,7 +301,7 @@ object Pdf:
         // A `match`, not `.let`: the frozen member of the `Optional` union freshens under
         // `let`'s type-variable instantiation.
         def encodingTable(name: Optional[Text]): Optional[Array[Char]^{}] =
-          name.asInstanceOf[Matchable] match
+          Universal.cast[Matchable](name) match
             case t"WinAnsiEncoding"  => PdfEncoding.winAnsi: Array[Char]^{}
             case t"MacRomanEncoding" => PdfEncoding.macRoman: Array[Char]^{}
             case t"StandardEncoding" => PdfEncoding.standard: Array[Char]^{}

@@ -143,7 +143,7 @@ object internal:
         // `Play in Json`. Scanning scopes rather than the whole classpath is what keeps the
         // rendering honest: an alias is only worth preferring where it is in scope to be written.
         val imported = importsInScope.filter(_.wildcard).map: imp =>
-          imp.term.asInstanceOf[core.Types.Type].termSymbol
+          Universal.cast[core.Types.Type](imp.term).termSymbol
 
         // This unit's own package, so that a module's aliases apply within the module which
         // declares them, without it having to import itself.
@@ -251,7 +251,7 @@ object internal:
     decl.info match
       case alias: Types.TypeAlias => renamed(alias.alias) match
         case Some(ref) =>
-          Syntax(ref.asInstanceOf[TypeRepr]) match
+          Syntax(Universal.cast[TypeRepr](ref)) match
             // Add both forms so the same import path can shorten references
             // to either the type itself or its companion (e.g. `Textual` and
             // `Textual.verse` both resolve via `import soundness.*`).
@@ -266,7 +266,7 @@ object internal:
       // a type nested in such an object (`zephyrine.Parse.Error`) kept its package (#2596).
       case info if decl.isTerm => info.widenExpr match
         case ref: Types.TermRef if ref.symbol.is(Flags.Module) =>
-          Syntax(ref.asInstanceOf[TypeRepr]) match
+          Syntax(Universal.cast[TypeRepr](ref)) match
             case Syntax.Value(designator) => List(designator)
             case _                        => Nil
 

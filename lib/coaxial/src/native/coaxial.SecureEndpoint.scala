@@ -74,7 +74,7 @@ object SecureEndpoint:
         // A connect BIO resolves and opens its socket internally, so neither a local-interface
         // bind nor per-socket `options` can be applied; both are ignored (as `listenUdp`
         // ignores `interface`).
-        val nullPtr = null.asInstanceOf[Ptr[Byte]]
+        val nullPtr = Universal.cast[Ptr[Byte]](null)
         val context = libssl.SSL_CTX_new(libssl.TLS_client_method())
         if context == null then abort(Socket.Error(Socket.Error.Reason.Handshake))
 
@@ -92,7 +92,7 @@ object SecureEndpoint:
 
           try
             val sslHolder = stackalloc[Ptr[Byte]]()
-            libcrypto.BIO_ctrl(bio, BIO_C_GET_SSL, 0L, sslHolder.asInstanceOf[Ptr[Byte]])
+            libcrypto.BIO_ctrl(bio, BIO_C_GET_SSL, 0L, Universal.cast[Ptr[Byte]](sslHolder))
             val ssl = !sslHolder
             if ssl == null then throw ji.IOException("TLS: BIO_get_ssl failed: "+opensslError())
 
@@ -102,7 +102,7 @@ object SecureEndpoint:
               // SNI lets the server select its certificate (OpenSSL copies the name)...
               libssl.SSL_ctrl
                 ( ssl, SSL_CTRL_SET_TLSEXT_HOSTNAME, TLSEXT_NAMETYPE_host_name,
-                  host.asInstanceOf[Ptr[Byte]] )
+                  Universal.cast[Ptr[Byte]](host) )
 
               // ...and `SSL_set1_host` then checks that certificate against the hostname
               // during the handshake (skipped only when verification is off).
@@ -111,7 +111,7 @@ object SecureEndpoint:
 
               val target =
                 toCString(endpoint.host.s+":"+endpoint.port.tt.s)(using zone)
-              libcrypto.BIO_ctrl(bio, BIO_C_SET_CONNECT, 0L, target.asInstanceOf[Ptr[Byte]])
+              libcrypto.BIO_ctrl(bio, BIO_C_SET_CONNECT, 0L, Universal.cast[Ptr[Byte]](target))
 
             // Resolve, connect and handshake in one step; with `SSL_VERIFY_PEER` set, an
             // untrusted or mismatched certificate fails here.

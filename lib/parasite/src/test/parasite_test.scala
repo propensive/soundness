@@ -394,7 +394,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
 
       test(m"Offer with a null value completes the promise"):
         val promise = Promise[Text]()
-        promise.offer(null.asInstanceOf[Text])
+        promise.offer(Universal.cast[Text](null))
         promise.complete
       . assert(_ == true)
 
@@ -539,7 +539,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
 
       test(m"Async strand completing with null delivers null"):
         supervise:
-          async(null.asInstanceOf[Text]).await().asInstanceOf[AnyRef]
+          Universal.cast[AnyRef](async(Universal.cast[Text](null)).await())
       . assert(_ == null)
 
       test(m"Task with side effect produces effect"):

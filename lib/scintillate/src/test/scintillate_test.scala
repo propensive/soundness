@@ -138,7 +138,7 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
     :   jns.SSLSocket =
 
       val socket = context.getSocketFactory.nn.createSocket("127.0.0.1", port).nn
-      val secure = socket.asInstanceOf[jns.SSLSocket]
+      val secure = Universal.cast[jns.SSLSocket](socket)
       val parameters = secure.getSSLParameters.nn
 
       val names: ju.List[jns.SNIServerName] =
@@ -785,7 +785,7 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
             socket.getOutputStream.nn.flush()
             val response = String(socket.getInputStream.nn.readAllBytes().nn, "US-ASCII").tt
             val peer = socket.getSession.nn.getPeerCertificates.nn(0).nn
-            val number = peer.asInstanceOf[jsc.X509Certificate].getSerialNumber.nn
+            val number = Universal.cast[jsc.X509Certificate](peer).getSerialNumber.nn
             val serial = Universal.toString(number).tt
             (replaced, serial, response.contains(t"served"))
           finally socket.close()

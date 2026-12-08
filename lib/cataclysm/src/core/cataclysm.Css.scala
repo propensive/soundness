@@ -200,7 +200,7 @@ object Css:
 
     given converter: [value] => (convertible: value is Css.Convertible)
     =>  Conversion[value, Value of convertible.Topic] = instance =>
-      Value(convertible.value(instance)).asInstanceOf[Value of convertible.Topic]
+      Universal.cast[Value of convertible.Topic](Value(convertible.value(instance)))
 
   // Render a number for CSS, dropping a redundant `.0` (so `12px`, not `12.0px`).
   // Values are rounded to six decimal places first, so unit conversions (e.g. a

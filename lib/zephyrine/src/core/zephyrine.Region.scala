@@ -75,14 +75,14 @@ object Region:
     val size = addressable.storageSize(storage)
     val start = offset.max(0).min(size)
     val end = limit.max(start).min(size)
-    val region: Region[medium] = storage.asInstanceOf[AnyRef]
-    lambda(region)(Interval.zerary(start, end).asInstanceOf[Interval in region.type])
+    val region: Region[medium] = Universal.cast[AnyRef](storage)
+    lambda(region)(Universal.cast[Interval in region.type](Interval.zerary(start, end)))
 
   extension [medium](region: Region[medium])(using addressable: medium is Addressable)
     // Total: only branded ordinals are accepted, and only the trusted combinators produce them.
     inline def apply(index: Ordinal in region.type): addressable.Operand =
       val ordinal: Ordinal = index
-      addressable.storageAddress(region.asInstanceOf[addressable.Storage], ordinal.n0)
+      addressable.storageAddress(Universal.cast[addressable.Storage](region), ordinal.n0)
 
     inline def visit(range: Interval in region.type)
       ( inline lambda: (Ordinal in region.type) => Unit )
@@ -129,13 +129,13 @@ object Region:
       val interval: Interval = range
 
       addressable.materialize
-        ( region.asInstanceOf[addressable.Storage], interval.start.n0, interval.size )
+        ( Universal.cast[addressable.Storage](region), interval.start.n0, interval.size )
 
     inline def cloneTo(range: Interval in region.type)(target: addressable.Target): Unit =
       val interval: Interval = range
 
       addressable.cloneStorage
-        (region.asInstanceOf[addressable.Storage], interval.start.n0, interval.size)(target)
+        (Universal.cast[addressable.Storage](region), interval.start.n0, interval.size)(target)
 
     // Copies as much of `range` as fits in `space` — the minimum of the two sizes, returned —
     // so the operation is total by construction.
@@ -148,8 +148,8 @@ object Region:
       val count = source.size.min(dest.size)
 
       addressable.transfer
-        ( region.asInstanceOf[addressable.Storage], source.start.n0,
-          slate.asInstanceOf[addressable.Storage], dest.start.n0, count )
+        ( Universal.cast[addressable.Storage](region), source.start.n0,
+          Universal.cast[addressable.Storage](slate), dest.start.n0, count )
 
       count
 
@@ -158,11 +158,11 @@ object Region:
     // back responsibility for bounds. Unannotated, like `Stream.storage`: the cast launders
     // the capture, and the `Unsafe` gate marks the responsibility boundary.
     inline def unsafeRaw(using Unsafe): addressable.Storage =
-      region.asInstanceOf[addressable.Storage]
+      Universal.cast[addressable.Storage](region)
 
     // The only branded-ordinal producer, for the trusted combinators above.
     private inline def ordinal(inline n: Int): Ordinal in region.type =
-      Ordinal.zerary(n).asInstanceOf[Ordinal in region.type]
+      Universal.cast[Ordinal in region.type](Ordinal.zerary(n))
 
   // A bounded borrow of a byte region's raw storage, for the JDK and engine APIs that take an
   // `(array, offset, length)` triple — `OutputStream.write`, `ByteBuffer.wrap`,
@@ -176,4 +176,4 @@ object Region:
     :   result =
 
       val interval: Interval = range
-      lambda(region.asInstanceOf[scala.Array[Byte]], interval.start.n0, interval.size)
+      lambda(Universal.cast[scala.Array[Byte]](region), interval.start.n0, interval.size)

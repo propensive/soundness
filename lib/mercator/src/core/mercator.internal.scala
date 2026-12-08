@@ -96,19 +96,18 @@ object internal:
                 // parameter directly into the splice (`'lambda`) would reify it as a boxed `Expr`
                 // hole that does not conform to its unboxed `value ->{any} value2` type under
                 // capture checking.
-                $ {
-                    val v: (Text, Type) = "v".tt -> Type[functor[value]]
-                    val l: (Text, Type) = "l".tt -> Type.untyped[value => value2]
-
-                    val function = Term.lambda(v, l)(Type[functor[value2]]): (v, l) =>
-                      Term.Apply(Term.TypeApply(v.select(mapMethod), Type[value2]), l)
-
-                    function.narrow[(functor[value], value => value2) => functor[value2]]
-                  }
-
                 // The cast keeps the function from being applied where it is written, which
                 // would put `lambda` back in the method's own body.
-                . asInstanceOf[(functor[value], value => value2) => functor[value2]]
+                Universal.cast[(functor[value], value => value2) => functor[value2]]:
+                  $ {
+                      val v: (Text, Type) = "v".tt -> Type[functor[value]]
+                      val l: (Text, Type) = "l".tt -> Type.untyped[value => value2]
+
+                      val function = Term.lambda(v, l)(Type[functor[value2]]): (v, l) =>
+                        Term.Apply(Term.TypeApply(v.select(mapMethod), Type[value2]), l)
+
+                      function.narrow[(functor[value], value => value2) => functor[value2]]
+                    }
                 . apply(value, lambda)
           }
 
@@ -141,17 +140,16 @@ object internal:
                 // As in `Functor.apply`: build `(v, l) => v.flatMap(l)` and apply it at the
                 // quote level, so the capturing `lambda` never crosses a splice boundary as a
                 // boxed `Expr` hole (which capture checking rejects).
-                $ {
-                    val v: (Text, Type) = "v".tt -> Type[monad[value]]
-                    val l: (Text, Type) = "l".tt -> Type.untyped[value => monad[value2]]
+                Universal.cast[(monad[value], value => monad[value2]) => monad[value2]]:
+                  $ {
+                      val v: (Text, Type) = "v".tt -> Type[monad[value]]
+                      val l: (Text, Type) = "l".tt -> Type.untyped[value => monad[value2]]
 
-                    val function = Term.lambda(v, l)(Type[monad[value2]]): (v, l) =>
-                      Term.Apply(Term.TypeApply(v.select(flatMapMethod), Type[value2]), l)
+                      val function = Term.lambda(v, l)(Type[monad[value2]]): (v, l) =>
+                        Term.Apply(Term.TypeApply(v.select(flatMapMethod), Type[value2]), l)
 
-                    function.narrow[(monad[value], value => monad[value2]) => monad[value2]]
-                  }
-
-                . asInstanceOf[(monad[value], value => monad[value2]) => monad[value2]]
+                      function.narrow[(monad[value], value => monad[value2]) => monad[value2]]
+                    }
                 . apply(value, lambda)
           }
 

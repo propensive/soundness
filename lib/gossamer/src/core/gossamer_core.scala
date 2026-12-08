@@ -150,11 +150,11 @@ extension [textual](text: textual)
     ( using cuttable: textual is Cuttable by delimiter )
   :   List[textual] { type Occupied = true } =
 
-    // The proof is spelt as a refinement of the list rather than `& Populated` (the same type,
-    // one subtype further down): pattern inference binds `case List(a, b) =>` on a refinement
-    // but approximates an intersection scrutinee's element to `Any`.
-    cuttable.cut(text, delimiter, if limit <= 0 then Int.MaxValue else limit)
-    . asInstanceOf[List[textual] { type Occupied = true }]
+    Universal.cast[List[textual] { type Occupied = true }]:
+      // The proof is spelt as a refinement of the list rather than `& Populated` (the same type,
+      // one subtype further down): pattern inference binds `case List(a, b) =>` on a refinement
+      // but approximates an intersection scrutinee's element to `Any`.
+      cuttable.cut(text, delimiter, if limit <= 0 then Int.MaxValue else limit)
 
 // One `Traversable`-driven block serves every receiver: the native shapes (`List`, `Chain`,
 // `Sequence`, …) through their own instances, and external `Iterable`s through the blanket

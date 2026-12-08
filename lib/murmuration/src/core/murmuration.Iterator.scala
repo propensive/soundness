@@ -359,11 +359,12 @@ trait Iterator[+element] extends Stateful:
 
           if pending == null then
             if source.advance()
-            then current0 = innerTraversable.traverse(lambda(source.current)).asInstanceOf[AnyRef]
+            then current0 = Universal.cast[AnyRef]
+              ( innerTraversable.traverse(lambda(source.current)) )
             else searching = false
           else
             // [iterator-inner] the untyped field read back as the exclusive iterator it holds
-            val exclusive = pending.asInstanceOf[Iterator[element2]^]
+            val exclusive = Universal.cast[Iterator[element2]^](pending)
 
             if exclusive.advance() then
               head = exclusive.current

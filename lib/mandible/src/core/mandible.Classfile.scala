@@ -62,7 +62,7 @@ object Classfile:
   // `Method#bytecode`, which raises the same error.
   def apply(data: Data): Classfile raises Error =
     try
-      val model = jlc.ClassFile.of().nn.parse(data.asInstanceOf[scala.Array[Byte]]).nn
+      val model = jlc.ClassFile.of().nn.parse(Universal.cast[scala.Array[Byte]](data)).nn
       model.attributes.nn
       model.methods.nn
       new Classfile(model)

@@ -63,7 +63,7 @@ extension (consume stream: (Stream[Data] over Credit)^)
   def compress[format <: Compressor](using compression: format is Compression, buffering: Buffering)
   :   (Stream[Data] over Credit)^ =
 
-    stream.viaDuct(compression.compressor()).asInstanceOf[(Stream[Data] over Credit)^]
+    Universal.cast[(Stream[Data] over Credit)^](stream.viaDuct(compression.compressor()))
 
   def decompress[format <: Compressor]
     ( using compression: format is Compression,
@@ -71,7 +71,7 @@ extension (consume stream: (Stream[Data] over Credit)^)
             tactic:      Tactic[Compression.Error] )
   :   (Stream[Data] over Credit)^ =
 
-    stream.viaDuct(compression.decompressor()).asInstanceOf[(Stream[Data] over Credit)^]
+    Universal.cast[(Stream[Data] over Credit)^](stream.viaDuct(compression.decompressor()))
 
 extension (stream: Chain[Data])
   def compress[compression <: Compressor: Compression]: Chain[Data] =

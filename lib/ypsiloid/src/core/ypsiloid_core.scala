@@ -105,12 +105,12 @@ private[ypsiloid] object YamlEmitter:
 
           val child: Yaml.Ast =
             if mapping then
-              scalar(builder, collection(index*2).asInstanceOf[Yaml.Ast])
+              scalar(builder, Universal.cast[Yaml.Ast](collection(index*2)))
               builder.append(':')
-              collection(index*2 + 1).asInstanceOf[Yaml.Ast]
+              Universal.cast[Yaml.Ast](collection(index*2 + 1))
             else
               builder.append('-')
-              collection(index).asInstanceOf[Yaml.Ast]
+              Universal.cast[Yaml.Ast](collection(index))
 
           // The value after a `key:` or `- ` marker: inline when scalar or empty, otherwise on
           // the following lines, indented one step deeper.

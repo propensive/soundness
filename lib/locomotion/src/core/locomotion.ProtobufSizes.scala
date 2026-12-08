@@ -40,7 +40,7 @@ import rudiments.*
 object ProtobufSizes:
   // Reasserts the capability of a size table that travelled as a neutral carrier, for the
   // generated printers spliced into user modules; inline for the reason `ProtobufParser.of` is.
-  inline def of(carrier: AnyRef): ProtobufSizes^ = carrier.asInstanceOf[ProtobufSizes^]
+  inline def of(carrier: AnyRef): ProtobufSizes^ = Universal.cast[ProtobufSizes^](carrier)
 
   // One table per thread, reused by every `print` on it, so a print allocates nothing but
   // its output. A print that finds the thread's table in use — a seam's `Encodable` printing
@@ -49,10 +49,10 @@ object ProtobufSizes:
   // `acquire`, the one point a table is reached from, and only by the `print` that holds it
   // until `release`.
   private val local: ThreadLocal[AnyRef] =
-    ThreadLocal.withInitial { () => ProtobufSizes().asInstanceOf[AnyRef] }.nn
+    ThreadLocal.withInitial { () => Universal.cast[AnyRef](ProtobufSizes()) }.nn
 
   private[locomotion] def acquire(): ProtobufSizes^ =
-    val table = local.get.nn.asInstanceOf[ProtobufSizes^]
+    val table = Universal.cast[ProtobufSizes^](local.get.nn)
 
     if table.busy then ProtobufSizes() else
       table.busy = true
@@ -109,7 +109,7 @@ final class ProtobufSizes() extends caps.ExclusiveCapability, caps.Stateful:
   // The casts re-assert the exclusivity the field's type forgets, as `Scribe`'s writes do: the
   // arrays are reached only through this (exclusive) table.
   update def set(slot: Int, size: Int): Unit =
-    sizes.asInstanceOf[scala.Array[Int]^](slot) = size
+    Universal.cast[scala.Array[Int]^](sizes)(slot) = size
 
   update def record(size: Int): Unit = set(reserve(), size)
 
@@ -133,7 +133,7 @@ final class ProtobufSizes() extends caps.ExclusiveCapability, caps.Stateful:
       System.arraycopy(scratch, 0, bigger, 0, used)
       scratch = bigger
 
-    val end = Scribe.utf8Into(scratch.asInstanceOf[scala.Array[Byte]^], used, string, 0)
+    val end = Scribe.utf8Into(Universal.cast[scala.Array[Byte]^](scratch), used, string, 0)
     val length = end - used
     record(used)
     record(length)
@@ -151,7 +151,7 @@ final class ProtobufSizes() extends caps.ExclusiveCapability, caps.Stateful:
       System.arraycopy(stashes, 0, bigger, 0, stashed)
       stashes = bigger
 
-    stashes.asInstanceOf[scala.Array[AnyRef | Null]^](stashed) = value
+    Universal.cast[scala.Array[AnyRef | Null]^](stashes)(stashed) = value
     stashed += 1
 
   update def unstash(): AnyRef =

@@ -453,10 +453,10 @@ object Acme:
 
     // The daemon's body must be a pure context function, so the step crosses into it as an
     // `AnyRef` rim (the recipe `SocketServer` uses for its handler).
-    val step0: AnyRef = (() => step()).asInstanceOf[AnyRef]
+    val step0: AnyRef = Universal.cast[AnyRef](() => step())
 
     daemon[Async.Error]:
-      val step1 = step0.asInstanceOf[() => Long]
+      val step1 = Universal.cast[() => Long](step0)
       while !stopped.get() do snooze(step1().toDouble*Milli(Second))
 
     Certified(identities, files, stopped)

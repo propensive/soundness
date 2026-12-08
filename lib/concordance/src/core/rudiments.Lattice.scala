@@ -52,12 +52,12 @@ final class Lattice[brand] @scala.annotation.publicInBinary private[rudiments]
   inline def row(y: Int): Optional[Interval in brand] =
     if y < 0 || y >= height then Unset else
       val start = offset + y*stride
-      Interval.zerary(start, start + width).asInstanceOf[Interval in brand]
+      Universal.cast[Interval in brand](Interval.zerary(start, start + width))
 
   // The linear position of `(x, y)`, or `Unset` outside the lattice.
   inline def point(x: Int, y: Int): Optional[Ordinal in brand] =
     if x < 0 || x >= width || y < 0 || y >= height then Unset
-    else Ordinal.zerary(offset + y*stride + x).asInstanceOf[Ordinal in brand]
+    else Universal.cast[Ordinal in brand](Ordinal.zerary(offset + y*stride + x))
 
   // Every row in order, as its index and branded interval.
   inline def rows(inline lambda: (Int, Interval in brand) => Unit): Unit =
@@ -65,7 +65,7 @@ final class Lattice[brand] @scala.annotation.publicInBinary private[rudiments]
 
     while y < height do
       val start = offset + y*stride
-      lambda(y, Interval.zerary(start, start + width).asInstanceOf[Interval in brand])
+      lambda(y, Universal.cast[Interval in brand](Interval.zerary(start, start + width)))
       y += 1
 
 extension [collection: Countable](value: collection)

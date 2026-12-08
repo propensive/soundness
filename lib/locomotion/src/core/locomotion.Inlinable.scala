@@ -78,7 +78,7 @@ object Inlinable:
     private lazy val loaded: Option[Stager] =
       try
         val implementation = Class.forName("locomotion.InlinableStager$Implementation$").nn
-        Some(implementation.getField("MODULE$").nn.get(null).nn.asInstanceOf[Stager])
+        Some(Universal.cast[Stager](implementation.getField("MODULE$").nn.get(null).nn))
       catch case _: ClassNotFoundException | _: LinkageError => None
 
     def summon[field: Lucid](using Quotes): Option[Inlinable] = loaded.flatMap(_.summon[field])
@@ -333,12 +333,12 @@ object Inlinable:
       '{ProtobufPrinter.of($printer).raw($value)}
 
     def parse(reader: Term of (? <: ProtobufReader))(using Quotes, Lucid[Data]): Term of Data =
-      '{$reader.data()}.asInstanceOf[Term of Data]
+      Universal.cast[Term of Data]('{$reader.data()})
 
   given iterable: [collection <: Iterable, element]
   =>  ( element0: element is Inlinable )
   =>  ( collection[element] is Inlinable ) =
-    IterableInlinable[element](element0).asInstanceOf[collection[element] is Inlinable]
+    Universal.cast[collection[element] is Inlinable](IterableInlinable[element](element0))
 
 // The term-level counterpart of `Protobuf.Parsable`: a typeclass whose
 // methods are macro-time code generators. An instance receives a `Term` of

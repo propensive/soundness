@@ -116,7 +116,7 @@ object InterpreterTests extends Suite("cli-interpreter", m"Commandline interpret
       // does not expose (`locate` seeks the first match); the given's `Topic` is known to
       // be `Commandline` by construction.
       test(m"`-vvv` records one occurrence of `-v` per character"):
-        clustering.interpret(Cli.arguments(List(t"-vvv"))).asInstanceOf[Commandline]
+        Universal.cast[Commandline](clustering.interpret(Cli.arguments(List(t"-vvv"))))
         . parameters.to[List].bind:
             (key, _) => if Flag('v', repeatable = true).matches(key) then List(key()) else Nil
       . assert(_ == List(t"-v", t"-v", t"-v"))

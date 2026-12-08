@@ -279,7 +279,7 @@ object Dissector extends Diagnostician:
       locals = scala.Nil
       subject = -1
 
-      val context = quotes.asInstanceOf[scala.quoted.runtime.impl.QuotesImpl].ctx
+      val context = Universal.cast[scala.quoted.runtime.impl.QuotesImpl](quotes).ctx
       val owner: String = site.owner.s
 
       val ownerClass: Symbol =
@@ -289,8 +289,8 @@ object Dissector extends Diagnostician:
       // The public `Symbol#tree` of a class loaded from TASTy has no method bodies; the
       // compiler's own `rootTree` unpickles the whole class.
       val root: Tree =
-        ownerClass.asInstanceOf[dotty.tools.dotc.core.Symbols.ClassSymbol].rootTree(using context)
-        . asInstanceOf[Tree]
+        Universal.cast[Tree]:
+          Universal.cast[dotty.tools.dotc.core.Symbols.ClassSymbol](ownerClass).rootTree(using context)
 
       def spanned(tree: Tree): Boolean =
         harmlessly(tree.pos.start == site.start && tree.pos.end == site.end).or(false)
@@ -332,7 +332,7 @@ object Dissector extends Diagnostician:
         import dotty.tools.dotc.ast.{tpd, untpd}
         import dotty.tools.dotc.core.StdNames.nme
 
-        val context2 = context.withOwner(owner.asInstanceOf[dotty.tools.dotc.core.Symbols.Symbol])
+        val context2 = context.withOwner(Universal.cast[dotty.tools.dotc.core.Symbols.Symbol](owner))
 
         def before(tree: Tree): Boolean =
           harmlessly(tree.pos.end <= site.start).or(false)
@@ -344,24 +344,24 @@ object Dissector extends Diagnostician:
         def imports(statements: scala.List[Tree]): scala.List[Statement] =
           statements.flatMap:
             case tree@Import(_, _) if before(tree) =>
-              val original = tree.asInstanceOf[tpd.Import]
+              val original = Universal.cast[tpd.Import](tree)
 
               val selectors = original.selectors.filter: selector =>
                 selector.isGiven || !selector.isWildcard
 
               if selectors.isEmpty then scala.Nil else
                 scala.List:
-                  tpd.Import(original.expr, selectors)(using context2).asInstanceOf[Statement]
+                  Universal.cast[Statement](tpd.Import(original.expr, selectors)(using context2))
 
             case _ =>
               scala.Nil
 
         def givens(symbol: Symbol): scala.List[Statement] =
-          val reference = Ref(symbol).asInstanceOf[tpd.Tree]
+          val reference = Universal.cast[tpd.Tree](Ref(symbol))
           given dotty.tools.dotc.util.SourceFile = context2.source
           val selector = untpd.ImportSelector(untpd.Ident(nme.EMPTY))
           val importing = tpd.Import(reference, scala.List(selector))(using context2)
-          scala.List(importing.asInstanceOf[Statement])
+          scala.List(Universal.cast[Statement](importing))
 
         enclosing.reverse.flatMap:
           case tree@PackageClause(_, statements) =>
@@ -439,7 +439,7 @@ object Dissector extends Diagnostician:
                     else '{Dissector.inspect[t](recorder, ${Expr(id)}, $expr)}.asTerm
 
                 def live(term: Term): Term = term.tpe.widen.asType.absolve match
-                  case '[t] => '{value.asInstanceOf[t]}.asTerm
+                  case '[t] => '{Universal.cast[t](value)}.asTerm
 
                 def captured(term: Term): Term =
                   val name: String = term.symbol.name
@@ -447,7 +447,7 @@ object Dissector extends Diagnostician:
                   val index: Expr[Int] = Expr(locals.indexOf(name))
 
                   term.tpe.widen.asType.absolve match
-                    case '[t] => '{captures($index).asInstanceOf[t]}.asTerm
+                    case '[t] => '{Universal.cast[t](captures($index))}.asTerm
 
                 def accessible(symbol: Symbol): Boolean =
                   !symbol.flags.is(Flags.Private) && !symbol.flags.is(Flags.Protected)
@@ -579,9 +579,9 @@ object Dissector extends Diagnostician:
 
                                       val contrast: Expr[Unit] =
                                         if rightType <:< leftType
-                                        then sides[l]('leftValue, '{rightValue.asInstanceOf[l]})
+                                        then sides[l]('leftValue, '{Universal.cast[l](rightValue)})
                                         else if leftType <:< rightType
-                                        then sides[r]('{leftValue.asInstanceOf[r]}, 'rightValue)
+                                        then sides[r]('{Universal.cast[r](leftValue)}, 'rightValue)
                                         else '{()}
 
                                       val test: Expr[Boolean] =

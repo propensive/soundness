@@ -70,7 +70,7 @@ trait Cbor2:
       type Form = Cbor
 
       def encoded(value: value): Cbor =
-        value.let(_.asInstanceOf[inner]).let(encodable.encode(_)).or(ast(Ast(Unset)))
+        value.let(Universal.cast[inner](_)).let(encodable.encode(_)).or(ast(Ast(Unset)))
 
   // The `optionalityOptions` policies, captured at resolution: an absent key (or a wire
   // `undefined`, which is literally `Unset`) and a wire `null` read as `Unset` unless strict,
@@ -116,14 +116,15 @@ trait Cbor2:
   // `value { type Form = Cbor }` so the cast is a no-op at runtime.
   given aggregableIn: [value: Decodable in Cbor] => (tactic: Tactic[Cbor.Error])
   =>  ( ((value in Cbor) is Aggregable by Data)^{tactic} ) =
-    Cbor.aggregable.map(_.as[value].asInstanceOf[value in Cbor])
+    Cbor.aggregable.map(element => Universal.cast[value in Cbor](element.as[value]))
 
   // The write-side mirror of `read[Play in Cbor]`: `play.in[Data over Cbor]` is the value's
   // CBOR bytes, encoded to the tree and serialized.
   given encodableOver: [value] => (encodable: (value is Encodable in Cbor)^)
   =>  ( (value is Encodable in (Data over Cbor))^{encodable} ) =
 
-    value => Cbor.Ast.encodable.encoded(encodable.encode(value).root).asInstanceOf[Data over Cbor]
+    value => Universal.cast[Data over Cbor]
+      ( Cbor.Ast.encodable.encoded(encodable.encode(value).root) )
 
   inline given encodable: [value] => value is Encodable in Cbor = summonFrom:
     case given (`value` is Encodable in Text) => value => ast(Ast(value.encode.s))
@@ -162,7 +163,7 @@ trait Cbor2:
       val failed = active && slots.spot{ slot => !slots(slot).ready }.present
       var slot = 0
 
-      if failed then null.asInstanceOf[derivation]
+      if failed then Universal.cast[derivation](null)
       else
         val arguments = Array.allocate[Any](slots.length)
         slot = 0
@@ -266,7 +267,7 @@ trait Cbor2:
               // tainted), so siblings keep accruing. Fail-fast scopes abort as before.
               if infer[Foci[Pointer]].active then
                 raise(Cbor.Error(Reason.Absent))
-                null.asInstanceOf[derivation]
+                Universal.cast[derivation](null)
               else
                 abort(Cbor.Error(Reason.Absent))
 
@@ -347,16 +348,16 @@ trait Cbor1 extends Cbor2:
         // path pulls the chain's cells as the parser needs them.
         bytes match
           case block #:: rest if rest.nil =>
-            parseDirect(CborParser(block), parsable).asInstanceOf[value in Cbor]
+            Universal.cast[value in Cbor](parseDirect(CborParser(block), parsable))
 
           case _ =>
-            parseDirect(CborParser(bytes), parsable).asInstanceOf[value in Cbor]
+            Universal.cast[value in Cbor](parseDirect(CborParser(bytes), parsable))
 
       // The stream crosses as a neutral reference (see `CborParser.aggregable`).
       override def accept(stream: (Stream[Data] over Credit)^): value in Cbor =
-        val moved: AnyRef = stream.asInstanceOf[AnyRef]
-        parseDirect(CborParser(moved.asInstanceOf[(Stream[Data] over Credit)^]), parsable)
-        . asInstanceOf[value in Cbor]
+        val moved: AnyRef = Universal.cast[AnyRef](stream)
+        Universal.cast[value in Cbor]:
+          parseDirect(CborParser(Universal.cast[(Stream[Data] over Credit)^](moved)), parsable)
 
   // Whole-`Data` direct read: when the entire content is already in hand,
   // parse it in place rather than wrapping it in a one-element stream.
@@ -367,14 +368,14 @@ trait Cbor1 extends Cbor2:
   =>  ( tactic: Tactic[Cbor.Error] )
   =>  ( (Data is Readable to (value in Cbor))^{parsable, tactic} ) =
 
-    data => parseDirect(CborParser(data), parsable).asInstanceOf[value in Cbor]
+    data => Universal.cast[value in Cbor](parseDirect(CborParser(data), parsable))
 
   // `in[Data over Cbor]`, printed directly wherever a `Printable` exists: above `Cbor2`'s
   // `encodableOver`, which builds the tree and serializes it.
   given encodableOverPrinted: [value] => (printable: (value is Cbor.Printable)^)
   =>  ( (value is Encodable in (Data over Cbor))^{printable} ) =
 
-    value => Printable.print(value).asInstanceOf[Data over Cbor]
+    value => Universal.cast[Data over Cbor](Printable.print(value))
 
   // The failing halves of the `codecs.strict` pairs in `object Cbor`: above `Cbor2`'s derived
   // entries, which they shadow for every type under the mode, and below the pairs, which take
@@ -429,11 +430,11 @@ object Cbor extends Cbor1, Dynamic:
     // callers that already hold a cached `java.lang.Long`, `String`, etc. and
     // want to avoid an auto-boxing round-trip through `apply`.
     private[breviloquence] inline def fromRef(value: AnyRef): Ast =
-      value.asInstanceOf[Ast]
+      Universal.cast[Ast](value)
 
     // Via `AnyRef`: the parameter's frozen-array union members freshen to an `any.rd` that
     // cannot flow back into the opaque union's own capture-free members.
-    def apply(value: CborTypes): Ast = value.asInstanceOf[AnyRef].asInstanceOf[Ast]
+    def apply(value: CborTypes): Ast = Universal.cast[Ast](Universal.cast[AnyRef](value))
 
     def map(keys: Array[Any]^{}, values: Array[Any]^{}): Ast =
       val count = keys.length
@@ -457,12 +458,12 @@ object Cbor extends Cbor1, Dynamic:
         Array.freeze(padded)
 
     def length(cbor: Ast): Int =
-      val array = cbor.asInstanceOf[scala.Array[AnyRef]]
+      val array = Universal.cast[scala.Array[AnyRef]](cbor)
       val count = array.length
-      if count > 0 && Universal.eq(array(count - 1).asInstanceOf[AnyRef], Sentinel) then count - 1
+      if count > 0 && Universal.eq(Universal.cast[AnyRef](array(count - 1)), Sentinel) then count - 1
       else count
 
-    def size(cbor: Ast): Int = cbor.asInstanceOf[Array[Any]^{}].length/2
+    def size(cbor: Ast): Int = Universal.cast[Array[Any]^{}](cbor).length/2
 
     // Encodes a CBOR node to its binary form (RFC 8949 major types), through `write` below:
     // integers take the shortest of the 1/2/4/8-byte head encodings, floats are always emitted
@@ -475,7 +476,7 @@ object Cbor extends Cbor1, Dynamic:
     private[breviloquence] def write(out: (Producer.Bytes)^, cbor: Cbor.Ast): Unit =
       opening(out, cbor)
 
-      if cbor.isTag then write(out, cbor.asInstanceOf[Cbor.Tag].value.asInstanceOf[Cbor.Ast])
+      if cbor.isTag then write(out, Universal.cast[Cbor.Ast](Universal.cast[Cbor.Tag](cbor).value))
       else if cbor.isArray then
         val count = cbor.elements
         var index = 0
@@ -496,15 +497,15 @@ object Cbor extends Cbor1, Dynamic:
     // A node's own bytes: the whole of a leaf, but only the head of an array, a map or a tag,
     // whose contents follow it. Returns the number of bytes written.
     private[breviloquence] def opening(out: (Producer.Bytes)^, cbor: Cbor.Ast): Int =
-      if cbor.isInteger then long(out, cbor.asInstanceOf[Long])
-      else if cbor.isFloat then double(out, cbor.asInstanceOf[Double])
-      else if cbor.isTextString then text(out, cbor.asInstanceOf[String])
+      if cbor.isInteger then long(out, Universal.cast[Long](cbor))
+      else if cbor.isFloat then double(out, Universal.cast[Double](cbor))
+      else if cbor.isTextString then text(out, Universal.cast[String](cbor))
 
       // `CborBytes` *is* the frozen array, so the erased storage needs no launder.
-      else if cbor.isByteString then bytes(out, cbor.asInstanceOf[Array[Byte]^{}])
+      else if cbor.isByteString then bytes(out, Universal.cast[Array[Byte]^{}](cbor))
 
       else if cbor.isBoolean then
-        out.push(if cbor.asInstanceOf[Boolean] then 0xF5.toByte else 0xF4.toByte)
+        out.push(if Universal.cast[Boolean](cbor) then 0xF5.toByte else 0xF4.toByte)
         1
 
       else if cbor.nullary then
@@ -516,7 +517,7 @@ object Cbor extends Cbor1, Dynamic:
         1
 
       else if cbor.isTag then
-        head(out, 6, cbor.asInstanceOf[Cbor.Tag].tag)
+        head(out, 6, Universal.cast[Cbor.Tag](cbor).tag)
 
       else if cbor.isArray then
         head(out, 4, cbor.elements.toLong)
@@ -586,7 +587,7 @@ object Cbor extends Cbor1, Dynamic:
     // map's keys and values, alternately; nothing for a leaf.
     private[breviloquence] def contents(cbor: Cbor.Ast): List[Cbor.Ast] =
       if cbor.isTag then
-        List(cbor.asInstanceOf[Cbor.Tag].value.asInstanceOf[Cbor.Ast])
+        List(Universal.cast[Cbor.Ast](Universal.cast[Cbor.Tag](cbor).value))
 
       else if cbor.isArray then
         List.range(0, cbor.elements).map(cbor.element(_))
@@ -604,9 +605,9 @@ object Cbor extends Cbor1, Dynamic:
       val builder = TextBuilder()
 
       def append(builder: TextBuilder, cbor: Cbor.Ast): Unit =
-        if cbor.isInteger then builder.append(cbor.asInstanceOf[Long])
+        if cbor.isInteger then builder.append(Universal.cast[Long](cbor))
         else if cbor.isFloat then
-          val double = cbor.asInstanceOf[Double]
+          val double = Universal.cast[Double](cbor)
 
           if double.isNaN then builder.append(t"NaN")
           else if double == Double.PositiveInfinity then builder.append(t"Infinity")
@@ -615,7 +616,7 @@ object Cbor extends Cbor1, Dynamic:
 
         else if cbor.isTextString then
           builder.append('"')
-          val text = cbor.asInstanceOf[String]
+          val text = Universal.cast[String](cbor)
           var index = 0
 
           // The escaped form is bound before it is appended: written as the block argument of
@@ -636,7 +637,7 @@ object Cbor extends Cbor1, Dynamic:
           builder.append('"')
 
         else if cbor.isByteString then
-          val bytes = cbor.asInstanceOf[scala.Array[Byte]]
+          val bytes = Universal.cast[scala.Array[Byte]](cbor)
           builder.append(t"h'")
           var index = 0
 
@@ -647,17 +648,17 @@ object Cbor extends Cbor1, Dynamic:
           builder.append('\'')
 
         else if cbor.isBoolean then
-          builder.append((cbor.asInstanceOf[Boolean]).tt)
+          builder.append((Universal.cast[Boolean](cbor)).tt)
         else if cbor.nullary then
           builder.append(t"null")
         else if cbor.unset then
           builder.append(t"undefined")
 
         else if cbor.isTag then
-          val tag = cbor.asInstanceOf[Cbor.Tag]
+          val tag = Universal.cast[Cbor.Tag](cbor)
           builder.append(tag.tag)
           builder.append('(')
-          append(builder, tag.value.asInstanceOf[Cbor.Ast])
+          append(builder, Universal.cast[Cbor.Ast](tag.value))
           builder.append(')')
 
         else if cbor.isArray then
@@ -699,7 +700,7 @@ object Cbor extends Cbor1, Dynamic:
       inline def isFloat: Boolean = cbor.isInstanceOf[Double]
       inline def isTextString: Boolean = cbor.isInstanceOf[String]
       inline def isBoolean: Boolean = cbor.isInstanceOf[Boolean]
-      inline def nullary: Boolean = Universal.eq(cbor.asInstanceOf[AnyRef], Cbor.CborNull)
+      inline def nullary: Boolean = Universal.eq(Universal.cast[AnyRef](cbor), Cbor.CborNull)
       inline def isTag: Boolean = cbor.isInstanceOf[Cbor.Tag]
 
       // Byte strings have runtime class `[B`; arrays/maps have `[Ljava/lang/Object;`.
@@ -710,11 +711,11 @@ object Cbor extends Cbor1, Dynamic:
       // when the logical element count is even).
       inline def isMap: Boolean =
         cbor.isInstanceOf[scala.Array[AnyRef]] &&
-          (cbor.asInstanceOf[scala.Array[?]].length & 1) == 0
+          (Universal.cast[scala.Array[?]](cbor).length & 1) == 0
 
       inline def isArray: Boolean =
         cbor.isInstanceOf[scala.Array[AnyRef]] &&
-          (cbor.asInstanceOf[scala.Array[?]].length & 1) == 1
+          (Universal.cast[scala.Array[?]](cbor).length & 1) == 1
 
       def primitive: Primitive =
         if isInteger then Primitive.Integer
@@ -739,16 +740,16 @@ object Cbor extends Cbor1, Dynamic:
       inline def elements: Int = Cbor.Ast.length(cbor)
       inline def entries: Int = Cbor.Ast.size(cbor)
 
-      def element(index: Int): Cbor.Ast = cbor.asInstanceOf[Array[Cbor.Ast]^{}].readUnchecked(index)
+      def element(index: Int): Cbor.Ast = Universal.cast[Array[Cbor.Ast]^{}](cbor).readUnchecked(index)
 
       inline def key(index: Int): Cbor.Ast =
-        cbor.asInstanceOf[Array[Cbor.Ast]^{}].readUnchecked(index*2)
+        Universal.cast[Array[Cbor.Ast]^{}](cbor).readUnchecked(index*2)
 
       inline def value(index: Int): Cbor.Ast =
-        cbor.asInstanceOf[Array[Cbor.Ast]^{}].readUnchecked(index*2 + 1)
+        Universal.cast[Array[Cbor.Ast]^{}](cbor).readUnchecked(index*2 + 1)
 
       def index(key: String): Int =
-        val array = cbor.asInstanceOf[Array[Any]^{}]
+        val array = Universal.cast[Array[Any]^{}](cbor)
         val count = array.length
         var index = 0
 
@@ -759,32 +760,32 @@ object Cbor extends Cbor1, Dynamic:
         -1
 
       def long: Long raises Cbor.Error =
-        if isInteger then cbor.asInstanceOf[Long]
-        else if isFloat then cbor.asInstanceOf[Double].toLong
+        if isInteger then Universal.cast[Long](cbor)
+        else if isFloat then Universal.cast[Double](cbor).toLong
         else expected(Primitive.Integer) yet 0L
 
       def double: Double raises Cbor.Error =
-        if isFloat then cbor.asInstanceOf[Double]
-        else if isInteger then cbor.asInstanceOf[Long].toDouble
+        if isFloat then Universal.cast[Double](cbor)
+        else if isInteger then Universal.cast[Long](cbor).toDouble
         else expected(Primitive.Float) yet 0.0
 
       def string: String raises Cbor.Error =
-        if isTextString then cbor.asInstanceOf[String] else expected(Primitive.TextString) yet ""
+        if isTextString then Universal.cast[String](cbor) else expected(Primitive.TextString) yet ""
 
       def byteString: Array[Byte]^{} raises Cbor.Error =
-        if isByteString then cbor.asInstanceOf[Array[Byte]^{}]
+        if isByteString then Universal.cast[Array[Byte]^{}](cbor)
         else expected(Primitive.ByteString) yet Array.empty[Byte]
 
       def boolean: Boolean raises Cbor.Error =
-        if isBoolean then cbor.asInstanceOf[Boolean] else expected(Primitive.Boolean) yet false
+        if isBoolean then Universal.cast[Boolean](cbor) else expected(Primitive.Boolean) yet false
 
       def tag: Cbor.Tag raises Cbor.Error =
-        if isTag then cbor.asInstanceOf[Cbor.Tag]
+        if isTag then Universal.cast[Cbor.Tag](cbor)
         else expected(Primitive.Tag) yet Cbor.Tag(0L, vacuous.Unset)
 
       def array: Array[Cbor.Ast]^{} raises Cbor.Error =
         if isArray then
-          val full = cbor.asInstanceOf[Array[Cbor.Ast]^{}]
+          val full = Universal.cast[Array[Cbor.Ast]^{}](cbor)
           val count = elements
 
           if count == full.length then full else Array.tabulate(count)(full.readUnchecked(_))
@@ -849,7 +850,7 @@ object Cbor extends Cbor1, Dynamic:
   =>  ( tactic: Tactic[Cbor.Error] )
   =>  ( (Data is Readable to (value in Cbor))^{tactic} ) =
 
-    (data: Data) => Chain(data).read[Cbor].as[value].asInstanceOf[value in Cbor]
+    (data: Data) => Universal.cast[value in Cbor](Chain(data).read[Cbor].as[value])
 
   given encodableOverDerived: [value]
   =>  ( derived: Codecs.Derived, printable: (value is Cbor.Printable)^ )
@@ -995,7 +996,7 @@ object Cbor extends Cbor1, Dynamic:
 
       protected def parseCarrier(reader: AnyRef): value
 
-      def parse(reader: Cbor.Reader^): value = parseCarrier(reader.asInstanceOf[AnyRef])
+      def parse(reader: Cbor.Reader^): value = parseCarrier(Universal.cast[AnyRef](reader))
 
     def apply[value](parser: (reader: Cbor.Reader^) => value)
     :   ((value is Cbor.Parsable)^{parser}) =
@@ -1028,10 +1029,10 @@ object Cbor extends Cbor1, Dynamic:
     // is capture-erased — and the capability is reasserted here, at the
     // audited point, exactly as the reader's own rim accessors do.
     def parseField[value](parsable: AnyRef, reader: AnyRef): value =
-      parsable.asInstanceOf[value is Cbor.Parsable].parse(reader.asInstanceOf[Cbor.Reader^])
+      Universal.cast[value is Cbor.Parsable](parsable).parse(Universal.cast[Cbor.Reader^](reader))
 
     def absentField[value](parsable: AnyRef)(using Tactic[Cbor.Error]): value =
-      parsable.asInstanceOf[value is Cbor.Parsable].absent()
+      Universal.cast[value is Cbor.Parsable](parsable).absent()
 
     // The parser a type generated once, into its companion, with `derives Cbor.Direct`.
     given declared: [value] => (direct: Cbor.Direct[value]) => value is Cbor.Parsable =
@@ -1046,7 +1047,7 @@ object Cbor extends Cbor1, Dynamic:
       protected def writeCarrier(value: value, out: AnyRef): Unit
 
       def write(value: value, out: Producer.Bytes^): Unit =
-        writeCarrier(value, out.asInstanceOf[AnyRef])
+        writeCarrier(value, Universal.cast[AnyRef](out))
 
     // The bridge from the AST world: the value's tree, encoded and written in place.
     def fromEncodable[value](encodable: (value is Encodable in Cbor)^)
@@ -1077,7 +1078,7 @@ object Cbor extends Cbor1, Dynamic:
     // The writers generated printers call: the producer travels as a neutral carrier, and is
     // reasserted here, at the audited point. Public because generated printers are spliced
     // into user modules.
-    private inline def of(out: AnyRef): Producer.Bytes^ = out.asInstanceOf[Producer.Bytes^]
+    private inline def of(out: AnyRef): Producer.Bytes^ = Universal.cast[Producer.Bytes^](out)
 
     def writeHead(out: AnyRef, major: Int, count: Int): Unit =
       Ast.head(of(out), major, count.toLong)
@@ -1100,7 +1101,7 @@ object Cbor extends Cbor1, Dynamic:
     // The call point for a nominal `Printable` in a field position of a generated printer (a
     // recursive record's own instance, or a hand-written one).
     def writeField[value](printable: AnyRef, value: value, out: AnyRef): Unit =
-      printable.asInstanceOf[value is Cbor.Printable].write(value, of(out))
+      Universal.cast[value is Cbor.Printable](printable).write(value, of(out))
 
   // The direct-printing counterpart of `Encodable in Cbor`: writes a value's bytes straight
   // into a byte producer, with no tree built. It is reached through `in[Data over Cbor]`, and
@@ -1256,22 +1257,22 @@ object Cbor extends Cbor1, Dynamic:
   =>  ( tactic: Tactic[Cbor.Error] )
   =>  ( decodable: => (element is Decodable in Cbor)^ )
   =>  ( (list[element] is Decodable in Cbor)^{tactic, decodable} ) =
-    collectionDecodable[scala.collection.immutable.List, element]
-    . asInstanceOf[(list[element] is Decodable in Cbor)^{tactic, decodable}]
+    Universal.cast[(list[element] is Decodable in Cbor)^{tactic, decodable}]:
+      collectionDecodable[scala.collection.immutable.List, element]
 
   given setDecodable: [set <: Set, element]
   =>  ( tactic: Tactic[Cbor.Error] )
   =>  ( decodable: => (element is Decodable in Cbor)^ )
   =>  ( (set[element] is Decodable in Cbor)^{tactic, decodable} ) =
-    collectionDecodable[scala.collection.immutable.Set, element]
-    . asInstanceOf[(set[element] is Decodable in Cbor)^{tactic, decodable}]
+    Universal.cast[(set[element] is Decodable in Cbor)^{tactic, decodable}]:
+      collectionDecodable[scala.collection.immutable.Set, element]
 
   given seriesDecodable: [sequence <: Sequence, element]
   =>  ( tactic: Tactic[Cbor.Error] )
   =>  ( decodable: => (element is Decodable in Cbor)^ )
   =>  ( (sequence[element] is Decodable in Cbor)^{tactic, decodable} ) =
-    collectionDecodable[Vector, element]
-    . asInstanceOf[(sequence[element] is Decodable in Cbor)^{tactic, decodable}]
+    Universal.cast[(sequence[element] is Decodable in Cbor)^{tactic, decodable}]:
+      collectionDecodable[Vector, element]
 
   given mapDecodable: [key: Decodable in Text, element]
   =>  ( decodable: => (element is Decodable in Cbor)^ )
@@ -1307,7 +1308,7 @@ object Cbor extends Cbor1, Dynamic:
 
   def applyDynamicNamed(methodName: "make")(elements: (String, Cbor)*): Cbor =
     val keys: Array[Any]^{} = elements.map(_(0): Any).to[Array]
-    val values: Array[Any]^{} = elements.map(_(1).root.asInstanceOf[Any]).to[Array]
+    val values: Array[Any]^{} = elements.map(value => Universal.cast[Any](value(1).root)).to[Array]
     Cbor(Ast.map(keys, values))
 
   // The map-key-discriminated `Discriminable` shape, as a nameable class so
@@ -1398,7 +1399,7 @@ object Cbor extends Cbor1, Dynamic:
     private[breviloquence] def apply(parser: CborParser^, tactic: Tactic[Cbor.Error])
     :   Cbor.Reader^ =
 
-      new Cbor.Reader(parser.asInstanceOf[AnyRef], tactic.asInstanceOf[AnyRef])
+      new Cbor.Reader(Universal.cast[AnyRef](parser), Universal.cast[AnyRef](tactic))
 
     // Reasserts the capability of a reader that travelled as a neutral carrier — the
     // generated parsers' `parseCarrier(reader0: AnyRef)` entry, which is spliced into user
@@ -1406,7 +1407,7 @@ object Cbor extends Cbor1, Dynamic:
     // expression itself lands in the user module: a method's `^` result is read-only in a
     // module that is capture-checked but not separation-checked, and only the cast (or a
     // parameter) yields the exclusive reader every `update` call needs.
-    inline def of(carrier: AnyRef): Cbor.Reader^ = carrier.asInstanceOf[Cbor.Reader^]
+    inline def of(carrier: AnyRef): Cbor.Reader^ = Universal.cast[Cbor.Reader^](carrier)
 
   // The public, restricted rim of the CBOR parser, handed to `Cbor.Parsable`
   // instances so they can consume data items straight off the input without an
@@ -1421,7 +1422,7 @@ object Cbor extends Cbor1, Dynamic:
   // call, and nothing of it may be retained afterwards.
   final class Reader private (parser0: AnyRef, tactic0: AnyRef)
   extends caps.ExclusiveCapability, caps.Stateful:
-    private inline def parser: CborParser^ = parser0.asInstanceOf[CborParser^]
+    private inline def parser: CborParser^ = Universal.cast[CborParser^](parser0)
 
     // The sealed conduit for generated parsers: package-private, so the only
     // path to the wrapped capabilities from outside breviloquence is through
@@ -1431,7 +1432,7 @@ object Cbor extends Cbor1, Dynamic:
     // direct rim without this class's per-item forwarders.
     private[breviloquence] def rawParser: AnyRef = parser0
     private[breviloquence] def rawTactic: AnyRef = tactic0
-    private inline def tactic: Tactic[Cbor.Error] = tactic0.asInstanceOf[Tactic[Cbor.Error]]
+    private inline def tactic: Tactic[Cbor.Error] = Universal.cast[Tactic[Cbor.Error]](tactic0)
 
     // ── Scalars: one data item each. Values and failures agree with the
     // `Cbor.Ast` accessors exactly, so direct and AST reads yield equal
@@ -1519,7 +1520,7 @@ class Cbor(private[breviloquence] val root: Cbor.Ast) extends Dynamic derives Ca
 
   private[breviloquence] def modify(field: String, value: Cbor): Cbor raises Cbor.Error =
     if !root.isMap then abort(Cbor.Error(Reason.NotType(root.primitive, Primitive.Map)))
-    val array = root.asInstanceOf[Array[Any]^{}]
+    val array = Universal.cast[Array[Any]^{}](root)
     val length = array.length
 
     root.index(field) match
@@ -1538,7 +1539,7 @@ class Cbor(private[breviloquence] val root: Cbor.Ast) extends Dynamic derives Ca
 
   private[breviloquence] def delete(field: String): Cbor raises Cbor.Error =
     if !root.isMap then abort(Cbor.Error(Reason.NotType(root.primitive, Primitive.Map)))
-    val array = root.asInstanceOf[scala.Array[Any]]
+    val array = Universal.cast[scala.Array[Any]](root)
     val length = array.length
 
     root.index(field) match
@@ -1565,28 +1566,28 @@ class Cbor(private[breviloquence] val root: Cbor.Ast) extends Dynamic derives Ca
     case _           => false
 
   private def recur(left: Cbor.Ast, right: Cbor.Ast): Boolean =
-    if left.isInteger && right.isInteger then left.asInstanceOf[Long] == right.asInstanceOf[Long]
+    if left.isInteger && right.isInteger then Universal.cast[Long](left) == Universal.cast[Long](right)
     else if left.isFloat && right.isFloat
-    then left.asInstanceOf[Double] == right.asInstanceOf[Double]
+    then Universal.cast[Double](left) == Universal.cast[Double](right)
     else if left.isTextString && right.isTextString
-    then left.asInstanceOf[String] == right.asInstanceOf[String]
+    then Universal.cast[String](left) == Universal.cast[String](right)
     else if left.isBoolean && right.isBoolean
-    then left.asInstanceOf[Boolean] == right.asInstanceOf[Boolean]
+    then Universal.cast[Boolean](left) == Universal.cast[Boolean](right)
     else if left.isByteString && right.isByteString
     then
       java.util.Arrays.equals
-        ( left.asInstanceOf[scala.Array[Byte]], right.asInstanceOf[scala.Array[Byte]] )
+        ( Universal.cast[scala.Array[Byte]](left), Universal.cast[scala.Array[Byte]](right) )
     else if left.nullary && right.nullary then
       true
     else if left.unset && right.unset then
       true
     else if left.isTag && right.isTag
     then
-      val leftTag = left.asInstanceOf[Cbor.Tag]
-      val rightTag = right.asInstanceOf[Cbor.Tag]
+      val leftTag = Universal.cast[Cbor.Tag](left)
+      val rightTag = Universal.cast[Cbor.Tag](right)
 
       leftTag.tag == rightTag.tag &&
-        recur(leftTag.value.asInstanceOf[Cbor.Ast], rightTag.value.asInstanceOf[Cbor.Ast])
+        recur(Universal.cast[Cbor.Ast](leftTag.value), Universal.cast[Cbor.Ast](rightTag.value))
 
     else if left.isArray && right.isArray then
       val leftElements = left.elements

@@ -277,7 +277,7 @@ extends Interactivity[Terminal.Event], caps.ExclusiveCapability, caps.Stateful:
   // stdin stream is a `Chain`, which is not capture-tracked, so it crosses as a plain
   // value.
   val pumpInput: Daemon^{monitor} =
-    val keyboard0: AnyRef = keyboard.asInstanceOf[AnyRef]
+    val keyboard0: AnyRef = Universal.cast[AnyRef](keyboard)
     val events0 = events
     val metrics0 = metrics
     // The terminal reads chars one at a time from the same stdio reader the
@@ -303,7 +303,7 @@ extends Interactivity[Terminal.Event], caps.ExclusiveCapability, caps.Stateful:
           // spool is stopped however the pump ends — exception, stdin EOF or decode
           // error — so the session consuming the events always sees the input end.
           try
-            keyboard0.asInstanceOf[Keyboard.Standard].process(chars).each:
+            Universal.cast[Keyboard.Standard](keyboard0).process(chars).each:
               case resize@Terminal.Info.WindowSize(rows2, columns2) =>
                 // An anchor query and a size probe elicit byte-identical replies,
                 // which the decoder always parses as `WindowSize`; the expectation

@@ -48,7 +48,7 @@ object internal:
 
     =>  Reference[entity] is Encodable in Text =
 
-      reference => reference.expose.asInstanceOf[entity.Operand].encode
+      reference => Universal.cast[entity.Operand](reference.expose).encode
 
     given decodable: [entity <: Entity: Referenceable] => (entity.Operand is Decodable in Text)
     =>  Reference[entity] is Decodable in Text =
@@ -60,10 +60,10 @@ object internal:
   extension [entity <: Entity](reference: Reference[entity])
     def expose(using referenceable: entity is Referenceable): referenceable.Operand =
 
-      reference.asInstanceOf[referenceable.Operand]
+      Universal.cast[referenceable.Operand](reference)
 
     def apply[entity0 >: entity: Referenceable](): entity0 =
-      entity0.lookup(reference.asInstanceOf[entity0.Operand])
+      entity0.lookup(Universal.cast[entity0.Operand](reference))
 
   object Ref:
     def apply[ref](db: Database): Ref of ref in db.type = db.allocate[ref]()

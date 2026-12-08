@@ -118,7 +118,7 @@ object internal:
       if !nomenclature.protointernal.planeAccepts(label.tt, limit)
       then halt(m"${label.tt} is not a valid CSS class name")
 
-      '{${Term(label)}.tt.asInstanceOf[Name[CssClass]]}
+      '{Universal.cast[Name[CssClass]](${Term(label)}.tt)}
 
     val varargs = Term.varargs[Name[CssClass]](names.to(proscenium.List))
     '{new ClassList(Set($varargs*)) { type Topic = name }}
@@ -266,7 +266,7 @@ object internal:
             ' {
                 $expr &&
                   $scrutinee.isInstanceOf[Html.Comment] &&
-                  { $array(${Term(index)}) = $scrutinee.asInstanceOf[Html.Comment].text; true }
+                  { $array(${Term(index)}) = Universal.cast[Html.Comment]($scrutinee).text; true }
               }
 
           case Html.Text("\u0000") =>
@@ -287,7 +287,7 @@ object internal:
             '{$expr && { $array(${Term(index)}) = $scrutinee; true }}
 
           case textual@Html.Text(text) =>
-            val checked = checkText(array, textual, '{$scrutinee.asInstanceOf[Html.Text]})
+            val checked = checkText(array, textual, '{Universal.cast[Html.Text]($scrutinee)})
             '{$expr && $scrutinee.isInstanceOf[Html.Text] && $checked}
 
           case comment@Html.Comment(text) =>
@@ -297,7 +297,7 @@ object internal:
                 ${t"<!--$$text-->"}
               """
 
-            val checked = checkComment(array, comment, '{$scrutinee.asInstanceOf[Html.Comment]})
+            val checked = checkComment(array, comment, '{Universal.cast[Html.Comment]($scrutinee)})
             '{$expr && $scrutinee.isInstanceOf[Html.Comment] && $checked}
 
           case Html.Doctype(_) =>
@@ -322,11 +322,11 @@ object internal:
             '{$expr && { $array(${Term(index)}) = $scrutinee; true }}
 
           case element: Html.Element =>
-            def checked = checkElement(array, element, '{$scrutinee.asInstanceOf[Html.Element]})
+            def checked = checkElement(array, element, '{Universal.cast[Html.Element]($scrutinee)})
             '{$expr && $scrutinee.isInstanceOf[Html.Element] && $checked}
 
           case fragment@Html.Fragment(nodes*) =>
-            val checked = checkFragment(array, fragment, '{$scrutinee.asInstanceOf[Html.Fragment]})
+            val checked = checkFragment(array, fragment, '{Universal.cast[Html.Fragment]($scrutinee)})
             '{$expr && $scrutinee.isInstanceOf[Html.Fragment] && $checked}
 
       // The quote is given the type it is to have, which decides the type of the splice at
@@ -339,23 +339,23 @@ object internal:
             ( $ {
                   if holes.size == 0 then '{matches}
                   else if holes.size == 1
-                  then '{if !matches then None else Some(extracts(0).asInstanceOf[Html])}
+                  then '{if !matches then None else Some(Universal.cast[Html](extracts(0)))}
                   else '{if !matches then None else Some(Tuple.fromArray(extracts))}
                 }: Extrapolation[Html] )
           }
 
       types match
         case Nil =>
-          '{$result.asInstanceOf[Boolean]}
+          '{Universal.cast[Boolean]($result)}
 
         case only :: Nil => only.absolve match
           case '[type result <: Html; result] =>
-            '{$result.asInstanceOf[Option[result]]}
+            '{Universal.cast[Option[result]]($result)}
 
         case _ =>
           Type.tuple(types.reverse.to(proscenium.List)*).absolve match
             case '[type result <: Tuple; result] =>
-              '{$result.asInstanceOf[Option[result]]}
+              '{Universal.cast[Option[result]]($result)}
 
   def interpolator[parts <: Tuple: Lucid, origins <: Tuple: Lucid](insertions0: Term of Seq[Any])
   :   Macro[Html] =
@@ -500,7 +500,7 @@ object internal:
 
               if element <:< Type[Html] then
                 admit(tag, member(element.widen, "Topic"), position)
-                '{Html.Fragment(Html.nodes($items.asInstanceOf[proscenium.List[Html]])*)}
+                '{Html.Fragment(Html.nodes(Universal.cast[proscenium.List[Html]]($items))*)}
               else
                 renderer[element](tag, position).let[Term of (? <: Html)]: renderable =>
                   ' {
@@ -509,7 +509,7 @@ object internal:
                       Html.Fragment
                         ( Html.nodes
                             ( $items.map: item =>
-                                renderer.render(item.asInstanceOf[renderer.Self]): Html )* )
+                                renderer.render(Universal.cast[renderer.Self](item)): Html )* )
                     }
 
       // The quotes API's own lists are walked through the stdlib's iterator (a reflect boundary).
@@ -594,7 +594,7 @@ object internal:
                   renderable =>
                     ' {
                         val renderer = $renderable
-                        renderer.render($expr.asInstanceOf[renderer.Self]): Html
+                        renderer.render(Universal.cast[renderer.Self]($expr)): Html
                       }
 
               case Hole.Comment | Hole.Text =>
@@ -634,7 +634,7 @@ object internal:
           else
             '{Html.nodes(proscenium.List[Html](${Term.varargs[Html](pieces.to(proscenium.List))}*))}
 
-        array.asInstanceOf[Expr[Array[Html.Node]^{}]]
+        Universal.cast[Expr[Array[Html.Node]^{}]](array)
 
       def serialize(html: Html): Seq[Term of (? <: Html)] = html match
         case Html.Fragment(children*) => children.flatMap(serialize(_))
@@ -648,7 +648,7 @@ object internal:
               val content: Term of Optional[Text] =
                 if value == "\u0000".tt then iterator.next().narrow[Optional[Text]]
                 else if value == Unset then '{Unset: Optional[Text]}
-                else '{(${Term(value.asInstanceOf[Text].s)}.tt: Optional[Text])}
+                else '{(${Term(Universal.cast[Text](value).s)}.tt: Optional[Text])}
 
               '{(${Term(key)}, $content)}
 
@@ -804,7 +804,7 @@ object internal:
 
       while index < array.length do
         if index > 0 then builder.append(t", ")
-        builder.append(array(index).asInstanceOf[String].tt)
+        builder.append(Universal.cast[String](array(index)).tt)
         val value = array(index + 1)
 
         if value != null then
@@ -862,7 +862,7 @@ object internal:
     // Safe within the package: the storage is shared but never mutated outside
     // construction.
     private[honeycomb] inline def storage(attrs: Attributes): scala.Array[String | Null] =
-      attrs.asInstanceOf[scala.Array[String | Null]]
+      Universal.cast[scala.Array[String | Null]](attrs)
 
     // The pairs in document order, so `attributes.to[List]` (and `[Ledger]`, …) need no
     // hand-written conversion; a valueless attribute pairs its name with `Unset`.
@@ -885,7 +885,7 @@ object internal:
         while i < n do
           if a(i) == keyStr then
             val value = a(i + 1)
-            return if value == null then Unset else value.asInstanceOf[Text]
+            return if value == null then Unset else Universal.cast[Text](value)
 
           i += 2
 
@@ -910,7 +910,7 @@ object internal:
         new Iterator[Text]:
           private var i: Int = -2
           update def advance(): Boolean = { i += 2; i < a.length }
-          def current: Text = a(i).asInstanceOf[Text]
+          def current: Text = Universal.cast[Text](a(i))
 
       def iterator: Iterator[(Text, Optional[Text])]^ =
         val a = storage(attrs)
@@ -921,7 +921,7 @@ object internal:
 
           def current: (Text, Optional[Text]) =
             val v = a(i + 1)
-            (a(i).asInstanceOf[Text], if v == null then Unset else v.asInstanceOf[Text])
+            (Universal.cast[Text](a(i)), if v == null then Unset else Universal.cast[Text](v))
 
       def toMap: Map[Text, Optional[Text]] =
         val a = storage(attrs)
@@ -934,7 +934,7 @@ object internal:
 
           while i < a.length do
             val v = a(i + 1)
-            b += ((a(i).asInstanceOf[Text], if v == null then Unset else v.asInstanceOf[Text]))
+            b += ((Universal.cast[Text](a(i)), if v == null then Unset else Universal.cast[Text](v)))
             i += 2
 
           Map.from(b.result())
@@ -945,7 +945,7 @@ object internal:
 
         while i < a.length do
           val v = a(i + 1)
-          action(a(i).asInstanceOf[Text], if v == null then Unset else v.asInstanceOf[Text])
+          action(Universal.cast[Text](a(i)), if v == null then Unset else Universal.cast[Text](v))
           i += 2
 
       // O(N): finds and excludes the matching index, returning a new `Attributes`
@@ -1019,7 +1019,7 @@ object internal:
           var i = 0
 
           while i < a.length do
-            val k = a(i).asInstanceOf[String]
+            val k = Universal.cast[String](a(i))
             var bi = 0
             var found = -1
 
@@ -1035,7 +1035,7 @@ object internal:
           var j = 0
 
           while j < b.length do
-            val k = b(j).asInstanceOf[String]
+            val k = Universal.cast[String](b(j))
             var ai = 0
             var found = false
 
@@ -1076,7 +1076,7 @@ object internal:
           var ok = true
 
           while ok && i < n do
-            val k = a(i).asInstanceOf[String]
+            val k = Universal.cast[String](a(i))
             val va = a(i + 1)
             // Locate key in `b`.
             var j = 0
@@ -1119,7 +1119,7 @@ object internal:
 
         while i < a.length do
           if i > 0 then sb.append(t", ")
-          sb.append(a(i).asInstanceOf[String].tt)
+          sb.append(Universal.cast[String](a(i)).tt)
           sb.append(t" -> ")
           val v = a(i + 1)
           sb.append(if v == null then String.valueOf(Unset).nn.tt else v.tt)

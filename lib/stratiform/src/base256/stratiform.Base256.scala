@@ -67,7 +67,7 @@ object Base256:
       arr(i) = alphabetString.charAt(i)
       i += 1
 
-    arr.asInstanceOf[Array[Char]^{}]
+    Universal.cast[Array[Char]^{}](arr)
 
   private val membership: Array[Boolean]^{} =
     val table = new scala.Array[Boolean](Char.MaxValue.toInt + 1)
@@ -77,7 +77,7 @@ object Base256:
       table(alphabet.readUnchecked(i).toInt) = true
       i += 1
 
-    table.asInstanceOf[Array[Boolean]^{}]
+    Universal.cast[Array[Boolean]^{}](table)
 
   // Exact alphabet membership, used by the pragma parser to classify a
   // phrase as a schema signature by form (§8: length and membership are
@@ -140,7 +140,7 @@ object Base256:
       n += 1
       i += Character.charCount(c)
 
-    out.asInstanceOf[Array[Byte]^{}]
+    Universal.cast[Array[Byte]^{}](out)
 
   // Strict decode (§9). Verifies every input character is a member of the
   // alphabet; raises a `Base256.Error` naming every offending character by
@@ -167,7 +167,7 @@ object Base256:
     if !offenders.isEmpty
     then abort(Base256.Error(Base256.Error.Reason.NotInAlphabet(offenders.reverse)))
 
-    out.asInstanceOf[Array[Byte]^{}]
+    Universal.cast[Array[Byte]^{}](out)
 
   // A character outside the alphabet: its zero-based code-point index in
   // the input, and its code point.

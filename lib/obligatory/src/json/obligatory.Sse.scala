@@ -69,7 +69,7 @@ object Sse:
       val cursor = Cursor(input)
 
       def frame(start: Cursor.Mark)(using Cursor.Held): Optional[Text] = cursor.hold:
-        if !cursor.finished && cursor.seek(Lf.toByte.asInstanceOf[cursor.addressable.Operand]) then
+        if !cursor.finished && cursor.seek(Universal.cast[cursor.addressable.Operand](Lf.toByte)) then
           val end = cursor.mark
           cursor.next()
 
@@ -189,7 +189,7 @@ object Sse:
 
     def put[entity: Encodable in Sse](value: entity): Unit = mutex:
       val sse = value.encode.copy(id = current.show)
-      buffer.asInstanceOf[scala.Array[Sse]^](current%capacity) = sse
+      Universal.cast[scala.Array[Sse]^](buffer)(current%capacity) = sse
       spool.put(sse)
       current += 1
 

@@ -326,7 +326,7 @@ object Conformance:
 
     case Yaml.Ast.Sequence(items) =>
       val converted: Array[Any] =
-        items.map(item => Json.unseal(yamlAstToJson(item)).asInstanceOf[Any]).to[Array]
+        items.map(item => Universal.cast[Any](Json.unseal(yamlAstToJson(item)))).to[Array]
       Json.ast(Json.Ast.arr(converted))
 
     case Yaml.Ast.Mapping(entries) =>
@@ -334,11 +334,11 @@ object Conformance:
         case (Yaml.Ast.Str(s), v) => (s.s, Json.unseal(yamlAstToJson(v)))
 
       val keys: Array[String] = pairs.map(_._1).to[Array]
-      val values: Array[Any] = pairs.map(_._2.asInstanceOf[Any]).to[Array]
+      val values: Array[Any] = pairs.map(value => Universal.cast[Any](value._2)).to[Array]
       Json.ast(Json.Ast.obj(keys, values))
 
   private def jsonString(json: Json): String =
-    renderAny(Json.unseal(json).asInstanceOf[Any])
+    renderAny(Universal.cast[Any](Json.unseal(json)))
 
   private def renderAny(value: Any): String = value match
     case null              => "null"
@@ -367,18 +367,18 @@ object Conformance:
       // as insignificant.
       // The read-only stdlib view: `ArraySeq`'s member subscript serves the parity-indexed
       // reads below, which are bounded by `n` on both sides.
-      val arr = items.asInstanceOf[Array[Any]].stdlib
+      val arr = Universal.cast[Array[Any]](items).stdlib
       val n = arr.length
       if (n & 1) == 0 then
         val pairs = (0 until n/2).map: i =>
-          (arr(i*2).asInstanceOf[String], arr(i*2 + 1))
+          (Universal.cast[String](arr(i*2)), arr(i*2 + 1))
         pairs.order(_._1)
             .map((k, v) => "\"" + k + "\":" + renderAny(v))
             .mkString("{", ",", "}")
       else
         val last = arr(n - 1)
         val effective =
-          if Universal.eq(last.asInstanceOf[AnyRef], jacinta.Json.Ast.arrayPad) then n - 1
+          if Universal.eq(Universal.cast[AnyRef](last), jacinta.Json.Ast.arrayPad) then n - 1
           else n
         (0 until effective).map(i => renderAny(arr(i))).mkString("[", ",", "]")
 

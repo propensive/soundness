@@ -405,7 +405,7 @@ object Syntax:
   private def skolemInfo(using Quotes)(repr: quotes.reflect.TypeRepr): quotes.reflect.TypeRepr =
     repr.absolve match
       case skolem: dotty.tools.dotc.core.Types.SkolemType =>
-        skolem.info.asInstanceOf[quotes.reflect.TypeRepr]
+        Universal.cast[quotes.reflect.TypeRepr](skolem.info)
 
   // What a type member aliases, where it is an alias rather than a bounded member, taken one
   // step in, so that an alias the member names is kept rather than dealiased away. The Quotes
@@ -420,8 +420,8 @@ object Syntax:
       case impl: scala.quoted.runtime.impl.QuotesImpl =>
         given dotty.tools.dotc.core.Contexts.Context = impl.ctx
 
-        ref.asInstanceOf[Types.TypeRef].info match
-          case Types.TypeAlias(alias) => alias.asInstanceOf[quotes.reflect.TypeRepr]
+        Universal.cast[Types.TypeRef](ref).info match
+          case Types.TypeAlias(alias) => Universal.cast[quotes.reflect.TypeRepr](alias)
           case _                      => Unset
 
       case _ =>
@@ -436,12 +436,12 @@ object Syntax:
     quotes.absolve match
       case impl: scala.quoted.runtime.impl.QuotesImpl =>
         given dotty.tools.dotc.core.Contexts.Context = impl.ctx
-        val typeRef = ref.asInstanceOf[Types.TypeRef]
+        val typeRef = Universal.cast[Types.TypeRef](ref)
 
         if !typeRef.symbol.is(Flags.Exported) then Unset else typeRef.info match
           case Types.TypeAlias(alias) =>
             stenography.internal.renamed(alias).fold(Unset): target =>
-              target.asInstanceOf[quotes.reflect.TypeRepr]
+              Universal.cast[quotes.reflect.TypeRepr](target)
 
           case _ =>
             Unset

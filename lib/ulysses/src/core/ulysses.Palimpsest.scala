@@ -118,7 +118,7 @@ case class Palimpsest(data: Data, length: Int):
             // The scratch array is threaded through the nested defs as an exclusive (`^`)
             // parameter: a captured array would be read-only inside them.
             val body0: scala.Array[Byte]^ = new scala.Array[Byte](bodyLen)
-            System.arraycopy(data.asInstanceOf[scala.Array[Byte]], 0, body0, 0, bodyLen)
+            System.arraycopy(Universal.cast[scala.Array[Byte]](data), 0, body0, 0, bodyLen)
 
             def xor_(body: scala.Array[Byte]^, hash: Data, offset: Int): Unit =
               var j = 0

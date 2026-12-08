@@ -57,8 +57,8 @@ object Tag:
             case element@Html.Element(tag.label, _, _, _) => lambda(element)
             case other                                    => other
 
-          new Html.Element(label, attributes, children2, boundary)
-          . asInstanceOf[html]
+          Universal.cast[html]:
+            new Html.Element(label, attributes, children2, boundary)
 
         case other =>
           other

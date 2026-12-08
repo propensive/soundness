@@ -238,8 +238,8 @@ object Tests extends Suite("dsv", m"Caesura tests"):
           // key type arrives via the `soundness` export alias (a compiler quirk to investigate);
           // the cast is erasure-identical.
           val columns =
-            Map(t"Greeting" -> 0, t"Addressee" -> 1)
-            . asInstanceOf[Optional[Map[Text, Int]]]
+            Universal.cast[Optional[Map[Text, Int]]]:
+              Map(t"Greeting" -> 0, t"Addressee" -> 1)
           val expected = Sheet(Array(Dsv(Array(t"Hello", t"World"), columns)),
               dsvFormats.tsvWithHeaderFormat, Array(t"Greeting", t"Addressee"))
           sheet == expected

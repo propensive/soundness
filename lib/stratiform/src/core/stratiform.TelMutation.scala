@@ -944,7 +944,7 @@ trait TelMutation:
         newOffsets(i) = newOffsets(i - 1) + widths(i - 1) + 2
         i += 1
 
-      val offsets = newOffsets.asInstanceOf[Array[Int]^{}]
+      val offsets = Universal.cast[Array[Int]^{}](newOffsets)
       val compounds = block.compounds.remap(repadExisting(_, offsets, indent))
 
       blocks.define

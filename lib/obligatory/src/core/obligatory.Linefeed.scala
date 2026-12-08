@@ -54,11 +54,11 @@ object Linefeed:
           cursor.hold:
             val start = cursor.mark
 
-            if !cursor.finished && cursor.seek(Lf.toByte.asInstanceOf[cursor.addressable.Operand])
+            if !cursor.finished && cursor.seek(Universal.cast[cursor.addressable.Operand](Lf.toByte))
             then cursor.grab(start, cursor.mark).also(cursor.next())
             else if cursor.mark == start then Unset else cursor.grab(start, cursor.mark)
 
-      framed.asInstanceOf[Iterator[Text]^{input, this}]
+      Universal.cast[Iterator[Text]^{input, this}](framed)
 
   // Byte-level counterpart of `framable`, for protocols framed as newline-delimited JSON over a
   // binary stream (such as the Agent Client Protocol). Splitting happens on the raw `Lf` byte
@@ -86,11 +86,11 @@ object Linefeed:
             // As in `ContentLength`: the inline `grab` expansion re-infers a fresh `any.rd` on
             // the frozen chunk; the cast reasserts the frozen form, which `grab` already
             // guarantees.
-            if !cursor.finished && cursor.seek(Lf.toByte.asInstanceOf[cursor.addressable.Operand])
-            then cursor.grab(start, cursor.mark).asInstanceOf[Data].also(cursor.advance())
+            if !cursor.finished && cursor.seek(Universal.cast[cursor.addressable.Operand](Lf.toByte))
+            then Universal.cast[Data](cursor.grab(start, cursor.mark)).also(cursor.advance())
             else if cursor.mark == start then Unset
-            else cursor.grab(start, cursor.mark).asInstanceOf[Data]
+            else Universal.cast[Data](cursor.grab(start, cursor.mark))
 
-      framed.asInstanceOf[Iterator[Data]^{input, this}]
+      Universal.cast[Iterator[Data]^{input, this}](framed)
 
 sealed trait Linefeed

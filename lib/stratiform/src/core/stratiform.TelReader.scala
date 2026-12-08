@@ -52,13 +52,13 @@ object TelReader:
   // `Json.Reader` pattern): the fields stay pure, and each accessor reasserts
   // the type at the rim — the audited point.
   private[stratiform] def apply(parser: Tel.Parser^, tactic: Tactic[Tel.Error]): TelReader^ =
-    new TelReader(parser.asInstanceOf[AnyRef], tactic.asInstanceOf[AnyRef])
+    new TelReader(Universal.cast[AnyRef](parser), Universal.cast[AnyRef](tactic))
 
   // The rim cast as a static helper: inlined forwarders on a capture-erased
   // reader (macro splices) would otherwise bind the accessor's fresh `^` to
   // the erased receiver, whose capture set is read-only. Public because the
   // forwarders inline into staged parsers generated in user modules.
-  def reveal(parser0: AnyRef): Tel.Parser^ = parser0.asInstanceOf[Tel.Parser^]
+  def reveal(parser0: AnyRef): Tel.Parser^ = Universal.cast[Tel.Parser^](parser0)
 
 // The public, restricted rim of the TEL parser, handed to `Tel.Parsable`
 // instances so they can consume compound entries straight off the input
@@ -78,7 +78,7 @@ extends caps.ExclusiveCapability, caps.Stateful:
   private inline def parser: Tel.Parser^ = TelReader.reveal(parser0)
 
   private[stratiform] inline def errorTactic: Tactic[Tel.Error] =
-    tactic0.asInstanceOf[Tactic[Tel.Error]]
+    Universal.cast[Tactic[Tel.Error]](tactic0)
 
   // The next entry's keyword at exactly `indent`, with the reader left
   // positioned right after it, or `Unset` once the entry region ends (a

@@ -649,7 +649,7 @@ extension [plane: Filesystem](path: Path on plane over Btrfs)
       current.parent.lay(current): parent =>
         if parent.entryIdentity.let(_.device) == device then ascend(parent) else current
 
-    Btrfs.Subvolume(ascend(path).asInstanceOf[Path on plane over Btrfs])
+    Btrfs.Subvolume(Universal.cast[Path on plane over Btrfs](ascend(path)))
 
   // Whether the entry is itself the root of a subvolume. Total rather than raising, like
   // `exists`: an entry whose inode cannot be read is not a subvolume root as far as any

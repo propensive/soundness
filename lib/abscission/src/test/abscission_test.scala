@@ -79,7 +79,7 @@ object Worlds:
     // The transcript of a performance given by the world's own classes.
     def transcript(): String =
       val globe: AnyRef = loader.loadClass(entry+"$").nn.getField("MODULE$").nn.get(null).nn
-      globe.asInstanceOf[Runnable].run()
+      Universal.cast[Runnable](globe).run()
       java.lang.System.getProperty("abscission.globe").nn
 
 class Worlds(scratch: Path on Local):

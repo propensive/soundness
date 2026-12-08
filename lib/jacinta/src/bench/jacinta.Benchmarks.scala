@@ -696,7 +696,7 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
             given Json.Formatting = Json.Formatting(Unset, false)
             val out = java.io.OutputStream.nullOutputStream().nn
             val json = jacinta.Benchmarks.logsJson
-            Json.emit[Data](json, chunk => out.write(chunk.asInstanceOf[scala.Array[Byte]]))
+            Json.emit[Data](json, chunk => out.write(Universal.cast[scala.Array[Byte]](chunk)))
         }
 
       bench(m"Merino: lend, borrowed UTF-8 blocks")(target = 1*Second, operationSize = size5):
@@ -707,7 +707,7 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
             Json.lend(jacinta.Benchmarks.logsJson): region =>
               interval =>
                 val extent: Interval = interval
-                val raw = unsafely(region.unsafeRaw.asInstanceOf[scala.Array[Byte]])
+                val raw = unsafely(Universal.cast[scala.Array[Byte]](region.unsafeRaw))
                 out.write(raw, extent.start.n0, extent.size)
         }
 

@@ -103,7 +103,7 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
       . assert(_ == true)
 
       test(m"round-trip all 256 byte values"):
-        val data: Data = (0 to 255).map(_.toByte).toArray.asInstanceOf[Array[Byte]]
+        val data: Data = Universal.cast[Array[Byte]]((0 to 255).map(_.toByte).toArray)
         Base256.decode(Base256.encode(data)).to[List]
       . assert(_ == List.from((0 to 255).map(_.toByte)))
 
@@ -116,7 +116,7 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
       . assert(_ == 0)
 
       test(m"encoded length in characters equals input length in bytes"):
-        val data: Data = (0 to 255).map(_.toByte).toArray.asInstanceOf[Array[Byte]]
+        val data: Data = Universal.cast[Array[Byte]]((0 to 255).map(_.toByte).toArray)
         Base256.encode(data).s.length
       . assert(_ == 256)
 
@@ -125,7 +125,7 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
       . assert(_ == Seq(0x41.toByte, 0x20.toByte))
 
       test(m"strict decode accepts the alphabet"):
-        val data: Data = (0 to 255).map(_.toByte).toArray.asInstanceOf[Array[Byte]]
+        val data: Data = Universal.cast[Array[Byte]]((0 to 255).map(_.toByte).toArray)
         Base256.decodeStrict(Base256.encode(data)).to[List]
       . assert(_ == List.from((0 to 255).map(_.toByte)))
 
@@ -154,7 +154,7 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
 
       vectors.foreach: (bytes, encoded) =>
         test(m"§11 vector: ${Text(bytes.map(b => f"$b%02X").mkString(" "))} encodes to $encoded"):
-          Base256.encode(bytes.map(_.toByte).toArray.asInstanceOf[Array[Byte]]).s
+          Base256.encode(Universal.cast[Array[Byte]](bytes.map(_.toByte).toArray)).s
         . assert(_ == encoded)
 
         test(m"§11 vector: $encoded decodes strictly"):
@@ -162,14 +162,14 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
         . assert(_ == List.from(bytes))
 
       test(m"§11 identity vector: encoding 00..FF yields the alphabet"):
-        val data: Data = (0 to 255).map(_.toByte).toArray.asInstanceOf[Array[Byte]]
+        val data: Data = Universal.cast[Array[Byte]]((0 to 255).map(_.toByte).toArray)
         Base256.encode(data).s == Base256.alphabet.stdlib.mkString
       . assert(_ == true)
 
       test(m"§11 shared vector: the tels value hash"):
         val hex = "5fe9b009b90872af76f39b273773a85f2f21999d56a91785257deb8a7f6c9ae6"
         val bytes = hex.grouped(2).map(java.lang.Integer.parseInt(_, 16).toByte).toArray
-        Base256.encode(bytes.asInstanceOf[Array[Byte]]).s
+        Base256.encode(Universal.cast[Array[Byte]](bytes)).s
       . assert(_ == "şῩưȉιȈrίvỳқȧ7sƨşįḡẙƝVΩЗẅĥṽӫΊſlҚæ")
 
     suite(m"BinTEL §4 varint"):
@@ -199,7 +199,7 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
 
         test(m"decodes $expected back to $value"):
           val parts = expected.split(" ").map(java.lang.Integer.parseInt(_, 16).toByte)
-          Varint.decode(parts.asInstanceOf[Array[Byte]], 0).value
+          Varint.decode(Universal.cast[Array[Byte]](parts), 0).value
         . assert(_ == value)
 
       test(m"round-trips every value in 0..1023"):
@@ -214,28 +214,29 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
       . assert(identity)
 
       test(m"decode returns next offset"):
-        val data: Data = scala.Array[Byte](0x80.toByte, 0x01, 0x42).asInstanceOf[Array[Byte]]
+        val data: Data = Universal.cast[Array[Byte]](scala.Array[Byte](0x80.toByte, 0x01, 0x42))
         Varint.decode(data, 0).next
       . assert(_ == 2)
 
       test(m"decode raises on truncated continuation"):
-        val data: Data = scala.Array[Byte](0x80.toByte).asInstanceOf[Array[Byte]]
+        val data: Data = Universal.cast[Array[Byte]](scala.Array[Byte](0x80.toByte))
         capture[Varint.Error](Varint.decode(data, 0)).reason
       . assert(_ == Varint.Error.Reason.Truncated)
 
       test(m"decode rejects an overlong encoding"):
-        val data: Data = scala.Array[Byte](0x80.toByte, 0x00).asInstanceOf[Array[Byte]]
+        val data: Data = Universal.cast[Array[Byte]](scala.Array[Byte](0x80.toByte, 0x00))
         capture[Varint.Error](Varint.decode(data, 0)).reason
       . assert(_ == Varint.Error.Reason.Overlong)
 
       test(m"decode rejects a padded non-zero encoding"):
-        val data: Data = scala.Array[Byte](0x81.toByte, 0x00).asInstanceOf[Array[Byte]]
+        val data: Data = Universal.cast[Array[Byte]](scala.Array[Byte](0x81.toByte, 0x00))
         capture[Varint.Error](Varint.decode(data, 0)).reason
       . assert(_ == Varint.Error.Reason.Overlong)
 
       test(m"decode rejects a value wider than 64 bits"):
         val data: Data =
-          scala.Array.fill[Byte](9)(0xff.toByte).:+(0x02.toByte).asInstanceOf[Array[Byte]]
+          Universal.cast[Array[Byte]]:
+            scala.Array.fill[Byte](9)(0xff.toByte).:+(0x02.toByte)
         capture[Varint.Error](Varint.decode(data, 0)).reason
       . assert(_ == Varint.Error.Reason.Overflow)
 
@@ -528,7 +529,7 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
       . assert(identity)
 
       test(m"an overlong varint in a body is B02"):
-        val bytes: Data = scala.Array[Byte](0x81.toByte, 0x00).asInstanceOf[Array[Byte]]
+        val bytes: Data = Universal.cast[Array[Byte]](scala.Array[Byte](0x81.toByte, 0x00))
         capture[Bintel.Error](Bintel.decode(bytes, nameSchema)).reason
       . assert(_ == Bintel.Error.Reason.VarintError)
 
@@ -539,7 +540,7 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
       test(m"a child count exceeding the bytes remaining is rejected"):
         // Count 100 with nothing after it: unsatisfiable, so rejected before
         // any allocation (§11).
-        val bytes: Data = scala.Array[Byte](0x64).asInstanceOf[Array[Byte]]
+        val bytes: Data = Universal.cast[Array[Byte]](scala.Array[Byte](0x64))
         capture[Bintel.Error](Bintel.decode(bytes, nameSchema)).reason
       . assert(_ == Bintel.Error.Reason.UnexpectedEoi)
 
@@ -548,17 +549,17 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
         // out of range for the schema. nameSchema has 1 flat-keyword
         // entry (index 0); we use index 5.
         val bytes: Data =
-          scala.Array[Byte](
+          Universal.cast[Array[Byte]](scala.Array[Byte](
             0x01,                   // child-count 1
             0x05,                   // keyword index 5 (out of range)
             0x00                    // scalar length 0
-          ).asInstanceOf[Array[Byte]]
+          ))
         capture[Bintel.Error](Bintel.decode(bytes, nameSchema)).reason
       . assert(_ == Bintel.Error.Reason.BadKeywordIndex)
 
     suite(m"BinTEL §6 file framing"):
-      val sig32: Data = scala.Array.fill[Byte](32)(0x55.toByte).asInstanceOf[Array[Byte]]
-      val sig34: Data = scala.Array.fill[Byte](34)(0xAA.toByte).asInstanceOf[Array[Byte]]
+      val sig32: Data = Universal.cast[Array[Byte]](scala.Array.fill[Byte](32)(0x55.toByte))
+      val sig34: Data = Universal.cast[Array[Byte]](scala.Array.fill[Byte](34)(0xAA.toByte))
 
       test(m"magic number bytes are B2 C4 B5 BB"):
         hex(Bintel.magic)
@@ -568,7 +569,7 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
         Array.concat(a, b)
 
       test(m"frame prepends magic, document length, signature-length varint, signature"):
-        val body: Data = scala.Array[Byte](0x01, 0x02).asInstanceOf[Array[Byte]]
+        val body: Data = Universal.cast[Array[Byte]](scala.Array[Byte](0x01, 0x02))
         val framed = Bintel.frame(body, sig32)
         // magic (4) + document length varint (1: 0x23) + sigLen varint (1: 0x20)
         // + signature (32) + body (2) = 40
@@ -576,77 +577,77 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
       . assert(_ == 40)
 
       test(m"frame writes the document length, then the signature length, after the magic"):
-        val body: Data = scala.Array[Byte](0x01).asInstanceOf[Array[Byte]]
+        val body: Data = Universal.cast[Array[Byte]](scala.Array[Byte](0x01))
         val framed = Bintel.frame(body, sig32)
         // The document length counts every byte after itself: 1 + 32 + 1 = 34.
         framed.segment(0.z till 6.z).to[List]
       . assert(_ == List(0xB2.toByte, 0xC4.toByte, 0xB5.toByte, 0xBB.toByte, 0x22.toByte, 0x20.toByte))
 
       test(m"frame rejects too-short signature"):
-        val tooShort: Data = scala.Array.fill[Byte](1)(0).asInstanceOf[Array[Byte]]
+        val tooShort: Data = Universal.cast[Array[Byte]](scala.Array.fill[Byte](1)(0))
         val body: Data     = Array.empty[Byte]
         capture[Bintel.Error](Bintel.frame(body, tooShort)).reason
       . assert(_ == Bintel.Error.Reason.BadSignatureLength)
 
       test(m"frame rejects signature with reserved hash-size index"):
         // XOR-fold ⇒ 0xA0, naming reserved s = 10
-        val bad: Data = scala.Array[Byte](0xA0.toByte, 0, 0, 0, 0).asInstanceOf[Array[Byte]]
+        val bad: Data = Universal.cast[Array[Byte]](scala.Array[Byte](0xA0.toByte, 0, 0, 0, 0))
         val body: Data = Array.empty[Byte]
         capture[Bintel.Error](Bintel.frame(body, bad)).reason
       . assert(_ == Bintel.Error.Reason.BadSignatureLength)
 
       test(m"unframe recovers signature, body and continuation"):
-        val body: Data = scala.Array[Byte](0x01, 0x02, 0x03).asInstanceOf[Array[Byte]]
+        val body: Data = Universal.cast[Array[Byte]](scala.Array[Byte](0x01, 0x02, 0x03))
         val framed = Bintel.frame(body, sig32)
         val Bintel.Framed(sig, recovered, continuation) = Bintel.unframe(framed)
         (sig.stdlib, recovered.stdlib, continuation)
       . assert(_ == (sig32.stdlib, Seq[Byte](0x01, 0x02, 0x03), 41))
 
       test(m"unframe rejects bad magic"):
-        val bytes: Data = scala.Array.fill[Byte](40)(0).asInstanceOf[Array[Byte]]
+        val bytes: Data = Universal.cast[Array[Byte]](scala.Array.fill[Byte](40)(0))
         capture[Bintel.Error](Bintel.unframe(bytes)).reason
       . assert(_ == Bintel.Error.Reason.BadMagic)
 
       test(m"a document length exceeding the input is B09"):
         val bytes: Data =
-          scala.Array[Byte](0xB2.toByte, 0xC4.toByte, 0xB5.toByte, 0xBB.toByte, 0x20.toByte)
-            .asInstanceOf[Array[Byte]]
+          Universal.cast[Array[Byte]]:
+            scala.Array[Byte](0xB2.toByte, 0xC4.toByte, 0xB5.toByte, 0xBB.toByte, 0x20.toByte)
         capture[Bintel.Error](Bintel.unframe(bytes)).reason
       . assert(_ == Bintel.Error.Reason.UnexpectedEoi)
 
       test(m"a truncated document length varint is B02"):
         val bytes: Data =
-          scala.Array[Byte](0xB2.toByte, 0xC4.toByte, 0xB5.toByte, 0xBB.toByte, 0x80.toByte)
-            .asInstanceOf[Array[Byte]]
+          Universal.cast[Array[Byte]]:
+            scala.Array[Byte](0xB2.toByte, 0xC4.toByte, 0xB5.toByte, 0xBB.toByte, 0x80.toByte)
         capture[Bintel.Error](Bintel.unframe(bytes)).reason
       . assert(_ == Bintel.Error.Reason.VarintError)
 
       test(m"a truncated magic number is B09"):
-        val bytes: Data = scala.Array[Byte](0xB2.toByte, 0xC4.toByte).asInstanceOf[Array[Byte]]
+        val bytes: Data = Universal.cast[Array[Byte]](scala.Array[Byte](0xB2.toByte, 0xC4.toByte))
         capture[Bintel.Error](Bintel.unframe(bytes)).reason
       . assert(_ == Bintel.Error.Reason.UnexpectedEoi)
 
       test(m"documentExtent delimits a document without decoding it"):
-        val body: Data = scala.Array[Byte](0x01, 0x02, 0x03).asInstanceOf[Array[Byte]]
+        val body: Data = Universal.cast[Array[Byte]](scala.Array[Byte](0x01, 0x02, 0x03))
         val framed = Bintel.frame(body, sig32)
         Bintel.documentExtent(framed)
       . assert(_ == 41)
 
       test(m"documentExtent of a document in a stream is its continuation offset"):
-        val body: Data = scala.Array[Byte](0x01, 0x02, 0x03).asInstanceOf[Array[Byte]]
+        val body: Data = Universal.cast[Array[Byte]](scala.Array[Byte](0x01, 0x02, 0x03))
         val framed = Bintel.frame(body, sig32)
         val stream = concat(framed, framed)
         Bintel.documentExtent(stream, Bintel.documentExtent(stream))
       . assert(_ == 82)
 
       test(m"larger signatures of permitted lengths are accepted"):
-        val body: Data = scala.Array[Byte](0x01).asInstanceOf[Array[Byte]]
+        val body: Data = Universal.cast[Array[Byte]](scala.Array[Byte](0x01))
         val framed = Bintel.frame(body, sig34)
         Bintel.unframe(framed).signature.length
       . assert(_ == 34)
 
       test(m"frame ↔ unframe round-trip for non-trivial body"):
-        val original: Data = (0 to 99).map(_.toByte).toArray.asInstanceOf[Array[Byte]]
+        val original: Data = Universal.cast[Array[Byte]]((0 to 99).map(_.toByte).toArray)
         val framed = Bintel.frame(original, sig32)
         val recovered = Bintel.unframe(framed).body.stdlib
         recovered == original.stdlib
@@ -679,7 +680,7 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
 
       test(m"single-document decoding ignores the continuation"):
         val bytes = t"name Percy\n".read[Tel].bintelDocument(nameSchema, sig32)
-        val junk: Data = scala.Array[Byte](0x7f, 0x7f).asInstanceOf[Array[Byte]]
+        val junk: Data = Universal.cast[Array[Byte]](scala.Array[Byte](0x7f, 0x7f))
         val doc = Bintel.decodeDocument(concat(bytes, junk), nameSchema)
         (firstName(doc), doc.continuation == bytes.length)
       . assert(_ == (t"Percy", true))
@@ -730,12 +731,13 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
 
       test(m"a continuation that is not BinTEL is B01 at that position"):
         val percy = t"name Percy\n".read[Tel].bintelDocument(nameSchema, sig32)
-        val junk: Data = scala.Array[Byte](0x7f, 0x7f, 0x7f, 0x7f, 0x7f).asInstanceOf[Array[Byte]]
+        val junk: Data = Universal.cast[Array[Byte]]
+          ( scala.Array[Byte](0x7f, 0x7f, 0x7f, 0x7f, 0x7f) )
         capture[Bintel.Error](Bintel.decodeStream(concat(percy, junk), nameSchema)).reason
       . assert(_ == Bintel.Error.Reason.BadMagic)
 
     suite(m"BinTEL §9 textual encoding"):
-      val sig32: Data = scala.Array.fill[Byte](32)(0x55.toByte).asInstanceOf[Array[Byte]]
+      val sig32: Data = Universal.cast[Array[Byte]](scala.Array.fill[Byte](32)(0x55.toByte))
 
       test(m"text begins with βτελ (the four BASE-256 chars for the magic bytes)"):
         val bytes = t"name Percy\n".read[Tel].bintelDocument(nameSchema, sig32)
@@ -757,7 +759,7 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
         while i < 32 do
           arr(i) = ((seed * 31 + i * 17) & 0xff).toByte
           i += 1
-        arr.asInstanceOf[Array[Byte]]
+        Universal.cast[Array[Byte]](arr)
 
       val h0 = synthetic(1)
       val h1 = synthetic(2)
@@ -784,7 +786,7 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
       . assert(_ == Bintel.Error.Reason.BadSignatureLength)
 
       test(m"wrong-size hash raises BadSignatureLength"):
-        val bad: Data = scala.Array.fill[Byte](16)(0).asInstanceOf[Array[Byte]]
+        val bad: Data = Universal.cast[Array[Byte]](scala.Array.fill[Byte](16)(0))
         capture[Bintel.Error](SchemaSignature.encode(List(bad))).reason
       . assert(_ == Bintel.Error.Reason.BadSignatureLength)
 
@@ -808,7 +810,7 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
 
       test(m"decode with reserved hash-size index raises BadSignatureLength"):
         // XOR-fold ⇒ 0xA0, naming reserved s = 10
-        val bad: Data = scala.Array[Byte](0xA0.toByte, 0, 0, 0, 0).asInstanceOf[Array[Byte]]
+        val bad: Data = Universal.cast[Array[Byte]](scala.Array[Byte](0xA0.toByte, 0, 0, 0, 0))
         capture[Bintel.Error](SchemaSignature.decode(bad, List(h0))).reason
       . assert(_ == Bintel.Error.Reason.BadSignatureLength)
 
@@ -986,7 +988,7 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
         val external  = dataDoc.read[Tel].bintelDocument(schema, signature)
         val self      = selfContained()
         val stream    = Array.concat(self, external)
-        Bintel.decodeStream(stream.asInstanceOf[Array[Byte]], schema).map(_.continuation)
+        Bintel.decodeStream(Universal.cast[Array[Byte]](stream), schema).map(_.continuation)
       . assert(_ == List(selfContained().length,
                         selfContained().length + dataDoc.read[Tel].bintelDocument(
                           Tels.Layers.compose(schemaDoc.read[Tel].as[Tels]),
@@ -996,7 +998,7 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
       test(m"decodeWholeDocumentSelfContained rejects a continuation as B08"):
         val self   = selfContained()
         val stream = Array.concat(self, self)
-        capture[Bintel.Error](Bintel.decodeWholeDocumentSelfContained(stream.asInstanceOf[Array[Byte]]))
+        capture[Bintel.Error](Bintel.decodeWholeDocumentSelfContained(Universal.cast[Array[Byte]](stream)))
         . reason
       . assert(_ == Bintel.Error.Reason.TrailingBytes)
 
@@ -1020,10 +1022,10 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
         val docBody    = dataDoc.read[Tel].bintel(schema)
         // A valid-length but wrong signature: flip the first body byte and
         // the trailing cadence byte so the XOR-fold length check still passes.
-        val wrong = SchemaSignature.fromDocument(sd, axiom).asInstanceOf[scala.Array[Byte]].clone()
+        val wrong = Universal.cast[scala.Array[Byte]](SchemaSignature.fromDocument(sd, axiom)).clone()
         wrong(0) = (wrong(0) ^ 0x01).toByte
         wrong(wrong.length - 1) = (wrong(wrong.length - 1) ^ 0x01).toByte
-        val bytes = Bintel.frameSelfContained(wrong.asInstanceOf[Array[Byte]], schemaBody, docBody)
+        val bytes = Bintel.frameSelfContained(Universal.cast[Array[Byte]](wrong), schemaBody, docBody)
         capture[Bintel.Error](Bintel.decodeDocumentSelfContained(bytes)).reason
       . assert(_ == Bintel.Error.Reason.EmbeddedSignatureMismatch)
 

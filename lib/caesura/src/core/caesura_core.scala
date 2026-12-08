@@ -96,7 +96,7 @@ private def parsedIterator[value](consume reader: DsvReader^, parsable: value is
 :   Iterator[value]^ =
 
   new Iterator[value]:
-    private var row: value = null.asInstanceOf[value]
+    private var row: value = Universal.cast[value](null)
 
     update def advance(): Boolean =
       reader.nextRow() && { row = parsable.parse(reader, 0); true }

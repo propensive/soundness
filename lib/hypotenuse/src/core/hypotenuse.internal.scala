@@ -1478,7 +1478,7 @@ object internal:
     inline def scalb(inline scale: Int): F64 = math.scalb(double, scale)
 
     @targetName("signumF64")
-    inline def signum: -1.0 | 0.0 | 1.0 = math.signum(double).asInstanceOf[-1.0 | 0.0 | 1.0]
+    inline def signum: -1.0 | 0.0 | 1.0 = Universal.cast[-1.0 | 0.0 | 1.0](math.signum(double))
 
     @targetName("ulpF64")
     inline def ulp: F64 = math.ulp(double)
@@ -1545,7 +1545,7 @@ object internal:
     inline def scalb(inline scale: Int): F32 = math.scalb(float, scale)
 
     @targetName("signumF32")
-    inline def signum: -1.0F | 0.0F | 1.0F = math.signum(float).asInstanceOf[-1.0F | 0.0F | 1.0F]
+    inline def signum: -1.0F | 0.0F | 1.0F = Universal.cast[-1.0F | 0.0F | 1.0F](math.signum(float))
 
     @targetName("ulpF32")
     inline def ulp: F32 = math.ulp(float)

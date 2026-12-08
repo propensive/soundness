@@ -118,7 +118,7 @@ object SmartHttp:
 
         case Pktline.Packet.Line(data) =>
           // Not the service line after all: give the packet back.
-          input.unread(Pktline.frame(data).asInstanceOf[scala.Array[Byte]])
+          input.unread(Universal.cast[scala.Array[Byte]](Pktline.frame(data)))
           probe
 
         case _ => probe

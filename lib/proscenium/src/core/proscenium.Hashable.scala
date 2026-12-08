@@ -44,7 +44,8 @@ object Hashable:
     type Self = Any
     def hash(value: Any): Int = value.##
 
-  given universal: [value] => (value is Hashable) = Universal.asInstanceOf[value is Hashable]
+  given universal: [value] => (value is Hashable) = scala.Universal.cast[value is Hashable]
+    ( Universal )
 
   def apply[value](lambda: value -> Int): value is Hashable = new Hashable:
     type Self = value

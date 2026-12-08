@@ -333,11 +333,11 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
           // decoded request's method and target through a real `Http.Response`.
           // The connection crosses into the daemon as a neutral carrier: a
           // daemon body may not capture a capability.
-          val serverRef: AnyRef = server.asInstanceOf[AnyRef]
+          val serverRef: AnyRef = Universal.cast[AnyRef](server)
 
           daemon:
             safely:
-              val server0 = serverRef.asInstanceOf[Http2.ServerConnection]
+              val server0 = Universal.cast[Http2.ServerConnection](serverRef)
 
               server0.accepted.stream.records.each: stream =>
                 unsafely:
@@ -382,11 +382,11 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
         supervise:
           val (clientSide, serverSide) = pair()
           val server = Http2.ServerConnection(serverSide)
-          val serverRef: AnyRef = server.asInstanceOf[AnyRef]
+          val serverRef: AnyRef = Universal.cast[AnyRef](server)
 
           daemon:
             safely:
-              val server0 = serverRef.asInstanceOf[Http2.ServerConnection]
+              val server0 = Universal.cast[Http2.ServerConnection](serverRef)
 
               server0.accepted.stream.records.each: stream =>
                 unsafely:
@@ -457,18 +457,18 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
         supervise:
           val (clientSide, serverSide) = pair()
           val server = Http2.ServerConnection(serverSide)
-          val serverRef: AnyRef = server.asInstanceOf[AnyRef]
+          val serverRef: AnyRef = Universal.cast[AnyRef](server)
 
           // A body well over the 65535-byte connection window, so the server
           // must split DATA frames and wait for the client's WINDOW_UPDATEs.
           val size = 200000
           val payload: Data = Array.tabulate(size)(i => (i%256).toByte)
-          val payloadRef: AnyRef = payload.asInstanceOf[AnyRef]
+          val payloadRef: AnyRef = Universal.cast[AnyRef](payload)
 
           daemon:
             safely:
-              val server0 = serverRef.asInstanceOf[Http2.ServerConnection]
-              val body = payloadRef.asInstanceOf[Data]
+              val server0 = Universal.cast[Http2.ServerConnection](serverRef)
+              val body = Universal.cast[Data](payloadRef)
 
               server0.accepted.stream.records.each: stream =>
                 unsafely:
@@ -505,12 +505,12 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
         supervise:
           val (clientSide, serverSide) = pair()
           val server = Http2.ServerConnection(serverSide)
-          val serverRef: AnyRef = server.asInstanceOf[AnyRef]
+          val serverRef: AnyRef = Universal.cast[AnyRef](server)
           val sent = java.util.concurrent.atomic.AtomicInteger(0)
 
           daemon:
             safely:
-              val server0 = serverRef.asInstanceOf[Http2.ServerConnection]
+              val server0 = Universal.cast[Http2.ServerConnection](serverRef)
 
               server0.accepted.stream.records.each: stream =>
                 unsafely:

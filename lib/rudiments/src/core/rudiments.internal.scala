@@ -111,4 +111,4 @@ object internal:
     val name: String =
       Type[target].symbol.or(halt(m"the type ${Type[target].show} has no class")).fullName.s
 
-    '{Class.forName(${Term(name)}).asInstanceOf[Class[target]]}
+    '{Universal.cast[Class[target]](Class.forName(${Term(name)}))}

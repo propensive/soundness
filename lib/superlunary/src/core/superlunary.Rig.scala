@@ -135,7 +135,7 @@ trait Rig(using classloader0: Classloader) extends Targetable, Formal, Transport
                 $ {
                     // As with `incoming` below: launder the reach `.rd` capability off
                     // the quoted array reference.
-                    probe() = ('array).asInstanceOf[Expr[scala.Array[Object]]]
+                    probe() = Universal.cast[Expr[scala.Array[Object]]]('array)
                     body(using probe)
                   }
             }
@@ -157,7 +157,7 @@ trait Rig(using classloader0: Classloader) extends Targetable, Formal, Transport
               (array: scala.Array[Object]) =>
                 $ {
                     // As with `incoming` below.
-                    references() = ('array).asInstanceOf[Expr[scala.Array[Object]]]
+                    references() = Universal.cast[Expr[scala.Array[Object]]]('array)
                     body(using references)
                   }
             }
@@ -198,7 +198,7 @@ trait Rig(using classloader0: Classloader) extends Targetable, Formal, Transport
                           // reach `.rd` capability at inline expansion sites, which the pure
                           // `Expr[Array[Object]]` slot cannot hold; the staged program never
                           // mutates the array through this alias.
-                          references() = ('incoming).asInstanceOf[Expr[scala.Array[Object]]]
+                          references() = Universal.cast[Expr[scala.Array[Object]]]('incoming)
                           body(using references)
                         }
 
@@ -215,5 +215,6 @@ trait Rig(using classloader0: Classloader) extends Targetable, Formal, Transport
           ( target,
             function =>
               stageable.extract[output]:
-                stageable.deserialize(function(stageable.serialize(references())))
-                . head.asInstanceOf[Transport] ) )
+                Universal.cast[Transport]:
+                  stageable.deserialize(function(stageable.serialize(references())))
+                  . head ) )

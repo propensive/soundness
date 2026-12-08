@@ -135,7 +135,7 @@ object ClassSurface:
     . or(Nil)
 
   def apply(data: Data): ClassSurface =
-    val model = jlc.ClassFile.of().nn.parse(data.asInstanceOf[scala.Array[Byte]]).nn
+    val model = jlc.ClassFile.of().nn.parse(Universal.cast[scala.Array[Byte]](data)).nn
 
     val fields = model.fields.nn.to[List].map: field =>
       val attributes = field.attributes.nn.to[List]

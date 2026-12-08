@@ -80,7 +80,6 @@ object internal:
               }
 
           val values: Array[enumeration]^{} =
-            ${allValues.narrow[scala.Array[enumeration]]}
-
-            . asInstanceOf[Array[enumeration]^{}]
+            Universal.cast[Array[enumeration]^{}]:
+              ${allValues.narrow[scala.Array[enumeration]]}
       }

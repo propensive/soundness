@@ -92,7 +92,7 @@ case class Authorization
     identityToken: Optional[Text] = Unset )
 extends Topical, Findable:
   private[orthodoxy] def of[scope <: OAuth.Scope]: Authorization of scope =
-    this.asInstanceOf[Authorization of scope]
+    Universal.cast[Authorization of scope](this)
 
   // The token as a `Bearer` authorization, as the `Authorization` header carries it
   def bearer: Auth = Auth.Bearer(key)

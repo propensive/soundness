@@ -46,16 +46,16 @@ private[hallucination] object WebpLossless:
   private val CodeLengthCodes: Int = 19
 
   private val CodeLengthCodeOrder: Array[Int]^{} =
-    scala.Array(17, 18, 0, 1, 2, 3, 4, 5, 16, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15)
-    . asInstanceOf[Array[Int]^{}]
+    Universal.cast[Array[Int]^{}]:
+      scala.Array(17, 18, 0, 1, 2, 3, 4, 5, 16, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15)
 
   private val HuffmanCodesPerMetaCode: Int = 5
 
   private val AlphabetSize: Array[Int]^{} =
-    scala.Array(256 + 24, 256, 256, 256, 40).asInstanceOf[Array[Int]^{}]
+    Universal.cast[Array[Int]^{}](scala.Array(256 + 24, 256, 256, 256, 40))
 
   // (xoffset, yoffset) pairs, flattened, for short backward-reference distances.
-  private val DistanceMap: Array[Int]^{} = scala.Array(
+  private val DistanceMap: Array[Int]^{} = Universal.cast[Array[Int]^{}](scala.Array(
     0, 1, 1, 0, 1, 1, -1, 1, 0, 2, 2, 0, 1, 2, -1, 2, 2, 1,
     -2, 1, 2, 2, -2, 2, 0, 3, 3, 0, 1, 3, -1, 3, 3, 1, -3, 1,
     2, 3, -2, 3, 3, 2, -3, 2, 0, 4, 4, 0, 1, 4, -1, 4, 4, 1,
@@ -69,7 +69,7 @@ private[hallucination] object WebpLossless:
     7, 3, -7, 3, 5, 6, -5, 6, 6, 5, -6, 5, 8, 0, 4, 7, -4, 7,
     7, 4, -7, 4, 8, 1, 8, 2, 6, 6, -6, 6, 8, 3, 5, 7, -5, 7,
     7, 5, -7, 5, 8, 4, 6, 7, -6, 7, 7, 6, -7, 6, 8, 5, 7, 7,
-    -7, 7, 8, 6, 8, 7).asInstanceOf[Array[Int]^{}]
+    -7, 7, 8, 6, 8, 7))
 
   private final class Group(val trees: Array[WebpHuffman]^{}):
     def allSingle: Boolean =
@@ -175,10 +175,10 @@ private[hallucination] object WebpLossless:
             val blockHeight = WebpTransform.subsampleSize(height, sizeBits)
             val data = new scala.Array[Byte](blockWidth*blockHeight*4)
             decodeImageStream(blockWidth, blockHeight, false, data, 0)
-            Transform(kind, sizeBits, data.asInstanceOf[Array[Byte]^{}], 0)
+            Transform(kind, sizeBits, Universal.cast[Array[Byte]^{}](data), 0)
 
           case 2 =>
-            Transform(2, 0, new scala.Array[Byte](0).asInstanceOf[Array[Byte]^{}], 0)
+            Transform(2, 0, Universal.cast[Array[Byte]^{}](new scala.Array[Byte](0)), 0)
 
           case _ =>
             val tableSize = reader.readBits(8) + 1
@@ -199,7 +199,7 @@ private[hallucination] object WebpLossless:
               else 0
 
             xsize = WebpTransform.subsampleSize(xsize, bits)
-            Transform(3, 0, colorMap.asInstanceOf[Array[Byte]^{}], tableSize)
+            Transform(3, 0, Universal.cast[Array[Byte]^{}](colorMap), tableSize)
 
       xsize
 
@@ -256,20 +256,20 @@ private[hallucination] object WebpLossless:
         var j = 0
 
         while j < HuffmanCodesPerMetaCode do
-          val alphabet = AlphabetSize.asInstanceOf[scala.Array[Int]](j) +
+          val alphabet = Universal.cast[scala.Array[Int]](AlphabetSize)(j) +
             (if j == 0 && cache.present then 1 << cacheBits else 0)
 
           trees(j) = readHuffmanCode(alphabet)
           j += 1
 
-        groups(g) = Group(trees.asInstanceOf[Array[WebpHuffman]^{}])
+        groups(g) = Group(Universal.cast[Array[WebpHuffman]^{}](trees))
         g += 1
 
       val mask = if huffmanBits == 0 then -1 else (1 << huffmanBits) - 1
 
       HuffmanInfo
-        ( huffmanXsize, cache, entropy.asInstanceOf[Array[Int]^{}], huffmanBits, mask,
-          groups.asInstanceOf[Array[Group]^{}] )
+        ( huffmanXsize, cache, Universal.cast[Array[Int]^{}](entropy), huffmanBits, mask,
+          Universal.cast[Array[Group]^{}](groups) )
 
     private update def readHuffmanCode(alphabetSize: Int)(using Tactic[Raster.Error]): WebpHuffman =
       if reader.readBits(1) == 1 then
@@ -291,7 +291,7 @@ private[hallucination] object WebpLossless:
         var i = 0
 
         while i < numCodeLengths do
-          codeLengthCodeLengths(CodeLengthCodeOrder.asInstanceOf[scala.Array[Int]](i)) =
+          codeLengthCodeLengths(Universal.cast[scala.Array[Int]](CodeLengthCodeOrder)(i)) =
             reader.readBits(3)
 
           i += 1
@@ -468,7 +468,7 @@ private[hallucination] object WebpLossless:
 
     private def planeCodeToDistance(xsize: Int, planeCode: Int): Int =
       if planeCode > 120 then planeCode - 120 else
-        val dist = DistanceMap.asInstanceOf[scala.Array[Int]]((planeCode - 1)*2) +
-          DistanceMap.asInstanceOf[scala.Array[Int]]((planeCode - 1)*2 + 1)*xsize
+        val dist = Universal.cast[scala.Array[Int]](DistanceMap)((planeCode - 1)*2) +
+          Universal.cast[scala.Array[Int]](DistanceMap)((planeCode - 1)*2 + 1)*xsize
 
         if dist < 1 then 1 else dist

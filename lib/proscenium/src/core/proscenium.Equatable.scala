@@ -41,7 +41,8 @@ object Equatable:
     type Self = Any
     def equal(left: Any, right: Any): Boolean = left == right
 
-  given universal: [value] => (value is Equatable) = Universal.asInstanceOf[value is Equatable]
+  given universal: [value] => (value is Equatable) = scala.Universal.cast[value is Equatable]
+    ( Universal )
 
   def apply[value](lambda: (value, value) -> Boolean): value is Equatable = new Equatable:
     type Self = value
@@ -64,4 +65,4 @@ trait Equatable extends scala.caps.Pure:
 package equalities:
   // By reference: `eq`, and the identity hash.
   given identityEquality: [key <: AnyRef] => (key is (Hashable & Equatable)) =
-    Equatable.Identity.asInstanceOf[key is (Hashable & Equatable)]
+    scala.Universal.cast[key is (Hashable & Equatable)](Equatable.Identity)

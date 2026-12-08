@@ -147,7 +147,7 @@ package socketBackends:
         private var total: Long = 0
         private var ended: Boolean = false
 
-        protected def storage0: AnyRef = storage.asInstanceOf[AnyRef]
+        protected def storage0: AnyRef = Universal.cast[AnyRef](storage)
         def start: Int = start0
         def limit: Int = limit0
         update def skip(count: Int): Unit = start0 += count
@@ -258,7 +258,7 @@ package socketBackends:
         case _: jn.SocketTimeoutException => abort(Socket.Error(Socket.Error.Reason.Timeout))
         case _: ji.IOException            => abort(Socket.Error(Socket.Error.Reason.Accept))
 
-      val address = packet.getSocketAddress.nn.asInstanceOf[jn.InetSocketAddress]
+      val address = Universal.cast[jn.InetSocketAddress](packet.getSocketAddress.nn)
 
       Packet
         ( Array.unsafeFrozen(array.take(packet.getLength)),
@@ -315,7 +315,7 @@ package socketBackends:
 
       // The channel is blocking, so `receive` yields a sender rather than `null`.
       val source =
-        try binding.channel.receive(buffer).nn.asInstanceOf[jn.InetSocketAddress]
+        try Universal.cast[jn.InetSocketAddress](binding.channel.receive(buffer).nn)
         catch case _: ji.IOException => abort(Socket.Error(Socket.Error.Reason.Accept))
 
       buffer.flip()
@@ -646,7 +646,7 @@ def streamsDuplex
         private var limit0: Int = 0
         private var ended: Boolean = false
 
-        protected def storage0: AnyRef = storage.asInstanceOf[AnyRef]
+        protected def storage0: AnyRef = Universal.cast[AnyRef](storage)
         def start: Int = start0
         def limit: Int = limit0
         update def skip(count: Int): Unit = start0 += count
@@ -709,7 +709,7 @@ private[coaxial] def channelDuplex(socketChannel: jnc.SocketChannel): Duplex = n
       private var limit0: Int = 0
       private var ended: Boolean = false
 
-      protected def storage0: AnyRef = storage.asInstanceOf[AnyRef]
+      protected def storage0: AnyRef = Universal.cast[AnyRef](storage)
       def start: Int = start0
       def limit: Int = limit0
       update def skip(count: Int): Unit = start0 += count

@@ -198,7 +198,7 @@ extends Cipher, Encryption, Symmetric:
     val session = cipher.stream(transformation, key, iv)
     val finalise: Int => Unit = total => padding.verify(total, blockSize, mode.blockAligned)
 
-    stream.viaDuct(CipherDuct(session, iv, finalise)).asInstanceOf[(Stream[Data] over Credit)^]
+    Universal.cast[(Stream[Data] over Credit)^](stream.viaDuct(CipherDuct(session, iv, finalise)))
 
   // Kernel-native streaming decryption. The leading IV block (for modes that
   // use one) is consumed off the stream before the session begins. NOTE: an
@@ -225,7 +225,8 @@ extends Cipher, Encryption, Symmetric:
     // aliased writer.
     // [by-name-receiver] duct argument shares ambient tactic with consumed stream
     scala.caps.unsafe.unsafeAssumeSeparate:
-      stream.viaDuct(DecipherDuct(start, ivSize, tactic)).asInstanceOf[(Stream[Data] over Credit)^]
+      Universal.cast[(Stream[Data] over Credit)^]
+        ( stream.viaDuct(DecipherDuct(start, ivSize, tactic)) )
 
   def decrypt(bytes: Data, key: Data): Data =
     val ivSize: Optional[Int] = if mode.usesIv then cipher.blockSize(transformation) else Unset
@@ -337,7 +338,7 @@ extends Duct[Data, Data]:
     inner match
       case duct0: CipherDuct =>
         // Re-asserts the exclusivity the untracked field forgot, as at every cast rim.
-        val duct = duct0.asInstanceOf[CipherDuct^]
+        val duct = Universal.cast[CipherDuct^](duct0)
         duct.step(source)(range)(target)(space)
 
       case null =>
@@ -348,13 +349,13 @@ extends Duct[Data, Data]:
           System.arraycopy(bytes, offset, header, headerFilled, take)
 
         headerFilled += take
-        if headerFilled == ivSize then inner = begin().asInstanceOf[CipherDuct]
+        if headerFilled == ivSize then inner = Universal.cast[CipherDuct](begin())
         Duct.Progress(take, 0)
 
   override update def flush(target: Slate[Data])(space: Interval in target.type): Int =
     inner match
       case duct0: CipherDuct =>
-        val duct = duct0.asInstanceOf[CipherDuct^]
+        val duct = Universal.cast[CipherDuct^](duct0)
 
         try duct.flush(target)(space)
         catch case error: Exception =>
@@ -370,5 +371,5 @@ extends Duct[Data, Data]:
               tactic.abort(Crypto.Error(reason, detail(error)))
 
       case null =>
-        inner = begin().asInstanceOf[CipherDuct]
+        inner = Universal.cast[CipherDuct](begin())
         flush(target)(space)

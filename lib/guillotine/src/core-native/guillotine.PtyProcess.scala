@@ -230,8 +230,8 @@ private[guillotine] object PtyProcess:
       val buffer: Ptr[Byte] = cstdlib.malloc(BufferSize.toCSize)
       // A `struct pollfd`: the descriptor, then the requested and returned events as shorts.
       val descriptor: Ptr[Byte] = cstdlib.malloc(8.toCSize)
-      !descriptor.asInstanceOf[Ptr[CInt]] = master.fd
-      !(descriptor + 4).asInstanceOf[Ptr[CShort]] = Readable
+      !Universal.cast[Ptr[CInt]](descriptor) = master.fd
+      !Universal.cast[Ptr[CShort]](descriptor + 4) = Readable
 
       @tailrec
       def enqueue(bytes: Array[Byte]^{}): Unit =
@@ -282,15 +282,15 @@ private[guillotine] object PtyProcess:
     val size: Ptr[CShort] = stackalloc[CShort](4)
     size(0) = height.toShort
     size(1) = width.toShort
-    ioctl.ioctl(fd, SetWindowSize.toSize, size.asInstanceOf[Ptr[Byte]])
+    ioctl.ioctl(fd, SetWindowSize.toSize, Universal.cast[Ptr[Byte]](size))
 
   private def flags(termios: Ptr[Byte], offset: Int): Long =
-    if macOs then !(termios + offset).asInstanceOf[Ptr[Long]]
-    else (!(termios + offset).asInstanceOf[Ptr[CInt]]).toLong & 0xffffffffL
+    if macOs then !Universal.cast[Ptr[Long]](termios + offset)
+    else (!Universal.cast[Ptr[CInt]](termios + offset)).toLong & 0xffffffffL
 
   private def flags(termios: Ptr[Byte], offset: Int, value: Long): Unit =
-    if macOs then !(termios + offset).asInstanceOf[Ptr[Long]] = value
-    else !(termios + offset).asInstanceOf[Ptr[CInt]] = value.toInt
+    if macOs then !Universal.cast[Ptr[Long]](termios + offset) = value
+    else !Universal.cast[Ptr[CInt]](termios + offset) = value.toInt
 
   private def switch(word: Long, flag: Long, on: Boolean): Long =
     if on then word | flag else word & ~flag
@@ -350,7 +350,7 @@ private[guillotine] object PtyProcess:
       recur(index + 1)
 
     recur(0)
-    array(values.size) = null.asInstanceOf[CString]
+    array(values.size) = Universal.cast[CString](null)
     array
 
   // Starts the command `builder` describes — its arguments, environment and working directory —
@@ -522,7 +522,7 @@ extends java.lang.Process:
     override def read(bytes: scala.Array[Byte] | Null, offset: Int, length: Int): Int =
       mutex:
         if !ended() && length > 0 && position() == chunk().length then
-          val next = chunks.take().asInstanceOf[Array[Byte]^{}]
+          val next = Universal.cast[Array[Byte]^{}](chunks.take())
           chunk() = next
           position() = 0
           ended() = next.length == 0
@@ -530,7 +530,7 @@ extends java.lang.Process:
         if length == 0 then 0 else if ended() then -1 else
           val current = chunk()
           val count = Math.min(length, current.length - position())
-          System.arraycopy(current.asInstanceOf[AnyRef], position(), bytes, offset, count)
+          System.arraycopy(Universal.cast[AnyRef](current), position(), bytes, offset, count)
           position() = position() + count
           count
 

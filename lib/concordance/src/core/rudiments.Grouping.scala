@@ -60,7 +60,7 @@ extension [collection](value: collection)
 
       index += 2
 
-    Interval.zerary(full, size).asInstanceOf[Interval in value.type]
+    Universal.cast[Interval in value.type](Interval.zerary(full, size))
 
   // Whole disjoint triples; the branded remainder holds the 0-2 trailing elements.
   inline def triples
@@ -80,7 +80,7 @@ extension [collection](value: collection)
 
       index += 3
 
-    Interval.zerary(full, size).asInstanceOf[Interval in value.type]
+    Universal.cast[Interval in value.type](Interval.zerary(full, size))
 
   // Whole disjoint quadruples; the branded remainder holds the 0-3 trailing elements.
   inline def quads
@@ -102,7 +102,7 @@ extension [collection](value: collection)
 
       index += 4
 
-    Interval.zerary(full, size).asInstanceOf[Interval in value.type]
+    Universal.cast[Interval in value.type](Interval.zerary(full, size))
 
   // Every adjacent (overlapping) pair, in order: the boundary-window shape. A collection of
   // fewer than two elements yields nothing.
@@ -143,7 +143,7 @@ extension [collection](value: collection)
 
       index += 5
 
-    Interval.zerary(full, size).asInstanceOf[Interval in value.type]
+    Universal.cast[Interval in value.type](Interval.zerary(full, size))
 
   // Whole disjoint octuples; the branded remainder holds the 0-7 trailing elements.
   inline def octuples
@@ -170,4 +170,4 @@ extension [collection](value: collection)
 
       index += 8
 
-    Interval.zerary(full, size).asInstanceOf[Interval in value.type]
+    Universal.cast[Interval in value.type](Interval.zerary(full, size))

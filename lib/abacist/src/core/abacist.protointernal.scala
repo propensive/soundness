@@ -62,13 +62,13 @@ object protointernal extends anteprotointernal:
 
     given typeable: [base <: AnyUnit, quanta <: Quanta[base]] => Typeable[quanta]:
       def unapply(count: Any): Option[count.type & quanta] = count.asMatchable match
-        case count: Long => Some(count.asInstanceOf[count.type & quanta])
+        case count: Long => Some(Universal.cast[count.type & quanta](count))
         case _           => None
 
-    def fromLong[quanta](long: Long): quanta = long.asInstanceOf[quanta]
+    def fromLong[quanta](long: Long): quanta = Universal.cast[quanta](long)
 
     given integral: [base <: AnyUnit, quanta <: Quanta[base]] => Integral[quanta] =
-      summon[Integral[Long]].asInstanceOf[Integral[quanta]]
+      Universal.cast[Integral[quanta]](summon[Integral[Long]])
 
     // `base` and `form` are taken from the expected type, e.g. `val weight: Weight =
     // Quanta(5, 6)`, `date + Quanta(2)`, or — where no expected type is available — a type

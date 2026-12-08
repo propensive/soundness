@@ -127,7 +127,7 @@ object Producer:
     // [abstract-storage] abstract Storage block in producer
     @caps.unsafe.untrackedCaptures
     private val current: addressable.Storage =
-      addressable.allocate(block).asInstanceOf[addressable.Storage]
+      Universal.cast[addressable.Storage](addressable.allocate(block))
 
     private var index: Ordinal = Prim
 
@@ -194,7 +194,7 @@ object Producer:
           ready = source.take().nn
           ready != Done
 
-        def current: medium = ready.asInstanceOf[medium]
+        def current: medium = Universal.cast[medium](ready)
 
   // Streaming to a consumer: each full block is handed to `consume` inline, on the producing
   // thread, so no fiber or queue is involved; see `Producer.sink`.
@@ -236,12 +236,12 @@ object Producer:
   // The block classes keying the shared `Blockpool`: the cast erases the allocation's fresh
   // capture before `getClass`, which needs no capability (as `Conduit` does).
   private val bytesClass: Class[?] =
-    runtimeClass((new scala.Array[Byte](0)).asInstanceOf[AnyRef]).nn
+    runtimeClass(Universal.cast[AnyRef](new scala.Array[Byte](0))).nn
   private val charsClass: Class[?] =
-    runtimeClass((new scala.Array[Char](0)).asInstanceOf[AnyRef]).nn
+    runtimeClass(Universal.cast[AnyRef](new scala.Array[Char](0))).nn
 
   private val namesClass: Class[?] =
-    runtimeClass((new scala.Array[AnyRef | Null](0)).asInstanceOf[AnyRef]).nn
+    runtimeClass(Universal.cast[AnyRef](new scala.Array[AnyRef | Null](0))).nn
 
   final class Utf8Sink(lending: Lending[Data], block: Int) extends Producer[Text]:
     type Operand = Char
@@ -261,14 +261,14 @@ object Producer:
     private val current: java.nio.ByteBuffer =
       Blockpool.poll(bytesClass, block) match
         case null   => java.nio.ByteBuffer.allocate(block).nn
-        case pooled => java.nio.ByteBuffer.wrap(pooled.asInstanceOf[scala.Array[Byte]]).nn
+        case pooled => java.nio.ByteBuffer.wrap(Universal.cast[scala.Array[Byte]](pooled)).nn
 
     // The scratch is a raw array with its own fill count — a `CharBuffer`'s position bookkeeping
     // per `put` measured as most of the sink's cost — wrapped only when a whole block is encoded.
     private val scratch: scala.Array[Char] =
       Blockpool.poll(charsClass, block) match
         case null   => new scala.Array[Char](block)
-        case pooled => pooled.asInstanceOf[scala.Array[Char]]
+        case pooled => Universal.cast[scala.Array[Char]](pooled)
 
     private val scratchView: java.nio.CharBuffer = java.nio.CharBuffer.wrap(scratch).nn
     private var filled: Int = 0
@@ -326,8 +326,8 @@ object Producer:
       filled = 0
       encoder.reset()
       publish()
-      Blockpool.offer(bytesClass, block, current.array().nn.asInstanceOf[AnyRef])
-      Blockpool.offer(charsClass, block, scratch.asInstanceOf[AnyRef])
+      Blockpool.offer(bytesClass, block, Universal.cast[AnyRef](current.array().nn))
+      Blockpool.offer(charsClass, block, Universal.cast[AnyRef](scratch))
 
   object Utf8Writer:
     // The number of slots in the writer's name cache: a power of two.
@@ -386,7 +386,7 @@ object Producer:
     private val current: scala.Array[Byte]^ =
       Blockpool.poll(bytesClass, block) match
         case null   => new scala.Array[Byte](block)
-        case pooled => pooled.asInstanceOf[scala.Array[Byte]]
+        case pooled => Universal.cast[scala.Array[Byte]](pooled)
 
     private var index: Int = 0
 
@@ -395,7 +395,7 @@ object Producer:
     private val scratch: scala.Array[Char]^ =
       Blockpool.poll(charsClass, block) match
         case null   => new scala.Array[Char](block)
-        case pooled => pooled.asInstanceOf[scala.Array[Char]]
+        case pooled => Universal.cast[scala.Array[Char]](pooled)
 
     // A high surrogate awaiting its low half across a scratch boundary, or zero.
     private var pending: Char = 0
@@ -481,7 +481,7 @@ object Producer:
     private val names: scala.Array[AnyRef | Null]^ =
       Blockpool.poll(namesClass, Utf8Writer.NameSlots*2) match
         case null   => new scala.Array[AnyRef | Null](Utf8Writer.NameSlots*2)
-        case pooled => pooled.asInstanceOf[scala.Array[AnyRef | Null]]
+        case pooled => Universal.cast[scala.Array[AnyRef | Null]](pooled)
 
     // A name, encoded as UTF-8 with nothing escaped, through the cache.
     update def name(text: String): Unit =
@@ -493,12 +493,12 @@ object Producer:
 
       val encoded: scala.Array[Byte] =
         if cached != null && name != null
-           && (Universal.eq(name, text.asInstanceOf[AnyRef]) || name == text)
-        then cached.asInstanceOf[scala.Array[Byte]]
+           && (Universal.eq(name, Universal.cast[AnyRef](text)) || name == text)
+        then Universal.cast[scala.Array[Byte]](cached)
         else
           val fresh = text.getBytes(java.nio.charset.StandardCharsets.UTF_8).nn
           names(slot) = text
-          names(slot + 1) = fresh.asInstanceOf[AnyRef]
+          names(slot + 1) = Universal.cast[AnyRef](fresh)
           fresh
 
       bytes(encoded, 0, encoded.length)
@@ -536,11 +536,11 @@ object Producer:
 
     // The bytes of the entity numbered `code` in `escapes`.
     private update def entity(escapes: Utf8Writer.Escapes, code: Int): Unit =
-      val offsets = escapes.offsets.asInstanceOf[scala.Array[Int]]
+      val offsets = Universal.cast[scala.Array[Int]](escapes.offsets)
       val start = offsets(code - 1)
       val end = offsets(code)
       if index + end - start > block then publish()
-      System.arraycopy(escapes.data.asInstanceOf[AnyRef], start, current, index, end - start)
+      System.arraycopy(Universal.cast[AnyRef](escapes.data), start, current, index, end - start)
       index += end - start
 
     private update def replacement(): Unit =
@@ -651,9 +651,9 @@ object Producer:
     // Flushes the last block and returns both buffers to the pool; the writer is spent.
     update def finish(): Unit =
       publish()
-      Blockpool.offer(bytesClass, block, current.asInstanceOf[AnyRef])
-      Blockpool.offer(charsClass, block, scratch.asInstanceOf[AnyRef])
-      Blockpool.offer(namesClass, Utf8Writer.NameSlots*2, names.asInstanceOf[AnyRef])
+      Blockpool.offer(bytesClass, block, Universal.cast[AnyRef](current))
+      Blockpool.offer(charsClass, block, Universal.cast[AnyRef](scratch))
+      Blockpool.offer(namesClass, Utf8Writer.NameSlots*2, Universal.cast[AnyRef](names))
 
   object Emission:
     given text: Emission[Text]:

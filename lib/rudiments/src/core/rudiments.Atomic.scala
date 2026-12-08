@@ -177,10 +177,10 @@ object Atomic:
     // because `Unset` is `null` at runtime. `Ref[Optional[x]]().nn` is a latent NPE; this is
     // not. For an abstract `value` the cast erases to nothing at all.
     extension [value](ref: Ref[value])
-      inline def apply(): value = ref.get().asInstanceOf[value]
+      inline def apply(): value = Universal.cast[value](ref.get())
       inline def update(value: value): Unit = ref.set(value)
       inline def publish(value: value): Unit = ref.lazySet(value)
-      inline def swap(value: value): value = ref.getAndSet(value).asInstanceOf[value]
+      inline def swap(value: value): value = Universal.cast[value](ref.getAndSet(value))
 
       inline def replace(expected: value, updated: value): Boolean =
         ref.compareAndSet(expected, updated)
@@ -201,7 +201,7 @@ object Atomic:
       // as a transition — the likelier intent, but chosen without a diagnostic, so store a
       // lambda into such a cell with `ref() = lambda`.
       inline def ere(inline supplied: value): value =
-        ref.getAndSet(supplied).asInstanceOf[value]
+        Universal.cast[value](ref.getAndSet(supplied))
 
       // The escape hatch, for a transition whose shape cannot be inspected because it is a
       // function VALUE rather than a literal — `contingency.Accrual` transitions with `combine`,
@@ -212,19 +212,19 @@ object Atomic:
       // the collection needs the displaced value from a transition whose shape cannot be read.
       inline def revise(inline transition: value => value): value =
         val box: juca.AtomicReference[value] = ref
-        var current: value = box.get().asInstanceOf[value]
+        var current: value = Universal.cast[value](box.get())
         var settled: Boolean = false
 
         while !settled do
           val next: value = transition(current)
 
-          if Universal.eq(next.asInstanceOf[AnyRef], current.asInstanceOf[AnyRef])
+          if Universal.eq(Universal.cast[AnyRef](next), Universal.cast[AnyRef](current))
           then settled = true
           else if box.compareAndSet(current, next) then
             current = next
             settled = true
           else
-            current = box.get().asInstanceOf[value]
+            current = Universal.cast[value](box.get())
 
         current
 
@@ -289,7 +289,7 @@ object Atomic:
     // hold a real zero.
     extension [value](refs: Refs[value])
       inline def apply(ordinal: Ordinal): Optional[value] =
-        refs.get(ordinal.n0).asInstanceOf[Optional[value]]
+        Universal.cast[Optional[value]](refs.get(ordinal.n0))
 
       inline def update(ordinal: Ordinal, value: Optional[value]): Unit =
         refs.set(ordinal.n0, value)
@@ -298,7 +298,7 @@ object Atomic:
         refs.lazySet(ordinal.n0, value)
 
       inline def swap(ordinal: Ordinal, value: Optional[value]): Optional[value] =
-        refs.getAndSet(ordinal.n0, value).asInstanceOf[Optional[value]]
+        Universal.cast[Optional[value]](refs.getAndSet(ordinal.n0, value))
 
       inline def replace(ordinal: Ordinal, expected: Optional[value], updated: Optional[value])
       :   Boolean =

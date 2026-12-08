@@ -72,7 +72,7 @@ object Sheet:
             case _    => t"text/csv"
 
         val stream: (Stream[Data] over Credit)^ =
-          dsv.source[Text].via(summon[Codepage]).asInstanceOf[(Stream[Data] over Credit)^]
+          Universal.cast[(Stream[Data] over Credit)^](dsv.source[Text].via(summon[Codepage]))
 
         (mediaType, HttpStreams.Body(stream.chain))
 
@@ -104,7 +104,7 @@ object Sheet:
       override def accept(stream: (Stream[Text] over Credit)^): Sheet =
         // The non-consume `accept` crosses to the consuming parser as a
         // neutral reference; each accept delivers a single-use stream.
-        sheet(parseRows(stream.asInstanceOf[AnyRef].asInstanceOf[(Stream[Text] over Credit)^]))
+        sheet(parseRows(Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream))))
 
       private def sheet(consume iterator: Iterator[Dsv]^): Sheet =
         val rows = iterator.to[Array]
@@ -183,7 +183,7 @@ object Sheet:
 
   private def rowIterator(consume parser: Parser^): Iterator[Dsv]^ =
     new Iterator[Dsv]:
-      private var row: Dsv = null.asInstanceOf[Dsv]
+      private var row: Dsv = Universal.cast[Dsv](null)
 
       update def advance(): Boolean = parser.nextRow().lay(false): next =>
         row = next
@@ -396,10 +396,10 @@ case class Sheet
     rows.to[List].map(_.as[value])
 
   override def hashCode: Int =
-    (ju.Arrays.hashCode(Array.unsafeJvm(rows).asInstanceOf[scala.Array[Object | Null]])*31 +
+    (ju.Arrays.hashCode(Universal.cast[scala.Array[Object | Null]](Array.unsafeJvm(rows)))*31 +
       format.##)*31 +
       columns.lay(-1): array =>
-        ju.Arrays.hashCode(Array.unsafeJvm(array).asInstanceOf[scala.Array[Object | Null]])
+        ju.Arrays.hashCode(Universal.cast[scala.Array[Object | Null]](Array.unsafeJvm(array)))
 
   override def equals(that: Any): Boolean = that.asMatchable match
     case dsv: Sheet =>

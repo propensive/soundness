@@ -172,13 +172,13 @@ object Cursor:
   inline trait Snapshot[medium, operand] extends caps.Stateful:
     // [registry-lifetime] cast-erased AnyRef cursor handle in parser
     @caps.unsafe.untrackedCaptures
-    protected var cursor0: AnyRef = null.asInstanceOf[AnyRef]
+    protected var cursor0: AnyRef = Universal.cast[AnyRef](null)
 
-    protected inline def cursor: Cursor[medium, {}]^ = cursor0.asInstanceOf[Cursor[medium, {}]^]
+    protected inline def cursor: Cursor[medium, {}]^ = Universal.cast[Cursor[medium, {}]^](cursor0)
 
     // [cursor-snapshot] parser's snapshot of cursor buffer
     @caps.unsafe.untrackedCaptures
-    protected var cells:  scala.Array[operand] = null.asInstanceOf[scala.Array[operand]]
+    protected var cells:  scala.Array[operand] = Universal.cast[scala.Array[operand]](null)
 
     protected var pos:    Int = 0
     protected var bufEnd: Int = 0
@@ -207,7 +207,7 @@ object Cursor:
     // field assignment expanded from an inline method trips the separation checker's
     // provenance rule, and this is a slow path.
     protected update def syncFrom(): Unit =
-      cells  = cursor.unsafeBuffer(using Unsafe).asInstanceOf[scala.Array[operand]]
+      cells  = Universal.cast[scala.Array[operand]](cursor.unsafeBuffer(using Unsafe))
       pos    = cursor.unsafePos(using Unsafe)
       bufEnd = cursor.unsafeWriteEnd(using Unsafe)
       base   = cursor.position.n0.toLong - pos
@@ -265,7 +265,7 @@ object Cursor:
       val end = pos
 
       if lineationPos < end then
-        val bytes = cells.asInstanceOf[scala.Array[Byte]]
+        val bytes = Universal.cast[scala.Array[Byte]](cells)
         var newlines = 0
         var lastNewlineAt = -1
         var skipped = 0
@@ -286,7 +286,7 @@ object Cursor:
       val end = pos
 
       if lineationPos < end then
-        val chars = cells.asInstanceOf[scala.Array[Char]]
+        val chars = Universal.cast[scala.Array[Char]](cells)
         var newlines = 0
         var lastNewlineAt = -1
         var skipped = 0
@@ -381,7 +381,7 @@ object Cursor:
     // writes it — see the `preset` note on the class. Otherwise the block
     // is copied into a fresh buffer as before.
     val backing: Optional[AnyRef] =
-      addressable0.backing(initial).asInstanceOf[Optional[AnyRef]]
+      Universal.cast[Optional[AnyRef]](addressable0.backing(initial))
 
     // The ascribed binding is load-bearing — see the iterator factory below.
     val cursor: Cursor[data, {}]^ =
@@ -446,7 +446,7 @@ object Cursor:
               // [abstract-storage] abstract Storage var in anonymous Lender
               @caps.unsafe.untrackedCaptures
               private var lentStorage0: addressable0.Storage =
-                addressable0.allocate(0).asInstanceOf[addressable0.Storage]
+                Universal.cast[addressable0.Storage](addressable0.allocate(0))
 
               // [field-purity] plain Int var in anonymous Lender
               @caps.unsafe.untrackedCaptures
@@ -469,7 +469,7 @@ object Cursor:
 
                 stream.refill(Credit(window)).lay(-1): count =>
                   lentStorage0 =
-                    stream.unsafeStorage(using Unsafe).asInstanceOf[addressable0.Storage]
+                    Universal.cast[addressable0.Storage](stream.unsafeStorage(using Unsafe))
 
                   lentStart0 = stream.start
                   lent = count
@@ -480,7 +480,8 @@ object Cursor:
 
                 stream.refill(Credit(space.min(block))).lay(-1): count =>
                   val copied = count.min(space)
-                  val source = stream.unsafeStorage(using Unsafe).asInstanceOf[addressable0.Storage]
+                  val source = Universal.cast[addressable0.Storage]
+                    ( stream.unsafeStorage(using Unsafe) )
                   addressable0.transfer(source, stream.start, storage, offset, copied)
                   stream.skip(copied)
                   copied
@@ -576,12 +577,12 @@ object Cursor:
       if cursor.finished then Datum.End
       else inline erasedValue[data] match
         case _: Data =>
-          val buffer = cursor.unsafeBuffer(using Unsafe).asInstanceOf[scala.Array[Byte]]
+          val buffer = Universal.cast[scala.Array[Byte]](cursor.unsafeBuffer(using Unsafe))
           Datum.fromRaw(buffer(cursor.unsafePos(using Unsafe)) & 0xff)
 
         case _ => inline erasedValue[addressable.Operand] match
           case _: Char =>
-            val buffer = cursor.unsafeBuffer(using Unsafe).asInstanceOf[scala.Array[Char]]
+            val buffer = Universal.cast[scala.Array[Char]](cursor.unsafeBuffer(using Unsafe))
             Datum.fromRaw(buffer(cursor.unsafePos(using Unsafe)).toInt)
 
           case _ => compiletime.error("peek is defined only for byte and char cursors")
@@ -632,7 +633,7 @@ object Cursor:
   extension [cap^](cursor: Cursor[Data, cap])
     @targetName("dataBuffer")
     inline def unsafeDataBuffer(using erased unsafe: Unsafe): scala.Array[Byte] =
-      cursor.unsafeBuffer(using Unsafe).asInstanceOf[scala.Array[Byte]]
+      Universal.cast[scala.Array[Byte]](cursor.unsafeBuffer(using Unsafe))
 
     // How far ahead of the cursor `delimiter` first begins, wholly within the buffered
     // region, or `-1` if it does not. The buffer is searched in bulk; the cursor is not
@@ -652,7 +653,7 @@ object Cursor:
   extension [cap^](cursor: Cursor[Text, cap])
     @targetName("textBuffer")
     inline def unsafeTextBuffer(using erased unsafe: Unsafe): scala.Array[Char] =
-      cursor.unsafeBuffer(using Unsafe).asInstanceOf[scala.Array[Char]]
+      Universal.cast[scala.Array[Char]](cursor.unsafeBuffer(using Unsafe))
 
 // BLOCKING-LOOKAHEAD HAZARD (issue #1301): every operation that asks whether data exists —
 // `more`, `finished`, `peek`, and `next()` (whose trailing `more` runs after consuming) —
@@ -720,8 +721,8 @@ extends caps.Mutable:
   // [abstract-storage] abstract Storage owned buffer var
   @caps.unsafe.untrackedCaptures
   private var owned:     addressable.Storage =
-    preset.lay(addressable.allocate(initialSize).asInstanceOf[addressable.Storage]): storage =>
-      storage.asInstanceOf[addressable.Storage]
+    preset.lay(Universal.cast[addressable.Storage](addressable.allocate(initialSize))): storage =>
+      Universal.cast[addressable.Storage](storage)
 
   // [abstract-storage] abstract Storage current buffer var
   @caps.unsafe.untrackedCaptures
@@ -771,7 +772,7 @@ extends caps.Mutable:
 
         if len > 0 then
           if len > addressable.storageSize(owned) then
-            owned = addressable.allocate(len).asInstanceOf[addressable.Storage]
+            owned = Universal.cast[addressable.Storage](addressable.allocate(len))
             buffer = owned
 
           addressable.copyChunk(chunk, 0, buffer, 0, len)
@@ -789,7 +790,7 @@ extends caps.Mutable:
   // `addressable.Storage`); the cast is the same audited one as the constructor's.
   update def repoint(storage: AnyRef, size: Int): Unit =
     if !static then panic(m"only a static (preset) cursor may be re-pointed")
-    buffer = storage.asInstanceOf[addressable.Storage]
+    buffer = Universal.cast[addressable.Storage](storage)
     pos = 0
     writeEnd = size
     basePos = 0L
@@ -821,7 +822,7 @@ extends caps.Mutable:
 
       if keep > 0 || borrowed then
         if borrowed && live > addressable.storageSize(owned) then
-          owned = addressable.allocate(live).asInstanceOf[addressable.Storage]
+          owned = Universal.cast[addressable.Storage](addressable.allocate(live))
 
         if live > 0 then addressable.transfer(buffer, keep, owned, 0, live)
         buffer = owned
@@ -887,7 +888,7 @@ extends caps.Mutable:
           // buffered; otherwise it is copied in.
           val backing: Optional[addressable.Storage] =
             if writeEnd == 0
-            then addressable.backing(data).asInstanceOf[Optional[addressable.Storage]]
+            then Universal.cast[Optional[addressable.Storage]](addressable.backing(data))
             else Unset
 
           backing.lay:
@@ -909,7 +910,7 @@ extends caps.Mutable:
       while newCap < needed do newCap *= 2
       val newBuf = addressable.allocate(newCap)
       if writeEnd > 0 then addressable.transfer(buffer, 0, newBuf, 0, writeEnd)
-      owned = newBuf.asInstanceOf[addressable.Storage]
+      owned = Universal.cast[addressable.Storage](newBuf)
       buffer = owned
 
   // ─── core navigation ──────────────────────────────────────────────────────
@@ -1114,7 +1115,7 @@ extends caps.Mutable:
     var continue = more
 
     while continue do
-      found = buffer.asInstanceOf[scala.Array[Byte]](pos) == target
+      found = Universal.cast[scala.Array[Byte]](buffer)(pos) == target
       continue = !found && next()
 
     found
@@ -1124,7 +1125,7 @@ extends caps.Mutable:
     var continue = more
 
     while continue do
-      found = buffer.asInstanceOf[scala.Array[Char]](pos) == target
+      found = Universal.cast[scala.Array[Char]](buffer)(pos) == target
       continue = !found && next()
 
     found

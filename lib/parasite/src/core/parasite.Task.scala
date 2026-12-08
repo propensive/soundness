@@ -89,7 +89,7 @@ object Task:
   // `Reader` classes' `AnyRef` rim). A carrier rather than the capability itself because a body
   // parameter typed `resource^` references the root capability, which the uses check rejects.
   final class Owned[+resource] private[parasite] (resource0: AnyRef):
-    inline def apply(): resource^ = resource0.asInstanceOf[resource^]
+    inline def apply(): resource^ = Universal.cast[resource^](resource0)
 
   // THE PURE FAÇADE (D6 ruling, option c): `mercator.Monad[Task]` abstracts over `Task` as a
   // *pure* type constructor, but a `Task` handle is an honest capability (a `Worker`), so the

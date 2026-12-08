@@ -409,7 +409,7 @@ object Matrix:
           do rows.productElement(row).asMatchable.absolve match
             case tuple: Tuple =>
               array(columnCount*row + column) =
-                tuple.productElement(column).asInstanceOf[element] )
+                Universal.cast[element](tuple.productElement(column)) )
 
 
   private def laplaceExpansion[element]
@@ -533,7 +533,7 @@ object Matrix:
       var copyIndex = 0
 
       while copyIndex < size do
-        b(copyIndex) = rhs.data.readUnchecked(copyIndex).asInstanceOf[element]
+        b(copyIndex) = Universal.cast[element](rhs.data.readUnchecked(copyIndex))
         copyIndex += 1
 
       var col = 0
@@ -836,8 +836,8 @@ class Matrix[element, rows <: Int, columns <: Int]
     val source = Array.unsafeJvm(elements)
 
     val target: scala.Array[element]^ =
-      java.lang.reflect.Array.newInstance(runtimeClass(source).getComponentType.nn, count)
-      . asInstanceOf[scala.Array[element]^]
+      Universal.cast[scala.Array[element]^]:
+        java.lang.reflect.Array.newInstance(runtimeClass(source).getComponentType.nn, count)
 
     var i = 0
 
@@ -992,7 +992,7 @@ class Matrix[element, rows <: Int, columns <: Int]
     // The cast fixes the wildcard element type only: `sameElements` compares via `equals`,
     // which is safe across element types.
     case matrix: Matrix[?, ?, ?] =>
-      elements.stdlib.sameElements(matrix.elements.asInstanceOf[Array[element]^{}].stdlib)
+      elements.stdlib.sameElements(Universal.cast[Array[element]^{}](matrix.elements).stdlib)
 
     case _                       => false
 

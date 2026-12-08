@@ -329,7 +329,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
         cursor.hold:
           val mark = cursor.mark
           for i <- 1 to 2 do cursor.next()
-          cursor.clone(mark, cursor.mark)(builder.asInstanceOf[cursor.addressable.Target])
+          cursor.clone(mark, cursor.mark)(Universal.cast[cursor.addressable.Target](builder))
 
         Universal.toString(builder)
       . assert(_ == "el")
@@ -342,7 +342,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
         cursor.hold:
           val mark = cursor.mark
           for i <- 1 to 3 do cursor.next()
-          cursor.clone(mark, cursor.mark)(builder.asInstanceOf[cursor.addressable.Target])
+          cursor.clone(mark, cursor.mark)(Universal.cast[cursor.addressable.Target](builder))
 
         Universal.toString(builder)
       . assert(_ == "llo")
@@ -355,7 +355,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
         cursor.hold:
           val mark = cursor.mark
           for i <- 1 to 4 do cursor.next()
-          cursor.clone(mark, cursor.mark)(builder.asInstanceOf[cursor.addressable.Target])
+          cursor.clone(mark, cursor.mark)(Universal.cast[cursor.addressable.Target](builder))
 
         Universal.toString(builder)
       . assert(_ == "lo w")
@@ -369,7 +369,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
           val mark1 = cursor.mark
           for i <- 1 to 2 do cursor.next()
           val mark2 = cursor.mark
-          cursor.clone(mark1, mark2)(builder.asInstanceOf[cursor.addressable.Target])
+          cursor.clone(mark1, mark2)(Universal.cast[cursor.addressable.Target](builder))
           for i <- 1 to 2 do cursor.next()
 
         Universal.toString(builder)
@@ -384,9 +384,9 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
           val mark1 = cursor.mark
           for i <- 1 to 2 do cursor.next()
           val mark2 = cursor.mark
-          cursor.clone(mark1, mark2)(builder.asInstanceOf[cursor.addressable.Target])
+          cursor.clone(mark1, mark2)(Universal.cast[cursor.addressable.Target](builder))
           for i <- 1 to 3 do cursor.next()
-          cursor.clone(mark1, cursor.mark)(builder.asInstanceOf[cursor.addressable.Target])
+          cursor.clone(mark1, cursor.mark)(Universal.cast[cursor.addressable.Target](builder))
 
         Universal.toString(builder)
       . assert(_ == "lolo wo")
@@ -466,7 +466,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
         cursor.hold:
           val mark = cursor.mark
           while cursor.next() do ()
-          cursor.clone(mark, cursor.mark)(builder.asInstanceOf[cursor.addressable.Target])
+          cursor.clone(mark, cursor.mark)(Universal.cast[cursor.addressable.Target](builder))
 
         Universal.toString(builder)
       . assert(_ == "Hello world!")
@@ -549,7 +549,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
 
       test(m"Cursor[Data] seek finds byte"):
         val cursor = byteCursor
-        cursor.seek(15.toByte.asInstanceOf[cursor.addressable.Operand])
+        cursor.seek(Universal.cast[cursor.addressable.Operand](15.toByte))
         cursor.unsafeDatum(using Unsafe)
 
       . assert(_ == 15.toByte)
@@ -1294,7 +1294,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
 
         def recur(stream: (Stream[Text] over Credit)^): Unit = stream.refill(Credit(8)) match
           case count: Int =>
-            val window = unsafely(stream.unsafeStorage).asInstanceOf[scala.Array[Char]]
+            val window = Universal.cast[scala.Array[Char]](unsafely(stream.unsafeStorage))
             builder.append(String(window, stream.start, count))
             stream.skip(count)
             recur(stream)
@@ -1326,7 +1326,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
 
         def recur(stream: (Stream[Text] over Credit)^): Unit = stream.refill(Credit(8)) match
           case count: Int =>
-            val window = unsafely(stream.unsafeStorage).asInstanceOf[scala.Array[Char]]
+            val window = Universal.cast[scala.Array[Char]](unsafely(stream.unsafeStorage))
             builder.append(String(window, stream.start, count))
             stream.skip(count)
             recur(stream)
@@ -1344,7 +1344,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
 
         def recur(decoded: (Stream[Text] over Credit)^): Unit = decoded.refill(Credit(4)) match
           case count: Int =>
-            val window = unsafely(decoded.unsafeStorage).asInstanceOf[scala.Array[Char]]
+            val window = Universal.cast[scala.Array[Char]](unsafely(decoded.unsafeStorage))
             builder.append(String(window, decoded.start, count))
             decoded.skip(count)
             recur(decoded)
@@ -1362,10 +1362,10 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
 
         def recur(stream: (Stream[Array[String]^{}] over Credit)^): Unit = stream.refill(Credit(7)) match
           case count: Int =>
-            val window = unsafely(stream.unsafeStorage).asInstanceOf[scala.Array[AnyRef]]
+            val window = Universal.cast[scala.Array[AnyRef]](unsafely(stream.unsafeStorage))
 
             for index <- 0 until count
-            do collected = window(stream.start + index).asInstanceOf[String] :: collected
+            do collected = Universal.cast[String](window(stream.start + index)) :: collected
 
             stream.skip(count)
             recur(stream)
@@ -1830,13 +1830,14 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
     type Transport = Credit
 
     private val block: Int = 16
-    private val storage: addressable.Storage = addressable.allocate(block).asInstanceOf[addressable.Storage]
+    private val storage: addressable.Storage = Universal.cast[addressable.Storage]
+      ( addressable.allocate(block) )
     private val target: addressable.Target = addressable.blank(64)
     private var mark1: Int = 0
     var credit: Long = Long.MaxValue
 
     def demand: Credit = Credit(credit)
-    protected def buffer0: AnyRef = storage.asInstanceOf[AnyRef]
+    protected def buffer0: AnyRef = Universal.cast[AnyRef](storage)
     def mark: Int = mark1
 
     update def reserve(min: Int): Int =
@@ -1885,10 +1886,11 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
       val targetInterval: Interval = space
       val targetOffset = targetInterval.start.n0
       val targetSpace = targetInterval.size
-      val bytes = unsafely(source.unsafeRaw.asInstanceOf[scala.Array[Byte]])
+      val bytes = unsafely(Universal.cast[scala.Array[Byte]](source.unsafeRaw))
 
       val out: scala.Array[Byte]^ =
-        unsafely(target.unsafeRaw.asInstanceOf[scala.Array[Byte]]).asInstanceOf[scala.Array[Byte]^]
+        Universal.cast[scala.Array[Byte]^]
+          ( unsafely(Universal.cast[scala.Array[Byte]](target.unsafeRaw)) )
 
       var consumed: Int = 0
       var produced: Int = 0
@@ -1938,9 +1940,9 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
     // The adopted stream is held through a neutral carrier: Stream is deliberately not
     // Unscoped, so an exclusive field would be read-only; the accessor re-asserts the
     // ownership this wrapper took at construction.
-    private val held: AnyRef = underlying0.asInstanceOf[AnyRef]
+    private val held: AnyRef = Universal.cast[AnyRef](underlying0)
     private def underlying: (Stream[Data] over Credit)^ =
-      held.asInstanceOf[(Stream[Data] over Credit)^]
+      Universal.cast[(Stream[Data] over Credit)^](held)
 
     var demands: List[Long] = Nil
 
@@ -1950,7 +1952,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
 
     protected def storage0: AnyRef =
       val current = underlying
-      unsafely(current.unsafeStorage).asInstanceOf[AnyRef]
+      Universal.cast[AnyRef](unsafely(current.unsafeStorage))
     def start: Int = underlying.start
     def limit: Int = underlying.limit
     update def skip(count: Int): Unit = underlying.skip(count)

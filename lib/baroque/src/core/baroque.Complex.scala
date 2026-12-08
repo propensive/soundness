@@ -74,31 +74,32 @@ object Complex:
   // instruction. The casts are symbolism's own; the backticks keep the type parameters.
   private inline def plus[a, b, r](left: a, right: b): r = summonFrom:
     case op: (`a` is AddOp by `b`) =>
-      op.op(left.asInstanceOf, right.asInstanceOf).asInstanceOf[r]
+      Universal.cast[r](op.op(Universal.cast[op.Self](left), Universal.cast[op.Operand](right)))
 
     case addable: (`a` is Addable by `b`) =>
-      addable.add(left.asInstanceOf, right.asInstanceOf).asInstanceOf[r]
+      Universal.cast[r]
+        ( addable.add(Universal.cast[addable.Self](left), Universal.cast[addable.Operand](right)) )
 
   private inline def minus[a, b, r](left: a, right: b): r = summonFrom:
     case op: (`a` is SubOp by `b`) =>
-      op.op(left.asInstanceOf, right.asInstanceOf).asInstanceOf[r]
+      Universal.cast[r](op.op(Universal.cast[op.Self](left), Universal.cast[op.Operand](right)))
 
     case subtractable: (`a` is Subtractable by `b`) =>
-      subtractable.subtract(left.asInstanceOf, right.asInstanceOf).asInstanceOf[r]
+      Universal.cast[r](subtractable.subtract(Universal.cast[subtractable.Self](left), Universal.cast[subtractable.Operand](right)))
 
   private inline def times[a, b, r](left: a, right: b): r = summonFrom:
     case op: (`a` is MulOp by `b`) =>
-      op.op(left.asInstanceOf, right.asInstanceOf).asInstanceOf[r]
+      Universal.cast[r](op.op(Universal.cast[op.Self](left), Universal.cast[op.Operand](right)))
 
     case multiplicable: (`a` is Multiplicable by `b`) =>
-      multiplicable.multiply(left.asInstanceOf, right.asInstanceOf).asInstanceOf[r]
+      Universal.cast[r](multiplicable.multiply(Universal.cast[multiplicable.Self](left), Universal.cast[multiplicable.Operand](right)))
 
   private inline def over[a, b, r](left: a, right: b): r = summonFrom:
     case op: (`a` is DivOp by `b`) =>
-      op.op(left.asInstanceOf, right.asInstanceOf).asInstanceOf[r]
+      Universal.cast[r](op.op(Universal.cast[op.Self](left), Universal.cast[op.Operand](right)))
 
     case divisible: (`a` is Divisible by `b`) =>
-      divisible.divide(left.asInstanceOf, right.asInstanceOf).asInstanceOf[r]
+      Universal.cast[r](divisible.divide(Universal.cast[divisible.Self](left), Universal.cast[divisible.Operand](right)))
 
   // The representation is chosen at compile time where the component is known to be a
   // `Double` underneath (by `Underlying` evidence, or by being `Double`), and by one type test
@@ -106,13 +107,13 @@ object Complex:
   inline def apply[component](real: component, imaginary: component): Complex[component] =
     summonFrom:
       case _: Underlying[`component`, Double] =>
-        Doubles[component](real.asInstanceOf[Double], imaginary.asInstanceOf[Double])
+        Doubles[component](Universal.cast[Double](real), Universal.cast[Double](imaginary))
 
       case _: (`component` =:= Double) =>
-        Doubles[component](real.asInstanceOf[Double], imaginary.asInstanceOf[Double])
+        Doubles[component](Universal.cast[Double](real), Universal.cast[Double](imaginary))
 
       case _ => (real: Any).asMatchable match
-        case double: Double => Doubles[component](double, imaginary.asInstanceOf[Double])
+        case double: Double => Doubles[component](double, Universal.cast[Double](imaginary))
         case _              => Boxed[component](real, imaginary)
 
   def unapply[component](complex: Complex[component]): Some[(component, component)] =
@@ -121,25 +122,25 @@ object Complex:
   extension [component](complex: Complex[component])
     inline def real: component = summonFrom:
       case _: Underlying[`component`, Double] =>
-        complex.asInstanceOf[Doubles[component]].real.asInstanceOf[component]
+        Universal.cast[component](Universal.cast[Doubles[component]](complex).real)
 
       case _: (`component` =:= Double) =>
-        complex.asInstanceOf[Doubles[component]].real.asInstanceOf[component]
+        Universal.cast[component](Universal.cast[Doubles[component]](complex).real)
 
       case _ => complex match
-        case doubles: Doubles[component] @scala.unchecked => doubles.real.asInstanceOf[component]
+        case doubles: Doubles[component] @scala.unchecked => Universal.cast[component](doubles.real)
         case boxed: Boxed[component] @scala.unchecked     => boxed.real
 
     inline def imaginary: component = summonFrom:
       case _: Underlying[`component`, Double] =>
-        complex.asInstanceOf[Doubles[component]].imaginary.asInstanceOf[component]
+        Universal.cast[component](Universal.cast[Doubles[component]](complex).imaginary)
 
       case _: (`component` =:= Double) =>
-        complex.asInstanceOf[Doubles[component]].imaginary.asInstanceOf[component]
+        Universal.cast[component](Universal.cast[Doubles[component]](complex).imaginary)
 
       case _ => complex match
         case doubles: Doubles[component] @scala.unchecked =>
-          doubles.imaginary.asInstanceOf[component]
+          Universal.cast[component](doubles.imaginary)
 
         case boxed: Boxed[component] @scala.unchecked => boxed.imaginary
 
@@ -359,8 +360,8 @@ object Complex:
       val negation = summonInline[component is Negatable]
 
       Complex[Negated]
-        ( negation.negate(complex.real).asInstanceOf[Negated],
-          negation.negate(complex.imaginary).asInstanceOf[Negated] )
+        ( Universal.cast[Negated](negation.negate(complex.real)),
+          Universal.cast[Negated](negation.negate(complex.imaginary)) )
 
   inline def apply[component: Multiplicable by Double as multiplication]
     ( modulus: component, argument: Angle )

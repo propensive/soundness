@@ -1196,10 +1196,10 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
             // Via the stdlib list and a `Double`-first match: the frozen-array union member
             // takes a reach capture under pattern binding that `Mappable` rejects.
             elements.map: element =>
-              (element.asInstanceOf[Matchable]: @unchecked) match
+              (Universal.cast[Matchable](element): @unchecked) match
                 case value: Double => value
                 case data          =>
-                  data.asInstanceOf[Data].utf8
+                  Universal.cast[Data](data).utf8
 
           case _ =>
             scala.collection.immutable.List()
@@ -1344,7 +1344,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
         // The builder is passed, not captured: a local def's capture of it reads back read-only.
         def recur(builder: DataBuilder^): Unit = stream.refill(Credit(4096)) match
           case count: Int =>
-            val window = unsafely(stream.unsafeStorage).asInstanceOf[scala.Array[Byte]]
+            val window = Universal.cast[scala.Array[Byte]](unsafely(stream.unsafeStorage))
             var i = 0
 
             while i < count do

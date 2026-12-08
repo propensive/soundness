@@ -52,7 +52,7 @@ object Vocabulary:
   def apply[source: Streamable by Data over Credit, transport](adjectives: source, animals: source)
   :   Vocabulary over transport =
 
-    new Vocabulary(load(adjectives), load(animals)).asInstanceOf[Vocabulary over transport]
+    Universal.cast[Vocabulary over transport](new Vocabulary(load(adjectives), load(animals)))
 
   private def load[source: Streamable by Data over Credit](resource: source): List[Text] =
     resource.read[Text].cut(t"\n").map(_.trim).filter(_ != t"")

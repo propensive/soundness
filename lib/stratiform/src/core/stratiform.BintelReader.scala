@@ -47,7 +47,7 @@ object BintelReader:
   private[stratiform] def apply(parser: BintelParser^, tactic: Tactic[Bintel.Error])
   :   BintelReader^ =
 
-    new BintelReader(parser.asInstanceOf[AnyRef], tactic.asInstanceOf[AnyRef])
+    new BintelReader(Universal.cast[AnyRef](parser), Universal.cast[AnyRef](tactic))
 
 // The public, restricted rim of the BinTEL body parser, handed to
 // `Bintel.Parsable` instances so they can consume elements straight off the
@@ -66,7 +66,7 @@ object BintelReader:
 // call, and nothing of it may be retained afterwards.
 final class BintelReader private (parser0: AnyRef, tactic0: AnyRef)
 extends caps.ExclusiveCapability, caps.Stateful:
-  private inline def parser: BintelParser^ = parser0.asInstanceOf[BintelParser^]
+  private inline def parser: BintelParser^ = Universal.cast[BintelParser^](parser0)
 
   // The sealed conduit for generated parsers: package-private, so the only
   // path to the wrapped capabilities from outside stratiform is through the
@@ -76,7 +76,7 @@ extends caps.ExclusiveCapability, caps.Stateful:
   // without this class's per-step forwarders.
   private[stratiform] def rawParser: AnyRef = parser0
   private[stratiform] def rawTactic: AnyRef = tactic0
-  private inline def tactic: Tactic[Bintel.Error] = tactic0.asInstanceOf[Tactic[Bintel.Error]]
+  private inline def tactic: Tactic[Bintel.Error] = Universal.cast[Tactic[Bintel.Error]](tactic0)
 
   // ── The struct-body steps: the child count, then per child a keyword
   // index — the flat position of the member it fills, matching the

@@ -60,7 +60,7 @@ final class BintelParser private[stratiform]
     checkCanonical: Boolean = false )
 extends scala.caps.ExclusiveCapability, scala.caps.Stateful:
 
-  private[stratiform] val data: scala.Array[Byte] = input.asInstanceOf[scala.Array[Byte]]
+  private[stratiform] val data: scala.Array[Byte] = Universal.cast[scala.Array[Byte]](input)
 
   private[stratiform] var offset: Int = 0
 
@@ -122,7 +122,7 @@ extends scala.caps.ExclusiveCapability, scala.caps.Stateful:
     val codec = codecs.let(_(encoding.tt))
     . or(abort(Bintel.Error(Bintel.Error.Reason.CodecUnresolved)))
 
-    val frozen = bytes.asInstanceOf[Data]
+    val frozen = Universal.cast[Data](bytes)
 
     codec.decode(frozen) match
       case Tel.Codec.Decoded.Failure(_) =>
@@ -131,7 +131,7 @@ extends scala.caps.ExclusiveCapability, scala.caps.Stateful:
       case Tel.Codec.Decoded.Value(text) =>
         if checkCanonical then codec.encode(text) match
           case Tel.Codec.Encoded.Bytes(re) =>
-            if !java.util.Arrays.equals(re.asInstanceOf[scala.Array[Byte]], bytes)
+            if !java.util.Arrays.equals(Universal.cast[scala.Array[Byte]](re), bytes)
             then abort(Bintel.Error(Bintel.Error.Reason.CodecNoncanonical))
 
           case Tel.Codec.Encoded.Invalid(_) =>

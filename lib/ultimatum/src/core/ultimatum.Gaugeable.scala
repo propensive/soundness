@@ -61,17 +61,17 @@ object Gaugeable:
       override def elastic: Boolean = design.elastic
 
       override def minWidth(status: value): Int =
-        status.lay(1): value => design.minWidth(value.asInstanceOf[inner])
+        status.lay(1): value => design.minWidth(Universal.cast[inner](value))
 
       override def columns(status: value): Int =
-        status.lay(design.absentColumns): value => design.columns(value.asInstanceOf[inner])
+        status.lay(design.absentColumns): value => design.columns(Universal.cast[inner](value))
 
       override def height(status: value, width: Int): Int =
-        status.lay(1): value => design.height(value.asInstanceOf[inner], width)
+        status.lay(1): value => design.height(Universal.cast[inner](value), width)
 
       def rows(status: value, tick: Tick, width: Int): List[Teletype] =
         status.lay(design.absent(tick, width)): value =>
-          design.rows(value.asInstanceOf[inner], tick, width)
+          design.rows(Universal.cast[inner](value), tick, width)
 
   // How adventurous a design may be with its character repertoire. Every design in the catalogue
   // carries an ASCII rendering as well as its preferred one, so importing `asciiGlyphs` degrades

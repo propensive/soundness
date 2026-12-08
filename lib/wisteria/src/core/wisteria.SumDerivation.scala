@@ -63,13 +63,13 @@ object SumDerivation:
         [variant2 <: derivation] => field =>
           // The explicit import outranks the deindexing `apply`, which would otherwise
           // shadow the `Tagged` unwrapping.
-          if index == variantIndex() then field.asInstanceOf[variant] else Unset
+          if index == variantIndex() then Universal.cast[variant](field) else Unset
 
 
     protected inline def variantLabels[derivation](using reflection: SumReflection[derivation])
     :   List[Text] =
 
-      constValueTuple[reflection.MirroredElemLabels].toList.map(_.asInstanceOf[String].tt).to(List)
+      constValueTuple[reflection.MirroredElemLabels].toList.map(value => Universal.cast[String](value).tt).to(List)
 
 
     // A value-less fold over every variant of the sum — the sum analogue of `contexts` — yielding
@@ -282,7 +282,7 @@ object SumDerivation:
 
                     if predicate(using label.tt.aka["label"], index2.aka["index"]) then
                       val index3: Int & Variant.Index[variant0] = Variant.Index[variant0](index)
-                      val variant: variant0 = sum.asInstanceOf[variant0]
+                      val variant: variant0 = Universal.cast[variant0](sum)
 
                       val context =
                         wisteria.internal.sited[typeclass, variant0, derivation, label, "variant"]

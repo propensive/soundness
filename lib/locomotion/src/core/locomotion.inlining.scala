@@ -81,7 +81,7 @@ object inlining:
         unresolved(s"no Decodable in Protobuf for ${Type[fieldType].show}: $explanation")
 
       case found =>
-        '{$found.asInstanceOf[fieldType is Decodable in Protobuf].decoded($wire)}
+        '{Universal.cast[fieldType is Decodable in Protobuf]($found).decoded($wire)}
 
   // The compiler's own account of a failed search is laid out already, and is reported as it
   // is: a `Message` would lay it out again.
@@ -222,7 +222,7 @@ object inlining:
   // ladder works with the delegate so generator identities stay
   // recognizable.
   private def unwrap(instance: Inlinable): Inlinable = instance match
-    case derived: Inlinable.ForProtobuf[?] => derived.delegate.asInstanceOf[Inlinable]
+    case derived: Inlinable.ForProtobuf[?] => Universal.cast[Inlinable](derived.delegate)
     case other                             => other
 
   // An `Optional[inner]` field: `inner | Unset.type`. Handled by the
@@ -300,16 +300,16 @@ object inlining:
           case '[k] => value.absolve match
             case '[v] =>
               ' {
-                  scala.collection.immutable.HashMap.newBuilder[k, v]
-                  . asInstanceOf[scm.Builder[element, fieldType]]
+                  Universal.cast[scm.Builder[element, fieldType]]:
+                    scala.collection.immutable.HashMap.newBuilder[k, v]
                 }
 
       case Some(underlying) =>
         underlying.absolve match
           case '[stdlib] =>
             ' {
-                infer[scala.collection.Factory[element, stdlib]].newBuilder
-                . asInstanceOf[scm.Builder[element, fieldType]]
+                Universal.cast[scm.Builder[element, fieldType]]:
+                  infer[scala.collection.Factory[element, stdlib]].newBuilder
               }
 
       case None =>
@@ -610,7 +610,7 @@ object inlining:
         else if fieldType =:= Type[Float] then Term(0.0f)
         else if fieldType =:= Type[Boolean] then Term(false)
         else fieldType.absolve match
-          case '[fieldType] => '{null.asInstanceOf[fieldType]}
+          case '[fieldType] => '{Universal.cast[fieldType](null)}
 
       // A slot, its definition and its reference are one value.
       val slots: List[Definition.Val] = List.range(0, arity).map: index =>
@@ -702,7 +702,7 @@ object inlining:
                   val saved = $parser.directEnterField($code)(using $tactic)
 
                   val result: fieldType =
-                    ${ instance.asInstanceOf[Inlinable { type Self = fieldType }]
+                    ${ Universal.cast[Inlinable { type Self = fieldType }](instance)
                          . parse(reader) }
 
                   $parser.directLeaveField(saved)(using $tactic)
@@ -717,7 +717,7 @@ object inlining:
 
                   val result: fieldType =
                     Protobuf.Parsable.parseField[fieldType]
-                      ( $instance.asInstanceOf[AnyRef], $reader.asInstanceOf[AnyRef] )
+                      ( Universal.cast[AnyRef]($instance), Universal.cast[AnyRef]($reader) )
 
                   $parser.directLeaveField(saved)(using $tactic)
                   result
@@ -730,7 +730,7 @@ object inlining:
                   val saved = $parser.directEnterField($code)(using $tactic)
 
                   val result: innerType =
-                    ${ instance.asInstanceOf[Inlinable { type Self = innerType }]
+                    ${ Universal.cast[Inlinable { type Self = innerType }](instance)
                          . parse(reader) }
 
                   $parser.directLeaveField(saved)(using $tactic)
@@ -752,31 +752,31 @@ object inlining:
                       if isArrayType(fieldTypes(index)) then kind match
                         case KInt =>
                           ' {
-                              $builder.asInstanceOf[scm.ArrayBuilder.ofInt]
+                              Universal.cast[scm.ArrayBuilder.ofInt]($builder)
                               . addOne(${item.narrow[Int]})
                             }
 
                         case KLong =>
                           ' {
-                              $builder.asInstanceOf[scm.ArrayBuilder.ofLong]
+                              Universal.cast[scm.ArrayBuilder.ofLong]($builder)
                               . addOne(${item.narrow[Long]})
                             }
 
                         case KBoolean =>
                           ' {
-                              $builder.asInstanceOf[scm.ArrayBuilder.ofBoolean]
+                              Universal.cast[scm.ArrayBuilder.ofBoolean]($builder)
                               . addOne(${item.narrow[Boolean]})
                             }
 
                         case KDouble =>
                           ' {
-                              $builder.asInstanceOf[scm.ArrayBuilder.ofDouble]
+                              Universal.cast[scm.ArrayBuilder.ofDouble]($builder)
                               . addOne(${item.narrow[Double]})
                             }
 
                         case _ =>
                           ' {
-                              $builder.asInstanceOf[scm.ArrayBuilder.ofFloat]
+                              Universal.cast[scm.ArrayBuilder.ofFloat]($builder)
                               . addOne(${item.narrow[Float]})
                             }
                       else '{$builder += ${item.narrow[element]}}
@@ -798,7 +798,7 @@ object inlining:
 
                   case Elem.Nested(instance0, _) =>
                     val instance =
-                      instance0.asInstanceOf[Inlinable { type Self = element }]
+                      Universal.cast[Inlinable { type Self = element }](instance0)
 
                     ' {
                         val saved = $parser.directEnterField($code)(using $tactic)
@@ -813,7 +813,7 @@ object inlining:
 
                         val result: element =
                           Protobuf.Parsable.parseField[element]
-                            ( $instance.asInstanceOf[AnyRef], $reader.asInstanceOf[AnyRef] )
+                            ( Universal.cast[AnyRef]($instance), Universal.cast[AnyRef]($reader) )
 
                         $parser.directLeaveField(saved)(using $tactic)
                         $builder += result
@@ -836,7 +836,7 @@ object inlining:
               case Elem.Nested(instance0, _) =>
                 tpe.absolve match
                   case '[entry] =>
-                    val instance = instance0.asInstanceOf[Inlinable { type Self = entry }]
+                    val instance = Universal.cast[Inlinable { type Self = entry }](instance0)
 
                     ' {
                         val saved = $parser.directEnterField($code)(using $tactic)
@@ -855,7 +855,7 @@ object inlining:
             case Elem.Nested(instance0, _) =>
               tpe.absolve match
                 case '[entry] =>
-                  instance0.asInstanceOf[Inlinable { type Self = entry }].absent(tactic)
+                  Universal.cast[Inlinable { type Self = entry }](instance0).absent(tactic)
 
             case _ =>
               halt(m"an unreadable map entry")
@@ -1007,12 +1007,12 @@ object inlining:
               ' {
                   val declared = wisteria.internal.default[product, fieldType](${Term(index)})
 
-                  if !declared.absent then declared.asInstanceOf[fieldType] else $otherwise
+                  if !declared.absent then Universal.cast[fieldType](declared) else $otherwise
                 }
 
       // What a gathered field's builder has collected.
       def collected[fieldType: Lucid](index: Int): Term of fieldType =
-        '{${builders(index).ref}.asInstanceOf[scm.Builder[?, fieldType]].result()}
+        '{Universal.cast[scm.Builder[?, fieldType]](${builders(index).ref}).result()}
 
       def planAbsent(index: Int): Term =
         plans(index) match
@@ -1025,7 +1025,7 @@ object inlining:
           case Plan.Nested(instance) =>
             fieldTypes(index).absolve match
               case '[fieldType] =>
-                instance.asInstanceOf[Inlinable { type Self = fieldType }].absent(tactic)
+                Universal.cast[Inlinable { type Self = fieldType }](instance).absent(tactic)
 
           // An absent runtime-parsed message reads as an empty message —
           // `decoded(Absent)`'s all-fields-absent record.
@@ -1037,7 +1037,7 @@ object inlining:
 
                     val result: fieldType =
                       Protobuf.Parsable.parseField[fieldType]
-                        ( $instance.asInstanceOf[AnyRef], $reader.asInstanceOf[AnyRef] )
+                        ( Universal.cast[AnyRef]($instance), Universal.cast[AnyRef]($reader) )
 
                     $parser.directRestore(window)
                     result
@@ -1095,7 +1095,7 @@ object inlining:
       // one place it leaves the parser: the record's constructor.
       val arguments: List[Term] = List.range(0, arity).map[Term]: index =>
         if isFrozenArray(fieldTypes(index)) then fieldTypes(index).absolve match
-          case '[fieldType] => '{${slots(index).ref}.asInstanceOf[fieldType]}
+          case '[fieldType] => '{Universal.cast[fieldType](${slots(index).ref})}
         else slots(index).ref
 
       val statements: List[Statement] =
@@ -1142,7 +1142,7 @@ object inlining:
               zeroValue(kind)
 
             case Plan.Nested(instance) =>
-              instance.asInstanceOf[Inlinable { type Self = fieldType }].absent(tactic)
+              Universal.cast[Inlinable { type Self = fieldType }](instance).absent(tactic)
 
             case Plan.OptionalLeaf(_) | Plan.OptionalNested(_, _) =>
               '{vacuous.Unset}
@@ -1164,7 +1164,7 @@ object inlining:
           ' {
               val declared = wisteria.internal.default[product, fieldType](${Term(index)})
 
-              if !declared.absent then declared.asInstanceOf[fieldType] else $otherwise
+              if !declared.absent then Universal.cast[fieldType](declared) else $otherwise
             }
 
     Term.construct(tpe, values.to(proscenium.List)*).narrow[product]
@@ -1214,10 +1214,9 @@ object inlining:
       else
         variants(index)(1).absolve match
           case '[type variantType <: sum; variantType] =>
-            val instance = resolve[variantType](cache).getOrElse:
-              halt(m"no Inlinable for variant ${variants(index)(0)}")
-
-            . asInstanceOf[Inlinable { type Self = variantType }]
+            val instance = Universal.cast[Inlinable { type Self = variantType }]:
+              resolve[variantType](cache).getOrElse:
+                halt(m"no Inlinable for variant ${variants(index)(0)}")
 
             ' {
                 if $chosen == ${Term(index + 1)} then
@@ -1282,7 +1281,7 @@ object inlining:
         unresolved(s"no Encodable in Protobuf for ${Type[fieldType].show}: $explanation")
 
       case found =>
-        '{$found.asInstanceOf[fieldType is Encodable in Protobuf].encoded($value)}
+        '{Universal.cast[fieldType is Encodable in Protobuf]($found).encoded($value)}
 
   // A nominal `Protobuf.Printable` for a field type — the recursion tie and
   // the composition point for hand-written printers, as `parsableFor`.
@@ -1323,7 +1322,7 @@ object inlining:
 
       case KData =>
         ' {
-            val length = ${value.expr.asInstanceOf[Expr[Data]]}.length
+            val length = ${Universal.cast[Expr[Data]](value.expr)}.length
             ProtobufPrinter.varintSize(length.toLong) + length
           }
 
@@ -1356,7 +1355,7 @@ object inlining:
         '{ProtobufPrinter.of($printer).stashedText(ProtobufSizes.of($sizes))}
 
       case KData =>
-        '{ProtobufPrinter.of($printer).chunk(${value.expr.asInstanceOf[Expr[Data]]})}
+        '{ProtobufPrinter.of($printer).chunk(${Universal.cast[Expr[Data]](value.expr)})}
 
   // The elements of a gathered field, visited through an iterator by a local recursive
   // function: no lambda, so nothing is boxed and no `var` is captured.
@@ -1521,7 +1520,7 @@ object inlining:
                 val body: Term of Int =
                   ' {
                       Protobuf.Printable.measureField[fieldType]
-                        ( $printable.asInstanceOf[AnyRef], $typed, $sizes )
+                        ( Universal.cast[AnyRef]($printable), $typed, $sizes )
                     }
 
                 framedSize(number, body, sizes)
@@ -1539,13 +1538,13 @@ object inlining:
                     ' {
                         if ${typed.narrow[Optional[inner]]}.absent then 0
                         else
-                          ${Term(tag)} + ${scalarSize(kind, '{$typed.asInstanceOf[inner]}, sizes)}
+                          ${Term(tag)} + ${scalarSize(kind, '{Universal.cast[inner]($typed)}, sizes)}
                       }
 
               case Plan.Nested(instance) if instance.prints =>
                 framedSize
                   ( number,
-                    instance.asInstanceOf[Inlinable { type Self = fieldType }]
+                    Universal.cast[Inlinable { type Self = fieldType }](instance)
                     . measure(typed, sizes),
                     sizes )
 
@@ -1555,12 +1554,12 @@ object inlining:
               case Plan.OptionalNested(instance, innerType0) if instance.prints =>
                 innerType0.absolve match
                   case '[inner] =>
-                    val present: Term of inner = '{$typed.asInstanceOf[inner]}
+                    val present: Term of inner = '{Universal.cast[inner]($typed)}
 
                     val framed =
                       framedSize
                         ( number,
-                          instance.asInstanceOf[Inlinable { type Self = inner }]
+                          Universal.cast[Inlinable { type Self = inner }](instance)
                           . measure(present, sizes),
                           sizes )
 
@@ -1569,13 +1568,13 @@ object inlining:
               case Plan.Gather(element, elementType0) =>
                 elementType0.absolve match
                   case '[element] =>
-                    val iterable = '{$typed.asInstanceOf[Iterable[element]]}
+                    val iterable = '{Universal.cast[Iterable[element]]($typed)}
 
                     // The walk over the field's elements: by index for a frozen array,
                     // through an iterator otherwise.
                     val sumOver: (Term of element => Term of Int) => Term of Int =
                       if isFrozenArray(fieldTypes(index))
-                      then summedArray('{$typed.asInstanceOf[Array[element]]})
+                      then summedArray('{Universal.cast[Array[element]]($typed)})
                       else summed(iterable)
 
                     element match
@@ -1598,7 +1597,7 @@ object inlining:
                         sumOver(each)
 
                       case Elem.Nested(instance0, _) if instance0.prints =>
-                        val instance = instance0.asInstanceOf[Inlinable { type Self = element }]
+                        val instance = Universal.cast[Inlinable { type Self = element }](instance0)
 
                         def framed(item: Term of element): Term of Int =
                           framedSize(number, instance.measure(item, sizes), sizes)
@@ -1612,7 +1611,7 @@ object inlining:
                               val body: Term of Int =
                                 ' {
                                     Protobuf.Printable.measureField[element]
-                                      ( $printable.asInstanceOf[AnyRef], $item, $sizes )
+                                      ( Universal.cast[AnyRef]($printable), $item, $sizes )
                                   }
 
                               framedSize(number, body, sizes)
@@ -1646,7 +1645,7 @@ object inlining:
                     case Elem.Nested(instance0, _) if instance0.prints =>
                       tpe.absolve match
                         case '[entry] =>
-                          val instance = instance0.asInstanceOf[Inlinable { type Self = entry }]
+                          val instance = Universal.cast[Inlinable { type Self = entry }](instance0)
 
                           Some
                             ( framedSize
@@ -1658,7 +1657,7 @@ object inlining:
                 keyType.absolve match
                   case '[keyT] => valueType.absolve match
                    case '[valueT] =>
-                    val entries = '{$typed.asInstanceOf[Iterable[(keyT, valueT)]]}
+                    val entries = '{Universal.cast[Iterable[(keyT, valueT)]]($typed)}
 
                     def entry(item: Term of (keyT, valueT)): Option[Term of Int] =
                       for
@@ -1706,7 +1705,7 @@ object inlining:
             def seam: Term of Unit =
               ' {
                   ProtobufPrinter.of($printer).field
-                    ( ${Term(number)}, ProtobufSizes.of($sizes).unstash().asInstanceOf[Protobuf] )
+                    ( ${Term(number)}, Universal.cast[Protobuf](ProtobufSizes.of($sizes).unstash()) )
                 }
 
             def tagged(kind: Int, item: Term): Term of Unit =
@@ -1720,7 +1719,7 @@ object inlining:
                 val body: Term of Unit =
                   ' {
                       Protobuf.Printable.writeField[fieldType]
-                        ( $printable.asInstanceOf[AnyRef], $typed, $printer, $sizes )
+                        ( Universal.cast[AnyRef]($printable), $typed, $printer, $sizes )
                     }
 
                 framedWrite(number, body, printer, sizes)
@@ -1737,13 +1736,13 @@ object inlining:
                   case '[inner] =>
                     ' {
                         if !${typed.narrow[Optional[inner]]}.absent
-                        then ${tagged(kind, '{$typed.asInstanceOf[inner]})}
+                        then ${tagged(kind, '{Universal.cast[inner]($typed)})}
                       }
 
               case Plan.Nested(instance) if instance.prints =>
                 framedWrite
                   ( number,
-                    instance.asInstanceOf[Inlinable { type Self = fieldType }]
+                    Universal.cast[Inlinable { type Self = fieldType }](instance)
                     . write(typed, printer, sizes),
                     printer, sizes )
 
@@ -1753,12 +1752,12 @@ object inlining:
               case Plan.OptionalNested(instance, innerType0) if instance.prints =>
                 innerType0.absolve match
                   case '[inner] =>
-                    val present: Term of inner = '{$typed.asInstanceOf[inner]}
+                    val present: Term of inner = '{Universal.cast[inner]($typed)}
 
                     val framed =
                       framedWrite
                         ( number,
-                          instance.asInstanceOf[Inlinable { type Self = inner }]
+                          Universal.cast[Inlinable { type Self = inner }](instance)
                           . write(present, printer, sizes),
                           printer, sizes )
 
@@ -1767,11 +1766,11 @@ object inlining:
               case Plan.Gather(element, elementType0) =>
                 elementType0.absolve match
                   case '[element] =>
-                    val iterable = '{$typed.asInstanceOf[Iterable[element]]}
+                    val iterable = '{Universal.cast[Iterable[element]]($typed)}
 
                     val eachOver: (Term of element => Term of Unit) => Term of Unit =
                       if isFrozenArray(fieldTypes(index))
-                      then visitedArray('{$typed.asInstanceOf[Array[element]]})
+                      then visitedArray('{Universal.cast[Array[element]]($typed)})
                       else visited(iterable)
 
                     element match
@@ -1794,7 +1793,7 @@ object inlining:
                         eachOver: item => tagged(kind, item)
 
                       case Elem.Nested(instance0, _) if instance0.prints =>
-                        val instance = instance0.asInstanceOf[Inlinable { type Self = element }]
+                        val instance = Universal.cast[Inlinable { type Self = element }](instance0)
 
                         def framed(item: Term of element): Term of Unit =
                           framedWrite(number, instance.write(item, printer, sizes), printer, sizes)
@@ -1808,7 +1807,7 @@ object inlining:
                               val body: Term of Unit =
                                 ' {
                                     Protobuf.Printable.writeField[element]
-                                      ( $printable.asInstanceOf[AnyRef], $item, $printer, $sizes )
+                                      ( Universal.cast[AnyRef]($printable), $item, $printer, $sizes )
                                   }
 
                               framedWrite(number, body, printer, sizes)
@@ -1841,7 +1840,7 @@ object inlining:
                     case Elem.Nested(instance0, _) if instance0.prints =>
                       tpe.absolve match
                         case '[entry] =>
-                          val instance = instance0.asInstanceOf[Inlinable { type Self = entry }]
+                          val instance = Universal.cast[Inlinable { type Self = entry }](instance0)
 
                           Some
                             ( framedWrite
@@ -1854,7 +1853,7 @@ object inlining:
                 keyType.absolve match
                   case '[keyT] => valueType.absolve match
                    case '[valueT] =>
-                    val entries = '{$typed.asInstanceOf[Iterable[(keyT, valueT)]]}
+                    val entries = '{Universal.cast[Iterable[(keyT, valueT)]]($typed)}
 
                     def entry(item: Term of (keyT, valueT)): Option[Term of Unit] =
                       for
@@ -1917,17 +1916,17 @@ object inlining:
             if !instance.prints then
               halt(m"the Inlinable for variant ${variants(index)(0)} generates no printer")
 
-            val typed = instance.asInstanceOf[Inlinable { type Self = variantType }]
+            val typed = Universal.cast[Inlinable { type Self = variantType }](instance)
 
             if index == variants.length - 1 then
               ' {
-                  val variant = $value.asInstanceOf[variantType]
+                  val variant = Universal.cast[variantType]($value)
                   ${body[variantType](index, typed, 'variant)}
                 }
             else
               ' {
                   if $value.isInstanceOf[variantType] then
-                    val variant = $value.asInstanceOf[variantType]
+                    val variant = Universal.cast[variantType]($value)
                     ${body[variantType](index, typed, 'variant)}
                   else
                     ${dispatch(index + 1)}
@@ -1966,7 +1965,7 @@ object inlining:
     if tpe =:= Type[value].dealias then generatedPrintable[value]
     else tpe.absolve match
       case '[formless] =>
-        '{${generatedPrintable[formless]}.asInstanceOf[value is Protobuf.Printable]}
+        '{Universal.cast[value is Protobuf.Printable](${generatedPrintable[formless]})}
 
   private def generatedPrintable[value: Lucid]: Macro[(value is Protobuf.Printable)] =
     val cache: Cache = Cache()
@@ -1985,7 +1984,7 @@ object inlining:
           printing
         """
 
-    val instance = root.asInstanceOf[Inlinable { type Self = value }]
+    val instance = Universal.cast[Inlinable { type Self = value }](root)
     val name = Type[value].dealias.show.s
 
     ' {
@@ -2014,7 +2013,7 @@ object inlining:
     if tpe =:= Type[value].dealias then generatedParsable[value]
     else tpe.absolve match
       case '[formless] =>
-        '{${generatedParsable[formless]}.asInstanceOf[value is Protobuf.Parsable]}
+        '{Universal.cast[value is Protobuf.Parsable](${generatedParsable[formless]})}
 
   private def generatedParsable[value: Lucid]: Macro[(value is Protobuf.Parsable)] =
     val cache: Cache = Cache()
@@ -2032,7 +2031,7 @@ object inlining:
           ${Type[value].show} is a collection; a Protobuf message is the unit of direct parsing
         """
 
-    val instance = root.asInstanceOf[Inlinable { type Self = value }]
+    val instance = Universal.cast[Inlinable { type Self = value }](root)
     val name = Type[value].dealias.show.s
 
     ' {
@@ -2045,7 +2044,7 @@ object inlining:
               // pattern, at each use.
               $ {
                   cache.roots(name) = 'self.untyped
-                  within(cache)(instance.parse('{reader0.asInstanceOf[ProtobufReader]}))
+                  within(cache)(instance.parse('{Universal.cast[ProtobufReader](reader0)}))
                 }
 
         // Sealed per the codec-thunk pattern: the generated body resolves its

@@ -442,8 +442,8 @@ object internal:
             halt(error, segment(periodOffset, period.length))
 
           case Right((y, mo, w, d, h, mi, s)) =>
-            '{Timespan(${Term(y)}, ${Term(mo)}, ${Term(w)}, ${Term(d)}, ${Term(h)}, ${Term(mi)},
-                  Quantity(${Term(s)})).asInstanceOf[Timespan of Month.type]}
+            '{Universal.cast[Timespan of Month.type](Timespan(${Term(y)}, ${Term(mo)}, ${Term(w)}, ${Term(d)}, ${Term(h)}, ${Term(mi)},
+                  Quantity(${Term(s)})))}
 
         def build[point: Lucid](start: Term of point)
         :   Term of (Recurrence of point by (Timespan of Month.type)) =

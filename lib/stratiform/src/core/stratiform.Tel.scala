@@ -156,7 +156,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     :   (Tel of topic from topic) raises Tel.Error =
 
       tel.as[topic]
-      tel.asInstanceOf[Tel of topic from topic]
+      Universal.cast[Tel of topic from topic](tel)
 
   // How a value of a codec's type occupies a compound line's atom positions,
   // approximating §20.2's member classification from Scala types alone
@@ -347,9 +347,9 @@ object Tel extends Tel2, TelMutation, TelRevision:
       protected def parseWhole(reader: AnyRef): value
 
       def parse(reader: TelReader^, indent: Int): value =
-        parseEntry(reader.asInstanceOf[AnyRef], indent)
+        parseEntry(Universal.cast[AnyRef](reader), indent)
 
-      override def parse(reader: TelReader^): value = parseWhole(reader.asInstanceOf[AnyRef])
+      override def parse(reader: TelReader^): value = parseWhole(Universal.cast[AnyRef](reader))
 
     // The call points for a nominal `Parsing` instance in an entry position
     // of a *generated* parser (a recursive record's own `Parsable`, a
@@ -357,10 +357,10 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // neutral carriers — generated code is capture-erased — and the
     // capability is reasserted here, at the audited point.
     def parseField[value](parsing: AnyRef, reader: AnyRef, indent: Int): value =
-      parsing.asInstanceOf[value is Tel.Parsing].parse(reader.asInstanceOf[TelReader^], indent)
+      Universal.cast[value is Tel.Parsing](parsing).parse(Universal.cast[TelReader^](reader), indent)
 
     def absentField[value](parsing: AnyRef)(using Tactic[Tel.Error]): value =
-      parsing.asInstanceOf[value is Tel.Parsing].absent()
+      Universal.cast[value is Tel.Parsing](parsing).absent()
 
     def apply[value](shape0: => Morphology)(parser: (reader: TelReader^) => value)
     :   ((value is Tel.Parsable)^{parser}) =
@@ -409,7 +409,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
           def gathered(elements: List[Any]): value =
             val gathering: List[Tel.Compound] =
               elements.map: element =>
-                element.asInstanceOf[Tel].subtree.absolve match
+                Universal.cast[Tel](element).subtree.absolve match
                   case compound: Tel.Compound => compound
 
             decodable.decoded(Tel.make(gatheredDocument(gathering.to[Array])))
@@ -518,7 +518,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
           def gathered(elements: List[Any]): collection[element] =
             val builder = factory.newBuilder
-            elements.each: item => builder += item.asInstanceOf[element]
+            elements.each: item => builder += Universal.cast[element](item)
             builder.result()
 
           // A single entry decoded as a collection: one element — the AST
@@ -704,7 +704,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
     def gathered[value](parsing: Tel.Parsing, elements: List[Any]): value =
       (unwrap(parsing): @unchecked) match
-        case gathering: Gathering => gathering.gathered(elements).asInstanceOf[value]
+        case gathering: Gathering => Universal.cast[value](gathering.gathered(elements))
 
     // ── §19.2 positional assignment support for staged parsers ──
     //
@@ -745,20 +745,20 @@ object Tel extends Tel2, TelMutation, TelRevision:
               required =
                 nature != Tel.Nature.Flag &&
                   !(optional ||
-                    fallbacks.readUnchecked(index).asInstanceOf[Optional[Any]].present) )
+                    Universal.cast[Optional[Any]](fallbacks.readUnchecked(index)).present) )
 
         index += 1
 
       // The table and assignment travel as neutral carriers: both are fresh,
       // self-contained arrays of pure data, so the rim cast is honest — the
       // same discipline as `takeAtoms` and `Field.Adapter`.
-      profiles.asInstanceOf[AnyRef]
+      Universal.cast[AnyRef](profiles)
 
     def positionalAssign(table: AnyRef, atoms: Array[Tel.Atom]^{})(using Tactic[Tel.Error])
     :   AnyRef =
 
-      val profiles = table.asInstanceOf[scala.Array[Positional.Profile]]
-      val assigned = Positional.assign(atoms, profiles.asInstanceOf[Array[Positional.Profile]^{}])
+      val profiles = Universal.cast[scala.Array[Positional.Profile]](table)
+      val assigned = Positional.assign(atoms, Universal.cast[Array[Positional.Profile]^{}](profiles))
       val result = new scala.Array[scala.Array[Text]](profiles.length)
       var index = 0
 
@@ -773,13 +773,13 @@ object Tel extends Tel2, TelMutation, TelRevision:
         result(index) = slot
         index += 1
 
-      result.asInstanceOf[AnyRef]
+      Universal.cast[AnyRef](result)
 
     def positionalCount(assignment: AnyRef, index: Int): Int =
-      assignment.asInstanceOf[scala.Array[scala.Array[Text]]](index).length
+      Universal.cast[scala.Array[scala.Array[Text]]](assignment)(index).length
 
     def positionalText(assignment: AnyRef, index: Int, occurrence: Int): Text =
-      assignment.asInstanceOf[scala.Array[scala.Array[Text]]](index)(occurrence)
+      Universal.cast[scala.Array[scala.Array[Text]]](assignment)(index)(occurrence)
 
     // §20.2 step 5c from a staged parser: a non-repeatable field filled by a
     // positional atom, then again by a same-keyword child.
@@ -839,7 +839,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
                 actual.nature,
                 actual.repeatable,
                 required = actual.nature != Tel.Nature.Flag &&
-                  !(actual.optional || fallback.asInstanceOf[Optional[Any]].present) )
+                  !(actual.optional || Universal.cast[Optional[Any]](fallback).present) )
 
         def shape(): Morphology =
           val entries: List[(Text, Morphology)] =
@@ -945,7 +945,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
                     // document order — the AST's gather-all semantics.
                     val buffer = values(found) match
                       case buffer: scala.collection.mutable.ListBuffer[?] =>
-                        buffer.asInstanceOf[scala.collection.mutable.ListBuffer[Any]]
+                        Universal.cast[scala.collection.mutable.ListBuffer[Any]](buffer)
 
                       case _ =>
                         val buffer = scala.collection.mutable.ListBuffer.empty[Any]
@@ -963,7 +963,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
                     // AST's `field()` semantics — and skips the rest. When the
                     // first fill came from a positional atom, the duplicate is
                     // §20.2 step 5c's E308 (the atom wins).
-                    if !Universal.eq(values(found).asInstanceOf[AnyRef], AbsentSlot) then
+                    if !Universal.eq(Universal.cast[AnyRef](values(found)), AbsentSlot) then
                       if atomFilled(found)
                       then raise(Tel.Error(Tel.Error.Reason.NonRepeatableTooMany))(using tactic)
 
@@ -999,8 +999,8 @@ object Tel extends Tel2, TelMutation, TelRevision:
                       gathering.gathered(elements)
 
                 case _ => ()
-            else if Universal.eq(values(index).asInstanceOf[AnyRef], AbsentSlot) then
-              val fallback = entries.readUnchecked(index)(2).asInstanceOf[Optional[Any]]
+            else if Universal.eq(Universal.cast[AnyRef](values(index)), AbsentSlot) then
+              val fallback = Universal.cast[Optional[Any]](entries.readUnchecked(index)(2))
 
               if fallback.present then values(index) = fallback
               else if focused then
@@ -1019,8 +1019,8 @@ object Tel extends Tel2, TelMutation, TelRevision:
           // Construction is gated on a full set of clean slots, so user constructor code never
           // sees a garbage value; on failure the returned value is never used (the caller's
           // tracking scope is tainted by the errors recorded above).
-          if failedSlots then null.asInstanceOf[derivation]
-          else make(values.asInstanceOf[Array[Any]^{}])
+          if failedSlots then Universal.cast[derivation](null)
+          else make(Universal.cast[Array[Any]^{}](values))
 
   // The direct-parsing counterpart of `Tel.Decodable`: consumes compound
   // entries from a `TelReader` instead of walking a materialized `Tel`, so
@@ -1041,7 +1041,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       type Self = value
 
       private[stratiform] def source: value is Tel.Parsing =
-        source0.asInstanceOf[value is Tel.Parsing]
+        Universal.cast[value is Tel.Parsing](source0)
 
       def parse(reader: TelReader^, indent: Int): value = source.parse(reader, indent)
       override def parse(reader: TelReader^): value = source.parse(reader)
@@ -1056,8 +1056,8 @@ object Tel extends Tel2, TelMutation, TelRevision:
     def apply[value](parsing: (value is Tel.Parsing)^)
     :   ((value is Tel.Field)^{parsing}) =
 
-      Adapter[value](parsing.asInstanceOf[AnyRef])
-      . asInstanceOf[(value is Tel.Field)^{parsing}]
+      Universal.cast[(value is Tel.Field)^{parsing}]:
+        Adapter[value](Universal.cast[AnyRef](parsing))
 
   // The operational face of direct parsing: how a field's value is read from
   // a `TelReader`, whether directly or through the AST bridge. This is the
@@ -2294,7 +2294,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         val decoders = Acceptance.decoders[formats]
         val (position, tel) = reading(data, library)
         val decoder = nth(decoders, position).or(abort(Error(Error.Reason.Unread)))
-        decoder(tel).asInstanceOf[Tuple.Union[formats]]
+        Universal.cast[Tuple.Union[formats]](decoder(tel))
 
       // The position of the alternative served and the document presented under its composed
       // schema — every optional member and layer the writer included still present — for the
@@ -2878,7 +2878,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       // Immutable for the reason `fromArena` gives: the slice is committed before the arena
       // changes.
       private[stratiform] def arena: Array[Byte]^{} | Null =
-        bytes.asInstanceOf[Array[Byte]^{} | Null]
+        Universal.cast[Array[Byte]^{} | Null](bytes)
 
       private[stratiform] def arenaOffset: Int = byteOff
       private[stratiform] def arenaLength: Int = byteLen
@@ -3013,7 +3013,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
   :   Cursor[Data, {}]^ =
 
     import zephyrine.Lineation.untrackedData
-    Cursor[Data](stream.asInstanceOf[AnyRef].asInstanceOf[(Stream[Data] over Credit)^])
+    Cursor[Data](Universal.cast[(Stream[Data] over Credit)^](Universal.cast[AnyRef](stream)))
 
   // Fold the parser's flat pre-order stream of `positionStride`-int records — one
   // per compound, in recursive-descent order — into the navigable packed
@@ -3316,10 +3316,10 @@ object Tel extends Tel2, TelMutation, TelRevision:
       type Operand = Data
 
       def aggregate(source: Chain[Data]): value in Tel =
-        parseDirect(concatenate(source), parsable).asInstanceOf[value in Tel]
+        Universal.cast[value in Tel](parseDirect(concatenate(source), parsable))
 
       override def accept(stream: (Stream[Data] over Credit)^): value in Tel =
-        parseDirect(streamed(stream), parsable).asInstanceOf[value in Tel]
+        Universal.cast[value in Tel](parseDirect(streamed(stream), parsable))
 
   // Whole-`Data` direct read: when the entire content is already in hand,
   // parse it in place rather than wrapping it in a one-element stream —
@@ -3329,7 +3329,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
   =>  ( parsable: (value is Tel.Parsable)^ )
   =>  ( tactic: Tactic[Tel.Error], tracking: PositionTracking )
   =>  ( (Data is Readable to (value in Tel))^{parsable, tactic} ) =
-    data => parseDirect(data, parsable).asInstanceOf[value in Tel]
+    data => Universal.cast[value in Tel](parseDirect(data, parsable))
 
   // Direct-parsing counterpart of `parse`: drives a `Tel.Parsable` instance
   // over the input through a `TelReader`, so no document AST is built for the
@@ -3476,22 +3476,22 @@ object Tel extends Tel2, TelMutation, TelRevision:
   =>  ( tactic: Tactic[Tel.Error] )
   =>  ( parsable: => (element is Tel.Parsable)^ )
   =>  list[element] is Tel.Parsable =
-    Tel.Parsable.iterable[scala.collection.immutable.List, element](parsable)
-    . asInstanceOf[list[element] is Tel.Parsable]
+    Universal.cast[list[element] is Tel.Parsable]:
+      Tel.Parsable.iterable[scala.collection.immutable.List, element](parsable)
 
   given setParsable: [set <: Set, element]
   =>  ( tactic: Tactic[Tel.Error] )
   =>  ( parsable: => (element is Tel.Parsable)^ )
   =>  set[element] is Tel.Parsable =
-    Tel.Parsable.iterable[scala.collection.immutable.Set, element](parsable)
-    . asInstanceOf[set[element] is Tel.Parsable]
+    Universal.cast[set[element] is Tel.Parsable]:
+      Tel.Parsable.iterable[scala.collection.immutable.Set, element](parsable)
 
   given seriesParsable: [sequence <: Sequence, element]
   =>  ( tactic: Tactic[Tel.Error] )
   =>  ( parsable: => (element is Tel.Parsable)^ )
   =>  sequence[element] is Tel.Parsable =
-    Tel.Parsable.iterable[Vector, element](parsable)
-    . asInstanceOf[sequence[element] is Tel.Parsable]
+    Universal.cast[sequence[element] is Tel.Parsable]:
+      Tel.Parsable.iterable[Vector, element](parsable)
 
   // The direct read of a field type carried by a plain text codec — the
   // direct counterpart of `Tel2.decodable`'s `Decodable in Text` branch,
@@ -3538,9 +3538,10 @@ object Tel extends Tel2, TelMutation, TelRevision:
   =>  ( (Tel is Loadable by Text)^{tactic} ) = stream =>
     // The non-consume `load` crosses to the duct as a neutral reference.
     val bytes =
-      stream.asInstanceOf[AnyRef].asInstanceOf[(zephyrine.Stream[Text] over zephyrine.Credit)^]
-      . via(hieroglyph.codepages.utf8Codepage)
-      . asInstanceOf[(zephyrine.Stream[Data] over zephyrine.Credit)^]
+      Universal.cast[(zephyrine.Stream[Data] over zephyrine.Credit)^]:
+        Universal.cast[(zephyrine.Stream[Text] over zephyrine.Credit)^]
+          ( Universal.cast[AnyRef](stream) )
+        . via(hieroglyph.codepages.utf8Codepage)
 
     loaded(parseTracking(streamed(bytes)))
 
@@ -3607,7 +3608,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       if arena == null then writer.text(atom.text.s)
       else
         val offset = atom.arenaOffset
-        writer.bytes(arena.asInstanceOf[scala.Array[Byte]], offset, offset + atom.arenaLength)
+        writer.bytes(Universal.cast[scala.Array[Byte]](arena), offset, offset + atom.arenaLength)
 
   private object Serializer:
     // Runs of spaces for indentation and atom spacing, so that none is built per line.
@@ -3960,7 +3961,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // The rim cast as a static helper (`TelReader.reveal`'s counterpart): a
     // fresh exclusive view of a parser reached through an erased reference,
     // sound by the pool's one-parser-per-thread construction guarantee.
-    def reveal(parser: AnyRef): Parser^ = parser.asInstanceOf[Parser^]
+    def reveal(parser: AnyRef): Parser^ = Universal.cast[Parser^](parser)
 
     // Checker-opaque rim variants of the four entry points that macro-staged
     // parsers reach through a capture-erased `TelReader`: hosted on the
@@ -3994,9 +3995,9 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // the pool's construction guarantee, reasserted at the rim by `borrow()`.
     private val cached: ThreadLocal[AnyRef] =
       new ThreadLocal[AnyRef]:
-        override def initialValue(): AnyRef = (new Parser()).asInstanceOf[AnyRef]
+        override def initialValue(): AnyRef = Universal.cast[AnyRef](new Parser())
 
-    private[stratiform] def borrow(): Parser^ = cached.get.nn.asInstanceOf[Parser^]
+    private[stratiform] def borrow(): Parser^ = Universal.cast[Parser^](cached.get.nn)
 
     def parse(cursor: Cursor[Data, {}]^): (Tactic[Tel.Error]^) ?->{cursor} Tel.Document =
       val p = borrow()
@@ -4305,11 +4306,12 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // new array at offset 0 so the atom remains contiguous; the old array
     // (which still holds completed atoms) stays alive via their Inline
     // references.
-    var atomArena0:    AnyRef = (new scala.Array[Byte](256)).asInstanceOf[AnyRef]
+    var atomArena0:    AnyRef = Universal.cast[AnyRef](new scala.Array[Byte](256))
 
     // An exclusive view of the arena: the untracked `AnyRef` field keeps the
     // mutable array's capture out of the parser's fields.
-    private inline def atomArena: scala.Array[Byte]^ = atomArena0.asInstanceOf[scala.Array[Byte]^]
+    private inline def atomArena: scala.Array[Byte]^ = Universal.cast[scala.Array[Byte]^]
+      ( atomArena0 )
     var arenaPos:      Int = 0
     var inFlightStart: Int = -1
 
@@ -4392,12 +4394,13 @@ object Tel extends Tel2, TelMutation, TelRevision:
       if inFlightLen > 0 then System.arraycopy(atomArena, inFlightStart, newArena, 0, inFlightLen)
 
       // The cast erases the fresh array's capture: it is confined to this parser.
-      atomArena0 = newArena.asInstanceOf[AnyRef]
+      atomArena0 = Universal.cast[AnyRef](newArena)
       if inFlightStart >= 0 then inFlightStart = 0
       arenaPos = inFlightLen
 
     // An exclusive view for writes: the untracked field reads as read-only.
-    private inline def arenaTarget: scala.Array[Byte]^ = atomArena.asInstanceOf[scala.Array[Byte]^]
+    private inline def arenaTarget: scala.Array[Byte]^ = Universal.cast[scala.Array[Byte]^]
+      ( atomArena )
 
     private update def appendToArena(b: Byte): Unit =
       ensureArenaSpace(1)
@@ -4462,16 +4465,16 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
     // Exclusive views for writes: the untracked fields read as read-only.
     private inline def atomsTarget: scala.Array[Tel.Atom]^ =
-      scratchAtoms.asInstanceOf[scala.Array[Tel.Atom]^]
+      Universal.cast[scala.Array[Tel.Atom]^](scratchAtoms)
 
     private inline def commentsTarget: scala.Array[Tel.Comment]^ =
-      scratchComments.asInstanceOf[scala.Array[Tel.Comment]^]
+      Universal.cast[scala.Array[Tel.Comment]^](scratchComments)
 
     private inline def compoundsTarget: scala.Array[Tel.Compound]^ =
-      scratchCompounds.asInstanceOf[scala.Array[Tel.Compound]^]
+      Universal.cast[scala.Array[Tel.Compound]^](scratchCompounds)
 
     private inline def blocksTarget: scala.Array[Tel.Block]^ =
-      scratchBlocks.asInstanceOf[scala.Array[Tel.Block]^]
+      Universal.cast[scala.Array[Tel.Block]^](scratchBlocks)
 
     private update def pushAtom(atom: Tel.Atom): Unit =
       reserveAtom()
@@ -4502,7 +4505,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         val result = new scala.Array[Tel.Atom](count)
         System.arraycopy(scratchAtoms, atomScratchIx - count, result, 0, count)
         atomScratchIx -= count
-        result.asInstanceOf[Array[Tel.Atom]^{}]
+        Universal.cast[Array[Tel.Atom]^{}](result)
 
     private update def takeComments(count: Int): Array[Tel.Comment]^{} =
       if count == 0 then Array.empty[Tel.Comment]
@@ -4510,7 +4513,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         val result = new scala.Array[Tel.Comment](count)
         System.arraycopy(scratchComments, commentScratchIx - count, result, 0, count)
         commentScratchIx -= count
-        result.asInstanceOf[Array[Tel.Comment]^{}]
+        Universal.cast[Array[Tel.Comment]^{}](result)
 
     private update def takeCompounds(count: Int): Array[Tel.Compound]^{} =
       if count == 0 then Array.empty[Tel.Compound]
@@ -4518,7 +4521,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         val result = new scala.Array[Tel.Compound](count)
         System.arraycopy(scratchCompounds, compoundScratchIx - count, result, 0, count)
         compoundScratchIx -= count
-        result.asInstanceOf[Array[Tel.Compound]^{}]
+        Universal.cast[Array[Tel.Compound]^{}](result)
 
     private update def takeBlocks(count: Int): Array[Tel.Block]^{} =
       if count == 0 then EmptyBlocks
@@ -4526,7 +4529,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         val result = new scala.Array[Tel.Block](count)
         System.arraycopy(scratchBlocks, blockScratchIx - count, result, 0, count)
         blockScratchIx -= count
-        result.asInstanceOf[Array[Tel.Block]^{}]
+        Universal.cast[Array[Tel.Block]^{}](result)
 
     // ── parseCompoundLine result channels ──────────────────────────────────────
     // parseCompoundLine deposits its keyword + remark into these single-slot
@@ -4758,7 +4761,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       val endMk = cursor.mark(using Cursor.shared)
 
       cursor.slice(start, endMk): (storage, off, len) =>
-        val arr = storage.asInstanceOf[scala.Array[Byte]]
+        val arr = Universal.cast[scala.Array[Byte]](storage)
         if len <= 0 then "" else new String(arr, off, len, StandardCharsets.UTF_8)
 
     // Rewind to a held mark — the bail of a speculative fast scan (the
@@ -4779,9 +4782,9 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // overwrite their cells. The keyword-fingerprint cache is preserved
     // across resets so frequent keywords stay interned.
     private[stratiform] update def reset(c: Cursor[Data, {}]^, s: Optional[Tels]): Unit =
-      cursor0 = c.asInstanceOf[AnyRef]
+      cursor0 = Universal.cast[AnyRef](c)
       schema = s
-      cells  = null.asInstanceOf[scala.Array[Byte]]
+      cells  = Universal.cast[scala.Array[Byte]](null)
       pos    = 0
       bufEnd = 0
       lineNo = 1
@@ -4815,20 +4818,20 @@ object Tel extends Tel2, TelMutation, TelRevision:
       // Fresh arena: previous parse's Inlines hold the old array via their
       // (arena, off, len) backing reference, so it stays alive as long as
       // those Inlines are referenced.
-      atomArena0    = (new scala.Array[Byte](256)).asInstanceOf[AnyRef]
+      atomArena0    = Universal.cast[AnyRef](new scala.Array[Byte](256))
       arenaPos      = 0
       inFlightStart = -1
       // Null out the scratch arrays so they don't pin references from the
       // previous parse. Cheap (one pass over what are typically small arrays);
       // worth it to let GC collect the previous Document's transient nodes
       // promptly while the parser sits in the ThreadLocal between calls.
-      java.util.Arrays.fill(scratchAtoms.asInstanceOf[scala.Array[AnyRef]], null)
+      java.util.Arrays.fill(Universal.cast[scala.Array[AnyRef]](scratchAtoms), null)
       atomScratchIx = 0
-      java.util.Arrays.fill(scratchComments.asInstanceOf[scala.Array[AnyRef]], null)
+      java.util.Arrays.fill(Universal.cast[scala.Array[AnyRef]](scratchComments), null)
       commentScratchIx = 0
-      java.util.Arrays.fill(scratchCompounds.asInstanceOf[scala.Array[AnyRef]], null)
+      java.util.Arrays.fill(Universal.cast[scala.Array[AnyRef]](scratchCompounds), null)
       compoundScratchIx = 0
-      java.util.Arrays.fill(scratchBlocks.asInstanceOf[scala.Array[AnyRef]], null)
+      java.util.Arrays.fill(Universal.cast[scala.Array[AnyRef]](scratchBlocks), null)
       blockScratchIx = 0
       compoundLineKeyword = t""
       compoundLineRemark  = Unset
@@ -4855,16 +4858,16 @@ object Tel extends Tel2, TelMutation, TelRevision:
       sourceTerminated = false
       ancestors.clear()
       sb.clear()
-      atomArena0    = (new scala.Array[Byte](256)).asInstanceOf[AnyRef]
+      atomArena0    = Universal.cast[AnyRef](new scala.Array[Byte](256))
       arenaPos      = 0
       inFlightStart = -1
-      java.util.Arrays.fill(scratchAtoms.asInstanceOf[scala.Array[AnyRef]], null)
+      java.util.Arrays.fill(Universal.cast[scala.Array[AnyRef]](scratchAtoms), null)
       atomScratchIx = 0
-      java.util.Arrays.fill(scratchComments.asInstanceOf[scala.Array[AnyRef]], null)
+      java.util.Arrays.fill(Universal.cast[scala.Array[AnyRef]](scratchComments), null)
       commentScratchIx = 0
-      java.util.Arrays.fill(scratchCompounds.asInstanceOf[scala.Array[AnyRef]], null)
+      java.util.Arrays.fill(Universal.cast[scala.Array[AnyRef]](scratchCompounds), null)
       compoundScratchIx = 0
-      java.util.Arrays.fill(scratchBlocks.asInstanceOf[scala.Array[AnyRef]], null)
+      java.util.Arrays.fill(Universal.cast[scala.Array[AnyRef]](scratchBlocks), null)
       blockScratchIx = 0
       compoundLineKeyword = t""
       compoundLineRemark  = Unset

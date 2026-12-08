@@ -248,7 +248,7 @@ private[cataclysm] object SelectorParser:
       Simple.Id:
         safely(Name[DomId](text)).or:
           invalid(text)
-          text.asInstanceOf[Name[DomId]]
+          Universal.cast[Name[DomId]](text)
 
     private def cls(): Simple =
       cursor.advance()
@@ -257,7 +257,7 @@ private[cataclysm] object SelectorParser:
       Simple.Class:
         safely(Name[CssClass](text)).or:
           invalid(text)
-          text.asInstanceOf[Name[CssClass]]
+          Universal.cast[Name[CssClass]](text)
 
     // The parser is lenient: an invalid identifier (e.g. a class starting with a
     // digit) raises a `Css.Error` but parsing continues with the name verbatim.

@@ -44,7 +44,7 @@ object Database:
 
   transparent inline def apply[relations <: Tuple](): Database of relations =
     val size = valueOf[Tuple.Size[relations]]
-    new Database(size).asInstanceOf[Database of relations]
+    Universal.cast[Database of relations](new Database(size))
 
   // DataError → Database.Error
   object Error:
@@ -65,7 +65,7 @@ class Database(size: Int) extends Findable:
   private var nextId: Int = 1
 
   def allocate[ref](): Ref of ref in this.type =
-    nextId.asInstanceOf[Ref of ref in this.type].also:
+    Universal.cast[Ref of ref in this.type](nextId).also:
       nextId += 1
 
   type Topic <: Tuple
@@ -87,7 +87,7 @@ class Database(size: Int) extends Findable:
   @scala.caps.unsafe.untrackedCaptures
   private val corelations: scala.Array[Map[Ref, Ref]] = scala.Array.fill(size)(Map())
 
-  def dereference[ref](ref: Ref of ref): ref = dereferences(ref).asInstanceOf[ref]
+  def dereference[ref](ref: Ref of ref): ref = Universal.cast[ref](dereferences(ref))
 
   protected inline def relate[left, right]: Map[Ref, Set[Ref]] =
     relations(!![Topic].indexOf[left -< right])
@@ -98,17 +98,16 @@ class Database(size: Int) extends Findable:
   // The lookup, the allocation and the two writes happen under one lock: otherwise two threads
   // storing the same value could each find it absent and give it two references.
   inline def store[left](left: left): Ref of left in this.type =
-    mutex:
-      references(left).or:
-        allocate[left]().tap: ref =>
-          references = references.define(left, ref)
-          dereferences = dereferences.define(ref, left)
-
-    . asInstanceOf[Ref of left in this.type]
+    Universal.cast[Ref of left in this.type]:
+      mutex:
+        references(left).or:
+          allocate[left]().tap: ref =>
+            references = references.define(left, ref)
+            dereferences = dereferences.define(ref, left)
 
   inline def ref[left](left: left): Ref of left in this.type raises Database.Error =
-    references(left).lest(Database.Error(Database.Error.Reason.UnknownReference))
-    . asInstanceOf[Ref of left in this.type]
+    Universal.cast[Ref of left in this.type]:
+      references(left).lest(Database.Error(Database.Error.Reason.UnknownReference))
 
 
   inline def assign[left, right]
@@ -131,7 +130,7 @@ class Database(size: Int) extends Findable:
   inline def lookup[left, right](left: Ref of left in this.type)
   :   Set[Ref of right in this.type] raises Database.Error =
 
-    relate[left, right](left).or(Set()).asInstanceOf[Set[Ref of right in this.type]]
+    Universal.cast[Set[Ref of right in this.type]](relate[left, right](left).or(Set()))
 
 
   inline def unassign[left, right]

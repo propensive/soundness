@@ -303,7 +303,7 @@ object internal:
   def overridden[instance](specific: vicarious.Specific, path: String, default: => instance)
   :   instance =
 
-    if specific.instances.defines(path) then specific.instances(path).asInstanceOf[instance]
+    if specific.instances.defines(path) then Universal.cast[instance](specific.instances(path))
     else default
 
   // As `overridden`, for a field which is not derived along the spine though its type has fields
@@ -329,7 +329,7 @@ object internal:
   // What `deriveGraph` returns when reached only as a re-entry probe (a `Reentrant` for its own
   // instance is in scope). `resolvableNonStructural` detects this tree; it is never evaluated and
   // never reaches generated code (probe results are discarded).
-  def reentrySentinel[instance]: instance = null.asInstanceOf[instance]
+  def reentrySentinel[instance]: instance = Universal.cast[instance](null)
 
   // Whether `derivation` is a sum — for `derivedOne` to pick `disjunction` vs `conjunction`.
   inline def isSum[derivation]: Boolean = ${isSumMacro[derivation]}
@@ -468,7 +468,7 @@ object internal:
         case _                    => Nil
 
     // The compiler's run is not something Gigantism has: it is asked of the compiler itself.
-    val run = quotes.asInstanceOf[scala.quoted.runtime.impl.QuotesImpl].ctx.run
+    val run = Universal.cast[scala.quoted.runtime.impl.QuotesImpl](quotes).ctx.run
 
     if run == null then compute()
     else
@@ -505,7 +505,7 @@ object internal:
     // here, once, rather than requiring a seal at every derivation site.
     result.absolve match
       case Term.Failure(explanation) => abort(explanation)
-      case '{$found: any}            => '{$found.asInstanceOf[typeclass[elem]]}
+      case '{$found: any}            => '{Universal.cast[typeclass[elem]]($found)}
 
   // The symbol the resolved given ultimately refers to — the head of the application/inlining the
   // implicit search produced. Unwraps the layers an implicit resolution may add.
@@ -746,11 +746,11 @@ object internal:
     // (transparent inline callers see the tree's type), while the outer `Expr` cast erases
     // the fresh `any.rd` the checker puts on any frozen-array-typed quote. The array is
     // fresh and never written after construction, so asserting the frozen form is sound.
-    ' {
-        scala.Array[result](${Term.varargs[result](results)}*)(using $classTag)
-        . asInstanceOf[Array[result]^{}]
-      }
-    . asInstanceOf[Expr[Array[result]^{}]]
+    Universal.cast[Expr[Array[result]^{}]]:
+      ' {
+          Universal.cast[Array[result]^{}]:
+            scala.Array[result](${Term.varargs[result](results)}*)(using $classTag)
+        }
 
   // The derivation type may be an intersection `Variant & Parent` (when deriving a sum's
   // variant); resolve to the variant side. The parent of `Variant & Parent` is the sum, which has
@@ -779,7 +779,7 @@ object internal:
       case other                                  => other.dealias
 
     // The member type of a term field is a value type, so it is a `Type of Any`.
-    lambda[Any](canonical(product.memberType(field)).asInstanceOf[Type of Any].quoted)
+    lambda[Any](Universal.cast[Type of Any](canonical(product.memberType(field))).quoted)
 
   // Construct a product value from its field-value terms via the primary constructor — no
   // `Mirror`, no `fromProduct`. The constructed type is `productType(derivation)` (stripping any
@@ -865,7 +865,7 @@ object internal:
         val name: Term of String = Term(fieldName)
         val default: Term = '{Default(wisteria.internal.default[derivation, field]($index))}
         val label: Term = '{$name.tt.aka["label"]}
-        val fieldIndex: Term = '{$index.asInstanceOf[Int & FieldIndex[field]].aka["index"]}
+        val fieldIndex: Term = '{Universal.cast[Int & FieldIndex[field]]($index).aka["index"]}
         val instance = specificFieldInstance[typeclass, field](context, tpe, fieldName)
 
         sharedInstance[typeclass, field](ordinal.n0, instance): (reference, contextual) =>
@@ -893,11 +893,11 @@ object internal:
         val accessor: Term of (? <: derivation -> field) =
           ' {
               (value: derivation) =>
-                value.asInstanceOf[Product].productElement($index).asInstanceOf[field]
+                Universal.cast[field](Universal.cast[Product](value).productElement($index))
             }
 
         val dereference: Term = '{$accessor.aka["dereference"]}
-        val fieldIndex: Term = '{$index.asInstanceOf[Int & FieldIndex[field]].aka["index"]}
+        val fieldIndex: Term = '{Universal.cast[Int & FieldIndex[field]]($index).aka["index"]}
         val instance = specificFieldInstance[typeclass, field](context, tpe, fieldName)
 
         sharedInstance[typeclass, field](ordinal.n0, instance): (reference, contextual) =>
@@ -925,13 +925,13 @@ object internal:
         val name: Term of String = Term(fieldName)
 
         val fieldValue: Term =
-          '{$product.asInstanceOf[Product].productElement($index).asInstanceOf[field]}
+          '{Universal.cast[field](Universal.cast[Product]($product).productElement($index))}
 
         val instance = specificFieldInstance[typeclass, field](context, tpe, fieldName)
         val contextual: Term = '{$instance.aka["contextual"]}
         val default: Term = '{Default(wisteria.internal.default[derivation, field]($index))}
         val label: Term = '{$name.tt.aka["label"]}
-        val fieldIndex: Term = '{$index.asInstanceOf[Int & FieldIndex[field]].aka["index"]}
+        val fieldIndex: Term = '{Universal.cast[Int & FieldIndex[field]]($index).aka["index"]}
         val arguments = List(contextual, default, label, fieldIndex)
 
         applyLambda(Type[field], lambda, fieldValue, arguments).narrow[result]
@@ -975,7 +975,7 @@ object internal:
           val contextual: Term = '{$instance.aka["contextual"]}
           val default: Term = '{Default(wisteria.internal.default[derivation, field]($index))}
           val label: Term = '{$name.tt.aka["label"]}
-          val fieldIndex: Term = '{$index.asInstanceOf[Int & FieldIndex[field]].aka["index"]}
+          val fieldIndex: Term = '{Universal.cast[Int & FieldIndex[field]]($index).aka["index"]}
           val arguments = List(contextual, default, label, fieldIndex)
           val monad = applyLambda(fieldType, lambda, instance, arguments)
 
@@ -997,7 +997,7 @@ object internal:
         bindField[Term](product, field): [field] => binding =>
           given Lucid[field] = binding
           val index: Term of Int = Term(ordinal.n0)
-          '{$reversed.productElement($index).asInstanceOf[field]}
+          '{Universal.cast[field]($reversed.productElement($index))}
 
       // Cast to `derivation` (possibly a carrier refinement) — see `castConstructed`.
       val constructed = castConstructed[derivation](constructProduct[derivation](arguments))
@@ -1042,7 +1042,7 @@ object internal:
         if spine then
           carrierType(Type[field], context.root, childPath).absolve match
             case '[carrier] =>
-              '{wisteria.internal.field[typeclass, carrier].asInstanceOf[typeclass[field]]}
+              '{Universal.cast[typeclass[field]](wisteria.internal.field[typeclass, carrier])}
         else
           resolveField[typeclass, field](owner, fieldName)
 
@@ -1058,7 +1058,7 @@ object internal:
       // Take the override's value from the given's runtime `instances` map (cast to the
       // field's type) — never re-splice its tree.
       def taken: Term of typeclass[field] =
-        '{$specific.instances($path).asInstanceOf[typeclass[field]]}
+        '{Universal.cast[typeclass[field]]($specific.instances($path))}
 
       context.keys.lay(unread)(keys => if keys.has(childPath) then taken else derived)
 

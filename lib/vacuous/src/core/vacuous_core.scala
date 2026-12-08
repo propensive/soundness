@@ -122,7 +122,7 @@ extension [value](optional: Optional[value])(using Optionality[optional.type])
   // union's only remaining inhabitant is a `value`, so the cast is a no-op at runtime. Every
   // combinator below discharges absence through this one point; user code never needs it,
   // since `or`/`let`/`lay` express every honest consumption.
-  private inline def unsafeGet: value = optional.asInstanceOf[value]
+  private inline def unsafeGet: value = Universal.cast[value](optional)
 
   inline def mask(predicate: value => Boolean): Optional[value] =
     optional.let: value => if predicate(value) then Unset else value

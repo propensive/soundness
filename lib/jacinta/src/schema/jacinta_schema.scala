@@ -56,7 +56,7 @@ extension (json: Json)
   :   (Json of topic from topic) raises Json.Error =
 
     conform(JsonSchema.reify(decodable.shape()), json.root)
-    json.asInstanceOf[Json of topic from topic]
+    Universal.cast[Json of topic from topic](json)
 
 
 // Checks that a `Json.Ast` node conforms to a `JsonSchema`. An absent node is

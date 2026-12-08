@@ -107,7 +107,7 @@ object Optimizer:
             }
 
       val make: Maker = worker.submit(compilation).nn.get().nn
-      val table: scala.Array[Int] = hash.table.asInstanceOf[scala.Array[Int]]
+      val table: scala.Array[Int] = Universal.cast[scala.Array[Int]](hash.table)
 
       Map.perfect(map, hash.capacity): slots =>
-        make(slots, count, table).asInstanceOf[PerfectMap[key, value]]
+        Universal.cast[PerfectMap[key, value]](make(slots, count, table))

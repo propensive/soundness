@@ -43,10 +43,10 @@ object Appendable:
   // Appending to a `List` copies all of it: O(n), so the instance demands the marker.
   given list: [element, list <: List[element]] => (complexity: Dysasymptotic.LinearSize)
   =>  list is Appendable by element =
-    (list, element) => List.append(list, element).asInstanceOf[list]
+    (list, element) => Universal.cast[list](List.append(list, element))
 
   given sequence: [element, sequence <: Sequence[element]] => sequence is Appendable by element =
-    (sequence, element) => Sequence.append(sequence, element).asInstanceOf[sequence]
+    (sequence, element) => Universal.cast[sequence](Sequence.append(sequence, element))
 
   // Lazily: nothing is forced by the append itself.
   given chain: [element] => Chain[element] is Appendable by element =
@@ -54,7 +54,7 @@ object Appendable:
 
   // A `Set` has no ends, so `:+` is plain membership addition (the stdlib's `set + element`).
   given set: [element, set <: Set[element]] => set is Appendable by element =
-    (set, element) => Set.insert(set, element).asInstanceOf[set]
+    (set, element) => Universal.cast[set](Set.insert(set, element))
 
   // The frozen array is rebuilt in full: O(n), so the instance demands the marker.
   given frozenArray: [element: scala.reflect.ClassTag] => (complexity: Dysasymptotic.LinearSize)

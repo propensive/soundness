@@ -97,7 +97,7 @@ final class Surveyor[collection, brand, operand] @scala.annotation.publicInBinar
   inline def take(count: Int): Interval in brand =
     val start = mark0
     mark0 = (mark0 + count.max(0)).min(size)
-    Interval.zerary(start, mark0).asInstanceOf[Interval in brand]
+    Universal.cast[Interval in brand](Interval.zerary(start, mark0))
 
   // Whether the elements at the current position match `pattern` under `equal`, without
   // advancing: the marker-match primitive of scanning parsers. False when fewer elements
@@ -122,15 +122,15 @@ final class Surveyor[collection, brand, operand] @scala.annotation.publicInBinar
   // fewer remain: fixed-lookahead reads then go through checked or iterated access.
   inline def glimpse(count: Int): Optional[Interval in brand] =
     if size - mark0 < count then Unset
-    else Interval.zerary(mark0, mark0 + count).asInstanceOf[Interval in brand]
+    else Universal.cast[Interval in brand](Interval.zerary(mark0, mark0 + count))
 
   // The branded position, when not exhausted.
   inline def point: Optional[Ordinal in brand] =
-    if mark0 < size then Ordinal.zerary(mark0).asInstanceOf[Ordinal in brand] else Unset
+    if mark0 < size then Universal.cast[Ordinal in brand](Ordinal.zerary(mark0)) else Unset
 
   // Everything not yet passed over, as a branded interval (possibly empty).
   inline def remainder: Interval in brand =
-    Interval.zerary(mark0, size).asInstanceOf[Interval in brand]
+    Universal.cast[Interval in brand](Interval.zerary(mark0, size))
 
   // Pace out the run of elements satisfying the predicate — advancing over it and returning
   // it as a branded interval, possibly empty: `surveyor.pace(_ == ' ')` is the whitespace
@@ -141,7 +141,7 @@ final class Surveyor[collection, brand, operand] @scala.annotation.publicInBinar
 
     while mark0 < size && predicate(read(value, mark0)) do mark0 += 1
 
-    Interval.zerary(start, mark0).asInstanceOf[Interval in brand]
+    Universal.cast[Interval in brand](Interval.zerary(start, mark0))
 
 extension [collection](value: collection)
   // Lend a surveyor over this collection: reads resolve through the `Applicable` instance, and

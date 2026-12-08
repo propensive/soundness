@@ -70,7 +70,7 @@ object internal:
                 ${Term(expr)},
                 ${Term(source)},
                 ${Term.list[Tasty.Tree](nodes2)},
-                $param2.asInstanceOf[Optional[Text]],
+                Universal.cast[Optional[Text]]($param2),
                 ${Term(term)},
                 ${Term(definitional)} )
           }

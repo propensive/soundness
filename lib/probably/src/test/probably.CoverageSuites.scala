@@ -75,7 +75,7 @@ class Probed(cache: String):
   def make(threshold: Int): Lottery =
     val casket: Class[?] = loader.loadClass(name).nn
     val constructor: java.lang.reflect.Constructor[?] = casket.getConstructor(Integer.TYPE).nn
-    constructor.newInstance(Int.box(threshold)).asInstanceOf[Lottery]
+    Universal.cast[Lottery](constructor.newInstance(Int.box(threshold)))
 
   // What each name is credited with since the last time this was asked: every probe reached,
   // as its kind and the method it is in, with the number of times it was reached.

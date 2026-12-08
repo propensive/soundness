@@ -46,7 +46,7 @@ object Map extends scala.caps.Pure:
   // `of` is a plain method, not `inline`: inline expansion of the cast inside capturing
   // lambdas crashes the capture checker's boxer (boxDeeply assertion).
   private[proscenium] def of[key, value](map: sci.Map[key, value]): Map[key, value] =
-    map.asInstanceOf[Map[key, value]]
+    Universal.cast[Map[key, value]](map)
 
   // A literal is filled in place like any other map made all at once: five entries or more
   // are a flat hash table, fewer the standard library's small maps in the order written.
@@ -57,8 +57,8 @@ object Map extends scala.caps.Pure:
   // the standard library's `from` passes only its own maps through and would copy a table into
   // a tree. Anything else is filled in place.
   def from[key, value](pairs: IterableOnce[(key, value)]^): Map[key, value] =
-    if pairs.isInstanceOf[FlatMap[?, ?]] then of(pairs.asInstanceOf[FlatMap[key, value]])
-    else if pairs.isInstanceOf[PerfectMap[?, ?]] then of(pairs.asInstanceOf[PerfectMap[key, value]])
+    if pairs.isInstanceOf[FlatMap[?, ?]] then of(Universal.cast[FlatMap[key, value]](pairs))
+    else if pairs.isInstanceOf[PerfectMap[?, ?]] then of(Universal.cast[PerfectMap[key, value]](pairs))
     else if pairs.isInstanceOf[sci.Map[?, ?]] then of(sci.Map.from(pairs))
     else filled(pairs)
 
@@ -260,7 +260,7 @@ object Map extends scala.caps.Pure:
           sci.Map.newBuilder[key, value].mapResult(of(_))
 
   extension [key, value](map: Map[key, value])
-    inline def stdlib: sci.Map[key, value] = map.asInstanceOf[sci.Map[key, value]]
+    inline def stdlib: sci.Map[key, value] = Universal.cast[sci.Map[key, value]](map)
 
   // Lifting and unlifting for macros; see `List`'s companion for the full rationale
   // (public `from` splice, backticked pattern types, unlift limited to produced shapes).
@@ -304,7 +304,7 @@ object Map extends scala.caps.Pure:
   :   value | absent =
 
     val found = map.getOrElse[Any](index, Missing)
-    if Missing == found then absent else found.asInstanceOf[value]
+    if Missing == found then absent else Universal.cast[value](found)
 
   private object Missing
 
@@ -319,7 +319,7 @@ object Map extends scala.caps.Pure:
   // by that policy, and the result keeps it.
   def concat[key, value](left: Map[key, value], right: Map[key, value]): Map[key, value] =
     if left.isInstanceOf[KeyedMap[?, ?]]
-    then of(left.asInstanceOf[KeyedMap[key, value]].joined(right))
+    then of(Universal.cast[KeyedMap[key, value]](left).joined(right))
     else left ++ right
 
   // `map` transforms the *values*, keys structural — the shape `Mappable` gives a `Map`.
@@ -327,7 +327,7 @@ object Map extends scala.caps.Pure:
   // A map whose keys are kept by a policy of their own keeps it.
   def map[key, value, value2](map: Map[key, value], lambda: value => value2): Map[key, value2] =
     if map.isInstanceOf[KeyedMap[?, ?]]
-    then of(map.asInstanceOf[KeyedMap[key, value]].transformed(lambda))
+    then of(Universal.cast[KeyedMap[key, value]](map).transformed(lambda))
     else
       val builder: Builder[key, value2]^ = new Builder[key, value2]()
       val iterator = map.iterator

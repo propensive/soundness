@@ -58,7 +58,7 @@ object ForeignLibrary:
 
   // The default lookup (`dlopen(null)`): the main image and everything statically linked or already
   // loaded — where libc/libm symbols (`getpid`, `malloc`, …) resolve without any registration.
-  private lazy val self: CVoidPtr = dlopen(null.asInstanceOf[CString], RTLD_NOW)
+  private lazy val self: CVoidPtr = dlopen(Universal.cast[CString](null), RTLD_NOW)
 
   // Loads the first of `paths` that `dlopen` resolves and keeps the handle for the life of the
   // process (foreign libraries are never unloaded); panics if none load — the native counterpart of

@@ -47,4 +47,4 @@ object HarlequinBase:
     val operations = Array.fill(context.settings.XmaxFuel.value)(RecursiveOperation.blank())
 
     context.base.recursiveOperations =
-      Array.unsafeJvm(operations).asInstanceOf[scala.Array[RecursiveOperation]]
+      Universal.cast[scala.Array[RecursiveOperation]](Array.unsafeJvm(operations))

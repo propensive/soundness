@@ -99,7 +99,7 @@ object Coverage:
     var units: Array[Array[Long]] = new Array[Array[Long]](0)
 
     def add(more: Units | Array[Array[Long]]): Unit =
-      val adding: Units = more.asInstanceOf[Units]
+      val adding: Units = Universal.cast[Units](more)
 
       if adding.length > units.length then
         val grown: Array[Array[Long]] = new Array[Array[Long]](adding.length)

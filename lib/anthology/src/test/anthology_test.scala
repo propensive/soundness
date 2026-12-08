@@ -107,22 +107,24 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
     . assert(_ == List(t"-scalajs"))
 
     test(m"The module system is part of the JavaScript node's identity"):
-      initialOf(sjsEdges(), anthology.Js(anthology.Js.Module.CommonJs))
-      . asInstanceOf[StandardConfig].moduleKind
+      Universal.cast[StandardConfig]:
+        initialOf(sjsEdges(), anthology.Js(anthology.Js.Module.CommonJs))
+      . moduleKind
     . assert(_ == ModuleKind.CommonJSModule)
 
     test(m"The ES-module edge produces an ES module"):
-      initialOf(sjsEdges(), anthology.Js(anthology.Js.Module.Es))
-      . asInstanceOf[StandardConfig].moduleKind
+      Universal.cast[StandardConfig]:
+        initialOf(sjsEdges(), anthology.Js(anthology.Js.Module.Es))
+      . moduleKind
     . assert(_ == ModuleKind.ESModule)
 
     test(m"The browser Wasm edge enables the WebAssembly backend"):
-      initialOf(sjsEdges(), anthology.Wasm).asInstanceOf[StandardConfig]
+      Universal.cast[StandardConfig](initialOf(sjsEdges(), anthology.Wasm))
       . esFeatures.useWebAssembly
     . assert(_ == true)
 
     test(m"The dex edge defaults to API level 26"):
-      initialOf(dexEdges(), Dex).asInstanceOf[DexConfiguration].minApi
+      Universal.cast[DexConfiguration](initialOf(dexEdges(), Dex)).minApi
     . assert(_ == 26)
 
     // The toolchain DAG: path search and validation, checked without invoking any tool.
@@ -324,14 +326,14 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
     . assert(_ == true)
 
     test(m"The APK edge defaults to API level 26"):
-      initialOf(apkEdges(), Apk).asInstanceOf[Apk.Configuration].minApi
+      Universal.cast[Apk.Configuration](initialOf(apkEdges(), Apk)).minApi
     . assert(_ == 26)
 
     test(m"The APK API level configures both dexing and packaging"):
       val setting = apkOptions.minApi(24)
 
-      ( setting.edit(Dex, initialOf(dexEdges(), Dex)).asInstanceOf[DexConfiguration].minApi,
-        setting.edit(Apk, initialOf(apkEdges(), Apk)).asInstanceOf[Apk.Configuration].minApi )
+      ( Universal.cast[DexConfiguration](setting.edit(Dex, initialOf(dexEdges(), Dex))).minApi,
+        Universal.cast[Apk.Configuration](setting.edit(Apk, initialOf(apkEdges(), Apk))).minApi )
     . assert(_ == (24, 24))
 
     test(m"The WASI component edge is not available without toolchain and WIT world"):

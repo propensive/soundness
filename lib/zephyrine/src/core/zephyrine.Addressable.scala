@@ -115,7 +115,7 @@ object Addressable:
       Array.freeze(array)
 
     override inline def backing(value: Data): Optional[scala.Array[Byte]] =
-      value.asInstanceOf[scala.Array[Byte]]
+      Universal.cast[scala.Array[Byte]](value)
 
     inline def cloneStorage
       (storage: scala.Array[Byte], off: Int, len: Int)(target: ji.ByteArrayOutputStream)
@@ -161,10 +161,10 @@ object Addressable:
     def storageSize(storage: scala.Array[AnyRef]): Int = storage.length
 
     def storageAddress(storage: scala.Array[AnyRef], index: Int): element =
-      storage(index).asInstanceOf[element]
+      Universal.cast[element](storage(index))
 
     def storageUpdate(storage: scala.Array[AnyRef]^, index: Int, operand: element): Unit =
-      storage(index) = operand.asInstanceOf[AnyRef]
+      storage(index) = Universal.cast[AnyRef](operand)
 
     def append(target: scm.ArrayBuffer[element], operand: element): Unit = target += operand
 
@@ -176,7 +176,7 @@ object Addressable:
        len:     Int )
     :   Unit =
 
-      System.arraycopy(source.asInstanceOf[scala.Array[AnyRef]], srcOff, dest, destOff, len)
+      System.arraycopy(Universal.cast[scala.Array[AnyRef]](source), srcOff, dest, destOff, len)
 
     def transfer
       ( src:     scala.Array[AnyRef],
@@ -193,7 +193,7 @@ object Addressable:
       var index = off
 
       while index < off + len do
-        target += storage(index).asInstanceOf[element]
+        target += Universal.cast[element](storage(index))
         index += 1
 
   // The generic instance: a `ClassTag` makes the materialized arrays real `element[]`s; only
@@ -218,7 +218,8 @@ object Addressable:
   // `String[]`, so materialized chunks must really be `String[]`s; the storage
   // stays `Array[AnyRef]`, which `String[]` enters covariantly.
   given texts: (Array[Text]^{}) is Addressable = new Boxed[Text]:
-    val empty: Array[Text]^{} = Array.freeze(Array.allocate[String](0)).asInstanceOf[Array[Text]^{}]
+    val empty: Array[Text]^{} = Universal.cast[Array[Text]^{}]
+      ( Array.freeze(Array.allocate[String](0)) )
 
     def build(target: scm.ArrayBuffer[Text]): Array[Text]^{} =
       val array = Array.allocate[String](target.length)
@@ -228,12 +229,12 @@ object Addressable:
         array(index) = target(index).s
         index += 1
 
-      Array.freeze(array).asInstanceOf[Array[Text]^{}]
+      Universal.cast[Array[Text]^{}](Array.freeze(array))
 
     def materialize(storage: scala.Array[AnyRef], off: Int, len: Int): Array[Text]^{} =
       val array = Array.allocate[String](len)
       System.arraycopy(storage, off, array.raw, 0, len)
-      Array.freeze(array).asInstanceOf[Array[Text]^{}]
+      Universal.cast[Array[Text]^{}](Array.freeze(array))
 
   // Chunks of `Data` records (frames, messages): like `texts`, the element
   // type is concrete and not `<: AnyRef` (`Data` is transparently
@@ -389,7 +390,7 @@ trait Addressable extends Typeclass.Pure, Operable, Targetable:
       offset += size
 
     // Read back through the read-only view once every write is done (cf. `Region`'s casts).
-    materialize(storage.asInstanceOf[Storage], 0, total)
+    materialize(Universal.cast[Storage](storage), 0, total)
 
   // The value's backing storage, when the medium is immutable and its erased
   // representation *is* its `Storage` type, so a whole chunk can be exposed as

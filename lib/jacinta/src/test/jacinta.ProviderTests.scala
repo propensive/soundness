@@ -56,7 +56,7 @@ object ProviderTests extends Suite("json-provider", m"JSON Provider tests"):
   // A field selected by name, as one must be when its name is that of a JVM `Object` method: its
   // reading, applied to the `Tactic` in scope
   def field[value](record: Record, name: String): value raises Json.Provider.Error =
-    record.selectDynamic(name).asInstanceOf[value raises Json.Provider.Error]
+    Universal.cast[value raises Json.Provider.Error](record.selectDynamic(name))
 
   // Every `Json.Provider.Error` raised in `body`, in order, each under its own `venture`
   private inline def collect(inline body: Unit raises Json.Provider.Error tracks Pointer)

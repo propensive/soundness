@@ -52,7 +52,7 @@ case class Metaprogramming(tracked val quotes: Quotes):
   import dotty.tools.dotc.core.*
   import quotes.reflect.*
 
-  private val context: Contexts.Context = quotes.asInstanceOf[runtime.impl.QuotesImpl].ctx
+  private val context: Contexts.Context = Universal.cast[runtime.impl.QuotesImpl](quotes).ctx
 
   case class Import(wildcard: Boolean, term: quotes.reflect.TermRef)
 
@@ -62,7 +62,7 @@ case class Metaprogramming(tracked val quotes: Quotes):
 
         val found2 = if !context.isImportContext then found else
           val info = context.importInfo.nn
-          val termRef = info.site(using context).asInstanceOf[quotes.reflect.TermRef]
+          val termRef = Universal.cast[quotes.reflect.TermRef](info.site(using context))
 
           Import(info.isWildcardImport, termRef) :: found
 

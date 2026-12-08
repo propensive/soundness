@@ -116,7 +116,7 @@ object Foreign extends prophesy.Completable:
   =>  Conversion[value, Foreign of interoperable.Topic from ecosystem] =
     instance =>
       val literal = Expression.Literal(instance)
-      Foreign.make(literal).asInstanceOf[Foreign of interoperable.Topic from ecosystem]
+      Universal.cast[Foreign of interoperable.Topic from ecosystem](Foreign.make(literal))
 
 trait Foreign extends Dynamic, Topical, Original:
   def expr: Foreign.Expression

@@ -386,7 +386,7 @@ object Shaker:
 
         case tree: TypeDef if tree.isClassDef =>
           templates(tree.symbol) = tree
-          val template: Template = tree.rhs.asInstanceOf[Template]
+          val template: Template = Universal.cast[Template](tree.rhs)
           definitions(template.constr.symbol) = template.constr
           template.body.foreach(member)
 
@@ -601,7 +601,7 @@ object Shaker:
     // parents, and one which is not a class's first is a method like any other.
     private def outline(symbol: Symbol)(using Context): Unit =
       templates.get(symbol).foreach: definition =>
-        definition.rhs.asInstanceOf[Template].parents.foreach: parent =>
+        Universal.cast[Template](definition.rhs).parents.foreach: parent =>
           val called: Symbol = constructor(parent)
           if called.exists && !called.isPrimaryConstructor then enliven(called)
 
@@ -762,7 +762,7 @@ object Shaker:
     // constructors, its fields' initial values and the statements of its body.
     private def initialize(symbol: Symbol)(using Context): Unit =
       templates.get(symbol).foreach: definition =>
-        val template: Template = definition.rhs.asInstanceOf[Template]
+        val template: Template = Universal.cast[Template](definition.rhs)
         given Context = ctx.withOwner(template.symbol)
         template.parents.foreach { parent => if parent.isTerm then walker.traverse(parent) }
 
@@ -987,7 +987,7 @@ object Shaker:
 
       case tree: TypeDef if tree.isClassDef =>
         val symbol: Symbol = tree.symbol
-        val template: Template = tree.rhs.asInstanceOf[Template]
+        val template: Template = Universal.cast[Template](tree.rhs)
         val whole: Boolean = initialized.contains(symbol)
         val fields: Set[Name] =
           template.body.collect:

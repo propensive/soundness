@@ -72,7 +72,7 @@ object Multipart:
       val start = cursor.mark
       cursor.expect('-')(expected('-'))
       cursor.expect('-')(expected('-'))
-      cursor.seek('\r'.toByte.asInstanceOf[cursor.addressable.Operand])
+      cursor.seek(Universal.cast[cursor.addressable.Operand]('\r'.toByte))
       cursor.grab(start, cursor.mark).also(cursor.next())
 
   // The evidence is a capturing `using` parameter rather than a context bound: a body's
@@ -95,11 +95,11 @@ object Multipart:
     // Sealed as telekinesis seals a request's body: the cursor is single-owner and reachable
     // only through each part's spring, and the neutral carrier keeps the spring's result from
     // naming the non-local cursor.
-    val cursorRef: AnyRef = cursor.asInstanceOf[AnyRef]
+    val cursorRef: AnyRef = Universal.cast[AnyRef](cursor)
 
     // The cursor, lent as far as the next occurrence of a delimiter.
     def lend(delimiter: Cursor.Delimiter): (Stream[Data] over Credit)^ =
-      streamOf(cursorRef.asInstanceOf[Cursor[Data, {}]^], delimiter)
+      streamOf(Universal.cast[Cursor[Data, {}]^](cursorRef), delimiter)
 
     // The delimiter line less its line break: `--`, then the boundary. Reading it leaves the
     // cursor at the `\r` which ends the first delimiter line.
@@ -124,7 +124,7 @@ object Multipart:
       cursor.slice(start, end): (bytes, offset, length) =>
         Text
           ( java.lang.String
-              ( bytes.asInstanceOf[scala.Array[Byte]], offset, length,
+              ( Universal.cast[scala.Array[Byte]](bytes), offset, length,
                 java.nio.charset.StandardCharsets.US_ASCII ) )
 
     def headers(list: List[(Text, Text)]): Map[Text, Text] =
@@ -136,7 +136,7 @@ object Multipart:
       else
         val key: Text = cursor.hold:
           val start = cursor.mark
-          cursor.seek(':'.toByte.asInstanceOf[cursor.addressable.Operand])
+          cursor.seek(Universal.cast[cursor.addressable.Operand](':'.toByte))
           ascii(start, cursor.mark)
 
         cursor.next()
@@ -144,7 +144,7 @@ object Multipart:
 
         val value: Text = cursor.hold:
           val start = cursor.mark
-          cursor.seek('\r'.toByte.asInstanceOf[cursor.addressable.Operand])
+          cursor.seek(Universal.cast[cursor.addressable.Operand]('\r'.toByte))
           ascii(start, cursor.mark)
 
         cursor.next()
@@ -176,10 +176,10 @@ object Multipart:
       // it lends; the calls are sequential.
       // [registry-lifetime] cast-erased AnyRef stream handle field
       @caps.unsafe.untrackedCaptures
-      private val stream: AnyRef = lend(delimiter).asInstanceOf[AnyRef]
+      private val stream: AnyRef = Universal.cast[AnyRef](lend(delimiter))
 
       private def current: (Stream[Data] over Credit)^ =
-        stream.asInstanceOf[(Stream[Data] over Credit)^]
+        Universal.cast[(Stream[Data] over Credit)^](stream)
 
       def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
         if open then current else Stream(Chain[Data]())

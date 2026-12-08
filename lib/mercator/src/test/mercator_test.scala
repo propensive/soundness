@@ -90,7 +90,7 @@ object Tests extends Suite("monads", m"Mercator tests"):
     . assert(_ == scala.collection.immutable.Set(2, 4, 6))
 
     test(m"Functor for Vector"):
-      val functor = summon[Functor[Vector]].asInstanceOf[Functor[Vector]]
+      val functor = Universal.cast[Functor[Vector]](summon[Functor[Vector]])
       functor.map(Vector(1, 2, 3))(_ + 1)
     . assert(_ == Vector(2, 3, 4))
 
@@ -121,7 +121,7 @@ object Tests extends Suite("monads", m"Mercator tests"):
     . assert(_ == scala.collection.immutable.Set(2, 4, 6))
 
     test(m"Monad for Vector"):
-      val monad = summon[Monad[Vector]].asInstanceOf[Monad[Vector]]
+      val monad = Universal.cast[Monad[Vector]](summon[Monad[Vector]])
       monad.bind(Vector(1, 2, 3)) { v => Vector(v + 1, v + 1) }
     . assert(_ == Vector(2, 2, 3, 3, 4, 4))
 

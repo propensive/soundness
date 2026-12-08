@@ -45,7 +45,7 @@ object Moniker:
   opaque type Moniker = Int
 
   private def wrap[transport](ordinal: Int): Moniker over transport =
-    ordinal.asInstanceOf[Moniker over transport]
+    Universal.cast[Moniker over transport](ordinal)
 
   def apply[transport](ordinal: Int)(using Vocabulary over transport): Moniker over transport =
     wrap(ordinal)

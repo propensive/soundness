@@ -78,7 +78,7 @@ object Facade extends prophesy.Completable:
     val facade = new Facade:
       def raw: Any = value
 
-    facade.asInstanceOf[Facade over underlying]
+    Universal.cast[Facade over underlying](facade)
 
 // An eager facade over a live Kotlin/JVM value, typed `Facade over T` where `T` is the real
 // Scala view of the underlying class — type arguments included, so `Facade over Pair[Text,

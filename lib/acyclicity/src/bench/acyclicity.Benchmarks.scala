@@ -158,7 +158,8 @@ object Benchmarks extends Suite("dag-bench", m"Acyclicity benchmarks"):
   private val graphs: scm.HashMap[(Int, Int, Int), AnyRef] = scm.HashMap()
 
   private def cached[graph](engine: Engine, shape: Int, size: Int)(build: => graph): graph =
-    graphs.getOrElseUpdate((engine.ordinal, shape, size), build.asInstanceOf[AnyRef]).asInstanceOf[graph]
+    Universal.cast[graph]
+      ( graphs.getOrElseUpdate((engine.ordinal, shape, size), Universal.cast[AnyRef](build)) )
 
   // ─── builders ─────────────────────────────────────────────────────────────
 

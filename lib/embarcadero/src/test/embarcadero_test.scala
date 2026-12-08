@@ -150,7 +150,7 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests"):
       // frozen chunk to an `any.rd` that leaks out of the partial function.
       val layoutData = entries.sweep[Data, List[Data]]:
         case file: Tar.Entry.File if file.entryName == t"oci-layout" =>
-          file.data.memoize.asInstanceOf[Data]
+          Universal.cast[Data](file.data.memoize)
 
       test(m"archive contains the oci-layout marker and index.json"):
         (names.has(t"oci-layout"), names.has(t"index.json"))

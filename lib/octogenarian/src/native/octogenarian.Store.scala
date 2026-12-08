@@ -224,9 +224,9 @@ private[octogenarian] object Store:
 
   def concatenate(left: Data, right: Data): Data =
     val result = new scala.Array[Byte](left.length + right.length)
-    System.arraycopy(left.asInstanceOf[scala.Array[Byte]], 0, result, 0, left.length)
-    System.arraycopy(right.asInstanceOf[scala.Array[Byte]], 0, result, left.length, right.length)
-    result.asInstanceOf[Data]
+    System.arraycopy(Universal.cast[scala.Array[Byte]](left), 0, result, 0, left.length)
+    System.arraycopy(Universal.cast[scala.Array[Byte]](right), 0, result, left.length, right.length)
+    Universal.cast[Data](result)
 
   // A loose object: zlib-compressed `type size\0content`.
   def parseLoose(compressed: Data)(using Tactic[Git.Error]): Optional[(Git.Object.Kind, Data)] =
@@ -235,7 +235,7 @@ private[octogenarian] object Store:
         case error: Compression.Error =>
           Git.Error(Git.Error.Reason.Unexpected)(using error.diagnostics)
 
-      . protect(compressed.decompress[Zlib].asInstanceOf[scala.Array[Byte]])
+      . protect(Universal.cast[scala.Array[Byte]](compressed.decompress[Zlib]))
 
     def nul(index: Int): Int =
       if index >= whole.length || whole(index) == 0 then index else nul(index + 1)
@@ -247,6 +247,6 @@ private[octogenarian] object Store:
       case List(kind, _) =>
         Git.Object.Kind.parse(kind).let: kind =>
           val content = java.util.Arrays.copyOfRange(whole, boundary + 1, whole.length).nn
-          (kind, content.asInstanceOf[Data])
+          (kind, Universal.cast[Data](content))
 
       case _ => Unset

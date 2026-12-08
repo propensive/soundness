@@ -125,14 +125,14 @@ object PanamaInvoke extends Materializer:
         paramType match
           case Foreign.Type.Named(t"string") =>
             val place = arena.or(halt(m"no arena for a string argument"))
-            '{$place.allocateFrom($value.asInstanceOf[String]).nn}
+            '{$place.allocateFrom(Universal.cast[String]($value)).nn}
 
           case Foreign.Type.Named(t"int" | t"long" | t"short" | t"char" | t"double" | t"float"
                                    | t"bool") =>
-            '{$value.asInstanceOf[AnyRef]}
+            '{Universal.cast[AnyRef]($value)}
 
           case _ =>
-            '{MemorySegment.ofAddress($value.asInstanceOf[Long]).nn}
+            '{MemorySegment.ofAddress(Universal.cast[Long]($value)).nn}
 
     def call(arena: Optional[Term of Arena]): Term of Any =
       val arguments = Term.varargs[AnyRef](marshalled(arena))
@@ -163,11 +163,11 @@ object PanamaInvoke extends Materializer:
         '{$invocation; ()}.term.narrow[result]
 
       case Foreign.Type.Named(t"string") =>
-        '{ForeignLibrary.text($invocation.asInstanceOf[MemorySegment]).asInstanceOf[result]}
+        '{Universal.cast[result](ForeignLibrary.text(Universal.cast[MemorySegment]($invocation)))}
 
       case Foreign.Type.Named(t"int" | t"long" | t"short" | t"char" | t"double" | t"float"
                                | t"bool") =>
-        '{$invocation.asInstanceOf[result]}
+        '{Universal.cast[result]($invocation)}
 
       case _ =>
-        '{Address($invocation.asInstanceOf[MemorySegment].address).asInstanceOf[result]}
+        '{Universal.cast[result](Address(Universal.cast[MemorySegment]($invocation).address))}

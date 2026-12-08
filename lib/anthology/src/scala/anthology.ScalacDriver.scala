@@ -58,7 +58,7 @@ private[anthology] class ScalacDriver() extends dtd.Driver:
       args.add(argument.s)
       ()
 
-    setup(args.toArray(new scala.Array[String | Null](0)).nn.asInstanceOf[scala.Array[String]],
+    setup(Universal.cast[scala.Array[String]](args.toArray(new scala.Array[String | Null](0)).nn),
         context)
 
     . map(_(1))

@@ -46,10 +46,10 @@ import vacuous.*
 // `term.sweep { case Term.Literal(text: String) => text }`.
 opaque type Tree <: scala.caps.Pure = AnyRef & scala.caps.Pure
 
-private[gigantism] def wrapTree(tree: tpd.Tree): Tree = tree.asInstanceOf[Tree]
+private[gigantism] def wrapTree(tree: tpd.Tree): Tree = Universal.cast[Tree](tree)
 
 extension (tree: Tree)
-  private[gigantism] def rawTree: tpd.Tree = tree.asInstanceOf[tpd.Tree]
+  private[gigantism] def rawTree: tpd.Tree = Universal.cast[tpd.Tree](tree)
 
 // The test which guards a shape's extractor: every shape is erased to the same class, so that a
 // part of a program has one is checked by a predicate on the compiler's tree.
@@ -64,8 +64,8 @@ private[gigantism] def shapeTest[shape <: Tree](predicate: tpd.Tree -> Boolean)
 
   new TypeTest[Optional[Tree], shape]:
     def unapply(tree: Optional[Tree]): Option[tree.type & shape] =
-      val raw = tree.asInstanceOf[tpd.Tree | Null]
-      if raw == null || !predicate(raw) then None else Some(tree.asInstanceOf[tree.type & shape])
+      val raw = Universal.cast[tpd.Tree | Null](tree)
+      if raw == null || !predicate(raw) then None else Some(Universal.cast[tree.type & shape](tree))
 
 // The operations which every kind of `Tree` has, for looking through what it is made of. They
 // are found for a `Term`, a `Pattern` or a `Term.Case` here, in the companion of the type each
@@ -87,7 +87,7 @@ object Tree extends scala.caps.Pure:
 
           if node.isEmpty then found else node :: found
 
-      List.from(gather.foldOver(scala.Nil, tree.rawTree).reverse).asInstanceOf[List[Tree]]
+      Universal.cast[List[Tree]](List.from(gather.foldOver(scala.Nil, tree.rawTree).reverse))
 
     // A result computed from this and every part within it, at any depth, each before the
     // parts it is made of, in the order they are written.
@@ -115,4 +115,4 @@ object Tree extends scala.caps.Pure:
           if node.isTerm && lambda.isDefinedAt(wrapTerm(node)) then lambda(wrapTerm(node)).tree
           else super.transform(node)
 
-      map.transform(subject.rawTree)(using context).asInstanceOf[tree]
+      Universal.cast[tree](map.transform(subject.rawTree)(using context))

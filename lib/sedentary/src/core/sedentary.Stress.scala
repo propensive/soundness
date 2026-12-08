@@ -197,8 +197,8 @@ extends Rig:
           // and virtual-thread allocation is attributed to its carrier platform thread, so
           // bodies which spawn their own workers are still accounted for.
           val threadMx =
-            java.lang.management.ManagementFactory.getThreadMXBean.nn
-            . asInstanceOf[com.sun.management.ThreadMXBean]
+            Universal.cast[com.sun.management.ThreadMXBean]:
+              java.lang.management.ManagementFactory.getThreadMXBean.nn
 
           val results = scala.collection.mutable.ListBuffer[Long]()
           val startN: Int = ${Expr(start)}

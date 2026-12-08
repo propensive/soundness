@@ -68,7 +68,7 @@ object Tests extends Suite("proxy", m"Vicarious Tests"):
       . assert(_ == Set("opponent.name", "challenger.age"))
 
       test(m"Specific stores the instance for a path"):
-        Universal.eq(duelSpecific.instances("opponent.name").asInstanceOf[AnyRef], nameCodec)
+        Universal.eq(Universal.cast[AnyRef](duelSpecific.instances("opponent.name")), nameCodec)
       . assert(identity(_))
 
       test(m"An invalid field path does not compile"):

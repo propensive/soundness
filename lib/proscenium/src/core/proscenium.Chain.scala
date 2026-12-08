@@ -47,7 +47,7 @@ object Chain extends scala.caps.Pure:
   // `of` is a plain method, not `inline`: inline expansion of the cast inside capturing lambdas
   // crashes the capture checker's boxer (boxDeeply assertion), and streaming code is cc-heavy.
   private[proscenium] def of[element](chain: sci.LazyList[element]): Chain[element] =
-    chain.asInstanceOf[Chain[element]]
+    Universal.cast[Chain[element]](chain)
 
   // Deliberately NOT the branded literal constructor `List` and `Sequence` have: `Chain` is the
   // streaming collection, and the `transparent inline` expansion at capture-checked call sites
@@ -112,7 +112,7 @@ object Chain extends scala.caps.Pure:
           sci.LazyList.newBuilder[element].mapResult(of(_))
 
   extension [element](chain: Chain[element])
-    inline def stdlib: sci.LazyList[element] = chain.asInstanceOf[sci.LazyList[element]]
+    inline def stdlib: sci.LazyList[element] = Universal.cast[sci.LazyList[element]](chain)
 
   // Lifting for macros; see `List`'s companion for the general rationale. Lifting FORCES the
   // whole chain (a constant tree cannot be lazy), so this serves only finite chains that a
@@ -173,7 +173,7 @@ object Chain extends scala.caps.Pure:
 given lazyCons: Object with
   extension [element](head: element)
     infix def #:: (tail: => Chain[element]): Chain[element] =
-      Chain.of(sci.LazyList.cons(head, tail.asInstanceOf[sci.LazyList[element]]))
+      Chain.of(sci.LazyList.cons(head, Universal.cast[sci.LazyList[element]](tail)))
 
 // The lazy segments: `take`/`drop`/`takeWhile`/`dropWhile` underneath, all non-forcing (they
 // evaluate elements only as the result is demanded), so all safe on unbounded chains, unlike the
@@ -194,24 +194,24 @@ given lazyCons: Object with
 given chainSegments: Object with
   extension [element, chain <: Chain[element]](chain: chain)
     def keep(count: Int): Chain[element] =
-      Chain.of(chain.asInstanceOf[sci.LazyList[element]].take(count))
+      Chain.of(Universal.cast[sci.LazyList[element]](chain).take(count))
 
     def keep(predicate: element => Boolean): Chain[element] =
-      Chain.of(chain.asInstanceOf[sci.LazyList[element]].takeWhile(predicate))
+      Chain.of(Universal.cast[sci.LazyList[element]](chain).takeWhile(predicate))
 
     def skip(count: Int): Chain[element] =
-      Chain.of(chain.asInstanceOf[sci.LazyList[element]].drop(count))
+      Chain.of(Universal.cast[sci.LazyList[element]](chain).drop(count))
 
     def skip(predicate: element => Boolean): Chain[element] =
-      Chain.of(chain.asInstanceOf[sci.LazyList[element]].dropWhile(predicate))
+      Chain.of(Universal.cast[sci.LazyList[element]](chain).dropWhile(predicate))
 
 // The lazy concatenation operator. Like `#::`, the receiver is the left operand (usage order)
 // and the suffix is by-name, so `prefix #::: suffix` does not force `suffix`.
 extension [element](prefix: Chain[element])
   infix def #::: [element2 >: element](suffix: => Chain[element2]): Chain[element2] =
     Chain.of:
-      prefix.asInstanceOf[sci.LazyList[element]]
-      . lazyAppendedAll(suffix.asInstanceOf[sci.LazyList[element2]])
+      Universal.cast[sci.LazyList[element]](prefix)
+      . lazyAppendedAll(Universal.cast[sci.LazyList[element2]](suffix))
 
 // The non-forcing lazy-cons deconstructor: a name-based extractor for `case head #:: tail =>`.
 // `isEmpty`/`_1` force only the first node; `_2` returns the tail via `sci.LazyList#tail`, which

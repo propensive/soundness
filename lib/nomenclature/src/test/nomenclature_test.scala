@@ -103,7 +103,7 @@ object Tests extends Suite("names", m"Nomenclature tests"):
       . assert(_ == List(true, true, true))
 
     test(m"Covariance probe: a wider plane intersection is a subtype"):
-      val wide: Name[Id2 & EndsO] = t"hello".asInstanceOf[Name[Id2 & EndsO]]
+      val wide: Name[Id2 & EndsO] = Universal.cast[Name[Id2 & EndsO]](t"hello")
       val narrow: Name[EndsO] = wide
       narrow
     . assert(_ == t"hello")

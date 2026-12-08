@@ -159,7 +159,7 @@ final class Handoff(depth: Int) extends anticipation.Durable:
         val count = (limit - position).toInt.min(into.length)
         // The write view of the caller's buffer: single-consumer ownership is
         // the caller's discipline, as with every consumer-side operation.
-        val burst = into.asInstanceOf[scala.Array[AnyRef | Null]^]
+        val burst = Universal.cast[scala.Array[AnyRef | Null]^](into)
         var moved = 0
 
         while moved < count do

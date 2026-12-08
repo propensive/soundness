@@ -103,9 +103,9 @@ private[hallucination] object JpegUpsampler:
 
     new JpegUpsampler
       ( count, outputWidth, hMax,
-        kinds.asInstanceOf[Array[Int]^{}], widths.asInstanceOf[Array[Int]^{}],
-        heights.asInstanceOf[Array[Int]^{}], rowStrides.asInstanceOf[Array[Int]^{}],
-        hScales.asInstanceOf[Array[Int]^{}], vScales.asInstanceOf[Array[Int]^{}] )
+        Universal.cast[Array[Int]^{}](kinds), Universal.cast[Array[Int]^{}](widths),
+        Universal.cast[Array[Int]^{}](heights), Universal.cast[Array[Int]^{}](rowStrides),
+        Universal.cast[Array[Int]^{}](hScales), Universal.cast[Array[Int]^{}](vScales) )
 
 private[hallucination] final class JpegUpsampler private
   ( count:       Int,
@@ -138,13 +138,13 @@ private[hallucination] final class JpegUpsampler private
       buffers(index) = new scala.Array[Byte](lineBufferSize)
       index += 1
 
-    buffers.asInstanceOf[AnyRef]
+    Universal.cast[AnyRef](buffers)
 
   private inline def lineBuffers: scala.Array[scala.Array[Byte]] =
-    lineBuffers0.asInstanceOf[scala.Array[scala.Array[Byte]]]
+    Universal.cast[scala.Array[scala.Array[Byte]]](lineBuffers0)
 
   private inline def lineBuffer(index: Int): scala.Array[Byte] =
-    lineBuffers0.asInstanceOf[scala.Array[scala.Array[Byte]]](index)
+    Universal.cast[scala.Array[scala.Array[Byte]]](lineBuffers0)(index)
 
   // Upsamples row `row` of every component to full width and interleaves via `colorConvert`.
   def upsampleAndInterleaveRow[componentCaps^ <: {caps.any.only[caps.Unscoped]}]

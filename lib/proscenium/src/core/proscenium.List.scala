@@ -50,7 +50,7 @@ object List extends scala.caps.Pure:
   // `of` is a plain method, not `inline`: inline expansion of the cast inside capturing
   // lambdas crashes the capture checker's boxer (boxDeeply assertion).
   private[proscenium] def of[element](list: sci.List[element]): List[element] =
-    list.asInstanceOf[List[element]]
+    Universal.cast[List[element]](list)
 
   def apply[element](elements: element*): List[element] = of(sci.List(elements*))
 
@@ -129,7 +129,7 @@ object List extends scala.caps.Pure:
   // The branded cast behind the fixed-arity constructors: a plain method (not an inlined
   // cast) for the same boxer reason as `of`; its callers' arity is the non-emptiness proof.
   private def populated[element](list: sci.List[element]): List[element] & Populated =
-    list.asInstanceOf[List[element] & Populated]
+    Universal.cast[List[element] & Populated](list)
 
   def empty[element]: List[element] = of(sci.List.empty[element])
 
@@ -169,7 +169,7 @@ object List extends scala.caps.Pure:
           sci.List.newBuilder[element].mapResult(of(_))
 
   extension [element](list: List[element])
-    inline def stdlib: sci.List[element] = list.asInstanceOf[sci.List[element]]
+    inline def stdlib: sci.List[element] = Universal.cast[sci.List[element]](list)
 
   // Lifting and unlifting for macros: a native `List` of liftable elements is itself
   // liftable, so macro code writes `Expr(list)` with no stdlib bridge. The lifted tree calls
@@ -287,7 +287,7 @@ val Nil: List[Nothing] = List.of(sci.Nil)
 given consConstructor: Object with
   extension [element](head: element)
     infix def :: (tail: List[element]): List[element] =
-      List.of(tail.asInstanceOf[sci.List[element]].::(head))
+      List.of(Universal.cast[sci.List[element]](tail).::(head))
 
 // The cons deconstructor: a name-based extractor (no `Option` allocation) for
 // `case head :: tail =>` patterns on the opaque alias.
