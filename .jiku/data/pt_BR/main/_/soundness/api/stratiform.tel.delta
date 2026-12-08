@@ -396,7 +396,79 @@ jiku 2 language
 @ 0 1 0 08a4c215181f2d7e122c96131f00b535
 + entry .Patterns   restrições de padrão RE2 compiladas, memoizadas pelo texto do padrão
 
-@ 0 72 0 02f71b0fd18b95e911cfff56604a7296
+!       An image always carries its composed schema, with its signature, and a sealed one
+!       carries the document's value hash, and may carry digests of its body and its header. A
+!       working image is not byte-deterministic, but a sealed one is: its bytes are a function of
+!       the document alone.
+!   entry #Topic   the type whose value the image is of, if that is known: `Ratel of Cast`
+!   entry .encode   a type-assigned `Tel.Element` root as a RaTEL image, by the specification's canonical writer
+!       `Ratel.encode(element, schema, codecs, digests)` lays the document out under `schema`,
+!       which is given as it is declared — with its layers — and is embedded as BinTEL beside
+!       its signature. `codecs` defaults to `Tel.Codec.Bindings.all`; `digests` (by default
+!       `true`) adds the digests section. What it writes is sealed. It raises `Ratel.Error`:
+!       `SchemaUnlayoutable` (`↯/t.5.11`), `CodecUnresolved` (`↯/t.5.19`), `WidthMismatch`
+!       (`↯/t.5.22`) for a value whose bytes are not the width
+!       its scalar declares, `Unencodable` for a model the schema does not describe, and
+!       `Oversized` for an image of 2 GiB or more; and `Tel.Error(EncodingRejected)` for a value
+!       its codec rejects. The extensions `tel.ratel(schema)`, `element.ratel(schema)` and
+!       `value.ratel` call this.
+!   entry .openable   opens anything `Viewable` — a path, an image, a `Terrain` in hand — as `Ratel`, for reading in place
+!       `source.open[Ratel]()` lends a `Terrain` view of the source through its `zephyrine.Viewable`
+!       instance, copies and checks the header, decodes the embedded schema, recomputes its
+!       signature, derives the layout and checks the table and index directories against it
+!       (`↯/t.5.1`–`↯/t.5.13`, `↯/t.5.19`, `↯/t.5.28`, `↯/t.5.29`), and gives the block a
+!       `Ratel.Reader`, which the accessor `ratel` names. It reads nothing else until it is
+!       asked. The reader captures the view, and cannot outlive the block. The flags are
+!       `Ratel.Flag`s.
+!
+!       With a mode which includes `Write`, the source lends its bytes for changing, through
+!       `Viewable#hold` -- a file is mapped under an exclusive lock, a `Holding` is taken as it
+!       is -- and the image is opened by its owner: a sealed one is unsealed, it is marked dirty
+!       for the length of the block, and the reader accepts the changes of `Ratel.Row` and
+!       `Ratel.Rows`. A source which cannot be changed, such as a `Ratel` value, is refused with
+!       `Unwritable`.
+!   entry .typedOpenable   opens anything `Viewable` as `Ratel of topic`: an image of a value of the type `topic`, and of nothing else
+!       As `openable`, but an image whose schema signature is not that of the schema derived
+!       from `topic` is refused with `Mismatched`, before the block runs.
+!   entry .surveyable   reads an image in place from a view which something else lends: what an `Observer` of a published name opens it through
+!   entry .typedSurveyable   as `surveyable`, for an image of a value of the type `topic`, refusing any other with `Mismatched`
+!   entry .State   the state an image is read in: `Sealed`, or `Unsealed`
+!       A sealed image is compact and unchanging, and may be shared; an unsealed one is a
+!       working image which its owner has closed. One which is being changed is dirty, and is
+!       not read at all.
+!   entry .Flag   what may be asked of `open[Ratel]`: `Verify`, `Canonical`, `Salvage`, `Codecs(bindings)` and `Validators(registry)`
+!       `Verify` runs the reader's `verify` before the block, making it a verifying reader in
+!       the specification's sense. `Canonical` has each value of an encoded scalar encoded again
+!       as it is read, and refused, as `CodecNoncanonical`, if its bytes are not those its text
+!       encodes to. `Salvage` lets an owner open an image which was left dirty, once the whole
+!       of it has been verified. `Codecs(bindings)` binds codecs for encodings this module does
+!       not define, ahead of `Tel.Codec.Bindings.all`, and `Validators(registry)` the validators
+!       a schema names, ahead of the built-in ones.
+!   entry .viewable   an image as a view of its bytes where they lie on the heap, so that it is opened as a file is
+!   entry .Reader   an open image: its schema, its root row, and whole-document operations
+!     entry #Topic   this reader's brand: a type of its own, which every row it gives carries
+!     entry #root   the document's root, as a `Ratel.Row of reader.Topic`
+!     entry #schema   the composed schema the image carries
+!     entry #signature   the schema signature the image carries, which a reader requiring a trusted schema compares
+!     entry #valueHash   the document's value hash, if the header carries it
+!     entry #materialise   the semantic model the image encodes, as `Bintel.decode` would give it
+!     entry #verify   checks the digests, the whole document, each row's header, every index as a tree and against its rows, and the value hash
+!     entry #state   whether the image was opened sealed, or as a working image
+!     entry #seal   the document of this image, written afresh as a sealed image: the same bytes whatever its history
+!     entry #sealAs   as `seal`, for an image of a value of a type: a `Ratel of topic`, or `Mismatched`
+!     entry #repack   the document of this image, written afresh as a working image, with room to grow and no garbage
+!         `seal(to)` and `repack(to, slack)` write the new image into `to`, anything
+!         `Viewable` which can be held -- a path, or a `Holding` -- from the rows of this image,
+!         without making the document or the new image on the heap. The bytes are those which
+!         `seal()` and `repack(slack)` give. What must be kept meanwhile is kept, beside a file,
+!         in files which are deleted afterwards. A target which cannot be changed is refused
+!         with `Unwritable`.
+!     entry #renumber   as `repack(to, slack)`, giving a block the mapping from the rows of this image to those of the new one
+!     entry #committed   the end of the space the image has allocated, which is the length of a sealed image
+!     entry #garbage   the number of bytes below the committed length which nothing uses, and which a repack reclaims
+!     entry #reserve   extends an image which was opened for writing so that it has that many bytes of reserve
+!   entry .Row   one record, read in place: `text`, `data`, `texts`, `flag`, `count`, `record`, `/`, `has`, `holds`, `as`
+@ 0 72 0 1114d90cfe4ad48907931e57797846a9
 +       Uma imagem sempre traz o seu schema composto, com a sua assinatura, e uma imagem selada
 +       traz o hash de valor do documento, e pode trazer digests do seu corpo e do seu cabeçalho.
 +       Uma imagem de trabalho não é determinística em bytes, mas uma selada é: os seus bytes são

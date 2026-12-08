@@ -46,11 +46,11 @@ import java.util.concurrent.atomic as juca
 import anticipation.*
 import vacuous.*
 
-// A `zephyrine.Terrain` over `extent` bytes of memory at `base`: the Scala Native twin of the
-// JVM's `SegmentTerrain`. Loads are composed bytewise, so they are little-endian and free of
+// A `zephyrine.Offheap` over `extent` bytes of memory at `base`: the Scala Native twin of the
+// JVM's `SegmentOffheap`. Loads are composed bytewise, so they are little-endian and free of
 // alignment requirements whatever the target; each is bounds-checked first, since a stray
 // load here is a segmentation fault rather than an exception.
-private[galilei] class PointerTerrain(first: Ptr[Byte], initial: Long) extends zephyrine.Terrain:
+private[galilei] class PointerOffheap(first: Ptr[Byte], initial: Long) extends zephyrine.Offheap:
   // Where the memory is, and how much of it there is: fixed for a view which is only read,
   // but a holding's memory moves when it is expanded.
   protected def origin: Ptr[Byte] = first
@@ -77,9 +77,9 @@ private[galilei] class PointerTerrain(first: Ptr[Byte], initial: Long) extends z
   def u32(offset: Long): Long = i32(offset) & 0xffffffffL
   def u64(offset: Long): Long = u32(offset) | u32(offset + 4L) << 32
 
-  def slice(offset: Long, length: Long): zephyrine.Terrain^{this} =
+  def slice(offset: Long, length: Long): zephyrine.Offheap^{this} =
     check(offset, length)
-    new PointerTerrain(origin + offset, length)
+    new PointerOffheap(origin + offset, length)
 
   def read(offset: Long, length: Int): Data =
     check(offset, length.toLong)
@@ -120,7 +120,7 @@ private[galilei] class PointerTerrain(first: Ptr[Byte], initial: Long) extends z
 
 // A whole-file, read-only mapping, from `mmap` until `munmap`.
 private[galilei] class PointerMapping(base: Ptr[Byte], extent: Long)
-extends PointerTerrain(base, extent), FilesystemBackend.Mapping:
+extends PointerOffheap(base, extent), FilesystemBackend.Mapping:
   def unmap(): Unit = if extent > 0L then mman.munmap(base, extent.toCSize)
 
 private[galilei] object PointerMapping:
@@ -152,7 +152,7 @@ private[galilei] object PointerMapping:
 // a cell, since `expand` extends the file and maps it again.
 private[galilei] class PointerHolding
   ( descriptor: Int, name: String, first: Ptr[Byte], initial: Long )
-extends PointerTerrain(first, initial), FilesystemBackend.Hold:
+extends PointerOffheap(first, initial), FilesystemBackend.Hold:
   private val start: juca.AtomicReference[Ptr[Byte]] = juca.AtomicReference(first)
   private val extent: juca.AtomicLong = juca.AtomicLong(initial)
 
@@ -160,7 +160,7 @@ extends PointerTerrain(first, initial), FilesystemBackend.Hold:
   override protected def origin: Ptr[Byte] = start.get.asInstanceOf[Ptr[Byte]]
   override def size: Long = extent.get
 
-  override def slice(offset: Long, length: Long): zephyrine.Terrain =
+  override def slice(offset: Long, length: Long): zephyrine.Offheap =
     check(offset, length)
     zephyrine.Holding.window(this, offset, length)
 

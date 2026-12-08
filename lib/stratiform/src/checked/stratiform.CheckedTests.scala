@@ -121,7 +121,7 @@ object CheckedTests extends Suite("tel-checked", m"Stratiform capture-checked de
       case class Player(name: Text, part: Optional[Text])
 
       // A view as a file lends it: tracked, and confined to whoever was lent it.
-      def parts(view: Terrain^): List[Optional[Text]] =
+      def parts(view: Offheap^): List[Optional[Text]] =
         view.open[Ratel]():
           (ratel.root / t"player").sorted.map(_.text(t"part"))
 
@@ -131,7 +131,7 @@ object CheckedTests extends Suite("tel-checked", m"Stratiform capture-checked de
       . assert(_ == t"Pyramus")
 
       test(m"a tracked view is opened"):
-        parts(image.terrain)
+        parts(image.offheap)
 
       . assert(_ == List(t"Pyramus", Unset))
 
@@ -149,12 +149,12 @@ object CheckedTests extends Suite("tel-checked", m"Stratiform capture-checked de
       . assert(_ == (t"Pyramus", List(t"Bottom", t"Snug")))
 
       test(m"a provider's records are read from a tracked view"):
-        def names(view: Terrain^): List[Text] =
+        def names(view: Offheap^): List[Text] =
           view.open[Ratel]():
             val players = CheckedTroupe().player
             players.sorted.map(_.name: Text)
 
-        names(image.terrain)
+        names(image.offheap)
 
       . assert(_ == List(t"Bottom", t"Snug"))
 
@@ -168,8 +168,8 @@ object CheckedTests extends Suite("tel-checked", m"Stratiform capture-checked de
 
       test(m"a value is read back whole through a tracked view"):
         val players = Players(List(Actor(t"Burbage", 1506), Actor(t"Kemp", Unset)))
-        def whole(view: Terrain^): Players = view.open[Ratel]()(ratel.root.as[Players])
-        whole(players.ratel.terrain)
+        def whole(view: Offheap^): Players = view.open[Ratel]()(ratel.root.as[Players])
+        whole(players.ratel.offheap)
 
       . assert(_ == Players(List(Actor(t"Burbage", 1506), Actor(t"Kemp", Unset))))
 

@@ -44,7 +44,7 @@ import prepositional.*
 import serpentine.*
 import turbulence.*
 import vacuous.*
-import zephyrine.{Surveyable, Terrain}
+import zephyrine.{Surveyable, Offheap}
 
 // Sharing a file between processes through the page cache (issue #2472): one process *owns* a
 // name and publishes successive versions of a file under it; any number of others map whichever
@@ -137,7 +137,7 @@ object Observer:
 
     def edition: Edition = synchronized(current.nn.edition)
 
-    def map[result](lambda: Terrain^ => result): result =
+    def map[result](lambda: Offheap^ => result): result =
       val version: Version = synchronized:
         val held = current.nn
         held.readers.incrementAndGet()
@@ -203,7 +203,7 @@ trait Observer[record] extends caps.SharedCapability:
   // Lends a view of the mapped version for the length of `lambda`. A `refresh` meanwhile, on
   // this or another thread, does not disturb it: the version stays mapped until the last such
   // scope over it has ended.
-  def map[result](lambda: Terrain^ => result): result
+  def map[result](lambda: Offheap^ => result): result
 
   // Maps the version the name now leads to, if it is not the one already mapped, and answers
   // whether it did.

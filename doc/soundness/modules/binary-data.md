@@ -112,7 +112,7 @@ run
 Out.println(pairs.length.show)
 ```
 
-The same call reads a record from an `Expanse`, such as a `Terrain` of memory-mapped bytes,
+The same call reads a record from an `Expanse`, such as an `Offheap` of memory-mapped bytes,
 at a `Long` offset. Only the record's own bytes are read from it.
 
 ### Writing

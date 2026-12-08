@@ -38,9 +38,10 @@ import java.nio.channels as jnc
 import java.util.concurrent.atomic as juca
 
 import anticipation.*
+import vacuous.*
 import zephyrine.u8
 
-private[galilei] object SegmentTerrain:
+private[galilei] object SegmentOffheap:
   private val littleEndian: jn.ByteOrder = jn.ByteOrder.LITTLE_ENDIAN.nn
 
   // Unaligned layouts: a format decides where its integers lie, not the platform's ABI.
@@ -55,26 +56,33 @@ private[galilei] object SegmentTerrain:
   val Long: jlf.ValueLayout.OfLong =
     jlf.ValueLayout.JAVA_LONG_UNALIGNED.nn.withOrder(littleEndian).nn
 
-// A `zephyrine.Terrain` over a `MemorySegment`: every load is the segment's own, so it is
+// A `zephyrine.Offheap` over a `MemorySegment`: every load is the segment's own, so it is
 // bounds-checked, and fails once the arena which owns the memory has been closed.
-private[galilei] class SegmentTerrain(initial: jlf.MemorySegment) extends zephyrine.Terrain:
+private[galilei] class SegmentOffheap(initial: jlf.MemorySegment) extends zephyrine.Offheap:
   // The segment which is read: the one this was made over, unless it is one which is remapped.
   protected def segment: jlf.MemorySegment = initial
 
   def size: Long = segment.byteSize
 
-  def u8(offset: Long): Int = segment.get(SegmentTerrain.Byte, offset) & 0xff
-  def u16(offset: Long): Int = segment.get(SegmentTerrain.Short, offset) & 0xffff
-  def i32(offset: Long): Int = segment.get(SegmentTerrain.Int, offset)
-  def u32(offset: Long): Long = segment.get(SegmentTerrain.Int, offset) & 0xffffffffL
-  def u64(offset: Long): Long = segment.get(SegmentTerrain.Long, offset)
+  // The segment is the platform's own type for memory wherever that type is a segment, which
+  // is on the JVM. This source is compiled for Scala Native too, where it is not, and where
+  // the test below says so without a cast.
+  override def memory: Optional[zephyrine.Segment] = (segment: Any) match
+    case memory: zephyrine.Segment => memory
+    case _                         => Unset
 
-  def slice(offset: Long, length: Long): zephyrine.Terrain =
-    new SegmentTerrain(segment.asSlice(offset, length).nn)
+  def u8(offset: Long): Int = segment.get(SegmentOffheap.Byte, offset) & 0xff
+  def u16(offset: Long): Int = segment.get(SegmentOffheap.Short, offset) & 0xffff
+  def i32(offset: Long): Int = segment.get(SegmentOffheap.Int, offset)
+  def u32(offset: Long): Long = segment.get(SegmentOffheap.Int, offset) & 0xffffffffL
+  def u64(offset: Long): Long = segment.get(SegmentOffheap.Long, offset)
+
+  def slice(offset: Long, length: Long): zephyrine.Offheap =
+    new SegmentOffheap(segment.asSlice(offset, length).nn)
 
   def read(offset: Long, length: Int): Data =
     val array = Array.allocate[Byte](length)
-    jlf.MemorySegment.copy(segment, SegmentTerrain.Byte, offset, array.raw, 0, length)
+    jlf.MemorySegment.copy(segment, SegmentOffheap.Byte, offset, array.raw, 0, length)
     Array.freeze(array)
 
   // [java-boundary] the heap side of a comparison is read, never written or retained
@@ -103,25 +111,25 @@ private[galilei] class SegmentTerrain(initial: jlf.MemorySegment) extends zephyr
 // of its own, before the old one is closed.
 private[galilei] class SegmentHolding
   ( channel: jnc.FileChannel, lock: jnc.FileLock, first: jlf.Arena, initial: jlf.MemorySegment )
-extends SegmentTerrain(initial), FilesystemBackend.Hold:
+extends SegmentOffheap(initial), FilesystemBackend.Hold:
   private val arena: juca.AtomicReference[jlf.Arena] = juca.AtomicReference(first)
   private val mapped: juca.AtomicReference[jlf.MemorySegment] = juca.AtomicReference(initial)
 
   override protected def segment: jlf.MemorySegment = mapped.get.nn
 
-  override def slice(offset: Long, length: Long): zephyrine.Terrain =
+  override def slice(offset: Long, length: Long): zephyrine.Offheap =
     if offset < 0L || length < 0L || offset > size - length
     then throw IndexOutOfBoundsException(s"$length bytes at $offset of $size")
 
     zephyrine.Holding.window(this, offset, length)
 
-  def set8(offset: Long, value: Int): Unit = segment.set(SegmentTerrain.Byte, offset, value.toByte)
+  def set8(offset: Long, value: Int): Unit = segment.set(SegmentOffheap.Byte, offset, value.toByte)
 
   def set16(offset: Long, value: Int): Unit =
-    segment.set(SegmentTerrain.Short, offset, value.toShort)
+    segment.set(SegmentOffheap.Short, offset, value.toShort)
 
-  def set32(offset: Long, value: Long): Unit = segment.set(SegmentTerrain.Int, offset, value.toInt)
-  def set64(offset: Long, value: Long): Unit = segment.set(SegmentTerrain.Long, offset, value)
+  def set32(offset: Long, value: Long): Unit = segment.set(SegmentOffheap.Int, offset, value.toInt)
+  def set64(offset: Long, value: Long): Unit = segment.set(SegmentOffheap.Long, offset, value)
 
   def write(offset: Long, data: Data): Unit =
     jlf.MemorySegment.copy(heap(data), 0L, segment, offset, data.length.toLong)
@@ -150,7 +158,7 @@ extends SegmentTerrain(initial), FilesystemBackend.Hold:
 // -- deterministically, rather than whenever the garbage collector notices -- by closing it.
 private[galilei] class SegmentMapping
   ( arena: jlf.Arena, segment: jlf.MemorySegment, release: () => Unit = () => () )
-extends SegmentTerrain(segment), FilesystemBackend.Mapping:
+extends SegmentOffheap(segment), FilesystemBackend.Mapping:
   def unmap(): Unit = try arena.close() finally release()
 
 // The shared locks which readers in this process hold on files they have mapped. A lock is

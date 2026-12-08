@@ -702,7 +702,7 @@ private[stratiform] object RatelTransfer:
     target.zero(0L, committed)
 
     // Bytes of one holding are copied into the target a part at a time.
-    def copy(from: Terrain^, offset: Long, length: Long, to: Long): Unit =
+    def copy(from: Offheap^, offset: Long, length: Long, to: Long): Unit =
       @scala.annotation.tailrec
       def recur(done: Long): Unit = if done < length then
         val size = (length - done).min(1L << 20).toInt

@@ -1,5 +1,8 @@
 jiku 2 release
 
+@ 0 1 0 03cc52c365f718461d2013e7d4e86c11
++ An image in memory, and an `Offheap` view which is already in hand, such as the one an
+
 @ 1 0 0 14d32d92395a79260cf5d58dccfa6572
 + row  `values`  the values of a repeatable scalar, as a `Ratel.Values`, each read where it lies
 + row  `selections`  the fillings of a repeatable select, as a `Ratel.Selections`

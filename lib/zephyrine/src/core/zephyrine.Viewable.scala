@@ -35,24 +35,24 @@ package zephyrine
 import prepositional.*
 
 object Viewable:
-  // A terrain is lent as it is: whoever holds it has already mapped it.
-  given terrain: [captures^, terrain <: Terrain^{captures}] => terrain is Viewable:
-    def view[result](value: terrain)(lambda: Terrain^ => result): result = lambda(value)
+  // An offheap is lent as it is: whoever holds it has already mapped it.
+  given offheap: [captures^, offheap <: Offheap^{captures}] => offheap is Viewable:
+    def view[result](value: offheap)(lambda: Offheap^ => result): result = lambda(value)
 
-    // A terrain which is a holding is lent as one.
-    override def hold[result](value: terrain)(lambda: Holding^ => result)(otherwise: => result)
+    // An offheap which is a holding is lent as one.
+    override def hold[result](value: offheap)(lambda: Holding^ => result)(otherwise: => result)
     :   result =
 
       value match
         case holding: Holding => lambda(holding)
         case _                => otherwise
 
-// A value whose bytes can be lent as a `Terrain` for the length of a block: a file, which is
+// A value whose bytes can be lent as an `Offheap` for the length of a block: a file, which is
 // mapped into memory for it and unmapped after; an image which is already on the heap; or a
-// terrain which is already in hand. A format which is read in place is opened from any of them
+// offheap which is already in hand. A format which is read in place is opened from any of them
 // alike, through this typeclass, without knowing which it has.
 trait Viewable extends Typeclass:
-  def view[result](value: Self)(lambda: Terrain^ => result): result
+  def view[result](value: Self)(lambda: Offheap^ => result): result
 
   // Lends the value's bytes for changing where they lie, as a `Holding`, for the length of a
   // block, if they can be changed at all: a file can, and is mapped for writing under an

@@ -836,7 +836,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
     suite(m"A view of data as mapped memory"):
       // f1 f2 f3 … fc, as below: every byte has its high bit set.
       val sample: Data = Data.fill(12)(index => (index + 0xf1).toByte)
-      val view: Terrain = Terrain(sample)
+      val view: Offheap = Offheap(sample)
 
       test(m"the view is as large as the data"):
         view.size
@@ -1013,11 +1013,11 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
       . assert(_ == Data(1, 0, 0, 1, 0, 2, 4, 0, 0, 0).to[List])
 
       test(m"a record is unpacked from a view of mapped memory"):
-        Terrain(envelope).unpack[Extent](7L)
+        Offheap(envelope).unpack[Extent](7L)
       . assert(_ == Extent(1.toShort, 2.toShort))
 
       test(m"a record beyond the end of a view is an error"):
-        try Terrain(envelope).unpack[Extent](11L).toString.tt
+        try Offheap(envelope).unpack[Extent](11L).toString.tt
         catch case error: Structural.Error => t"refused"
       . assert(_ == t"refused")
 

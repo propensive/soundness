@@ -1221,3 +1221,131 @@ object Tests extends Suite("arithmetic", m"Hypotenuse tests"):
       test(m"NaR survives narrowing and widening"):
         (Q64.Nar.q32.nar, Q32.Nar.q64.nar)
       . assert(_ == (true, true))
+
+    suite(m"F16 tests"):
+      // How many of the numbers from `start`, at every `step`, fail a check.
+      def failures(start: Long, end: Long, step: Long)(check: Long => Boolean): Int =
+        def recur(next: Long, count: Int): Int =
+          if next > end then count else recur(next + step, if check(next) then count else count + 1)
+
+        recur(start, 0)
+
+      def raw(float: Float): Int = java.lang.Float.floatToRawIntBits(float)
+      def float(bits: Int): Float = java.lang.Float.intBitsToFloat(bits)
+      def widened(bits: Short): Float = java.lang.Float.float16ToFloat(bits)
+      def narrowed(float: Float): Short = java.lang.Float.floatToFloat16(float)
+
+      // Whether sixteen bits are a NaN. Which NaN a conversion gives of a NaN is not the
+      // same on every processor, so a NaN is only checked to have been made a NaN.
+      def nan(bits: Short): Boolean = (bits & 0x7fff) > 0x7c00
+
+      test(m"Every binary16 number is the float which Java makes of it"):
+        failures(0L, 65535L, 1L): bits =>
+          val ours: Float = Binary16.widen(bits.toShort)
+          val theirs: Float = widened(bits.toShort)
+          if nan(bits.toShort) then ours != ours && theirs != theirs else raw(ours) == raw(theirs)
+      . assert(_ == 0)
+
+      test(m"Floats across their whole range are narrowed as Java narrows them"):
+        failures(Int.MinValue.toLong, Int.MaxValue.toLong, 4099L): bits =>
+          val single: Float = float(bits.toInt)
+          val ours: Short = Binary16.narrow(single)
+          if single != single then nan(ours) && nan(narrowed(single)) else ours == narrowed(single)
+      . assert(_ == 0)
+
+      test(m"The floats about every binary16 number are narrowed as Java narrows them"):
+        failures(0L, 65535L, 1L): bits =>
+          val exact: Float = widened(bits.toShort)
+          val above: Float = Math.nextUp(exact)
+          val below: Float = Math.nextDown(exact)
+          val midway: Float = (exact + widened((bits + 1).toShort))/2
+
+          Binary16.narrow(exact) == narrowed(exact) && Binary16.narrow(above) == narrowed(above) &&
+            Binary16.narrow(below) == narrowed(below) &&
+            Binary16.narrow(midway) == narrowed(midway)
+      . assert(_ == 0)
+
+      test(m"A double which is a float is narrowed as that float is"):
+        failures(Int.MinValue.toLong, Int.MaxValue.toLong, 8191L): bits =>
+          val single: Float = float(bits.toInt)
+          single != single || Binary16.narrow(single.toDouble) == narrowed(single)
+      . assert(_ == 0)
+
+      test(m"A double just above halfway is rounded up, though as a float it would not be"):
+        val above: Double = 1.0 + math.pow(2.0, -11.0) + math.pow(2.0, -40.0)
+        (F16(above).float, F16(above.toFloat).float)
+      . assert(_ == (1.0f + math.pow(2.0, -10.0).toFloat, 1.0f))
+
+      test(m"F16 from sign, exponent and mantissa is IEEE 754"):
+        F16(false, (15: Byte).bits, (0: Short).bits)
+      . assert(_ == F16(1.0f))
+
+      test(m"A negative F16 keeps its exponent and mantissa"):
+        F16(true, (16: Byte).bits, (0x200: Short).bits)
+      . assert(_ == F16(-3.0f))
+
+      test(m"The greatest and the most negative F16"):
+        (F16.Max.float, F16.Min.float)
+      . assert(_ == (65504.0f, -65504.0f))
+
+      test(m"A float just short of the next F16 beyond the greatest is the greatest"):
+        (F16(65519.0f), F16(65520.0f).infinite)
+      . assert(_ == (F16.Max, true))
+
+      test(m"F16 addition"):
+        F16(1.5f) + F16(2.25f)
+      . assert(_ == F16(3.75f))
+
+      test(m"F16 addition rounds to the nearest F16"):
+        (F16(2048.0f) + F16(1.0f), F16(2048.0f) + F16(3.0f))
+      . assert(_ == (F16(2048.0f), F16(2052.0f)))
+
+      test(m"F16 subtraction, multiplication and division"):
+        (F16(1.5f) - F16(2.25f), F16(1.5f)*F16(2.5f), F16(1.0f)/F16(3.0f))
+      . assert(_ == (F16(-0.75f), F16(3.75f), F16(1.0f/3.0f)))
+
+      test(m"F16 arithmetic with a Byte"):
+        F16(1.5f) + (2: Byte)
+      . assert(_ == F16(3.5f))
+
+      test(m"F16 negation"):
+        (-F16(2.0f), -F16(0.0f))
+      . assert(_ == (F16(-2.0f), F16(-0.0f)))
+
+      test(m"F16 is ordered as the numbers are"):
+        (F16(-1.0f) < F16(1.0f), F16(0.0f) >= F16(-0.0f), F16(Float.NaN) <= F16(1.0f))
+      . assert(_ == (true, true, false))
+
+      test(m"F16 is equal by its bits"):
+        (F16(0.0f) == F16(-0.0f), F16(Float.NaN) == F16(Float.NaN))
+      . assert(_ == (false, true))
+
+      test(m"The successor and predecessor of an F16"):
+        ( F16(1.0f).successor.float, F16(0.0f).successor.float, F16(0.0f).predecessor.float,
+          F16.Max.successor.infinite, F16(-1.0f).successor.float )
+      . assert:
+          _ ==
+            ( 1.0f + math.pow(2.0, -10.0).toFloat, math.pow(2.0, -24.0).toFloat,
+              -math.pow(2.0, -24.0).toFloat, true, -1.0f + math.pow(2.0, -11.0).toFloat )
+
+      test(m"The unit in the last place of an F16"):
+        (F16(1.0f).ulp.float, F16.Max.ulp.float, F16(0.0f).ulp.float, F16(0.001f).ulp.float)
+      . assert:
+          _ ==
+            ( math.pow(2.0, -10.0).toFloat, 32.0f, math.pow(2.0, -24.0).toFloat,
+              math.pow(2.0, -20.0).toFloat )
+
+      test(m"The exponent of an F16"):
+        ( F16(1.0f).exponent, F16(0.0f).exponent, F16(Float.PositiveInfinity).exponent,
+          F16(1000.0f).exponent )
+      . assert(_ == (0, -15, 16, 9))
+
+      test(m"The square root, magnitude, floor and ceiling of an F16"):
+        (F16(2.25f).sqrt, F16(-2.5f).abs, F16(-2.5f).floor, F16(-2.5f).ceiling)
+      . assert(_ == (F16(1.5f), F16(2.5f), F16(-3.0f), F16(-2.0f)))
+
+      test(m"What kind of number an F16 is"):
+        ( F16(1.0f).finite, F16(Float.NaN).nan, F16(Float.NegativeInfinity).infinite,
+          F16(Float.NaN).finite, F16(-3.0f).signum, F16(2.5f).round )
+      . assert(_ == (true, true, true, false, -1.0f, 3L))
+

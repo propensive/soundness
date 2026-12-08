@@ -324,6 +324,25 @@ feature numbers
   tutorial numbers
   summary  checked arithmetic, bit manipulation, precision, ordinals and bounded numbers
 
+feature simd
+  title  SIMD loops
+  group foundations
+  module phalanx
+  tutorial simd
+  summary  loops over collections, written as lambdas and compiled into vector instructions
+  platform jvm yes
+    requires flag  `--add-modules jdk.incubator.vector`
+      scope  vector instructions, without which every loop takes one element at a time
+    requires runtime  JDK 25 or later
+      minimum 25
+      scope  vector instructions
+  platform js partial
+    differs  There are no vector instructions, and every loop takes one element at a time.
+  platform native partial
+    differs  There are no vector instructions, and every loop takes one element at a time.
+  platform android partial
+    differs  There are no vector instructions, and every loop takes one element at a time.
+
 feature mathematics
   title  Mathematics
   group foundations

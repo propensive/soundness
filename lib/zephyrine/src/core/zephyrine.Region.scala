@@ -78,6 +78,18 @@ object Region:
     val region: Region[medium] = storage.asInstanceOf[AnyRef]
     lambda(region)(Interval.zerary(start, end).asInstanceOf[Interval in region.type])
 
+  // The whole of an array of a primitive type as a region, for a consumer which holds an
+  // array and not a stream or a cursor (Phalanx's loops over a `Data`, or over an array of
+  // numbers). Any reference which may read the array will do, and nothing of it is kept once
+  // the lambda has returned. No `Addressable` is needed: the extent is the array's own.
+  inline def spanning[element <: AnyVal, result](array: Array[element]^{caps.any.rd})
+    ( inline lambda: (region: Region[Array[element]^{}]) => (Interval in region.type) => result )
+  :   result =
+
+    // [java-boundary] the region is read, never written, and the array is not retained
+    val region: Region[Array[element]^{}] = Array.unsafeJvm(array).asInstanceOf[AnyRef]
+    lambda(region)(Interval.zerary(0, array.length).asInstanceOf[Interval in region.type])
+
   extension [medium](region: Region[medium])(using addressable: medium is Addressable)
     // Total: only branded ordinals are accepted, and only the trusted combinators produce them.
     inline def apply(index: Ordinal in region.type): addressable.Operand =
@@ -177,3 +189,14 @@ object Region:
 
       val interval: Interval = range
       lambda(region.asInstanceOf[scala.Array[Byte]], interval.start.n0, interval.size)
+
+  // The same borrow, of a region over an array of any other primitive type. Such a region is
+  // only ever made by `spanning`, of the array itself: the media whose storage is not their
+  // own array are of references, which the bound excludes.
+  extension [element <: AnyVal](region: Region[Array[element]^{}])
+    inline def borrow[result](range: Interval in region.type)
+      ( inline lambda: (scala.Array[element], Int, Int) => result )
+    :   result =
+
+      val interval: Interval = range
+      lambda(region.asInstanceOf[scala.Array[element]], interval.start.n0, interval.size)

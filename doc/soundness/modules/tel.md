@@ -570,7 +570,7 @@ file.open[Ratel]():
   val twelfth = roles.where(t"/play", t"Twelfth Night")
 ```
 
-An image in memory, and a `Terrain` view which is already in hand, such as the one an
+An image in memory, and an `Offheap` view which is already in hand, such as the one an
 [observer](filesystem.md#publishing-versions) lends, are opened the same way, as
 `image.open[Ratel]()` and `view.open[Ratel]()`.
 

@@ -1,5 +1,8 @@
 jiku 2 release
 
+@ 1 0 0 0cd3eba0e656c9ce12d4f6d21f7b0a16
++ - [SIMD](simd.md) — loops over many elements at once, compiled to vector instructions
+
 @ 1 0 0 152a423bc48138cd197c8fd9fead8a9b
 + - [Automatic HTTPS](automatic-https.md) — certificates obtained and renewed from an ACME authority
 

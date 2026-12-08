@@ -50,7 +50,7 @@ object Holding:
 
   // A view of part of a holding, which reads through it.
   private[zephyrine] final class Window(holding: Holding^, start: Long, extent: Long)
-  extends Terrain:
+  extends Offheap:
     def size: Long = extent
 
     private inline def at(offset: Long, width: Long): Long =
@@ -66,7 +66,7 @@ object Holding:
     def i32(offset: Long): Int = holding.i32(at(offset, 4L))
     def read(offset: Long, length: Int): Data = holding.read(at(offset, length.toLong), length)
 
-    def slice(offset: Long, length: Long): Terrain^{this} =
+    def slice(offset: Long, length: Long): Offheap^{this} =
       Window(holding, at(offset, length), length)
 
     def same(offset: Long, data: Data): Boolean =
@@ -76,7 +76,7 @@ object Holding:
       holding.compare(at(offset, length), length, data)
 
   // A view of part of a holding, for whatever implements one.
-  def window(holding: Holding^, offset: Long, length: Long): Terrain^{holding} =
+  def window(holding: Holding^, offset: Long, length: Long): Offheap^{holding} =
     Window(holding, offset, length)
 
   private final class Heap(initial: Long) extends Holding:
@@ -110,7 +110,7 @@ object Holding:
     def u32(offset: Long): Long = buffer.getInt(at(offset, 4L)) & 0xffffffffL
     def u64(offset: Long): Long = buffer.getLong(at(offset, 8L))
 
-    def slice(offset: Long, length: Long): Terrain^{this} = Window(this, at(offset, length), length)
+    def slice(offset: Long, length: Long): Offheap^{this} = Window(this, at(offset, length), length)
 
     def read(offset: Long, length: Int): Data =
       val base = at(offset, length.toLong)
@@ -188,15 +188,15 @@ object Holding:
 
     def flush(): Unit = ()
 
-// A terrain which can be changed where it lies: worked ground. It is what a format which is
-// kept and altered in place is altered through, as a `Terrain` is what one is read through --
+// An offheap which can be changed where it lies: worked ground. It is what a format which is
+// kept and altered in place is altered through, as an `Offheap` is what one is read through --
 // a file mapped for writing by the one process which owns it, or bytes on the heap -- and,
-// like a terrain, it is a capability which belongs to a scope.
+// like an offheap, it is a capability which belongs to a scope.
 //
 // Every store, like every load, is at an offset: a holding hands out no address into its
 // memory, because `expand` may move it. A view taken with `slice` reads through the holding it
 // came from, so it stays good across an expansion, and sees whatever is stored afterwards.
-trait Holding extends Terrain:
+trait Holding extends Offheap:
   def set8(offset: Long, value: Int): Unit
   def set16(offset: Long, value: Int): Unit
   def set32(offset: Long, value: Long): Unit
