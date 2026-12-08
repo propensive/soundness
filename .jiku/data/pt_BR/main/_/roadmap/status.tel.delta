@@ -31,10 +31,13 @@ jiku 2 language
 @ 0 1 0 06ee319e3e4aeee80d45c8b54255e182
 +   criterion  doc/standards/capabilities.md existe, define cada tag que o censo reconhece, e as seções de receitas de rep/DECISIONS.md apontam para ele
 
-@ 0 3 0 1c986b1c34a79c5c1119396b164b5343
+@ 0 3 0 1722aef7b0408c8716a1dd33a6332ce8
 +   done  #2299 (2026-10-21)
-+   baseline  105 de 148 bibliotecas compilam para JavaScript, 115 para Native; etc/check-compatibility.py regenera e verifica o arquivo em make build (2026-12-06; 104 e 108 de 145 em 2026-10-21; 101 de 144 em 2026-09-25; 94 de 132 em 2026-08-01)
-+   criterion  a CI regenera etc/compatibility.tsv, falha em caso de divergência, e nenhuma exclusão carece de motivo
++   baseline  105 de 148 bibliotecas compilam para JavaScript, 115 para Native; etc/check-compatibility.py deriva a matriz e verifica etc/compatibility.tel em relação a ela em make build (2026-12-06; 104 e 108 de 145 em 2026-10-21; 101 de 144 em 2026-09-25; 94 de 132 em 2026-08-01)
++   criterion  a CI deriva a matriz a partir da compilação, falha onde etc/compatibility.tel diverge, e nenhuma exclusão carece de motivo
+
+@ 0 1 0 177d3f3b24d38def1a98209ee070ea32
++   criterion  toda exclusão em etc/compatibility.tel tem a causa inerente; a verificação na CI exige uma causa para toda exclusão
 
 % 0 1 0 0d3ead9ce414957215924aaf3dc99754
 
@@ -44,11 +47,11 @@ jiku 2 language
 
 % 3 1 0 0b4061fdc0a9a6650c908505322b0103
 
-@ 0 2 0 1a969dc8d65a337c190827770006e607
+@ 0 2 0 1571e6eb6ab4293c1d29d4da6ddca123
 +   baseline  facsimile só funciona na JVM: duas chamadas AES-CBC em javax.crypto, e leituras mapeadas em memória pelo backend JVM de galilei (2026-12-06)
-+   criterion  a linha de facsimile em etc/compatibility.tsv é yes para JavaScript e Native, e a sua suíte roda em ambos
++   criterion  a linha PDF de etc/compatibility.tel é yes para JavaScript e Native, e a sua suíte roda em ambos
 
-% 2 1 0 05939c3af384e7cb157eaf568dcd29d8
+% 2 1 0 1c48986609df3f98096c17e01e903959
 
 % 0 1 0 0d3ead9ce414957315924aaf3dc99755
 

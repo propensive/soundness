@@ -31,10 +31,13 @@ jiku 2 language
 @ 0 1 0 06ee319e3e4aeee80d45c8b54255e182
 +   criterion  doc/standards/capabilities.md vardır, sayımın tanıdığı her etiketi tanımlar ve rep/DECISIONS.md'nin tarif bölümleri ona bağlantı verir
 
-@ 0 3 0 1c986b1c34a79c5c1119396b164b5343
+@ 0 3 0 1722aef7b0408c8716a1dd33a6332ce8
 +   done  #2299 (2026-10-21)
-+   baseline  148 kütüphanenin 105'i JavaScript için, 115'i Native için derlenir; etc/check-compatibility.py dosyayı make build içinde yeniden üretir ve denetler (2026-12-06; 2026-10-21'de 145'te 104 ve 108; 2026-09-25'te 144'te 101; 2026-08-01'de 132'de 94)
-+   criterion  CI etc/compatibility.tsv'yi yeniden üretir, sapmada başarısız olur ve hiçbir dışlamanın gerekçesi eksik değildir
++   baseline  148 kütüphanenin 105'i JavaScript için, 115'i Native için derlenir; etc/check-compatibility.py make build içinde matrisi türetir ve etc/compatibility.tel dosyasını ona göre denetler (2026-12-06; 2026-10-21'de 145'te 104 ve 108; 2026-09-25'te 144'te 101; 2026-08-01'de 132'de 94)
++   criterion  CI matrisi derlemeden türetir, etc/compatibility.tel'in uyuşmadığı yerde başarısız olur ve hiçbir dışlamanın gerekçesi eksik değildir
+
+@ 0 1 0 177d3f3b24d38def1a98209ee070ea32
++   criterion  etc/compatibility.tel içindeki her dışlamanın nedeni doğaldır; CI'deki denetim her dışlama için bir neden ister
 
 % 0 1 0 0d3ead9ce414957215924aaf3dc99754
 
@@ -44,11 +47,11 @@ jiku 2 language
 
 % 3 1 0 0b4061fdc0a9a6650c908505322b0103
 
-@ 0 2 0 1a969dc8d65a337c190827770006e607
+@ 0 2 0 1571e6eb6ab4293c1d29d4da6ddca123
 +   baseline  facsimile yalnızca JVM'dedir: javax.crypto üzerinde iki AES-CBC çağrısı ve galilei'nin JVM arka ucu üzerinden belleğe eşlenmiş okumalar (2026-12-06)
-+   criterion  facsimile'in etc/compatibility.tsv içindeki satırı JavaScript ve Native için yes'tir ve test takımı ikisinde de çalışır
++   criterion  etc/compatibility.tel'in PDF satırı JavaScript ve Native için yes'tir ve test takımı ikisinde de çalışır
 
-% 2 1 0 05939c3af384e7cb157eaf568dcd29d8
+% 2 1 0 1c48986609df3f98096c17e01e903959
 
 % 0 1 0 0d3ead9ce414957315924aaf3dc99755
 
