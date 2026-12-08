@@ -141,7 +141,7 @@ object Vectors:
     value match
       case Value.Element(lane)   => List.at(lanes, lane)
       case Value.Constant(index) => List.at(constants, index)
-      case Value.Index           => List.at(lanes, List.size(lanes) - 1)
+      case Value.Extra(slot)     => List.at(lanes, List.size(lanes) - 1 - slot)
 
       case Value.Binary(operator, left0, right0) =>
         val left = vector(left0, lanes, constants)
@@ -302,13 +302,24 @@ object Vectors:
           case _ =>
             List()
 
-      val loaded: List[Expr[Vector[boxed]]] = loads(0, arrays, offsets)
-
       // The positions of a vector's elements are that of its first in every lane, with the
-      // number of each lane added to it.
-      val every: List[Expr[Vector[boxed]]] = if !plan.indexed then loaded else
-        val first: Term = protointernal.positional(kind, '{$base + $position})
-        List.append(loaded, '{${broadcast(kind, species, first)}.addIndex(1).nn})
+      // number of each lane added to it. A neighbour is loaded as a vector from as far along
+      // as its distance, and the loop keeps to the positions at which the whole of every such
+      // vector is within it.
+      def extra(extra: protointernal.Extra): Expr[Vector[boxed]] = extra match
+        case protointernal.Extra.Position =>
+          val first: Term = protointernal.positional(kind, '{$base + $position})
+          '{${broadcast(kind, species, first)}.addIndex(1).nn}
+
+        case protointernal.Extra.Neighbour(lane, shift) =>
+          val array = List.at(arrays, lane)
+          val offset = List.at(offsets, lane)
+          '{$species.fromArray($array, $offset + $position + $shift).nn}
+
+      val every: List[Expr[Vector[boxed]]] =
+        List.concat
+          ( loads(0, arrays, offsets),
+            protointernal.reversed(List.map(plan.extras, extra), List()) )
 
       protointernal.lets[Vector[boxed], Unit](every): lanes =>
         val values = List.map(plan.stores, store => vector(store.value, lanes, constants))
@@ -450,6 +461,13 @@ object Vectors:
                 ( List.concat(writes(plan.stores, values, guards), placed),
                   updates(plan.reductions, accumulators, vectors) )
 
+    // Whether there is another whole vector to take. A loop which reads neighbours ahead of
+    // the position stops as far short of the end as they reach, and one which reads them
+    // behind it did not begin at the start, so its vectors are not counted from there.
+    def more(bound: Expr[Int], step: Expr[Int]): Expr[Boolean] =
+      plan.margin.lay('{${index.read} < $bound}): (behind, ahead) =>
+        '{${index.read} + $step <= $length - $ahead}
+
     // What the vector accumulators hold goes into the sequential loop's when the vectors run
     // out.
     def settle
@@ -494,7 +512,7 @@ object Vectors:
             protointernal.lets[Vector[boxed], Unit](broadcasts): constants =>
               accumulate(plan.reductions, 'species): vectors =>
                 ' {
-                    while ${index.read} < bound && $proceed do
+                    while ${more('bound, 'step)} && $proceed do
                       ${iteration('species, 'step, constants, vectors)}
                       ${index.assign('{${index.read} + step})}
 

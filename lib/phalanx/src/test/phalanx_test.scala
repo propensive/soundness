@@ -502,6 +502,108 @@ object Tests extends Suite("simd", m"Phalanx tests"):
             tally(size)(index => one(index) == index.toByte)
       . assert(_ == List())
 
+    suite(m"Neighbours"):
+      // An element which is outside the loop, as its neighbours are nought.
+      def at(size: Int)(index: Int): Int = if index < 0 || index >= size then 0 else one(index)
+
+      test(m"The difference of each element from the one before it"):
+        failures: size =>
+          val source: Data = data(1, size)
+          val deltas: Array[Byte]^ = Array.allocate[Byte](size)
+
+          source.simd: x =>
+            deltas.simd: delta =>
+              delta() = x - x.earlier(1)
+
+          Array.freeze(deltas).to[List] ==
+            expected(size)(index => at(size)(index) - at(size)(index - 1))
+      . assert(_ == List())
+
+      test(m"Each element with the ones on either side of it"):
+        failures: size =>
+          val source: Data = data(1, size)
+          val sums: Array[Byte]^ = Array.allocate[Byte](size)
+
+          source.simd: x =>
+            sums.simd: sum =>
+              sum() = x.earlier(1) + x + x.later(1)
+
+          Array.freeze(sums).to[List] == expected(size): index =>
+            at(size)(index - 1) + at(size)(index) + at(size)(index + 1)
+      . assert(_ == List())
+
+      test(m"A neighbour at a distance which is found when the loop runs"):
+        failures: size =>
+          List(0, 3, 16, 40, 700).all: distance =>
+            val source: Data = data(1, size)
+            val copy: Array[Byte]^ = Array.allocate[Byte](size)
+
+            source.simd: x =>
+              copy.simd: y =>
+                y() = x.later(distance) - x.earlier(distance*2)
+
+            Array.freeze(copy).to[List] == expected(size): index =>
+              at(size)(index + distance) - at(size)(index - distance*2)
+      . assert(_ == List())
+
+      test(m"A reduction over neighbours"):
+        failures: size =>
+          def int(index: Int): Int = if index < 0 || index >= size then 0 else (index*7919)%1000
+          val ints: Array[Int]^{} = Array.tabulate(size)(int(_))
+
+          ints.simd(x => (x > x.earlier(1)).count) ==
+            tally(size)(index => int(index) > int(index - 1))
+      . assert(_ == List())
+
+      test(m"The neighbours of two collections"):
+        failures: size =>
+          val left: Data = data(1, size)
+          val right: Data = data(2, size)
+
+          def other(index: Int): Int = if index < 0 || index >= size then 0 else two(index)
+
+          left.simd(x => right.simd(y => (x.earlier(2) == y.later(3)).count)) ==
+            tally(size)(index => at(size)(index - 2).toByte == other(index + 3).toByte)
+      . assert(_ == List())
+
+      test(m"The neighbours of doubles"):
+        failures: size =>
+          def double(index: Int): Double = if index < 0 || index >= size then 0.0 else index*0.5
+          val doubles: Array[Double]^{} = Array.tabulate(size)(double(_))
+          val slopes: Array[Double]^ = Array.allocate[Double](size)
+
+          doubles.simd: x =>
+            slopes.simd: slope =>
+              slope() = (x.later(1) - x.earlier(1))/2
+
+          Array.freeze(slopes).to[List] ==
+            Array.tabulate(size)(index => (double(index + 1) - double(index - 1))/2).to[List]
+      . assert(_ == List())
+
+      test(m"A collection stored into under another name gives the neighbours it had"):
+        failures: size =>
+          val shared: Array[Byte]^ = fresh(1, size)
+
+          shared.simd: x =>
+            shared.simd: y =>
+              y() = x.earlier(1) + x.later(1)
+
+          Array.freeze(shared).to[List] ==
+            expected(size)(index => at(size)(index - 1) + at(size)(index + 1))
+      . assert(_ == List())
+
+      test(m"A neighbour and the index in one loop"):
+        failures: size =>
+          def int(index: Int): Int = if index < 0 || index >= size then 0 else (index*7919)%1000
+          val ints: Array[Int]^{} = Array.tabulate(size)(int(_))
+
+          def weighted(index: Int, total: Int): Int =
+            if index >= size then total
+            else weighted(index + 1, total + (int(index) - int(index - 1))*index)
+
+          ints.simd(x => ((x - x.earlier(1))*x.index).total) == weighted(0, 0)
+      . assert(_ == List())
+
     suite(m"Lanes of other types"):
       test(m"Lanes of shorts wrap as shorts do"):
         failures: size =>
@@ -929,6 +1031,37 @@ object Tests extends Suite("simd", m"Phalanx tests"):
         . map(_.message.toString.contains("must be a reduction"))
       . assert(_ == List(true))
 
+      test(m"A collection whose neighbours are read is not stored into by the same loop"):
+        demilitarize:
+          fresh(1, 8).simd(byte => byte() = byte - byte.earlier(1))
+        . map(_.message.toString.contains("cannot be stored into by the same loop"))
+      . assert(_ == List(true))
+
+      test(m"A source which arrives in parts has no neighbours to read"):
+        demilitarize:
+          cursor(1, 8, 4).simd(byte => (byte == byte.earlier(1)).count)
+        . map(_.message.toString.contains("does not have the neighbours"))
+      . assert(_ == List(true))
+
+      test(m"Only an element of a collection has neighbours"):
+        demilitarize:
+          data(1, 8).simd(byte => ((byte + 1).earlier(1) == 0).count)
+        . map(_.message.toString.contains("only an element of a collection has neighbours"))
+      . assert(_ == List(true))
+
+      test(m"The distance to a neighbour is the same for every element"):
+        demilitarize:
+          val ints: Array[Int]^{} = Array.tabulate(8)(index => index)
+          ints.simd(x => (x.earlier(if x > 0 then 1 else 2) == 0).count)
+        . map(_.message.toString.contains("must be the same for every element"))
+      . assert(_ == List(true))
+
+      test(m"The lambda of a duct cannot use neighbours"):
+        demilitarize:
+          Duct.simd[Byte](byte => byte - byte.earlier(1))
+        . map(_.message.toString.contains("cannot use the neighbours of an element"))
+      . assert(_ == List(true))
+
       test(m"The lambda of a duct cannot use the index"):
         demilitarize:
           Duct.simd[Byte](byte => byte + byte.index)
@@ -1000,7 +1133,7 @@ object Backends:
 
   type Results =
     ( Int, Optional[Ordinal], Optional[Byte], List[Byte], List[Byte], Int, List[Byte],
-      List[Ordinal] )
+      List[Ordinal], Int )
 
   private def one(index: Int): Byte = Tests.element(1)(index)
 
@@ -1012,7 +1145,8 @@ object Backends:
       expected(size)(index => if one(index) < 0 then -one(index) else one(index)),
       tally(size)(one(_) > 40),
       expected(size)(one(_) ^ 0x5a),
-      Tests.places(size)(one(_) > 100) )
+      Tests.places(size)(one(_) > 100),
+      tally(size)(index => one(index) > (if index + 3 < size then one(index + 3) else 0)) )
 
   def sequential(size: Int, part: Int): Results =
     import simdBackends.soundnessSimd
@@ -1032,7 +1166,8 @@ object Backends:
       stored.to[List],
       cursor(1, size, part).simd(byte => (byte > 40).count),
       output.to[List],
-      found.to[List] )
+      found.to[List],
+      bytes.simd(byte => (byte > byte.later(3)).count) )
 
   def adaptive(size: Int, part: Int): Results =
     import simdBackends.adaptiveSimd
@@ -1052,7 +1187,8 @@ object Backends:
       stored.to[List],
       cursor(1, size, part).simd(byte => (byte > 40).count),
       output.to[List],
-      found.to[List] )
+      found.to[List],
+      bytes.simd(byte => (byte > byte.later(3)).count) )
 
   def vector(size: Int, part: Int): Results =
     import simdBackends.jdkIncubatorVector
@@ -1072,7 +1208,8 @@ object Backends:
       stored.to[List],
       cursor(1, size, part).simd(byte => (byte > 40).count),
       output.to[List],
-      found.to[List] )
+      found.to[List],
+      bytes.simd(byte => (byte > byte.later(3)).count) )
 
 // A collection which a loop can read, and cannot store into: it is `Vectorizable`, and has no
 // `Updatable`.

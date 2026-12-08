@@ -281,6 +281,22 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
 
     places.length
 
+  // A stencil: the difference of each byte from the one before it, as a delta filter makes.
+  def deltaPhalanx(): Int =
+    val deltas: Data = text.simd(byte => (byte - byte.earlier(1)).sweep)
+    deltas.length
+
+  def deltaPlain(): Int =
+    val deltas: Data = Data.build(size): array =>
+      array(0) = text(0)
+      var index = 1
+
+      while index < size do
+        array(index) = (text(index) - text(index - 1)).toByte
+        index += 1
+
+    deltas.length
+
   def highPhalanx(): Int = readings.simd(x => x.filter(x > 900).total)
 
   def highPlain(): Int =
@@ -402,6 +418,15 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
     . over(Loop):
         case Loop.Phalanx => '{ phalanx.Benchmarks.placesPhalanx() }
         case Loop.Plain   => '{ phalanx.Benchmarks.placesPlain() }
+
+    bench(m"Take the difference of each byte of 64 KiB from the one before")
+      ( target = 1*Second,
+        baseline = Loop.Plain,
+        comparison = Baseline(compare = Min) )
+
+    . over(Loop):
+        case Loop.Phalanx => '{ phalanx.Benchmarks.deltaPhalanx() }
+        case Loop.Plain   => '{ phalanx.Benchmarks.deltaPlain() }
 
     bench(m"Sum the ints above a bound among 16384")
       ( target = 1*Second,

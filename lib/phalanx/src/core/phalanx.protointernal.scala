@@ -75,9 +75,10 @@ object protointernal:
     case Element(lane: Int)
     case Constant(index: Int)
 
-    // The position of each element, counted from where the loop began, as a value of the
-    // lanes' type. A kernel has it after the elements it loaded, as one more lane.
-    case Index
+    // What a kernel has at each position beside the elements it loads there: the `Extra` of
+    // that number, which is one more lane. The extras come after the elements, the last
+    // first, so that each is found from the end, however many collections the loop has.
+    case Extra(slot: Int)
     case Binary(operator: Operator, left: Value, right: Value)
     case Negation(value: Value)
     case Complement(value: Value)
@@ -86,6 +87,18 @@ object protointernal:
     // A lane of which only the elements which satisfy a condition are there. It is only ever
     // the whole of what is reduced, swept or stored.
     case Filtered(value: Value, condition: Condition)
+
+  enum Extra:
+    // The position of each element, counted from where the loop began, as a value of the
+    // lanes' type.
+    case Position
+
+    // A neighbour: the element of a collection which is some distance from the one at the
+    // loop's position, and nought where that is outside the loop. It is read through the
+    // lane of that number, `shift` ahead of the position, which is behind it if negative.
+    // The distance is an expression of the lambda's until the loop evaluates it, once, and
+    // a value after.
+    case Neighbour(lane: Int, shift: Expr[Int])
 
   enum Condition:
     case Compare(comparison: Comparison, left: Value, right: Value)
@@ -156,7 +169,11 @@ object protointernal:
       permit:     Optional[Term],
       dispatch:   Dispatch,
       located:    Optional[Locating] = Unset,
-      indexed:    Boolean            = false )
+      extras:     List[Extra]        = List(),
+
+      // How far the neighbours which the loop reads are behind the position, at most, and
+      // how far ahead of it, once that is known.
+      margin:     Optional[(Expr[Int], Expr[Int])] = Unset )
 
   // A local variable of the generated code: how it is read, and how it is assigned.
   class Variable[value](val read: Expr[value], val assign: Expr[value] => Expr[Unit])
@@ -180,7 +197,7 @@ object protointernal:
     var tuple: Boolean = false
     var swept: Optional[Value] = Unset
     var located: Optional[Condition] = Unset
-    var indexed: Boolean = false
+    var extras: List[Extra] = List()
     var sequential: Boolean = false
     var values: List[(Symbol, Value)] = List()
     var conditions: List[(Symbol, Condition)] = List()
@@ -308,6 +325,30 @@ object protointernal:
         case ident: Term.Ident if lane(ident).present =>
           lane(ident).lay(constant(ident))(Value.Element(_))
 
+        case Term.Apply(Term.Select(receiver, name), distance)
+        if laned(receiver) && (name.s == "earlier" || name.s == "later") =>
+          val source: Int = lane(strip(receiver)).or:
+            val message =
+              m"""
+                only an element of a collection has neighbours, and this is a value made from
+                one: take the neighbour first, as in `x.earlier(1) + 1`
+              """
+
+            halt(message, receiver.position)
+
+          if duct then
+            val message = m"the lambda of a duct cannot use the neighbours of an element"
+            halt(message, stripped.position)
+
+          if mentions(distance) then
+            val message = m"the distance to a neighbour must be the same for every element"
+            halt(message, distance.position)
+
+          val reach: Expr[Int] = distance.narrow[Int].expr
+          val shift: Expr[Int] = if name.s == "earlier" then '{-$reach} else reach
+          extras = List.append(extras, Extra.Neighbour(source, shift))
+          Value.Extra(List.size(extras) - 1)
+
         // Every lane of a loop is at the same position, so whose index it is does not matter.
         case Term.Select(receiver, name) if laned(receiver) && name.s == "index" =>
           whole(receiver)
@@ -316,8 +357,8 @@ object protointernal:
             val message = m"the lambda of a duct cannot use the position of an element"
             halt(message, stripped.position)
 
-          indexed = true
-          Value.Index
+          extras = List.append(extras, Extra.Position)
+          Value.Extra(List.size(extras) - 1)
 
         case ident: Term.Ident if ident.symbol.lay(false)(find(values, _).present) =>
           ident.symbol.let(find(values, _)).or(constant(ident))
@@ -641,6 +682,37 @@ object protointernal:
 
     val sort: Kind = kind.or(halt(m"this loop over lanes has no collection"))
 
+    // A loop which reads the neighbours of an element reads its collection at positions it
+    // has passed, or has yet to reach. A source which arrives in parts has only the part it
+    // is at. And a collection which the same loop stored into would give neighbours which had
+    // already been written, or had not, as the loop happened to run.
+    def neighbourly(extras: List[Extra]): Unit = extras match
+      case Extra.Neighbour(lane, _) :: tail =>
+        if sequential then
+          val message =
+            m"a source which arrives in parts does not have the neighbours of an element to read"
+
+          halt(message, tree.position)
+
+        if stored(lane, stores) then
+          val message =
+            m"""
+              a collection whose elements are read as neighbours cannot be stored into by the
+              same loop: store into another collection
+            """
+
+          halt(message, tree.position)
+
+        neighbourly(tail)
+
+      case _ :: tail =>
+        neighbourly(tail)
+
+      case _ =>
+        ()
+
+    neighbourly(extras)
+
     // A collection which is stored into is lent to the loop by its `Updatable` instance, which
     // is looked for only now that the loop is known to store into it.
     def updater(collection: Term): Term =
@@ -702,7 +774,7 @@ object protointernal:
     Plan
       ( sort, written(binders, 0), constants, stores, List.concat(reductions, counts(reductions)),
         List.size(reductions), tuple, sequential, swept, permit, dispatch,
-        located.let(Locating(_)), indexed )
+        located.let(Locating(_)), extras )
 
   // What is known of a kind: the type of its elements; the type of a variable wide enough
   // to accumulate them in, which for bytes and shorts is `Int`, as their arithmetic is; and
@@ -1017,7 +1089,7 @@ object protointernal:
       case Value.Constant(_) =>
         ()
 
-      case Value.Index =>
+      case Value.Extra(_) =>
         ()
 
       case Value.Binary(_, left, right) =>
@@ -1097,6 +1169,10 @@ object protointernal:
 
     if List.size(plan.stores) > 0 || List.size(plan.reductions) == 0 then Unset
     else recur(plan.reductions, accumulators)
+
+  def reversed[entry](entries: List[entry], done: List[entry]): List[entry] = entries match
+    case head :: tail => reversed(tail, head :: done)
+    case _            => done
 
   // A position, as a value of a kind: it wraps, or is rounded, as any number that large is
   // when it is made one of that kind.
@@ -1189,7 +1265,7 @@ object protointernal:
     value match
       case Value.Element(lane)   => List.at(lanes, lane)
       case Value.Constant(index) => List.at(constants, index)
-      case Value.Index           => List.at(lanes, List.size(lanes) - 1)
+      case Value.Extra(slot)     => List.at(lanes, List.size(lanes) - 1 - slot)
 
       case Value.Binary(operator, left0, right0) =>
         val left = scalar(kind, left0, lanes, constants).untyped
@@ -1263,6 +1339,7 @@ object protointernal:
       arrays:       List[Expr[scala.Array[element]]],
       targets:      List[Optional[Expr[scala.Array[element]^]]],
       offsets:      List[Expr[Int]],
+      length:       Expr[Int],
       constants:    List[Expr[element]],
       accumulators: List[Accumulator],
       index:        Expr[Int],
@@ -1287,11 +1364,22 @@ object protointernal:
         case _ =>
           List()
 
-    val loaded: List[Expr[element]] = loads(0, arrays, offsets)
+    // A neighbour is loaded if it is within the loop, and is nought if it is not.
+    def extra(extra: Extra): Expr[element] = extra match
+      case Extra.Position =>
+        positional(kind, '{$base + $index}).narrow[element].expr
+
+      case Extra.Neighbour(lane, shift) =>
+        val array = List.at(arrays, lane)
+        val offset = List.at(offsets, lane)
+
+        ' {
+            val place: Int = $index + $shift
+            if place >= 0 && place < $length then $array($offset + place) else $nothing
+          }
 
     val every: List[Expr[element]] =
-      if !plan.indexed then loaded
-      else List.append(loaded, positional(kind, '{$base + $index}).narrow[element].expr)
+      List.concat(loads(0, arrays, offsets), reversed(List.map(plan.extras, extra), List()))
 
     lets[element, Unit](every): lanes =>
       val values = List.map(plan.stores, store => scalar(kind, store.value, lanes, constants))
@@ -1614,7 +1702,8 @@ object protointernal:
       val position: Expr[Int] = index.read
 
       val each: Expr[Unit] =
-        iteration(plan, arrays, targets, offsets, constants, accumulators, position, base)
+        iteration
+          ( plan, arrays, targets, offsets, length, constants, accumulators, position, base )
 
       // Where there are no vectors, a loop over bytes which only searches goes a word of
       // eight elements at a time for as long as there is a whole word left, and looks at an
@@ -1640,14 +1729,23 @@ object protointernal:
                   ${index.assign('{${index.read} + 1})}
             }
 
+      def singly(limit: Expr[Int]): Expr[Unit] =
+        ' {
+            while ${index.read} < $limit && $proceed do
+              $each
+              ${index.assign('{${index.read} + 1})}
+          }
+
+      // The vector loop of a loop which reads neighbours begins where every neighbour behind
+      // the position is within the loop, so the elements before that are taken one at a time.
+      val lead: Expr[Unit] = if !vector then '{()} else plan.margin.lay('{()}): (behind, ahead) =>
+        singly('{Math.min($behind, $length)})
+
       ' {
+          $lead
           $vectors
           $words
-
-          while ${index.read} < $length && $proceed do
-            $each
-            ${index.assign('{${index.read} + 1})}
-
+          ${singly(length)}
           $conclusion
         }
 
@@ -1682,6 +1780,83 @@ object protointernal:
 
     chosen[result](plan, length): vector =>
       kernel[element, result](plan, arrays, targets, offsets, length, constants, vector)
+
+  // What a loop which reads neighbours needs before it runs. The distances are evaluated,
+  // once; how far they reach behind the position and ahead of it is worked out from them;
+  // and a collection whose neighbours are read is copied if it turns out to be one which
+  // the loop stores into too, by another name. A lane is the element which was loaded, and
+  // a neighbour which had already been written over would not be: the loop would give one
+  // thing with vectors and another without.
+  private def neighbouring[element: Lucid, result: Lucid]
+    ( plan:    Plan,
+      arrays:  List[Expr[scala.Array[element]]],
+      targets: List[Optional[Expr[scala.Array[element]^]]] )
+    ( body: (Plan, List[Expr[scala.Array[element]]]) => Expr[result] )
+    ( using Quotes )
+  :   Expr[result] =
+
+    // The distances of the neighbours, in the order of the extras they are among.
+    def distances(extras: List[Extra]): List[Expr[Int]] = extras match
+      case Extra.Neighbour(_, shift) :: tail => shift :: distances(tail)
+      case _ :: tail                         => distances(tail)
+      case _                                 => List()
+
+    def evaluated(extras: List[Extra], shifts: List[Expr[Int]]): List[Extra] =
+      (extras, shifts) match
+        case (Extra.Neighbour(lane, _) :: extras, shift :: shifts) =>
+          Extra.Neighbour(lane, shift) :: evaluated(extras, shifts)
+
+        case (extra :: extras, shifts) =>
+          extra :: evaluated(extras, shifts)
+
+        case _ =>
+          List()
+
+    def reach(shifts: List[Expr[Int]], behind: Boolean): Expr[Int] = shifts match
+      case shift :: tail =>
+        if behind then '{Math.max(-$shift, ${reach(tail, behind)})}
+        else '{Math.max($shift, ${reach(tail, behind)})}
+
+      case _ =>
+        '{0}
+
+    def tapped(lane: Int, extras: List[Extra]): Boolean = extras match
+      case Extra.Neighbour(source, _) :: tail => source == lane || tapped(lane, tail)
+      case _ :: tail                          => tapped(lane, tail)
+      case _                                  => false
+
+    def shared
+      ( array: Expr[scala.Array[element]], targets: List[Optional[Expr[scala.Array[element]^]]] )
+    :   Expr[Boolean] =
+
+      targets match
+        case target :: tail =>
+          target.lay(shared(array, tail)): target =>
+            '{($array eq $target) || ${shared(array, tail)}}
+
+        case _ =>
+          '{false}
+
+    def sources(lane: Int, arrays: List[Expr[scala.Array[element]]])
+    :   List[Expr[scala.Array[element]]] =
+
+      arrays match
+        case array :: tail =>
+          val source: Expr[scala.Array[element]] =
+            if !tapped(lane, plan.extras) then array
+            else '{if ${shared(array, targets)} then $array.clone() else $array}
+
+          source :: sources(lane + 1, tail)
+
+        case _ =>
+          List()
+
+    if List.size(distances(plan.extras)) == 0 then body(plan, arrays) else
+      lets[Int, result](distances(plan.extras)): shifts =>
+        lets[Int, result](List(reach(shifts, true), reach(shifts, false))): margins =>
+          lets[scala.Array[element], result](sources(0, arrays)): arrays =>
+            val margin = (List.at(margins, 0), List.at(margins, 1))
+            body(plan.copy(extras = evaluated(plan.extras, shifts), margin = margin), arrays)
 
   private def assemble[element: Lucid, result: Lucid](plan: Plan)(using Quotes): Expr[result] =
     def least(lengths: List[Expr[Int]]): Expr[Int] = lengths match
@@ -1744,91 +1919,103 @@ object protointernal:
 
         case _ =>
           let[Int, result](least(lengths)): length =>
-            def unswept: Expr[result] =
-              kernels[element, result](plan, arrays, targets, offsets, length, constants)
+            neighbouring[element, result](plan, arrays, targets):
+              leaf(length, targets, offsets, constants)
 
-            // The positions of the elements which satisfy a condition are counted by one
-            // run of the loop, and written by a second into an array of that length.
-            def plain: Expr[result] = plan.located.lay(unswept): locating =>
-              val count: List[Reduction] = List(Reduction.Count(locating.condition))
-              val counting = plan.copy(reductions = count, visible = 1, located = Unset)
+    // The loop itself, once every collection has been lent.
+    def leaf
+      ( length:    Expr[Int],
+        targets:   List[Optional[Expr[scala.Array[element]^]]],
+        offsets:   List[Expr[Int]],
+        constants: List[Expr[element]] )
+      ( plan: Plan, arrays: List[Expr[scala.Array[element]]] )
+    :   Expr[result] =
 
-              val built: Expr[phalanx.internal.Located] =
-                ' {
-                    val total: Int =
-                      $ {
-                          kernels[element, Int]
-                            ( counting, arrays, targets, offsets, length, constants )
-                        }
+      def unswept: Expr[result] =
+        kernels[element, result](plan, arrays, targets, offsets, length, constants)
 
-                    phalanx.internal.locate(total): positions =>
-                      $ {
-                          val placing =
-                            plan.copy
-                              ( reductions = count,
-                                visible    = 0,
-                                located    = locating.copy(target = 'positions) )
+      // The positions of the elements which satisfy a condition are counted by one
+      // run of the loop, and written by a second into an array of that length.
+      def plain: Expr[result] = plan.located.lay(unswept): locating =>
+        val count: List[Reduction] = List(Reduction.Count(locating.condition))
+        val counting = plan.copy(reductions = count, visible = 1, located = Unset)
 
-                          kernels[element, Unit]
-                            ( placing, arrays, targets, offsets, length, constants )
-                        }
+        val built: Expr[phalanx.internal.Located] =
+          ' {
+              val total: Int =
+                $ {
+                    kernels[element, Int]
+                      ( counting, arrays, targets, offsets, length, constants )
                   }
 
-              built.untyped.narrow[result].expr
+              phalanx.internal.locate(total): positions =>
+                $ {
+                    val placing =
+                      plan.copy
+                        ( reductions = count,
+                          visible    = 0,
+                          located    = locating.copy(target = 'positions) )
 
-            plan.swept.lay(plain): value =>
-              // A swept lane is stored into an array of its own, which is one more
-              // collection in the loop, made for it and frozen when the loop is done.
-              val lane: Int = List.size(plan.binders)
+                    kernels[element, Unit]
+                      ( placing, arrays, targets, offsets, length, constants )
+                  }
+            }
 
-              val tag: Expr[scala.reflect.ClassTag[element]] =
-                Expr.summon[scala.reflect.ClassTag[element]].getOrElse:
-                  halt(m"the elements of this loop cannot be swept")
+        built.untyped.narrow[result].expr
 
-              val built: Expr[phalanx.internal.Swept[element]] = value match
-                // The elements of a filtered lane are packed together, and the loop gives
-                // how many there were, which is the length of what is swept.
-                case Value.Filtered(inner, condition) =>
-                  val store = Store(lane, inner, condition, 0)
+      plan.swept.lay(plain): value =>
+        // A swept lane is stored into an array of its own, which is one more
+        // collection in the loop, made for it and frozen when the loop is done.
+        val lane: Int = List.size(plan.binders)
 
-                  val packing =
-                    plan.copy
-                      ( stores     = List.append(plan.stores, store),
-                        reductions = List(Reduction.Count(condition)),
-                        visible    = 1,
-                        tuple      = false )
+        val tag: Expr[scala.reflect.ClassTag[element]] =
+          Expr.summon[scala.reflect.ClassTag[element]].getOrElse:
+            halt(m"the elements of this loop cannot be swept")
 
-                  ' {
-                      phalanx.internal.gather[element]($length, $tag): array =>
-                        $ {
-                            kernels[element, Int]
-                              ( packing,
-                                List.append(arrays, 'array),
-                                List.append(targets, 'array),
-                                List.append(offsets, '{0}),
-                                length,
-                                constants )
-                          }
+        val built: Expr[phalanx.internal.Swept[element]] = value match
+          // The elements of a filtered lane are packed together, and the loop gives
+          // how many there were, which is the length of what is swept.
+          case Value.Filtered(inner, condition) =>
+            val store = Store(lane, inner, condition, 0)
+
+            val packing =
+              plan.copy
+                ( stores     = List.append(plan.stores, store),
+                  reductions = List(Reduction.Count(condition)),
+                  visible    = 1,
+                  tuple      = false )
+
+            ' {
+                phalanx.internal.gather[element]($length, $tag): array =>
+                  $ {
+                      kernels[element, Int]
+                        ( packing,
+                          List.append(arrays, 'array),
+                          List.append(targets, 'array),
+                          List.append(offsets, '{0}),
+                          length,
+                          constants )
                     }
+              }
 
-                case other =>
-                  val store = Store(lane, other, Unset)
-                  val sweeping = plan.copy(stores = List.append(plan.stores, store))
+          case other =>
+            val store = Store(lane, other, Unset)
+            val sweeping = plan.copy(stores = List.append(plan.stores, store))
 
-                  ' {
-                      phalanx.internal.sweep[element]($length, $tag): array =>
-                        $ {
-                            kernels[element, Unit]
-                              ( sweeping,
-                                List.append(arrays, 'array),
-                                List.append(targets, 'array),
-                                List.append(offsets, '{0}),
-                                length,
-                                constants )
-                          }
+            ' {
+                phalanx.internal.sweep[element]($length, $tag): array =>
+                  $ {
+                      kernels[element, Unit]
+                        ( sweeping,
+                          List.append(arrays, 'array),
+                          List.append(targets, 'array),
+                          List.append(offsets, '{0}),
+                          length,
+                          constants )
                     }
+              }
 
-              built.untyped.narrow[result].expr
+        built.untyped.narrow[result].expr
 
     val made: Expr[result] = lets[element, result](operands[element](plan)): constants =>
       if !plan.sequential then nest(plan.binders, List(), List(), List(), List(), constants)
