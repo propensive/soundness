@@ -340,6 +340,34 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
 
           lines
 
+  // Width change: the bytes of the text, totaled as ints, so that the total does not wrap;
+  // and widened into an array of ints.
+  def sumPhalanx(): Int = text.simd(byte => byte.toInt.total)
+
+  def sumPlain(): Int =
+    var total = 0
+    var index = 0
+
+    while index < size do
+      total += text(index)
+      index += 1
+
+    total
+
+  def widePhalanx(): Int =
+    val wide: Array[Int]^{} = text.simd(byte => (byte.toInt*3).sweep)
+    wide.length
+
+  def widePlain(): Int =
+    val wide = new scala.Array[Int](size)
+    var index = 0
+
+    while index < size do
+      wide(index) = text(index)*3
+      index += 1
+
+    wide.length
+
   // A stencil: the difference of each byte from the one before it, as a delta filter makes.
   def deltaPhalanx(): Int =
     val deltas: Data = text.simd(byte => (byte - byte.earlier(1)).sweep)
@@ -380,6 +408,7 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
     assert(extremesPhalanx() == extremesPlain(), "the extremes differ")
     assert(linesPhalanx() == linesSeek(), "the counts of lines differ")
     assert(endsPhalanx() == endsSwar(), "the counts of line ends differ")
+    assert(sumPhalanx() == sumPlain(), "the totals of the bytes differ")
     assert(linesPhalanx() == newlinesPlain(), "the lines are not the newlines")
     assert(dotPhalanx() == dotPlain(), "the dot products differ")
     assert(abovePhalanx() == abovePlain(), "the counts of readings differ")
@@ -487,6 +516,24 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
     . over(Loop):
         case Loop.Phalanx => '{ phalanx.Benchmarks.endsPhalanx() }
         case Loop.Swar    => '{ phalanx.Benchmarks.endsSwar() }
+
+    bench(m"Total the bytes of 64 KiB of text as ints")
+      ( target = 1*Second,
+        baseline = Loop.Plain,
+        comparison = Baseline(compare = Min) )
+
+    . over(Loop):
+        case Loop.Phalanx => '{ phalanx.Benchmarks.sumPhalanx() }
+        case Loop.Plain   => '{ phalanx.Benchmarks.sumPlain() }
+
+    bench(m"Widen 64 KiB of bytes into ints, each tripled")
+      ( target = 1*Second,
+        baseline = Loop.Plain,
+        comparison = Baseline(compare = Min) )
+
+    . over(Loop):
+        case Loop.Phalanx => '{ phalanx.Benchmarks.widePhalanx() }
+        case Loop.Plain   => '{ phalanx.Benchmarks.widePlain() }
 
     bench(m"Take the difference of each byte of 64 KiB from the one before")
       ( target = 1*Second,

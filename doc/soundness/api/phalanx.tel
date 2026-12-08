@@ -152,6 +152,28 @@ entry .Lane   one element of a collection, in every position of a SIMD register 
   entry #<=   the condition that an element is no greater than another
   entry #>   the condition that an element is greater than another
   entry #>=   the condition that an element is no less than another
+  entry #toByte   the lane of bytes which each element is as a byte
+      A loop works in one type, and a conversion is how a collection of another takes part
+      in it. An element, a neighbor or an index is converted as it is loaded, and what a loop
+      stores is converted as it is stored into a collection of another type; an expression
+      in the middle of a loop is not. The conversion is the primitive's own: a whole number
+      too large for the type loses its upper bits, and a fraction is cut off. An element of
+      an unsigned type is converted as the number it stands for.
+
+      ```scala
+      import soundness.*
+      import codepages.utf8Codepage
+      import simdBackends.adaptiveSimd
+
+      val speech: Data = t"To be, or not to be".in[Data]
+
+      speech.simd(byte => byte.toInt.total)   // 1586, which a total of bytes would wrap
+      ```
+  entry #toShort   the lane of shorts which each element is as a short
+  entry #toInt   the lane of ints which each element is as an int
+  entry #toLong   the lane of longs which each element is as a long
+  entry #toFloat   the lane of floats which each element is as a float
+  entry #toDouble   the lane of doubles which each element is as a double
   entry #index   the position of each element, counted from where the loop began, as a lane of the same type
       It is an operand like any other lane. A position is made a number of the lane's type
       as any number is, so in a lane of bytes it wraps after 256 elements. Over a cursor or

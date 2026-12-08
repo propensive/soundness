@@ -197,8 +197,8 @@ val sevens: Data = ones.simd(x => twos.simd(y => (x + y*3).sweep))
 ### Numbers
 
 A lane is of whatever its collection holds: bytes, shorts, ints, longs, floats or doubles.
-Every lane of one loop is of the same type, and its arithmetic is that type's own, so a lane
-of ints wraps as an `Int` does:
+A loop works in one type, and its arithmetic is that type's own, so a lane of ints wraps as an
+`Int` does:
 
 ```scala
 val readings = Array.tabulate(1000)(index => (index*7919)%1000)
@@ -282,6 +282,49 @@ Out.println(lowest.inspect)
 Out.println(halved.to[List].inspect)
 Out.println(product.inspect)
 ```
+
+### Conversions
+
+A loop works in one type, which is the type of every operation in it. A collection of another
+type takes part by being converted. An element is converted as it is loaded, with `toByte`,
+`toShort`, `toInt`, `toLong`, `toFloat` or `toDouble`, which give what the same conversion of
+a number gives. So the bytes of a text can be totaled as ints, and the total does not wrap at
+eight bits:
+
+```scala
+val checksum: Int = speech.simd(byte => byte.toInt.total)
+```
+
+What a loop stores is converted as it is stored, when it is stored into a collection of
+another type than the loop works in:
+
+```scala
+val wide = Array.allocate[Int](speech.length)
+val narrow = Array.allocate[Byte](1000)
+
+speech.simd: byte =>
+  wide.simd: int =>
+    int() = byte.toInt*1000
+
+readings.simd: reading =>
+  narrow.simd: byte =>
+    byte() = (reading - 500).toByte
+```
+
+```scala fuel
+run
+##
+Out.println(checksum.inspect)
+```
+
+Those are the only conversions: of an element, a neighbor or an index as it is loaded, and of
+the whole of what is stored. An expression in the middle of a loop is not converted, so
+`a.toInt + b.toInt` is written, and not `(a + b).toInt`. An element of an unsigned type, such
+as `U8`, is converted as the number it stands for.
+
+With the Vector API, each step of such a loop takes as many elements as fit in a register of
+the widest type in it: four at a time for bytes and ints, where a register holds sixteen bytes
+or four ints.
 
 ### Filtering
 
@@ -430,6 +473,7 @@ row  `&`, `|`, `^`, `~`  lanes of whole numbers  a lane
 row  `==`, `!=`, `<`, `<=`, `>`, `>=`  lanes  a condition
 row  `&&`, `||`, `!`  conditions  a condition
 row  `if`…`then`…`else`  a condition and two lanes  a lane, chosen element by element
+row  `toByte`, `toShort`, `toInt`, `toLong`, `toFloat`, `toDouble`  an element, as it is loaded, or what is stored  a lane of that type
 row  `index`  a lane  the lane of the positions of its elements
 row  `earlier`, `later`  an element and a distance  the lane of its neighbors
 row  `filter`  a lane and a condition  the lane of the elements which satisfy the condition

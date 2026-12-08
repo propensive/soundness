@@ -77,6 +77,13 @@ object Tests extends Suite("simd", m"Phalanx tests"):
 
     if size == 0 then Unset else recur(1, lambda(0)).toByte
 
+  // The sum of what a function gives of each position.
+  def sum(size: Int)(lambda: Int => Int): Int =
+    def recur(index: Int, total: Int): Int =
+      if index >= size then total else recur(index + 1, total + lambda(index))
+
+    recur(0, 0)
+
   // The positions at which a predicate holds, in order.
   def places(size: Int)(predicate: Int => Boolean): List[Ordinal] =
     def recur(index: Int): List[Ordinal] =
@@ -994,7 +1001,7 @@ object Tests extends Suite("simd", m"Phalanx tests"):
             Array.tabulate(size)(index => (number(index)*2)%256).to[List]
       . assert(_ == List())
 
-      test(m"The bytes of a cursor are totalled as ints"):
+      test(m"The bytes of a cursor are totaled as ints"):
         partwise: (size, part) =>
           cursor(1, size, part).simd(byte => byte.toInt.total) ==
             summed(size)(one(_).toLong).toInt
@@ -1511,7 +1518,7 @@ object Backends:
 
   type Results =
     ( Int, Optional[Ordinal], Optional[Byte], List[Byte], List[Byte], Int, List[Byte],
-      List[Ordinal], Int )
+      List[Ordinal], Int, Int, List[Byte] )
 
   private def one(index: Int): Byte = Tests.element(1)(index)
 
@@ -1524,7 +1531,9 @@ object Backends:
       tally(size)(one(_) > 40),
       expected(size)(one(_) ^ 0x5a),
       Tests.places(size)(one(_) > 100),
-      tally(size)(index => one(index) > (if index + 3 < size then one(index + 3) else 0)) )
+      tally(size)(index => one(index) > (if index + 3 < size then one(index + 3) else 0)),
+      Tests.sum(size)(one(_).toInt),
+      expected(size)(one(_)*300 + 7) )
 
   def sequential(size: Int, part: Int): Results =
     import simdBackends.soundnessSimd
@@ -1536,6 +1545,9 @@ object Backends:
     val kept: Data = bytes.simd(byte => byte.filter(byte > 20).sweep)
     val output: Data = Duct.feed(bytes, Duct.simd[Byte](byte => byte ^ 0x5a))
     val found: Array[Ordinal]^{} = bytes.simd(byte => (byte > 100).positions)
+    val narrow: Array[Byte]^ = fresh(1, size)
+    bytes.simd(byte => narrow.simd(low => low() = (byte.toInt*300 + 7).toByte))
+    val narrowed: Data = Array.freeze(narrow)
 
     ( bytes.simd(byte => (byte > 40).count),
       bytes.simd(byte => (byte == 100).first),
@@ -1545,7 +1557,9 @@ object Backends:
       cursor(1, size, part).simd(byte => (byte > 40).count),
       output.to[List],
       found.to[List],
-      bytes.simd(byte => (byte > byte.later(3)).count) )
+      bytes.simd(byte => (byte > byte.later(3)).count),
+      bytes.simd(byte => byte.toInt.total),
+      narrowed.to[List] )
 
   def adaptive(size: Int, part: Int): Results =
     import simdBackends.adaptiveSimd
@@ -1557,6 +1571,9 @@ object Backends:
     val kept: Data = bytes.simd(byte => byte.filter(byte > 20).sweep)
     val output: Data = Duct.feed(bytes, Duct.simd[Byte](byte => byte ^ 0x5a))
     val found: Array[Ordinal]^{} = bytes.simd(byte => (byte > 100).positions)
+    val narrow: Array[Byte]^ = fresh(1, size)
+    bytes.simd(byte => narrow.simd(low => low() = (byte.toInt*300 + 7).toByte))
+    val narrowed: Data = Array.freeze(narrow)
 
     ( bytes.simd(byte => (byte > 40).count),
       bytes.simd(byte => (byte == 100).first),
@@ -1566,7 +1583,9 @@ object Backends:
       cursor(1, size, part).simd(byte => (byte > 40).count),
       output.to[List],
       found.to[List],
-      bytes.simd(byte => (byte > byte.later(3)).count) )
+      bytes.simd(byte => (byte > byte.later(3)).count),
+      bytes.simd(byte => byte.toInt.total),
+      narrowed.to[List] )
 
   def vector(size: Int, part: Int): Results =
     import simdBackends.jdkIncubatorVector
@@ -1578,6 +1597,9 @@ object Backends:
     val kept: Data = bytes.simd(byte => byte.filter(byte > 20).sweep)
     val output: Data = Duct.feed(bytes, Duct.simd[Byte](byte => byte ^ 0x5a))
     val found: Array[Ordinal]^{} = bytes.simd(byte => (byte > 100).positions)
+    val narrow: Array[Byte]^ = fresh(1, size)
+    bytes.simd(byte => narrow.simd(low => low() = (byte.toInt*300 + 7).toByte))
+    val narrowed: Data = Array.freeze(narrow)
 
     ( bytes.simd(byte => (byte > 40).count),
       bytes.simd(byte => (byte == 100).first),
@@ -1587,7 +1609,9 @@ object Backends:
       cursor(1, size, part).simd(byte => (byte > 40).count),
       output.to[List],
       found.to[List],
-      bytes.simd(byte => (byte > byte.later(3)).count) )
+      bytes.simd(byte => (byte > byte.later(3)).count),
+      bytes.simd(byte => byte.toInt.total),
+      narrowed.to[List] )
 
 // A collection which a loop can read, and cannot store into: it is `Vectorizable`, and has no
 // `Updatable`.

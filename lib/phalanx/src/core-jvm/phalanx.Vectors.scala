@@ -41,8 +41,8 @@ import anticipation.*
 import gigantism.*
 import vacuous.*
 
-import protointernal.{Accumulator, Comparison, Condition, Kind, Operator, Plan, Reduction, Store,
-    Value, Variable}
+import protointernal.{Accumulator, Binder, Comparison, Condition, Kind, Operator, Plan,
+    Reduction, Store, Value, Variable}
 
 // The generator of vector kernels: a plan, written as a loop of Vector API instructions over as
 // many whole vectors of the preferred width as the collections hold. It leaves `index` at the
@@ -228,9 +228,159 @@ object Vectors:
       case Condition.Inversion(inner) =>
         '{${mask(inner, lanes, constants)}.not().nn}
 
+  // How many bits an element of a kind is.
+  private def width(kind: Kind): Int = kind match
+    case Kind.Bytes                => 8
+    case Kind.Shorts               => 16
+    case Kind.Ints | Kind.Floats   => 32
+    case Kind.Longs | Kind.Doubles => 64
+
+  // How many elements a preferred vector of a kind holds.
+  private def capacity(kind: Kind)(using Quotes): Expr[Int] = kind match
+    case Kind.Bytes   => '{ByteVector.SPECIES_PREFERRED.nn.length()}
+    case Kind.Shorts  => '{ShortVector.SPECIES_PREFERRED.nn.length()}
+    case Kind.Ints    => '{IntVector.SPECIES_PREFERRED.nn.length()}
+    case Kind.Longs   => '{LongVector.SPECIES_PREFERRED.nn.length()}
+    case Kind.Floats  => '{FloatVector.SPECIES_PREFERRED.nn.length()}
+    case Kind.Doubles => '{DoubleVector.SPECIES_PREFERRED.nn.length()}
+
+  // How many elements a loop whose collections are of several kinds takes at each step: as
+  // many as a preferred vector of the widest of them holds, so that every kind has a vector
+  // of at least that many lanes; and no more than a vector of 512 bits holds of the widest,
+  // which is the largest there is a name for.
+  private def stride(kinds: List[Kind])(using Quotes): Expr[Int] =
+    def least(kinds: List[Kind]): Expr[Int] = kinds match
+      case kind :: Nil  => capacity(kind)
+      case kind :: tail => '{Math.min(${capacity(kind)}, ${least(tail)})}
+      case _            => '{1}
+
+    def widest(kinds: List[Kind], most: Int): Int = kinds match
+      case kind :: tail => widest(tail, if width(kind) > most then width(kind) else most)
+      case _            => most
+
+    '{Math.min(${least(kinds)}, ${Expr(512/widest(kinds, 8))})}
+
+  // The smallest vector of a kind which has at least a number of lanes. It is chosen from
+  // the ones which have names, by a number which is fixed for the machine, so that it is
+  // as constant to the JIT compiler as the preferred one is.
+  private def narrowest[boxed: Lucid](kind: Kind, lanes: Expr[Int])(using Quotes)
+  :   Expr[VectorSpecies[boxed]] =
+
+    val bits: Expr[Int] = '{$lanes*${Expr(width(kind))}}
+
+    def among[species: Lucid]
+      ( small: Expr[species], medium: Expr[species], large: Expr[species], huge: Expr[species] )
+    :   Term =
+
+      val chosen: Expr[species] =
+        ' {
+            if $bits <= 64 then $small else if $bits <= 128 then $medium
+            else if $bits <= 256 then $large
+            else $huge
+          }
+
+      chosen.untyped
+
+    val species: Term = kind match
+      case Kind.Bytes =>
+        among
+          ( '{ByteVector.SPECIES_64.nn},
+            '{ByteVector.SPECIES_128.nn},
+            '{ByteVector.SPECIES_256.nn},
+            '{ByteVector.SPECIES_512.nn} )
+
+      case Kind.Shorts =>
+        among
+          ( '{ShortVector.SPECIES_64.nn},
+            '{ShortVector.SPECIES_128.nn},
+            '{ShortVector.SPECIES_256.nn},
+            '{ShortVector.SPECIES_512.nn} )
+
+      case Kind.Ints =>
+        among
+          ( '{IntVector.SPECIES_64.nn},
+            '{IntVector.SPECIES_128.nn},
+            '{IntVector.SPECIES_256.nn},
+            '{IntVector.SPECIES_512.nn} )
+
+      case Kind.Longs =>
+        among
+          ( '{LongVector.SPECIES_64.nn},
+            '{LongVector.SPECIES_128.nn},
+            '{LongVector.SPECIES_256.nn},
+            '{LongVector.SPECIES_512.nn} )
+
+      case Kind.Floats =>
+        among
+          ( '{FloatVector.SPECIES_64.nn},
+            '{FloatVector.SPECIES_128.nn},
+            '{FloatVector.SPECIES_256.nn},
+            '{FloatVector.SPECIES_512.nn} )
+
+      case Kind.Doubles =>
+        among
+          ( '{DoubleVector.SPECIES_64.nn},
+            '{DoubleVector.SPECIES_128.nn},
+            '{DoubleVector.SPECIES_256.nn},
+            '{DoubleVector.SPECIES_512.nn} )
+
+    species.narrow[VectorSpecies[boxed]].expr
+
+  // A vector of one kind as the vector of another which the conversion of each element
+  // gives: the first lanes of it, as many as the two have in common. The instructions are
+  // those of the primitives' own conversions. An unsigned whole number is widened by the
+  // instruction which fills with noughts; to a float or a double, it is converted as the
+  // signed number with its bits, and then put right where that was negative, as
+  // `protointernal.converted` does with one element.
+  private def convert[origin: Lucid, target: Lucid]
+    ( vector:   Expr[Vector[origin]],
+      from:     Kind,
+      unsigned: Boolean,
+      to:       Kind,
+      species:  Expr[VectorSpecies[target]] )
+    ( using Quotes )
+  :   Expr[Vector[target]] =
+
+    def cast: Expr[Vector[target]] = '{$vector.castShape($species, 0).nn}
+
+    def extended(operator: Expr[Any]): Expr[Vector[target]] =
+      ' {
+          val conversion: VectorOperators.Conversion[origin, target] =
+            $operator.asInstanceOf[VectorOperators.Conversion[origin, target]]
+
+          $vector.convertShape(conversion, $species, 0).nn
+        }
+
+    def widened: Expr[Vector[target]] = (from, to) match
+      case (Kind.Bytes, Kind.Shorts) => extended('{VectorOperators.ZERO_EXTEND_B2S.nn})
+      case (Kind.Bytes, Kind.Ints)   => extended('{VectorOperators.ZERO_EXTEND_B2I.nn})
+      case (Kind.Bytes, Kind.Longs)  => extended('{VectorOperators.ZERO_EXTEND_B2L.nn})
+      case (Kind.Shorts, Kind.Ints)  => extended('{VectorOperators.ZERO_EXTEND_S2I.nn})
+      case (Kind.Shorts, Kind.Longs) => extended('{VectorOperators.ZERO_EXTEND_S2L.nn})
+      case (Kind.Ints, Kind.Longs)   => extended('{VectorOperators.ZERO_EXTEND_I2L.nn})
+      case _                         => cast
+
+    if !unsigned then cast
+    else if !protointernal.floating(to) then widened
+    else
+      val excess: Term =
+        if to == Kind.Floats then Expr(Math.pow(2.0, width(from).toDouble).toFloat).term
+        else Expr(Math.pow(2.0, width(from).toDouble)).term
+
+      val nought: Term = protointernal.integral(to, 0)
+
+      ' {
+          val signed: Vector[target] = $cast
+
+          val negative: VectorMask[target] =
+            signed.compare(VectorOperators.LT.nn, ${broadcast(to, species, nought)}).nn
+
+          signed.add(${broadcast(to, species, excess)}, negative).nn
+        }
+
   // Whether a vector kernel can be generated for a loop whose collections are of more
   // than one kind.
-  val widths: Boolean = false
+  val widths: Boolean = true
 
   def loop[element: Lucid]
     ( plan:         Plan,
@@ -267,6 +417,29 @@ object Vectors:
     val reads = protointernal.used(plan)
     val proceed: Expr[Boolean] = protointernal.continuing(plan, accumulators).or('{true})
 
+    // What the kernel of a loop whose collections are of more than one kind has beside a
+    // vector to work in. `lanes` is how many elements a step takes, which is as many as the
+    // widest kind's vector holds. A vector of a narrower kind may have more lanes than that,
+    // of which only the first `lanes` are the loop's: `valid` is the mask of those in the
+    // vector the loop works in, and `junk` whether it has any others. `slack` is how far
+    // beyond its step the longest vector reaches, which the loop must stop short of the end
+    // by; and `species` is the vector of each other kind.
+    case class Mixing
+      ( lanes:   Expr[Int],
+        valid:   Expr[VectorMask[boxed]],
+        junk:    Expr[Boolean],
+        slack:   Expr[Int],
+        species: List[(Kind, Term)] )
+
+    // The kinds of the collections which are not of the kind the loop works in.
+    def foreign(binders: List[Binder], found: List[Kind]): List[Kind] = binders match
+      case head :: tail =>
+        if head.kind == kind || List.has(found, head.kind) then foreign(tail, found)
+        else foreign(tail, head.kind :: found)
+
+      case _ =>
+        found
+
     // The reductions which accumulate a vector have a variable for it; the rest go straight
     // into the sequential loop's.
     def accumulate(reductions: List[Reduction], species: Expr[VectorSpecies[boxed]])
@@ -302,10 +475,38 @@ object Vectors:
       ( species:   Expr[VectorSpecies[boxed]],
         step:      Expr[Int],
         constants: List[Expr[Vector[boxed]]],
-        vectors:   List[Optional[Variable[Vector[boxed]]]] )
+        vectors:   List[Optional[Variable[Vector[boxed]]]],
+        mixing:    Optional[Mixing] )
     :   Expr[Unit] =
 
       val position = index.read
+
+      // A mask, of the lanes which are the loop's alone.
+      def confined(mask: Expr[VectorMask[boxed]]): Expr[VectorMask[boxed]] =
+        mixing.lay(mask): mixing => '{$mask.and(${mixing.valid}).nn}
+
+      // The vector of another kind than the loop works in.
+      def other(sort: Kind): Term =
+        def recur(known: List[(Kind, Term)]): Term = known match
+          case (found, term) :: tail => if found == sort then term else recur(tail)
+          case _                     => species.untyped
+
+        recur(mixing.lay(List())(_.species))
+
+      // A vector of a collection's elements, as one of the kind the loop works in: loaded
+      // as a vector of their own kind and converted, if that is another.
+      def fetched(lane: Int, array: Term, place: Expr[Int]): Expr[Vector[boxed]] =
+        val (sort, order) = protointernal.laneKind(plan, lane)
+
+        if sort == kind then '{$species.fromArray(${array.narrow[AnyRef].expr}, $place).nn}
+        else Vectors.boxed(sort).absolve match
+          case '[origin] =>
+            val from: Expr[VectorSpecies[origin]] = other(sort).narrow[VectorSpecies[origin]].expr
+
+            val loaded: Expr[Vector[origin]] =
+              '{$from.fromArray(${array.narrow[AnyRef].expr}, $place).nn}
+
+            convert[origin, boxed](loaded, sort, order, kind, species)
 
       def loads(lane: Int, arrays: List[Term], offsets: List[Expr[Int]])
       :   List[Expr[Vector[boxed]]] =
@@ -313,8 +514,7 @@ object Vectors:
         (arrays, offsets) match
           case (array :: arrays, offset :: offsets) =>
             val load: Expr[Vector[boxed]] =
-              if List.has(reads, lane)
-              then '{$species.fromArray(${array.narrow[AnyRef].expr}, $offset + $position).nn}
+              if List.has(reads, lane) then fetched(lane, array, '{$offset + $position})
               else broadcast(kind, species, protointernal.integral(kind, 0))
 
             load :: loads(lane + 1, arrays, offsets)
@@ -332,9 +532,7 @@ object Vectors:
           '{${broadcast(kind, species, first)}.addIndex(1).nn}
 
         case protointernal.Extra.Neighbor(lane, shift) =>
-          val array = List.at(arrays, lane).narrow[AnyRef].expr
-          val offset = List.at(offsets, lane)
-          '{$species.fromArray($array, $offset + $position + $shift).nn}
+          fetched(lane, List.at(arrays, lane), '{${List.at(offsets, lane)} + $position + $shift})
 
       val every: List[Expr[Vector[boxed]]] =
         List.concat
@@ -345,7 +543,7 @@ object Vectors:
         val values = List.map(plan.stores, store => vector(store.value, lanes, constants))
 
         def guard(store: Store): Expr[VectorMask[boxed]] =
-          store.condition.lay('{$species.maskAll(true).nn})(mask(_, lanes, constants))
+          confined(store.condition.lay('{$species.maskAll(true).nn})(mask(_, lanes, constants)))
 
         val guards: List[Expr[VectorMask[boxed]]] = List.map(plan.stores, guard)
 
@@ -362,13 +560,52 @@ object Vectors:
                   val offset = List.at(offsets, store.lane)
                   val place: Term = '{$offset + $position}.untyped
 
+                  val (sort, _) = protointernal.laneKind(plan, store.lane)
+
                   val write: Expr[Unit] = List.at(targets, store.lane).lay('{()}): array =>
-                    def placed: Term =
-                      if store.condition.absent
-                      then concrete(kind, value).call("intoArray".tt)(array, place)
+                    def whole: Term = concrete(kind, value).call("intoArray".tt)(array, place)
+
+                    def partial: Term =
+                      concrete(kind, value).call("intoArray".tt)(array, place, guard.untyped)
+
+                    // A store into a collection of another kind is of the vector converted
+                    // to that kind, under the same lanes of it. Its mask is made again from
+                    // the bits of the one the loop works in, since the two vectors need not
+                    // have as many lanes as each other.
+                    def elsewhere(mixing: Mixing): Term = Vectors.boxed(sort).absolve match
+                      case '[target] =>
+                        val into: Expr[VectorSpecies[target]] =
+                          other(sort).narrow[VectorSpecies[target]].expr
+
+                        val suited: Expr[Vector[target]] =
+                          convert[boxed, target](value, kind, plan.unsigned, sort, into)
+
+                        val reach: Expr[VectorMask[target]] =
+                          '{VectorMask.fromLong($into, $guard.toLong()).nn}
+
+                        val all: Expr[Unit] =
+                          concrete[target](sort, suited).call("intoArray".tt)(array, place)
+                          . narrow[Unit].expr
+
+                        val some: Expr[Unit] =
+                          concrete[target](sort, suited)
+                          . call("intoArray".tt)(array, place, reach.untyped)
+                          . narrow[Unit].expr
+
+                        if store.condition.present then some.untyped
+                        else '{if $into.length() > ${mixing.lanes} then $some else $all}.untyped
+
+                    // A store by a loop whose vectors may have lanes which are not its own
+                    // is of its own lanes alone, which the guard has been confined to.
+                    def simply: Term = if store.condition.absent then whole else partial
+
+                    def placed: Term = mixing.lay(simply): mixing =>
+                      if sort != kind then elsewhere(mixing)
+                      else if store.condition.present then partial
                       else
-                        concrete(kind, value)
-                        . call("intoArray".tt)(array, place, guard.untyped)
+                        val all: Expr[Unit] = whole.narrow[Unit].expr
+                        val some: Expr[Unit] = partial.narrow[Unit].expr
+                        '{if ${mixing.junk} then $some else $all}.untyped
 
                     // The elements which are kept are brought to the front of the vector,
                     // and the whole of it is stored after those kept before. What follows
@@ -393,8 +630,12 @@ object Vectors:
             def sieved(value: Value, neutral: Term): Expr[Vector[boxed]] =
               val operand = vector(value, lanes, constants)
 
-              protointernal.sifted(value).lay(operand): condition =>
-                val only = mask(condition, lanes, constants)
+              // The lanes which are not the loop's own are left out as a filter's are.
+              val only: Optional[Expr[VectorMask[boxed]]] =
+                protointernal.sifted(value).lay(mixing.let(_.valid)): condition =>
+                  confined(mask(condition, lanes, constants))
+
+              only.lay(operand): only =>
                 '{${broadcast(kind, species, neutral)}.blend($operand, $only).nn}
 
             def updates
@@ -441,20 +682,24 @@ object Vectors:
 
                     case Reduction.Count(condition) =>
                       accumulator.put:
-                        '{$current + ${mask(condition, lanes, constants)}.trueCount()}
+                        '{$current + ${confined(mask(condition, lanes, constants))}.trueCount()}
 
                     case Reduction.Exists(condition) =>
                       ' {
                           if $current == 0 then
-                            val hit: Int = ${mask(condition, lanes, constants)}.firstTrue()
+                            val hit: Int =
+                              ${confined(mask(condition, lanes, constants))}.firstTrue()
+
                             if hit < $step then ${accumulator.put('{$base + $position + hit + 1})}
                         }
 
                     case Reduction.Forall(condition) =>
                       ' {
                           if $current == 0 then
-                            val hit: Int =
-                              ${mask(condition, lanes, constants)}.not().nn.firstTrue()
+                            val unmet: VectorMask[boxed] =
+                              ${confined('{${mask(condition, lanes, constants)}.not().nn})}
+
+                            val hit: Int = unmet.firstTrue()
 
                             if hit < $step then ${accumulator.put('{$base + $position + hit + 1})}
                         }
@@ -462,13 +707,17 @@ object Vectors:
                     case Reduction.First(condition) =>
                       ' {
                           if $current < 0 then
-                            val hit: Int = ${mask(condition, lanes, constants)}.firstTrue()
+                            val hit: Int =
+                              ${confined(mask(condition, lanes, constants))}.firstTrue()
+
                             if hit < $step then ${accumulator.put('{$base + $position + hit})}
                         }
 
                     case Reduction.Last(condition) =>
                       ' {
-                          val hit: Int = ${mask(condition, lanes, constants)}.lastTrue()
+                          val hit: Int =
+                            ${confined(mask(condition, lanes, constants))}.lastTrue()
+
                           if hit >= 0 then ${accumulator.put('{$base + $position + hit})}
                         }
 
@@ -483,7 +732,7 @@ object Vectors:
             val placed: List[Expr[Unit]] = plan.located.lay(List()): locating =>
               locating.target.lay(List()): target =>
                 val found: Expr[Int] = List.at(accumulators, locating.slot).count
-                val bits = '{${mask(locating.condition, lanes, constants)}.toLong()}
+                val bits = '{${confined(mask(locating.condition, lanes, constants))}.toLong()}
                 List('{phalanx.internal.scatter($bits, $base + $position, $target, $found)})
 
             protointernal.sequence:
@@ -494,9 +743,15 @@ object Vectors:
     // Whether there is another whole vector to take. A loop which reads neighbors ahead of
     // the position stops as far short of the end as they reach, and one which reads them
     // behind it did not begin at the start, so its vectors are not counted from there.
-    def more(bound: Expr[Int], step: Expr[Int]): Expr[Boolean] =
-      plan.margin.lay('{${index.read} < $bound}): (behind, ahead) =>
+    def more(bound: Expr[Int], step: Expr[Int], mixing: Optional[Mixing]): Expr[Boolean] =
+      def reaching: Expr[Boolean] = plan.margin.lay('{${index.read} < $bound}): (behind, ahead) =>
         '{${index.read} + $step <= $length - $ahead}
+
+      // A loop whose vectors are of several kinds stops short of the end by as much as the
+      // longest of them reaches beyond a step, too.
+      mixing.lay(reaching): mixing =>
+        val ahead: Expr[Int] = plan.margin.lay('{0})(_(1))
+        '{${index.read} + $step + ${mixing.slack} <= $length - $ahead}
 
     // What the vector accumulators hold goes into the sequential loop's when the vectors run
     // out.
@@ -536,23 +791,75 @@ object Vectors:
         case _ =>
           List()
 
-    ' {
-        val species: VectorSpecies[boxed] = ${preferred[boxed](kind)}
-        val step: Int = species.length()
-        val bound: Int = species.loopBound($length)
+    def looping
+      ( species: Expr[VectorSpecies[boxed]],
+        step:    Expr[Int],
+        bound:   Expr[Int],
+        mixing:  Optional[Mixing] )
+    :   Expr[Unit] =
 
-        $ {
-            val broadcasts: List[Expr[Vector[boxed]]] =
-              List.map(constants, constant => broadcast(kind, 'species, constant.untyped))
+      val broadcasts: List[Expr[Vector[boxed]]] =
+        List.map(constants, constant => broadcast(kind, species, constant.untyped))
 
-            protointernal.lets[Vector[boxed], Unit](broadcasts): constants =>
-              accumulate(plan.reductions, 'species): vectors =>
+      protointernal.lets[Vector[boxed], Unit](broadcasts): constants =>
+        accumulate(plan.reductions, species): vectors =>
+          ' {
+              while ${more(bound, step, mixing)} && $proceed do
+                ${iteration(species, step, constants, vectors, mixing)}
+                ${index.assign('{${index.read} + $step})}
+
+              ${protointernal.sequence(settle(plan.reductions, accumulators, vectors))}
+            }
+
+    // The vector of each other kind, and the lanes of the longest of them all.
+    def others(kinds: List[Kind], lanes: Expr[Int], done: List[(Kind, Term)], longest: Expr[Int])
+      ( body: (List[(Kind, Term)], Expr[Int]) => Expr[Unit] )
+    :   Expr[Unit] =
+
+      kinds match
+        case sort :: tail =>
+          Vectors.boxed(sort).absolve match
+            case '[other] =>
+              protointernal.let[VectorSpecies[other], Unit](narrowest[other](sort, lanes)):
+                species =>
+                  others
+                    ( tail,
+                      lanes,
+                      (sort, species.untyped) :: done,
+                      '{Math.max($longest, $species.length())} )
+                    ( body )
+
+        case _ =>
+          body(done, longest)
+
+    if !protointernal.mixed(plan) then
+      ' {
+          val species: VectorSpecies[boxed] = ${preferred[boxed](kind)}
+          val step: Int = species.length()
+          val bound: Int = species.loopBound($length)
+          ${looping('species, 'step, 'bound, Unset)}
+        }
+    else
+      val kinds: List[Kind] = foreign(plan.binders, List())
+
+      ' {
+          val lanes: Int = ${stride(kind :: kinds)}
+          val species: VectorSpecies[boxed] = ${narrowest[boxed](kind, 'lanes)}
+          val valid: VectorMask[boxed] = species.indexInRange(0, lanes).nn
+          val junk: Boolean = species.length() > lanes
+
+          $ {
+              others(kinds, 'lanes, List(), '{species.length()}): (species0, longest) =>
                 ' {
-                    while ${more('bound, 'step)} && $proceed do
-                      ${iteration('species, 'step, constants, vectors)}
-                      ${index.assign('{${index.read} + step})}
+                    val slack: Int = $longest - lanes
 
-                    ${protointernal.sequence(settle(plan.reductions, accumulators, vectors))}
+                    $ {
+                        looping
+                          ( 'species,
+                            'lanes,
+                            '{0},
+                            Mixing('lanes, 'valid, 'junk, 'slack, species0) )
+                      }
                   }
-          }
-      }
+            }
+        }
