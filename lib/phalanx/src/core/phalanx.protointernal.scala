@@ -158,7 +158,15 @@ object protointernal:
     case Both(left: Scan, right: Scan)
   // A collection in the loop, with its instance, and whether the loop stores into it, which
   // is known once the whole of the loop has been read.
-  case class Binder(collection: Term, instance: Term, updater: Optional[Term] = Unset)
+  // Its elements are of a kind of their own, which need not be the one the loop works in:
+  // they are converted to that as they are loaded, and from it as they are stored.
+  case class Binder
+    ( collection: Term,
+      instance:   Term,
+      updater:    Optional[Term] = Unset,
+      kind:       Kind           = Kind.Bytes,
+      unsigned:   Boolean        = false,
+      lane:       Optional[Type] = Unset )
 
   case class Plan
     ( kind:       Kind,
@@ -243,9 +251,9 @@ object protointernal:
           case _ =>
             false
 
-    // The kind of the lane which a binder's lambda takes, which must be that of every lane
-    // of the loop.
-    def admit(parameter: Type, position: Term): Unit =
+    // What the elements of a lane are, from its type: the primitive they are, whether they
+    // are ordered as unsigned numbers, and their type if it is not that primitive.
+    def classify(parameter: Type, position: Term): (Kind, Boolean, Optional[Type]) =
       def refuse(): Nothing =
         val message =
           m"""
@@ -255,42 +263,69 @@ object protointernal:
 
         halt(151, 4, message, position.position)
 
-      def mixed(): Nothing =
-        halt(151, 4, m"the lanes of one loop must all be of the same type", position.position)
+      if parameter <:< Type[Lane[Byte]] then (Kind.Bytes, false, Unset)
+      else if parameter <:< Type[Lane[Short]] then (Kind.Shorts, false, Unset)
+      else if parameter <:< Type[Lane[Int]] then (Kind.Ints, false, Unset)
+      else if parameter <:< Type[Lane[Long]] then (Kind.Longs, false, Unset)
+      else if parameter <:< Type[Lane[Float]] then (Kind.Floats, false, Unset)
+      else if parameter <:< Type[Lane[Double]] then (Kind.Doubles, false, Unset)
+      else
+        // A lane of any other type is one of a primitive, if its type has an instance to
+        // say which, and how it is ordered.
+        val lane: Type = parameter.widen.dealias.arguments match
+          case head :: Nil => head
+          case _           => refuse()
 
-      val found: Kind =
-        if parameter <:< Type[Lane[Byte]] then Kind.Bytes
-        else if parameter <:< Type[Lane[Short]] then Kind.Shorts
-        else if parameter <:< Type[Lane[Int]] then Kind.Ints
-        else if parameter <:< Type[Lane[Long]] then Kind.Longs
-        else if parameter <:< Type[Lane[Float]] then Kind.Floats
-        else if parameter <:< Type[Lane[Double]] then Kind.Doubles
-        else
-          // A lane of any other type is one of a primitive, if its type has an instance to
-          // say which, and how it is ordered.
-          val lane: Type = parameter.arguments match
-            case head :: Nil => head
-            case _           => refuse()
+        val (form, order) = broadcast(lane).or(refuse())
+        (form, order, lane)
 
-          val (form, order) = broadcast(lane).or(refuse())
+    // A loop works in one type: every operation in it is that type's. It is the type of the
+    // first lane which the loop does anything with, and every lane after it must be of the
+    // same. A collection of another type takes part by being converted, as it is loaded or
+    // as it is stored into.
+    def work(term: Term): Unit =
+      val (found, order, lane) = classify(term.tpe.widen, term)
 
-          def same(known: Type): Boolean = known <:< lane && lane <:< known
-          if kind.present && !laneType.lay(false)(same(_)) then mixed()
+      def same(known: Type): Boolean = lane.lay(false): lane => known <:< lane && lane <:< known
 
-          laneType = lane
-          unsigned = order
-          form
+      if kind.absent then
+        kind = found
+        unsigned = order
+        laneType = lane
+      else if kind.lay(false)(_ != found) || laneType.lay(lane.present)(!same(_)) then
+        val message =
+          m"""
+            the lanes of one loop must all be of the same type where they are used, and this
+            one is not of the type the loop works in: convert each element as it is loaded,
+            as in `x.toInt`, and what is stored as it is stored, as in `x() = y.toByte`
+          """
 
-      if kind.lay(false)(_ != found) || kind.present && laneType.present != broadcastable(parameter)
-      then mixed()
+        halt(151, 4, message, term.position)
 
-      kind = found
+    // The kind which a conversion gives, if a method is one.
+    def conversion(name: Text): Optional[Kind] = name.s match
+      case "toByte"   => Kind.Bytes
+      case "toShort"  => Kind.Shorts
+      case "toInt"    => Kind.Ints
+      case "toLong"   => Kind.Longs
+      case "toFloat"  => Kind.Floats
+      case "toDouble" => Kind.Doubles
+      case _          => Unset
 
-    // Whether a lane's type is a primitive's, or a `Broadcastable` type's.
-    def broadcastable(parameter: Type): Boolean =
-      !(parameter <:< Type[Lane[Byte]]) && !(parameter <:< Type[Lane[Short]]) &&
-        !(parameter <:< Type[Lane[Int]]) && !(parameter <:< Type[Lane[Long]]) &&
-        !(parameter <:< Type[Lane[Float]]) && !(parameter <:< Type[Lane[Double]])
+    // Whether a term is something a kernel loads: an element of a collection, a neighbor
+    // of one, or its position. Those are what can be converted as they are loaded.
+    def loaded(term: Term): Boolean = term match
+      case ident: Term.Ident =>
+        lane(ident).present
+
+      case Term.Apply(Term.Select(receiver, name), _) =>
+        (name.s == "earlier" || name.s == "later") && lane(strip(receiver)).present
+
+      case Term.Select(receiver, name) =>
+        name.s == "index" && lane(strip(receiver)).present
+
+      case _ =>
+        false
 
     // An operand which is the same in every lane, and so is evaluated before the loop. A
     // literal is made a value of the lanes' type, if it is one; anything else must be of that
@@ -363,9 +398,40 @@ object protointernal:
       case other =>
         other
 
+    // A value, which is of the type the loop works in; or a conversion to that type of
+    // something a kernel loads, which is of its collection's.
     def value(term: Term): Value =
       val stripped = strip(term)
 
+      stripped match
+        case Term.Select(receiver, name) if laned(receiver) && conversion(name).present =>
+          val inner: Term = strip(receiver)
+          val (before, _, _) = classify(inner.tpe.widen, inner)
+
+          // A conversion of a lane to the type it has already is no conversion.
+          val idle: Boolean =
+            conversion(name).lay(false)(_ == before) && inner.tpe.widen <:< stripped.tpe.widen
+
+          if loaded(inner) then
+            work(stripped)
+            read(inner)
+          else if idle then
+            value(inner)
+          else
+            val message =
+              m"""
+                only an element of a collection can be converted, as it is loaded: write
+                `a.toInt + b.toInt`, and not `(a + b).toInt`; or convert what is stored, as in
+                `x() = (a + b).toInt`
+              """
+
+            halt(151, 4, message, stripped.position)
+
+        case _ =>
+          if laned(stripped) then work(stripped)
+          read(stripped)
+
+    def read(stripped: Term): Value =
       stripped match
         case Term.Apply(Term.Select(receiver, name), argument)
         if laned(receiver) && name.s == "filter" =>
@@ -400,7 +466,7 @@ object protointernal:
 
         // Every lane of a loop is at the same position, so whose index it is does not matter.
         case Term.Select(receiver, name) if laned(receiver) && name.s == "index" =>
-          whole(receiver)
+          if lane(strip(receiver)).absent then whole(receiver)
 
           if duct then
             val message = m"the lambda of a duct cannot use the position of an element"
@@ -474,6 +540,10 @@ object protointernal:
           condition(inner)
 
         case Term.Apply(Term.Select(receiver, name), argument) if laned(receiver) =>
+          // What is compared is read first, since it may be what says how the loop's
+          // elements are ordered.
+          val left: Value = whole(receiver)
+
           val comparison: Comparison = name.s match
             case "==" => Comparison.Equal
             case "!=" => Comparison.Unequal
@@ -485,7 +555,7 @@ object protointernal:
             case _ =>
               halt(151, 1, m"the operation $name cannot make a mask", stripped.position)
 
-          Condition.Compare(comparison, whole(receiver), whole(argument))
+          Condition.Compare(comparison, left, whole(argument))
 
         case Term.Apply(Term.Select(receiver, name), argument) if masked(receiver) =>
           name.s match
@@ -546,7 +616,21 @@ object protointernal:
       stripped match
         case Term.Apply(Term.Select(receiver, name), argument)
         if name.s == "update" && lane(strip(receiver)).present =>
-          lane(strip(receiver)).let(store(_, value(argument), guard, stripped))
+          val operand: Term = strip(argument)
+
+          // What is stored may be converted to its collection's type as it is stored: the
+          // value is then what is converted, in the type the loop works in.
+          val stored: Value = operand match
+            case Term.Select(inner, name)
+            if laned(inner) && conversion(name).present && !loaded(strip(inner)) =>
+              value(inner)
+
+            case _ =>
+              // A store of an operand alone is in the type of what it is stored into.
+              if !laned(operand) && kind.absent then work(strip(receiver))
+              value(operand)
+
+          lane(strip(receiver)).let(store(_, stored, guard, stripped))
           true
 
         case Term.If(test, affirmative, negative) if stripped.tpe <:< Type[Unit] =>
@@ -670,10 +754,10 @@ object protointernal:
 
       inner match
         case Term.Lambda(parameter :: Nil, inner) =>
-          admit(parameter.info, collection)
+          val (form, order, lane) = classify(parameter.info, collection)
           val parts = instance.tpe <:< Type[Vectorizable.Sequential]
 
-          if parts && laneType.present then
+          if parts && (form != Kind.Bytes || lane.present) then
             val message = m"a source which arrives in parts is one of bytes"
             halt(151, 7, message, collection.position)
 
@@ -684,7 +768,7 @@ object protointernal:
             halt(151, 7, message, collection.position)
 
           sequential = parts
-          binders = List.append(binders, Binder(collection, instance))
+          binders = List.append(binders, Binder(collection, instance, Unset, form, order, lane))
           parameters = List.append(parameters, parameter)
           body(inner)
 
@@ -695,11 +779,13 @@ object protointernal:
     // stored into the second, the output.
     def stage(lambda: Term): Unit = strip(lambda) match
       case Term.Lambda(parameter :: Nil, inner) =>
-        admit(parameter.info, lambda)
+        val (form, _, lane) = classify(parameter.info, lambda)
 
-        if kind.lay(true)(_ != Kind.Bytes) || laneType.present then
+        if form != Kind.Bytes || lane.present then
           val message = m"only lanes of bytes can be compiled into a duct so far"
           halt(151, 8, message, lambda.position)
+
+        kind = Kind.Bytes
 
         parameters = List(parameter)
 
@@ -738,6 +824,16 @@ object protointernal:
       case head :: tail => head.lane == lane || stored(lane, tail)
       case _            => false
 
+    // A loop which does nothing with its lanes works in the type of its first collection.
+    if kind.absent then binders match
+      case first :: _ =>
+        kind = first.kind
+        unsigned = first.unsigned
+        laneType = first.lane
+
+      case _ =>
+        ()
+
     val sort: Kind = kind.or(halt(151, 1, m"this loop over lanes has no collection"))
 
     // A loop which reads the neighbors of an element reads its collection at positions it
@@ -773,9 +869,11 @@ object protointernal:
 
     // A collection which is stored into is lent to the loop by its `Updatable` instance, which
     // is looked for only now that the loop is known to store into it.
-    def updater(collection: Term): Term =
+    def updater(binder: Binder): Term =
+      val collection: Term = binder.collection
+
       collection.tpe.widen.absolve match
-        case '[collection] => laneType.or(element(sort)).absolve match
+        case '[collection] => binder.lane.or(element(binder.kind)).absolve match
           case '[element] =>
             Expr.summon[Updatable.For[collection, element]].map(_.untyped).getOrElse:
               val message =
@@ -789,7 +887,7 @@ object protointernal:
     def written(binders: List[Binder], lane: Int): List[Binder] = binders match
       case head :: tail =>
         val binder: Binder =
-          if stored(lane, stores) then head.copy(updater = updater(head.collection)) else head
+          if stored(lane, stores) then head.copy(updater = updater(head)) else head
 
         binder :: written(tail, lane + 1)
 
@@ -976,7 +1074,7 @@ object protointernal:
           vectors.run()
         }
 
-    plan.dispatch match
+    if !Vectors.widths && mixed(plan) then kernel(false) else plan.dispatch match
       case Dispatch.Sequential => kernel(false)
       case Dispatch.Vector     => vectors
 
@@ -1303,6 +1401,117 @@ object protointernal:
     case Kind.Shorts => '{${term.narrow[Short].expr}.toInt}.untyped
     case _           => term
 
+  // The kind of the elements of a kernel's lane of some number, and whether they are
+  // unsigned: those of its collection, or, of a lane which the loop has made for what it
+  // sweeps, those the loop works in.
+  def laneKind(plan: Plan, lane: Int): (Kind, Boolean) =
+    def recur(binders: List[Binder], index: Int): (Kind, Boolean) = binders match
+      case head :: tail => if index == 0 then (head.kind, head.unsigned) else recur(tail, index - 1)
+      case _            => (plan.kind, plan.unsigned)
+
+    recur(plan.binders, lane)
+
+  // Whether any collection of a loop is of another kind than the loop works in.
+  def mixed(plan: Plan): Boolean =
+    def recur(binders: List[Binder]): Boolean = binders match
+      case head :: tail => head.kind != plan.kind || recur(tail)
+      case _            => false
+
+    recur(plan.binders)
+
+  // A value of one kind as the value of another which its conversion gives: what `toInt` and
+  // the rest give of a primitive, which is what the vector instructions give too. An
+  // unsigned whole number is converted as the number it stands for. To a float or a double,
+  // an unsigned int or long is converted as the signed number with its bits, and then, if
+  // that was negative, put right by adding the two to the power of its width which it is
+  // short by: the instructions have no other way, and the two kernels must agree to the last
+  // bit.
+  def converted(from: Kind, unsigned: Boolean, to: Kind, term: Term)(using Quotes): Term =
+    // Every whole number is a long, from which it is narrowed or made a float as it would
+    // have been from the type it was.
+    def whole(wide: Expr[Long]): Term = to match
+      case Kind.Bytes   => '{$wide.toByte}.untyped
+      case Kind.Shorts  => '{$wide.toShort}.untyped
+      case Kind.Ints    => '{$wide.toInt}.untyped
+      case Kind.Longs   => wide.untyped
+      case Kind.Floats  => '{$wide.toFloat}.untyped
+      case Kind.Doubles => '{$wide.toDouble}.untyped
+
+    if from == to then term else from match
+      case Kind.Bytes =>
+        val byte = term.narrow[Byte].expr
+        whole(if unsigned then '{$byte & 0xffL} else '{$byte.toLong})
+
+      case Kind.Shorts =>
+        val short = term.narrow[Short].expr
+        whole(if unsigned then '{$short & 0xffffL} else '{$short.toLong})
+
+      case Kind.Ints =>
+        val int = term.narrow[Int].expr
+
+        if !unsigned then whole('{$int.toLong}) else to match
+          case Kind.Floats =>
+            val righted =
+              ' {
+                  val signed: Float = $int.toFloat
+                  if $int < 0 then signed + 4294967296.0f else signed
+                }
+
+            righted.untyped
+
+          case Kind.Doubles =>
+            '{$int.toDouble + (if $int < 0 then 4294967296.0 else 0.0)}.untyped
+
+          case _ =>
+            whole('{$int & 0xffffffffL})
+
+      case Kind.Longs =>
+        val long = term.narrow[Long].expr
+
+        if !unsigned then whole(long) else to match
+          case Kind.Floats =>
+            val righted =
+              ' {
+                  val signed: Float = $long.toFloat
+                  if $long < 0L then signed + 18446744073709551616.0f else signed
+                }
+
+            righted.untyped
+
+          case Kind.Doubles =>
+            val righted =
+              ' {
+                  val signed: Double = $long.toDouble
+                  if $long < 0L then signed + 18446744073709551616.0 else signed
+                }
+
+            righted.untyped
+
+          case _ =>
+            whole(long)
+
+      case Kind.Floats =>
+        val float = term.narrow[Float].expr
+
+        to match
+          case Kind.Bytes   => '{$float.toInt.toByte}.untyped
+          case Kind.Shorts  => '{$float.toInt.toShort}.untyped
+          case Kind.Ints    => '{$float.toInt}.untyped
+          case Kind.Longs   => '{$float.toLong}.untyped
+          case Kind.Floats  => term
+          case Kind.Doubles => '{$float.toDouble}.untyped
+
+      case Kind.Doubles =>
+        val double = term.narrow[Double].expr
+
+        to match
+          case Kind.Bytes   => '{$double.toInt.toByte}.untyped
+          case Kind.Shorts  => '{$double.toInt.toShort}.untyped
+          case Kind.Ints    => '{$double.toInt}.untyped
+          case Kind.Longs   => '{$double.toLong}.untyped
+          case Kind.Floats  => '{$double.toFloat}.untyped
+          case Kind.Doubles => term
+
   // An element as a value which can be compared, and accumulated as a least or a greatest,
   // with the comparisons of its accumulated type: itself, widened, if it is signed. An
   // unsigned byte or short is the number it stands for, which an `Int` has room for; an
@@ -1483,14 +1692,23 @@ object protointernal:
     val kind = plan.kind
     val nothing: Expr[element] = integral(kind, 0).narrow[element].expr
 
+    // An element of a collection, as a value of the kind the loop works in: converted, if
+    // its collection is of another.
+    def fetch(lane: Int, array: Term, place: Expr[Int]): Expr[element] =
+      val (source, order) = laneKind(plan, lane)
+
+      protointernal.element(source).absolve match
+        case '[source] =>
+          val loaded: Term = '{${array.narrow[scala.Array[source]].expr}($place)}.untyped
+          converted(source, order, kind, loaded).narrow[element].expr
+
     def loads(lane: Int, arrays: List[Term], offsets: List[Expr[Int]])
     :   List[Expr[element]] =
 
       (arrays, offsets) match
         case (array :: arrays, offset :: offsets) =>
           val load: Expr[element] =
-            if !List.has(reads, lane) then nothing
-            else '{${array.narrow[scala.Array[element]].expr}($offset + $index)}
+            if !List.has(reads, lane) then nothing else fetch(lane, array, '{$offset + $index})
 
           load :: loads(lane + 1, arrays, offsets)
 
@@ -1503,12 +1721,14 @@ object protointernal:
         positional(kind, '{$base + $index}).narrow[element].expr
 
       case Extra.Neighbor(lane, shift) =>
-        val array = List.at(arrays, lane).narrow[scala.Array[element]].expr
+        val array = List.at(arrays, lane)
         val offset = List.at(offsets, lane)
 
         ' {
             val place: Int = $index + $shift
-            if place >= 0 && place < $length then $array($offset + place) else $nothing
+
+            if place >= 0 && place < $length then ${fetch(lane, array, '{$offset + place})}
+            else $nothing
           }
 
     val every: List[Expr[element]] =
@@ -1533,9 +1753,12 @@ object protointernal:
                 val offset = List.at(offsets, store.lane)
 
                 val write: Expr[Unit] = List.at(targets, store.lane).lay('{()}): target =>
-                  // The array's own `update`, which is what `array(place) = value` is.
+                  // The array's own `update`, which is what `array(place) = value` is, of
+                  // the value as one of the kind of the collection it is stored into.
                   def put(place: Expr[Int]): Expr[Unit] =
-                    target.call("update".tt)(place.untyped, value.untyped).narrow[Unit].expr
+                    val (sort, _) = laneKind(plan, store.lane)
+                    val suited: Term = converted(kind, plan.unsigned, sort, value.untyped)
+                    target.call("update".tt)(place.untyped, suited).narrow[Unit].expr
 
                   def placed: Expr[Unit] =
                     if store.condition.absent then put('{$offset + $index})
@@ -1744,7 +1967,9 @@ object protointernal:
       case Scan.Either(left, right) => uniform(left, expected) && uniform(right, expected)
       case Scan.Both(left, right)   => uniform(left, expected) && uniform(right, expected)
 
-    if List.size(plan.stores) > 0 || plan.kind != Kind.Bytes then Unset else
+    // A word is eight bytes of a collection, so a loop which works in bytes by converting a
+    // collection of something else has no words to scan.
+    if List.size(plan.stores) > 0 || plan.kind != Kind.Bytes || mixed(plan) then Unset else
       val found = all(plan.reductions)
       if uniform(found, scanned(found)) then found else Unset
 
@@ -1977,30 +2202,32 @@ object protointernal:
         case _ =>
           '{false}
 
-    def sources(lane: Int, arrays: List[Term]): List[Expr[scala.Array[element]]] =
+    // The arrays, with a copy in place of each whose neighbors are read and which turns out
+    // to be one the loop stores into. Each is an array of its own collection's elements.
+    def sources(lane: Int, arrays: List[Term], done: List[Term])
+      ( body: List[Term] => Expr[result] )
+    :   Expr[result] =
+
       arrays match
-        case array0 :: tail =>
-          val array: Expr[scala.Array[element]] = array0.narrow[scala.Array[element]].expr
+        case array :: tail =>
+          if !tapped(lane, plan.extras) then sources(lane + 1, tail, array :: done)(body) else
+            protointernal.element(laneKind(plan, lane)(0)).absolve match
+              case '[form] =>
+                val typed: Expr[scala.Array[form]] = array.narrow[scala.Array[form]].expr
+                val aliased: Expr[Boolean] = shared(array.narrow[AnyRef].expr, targets)
 
-          val source: Expr[scala.Array[element]] =
-            if !tapped(lane, plan.extras) then array else
-              val aliased: Expr[Boolean] = shared(array0.narrow[AnyRef].expr, targets)
-              '{if $aliased then $array.clone() else $array}
-
-          source :: sources(lane + 1, tail)
+                let[scala.Array[form], result]('{if $aliased then $typed.clone() else $typed}):
+                  source => sources(lane + 1, tail, source.untyped :: done)(body)
 
         case _ =>
-          List()
+          body(reversed(done, List()))
 
     if List.size(distances(plan.extras)) == 0 then body(plan, arrays) else
       lets[Int, result](distances(plan.extras)): shifts =>
         lets[Int, result](List(reach(shifts, true), reach(shifts, false))): margins =>
-          lets[scala.Array[element], result](sources(0, arrays)): arrays =>
+          sources(0, arrays, List()): arrays =>
             val margin = (List.at(margins, 0), List.at(margins, 1))
-
-            body
-              ( plan.copy(extras = evaluated(plan.extras, shifts), margin = margin),
-                List.map(arrays, _.untyped) )
+            body(plan.copy(extras = evaluated(plan.extras, shifts), margin = margin), arrays)
 
   private def assemble[element: Lucid, result: Lucid](plan: Plan)(using Quotes): Expr[result] =
     def least(lengths: List[Expr[Int]]): Expr[Int] = lengths match
@@ -2032,60 +2259,63 @@ object protointernal:
                 List.append(lengths, length),
                 constants )
 
-          // A collection of a `Broadcastable` type lends an array of that type, which is an
-          // array of the primitive the type is: the loop reads it as one.
+          // A collection lends an array of its own elements, which need not be those the
+          // loop works in. If they are of a `Broadcastable` type, the array is one of the
+          // primitive which that type is, and the loop reads it as one.
+          def lending(exclusive: Boolean): Term = protointernal.element(binder.kind).absolve match
+            case '[form] =>
+              def plain: Term =
+                if exclusive then
+                  val lambda =
+                    ' {
+                        (array: scala.Array[form]^, offset: Int, length: Int) =>
+                          ${within('array.untyped, 'array.untyped, 'offset, 'length)}
+                      }
+
+                  lambda.untyped
+                else
+                  val lambda =
+                    ' {
+                        (array: scala.Array[form], offset: Int, length: Int) =>
+                          ${within('array.untyped, Unset, 'offset, 'length)}
+                      }
+
+                  lambda.untyped
+
+              def viewed(lane: Type): Term = lane.absolve match
+                case '[lane] =>
+                  if exclusive then
+                    val lambda =
+                      ' {
+                          (array: scala.Array[lane]^, offset: Int, length: Int) =>
+                            val view: scala.Array[form]^ = array.asInstanceOf[scala.Array[form]^]
+                            ${within('view.untyped, 'view.untyped, 'offset, 'length)}
+                        }
+
+                    lambda.untyped
+                  else
+                    val lambda =
+                      ' {
+                          (array: scala.Array[lane], offset: Int, length: Int) =>
+                            val view: scala.Array[form] = array.asInstanceOf[scala.Array[form]]
+                            ${within('view.untyped, Unset, 'offset, 'length)}
+                        }
+
+                    lambda.untyped
+
+              binder.lane.lay(plain)(viewed(_))
+
           def reading: Expr[result] =
-            def plain: Term =
-              val lambda =
-                ' {
-                    (array: scala.Array[element], offset: Int, length: Int) =>
-                      ${within('array.untyped, Unset, 'offset, 'length)}
-                  }
+            Term.Apply
+              ( binder.instance.call("lend".tt, Type[result])(binder.collection),
+                lending(false) )
 
-              lambda.untyped
-
-            def viewed(lane: Type): Term = lane.absolve match
-              case '[lane] =>
-                val lambda =
-                  ' {
-                      (array: scala.Array[lane], offset: Int, length: Int) =>
-                        val view: scala.Array[element] = array.asInstanceOf[scala.Array[element]]
-                        ${within('view.untyped, Unset, 'offset, 'length)}
-                    }
-
-                lambda.untyped
-
-            val lambda: Term = plan.lane.lay(plain)(viewed(_))
-
-            Term.Apply(binder.instance.call("lend".tt, Type[result])(binder.collection), lambda)
             . narrow[result].expr
 
           binder.updater.lay(reading): updater =>
-            def plain: Term =
-              val lambda =
-                ' {
-                    (array: scala.Array[element]^, offset: Int, length: Int) =>
-                      ${within('array.untyped, 'array.untyped, 'offset, 'length)}
-                  }
+            Term.Apply
+              ( updater.call("entrust".tt, Type[result])(binder.collection), lending(true) )
 
-              lambda.untyped
-
-            def viewed(lane: Type): Term = lane.absolve match
-              case '[lane] =>
-                val lambda =
-                  ' {
-                      (array: scala.Array[lane]^, offset: Int, length: Int) =>
-                        val view: scala.Array[element]^ =
-                          array.asInstanceOf[scala.Array[element]^]
-
-                        ${within('view.untyped, 'view.untyped, 'offset, 'length)}
-                    }
-
-                lambda.untyped
-
-            val lambda: Term = plan.lane.lay(plain)(viewed(_))
-
-            Term.Apply(updater.call("entrust".tt, Type[result])(binder.collection), lambda)
             . narrow[result].expr
 
         case _ =>
@@ -2191,9 +2421,8 @@ object protointernal:
     val made: Expr[result] = lets[element, result](operands[element](plan)): constants =>
       if !plan.sequential then nest(plan.binders, List(), List(), List(), List(), constants)
       else
-        // A source which arrives in parts is one of bytes.
-        val bytes: List[Expr[Byte]] = List.map(constants, _.untyped.narrow[Byte].expr)
-        relay[result](plan, bytes)
+        // A source which arrives in parts is one of bytes, whatever the loop works in.
+        relay[element, result](plan, constants)
 
     // The permit which a sum of floats or doubles needed is named in the loop, so that the
     // import which supplied it is seen to be used.
@@ -2225,12 +2454,12 @@ object protointernal:
   // its own, which begin as what the loop has accumulated so far and are stored back when the
   // stretch is done. It gives the number of elements it has taken, which is all of them unless
   // the loop has found everything it was searching for.
-  private def part
+  private def part[element: Lucid]
     ( plan:      Plan,
       array:     Expr[scala.Array[Byte]],
       offset:    Expr[Int],
       length:    Expr[Int],
-      constants: List[Expr[Byte]],
+      constants: List[Expr[element]],
       carried:   List[Accumulator],
       base:      Variable[Int],
       vector:    Boolean )
@@ -2260,7 +2489,7 @@ object protointernal:
             taken
           }
 
-      window[Byte, Int]
+      window[element, Int]
         ( plan, List(array.untyped), List(Unset), List(offset), length, constants, accumulators,
           base.read, vector )
         ( conclusion )
@@ -2268,7 +2497,8 @@ object protointernal:
   // The loop over a source which arrives in parts: what it accumulates is carried from one
   // part to the next, with the number of elements seen so far, and becomes the loop's result
   // when the source has no more parts or the loop needs none.
-  private def relay[result: Lucid](plan: Plan, constants: List[Expr[Byte]])(using Quotes)
+  private def relay[element: Lucid, result: Lucid](plan: Plan, constants: List[Expr[element]])
+    ( using Quotes )
   :   Expr[result] =
 
     plan.binders match
@@ -2280,7 +2510,8 @@ object protointernal:
                   (array: scala.Array[Byte], offset: Int, length: Int) =>
                     $ {
                         chosen[Int](plan, 'length): vector =>
-                          part(plan, 'array, 'offset, 'length, constants, carried, base, vector)
+                          part[element]
+                            ( plan, 'array, 'offset, 'length, constants, carried, base, vector )
                       }
                 }
 
@@ -2290,7 +2521,7 @@ object protointernal:
 
             ' {
                 $relayed
-                ${outcome[Byte, result](plan, carried, base.read)}
+                ${outcome[element, result](plan, carried, base.read)}
               }
 
       case _ =>

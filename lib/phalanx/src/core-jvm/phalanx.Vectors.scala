@@ -228,6 +228,10 @@ object Vectors:
       case Condition.Inversion(inner) =>
         '{${mask(inner, lanes, constants)}.not().nn}
 
+  // Whether a vector kernel can be generated for a loop whose collections are of more
+  // than one kind.
+  val widths: Boolean = false
+
   def loop[element: Lucid]
     ( plan:         Plan,
       arrays:       List[Term],

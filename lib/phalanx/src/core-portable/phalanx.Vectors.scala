@@ -42,6 +42,10 @@ import vacuous.*
 object Vectors:
   val generated: Boolean = false
 
+  // Whether a vector kernel can be generated for a loop whose collections are of more
+  // than one kind.
+  val widths: Boolean = false
+
   def loop[element: Lucid]
     ( plan:         protointernal.Plan,
       arrays:       List[Term],

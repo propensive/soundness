@@ -115,6 +115,22 @@ sealed abstract class Lane[element]:
   @targetName("greaterOrEqual")
   def >= (right: element): Mask
 
+  // The lane of another type which each element is as a number of that type: what the same
+  // conversion of the element gives, so a whole number which is too large for the type loses
+  // its upper bits, and a fraction is cut off. An element of a type which is unsigned is
+  // converted as the number it stands for.
+  //
+  // A loop works in one type, and these are how a collection of another takes part in it. An
+  // element is converted as it is loaded, `bytes.simd(b => b.toInt.total)`, which here keeps
+  // the total from wrapping at eight bits; and what a loop stores is converted as it is
+  // stored, `x() = (a + b).toByte`. Nothing else is converted.
+  def toByte: Lane[Byte]
+  def toShort: Lane[Short]
+  def toInt: Lane[Int]
+  def toLong: Lane[Long]
+  def toFloat: Lane[Float]
+  def toDouble: Lane[Double]
+
   // The position of each element, counted from where the loop began, as a lane of the same
   // type as this one: `x() = x.index` numbers the elements of a collection. It wraps, or is
   // rounded, as any number that large is when it is made a number of that type, so a lane of
