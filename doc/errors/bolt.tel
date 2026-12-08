@@ -1480,3 +1480,39 @@ project s soundness
       variant 14 timeout
       variant 15 key
       variant 16 storage
+
+  subdivision 151 phalanx
+    error 1
+      summary  A loop body cannot be compiled into a loop over lanes
+      source lib/phalanx/src/core/phalanx.protointernal.scala
+    error 2
+      summary  A lane leaves its loop
+      source lib/phalanx/src/core/phalanx.protointernal.scala
+    error 3
+      summary  An operand does not suit the lanes of its loop
+      source lib/phalanx/src/core/phalanx.protointernal.scala
+    error 4
+      summary  The lanes of a loop are not of a type it can be compiled for
+      source lib/phalanx/src/core/phalanx.protointernal.scala
+    error 5
+      summary  A lane cannot be stored into
+      source lib/phalanx/src/core/phalanx.protointernal.scala
+    error 6
+      summary  A loop does not give a result it can
+      source lib/phalanx/src/core/phalanx.protointernal.scala
+    error 7
+      summary  A source which arrives in parts is asked for more than it can give
+      source lib/phalanx/src/core/phalanx.protointernal.scala
+    error 8
+      summary  The lambda of a duct is not one a duct can be made from
+      source lib/phalanx/src/core/phalanx.protointernal.scala
+    error 9
+      summary  A total of floats or doubles needs a permit
+      source lib/phalanx/src/core/phalanx.protointernal.scala
+    error 10
+      summary  A loop has no backend it can be compiled for
+      source lib/phalanx/src/core/phalanx.protointernal.scala
+    error 11
+      summary  A neighbor cannot be read
+      source lib/phalanx/src/core/phalanx.protointernal.scala
+

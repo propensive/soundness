@@ -248,10 +248,10 @@ object protointernal:
               doubles, and no others
             """
 
-          halt(message, position.position)
+          halt(151, 4, message, position.position)
 
       if kind.lay(false)(_ != found)
-      then halt(m"the lanes of one loop must all be of the same type", position.position)
+      then halt(151, 4, m"the lanes of one loop must all be of the same type", position.position)
 
       kind = found
 
@@ -259,7 +259,8 @@ object protointernal:
     // literal is made a value of the lanes' type, if it is one; anything else must be of that
     // type already.
     def constant(term: Term): Value =
-      val sort: Kind = kind.or(halt(m"this loop over lanes has no collection", term.position))
+      val sort: Kind = kind.or:
+        halt(151, 1, m"this loop over lanes has no collection", term.position)
 
       def whole(value: Long): Term =
         val fits: Boolean = sort match
@@ -268,8 +269,9 @@ object protointernal:
           case Kind.Ints   => value >= Int.MinValue && value <= Int.MaxValue
           case _           => true
 
-        if !fits
-        then halt(m"the value $value does not fit in a lane of ${plural(sort)}", term.position)
+        if !fits then
+          val message = m"the value $value does not fit in a lane of ${plural(sort)}"
+          halt(151, 3, message, term.position)
 
         integral(sort, value)
 
@@ -278,7 +280,8 @@ object protointernal:
         case Kind.Doubles => Expr(value).term
 
         case _ =>
-          halt(m"a lane of ${plural(sort)} cannot hold a number with a fraction", term.position)
+          val message = m"a lane of ${plural(sort)} cannot hold a number with a fraction"
+          halt(151, 3, message, term.position)
 
       val operand: Term = term match
         case Term.Literal(value: Byte)   => whole(value.toLong)
@@ -297,7 +300,7 @@ object protointernal:
                 ${element(sort).show}, and this one is of type ${other.tpe.widen.show}
               """
 
-            halt(message, other.position)
+            halt(151, 3, message, other.position)
 
           other
 
@@ -309,7 +312,7 @@ object protointernal:
     def whole(term: Term): Value = value(term) match
       case Value.Filtered(_, _) =>
         val message = m"a filtered lane can only be reduced, swept or stored"
-        halt(message, term.position)
+        halt(151, 6, message, term.position)
 
       case other =>
         other
@@ -334,15 +337,15 @@ object protointernal:
                 one: take the neighbor first, as in `x.earlier(1) + 1`
               """
 
-            halt(message, receiver.position)
+            halt(151, 11, message, receiver.position)
 
           if duct then
             val message = m"the lambda of a duct cannot use the neighbors of an element"
-            halt(message, stripped.position)
+            halt(151, 8, message, stripped.position)
 
           if mentions(distance) then
             val message = m"the distance to a neighbor must be the same for every element"
-            halt(message, distance.position)
+            halt(151, 11, message, distance.position)
 
           val reach: Expr[Int] = distance.narrow[Int].expr
           val shift: Expr[Int] = if name.s == "earlier" then '{-$reach} else reach
@@ -355,7 +358,7 @@ object protointernal:
 
           if duct then
             val message = m"the lambda of a duct cannot use the position of an element"
-            halt(message, stripped.position)
+            halt(151, 8, message, stripped.position)
 
           extras = List.append(extras, Extra.Position)
           Value.Extra(List.size(extras) - 1)
@@ -374,18 +377,18 @@ object protointernal:
             case "^" => Operator.Xor
 
             case _ =>
-              halt(m"the operation $name cannot make a lane", stripped.position)
+              halt(151, 1, m"the operation $name cannot make a lane", stripped.position)
 
           val fractional: Boolean = kind.lay(false)(floating(_))
 
           operator match
             case Operator.Divide if !fractional =>
               val message = m"only lanes of floats and doubles can be divided"
-              halt(message, stripped.position)
+              halt(151, 4, message, stripped.position)
 
             case Operator.And | Operator.Or | Operator.Xor if fractional =>
               val message = m"lanes of floats and doubles have no bitwise operations"
-              halt(message, stripped.position)
+              halt(151, 4, message, stripped.position)
 
             case _ =>
               ()
@@ -398,7 +401,7 @@ object protointernal:
         case Term.Select(receiver, name) if laned(receiver) && name.s == "unary_~" =>
           if kind.lay(false)(floating(_)) then
             val message = m"lanes of floats and doubles have no bitwise operations"
-            halt(message, stripped.position)
+            halt(151, 4, message, stripped.position)
 
           Value.Complement(whole(receiver))
 
@@ -406,9 +409,11 @@ object protointernal:
           Value.Blend(condition(test), whole(affirmative), whole(negative))
 
         case other =>
-          if mentions(other)
-          then halt(m"this expression cannot be compiled into a loop over lanes", other.position)
-          else constant(other)
+          if mentions(other) then
+            val message = m"this expression cannot be compiled into a loop over lanes"
+            halt(151, 1, message, other.position)
+
+          constant(other)
 
     def condition(term: Term): Condition =
       val stripped = strip(term)
@@ -416,7 +421,7 @@ object protointernal:
       stripped match
         case ident: Term.Ident if ident.symbol.lay(false)(find(conditions, _).present) =>
           ident.symbol.let(find(conditions, _)).or:
-            halt(m"this condition cannot be read", stripped.position)
+            halt(151, 1, m"this condition cannot be read", stripped.position)
 
         // The conversion which lets a mask be the condition of an `if`.
         case Term.Apply(Term.Select(_, name), inner) if name.s == "apply" && masked(inner) =>
@@ -432,7 +437,7 @@ object protointernal:
             case ">=" => Comparison.GreaterOrEqual
 
             case _ =>
-              halt(m"the operation $name cannot make a mask", stripped.position)
+              halt(151, 1, m"the operation $name cannot make a mask", stripped.position)
 
           Condition.Compare(comparison, whole(receiver), whole(argument))
 
@@ -442,13 +447,13 @@ object protointernal:
             case "||" => Condition.Disjunction(condition(receiver), condition(argument))
 
             case _ =>
-              halt(m"the operation $name cannot make a mask", stripped.position)
+              halt(151, 1, m"the operation $name cannot make a mask", stripped.position)
 
         case Term.Select(receiver, name) if masked(receiver) && name.s == "unary_!" =>
           Condition.Inversion(condition(receiver))
 
         case other =>
-          halt(m"this condition cannot be compiled into a loop over lanes", other.position)
+          halt(151, 1, m"this condition cannot be compiled into a loop over lanes", other.position)
 
     def reduction(term: Term): Optional[Reduction] = strip(term) match
       case Term.Select(receiver, name) if laned(receiver) => name.s match
@@ -477,7 +482,7 @@ object protointernal:
         case _            => false
 
       if guard.absent && unconditional(stores)
-      then halt(m"this lane has already been stored into", term.position)
+      then halt(151, 5, m"this lane has already been stored into", term.position)
 
       // A filtered lane is stored where its condition holds.
       value match
@@ -530,7 +535,7 @@ object protointernal:
       else values = (symbol, value(body)) :: values
 
     def reduce(found: List[Reduction], several: Boolean, term: Term): Unit =
-      if reduced then halt(m"a loop can give only one result", term.position)
+      if reduced then halt(151, 6, m"a loop can give only one result", term.position)
       reduced = true
       reductions = found
       tuple = several
@@ -559,18 +564,19 @@ object protointernal:
             body.let(define(symbol, _))
 
           case inner: Term =>
-            if !statement(inner, Unset)
-            then halt(m"this statement cannot be compiled into a loop over lanes", inner.position)
+            if !statement(inner, Unset) then
+              val message = m"this statement cannot be compiled into a loop over lanes"
+              halt(151, 1, message, inner.position)
 
           case other =>
-            halt(m"only a value can be defined in a loop over lanes", term.position)
+            halt(151, 1, m"only a value can be defined in a loop over lanes", term.position)
 
         body(last)
 
       case Term.Select(receiver, name) if laned(receiver) && name.s == "sweep" =>
         if sequential then
           val message = m"the elements of a source which arrives in parts cannot be swept"
-          halt(message, term.position)
+          halt(151, 7, message, term.position)
 
         reduce(List(), false, term)
         swept = value(receiver)
@@ -581,7 +587,7 @@ object protointernal:
           val message =
             m"the positions in a source which arrives in parts cannot be made into an array"
 
-          halt(message, term.position)
+          halt(151, 7, message, term.position)
 
         reduce(List(), false, term)
         located = condition(receiver)
@@ -600,7 +606,7 @@ object protointernal:
 
         elements.foreach: element =>
           val next: Reduction = reduction(element).or:
-            halt(m"every element of a loop's result must be a reduction", element.position)
+            halt(151, 6, m"every element of a loop's result must be a reduction", element.position)
 
           found = List.append(found, next)
 
@@ -625,7 +631,7 @@ object protointernal:
             val message =
               m"a source which arrives in parts must be the only collection of its loop"
 
-            halt(message, collection.position)
+            halt(151, 7, message, collection.position)
 
           sequential = parts
           binders = List.append(binders, Binder(collection, instance))
@@ -633,7 +639,7 @@ object protointernal:
           body(inner)
 
         case other =>
-          halt(m"a loop over lanes must be written as a lambda", lambda.position)
+          halt(151, 1, m"a loop over lanes must be written as a lambda", lambda.position)
 
     // The lambda of a duct: its parameter is the first lane, the input, and what it gives is
     // stored into the second, the output.
@@ -641,29 +647,31 @@ object protointernal:
       case Term.Lambda(parameter :: Nil, inner) =>
         admit(parameter.info, lambda)
 
-        if kind.lay(true)(_ != Kind.Bytes)
-        then halt(m"only lanes of bytes can be compiled into a duct so far", lambda.position)
+        if kind.lay(true)(_ != Kind.Bytes) then
+          val message = m"only lanes of bytes can be compiled into a duct so far"
+          halt(151, 8, message, lambda.position)
 
         parameters = List(parameter)
 
         val made: Value = body(inner).or:
-          halt(m"the lambda of a duct must give a lane, the element of its output", inner.position)
+          val message = m"the lambda of a duct must give a lane, the element of its output"
+          halt(151, 8, message, inner.position)
 
         if reduced || List.size(stores) > 0 || sifted(made).present then
           val message = m"the lambda of a duct can only give the element of its output"
-          halt(message, inner.position)
+          halt(151, 8, message, inner.position)
 
         stores = List(Store(1, made, Unset))
 
       case other =>
-        halt(m"a duct over lanes must be written as a lambda", lambda.position)
+        halt(151, 8, m"a duct over lanes must be written as a lambda", lambda.position)
 
     val escaped: Optional[Value] =
       if duct then
         stage(tree)
         Unset
       else
-        marker(tree).lay(halt(m"this loop over lanes cannot be read")):
+        marker(tree).lay(halt(151, 1, m"this loop over lanes cannot be read")):
           (collection, instance, lambda) => bind(collection, instance, lambda)
 
     if escaped.present then
@@ -673,14 +681,14 @@ object protointernal:
           `(x + y).sweep`, or store it into a lane, as in `x() = x + y`
         """
 
-      halt(message, tree.position)
+      halt(151, 2, message, tree.position)
 
     // The collections which the loop writes are those whose lanes it stores into.
     def stored(lane: Int, stores: List[Store]): Boolean = stores match
       case head :: tail => head.lane == lane || stored(lane, tail)
       case _            => false
 
-    val sort: Kind = kind.or(halt(m"this loop over lanes has no collection"))
+    val sort: Kind = kind.or(halt(151, 1, m"this loop over lanes has no collection"))
 
     // A loop which reads the neighbors of an element reads its collection at positions it
     // has passed, or has yet to reach. A source which arrives in parts has only the part it
@@ -692,7 +700,7 @@ object protointernal:
           val message =
             m"a source which arrives in parts does not have the neighbors of an element to read"
 
-          halt(message, tree.position)
+          halt(151, 7, message, tree.position)
 
         if stored(lane, stores) then
           val message =
@@ -701,7 +709,7 @@ object protointernal:
               same loop: store into another collection
             """
 
-          halt(message, tree.position)
+          halt(151, 5, message, tree.position)
 
         neighborly(tail)
 
@@ -726,7 +734,7 @@ object protointernal:
                   read it, but it is not `Updatable`
                 """
 
-              halt(message, collection.position)
+              halt(151, 5, message, collection.position)
 
     def written(binders: List[Binder], lane: Int): List[Binder] = binders match
       case head :: tail =>
@@ -754,7 +762,7 @@ object protointernal:
             vector loop changes: import `simdPermits.permitReassociation` to allow it
           """
 
-        halt(message, tree.position)
+        halt(151, 9, message, tree.position)
 
     // The least or the greatest of a filtered lane is nothing if no element satisfied the
     // condition, so each has a count of those which did, after the reductions the loop gives.
@@ -857,7 +865,7 @@ object protointernal:
             with `simdBackends.adaptiveSimd` or `simdBackends.soundnessSimd`
           """
 
-        halt(message, term.position)
+        halt(151, 10, message, term.position)
     else
       val message =
         m"""
@@ -866,7 +874,7 @@ object protointernal:
           `simdBackends.soundnessSimd`, and not one which is known only when the loop runs
         """
 
-      halt(message, term.position)
+      halt(151, 10, message, term.position)
 
   // The kernel which a loop runs. The vector one is the body of a class of its own, which is
   // loaded only when it runs. Where the backend has generated both, the vector one runs if
@@ -1798,8 +1806,8 @@ object protointernal:
     // The distances of the neighbors, in the order of the extras they are among.
     def distances(extras: List[Extra]): List[Expr[Int]] = extras match
       case Extra.Neighbor(_, shift) :: tail => shift :: distances(tail)
-      case _ :: tail                         => distances(tail)
-      case _                                 => List()
+      case _ :: tail                        => distances(tail)
+      case _                                => List()
 
     def evaluated(extras: List[Extra], shifts: List[Expr[Int]]): List[Extra] =
       (extras, shifts) match
@@ -1822,8 +1830,8 @@ object protointernal:
 
     def tapped(lane: Int, extras: List[Extra]): Boolean = extras match
       case Extra.Neighbor(source, _) :: tail => source == lane || tapped(lane, tail)
-      case _ :: tail                          => tapped(lane, tail)
-      case _                                  => false
+      case _ :: tail                         => tapped(lane, tail)
+      case _                                 => false
 
     def shared
       ( array: Expr[scala.Array[element]], targets: List[Optional[Expr[scala.Array[element]^]]] )
@@ -1970,7 +1978,7 @@ object protointernal:
 
         val tag: Expr[scala.reflect.ClassTag[element]] =
           Expr.summon[scala.reflect.ClassTag[element]].getOrElse:
-            halt(m"the elements of this loop cannot be swept")
+            halt(151, 6, m"the elements of this loop cannot be swept")
 
         val built: Expr[phalanx.internal.Swept[element]] = value match
           // The elements of a filtered lane are packed together, and the loop gives
@@ -2123,4 +2131,4 @@ object protointernal:
               }
 
       case _ =>
-        halt(m"this loop over lanes has no collection")
+        halt(151, 1, m"this loop over lanes has no collection")

@@ -989,6 +989,12 @@ object Tests extends Suite("simd", m"Phalanx tests"):
         . map(_.message.toString.contains("a lane cannot leave its loop"))
       . assert(_ == List(true))
 
+      test(m"A refusal carries the code of its error"):
+        demilitarize:
+          data(1, 8).simd(byte => byte + 1)
+        . map(_.message.toString.contains("151.2"))
+      . assert(_ == List(true))
+
       test(m"A lane cannot be stored into twice"):
         demilitarize:
           val bytes: Array[Byte]^ = fresh(1, 8)
