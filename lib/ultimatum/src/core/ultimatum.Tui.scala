@@ -396,16 +396,16 @@ object Tui:
 
     // Insert immediately before `reference` (by identity); appends if it is absent.
     def insertBefore(reference: Pane, pane: Pane): Unit = alter: panes =>
-      val index = panes.indexWhere(_ eq reference)
+      val index = panes.indexWhere(Universal.eq(_, reference))
       if index < 0 then panes :+ pane else place(panes, index, pane)
 
     // Insert immediately after `reference` (by identity); appends if it is absent.
     def insertAfter(reference: Pane, pane: Pane): Unit = alter: panes =>
-      val index = panes.indexWhere(_ eq reference)
+      val index = panes.indexWhere(Universal.eq(_, reference))
       if index < 0 then panes :+ pane else place(panes, index + 1, pane)
 
     // Remove `reference` (by identity), if present.
-    def remove(reference: Pane): Unit = alter(_.filter(_ ne reference))
+    def remove(reference: Pane): Unit = alter(_.filter(!Universal.eq(_, reference)))
 
   object Block:
     import profanity.*
@@ -574,8 +574,8 @@ object Tui:
       // a snapshot always refers to an absolutely-addressed present.
       snapshot = Unset
 
-      val frame = StringBuilder()
-      def emit(text: Text): Unit = frame.append(text.s)
+      val frame = TextBuilder()
+      def emit(text: Text): Unit = frame.append(text)
       val termcap = summon[Stdio].termcap
 
       emit(csi.dectcem(false))
@@ -623,7 +623,7 @@ object Tui:
       flowCursorRow = cr
       if caretVisible then emit(csi.dectcem(true))
 
-      Out.print(frame.toString.tt)
+      Out.print(frame())
 
     update def flush(): Unit =
       if anchoring == Block.Anchoring.Flow then flushInline() else flushDocked()
@@ -655,8 +655,8 @@ object Tui:
       // The whole frame is built up and emitted as ONE write, so the SIGWINCH handler's
       // size-probe sequence (which jumps the cursor to the corner and back) cannot
       // interleave between our escapes and corrupt the redraw.
-      val frame = StringBuilder()
-      def emit(text: Text): Unit = frame.append(text.s)
+      val frame = TextBuilder()
+      def emit(text: Text): Unit = frame.append(text)
 
       // `Fullscreen` takes over the alternate screen buffer for the session: enter it on
       // the first present (restored by `finish`), so the block owns a blank screen.
@@ -799,7 +799,7 @@ object Tui:
       recordSnapshot(top, columns)
       recordCaret(top, columns, h)
 
-      Out.print(frame.toString.tt)
+      Out.print(frame())
 
     // Predict the topmost screen row the previous block's residue can occupy after a
     // resize, from the observed anchor cell and the retained snapshot. Two models cover
@@ -987,8 +987,8 @@ object Tui:
       . or:
         invalidated = false
 
-        val frame = StringBuilder()
-        def emit(text: Text): Unit = frame.append(text.s)
+        val frame = TextBuilder()
+        def emit(text: Text): Unit = frame.append(text)
         val termcap = stdio.termcap
 
         emit(csi.dectcem(false))
@@ -1015,7 +1015,7 @@ object Tui:
         recordSnapshot(1, columns)
         recordCaret(1, columns, h)
 
-        Out.print(frame.toString.tt)
+        Out.print(frame())
 
     // On exit, re-show the hardware cursor; the alternate-screen wrapper around the
     // session restores the previous screen contents.
@@ -1361,7 +1361,7 @@ object Tui:
         val count = frames.length
 
         standing match
-          case Standing.Running   => frames.s.charAt(tick.index.abs%count).toString.tt
+          case Standing.Running   => frames.s.charAt(tick.index.abs%count).show
           case Standing.Succeeded => if plain then t"+" else t"✓"
           case Standing.Failed    => if plain then t"x" else t"✗"
           case Standing.Warned    => t"!"

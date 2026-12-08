@@ -48,8 +48,8 @@ import sortingAlgorithms.timsort
 private[octogenarian] object Objects:
   import Git.Error.Reason as Reason
 
-  def bytes(text: Text): Data = text.s.getBytes("UTF-8").nn.asInstanceOf[Data]
-  def text(data: Data): Text = String(data.asInstanceOf[scala.Array[Byte]], "UTF-8").nn.tt
+  def bytes(text: Text): Data = Universal.cast[Data](text.s.getBytes("UTF-8").nn)
+  def text(data: Data): Text = String(Universal.cast[scala.Array[Byte]](data), "UTF-8").nn.tt
 
   def parse(hash: Git.Hash, content: (Git.Object.Kind, Data))(using Tactic[Git.Error]): Git.Object =
     content match
@@ -120,7 +120,7 @@ private[octogenarian] object Objects:
 
   // `<mode> <name>\0<20 raw bytes>`, repeated. Read positionally through a byte buffer.
   def parseTree(data: Data): List[Git.Object.Tree.Entry] =
-    val array = data.asInstanceOf[scala.Array[Byte]]
+    val array = Universal.cast[scala.Array[Byte]](data)
     val buffer = ByteBuffer.wrap(array).nn
     val length = array.length
 
@@ -218,7 +218,7 @@ private[octogenarian] object Objects:
       if entry.mode == Git.Object.Tree.Mode.Directory then t"${entry.name}/" else entry.name
 
     def prefix(entry: Git.Object.Tree.Entry): scala.Array[Byte] =
-      bytes(t"${entry.mode.octal} ${entry.name}\u0000").asInstanceOf[scala.Array[Byte]]
+      Universal.cast[scala.Array[Byte]](bytes(t"${entry.mode.octal} ${entry.name}\u0000"))
 
     val out = java.io.ByteArrayOutputStream()
     val sorted = entries.order(sortKey(_).s)
@@ -227,7 +227,7 @@ private[octogenarian] object Objects:
       out.write(prefix(entry))
       out.write(unhex(entry.hash.text))
 
-    out.toByteArray.nn.asInstanceOf[Data]
+    Universal.cast[Data](out.toByteArray.nn)
 
   def unhex(text: Text): scala.Array[Byte] = java.util.HexFormat.of().nn.parseHex(text.s).nn
 

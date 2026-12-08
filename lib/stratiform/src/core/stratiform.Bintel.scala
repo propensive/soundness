@@ -55,15 +55,15 @@ object Bintel:
   // When viewed as BASE-256 text these are the four Greek letters
   // `β τ ε λ` — visually evocative of "binary TEL".
   val magic: Data =
-    scala.Array[Byte](0xb2.toByte, 0xc4.toByte, 0xb5.toByte, 0xbb.toByte)
-      .asInstanceOf[Array[Byte]^{}]
+    Universal.cast[Array[Byte]^{}]:
+      scala.Array[Byte](0xb2.toByte, 0xc4.toByte, 0xb5.toByte, 0xbb.toByte)
 
   // §6.2 self-contained magic number. In BASE-256 text these are the four
   // characters `β τ ε μ` — the trailing `μ` (for *monolithic*) distinguishes
   // self-contained mode from external mode's `βτελ`.
   val magicSelfContained: Data =
-    scala.Array[Byte](0xb2.toByte, 0xc4.toByte, 0xb5.toByte, 0xbc.toByte)
-      .asInstanceOf[Array[Byte]^{}]
+    Universal.cast[Array[Byte]^{}]:
+      scala.Array[Byte](0xb2.toByte, 0xc4.toByte, 0xb5.toByte, 0xbc.toByte)
 
   // The result of unframing one §6 document: the carried schema signature
   // bytes, the document-root body bytes, and the offset at which the
@@ -481,7 +481,7 @@ object Bintel:
         case _: Bintel.Error => Bintel.Error(Bintel.Error.Reason.EmbeddedSchemaUndecodable)
 
       . protect:
-          val schemaRoot = decode(schemaBody, axiom).asInstanceOf[Tel.Element.Node]
+          val schemaRoot = Universal.cast[Tel.Element.Node](decode(schemaBody, axiom))
           val baseTels   = (schemaRoot: Tel.Element).as[Tels]
           val sig        = SchemaSignature.fromElement(schemaRoot, axiom)
           (Tels.Layers.compose(baseTels), sig)
@@ -626,7 +626,7 @@ object Bintel:
           val codec = codecs.let(_(name))
           . or(abort(Bintel.Error(Bintel.Error.Reason.CodecUnresolved)))
 
-          val frozen = bytes.asInstanceOf[Data]
+          val frozen = Universal.cast[Data](bytes)
 
           codec.decode(frozen) match
             case Tel.Codec.Decoded.Failure(_) =>
@@ -773,7 +773,7 @@ object Bintel:
 
       protected def parseCarrier(reader: AnyRef): value
 
-      def parse(reader: BintelReader^): value = parseCarrier(reader.asInstanceOf[AnyRef])
+      def parse(reader: BintelReader^): value = parseCarrier(Universal.cast[AnyRef](reader))
 
   // The direct-parsing counterpart of `Bintel.read`: consumes elements
   // straight off the body bytes through a `BintelReader`, so neither the
@@ -930,7 +930,7 @@ object Bintel:
       . or(abort(Bintel.Error(Bintel.Error.Reason.CodecUnresolved)))
 
       codec.encode(value.text) match
-        case Tel.Codec.Encoded.Bytes(data) => data.asInstanceOf[scala.Array[Byte]]
+        case Tel.Codec.Encoded.Bytes(data) => Universal.cast[scala.Array[Byte]](data)
 
         case Tel.Codec.Encoded.Invalid(_) =>
           abort(Tel.Error(Tel.Error.Reason.EncodingRejected))
@@ -981,11 +981,11 @@ object Bintel:
       // java.util.Arrays.sort with a Comparator is stable — preserves
       // source order within equal-key groups.
       java.util.Arrays.sort
-        ( arr.asInstanceOf[scala.Array[AnyRef]],
-         (a: AnyRef, b: AnyRef) => Integer.compare(keyOf(a.asInstanceOf[Tel.Element]),
-                                                    keyOf(b.asInstanceOf[Tel.Element])) )
+        ( Universal.cast[scala.Array[AnyRef]](arr),
+         (a: AnyRef, b: AnyRef) => Integer.compare(keyOf(Universal.cast[Tel.Element](a)),
+                                                    keyOf(Universal.cast[Tel.Element](b))) )
 
-      arr.asInstanceOf[Array[Tel.Element]^{}]
+      Universal.cast[Array[Tel.Element]^{}](arr)
 
   // Maps each flat keyword index in `parent` to the flat index at which
   // its member begins. A `Field` occupies one slot (mapping to itself); a

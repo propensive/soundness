@@ -603,7 +603,7 @@ object protointernal:
 
           // An operand of a `Broadcastable` type is the primitive which that type is.
           if laneType.absent then other else element(sort).absolve match
-            case '[form] => '{${other.narrow[Any].expr}.asInstanceOf[form]}.untyped
+            case '[form] => '{scala.Universal.cast[form](${other.narrow[Any].expr})}.untyped
 
       val index = List.size(constants)
       constants = List.append(constants, operand)
@@ -1614,7 +1614,7 @@ object protointernal:
           found.lane.lay('{$swept.array}.untyped.narrow[Any]): lane =>
             lane.absolve match
               case '[lane] =>
-                '{$swept.array.asInstanceOf[Array[lane]^{}]}.untyped.narrow[Any]
+                '{scala.Universal.cast[Array[lane]^{}]($swept.array)}.untyped.narrow[Any]
 
         else if found.located.present then
           '{${assemble[element, phalanx.internal.Located](found)}.array}.untyped.narrow[Any]
@@ -1628,7 +1628,7 @@ object protointernal:
               found.lane.lay(made.term): lane =>
                 lane.absolve match
                   case '[lane] => yielded[lane].absolve match
-                    case '[typed] => '{$made.asInstanceOf[typed]}.untyped.narrow[Any]
+                    case '[typed] => '{scala.Universal.cast[typed]($made)}.untyped.narrow[Any]
 
   // A duct whose every step is one loop: over as many elements as its input holds and its
   // output has room for, each element of the output made from the one at the same place in
@@ -1743,7 +1743,7 @@ object protointernal:
   // element, is of the type which is wide enough for the kind of the loop, and is read and
   // assigned as a term of that type.
   class Accumulator(variable: Variable[Any], val tpe: Type):
-    def count: Expr[Int] = variable.read.asInstanceOf[Expr[Int]]
+    def count: Expr[Int] = scala.Universal.cast[Expr[Int]](variable.read)
     def put(value: Expr[Int]): Expr[Unit] = variable.assign(value)
     def held(using Quotes): Term = variable.read.untyped
     def hold(value: Term)(using Quotes): Expr[Unit] = variable.assign(value.narrow[Any].expr)
@@ -1760,7 +1760,7 @@ object protointernal:
           case '[value] =>
             variable[value, result](initial.narrow[value].expr): cell =>
               accumulating(tail): rest =>
-                body(Accumulator(cell.asInstanceOf[Variable[Any]], tpe) :: rest)
+                body(Accumulator(scala.Universal.cast[Variable[Any]](cell), tpe) :: rest)
 
       case _ =>
         body(List())
@@ -2981,7 +2981,7 @@ object protointernal:
       targets match
         case target :: tail =>
           target.lay(shared(array, tail)): target =>
-            '{($array eq ${target.narrow[AnyRef].expr}) || ${shared(array, tail)}}
+            '{Universal.eq($array, ${target.narrow[AnyRef].expr}) || ${shared(array, tail)}}
 
         case _ =>
           '{false}
@@ -3078,7 +3078,7 @@ object protointernal:
                     val lambda =
                       ' {
                           (array: scala.Array[lane]^, offset: Int, length: Int) =>
-                            val view: scala.Array[form]^ = array.asInstanceOf[scala.Array[form]^]
+                            val view: scala.Array[form]^ = scala.Universal.cast[scala.Array[form]^](array)
                             ${within('view.untyped, 'view.untyped, 'offset, 'length)}
                         }
 
@@ -3087,7 +3087,7 @@ object protointernal:
                     val lambda =
                       ' {
                           (array: scala.Array[lane], offset: Int, length: Int) =>
-                            val view: scala.Array[form] = array.asInstanceOf[scala.Array[form]]
+                            val view: scala.Array[form] = scala.Universal.cast[scala.Array[form]](array)
                             ${within('view.untyped, Unset, 'offset, 'length)}
                         }
 
@@ -3159,7 +3159,7 @@ object protointernal:
               val lambda =
                 ' {
                     (array: scala.Array[lane], offset: Int, length: Int) =>
-                      val view: scala.Array[Byte] = array.asInstanceOf[scala.Array[Byte]]
+                      val view: scala.Array[Byte] = scala.Universal.cast[scala.Array[Byte]](array)
 
                       $ {
                           val lent = table.copy(array = 'view.untyped, offset = 'offset)

@@ -70,7 +70,7 @@ object Benchmarks extends Suite("ansi-bench", m"Escapade benchmarks"):
     while i < 100 do
       sb.append("the quick brown fox jumps over the lazy dog ")
       i += 1
-    val plain: Text = sb.toString.nn.tt
+    val plain: Text = Universal.toString(sb).nn.tt
     e"${Bold}(prefix) $plain ${Italic}(suffix)"
 
   // A "many small spans" Teletype: each word styled differently.

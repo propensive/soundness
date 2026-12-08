@@ -53,4 +53,4 @@ given inlineStyle: (Css.Style is Attributive to Whatwg.Css) = _ -> _.text
 package cssBindings:
   inline given checkedBinding: [name <: Label] => NotGiven[name =:= "apply"]
   =>  Attribution of name =
-    Attribution(attributeFor[name]).asInstanceOf[Attribution of name]
+    Universal.cast[Attribution of name](Attribution(attributeFor[name]))

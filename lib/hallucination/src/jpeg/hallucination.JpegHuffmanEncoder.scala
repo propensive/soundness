@@ -79,7 +79,7 @@ private[hallucination] final class JpegEncodeTable
       codeOf0(values.readUnchecked(i)) = codes(i)
       i += 1
 
-    (sizeOf0.asInstanceOf[Array[Int]^{}], codeOf0.asInstanceOf[Array[Int]^{}])
+    (Universal.cast[Array[Int]^{}](sizeOf0), Universal.cast[Array[Int]^{}](codeOf0))
 
 private[hallucination] object JpegHuffmanEncoder:
   private val LumaDcLengths: Array[Int]^{} = Array(0, 1, 5, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0)
@@ -227,4 +227,4 @@ private[hallucination] object JpegHuffmanEncoder:
 
     // The freshly-built length and value arrays are frozen zero-copy.
     JpegEncodeTable
-      ( lengths.asInstanceOf[Array[Int]^{}], huffval.slice(0, k).asInstanceOf[Array[Int]^{}] )
+      ( Universal.cast[Array[Int]^{}](lengths), Universal.cast[Array[Int]^{}](huffval.slice(0, k)) )

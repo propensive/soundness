@@ -268,7 +268,8 @@ object Tests extends Suite("diagnostics", m"Delicious Tests"):
 
     proscalaLibrary().let: lib =>
       val jars = List("scala-library.jar", "scala3-library.jar").map(lib.resolve(_).nn)
-      val classpath = LocalClasspath(jars.map { jar => Classpath.Entry.Jar(jar.toString.tt) }*)
+      val classpath =
+        LocalClasspath(jars.map { jar => Classpath.Entry.Jar(Universal.toString(jar).tt) }*)
       lazy val reifier = Reifier(classpath)
       given Imports = Imports.empty
 

@@ -35,6 +35,7 @@ package escapade
 import scala.language.experimental.pureFunctions
 
 import anticipation.*
+import gossamer.*
 import vacuous.*
 
 object TextStyle:
@@ -75,5 +76,5 @@ case class TextStyle
 
     s
 
-  def addChanges(buffer: StringBuilder, next: TextStyle, colorDepth: ColorDepth): Unit =
+  def addChanges(buffer: TextBuilder, next: TextStyle, colorDepth: ColorDepth): Unit =
     StyleWord.emitDiff(buffer, styleWord, next.styleWord, colorDepth)

@@ -66,8 +66,8 @@ object NativeTests extends Suite("git-native", m"Octogenarian native backend"):
   def run(): Unit =
 
     val scratch: Path on Local =
-      java.nio.file.Path.of(temporaryDirectory[Path on Local].encode.s).nn.toRealPath().nn.toString.tt
-      . as[Path on Local]
+      val path = java.nio.file.Path.of(temporaryDirectory[Path on Local].encode.s).nn
+      Universal.toString(path.toRealPath().nn).tt.as[Path on Local]
 
     def freshDir(): Path on Local =
       val dir = scratch / Uuid()(using capricious.Random.global).show
@@ -1225,7 +1225,9 @@ object NativeTests extends Suite("git-native", m"Octogenarian native backend"):
           val port = summon[Tcp is Allocatable].unused()
 
           val process =
-            ProcessBuilder("/usr/sbin/sshd", "-D", "-p", port.toString, "-f", sshFile(t"sshd_config").s)
+            ProcessBuilder
+              ( "/usr/sbin/sshd", "-D", "-p", port.tt.s, "-f",
+                sshFile(t"sshd_config").s )
             . start().nn
 
           def ready(attempts: Int): Boolean =

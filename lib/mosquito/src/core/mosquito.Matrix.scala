@@ -51,26 +51,26 @@ object Matrix:
   // The `Showable` sets a matrix as a multi-line grid inside stretched brackets, which inspection
   // (always one line) cannot use: rows are separated by `⫽` and elements within a row by `∣`,
   // between the corner brackets which stand in for the tall ones. Elements are visited with an
-  // index loop over `elements`, as `toString` is, so that no derivation over the frozen `Array`
-  // leaks its capture set into this instance's `text`.
+  // index loop over `elements`, so that no derivation over the frozen `Array` leaks its capture
+  // set into this instance's `text`.
   given inspectable: [element: Inspectable, matrix <: Matrix[element, ?, ?]]
   =>  matrix is Inspectable = matrix =>
 
-    val builder: StringBuilder = new StringBuilder("⌈")
+    val builder: TextBuilder = TextBuilder().append(t"⌈")
     var row = 0
 
     while row < matrix.rows do
-      if row > 0 then builder.append(" ⫽ ")
+      if row > 0 then builder.append(t" ⫽ ")
       var column = 0
 
       while column < matrix.columns do
-        if column > 0 then builder.append(" ∣ ")
-        builder.append(element.text(matrix.elements.readUnchecked(matrix.columns*row + column)).s)
+        if column > 0 then builder.append(t" ∣ ")
+        builder.append(element.text(matrix.elements.readUnchecked(matrix.columns*row + column)))
         column += 1
 
       row += 1
 
-    builder.append("⌋").toString.tt
+    builder.append(t"⌋")()
 
   given showable: [element: Showable] => Text is Measurable => Matrix[element, ?, ?] is Showable =
     matrix =>
@@ -409,7 +409,7 @@ object Matrix:
           do rows.productElement(row).asMatchable.absolve match
             case tuple: Tuple =>
               array(columnCount*row + column) =
-                tuple.productElement(column).asInstanceOf[element] )
+                Universal.cast[element](tuple.productElement(column)) )
 
 
   private def laplaceExpansion[element]
@@ -533,7 +533,7 @@ object Matrix:
       var copyIndex = 0
 
       while copyIndex < size do
-        b(copyIndex) = rhs.data.readUnchecked(copyIndex).asInstanceOf[element]
+        b(copyIndex) = Universal.cast[element](rhs.data.readUnchecked(copyIndex))
         copyIndex += 1
 
       var col = 0
@@ -836,8 +836,8 @@ class Matrix[element, rows <: Int, columns <: Int]
     val source = Array.unsafeJvm(elements)
 
     val target: scala.Array[element]^ =
-      java.lang.reflect.Array.newInstance(source.getClass.getComponentType.nn, count)
-      . asInstanceOf[scala.Array[element]^]
+      Universal.cast[scala.Array[element]^]:
+        java.lang.reflect.Array.newInstance(runtimeClass(source).getComponentType.nn, count)
 
     var i = 0
 
@@ -992,7 +992,7 @@ class Matrix[element, rows <: Int, columns <: Int]
     // The cast fixes the wildcard element type only: `sameElements` compares via `equals`,
     // which is safe across element types.
     case matrix: Matrix[?, ?, ?] =>
-      elements.stdlib.sameElements(matrix.elements.asInstanceOf[Array[element]^{}].stdlib)
+      elements.stdlib.sameElements(Universal.cast[Array[element]^{}](matrix.elements).stdlib)
 
     case _                       => false
 
@@ -1005,18 +1005,3 @@ class Matrix[element, rows <: Int, columns <: Int]
       hash = scala.util.hashing.MurmurHash3.mix(hash, elements(index).##)
 
     scala.util.hashing.MurmurHash3.finalizeHash(hash, elements.length)
-
-  // `elements.inspect` derives an `Inspectable` for `Array[element]^{}` element-wise; under capture
-  // checking in the Scala.js pipeline the derivation leaks the element's capture into the
-  // generated `text` override, so `toString` (debug output only) builds the string from the
-  // elements' own `toString`.
-  override def toString(): String =
-    val builder = StringBuilder("[")
-    var index = 0
-
-    while index < elements.length do
-      if index > 0 then builder.append(", ")
-      builder.append(elements.readUnchecked(index).toString)
-      index += 1
-
-    builder.append("]").toString

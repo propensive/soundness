@@ -280,7 +280,7 @@ extends RequestServable:
               if upgrade then streamOf(cursor) else requestBody(cursor, facts)
 
           // Neutral carrier: the spring re-lends the same single-owner stream.
-          val bodyRef: AnyRef = bodyStream.asInstanceOf[AnyRef]
+          val bodyRef: AnyRef = Universal.cast[AnyRef](bodyStream)
 
           val request =
             Http.Request
@@ -291,7 +291,7 @@ extends RequestServable:
                 head.headers,
                 new Spring[Data]:
                   def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
-                    bodyRef.asInstanceOf[Stream[Data] over Credit] )
+                    Universal.cast[Stream[Data] over Credit](bodyRef) )
 
           var upgraded = false
           var keep = keepAlive(head, facts)
@@ -338,7 +338,8 @@ extends RequestServable:
             // (memoised) blocks doesn't move the cursor, so the position delta
             // measures only what the drain itself reads.
             val drainStart = cursor.position.n0
-            val drain: (Stream[Data] over Credit)^ = bodyRef.asInstanceOf[Stream[Data] over Credit]
+            val drain: (Stream[Data] over Credit)^ = Universal.cast[Stream[Data] over Credit]
+              ( bodyRef )
             var intact = true
             var draining = true
 
@@ -393,8 +394,8 @@ extends RequestServable:
         // `Service^` does not hide the method's parameters — the same boundary idiom
         // as the per-request `bodyRef`.
         val reactor = Reactor(port, local)(handler)
-        val reactor0: AnyRef = reactor.asInstanceOf[AnyRef]
-        Service(() => reactor0.asInstanceOf[Reactor].stop(), reactor.port)
+        val reactor0: AnyRef = Universal.cast[AnyRef](reactor)
+        Service(() => Universal.cast[Reactor](reactor0).stop(), reactor.port)
 
       case _ =>
         handleSession: session ?=> session.handle(handler)
@@ -470,17 +471,17 @@ extends RequestServable:
         // types re-hide when crossed through a rim; the kernel-module-sep finding), since a
         // context-function value applies itself in any non-context-function position.
         val scope1: AnyRef ->{scope} Unit =
-          session => scope(using session.asInstanceOf[Http2Session^])
-        val scope0: AnyRef = scope1.asInstanceOf[AnyRef]
+          session => scope(using Universal.cast[Http2Session^](session))
+        val scope0: AnyRef = Universal.cast[AnyRef](scope1)
         // The (capability-typed) Loggable evidence crosses as an `AnyRef` rim too.
-        val loggable0: AnyRef = summon[(Httpd.Event is Loggable)^].asInstanceOf[AnyRef]
+        val loggable0: AnyRef = Universal.cast[AnyRef](summon[(Httpd.Event is Loggable)^])
 
         val acceptLoop = loop:
           safely(serverSocket.accept().nn).let: socket =>
             val socket0: AnyRef = socket
 
             daemon[Async.Error]:
-              val socket1 = socket0.asInstanceOf[jn.Socket]
+              val socket1 = Universal.cast[jn.Socket](socket0)
 
               try
                 socket1.setSoTimeout(idleTimeout)
@@ -490,9 +491,9 @@ extends RequestServable:
 
                 val in = socket1.getInputStream.nn
                 val out = socket1.getOutputStream.nn
-                given Httpd.Event is Loggable = loggable0.asInstanceOf[Httpd.Event is Loggable]
-                val scope2 = scope0.asInstanceOf[AnyRef => Unit]
-                val self1 = self.asInstanceOf[SocketServer]
+                given Httpd.Event is Loggable = Universal.cast[Httpd.Event is Loggable](loggable0)
+                val scope2 = Universal.cast[AnyRef => Unit](scope0)
+                val self1 = Universal.cast[SocketServer](self)
 
                 // A TLS socket may have negotiated `h2` by ALPN; force the
                 // handshake to learn the protocol, then dispatch to the native
@@ -518,12 +519,12 @@ extends RequestServable:
 
                       self1.serveConnection(handler)(in, out)
 
-                  scope2(session.asInstanceOf[AnyRef])
+                  scope2(Universal.cast[AnyRef](session))
 
               finally safely(socket1.close())
 
-        val acceptLoop0: AnyRef = acceptLoop.asInstanceOf[AnyRef]
-        val acceptTask = daemon(acceptLoop0.asInstanceOf[Loop].run())
+        val acceptLoop0: AnyRef = Universal.cast[AnyRef](acceptLoop)
+        val acceptTask = daemon(Universal.cast[Loop](acceptLoop0).run())
         val cancel: Promise[Unit] = Promise[Unit]()
 
         // The loop and its canceller run under the same supervisor; no aliased writer.

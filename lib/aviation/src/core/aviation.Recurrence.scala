@@ -127,7 +127,7 @@ object Recurrence:
               then digits.toInt
               else abort(Recurrence.Error(text))
 
-          val span = period.as[Timespan].asInstanceOf[Timespan of topic]
+          val span = Universal.cast[Timespan of topic](period.as[Timespan])
 
           Recurrence(start.as[point], span, repetitions)
 

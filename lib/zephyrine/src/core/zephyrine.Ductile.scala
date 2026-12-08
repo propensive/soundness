@@ -281,12 +281,12 @@ object Ductile:
 
             // The kernel's own index arithmetic: it takes responsibility for the bounds.
             given Unsafe = Unsafe
-            val bytes = source.unsafeRaw.asInstanceOf[scala.Array[Byte]]
+            val bytes = Universal.cast[scala.Array[Byte]](source.unsafeRaw)
             // The exclusive cast is sound for the same reason as `Conduit.put`'s:
             // the target is the stage's single-owner output buffer.
             val chars =
-              target.unsafeRaw.asInstanceOf[scala.Array[Char]]
-              . asInstanceOf[scala.Array[Char]^]
+              Universal.cast[scala.Array[Char]^]:
+                Universal.cast[scala.Array[Char]](target.unsafeRaw)
 
             if staging.position == 0 then
               // Fast path: with no carried bytes, decode straight from the source
@@ -317,7 +317,7 @@ object Ductile:
               val targetSpace = targetInterval.size
               // The kernel's own index arithmetic: it takes responsibility for the bounds.
               given Unsafe = Unsafe
-              val chars = target.unsafeRaw.asInstanceOf[scala.Array[Char]]
+              val chars = Universal.cast[scala.Array[Char]](target.unsafeRaw)
               val out = jn.CharBuffer.wrap(chars, targetOffset, targetSpace).nn
               staging.flip()
               decode(staging, out, total, true)
@@ -380,8 +380,8 @@ object Ductile:
 
             // The kernel's own index arithmetic: it takes responsibility for the bounds.
             given Unsafe = Unsafe
-            val chars = source.unsafeRaw.asInstanceOf[scala.Array[Char]]
-            val bytes = target.unsafeRaw.asInstanceOf[scala.Array[Byte]]
+            val chars = Universal.cast[scala.Array[Char]](source.unsafeRaw)
+            val bytes = Universal.cast[scala.Array[Byte]](target.unsafeRaw)
             val copy = sourceLength.min(staging.remaining)
             staging.put(chars, sourceOffset, copy)
             staging.flip()
@@ -399,7 +399,7 @@ object Ductile:
               val targetSpace = targetInterval.size
               // The kernel's own index arithmetic: it takes responsibility for the bounds.
               given Unsafe = Unsafe
-              val bytes = target.unsafeRaw.asInstanceOf[scala.Array[Byte]]
+              val bytes = Universal.cast[scala.Array[Byte]](target.unsafeRaw)
               val out = jn.ByteBuffer.wrap(bytes, targetOffset, targetSpace).nn
               staging.flip()
               encoder.encode(staging, out, true)

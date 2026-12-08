@@ -61,8 +61,9 @@ object Job:
 
     (process, stream) =>
       process.stdin
-        ( stream.asInstanceOf[AnyRef].asInstanceOf[(Stream[Text] over Credit)^]
-          . via(hieroglyph.Codepage.system).asInstanceOf[(Stream[Data] over Credit)^] )
+        ( Universal.cast[(Stream[Data] over Credit)^]
+            ( Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream))
+              . via(hieroglyph.Codepage.system) ) )
 
 // A `Job` is a *capability*: it is the live handle to a running subprocess (its streams and
 // its lifecycle), tracked fresh from `fork()`. `Exclusive` because a subprocess's stdio has

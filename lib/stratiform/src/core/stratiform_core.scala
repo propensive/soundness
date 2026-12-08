@@ -312,7 +312,7 @@ private def documentIterator(consume parser: Tel.Parser^)(using tactic: Tactic[T
 :   Iterator[Tel]^ =
 
   new Iterator[Tel]:
-    private var document0: Tel = null.asInstanceOf[Tel]
+    private var document0: Tel = Universal.cast[Tel](null)
     private var first: Boolean = true
     private var more: Boolean = true
 

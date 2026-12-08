@@ -74,7 +74,7 @@ private[pneumatic] final class ByteSink(initial: Int = 8192) extends caps.Mutabl
   update def append(bytes: scala.Array[Byte]^{caps.any.rd}, offset: Int, count: Int): Unit =
     if count > 0 then
       reserve(count)
-      System.arraycopy(bytes.asInstanceOf[scala.Array[Byte]], offset, buffer, length0, count)
+      System.arraycopy(Universal.cast[scala.Array[Byte]](bytes), offset, buffer, length0, count)
       length0 += count
 
   update def clear(): Unit =

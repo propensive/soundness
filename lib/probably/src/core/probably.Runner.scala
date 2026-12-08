@@ -202,7 +202,7 @@ object Runner:
 
       while running do
         val job: Runnable = queue.take().nn
-        if job eq stop then running = false else job.run()
+        if Universal.eq(job, stop) then running = false else job.run()
 
     // One queued assertion of each of `enclosing` has completed; a suite whose block has
     // already exited and has nothing left pending ends now, innermost first.

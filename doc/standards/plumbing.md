@@ -33,7 +33,7 @@ row  a `match` mapping each constructor of one enum to one of another  `Enumerab
 row  `if x == sentinel then Unset else x`  `x.puncture(sentinel)`
 row  `Option` to `Optional` by hand  `.optional`
 row  `try … catch` to `Optional`  `safely`
-row  `asInstanceOf` to reach a stdlib collection  `stdlib` on the collection, as `List.stdlib`
+row  `Universal.cast` to reach a stdlib collection  `stdlib` on the collection, as `List.stdlib`
 row  shuffling between 0- and 1-based indices  `.z`, `.u`, `.n0`, `.n1`
 row  the same `tag(out, char) = out.append(char.toByte)` copied into six atomizers  one extension on `Scribe[Byte]`
 row  `given Conversion[Int, Expression] = int => Number(int.toDouble)`  an `Expression.apply(Int)` or a `Decodable`
@@ -77,7 +77,7 @@ call `Name(…)` / `new Name(…)`:
 ```
 .tt .s .nn .toString .toInt .toLong .toDouble .toByte .toChar .toList
 .toMap .toSeq .toArray .getBytes .stdlib Text(…) Array.unsafeFrozen(…)
-Array.unsafeJvm(…) asInstanceOf[…]
+Array.unsafeJvm(…) Universal.cast[…]
 ```
 
 ```tabular

@@ -48,7 +48,7 @@ object Sequence extends scala.caps.Pure:
   // `of` is a plain method, not `inline`: inline expansion of the cast inside capturing
   // lambdas crashes the capture checker's boxer (boxDeeply assertion).
   private[proscenium] def of[element](vector: sci.Vector[element]): Sequence[element] =
-    vector.asInstanceOf[Sequence[element]]
+    Universal.cast[Sequence[element]](vector)
 
   def apply[element](elements: element*): Sequence[element] = of(sci.Vector(elements*))
 
@@ -120,7 +120,7 @@ object Sequence extends scala.caps.Pure:
 
   // See `List.populated`.
   private def populated[element](vector: sci.Vector[element]): Sequence[element] & Populated =
-    vector.asInstanceOf[Sequence[element] & Populated]
+    Universal.cast[Sequence[element] & Populated](vector)
 
   def empty[element]: Sequence[element] = of(sci.Vector.empty[element])
 
@@ -175,7 +175,7 @@ object Sequence extends scala.caps.Pure:
   // crossings use the explicit, greppable bridge (`sequence.stdlib`).
 
   extension [element](sequence: Sequence[element])
-    inline def stdlib: sci.Vector[element] = sequence.asInstanceOf[sci.Vector[element]]
+    inline def stdlib: sci.Vector[element] = Universal.cast[sci.Vector[element]](sequence)
 
   // Lifting and unlifting for macros; see `List`'s companion for the full rationale
   // (public `from` splice, backticked pattern types, unlift limited to produced shapes).

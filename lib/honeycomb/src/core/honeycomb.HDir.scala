@@ -32,12 +32,13 @@
                                                                                                   */
 package honeycomb
 
+import anticipation.*
 import gossamer.*
 import prepositional.*
 import spectacular.*
 
 object HDir:
-  given showable: HDir is Showable = _.toString.show.lower
+  given showable: HDir is Showable = _.identifier.lower
   given attributive: HDir is Attributive to Whatwg.Dir = (key, value) => (key, value.show)
 
 enum HDir:

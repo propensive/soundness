@@ -141,7 +141,7 @@ private[facsimile] class CosLexer(scan: Scan^) extends scala.caps.Mutable:
     do ()
 
   private update def number(first: Int, start: Long)(using Tactic[Pdf.Error]): CosToken =
-    val text = StringBuilder()
+    val text = TextBuilder()
     text.append(first.toChar)
 
     while numeric(scan.peek) || scan.peek == 'e' || scan.peek == 'E'
@@ -152,7 +152,7 @@ private[facsimile] class CosLexer(scan: Scan^) extends scala.caps.Mutable:
 
       text.append(scan.take().toChar)
 
-    val content = text.toString
+    val content = text().s
 
     if content.indexOf('.') >= 0 || content.indexOf('e') >= 0 || content.indexOf('E') >= 0 then
       val corrected: Text = if content == "." then t"0" else content.tt

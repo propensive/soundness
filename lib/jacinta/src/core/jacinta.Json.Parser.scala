@@ -132,9 +132,9 @@ private[jacinta] object Parser:
   // exclusive type at the rim.
   private val pool: ThreadLocal[AnyRef] =
     new ThreadLocal[AnyRef]:
-      override def initialValue(): AnyRef = (new Parser).asInstanceOf[AnyRef]
+      override def initialValue(): AnyRef = Universal.cast[AnyRef](new Parser)
 
-  private[jacinta] def borrow(): Parser^ = pool.get.nn.asInstanceOf[Parser^]
+  private[jacinta] def borrow(): Parser^ = Universal.cast[Parser^](pool.get.nn)
 
   def parse(source: Data, mode: NumberMode = NumberMode.Full): Raw raises Parse.Error =
     val parser = borrow()
@@ -180,7 +180,7 @@ private[jacinta] object Parser:
     parser.holes = false
     parser.numberMode = mode
     val raw = parser.parse()
-    (raw.asInstanceOf[Json.Ast], Json.PositionIndex(parser.rootIndex.nn))
+    (Universal.cast[Json.Ast](raw), Json.PositionIndex(parser.rootIndex.nn))
 
   def parseTracked(consume input: Iterator[Data]^, mode: NumberMode)
   ( using Tactic[Parse.Error] )
@@ -192,7 +192,7 @@ private[jacinta] object Parser:
     parser.holes = false
     parser.numberMode = mode
     val raw = parser.parse()
-    (raw.asInstanceOf[Json.Ast], Json.PositionIndex(parser.rootIndex.nn))
+    (Universal.cast[Json.Ast](raw), Json.PositionIndex(parser.rootIndex.nn))
 
   def parse(consume input: (Stream[Data] over Credit)^, mode: NumberMode)
     ( using Tactic[Parse.Error] )
@@ -201,8 +201,8 @@ private[jacinta] object Parser:
     val parser = borrow()
     parser.tracking = false
     // consume-to-consume forwarding is not admitted; the hop re-asserts the transfer
-    val moved: AnyRef = input.asInstanceOf[AnyRef]
-    parser.resetStream(moved.asInstanceOf[(Stream[Data] over Credit)^])
+    val moved: AnyRef = Universal.cast[AnyRef](input)
+    parser.resetStream(Universal.cast[(Stream[Data] over Credit)^](moved))
     parser.holes = false
     parser.numberMode = mode
     parser.parse()
@@ -214,12 +214,12 @@ private[jacinta] object Parser:
     val parser = borrow()
     parser.tracking = true
     // consume-to-consume forwarding is not admitted; the hop re-asserts the transfer
-    val moved: AnyRef = input.asInstanceOf[AnyRef]
-    parser.resetStream(moved.asInstanceOf[(Stream[Data] over Credit)^])
+    val moved: AnyRef = Universal.cast[AnyRef](input)
+    parser.resetStream(Universal.cast[(Stream[Data] over Credit)^](moved))
     parser.holes = false
     parser.numberMode = mode
     val raw = parser.parse()
-    (raw.asInstanceOf[Json.Ast], Json.PositionIndex(parser.rootIndex.nn))
+    (Universal.cast[Json.Ast](raw), Json.PositionIndex(parser.rootIndex.nn))
 
 // The parser is a stateful capability: one exclusive owner per instance (guaranteed by
 // the per-thread pool), with every state-mutating method classified `update`. This unit
@@ -293,11 +293,11 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
     if tracking then
       import zephyrine.lineation.linefeedByte
       val fresh = Cursor[Data](input)
-      cursor0 = fresh.asInstanceOf[AnyRef]
+      cursor0 = Universal.cast[AnyRef](fresh)
     else
       import Lineation.untrackedData
       val fresh = Cursor[Data](input)
-      cursor0 = fresh.asInstanceOf[AnyRef]
+      cursor0 = Universal.cast[AnyRef](fresh)
 
     syncFrom()
     stringCursor = 0
@@ -311,11 +311,11 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
     if tracking then
       import zephyrine.lineation.linefeedByte
       val fresh = Cursor[Data](input)
-      cursor0 = fresh.asInstanceOf[AnyRef]
+      cursor0 = Universal.cast[AnyRef](fresh)
     else
       import Lineation.untrackedData
       val fresh = Cursor[Data](input)
-      cursor0 = fresh.asInstanceOf[AnyRef]
+      cursor0 = Universal.cast[AnyRef](fresh)
 
     syncFrom()
     stringCursor = 0
@@ -329,11 +329,11 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
     if tracking then
       import zephyrine.lineation.linefeedByte
       val fresh = Cursor[Data](input)
-      cursor0 = fresh.asInstanceOf[AnyRef]
+      cursor0 = Universal.cast[AnyRef](fresh)
     else
       import Lineation.untrackedData
       val fresh = Cursor[Data](input)
-      cursor0 = fresh.asInstanceOf[AnyRef]
+      cursor0 = Universal.cast[AnyRef](fresh)
 
     syncFrom()
     stringCursor = 0
@@ -392,7 +392,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
     val end = current.mark(using held)
 
     current.slice(start, end): (storage, off, len) =>
-      val arr = storage.asInstanceOf[scala.Array[Byte]]
+      val arr = Universal.cast[scala.Array[Byte]](storage)
       new String(arr, off, len, java.nio.charset.StandardCharsets.ISO_8859_1)
 
   protected update def appendRegionToBuffer(start: Cursor.Mark)(using held: Cursor.Held): Unit =
@@ -414,7 +414,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
           val current = cursor
 
           current.slice(start, end): (storage, off, len2) =>
-            val arr = storage.asInstanceOf[scala.Array[Byte]]
+            val arr = Universal.cast[scala.Array[Byte]](storage)
             val tmp = new scala.Array[Char](len2)
             var i = 0
 
@@ -648,7 +648,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
     var scanning = true
 
     while scanning && i <= limit - 8 do
-      val word: Long = Words.load(cells.asInstanceOf[scala.Array[Byte]], i)
+      val word: Long = Words.load(Universal.cast[scala.Array[Byte]](cells), i)
       val stops = stringStops(word)
 
       if stops == 0L then i += 8
@@ -705,7 +705,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
     var scanning = true
 
     while scanning && i <= limit - 8 do
-      val word: Long = Words.load(cells.asInstanceOf[scala.Array[Byte]], i)
+      val word: Long = Words.load(Universal.cast[scala.Array[Byte]](cells), i)
       val stops = stringStops(word)
 
       if stops == 0L then i += 8
@@ -774,7 +774,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
           val end = current.mark(using held)
 
           current.slice(region, end): (storage, off, len) =>
-            val arr = storage.asInstanceOf[scala.Array[Byte]]
+            val arr = Universal.cast[scala.Array[Byte]](storage)
 
             if len > KeyCacheMaxBytes then
               new String(arr, off, len, java.nio.charset.StandardCharsets.ISO_8859_1)
@@ -954,7 +954,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
     var state: Int = if first == 0 then NumZero else NumInt
     // Null-free: `| Null` would erase the Unscoped classifier of the union's capture.
     // `bcdValid` guards every use, matching the parser's cursor-field idiom.
-    var bcdBuilder: Bcd.Builder^ = null.asInstanceOf[Bcd.Builder^]
+    var bcdBuilder: Bcd.Builder^ = Universal.cast[Bcd.Builder^](null)
 
     // When the in-Long fast path overflows (the 16th nibble is about to be
     // appended), behavior depends on `numberMode`:
@@ -1090,10 +1090,10 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
           Bcd.packBcdLong(content, nibbles, negative)
         else
           // frozen: built fresh, immutable after return
-          Bcd.fromContent15(content, negative).asInstanceOf[Bcd]
+          Universal.cast[Bcd](Bcd.fromContent15(content, negative))
       else
         // frozen: Bcd is opaque over a post-finish-immutable array
-        bcdBuilder.finish(negative).asInstanceOf[Bcd]
+        Universal.cast[Bcd](bcdBuilder.finish(negative))
     else if bcdValid then
       if numberMode == NumberMode.Bcd then
         // BCD mode: skip the decode loop and hand back the raw in-Long BCD
@@ -1149,7 +1149,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
       // `NumberMode.Full`; `Bcd` and `Double` modes leave `bcdValid` true
       // and truncate on overflow rather than allocating a `Bcd.Builder`.
       // frozen: Bcd is opaque over a post-finish-immutable array
-      bcdBuilder.finish(negative).asInstanceOf[Bcd]
+      Universal.cast[Bcd](bcdBuilder.finish(negative))
 
   // `bcdOnly` propagates through the `Minus` recursion so that `-3.14`
   // parsed from an array context still short-circuits the Double path.
@@ -1420,7 +1420,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
       // distinguishable from objects.
       val out = new scala.Array[Any](1)
       out(0) = Json.Ast.arrayPad
-      out.asInstanceOf[Array[Any]^{}]
+      Universal.cast[Array[Any]^{}](out)
     else
       (mode: @switch) match
         case ModeBcdInt =>
@@ -1454,7 +1454,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
               arr
 
           relinquishArrayBuffer()
-          out.asInstanceOf[Array[Any]^{}]
+          Universal.cast[Array[Any]^{}](out)
 
   // Tracked-mode `parseArray`. Mirrors `parseArray` exactly but uses
   // `parseValueTracked` for children and emits a composite descriptor
@@ -1609,7 +1609,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
       if first then
         val out = new scala.Array[Any](1)
         out(0) = Json.Ast.arrayPad
-        out.asInstanceOf[Array[Any]^{}]
+        Universal.cast[Array[Any]^{}](out)
       else
         (mode: @switch) match
           case ModeBcdInt =>
@@ -1640,7 +1640,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
                 arr
 
             relinquishArrayBuffer()
-            out.asInstanceOf[Array[Any]^{}]
+            Universal.cast[Array[Any]^{}](out)
 
     emitCompositeDescriptor
       ( indexOut, indexScratch, indexEnds, startLine, startColumn, startMark )
@@ -1741,7 +1741,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
     val out = new scala.Array[Any](items.length)
     items.copyToArray(out)
     relinquishArrayBuffer()
-    out.asInstanceOf[Array[Any]^{}]
+    Universal.cast[Array[Any]^{}](out)
 
   // Tracked-mode `parseObject`. Mirrors `parseObject` exactly but captures
   // key positions, runs values through `parseValueTracked`, and emits a
@@ -1895,7 +1895,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
     relinquishIndexBuffer()
     relinquishIndexBuffer()
 
-    out.asInstanceOf[Array[Any]^{}]
+    Universal.cast[Array[Any]^{}](out)
 
   update def parse()(using Tactic[Parse.Error]): Raw =
     bom()
@@ -2102,7 +2102,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
       var scanning = true
 
       while scanning && i <= limit - 8 do
-        val word: Long = Words.load(cells.asInstanceOf[scala.Array[Byte]], i)
+        val word: Long = Words.load(Universal.cast[scala.Array[Byte]](cells), i)
         val stops = stringStops(word)
 
         if stops == 0L then i += 8
@@ -2165,7 +2165,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
       var scanning = true
 
       while scanning && i <= limit - 8 do
-        val word: Long = Words.load(cells.asInstanceOf[scala.Array[Byte]], i)
+        val word: Long = Words.load(Universal.cast[scala.Array[Byte]](cells), i)
         val stops = stringStops(word)
 
         if stops == 0L then i += 8
@@ -2517,7 +2517,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
     // find the closing quote are the packed form. Window-edge keys take the
     // general step.
     if start + 8 > limit then return Int.MinValue
-    val word0: Long = Words.load(cells.asInstanceOf[scala.Array[Byte]], start)
+    val word0: Long = Words.load(Universal.cast[scala.Array[Byte]](cells), start)
     val stops0 = stringStops(word0)
     var low = 0L
     var high = 0L
@@ -2530,7 +2530,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
       low = word0 & ((1L << (length*8)) - 1)
     else
       if start + 16 > limit then return Int.MinValue
-      val word1: Long = Words.load(cells.asInstanceOf[scala.Array[Byte]], start + 8)
+      val word1: Long = Words.load(Universal.cast[scala.Array[Byte]](cells), start + 8)
       val stops1 = stringStops(word1)
       low = word0
 
@@ -2616,7 +2616,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
     // scanning. A key at the window's edge takes the general step, exactly
     // like an escaped or oversized one.
     if start + 8 > limit then return -2L
-    val word0: Long = Words.load(cells.asInstanceOf[scala.Array[Byte]], start)
+    val word0: Long = Words.load(Universal.cast[scala.Array[Byte]](cells), start)
     val stops0 = stringStops(word0)
     var low = 0L
     var high = 0L
@@ -2631,7 +2631,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
       low = word0 & ((1L << (length*8)) - 1)
     else
       if start + 16 > limit then return -2L
-      val word1: Long = Words.load(cells.asInstanceOf[scala.Array[Byte]], start + 8)
+      val word1: Long = Words.load(Universal.cast[scala.Array[Byte]](cells), start + 8)
       val stops1 = stringStops(word1)
       low = word0
 
@@ -2696,7 +2696,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
     // scanning. A key at the window's edge takes the general step, exactly
     // like an escaped or oversized one.
     if start + 8 > limit then return -2L
-    val word0: Long = Words.load(cells.asInstanceOf[scala.Array[Byte]], start)
+    val word0: Long = Words.load(Universal.cast[scala.Array[Byte]](cells), start)
     val stops0 = stringStops(word0)
     var low = 0L
     var high = 0L
@@ -2711,7 +2711,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
       low = word0 & ((1L << (length*8)) - 1)
     else
       if start + 16 > limit then return -2L
-      val word1: Long = Words.load(cells.asInstanceOf[scala.Array[Byte]], start + 8)
+      val word1: Long = Words.load(Universal.cast[scala.Array[Byte]](cells), start + 8)
       val stops1 = stringStops(word1)
       low = word0
 
@@ -2783,7 +2783,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
     // scanning. A key at the window's edge takes the general step, exactly
     // like an escaped or oversized one.
     if start + 8 > limit then return -2L
-    val word0: Long = Words.load(cells.asInstanceOf[scala.Array[Byte]], start)
+    val word0: Long = Words.load(Universal.cast[scala.Array[Byte]](cells), start)
     val stops0 = stringStops(word0)
     var low = 0L
     var high = 0L
@@ -2798,7 +2798,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
       low = word0 & ((1L << (length*8)) - 1)
     else
       if start + 16 > limit then return -2L
-      val word1: Long = Words.load(cells.asInstanceOf[scala.Array[Byte]], start + 8)
+      val word1: Long = Words.load(Universal.cast[scala.Array[Byte]](cells), start + 8)
       val stops1 = stringStops(word1)
       low = word0
 

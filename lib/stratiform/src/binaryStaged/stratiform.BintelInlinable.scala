@@ -223,7 +223,7 @@ object BintelInlinable:
   given iterable: [collection <: Iterable, element]
   =>  ( element0: element is BintelInlinable )
   =>  ( collection[element] is BintelInlinable ) =
-    IterableInlinable[element](element0).asInstanceOf[collection[element] is BintelInlinable]
+    Universal.cast[collection[element] is BintelInlinable](IterableInlinable[element](element0))
 
 // The term-level counterpart of `Bintel.Parsable`: a typeclass whose
 // methods are macro-time code generators, mirroring `stratiform.Inlinable`

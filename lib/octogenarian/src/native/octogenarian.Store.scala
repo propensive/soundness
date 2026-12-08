@@ -37,6 +37,7 @@ import contingency.*
 import galilei.*
 import gastronomy.*
 import gossamer.*
+import inimitable.*
 import monotonous.*
 import pneumatic.*
 import prepositional.*
@@ -75,6 +76,8 @@ private[octogenarian] object Store:
   private val loaded: java.util.concurrent.ConcurrentHashMap[Text, List[Packfile]] =
     java.util.concurrent.ConcurrentHashMap()
 
+  private val mutex: Mutex = Mutex()
+
   private def packs(objects: Path on Local, relist: Boolean = false)
     ( using Tactic[Git.Error], Tactic[Io.Error] )
   :   List[Packfile] =
@@ -82,7 +85,7 @@ private[octogenarian] object Store:
     val key = objects.encode
     val cached = loaded.get(key)
 
-    if cached != null && !relist then cached else loaded.synchronized:
+    if cached != null && !relist then cached else mutex:
       val current = loaded.get(key)
       val known: List[Packfile] = if current == null then Nil else current
       val directory = objects / "pack"
@@ -108,7 +111,7 @@ private[octogenarian] object Store:
           recur(directory.children.to[List], Nil)
 
       // A pack which is no longer listed is read no more, and gives up its mapping.
-      known.each: pack => if !listed.exists(_ eq pack) then pack.retire()
+      known.each: pack => if !listed.exists(Universal.eq(_, pack)) then pack.retire()
 
       loaded.put(key, listed)
       listed
@@ -189,7 +192,7 @@ private[octogenarian] object Store:
       val header = Objects.bytes(t"${kind.text} ${data.length}\u0000")
       val compressed = concatenate(header, data).compress[Zlib]
       val directory = Refstore.descend(objects, List(hash.text.keep(2)))
-      val suffix = java.util.UUID.randomUUID.nn.toString.tt
+      val suffix = Uuid()(using capricious.Random.secure).text
       val temporary = Refstore.descend(directory, List(t"tmp_obj_$suffix"))
       Refstore.ensureDirectory(directory)
       temporary.write(compressed)
@@ -221,9 +224,9 @@ private[octogenarian] object Store:
 
   def concatenate(left: Data, right: Data): Data =
     val result = new scala.Array[Byte](left.length + right.length)
-    System.arraycopy(left.asInstanceOf[scala.Array[Byte]], 0, result, 0, left.length)
-    System.arraycopy(right.asInstanceOf[scala.Array[Byte]], 0, result, left.length, right.length)
-    result.asInstanceOf[Data]
+    System.arraycopy(Universal.cast[scala.Array[Byte]](left), 0, result, 0, left.length)
+    System.arraycopy(Universal.cast[scala.Array[Byte]](right), 0, result, left.length, right.length)
+    Universal.cast[Data](result)
 
   // A loose object: zlib-compressed `type size\0content`.
   def parseLoose(compressed: Data)(using Tactic[Git.Error]): Optional[(Git.Object.Kind, Data)] =
@@ -232,7 +235,7 @@ private[octogenarian] object Store:
         case error: Compression.Error =>
           Git.Error(Git.Error.Reason.Unexpected)(using error.diagnostics)
 
-      . protect(compressed.decompress[Zlib].asInstanceOf[scala.Array[Byte]])
+      . protect(Universal.cast[scala.Array[Byte]](compressed.decompress[Zlib]))
 
     def nul(index: Int): Int =
       if index >= whole.length || whole(index) == 0 then index else nul(index + 1)
@@ -244,6 +247,6 @@ private[octogenarian] object Store:
       case List(kind, _) =>
         Git.Object.Kind.parse(kind).let: kind =>
           val content = java.util.Arrays.copyOfRange(whole, boundary + 1, whole.length).nn
-          (kind, content.asInstanceOf[Data])
+          (kind, Universal.cast[Data](content))
 
       case _ => Unset

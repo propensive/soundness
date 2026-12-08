@@ -113,7 +113,8 @@ object CorpusLoader:
   // fixtures, e.g. `_keyed-schema.tel`).
   def auxiliarySchema(category: Text, name: Text): Optional[Data] =
     def attempt(stem: Text): Optional[Data] =
-      val stream = getClass.getResourceAsStream(t"/stratiform/corpus/$category/$stem.tel".s)
+      val stream =
+        runtimeClass(this).getResourceAsStream(t"/stratiform/corpus/$category/$stem.tel".s)
       if stream == null then Unset
       else try Array.unsafeFrozen(stream.readAllBytes().nn) finally stream.close()
 
@@ -124,7 +125,7 @@ object CorpusLoader:
     text.cut(t"\n").map(_.trim).filter(_ != t"")
 
   private def readResource(path: Text): Data =
-    val stream = getClass.getResourceAsStream(path.s)
+    val stream = runtimeClass(this).getResourceAsStream(path.s)
     if stream == null then sys.error(s"missing resource: $path")
     try Array.unsafeFrozen(stream.readAllBytes().nn) finally stream.close()
 

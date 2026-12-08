@@ -60,7 +60,7 @@ object internal:
     java.util.WeakHashMap()
 
   private def resolutions(run: AnyRef): scala.collection.mutable.HashSet[(AnyRef, Any)] =
-    resolved.synchronized:
+    Universal.synchronized(resolved):
       Optional(resolved.get(run)).or:
         val fresh = scala.collection.mutable.HashSet[(AnyRef, Any)]()
         resolved.put(run, fresh)
@@ -79,7 +79,7 @@ object internal:
   private def givens(tpe: Type)(using Quotes): List[Symbol] =
     tpe.dealias.classSymbol.lay(Nil): typeclass =>
       val path = "META-INF/givens/"+typeclass.fullName.s
-      val resources = getClass.getClassLoader.nn.getResources(path).nn.asScala.toList
+      val resources = Universal.getClass(this).getClassLoader.nn.getResources(path).nn.asScala.toList
 
       val entries: List[String] = resources.flatMap: url =>
         val source = Source.fromURL(url)(using Codec.UTF8)
@@ -143,8 +143,9 @@ object internal:
       case Type.Annotated(underlying) => bare(underlying)
       case _                          => tpe
 
-    def remember(tpe: Type): Unit = known.synchronized(known += ((scope, bare(tpe))))
-    def remembered(tpe: Type): Boolean = known.synchronized(known.contains((scope, bare(tpe))))
+    def remember(tpe: Type): Unit = Universal.synchronized(known)(known += ((scope, bare(tpe))))
+    def remembered(tpe: Type): Boolean =
+      Universal.synchronized(known)(known.contains((scope, bare(tpe))))
 
     // The types of the contextual arguments throughout an instance which was found: each is a
     // search the compiler will make again as it resolves the instance itself.

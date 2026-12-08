@@ -67,7 +67,7 @@ object protointernal:
 
   def disintersection[intersection: Lucid]: Macro[Tuple] =
     build(decompose(Type[intersection].dealias)).absolve match
-      case '[type tupleType <: Tuple; tupleType] => '{null.asInstanceOf[tupleType]}
+      case '[type tupleType <: Tuple; tupleType] => '{Universal.cast[tupleType](null)}
 
   // The terms of every `Nominative` given instance in scope at the macro expansion point,
   // those which are ambiguous with each other among them.
@@ -168,7 +168,7 @@ object protointernal:
       halt(68, 8, m"the name $name is not a valid identifier in any namespace in scope$detail")
     else
       planes.reduce(Type.Intersection(_, _)).absolve match
-        case '[type plane; plane] => '{${Term(name)}.asInstanceOf[Name[plane]]}
+        case '[type plane; plane] => '{Universal.cast[Name[plane]](${Term(name)})}
 
   // The plane's rules, as the types its `Nominative` instance gives as its `Limit`.
   private def rules[system: Lucid](using Quotes): List[Type] =
@@ -191,7 +191,7 @@ object protointernal:
                         raise(Name.Error($name, $rule, ${Term(string)}.tt))
                     }
 
-    '{$checks; $name.asInstanceOf[Name[system]]}
+    '{$checks; Universal.cast[Name[system]]($name)}
 
 
   // Whether a text satisfies every rule of the plane's names, with no error to raise: the
@@ -230,7 +230,7 @@ object protointernal:
       case other                      => other
 
     strip(Type[text].dealias).absolve match
-      case Type.Constant(value: String) => value.tt.asInstanceOf[text]
+      case Type.Constant(value: String) => Universal.cast[text](value.tt)
 
   // The companion object of a type, as it is when the macro runs.
   def companion[companion: Typeable](tpe: Type)(using Quotes): companion =
@@ -257,4 +257,4 @@ object protointernal:
       if !rule.check(name, text)
       then halt(68, 7, m"the name $name is not valid because it ${rule.describe(text)}")
 
-    '{${Term(name)}.asInstanceOf[Name[plane]]}
+    '{Universal.cast[Name[plane]](${Term(name)})}

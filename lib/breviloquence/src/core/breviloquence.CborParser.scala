@@ -52,7 +52,7 @@ object CborParser:
   // Inline for the reason `Cbor.Reader.of` is: only the cast expression itself is exclusive
   // in a module that is capture-checked but not separation-checked. The carrier is only
   // obtainable through the reader's package-private accessor, so this reveals nothing.
-  inline def of(carrier: AnyRef): CborParser^ = carrier.asInstanceOf[CborParser^]
+  inline def of(carrier: AnyRef): CborParser^ = Universal.cast[CborParser^](carrier)
 
   // The break stop code (0xFF) terminates an indefinite-length item.
   private inline val Break = 0xFF
@@ -95,8 +95,8 @@ object CborParser:
   private[breviloquence] def apply(consume input: (Stream[Data] over Credit)^): CborParser^ =
     val parser = new CborParser
     // consume-to-consume forwarding is not admitted; the hop re-asserts the transfer
-    val moved: AnyRef = input.asInstanceOf[AnyRef]
-    parser.resetStream(moved.asInstanceOf[(Stream[Data] over Credit)^])
+    val moved: AnyRef = Universal.cast[AnyRef](input)
+    parser.resetStream(Universal.cast[(Stream[Data] over Credit)^](moved))
     parser
 
   // Parses exactly one data item, rejecting trailing bytes. The trailing
@@ -118,8 +118,8 @@ object CborParser:
   private[breviloquence] def parse(consume source: (Stream[Data] over Credit)^)
   :   Cbor.Ast raises Cbor.Error =
 
-    val moved: AnyRef = source.asInstanceOf[AnyRef]
-    val parser = apply(moved.asInstanceOf[(Stream[Data] over Credit)^])
+    val moved: AnyRef = Universal.cast[AnyRef](source)
+    val parser = apply(Universal.cast[(Stream[Data] over Credit)^](moved))
     val result = parser.value()
     if parser.more then abort(Cbor.Error(Reason.Trailing(parser.position)))
     result
@@ -144,8 +144,8 @@ object CborParser:
         // crosses to the consuming parser as a neutral reference — each accept call delivers
         // a stream that is used exactly once, by construction.
         override def accept(stream: (Stream[Data] over Credit)^): Cbor.Ast =
-          val moved: AnyRef = stream.asInstanceOf[AnyRef]
-          parse(moved.asInstanceOf[(Stream[Data] over Credit)^])
+          val moved: AnyRef = Universal.cast[AnyRef](stream)
+          parse(Universal.cast[(Stream[Data] over Credit)^](moved))
 
 // The CBOR data-item parser: one data item at a time off a `Cursor`, so a
 // document arriving in chunks is read as it arrives and the buffer holds only
@@ -178,13 +178,13 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
   private[breviloquence] update def resetData(input: Data): Unit =
     import Lineation.untrackedData
     val fresh = Cursor[Data](input)
-    cursor0 = fresh.asInstanceOf[AnyRef]
+    cursor0 = Universal.cast[AnyRef](fresh)
     syncFrom()
 
   private[breviloquence] update def resetChain(input: Chain[Data]): Unit =
     import Lineation.untrackedData
     val fresh = Cursor[Data](input)
-    cursor0 = fresh.asInstanceOf[AnyRef]
+    cursor0 = Universal.cast[AnyRef](fresh)
     syncFrom()
 
   private[breviloquence] update def resetStream(consume input: (Stream[Data] over Credit)^)
@@ -192,7 +192,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
 
     import Lineation.untrackedData
     val fresh = Cursor[Data](input)
-    cursor0 = fresh.asInstanceOf[AnyRef]
+    cursor0 = Universal.cast[AnyRef](fresh)
     syncFrom()
 
   // CBOR positions are byte offsets: there is no lineation to reconcile before a refill.
@@ -433,7 +433,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
     if text.indexOf('\uFFFD') < 0 then text else
       val decoder = UTF_8.nn.newDecoder().nn
 
-      try decoder.decode(java.nio.ByteBuffer.wrap(source, start, length)).nn.toString
+      try Universal.toString(decoder.decode(java.nio.ByteBuffer.wrap(source, start, length)).nn)
       catch case _: java.nio.charset.CharacterCodingException =>
         abort(Cbor.Error(Reason.InvalidUtf8(errorOffset)))
 

@@ -78,8 +78,8 @@ object CanonicalCbor:
 
       Cbor.Ast.array(Array.freeze(out))
     else if ast.isTag then
-      val tag = ast.asInstanceOf[Cbor.Tag]
-      Cbor.Ast(Cbor.Tag(tag.tag, canonicalise(tag.value.asInstanceOf[Cbor.Ast])))
+      val tag = Universal.cast[Cbor.Tag](ast)
+      Cbor.Ast(Cbor.Tag(tag.tag, canonicalise(Universal.cast[Cbor.Ast](tag.value))))
     else
       ast
 

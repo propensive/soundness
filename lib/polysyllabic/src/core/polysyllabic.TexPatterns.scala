@@ -34,6 +34,7 @@ package polysyllabic
 
 import anticipation.*
 import distillate.*
+import gossamer.*
 import hieroglyph.*
 import vacuous.*
 
@@ -61,7 +62,7 @@ private[polysyllabic] object TexPatterns:
       i += 1
 
     val scores = Array.allocate[Byte](letterCount + 1)
-    val letters = new java.lang.StringBuilder(letterCount)
+    val letters = TextBuilder(letterCount)
     var letterIndex = 0
     i = 0
 
@@ -75,14 +76,14 @@ private[polysyllabic] object TexPatterns:
 
       i += 1
 
-    (letters.toString.tt, Array.freeze(scores))
+    (letters(), Array.freeze(scores))
 
   // Decode one TeX exception entry. `as-so-ciate` ↦ (`associate`, [2, 4]).
   // The break offsets count letter positions in the dehyphenated word.
   def parseException(raw: Text): (Text, Array[Int]^{}) =
     val s = raw.s
     val n = s.length
-    val letters = new java.lang.StringBuilder(n)
+    val letters = TextBuilder(n)
     val breaks = Array.allocate[Int](n)
     var count = 0
     var i = 0
@@ -100,14 +101,14 @@ private[polysyllabic] object TexPatterns:
 
     val exact = Array.allocate[Int](count)
     exact.place(breaks, 0, 0, count)
-    (letters.toString.tt, Array.freeze(exact))
+    (letters(), Array.freeze(exact))
 
   // Strip `%`-to-end-of-line comments from a TeX file. Backslash-escaped
   // percents are not used in hyphenation pattern files, so a naive scan
   // suffices.
   private def stripComments(text: Text): String =
     val s = text.s
-    val out = new java.lang.StringBuilder(s.length)
+    val out = TextBuilder(s.length)
     var i = 0
 
     while i < s.length do
@@ -119,7 +120,7 @@ private[polysyllabic] object TexPatterns:
         out.append(c)
         i += 1
 
-    out.toString
+    out().s
 
   // Find `\directive{ … }` and return the whitespace-separated tokens of its
   // body. Returns an empty array if the directive is absent.

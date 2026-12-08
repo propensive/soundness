@@ -122,7 +122,7 @@ extension (consume stream: (Stream[Text] over Credit)^)
   def delineate(using lineSeparation: LineSeparation, buffering: Buffering)
   :   (Stream[Array[Text]^{}] over Credit)^ =
 
-    stream.via(lineSeparation).asInstanceOf[(Stream[Array[Text]^{}] over Credit)^]
+    Universal.cast[(Stream[Array[Text]^{}] over Credit)^](stream.via(lineSeparation))
 
 extension (text: Text)
   // Split a whole `Text` into its lines through the SAME `LineSeparation`
@@ -159,7 +159,7 @@ extension (consume stream: (Stream[Data] over Credit)^)
 
     if LineSeparation.asciiTransparent(charset)
     then stream.viaDuct(LineSeparation.byteLines(lineSeparation, charset))
-    else stream.via(decoder).asInstanceOf[(Stream[Text] over Credit)^].delineate
+    else Universal.cast[(Stream[Text] over Credit)^](stream.via(decoder)).delineate
 
 extension (consume stream: (Stream[Data] over Credit)^)
   // View a pull endpoint as a `java.io.InputStream` for handing to JDK APIs:
@@ -207,7 +207,7 @@ extension (consume stream: (Stream[Data] over Credit)^)
 
             // The cast launders the Java-signature parameter's capture: the caller hands
             // this array over to be filled, so treating it as exclusive is sound.
-            val buffer: scala.Array[Byte]^ = target.nn.asInstanceOf[scala.Array[Byte]^]
+            val buffer: scala.Array[Byte]^ = Universal.cast[scala.Array[Byte]^](target.nn)
 
             stream.lend: region =>
               range =>
@@ -245,13 +245,13 @@ extension (body: HttpStreams.Body)
       type Transport = Credit
 
       private val block: Int = buffering.capacity(Substrate.Bytes)
-      private var chunk: Data = Array.empty[Byte].asInstanceOf[Data]
+      private var chunk: Data = Universal.cast[Data](Array.empty[Byte])
       private var start0: Int = 0
       private var limit0: Int = 0
       private var ended: Boolean = false
 
       // The chunk is immutable and only ever read through the window.
-      protected def storage0: AnyRef = chunk.asInstanceOf[AnyRef]
+      protected def storage0: AnyRef = Universal.cast[AnyRef](chunk)
       def start: Int = start0
       def limit: Int = limit0
       update def skip(count: Int): Unit = start0 += count
@@ -333,7 +333,8 @@ extension (stream: Chain[Data])
       else
         // hoisted: a fresh array built inside `#::`'s by-name operand (which would
         // capture the enclosing context) could not escape it.
-        val head: Data = next.segment((count.long.toInt).z till (next.length).z).asInstanceOf[Data]
+        val head: Data = Universal.cast[Data]
+          ( next.segment((count.long.toInt).z till (next.length).z) )
         head #:: more
 
     recur(stream, bytes)
@@ -368,19 +369,19 @@ extension (stream: Chain[Data])
             dest.place(source, sourcePos, destPos, free)
             val chunk = Array.freeze(dest)
             val size = newSize()
-            chunk.asInstanceOf[Data] #:: recur(stream, sourcePos + free, newArray(size), size, 0)
+            Universal.cast[Data](chunk) #:: recur(stream, sourcePos + free, newArray(size), size, 0)
           else // free == ready
             dest.place(source, sourcePos, destPos, free)
             val chunk = Array.freeze(dest)
             val size = newSize()
-            chunk.asInstanceOf[Data] #:: recur(more, 0, newArray(size), size, 0)
+            Universal.cast[Data](chunk) #:: recur(more, 0, newArray(size), size, 0)
 
         case _ =>
           if destPos == 0 then Chain()
           else
             val out = Array.allocate[Byte](destPos)
             out.place(Array.freeze(dest), 0, 0, destPos)
-            Chain(Array.freeze(out).asInstanceOf[Data])
+            Chain(Universal.cast[Data](Array.freeze(out)))
 
     val size = newSize()
     recur(stream, 0, newArray(size), size, 0)
@@ -392,7 +393,7 @@ extension (stream: Chain[Data])
           val head: Data = next
           head #:: recur(more, count - next.bytes)
         else
-          Chain(next.segment((0).z till (count.long.toInt).z).asInstanceOf[Data])
+          Chain(Universal.cast[Data](next.segment((0).z till (count.long.toInt).z)))
 
     recur(stream, bytes)
 
@@ -403,7 +404,7 @@ extension (stream: Chain[Data])
     // [field-purity]
     @caps.unsafe.untrackedCaptures private var offset: Int = 0
     // [field-purity]
-    @caps.unsafe.untrackedCaptures private var focus: Data = Array.empty[Byte].asInstanceOf[Data]
+    @caps.unsafe.untrackedCaptures private var focus: Data = Universal.cast[Data](Array.empty[Byte])
 
     override def available(): Int =
       val diff = focus.length - offset

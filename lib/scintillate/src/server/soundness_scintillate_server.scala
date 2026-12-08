@@ -56,11 +56,11 @@ package httpServers:
   =>  ( loggable:  scintillate.Httpd.Event is anticipation.Loggable,
         errorPage: scintillate.WebserverErrorPage )
   =>  ( (scintillate.httpServers.HttpdFor[port])^{tactic, monitor, caps.any} ) =
-    // One erasing cast at the forwarding boundary (the wisteria `fieldInstance` pattern):
-    // resolution finds the annotated instance, but its capture roots do not re-root through
-    // a second given; the declared result type above restores the honest captures.
-    scintillate.httpServers.jdkHttpserver[port]
-    . asInstanceOf[scintillate.httpServers.HttpdFor[port]]
+    Universal.cast[scintillate.httpServers.HttpdFor[port]]:
+      // One erasing cast at the forwarding boundary (the wisteria `fieldInstance` pattern):
+      // resolution finds the annotated instance, but its capture roots do not re-root through
+      // a second given; the declared result type above restores the honest captures.
+      scintillate.httpServers.jdkHttpserver[port]
 
   given jdkHttpserverPublic: [port <: (80 | 443 | 8080 | 8000)]
   =>  ( tactic:  contingency.Tactic[scintillate.Httpd.Error],
@@ -69,8 +69,8 @@ package httpServers:
   =>  ( loggable:  scintillate.Httpd.Event is anticipation.Loggable,
         errorPage: scintillate.WebserverErrorPage )
   =>  ( (scintillate.httpServers.HttpdFor[port])^{tactic, monitor, caps.any} ) =
-    scintillate.httpServers.jdkHttpserverPublic[port]
-    . asInstanceOf[scintillate.httpServers.HttpdFor[port]]
+    Universal.cast[scintillate.httpServers.HttpdFor[port]]:
+      scintillate.httpServers.jdkHttpserverPublic[port]
 
   given soundnessHttpd: [port <: (80 | 443 | 8080 | 8000)]
   =>  ( tactic:  contingency.Tactic[scintillate.Httpd.Error],
@@ -79,8 +79,8 @@ package httpServers:
   =>  ( loggable:  scintillate.Httpd.Event is anticipation.Loggable,
         errorPage: scintillate.WebserverErrorPage )
   =>  ( (scintillate.httpServers.HttpdFor[port])^{tactic, monitor, caps.any} ) =
-    scintillate.httpServers.soundnessHttpd[port]
-    . asInstanceOf[scintillate.httpServers.HttpdFor[port]]
+    Universal.cast[scintillate.httpServers.HttpdFor[port]]:
+      scintillate.httpServers.soundnessHttpd[port]
 
   given soundnessHttpdPublic: [port <: (80 | 443 | 8080 | 8000)]
   =>  ( tactic:  contingency.Tactic[scintillate.Httpd.Error],
@@ -89,8 +89,8 @@ package httpServers:
   =>  ( loggable:  scintillate.Httpd.Event is anticipation.Loggable,
         errorPage: scintillate.WebserverErrorPage )
   =>  ( (scintillate.httpServers.HttpdFor[port])^{tactic, monitor, caps.any} ) =
-    scintillate.httpServers.soundnessHttpdPublic[port]
-    . asInstanceOf[scintillate.httpServers.HttpdFor[port]]
+    Universal.cast[scintillate.httpServers.HttpdFor[port]]:
+      scintillate.httpServers.soundnessHttpdPublic[port]
 
 package webserverErrorPages:
   export scintillate.webserverErrorPages.{minimalErrorPage, stackTracesErrorPage, styledErrorPage}

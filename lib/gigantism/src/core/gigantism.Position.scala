@@ -47,15 +47,15 @@ import vacuous.*
 opaque type Position <: Matchable & scala.caps.Pure = Matchable & scala.caps.Pure
 
 private[gigantism] def wrapPosition(position: SourcePosition): Position =
-  position.asInstanceOf[Position]
+  Universal.cast[Position](position)
 
 object Position:
   // Where the macro being expanded was called.
   def expansion(using quotes: scala.quoted.Quotes): Position =
-    wrapPosition(quotes.reflect.Position.ofMacroExpansion.asInstanceOf[SourcePosition])
+    wrapPosition(Universal.cast[SourcePosition](quotes.reflect.Position.ofMacroExpansion))
 
   extension (position: Position)
-    private def raw: SourcePosition = position.asInstanceOf[SourcePosition]
+    private def raw: SourcePosition = Universal.cast[SourcePosition](position)
 
     // The path of the source file, as the compiler was given it.
     def path: Text = raw.source.path.tt

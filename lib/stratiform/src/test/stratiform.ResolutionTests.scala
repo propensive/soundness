@@ -93,7 +93,7 @@ object ResolutionTests extends Suite("tel-resolution", m"Stratiform schema resol
     Tel.Pragma((1, 0), reference, layers, signature, Unset)
 
   private def telsCorpus: Data =
-    val stream = getClass.getResourceAsStream("/stratiform/corpus/tels.tel").nn
+    val stream = runtimeClass(this).getResourceAsStream("/stratiform/corpus/tels.tel").nn
     try Array.unsafeFrozen(stream.readAllBytes().nn) finally stream.close()
 
   private class RecordingDelegate(answer: Optional[Data]) extends Tels.Resolution.Delegate:

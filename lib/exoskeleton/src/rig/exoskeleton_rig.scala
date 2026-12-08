@@ -207,13 +207,13 @@ object rig:
   // test begins with a prompt alone. Every shell but PowerShell is asked to echo a marker, whose
   // appearance shows every line of its configuration has been processed.
   def ready(using pane: Pane)(using Monitor, Tactic[Pane.Error]): Unit =
-    val shell = pane.shell.toString.tt
+    val shell = pane.shell.identifier
     if !Pane.waitFor(_.starts(t">")) then abort(Pane.Error(Pane.Error.Reason.NotReady(shell)))
 
     // The marker is short, so that neither it nor the command echoing it wraps in a narrow pane,
     // where no single line would match it; it need only be unlikely to appear by chance.
     if pane.shell != Shell.Powershell then
-      val marker = t"RDY${(jl.System.nanoTime % 100000).toString.tt}"
+      val marker = t"RDY${(jl.System.nanoTime % 100000).show}"
       Pane.enter(t"echo $marker", '\r')
 
       if !Pane.waitFor(_.trim == marker) then abort(Pane.Error(Pane.Error.Reason.NotReady(shell)))

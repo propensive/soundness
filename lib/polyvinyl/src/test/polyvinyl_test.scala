@@ -106,7 +106,7 @@ object Tests extends Suite("records", m"Polyvinyl tests"):
       . assert(_ == percy)
 
       test(m"selectDynamic dispatches on the field name"):
-        PersonRecords.record(percy).selectDynamic("name").asInstanceOf[Text raises TreeError]
+        Universal.cast[Text raises TreeError](PersonRecords.record(percy).selectDynamic("name"))
       . assert(_ == t"Percy")
 
     suite(m"Member parameters"):
@@ -198,7 +198,7 @@ object Tests extends Suite("records", m"Polyvinyl tests"):
       test(m"a union's other alternative is a nested record"):
         ShapeRecords.record(shapes2).id match
           case text: Text => text
-          case record: Record => record.selectDynamic("name").asInstanceOf[Text raises TreeError]
+          case record: Record => Universal.cast[Text raises TreeError](record.selectDynamic("name"))
       . assert(_ == t"n1")
 
       test(m"a union has the union of its alternatives' types"):

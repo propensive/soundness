@@ -55,7 +55,7 @@ object Equatable:
   // type is then chosen over this one whichever of the two is asked for, where a universal
   // `Equatable` would be ambiguous with every `Discernible` given in a companion.
   given universal: [value] => (value is Discernible) =
-    Universal.asInstanceOf[value is Discernible]
+    scala.Universal.cast[value is Discernible](Universal)
 
   def apply[value](lambda: (value, value) -> Boolean): value is Equatable = new Equatable:
     type Self = value
@@ -71,8 +71,8 @@ object Equatable:
     def hash(value: AnyRef, seed: Long): Long =
       Discernible.finish(Discernible.step(seed, System.identityHashCode(value).toLong))
 
-    def equal(left: AnyRef, right: AnyRef): Boolean = left eq right
-    def residual(left: AnyRef, right: AnyRef): Boolean = left eq right
+    def equal(left: AnyRef, right: AnyRef): Boolean = scala.Universal.eq(left, right)
+    def residual(left: AnyRef, right: AnyRef): Boolean = scala.Universal.eq(left, right)
 
 trait Equatable extends scala.caps.Pure:
   type Self
@@ -83,4 +83,4 @@ trait Equatable extends scala.caps.Pure:
 package equalities:
   // By reference: `eq`, and the identity hash.
   given identityEquality: [key <: AnyRef] => (key is Discernible) =
-    Equatable.Identity.asInstanceOf[key is Discernible]
+    scala.Universal.cast[key is Discernible](Equatable.Identity)

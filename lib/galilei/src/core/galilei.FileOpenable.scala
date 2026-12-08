@@ -86,7 +86,7 @@ extends Openable:
       case descriptor: Fdtable.Descriptor =>
         try
           descriptor.open(modeFlags + flags): handle =>
-            block(using handle.asInstanceOf[Handle & Granting[grants]])
+            block(using Universal.cast[Handle & Granting[grants]](handle))
         catch case refusal: Fdtable.Refusal =>
           abort(Io.Error(value, Operation.Open, refusal.reason))
 
@@ -107,5 +107,5 @@ extends Openable:
           backend.open(value, modeFlags + flags, umask.mode(Umask.fileBits)): handle =>
             // `Granting` is a phantom marker, so the cast only refines the static type with
             // the grants that `modeFlags` has just made true operationally.
-            block(using handle.asInstanceOf[Handle & Granting[grants]])
+            block(using Universal.cast[Handle & Granting[grants]](handle))
         finally if locking then AccessRegister.release(real, mode.atoms)

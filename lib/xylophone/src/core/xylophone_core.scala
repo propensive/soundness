@@ -86,7 +86,7 @@ private[xylophone] def replaceNamedChild(xml: Xml, name: String, value: Xml)(usi
     Xml.Element(label, attributes, Array.from(buffer))
 
   case Xml.Fragment(node: Xml.Element) =>
-    Xml.Fragment(replaceNamedChild(node, name, value).asInstanceOf[Xml.Node])
+    Xml.Fragment(Universal.cast[Xml.Node](replaceNamedChild(node, name, value)))
 
   case other =>
     other
@@ -108,7 +108,7 @@ private[xylophone] def updateChildElements(xml: Xml, select: Int => Boolean, lam
       Xml.Element(label, attributes, out)
 
     case Xml.Fragment(node: Xml.Element) =>
-      Xml.Fragment(updateChildElements(node, select, lambda).asInstanceOf[Xml.Node])
+      Xml.Fragment(Universal.cast[Xml.Node](updateChildElements(node, select, lambda)))
 
     case other =>
       other

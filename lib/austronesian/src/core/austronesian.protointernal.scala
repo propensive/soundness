@@ -44,17 +44,17 @@ object protointernal:
     inline def conjunction[derivation <: Product: ProductReflection]
     :   derivation is Encodable in _root_.austronesian.internal.Pojo =
 
-      fields(_): [field] => contextual.encoded(_)
-      . asInstanceOf[Pojo]
+      product =>
+        Universal.cast[Pojo]:
+          fields(product): [field] => contextual.encoded(_)
 
 
     inline def disjunction[derivation: SumReflection]: derivation is Encodable in Pojo = sum =>
       variant(sum): [variant <: derivation] => value =>
-        Array.build[Pojo](2): array =>
-          array(0) = label.s.asInstanceOf[Pojo]
-          array(1) = contextual.encoded(value)
-
-        . asInstanceOf[Pojo]
+        Universal.cast[Pojo]:
+          Array.build[Pojo](2): array =>
+            array(0) = Universal.cast[Pojo](label.s)
+            array(1) = contextual.encoded(value)
 
   object DecodableDerivation extends Derivable[Decodable in Pojo]:
     inline def conjunction[derivation <: Product: ProductReflection]

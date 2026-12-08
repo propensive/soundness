@@ -73,13 +73,13 @@ object Wardrobe:
   def costume(name: String): String = name.concat(" in ").nn.concat(stock).nn
 
 object Prompter:
-  def cue(act: Int): String = "Act ".concat(act.toString).nn
-  def interval(minutes: Int): String = minutes.toString.concat(" minutes").nn
+  def cue(act: Int): String = "Act ".concat(String.valueOf(act).nn).nn
+  def interval(minutes: Int): String = String.valueOf(minutes).nn.concat(" minutes").nn
 
 final class Ducats(val amount: Int) extends scala.AnyVal:
   def plus(that: Ducats): Ducats = Ducats(amount + that.amount)
   def minus(that: Ducats): Ducats = Ducats(amount - that.amount)
-  override def toString: String = amount.toString.concat(" ducats").nn
+  def text: String = String.valueOf(amount).nn.concat(" ducats").nn
 
 enum Humour:
   case Sanguine, Choleric, Melancholic, Phlegmatic
@@ -151,20 +151,23 @@ trait Rhymed extends Blank:
   override def scan: String = super.scan.concat(" in ").nn.concat(foot).nn
   def stress(syllable: Int): Int
 
+trait Backdrop:
+  def text: String
+
 trait Scene:
-  val setting: AnyRef
+  val setting: Backdrop
 
 // Its field is implemented by an object.
 class Heath extends Scene:
-  object setting:
-    override def toString: String = "a heath"
+  object setting extends Backdrop:
+    def text: String = "a heath"
 
 // Made by reflection alone, with a constructor which is not its first.
 class Prop(val name: String):
   def this() = this("skull")
 
 class Mask:
-  override def toString: String = "mask"
+  def text: String = "mask"
 
 // An enumeration of Java's, whose values the JDK asks its class for.
 enum Season extends java.lang.Enum[Season]:
@@ -237,16 +240,17 @@ object Globe extends Runnable:
     val players: scala.List[Player] = scala.List(Hamlet(), Ghost())
     players.foreach { player => say(player.speak) }
     say(Prompter.cue(3))
-    say(Ducats(30).plus(Ducats(12)).toString)
-    say(Humour.values.length.toString)
-    say(Humour.Choleric.warm.toString)
-    say(Humour.valueOf("Melancholic").toString)
-    say(Cue(3, 1).next.toString)
-    say((Cue(3, 1) == Cue(3, 1)).toString)
-    say(words(Dialogue(Speech("to be"), Dialogue(Speech("or not"), Speech("to be")))).toString)
+    say(Ducats(30).plus(Ducats(12)).text)
+    say(String.valueOf(Humour.values.length).nn)
+    say(String.valueOf(Humour.Choleric.warm).nn)
+    say(Universal.toString(Humour.valueOf("Melancholic")))
+    say(Universal.toString(Cue(3, 1).next))
+    say(String.valueOf((Cue(3, 1) == Cue(3, 1))).nn)
+    val dialogue = Dialogue(Speech("to be"), Dialogue(Speech("or not"), Speech("to be")))
+    say(String.valueOf(words(dialogue)).nn)
 
     8 match
-      case Even(half) => say("half ".concat(half.toString).nn)
+      case Even(half) => say("half ".concat(String.valueOf(half).nn).nn)
       case _          => say("odd")
 
     val critic: Critic = play => play.concat(" is a hit").nn
@@ -254,30 +258,30 @@ object Globe extends Runnable:
     val fool: { def jest(times: Int): String } = Fool()
     say(fool.jest(2))
     say(Stage.Curtain("red").draw)
-    say(Playhouse.Box(4).price.toString)
-    say(Stage.Trapdoor.depth.toString)
+    say(String.valueOf(Playhouse.Box(4).price).nn)
+    say(String.valueOf(Stage.Trapdoor.depth).nn)
     say(Troupe().patron)
-    say(twice(21).toString)
-    say(seats(500)().toString)
+    say(String.valueOf(twice(21)).nn)
+    say(String.valueOf(seats(500)()).nn)
     import Chorus.*
-    say(lines.toString)
+    say(String.valueOf(lines).nn)
     say(announce)
     val rhymed: Rhymed = syllable => syllable%2
     say(rhymed.scan)
     val scene: Scene = Heath()
-    say(scene.setting.toString)
+    say(scene.setting.text)
     val property: Class[?] = Class.forName("abscission.Prop").nn
     val prop: Any = property.getDeclaredConstructor().nn.newInstance()
-    say(prop.asInstanceOf[Prop].name)
-    say(classOf[Mask].getDeclaredConstructor().nn.newInstance().nn.toString)
-    say(java.util.EnumSet.of(Season.Winter, Season.Summer).nn.toString)
+    say(Universal.cast[Prop](prop).name)
+    say(classOf[Mask].getDeclaredConstructor().nn.newInstance().nn.text)
+    say(Universal.toString(java.util.EnumSet.of(Season.Winter, Season.Summer).nn))
     val tally: { def +(more: Int): Int } = Tally(1)
-    say((tally + 1).toString)
+    say(String.valueOf((tally + 1)).nn)
     say(call(null))
-    say(Tiring().fits("doublet").toString)
-    say(Bell.toll(11).toString)
+    say(String.valueOf(Tiring().fits("doublet")).nn)
+    say(String.valueOf(Bell.toll(11)).nn)
     say(Door.greet(Guest()))
-    say(Steward.reckon.toString)
+    say(String.valueOf(Steward.reckon).nn)
     val bytes: java.io.ByteArrayOutputStream = java.io.ByteArrayOutputStream()
     val output: java.io.ObjectOutputStream = java.io.ObjectOutputStream(bytes)
     output.writeObject(Humour.Phlegmatic)
@@ -290,10 +294,10 @@ object Globe extends Runnable:
     val input: java.io.ObjectInputStream =
       java.io.ObjectInputStream(java.io.ByteArrayInputStream(bytes.toByteArray))
 
-    say((input.readObject().nn eq Humour.Phlegmatic).toString)
-    say(input.readObject().nn.toString)
-    say(input.readObject().nn.asInstanceOf[Letter].opened)
-    transcript.toString
+    say(String.valueOf(Universal.eq(input.readObject().nn, Humour.Phlegmatic)).nn)
+    say(Universal.toString(input.readObject().nn))
+    say(Universal.cast[Letter](input.readObject().nn).opened)
+    Universal.toString(transcript)
 
   // What a test calls the closed world's own `Globe` through, since `Runnable` is the JDK's,
   // and so is the one type the two classloaders share.

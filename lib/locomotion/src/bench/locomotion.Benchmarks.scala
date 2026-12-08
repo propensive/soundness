@@ -202,7 +202,7 @@ object Benchmarks extends Suite("protobuf-bench", m"Locomotion Protobuf codec be
   def inputStream(chunks: List[Data]): java.io.InputStream =
     val streams = new java.util.ArrayList[java.io.InputStream]()
     chunks.each: chunk =>
-      streams.add(new java.io.ByteArrayInputStream(chunk.asInstanceOf[scala.Array[Byte]]))
+      streams.add(new java.io.ByteArrayInputStream(Universal.cast[scala.Array[Byte]](chunk)))
     new java.io.SequenceInputStream(java.util.Collections.enumeration(streams))
 
   // The stress message: one 64 KiB block of whole `logs` occurrences re-emitted `StressBlocks`
@@ -223,13 +223,13 @@ object Benchmarks extends Suite("protobuf-bench", m"Locomotion Protobuf codec be
 
   // Plain Array[Byte] views for protobuf-java (the cast is sound for read-only
   // consumers; CodedInputStream never mutates its input).
-  lazy val raw1: scala.Array[Byte] = bytes1.asInstanceOf[scala.Array[Byte]]
-  lazy val raw2: scala.Array[Byte] = bytes2.asInstanceOf[scala.Array[Byte]]
-  lazy val raw3: scala.Array[Byte] = bytes3.asInstanceOf[scala.Array[Byte]]
-  lazy val raw4: scala.Array[Byte] = bytes4.asInstanceOf[scala.Array[Byte]]
-  lazy val raw5: scala.Array[Byte] = bytes5.asInstanceOf[scala.Array[Byte]]
-  lazy val raw6: scala.Array[Byte] = bytes6.asInstanceOf[scala.Array[Byte]]
-  lazy val raw8: scala.Array[Byte] = bytes8.asInstanceOf[scala.Array[Byte]]
+  lazy val raw1: scala.Array[Byte] = Universal.cast[scala.Array[Byte]](bytes1)
+  lazy val raw2: scala.Array[Byte] = Universal.cast[scala.Array[Byte]](bytes2)
+  lazy val raw3: scala.Array[Byte] = Universal.cast[scala.Array[Byte]](bytes3)
+  lazy val raw4: scala.Array[Byte] = Universal.cast[scala.Array[Byte]](bytes4)
+  lazy val raw5: scala.Array[Byte] = Universal.cast[scala.Array[Byte]](bytes5)
+  lazy val raw6: scala.Array[Byte] = Universal.cast[scala.Array[Byte]](bytes6)
+  lazy val raw8: scala.Array[Byte] = Universal.cast[scala.Array[Byte]](bytes8)
 
   // The same corpora as protobuf-java generated messages, parsed once from Locomotion's bytes so
   // the two sides serialise identical values. An encode row serialises `proto.toBuilder.build()`:

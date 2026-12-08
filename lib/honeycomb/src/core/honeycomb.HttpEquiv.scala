@@ -32,11 +32,12 @@
                                                                                                   */
 package honeycomb
 
+import anticipation.*
 import gossamer.*
 import spectacular.*
 
 object HttpEquiv:
-  given showable: HttpEquiv is Showable = _.toString.show.uncamel.kebab
+  given showable: HttpEquiv is Showable = _.identifier.uncamel.kebab
 
 enum HttpEquiv:
   case ContentSecurityPolicy, ContentType, DefaultStyle, Refresh

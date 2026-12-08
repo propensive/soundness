@@ -60,13 +60,10 @@ object internal:
         companion.method("values".tt).let(companion.ref.select(_))
       . or(halt(m"enum $shown is not a simple choice"))
 
-    // The cases' names are the texts a value is found by, unless the enumeration says
-    // otherwise by overriding `toString`; then the names are only known by asking each value.
-    val renamed = symbol.method("toString".tt).present
-
+    // The cases' names are the texts a value is found by. A format which wants other names
+    // transforms them through `Identifiable`, before the value is looked up.
     val cases: List[(Int, String)] =
-      if renamed then Nil
-      else symbol.children.indexed.map((child, ordinal) => (ordinal.n0, child.name.s))
+      symbol.children.indexed.map((child, ordinal) => (ordinal.n0, child.name.s))
 
     ' {
         new Enumerable:
@@ -83,7 +80,6 @@ object internal:
               }
 
           val values: Array[enumeration]^{} =
-            ${allValues.narrow[scala.Array[enumeration]]}
-
-            . asInstanceOf[Array[enumeration]^{}]
+            Universal.cast[Array[enumeration]^{}]:
+              ${allValues.narrow[scala.Array[enumeration]]}
       }

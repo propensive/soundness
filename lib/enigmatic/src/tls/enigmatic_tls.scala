@@ -70,7 +70,7 @@ extension (identity: Tls.Identity.type)
     val certificates: List[jsc.X509Certificate] = chain.map: certificate =>
       val bytes = ji.ByteArrayInputStream(Array.unsafeJvm(certificate.in[Der].data))
 
-      try factory.generateCertificate(bytes).nn.asInstanceOf[jsc.X509Certificate]
+      try Universal.cast[jsc.X509Certificate](factory.generateCertificate(bytes).nn)
       catch case _: jsc.CertificateException =>
         abort(Certificate.Path.Error(Certificate.Path.Error.Reason.Malformed))
 

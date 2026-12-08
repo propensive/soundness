@@ -293,7 +293,7 @@ case class Path(root: Text, descent: Text*) extends Limited, Topical, Planar:
 
   inline def on[filesystem]: Path of Topic under Limit on filesystem = summonFrom:
     case given (`filesystem` =:= Plane) =>
-      this.asInstanceOf[Path of Topic under Limit on filesystem]
+      Universal.cast[Path of Topic under Limit on filesystem](this)
 
     case _ =>
       check[Topic, filesystem](descent.to(List))
@@ -315,15 +315,15 @@ case class Path(root: Text, descent: Text*) extends Limited, Topical, Planar:
               unsafely:
                 summonInline[(Limit is Eradicable on filesystem)^].decode(root)
 
-              this.asInstanceOf[Path of Topic under Limit on filesystem]
+              Universal.cast[Path of Topic under Limit on filesystem](this)
 
         case limit: (Limit is Submissible on `filesystem`) =>
           limit.check(root)
-          this.asInstanceOf[Path of Topic under Limit on filesystem]
+          Universal.cast[Path of Topic under Limit on filesystem](this)
 
         case filesystem: (`filesystem` is (Filesystem { type UniqueRoot = true })) =>
           infer[Plane is (Filesystem { type UniqueRoot = true })]
-          this.asInstanceOf[Path of Topic under Limit on filesystem]
+          Universal.cast[Path of Topic under Limit on filesystem](this)
 
   def graft[radical: Radical on Plane](root: radical): Path of Topic under root.type =
     Path(radical.encode(root), descent.to(List))

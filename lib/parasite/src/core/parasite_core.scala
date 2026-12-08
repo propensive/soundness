@@ -214,7 +214,7 @@ extension [resource](consume resource: resource^)
 
     // [construction-fresh] fresh AsyncTactic per task laundered
     val tactic = caps.unsafe.unsafeAssumePure(AsyncTactic[error]())
-    val owned = Task.Owned[resource](resource.asInstanceOf[AnyRef])
+    val owned = Task.Owned[resource](Universal.cast[AnyRef](resource))
 
     // Pure by assertion: the body's only non-shared capture is the resource just transferred,
     // whose previous owner consumed it.
@@ -235,7 +235,7 @@ extension [resource](consume resource: resource^)
 
     // [construction-fresh] fresh AsyncTactic per task laundered
     val tactic = caps.unsafe.unsafeAssumePure(AsyncTactic[error]())
-    val owned = Task.Owned[resource](resource.asInstanceOf[AnyRef])
+    val owned = Task.Owned[resource](Universal.cast[AnyRef](resource))
 
     val run: Worker -> spawnable.Result =
       // [transfer] body captures resource consumed by previous owner

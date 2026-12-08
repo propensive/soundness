@@ -193,18 +193,17 @@ object Interpolation:
       case '[type transport <: Tuple; transport] =>
         originsType(partOrigins).absolve match
           case '[type origins <: Tuple; origins] =>
-            // The quoted instance's abstract type members (`topic`, `transport`, `origins`) acquire
-            // spurious universal capture annotations under capture checking, so the inferred `Expr`
-            // type does not match the declared return type. The generated code is pure plumbing,
-            // so the `Expr` is re-typed to the expected interface.
-            ' {
-                new Interpolation():
-                  type Topic = topic
-                  type Transport = transport
-                  type Origins = origins
-              }
-
-            . asInstanceOf[Expr[Interpolation of topic]]
+            Universal.cast[Expr[Interpolation of topic]]:
+              // The quoted instance's abstract type members (`topic`, `transport`, `origins`) acquire
+              // spurious universal capture annotations under capture checking, so the inferred `Expr`
+              // type does not match the declared return type. The generated code is pure plumbing,
+              // so the `Expr` is re-typed to the expected interface.
+              ' {
+                  new Interpolation():
+                    type Topic = topic
+                    type Transport = transport
+                    type Origins = origins
+                }
 
 trait Interpolation extends scala.caps.Pure:
   type Topic

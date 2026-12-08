@@ -99,7 +99,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
   // 4 MB of semi-compressible bytes: a repeating low-period pattern so gzip has
   // real but not trivial work to do.
   lazy val input: Data = Data.fill(4 << 20)(i => ((i*31 + (i >> 6)) & 0xff).toByte)
-  lazy val inputArray: scala.Array[Byte] = input.asInstanceOf[scala.Array[Byte]]
+  lazy val inputArray: scala.Array[Byte] = Universal.cast[scala.Array[Byte]](input)
   // Kyo's `Stream.init` wants a stdlib `Seq`; a zero-copy `ArraySeq` keeps the
   // comparison fair, so this deliberately stays a stdlib interop boundary.
   lazy val inputSeq: scala.collection.immutable.ArraySeq[Byte] =
@@ -128,31 +128,31 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
     val unit = t"The quick brown fox — jümps over the lazy dog. café ☕ 数据 🚀\n"
     val builder = new java.lang.StringBuilder(4 << 20)
     while builder.length < (4 << 20) do builder.append(unit.s)
-    Data(builder.toString.getBytes("UTF-8").nn*)
-  lazy val textArray: scala.Array[Byte] = textData.asInstanceOf[scala.Array[Byte]]
+    Data(Universal.toString(builder).getBytes("UTF-8").nn*)
+  lazy val textArray: scala.Array[Byte] = Universal.cast[scala.Array[Byte]](textData)
 
   // The text corpus pre-compressed with gzip, for the "read a gzipped text
   // stream" chained pipeline.
   lazy val gzippedText: Data = textData.stream.compress[Gzip].memoize
-  lazy val gzippedTextArray: scala.Array[Byte] = gzippedText.asInstanceOf[scala.Array[Byte]]
+  lazy val gzippedTextArray: scala.Array[Byte] = Universal.cast[scala.Array[Byte]](gzippedText)
 
   // The byte corpus pre-compressed with gzip, for the standalone decompression
   // suite.
   lazy val gzippedInput: Data = input.stream.compress[Gzip].memoize
-  lazy val gzippedInputArray: scala.Array[Byte] = gzippedInput.asInstanceOf[scala.Array[Byte]]
+  lazy val gzippedInputArray: scala.Array[Byte] = Universal.cast[scala.Array[Byte]](gzippedInput)
 
   // The same 4 MB pre-compressed with Brotli, for the standalone decompression benchmark.
   lazy val brotliInput: Data = input.stream.compress[Brotli].memoize
-  lazy val brotliInputArray: scala.Array[Byte] = brotliInput.asInstanceOf[scala.Array[Byte]]
+  lazy val brotliInputArray: scala.Array[Byte] = Universal.cast[scala.Array[Byte]](brotliInput)
 
   // ── Small (256 KiB) per-operation corpora for the saturated stress suites. A 4 MB
   //    pipeline operation runs for tens of milliseconds serially — coarser than the
   //    latency SLO a capacity search holds it to — so the saturated rows work in 256 KiB
   //    units, keeping serial operation latency well under the threshold. ──────────────
   lazy val smallInput: Data = slice(0, 256*1024)
-  lazy val smallInputArray: scala.Array[Byte] = smallInput.asInstanceOf[scala.Array[Byte]]
+  lazy val smallInputArray: scala.Array[Byte] = Universal.cast[scala.Array[Byte]](smallInput)
   lazy val smallGzipped: Data = smallInput.stream.compress[Gzip].memoize
-  lazy val smallGzippedArray: scala.Array[Byte] = smallGzipped.asInstanceOf[scala.Array[Byte]]
+  lazy val smallGzippedArray: scala.Array[Byte] = Universal.cast[scala.Array[Byte]](smallGzipped)
 
   // Built from whole text units, as `textData` is — not a byte-slice of it, which could
   // cut a multi-byte character at the corpus end.
@@ -160,8 +160,8 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
     val unit = t"The quick brown fox — jümps over the lazy dog. café ☕ 数据 🚀\n"
     val builder = new java.lang.StringBuilder(256*1024 + 128)
     while builder.length < 256*1024 do builder.append(unit.s)
-    Data(builder.toString.getBytes("UTF-8").nn*)
-  lazy val smallTextArray: scala.Array[Byte] = smallText.asInstanceOf[scala.Array[Byte]]
+    Data(Universal.toString(builder).getBytes("UTF-8").nn*)
+  lazy val smallTextArray: scala.Array[Byte] = Universal.cast[scala.Array[Byte]](smallText)
 
   // The 256 KiB split into four equal parts, one per source stream for saturated fan-in.
   lazy val smallQuarters: IndexedSeq[Data] =
@@ -222,8 +222,8 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
   // for the cost of its queue nodes alone, hiding exactly the retention the rows
   // exist to measure.
   def freshChunk(chunk: Data): Data =
-    java.util.Arrays.copyOf(chunk.asInstanceOf[scala.Array[Byte]], chunk.length).nn
-    . asInstanceOf[Data]
+    Universal.cast[Data]:
+      java.util.Arrays.copyOf(Universal.cast[scala.Array[Byte]](chunk), chunk.length).nn
 
   // Int rather than Long: ZIO's `take`/`drop` are `Int`-counted, and both values
   // fit; Soundness's and FS2's `Long`-counted versions widen automatically.
@@ -859,7 +859,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
       bench(m"Raw  OutputStream.write")(target = 1*Second, operationSize = size):
         '{
             val out = new java.io.ByteArrayOutputStream(turbulence.Benchmarks.input.length)
-            turbulence.Benchmarks.inputChunks.each(chunk => out.write(chunk.asInstanceOf[scala.Array[Byte]]))
+            turbulence.Benchmarks.inputChunks.each(chunk => out.write(Universal.cast[scala.Array[Byte]](chunk)))
             out.size
         }
 
@@ -959,14 +959,15 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             val queue = new java.util.concurrent.ArrayBlockingQueue[AnyRef](8)
             val end = new Object
             val producer = new Thread(() =>
-              turbulence.Benchmarks.inputChunks.each(chunk => queue.put(chunk.asInstanceOf[AnyRef]))
+              turbulence.Benchmarks.inputChunks.each(chunk => queue.put(Universal.cast[AnyRef](chunk)))
               queue.put(end))
             producer.start()
             var total = 0L
             var running = true
             while running do
               val item = queue.take()
-              if item eq end then running = false else total += item.asInstanceOf[Data].length
+              if Universal.eq(item, end) then running = false
+              else total += Universal.cast[Data](item).length
             producer.join()
             total
         }
@@ -978,7 +979,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             val program = fs2.concurrent.Channel.bounded[IO, fs2.Chunk[Byte]](8).flatMap: channel =>
               val produce =
                 turbulence.Benchmarks.inputChunkList.foldLeft(IO.unit): (io, chunk) =>
-                  io *> channel.send(fs2.Chunk.array(chunk.asInstanceOf[scala.Array[Byte]])).void
+                  io *> channel.send(fs2.Chunk.array(Universal.cast[scala.Array[Byte]](chunk))).void
                 *> channel.close.void
               produce.start *> channel.stream.compile.fold(0L)((acc, chunk) => acc + chunk.size)
             program.unsafeRunSync()
@@ -990,7 +991,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
               import zio.*, zio.stream.*
               val source =
                 ZStream.fromIterable
-                  (turbulence.Benchmarks.inputChunkList.map(c => Chunk.fromArray(c.asInstanceOf[scala.Array[Byte]])))
+                  (turbulence.Benchmarks.inputChunkList.map(c => Chunk.fromArray(Universal.cast[scala.Array[Byte]](c))))
               for
                 queue <- Queue.bounded[Take[Nothing, Chunk[Byte]]](8)
                 _     <- source.runIntoQueue(queue).fork
@@ -1007,11 +1008,11 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
               for
                 channel  <- Channel.initUnscoped[AnyRef](8)
                 producer <- Fiber.initUnscoped:
-                              channel.putBatch(turbulence.Benchmarks.inputChunkList.asInstanceOf[scala.collection.immutable.List[AnyRef]])
+                              channel.putBatch(Universal.cast[scala.collection.immutable.List[AnyRef]](turbulence.Benchmarks.inputChunkList))
                 chunks   <- channel.takeExactly(turbulence.Benchmarks.inputChunkList.length)
                 _        <- producer.get
               yield chunks.foldLeft(0L): (acc, chunk) =>
-                acc + chunk.asInstanceOf[Data].length
+                acc + Universal.cast[Data](chunk).length
 
             Abort.run(KyoApp.Unsafe.runAndBlock(Duration.Infinity)(program)).eval.getOrThrow
         }
@@ -1036,7 +1037,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             import cats.effect.IO
             val streams =
               turbulence.Benchmarks.quarters.map: q =>
-                fs2.Stream.chunk(fs2.Chunk.array(q.asInstanceOf[scala.Array[Byte]])).covary[IO]
+                fs2.Stream.chunk(fs2.Chunk.array(Universal.cast[scala.Array[Byte]](q))).covary[IO]
             fs2.Stream.emits(streams).parJoinUnbounded.compile.count.unsafeRunSync()
         }
 
@@ -1045,7 +1046,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             turbulence.Benchmarks.runZio:
               import zio.*, zio.stream.*
               val streams =
-                turbulence.Benchmarks.quarters.map(q => ZStream.fromChunk(Chunk.fromArray(q.asInstanceOf[scala.Array[Byte]])))
+                turbulence.Benchmarks.quarters.map(q => ZStream.fromChunk(Chunk.fromArray(Universal.cast[scala.Array[Byte]](q))))
               ZStream.mergeAllUnbounded()(streams*).runCount
         }
 
@@ -1058,7 +1059,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
               turbulence.Benchmarks.quarters.map: quarter =>
                 Stream.init:
                   scala.collection.immutable.ArraySeq.unsafeWrapArray
-                    (quarter.asInstanceOf[scala.Array[Byte]])
+                    (Universal.cast[scala.Array[Byte]](quarter))
 
             val program =
               Stream.collectAll(streams.toSeq)
@@ -1242,7 +1243,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             val producer = Thread.ofVirtual.start(() =>
               try
                 turbulence.Benchmarks.inputChunks.each: chunk =>
-                  queue.put(turbulence.Benchmarks.freshChunk(chunk).asInstanceOf[AnyRef])
+                  queue.put(Universal.cast[AnyRef](turbulence.Benchmarks.freshChunk(chunk)))
               catch case _: java.lang.OutOfMemoryError => ()
               finally
                 var sent = false
@@ -1255,8 +1256,8 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             var running = true
             while running do
               val item = queue.take()
-              if item eq end then running = false else
-                val count = item.asInstanceOf[Data].length
+              if Universal.eq(item, end) then running = false else
+                val count = Universal.cast[Data](item).length
                 total += count + (turbulence.Benchmarks.burn(count) & 1L)
             producer.join()
             total
@@ -1296,7 +1297,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
               val produce =
                 turbulence.Benchmarks.inputChunkList.foldLeft(IO.unit): (io, chunk) =>
                   io *> channel.send(fs2.Chunk.array(
-                    turbulence.Benchmarks.freshChunk(chunk).asInstanceOf[scala.Array[Byte]])).void
+                    Universal.cast[scala.Array[Byte]](turbulence.Benchmarks.freshChunk(chunk)))).void
                 *> channel.close.void
               produce.start *> channel.stream.compile.fold(0L): (acc, chunk) =>
                 acc + chunk.size + (turbulence.Benchmarks.burn(chunk.size) & 1L)
@@ -1310,7 +1311,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
               val source =
                 ZStream.fromIterable
                   (turbulence.Benchmarks.inputChunkList.map: c =>
-                    Chunk.fromArray(turbulence.Benchmarks.freshChunk(c).asInstanceOf[scala.Array[Byte]]))
+                    Chunk.fromArray(Universal.cast[scala.Array[Byte]](turbulence.Benchmarks.freshChunk(c))))
               for
                 queue <- Queue.unbounded[Take[Nothing, Chunk[Byte]]]
                 // `ensuring` runs on defects too, so a producer-side
@@ -1418,7 +1419,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             val program = fs2.concurrent.Channel.bounded[IO, fs2.Chunk[Byte]](8).flatMap: channel =>
               val produce =
                 turbulence.Benchmarks.inputChunkList.foldLeft(IO.unit): (io, chunk) =>
-                  io *> channel.send(fs2.Chunk.array(chunk.asInstanceOf[scala.Array[Byte]])).void
+                  io *> channel.send(fs2.Chunk.array(Universal.cast[scala.Array[Byte]](chunk))).void
                 *> channel.close.void
               produce.start *> channel.stream.compile.fold(0L)((acc, chunk) => acc + chunk.size)
             program.unsafeRunSync()
@@ -1430,7 +1431,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
               import zio.*, zio.stream.*
               val source =
                 ZStream.fromIterable
-                  (turbulence.Benchmarks.inputChunkList.map(c => Chunk.fromArray(c.asInstanceOf[scala.Array[Byte]])))
+                  (turbulence.Benchmarks.inputChunkList.map(c => Chunk.fromArray(Universal.cast[scala.Array[Byte]](c))))
               for
                 queue <- Queue.bounded[Take[Nothing, Chunk[Byte]]](8)
                 _     <- source.runIntoQueue(queue).fork
@@ -1446,11 +1447,11 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
               for
                 channel  <- Channel.initUnscoped[AnyRef](8)
                 producer <- Fiber.initUnscoped:
-                              channel.putBatch(turbulence.Benchmarks.inputChunkList.asInstanceOf[scala.collection.immutable.List[AnyRef]])
+                              channel.putBatch(Universal.cast[scala.collection.immutable.List[AnyRef]](turbulence.Benchmarks.inputChunkList))
                 chunks   <- channel.takeExactly(turbulence.Benchmarks.inputChunkList.length)
                 _        <- producer.get
               yield chunks.foldLeft(0L): (acc, chunk) =>
-                acc + chunk.asInstanceOf[Data].length
+                acc + Universal.cast[Data](chunk).length
 
             Abort.run(KyoApp.Unsafe.runAndBlock(Duration.Infinity)(program)).eval.getOrThrow
         }
@@ -1505,7 +1506,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             val program = fs2.concurrent.Channel.bounded[IO, fs2.Chunk[Byte]](8).flatMap: channel =>
               val produce =
                 turbulence.Benchmarks.inputChunkList.foldLeft(IO.unit): (io, chunk) =>
-                  io *> channel.send(fs2.Chunk.array(chunk.asInstanceOf[scala.Array[Byte]])).void
+                  io *> channel.send(fs2.Chunk.array(Universal.cast[scala.Array[Byte]](chunk))).void
                 *> channel.close.void
               produce.start *> channel.stream.compile.fold(0L)((acc, chunk) => acc + chunk.size)
             program.unsafeRunSync()
@@ -1517,7 +1518,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
               import zio.*, zio.stream.*
               val source =
                 ZStream.fromIterable
-                  (turbulence.Benchmarks.inputChunkList.map(c => Chunk.fromArray(c.asInstanceOf[scala.Array[Byte]])))
+                  (turbulence.Benchmarks.inputChunkList.map(c => Chunk.fromArray(Universal.cast[scala.Array[Byte]](c))))
               for
                 queue <- Queue.bounded[Take[Nothing, Chunk[Byte]]](8)
                 _     <- source.runIntoQueue(queue).fork
@@ -1541,11 +1542,11 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
               for
                 channel  <- Channel.initUnscoped[AnyRef](8)
                 producer <- Fiber.initUnscoped:
-                              channel.putBatch(turbulence.Benchmarks.inputChunkList.asInstanceOf[scala.collection.immutable.List[AnyRef]])
+                              channel.putBatch(Universal.cast[scala.collection.immutable.List[AnyRef]](turbulence.Benchmarks.inputChunkList))
                 chunks   <- channel.takeExactly(turbulence.Benchmarks.inputChunkList.length)
                 _        <- producer.get
               yield chunks.foldLeft(0L): (acc, chunk) =>
-                acc + chunk.asInstanceOf[Data].length
+                acc + Universal.cast[Data](chunk).length
 
             Abort.run(KyoApp.Unsafe.runAndBlock(Duration.Infinity)(program)).eval.getOrThrow
         }
@@ -1594,7 +1595,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             val producer = Thread.ofVirtual.start(() =>
               try
                 turbulence.Benchmarks.inputChunks.each: chunk =>
-                  queue.put(turbulence.Benchmarks.freshChunk(chunk).asInstanceOf[AnyRef])
+                  queue.put(Universal.cast[AnyRef](turbulence.Benchmarks.freshChunk(chunk)))
               catch case _: java.lang.OutOfMemoryError => ()
               finally
                 var sent = false
@@ -1607,8 +1608,8 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             var running = true
             while running do
               val item = queue.take()
-              if item eq end then running = false else
-                val count = item.asInstanceOf[Data].length
+              if Universal.eq(item, end) then running = false else
+                val count = Universal.cast[Data](item).length
                 total += count + (turbulence.Benchmarks.burn(count) & 1L)
             producer.join()
             total
@@ -1655,7 +1656,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
               val produce =
                 turbulence.Benchmarks.inputChunkList.foldLeft(IO.unit): (io, chunk) =>
                   io *> channel.send(fs2.Chunk.array(
-                    turbulence.Benchmarks.freshChunk(chunk).asInstanceOf[scala.Array[Byte]])).void
+                    Universal.cast[scala.Array[Byte]](turbulence.Benchmarks.freshChunk(chunk)))).void
                 *> channel.close.void
               produce.start *> channel.stream.compile.fold(0L): (acc, chunk) =>
                 acc + chunk.size + (turbulence.Benchmarks.burn(chunk.size) & 1L)
@@ -1669,7 +1670,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
               val source =
                 ZStream.fromIterable
                   (turbulence.Benchmarks.inputChunkList.map: c =>
-                    Chunk.fromArray(turbulence.Benchmarks.freshChunk(c).asInstanceOf[scala.Array[Byte]]))
+                    Chunk.fromArray(Universal.cast[scala.Array[Byte]](turbulence.Benchmarks.freshChunk(c))))
               for
                 queue <- Queue.unbounded[Take[Nothing, Chunk[Byte]]]
                 // `ensuring` runs on defects too, so a producer-side
@@ -1729,7 +1730,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             val producer = Thread.ofVirtual.start(() =>
               try
                 turbulence.Benchmarks.inputChunks.each: chunk =>
-                  queue.put(turbulence.Benchmarks.freshChunk(chunk).asInstanceOf[AnyRef])
+                  queue.put(Universal.cast[AnyRef](turbulence.Benchmarks.freshChunk(chunk)))
               catch case _: java.lang.OutOfMemoryError => ()
               finally
                 var sent = false
@@ -1742,8 +1743,8 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             var running = true
             while running do
               val item = queue.take()
-              if item eq end then running = false else
-                val count = item.asInstanceOf[Data].length
+              if Universal.eq(item, end) then running = false else
+                val count = Universal.cast[Data](item).length
                 total += count + (turbulence.Benchmarks.burn(count) & 1L)
             producer.join()
             total
@@ -1882,7 +1883,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
               val program = fs2.concurrent.Channel.bounded[IO, fs2.Chunk[Byte]](8).flatMap: channel =>
                 val produce =
                   turbulence.Benchmarks.inputChunkList.foldLeft(IO.unit): (io, chunk) =>
-                    io *> channel.send(fs2.Chunk.array(chunk.asInstanceOf[scala.Array[Byte]])).void
+                    io *> channel.send(fs2.Chunk.array(Universal.cast[scala.Array[Byte]](chunk))).void
                   *> channel.close.void
                 produce.start *> channel.stream.compile.fold(0L)((acc, chunk) => acc + chunk.size)
               program.unsafeRunSync()
@@ -1895,7 +1896,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
                 import zio.*, zio.stream.*
                 val source =
                   ZStream.fromIterable
-                    (turbulence.Benchmarks.inputChunkList.map(c => Chunk.fromArray(c.asInstanceOf[scala.Array[Byte]])))
+                    (turbulence.Benchmarks.inputChunkList.map(c => Chunk.fromArray(Universal.cast[scala.Array[Byte]](c))))
                 for
                   queue <- Queue.bounded[Take[Nothing, Chunk[Byte]]](8)
                   _     <- source.runIntoQueue(queue).fork
@@ -1913,11 +1914,11 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
                 for
                   channel  <- Channel.initUnscoped[AnyRef](8)
                   producer <- Fiber.initUnscoped:
-                                channel.putBatch(turbulence.Benchmarks.inputChunkList.asInstanceOf[scala.collection.immutable.List[AnyRef]])
+                                channel.putBatch(Universal.cast[scala.collection.immutable.List[AnyRef]](turbulence.Benchmarks.inputChunkList))
                   chunks   <- channel.takeExactly(turbulence.Benchmarks.inputChunkList.length)
                   _        <- producer.get
                 yield chunks.foldLeft(0L): (acc, chunk) =>
-                  acc + chunk.asInstanceOf[Data].length
+                  acc + Universal.cast[Data](chunk).length
 
               Abort.run(KyoApp.Unsafe.runAndBlock(Duration.Infinity)(program)).eval.getOrThrow
           }
@@ -2203,7 +2204,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             import cats.effect.IO
             val streams =
               turbulence.Benchmarks.smallQuarters.map: q =>
-                fs2.Stream.chunk(fs2.Chunk.array(q.asInstanceOf[scala.Array[Byte]])).covary[IO]
+                fs2.Stream.chunk(fs2.Chunk.array(Universal.cast[scala.Array[Byte]](q))).covary[IO]
             fs2.Stream.emits(streams).parJoinUnbounded.compile.count.unsafeRunSync()
         }
 
@@ -2212,7 +2213,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             turbulence.Benchmarks.runZio:
               import zio.*, zio.stream.*
               val streams =
-                turbulence.Benchmarks.smallQuarters.map(q => ZStream.fromChunk(Chunk.fromArray(q.asInstanceOf[scala.Array[Byte]])))
+                turbulence.Benchmarks.smallQuarters.map(q => ZStream.fromChunk(Chunk.fromArray(Universal.cast[scala.Array[Byte]](q))))
               ZStream.mergeAllUnbounded()(streams*).runCount
         }
 
@@ -2225,7 +2226,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
               turbulence.Benchmarks.smallQuarters.map: quarter =>
                 Stream.init:
                   scala.collection.immutable.ArraySeq.unsafeWrapArray
-                    (quarter.asInstanceOf[scala.Array[Byte]])
+                    (Universal.cast[scala.Array[Byte]](quarter))
 
             val program =
               Stream.collectAll(streams.toSeq)
@@ -2256,7 +2257,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             import cats.effect.IO
             val streams =
               turbulence.Benchmarks.smallQuarters.map: q =>
-                fs2.Stream.chunk(fs2.Chunk.array(q.asInstanceOf[scala.Array[Byte]])).covary[IO]
+                fs2.Stream.chunk(fs2.Chunk.array(Universal.cast[scala.Array[Byte]](q))).covary[IO]
             fs2.Stream.emits(streams).parJoinUnbounded.compile.count.unsafeRunSync()
         }
 
@@ -2266,7 +2267,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             turbulence.Benchmarks.runZio:
               import zio.*, zio.stream.*
               val streams =
-                turbulence.Benchmarks.smallQuarters.map(q => ZStream.fromChunk(Chunk.fromArray(q.asInstanceOf[scala.Array[Byte]])))
+                turbulence.Benchmarks.smallQuarters.map(q => ZStream.fromChunk(Chunk.fromArray(Universal.cast[scala.Array[Byte]](q))))
               ZStream.mergeAllUnbounded()(streams*).runCount
         }
 
@@ -2288,7 +2289,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
               turbulence.Benchmarks.smallQuarters.map: quarter =>
                 Stream.init:
                   scala.collection.immutable.ArraySeq.unsafeWrapArray
-                    (quarter.asInstanceOf[scala.Array[Byte]])
+                    (Universal.cast[scala.Array[Byte]](quarter))
 
             val program =
               Stream.collectAll(streams.toSeq)

@@ -42,5 +42,5 @@ object JavaNetUrl extends Abstractable, Instantiable:
   type Origin = Text
   type Domain = Urls
 
-  def genericize(value: jn.URL): Text = value.toString.tt
+  def genericize(value: jn.URL): Text = value.toExternalForm.nn.tt
   def apply(text: Text): jn.URL = jn.URI(text.s).toURL().nn

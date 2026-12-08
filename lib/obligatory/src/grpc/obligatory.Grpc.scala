@@ -59,7 +59,7 @@ import zephyrine.*
 // `telekinesis` groups its types under `Http` and under `Http2`.
 object Grpc:
   object Status:
-    given communicable: Status is Communicable = status => m"${status.toString.tt}"
+    given communicable: Status is Communicable = status => m"${status.identifier}"
 
     // The canonical status code (RFC: grpc-status), or `Unset` if unrecognised.
     def of(code: Int): Optional[Status] = values.find(_.code == code).optional
@@ -340,16 +340,16 @@ object Grpc:
                   // Masked before shifting, as in `LengthPrefix.framable`: an unmasked signed
                   // `Byte` sign-extends and corrupts every length of 128 or more.
                   ( flag != 0,
-                    (byte0.asInstanceOf[Byte] & 0xff) << 24 |
-                      (byte1.asInstanceOf[Byte] & 0xff) << 16 |
-                      (byte2.asInstanceOf[Byte] & 0xff) << 8 |
-                      (byte3.asInstanceOf[Byte] & 0xff) )
+                    (Universal.cast[Byte](byte0) & 0xff) << 24 |
+                      (Universal.cast[Byte](byte1) & 0xff) << 16 |
+                      (Universal.cast[Byte](byte2) & 0xff) << 8 |
+                      (Universal.cast[Byte](byte3) & 0xff) )
 
       Framable.frames[Data]:
         header.let: (compressed, length) =>
           // The inline `take` expansion re-infers a fresh `any.rd` on the frozen chunk;
           // the cast reasserts the frozen form, which `take` already guarantees.
-          val payload = cursor.take(truncated())(length).asInstanceOf[Data]
+          val payload = Universal.cast[Data](cursor.take(truncated())(length))
           if compressed then gunzip(payload) else payload
 
   sealed trait Framing

@@ -61,7 +61,7 @@ object Watch:
         if javaPath.toFile.nn.isDirectory then (javaPath, (_: Text) => true)
         else
           val parent = Optional(javaPath.getParent).or(jnf.Paths.get("").nn)
-          val filename = javaPath.getFileName.nn.toString.tt
+          val filename = pathText(javaPath.getFileName.nn)
           (parent, (_: Text) == filename)
 
       . groupBy(_(0)).view.mapValues(_.map(_(1)))
@@ -122,7 +122,7 @@ object Watch:
         case Modify(_, file)       => file
         case Delete(_, path)       => path
 
-        instantiable(jnf.Paths.get(dir.s, relPath.show.s).nn.normalize.nn.toString.show)
+        instantiable(pathText(jnf.Paths.get(dir.s, relPath.show.s).nn.normalize.nn))
 
   // One quiet period's worth of events, oldest first: what `batches` yields once the watched
   // tree has stopped changing for the requested interval.

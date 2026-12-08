@@ -340,7 +340,7 @@ object internal:
   // it never appears in legitimate TEL source (U+0001 SOH is not a valid
   // sigil and is unlikely to occur in human-authored TEL).
   private final val Marker: Char = '\u0001'
-  private final val MarkerString: String = Marker.toString
+  private final val MarkerString: String = Marker.tt.s
 
   private def hasMarker(text: Text): Boolean =
     text.spot { index => text(index) == Marker }.present
@@ -520,7 +520,7 @@ object internal:
       // The emitted arrays are fresh and never written, so the frozen form is sound.
       def emitAtomsArray(atoms: Array[Tel.Atom]^{}): Expr[Array[Tel.Atom]^{}] =
         val list = atoms.stdlib.toList.map(emitAtom)
-        '{Array.from(${Expr.ofList(list)})}.asInstanceOf[Expr[Array[Tel.Atom]^{}]]
+        Universal.cast[Expr[Array[Tel.Atom]^{}]]('{Array.from(${Expr.ofList(list)})})
 
       def emitComment(c: Tel.Comment): Expr[Tel.Comment] =
         '{Tel.Comment(${Term(c.text.s)}.tt)}
@@ -673,10 +673,10 @@ object internal:
     // Expr but that's a substantial amount of code; re-parsing once per
     // match-site invocation is cheap enough for the macro's purpose.
     val patternBytesExpr: Expr[Data] =
-      // In-quote cast so the expanded tree is `Data`-typed; the outer `Expr` cast erases
-      // the fresh `any.rd` the checker puts on any frozen-array-typed quote.
-      '{${Term(source.getBytes("UTF-8").nn.toSeq)}.toArray.asInstanceOf[Data]}
-      . asInstanceOf[Expr[Data]]
+      Universal.cast[Expr[Data]]:
+        // In-quote cast so the expanded tree is `Data`-typed; the outer `Expr` cast erases
+        // the fresh `any.rd` the checker puts on any frozen-array-typed quote.
+        '{Universal.cast[Data](${Term(source.getBytes("UTF-8").nn.toSeq)}.toArray)}
 
     val markerExpr: Term of Char = Term(Marker)
 
@@ -695,8 +695,8 @@ object internal:
         case '[type result <: Tuple; result] =>
           ' {
               $matchResult.map: captures =>
-                val arr: scala.Array[Object] = captures.toArray.asInstanceOf[scala.Array[Object]]
-                scala.runtime.Tuples.fromArray(arr).asInstanceOf[result]
+                val arr: scala.Array[Object] = Universal.cast[scala.Array[Object]](captures.toArray)
+                Universal.cast[result](scala.runtime.Tuples.fromArray(arr))
             }
 
   // Runtime matcher: returns Some(captures) if input structurally matches
@@ -971,7 +971,7 @@ object internal:
       else if fieldType =:= Type[Long] then Term(0L)
       else if fieldType =:= Type[Boolean] then Term(false)
       else fieldType.absolve match
-        case '[fieldType] => '{null.asInstanceOf[fieldType]}
+        case '[fieldType] => '{Universal.cast[fieldType](null)}
 
     // The reader, the foci and the tactic are capabilities, each a term known by its bound. The
     // arrays are frozen, and stay `Expr`s: each is passed as the quote of a value in a quote,
@@ -1097,10 +1097,10 @@ object internal:
 
                 val append: Term =
                   ' {
-                      $bufferExpr.asInstanceOf[scala.collection.mutable.ListBuffer[Any]].addOne
+                      Universal.cast[scala.collection.mutable.ListBuffer[Any]]($bufferExpr).addOne
                         ( Tel.Parsable.focusing($foci, $reader, $keyText):
                             Tel.Parsable.parseElement
-                              ( $instances.readUnchecked(${Term(index)}).asInstanceOf[Tel.Parsing],
+                              ( Universal.cast[Tel.Parsing]($instances.readUnchecked(${Term(index)})),
                                 $reader,
                                 $indent ) )
                     }
@@ -1108,8 +1108,8 @@ object internal:
                 val read: Term =
                   ' {
                       Tel.Parsable.focusing($foci, $reader, $keyText):
-                        $instances.readUnchecked(${Term(index)})
-                        . asInstanceOf[fieldType is Tel.Field]
+                        Universal.cast[fieldType is Tel.Field]:
+                          $instances.readUnchecked(${Term(index)})
                         . parse($reader, $indent)
                     }
 
@@ -1204,11 +1204,10 @@ object internal:
                         var occurrence = 0
 
                         while occurrence < $count do
-                          $bufferExpr.asInstanceOf[scala.collection.mutable.ListBuffer[Any]].addOne
+                          Universal.cast[scala.collection.mutable.ListBuffer[Any]]($bufferExpr).addOne
                             ( Tel.Parsable.focusing($foci, $reader, $keyText):
                                 Tel.Parsable.parseAtomElement
-                                  ( $instances.readUnchecked(${Term(index)})
-                                    . asInstanceOf[Tel.Parsing],
+                                  ( Universal.cast[Tel.Parsing]($instances.readUnchecked(${Term(index)})),
                                     Tel.Parsable.positionalText
                                       ( $assignmentExpr, ${Term(index)}, occurrence ) )
                                   ( using $tactic ) )
@@ -1220,8 +1219,8 @@ object internal:
                     fill:
                       ' {
                           val instance =
-                            $instances.readUnchecked(${Term(index)})
-                            . asInstanceOf[fieldType is Tel.Field]
+                            Universal.cast[fieldType is Tel.Field]:
+                              $instances.readUnchecked(${Term(index)})
 
                           Tel.Parsable.focusing($foci, $reader, $keyText):
                             if instance.nature == Tel.Nature.Flag
@@ -1307,7 +1306,7 @@ object internal:
             val onAbsent: Term of fieldType = local.field.kind match
               case InstanceK =>
                 ' {
-                    $instances.readUnchecked(${Term(index)}).asInstanceOf[fieldType is Tel.Field]
+                    Universal.cast[fieldType is Tel.Field]($instances.readUnchecked(${Term(index)}))
                     . absent()(using $tactic)
                   }
 
@@ -1331,9 +1330,10 @@ object internal:
                 ( local.slot.ref,
                   ' {
                       val declared =
-                        $fallbacks.readUnchecked(${Term(index)}).asInstanceOf[Optional[fieldType]]
+                        Universal.cast[Optional[fieldType]]
+                          ( $fallbacks.readUnchecked(${Term(index)}) )
 
-                      if !declared.absent then declared.asInstanceOf[fieldType]
+                      if !declared.absent then Universal.cast[fieldType](declared)
                       else Tel.Parsable.focusingUnlocated($foci, $keyText)($onAbsent)
                     } )
 
@@ -1351,7 +1351,7 @@ object internal:
                       ' {
                           Tel.Parsable.focusingUnlocated($foci, $keyText):
                             Tel.Parsable.gathered[fieldType]
-                              ( $instances.readUnchecked(${Term(index)}).asInstanceOf[Tel.Parsing],
+                              ( Universal.cast[Tel.Parsing]($instances.readUnchecked(${Term(index)})),
                                 ( $bufferExpr match
                                     case null   => Nil
                                     case buffer => buffer.toList )

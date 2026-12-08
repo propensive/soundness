@@ -137,7 +137,7 @@ class Reifier(classpath: LocalClasspath):
         args.add("-classpath"); args.add(entries.s); args.add("")
 
         setup
-          ( args.toArray(new scala.Array[String | Null](0)).nn.asInstanceOf[scala.Array[String]],
+          ( Universal.cast[scala.Array[String]](args.toArray(new scala.Array[String | Null](0)).nn),
             initCtx.fresh )
 
         . map(_(1)).get
@@ -175,7 +175,7 @@ class Reifier(classpath: LocalClasspath):
         // spelled out through the section unpicklers, whose surface both streams share.
         val unpickler =
           TastyUnpickler
-            ( ju.Base64.getDecoder.nn.decode(tasty.s).nn.asInstanceOf[scala.Array[Byte]],
+            ( Universal.cast[scala.Array[Byte]](ju.Base64.getDecoder.nn.decode(tasty.s).nn),
               false )
 
         // `TreeUnpickler`'s constructor reads `compilationUnitInfo.tastyInfo.get.attributes`
@@ -204,7 +204,7 @@ class Reifier(classpath: LocalClasspath):
           Shim.compilationUnitInfo
             ( VirtualFile
                 ( "<delicious>",
-                  ju.Base64.getDecoder.nn.decode(tasty.s).nn.asInstanceOf[scala.Array[Byte]] ),
+                  Universal.cast[scala.Array[Byte]](ju.Base64.getDecoder.nn.decode(tasty.s).nn) ),
               dtd.core.TastyInfo(version, attributes) )
 
           . nn
@@ -220,7 +220,7 @@ class Reifier(classpath: LocalClasspath):
         tree.foreachSubTree { _ => () } // force trees and positions
 
         val quotes = scala.quoted.runtime.impl.QuotesImpl()
-        val repr = tree.tpe.asInstanceOf[quotes.reflect.TypeRepr]
+        val repr = Universal.cast[quotes.reflect.TypeRepr](tree.tpe)
 
         Reifier.substitute(Syntax(using quotes)(repr), typed.placeholders)
 

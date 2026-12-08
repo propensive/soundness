@@ -38,6 +38,7 @@ import java.nio.channels as jnc
 import java.util.concurrent.atomic as juca
 
 import anticipation.*
+import rudiments.Mutex
 import vacuous.*
 import zephyrine.u8
 
@@ -170,10 +171,11 @@ private[galilei] object SharedLocks:
   private final class Held(val channel: jnc.FileChannel, val lock: jnc.FileLock, var count: Int)
 
   private val held: java.util.HashMap[String, Held] = java.util.HashMap()
+  private val mutex: Mutex = Mutex()
 
   // The channel through which a file is mapped by its readers, or nothing if another has the
   // file for changing.
-  def acquire(key: String, path: java.nio.file.Path): Option[jnc.FileChannel] = synchronized:
+  def acquire(key: String, path: java.nio.file.Path): Option[jnc.FileChannel] = mutex:
     val found: Held | Null = held.get(key)
 
     if found != null then
@@ -193,7 +195,7 @@ private[galilei] object SharedLocks:
         held.put(key, Held(channel, lock, 1))
         Some(channel)
 
-  def release(key: String): Unit = synchronized:
+  def release(key: String): Unit = mutex:
     val found: Held | Null = held.get(key)
 
     if found != null then

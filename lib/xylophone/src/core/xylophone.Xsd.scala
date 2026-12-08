@@ -285,15 +285,15 @@ object Xsd:
       List.from(buffer)
 
     private def text(element: Xml.Element): Text =
-      val builder = StringBuilder()
+      val builder = TextBuilder()
 
       element.children.extent.each: index =>
         element.children(index) match
-          case Xml.Text(text)  => builder.append(text.s)
-          case Xml.Cdata(text) => builder.append(text.s)
+          case Xml.Text(text)  => builder.append(text)
+          case Xml.Cdata(text) => builder.append(text)
           case _               => ()
 
-      builder.toString.tt
+      builder()
 
     private def attribute(element: Xml.Element, key: String): Optional[Text] =
       element.attributes.fetch(key.tt)

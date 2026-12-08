@@ -52,7 +52,7 @@ import anthology.Toolchain.Universe
 // whose parent is the JDK's alone: whatever the world needs, it must hold. Each world is made in
 // a directory of its own beneath `scratch`, which the suite lends for as long as its tests run.
 object Worlds:
-  private val parent: ClassLoader = getClass.getClassLoader.nn
+  private val parent: ClassLoader = runtimeClass(this).getClassLoader.nn
   private val classpath: scala.List[String] = Shrinker.classpath(parent)
   private val entry: String = "abscission.Globe"
   private def running: LocalClasspath =
@@ -79,7 +79,7 @@ object Worlds:
     // The transcript of a performance given by the world's own classes.
     def transcript(): String =
       val globe: AnyRef = loader.loadClass(entry+"$").nn.getField("MODULE$").nn.get(null).nn
-      globe.asInstanceOf[Runnable].run()
+      Universal.cast[Runnable](globe).run()
       java.lang.System.getProperty("abscission.globe").nn
 
 class Worlds(scratch: Path on Local):
@@ -96,7 +96,8 @@ class Worlds(scratch: Path on Local):
     // Every suite of the classpath is a service, and none of them is an entry point here.
     val request: Shrinker.Request =
       Shrinker.Request
-        ( classpath, output.toString, scala.Nil, scala.List(entry), keep, pin, false, true )
+        ( classpath, Universal.toString(output), scala.Nil, scala.List(entry), keep, pin, false,
+          true )
 
     World(Shrinker.shrink(request), output)
 

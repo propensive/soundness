@@ -35,16 +35,19 @@ package xylophone
 import scala.collection.immutable.{List, Nil}
 import scala.quoted.*
 
+import anticipation.*
+import gossamer.*
+
 object InlinableStager:
   // ── Expansion-time environment ─────────────────────────────────────────
 
   private def macroClassloader: ClassLoader =
     val contextual = Thread.currentThread.nn.getContextClassLoader
-    if contextual != null then contextual else getClass.getClassLoader.nn
+    if contextual != null then contextual else runtimeClass(this).getClassLoader.nn
 
   private def currentOutputDirectory(using Quotes): Option[String] =
     try
-      val ctx = quotes.asInstanceOf[scala.quoted.runtime.impl.QuotesImpl].ctx
+      val ctx = Universal.cast[scala.quoted.runtime.impl.QuotesImpl](quotes).ctx
       given dotty.tools.dotc.core.Contexts.Context = ctx
       import dotty.tools.dotc.config.Settings.Setting.value
 
@@ -57,7 +60,7 @@ object InlinableStager:
   // caller degrade to a runtime seam.
   private def definedInCurrentRun(using Quotes)(symbol: quotes.reflect.Symbol): Boolean =
     try
-      val ctx = quotes.asInstanceOf[scala.quoted.runtime.impl.QuotesImpl].ctx
+      val ctx = Universal.cast[scala.quoted.runtime.impl.QuotesImpl](quotes).ctx
       val run = ctx.run
 
       if run == null then false else
@@ -78,7 +81,7 @@ object InlinableStager:
 
       case Some(excluded) =>
         val entries = full.split(separator).nn
-        val joined = StringBuilder()
+        val joined = TextBuilder()
         var index = 0
 
         while index < entries.length do
@@ -89,12 +92,12 @@ object InlinableStager:
             catch case _: java.io.IOException => true
 
           if retain then
-            if joined.nonEmpty then joined.append(separator)
-            joined.append(entry)
+            if !joined.nil then joined.append(separator.tt)
+            joined.append(entry.tt)
 
           index += 1
 
-        joined.toString
+        joined().s
 
   // ── Type transport into the staging context ────────────────────────────
   // The outer macro's `Type` cannot cross into the inner compiler, so a type

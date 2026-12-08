@@ -49,7 +49,7 @@ object Bcd:
   // Adopt a freshly-built `Array[Double]` as a `Bcd`. `Bcd` is a pure value — an opaque alias
   // for an immutable array — so this is where the mutable array's capability is discharged,
   // once, rather than at every call site that has one to hand.
-  def adopt(array: scala.Array[Double]^{caps.any.rd}): Bcd = array.asInstanceOf[Bcd]
+  def adopt(array: scala.Array[Double]^{caps.any.rd}): Bcd = Universal.cast[Bcd](array)
 
   // Header masks for the raw-bits layout. Data words use all 64 bits.
   private inline val SignBit      = 0x8000_0000_0000_0000L  // bit 63
@@ -117,7 +117,7 @@ object Bcd:
 
     if count == 0 then "0"
     else
-      val sb = new java.lang.StringBuilder(count + 2)
+      val sb = TextBuilder(count + 2)
       if bcdLongNegative(value) then sb.append('-')
 
       val firstNibble = ((value >>> ((count - 1)*4)) & 0xFL).toInt
@@ -131,11 +131,11 @@ object Bcd:
         if      n <= 9     then sb.append(('0' + n).toChar)
         else if n == 0xA   then sb.append('.')
         else if n == 0xB   then sb.append('e')
-        else if n == 0xC   then sb.append("e-")
+        else if n == 0xC   then sb.append("e-".tt)
 
         j -= 1
 
-      sb.toString
+      sb().s
 
   // Convert a single-Long BCD value to `Double` via its text form.
   inline def bcdLongToDouble(value: Long): Double =
@@ -171,7 +171,7 @@ object Bcd:
 
     if count == 0 then "0"
     else
-      val sb = new java.lang.StringBuilder(count + 2)
+      val sb = TextBuilder(count + 2)
       if bcdIntNegative(value) then sb.append('-')
 
       val firstNibble = (value >>> ((count - 1)*4)) & 0xF
@@ -185,11 +185,11 @@ object Bcd:
         if      n <= 9     then sb.append(('0' + n).toChar)
         else if n == 0xA   then sb.append('.')
         else if n == 0xB   then sb.append('e')
-        else if n == 0xC   then sb.append("e-")
+        else if n == 0xC   then sb.append("e-".tt)
 
         j -= 1
 
-      sb.toString
+      sb().s
 
   inline def bcdIntToDouble(value: Int): Double =
     java.lang.Double.parseDouble(bcdIntText(value))
@@ -376,7 +376,7 @@ object Bcd:
     def text: String =
       if bcd.nibbleCount == 0 then "0"
       else
-        val sb = new java.lang.StringBuilder(bcd.nibbleCount + 2)
+        val sb = TextBuilder(bcd.nibbleCount + 2)
         if bcd.negative then sb.append('-')
         var first = true
 
@@ -388,9 +388,9 @@ object Bcd:
           if nibble <= 9 then sb.append(('0' + nibble).toChar)
           else if nibble == 0xA then sb.append('.')
           else if nibble == 0xB then sb.append('e')
-          else if nibble == 0xC then sb.append("e-")
+          else if nibble == 0xC then sb.append("e-".tt)
 
-        sb.toString
+        sb().s
 
     def toBigDecimal: BigDecimal = BigDecimal(bcd.text)
     def toDouble:     Double     = java.lang.Double.parseDouble(bcd.text)

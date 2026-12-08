@@ -98,7 +98,7 @@ object Toolchain:
     def apply[settings](applies: Artifact -> Boolean)(edit0: settings -> settings): Setting =
       new Setting:
         def appliesTo(format: Artifact): Boolean = applies(format)
-        def edit(format: Artifact, settings0: Any): Any = edit0(settings0.asInstanceOf[settings])
+        def edit(format: Artifact, settings0: Any): Any = edit0(Universal.cast[settings](settings0))
 
   // A tool setting, addressed to the formats whose production it configures: a `Toolchain`
   // applies it, in order, to the initial settings of every path edge whose target satisfies
@@ -304,7 +304,7 @@ case class Toolchain private (edges: List[Edge]):
       val configured: tool.Settings =
         settings.fold(tool.initial): (settings0, setting) =>
           if setting.appliesTo(edge.target) then
-            try setting.edit(edge.target, settings0).asInstanceOf[tool.Settings]
+            try Universal.cast[tool.Settings](setting.edit(edge.target, settings0))
             catch case suc.NonFatal(error) =>
               abort(Link.Error(Link.Error.Reason.Failed(error.stackTrace)))
           else

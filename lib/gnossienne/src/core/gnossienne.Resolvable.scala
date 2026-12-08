@@ -52,11 +52,11 @@ object Resolvable:
       type Self = result
       type Operand = operand
 
-      def field: Text = annotated.asInstanceOf[Annotated.Field].field
+      def field: Text = Universal.cast[Annotated.Field](annotated).field
 
       def resolve(reference: Operand): Self raises Reference.Error =
         def deref(value: result): operand =
-          dereference.select(value, annotated.asInstanceOf[Annotated.Field].field)
+          dereference.select(value, Universal.cast[Annotated.Field](annotated).field)
 
         val entries: Set[result] = store
 

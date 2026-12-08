@@ -46,11 +46,11 @@ extension [value, monad[_]](using monad: Monad[monad])(value: monad[value])
 
 extension (text: Text)
   def bind(lambda: Char => Text): Text =
-    val builder: StringBuilder = StringBuilder()
+    val builder: TextBuilder = TextBuilder()
 
-    text.s.toCharArray.nn.foreach: char => builder.append(lambda(char).s)
+    text.s.toCharArray.nn.foreach: char => builder.append(lambda(char))
 
-    builder.toString.tt
+    builder()
 
 // Over any `Traversable`, rebuilt in the source's own shape through `Reshapable`: a `List` of
 // `Try`s sequences to a `Try` of a `List`, a `Set` to a `Try` of a `Set`. The elements are

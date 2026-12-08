@@ -132,7 +132,7 @@ extension [value](value: value)
   inline def typed[ValueSubtype <: value]: Boolean = value.isInstanceOf[ValueSubtype]
 
   transparent inline def unsafeMatchable(using erased unsafe: Unsafe): value & Matchable =
-    value.asInstanceOf[value & Matchable]
+    Universal.cast[value & Matchable](value)
 
   def give[result](block: value ?=> result): result = block(using value)
 
@@ -306,7 +306,7 @@ extension [self](self: self)(using traversable: self is Traversable)
 
       case _ =>
         var started = false
-        var state: traversable.Operand = null.asInstanceOf[traversable.Operand]
+        var state: traversable.Operand = Universal.cast[traversable.Operand](null)
 
         traversable.traverse(self).each: element =>
           if started then state = addable.add(state, element)
@@ -329,7 +329,7 @@ extension [self](self: self)(using traversable: self is Traversable)
 // ordinal's range check is (`Ordinal in value.type`).
 extension [self](value: self)(using traversable: self is Traversable)
   def occupied: Optional[self & Populated] =
-    if traversable.traverse(value).exists(_ => true) then value.asInstanceOf[self & Populated]
+    if traversable.traverse(value).exists(_ => true) then Universal.cast[self & Populated](value)
     else Unset
 
 // Operations that are partial on possibly-empty collections but *total* on receivers carrying a
@@ -345,7 +345,7 @@ extension [self](value: self)(using traversable: self is Traversable)
         val next = traversable.traverse(value).next()
 
         if next == Iterator.Exhausted then throw java.util.NoSuchElementException()
-        else next.asInstanceOf[traversable.Operand]
+        else Universal.cast[traversable.Operand](next)
 
       case _ =>
         traversable.traverse(value)
@@ -356,7 +356,7 @@ extension [self <: Populated](value: self)(using traversable: self is Traversabl
   :   traversable.Operand =
 
     var started = false
-    var state: traversable.Operand = null.asInstanceOf[traversable.Operand]
+    var state: traversable.Operand = Universal.cast[traversable.Operand](null)
 
     traversable.traverse(value).each: element =>
       if started then state = lambda(state, element)
@@ -630,7 +630,7 @@ extension [element](array: scala.Array[element])
 
   inline def place(value: Array[element]^{}, ordinal: Ordinal = Prim): Unit =
     System.arraycopy
-      ( value.asInstanceOf[scala.Array[element]], 0, array, ordinal.n0, value.length )
+      ( Universal.cast[scala.Array[element]](value), 0, array, ordinal.n0, value.length )
 
 extension [key, value](map: Map[key, value])
   def upsert(key: key, optional: Optional[value] => value): Map[key, value] =
@@ -655,7 +655,7 @@ extension [value](list: List[value])
 def unused(base: Text)(taken: Text => Boolean): Text =
   @tailrec
   def recur(n: Int): Text =
-    val candidate: Text = (base.s+n.toString).tt
+    val candidate: Text = (base.s+n.tt.s).tt
     if taken(candidate) then recur(n + 1) else candidate
 
   if taken(base) then recur(2) else base

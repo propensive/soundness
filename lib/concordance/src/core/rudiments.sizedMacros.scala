@@ -127,13 +127,13 @@ object sizedMacros:
     literal(ordinal, Map()).absolve match
       case Unset =>
         ' {
-            val jvm = $untracked.asInstanceOf[scala.Array[element]]
-            val index = $ordinal.asInstanceOf[Int]
+            val jvm = Universal.cast[scala.Array[element]]($untracked)
+            val index = Universal.cast[Int]($ordinal)
             if index >= 0 && index < jvm.length then jvm(index) else Unset
           }
 
       case index: Int =>
         if index >= 0 && index < length
-        then '{$untracked.asInstanceOf[scala.Array[element]]($ordinal.asInstanceOf[Int])}
+        then '{Universal.cast[scala.Array[element]]($untracked)(Universal.cast[Int]($ordinal))}
         else
           halt(m"the ordinal $index is beyond the array's proven length of $length")

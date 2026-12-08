@@ -68,7 +68,7 @@ object Package:
     // would print the parsed case-class structure.
     def line(text: Text): Unit = println(text.s)
 
-    line(t"wasm-e2e: packaged ${out.toString.tt} (${archive.length} bytes)")
+    line(t"wasm-e2e: packaged ${scala.Universal.toString(out).tt} (${archive.length} bytes)")
 
     line(t"wasm-e2e:   config    ${image.manifest.config.mediaType} ${image.configDescriptor.digest}")
 

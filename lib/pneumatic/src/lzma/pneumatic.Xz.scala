@@ -181,7 +181,7 @@ private[pneumatic] final class XzDecompressorEngine extends XzEngine:
       System.arraycopy(buffer, 0, grown, 0, end)
       buffer = grown
 
-    System.arraycopy(bytes.asInstanceOf[scala.Array[Byte]], offset, buffer, end, length)
+    System.arraycopy(Universal.cast[scala.Array[Byte]](bytes), offset, buffer, end, length)
     end += length
     process()
 
@@ -351,7 +351,7 @@ private[pneumatic] class XzStage(engine0: => XzEngine^) extends Duct[Data, Data]
     val sourceInterval: Interval = range
 
     source.borrow(range): (bytes, offset, length) =>
-      engine.accept(bytes.asInstanceOf[Array[Byte]^{caps.any.rd}], offset, length)
+      engine.accept(Universal.cast[Array[Byte]^{caps.any.rd}](bytes), offset, length)
 
     Duct.Progress(sourceInterval.size, target.borrow(space)(engine.deliver(_, _, _)))
 

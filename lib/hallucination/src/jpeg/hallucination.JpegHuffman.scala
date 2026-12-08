@@ -148,10 +148,10 @@ private[hallucination] object JpegHuffmanTable:
     // The freshly-built arrays are frozen zero-copy; `values` is likewise freshly built by
     // `parseDht` and never written after this call.
     new JpegHuffmanTable
-      ( values.asInstanceOf[Array[Int]^{}], delta.asInstanceOf[Array[Int]^{}],
-        maxcode.asInstanceOf[Array[Int]^{}], lutValue.asInstanceOf[Array[Int]^{}],
-        lutSize.asInstanceOf[Array[Int]^{}], acValue.asInstanceOf[Array[Int]^{}],
-        acRunSize.asInstanceOf[Array[Int]^{}] )
+      ( Universal.cast[Array[Int]^{}](values), Universal.cast[Array[Int]^{}](delta),
+        Universal.cast[Array[Int]^{}](maxcode), Universal.cast[Array[Int]^{}](lutValue),
+        Universal.cast[Array[Int]^{}](lutSize), Universal.cast[Array[Int]^{}](acValue),
+        Universal.cast[Array[Int]^{}](acRunSize) )
 
 // Immutable after construction: the factory above freezes the freshly-built tables.
 private[hallucination] final class JpegHuffmanTable

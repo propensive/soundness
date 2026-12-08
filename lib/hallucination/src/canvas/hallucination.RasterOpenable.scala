@@ -52,4 +52,4 @@ class RasterOpenable[layout <: Tuple]() extends Openable:
 
     // `Granting` is a phantom marker, so the cast only refines the static type with the
     // grants the mode selected.
-    block(using (new CanvasHandle(value)).asInstanceOf[CanvasHandle[layout] & Granting[grants]])
+    block(using Universal.cast[CanvasHandle[layout] & Granting[grants]](new CanvasHandle(value)))

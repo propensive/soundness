@@ -258,7 +258,7 @@ object AnthropicTests extends Suite("anthropic", m"Anthropic dialect tests"):
 
       val outcomes = ended.outcomes().map: outcome =>
         outcome.result match
-          case error: Llm.Error => (outcome.id.text, error.reason.toString.tt)
+          case error: Llm.Error => (outcome.id.text, Universal.toString(error.reason).tt)
           case verdict: Appraisal => (outcome.id.text, verdict.rating)
 
       ( json.requests(0).custom_id.as[Text],

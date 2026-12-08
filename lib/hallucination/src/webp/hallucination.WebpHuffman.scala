@@ -135,7 +135,7 @@ private[hallucination] object WebpHuffman:
       // Pure-typed (see `pureBytes`): the grow/extend reassignments in the loop below
       // could not consume an exclusively-typed array.
       var secondaryTable: scala.Array[Int] =
-        pureCopyRange(empty.asInstanceOf[scala.Array[Int]], 0, 0)
+        pureCopyRange(Universal.cast[scala.Array[Int]](empty), 0, 0)
 
       if maxLength > primaryTableBits then
         var subtableStart = 0
@@ -168,16 +168,16 @@ private[hallucination] object WebpHuffman:
 
       // Both tables are freshly built (or fresh pure-typed copies), so freezing is zero-copy.
       WebpHuffman
-        ( single = -1, (tableSize - 1), primaryTable.asInstanceOf[Array[Int]^{}],
-          secondaryTable.asInstanceOf[Array[Int]^{}] )
+        ( single = -1, (tableSize - 1), Universal.cast[Array[Int]^{}](primaryTable),
+          Universal.cast[Array[Int]^{}](secondaryTable) )
 
-  private val empty: Array[Int]^{} = new scala.Array[Int](0).asInstanceOf[Array[Int]^{}]
+  private val empty: Array[Int]^{} = Universal.cast[Array[Int]^{}](new scala.Array[Int](0))
 
   def single(symbol: Int): WebpHuffman = WebpHuffman(symbol, 0, empty, empty)
 
   def twoNode(zero: Int, one: Int): WebpHuffman =
     WebpHuffman
-      ( -1, 0x1, scala.Array((1 << 12) | zero, (1 << 12) | one).asInstanceOf[Array[Int]^{}], empty )
+      ( -1, 0x1, Universal.cast[Array[Int]^{}](scala.Array((1 << 12) | zero, (1 << 12) | one)), empty )
 
   private def numberOfTrailingZeros(value: Int): Int =
     java.lang.Integer.numberOfTrailingZeros(value)

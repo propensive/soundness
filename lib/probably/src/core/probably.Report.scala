@@ -101,9 +101,9 @@ object Report:
             coordinate.discrete,
             coordinate.integral,
             coordinate.decimal,
-            anchor.baseline.compare.toString.tt,
-            anchor.baseline.metric.toString.tt,
-            anchor.baseline.mode.toString.tt )
+            anchor.baseline.compare.identifier,
+            anchor.baseline.metric.identifier,
+            anchor.baseline.mode.identifier )
 
       report.anchor(testId, anchor)
 

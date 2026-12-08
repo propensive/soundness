@@ -82,7 +82,7 @@ object internal:
     extension (left: Memory)
       def long: Long = left
 
-      def text: Text = (left.toString+" bytes").tt
+      def text: Text = (left.long.tt.s+" bytes").tt
 
   def probe[target: Lucid]: Macro[Nothing] =
     halt(23, 1, m"the type is ${Type[target].dealias.widen.show}")
@@ -111,4 +111,4 @@ object internal:
     val name: String =
       Type[target].symbol.or(halt(m"the type ${Type[target].show} has no class")).fullName.s
 
-    '{Class.forName(${Term(name)}).asInstanceOf[Class[target]]}
+    '{Universal.cast[Class[target]](Class.forName(${Term(name)}))}

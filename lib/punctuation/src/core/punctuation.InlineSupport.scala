@@ -282,12 +282,12 @@ private[punctuation] object InlineSupport:
 
     if s.charAt(start) == '<' then
       var i = start + 1
-      val buf = new StringBuilder
+      val buf = TextBuilder()
 
       while i < end do
         val c = s.charAt(i)
 
-        if c == '>' then return DestMatch(buf.toString.tt, i + 1)
+        if c == '>' then return DestMatch(buf(), i + 1)
         else if c == '<' || c == '\n' then return Unset
         else if c == '\\' && i + 1 < end && isAsciiPunctuation(s.charAt(i + 1)) then
           buf.append(s.charAt(i + 1))
@@ -295,7 +295,7 @@ private[punctuation] object InlineSupport:
         else if c == '&' then
           (parseEntity(s, i, end): @unchecked) match
             case e: EntityMatch =>
-              buf.append(e.decoded); i = e.end
+              buf.append(e.decoded.tt); i = e.end
 
             case Unset =>
               buf.append(c); i += 1
@@ -307,35 +307,35 @@ private[punctuation] object InlineSupport:
     else
       var i = start
       var depth = 0
-      val buf = new StringBuilder
+      val buf = TextBuilder()
 
       while i < end do
         val c = s.charAt(i)
 
         if c <= 0x20 then
           if i == start then return Unset
-          return DestMatch(buf.toString.tt, i)
+          return DestMatch(buf(), i)
         else if c == '\\' && i + 1 < end && isAsciiPunctuation(s.charAt(i + 1)) then
           buf.append(s.charAt(i + 1))
           i += 2
         else if c == '&' then
           (parseEntity(s, i, end): @unchecked) match
             case e: EntityMatch =>
-              buf.append(e.decoded); i = e.end
+              buf.append(e.decoded.tt); i = e.end
 
             case Unset =>
               buf.append(c); i += 1
         else if c == '(' then
           depth += 1; buf.append(c); i += 1
         else if c == ')' then
-          if depth == 0 then return DestMatch(buf.toString.tt, i)
+          if depth == 0 then return DestMatch(buf(), i)
           depth -= 1; buf.append(c); i += 1
         else
           buf.append(c)
           i += 1
 
       if depth != 0 then return Unset
-      if i == start then Unset else DestMatch(buf.toString.tt, i)
+      if i == start then Unset else DestMatch(buf(), i)
 
   // Link title: `"..."`, `'...'`, or `(...)` with backslash-escapes and
   // HTML entity references decoded inline.
@@ -350,19 +350,19 @@ private[punctuation] object InlineSupport:
       case _    => return Unset
 
     var i = start + 1
-    val buf = new StringBuilder
+    val buf = TextBuilder()
 
     while i < end do
       val c = s.charAt(i)
 
-      if c == closer then return TitleMatch(buf.toString, i + 1)
+      if c == closer then return TitleMatch(buf().s, i + 1)
       else if c == opener && opener == '(' then return Unset  // unbalanced inner (
       else if c == '\\' && i + 1 < end && isAsciiPunctuation(s.charAt(i + 1)) then
         buf.append(s.charAt(i + 1))
         i += 2
       else if c == '&' then
         (parseEntity(s, i, end): @unchecked) match
-          case e: EntityMatch => buf.append(e.decoded); i = e.end
+          case e: EntityMatch => buf.append(e.decoded.tt); i = e.end
           case Unset          => buf.append(c); i += 1
       else
         buf.append(c)
@@ -375,7 +375,7 @@ private[punctuation] object InlineSupport:
   def decodeEscapesAndEntities(text: Text): Text =
     val s = text.s
     val n = s.length
-    val out = new StringBuilder
+    val out = TextBuilder()
     var i = 0
 
     while i < n do
@@ -387,7 +387,7 @@ private[punctuation] object InlineSupport:
       else if c == '&' then
         (parseEntity(s, i, n): @unchecked) match
           case e: EntityMatch =>
-            out.append(e.decoded); i = e.end
+            out.append(e.decoded.tt); i = e.end
 
           case Unset =>
             out.append(c); i += 1
@@ -395,7 +395,7 @@ private[punctuation] object InlineSupport:
         out.append(c)
         i += 1
 
-    out.toString.tt
+    out()
 
   case class HtmlInlineMatch(html: Text, end: Int)
 

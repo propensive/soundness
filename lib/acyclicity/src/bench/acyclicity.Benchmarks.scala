@@ -158,7 +158,8 @@ object Benchmarks extends Suite("dag-bench", m"Acyclicity benchmarks"):
   private val graphs: scm.HashMap[(Int, Int, Int), AnyRef] = scm.HashMap()
 
   private def cached[graph](engine: Engine, shape: Int, size: Int)(build: => graph): graph =
-    graphs.getOrElseUpdate((engine.ordinal, shape, size), build.asInstanceOf[AnyRef]).asInstanceOf[graph]
+    Universal.cast[graph]
+      ( graphs.getOrElseUpdate((engine.ordinal, shape, size), Universal.cast[AnyRef](build)) )
 
   // ─── builders ─────────────────────────────────────────────────────────────
 
@@ -825,7 +826,7 @@ object Benchmarks extends Suite("dag-bench", m"Acyclicity benchmarks"):
 
     def shapes(operation: Operation, name: Message)(defined: (Engine, Int) -> Boolean): Unit =
       Shape.values.foreach: shape =>
-        sweep(operation, shape, m"$name, ${shape.toString.tt}")(defined)
+        sweep(operation, shape, m"$name, ${scala.Universal.toString(shape).tt}")(defined)
 
     suite(m"Construction"):
       shapes(Operation.Construct, m"from edge arrays")(every)

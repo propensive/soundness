@@ -197,7 +197,7 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
 
   def linesSeek(): Int =
     val cursor = Cursor(text)
-    val newline = '\n'.toByte.asInstanceOf[cursor.addressable.Operand]
+    val newline = Universal.cast[cursor.addressable.Operand]('\n'.toByte)
     var count = 0
 
     while cursor.seek(newline) do

@@ -333,8 +333,8 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
               ProcessBuilder
                 ( keytool, "-genkeypair", "-alias", "peer", "-keyalg", "EC", "-groupname",
                   "secp256r1", "-dname", s"CN=${name.s}", "-validity", "1", "-storetype",
-                  "PKCS12", "-keystore", file.toString, "-storepass", password.s, "-keypass",
-                  password.s )
+                  "PKCS12", "-keystore", Universal.toString(file), "-storepass", password.s,
+                  "-keypass", password.s )
               . directory(file.getParent.nn.toFile) // not the daemon's cwd, which may be gone
               . nn.redirectErrorStream(true).nn.start().nn
 
@@ -480,19 +480,19 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
       test(m"a name is given the identity registered under it"):
         val store = Tls.Identities()
         store(host"dunsinane.example") = elsinore
-        store.select(t"dunsinane.example", t"EC").lay(false)(_ eq elsinore)
+        store.select(t"dunsinane.example", t"EC").lay(false)(Universal.eq(_, elsinore))
       . assert(identity)
 
       test(m"a registered name is found whatever its case"):
         val store = Tls.Identities()
         store(host"dunsinane.example") = elsinore
-        store.select(t"DUNSINANE.example", t"EC").lay(false)(_ eq elsinore)
+        store.select(t"DUNSINANE.example", t"EC").lay(false)(Universal.eq(_, elsinore))
       . assert(identity)
 
       test(m"a registered identity serves the other names its certificate covers"):
         val store = Tls.Identities()
         store(host"elsinore.example") = elsinore
-        store.select(t"www.elsinore.example", t"EC").lay(false)(_ eq elsinore)
+        store.select(t"www.elsinore.example", t"EC").lay(false)(Universal.eq(_, elsinore))
       . assert(identity)
 
       test(m"an added identity serves the names its certificate covers and no others"):
@@ -512,7 +512,7 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
         val store = Tls.Identities()
         store.add(verona)
         store(host"www.verona.example") = elsinore
-        store.select(t"www.verona.example", t"EC").lay(false)(_ eq elsinore)
+        store.select(t"www.verona.example", t"EC").lay(false)(Universal.eq(_, elsinore))
       . assert(identity)
 
       test(m"the fallback is given for a name nothing covers, and for no name"):
@@ -520,7 +520,7 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
         store(host"elsinore.example") = elsinore
 
         List(store.select(t"arden.example", t"EC"), store.select(Unset, t"EC"))
-        . map(_.lay(false)(_ eq fallback))
+        . map(_.lay(false)(Universal.eq(_, fallback)))
       . assert(_ == List(true, true))
 
       test(m"without a fallback, no name is given nothing"):
@@ -538,8 +538,8 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
       test(m"the identity registered under a name is read back, and removed"):
         val store = Tls.Identities()
         store(host"elsinore.example") = elsinore
-        val found = store(host"elsinore.example").lay(false)(_ eq elsinore)
-        val removed = store.remove(host"elsinore.example").lay(false)(_ eq elsinore)
+        val found = store(host"elsinore.example").lay(false)(Universal.eq(_, elsinore))
+        val removed = store.remove(host"elsinore.example").lay(false)(Universal.eq(_, elsinore))
         (found, removed, store(host"elsinore.example").present, store.serves(t"elsinore.example"))
       . assert(_ == (true, true, false, false))
 
@@ -550,7 +550,7 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
       test(m"the fallback is replaced and withdrawn"):
         val store = Tls.Identities(fallback)
         store.fallback = elsinore
-        val replaced = store.fallback.lay(false)(_ eq elsinore)
+        val replaced = store.fallback.lay(false)(Universal.eq(_, elsinore))
         store.fallback = Unset
         (replaced, store.fallback.present, store.serves(t"arden.example"))
       . assert(_ == (true, false, false))
@@ -560,7 +560,7 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
         store(host"elsinore.example") = elsinore
         val alias = store.select(t"elsinore.example", t"EC").lay(t"")(_.alias)
         store(host"elsinore.example") = mint(List(t"elsinore.example"))
-        store.known(alias).lay(false)(_ eq elsinore)
+        store.known(alias).lay(false)(Universal.eq(_, elsinore))
       . assert(identity)
 
       test(m"an identity long since replaced is forgotten"):
@@ -582,7 +582,7 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
         List.range(0, 300).each: _ =>
           store(host"elsinore.example") = mint(List(t"elsinore.example"))
 
-        store.known(elsinore.alias).lay(false)(_ eq elsinore)
+        store.known(elsinore.alias).lay(false)(Universal.eq(_, elsinore))
       . assert(identity)
 
       test(m"every identity has an alias of its own"):
@@ -592,7 +592,7 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
       test(m"a store of identities is carried by the configuration built over it"):
         val store = Tls.Identities(fallback)
         val tls = Tls.keyed(store)
-        (tls.context.present, tls.identities.lay(false)(_ eq store))
+        (tls.context.present, tls.identities.lay(false)(Universal.eq(_, store)))
       . assert(_ == (true, true))
 
       test(m"a listener's parameters refuse a name the store does not serve"):

@@ -77,7 +77,7 @@ object AutobahnClient:
                 def apply()(using Tactic[Truncation.Error])
                 :   zephyrine.Stream[Data] over zephyrine.Credit =
 
-                  connection.inbound.asInstanceOf[zephyrine.Stream[Data] over zephyrine.Credit]
+                  Universal.cast[zephyrine.Stream[Data] over zephyrine.Credit](connection.inbound)
 
               Reader(inbound, connection.channel)
               . messages.each:

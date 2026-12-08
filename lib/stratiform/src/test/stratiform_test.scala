@@ -155,7 +155,7 @@ object Tests extends Suite("tel", m"Stratiform Tests"):
         val parsed = t"tel 1.0\n\n# people\nperson Kate  # lead\n  age 21\n".read[Tel]
         val builder = new jl.StringBuilder()
         Tel.emit[Text](parsed, chunk => builder.append(chunk.s))
-        builder.toString.tt == parsed.show
+        String(builder).tt == parsed.show
       . assert(identity)
 
       test(m"lend hands out borrowed blocks whose bytes equal the encoded text"):
@@ -165,7 +165,7 @@ object Tests extends Suite("tel", m"Stratiform Tests"):
         Tel.lend(parsed): region =>
           interval =>
             val extent: Interval = interval
-            out.write(unsafely(region.unsafeRaw.asInstanceOf[scala.Array[Byte]]), extent.start.n0, extent.size)
+            out.write(unsafely(Universal.cast[scala.Array[Byte]](region.unsafeRaw)), extent.start.n0, extent.size)
 
         java.util.Arrays.equals(out.toByteArray, parsed.show.s.getBytes("UTF-8"))
       . assert(identity)
@@ -173,7 +173,7 @@ object Tests extends Suite("tel", m"Stratiform Tests"):
       test(m"emit as UTF-8 bytes matches the encoded text, including non-ASCII"):
         val parsed = t"name Cæsar ☃ 😀\n".read[Tel]
         val out = new java.io.ByteArrayOutputStream()
-        Tel.emit[Data](parsed, chunk => out.write(chunk.asInstanceOf[scala.Array[Byte]]))
+        Tel.emit[Data](parsed, chunk => out.write(Universal.cast[scala.Array[Byte]](chunk)))
         java.util.Arrays.equals(out.toByteArray, parsed.show.s.getBytes("UTF-8"))
       . assert(identity)
 
@@ -229,7 +229,7 @@ object Tests extends Suite("tel", m"Stratiform Tests"):
         Tel.lend(tel): region =>
           interval =>
             val extent: Interval = interval
-            val raw = unsafely(region.unsafeRaw.asInstanceOf[scala.Array[Byte]])
+            val raw = unsafely(Universal.cast[scala.Array[Byte]](region.unsafeRaw))
             out.write(raw, extent.start.n0, extent.size)
 
         out.toByteArray.nn
@@ -978,7 +978,7 @@ object Tests extends Suite("tel", m"Stratiform Tests"):
       // `Body` record indirection and the `Member` / `SelectChild`
       // top-level Selects.
       test(m"canonical tels.tel parses without error"):
-        val stream = getClass.getResourceAsStream("/stratiform/corpus/tels.tel").nn
+        val stream = runtimeClass(this).getResourceAsStream("/stratiform/corpus/tels.tel").nn
         val bytes  =
           val arr = stream.readAllBytes().nn
           stream.close()
@@ -990,7 +990,7 @@ object Tests extends Suite("tel", m"Stratiform Tests"):
       test(m"canonical tels.tel type-assigns against the axiom"):
         // §20.5 self-consistency: the canonical document must type-assign
         // cleanly under the hand-encoded axiom.
-        val stream = getClass.getResourceAsStream("/stratiform/corpus/tels.tel").nn
+        val stream = runtimeClass(this).getResourceAsStream("/stratiform/corpus/tels.tel").nn
         val bytes  =
           val arr = stream.readAllBytes().nn
           stream.close()
@@ -1007,7 +1007,7 @@ object Tests extends Suite("tel", m"Stratiform Tests"):
         // The strongest §20.5 property: reconstruct a Tels from the
         // canonical document and assert it is structurally identical to
         // the hand-encoded axiom.
-        val stream = getClass.getResourceAsStream("/stratiform/corpus/tels.tel").nn
+        val stream = runtimeClass(this).getResourceAsStream("/stratiform/corpus/tels.tel").nn
         val bytes  =
           val arr = stream.readAllBytes().nn
           stream.close()
@@ -1361,7 +1361,7 @@ object Tests extends Suite("tel", m"Stratiform Tests"):
           sb.append("node\n")
           n += 1
 
-        sb.toString.tt.read[Tel]
+        Universal.toString(sb).tt.read[Tel]
 
       test(m"nesting beyond 256 levels fail-stops type assignment"):
         capture[Tel.Error](Tel.Type.assign(deepDocument(300), treeSchema)).reason

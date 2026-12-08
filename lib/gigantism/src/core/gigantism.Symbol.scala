@@ -63,22 +63,22 @@ object Symbol extends scala.caps.Pure:
 
     new TypeTest[Optional[Symbol], kind]:
       def unapply(symbol: Optional[Symbol]): Option[symbol.type & kind] =
-        val raw = symbol.asInstanceOf[Symbols.Symbol | Null]
+        val raw = Universal.cast[Symbols.Symbol | Null](symbol)
 
         if raw == null || !test(using context)(raw) then None
-        else Some(symbol.asInstanceOf[symbol.type & kind])
+        else Some(Universal.cast[symbol.type & kind](symbol))
 
   // Inside this object a kind is seen as what it is made of, so an element of a list of
   // methods is said to be a symbol before it is asked its name.
   private def methodNamed(methods: List[Method], name: Text)(using Quotes): Optional[Method] =
-    val found = List.iterator(methods).find(_.asInstanceOf[Symbol].name == name)
-    found.getOrElse(Unset).asInstanceOf[Optional[Method]]
+    val found = List.iterator(methods).find(value => Universal.cast[Symbol](value).name == name)
+    Universal.cast[Optional[Method]](found.getOrElse(Unset))
 
   private def memberNamed(scope: Symbols.Symbol, name: Text)(using Contexts.Context)
   :   Optional[Symbol] =
 
     val named = scope.info.decls.toList.filter: member =>
-      member.isTerm && !member.isConstructor && member.name.toString == name.s
+      member.isTerm && !member.isConstructor && scala.Universal.toString(member.name) == name.s
 
     named.find(_.is(Flags.Method)).orElse(named.headOption) match
       case Some(member) => optional(member)
@@ -91,7 +91,7 @@ object Symbol extends scala.caps.Pure:
     val all = symbol.typeRef.allMembers.iterator.map(_.symbol).filter: member =>
       member.isTerm && member.is(Flags.Method) && !member.isConstructor
 
-    List.from(all.toList).map(_.asInstanceOf[Method])
+    List.from(all.toList).map(Universal.cast[Method](_))
 
   // What a scope has of a given name, its own and what it inherits, as a value of its type
   // sees it: every overload of a method, and whatever else has the name.
@@ -110,13 +110,13 @@ object Symbol extends scala.caps.Pure:
     val found = alternatives(scope, name).filter: member =>
       member.isTerm && member.is(Flags.Method) && !member.isConstructor
 
-    List.from(found).map(_.asInstanceOf[Method])
+    List.from(found).map(Universal.cast[Method](_))
 
   private def valueNamed(scope: Symbols.Symbol, name: Text)(using Contexts.Context)
   :   Optional[Field] =
 
     alternatives(scope, name).find(member => member.isTerm && !member.is(Flags.Method)) match
-      case Some(member) => optional(member).asInstanceOf[Optional[Field]]
+      case Some(member) => Universal.cast[Optional[Field]](optional(member))
       case None         => Unset
 
   // A class or a trait, but not the class which implements an object.
@@ -136,13 +136,13 @@ object Symbol extends scala.caps.Pure:
       // An object has a class file of its own name, which the compiler takes for a class
       // until it is asked what the class is.
       if !found.exists || found.isAbsent() || found.is(Flags.Module) then Unset
-      else optional(found).asInstanceOf[Optional[Class]]
+      else Universal.cast[Optional[Class]](optional(found))
 
     extension (symbol: Class)
       // The object of the same name as the class, if it has one.
       def companion(using Quotes): Optional[Module] =
         given Contexts.Context = context
-        optional(symbol.raw.companionModule).asInstanceOf[Optional[Module]]
+        Universal.cast[Optional[Module]](optional(symbol.raw.companionModule))
 
       // The method of a given name which the class declares itself, if it declares one.
       def method(name: Text)(using Quotes): Optional[Method] =
@@ -169,7 +169,7 @@ object Symbol extends scala.caps.Pure:
 
       def ownMethods(using Quotes): List[Method] =
         given Contexts.Context = context
-        declared(symbol.raw).filter(_.is(Flags.Method)).map(_.asInstanceOf[Method])
+        declared(symbol.raw).filter(_.is(Flags.Method)).map(Universal.cast[Method](_))
 
       // The methods of a given name which a class has, its own and those it inherits: more
       // than one where the name is overloaded, as the names of a Java class's methods often
@@ -206,7 +206,7 @@ object Symbol extends scala.caps.Pure:
       def fields(using Quotes): List[Field] =
         given Contexts.Context = context
         val accessors = symbol.raw.asClass.paramAccessors.filter(_.is(Flags.CaseAccessor))
-        List.from(accessors).map(_.asInstanceOf[Field])
+        List.from(accessors).map(Universal.cast[Field](_))
 
       // The values an instance of the class has: its `val`s, `var`s and objects, its own and
       // those it inherits.
@@ -216,30 +216,30 @@ object Symbol extends scala.caps.Pure:
         val all = self.allMembers.iterator.map(_.symbol).filter: member =>
           member.isTerm && !member.is(Flags.Method)
 
-        List.from(all.toList).map(_.asInstanceOf[Field])
+        List.from(all.toList).map(Universal.cast[Field](_))
 
       // The values the class declares itself, in the order they are declared.
       def ownValues(using Quotes): List[Field] =
         given Contexts.Context = context
 
         declared(symbol.raw).filter { member => member.isTerm && !member.is(Flags.Method) }
-        . map(_.asInstanceOf[Field])
+        . map(Universal.cast[Field](_))
 
       // The constructor which the class is declared with, whose parameters are the class's own.
       def constructor(using Quotes): Method =
         given Contexts.Context = context
-        symbol.raw.primaryConstructor.asInstanceOf[Method]
+        Universal.cast[Method](symbol.raw.primaryConstructor)
 
       // Every constructor the class declares, in the order they are declared: a Java class
       // may have several, and none of them is its primary one.
       def constructors(using Quotes): List[Method] =
         given Contexts.Context = context
-        declared(symbol.raw).filter(_.isClassConstructor).map(_.asInstanceOf[Method])
+        declared(symbol.raw).filter(_.isClassConstructor).map(Universal.cast[Method](_))
 
       // The type parameters the class is declared with, in order: `element`, for `List`.
       def typeParameters(using Quotes): List[Abstract] =
         given Contexts.Context = context
-        List.from(symbol.raw.typeParams).map(_.asInstanceOf[Abstract])
+        List.from(symbol.raw.typeParams).map(Universal.cast[Abstract](_))
 
       // The types which are members of the class, its own and those it inherits, without its
       // type parameters.
@@ -280,13 +280,13 @@ object Symbol extends scala.caps.Pure:
       val found = Symbols.getModuleIfDefined(name.s)
 
       if !found.exists || found.isAbsent() || !found.is(Flags.Module) then Unset
-      else optional(found).asInstanceOf[Optional[Module]]
+      else Universal.cast[Optional[Module]](optional(found))
 
     extension (symbol: Module)
       // The class of the same name as the object, if it has one.
       def companion(using Quotes): Optional[Class] =
         given Contexts.Context = context
-        optional(symbol.raw.companionClass).asInstanceOf[Optional[Class]]
+        Universal.cast[Optional[Class]](optional(symbol.raw.companionClass))
 
       // The method of a given name which the object declares itself, if it declares one.
       def method(name: Text)(using Quotes): Optional[Method] =
@@ -311,7 +311,7 @@ object Symbol extends scala.caps.Pure:
 
       def ownMethods(using Quotes): List[Method] =
         given Contexts.Context = context
-        declared(symbol.raw.moduleClass).filter(_.is(Flags.Method)).map(_.asInstanceOf[Method])
+        declared(symbol.raw.moduleClass).filter(_.is(Flags.Method)).map(Universal.cast[Method](_))
 
       // The methods of a given name which an object has, its own and those it inherits: every
       // overload. The static methods of a Java class are its companion object's.
@@ -350,7 +350,7 @@ object Symbol extends scala.caps.Pure:
 
         if !scope.exists || scope.isAbsent() then Unset else
           val found = scope.info.member(member).alternatives.map(_.symbol).find(_.is(Flags.Method))
-          found.map(optional(_)).getOrElse(Unset).asInstanceOf[Optional[Method]]
+          Universal.cast[Optional[Method]](found.map(optional(_)).getOrElse(Unset))
 
     // A new method, local to the place the macro is expanded, of one clause of parameters,
     // each a name and a type, which is not yet defined: `Definition.Method(symbol)(body)`
@@ -361,8 +361,8 @@ object Symbol extends scala.caps.Pure:
       given Contexts.Context = context
       val signature = Type.Method(parameters, result).rawType
 
-      Symbols.newSymbol(context.owner, Names.termName(name.s), Flags.Method, signature)
-      . asInstanceOf[Method]
+      Universal.cast[Method]:
+        Symbols.newSymbol(context.owner, Names.termName(name.s), Flags.Method, signature)
 
     // A method is also a term, where it is in scope by its name alone — a local method, or one
     // of an object — to be applied to its arguments. A method of an instance is selected from
@@ -376,12 +376,12 @@ object Symbol extends scala.caps.Pure:
     extension (symbol: Method)
       def typeParameters(using Quotes): List[Abstract] =
         given Contexts.Context = context
-        List.from(symbol.raw.paramSymss.flatten.filter(_.isType)).map(_.asInstanceOf[Abstract])
+        List.from(symbol.raw.paramSymss.flatten.filter(_.isType)).map(Universal.cast[Abstract](_))
 
       def parameters(using Quotes): List[List[Field]] =
         given Contexts.Context = context
         val clauses = symbol.raw.paramSymss.filter(clause => clause.isEmpty || clause.head.isTerm)
-        List.from(clauses).map(clause => List.from(clause).map(_.asInstanceOf[Field]))
+        List.from(clauses).map(clause => List.from(clause).map(Universal.cast[Field](_)))
 
       // The type of the method's application to every clause of its arguments.
       def result(using Quotes): Type =
@@ -391,7 +391,7 @@ object Symbol extends scala.caps.Pure:
       // The methods this one overrides, in the classes its own class extends, nearest first.
       def overridden(using Quotes): List[Method] =
         given Contexts.Context = context
-        List.from(symbol.raw.allOverriddenSymbols.toList).map(_.asInstanceOf[Method])
+        List.from(symbol.raw.allOverriddenSymbols.toList).map(Universal.cast[Method](_))
 
       // What the method is defined as, where the compiler has its definition, as it has of a
       // field's.
@@ -442,7 +442,7 @@ object Symbol extends scala.caps.Pure:
 
       // A package is the same symbol here as the one a definition in it has for its owner.
       if !found.exists || found.isAbsent() || !found.is(Flags.Package) then Unset
-      else optional(found.moduleClass).asInstanceOf[Optional[Package]]
+      else Universal.cast[Optional[Package]](optional(found.moduleClass))
 
     extension (symbol: Package)
       // The methods of a given name which are defined in the package itself — at the top
@@ -495,11 +495,11 @@ object Symbol extends scala.caps.Pure:
   extension (symbol: Symbol)
     def name(using Quotes): Text =
       given Contexts.Context = context
-      symbol.raw.name.toString.tt
+      scala.Universal.toString(symbol.raw.name).tt
 
     def fullName(using Quotes): Text =
       given Contexts.Context = context
-      symbol.raw.fullName.toString.tt
+      scala.Universal.toString(symbol.raw.fullName).tt
 
     def show(using Quotes): Text =
       given Contexts.Context = context
@@ -658,6 +658,6 @@ private[gigantism] def optional(symbol: Symbols.Symbol)(using Contexts.Context)
   if symbol.exists && !symbol.is(Flags.PhantomSymbol) then wrapSymbol(symbol) else Unset
 
 // The bridge between a symbol and the compiler's, for other files, where `Symbol` is opaque.
-private[gigantism] def wrapSymbol(symbol: Symbols.Symbol): Symbol = symbol.asInstanceOf[Symbol]
+private[gigantism] def wrapSymbol(symbol: Symbols.Symbol): Symbol = Universal.cast[Symbol](symbol)
 extension (symbol: Symbol) private[gigantism] def raw: Symbols.Symbol =
-  symbol.asInstanceOf[Symbols.Symbol]
+  Universal.cast[Symbols.Symbol](symbol)

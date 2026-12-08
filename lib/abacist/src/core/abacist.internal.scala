@@ -127,13 +127,13 @@ object internal:
           val power: Text = if unitPower.power == 1 then t"" else
             t"${unitPower.power}".tr(_.superscript.or(' '))
 
-          val value = '{(($count.asInstanceOf[Long]/${Term(subdivision)})%(${Term(max)}))}
+          val value = '{((Universal.cast[Long]($count)/${Term(subdivision)})%(${Term(max)}))}
 
           recur
             ( tail,
               ' {
                   ( $term.define
-                      ( ${unitPower.ref.designation}+${Term(power)}.asInstanceOf[Text], $value ) )
+                      ( ${unitPower.ref.designation}+Universal.cast[Text](${Term(power)}), $value ) )
                 } )
 
     recur(multipliers[quanta], '{Ledger()})
@@ -143,7 +143,7 @@ object internal:
     ( count: Term of quanta, multiplier: Term of Double, division: Boolean )
   :   Macro[Any] =
 
-    val long = '{$count.asInstanceOf[Long]}
+    val long = '{Universal.cast[Long]($count)}
 
     if division then '{Quanta.fromLong[quanta](Math.round($long/$multiplier))}
     else '{Quanta.fromLong[quanta](Math.round($long*$multiplier))}
@@ -156,7 +156,7 @@ object internal:
 
     quantityUnit.power(1).absolve match
       case '[type quantity <: Measure; quantity] =>
-        '{Quantity[quantity]($count.asInstanceOf[Long]*$ratioTerm)}
+        '{Quantity[quantity](Universal.cast[Long]($count)*$ratioTerm)}
 
 
   def fromQuantity[quantity <: Measure: Lucid, result: Lucid]
@@ -167,7 +167,7 @@ object internal:
     val quantityUnit = readUnitPower(Type[quantity].dealias)
     val ratioTerm = ratio(quantityUnit.ref, lastUnit.ref, lastUnit.power)
 
-    '{Math.round($quantity.value*$ratioTerm).asInstanceOf[result]}
+    '{Universal.cast[result](Math.round($quantity.value*$ratioTerm))}
 
 
   def get[quanta: Lucid, unit <: Units[1, ? <: Dimension]: Lucid](value: Term of quanta)
@@ -178,7 +178,7 @@ object internal:
     val multiplier: Multiplier = multipliers[quanta].seek(_.unitPower == lookupUnit).or:
       halt(54, 1, m"the Quanta does not include this unit")
 
-    '{(($value.asInstanceOf[Long]/${Term(multiplier.subdivision)})%${Term(multiplier.max)}).toInt}
+    '{((Universal.cast[Long]($value)/${Term(multiplier.subdivision)})%${Term(multiplier.max)}).toInt}
 
 
   def collapse[quanta: Lucid](count: Term of quanta, length: Term of Int): Macro[Any] =
@@ -202,7 +202,7 @@ object internal:
       else Type.Refinement(parent, "Form".tt, tupleType(remaining))
 
     resultType.absolve match
-      case '[result] => '{Quanta.fromLong[result]($count.asInstanceOf[Long])}
+      case '[result] => '{Quanta.fromLong[result](Universal.cast[Long]($count))}
 
   private case class Multiplier(unitPower: UnitPower, subdivision: Int, max: Int)
 

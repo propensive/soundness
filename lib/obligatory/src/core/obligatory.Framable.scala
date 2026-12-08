@@ -46,7 +46,7 @@ object Framable:
   // closes over the caller's `Cursor`, so the iterator honestly captures `frame`.
   def frames[data](frame: => Optional[data]): Iterator[data]^{frame, caps.any} =
     new Iterator[data]:
-      private var ready: data = null.asInstanceOf[data]
+      private var ready: data = Universal.cast[data](null)
 
       update def advance(): Boolean = frame.lay(false): next =>
         ready = next

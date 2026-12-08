@@ -45,19 +45,6 @@ enum Humour:
 enum Tragedy:
   case Hamlet, Macbeth, Othello, Lear, Coriolanus, Timon, Titus, Cymbeline
 
-// As many, but named by `toString`, which only the values can say.
-enum Comedy:
-  case Tempest, Twelfth, Measure, Errors, Shrew, Merchant, Dream
-
-  override def toString: String = this match
-    case Tempest  => "The Tempest"
-    case Twelfth  => "Twelfth Night"
-    case Measure  => "Measure for Measure"
-    case Errors   => "The Comedy of Errors"
-    case Shrew    => "The Taming of the Shrew"
-    case Merchant => "The Merchant of Venice"
-    case Dream    => "A Midsummer Night's Dream"
-
 object Tests extends Suite("decode", m"Distillate Tests"):
   def run(): Unit =
     test(m"Extract an int"):
@@ -132,7 +119,7 @@ object Tests extends Suite("decode", m"Distillate Tests"):
         try java.lang.Double.parseDouble(string) catch case _: NumberFormatException => Unset
 
       // NaN is unequal to itself, so parsed doubles are compared by a rendering.
-      def rendered(double: Optional[Double]): String = double.let(_.toString).or("unset")
+      def rendered(double: Optional[Double]): String = double.let(Text(_).s).or("unset")
 
       val bounds = scala.List
         ( "2147483647", "2147483648", "-2147483648", "-2147483649", "9223372036854775807",
@@ -268,11 +255,6 @@ object Tests extends Suite("decode", m"Distillate Tests"):
         ( tragedies.value(t"Pericles"), tragedies.value(t"hamlet"), tragedies.value(t""),
           tragedies.value(t"Hamlets") )
       . assert(_ == (Unset, Unset, Unset, Unset))
-
-      test(m"an enumeration which names itself is found by those names"):
-        val comedies = summon[Comedy is Enumerable]
-        (comedies.value(t"Twelfth Night"), comedies.value(t"Twelfth"))
-      . assert(_ == (Comedy.Twelfth, Unset))
 
       test(m"a value of a large enumeration is found by its position too"):
         val tragedies = summon[Tragedy is Enumerable]

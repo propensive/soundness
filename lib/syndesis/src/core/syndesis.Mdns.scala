@@ -422,7 +422,7 @@ object Mdns:
                     try dispatch(packet) catch case _: Exception => ()
 
                 val receiver = async(receiving.run())
-                val handle = (receiving.asInstanceOf[AnyRef], receiver.asInstanceOf[AnyRef])
+                val handle = (Universal.cast[AnyRef](receiving), Universal.cast[AnyRef](receiver))
                 start(rest, handle :: started)
 
           val receivers = start(transport.inlets, Nil)
@@ -433,7 +433,7 @@ object Mdns:
 
           val sweeper = async(sweeping.run())
           live = transport
-          handles = Handles(receivers, sweeping.asInstanceOf[AnyRef], sweeper.asInstanceOf[AnyRef])
+          handles = Handles(receivers, Universal.cast[AnyRef](sweeping), Universal.cast[AnyRef](sweeper))
           transport
 
     // The last loan's release stops the tasks and waits for them — outside the mutex, which the
@@ -451,11 +451,11 @@ object Mdns:
           ending
 
       ending.let: (transport, handles2) =>
-        handles2.receivers.each: (receiving, _) => receiving.asInstanceOf[Loop].stop()
-        handles2.sweeping.asInstanceOf[Loop].stop()
+        handles2.receivers.each: (receiving, _) => Universal.cast[Loop](receiving).stop()
+        Universal.cast[Loop](handles2.sweeping).stop()
         transport.close()
-        handles2.receivers.each: (_, receiver) => receiver.asInstanceOf[Task[Unit]].attend()
-        handles2.sweeper.asInstanceOf[Task[Unit]].attend()
+        handles2.receivers.each: (_, receiver) => Universal.cast[Task[Unit]](receiver).attend()
+        Universal.cast[Task[Unit]](handles2.sweeper).attend()
 
     // The open transport, if any: there is one within a loan, and none after the last release,
     // when a message still in flight has nothing to be sent on.
@@ -578,7 +578,7 @@ object Mdns:
             record.ttl > 0 && unique(record) && claim.records.exists(sameSet) &&
               !claim.records.exists(_.key == record.key)
 
-        owned = owned.filter: claim => !found.exists(_ eq claim)
+        owned = owned.filter: claim => !found.exists(Universal.eq(_, claim))
         found
 
       contested.each: claim =>
@@ -719,8 +719,8 @@ object Mdns:
     :   Unit =
 
       val claimed = mutex:
-        val found = owned.filter(_ eq advertising)
-        owned = owned.filter(!_.eq(advertising))
+        val found = owned.filter(Universal.eq(_, advertising))
+        owned = owned.filter(claim => !Universal.eq(claim, advertising))
         found
 
       advertising match
@@ -748,7 +748,7 @@ object Mdns:
       val name = claim.instance.dnsName
 
       val taken = mutex:
-        owned.exists: claim2 => !(claim2 eq claim) && claim2.instance.dnsName == name
+        owned.exists: claim2 => !Universal.eq(claim2, claim) && claim2.instance.dnsName == name
 
       if taken then rename(claim, transport, attempts) else
         val probe = Probing(name, claim.records.filter(unique))
@@ -788,7 +788,7 @@ object Mdns:
               caps.unsafe.unsafeAssumeSeparate:
                 async:
                   safely(snooze(1000L))
-                  if mutex(owned.exists(_ eq claim)) then send(respond(claim.records))
+                  if mutex(owned.exists(Universal.eq(_, claim))) then send(respond(claim.records))
 
               ()
 
@@ -846,20 +846,20 @@ object Mdns:
       val requery = async(relent(requerying.run()))
 
       val browse =
-        Browse(service, browsing, requerying.asInstanceOf[AnyRef], requery.asInstanceOf[AnyRef])
+        Browse(service, browsing, Universal.cast[AnyRef](requerying), Universal.cast[AnyRef](requery))
 
       mutex { browses = browse :: browses }
       instances().each: instance => relay.put(Discovery.Event.Found(instance))
       browsing
 
     def dismiss(browsing: Discovery.Browsing)(using Monitor^): Unit =
-      val found = mutex(browses.filter(_.browsing eq browsing))
-      mutex { browses = browses.filter(!_.browsing.eq(browsing)) }
+      val found = mutex(browses.filter(browse => Universal.eq(browse.browsing, browsing)))
+      mutex { browses = browses.filter(browse => !Universal.eq(browse.browsing, browsing)) }
 
       found.each: browse =>
-        browse.requerying.asInstanceOf[Loop].stop()
+        Universal.cast[Loop](browse.requerying).stop()
         browse.channel.stop()
-        browse.requery.asInstanceOf[Task[Unit] & Cancellable].cancel()
+        Universal.cast[Task[Unit] & Cancellable](browse.requery).cancel()
 
       release()
 

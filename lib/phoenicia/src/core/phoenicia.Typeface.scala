@@ -89,4 +89,3 @@ class Typeface(val name: Text) extends Topical:
     case _               => false
 
   override def hashCode: Int = name.##
-  override def toString: String = name.s

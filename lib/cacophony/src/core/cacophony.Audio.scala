@@ -105,7 +105,9 @@ object Audio:
     val samples = ji.ByteArrayInputStream(Array.unsafeJvm(audio.data))
     val ais = jss.AudioInputStream(samples, audio.format, audio.frames)
 
-    val fileType = jss.AudioSystem.getAudioFileTypes.nn.find(_.toString == formatName.s).getOrElse:
+    val fileTypes = jss.AudioSystem.getAudioFileTypes.nn
+
+    val fileType = fileTypes.find(Universal.toString(_) == formatName.s).getOrElse:
       throw RuntimeException(s"unregistered audio file format: ${formatName.s}")
 
     val out = StreamOutputStream()
@@ -261,7 +263,7 @@ object Audio:
       then abort(Feed.Error(name, Feed.Error.Reason.UnsupportedConfiguration))
 
       val line: jss.TargetDataLine =
-        try mixer.getLine(info).nn.asInstanceOf[jss.TargetDataLine]
+        try Universal.cast[jss.TargetDataLine](mixer.getLine(info).nn)
         catch case _: jss.LineUnavailableException =>
           abort(Feed.Error(name, Feed.Error.Reason.Unavailable))
 
@@ -354,7 +356,7 @@ object Audio:
       then abort(Outlet.Error(name, Outlet.Error.Reason.UnsupportedConfiguration))
 
       val line: jss.SourceDataLine =
-        try mixer.getLine(info).nn.asInstanceOf[jss.SourceDataLine]
+        try Universal.cast[jss.SourceDataLine](mixer.getLine(info).nn)
         catch case _: jss.LineUnavailableException =>
           abort(Outlet.Error(name, Outlet.Error.Reason.Unavailable))
 

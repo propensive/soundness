@@ -71,10 +71,10 @@ object SecurePort:
 
       val socket: jns.SSLServerSocket =
         try
-          address.let(factory.createServerSocket(port.port.number, 50, _))
-          . or(factory.createServerSocket(port.port.number))
-          . nn
-          . asInstanceOf[jns.SSLServerSocket]
+          Universal.cast[jns.SSLServerSocket]:
+            address.let(factory.createServerSocket(port.port.number, 50, _))
+            . or(factory.createServerSocket(port.port.number))
+            . nn
         catch case error: ji.IOException => abort(Bind.Error(bindReason(error)))
 
       configure(socket, options.values.to(List))
@@ -92,7 +92,7 @@ object SecurePort:
 
     def connect(binding: Binding): Duplex raises Socket.Error =
       val client: jns.SSLSocket =
-        try binding.accept().nn.asInstanceOf[jns.SSLSocket]
+        try Universal.cast[jns.SSLSocket](binding.accept().nn)
         catch case _: java.io.IOException => abort(Socket.Error(Socket.Error.Reason.Accept))
 
       // The handshake is forced here so that its failure is this connection's, reported once,

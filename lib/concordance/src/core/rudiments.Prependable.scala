@@ -39,10 +39,10 @@ import prepositional.*
 // `List` and `Chain`, so only the frozen array's full rebuild is complexity-gated.
 object Prependable:
   given list: [element, list <: List[element]] => list is Prependable by element =
-    (list, element) => List.prepend(list, element).asInstanceOf[list]
+    (list, element) => Universal.cast[list](List.prepend(list, element))
 
   given sequence: [element, sequence <: Sequence[element]] => sequence is Prependable by element =
-    (sequence, element) => Sequence.prepend(sequence, element).asInstanceOf[sequence]
+    (sequence, element) => Universal.cast[sequence](Sequence.prepend(sequence, element))
 
   given chain: [element] => Chain[element] is Prependable by element =
     (chain, element) => Chain.prepend(chain, element)

@@ -32,7 +32,6 @@
                                                                                                   */
 package caesura
 
-import java.lang as jl
 import java.util as ju
 
 import scala.caps
@@ -73,7 +72,7 @@ object Sheet:
             case _    => t"text/csv"
 
         val stream: (Stream[Data] over Credit)^ =
-          dsv.source[Text].via(summon[Codepage]).asInstanceOf[(Stream[Data] over Credit)^]
+          Universal.cast[(Stream[Data] over Credit)^](dsv.source[Text].via(summon[Codepage]))
 
         (mediaType, HttpStreams.Body(stream.chain))
 
@@ -105,7 +104,7 @@ object Sheet:
       override def accept(stream: (Stream[Text] over Credit)^): Sheet =
         // The non-consume `accept` crosses to the consuming parser as a
         // neutral reference; each accept delivers a single-use stream.
-        sheet(parseRows(stream.asInstanceOf[AnyRef].asInstanceOf[(Stream[Text] over Credit)^]))
+        sheet(parseRows(Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream))))
 
       private def sheet(consume iterator: Iterator[Dsv]^): Sheet =
         val rows = iterator.to[Array]
@@ -184,7 +183,7 @@ object Sheet:
 
   private def rowIterator(consume parser: Parser^): Iterator[Dsv]^ =
     new Iterator[Dsv]:
-      private var row: Dsv = null.asInstanceOf[Dsv]
+      private var row: Dsv = Universal.cast[Dsv](null)
 
       update def advance(): Boolean = parser.nextRow().lay(false): next =>
         row = next
@@ -200,7 +199,7 @@ object Sheet:
     private var pos: Int = 0
     private var consumed: Int = 0
     private var rowOrdinal: Ordinal = Prim
-    private val builder: jl.StringBuilder = new jl.StringBuilder(64)
+    private val builder: TextBuilder = TextBuilder(64)
     private val cellsBuf: scm.ArrayBuffer[Text] = new scm.ArrayBuffer[Text](16)
     private var state: State = State.Fresh
     private var headings: Optional[Map[Text, Int]] = Unset
@@ -230,8 +229,8 @@ object Sheet:
         result
 
     private def closeCell(): Unit =
-      cellsBuf += builder.toString.nn.tt
-      builder.setLength(0)
+      cellsBuf += builder()
+      builder.clear()
 
     // The completed row's cells remain in `cellsBuf` (reused across rows):
     // the direct parser reads them in place; `materialize()` copies them out
@@ -269,7 +268,7 @@ object Sheet:
         val ch = str.charAt(p)
 
         if ch == d || ch == q || ch == '\n' || ch == '\r' then
-          if p > s then builder.append(str, s, p)
+          if p > s then builder.append(str.tt, s, p)
           pos = p + 1
 
           if ch == d then
@@ -297,7 +296,7 @@ object Sheet:
 
         p += 1
 
-      if p > s then builder.append(str, s, p)
+      if p > s then builder.append(str.tt, s, p)
       pos = p
       false
 
@@ -310,7 +309,7 @@ object Sheet:
       val s = pos
       var p = s
       while p < len && str.charAt(p) != q do p += 1
-      if p > s then builder.append(str, s, p)
+      if p > s then builder.append(str.tt, s, p)
 
       if p < len then
         pos = p + 1
@@ -397,10 +396,10 @@ case class Sheet
     rows.to[List].map(_.as[value])
 
   override def hashCode: Int =
-    (ju.Arrays.hashCode(Array.unsafeJvm(rows).asInstanceOf[scala.Array[Object | Null]])*31 +
+    (ju.Arrays.hashCode(Universal.cast[scala.Array[Object | Null]](Array.unsafeJvm(rows)))*31 +
       format.##)*31 +
       columns.lay(-1): array =>
-        ju.Arrays.hashCode(Array.unsafeJvm(array).asInstanceOf[scala.Array[Object | Null]])
+        ju.Arrays.hashCode(Universal.cast[scala.Array[Object | Null]](Array.unsafeJvm(array)))
 
   override def equals(that: Any): Boolean = that.asMatchable match
     case dsv: Sheet =>

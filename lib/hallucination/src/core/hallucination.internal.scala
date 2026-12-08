@@ -37,7 +37,7 @@ package hallucination
 // `writable`. Sound because each codec reaches its scratch buffers only through `this` or
 // its own confined locals.
 private[hallucination] def writable[element](array: scala.Array[element]): scala.Array[element]^ =
-  array.asInstanceOf[scala.Array[element]]
+  Universal.cast[scala.Array[element]](array)
 
 // The row colour-conversion callback: a SAM trait rather than a function type, because a
 // nested-array parameter of a function type is elaborated with fresh element capabilities

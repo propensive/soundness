@@ -46,7 +46,7 @@ object Ledger:
   // `of` is a plain method, not `inline`: inline expansion of the cast inside capturing
   // lambdas crashes the capture checker's boxer (boxDeeply assertion).
   private[proscenium] def of[key, value](map: sci.VectorMap[key, value]): Ledger[key, value] =
-    map.asInstanceOf[Ledger[key, value]]
+    Universal.cast[Ledger[key, value]](map)
 
   def apply[key, value](pairs: (key, value)*): Ledger[key, value] = of(sci.VectorMap(pairs*))
   def empty[key, value]: Ledger[key, value] = of(sci.VectorMap.empty[key, value])
@@ -86,7 +86,7 @@ object Ledger:
           sci.VectorMap.newBuilder[key, value].mapResult(of(_))
 
   extension [key, value](ledger: Ledger[key, value])
-    inline def stdlib: sci.VectorMap[key, value] = ledger.asInstanceOf[sci.VectorMap[key, value]]
+    inline def stdlib: sci.VectorMap[key, value] = Universal.cast[sci.VectorMap[key, value]](ledger)
 
   // Lifting and unlifting for macros; see `List`'s companion for the full rationale
   // (public `from` splice, backticked pattern types, unlift limited to produced shapes).

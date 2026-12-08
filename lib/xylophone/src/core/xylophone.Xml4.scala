@@ -71,20 +71,20 @@ private[xylophone] object Xml4:
   // The text content of a leaf: an element's text nodes concatenated, or an attribute's value
   // as a `Xml.Text`; `Unset` for the absent sentinel
   def content(xml: Xml): Optional[Text] = xml match
-    case _ if xml eq Xml.Absent       => Unset
-    case Xml.Text(text)               => text
-    case Xml.Fragment(node: Xml.Node) => content(node)
+    case _ if Universal.eq(xml, Xml.Absent) => Unset
+    case Xml.Text(text)                     => text
+    case Xml.Fragment(node: Xml.Node)       => content(node)
 
     case element: Xml.Element =>
-      val builder = StringBuilder()
+      val builder = TextBuilder()
 
       element.children.extent.each: index =>
         element.children(index) match
-          case Xml.Text(text)  => builder.append(text.s)
-          case Xml.Cdata(text) => builder.append(text.s)
+          case Xml.Text(text)  => builder.append(text)
+          case Xml.Cdata(text) => builder.append(text)
           case _               => ()
 
-      builder.toString.tt
+      builder()
 
     case _ =>
       Unset
@@ -94,7 +94,7 @@ private[xylophone] object Xml4:
   // `decoding` is in scope, rather than summoned at an abstract one. Text is read directly: the
   // decoder for it is the generic one, which cannot be given a tracked `Tactic`.
   def text(xml: Xml)(using Tactic[Xml.Provider.Error]): Text =
-    if xml eq Xml.Absent then abort(Xml.Provider.Error(Absent(t"value")))
+    if Universal.eq(xml, Xml.Absent) then abort(Xml.Provider.Error(Absent(t"value")))
     else content(xml).or(abort(Xml.Provider.Error(Malformed(Unset, t"text"))))
 
   def boolean(xml: Xml)(using Tactic[Xml.Provider.Error]): Boolean =
@@ -874,15 +874,15 @@ trait Xml4:
         namespace => parent.attribute(Xml.Name(namespace, name))
 
     private def ownText(element: Xml.Element): Xml =
-      val builder = StringBuilder()
+      val builder = TextBuilder()
 
       element.children.extent.each: index =>
         element.children(index) match
-          case Xml.Text(text)  => builder.append(text.s)
-          case Xml.Cdata(text) => builder.append(text.s)
+          case Xml.Text(text)  => builder.append(text)
+          case Xml.Cdata(text) => builder.append(text)
           case _               => ()
 
-      Xml.Text(builder.toString.tt)
+      Xml.Text(builder())
 
     def access(name: Text, xml: Xml)(using Tactic[Xml.Provider.Error]): Xml =
       elementOf(xml).lay(Xml.Absent): parent =>
@@ -897,7 +897,7 @@ trait Xml4:
               val fallback = if name == t"text" then ownText(parent) else Xml.Absent
               attributeOf(parent, name).lay(fallback)(Xml.Text(_))
 
-    def absent(xml: Xml): Boolean = xml eq Xml.Absent
+    def absent(xml: Xml): Boolean = Universal.eq(xml, Xml.Absent)
 
     override def required(name: Text, xml: Xml)(using Tactic[Xml.Provider.Error]): Xml =
       if absent(xml) then abort(Xml.Provider.Error(Xml.Provider.Error.Reason.Absent(name))) else xml

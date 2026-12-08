@@ -60,7 +60,7 @@ object TextEscapes:
         throw TextEscapes.Error
           ( Message
               ( List("the character ".tt, " should not be escaped".tt),
-                List(Message(ch.toString.tt)) ) )
+                List(Message(ch.tt)) ) )
 
       case ch =>
         (ch, cur + 1, false)
@@ -72,7 +72,7 @@ object TextEscapes:
     else Integer.parseInt(chars, 16).toChar
 
   def escape(text: Text): Text throws TextEscapes.Error =
-    val buffer: StringBuilder = StringBuilder()
+    val buffer: TextBuilder = TextBuilder()
 
     @tailrec
     def recur(cur: Int = 0, esc: Boolean): Unit =
@@ -86,7 +86,7 @@ object TextEscapes:
 
     recur(0, false)
 
-    buffer.toString.tt
+    buffer()
 
   // TextEscapes.Error → TextEscapes.Error
   case class Error(initMessage: Message)(using Diagnostics)

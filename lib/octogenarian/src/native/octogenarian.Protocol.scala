@@ -134,7 +134,7 @@ private[octogenarian] class Protocol(channel: Channel^) extends Peer:
 
     def recur(): Unit = reader.next() match
       case Pktline.Packet.Line(data) =>
-        val array = data.asInstanceOf[scala.Array[Byte]]
+        val array = Universal.cast[scala.Array[Byte]](data)
 
         if array.length > 0 then
           (array(0) & 0xff) match
@@ -143,10 +143,10 @@ private[octogenarian] class Protocol(channel: Channel^) extends Peer:
               activity.transferred((array.length - 1).toLong)
 
             case 2 =>
-              progress(Objects.text(array.slice(1, array.length).asInstanceOf[Data]), activity)
+              progress(Objects.text(Universal.cast[Data](array.slice(1, array.length))), activity)
 
             case 3 =>
-              val message = Objects.text(array.slice(1, array.length).asInstanceOf[Data]).trim
+              val message = Objects.text(Universal.cast[Data](array.slice(1, array.length))).trim
               abort(Git.Error(Reason.RemoteRejected(t"", message)))
 
             case _ => ()
@@ -159,7 +159,7 @@ private[octogenarian] class Protocol(channel: Channel^) extends Peer:
       case _                    => ()
 
     recur()
-    output.toByteArray.nn.asInstanceOf[Data]
+    Universal.cast[Data](output.toByteArray.nn)
 
   // Progress as the server prints it: `Counting objects:  50% (1/2)` and the like.
   private def progress(text: Text, activity: Git.Activity^): Unit =

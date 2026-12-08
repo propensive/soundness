@@ -46,7 +46,7 @@ object Map extends scala.caps.Pure:
   // `of` is a plain method, not `inline`: inline expansion of the cast inside capturing
   // lambdas crashes the capture checker's boxer (boxDeeply assertion).
   private[proscenium] def of[key, value](map: sci.Map[key, value]): Map[key, value] =
-    map.asInstanceOf[Map[key, value]]
+    Universal.cast[Map[key, value]](map)
 
   // A literal is filled in place like any other map made all at once: five entries or more
   // are a flat hash table, fewer the standard library's small maps in the order written.
@@ -57,8 +57,8 @@ object Map extends scala.caps.Pure:
   // the standard library's `from` passes only its own maps through and would copy a table into
   // a tree. Anything else is filled in place.
   def from[key, value](pairs: IterableOnce[(key, value)]^): Map[key, value] =
-    if pairs.isInstanceOf[FlatMap[?, ?]] then of(pairs.asInstanceOf[FlatMap[key, value]])
-    else if pairs.isInstanceOf[PerfectMap[?, ?]] then of(pairs.asInstanceOf[PerfectMap[key, value]])
+    if pairs.isInstanceOf[FlatMap[?, ?]] then of(Universal.cast[FlatMap[key, value]](pairs))
+    else if pairs.isInstanceOf[PerfectMap[?, ?]] then of(Universal.cast[PerfectMap[key, value]](pairs))
     else if pairs.isInstanceOf[sci.Map[?, ?]] then of(sci.Map.from(pairs))
     else filled(pairs)
 
@@ -170,15 +170,15 @@ object Map extends scala.caps.Pure:
 
     // For any types: the generic table.
     trait Generic extends scala.caps.Pure:
-      given boxed: [key, value] => Shape[key, value] = Boxes.asInstanceOf[Shape[key, value]]
+      given boxed: [key, value] => Shape[key, value] = Universal.cast[Shape[key, value]](Boxes)
 
     // For keys which are primitives, and values of any type: unboxed keys.
     trait Keyed extends Generic:
-      given intKeyed: [value] => Shape[Int, value] = IntKeys.asInstanceOf[Shape[Int, value]]
-      given longKeyed: [value] => Shape[Long, value] = LongKeys.asInstanceOf[Shape[Long, value]]
-      given charKeyed: [value] => Shape[Char, value] = CharKeys.asInstanceOf[Shape[Char, value]]
-      given shortKeyed: [value] => Shape[Short, value] = ShortKeys.asInstanceOf[Shape[Short, value]]
-      given byteKeyed: [value] => Shape[Byte, value] = ByteKeys.asInstanceOf[Shape[Byte, value]]
+      given intKeyed: [value] => Shape[Int, value] = Universal.cast[Shape[Int, value]](IntKeys)
+      given longKeyed: [value] => Shape[Long, value] = Universal.cast[Shape[Long, value]](LongKeys)
+      given charKeyed: [value] => Shape[Char, value] = Universal.cast[Shape[Char, value]](CharKeys)
+      given shortKeyed: [value] => Shape[Short, value] = Universal.cast[Shape[Short, value]](ShortKeys)
+      given byteKeyed: [value] => Shape[Byte, value] = Universal.cast[Shape[Byte, value]](ByteKeys)
 
     given intInt: Shape[Int, Int]:
       private[proscenium] def filler(): Unboxed.Boxed | Null = new Unboxed.IntIntFiller()
@@ -209,11 +209,11 @@ object Map extends scala.caps.Pure:
 
   // The instance a map carries, if it keeps its keys by one other than `==` and `##`.
   private def policy(map: sci.Map[?, ?]): Hashtable.Policy | Null =
-    if map.isInstanceOf[DiscernedMap[?, ?]] then map.asInstanceOf[DiscernedMap[?, ?]].policy
+    if map.isInstanceOf[DiscernedMap[?, ?]] then Universal.cast[DiscernedMap[?, ?]](map).policy
     else if map.isInstanceOf[KeyedMap[?, ?]]
-    then Hashtable.policy(map.asInstanceOf[KeyedMap[Any, ?]].discernible)
+    then Hashtable.policy(Universal.cast[KeyedMap[Any, ?]](map).discernible)
     else if map.isInstanceOf[PerfectMap.Discerned[?, ?]]
-    then Hashtable.policy(map.asInstanceOf[PerfectMap.Discerned[Any, ?]].policy)
+    then Hashtable.policy(Universal.cast[PerfectMap.Discerned[Any, ?]](map).policy)
     else null
 
   // The exact instance a map keeps its keys by, if it has one of its own: the keys of such a
@@ -222,7 +222,7 @@ object Map extends scala.caps.Pure:
     val kept = policy(map)
 
     if kept != null && kept.isInstanceOf[Discernible.Exact[?]]
-    then kept.asInstanceOf[Discernible.Exact[key]]
+    then Universal.cast[Discernible.Exact[key]](kept)
     else null
 
   // The word of each key of `map`, in the order it yields them; or `null`, if its keys are
@@ -290,9 +290,9 @@ object Map extends scala.caps.Pure:
     def holds(key: key): Boolean = if filler != null then filler.holds(key) else slot(key) >= 0
 
     def lookup(key: key, absent: value): value =
-      if filler != null then filler.fetch(key, absent).asInstanceOf[value] else
+      if filler != null then Universal.cast[value](filler.fetch(key, absent)) else
         val at = slot(key)
-        if at < 0 then absent else slots((at << 1) + 1).asInstanceOf[value]
+        if at < 0 then absent else Universal.cast[value](slots((at << 1) + 1))
 
     update def put(key: key, value: value): Unit =
       if filler != null then filler.place(key, value)
@@ -495,7 +495,7 @@ object Map extends scala.caps.Pure:
       shift -= 1
 
     private[proscenium] update def result(): sci.Map[key, value] =
-      if filler != null then filler.finish().asInstanceOf[sci.Map[key, value]]
+      if filler != null then Universal.cast[sci.Map[key, value]](filler.finish())
       else if policy != null then
         // A map which keeps another policy is always a table, however few its entries: the
         // standard library's small maps would compare its keys by `==`.
@@ -528,68 +528,68 @@ object Map extends scala.caps.Pure:
         case given (`key` =:= Int) => scala.compiletime.summonFrom:
           case given (`value` =:= Int) => builder.filler match
             case filler: Unboxed.IntIntFiller =>
-              filler.defines(key.asInstanceOf[Int])
+              filler.defines(Universal.cast[Int](key))
 
             case _ => builder.holds(key)
 
           case given (`value` =:= Long) => builder.filler match
             case filler: Unboxed.IntLongFiller =>
-              filler.defines(key.asInstanceOf[Int])
+              filler.defines(Universal.cast[Int](key))
 
             case _ => builder.holds(key)
 
           case given (`value` =:= Double) => builder.filler match
             case filler: Unboxed.IntDoubleFiller =>
-              filler.defines(key.asInstanceOf[Int])
+              filler.defines(Universal.cast[Int](key))
 
             case _ => builder.holds(key)
 
           case _ => builder.filler match
             case filler: Unboxed.IntRefFiller =>
-              filler.defines(key.asInstanceOf[Int])
+              filler.defines(Universal.cast[Int](key))
 
             case _ => builder.holds(key)
 
         case given (`key` =:= Long) => scala.compiletime.summonFrom:
           case given (`value` =:= Int) => builder.filler match
             case filler: Unboxed.LongIntFiller =>
-              filler.defines(key.asInstanceOf[Long])
+              filler.defines(Universal.cast[Long](key))
 
             case _ => builder.holds(key)
 
           case given (`value` =:= Long) => builder.filler match
             case filler: Unboxed.LongLongFiller =>
-              filler.defines(key.asInstanceOf[Long])
+              filler.defines(Universal.cast[Long](key))
 
             case _ => builder.holds(key)
 
           case given (`value` =:= Double) => builder.filler match
             case filler: Unboxed.LongDoubleFiller =>
-              filler.defines(key.asInstanceOf[Long])
+              filler.defines(Universal.cast[Long](key))
 
             case _ => builder.holds(key)
 
           case _ => builder.filler match
             case filler: Unboxed.LongRefFiller =>
-              filler.defines(key.asInstanceOf[Long])
+              filler.defines(Universal.cast[Long](key))
 
             case _ => builder.holds(key)
 
         case given (`key` =:= Char) => builder.filler match
           case filler: Unboxed.CharRefFiller =>
-            filler.defines(key.asInstanceOf[Char])
+            filler.defines(Universal.cast[Char](key))
 
           case _ => builder.holds(key)
 
         case given (`key` =:= Short) => builder.filler match
           case filler: Unboxed.ShortRefFiller =>
-            filler.defines(key.asInstanceOf[Short])
+            filler.defines(Universal.cast[Short](key))
 
           case _ => builder.holds(key)
 
         case given (`key` =:= Byte) => builder.filler match
           case filler: Unboxed.ByteRefFiller =>
-            filler.defines(key.asInstanceOf[Byte])
+            filler.defines(Universal.cast[Byte](key))
 
           case _ => builder.holds(key)
 
@@ -602,68 +602,68 @@ object Map extends scala.caps.Pure:
         case given (`key` =:= Int) => scala.compiletime.summonFrom:
           case given (`value` =:= Int) => builder.filler match
             case filler: Unboxed.IntIntFiller =>
-              filler.read(key.asInstanceOf[Int], absent.asInstanceOf[Int]).asInstanceOf[value]
+              Universal.cast[value](filler.read(Universal.cast[Int](key), Universal.cast[Int](absent)))
 
             case _ => builder.lookup(key, absent)
 
           case given (`value` =:= Long) => builder.filler match
             case filler: Unboxed.IntLongFiller =>
-              filler.read(key.asInstanceOf[Int], absent.asInstanceOf[Long]).asInstanceOf[value]
+              Universal.cast[value](filler.read(Universal.cast[Int](key), Universal.cast[Long](absent)))
 
             case _ => builder.lookup(key, absent)
 
           case given (`value` =:= Double) => builder.filler match
             case filler: Unboxed.IntDoubleFiller =>
-              filler.read(key.asInstanceOf[Int], absent.asInstanceOf[Double]).asInstanceOf[value]
+              Universal.cast[value](filler.read(Universal.cast[Int](key), Universal.cast[Double](absent)))
 
             case _ => builder.lookup(key, absent)
 
           case _ => builder.filler match
             case filler: Unboxed.IntRefFiller =>
-              filler.read(key.asInstanceOf[Int], absent).asInstanceOf[value]
+              Universal.cast[value](filler.read(Universal.cast[Int](key), absent))
 
             case _ => builder.lookup(key, absent)
 
         case given (`key` =:= Long) => scala.compiletime.summonFrom:
           case given (`value` =:= Int) => builder.filler match
             case filler: Unboxed.LongIntFiller =>
-              filler.read(key.asInstanceOf[Long], absent.asInstanceOf[Int]).asInstanceOf[value]
+              Universal.cast[value](filler.read(Universal.cast[Long](key), Universal.cast[Int](absent)))
 
             case _ => builder.lookup(key, absent)
 
           case given (`value` =:= Long) => builder.filler match
             case filler: Unboxed.LongLongFiller =>
-              filler.read(key.asInstanceOf[Long], absent.asInstanceOf[Long]).asInstanceOf[value]
+              Universal.cast[value](filler.read(Universal.cast[Long](key), Universal.cast[Long](absent)))
 
             case _ => builder.lookup(key, absent)
 
           case given (`value` =:= Double) => builder.filler match
             case filler: Unboxed.LongDoubleFiller =>
-              filler.read(key.asInstanceOf[Long], absent.asInstanceOf[Double]).asInstanceOf[value]
+              Universal.cast[value](filler.read(Universal.cast[Long](key), Universal.cast[Double](absent)))
 
             case _ => builder.lookup(key, absent)
 
           case _ => builder.filler match
             case filler: Unboxed.LongRefFiller =>
-              filler.read(key.asInstanceOf[Long], absent).asInstanceOf[value]
+              Universal.cast[value](filler.read(Universal.cast[Long](key), absent))
 
             case _ => builder.lookup(key, absent)
 
         case given (`key` =:= Char) => builder.filler match
           case filler: Unboxed.CharRefFiller =>
-            filler.read(key.asInstanceOf[Char], absent).asInstanceOf[value]
+            Universal.cast[value](filler.read(Universal.cast[Char](key), absent))
 
           case _ => builder.lookup(key, absent)
 
         case given (`key` =:= Short) => builder.filler match
           case filler: Unboxed.ShortRefFiller =>
-            filler.read(key.asInstanceOf[Short], absent).asInstanceOf[value]
+            Universal.cast[value](filler.read(Universal.cast[Short](key), absent))
 
           case _ => builder.lookup(key, absent)
 
         case given (`key` =:= Byte) => builder.filler match
           case filler: Unboxed.ByteRefFiller =>
-            filler.read(key.asInstanceOf[Byte], absent).asInstanceOf[value]
+            Universal.cast[value](filler.read(Universal.cast[Byte](key), absent))
 
           case _ => builder.lookup(key, absent)
 
@@ -675,68 +675,68 @@ object Map extends scala.caps.Pure:
         case given (`key` =:= Int) => scala.compiletime.summonFrom:
           case given (`value` =:= Int) => builder.filler match
             case filler: Unboxed.IntIntFiller =>
-              filler.put(key.asInstanceOf[Int], value.asInstanceOf[Int])
+              filler.put(Universal.cast[Int](key), Universal.cast[Int](value))
 
             case _ => builder.put(key, value)
 
           case given (`value` =:= Long) => builder.filler match
             case filler: Unboxed.IntLongFiller =>
-              filler.put(key.asInstanceOf[Int], value.asInstanceOf[Long])
+              filler.put(Universal.cast[Int](key), Universal.cast[Long](value))
 
             case _ => builder.put(key, value)
 
           case given (`value` =:= Double) => builder.filler match
             case filler: Unboxed.IntDoubleFiller =>
-              filler.put(key.asInstanceOf[Int], value.asInstanceOf[Double])
+              filler.put(Universal.cast[Int](key), Universal.cast[Double](value))
 
             case _ => builder.put(key, value)
 
           case _ => builder.filler match
             case filler: Unboxed.IntRefFiller =>
-              filler.put(key.asInstanceOf[Int], value)
+              filler.put(Universal.cast[Int](key), value)
 
             case _ => builder.put(key, value)
 
         case given (`key` =:= Long) => scala.compiletime.summonFrom:
           case given (`value` =:= Int) => builder.filler match
             case filler: Unboxed.LongIntFiller =>
-              filler.put(key.asInstanceOf[Long], value.asInstanceOf[Int])
+              filler.put(Universal.cast[Long](key), Universal.cast[Int](value))
 
             case _ => builder.put(key, value)
 
           case given (`value` =:= Long) => builder.filler match
             case filler: Unboxed.LongLongFiller =>
-              filler.put(key.asInstanceOf[Long], value.asInstanceOf[Long])
+              filler.put(Universal.cast[Long](key), Universal.cast[Long](value))
 
             case _ => builder.put(key, value)
 
           case given (`value` =:= Double) => builder.filler match
             case filler: Unboxed.LongDoubleFiller =>
-              filler.put(key.asInstanceOf[Long], value.asInstanceOf[Double])
+              filler.put(Universal.cast[Long](key), Universal.cast[Double](value))
 
             case _ => builder.put(key, value)
 
           case _ => builder.filler match
             case filler: Unboxed.LongRefFiller =>
-              filler.put(key.asInstanceOf[Long], value)
+              filler.put(Universal.cast[Long](key), value)
 
             case _ => builder.put(key, value)
 
         case given (`key` =:= Char) => builder.filler match
           case filler: Unboxed.CharRefFiller =>
-            filler.put(key.asInstanceOf[Char], value)
+            filler.put(Universal.cast[Char](key), value)
 
           case _ => builder.put(key, value)
 
         case given (`key` =:= Short) => builder.filler match
           case filler: Unboxed.ShortRefFiller =>
-            filler.put(key.asInstanceOf[Short], value)
+            filler.put(Universal.cast[Short](key), value)
 
           case _ => builder.put(key, value)
 
         case given (`key` =:= Byte) => builder.filler match
           case filler: Unboxed.ByteRefFiller =>
-            filler.put(key.asInstanceOf[Byte], value)
+            filler.put(Universal.cast[Byte](key), value)
 
           case _ => builder.put(key, value)
 
@@ -749,68 +749,68 @@ object Map extends scala.caps.Pure:
         case given (`key` =:= Int) => scala.compiletime.summonFrom:
           case given (`value` =:= Int) => builder.filler match
             case filler: Unboxed.IntIntFiller =>
-              filler.remove(key.asInstanceOf[Int])
+              filler.remove(Universal.cast[Int](key))
 
             case _ => builder.discard(key)
 
           case given (`value` =:= Long) => builder.filler match
             case filler: Unboxed.IntLongFiller =>
-              filler.remove(key.asInstanceOf[Int])
+              filler.remove(Universal.cast[Int](key))
 
             case _ => builder.discard(key)
 
           case given (`value` =:= Double) => builder.filler match
             case filler: Unboxed.IntDoubleFiller =>
-              filler.remove(key.asInstanceOf[Int])
+              filler.remove(Universal.cast[Int](key))
 
             case _ => builder.discard(key)
 
           case _ => builder.filler match
             case filler: Unboxed.IntRefFiller =>
-              filler.remove(key.asInstanceOf[Int])
+              filler.remove(Universal.cast[Int](key))
 
             case _ => builder.discard(key)
 
         case given (`key` =:= Long) => scala.compiletime.summonFrom:
           case given (`value` =:= Int) => builder.filler match
             case filler: Unboxed.LongIntFiller =>
-              filler.remove(key.asInstanceOf[Long])
+              filler.remove(Universal.cast[Long](key))
 
             case _ => builder.discard(key)
 
           case given (`value` =:= Long) => builder.filler match
             case filler: Unboxed.LongLongFiller =>
-              filler.remove(key.asInstanceOf[Long])
+              filler.remove(Universal.cast[Long](key))
 
             case _ => builder.discard(key)
 
           case given (`value` =:= Double) => builder.filler match
             case filler: Unboxed.LongDoubleFiller =>
-              filler.remove(key.asInstanceOf[Long])
+              filler.remove(Universal.cast[Long](key))
 
             case _ => builder.discard(key)
 
           case _ => builder.filler match
             case filler: Unboxed.LongRefFiller =>
-              filler.remove(key.asInstanceOf[Long])
+              filler.remove(Universal.cast[Long](key))
 
             case _ => builder.discard(key)
 
         case given (`key` =:= Char) => builder.filler match
           case filler: Unboxed.CharRefFiller =>
-            filler.remove(key.asInstanceOf[Char])
+            filler.remove(Universal.cast[Char](key))
 
           case _ => builder.discard(key)
 
         case given (`key` =:= Short) => builder.filler match
           case filler: Unboxed.ShortRefFiller =>
-            filler.remove(key.asInstanceOf[Short])
+            filler.remove(Universal.cast[Short](key))
 
           case _ => builder.discard(key)
 
         case given (`key` =:= Byte) => builder.filler match
           case filler: Unboxed.ByteRefFiller =>
-            filler.remove(key.asInstanceOf[Byte])
+            filler.remove(Universal.cast[Byte](key))
 
           case _ => builder.discard(key)
 
@@ -906,7 +906,7 @@ object Map extends scala.caps.Pure:
           sci.Map.newBuilder[key, value].mapResult(of(_))
 
   extension [key, value](map: Map[key, value])
-    inline def stdlib: sci.Map[key, value] = map.asInstanceOf[sci.Map[key, value]]
+    inline def stdlib: sci.Map[key, value] = Universal.cast[sci.Map[key, value]](map)
 
   // Lifting and unlifting for macros; see `List`'s companion for the full rationale
   // (public `from` splice, backticked pattern types, unlift limited to produced shapes).
@@ -944,13 +944,13 @@ object Map extends scala.caps.Pure:
 
   // The checked read in one probe: the value for `index`, or `absent`, with no `Option` made
   // and the key hashed once, where `defines` followed by `at` hashes it twice. The by-name
-  // default is a constant object, so no closure is allocated; `equals` on it is identity.
+  // default is a constant object, so no closure is allocated; `==` on it is identity.
   @scala.annotation.internal.distinct
   def probe[key, value, absent](map: Map[key, value], index: key, absent: absent)
   :   value | absent =
 
     val found = map.getOrElse[Any](index, Missing)
-    if Missing.equals(found) then absent else found.asInstanceOf[value]
+    if Missing == found then absent else Universal.cast[value](found)
 
   private object Missing
 

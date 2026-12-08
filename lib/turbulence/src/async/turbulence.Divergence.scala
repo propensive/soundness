@@ -99,13 +99,13 @@ object Divergence:
               val fresh = addressable0.allocate(size)
 
               addressable0.transfer
-                ( source().unsafeStorage(using Unsafe).asInstanceOf[addressable0.Storage],
+                ( Universal.cast[addressable0.Storage](source().unsafeStorage(using Unsafe)),
                   source().start, fresh, 0, size )
 
               fresh
 
           source().skip(size)
-          val handoff = Block(storage.asInstanceOf[AnyRef], if stable then start else 0, size)
+          val handoff = Block(Universal.cast[AnyRef](storage), if stable then start else 0, size)
 
           // While-loops rather than `each`: a closure over the rings would
           // capture their reach capability.
@@ -148,7 +148,7 @@ object Divergence:
           // The shared storage is written only by the pump, before the
           // hand-off; subscribers only read the window, so exposing it
           // directly is safe and copy-free.
-          private var storage: AnyRef = addressable0.allocate(0).asInstanceOf[AnyRef]
+          private var storage: AnyRef = Universal.cast[AnyRef](addressable0.allocate(0))
           private var start0: Int = 0
           private var limit0: Int = 0
           private var end0: Int = 0
@@ -200,7 +200,7 @@ object Divergence:
       // bare (pure-typed) element lifts covariantly into the declared result's boxed
       // element capability, where a `^` type argument would mint an unboxed root that
       // post-reach-drop capture checking refuses to box.
-      subscribers.asInstanceOf[IndexedSeq[Stream[medium] over Credit]]
+      Universal.cast[IndexedSeq[Stream[medium] over Credit]](subscribers)
 
   // Bridges a fresh subscriber into a collection element: capture sets do not ride
   // standard-collection elements, so the exclusivity is re-asserted element-wise in the
@@ -209,4 +209,4 @@ object Divergence:
     ( stream: (Stream[medium] over Credit)^ )
   :   AnyRef =
 
-    stream.asInstanceOf[AnyRef]
+    Universal.cast[AnyRef](stream)

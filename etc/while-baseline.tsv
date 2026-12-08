@@ -25,7 +25,7 @@ lib/caesura/src/core/caesura.Dsv.scala	3	5	0
 lib/caesura/src/core/caesura.Sheet.scala	5	0	3
 lib/camouflage/src/core/camouflage.LruCache.scala	1	0	0
 lib/capricious/src/core/capricious_core.scala	0	1	0
-lib/cataclysm/src/core/cataclysm.CssParser.scala	3	0	1
+lib/cataclysm/src/core/cataclysm.CssParser.scala	3	0	0
 lib/cataclysm/src/core/cataclysm.PropertyDef.scala	0	2	0
 lib/cataclysm/src/core/cataclysm.SelectorParser.scala	10	0	1
 lib/cataclysm/src/core/cataclysm.SyntaxMatching.scala	0	2	0
@@ -61,7 +61,7 @@ lib/escritoire/src/core/escritoire.Layout.scala	0	9	0
 lib/escritoire/src/core/escritoire.Table.scala	0	1	0
 lib/espionage/src/core/espionage.Acp.scala	1	0	0
 lib/ethereal/src/core/ethereal.Launcher.scala	4	2	0
-lib/ethereal/src/core/ethereal.Session.scala	9	0	0
+lib/ethereal/src/core/ethereal.Session.scala	7	0	0
 lib/eucalyptus/src/core/eucalyptus.Logger.scala	1	0	0
 lib/exegesis/src/core/exegesis.Lsp.scala	6	0	5
 lib/facsimile/src/core/facsimile.Ascii85.scala	3	0	0
@@ -82,12 +82,10 @@ lib/facsimile/src/core/facsimile.Predictor.scala	9	4	0
 lib/facsimile/src/core/facsimile.Rc4.scala	3	11	0
 lib/facsimile/src/core/facsimile.Scan.scala	0	3	0
 lib/facsimile/src/core/facsimile.StandardFonts.scala	0	1	0
-lib/facsimile/src/core/facsimile.TextExtractor.scala	0	0	2
 lib/facsimile/src/core/facsimile.Xref.scala	9	7	1
 lib/fulminate/src/core/fulminate.Bolt.scala	1	0	8
 lib/fulminate/src/core/fulminate.TextEscapes.scala	0	0	1
 lib/fulminate/src/core/fulminate.internal.scala	0	0	2
-lib/galilei/src/core/galilei.AccessRegister.scala	1	0	0
 lib/galilei/src/core/galilei.Local.scala	0	0	3
 lib/gastronomy/src/core/gastronomy.Blake3.scala	8	5	0
 lib/gastronomy/src/core/gastronomy.Digest.scala	1	1	2
@@ -119,7 +117,7 @@ lib/honeycomb/src/core/honeycomb.Whatwg.scala	0	4	0
 lib/honeycomb/src/core/honeycomb.internal.scala	17	2	3
 lib/hyperbole/src/core/hyperbole.internal.scala	0	1	0
 lib/hypotenuse/src/core/hypotenuse.Bcd.scala	7	0	3
-lib/hypotenuse/src/core/hypotenuse.Decimal.scala	35	55	18
+lib/hypotenuse/src/core/hypotenuse.Decimal.scala	35	55	15
 lib/hypotenuse/src/core/hypotenuse.internal.scala	4	14	0
 lib/hypotenuse/src/core/hypotenuse.rationalInternal.scala	33	0	19
 lib/hypotenuse/src/core/hypotenuse_core.scala	0	14	0
@@ -140,7 +138,7 @@ lib/metamorphose/src/core/metamorphose.Permutation.scala	1	0	0
 lib/monotonous/src/core/monotonous.Alphabet.scala	5	11	1
 lib/monotonous/src/core/monotonous.Deserializable.scala	0	0	1
 lib/monotonous/src/core/monotonous.Serializable.scala	6	2	0
-lib/mosquito/src/core/mosquito.Matrix.scala	53	41	0
+lib/mosquito/src/core/mosquito.Matrix.scala	52	40	0
 lib/mosquito/src/core/mosquito.internal.scala	15	26	0
 lib/murmuration/src/core/murmuration.Inclusive.scala	1	1	0
 lib/murmuration/src/core/murmuration.Iterator.scala	13	0	0
@@ -186,13 +184,14 @@ lib/proscenium/src/core/proscenium.Unboxed.scala	17	0	0
 lib/punctuation/src/core/punctuation.BlockBuilder.scala	5	0	9
 lib/punctuation/src/core/punctuation.BlockParser.scala	10	0	3
 lib/punctuation/src/core/punctuation.EmphasisProcessor.scala	5	0	0
-lib/punctuation/src/core/punctuation.InlineParser.scala	10	1	18
+lib/punctuation/src/core/punctuation.InlineParser.scala	10	1	17
 lib/punctuation/src/core/punctuation.InlineSupport.scala	37	0	99
 lib/punctuation/src/core/punctuation.LinkRefs.scala	1	0	1
 lib/punctuation/src/core/punctuation.ParserSupport.scala	12	0	21
 lib/punctuation/src/core/punctuation.Serializer.scala	10	0	15
 lib/rudiments/src/core/rudiments.Atomic.scala	1	0	0
 lib/rudiments/src/core/rudiments.Loop.scala	1	0	0
+lib/rudiments/src/core/rudiments.Mutex.scala	1	0	0
 lib/rudiments/src/core/rudiments.Sorting.scala	3	0	0
 lib/rudiments/src/core/rudiments.atomicMacros.scala	4	0	0
 lib/rudiments/src/core/rudiments_core.scala	3	0	0
@@ -207,7 +206,7 @@ lib/stratiform/src/core/stratiform.BintelParser.scala	1	0	0
 lib/stratiform/src/core/stratiform.Positional.scala	3	5	0
 lib/stratiform/src/core/stratiform.SchemaResolver.scala	1	4	0
 lib/stratiform/src/core/stratiform.SchemaSignature.scala	5	5	0
-lib/stratiform/src/core/stratiform.Tel.scala	105	64	15
+lib/stratiform/src/core/stratiform.Tel.scala	105	64	14
 lib/stratiform/src/core/stratiform.Tel2.scala	1	2	0
 lib/stratiform/src/core/stratiform.Tel4.scala	0	0	1
 lib/stratiform/src/core/stratiform.TelMutation.scala	28	45	15

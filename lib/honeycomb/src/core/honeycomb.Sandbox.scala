@@ -32,11 +32,12 @@
                                                                                                   */
 package honeycomb
 
+import anticipation.*
 import gossamer.*
 import spectacular.*
 
 object Sandbox:
-  given showable: Sandbox is Showable = _.toString.show.uncamel.kebab
+  given showable: Sandbox is Showable = _.identifier.uncamel.kebab
 
 enum Sandbox:
   case AllowForms, AllowPointerLock, AllowPopups, AllowPresentation, AllowSameOrigin, AllowScripts,

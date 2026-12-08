@@ -43,7 +43,7 @@ object Aes:
   =>  ( mode Permits padding )
   =>  ( crypto: Crypto )
   =>  ( Aes[bits] over mode against padding ) =
-    Aes(blockMode, blockPadding, crypto.aes).asInstanceOf[Aes[bits] over mode against padding]
+    Universal.cast[Aes[bits] over mode against padding](Aes(blockMode, blockPadding, crypto.aes))
 
 class Aes[bits <: 128 | 192 | 256: ValueOf]
   ( mode: BlockCipher.Mode, padding: BlockCipher.Padding, cipher: Crypto.SymmetricCipher )

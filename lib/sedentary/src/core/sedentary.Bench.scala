@@ -165,8 +165,8 @@ object Bench:
         // body result into the sink (a primitive result costs one box per operation); it is
         // deliberately not subtracted, so the figure is a measurement and not an estimate.
         val threadMx =
-          java.lang.management.ManagementFactory.getThreadMXBean.nn
-          . asInstanceOf[com.sun.management.ThreadMXBean]
+          Universal.cast[com.sun.management.ThreadMXBean]:
+            java.lang.management.ManagementFactory.getThreadMXBean.nn
 
         jl.System.gc()
         val allocated0 = threadMx.getTotalThreadAllocatedBytes

@@ -103,12 +103,12 @@ object Browser:
   // why they are constructed directly rather than via `Foreign["Document", Browser]`, whose
   // reference is the type name).
   val document: Foreign of "Document" from Browser =
-    Foreign.make(Foreign.Expression.Reference(t"document"))
-    . asInstanceOf[Foreign of "Document" from Browser]
+    Universal.cast[Foreign of "Document" from Browser]:
+      Foreign.make(Foreign.Expression.Reference(t"document"))
 
   val window: Foreign of "Window" from Browser =
-    Foreign.make(Foreign.Expression.Reference(t"window"))
-    . asInstanceOf[Foreign of "Window" from Browser]
+    Universal.cast[Foreign of "Window" from Browser]:
+      Foreign.make(Foreign.Expression.Reference(t"window"))
 
 trait Browser extends Ecosystem:
   type Grammar = WebIdlDialect.type

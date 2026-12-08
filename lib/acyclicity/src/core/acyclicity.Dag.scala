@@ -42,6 +42,7 @@ import fulminate.*
 import murmuration.*
 import nomenclature.*
 import prepositional.*
+import spectacular.*
 
 // A directed acyclic graph as a persistent value: the representation of `Digraph`, with the
 // fact that it holds no cycle established once, at construction — the factories check, and
@@ -139,6 +140,9 @@ object Dag:
   given inclusive: [node] => Dag[node] is Inclusive by node =
     (dag, node) => dag.adjacency.contains(node)
 
+  given showable: [node: Showable] => Dag[node] is Showable =
+    dag => Digraph.render("Dag(".tt, dag.adjacency)
+
   given countable: [node] => Dag[node] is Countable:
     def size(self: Dag[node]): Int = self.adjacency.size
     override def nil(self: Dag[node]): Boolean = self.adjacency.isEmpty
@@ -166,7 +170,7 @@ final class Dag[node] private[acyclicity]
   private[acyclicity] lazy val transpose: sci.VectorMap[node, sci.Set[node]] =
     Search.transpose(adjacency.keysIterator, adjacency(_).iterator)
 
-  private def missing(node: node): Text = node.toString.tt
+  private def missing(node: node): Text = Universal.toString(node).tt
 
   // The order every whole-graph operation shares, computed once per value: dependencies first.
   private lazy val order: sci.List[node] =
@@ -298,9 +302,8 @@ final class Dag[node] private[acyclicity]
 
     Map.from(values)
 
-  override def equals(other: Any): Boolean = other.asInstanceOf[Matchable] match
+  override def equals(other: Any): Boolean = Universal.cast[Matchable](other) match
     case that: Dag[?] => adjacency == that.adjacency
     case _            => false
 
   override def hashCode: Int = adjacency.hashCode
-  override def toString: String = adjacency.mkString("Dag(", ", ", ")")

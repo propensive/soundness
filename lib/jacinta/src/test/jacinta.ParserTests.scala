@@ -127,7 +127,7 @@ object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
         val raw =
           t"-0.000000000000000000000000000000000000000000000000000000000000000000000000000001"
           . read[Json.Ast]
-        raw.asInstanceOf[Bcd].toDouble
+        Universal.cast[Bcd](raw).toDouble
       . assert(_ == -1.0e-78)
 
       test(m"Parse 20e1"):
@@ -252,13 +252,13 @@ object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
           val raw = arr.stdlib.toList
           if (raw.size & 1) == 0 then
             // Object: alternating key/value
-            val keys = (0 until raw.size/2).toList.map(i => raw(i*2).asInstanceOf[String])
+            val keys = (0 until raw.size/2).toList.map(i => Universal.cast[String](raw(i*2)))
             val values = (0 until raw.size/2).toList.map(i => shape(raw(i*2 + 1)))
             (keys, values)
           else
             // Array: strip sentinel pad if present
             val elems =
-              if raw.nonEmpty && raw.last.asInstanceOf[AnyRef] == Json.Ast.arrayPad
+              if raw.nonEmpty && Universal.cast[AnyRef](raw.last) == Json.Ast.arrayPad
               then raw.init else raw
             elems.map(shape)
         case other => other
@@ -300,8 +300,9 @@ object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
     suite(m"Position ranges"):
       def asBytes(text: Text): Data = Array.unsafeFrozen(text.s.getBytes("UTF-8").nn)
       def position(input: Text): Json.Ast.Position =
-        capture[Parse.Error](Json.Ast.parse(asBytes(input)))
-        . position.asInstanceOf[Json.Ast.Position]
+        Universal.cast[Json.Ast.Position]:
+          capture[Parse.Error](Json.Ast.parse(asBytes(input)))
+          . position
 
       // Bad escape \q after the opening quote (raw to avoid Text-interpolator escaping).
       val badEscape = t""" "abc${"\\"}q" """
@@ -318,11 +319,11 @@ object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
       def parseRaw(text: Text): Any = Json.Ast.parse(Array.unsafeFrozen(text.s.getBytes("UTF-8").nn))
 
       test(m"Pure integer array uses the unboxed small-BCD scala.Array[Int] form"):
-        parseRaw(t"[1, 2, 3]").getClass.getName
+        runtimeClass(parseRaw(t"[1, 2, 3]")).getName
       . assert(_ == "[I")
 
       test(m"Array with an 8-nibble number widens to the scala.Array[Long] form"):
-        parseRaw(t"[12345678, 2]").getClass.getName
+        runtimeClass(parseRaw(t"[12345678, 2]")).getName
       . assert(_ == "[J")
 
       test(m"Pure integer array decodes back to the original numbers"):
@@ -332,13 +333,13 @@ object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
       test(m"Decimal-only array uses the unboxed form and round-trips"):
         given Json.Formatting = Json.Formatting(Unset, false)
         val raw = parseRaw(t"[1.5, 2.25, 3.125]")
-        raw.getClass.getName == "[I"
-        && raw.asInstanceOf[Json.Ast].show == t"[1.5,2.25,3.125]"
+        runtimeClass(raw).getName == "[I"
+        && Universal.cast[Json.Ast](raw).show == t"[1.5,2.25,3.125]"
       . assert(identity)
 
       test(m"Exponent-bearing numbers stay in the unboxed form"):
         val raw = parseRaw(t"[1e2, 2.5e-3]")
-        raw.getClass.getName
+        runtimeClass(raw).getName
       . assert(_ == "[I")
 
       test(m"Negative numbers stay in the unboxed form and round-trip"):
@@ -347,16 +348,16 @@ object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
 
       test(m"Empty array uses the parity-padded boxed form, not a number array"):
         val raw = parseRaw(t"[]")
-        raw.asInstanceOf[Json.Ast].isArray && !raw.asInstanceOf[Json.Ast].isNumberArray
+        Universal.cast[Json.Ast](raw).isArray && !Universal.cast[Json.Ast](raw).isNumberArray
       . assert(identity)
 
       test(m"Single-element number array uses the unboxed form"):
-        parseRaw(t"[42]").getClass.getName
+        runtimeClass(parseRaw(t"[42]")).getName
       . assert(_ == "[I")
 
       test(m"Non-number after numbers triggers fallback to the boxed form"):
         val raw = parseRaw(t"""[1, 2, "three"]""")
-        raw.asInstanceOf[Json.Ast].isArray && !raw.asInstanceOf[Json.Ast].isNumberArray
+        Universal.cast[Json.Ast](raw).isArray && !Universal.cast[Json.Ast](raw).isNumberArray
       . assert(identity)
 
       test(m"Fallback array preserves the leading numbers' values"):
@@ -369,12 +370,12 @@ object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
         // 16-digit value overflows the 15-nibble in-Long fast path and
         // forces a Bcd fallback, which doesn't fit the unboxed forms.
         val raw = parseRaw(t"[1, 1234567890123456]")
-        raw.asInstanceOf[Json.Ast].isArray && !raw.asInstanceOf[Json.Ast].isNumberArray
+        Universal.cast[Json.Ast](raw).isArray && !Universal.cast[Json.Ast](raw).isNumberArray
       . assert(identity)
 
       test(m"Fallback retains the Bcd-overflow number as Bcd"):
         val raw = parseRaw(t"[1, 1234567890123456]")
-        raw.asInstanceOf[Json.Ast].arrayElement(1).isBcd
+        Universal.cast[Json.Ast](raw).arrayElement(1).isBcd
       . assert(identity)
 
       test(m"15-nibble integer exceeds the 14-nibble BCD-Long cap and boxes"):
@@ -382,17 +383,17 @@ object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
         // single-Long BCD packing, so the element materializes as a `Bcd`
         // and the array falls back to the boxed form.
         val raw = parseRaw(t"[1, 123456789012345]")
-        raw.asInstanceOf[Json.Ast].isArray && !raw.asInstanceOf[Json.Ast].isNumberArray
+        Universal.cast[Json.Ast](raw).isArray && !Universal.cast[Json.Ast](raw).isNumberArray
       . assert(identity)
 
       test(m"14-nibble integer stays in the unboxed scala.Array[Long] form"):
         val raw = parseRaw(t"[1, 12345678901234]")
-        raw.getClass.getName
+        runtimeClass(raw).getName
       . assert(_ == "[J")
 
       test(m"Non-number first element keeps the boxed buffer"):
         val raw = parseRaw(t"""["a", 1, 2]""")
-        raw.asInstanceOf[Json.Ast].isArray && !raw.asInstanceOf[Json.Ast].isNumberArray
+        Universal.cast[Json.Ast](raw).isArray && !Universal.cast[Json.Ast](raw).isNumberArray
       . assert(identity)
 
       test(m"Hand-built boxed array of Longs equals a parsed number array"):
@@ -406,7 +407,7 @@ object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
 
       test(m"Empty array round-trips via the printer"):
         given Json.Formatting = Json.Formatting(Unset, false)
-        parseRaw(t"[]").asInstanceOf[Json.Ast].show
+        Universal.cast[Json.Ast](parseRaw(t"[]")).show
       . assert(_ == t"[]")
 
       test(m"Even-length mixed array reports its user-visible length"):
@@ -414,7 +415,7 @@ object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
         // (parity-padded) form. The user-visible length is 2 even though
         // the underlying array carries a sentinel pad to keep the length
         // odd (and so distinguishable from an object).
-        parseRaw(t"""[1, "x"]""").asInstanceOf[Json.Ast].arrayLength
+        Universal.cast[Json.Ast](parseRaw(t"""[1, "x"]""")).arrayLength
       . assert(_ == 2)
 
       test(m"Object equality is preserved"):

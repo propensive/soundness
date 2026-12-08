@@ -132,7 +132,7 @@ object internal:
     // names the type the number belongs to, as hypotenuse's sized numerics do.
     given inspectable: [year <: Year] => year is Inspectable = year => t"${(year: Int)}ʸ"
 
-    given showable: Year is Showable = _.toString.tt
+    given showable: Year is Showable = _.tt
     given addable: Year is Addable by Int to Year = Addable(_ + _)
     given subtractable: Year is Subtractable by Int to Year = Subtractable(_ - _)
 
@@ -161,7 +161,7 @@ object internal:
     // As `Year`'s, above: a day of the month is an `Int` underneath, and must not render as one.
     given inspectable: [day <: Day] => day is Inspectable = day => t"${(day: Int)}ᵈ"
 
-    given showable: Day is Showable = _.toString.tt
+    given showable: Day is Showable = _.tt
 
   def tzInterpolator[parts <: Tuple: Lucid](insertions: Term of Seq[Any]): Macro[Timezone] =
     val name: String = Interpolation.decodeParts[parts] match
@@ -214,7 +214,7 @@ object internal:
         safely(calendar.jdn(Year(year), Month.fromOrdinal(month - 1), Day(day)).jdn)
 
       val written: Text =
-        if named then Month.fromOrdinal(month - 1).toString.tt else month.toString.tt
+        if named then Month.fromOrdinal(month - 1).identifier else month.show
 
       val invalid = m"$year-$written-$day is not a valid date in the ${calendar.name} calendar"
 
@@ -442,8 +442,8 @@ object internal:
             halt(error, segment(periodOffset, period.length))
 
           case Right((y, mo, w, d, h, mi, s)) =>
-            '{Timespan(${Term(y)}, ${Term(mo)}, ${Term(w)}, ${Term(d)}, ${Term(h)}, ${Term(mi)},
-                  Quantity(${Term(s)})).asInstanceOf[Timespan of Month.type]}
+            '{Universal.cast[Timespan of Month.type](Timespan(${Term(y)}, ${Term(mo)}, ${Term(w)}, ${Term(d)}, ${Term(h)}, ${Term(mi)},
+                  Quantity(${Term(s)})))}
 
         def build[point: Lucid](start: Term of point)
         :   Term of (Recurrence of point by (Timespan of Month.type)) =

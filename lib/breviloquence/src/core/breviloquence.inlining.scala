@@ -160,7 +160,7 @@ object inlining:
   // ladder works with the delegate so generator identities stay
   // recognizable.
   private def unwrap(instance: Inlinable): Inlinable = instance match
-    case derived: Inlinable.ForCbor[?] => derived.delegate.asInstanceOf[Inlinable]
+    case derived: Inlinable.ForCbor[?] => Universal.cast[Inlinable](derived.delegate)
     case other                         => other
 
   // The runtime tiers, resolved with a reflection-level implicit search at
@@ -202,7 +202,7 @@ object inlining:
     override def write(value: Term of value, out: Term of AnyRef)(using Quotes, Lucid[value])
     :   Term of Unit =
 
-      '{Cbor.Printable.writeField[value]($printable.asInstanceOf[AnyRef], $value, $out)}
+      '{Cbor.Printable.writeField[value](Universal.cast[AnyRef]($printable), $value, $out)}
 
   private final class EncodedPrinter[value](val encodable: Term) extends Inlinable:
     type Self = value
@@ -216,7 +216,7 @@ object inlining:
     :   Term of Unit =
 
       ' {
-          val typed = $encodable.asInstanceOf[value is Encodable in Cbor]
+          val typed = Universal.cast[value is Encodable in Cbor]($encodable)
           Cbor.Printable.writeAst($out, Cbor.unseal(typed.encoded($value)))
         }
 
@@ -226,25 +226,25 @@ object inlining:
     def parse(reader: Term of (? <: Cbor.Reader))(using Quotes, Lucid[value]): Term of value =
       ' {
           Cbor.Parsable.parseField[value]
-            ( $parsable.asInstanceOf[AnyRef], $reader.asInstanceOf[AnyRef] )
+            ( Universal.cast[AnyRef]($parsable), Universal.cast[AnyRef]($reader) )
         }
 
     override def absent(tactic: Term of (? <: Tactic[Cbor.Error]))(using Quotes, Lucid[value])
     :   Term of value =
 
-      '{Cbor.Parsable.absentField[value]($parsable.asInstanceOf[AnyRef])(using $tactic)}
+      '{Cbor.Parsable.absentField[value](Universal.cast[AnyRef]($parsable))(using $tactic)}
 
   private final class DecodedInlinable[value](decodable: Term) extends Inlinable:
     type Self = value
 
     def parse(reader: Term of (? <: Cbor.Reader))(using Quotes, Lucid[value]): Term of value =
-      '{$decodable.asInstanceOf[value is Decodable in Cbor].decoded($reader.value())}
+      '{Universal.cast[value is Decodable in Cbor]($decodable).decoded($reader.value())}
 
     override def absent(tactic: Term of (? <: Tactic[Cbor.Error]))(using Quotes, Lucid[value])
     :   Term of value =
 
       ' {
-          $decodable.asInstanceOf[value is Decodable in Cbor]
+          Universal.cast[value is Decodable in Cbor]($decodable)
           . decoded(Cbor.ast(Cbor.Ast(vacuous.Unset)))
         }
 
@@ -332,7 +332,7 @@ object inlining:
           case '[element] =>
             resolve[element](cache).map: instance =>
               Inlinable.IterableInlinable[element]
-                ( instance.asInstanceOf[element is Inlinable] )
+                ( Universal.cast[element is Inlinable](instance) )
 
       case _ =>
         None
@@ -426,7 +426,7 @@ object inlining:
         arguments.last.absolve match
           case '[element] => factoryType.absolve match
             case '[stdlib] =>
-              val instance = element0.asInstanceOf[Inlinable { type Self = element }]
+              val instance = Universal.cast[Inlinable { type Self = element }](element0)
 
               ' {
                   def parseElement(): element = ${instance.parse(reader)}
@@ -444,7 +444,7 @@ object inlining:
                       remaining -= 1
                       if remaining == 0 then run = false
 
-                  builder.result().asInstanceOf[collection]
+                  Universal.cast[collection](builder.result())
                 }
 
       case _ =>
@@ -530,7 +530,7 @@ object inlining:
         else if fieldType =:= Type[Float] then Term(0.0f)
         else if fieldType =:= Type[Boolean] then Term(false)
         else fieldType.absolve match
-          case '[fieldType] => '{null.asInstanceOf[fieldType]}
+          case '[fieldType] => '{Universal.cast[fieldType](null)}
 
       val slots: List[Definition.Val] = List.range(0, arity).map: index =>
         Definition.Var(("slot"+index).tt, fieldTypes(index), zero(fieldTypes(index)))
@@ -571,7 +571,7 @@ object inlining:
             else
               resolve[fieldType](cache) match
                 case Some(instance0) =>
-                  instance0.asInstanceOf[Inlinable { type Self = fieldType }].absent(tactic)
+                  Universal.cast[Inlinable { type Self = fieldType }](instance0).absent(tactic)
 
                 case None =>
                   '{inlining.fieldSeamAbsent[fieldType]($tactic)}
@@ -591,11 +591,11 @@ object inlining:
                   resolve[fieldType](cache) match
                     case Some(instance0) =>
                       nested[fieldType]
-                        ( instance0.asInstanceOf[Inlinable { type Self = fieldType }],
+                        ( Universal.cast[Inlinable { type Self = fieldType }](instance0),
                           reader )
 
                     case None =>
-                      '{inlining.fieldSeam[fieldType]($reader.asInstanceOf[AnyRef])}
+                      '{inlining.fieldSeam[fieldType](Universal.cast[AnyRef]($reader))}
 
             Definition.Method(("readField"+index).tt, Nil.to(proscenium.List), fieldTypes(index)):
               _ => rhs
@@ -714,7 +714,7 @@ object inlining:
                 ( slots(index).ref,
                   ' {
                       val declared = wisteria.internal.default[product, fieldType]($position)
-                      if !declared.absent then declared.asInstanceOf[fieldType] else $absent
+                      if !declared.absent then Universal.cast[fieldType](declared) else $absent
                     } )
 
             val seen = seens(index).ref.narrow[Boolean]
@@ -775,10 +775,9 @@ object inlining:
       else
         variants(index)(1).absolve match
           case '[type variantType <: sum; variantType] =>
-            val instance = resolve[variantType](cache).getOrElse:
-              halt(m"no Inlinable for variant ${variants(index)(0)}")
-
-            . asInstanceOf[Inlinable { type Self = variantType }]
+            val instance = Universal.cast[Inlinable { type Self = variantType }]:
+              resolve[variantType](cache).getOrElse:
+                halt(m"no Inlinable for variant ${variants(index)(0)}")
 
             ' {
                 if $tag == ${Term(variants(index)(0))} then
@@ -827,12 +826,12 @@ object inlining:
 
     printing match
       case Printing.Generated(instance) =>
-        instance.asInstanceOf[Inlinable { type Self = fieldType }].write(value, out)
+        Universal.cast[Inlinable { type Self = fieldType }](instance).write(value, out)
 
       // A seam field's tree is encoded ahead of the map's head, and written by the caller.
       case Printing.Seam(encodable) =>
         ' {
-            val typed = $encodable.asInstanceOf[fieldType is Encodable in Cbor]
+            val typed = Universal.cast[fieldType is Encodable in Cbor]($encodable)
             Cbor.Printable.writeAst($out, Cbor.unseal(typed.encoded($value)))
           }
 
@@ -878,7 +877,7 @@ object inlining:
               ' {
                   val tree: Cbor.Ast =
                     Cbor.unseal
-                      ( $encodable.asInstanceOf[fieldType is Encodable in Cbor].encoded($typed) )
+                      ( Universal.cast[fieldType is Encodable in Cbor]($encodable).encoded($typed) )
 
                   ${withSeams(index + 1, Some('tree) :: encoded)}
                 }
@@ -934,11 +933,11 @@ object inlining:
       case Type.Applied(_, arguments*) =>
         arguments.last.absolve match
           case '[element] =>
-            val instance = element0.asInstanceOf[Inlinable { type Self = element }]
+            val instance = Universal.cast[Inlinable { type Self = element }](element0)
 
             ' {
                 // The opaque prelude collections erase to their stdlib counterparts.
-                val elements = $value.asInstanceOf[Iterable[element]]
+                val elements = Universal.cast[Iterable[element]]($value)
                 Cbor.Printable.writeHead($out, 4, elements.size)
                 def write(element: element): Unit = ${instance.write('element, out)}
                 elements.foreach(write)
@@ -961,7 +960,7 @@ object inlining:
         variants(index)(1).absolve match
           case '[type variantType <: sum; variantType] =>
             val (tag, _) = variants(index)
-            val variant = '{$value.asInstanceOf[variantType]}
+            val variant = '{Universal.cast[variantType]($value)}
             val written = productWrite[variantType](variant, out, Some((key, tag)), cache)
 
             '{if $value.isInstanceOf[variantType] then $written else ${dispatch(index + 1)}}
@@ -994,7 +993,7 @@ object inlining:
     if tpe =:= Type[value].dealias then generatedPrintable[value]
     else tpe.absolve match
       case '[formless] =>
-        '{${generatedPrintable[formless]}.asInstanceOf[value is Cbor.Printable]}
+        '{Universal.cast[value is Cbor.Printable](${generatedPrintable[formless]})}
 
   private def generatedPrintable[value: Lucid]: Macro[(value is Cbor.Printable)] =
     val cache: Cache = PrintingCache()
@@ -1011,7 +1010,7 @@ object inlining:
     if !root.prints || runtime then
       halt(m"${Type[value].show} has no generated printer; use its `Encodable in Cbor`")
 
-    val instance = root.asInstanceOf[Inlinable { type Self = value }]
+    val instance = Universal.cast[Inlinable { type Self = value }](root)
     val name = Type[value].dealias.show.s
 
     ' {
@@ -1035,7 +1034,7 @@ object inlining:
     if tpe =:= Type[value].dealias then generatedParsable[value]
     else tpe.absolve match
       case '[formless] =>
-        '{${generatedParsable[formless]}.asInstanceOf[value is Cbor.Parsable]}
+        '{Universal.cast[value is Cbor.Parsable](${generatedParsable[formless]})}
 
   private def generatedParsable[value: Lucid]: Macro[(value is Cbor.Parsable)] =
     val cache: Cache = Cache()
@@ -1056,7 +1055,7 @@ object inlining:
           rather than `Inlinable.parsable`
         """
 
-    val instance = root.asInstanceOf[Inlinable { type Self = value }]
+    val instance = Universal.cast[Inlinable { type Self = value }](root)
     val name = Type[value].dealias.show.s
 
     ' {
@@ -1067,7 +1066,7 @@ object inlining:
               // every use casts from the neutral carrier afresh.
               $ {
                   cache.roots(name) = 'self.untyped
-                  within(cache)(instance.parse('{reader0.asInstanceOf[Cbor.Reader]}))
+                  within(cache)(instance.parse('{Universal.cast[Cbor.Reader](reader0)}))
                 }
 
         // Sealed per the codec-thunk pattern: the generated body resolves its

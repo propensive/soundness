@@ -38,8 +38,8 @@ import spectacular.*
 // A debuggee holding three locals whose types differ only in how they render: `Point` is a case
 // class, so a structural `Inspectable` is derived (a real, pure instance); `Tagged` has only a
 // `Showable`, so rendering borrows it under the `⸢…⸣` marker; `Plain` has neither, so it falls to
-// `toString` under the `“…”` marker. The two markers are how a debugger flags that a value was not
-// rendered through a purpose-built, verified-pure instance.
+// the JVM's own text for an object (its class and identity hash) under the `“…”` marker. The two
+// markers flag that a value was not rendered through a purpose-built, verified-pure instance.
 object Renderings:
   case class Point(x: Int, y: Int)
 
@@ -48,8 +48,8 @@ object Renderings:
   object Tagged:
     given (Tagged is Showable) = tagged => t"tag:${tagged.name}"
 
-  class Plain(val id: Int):
-    override def toString: String = "Plain#"+id
+  // No instance, and nothing of its own to say. (The breakpoint below is set by line number.)
+  class Plain(val id: Int)
 
   def main(args: Array[String]): Unit =
     Specimen().render()

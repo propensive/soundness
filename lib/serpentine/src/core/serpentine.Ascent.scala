@@ -41,4 +41,4 @@ class Ascent(val ascent0: Int) extends Relative(ascent0):
 
   @targetName("child")
   def / (up: ^.type): Ascent under S[Limit] =
-    new Ascent(ascent0 + 1).asInstanceOf[Ascent under S[Limit]]
+    Universal.cast[Ascent under S[Limit]](new Ascent(ascent0 + 1))

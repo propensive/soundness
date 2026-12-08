@@ -89,11 +89,11 @@ trait Xml1 extends Xml2:
       type Operand = Data
 
       def aggregate(input: Chain[Data]): value in Xml =
-        parseDirectData(input, parsable).asInstanceOf[value in Xml]
+        Universal.cast[value in Xml](parseDirectData(input, parsable))
 
       override def accept(stream: (Stream[Data] over Credit)^): value in Xml =
         // Parsed as it arrives, not gathered first as the trait's default `accept` would.
-        parseWith(XmlParser.fromStream(adopted(stream)), parsable).asInstanceOf[value in Xml]
+        Universal.cast[value in Xml](parseWith(XmlParser.fromStream(adopted(stream)), parsable))
 
   given aggregableParsedText: [value]
   =>  ( parsable: (value is Xml.Parsable)^ )
@@ -107,11 +107,11 @@ trait Xml1 extends Xml2:
       type Operand = anticipation.Text
 
       def aggregate(input: Chain[anticipation.Text]): value in Xml =
-        parseDirect(input, parsable).asInstanceOf[value in Xml]
+        Universal.cast[value in Xml](parseDirect(input, parsable))
 
       override def accept(stream: (Stream[anticipation.Text] over Credit)^): value in Xml =
         // Parsed as it arrives, not gathered first as the trait's default `accept` would.
-        parseWith(XmlParser.fromTextStream(adopted(stream)), parsable).asInstanceOf[value in Xml]
+        Universal.cast[value in Xml](parseWith(XmlParser.fromTextStream(adopted(stream)), parsable))
 
   // Whole-value direct reads: when the entire content is already in hand,
   // parse it in place rather than wrapping it in a one-element stream —
@@ -123,7 +123,7 @@ trait Xml1 extends Xml2:
   =>  ( tactic: Tactic[Parse.Error], xmlTactic: Tactic[Xml.Error], foci: Foci[Xml.Focus] )
   =>  ( (Data is Readable to (value in Xml))^{parsable, tactic, xmlTactic} ) =
 
-    data => parseDirectData(data, parsable).asInstanceOf[value in Xml]
+    data => Universal.cast[value in Xml](parseDirectData(data, parsable))
 
   given readableParsedText: [value]
   =>  ( parsable: (value is Xml.Parsable)^ )
@@ -131,7 +131,7 @@ trait Xml1 extends Xml2:
   =>  ( tactic: Tactic[Parse.Error], xmlTactic: Tactic[Xml.Error], foci: Foci[Xml.Focus] )
   =>  ( (anticipation.Text is Readable to (value in Xml))^{parsable, tactic, xmlTactic} ) =
 
-    text => parseDirect(text, parsable).asInstanceOf[value in Xml]
+    text => Universal.cast[value in Xml](parseDirect(text, parsable))
 
   // `in[Text over Xml]`, printed directly wherever a `Printable` exists and the formatting is
   // compact: above `Xml2`'s `encodableOver`, which builds the tree and renders it, as it still
@@ -146,7 +146,7 @@ trait Xml1 extends Xml2:
         else if formatting.trailingNewline then t"${Xml.Printable.print(value)}\n"
         else Xml.Printable.print(value)
 
-      text.asInstanceOf[anticipation.Text over Xml]
+      Universal.cast[anticipation.Text over Xml](text)
 
   // The failing halves of the `codecs.strict` pairs in `object Xml`: above `Xml2`'s derived
   // entries, which they shadow for every type under the mode, and below the pairs, which take
@@ -186,17 +186,17 @@ object Xml extends Tag.Container
   =>  name is panopticon.Lens from xml onto Xml =
     panopticon.Lens
       ( _.applyDynamic(valueOf[name])(Prim),
-        (origin, value) => replaceNamedChild(origin, valueOf[name], value).asInstanceOf[xml] )
+        (origin, value) => Universal.cast[xml](replaceNamedChild(origin, valueOf[name], value)) )
 
   given ordinalOptical: [xml <: Xml] => Ordinal is panopticon.Optical from xml onto Xml =
     ordinal =>
       panopticon.Optic: (origin, lambda) =>
-        updateChildElements(origin, _ == ordinal.n0, lambda).asInstanceOf[xml]
+        Universal.cast[xml](updateChildElements(origin, _ == ordinal.n0, lambda))
 
   given eachOptical: [xml <: Xml] => panopticon.Each.type is panopticon.Optical from xml onto Xml =
     _ =>
       panopticon.Optic: (origin, lambda) =>
-        updateChildElements(origin, _ => true, lambda).asInstanceOf[xml]
+        Universal.cast[xml](updateChildElements(origin, _ => true, lambda))
 
   // `import codecs.derived`: the derived codecs, even for a type with a direct instance in
   // scope. Each outranks its direct counterpart in `Xml1`, and applies only where that would.
@@ -367,7 +367,7 @@ object Xml extends Tag.Container
   // etc.). Used by the primitive decoders so they can decide whether to
   // parse the content or `raise` for a missing / wrong-shape input.
   private def textOf(xml: Xml): Optional[BaseText] = xml match
-    case _ if xml eq Absent               => Unset
+    case _ if Universal.eq(xml, Absent)   => Unset
     case Text(text)                       => text
     case Element(_, _, Array(Text(text))) => text
     case Element(_, _, Array())           => t""
@@ -507,20 +507,20 @@ object Xml extends Tag.Container
   given listDecodable: [list <: List, element]
   =>  ( element0: => (element is Decodable in Xml)^ )
   =>  list[element] is Decodable in Xml =
-    collectionDecodable[scala.collection.immutable.List, element]
-    . asInstanceOf[list[element] is Decodable in Xml]
+    Universal.cast[list[element] is Decodable in Xml]:
+      collectionDecodable[scala.collection.immutable.List, element]
 
   given setDecodable: [set <: Set, element]
   =>  ( element0: => (element is Decodable in Xml)^ )
   =>  set[element] is Decodable in Xml =
-    collectionDecodable[scala.collection.immutable.Set, element]
-    . asInstanceOf[set[element] is Decodable in Xml]
+    Universal.cast[set[element] is Decodable in Xml]:
+      collectionDecodable[scala.collection.immutable.Set, element]
 
   given seriesDecodable: [sequence <: Sequence, element]
   =>  ( element0: => (element is Decodable in Xml)^ )
   =>  sequence[element] is Decodable in Xml =
-    collectionDecodable[Vector, element]
-    . asInstanceOf[sequence[element] is Decodable in Xml]
+    Universal.cast[sequence[element] is Decodable in Xml]:
+      collectionDecodable[Vector, element]
 
   // The mirror of `collectionDecodable`: a collection encodes to a `Fragment`
   // holding one node per element, which the product derivation (recognising
@@ -556,20 +556,20 @@ object Xml extends Tag.Container
   given listEncodable: [list <: List, element]
   =>  ( encodable: => (element is Encodable in Xml)^ )
   =>  list[element] is Encodable in Xml =
-    collectionEncodable[scala.collection.immutable.List, element]
-    . asInstanceOf[list[element] is Encodable in Xml]
+    Universal.cast[list[element] is Encodable in Xml]:
+      collectionEncodable[scala.collection.immutable.List, element]
 
   given setEncodable: [set <: Set, element]
   =>  ( encodable: => (element is Encodable in Xml)^ )
   =>  set[element] is Encodable in Xml =
-    collectionEncodable[scala.collection.immutable.Set, element]
-    . asInstanceOf[set[element] is Encodable in Xml]
+    Universal.cast[set[element] is Encodable in Xml]:
+      collectionEncodable[scala.collection.immutable.Set, element]
 
   given seriesEncodable: [sequence <: Sequence, element]
   =>  ( encodable: => (element is Encodable in Xml)^ )
   =>  sequence[element] is Encodable in Xml =
-    collectionEncodable[Vector, element]
-    . asInstanceOf[sequence[element] is Encodable in Xml]
+    Universal.cast[sequence[element] is Encodable in Xml]:
+      collectionEncodable[Vector, element]
 
   // An `Optional[value]` field: the `Absent` sentinel — a missing child
   // element or attribute — decodes to `Unset` (or raises `Missing` under
@@ -594,7 +594,7 @@ object Xml extends Tag.Container
         type Form = Xml
 
         def decoded(xml: Xml): value =
-          if xml eq Absent then
+          if Universal.eq(xml, Absent) then
             if absence.strict then abort(Xml.Error(Reason.Missing)) else Unset
           else if fault.strict then
             decodable0.decoded(xml)
@@ -618,7 +618,7 @@ object Xml extends Tag.Container
         type Form = Xml
 
         def encoded(value: value): Xml =
-          value.let(_.asInstanceOf[inner]).lay(Fragment()): present =>
+          value.let(Universal.cast[inner](_)).lay(Fragment()): present =>
             encodable.encoded(present) match
               case node: Node         => Fragment(node)
               case fragment: Fragment => fragment
@@ -724,7 +724,7 @@ object Xml extends Tag.Container
       xml =>
         provide[Tactic[Xml.Error]]:
           val text: BaseText =
-            if xml eq Absent then raise(Xml.Error(Reason.Missing)) yet t""
+            if Universal.eq(xml, Absent) then raise(Xml.Error(Reason.Missing)) yet t""
             else textOf(xml).or(raise(Xml.Error(Reason.Empty)) yet t"")
 
           summon[`value` is Decodable in BaseText].decoded(text)
@@ -852,7 +852,7 @@ object Xml extends Tag.Container
       val failed = active && slots.spot{ slot => !slots(slot).ready }.present
       var slot = 0
 
-      if failed then null.asInstanceOf[derivation]
+      if failed then Universal.cast[derivation](null)
       else
         val arguments = Array.allocate[Any](slots.length)
         slot = 0
@@ -901,7 +901,7 @@ object Xml extends Tag.Container
     // Whether a field's codec gathers every same-label child (a collection field). The `AnyRef`
     // cast (rather than `asMatchable`) sidesteps the capture-refined singleton type the checker
     // would otherwise require of the scrutinee.
-    private[xylophone] def repeatable(codec: Any): Boolean = codec.asInstanceOf[AnyRef] match
+    private[xylophone] def repeatable(codec: Any): Boolean = Universal.cast[AnyRef](codec) match
       case marked: Repeatable => marked.repeatable
       case _                  => false
 
@@ -1095,7 +1095,7 @@ object Xml extends Tag.Container
                       // caller sees the focus delta, or the tracking scope is tainted), so
                       // siblings keep accruing. Fail-fast scopes abort as before.
                       if infer[Foci[Xml.Focus]].active
-                      then raise(Xml.Error(unknown)) yet null.asInstanceOf[derivation]
+                      then raise(Xml.Error(unknown)) yet Universal.cast[derivation](null)
                       else abort(Xml.Error(unknown))
 
   // A sum discriminated by an attribute on the value's element —
@@ -1308,10 +1308,10 @@ object Xml extends Tag.Container
       protected def writeCarrier(value: value, label: String, out: AnyRef): Unit
 
       def write(value: value, out: Xml.Out^): Unit =
-        writeCarrier(value, rootLabel, out.asInstanceOf[AnyRef])
+        writeCarrier(value, rootLabel, Universal.cast[AnyRef](out))
 
       def write(value: value, label: String, out: Xml.Out^): Unit =
-        writeCarrier(value, label, out.asInstanceOf[AnyRef])
+        writeCarrier(value, label, Universal.cast[AnyRef](out))
 
     // The bridge from the AST world: the value's tree, encoded and written in place, relabelled
     // where it is nested, as the derivation relabels it.
@@ -1348,7 +1348,7 @@ object Xml extends Tag.Container
     // The writers generated printers call: the writer travels as a neutral carrier, and is
     // reasserted here, at the audited point. Public because generated printers are spliced
     // into user modules.
-    private inline def of(out: AnyRef): Xml.Out^ = out.asInstanceOf[Xml.Out^]
+    private inline def of(out: AnyRef): Xml.Out^ = Universal.cast[Xml.Out^](out)
 
     def writeAscii(out: AnyRef, value: String): Unit = of(out).ascii(value)
     def writeName(out: AnyRef, value: String): Unit = of(out).name(value)
@@ -1365,16 +1365,16 @@ object Xml extends Tag.Container
       writer.ascii(">")
 
     // Whether an `Optional` value is absent, and so writes no element.
-    def absent(value: Any): Boolean = value.asInstanceOf[Optional[Any]].absent
+    def absent(value: Any): Boolean = Universal.cast[Optional[Any]](value).absent
 
     // The nodes the derivation makes of a field encoded through its `Encodable`: relabelled to
     // the field, and flattened to one per item where the encoder is repeatable. Carried as a
     // neutral reference between `nodes`, `some` and `writeNodes`.
     def nodes[value](label: String, encodable: AnyRef, value: value): AnyRef =
-      val encoder = encodable.asInstanceOf[value is Encodable in Xml]
+      val encoder = Universal.cast[value is Encodable in Xml](encodable)
       val encoded = encoder.encoded(value)
 
-      val repeatable = encoder.asInstanceOf[AnyRef] match
+      val repeatable = Universal.cast[AnyRef](encoder) match
         case marked: Repeatable => marked.repeatable
         case _                  => false
 
@@ -1391,16 +1391,16 @@ object Xml extends Tag.Container
       wrapped
 
     def some(nodes: AnyRef): Boolean =
-      nodes.asInstanceOf[scala.collection.immutable.List[Node]].nonEmpty
+      Universal.cast[scala.collection.immutable.List[Node]](nodes).nonEmpty
 
     def writeNodes(out: AnyRef, nodes: AnyRef): Unit =
-      nodes.asInstanceOf[scala.collection.immutable.List[Node]].foreach: node =>
+      Universal.cast[scala.collection.immutable.List[Node]](nodes).foreach: node =>
         writeXml(of(out), compact, node, 0)
 
     // The call point for a nominal `Printable` in a field position of a generated printer (a
     // recursive record's own instance, or a hand-written one), labelled by its field.
     def writeField[value](printable: AnyRef, value: value, label: String, out: AnyRef): Unit =
-      printable.asInstanceOf[value is Xml.Printable].write(value, label, of(out))
+      Universal.cast[value is Xml.Printable](printable).write(value, label, of(out))
 
   // The direct-printing counterpart of `Encodable in Xml`: writes a value's compact XML text
   // straight into a writer, with no tree built. It is reached through `in[Text over Xml]` and
@@ -1456,7 +1456,7 @@ object Xml extends Tag.Container
 
       protected def parseCarrier(reader: AnyRef): value
 
-      def parse(reader: Xml.Reader^): value = parseCarrier(reader.asInstanceOf[AnyRef])
+      def parse(reader: Xml.Reader^): value = parseCarrier(Universal.cast[AnyRef](reader))
 
     // The call points for a nominal `Parsing` instance in a field position
     // of a *generated* parser (a recursive record's own `Parsable`, a
@@ -1464,10 +1464,10 @@ object Xml extends Tag.Container
     // neutral carriers — generated code is capture-erased — and the
     // capability is reasserted here, at the audited point.
     def parseField[value](parsing: AnyRef, reader: AnyRef): value =
-      parsing.asInstanceOf[value is Xml.Parsing].parse(reader.asInstanceOf[Xml.Reader^])
+      Universal.cast[value is Xml.Parsing](parsing).parse(Universal.cast[Xml.Reader^](reader))
 
     def absentField[value](parsing: AnyRef)(using Tactic[Xml.Error], Foci[Xml.Focus]): value =
-      parsing.asInstanceOf[value is Xml.Parsing].absent()
+      Universal.cast[value is Xml.Parsing](parsing).absent()
 
     def apply[value](parser: (reader: Xml.Reader^) => value)
     :   ((value is Xml.Parsable)^{parser}) =
@@ -1489,7 +1489,7 @@ object Xml extends Tag.Container
       // The `AnyRef` cast (rather than `asMatchable`) sidesteps the capture-
       // refined singleton type the checker would otherwise require of the
       // scrutinee.
-      val repeated: Boolean = decodable.asInstanceOf[AnyRef] match
+      val repeated: Boolean = Universal.cast[AnyRef](decodable) match
         case marked: Repeatable => marked.repeatable
         case _                  => false
 
@@ -1513,7 +1513,7 @@ object Xml extends Tag.Container
 
           def gathered(elements: List[Any]): value =
             // `Xml.Reader.element()` materializes exactly one `Element`.
-            decodable.decoded(Fragment(elements.map(_.asInstanceOf[Node])*))
+            decodable.decoded(Fragment(elements.map(Universal.cast[Node](_))*))
       else
         new Xml.Parsable:
           type Self = value
@@ -1589,7 +1589,7 @@ object Xml extends Tag.Container
 
           def gathered(elements: List[Any]): collection[element] =
             val builder = factory.newBuilder
-            elements.each: item => builder += item.asInstanceOf[element]
+            elements.each: item => builder += Universal.cast[element](item)
             builder.result()
 
           // A single element read as a collection: one element — the AST
@@ -1690,7 +1690,7 @@ object Xml extends Tag.Container
 
     def gathered[value](parsing: Xml.Parsing, elements: List[Any]): value =
       (unwrap(parsing): @unchecked) match
-        case gathering: Gathering => gathering.gathered(elements).asInstanceOf[value]
+        case gathering: Gathering => Universal.cast[value](gathering.gathered(elements))
 
     // The derived product parser's engine. `fields0` is an explicit thunk
     // (nameable in the capture set, unlike a by-name) evaluated lazily, so
@@ -1788,7 +1788,7 @@ object Xml extends Tag.Container
                   // document order — the AST derivation's gather-all
                   // semantics.
                   val buffer = values.readUnchecked(found) match
-                    case buffer: scm.ListBuffer[?] => buffer.asInstanceOf[scm.ListBuffer[Any]]
+                    case buffer: scm.ListBuffer[?] => Universal.cast[scm.ListBuffer[Any]](buffer)
 
                     case _ =>
                       val buffer = scm.ListBuffer.empty[Any]
@@ -1806,7 +1806,7 @@ object Xml extends Tag.Container
                   // Unknown children are skipped, and a duplicate child keeps
                   // the first occurrence — the AST derivation's `HashMap`
                   // inserts only when the label is not yet present.
-                  if !(values.readUnchecked(found).asInstanceOf[AnyRef] eq AbsentSlot)
+                  if !Universal.eq(Universal.cast[AnyRef](values.readUnchecked(found)), AbsentSlot)
                   then reader.skipElement()
                   else values(found) =
                     if focused then
@@ -1835,8 +1835,8 @@ object Xml extends Tag.Container
                     gathering.gathered(elements)
 
               case _ =>
-                if values.readUnchecked(index).asInstanceOf[AnyRef] eq AbsentSlot then
-                  val declared = entries.readUnchecked(index)(2).asInstanceOf[Optional[Any]]
+                if Universal.eq(Universal.cast[AnyRef](values.readUnchecked(index)), AbsentSlot) then
+                  val declared = Universal.cast[Optional[Any]](entries.readUnchecked(index)(2))
 
                   values(index) =
                     if declared.present then declared
@@ -1883,7 +1883,7 @@ object Xml extends Tag.Container
                 else gathering.gathered(Nil)
 
               case _ =>
-                val declared = entries.readUnchecked(index)(2).asInstanceOf[Optional[Any]]
+                val declared = Universal.cast[Optional[Any]](entries.readUnchecked(index)(2))
 
                 if declared.present then declared
                 else if focused then
@@ -1914,7 +1914,7 @@ object Xml extends Tag.Container
       type Self = value
 
       private[xylophone] def source: value is Xml.Parsing =
-        source0.asInstanceOf[value is Xml.Parsing]
+        Universal.cast[value is Xml.Parsing](source0)
 
       def parse(reader: Xml.Reader^): value = source.parse(reader)
       override def repeatable: Boolean = source.repeatable
@@ -1925,8 +1925,8 @@ object Xml extends Tag.Container
         source.attribute(text)
 
     def apply[value](parsing: (value is Xml.Parsing)^): ((value is Xml.Field)^{parsing}) =
-      Adapter[value](parsing.asInstanceOf[AnyRef])
-      . asInstanceOf[(value is Xml.Field)^{parsing}]
+      Universal.cast[(value is Xml.Field)^{parsing}]:
+        Adapter[value](Universal.cast[AnyRef](parsing))
 
   // The operational face of direct parsing: how a field's value is read from
   // an `Xml.Reader`, whether directly or through the AST bridge. This is the
@@ -2047,20 +2047,20 @@ object Xml extends Tag.Container
   given fieldList: [list <: List, element]
   =>  ( field: => (element is Xml.Field)^ )
   =>  list[element] is Xml.Field =
-    Xml.Field(Xml.Parsable.iterable[scala.collection.immutable.List, element](field))
-    . asInstanceOf[list[element] is Xml.Field]
+    Universal.cast[list[element] is Xml.Field]:
+      Xml.Field(Xml.Parsable.iterable[scala.collection.immutable.List, element](field))
 
   given fieldSet: [set <: Set, element]
   =>  ( field: => (element is Xml.Field)^ )
   =>  set[element] is Xml.Field =
-    Xml.Field(Xml.Parsable.iterable[scala.collection.immutable.Set, element](field))
-    . asInstanceOf[set[element] is Xml.Field]
+    Universal.cast[set[element] is Xml.Field]:
+      Xml.Field(Xml.Parsable.iterable[scala.collection.immutable.Set, element](field))
 
   given fieldSeries: [sequence <: Sequence, element]
   =>  ( field: => (element is Xml.Field)^ )
   =>  sequence[element] is Xml.Field =
-    Xml.Field(Xml.Parsable.iterable[Vector, element](field))
-    . asInstanceOf[sequence[element] is Xml.Field]
+    Universal.cast[sequence[element] is Xml.Field]:
+      Xml.Field(Xml.Parsable.iterable[Vector, element](field))
 
   // The direct read of a field type carried by a plain text codec — the
   // direct counterpart of the `decodable` blanket's `Decodable in Text`
@@ -2257,7 +2257,7 @@ object Xml extends Tag.Container
   private[xylophone] def adopted[operand](stream: (Stream[operand] over Credit)^)
   :   (Stream[operand] over Credit)^ =
 
-    stream.asInstanceOf[AnyRef].asInstanceOf[(Stream[operand] over Credit)^]
+    Universal.cast[(Stream[operand] over Credit)^](Universal.cast[AnyRef](stream))
 
   // The parser reads UTF-8 bytes, so a byte source is parsed as it arrives; a text source
   // is encoded first (see `XmlParser`). A leading `<?xml …?>` declaration is accepted and
@@ -2831,10 +2831,10 @@ object Xml extends Tag.Container
     val markup: BaseText = Producer.collect[BaseText](): producer =>
       writeXml(new Textual(producer), formatting, node, 0)
 
-    val builder: StringBuilder = new StringBuilder()
-    markup.each: char => builder.append(Inspectable.escape(char).s)
+    val builder: TextBuilder = TextBuilder()
+    markup.each: char => builder.append(Inspectable.escape(char))
 
-    ("xml\""+builder.toString+"\"").tt
+    ("xml\""+builder().s+"\"").tt
 
   private enum Token:
     case Close, Comment, Empty, Open, Header, Cdata, Pi, Doctype
@@ -3150,10 +3150,9 @@ object Xml extends Tag.Container
     // exactly representable, so `mantissa.toDouble / TenPow(scale)` is
     // correctly rounded whenever the mantissa fits in 53 bits.
     private[xylophone] val TenPow: Array[Double]^{} =
-      scala.Array
-        ( 1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12, 1e13, 1e14, 1e15 )
-
-      . asInstanceOf[Array[Double]^{}]
+      Universal.cast[Array[Double]^{}]:
+        scala.Array
+          ( 1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12, 1e13, 1e14, 1e15 )
 
     // `true` and `false` packed LSB-first, for the boolean content fast path.
     private[xylophone] val TrueWord: Long =
@@ -3288,7 +3287,7 @@ object Xml extends Tag.Container
     type Region = Cursor.Mark
 
     // The parser-local snapshot (`Cursor.Snapshot`) starts in step with the cursor.
-    cursor0 = cursor1.asInstanceOf[AnyRef]
+    cursor0 = Universal.cast[AnyRef](cursor1)
     syncFrom()
 
     private var heldToken: Cursor.Held | Null = null
@@ -3529,7 +3528,7 @@ object Xml extends Tag.Container
 
       if ascii
       then cursor.slice(start, end): (storage, offset, length) =>
-        Utf8.ascii(storage.asInstanceOf[scala.Array[Byte]], offset, length)
+        Utf8.ascii(Universal.cast[scala.Array[Byte]](storage), offset, length)
       else slice(start, end)
 
     // The slice decoded: an all-ASCII one through the Latin-1 `String` constructor, any other
@@ -3538,7 +3537,7 @@ object Xml extends Tag.Container
     :   BaseText =
 
       cursor.slice(start, end): (storage, offset, length) =>
-        Utf8.decode(storage.asInstanceOf[scala.Array[Byte]], offset, length)
+        Utf8.decode(Universal.cast[scala.Array[Byte]](storage), offset, length)
         . or(fail(Issue.BadEncoding, start))
 
     protected update def reset(start: Cursor.Mark): Unit =
@@ -3554,7 +3553,7 @@ object Xml extends Tag.Container
       val end = cursor.mark(using heldToken.nn)
 
       cursor.slice(start, end): (storage, offset, length) =>
-        if !Utf8.append(storage.asInstanceOf[scala.Array[Byte]], offset, length, buf)
+        if !Utf8.append(Universal.cast[scala.Array[Byte]](storage), offset, length, buf)
         then fail(Issue.BadEncoding, start)
 
     protected update def computePosition(start: Optional[Cursor.Mark] = Unset): Position =
@@ -3760,7 +3759,7 @@ object Xml extends Tag.Container
         if !more then fail(Issue.ExpectedMore)
         advance()
 
-        if value <= 0xffff then String.valueOf(value.toChar).nn.tt
+        if value <= 0xffff then value.toChar.tt
         else String.valueOf(java.lang.Character.toChars(value).nn).nn.tt
       else
         val nameStart = begin()
@@ -3814,7 +3813,7 @@ object Xml extends Tag.Container
       if !hasEntity && !hasHole then
         if ascii
         then cursor.slice(start, end): (storage, offset, length) =>
-          Utf8.ascii(storage.asInstanceOf[scala.Array[Byte]], offset, length)
+          Utf8.ascii(Universal.cast[scala.Array[Byte]](storage), offset, length)
         else slice(start, end)
       else
         // Mixed: entities and/or holes. Walk again with a buffer.
@@ -3846,7 +3845,7 @@ object Xml extends Tag.Container
         if !more then fail(Issue.ExpectedMore, start)
         appendSlice(segStart, buf)
         advance() // consume closing quote
-        buf.toString.nn.tt
+        String(buf).tt
 
     protected update def readAttributes(tag: BaseText)(using Tactic[Parse.Error]): Attributes =
       // Append into the parser-shared interleaved scratch buffer (laid out as
@@ -3872,9 +3871,10 @@ object Xml extends Tag.Container
         if 2*n >= attrBuf.length then
           // `Arrays.copyOf` (a Java method) yields an array that adapts to the pure field
           // type; a Scala-side fresh array could not be assigned inside the parse loop.
-          attrBuf = java.util.Arrays
-          . copyOf(attrBuf.asInstanceOf[scala.Array[AnyRef | Null]], attrBuf.length*2)
-          . nn.asInstanceOf[scala.Array[String]]
+          attrBuf = Universal.cast[scala.Array[String]]:
+            java.util.Arrays
+            . copyOf(Universal.cast[scala.Array[AnyRef | Null]](attrBuf), attrBuf.length*2)
+            . nn
 
       while !done do
         skipWs()
@@ -3997,7 +3997,7 @@ object Xml extends Tag.Container
       if buf == null then slice(start, ascii)
       else
         appendSlice(segStart, buf.nn)
-        buf.nn.toString.nn.tt
+        String(buf.nn).tt
 
     protected update def readComment()(using Tactic[Parse.Error]): BaseText =
       val start = begin()
@@ -4424,9 +4424,10 @@ object Xml extends Tag.Container
         if 2*n >= attrBuf.length then
           // `Arrays.copyOf` (a Java method) yields an array that adapts to the pure field
           // type; a Scala-side fresh array could not be assigned inside the parse loop.
-          attrBuf = java.util.Arrays
-          . copyOf(attrBuf.asInstanceOf[scala.Array[AnyRef | Null]], attrBuf.length*2)
-          . nn.asInstanceOf[scala.Array[String]]
+          attrBuf = Universal.cast[scala.Array[String]]:
+            java.util.Arrays
+            . copyOf(Universal.cast[scala.Array[AnyRef | Null]](attrBuf), attrBuf.length*2)
+            . nn
 
       while !done do
         skipWs()
@@ -5298,10 +5299,10 @@ object Xml extends Tag.Container
     :   Xml.Reader^ =
 
       new Xml.Reader
-        ( parser.asInstanceOf[AnyRef],
-          tactic.asInstanceOf[AnyRef],
-          xmlTactic.asInstanceOf[AnyRef],
-          foci.asInstanceOf[AnyRef] )
+        ( Universal.cast[AnyRef](parser),
+          Universal.cast[AnyRef](tactic),
+          Universal.cast[AnyRef](xmlTactic),
+          Universal.cast[AnyRef](foci) )
 
   // The public, restricted rim of the XML parser, handed to `Xml.Parsable`
   // instances so they can consume elements straight off the input without an
@@ -5323,18 +5324,18 @@ object Xml extends Tag.Container
   final class Reader private
     ( parser0: AnyRef, tactic0: AnyRef, xmlTactic0: AnyRef, foci0: AnyRef )
   extends caps.ExclusiveCapability, caps.Stateful:
-    private inline def parser: Xml.XmlParser^ = parser0.asInstanceOf[Xml.XmlParser^]
+    private inline def parser: Xml.XmlParser^ = Universal.cast[Xml.XmlParser^](parser0)
 
     private[xylophone] inline def parseTactic: Tactic[Parse.Error] =
-      tactic0.asInstanceOf[Tactic[Parse.Error]]
+      Universal.cast[Tactic[Parse.Error]](tactic0)
 
     // The read-site capabilities, public because staged parsers — generated
     // into user modules — bind them once per record for focus bookkeeping and
     // absent-field raising, exactly as the derived engine does.
     inline def errorTactic: Tactic[Xml.Error] =
-      xmlTactic0.asInstanceOf[Tactic[Xml.Error]]
+      Universal.cast[Tactic[Xml.Error]](xmlTactic0)
 
-    inline def foci: Foci[Xml.Focus] = foci0.asInstanceOf[Foci[Xml.Focus]]
+    inline def foci: Foci[Xml.Focus] = Universal.cast[Foci[Xml.Focus]](foci0)
 
     // The attributes of the just-opened element, valid until the next element
     // is opened. The derived product parser reads them before its child loop,
@@ -5486,9 +5487,6 @@ object Xml extends Tag.Container
       val children:   Array[Node]^{},
       val scope:      Scope = xylophone.internal.Scope.empty )
   extends Node, Topical, Transportive:
-    override def toString(): String =
-      s"<$label>${children.map(_.toString.tt).join}</$label>"
-
     // The bindings in force at this element: its scope, extended by any declarations among its
     // own attributes — which are all a hand-built element has
     def bindings: Scope =
@@ -5540,14 +5538,14 @@ object Xml extends Tag.Container
       case Element(label, attributes, children) =>
         label == this.label && attributes.equalsAttributes(this.attributes) &&
           ju.Arrays.equals
-            ( Array.unsafeJvm(children).asInstanceOf[scala.Array[Object | Null]],
-              Array.unsafeJvm(this.children).asInstanceOf[scala.Array[Object | Null]] )
+            ( Universal.cast[scala.Array[Object | Null]](Array.unsafeJvm(children)),
+              Universal.cast[scala.Array[Object | Null]](Array.unsafeJvm(this.children)) )
 
       case _ =>
         false
 
     override def hashCode: Int =
-      ju.Arrays.hashCode(Array.unsafeJvm(children).asInstanceOf[scala.Array[Object | Null]]) ^
+      ju.Arrays.hashCode(Universal.cast[scala.Array[Object | Null]](Array.unsafeJvm(children))) ^
         attributes.hashAttributes ^
         label.##
 
@@ -5597,7 +5595,7 @@ object Xml extends Tag.Container
       ((version.## * 31 + encoding.##)*31 + standalone.##)*31 + 0x48646572
 
     override def equals(that: Any): Boolean = that match
-      case Fragment(header: Header) => equals(header)
+      case Fragment(header: Header) => this == header
 
       case Header(version0, encoding0, standalone0, _) =>
         version0 == version && encoding0 == encoding && standalone0 == standalone
@@ -5612,11 +5610,12 @@ sealed into trait Xml extends Dynamic, Topical, Documentary, Formal:
   type Chunks = Text
   type Form <: XmlSchema
 
-  private[xylophone] def of[topic <: Label]: this.type of topic = asInstanceOf[this.type of topic]
-  private[xylophone] def in[form]: this.type in form = asInstanceOf[this.type in form]
+  private[xylophone] def of[topic <: Label]: this.type of topic = Universal.cast[this.type of topic]
+    ( this )
+  private[xylophone] def in[form]: this.type in form = Universal.cast[this.type in form](this)
 
   private[xylophone] def over[transport <: Label]: this.type over transport =
-    asInstanceOf[this.type over transport]
+    Universal.cast[this.type over transport](this)
 
   // Decode this `Xml` to a `result` value. `Decodable in Xml` is resolved
   // via the `decodable` summonFrom (textual decoder, else Wisteria

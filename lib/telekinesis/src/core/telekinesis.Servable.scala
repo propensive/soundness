@@ -131,7 +131,7 @@ object Servable:
 
         val spring: Spring[Data]^ = new Spring[Data]:
           def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
-            streamable.stream(value).via(encoder0).asInstanceOf[(Stream[Data] over Credit)^]
+            Universal.cast[(Stream[Data] over Credit)^](streamable.stream(value).via(encoder0))
 
         Http.Ok(headers, Http.Body.Flowing(spring))
 

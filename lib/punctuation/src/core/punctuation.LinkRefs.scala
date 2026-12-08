@@ -35,6 +35,7 @@ package punctuation
 import scala.collection.mutable
 
 import anticipation.*
+import gossamer.*
 
 // Accumulates link reference definitions discovered during the block-parse
 // pass; consulted by the inline-parse pass for shortcut/collapsed/full
@@ -51,7 +52,7 @@ private[punctuation] final class LinkRefs:
   def normalize(label: Text): Text =
     val s = label.s
     val n = s.length
-    val builder = new StringBuilder
+    val builder = TextBuilder()
     var i = 0
     var inSpace = false
     var trimmingLeft = true
@@ -69,7 +70,7 @@ private[punctuation] final class LinkRefs:
       i += 1
     // Approximation of Unicode case-fold: lower-then-upper handles cases like
     // ẞ → ß → SS that a single direction misses.
-    builder.toString.toLowerCase.nn.toUpperCase.nn.tt
+    builder().s.toLowerCase.nn.toUpperCase.nn.tt
 
   // First definition wins (per CommonMark).
   def add(ref: Markdown.LinkRef): Unit =

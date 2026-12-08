@@ -40,6 +40,7 @@ import contingency.*
 import denominative.*
 import murmuration.*
 import prepositional.*
+import spectacular.*
 import vacuous.*
 
 // A finite directed graph that may contain cycles, as a persistent value: an insertion-ordered
@@ -124,6 +125,19 @@ object Digraph:
     digraph => Iterator.from(digraph.adjacency.keysIterator)
 
   given inclusive: [node] => Digraph[node] is Inclusive by node = _.adjacency.contains(_)
+
+  // Each node with its successors, in the order the nodes were given: `Digraph(a -> Set(b), b ->
+  // Set())`.
+  given showable: [node: Showable] => Digraph[node] is Showable =
+    digraph => render("Digraph(".tt, digraph.adjacency)
+
+  private[acyclicity] def render[node: Showable]
+    ( prefix: Text, adjacency: sci.VectorMap[node, sci.Set[node]] )
+  :   Text =
+
+    adjacency.iterator.map: (source, targets) =>
+      targets.iterator.map(_.show.s).mkString(source.show.s+" -> Set(", ", ", ")")
+    . mkString(prefix.s, ", ", ")").tt
 
   given countable: [node] => Digraph[node] is Countable:
     def size(self: Digraph[node]): Int = self.adjacency.size
@@ -232,7 +246,7 @@ final class Digraph[node] private[acyclicity]
 
     new Digraph(sci.VectorMap.from(builder))
 
-  private def missing(node: node): Text = node.toString.tt
+  private def missing(node: node): Text = Universal.toString(node).tt
 
   def reachable(node: node): Set[node] raises Dag.Error =
     if !adjacency.contains(node) then abort(Dag.Error(Dag.Error.Reason.NodeMissing(missing(node))))
@@ -268,9 +282,8 @@ final class Digraph[node] private[acyclicity]
       case Left(_)  => abort(Dag.Error(Dag.Error.Reason.Cyclic))
       case Right(_) => Dag.unchecked(adjacency)
 
-  override def equals(other: Any): Boolean = other.asInstanceOf[Matchable] match
+  override def equals(other: Any): Boolean = Universal.cast[Matchable](other) match
     case that: Digraph[?] => adjacency == that.adjacency
     case _                => false
 
   override def hashCode: Int = adjacency.hashCode
-  override def toString: String = adjacency.mkString("Digraph(", ", ", ")")

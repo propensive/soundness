@@ -60,7 +60,7 @@ private[proscenium] object KeyedMap:
   // Whether two values are the same object, which is how an update knows it changes nothing.
   // Values of any type are compared, so each is seen as a reference first.
   private def identical(left: Any, right: Any): Boolean =
-    left.asInstanceOf[AnyRef] eq right.asInstanceOf[AnyRef]
+    Universal.eq(Universal.cast[AnyRef](left), Universal.cast[AnyRef](right))
 
   // [construction-fresh] an array made and filled by the method that hands it here, and never
   // written again
@@ -158,7 +158,7 @@ private[proscenium] object KeyedMap:
         then content((index << 1) + 1)
         else Missing
       else if (nodes & bit) != 0 then
-        content(place(bit)).asInstanceOf[Node].get(key, hash, shift + Bits, policy)
+        Universal.cast[Node](content(place(bit))).get(key, hash, shift + Bits, policy)
       else
         Missing
 
@@ -180,10 +180,10 @@ private[proscenium] object KeyedMap:
           lowered(bit, index, below)
       else if (nodes & bit) != 0 then
         val at = place(bit)
-        val below = content(at).asInstanceOf[Node]
+        val below = Universal.cast[Node](content(at))
         val below2 = below.updated(key, value, hash, shift + Bits, policy)
 
-        if below2 eq below then this else
+        if Universal.eq(below2, below) then this else
           val content2: scala.Array[Any]^ = content.clone()
           content2(at) = below2
           new Branch(entries, nodes, frozen(content2), hashes, size - below.size + below2.size)
@@ -204,14 +204,14 @@ private[proscenium] object KeyedMap:
           deleted(bit, index)
       else if (nodes & bit) != 0 then
         val at = place(bit)
-        val below = content(at).asInstanceOf[Node]
+        val below = Universal.cast[Node](content(at))
         val below2 = below.removed(key, hash, shift + Bits, policy)
 
-        if below2 eq below then this
+        if Universal.eq(below2, below) then this
         else if below2.size == 1 then
           // The subnode is down to one entry. If it was all this node had, the entry goes on
           // up; otherwise it is taken into this node in the subnode's place.
-          if size == below.size then below2 else raised(bit, at, below2.asInstanceOf[Branch])
+          if size == below.size then below2 else raised(bit, at, Universal.cast[Branch](below2))
         else
           val content2: scala.Array[Any]^ = content.clone()
           content2(at) = below2
@@ -292,7 +292,7 @@ private[proscenium] object KeyedMap:
         (content(index << 1), content((index << 1) + 1))
 
       val below = scala.collection.Iterator.range(count << 1, content.length).flatMap: at =>
-        content(at).asInstanceOf[Node].iterator
+        Universal.cast[Node](content(at)).iterator
 
       own ++ below
 
@@ -309,7 +309,7 @@ private[proscenium] object KeyedMap:
 
       // Bounded by the subnodes.
       while index < content.length do
-        content(index).asInstanceOf[Node].foreach(lambda)
+        Universal.cast[Node](content(index)).foreach(lambda)
         index += 1
 
   // Entries whose hashes are the same in every bit, key then value: they are told apart by
@@ -386,30 +386,30 @@ extends sci.AbstractMap[key, value]:
   override def size: Int = root.size
   override def knownSize: Int = root.size
   override def isEmpty: Boolean = root.size == 0
-  override def contains(key: key): Boolean = !KeyedMap.Missing.equals(find(key))
+  override def contains(key: key): Boolean = !Universal.equals(KeyedMap.Missing, find(key))
 
   override def apply(key: key): value =
     val found = find(key)
-    if KeyedMap.Missing.equals(found) then default(key) else found.asInstanceOf[value]
+    if Universal.equals(KeyedMap.Missing, found) then default(key) else Universal.cast[value](found)
 
   override def getOrElse[value2 >: value](key: key, default: => value2): value2 =
     val found = find(key)
-    if KeyedMap.Missing.equals(found) then default else found.asInstanceOf[value]
+    if Universal.equals(KeyedMap.Missing, found) then default else Universal.cast[value](found)
 
   def get(key: key): scala.Option[value] =
     val found = find(key)
-    if KeyedMap.Missing.equals(found) then scala.None else scala.Some(found.asInstanceOf[value])
+    if Universal.equals(KeyedMap.Missing, found) then scala.None else scala.Some(Universal.cast[value](found))
 
   def iterator: scala.collection.Iterator[(key, value)] =
-    root.iterator.asInstanceOf[scala.collection.Iterator[(key, value)]]
+    Universal.cast[scala.collection.Iterator[(key, value)]](root.iterator)
 
   override def foreachEntry[result](lambda: (key, value) => result): Unit =
-    root.foreach(lambda.asInstanceOf[(Any, Any) => Any])
+    root.foreach(Universal.cast[(Any, Any) => Any](lambda))
 
   def removed(key: key): KeyedMap[key, value] =
     val root2 = root.removed(key, discernible.hash(key), 0, policy)
-    if root2 eq root then this else new KeyedMap(discernible, root2)
+    if Universal.eq(root2, root) then this else new KeyedMap(discernible, root2)
 
   def updated[value2 >: value](key: key, value: value2): KeyedMap[key, value2] =
     val root2 = root.updated(key, value, discernible.hash(key), 0, policy)
-    if root2 eq root then this else new KeyedMap[key, value2](discernible, root2)
+    if Universal.eq(root2, root) then this else new KeyedMap[key, value2](discernible, root2)

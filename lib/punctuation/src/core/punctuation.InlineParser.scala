@@ -90,21 +90,21 @@ private[punctuation] object InlineParser:
     while end > 0 && (s.charAt(end - 1) == ' ' || s.charAt(end - 1) == '\t') do end -= 1
 
     val list = InlineList()
-    val pending = new java.lang.StringBuilder
+    val pending = TextBuilder()
     val brackets = mutable.Stack[BracketEntry]()
     var hasDelim = false
 
     def flushPending(): Unit =
       if pending.length > 0 then
-        list.append(TextData(pending.toString.tt))
-        pending.setLength(0)
+        list.append(TextData(pending()))
+        pending.clear()
 
     var i = 0
 
     while i < end do
       val plainStart = i
       while i < end && !isSpecial(s.charAt(i)) do i += 1
-      if i > plainStart then pending.append(s, plainStart, i)
+      if i > plainStart then pending.append(s.tt, plainStart, i)
 
       if i < end then
         val c = s.charAt(i)
@@ -132,7 +132,7 @@ private[punctuation] object InlineParser:
           case '&' =>
             InlineSupport.parseEntity(s, i, end) match
               case e: EntityMatch =>
-                pending.append(e.decoded)
+                pending.append(e.decoded.tt)
                 i = e.end
 
               case _ =>
@@ -168,7 +168,7 @@ private[punctuation] object InlineParser:
                     list.append(LinkData(link.destination, link.title, List(child)))
 
                   case _ =>
-                    list.append(TextData(al.link.toString.tt))
+                    list.append(TextData(Universal.toString(al.link).tt))
 
                 i = al.end
 
@@ -187,11 +187,11 @@ private[punctuation] object InlineParser:
             var j = pending.length
             var spaces = 0
 
-            while j > 0 && pending.charAt(j - 1) == ' ' do
+            while j > 0 && pending.at(j - 1) == ' ' do
               j -= 1
               spaces += 1
 
-            pending.setLength(j)
+            pending.truncate(j)
             flushPending()
 
             if spaces >= 2 then list.append(LinebreakData) else list.append(SoftbreakData)

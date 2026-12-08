@@ -90,7 +90,7 @@ private[octogenarian] object Packs:
     ( data: Data )
   :   Data =
 
-    Objects.unhex(data.digest[Sha1].serialize[Hex]).asInstanceOf[Data]
+    Universal.cast[Data](Objects.unhex(data.digest[Sha1].serialize[Hex]))
 
   // A pack of `hashes`, each object read through `read`, in the order given.
   def write
@@ -98,18 +98,18 @@ private[octogenarian] object Packs:
   :   Data =
 
     val output = java.io.ByteArrayOutputStream()
-    output.write(Objects.bytes(t"PACK").asInstanceOf[scala.Array[Byte]])
+    output.write(Universal.cast[scala.Array[Byte]](Objects.bytes(t"PACK")))
     int(output, 2)
     int(output, Transfer.count(hashes))
 
     def entry(hash: Git.Hash): Unit =
       val (kind, data) = read(hash)
       entryHeader(output, kind, data.length.toLong)
-      output.write(data.compress[Zlib].asInstanceOf[scala.Array[Byte]])
+      output.write(Universal.cast[scala.Array[Byte]](data.compress[Zlib]))
       activity.advance()
 
     hashes.each(entry(_))
-    val body = output.toByteArray.nn.asInstanceOf[Data]
+    val body = Universal.cast[Data](output.toByteArray.nn)
     Store.concatenate(body, sha1(body))
 
   // An entry as read: its type code, its inflated bytes, and for a delta its base (an offset or
@@ -125,9 +125,9 @@ private[octogenarian] object Packs:
     ( using Tactic[Git.Error] )
   :   Int =
 
-    val array = pack.asInstanceOf[scala.Array[Byte]]
+    val array = Universal.cast[scala.Array[Byte]](pack)
 
-    if array.length < 32 || Objects.text(array.slice(0, 4).asInstanceOf[Data]) != t"PACK"
+    if array.length < 32 || Objects.text(Universal.cast[Data](array.slice(0, 4))) != t"PACK"
     then abort(Git.Error(Reason.Unexpected, t"the data received is not a packfile"))
 
     val buffer = java.nio.ByteBuffer.wrap(array).nn
@@ -138,11 +138,11 @@ private[octogenarian] object Packs:
 
     val count = buffer.getInt(8)
 
-    val trailer = array.slice(array.length - 20, array.length).asInstanceOf[Data]
-    val checksum = sha1(array.slice(0, array.length - 20).asInstanceOf[Data])
+    val trailer = Universal.cast[Data](array.slice(array.length - 20, array.length))
+    val checksum = sha1(Universal.cast[Data](array.slice(0, array.length - 20)))
 
-    val trailerBytes = trailer.asInstanceOf[scala.Array[Byte]]
-    val checksumBytes = checksum.asInstanceOf[scala.Array[Byte]]
+    val trailerBytes = Universal.cast[scala.Array[Byte]](trailer)
+    val checksumBytes = Universal.cast[scala.Array[Byte]](checksum)
 
     if !java.util.Arrays.equals(trailerBytes, checksumBytes)
     then abort(Git.Error(Reason.Unexpected, t"the packfile's checksum does not match"))

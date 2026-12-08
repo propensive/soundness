@@ -128,7 +128,7 @@ object internal:
 
       while index < part.length do
         val before = current.current
-        current = rethrow(Sh.Runtime.parse(current, part.charAt(index).toString.tt))
+        current = rethrow(Sh.Runtime.parse(current, part.charAt(index).tt))
 
         if current.current != before &&
           (current.current == Sh.Context.Quotes1 || current.current == Sh.Context.Quotes2)
@@ -174,7 +174,7 @@ object internal:
           holes = holes :+ (embedded, inQuotes)
 
           checkState =
-            rethrow(Sh.Runtime.insert(checkState, Sh.Parameters(marker.toString.tt)))
+            rethrow(Sh.Runtime.insert(checkState, Sh.Parameters(marker.tt)))
 
           checkState = tokenize(checkState, nextPart)
 
@@ -234,4 +234,4 @@ object internal:
 
     Type.Refinement(Type[Command], "Exec".tt, executable).absolve match
       case '[type commandType <: Command; commandType] =>
-        '{$command.asInstanceOf[commandType]}
+        '{Universal.cast[commandType]($command)}

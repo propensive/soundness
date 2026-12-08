@@ -44,7 +44,7 @@ object Dropdown:
   given renderable: Dropdown is Renderable in Phrasing = selection =>
     val items = selection.options.map: option =>
       val element = whatwg.Option(value = option.key, label = option.value)
-      element.asInstanceOf[Html.Element of Select.Transport]
+      Universal.cast[Html.Element of Select.Transport](element)
 
     Select(name = selection.name)(items*)
 

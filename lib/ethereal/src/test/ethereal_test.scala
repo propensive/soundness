@@ -98,11 +98,11 @@ object Upgrades:
     . or(t"failed")
 
   def outcome: Text = Upgrade.outcome.lay(t"none"): outcome =>
-    t"${outcome.result.toString.tt} ${outcome.candidate} ${outcome.previous}"
+    t"${Universal.toString(outcome.result).tt} ${outcome.candidate} ${outcome.previous}"
 
-  def pending: Text = Upgrade.pending.toString.tt
-  def enabled: Text = Upgrade.enabled.toString.tt
-  def build(using resident: Resident): Text = resident.buildId.toString.tt
+  def pending: Text = Upgrade.pending.tt
+  def enabled: Text = Upgrade.enabled.tt
+  def build(using resident: Resident): Text = resident.buildId.show
   def acknowledge(): Unit = Upgrade.acknowledge()
 
 object Tests extends Suite("daemon", m"Ethereal Tests"):
@@ -1599,7 +1599,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests"):
         test(m"a document of another schema is rejected"):
           val bytes = Launcher.encode(Launcher.Message.ExitStatus(7)).to[List].stdlib.toArray
           bytes(6) = (bytes(6) ^ 0x01).toByte
-          Launcher.decode(bytes.asInstanceOf[Array[Byte]]).absent
+          Launcher.decode(Universal.cast[Array[Byte]](bytes)).absent
         . check(_ == true)
 
         test(m"readDocument takes exactly one document from a stream"):

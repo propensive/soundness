@@ -58,8 +58,6 @@ case class Argument
     tab:      Optional[Ordinal],
     format:   Argument.Format ):
 
-  override def toString(): String = this.inspect.s
-
   def wrap(suggestion: Suggestion): Suggestion = format match
     case Argument.Format.Full            => suggestion
     case Argument.Format.FlagSuffix      => suggestion.copy(prefix = value.keep(2))

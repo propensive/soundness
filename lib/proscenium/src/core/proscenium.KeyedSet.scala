@@ -49,7 +49,7 @@ private[proscenium] object KeyedSet:
   def empty[element](policy: Hashtable.Policy | Null): KeyedSet[element] =
     if policy == null then new KeyedSet[element](sci.Map.empty[element, Any], null)
     else
-      val discernible = policy.asInstanceOf[element is Discernible]
+      val discernible = Universal.cast[element is Discernible](policy)
       new KeyedSet[element](KeyedMap.empty[element, Any](discernible), policy)
 
   def from[element](elements: IterableOnce[element]^, policy: Hashtable.Policy | Null)

@@ -220,13 +220,13 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
 
       bench(m"Parse bytes with JDK DOM")(target = 1*Second, operationSize = size1):
         '{
-            val bytes = xylophone.Benchmarks.xmlBytes1.asInstanceOf[scala.Array[Byte]]
+            val bytes = Universal.cast[scala.Array[Byte]](xylophone.Benchmarks.xmlBytes1)
             xylophone.Benchmarks.domBuilder.parse(java.io.ByteArrayInputStream(bytes)).nn
         }
 
       bench(m"Scan bytes with Aalto (no tree)")(target = 1*Second, operationSize = size1):
         '{
-            val bytes = xylophone.Benchmarks.xmlBytes1.asInstanceOf[scala.Array[Byte]]
+            val bytes = Universal.cast[scala.Array[Byte]](xylophone.Benchmarks.xmlBytes1)
 
             val input = java.io.ByteArrayInputStream(bytes)
             val reader = xylophone.Benchmarks.aaltoInput.createXMLStreamReader(input).nn
@@ -267,13 +267,13 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
 
       bench(m"Parse bytes with JDK DOM")(target = 1*Second, operationSize = size2):
         '{
-            val bytes = xylophone.Benchmarks.xmlBytes2.asInstanceOf[scala.Array[Byte]]
+            val bytes = Universal.cast[scala.Array[Byte]](xylophone.Benchmarks.xmlBytes2)
             xylophone.Benchmarks.domBuilder.parse(java.io.ByteArrayInputStream(bytes)).nn
         }
 
       bench(m"Scan bytes with Aalto (no tree)")(target = 1*Second, operationSize = size2):
         '{
-            val bytes = xylophone.Benchmarks.xmlBytes2.asInstanceOf[scala.Array[Byte]]
+            val bytes = Universal.cast[scala.Array[Byte]](xylophone.Benchmarks.xmlBytes2)
 
             val input = java.io.ByteArrayInputStream(bytes)
             val reader = xylophone.Benchmarks.aaltoInput.createXMLStreamReader(input).nn
@@ -314,13 +314,13 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
 
       bench(m"Parse bytes with JDK DOM")(target = 1*Second, operationSize = size3):
         '{
-            val bytes = xylophone.Benchmarks.xmlBytes3.asInstanceOf[scala.Array[Byte]]
+            val bytes = Universal.cast[scala.Array[Byte]](xylophone.Benchmarks.xmlBytes3)
             xylophone.Benchmarks.domBuilder.parse(java.io.ByteArrayInputStream(bytes)).nn
         }
 
       bench(m"Scan bytes with Aalto (no tree)")(target = 1*Second, operationSize = size3):
         '{
-            val bytes = xylophone.Benchmarks.xmlBytes3.asInstanceOf[scala.Array[Byte]]
+            val bytes = Universal.cast[scala.Array[Byte]](xylophone.Benchmarks.xmlBytes3)
 
             val input = java.io.ByteArrayInputStream(bytes)
             val reader = xylophone.Benchmarks.aaltoInput.createXMLStreamReader(input).nn
@@ -361,13 +361,13 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
 
       bench(m"Parse bytes with JDK DOM")(target = 1*Second, operationSize = size4):
         '{
-            val bytes = xylophone.Benchmarks.xmlBytes4.asInstanceOf[scala.Array[Byte]]
+            val bytes = Universal.cast[scala.Array[Byte]](xylophone.Benchmarks.xmlBytes4)
             xylophone.Benchmarks.domBuilder.parse(java.io.ByteArrayInputStream(bytes)).nn
         }
 
       bench(m"Scan bytes with Aalto (no tree)")(target = 1*Second, operationSize = size4):
         '{
-            val bytes = xylophone.Benchmarks.xmlBytes4.asInstanceOf[scala.Array[Byte]]
+            val bytes = Universal.cast[scala.Array[Byte]](xylophone.Benchmarks.xmlBytes4)
 
             val input = java.io.ByteArrayInputStream(bytes)
             val reader = xylophone.Benchmarks.aaltoInput.createXMLStreamReader(input).nn
@@ -408,13 +408,13 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
 
       bench(m"Parse bytes with JDK DOM")(target = 1*Second, operationSize = size5):
         '{
-            val bytes = xylophone.Benchmarks.xmlBytes5.asInstanceOf[scala.Array[Byte]]
+            val bytes = Universal.cast[scala.Array[Byte]](xylophone.Benchmarks.xmlBytes5)
             xylophone.Benchmarks.domBuilder.parse(java.io.ByteArrayInputStream(bytes)).nn
         }
 
       bench(m"Scan bytes with Aalto (no tree)")(target = 1*Second, operationSize = size5):
         '{
-            val bytes = xylophone.Benchmarks.xmlBytes5.asInstanceOf[scala.Array[Byte]]
+            val bytes = Universal.cast[scala.Array[Byte]](xylophone.Benchmarks.xmlBytes5)
 
             val input = java.io.ByteArrayInputStream(bytes)
             val reader = xylophone.Benchmarks.aaltoInput.createXMLStreamReader(input).nn
@@ -458,7 +458,7 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
             given Xml.Formatting = Xml.Formatting(Unset, false)
             val out = java.io.OutputStream.nullOutputStream().nn
             val document = xylophone.Benchmarks.document3
-            Xml.emit[Data](document, chunk => out.write(chunk.asInstanceOf[scala.Array[Byte]]))
+            Xml.emit[Data](document, chunk => out.write(Universal.cast[scala.Array[Byte]](chunk)))
         }
 
       bench(m"Xylophone: lend, borrowed UTF-8 blocks")
@@ -470,7 +470,7 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
             Xml.lend(xylophone.Benchmarks.document3): region =>
               interval =>
                 val extent: Interval = interval
-                val raw = unsafely(region.unsafeRaw.asInstanceOf[scala.Array[Byte]])
+                val raw = unsafely(Universal.cast[scala.Array[Byte]](region.unsafeRaw))
                 out.write(raw, extent.start.n0, extent.size)
         }
 
@@ -519,7 +519,7 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
         ( target = 1*Second, operationSize = size3 ):
         '{
             val utf8 = java.nio.charset.StandardCharsets.UTF_8.nn
-            val text = xylophone.Benchmarks.elem3.toString
+            val text = Universal.toString(xylophone.Benchmarks.elem3)
             java.io.OutputStream.nullOutputStream().nn.write(text.getBytes(utf8).nn)
         }
 
@@ -552,7 +552,7 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
             given Xml.Formatting = Xml.Formatting(Unset, false)
             val out = java.io.OutputStream.nullOutputStream().nn
             val document = xylophone.Benchmarks.document4
-            Xml.emit[Data](document, chunk => out.write(chunk.asInstanceOf[scala.Array[Byte]]))
+            Xml.emit[Data](document, chunk => out.write(Universal.cast[scala.Array[Byte]](chunk)))
         }
 
       bench(m"Xylophone: lend, borrowed UTF-8 blocks")
@@ -564,7 +564,7 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
             Xml.lend(xylophone.Benchmarks.document4): region =>
               interval =>
                 val extent: Interval = interval
-                val raw = unsafely(region.unsafeRaw.asInstanceOf[scala.Array[Byte]])
+                val raw = unsafely(Universal.cast[scala.Array[Byte]](region.unsafeRaw))
                 out.write(raw, extent.start.n0, extent.size)
         }
 
@@ -613,7 +613,7 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
         ( target = 1*Second, operationSize = size4 ):
         '{
             val utf8 = java.nio.charset.StandardCharsets.UTF_8.nn
-            val text = xylophone.Benchmarks.elem4.toString
+            val text = Universal.toString(xylophone.Benchmarks.elem4)
             java.io.OutputStream.nullOutputStream().nn.write(text.getBytes(utf8).nn)
         }
 
@@ -646,7 +646,7 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
             given Xml.Formatting = Xml.Formatting(Unset, false)
             val out = java.io.OutputStream.nullOutputStream().nn
             val document = xylophone.Benchmarks.document5
-            Xml.emit[Data](document, chunk => out.write(chunk.asInstanceOf[scala.Array[Byte]]))
+            Xml.emit[Data](document, chunk => out.write(Universal.cast[scala.Array[Byte]](chunk)))
         }
 
       bench(m"Xylophone: lend, borrowed UTF-8 blocks")
@@ -658,7 +658,7 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
             Xml.lend(xylophone.Benchmarks.document5): region =>
               interval =>
                 val extent: Interval = interval
-                val raw = unsafely(region.unsafeRaw.asInstanceOf[scala.Array[Byte]])
+                val raw = unsafely(Universal.cast[scala.Array[Byte]](region.unsafeRaw))
                 out.write(raw, extent.start.n0, extent.size)
         }
 
@@ -707,7 +707,7 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
         ( target = 1*Second, operationSize = size5 ):
         '{
             val utf8 = java.nio.charset.StandardCharsets.UTF_8.nn
-            val text = xylophone.Benchmarks.elem5.toString
+            val text = Universal.toString(xylophone.Benchmarks.elem5)
             java.io.OutputStream.nullOutputStream().nn.write(text.getBytes(utf8).nn)
         }
 
@@ -758,7 +758,7 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
       sb.append("</stock></book>")
       i += 1
     sb.append("</catalog>")
-    sb.toString
+    Universal.toString(sb)
 
   lazy val xml4: Text = xmlText4.tt
 
@@ -792,7 +792,7 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
       sb.append(" processed</message></entry>")
       i += 1
     sb.append("</logs>")
-    sb.toString
+    Universal.toString(sb)
 
   lazy val xml5: Text = xmlText5.tt
 

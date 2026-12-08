@@ -414,7 +414,7 @@ object Tests extends Suite("unicode", m"Hieroglyph tests"):
       // UAX #29 conformance against the official GraphemeBreakTest.txt fixture.
       test(m"UAX #29 conformance"):
         val resourcePath = "/hieroglyph/GraphemeBreakTest.txt"
-        val stream = getClass.getResourceAsStream(resourcePath).nn
+        val stream = runtimeClass(this).getResourceAsStream(resourcePath).nn
         val lines = List.from(scala.io.Source.fromInputStream(stream).getLines())
 
         var failures: List[(Int, String)] = Nil
@@ -437,7 +437,7 @@ object Tests extends Suite("unicode", m"Hieroglyph tests"):
               case "×" => ()
               case hex => sb.appendCodePoint(Integer.parseInt(hex, 16))
 
-            val input = sb.toString.nn.tt
+            val input = Universal.toString(sb).nn.tt
             val actual = GraphemeBreak.boundaries(input).to[List]
 
             if actual != List.from(expected) then failures = (idx.n0 + 1, rawLine) :: failures
@@ -490,7 +490,7 @@ object Tests extends Suite("unicode", m"Hieroglyph tests"):
       // forms of the two lines by codepoint.
       test(m"UTS #10 conformance (non-ignorable)"):
         val resourcePath = "/hieroglyph/CollationTest_NON_IGNORABLE_SHORT.txt"
-        val stream = getClass.getResourceAsStream(resourcePath).nn
+        val stream = runtimeClass(this).getResourceAsStream(resourcePath).nn
         val lines = List.from(scala.io.Source.fromInputStream(stream).getLines())
 
         def compareCps(left: Array[Int], right: Array[Int]): Int =

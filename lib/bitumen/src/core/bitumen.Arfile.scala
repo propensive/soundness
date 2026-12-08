@@ -125,9 +125,9 @@ object Arfile:
 
             val body =
               Archive.Body.deferred:
-                // Erases the two independently-freshened `any.rd`s on the frozen chunk type.
-                Archive.bodyPull(cursor, size, Ar.Entry.padded(size))(truncated)
-                . asInstanceOf[() => Optional[Data]]
+                Universal.cast[() => Optional[Data]]:
+                  // Erases the two independently-freshened `any.rd`s on the frozen chunk type.
+                  Archive.bodyPull(cursor, size, Ar.Entry.padded(size))(truncated)
 
             emit(Ar.Entry(name, rawName, mtime, user, group, mode, body, block), body)
 

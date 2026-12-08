@@ -65,7 +65,7 @@ object Specification:
 
     refined.absolve match
       case '[type refined <: Record; refined] =>
-        '{$target.build($value, $transform).asInstanceOf[refined]}
+        '{Universal.cast[refined]($target.build($value, $transform))}
 
   // As `record`, for a specification whose members are read in a context: each member of the
   // record is read only where a `context` is given, as well as a `Tactic`. The context's type
@@ -83,7 +83,7 @@ object Specification:
 
     refined.absolve match
       case '[type refined <: Record; refined] =>
-        '{$target.build($value, $transform).asInstanceOf[refined]}
+        '{Universal.cast[refined]($target.build($value, $transform))}
 
   def tuple[self: Lucid, origin: Lucid, form: Lucid, failure <: Hazard: Lucid]
     ( value: Term of origin )
@@ -96,7 +96,7 @@ object Specification:
       Expansion[origin, Unit, form, failure](target, false).tuple(specification.fields)
 
     tuple.absolve match
-      case '[type tuple <: NamedTuple.AnyNamedTuple; tuple] => '{$make($value).asInstanceOf[tuple]}
+      case '[type tuple <: NamedTuple.AnyNamedTuple; tuple] => '{Universal.cast[tuple]($make($value))}
 
   // The expansions over an explicit field list, for a macro which has the fields of a part of a
   // document in hand — a response schema within an OpenAPI document, say — and a specification
@@ -154,11 +154,11 @@ object Specification:
     // exist yet: the `ClassNotFoundException` is left to propagate, since the compiler answers
     // one naming a class of the current run by suspending this unit and compiling it again once
     // the others are emitted — the ordering the "compilation order" note describes.
-    val classloader = Specification.getClass.getClassLoader
+    val classloader = runtimeClass(Specification).getClassLoader
 
     val instance =
-      Class.forName(name, true, classloader).nn.getField("MODULE$").nn.get(null)
-      . asInstanceOf[Specification]
+      Universal.cast[Specification]:
+        Class.forName(name, true, classloader).nn.getField("MODULE$").nn.get(null)
 
     (target, instance)
 
@@ -306,7 +306,7 @@ object Specification:
 
         Term.varargs[Object]:
           members.map[Term of Object]: field =>
-            '{${read(field.reading, data, context, tactic)}.asInstanceOf[Object]}
+            '{Universal.cast[Object](${read(field.reading, data, context, tactic)})}
 
       val reading: Reading =
         ' {
@@ -428,7 +428,7 @@ object Specification:
                       val reading: Reading =
                         ' {
                             (value, _, tactic) =>
-                              val own = tactic.asInstanceOf[Tactic[error]]
+                              val own = Universal.cast[Tactic[error]](tactic)
                               $fallible.transform(value, $paramsExpr)(using own)
                           }
 
@@ -520,7 +520,7 @@ object Specification:
               ' {
                   (data, context, tactic) =>
                     ${fetchMany(source, 'data, 'context, 'tactic)}.map: value =>
-                      ${read(reading, 'value, 'context, 'tactic)}.asInstanceOf[result]
+                      Universal.cast[result](${read(reading, 'value, 'context, 'tactic)})
                 }
 
             (Type[List[result]], multiplied)
@@ -531,7 +531,7 @@ object Specification:
                   (data, context, tactic) =>
                     val pairs =
                       ${fetchKeyed(source, 'data, 'context, 'tactic)}.stdlib.map: (key, value) =>
-                        (key, ${read(reading, 'value, 'context, 'tactic)}.asInstanceOf[result])
+                        (key, Universal.cast[result](${read(reading, 'value, 'context, 'tactic)}))
 
                     Map.from(pairs)
                 }
@@ -552,10 +552,9 @@ object Specification:
             // collection is given its context as a capability, and passes it back to this.
             val each: Expr[Any] =
               ' {
-                  ((value: origin, context: context, tactic: Tactic[failure]) =>
-                    $reading(value, context, tactic).asInstanceOf[result])
-
-                  . asInstanceOf[(origin, context^, Tactic[failure]) -> result]
+                  Universal.cast[(origin, context^, Tactic[failure]) -> result]:
+                    ((value: origin, context: context, tactic: Tactic[failure]) =>
+                      Universal.cast[result]($reading(value, context, tactic)))
                 }
 
             val series = Type.Applied

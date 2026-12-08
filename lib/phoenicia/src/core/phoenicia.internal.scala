@@ -120,10 +120,10 @@ object internal:
       infix def to(upper: Stretch): Range = Range(stretch, upper)
       def range: Range = Range(stretch, stretch)
 
-    given showable: Stretch is Showable = stretch => t"${stretch.percentage.toString}%"
+    given showable: Stretch is Showable = stretch => t"${Text(stretch.percentage)}%"
 
     given inspectable: Stretch is Inspectable =
-      stretch => t"Stretch(${stretch.percentage.toString})"
+      stretch => t"Stretch(${Text(stretch.percentage)})"
 
   opaque type Stretch = Double
 
@@ -198,7 +198,7 @@ object internal:
   // The coverage of the font file at a classpath path, or nothing if it is not there or cannot
   // be read, in which case the check is left to runtime.
   private def read(path: Text): Optional[Font.Coverage] =
-    Optional(getClass.getResourceAsStream(path.s)).let: stream =>
+    Optional(runtimeClass(this).getResourceAsStream(path.s)).let: stream =>
       val bytes = stream.readAllBytes().nn
       stream.close()
       Font.Coverage.of(Sfnt(Array.unsafeFrozen(bytes)))

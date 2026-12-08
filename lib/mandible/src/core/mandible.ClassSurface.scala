@@ -107,7 +107,7 @@ object ClassSurface:
     attributes.reap:
       case attribute: jlca.ConstantValueAttribute =>
         val value = attribute.constant.nn.constantValue.nn
-        t"${value.getClass.nn.getName.nn.tt}:${value.toString.nn.tt}"
+        t"${runtimeClass(value).nn.getName.nn.tt}:${Universal.toString(value).nn.tt}"
 
   // A nested class's own `access_flags` record the *outer* view — a `protected` member class has
   // neither `ACC_PUBLIC` nor `ACC_PROTECTED` there — while its real accessibility lives in the
@@ -135,7 +135,7 @@ object ClassSurface:
     . or(Nil)
 
   def apply(data: Data): ClassSurface =
-    val model = jlc.ClassFile.of().nn.parse(data.asInstanceOf[scala.Array[Byte]]).nn
+    val model = jlc.ClassFile.of().nn.parse(Universal.cast[scala.Array[Byte]](data)).nn
 
     val fields = model.fields.nn.to[List].map: field =>
       val attributes = field.attributes.nn.to[List]

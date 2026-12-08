@@ -32,7 +32,10 @@
                                                                                                   */
 package plutocrat
 
+import anticipation.*
+import gossamer.*
 import prepositional.*
+import spectacular.*
 import symbolism.*
 
 object Price:
@@ -62,6 +65,13 @@ object Price:
     type Result = Price in currency
     def negate(price: price): Price in currency = Price(-price.principal, -price.tax)
 
+  // The amounts are in minor units, each with its currency code. The `Money` values are widened
+  // before their accessors are called: these are extensions on an opaque type.
+  given showable: [price <: Price] => price is Showable = price =>
+    val principal: Money = price.principal
+    val tax: Money = price.tax
+    t"Price(${principal.value} ${principal.currency}, ${tax.value} ${tax.currency})"
+
 
   def apply[currency <: Label](principal0: Money in currency, tax0: Money in currency)
   :   Price in currency =
@@ -80,10 +90,7 @@ trait Price:
   def effectiveTaxRate: Double = tax/principal
 
   def inclusive: Money in Form = principal + tax
-  override def hashCode(): Int = (principal.asInstanceOf[Long] ^ tax.asInstanceOf[Long]*31).##
-
-  override def toString(): String =
-    s"Price(${principal.value} ${principal.currency}, ${tax.value} ${tax.currency})"
+  override def hashCode(): Int = (Universal.cast[Long](principal) ^ Universal.cast[Long](tax)*31).##
 
   override def equals(that: Any): Boolean = that match
     case that: Price => principal == that.principal && tax == that.tax

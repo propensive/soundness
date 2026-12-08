@@ -91,21 +91,21 @@ trait TypeShapes:
       given Contexts.Context = context
       val names = List.iterator(parameters).map { (name, _) => Names.termName(name.s) }.toList
       val types = List.iterator(parameters).map(_(1).rawType).toList
-      wrapType(Types.MethodType(names)(_ => types, _ => result.rawType)).asInstanceOf[Method]
+      Universal.cast[Method](wrapType(Types.MethodType(names)(_ => types, _ => result.rawType)))
 
     def unapply(tpe: Method): (List[Type], Type) = (tpe.parameters, tpe.result)
 
     extension (tpe: Method)
       def parameters: List[Type] =
-        List.from(tpe.rawType.asInstanceOf[Types.MethodType].paramInfos.map(wrapType(_)))
+        List.from(Universal.cast[Types.MethodType](tpe.rawType).paramInfos.map(wrapType(_)))
 
       def names: List[Text] =
-        List.from(tpe.rawType.asInstanceOf[Types.MethodType].paramNames.map(_.toString.tt))
+        List.from(Universal.cast[Types.MethodType](tpe.rawType).paramNames.map(scala.Universal.toString(_).tt))
 
-      def result: Type = wrapType(tpe.rawType.asInstanceOf[Types.MethodType].resType)
+      def result: Type = wrapType(Universal.cast[Types.MethodType](tpe.rawType).resType)
 
       // Whether the parameters are given instances: a `using` clause.
-      def contextual: Boolean = tpe.rawType.asInstanceOf[Types.MethodType].isImplicitMethod
+      def contextual: Boolean = Universal.cast[Types.MethodType](tpe.rawType).isImplicitMethod
 
   // The shape of a type which came from Java, where nothing says whether its values may be
   // `null`: under explicit nulls it is a type which both admits `null` and is a subtype of
@@ -119,7 +119,7 @@ trait TypeShapes:
       typeShapeTest(Types.FlexibleType.isInstance(_)(using ctx))
 
     def unapply(tpe: Flexible)(using Quotes): Some[Type] =
-      val applied = tpe.rawType.asInstanceOf[Types.AppliedType]
+      val applied = Universal.cast[Types.AppliedType](tpe.rawType)
       Some(wrapType(Types.FlexibleType.unapply(applied)(using context).get))
 
   // The shape of the type of a method which takes type parameters, over the type of the rest
@@ -131,14 +131,14 @@ trait TypeShapes:
     def unapply(tpe: Polymorphic): Some[Type] = Some(tpe.result)
 
     extension (tpe: Polymorphic)
-      def result: Type = wrapType(tpe.rawType.asInstanceOf[Types.PolyType].resType)
+      def result: Type = wrapType(Universal.cast[Types.PolyType](tpe.rawType).resType)
 
       def names: List[Text] =
-        List.from(tpe.rawType.asInstanceOf[Types.PolyType].paramNames.map(_.toString.tt))
+        List.from(Universal.cast[Types.PolyType](tpe.rawType).paramNames.map(scala.Universal.toString(_).tt))
 
       // The types which stand for the type parameters in the rest of the method's type.
       def parameters: List[Type] =
-        List.from(tpe.rawType.asInstanceOf[Types.PolyType].paramRefs.map(wrapType(_)))
+        List.from(Universal.cast[Types.PolyType](tpe.rawType).paramRefs.map(wrapType(_)))
 
   // The shape of what is known of a type which is not known exactly: the types it lies
   // between. It stands where a type argument is a wildcard, `List[? <: Text]`, and for an
@@ -149,12 +149,13 @@ trait TypeShapes:
     given test: TypeTest[Type, Bounds] = typeShapeTest(_.isInstanceOf[Types.TypeBounds])
 
     def apply(lower: Type, upper: Type)(using Quotes): Bounds =
-      wrapType(Types.TypeBounds(lower.rawType, upper.rawType)(using context)).asInstanceOf[Bounds]
+      Universal.cast[Bounds]
+        ( wrapType(Types.TypeBounds(lower.rawType, upper.rawType)(using context)) )
 
     // The bounds which any type lies between: the wildcard `?`.
     def apply()(using Quotes): Bounds =
-      wrapType(Types.TypeBounds.empty(using context)).asInstanceOf[Bounds]
+      Universal.cast[Bounds](wrapType(Types.TypeBounds.empty(using context)))
 
     def unapply(tpe: Bounds): (Type, Type) =
-      val bounds = tpe.rawType.asInstanceOf[Types.TypeBounds]
+      val bounds = Universal.cast[Types.TypeBounds](tpe.rawType)
       (wrapType(bounds.lo), wrapType(bounds.hi))

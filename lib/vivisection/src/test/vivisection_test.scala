@@ -934,7 +934,7 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
 
     // ── Rendering / purity matrix ───────────────────────────────────────────────────────────────
     // Three locals whose types render differently: a derived (real, pure) instance renders cleanly;
-    // a Showable-only type is borrowed under `⸢…⸣`; a toString-only type falls to `“…”`. The
+    // a Showable-only type is borrowed under `⸢…⸣`; a type with neither falls to `“…”`. The
     // markers are how the debugger signals a value was not rendered through a verified-pure instance.
     lazy val renderings: (Text, Text, Text) =
       supervise:
@@ -951,9 +951,11 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
       renderings(1)
     . assert(_ == t"⸢tag:alpha⸣")
 
-    test(m"a toString-only type renders under the toString marker"):
+    // `Plain` has no text of its own, so what is marked is the JVM's: its class and identity hash.
+    test(m"a type with no instance renders under the fallback marker"):
       renderings(2)
-    . assert(_ == t"“Plain#7”")
+    . assert: text =>
+        text.starts(t"“vivisection.Renderings$$Plain@") && text.ends(t"”")
 
     // ── Static-type matrix ──────────────────────────────────────────────────────────────────────
     // Richer declared types recovered from TASTy and rendered through stenography, keyed by name.

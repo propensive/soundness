@@ -78,7 +78,7 @@ object internal:
   private def stripPad(arr: Array[Any]^{}): Array[Any]^{} =
     val n = arr.length
 
-    if n > 0 && (arr.readUnchecked(n - 1).asInstanceOf[AnyRef] eq Yaml.Ast.arrayPad)
+    if n > 0 && Universal.eq(Universal.cast[AnyRef](arr.readUnchecked(n - 1)), Yaml.Ast.arrayPad)
     then arr.keep(n - 1)
     else arr
 
@@ -243,7 +243,7 @@ object internal:
                       term.underlying.position )
 
               ' {
-                  $value.asInstanceOf[Iterable[t]].iterator
+                  Universal.cast[Iterable[t]]($value).iterator
                   . map: item => Yaml.unseal($encodable.encode(item))
                   . to(Iterable)
                 }
@@ -259,7 +259,7 @@ object internal:
             case '[Map[Text, Yaml]] =>
               ' {
                   // Staged code: the spliced expression must produce a stdlib `Iterable`.
-                  $value.asInstanceOf[Map[Text, Yaml]].stdlib.iterator.map: (key, yaml) =>
+                  Universal.cast[Map[Text, Yaml]]($value).stdlib.iterator.map: (key, yaml) =>
                     (key.s, Yaml.unseal(yaml))
 
                   . toList
@@ -322,7 +322,7 @@ object internal:
 
         val pieces: List[Term of (? <: Iterable[(String, Yaml.Ast)])] =
           (0 until n).toList.map[Term of (? <: Iterable[(String, Yaml.Ast)])]: i =>
-            val k = node.readUnchecked(i*2).asInstanceOf[String]
+            val k = Universal.cast[String](node.readUnchecked(i*2))
             val v = node.readUnchecked(i*2 + 1)
 
             if k == MarkerString then
@@ -353,11 +353,11 @@ object internal:
             var k = 0
 
             all.each: pair =>
-              arr(k*2)     = Yaml.Ast.Str(pair(0).tt).asInstanceOf[Any]
-              arr(k*2 + 1) = pair(1).asInstanceOf[Any]
+              arr(k*2)     = Universal.cast[Any](Yaml.Ast.Str(pair(0).tt))
+              arr(k*2 + 1) = Universal.cast[Any](pair(1))
               k += 1
 
-            Yaml.Ast.mapFromAnyArray(arr.asInstanceOf[Array[Any]^{}])
+            Yaml.Ast.mapFromAnyArray(Universal.cast[Array[Any]^{}](arr))
           }
 
       def serialize(node: Any): Term of Yaml.Ast = node.asMatchable match
@@ -386,7 +386,7 @@ object internal:
           if (arr.length & 1) == 0 then serializeObject(arr) else serializeArray(stripPad(arr))
 
         case other =>
-          halt(m"unexpected YAML AST node ${other.toString.tt}")
+          halt(m"unexpected YAML AST node ${Universal.toString(other).tt}")
 
       val ofAst: Term of Yaml.Ast = serialize(ast)
 
@@ -437,22 +437,22 @@ object internal:
 
           case s: String =>
             ' {
-                $accept && $scrutinee.isString && $scrutinee.asInstanceOf[String] == ${Term(s)}
+                $accept && $scrutinee.isString && Universal.cast[String]($scrutinee) == ${Term(s)}
               }
 
           case b: Boolean =>
             ' {
-                $accept && $scrutinee.isBoolean && $scrutinee.asInstanceOf[Boolean] == ${Term(b)}
+                $accept && $scrutinee.isBoolean && Universal.cast[Boolean]($scrutinee) == ${Term(b)}
               }
 
           case l: Long =>
             ' {
-                $accept && $scrutinee.isLong && $scrutinee.asInstanceOf[Long] == ${Term(l)}
+                $accept && $scrutinee.isLong && Universal.cast[Long]($scrutinee) == ${Term(l)}
               }
 
           case d: Double =>
             ' {
-                $accept && $scrutinee.isDouble && $scrutinee.asInstanceOf[Double] == ${Term(d)}
+                $accept && $scrutinee.isDouble && Universal.cast[Double]($scrutinee) == ${Term(d)}
               }
 
           case null =>
@@ -463,7 +463,7 @@ object internal:
             else descendArray(array, stripPad(arr), scrutinee, accept)
 
           case other =>
-            halt(m"unexpected YAML AST node ${other.toString.tt}")
+            halt(m"unexpected YAML AST node ${Universal.toString(other).tt}")
 
       def descendArray
         ( array: Term of (? <: scala.Array[Any]),
@@ -512,11 +512,11 @@ object internal:
                   var k = 0
 
                   while k < tailLen do
-                    tail(k) = $scrutinee.arrayElement(${Term(prefixLen)} + k).asInstanceOf[Any]
+                    tail(k) = Universal.cast[Any]($scrutinee.arrayElement(${Term(prefixLen)} + k))
                     k += 1
 
                   $array(${Term(idx)}) =
-                    Yaml.ast(Yaml.Ast.seqFromAnyArray(tail.asInstanceOf[Array[Any]^{}]))
+                    Yaml.ast(Yaml.Ast.seqFromAnyArray(Universal.cast[Array[Any]^{}](tail)))
 
                   true
                 }
@@ -586,11 +586,11 @@ object internal:
 
         val literalKeys: scala.collection.immutable.List[String] =
           (0 until pairs).toList.collect:
-            case i if node.readUnchecked(i*2).asInstanceOf[String] != MarkerString =>
-              node.readUnchecked(i*2).asInstanceOf[String]
+            case i if Universal.cast[String](node.readUnchecked(i*2)) != MarkerString =>
+              Universal.cast[String](node.readUnchecked(i*2))
 
         val hasRest: Boolean =
-          (0 until pairs).exists: i => node.readUnchecked(i*2).asInstanceOf[String] == MarkerString
+          (0 until pairs).exists: i => Universal.cast[String](node.readUnchecked(i*2)) == MarkerString
 
         val cardinality: Term of Boolean =
           if hasRest then
@@ -631,7 +631,7 @@ object internal:
         var i = 0
 
         while i < pairs do
-          val k = node.readUnchecked(i*2).asInstanceOf[String]
+          val k = Universal.cast[String](node.readUnchecked(i*2))
           val v = node.readUnchecked(i*2 + 1)
 
           if k == MarkerString then
@@ -662,12 +662,12 @@ object internal:
                     var m = 0
 
                     while m < keysBuf.length do
-                      arr(m*2)     = Yaml.Ast.Str(keysBuf(m).tt).asInstanceOf[Any]
+                      arr(m*2)     = Universal.cast[Any](Yaml.Ast.Str(keysBuf(m).tt))
                       arr(m*2 + 1) = valsBuf(m)
                       m += 1
 
                     $array(${Term(idx)}) =
-                      Yaml.ast(Yaml.Ast.mapFromAnyArray(arr.asInstanceOf[Array[Any]^{}]))
+                      Yaml.ast(Yaml.Ast.mapFromAnyArray(Universal.cast[Array[Any]^{}](arr)))
 
                     true
                   }
@@ -678,7 +678,7 @@ object internal:
             val valueExpr =
               ' {
                   val idx2 = $scrutinee.objectIndexOf($keyLiteral)
-                  if idx2 < 0 then null.asInstanceOf[Yaml.Ast] else $scrutinee.objectValue(idx2)
+                  if idx2 < 0 then Universal.cast[Yaml.Ast](null) else $scrutinee.objectValue(idx2)
                 }
 
             combined = descend(array, v, valueExpr, combined)
@@ -705,7 +705,7 @@ object internal:
             $ {
                 if numberOfHoles == 0 then '{matches}
                 else if numberOfHoles == 1 then
-                  '{if !matches then None else Some(extracts(0).asInstanceOf[Yaml])}
+                  '{if !matches then None else Some(Universal.cast[Yaml](extracts(0)))}
                 else
                   '{if !matches then None else Some(Tuple.fromArray(extracts))}
               }
@@ -715,12 +715,12 @@ object internal:
         case only :: Nil =>
           only.absolve match
             case '[type result <: Yaml; result] =>
-              '{$result.asInstanceOf[Option[result]]}
+              '{Universal.cast[Option[result]]($result)}
 
         case _ :: _ =>
           Type.tuple(types.reverse*).absolve match
             case '[type result <: Tuple; result] =>
-              '{$result.asInstanceOf[Option[result]]}
+              '{Universal.cast[Option[result]]($result)}
 
         case _ =>
-          '{$result.asInstanceOf[Boolean]}
+          '{Universal.cast[Boolean]($result)}

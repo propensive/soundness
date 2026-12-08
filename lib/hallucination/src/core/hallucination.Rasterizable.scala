@@ -61,4 +61,4 @@ trait Rasterizable extends Typeclass:
     def read[input: Streamable by Data over zephyrine.Credit](inputType: input)
     :   Raster in Self raises Raster.Error =
 
-      decode(inputType.read[Data]).asInstanceOf[Raster in rasterizable.Self]
+      Universal.cast[Raster in rasterizable.Self](decode(inputType.read[Data]))

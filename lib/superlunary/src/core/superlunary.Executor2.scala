@@ -40,8 +40,8 @@ object Executor2:
     val instance = cls.getDeclaredConstructor().nn.newInstance().nn
     val method = cls.getMethod("apply").nn
     val function = method.invoke(instance)
-    val cls2 = function.getClass
-    val method2 = function.getClass.getMethod("apply", classOf[Object]).nn
+    val cls2 = runtimeClass(function)
+    val method2 = runtimeClass(function).getMethod("apply", classOf[Object]).nn
     method2.setAccessible(true)
     val parameters = Optional(System.getenv("INPUT_PARAMETERS")).or("""["failed"]""")
     method2.invoke(function, parameters)

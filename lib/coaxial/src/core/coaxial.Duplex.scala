@@ -92,7 +92,7 @@ trait Duplex:
       private var mark0: Int = 0
 
       def demand: Credit = Credit(Long.MaxValue)
-      protected def buffer0: AnyRef = storage.asInstanceOf[AnyRef]
+      protected def buffer0: AnyRef = Universal.cast[AnyRef](storage)
       def mark: Int = mark0
 
       update def reserve(min: Int): Int =

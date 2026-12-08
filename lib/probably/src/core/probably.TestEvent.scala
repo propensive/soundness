@@ -193,7 +193,7 @@ object TestEvent:
 
   object MetricValue:
     def of(metrics: Ledger[Metric, Double]): List[MetricValue] =
-      metrics.to[List].map: (entry: (Metric, Double)) => MetricValue(entry(0).toString.tt, entry(1))
+      metrics.to[List].map: (entry: (Metric, Double)) => MetricValue(entry(0).identifier, entry(1))
 
   // One metric of a result, keyed by the `Metric` enum case's NAME (stable across versions in
   // a way its display label is not).

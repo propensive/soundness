@@ -92,8 +92,8 @@ object Duct:
     // `step`/`flush` declare pure `Storage` parameters; the kernel drivers
     // cross that rim with cast-erased regions (the established recipe), and
     // this driver does the same — the storage never escapes this method.
-    val source0 = source.asInstanceOf[duct.input.Storage]
-    val buffer0 = buffer.asInstanceOf[duct.output.Storage]
+    val source0 = Universal.cast[duct.input.Storage](source)
+    val buffer0 = Universal.cast[duct.output.Storage](buffer)
 
     var consumed = 0
 

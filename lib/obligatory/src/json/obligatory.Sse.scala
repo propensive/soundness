@@ -69,7 +69,7 @@ object Sse:
       val cursor = Cursor(input)
 
       def frame(start: Cursor.Mark)(using Cursor.Held): Optional[Text] = cursor.hold:
-        if !cursor.finished && cursor.seek(Lf.toByte.asInstanceOf[cursor.addressable.Operand]) then
+        if !cursor.finished && cursor.seek(Universal.cast[cursor.addressable.Operand](Lf.toByte)) then
           val end = cursor.mark
           cursor.next()
 
@@ -126,28 +126,28 @@ object Sse:
 
   given encodable: Sse is Encodable in Text =
     sse =>
-      val buffer = StringBuilder()
-      buffer.append("event: ")
-      buffer.append(sse.event.s)
-      buffer.append("\n")
+      val buffer = TextBuilder()
+      buffer.append(t"event: ")
+      buffer.append(sse.event)
+      buffer.append(t"\n")
 
       sse.data.each: line =>
-        buffer.append("data: ")
+        buffer.append(t"data: ")
         buffer.append(line)
-        buffer.append("\n")
+        buffer.append(t"\n")
 
       sse.id.let: id =>
-        buffer.append("id: ")
+        buffer.append(t"id: ")
         buffer.append(id)
-        buffer.append("\n")
+        buffer.append(t"\n")
 
       sse.retry.let: retry =>
-        buffer.append("retry: ")
+        buffer.append(t"retry: ")
         buffer.append(retry)
-        buffer.append("\n")
+        buffer.append(t"\n")
 
-      buffer.append("\n")
-      buffer.toString().tt
+      buffer.append(t"\n")
+      buffer()
 
   // SseError → Sse.Error
   object Error:
@@ -189,7 +189,7 @@ object Sse:
 
     def put[entity: Encodable in Sse](value: entity): Unit = mutex:
       val sse = value.encode.copy(id = current.show)
-      buffer.asInstanceOf[scala.Array[Sse]^](current%capacity) = sse
+      Universal.cast[scala.Array[Sse]^](buffer)(current%capacity) = sse
       spool.put(sse)
       current += 1
 

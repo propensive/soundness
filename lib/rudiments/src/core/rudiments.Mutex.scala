@@ -36,12 +36,47 @@ import java.util.concurrent.locks as juclo
 
 import vacuous.*
 
+object Mutex:
+  // Something which may become true of the state a `Mutex` protects, and which threads wait for.
+  // Every operation is for a thread which holds the mutex, within its block:
+  //
+  //     mutex:
+  //       arrived.until(!queue.nil)    // wait for another thread to make it so
+  //       ...
+  //
+  //     mutex:
+  //       queue.add(item)
+  //       arrived.broadcast()          // tell those waiting to look again
+  //
+  // Waiting gives the mutex up, however many times the thread holds it, and takes it back before
+  // returning; a thread may be woken when nothing has changed, so it waits in a loop, as `until`
+  // does. A virtual thread which waits releases its carrier.
+  final class Condition private[rudiments] (private val condition: juclo.Condition):
+    // Waits to be signalled.
+    def await(): Unit = condition.await()
+
+    // Waits to be signalled, for at most `milliseconds`: `false` if that time passed first.
+    def await(milliseconds: Long): Boolean =
+      condition.await(milliseconds, java.util.concurrent.TimeUnit.MILLISECONDS)
+
+    // Waits until `predicate`, which is evaluated while holding the mutex, is true.
+    inline def until(inline predicate: => Boolean): Unit = while !predicate do await()
+
+    // Wakes one thread which is waiting.
+    def signal(): Unit = condition.signal()
+
+    // Wakes every thread which is waiting.
+    def broadcast(): Unit = condition.signalAll()
+
 class Mutex():
   private val lock: juclo.ReentrantLock = juclo.ReentrantLock()
 
   inline def apply[result](inline block: => result): result =
     lock.lock()
     try block finally lock.unlock()
+
+  // A new condition of the state this mutex protects, for threads which hold it to wait on.
+  def condition(): Mutex.Condition = Mutex.Condition(lock.newCondition().nn)
 
 // A value bound to the current thread for the extent of a block. The store is a `ThreadLocal`
 // over `value | Null`, so the unbound state is `null` and reads back as `Unset`; when a block

@@ -86,12 +86,12 @@ object Vectors:
   :   Term =
 
     kind match
-      case Kind.Bytes   => '{$vector.asInstanceOf[ByteVector]}.untyped
-      case Kind.Shorts  => '{$vector.asInstanceOf[ShortVector]}.untyped
-      case Kind.Ints    => '{$vector.asInstanceOf[IntVector]}.untyped
-      case Kind.Longs   => '{$vector.asInstanceOf[LongVector]}.untyped
-      case Kind.Floats  => '{$vector.asInstanceOf[FloatVector]}.untyped
-      case Kind.Doubles => '{$vector.asInstanceOf[DoubleVector]}.untyped
+      case Kind.Bytes   => '{scala.Universal.cast[ByteVector]($vector)}.untyped
+      case Kind.Shorts  => '{scala.Universal.cast[ShortVector]($vector)}.untyped
+      case Kind.Ints    => '{scala.Universal.cast[IntVector]($vector)}.untyped
+      case Kind.Longs   => '{scala.Universal.cast[LongVector]($vector)}.untyped
+      case Kind.Floats  => '{scala.Universal.cast[FloatVector]($vector)}.untyped
+      case Kind.Doubles => '{scala.Universal.cast[DoubleVector]($vector)}.untyped
 
   // An element in every lane of a vector.
   private def broadcast[boxed: Lucid]
@@ -357,7 +357,7 @@ object Vectors:
     def extended(operator: Expr[Any]): Expr[Vector[target]] =
       ' {
           val conversion: VectorOperators.Conversion[origin, target] =
-            $operator.asInstanceOf[VectorOperators.Conversion[origin, target]]
+            scala.Universal.cast[VectorOperators.Conversion[origin, target]]($operator)
 
           $vector.convertShape(conversion, $species, 0).nn
         }
@@ -1049,7 +1049,7 @@ object Vectors:
                         def before(stores: List[Store], found: List[Store]): List[Store] =
                           stores match
                             case head :: tail =>
-                              if head eq lead then head :: found
+                              if Universal.eq(head, lead) then head :: found
                               else if head.lane == lane && head.phase == lead.phase
                               then before(tail, head :: found)
                               else before(tail, found)
@@ -1061,7 +1061,7 @@ object Vectors:
 
                         def skipped(store: Store): Boolean =
                           def among(stores: List[Store]): Boolean = stores match
-                            case head :: tail => (head eq store) || among(tail)
+                            case head :: tail => Universal.eq(head, store) || among(tail)
                             case _            => false
 
                           among(passed)

@@ -114,7 +114,7 @@ private[hallucination] object Vp8Decoder:
     // while the reader is the exclusive receiver.
     // [aliased-read] probability array read while bool is exclusive receiver
     @scala.caps.unsafe.untrackedCaptures
-    private val tokenProbs: scala.Array[Int] = coeffProbs.asInstanceOf[scala.Array[Int]].clone()
+    private val tokenProbs: scala.Array[Int] = Universal.cast[scala.Array[Int]](coeffProbs).clone()
 
     private var probSkipFalse = -1 // −1 means no skip probability
 
@@ -361,7 +361,7 @@ private[hallucination] object Vp8Decoder:
             var t = 0
 
             while t < 11 do
-              if bool.bool(coeffUpdateProbs.asInstanceOf[scala.Array[Int]](coeffIndex(i, j, k, t)))
+              if bool.bool(Universal.cast[scala.Array[Int]](coeffUpdateProbs)(coeffIndex(i, j, k, t)))
               then writable(tokenProbs)(coeffIndex(i, j, k, t)) = bool.literal(8)
 
               t += 1
@@ -376,14 +376,14 @@ private[hallucination] object Vp8Decoder:
       val mb = Macroblock()
 
       if segmentsEnabled && segmentsUpdateMap then
-        mb.segmentId = bool.tree(segmentIdTree.asInstanceOf[scala.Array[Int]], segmentProbs, 0)
+        mb.segmentId = bool.tree(Universal.cast[scala.Array[Int]](segmentIdTree), segmentProbs, 0)
 
       mb.coeffsSkipped = if probSkipFalse >= 0 then bool.bool(probSkipFalse) else false
 
       mb.lumaMode =
         bool.tree
-          ( keyframeYmodeTree.asInstanceOf[scala.Array[Int]],
-            keyframeYmodeProbs.asInstanceOf[scala.Array[Int]],
+          ( Universal.cast[scala.Array[Int]](keyframeYmodeTree),
+            Universal.cast[scala.Array[Int]](keyframeYmodeProbs),
             0 )
 
       if mb.lumaMode == BPred then
@@ -398,8 +398,8 @@ private[hallucination] object Vp8Decoder:
 
             val intra =
               bool.tree
-                ( keyframeBpredModeTree.asInstanceOf[scala.Array[Int]],
-                  keyframeBpredModeProbs.asInstanceOf[scala.Array[Int]],
+                ( Universal.cast[scala.Array[Int]](keyframeBpredModeTree),
+                  Universal.cast[scala.Array[Int]](keyframeBpredModeProbs),
                   (topMode*10 + leftMode)*9 )
 
             (mb.bpred)(x + y*4) = intra
@@ -419,8 +419,8 @@ private[hallucination] object Vp8Decoder:
 
       mb.chromaMode =
         bool.tree
-          ( keyframeUvModeTree.asInstanceOf[scala.Array[Int]],
-            keyframeUvModeProbs.asInstanceOf[scala.Array[Int]],
+          ( Universal.cast[scala.Array[Int]](keyframeUvModeTree),
+            Universal.cast[scala.Array[Int]](keyframeUvModeProbs),
             0 )
 
       var i = 0
@@ -459,12 +459,12 @@ private[hallucination] object Vp8Decoder:
       var stop = false
 
       while i < 16 && !stop do
-        val band = coeffBands.asInstanceOf[scala.Array[Int]](i)
+        val band = Universal.cast[scala.Array[Int]](coeffBands)(i)
         val probOffset = coeffIndex(plane, band, context, 0)
 
         val token =
           decoder.tree
-            ( dctTokenTree.asInstanceOf[scala.Array[Int]],
+            ( Universal.cast[scala.Array[Int]](dctTokenTree),
               tokenProbs,
               probOffset,
               2*(if skip then 1 else 0) )
@@ -483,13 +483,13 @@ private[hallucination] object Vp8Decoder:
               var extra = 0
               var c = category*12
 
-              while probDctCat.asInstanceOf[scala.Array[Int]](c) != 0 do
+              while Universal.cast[scala.Array[Int]](probDctCat)(c) != 0 do
                 extra = extra + extra +
-                  (if decoder.bool(probDctCat.asInstanceOf[scala.Array[Int]](c)) then 1 else 0)
+                  (if decoder.bool(Universal.cast[scala.Array[Int]](probDctCat)(c)) then 1 else 0)
 
                 c += 1
 
-              dctCatBase.asInstanceOf[scala.Array[Int]](category) + extra
+              Universal.cast[scala.Array[Int]](dctCatBase)(category) + extra
 
           skip = false
           context = if absValue == 0 then 0 else if absValue == 1 then 1 else 2
@@ -503,7 +503,7 @@ private[hallucination] object Vp8Decoder:
 
       hasCoefficients
 
-    private def zigzagTable(i: Int): Int = zigzag.asInstanceOf[scala.Array[Int]](i)
+    private def zigzagTable(i: Int): Int = Universal.cast[scala.Array[Int]](zigzag)(i)
 
     private update def readResidualData
       ( mb: Macroblock^, mbx: Int, p: Int, blocks: scala.Array[Int]^ )

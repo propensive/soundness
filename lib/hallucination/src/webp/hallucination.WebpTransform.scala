@@ -289,7 +289,7 @@ private[hallucination] object WebpTransform:
 
     inline def lookup(index: Int, pixel: Int): Unit =
       if index < tableSize
-      then System.arraycopy(table.asInstanceOf[scala.Array[Byte]], index*4, data, pixel, 4)
+      then System.arraycopy(Universal.cast[scala.Array[Byte]](table), index*4, data, pixel, 4)
       else
         writable(data)(pixel) = 0; writable(data)(pixel + 1) = 0
         writable(data)(pixel + 2) = 0; writable(data)(pixel + 3) = 0

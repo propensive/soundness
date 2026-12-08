@@ -154,15 +154,15 @@ object protointernal:
 
     // The text which is checked, and where in it each part of the literal and each substitution
     // lies: `starts(i)` is where part `i` begins, and its substitution follows it.
-    val builder = new java.lang.StringBuilder()
+    val builder = TextBuilder()
 
     val starts: List[Int] = parts.zipWithIndex.map: (part, index) =>
       val start = builder.length
-      builder.append(part)
-      if index < holes0.length then builder.append(holes0(index)(1))
+      builder.append(part.tt)
+      if index < holes0.length then builder.append(holes0(index)(1).tt)
       start
 
-    val check: String = builder.toString.nn
+    val check: String = builder().s
 
     def holeStart(index: Int): Int = starts(index) + parts(index).length
     def holeEnd(index: Int): Int = holeStart(index) + holes0(index)(1).length

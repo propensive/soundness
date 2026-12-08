@@ -37,6 +37,7 @@ import java.util.Properties
 import java.util.jar.JarFile
 
 import scala.collection.mutable as scm
+import scala.Universal
 import scala.language.adhocExtensions
 import scala.util.control.NonFatal
 
@@ -182,7 +183,7 @@ class LarcenyTransformer() extends PluginPhase:
       val regions: scm.ListBuffer[(Int, Int)] = scm.ListBuffer()
 
       override def transform(tree: Tree)(using Context): Tree = tree match
-        case Apply(Ident(name), List(body)) if name.toString == "demilitarize" =>
+        case Apply(Ident(name), List(body)) if Universal.toString(name) == "demilitarize" =>
           try regions += (body.span.start -> body.span.end) catch case error: AssertionError => ()
           tree
 
@@ -209,7 +210,7 @@ class LarcenyTransformer() extends PluginPhase:
 
     object transformer extends UntypedTreeMap:
       override def transform(tree: Tree)(using Context): Tree = tree match
-        case Apply(Ident(name), List(content)) if name.toString == "procrastinate" =>
+        case Apply(Ident(name), List(content)) if Universal.toString(name) == "procrastinate" =>
           val source2 = source.substring(content.span.start, content.span.end).nn
           val javaClasspath = System.getProperty("java.class.path").nn
 
@@ -223,7 +224,7 @@ class LarcenyTransformer() extends PluginPhase:
                 ( Literal(Constant(javaClasspath+":"+ctx.settings.classpath.value)),
                   Literal(Constant(source2)) ) )
 
-        case Apply(Ident(name), List(content)) if name.toString == "demilitarize" =>
+        case Apply(Ident(name), List(content)) if Universal.toString(name) == "demilitarize" =>
           val captured = errors.filter: error =>
             try error.point >= content.span.start && error.point <= content.span.end
             catch case error: AssertionError => false

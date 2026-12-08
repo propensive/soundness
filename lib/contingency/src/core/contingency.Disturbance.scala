@@ -40,7 +40,7 @@ import fulminate.*
 // as the error's cause, for a diagnostic to show.
 object Disturbance:
   private def describe(throwable: Throwable): Message =
-    val name: Text = throwable.getClass.nn.getName.nn.tt
+    val name: Text = runtimeClass(throwable).nn.getName.nn.tt
 
     throwable.getMessage match
       case null    => m"foreign code threw $name"

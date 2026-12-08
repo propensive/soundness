@@ -45,11 +45,12 @@ import prepositional.*
 
 package encodables:
   given instantTelEncodable: (Instant over Unix) is Tel.Encodable =
-    Tel.Encodable({ () => Morphology.Whole }): instant => Tel.scalar(instant.long.toString.tt)
+    Tel.Encodable({ () => Morphology.Whole }): instant =>
+      Tel.scalar(instant.long.tt)
 
   given durationTelEncodable: Duration is Tel.Encodable =
     Tel.Encodable({ () => Morphology.Whole }): duration =>
-      Tel.scalar((duration.value*1000).toLong.toString.tt)
+      Tel.scalar(((duration.value*1000).toLong).tt)
 
 package decodables:
   given instantTelDecodable: (tactic: Tactic[Tel.Error])

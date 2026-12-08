@@ -83,7 +83,7 @@ object Bytecode:
     given showable: Frame is Showable =
       case Array(frame) => t"[$frame]"
       case L(name)      => t"*$name"
-      case other        => other.toString.tt
+      case other        => other.identifier
 
     def parseOne(text: Text, cursor: Int): (Frame, Int) =
       val s = text.s
@@ -314,14 +314,14 @@ object Bytecode:
           Iinc(inc.slot, inc.constant)
 
         case arg: jlci.ConstantInstruction.ArgumentConstantInstruction =>
-          val intValue = arg.constantValue.nn.toString.toInt
+          val intValue = arg.constantValue.nn.intValue
 
           source.opcode.nn.bytecode.absolve match
             case 16 => Bipush(intValue.toByte)
             case 17 => Sipush(intValue.toShort)
 
         case ldc: jlci.ConstantInstruction.LoadConstantInstruction =>
-          val text = ldc.constantValue.nn.toString.tt
+          val text = Universal.toString(ldc.constantValue.nn).tt
 
           source.opcode.nn.bytecode.absolve match
             case 18 => Ldc(text)

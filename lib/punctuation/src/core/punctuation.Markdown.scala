@@ -79,17 +79,18 @@ object Markdown:
         // The non-consume `accept` crosses to the consuming factory as a
         // neutral reference; each accept delivers a single-use stream.
         Parser.parse:
-          stream.asInstanceOf[AnyRef].asInstanceOf[(zephyrine.Stream[Text] over zephyrine.Credit)^]
+          Universal.cast[(zephyrine.Stream[Text] over zephyrine.Credit)^]
+            ( Universal.cast[AnyRef](stream) )
 
   // FIXME: This implementation needs to be cleaned up
   private def url(text: Text): Text =
-    val builder = StringBuilder()
+    val builder = TextBuilder()
 
     text.urlDecode.chars.each:
-      case char if char >= 128          => builder.append(char.toString.urlEncode)
+      case char if char >= 128          => builder.append(char.tt.urlEncode)
       case char if char.isLetterOrDigit => builder.append(char)
-      case ' '                          => builder.append("%20")
-      case '\\'                         => builder.append("%5C")
+      case ' '                          => builder.append(t"%20")
+      case '\\'                         => builder.append(t"%5C")
 
       case char
         @ ( '-' | '.' | '+' | ',' | '&' | '@' | '#' | '~' | '/' | '*' | '_' | '(' | ')' | '=' | ':'
@@ -97,9 +98,9 @@ object Markdown:
         builder.append(char)
 
       case char =>
-        builder.append(char.toString.urlEncode)
+        builder.append(char.tt.urlEncode)
 
-    builder.toString.tt
+    builder()
 
   private def text(node: Prose): Text = node match
     case Prose.Textual(text)                       => text
@@ -207,7 +208,7 @@ object Markdown:
     // `Markdown.Node` is an open trait, so a node which is neither a `Layout` nor a `Prose`
     // is marked as having no rendering of its own, exactly as spectacular's own fallback does.
     case node =>
-      t"“${node.toString.tt}”"
+      t"“${Universal.toString(node).tt}”"
 
   private def inspectItems(items: scala.collection.immutable.List[List[Layout]]): Text =
     items.map(inspectNodes(_)).join(t"[", t", ", t"]")

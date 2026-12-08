@@ -230,16 +230,15 @@ object internal:
 
     def unapply(scrutinee: Text)(using scanner: Scanner^): result =
       val result = engine.matchGroups(Regex.unsafeFrom(List.from(parts))(using Unsafe), scrutinee)
-      val result2 = result.asInstanceOf[Option[Array[List[Text | Char] | Optional[Text | Char]]^{}]]
+      val result2 = Universal.cast[Option[Array[List[Text | Char] | Optional[Text | Char]]^{}]]
+        ( result )
 
       if parts.length == 2
       then
-        result2.map: (groups: Array[List[Text | Char] | Optional[Text | Char]]^{}) =>
-          groups.stdlib.head
-
-        . asInstanceOf[result]
+        Universal.cast[result]:
+          result2.map: (groups: Array[List[Text | Char] | Optional[Text | Char]]^{}) =>
+            groups.stdlib.head
       else
-        result2.map: (groups: Array[List[Text | Char] | Optional[Text | Char]]^{}) =>
-          Tuple.fromArray(Array.unsafeJvm(groups).asInstanceOf[scala.Array[Object]])
-
-        . asInstanceOf[result]
+        Universal.cast[result]:
+          result2.map: (groups: Array[List[Text | Char] | Optional[Text | Char]]^{}) =>
+            Tuple.fromArray(Universal.cast[scala.Array[Object]](Array.unsafeJvm(groups)))

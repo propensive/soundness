@@ -97,7 +97,7 @@ package socketBackends:
     // `ip-address-family` argument conversion can resolve its ecosystem.
     private def createSocket(): Wasm.Handle of "tcp-socket" =
       val factory =
-        Foreign["tcp-create-socket", Wit].asInstanceOf[Foreign of "tcp-create-socket" from Wit]
+        Universal.cast[Foreign of "tcp-create-socket" from Wit](Foreign["tcp-create-socket", Wit])
 
       factory.`create-tcp-socket`(Wasm.Case["ip-address-family"]("ipv4"))
       . call[Wasm.Handle of "tcp-socket"]()
@@ -146,7 +146,7 @@ package socketBackends:
         private var limit0: Int = 0
         private var ended: Boolean = false
 
-        protected def storage0: AnyRef = chunk.asInstanceOf[AnyRef]
+        protected def storage0: AnyRef = Universal.cast[AnyRef](chunk)
         def start: Int = start0
         def limit: Int = limit0
         update def skip(count: Int): Unit = start0 += count

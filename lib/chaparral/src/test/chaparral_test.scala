@@ -118,7 +118,8 @@ object Tests extends Suite("acme", m"Chaparral tests"):
 
   def serial(certified: Acme.Certified): Optional[Text] =
     certified.identities(host"elsinore.example").let: identity =>
-      identity.chain.head.let(_.getSerialNumber.nn.toString.tt)
+      identity.chain.head.let: certificate =>
+        Universal.toString(certificate.getSerialNumber.nn).tt
 
   def orders(authority: Notary): Int = authority.history.count(_.path == t"/new-order")
 
@@ -190,12 +191,12 @@ object Tests extends Suite("acme", m"Chaparral tests"):
       def checkClientTrusted(chain: Chain, kind: String | Null): Unit = ()
 
       def checkServerTrusted(chain: Chain, kind: String | Null): Unit =
-        if chain != null then seen.set(chain(0).nn.getSerialNumber.nn.toString.tt)
+        if chain != null then seen.set(Universal.toString(chain(0).nn.getSerialNumber.nn).tt)
 
     val context = jns.SSLContext.getInstance("TLS").nn
     context.init(null, scala.Array(trustManager), java.security.SecureRandom())
     val socket = context.getSocketFactory.nn.createSocket("127.0.0.1", port).nn
-    val secure = socket.asInstanceOf[jns.SSLSocket]
+    val secure = Universal.cast[jns.SSLSocket](socket)
 
     try
       val parameters = secure.getSSLParameters.nn
@@ -875,7 +876,8 @@ object Tests extends Suite("acme", m"Chaparral tests"):
           // (an `OCTET STRING` of a `SEQUENCE` of a `[0]`, each with two octets of header).
           val factory = java.security.cert.CertificateFactory.getInstance("X.509").nn
           val pem = java.io.ByteArrayInputStream(leaf.pem.serialize.s.getBytes("US-ASCII"))
-          val parsed = factory.generateCertificate(pem).nn.asInstanceOf[java.security.cert.X509Certificate]
+          val parsed = Universal.cast[java.security.cert.X509Certificate]
+            ( factory.generateCertificate(pem).nn )
           val extension = parsed.getExtensionValue("2.5.29.35").nn
           val encoder = java.util.Base64.getUrlEncoder.nn.withoutPadding.nn
           val key = encoder.encodeToString(java.util.Arrays.copyOfRange(extension, 6, extension.length)).nn
@@ -1030,7 +1032,7 @@ object Tests extends Suite("acme", m"Chaparral tests"):
           eventually(serial(certified) != held)
           val logged = eventually(has(events) { case Acme.Event.Renewed(_) => true; case _ => false })
           val stored = store.holding(List(t"elsinore.example")).sure.chain.sole
-          (logged, issued(events), stored.serial.let(_.toString.tt) == serial(certified))
+          (logged, issued(events), stored.serial.let(Universal.toString(_).tt) == serial(certified))
       . assert(_ == (true, 2, true))
 
       test(m"A short-lived certificate is renewed by its own life, not by ninety days"):
@@ -1157,7 +1159,7 @@ object Tests extends Suite("acme", m"Chaparral tests"):
       def stored[result](scope: (jnf.Path, Acme.Store) => result): result =
         within: scratch =>
           val root = scratch.resolve("store").nn
-          scope(root, Acme.Store.directory(root.toString.tt))
+          scope(root, Acme.Store.directory(Universal.toString(root).tt))
 
       def sample(): (Acme.Store.Enrolment, Acme.Store.Holding) =
         import chronometries.unixChronometry
@@ -1180,7 +1182,7 @@ object Tests extends Suite("acme", m"Chaparral tests"):
         stored: (root, store) =>
           val (enrolment, _) = sample()
           unsafely(store.enrol(authority, enrolment))
-          val found = Acme.Store.directory(root.toString.tt).enrolment(authority).sure
+          val found = Acme.Store.directory(Universal.toString(root).tt).enrolment(authority).sure
           (found.url, found.key.label, Der(found.key.data) == Der(enrolment.key.data))
       . assert(_ == (t"https://globe.example/account/1", Pem.Label.PrivateKey, true))
 
@@ -1188,7 +1190,7 @@ object Tests extends Suite("acme", m"Chaparral tests"):
         stored: (root, store) =>
           val (_, holding) = sample()
           unsafely(store.hold(names, holding))
-          val found = Acme.Store.directory(root.toString.tt).holding(names).sure
+          val found = Acme.Store.directory(Universal.toString(root).tt).holding(names).sure
 
           ( List.size(found.chain),
             found.chain.sole.in[Der] == holding.chain.sole.in[Der],
@@ -1237,7 +1239,9 @@ object Tests extends Suite("acme", m"Chaparral tests"):
           unsafely(store.hold(names, sample()(1)))
           var partial = false
           val entries = jnf.Files.list(root).nn
-          try entries.forEach { entry => if entry.toString.endsWith(".partial") then partial = true }
+          try
+            entries.forEach: entry =>
+              if Universal.toString(entry).endsWith(".partial") then partial = true
           finally entries.close()
           partial
       . assert(!_)
@@ -1256,7 +1260,7 @@ object Tests extends Suite("acme", m"Chaparral tests"):
       test(m"A directory which is not there is made"):
         within: root =>
           val nested = root.resolve("deep").nn.resolve("nested").nn
-          val store = Acme.Store.directory(nested.toString.tt)
+          val store = Acme.Store.directory(Universal.toString(nested).tt)
           unsafely(store.enrol(authority, sample()(0)))
           (store.enrolment(authority).present, jnf.Files.isDirectory(nested))
       . assert(_ == (true, true))
@@ -1265,7 +1269,7 @@ object Tests extends Suite("acme", m"Chaparral tests"):
         within: root =>
           val file = root.resolve("occupied").nn
           jnf.Files.writeString(file, "a file where a directory should be")
-          reason(Acme.Store.directory(file.toString.tt).enrol(authority, sample()(0)))
+          reason(Acme.Store.directory(Universal.toString(file).tt).enrol(authority, sample()(0)))
       . assert:
           case Acme.Error.Reason.Storage(_) => true
           case _                            => false
@@ -1273,12 +1277,12 @@ object Tests extends Suite("acme", m"Chaparral tests"):
       test(m"Certificates kept in files are published again after a restart"):
         within: root =>
           kept: (authority, time, events, start) =>
-            val first = start(Acme.Store.directory(root.toString.tt))
+            val first = start(Acme.Store.directory(Universal.toString(root).tt))
             eventually(serial(first).present)
             val held = serial(first)
             first.cancel()
             val calls = List.size(authority.history)
-            val second = start(Acme.Store.directory(root.toString.tt))
+            val second = start(Acme.Store.directory(Universal.toString(root).tt))
             (serial(second) == held, held.present, List.size(authority.history) == calls)
       . assert(_ == (true, true, true))
 

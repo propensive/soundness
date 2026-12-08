@@ -105,7 +105,7 @@ object Smap:
       val (input, fileAndRepeat) = split(left, '#', "")
 
       val (fileId, repeat) =
-        if fileAndRepeat.isEmpty then (lastFile.toString, split(input, ',', "1")(1))
+        if fileAndRepeat.isEmpty then (lastFile.tt.s, split(input, ',', "1")(1))
         else split(fileAndRepeat, ',', "1")
 
       val input2 = split(input, ',', "1")(0)

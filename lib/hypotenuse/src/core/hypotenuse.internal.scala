@@ -653,7 +653,7 @@ object internal:
     given fromDigits: FromDigits[S64]:
       inline def fromDigits(digits: String): S64 = ${hypotenuse.protointernal.parseS64('digits)}
 
-    given textualizable: S64 is Textualizable = _.toString.tt
+    given textualizable: S64 is Textualizable = _.tt
 
     inline def apply(inline bits: B64): S64 = bits
 
@@ -741,7 +741,7 @@ object internal:
     given fromDigits: FromDigits[S32]:
       inline def fromDigits(digits: String): S32 = ${hypotenuse.protointernal.parseS32('digits)}
 
-    given textualizable: S32 is Textualizable = _.toString.tt
+    given textualizable: S32 is Textualizable = _.tt
 
     inline def apply(inline bits: B32): S32 = bits
 
@@ -782,7 +782,8 @@ object internal:
     given fromDigits: FromDigits[U16]:
       inline def fromDigits(digits: String): U16 = ${hypotenuse.protointernal.parseU16('digits)}
 
-    given textualizable: U16 is Textualizable = u16 => JShort.toUnsignedInt(u16).toString.tt
+    given textualizable: U16 is Textualizable =
+      u16 => JShort.toUnsignedInt(u16).tt
 
     inline def apply(inline bits: B16): U16 = bits
 
@@ -830,7 +831,7 @@ object internal:
     given fromDigits: FromDigits[S16]:
       inline def fromDigits(digits: String): S16 = ${hypotenuse.protointernal.parseS16('digits)}
 
-    given textualizable: S16 is Textualizable = _.toString.tt
+    given textualizable: S16 is Textualizable = _.tt
 
     inline def apply(inline bits: B16): S16 = bits
 
@@ -874,7 +875,7 @@ object internal:
     given fromDigits: FromDigits[U8]:
       inline def fromDigits(digits: String): U8 = ${hypotenuse.protointernal.parseU8('digits)}
 
-    given textualizable: U8 is Textualizable = u8 => JByte.toUnsignedInt(u8).toString.tt
+    given textualizable: U8 is Textualizable = u8 => JByte.toUnsignedInt(u8).tt
 
     inline def apply(inline bits: B8): U8 = bits
 
@@ -921,7 +922,7 @@ object internal:
     given fromDigits: FromDigits[S8]:
       inline def fromDigits(digits: String): S8 = ${hypotenuse.protointernal.parseS8('digits)}
 
-    given textualizable: S8 is Textualizable = _.toString.tt
+    given textualizable: S8 is Textualizable = _.tt
 
     inline def apply(inline bits: B8): S8 = bits
 
@@ -1641,7 +1642,7 @@ object internal:
     inline def scalb(inline scale: Int): F64 = math.scalb(double, scale)
 
     @targetName("signumF64")
-    inline def signum: -1.0 | 0.0 | 1.0 = math.signum(double).asInstanceOf[-1.0 | 0.0 | 1.0]
+    inline def signum: -1.0 | 0.0 | 1.0 = Universal.cast[-1.0 | 0.0 | 1.0](math.signum(double))
 
     @targetName("ulpF64")
     inline def ulp: F64 = math.ulp(double)
@@ -1708,7 +1709,7 @@ object internal:
     inline def scalb(inline scale: Int): F32 = math.scalb(float, scale)
 
     @targetName("signumF32")
-    inline def signum: -1.0F | 0.0F | 1.0F = math.signum(float).asInstanceOf[-1.0F | 0.0F | 1.0F]
+    inline def signum: -1.0F | 0.0F | 1.0F = Universal.cast[-1.0F | 0.0F | 1.0F](math.signum(float))
 
     @targetName("ulpF32")
     inline def ulp: F32 = math.ulp(float)
@@ -1780,7 +1781,7 @@ object internal:
 
     @targetName("signumF16")
     inline def signum: -1.0F | 0.0F | 1.0F =
-      math.signum(F16.widen(f16)).asInstanceOf[-1.0F | 0.0F | 1.0F]
+      scala.Universal.cast[-1.0F | 0.0F | 1.0F](math.signum(F16.widen(f16)))
 
     @targetName("ulpF16")
     inline def ulp: F16 = F16.unit(f16)

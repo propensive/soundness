@@ -119,7 +119,7 @@ object Array:
 
     inline scala.compiletime.constValueOpt[length] match
       case Some(_) =>
-        fill[element](count: Int)(element).asInstanceOf[Array[element]^{} & Sized[length]]
+        Universal.cast[Array[element]^{} & Sized[length]](fill[element](count: Int)(element))
 
       case None    => fill[element](count: Int)(element)
 
@@ -130,7 +130,7 @@ object Array:
 
     inline scala.compiletime.constValueOpt[length] match
       case Some(_) =>
-        tabulate[element](count: Int)(lambda).asInstanceOf[Array[element]^{} & Sized[length]]
+        Universal.cast[Array[element]^{} & Sized[length]](tabulate[element](count: Int)(lambda))
 
       case None    => tabulate[element](count: Int)(lambda)
 
@@ -169,8 +169,8 @@ object Array:
     ( using DummyImplicit )
   :   Array[element]^{} & Sized[scala.compiletime.ops.int.+[left, right]] =
 
-    concat[element](leftArray, rightArray)
-    . asInstanceOf[Array[element]^{} & Sized[scala.compiletime.ops.int.+[left, right]]]
+    Universal.cast[Array[element]^{} & Sized[scala.compiletime.ops.int.+[left, right]]]:
+      concat[element](leftArray, rightArray)
 
   def fill[element: ClassTag](count: Int)(element: => element): Array[element]^{} =
     val array: Array[element]^ = allocate[element](count)
@@ -258,10 +258,10 @@ object Array:
 
     scala.quoted.Expr.summon[ClassTag[element]] match
       case Some(classTag) =>
-        // Cast-erased: a frozen array's `^{}` is re-freshened to `any.rd` inside a quote, so
-        // the lifted tree's type is restated here, once, for every macro that lifts an array.
-        '{Array.from[element](${scala.quoted.Expr.ofList(elements)})(using $classTag)}
-        . asInstanceOf[scala.quoted.Expr[Array[element]^{}]]
+        Universal.cast[scala.quoted.Expr[Array[element]^{}]]:
+          // Cast-erased: a frozen array's `^{}` is re-freshened to `any.rd` inside a quote, so
+          // the lifted tree's type is restated here, once, for every macro that lifts an array.
+          '{Array.from[element](${scala.quoted.Expr.ofList(elements)})(using $classTag)}
 
       case None =>
         quotes.reflect.report.errorAndAbort
@@ -283,7 +283,7 @@ object Array:
   // reasserts the exclusive form the launder expects.
   def unsafeFrozen[element](array: scala.Array[element]): Array[element]^{} =
     // [java-boundary] trusted boundary cast: the caller retains no writer
-    caps.unsafe.unsafeAssumePure(array.asInstanceOf[scala.Array[element]^])
+    caps.unsafe.unsafeAssumePure(Universal.cast[scala.Array[element]^](array))
 
   // Pattern support for any readable reference: `case Array(a, b)` reads but never writes,
   // so frozen, shared and exclusive receivers all subsume into `^{caps.any.rd}`.
@@ -298,7 +298,7 @@ object Array:
   // greppable call, checkable against one Javadoc, rather than a capability that silently
   // licenses every unsafe operation in its scope.
   def unsafeJvm[element](array: Array[element]^{caps.any.rd}): scala.Array[element] =
-    array.asInstanceOf[scala.Array[element]]
+    Universal.cast[scala.Array[element]](array)
 
   // Linear growth for accumulating builders: consumes the old buffer, so the idiom is
   // recursion threading the buffer through `consume` parameters -- a `var` cannot hold an
@@ -360,7 +360,7 @@ object Array:
     :   Unit =
 
       java.lang.System.arraycopy
-        ( source.asInstanceOf[scala.Array[element]], sourceStart, buffer, targetStart, count )
+        ( Universal.cast[scala.Array[element]](source), sourceStart, buffer, targetStart, count )
 
     // The underlying JVM array, exclusively: the escape for interop (`random.nextBytes`,
     // `stream.read`, `System.arraycopy` from external sources). The result aliases the
@@ -373,7 +373,7 @@ object Array:
     // `apply` boxes, and it is a partial read the collection vocabulary does not offer.
     inline def stdlib: scala.collection.immutable.ArraySeq[element] =
       scala.collection.immutable.ArraySeq
-      . unsafeWrapArray(array.asInstanceOf[scala.Array[element]])
+      . unsafeWrapArray(Universal.cast[scala.Array[element]](array))
 
     // The one constructive frozen-array operation the generic collections API cannot serve:
     // murmuration's `map` requires a `Mappable` instance, and the frozen array has none (its

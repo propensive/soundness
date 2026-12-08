@@ -121,12 +121,15 @@ case class Kotlinc[version <: Kotlinc.Versions](options: List[Kotlinc.Option[ver
     // The name each source was given, keyed by the canonical path it was written to, so that a
     // diagnostic reads as if the compiler had seen the name rather than the scratch file.
     val names: Map[Text, Text] =
+      // A real path is absolute, so its generic text is the path as it stands.
+      import anticipation.pathInterfaces.javaNioPath
+
       sources.to[List].map: (name, code) =>
         val file = scratch.resolve(name.s).nn
         jnf.Files.createDirectories(file.getParent.nn)
         jnf.Files.writeString(file, code.s)
 
-        (file.toRealPath().nn.toString.tt, name)
+        (file.toRealPath().nn.generic, name)
 
       . to[Map]
 

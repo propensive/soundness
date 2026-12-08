@@ -54,14 +54,14 @@ object FrameReader:
   // Only a method may declare `consume`: the factory takes ownership of the
   // endpoint and moves it into the reader as a neutral carrier.
   def apply(consume input: (Stream[Bytes] over Credit)^)(using Buffering): FrameReader^ =
-    new FrameReader(input.asInstanceOf[AnyRef])
+    new FrameReader(Universal.cast[AnyRef](input))
 
 // An exclusive, stateful capability, like a parser: it owns the connection's read
 // endpoint and its own reassembly buffer.
 class FrameReader private (input0: AnyRef)(using buffering: Buffering)
 extends caps.ExclusiveCapability, caps.Stateful:
   private inline def input: (Stream[Bytes] over Credit)^ =
-    input0.asInstanceOf[(Stream[Bytes] over Credit)^]
+    Universal.cast[(Stream[Bytes] over Credit)^](input0)
 
   private val demand: Credit = Credit(buffering.capacity(Substrate.Bytes))
 

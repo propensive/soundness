@@ -325,6 +325,9 @@ object Dns:
     extends Rdata
 
     object Txt:
+      // The strings as they were given, where `Rdata`'s `Showable` sets them as a zone file does.
+      given showable: Txt is Showable = txt => t"Txt(${txt.strings.map(_.utf8).join(t", ")})"
+
       def apply(strings: Text*): Txt raises Dns.Error = Txt(strings.map(utf8(_)))
 
       // The limit holds from construction, so that encoding is total.
@@ -346,7 +349,6 @@ object Dns:
         case _         => false
 
       override def hashCode: Int = strings.map(octets).##
-      override def toString: String = s"Txt(${strings.map(_.utf8).join(t", ")})"
 
     // The EDNS(0) options of RFC 6891 §6.1.2, as `(code, data)` pairs; the record's other
     // fields are reinterpreted, see `Record.opt`.

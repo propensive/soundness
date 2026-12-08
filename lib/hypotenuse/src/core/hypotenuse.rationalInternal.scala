@@ -82,8 +82,8 @@ object rationalInternal:
 
   // `caps.Pure` is an erased marker, so each type still erases to its representation; the
   // casts are runtime no-ops that let the capture checker treat a rational as pure.
-  private inline def q64(value: Long): Q64 = value.asInstanceOf[Q64]
-  private inline def q32(value: Int): Q32 = value.asInstanceOf[Q32]
+  private inline def q64(value: Long): Q64 = Universal.cast[Q64](value)
+  private inline def q32(value: Int): Q32 = Universal.cast[Q32](value)
 
   // Any continued-fraction term of at least 2³¹ overflows every payload budget, so a term
   // this size acts as a saturating sentinel: emitting it ends term generation, and the
@@ -699,15 +699,15 @@ object rationalInternal:
         (negative, numerator, denominator)
 
   private def render(negative: Boolean, numerator: Long, denominator: Long): Text =
-    val builder = StringBuilder()
+    val builder = TextBuilder()
     if negative then builder.append('-')
-    builder.append(numerator.toString)
+    builder.append(numerator)
 
     if denominator != 1L then
       builder.append('/')
-      builder.append(denominator.toString)
+      builder.append(denominator)
 
-    builder.toString.tt
+    builder()
 
   private def widen32(word: Int): Q64 =
     if word == Int.MinValue then q64(Long.MinValue)
@@ -740,7 +740,7 @@ object rationalInternal:
 
     // `Q64` dealiases to `Long` here, so arrays of it — as `mosquito`'s `Matrix` builds —
     // are primitive `long[]`s.
-    given classTag: ClassTag[Q64] = summon[ClassTag[Long]].asInstanceOf[ClassTag[Q64]]
+    given classTag: ClassTag[Q64] = Universal.cast[ClassTag[Q64]](summon[ClassTag[Long]])
 
     private def build(negative: Boolean, numerator: Long, denominator: Long): Q64 =
       if denominator == 0L then q64(Long.MinValue)
@@ -864,7 +864,7 @@ object rationalInternal:
     // type argument explicit: left to inference, a result-only type variable under an expected
     // type that is itself a type parameter comes out as `Nothing`, and an inline cast to
     // `Nothing` throws (where the erased cast of the non-inline form silently did not).
-    private inline def refine[self](value: Q64): self = value.asInstanceOf[self]
+    private inline def refine[self](value: Q64): self = Universal.cast[self](value)
 
     // The standard arithmetic operators come from symbolism, so `+`, `-`, `*`, `/`, prefix
     // negation and `sqrt` resolve through the generic operators without any Q64-specific
@@ -1085,7 +1085,7 @@ object rationalInternal:
     inline given canEqual: CanEqual[Q32, Q32] = CanEqual.derived
 
     // `Q32` dealiases to `Int` here, so arrays of it are primitive `int[]`s.
-    given classTag: ClassTag[Q32] = summon[ClassTag[Int]].asInstanceOf[ClassTag[Q32]]
+    given classTag: ClassTag[Q32] = Universal.cast[ClassTag[Q32]](summon[ClassTag[Int]])
 
     private def build(negative: Boolean, numerator: Long, denominator: Long): Q32 =
       if denominator == 0L then q32(Int.MinValue)
@@ -1198,7 +1198,7 @@ object rationalInternal:
     // type argument explicit: left to inference, a result-only type variable under an expected
     // type that is itself a type parameter comes out as `Nothing`, and an inline cast to
     // `Nothing` throws (where the erased cast of the non-inline form silently did not).
-    private inline def refine[self](value: Q32): self = value.asInstanceOf[self]
+    private inline def refine[self](value: Q32): self = Universal.cast[self](value)
 
     // The standard arithmetic operators come from symbolism, so `+`, `-`, `*`, `/`, prefix
     // negation and `sqrt` resolve through the generic operators without any Q32-specific

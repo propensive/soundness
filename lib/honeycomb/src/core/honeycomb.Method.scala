@@ -32,11 +32,12 @@
                                                                                                   */
 package honeycomb
 
+import anticipation.*
 import gossamer.*
 import spectacular.*
 
 object Method:
-  given showable: Method is Showable = _.toString.show.lower
+  given showable: Method is Showable = _.identifier.lower
 
 enum Method:
   case Post, Get, Dialog

@@ -78,7 +78,7 @@ object Bitset:
     update def add(ordinal: Ordinal): Unit = bits.set(ordinal.n0)
     update def remove(ordinal: Ordinal): Unit = bits.clear(ordinal.n0)
 
-    private[vexillology] def result(): Bitset = new Bitset(bits.clone.asInstanceOf[ju.BitSet])
+    private[vexillology] def result(): Bitset = new Bitset(Universal.cast[ju.BitSet](bits.clone))
 
   given inclusive: Bitset is Inclusive by Ordinal = (bitset, ordinal) => bitset.contains(ordinal)
 
@@ -113,7 +113,7 @@ object Bitset:
 // equal however they were made.
 final class Bitset private[vexillology] (private val bits: ju.BitSet):
   private def derive(lambda: ju.BitSet => Unit): Bitset =
-    val copy: ju.BitSet = bits.clone.asInstanceOf[ju.BitSet]
+    val copy: ju.BitSet = Universal.cast[ju.BitSet](bits.clone)
     lambda(copy)
     new Bitset(copy)
 
@@ -141,9 +141,8 @@ final class Bitset private[vexillology] (private val bits: ju.BitSet):
   def last: vacuous.Optional[Ordinal] =
     if bits.isEmpty then vacuous.Unset else (bits.length - 1).z
 
-  override def equals(that: Any): Boolean = that.asInstanceOf[Matchable] match
-    case that: Bitset => bits.equals(that.bits)
+  override def equals(that: Any): Boolean = Universal.cast[Matchable](that) match
+    case that: Bitset => bits == that.bits
     case _            => false
 
   override def hashCode: Int = bits.hashCode
-  override def toString: String = bits.toString

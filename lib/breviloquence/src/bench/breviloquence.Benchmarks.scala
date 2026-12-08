@@ -82,7 +82,7 @@ object Benchmarks extends Suite("cbor-bench", m"Breviloquence CBOR parser benchm
       val active = (index&1) == 0
       val role = if index%10 == 0 then "admin" else "user"
       val values = Array[Any](index.toLong, s"user$index", s"user$index@example.com", active, role)
-      Cbor.Ast.map(keys, values).asInstanceOf[Any]
+      Universal.cast[Any](Cbor.Ast.map(keys, values))
     encode(Cbor.Ast.map(Array[Any]("users"), Array[Any](Cbor.Ast.array(Array.from(records)))))
 
   // Corpus 3: 500 log entries with six keys each — larger throughput target,
@@ -97,13 +97,13 @@ object Benchmarks extends Suite("cbor-bench", m"Breviloquence CBOR parser benchm
       val service = services(index % 5)
       val userId = 1000L + (index % 50)
       val values = Array[Any](ts, level, service, s"req-$index", userId, s"event $index processed")
-      Cbor.Ast.map(keys, values).asInstanceOf[Any]
+      Universal.cast[Any](Cbor.Ast.map(keys, values))
     encode(Cbor.Ast.map(Array[Any]("logs"), Array[Any](Cbor.Ast.array(Array.from(records)))))
 
   // Corpus 4: 1000 small integers — exercises the integer head-byte hot path
   // without string or map overhead.
   lazy val cborBytes4: Array[Byte]^{} =
-    val items = Array.from((0 until 1000).map{ index => (index*37 + 1).toLong.asInstanceOf[Any] })
+    val items = Array.from((0 until 1000).map{ index => Universal.cast[Any]((index*37 + 1).toLong) })
     encode(Cbor.Ast.array(items))
 
   // Corpus 5: 100 byte-string records — exercises major-type-2 (byte strings),
@@ -113,7 +113,7 @@ object Benchmarks extends Suite("cbor-bench", m"Breviloquence CBOR parser benchm
       val payload = new scala.Array[Byte](32)
       var j = 0
       while j < payload.length do { payload(j) = ((index + j) & 0xFF).toByte; j += 1 }
-      payload.asInstanceOf[Array[Byte]^{}].asInstanceOf[Any]
+      Universal.cast[Any](Universal.cast[Array[Byte]^{}](payload))
 
     encode(Cbor.Ast.array(Array.from(records)))
 
@@ -125,7 +125,7 @@ object Benchmarks extends Suite("cbor-bench", m"Breviloquence CBOR parser benchm
     while index < 10 do
       ast = Cbor.Ast.map(Array[Any](s"level$index"), Array[Any](ast))
       index += 1
-    encode(ast.asInstanceOf[Cbor.Ast])
+    encode(Universal.cast[Cbor.Ast](ast))
 
   // The log-entry record shared by corpora 3 and 7 and the stress document.
   def logEntry(index: Int): Cbor.Ast =
@@ -153,7 +153,7 @@ object Benchmarks extends Suite("cbor-bench", m"Breviloquence CBOR parser benchm
   // chunks, so the chunked rows measure reading across many chunk boundaries rather than
   // the per-read fixed cost.
   lazy val cborBytes7: Array[Byte]^{} =
-    val records = (0 until 5000).map(index => logEntry(index).asInstanceOf[Any])
+    val records = (0 until 5000).map(index => Universal.cast[Any](logEntry(index)))
     encode(Cbor.Ast.map(Array[Any]("logs"), Array[Any](Cbor.Ast.array(Array.from(records)))))
 
   // Corpus 7 split into 4 KiB chunks, as a transport would deliver it: a strict chain of
@@ -173,7 +173,7 @@ object Benchmarks extends Suite("cbor-bench", m"Breviloquence CBOR parser benchm
   def inputStream(chunks: List[Data]): java.io.InputStream =
     val streams = new java.util.ArrayList[java.io.InputStream]()
     chunks.each: chunk =>
-      streams.add(new java.io.ByteArrayInputStream(chunk.asInstanceOf[scala.Array[Byte]]))
+      streams.add(new java.io.ByteArrayInputStream(Universal.cast[scala.Array[Byte]](chunk)))
     new java.io.SequenceInputStream(java.util.Collections.enumeration(streams))
 
   // Jackson's streaming factory, for the token-walk rows (no tree is built).
@@ -191,7 +191,7 @@ object Benchmarks extends Suite("cbor-bench", m"Breviloquence CBOR parser benchm
 
   lazy val stressBlock: Data =
     val count = 720
-    val records = (0 until count).map(index => logEntry(index).asInstanceOf[Any])
+    val records = (0 until count).map(index => Universal.cast[Any](logEntry(index)))
     val array = encode(Cbor.Ast.array(Array.from(records)))
     array.segment((3).z till array.length.z)
 
@@ -210,19 +210,19 @@ object Benchmarks extends Suite("cbor-bench", m"Breviloquence CBOR parser benchm
   // Pre-converted to plain Array[Byte] for the comparison parsers (Jackson and
   // borer take Array[Byte]; the unwrapping cast is safe for read-only
   // benchmarks since neither parser mutates the input).
-  lazy val raw1: scala.Array[Byte] = cborBytes1.asInstanceOf[scala.Array[Byte]]
-  lazy val raw2: scala.Array[Byte] = cborBytes2.asInstanceOf[scala.Array[Byte]]
-  lazy val raw3: scala.Array[Byte] = cborBytes3.asInstanceOf[scala.Array[Byte]]
-  lazy val raw4: scala.Array[Byte] = cborBytes4.asInstanceOf[scala.Array[Byte]]
-  lazy val raw5: scala.Array[Byte] = cborBytes5.asInstanceOf[scala.Array[Byte]]
-  lazy val raw6: scala.Array[Byte] = cborBytes6.asInstanceOf[scala.Array[Byte]]
+  lazy val raw1: scala.Array[Byte] = Universal.cast[scala.Array[Byte]](cborBytes1)
+  lazy val raw2: scala.Array[Byte] = Universal.cast[scala.Array[Byte]](cborBytes2)
+  lazy val raw3: scala.Array[Byte] = Universal.cast[scala.Array[Byte]](cborBytes3)
+  lazy val raw4: scala.Array[Byte] = Universal.cast[scala.Array[Byte]](cborBytes4)
+  lazy val raw5: scala.Array[Byte] = Universal.cast[scala.Array[Byte]](cborBytes5)
+  lazy val raw6: scala.Array[Byte] = Universal.cast[scala.Array[Byte]](cborBytes6)
 
   def run(): Unit =
     val bench = Bench()
     val constrained = Stress(heap = t"512m")
 
     // The stress block must begin where the definite array's elements begin.
-    val arrayHead = encode(Cbor.Ast.array(Array.from((0 until 720).map(index => logEntry(index).asInstanceOf[Any]))))
+    val arrayHead = encode(Cbor.Ast.array(Array.from((0 until 720).map(index => Universal.cast[Any](logEntry(index))))))
     if (arrayHead.stdlib(0) & 0xFF) != 0x99 then panic(m"stress block head is not a 2-byte-length array")
 
     val size1 = cborBytes1.length*Byte

@@ -78,10 +78,10 @@ object Fqcn:
     new Fqcn(parts.occupied.or(abort(Fqcn.Error(name, Fqcn.Error.Reason.EmptyName))))
 
   private[digression] def join(parts: List[Text]): Text =
-    parts.fold(StringBuilder()): (builder, part) =>
-      (if builder.isEmpty then builder else builder.append('.')).append(part.s)
+    parts.fold(TextBuilder()): (builder, part) =>
+      (if builder.nil then builder else builder.append('.')).append(part)
 
-    . toString.tt
+    . apply()
 
   given encodable: Fqcn is Encodable in Text = _.text
 

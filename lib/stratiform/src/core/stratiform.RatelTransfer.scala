@@ -201,11 +201,11 @@ private[stratiform] object RatelTransfer:
 
     // What an interned value is known by: its encoding and its bytes.
     def name(scalar: Tels.Scalar, bytes: Data): String =
-      val builder = java.lang.StringBuilder(bytes.length + 16)
-      builder.append(scalar.encoding.or(t"").s)
+      val builder = TextBuilder(bytes.length + 16)
+      builder.append(scalar.encoding.or(t""))
       builder.append('Ā')
       bytes.each: byte => builder.append((byte & 0xff).toChar)
-      builder.toString
+      builder().s
 
     def append(item: Data): Long =
       val ref = variableSize

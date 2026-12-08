@@ -45,7 +45,7 @@ object Des:
   =>  ( mode Permits padding )
   =>  ( crypto: Crypto { def des: Crypto.SymmetricCipher } )
   =>  ( Des over mode against padding ) =
-    Des(blockMode, blockPadding, crypto.des).asInstanceOf[Des over mode against padding]
+    Universal.cast[Des over mode against padding](Des(blockMode, blockPadding, crypto.des))
 
 class Des
   ( mode: BlockCipher.Mode, padding: BlockCipher.Padding, cipher: Crypto.SymmetricCipher )

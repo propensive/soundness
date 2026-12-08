@@ -531,7 +531,7 @@ object Tels extends Tels2:
           m"the selected layer '$layer' is not declared by the schema"
 
         case Reason.ComponentCount(expected, found) =>
-          m"the signature has ${found.toString} components where ${expected.toString} were expected"
+          m"the signature has $found components where $expected were expected"
 
         case Reason.BaseMismatch =>
           m"the signature's base component does not match the schema's base hash"
@@ -543,7 +543,8 @@ object Tels extends Tels2:
           m"the reference's lineage does not serve the authoritative signature"
 
         case Reason.Unresolved(step, identifier) =>
-          m"'$identifier' was not resolved (failing at the ${step.toString.toLowerCase.nn.tt} step)"
+          val stage = anticipation.identifier(step).s.toLowerCase.nn.tt
+          m"'$identifier' was not resolved (failing at the $stage step)"
 
         case Reason.NotSchema(detail) =>
           m"the resolved body is not a valid schema document: $detail"
@@ -1854,7 +1855,7 @@ object Tels extends Tels2:
 
       val buffer = scala.collection.mutable.ArrayBuffer.empty[Tel.Element]
       buffer += value(0, "Identifier", schema.name)
-      schema.sigil.let: sigil => buffer += value(1, "Sigil", sigil.toString.tt)
+      schema.sigil.let: sigil => buffer += value(1, "Sigil", sigil.tt)
       schema.records.each: record => buffer += node(2, "Record", recordChildren(context, record))
 
       schema.scalars.each: scalar =>
@@ -2009,7 +2010,7 @@ object Tels extends Tels2:
       scalar.patterns.each: pattern => buffer += value(2, "String", pattern)
       scalar.encoding.let: encoding => buffer += value(3, "Identifier", encoding)
       scalar.description.let: description => buffer += value(4, "String", description)
-      scalar.width.let: width => buffer += value(5, "String", width.toString.tt)
+      scalar.width.let: width => buffer += value(5, "String", width.tt)
       if scalar.intern then buffer += flag(6)
       Array.from(buffer)
 

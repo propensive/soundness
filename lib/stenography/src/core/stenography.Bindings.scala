@@ -63,7 +63,7 @@ final class Bindings():
     . flatten.toList
 
   def nameFor(binder: Matchable, candidate: => Text): Text =
-    val key = binder.asInstanceOf[AnyRef]
+    val key = Universal.cast[AnyRef](binder)
     val existing = names.get(key)
 
     if existing != null then existing

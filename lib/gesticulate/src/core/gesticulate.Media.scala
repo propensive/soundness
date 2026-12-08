@@ -99,7 +99,7 @@ object Media:
   enum Group:
     case Application, Audio, Image, Message, Multipart, Text, Video, Font, Example, Model, Haptics
 
-    def name: Text = this.toString.tt.lower
+    def name: Text = this.identifier.lower
 
   object Subtype:
     given showable: Subtype is Showable = _.name
@@ -131,7 +131,7 @@ object Media:
       case JsonSeq     => t"json-seq"
       case CborSeq     => t"cbor-seq"
       case FastInfoset => t"fastinfoset"
-      case other       => other.toString.tt.uncamel.kebab
+      case other       => other.identifier.uncamel.kebab
 
   // For the `media"…"` interpolator, which has parsed the literal at expansion: the gate asserts
   // that, so the runtime re-parse cannot fail.

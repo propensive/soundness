@@ -108,7 +108,7 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
       val pair = make[kotlin.Pair[Text, Text]](t"a", t"b")
 
       test(m"a Kotlin class constructs through its facade"):
-        pair.k.toString.tt
+        Universal.toString(pair.k).tt
       . assert(_ == t"(a, b)")
 
       test(m"a property substitutes the facade's type arguments"):
@@ -219,7 +219,7 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
       // Note `unwrap.toString`: `toString`/`equals`/`hashCode` are real members of the facade
       // wrapper itself, so `Dynamic` cannot intercept them.
       test(m"a plain Java class resolves through the reflection fallback"):
-        make[java.lang.StringBuilder](t"ab").reverse().k.toString.tt
+        Universal.toString(make[java.lang.StringBuilder](t"ab").reverse().k).tt
       . assert(_ == t"ba")
 
       test(m"an enum entry is reachable by name, and usable as an argument"):
@@ -266,7 +266,7 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
       . assert(_ == 2)
 
       test(m"surplus arguments collect into a vararg tail"):
-        make[java.util.Formatter]().format(t"[%s:%s]", t"x", t"y").k.toString.tt
+        Universal.toString(make[java.util.Formatter]().format(t"[%s:%s]", t"x", t"y").k).tt
       . assert(_ == t"[x:y]")
 
       test(m"a value-class member is rejected with a clear diagnostic"):
@@ -292,7 +292,7 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
       test(m"an UNTYPED multi-argument lambda infers (an arity-2 interface)"):
         val list = make[java.util.ArrayList[Text]](List(t"ccc", t"a", t"bb").stdlib)
         val _ = list.sort((left, right) => left.length - right.length)   // no ascriptions
-        list.get(0).k.toString.tt
+        Universal.toString(list.get(0).k).tt
       . assert(_ == t"a")
 
       test(m"an UNTYPED lambda infers on a facade RETURNED from a method"):
@@ -310,11 +310,11 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
       . assert(_ == 5L)
 
       test(m"an in-scope Conversion fits an argument to a parameter"):
-        given Conversion[Int, Text] = _.toString.tt
+        given Conversion[Int, Text] = _.show
         // `ArrayList.add(E)` expects a `Text`; pass an `Int`, fitted by the conversion.
         val list = make[java.util.ArrayList[Text]](List().stdlib)
         val _ = list.add(42)
-        list.get(0).k.toString.tt
+        Universal.toString(list.get(0).k).tt
       . assert(_ == t"42")
 
       test(m"a Java bean getter reads as a short property name"):
@@ -479,7 +479,7 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
         val arena = java.lang.foreign.Arena.global().nn
         val libc = ForeignLibrary.system(t"long strlen(const char* s);")
         val text = arena.allocateFrom("hello, world").nn
-        libc.handle(t"strlen").invokeWithArguments(text).nn.asInstanceOf[Long]
+        Universal.cast[Long](libc.handle(t"strlen").invokeWithArguments(text).nn)
       . assert(_ == 12L)
 
       // The bare `invoke`, on a module that also depends on the Wasm, JS, Kotlin and Scala Native

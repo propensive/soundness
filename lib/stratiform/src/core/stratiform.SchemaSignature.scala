@@ -80,7 +80,7 @@ object SchemaSignature:
     ( using Tactic[Bintel.Error], Tactic[Tel.Error] )
   :   Data =
 
-    fromElement(Tel.Type.assign(doc, axiom).asInstanceOf[Tel.Element.Node], axiom)
+    fromElement(Universal.cast[Tel.Element.Node](Tel.Type.assign(doc, axiom)), axiom)
 
   // As `fromDocument`, but starting from an already type-assigned schema
   // root — used when recomputing the signature of an embedded schema body
@@ -101,7 +101,7 @@ object SchemaSignature:
     ( using Tactic[Bintel.Error], Tactic[Tel.Error] )
   :   (Data, List[Data]) =
 
-    componentsOf(Tel.Type.assign(doc, axiom).asInstanceOf[Tel.Element.Node], axiom)
+    componentsOf(Universal.cast[Tel.Element.Node](Tel.Type.assign(doc, axiom)), axiom)
 
   private def componentsOf(root: Tel.Element.Node, axiom: Tels)
     ( using Tactic[Bintel.Error], Tactic[Tel.Error] )
@@ -126,7 +126,7 @@ object SchemaSignature:
     val layerHashes: List[Data] =
       layerStruct.let: ls =>
         val hashes = layerChildren.to[List].map: layer =>
-          val layerChildren = layer.asInstanceOf[Tel.Element.Node].children
+          val layerChildren = Universal.cast[Tel.Element.Node](layer).children
           val layerRoot     = Tel.Element.Node(Unset, ls, layerChildren)
           Blake3.hashOf(layerRoot.bintel(axiom), cadence.hashSize)
 

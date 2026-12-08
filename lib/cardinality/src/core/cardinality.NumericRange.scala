@@ -54,7 +54,7 @@ object NumericRange:
 
       value =>
         if value >= min.value && value <= max.value
-        then Some(value.asInstanceOf[(min ~ max) & value.type])
+        then Some(Universal.cast[(min ~ max) & value.type](value))
         else None
 
     class RangeParser[min <: Double, max <: Double]

@@ -45,13 +45,13 @@ object Data:
   :   Data =
 
     inline scala.compiletime.constValueOpt[length] match
-      case Some(_) => build(count: Int)(lambda).asInstanceOf[Data & Sized[length]]
+      case Some(_) => Universal.cast[Data & Sized[length]](build(count: Int)(lambda))
       case None    => build(count: Int)(lambda)
 
   def build(count: Int)(lambda: scala.Array[Byte]^ => Unit): Data =
     val array: scala.Array[Byte]^ = new scala.Array[Byte](count)
     lambda(array)
-    array.asInstanceOf[Data]
+    Universal.cast[Data](array)
 
   // A literal length brands the result `Sized[n]`; a stable but non-literal one does not (see
   // `Array.fill`).
@@ -60,7 +60,7 @@ object Data:
   :   Data =
 
     inline scala.compiletime.constValueOpt[length] match
-      case Some(_) => fill(count: Int)(lambda).asInstanceOf[Data & Sized[length]]
+      case Some(_) => Universal.cast[Data & Sized[length]](fill(count: Int)(lambda))
       case None    => fill(count: Int)(lambda)
 
   def fill(count: Int)(lambda: Int => Byte): Data = build(count): array =>

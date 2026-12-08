@@ -170,7 +170,7 @@ object Tests extends Suite("email", m"Caduceus tests"):
       . assert(_ == List(romeo))
 
       test(m"A list of recipients is kept as it is"):
-        Envelope.many[EmailAddress](soundness.List(romeo, juliet).asInstanceOf[soundness.List[soundness.EmailAddress]])
+        Envelope.many[EmailAddress](Universal.cast[soundness.List[soundness.EmailAddress]](soundness.List(romeo, juliet)))
       . assert(_ == List(romeo, juliet))
 
       test(m"An empty list of recipients stays empty"):
@@ -202,7 +202,7 @@ object Tests extends Suite("email", m"Caduceus tests"):
       test(m"Sending records several recipients"):
         given courier: TestCourier = TestCourier()
         given sender: Sender = Sender(romeo)
-        t"hello".send(subject = t"Greetings", to = soundness.List(juliet, tybalt).asInstanceOf[soundness.List[soundness.EmailAddress]])
+        t"hello".send(subject = t"Greetings", to = Universal.cast[soundness.List[soundness.EmailAddress]](soundness.List(juliet, tybalt)))
         courier.envelopes.head.let(_.to)
       . assert(_ == List(juliet, tybalt))
 

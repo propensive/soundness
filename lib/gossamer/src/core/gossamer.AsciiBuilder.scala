@@ -34,10 +34,11 @@ package gossamer
 
 import scala.collection.mutable as scm
 
+import anticipation.*
 import rudiments.*
 import vacuous.*
 
-class AsciiBuilder(size: Optional[Int] = Unset) extends Builder[Ascii](size):
+class AsciiBuilder(size: Optional[Int] = Unset) extends Builder[Ascii]:
   private val buffer: scm.ArrayBuffer[Byte] =
     scm.ArrayBuffer[Byte]().tap: buffer => size.let(buffer.sizeHint(_))
 

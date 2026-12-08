@@ -66,14 +66,14 @@ trait Dsv2:
   =>  ( format: Dsv.Format )
   =>  ( (value is Encodable in (Text over Dsv))^{encodable} ) =
 
-    value => encodable.encode(value).show.asInstanceOf[Text over Dsv]
+    value => Universal.cast[Text over Dsv](encodable.encode(value).show)
 
   // `play.in[Data over Dsv]`: the same text, encoded in the `Codepage` in scope.
   given encodableOverData: [value]
   =>  ( text: (value is Encodable in (Text over Dsv))^, codepage: hieroglyph.Codepage )
   =>  ( (value is Encodable in (Data over Dsv))^{text} ) =
 
-    value => codepage.encoded(text.encode(value)).asInstanceOf[Data over Dsv]
+    value => Universal.cast[Data over Dsv](codepage.encoded(text.encode(value)))
 
   // `source.read[Play in Dsv]` shorthand: decodes a single DSV record (the first
   // row) into `Play` through the row AST. Held below `aggregableParsed` in
@@ -90,14 +90,14 @@ trait Dsv2:
       type Operand = Text
 
       def aggregate(text: Chain[Text]): value in Dsv =
-        summon[(Sheet is Aggregable by Text)^].aggregate(text).rows.stdlib.head.as[value]
-        . asInstanceOf[value in Dsv]
+        Universal.cast[value in Dsv]:
+          summon[(Sheet is Aggregable by Text)^].aggregate(text).rows.stdlib.head.as[value]
 
       // Only the first record is read from a stream, and only as far as it extends.
       override def accept(stream: (Stream[Text] over Credit)^): value in Dsv =
-        Sheet.parseRows(Dsv.adopted(stream))
-        . seek(_ => true)(throw java.util.NoSuchElementException())(_.as[value])
-        . asInstanceOf[value in Dsv]
+        Universal.cast[value in Dsv]:
+          Sheet.parseRows(Dsv.adopted(stream))
+          . seek(_ => true)(throw java.util.NoSuchElementException())(_.as[value])
 
 trait Dsv1 extends Dsv2:
   this: Dsv.type =>
@@ -119,7 +119,7 @@ trait Dsv1 extends Dsv2:
         val reader =
           Sheet.directReader(adopted(stream))
 
-        if reader.nextRow() then parsable.parse(reader, 0).asInstanceOf[value in Dsv]
+        if reader.nextRow() then Universal.cast[value in Dsv](parsable.parse(reader, 0))
         else tactic.abort(Dsv.Error(format, Dsv.Error.Reason.Absent))
 
   // The failing halves of the `codecs.strict` pairs in `object Dsv`: above `Dsv2`'s derived
@@ -137,7 +137,7 @@ object Dsv extends Dsv1:
   // signature is pinned non-consuming, so ownership moves through a neutral reference: each
   // call delivers a stream that is used exactly once, by construction.
   private[caesura] def adopted(stream: (Stream[Text] over Credit)^): (Stream[Text] over Credit)^ =
-    stream.asInstanceOf[AnyRef].asInstanceOf[(Stream[Text] over Credit)^]
+    Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream))
 
   def apply(iterable: Iterable[Text]): Dsv =
     new Dsv(Array.from(iterable))
@@ -308,7 +308,7 @@ object Dsv extends Dsv1:
 
         val buffer = scala.collection.mutable.ListBuffer[value]()
         while reader.nextRow() do buffer += parsable.parse(reader, 0)
-        buffer.to(List).asInstanceOf[List[value] in Dsv]
+        Universal.cast[List[value] in Dsv](buffer.to(List))
 
   // ---- Direct (AST-free) parsing --------------------------------------------
   //
@@ -365,10 +365,10 @@ object Dsv extends Dsv1:
     // `^` parameter, and an inline lambda may not mint the capability); these
     // named methods reassert it.
     def parseField[value](field: value is Dsv.Field, carrier: AnyRef, offset: Int): value =
-      field.parse(carrier.asInstanceOf[DsvReader^], offset)
+      field.parse(Universal.cast[DsvReader^](carrier), offset)
 
     def fieldColumn(carrier: AnyRef, name: Text): Optional[Int] =
-      carrier.asInstanceOf[DsvReader].column(name)
+      Universal.cast[DsvReader](carrier).column(name)
 
     // Bridge: any `Decodable in Text` reads a single cell. An absent cell (a
     // short positional row, or a header column missing here) aborts through
@@ -414,7 +414,7 @@ object Dsv extends Dsv1:
       override def width: Int = width0
 
       def parse(reader: DsvReader^, offset: Int): derivation =
-        lambda(reader.asInstanceOf[AnyRef], offset)
+        lambda(Universal.cast[AnyRef](reader), offset)
 
     inline def conjunction[derivation <: Product: ProductReflection]
     :   (derivation is Dsv.Field)^ =
@@ -464,7 +464,7 @@ object Dsv extends Dsv1:
       val failed = active && slots.spot{ slot => !slots(slot).ready }.present
       var slot = 0
 
-      if failed then null.asInstanceOf[derivation]
+      if failed then Universal.cast[derivation](null)
       else
         val arguments = Array.allocate[Any](slots.length)
         slot = 0

@@ -46,12 +46,11 @@ import zephyrine.*
 
 object Raster:
   def apply(width: Int, height: Int)(pixel: (Int, Int) => Chroma): Raster by Rgb =
-    // Routed through `build` (whose writes are already exclusive) rather than the inline
-    // layout `apply`, whose expanded closure write the separation checker rejects here.
-    build(width, height, Descriptor.of[Rgb]): index =>
-      Pixel.value(iridescence.packed(pixel(index%width, index/width)))
-
-    . asInstanceOf[Raster by Rgb]
+    Universal.cast[Raster by Rgb]:
+      // Routed through `build` (whose writes are already exclusive) rather than the inline
+      // layout `apply`, whose expanded closure write the separation checker rejects here.
+      build(width, height, Descriptor.of[Rgb]): index =>
+        Pixel.value(iridescence.packed(pixel(index%width, index/width)))
 
   @targetName("applyLayout")
   inline def apply[layout <: Tuple](width: Int, height: Int)
@@ -63,8 +62,8 @@ object Raster:
     // Routed through `build` (which selects the storage primitive from the descriptor at
     // runtime) rather than closure writes into a per-storage array: an expanded closure
     // write is rejected by the separation checker at each inline site.
-    build(width, height, descriptor): index => Pixel.value(pixel(index%width, index/width))
-    . asInstanceOf[Raster by layout]
+    Universal.cast[Raster by layout]:
+      build(width, height, descriptor): index => Pixel.value(pixel(index%width, index/width))
 
   // Recognises the format from its opening magic bytes, among the formats the caller has named.
   // `hallucination.formats` supplies every format this library implements.
@@ -93,7 +92,7 @@ object Raster:
     ( width: Int, height: Int, buffer: scala.Array[?], descriptor: Descriptor )
   :   Raster by layout =
 
-    new Raster(width, height, buffer, descriptor).asInstanceOf[Raster by layout]
+    Universal.cast[Raster by layout](new Raster(width, height, buffer, descriptor))
 
   // Builds a raster from per-index pixel words, in the storage primitive `descriptor` demands.
   private[hallucination] def build(width: Int, height: Int, descriptor: Descriptor)
@@ -231,7 +230,7 @@ extends Formal, Operable:
     case buffer: scala.Array[Long]  => buffer(index)
     case _                          => panic(m"raster buffer has an unexpected element type")
 
-  def to[format: Rasterizable]: Raster in format = asInstanceOf[Raster in format]
+  def to[format: Rasterizable]: Raster in format = Universal.cast[Raster in format](this)
 
   def crop(left: Int = 0, bottom: Int = 0, top: Int = 0, right: Int = 0): Raster =
     remap(width - left - right, height - top - bottom): (x, y) => (x + left, y + top)

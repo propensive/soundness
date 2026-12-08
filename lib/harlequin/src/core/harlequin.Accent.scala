@@ -37,7 +37,7 @@ import gossamer.*
 import spectacular.*
 
 object Accent:
-  given showable: Accent is Showable = _.toString.tt.lower
+  given showable: Accent is Showable = _.identifier.lower
 
 // An accent is a *colour category*, and nothing more: a palette maps each accent to one
 // colour. `Term` is a term and `Typal` is a type. Whether a term or type token is a

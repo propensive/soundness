@@ -62,7 +62,7 @@ object Javascript:
   private def literal(value: Any): Text = value match
     case string: String   => quote(string.tt)
     case boolean: Boolean => if boolean then t"true" else t"false"
-    case other            => other.toString.tt
+    case other            => Universal.toString(other).tt
 
   // A single-quoted JavaScript string literal, escaping backslash, single-quote and newlines.
   private def quote(text: Text): Text =

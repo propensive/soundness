@@ -34,8 +34,8 @@ package soundness
 
 export
   gossamer
-  . { add, append, appendln, Ascii, ascii, AsciiBuilder, Bidi, blank,
-      broken, build, Builder, builder, camel, capitalize, CaseSensitivity, center, chars, chomp,
+  . { append, appendln, Ascii, ascii, AsciiBuilder, Bidi, blank,
+      broken, build, builder, camel, capitalize, CaseSensitivity, center, chars, chomp,
       contains, tally, cut, Cuttable, Decimalizer, ends, erase, extract, fill, fit,
       Collation, collationComparable,
       fuzzy, Grapheme, init, join, Joinable, kebab, length, lines, lower,
@@ -43,7 +43,6 @@ export
       Range, reversibleTextual, traversableTextual, Rtl, search, offsetOf, SimpleTExtractor, slices,
       snake, dotted,
       spaced, starts, sub, subscripts, superscripts, sysData, t, text,
-      TextBuilder,
       Textual, tr, trim, txt, uncamel, uncapitalize, unkebab, unsnake, upper, urlDecode,
       urlEncode, utf16, utf8, pinpoint, words, Writing, WritingBuilder, a, justify, punch }
 

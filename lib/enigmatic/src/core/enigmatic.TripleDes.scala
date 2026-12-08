@@ -45,8 +45,8 @@ object TripleDes:
   =>  ( mode Permits padding )
   =>  ( crypto: Crypto { def tripleDes: Crypto.SymmetricCipher } )
   =>  ( TripleDes[bits] over mode against padding ) =
-    TripleDes(blockMode, blockPadding, crypto.tripleDes)
-    . asInstanceOf[TripleDes[bits] over mode against padding]
+    Universal.cast[TripleDes[bits] over mode against padding]:
+      TripleDes(blockMode, blockPadding, crypto.tripleDes)
 
 class TripleDes[bits <: 112 | 168: ValueOf]
   ( mode: BlockCipher.Mode, padding: BlockCipher.Padding, cipher: Crypto.SymmetricCipher )

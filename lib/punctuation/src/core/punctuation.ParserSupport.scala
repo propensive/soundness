@@ -135,11 +135,11 @@ private[punctuation] object ParserSupport:
           else
             // Partial tab: replace with leftover spaces
             val leftover = (col + advance) - n
-            val builder = new StringBuilder
+            val builder = TextBuilder()
             var k = 0
             while k < leftover do { builder.append(' '); k += 1 }
-            builder.append(s.substring(i + 1, len))
-            return builder.toString.tt
+            builder.append(s.tt, i + 1, len)
+            return builder()
 
         case _ =>
           return s.substring(i, len).nn.tt
@@ -151,7 +151,7 @@ private[punctuation] object ParserSupport:
   // prepend `leftoverSpaces` then pre-expand any further leading tabs in
   // `rest` to spaces using absolute column positions starting at `startCol`.
   def buildResidual(rest: String, startCol: Int, leftoverSpaces: Int): String =
-    val sb = new StringBuilder
+    val sb = TextBuilder()
     var k = 0
     while k < leftoverSpaces do { sb.append(' '); k += 1 }
     var col = startCol
@@ -167,8 +167,8 @@ private[punctuation] object ParserSupport:
 
       i += 1
 
-    if i < n then sb.append(rest.substring(i, n))
-    sb.toString
+    if i < n then sb.append(rest.tt, i, n)
+    sb().s
 
   // Cut info string into whitespace-separated tokens (CommonMark spec).
   def cutInfo(info: Text): List[Text] =

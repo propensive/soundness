@@ -90,7 +90,7 @@ object internal extends Hellenism2:
         }
 
     Type.Refinement(Type[Resource], "Locus".tt, Type.Constant(name)).absolve match
-      case '[type result <: Resource; result] => '{$resource.asInstanceOf[result]}
+      case '[type result <: Resource; result] => '{Universal.cast[result]($resource)}
 
 trait Hellenism2:
   def makeClass[template <: AnyKind: Lucid]: Macro[ClassRef] =

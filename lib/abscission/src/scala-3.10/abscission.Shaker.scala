@@ -157,7 +157,7 @@ object Shaker:
   private def trace(error: Throwable): String =
     val writer: java.io.StringWriter = new java.io.StringWriter()
     error.printStackTrace(new java.io.PrintWriter(writer))
-    writer.toString
+    scala.Universal.toString(writer)
 
   private def describe(diagnostic: Diagnostic): Problem =
     val position = diagnostic.pos
@@ -386,7 +386,7 @@ object Shaker:
 
         case tree: TypeDef if tree.isClassDef =>
           templates(tree.symbol) = tree
-          val template: Template = tree.rhs.asInstanceOf[Template]
+          val template: Template = Universal.cast[Template](tree.rhs)
           definitions(template.constr.symbol) = template.constr
           template.body.foreach(member)
 
@@ -439,7 +439,8 @@ object Shaker:
         found
 
       val earlier: List[Phase] =
-        ctx.base.allPhases.toList.takeWhile(_ ne phase).filter(_.phaseName != "readTasty")
+        ctx.base.allPhases.toList.takeWhile(!scala.Universal.eq(_, phase))
+        . filter(_.phaseName != "readTasty")
 
       earlier.foreach: earlier =>
         if earlier.isRunnable then fresh = earlier.runOn(fresh)
@@ -600,7 +601,7 @@ object Shaker:
     // parents, and one which is not a class's first is a method like any other.
     private def outline(symbol: Symbol)(using Context): Unit =
       templates.get(symbol).foreach: definition =>
-        definition.rhs.asInstanceOf[Template].parents.foreach: parent =>
+        Universal.cast[Template](definition.rhs).parents.foreach: parent =>
           val called: Symbol = constructor(parent)
           if called.exists && !called.isPrimaryConstructor then enliven(called)
 
@@ -646,7 +647,7 @@ object Shaker:
 
               val external: Boolean =
                 foreigners.exists(inherited(_).contains(name)) || reflective.contains(name) ||
-                  serializable && serializations.contains(name.toString)
+                  serializable && serializations.contains(scala.Universal.toString(name))
 
               if external then refer(member)
 
@@ -655,7 +656,7 @@ object Shaker:
             // class itself, if it reads and writes its own state.
             val constructed: Boolean =
               serializable && !base.derivesFrom(defn.JavaSerializableClass) ||
-                externalizable && (base eq symbol)
+                externalizable && scala.Universal.eq(base, symbol)
 
             if constructed then
               base.info.decls.toList.foreach: member =>
@@ -678,7 +679,7 @@ object Shaker:
           refer(companion)
 
           companion.moduleClass.info.decls.toList.foreach: member =>
-            val name: String = member.name.toString
+            val name: String = scala.Universal.toString(member.name)
             if member.isTerm && (name == "values" || name == "valueOf") then refer(member)
 
     // A class which reflection may make an instance of, with any of its constructors.
@@ -690,7 +691,7 @@ object Shaker:
 
     private def resolve(symbol: Symbol, target: Symbol)(using Context): Unit =
       val member: Symbol = target.matchingMember(symbol.thisType)
-      if member.exists && (member ne target) then refer(member)
+      if member.exists && !scala.Universal.eq(member, target) then refer(member)
 
     // A term which code that runs refers to.
     private def refer(symbol: Symbol)(using Context): Unit =
@@ -761,7 +762,7 @@ object Shaker:
     // constructors, its fields' initial values and the statements of its body.
     private def initialize(symbol: Symbol)(using Context): Unit =
       templates.get(symbol).foreach: definition =>
-        val template: Template = definition.rhs.asInstanceOf[Template]
+        val template: Template = Universal.cast[Template](definition.rhs)
         given Context = ctx.withOwner(template.symbol)
         template.parents.foreach { parent => if parent.isTerm then walker.traverse(parent) }
 
@@ -790,7 +791,8 @@ object Shaker:
           case tree: (Ident | Select) => tree.symbol
           case _                      => NoSymbol
 
-        symbol.exists && symbol.isTerm && (symbol.owner eq owner) && !symbol.is(Method) &&
+        symbol.exists && symbol.isTerm && scala.Universal.eq(symbol.owner, owner) &&
+          !symbol.is(Method) &&
           symbol.is(Private)
 
     private def singletons(tpe: Type)(using Context): Unit = tpe.dealias match
@@ -809,7 +811,7 @@ object Shaker:
 
           symbol.asClass.baseClasses.filter(plan.loadable).foreach: base =>
             base.info.decls.toList.foreach: member =>
-              val name: String = member.name.toString
+              val name: String = scala.Universal.toString(member.name)
 
               val selected: Boolean =
                 member.isTerm &&
@@ -905,8 +907,8 @@ object Shaker:
           tree.args match
             case Literal(Constant(name: String)) :: _ if symbol.exists =>
               // A static method of a Java class is a member of the class's companion.
-              val owner: String = symbol.owner.fullName.toString.stripSuffix("$")
-              val method: String = symbol.name.toString
+              val owner: String = scala.Universal.toString(symbol.owner.fullName).stripSuffix("$")
+              val method: String = scala.Universal.toString(symbol.name)
 
               if owner == "scala.reflect.Selectable" &&
                 (method == "selectDynamic" || method == "applyDynamic")
@@ -985,7 +987,7 @@ object Shaker:
 
       case tree: TypeDef if tree.isClassDef =>
         val symbol: Symbol = tree.symbol
-        val template: Template = tree.rhs.asInstanceOf[Template]
+        val template: Template = Universal.cast[Template](tree.rhs)
         val whole: Boolean = initialized.contains(symbol)
         val fields: Set[Name] =
           template.body.collect:

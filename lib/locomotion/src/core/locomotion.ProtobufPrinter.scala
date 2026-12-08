@@ -60,7 +60,7 @@ object ProtobufPrinter:
 
   // Reasserts the capability of a printer that travelled as a neutral carrier, for the
   // generated printers spliced into user modules; inline for the reason `ProtobufParser.of` is.
-  inline def of(carrier: AnyRef): ProtobufPrinter^ = carrier.asInstanceOf[ProtobufPrinter^]
+  inline def of(carrier: AnyRef): ProtobufPrinter^ = Universal.cast[ProtobufPrinter^](carrier)
 
   // The LEB128 length of `value`, read as an unsigned 64-bit quantity: 1 to 10 bytes.
   def varintSize(value: Long): Int = Scribe.varintLength(value)
@@ -131,7 +131,7 @@ extends caps.ExclusiveCapability, caps.Stateful:
 
   // The cast re-asserts the exclusivity the field's type forgets, as the size table's writes do:
   // the buffer is reached only through this (exclusive) printer.
-  private inline def target: scala.Array[Byte]^ = buffer.asInstanceOf[scala.Array[Byte]^]
+  private inline def target: scala.Array[Byte]^ = Universal.cast[scala.Array[Byte]^](buffer)
 
   // Room for `count` more bytes: in block mode the filled block is delivered first, and in
   // growable mode the buffer doubles. An exact-size printer is never short of room, since its

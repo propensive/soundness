@@ -205,7 +205,7 @@ object Tls:
 
     private def registered(identity: Identity): Boolean =
       entries.containsValue(identity) || unnamed.contains(identity)
-      || fallback.lay(false)(_ eq identity)
+      || fallback.lay(false)(Universal.eq(_, identity))
 
     // An identity which no name leads to any more stays answerable by its alias for a while.
     private def retire(identity: Optional[Identity]): Unit = identity.let: identity =>
@@ -257,7 +257,7 @@ object Tls:
       def gather(iterator: java.util.Iterator[Identity]): Unit =
         while iterator.hasNext do
           val identity = iterator.next().nn
-          if !found.exists(_ eq identity) then found = identity :: found
+          if !found.exists(Universal.eq(_, identity)) then found = identity :: found
 
       gather(entries.values.nn.iterator.nn)
       gather(unnamed.iterator.nn)
@@ -269,7 +269,8 @@ object Tls:
       val named: List[Identity] = name.lay(Nil): name =>
         val exact: List[Identity] = Optional(entries.get(name.lower)).lay(Nil)(List(_))
 
-        val covering = all.filter: identity => identity.covers(name) && !exact.exists(_ eq identity)
+        val covering = all.filter: identity =>
+          identity.covers(name) && !exact.exists(Universal.eq(_, identity))
 
         List.concat(exact, covering)
 

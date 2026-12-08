@@ -68,7 +68,7 @@ object SecureEndpoint:
       :   Duplex raises Socket.Error =
 
         val context = tls.context.or(jns.SSLContext.getDefault.nn)
-        val socket = context.getSocketFactory.nn.createSocket().nn.asInstanceOf[jns.SSLSocket]
+        val socket = Universal.cast[jns.SSLSocket](context.getSocketFactory.nn.createSocket().nn)
         configure(socket, options.values.to(List))
 
         try

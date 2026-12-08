@@ -67,7 +67,7 @@ def halt(message: Message)(using quotes: Quotes): Nothing =
 def halt(message: Message, position: gigantism.Position)(using quotes: Quotes): Nothing =
   import quotes.reflect.*
   val text = if detectColor then message.colorText.s else message.text.s
-  report.errorAndAbort(text, position.asInstanceOf[Position])
+  report.errorAndAbort(text, Universal.cast[Position](position))
 
 def halt(module: Int, number: Int, message: Message)(using quotes: Quotes): Nothing =
   import quotes.reflect.*
@@ -115,7 +115,7 @@ def warn(message: Message)(using quotes: Quotes): Unit =
 def warn(message: Message, position: gigantism.Position)(using quotes: Quotes): Unit =
   import quotes.reflect.*
   val text = if detectColor then message.colorText.s else message.text.s
-  report.warning(text, position.asInstanceOf[Position])
+  report.warning(text, Universal.cast[Position](position))
 
 
 def warn(module: Int, number: Int, message: Message)(using quotes: Quotes): Unit =
@@ -163,3 +163,10 @@ extension (inline context: StringContext)
 
 extension [communicable: Communicable](value: communicable)
   def communicate: Message = communicable.message(value)
+
+extension (throwable: Throwable)
+  // What went wrong, as the throwable itself puts it: its message, or the name of its class if it
+  // has none.
+  def gist: Text = throwable.getMessage match
+    case null            => runtimeClass(throwable).getName.nn.tt
+    case message: String => message.tt

@@ -65,32 +65,32 @@ object internal:
   // Ordinal in xs.type, Required: Int"). Only the cast survives both (verified for #1755).
   extension (inline ordinal: Ordinal)
     inline def le(inline right: Ordinal): Boolean =
-      ordinal.asInstanceOf[Int] <= right.asInstanceOf[Int]
+      Universal.cast[Int](ordinal) <= Universal.cast[Int](right)
 
     inline def lt(inline right: Ordinal): Boolean =
-      ordinal.asInstanceOf[Int] < right.asInstanceOf[Int]
+      Universal.cast[Int](ordinal) < Universal.cast[Int](right)
 
     inline def ge(inline right: Ordinal): Boolean =
-      ordinal.asInstanceOf[Int] >= right.asInstanceOf[Int]
+      Universal.cast[Int](ordinal) >= Universal.cast[Int](right)
 
     inline def gt(inline right: Ordinal): Boolean =
-      ordinal.asInstanceOf[Int] > right.asInstanceOf[Int]
+      Universal.cast[Int](ordinal) > Universal.cast[Int](right)
 
-    inline def next: Ordinal = ordinal.asInstanceOf[Int] + 1
-    inline def previous: Ordinal = (ordinal.asInstanceOf[Int] - 1).max(0)
+    inline def next: Ordinal = Universal.cast[Int](ordinal) + 1
+    inline def previous: Ordinal = (Universal.cast[Int](ordinal) - 1).max(0)
 
-    inline def n0: Int = ordinal.asInstanceOf[Int]
-    inline def n1: Int = ordinal.asInstanceOf[Int] + 1
+    inline def n0: Int = Universal.cast[Int](ordinal)
+    inline def n1: Int = Universal.cast[Int](ordinal) + 1
 
     inline def subsequent(size: Int): Interval =
-      Interval(ordinal.asInstanceOf[Int] + 1, ordinal.asInstanceOf[Int] + size)
+      Interval(Universal.cast[Int](ordinal) + 1, Universal.cast[Int](ordinal) + size)
 
     inline def preceding(size: Int): Interval =
-      Interval((ordinal.asInstanceOf[Int] - size).max(0), ordinal.asInstanceOf[Int] - 1)
+      Interval((Universal.cast[Int](ordinal) - size).max(0), Universal.cast[Int](ordinal) - 1)
 
     inline def within[collection: Countable](value: collection): Optional[Ordinal in value.type] =
-      if ordinal.asInstanceOf[Int] >= 0 && ordinal.asInstanceOf[Int] < collection.size(value)
-      then ordinal.asInstanceOf[Ordinal in value.type]
+      if Universal.cast[Int](ordinal) >= 0 && Universal.cast[Int](ordinal) < collection.size(value)
+      then Universal.cast[Ordinal in value.type](ordinal)
       else Unset
 
   object Ordinal:
@@ -127,7 +127,7 @@ object internal:
     extension [form1, form2](coextent: Coextent[form1, form2])
       // Transfer the proof: an index valid for the first value is valid for the second.
       inline def apply(ordinal: Ordinal in form1): Ordinal in form2 =
-        ordinal.asInstanceOf[Ordinal in form2]
+        Universal.cast[Ordinal in form2](ordinal)
 
       inline def invert: Coextent[form2, form1] = coextent
       inline def size: Int = coextent
@@ -140,7 +140,7 @@ object internal:
         val size: Int = coextent
 
         while index < size do
-          lambda(index.asInstanceOf[Ordinal in form1], index.asInstanceOf[Ordinal in form2])
+          lambda(Universal.cast[Ordinal in form1](index), Universal.cast[Ordinal in form2](index))
           index += 1
 
   extension (interval: Interval)

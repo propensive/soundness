@@ -54,7 +54,7 @@ private[hallucination] object Quantization:
     else
       // Frozen-array elements: box contents are only read, and the frozen element type avoids
       // the fresh read capability a mutable-array element type carries.
-      val boxes = scm.ArrayBuffer[Array[Int]^{}](counts.keys.toArray.asInstanceOf[Array[Int]^{}])
+      val boxes = scm.ArrayBuffer[Array[Int]^{}](Universal.cast[Array[Int]^{}](counts.keys.toArray))
 
       def channel(color: Int, shift: Int): Int = (color >> shift)&0xff
 
@@ -84,7 +84,7 @@ private[hallucination] object Quantization:
         var shift = 16
 
         for index <- boxes.indices do
-          val (spread, spreadShift) = range(boxes(index).asInstanceOf[scala.Array[Int]])
+          val (spread, spreadShift) = range(Universal.cast[scala.Array[Int]](boxes(index)))
 
           if spread > widest then
             widest = spread
@@ -94,7 +94,7 @@ private[hallucination] object Quantization:
         if candidate == -1 then boxes += Array[Int]()
         else
           val shift0 = shift
-          val sorted = boxes(candidate).asInstanceOf[scala.Array[Int]].sortBy(channel(_, shift0))
+          val sorted = Universal.cast[scala.Array[Int]](boxes(candidate)).sortBy(channel(_, shift0))
 
           var total = 0L
 
@@ -109,11 +109,11 @@ private[hallucination] object Quantization:
 
           // Pure-typed copies (see `pureCopyRange`); `take`/`drop` results carry a fresh
           // read capability the buffer's element type rejects.
-          boxes(candidate) = pureCopyRange(sorted, 0, split.max(1)).asInstanceOf[Array[Int]^{}]
-          boxes += pureCopyRange(sorted, split.max(1), sorted.length).asInstanceOf[Array[Int]^{}]
+          boxes(candidate) = Universal.cast[Array[Int]^{}](pureCopyRange(sorted, 0, split.max(1)))
+          boxes += Universal.cast[Array[Int]^{}](pureCopyRange(sorted, split.max(1), sorted.length))
 
       val palette = Array.tabulate(boxes.length): index =>
-        val colors = boxes(index).asInstanceOf[scala.Array[Int]]
+        val colors = Universal.cast[scala.Array[Int]](boxes(index))
 
         if colors.isEmpty then 0 else
           var red = 0L

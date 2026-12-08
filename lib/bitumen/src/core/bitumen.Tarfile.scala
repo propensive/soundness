@@ -202,10 +202,10 @@ object Tarfile:
                     // next entry drains whatever of it remains unread.
                     val body =
                       Archive.Body.deferred:
-                        // Erases the two independently-freshened `any.rd`s on the frozen
-                        // chunk type (result position vs parameter position).
-                        Archive.bodyPull(cursor, size, ((size + 511)/512)*512)(truncated)
-                        . asInstanceOf[() => Optional[Data]]
+                        Universal.cast[() => Optional[Data]]:
+                          // Erases the two independently-freshened `any.rd`s on the frozen
+                          // chunk type (result position vs parameter position).
+                          Archive.bodyPull(cursor, size, ((size + 511)/512)*512)(truncated)
 
                     emit(Tar.Entry.File(path, mode, user, group, mtime, body, extras), body)
 

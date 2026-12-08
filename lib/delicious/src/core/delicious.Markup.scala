@@ -51,7 +51,7 @@ object Markup:
 
   private[delicious] def decode(text: Text): Text =
     if !text.contains('%') then text else
-      val builder = new StringBuilder
+      val builder = TextBuilder()
       var index = 0
 
       while index < text.length do
@@ -70,20 +70,21 @@ object Markup:
           builder.append(char)
           index += 1
 
-      builder.toString.tt
+      builder()
 
   private def reserved(char: Char): Boolean =
     char == '%' || (char >= Start && char <= TextSep) || char < ' '
 
   private def encode(text: Text): Text =
     if !text.s.exists(reserved) then text else
-      val builder = new StringBuilder
+      val builder = TextBuilder()
 
       text.s.foreach: char =>
-        if reserved(char) then builder.append(String.format("%%%04x", Integer.valueOf(char.toInt)))
+        if reserved(char)
+        then builder.append(String.format("%%%04x", Integer.valueOf(char.toInt)).nn.tt)
         else builder.append(char)
 
-      builder.toString.tt
+      builder()
 
   // Wrap `body` in a marker of the given kind, as the compiler's
   // `DiagnosticMarkup.wrap` does. `body` may itself contain balanced markers.
@@ -92,7 +93,7 @@ object Markup:
   // other consumer sees them stripped, leaving `body`'s visible text.
   def wrap(kind: Text, attributes: List[(Text, Text)], body: Text): Text =
     val pairs = attributes.map: (key, value) => t"$key=${encode(value)}"
-    val header = pairs.join(AttrSep.toString.tt)
+    val header = pairs.join(AttrSep.tt)
     t"$Start$kind$AttrsSep$header$TextSep$body$End"
 
   object Role:
@@ -107,7 +108,7 @@ object Markup:
     case Prohibits extends Role(t"⊘")
     case Found     extends Role(t"✓")
 
-    def word: Text = toString.tt.lower
+    def word: Text = this.identifier.lower
 
   private def typed(kind: Text, attrs: List[(Text, Text)], children: List[Markup]): Markup =
     def attr(name: Text): Optional[Text] =
@@ -151,11 +152,11 @@ object Markup:
 
     final class Frame(val kind: Text, val attrs: List[(Text, Text)]):
       val children = mutable.ListBuffer[Markup]()
-      val text = new StringBuilder
+      val text = TextBuilder()
 
       def flush(): Unit =
-        if text.nonEmpty then
-          children += Textual(text.toString.tt)
+        if !text.nil then
+          children += Textual(text())
           text.clear()
 
     val root = Frame(t"", Nil)

@@ -214,7 +214,7 @@ object Inlinable:
   given iterable: [collection <: Iterable, element]
   =>  ( element0: element is Inlinable )
   =>  ( collection[element] is Inlinable ) =
-    IterableInlinable[element](element0).asInstanceOf[collection[element] is Inlinable]
+    Universal.cast[collection[element] is Inlinable](IterableInlinable[element](element0))
 
 // The term-level counterpart of `Tel.Parsable`: a typeclass whose methods
 // are macro-time code generators, following jacinta's `Inlinable` exactly.

@@ -142,12 +142,12 @@ object internal:
         case Right(leftDescent) =>
           topic(Type[right]) match
             case Right(rightDescent) =>
-              val left2 = leftDescent.asInstanceOf[List[String]]
-              val right2 = rightDescent.asInstanceOf[List[String]]
+              val left2 = Universal.cast[List[String]](leftDescent)
+              val right2 = Universal.cast[List[String]](rightDescent)
 
               calculate(left2, right2).absolve match
                 case '[type tuple <: Tuple; tuple] =>
-                  '{$left.calculate($right).asInstanceOf[Path of tuple]}
+                  '{Universal.cast[Path of tuple]($left.calculate($right))}
 
             case _ =>
               '{$left.calculate($right)}

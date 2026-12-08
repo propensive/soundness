@@ -874,7 +874,7 @@ object Tests extends Suite("json", m"Jacinta Tests"):
 
       test(m"Json equals returns false against a non-Json value"):
         val json = t"1".read[Json]
-        json.equals("string")
+        scala.Universal.equals(json, "string")
       . assert(!_)
 
     suite(m"Json.Ast type predicates"):
@@ -1674,7 +1674,7 @@ object DirectTests extends Suite("json-direct", m"Jacinta direct parsing and for
         val json = Json.make(a = 1.in[Json], b = (List(t"x", t"y"): List[Text]).in[Json], c = t"q\"\n".in[Json])
         val builder = new StringBuilder()
         Json.emit[Text](json, chunk => builder.append(chunk.s))
-        builder.toString.tt == json.show
+        Universal.toString(builder).tt == json.show
       . assert(identity)
 
       test(m"the push form of emit delivers a large document in more than one chunk"):
@@ -1689,7 +1689,7 @@ object DirectTests extends Suite("json-direct", m"Jacinta direct parsing and for
         import formatting.compactJsonFormatting
         val json = Json.make(name = t"Cæsar ☃ 😀".in[Json], n = 42.in[Json])
         val out = new java.io.ByteArrayOutputStream()
-        Json.emit[Data](json, chunk => out.write(chunk.asInstanceOf[scala.Array[Byte]]))
+        Json.emit[Data](json, chunk => out.write(Universal.cast[scala.Array[Byte]](chunk)))
         java.util.Arrays.equals(out.toByteArray, json.show.s.getBytes("UTF-8"))
       . assert(identity)
 
@@ -1703,7 +1703,7 @@ object DirectTests extends Suite("json-direct", m"Jacinta direct parsing and for
           interval =>
             val extent: Interval = interval
             blocks += 1
-            out.write(unsafely(region.unsafeRaw.asInstanceOf[scala.Array[Byte]]), extent.start.n0, extent.size)
+            out.write(unsafely(Universal.cast[scala.Array[Byte]](region.unsafeRaw)), extent.start.n0, extent.size)
 
         blocks > 1 && java.util.Arrays.equals(out.toByteArray, json.show.s.getBytes("UTF-8"))
       . assert(identity)
@@ -1712,7 +1712,7 @@ object DirectTests extends Suite("json-direct", m"Jacinta direct parsing and for
         import formatting.compactJsonFormatting
         val json = t"""{"a":[1,-2,0.5,1e3,2.5e-7,-0.001],"b":12345678901234567890,"c":[0.25,100,3e2],"d":123456789012345678901234567890.5}""".read[Json]
         val out = new java.io.ByteArrayOutputStream()
-        Json.emit[Data](json, chunk => out.write(chunk.asInstanceOf[scala.Array[Byte]]))
+        Json.emit[Data](json, chunk => out.write(Universal.cast[scala.Array[Byte]](chunk)))
         String(out.toByteArray, "UTF-8").tt == json.show
       . assert(identity)
 

@@ -55,9 +55,9 @@ class Transcoder(in: ji.InputStream, charset: jnc.Charset) extends ji.InputStrea
       case char =>
         val text: String =
           if char.toChar.highSurrogate then reader.read() match
-            case -1  => char.toChar.toString
+            case -1  => String.valueOf(char.toChar).nn
             case low => String(scala.Array(char.toChar, low.toChar))
-          else char.toChar.toString
+          else String.valueOf(char.toChar).nn
 
         text.getBytes(jnc.StandardCharsets.UTF_8).nn.foreach: byte => pending.add(byte & 0xff)
         read()

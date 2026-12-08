@@ -102,7 +102,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
       Array.unsafeFrozen(out.toByteArray.nn)
 
     def pad10(value: Long): Text =
-      val digits = value.toString
+      val digits = value.tt.s
       ("0".repeat(10 - digits.length).nn + digits).tt
 
     // Assembles a complete classic-xref PDF from pre-rendered object bodies, numbering them
@@ -138,7 +138,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
     def tempPdf(bytes: Data): Text =
       val path = jnf.Path.of(freshPath.s).nn
       jnf.Files.write(path, Array.unsafeJvm(bytes))
-      path.toString.tt
+      Universal.toString(path).tt
 
     // The path of a file which does not yet exist, in the scratch directory.
     def freshPath: Text =
@@ -1196,10 +1196,10 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
             // Via the stdlib list and a `Double`-first match: the frozen-array union member
             // takes a reach capture under pattern binding that `Mappable` rejects.
             elements.map: element =>
-              (element.asInstanceOf[Matchable]: @unchecked) match
+              (Universal.cast[Matchable](element): @unchecked) match
                 case value: Double => value
                 case data          =>
-                  data.asInstanceOf[Data].utf8
+                  Universal.cast[Data](data).utf8
 
           case _ =>
             scala.collection.immutable.List()
@@ -1344,7 +1344,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
         // The builder is passed, not captured: a local def's capture of it reads back read-only.
         def recur(builder: DataBuilder^): Unit = stream.refill(Credit(4096)) match
           case count: Int =>
-            val window = unsafely(stream.unsafeStorage).asInstanceOf[scala.Array[Byte]]
+            val window = Universal.cast[scala.Array[Byte]](unsafely(stream.unsafeStorage))
             var i = 0
 
             while i < count do
@@ -1422,7 +1422,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
         while i < bytes.length do
           builder.append(f"${bytes(i) & 0xff}%02x")
           i += 1
-        builder.toString.tt
+        Universal.toString(builder).tt
 
       def xor(bytes: scala.Array[Byte], value: Int): scala.Array[Byte] =
         val out = new scala.Array[Byte](bytes.length)

@@ -53,11 +53,11 @@ extension [medium, transport](consume stream: (Stream[medium] over transport)^)
     // Both endpoints move onto the pump fiber as neutral carriers (a consume parameter
     // cannot be consumed from inside the spawned closure); single ownership transfers
     // with the spawn.
-    val streamRef: AnyRef = stream.asInstanceOf[AnyRef]
-    val intakeRef: AnyRef = intake.asInstanceOf[AnyRef]
+    val streamRef: AnyRef = Universal.cast[AnyRef](stream)
+    val intakeRef: AnyRef = Universal.cast[AnyRef](intake)
 
     async:
-      streamRef.asInstanceOf[(Stream[medium] over transport)^]
-      . pump(intakeRef.asInstanceOf[(Intake[medium] over transport)^])
+      Universal.cast[(Stream[medium] over transport)^](streamRef)
+      . pump(Universal.cast[(Intake[medium] over transport)^](intakeRef))
 
       relent()

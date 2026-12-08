@@ -46,8 +46,8 @@ object SortAlgorithm:
   :   Unit =
 
     ju.Arrays.sort[AnyRef | Null]
-      ( array.asInstanceOf[scala.Array[AnyRef | Null]],
-        comparator.asInstanceOf[ju.Comparator[AnyRef | Null]] )
+      ( Universal.cast[scala.Array[AnyRef | Null]](array),
+        Universal.cast[ju.Comparator[AnyRef | Null]](comparator) )
 
   private[murmuration] def insertionSorted
     ( array: scala.Array[AnyRef]^, comparator: ju.Comparator[AnyRef] )

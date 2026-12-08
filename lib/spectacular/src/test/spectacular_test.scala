@@ -62,8 +62,9 @@ sealed trait Animal
 case class Dog(name: Text) extends Animal
 case object Cat extends Animal
 
-class Underived(val x: Int):
-  override def toString: String = "Underived("+x+")"
+// Has no instance, and no text of its own: what stands for it is the JVM's, `spectacular.Underived`
+// and an identity hash, which the tests match by its beginning.
+class Underived(val x: Int)
 
 case class Holder(item: Underived, count: Int)
 
@@ -220,7 +221,8 @@ object Tests extends Suite("show", m"Spectacular Tests"):
       // every other element still reaches its own instance.
       test(m"a named tuple's underivable element falls back on its own"):
         (item = Underived(7), count = 3).inspect
-      . assert(_ == t"(item:“Underived(7)” ╱ count:3)")
+      . assert: text =>
+          text.starts(t"(item:“spectacular.Underived@") && text.ends(t"” ╱ count:3)")
 
       test(m"a fully-covered named tuple inspects natively"):
         Inspectable.fallbacks((name = t"Lear", age = 80).inspect)
@@ -296,13 +298,14 @@ object Tests extends Suite("show", m"Spectacular Tests"):
 
       test(m"serialize Array of strings"):
         Inspectable.array[Text].text:
-          java.util.Arrays
-          . copyOf(scala.Array(t"one", t"two", t"three").asInstanceOf[scala.Array[AnyRef | Null]], 3)
-          . nn.asInstanceOf[scala.Array[Text]]
+          Universal.cast[scala.Array[Text]]:
+            java.util.Arrays
+            . copyOf(Universal.cast[scala.Array[AnyRef | Null]](scala.Array(t"one", t"two", t"three")), 3)
+            . nn
       . assert(_ == t"""⦋🅻₀t"one"∣₁t"two"∣₂t"three"⦌""")
 
       test(m"serialize Array of ints"):
-        Inspectable.array[Int].text(java.util.Arrays.copyOf(scala.Array(1, 2, 3), 3).nn.asInstanceOf[scala.Array[Int]])
+        Inspectable.array[Int].text(Universal.cast[scala.Array[Int]](java.util.Arrays.copyOf(scala.Array(1, 2, 3), 3).nn))
       . assert(_ == t"""⦋🅸₀1∣₁2∣₂3⦌""")
 
       test(m"serialize Sequence of shorts"):
@@ -310,7 +313,7 @@ object Tests extends Suite("show", m"Spectacular Tests"):
       . assert(_ == t"""⟨ 1.toShort 2.toShort 3.toShort ⟩""")
 
       test(m"serialize Array of Longs"):
-        Inspectable.array[Long].text(java.util.Arrays.copyOf(scala.Array(1L, 2L, 3L), 3).nn.asInstanceOf[scala.Array[Long]])
+        Inspectable.array[Long].text(Universal.cast[scala.Array[Long]](java.util.Arrays.copyOf(scala.Array(1L, 2L, 3L), 3).nn))
       . assert(_ == t"""⦋🅹₀1L∣₁2L∣₂3L⦌""")
 
       test(m"serialize frozen array of booleans"):
@@ -330,9 +333,10 @@ object Tests extends Suite("show", m"Spectacular Tests"):
         Branch(1, List(Branch(2, Nil), Branch(3, Nil))).inspect
       . assert(_ == t"Branch(value:1 ╱ kids:[Branch(value:2 ╱ kids:[]), Branch(value:3 ╱ kids:[])])")
 
-      test(m"derivable field with underivable leaf falls back to toString"):
+      test(m"derivable field with underivable leaf falls back on its own"):
         Holder(Underived(7), 3).inspect
-      . assert(_ == t"Holder(item:“Underived(7)” ╱ count:3)")
+      . assert: text =>
+          text.starts(t"Holder(item:“spectacular.Underived@") && text.ends(t"” ╱ count:3)")
 
     suite(m"Primitive tests"):
       test(m"serialize boolean true"):
@@ -501,7 +505,7 @@ object Tests extends Suite("show", m"Spectacular Tests"):
       // would pass vacuously.
       test(m"a type with no instance is reported as a fallback"):
         Inspectable.fallbacks(Underived(7).inspect)
-      . assert(_ == List(t"“Underived(7)”"))
+      . assert(_.map(_.starts(t"“spectacular.Underived@")) == List(true))
 
     suite(m"Position tests"):
       test(m"inspect the first ordinal"):

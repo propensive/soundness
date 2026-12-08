@@ -76,7 +76,7 @@ private[telekinesis] object Sessions:
         Connect.Error(Unknown)
 
       pending.let: stream =>
-        try stream.asInstanceOf[(Stream[Data] over Credit)^].drain { _ => _ => () } catch
+        try Universal.cast[(Stream[Data] over Credit)^](stream).drain { _ => _ => () } catch
           case error: ji.IOException => abort(Connect.Error(Unknown))
 
       pending = Unset
@@ -121,12 +121,12 @@ private[telekinesis] object Sessions:
         // Register the framing for the pre-exchange drain, then lend it: the
         // spring re-lends the same (stateful) endpoint, so each further mint
         // resumes where the previous reader stopped.
-        val framedRef: AnyRef = framed.asInstanceOf[AnyRef]
+        val framedRef: AnyRef = Universal.cast[AnyRef](framed)
         pending = framedRef
 
         val spring: Spring[Data]^ = new Spring[Data]:
           def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
-            framedRef.asInstanceOf[(Stream[Data] over Credit)^]
+            Universal.cast[(Stream[Data] over Credit)^](framedRef)
 
         head.status(head.headers, Http.Body.Flowing(spring))
 

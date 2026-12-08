@@ -89,7 +89,7 @@ object Benchmarks extends Suite("parsing-bench", m"Zephyrine benchmarks"):
     var i = 0; while i < 9000 do { sb.append('a'); i += 1 }
     sb.append(' ')
     i = 0; while i < 999 do { sb.append('a'); i += 1 }
-    Text(sb.toString.nn)
+    Text(Universal.toString(sb).nn)
 
   // A short input whose first three chars match the literal "xml" used by
   // `Cursor.consume` — measures the inline `consume` macro on a hit.
@@ -219,7 +219,7 @@ object Benchmarks extends Suite("parsing-bench", m"Zephyrine benchmarks"):
         ( target = 1*Second, operationSize = textWithSpaceSize ):
         '{
             val c = Cursor(Iterator(zephyrine.Benchmarks.textWithSpace))
-            c.seek(' '.asInstanceOf[c.addressable.Operand])
+            c.seek(Universal.cast[c.addressable.Operand](' '))
         }
 
       bench(m"take(64)")(target = 1*Second):
@@ -238,7 +238,7 @@ object Benchmarks extends Suite("parsing-bench", m"Zephyrine benchmarks"):
             var acc = 0
 
             while !c.finished do
-              val b = c.unsafeDatum(using Unsafe).asInstanceOf[Byte] & 0xff
+              val b = Universal.cast[Byte](c.unsafeDatum(using Unsafe)) & 0xff
               acc ^= b
               c.advance()
 

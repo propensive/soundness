@@ -124,21 +124,21 @@ extension [element](array: Array[element]^)
     // A primitive array is not, and its elements are boxed into scratch and written back —
     // still without the decoration or the rebuild that sorting a collection would cost.
     if raw.isInstanceOf[scala.Array[AnyRef]] then
-      algorithm.sort(raw.asInstanceOf[scala.Array[AnyRef]^], sortingInternal.comparator(comparable))
+      algorithm.sort(Universal.cast[scala.Array[AnyRef]^](raw), sortingInternal.comparator(comparable))
     else
       val size = raw.length
       val boxed = new scala.Array[AnyRef](size)
       var index = 0
 
       while index < size do
-        boxed(index) = raw(index).asInstanceOf[AnyRef]
+        boxed(index) = Universal.cast[AnyRef](raw(index))
         index += 1
 
       algorithm.sort(boxed, sortingInternal.comparator(comparable))
       index = 0
 
       while index < size do
-        raw(index) = boxed(index).asInstanceOf[element]
+        raw(index) = Universal.cast[element](boxed(index))
         index += 1
 
 // The plumbing between a collection and the array an algorithm sorts. Public only because the
@@ -162,8 +162,8 @@ object sortingInternal:
   :   Optional[element] =
 
     var started = false
-    var current: element = null.asInstanceOf[element]
-    var best: key = null.asInstanceOf[key]
+    var current: element = Universal.cast[element](null)
+    var best: key = Universal.cast[key](null)
 
     iterator.each: element =>
       if !started then
@@ -183,7 +183,7 @@ object sortingInternal:
   // The comparator the algorithms take, from a `Comparable` over the elements themselves.
   def comparator[element](comparable: element is Comparable): ju.Comparator[AnyRef] =
     (left, right) =>
-      comparable.compare(left.asInstanceOf[element], right.asInstanceOf[element]).sign
+      comparable.compare(Universal.cast[element](left), Universal.cast[element](right)).sign
 
   // The elements of a traversal, in order. The array is a bare `scala.Array[AnyRef]`: it is
   // interior scratch, never escaping, and holding it untyped avoids demanding a `ClassTag` for
@@ -195,9 +195,9 @@ object sortingInternal:
       size:               Int )
   :   Iterator[element]^ =
 
-    val array = drain(elements.map(_.asInstanceOf[AnyRef]), size)
+    val array = drain(elements.map(Universal.cast[AnyRef](_)), size)
     algorithm.sort(array, comparator(comparable))
-    Iterator.array(array).map(_.asInstanceOf[element])
+    Iterator.array(array).map(Universal.cast[element](_))
 
   // The elements of a traversal, in the order of a projection of them. Each element is paired
   // with its key before sorting, so the projection is applied once per element rather than twice
@@ -217,18 +217,18 @@ object sortingInternal:
   :   Iterator[element]^ =
 
     val entries =
-      elements.map: element => Entry(project(element), element).asInstanceOf[AnyRef]
+      elements.map: element => Universal.cast[AnyRef](Entry(project(element), element))
 
     val array = drain(entries, size)
 
     val keyComparator: ju.Comparator[AnyRef] = (left, right) =>
-      val leftKey = left.asInstanceOf[Entry].key.asInstanceOf[key]
-      val rightKey = right.asInstanceOf[Entry].key.asInstanceOf[key]
+      val leftKey = Universal.cast[key](Universal.cast[Entry](left).key)
+      val rightKey = Universal.cast[key](Universal.cast[Entry](right).key)
 
       comparable.compare(leftKey, rightKey).sign
 
     algorithm.sort(array, keyComparator)
-    Iterator.array(array).map(_.asInstanceOf[Entry].element.asInstanceOf[element])
+    Iterator.array(array).map(value => Universal.cast[element](Universal.cast[Entry](value).element))
 
   // The slow drain: into a growing buffer, when the count is unknown or was wrong.
   private def gather(elements: Iterator[AnyRef]^): scala.Array[AnyRef]^ =

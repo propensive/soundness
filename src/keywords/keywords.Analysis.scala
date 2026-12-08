@@ -65,7 +65,7 @@ object Analysis:
 
     if !jnf.Files.isDirectory(path) then Nil else
       jnf.Files.walk(path).nn.iterator.nn.asScala
-      . filter { p => p.toString.endsWith(".scala") && jnf.Files.isRegularFile(p) }
+      . filter { p => scala.Universal.toString(p).endsWith(".scala") && jnf.Files.isRegularFile(p) }
       . toList
 
   private def render(lexeme: Lexeme): String = lexeme match

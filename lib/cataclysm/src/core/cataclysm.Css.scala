@@ -200,17 +200,17 @@ object Css:
 
     given converter: [value] => (convertible: value is Css.Convertible)
     =>  Conversion[value, Value of convertible.Topic] = instance =>
-      Value(convertible.value(instance)).asInstanceOf[Value of convertible.Topic]
+      Universal.cast[Value of convertible.Topic](Value(convertible.value(instance)))
 
   // Render a number for CSS, dropping a redundant `.0` (so `12px`, not `12.0px`).
   // Values are rounded to six decimal places first, so unit conversions (e.g. a
   // length in metres scaled to `mm`) don't leak binary floating-point noise like
   // `30.000000000000004`.
   private[cataclysm] def number(value: Double): Text =
-    if !value.isFinite then value.toString.tt
+    if !value.isFinite then Text(value)
     else
       val rounded = Math.rint(value*1000000.0)/1000000.0
-      if rounded == rounded.floor then rounded.toLong.show else rounded.toString.tt
+      if rounded == rounded.floor then rounded.toLong.show else Text(rounded)
 
   // The CSS-wide keywords (valid for every property) and the colour keywords, as
   // typed values for `Css.Style(…)` and `css"…"`, e.g. `Css.Style(color = Css.inherit)`

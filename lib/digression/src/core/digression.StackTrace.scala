@@ -123,7 +123,7 @@ object StackTrace:
     val classWidth = stack.frames.map(_.displayClass.s.length).maximum.or(0)
     val fileWidth = stack.frames.map(_.file.s.length).maximum.or(0)
     val fullClass = s"${stack.component}.${stack.className}".tt
-    val init = s"$fullClass: ${stack.message}".tt
+    val init = s"$fullClass: ${stack.message.text}".tt
 
     val root = stack.frames.fold(init):
       case (msg, frame) =>
@@ -349,7 +349,7 @@ object StackTrace:
           case other => buffer.append(other) yet recur(index + 1)
 
     recur(0)
-    val rewritten: String = buffer.toString+(if method then "()" else "")
+    val rewritten: String = buffer.result()+(if method then "()" else "")
 
     // The JVM's specialized function interfaces read better as the function types they stand
     // for: `scala.runtime.java8.JFunction1$mcII$sp` is `(Int => Int)`.
@@ -399,7 +399,7 @@ object StackTrace:
         )
 
     val cause = Option(exception.getCause)
-    val fullClassName: Text = rewrite(exception.getClass.nn.getName.nn)
+    val fullClassName: Text = rewrite(runtimeClass(exception).nn.getName.nn)
 
     val fullClass: List[Text] =
       (fullClassName.s.split("\\.").nn.iterator.map { part => Text(part.nn) }).to(List)
@@ -421,7 +421,7 @@ object StackTrace:
     val classWidth = stack.frames.map(_.displayClass.s.length).maximum.or(0)
     val fileWidth = stack.frames.map(_.file.s.length).maximum.or(0)
     val fullClass = s"${stack.component}.${stack.className}".tt
-    val init = s"$fullClass: ${stack.message}".tt
+    val init = s"$fullClass: ${stack.message.text}".tt
     val nbsp = "\u00a0".tt
 
     val root = stack.frames.fuse(init):
@@ -434,9 +434,7 @@ object StackTrace:
       val method = next.displayMethod
       val methodPad = (nbsp*(methodWidth - method.s.length))
 
-      val line = next.line match
-        case Unset => "?".tt
-        case value => value.toString.tt
+      val line = next.line.let(_.tt).or("?".tt)
 
       val inlined = next.inlined.fold(""):
         case (text, origin) =>

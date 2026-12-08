@@ -122,11 +122,11 @@ object Conformance:
     val tagsByTest = loadTagsByTest(root.resolve("tags").nn)
 
     Files.list(root).nn.iterator.nn.asScala
-      .filter(p => Files.isDirectory(p) && p.getFileName.nn.toString != "tags")
+      .filter(p => Files.isDirectory(p) && Universal.toString(p.getFileName.nn) != "tags")
       .toList
-      .sortBy(_.getFileName.nn.toString)
+      .sortBy(path => Universal.toString(path.getFileName.nn))
       .flatMap: dir =>
-        val id = dir.getFileName.nn.toString
+        val id = Universal.toString(dir.getFileName.nn)
         val inYaml = dir.resolve("in.yaml")
         if !Files.isReadable(inYaml) then None
         else
@@ -152,9 +152,9 @@ object Conformance:
       val accumulator = scala.collection.mutable.Map.empty[String, Set[String]]
       Files.list(tagsDir).nn.iterator.nn.each: tagDir =>
         if Files.isDirectory(tagDir) then
-          val tagName = tagDir.getFileName.nn.toString
+          val tagName = Universal.toString(tagDir.getFileName.nn)
           Files.list(tagDir).nn.iterator.nn.each: testLink =>
-            val testId = testLink.getFileName.nn.toString
+            val testId = Universal.toString(testLink.getFileName.nn)
             accumulator.update(testId, accumulator.getOrElse(testId, Set.empty) + tagName)
       accumulator.toMap
 
@@ -186,7 +186,7 @@ object Conformance:
               then Outcome.Passed
               else Outcome.Mismatch(actualStr, expectedStr)
         catch case e: Throwable =>
-          Outcome.UnexpectedError(e.toString.takeWhile(_ != '\n'))
+          Outcome.UnexpectedError(Universal.toString(e).takeWhile(_ != '\n'))
 
     Result(testCase, outcome)
 
@@ -326,7 +326,7 @@ object Conformance:
 
     case Yaml.Ast.Sequence(items) =>
       val converted: Array[Any] =
-        items.map(item => Json.unseal(yamlAstToJson(item)).asInstanceOf[Any]).to[Array]
+        items.map(item => Universal.cast[Any](Json.unseal(yamlAstToJson(item)))).to[Array]
       Json.ast(Json.Ast.arr(converted))
 
     case Yaml.Ast.Mapping(entries) =>
@@ -334,22 +334,22 @@ object Conformance:
         case (Yaml.Ast.Str(s), v) => (s.s, Json.unseal(yamlAstToJson(v)))
 
       val keys: Array[String] = pairs.map(_._1).to[Array]
-      val values: Array[Any] = pairs.map(_._2.asInstanceOf[Any]).to[Array]
+      val values: Array[Any] = pairs.map(value => Universal.cast[Any](value._2)).to[Array]
       Json.ast(Json.Ast.obj(keys, values))
 
   private def jsonString(json: Json): String =
-    renderAny(Json.unseal(json).asInstanceOf[Any])
+    renderAny(Universal.cast[Any](Json.unseal(json)))
 
   private def renderAny(value: Any): String = value match
     case null              => "null"
-    case b: Boolean        => b.toString
-    case n: Long           => n.toString
+    case b: Boolean        => String.valueOf(b).nn
+    case n: Long           => String.valueOf(n).nn
     case d: Double         =>
       // Doubles whose value is a whole integer (e.g. 450.0 from a YAML
       // float literal `450.00`) render in integer form to match the
       // canonical JSON the test fixtures produce.
-      if !d.isNaN && !d.isInfinity && d == d.toLong.toDouble then d.toLong.toString
-      else d.toString
+      if !d.isNaN && !d.isInfinity && d == d.toLong.toDouble then String.valueOf(d.toLong).nn
+      else Text(d).s
     case s: String         => "\"" + s + "\""
 
     case nums: scala.Array[Double] @unchecked =>
@@ -367,19 +367,19 @@ object Conformance:
       // as insignificant.
       // The read-only stdlib view: `ArraySeq`'s member subscript serves the parity-indexed
       // reads below, which are bounded by `n` on both sides.
-      val arr = items.asInstanceOf[Array[Any]].stdlib
+      val arr = Universal.cast[Array[Any]](items).stdlib
       val n = arr.length
       if (n & 1) == 0 then
         val pairs = (0 until n/2).map: i =>
-          (arr(i*2).asInstanceOf[String], arr(i*2 + 1))
+          (Universal.cast[String](arr(i*2)), arr(i*2 + 1))
         pairs.order(_._1)
             .map((k, v) => "\"" + k + "\":" + renderAny(v))
             .mkString("{", ",", "}")
       else
         val last = arr(n - 1)
         val effective =
-          if last.asInstanceOf[AnyRef] eq jacinta.Json.Ast.arrayPad then n - 1
+          if Universal.eq(Universal.cast[AnyRef](last), jacinta.Json.Ast.arrayPad) then n - 1
           else n
         (0 until effective).map(i => renderAny(arr(i))).mkString("[", ",", "]")
 
-    case other => other.toString
+    case other => Universal.toString(other)

@@ -50,7 +50,7 @@ case class Manifest(text: Text) extends Documentary:
 object Manifest:
   given loadable: (buffering: Buffering) => Manifest is Loadable by Data = stream =>
     val bytes: Data =
-      stream.asInstanceOf[AnyRef].asInstanceOf[(Stream[Data] over Credit)^].memoize
+      Universal.cast[(Stream[Data] over Credit)^](Universal.cast[AnyRef](stream)).memoize
 
     Document(Manifest(bytes.utf8), bytes.length)
 
@@ -1452,7 +1452,7 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
 
             waiter.join(5000)
             var seen = scala.List[String]()
-            while !order.isEmpty do seen = seen :+ order.poll().toString
+            while !order.isEmpty do seen = seen :+ Universal.toString(order.poll())
             seen
         . check(_ == scala.List("releasing", "acquired"))
 

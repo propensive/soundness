@@ -155,7 +155,7 @@ extends Board:
   // The plain text of row `r` (graphemes concatenated, wide-trailing sentinels
   // skipped). Styling is read directly off `screen` by the flush path.
   protected def rowText(r: Int): Text =
-    val builder = StringBuilder()
+    val builder = TextBuilder()
     var c = 0
 
     while c < gridWidth do
@@ -163,7 +163,7 @@ extends Board:
       if !grapheme.nil then builder.append(grapheme)
       c += 1
 
-    builder.text
+    builder()
 
   // A styled `Teletype` of row `r`, up to `columns` cells (wide-trailing sentinels
   // skipped), so the row's colour can be composited onto a parent surface or rendered
@@ -247,7 +247,7 @@ extends Board:
   // leading cell's style, so the two cells always change (or not) together; backing a
   // run up off a sentinel start is a defensive backstop.
   protected update def emitDiffRuns
-    ( frame: StringBuilder, top: Int, columns: Int, h: Int, termcap: Termcap,
+    ( frame: TextBuilder, top: Int, columns: Int, h: Int, termcap: Termcap,
       snap: Screen[StyleWord] )
   :   Int =
 
@@ -262,10 +262,10 @@ extends Board:
           var start = c
           if screen.grapheme(start.z, r.z).text.nil && start > 0 then start -= 1
           while c < columns && cellChanged(snap, c, r) do c += 1
-          frame.append(csi.cup(top + r, start + 1).s)
+          frame.append(csi.cup(top + r, start + 1))
           val rendered = runContent(r, start, c).render(termcap)
-          frame.append(rendered.s)
-          if rendered.contains(t"\e") then frame.append(csi.sgr(0).s)
+          frame.append(rendered)
+          if rendered.contains(t"\e") then frame.append(csi.sgr(0))
           runs += 1
         else
           c += 1
@@ -285,7 +285,7 @@ extends Board:
   :   Unit =
 
     val termcap = summon[Stdio].termcap
-    val body = StringBuilder()
+    val body = TextBuilder()
     val runs = emitDiffRuns(body, top, columns, h, termcap, snap)
 
     val caretRow2 = (top + caretRow.min(h - 1)).max(1)
@@ -297,22 +297,22 @@ extends Board:
       caretRow2 == presentedCaretRow && caretColumn2 == presentedCaretColumn
 
     if runs > 0 || !caretSame then
-      val frame = StringBuilder()
-      frame.append(csi.dectcem(false).s)
-      frame.append(body.toString)
+      val frame = TextBuilder()
+      frame.append(csi.dectcem(false))
+      frame.append(body())
 
       // Park the cursor at the caret cell unconditionally — a hidden cursor still
       // has a position, and a reflowing terminal drags that position with the cell
       // it is on, so a resize can ask where the block went. Only visibility is
       // conditional.
-      frame.append(csi.cup(caretRow2, caretColumn2).s)
-      if caretVisible then frame.append(csi.dectcem(true).s)
+      frame.append(csi.cup(caretRow2, caretColumn2))
+      if caretVisible then frame.append(csi.dectcem(true))
 
       recordSnapshot(top, columns)
       presentedCaretRow = caretRow2
       presentedCaretColumn = caretColumn2
       presentedCaretVisible = caretVisible
-      Out.print(frame.toString.tt)
+      Out.print(frame())
 
   // Record the caret state the present just applied, alongside `recordSnapshot`, so
   // the next diffed present can recognise an unmoved caret. Called on the full path

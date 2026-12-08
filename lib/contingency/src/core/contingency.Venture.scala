@@ -56,17 +56,17 @@ object Venture:
   def failed[value]: Type[value] = Failed
 
   extension [value](venture: Type[value])
-    inline def ready: Boolean = venture.asInstanceOf[AnyRef] ne Failed
+    inline def ready: Boolean = !Universal.eq(Universal.cast[AnyRef](venture), Failed)
 
     // Forcing requires a `Guard`: the witness of an enclosing skip-scope (a `venture` or `guard`
     // block) to which a failed venture can escape. With no skip-scope in context, forcing does
     // not compile — there would be nowhere well-defined to skip to.
     inline def apply()(using guard: Guard^): value =
-      if venture.ready then venture.asInstanceOf[value] else guard.escape()
+      if venture.ready then Universal.cast[value](venture) else guard.escape()
 
     // Escape-free forcing for a venture the caller has already established is ready — for code
     // (e.g. a decoder's construction pass) that checks a whole batch of ventures before using
     // any. Panics on a failed venture: reaching one here is a logic error, not an error state.
     inline def vouch: value =
-      if venture.ready then venture.asInstanceOf[value]
+      if venture.ready then Universal.cast[value](venture)
       else panic(m"a failed venture was vouched for")

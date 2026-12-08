@@ -179,7 +179,7 @@ object Checksummable:
           val interval: Interval = range
 
           region.borrow(range): (storage, offset, length) =>
-            digestion.append(storage.asInstanceOf[Array[Byte]^{caps.any.rd}], offset, length)
+            digestion.append(Universal.cast[Array[Byte]^{caps.any.rd}](storage), offset, length)
 
 trait Checksummable extends Typeclass:
   def checksum(digestion: Digestion^, value: Self): Unit

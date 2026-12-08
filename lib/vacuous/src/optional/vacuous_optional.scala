@@ -48,7 +48,7 @@ object Absence:
   // and perturb how `Unset | v` normalises in given/`summonFrom` resolution. The underlying is
   // `Null` (intersected with the erased `caps.Pure` marker so it conforms to the bound).
   opaque type Unset <: Matchable & caps.Pure = Null & caps.Pure
-  val Unset: Unset = null.asInstanceOf[Unset]
+  val Unset: Unset = Universal.cast[Unset](null)
 
   given unsetEquality: [value] => CanEqual[value, Unset] = CanEqual.derived
   given equalityUnset: [value] => CanEqual[Unset, value] = CanEqual.derived

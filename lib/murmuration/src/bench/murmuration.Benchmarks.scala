@@ -179,7 +179,7 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
       index += 1
 
     quicksortPairs(array, 0, array.length)
-    List.from(array.iterator.map(_.asInstanceOf[Pair].element.asInstanceOf[Ticket]))
+    List.from(array.iterator.map(value => Universal.cast[Ticket](Universal.cast[Pair](value).element)))
 
   // 2. One array of twice the length, the key in the even cell and the element in the odd one,
   //    moved together. No object per element, but the key is still boxed to live in an
@@ -193,7 +193,7 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
 
     while index < count do
       val ticket = rest.head
-      array(index*2) = ticket.number.asInstanceOf[AnyRef]
+      array(index*2) = Universal.cast[AnyRef](ticket.number)
       array(index*2 + 1) = ticket
       rest = rest.tail
       index += 1
@@ -202,7 +202,7 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
 
     List.from:
       scala.collection.immutable.Range(0, count).iterator.map: index =>
-        array(index*2 + 1).asInstanceOf[Ticket]
+        Universal.cast[Ticket](array(index*2 + 1))
 
   // 3. Two arrays, the keys in a primitive one, permuted in step. Nothing is boxed and nothing
   //    is allocated per element.
@@ -221,7 +221,7 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
       index += 1
 
     quicksortParallel(keys, values, 0, keys.length)
-    List.from(values.iterator.map(_.asInstanceOf[Ticket]))
+    List.from(values.iterator.map(Universal.cast[Ticket](_)))
 
   // 4. No keys carried at all: the projection is applied inside the comparison instead, twice
   //    per comparison rather than once per element. Nothing is allocated and no algorithm needs
@@ -239,10 +239,10 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
       index += 1
 
     quicksortRecomputing(array, 0, count)
-    List.from(array.iterator.map(_.asInstanceOf[Ticket]))
+    List.from(array.iterator.map(Universal.cast[Ticket](_)))
 
   private def quicksortRecomputing(array: scala.Array[AnyRef], from: Int, to: Int): Unit =
-    inline def key(index: Int): Int = array(index).asInstanceOf[Ticket].number
+    inline def key(index: Int): Int = Universal.cast[Ticket](array(index)).number
 
     def swap(left: Int, right: Int): Unit =
       val value = array(left)
@@ -254,7 +254,7 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
 
       while index < to do
         val element = array(index)
-        val elementKey = element.asInstanceOf[Ticket].number
+        val elementKey = Universal.cast[Ticket](element).number
         var hole = index
 
         while hole > from && key(hole - 1) > elementKey do
@@ -286,7 +286,7 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
     data.order(_.number)
 
   private def quicksortPairs(array: scala.Array[AnyRef], from: Int, to: Int): Unit =
-    inline def key(index: Int): Int = array(index).asInstanceOf[Pair].key.asInstanceOf[Int]
+    inline def key(index: Int): Int = Universal.cast[Int](Universal.cast[Pair](array(index)).key)
 
     def swap(left: Int, right: Int): Unit =
       val value = array(left)
@@ -298,7 +298,7 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
 
       while index < to do
         val element = array(index)
-        val elementKey = element.asInstanceOf[Pair].key.asInstanceOf[Int]
+        val elementKey = Universal.cast[Int](Universal.cast[Pair](element).key)
         var hole = index
 
         while hole > from && key(hole - 1) > elementKey do
@@ -325,7 +325,7 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
       quicksortPairs(array, left, to)
 
   private def quicksortInterleaved(array: scala.Array[AnyRef], from: Int, to: Int): Unit =
-    inline def key(index: Int): Int = array(index*2).asInstanceOf[Int]
+    inline def key(index: Int): Int = Universal.cast[Int](array(index*2))
 
     def swap(left: Int, right: Int): Unit =
       val leftKey = array(left*2)
@@ -343,7 +343,7 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
         val element = array(index*2 + 1)
         var hole = index
 
-        while hole > from && key(hole - 1) > elementKey.asInstanceOf[Int] do
+        while hole > from && key(hole - 1) > Universal.cast[Int](elementKey) do
           array(hole*2) = array((hole - 1)*2)
           array(hole*2 + 1) = array((hole - 1)*2 + 1)
           hole -= 1
@@ -867,10 +867,10 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
       . over(Axis(t"size")(sizes*)): size =>
           '{
               val array =
-                murmuration.Benchmarks.data(0, $size).stdlib.iterator.map(_.asInstanceOf[AnyRef])
+                murmuration.Benchmarks.data(0, $size).stdlib.iterator.map(Universal.cast[AnyRef](_))
                 . toArray(using scala.reflect.ClassTag.AnyRef)
 
-              List.from(array.iterator.map(_.asInstanceOf[Int])).stdlib.length
+              List.from(array.iterator.map(Universal.cast[Int](_))).stdlib.length
           }
 
       bench(m"the standard library's path without the sort")(target = 250*Milli(Second))
@@ -878,13 +878,13 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
           '{
               val list = murmuration.Benchmarks.data(0, $size).stdlib
               val array = new scala.Array[AnyRef](list.length)
-              list.asInstanceOf[scala.collection.immutable.List[AnyRef]].copyToArray(array)
+              Universal.cast[scala.collection.immutable.List[AnyRef]](list).copyToArray(array)
               val builder = scala.collection.immutable.List.newBuilder[Int]
               builder.sizeHint(array.length)
               var index = 0
 
               while index < array.length do
-                builder += array(index).asInstanceOf[Int]
+                builder += Universal.cast[Int](array(index))
                 index += 1
 
               builder.result().length

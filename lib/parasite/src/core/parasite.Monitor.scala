@@ -103,14 +103,14 @@ sealed trait Monitor extends Resultant, Findable, anticipation.Durable:
     val worker0: Worker^{} = caps.unsafe.unsafeAssumePure(worker)
 
     workersRef.updateAndGet
-      ( _.nn.incl(worker0).asInstanceOf[scala.collection.immutable.Set[Worker^{}]] )
+      (value =>  Universal.cast[scala.collection.immutable.Set[Worker^{}]](value.nn.incl(worker0)) )
 
   protected[parasite] def remove(monitor: Worker^): Unit =
     // [registry-lifetime] worker removed from supervision workers set
     val monitor0: Worker^{} = caps.unsafe.unsafeAssumePure(monitor)
 
     workersRef.updateAndGet
-      ( _.nn.excl(monitor0).asInstanceOf[scala.collection.immutable.Set[Worker^{}]] )
+      (value =>  Universal.cast[scala.collection.immutable.Set[Worker^{}]](value.nn.excl(monitor0)) )
 
   def name: Optional[Name[Async]]
   def chain: List[Codepoint]
@@ -469,7 +469,7 @@ abstract class Worker(frame: Codepoint, parent: Monitor^, probate: Probate.Share
           case Completed(_, result)         => result
           case Delivered(_, result)         => result
           case Failed(failure: Async.Error) => abort(failure)
-          case Failed(failure: Exception)   => abort(failure.asInstanceOf[error])
+          case Failed(failure: Exception)   => abort(Universal.cast[error](failure))
           case Failed(failure)              => throw failure
           case Cancelled                    => abort(Async.Error(Reason.Cancelled))
           case _                            => abort(Async.Error(Reason.Incomplete))
@@ -534,7 +534,7 @@ abstract class Worker(frame: Codepoint, parent: Monitor^, probate: Probate.Share
       // original cause.
       def absorb(error: Throwable): Unit =
         escalation = escalation.lay(error): original =>
-          if original `ne` error then original.addSuppressed(error)
+          if !Universal.eq(original, error) then original.addSuppressed(error)
           original
 
       try

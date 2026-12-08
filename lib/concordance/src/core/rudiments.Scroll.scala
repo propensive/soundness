@@ -63,11 +63,11 @@ object Scroll:
   def apply[element: ClassTag](capacity: Int = 16): Scroll[element] =
     // The cast forgets the fresh array's capture: it is reached only through this scroll.
     val buffer: scala.Array[element]^ = new scala.Array[element](capacity.max(16))
-    new Core(buffer.asInstanceOf[AnyRef])
+    new Core(Universal.cast[AnyRef](buffer))
 
   // Doubling, as `Scribe.reserve`: the bigger array takes its element class from the buffer.
   private[rudiments] def reserve[element](core: Core, extra: Int): Unit =
-    val target = core.buffer.asInstanceOf[scala.Array[element]^]
+    val target = Universal.cast[scala.Array[element]^](core.buffer)
     val required = core.length + extra
 
     if required > target.length then
@@ -75,61 +75,61 @@ object Scroll:
       while capacity < required do capacity *= 2
 
       val bigger: scala.Array[element]^ =
-        java.lang.reflect.Array.newInstance(target.getClass.getComponentType.nn, capacity)
-        . asInstanceOf[scala.Array[element]^]
+        Universal.cast[scala.Array[element]^]:
+          java.lang.reflect.Array.newInstance(runtimeClass(target).getComponentType.nn, capacity)
 
       System.arraycopy(target, 0, bigger, 0, core.length)
-      core.buffer = bigger.asInstanceOf[AnyRef]
+      core.buffer = Universal.cast[AnyRef](bigger)
 
   private def outOfBounds(index: Int, length: Int): Nothing =
     throw IndexOutOfBoundsException(s"index $index of a scroll of length $length")
 
   extension [element](scroll: Scroll[element])
-    inline def length: Int = scroll.asInstanceOf[Core].length
-    inline def isEmpty: Boolean = scroll.asInstanceOf[Core].length == 0
+    inline def length: Int = Universal.cast[Core](scroll).length
+    inline def isEmpty: Boolean = Universal.cast[Core](scroll).length == 0
 
     inline def apply(index: Int): element =
-      val core = scroll.asInstanceOf[Core]
+      val core = Universal.cast[Core](scroll)
       if index < 0 || index >= core.length then Scroll.outOfBounds(index, core.length)
-      core.buffer.asInstanceOf[scala.Array[element]](index)
+      Universal.cast[scala.Array[element]](core.buffer)(index)
 
     inline def update(index: Int, value: element): Unit =
-      val core = scroll.asInstanceOf[Core]
+      val core = Universal.cast[Core](scroll)
       if index < 0 || index >= core.length then Scroll.outOfBounds(index, core.length)
-      core.buffer.asInstanceOf[scala.Array[element]^](index) = value
+      Universal.cast[scala.Array[element]^](core.buffer)(index) = value
 
     inline def last: element =
-      val core = scroll.asInstanceOf[Core]
+      val core = Universal.cast[Core](scroll)
       if core.length == 0 then Scroll.outOfBounds(-1, 0)
-      core.buffer.asInstanceOf[scala.Array[element]](core.length - 1)
+      Universal.cast[scala.Array[element]](core.buffer)(core.length - 1)
 
     inline def append(value: element): Unit =
-      val core = scroll.asInstanceOf[Core]
+      val core = Universal.cast[Core](scroll)
 
-      if core.length == core.buffer.asInstanceOf[scala.Array[element]].length
+      if core.length == Universal.cast[scala.Array[element]](core.buffer).length
       then Scroll.reserve[element](core, 1)
 
-      core.buffer.asInstanceOf[scala.Array[element]^](core.length) = value
+      Universal.cast[scala.Array[element]^](core.buffer)(core.length) = value
       core.length += 1
 
     // The elements of another scroll, in order.
     @scala.annotation.targetName("appendScroll")
     inline def append(other: Scroll[element]): Unit =
-      val source = other.asInstanceOf[Core]
-      scroll.append(source.buffer.asInstanceOf[scala.Array[element]], 0, source.length)
+      val source = Universal.cast[Core](other)
+      scroll.append(Universal.cast[scala.Array[element]](source.buffer), 0, source.length)
 
     // A window of an array.
     inline def append(source: scala.Array[element]^{scala.caps.any.rd}, from: Int, count: Int)
     :   Unit =
 
       if count > 0 then
-        val core = scroll.asInstanceOf[Core]
+        val core = Universal.cast[Core](scroll)
         Scroll.reserve[element](core, count)
 
         System.arraycopy
-          ( source.asInstanceOf[scala.Array[element]],
+          ( Universal.cast[scala.Array[element]](source),
             from,
-            core.buffer.asInstanceOf[scala.Array[element]^],
+            Universal.cast[scala.Array[element]^](core.buffer),
             core.length,
             count )
 
@@ -137,19 +137,19 @@ object Scroll:
 
     // Forgets the last `count` elements, or all of them; the capacity is kept.
     inline def retract(count: Int): Unit =
-      val core = scroll.asInstanceOf[Core]
+      val core = Universal.cast[Core](scroll)
       core.length = (core.length - count).max(0)
 
-    inline def clear(): Unit = scroll.asInstanceOf[Core].length = 0
+    inline def clear(): Unit = Universal.cast[Core](scroll).length = 0
 
     // The elements so far, in an exact-size frozen array; the scroll is unchanged.
     inline def freeze: Array[element]^{} =
-      val core = scroll.asInstanceOf[Core]
-      val source = core.buffer.asInstanceOf[scala.Array[element]]
+      val core = Universal.cast[Core](scroll)
+      val source = Universal.cast[scala.Array[element]](core.buffer)
 
       val exact: scala.Array[element]^ =
-        java.lang.reflect.Array.newInstance(source.getClass.getComponentType.nn, core.length)
-        . asInstanceOf[scala.Array[element]^]
+        Universal.cast[scala.Array[element]^]:
+          java.lang.reflect.Array.newInstance(runtimeClass(source).getComponentType.nn, core.length)
 
       System.arraycopy(source, 0, exact, 0, core.length)
-      exact.asInstanceOf[Array[element]^{}]
+      Universal.cast[Array[element]^{}](exact)
