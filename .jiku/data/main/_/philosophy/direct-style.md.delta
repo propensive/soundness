@@ -1,5 +1,13 @@
 jiku 2 release
 
+@ 0 7 0 0219a4d0f3c72da50e632f8b8ff960ba
++ A program reads as a straightforward sequence of steps, and its shape follows the shape
++ of the problem. Failure, asynchrony and context are all present and all checked, yet no
++ value sits inside a wrapper that has to be mapped and flat-mapped together with the
++ others. Soundness carries these effects in capabilities and in types, so code composes
++ as ordinary code composes, with calls, blocks and local values, and not as a chain of
++ combinators threading a value through a monad.
+
 @ 0 1 0 088724f7f3390ae00ffa5549b78cc59d
 + def fetch(url: HttpUrl)(using Online, Monitor): Text raises Http.Error
 

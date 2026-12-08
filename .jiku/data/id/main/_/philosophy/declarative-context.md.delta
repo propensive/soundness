@@ -1,6 +1,13 @@
 jiku 2 language
 
-@ 0 7 0 02187b91a1b9468800b6a8c71f687e7e
+! Soundness configures behavior declaratively, through contextual values in scope rather
+! than through arguments threaded by hand or flags consulted at runtime. Choosing an
+! output format, an error strategy, a character encoding, or a particular implementation
+! is a matter of bringing the right `given` into scope, after which the choice applies
+! automatically to everything within that scope. Because the configuration is
+! declarative, it is independent of control flow and easy to reason about: what is in
+! scope determines what happens, wherever the affected code runs.
+@ 0 7 0 0ab709aefabb7c4c02133d0b67cc1901
 + Soundness mengonfigurasi perilaku secara deklaratif, melalui nilai kontekstual dalam cakupan,
 + bukan melalui argumen yang diteruskan secara manual atau flag yang dikonsultasikan pada waktu
 + eksekusi. Memilih format output, strategi galat, pengodean karakter, atau implementasi tertentu

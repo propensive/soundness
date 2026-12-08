@@ -1,5 +1,11 @@
 jiku 2 release
 
+@ 0 4 0 16598e5662932f9905918e6ba36cbbca
++ A library can be adopted on its own, and can change without disturbing the others.
++ Unrelated Soundness modules do not depend on one another directly, even when they need
++ to work together. Small shared abstractions, which are typeclasses describing only what
++ is needed, let two modules cooperate without either knowing of the other. The seamless
+
 @ 0 1 0 1af3ddb0acfc9b4204c3dd869e53a412
 + `Paths`, `Urls`, `HttpStreams`, and a handful more. Each names one concept that
 

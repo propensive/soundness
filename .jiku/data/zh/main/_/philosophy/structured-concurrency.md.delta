@@ -1,6 +1,12 @@
 jiku 2 language
 
-@ 0 6 0 06d8ac4ade8873e31baa17ea006153ac
+! Concurrency in Soundness is structured: tasks are spawned within a scope that owns
+! them, and that scope does not complete until its tasks have. A failure in one task
+! reaches the code that awaits it rather than vanishing unnoticed, and
+! canceling a scope cancels everything beneath it. Concurrent lifetimes nest like the
+! blocks of ordinary code, so parallel work has the same clear beginning and end as
+! sequential work, and no task outlives the scope that launched it.
+@ 0 6 0 117c3fccee64b15d17cb28b5383042eb
 + Soundness 中的并发是结构化的：任务在拥有它们的作用域内派生，而该作用域要等它的任务完成后才会完成。
 + 一个任务中的失败会到达等待它的代码，而不是悄无声息地消失；取消一个作用域会取消其下的一切。
 + 并发的生命周期像普通代码的块一样嵌套，因此并行工作与顺序工作一样有清晰的开始和结束，没有任何任务会比派生它的作用域活得更久。

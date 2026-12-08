@@ -1,5 +1,16 @@
 jiku 2 release
 
+@ 0 8 0 09c47799c4ecc6f8198164f24185720f
++ No failure goes unnoticed, and none has to be handled in the wrong place. An operation
++ declares in its type the errors it may raise, and the caller chooses a strategy — throw,
++ recover with a default, accumulate several failures, or treat the failure as a checked
++ outcome — without the operation needing to know which. Soundness thereby separates code
++ that can fail from the decision of what to do when it does. Failure is visible in the
++ types, with the discipline of checked exceptions but none of their rigidity, and the
++ same fallible code can be used unsafely while prototyping and then made totally safe
++ later, with no rewrite. The errors themselves are [expressive, immutable
++ values](expressive-errors.md).
+
 @ 0 1 0 0e3aa5c3f59330cb0eab1ef7d39c1c8a
 + def loadConfiguration(path: Path on Linux): Configuration raises Io.Error raises Json.Error
 

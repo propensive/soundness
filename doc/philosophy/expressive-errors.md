@@ -1,11 +1,10 @@
 # Expressive Errors
 
-When an error does occur, Soundness makes it as informative as it can be. An error is
-an immutable value carrying the full detail of what went wrong — what was expected, what
-was found, and where — rather than a bare message or an opaque code. Because that detail
-is structured data, it can be inspected, rendered legibly for a person, or matched on by
-handling code, and the same richness that helps a developer diagnose a fault lets a
-program respond to it precisely.
+An error says exactly what went wrong: what was expected, what was found, and where. In
+Soundness an error is an immutable value which carries that detail in full, and never a
+bare message or an opaque code. Because the detail is structured data, it can be
+inspected, rendered legibly for a person, or matched on by handling code, and the same
+richness that helps a developer diagnose a fault lets a program respond to it precisely.
 
 Above all, errors are designed for pattern matching. An error is a case class, its
 distinct causes are the cases of a `Reason` enumeration, and the values that explain the

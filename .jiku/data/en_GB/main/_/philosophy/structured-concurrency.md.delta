@@ -1,7 +1,18 @@
 jiku 2 language
 
-@ 0 1 0 086614111ad7568d1d695a14d66597a1
+! Concurrency in Soundness is structured: tasks are spawned within a scope that owns
+! them, and that scope does not complete until its tasks have. A failure in one task
+! reaches the code that awaits it rather than vanishing unnoticed, and
+! canceling a scope cancels everything beneath it. Concurrent lifetimes nest like the
+! blocks of ordinary code, so parallel work has the same clear beginning and end as
+! sequential work, and no task outlives the scope that launched it.
+@ 0 6 0 117c3fccee64b15d17cb28b5383042eb
++ Concurrency in Soundness is structured: tasks are spawned within a scope that owns
++ them, and that scope does not complete until its tasks have. A failure in one task
++ reaches the code that awaits it rather than vanishing unnoticed, and
 + cancelling a scope cancels everything beneath it. Concurrent lifetimes nest like the
++ blocks of ordinary code, so parallel work has the same clear beginning and end as
++ sequential work, and no task outlives the scope that launched it.
 
 @ 0 1 0 1caac47b8132dd3c03c2bd3d9fb7d79e
 + row  `probates.cancelProbate`  is cancelled

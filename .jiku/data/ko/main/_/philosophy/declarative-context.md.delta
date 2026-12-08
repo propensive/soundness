@@ -1,6 +1,13 @@
 jiku 2 language
 
-@ 0 7 0 02187b91a1b9468800b6a8c71f687e7e
+! Soundness configures behavior declaratively, through contextual values in scope rather
+! than through arguments threaded by hand or flags consulted at runtime. Choosing an
+! output format, an error strategy, a character encoding, or a particular implementation
+! is a matter of bringing the right `given` into scope, after which the choice applies
+! automatically to everything within that scope. Because the configuration is
+! declarative, it is independent of control flow and easy to reason about: what is in
+! scope determines what happens, wherever the affected code runs.
+@ 0 7 0 0ab709aefabb7c4c02133d0b67cc1901
 + Soundness는 직접 전달하는 인자나 런타임에 조회하는 플래그가 아니라, 스코프 안의 컨텍스트 값을
 + 통해 동작을 선언적으로 설정합니다. 출력 형식, 오류 전략, 문자 인코딩, 특정 구현을 고르는 일은
 + 알맞은 `given`을 스코프로 가져오는 문제이며, 그 뒤로 그 선택은 그 스코프 안의 모든 것에

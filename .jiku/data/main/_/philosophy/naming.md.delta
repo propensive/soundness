@@ -1,5 +1,13 @@
 jiku 2 release
 
+@ 0 6 0 056ef03eb7f5c363009a14789757f68c
++ A well-named thing reads correctly and needs no comment to explain it, and a badly-named
++ one obscures every line that uses it. Names in Soundness are therefore chosen with care.
++ Methods, types, and contextual values are named so that the expressions they form read
++ as natural language, and consistent conventions mean a name carries the same meaning
++ wherever it appears. Good naming is inseparable from making code read like [elegant
++ prose](elegant-prose.md).
+
 @ 0 1 0 13ffefd9e478dfcf14492ea63a6bb81f
 + `String` — or nests the name under the type it belongs to: `Git.Hash`, `Http.Error`,
 + `Socket.Backend`. Uniqueness is what makes the umbrella import

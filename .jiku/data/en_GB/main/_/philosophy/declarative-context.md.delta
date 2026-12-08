@@ -1,7 +1,20 @@
 jiku 2 language
 
-@ 0 1 0 066bb94e6e0a40f01984c463240e7749
+! Soundness configures behavior declaratively, through contextual values in scope rather
+! than through arguments threaded by hand or flags consulted at runtime. Choosing an
+! output format, an error strategy, a character encoding, or a particular implementation
+! is a matter of bringing the right `given` into scope, after which the choice applies
+! automatically to everything within that scope. Because the configuration is
+! declarative, it is independent of control flow and easy to reason about: what is in
+! scope determines what happens, wherever the affected code runs.
+@ 0 7 0 0ab709aefabb7c4c02133d0b67cc1901
 + Soundness configures behaviour declaratively, through contextual values in scope rather
++ than through arguments threaded by hand or flags consulted at runtime. Choosing an
++ output format, an error strategy, a character encoding, or a particular implementation
++ is a matter of bringing the right `given` into scope, after which the choice applies
++ automatically to everything within that scope. Because the configuration is
++ declarative, it is independent of control flow and easy to reason about: what is in
++ scope determines what happens, wherever the affected code runs.
 
 @ 0 2 0 0013d3a9c3e06e2f001e6aa9275ece23
 + **Refactoring can silently change behaviour.** Moving a function to another file moves it

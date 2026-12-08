@@ -1,11 +1,11 @@
 # Structured Concurrency
 
-Concurrency in Soundness is structured: tasks are spawned within a scope that owns
-them, and that scope does not complete until its tasks have. A failure in one task
-reaches the code that awaits it rather than vanishing unnoticed, and
-canceling a scope cancels everything beneath it. Concurrent lifetimes nest like the
-blocks of ordinary code, so parallel work has the same clear beginning and end as
-sequential work, and no task outlives the scope that launched it.
+No task outlives the work that needed it, and no failure in a task vanishes unnoticed.
+Concurrency in Soundness is structured: tasks are spawned within a scope that owns them,
+and that scope does not complete until its tasks have. A failure in one task reaches the
+code that awaits it, and canceling a scope cancels everything beneath it. Concurrent
+lifetimes nest like the blocks of ordinary code, so parallel work has the same clear
+beginning and end as sequential work.
 
 ## The scope owns the task
 

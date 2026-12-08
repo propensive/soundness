@@ -1,5 +1,13 @@
 jiku 2 release
 
+@ 0 5 0 12aadd03548ddd7a097194cf02e95c45
++ A malformed URL, date or regular expression in the source of a program is a compile
++ error, and never a failure waiting at runtime. Soundness makes invalid values impossible
++ to construct in the first place, checking them as the code compiles. A guiding
++ conviction is that any static analysis a programmer can do, the compiler can do better —
++ and any analysis the compiler can do, it should. A value that exists is therefore known
++ to be well-formed, and the code that receives it need not check again.
+
 @ 0 2 0 1a374ae51bd088cc002a750132ea7827
 + p"/home/hamlet/elsinore.csv"          // a Path, on a specific platform
 + n"hamlet"                             // a Name, valid for its plane

@@ -1,5 +1,14 @@
 jiku 2 release
 
+@ 0 6 0 0116ef1a43b7e51b06166f6f4e8b3b7f
++ A small set of parts covers an enormous range of uses when the parts combine without
++ special cases, and when the combination behaves as the parts lead one to expect. A
++ reader who knows the pieces then knows the whole, and has no separate rule to learn for
++ each pairing. Soundness is built to compose in this way: the result of one operation is
++ the input to the next, types combine to describe richer types, and capabilities nest
++ within capabilities. Composability is a constraint on the design from the start, and not
++ a property hoped for after the fact.
+
 @ 0 1 0 070498ee81d0cc010a9b29becae434b7
 + Nothing in that line is special-cased for its neighbors. Decompression does not know it
 
