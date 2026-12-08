@@ -59,12 +59,14 @@ detail
     wherever its condition allows. Storage is reached only through zephyrine's `Region` and
     `Slate`, so no loop needs `Unsafe`.
 
-    Lanes are of bytes: the collections are arrays of bytes, frozen or exclusive, and the
-    sources are cursors and streams of bytes.
+    A lane is of bytes, shorts, ints, longs, floats or doubles: the collections are arrays of
+    those, frozen or exclusive, and the sources are cursors and streams of bytes. A sum of
+    floats or doubles needs `simdPermits.permitReassociation`, since a vector loop adds
+    them in another order.
 
     The library has a single component, `phalanx.core`, whose vector kernels are in a source
-    set for the JVM alone. `simd`, `Mask` and `Vectorizable` are exported to the `soundness`
-    umbrella. `Lane` is not, since parasite exports a `Lane` of its own, and a loop seldom
+    set for the JVM alone. `simd`, `Mask`, `Vectorizable` and `Reassociation` are exported to
+    the `soundness` umbrella, with the choice package `simdPermits`. `Lane` is not, since parasite exports a `Lane` of its own, and a loop seldom
     needs to name the type.
 
 refer phalanx.Lane
@@ -114,9 +116,10 @@ entry .Lane   one element of a collection, in every position of a SIMD register 
   entry #+   the sum of two lanes, element by element, wrapping at the element's width
   entry #-   the difference of two lanes, element by element, wrapping at the element's width
   entry #*   the product of two lanes, element by element, wrapping at the element's width
-  entry #&   the bitwise conjunction of two lanes
-  entry #|   the bitwise disjunction of two lanes
-  entry #^   the bitwise exclusive disjunction of two lanes
+  entry #/   the quotient of two lanes of floats or doubles, element by element
+  entry #&   the bitwise conjunction of two lanes of whole numbers
+  entry #|   the bitwise disjunction of two lanes of whole numbers
+  entry #^   the bitwise exclusive disjunction of two lanes of whole numbers
   entry #unary_-   the negation of each element
   entry #unary_~   the bitwise complement of each element
   entry #==   the condition that an element equals another
@@ -131,6 +134,8 @@ entry .Lane   one element of a collection, in every position of a SIMD register 
       stands for the element which was loaded, so the order of a loop's statements does not
       matter. A lane cannot be stored into twice without a condition.
   entry #sum   the sum of every element, wrapping at the element's width
+      A sum of floats or doubles depends on the order of the additions, which a vector loop
+      changes, so it compiles only where `simdPermits.permitReassociation` is imported.
   entry #min   the least element, or `Unset` if the loop has no elements
   entry #max   the greatest element, or `Unset` if the loop has no elements
   entry #collect   the lane's values as a new frozen array, as long as the loop
@@ -168,23 +173,44 @@ entry .Vectorizable   what can be taken into a SIMD loop: a collection, or a sou
       loop may do. A `Vectorizable.Contiguous` collection is all there at once, can share a
       loop with others, and can be stored into through an exclusive reference. A
       `Vectorizable.Sequential` source lends one part at a time, is the only collection of
-      its loop, and cannot be stored into. `Operand` is the element, and `Form` the zephyrine
-      medium whose storage holds the elements.
+      its loop, and cannot be stored into. `Operand` is the element. Either kind takes the
+      array it lends from one of zephyrine's windows, a `Region` or a `Slate`, so that what
+      a loop is given is in range by construction.
   entry .Contiguous   a collection which is all there at once, lent whole for as long as the loop runs
-    entry #lend   lends the collection's storage, as a `Region` and its extent, to a lambda
-    entry #entrust   lends an exclusive collection's storage, as a `Slate` and its extent, to a lambda
+    entry #lend   lends the collection's array, with the offset and length of what may be read, to a lambda
+    entry #entrust   lends an exclusive collection's array, with the offset and length of what may be written, to a lambda
   entry .Sequential   a source whose elements arrive in parts, each lent in turn
-    entry #sweep   lends each part, as a `Region` and its extent, to a lambda which gives how many elements it took
+    entry #sweep   lends each part, as an array with its offset and length, to a lambda which gives how many elements it took
         If the lambda takes fewer elements than it was lent, nothing more is asked of the
         source, which is left at the first element not taken.
-  entry .bytes   any array of bytes, frozen or exclusive
+  entry .For   the instance a binder asks for: one for the collection's type, or for a type which that one refines
+  entry .primitives   an array of any primitive type, frozen or exclusive
   entry .cursor   a cursor over bytes, read from where it stands
       What the cursor has buffered is one part. The next is asked for only when the loop has
       taken the whole of the last, so a search never waits for input after its element.
   entry .stream   a stream of bytes, read a refill at a time
       A stream read to its end is closed. One whose loop was settled earlier is left open, at
       the first element the loop did not take.
-  entry #Medium   the zephyrine medium whose storage holds the elements
+
+entry .Reassociation   the permit for a loop to add floats or doubles in another order than they stand in
+  detail
+      A vector loop adds the elements of each lane before it adds the lanes together, so its
+      sum of floats or doubles can differ in the last digits from the sum of a loop which
+      takes one element at a time, and from its own sum on a machine whose registers are
+      wider. A loop which makes such a sum compiles only where the permit is in scope.
+
+      ```scala
+      import soundness.*
+      import simdPermits.permitReassociation
+
+      val weights = Array.tabulate(8)(index => index*0.25)
+      val samples = Array.tabulate(8)(index => index*2.0)
+
+      weights.simd(x => samples.simd(y => (x*y).sum))   // 70.0
+      ```
+
+entry .simdPermits   the choice package of permits for SIMD loops
+  entry .permitReassociation   permits loops which sum floats or doubles in an order of their own
 
 entry .Engine   whether the JVM's Vector API is there for loops to use
   entry .vectorized   whether `jdk.incubator.vector` could be loaded: always `false` on Scala.js and Scala Native

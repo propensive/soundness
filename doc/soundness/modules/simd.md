@@ -172,6 +172,60 @@ sums.simd: x =>
 val sevens: Data = ones.simd(x => twos.simd(y => (x + y*3).collect))
 ```
 
+### Numbers
+
+A lane is of whatever its collection holds: bytes, shorts, ints, longs, floats or doubles.
+Every lane of one loop is of the same type, and its arithmetic is that type's own, so a lane
+of ints wraps as an `Int` does:
+
+```scala
+val readings = Array.tabulate(1000)(index => (index*7919)%1000)
+
+val high: Int = readings.simd(x => (x > 900).count)
+val (lowest, highest) = readings.simd(x => (x.min, x.max))
+```
+
+Lanes of floats and doubles are divided, which the others are not, and have no bitwise
+operations:
+
+```scala
+val weights = Array.tabulate(8)(index => index*0.25)
+val samples = Array.tabulate(8)(index => index*2.0)
+
+val halved = weights.simd(x => (x/2).collect)
+```
+
+The sum of floats or doubles depends on the order in which they are added, and a vector loop
+adds the elements of each lane before it adds the lanes together. Its result can differ in the
+last digits from that of a loop which takes one element at a time, and from its own result on
+a machine whose registers are wider. A loop which makes such a sum therefore does not
+compile:
+
+```scala fuel
+compile
+errors show
+##
+weights.simd(x => samples.simd(y => (x*y).sum))
+```
+
+An import says that the difference is acceptable. Sums of whole numbers are exact, and need
+none:
+
+```scala
+import simdPermits.permitReassociation
+
+val product: Double = weights.simd(x => samples.simd(y => (x*y).sum))
+```
+
+```scala fuel
+run
+##
+Out.println(high.inspect)
+Out.println(lowest.inspect)
+Out.println(halved.to[List].inspect)
+Out.println(product.inspect)
+```
+
 ### Cursors and streams
 
 A [cursor](streams.md#parsing-with-a-cursor) or a stream is a source whose elements arrive
@@ -260,7 +314,8 @@ column  Operation
 column  Applies to
 column  Yields
 row  `+`, `-`, `*`, unary `-`  lanes  a lane, wrapping at the element's width
-row  `&`, `|`, `^`, `~`  lanes  a lane
+row  `/`  lanes of floats or doubles  a lane
+row  `&`, `|`, `^`, `~`  lanes of whole numbers  a lane
 row  `==`, `!=`, `<`, `<=`, `>`, `>=`  lanes  a condition
 row  `&&`, `||`, `!`  conditions  a condition
 row  `if`…`then`…`else`  a condition and two lanes  a lane, chosen element by element
@@ -297,10 +352,10 @@ several times faster than a loop written by hand. A loop which only stores a val
 from each element gains little, because the JVM turns that loop into vector instructions
 whoever writes it.
 
-A search is fast even without the Vector API. Where its condition is made of equalities and
-upper bounds, such as `byte == '"' || byte < ' '`, the ordinary loop tests eight bytes at a
-time with the arithmetic of a 64-bit word, and looks at a byte only when the test says it may
-be the one.
+A search of bytes is fast even without the Vector API. Where its condition is made of
+equalities and upper bounds, such as `byte == '"' || byte < ' '`, the ordinary loop tests
+eight bytes at a time with the arithmetic of a 64-bit word, and looks at a byte only when the
+test says it may be the one.
 
 ### The collections of a loop
 
@@ -308,8 +363,8 @@ A collection can be taken into a loop if it is `Vectorizable`. Its instance lend
 collection's storage to the loop through the same bounds-safe windows that
 [streams](streams.md) are read through, so no loop reaches outside its collections.
 
-There are instances for arrays of bytes, frozen or exclusive, and for cursors and streams of
-bytes, so a lane is a lane of bytes.
+There are instances for arrays of every primitive type, frozen or exclusive, and for cursors
+and streams of bytes.
 
 ### Related
 

@@ -18,9 +18,10 @@ jiku 2 release
 +       amortized over sixteen times the output.
 
 @ 1 0 0 159ff77368eed5f51ed30e71b7001ce0
-+   entry .spanning   lends a region over the whole of a byte array which may be read
++   entry .spanning   lends a region over the whole of an array of a primitive type which may be read
 +       For a consumer which holds an array, and not a stream or a cursor, as a SIMD loop
-+       over a `Data` does. Nothing of the array is kept once the lambda has returned.
++       over a `Data` or an array of numbers does. Nothing of the array is kept once the
++       lambda has returned.
 
 @ 1 0 0 1a8a120480bc86ed15da36eb24a8dfb6
-+   entry .spanning   lends a slate over the whole of an exclusive byte array
++   entry .spanning   lends a slate over the whole of an exclusive array of a primitive type
