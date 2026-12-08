@@ -104,7 +104,7 @@ object internal:
   // The marker which an inner binder leaves. It holds what the outermost binder needs of it:
   // the collection, its instance, and the lambda.
   def bound[collection, element, result]
-    ( source: collection, vectorizable: collection is Vectorizable by element )
+    ( source: collection, vectorizable: Vectorizable.For[collection, element] )
     ( body: Scope ?=> Lane[element] => result )
   :   result =
 
@@ -112,7 +112,7 @@ object internal:
 
   transparent inline def binding[collection, element, result]
     ( inline source:       collection,
-      inline vectorizable: collection is Vectorizable by element )
+      inline vectorizable: Vectorizable.For[collection, element] )
     ( inline body: Scope ?=> Lane[element] => result )
   :   Any =
 

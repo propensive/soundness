@@ -488,6 +488,13 @@ object Tests extends Suite("simd", m"Phalanx tests"):
             greatest == (if size == 0 then Unset else expectation(1))
       . assert(_ == List())
 
+      test(m"An array made with a literal length is taken into a loop"):
+        val squares = Array.tabulate(100)(index => index*index)
+        val doubled = Array.thaw(squares)
+        doubled.simd(x => x() = x*2)
+        (squares.simd(x => (x > 9000).count), Array.freeze(doubled).simd(_.max))
+      . assert(_ == (5, 19602))
+
       test(m"A sum of doubles is permitted by an import"):
         failures: size =>
           import simdPermits.permitReassociation

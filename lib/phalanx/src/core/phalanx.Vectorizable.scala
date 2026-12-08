@@ -124,4 +124,8 @@ object Vectorizable:
 
       recur()
 
+  // The instance which a binder asks for: one for the collection's type, or for a type which
+  // that one refines, as an array made with a literal length refines `Array` by being `Sized`.
+  type For[collection, element] = Vectorizable { type Self >: collection; type Operand = element }
+
 trait Vectorizable extends Typeclass, Operable

@@ -34,7 +34,6 @@ package phalanx
 
 import scala.compiletime.summonFrom
 
-import prepositional.*
 import zephyrine.*
 
 // The binder. It takes one collection into a loop and names one of its elements, as a `Lane`,
@@ -54,7 +53,7 @@ import zephyrine.*
 // is lent to the loop, since the instance's `entrust` takes an exclusive reference.
 extension [collection](inline source: collection)
   transparent inline def simd[element, result]
-    ( using inline vectorizable: collection is Vectorizable by element )
+    ( using inline vectorizable: Vectorizable.For[collection, element] )
     ( inline body: phalanx.internal.Scope ?=> Lane[element] => result )
   :   Any =
 
