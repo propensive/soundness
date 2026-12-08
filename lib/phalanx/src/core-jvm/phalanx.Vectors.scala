@@ -146,6 +146,20 @@ object Vectors:
       case Value.Constant(index) => List.at(constants, index)
       case Value.Extra(slot)     => List.at(lanes, List.size(lanes) - 1 - slot)
 
+      case Value.Shifted(shift, inner, places) =>
+        val operand = vector(inner, lanes, constants)
+        val count: Expr[Long] = Expr(places.toLong)
+
+        shift match
+          case protointernal.Shift.Left =>
+            '{$operand.lanewise(VectorOperators.LSHL.nn, $count).nn}
+
+          case protointernal.Shift.Right =>
+            '{$operand.lanewise(VectorOperators.ASHR.nn, $count).nn}
+
+          case protointernal.Shift.Logical =>
+            '{$operand.lanewise(VectorOperators.LSHR.nn, $count).nn}
+
       case Value.Binary(operator, left0, right0) =>
         val left = vector(left0, lanes, constants)
         val right = vector(right0, lanes, constants)
@@ -228,12 +242,7 @@ object Vectors:
       case Condition.Inversion(inner) =>
         '{${mask(inner, lanes, constants)}.not().nn}
 
-  // How many bits an element of a kind is.
-  private def width(kind: Kind): Int = kind match
-    case Kind.Bytes                => 8
-    case Kind.Shorts               => 16
-    case Kind.Ints | Kind.Floats   => 32
-    case Kind.Longs | Kind.Doubles => 64
+  private def width(kind: Kind): Int = protointernal.width(kind)
 
   // How many elements a preferred vector of a kind holds.
   private def capacity(kind: Kind)(using Quotes): Expr[Int] = kind match
@@ -735,9 +744,16 @@ object Vectors:
                 val bits = '{${confined(mask(locating.condition, lanes, constants))}.toLong()}
                 List('{phalanx.internal.scatter($bits, $base + $position, $target, $found)})
 
+            // The bits of this vector's mask are the bits of its elements in the map.
+            val marked: List[Expr[Unit]] = plan.charted.lay(List()): charting =>
+              charting.target.lay(List()): target =>
+                val bits = '{${confined(mask(charting.condition, lanes, constants))}.toLong()}
+                List('{phalanx.internal.imprint($bits, $base + $position, $target)})
+
             protointernal.sequence:
               List.concat
-                ( List.concat(writes(plan.stores, values, guards), placed),
+                ( List.concat
+                    ( writes(plan.stores, values, guards), List.concat(placed, marked) ),
                   updates(plan.reductions, accumulators, vectors) )
 
     // Whether there is another whole vector to take. A loop which reads neighbors ahead of

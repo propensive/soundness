@@ -464,6 +464,63 @@ object Tests extends Suite("simd", m"Phalanx tests"):
           found.to[List] == places(size)(index => (index%7)*0.5 >= 2.5)
       . assert(_ == List())
 
+    suite(m"Shifts and bitmaps"):
+      test(m"The bits of a byte are shifted within the byte"):
+        failures: size =>
+          val up: Array[Byte]^ = fresh(1, size)
+          val down: Array[Byte]^ = fresh(1, size)
+          val signed: Array[Byte]^ = fresh(1, size)
+          up.simd(byte => byte() = byte << 2)
+          down.simd(byte => byte() = byte >>> 4)
+          signed.simd(byte => byte() = byte >> 3)
+
+          Array.freeze(up).to[List] == expected(size)(one(_) << 2) &&
+            Array.freeze(down).to[List] == expected(size)(index => (one(index) & 0xff) >>> 4) &&
+            Array.freeze(signed).to[List] == expected(size)(one(_) >> 3)
+      . assert(_ == List())
+
+      test(m"The bits of an int are shifted as an int's are"):
+        failures: size =>
+          def int(index: Int): Int = index*0x9e3779b9 - 7
+          val ints: Array[Int]^{} = Array.tabulate(size)(int(_))
+
+          ints.simd(x => ((x >>> 5) ^ (x >> 7) ^ (x << 3)).sweep).to[List] ==
+            Array.tabulate(size)(index => (int(index) >>> 5) ^ (int(index) >> 7) ^ (int(index) << 3))
+            . to[List]
+      . assert(_ == List())
+
+      test(m"A pattern of bits is shifted"):
+        failures: size =>
+          val patterns: Array[B8]^{} = Array.tabulate(size)(index => one(index).bits)
+
+          patterns.simd(x => ((x >>> 4) == 0x0f).count) ==
+            tally(size)(index => ((one(index) & 0xff) >>> 4) == 0x0f)
+      . assert(_ == List())
+
+      test(m"The bitmap of the elements which satisfy a condition"):
+        failures: size =>
+          val bits: Array[B64]^{} = data(1, size).simd(byte => (byte > 40).bitmap)
+
+          def word(start: Int, index: Int, bits: Long): Long =
+            if index >= 64 || start + index >= size then bits
+            else word(start, index + 1, if one(start + index) > 40 then bits | (1L << index) else bits)
+
+          bits.to[List] == Array.tabulate((size + 63)/64)(index => B64(word(index*64, 0, 0L))).to[List]
+      . assert(_ == List())
+
+      test(m"The bitmap of every element, and of none"):
+        failures: size =>
+          val every: Array[B64]^{} = data(1, size).simd(byte => (byte == byte).bitmap)
+          val none: Array[B64]^{} = data(1, size).simd(byte => (byte != byte).bitmap)
+
+          def full(index: Int): Long =
+            val left: Int = size - index*64
+            if left >= 64 then -1L else (1L << left) - 1L
+
+          every.to[List] == Array.tabulate((size + 63)/64)(index => B64(full(index))).to[List] &&
+            none.to[List] == Array.tabulate((size + 63)/64)(index => B64(0L)).to[List]
+      . assert(_ == List())
+
     suite(m"Index lanes"):
       test(m"The index numbers the elements of a collection"):
         failures: size =>
@@ -1503,6 +1560,20 @@ object Tests extends Suite("simd", m"Phalanx tests"):
           val patterns: Array[B8]^{} = Array.tabulate(8)(index => index.toByte.bits)
           patterns.simd(x => (x == x.index).count)
         . map(_.message.toString.contains("a pattern of bits is not a number"))
+      . assert(_ == List(true))
+
+      test(m"A lane is shifted by a number written in the loop, within its width"):
+        demilitarize:
+          val places: Int = 3
+          data(1, 8).simd(byte => ((byte << 9) == 0).count)
+          data(1, 8).simd(byte => ((byte << places) == 0).count)
+        . map(_.message.toString.contains("from nought to 7"))
+      . assert(_ == List(true, true))
+
+      test(m"The bitmap of a source which arrives in parts is not made"):
+        demilitarize:
+          cursor(1, 8, 4).simd(byte => (byte == 0).bitmap)
+        . map(_.message.toString.contains("cannot be made into an array"))
       . assert(_ == List(true))
 
       test(m"The lambda of a duct cannot use the index"):

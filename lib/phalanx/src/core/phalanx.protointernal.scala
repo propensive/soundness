@@ -88,6 +88,10 @@ object protointernal:
     case Complement(value: Value)
     case Blend(condition: Condition, affirmative: Value, negative: Value)
 
+    // The bits of each element moved up or down by a number of places which is written in
+    // the loop.
+    case Shifted(shift: Shift, value: Value, places: Int)
+
     // A lane of which only the elements which satisfy a condition are there. It is only ever
     // the whole of what is reduced, swept or stored.
     case Filtered(value: Value, condition: Condition)
@@ -103,6 +107,11 @@ object protointernal:
     // The distance is an expression of the lambda's until the loop evaluates it, once, and
     // a value after.
     case Neighbor(lane: Int, shift: Expr[Int])
+
+  // Which way an element's bits are moved: up; down, with the sign bit kept in the places
+  // left empty; or down, with noughts there.
+  enum Shift:
+    case Left, Right, Logical
 
   enum Condition:
     case Compare(comparison: Comparison, left: Value, right: Value)
@@ -136,6 +145,11 @@ object protointernal:
     ( condition: Condition,
       slot:      Int                                      = 0,
       target:    Optional[Expr[scala.Array[Ordinal]^]]    = Unset )
+
+  // The map of the elements which satisfy a condition, which a loop gives as an array of
+  // words of sixty-four bits: a bit for each element, the lowest of each word first.
+  case class Charting
+    ( condition: Condition, target: Optional[Expr[scala.Array[hypotenuse.B64]^]] = Unset )
 
   // The condition by which a value is filtered, if it is.
   def sifted(value: Value): Optional[Condition] = value match
@@ -191,7 +205,8 @@ object protointernal:
       // underneath, but a `Broadcastable` type of that form; and whether its order is that of
       // unsigned numbers.
       lane:       Optional[Type] = Unset,
-      unsigned:   Boolean        = false )
+      unsigned:   Boolean        = false,
+      charted:    Optional[Charting] = Unset )
 
   // A local variable of the generated code: how it is read, and how it is assigned.
   class Variable[value](val read: Expr[value], val assign: Expr[value] => Expr[Unit])
@@ -215,6 +230,7 @@ object protointernal:
     var tuple: Boolean = false
     var swept: Optional[Value] = Unset
     var located: Optional[Condition] = Unset
+    var charted: Optional[Condition] = Unset
     var extras: List[Extra] = List()
     var laneType: Optional[Type] = Unset
     var unsigned: Boolean = false
@@ -491,6 +507,36 @@ object protointernal:
           extras = List.append(extras, Extra.Neighbor(source, shift))
           Value.Extra(List.size(extras) - 1)
 
+        case Term.Apply(Term.Select(receiver, name), count)
+        if laned(receiver) && (name.s == "<<" || name.s == ">>" || name.s == ">>>") =>
+          val operand: Value = whole(receiver)
+
+          val sort: Kind = kind.or:
+            halt(151, 1, m"this loop over lanes has no collection", stripped.position)
+
+          if floating(sort) then
+            val message = m"lanes of floats and doubles have no bitwise operations"
+            halt(151, 4, message, stripped.position)
+
+          val places: Int = strip(count) match
+            case Term.Literal(value: Int) if value >= 0 && value < width(sort) =>
+              value
+
+            case _ =>
+              val message =
+                m"""
+                  a lane of ${plural(sort)} is shifted by a number of places which is written
+                  in the loop, from nought to ${width(sort) - 1}
+                """
+
+              halt(151, 3, message, count.position)
+
+          val shift: Shift =
+            if name.s == "<<" then Shift.Left else if name.s == ">>" then Shift.Right
+            else Shift.Logical
+
+          Value.Shifted(shift, operand, places)
+
         // Every lane of a loop is at the same position, so whose index it is does not matter.
         case Term.Select(receiver, name) if laned(receiver) && name.s == "index" =>
           numeric(stripped)
@@ -766,6 +812,17 @@ object protointernal:
         located = condition(receiver)
         Unset
 
+      case Term.Select(receiver, name) if masked(receiver) && name.s == "bitmap" =>
+        if sequential then
+          val message =
+            m"the bitmap of a source which arrives in parts cannot be made into an array"
+
+          halt(151, 7, message, term.position)
+
+        reduce(List(), false, term)
+        charted = condition(receiver)
+        Unset
+
       case other =>
         if statement(other, Unset) then Unset else reduction(other).lay(several(other)): found =>
           reduce(List(found), false, other)
@@ -973,7 +1030,7 @@ object protointernal:
     Plan
       ( sort, written(binders, 0), constants, stores, List.concat(reductions, counts(reductions)),
         List.size(reductions), tuple, sequential, swept, permit, dispatch,
-        located.let(Locating(_)), extras, Unset, laneType, unsigned )
+        located.let(Locating(_)), extras, Unset, laneType, unsigned, charted.let(Charting(_)) )
 
   // What is known of a kind: the type of its elements; the type of a variable wide enough
   // to accumulate them in, which for bytes and shorts is `Int`, as their arithmetic is; and
@@ -993,6 +1050,54 @@ object protointernal:
     case Kind.Doubles                         => Type[Double]
 
   def floating(kind: Kind): Boolean = kind == Kind.Floats || kind == Kind.Doubles
+
+  // How many bits an element of a kind is.
+  def width(kind: Kind): Int = kind match
+    case Kind.Bytes                => 8
+    case Kind.Shorts               => 16
+    case Kind.Ints | Kind.Floats   => 32
+    case Kind.Longs | Kind.Doubles => 64
+
+  // An element with its bits moved, within the width of its kind: a byte or a short is
+  // shifted as the bits it has, and not as the `Int` which Scala would make of it first.
+  def shifted(kind: Kind, shift: Shift, term: Term, places: Int)(using Quotes): Term =
+    val count: Expr[Int] = Expr(places)
+
+    kind match
+      case Kind.Bytes =>
+        val byte = term.narrow[Byte].expr
+
+        shift match
+          case Shift.Left    => '{($byte << $count).toByte}.untyped
+          case Shift.Right   => '{($byte >> $count).toByte}.untyped
+          case Shift.Logical => '{(($byte & 0xff) >>> $count).toByte}.untyped
+
+      case Kind.Shorts =>
+        val short = term.narrow[Short].expr
+
+        shift match
+          case Shift.Left    => '{($short << $count).toShort}.untyped
+          case Shift.Right   => '{($short >> $count).toShort}.untyped
+          case Shift.Logical => '{(($short & 0xffff) >>> $count).toShort}.untyped
+
+      case Kind.Ints =>
+        val int = term.narrow[Int].expr
+
+        shift match
+          case Shift.Left    => '{$int << $count}.untyped
+          case Shift.Right   => '{$int >> $count}.untyped
+          case Shift.Logical => '{$int >>> $count}.untyped
+
+      case Kind.Longs =>
+        val long = term.narrow[Long].expr
+
+        shift match
+          case Shift.Left    => '{$long << $count}.untyped
+          case Shift.Right   => '{$long >> $count}.untyped
+          case Shift.Logical => '{$long >>> $count}.untyped
+
+      case _ =>
+        term
 
   private def plural(kind: Kind): Text = kind match
     case Kind.Bytes   => "bytes".tt
@@ -1160,6 +1265,8 @@ object protointernal:
 
         else if found.located.present then
           '{${assemble[element, phalanx.internal.Located](found)}.array}.untyped.narrow[Any]
+        else if found.charted.present then
+          '{${assemble[element, phalanx.internal.Charted](found)}.array}.untyped.narrow[Any]
         else
           yielded[element].absolve match
             case '[result] =>
@@ -1341,6 +1448,9 @@ object protointernal:
       case Value.Extra(_) =>
         ()
 
+      case Value.Shifted(_, inner, _) =>
+        read(inner)
+
       case Value.Binary(_, left, right) =>
         read(left)
         read(right)
@@ -1381,6 +1491,7 @@ object protointernal:
       store.condition.let(tested(_))
 
     plan.located.let(_.condition).let(tested(_))
+    plan.charted.let(_.condition).let(tested(_))
 
     List.iterator(plan.reductions).foreach:
       case Reduction.Sum(inner)     => read(inner)
@@ -1649,6 +1760,10 @@ object protointernal:
       case Value.Constant(index) => List.at(constants, index)
       case Value.Extra(slot)     => List.at(lanes, List.size(lanes) - 1 - slot)
 
+      case Value.Shifted(shift, inner, places) =>
+        shifted(kind, shift, scalar(kind, inner, lanes, constants).untyped, places)
+        . narrow[element].expr
+
       case Value.Binary(operator, left0, right0) =>
         val left = scalar(kind, left0, lanes, constants).untyped
         val right = scalar(kind, right0, lanes, constants).untyped
@@ -1898,9 +2013,20 @@ object protointernal:
 
               List(place)
 
+          // The bit of an element which is being mapped is set if it satisfies the condition.
+          val marked: List[Expr[Unit]] = plan.charted.lay(List()): charting =>
+            charting.target.lay(List()): target =>
+              val mark: Expr[Unit] =
+                ' {
+                    if ${test(kind, charting.condition, lanes, constants)}
+                    then phalanx.internal.imprint(1L, $base + $index, $target)
+                  }
+
+              List(mark)
+
           sequence:
             List.concat
-              ( List.concat(writes(plan.stores, values, guards), placed),
+              ( List.concat(writes(plan.stores, values, guards), List.concat(placed, marked)),
                 updates(plan.reductions, accumulators) )
 
   // What the loop gives, from what it has accumulated over `length` elements.
@@ -2386,7 +2512,26 @@ object protointernal:
 
       // The positions of the elements which satisfy a condition are counted by one
       // run of the loop, and written by a second into an array of that length.
-      def plain: Expr[result] = plan.located.lay(unswept): locating =>
+      // The map of the elements which satisfy a condition is made in one run of the loop,
+      // in an array of as many words as hold a bit for each of its elements.
+      def unlocated: Expr[result] = plan.charted.lay(unswept): charting =>
+        val built: Expr[phalanx.internal.Charted] =
+          ' {
+              phalanx.internal.chart($length): bits =>
+                $ {
+                    kernels[element, Unit]
+                      ( plan.copy(charted = charting.copy(target = 'bits)),
+                        arrays,
+                        targets,
+                        offsets,
+                        length,
+                        constants )
+                  }
+            }
+
+        built.untyped.narrow[result].expr
+
+      def plain: Expr[result] = plan.located.lay(unlocated): locating =>
         val count: List[Reduction] = List(Reduction.Count(locating.condition))
         val counting = plan.copy(reductions = count, visible = 1, located = Unset)
 

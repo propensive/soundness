@@ -33,6 +33,7 @@
 package phalanx
 
 import denominative.*
+import hypotenuse.*
 import vacuous.*
 
 // What a comparison of lanes gives: one truth for each lane. Like a `Lane`, it exists only to
@@ -58,3 +59,8 @@ sealed abstract class Mask:
   // The position of every element for which the mask holds, in order, as a collection of
   // their own. Like a swept lane, it can only be the whole of what the lambda gives.
   def positions: Array[Ordinal]^{}
+
+  // The map of the elements for which the mask holds: a bit for each element of the loop, set
+  // where it does, sixty-four to a word, the lowest bit of each word first. It can only be the
+  // whole of what the lambda gives.
+  def bitmap: Array[B64]^{}

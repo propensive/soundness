@@ -90,6 +90,14 @@ sealed abstract class Lane[element]:
   def unary_- : Lane[element]
   def unary_~ : Lane[element]
 
+  // The bits of each element moved up or down by a number of places, which is written in the
+  // loop: `x >>> 4`. They are moved within the element's own width, so the upper half of a
+  // byte moved down is its lower half, and nothing else. `>>` keeps the sign bit in the places
+  // left empty, and `>>>` leaves noughts there.
+  def << (places: Int): Lane[element]
+  def >> (places: Int): Lane[element]
+  def >>> (places: Int): Lane[element]
+
   def == (right: Lane.Operand[element]): Mask
   def != (right: Lane.Operand[element]): Mask
   def < (right: Lane.Operand[element]): Mask

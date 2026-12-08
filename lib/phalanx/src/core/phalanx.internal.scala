@@ -34,6 +34,7 @@ package phalanx
 
 import anticipation.*
 import denominative.*
+import hypotenuse.*
 import prepositional.*
 import rudiments.*
 import zephyrine.*
@@ -131,6 +132,27 @@ object internal:
     if bits != 0L then
       target(count) = Ordinal.zerary(origin + java.lang.Long.numberOfTrailingZeros(bits))
       scatter(bits & (bits - 1L), origin, target, count + 1)
+
+  // How the map of what a loop found leaves it, as a swept lane does.
+  final class Charted(val array: Array[B64]^{})
+
+  // An array of as many words as hold a bit for each of `length` elements, all clear, for a
+  // loop to set bits in, frozen once the loop has done.
+  def chart(length: Int)(fill: scala.Array[B64]^ => Unit): Charted =
+    val array: Array[B64]^ = Array.allocate[B64]((length + 63)/64)
+    fill(array.raw)
+    Charted(Array.freeze(array))
+
+  // Sets bits in a map: those of `bits`, of which the lowest is the bit of the element at
+  // `position`. They may fall across two words.
+  def imprint(bits: Long, position: Int, target: scala.Array[B64]^): Unit =
+    if bits != 0L then
+      val word: Int = position >>> 6
+      val shift: Int = position & 63
+      target(word) = target(word) | B64(bits << shift)
+
+      if shift != 0 && (bits >>> (64 - shift)) != 0L
+      then target(word + 1) = target(word + 1) | B64(bits >>> (64 - shift))
 
   // A window of bytes as a collection of a loop: one of Zephyrine's windows, a `Region` or a
   // `Slate`, together with the interval of it which was lent with it. Zephyrine keeps the two
