@@ -34,6 +34,8 @@ package phalanx
 
 import soundness.*
 
+import zephyrine.{Region, Slate}
+
 // Every loop is checked against the same computation made one element at a time from the
 // function which generated the data, and at every length from none to several vectors' worth,
 // so that the whole vectors, the elements left over, and the loops which have neither are all
@@ -875,6 +877,49 @@ object Tests extends Suite("simd", m"Phalanx tests"):
           found == earliest(size)(one(_) == 100) && rest == found.lay(0)(size - _.n0)
       . assert(_ == List())
 
+    suite(m"Windows"):
+      test(m"A loop over a region which was lent with its interval"):
+        failures: size =>
+          Region.spanning[Byte, Int](data(1, size)): region =>
+            range => region.simd(range)(byte => (byte > 40).count)
+          . ==(tally(size)(one(_) > 40))
+      . assert(_ == List())
+
+      test(m"A search of the window which a cursor lends"):
+        partwise: (size, part) =>
+          val source = cursor(1, size, part)
+
+          val found: Optional[Ordinal] =
+            if !source.more then Unset else source.lend[Optional[Ordinal]]: region =>
+              range => region.simd(range)(byte => (byte == 100).first)
+
+          // Only the first part is searched, which is what the cursor has when it is asked.
+          found == earliest(size.min(part))(one(_) == 100)
+      . assert(_ == List())
+
+      test(m"A region is read into a slate"):
+        failures: size =>
+          val copy: Array[Byte]^ = Array.allocate[Byte](size)
+
+          Region.spanning[Byte, Unit](data(1, size)): region =>
+            range =>
+              Slate.spanning[Byte, Unit](copy): slate =>
+                space => region.simd(range)(x => slate.simd(space)(y => y() = x*2 + 1))
+
+          Array.freeze(copy).to[List] == expected(size)(one(_)*2 + 1)
+      . assert(_ == List())
+
+      test(m"A slate may be read as well as stored into"):
+        failures: size =>
+          val bytes: Array[Byte]^ = fresh(1, size)
+
+          Slate.spanning[Byte, Unit](bytes): slate =>
+            space => slate.simd(space)(byte => if byte < 0 then byte() = -byte)
+
+          Array.freeze(bytes).to[List] ==
+            expected(size)(index => if one(index) < 0 then -one(index) else one(index))
+      . assert(_ == List())
+
     suite(m"Ducts"):
       test(m"A duct made from a lambda transforms every element of a stream"):
         partwise: (size, part) =>
@@ -988,6 +1033,13 @@ object Tests extends Suite("simd", m"Phalanx tests"):
       test(m"A source which arrives in parts cannot be stored into"):
         demilitarize:
           cursor(1, 8, 4).simd(byte => byte() = 0)
+        . map(_.message.toString.contains("cannot be stored into"))
+      . assert(_ == List(true))
+
+      test(m"A region cannot be stored into"):
+        demilitarize:
+          Region.spanning[Byte, Unit](data(1, 8)): region =>
+            range => region.simd(range)(byte => byte() = 0)
         . map(_.message.toString.contains("cannot be stored into"))
       . assert(_ == List(true))
 

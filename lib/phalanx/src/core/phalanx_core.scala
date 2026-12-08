@@ -34,6 +34,9 @@ package phalanx
 
 import scala.compiletime.summonFrom
 
+import anticipation.*
+import denominative.*
+import prepositional.*
 import zephyrine.*
 
 // The binder. It takes one collection into a loop and names one of its elements, as a `Lane`,
@@ -68,6 +71,28 @@ extension [collection](inline source: collection)
 
       case _ =>
         phalanx.internal.binding[collection, element, result](source, vectorizable, backend)(body)
+
+// The binder for a window of bytes which has been lent: a `Region` with the interval of it
+// which may be read, as a cursor, a stream or a duct lends. The window is one more kind of
+// collection, which a loop can read and cannot store into.
+extension (region: Region[Data])
+  transparent inline def simd[result](range: Interval in region.type)
+    ( using inline backend: SimdBackend )
+    ( inline body: phalanx.internal.Scope ?=> Lane[Byte] => result )
+  :   Any =
+
+    phalanx.Window.Reading(region)(range).simd[Byte, result](body)
+
+// The binder for a window of bytes which has been lent to be written: a `Slate` with the
+// interval of it which may be, as a duct is given for its output. A loop can store into it.
+extension (slate: Slate[Data])
+  @targetName("simdSlate")
+  transparent inline def simd[result](space: Interval in slate.type)
+    ( using inline backend: SimdBackend )
+    ( inline body: phalanx.internal.Scope ?=> Lane[Byte] => result )
+  :   Any =
+
+    phalanx.Window.Writing(slate)(space).simd[Byte, result](body)
 
 // A duct made from a lambda: a stage of a stream, each element of whose output is what the
 // lambda makes of the element at the same place in its input. The lambda is read as a loop
