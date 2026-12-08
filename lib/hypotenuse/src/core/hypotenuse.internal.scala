@@ -70,6 +70,10 @@ object internal:
   opaque type F64 <: AnyVal = Double
   opaque type F32 <: AnyVal = Float
 
+  // An IEEE 754 binary16 number, held as its sixteen bits: no primitive is one. Its arithmetic
+  // is done on the floats which its values are, and the result made a binary16 number again.
+  opaque type F16 <: AnyVal = Short
+
   object F64:
     final val Min: F64 = Double.MinValue
     final val Max: F64 = Double.MaxValue
@@ -417,6 +421,163 @@ object internal:
 
     object S8Conversion extends Widening[S8]:
       def apply(value: S8): F32 = value.toFloat
+
+    inline given s8Conversion: S8Conversion.type = S8Conversion
+
+  object F16:
+    // The most negative of the finite numbers, and the greatest: 65504, either way.
+    final val Min: F16 = 0xfbff.toShort
+    final val Max: F16 = 0x7bff.toShort
+
+    // The float which a number is, exactly, and the number nearest to a float or a double.
+    // These are not inline, though the operations below which use them are: an operation
+    // inlined into other code would otherwise have to reach the conversions, which belong
+    // to this package alone, from there.
+    def widen(f16: F16): Float = Binary16Float.widen(f16)
+    def narrow(float: Float): F16 = Binary16Float.narrow(float)
+    def narrow(double: Double): F16 = Binary16.narrow(double)
+
+    // The next number above one, and the next below: the bits of a positive number are in
+    // the order of the numbers they are, and those of a negative one in the reverse of it.
+    def after(f16: F16): F16 =
+      val bits: Int = f16 & 0xffff
+      val magnitude: Int = bits & 0x7fff
+
+      if magnitude > 0x7c00 || bits == 0x7c00 then f16
+      else if magnitude == 0 then 1.toShort
+      else if bits < 0x8000 then (bits + 1).toShort
+      else (bits - 1).toShort
+
+    def before(f16: F16): F16 = (after((f16 ^ 0x8000).toShort) ^ 0x8000).toShort
+
+    // The distance from a number to the next of greater magnitude: two to the power of ten
+    // less than its exponent, and never less than the least positive number.
+    def unit(f16: F16): F16 =
+      val field: Int = (f16 & 0x7c00) >>> 10
+
+      if field == 0x1f then (if (f16 & 0x03ff) == 0 then 0x7c00.toShort else f16)
+      else if field == 0 then 1.toShort
+      else if field <= 10 then (1 << (field - 1)).toShort
+      else ((field - 10) << 10).toShort
+
+    // The instances are objects, named by their singleton types, as `F32`'s are. The sum,
+    // difference, product and quotient of two floats which are binary16 numbers, made a
+    // binary16 number, is the binary16 number nearest to the exact result: a float has
+    // enough bits beyond those of a binary16 number that rounding twice is rounding once.
+    object Addition extends Arithmetic.Addition[F16, [result] =>> result]:
+      inline def add(left: F16, right: F16): F16 = narrow(widen(left) + widen(right))
+
+    object Subtraction extends Arithmetic.Subtraction[F16, [result] =>> result]:
+      inline def subtract(left: F16, right: F16): F16 = narrow(widen(left) - widen(right))
+
+    object Multiplication extends Arithmetic.Multiplication[F16, [result] =>> result]:
+      inline def multiply(left: F16, right: F16): F16 = narrow(widen(left)*widen(right))
+
+    object Division extends Arithmetic.Division[F16, [result] =>> result]:
+      inline def divide(left: F16, right: F16): F16 = narrow(widen(left)/widen(right))
+
+    object Negation extends Negatable:
+      type Self = F16
+      type Result = F16
+
+      inline def negate(operand: F16): F16 = (operand ^ 0x8000).toShort
+
+    given addable: Addition.type = Addition
+    given subtractable: Subtraction.type = Subtraction
+    given multiplicable: Multiplication.type = Multiplication
+    given divisible: Division.type = Division
+    given negatable: Negation.type = Negation
+
+    // A conversion into `F16` which also carries the arithmetic on a `F16` with a value of the
+    // type it converts, as `F32.Widening` does. Only the eight-bit whole numbers are exactly
+    // binary16 numbers, every one of them, so only they convert.
+    trait Widening[right] extends Conversion[right, F16]:
+      object Addition extends Addable:
+        type Self = F16
+        type Operand = right
+        type Result = F16
+
+        inline def add(left: F16, right: right): F16 =
+          narrow(widen(left) + widen(Widening.this(right)))
+
+      object Subtraction extends Subtractable:
+        type Self = F16
+        type Operand = right
+        type Result = F16
+
+        inline def subtract(left: F16, right: right): F16 =
+          narrow(widen(left) - widen(Widening.this(right)))
+
+      object Multiplication extends Multiplicable:
+        type Self = F16
+        type Operand = right
+        type Result = F16
+
+        inline def multiply(left: F16, right: right): F16 =
+          narrow(widen(left)*widen(Widening.this(right)))
+
+      object Division extends Divisible:
+        type Self = F16
+        type Operand = right
+        type Result = F16
+
+        inline def divide(left: F16, right: right): F16 =
+          narrow(widen(left)/widen(Widening.this(right)))
+
+    transparent inline given addableWidening: [right] => (widening: Widening[right])
+    =>  F16 is Addable by right to F16 =
+      widening.Addition
+
+    transparent inline given subtractableWidening: [right] => (widening: Widening[right])
+    =>  F16 is Subtractable by right to F16 =
+      widening.Subtraction
+
+    transparent inline given multiplicableWidening: [right] => (widening: Widening[right])
+    =>  F16 is Multiplicable by right to F16 =
+      widening.Multiplication
+
+    transparent inline given divisibleWidening: [right] => (widening: Widening[right])
+    =>  F16 is Divisible by right to F16 =
+      widening.Division
+
+    // Equality is of the bits, since a binary16 number is held as its bits and not as a
+    // primitive floating-point number: so a NaN is equal to itself, and nought is not equal
+    // to negative nought. The order is that of the numbers, in which neither is so.
+    inline given canEqual: CanEqual[F16, F16] = CanEqual.derived
+
+    inline given orderable: F16 is Orderable:
+      inline def compare
+        ( inline left:        F16,
+          inline right:       F16,
+          inline strict:      Boolean,
+          inline greaterThan: Boolean )
+      :   Boolean =
+
+        inline if greaterThan
+        then
+          inline if strict then widen(left) > widen(right) else widen(left) >= widen(right)
+        else
+          inline if strict then widen(left) < widen(right) else widen(left) <= widen(right)
+
+    inline def apply(inline sign: Boolean, inline exponent: B8, inline mantissa: B16): F16 =
+      ((if sign then 0x8000 else 0) | ((exponent & 0x1f) << 10) | (mantissa & 0x03ff)).toShort
+
+    inline def apply(inline bits: B16): F16 = bits
+    inline def apply(inline float: Float): F16 = narrow(float)
+    inline def apply(inline double: Double): F16 = narrow(double)
+
+    object ByteConversion extends Widening[Byte]:
+      def apply(value: Byte): F16 = narrow(value.toFloat)
+
+    inline given byteConversion: ByteConversion.type = ByteConversion
+
+    object U8Conversion extends Widening[U8]:
+      def apply(value: U8): F16 = narrow(JByte.toUnsignedInt(value).toFloat)
+
+    inline given u8Conversion: U8Conversion.type = U8Conversion
+
+    object S8Conversion extends Widening[S8]:
+      def apply(value: S8): F16 = narrow(value.toFloat)
 
     inline given s8Conversion: S8Conversion.type = S8Conversion
 
@@ -1572,6 +1733,79 @@ object internal:
 
     @targetName("predecessorF32")
     inline def predecessor: F32 = Math.nextDown(float)
+
+  extension (f16: F16)
+    @targetName("floatF16")
+    inline def float: Float = F16.widen(f16)
+
+    @targetName("doubleF16")
+    inline def double: Double = F16.widen(f16).toDouble
+
+    @targetName("powerF16")
+    inline infix def ** (exponent: Conversion.into[F16]): F16 =
+      F16.narrow(math.pow(F16.widen(f16).toDouble, F16.widen(exponent).toDouble))
+
+    @targetName("absF16")
+    inline def abs: F16 = (f16 & 0x7fff).toShort
+
+    @targetName("sqrtF16")
+    inline def sqrt: F16 = F16.narrow(math.sqrt(F16.widen(f16).toDouble))
+
+    @targetName("cbrtF16")
+    inline def cbrt: F16 = F16.narrow(math.cbrt(F16.widen(f16).toDouble))
+
+    @targetName("ceilingF16")
+    inline def ceiling: F16 = F16.narrow(math.ceil(F16.widen(f16).toDouble))
+
+    @targetName("floorF16")
+    inline def floor: F16 = F16.narrow(math.floor(F16.widen(f16).toDouble))
+
+    // The exponent of a number: one less than that of the least normal number, for nought
+    // and for a subnormal one, and one more than the greatest, for an infinity and a NaN.
+    @targetName("exponentF16")
+    inline def exponent: Int = ((f16 & 0x7c00) >>> 10) - 15
+
+    @targetName("incrementF16")
+    inline def increment: F16 = F16.after(f16)
+
+    @targetName("decrementF16")
+    inline def decrement: F16 = F16.before(f16)
+
+    @targetName("roundF16")
+    inline def round: Long = math.round(F16.widen(f16))
+
+    @targetName("scalbF16")
+    inline def scalb(inline scale: Int): F16 =
+      F16.narrow(math.scalb(F16.widen(f16).toDouble, scale))
+
+    @targetName("signumF16")
+    inline def signum: -1.0F | 0.0F | 1.0F =
+      math.signum(F16.widen(f16)).asInstanceOf[-1.0F | 0.0F | 1.0F]
+
+    @targetName("ulpF16")
+    inline def ulp: F16 = F16.unit(f16)
+
+    // The bits of a number, of which every NaN has the same; and as they are.
+    @targetName("bitsF16")
+    inline def bits: B16 = if (f16 & 0x7fff) > 0x7c00 then 0x7e00.toShort else f16
+
+    @targetName("rawBitsF16")
+    inline def rawBits: B16 = f16
+
+    @targetName("finiteF16")
+    inline def finite: Boolean = (f16 & 0x7c00) != 0x7c00
+
+    @targetName("infiniteF16")
+    inline def infinite: Boolean = (f16 & 0x7fff) == 0x7c00
+
+    @targetName("nanF16")
+    inline def nan: Boolean = (f16 & 0x7fff) > 0x7c00
+
+    @targetName("successorF16")
+    inline def successor: F16 = F16.after(f16)
+
+    @targetName("predecessorF16")
+    inline def predecessor: F16 = F16.before(f16)
 
   extension (u64: U64)
     @targetName("bitsU64")

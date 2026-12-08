@@ -2590,6 +2590,12 @@ object hyperbole extends Library:
 
 object hypotenuse extends Library:
   object core extends Component(anticipation.opaque, contingency.core, distillate.core):
+    // `F16` is converted to and from a float by `java.lang.Float`, where it can do that: on the
+    // JVM and on Scala Native. Scala.js has no such methods, and compiles a variant which
+    // does the same with the bits (the split zephyrine makes for `WordLoad`).
+    override def sources = Task.Sources(moduleDir, moduleDir / os.up / "core-jvm")
+    override def jsSources = Task.Sources(moduleDir, moduleDir / os.up / "core-portable")
+    override def nativeSources = Task.Sources(moduleDir, moduleDir / os.up / "core-jvm")
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object check extends Component(core):
