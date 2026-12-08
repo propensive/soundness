@@ -172,6 +172,62 @@ sums.simd: x =>
 val sevens: Data = ones.simd(x => twos.simd(y => (x + y*3).collect))
 ```
 
+### Cursors and streams
+
+A [cursor](streams.md#parsing-with-a-cursor) or a stream is a source whose elements arrive
+in parts. A loop over one runs across the parts as if they were one collection, and what it
+has accumulated is carried from each part to the next:
+
+```scala
+val lines: Data = t"To be, or not to be,\nthat is the question:\n".in[Data]
+
+val newlines: Int = lines.stream.simd(byte => (byte == '\n').count)
+```
+
+A loop which only searches reads no further than it must. It stops at the element which
+settles it, and leaves the source there, so a search of a cursor is a way of moving it:
+
+```scala
+val cursor = Cursor(lines)
+val pause: Optional[Ordinal] = cursor.simd(byte => (byte == ',').first)
+val place: Ordinal = cursor.position
+```
+
+```scala fuel
+run
+##
+Out.println(newlines.inspect)
+Out.println(pause.inspect)
+Out.println(place.inspect)
+```
+
+A position is counted from where the source stood when the loop began. Nothing after the
+element found is asked of the source, which matters to a parser reading from a connection
+whose other end is waiting for a reply. `first`, `any` and `all` stop like this. Every other
+reduction reads the source to its end, and a stream which has been read to its end is closed.
+
+A loop over such a source has no other collection, since the parts of two would not line up.
+It cannot store, and it cannot `collect`.
+
+### Ducts
+
+A [duct](streams.md#composing-a-pipeline) is a stage of a stream. `Duct.simd` makes one from
+a lambda, which gives each element of the output from the element at the same place in the
+input. Its type argument is the element:
+
+```scala
+val capitals = Duct.simd[Byte](byte => if byte >= 'a' && byte <= 'z' then byte - 32 else byte)
+val shouting: Data = lines.stream.viaDuct(capitals).memoize
+```
+
+```scala fuel
+run
+##
+Out.println(shouting.ascii)
+```
+
+The stage runs one loop for each part of the stream which passes through it.
+
 ### Exclusive and frozen arrays
 
 Which collections a loop writes is read from its body. Only a collection whose lane is stored
@@ -241,14 +297,19 @@ several times faster than a loop written by hand. A loop which only stores a val
 from each element gains little, because the JVM turns that loop into vector instructions
 whoever writes it.
 
+A search is fast even without the Vector API. Where its condition is made of equalities and
+upper bounds, such as `byte == '"' || byte < ' '`, the ordinary loop tests eight bytes at a
+time with the arithmetic of a 64-bit word, and looks at a byte only when the test says it may
+be the one.
+
 ### The collections of a loop
 
 A collection can be taken into a loop if it is `Vectorizable`. Its instance lends the
 collection's storage to the loop through the same bounds-safe windows that
 [streams](streams.md) are read through, so no loop reaches outside its collections.
 
-Arrays of bytes, frozen or exclusive, are the collections there are instances for, so a lane
-is a lane of bytes.
+There are instances for arrays of bytes, frozen or exclusive, and for cursors and streams of
+bytes, so a lane is a lane of bytes.
 
 ### Related
 

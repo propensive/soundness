@@ -493,6 +493,10 @@ entry .Cursor   a position over a buffered sequence of bytes, chars or records, 
       val count: Int = cursor.lend: region => range => (range: Interval).size   // 3
       cursor.unsafeAdvanceBy(count)(using Unsafe)
       ```
+  entry #skip   consumes a number of the elements which `lend` has just shown, keeping the line and column right
+      Never more than `lend` showed, and never a refill, so it may consume the last element
+      of a message on a live stream. It is the safe way to take what a scan over the lent
+      region has dealt with.
   entry #unsafeAdvanceBy   advances the position by `n` elements with no lineation tracking
       For a parser maintaining its own copy of the position: push it back to the cursor at
       refill, mark or slice points. The caller is responsible for line and column updates

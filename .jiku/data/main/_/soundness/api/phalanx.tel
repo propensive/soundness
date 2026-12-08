@@ -38,12 +38,29 @@ detail
           z() = x + y
     ```
 
+    A cursor or a stream can be the source of a loop too: the loop runs across its refills,
+    and one which only searches leaves the source at the element it found. `Duct.simd` makes
+    a stage of a stream from a lambda.
+
+    ```scala
+    import soundness.*
+    import codepages.utf8Codepage
+
+    val lines: Data = t"To be, or not to be,\nthat is the question:\n".in[Data]
+    val cursor = Cursor(lines)
+
+    cursor.simd(byte => (byte == '\n').first)   // the cursor now stands at the newline
+    lines.stream.viaDuct(Duct.simd[Byte](byte => byte ^ 0x20)).memoize
+    ```
+
     The same lambda is also compiled into a sequential loop, which runs on a JVM started
     without `--add-modules jdk.incubator.vector`, and on Scala.js and Scala Native. The two
-    give the same results. Storage is reached only through zephyrine's `Region` and `Slate`,
-    so no loop needs `Unsafe`.
+    give the same results, and a search is made eight bytes at a time in the sequential loop
+    wherever its condition allows. Storage is reached only through zephyrine's `Region` and
+    `Slate`, so no loop needs `Unsafe`.
 
-    Lanes are of bytes, and the collections are arrays of bytes, frozen or exclusive.
+    Lanes are of bytes: the collections are arrays of bytes, frozen or exclusive, and the
+    sources are cursors and streams of bytes.
 
     The library has a single component, `phalanx.core`, whose vector kernels are in a source
     set for the JVM alone. `simd`, `Mask` and `Vectorizable` are exported to the `soundness`
@@ -73,6 +90,9 @@ entry .simd   takes a collection into a SIMD loop, naming one of its elements as
 
       quarto.simd(left => folio.simd(right => (left != right).first))   // the tenth byte
       ```
+
+      On `Duct`, `Duct.simd[Byte](lambda)` is a duct, each element of whose output is what
+      the lambda makes of the element at the same place in its input.
 
       A body which cannot be compiled into vector instructions is a compile error, at the
       expression which cannot. A collection whose lane is stored into must be exclusive;
@@ -142,17 +162,29 @@ entry .Mask   what a comparison of lanes gives: one truth for each element
       The search stops at the first register which holds such an element.
   entry #last   the position of the last element which satisfies the condition, or `Unset`
 
-entry .Vectorizable   a collection whose elements can be read, and rewritten in place, many at a time
+entry .Vectorizable   what can be taken into a SIMD loop: a collection, or a source which arrives in parts
   detail
-      An instance lends the collection's storage to a loop: as a zephyrine `Region`, with the
-      extent which may be read, to a loop which only reads the collection, and as a `Slate`
-      to one which stores into its lane. A slate can only be had of an exclusive reference,
-      so a frozen array can be read by a loop but never written. Its `Operand` is the
-      element, and its `Form` the zephyrine medium whose storage holds the elements.
+      An instance is one of two kinds, which say how the storage is reached and so what a
+      loop may do. A `Vectorizable.Contiguous` collection is all there at once, can share a
+      loop with others, and can be stored into through an exclusive reference. A
+      `Vectorizable.Sequential` source lends one part at a time, is the only collection of
+      its loop, and cannot be stored into. `Operand` is the element, and `Form` the zephyrine
+      medium whose storage holds the elements.
+  entry .Contiguous   a collection which is all there at once, lent whole for as long as the loop runs
+    entry #lend   lends the collection's storage, as a `Region` and its extent, to a lambda
+    entry #entrust   lends an exclusive collection's storage, as a `Slate` and its extent, to a lambda
+  entry .Sequential   a source whose elements arrive in parts, each lent in turn
+    entry #sweep   lends each part, as a `Region` and its extent, to a lambda which gives how many elements it took
+        If the lambda takes fewer elements than it was lent, nothing more is asked of the
+        source, which is left at the first element not taken.
   entry .bytes   any array of bytes, frozen or exclusive
+  entry .cursor   a cursor over bytes, read from where it stands
+      What the cursor has buffered is one part. The next is asked for only when the loop has
+      taken the whole of the last, so a search never waits for input after its element.
+  entry .stream   a stream of bytes, read a refill at a time
+      A stream read to its end is closed. One whose loop was settled earlier is left open, at
+      the first element the loop did not take.
   entry #Medium   the zephyrine medium whose storage holds the elements
-  entry #lend   lends the collection's storage, as a `Region` and its extent, to a lambda
-  entry #entrust   lends an exclusive collection's storage, as a `Slate` and its extent, to a lambda
 
 entry .Engine   whether the JVM's Vector API is there for loops to use
   entry .vectorized   whether `jdk.incubator.vector` could be loaded: always `false` on Scala.js and Scala Native
@@ -167,7 +199,8 @@ entry .internal   the home of the markers the binders leave for the macro
   detail
       Not for direct use: `Scope` tells an inner `simd` from the outermost, `bound` is what
       an inner one expands to, and `Kernel` is the class a vector kernel is compiled into, so
-      that a class which holds a loop still loads without the Vector API.
+      that a class which holds a loop still loads without the Vector API. `Stage` is the duct
+      which `Duct.simd` makes, and `Loop` its loop.
 
 entry .protointernal   the macro which reads a nest of `simd` lambdas and generates its loops
   hidden
