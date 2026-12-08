@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 6 0 11ac58e4d0bc8095102810a2c6c328f1
++ Źle uformowany adres URL, data czy wyrażenie regularne w kodzie źródłowym programu to błąd
++ kompilacji, a nigdy awaria czekająca w czasie wykonania. Soundness sprawia, że niepoprawnych
++ wartości w ogóle nie da się skonstruować, sprawdzając je podczas kompilacji kodu. Przewodnim
++ przekonaniem jest to, że każdą analizę statyczną, którą może wykonać programista, kompilator
++ wykona lepiej – a każdą analizę, którą kompilator może wykonać, powinien wykonać. Wartość, która
++ istnieje, jest więc znana jako poprawnie uformowana, a kod, który ją otrzymuje, nie musi jej
++ sprawdzać ponownie.
+
+% 0 2 0 14723ae5d00edd620da70f3e19978f27
+
+@ 0 5 0 023469931accffe11058722446d595c5
++ Ścieżka ma najsilniejszą postać: nazwy jej elementów są w jej typie, niezależnie od tego, czy
++ zapisano ją jako jeden literał, czy zbudowano z kilku za pomocą `/`, więc kod,
++ który ją otrzymuje, wie dokładnie, dokąd ona wskazuje. Ta precyzja jest dostępna tylko dla
++ literałów, co jest uczciwą granicą tej techniki – tekst uzyskany w czasie wykonania daje typ
++ ogólny, ponieważ nic więcej o nim nie wiadomo.

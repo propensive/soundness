@@ -13,7 +13,7 @@ it: nine themes, each with its own end state, and the work that remains in each.
 
 ## The vision
 
-Every theme serves one philosophy, set out in the [philosophy](../philosophy/composability.md)
+Every theme serves one philosophy, set out in the [philosophy](../philosophy/index.md)
 pages:
 
 - **Safety.** Code written with Soundness does not fail surprisingly at runtime. Every operation

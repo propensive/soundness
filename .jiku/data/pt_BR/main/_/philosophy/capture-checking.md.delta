@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 6 0 06e40c4e91943e8416c2b5ff78b0a605
++ Um recurso, um handler de erros ou um contexto de concorrência não pode escapar do bloco que o
++ estabeleceu, e o compilador prova que ele não escapa. O Soundness usa a verificação de capturas
++ do Scala para reforçar as garantias que suas [capabilities com escopo](delimited-scopes.md) já
++ expressam. A verificação de capturas rastreia de quais capabilities um valor depende, de modo que
++ um escape é um erro de compilação. O que o escopo declara pela estrutura, a verificação de
++ capturas impõe pelo tipo.
+
+% 0 1 0 0d8d0636b697e0fd057b1ffb5b230a8d
+
+@ 0 5 0 1afe94bfff491cef07343a56dc646b3b
++ A verificação de separação está habilitada em quase todas as bibliotecas, e cada uma da dúzia que
++ fica de fora declara um motivo, de modo que a garantia é verificada, e não apenas
++ documentada. É isso que permite oferecer um design sem cópias como uma API comum, em vez de uma
++ insegura com um aviso anexado. A mesma análise permite que um array, um builder de mapa ou um
++ grafo seja alterado no lugar por seu único dono, que é a [mutação
++ verificada](checked-mutation.md).
+
+@ 0 5 0 09f0f38f5066561608c91b6081372ba1
++ **Ela ainda está amadurecendo.** A verificação de capturas é um recurso do compilador de nível
++ de pesquisa, e o Soundness usa um fork com correções que ainda não estão upstream. Algumas
++ construções idiomáticas que deveriam funcionar ainda não funcionam — a máquina virtual do motor
++ de expressões regulares, cujo laço crítico troca duas listas de threads mantidas em arrays, não
++ passa por nenhuma verificação de capturas, porque o verificador ainda não consegue expressar
++ código dessa forma com eficiência.
+
+@ 0 6 0 142776d87df4b1bd002e6f4739a716ee
++ **Algumas válvulas de escape permanecem.** `caps.unsafe.unsafeAssumePure`,
++ `caps.unsafe.unsafeAssumeSeparate` e `@caps.unsafe.untrackedCaptures` existem para os lugares
++ onde o verificador ainda não consegue ver o que o autor consegue provar, e há várias centenas de
++ usos delas. Cada um é um buraco na garantia. Cada um carrega uma marca que nomeia sua
++ justificativa, e o número em cada arquivo é contado e só pode diminuir — que é a forma certa de
++ lidar com uma coisa dessas, mas não é o mesmo que não precisar delas.

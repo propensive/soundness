@@ -1,5 +1,13 @@
 jiku 2 language
 
+@ 0 6 0 003abe92187e86b815db8b9647e5bfd3
++ La portata di una capability è visibile nella forma del codice. Un file è aperto, un errore è
++ gestito o un task può essere avviato esattamente all'interno di un blocco, e in nessun punto al di
++ fuori di esso. Soundness usa le context function per delimitare questi blocchi: entrare in uno di
++ essi rende disponibili al suo interno i valori contestuali pertinenti, che vengono ritirati al suo
++ confine. Questo confinamento strutturale è ciò che il [capture checking](capture-checking.md) impone
++ poi nei tipi.
+
 @ 0 2 0 041357adc9ce06910eb2b54437ef843f
 + Lo stesso schema introduce una risorsa, un handler di errori, un contesto di concorrenza e un
 + segreto prestato. Riconoscerlo una volta significa riconoscerli tutti:

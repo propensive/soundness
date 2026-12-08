@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 9 0 049634a57b4e80a019abf669a4bfb6b5
++ Nessun fallimento passa inosservato, e nessuno deve essere gestito nel posto sbagliato.
++ Un'operazione dichiara nel suo tipo gli errori che può sollevare, e il chiamante sceglie una
++ strategia (lanciare un'eccezione, ripiegare su un valore predefinito, accumulare più fallimenti, o
++ trattare il fallimento come un esito controllato) senza che l'operazione debba sapere quale.
++ Soundness separa così il codice che può fallire dalla decisione su che cosa fare quando fallisce. Il
++ fallimento è visibile nei tipi, con la disciplina delle eccezioni controllate ma senza nulla della
++ loro rigidità, e lo stesso codice fallibile si può usare in modo non sicuro durante la
++ prototipazione e rendere poi del tutto sicuro, senza riscriverlo. Gli errori stessi sono
++ [valori espressivi e immutabili](expressive-errors.md).
+
+% 0 1 0 15f4f0042e1d4f091299f95c67f99df4
+
+% 0 2 0 09378c90f2eff4750a2183251b648630
+
+% 0 1 0 1799006e430ad8a3144ca10894b98706
+
+% 0 2 0 0a2ae05f0f0e20a3058a440f81a1ec64

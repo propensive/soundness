@@ -1,7 +1,67 @@
 jiku 2 language
 
-@ 0 3 0 11d3a506df59e74815430f822edcd165
-+ Les cellules partagées sont un outil de bas niveau, et la collection les utilise là où la
-+ concurrence est le sujet : la supervision des tâches, l'accumulation d'erreurs dans une portée,
-+ et les anneaux de passation sous le noyau de streaming. Ce n'est pas ainsi qu'une valeur est
-+ modélisée.
+@ 0 6 0 0a85f1331f79d2b605aff98bcc966ecd
++ Une valeur partagée ne change pas. Une fois construite, une valeur immuable reste telle
++ qu'elle était, et toute opération qui la modifierait renvoie à la place une nouvelle valeur.
++ Cela élimine des catégories entières de bogues — les surprises d'aliasing, les accès
++ concurrents et les changements ressentis à distance — et permet de confier la valeur à
++ n'importe quel thread ou à n'importe quelle portée sans copie défensive. Son sens est fixé au
++ moment où elle est créée et ne peut pas être invalidé par du code qui s'exécute ailleurs.
+
+@ 0 5 0 02b63d65c20af32b155686bcc745b234
++ La garantie sous-jacente est qu'aucune référence n'observe un changement qu'elle n'a pas fait.
++ L'immuabilité est l'une des deux façons de la tenir. L'autre consiste à laisser une valeur
++ changer pendant que le compilateur prouve qu'elle a un seul écrivain : c'est la
++ [mutation contrôlée](checked-mutation.md). Les deux ne sont pas en concurrence. Une valeur est
++ construite ou diffusée en flux sous la seconde, et publiée sous la première.
+
+@ 0 4 0 021819ff4d421c94109ca13f15b26463
++ L'immuabilité est un fait qui concerne les références, et ne demande pas une seconde famille
++ de types. Un `Data` est un tableau d'octets à travers lequel aucune référence ne peut écrire,
++ et il en va de même pour un tableau gelé, un filtre de Bloom gelé et un `Dag`. Chacun a été
++ rempli sur place par son unique propriétaire, puis [gelé](checked-mutation.md), ce qui a
++ abandonné le droit d'écrire et n'a rien copié.
+
+@ 0 1 0 0715f4e5d2b53d3a14c52cbf6309a3c9
++ ## Où une valeur doit être immuable
+
+@ 0 1 0 0ed813d51eaf70c31ec86cf1bf749e9a
++ Le critère est de savoir si plus d'un acteur détiendra la valeur.
+
+@ 0 4 0 185e432932f9dc6e0043060fc3c2dd65
++ **Ce qui franchit une frontière est immuable.** Le résultat d'une méthode publique, un message
++ envoyé à une autre tâche, une entrée dans un cache et un champ d'une case class sont tous
++ détenus par du code que l'auteur ne peut pas voir. `Text`, `List`, `Map`, `Set`, `Data`,
++ `Json` et toutes les erreurs sont immuables pour cette raison, de même que toute collection
++ renvoyée par une méthode.
+
+@ 0 3 0 0cb3855742c7159f03bbf01c638114bf
++ **Ce qui est rarement modifié est immuable.** Une configuration qui change une fois par heure,
++ ou un document dont un seul champ est remplacé, ne gagne rien à être écrit sur place. Une
++ lentille est plus courte, et la valeur précédente reste disponible pour quiconque la détient
++ encore.
+
+@ 0 3 0 02459541b252dafc0c098fe840d6a7da
++ **Ce qui a une histoire est immuable.** Une pile d'annulation, un diff entre deux versions et
++ un écran de terminal comparé à celui qui le précédait ont tous besoin de l'ancienne valeur
++ intacte. Avec des valeurs immuables, la conserver coûte une référence.
+
+@ 0 5 0 1c2daf6dc122097b0d41d8d49d99b116
++ La reconstruction n'est pas gratuite. Une mise à jour par lentille alloue un objet par niveau
++ qu'elle descend, et une collection que l'on fait croître d'un élément à la fois alloue à
++ chaque étape. Pour une modification occasionnelle, c'est négligeable, car les allocations sont
++ jeunes et de courte durée. Pour un analyseur qui remplit une map de dix mille entrées, un
++ codec qui prépare sa sortie ou une boucle qui accumule un résultat, cela peut représenter
++ l'essentiel du temps d'exécution.
+
+@ 0 5 0 0903b4c03abaff181f2519ec28d83141
++ L'immuabilité était autrefois la réponse là aussi, parce qu'une structure mutable ne pouvait
++ pas être rendue sûre, et l'allocation était le prix de la sûreté. Ce n'est plus le cas. Une
++ structure en cours de remplissage a un seul propriétaire, le compilateur peut le prouver, et
++ elle est donc remplie sur place puis gelée une fois complète. La valeur immuable est ce que
++ reçoit le reste du programme.
+
+@ 0 3 0 11c1376aacfcb9e5055a4892e5725ee8
++ Voir la [mutation contrôlée](checked-mutation.md) pour la façon dont une valeur est modifiée
++ sur place en toute sûreté, et les [états impossibles](impossible-states.md) pour la discipline
++ voisine sur ce qu'une valeur peut être.

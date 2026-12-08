@@ -1,0 +1,142 @@
+jiku 2 language
+
+@ 0 1 0 16f07c8a1585557c1554462833449e08
++ # Skala
+
+@ 0 6 0 04c5b39e2797f29c012d80b566e9300c
++ Sebuah jaminan berharga sebanding dengan banyaknya kode yang dicakupnya. Aturan yang dapat
++ dijaga penulis yang cermat dalam satu berkas akan hilang dalam seratus berkas, di antara
++ sepuluh penulis, selama lima tahun. Tipe-tipe Scala dapat menyatakan sebuah batasan satu kali
++ dan membuatnya diperiksa pada setiap penggunaan, di seluruh proyek dan di setiap pustaka yang
++ menjadi dependensi proyek itu, setiap kali proyek dibangun. Itulah yang memungkinkan kebenaran
++ bertahan melewati pertumbuhan: pertumbuhan basis kode, tim, beban, dan porsi kode yang ditulis
++ oleh model bahasa.
+
+@ 0 1 0 18a183f295777bc50c4abc866e3e606b
++ ## Batasan yang dinyatakan sekali diperiksa di mana-mana
+
+@ 0 4 0 0a97ac74ebb1aaa605f107298245fbd1
++ Sebagian besar hal yang membuat program besar salah adalah ketidaksepakatan antara dua tempat.
++ Sebuah metode mulai gagal dengan cara baru, dan para pemanggilnya tidak tahu. Sebuah case
++ ditambahkan ke enumerasi, dan sebuah `match` di modul lain tidak mempertimbangkannya. Nilai
++ yang selalu ada menjadi opsional, dan kode yang berjarak tiga pemanggilan masih mengandaikan
++ nilai itu ada.
+
+@ 0 2 0 07efd643ecdf77841bb2d4e07d5e224c
++ Masing-masing adalah fakta tentang satu definisi yang harus dihormati pada setiap penggunaan,
++ dan di sini masing-masing berada dalam sebuah tipe:
+
+% 0 1 0 12705ff5e291290d17fbc8389d59ef4a
+
+% 0 1 0 1460ddc5c9f921c51716cc9f0e2f9d0b
+
+% 0 1 0 18eafb32caed3dd50f976e787bd035ca
+
+% 0 1 0 116760ea0c7b28751111b57d2ae8f094
+
+% 0 1 0 13eeb5ce3cc5eb87029452454206a11c
+
+% 0 1 0 145580b2af1ae82f04e12a9073d0d8a3
+
+% 0 1 0 067c5b5cd635d6b71f502133a4b65f67
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 5 0 11b39107c2b71b0f1fc202d1644572c2
++ Menambahkan `Mood` keempat dilaporkan pada setiap `match` yang tidak menanganinya.
++ Mendeklarasikan galat kedua pada `soliloquy` menghentikan kompilasi setiap pemanggil sampai
++ pemanggil itu memiliki respons. `understudy` tidak dapat digunakan sebagai `Player` di mana pun
++ sampai ketiadaannya ditangani. Penulis perubahan itu tidak perlu tahu di mana tempat-tempat itu
++ berada, atau bahwa tempat-tempat itu ada.
+
+@ 0 1 0 0eb75890b49100551447001721029587
++ ## Kompiler membaca semuanya, setiap kali
+
+@ 0 5 0 1b63d391ef3bf6841341904dcffcd7b1
++ Manusia menyimpan sebagian kecil program dalam benaknya, dan bernalar dengan baik tentang
++ bagian itu. Kompiler menyimpan semuanya. Untuk memeriksa satu baris, kompiler mungkin merujuk
++ tipe yang didefinisikan di pustaka lain, nilai kontekstual yang dideklarasikan di objek
++ companion yang jauh, galat yang dimunculkan oleh metode empat pemanggilan di bawahnya, dan
++ kapabilitas yang ditangkap oleh fungsi yang diteruskan sebagai argumen. Tidak satu pun dari
++ semua itu perlu terlihat di tempat baris itu ditulis.
+
+@ 0 5 0 0bd8ee6a9ff60abc16f11e2ab0248f73
++ Kompiler melakukan ini untuk seluruh proyek pada setiap build, dan tidak lelah seiring proyek
++ itu tumbuh. Ke-148 pustaka Soundness berbagi satu namespace yang di dalamnya setiap nama publik
++ bermakna satu hal, dan setiap [signature jujur](honest-signatures.md) tentang apa yang
++ dibutuhkannya. Itu adalah sifat dari keseluruhan, dan hanya sesuatu yang membaca keseluruhan
++ yang dapat memeliharanya.
+
+@ 0 1 0 1ba8c4eca2b11673125375698e9703b7
++ ## Apa yang tidak dapat dilihat model bahasa
+
+@ 0 6 0 02bcbec801aa0ba314040c5158ca4108
++ Model bahasa bernalar tentang teks yang ada di hadapannya. Ia pandai dalam hal itu: ia akan
++ menulis metode yang masuk akal, dalam idiom kode di sekitarnya, lebih cepat daripada manusia.
++ Yang tidak dimilikinya adalah bagian program selebihnya. Ia belum membaca modul yang
++ mendefinisikan tipe yang digunakannya. Ia tidak tahu bahwa metode yang dipanggilnya mendapat
++ galat baru minggu lalu, atau bahwa nama yang dipilihnya sudah dipakai di tempat lain, atau
++ bahwa nilai yang diserahkan kepadanya mungkin tidak ada. Ia mengisi celah-celah itu dengan apa
++ yang lazim, dan apa yang lazim terkadang salah.
+
+@ 0 6 0 0793aed1ce90e3d9045927de67a830cb
++ Inilah tepatnya fakta-fakta yang dimiliki kompiler. Kompiler menghadirkan ke dalam cakupan
++ detail-detail tersebar yang menentukan apakah sebuah baris benar, dan melaporkan
++ ketidaksepakatan di tempat terjadinya, dalam istilah [galat](expressive-errors.md) dan
++ tempatnya. Pembagian kerjanya wajar. Model mengusulkan kode dari apa yang dapat dilihatnya,
++ kompiler memeriksanya terhadap semua hal lainnya, dan model mengoreksi apa yang dilaporkan.
++ Tidak satu pun diminta mengerjakan apa yang dikerjakan lebih baik oleh yang lain.
+
+@ 0 3 0 0040476c9302963e0f526ab9489c9842
++ Semakin banyak makna sebuah program berada dalam tipenya, semakin banyak yang dapat diperiksa
++ oleh siklus ini. Basis kode yang kegagalan, ketiadaan, kepemilikan, dan biayanya semuanya
++ dinyatakan dalam signature adalah basis kode yang dapat diperluas model tanpa harus membaca
++ semuanya.
+
+@ 0 1 0 0874258ffc3a46570be96ec349fb6c39
++ ## Jenis pertumbuhan lainnya
+
+@ 0 2 0 1ea4c83c90f231830f62c5b3f1b0f9f0
++ **Lebih banyak orang.** Sebuah konvensi harus diajarkan, diingat, dan ditegakkan dalam
++ tinjauan. Sebuah tipe ditegakkan tanpa ada yang perlu diminta, sehingga sebuah tim dapat tumbuh
++ tanpa aturannya terkikis.
+
+@ 0 2 0 0f1efee3e95d53b51bd87c4a69e270a5
++ **Lebih banyak waktu.** Kode hidup lebih lama daripada ingatan tentang mengapa kode itu
++ ditulis. Apa yang ada di kepala penulisnya hilang; apa yang ada dalam signature masih diperiksa
++ sepuluh tahun kemudian.
+
+@ 0 3 0 05ddfda198c30b190256819287eac0e3
++ **Lebih banyak beban.** [Konkurensi terstruktur](structured-concurrency.md) menjaga seribu
++ tugas tetap setertib satu tugas, dan [mutasi yang diperiksa](checked-mutation.md) memungkinkan
++ struktur yang cepat digunakan tanpa data race.
+
+@ 0 3 0 11491b639bb74a7f04d2b017711a2fe7
++ **Lebih banyak pustaka.** [Decoupling](decoupling.md) berarti bahwa mengadopsi satu pustaka
++ tidak membawa serta pustaka lainnya, dan [nama](naming.md) yang unik berarti bahwa mengadopsi
++ semuanya tidak menimbulkan bentrokan.
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Apa biayanya
+
+@ 0 3 0 1b49497cffb443ac1efae2ecca0b54b2
++ **Waktu kompilasi tumbuh bersama program.** Memeriksa semuanya memakan waktu lebih lama
++ daripada tidak memeriksa apa pun, dan proyek besar harus menunggunya. Build inkremental
++ membatasi biaya itu, tetapi tidak menghilangkannya.
+
+@ 0 4 0 077992e577a54dcd010be98634430b3b
++ **Perubahan merambat.** Signature yang mendapat galat baru, atau parameter yang menjadi
++ opsional, harus ditanggapi di mana pun ia digunakan. Itulah tujuannya, namun tetap berarti
++ bahwa perubahan kecil pada definisi yang banyak digunakan adalah suntingan yang besar.
++ Suntingan semacam itulah yang dikerjakan dengan baik oleh model bahasa, berbekal daftar tempat
++ yang disediakan kompiler.
+
+@ 0 3 0 05f5b448aa5402540ceb1c86f95e4fa6
++ **Hanya yang dinyatakan yang diperiksa.** Batasan yang hidup dalam sebuah komentar, atau dalam
++ urutan metode-metode kebetulan dipanggil, tidak berskala lebih baik di sini daripada di tempat
++ lain. Disiplinnya adalah memindahkan hal-hal semacam itu ke dalam tipe, dan itu adalah
++ pekerjaan.
+
+@ 0 2 0 08e0c360b1c2ff1d1434ca071390e295
++ Lihat [kebenaran](correctness.md) untuk apa yang ditetapkan oleh pemeriksaan itu, dan [kode
++ yang dihasilkan](generated-code.md) untuk apa artinya ketika penulisnya adalah mesin.

@@ -31,10 +31,13 @@ jiku 2 language
 @ 0 1 0 06ee319e3e4aeee80d45c8b54255e182
 +   criterion  doc/standards/capabilities.md가 존재하고, 집계가 인식하는 모든 태그를 정의하며, rep/DECISIONS.md의 비법 절들이 그 문서로 링크함
 
-@ 0 3 0 1c986b1c34a79c5c1119396b164b5343
+@ 0 3 0 1722aef7b0408c8716a1dd33a6332ce8
 +   done  #2299 (2026-10-21)
-+   baseline  148개 라이브러리 중 105개가 JavaScript용으로, 115개가 Native용으로 빌드됨; etc/check-compatibility.py가 make build에서 파일을 다시 생성하고 검사함 (2026-12-06; 2026-10-21에 145개 중 104개와 108개; 2026-09-25에 144개 중 101개; 2026-08-01에 132개 중 94개)
-+   criterion  CI가 etc/compatibility.tsv를 다시 생성하고, 차이가 있으면 실패하며, 사유가 없는 제외가 없음
++   baseline  148개 라이브러리 중 105개가 JavaScript용으로, 115개가 Native용으로 빌드됨; etc/check-compatibility.py가 make build에서 매트릭스를 도출하고 etc/compatibility.tel을 그에 대조해 검사함 (2026-12-06; 2026-10-21에 145개 중 104개와 108개; 2026-09-25에 144개 중 101개; 2026-08-01에 132개 중 94개)
++   criterion  CI가 빌드에서 매트릭스를 도출하고, etc/compatibility.tel이 일치하지 않는 곳에서 실패하며, 사유가 없는 제외가 없음
+
+@ 0 1 0 177d3f3b24d38def1a98209ee070ea32
++   criterion  etc/compatibility.tel의 모든 제외의 원인이 본질적임; CI의 검사가 모든 제외에 원인을 요구함
 
 % 0 1 0 0d3ead9ce414957215924aaf3dc99754
 
@@ -44,11 +47,11 @@ jiku 2 language
 
 % 3 1 0 0b4061fdc0a9a6650c908505322b0103
 
-@ 0 2 0 1a969dc8d65a337c190827770006e607
+@ 0 2 0 1571e6eb6ab4293c1d29d4da6ddca123
 +   baseline  facsimile은 JVM 전용임: javax.crypto에 대한 AES-CBC 호출 두 개, 그리고 galilei의 JVM 백엔드를 통한 메모리 매핑 읽기 (2026-12-06)
-+   criterion  etc/compatibility.tsv에서 facsimile의 행이 JavaScript와 Native에 대해 yes이고, 그 스위트가 둘 모두에서 실행됨
++   criterion  etc/compatibility.tel의 PDF 행이 JavaScript와 Native에 대해 yes이고, 그 스위트가 둘 모두에서 실행됨
 
-% 2 1 0 05939c3af384e7cb157eaf568dcd29d8
+% 2 1 0 1c48986609df3f98096c17e01e903959
 
 % 0 1 0 0d3ead9ce414957315924aaf3dc99755
 

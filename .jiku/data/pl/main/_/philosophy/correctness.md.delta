@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 7 0 0fec8c72490448c81b15243e32fac68e
++ O programie, który się kompiluje, wiadomo już, że jest poprawny pod bardzo wieloma względami.
++ Temu właśnie celowi służą pozostałe zasady Soundness: program powinien być ograniczony tak, by
++ zachowywał się poprawnie, a język powinien pomagać to zapewnić. Tam, gdzie większość bibliotek
++ jedynie umożliwia poprawność, Soundness stara się uczynić niepoprawność niemożliwą, przenosząc
++ kontrole do czasu kompilacji, wykluczając niepoprawne stany i czyniąc porażki widocznymi w
++ typach. To właśnie oznacza „poprawny domyślnie”: bezpieczeństwo jest punktem wyjścia, a nie
++ dodatkiem doczepianym później.
+
+@ 0 4 0 0b6786896b3efd9b00c42d5cc938274b
++ Dlatego dopasowanie, które pomija przypadek, zgłasza kompilator, a nie zostawia się go
++ przeglądowi kodu, dlatego nieużywany import też jest zgłaszany i dlatego celowo częściowe
++ dopasowanie musi to zaznaczyć przez
++ `.absolve`, zamiast być po cichu dopuszczane. Ta dyscyplina nie kosztuje niczego poza
++ przypadkową częściowością, czyli tą, która staje się błędem.

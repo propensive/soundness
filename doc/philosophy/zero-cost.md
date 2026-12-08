@@ -1,11 +1,11 @@
 # Zero Cost
 
-Soundness pays for its safety at compiletime, not at runtime. Opaque types, inlining,
-and type-level computation mean that the guarantees a type carries — the units on a
-quantity, a validated name, a checked path — usually compile down to the bare value they
-wrap, with no wrapper object allocated and no check left to run. Safety is therefore not
-a tax on performance: the very code that is provably correct is also as fast as the
-unchecked version a careless programmer would have written by hand.
+Code that is provably correct runs as fast as the unchecked version a careless
+programmer would have written by hand. Soundness pays for its safety at compiletime, not
+at runtime. Opaque types, inlining, and type-level computation mean that the guarantees
+a type carries — the units on a quantity, a validated name, a checked path — usually
+compile down to the bare value they wrap, with no wrapper object allocated and no check
+left to run. Safety is therefore not a tax on performance.
 
 ## What the types cost at runtime
 
@@ -79,8 +79,9 @@ checking on every build.
 Being honest about this matters more than the claim itself.
 
 **Checked arithmetic costs what it checks.** Importing `arithmeticOptions.checkedOverflow`
-adds a real test to every addition. The default is unchecked, so the cost is paid only
-where it is asked for — but where it is asked for, it is paid.
+adds a real test to every addition of the fixed-width integer types. There is no default:
+the policy is imported, checked or unchecked, so the cost is paid only where it is asked
+for — but where it is asked for, it is paid.
 
 **Validation costs once, at construction.** Turning text into a `Port` parses and range-checks
 it. The saving is that nothing downstream checks again, not that the first check is free.

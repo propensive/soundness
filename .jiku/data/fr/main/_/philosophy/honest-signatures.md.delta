@@ -1,5 +1,20 @@
 jiku 2 language
 
+@ 0 6 0 01e61d5c1770285d015b2411d99741aa
++ Un lecteur peut croire une signature. Dans Soundness, elle dit la vérité, toute la vérité et rien
++ que la vérité sur ce dont une opération a besoin. La partie la plus importante est le *rien que* :
++ une signature ne déclare aucune exigence qui ne soit toujours nécessaire. Une classe de types
++ décrit l'unique capacité qu'elle abstrait, sans élargir ses méthodes pour accueillir ce que
++ pourrait vouloir une implémentation quelconque — aucun paramètre contextuel « au cas où », aucune
++ erreur déclarée parce qu'une implémentation peut échouer.
+
+@ 0 3 0 18f0220f4715505817d841918539e005
++ Ni erreur, ni contexte, ni capacité — parce qu'afficher une valeur, en général, n'en demande
++ aucune. Il en va de même de `Decodable`, qui ne déclare aucune erreur. Une instance qui a
++ *effectivement* besoin de quelque chose le déclare dans sa propre signature, là où c'est vrai :
+
+% 0 1 0 1fb9bee0b40c6c38012a13a7723dd0f2
+
 @ 0 2 0 0c5a258a72eab7b30bb99e8e54ada5c1
 + Le mode d'échec est facile à reconnaître une fois nommé. Une interface est élargie pour que
 + l'implémentation la plus exigeante y trouve sa place :

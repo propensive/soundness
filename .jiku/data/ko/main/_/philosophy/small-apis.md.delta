@@ -1,5 +1,25 @@
 jiku 2 language
 
+@ 0 6 0 03cd65d591242b0c1aff64b52fc1b166
++ 무언가를 하는 명백한 방법이 하나뿐이면 배울 것도, 기억할 것도 적고, 엉뚱한 변형에 손을 뻗을
++ 가능성도 적습니다. Soundness는 하나의 연산에 하나의 이름을 주어 API를 작게 유지합니다. 적용
++ 대상만 다른 거의 중복된 메서드의 무리 대신, 하나의 다형 메서드(`read`, `as`, `show`)가 그것을
++ 지원하는 모든 타입에 쓰입니다. API가 할 수 있는 일의 폭은 제공하는 메서드의 수가 아니라
++ 다루는 타입의 범위에서 나옵니다.
+
+@ 0 11 0 12be3e04fd714ac313b3c6d6d8533b03
++ column  동사
++ column  하는 일
++ column  타입클래스
++ row  `read`  소스를 값으로 읽음  `Readable`
++ row  `as`  디코딩함  `Decodable`
++ row  `show`  사람을 위해 렌더링함  `Showable`
++ row  `inspect`  프로그래머를 위해 렌더링함  `Inspectable`
++ row  `in`  형식으로 인코딩함  `Encodable`
++ row  `source`  값을 스트림으로 노출함  `Streamable`
++ row  `digest`  해시함  `Digestible`
++ row  `serialize`  바이트를 기수 인코딩으로 렌더링함  `Serializable`
+
 @ 0 3 0 0e984adb3e9ef6d901bd4d4c2f5a5a74
 + **타입클래스가 의미를 제공합니다.** `read`는 `Readable` 인스턴스에서 동작을 얻는 하나의
 + 메서드이고, `as`는 `Decodable`에서, `show`는 `Showable`에서 얻습니다. 메서드는 구현이 아니라

@@ -1,11 +1,22 @@
 jiku 2 language
 
+@ 0 5 0 07bf979a0e4bb8780a20e0133d6cdd68
++ Une erreur dit exactement ce qui a mal tourné : ce qui était attendu, ce qui a été trouvé, et où.
++ Dans Soundness, une erreur est une valeur immuable qui porte tout ce détail, et jamais un simple
++ message ou un code opaque. Ce détail étant une donnée structurée, on peut l'inspecter, le rendre
++ lisiblement pour une personne, ou le filtrer dans le code de traitement, et la même richesse qui
++ aide un développeur à diagnostiquer une faute permet à un programme d'y répondre avec précision.
+
 @ 0 5 0 0d9fb50b0e765b46144f2f79a2990494
 + Un gestionnaire qui filtre sur la structure est vérifié par le compilateur — une raison renommée
 + casse le filtrage, et non le comportement en production — et peut être exactement aussi
 + discriminant que la situation l'exige, alors que la comparaison de chaînes sur les messages est
 + fragile à tous égards. Le message que lit une personne et la structure que filtre un programme
 + sont deux rendus d'une même valeur, si bien qu'ils ne peuvent jamais diverger.
+
+% 0 7 0 19efc852ed752c50050ba03e3d271164
+
+% 0 6 0 1a738b61346401a4026fd075343d8058
 
 @ 0 4 0 1aa054d31564a2231b06a9c278ca7fef
 + Pour sa défense, ce cérémonial est proportionnel à l'importance de l'erreur et se paie une fois

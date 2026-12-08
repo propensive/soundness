@@ -1,11 +1,11 @@
 # Structured Concurrency
 
-Concurrency in Soundness is structured: tasks are spawned within a scope that owns
-them, and that scope does not complete until its tasks have. A failure in one task
-reaches the code that awaits it rather than vanishing unnoticed, and
-canceling a scope cancels everything beneath it. Concurrent lifetimes nest like the
-blocks of ordinary code, so parallel work has the same clear beginning and end as
-sequential work, and no task outlives the scope that launched it.
+No task outlives the work that needed it, and no failure in a task vanishes unnoticed.
+Concurrency in Soundness is structured: tasks are spawned within a scope that owns them,
+and that scope does not complete until its tasks have. A failure in one task reaches the
+code that awaits it, and canceling a scope cancels everything beneath it. Concurrent
+lifetimes nest like the blocks of ordinary code, so parallel work has the same clear
+beginning and end as sequential work.
 
 ## The scope owns the task
 
@@ -78,11 +78,11 @@ This is the same discipline that [honest signatures](honest-signatures.md) apply
 failure. A caller can see, from the type alone, whether a method might park the thread it
 is called on.
 
-Underneath, the unit of execution is a `Strand` rather than a thread, with the four
-operations suspension needs: interrupt, join, park and unpark. Because a supervisor
-supplies strands and a supervisor is a value, a scheduler that is not built on threads —
-an event loop over WebAssembly's waitable sets — plugs in without changing any code that
-spawns or awaits.
+Underneath, the unit of execution is a `Strand` rather than a thread, with the three
+operations suspension needs of it: interrupt, join and unpark. Parking is done by the
+supervisor. Because a supervisor supplies strands and a supervisor is a value, a scheduler
+that is not built on threads — an event loop over WebAssembly's waitable sets — plugs in
+without changing any code that spawns or awaits.
 
 ## A daemon's errors do not travel backward
 

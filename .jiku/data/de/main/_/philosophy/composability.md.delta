@@ -1,8 +1,19 @@
 jiku 2 language
 
+@ 0 7 0 1cf40ceee8488cd711d464addac5a0d9
++ Eine kleine Menge von Teilen deckt einen enormen Anwendungsbereich ab, wenn sich die Teile ohne
++ Sonderfälle verbinden und wenn sich die Verbindung so verhält, wie die Teile es erwarten lassen.
++ Wer die Teile kennt, kennt dann das Ganze und muss nicht für jede Paarung eine eigene Regel
++ lernen. Soundness ist darauf gebaut, sich auf diese Weise komponieren zu lassen: Das Ergebnis
++ einer Operation ist die Eingabe der nächsten, Typen verbinden sich zu reicheren Typen, und
++ Capabilities werden in Capabilities verschachtelt. Komponierbarkeit ist von Anfang an eine
++ Beschränkung des Entwurfs, keine Eigenschaft, die man sich im Nachhinein erhofft.
+
 @ 0 4 0 03327d91e199b4c10b6c13e101d670ff
 + Nichts in dieser Zeile ist für seine Nachbarn als Sonderfall behandelt. Die Dekompression weiß
 + nicht, dass sie aus einer Datei liest; der Decoder weiß nicht, dass seine Eingabe komprimiert war.
 + Weil jede Stufe ein Wert ist, lässt sich die Kette zur Laufzeit zusammensetzen, in einer Variablen
 + halten oder von einer Funktion bauen, die entscheidet, welche Stufen eine bestimmte Aufgabe
 + braucht.
+
+% 0 1 0 1aed845f9a8d19361f733d4392a1f738

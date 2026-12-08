@@ -1,5 +1,27 @@
 jiku 2 language
 
+@ 0 6 0 03cd65d591242b0c1aff64b52fc1b166
++ Wenn es einen offensichtlichen Weg gibt, etwas zu tun, gibt es weniger zu lernen, weniger zu
++ behalten und weniger Gelegenheit, zur falschen Variante zu greifen. Soundness hält seine APIs
++ klein, indem es einer Operation einen Namen gibt. Eine einzige
++ polymorphe Methode — `read`, `as`, `show` — dient jedem Typ, der sie unterstützt, statt einer
++ Familie von Beinahe-Duplikaten, die sich nur darin unterscheiden, worauf sie angewandt werden.
++ Die Breite dessen, was eine
++ API kann, ergibt sich aus der Bandbreite der Typen, über die sie sich erstreckt, nicht aus der
++ Anzahl der Methoden, die sie anbietet.
+
+@ 0 10 0 15bfd0453f66c18f012963d89268bb5b
++ column  Wirkung
++ column  Typklasse
++ row  `read`  liest eine Quelle als Wert  `Readable`
++ row  `as`  dekodiert  `Decodable`
++ row  `show`  stellt für einen Menschen dar  `Showable`
++ row  `inspect`  stellt für einen Programmierer dar  `Inspectable`
++ row  `in`  kodiert in ein Format  `Encodable`
++ row  `source`  stellt einen Wert als Stream bereit  `Streamable`
++ row  `digest`  hasht  `Digestible`
++ row  `serialize`  stellt Bytes in einer Basiskodierung dar  `Serializable`
+
 @ 0 3 0 0e984adb3e9ef6d901bd4d4c2f5a5a74
 + **Typklassen liefern die Bedeutung.** `read` ist eine Methode, deren Verhalten aus einer
 + `Readable`-Instanz kommt; `as` aus einem `Decodable`; `show` aus einem `Showable`. Die Methode

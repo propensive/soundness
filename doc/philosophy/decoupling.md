@@ -1,9 +1,9 @@
 # Decoupling
 
-Soundness modules are decoupled: unrelated libraries do not depend on one another
-directly, even when they need to interoperate. Small shared abstractions — typeclasses
-describing only what is needed — let two modules cooperate without either knowing of
-the other, so each can be adopted à la carte and can evolve on its own. The seamless
+A library can be adopted on its own, and can change without disturbing the others.
+Unrelated Soundness modules do not depend on one another directly, even when they need
+to work together. Small shared abstractions, which are typeclasses describing only what
+is needed, let two modules cooperate without either knowing of the other. The seamless
 integration that users experience comes from these common interfaces, not from a web of
 hard dependencies between components that ought to remain separate.
 
@@ -37,7 +37,7 @@ HTTP library declares that it accepts anything abstractable across `Instants`. N
 mentions the other, and neither is loaded unless the program uses it.
 
 These markers are small and there are not many: `Instants`, `Durations`, `Dates`,
-`Paths`, `Urls`, `HttpStreams`, `Text`, and a handful more. Each names one concept that
+`Paths`, `Urls`, `HttpStreams`, and a handful more. Each names one concept that
 several libraries need to agree about, and defines nothing but the agreement.
 
 ## What it buys
@@ -65,7 +65,7 @@ are supplied separately.
 in the [filesystem](/doc/soundness/modules/filesystem.md) API is defined in terms of them. The
 `java.nio` implementation, the WASI implementation over `wasi:filesystem`, and any
 future one are interchangeable, and the user-facing API mentions no platform at all. The
-same shape gives [sockets](/doc/soundness/modules/sockets.md) a `SocketBackend`,
+same shape gives [sockets](/doc/soundness/modules/sockets.md) a `Socket.Backend`,
 [compression](/doc/soundness/modules/compression.md) its per-platform DEFLATE engines, and
 [images](/doc/soundness/modules/images.md) their codecs.
 

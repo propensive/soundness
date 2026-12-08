@@ -1,18 +1,54 @@
 jiku 2 language
 
-@ 0 13 0 07bf53af54ef7dfb058d0d7f6911fe89
+@ 0 6 0 1ff96398e59b9cba0e784ab326fd42cb
++     이는 어떤 탐색에서도 결코 후보가 되지 않는 `[any] => any` 타입의 포괄 given 하나,
++     `explainMissingContext`를 통해 작동합니다. 탐색이 실패하여 컴파일러가 컨텍스트 값을
++     누락된 것으로 보고하려는 시점에, 컴파일러는 찾던 타입에 대해 포괄 given을 한 번
++     전개합니다. 포괄 given은 탐색 자체를 다시 실행하고, 무엇이 누락되었는지를 담은
++     `Diagnostic` 트리를 만들어, 그 트리를 표현한 것을 메시지로 삼아 중단합니다. 포괄 given은
++     프로그램에 결코 항을 제공하지 않으며, 순수하게 진단용입니다.
+
+@ 0 9 0 03f1f6706e4f0f750423c454043d38a8
++     이는 Soundness를 빌드하는 Proscala 컴파일러에 있는 애너테이션
++     `@scala.annotation.internal.explanation`에 의존합니다. 이 애너테이션이 붙은 given은 모든
++     탐색의 후보에서 제외되므로, 포괄 given이 스코프에 있어도 성공하는 탐색에는 추가 비용이
++     전혀 들지 않으며, `summonFrom`, 기본 `using` 인자, `NotGiven`은 이 애너테이션이 없을 때와
++     똑같이 동작합니다. 하지만 탐색이 실패하면 컴파일러는 그 given을 전개하고, given이
++     중단하면서 낸 메시지를 컴파일러 자신의 메시지(그리고 모든 `@implicitNotFound`) 대신
++     그대로 보고합니다. 모호성으로 인한 실패나, `@scala.annotation.internal.diagnostic`이 붙은
++     given의 설명을 이미 가진 실패는 그것을 그대로 유지합니다. 이 애너테이션이 없는
++     컴파일러에서는 포괄 given을 쓸 수 없습니다.
+
+@ 0 12 0 10f1c4b65001ca26185cc9a3e605b659
++     컴파일러는 옵션 `-Zexplanation-givens`가 있을 때만 이 애너테이션을 그렇게 다룹니다. 포괄
++     given에는 `@scala.annotation.internal.diagnostic`도 붙어 있으며, 그 옵션이 없는
++     컴파일러는 옵션 `-Zdiagnostic-givens` 아래에서 이 애너테이션을 따릅니다. 그러면 포괄
++     given은 모든 탐색의 후보가 되어, 자신 없이도 탐색이 성공하는 곳에서는 언제나 실패하고,
++     탐색이 실패하면 그 메시지가 보관됩니다. 설명은 같지만, 연쇄 안의 한 요구 사항이 설명의
++     루트가 될 수 있고, 컴패니언에서 찾은 given을 통해 성공하는 탐색은 더 느립니다. 포괄
++     given이 스코프에 있는 프로그램은(`soundness.*`를 임포트하는 모든 프로그램이
++     그렇습니다) 두 옵션 중 하나로 컴파일해야 하며, 둘 다로 컴파일하는 것이 가장 좋습니다.
++     둘 다 없으면 포괄 given은 평범한 후보입니다. 그러면 전개되지 않는 `inline` 메서드의
++     본문 안에서 이 given이 컴패니언의 given 대신 선택되어 탐색 결과의 타입이 `Nothing`이
++     됩니다. `*` 같은 연산자는 그곳에서
++     `Nothing#Result is not defined in inferred type`으로 실패합니다.
+
+@ 0 5 0 0c1ada0bf6a87ff908710d8b35be5a8c
++     `using` 절의 연쇄에서 설명은 요청된 값을 루트로 하여, 누락된 각 값에 이르기까지 연쇄를
++     따라 내려갑니다. 설명에는 한도가 있습니다. 여섯 단계보다 깊은 후보 연쇄나, 설명 하나에서
++     256번을 넘는 암묵적 탐색은 따라가지 않고 누락으로 보고하며, 표현된 트리는 100줄에서
++     잘립니다.
+
+@ 0 10 0 1ab49b0c3cb578750f0bada973234071
 +   entry .explainMissingContext   실패한 암묵적 탐색을 후보들과 클래스패스 제안들의 트리로 설명함
-+       `@scala.annotation.internal.diagnostic`이 붙은 `[any] => any` 타입의
-+       `transparent inline given`이므로, 모든 암묵적 탐색의 후보가 됩니다. 시도되면 자신을 뺀
-+       채 탐색을 반복합니다. 탐색이 성공하면 포괄 given은 실패하여, 컴파일러가 타입
-+       변수가 아직 열린 상태로 인스턴스를 직접 고르게 합니다. 탐색이 실패하면 표현된
-+       `Diagnostic` 트리와 함께 중단하며, 다른 어떤 후보도 성공하지 않으면 컴파일러가 이를
-+       오류로 보고합니다. case 클래스에 그런 필드가 없을 때 렌즈의 given이 그러하듯,
++       `@scala.annotation.internal.explanation`이 붙은 `[any] => any` 타입의
++       `transparent inline given`이므로, `-Zexplanation-givens` 아래에서는 어떤 암묵적 탐색의
++       후보도 되지 않고, 실패한 탐색에 대해서만 전개됩니다. 탐색을 반복하고 표현된
++       `Diagnostic` 트리와 함께 중단하며, 컴파일러가 이를 오류로 보고합니다. case 클래스에
++       그런 필드가 없을 때 렌즈의 given이 그러하듯,
 +       `@scala.annotation.internal.diagnostic`이 붙은 다른 given의 설명과 함께 탐색이
 +       실패하는 경우, 포괄 given은 그 설명과 함께 중단하며 트리를 그리지 않습니다.
-+       대상이 `NotGiven[X]`이면 자명하게 성공하므로, 컴파일러의 후보별 부정이 이를 실패로 바꾸고
-+       `NotGiven` 자신의 인스턴스가 결정하게 되어, `NotGiven[X]`는 정확히 `X`가 없을 때
-+       성립합니다.
++       대상이 `NotGiven[X]`이면 설명을 제공하지 않으며, 컴파일러 자신의 메시지가 보고됩니다.
 
 @ 0 7 0 1b0960efde2b2c321c235d3887d5f90b
 +   entry .render   진단 트리를 표제 아래에 ANSI 색상 텍스트로, 최대 줄 수까지 표현함
@@ -29,3 +65,13 @@ jiku 2 language
 +       그 자식들의 줄을 `node` 표지가 감쌉니다. 표지를 벗겨 내면 같은 텍스트이므로, 일반
 +       텍스트를 읽는 쪽은 잃는 것이 없습니다. 설명하는 매크로는 컴파일러가
 +       `-Zsemantic-diagnostics`로 실행될 때 이것을 씁니다.
+
+@ 0 7 0 0c521dbc5443aa4a1639f4ffe8469ce1
++       직접 쓰기 위한 것이 아닙니다. 포괄 given에서 그 매크로에 이르는 모든 단계는
++       `transparent
++       inline`이어야 합니다. 타이핑 중에는 transparent inline 호출만 전개되므로, transparent가
++       아닌 단계가 하나라도 있으면 컴파일러가 설명을 요청할 때 매크로가 전개되지 않은
++       채 남아 아무 설명도 제공되지 않습니다.
++   entry .explanation   설명하는 매크로의 transparent inline 진입점
++   entry .explain   탐색을 다시 실행하고 그 `Diagnostic`을 만들어 표현하는 매크로
++   entry .NoCandidates   후보가 없었던 암묵적 탐색 실패와 일치하며, 그 설명을 제공함

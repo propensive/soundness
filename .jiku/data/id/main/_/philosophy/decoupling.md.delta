@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 6 0 0d5c578bbbdcb9120b5890e120b41de3
++ Sebuah pustaka dapat diadopsi secara tersendiri, dan dapat berubah tanpa mengganggu pustaka lainnya.
++ Modul-modul Soundness yang tidak berhubungan tidak saling bergantung secara langsung, bahkan ketika
++ perlu bekerja bersama. Abstraksi bersama yang kecil, yaitu typeclass yang hanya mendeskripsikan apa
++ yang dibutuhkan, memungkinkan dua modul bekerja sama tanpa salah satunya mengetahui yang lain.
++ Integrasi mulus yang dirasakan pengguna berasal dari antarmuka bersama ini, bukan dari jaringan
++ dependensi keras antara komponen-komponen yang seharusnya tetap terpisah.
+
+@ 0 3 0 0d3be60cae26986f1930931d4c47a5d8
++ Penanda-penanda ini kecil dan jumlahnya tidak banyak: `Instants`, `Durations`, `Dates`, `Paths`,
++ `Urls`, `HttpStreams`, dan segelintir lainnya. Masing-masing menamai satu konsep yang
++ perlu disepakati beberapa pustaka, dan tidak mendefinisikan apa pun selain kesepakatan itu.
+
+@ 0 7 0 062525aeee5a91d0035c3064ad7bd485
++ `FilesystemBackend` mengumpulkan stat, open, read, write, list, link, dan delete; semua yang ada
++ dalam API [sistem berkas](/doc/soundness/modules/filesystem.md) didefinisikan dalam istilah operasi-operasi
++ itu. Implementasi `java.nio`, implementasi WASI di atas `wasi:filesystem`, dan implementasi apa pun
++ di masa depan dapat saling dipertukarkan, dan API yang dihadapi pengguna sama sekali tidak
++ menyebut platform. Bentuk yang sama memberi [socket](/doc/soundness/modules/sockets.md) sebuah
++ `Socket.Backend`, memberi [kompresi](/doc/soundness/modules/compression.md) mesin DEFLATE per platform, dan
++ memberi [gambar](/doc/soundness/modules/images.md) codec-codecnya.

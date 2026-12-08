@@ -1,7 +1,19 @@
 jiku 2 release
 
-@ 0 1 0 1280683f05521ce81f108c32a7491632
-+ canceling a scope cancels everything beneath it. Concurrent lifetimes nest like the
+@ 0 6 0 1d51c3f649bec1031e24162cf43cae8d
++ No task outlives the work that needed it, and no failure in a task vanishes unnoticed.
++ Concurrency in Soundness is structured: tasks are spawned within a scope that owns them,
++ and that scope does not complete until its tasks have. A failure in one task reaches the
++ code that awaits it, and canceling a scope cancels everything beneath it. Concurrent
++ lifetimes nest like the blocks of ordinary code, so parallel work has the same clear
++ beginning and end as sequential work.
 
 @ 0 1 0 12cddeafa515c8df1261553f919fd391
 + row  `probates.cancelProbate`  is canceled
+
+@ 0 5 0 0592092f3d4016011f6d454c644a7c85
++ Underneath, the unit of execution is a `Strand` rather than a thread, with the three
++ operations suspension needs of it: interrupt, join and unpark. Parking is done by the
++ supervisor. Because a supervisor supplies strands and a supervisor is a value, a scheduler
++ that is not built on threads — an event loop over WebAssembly's waitable sets — plugs in
++ without changing any code that spawns or awaits.

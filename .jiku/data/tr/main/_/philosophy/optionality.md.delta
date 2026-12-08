@@ -1,0 +1,30 @@
+jiku 2 language
+
+@ 0 8 0 09d3bfac2c5234cd0241c65ddd1a4c4f
++ Eksik olabilecek bir değer bunu türünde söyler; bulunan bir değer ise bunun için fazladan hiçbir
++ bedel ödemez. Soundness, bulunmayan bir değeri `null` ile de `Option` ile de değil, düz bir `Optional`
++ ile temsil eder. `null` değerinin aksine bir `Optional` türde görünürdür ve kazara
++ başvurusu çözülemez; `Option` türünün aksine değerin etrafına sarmalayıcı eklemez; bu yüzden
++ bulunan bir değer doğrudan değerin kendisidir ve isteğe bağlılık iç içe katmanlar hâlinde
++ yığılmaz. Yokluk, tüm programa yayılmak yerine ortaya çıktığı yerde ele alınır;
++ bu da yaygın durumu, yani bulunan bir değeri, doğrudan ve
++ yüksüz tutar. Soundness'ta `null` hem temsil edilemez hem de gereksiz kabul edilir.
+
+@ 0 4 0 1bbac7a64ab7c6b613d54ec2151ebf69
++ `Optional` yığılamaz. `Optional[value]`, `Unset | value` birleşimidir ve bir birleşim yinelenen bir
++ üyeyi soğurur; bu yüzden `Optional[Optional[Int]]` *aynen* `Optional[Int]` türüdür: sıradan tür
++ eşitliğiyle aynı tür. Derleyici ayrıca, çalışan bir programın üyelerini birbirinden ayırt
++ edemeyeceği bir birleşimi de bildirir; bu yüzden böyle bir tür yazıldığı yerde işaretlenir.
+
+@ 0 4 0 0fcebb8d785a448418d4d6b095f82bc4
++ Birincisi bu soğurmanın bedelidir. Soğurma, derleyici birleşimin iki üyesini de görebildiği için
++ işler; *soyut* bir tür için ise göremez: daha sonra zaten isteğe bağlı bir şeyle somutlaştırılan bir
++ `value`, ayrı olması amaçlanan iki yokluğu birleştirirdi. Genel bir metot yine de bir
++ `Optional[value]` alabilir ve törensiz yazılır:
+
+% 0 1 0 0a74aa0f9885d1311819c0fd258819d5
+
+@ 0 3 0 079ffe9fe9d1253d069823947e0a80a5
++ Denetim daha sonra, türün seçildiği yerde yapılır. Sonucu isteğe bağlı bir `value` için
++ belirsiz olacak bir metot `@distinct` ile işaretlenir ve onu bu şekilde somutlaştıran bir
++ çağrı bildirilir.

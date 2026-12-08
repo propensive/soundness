@@ -1,6 +1,22 @@
 jiku 2 language
 
+@ 0 6 0 0fd575cf47b50f8f141050558f51d3f8
++ Kod, którego poprawność da się udowodnić, działa równie szybko jak niesprawdzana wersja, którą
++ nieostrożny programista napisałby ręcznie. Soundness płaci za swoje bezpieczeństwo w czasie
++ kompilacji, a nie w czasie wykonania. Typy nieprzezroczyste, rozwijanie w miejscu wywołania i
++ obliczenia na poziomie typów sprawiają, że gwarancje niesione przez typ – jednostki wielkości,
++ zwalidowana nazwa, sprawdzona ścieżka – zwykle kompilują się do samej opakowywanej wartości, bez
++ alokowanego obiektu opakowującego i bez pozostawionego do wykonania sprawdzenia. Bezpieczeństwo
++ nie jest więc podatkiem od wydajności.
+
 @ 0 3 0 03566b013a540b9118efea850ad75d97
 + Twierdzenie o wydajności, które jest tylko wypowiedziane, ma tendencję do przestawania być
 + prawdziwym – usunięta adnotacja inline, metoda klasy typów, która już się nie specjalizuje, i
 + gwarancja po cichu znika, podczas gdy dokumentacja wciąż ją obiecuje.
+
+@ 0 4 0 1252c821f40970130ea0a6825541ac38
++ **Sprawdzana arytmetyka kosztuje tyle, ile sprawdza.** Zaimportowanie
++ `arithmeticOptions.checkedOverflow` dodaje prawdziwy test do każdego dodawania typów
++ całkowitych o stałej szerokości. Nie ma ustawienia domyślnego: politykę się importuje,
++ sprawdzaną albo niesprawdzaną, więc koszt ponosi się tylko tam, gdzie się o to prosi – ale tam,
++ gdzie się o to prosi, ponosi się go.

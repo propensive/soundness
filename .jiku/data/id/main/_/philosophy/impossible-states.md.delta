@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 8 0 0cedf398425eb2be0f09cedae9d3831d
++ Nilai yang ada pasti valid, sehingga kode yang menerimanya tidak perlu memeriksa apa pun. Inilah
++ aturan emas pertama dari dua aturan emas Soundness: tipe-tipe sebuah program seharusnya hanya
++ menerima keadaan yang valid, sehingga keadaan mustahil bahkan tidak dapat dituliskan. Sebuah nilai
++ tidak dikonstruksi lalu diperiksa keabsahannya; tipenya membuat nilai yang tidak sah mustahil
++ dikonstruksi, yang memindahkan galat dari waktu eksekusi ke waktu kompilasi. Kompiler telah
++ menyingkirkan semua yang lain, dan tidak ada pemeriksaan defensif yang dibutuhkan di hilir. Aturan
++ ini berpasangan dengan aturan pendampingnya, bahwa transisi antarkeadaan seharusnya
++ [total](total-transitions.md).
+
+@ 0 3 0 000347b3f28669ab049cfc4aa0696fe3
++ **Tipe menjadi lebih spesifik, dan inferensi bekerja lebih keras.** Metode yang dulu menerima
++ `Int` kini menerima `Port over Tcp`, dan pemanggil harus menghasilkannya. Itulah intinya — tetapi
++ artinya sebuah refactor merambat lebih jauh daripada sebelumnya.

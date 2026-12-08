@@ -1,11 +1,11 @@
 # Small APIs
 
-Soundness keeps its APIs small by giving one operation one name. A single polymorphic
-method — `read`, `as`, `show` — serves every type that supports it, instead of a
-family of near-duplicates that differ only in what they apply to. There is one obvious
-way to do a thing, so there is less to learn, less to remember, and less chance of
-reaching for the wrong variant. The breadth of what an API can do comes from the range
-of types it ranges over, not from the number of methods it offers.
+When there is one obvious way to do a thing, there is less to learn, less to remember,
+and less chance of reaching for the wrong variant. Soundness keeps its APIs small by
+giving one operation one name. A single polymorphic method — `read`, `as`, `show` —
+serves every type that supports it, instead of a family of near-duplicates that differ
+only in what they apply to. The breadth of what an API can do comes from the range of
+types it ranges over, not from the number of methods it offers.
 
 ## One verb, many types
 
@@ -38,7 +38,7 @@ row  `as`  decodes  `Decodable`
 row  `show`  renders for a person  `Showable`
 row  `inspect`  renders for a programmer  `Inspectable`
 row  `in`  encodes into a format  `Encodable`
-row  `stream`  exposes a value as a stream  `Streamable`
+row  `source`  exposes a value as a stream  `Streamable`
 row  `digest`  hashes  `Digestible`
 row  `serialize`  renders bytes in a base encoding  `Serializable`
 ```

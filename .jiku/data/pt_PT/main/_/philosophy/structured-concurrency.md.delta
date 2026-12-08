@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 6 0 12a96d36f6e7309c0082eb2ce037e441
++ Nenhuma tarefa sobrevive ao trabalho que precisava dela, e nenhuma falha numa tarefa desaparece
++ sem ser notada. A concorrência no Soundness é estruturada: as tarefas são criadas dentro de um
++ âmbito que é o seu dono, e esse âmbito não termina até que as suas tarefas terminem. Uma falha numa
++ tarefa chega ao código que a aguarda, e cancelar um âmbito cancela tudo o que está abaixo dele.
++ Os tempos de vida concorrentes aninham-se como os blocos de um código comum, então o trabalho
++ paralelo tem o mesmo começo e o mesmo fim claros que o trabalho sequencial.
+
+@ 0 5 0 07cafa29f2339a68170e9112f9ed5923
++ Por baixo, a unidade de execução é um `Strand`, e não uma thread, com as três operações que
++ a suspensão exige dele: interromper, fazer join e desestacionar. O estacionamento é feito pelo
++ supervisor. Como um supervisor fornece fios e um supervisor é um valor, um escalonador que não é
++ construído sobre threads — um laço de eventos sobre os waitable sets do WebAssembly — encaixa-se
++ sem mudar nenhum código que cria ou aguarda tarefas.

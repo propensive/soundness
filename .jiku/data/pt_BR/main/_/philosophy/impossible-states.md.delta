@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 8 0 0cedf398425eb2be0f09cedae9d3831d
++ Um valor que existe é válido, então o código que o recebe não tem nada a verificar. Essa é a
++ primeira das duas regras de ouro do Soundness: os tipos de um programa devem admitir apenas
++ estados válidos, de modo que um estado impossível não possa sequer ser escrito. Um valor não é
++ construído para depois se verificar se ele é legal; seu tipo torna um valor ilegal impossível de
++ construir, o que move o erro do tempo de execução para o tempo de compilação. O compilador já
++ descartou todo o resto, e nenhuma verificação defensiva é necessária a jusante. Isso faz par com
++ a regra companheira de que as transições entre estados devem ser [totais](total-transitions.md).
+
+@ 0 3 0 000347b3f28669ab049cfc4aa0696fe3
++ **Os tipos ficam mais específicos, e a inferência trabalha mais.** Um método que recebia um `Int`
++ agora recebe um `Port over Tcp`, e quem chama precisa produzir um. Esse é o ponto — mas significa,
++ sim, que uma refatoração se propaga mais longe do que se propagaria.

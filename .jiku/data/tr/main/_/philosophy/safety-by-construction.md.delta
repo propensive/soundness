@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 6 0 11ac58e4d0bc8095102810a2c6c328f1
++ Bir programın kaynağındaki hatalı biçimlenmiş bir URL, tarih ya da düzenli ifade bir derleme
++ hatasıdır; asla çalışma zamanında bekleyen bir arıza değildir. Soundness geçersiz değerlerin daha
++ en baştan oluşturulmasını imkânsız kılar ve onları
++ kod derlenirken denetler. Yol gösterici bir kanı şudur: bir programcının yapabileceği her
++ statik çözümlemeyi derleyici daha iyi yapabilir ve derleyicinin yapabileceği her çözümlemeyi
++ o yapmalıdır. Dolayısıyla var olan bir değerin iyi biçimli olduğu bilinir ve onu
++ alan kodun yeniden denetlemesine gerek yoktur.
+
+% 0 2 0 14723ae5d00edd620da70f3e19978f27
+
+@ 0 5 0 023469931accffe11058722446d595c5
++ Bir yol en güçlü biçime sahiptir: ister tek bir sabit değer olarak yazılsın ister
++ birkaç sabit değerden `/` ile kurulsun,
++ öğe adları türündedir; bu yüzden onu
++ alan kod tam olarak nereyi gösterdiğini bilir. Bu kesinlik yalnızca sabit değerler için mümkündür;
++ tekniğin dürüst sınırı da budur: çalışma zamanında elde edilen metin genel
++ türü verir, çünkü onun hakkında daha fazlası bilinmez.

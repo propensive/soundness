@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 6 0 077fe11f7992f02415fec2b53e88f3b5
++ Uma coisa bem nomeada se lê corretamente e dispensa um comentário para explicá-la, e uma mal
++ nomeada obscurece cada linha que a usa. Por isso, os nomes no Soundness são escolhidos com
++ cuidado. Métodos, tipos e valores contextuais são nomeados para que as expressões que formam se
++ leiam como linguagem natural, e convenções consistentes fazem com que um nome carregue o mesmo
++ significado onde quer que apareça. Uma boa nomenclatura é inseparável de fazer o código se ler
++ como [prosa elegante](elegant-prose.md).
+
+@ 0 9 0 16a651a08cc9de6c0618de17568473be
++ Os nomes também são únicos em todo o Soundness. Todo tipo público tem um único significado no
++ espaço de nomes `soundness`: há um `Path`, um `Message`, um `Error`, e um módulo que precisa de um
++ conceito distinto cunha um nome distinto — `Teletype`, não outra `String` — ou aninha o nome sob
++ o tipo a que ele pertence: `Git.Hash`, `Http.Error`, `Socket.Backend`. A unicidade é o que torna
++ possível o import guarda-chuva: `import soundness.*` nunca força
++ uma escolha entre duas coisas com o mesmo nome, um nome simples numa documentação ou numa mensagem
++ de erro é inequívoco, e mover código entre módulos nunca muda silenciosamente qual `Path` ele quer
++ dizer. Onde a mesma palavra realmente convém a duas coisas sem relação entre si, uma delas é
++ renomeada.
+
+% 0 1 0 1a4beb222a1cbb4a01c4f0509ae31b94

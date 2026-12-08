@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 8 0 0cedf398425eb2be0f09cedae9d3831d
++ Ein Wert, der existiert, ist gültig, sodass der Code, der ihn empfängt, nichts zu prüfen hat. Das
++ ist die erste der beiden goldenen Regeln von Soundness: Die Typen eines Programms sollen nur
++ gültige Zustände zulassen, sodass sich ein unmöglicher Zustand nicht einmal hinschreiben lässt.
++ Ein Wert wird nicht konstruiert und dann auf Zulässigkeit geprüft; sein Typ macht einen
++ unzulässigen Wert unkonstruierbar, was den Fehler von der Laufzeit in die Kompilierzeit verlagert.
++ Der Compiler hat alles andere bereits ausgeschlossen, und stromabwärts ist keine defensive Prüfung
++ nötig. Dazu gehört die Schwesterregel, dass
++ Übergänge zwischen Zuständen [total](total-transitions.md) sein sollen.
+
+@ 0 3 0 000347b3f28669ab049cfc4aa0696fe3
++ **Typen werden spezifischer, und die Inferenz arbeitet härter.** Eine Methode, die früher einen
++ `Int` nahm, nimmt nun einen `Port over Tcp`, und Aufrufer müssen einen erzeugen. Genau darum geht
++ es – aber es bedeutet, dass ein Refactoring weitere Kreise zieht, als es sonst getan hätte.

@@ -1,0 +1,120 @@
+jiku 2 language
+
+@ 0 1 0 09c4aededf5ac59a1f5910dbc8f0cb9e
++ # Por qué Soundness
+
+@ 0 5 0 021cb67ae369c6160308409b1086bf74
++ El software debería hacer lo que su autor quería, seguir siendo fácil de cambiar, crecer sin
++ deshacerse, ejecutarse deprisa y seguir siendo digno de confianza cuando gran parte de él lo
++ escribe una máquina. Cada una de estas cosas suele ser cuestión de disciplina: de autores
++ cuidadosos, revisores cuidadosos y muchísimas pruebas. Aquí cada una pasa a ser responsabilidad
++ del compilador, de modo que es una propiedad de cualquier programa que compile, lo haya escrito
++ quien lo haya escrito, persona o máquina.
+
+@ 0 3 0 02f06868b121032a12e4be5d801737b9
++ Estos ensayos explican cómo. Cada uno toma un principio del diseño, muestra lo que descarta y
++ dice lo que cuesta. Pueden leerse en cualquier orden, y esta página los ordena según lo que un
++ lector puede querer de su software.
+
+@ 0 1 0 0f4d228c4b56514e05a6035a3a833637
++ ## Fiable
+
+@ 0 6 0 125f0f2c6760b19b011e073ebd8ffa5f
++ Un programa que compila ya acierta en muchas cosas. La [corrección](correctness.md) es el fin
++ al que sirven todos los demás principios, y descansa sobre dos reglas. Un tipo admite solo
++ valores válidos, de modo que un [estado imposible](impossible-states.md) no puede escribirse. Y
++ toda operación está definida para toda entrada que acepta, de modo que una [transición
++ total](total-transitions.md) nunca abandona un estado válido por uno inválido.
+
+@ 0 1 0 0904a1e948470c2c1dae2cdad40e39a3
++ El resto se sigue de atenerse a esas dos:
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 9 0 17e5429c881d84691ce1570b02b27aca
++ column  Lo que no puede ocurrir
++ column  Porque
++ row  una URL, una fecha o una ruta mal formadas en el código fuente  los literales se comprueban mientras se compila el código: [seguridad por construcción](safety-by-construction.md)
++ row  un null, o una comprobación de ausencia olvidada  la ausencia está en el tipo: [opcionalidad](optionality.md)
++ row  un fallo que ninguna signatura admitía  los errores se declaran, y quien llama elige la respuesta: [gestión de errores](error-handling.md)
++ row  un error que solo dice que algo salió mal  un error es un valor que lleva su causa: [errores expresivos](expressive-errors.md)
++ row  un fichero leído después de cerrarse  una capacidad no puede salir de su bloque: [ámbitos delimitados](delimited-scopes.md) y [comprobación de capturas](capture-checking.md)
++ row  una tarea que sobrevive al trabajo que la necesitaba  un ámbito es dueño de sus tareas: [concurrencia estructurada](structured-concurrency.md)
++ row  un valor modificado a espaldas de quien lo tiene  lo que se comparte es [inmutable](immutability.md), y lo que cambia tiene un solo escritor: [mutación comprobada](checked-mutation.md)
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 0226ac95ee404b3c14a86d5a49aa0cba
++ ## Mantenible
+
+@ 0 7 0 0f519ffb57bc8d051d2992f2edb32e04
++ El código se lee muchas más veces de las que se escribe, y lo cambian personas que no lo
++ escribieron. Cuatro principios hacen que diga lo que hace. Una signatura declara todo lo que una
++ operación necesita y nada que no necesite, y eso es una [signatura
++ honesta](honest-signatures.md). Los [nombres](naming.md) se eligen para leerse en su sitio, y
++ cada uno significa una sola cosa en todas partes. Una operación tiene un solo nombre, sea cual
++ sea el tipo al que se aplique, lo que mantiene una [API pequeña](small-apis.md). Los [tipos
++ infijos](infix-types.md) permiten que un tipo se lea como una frase. El objetivo de los cuatro
++ es que el código se lea como [prosa elegante](elegant-prose.md) sobre su materia.
+
+@ 0 7 0 1efd7e971842e2e502113297ba4d339a
++ Otros cinco rigen cómo se arma el código. El [estilo directo](direct-style.md) mantiene un
++ programa como una secuencia de pasos corrientes, con sus efectos en los tipos y sin envoltorios
++ alrededor de sus valores. Un [ámbito delimitado](delimited-scopes.md) muestra en la forma del
++ código dónde se aplica una capacidad. El [contexto declarativo](declarative-context.md) hace
++ que la elección de un comportamiento, como un formato o una estrategia de errores, dependa de
++ lo que está en el ámbito. La [componibilidad](composability.md) significa que las partes se
++ combinan sin casos especiales, y el [desacoplamiento](decoupling.md), que las bibliotecas
++ cooperan sin depender unas de otras.
+
+@ 0 1 0 0153ae122654f1a1184c49800e9d5310
++ ## Escalable
+
+@ 0 5 0 0d072beb9e7d813e15d1c0d09d9c9241
++ Una propiedad que se cumple en un fichero es fácil. Las propiedades anteriores se cumplen en
++ todo un proyecto, porque el compilador comprueba cada uso de cada definición en cada build, por
++ muchos que sean y por muy alejados que estén. [Escala](scale.md) explica por qué eso importa
++ más a medida que crece una base de código, un equipo o una carga, y por qué es exactamente la
++ ayuda que necesita un modelo de lenguaje.
+
+@ 0 1 0 1d51e0a9469cf0cc000b62ebdb385d35
++ ## Rápido
+
+@ 0 5 0 0c2e5167bf741af31635dff059319af7
++ La seguridad se paga mientras se compila el código. Los tipos que llevan una garantía se borran
++ hasta quedar en los valores desnudos que describen, de modo que el código comprobado se ejecuta
++ tan deprisa como lo haría el código sin comprobar, y ese es el principio del [coste
++ cero](zero-cost.md). Donde modificar un valor en su sitio es más rápido que reconstruirlo, la
++ [mutación comprobada](checked-mutation.md) hace que la estructura rápida sea también la segura.
+
+@ 0 1 0 14c8480a5a952f9d03f7aac693e806e6
++ ## Sin código heredado
+
+@ 0 5 0 06184ee327d1db261f14a5fc8fcbb378
++ Un diseño que resulta ser erróneo se sustituye, en la versión siguiente, y no se construye nada
++ más sobre él. Eso es asumible porque cada versión lleva instrucciones, escritas para un modelo
++ de lenguaje, con las que trasladar a ella una base de código. Actualizar se vuelve rutinario, y
++ la [migración continua](continuous-migration.md) ocupa el lugar de la compatibilidad mantenida
++ porque sí.
+
+@ 0 1 0 15d2121b6cf6bc3f094ae9917c7270bd
++ ## Digno de confianza cuando lo escribe una máquina
+
+@ 0 6 0 0bbd6f12e4d5e6e513bbec7dffd86fa0
++ Un modelo de lenguaje escribe código verosímil deprisa, y nadie puede leerlo todo con cuidado.
++ Aquello en lo que se puede confiar es lo que el compilador ha descartado, y aquí eso es la
++ mayor parte de lo que sale mal: un fallo sin tratar, un caso olvidado, un valor ausente, un
++ recurso que escapa, una operación que es lenta de un modo que su autor no pretendía. [Código
++ generado](generated-code.md) describe lo que se sabe de un programa que compila, y lo que queda
++ para que lo compruebe una persona.
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Lo que cuesta
+
+@ 0 6 0 0e713993fd6b99371e76b0dd1440faf1
++ Cada ensayo termina con su propia cuenta, y hay tres costes comunes a la mayoría. Compilar
++ lleva más tiempo, porque el compilador hace un trabajo que de otro modo harían las pruebas, la
++ revisión o los usuarios. Hay un vocabulario que aprender, y no es el vocabulario de las
++ bibliotecas que un programador de Scala ya conoce. Y el diseño depende de características del
++ compilador que son nuevas, algunas de ellas en una bifurcación suya. La [hoja de
++ ruta](../roadmap/index.md) dice cuánto le queda por recorrer a cada uno de ellos.

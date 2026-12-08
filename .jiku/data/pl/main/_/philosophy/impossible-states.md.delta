@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 8 0 0cedf398425eb2be0f09cedae9d3831d
++ Wartość, która istnieje, jest poprawna, więc kod, który ją otrzymuje, nie ma czego sprawdzać. To
++ pierwsza z dwóch złotych reguł Soundness: typy programu powinny dopuszczać tylko poprawne stany,
++ tak aby stanu niemożliwego nie dało się nawet zapisać. Wartości nie konstruuje się po to, by
++ potem sprawdzać, czy jest dozwolona; jej typ czyni niedozwoloną wartość niemożliwą do
++ skonstruowania, co przenosi błąd z czasu wykonania do czasu kompilacji. Kompilator już wykluczył
++ wszystko inne, więc dalej nie potrzeba żadnych kontroli obronnych. Łączy się to z towarzyszącą
++ regułą, że przejścia między stanami powinny być [totalne](total-transitions.md).
+
+@ 0 3 0 000347b3f28669ab049cfc4aa0696fe3
++ **Typy stają się bardziej szczegółowe, a inferencja ma więcej pracy.** Metoda, która
++ przyjmowała `Int`, przyjmuje teraz `Port over Tcp`, a wywołujący muszą go wytworzyć. W tym rzecz –
++ ale oznacza to, że refaktoryzacja rozchodzi się dalej, niż by się rozeszła.

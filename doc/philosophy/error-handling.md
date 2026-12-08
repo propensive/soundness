@@ -1,13 +1,14 @@
 # Error Handling
 
-Soundness handles errors generically, separating code that can fail from the decision
-of what to do when it does. An operation declares in its type the errors it may raise,
-and the caller chooses a strategy — throw, recover with a default, accumulate several
-failures, or treat the failure as a checked outcome — without the operation needing to
-know which. This makes failure visible in the types, with the discipline of checked
-exceptions but none of their rigidity, and it lets the same fallible code be used
-unsafely while prototyping and then made totally safe later, with no rewrite. The
-errors themselves are [expressive, immutable values](expressive-errors.md).
+No failure goes unnoticed, and none has to be handled in the wrong place. An operation
+declares in its type the errors it may raise, and the caller chooses a strategy — throw,
+recover with a default, accumulate several failures, or treat the failure as a checked
+outcome — without the operation needing to know which. Soundness thereby separates code
+that can fail from the decision of what to do when it does. Failure is visible in the
+types, with the discipline of checked exceptions but none of their rigidity, and the
+same fallible code can be used unsafely while prototyping and then made totally safe
+later, with no rewrite. The errors themselves are [expressive, immutable
+values](expressive-errors.md).
 
 ## The separation
 
@@ -17,7 +18,7 @@ should happen:
 ```scala fuel
 parse
 ##
-def loadConfiguration(path: Path on Linux): Configuration raises Io.Error raises JsonError
+def loadConfiguration(path: Path on Linux): Configuration raises Io.Error raises Json.Error
 ```
 
 The caller supplies the response, as a contextual value. The same body serves every
@@ -34,8 +35,8 @@ alternative Fall back
 alternative Handle
   code
       recover:
-        case Io.Error(path, _, _) => Configuration.default
-        case error: JsonError    => abort(StartupError(error))
+        case Io.Error(path, _, _, _) => Configuration.default
+        case error: Json.Error      => abort(StartupError(error))
       . protect(loadConfiguration(path))                          // handle each case
 alternative Accrue
   code
@@ -79,11 +80,11 @@ every field rather than stopping at the first:
 ```scala fuel
 parse
 ##
-def parseAge(text: Text): Int raises NumberError =
+def parseAge(text: Text): Int raises Number.Error =
   text.as[Int]                       // aborts if it cannot parse
 
-def lenientAge(text: Text): Int raises NumberError =
-  raise(NumberError(text, Unparseable)) yet 0    // records, continues with 0
+def lenientAge(text: Text): Int raises Number.Error =
+  raise(Number.Error(text, Int, Unparseable)) yet 0    // records, continues with 0
 ```
 
 Under an accruing strategy the recorded errors are collected; under a throwing one the

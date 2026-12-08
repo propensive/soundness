@@ -1,12 +1,35 @@
 jiku 2 language
 
-@ 0 13 0 07bf53af54ef7dfb058d0d7f6911fe89
+@ 0 6 0 1ff96398e59b9cba0e784ab326fd42cb
++     它通过单个兜底 given `explainMissingContext` 工作，其类型为 `[any] => any`，它从不是任何搜索的候选项。
++     当搜索已经失败、编译器即将报告上下文值缺失时，编译器会针对所寻找的类型展开一次这个兜底 given：兜底 given 自己重新执行搜索，构建一棵关于缺失内容的 `Diagnostic` 树，并以渲染出的树作为消息中止。
++     这个兜底 given 从不为程序贡献任何项：它纯粹用于诊断。
+
+@ 0 9 0 03f1f6706e4f0f750423c454043d38a8
++     它依赖注解 `@scala.annotation.internal.explanation`，该注解存在于 Soundness 构建所用的 Proscala 编译器中。
++     带有此注解的 given 被排除在每次搜索的候选项之外，因此作用域中有这个兜底 given 时，成功的搜索不会多付出任何代价，`summonFrom`、默认 `using` 参数和 `NotGiven` 的行为也与没有它时相同；但当搜索失败时，编译器会展开该 given，并原样报告它中止时给出的消息，取代编译器自己的消息（以及任何 `@implicitNotFound`）。
++     如果失败是歧义所致，或者已经带有某个标有 `@scala.annotation.internal.diagnostic` 的 given 给出的说明，则保留原有的报告。
++     在没有该注解的编译器下，这个兜底 given 无法使用。
+
+@ 0 12 0 10f1c4b65001ca26185cc9a3e605b659
++     编译器只有在启用选项 `-Zexplanation-givens` 时才这样处理该注解。
++     这个兜底 given 还标有 `@scala.annotation.internal.diagnostic`，没有该选项的编译器会在选项 `-Zdiagnostic-givens` 下依据它行事：此时兜底 given 是每次搜索的候选项，凡是不借助它搜索也能成功的地方它都会失败，而如果搜索失败，它的消息会被保留。
++     两种方式给出的解释相同，只是解释有可能以链中的某个要求为根，而且借助伴生对象中找到的 given 而成功的搜索会更慢。
++     作用域中有这个兜底 given 的程序（每个导入 `soundness.*` 的程序都是如此）必须使用这两个选项之一编译，最好两个都用。
++     两个选项都没有时，这个兜底 given 只是普通候选项。
++     在 `inline` 方法体中它不会被展开，于是会取代伴生对象中的 given 而被选中，搜索结果的类型为 `Nothing`：诸如 `*` 的运算符会在那里失败，报 `Nothing#Result is not defined in inferred type`。
+
+@ 0 5 0 0c1ada0bf6a87ff908710d8b35be5a8c
++     在一串 `using` 子句中，解释以所请求的值为根，并沿着这条链向下跟进到每一个缺失的值。
++     解释是有界的：深于六层的候选项链，或一次解释中超过 256 次隐式搜索，会被报告为缺失而不再跟进，渲染出的树在 100 行处截断。
+
+@ 0 10 0 1ab49b0c3cb578750f0bada973234071
 +   entry .explainMissingContext   将失败的隐式搜索解释为一棵由候选项和类路径建议组成的树
-+       一个类型为 `[any] => any` 的 `transparent inline given`，标有 `@scala.annotation.internal.diagnostic`，因此它是每次隐式搜索中的候选项。
-+       尝试它时，它会在不包含自身的情况下重复搜索：如果搜索成功，兜底 given 就失败，让编译器在类型变量仍然开放的情况下自行选择实例；如果搜索失败，兜底 given 就以渲染出的 `Diagnostic` 树中止，若没有其他候选项成功，编译器就把它作为错误报告。
++       一个类型为 `[any] => any` 的 `transparent inline given`，标有 `@scala.annotation.internal.explanation`，因此在 `-Zexplanation-givens` 下，它不是任何隐式搜索的候选项，只会针对已经失败的搜索展开。
++       它会重复搜索，并以渲染出的 `Diagnostic` 树中止，编译器把它作为错误报告。
 +       如果搜索失败时带有另一个标有 `@scala.annotation.internal.diagnostic` 的 given 给出的说明
 +       （例如 case class 没有某个字段时透镜的 given 所给出的），兜底 given 就以该说明中止，而不绘制树。
-+       对于目标 `NotGiven[X]`，它平凡地成功，这样编译器对每个候选项的否定会把它变成失败，由 `NotGiven` 自己的实例来决定，从而 `NotGiven[X]` 恰好在不存在 `X` 时成立。
++       对于目标 `NotGiven[X]`，它不给出任何说明，报告的是编译器自己的消息。
 
 @ 0 7 0 1b0960efde2b2c321c235d3887d5f90b
 +   entry .render   在标题行之下，将诊断树渲染为 ANSI 着色的文本，最多到限定行数
@@ -17,3 +40,10 @@ jiku 2 language
 @ 0 5 0 12945470fc64eb0300d17119ca9757c3
 +   entry .markup   把诊断树渲染为语义标注：即 `.render` 所写的文本，去掉颜色，并标出其结构
 +       树的外面是一个 `tree` 标记，每个节点所在的行及其子节点的行外面是一个 `node` 标记，`delicious.Markup` 按此读取它们。去掉标记后就是同样的文本，因此纯文本的读者不会损失任何内容。当编译器以 `-Zsemantic-diagnostics` 运行时，解释用的宏会写出它。
+
+@ 0 7 0 0c521dbc5443aa4a1639f4ffe8469ce1
++       不供直接使用。
++       从兜底 given 到其宏的每一步都必须是 `transparent inline`：只有透明内联调用会在类型检查期间展开，因此非透明的一步会让宏在编译器请求解释时仍未展开，也就不会给出任何解释。
++   entry .explanation   解释宏的透明内联入口点
++   entry .explain   重新执行搜索，构建并渲染其 `Diagnostic` 的宏
++   entry .NoCandidates   匹配没有候选项的隐式搜索失败，给出其解释

@@ -1,15 +1,24 @@
 jiku 2 language
 
-@ 0 6 0 06d8ac4ade8873e31baa17ea006153ac
-+ Soundness'ta eşzamanlılık yapılandırılmıştır: görevler, onların sahibi olan bir kapsam içinde
-+ başlatılır ve bu kapsam, görevleri tamamlanmadan tamamlanmaz. Bir görevdeki hata
-+ fark edilmeden kaybolmak yerine onu bekleyen koda ulaşır ve
+@ 0 6 0 117c3fccee64b15d17cb28b5383042eb
++ Hiçbir görev ona ihtiyaç duyan işten uzun yaşamaz ve bir görevdeki hiçbir hata fark edilmeden
++ kaybolmaz. Soundness'ta eşzamanlılık yapılandırılmıştır: görevler, onların sahibi olan bir kapsam
++ içinde başlatılır ve bu kapsam, görevleri tamamlanmadan tamamlanmaz. Bir görevdeki hata
++ onu bekleyen koda ulaşır ve
 + bir kapsamı iptal etmek altındaki her şeyi iptal eder. Eşzamanlı yaşam süreleri sıradan kodun
 + blokları gibi iç içe geçer; böylece paralel iş de sıralı iş kadar net bir başlangıca ve sona
-+ sahiptir ve hiçbir görev onu başlatan kapsamdan uzun yaşamaz.
++ sahiptir.
 
 @ 0 4 0 019259e8d8f8e5b7113c3318476125fd
 + column  Gövde bittiğinde hâlâ çalışan bir alt öğe
 + row  `probates.awaitProbate`  beklenir
 + row  `probates.cancelProbate`  iptal edilir
 + row  `probates.panicProbate`  bir paniğe yol açar
+
+@ 0 5 0 025974edef5dfe2b1e0231fe84619b48
++ Altta, yürütme birimi bir iş parçacığı değil, askıya almanın ondan beklediği üç işleme
++ sahip bir `Strand` değeridir: kesme, birleştirme ve parktan çıkarma. Park etmeyi
++ denetleyici yapar. Lifleri bir
++ denetleyici sağladığından ve denetleyici bir değer olduğundan, iş parçacıkları üzerine kurulmamış bir
++ zamanlayıcı (WebAssembly'nin beklenebilir kümeleri üzerinde bir olay döngüsü), başlatan ya da bekleyen
++ hiçbir kodu değiştirmeden takılabilir.

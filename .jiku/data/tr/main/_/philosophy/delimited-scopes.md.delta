@@ -1,5 +1,13 @@
 jiku 2 language
 
+@ 0 6 0 003abe92187e86b815db8b9647e5bfd3
++ Bir yeteneğin erişimi kodun biçiminde görünür. Bir dosya tam olarak tek bir bloğun içinde açıktır,
++ bir hata orada işlenir ya da bir görev orada başlatılabilir; ötesinde hiçbir yerde değil.
++ Soundness bu blokları sınırlandırmak için bağlam fonksiyonlarını kullanır: bir bloğa girmek ilgili
++ bağlamsal değerleri onun içinde kullanılabilir kılar ve bu değerler bloğun sınırında geri çekilir.
++ Bu yapısal sınırlamayı daha sonra [yakalama denetimi](capture-checking.md)
++ türlerde zorunlu kılar.
+
 @ 0 2 0 041357adc9ce06910eb2b54437ef843f
 + Aynı örüntü bir kaynağı, bir hata işleyicisini, bir eşzamanlılık bağlamını ve ödünç verilen bir
 + sırrı tanıtır. Onu bir kez tanımak, hepsini tanımak demektir:

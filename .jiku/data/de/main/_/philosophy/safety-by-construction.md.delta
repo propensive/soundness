@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 2 0 0 00d850ce54e7d822030ba06c0fab4a2f
++ Eine fehlerhaft geformte URL, ein solches Datum oder ein solcher regulärer Ausdruck im Quelltext
++ eines Programms ist ein Kompilierfehler und nie ein Fehlschlag, der zur Laufzeit wartet.
+
+@ 0 6 0 11ac58e4d0bc8095102810a2c6c328f1
++ Soundness macht ungültige Werte von vornherein unkonstruierbar, indem es sie beim Kompilieren des
++ Codes prüft. Eine leitende Überzeugung lautet: Jede statische Analyse, die ein Programmierer
++ leisten kann, kann der Compiler besser leisten — und jede Analyse, die der Compiler leisten kann,
++ sollte er leisten. Von einem Wert, der existiert, ist daher bekannt, dass er wohlgeformt ist, und
++ der Code, der ihn empfängt, muss ihn nicht erneut prüfen.
+
+% 0 2 0 14723ae5d00edd620da70f3e19978f27
+
+@ 0 5 0 023469931accffe11058722446d595c5
++ Ein Pfad hat die stärkste Form: Seine Elementnamen stehen in seinem Typ, ob er als ein einziges Literal
++ geschrieben oder mit `/` aus mehreren gebaut wird, sodass Code,
++ der ihn empfängt, genau weiß, wohin er zeigt. Diese Präzision gibt es nur für Literale, und das
++ ist die ehrliche Grenze der Technik — zur Laufzeit gewonnener Text ergibt den allgemeinen Typ,
++ weil nichts weiter über ihn bekannt ist.

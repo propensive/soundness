@@ -1,19 +1,57 @@
 jiku 2 language
 
-@ 0 13 0 07bf53af54ef7dfb058d0d7f6911fe89
+@ 0 6 0 1ff96398e59b9cba0e784ab326fd42cb
++     Funciona mediante un único given comodín, `explainMissingContext`, de tipo `[any] => any`, que
++     nunca es candidato en una búsqueda. Cuando una búsqueda ha fallado y el compilador está a
++     punto de notificar que falta el valor contextual, expande el comodín una vez, para el tipo que
++     se buscaba: el comodín vuelve a ejecutar él mismo la búsqueda, construye un árbol `Diagnostic`
++     de lo que faltaba y aborta con ese árbol representado como mensaje. El comodín nunca aporta un
++     término a un programa: es puramente de diagnóstico.
+
+@ 0 9 0 03f1f6706e4f0f750423c454043d38a8
++     Se apoya en la anotación `@scala.annotation.internal.explanation`, que existe en el compilador
++     Proscala con el que se construye Soundness. Un given que la lleva queda excluido de los
++     candidatos de todas las búsquedas, de modo que una búsqueda que tiene éxito no cuesta nada más
++     con el comodín en el ámbito, y `summonFrom`, los argumentos `using` por defecto y `NotGiven`
++     se comportan igual que sin él; pero cuando una búsqueda falla, el compilador expande el given,
++     y el mensaje con el que este aborta se notifica literalmente en lugar del propio del
++     compilador (y de cualquier `@implicitNotFound`). Un fallo que es una ambigüedad, o que ya
++     tiene la explicación de un given marcado con `@scala.annotation.internal.diagnostic`, conserva
++     su propio mensaje. Con un compilador que no tenga la anotación, el comodín no se puede usar.
+
+@ 0 12 0 10f1c4b65001ca26185cc9a3e605b659
++     El compilador solo trata así la anotación con su opción `-Zexplanation-givens`. El comodín
++     también está marcado con `@scala.annotation.internal.diagnostic`, que es por lo que se guía un
++     compilador sin esa opción, con su opción `-Zdiagnostic-givens`: el comodín es entonces
++     candidato en todas las búsquedas, falla allí donde la búsqueda tiene éxito sin él, y su
++     mensaje se conserva si la búsqueda falla. Las explicaciones son las mismas, aunque alguna
++     puede tener su raíz en un requisito dentro de una cadena, y una búsqueda que tiene éxito
++     mediante givens encontrados en objetos acompañantes es más lenta. Un programa que tenga el
++     comodín en su ámbito, como todo programa que importa `soundness.*`, debe compilarse con una
++     de las dos opciones, y lo mejor es compilarlo con ambas. Sin ninguna, el comodín es un
++     candidato ordinario. En el cuerpo de un método `inline`, donde no se expande, se elige
++     entonces en lugar de un given de un objeto acompañante, y el resultado de la búsqueda tiene
++     el tipo `Nothing`: un operador como `*` falla allí con
++     `Nothing#Result is not defined in inferred type`.
+
+@ 0 5 0 0c1ada0bf6a87ff908710d8b35be5a8c
++     En una cadena de cláusulas `using`, la explicación tiene su raíz en el valor que se pidió y
++     sigue la cadena hacia abajo hasta cada valor que falta. Una explicación está acotada: una
++     cadena de candidatos de más de seis niveles de profundidad, o más de 256 búsquedas implícitas
++     en una explicación, se notifica como ausente en lugar de seguirse, y el árbol representado se
++     corta a las 100 líneas.
+
+@ 0 10 0 1ab49b0c3cb578750f0bada973234071
 +   entry .explainMissingContext   explica una búsqueda implícita fallida como un árbol de candidatos y propuestas del classpath
 +       Un `transparent inline given` de tipo `[any] => any`, marcado con
-+       `@scala.annotation.internal.diagnostic`, de modo que es candidato en todas las búsquedas
-+       implícitas. Cuando se prueba, repite la búsqueda sin sí mismo: si la búsqueda tiene éxito, el
-+       comodín falla, para que el compilador seleccione él mismo la instancia con sus variables de
-+       tipo aún abiertas; si la búsqueda falla, el comodín aborta con un árbol `Diagnostic`
-+       representado, que el compilador notifica como error si ningún otro candidato tiene éxito.
-+       Cuando la búsqueda falla con la explicación de otro given marcado con
++       `@scala.annotation.internal.explanation`, de modo que, con `-Zexplanation-givens`, no es
++       candidato en ninguna búsqueda implícita y solo se expande para una búsqueda que ha fallado.
++       Repite la búsqueda y aborta con un árbol `Diagnostic` representado, que el compilador
++       notifica como error. Cuando la búsqueda falla con la explicación de otro given marcado con
 +       `@scala.annotation.internal.diagnostic`, como hace el de una lente cuando una case class
 +       no tiene tal campo, el comodín aborta con esa explicación y no dibuja ningún árbol.
-+       Para un objetivo `NotGiven[X]` tiene éxito trivialmente, de modo que la negación por candidato
-+       del compilador lo convierte en un fallo y deciden las propias instancias de `NotGiven`, y
-+       `NotGiven[X]` se cumple exactamente cuando no hay ningún `X`.
++       Para un objetivo `NotGiven[X]` no da ninguna explicación, y se notifica el mensaje propio
++       del compilador.
 
 @ 0 7 0 1b0960efde2b2c321c235d3887d5f90b
 +   entry .render   representa un árbol de diagnóstico como texto con colores ANSI, bajo un titular, hasta un límite de líneas
@@ -30,3 +68,12 @@ jiku 2 language
 +       hijos, tal como los lee `delicious.Markup`. Sin los marcadores es el mismo texto, así que un
 +       lector de texto plano no pierde nada. La macro explicativa lo escribe cuando el compilador se
 +       ejecuta con `-Zsemantic-diagnostics`.
+
+@ 0 7 0 0c521dbc5443aa4a1639f4ffe8469ce1
++       No es para uso directo. Cada paso desde el comodín hasta su macro debe ser `transparent
++       inline`: solo las llamadas transparent inline se expanden durante el tipado, así que un paso
++       no transparente dejaría la macro sin expandir cuando el compilador pide una explicación, y
++       no se daría ninguna.
++   entry .explanation   el punto de entrada transparent inline de la macro explicativa
++   entry .explain   la macro que vuelve a ejecutar una búsqueda y construye y representa su `Diagnostic`
++   entry .NoCandidates   coincide con un fallo de búsqueda implícita que no tuvo candidatos, y da su explicación

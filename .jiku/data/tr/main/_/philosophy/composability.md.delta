@@ -1,7 +1,18 @@
 jiku 2 language
 
+@ 0 7 0 1cf40ceee8488cd711d464addac5a0d9
++ Parçalar özel durumlar olmadan birleştiğinde ve bileşim, parçaların düşündürdüğü gibi
++ davrandığında, küçük bir parça kümesi çok geniş bir kullanım yelpazesini kapsar. Parçaları bilen
++ bir okuyucu o zaman bütünü de bilir ve her eşleşme için ayrı bir kural öğrenmesi gerekmez.
++ Soundness bu şekilde birleştirilmek üzere kurulmuştur: bir işlemin sonucu bir sonrakinin girdisidir;
++ türler daha zengin türleri tanımlamak için birleşir ve yetenekler yeteneklerin içine yuvalanır.
++ Birleştirilebilirlik, sonradan umulan bir özellik değil, en baştan tasarımın üzerindeki bir
++ kısıttır.
+
 @ 0 4 0 03327d91e199b4c10b6c13e101d670ff
 + O satırdaki hiçbir şey komşuları için özel olarak ele alınmaz. Sıkıştırma açma, bir dosyadan
 + okuduğunu bilmez; kod çözücü, girdisinin sıkıştırılmış olduğunu bilmez. Her aşama bir değer
 + olduğu için zincir çalışma zamanında kurulabilir, bir değişkende tutulabilir ya da belirli bir
 + işin hangi aşamalara ihtiyaç duyduğuna karar veren bir fonksiyon tarafından oluşturulabilir.
+
+% 0 1 0 1aed845f9a8d19361f733d4392a1f738

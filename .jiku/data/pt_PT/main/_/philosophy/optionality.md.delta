@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 5 0 0188c9b0b768b6a10e6acbf0b072c3b0
++ `Optional` não se pode empilhar. `Optional[value]` é a união `Unset | value`, e uma união
++ absorve um membro repetido, de modo que `Optional[Optional[Int]]` *é* `Optional[Int]` — o mesmo
++ tipo, pela igualdade de tipos comum. O compilador também aponta uma união cujos membros um
++ programa em execução não conseguiria distinguir, de modo que um tipo desses é sinalizado onde é
++ escrito.
+
+@ 0 1 0 0019f15aeb88c9c80c4ba37011712d23
++ método genérico ainda pode receber um `Optional[value]`, e é escrito sem cerimónia:

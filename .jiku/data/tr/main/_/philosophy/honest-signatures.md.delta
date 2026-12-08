@@ -1,5 +1,21 @@
 jiku 2 language
 
+@ 0 6 0 01e61d5c1770285d015b2411d99741aa
++ Okuyucu bir imzaya inanabilir. Soundness'ta imza, bir işlemin neye ihtiyaç duyduğu hakkında
++ doğruyu, doğrunun tamamını ve
++ yalnızca doğruyu söyler. En önemli kısım *yalnızca* kısmıdır: bir
++ imza, her zaman gerekli olmadıkça hiçbir gereksinim bildirmez. Bir tür sınıfı soyutladığı
++ tek yeteneği betimler; metotlarını bazı gerçekleştirimlerin isteyebileceklerine yer açmak için
++ genişletmez: "ne olur ne olmaz" diye eklenmiş bir bağlam parametresi yoktur, bir gerçekleştirim
++ başarısız olabiliyor diye bildirilmiş bir hata yoktur.
+
+@ 0 3 0 18f0220f4715505817d841918539e005
++ Hata yok, bağlam yok, yetenek yok; çünkü bir değeri göstermek, genel olarak, bunların hiçbirine
++ ihtiyaç duymaz. `Decodable` de aynıdır ve hiçbir hata bildirmez. Bir şeye *gerçekten* ihtiyaç duyan
++ bir örnek, bunu doğru olduğu yerde, kendi imzasında bildirir:
+
+% 0 1 0 1fb9bee0b40c6c38012a13a7723dd0f2
+
 @ 0 2 0 0c5a258a72eab7b30bb99e8e54ada5c1
 + Bu başarısızlık biçimi bir kez adlandırıldığında kolayca tanınır. Bir arayüz, en talepkâr
 + gerçekleştirim sığsın diye genişletilir:

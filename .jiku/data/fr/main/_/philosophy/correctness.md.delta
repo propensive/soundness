@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 7 0 0fec8c72490448c81b15243e32fac68e
++ Un programme qui compile est déjà réputé juste sur bien des points. Telle est la fin que
++ servent les autres principes de Soundness : un programme doit être contraint de se
++ comporter correctement, et le langage doit aider à s'en assurer. Là où la plupart des
++ bibliothèques rendent la correction simplement possible, Soundness s'efforce de rendre
++ l'incorrection impossible, en déplaçant les vérifications à la compilation, en excluant
++ les états invalides et en rendant l'échec visible dans les types. C'est ce que signifie
++ « correct par défaut » : la sûreté est le point de départ, et non un supplément à
++ greffer plus tard.
+
+@ 0 4 0 0b6786896b3efd9b00c42d5cc938274b
++ C'est pourquoi un filtrage qui oublie un cas est signalé par le compilateur au lieu
++ d'être laissé à la relecture, pourquoi un import inutilisé est signalé lui aussi, et
++ pourquoi un filtrage délibérément partiel doit le dire avec `.absolve` au lieu d'être
++ permis en silence. La discipline ne coûte rien, hormis la partialité accidentelle, qui
++ est celle qui devient un bogue.

@@ -1,0 +1,230 @@
+jiku 2 language
+
+@ 0 1 0 134510b03c72fde30bcca623f14d44ea
++ # Geprüfte Veränderung
+
+@ 0 6 0 02325c700e7206be10d4cae93ac1598a
++ Einen Wert an Ort und Stelle zu ändern ist sicher, wenn nur eine einzige Referenz es tun kann.
++ Jede Gefahr veränderlichen Zustands — eine Collection, die geändert wird, während sie gelesen
++ wird, ein Puffer, in den zwei Threads schreiben, ein Ergebnis, das sich ändert, nachdem es
++ zurückgegeben wurde — braucht eine zweite Partei, die die Änderung sehen kann.
++ Separation-Checking lässt den Compiler beweisen, dass es keine gibt; ein veränderliches Array,
++ ein Map-Builder oder der Zustand eines Parsers ist also ein gewöhnlicher, geprüfter Teil einer
++ API und überall dort die Struktur der Wahl, wo sie schneller ist als der Neuaufbau.
+
+@ 0 3 0 07c9e734057c658305fd4de150289869
++ Die Regel lautet: Veränderung oder Teilen, und nie beides zugleich. Ein Wert mit einem
++ Schreiber darf sich ändern. Ein Wert mit vielen Haltern darf es nicht und ist
++ [unveränderlich](immutability.md). Das Einfrieren macht aus dem ersten den zweiten.
+
+@ 0 1 0 1e754297eb67a7c913bbb5ed3c907eae
++ ## Ein Schreiber
+
+@ 0 2 0 1957530209bdc5540672ab7715d92414
++ Eine Referenz auf einen veränderlichen Wert ist entweder *exklusiv* oder nicht. Jede Referenz
++ darf lesen. Nur eine exklusive darf schreiben, und davon gibt es zu jedem Zeitpunkt höchstens
++ eine:
+
+% 2 1 0 15faa7b154ef2dc70803d200670e5962
+
+% 3 1 0 0c6c6470528733030e527a07f6befdc2
+
+% 4 1 0 10fa8ea12067560a1cd71d5e783787b9
+
+% 0 1 0 19ddf0d9bedd42ef154d158eef9da269
+
+% 0 1 0 1fbd4f77df6eed971186f976f7ceed9d
+
+% 0 1 0 14ba72b9c90c52720de9f93128916455
+
+% 0 1 0 0334152ed47bec301ce635ff6df68e98
+
+% 1 1 0 136a3c74770090251efa3eab65d79c66
+
+@ 0 4 0 04056ae6c85ef2a00a6c4cac3cc95255
++ `Array.allocate` gibt das Array dem Code, der es angefordert hat, und dieser Code schreibt
++ direkt hinein, ohne Wrapper und ohne Kopie. Was er nicht darf, ist, einen zweiten Schreiber
++ entstehen zu lassen. Das Array zwei Aufgaben zu übergeben, die beide hineinschreiben, ist ein
++ Kompilierfehler, weil jede die Änderungen sähe, die die andere vorgenommen hat.
+
+@ 0 5 0 0ffea49a1eb6c80806df656121c58b26
++ Dasselbe gilt für jeden veränderlichen Typ der Bibliothekssammlung. Eine Methode, die ihren
++ Empfänger ändert, wird als `update`-Methode deklariert und kann nur über eine exklusive
++ Referenz aufgerufen werden. Auf diese Weise fügt eine `Topology` eine Kante hinzu und ein
++ Bloom-Filter ein Element, und auf diese Weise rückt der `Cursor` eines Parsers vor. Ein
++ Aufrufer, der eine gewöhnliche Referenz hält, kann alle drei lesen und keinen davon ändern.
+
+@ 0 1 0 11179ecf32ba01db16b1ee7ce6ffd2ee
++ ## Einfrieren
+
+@ 0 2 0 01975bbd943676980e27764f2205c14a
++ Ein Wert, der gefüllt wurde, wird meist von mehr als einer Partei gebraucht. `freeze` nimmt die
++ exklusive Referenz und gibt eine unveränderliche auf dasselbe Objekt zurück:
+
+% 2 1 0 1992a44702cf04ea1a4be9d2a0b7c4bc
+
+% 3 1 0 148b5f163a5480031e7028a35d48adc4
+
+% 4 1 0 1f6d40edb3b27f0b0460d3b6a7e73cb1
+
+% 0 1 0 1e2da81021d40aba05b19a35c5609d39
+
+% 0 1 0 00ae948b705e7414130ecbfb65ddee85
+
+% 1 1 0 01510d3a78f791351c67bd8307624418
+
+@ 0 3 0 07cf27c87db560aa0007f681b90f803d
++ Nichts wird kopiert. Das Array in `frozen` ist das Array, das gefüllt wurde, und es ist
++ unveränderlich, weil die einzige Referenz, die hineinschreiben konnte, aufgegeben wurde. Ein
++ eingefrorenes Array ist also derselbe Typ ohne Schreiber, und ein `Data` ist genau das für
++ Bytes.
+
+@ 0 5 0 143d7b0050adf77b0883d1bf54afe6b6
++ Größere Strukturen nehmen denselben Weg. Eine `Topology` wird an Ort und Stelle bearbeitet,
++ während ein Graph zusammengesetzt wird, und `Dag(topology)` verbraucht sie und liefert einen
++ unveränderlichen Graphen, der nie hinter dem Rücken seines Halters bearbeitet werden kann. Ein
++ Bloom-Filter wird mit `add` gefüllt und eingefroren, bevor er geteilt wird. Der Weg zurück ist
++ `thaw`, das eine exklusive *Kopie* liefert, da das eingefrorene Original weitere Leser haben
++ kann, die es weiterhin unverändert sehen müssen.
+
+@ 0 1 0 02f19738e57444eb142f932219d8dddd
++ ## Einen Builder verleihen
+
+@ 0 1 0 099adeaf7290738b1541c63dde0a89d3
++ Oft hat die veränderliche Phase kein Eigenleben, und ein Block genügt, um sie zu umschließen:
+
+% 2 1 0 0a28adf75edac5130a63713d029b7b01
+
+% 3 1 0 18acdae30f8d50080058635803aed9c3
+
+% 4 1 0 1971ac923fa3fc481a9e5e8753a0390d
+
+% 0 1 0 036e3d18961ea15012c1a11ed7c15bb9
+
+% 0 1 0 11e84dd3395ae40706ff932a92a6dd4f
+
+% 0 1 0 0242fd058a6ed51b174516bb8f02d8b9
+
+% 0 1 0 08ee33db6bc61a321dd907dc77496e1e
+
+% 1 1 0 04a4809381a7bb851936b7b67c58b3b8
+
+@ 0 5 0 0d6241aec6f7dace1f49820758f5d731
++ `Map.build` verleiht dem Block einen Builder, und der Builder kann ihn nicht verlassen. Eine
++ Referenz auf ihn für später aufzubewahren, kompiliert nicht. Wenn der Block zurückkehrt, ist
++ sein einziger Schreiber also fort, und `court` ist eine gewöhnliche unveränderliche `Map`,
++ gleich jeder anderen mit denselben Einträgen. `Array.scribe`, `Text.build` und `Data.build`
++ verleihen auf dieselbe Weise einen Schreiber, und die meisten Werte, die aus vielen Teilen
++ zusammengesetzt werden, entstehen durch eine dieser Methoden.
+
+@ 0 1 0 0c24429e7f176afa09875b8a1416b8a3
++ ## Warum verändern
+
+@ 0 1 0 0b448f50f8a06e430519bb90ee16c8ea
++ Weil es schneller ist, oft um einen großen Faktor, und keine Sicherheit mehr kostet.
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 7 0 0e5938d335baedc51dafc7756dc4c221
++ column  Arbeit
++ column  Ohne Veränderung
++ column  Mit ihr
++ row  eine Map füllen  ein neuer Baum für jeden Eintrag  eine flache Tabelle, an Ort und Stelle beschrieben
++ row  Ausgabebytes bereitstellen  ein geboxtes Element für jedes Byte  ein flaches Array von Bytes
++ row  eine Quelle durchlaufen  eine neue Zelle für jedes Element  ein Iterator, der nichts alloziert
++ row  Eingabe lesen  eine Kopie jedes Blocks  ein Fenster in den Puffer selbst
+
+% 1 1 0 10ee2145b851764105ad28786e6259e7
+
+@ 0 5 0 00eb62e8fbd07f7806d429e8922bc4ce
++ Eine Map mit fünf oder mehr Einträgen, die über `Map.build` gefüllt wird, ist eine flache
++ Hashtabelle. Sie wird zweieinhalb- bis siebenmal so schnell aufgebaut wie der persistente Baum,
++ den sie ersetzt hat, und fünf- bis sechsmal so schnell gelesen. Die Kompressionscodecs stellen
++ ihre Ausgabe in flachen Byte-Arrays bereit, die ihr Besitzer wachsen lässt. Der Streaming-Kern
++ reicht einem Parser ein Fenster in seinen Puffer und kopiert nichts, was nur deshalb korrekt
++ ist, weil ein `Stream` exklusiv ist, mit einem einzigen Verbraucher.
+
+@ 0 4 0 04e0bf266e8d515612493b7c066244f2
++ Jedes davon wurde einst mit unveränderlichen Strukturen geschrieben oder mit veränderlichen,
++ die der Compiler nicht sehen konnte. Das Erste war langsam, und das Zweite war ein Versprechen
++ in einem Kommentar. Die Entwurfsregel lautet nun, die Struktur nach der Arbeit zu wählen. Ein
++ Wert, der aufgebaut, gestreamt oder angesammelt wird, ist veränderlich und hat einen Besitzer.
++ Ein Wert, der veröffentlicht wird, ist eingefroren.
+
+@ 0 1 0 00f34d32b8242ea30c20ee68fb4b1c5b
++ ## Geltungsbereiche und gemeinsame Zellen
+
+@ 0 1 0 16e872f2b28f99651ae280f2cbe03bf0
++ Zwei Arten von Veränderung werden durch etwas anderes als einen einzigen Besitzer abgesichert.
+
+@ 0 5 0 13af18f09d9cbe6016cbd399f722efcf
++ Ein **`Canvas`**, das man durch Öffnen eines [Rasters](/doc/soundness/modules/images.md) zum Schreiben
++ erhält, verändert Pixel an Ort und Stelle, denn ein großes Bild Pixel für Pixel mit einem
++ Funktionsaufruf je Pixel zu erzeugen ist die falsche Gestalt für einen Zeichenalgorithmus. Die
++ Veränderung ist auf den `open`-Block beschränkt und durch die Berechtigung `Write` gesperrt, und
++ `snapshot` nimmt eine unabhängige Kopie für alles, was den Block überdauern muss.
+
+@ 0 6 0 0a8e15aefea063fe0e716c0e2b0e99b9
++ Eine **atomare Zelle** ist die bewusste Ausnahme. Der ganze Zweck eines `Atomic[Int]` oder
++ eines `Atomic.Ref[State]` ist, dass zwei Threads einen einzigen Speicherort sehen; keine
++ Aliasing-Analyse kann also helfen, und keine wird versucht. An ihre Stelle tritt eine andere
++ Garantie. Der Speicherort ist ein einzelnes Maschinenwort, und jede Operation darauf ist
++ unteilbar; es gibt also keinen Zwischenzustand, den ein anderer Thread beobachten könnte. Der
++ Typ verspricht nicht, dass die Veränderung unsichtbar ist. Er verspricht, dass sie nicht halb
++ erledigt ertappt werden kann.
+
+@ 0 3 0 0e3023c2c745f16610f073cc91b7e76c
++ Deshalb sind die Operationen danach benannt, welchen Wert sie zurückgeben. `count.ere(_ + 1)`
++ liefert den Wert, den sie verdrängt hat, und `count.since(_ + 1)` den Wert, den sie eingesetzt
++ hat; ein Aufrufer kann also erkennen, ob er und nicht jemand anderes den Übergang vollzogen
++ hat:
+
+% 2 1 0 0415f99d8999e3450225fae788aa431a
+
+% 3 1 0 00fd24ccf75c521411a43b80fafd8940
+
+% 4 1 0 089abcc0a749eb771ed8d745bc4e9852
+
+% 0 1 0 1673e2b6ab600dac1654a0c5e24eff3e
+
+% 1 1 0 07ca53e1605b0ff40a810b4aabcb1e78
+
+@ 0 3 0 080489171dd29eac130de2ae8492445e
++ Gemeinsame Zellen sind ein Werkzeug der unteren Ebene, verwendet dort, wo Nebenläufigkeit das
++ Thema ist: beim Überwachen von Aufgaben, beim Sammeln von Fehlern über einen Geltungsbereich
++ hinweg und in den Übergaberingen unter dem Streaming-Kern. Sie sind nicht die Art, wie ein Wert
++ modelliert wird.
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Was es kostet
+
+@ 0 4 0 15b077bc8535a5dd1148f2b5831c0817
++ **Besitz erscheint in Signaturen.** Ein exklusives Array ist ein `Array[Int]^` und ein
++ eingefrorenes ein `Array[Int]^{}`. Ein Parameter, der den Besitz übernimmt, ist mit `consume`
++ markiert, und eine Methode, die schreibt, ist eine `update`-Methode. Das ist Syntax, die ein
++ Leser lernen muss, und sie breitet sich auf jede Signatur aus, die der Wert durchläuft.
+
+@ 0 4 0 0c31d17c9a399ecb06af4f1bd3bfb13c
++ **Manche vertrauten Formen werden abgelehnt.** Ein `var` kann keinen exklusiven Puffer halten,
++ eine Closure, die einen erfasst, wird selbst exklusiv, und zwei Sichten auf eine veränderliche
++ Struktur können nicht beide schreiben. Code, der korrekt ist, sich aber auf Aliasing stützt,
++ muss umgeformt werden, bevor er kompiliert, und ein Dutzend Module wird aus diesem Grund noch
++ nicht mit Separation-Checking geprüft.
+
+@ 0 5 0 0d60f5bdd3a1d7191258d0a103dd880e
++ **Der Beweis hat einen vertrauenswürdigen Kern.** `freeze` ist selbst mit einem Notausgang aus
++ dem Checker geschrieben. Es ist korrekt, weil `consume` den Schreiber außer Dienst stellt, doch
++ dieses Argument führt sein Autor. Jeder solche Notausgang trägt ein Etikett, das seine
++ Begründung benennt, und ihre Anzahl in jeder Datei wird gezählt und darf nur sinken. Die
++ [Sicherheits-Roadmap](../roadmap/safety.md) verfolgt sie bis auf null.
+
+@ 0 3 0 16dcc08e0636ea36077477ca0df37dca
++ Der Tausch gegenüber Unveränderlichkeit überall ist ein günstiger. Die Annotationen werden
++ einmal bezahlt, von dem, der die Struktur schreibt. Die Geschwindigkeit kommt jedem Aufrufer
++ zugute, und die Garantie, dass keine Referenz eine Änderung sieht, die sie nicht selbst
++ vorgenommen hat, ist dieselbe, die Unveränderlichkeit gab.
+
+@ 0 3 0 0703832ee7d54853159277bccbafa65d
++ Siehe [Capture-Checking](capture-checking.md) für die Analyse, die beweist, dass ein Schreiber
++ allein ist, [Unveränderlichkeit](immutability.md) für die Werte, die daraus hervorgehen, und
++ [null Kosten](zero-cost.md) dafür, warum der Beweis zur Laufzeit nichts zurücklässt.

@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 6 0 11ac58e4d0bc8095102810a2c6c328f1
++ Uma URL, uma data ou uma expressão regular malformada no código-fonte de um programa é um erro
++ de compilação, e nunca uma falha à espera em tempo de execução. O Soundness torna impossível
++ construir valores inválidos, para começar, verificando-os enquanto o código compila. Uma
++ convicção norteadora é que qualquer análise estática que um programador consiga fazer, o
++ compilador consegue fazer melhor — e qualquer análise que o compilador consiga fazer, ele
++ deveria fazer. Um valor que existe é, portanto, sabidamente bem formado, e o código que o recebe
++ não precisa verificá-lo de novo.
+
+% 0 2 0 14723ae5d00edd620da70f3e19978f27
+
+@ 0 5 0 023469931accffe11058722446d595c5
++ Um caminho tem a forma mais forte: os nomes de seus elementos estão em seu tipo, seja ele escrito
++ como um único literal ou construído a partir de vários com `/`, então o
++ código que o recebe sabe exatamente para onde ele aponta. Essa precisão só está disponível para
++ literais, o que é o limite honesto da técnica — um texto obtido em tempo de execução dá o tipo
++ geral, porque nada mais se sabe sobre ele.

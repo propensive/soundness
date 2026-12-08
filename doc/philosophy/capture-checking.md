@@ -1,10 +1,11 @@
 # Capture Checking
 
-Soundness uses Scala's capture checking to strengthen the guarantees that its
-[scoped capabilities](delimited-scopes.md) already express. Capture checking tracks
-which capabilities a value depends on, so the compiler can prove that a resource, an
-error handler, or a concurrency context does not escape the block that established it.
-What scoping states by structure, capture checking enforces by type.
+A resource, an error handler, or a concurrency context cannot escape the block that
+established it, and the compiler proves that it does not. Soundness uses Scala's capture
+checking to strengthen the guarantees that its [scoped
+capabilities](delimited-scopes.md) already express. Capture checking tracks which
+capabilities a value depends on, so an escape is a compile error. What scoping states by
+structure, capture checking enforces by type.
 
 What becomes impossible is the family of escape bugs that scoping alone cannot stop —
 each one a value smuggling a dead capability out of its block:
@@ -13,7 +14,7 @@ each one a value smuggling a dead capability out of its block:
 parse
 ##
 // a lazy stream escaping the file that feeds it
-val lines = file.open(_.stream[Text])
+val lines = file.open[File]()(file.source[Text])
 lines.head   // without capture checking: reads from a closed handle
 
 // a closure escaping its error handler
@@ -77,10 +78,11 @@ code enables both `scala.language.experimental.captureChecking` and
 `scala.language.experimental.separationChecking`; with the first alone, the second `memoize`
 compiles.
 
-The modules that depend on this — the kernel itself and its immediate consumers — are
-compiled with separation checking enabled, so the guarantee is checked rather than
-documented. This is what allows a zero-copy design to be offered as an ordinary API
-instead of as an unsafe one with a warning attached.
+Separation checking is enabled for almost every library, and the dozen which opt out each
+state a reason, so the guarantee is checked rather than documented. This is what allows a
+zero-copy design to be offered as an ordinary API instead of as an unsafe one with a
+warning attached. The same analysis lets an array, a map builder or a graph be changed in
+place by its single owner, which is [checked mutation](checked-mutation.md).
 
 ## What the compiler asks of you
 
@@ -100,15 +102,16 @@ transferable from ordinary Scala.
 
 **It is still maturing.** Capture checking is a research-grade feature of the compiler,
 and Soundness uses a fork with fixes not yet upstream. Some idioms that ought to work do
-not yet — the aliasing-heavy zlib port in the compression module is compiled with capture
-checking but not separation checking, because the stricter ruleset rejects a faithful
-port of code that is nonetheless correct.
+not yet — the virtual machine of the regular-expression engine, whose hot loop swaps two
+lists of threads held in arrays, is not capture-checked at all, because the checker
+cannot yet express code of that shape efficiently.
 
-**Some escape hatches remain.** `caps.unsafe.unsafeAssumePure` and
-`@caps.unsafe.untrackedCaptures` exist for the places where the checker cannot yet see
-what the author can prove. Each use is a small hole in the guarantee, and each is
-commented with the argument for why it is sound — which is the right way to hold such a
-thing, but it is not the same as not needing them.
+**Some escape hatches remain.** `caps.unsafe.unsafeAssumePure`,
+`caps.unsafe.unsafeAssumeSeparate` and `@caps.unsafe.untrackedCaptures` exist for the
+places where the checker cannot yet see what the author can prove, and there are several
+hundred uses of them. Each is a hole in the guarantee. Each carries a tag naming its
+justification, and the number in each file is counted and may only fall — which is the
+right way to hold such a thing, but it is not the same as not needing them.
 
 ## Why it is worth the cost
 

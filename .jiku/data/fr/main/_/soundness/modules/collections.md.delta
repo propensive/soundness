@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 3 0 10601aa65af829ca0a62bcb6fe31537c
++ Toutes les collections sont [immuables][immuable]. `define` et `omit` donnent de nouvelles
++ maps, et `ages` est inchangée après les deux, comme l'exige
++ l'[immuabilité](../../philosophy/immutability.md) de toute valeur partagée.
++ [Indicateurs binaires](flags.md) stocke un ensemble de cas d'une énumération dans un seul mot.
+
+@ 0 4 0 0c8ca1f94acb7a110a090709f1cec11e
++ Seul le constructeur peut écrire dans la map, et le constructeur ne peut pas quitter son
++ bloc : en conserver une référence pour plus tard est une erreur de compilation. La map est donc
++ immuable dès que `build` rend la main, et égale à toute autre map ayant les mêmes entrées, de
++ quelque façon que celle-ci ait été créée. Le remplissage sur place sous un unique propriétaire
++ est la [mutation contrôlée](../../philosophy/checked-mutation.md).

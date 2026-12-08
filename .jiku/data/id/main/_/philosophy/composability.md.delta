@@ -1,8 +1,20 @@
 jiku 2 language
 
+@ 0 7 0 1cf40ceee8488cd711d464addac5a0d9
++ Sekumpulan kecil bagian mencakup rentang penggunaan yang sangat luas apabila bagian-bagian itu
++ bergabung tanpa kasus khusus, dan apabila gabungannya berperilaku seperti yang diharapkan dari
++ bagian-bagiannya. Pembaca yang mengenal bagian-bagiannya dengan demikian mengenal keseluruhannya,
++ dan tidak perlu mempelajari aturan tersendiri untuk setiap pasangan. Soundness dibangun agar dapat
++ dikomposisikan dengan cara ini: hasil dari satu operasi menjadi input bagi operasi berikutnya,
++ tipe-tipe bergabung untuk mendeskripsikan tipe yang lebih kaya, dan kapabilitas bersarang di dalam
++ kapabilitas. Komposabilitas adalah batasan pada desain sejak awal, bukan sifat yang diharapkan
++ muncul belakangan.
+
 @ 0 4 0 03327d91e199b4c10b6c13e101d670ff
 + Tidak ada satu pun dalam baris itu yang diperlakukan khusus demi tetangganya. Dekompresi tidak tahu
 + bahwa ia membaca dari sebuah berkas; decoder tidak tahu bahwa inputnya terkompresi. Karena setiap
 + tahap adalah sebuah nilai, rangkaian itu dapat disusun pada waktu eksekusi, disimpan dalam
 + variabel, atau dibangun oleh fungsi yang memutuskan tahap mana yang dibutuhkan suatu pekerjaan
 + tertentu.
+
+% 0 1 0 1aed845f9a8d19361f733d4392a1f738

@@ -1,6 +1,20 @@
 jiku 2 language
 
+@ 0 6 0 0fd575cf47b50f8f141050558f51d3f8
++ Un code prouvablement correct s'exécute aussi vite que la version non vérifiée qu'un programmeur
++ négligent aurait écrite à la main. Soundness paie sa sûreté à la compilation, et non à
++ l'exécution. Les types opaques, l'inlining et le calcul au niveau des types font que les garanties
++ que porte un type — les unités d'une quantité, un nom validé, un chemin vérifié — se compilent
++ généralement jusqu'à la valeur nue qu'elles enveloppent, sans allouer d'objet enveloppe et sans
++ laisser de vérification à exécuter. La sûreté n'est donc pas un impôt sur les performances.
+
 @ 0 3 0 03566b013a540b9118efea850ad75d97
 + Une affirmation de performance qui n'est qu'énoncée tend à cesser d'être vraie — une annotation
 + inline retirée, une méthode de classe de types qui ne se spécialise plus, et la garantie a
 + disparu en silence pendant que la documentation la promet encore.
+
+@ 0 4 0 1252c821f40970130ea0a6825541ac38
++ **L'arithmétique vérifiée coûte ce qu'elle vérifie.** Importer
++ `arithmeticOptions.checkedOverflow` ajoute un vrai test à chaque addition des types entiers de
++ largeur fixe. Il n'y a pas de défaut : la politique est importée, vérifiée ou non vérifiée, si
++ bien que le coût n'est payé que là où il est demandé — mais là où il est demandé, il est payé.

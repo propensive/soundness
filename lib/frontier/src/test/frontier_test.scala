@@ -241,12 +241,11 @@ object Tests extends Suite("givens", m"Frontier Tests"):
       . map(_.message)
     . assert(_.exists(_.contains("textual = Char")))
 
-    // Diagnostic-behavior tests: the catch-all fails the search normally (it
-    // is marked `@internal.diagnostic`, so its abort becomes the authoritative
-    // failure message rather than a spurious success). In a using-clause chain
-    // the surviving diagnostic is the one for the deepest missing implicit —
-    // with `summon[Alpha]` ← `mkAlpha(using Beta)` ← `Beta?`, the user sees
-    // the tree rooted at Beta, the innermost cause.
+    // Diagnostic-behavior tests: the catch-all is marked `@internal.explanation`,
+    // so the compiler expands it for a search which has failed, and its abort
+    // becomes the failure message. In a using-clause chain the tree is rooted
+    // at the type asked for — with `summon[Alpha]` ← `mkAlpha(using Beta)` ←
+    // `Beta?`, the user sees the tree rooted at Alpha, down to the missing Beta.
 
     test(m"explainMissingContext fires for a missing using-clause implicit"):
       demilitarize:
@@ -404,14 +403,24 @@ object Tests extends Suite("givens", m"Frontier Tests"):
     test(m"explainMissingContext does not make NotGiven hold for a present type"):
       demilitarize:
         import frontier.context.explainMissingContext
-        summon[scala.util.NotGiven[Ordering[Int]]]
+        summon[scala.util.NotGiven[scala.math.Ordering[Int]]]
       . filter(_.error).map(_.message)
     . assert(_ != Nil)
+
+    // A type which is not found is reported as that alone: the catch-all has nothing to
+    // explain, and Proscala 1.6.0 stopped on an assertion when it was asked to.
+    test(m"a search for a type which is not found reports only that"):
+      demilitarize:
+        import frontier.context.explainMissingContext
+        summon[scala.util.NotGiven[Unknown[Int]]]
+      . filter(_.error).map(_.message)
+    . assert: messages =>
+        messages != Nil && messages.all(_.contains("Not found"))
 
     test(m"NotGiven of a present instance fails under import soundness.*"):
       demilitarize:
         import soundness.*
-        summon[scala.util.NotGiven[Ordering[Int]]]
+        summon[scala.util.NotGiven[scala.math.Ordering[Int]]]
       . filter(_.error).map(_.message)
     . assert(_ != Nil)
 

@@ -16,12 +16,13 @@ jiku 2 language
 +   baseline  1727 ciclos while, 993 readUnchecked, 524 charAt no core de lib (2026-12-06; 1669, 993, 514 em 2026-10-21, depois de #2274 fazer do Array congelado o único array imutável; 1606, 476, 507 em 2026-09-25)
 +   criterion  nenhuma coleção expõe um apply indexado parcial (issue #1666); cada while restante tem uma forma que doc/standards/loops.md sanciona, com um comentário que nomeia o seu invariante
 
-@ 0 2 0 078b0e49756eb29e17af734357da9c36
-+   done  #2299 (2026-10-21)
-+   baseline  105 de 148 bibliotecas compilam para JavaScript, 115 para Native; etc/check-compatibility.py regenera e verifica o ficheiro em make build (2026-12-06; 104 e 108 de 145 em 2026-10-21; 101 de 144 em 2026-09-25; 94 de 132 em 2026-08-01)
+% 0 3 0 087b556c4b35bbb60f27a51cd74a3424
 
-@ 0 1 0 0cf764b9b70db538003aff842a0b46dd
-+   criterion  a linha de facsimile em etc/compatibility.tsv é yes para JavaScript e Native, e a sua suíte corre em ambos
+@ 0 1 0 13395a0622fc6748071f50f8d9a2fb26
++   criterion  cada exclusão em etc/compatibility.tel tem a causa inerente; a verificação na CI exige uma causa para cada exclusão
+
+@ 0 1 0 1f5d5e2fd0219f0c1a740a2787d069a7
++   criterion  a linha PDF de etc/compatibility.tel é yes para JavaScript e Native, e a sua suíte corre em ambos
 
 @ 0 2 0 12ab28cbd9072f4516f1f9453c13378d
 +   baseline  cada docJar publicado está vazio; o Fuel compila páginas de API a partir das bibliotecas compiladas e dos overlays em doc/soundness/api, e elas ainda não são publicadas por release (2026-12-06)

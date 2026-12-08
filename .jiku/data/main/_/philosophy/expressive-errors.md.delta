@@ -1,7 +1,31 @@
 jiku 2 release
 
+@ 0 6 0 19a7a5431612c1bb0e753bc4a3cc1af6
++ An error says exactly what went wrong: what was expected, what was found, and where. In
++ Soundness an error is an immutable value which carries that detail in full, and never a
++ bare message or an opaque code. Because the detail is structured data, it can be
++ inspected, rendered legibly for a person, or matched on by handling code, and the same
++ richness that helps a developer diagnose a fault lets a program respond to it precisely.
+
 @ 0 1 0 0c0f6167afcdbc4e0a3b2f57eaf74edc
 + the match, not the production behavior — and can be exactly as discriminating as the
+
+@ 0 6 0 0e5f15ce07707b6d149425b2a47d3956
++ object IpAddress:
++   object Error:
++     enum Reason(val number: Int) extends Clarification:
++       case Ipv4ByteOutOfRange(byte: Int)        extends Reason(1)
++       case Ipv4ByteNotNumeric(byte: Text)       extends Reason(2)
++       case Ipv6WrongNumberOfGroups(count: Int)  extends Reason(7)
++       case Ipv6MultipleDoubleColons             extends Reason(8)
+
+@ 0 6 0 13d0bdd3000abfc70243095a754bb1fb
++     object Reason:
++       given communicable: Reason is Communicable =
++         case Ipv4ByteOutOfRange(byte)       => m"the number $byte is not in the range 0-255"
++         case Ipv4ByteNotNumeric(byte)       => m"the part $byte is not a number"
++         case Ipv6WrongNumberOfGroups(count) => m"the address has $count groups, but should have 8"
++         case Ipv6MultipleDoubleColons       => m":: appears more than once"
 
 @ 0 1 0 1dfab0577aaa8f3d00ba6c0e4408ec5f
 + The defense is that the ceremony is proportional to the error's importance and is paid

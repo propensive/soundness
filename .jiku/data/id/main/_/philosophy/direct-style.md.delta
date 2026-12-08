@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 6 0 036b79bb48a450e21f7c87d536f7ea72
++ Sebuah program dibaca sebagai urutan langkah yang lugas, dan bentuknya mengikuti bentuk masalahnya.
++ Kegagalan, asinkronitas, dan konteks semuanya hadir dan semuanya diperiksa, namun tidak ada nilai
++ yang berada di dalam pembungkus yang harus di-map dan di-flatMap bersama nilai-nilai lainnya.
++ Soundness membawa efek-efek ini dalam kapabilitas dan dalam tipe, sehingga kode dapat dikomposisikan
++ sebagaimana kode biasa dikomposisikan, dengan pemanggilan, blok, dan nilai lokal, bukan sebagai
++ rangkaian kombinator yang meneruskan sebuah nilai melalui monad.
+
+% 0 1 0 12aee36031b98a1117906efbccbe4c2a
+
+@ 0 2 0 0e8ec6f97d8c682503985060b32c339d
++ Inilah sifat yang dikorbankan oleh pengodean monadik. `IO[Either[Http.Error, Text]]` membawa
++ informasi yang sama dan tidak dapat diberikan kepada apa pun yang mengharapkan `Text`.
+
+@ 0 5 0 1331b4ef86e0b02e0e11ce730b160fa4
++ **Sebagian penalaran memang lebih mudah dengan nilai eksplisit.** Nilai monadik dapat disimpan,
++ dicoba ulang, atau diberikan kepada kombinator yang menjalankannya tiga kali. Ekspresi bergaya
++ langsung yang dapat gagal bukanlah nilai dalam arti yang sama. Untuk menyimpannya, ekspresi itu
++ ditulis sebagai fungsi, yang tipenya membawa galat yang dimunculkannya. Bahwa ekspresi itu harus
++ dibungkus sama sekali merupakan pengakuan bahwa pembungkus itu memang ada gunanya.

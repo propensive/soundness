@@ -1,4 +1,19 @@
 jiku 2 release
 
+@ 0 6 0 05a48d9403baa413163dbe62a380a680
++ A reader can believe a signature. In Soundness it tells the truth, the whole truth, and
++ nothing but the truth about what an operation needs. The most important part is the
++ *nothing but*: a signature declares no requirement unless it is always needed. A
++ typeclass describes the single capability it abstracts, without widening its methods to
++ accommodate what some implementation might want — no context parameter "just in case",
++ no error declared because one implementation can fail.
+
+@ 0 2 0 0dab245b88231b5f08383edc3b101c4a
++ `Decodable` is the same, and declares no error. An instance that *does* need something
++ declares it in its own signature, where it is true:
+
+@ 0 1 0 0576420aca7e7e5e1922ada5e9e10712
++ given Tactic[Timezone.Error] => Timezone is Decodable in Text = ???
+
 @ 0 1 0 03d425be86b6757412a0e8198ab1b4d7
 + The failure mode is easy to recognize once named. An interface is widened so that the

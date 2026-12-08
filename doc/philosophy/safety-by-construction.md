@@ -1,10 +1,11 @@
 # Safety by Construction
 
-Soundness makes invalid values impossible to construct in the first place, checking
-them as the code compiles. A guiding conviction is that any static analysis a
-programmer can do, the compiler can do better — and any analysis the compiler can do,
-it should. A value that exists is therefore known to be well-formed, and the code that
-receives it need not check again.
+A malformed URL, date or regular expression in the source of a program is a compile
+error, and never a failure waiting at runtime. Soundness makes invalid values impossible
+to construct in the first place, checking them as the code compiles. A guiding
+conviction is that any static analysis a programmer can do, the compiler can do better —
+and any analysis the compiler can do, it should. A value that exists is therefore known
+to be well-formed, and the code that receives it need not check again.
 
 Interpolators express this most clearly. Each little language embedded in a program —
 URLs, paths, regular expressions, dates, media types, JSON — has a grammar, and its
@@ -60,15 +61,16 @@ the type system rather than merely validating itself:
 ```scala fuel
 parse
 ##
-p"/home/user/data.csv"                // a Path, on a specific platform
-n"worker"                             // a Name, valid for its plane
+p"/home/hamlet/elsinore.csv"          // a Path, on a specific platform
+n"hamlet"                             // a Name, valid for its plane
 % / "lear" / "kent"                   // Path of ("kent", "lear") — the elements in the type
 ```
 
-The last is the strongest form: the path's element names are in its type, so code that
-receives it knows exactly where it points. That precision is only available for literals,
-which is the honest limit of the technique — text obtained at runtime yields the general
-type, because nothing more is known about it.
+A path has the strongest form: its element names are in its type, whether it is written
+as one literal or built from several with `/`, so code that receives it knows exactly
+where it points. That precision is only available for literals, which is the honest limit
+of the technique — text obtained at runtime yields the general type, because nothing more
+is known about it.
 
 ## What can and cannot be checked this way
 

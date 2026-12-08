@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 7 0 0fec8c72490448c81b15243e32fac68e
++ Program yang berhasil dikompilasi sudah diketahui benar dalam banyak hal. Itulah tujuan yang
++ dilayani oleh prinsip-prinsip Soundness lainnya: sebuah program seharusnya dibatasi agar berperilaku
++ benar, dan bahasa seharusnya membantu memastikan hal itu. Ketika sebagian besar pustaka sekadar
++ memungkinkan kebenaran, Soundness berusaha membuat ketidakbenaran menjadi mustahil, dengan
++ memindahkan pemeriksaan ke waktu kompilasi, menyingkirkan keadaan yang tidak valid, dan membuat
++ kegagalan terlihat di dalam tipe. Inilah makna "sound by default": keamanan adalah titik awal, bukan
++ tambahan yang dipasang belakangan.
+
+@ 0 4 0 0b6786896b3efd9b00c42d5cc938274b
++ Inilah sebabnya match yang melewatkan sebuah kasus dilaporkan oleh kompiler dan tidak diserahkan
++ kepada peninjauan, mengapa impor yang tidak terpakai juga dilaporkan, dan mengapa match yang sengaja
++ parsial harus menyatakannya dengan `.absolve`, alih-alih diizinkan diam-diam. Disiplin ini tidak
++ memakan biaya apa pun kecuali keparsialan yang tidak disengaja, yaitu jenis keparsialan yang berubah
++ menjadi bug.

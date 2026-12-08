@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 0ec855525291645c039d15b11f7df066
++ Quando há uma única forma óbvia de fazer uma coisa, há menos a aprender, menos a lembrar e menos
++ chance de recorrer à variante errada. O Soundness mantém as suas APIs pequenas dando a uma operação
++ um único nome. Um único método polimórfico — `read`, `as`, `show` — atende a qualquer tipo que o
++ suporta, em vez de uma família de quase duplicatas que diferem apenas naquilo a que se aplicam.
++ A amplitude do que uma API pode fazer vem da gama de tipos que ela abrange, e não do número de
++ métodos que oferece.

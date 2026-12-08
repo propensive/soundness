@@ -1,11 +1,10 @@
 # Expressive Errors
 
-When an error does occur, Soundness makes it as informative as it can be. An error is
-an immutable value carrying the full detail of what went wrong — what was expected, what
-was found, and where — rather than a bare message or an opaque code. Because that detail
-is structured data, it can be inspected, rendered legibly for a person, or matched on by
-handling code, and the same richness that helps a developer diagnose a fault lets a
-program respond to it precisely.
+An error says exactly what went wrong: what was expected, what was found, and where. In
+Soundness an error is an immutable value which carries that detail in full, and never a
+bare message or an opaque code. Because the detail is structured data, it can be
+inspected, rendered legibly for a person, or matched on by handling code, and the same
+richness that helps a developer diagnose a fault lets a program respond to it precisely.
 
 Above all, errors are designed for pattern matching. An error is a case class, its
 distinct causes are the cases of a `Reason` enumeration, and the values that explain the
@@ -36,19 +35,20 @@ built with the `m"…"` interpolator from those same values:
 ```scala fuel
 parse
 ##
-object IpAddressError:
-  enum Reason(val number: Int) extends Clarification:
-    case Ipv4ByteOutOfRange(byte: Int)        extends Reason(1)
-    case Ipv4ByteNotNumeric(byte: Text)       extends Reason(2)
-    case Ipv6WrongNumberOfGroups(count: Int)  extends Reason(7)
-    case Ipv6MultipleDoubleColons             extends Reason(8)
+object IpAddress:
+  object Error:
+    enum Reason(val number: Int) extends Clarification:
+      case Ipv4ByteOutOfRange(byte: Int)        extends Reason(1)
+      case Ipv4ByteNotNumeric(byte: Text)       extends Reason(2)
+      case Ipv6WrongNumberOfGroups(count: Int)  extends Reason(7)
+      case Ipv6MultipleDoubleColons             extends Reason(8)
 
-  object Reason:
-    given communicable: Reason is Communicable =
-      case Ipv4ByteOutOfRange(byte)       => m"the number $byte is not in the range 0-255"
-      case Ipv4ByteNotNumeric(byte)       => m"the part $byte is not a number"
-      case Ipv6WrongNumberOfGroups(count) => m"the address has $count groups, but should have 8"
-      case Ipv6MultipleDoubleColons       => m":: appears more than once"
+    object Reason:
+      given communicable: Reason is Communicable =
+        case Ipv4ByteOutOfRange(byte)       => m"the number $byte is not in the range 0-255"
+        case Ipv4ByteNotNumeric(byte)       => m"the part $byte is not a number"
+        case Ipv6WrongNumberOfGroups(count) => m"the address has $count groups, but should have 8"
+        case Ipv6MultipleDoubleColons       => m":: appears more than once"
 ```
 
 Note that a reason may carry data of its own — the byte that was out of range, the number

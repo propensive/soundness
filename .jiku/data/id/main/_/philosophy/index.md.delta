@@ -1,0 +1,125 @@
+jiku 2 language
+
+@ 0 1 0 09c4aededf5ac59a1f5910dbc8f0cb9e
++ # Mengapa Soundness
+
+@ 0 5 0 021cb67ae369c6160308409b1086bf74
++ Perangkat lunak semestinya melakukan apa yang dimaksudkan penulisnya, tetap mudah diubah,
++ tumbuh tanpa tercerai-berai, berjalan cepat, dan tetap dapat dipercaya ketika sebagian besarnya
++ ditulis oleh mesin. Masing-masing hal ini biasanya merupakan soal disiplin: penulis yang
++ cermat, peninjau yang cermat, dan tes yang sangat banyak. Di sini masing-masing dijadikan
++ tanggung jawab kompiler, sehingga menjadi sifat dari setiap program yang dapat dikompilasi,
++ siapa pun atau apa pun yang menulisnya.
+
+@ 0 3 0 02f06868b121032a12e4be5d801737b9
++ Esai-esai ini menjelaskan caranya. Masing-masing mengambil satu prinsip desain, menunjukkan apa
++ yang disingkirkannya, dan menyatakan apa biayanya. Esai-esai ini dapat dibaca dalam urutan apa
++ pun, dan halaman ini menyusunnya menurut apa yang mungkin diinginkan pembaca dari perangkat
++ lunaknya.
+
+@ 0 1 0 0f4d228c4b56514e05a6035a3a833637
++ ## Andal
+
+@ 0 6 0 125f0f2c6760b19b011e073ebd8ffa5f
++ Program yang dapat dikompilasi sudah benar dalam banyak hal. [Kebenaran](correctness.md) adalah
++ tujuan yang dilayani setiap prinsip lain, dan ia bertumpu pada dua aturan. Sebuah tipe hanya
++ menerima nilai yang valid, sehingga [keadaan mustahil](impossible-states.md) tidak dapat
++ dituliskan. Dan setiap operasi terdefinisi untuk setiap input yang diterimanya, sehingga
++ [transisi total](total-transitions.md) tidak pernah meninggalkan keadaan yang valid menuju
++ keadaan yang tidak valid.
+
+@ 0 1 0 0904a1e948470c2c1dae2cdad40e39a3
++ Selebihnya mengikuti dari berpegang pada kedua aturan itu:
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 9 0 17e5429c881d84691ce1570b02b27aca
++ column  Apa yang tidak dapat terjadi
++ column  Karena
++ row  URL, tanggal, atau path yang salah bentuk di dalam kode sumber  literal diperiksa saat kode dikompilasi: [keamanan melalui konstruksi](safety-by-construction.md)
++ row  null, atau pemeriksaan ketiadaan yang terlupa  ketiadaan ada di dalam tipe: [opsionalitas](optionality.md)
++ row  kegagalan yang tidak diakui oleh signature mana pun  galat dideklarasikan, dan pemanggil memilih responsnya: [penanganan galat](error-handling.md)
++ row  galat yang hanya mengatakan bahwa ada sesuatu yang salah  galat adalah nilai yang membawa penyebabnya: [galat yang ekspresif](expressive-errors.md)
++ row  berkas yang dibaca setelah ditutup  kapabilitas tidak dapat meninggalkan bloknya: [cakupan terbatas](delimited-scopes.md) dan [pemeriksaan capture](capture-checking.md)
++ row  tugas yang hidup lebih lama daripada pekerjaan yang membutuhkannya  sebuah cakupan memiliki tugas-tugasnya: [konkurensi terstruktur](structured-concurrency.md)
++ row  nilai yang diubah tanpa sepengetahuan pemegangnya  apa yang dibagi bersifat [imutabel](immutability.md), dan apa yang berubah memiliki satu penulis: [mutasi yang diperiksa](checked-mutation.md)
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 0226ac95ee404b3c14a86d5a49aa0cba
++ ## Mudah dipelihara
+
+@ 0 7 0 0f519ffb57bc8d051d2992f2edb32e04
++ Kode jauh lebih sering dibaca daripada ditulis, dan diubah oleh orang yang tidak menulisnya.
++ Empat prinsip membuat kode menyatakan apa yang dilakukannya. Sebuah signature menyatakan semua
++ yang dibutuhkan sebuah operasi dan tidak ada yang tidak dibutuhkannya, dan itulah [signature
++ jujur](honest-signatures.md). [Nama](naming.md) dipilih untuk dibaca di tempatnya, dan
++ masing-masing bermakna satu hal di mana pun. Satu operasi memiliki satu nama, apa pun tipe yang
++ dikenainya, dan itu menjaga sebuah [API tetap kecil](small-apis.md). [Tipe
++ infiks](infix-types.md) memungkinkan sebuah tipe terbaca sebagai frasa. Tujuan keempatnya
++ adalah agar kode terbaca sebagai [prosa yang elegan](elegant-prose.md) tentang pokok
++ bahasannya.
+
+@ 0 7 0 1efd7e971842e2e502113297ba4d339a
++ Lima prinsip lagi mengatur bagaimana kode disusun. [Gaya langsung](direct-style.md) menjaga
++ sebuah program tetap berupa urutan langkah biasa, dengan efeknya di dalam tipe dan tanpa
++ pembungkus di sekeliling nilainya. Sebuah [cakupan terbatas](delimited-scopes.md) menunjukkan
++ dalam bentuk kode di mana sebuah kapabilitas berlaku. [Konteks
++ deklaratif](declarative-context.md) menjadikan pilihan perilaku, seperti format atau strategi
++ galat, sebagai soal apa yang ada dalam cakupan. [Komposabilitas](composability.md) berarti
++ bahwa bagian-bagian bergabung tanpa kasus khusus, dan [decoupling](decoupling.md) berarti bahwa
++ pustaka-pustaka bekerja sama tanpa saling bergantung.
+
+@ 0 1 0 0153ae122654f1a1184c49800e9d5310
++ ## Skalabel
+
+@ 0 5 0 0d072beb9e7d813e15d1c0d09d9c9241
++ Sifat yang berlaku dalam satu berkas itu mudah. Sifat-sifat di atas berlaku di seluruh proyek,
++ karena kompiler memeriksa setiap penggunaan dari setiap definisi pada setiap build, berapa pun
++ banyaknya dan seberapa pun jauh jaraknya. [Skala](scale.md) menjelaskan mengapa hal itu semakin
++ penting seiring tumbuhnya sebuah basis kode, tim, atau beban, dan mengapa itulah tepatnya
++ bantuan yang dibutuhkan model bahasa.
+
+@ 0 1 0 1d51e0a9469cf0cc000b62ebdb385d35
++ ## Cepat
+
+@ 0 5 0 0c2e5167bf741af31635dff059319af7
++ Keamanan dibayar saat kode dikompilasi. Tipe-tipe yang membawa jaminan dihapus menjadi nilai
++ polos yang dideskripsikannya, sehingga kode yang diperiksa berjalan secepat kode tanpa
++ pemeriksaan, dan itulah prinsip [tanpa biaya](zero-cost.md). Jika mengubah sebuah nilai di
++ tempat lebih cepat daripada membangunnya ulang, [mutasi yang diperiksa](checked-mutation.md)
++ menjadikan struktur yang cepat itu juga struktur yang aman.
+
+@ 0 1 0 14c8480a5a952f9d03f7aac693e806e6
++ ## Bebas dari legacy
+
+@ 0 5 0 06184ee327d1db261f14a5fc8fcbb378
++ Desain yang ternyata salah diganti, pada rilis berikutnya, dan tidak ada lagi yang dibangun di
++ atasnya. Hal itu terjangkau karena setiap rilis membawa instruksi, yang ditulis untuk model
++ bahasa, guna memindahkan sebuah basis kode ke rilis tersebut. Peningkatan versi menjadi rutin,
++ dan [migrasi berkelanjutan](continuous-migration.md) menggantikan kompatibilitas yang
++ dipertahankan demi kompatibilitas itu sendiri.
+
+@ 0 1 0 15d2121b6cf6bc3f094ae9917c7270bd
++ ## Dapat dipercaya ketika mesin yang menulisnya
+
+@ 0 6 0 0bbd6f12e4d5e6e513bbec7dffd86fa0
++ Model bahasa menulis kode yang tampak masuk akal dengan cepat, dan tidak seorang pun dapat
++ membaca semuanya dengan cermat. Yang dapat diandalkan adalah apa pun yang telah disingkirkan
++ kompiler, dan di sini itu mencakup sebagian besar hal yang bisa salah: kegagalan yang tidak
++ ditangani, kasus yang terlewat, nilai yang tidak ada, sumber daya yang lolos, operasi yang
++ lambat dengan cara yang tidak dimaksudkan penulisnya. [Kode yang dihasilkan](generated-code.md)
++ menguraikan apa yang diketahui tentang program yang dapat dikompilasi, dan apa yang tersisa
++ untuk diperiksa manusia.
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Apa biayanya
+
+@ 0 6 0 0e713993fd6b99371e76b0dd1440faf1
++ Setiap esai diakhiri dengan perhitungannya sendiri, dan tiga biaya dimiliki bersama oleh
++ sebagian besar esai itu. Kompilasi memakan waktu lebih lama, karena kompiler mengerjakan
++ pekerjaan yang jika tidak akan dikerjakan oleh tes, oleh tinjauan, atau oleh pengguna. Ada
++ kosakata yang harus dipelajari, dan itu bukan kosakata pustaka-pustaka yang sudah dikenal
++ pemrogram Scala. Dan desainnya bergantung pada fitur-fitur kompiler yang masih baru, sebagian
++ di antaranya berada dalam sebuah fork kompiler tersebut. [Peta jalan](../roadmap/index.md)
++ menyatakan seberapa jauh lagi masing-masing hal ini harus ditempuh.

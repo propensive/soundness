@@ -1,6 +1,20 @@
 jiku 2 language
 
+@ 0 6 0 0fd575cf47b50f8f141050558f51d3f8
++ Il codice dimostrabilmente corretto è veloce quanto la versione non verificata che un programmatore
++ distratto avrebbe scritto a mano. Soundness paga la sua sicurezza a tempo di compilazione, non a
++ runtime. Tipi opachi, inlining e calcolo a livello di tipi fanno sì che le garanzie portate da un
++ tipo (le unità di misura di una grandezza, un nome validato, un percorso verificato) di solito si
++ compilino nel valore nudo che avvolgono, senza allocare alcun oggetto wrapper e senza lasciare alcun
++ controllo da eseguire. La sicurezza non è quindi una tassa sulle prestazioni.
+
 @ 0 3 0 03566b013a540b9118efea850ad75d97
 + Un'affermazione sulle prestazioni che viene solo enunciata tende a smettere di essere vera: si
 + rimuove un'annotazione inline, un metodo di typeclass non viene più specializzato, e la garanzia
 + scompare in silenzio mentre la documentazione la promette ancora.
+
+@ 0 4 0 1252c821f40970130ea0a6825541ac38
++ **L'aritmetica verificata costa quanto verifica.** Importare `arithmeticOptions.checkedOverflow`
++ aggiunge un vero test a ogni addizione dei tipi interi a larghezza fissa. Non c'è un
++ comportamento predefinito: la politica si importa, verificata o non verificata, quindi il
++ costo si paga solo dove lo si chiede; ma dove lo si chiede, si paga.

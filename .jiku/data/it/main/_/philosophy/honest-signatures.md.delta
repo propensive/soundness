@@ -1,5 +1,21 @@
 jiku 2 language
 
+@ 0 6 0 01e61d5c1770285d015b2411d99741aa
++ A una firma il lettore può credere. In Soundness dice la verità, tutta la verità e nient'altro che
++ la verità su ciò di cui un'operazione ha bisogno. La parte più importante è il *nient'altro che*:
++ una firma non dichiara alcun requisito a meno che non sia sempre necessario. Una typeclass descrive
++ l'unica capability che astrae, senza allargare i propri metodi per accogliere ciò che qualche
++ implementazione potrebbe volere: nessun parametro di contesto «per sicurezza», nessun errore
++ dichiarato perché una implementazione può fallire.
+
+@ 0 3 0 18f0220f4715505817d841918539e005
++ Nessun errore, nessun contesto, nessuna capability, perché mostrare un valore, in generale, non ne
++ richiede. Lo stesso vale per `Decodable`, che non dichiara alcun errore. Un'istanza che *invece*
++ ha bisogno di qualcosa lo dichiara nella propria firma, dove è
++ vero:
+
+% 0 1 0 1fb9bee0b40c6c38012a13a7723dd0f2
+
 @ 0 2 0 0c5a258a72eab7b30bb99e8e54ada5c1
 + Il modo in cui si sbaglia è facile da riconoscere una volta che ha un nome. Un'interfaccia viene
 + allargata perché ci stia l'implementazione più esigente:

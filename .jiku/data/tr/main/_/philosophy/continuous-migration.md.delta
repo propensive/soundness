@@ -1,0 +1,123 @@
+jiku 2 language
+
+@ 0 1 0 1b96840e1f7540d91903c5fb45ecdb2d
++ # Sürekli Geçiş
+
+@ 0 5 0 0ae0dfa65bccc5ea19ac6a52ee0d6b7b
++ Yanlış olduğu ortaya çıkan bir tasarım hemen değiştirilir ve onu kullanan kod yerine geçen
++ tasarıma taşınır. Hiçbir şey, değiştirmesi pahalı olacağı için tutulmaz; çünkü değiştirmek
++ pahalı değildir: her sürüm, bir kod tabanını güncel hâle getirmek için, bir dil modelinin
++ uygulaması amacıyla yazılmış talimatlar taşır. Yükseltme sıradan, sürekli, ucuz ve tanıdık bir
++ iş hâline gelir; bu da mirasın var olma nedenini ortadan kaldırır.
+
+@ 0 1 0 09082a3acfa83da810984444edccada9
++ ## Miras nedir
+
+@ 0 5 0 1814690a9b2a791f1a7ed8ba79ec42e2
++ Miras, yanlış olduğu bilinen ama yine de tutulan bir tasarımdır. Tutulur, çünkü kod ona
++ bağlıdır ve o kodu elle yeniden yazmak, hatayla yaşamaktan daha pahalıya mal olur. Alışılmış
++ yanıtların hepsi onunla yaşamanın yollarıdır: yerine geçenin yanında duran, kullanımdan
++ kaldırılmış bir metot; bir uyumluluk katmanı; kullanıcıların benimsemeyi yıllarca ertelediği
++ bir ana sürüm.
+
+@ 0 4 0 10bc9c38dded8eab0123a292e38dbb31
++ Maliyet katlanarak büyür. Eski tasarım ayakta kaldıkça yeni kod ona göre yazılır ve her satır,
++ onu bir gün kaldırmanın bedelini yükseltir. Bu durumdaki bir proje, aleyhine çoktan karar
++ verdiği bir şeye yatırım yapmaktadır. Hata, fark edildiği gün küçüktür; onu kalıcı kılan,
++ üzerine yıllarca bir şeyler kurulmasıdır.
+
+@ 0 3 0 0a39d08be53eff5f02e105fa4b91cb89
++ Bu düzene verilen ad kararlılıktır ve gerçek bir amacı vardır: kullanıcıları işten korur. Ama
++ onları, yanlış olanlar da dâhil her kararı verildiği anda sabitleyerek korur.
+
+@ 0 1 0 0e1d142d2dc8c7a41e85b97e1059725e
++ ## Ne değişti
+
+@ 0 4 0 1f29ca22eafcc7641802f24ea4e55089
++ Bir yükseltmenin işi çoğunlukla mekaniktir. Bir ad taşınmış, bir parametre eklenmiş, bir metot
++ artık bir hata bildiriyor, iki tür birleştirilmiştir. İnsan bunu sıkıcı bulur ve yavaş yapar;
++ yükseltmelerin pahalı olmasının nedeni buydu. Bir dil modeli ise, neyin değiştiği kendisine tam
++ olarak söylendiği sürece, bunu hızla yapar ve sıkıcı bulmaz.
+
+@ 0 6 0 0f54d2de542a1a700a0fd410db0a5b6e
++ Bu yüzden her sürüm neyin değiştiğini tam olarak söyler. Bir kütüphanenin kullanıcısının
++ gözlemleyebileceği her değişikliğin, o sürümün geçiş notlarında bir girdisi vardır: eski ve
++ yeni adları eksiksiz verilen bir yeniden adlandırma, taşınmış bir tanım, değişmiş bir imza,
++ kaldırılmış bir metot, artık farklı olan bir varsayılan ya da davranış. Notlar bir insan için
++ değil, bir model için yazılır. Yoğun, kesin ve eksiksizdirler; neyin değiştiğini söylerler ve
++ belirli bir kod tabanının buna nasıl uyarlanacağını bulmayı modele bırakırlar.
+
+@ 0 4 0 0194b9c64d3f79250895b6f38250ce30
++ Böylece bir yükseltme tek bir talimattan ibarettir. Bir projeyi bir sürümden daha sonraki bir
++ sürüme taşımak için model, aradaki her sürümün notlarını sırayla okur ve uygular. Sonucu
++ derleyici denetler, çünkü gözden kaçan bir yeniden adlandırma derlenmez; derleyicinin
++ bildirdikleri de modele geri gider.
+
+@ 0 1 0 1261c902000a01fa0c935e05f8efde3c
++ ## Neleri mümkün kılar
+
+@ 0 3 0 1a87083ff8660302031b212ebb129297
++ **Yanlış bir tasarım birikmez.** Daha iyi ya da daha güvenli bir tasarım bulunduğunda, bir
++ sonraki sürümde eskisinin yerini alır ve eskisi silinir. Yerini başkasına bırakmış bir tasarıma
++ göre kimse yeni kod yazmaz, çünkü o artık orada değildir.
+
+@ 0 3 0 0a4739013943287c1d6072fe6dae4f51
++ **Sık atılan küçük adımlar.** Sürümler sık çıkar; bu yüzden her biri birkaç değişiklik getirir
++ ve birkaç değişikliği uygulamak da gözden geçirmek de kolaydır. Büyük olduğu için tehlikeli
++ olan, uzun süre ertelenmiş yükseltme hiç ortaya çıkmaz.
+
+@ 0 4 0 1a151353f6b699d9188c7fb9ce6ddab4
++ **Her şeyi yapmanın tek yolu.** Hiçbir şeyi kaldırmayan bir kütüphane, her iş için birkaç yol
++ biriktirir ve kullanıcıları hangisinin güncel olduğunu öğrenmek zorunda kalır. Burada yerini
++ başkasına bırakan yol ortadan kalkmıştır; bir [API'yi küçük](small-apis.md),
++ [adlarını](naming.md) da benzersiz tutan şeyin bir parçası budur.
+
+@ 0 4 0 1a655b7f43a781340bd5268867514022
++ **Düzeltmeler kullanıcılara ulaşır.** [Dürüst](honest-signatures.md) olmayan bir imzaya ya da
++ [eksiksiz](total-transitions.md) olmayan bir işleme yapılan düzeltme, uyumluluğu bozan bir
++ değişikliktir. Kullanıcılarının kodunu bozamayan bir projede böyle bir düzeltme bekler, bazen
++ sonsuza dek. Burada ise yayımlanır.
+
+@ 0 1 0 16e893e277109b5a0cb7c7fcac9cbdf5
++ ## Gerektirdiği disiplin
+
+@ 0 5 0 1fc16d6b1abd4ca812ffbd0bfa52f451
++ Bu düzen yalnızca notlar eksiksizse ayakta kalır; bu yüzden eksiksizlik, mümkün olan her yerde
++ zorunlu kılınır. Kural gereği, bir kullanıcının gözlemleyebileceği bir değişiklik girdisiyle
++ birlikte birleştirilir. Notları olmadan bir sürüm çıkarılamaz ve bir sürümün notları başka bir
++ sürümün adı altında bırakılamaz. Yayımlanmış bir dosya, yanlış olduğu anlaşılırsa düzeltilir,
++ aksi hâlde olduğu gibi bırakılır.
+
+@ 0 4 0 139c86f58c522ae318374eb1a8cad7aa
++ Notlar ayrıca ancak kesinlikleri kadar iyidir. "Ayrıştırıcı API'si elden geçirildi" demek bir
++ modelin hiçbir işine yaramaz. Bir girdi eski tanımı ve yenisini eksiksiz adlandırır, anlamda
++ bir değişiklik varsa onu belirtir ve uyarlama değişikliğin kendisinden çıkarılamıyorsa
++ uyarlamayı verir.
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Maliyeti
+
+@ 0 3 0 0907b211445a95951be46d0974171b88
++ **Kullanıcılar yükseltmek ve yükseltmeyi sürdürmek zorundadır.** Üzerinde kalınacak uzun ömürlü
++ bir eski sürüm yoktur. Pek çok sürüm geride kalan bir projenin uygulayacağı pek çok not kümesi
++ vardır ve her biri mekanik olsa da toplamı sıfır değildir.
+
+@ 0 3 0 060c1b5be1df3b52063c243b07aa3b6d
++ **Yetkin bir modele bağlıdır.** Notlar, kesin bir betimlemeyi anlayıp bir kod tabanının
++ tamamına uygulayabilen bir okuyucu varsayar. Elle yükselten bir ekip aynı bilgiyi alır, ama
++ ondan daha az yarar sağlar.
+
+@ 0 3 0 0a9b91bf2d6717c609a5576759b45573
++ **Derleyici bozulanı bulur, sessizce değişeni değil.** Gözden kaçan bir yeniden adlandırma
++ derlenmez. Değişen bir varsayılan ise derlenir. Notların en dikkatle betimlemesi ve gözden
++ geçirenin okuması gereken değişiklikler bunlardır.
+
+@ 0 3 0 00029e07b1651fe61f147952da39e322
++ **Yayımlanmış örnekler eskir.** Eski bir sürüme göre yazılmış bir blog yazısı ya da bir yanıt
++ artık derlenmeyebilir. Belgeler her sürümde yeniden oluşturulur ve denetlenir; internetin geri
++ kalanı için bu geçerli değildir.
+
+@ 0 2 0 01d19499283181e9089ba0bdf95b4ade
++ Derleyicinin mekanik bir değişikliği her yerde uygulamayı neden güvenli kıldığı için
++ [ölçek](scale.md) belgesine, bunun bir modele duyduğu güven için [üretilen
++ kod](generated-code.md) belgesine bakınız.

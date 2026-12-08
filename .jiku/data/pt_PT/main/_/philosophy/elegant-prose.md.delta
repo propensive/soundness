@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 1 0 0af49f31c88f488f1df6bafc7a3b1c77
++ `bytes.read[Audio in Wave]` lê um ficheiro WAV e que `text.read[Sheet]` lê CSV — um único
+
+@ 0 3 0 07dff49d85dcb3b5138709fc56691921
++ vocabulário: tudo o que pode ser descodificado é `text.as[T]`, tudo o que pode ser exibido é
++ `value.show`, tudo o que é transmitido em stream é `value.source[Data]`, cada literal
++ verificado é um interpolador (`url"…"`, `p"…"`, `json"…"`, `v"…"`), e cada forma serializada faz

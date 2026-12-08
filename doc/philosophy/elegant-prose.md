@@ -1,18 +1,18 @@
 # Elegant Prose
 
-Code in Soundness should read like elegant prose: someone who knows the domain ought to
-be able to read a method aloud and understand what it does. This is the aim that the
-other principles serve — [direct style](direct-style.md), careful [naming](naming.md),
-[small APIs](small-apis.md), and [honest signatures](honest-signatures.md) all exist so
-that the meaning of code rises to the surface and the machinery recedes. Clarity for
-the reader is treated as a primary goal of design, not as a fortunate side effect of it.
+Someone who knows the domain can read a method aloud and understand what it does. Code
+in Soundness should read like elegant prose, and this is the aim that several other
+principles serve: [direct style](direct-style.md), careful [naming](naming.md), [small
+APIs](small-apis.md), and [honest signatures](honest-signatures.md) all exist so that
+the meaning of code rises to the surface and the machinery recedes. Clarity for the
+reader is treated as a primary goal of design, not as a fortunate side effect of it.
 
 Prose is learnable by analogy, and so is a well-designed API. A reader who has seen
 `text.read[Json]` should correctly guess that `text.read[Markdown]` parses Markdown,
-that `bytes.read[Audio in Wave]` reads a WAV file, and that `stream.read[Csv]` would
-read CSV — one verb, meaning the same thing across every format. The same analogy runs
+that `bytes.read[Audio in Wave]` reads a WAV file, and that `text.read[Sheet]` reads
+CSV — one verb, meaning the same thing across every format. The same analogy runs
 through the whole vocabulary: whatever can be decoded is `text.as[T]`, whatever can
-be shown is `value.show`, whatever streams is `source.stream[Data]`, every checked
+be shown is `value.show`, whatever streams is `value.source[Data]`, every checked
 literal is an interpolator (`url"…"`, `p"…"`, `json"…"`, `v"…"`), and every serialized
 form round-trips through the same pair of operations. Learning one corner of Soundness
 is learning the grammar of all of it.
@@ -47,7 +47,7 @@ The same test applied elsewhere:
 ```scala fuel
 parse
 ##
-worktree.merge(GitBranch(t"feature"), ff = FastForward.Never, message = t"Merge feature")
+worktree.merge(Git.Branch(t"feature"), worktree.head(), ff = FastForward.Never)
 
 path.open[Directory](Read & Exclusive): dir ?=>
   (dir/"greeting.txt").overwrite(t"Hello directory")

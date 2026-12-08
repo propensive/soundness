@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 4 0 06a5c0b4dfb544d805192d8666e3470b
++ Uma biblioteca pode ser adotada sozinha, e pode mudar sem perturbar as outras. Módulos não
++ relacionados do Soundness não dependem diretamente uns dos outros, mesmo quando precisam de
++ trabalhar juntos. Pequenas abstrações partilhadas, que são classes de tipos que descrevem
++ apenas o necessário, permitem que dois módulos cooperem sem que nenhum conheça o outro. A
+
+@ 0 3 0 0e05879e9fe3503c1126cbd5de547e0c
++ aos [sockets](/doc/soundness/modules/sockets.md) um `Socket.Backend`, à
++ [compressão](/doc/soundness/modules/compression.md) os seus motores DEFLATE por plataforma, e às
++ [imagens](/doc/soundness/modules/images.md) os seus codecs.

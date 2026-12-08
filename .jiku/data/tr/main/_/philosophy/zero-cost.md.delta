@@ -1,6 +1,21 @@
 jiku 2 language
 
+@ 0 6 0 0fd575cf47b50f8f141050558f51d3f8
++ Kanıtlanabilir biçimde doğru olan kod, özensiz bir programcının elle yazacağı denetimsiz sürüm
++ kadar hızlı çalışır. Soundness güvenliğinin bedelini çalışma zamanında değil, derleme zamanında
++ öder. Opak türler, inline etme
++ ve tür düzeyinde hesaplama sayesinde bir türün taşıdığı güvenceler (bir niceliğin
++ birimleri, doğrulanmış bir ad, denetlenmiş bir yol) genellikle sarmaladıkları çıplak değere
++ derlenir; ayrılan bir sarmalayıcı nesne ve çalıştırılacak bir denetim kalmaz. Dolayısıyla güvenlik
++ performans üzerinde bir vergi değildir.
+
 @ 0 3 0 03566b013a540b9118efea850ad75d97
 + Yalnızca dile getirilen bir performans iddiası doğru olmaktan çıkma eğilimindedir: bir inline ek açıklaması
 + kaldırılır, bir tür sınıfı metodu artık özelleşmez ve belgeler hâlâ vaat ederken güvence sessizce
 + ortadan kalkar.
+
+@ 0 4 0 1252c821f40970130ea0a6825541ac38
++ **Denetlenen aritmetik, denetlediği kadar maliyetlidir.** `arithmeticOptions.checkedOverflow` içe
++ aktarıldığında sabit genişlikli tamsayı türlerinin her toplamasına gerçek bir sınama eklenir.
++ Varsayılan yoktur: ilke, denetimli ya da denetimsiz olarak içe aktarılır; bu yüzden bedel yalnızca
++ istendiği yerde ödenir, ama istendiği yerde de ödenir.

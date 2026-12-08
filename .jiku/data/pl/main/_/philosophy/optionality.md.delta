@@ -1,0 +1,30 @@
+jiku 2 language
+
+@ 0 8 0 09d3bfac2c5234cd0241c65ddd1a4c4f
++ Wartość, której może brakować, mówi o tym w swoim typie, a wartość obecna nie ponosi z tego
++ powodu żadnego dodatkowego kosztu. Soundness reprezentuje brak wartości płaskim typem `Optional`,
++ a nie przez `null` ani przez `Option`. W odróżnieniu od `null`, `Optional` jest widoczny w typie
++ i nie da się go przypadkowo wyłuskać; w odróżnieniu od `Option` nie dodaje opakowania wokół
++ wartości, więc obecna wartość jest po prostu samą wartością, a opcjonalność nie nakłada się w
++ zagnieżdżone warstwy. Brak obsługuje się tam, gdzie się pojawia, a nie przeciąga przez cały
++ program, dzięki czemu typowy przypadek – wartość, która jest obecna – pozostaje bezpośredni i
++ nieobciążony. W Soundness `null` jest traktowany jako zarazem niereprezentowalny i niepotrzebny.
+
+@ 0 4 0 1bbac7a64ab7c6b613d54ec2151ebf69
++ `Optional` nie może się nakładać. `Optional[value]` to unia `Unset | value`, a unia pochłania
++ powtórzoną składową, więc `Optional[Optional[Int]]` *jest* `Optional[Int]` – tym samym typem,
++ na mocy zwykłej równości typów. Kompilator zgłasza też unię, której składowych działający
++ program nie potrafiłby odróżnić, więc taki typ jest oznaczany tam, gdzie go zapisano.
+
+@ 0 4 0 0fcebb8d785a448418d4d6b095f82bc4
++ Pierwsza to cena tego pochłaniania. Działa ono, ponieważ kompilator widzi obie składowe unii –
++ a dla typu *abstrakcyjnego* nie widzi: `value` instancjonowany później do czegoś, co już jest
++ opcjonalne, scaliłby dwa braki, które miały być odrębne. Metoda generyczna nadal może
++ przyjmować `Optional[value]` i zapisuje się ją bez ceregieli:
+
+% 0 1 0 0a74aa0f9885d1311819c0fd258819d5
+
+@ 0 3 0 079ffe9fe9d1253d069823947e0a80a5
++ Kontrola następuje później, tam, gdzie wybiera się typ. Metodę, której wynik byłby
++ niejednoznaczny dla opcjonalnego `value`, oznacza się `@distinct`, a wywołanie, które
++ instancjonuje ją w ten sposób, jest zgłaszane.

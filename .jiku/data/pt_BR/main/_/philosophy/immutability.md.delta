@@ -1,6 +1,63 @@
 jiku 2 language
 
-@ 0 3 0 11d3a506df59e74815430f822edcd165
-+ Células compartilhadas são uma ferramenta de baixo nível, e a coleção de bibliotecas as usa onde
-+ a concorrência é o assunto: supervisionar tarefas, acumular erros ao longo de um escopo e os
-+ anéis de passagem por baixo do núcleo de streaming. Não é assim que um valor é modelado.
+@ 0 6 0 0a85f1331f79d2b605aff98bcc966ecd
++ Um valor que é compartilhado não muda. Depois de construído, um valor imutável permanece como
++ era, e qualquer operação que o alteraria retorna em vez disso um novo valor. Isso elimina
++ categorias inteiras de bugs — surpresas de aliasing, condições de corrida e mudanças sentidas à
++ distância — e torna o valor seguro para entregar a qualquer thread ou escopo sem cópia
++ defensiva. Seu significado é fixado no momento em que é criado, e código rodando em outro lugar
++ não pode invalidá-lo.
+
+@ 0 5 0 02b63d65c20af32b155686bcc745b234
++ A garantia por baixo disso é que nenhuma referência observa uma mudança que não fez. A
++ imutabilidade é uma de duas maneiras de mantê-la. A outra é deixar um valor mudar enquanto o
++ compilador prova que ele tem um único escritor, que é a [mutação
++ verificada](checked-mutation.md). As duas não competem. Um valor é construído ou transmitido em
++ stream sob a segunda, e publicado sob a primeira.
+
+@ 0 4 0 021819ff4d421c94109ca13f15b26463
++ A imutabilidade é um fato sobre referências, e não precisa de uma segunda família de tipos. Um
++ `Data` é um array de bytes no qual nenhuma referência pode escrever, e o mesmo vale para um
++ array congelado, um filtro de Bloom congelado e um `Dag`. Cada um foi preenchido no lugar por
++ seu único dono e depois [congelado](checked-mutation.md), o que abriu mão do direito de
++ escrever e não copiou nada.
+
+@ 0 1 0 0715f4e5d2b53d3a14c52cbf6309a3c9
++ ## Onde um valor deve ser imutável
+
+@ 0 1 0 0ed813d51eaf70c31ec86cf1bf749e9a
++ O teste é se mais de uma parte vai deter o valor.
+
+@ 0 4 0 185e432932f9dc6e0043060fc3c2dd65
++ **O que cruza uma fronteira é imutável.** O resultado de um método público, uma mensagem
++ enviada a outra tarefa, uma entrada em um cache e um campo de uma case class são todos detidos
++ por código que o autor não consegue ver. `Text`, `List`, `Map`, `Set`, `Data`, `Json` e todo
++ erro são imutáveis por esse motivo, e também o é toda coleção que um método retorna.
+
+@ 0 3 0 0cb3855742c7159f03bbf01c638114bf
++ **O que é editado raramente é imutável.** Uma configuração que muda uma vez por hora, ou um
++ documento com um único campo substituído, não ganha nada em ser escrito no lugar. Uma lente é
++ mais curta, e o valor anterior continua disponível para quem ainda o detém.
+
+@ 0 3 0 02459541b252dafc0c098fe840d6a7da
++ **O que tem uma história é imutável.** Uma pilha de desfazer, um diff entre duas versões e uma
++ tela de terminal comparada com a anterior precisam todos do valor antigo intacto. Com valores
++ imutáveis, mantê-lo custa uma referência.
+
+@ 0 5 0 1c2daf6dc122097b0d41d8d49d99b116
++ Reconstruir não é de graça. Uma atualização por lente aloca um objeto por nível em que desce, e
++ uma coleção que cresce um elemento por vez aloca a cada passo. Para uma edição ocasional isso é
++ desprezível, porque as alocações são jovens e de vida curta. Para um parser que preenche um
++ mapa de dez mil entradas, um codec que prepara sua saída ou um laço que acumula um resultado,
++ pode ser a maior parte do tempo de execução.
+
+@ 0 5 0 0903b4c03abaff181f2519ec28d83141
++ A imutabilidade já foi a resposta também ali, porque uma estrutura mutável não podia ser
++ tornada segura, e a alocação era o preço da segurança. Já não é. Uma estrutura que está sendo
++ preenchida tem um único dono, o compilador consegue provar que tem, e assim ela é preenchida no
++ lugar e congelada quando está completa. O valor imutável é o que o resto do programa recebe.
+
+@ 0 3 0 11c1376aacfcb9e5055a4892e5725ee8
++ Veja [mutação verificada](checked-mutation.md) para como um valor é alterado no lugar com
++ segurança, e [estados impossíveis](impossible-states.md) para a disciplina relacionada sobre o
++ que um valor pode ser.

@@ -1,23 +1,23 @@
 jiku 2 language
 
-@ 0 6 0 06d8ac4ade8873e31baa17ea006153ac
-+ In Soundness la concorrenza è strutturata: i task vengono generati all'interno di un ambito che li
-+ possiede, e quell'ambito non si completa finché non si sono completati i suoi task. Un fallimento
-+ in un task raggiunge il codice che lo attende invece di svanire inosservato, e annullare un ambito
-+ annulla tutto ciò che sta sotto di esso. Le durate di vita concorrenti si annidano come i blocchi
-+ del codice ordinario, così il lavoro parallelo ha lo stesso inizio e la stessa fine chiari del
-+ lavoro sequenziale, e nessun task sopravvive all'ambito che lo ha lanciato.
-
-@ 0 5 0 07e0656a60d750cd13e2f053a5af4af4
-+ **Un fallimento ha un posto dove andare.** Un thread che lancia un'eccezione non ha nessuno a cui
-+ riferire, così la sua eccezione viene stampata, o inghiottita, o consegnata a un handler che non ha
-+ idea di che cosa si stesse tentando. Il fallimento di un task viene consegnato, con il suo tipo, al
-+ codice che lo attende. Se questo pone fine al corpo dell'ambito, l'ambito decide la sorte dei task
-+ ancora in esecuzione prima di ritornare, così nulla resta al lavoro per conto di un calcolo che è
-+ già fallito.
+@ 0 6 0 117c3fccee64b15d17cb28b5383042eb
++ Nessun task sopravvive al lavoro che ne aveva bisogno, e nessun fallimento in un task svanisce
++ inosservato. In Soundness la concorrenza è strutturata: i task vengono generati all'interno di un
++ ambito che li possiede, e quell'ambito non si completa finché non si sono completati i suoi task. Un
++ fallimento in un task raggiunge il codice che lo attende, e annullare un ambito annulla tutto ciò
++ che sta sotto di esso. Le durate di vita concorrenti si annidano come i blocchi del codice
++ ordinario, così il lavoro parallelo ha lo stesso inizio e la stessa fine chiari del lavoro
++ sequenziale.
 
 @ 0 4 0 019259e8d8f8e5b7113c3318476125fd
 + column  Un figlio ancora in esecuzione quando il corpo finisce
 + row  `probates.awaitProbate`  viene atteso
 + row  `probates.cancelProbate`  viene annullato
 + row  `probates.panicProbate`  è un panic
+
+@ 0 5 0 025974edef5dfe2b1e0231fe84619b48
++ Sotto, l'unità di esecuzione è uno `Strand` anziché un thread, con le tre operazioni che la
++ sospensione gli richiede: interrupt, join e unpark. Il park è compito del supervisore. Poiché un
++ supervisore fornisce i trefoli e
++ un supervisore è un valore, uno scheduler che non è costruito sui thread, come un event loop sui
++ waitable set di WebAssembly, si innesta senza cambiare alcun codice che genera o attende task.

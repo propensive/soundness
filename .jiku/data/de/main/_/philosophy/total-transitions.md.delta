@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 7 0 1cc4d073dc6bc863070b7e97a3b181ef
++ Ein Programm, das in einem korrekten Zustand beginnt, kann ihn nie verlassen. Das folgt, wenn alle
++ Ausgangszustände gültig sind und jede Operation, die einen Wert von einem Zustand in einen
++ anderen überführt, total ist – definiert für jede Eingabe, die sie erhalten kann. Das ist die
++ zweite goldene Regel, das Gegenstück dazu,
++ [unmögliche Zustände nicht darstellbar zu machen](impossible-states.md).
++ Partialität – eine Operation, die für einige ihrer Eingaben undefiniert ist – ist die
++ Lücke, durch die sich ungültige Zustände wieder einschleichen; deshalb schließt Soundness sie
++ schon im Entwurf aus, typischerweise, indem es einer Operation einen Rückgabetyp gibt, der
++ ausdrucksstark genug ist, die Fälle auszudrücken, die sie sonst nicht behandeln kann.
+
+% 0 1 0 01900b053273edd0028956c556090432

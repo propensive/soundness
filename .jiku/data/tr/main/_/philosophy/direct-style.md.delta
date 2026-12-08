@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 6 0 036b79bb48a450e21f7c87d536f7ea72
++ Bir program, adımların yalın bir dizisi olarak okunur ve biçimi sorunun biçimini izler.
++ Başarısızlık, eşzamansızlık ve bağlamın hepsi oradadır ve hepsi denetlenir; yine de hiçbir değer,
++ diğerleriyle birlikte map ve flatMap edilmesi gereken bir sarmalayıcının içinde durmaz.
++ Soundness bu etkileri yeteneklerde ve türlerde taşır; böylece kod, bir değeri bir monad içinden
++ geçiren bir birleştirici zinciri olarak değil, sıradan kodun birleştiği gibi, çağrılarla,
++ bloklarla ve yerel değerlerle birleşir.
+
+% 0 1 0 12aee36031b98a1117906efbccbe4c2a
+
+@ 0 2 0 0e8ec6f97d8c682503985060b32c339d
++ Monadik kodlamanın feda ettiği özellik budur. `IO[Either[Http.Error, Text]]`
++ aynı bilgiyi taşır ve `Text` bekleyen hiçbir şeye verilemez.
+
+@ 0 5 0 1331b4ef86e0b02e0e11ce730b160fa4
++ **Bazı akıl yürütmeler açık bir değerle gerçekten daha kolaydır.** Monadik bir değer saklanabilir,
++ yeniden denenebilir ya da onu üç kez çalıştıran bir birleştiriciye verilebilir. Doğrudan stildeki
++ hata verebilen bir ifade aynı anlamda bir değer değildir. Böyle bir ifadeyi tutmak için, türü
++ yükselttiği hataları taşıyan bir fonksiyon olarak yazılır. Sarmalanmak zorunda olması bile,
++ sarmalayıcının bir işe yaradığının itirafıdır.

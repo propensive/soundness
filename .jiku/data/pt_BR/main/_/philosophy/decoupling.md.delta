@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 6 0 0d5c578bbbdcb9120b5890e120b41de3
++ Uma biblioteca pode ser adotada sozinha, e pode mudar sem perturbar as outras. Módulos não
++ relacionados do Soundness não dependem diretamente uns dos outros, mesmo quando precisam
++ trabalhar juntos. Pequenas abstrações compartilhadas, que são classes de tipos que descrevem
++ apenas o necessário, permitem que dois módulos cooperem sem que nenhum conheça o outro. A
++ integração sem emendas que os usuários experimentam vem dessas interfaces comuns, e não de uma
++ teia de dependências rígidas entre componentes que deveriam permanecer separados.
+
+@ 0 3 0 0d3be60cae26986f1930931d4c47a5d8
++ Esses marcadores são pequenos e não são muitos: `Instants`, `Durations`, `Dates`, `Paths`,
++ `Urls`, `HttpStreams` e mais alguns. Cada um nomeia um único conceito sobre o qual várias
++ bibliotecas precisam concordar, e não define nada além do acordo.
+
+@ 0 7 0 062525aeee5a91d0035c3064ad7bd485
++ `FilesystemBackend` reúne stat, open, read, write, list, link e delete; tudo na API de
++ [sistema de arquivos](/doc/soundness/modules/filesystem.md) é definido em termos delas. A implementação
++ `java.nio`, a implementação WASI sobre `wasi:filesystem` e qualquer outra futura são
++ intercambiáveis, e a API voltada ao usuário não menciona plataforma nenhuma. A mesma forma dá
++ aos [sockets](/doc/soundness/modules/sockets.md) um `Socket.Backend`, à
++ [compressão](/doc/soundness/modules/compression.md) seus motores DEFLATE por plataforma, e às
++ [imagens](/doc/soundness/modules/images.md) seus codecs.

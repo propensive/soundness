@@ -1,0 +1,34 @@
+jiku 2 language
+
+@ 0 6 0 06e40c4e91943e8416c2b5ff78b0a605
++ Sebuah sumber daya, handler galat, atau konteks konkurensi tidak dapat lolos keluar dari blok yang
++ membentuknya, dan kompiler membuktikan bahwa hal itu memang tidak terjadi. Soundness menggunakan
++ pemeriksaan capture milik Scala untuk memperkuat jaminan yang sudah diungkapkan oleh
++ [kapabilitas bercakupan](delimited-scopes.md)-nya. Pemeriksaan capture melacak kapabilitas mana yang
++ menjadi tumpuan sebuah nilai, sehingga setiap pelolosan menjadi galat kompilasi. Apa yang dinyatakan
++ oleh cakupan melalui struktur, ditegakkan oleh pemeriksaan capture melalui tipe.
+
+% 0 1 0 0d8d0636b697e0fd057b1ffb5b230a8d
+
+@ 0 5 0 1afe94bfff491cef07343a56dc646b3b
++ Pemeriksaan separasi diaktifkan untuk hampir setiap pustaka, dan selusin pustaka yang tidak
++ mengikutinya masing-masing menyatakan alasannya, sehingga jaminannya diperiksa, bukan sekadar
++ didokumentasikan. Inilah yang memungkinkan desain zero-copy ditawarkan sebagai API biasa, alih-alih
++ sebagai API tidak aman yang disertai peringatan. Analisis yang sama memungkinkan sebuah array,
++ builder map, atau graf diubah di tempat oleh pemilik tunggalnya, yaitu
++ [mutasi yang diperiksa](checked-mutation.md).
+
+@ 0 5 0 09f0f38f5066561608c91b6081372ba1
++ **Fitur ini masih terus matang.** Pemeriksaan capture adalah fitur kompiler yang berkelas riset,
++ dan Soundness menggunakan fork dengan perbaikan yang belum masuk ke upstream. Beberapa idiom yang
++ seharusnya berfungsi belum berfungsi — mesin virtual dari mesin ekspresi reguler, yang loop panasnya
++ menukar dua daftar thread yang disimpan dalam array, sama sekali tidak diperiksa capture-nya, karena
++ pemeriksa belum dapat mengungkapkan kode berbentuk seperti itu secara efisien.
+
+@ 0 6 0 142776d87df4b1bd002e6f4739a716ee
++ **Beberapa pintu darurat masih ada.** `caps.unsafe.unsafeAssumePure`,
++ `caps.unsafe.unsafeAssumeSeparate`, dan `@caps.unsafe.untrackedCaptures` ada untuk tempat-tempat di
++ mana pemeriksa belum dapat melihat apa yang dapat dibuktikan penulisnya, dan ada beberapa ratus
++ penggunaannya. Masing-masing adalah lubang dalam jaminan. Masing-masing membawa tag yang menyebut
++ pembenarannya, dan jumlahnya di setiap berkas dihitung dan hanya boleh turun — yang merupakan cara
++ yang benar untuk memperlakukan hal semacam itu, tetapi tidak sama dengan tidak membutuhkannya.

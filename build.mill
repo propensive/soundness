@@ -93,6 +93,9 @@ object settings:
     // type (it is marked `@unchecked`), and the methods marked `@distinct` are checked where
     // their types are chosen.
     "-Zdistinct-unions",
+    // Frontier's catch-all is an explanation: never a candidate in a search, and expanded only
+    // when a missing contextual value is reported, to supply the message.
+    "-Zexplanation-givens",
     "-Zgiven-prefixes",
     "-Zinline-source-maps",
     "-Zopaque-mutability",

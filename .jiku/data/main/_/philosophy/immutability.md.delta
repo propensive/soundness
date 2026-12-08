@@ -1,4 +1,66 @@
 jiku 2 release
 
-@ 0 1 0 16478b0418fbf848095acdddafe7d9d4
-+ beneath the streaming kernel. They are not how a value is modeled.
+@ 0 7 0 1a230fbebbefcfc11cb6e74407e2fa77
++ A value which is shared does not change. Once it is constructed, an immutable value stays
++ as it was, and any operation that would alter it returns a new value instead. That removes
++ whole categories of bug — aliasing surprises, data races, and changes felt at a distance —
++ and it makes the value safe to hand to any thread or scope without a defensive copy. Its
++ meaning is fixed at the moment it is created, and code running somewhere else cannot
++ invalidate it.
+
+@ 2 0 0 1000cfed194ec6370501a674163533eb
++ The guarantee underneath is that no reference observes a change it did not make.
++ Immutability is one of two ways to keep it. The other is to let a value change while the
++ compiler proves that it has a single writer, which is
++ [checked mutation](checked-mutation.md). The two do not compete. A value is built or
++ streamed under the second, and published under the first.
++
+
+@ 0 1 0 141458cbd430e910195f01db8bccd159
++ Immutability is a fact about references, and needs no second family of types. A `Data` is
++ an array of bytes through which no reference can write, and the same holds for a frozen
++ array, a frozen Bloom filter and a `Dag`. Each was filled in place by its single owner and
++ then [frozen](checked-mutation.md), which gave up the right to write and copied nothing.
+
+@ 0 2 0 1191bb0c606344bc0772e8670b0d3eaa
++ ## Where a value should be immutable
+
+@ 0 9 0 1674183002fbd0d1052818a24bd4800d
++ The test is whether more than one party will hold the value.
+
+@ 0 1 0 12093d507dade89513a1c9bc9242c9a1
++ **What crosses a boundary is immutable.** The result of a public method, a message sent to
++ another task, an entry in a cache and a field of a case class are all held by code which
++ the author cannot see. `Text`, `List`, `Map`, `Set`, `Data`, `Json` and every error are
++ immutable for that reason, and so is every collection a method returns.
+
+@ 0 2 0 1568d9bbf84829b705172c26c0db28cd
++ **What is edited rarely is immutable.** A configuration that changes once an hour, or a
++ document with one field replaced, gains nothing from being written in place. A lens is
++ shorter, and the previous value remains available to whoever still holds it.
+
+@ 0 6 0 1e7c55cf0a26e2841392056db47c9da9
++ **What has a history is immutable.** An undo stack, a diff between two versions and a
++ terminal screen compared with the one before it all need the old value intact. With
++ immutable values, keeping it costs one reference.
+
+@ 0 32 0 1546d5c2de82ff41195a72818b8d495b
+
+@ 0 5 0 0a4e170cbb75bf641a8c2e8c0366a897
++ Rebuilding is not free. A lens update allocates one object per level it descends, and a
++ collection grown one element at a time allocates at every step. For an occasional edit
++ that is negligible, because the allocations are young and short-lived. For a parser
++ filling a map of ten thousand entries, a codec staging its output or a loop accumulating a
++ result, it can be most of the running time.
+
+@ 0 2 0 082b3c583579f6890b9b7f5c8b3c50db
++ Immutability was once the answer there too, because a mutable structure could not be made
++ safe, and the allocation was the price of safety. It no longer is. A structure that is
++ being filled has one owner, the compiler can prove that it does, and so it is filled in
++ place and frozen when it is complete. The immutable value is what the rest of the program
++ receives.
+
+@ 0 3 0 076397851cf4950004a37b97e0f66075
++ See [checked mutation](checked-mutation.md) for how a value is safely changed in place, and
++ [impossible states](impossible-states.md) for the related discipline on what a value may
++ be.

@@ -1,11 +1,12 @@
 # Composability
 
-Soundness is built to compose: small pieces combine into larger ones without special
-cases, and the combination behaves as the parts lead one to expect. APIs are designed
-so that the result of one operation is the input to the next, types combine to describe
-richer types, and capabilities nest within capabilities. Composability is what lets a
-small, consistent set of parts cover an enormous range of uses, and it is treated as a
-deliberate design constraint rather than a property hoped for after the fact.
+A small set of parts covers an enormous range of uses when the parts combine without
+special cases, and when the combination behaves as the parts lead one to expect. A
+reader who knows the pieces then knows the whole, and has no separate rule to learn for
+each pairing. Soundness is built to compose in this way: the result of one operation is
+the input to the next, types combine to describe richer types, and capabilities nest
+within capabilities. Composability is a constraint on the design from the start, and not
+a property hoped for after the fact.
 
 ## Values compose
 
@@ -53,7 +54,7 @@ parse
 ##
 supervise:
   recover:
-    case error: HttpError => fallback
+    case error: Http.Error => fallback
   . protect:
       async(url"https://example.com/".fetch().receive[Text])
 ```

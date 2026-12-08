@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 7 0 1cc4d073dc6bc863070b7e97a3b181ef
++ Program yang dimulai dalam keadaan benar tidak akan pernah meninggalkannya. Hal itu berlaku bila
++ semua keadaan awal valid dan setiap operasi yang memindahkan sebuah nilai dari satu keadaan ke
++ keadaan lain bersifat total — terdefinisi untuk setiap input yang dapat diberikan kepadanya. Inilah
++ aturan emas kedua, pendamping dari membuat
++ [keadaan mustahil tidak dapat direpresentasikan](impossible-states.md). Parsialitas — operasi yang
++ tidak terdefinisi untuk sebagian inputnya — adalah celah tempat keadaan yang tidak valid menyusup
++ kembali, sehingga Soundness menghilangkannya lewat desain, biasanya dengan memberi operasi tipe
++ kembalian yang cukup kaya untuk menyatakan kasus-kasus yang tidak dapat ditanganinya dengan cara
++ lain.
+
+% 0 1 0 01900b053273edd0028956c556090432

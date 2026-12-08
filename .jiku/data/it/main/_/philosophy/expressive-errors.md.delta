@@ -1,11 +1,23 @@
 jiku 2 language
 
+@ 0 5 0 07bf979a0e4bb8780a20e0133d6cdd68
++ Un errore dice esattamente che cosa è andato storto: che cosa ci si aspettava, che cosa si è
++ trovato, e dove. In Soundness un errore è un valore immutabile che porta quel dettaglio per intero,
++ e mai un semplice messaggio o un codice opaco. Poiché il dettaglio è un dato strutturato, può essere
++ ispezionato, reso in forma leggibile per una persona o usato in un pattern matching dal codice di
++ gestione, e la stessa ricchezza che aiuta uno sviluppatore a diagnosticare un guasto permette a un
++ programma di reagirvi con precisione.
+
 @ 0 5 0 0d9fb50b0e765b46144f2f79a2990494
 + Un handler che fa pattern matching sulla struttura è verificato dal compilatore (un motivo
 + rinominato rompe il match, non il comportamento in produzione) e può essere esattamente tanto
 + selettivo quanto la situazione richiede, mentre il confronto di stringhe sui messaggi è fragile
 + sotto ogni aspetto. Il messaggio che una persona legge e la struttura su cui un programma fa
 + pattern matching sono due rese di un unico valore, quindi non possono mai essere in disaccordo.
+
+% 0 7 0 19efc852ed752c50050ba03e3d271164
+
+% 0 6 0 1a738b61346401a4026fd075343d8058
 
 @ 0 4 0 1aa054d31564a2231b06a9c278ca7fef
 + La difesa è che la cerimonia è proporzionata all'importanza dell'errore e si paga una volta per

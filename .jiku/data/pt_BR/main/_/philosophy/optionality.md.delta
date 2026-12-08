@@ -1,0 +1,31 @@
+jiku 2 language
+
+@ 0 8 0 09d3bfac2c5234cd0241c65ddd1a4c4f
++ Um valor que pode estar ausente diz isso em seu tipo, e um valor que está presente não custa
++ nada a mais por isso. O Soundness representa um valor ausente com um `Optional` plano, e não com
++ `null` nem com `Option`. Ao contrário de `null`, um `Optional` é visível no tipo e não pode ser
++ desreferenciado por acidente; ao contrário de `Option`, ele não acrescenta nenhum embrulho em
++ torno do valor, de modo que um valor presente é simplesmente o próprio valor, e a opcionalidade
++ não se empilha em camadas aninhadas. A ausência é tratada onde surge, em vez de ser conduzida
++ pelo programa inteiro, o que mantém o caso comum — um valor que está presente — direto e
++ desimpedido. No Soundness, `null` é tratado como irrepresentável e desnecessário ao mesmo tempo.
+
+@ 0 4 0 1bbac7a64ab7c6b613d54ec2151ebf69
++ `Optional` não pode se empilhar. `Optional[value]` é a união `Unset | value`, e uma união
++ absorve um membro repetido, de modo que `Optional[Optional[Int]]` *é* `Optional[Int]` — o mesmo
++ tipo, pela igualdade de tipos comum. O compilador também aponta uma união cujos membros um
++ programa em execução não conseguiria distinguir, de modo que um tipo desses é sinalizado onde é
++ escrito.
+
+@ 0 4 0 0fcebb8d785a448418d4d6b095f82bc4
++ A primeira é o preço dessa absorção. Ela funciona porque o compilador consegue ver os dois
++ membros da união — e, para um tipo *abstrato*, ele não consegue: um `value` instanciado mais
++ tarde como algo que já é opcional fundiria duas ausências que deveriam ser distintas. Um
++ método genérico ainda pode receber um `Optional[value]`, e é escrito sem cerimônia:
+
+% 0 1 0 0a74aa0f9885d1311819c0fd258819d5
+
+@ 0 3 0 079ffe9fe9d1253d069823947e0a80a5
++ A verificação é feita mais tarde, onde o tipo é escolhido. Um método cujo resultado seria
++ ambíguo para um `value` opcional é marcado com `@distinct`, e uma chamada que o instancia dessa
++ maneira é apontada.

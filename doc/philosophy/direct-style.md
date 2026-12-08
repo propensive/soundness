@@ -1,12 +1,11 @@
 # Direct Style
 
-Soundness is written in direct style: code reads as a straightforward sequence of
-steps, not as a chain of combinators threading a value through a monad. Effects such
-as failure, asynchrony, and context are carried by capabilities and by types rather
-than by wrapper types that have to be mapped and flat-mapped together. The result
-composes as ordinary code composes — with calls, blocks, and local values — so the
-shape of a program follows the shape of the problem instead of the shape of an
-abstraction laid over it.
+A program reads as a straightforward sequence of steps, and its shape follows the shape
+of the problem. Failure, asynchrony and context are all present and all checked, yet no
+value sits inside a wrapper that has to be mapped and flat-mapped together with the
+others. Soundness carries these effects in capabilities and in types, so code composes
+as ordinary code composes, with calls, blocks and local values, and not as a chain of
+combinators threading a value through a monad.
 
 The difference shows in composition. Direct-style expressions nest: a fallible call can
 sit inside an argument list, inside an interpolated string, inside a condition —
@@ -69,7 +68,7 @@ as it would be in the monadic encoding — the difference is that it appears as 
 ```scala fuel
 parse
 ##
-def fetch(url: HttpUrl)(using Online, Monitor): Text raises HttpError
+def fetch(url: HttpUrl)(using Online, Monitor): Text raises Http.Error
 ```
 
 Network access, suspension, and failure are all visible. What is *not* imposed is a
@@ -77,7 +76,7 @@ change to the shape of the value: the method returns `Text`, so its result compo
 everything that accepts `Text`, and a caller that has discharged the requirements has an
 ordinary value in hand.
 
-This is the property the monadic encoding trades away. `IO[Either[HttpError, Text]]`
+This is the property the monadic encoding trades away. `IO[Either[Http.Error, Text]]`
 carries the same information and cannot be passed to anything expecting `Text`.
 
 ## What it costs
@@ -95,9 +94,9 @@ imports can misread what a fallible call will do.
 
 **Some reasoning is genuinely easier with an explicit value.** A monadic value can be
 stored, retried, or passed to a combinator that runs it three times. A direct-style
-fallible expression is not a value in the same way — which is why `defer` exists, to
-hold an unapplied fallible computation where one is genuinely wanted. That it needs a
-mechanism at all is an admission that the wrapper had a use.
+fallible expression is not a value in the same way. To hold one, it is written as a
+function, whose type carries the errors it raises. That it must be wrapped at all is an
+admission that the wrapper had a use.
 
 **It leans on newer language features.** Context functions, capture checking and
 `transparent inline` are doing the work, and the second of those is still maturing. The

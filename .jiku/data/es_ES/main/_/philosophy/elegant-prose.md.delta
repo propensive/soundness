@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 6 0 12c3650544bab900008f5bab452ce1ef
++ Alguien que conoce el dominio puede leer un método en voz alta y entender lo que hace. El código
++ de Soundness debería leerse como prosa elegante, y este es el objetivo al que sirven varios otros
++ principios: el [estilo directo](direct-style.md), los [nombres](naming.md) cuidadosos, las
++ [API pequeñas](small-apis.md) y las [signaturas honestas](honest-signatures.md) existen para que el
++ significado del código salga a la superficie y la maquinaria pase a segundo plano. La claridad para
++ el lector se trata como un objetivo primordial del diseño, no como un efecto secundario afortunado.
+
+@ 0 9 0 0461068ad0e5dbd109811255608ad08b
++ La prosa se aprende por analogía, y también una API bien diseñada. Un lector que ha visto
++ `text.read[Json]` debería adivinar correctamente que `text.read[Markdown]` analiza Markdown, que
++ `bytes.read[Audio in Wave]` lee un fichero WAV y que `text.read[Sheet]` lee CSV: un solo verbo,
++ con el mismo significado en todos los formatos. La misma analogía recorre todo el vocabulario: todo
++ lo que se puede decodificar es `text.as[T]`, todo lo que se puede mostrar es `value.show`, todo lo
++ que fluye es `value.source[Data]`, cada literal comprobado es un interpolador (`url"…"`, `p"…"`,
++ `json"…"`, `v"…"`), y cada forma serializada hace el viaje de ida y vuelta mediante el mismo par de
++ operaciones. Aprender un rincón de Soundness es aprender la gramática de todo él.
+
+% 0 1 0 1a4beb222a1cbb4a01c4f0509ae31b94

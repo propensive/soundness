@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 9 0 049634a57b4e80a019abf669a4bfb6b5
++ Aucun échec ne passe inaperçu, et aucun n'a à être traité au mauvais endroit. Une opération
++ déclare dans son type les erreurs qu'elle peut lever, et l'appelant choisit une stratégie — lever
++ une exception, se rétablir avec une valeur par défaut, accumuler plusieurs échecs, ou traiter
++ l'échec comme un résultat vérifié — sans que l'opération ait besoin de savoir laquelle. Soundness
++ sépare ainsi le code qui peut échouer de la décision de ce qu'il faut faire lorsqu'il échoue.
++ L'échec est visible dans les types, avec la discipline des exceptions vérifiées mais sans leur
++ rigidité, et le même code faillible peut être utilisé de manière non sûre pendant le prototypage,
++ puis rendu entièrement sûr plus tard, sans réécriture. Les erreurs elles-mêmes sont des [valeurs
++ expressives et immuables](expressive-errors.md).
+
+% 0 1 0 15f4f0042e1d4f091299f95c67f99df4
+
+% 0 2 0 09378c90f2eff4750a2183251b648630
+
+% 0 1 0 1799006e430ad8a3144ca10894b98706
+
+% 0 2 0 0a2ae05f0f0e20a3058a440f81a1ec64

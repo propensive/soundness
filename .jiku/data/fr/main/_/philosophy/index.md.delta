@@ -1,0 +1,126 @@
+jiku 2 language
+
+@ 0 1 0 09c4aededf5ac59a1f5910dbc8f0cb9e
++ # Pourquoi Soundness
+
+@ 0 5 0 021cb67ae369c6160308409b1086bf74
++ Un logiciel devrait faire ce que son auteur voulait, rester facile à changer, grandir sans se
++ disloquer, s'exécuter vite, et rester digne de confiance quand une grande part en est écrite par
++ une machine. Chacune de ces qualités est d'ordinaire affaire de discipline : celle d'auteurs
++ soigneux, de relecteurs soigneux et d'un très grand nombre de tests. Ici, chacune est confiée à
++ la responsabilité du compilateur, si bien qu'elle est une propriété de tout programme qui
++ compile, quel que soit l'auteur, humain ou non.
+
+@ 0 3 0 02f06868b121032a12e4be5d801737b9
++ Ces essais expliquent comment. Chacun prend un principe de la conception, montre ce qu'il
++ exclut, et dit ce qu'il coûte. On peut les lire dans n'importe quel ordre, et cette page les
++ range selon ce qu'un lecteur peut attendre de son logiciel.
+
+@ 0 1 0 0f4d228c4b56514e05a6035a3a833637
++ ## Fiable
+
+@ 0 6 0 125f0f2c6760b19b011e073ebd8ffa5f
++ Un programme qui compile a déjà raison sur beaucoup de choses. La
++ [correction](correctness.md) est la fin que sert chacun des autres principes, et elle repose
++ sur deux règles. Un type n'admet que des valeurs valides, si bien qu'un
++ [état impossible](impossible-states.md) ne peut pas s'écrire. Et chaque opération est définie
++ pour chaque entrée qu'elle accepte, si bien qu'une
++ [transition totale](total-transitions.md) ne quitte jamais un état valide pour un état
++ invalide.
+
+@ 0 1 0 0904a1e948470c2c1dae2cdad40e39a3
++ Le reste découle du respect de ces deux règles :
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 9 0 17e5429c881d84691ce1570b02b27aca
++ column  Ce qui ne peut pas arriver
++ column  Parce que
++ row  une URL, une date ou un chemin mal formés dans le source  les littéraux sont vérifiés à la compilation du code : [sûreté par construction](safety-by-construction.md)
++ row  un null, ou une vérification d'absence oubliée  l'absence est dans le type : [optionalité](optionality.md)
++ row  un échec qu'aucune signature n'avouait  les erreurs sont déclarées, et l'appelant choisit la réponse : [gestion des erreurs](error-handling.md)
++ row  une erreur qui dit seulement que quelque chose s'est mal passé  une erreur est une valeur qui porte sa cause : [erreurs expressives](expressive-errors.md)
++ row  un fichier lu après sa fermeture  une capacité ne peut pas quitter son bloc : [portées délimitées](delimited-scopes.md) et [contrôle des captures](capture-checking.md)
++ row  une tâche qui survit au travail qui en avait besoin  une portée possède ses tâches : [concurrence structurée](structured-concurrency.md)
++ row  une valeur modifiée à l'insu de son détenteur  ce qui est partagé est [immuable](immutability.md), et ce qui change a un seul écrivain : [mutation contrôlée](checked-mutation.md)
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 0226ac95ee404b3c14a86d5a49aa0cba
++ ## Maintenable
+
+@ 0 7 0 0f519ffb57bc8d051d2992f2edb32e04
++ Le code est lu bien plus souvent qu'il n'est écrit, et modifié par des gens qui ne l'ont pas
++ écrit. Quatre principes lui font dire ce qu'il fait. Une signature énonce tout ce dont une
++ opération a besoin et rien de ce dont elle n'a pas besoin : c'est une
++ [signature honnête](honest-signatures.md). Les [noms](naming.md) sont choisis pour être lus là
++ où ils sont employés, et chacun signifie une seule chose partout. Une opération a un seul nom,
++ quel que soit le type auquel elle s'applique, ce qui garde une
++ [API réduite](small-apis.md). Les [types infixes](infix-types.md) permettent à un type de se
++ lire comme une phrase. Le but des quatre est que le code se lise comme une
++ [prose élégante](elegant-prose.md) sur son sujet.
+
+@ 0 7 0 1efd7e971842e2e502113297ba4d339a
++ Cinq autres régissent la façon dont le code est assemblé. Le [style direct](direct-style.md)
++ garde à un programme la forme d'une suite d'étapes ordinaires, avec ses effets dans les types et
++ sans enveloppe autour de ses valeurs. Une [portée délimitée](delimited-scopes.md) montre, dans
++ la forme du code, où s'applique une capacité. Le
++ [contexte déclaratif](declarative-context.md) fait du choix d'un comportement, tel qu'un format
++ ou une stratégie d'erreur, une question de ce qui est dans la portée. La
++ [composabilité](composability.md) signifie que les parties se combinent sans cas particuliers,
++ et le [découplage](decoupling.md) que les bibliothèques coopèrent sans dépendre les unes des
++ autres.
+
+@ 0 1 0 0153ae122654f1a1184c49800e9d5310
++ ## Capable de grandir
+
+@ 0 5 0 0d072beb9e7d813e15d1c0d09d9c9241
++ Une propriété qui vaut dans un seul fichier est facile à obtenir. Les propriétés ci-dessus
++ valent dans tout un projet, parce que le compilateur vérifie chaque usage de chaque définition à
++ chaque build, aussi nombreux et aussi éloignés soient-ils. [L'échelle](scale.md) explique
++ pourquoi cela compte davantage à mesure qu'une base de code, une équipe ou une charge grandit,
++ et pourquoi c'est exactement l'aide dont un modèle de langage a besoin.
+
+@ 0 1 0 1d51e0a9469cf0cc000b62ebdb385d35
++ ## Rapide
+
+@ 0 5 0 0c2e5167bf741af31635dff059319af7
++ La sûreté se paie à la compilation du code. Les types qui portent une garantie sont effacés
++ jusqu'aux valeurs nues qu'ils décrivent, si bien que le code vérifié s'exécute aussi vite que le
++ ferait du code non vérifié : c'est le principe du [coût nul](zero-cost.md). Là où modifier une
++ valeur en place est plus rapide que la reconstruire, la
++ [mutation contrôlée](checked-mutation.md) fait de la structure rapide la structure sûre
++ aussi.
+
+@ 0 1 0 14c8480a5a952f9d03f7aac693e806e6
++ ## Libre de tout héritage
+
+@ 0 5 0 06184ee327d1db261f14a5fc8fcbb378
++ Une conception qui se révèle mauvaise est remplacée, dans la version suivante, et l'on ne bâtit
++ plus rien dessus. C'est abordable parce que chaque version est accompagnée d'instructions,
++ écrites pour un modèle de langage, qui y amènent une base de code. La mise à niveau devient
++ routinière, et la [migration continue](continuous-migration.md) prend la place de la
++ compatibilité conservée pour elle-même.
+
+@ 0 1 0 15d2121b6cf6bc3f094ae9917c7270bd
++ ## Digne de confiance quand une machine l'écrit
+
+@ 0 6 0 0bbd6f12e4d5e6e513bbec7dffd86fa0
++ Un modèle de langage écrit vite du code plausible, et personne ne peut tout en lire avec soin.
++ Ce sur quoi l'on peut compter, c'est tout ce que le compilateur a exclu, et ici c'est
++ l'essentiel de ce qui tourne mal : un échec non géré, un cas oublié, une valeur absente, une
++ ressource échappée, une opération lente d'une façon que son auteur ne voulait pas.
++ [Le code généré](generated-code.md) décrit ce que l'on sait d'un programme qui compile, et ce
++ qu'il reste à vérifier par une personne.
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Ce que cela coûte
+
+@ 0 6 0 0e713993fd6b99371e76b0dd1440faf1
++ Chaque essai se termine par son propre bilan, et trois coûts sont communs à la plupart d'entre
++ eux. La compilation prend plus de temps, parce que le compilateur fait un travail qui serait
++ sinon fait par les tests, par la relecture ou par les utilisateurs. Il y a un vocabulaire à
++ apprendre, et ce n'est pas celui des bibliothèques qu'un programmeur Scala connaît déjà. Et la
++ conception dépend de fonctionnalités du compilateur qui sont nouvelles, certaines dans un fork
++ de celui-ci. La [feuille de route](../roadmap/index.md) dit le chemin qu'il reste à parcourir
++ pour chacun.

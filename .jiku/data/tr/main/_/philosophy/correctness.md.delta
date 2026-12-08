@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 7 0 0fec8c72490448c81b15243e32fac68e
++ Derlenen bir programın pek çok konuda zaten doğru olduğu bilinir. Soundness'ın diğer ilkelerinin
++ hizmet ettiği amaç budur: bir program doğru davranmaya zorlanmalı ve dil bunu sağlamaya yardım
++ etmelidir.
++ Çoğu kütüphane doğruluğu yalnızca mümkün kılarken Soundness, denetimleri derleme zamanına
++ taşıyarak, geçersiz durumları dışlayarak ve başarısızlığı türlerde görünür kılarak yanlışlığı
++ imkânsız kılmaya çalışır. "Varsayılan olarak sağlam" bunu ifade eder: güvenlik
++ başlangıç noktasıdır, sonradan eklenecek bir ek değil.
+
+@ 0 4 0 0b6786896b3efd9b00c42d5cc938274b
++ Bir durumu atlayan bir eşlemenin gözden geçirmeye bırakılmayıp derleyici tarafından bildirilmesinin,
++ kullanılmayan bir içe aktarımın da bildirilmesinin ve kasıtlı olarak kısmi bir eşlemenin sessizce
++ izin verilmek yerine bunu `.absolve` ile söylemek zorunda olmasının nedeni budur. Bu disiplinin,
++ hataya dönüşen türden olan kazara kısmilik dışında hiçbir maliyeti yoktur.

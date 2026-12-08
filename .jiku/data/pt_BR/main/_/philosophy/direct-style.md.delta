@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 6 0 036b79bb48a450e21f7c87d536f7ea72
++ Um programa se lê como uma sequência simples de passos, e sua forma segue a forma do problema.
++ Falha, assincronia e contexto estão todos presentes e são todos verificados, e ainda assim nenhum
++ valor fica dentro de um embrulho que precisa ser combinado com os outros por meio de map e
++ flatMap. O Soundness carrega esses efeitos em capabilities e em tipos, de modo que o código se
++ compõe como código comum se compõe, com chamadas, blocos e valores locais, e não como uma cadeia
++ de combinadores que conduz um valor através de uma mônada.
+
+% 0 1 0 12aee36031b98a1117906efbccbe4c2a
+
+@ 0 2 0 0e8ec6f97d8c682503985060b32c339d
++ Esta é a propriedade da qual a codificação monádica abre mão. `IO[Either[Http.Error, Text]]`
++ carrega a mesma informação e não pode ser passado para nada que espere `Text`.
+
+@ 0 5 0 1331b4ef86e0b02e0e11ce730b160fa4
++ **Alguns raciocínios são de fato mais fáceis com um valor explícito.** Um valor monádico pode ser
++ armazenado, tentado de novo ou passado a um combinador que o executa três vezes. Uma expressão
++ falível em estilo direto não é um valor da mesma forma. Para guardar uma delas, ela é escrita
++ como uma função, cujo tipo carrega os erros que ela levanta. Que ela precise ser embrulhada
++ é uma admissão de que o embrulho tinha sua utilidade.

@@ -1,12 +1,12 @@
 # Correctness
 
-Correctness is the end that Soundness's other principles serve: a program should be
-constrained to behave correctly, and the language should help ensure that it does.
-Where most libraries make correctness merely possible, Soundness tries to make
-incorrectness impossible — moving checks to compiletime, ruling out invalid states, and
-making failure visible in the types — so that a program which compiles is already known
-to be right about a great deal. This is what "sound by default" means: safety is the
-starting point, not an extra to be bolted on later.
+A program which compiles is already known to be right about a great deal. That is the
+end which Soundness's other principles serve: a program should be constrained to behave
+correctly, and the language should help ensure that it does. Where most libraries make
+correctness merely possible, Soundness tries to make incorrectness impossible, by moving
+checks to compiletime, ruling out invalid states, and making failure visible in the
+types. This is what "sound by default" means: safety is the starting point, not an extra
+to be bolted on later.
 
 ## What "a great deal" amounts to
 
@@ -58,9 +58,9 @@ build, exhaustively, and reports every site affected by adding an enumeration ca
 question is therefore never *whether* to do the analysis but *who* does it — and the
 answer is the same every time.
 
-This is why exhaustivity warnings are treated as errors rather than as noise, why
-`-Wunused` is on, and why a deliberately partial match must say so with `.absolve`
-rather than being silently permitted. The discipline costs nothing except accidental
+This is why a match that misses a case is reported by the compiler and not left to
+review, why an unused import is reported too, and why a deliberately partial match must
+say so with `.absolve` rather than being silently permitted. The discipline costs nothing except accidental
 partiality, which is the kind that becomes a bug.
 
 ## What correctness is not

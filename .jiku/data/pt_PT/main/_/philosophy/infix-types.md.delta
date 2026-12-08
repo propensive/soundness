@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 0dcebecdee38d59d17244e896e65cf12
++ Um tipo lê-se como uma frase, e diz em palavras simples o que um valor é e do que uma operação
++ precisa. O Soundness escreve os seus tipos de forma infixa em toda a parte, como preposições e
++ verbos — `Path on Linux`, `Html of "br"`, `Text is Decodable in Json`, `Quantity is Multiplicable
++ by Duration`, um método que `raises Http.Error` ou `logs Exec.Event` —, onde colchetes aninhados
++ formariam um emaranhado, o que é parte de fazer o código ler-se
++ como [prosa elegante](elegant-prose.md). O seu verdadeiro poder está em que eles se

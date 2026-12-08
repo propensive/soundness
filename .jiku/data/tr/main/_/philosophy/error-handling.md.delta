@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 9 0 049634a57b4e80a019abf669a4bfb6b5
++ Hiçbir hata gözden kaçmaz ve hiçbirinin yanlış yerde ele alınması gerekmez. Bir işlem,
++ oluşturabileceği hataları türünde bildirir ve
++ çağıran taraf bir strateji seçer: fırlatmak, varsayılan bir değerle kurtarmak, birden çok
++ hatayı biriktirmek ya da hatayı denetlenen bir sonuç olarak ele almak; işlemin hangisinin seçildiğini
++ bilmesine gerek yoktur. Soundness böylece başarısız olabilecek kodu, başarısız olduğunda ne
++ yapılacağı kararından ayırır. Hata türlerde görünürdür: denetlenen istisnaların disiplini
++ vardır ama katılıklarının hiçbiri yoktur; aynı hata verebilen kod, prototip aşamasında
++ güvensiz biçimde kullanılıp daha sonra hiçbir yeniden yazım olmadan tamamen güvenli hâle getirilebilir.
++ Hataların kendileri [ifade gücü yüksek, değişmez değerlerdir](expressive-errors.md).
+
+% 0 1 0 15f4f0042e1d4f091299f95c67f99df4
+
+% 0 2 0 09378c90f2eff4750a2183251b648630
+
+% 0 1 0 1799006e430ad8a3144ca10894b98706
+
+% 0 2 0 0a2ae05f0f0e20a3058a440f81a1ec64

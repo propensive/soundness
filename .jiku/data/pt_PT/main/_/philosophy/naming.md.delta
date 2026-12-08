@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 13aec1c6eaff2b900b1dcffeab2d32f8
++ Uma coisa bem nomeada lê-se corretamente e dispensa um comentário para explicá-la, e uma mal
++ nomeada obscurece cada linha que a usa. Por isso, os nomes no Soundness são escolhidos com
++ cuidado. Métodos, tipos e valores contextuais são nomeados para que as expressões que formam se
++ leiam como linguagem natural, e convenções consistentes fazem com que um nome carregue o mesmo
++ significado onde quer que apareça. Uma boa nomenclatura é inseparável de fazer o código ler-se
++ como [prosa elegante](elegant-prose.md).

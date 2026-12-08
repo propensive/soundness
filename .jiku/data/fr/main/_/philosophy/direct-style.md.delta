@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 6 0 036b79bb48a450e21f7c87d536f7ea72
++ Un programme se lit comme une suite simple d'étapes, et sa forme suit la forme du problème. L'échec,
++ l'asynchronisme et le contexte sont tous présents et tous vérifiés, et pourtant aucune valeur ne se
++ trouve dans une enveloppe qu'il faut combiner avec les autres à coups de map et de flatMap.
++ Soundness porte ces effets dans des capacités et dans des types, si bien que le code se compose
++ comme se compose du code ordinaire, avec des appels, des blocs et des valeurs locales, et non comme
++ une chaîne de combinateurs qui font transiter une valeur à travers une monade.
+
+% 0 1 0 12aee36031b98a1117906efbccbe4c2a
+
+@ 0 2 0 0e8ec6f97d8c682503985060b32c339d
++ C'est la propriété que l'encodage monadique sacrifie. `IO[Either[Http.Error, Text]]` porte la même
++ information et ne peut être passé à rien de ce qui attend un `Text`.
+
+@ 0 5 0 1331b4ef86e0b02e0e11ce730b160fa4
++ **Certains raisonnements sont réellement plus faciles avec une valeur explicite.** Une valeur
++ monadique peut être stockée, relancée, ou passée à un combinateur qui l'exécute trois fois. Une
++ expression faillible en style direct n'est pas une valeur au même sens. Pour en conserver une, on
++ l'écrit sous forme de fonction, dont le type porte les erreurs qu'elle lève. Qu'il faille
++ l'envelopper pour cela revient à admettre que l'enveloppe avait son utilité.

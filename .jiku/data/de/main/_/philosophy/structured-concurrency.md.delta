@@ -1,25 +1,24 @@
 jiku 2 language
 
-@ 0 6 0 06d8ac4ade8873e31baa17ea006153ac
-+ Nebenläufigkeit ist in Soundness strukturiert: Aufgaben werden innerhalb eines Geltungsbereichs
-+ gestartet, der sie besitzt, und dieser Geltungsbereich endet erst, wenn seine Aufgaben beendet
-+ sind. Ein Fehlschlag in einer Aufgabe erreicht den Code, der auf sie wartet, statt unbemerkt zu
-+ verschwinden, und das Abbrechen eines Geltungsbereichs bricht alles darunter ab. Nebenläufige
+@ 0 6 0 117c3fccee64b15d17cb28b5383042eb
++ Keine Aufgabe überdauert die Arbeit, die sie gebraucht hat, und kein Fehlschlag in einer Aufgabe
++ verschwindet unbemerkt. Nebenläufigkeit ist in Soundness strukturiert: Aufgaben werden innerhalb
++ eines Geltungsbereichs gestartet, der sie besitzt, und dieser Geltungsbereich endet erst, wenn
++ seine Aufgaben beendet sind. Ein Fehlschlag in einer Aufgabe erreicht den Code, der auf sie
++ wartet, und das Abbrechen eines Geltungsbereichs bricht alles darunter ab. Nebenläufige
 + Lebensdauern verschachteln sich wie die Blöcke gewöhnlichen Codes, sodass parallele Arbeit
-+ denselben klaren Anfang und dasselbe klare Ende hat wie sequenzielle Arbeit, und keine Aufgabe
-+ überdauert den Geltungsbereich, der sie gestartet hat.
-
-@ 0 5 0 07e0656a60d750cd13e2f053a5af4af4
-+ **Ein Fehlschlag hat ein Ziel.** Ein Thread, der wirft, hat niemanden, dem er berichten
-+ könnte, daher wird seine Exception ausgegeben oder verschluckt oder an einen Handler
-+ geliefert, der keine Ahnung hat, was versucht wurde. Der Fehlschlag einer Aufgabe wird mitsamt
-+ seinem Typ an den Code geliefert, der auf sie wartet. Beendet das den Rumpf des
-+ Geltungsbereichs, so bringt der Geltungsbereich die noch laufenden Aufgaben zum Abschluss,
-+ bevor er zurückkehrt, sodass nichts mehr im Auftrag einer bereits fehlgeschlagenen Berechnung
-+ arbeitet.
++ denselben klaren Anfang und dasselbe klare Ende hat wie sequenzielle Arbeit.
 
 @ 0 4 0 019259e8d8f8e5b7113c3318476125fd
 + column  Ein Kind, das noch läuft, wenn der Rumpf endet
 + row  `probates.awaitProbate`  wird abgewartet
 + row  `probates.cancelProbate`  wird abgebrochen
 + row  `probates.panicProbate`  ist eine Panic
+
+@ 0 5 0 025974edef5dfe2b1e0231fe84619b48
++ Darunter ist die Ausführungseinheit ein `Strand` statt eines Threads, mit den drei
++ Operationen, die die Suspendierung von ihm braucht: unterbrechen, warten und entparken. Das
++ Parken übernimmt der Supervisor. Da ein
++ Supervisor Stränge liefert und ein Supervisor ein Wert ist, lässt sich ein Scheduler, der nicht
++ auf Threads aufbaut — eine Ereignisschleife über den Waitable Sets von WebAssembly —, einsetzen,
++ ohne Code zu ändern, der Aufgaben startet oder auf sie wartet.

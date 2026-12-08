@@ -1,0 +1,20 @@
+jiku 2 release
+
+@ 0 7 0 0219a4d0f3c72da50e632f8b8ff960ba
++ A program reads as a straightforward sequence of steps, and its shape follows the shape
++ of the problem. Failure, asynchrony and context are all present and all checked, yet no
++ value sits inside a wrapper that has to be mapped and flat-mapped together with the
++ others. Soundness carries these effects in capabilities and in types, so code composes
++ as ordinary code composes, with calls, blocks and local values, and not as a chain of
++ combinators threading a value through a monad.
+
+@ 0 1 0 088724f7f3390ae00ffa5549b78cc59d
++ def fetch(url: HttpUrl)(using Online, Monitor): Text raises Http.Error
+
+@ 0 1 0 18b2eff5cfa1d92b125967e2a4a6e178
++ This is the property the monadic encoding trades away. `IO[Either[Http.Error, Text]]`
+
+@ 0 3 0 063e304d1eebf7cb1d0e8a6cb890a7e6
++ fallible expression is not a value in the same way. To hold one, it is written as a
++ function, whose type carries the errors it raises. That it must be wrapped at all is an
++ admission that the wrapper had a use.

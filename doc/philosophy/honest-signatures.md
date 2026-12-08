@@ -1,11 +1,11 @@
 # Honest Signatures
 
-A signature in Soundness tells the truth, the whole truth, and nothing but the truth
-about what an operation needs. The most important part is the *nothing but*: a
-signature declares no requirement unless it is always needed. A typeclass describes the
-single capability it abstracts, without widening its methods to accommodate what some
-implementation might want — no context parameter "just in case", no error declared
-because one implementation can fail.
+A reader can believe a signature. In Soundness it tells the truth, the whole truth, and
+nothing but the truth about what an operation needs. The most important part is the
+*nothing but*: a signature declares no requirement unless it is always needed. A
+typeclass describes the single capability it abstracts, without widening its methods to
+accommodate what some implementation might want — no context parameter "just in case",
+no error declared because one implementation can fail.
 
 Requirements that only certain implementations have belong on those implementations. A
 `given` declares in its own signature the capabilities its particular implementation
@@ -34,14 +34,14 @@ trait Showable:
 ```
 
 No error, no context, no capability — because showing a value, in general, needs none.
-An instance that *does* need something declares it in its own signature, where it is
-true:
+`Decodable` is the same, and declares no error. An instance that *does* need something
+declares it in its own signature, where it is true:
 
 ```scala fuel
 parse
 substitute ???  ...
 ##
-given (Tactic[CryptoError]) => PrivateKey is Showable = ???
+given Tactic[Timezone.Error] => Timezone is Decodable in Text = ???
 ```
 
 The consequence is that the effective requirements of generic code are decided by the

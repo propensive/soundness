@@ -1,0 +1,132 @@
+jiku 2 language
+
+@ 0 1 0 16f07c8a1585557c1554462833449e08
++ # Ölçek
+
+@ 0 6 0 04c5b39e2797f29c012d80b566e9300c
++ Bir güvence, kapsadığı kodun miktarı ölçüsünde sahip olmaya değerdir. Dikkatli bir yazarın tek
++ bir dosyada uyabildiği bir kural, yüz dosyada, on yazar arasında, beş yıl içinde yitip gider.
++ Scala'nın türleri bir kısıtı bir kez belirtip onun, bütün proje boyunca ve projenin bağımlı
++ olduğu her kütüphanede, her kullanımda ve her derlemede denetlenmesini sağlayabilir. Doğruluğun
++ büyümeden sağ çıkmasını sağlayan budur: bir kod tabanının, bir ekibin, bir yükün ve kodun bir
++ dil modelince yazılan payının büyümesinden.
+
+@ 0 1 0 18a183f295777bc50c4abc866e3e606b
++ ## Bir kez belirtilen bir kısıt her yerde denetlenir
+
+@ 0 4 0 0a97ac74ebb1aaa605f107298245fbd1
++ Büyük bir programı yanlış kılan şeylerin çoğu, iki yer arasındaki bir uyuşmazlıktır. Bir metot
++ yeni bir biçimde başarısız olmaya başlar ve onu çağıranların bundan haberi olmaz. Bir
++ numaralandırmaya bir durum eklenir ve başka bir modüldeki bir `match` onu hesaba katmaz. Hep
++ var olan bir değer isteğe bağlı hâle gelir ve üç çağrı ötedeki kod hâlâ onun orada olduğunu
++ varsayar.
+
+@ 0 2 0 07efd643ecdf77841bb2d4e07d5e224c
++ Bunların her biri, her kullanımda gözetilmesi gereken, tek bir tanıma ilişkin bir olgudur ve
++ burada her biri bir türün içindedir:
+
+% 0 1 0 12705ff5e291290d17fbc8389d59ef4a
+
+% 0 1 0 1460ddc5c9f921c51716cc9f0e2f9d0b
+
+% 0 1 0 18eafb32caed3dd50f976e787bd035ca
+
+% 0 1 0 116760ea0c7b28751111b57d2ae8f094
+
+% 0 1 0 13eeb5ce3cc5eb87029452454206a11c
+
+% 0 1 0 145580b2af1ae82f04e12a9073d0d8a3
+
+% 0 1 0 067c5b5cd635d6b71f502133a4b65f67
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 5 0 11b39107c2b71b0f1fc202d1644572c2
++ Dördüncü bir `Mood` eklemek, onu ele almayan her `match` için bildirilir. `soliloquy` üzerinde
++ ikinci bir hata bildirmek, bir yanıtı olana dek her çağıranın derlenmesini durdurur.
++ `understudy`, yokluğu ele alınana dek hiçbir yerde bir `Player` olarak kullanılamaz.
++ Değişikliğin yazarının bu yerlerin nerede olduğunu ya da var olduklarını bilmesi gerekmez.
+
+@ 0 1 0 0eb75890b49100551447001721029587
++ ## Derleyici her şeyi, her seferinde okur
+
+@ 0 5 0 1b63d391ef3bf6841341904dcffcd7b1
++ İnsan bir programın küçük bir kısmını aklında tutar ve o kısım hakkında iyi akıl yürütür.
++ Derleyici ise tamamını tutar. Tek bir satırı denetlemek için, başka bir kütüphanede tanımlanmış
++ bir türe, uzaktaki bir companion nesnede bildirilmiş bağlamsal bir değere, dört çağrı aşağıdaki
++ bir metodun bildirdiği hatalara ve içeri geçirilen bir fonksiyonun yakaladığı yeteneklere
++ başvurabilir. Bunların hiçbirinin satırın yazıldığı yerde görünür olması gerekmez.
+
+@ 0 5 0 0bd8ee6a9ff60abc16f11e2ab0248f73
++ Bunu her derlemede projenin tamamı için yapar ve proje büyüdükçe yorulmaz. Soundness'ın 148
++ kütüphanesi, her açık adın tek bir anlama geldiği tek bir ad alanını paylaşır ve her [imza,
++ neye ihtiyaç duyduğu konusunda dürüsttür](honest-signatures.md). Bunlar bütünün özellikleridir
++ ve onları ancak bütünü okuyan bir şey koruyabilir.
+
+@ 0 1 0 1ba8c4eca2b11673125375698e9703b7
++ ## Bir dil modelinin göremedikleri
+
+@ 0 6 0 02bcbec801aa0ba314040c5158ca4108
++ Bir dil modeli, önündeki metin hakkında akıl yürütür. Bunda iyidir: çevresindeki kodun
++ deyişiyle, akla yatkın bir metodu bir insandan daha hızlı yazar. Elinde olmayan şey, programın
++ geri kalanıdır. Kullandığı türü tanımlayan modülü okumamıştır. Çağırdığı bir metodun geçen
++ hafta bir hata kazandığını, seçtiği bir adın başka bir yerde kullanıldığını ya da kendisine
++ verilen değerin bulunmayabileceğini bilmez. Bu boşlukları alışılmış olanla doldurur ve
++ alışılmış olan bazen yanlıştır.
+
+@ 0 6 0 0793aed1ce90e3d9045927de67a830cb
++ Bunlar tam da bir derleyicinin elinde olan olgulardır. Derleyici, bir satırın doğru olup
++ olmadığını belirleyen dağınık ayrıntıları kapsama getirir ve bir uyuşmazlığı ortaya çıktığı
++ yerde, [hata](expressive-errors.md) ve yer cinsinden bildirir. İş bölümü doğaldır. Model
++ görebildiklerinden yola çıkarak kod önerir, derleyici onu geri kalan her şeye karşı denetler ve
++ model bildirileni düzeltir. Hiçbirinden, diğerinin daha iyi yaptığı işi yapması istenmez.
+
+@ 0 3 0 0040476c9302963e0f526ab9489c9842
++ Bir programın anlamının ne kadarı türlerindeyse, bu döngü o kadarını denetleyebilir.
++ Başarısızlığın, yokluğun, sahipliğin ve maliyetin hepsinin imzalarda belirtildiği bir kod
++ tabanı, bir modelin tamamını okumadan genişletebileceği bir kod tabanıdır.
+
+@ 0 1 0 0874258ffc3a46570be96ec349fb6c39
++ ## Büyümenin başka türleri
+
+@ 0 2 0 1ea4c83c90f231830f62c5b3f1b0f9f0
++ **Daha çok insan.** Bir geleneğin öğretilmesi, hatırlanması ve gözden geçirmede zorunlu
++ kılınması gerekir. Bir tür ise kimseden bir şey istenmeden zorunlu kılınır; böylece bir ekip,
++ kuralları aşınmadan büyüyebilir.
+
+@ 0 2 0 0f1efee3e95d53b51bd87c4a69e270a5
++ **Daha çok zaman.** Kod, neden yazıldığının anısından uzun yaşar. Yazarının kafasında olan
++ yitip gider; bir imzada olan ise on yıl sonra hâlâ denetlenir.
+
+@ 0 3 0 05ddfda198c30b190256819287eac0e3
++ **Daha çok yük.** [Yapılandırılmış eşzamanlılık](structured-concurrency.md) bin görevi tek bir
++ görev kadar düzenli tutar; [denetimli değişiklik](checked-mutation.md) ise hızlı yapının bir
++ veri yarışı olmadan kullanılmasına olanak tanır.
+
+@ 0 3 0 11491b639bb74a7f04d2b017711a2fe7
++ **Daha çok kütüphane.** [Bağımsızlaştırma](decoupling.md), bir kütüphaneyi benimsemenin
++ diğerlerini de beraberinde getirmemesi; benzersiz [adlar](naming.md) ise hepsini benimsemenin
++ hiçbir çakışmaya yol açmaması demektir.
+
+@ 0 1 0 18fb3b6af40b29071ae31ebdd8b6a2c8
++ ## Maliyeti
+
+@ 0 3 0 1b49497cffb443ac1efae2ecca0b54b2
++ **Derleme süresi programla birlikte büyür.** Her şeyi denetlemek hiçbir şeyi denetlememekten
++ uzun sürer ve büyük bir proje bunu bekler. Artımlı derlemeler maliyeti sınırlar, ama ortadan
++ kaldırmaz.
+
+@ 0 4 0 077992e577a54dcd010be98634430b3b
++ **Bir değişiklik yayılır.** Bir hata kazanan bir imza ya da isteğe bağlı hâle gelen bir
++ parametre, kullanıldığı her yerde yanıtlanmalıdır. Amaç da budur; yine de bu, yaygın kullanılan
++ bir tanımdaki küçük bir değişikliğin büyük bir düzenleme olması demektir. Bu, derleyicinin
++ sağladığı yerler listesi verildiğinde bir dil modelinin iyi yaptığı türden bir düzenlemedir.
+
+@ 0 3 0 05f5b448aa5402540ceb1c86f95e4fa6
++ **Yalnızca belirtilen şey denetlenir.** Bir yorumda ya da metotların çağrılageldiği sırada
++ yaşayan bir kısıt, burada da başka her yerde olduğundan daha iyi ölçeklenmez. Disiplin, böyle
++ şeyleri türlere taşımaktır ve bu emek ister.
+
+@ 0 2 0 08e0c360b1c2ff1d1434ca071390e295
++ Denetimin neyi ortaya koyduğu için [doğruluk](correctness.md) belgesine, yazar bir makine
++ olduğunda bunun ne anlama geldiği için [üretilen kod](generated-code.md) belgesine bakınız.

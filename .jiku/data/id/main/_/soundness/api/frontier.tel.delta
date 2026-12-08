@@ -1,19 +1,60 @@
 jiku 2 language
 
-@ 0 13 0 07bf53af54ef7dfb058d0d7f6911fe89
+@ 0 6 0 1ff96398e59b9cba0e784ab326fd42cb
++     Pustaka ini bekerja melalui satu given catch-all, `explainMissingContext`, bertipe
++     `[any] => any`, yang tidak pernah menjadi kandidat dalam pencarian. Ketika sebuah pencarian
++     telah gagal, dan kompiler hendak melaporkan nilai kontekstual itu sebagai hilang, kompiler
++     mengekspansi catch-all satu kali, untuk tipe yang dicari: catch-all menjalankan lagi
++     pencarian itu sendiri, membangun pohon `Diagnostic` tentang apa yang hilang, lalu
++     membatalkan dengan pohon itu ditampilkan sebagai pesan. Catch-all ini tidak pernah
++     menyumbangkan term ke dalam program: ia murni bersifat diagnostik.
+
+@ 0 9 0 03f1f6706e4f0f750423c454043d38a8
++     Pustaka ini bergantung pada anotasi `@scala.annotation.internal.explanation`, yang ada dalam
++     kompiler Proscala yang dipakai Soundness untuk build. Given yang membawanya dikeluarkan dari
++     kandidat setiap pencarian, sehingga pencarian yang berhasil tidak memakan biaya lebih dengan
++     adanya catch-all dalam cakupan, dan `summonFrom`, argumen `using` default, dan `NotGiven`
++     berperilaku seperti tanpanya; tetapi ketika sebuah pencarian gagal, kompiler mengekspansi
++     given itu, dan pesan yang menyertai pembatalannya dilaporkan apa adanya sebagai pengganti
++     pesan kompiler sendiri (dan pengganti `@implicitNotFound` mana pun). Kegagalan yang berupa
++     ambiguitas, atau yang sudah memiliki keterangan dari given yang ditandai
++     `@scala.annotation.internal.diagnostic`, mempertahankan pesannya sendiri. Di bawah kompiler
++     tanpa anotasi itu, catch-all ini tidak dapat digunakan.
+
+@ 0 12 0 10f1c4b65001ca26185cc9a3e605b659
++     Kompiler memperlakukan anotasi itu demikian hanya di bawah opsinya `-Zexplanation-givens`.
++     Catch-all juga ditandai `@scala.annotation.internal.diagnostic`, yang menjadi pegangan
++     kompiler tanpa opsi itu, di bawah opsinya `-Zdiagnostic-givens`: catch-all lalu menjadi
++     kandidat dalam setiap pencarian, yang gagal di mana pun pencarian berhasil tanpanya, dan
++     yang pesannya disimpan jika pencarian gagal. Penjelasannya sama, meskipun sebuah penjelasan
++     dapat berakar pada suatu persyaratan di dalam rantai, dan pencarian yang berhasil melalui
++     given yang ditemukan di objek pendamping menjadi lebih lambat. Program yang memiliki
++     catch-all dalam cakupan, seperti setiap program yang mengimpor `soundness.*`, harus
++     dikompilasi dengan salah satu dari kedua opsi itu, dan paling baik dikompilasi dengan
++     keduanya. Tanpa satu pun dari keduanya, catch-all adalah kandidat biasa. Di dalam body
++     metode `inline`, tempat ia tidak diekspansi, ia lalu dipilih sebagai pengganti given dari
++     objek pendamping, dan hasil pencarian bertipe `Nothing`: operator seperti `*` gagal di sana
++     dengan `Nothing#Result is not defined in inferred type`.
+
+@ 0 5 0 0c1ada0bf6a87ff908710d8b35be5a8c
++     Dalam rantai klausa `using`, penjelasan berakar pada nilai yang diminta, dan menelusuri
++     rantai itu ke bawah hingga setiap nilai yang hilang. Sebuah penjelasan dibatasi: rantai
++     kandidat yang lebih dalam dari enam, atau lebih dari 256 pencarian implisit dalam satu
++     penjelasan, dilaporkan sebagai hilang alih-alih ditelusuri, dan pohon yang ditampilkan
++     dipotong pada 100 baris.
+
+@ 0 10 0 1ab49b0c3cb578750f0bada973234071
 +   entry .explainMissingContext   menjelaskan pencarian implisit yang gagal sebagai pohon kandidat dan usulan dari classpath
 +       Sebuah `transparent inline given` bertipe `[any] => any`, ditandai
-+       `@scala.annotation.internal.diagnostic`, sehingga ia menjadi kandidat dalam setiap
-+       pencarian implisit. Ketika dicoba, ia mengulang pencarian tanpa dirinya sendiri: jika
-+       pencarian berhasil, catch-all gagal, sehingga kompiler memilih instans itu sendiri dengan
-+       variabel tipenya masih terbuka; jika pencarian gagal, catch-all membatalkan dengan pohon
-+       `Diagnostic` yang ditampilkan, yang dilaporkan kompiler sebagai galat jika tidak ada
-+       kandidat lain yang berhasil. Ketika pencarian gagal dengan keterangan dari given lain yang
-+       ditandai `@scala.annotation.internal.diagnostic`, seperti yang dilakukan sebuah lens ketika
++       `@scala.annotation.internal.explanation`, sehingga, di bawah `-Zexplanation-givens`, ia
++       tidak menjadi kandidat dalam pencarian implisit mana pun, dan hanya diekspansi untuk
++       pencarian yang telah gagal. Ia mengulang pencarian itu dan membatalkan dengan pohon
++       `Diagnostic` yang ditampilkan, yang dilaporkan kompiler sebagai galat. Ketika pencarian
++       gagal dengan keterangan dari given lain yang ditandai
++       `@scala.annotation.internal.diagnostic`, seperti yang terjadi pada sebuah lens ketika
 +       sebuah case class tidak memiliki field semacam itu, catch-all membatalkan dengan keterangan
-+       itu dan tidak menggambar pohon. Untuk target `NotGiven[X]` ia berhasil secara trivial,
-+       sehingga negasi per kandidat oleh kompiler mengubahnya menjadi kegagalan dan instans milik
-+       `NotGiven` sendiri yang memutuskan, dan `NotGiven[X]` berlaku tepat ketika tidak ada `X`.
++       itu dan tidak menggambar pohon. Untuk target `NotGiven[X]` ia tidak memberikan keterangan,
++       dan pesan kompiler sendiri yang dilaporkan.
 
 @ 0 7 0 1b0960efde2b2c321c235d3887d5f90b
 +   entry .render   menampilkan pohon diagnostik sebagai teks berwarna ANSI, di bawah sebuah judul utama, hingga paling banyak sejumlah baris tertentu
@@ -30,3 +71,12 @@ jiku 2 language
 +       anak-anaknya, sebagaimana `delicious.Markup` membacanya. Tanpa penanda-penanda itu, teksnya
 +       sama, sehingga pembaca teks polos tidak kehilangan apa pun. Makro penjelas menulis ini
 +       ketika kompiler berjalan dengan `-Zsemantic-diagnostics`.
+
+@ 0 7 0 0c521dbc5443aa4a1639f4ffe8469ce1
++       Bukan untuk penggunaan langsung. Setiap langkah dari catch-all ke makronya harus
++       `transparent inline`: hanya panggilan transparent inline yang diekspansi selama pengetikan,
++       sehingga langkah yang tidak transparan akan membiarkan makro tidak terekspansi ketika
++       kompiler meminta penjelasan, dan tidak ada penjelasan yang akan diberikan.
++   entry .explanation   entry point transparent inline dari makro penjelas
++   entry .explain   makro yang menjalankan ulang sebuah pencarian lalu membangun dan menampilkan `Diagnostic`-nya
++   entry .NoCandidates   mencocokkan kegagalan pencarian implisit yang tidak memiliki kandidat, dengan memberikan penjelasannya

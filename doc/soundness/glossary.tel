@@ -153,6 +153,13 @@ define evidence
       know, such as that one type is a subtype of another, or that a tool is available, and
       which a method demands before it can be called.
 
+define exclusive
+  link  /doc/philosophy/checked-mutation.md
+  definition
+      Describes a reference which is the only one that may write to a mutable value. The
+      compiler checks that no second writer exists, so a change made through an exclusive
+      reference cannot surprise any other code.
+
 define face
   link  /doc/soundness/modules/fonts.md#typefaces-and-faces
   definition
@@ -208,6 +215,7 @@ define framing
       `Content-Length` header or a line ending, so that each message can be read whole.
 
 define frozen
+  link  /doc/philosophy/checked-mutation.md
   definition
       Made [immutable] once it has been built: a structure which is filled in by mutation and
       then frozen, such as a Bloom filter or a `Topology`, can be shared and queried, but no

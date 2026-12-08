@@ -1,5 +1,24 @@
 jiku 2 language
 
+@ 0 6 0 03cd65d591242b0c1aff64b52fc1b166
++ 做一件事只有一种显而易见的方式时，要学的更少，要记的更少，选错变体的机会也更少。
++ Soundness 通过让一个操作只有一个名字来保持 API 小巧。
++ 单个多态方法——`read`、`as`、`show`——服务于所有支持它的类型，而不是一族仅在作用对象上有所区别的近似重复方法。
++ API 能做多少事，取决于它所覆盖的类型范围，而不是它提供的方法数量。
+
+@ 0 11 0 12be3e04fd714ac313b3c6d6d8533b03
++ column  动词
++ column  作用
++ column  类型类
++ row  `read`  把来源读取为一个值  `Readable`
++ row  `as`  解码  `Decodable`
++ row  `show`  为人渲染  `Showable`
++ row  `inspect`  为程序员渲染  `Inspectable`
++ row  `in`  编码为某种格式  `Encodable`
++ row  `source`  把值暴露为流  `Streamable`
++ row  `digest`  计算哈希  `Digestible`
++ row  `serialize`  以基编码渲染字节  `Serializable`
+
 @ 0 3 0 0e984adb3e9ef6d901bd4d4c2f5a5a74
 + **类型类提供含义。**
 + `read` 是一个方法，其行为来自 `Readable` 实例；`as` 来自 `Decodable`；`show` 来自 `Showable`。

@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 6 0 036b79bb48a450e21f7c87d536f7ea72
++ Program czyta się jako prosty ciąg kroków, a jego kształt odpowiada kształtowi problemu.
++ Niepowodzenie, asynchroniczność i kontekst są obecne i sprawdzane, a mimo to żadna wartość nie
++ tkwi w opakowaniu, które trzeba łączyć z innymi operacjami map i flatMap. Soundness przenosi te
++ efekty w zdolnościach i typach, więc kod składa się tak, jak składa się zwykły kod, czyli
++ wywołaniami, blokami i wartościami lokalnymi, a nie jako łańcuch kombinatorów przeprowadzających
++ wartość przez monadę.
+
+% 0 1 0 12aee36031b98a1117906efbccbe4c2a
+
+@ 0 2 0 0e8ec6f97d8c682503985060b32c339d
++ Tę właściwość kodowanie monadyczne oddaje. `IO[Either[Http.Error, Text]]` niesie te same
++ informacje i nie można go przekazać do niczego, co oczekuje `Text`.
+
+@ 0 5 0 1331b4ef86e0b02e0e11ce730b160fa4
++ **Niektóre rozumowania są naprawdę łatwiejsze z jawną wartością.** Wartość monadyczną można
++ przechować, ponowić albo przekazać kombinatorowi, który uruchomi ją trzy razy. Wyrażenie w
++ stylu bezpośrednim, które może zawieść, nie jest wartością w tym samym sensie. Aby je
++ przechować, zapisuje się je jako funkcję, której typ niesie błędy, jakie ona zgłasza. To, że
++ w ogóle trzeba je opakować, jest przyznaniem, że
++ opakowanie miało zastosowanie.

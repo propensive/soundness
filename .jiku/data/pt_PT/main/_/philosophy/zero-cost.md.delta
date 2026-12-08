@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 7 0 12e7040b527632461e036d8b03d5c213
++ Um código cuja correção é demonstrável executa tão rápido quanto a versão sem verificações que
++ um programador descuidado teria escrito à mão. O Soundness paga pela sua segurança em tempo de
++ compilação, e não em tempo de execução. Tipos opacos, expansão inline e computação em nível de
++ tipo fazem com que as garantias que um tipo traz — as unidades de uma grandeza, um nome
++ validado, um caminho verificado — geralmente sejam compiladas no valor puro que envolvem, sem
++ nenhum objeto invólucro alocado e sem nenhuma verificação a executar. A segurança, portanto, não
++ é um imposto sobre o desempenho.
+
+@ 0 3 0 03323f1fbe75af05015643f6a783c565
++ acrescenta um teste real a cada soma dos tipos inteiros de largura fixa. Não há predefinição: a
++ política é importada, com ou sem verificação, então o custo só é pago onde é pedido — mas, onde
++ é pedido, ele é pago.

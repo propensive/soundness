@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 6 0 036b79bb48a450e21f7c87d536f7ea72
++ Un programma si legge come una semplice sequenza di passi, e la sua forma segue la forma del
++ problema. Il fallimento, l'asincronia e il contesto sono tutti presenti e tutti verificati, eppure
++ nessun valore sta dentro un involucro da combinare con gli altri a forza di map e flatMap. Soundness
++ porta questi effetti nelle capability e nei tipi, così il codice si compone come si compone il
++ codice ordinario, con chiamate, blocchi e valori locali, e non come una catena di combinatori che
++ fanno passare un valore attraverso una monade.
+
+% 0 1 0 12aee36031b98a1117906efbccbe4c2a
+
+@ 0 2 0 0e8ec6f97d8c682503985060b32c339d
++ È la proprietà a cui la codifica monadica rinuncia. `IO[Either[Http.Error, Text]]` porta la stessa
++ informazione e non può essere passato a nulla che si aspetti `Text`.
+
+@ 0 5 0 1331b4ef86e0b02e0e11ce730b160fa4
++ **Alcuni ragionamenti sono davvero più facili con un valore esplicito.** Un valore monadico si può
++ memorizzare, ritentare o passare a un combinatore che lo esegue tre volte. Un'espressione in stile
++ diretto che può fallire non è un valore nello stesso senso. Per conservarne una, la si scrive come
++ funzione, il cui tipo porta gli errori che solleva. Il
++ fatto stesso che la si debba avvolgere ammette che l'involucro aveva una sua utilità.

@@ -1,6 +1,63 @@
 jiku 2 language
 
-@ 0 3 0 11d3a506df59e74815430f822edcd165
-+ Le celle condivise sono uno strumento di basso livello, e la collezione le usa dove l'argomento è la
-+ concorrenza: la supervisione dei task, l'accumulo di errori attraverso un ambito, e gli anelli di
-+ passaggio sotto il nucleo di streaming. Non sono il modo in cui si modella un valore.
+@ 0 6 0 0a85f1331f79d2b605aff98bcc966ecd
++ Un valore condiviso non cambia. Una volta costruito, un valore immutabile resta com'era, e ogni
++ operazione che lo altererebbe restituisce invece un nuovo valore. Questo elimina intere categorie
++ di bug (sorprese dovute all'aliasing, data race e modifiche avvertite a distanza) e rende il valore
++ sicuro da consegnare a qualsiasi thread o ambito senza una copia difensiva. Il suo significato è
++ fissato nel momento in cui viene creato, e codice in esecuzione altrove non può invalidarlo.
+
+@ 0 5 0 02b63d65c20af32b155686bcc745b234
++ La garanzia sottostante è che nessun riferimento osservi una modifica che non ha fatto.
++ L'immutabilità è uno dei due modi di mantenerla. L'altro è lasciare che un valore cambi mentre il
++ compilatore dimostra che ha un solo scrittore, cioè la
++ [mutazione verificata](checked-mutation.md). Le due non sono in competizione. Un valore viene
++ costruito o trasmesso in streaming sotto la seconda, e pubblicato sotto la prima.
+
+@ 0 4 0 021819ff4d421c94109ca13f15b26463
++ L'immutabilità è un fatto che riguarda i riferimenti, e non richiede una seconda famiglia di tipi.
++ Un `Data` è un array di byte attraverso cui nessun riferimento può scrivere, e lo stesso vale per
++ un array congelato, un filtro di Bloom congelato e un `Dag`. Ognuno è stato riempito sul posto dal
++ suo unico proprietario e poi [congelato](checked-mutation.md), rinunciando al diritto di scrivere
++ e senza copiare nulla.
+
+@ 0 1 0 0715f4e5d2b53d3a14c52cbf6309a3c9
++ ## Dove un valore dovrebbe essere immutabile
+
+@ 0 1 0 0ed813d51eaf70c31ec86cf1bf749e9a
++ Il criterio è se il valore sarà tenuto da più di una parte.
+
+@ 0 4 0 185e432932f9dc6e0043060fc3c2dd65
++ **Ciò che attraversa un confine è immutabile.** Il risultato di un metodo pubblico, un messaggio
++ inviato a un altro task, una voce in una cache e un campo di una case class sono tutti tenuti da
++ codice che l'autore non può vedere. `Text`, `List`, `Map`, `Set`, `Data`, `Json` e ogni errore
++ sono immutabili per questa ragione, e lo è anche ogni collezione restituita da un metodo.
+
+@ 0 3 0 0cb3855742c7159f03bbf01c638114bf
++ **Ciò che viene modificato di rado è immutabile.** Una configurazione che cambia una volta
++ all'ora, o un documento in cui viene sostituito un solo campo, non guadagna nulla dall'essere
++ scritto sul posto. Una lente è più breve, e il valore precedente resta disponibile a chi lo tiene
++ ancora.
+
+@ 0 3 0 02459541b252dafc0c098fe840d6a7da
++ **Ciò che ha una storia è immutabile.** Una pila di annullamenti, un diff tra due versioni e una
++ schermata di terminale confrontata con quella precedente hanno tutti bisogno del vecchio valore
++ intatto. Con i valori immutabili, conservarlo costa un riferimento.
+
+@ 0 5 0 1c2daf6dc122097b0d41d8d49d99b116
++ Ricostruire non è gratuito. Un aggiornamento tramite lente alloca un oggetto per ogni livello che
++ discende, e una collezione fatta crescere un elemento alla volta alloca a ogni passo. Per una
++ modifica occasionale è trascurabile, perché le allocazioni sono giovani e di breve durata. Per un
++ parser che riempie una mappa di diecimila voci, un codec che prepara il proprio output o un ciclo
++ che accumula un risultato, può essere la maggior parte del tempo di esecuzione.
+
+@ 0 5 0 0903b4c03abaff181f2519ec28d83141
++ Un tempo l'immutabilità era la risposta anche lì, perché una struttura mutabile non poteva essere
++ resa sicura, e l'allocazione era il prezzo della sicurezza. Non lo è più. Una struttura che viene
++ riempita ha un solo proprietario, il compilatore può dimostrarlo, e quindi viene riempita sul
++ posto e congelata quando è completa. Il valore immutabile è ciò che riceve il resto del programma.
+
+@ 0 3 0 11c1376aacfcb9e5055a4892e5725ee8
++ Vedi [mutazione verificata](checked-mutation.md) per come un valore viene modificato sul posto in
++ sicurezza, e [stati impossibili](impossible-states.md) per la disciplina affine su ciò che un
++ valore può essere.

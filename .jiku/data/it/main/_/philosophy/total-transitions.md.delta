@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 7 0 1cc4d073dc6bc863070b7e97a3b181ef
++ Un programma che inizia in uno stato corretto non può mai uscirne. Ne consegue quando tutti gli
++ stati di partenza sono validi e ogni operazione che porta un valore da uno stato a un altro è
++ totale, cioè definita per ogni input che può ricevere. È questa la seconda regola d'oro, compagna
++ del rendere [non rappresentabili gli stati impossibili](impossible-states.md). La parzialità, cioè
++ un'operazione non definita per alcuni dei suoi input, è la breccia attraverso cui gli stati non
++ validi rientrano, e Soundness la elimina per progetto, di solito dando a un'operazione un tipo di
++ ritorno abbastanza ricco da esprimere i casi che altrimenti non saprebbe gestire.
+
+% 0 1 0 01900b053273edd0028956c556090432

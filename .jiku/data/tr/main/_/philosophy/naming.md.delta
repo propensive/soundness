@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 6 0 077fe11f7992f02415fec2b53e88f3b5
++ İyi adlandırılmış bir şey doğru okunur ve onu açıklayacak bir yoruma ihtiyaç duymaz;
++ kötü adlandırılmış bir şey ise onu kullanan her satırı bulanıklaştırır. Bu yüzden Soundness'ta
++ adlar özenle seçilir. Metotlar, türler ve bağlamsal
++ değerler, oluşturdukları ifadeler doğal dil gibi okunacak biçimde adlandırılır ve
++ tutarlı gelenekler bir adın göründüğü her yerde aynı anlamı taşıması demektir. İyi
++ adlandırma, kodu [zarif düzyazı](elegant-prose.md) gibi okutmaktan ayrılamaz.
+
+@ 0 9 0 16a651a08cc9de6c0618de17568473be
++ Adlar aynı zamanda Soundness'ın tamamında benzersizdir. Her açık türün `soundness`
++ ad alanında tek bir anlamı vardır: tek bir `Path`, tek bir `Message`, tek bir `Error` vardır ve
++ ayrı bir kavrama ihtiyaç duyan bir modül ayrı bir ad türetir (başka bir `String` değil,
++ `Teletype`) ya da adı ait olduğu türün altına yerleştirir: `Git.Hash`, `Http.Error`,
++ `Socket.Backend`. Şemsiye içe aktarımı mümkün kılan
++ benzersizliktir: `import soundness.*` asla aynı adı taşıyan iki şey arasında seçim yapmaya zorlamaz,
++ belgelerde ya da bir hata iletisinde çıplak bir ad belirsiz değildir ve kodu modüller arasında
++ taşımak, hangi `Path` kastedildiğini asla sessizce değiştirmez. Aynı sözcüğün gerçekten
++ birbiriyle ilgisiz iki şeye uyduğu yerde, biri yeniden adlandırılır.
+
+% 0 1 0 1a4beb222a1cbb4a01c4f0509ae31b94

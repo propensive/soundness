@@ -1,7 +1,18 @@
 jiku 2 language
 
+@ 0 7 0 1cf40ceee8488cd711d464addac5a0d9
++ Um conjunto pequeno de partes cobre uma enorme variedade de usos quando as partes se combinam sem
++ casos especiais, e quando a combinação se comporta como as partes levam a esperar. Um leitor que
++ conhece as peças conhece então o todo, e não tem uma regra à parte a aprender para cada
++ combinação. O Soundness é construído para se compor dessa forma: o resultado de uma operação é a
++ entrada da próxima, os tipos se combinam para descrever tipos mais ricos, e as capabilities se
++ aninham dentro de capabilities. A composabilidade é uma restrição do design desde o início, e não
++ uma propriedade que se espera obter depois do fato.
+
 @ 0 4 0 03327d91e199b4c10b6c13e101d670ff
 + Nada nessa linha tem tratamento especial para os vizinhos. A descompressão não sabe que está lendo
 + de um arquivo; o decodificador não sabe que sua entrada estava comprimida. Como cada estágio é um
 + valor, a cadeia pode ser montada em tempo de execução, guardada em uma variável ou construída por
 + uma função que decide de quais estágios um trabalho específico precisa.
+
+% 0 1 0 1aed845f9a8d19361f733d4392a1f738

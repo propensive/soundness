@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 7 0 0fec8c72490448c81b15243e32fac68e
++ Di un programma che compila si sa già che è giusto su moltissimi aspetti. È questo il fine a cui
++ servono gli altri principi di Soundness: un programma dovrebbe essere vincolato a comportarsi
++ correttamente, e il linguaggio dovrebbe aiutare a garantire che lo faccia. Dove la maggior parte
++ delle librerie rende la correttezza semplicemente possibile, Soundness cerca di rendere impossibile
++ la scorrettezza, spostando i controlli al tempo di compilazione, escludendo gli stati non validi e
++ rendendo il fallimento visibile nei tipi. È questo che significa «sound by default»: la sicurezza è
++ il punto di partenza, non un'aggiunta da applicare in seguito.
+
+@ 0 4 0 0b6786896b3efd9b00c42d5cc938274b
++ È per questo che un match a cui manca un caso è segnalato dal compilatore e non lasciato alla
++ revisione, che anche un import inutilizzato è segnalato, e che un match deliberatamente parziale
++ deve dichiararlo con `.absolve` anziché
++ essere consentito in silenzio. La disciplina non costa nulla se non la parzialità accidentale, che è
++ proprio quella che diventa un bug.

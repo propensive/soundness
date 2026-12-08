@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 6 0 06e40c4e91943e8416c2b5ff78b0a605
++ Un recurso, un manejador de errores o un contexto de concurrencia no puede escapar del bloque que
++ lo estableció, y el compilador demuestra que no lo hace. Soundness usa la comprobación de capturas
++ de Scala para reforzar las garantías que ya expresan sus
++ [capacidades con ámbito](delimited-scopes.md). La comprobación de capturas rastrea de qué
++ capacidades depende un valor, de modo que un escape es un error de compilación. Lo que
++ el ámbito declara mediante la estructura, la comprobación de capturas lo impone mediante el tipo.
+
+% 0 1 0 0d8d0636b697e0fd057b1ffb5b230a8d
+
+@ 0 5 0 1afe94bfff491cef07343a56dc646b3b
++ La comprobación de separación está activada en casi todas las bibliotecas, y la docena que
++ renuncia a ella indica en cada caso un motivo, de modo que la garantía se comprueba en lugar de
++ documentarse. Esto es lo que permite ofrecer un diseño sin copias como una API corriente, en
++ lugar de como una insegura con una advertencia adjunta. El mismo análisis permite que un array,
++ un builder de mapas o un grafo los cambie en su sitio su único dueño, que es la [mutación
++ comprobada](checked-mutation.md).
+
+@ 0 5 0 09f0f38f5066561608c91b6081372ba1
++ **Aún está madurando.** La comprobación de capturas es una característica del compilador de nivel
++ de investigación, y Soundness usa una bifurcación con correcciones que todavía no están en el
++ proyecto original. Algunos modismos que deberían funcionar aún no funcionan: la máquina virtual
++ del motor de expresiones regulares, cuyo bucle crítico intercambia dos listas de hilos guardadas
++ en arrays, no pasa por la comprobación de capturas en absoluto, porque el comprobador aún no
++ puede expresar de forma eficiente un código con esa forma.
+
+@ 0 6 0 142776d87df4b1bd002e6f4739a716ee
++ **Quedan algunas vías de escape.** `caps.unsafe.unsafeAssumePure`,
++ `caps.unsafe.unsafeAssumeSeparate` y `@caps.unsafe.untrackedCaptures` existen para los lugares
++ donde el comprobador aún no puede ver lo que el autor puede demostrar, y hay varios cientos de
++ usos de ellas. Cada uno es un agujero en la garantía. Cada uno lleva una etiqueta que nombra su
++ justificación, y el número de usos de cada fichero se cuenta y solo puede bajar, que es la forma
++ adecuada de tratar algo así, pero no es lo mismo que no necesitarlas.
