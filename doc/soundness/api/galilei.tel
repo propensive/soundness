@@ -2581,7 +2581,7 @@ entry .javaPath   `path.javaPath`: the `java.nio.file.Path` for a platform path,
 entry .javaFile   `path.javaFile`: the `java.io.File` for a platform path
     As `javaPath`, for the older API; in `galilei.jvm` and not exported to the umbrella.
 
-entry .mapped   `path.mapped { view => … }`: the whole file mapped into memory, read-only, as a `Terrain` for the length of a block
+entry .mapped   `path.mapped { view => … }`: the whole file mapped into memory, read-only, as an `Offheap` for the length of a block
     Nothing is copied: integers are loaded from the page cache in place, and processes which
     map one file share one copy of it. The file is unmapped when the block ends, and the view
     is a capability which is confined to it. The JVM and Scala Native backends map files;
@@ -2618,7 +2618,7 @@ entry .Observer   a reader's hold on a published name, for the block of `observe
       A shared capability: it takes no lock, and may be used from several threads. It keeps
       the version it has mapped in existence until it moves on, or its block ends.
   entry #edition   the edition of the version which is mapped
-  entry #map   lends a `Terrain` view of the mapped version for the length of a block, which a `refresh` meanwhile does not disturb
+  entry #map   lends an `Offheap` view of the mapped version for the length of a block, which a `refresh` meanwhile does not disturb
   entry #refresh   maps the version the name now leads to, if it is not the one already mapped, and answers whether it did
   entry #open   opens the mapped version as `record`, through its `zephyrine.Surveyable` instance, for the length of a block
       The type the observer was given is the form its version is read in: an observer of a

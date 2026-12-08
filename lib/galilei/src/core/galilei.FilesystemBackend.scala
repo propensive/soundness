@@ -57,7 +57,7 @@ object FilesystemBackend:
   // A file's content mapped into memory, read-only, until `unmap` is called: what a backend's
   // `mapping` answers. The view must not be used after `unmap`; the user-facing `mapped`
   // scope, which calls it, is what guarantees that it is not.
-  trait Mapping extends zephyrine.Terrain:
+  trait Mapping extends zephyrine.Offheap:
     def unmap(): Unit
 
   // A file mapped into memory for changing, under an exclusive lock, until `close` is called:
@@ -131,7 +131,7 @@ trait FilesystemBackend extends Planar:
     ( using Tactic[Io.Error] )
   :   result
 
-  // Maps the whole of a file into memory, read-only (issue #2471): a `zephyrine.Terrain` whose
+  // Maps the whole of a file into memory, read-only (issue #2471): a `zephyrine.Offheap` whose
   // loads are served from the page cache with no copy, where `expanse`'s reads each copy into
   // a fresh array. The mapping lasts until its `unmap` is called, independently of any open
   // descriptor, and addresses files of any size. A backend with no memory mapping (WASI)

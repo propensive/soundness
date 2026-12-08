@@ -32,3 +32,9 @@ jiku 2 release
 
 @ 0 1 0 0d11c062271552a7012def6b3d0e26cb
 +     `CreateFlag.Replace` are honored. The socket file remains afterwards, unless an
+
+@ 0 1 0 0d91b641d60cf9031f6dc9cef87a1414
++ entry .mapped   `path.mapped { view => … }`: the whole file mapped into memory, read-only, as an `Offheap` for the length of a block
+
+@ 0 1 0 1a94ca8fe6979dc009f0f19ce0d6efe0
++   entry #map   lends an `Offheap` view of the mapped version for the length of a block, which a `refresh` meanwhile does not disturb

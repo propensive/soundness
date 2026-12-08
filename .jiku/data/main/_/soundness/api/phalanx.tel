@@ -1,0 +1,586 @@
+tel 1.0
+
+base phalanx
+import soundness
+
+info   SIMD loops over collections, written as lambdas and compiled to vector instructions
+detail
+    _Phalanx_ compiles a loop over one or more collections into SIMD instructions. The loop is
+    written as a lambda on one element of each collection, a `Lane`, and the lambda is read
+    by a macro: it is never run. Each operation on a lane becomes one instruction of the
+    JVM's Vector API, `jdk.incubator.vector`, applied to a whole register of elements at each
+    step.
+
+    ```scala
+    import soundness.*
+    import codepages.utf8Codepage
+    import simdBackends.adaptiveSimd
+
+    val speech: Data = t"To be, or not to be".in[Data]
+
+    speech.simd(byte => (byte == ',').count)   // 1
+    speech.simd(byte => (byte == ',').first)   // the sixth byte
+    ```
+
+    A `simd` inside another's lambda adds its collection to the same loop, and `x() = value`
+    stores into a lane's collection. Which collections a loop writes is read from its body,
+    and only those must be exclusive:
+
+    ```scala
+    import soundness.*
+    import simdBackends.adaptiveSimd
+
+    val ones: Data = Array.fill[Byte](8)(1)
+    val twos: Data = Array.fill[Byte](8)(2)
+    val threes = Array.allocate[Byte](8)
+
+    ones.simd: x =>
+      twos.simd: y =>
+        threes.simd: z =>
+          z() = x + y
+    ```
+
+    A cursor or a stream can be the source of a loop too: the loop runs across its refills,
+    and one which only searches leaves the source at the element it found. `Duct.simd` makes
+    a stage of a stream from a lambda.
+
+    ```scala
+    import soundness.*
+    import codepages.utf8Codepage
+    import simdBackends.adaptiveSimd
+
+    val lines: Data = t"To be, or not to be,\nthat is the question:\n".in[Data]
+    val cursor = Cursor(lines)
+
+    cursor.simd(byte => (byte == '\n').first)   // the cursor now stands at the newline
+    lines.stream.viaDuct(Duct.simd[Byte](byte => byte ^ 0x20)).memoize
+    ```
+
+    The same lambda is also compiled into a sequential loop, which runs on a JVM started
+    without `--add-modules jdk.incubator.vector`, and on Scala.js and Scala Native. The two
+    give the same results, and a search is made eight bytes at a time in the sequential loop
+    wherever its condition allows. Storage is reached only through zephyrine's `Region` and
+    `Slate`, so no loop needs `Unsafe`.
+
+    Which of the two a loop is, is the choice of a `SimdBackend`, imported from
+    `simdBackends` where the loop is written: `adaptiveSimd` generates both, and each loop
+    runs its vector instructions where the Vector API is found; `jdkIncubatorVector`
+    generates the vector instructions alone; and `soundnessSimd` the sequential loop alone.
+    There is no default, so a loop does not compile until one is in scope.
+
+    A lane is of bytes, shorts, ints, longs, floats or doubles: the collections are arrays of
+    those, frozen or exclusive, and the sources are cursors and streams of bytes. A total of
+    floats or doubles needs `simdPermits.permitReassociation`, since a vector loop adds
+    them in another order.
+
+    The library has a single component, `phalanx.core`, whose vector kernels are in a source
+    set for the JVM alone. `simd`, `Mask`, `Vectorizable`, `Updatable`, `Broadcastable`,
+    `SimdBackend` and `Reassociation` are exported to the `soundness` umbrella, with the
+    choice packages `simdBackends` and `simdPermits`, and on the JVM `Offheap`. `Lane` is not, since parasite exports a `Lane` of its
+    own, and a loop seldom needs to name the type.
+
+refer phalanx.Lane
+refer phalanx.Mask
+refer phalanx.SimdBackend
+refer phalanx.Updatable
+refer phalanx.Vectorizable
+
+entry .simd   takes a collection into a SIMD loop, naming one of its elements as a `Lane`
+  detail
+      `collection.simd(lane => body)` is a loop over the collection. The body is an expression
+      of the lane, and what the loop gives is what the body gives: nothing, when the body only
+      stores; a reduction such as `lane.total` or `(lane == 0).first`; a tuple of reductions,
+      computed in one pass; or the array of `sweep`.
+
+      The loop is compiled for the `SimdBackend` which is in scope, and does not compile
+      where none is.
+
+      A `simd` in the body adds another collection to the same loop. The loop runs over as
+      many elements as the shortest of its collections holds.
+
+      ```scala
+      import soundness.*
+      import codepages.utf8Codepage
+      import simdBackends.adaptiveSimd
+
+      val quarto: Data = t"too too sallied flesh".in[Data]
+      val folio: Data = t"too too solid flesh".in[Data]
+
+      quarto.simd(left => folio.simd(right => (left != right).first))   // the tenth byte
+      ```
+
+      A window of bytes is taken into a loop with its interval, as `region.simd(range)` for
+      a `Region` which was lent to be read, and `slate.simd(space)` for a `Slate` which was
+      lent to be written. Zephyrine lends a window as two values, the window and the branded
+      interval of it which may be used; these give them to a loop together. A loop can read
+      a `Region` and cannot store into it; it can do both with a `Slate`.
+
+      ```scala
+      import soundness.*
+      import codepages.utf8Codepage
+      import simdBackends.adaptiveSimd
+
+      val cursor = Cursor(t"To be,\nor not to be".in[Data])
+
+      cursor.lend[Optional[Ordinal]]: region =>
+        range => region.simd(range)(byte => (byte == '\n').first)   // the seventh byte
+      ```
+
+      On `Duct`, `Duct.simd[Byte](lambda)` is a duct, each element of whose output is what
+      the lambda makes of the element at the same place in its input.
+
+      A body which cannot be compiled into vector instructions is a compile error, at the
+      expression which cannot. A collection whose lane is stored into must be `Updatable`
+      and exclusive; every other need only be `Vectorizable`, and is only read.
+  refer phalanx.Lane
+  refer phalanx.Mask
+  refer phalanx.SimdBackend
+
+entry .Lane   one element of a collection, in every position of a SIMD register at once
+  detail
+      A `Lane[element]` is the parameter of a `simd` lambda. It is never constructed, and its
+      methods are never called: they are the vocabulary of a loop body, which the macro
+      compiles. Arithmetic wraps at the width of the element, as the instructions do, so
+      `x*2` on a lane of bytes is a lane of bytes.
+
+      The right operand of an operator is another lane, or a value from outside the loop,
+      which is evaluated once and is the same for every element. Each operator has two
+      forms: one for a lane or a number, and one for a value of the element's own type.
+
+      The element is a primitive number, or a type which is `Broadcastable` as one.
+  refer phalanx.Mask
+  entry .Operand   what may stand on the right of an operator: a lane, or a number which is the same for every element
+  entry #+   the sum of two lanes, element by element, wrapping at the element's width
+  entry #-   the difference of two lanes, element by element, wrapping at the element's width
+  entry #*   the product of two lanes, element by element, wrapping at the element's width
+  entry #/   the quotient of two lanes of floats or doubles, element by element
+  entry #&   the bitwise conjunction of two lanes of whole numbers
+  entry #|   the bitwise disjunction of two lanes of whole numbers
+  entry #^   the bitwise exclusive disjunction of two lanes of whole numbers
+  entry #<<   each element with its bits moved up by a number of places
+      The number of places is written in the loop, and is less than the width of an element.
+      Lanes of floats and doubles have no shifts.
+  entry #>>   each element with its bits moved down by a number of places, keeping its sign
+  entry #>>>   each element with its bits moved down by a number of places, filling with noughts
+  entry #unary_-   the negation of each element
+  entry #unary_~   the bitwise complement of each element
+  entry #==   the condition that an element equals another
+  entry #!=   the condition that an element differs from another
+  entry #<   the condition that an element is less than another
+  entry #<=   the condition that an element is no greater than another
+  entry #>   the condition that an element is greater than another
+  entry #>=   the condition that an element is no less than another
+  entry #byte   the lane of bytes which each element is as a byte
+      A loop works in one type, and a conversion is how a collection of another takes part
+      in it. An element, a neighbor or an index is converted as it is loaded, and what a loop
+      stores is converted as it is stored into a collection of another type; an expression
+      in the middle of a loop is not. The conversion is the primitive's own: a whole number
+      too large for the type loses its upper bits, and a fraction is cut off. An element of
+      an unsigned type is converted as the number it stands for.
+
+      ```scala
+      import soundness.*
+      import codepages.utf8Codepage
+      import simdBackends.adaptiveSimd
+
+      val speech: Data = t"To be, or not to be".in[Data]
+
+      speech.simd(byte => byte.int.total)   // 1586, which a total of bytes would wrap
+      ```
+  entry #short   the lane of shorts which each element is as a short
+  entry #int   the lane of ints which each element is as an int
+  entry #long   the lane of longs which each element is as a long
+  entry #float   the lane of floats which each element is as a float
+  entry #double   the lane of doubles which each element is as a double
+  entry #index   the position of each element, counted from where the loop began, as a lane of the same type
+      It is an operand like any other lane. A position is made a number of the lane's type
+      as any number is, so in a lane of bytes it wraps after 256 elements. Over a cursor or
+      a stream it is counted across the parts; the lambda of a duct cannot use it.
+
+      ```scala
+      import soundness.*
+      import simdBackends.adaptiveSimd
+
+      val ramp = Array.allocate[Int](8)
+
+      ramp.simd(x => x() = x.index*10)   // 0, 10, 20, 30, 40, 50, 60, 70
+      ```
+  entry #earlier   the neighbor of each element which is a given distance before it in its collection
+      Where that would be before the first element of the loop, the neighbor is nought.
+      The distance is evaluated once, and is the same for every element. Only an element of
+      a collection has neighbors, not a value made from one; a collection whose neighbors
+      are read cannot be stored into by the same loop; and a cursor, a stream and the lambda
+      of a duct have none to read.
+
+      ```scala
+      import soundness.*
+      import simdBackends.adaptiveSimd
+
+      val readings = Array.tabulate(1000)(index => (index*7919)%1000)
+      val steps = Array.allocate[Int](1000)
+
+      readings.simd: x =>
+        steps.simd: step =>
+          step() = x - x.earlier(1)   // each reading's rise over the one before it
+      ```
+  entry #later   the neighbor of each element which is a given distance after it in its collection
+      Where that would be after the last element of the loop, the neighbor is nought.
+  entry #every   one of each group of the collection's elements: the lane of every `count`th
+      `x.every(2)` is the first of each pair of elements, and `x.every(2, 1)` the second. A
+      loop which takes a collection so has one position for each whole group, and that many
+      elements of it at each, so it gives fewer elements than it reads; a store into one of
+      each group, `x.every(2)() = y`, gives more. The size of a group, from two to eight, and
+      the place in it are written in the loop. A collection is taken in groups of one size,
+      and its lane is then used only so; a cursor, a stream and the lambda of a duct are not
+      taken in groups.
+
+      ```scala
+      import soundness.*
+      import codepages.utf8Codepage
+      import simdBackends.adaptiveSimd
+
+      val written: Data = t"546f206265".in[Data]
+
+      written.simd: digit =>
+        val high = digit.every(2)
+        val low = digit.every(2, 1)
+        ((((high & 15) + (high >>> 6)*9) << 4) | ((low & 15) + (low >>> 6)*9)).sweep   // To be
+      ```
+  entry #littleEndian   the lane of the elements of another type which a collection's bytes are, least significant byte first
+      Each two, four or eight bytes of a collection of bytes, as the type has, are one
+      element. The loop takes the collection in groups of that many bytes, as `#every` does.
+      The element is converted as it is loaded, as in `x.littleEndian[Short].int`, and a
+      store into the lane, `x.littleEndian[Int]() = y`, writes the bytes of each element.
+
+      ```scala
+      import soundness.*
+      import simdBackends.adaptiveSimd
+
+      val packet: Data = Array[Byte](0, 0, 1, 0, 0, 0, 0, 2, 0, 0, 3, 0)
+
+      packet.simd(_.bigEndian[Int].sweep)                // 256, 2, 768
+      packet.simd(_.littleEndian[Short].int.total)       // 516
+      ```
+  entry #bigEndian   the lane of the elements of another type which a collection's bytes are, most significant byte first
+  entry #lookup   what a table has for each element: the entry which its low four bits number
+      The table has sixteen entries; one with fewer is nought beyond its end. It is the same
+      for every element, and only a lane of bytes is looked up.
+
+      ```scala
+      import soundness.*
+      import codepages.utf8Codepage
+      import simdBackends.adaptiveSimd
+
+      val digits: Data = t"0123456789abcdef".in[Data]
+      val speech: Data = t"To be".in[Data]
+
+      speech.simd(byte => (byte >>> 4).lookup(digits).sweep)   // 56266
+      speech.simd(byte => byte.lookup(digits).sweep)           // 4f025
+      ```
+  entry #totals   the running total: the lane of the totals of the elements up to and including each one
+      It wraps as the element's arithmetic does. A running total of floats or doubles needs
+      `simdPermits.permitReassociation`, as their total does. Over a cursor or a stream it
+      is carried across the parts; the lambda of a duct cannot keep one.
+
+      ```scala
+      import soundness.*
+      import simdBackends.adaptiveSimd
+
+      val readings = Array.tabulate(1000)(index => (index*7919)%1000)
+
+      readings.simd(_.totals.sweep)                  // the totals so far
+      readings.simd(x => (x.totals > 10000).first)   // where the total passes 10000
+      ```
+  entry #filter   the lane of only those elements which satisfy a condition
+      A filtered lane is reduced, swept or stored, and is not an operand. Its `#total`,
+      `#minimum` and `#maximum` are taken over the elements which are there; `#sweep` gives
+      an array of just those elements, next to one another; and stored, it is a store where
+      the condition holds.
+
+      ```scala
+      import soundness.*
+      import simdBackends.adaptiveSimd
+
+      val readings = Array.tabulate(1000)(index => (index*7919)%1000)
+
+      readings.simd(x => x.filter(x > 900).total)   // the total of the readings above 900
+      readings.simd(x => x.filter(x > 900).sweep)   // an array of those readings
+      ```
+  entry #update   stores a value into the lane's collection: `x() = x + y`
+      The element of the lane's collection becomes the value, at every position of the loop.
+      Under an `if`, only the elements which satisfy the condition are stored. The lane still
+      stands for the element which was loaded, so the order of a loop's statements does not
+      matter. A lane cannot be stored into twice without a condition.
+  entry #total   the sum of every element, wrapping at the element's width
+      A total of floats or doubles depends on the order of the additions, which a vector
+      loop changes, so it compiles only where `simdPermits.permitReassociation` is imported.
+  entry #minimum   the least element, or `Unset` if the loop has no elements
+  entry #maximum   the greatest element, or `Unset` if the loop has no elements
+  entry #sweep   the lane's values as a new frozen array, as long as the loop
+      It can only be the whole of what a loop gives.
+
+entry .Mask   what a comparison of lanes gives: one truth for each element
+  detail
+      A `Mask` is used as the condition of an `if`, where it chooses between two lanes element
+      by element, or decides which elements a store reaches. It is reduced to a value by
+      `#count`, `#exists`, `#all`, `#first` or `#last`, and to an array by `#positions` or
+      `#bitmap`. Like a `Lane`, it is never constructed.
+
+      ```scala
+      import soundness.*
+      import simdBackends.adaptiveSimd
+
+      val bytes = Array.thaw(Array.fill[Byte](8)(-1))
+
+      bytes.simd: byte =>
+        if byte < 0 then byte() = 0
+      ```
+  refer phalanx.Lane
+  entry .condition   lets a `Mask` stand as the condition of an `if` in a loop body
+  entry #&&   the condition that both conditions hold
+  entry #||   the condition that either condition holds
+  entry #unary_!   the condition that a condition does not hold
+  entry #count   the number of elements which satisfy the condition
+  entry #exists   whether any element satisfies the condition
+  entry #all   whether every element satisfies the condition
+  entry #first   the position of the first element which satisfies the condition, or `Unset`
+      The search stops at the first register which holds such an element.
+  entry #last   the position of the last element which satisfies the condition, or `Unset`
+  entry #positions   the position of every element which satisfies the condition, in order, as a new frozen array
+      It can only be the whole of what a loop gives, and not of a loop over a cursor or a
+      stream. The loop runs twice: once to count the positions, and once to write them into
+      an array of that length.
+
+      ```scala
+      import soundness.*
+      import codepages.utf8Codepage
+      import simdBackends.adaptiveSimd
+
+      val speech: Data = t"To be, or not to be, that is the question".in[Data]
+
+      speech.simd(byte => (byte == ',').positions)   // the sixth and twentieth bytes
+      ```
+  entry #bitmap   one bit for each element, set where it satisfies the condition, as a new frozen array of 64-bit words
+      The lowest bit of each word is the first of its elements. It can only be the whole of
+      what a loop gives, and not of a loop over a cursor or a stream.
+
+entry .Vectorizable   what can be taken into a SIMD loop and read: a collection, or a source which arrives in parts
+  detail
+      An instance is one of three kinds, which say how the storage is reached and so what a
+      loop may do. A `Vectorizable.Contiguous` collection is all there at once, and can
+      share a loop with others. A `Vectorizable.Chunked` source lends one part at a time,
+      and is the only collection of its loop. An `Offheap` collection, on the JVM, is all
+      there at once too, and lends a segment of memory in place of an array. `Operand` is the element. Either kind takes
+      the array it lends from one of zephyrine's windows, a `Region`, so that what a loop is
+      given is in range by construction.
+
+      An instance lets a loop read. A collection whose lane is stored into must be
+      `Updatable` too.
+  refer phalanx.Updatable
+  entry .Contiguous   a collection which is all there at once, lent whole for as long as the loop runs
+    entry #lend   lends the collection's array, with the offset and length of what may be read, to a lambda
+  entry .Chunked   a source whose elements arrive in parts, each lent in turn
+    entry #relay   lends each part, as an array with its offset and length, to a lambda which gives how many elements it took
+        If the lambda takes fewer elements than it was lent, nothing more is asked of the
+        source, which is left at the first element not taken.
+  entry .For   the instance a binder asks for: one for the collection's type, or for a type which that one refines
+  entry .primitives   an array of any primitive type, frozen or exclusive
+  entry .cursor   a cursor over bytes, read from where it stands
+      What the cursor has buffered is one part. The next is asked for only when the loop has
+      taken the whole of the last, so a search never waits for input after its element.
+  entry .stream   a stream of bytes, read a refill at a time
+      A stream read to its end is closed. One whose loop was settled earlier is left open, at
+      the first element the loop did not take.
+
+entry .Offheap   a collection of bytes which need not be on the heap, and lends the segment of memory they lie in
+  detail
+      It is a kind of `Vectorizable`, so a loop takes such a collection as it takes any
+      other collection of bytes, with every operation a lane of bytes has. What the loop is
+      lent is not an array but a `java.lang.foreign.MemorySegment`, which it reads where it
+      lies: a file mapped into memory, or memory which another language allocated, is not
+      copied onto the heap. A `MemorySegment` is itself such a collection. A loop takes a
+      segment of fewer than 2³¹ bytes; a longer one is taken a slice at a time.
+
+      It is on the JVM alone.
+
+      ```scala
+      import soundness.*
+      import simdBackends.adaptiveSimd
+
+      val segment: java.lang.foreign.MemorySegment =
+        java.lang.foreign.Arena.ofAuto().nn.allocate(1024L).nn
+
+      segment.simd(byte => byte() = byte.index)
+      segment.simd(byte => (byte == 0).count)        // 4
+      segment.simd(_.littleEndian[Int].maximum)      // the greatest of the ints its bytes are
+      ```
+  refer phalanx.Vectorizable
+  entry #lend   lends the segment of memory which holds the collection's bytes to a lambda
+  entry .Updatable   what a loop can store into, of the collections which lend a segment of memory
+      The twin of `phalanx.Updatable`, which lends an array. It is asked for only where a
+      loop stores into the collection's lane.
+    entry #entrust   lends an exclusive collection's segment of memory to a lambda, to be written
+    entry .segment   a segment of memory, which is stored into unless it is read-only
+        Whether it is read-only is the segment's to say, so a store into one which is fails
+        when the loop runs.
+  entry .load8   the byte of a segment at a place
+      This and the seven after it are what a loop which takes one element at a time reads
+      and writes a segment with. They are for the macro.
+  entry .load16   the two bytes of a segment from a place, as a short, least significant byte first
+  entry .load32   the four bytes of a segment from a place, as an int, least significant byte first
+  entry .load64   the eight bytes of a segment from a place, as a long, least significant byte first
+  entry .store8   stores a byte into a segment at a place
+  entry .store16   stores the two bytes of a short into a segment, least significant byte first
+  entry .store32   stores the four bytes of an int into a segment, least significant byte first
+  entry .store64   stores the eight bytes of a long into a segment, least significant byte first
+
+entry .VectorizablePlatform   the collections which only one platform has, whose instances are found as those of `Vectorizable` are
+  detail
+      The companion of `Vectorizable` extends it. On the JVM it holds the instance for a
+      segment of memory; on Scala.js and Scala Native it is empty.
+  entry .segment   a segment of memory is a collection of its bytes, and lends itself
+
+entry .Broadcastable   what can be the element of a lane, beside the primitive numbers: a type which is one of them underneath
+  detail
+      `Form` is the primitive which the type is, as `U8 is Broadcastable in Byte`. An
+      instance is one of three kinds, which say what the type's values are: `Signed`
+      numbers, ordered as the primitive's are; `Unsigned` numbers, ordered as their bits are
+      when no bit is a sign; or `Bitwise`, patterns of bits which are not numbers at all. A
+      loop over an array of the type is compiled as a loop over the primitive, whose
+      comparisons, least and greatest are the unsigned instructions if the type is
+      unsigned, and which has only the bitwise operations and equality if the type is of
+      patterns of bits.
+
+      An instance promises that the type is erased to its form, as an opaque alias of a
+      primitive is, and that it is bounded by `AnyVal`, so that an array of it is an array
+      which can be lent to a loop.
+
+      ```scala
+      import soundness.*
+      import simdBackends.adaptiveSimd
+
+      val levels: Array[U8]^{} = Array.tabulate(256)(index => U8(index.toByte.bits))
+
+      levels.simd(level => (level > 200).count)   // 55, where bytes would give none
+      ```
+  refer phalanx.Lane
+  entry .Signed   a type whose values are ordered as its primitive's are
+  entry .Unsigned   a type whose values are ordered as unsigned numbers
+  entry .Bitwise   a type whose values are patterns of bits, and not numbers
+      A lane of such a type has `&`, `|`, `^`, `~`, `==` and `!=`, and can be stored,
+      filtered, swept and searched. Arithmetic, an ordered comparison, `total`, `minimum`,
+      `maximum`, `index` and a conversion to a number are each a compile error.
+  entry .u8   `U8` is an unsigned byte
+  entry .u16   `U16` is an unsigned short
+  entry .u32   `U32` is an unsigned int
+  entry .u64   `U64` is an unsigned long
+  entry .s8   `S8` is a byte
+  entry .s16   `S16` is a short
+  entry .s32   `S32` is an int
+  entry .s64   `S64` is a long
+  entry .b8   `B8` is eight bits, held in a byte
+  entry .b16   `B16` is sixteen bits, held in a short
+  entry .b32   `B32` is thirty-two bits, held in an int
+  entry .b64   `B64` is sixty-four bits, held in a long
+  entry .f32   `F32` is a float
+  entry .f64   `F64` is a double
+
+entry .Updatable   what a SIMD loop can store into: a collection whose lane is the target of `x() = value`
+  detail
+      It is asked for only where a loop stores into a lane, so a loop which just reads
+      needs none, and a type which can be read but not written, such as a cursor, has a
+      `Vectorizable` and no `Updatable`. A store into a lane of such a type is a compile
+      error. `Operand` is the element.
+
+      The reference to the collection must be exclusive. An array's type does not say
+      whether it is frozen, so a frozen array has the instance too, and it is capture
+      checking which rejects a store into one, where the array is lent to the loop.
+
+      ```scala
+      import soundness.*
+      import simdBackends.adaptiveSimd
+
+      val bytes = Array.thaw(Array.fill[Byte](8)(-1))
+
+      bytes.simd(byte => byte() = byte + 1)   // asks for `Array[Byte] is Updatable`
+      ```
+  refer phalanx.Vectorizable
+  entry #entrust   lends an exclusive collection's array, with the offset and length of what may be written, to a lambda
+  entry .For   the instance a store asks for: one for the collection's type, or for a type which that one refines
+  entry .primitives   an array of any primitive type
+
+entry .SimdBackend   how the loops of a scope are run: with the Vector API, without it, or with whichever is there
+  detail
+      A loop is compiled where it is written, and its backend decides the code which is
+      generated for it. So the backend is the one in scope at the loop, chosen by importing
+      a member of `simdBackends`, and it must be one of the three types here: a backend which
+      is known only when the loop runs, such as a `using` parameter of type `SimdBackend`,
+      is a compile error.
+
+      ```scala
+      import soundness.*
+      import codepages.utf8Codepage
+      import simdBackends.soundnessSimd
+
+      val speech: Data = t"To be, or not to be".in[Data]
+
+      speech.simd(byte => (byte == ',').count)   // 1, counted one byte at a time
+      ```
+  refer phalanx.simdBackends
+  entry .Adaptive   the backend whose loops hold both vector instructions and a sequential loop, and choose as they run
+      A loop runs its vector instructions where `jdk.incubator.vector` was found and there
+      is at least a register's worth to do, and its sequential loop otherwise. The sweep of
+      a filtered lane always runs sequentially, as does a loop which keeps a running total.
+      On Scala.js and Scala Native every loop is the sequential one.
+  entry .JdkIncubatorVector   the backend whose loops are the vector instructions of `jdk.incubator.vector` alone
+      Its loops fail to link on a JVM started without `--add-modules jdk.incubator.vector`,
+      and it is a compile error on Scala.js and Scala Native.
+  entry .Soundness   the backend whose loops are sequential, and name nothing of the Vector API
+
+entry .simdBackends   the choice package of backends for SIMD loops
+  entry .adaptiveSimd   runs each loop with the Vector API where the JVM has it, and sequentially where it does not
+  entry .jdkIncubatorVector   runs every loop with the Vector API, which the JVM must have
+  entry .soundnessSimd   runs every loop sequentially, in Soundness's own code
+
+entry .Reassociation   the permit for a loop to add floats or doubles in another order than they stand in
+  detail
+      A vector loop adds the elements of each lane before it adds the lanes together, so its
+      sum of floats or doubles can differ in the last digits from the sum of a loop which
+      takes one element at a time, and from its own sum on a machine whose registers are
+      wider. A loop which makes such a sum compiles only where the permit is in scope.
+
+      ```scala
+      import soundness.*
+      import simdBackends.adaptiveSimd
+      import simdPermits.permitReassociation
+
+      val weights = Array.tabulate(8)(index => index*0.25)
+      val samples = Array.tabulate(8)(index => index*2.0)
+
+      weights.simd(x => samples.simd(y => (x*y).total))   // 70.0
+      ```
+
+entry .simdPermits   the choice package of permits for SIMD loops
+  entry .permitReassociation   permits loops which sum floats or doubles in an order of their own
+
+entry .Engine   whether the JVM's Vector API is there for loops to use
+  entry .vectorized   whether `jdk.incubator.vector` could be loaded: always `false` on Scala.js and Scala Native
+      It is asked once, when the first loop runs. A loop compiled for the `Adaptive` backend
+      runs its vector instructions if it is `true` and its sequential loop otherwise.
+
+entry .Vectors   the generator of a loop's vector kernel, for the macro
+  hidden
+
+entry .internal   the home of the markers the binders leave for the macro
+  hidden
+  detail
+      Not for direct use: `Scope` tells an inner `simd` from the outermost, `bound` is what
+      an inner one expands to, and `Kernel` is the class a vector kernel is compiled into, so
+      that a class which holds a loop still loads without the Vector API. `Stage` is the duct
+      which `Duct.simd` makes, and `Loop` its loop. `Window` is a lent `Region` or `Slate`
+      together with its interval, which `region.simd(range)` and `slate.simd(space)` make
+      for as long as their loop runs: its `Reading` is `Vectorizable`, and its `Writing` is
+      `Updatable` too.
+
+entry .protointernal   the macro which reads a nest of `simd` lambdas and generates its loops
+  hidden

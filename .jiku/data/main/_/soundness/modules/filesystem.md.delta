@@ -1,7 +1,23 @@
 jiku 2 release
 
+@ 0 2 0 0c0916e3d5c6439508a60361fc5ce857
++ `mapped` maps a whole file for reading, and lends an `Offheap` view of it for the length of a
++ block. An `Offheap` is an `Expanse`, with its `size` and its copying `read`, whose bytes are in
+
+@ 0 1 0 03a8ae89cb7747f307eb54bfbb9367b0
++ method which receives a view declares it as `Offheap^`. The same loads are
+
+@ 0 1 0 0386efff860cde690f74db750f7d06b5
++ `Offheap(data)` is a view of bytes which are already in memory, for reading a format which is
+
 @ 0 1 0 0a32384fd905da7118e372fd00457b17
 + block. A file which is read through `Viewable` is mapped under a shared lock, where `mapped`
 + takes none: any number of readers hold it together, and it is `Busy` while a `hold` of the
 + same file lasts, as a `hold` is while any reader does. The lock is taken on the JVM; on Scala
 + Native the file is mapped without one.
+
+@ 0 1 0 15d3066043a312880693ef49b523a760
++ `hold` maps a whole file for changing where it lies, and lends a `Holding`: an `Offheap` which
+
+@ 0 1 0 17d86db7ffae639c05bc4b9e5e16fcb5
++ `Offheap` view of the version it holds, and its `refresh` moves it to the version which the

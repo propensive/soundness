@@ -105,6 +105,10 @@ jiku 2 release
 @ 0 1 0 0003f4e4caa18bba066cb4efa5a5d4ea
 + entry .Patterns   compiled RE2 pattern constraints, memoized by pattern text
 
+@ 0 2 0 0c1f0facf98a07d918dc854eccad3e49
++   entry .openable   opens anything `Viewable` — a path, an image, an `Offheap` in hand — as `Ratel`, for reading in place
++       `source.open[Ratel]()` lends an `Offheap` view of the source through its `zephyrine.Viewable`
+
 @ 0 1 0 01864f436e4f1d17066bef95ebbab6d9
 +   entry .Flag   what may be asked of `open[Ratel]`: `Verify`, `Canonical`, `Salvage`, `Codecs(bindings)` and `Validators(registry)`
 

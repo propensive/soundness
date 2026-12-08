@@ -1056,6 +1056,21 @@ extends caps.Mutable:
 
     Region.over[data, result](using addressable)(buffer, pos, writeEnd)(lambda)
 
+  // Consumes `count` of the elements which `lend` has just shown, and no more than it showed,
+  // keeping the line and the column right: the safe way to take what a scan over a lent
+  // region has dealt with. It never refills, so it may consume the last element of a message
+  // on a live stream (see the hazard note on the class).
+  update def skip(count: Int): Unit =
+    val taken = count.max(0).min(writeEnd - pos)
+
+    if !lineationActive then pos += taken else
+      def recur(left: Int): Unit =
+        if left > 0 then
+          advance()
+          recur(left - 1)
+
+      recur(taken)
+
   // Bulk-advance without per-byte lineation tracking. Caller is responsible
   // for line/column updates if `lineation.active`. Intended for callers that
   // maintain a parser-local copy of `pos` for register-resident hot loops

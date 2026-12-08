@@ -11,7 +11,7 @@ column  Is
 column  Operators
 row  `U*`  `U8`, `U16`, `U32`, `U64`  unsigned  arithmetic
 row  `S*`  `S8`, `S16`, `S32`, `S64`  two's-complement signed  arithmetic
-row  `F*`  `F32`, `F64`  floating-point  arithmetic
+row  `F*`  `F16`, `F32`, `F64`  floating-point  arithmetic
 row  `B*`  `B8`, `B16`, `B32`, `B64`  a raw bit pattern  shifts, rotations and masks
 ```
 

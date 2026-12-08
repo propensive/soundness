@@ -1,7 +1,56 @@
 jiku 2 release
 
+@ 0 1 0 039add5b8db7534c13b62dd2baee68d1
++     row  `F16`, `F32`, `F64`  IEEE floating-point numbers
+
 @ 0 1 0 1d95a1353dc370d00fe3503f865e5443
 +       (the IEEE pattern, with and without `NaN` canonicalized), and the tests `finite`,
+
+@ 2 0 0 13ee782a722bdfd20872bc690a907141
++ entry .F16   a 16-bit IEEE floating-point number, held as its bits, with arithmetic which rounds as IEEE 754 says
++   detail
++       `F16` is an IEEE 754 binary16 number, the half-precision counterpart of `F32`: a sign,
++       five bits of exponent and ten of fraction, so about three decimal digits, up to
++       65504. No primitive is one, so it is an opaque type over the `Short` which holds its
++       bits. Its arithmetic is done on the floats which its values are, and the result made
++       a binary16 number again, which gives the number nearest to the exact result, as IEEE
++       754 requires: a float has enough bits beyond a binary16 number's that rounding twice
++       is rounding once.
++
++       It is made with `F16(1.5f)` or `F16(1.5)`, which round to the nearest binary16 number,
++       from its bits with `F16(bits: B16)`, or from its sign, exponent and mantissa, and
++       `float` and `double` give the primitives back, exactly. Its `+`, `-`, `*`, `/` and
++       prefix `-` resolve through the instances in its companion and accept, through a
++       `Widening`, a `Byte`, `U8` or `S8` operand: only the eight-bit whole numbers are all
++       binary16 numbers exactly.
++
++       ```scala
++       import soundness.*
++
++       F16(1.5f) + F16(2.25f)      // F16(3.75f)
++       F16(2048.0f) + F16(1.0f)    // F16(2048.0f): the next is 2050
++       F16(1.0f)/F16(3.0f)         // 0.33325195, the nearest to a third
++       F16(65520.0f).infinite      // true: beyond the greatest, 65504
++       ```
++
++       `<`, `<=`, `>` and `>=` order two `F16`s as the numbers they are. `==` compares their
++       bits, since an `F16` is held as its bits: nought is not equal to negative nought, and
++       a NaN is equal to a NaN of the same bits. Which NaN a conversion gives is the
++       processor's to say.
++
++       The extension methods on an `F16` are those of an `F32`: `float`, `double`, `**`,
++       `abs`, `sqrt`, `cbrt`, `ceiling`, `floor`, `exponent` (as an `Int`), `increment`,
++       `decrement`, `successor`, `predecessor`, `round`, `scalb`, `signum`, `ulp`, `bits`,
++       `rawBits`, `finite`, `infinite` and `nan`. `bits` and `rawBits` are a `B16`.
++
++       On the JVM and on Scala Native the conversions to and from a float are
++       `java.lang.Float`'s, which are single instructions where the processor has them; on
++       Scala.js, which has neither, they are done on the bits.
++
++       Its companion's members are declared in `internal.F16`, from which the type is exported,
++       and documented there.
++   refer hypotenuse.F32
++
 
 @ 0 1 0 0a7ed687405bfcb31df087949d8afb74
 +         tie away from zero, towards zero, or to the even neighbor. Each agrees with the
@@ -20,6 +69,46 @@ jiku 2 release
 
 @ 0 1 0 19c0bd96ed4d7bbb10f45a2979f00b68
 +     `floatToRawIntBits` and `doubleToRawLongBits`, as extensions; `bits` canonicalizes
+
+@ 1 0 0 031032af2223688706dad5ba5efa52f6
++   entry .F16   a 16-bit IEEE floating-point number, held as its bits; see `hypotenuse.F16`
++     detail
++         The companion of the opaque type `F16`, exported with it to the `hypotenuse` package.
++     entry .Min   -65504, the most negative finite value
++     entry .Max   65504, the greatest finite value
++     entry .widen   the float which an `F16` is, exactly
++     entry .narrow   the `F16` nearest to a float or a double, the even one of two which are equally near
++     entry .after   the next `F16` above one
++     entry .before   the next `F16` below one
++     entry .unit   the distance from an `F16` to the next of greater magnitude
++     entry .Addition   the `F16 + F16` instance, a singleton object
++     entry .Subtraction   the `F16 - F16` instance, a singleton object
++     entry .Multiplication   the `F16 * F16` instance, a singleton object
++     entry .Division   the `F16 / F16` instance, a singleton object
++     entry .Negation   the prefix `-` instance for `F16`, which turns the sign bit
++     entry .addable   `F16 + F16`, the `Addition` object by its singleton type
++     entry .subtractable   `F16 - F16`, the `Subtraction` object by its singleton type
++     entry .multiplicable   `F16 * F16`, the `Multiplication` object by its singleton type
++     entry .divisible   `F16 / F16`, the `Division` object by its singleton type
++     entry .negatable   prefix `-` on an `F16`, the `Negation` object by its singleton type
++     entry .Widening   a conversion into `F16` which also carries the arithmetic of an `F16` with that operand
++       entry #Addition   `F16 + right`, converting the right operand first
++       entry #Subtraction   `F16 - right`
++       entry #Multiplication   `F16 * right`
++       entry #Division   `F16 / right`
++     entry .addableWidening   `F16 + right` for any `right` with a `Widening`
++     entry .subtractableWidening   `F16 - right` for any `right` with a `Widening`
++     entry .multiplicableWidening   `F16 * right` for any `right` with a `Widening`
++     entry .divisibleWidening   `F16 / right` for any `right` with a `Widening`
++     entry .canEqual   an `F16` may be compared with `==` to an `F16`, by their bits
++     entry .orderable   IEEE comparison of two `F16`s for `<`, `<=`, `>`, `>=`, `min` and `max`
++     entry .apply   `F16(float)`, `F16(double)`, `F16(bits: B16)`, or `F16(sign, exponent: B8, mantissa: B16)`
++     entry .ByteConversion   the `Widening[Byte]`
++     entry .byteConversion   the given converting a `Byte` to `F16`, exactly
++     entry .U8Conversion   the `Widening[U8]`, by the unsigned value
++     entry .u8Conversion   the given converting a `U8` to `F16`
++     entry .S8Conversion   the `Widening[S8]`
++     entry .s8Conversion   the given converting an `S8` to `F16`
 
 @ 0 1 0 1b1f18c42539868918978fd7138a73a6
 +   entry #base   the center of the range

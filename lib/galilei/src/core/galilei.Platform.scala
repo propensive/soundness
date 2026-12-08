@@ -200,7 +200,7 @@ object Platform:
       // place from a path may be a file which its owner changes in place, and the lock keeps
       // the two apart. A file which is published by being replaced is read without one, by
       // `observe`.
-      def view[result](value: path)(lambda: zephyrine.Terrain^ => result): result =
+      def view[result](value: path)(lambda: zephyrine.Offheap^ => result): result =
         val mapping = backend.sharing(value)
         try lambda(mapping) finally mapping.unmap()
 
