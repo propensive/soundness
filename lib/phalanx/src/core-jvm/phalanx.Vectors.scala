@@ -230,8 +230,8 @@ object Vectors:
 
   def loop[element: Lucid]
     ( plan:         Plan,
-      arrays:       List[Expr[scala.Array[element]]],
-      targets:      List[Optional[Expr[scala.Array[element]^]]],
+      arrays:       List[Term],
+      targets:      List[Optional[Term]],
       offsets:      List[Expr[Int]],
       length:       Expr[Int],
       constants:    List[Expr[element]],
@@ -248,8 +248,8 @@ object Vectors:
 
   private def generate[element: Lucid, boxed: Lucid]
     ( plan:         Plan,
-      arrays:       List[Expr[scala.Array[element]]],
-      targets:      List[Optional[Expr[scala.Array[element]^]]],
+      arrays:       List[Term],
+      targets:      List[Optional[Term]],
       offsets:      List[Expr[Int]],
       length:       Expr[Int],
       constants:    List[Expr[element]],
@@ -303,13 +303,14 @@ object Vectors:
 
       val position = index.read
 
-      def loads(lane: Int, arrays: List[Expr[scala.Array[element]]], offsets: List[Expr[Int]])
+      def loads(lane: Int, arrays: List[Term], offsets: List[Expr[Int]])
       :   List[Expr[Vector[boxed]]] =
 
         (arrays, offsets) match
           case (array :: arrays, offset :: offsets) =>
             val load: Expr[Vector[boxed]] =
-              if List.has(reads, lane) then '{$species.fromArray($array, $offset + $position).nn}
+              if List.has(reads, lane)
+              then '{$species.fromArray(${array.narrow[AnyRef].expr}, $offset + $position).nn}
               else broadcast(kind, species, protointernal.integral(kind, 0))
 
             load :: loads(lane + 1, arrays, offsets)
@@ -327,7 +328,7 @@ object Vectors:
           '{${broadcast(kind, species, first)}.addIndex(1).nn}
 
         case protointernal.Extra.Neighbor(lane, shift) =>
-          val array = List.at(arrays, lane)
+          val array = List.at(arrays, lane).narrow[AnyRef].expr
           val offset = List.at(offsets, lane)
           '{$species.fromArray($array, $offset + $position + $shift).nn}
 
@@ -360,10 +361,10 @@ object Vectors:
                   val write: Expr[Unit] = List.at(targets, store.lane).lay('{()}): array =>
                     def placed: Term =
                       if store.condition.absent
-                      then concrete(kind, value).call("intoArray".tt)(array.untyped, place)
+                      then concrete(kind, value).call("intoArray".tt)(array, place)
                       else
                         concrete(kind, value)
-                        . call("intoArray".tt)(array.untyped, place, guard.untyped)
+                        . call("intoArray".tt)(array, place, guard.untyped)
 
                     // The elements which are kept are brought to the front of the vector,
                     // and the whole of it is stored after those kept before. What follows
@@ -374,7 +375,7 @@ object Vectors:
                       val kept: Expr[Int] = List.at(accumulators, slot).count
 
                       concrete(kind, '{$value.compress($guard).nn})
-                      . call("intoArray".tt)(array.untyped, '{$offset + $kept}.untyped)
+                      . call("intoArray".tt)(array, '{$offset + $kept}.untyped)
 
                     stored.narrow[Unit].expr
 

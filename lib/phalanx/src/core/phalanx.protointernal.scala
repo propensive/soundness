@@ -1049,8 +1049,8 @@ object protointernal:
                   lets[Byte, Unit](operands[Byte](found)): constants =>
                     kernel[Byte, Unit]
                       ( found,
-                        List('input, 'output),
-                        List(Unset, 'output),
+                        List('input.untyped, 'output.untyped),
+                        List(Unset, 'output.untyped),
                         List('origin, 'destination),
                         'length,
                         constants,
@@ -1468,8 +1468,8 @@ object protointernal:
   // then accumulate.
   private def iteration[element: Lucid]
     ( plan:         Plan,
-      arrays:       List[Expr[scala.Array[element]]],
-      targets:      List[Optional[Expr[scala.Array[element]^]]],
+      arrays:       List[Term],
+      targets:      List[Optional[Term]],
       offsets:      List[Expr[Int]],
       length:       Expr[Int],
       constants:    List[Expr[element]],
@@ -1483,13 +1483,14 @@ object protointernal:
     val kind = plan.kind
     val nothing: Expr[element] = integral(kind, 0).narrow[element].expr
 
-    def loads(lane: Int, arrays: List[Expr[scala.Array[element]]], offsets: List[Expr[Int]])
+    def loads(lane: Int, arrays: List[Term], offsets: List[Expr[Int]])
     :   List[Expr[element]] =
 
       (arrays, offsets) match
         case (array :: arrays, offset :: offsets) =>
           val load: Expr[element] =
-            if List.has(reads, lane) then '{$array($offset + $index)} else nothing
+            if !List.has(reads, lane) then nothing
+            else '{${array.narrow[scala.Array[element]].expr}($offset + $index)}
 
           load :: loads(lane + 1, arrays, offsets)
 
@@ -1502,7 +1503,7 @@ object protointernal:
         positional(kind, '{$base + $index}).narrow[element].expr
 
       case Extra.Neighbor(lane, shift) =>
-        val array = List.at(arrays, lane)
+        val array = List.at(arrays, lane).narrow[scala.Array[element]].expr
         val offset = List.at(offsets, lane)
 
         ' {
@@ -1531,14 +1532,18 @@ object protointernal:
               case (store :: stores, value :: values, guard :: guards) =>
                 val offset = List.at(offsets, store.lane)
 
-                val write: Expr[Unit] = List.at(targets, store.lane).lay('{()}): array =>
+                val write: Expr[Unit] = List.at(targets, store.lane).lay('{()}): target =>
+                  // The array's own `update`, which is what `array(place) = value` is.
+                  def put(place: Expr[Int]): Expr[Unit] =
+                    target.call("update".tt)(place.untyped, value.untyped).narrow[Unit].expr
+
                   def placed: Expr[Unit] =
-                    if store.condition.absent then '{$array($offset + $index) = $value}
-                    else '{if $guard then $array($offset + $index) = $value}
+                    if store.condition.absent then put('{$offset + $index})
+                    else '{if $guard then ${put('{$offset + $index})}}
 
                   store.packed.lay(placed): slot =>
                     val kept: Expr[Int] = List.at(accumulators, slot).count
-                    '{if $guard then $array($offset + $kept) = $value}
+                    '{if $guard then ${put('{$offset + $kept})}}
 
                 write :: writes(stores, values, guards)
 
@@ -1818,8 +1823,8 @@ object protointernal:
   // had seen before this stretch.
   private def window[element: Lucid, result: Lucid]
     ( plan:         Plan,
-      arrays:       List[Expr[scala.Array[element]]],
-      targets:      List[Optional[Expr[scala.Array[element]^]]],
+      arrays:       List[Term],
+      targets:      List[Optional[Term]],
       offsets:      List[Expr[Int]],
       length:       Expr[Int],
       constants:    List[Expr[element]],
@@ -1848,7 +1853,7 @@ object protointernal:
       // element only if it may be what the loop is searching for.
       val words: Expr[Unit] = if vector then '{()} else scan(plan).lay('{()}): scan =>
         val array: Expr[scala.Array[Byte]] =
-          List.at(arrays, scanned(scan)).untyped.narrow[scala.Array[Byte]].expr
+          List.at(arrays, scanned(scan)).narrow[scala.Array[Byte]].expr
 
         val offset: Expr[Int] = List.at(offsets, scanned(scan))
         val bytes: List[Expr[Byte]] = List.map(constants, _.untyped.narrow[Byte].expr)
@@ -1891,8 +1896,8 @@ object protointernal:
   // accumulated.
   private def kernel[element: Lucid, result: Lucid]
     ( plan:      Plan,
-      arrays:    List[Expr[scala.Array[element]]],
-      targets:   List[Optional[Expr[scala.Array[element]^]]],
+      arrays:    List[Term],
+      targets:   List[Optional[Term]],
       offsets:   List[Expr[Int]],
       length:    Expr[Int],
       constants: List[Expr[element]],
@@ -1908,8 +1913,8 @@ object protointernal:
   // The kernel which runs, of the two for collections which are all there.
   private def kernels[element: Lucid, result: Lucid]
     ( plan:      Plan,
-      arrays:    List[Expr[scala.Array[element]]],
-      targets:   List[Optional[Expr[scala.Array[element]^]]],
+      arrays:    List[Term],
+      targets:   List[Optional[Term]],
       offsets:   List[Expr[Int]],
       length:    Expr[Int],
       constants: List[Expr[element]] )
@@ -1927,9 +1932,9 @@ object protointernal:
   // thing with vectors and another without.
   private def neighboring[element: Lucid, result: Lucid]
     ( plan:    Plan,
-      arrays:  List[Expr[scala.Array[element]]],
-      targets: List[Optional[Expr[scala.Array[element]^]]] )
-    ( body: (Plan, List[Expr[scala.Array[element]]]) => Expr[result] )
+      arrays:  List[Term],
+      targets: List[Optional[Term]] )
+    ( body: (Plan, List[Term]) => Expr[result] )
     ( using Quotes )
   :   Expr[result] =
 
@@ -1963,26 +1968,24 @@ object protointernal:
       case _ :: tail                         => tapped(lane, tail)
       case _                                 => false
 
-    def shared
-      ( array: Expr[scala.Array[element]], targets: List[Optional[Expr[scala.Array[element]^]]] )
-    :   Expr[Boolean] =
-
+    def shared(array: Expr[AnyRef], targets: List[Optional[Term]]): Expr[Boolean] =
       targets match
         case target :: tail =>
           target.lay(shared(array, tail)): target =>
-            '{($array eq $target) || ${shared(array, tail)}}
+            '{($array eq ${target.narrow[AnyRef].expr}) || ${shared(array, tail)}}
 
         case _ =>
           '{false}
 
-    def sources(lane: Int, arrays: List[Expr[scala.Array[element]]])
-    :   List[Expr[scala.Array[element]]] =
-
+    def sources(lane: Int, arrays: List[Term]): List[Expr[scala.Array[element]]] =
       arrays match
-        case array :: tail =>
+        case array0 :: tail =>
+          val array: Expr[scala.Array[element]] = array0.narrow[scala.Array[element]].expr
+
           val source: Expr[scala.Array[element]] =
-            if !tapped(lane, plan.extras) then array
-            else '{if ${shared(array, targets)} then $array.clone() else $array}
+            if !tapped(lane, plan.extras) then array else
+              val aliased: Expr[Boolean] = shared(array0.narrow[AnyRef].expr, targets)
+              '{if $aliased then $array.clone() else $array}
 
           source :: sources(lane + 1, tail)
 
@@ -1994,7 +1997,10 @@ object protointernal:
         lets[Int, result](List(reach(shifts, true), reach(shifts, false))): margins =>
           lets[scala.Array[element], result](sources(0, arrays)): arrays =>
             val margin = (List.at(margins, 0), List.at(margins, 1))
-            body(plan.copy(extras = evaluated(plan.extras, shifts), margin = margin), arrays)
+
+            body
+              ( plan.copy(extras = evaluated(plan.extras, shifts), margin = margin),
+                List.map(arrays, _.untyped) )
 
   private def assemble[element: Lucid, result: Lucid](plan: Plan)(using Quotes): Expr[result] =
     def least(lengths: List[Expr[Int]]): Expr[Int] = lengths match
@@ -2004,8 +2010,8 @@ object protointernal:
 
     def nest
       ( binders:   List[Binder],
-        arrays:    List[Expr[scala.Array[element]]],
-        targets:   List[Optional[Expr[scala.Array[element]^]]],
+        arrays:    List[Term],
+        targets:   List[Optional[Term]],
         offsets:   List[Expr[Int]],
         lengths:   List[Expr[Int]],
         constants: List[Expr[element]] )
@@ -2015,11 +2021,7 @@ object protointernal:
         case binder :: rest =>
           // The rest of the nest, with this collection's array, and with the same array to
           // write through, if the loop stores into it.
-          def within
-            ( array:  Expr[scala.Array[element]],
-              target: Optional[Expr[scala.Array[element]^]],
-              offset: Expr[Int],
-              length: Expr[Int] )
+          def within(array: Term, target: Optional[Term], offset: Expr[Int], length: Expr[Int])
           :   Expr[result] =
 
             nest
@@ -2037,7 +2039,7 @@ object protointernal:
               val lambda =
                 ' {
                     (array: scala.Array[element], offset: Int, length: Int) =>
-                      ${within('array, Unset, 'offset, 'length)}
+                      ${within('array.untyped, Unset, 'offset, 'length)}
                   }
 
               lambda.untyped
@@ -2048,7 +2050,7 @@ object protointernal:
                   ' {
                       (array: scala.Array[lane], offset: Int, length: Int) =>
                         val view: scala.Array[element] = array.asInstanceOf[scala.Array[element]]
-                        ${within('view, Unset, 'offset, 'length)}
+                        ${within('view.untyped, Unset, 'offset, 'length)}
                     }
 
                 lambda.untyped
@@ -2063,7 +2065,7 @@ object protointernal:
               val lambda =
                 ' {
                     (array: scala.Array[element]^, offset: Int, length: Int) =>
-                      ${within('array, 'array, 'offset, 'length)}
+                      ${within('array.untyped, 'array.untyped, 'offset, 'length)}
                   }
 
               lambda.untyped
@@ -2076,7 +2078,7 @@ object protointernal:
                         val view: scala.Array[element]^ =
                           array.asInstanceOf[scala.Array[element]^]
 
-                        ${within('view, 'view, 'offset, 'length)}
+                        ${within('view.untyped, 'view.untyped, 'offset, 'length)}
                     }
 
                 lambda.untyped
@@ -2094,10 +2096,10 @@ object protointernal:
     // The loop itself, once every collection has been lent.
     def leaf
       ( length:    Expr[Int],
-        targets:   List[Optional[Expr[scala.Array[element]^]]],
+        targets:   List[Optional[Term]],
         offsets:   List[Expr[Int]],
         constants: List[Expr[element]] )
-      ( plan: Plan, arrays: List[Expr[scala.Array[element]]] )
+      ( plan: Plan, arrays: List[Term] )
     :   Expr[result] =
 
       def unswept: Expr[result] =
@@ -2159,8 +2161,8 @@ object protointernal:
                   $ {
                       kernels[element, Int]
                         ( packing,
-                          List.append(arrays, 'array),
-                          List.append(targets, 'array),
+                          List.append(arrays, 'array.untyped),
+                          List.append(targets, 'array.untyped),
                           List.append(offsets, '{0}),
                           length,
                           constants )
@@ -2176,8 +2178,8 @@ object protointernal:
                   $ {
                       kernels[element, Unit]
                         ( sweeping,
-                          List.append(arrays, 'array),
-                          List.append(targets, 'array),
+                          List.append(arrays, 'array.untyped),
+                          List.append(targets, 'array.untyped),
                           List.append(offsets, '{0}),
                           length,
                           constants )
@@ -2259,7 +2261,7 @@ object protointernal:
           }
 
       window[Byte, Int]
-        ( plan, List(array), List(Unset), List(offset), length, constants, accumulators,
+        ( plan, List(array.untyped), List(Unset), List(offset), length, constants, accumulators,
           base.read, vector )
         ( conclusion )
 

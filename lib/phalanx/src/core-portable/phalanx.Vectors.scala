@@ -44,8 +44,8 @@ object Vectors:
 
   def loop[element: Lucid]
     ( plan:         protointernal.Plan,
-      arrays:       List[Expr[scala.Array[element]]],
-      targets:      List[Optional[Expr[scala.Array[element]^]]],
+      arrays:       List[Term],
+      targets:      List[Optional[Term]],
       offsets:      List[Expr[Int]],
       length:       Expr[Int],
       constants:    List[Expr[element]],
