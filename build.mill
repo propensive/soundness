@@ -54,7 +54,7 @@ object settings:
   // below like the tools, and resolved from its GitHub release by crux, which also forces every
   // `org.scala-lang` artifact to it: the flare plugin names the release it was built with, and
   // the fork stays TASTy-compatible across its patch releases.
-  val scalaVersion = "3.11.0-def595b7642017ba-pro-1.6.1"
+  val scalaVersion = "3.11.0-6ea694122ce127de-pro-1.6.3"
 
   // The compiler *stream* — the major Scala version, without the patch level — which is what
   // decides the shape of the compiler-internal APIs a handful of modules wrap. Everything else
@@ -3095,6 +3095,7 @@ object proscenium extends Library:
   object test extends Tests(core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions())
+  object bench extends Benchmarks(core, quantitative.units)
 
 object probably extends Library:
   // What coverage-instrumented classes write to (`probably.Coverage`): beneath proscenium, and

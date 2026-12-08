@@ -52,7 +52,7 @@ private[acyclicity] def dotIdentifierValid(name: Text): Boolean =
 // Materialises a successor function, which has no finite node set of its own, into a graph by
 // exploring outward from a node. The result may contain a cycle, so it is a `Digraph`.
 extension [node](start: node)
-  def explore(dependencies: node => Iterable[node]): Digraph[node] =
+  def explore(dependencies: node => Iterable[node])(using Map.Shape[node, Any]): Digraph[node] =
     val builder = scm.LinkedHashMap[node, sci.Set[node]]()
     val todo = scm.ArrayBuffer[node](start)
 

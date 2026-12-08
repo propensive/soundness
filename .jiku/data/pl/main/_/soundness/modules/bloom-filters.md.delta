@@ -1,5 +1,43 @@
 jiku 2 language
 
+@ 0 5 0 04e6f34383ca815709ec674cc4bbd4d1
++ Filtr haszuje swoje elementy przez ich `Discernible`, tę samą instancję, która mówi, kiedy dwa z
++ nich są równe, więc element, który został dodany, zawsze da się ponownie znaleźć. Zamiast tego
++ można wskazać algorytm skrótu, jako typ. Filtr można wypełniać na miejscu, póki jest nowy, a potem
++ zostaje zamrożony. Zamrożony filtr jest [niemutowalny]: `+` i `++` dają nowy filtr, a stary
++ pozostawiają bez zmian, więc zamrożone filtry współdzieli się i gromadzi równie bezpiecznie jak
++ każdą inną wartość.
+
+@ 0 2 0 04757a66ceb3cf0f03c1cd19ad461f6f
++ Elementem może być wszystko, co ma instancję `Discernible`. Tekst i liczby ją mają, a klasa case
++ lub wyliczenie otrzymuje ją dzięki `derives Discernible`.
+
+@ 0 4 0 049886357040430d08690926b10e36a6
++ Każda pozycja bitu jest wyprowadzana z dwóch 64-bitowych słów dla elementu, `h₁` i `h₂`: pozycja
++ *i* to `h₁ + i·h₂` modulo rozmiar tablicy bitów. To schemat podwójnego haszowania, którego używa
++ także Guava, i kosztuje on te dwa słowa raz na element, niezależnie od tego, ile pozycji jest
++ potrzebnych.
+
+@ 0 4 0 0208d9fb5828a80a18143ad4f3731a40
++ O ile nie wskazano algorytmu, te dwa słowa są haszem `Discernible` elementu przy dwóch stałych
++ ziarnach. Do ich utworzenia niczego się nie alokuje i jest to najszybszy sposób wypełniania filtra
++ lub odpytywania go. Ta sama instancja rozstrzyga, kiedy dwa elementy są równe, więc równe elementy
++ zawsze ustawiają te same bity, niezależnie od tego, jaką równość definiuje instancja.
+
+@ 0 7 0 168de36351fd260d1dc2ce8f1a6a9f6f
++ Te hasze nie są kryptograficzne i nie ma gwarancji, że pozostaną takie same między kolejnymi
++ wydaniami. Filtr, którego elementy może wybierać przeciwnik albo którego bity są zapisywane i
++ odczytywane ponownie przez inny kod, wskazuje zamiast tego algorytm skrótu. Algorytm jest wtedy
++ częścią typu filtra, elementy muszą być [skracalne](hashing.md#hashing-your-own-types), a te dwa
++ słowa to pierwsze szesnaście bajtów jednego skrótu elementu. Algorytm, którego skrót jest krótszy,
++ taki jak CRC, jest stosowany ponownie z licznikiem, aż zbierze się dość bajtów. Dwa filtry nad
++ tymi samymi elementami są zgodne tylko wtedy, gdy zgadzają się co do algorytmu.
+
+@ 0 3 0 0b02aacba7c4ed721100101ab7aaea41
++ `Murmur3`, 128-bitowy MurmurHash3, jest algorytmem, którego używają filtry Guavy, i kosztuje około
++ jednej piątej tego, co kryptograficzny BLAKE3, na każdy element. Wybiera się go, podając jego
++ nazwę, za tym samym [zezwoleniem](hashing.md#fast-hashing) co sumy kontrolne:
+
 @ 0 5 0 1051a6da44e5c1ce0b0491b70d5fd9e8
 + `freeze` konsumuje filtr na wyłączność, a sprawdzanie separacji w kompilatorze odrzuca każde
 + późniejsze użycie `filter`. W zamian daje postać zamrożoną, którą można współdzielić między

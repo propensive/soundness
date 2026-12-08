@@ -1,8 +1,8 @@
 # The hash behind a filter
 
-Every bit of a Bloom filter comes from a digest of an element, and the algorithm which makes
-the digest is chosen by the context. The algorithm is also part of the filter's type, so two
-filters made under different choices are not the same kind of value.
+A Bloom filter which names a hash algorithm takes every bit from a digest of an element, and
+the hash which makes the digest comes from the context. The algorithm is also part of the
+filter's type, so two filters made under different choices are not the same kind of value.
 
 ```scala fuel
 compile
@@ -12,7 +12,7 @@ alternative BLAKE3
       import providers.soundnessProvider
       import Blake3.hash
 
-      val seen = BloomFilter[Text](10_000, 0.01)
+      val seen = BloomFilter[Text](10_000, 0.01)[Blake3]
       val cast = seen ++ List(t"Viola", t"Feste")
 alternative MurmurHash3
   highlight Murmur3.hash  about a fifth of the work
@@ -22,7 +22,7 @@ alternative MurmurHash3
       import Murmur3.hash
       import cryptoPermits.permitNonCryptographicHashes
 
-      val seen = BloomFilter[Text](10_000, 0.01)
+      val seen = BloomFilter[Text](10_000, 0.01)[Murmur3]
       val cast = seen ++ List(t"Viola", t"Feste")
 ##
 ```

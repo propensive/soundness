@@ -66,9 +66,53 @@ object Optimizer:
     staging.Compiler.make(getClass.getClassLoader.nn)(using settings)
 
   // The same map, read through a perfect hash of its keys; or the map as it was, if it has
-  // too few entries to gain, its keys are not all texts, all `Int`s, all `Long`s or all
-  // `Char`s, or no perfect hash of them was found.
+  // too few entries to gain, or no perfect hash of its keys was found, or its keys are of no
+  // kind that has one. Those kinds are two. A map which keeps its keys by an exact
+  // `Discernible` of its own (an enumeration's, or a record's of one small field) is hashed by
+  // the word that instance gives each key. Any other map must have keys that are all texts,
+  // all `Int`s, all `Long`s or all `Char`s.
   def optimize[key, value](map: Map[key, value]): Map[key, value] =
+    val words = if Map.size(map) > 4 then Map.words(map) else null
+    if words == null then universal(map) else discerned(map, words)
+
+  // A map whose keys its own exact instance tells apart, by the words of those keys: a read
+  // asks the instance for its key's word, computes the slot, and compares two `Long`s.
+  private def discerned[key, value](map: Map[key, value], words: scala.Array[Long])
+  :   Map[key, value] =
+
+    val count = Map.size(map)
+    val hash = PerfectHash.search(words, 1)
+
+    if hash == null then map else
+      type Exact = Discernible.Exact[Any]
+
+      type Maker =
+        (scala.Array[Any], scala.Array[Long], Int, scala.Array[Int], Exact)
+        =>  PerfectMap.Discerned[Any, Any]
+
+      val compilation: java.util.concurrent.Callable[Maker] = () =>
+        given staging.Compiler = compiler
+
+        staging.run:
+          ' {
+              ( slots:  scala.Array[Any],
+                words:  scala.Array[Long],
+                count:  Int,
+                table:  scala.Array[Int],
+                policy: Exact ) =>
+                new PerfectMap.Discerned[Any, Any](slots, words, count, table, policy):
+                  def locate(word: Long, table: scala.Array[Int]): Int =
+                    ${PerfectMap.discerning(hash, 'word)('table)}
+            }
+
+      val make: Maker = worker.submit(compilation).nn.get().nn
+      val table: scala.Array[Int] = hash.table.asInstanceOf[scala.Array[Int]]
+
+      Map.discerned(map, hash.capacity): (slots, words, policy) =>
+        make(slots, words, count, table, policy.asInstanceOf[Exact])
+        . asInstanceOf[PerfectMap.Discerned[key, value]]
+
+  private def universal[key, value](map: Map[key, value]): Map[key, value] =
     val count = Map.size(map)
     val iterator = Set.iterator(Map.keys(map))
     val words = new scala.Array[Long](count)

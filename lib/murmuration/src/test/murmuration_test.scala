@@ -51,13 +51,21 @@ case class Suit(rank: Int)
 // takes from it is exercised as the hint it is rather than the promise it looks like.
 case class Miscounted(elements: List[Int], claim: Int)
 
+// Keys kept by an exact `Discernible`: an enumeration by its ordinal, a record by its one field.
+enum Play derives Discernible:
+  case Lear, Hamlet, Macbeth, Othello, Tempest, Cymbeline, Pericles
+
+case class Verse(number: Int) derives Discernible
+
+// An element which only its derived instance finds again, when its weight is not a number.
+case class Burden(pounds: Double) derives Discernible
+
 object Miscounted:
   given traversable: Miscounted is Traversable by Int =
     elements => Iterator.from(List.iterator(elements.elements))
 
   given reshapable: Miscounted is Reshapable.Stable by Int to List[Int] =
-    elements =>
-      List.from(Reshapable.build(elements, scala.collection.immutable.List.newBuilder[Int]))
+    elements => List.build[Int]: list => elements.each(list.add(_))
 
   given countable: Miscounted is Countable:
     def size(self: Miscounted): Int = self.claim
@@ -993,6 +1001,168 @@ object Tests extends Suite("collections", m"Murmuration tests"):
         val same = pairs.optimize
         (perfect(same), same == pairs)
       . assert(_ == (false, true))
+
+    suite(m"Maps optimized by a perfect hash of their keys' words"):
+      def discerned[key, value](map: Map[key, value]): Boolean =
+        map.stdlib.isInstanceOf[proscenium.PerfectMap.Discerned[?, ?]]
+
+      // Every play but the first and the last, so that the key whose word is zero is absent.
+      val acts: Map[Play, Int] = Map.build[Play, Int]: map =>
+        map(Play.Hamlet) = 5
+        map(Play.Macbeth) = 6
+        map(Play.Othello) = 7
+        map(Play.Tempest) = 8
+        map(Play.Cymbeline) = 9
+
+      val quick: Map[Play, Int] = acts.optimize
+
+      val verses: Map[Verse, Int] = Map.build[Verse, Int]: map =>
+        var number = 1
+
+        while number <= 300 do
+          map(Verse(number*7919 + 13)) = number*number
+          number += 1
+
+      test(m"an optimized map of enumeration keys is read by their words"):
+        discerned(quick)
+      . assert(_ == true)
+
+      test(m"an optimized map of enumeration keys finds every key"):
+        acts.all { entry => quick.at(entry(0)) == entry(1) }
+      . assert(_ == true)
+
+      test(m"an optimized map of enumeration keys finds no absent key"):
+        (quick.at(Play.Lear), quick.at(Play.Pericles), quick.defines(Play.Lear))
+      . assert(_ == (Unset, Unset, false))
+
+      test(m"an optimized map of enumeration keys equals its source"):
+        quick == acts && acts == quick && quick.size == 5
+      . assert(_ == true)
+
+      test(m"defining a key on a map optimized by words gives them all"):
+        val more = quick.define(Play.Lear, 4)
+        (more == acts.define(Play.Lear, 4), more.at(Play.Lear), quick.at(Play.Lear))
+      . assert(_ == (true, 4, Unset))
+
+      test(m"omitting a key from a map optimized by words leaves the rest"):
+        val fewer = quick.omit(Play.Hamlet)
+        (fewer == acts.omit(Play.Hamlet), fewer.at(Play.Hamlet), fewer.at(Play.Tempest))
+      . assert(_ == (true, Unset, 8))
+
+      test(m"a map of three hundred one-field records is optimized"):
+        val fast = verses.optimize
+
+        ( discerned(fast),
+          verses.all { entry => fast.at(entry(0)) == entry(1) },
+          fast.at(Verse(0)),
+          fast.at(Verse(14)),
+          fast == verses )
+      . assert(_ == (true, true, Unset, Unset, true))
+
+      test(m"a map of four enumeration keys is left as it was"):
+        discerned(acts.omit(Play.Hamlet).optimize)
+      . assert(_ == false)
+
+    suite(m"Shapes rebuilt by the instance of their elements"):
+      val nan = Burden(Double.NaN)
+
+      val burdens: Set[Burden] = Set.build[Burden]: set =>
+        set.add(nan)
+        set.add(Burden(1.0))
+        set.add(Burden(2.0))
+
+      val loads: Map[Burden, Int] = Map.build[Burden, Int]: map =>
+        map(nan) = 1
+        map(Burden(1.0)) = 2
+
+      test(m"a filtered set of derived elements is rebuilt by their instance"):
+        val kept = burdens.filter(_ != Burden(1.0))
+        (kept.has(nan), kept.has(Burden(1.0)), (kept :+ nan) == kept)
+      . assert(_ == (true, false, true))
+
+      test(m"a set remapped to derived elements is built by their instance"):
+        val made = Set(1.0, 2.0, Double.NaN).remap(Burden(_))
+        (made.has(nan), made.has(Burden(2.0)), made.has(Burden(3.0)))
+      . assert(_ == (true, true, false))
+
+      test(m"a list converted to a set of derived elements finds them again"):
+        val made = List(nan, Burden(1.0), nan).to[Set]
+        (made.has(nan), made.has(Burden(1.0)), made.has(Burden(2.0)))
+      . assert(_ == (true, true, false))
+
+      test(m"a filtered map of derived keys is rebuilt by their instance"):
+        val kept = loads.filter(_(1) < 2)
+        (kept.at(nan), kept.at(Burden(1.0)))
+      . assert(_ == (1, Unset))
+
+      test(m"pairs converted to a map of derived keys find them again"):
+        val made = List(nan -> 1, Burden(1.0) -> 2, nan -> 3).to[Map]
+        (made.at(nan), made.at(Burden(1.0)), made.at(Burden(2.0)))
+      . assert(_ == (3, 2, Unset))
+
+      test(m"a filtered list keeps its order"):
+        List(5, 3, 8, 1, 9, 2).filter(_ > 2)
+      . assert(_ == List(5, 3, 8, 9))
+
+      test(m"a filtered ledger keeps the order of its keys"):
+        Ledger(t"Lear" -> 80, t"Kent" -> 48, t"Edgar" -> 28).filter(_(1) < 60).to[List]
+      . assert(_ == List(t"Kent" -> 48, t"Edgar" -> 28))
+
+      test(m"a list of more elements than a buffer holds converts to an array"):
+        val array = List.range(0, 100).to[Array]
+        (array.length, array.to[List])
+      . assert(_ == (100, List.range(0, 100)))
+
+    suite(m"Shapes rebuilt in the table of their elements"):
+      def table(collection: Any): Text = collection.getClass.getSimpleName.nn.tt
+
+      val lines: List[Int] = List.range(1, 41)
+      val parts: List[Text] = List(t"Lear", t"Kent", t"Edgar", t"Edmund", t"Regan", t"Goneril")
+
+      test(m"a list of integers converts to an unboxed set"):
+        val made = lines.to[Set]
+        (table(made), made.size, made.has(17), made.has(41))
+      . assert(_ == (t"IntRoster", 40, true, false))
+
+      test(m"pairs of integers convert to an unboxed map"):
+        val made = lines.map { line => line -> line*line }.to[Map]
+        (table(made), made.size, made.at(7), made.at(41))
+      . assert(_ == (t"IntInt", 40, 49, Unset))
+
+      test(m"pairs keyed by integers convert to a map of unboxed keys"):
+        val made = parts.map { part => part.length -> part }.to[Map]
+        (table(made), made.at(5), made.at(3))
+      . assert(_ == (t"IntRef", t"Regan", Unset))
+
+      test(m"a filtered set of integers is rebuilt unboxed"):
+        val kept = lines.to[Set].filter(_%2 == 0)
+        (table(kept), kept.size, kept.has(18), kept.has(17))
+      . assert(_ == (t"IntRoster", 20, true, false))
+
+      test(m"a set of texts remapped to their lengths is built unboxed"):
+        val made = parts.to[Set].remap(_.length)
+        (table(made), made.size, made.has(7), made.has(3))
+      . assert(_ == (t"IntRoster", 4, true, false))
+
+      test(m"a filtered map of integers is rebuilt unboxed"):
+        val kept = lines.map { line => line -> line*line }.to[Map].filter(_(1) > 100)
+        (table(kept), kept.size, kept.at(11), kept.at(10))
+      . assert(_ == (t"IntInt", 30, 121, Unset))
+
+      test(m"elements grouped by an integer are kept under unboxed keys"):
+        val grouped = parts.group(_.length)
+        (table(grouped), grouped.at(4), grouped.at(6))
+      . assert(_ == (t"IntRef", List(t"Lear", t"Kent"), List(t"Edmund")))
+
+      test(m"a sequence of a union's cases converts to a set of the union"):
+        def gather(parts: (Int | Text)*): Set[Int | Text] = parts.to[Set]
+        val made = gather(1, t"Lear", 2)
+        (made.size, made.has(2), made.has(t"Lear"))
+      . assert(_ == (3, true, true))
+
+      test(m"a set of texts is still the generic table"):
+        table(parts.to[Set]) == t"IntRoster"
+      . assert(_ == false)
 
     suite(m"Maps fixed by a perfect hash of literal keys"):
       def perfect[key, value](map: Map[key, value]): Boolean =

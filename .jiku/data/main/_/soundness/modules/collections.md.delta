@@ -7,3 +7,53 @@ jiku 2 release
 @ 0 1 0 1560398611d876320127c4a3f9aa93f7
 + returns, and equal to any other map with the same entries, however that one was made. Filling
 + in place under a single owner is [checked mutation](../../philosophy/checked-mutation.md).
+
+@ 2 0 0 0760f91c80330d0e19d16f7d3bc825dc
++ `Set.build` does the same for a set, whose builder has `add`:
++
++ ```scala fuel
++ run
++ ##
++ val small = Set.build[Int]: set =>
++   set.add(2)
++   set.add(3)
++   set.add(2)
++
++ Out.println(small.inspect)
++ ```
++
+
+@ 0 4 0 19a2e7c904bbc8c21fc4f50eea81ea1d
++ Two keys of a map are the same key when they are equal. That is a policy, and `Map.build` and
++ `Set.build` take it from the context, as a `Discernible`: one instance which both says when two
++ keys are the same and hashes them. Equal keys must have equal hashes, or a map loses what was
++ put in it, and an instance cannot break that rule, because it cannot be written by hand. It is
++ derived from the type's fields, or made from projections of a value, and the equality and the
++ hash are both read from those same parts:
+
+@ 0 1 0 02dd9ca91ae00a201cfa040528094f11
++ ```scala fuel
++ run
++ ##
++ case class Scene(act: Int, number: Int) derives Discernible
++
++ val lines = Map.build[Scene, Int]: map =>
++   map(Scene(1, 1)) = 175
++   map(Scene(1, 2)) = 258
++
++ Out.println(lines.at(Scene(1, 2)).inspect)
++
++ val anyCase = Discernible.by[Text](_.lower.s)
++ Out.println(anyCase.equal(t"Lear", t"LEAR").inspect)
++ ```
++
++ A type with no instance of its own is compared by `==` and hashed by the ordinary hash.
++
++ One reason to choose another policy is to tell keys apart by *which object* they are. Notes
+
+@ 0 3 0 17fb96b8c8ccbb861d4748c903f75a57
++ text which is absent must still be compared with the one in its slot. A map whose keys have a
++ `Discernible` which gives each a single word, such as an enumeration's or that of `Scene`
++ above, is optimized through those words. A map of four entries or fewer, or one whose keys are
++ of no such kind and are not all texts, all `Int`s, all `Long`s or all `Char`s, is given back
++ as it was.

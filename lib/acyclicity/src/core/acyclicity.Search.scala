@@ -49,18 +49,24 @@ private[acyclicity] object Search:
   // chain from the revisited node to the top of the stack, closed by that node again. The
   // iteration order of `nodes` decides between equally valid orders, so an insertion-ordered
   // representation gives a stable one.
+  //
+  // The colours are two sets, filled in place: a node is white until it is `entered`, grey
+  // until it is `finished`, and black after. They are tables of the kind the graph's `shape`
+  // chooses, so the nodes of a graph of `Int`s are marked in a table of `Int`s.
   def topological[node](nodes: sc.Iterator[node], successors: node => sc.Iterator[node])
+    ( using shape: Map.Shape[node, Any] )
   :   Either[sci.List[node], sci.List[node]] =
 
-    val colour = scm.HashMap[node, Int]()            // absent white, 1 grey, 2 black
+    val entered: Set.Builder[node]^ = Set.allocate[node]()
+    val finished: Set.Builder[node]^ = Set.allocate[node]()
     val order = scm.ListBuffer[node]()
     val path = scm.ArrayBuffer[node]()               // the grey chain
     val pending = scm.ArrayBuffer[sc.Iterator[node]]()  // each grey node's unvisited successors
 
     boundary:
       nodes.foreach: start =>
-        if colour.getOrElse(start, 0) == 0 then
-          colour(start) = 1
+        if !entered.has(start) then
+          entered.add(start)
           path += start
           pending += successors(start)
 
@@ -71,38 +77,41 @@ private[acyclicity] object Search:
             if iterator.hasNext then
               val next = iterator.next()
 
-              colour.getOrElse(next, 0) match
-                case 0 =>
-                  colour(next) = 1
-                  path += next
-                  pending += successors(next)
-
-                case 1 =>
-                  val from = path.indexOf(next)
-                  break(Left(path.drop(from).toList :+ next))
-
-                case _ =>
-                  ()
+              if !entered.has(next) then
+                entered.add(next)
+                path += next
+                pending += successors(next)
+              else if !finished.has(next) then
+                val from = path.indexOf(next)
+                break(Left(path.drop(from).toList :+ next))
             else
-              val finished = path.remove(path.length - 1)
+              val done = path.remove(path.length - 1)
               pending.remove(pending.length - 1)
-              colour(finished) = 2
-              order += finished
+              finished.add(done)
+              order += done
 
       Right(order.toList)
 
   // Everything reachable from `start`, inclusive, by an iterative search with a visited set:
-  // total on cyclic input, and O(reach) in both time and stack.
-  def reachable[node](start: node, successors: node => sc.Iterator[node]): Set[node] =
-    val seen = scm.HashSet[node](start)
+  // total on cyclic input, and O(reach) in both time and stack. The visited set is the result:
+  // it is filled in place, in the table the graph's `shape` chooses, and frozen as it stands.
+  def reachable[node](start: node, successors: node => sc.Iterator[node])
+    ( using shape: Map.Shape[node, Any] )
+  :   Set[node] =
+
+    val seen: Set.Builder[node]^ = Set.allocate[node]()
+    seen.add(start)
     val stack = scm.ArrayBuffer[node](start)
 
     // Terminated by state: every node is pushed at most once, when first seen.
     while stack.nonEmpty do
       val next = stack.remove(stack.length - 1)
-      successors(next).foreach: child => if seen.add(child) then stack += child
+      successors(next).foreach: child =>
+        if !seen.has(child) then
+          seen.add(child)
+          stack += child
 
-    Set.from(seen)
+    Set.freeze(seen)
 
   // Every edge reversed, every node kept, in the nodes' own order.
   def transpose[node](nodes: sc.Iterator[node], successors: node => sc.Iterator[node])

@@ -66,6 +66,42 @@ object Array:
   // combinator internals the loop standard reserves `while` for.
   def empty[element: ClassTag]: Array[element]^{} = freeze(allocate[element](0))
 
+  // Allocate → mutate → freeze, for an array whose length is not known until it is filled:
+  // the block is lent an exclusive `Builder` to append to, and what it has appended comes
+  // back frozen, at exactly its length —
+  //     Array.gather[Int]: array =>
+  //       array.add(8)
+  // (`Array.build`, in gossamer, is the same for a length known beforehand: its block is lent
+  // the array itself.)
+  def gather[element: ClassTag](lambda: Builder[element]^ => Unit): Array[element]^{} =
+    val builder: Builder[element]^ = new Builder[element]()
+    lambda(builder)
+    builder.result()
+
+  // The array while it is being filled: a buffer which doubles when it is full. Only an
+  // exclusive reference can append to it, and the only one there is belongs to the block
+  // `gather` runs.
+  final class Builder[element: ClassTag] private[proscenium] () extends caps.Mutable:
+    private var buffer: Array[element]^ = allocate[element](16)
+    private var count: Int = 0
+
+    def size: Int = count
+
+    update def add(element: element): Unit =
+      if count == buffer.length then
+        val larger: Array[element]^ = allocate[element](count << 1)
+        System.arraycopy(buffer, 0, larger, 0, count)
+        buffer = larger
+
+      buffer(count) = element
+      count += 1
+
+    // A copy at the exact length, which is fresh, and so is frozen by `freeze`'s transfer.
+    private[proscenium] update def result(): Array[element]^{} =
+      val exact: Array[element]^ = allocate[element](count)
+      System.arraycopy(buffer, 0, exact, 0, count)
+      freeze(exact)
+
   def from[element: ClassTag](elements: IterableOnce[element]^): Array[element]^{} =
     // [construction-fresh] the iterator's fresh array is aliased by no writer
     unsafeFrozen(elements.iterator.toArray)

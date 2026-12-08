@@ -1,5 +1,44 @@
 jiku 2 language
 
+@ 0 5 0 04e6f34383ca815709ec674cc4bbd4d1
++ Un filtro calcola l'hash dei suoi elementi tramite il loro `Discernible`, la stessa istanza che
++ dice quando due di essi sono uguali, così un elemento che è stato aggiunto viene sempre ritrovato.
++ Al suo posto si può nominare un algoritmo di hash, come tipo. Un filtro si può riempire sul posto
++ finché è nuovo, e poi viene congelato. Un filtro congelato è [immutabile]: `+` e `++` danno un
++ nuovo filtro e lasciano invariato quello vecchio, così i filtri congelati si condividono e si
++ accumulano con la stessa sicurezza di qualsiasi altro valore.
+
+@ 0 2 0 04757a66ceb3cf0f03c1cd19ad461f6f
++ Qualsiasi cosa con un'istanza di `Discernible` può essere un elemento. Testo e numeri ne hanno
++ una, e una case class o un'enumerazione ne ottiene una con `derives Discernible`.
+
+@ 0 4 0 049886357040430d08690926b10e36a6
++ Ogni posizione di bit è derivata da due parole a 64 bit per l'elemento, `h₁` e `h₂`: la posizione
++ *i* è `h₁ + i·h₂`, modulo la dimensione dell'array di bit. È lo schema di doppio hashing che usa
++ anche Guava, e costa le due parole una volta per elemento, per quante posizioni servano.
+
+@ 0 4 0 0208d9fb5828a80a18143ad4f3731a40
++ A meno che non venga nominato un algoritmo, le due parole sono l'hash `Discernible` dell'elemento
++ con due semi fissi. Per produrle non viene allocato nulla, e questo è il modo più veloce di
++ riempire o interrogare un filtro. La stessa istanza decide quando due elementi sono uguali, così
++ elementi uguali impostano sempre gli stessi bit, qualunque uguaglianza l'istanza definisca.
++
++ Questi hash non sono crittografici, e non è promesso che restino gli stessi da una release
++ all'altra. Un filtro i cui elementi possono essere scelti da un avversario, o i cui bit vengono
++ memorizzati e riletti da altro codice, nomina invece un algoritmo di hash. L'algoritmo fa allora
++ parte del tipo del filtro, gli elementi devono essere
++ [digeribili](hashing.md#hashing-your-own-types), e le due parole sono i primi sedici byte di un
++ unico digest dell'elemento. Un algoritmo il cui digest è più corto, come un CRC, viene applicato
++ di nuovo con un contatore finché non si sono raccolti abbastanza byte. Due filtri sugli stessi
++ elementi concordano solo se concordano sull'algoritmo.
+
+@ 0 7 0 168de36351fd260d1dc2ce8f1a6a9f6f
++ `Murmur3`, il MurmurHash3 a 128 bit, è l'algoritmo che usano i filtri di Guava, e costa per
++ elemento circa un quinto del crittografico BLAKE3. Si sceglie nominandolo, dietro la stessa
++ [autorizzazione](hashing.md#fast-hashing) dei checksum:
+
+@ 0 4 0 05b57879a78d9ae6038ef3a74112e370
+
 @ 0 5 0 1051a6da44e5c1ce0b0491b70d5fd9e8
 + `freeze` consuma il filtro esclusivo, e il controllo di separazione del compilatore rifiuta
 + qualsiasi uso successivo di `filter`. Ciò che restituisce è la forma congelata, che può essere

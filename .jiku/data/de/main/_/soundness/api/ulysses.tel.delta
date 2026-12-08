@@ -1,5 +1,44 @@
 jiku 2 language
 
+@ 0 7 0 1cf56f545947859a17797b45a37c47df
++     Ein **Bloom-Filter**, `BloomFilter`, beantwortet die Frage „Könnte dieses Element hinzugefügt
++     worden sein?“ in wenigen Bits je Element, unabhängig von der Größe der Elemente: Ein `false`
++     ist immer richtig, und ein `true` ist richtig bis auf eine Falsch-Positiv-Rate, die beim Bau
++     des Filters festgelegt wird. Der Filter wird aus den beiden Zahlen gebaut, auf die es ankommt
++     — ungefähr wie viele Elemente er halten wird und welche Rate hinzunehmen ist —, und leitet
++     daraus die Größe seines Bit-Arrays und die Anzahl der Hash-Positionen ab. Ein Element wird
++     über sein `Discernible` gehasht, sofern kein Hash-Algorithmus als Typparameter genannt ist;
++     dann wird sein Hashwert wie jeder andere Hashwert aus `gastronomy` gebildet.
+
+@ 0 7 0 0a7d779f8d96f0e11f57204343151ce8
++     Die Bibliothek hat ein einziges Source-Set, `ulysses.core`, das für die JVM, Scala.js und
++     Scala Native kompiliert. `BloomFilter`, `Bibliography`, `Cadence` und `Palimpsest` werden in
++     das `soundness`-Umbrella exportiert. Es gibt kein Auswahlpaket; ein Filter hasht über das
++     `Discernible` seiner Elemente, sofern kein Hash-Algorithmus über den Typ genannt ist
++     (`BloomFilter[Text](n, p)[Blake3]`), mit einem `Hash`-Given im Geltungsbereich (`Blake3.hash`
++     oder ein Provider wie `providers.soundnessProvider`), und ein nicht kryptografischer
++     Algorithmus wie `Murmur3` oder `Crc32` braucht ein namentlich importiertes
++     `cryptoPermits.permitNonCryptographicHashes`.
+
+@ 0 4 0 195eedde5225dd1c1ba2daf135f553fc
++       Ein `BloomFilter[element, algorithm]` merkt sich allein als Bits, welche Elemente
++       hinzugefügt wurden. Zwei 64-Bit-Wörter für jedes Element, `h₁` und `h₂`, ergeben die
++       `#hashCount` Bitpositionen `(h₁ + i·h₂) mod #bitSize` (Double Hashing nach
++       Kirsch–Mitzenmacher, das Verfahren, das Guava verwendet). Das Hinzufügen eines Elements
++       setzt seine Positionen; `#hits` prüft sie.
+
+@ 0 8 0 16783854154625cd0fa64f1d201af94c
++       `algorithm` sagt, woher die Wörter kommen. Es ist `Discernible`, sofern kein anderer genannt
++       ist: Die Wörter sind zwei Hashes mit Seed aus dem `Discernible` des Elements, was nichts
++       alloziert, und da diese Instanz auch über die Gleichheit entscheidet, wird ein hinzugefügtes
++       Element immer gemeldet. Das Nennen eines Hash-Algorithmus
++       (`BloomFilter[Text](n, p)[Murmur3]`) nimmt die Wörter aus einem einzigen Hashwert des
++       Elements unter diesem Algorithmus, über `Digestible` aus `gastronomy`; ein Algorithmus,
++       dessen Hashwert kürzer als sechzehn Bytes ist, etwa ein CRC, wird unter einem Zähler erneut
++       angewandt, bis genug Bytes gesammelt sind. Zwei Filter über dieselben Elemente stimmen nur
++       überein, wenn sie im Algorithmus übereinstimmen, und ein Filter, dessen Bits aufbewahrt
++       werden, sollte einen nennen.
+
 @ 0 6 0 0450822459eee1f20f7aeabc1cecdbfb
 +       Ein Palimpsest kodiert `n` Hashes zu je `H` Bytes in `H + k_i + k_r·(n − 2) + 1` Bytes
 +       (oder `H + 1` für einen) statt in `H·n`, indem jeder Hash an dem Offset, den seine

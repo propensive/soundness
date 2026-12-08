@@ -10,8 +10,9 @@ A filter is constructed from the two numbers which actually matter: roughly how 
 it will hold, and the rate of false positives to tolerate. The size of the bit array and the
 number of hashes are worked out from them.
 
-Any [digestible](hashing.md#hashing-your-own-types) value can be added, and the hash algorithm
-is chosen as a type. A filter can be filled in place while it is new, and is then frozen. A
+A filter hashes its elements by their `Discernible`, the same instance which says when two of
+them are equal, so an element which was added is always found again. A hash algorithm can be
+named instead, as a type. A filter can be filled in place while it is new, and is then frozen. A
 frozen filter is [immutable]: `+` and `++` give a new filter and leave the old one unchanged, so
 frozen filters are shared and accumulated as safely as any other value.
 
@@ -53,8 +54,8 @@ val bloom = BloomFilter[Text](100, 0.001) + t"Hello world"
 val fuller = bloom ++ List(t"hello", t"world")
 ```
 
-Anything with a `Digestible` instance can be an element, including text, numbers and case
-classes, since elements enter the filter through the same hashing as everything else.
+Anything with a `Discernible` instance can be an element. Text and numbers have one, and a
+case class or an enumeration gets one with `derives Discernible`.
 
 An error rate which is not a probability does not compile:
 
@@ -99,20 +100,27 @@ guarantee which holds however the filter is filled.
 
 ### Where the bits come from
 
-The hash algorithm is part of the filter's type, and every bit position is derived from a
-single digest of the element. The digest's first two 64-bit words, `h₁` and `h₂`, give
-position *i* as `h₁ + i·h₂`, modulo the size of the bit array. This is the double-hashing
-scheme which Guava also uses, and it costs one digest for each element, however many positions
-are needed. An algorithm whose digest is shorter than sixteen bytes, such as a CRC, is applied
-again under a counter until enough bytes have been gathered.
+Every bit position is derived from two 64-bit words for the element, `h₁` and `h₂`: position
+*i* is `h₁ + i·h₂`, modulo the size of the bit array. This is the double-hashing scheme which
+Guava also uses, and it costs the two words once for each element, however many positions are
+needed.
 
-The algorithm in scope therefore decides the filter's behavior, and two filters over the same
-elements agree only if they agree on the algorithm.
+Unless an algorithm is named, the two words are the element's `Discernible` hash under two
+fixed seeds. Nothing is allocated to make them, and this is the fastest way to fill or query a
+filter. The same instance decides when two elements are equal, so equal elements always set
+the same bits, whatever equality the instance defines.
 
-A Bloom filter has no adversary to resist, only a distribution to spread, so the cryptographic
-BLAKE3 is more hash than it needs. `Murmur3`, the 128-bit MurmurHash3, costs about a fifth as
-much for each element, and is the algorithm which Guava's filters use. It is chosen by naming
-it, behind the same [permit](hashing.md#fast-hashing) as the checksums:
+Those hashes are not cryptographic, and are not promised to stay the same from one release to
+the next. A filter whose elements an adversary may choose, or whose bits are stored and read
+again by other code, names a hash algorithm instead. The algorithm is then part of the
+filter's type, the elements must be [digestible](hashing.md#hashing-your-own-types), and the
+two words are the first sixteen bytes of one digest of the element. An algorithm whose digest
+is shorter than that, such as a CRC, is applied again under a counter until enough bytes have
+been gathered. Two filters over the same elements agree only if they agree on the algorithm.
+
+`Murmur3`, the 128-bit MurmurHash3, is the algorithm which Guava's filters use, and costs
+about a fifth as much for each element as the cryptographic BLAKE3. It is chosen by naming it,
+behind the same [permit](hashing.md#fast-hashing) as the checksums:
 
 ```scala
 import cryptoPermits.permitNonCryptographicHashes

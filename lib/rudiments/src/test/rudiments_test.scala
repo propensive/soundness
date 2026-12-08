@@ -628,8 +628,7 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       . assert(_ == (true, false, 1))
 
       test(m"keys can be kept by an equality written for them"):
-        given Text is Equatable = Equatable(_.lower == _.lower)
-        given Text is Hashable = Hashable(_.lower.s.hashCode)
+        given Text is Discernible = Discernible.by[Text](_.lower.s)
 
         val map: Map[Text, Int] = Map.build[Text, Int]: map =>
           map(t"Viola") = 1

@@ -12,3 +12,64 @@ jiku 2 language
 + el momento en que `build` retorna, e igual a cualquier otro mapa con las mismas entradas, se
 + haya construido como se haya construido. Llenar en su sitio bajo un único dueño es la [mutación
 + comprobada](../../philosophy/checked-mutation.md).
+
+@ 0 1 0 1529ca81070c7220008cc9322e59131c
++ `Set.build` hace lo mismo para un conjunto, cuyo builder tiene `add`:
+
+% 2 1 0 00ec8420ad891cfe14765525c588a68b
+
+% 3 1 0 01ce04b3da0a1de412c576c70d08154f
+
+% 4 1 0 01f5631c3ac96ed10ca41e0e161d4649
+
+% 0 1 0 13cc4d34c9c877e912eb1a8a8f3677e0
+
+% 1 1 0 02f1ccae9820eff2088f85e06302ef43
+
+% 0 1 0 09c5d0340737790411e914a1ceb26d68
+
+% 1 1 0 02c8607e7513d2f0032665b089711f16
+
+% 0 1 0 073f3758ccb3231e19c380c3413b09c3
+
+% 1 1 0 010bf34298e79646053d36c7cef3d880
+
+@ 0 6 0 1a26aa0e1294b4ca183da05281fc426c
++ Dos claves de un mapa son la misma clave cuando son iguales. Eso es una política, y `Map.build` y
++ `Set.build` la toman del contexto, como un `Discernible`: una sola instancia que dice cuándo dos
++ claves son la misma y que además calcula su hash. Las claves iguales deben tener hashes iguales, o
++ un mapa pierde lo que se puso en él, y una instancia no puede romper esa regla, porque no se puede
++ escribir a mano. Se deriva de los campos del tipo, o se crea a partir de proyecciones de un valor,
++ y tanto la igualdad como el hash se leen de esas mismas partes:
+
+@ 0 21 0 0a2d3028b4780fed1cf50ee87fbe673c
++ ```scala fuel
++ run
++ ##
++ case class Scene(act: Int, number: Int) derives Discernible
++
++ val lines = Map.build[Scene, Int]: map =>
++   map(Scene(1, 1)) = 175
++   map(Scene(1, 2)) = 258
++
++ Out.println(lines.at(Scene(1, 2)).inspect)
++
++ val anyCase = Discernible.by[Text](_.lower.s)
++ Out.println(anyCase.equal(t"Lear", t"LEAR").inspect)
++ ```
++
++ Un tipo sin instancia propia se compara con `==` y su hash se calcula con el hash ordinario.
++
++ Un motivo para elegir otra política es distinguir las claves por *qué objeto* son. Las notas
++ adjuntas a los nodos de un árbol inmutable no deben fusionar dos nodos que resultan ser iguales, y
++ no conviene recorrer un nodo grande entero para calcular su hash en cada búsqueda.
++ `equalities.identityEquality` elige eso:
+
+@ 0 7 0 1bc7adc40807421f17f3b2fef44f9361
++ Donde más ayuda es en un mapa con claves numéricas, que se lee unas dos veces más deprisa. Un mapa
++ con claves de texto se lee más deprisa cuando sus claves suelen encontrarse, y más despacio cuando
++ no suelen encontrarse, ya que un texto ausente debe compararse aun así con el que ocupa su
++ posición. Un mapa cuyas claves tienen un `Discernible` que da a cada una una sola palabra, como el
++ de una enumeración o el de `Scene` más arriba, se optimiza a través de esas palabras. Un mapa de
++ cuatro entradas o menos, o uno cuyas claves no son de ninguna de esas clases y no son todas
++ textos, todas `Int`s, todas `Long`s o todas `Char`s, se devuelve tal como estaba.

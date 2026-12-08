@@ -11,3 +11,64 @@ jiku 2 language
 + başvuru tutmak bir derleme hatasıdır. Böylece map, `build` döndüğü andan itibaren değişmezdir ve
 + nasıl oluşturulmuş olursa olsun aynı girdilere sahip başka her map'e eşittir. Tek bir sahibin
 + elinde yerinde doldurmak [denetimli değişikliktir](../../philosophy/checked-mutation.md).
+
+@ 0 1 0 1529ca81070c7220008cc9322e59131c
++ `Set.build` aynısını, oluşturucusunda `add` bulunan bir küme için yapar:
+
+% 2 1 0 00ec8420ad891cfe14765525c588a68b
+
+% 3 1 0 01ce04b3da0a1de412c576c70d08154f
+
+% 4 1 0 01f5631c3ac96ed10ca41e0e161d4649
+
+% 0 1 0 13cc4d34c9c877e912eb1a8a8f3677e0
+
+% 1 1 0 02f1ccae9820eff2088f85e06302ef43
+
+% 0 1 0 09c5d0340737790411e914a1ceb26d68
+
+% 1 1 0 02c8607e7513d2f0032665b089711f16
+
+% 0 1 0 073f3758ccb3231e19c380c3413b09c3
+
+% 1 1 0 010bf34298e79646053d36c7cef3d880
+
+@ 0 6 0 1a26aa0e1294b4ca183da05281fc426c
++ Bir eşlemin iki anahtarı, eşit olduklarında aynı anahtardır. Bu bir politikadır; `Map.build` ile
++ `Set.build` onu bağlamdan, bir `Discernible` olarak alır: hem iki anahtarın ne zaman aynı olduğunu
++ söyleyen hem de onların karmasını alan tek bir örnek. Eşit anahtarların karmaları da eşit olmalıdır, yoksa bir eşlem
++ içine konulanı yitirir; bir örnek ise bu kuralı çiğneyemez, çünkü elle yazılamaz. Örnek,
++ türün alanlarından türetilir ya da bir değerin izdüşümlerinden oluşturulur ve eşitlik de
++ karma da aynı bu parçalardan okunur:
+
+@ 0 21 0 0a2d3028b4780fed1cf50ee87fbe673c
++ ```scala fuel
++ run
++ ##
++ case class Scene(act: Int, number: Int) derives Discernible
++
++ val lines = Map.build[Scene, Int]: map =>
++   map(Scene(1, 1)) = 175
++   map(Scene(1, 2)) = 258
++
++ Out.println(lines.at(Scene(1, 2)).inspect)
++
++ val anyCase = Discernible.by[Text](_.lower.s)
++ Out.println(anyCase.equal(t"Lear", t"LEAR").inspect)
++ ```
++
++ Kendine ait bir örneği olmayan bir tür `==` ile karşılaştırılır ve sıradan karmayla karmalanır.
++
++ Başka bir politika seçmenin bir nedeni, anahtarları *hangi nesne olduklarına* göre ayırt etmektir. Değişmez
++ bir ağacın düğümlerine iliştirilen notlar, rastlantı eseri eşit olan iki düğümü birleştirmemelidir
++ ve büyük bir düğümün karma değeri her aramada baştan sona hesaplanmamalıdır.
++ `equalities.identityEquality` bunu seçer:
+
+@ 0 7 0 1bc7adc40807421f17f3b2fef44f9361
++ En çok sayılarla anahtarlanmış bir map'e yarar; böyle bir map yaklaşık iki kat hızlı okunur. Metinle
++ anahtarlanmış bir map, anahtarları genellikle bulunduğunda daha hızlı, genellikle bulunmadığında ise daha
++ yavaş okunur, çünkü bulunmayan bir metnin yine de yuvasındakiyle karşılaştırılması gerekir. Anahtarlarının,
++ her birine tek bir sözcük veren bir `Discernible` örneği bulunan bir map (bir numaralandırmanınki ya da yukarıdaki
++ `Scene`'inki gibi) bu sözcükler üzerinden optimize edilir. Dört ya da daha az girdili bir map ya da anahtarları
++ böyle bir çeşitten olmayan ve hepsi metin, hepsi `Int`, hepsi `Long` ya da hepsi `Char` olmayan bir map
++ olduğu gibi geri verilir.

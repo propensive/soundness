@@ -12,3 +12,68 @@ jiku 2 language
 + `build` mengembalikan nilai, dan sama dengan map lain mana pun yang memiliki entri-entri yang sama,
 + bagaimanapun map itu dibuat. Pengisian di tempat di bawah pemilik tunggal adalah
 + [mutasi yang diperiksa](../../philosophy/checked-mutation.md).
+
+@ 0 1 0 1529ca81070c7220008cc9322e59131c
++ `Set.build` melakukan hal yang sama untuk sebuah set, yang builder-nya memiliki `add`:
+
+% 2 1 0 00ec8420ad891cfe14765525c588a68b
+
+% 3 1 0 01ce04b3da0a1de412c576c70d08154f
+
+% 4 1 0 01f5631c3ac96ed10ca41e0e161d4649
+
+% 0 1 0 13cc4d34c9c877e912eb1a8a8f3677e0
+
+% 1 1 0 02f1ccae9820eff2088f85e06302ef43
+
+% 0 1 0 09c5d0340737790411e914a1ceb26d68
+
+% 1 1 0 02c8607e7513d2f0032665b089711f16
+
+% 0 1 0 073f3758ccb3231e19c380c3413b09c3
+
+% 1 1 0 010bf34298e79646053d36c7cef3d880
+
+@ 0 6 0 1a26aa0e1294b4ca183da05281fc426c
++ Dua kunci sebuah map adalah kunci yang sama ketika keduanya sama. Itu adalah sebuah kebijakan, dan
++ `Map.build` serta `Set.build` mengambilnya dari konteks, sebagai sebuah `Discernible`: satu
++ instans yang sekaligus menyatakan kapan dua kunci sama dan melakukan hash atasnya. Kunci yang sama
++ harus memiliki hash yang sama, atau sebuah map kehilangan apa yang telah dimasukkan ke dalamnya,
++ dan sebuah instans tidak dapat melanggar aturan itu, karena instans tidak dapat ditulis dengan
++ tangan. Instans diturunkan dari field-field tipe itu, atau dibuat dari proyeksi-proyeksi sebuah
++ nilai, dan kesamaan serta hash-nya sama-sama dibaca dari bagian-bagian yang sama itu:
+
+@ 0 21 0 0a2d3028b4780fed1cf50ee87fbe673c
++ ```scala fuel
++ run
++ ##
++ case class Scene(act: Int, number: Int) derives Discernible
+
+@ 2 0 0 13b3010e43a9f6920185a7e5156d9c8e
++ val lines = Map.build[Scene, Int]: map =>
++   map(Scene(1, 1)) = 175
++   map(Scene(1, 2)) = 258
++
++ Out.println(lines.at(Scene(1, 2)).inspect)
++
++ val anyCase = Discernible.by[Text](_.lower.s)
++ Out.println(anyCase.equal(t"Lear", t"LEAR").inspect)
++ ```
++
++ Tipe yang tidak memiliki instans sendiri dibandingkan dengan `==` dan di-hash dengan hash biasa.
++
++ Salah satu alasan untuk memilih kebijakan lain adalah membedakan kunci berdasarkan *objek mana*
++ kunci itu. Catatan yang dilampirkan pada node-node pohon imutabel tidak boleh menggabungkan dua
++ node yang kebetulan sama, dan node yang besar tidak boleh di-hash seluruhnya pada setiap
++ pencarian. `equalities.identityEquality` memilih hal itu:
++
+
+@ 0 7 0 1bc7adc40807421f17f3b2fef44f9361
++ Fungsi ini paling membantu map yang kuncinya berupa bilangan, yang pembacaannya menjadi sekitar dua
++ kali lebih cepat. Map yang kuncinya berupa teks dibaca lebih cepat ketika kuncinya biasanya
++ ditemukan, dan lebih lambat ketika biasanya tidak, karena teks yang tidak ada tetap harus
++ dibandingkan dengan teks di slotnya. Map yang kuncinya memiliki `Discernible` yang memberi
++ masing-masing kunci satu word, seperti milik sebuah enumerasi atau milik `Scene` di atas,
++ dioptimalkan melalui word-word itu. Map dengan empat entri atau kurang, atau yang kuncinya bukan
++ dari jenis semacam itu dan tidak semuanya teks, semuanya `Int`, semuanya `Long`, atau semuanya
++ `Char`, dikembalikan apa adanya.

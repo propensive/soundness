@@ -1,0 +1,12 @@
+jiku 2 release
+
+@ 0 3 0 0ffbf3a65419c2040548e41b0311fa4a
++ A Bloom filter which names a hash algorithm takes every bit from a digest of an element, and
++ the hash which makes the digest comes from the context. The algorithm is also part of the
++ filter's type, so two filters made under different choices are not the same kind of value.
+
+@ 2 1 0 0196e2ef7d7d6b59010466383b7afdfc
++       val seen = BloomFilter[Text](10_000, 0.01)[Blake3]
+
+@ 2 1 0 11b014917de7a74f1a9349aeabbf09bc
++       val seen = BloomFilter[Text](10_000, 0.01)[Murmur3]

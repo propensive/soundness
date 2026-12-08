@@ -56,29 +56,36 @@ import prepositional.*
 // predecessors take a `Dysasymptotic.LinearScan`.
 object Dag:
   @targetName("fromEdges")
-  def apply[node](edges: (node, node)*): Dag[node] raises Dag.Error = Digraph(edges*).acyclic
+  def apply[node](edges: (node, node)*)(using Map.Shape[node, Any]): Dag[node] raises Dag.Error =
+    Digraph(edges*).acyclic
 
   // An explicit `Tactic` rather than `raises`: under separation checking a context-function
   // result would hide the (possibly capturing) `successors` parameter.
   // Each node with its successors; a successor given no entry of its own becomes a node.
   @targetName("fromPairs")
-  def apply[node, successors <: Set[node]](nodes: (node, successors)*): Dag[node] raises Dag.Error =
+  def apply[node, successors <: Set[node]](nodes: (node, successors)*)(using Map.Shape[node, Any])
+  :   Dag[node] raises Dag.Error =
+
     Digraph(nodes*).acyclic
 
   @targetName("fromNodes")
-  def apply[node](nodes: Set[node])(successors: node => Set[node])(using Tactic[Dag.Error])
+  def apply[node](nodes: Set[node])(successors: node => Set[node])
+    ( using Tactic[Dag.Error], Map.Shape[node, Any] )
   :   Dag[node] =
 
     Digraph(nodes)(successors).acyclic
 
   @targetName("fromAdjacency")
-  def apply[node](adjacency: Map[node, Set[node]]): Dag[node] raises Dag.Error =
+  def apply[node](adjacency: Map[node, Set[node]])(using Map.Shape[node, Any])
+  :   Dag[node] raises Dag.Error =
+
     Digraph(adjacency).acyclic
 
   // Acyclic by the topology's invariant, so no check; the caller gives up its handle.
   def apply[node](consume topology: Topology[node]^): Dag[node] = topology.snapshot
 
   private[acyclicity] def unchecked[node](adjacency: sci.VectorMap[node, sci.Set[node]])
+    ( using Map.Shape[node, Any] )
   :   Dag[node] =
 
     new Dag(adjacency)
@@ -146,8 +153,15 @@ object Dag:
       def map[node2](self: Dag[node], lambda: node => node2): Digraph[node2] =
         self.digraph.renamed(lambda)
 
+//
+// A graph carries the `Map.Shape` of its nodes, found where it was made: it chooses the tables
+// its searches mark their progress in, so that a graph of `Int`s is searched without a node
+// being hashed as an object. A graph made of other nodes — by `map`, or `flatMap` — has the
+// shape found for those, which in a method knowing them only as a type parameter is the
+// generic one.
 final class Dag[node] private[acyclicity]
-  ( private[acyclicity] val adjacency: sci.VectorMap[node, sci.Set[node]] ):
+  ( private[acyclicity] val adjacency: sci.VectorMap[node, sci.Set[node]] )
+  ( using private[acyclicity] val shape: Map.Shape[node, Any] ):
 
   private[acyclicity] lazy val transpose: sci.VectorMap[node, sci.Set[node]] =
     Search.transpose(adjacency.keysIterator, adjacency(_).iterator)
@@ -190,6 +204,12 @@ final class Dag[node] private[acyclicity]
     if from == to || Set.has(Search.reachable(to, adjacency.getOrElse(_, sci.Set()).iterator), from)
     then abort(Dag.Error(Dag.Error.Reason.Cyclic))
     else new Dag(including(to).adjacency.updated(from, adjacency.getOrElse(from, sci.Set()) + to))
+
+  // Renames the nodes, answering a `Digraph`, since two nodes may merge into a cycle. A method
+  // here as well as the `Mappable` instance, for the reason `Digraph#map` gives: it takes the
+  // shape of the new nodes' table where the call is written.
+  def map[node2](lambda: node => node2)(using Map.Shape[node2, Any]): Digraph[node2] =
+    digraph.renamed(lambda)
 
   @targetName("addEdge")
   infix def + (edge: (node, node)): Digraph[node] = digraph + edge
@@ -235,7 +255,7 @@ final class Dag[node] private[acyclicity]
 
   // Substitutes a graph for each node: the nodes of `lambda(a)` point at every node of
   // `lambda(b)` for each edge `a -> b`, and at their own successors within `lambda(a)`.
-  def flatMap[node2](lambda: node => Dag[node2]): Digraph[node2] =
+  def flatMap[node2](lambda: node => Dag[node2])(using Map.Shape[node2, Any]): Digraph[node2] =
     val builder = scm.LinkedHashMap[node2, sci.Set[node2]]()
 
     adjacency.foreach: (node, targets) =>

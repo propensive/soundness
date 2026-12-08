@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 3 0 1107cf252da2731a10426b0b6af543b0
++ Ein Bloom-Filter, der einen Hash-Algorithmus nennt, nimmt jedes Bit aus einem Hashwert eines
++ Elements, und der Hash, der den Hashwert erzeugt, stammt aus dem Kontext. Der Algorithmus ist auch
++ Teil des Typs des Filters, daher sind zwei Filter, die unter verschiedenen Entscheidungen erzeugt
++ wurden, nicht dieselbe Art von Wert.
+
+% 0 1 0 119ddf14cec2d778068dd3e29cc1c010
+
+% 0 1 0 1024e182fb790aaa10f25ecc13c1622d

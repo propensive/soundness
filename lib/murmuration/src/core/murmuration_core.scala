@@ -32,8 +32,6 @@
                                                                                                   */
 package murmuration
 
-import scala.collection.immutable as sci
-
 import prepositional.*
 
 // `collection.has(value)` (value membership) for any `collection` that is `Inclusive`; the queried
@@ -68,12 +66,12 @@ extension [self](self: self)(using traversable: self is Traversable)
   // `subsumes` tests whether `subsequence` occurs as a contiguous run of elements within `self` — a
   // substring, for `Text`. The empty subsequence is always present.
   def subsumes(subsequence: self): Boolean =
-    val whole = Reshapable.build(traversable.traverse(self), sci.Vector.newBuilder)
-    val part  = Reshapable.build(traversable.traverse(subsequence), sci.Vector.newBuilder)
-    val last  = whole.length - part.length
+    val whole = Array.gather[Any]: array => traversable.traverse(self).each(array.add(_))
+    val part = Array.gather[Any]: array => traversable.traverse(subsequence).each(array.add(_))
+    val last = whole.length - part.length
 
-    part.isEmpty || whole.indices.exists: start =>
-      start <= last && part.indices.forall: offset => whole(start + offset) == part(offset)
+    part.length == 0 || scala.Range.inclusive(0, last).exists: start =>
+      scala.Range(0, part.length).forall: offset => whole(start + offset) == part(offset)
 
   // The preferred name for monadic binding at explicit call sites; `flatMap` (below) is the same
   // operation, retained solely because `for`-comprehensions desugar to that name.
@@ -155,12 +153,22 @@ extension [self](self: self)(using traversable: self is Traversable)
     reshapable.reshape(traversable.traverse(self).zip(thatTraversable.traverse(that)))
 
   // Each group is rebuilt in the source's own shape.
-  def group[key, result](lambda: traversable.Operand => key)
+  inline def group[key, result](lambda: traversable.Operand => key)
     ( using reshapable: self is Reshapable by traversable.Operand to result )
   :   Map[key, result] =
 
+    grouped[key, result](lambda)(using reshapable, scala.compiletime.summonInline[Map.Shape[key, result]])
+
+  // `group`, with the shape of its map: found by `group` once its types are decided.
+  def grouped[key, result](lambda: traversable.Operand => key)
+    ( using reshapable: self is Reshapable by traversable.Operand to result,
+            shape:      Map.Shape[key, result] )
+  :   Map[key, result] =
+
     val groups =
-      Reshapable.build(traversable.traverse(self), sci.List.newBuilder).groupBy(lambda)
+      List.build[traversable.Operand]: list => traversable.traverse(self).each(list.add(_))
+      . stdlib
+      . groupBy(lambda)
 
     Map.build[key, result]: map =>
       groups.foreachEntry: (key, elements) =>
@@ -216,12 +224,9 @@ extension [self](self: self)(using traversable: self is Traversable)
     ( using reshapable: self is Reshapable.Stable by traversable.Operand to result )
   :   List[result] =
 
-    val builder = sci.List.newBuilder[result]
-
-    traversable.traverse(self).batched(size).each: chunk =>
-      builder += reshapable.reshape(Iterator.from(List.iterator(chunk)))
-
-    List.from(builder.result())
+    List.build[result]: list =>
+      traversable.traverse(self).batched(size).each: chunk =>
+        list.add(reshapable.reshape(Iterator.from(List.iterator(chunk))))
 
 // The choice of sorting algorithm, imported by name to make it. Only one may be in scope: two
 // would make every `sorted` and `order` ambiguous, which is the intended way of saying that a

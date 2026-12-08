@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 2 0 0706fe2d0b09703c09bb327eb9b09370
++ 요소는 자신의 `Discernible`을 거쳐 블룸 필터에 들어가며, case 클래스는 필드로부터 이를 파생합니다.
++ 따라서 새 타입의 필터를 만들 때 그 타입을 위해 작성할 것은 단어 하나뿐입니다.
+
+@ 0 2 0 09f3597285024fd008454e5cf188408f
++   label 직접 정의한 타입의 필터
++   highlight derives Discernible  세 필드를 거쳐 해시되고 비교됨
+
+% 0 1 0 13c5bfa7dd0cc9cb16bc7df0f76f6ef4
+
+@ 0 2 0 142a9fa979adcc0b1b8825c0270c02fa
++ [다른 방식으로 구별되는
++ 키](../../soundness/modules/collections.md#keys-told-apart-another-way)에서 `Discernible`이
++ 무엇인지, 그리고 그 해시가 왜 그 동등성과 어긋날 수 없는지 설명합니다.

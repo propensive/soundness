@@ -1,5 +1,39 @@
 jiku 2 language
 
+@ 0 7 0 1cf56f545947859a17797b45a37c47df
++     Bir **Bloom filtresi**, `BloomFilter`, "bu eleman eklenmiş olabilir mi?" sorusunu, elemanların boyutu ne olursa olsun
++     eleman başına birkaç bitle yanıtlar: bir `false` her zaman doğrudur, bir `true` ise
++     filtre kurulurken sabitlenen bir yanlış pozitif oranı dışında doğrudur. Filtre, önemli olan
++     iki sayıdan kurulur (yaklaşık kaç eleman tutacağı ve katlanılacak oran)
++     ve bit dizisi boyutunu ve karma konumu sayısını bunlardan türetir. Bir eleman,
++     tür parametresi olarak bir karma algoritması adlandırılmadıkça `Discernible` örneğiyle karmalanır;
++     adlandırıldığında ise diğer her `gastronomy` özeti gibi özetlenir.
+
+@ 0 7 0 0a7d779f8d96f0e11f57204343151ce8
++     Kütüphanenin JVM, Scala.js ve Scala Native için derlenen tek bir kaynak kümesi vardır:
++     `ulysses.core`. `BloomFilter`, `Bibliography`, `Cadence` ve `Palimpsest`,
++     `soundness` şemsiye modülüne dışa aktarılır. Seçim paketi yoktur; bir filtre, türle bir karma algoritması
++     adlandırılmadıkça (`BloomFilter[Text](n, p)[Blake3]`) elemanlarının `Discernible` örneğiyle karmalar;
++     adlandırma, kapsamdaki bir `Hash` given'ı ile yapılır (`Blake3.hash` ya da
++     `providers.soundnessProvider` gibi bir sağlayıcı) ve `Murmur3` ya da `Crc32` gibi kriptografik olmayan bir algoritma
++     `cryptoPermits.permitNonCryptographicHashes` given'ının adıyla içe aktarılmasını gerektirir.
+
+@ 0 4 0 195eedde5225dd1c1ba2daf135f553fc
++       Bir `BloomFilter[element, algorithm]`, hangi elemanların eklendiğini yalnızca bitlerle hatırlar. Her
++       eleman için iki 64 bitlik sözcük, `h₁` ve `h₂`, `#hashCount` bit konumunu
++       `(h₁ + i·h₂) mod #bitSize` olarak verir (Kirsch–Mitzenmacher çift karmalama, Guava'nın kullandığı şema).
++       Bir eleman eklemek onun konumlarını ayarlar; `#hits` onları denetler.
+
+@ 0 8 0 16783854154625cd0fa64f1d201af94c
++       `algorithm`, sözcüklerin nereden geldiğini söyler. Başka biri adlandırılmadıkça `Discernible` olur:
++       sözcükler, elemanın `Discernible` örneğinden gelen iki tohumlu karmadır; bu hiçbir şey ayırmaz
++       ve eşitliğe de aynı örnek karar verdiğinden, eklenmiş bir eleman her zaman
++       bildirilir. Bir karma algoritması adlandırmak (`BloomFilter[Text](n, p)[Murmur3]`), sözcükleri
++       elemanın o algoritma altındaki tek bir özetinden, `gastronomy` kütüphanesinin `Digestible` tür sınıfı aracılığıyla alır;
++       özeti on altı bayttan kısa olan bir algoritma, örneğin bir CRC, yeterli bayt toplanana dek bir sayaçla
++       yeniden uygulanır. Aynı elemanlar üzerindeki iki filtre ancak
++       algoritmada anlaşırlarsa uyuşur ve bitleri saklanan bir filtre bir algoritma adlandırmalıdır.
+
 @ 0 6 0 0450822459eee1f20f7aeabc1cecdbfb
 +       Bir palimpsest, her biri `H` bayt olan `n` karmayı, `H·n` yerine `H + k_i + k_r·(n − 2) + 1` baytta
 +       (tek karma için `H + 1`) kodlar; bunu her karmayı, `Cadence` değerinin verdiği konumda ortak bir gövdeye

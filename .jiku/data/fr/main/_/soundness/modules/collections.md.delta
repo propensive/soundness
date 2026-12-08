@@ -12,3 +12,66 @@ jiku 2 language
 + immuable dès que `build` rend la main, et égale à toute autre map ayant les mêmes entrées, de
 + quelque façon que celle-ci ait été créée. Le remplissage sur place sous un unique propriétaire
 + est la [mutation contrôlée](../../philosophy/checked-mutation.md).
+
+@ 0 1 0 1529ca81070c7220008cc9322e59131c
++ `Set.build` fait de même pour un ensemble, dont le constructeur possède `add` :
+
+% 2 1 0 00ec8420ad891cfe14765525c588a68b
+
+% 3 1 0 01ce04b3da0a1de412c576c70d08154f
+
+% 4 1 0 01f5631c3ac96ed10ca41e0e161d4649
+
+% 0 1 0 13cc4d34c9c877e912eb1a8a8f3677e0
+
+% 1 1 0 02f1ccae9820eff2088f85e06302ef43
+
+% 0 1 0 09c5d0340737790411e914a1ceb26d68
+
+% 1 1 0 02c8607e7513d2f0032665b089711f16
+
+% 0 1 0 073f3758ccb3231e19c380c3413b09c3
+
+% 1 1 0 010bf34298e79646053d36c7cef3d880
+
+@ 0 6 0 1a26aa0e1294b4ca183da05281fc426c
++ Deux clés d'une map sont la même clé lorsqu'elles sont égales. C'est une politique, et `Map.build`
++ et `Set.build` la prennent dans le contexte, sous la forme d'un `Discernible` : une seule instance
++ qui, à la fois, dit quand deux clés sont la même et les hache. Des clés égales doivent avoir des
++ hachages égaux, sans quoi une map perd ce qu'on y a mis, et une instance ne peut pas enfreindre
++ cette règle, parce qu'elle ne peut pas être écrite à la main. Elle est dérivée des champs du type,
++ ou construite à partir de projections d'une valeur, et l'égalité comme le hachage sont lus dans
++ ces mêmes parties :
+
+@ 0 21 0 0a2d3028b4780fed1cf50ee87fbe673c
++ ```scala fuel
++ run
++ ##
++ case class Scene(act: Int, number: Int) derives Discernible
++
++ val lines = Map.build[Scene, Int]: map =>
++   map(Scene(1, 1)) = 175
++   map(Scene(1, 2)) = 258
++
++ Out.println(lines.at(Scene(1, 2)).inspect)
++
++ val anyCase = Discernible.by[Text](_.lower.s)
++ Out.println(anyCase.equal(t"Lear", t"LEAR").inspect)
++ ```
++
++ Un type sans instance qui lui soit propre est comparé par `==` et haché par le hachage ordinaire.
++
++ Une raison de choisir une autre politique est de distinguer les clés selon *l'objet* qu'elles
++ sont. Des notes attachées aux nœuds d'un arbre immuable ne doivent pas confondre deux nœuds qui se
++ trouvent être égaux, et un gros nœud ne devrait pas être haché de bout en bout à chaque recherche.
++ `equalities.identityEquality` fait ce choix :
+
+@ 0 7 0 1bc7adc40807421f17f3b2fef44f9361
++ Ce traitement profite surtout à une map dont les clés sont des nombres, qui se lit environ deux
++ fois plus vite. Une map dont les clés sont des textes se lit plus vite quand ses clés sont
++ généralement trouvées, et plus lentement quand elles ne le sont généralement pas, car un texte
++ absent doit tout de même être comparé à celui de son emplacement. Une map dont les clés ont un
++ `Discernible` qui donne à chacune un seul mot, comme celui d'une énumération ou celui de `Scene`
++ ci-dessus, est optimisée au moyen de ces mots. Une map de quatre entrées ou moins, ou dont les
++ clés ne sont d'aucun genre de cette sorte et ne sont pas toutes des textes, toutes des `Int`s,
++ toutes des `Long`s ou toutes des `Char`s, est rendue telle quelle.

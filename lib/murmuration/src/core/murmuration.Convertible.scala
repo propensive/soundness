@@ -32,7 +32,6 @@
                                                                                                   */
 package murmuration
 
-import scala.collection.immutable as sci
 import scala.collection.immutable.IndexedSeq
 import scala.reflect.ClassTag
 
@@ -46,19 +45,48 @@ import prepositional.*
 object Convertible:
   given list: [self] => (traversable: self is Traversable)
   =>  self is Convertible in List to List[traversable.Operand] =
-    self => List.from(Reshapable.build(traversable.traverse(self), sci.List.newBuilder))
+    self => List.build[traversable.Operand]: list => traversable.traverse(self).each(list.add(_))
 
-  given set: [self] => (traversable: self is Traversable)
+  // Filled in place through `Set.build`, by the `Discernible` found for the elements, and in
+  // the table their `Map.Shape` chooses: an unboxed one for a set of `Int`s, say.
+  //
+  // The shape is summoned when the given is inlined, and is not a parameter of it. A shape is
+  // chosen by the element type, so a search for one has to settle that type, and it is made
+  // while `to`, which is transparent, is still working out its result: as a parameter, it
+  // left `to[Set]` of a sequence whose element type is a union with no type the compiler
+  // could state for its result. By the time the given is inlined, every type is decided.
+  inline given set: [self]
+  =>  ( traversable: self is Traversable )
+  =>  ( discernible: traversable.Operand is Discernible )
   =>  self is Convertible in Set to Set[traversable.Operand] =
-    self => Set.from(Reshapable.build(traversable.traverse(self), sci.Set.newBuilder))
+    gathered[self, traversable.Operand]
+      ( traversable,
+        discernible,
+        scala.compiletime.summonInline[Map.Shape[traversable.Operand, Any]] )
+
+  def gathered[self, element]
+    ( traversable:  self is Traversable by element,
+      discernible:  element is Discernible,
+      shape:        Map.Shape[element, Any] )
+  :   self is Convertible in Set to Set[element] =
+
+    self =>
+      Set.build[element] { set => traversable.traverse(self).each(set.add(_)) }
+        ( using discernible, shape )
 
   given sequence: [self] => (traversable: self is Traversable)
   =>  self is Convertible in Sequence to Sequence[traversable.Operand] =
-    self => Sequence.from(Reshapable.build(traversable.traverse(self), sci.Vector.newBuilder))
+    self =>
+      Sequence.build[traversable.Operand]: sequence =>
+        traversable.traverse(self).each(sequence.add(_))
 
   given indexedSeq: [self] => (traversable: self is Traversable)
   =>  self is Convertible in IndexedSeq to IndexedSeq[traversable.Operand] =
-    self => Reshapable.build(traversable.traverse(self), IndexedSeq.newBuilder)
+    self =>
+      val sequence = Sequence.build[traversable.Operand]: sequence =>
+        traversable.traverse(self).each(sequence.add(_))
+
+      sequence.stdlib
 
   given chain: [self] => (traversable: self is Traversable)
   =>  self is Convertible in Chain to Chain[traversable.Operand] =
@@ -66,15 +94,31 @@ object Convertible:
 
   // Filled in place through `Map.build`, so five entries or more become a flat hash table
   // rather than a persistent tree; a later pair with the same key replaces an earlier one.
-  given map: [self, key, value] => (traversable: self is Traversable by (key, value))
+  // The keys' `Discernible` is sought after the traversal, which is what decides `key`, and
+  // the `Map.Shape` when the given is inlined, as the set's is, so that it is found for the
+  // types the map will really have.
+  inline given map: [self, key, value]
+  =>  ( traversable: self is Traversable by (key, value) )
+  =>  ( discernible: key is Discernible )
   =>  self is Convertible in Map to Map[key, value] =
+    filled[self, key, value]
+      ( traversable, discernible, scala.compiletime.summonInline[Map.Shape[key, value]] )
+
+  def filled[self, key, value]
+    ( traversable:  self is Traversable by (key, value),
+      discernible:  key is Discernible,
+      shape:        Map.Shape[key, value] )
+  :   self is Convertible in Map to Map[key, value] =
+
     self =>
-      Map.build[key, value]: map =>
-        traversable.traverse(self).each: pair => map(pair(0)) = pair(1)
+      Map.build[key, value] { map => traversable.traverse(self).each { pair => map(pair(0)) = pair(1) } }
+        ( using discernible, shape )
 
   given ledger: [self, key, value] => (traversable: self is Traversable by (key, value))
   =>  self is Convertible in Ledger to Ledger[key, value] =
-    self => Ledger.from(Reshapable.build(traversable.traverse(self), sci.VectorMap.newBuilder))
+    self =>
+      Ledger.build[key, value]: ledger =>
+        traversable.traverse(self).each: pair => ledger(pair(0)) = pair(1)
 
   // The Java boundary: `xs.to[java.util.List]` builds the platform collection directly from
   // the traversal, so native collections cross into Java APIs with no stdlib bridge at the
@@ -94,8 +138,8 @@ object Convertible:
   =>  ( tag: ClassTag[traversable.Operand] )
   =>  self is Convertible in Array to (Array[traversable.Operand]^{}) =
     self =>
-      val list = Reshapable.build(traversable.traverse(self), sci.List.newBuilder)
-      Array.unsafeFrozen(list.toArray(using tag))
+      given ClassTag[traversable.Operand] = tag
+      Array.gather[traversable.Operand]: array => traversable.traverse(self).each(array.add(_))
 
 trait Convertible extends Typeclass.Pure, Resultant:
   type Form <: AnyKind

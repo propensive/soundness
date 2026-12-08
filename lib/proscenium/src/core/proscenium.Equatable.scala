@@ -32,36 +32,55 @@
                                                                                                   */
 package proscenium
 
-// When two keys of a `Map` are the same key: with `Hashable`, the policy a map keeps its keys
-// by (see there). The instance found for any type, unless another is chosen, is the universal
-// one, `==`.
+// When two values are the same. `Discernible` extends it with a hash which agrees, and is what
+// a `Map` keeps its keys by; an `Equatable` alone serves whatever compares and never hashes.
+// The instance found for any type, unless another is given for it, is the universal one.
 object Equatable:
-  // One instance for every type: it reads nothing of the type it is asked for.
-  object Universal extends Equatable:
-    type Self = Any
-    def equal(left: Any, right: Any): Boolean = left == right
+  // One instance for every type, which reads nothing of the type it is asked for: `==`, and
+  // `##`, the equality and the hash the standard library's maps use. It is taken on trust
+  // that the two agree for the type, as the language requires of every `equals` and
+  // `hashCode`.
+  object Universal extends Discernible.Derived[Any]:
+    def digest(value: Any): Long = value.##.toLong
+    def hash(value: Any): Long = Discernible.finish(value.##.toLong)
 
-  given universal: [value] => (value is Equatable) = Universal.asInstanceOf[value is Equatable]
+    def hash(value: Any, seed: Long): Long =
+      Discernible.finish(Discernible.step(seed, value.##.toLong))
+
+    def equal(left: Any, right: Any): Boolean = left == right
+    def residual(left: Any, right: Any): Boolean = left == right
+    private[proscenium] override def native: Boolean = true
+
+  // Typed as a `Discernible`, and not as the `Equatable` it also is: an instance given for a
+  // type is then chosen over this one whichever of the two is asked for, where a universal
+  // `Equatable` would be ambiguous with every `Discernible` given in a companion.
+  given universal: [value] => (value is Discernible) =
+    Universal.asInstanceOf[value is Discernible]
 
   def apply[value](lambda: (value, value) -> Boolean): value is Equatable = new Equatable:
     type Self = value
     def equal(left: value, right: value): Boolean = lambda(left, right)
 
-  // Keys told apart by which object they are, and not by what they contain: two structurally
+  // Values told apart by which object they are, and not by what they contain: two structurally
   // equal values in different places stay distinct, and a large value is never hashed through.
-  // It is both halves of the policy at once, so that one import chooses it.
-  object Identity extends Hashable, Equatable:
-    type Self = AnyRef
-    def hash(value: AnyRef): Int = System.identityHashCode(value)
+  // An identity hash differs from one run to the next, so these keys have no perfect map.
+  object Identity extends Discernible.Derived[AnyRef]:
+    def digest(value: AnyRef): Long = System.identityHashCode(value).toLong
+    def hash(value: AnyRef): Long = Discernible.finish(System.identityHashCode(value).toLong)
+
+    def hash(value: AnyRef, seed: Long): Long =
+      Discernible.finish(Discernible.step(seed, System.identityHashCode(value).toLong))
+
     def equal(left: AnyRef, right: AnyRef): Boolean = left eq right
+    def residual(left: AnyRef, right: AnyRef): Boolean = left eq right
 
 trait Equatable extends scala.caps.Pure:
   type Self
   def equal(left: Self, right: Self): Boolean
 
-// The policies a map's keys can be kept by, other than the universal `==` and `##`: each is
+// The policies a map's keys can be kept by, other than the one found for their type: each is
 // imported by name where a map is built.
 package equalities:
   // By reference: `eq`, and the identity hash.
-  given identityEquality: [key <: AnyRef] => (key is (Hashable & Equatable)) =
-    Equatable.Identity.asInstanceOf[key is (Hashable & Equatable)]
+  given identityEquality: [key <: AnyRef] => (key is Discernible) =
+    Equatable.Identity.asInstanceOf[key is Discernible]

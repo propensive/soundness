@@ -1,5 +1,45 @@
 jiku 2 language
 
+@ 0 7 0 1cf56f545947859a17797b45a37c47df
++     Un **filtre de Bloom**, `BloomFilter`, répond à « cet élément a-t-il pu être ajouté ? » en
++     quelques bits par élément, quelle que soit la taille des éléments : un `false` est toujours
++     juste, et un `true` est juste sauf pour un taux de faux positifs fixé à la construction du
++     filtre. Le filtre est construit à partir des deux nombres qui comptent — à peu près combien
++     d'éléments il contiendra, et le taux à tolérer — et en déduit la taille de son tableau de bits
++     et le nombre de ses positions de hachage. Un élément est haché par son `Discernible`, à moins
++     qu'un algorithme de hachage ne soit nommé comme paramètre de type, auquel cas il est condensé
++     comme n'importe quel autre condensé de `gastronomy`.
+
+@ 0 7 0 0a7d779f8d96f0e11f57204343151ce8
++     La bibliothèque a un unique ensemble de sources, `ulysses.core`, qui compile pour la JVM,
++     Scala.js et Scala Native. `BloomFilter`, `Bibliography`, `Cadence` et `Palimpsest` sont
++     exportés dans le package parapluie `soundness`. Il n'y a pas de package de choix ; un filtre
++     hache par le `Discernible` de ses éléments à moins qu'un algorithme de hachage ne soit nommé
++     par type (`BloomFilter[Text](n, p)[Blake3]`), avec un given `Hash` dans la portée
++     (`Blake3.hash`, ou un fournisseur tel que `providers.soundnessProvider`), et un algorithme non
++     cryptographique tel que `Murmur3` ou `Crc32` requiert
++     `cryptoPermits.permitNonCryptographicHashes` importé par son nom.
+
+@ 0 5 0 1d1ceddb5713afc61956595b593e6081
++   detail
++       Un `BloomFilter[element, algorithm]` retient quels éléments ont été ajoutés uniquement sous
++       forme de bits. Deux mots de 64 bits pour chaque élément, `h₁` et `h₂`, donnent les
++       `#hashCount` positions de bits `(h₁ + i·h₂) mod #bitSize` (le double hachage de
++       Kirsch–Mitzenmacher, le schéma qu'utilise Guava). Ajouter un élément active ses positions ;
++       `#hits` les vérifie.
+
+@ 0 8 0 16783854154625cd0fa64f1d201af94c
++       `algorithm` dit d'où viennent les mots. C'est `Discernible` à moins qu'un autre ne soit
++       nommé : les mots sont deux hachages à graine tirés du `Discernible` de l'élément, ce qui
++       n'alloue rien, et puisque cette instance décide aussi de l'égalité, un élément qui a été
++       ajouté est toujours signalé. Nommer un algorithme de hachage
++       (`BloomFilter[Text](n, p)[Murmur3]`) tire les mots d'un unique condensé de l'élément sous
++       cet algorithme, via la classe de types `Digestible` de `gastronomy` ; un algorithme dont le
++       condensé fait moins de seize octets, tel qu'un CRC, est réappliqué avec un compteur jusqu'à
++       ce que suffisamment d'octets soient réunis. Deux filtres sur les mêmes éléments ne
++       concordent que s'ils concordent sur l'algorithme, et un filtre dont on conserve les bits
++       devrait en nommer un.
+
 @ 0 7 0 13cdf2982b34b514012693f05fe8429b
 +   detail
 +       Un palimpseste encode `n` hachages de `H` octets chacun en `H + k_i + k_r·(n − 2) + 1`

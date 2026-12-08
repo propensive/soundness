@@ -287,7 +287,7 @@ trait protointernal extends caps.Pure:
     recur(units.dimensions, units, init)
 
 
-  def collectUnits[units <: Measure: Lucid](using Quotes): Term of proscenium.Map[Text, Int] =
+  def collectUnits[units <: Measure: Lucid]: Macro[proscenium.Map[Text, Int]] =
     def recur(term: Term of proscenium.Map[Text, Int], todo: List[UnitPower])
     :   Term of proscenium.Map[Text, Int] =
 
@@ -749,8 +749,7 @@ trait protointernal extends caps.Pure:
 
   def norm[units <: Measure: Lucid, norm[power <: Nat] <: Units[power, ?]: Lucid]
     ( term: Term of Quantity[units] )
-    ( using Quotes )
-  :   Term of (? <: Any) =
+  :   Macro[Any] =
 
     val units: UnitsMap = UnitsMap(Type[units])
     val norm: UnitsMap = UnitsMap(Type[norm[1]])
@@ -772,7 +771,7 @@ trait protointernal extends caps.Pure:
       case _                                       => value
 
 
-  def describe[units <: Measure: Lucid](using Quotes): Term of Text =
+  def describe[units <: Measure: Lucid]: Macro[Text] =
     val name = UnitsMap(Type[units]).dimensionality.quantityName.or:
       halt(m"there is no descriptive name for this physical quantity")
 

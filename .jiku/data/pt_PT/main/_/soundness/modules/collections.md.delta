@@ -4,3 +4,19 @@ jiku 2 language
 + nenhum dos dois, como a [imutabilidade](../../philosophy/immutability.md) exige de todo valor
 + que é partilhado. [Flags de bits](flags.md) guarda um conjunto de casos de uma enumeração numa
 + única palavra.
+
+@ 0 6 0 0f0130aab549c67a1155a25f3a5b597c
++ Duas chaves de um mapa são a mesma chave quando são iguais. Isso é uma política, e `Map.build` e
++ `Set.build` tomam-na do contexto, como um `Discernible`: uma única instância que tanto diz quando
++ duas chaves são a mesma quanto faz o hash delas. Chaves iguais precisam de ter hashes iguais, ou um
++ mapa perde o que foi posto nele, e uma instância não pode quebrar essa regra, porque não pode ser
++ escrita à mão. Ela é derivada dos campos do tipo, ou feita a partir de projeções de um valor, e a
++ igualdade e o hash são ambos lidos dessas mesmas partes:
+
+@ 0 6 0 150895e2167c83c50647c16b44927599
++ O ganho é maior para um mapa com chaves numéricas, que é lido cerca de duas vezes mais rápido. Um
++ mapa com chaves de texto é lido mais rápido quando as suas chaves costumam ser encontradas, e mais
++ devagar quando costumam não ser, já que um texto ausente ainda precisa de ser comparado com o que
++ está no seu slot. Um mapa cujas chaves têm um `Discernible` que dá a cada uma uma única palavra,
++ como o de uma enumeração ou o de `Scene` acima, é otimizado por meio dessas palavras. Um mapa de
++ quatro entradas ou menos, ou um cujas chaves não sejam de nenhum desses tipos e não sejam todas

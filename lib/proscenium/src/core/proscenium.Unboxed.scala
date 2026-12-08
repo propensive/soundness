@@ -1,0 +1,863 @@
+                                                                                                  /*
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃                                                                                                  ┃
+┃                                                   ╭───╮                                          ┃
+┃                                                   │   │                                          ┃
+┃                                                   │   │                                          ┃
+┃   ╭───────╮╭─────────╮╭───╮ ╭───╮╭───╮╌────╮╭────╌┤   │╭───╮╌────╮╭────────╮╭───────╮╭───────╮   ┃
+┃   │   ╭───╯│   ╭─╮   ││   │ │   ││   ╭─╮   ││   ╭─╮   ││   ╭─╮   ││   ╭─╮  ││   ╭───╯│   ╭───╯   ┃
+┃   │   ╰───╮│   │ │   ││   │ │   ││   │ │   ││   │ │   ││   │ │   ││   ╰─╯  ││   ╰───╮│   ╰───╮   ┃
+┃   ╰───╮   ││   │ │   ││   │ │   ││   │ │   ││   │ │   ││   │ │   ││   ╭────╯╰───╮   │╰───╮   │   ┃
+┃   ╭───╯   ││   ╰─╯   ││   ╰─╯   ││   │ │   ││   ╰─╯   ││   │ │   ││   ╰────╮╭───╯   │╭───╯   │   ┃
+┃   ╰───────╯╰─────────╯╰────╌╰───╯╰───╯ ╰───╯╰────╌╰───╯╰───╯ ╰───╯╰────────╯╰───────╯╰───────╯   ┃
+┃                                                                                                  ┃
+┃    Soundness, version 0.63.0.                                                                    ┃
+┃    © Copyright 2021-25 Jon Pretty, Propensive OÜ.                                                ┃
+┃                                                                                                  ┃
+┃    The primary distribution site is:                                                             ┃
+┃                                                                                                  ┃
+┃        https://soundness.dev/                                                                    ┃
+┃                                                                                                  ┃
+┃    Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file     ┃
+┃    except in compliance with the License. You may obtain a copy of the License at                ┃
+┃                                                                                                  ┃
+┃        https://www.apache.org/licenses/LICENSE-2.0                                               ┃
+┃                                                                                                  ┃
+┃    Unless required by applicable law or agreed to in writing,  software distributed under the    ┃
+┃    License is distributed on an "AS IS" BASIS,  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,    ┃
+┃    either express or implied. See the License for the specific language governing permissions    ┃
+┃    and limitations under the License.                                                            ┃
+┃                                                                                                  ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+                                                                                                  */
+package proscenium
+
+import scala.collection.immutable as sci
+import scala.compiletime.erasedValue
+import scala.language.experimental.inlineTraits
+import scala.language.experimental.specializedTraits
+import scala.specialize.Specialized
+
+// The flat hash table of `Hashtable`, for keys and values which are primitives, with nothing
+// boxed: the keys are an array of `Int`s or `Long`s and the values an array of whatever they
+// are, so a read touches no object but the two arrays, and a build allocates nothing else.
+//
+// `Table` and `Filler` are specialized traits: each is written once, for any key and value,
+// and a class which extends one at particular types gets a copy of its body compiled for
+// them. The classes at the end are those copies: for `Int` and `Long` keys with `Int`,
+// `Long`, `Double` and any other values, and for `Char`, `Short` and `Byte` keys with values
+// of any type. `Roster` and `Gatherer` are the same for a set, of any of those five as its
+// elements. A map or a set of any other types is the generic table.
+//
+// A key is its own hash, so there is no array of hashes, and equality is `==` on the
+// primitive, which is what the universal table means by it for keys of one type. An empty
+// slot holds the key zero; the key zero itself is kept in a slot of its own, past the end of
+// the table. Slots are chosen and probed as in `Hashtable`.
+//
+// A specialized type cannot be named by generic code, so `Map` reaches these through
+// `Boxed`, which every table and filler is, and through inline methods which know the types
+// where they are called.
+object Unboxed:
+  // A key's slot in a table of `1 << (32 - shift)` slots.
+  inline def spread[key](key: key, shift: Int): Int = inline erasedValue[key] match
+    case _: Int   => (key.asInstanceOf[Int]*0x9E3779B9) >>> shift
+    case _: Long  => ((key.asInstanceOf[Long]*0x9E3779B97F4A7C15L) >>> 32).toInt >>> shift
+    case _: Char  => (key.asInstanceOf[Char].toInt*0x9E3779B9) >>> shift
+    case _: Short => (key.asInstanceOf[Short].toInt*0x9E3779B9) >>> shift
+    case _: Byte  => (key.asInstanceOf[Byte].toInt*0x9E3779B9) >>> shift
+
+  // The key which marks an empty slot.
+  inline def blank[key]: key = inline erasedValue[key] match
+    case _: Int   => 0.asInstanceOf[key]
+    case _: Long  => 0L.asInstanceOf[key]
+    case _: Char  => 0.toChar.asInstanceOf[key]
+    case _: Short => 0.toShort.asInstanceOf[key]
+    case _: Byte  => 0.toByte.asInstanceOf[key]
+
+  inline def array[element](size: Int): scala.Array[element]^ =
+    inline erasedValue[element] match
+      case _: Int    => new scala.Array[Int](size).asInstanceOf[scala.Array[element]^]
+      case _: Long   => new scala.Array[Long](size).asInstanceOf[scala.Array[element]^]
+      case _: Double => new scala.Array[Double](size).asInstanceOf[scala.Array[element]^]
+      case _: Char   => new scala.Array[Char](size).asInstanceOf[scala.Array[element]^]
+      case _: Short  => new scala.Array[Short](size).asInstanceOf[scala.Array[element]^]
+      case _: Byte   => new scala.Array[Byte](size).asInstanceOf[scala.Array[element]^]
+      case _         => new scala.Array[Any](size).asInstanceOf[scala.Array[element]^]
+
+  // The value an emptied slot is left holding: nothing, so that a reference is not kept.
+  inline def vacant[value]: value = inline erasedValue[value] match
+    case _: Int    => 0.asInstanceOf[value]
+    case _: Long   => 0L.asInstanceOf[value]
+    case _: Double => 0.0.asInstanceOf[value]
+    case _         => null.asInstanceOf[value]
+
+  // What generic code may ask of a filler, whatever its types: the same operations, boxed.
+  trait Boxed:
+    def held: Int
+    def holds(key: Any): Boolean
+    def fetch(key: Any, absent: Any): Any
+    def place(key: Any, value: Any): Unit
+    def discard(key: Any): Boolean
+    def reset(): Unit
+    def finish(): sci.Map[Any, Any]
+
+  // The same of a set's filler.
+  trait BoxedSet:
+    def held: Int
+    def holds(element: Any): Boolean
+    def include(element: Any): Unit
+    def exclude(element: Any): Boolean
+    def reset(): Unit
+    def finish(): sci.Set[Any]
+
+  // The table. `keys` and `values` have one slot more than the table's capacity: the last is
+  // the key zero's, in use if `zeroed`.
+  inline trait Table[key: Specialized, value: Specialized]
+    ( keys:   scala.Array[key]^{},
+      values: scala.Array[value]^{},
+      shift:  Int,
+      count:  Int,
+      zeroed: Boolean )
+  extends sci.Map[key, value]:
+
+    // [synchronized] the tree is a cache of what the table already determines: racing threads
+    // build equal trees, and `@volatile` publishes whichever is kept safely
+    @scala.caps.unsafe.untrackedCaptures
+    @volatile
+    private var tree: sci.Map[key, value] | Null = null
+
+    private def persistent: sci.Map[key, value] =
+      val cached = tree
+
+      if cached != null then cached else
+        val builder = sci.HashMap.newBuilder[key, value]
+        foreachEntry: (key, value) => builder.addOne((key, value))
+        val built = builder.result()
+        tree = built
+        built
+
+    // The slot holding `key`, or -1.
+    def slot(key: key): Int =
+      val capacity = keys.length - 1
+
+      if key == blank[key] then (if zeroed then capacity else -1) else
+        val mask = capacity - 1
+        var index = spread[key](key, shift)
+        var result = -2
+
+        // Bounded by the load: at most half the slots are occupied.
+        while result == -2 do
+          val found = keys(index)
+
+          if found == key then result = index
+          else if found == blank[key] then result = -1
+          else index = (index + 1) & mask
+
+        result
+
+    // The value for `key`, or `default`: the read which boxes nothing.
+    def read(key: key, default: value): value =
+      val at = slot(key)
+      if at < 0 then default else values(at)
+
+    override def size: Int = count
+    override def knownSize: Int = count
+    override def isEmpty: Boolean = count == 0
+    override def contains(key: key): Boolean = slot(key) >= 0
+
+    override def apply(key: key): value =
+      val at = slot(key)
+      if at < 0 then default(key) else values(at)
+
+    override def getOrElse[value2 >: value](key: key, default: => value2): value2 =
+      val at = slot(key)
+      if at < 0 then default else values(at)
+
+    def get(key: key): scala.Option[value] =
+      val at = slot(key)
+      if at < 0 then scala.None else scala.Some(values(at))
+
+    def iterator: scala.collection.Iterator[(key, value)] =
+      def occupied(index: Int): Boolean =
+        if index == keys.length - 1 then zeroed else keys(index) != blank[key]
+
+      scala.collection.Iterator.range(0, keys.length).filter(occupied(_)).map: index =>
+        (keys(index), values(index))
+
+    override def foreachEntry[result](lambda: (key, value) => result): Unit =
+      val capacity = keys.length - 1
+      var index = 0
+
+      // Bounded by the table.
+      while index < capacity do
+        val key = keys(index)
+        if key != blank[key] then lambda(key, values(index))
+        index += 1
+
+      if zeroed then lambda(blank[key], values(capacity))
+
+    // Removing a key that is not there changes nothing, and so builds nothing.
+    def removed(key: key): sci.Map[key, value] =
+      if slot(key) < 0 then this else persistent.removed(key)
+
+    def updated[value2 >: value](key: key, value: value2): sci.Map[key, value2] =
+      persistent.updated(key, value)
+
+  // The table while it is being filled: `Map.Builder`, for these types. It starts at sixteen
+  // slots and doubles whenever one more key would leave it more than half full.
+  //
+  // A specialized trait cannot be a tracked capability, since the interface generated for
+  // each specialization has an empty capture set, so a filler's state is untracked. It is
+  // sound because a filler is only ever held by a `Map.Builder`, which is tracked, and which
+  // is the only thing that writes to it.
+  inline trait Filler[key: Specialized, value: Specialized] extends Boxed:
+    // [specialized-interface] held only by a tracked `Map.Builder`, which alone writes to it
+    @scala.caps.unsafe.untrackedCaptures
+    private var keys: scala.Array[key]^ = array[key](17)
+
+    // [specialized-interface] held only by a tracked `Map.Builder`, which alone writes to it
+    @scala.caps.unsafe.untrackedCaptures
+    private var values: scala.Array[value]^ = array[value](17)
+
+    // [specialized-interface] held only by a tracked `Map.Builder`, which alone writes to it
+    @scala.caps.unsafe.untrackedCaptures
+    private var shift: Int = 28
+
+    // [specialized-interface] held only by a tracked `Map.Builder`, which alone writes to it
+    @scala.caps.unsafe.untrackedCaptures
+    private var count: Int = 0
+
+    // [specialized-interface] held only by a tracked `Map.Builder`, which alone writes to it
+    @scala.caps.unsafe.untrackedCaptures
+    private var zeroed: Boolean = false
+
+    // The table of the right class over the arrays, which are frozen.
+    protected def table
+      ( keys:   scala.Array[key]^{},
+        values: scala.Array[value]^{},
+        shift:  Int,
+        count:  Int,
+        zeroed: Boolean )
+    :   sci.Map[key, value]
+
+    def size: Int = count
+
+    def defines(key: key): Boolean =
+      if key == blank[key] then zeroed else
+        val mask = keys.length - 2
+        var index = spread[key](key, shift)
+        var result = 0
+
+        // Bounded by the load.
+        while result == 0 do
+          val found = keys(index)
+
+          if found == key then result = 1
+          else if found == blank[key] then result = -1
+          else index = (index + 1) & mask
+
+        result > 0
+
+    private def grow(): Unit =
+      val capacity = keys.length - 1
+      val keys2 = array[key]((capacity << 1) + 1)
+      val values2 = array[value]((capacity << 1) + 1)
+      val mask = (capacity << 1) - 1
+      var from = 0
+
+      // Bounded by the table; the probe within by the load.
+      while from < capacity do
+        val key = keys(from)
+
+        if key != blank[key] then
+          var index = spread[key](key, shift - 1)
+          while keys2(index) != blank[key] do index = (index + 1) & mask
+          keys2(index) = key
+          values2(index) = values(from)
+
+        from += 1
+
+      values2(capacity << 1) = values(capacity)
+      keys = keys2
+      values = values2
+      shift -= 1
+
+    def put(key: key, value: value): Unit =
+      if key == blank[key] then
+        if !zeroed then count += 1
+        zeroed = true
+        values(keys.length - 1) = value
+      else
+        if (count + 1) << 1 > keys.length - 1 then grow()
+        val mask = keys.length - 2
+        var index = spread[key](key, shift)
+
+        // Bounded by the load.
+        while keys(index) != blank[key] && keys(index) != key do index = (index + 1) & mask
+        if keys(index) == blank[key] then count += 1
+        keys(index) = key
+        values(index) = value
+
+    // The value for `key`, or `default`.
+    def read(key: key, default: value): value =
+      if key == blank[key] then (if zeroed then values(keys.length - 1) else default) else
+        val mask = keys.length - 2
+        var index = spread[key](key, shift)
+        var result = default
+        var searching = true
+
+        // Bounded by the load.
+        while searching do
+          val found = keys(index)
+
+          if found == key then
+            result = values(index)
+            searching = false
+          else if found == blank[key] then searching = false
+          else index = (index + 1) & mask
+
+        result
+
+    // Removes `key`, and says whether it was there. The entries which were probed past the
+    // slot it leaves are moved back into it, so that every probe still ends at an empty slot
+    // and no slot is ever marked as deleted.
+    def remove(key: key): Boolean =
+      if key == blank[key] then
+        val present = zeroed
+
+        if present then
+          zeroed = false
+          values(keys.length - 1) = vacant[value]
+          count -= 1
+
+        present
+      else
+        val mask = keys.length - 2
+        var index = spread[key](key, shift)
+        var state = 0
+
+        // Bounded by the load.
+        while state == 0 do
+          val found = keys(index)
+
+          if found == key then state = 1
+          else if found == blank[key] then state = -1
+          else index = (index + 1) & mask
+
+        if state > 0 then
+          var hole = index
+          var next = (hole + 1) & mask
+
+          // Bounded by the load: the run of occupied slots after the hole ends.
+          while keys(next) != blank[key] do
+            val ideal = spread[key](keys(next), shift)
+
+            // An entry stays if its own slot lies after the hole and no later than itself.
+            val stays =
+              if hole <= next then hole < ideal && ideal <= next
+              else hole < ideal || ideal <= next
+
+            if !stays then
+              keys(hole) = keys(next)
+              values(hole) = values(next)
+              hole = next
+
+            next = (next + 1) & mask
+
+          keys(hole) = blank[key]
+          values(hole) = vacant[value]
+          count -= 1
+
+        state > 0
+
+    def clear(): Unit =
+      keys = array[key](17)
+      values = array[value](17)
+      shift = 28
+      count = 0
+      zeroed = false
+
+    def result(): sci.Map[key, value] =
+      // [transfer] freeze: the builder's block has returned, retiring every writer
+      val frozen = scala.caps.unsafe.unsafeAssumePure(keys)
+      // [transfer] freeze: as for the keys
+      val stored = scala.caps.unsafe.unsafeAssumePure(values)
+      table(frozen, stored, shift, count, zeroed)
+
+    def held: Int = count
+    def holds(key: Any): Boolean = defines(key.asInstanceOf[key])
+
+    def fetch(key: Any, absent: Any): Any =
+      read(key.asInstanceOf[key], absent.asInstanceOf[value])
+
+    def place(key: Any, value: Any): Unit =
+      put(key.asInstanceOf[key], value.asInstanceOf[value])
+
+    def discard(key: Any): Boolean = remove(key.asInstanceOf[key])
+    def reset(): Unit = clear()
+
+    def finish(): sci.Map[Any, Any] = result().asInstanceOf[sci.Map[Any, Any]]
+
+  // A set's table: the map's, without the values. Whether the element zero is a member is
+  // `zeroed`, and needs no slot.
+  inline trait Roster[element: Specialized]
+    ( keys: scala.Array[element]^{}, shift: Int, count: Int, zeroed: Boolean )
+  extends sci.Set[element]:
+
+    // [synchronized] the tree is a cache of what the table already determines: racing threads
+    // build equal trees, and `@volatile` publishes whichever is kept safely
+    @scala.caps.unsafe.untrackedCaptures
+    @volatile
+    private var tree: sci.Set[element] | Null = null
+
+    private def persistent: sci.Set[element] =
+      val cached = tree
+
+      if cached != null then cached else
+        val builder = sci.HashSet.newBuilder[element]
+        foreach: element => builder.addOne(element)
+        val built = builder.result()
+        tree = built
+        built
+
+    def contains(element: element): Boolean =
+      if element == blank[element] then zeroed else
+        val mask = keys.length - 1
+        var index = spread[element](element, shift)
+        var result = 0
+
+        // Bounded by the load: at most half the slots are occupied.
+        while result == 0 do
+          val found = keys(index)
+
+          if found == element then result = 1
+          else if found == blank[element] then result = -1
+          else index = (index + 1) & mask
+
+        result > 0
+
+    override def size: Int = count
+    override def knownSize: Int = count
+    override def isEmpty: Boolean = count == 0
+
+    def iterator: scala.collection.Iterator[element] =
+      val members = scala.collection.Iterator.range(0, keys.length).map(keys(_))
+      val present = members.filter(_ != blank[element])
+      if zeroed then scala.collection.Iterator.single(blank[element]) ++ present else present
+
+    override def foreach[result](lambda: element => result): Unit =
+      var index = 0
+
+      // Bounded by the table.
+      while index < keys.length do
+        val element = keys(index)
+        if element != blank[element] then lambda(element)
+        index += 1
+
+      if zeroed then lambda(blank[element])
+
+    // Adding an element that is there, or removing one that is not, changes nothing, and so
+    // builds nothing.
+    def incl(element: element): sci.Set[element] =
+      if contains(element) then this else persistent.incl(element)
+
+    def excl(element: element): sci.Set[element] =
+      if contains(element) then persistent.excl(element) else this
+
+  // The set's table while it is being filled: `Filler`, without the values. Its state is
+  // untracked for the same reason, and is held only by a `Set.Builder`.
+  inline trait Gatherer[element: Specialized] extends BoxedSet:
+    // [specialized-interface] held only by a tracked `Set.Builder`, which alone writes to it
+    @scala.caps.unsafe.untrackedCaptures
+    private var keys: scala.Array[element]^ = array[element](16)
+
+    // [specialized-interface] held only by a tracked `Set.Builder`, which alone writes to it
+    @scala.caps.unsafe.untrackedCaptures
+    private var shift: Int = 28
+
+    // [specialized-interface] held only by a tracked `Set.Builder`, which alone writes to it
+    @scala.caps.unsafe.untrackedCaptures
+    private var count: Int = 0
+
+    // [specialized-interface] held only by a tracked `Set.Builder`, which alone writes to it
+    @scala.caps.unsafe.untrackedCaptures
+    private var zeroed: Boolean = false
+
+    // The set of the right class over the array, which is frozen.
+    protected def roster
+      ( keys: scala.Array[element]^{}, shift: Int, count: Int, zeroed: Boolean )
+    :   sci.Set[element]
+
+    def size: Int = count
+
+    def has(element: element): Boolean =
+      if element == blank[element] then zeroed else
+        val mask = keys.length - 1
+        var index = spread[element](element, shift)
+        var result = 0
+
+        // Bounded by the load.
+        while result == 0 do
+          val found = keys(index)
+
+          if found == element then result = 1
+          else if found == blank[element] then result = -1
+          else index = (index + 1) & mask
+
+        result > 0
+
+    private def grow(): Unit =
+      val capacity = keys.length
+      val keys2 = array[element](capacity << 1)
+      val mask = (capacity << 1) - 1
+      var from = 0
+
+      // Bounded by the table; the probe within by the load.
+      while from < capacity do
+        val element = keys(from)
+
+        if element != blank[element] then
+          var index = spread[element](element, shift - 1)
+          while keys2(index) != blank[element] do index = (index + 1) & mask
+          keys2(index) = element
+
+        from += 1
+
+      keys = keys2
+      shift -= 1
+
+    def add(element: element): Unit =
+      if element == blank[element] then
+        if !zeroed then count += 1
+        zeroed = true
+      else
+        if (count + 1) << 1 > keys.length then grow()
+        val mask = keys.length - 1
+        var index = spread[element](element, shift)
+
+        // Bounded by the load.
+        while keys(index) != blank[element] && keys(index) != element do
+          index = (index + 1) & mask
+
+        if keys(index) == blank[element] then count += 1
+        keys(index) = element
+
+    // Removes `element`, and says whether it was there, closing the gap as `Filler` does.
+    def remove(element: element): Boolean =
+      if element == blank[element] then
+        val present = zeroed
+
+        if present then
+          zeroed = false
+          count -= 1
+
+        present
+      else
+        val mask = keys.length - 1
+        var index = spread[element](element, shift)
+        var state = 0
+
+        // Bounded by the load.
+        while state == 0 do
+          val found = keys(index)
+
+          if found == element then state = 1
+          else if found == blank[element] then state = -1
+          else index = (index + 1) & mask
+
+        if state > 0 then
+          var hole = index
+          var next = (hole + 1) & mask
+
+          // Bounded by the load: the run of occupied slots after the hole ends.
+          while keys(next) != blank[element] do
+            val ideal = spread[element](keys(next), shift)
+
+            val stays =
+              if hole <= next then hole < ideal && ideal <= next
+              else hole < ideal || ideal <= next
+
+            if !stays then
+              keys(hole) = keys(next)
+              hole = next
+
+            next = (next + 1) & mask
+
+          keys(hole) = blank[element]
+          count -= 1
+
+        state > 0
+
+    def clear(): Unit =
+      keys = array[element](16)
+      shift = 28
+      count = 0
+      zeroed = false
+
+    def result(): sci.Set[element] =
+      // [transfer] freeze: the builder's block has returned, retiring every writer
+      val frozen = scala.caps.unsafe.unsafeAssumePure(keys)
+      roster(frozen, shift, count, zeroed)
+
+    def held: Int = count
+    def holds(element: Any): Boolean = has(element.asInstanceOf[element])
+    def include(element: Any): Unit = add(element.asInstanceOf[element])
+    def exclude(element: Any): Boolean = remove(element.asInstanceOf[element])
+    def reset(): Unit = clear()
+    def finish(): sci.Set[Any] = result().asInstanceOf[sci.Set[Any]]
+
+  // The copies: a table and its filler for each pair of types, and a set's for each element
+  // type. Each is the trait's body, compiled for those types, and nothing else.
+  final class IntInt
+    ( keys:   scala.Array[Int]^{},
+      values: scala.Array[Int]^{},
+      shift:  Int,
+      count:  Int,
+      zeroed: Boolean )
+  extends sci.AbstractMap[Int, Int], Table[Int, Int](keys, values, shift, count, zeroed)
+
+  final class IntIntFiller extends Filler[Int, Int]:
+    protected def table
+      ( keys:   scala.Array[Int]^{},
+        values: scala.Array[Int]^{},
+        shift:  Int,
+        count:  Int,
+        zeroed: Boolean )
+    :   sci.Map[Int, Int] =
+
+      new IntInt(keys, values, shift, count, zeroed)
+
+  final class IntLong
+    ( keys:   scala.Array[Int]^{},
+      values: scala.Array[Long]^{},
+      shift:  Int,
+      count:  Int,
+      zeroed: Boolean )
+  extends sci.AbstractMap[Int, Long], Table[Int, Long](keys, values, shift, count, zeroed)
+
+  final class IntLongFiller extends Filler[Int, Long]:
+    protected def table
+      ( keys:   scala.Array[Int]^{},
+        values: scala.Array[Long]^{},
+        shift:  Int,
+        count:  Int,
+        zeroed: Boolean )
+    :   sci.Map[Int, Long] =
+
+      new IntLong(keys, values, shift, count, zeroed)
+
+  final class IntDouble
+    ( keys:   scala.Array[Int]^{},
+      values: scala.Array[Double]^{},
+      shift:  Int,
+      count:  Int,
+      zeroed: Boolean )
+  extends sci.AbstractMap[Int, Double], Table[Int, Double](keys, values, shift, count, zeroed)
+
+  final class IntDoubleFiller extends Filler[Int, Double]:
+    protected def table
+      ( keys:   scala.Array[Int]^{},
+        values: scala.Array[Double]^{},
+        shift:  Int,
+        count:  Int,
+        zeroed: Boolean )
+    :   sci.Map[Int, Double] =
+
+      new IntDouble(keys, values, shift, count, zeroed)
+
+  final class IntRef
+    ( keys:   scala.Array[Int]^{},
+      values: scala.Array[Any]^{},
+      shift:  Int,
+      count:  Int,
+      zeroed: Boolean )
+  extends sci.AbstractMap[Int, Any], Table[Int, Any](keys, values, shift, count, zeroed)
+
+  final class IntRefFiller extends Filler[Int, Any]:
+    protected def table
+      ( keys:   scala.Array[Int]^{},
+        values: scala.Array[Any]^{},
+        shift:  Int,
+        count:  Int,
+        zeroed: Boolean )
+    :   sci.Map[Int, Any] =
+
+      new IntRef(keys, values, shift, count, zeroed)
+
+  final class LongInt
+    ( keys:   scala.Array[Long]^{},
+      values: scala.Array[Int]^{},
+      shift:  Int,
+      count:  Int,
+      zeroed: Boolean )
+  extends sci.AbstractMap[Long, Int], Table[Long, Int](keys, values, shift, count, zeroed)
+
+  final class LongIntFiller extends Filler[Long, Int]:
+    protected def table
+      ( keys:   scala.Array[Long]^{},
+        values: scala.Array[Int]^{},
+        shift:  Int,
+        count:  Int,
+        zeroed: Boolean )
+    :   sci.Map[Long, Int] =
+
+      new LongInt(keys, values, shift, count, zeroed)
+
+  final class LongLong
+    ( keys:   scala.Array[Long]^{},
+      values: scala.Array[Long]^{},
+      shift:  Int,
+      count:  Int,
+      zeroed: Boolean )
+  extends sci.AbstractMap[Long, Long], Table[Long, Long](keys, values, shift, count, zeroed)
+
+  final class LongLongFiller extends Filler[Long, Long]:
+    protected def table
+      ( keys:   scala.Array[Long]^{},
+        values: scala.Array[Long]^{},
+        shift:  Int,
+        count:  Int,
+        zeroed: Boolean )
+    :   sci.Map[Long, Long] =
+
+      new LongLong(keys, values, shift, count, zeroed)
+
+  final class LongDouble
+    ( keys:   scala.Array[Long]^{},
+      values: scala.Array[Double]^{},
+      shift:  Int,
+      count:  Int,
+      zeroed: Boolean )
+  extends sci.AbstractMap[Long, Double], Table[Long, Double](keys, values, shift, count, zeroed)
+
+  final class LongDoubleFiller extends Filler[Long, Double]:
+    protected def table
+      ( keys:   scala.Array[Long]^{},
+        values: scala.Array[Double]^{},
+        shift:  Int,
+        count:  Int,
+        zeroed: Boolean )
+    :   sci.Map[Long, Double] =
+
+      new LongDouble(keys, values, shift, count, zeroed)
+
+  final class LongRef
+    ( keys:   scala.Array[Long]^{},
+      values: scala.Array[Any]^{},
+      shift:  Int,
+      count:  Int,
+      zeroed: Boolean )
+  extends sci.AbstractMap[Long, Any], Table[Long, Any](keys, values, shift, count, zeroed)
+
+  final class LongRefFiller extends Filler[Long, Any]:
+    protected def table
+      ( keys:   scala.Array[Long]^{},
+        values: scala.Array[Any]^{},
+        shift:  Int,
+        count:  Int,
+        zeroed: Boolean )
+    :   sci.Map[Long, Any] =
+
+      new LongRef(keys, values, shift, count, zeroed)
+
+  final class CharRef
+    ( keys:   scala.Array[Char]^{},
+      values: scala.Array[Any]^{},
+      shift:  Int,
+      count:  Int,
+      zeroed: Boolean )
+  extends sci.AbstractMap[Char, Any], Table[Char, Any](keys, values, shift, count, zeroed)
+
+  final class CharRefFiller extends Filler[Char, Any]:
+    protected def table
+      ( keys:   scala.Array[Char]^{},
+        values: scala.Array[Any]^{},
+        shift:  Int,
+        count:  Int,
+        zeroed: Boolean )
+    :   sci.Map[Char, Any] =
+
+      new CharRef(keys, values, shift, count, zeroed)
+
+  final class ShortRef
+    ( keys:   scala.Array[Short]^{},
+      values: scala.Array[Any]^{},
+      shift:  Int,
+      count:  Int,
+      zeroed: Boolean )
+  extends sci.AbstractMap[Short, Any], Table[Short, Any](keys, values, shift, count, zeroed)
+
+  final class ShortRefFiller extends Filler[Short, Any]:
+    protected def table
+      ( keys:   scala.Array[Short]^{},
+        values: scala.Array[Any]^{},
+        shift:  Int,
+        count:  Int,
+        zeroed: Boolean )
+    :   sci.Map[Short, Any] =
+
+      new ShortRef(keys, values, shift, count, zeroed)
+
+  final class ByteRef
+    ( keys:   scala.Array[Byte]^{},
+      values: scala.Array[Any]^{},
+      shift:  Int,
+      count:  Int,
+      zeroed: Boolean )
+  extends sci.AbstractMap[Byte, Any], Table[Byte, Any](keys, values, shift, count, zeroed)
+
+  final class ByteRefFiller extends Filler[Byte, Any]:
+    protected def table
+      ( keys:   scala.Array[Byte]^{},
+        values: scala.Array[Any]^{},
+        shift:  Int,
+        count:  Int,
+        zeroed: Boolean )
+    :   sci.Map[Byte, Any] =
+
+      new ByteRef(keys, values, shift, count, zeroed)
+
+  final class IntRoster(keys: scala.Array[Int]^{}, shift: Int, count: Int, zeroed: Boolean)
+  extends sci.AbstractSet[Int], Roster[Int](keys, shift, count, zeroed)
+
+  final class IntGatherer extends Gatherer[Int]:
+    protected def roster(keys: scala.Array[Int]^{}, shift: Int, count: Int, zeroed: Boolean)
+    :   sci.Set[Int] =
+
+      new IntRoster(keys, shift, count, zeroed)
+
+  final class LongRoster(keys: scala.Array[Long]^{}, shift: Int, count: Int, zeroed: Boolean)
+  extends sci.AbstractSet[Long], Roster[Long](keys, shift, count, zeroed)
+
+  final class LongGatherer extends Gatherer[Long]:
+    protected def roster(keys: scala.Array[Long]^{}, shift: Int, count: Int, zeroed: Boolean)
+    :   sci.Set[Long] =
+
+      new LongRoster(keys, shift, count, zeroed)
+
+  final class CharRoster(keys: scala.Array[Char]^{}, shift: Int, count: Int, zeroed: Boolean)
+  extends sci.AbstractSet[Char], Roster[Char](keys, shift, count, zeroed)
+
+  final class CharGatherer extends Gatherer[Char]:
+    protected def roster(keys: scala.Array[Char]^{}, shift: Int, count: Int, zeroed: Boolean)
+    :   sci.Set[Char] =
+
+      new CharRoster(keys, shift, count, zeroed)
+
+  final class ShortRoster(keys: scala.Array[Short]^{}, shift: Int, count: Int, zeroed: Boolean)
+  extends sci.AbstractSet[Short], Roster[Short](keys, shift, count, zeroed)
+
+  final class ShortGatherer extends Gatherer[Short]:
+    protected def roster(keys: scala.Array[Short]^{}, shift: Int, count: Int, zeroed: Boolean)
+    :   sci.Set[Short] =
+
+      new ShortRoster(keys, shift, count, zeroed)
+
+  final class ByteRoster(keys: scala.Array[Byte]^{}, shift: Int, count: Int, zeroed: Boolean)
+  extends sci.AbstractSet[Byte], Roster[Byte](keys, shift, count, zeroed)
+
+  final class ByteGatherer extends Gatherer[Byte]:
+    protected def roster(keys: scala.Array[Byte]^{}, shift: Int, count: Int, zeroed: Boolean)
+    :   sci.Set[Byte] =
+
+      new ByteRoster(keys, shift, count, zeroed)

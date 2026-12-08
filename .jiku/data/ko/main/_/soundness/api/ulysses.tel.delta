@@ -1,5 +1,38 @@
 jiku 2 language
 
+@ 0 7 0 1cf56f545947859a17797b45a37c47df
++     **블룸 필터** `BloomFilter`는 원소의 크기와 상관없이 원소당 몇 비트만으로 "이 원소가
++     추가되었을 수 있는가?"에 답합니다. `false`는 언제나 옳고, `true`도 옳지만 필터를 만들 때
++     정해진 위양성률만큼은 예외입니다. 필터는 중요한 두 수, 즉 대략 몇 개의 원소를 담을지와 허용할
++     위양성률로 만들어지며, 이로부터 비트 배열의 크기와 해시 위치의 수를 유도합니다. 원소는 자신의
++     `Discernible`로 해시되지만, 해시 알고리즘을 타입 매개변수로 지정하면 다른 `gastronomy`
++     다이제스트처럼 다이제스트됩니다.
+
+@ 0 7 0 0a7d779f8d96f0e11f57204343151ce8
++     이 라이브러리에는 JVM, Scala.js, Scala Native용으로 컴파일되는 소스 세트 `ulysses.core` 하나만
++     있습니다. `BloomFilter`, `Bibliography`, `Cadence`, `Palimpsest`는 `soundness` 우산 패키지로
++     내보내집니다. 선택 패키지는 없습니다. 필터는 원소의 `Discernible`로 해시하지만, 해시
++     알고리즘을 타입으로 지정하면(`BloomFilter[Text](n, p)[Blake3]`) 스코프에 `Hash`
++     given(`Blake3.hash`, 또는 `providers.soundnessProvider` 같은 제공자)이 있어야 하고,
++     `Murmur3`나 `Crc32` 같은 비암호학적 알고리즘에는
++     `cryptoPermits.permitNonCryptographicHashes`를 이름으로 임포트해야 합니다.
+
+@ 0 4 0 195eedde5225dd1c1ba2daf135f553fc
++       `BloomFilter[element, algorithm]`은 어떤 원소가 추가되었는지를 비트만으로 기억합니다. 각
++       원소에 대한 두 64비트 워드 `h₁`과 `h₂`가 `#hashCount`개의 비트 위치
++       `(h₁ + i·h₂) mod #bitSize`를 줍니다(Guava가 쓰는 방식인 Kirsch–Mitzenmacher 이중 해싱).
++       원소를 추가하면 그 위치들이 설정되고, `#hits`가 그 위치들을 확인합니다.
+
+@ 0 8 0 16783854154625cd0fa64f1d201af94c
++       `algorithm`은 그 워드들이 어디서 오는지를 말합니다. 다른 것을 지정하지 않으면
++       `Discernible`입니다. 이때 워드들은 원소의 `Discernible`에서 나온, 시드를 준 두 해시이며
++       아무것도 할당하지 않습니다. 또한 그 인스턴스가 동등성도 결정하므로, 추가된 원소는 언제나
++       보고됩니다. 해시 알고리즘을 지정하면(`BloomFilter[Text](n, p)[Murmur3]`) `gastronomy`의
++       `Digestible`을 통해, 그 알고리즘으로 원소를 한 번 다이제스트한 것에서 워드들을 가져옵니다.
++       CRC처럼 다이제스트가 16바이트보다 짧은 알고리즘은 충분한 바이트가 모일 때까지 카운터를 붙여
++       다시 적용합니다. 같은 원소들에 대한 두 필터는 알고리즘이 같을 때만 일치하며, 비트를 보관해
++       둘 필터는 알고리즘을 지정해야 합니다.
+
 @ 0 6 0 0450822459eee1f20f7aeabc1cecdbfb
 +       팰림프세스트는 각 `H` 바이트인 해시 `n`개를 `H·n` 바이트가 아니라
 +       `H + k_i + k_r·(n − 2) + 1` 바이트(하나면 `H + 1`)에 인코딩합니다. 각 해시를 `Cadence`가

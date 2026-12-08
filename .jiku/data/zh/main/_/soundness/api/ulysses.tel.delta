@@ -1,5 +1,26 @@
 jiku 2 language
 
+@ 0 7 0 1cf56f545947859a17797b45a37c47df
++     **布隆过滤器** `BloomFilter` 回答“这个元素可能被添加过吗？”，每个元素只占几个位，与元素的大小无关：`false` 总是正确的，`true` 则除了一个在构建过滤器时确定的误报率之外也是正确的。
++     过滤器由两个关键的数字构建——它大约将容纳多少元素，以及可容忍的误报率——并由它们推导出位数组的大小和哈希位置的数目。
++     元素由它的 `Discernible` 计算哈希，除非以类型参数的形式指定了哈希算法，此时它像其他任何 `gastronomy` 摘要一样被摘要。
+
+@ 0 7 0 0a7d779f8d96f0e11f57204343151ce8
++     该库只有一个源集 `ulysses.core`，可编译到 JVM、Scala.js 和 Scala Native。
++     `BloomFilter`、`Bibliography`、`Cadence` 和 `Palimpsest` 导出到 `soundness` 总括包。
++     它没有选择包；过滤器按其元素的 `Discernible` 计算哈希，除非按类型指定了哈希算法（`BloomFilter[Text](n, p)[Blake3]`），此时需要作用域中有一个 `Hash` given（`Blake3.hash`，或 `providers.soundnessProvider` 这样的提供者），而 `Murmur3` 或 `Crc32` 这样的非加密算法需要按名称导入 `cryptoPermits.permitNonCryptographicHashes`。
+
+@ 0 4 0 195eedde5225dd1c1ba2daf135f553fc
++       `BloomFilter[element, algorithm]` 仅用位来记住哪些元素被添加过。
++       每个元素的两个 64 位字 `h₁` 和 `h₂` 给出 `#hashCount` 个位位置 `(h₁ + i·h₂) mod #bitSize`（Kirsch–Mitzenmacher 双重哈希，即 Guava 所用的方案）。
++       添加元素会设置它的位置；`#hits` 检查这些位置。
+
+@ 0 8 0 16783854154625cd0fa64f1d201af94c
++       `algorithm` 说明这些字从何而来。
++       除非指定了别的算法，否则它就是 `Discernible`：这些字是由元素的 `Discernible` 得到的两个带种子的哈希，不分配任何东西；又因为该实例也决定相等性，所以添加过的元素总会被报告。
++       指定一个哈希算法（`BloomFilter[Text](n, p)[Murmur3]`）则经由 `gastronomy` 的 `Digestible`，从元素在该算法下的一次摘要中取得这些字；摘要短于十六字节的算法（如 CRC）会在一个计数器下重复应用，直到收集到足够的字节。
++       同一组元素上的两个过滤器只有在算法一致时才会一致，而保存下来其位的过滤器应当指定一个算法。
+
 @ 0 6 0 0450822459eee1f20f7aeabc1cecdbfb
 +       palimpsest 用 `H + k_i + k_r·(n − 2) + 1` 字节（只有一个哈希时为 `H + 1`）而不是 `H·n` 字节编码 `n` 个各为 `H` 字节的哈希：它把每个哈希按其 `Cadence` 给出的偏移异或进一个公共正文，使每个哈希都覆盖其相邻哈希的一部分。
 +       末尾的字节经过选择，使 palimpsest 的所有字节异或起来等于节奏字节，这使编码具有自描述性（接收方不需要任何参数），并提供一个单字节的完整性校验。
