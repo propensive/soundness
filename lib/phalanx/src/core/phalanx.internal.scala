@@ -133,6 +133,32 @@ object internal:
       target(count) = Ordinal.zerary(origin + java.lang.Long.numberOfTrailingZeros(bits))
       scatter(bits & (bits - 1L), origin, target, count + 1)
 
+  // The two, four or eight bytes of an array from `place` on, as one whole number, the least
+  // significant byte first; and the bytes of such a number, stored there.
+  inline def load16(bytes: scala.Array[Byte], place: Int): Short =
+    ((bytes(place) & 0xff) | (bytes(place + 1) << 8)).toShort
+
+  inline def load32(bytes: scala.Array[Byte], place: Int): Int =
+    (bytes(place) & 0xff) | ((bytes(place + 1) & 0xff) << 8) | ((bytes(place + 2) & 0xff) << 16) |
+      (bytes(place + 3) << 24)
+
+  inline def load64(bytes: scala.Array[Byte], place: Int): Long =
+    (load32(bytes, place) & 0xffffffffL) | (load32(bytes, place + 4).toLong << 32)
+
+  inline def store16(bytes: scala.Array[Byte]^, place: Int, value: Short): Unit =
+    bytes(place) = value.toByte
+    bytes(place + 1) = (value >> 8).toByte
+
+  inline def store32(bytes: scala.Array[Byte]^, place: Int, value: Int): Unit =
+    bytes(place) = value.toByte
+    bytes(place + 1) = (value >> 8).toByte
+    bytes(place + 2) = (value >> 16).toByte
+    bytes(place + 3) = (value >> 24).toByte
+
+  inline def store64(bytes: scala.Array[Byte]^, place: Int, value: Long): Unit =
+    store32(bytes, place, value.toInt)
+    store32(bytes, place + 4, (value >>> 32).toInt)
+
   // For a store into a collection which a loop takes in groups of `size`: the number, for
   // each lane of a vector of whole groups, of the group it is in, which is the lane of a
   // vector of one of each group which goes there.
@@ -146,6 +172,20 @@ object internal:
     if lane < places.length then
       places(lane) = lane/size
       number(places, lane + 1, size)
+
+  // For the bytes of elements whose most significant byte is first: the number, for each
+  // lane of a vector of bytes in groups of `size`, of the lane which is as far from the end
+  // of its group as that one is from the start.
+  def mirrored(lanes: Int, size: Int): scala.Array[Int]^ =
+    val places: scala.Array[Int]^ = new scala.Array[Int](lanes)
+    reverse(places, 0, size)
+    places
+
+  @tailrec
+  private def reverse(places: scala.Array[Int]^, lane: Int, size: Int): Unit =
+    if lane < places.length then
+      places(lane) = Math.min(lane/size*size + size - 1 - lane%size, places.length - 1)
+      reverse(places, lane + 1, size)
 
   // The lanes of a vector of whole groups of `size` which are the place `phase` in each of
   // the first `groups` of them, as the bits of a mask.

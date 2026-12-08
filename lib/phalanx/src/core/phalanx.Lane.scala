@@ -176,6 +176,16 @@ sealed abstract class Lane[element]:
   def every(count: Int): Lane[element]
   def every(count: Int, start: Int): Lane[element]
 
+  // The lane of the elements of another type which the bytes of a collection of bytes are:
+  // each two, four or eight of them, as that type has, taken as one element, with the least
+  // significant byte first or the most. `bytes.simd(_.littleEndian[Int].total)` totals the
+  // ints which a collection of bytes holds. The loop takes the collection in groups of that
+  // many bytes, as `every` does, and has one position for each whole group. A store into
+  // such a lane, `x.bigEndian[Int]() = y`, is of the bytes of each element. The element is
+  // converted as it is loaded, as an element of a collection is: `x.bigEndian[Short].int`.
+  def littleEndian[target]: Lane[target]
+  def bigEndian[target]: Lane[target]
+
   // The lane of only those elements which satisfy a condition. It is not an operand: it is
   // reduced, to the sum, the least or the greatest of the elements which are there; or
   // swept, into an array of just those elements; or stored, where the condition holds.

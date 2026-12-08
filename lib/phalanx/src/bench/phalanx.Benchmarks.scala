@@ -512,6 +512,23 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
 
     written.length
 
+  // Reinterpretation: the text as the ints which its bytes are, four at a time, the most
+  // significant byte first, as a binary format would hold them.
+  def wordsPhalanx(): Int = text.simd(_.bigEndian[Int].total)
+
+  def wordsPlain(): Int =
+    var total = 0
+    var index = 0
+
+    while index < size do
+      total +=
+        (text(index) << 24) | ((text(index + 1) & 0xff) << 16) | ((text(index + 2) & 0xff) << 8) |
+          (text(index + 3) & 0xff)
+
+      index += 4
+
+    total
+
   def run(): Unit =
     java.lang.System.out.nn.println:
       if Engine.vectorized then "Phalanx: the vector kernels are being measured."
@@ -530,6 +547,8 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
     assert(abovePhalanx() == abovePlain(), "the counts of readings differ")
     assert(keptPhalanx() == keptPlain(), "the lengths of the text without newlines differ")
     assert(highPhalanx() == highPlain(), "the sums of the high readings differ")
+    assert(wordsPhalanx() == wordsPlain(), "the totals of the big-endian ints differ")
+    assert(decodePhalanx() == decodePlain(), "the lengths of the decoded bytes differ")
 
     val bench = Bench()
 
@@ -722,3 +741,12 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
     . over(Loop):
         case Loop.Phalanx => '{ phalanx.Benchmarks.encodePhalanx() }
         case Loop.Plain   => '{ phalanx.Benchmarks.encodePlain() }
+
+    bench(m"Total the big-endian ints which 64 KiB of bytes hold")
+      ( target = 1*Second,
+        baseline = Loop.Plain,
+        comparison = Baseline(compare = Min) )
+
+    . over(Loop):
+        case Loop.Phalanx => '{ phalanx.Benchmarks.wordsPhalanx() }
+        case Loop.Plain   => '{ phalanx.Benchmarks.wordsPlain() }

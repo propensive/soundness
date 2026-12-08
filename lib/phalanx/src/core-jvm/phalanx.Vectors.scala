@@ -438,9 +438,65 @@ object Vectors:
         junk:     Expr[Boolean],
         slack:    Expr[Int],
         species:  List[(Kind, Term)],
-        gathers:  List[Gather]  = List(),
-        spreads:  List[Spread]  = List(),
-        placings: List[Placing] = List() )
+        gathers:  List[Gather]   = List(),
+        spreads:  List[Spread]   = List(),
+        placings: List[Placing]  = List(),
+        bytewise: List[Bytewise] = List() )
+
+    // What a loop which takes the bytes of a collection as elements of another kind has, for
+    // elements of `size` bytes: the shuffle which turns the bytes of each about, for those
+    // whose most significant byte is first; the mask of the bytes which are the loop's; and
+    // the first byte of each of its elements, as the bits of a mask.
+    case class Bytewise(size: Int, mirror: Term, whole: Term, firsts: Expr[Long])
+
+    type Bytes = java.lang.Byte
+
+    // The sizes of the elements which the loop takes bytes as, or stores as bytes.
+    def sizes: List[Int] =
+      var found: List[Int] = List()
+
+      List.iterator(plan.extras).foreach:
+        case protointernal.Extra.Packed(_, sort, _, _) =>
+          if !List.has(found, width(sort)/8) then found = width(sort)/8 :: found
+
+        case _ =>
+          ()
+
+      List.iterator(plan.stores).foreach: store =>
+        store.packing.let: (sort, _) =>
+          if !List.has(found, width(sort)/8) then found = width(sort)/8 :: found
+
+      found
+
+    def bytewise
+      ( sizes: List[Int], species: Kind => Term, lanes: Expr[Int], done: List[Bytewise] )
+      ( body: List[Bytewise] => Expr[Unit] )
+    :   Expr[Unit] =
+
+      sizes match
+        case size :: tail =>
+          val bytes: Expr[VectorSpecies[Bytes]] =
+            species(Kind.Bytes).narrow[VectorSpecies[Bytes]].expr
+
+          val count: Expr[Int] = Expr(size)
+
+          val mirror: Expr[VectorShuffle[Bytes]] =
+            ' {
+                val places = phalanx.internal.mirrored($bytes.length(), $count)
+                VectorShuffle.fromArray($bytes, places, 0).nn
+              }
+
+          val whole: Expr[VectorMask[Bytes]] = '{$bytes.indexInRange(0, $lanes*$count).nn}
+          val firsts: Expr[Long] = '{phalanx.internal.phased($lanes, $count, 0)}
+
+          protointernal.let[VectorShuffle[Bytes], Unit](mirror): mirror =>
+            protointernal.let[VectorMask[Bytes], Unit](whole): whole =>
+              protointernal.let[Long, Unit](firsts): firsts =>
+                val made = Bytewise(size, mirror.untyped, whole.untyped, firsts)
+                bytewise(tail, species, lanes, made :: done)(body)
+
+        case _ =>
+          body(done)
 
     // What a loop which takes a collection a group at a time has, made once before it runs.
     // A vector of whole groups is loaded, and one of each group is brought to its first
@@ -573,6 +629,23 @@ object Vectors:
       case _ =>
         found
 
+    // Those, and the kinds of the elements which the loop takes bytes as, or stores as bytes.
+    def strangers: List[Kind] =
+      var found: List[Kind] = foreign(plan.binders, List())
+
+      List.iterator(plan.extras).foreach:
+        case protointernal.Extra.Packed(_, sort, _, _) =>
+          if sort != kind && !List.has(found, sort) then found = sort :: found
+
+        case _ =>
+          ()
+
+      List.iterator(plan.stores).foreach: store =>
+        store.packing.let: (sort, _) =>
+          if sort != kind && !List.has(found, sort) then found = sort :: found
+
+      found
+
     // The reductions which accumulate a vector have a variable for it; the rest go straight
     // into the sequential loop's.
     def accumulate(reductions: List[Reduction], species: Expr[VectorSpecies[boxed]])
@@ -629,6 +702,18 @@ object Vectors:
 
       // A vector of a collection's elements, as one of the kind the loop works in: loaded
       // as a vector of their own kind and converted, if that is another.
+      // The vector of bytes.
+      def octets: Expr[VectorSpecies[Bytes]] =
+        other(Kind.Bytes).narrow[VectorSpecies[Bytes]].expr
+
+      // What the loop has for elements of a number of bytes.
+      def bytewise(size: Int): Bytewise =
+        def recur(known: List[Bytewise]): Bytewise = known match
+          case head :: tail => if head.size == size then head else recur(tail)
+          case _            => Bytewise(size, species.untyped, species.untyped, '{0L})
+
+        recur(mixing.lay(List())(_.bytewise))
+
       // If the collection is taken in groups, the vector is of whole groups, and `gather` is
       // the shuffle which brings one of each group to its first lanes.
       def fetched(lane: Int, array: Term, place: Expr[Int], gather: Optional[Term] = Unset)
@@ -692,6 +777,32 @@ object Vectors:
               List.at(arrays, lane),
               '{${List.at(offsets, lane)} + $position*${Expr(size)}},
               gather(mixing.lay(List())(_.gathers)) )
+
+        // A vector of bytes is loaded, turned about within each element if the most
+        // significant byte is first, and taken as the vector of the other kind which has
+        // the same bytes.
+        case protointernal.Extra.Packed(lane, sort, order, big) =>
+          val size: Int = width(sort)/8
+          val bytes: Expr[VectorSpecies[Bytes]] = octets
+          val array: Expr[AnyRef] = List.at(arrays, lane).narrow[AnyRef].expr
+          val place: Expr[Int] = '{${List.at(offsets, lane)} + $position*${Expr(size)}}
+          val loaded: Expr[Vector[Bytes]] = '{$bytes.fromArray($array, $place).nn}
+
+          val ordered: Expr[Vector[Bytes]] = if !big then loaded else
+            val mirror: Expr[VectorShuffle[Bytes]] =
+              bytewise(size).mirror.narrow[VectorShuffle[Bytes]].expr
+
+            '{$loaded.rearrange($mirror).nn}
+
+          Vectors.boxed(sort).absolve match
+            case '[origin] =>
+              val into: Expr[VectorSpecies[origin]] =
+                other(sort).narrow[VectorSpecies[origin]].expr
+
+              val viewed: Expr[Vector[origin]] = '{$ordered.reinterpretShape($into, 0).nn}
+
+              if sort == kind then viewed.untyped.narrow[Vector[boxed]].expr
+              else convert[origin, boxed](viewed, sort, order, kind, species)
 
         // Worked out below, from the lanes which are there by then.
         case protointernal.Extra.Lookup(_, _) | protointernal.Extra.Running(_) =>
@@ -932,6 +1043,108 @@ object Vectors:
                   . call("intoArray".tt)(array, place.untyped)
                   . narrow[Unit].expr
 
+            // Every store into a collection of the bytes of elements of another kind, as
+            // one store of a vector of bytes. Each value is made a vector of that kind,
+            // which is taken as the vector of bytes it is, turned about within each element
+            // if the most significant byte is to be first; it takes the bytes which are the
+            // loop's, or those of the elements its condition picks; and the whole is stored.
+            def packed(lane: Int, mixing: Mixing): Expr[Unit] =
+              val size: Int = protointernal.stride(plan, lane)
+              val array: Term = List.at(targets, lane).or(List.at(arrays, lane))
+              val place: Expr[Int] = '{${List.at(offsets, lane)} + $position*${Expr(size)}}
+              val known: Bytewise = bytewise(size)
+              val bytes: Expr[VectorSpecies[Bytes]] = octets
+              val whole: Expr[VectorMask[Bytes]] = known.whole.narrow[VectorMask[Bytes]].expr
+
+              def encoded(value: Expr[Vector[boxed]], sort: Kind, big: Boolean)
+              :   Expr[Vector[Bytes]] =
+
+                Vectors.boxed(sort).absolve match
+                  case '[target] =>
+                    val into: Expr[VectorSpecies[target]] =
+                      other(sort).narrow[VectorSpecies[target]].expr
+
+                    val suited: Expr[Vector[target]] =
+                      if sort == kind then value.untyped.narrow[Vector[target]].expr
+                      else convert[boxed, target](value, kind, plan.unsigned, sort, into)
+
+                    val raw: Expr[Vector[Bytes]] = '{$suited.reinterpretShape($bytes, 0).nn}
+
+                    if !big then raw else
+                      val mirror: Expr[VectorShuffle[Bytes]] =
+                        known.mirror.narrow[VectorShuffle[Bytes]].expr
+
+                      '{$raw.rearrange($mirror).nn}
+
+              // The bytes of the elements which a condition picks: the bit of each element,
+              // moved to its first byte, and then made all of its bytes.
+              def chosen(guard: Expr[VectorMask[boxed]]): Expr[VectorMask[Bytes]] =
+                val fill: Expr[Long] = Expr((1L << size) - 1L)
+
+                val bits: Expr[Long] =
+                  '{java.lang.Long.expand($guard.toLong(), ${known.firsts})*$fill}
+
+                '{VectorMask.fromLong($bytes, $bits).nn}
+
+              def blended
+                ( current: Expr[Vector[Bytes]],
+                  stores:  List[Store],
+                  values:  List[Expr[Vector[boxed]]],
+                  guards:  List[Expr[VectorMask[boxed]]] )
+              :   Expr[Vector[Bytes]] =
+
+                (stores, values, guards) match
+                  case (store :: stores, value :: values, guard :: guards) =>
+                    val packing: Optional[(Kind, Boolean)] =
+                      if store.lane != lane then Unset else store.packing
+
+                    packing.lay(blended(current, stores, values, guards)): (sort, big) =>
+                      val mask: Expr[VectorMask[Bytes]] =
+                        if store.condition.absent then whole else chosen(guard)
+
+                      blended
+                        ( '{$current.blend(${encoded(value, sort, big)}, $mask).nn},
+                          stores,
+                          values,
+                          guards )
+
+                  case _ =>
+                    current
+
+              // The stores into the collection, with their values.
+              def own(stores: List[Store], values: List[Expr[Vector[boxed]]])
+              :   List[(Store, Expr[Vector[boxed]])] =
+
+                (stores, values) match
+                  case (store :: stores, value :: values) =>
+                    if store.lane != lane then own(stores, values)
+                    else (store, value) :: own(stores, values)
+
+                  case _ =>
+                    List()
+
+              val before: Expr[Vector[Bytes]] =
+                '{$bytes.fromArray(${array.narrow[AnyRef].expr}, $place).nn}
+
+              val mended: Expr[Vector[Bytes]] = blended(before, plan.stores, every, each)
+
+              // If there is only one, and it has no condition, and the vector is all the
+              // loop's, it is stored as it is.
+              val made: Expr[Vector[Bytes]] = own(plan.stores, every) match
+                case (store, value) :: Nil if store.condition.absent =>
+                  store.packing.lay(mended): (sort, big) =>
+                    val exact: Expr[Boolean] =
+                      '{$bytes.length() == ${mixing.lanes}*${Expr(size)}}
+
+                    '{if $exact then ${encoded(value, sort, big)} else $mended}
+
+                case _ =>
+                  mended
+
+              concrete[Bytes](Kind.Bytes, made)
+              . call("intoArray".tt)(array, place.untyped)
+              . narrow[Unit].expr
+
             def writes
               ( stores: List[Store],
                 values: List[Expr[Vector[boxed]]],
@@ -940,6 +1153,13 @@ object Vectors:
             :   List[Expr[Unit]] =
 
               (stores, values, guards) match
+                // The stores of the bytes of elements of another kind are made together too.
+                case (store :: stores, value :: values, guard :: guards)
+                if store.packing.present =>
+                  if List.has(seen, store.lane) then writes(stores, values, guards, seen) else
+                    val write: Expr[Unit] = mixing.lay('{()})(packed(store.lane, _))
+                    write :: writes(stores, values, guards, store.lane :: seen)
+
                 // The stores into a collection which is taken in groups are made together,
                 // where the first of them is.
                 case (store :: stores, value :: values, guard :: guards)
@@ -1268,7 +1488,7 @@ object Vectors:
           ${looping('species, 'step, 'bound, Unset)}
         }
     else
-      val kinds: List[Kind] = foreign(plan.binders, List())
+      val kinds: List[Kind] = strangers
       val groups: List[(Kind, Int)] = List.map(kind :: kinds, sort => (sort, group(sort)))
 
       ' {
@@ -1292,18 +1512,19 @@ object Vectors:
 
                 gathering(plan.extras, shaped, List()): gathers =>
                   spreading(plan.stores, shaped, 'lanes, List(), List()): (spreads, placings) =>
-                    ' {
-                        val slack: Int = $longest - lanes
+                    bytewise(sizes, shaped, 'lanes, List()): bytewise =>
+                      ' {
+                          val slack: Int = $longest - lanes
 
-                        $ {
-                            looping
-                              ( 'species,
-                                'lanes,
-                                '{0},
-                                Mixing
-                                  ( 'lanes, 'valid, 'junk, 'slack, species0, gathers, spreads,
-                                    placings ) )
-                          }
-                      }
+                          $ {
+                              looping
+                                ( 'species,
+                                  'lanes,
+                                  '{0},
+                                  Mixing
+                                    ( 'lanes, 'valid, 'junk, 'slack, species0, gathers, spreads,
+                                      placings, bytewise ) )
+                            }
+                        }
             }
         }

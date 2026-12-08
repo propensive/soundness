@@ -800,6 +800,121 @@ object Tests extends Suite("simd", m"Phalanx tests"):
           total == sum(size/2)(index => letter(2*index) + letter(2*index + 1) + two(index)).toByte
       . assert(_ == List())
 
+    suite(m"Bytes as elements of other types"):
+      def int(index: Int): Int = (index*2654435761L).toInt
+      def bits(index: Int): Long = index*0x9e3779b97f4a7c15L + 12345
+
+      // The bytes of each of some numbers, the least significant first, or the most.
+      def packed(count: Int, width: Int, big: Boolean)(number: Int => Long): Data =
+        Array.tabulate(count*width): index =>
+          val place: Int = if big then width - 1 - index%width else index%width
+          (number(index/width) >>> (8*place)).toByte
+
+      test(m"Bytes are totaled as the ints they hold, least significant byte first"):
+        failures: size =>
+          packed(size, 4, false)(int(_)).simd(_.littleEndian[Int].total) == sum(size)(int(_))
+      . assert(_ == List())
+
+      test(m"Bytes are totaled as the ints they hold, most significant byte first"):
+        failures: size =>
+          packed(size, 4, true)(int(_)).simd(_.bigEndian[Int].total) == sum(size)(int(_))
+      . assert(_ == List())
+
+      test(m"Bytes which do not make up a whole element are left over"):
+        failures: size =>
+          data(1, size).simd(_.littleEndian[Int].sweep).length == size/4
+      . assert(_ == List())
+
+      test(m"Bytes are swept as the shorts they hold"):
+        failures: size =>
+          packed(size, 2, true)(int(_)).simd(_.bigEndian[Short].sweep).to[List] ==
+            Array.tabulate(size)(int(_).toShort).to[List]
+      . assert(_ == List())
+
+      test(m"Bytes are swept as the longs they hold"):
+        failures: size =>
+          packed(size, 8, false)(bits(_)).simd(_.littleEndian[Long].sweep).to[List] ==
+            Array.tabulate(size)(bits(_)).to[List] &&
+            packed(size, 8, true)(bits(_)).simd(_.bigEndian[Long].sweep).to[List] ==
+            Array.tabulate(size)(bits(_)).to[List]
+      . assert(_ == List())
+
+      test(m"Bytes are swept as the floats and the doubles they hold"):
+        failures: size =>
+          def float(index: Int): Float = int(index)/7.0f
+          def double(index: Int): Double = int(index)/7.0
+
+          def floats(index: Int): Long = java.lang.Float.floatToRawIntBits(float(index)).toLong
+          def doubles(index: Int): Long = java.lang.Double.doubleToRawLongBits(double(index))
+
+          packed(size, 4, true)(floats(_)).simd(_.bigEndian[Float].sweep).to[List] ==
+            Array.tabulate(size)(float(_)).to[List] &&
+            packed(size, 8, false)(doubles(_)).simd(_.littleEndian[Double].sweep).to[List] ==
+            Array.tabulate(size)(double(_)).to[List]
+      . assert(_ == List())
+
+      test(m"An element which bytes hold is converted as it is loaded"):
+        failures: size =>
+          packed(size, 2, false)(int(_)).simd(_.littleEndian[Short].int.total) ==
+            sum(size)(int(_).toShort.toInt)
+      . assert(_ == List())
+
+      test(m"Bytes hold elements of a type which is unsigned"):
+        failures: size =>
+          packed(size, 2, true)(int(_)).simd(_.bigEndian[U16].int.total) ==
+            sum(size)(int(_) & 0xffff)
+      . assert(_ == List())
+
+      test(m"Ints are stored as their bytes, least significant first, or most"):
+        failures: size =>
+          val ints: Array[Int]^{} = Array.tabulate(size)(int(_))
+          val little: Array[Byte]^ = Array.allocate[Byte](4*size)
+          val big: Array[Byte]^ = Array.allocate[Byte](4*size)
+
+          ints.simd: x =>
+            little.simd: low =>
+              big.simd: high =>
+                low.littleEndian[Int]() = x
+                high.bigEndian[Int]() = x
+
+          Array.freeze(little).to[List] == packed(size, 4, false)(int(_)).to[List] &&
+            Array.freeze(big).to[List] == packed(size, 4, true)(int(_)).to[List]
+      . assert(_ == List())
+
+      test(m"The order of the bytes of each short is turned about in place"):
+        failures: size =>
+          val bytes: Array[Byte]^ = Array.thaw(packed(size, 2, false)(int(_)))
+          bytes.simd(byte => byte.bigEndian[Short]() = byte.littleEndian[Short])
+          Array.freeze(bytes).to[List] == packed(size, 2, true)(int(_)).to[List]
+      . assert(_ == List())
+
+      test(m"The bytes of an element are stored where a condition holds"):
+        failures: size =>
+          val bytes: Array[Byte]^ = Array.thaw(packed(size, 4, false)(int(_)))
+          bytes.simd(byte => if byte.littleEndian[Int] < 0 then byte.littleEndian[Int]() = 7)
+
+          Array.freeze(bytes).to[List] ==
+            packed(size, 4, false)(index => if int(index) < 0 then 7 else int(index)).to[List]
+      . assert(_ == List())
+
+      test(m"What is stored as bytes is converted to their type as it is stored"):
+        failures: size =>
+          val shorts: Array[Byte]^ = Array.allocate[Byte](2*size)
+
+          data(1, size).simd: byte =>
+            shorts.simd: pair =>
+              pair.bigEndian[Short]() = (byte.int*300).short
+
+          Array.freeze(shorts).to[List] == packed(size, 2, true)(one(_)*300).to[List]
+      . assert(_ == List())
+
+      test(m"The bytes of an element and one of them share a loop"):
+        failures: size =>
+          packed(size, 4, false)(int(_)).simd: byte =>
+            (byte.littleEndian[Int] + byte.every(4, 3).int).total
+          . ==(sum(size)(index => int(index) + (int(index) >> 24)))
+      . assert(_ == List())
+
     suite(m"Index lanes"):
       test(m"The index numbers the elements of a collection"):
         failures: size =>
@@ -1903,6 +2018,30 @@ object Tests extends Suite("simd", m"Phalanx tests"):
           data(1, 8).simd(byte => byte.every(2, 2).total)
         . map(_.message.toString.contains("written in the loop"))
       . assert(_ == List(true, true, true))
+
+      test(m"Only bytes are taken as elements of another type"):
+        demilitarize:
+          val ints: Array[Int]^{} = Array.tabulate(8)(index => index)
+          ints.simd(_.littleEndian[Long].total)
+          data(1, 8).simd(_.littleEndian[Byte].total)
+        . map(_.message.toString.contains("which has more than one"))
+      . assert(_ == List(true, true))
+
+      test(m"A collection is not stored into both as bytes and as elements"):
+        demilitarize:
+          val bytes: Array[Byte]^ = fresh(1, 8)
+
+          bytes.simd: byte =>
+            byte.littleEndian[Short]() = 1
+            byte.every(2, 1)() = 0
+        . map(_.message.toString.contains("and not as both in one loop"))
+      . assert(_ == List(true))
+
+      test(m"The bytes of a source which arrives in parts are not taken as elements"):
+        demilitarize:
+          cursor(1, 8, 4).simd(_.littleEndian[Int].total)
+        . map(_.message.toString.contains("cannot be taken in groups"))
+      . assert(_ == List(true))
 
       test(m"A source which arrives in parts is not taken in groups"):
         demilitarize:

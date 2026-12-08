@@ -114,6 +114,12 @@ object protointernal:
     // along as that many times the loop's position.
     case Phase(lane: Int, start: Int)
 
+    // The element of another kind which the bytes of each group are: the bytes of the lane
+    // of that number, as many as an element of `kind` has, taken as one, the least
+    // significant first unless `big`. It is of a kind of its own, and so is converted to the
+    // one the loop works in as an element of a collection of that kind would be.
+    case Packed(lane: Int, kind: Kind, unsigned: Boolean, big: Boolean)
+
     // What a table has for each element: the entry which the low four bits of a value number,
     // of the table of that number. Unlike the two above, it is made from another value, so it
     // is worked out once the lanes it is made from are there, and takes its place then.
@@ -161,7 +167,11 @@ object protointernal:
       value:     Value,
       condition: Optional[Condition],
       packed:    Optional[Int] = Unset,
-      phase:     Optional[Int] = Unset )
+      phase:     Optional[Int] = Unset,
+
+      // A store of the bytes of an element of another kind, in the place of each group: the
+      // kind, and whether its most significant byte is first.
+      packing:   Optional[(Kind, Boolean)] = Unset )
 
   // The positions of the elements which satisfy a condition, which a loop gives as an array
   // of their own. Each is written into `target` at the place given by the count of those
@@ -412,8 +422,65 @@ object protointernal:
       case Term.Select(receiver, name) =>
         name.s == "index" && lane(strip(receiver)).present
 
+      case Term.TypeApply(Term.Select(receiver, name), _*) =>
+        (name.s == "littleEndian" || name.s == "bigEndian") && lane(strip(receiver)).present
+
       case _ =>
         false
+
+    // The elements of another type which a collection's bytes are, `x.littleEndian[Int]` or
+    // `x.bigEndian[Int]`, if a term is that: the lane, the kind of the elements, whether they
+    // are unsigned, and whether their most significant byte is first. The collection is one
+    // of bytes, and is taken in groups of as many as one such element has.
+    def reinterpreted(term: Term): Optional[(Int, Kind, Boolean, Boolean)] = term match
+      case Term.TypeApply(Term.Select(receiver, name), _*)
+      if laned(receiver) && (name.s == "littleEndian" || name.s == "bigEndian") =>
+        val source: Int = lane(strip(receiver)).or:
+          val message =
+            m"""
+              only the elements of a collection are the bytes of others, and this is a value
+              made from one: take them so first, as in `x.littleEndian[Int] + 1`
+            """
+
+          halt(151, 12, message, receiver.position)
+
+        val (origin, _, _) = classify(receiver.tpe.widen, receiver)
+        val (form, order, _) = classify(term.tpe.widen, term)
+
+        if origin != Kind.Bytes || form == Kind.Bytes then
+          val message =
+            m"""
+              the bytes of a collection of bytes are taken as elements of a type which has
+              more than one: ${plural(origin)} are not taken as ${plural(form)}
+            """
+
+          halt(151, 12, message, term.position)
+
+        if duct then
+          val message = m"the lambda of a duct cannot take its elements in groups"
+          halt(151, 8, message, term.position)
+
+        if sequential then
+          val message = m"a source which arrives in parts cannot be taken in groups"
+          halt(151, 7, message, term.position)
+
+        val size: Int = width(form)/8
+
+        striding(source).let: known =>
+          if known != size then
+            val message =
+              m"""
+                a collection is taken in groups of one size, and this one is taken in groups
+                of $known elsewhere in the loop
+              """
+
+            halt(151, 12, message, term.position)
+
+        if striding(source).absent then strides = (source, size) :: strides
+        (source, form, order, name.s == "bigEndian")
+
+      case _ =>
+        Unset
 
     // One of each group of a collection's elements, `x.every(count)` or
     // `x.every(count, start)`, if a term is that: the lane, and which of each group it is.
@@ -613,6 +680,14 @@ object protointernal:
           val shift: Expr[Int] = if name.s == "earlier" then '{-$reach} else reach
           extras = List.append(extras, Extra.Neighbor(source, shift))
           Value.Extra(List.size(extras) - 1)
+
+        case Term.TypeApply(Term.Select(receiver, name), _*)
+        if laned(receiver) && (name.s == "littleEndian" || name.s == "bigEndian") =>
+          def unread: Nothing = halt(151, 12, m"these bytes cannot be read", stripped.position)
+
+          reinterpreted(stripped).lay(unread): (source, form, order, big) =>
+            extras = List.append(extras, Extra.Packed(source, form, order, big))
+            Value.Extra(List.size(extras) - 1)
 
         case Term.Apply(Term.Select(receiver, name), _*)
         if laned(receiver) && name.s == "every" =>
@@ -826,7 +901,12 @@ object protointernal:
       guard.lay(condition)(Condition.Conjunction(_, condition))
 
     def store
-      ( lane: Int, phase: Optional[Int], value: Value, guard: Optional[Condition], term: Term )
+      ( lane:    Int,
+        phase:   Optional[Int],
+        packing: Optional[(Kind, Boolean)],
+        value:   Value,
+        guard:   Optional[Condition],
+        term:    Term )
     :   Unit =
 
       def unconditional(stores: List[Store]): Boolean = stores match
@@ -836,17 +916,40 @@ object protointernal:
         case _ =>
           false
 
+      // The elements of a group are stored one by one, or all together as the bytes of one
+      // element of another type: a loop which did both would store into a place twice.
+      def otherwise(stores: List[Store]): Boolean = stores match
+        case head :: tail =>
+          (head.lane == lane && head.packing.present != packing.present) || otherwise(tail)
+
+        case _ =>
+          false
+
+      if otherwise(stores) then
+        val message =
+          m"""
+            a collection is stored into as one of each group, or as the bytes of elements of
+            another type, and not as both in one loop
+          """
+
+        halt(151, 12, message, term.position)
+
       if guard.absent && unconditional(stores)
       then halt(151, 5, m"this lane has already been stored into", term.position)
 
       // A filtered lane is stored where its condition holds.
       value match
         case Value.Filtered(inner, condition) =>
-          stores =
-            List.append(stores, Store(lane, inner, guarded(guard, condition), Unset, phase))
+          val sifted: Condition = guarded(guard, condition)
+          stores = List.append(stores, Store(lane, inner, sifted, Unset, phase, packing))
 
         case other =>
-          stores = List.append(stores, Store(lane, other, guard, Unset, phase))
+          stores = List.append(stores, Store(lane, other, guard, Unset, phase, packing))
+
+    // Whether a term is something a loop can store into: a lane, one of each group of a
+    // lane's collection, or the bytes of one as elements of another type.
+    def storable(term: Term): Boolean =
+      lane(term).present || grouped(term).present || reinterpreted(term).present
 
     // Reads a statement, which gives nothing: a store, a conditional of statements, or a
     // sequence of them. Anything else is not a statement, and is left for the caller.
@@ -855,16 +958,20 @@ object protointernal:
 
       stripped match
         case Term.Apply(Term.Select(receiver, name), argument)
-        if name.s == "update" &&
-          (lane(strip(receiver)).present || grouped(strip(receiver)).present) =>
+        if name.s == "update" && storable(strip(receiver)) =>
 
           val operand: Term = strip(argument)
 
-          // The lane which is stored into, and which of each of its groups, if it is taken
-          // in groups.
+          // The lane which is stored into; which of each of its groups, if it is taken in
+          // groups; and the kind of the elements whose bytes are stored, if it is their bytes.
           val group: Optional[(Int, Int)] = grouped(strip(receiver))
-          val target: Int = lane(strip(receiver)).or(group.lay(0)(_(0)))
+          val bytes: Optional[(Int, Kind, Boolean, Boolean)] = reinterpreted(strip(receiver))
+
+          val target: Int =
+            lane(strip(receiver)).or(group.lay(bytes.lay(0)(_(0)))(_(0)))
+
           val phase: Optional[Int] = group.let(_(1))
+          val packing: Optional[(Kind, Boolean)] = bytes.let: found => (found(1), found(3))
 
           // What is stored may be converted to its collection's type as it is stored: the
           // value is then what is converted, in the type the loop works in.
@@ -879,7 +986,7 @@ object protointernal:
               if !laned(operand) && kind.absent then work(strip(receiver))
               value(operand)
 
-          store(target, phase, stored, guard, stripped)
+          store(target, phase, packing, stored, guard, stripped)
           true
 
         case Term.If(test, affirmative, negative) if stripped.tpe <:< Type[Unit] =>
@@ -1209,7 +1316,9 @@ object protointernal:
         case _                                 => false
 
       def plainly(stores: List[Store]): Boolean = stores match
-        case head :: tail => (head.lane == lane && head.phase.absent) || plainly(tail)
+        case head :: tail =>
+          (head.lane == lane && head.phase.absent && head.packing.absent) || plainly(tail)
+
         case _            => false
 
       List.has(used(made), lane) || neighbor(extras) || plainly(stores)
@@ -2154,6 +2263,38 @@ object protointernal:
         val size: Expr[Int] = Expr(stride(plan, lane))
         fetch(lane, List.at(arrays, lane), '{$offset + $index*$size + ${Expr(start)}})
 
+      // The bytes of a group, taken as one element of another kind, and converted from it.
+      case Extra.Packed(lane, sort, order, big) =>
+        val offset = List.at(offsets, lane)
+        val size: Expr[Int] = Expr(stride(plan, lane))
+        val bytes: Expr[scala.Array[Byte]] = List.at(arrays, lane).narrow[scala.Array[Byte]].expr
+        val place: Expr[Int] = '{$offset + $index*$size}
+
+        val loaded: Term = sort match
+          case Kind.Shorts =>
+            val bits: Expr[Short] = '{phalanx.internal.load16($bytes, $place)}
+            (if big then '{java.lang.Short.reverseBytes($bits)} else bits).untyped
+
+          case Kind.Ints =>
+            val bits: Expr[Int] = '{phalanx.internal.load32($bytes, $place)}
+            (if big then '{java.lang.Integer.reverseBytes($bits)} else bits).untyped
+
+          case Kind.Floats =>
+            val bits: Expr[Int] = '{phalanx.internal.load32($bytes, $place)}
+            val ordered: Expr[Int] = if big then '{java.lang.Integer.reverseBytes($bits)} else bits
+            '{java.lang.Float.intBitsToFloat($ordered)}.untyped
+
+          case Kind.Doubles =>
+            val bits: Expr[Long] = '{phalanx.internal.load64($bytes, $place)}
+            val ordered: Expr[Long] = if big then '{java.lang.Long.reverseBytes($bits)} else bits
+            '{java.lang.Double.longBitsToDouble($ordered)}.untyped
+
+          case _ =>
+            val bits: Expr[Long] = '{phalanx.internal.load64($bytes, $place)}
+            (if big then '{java.lang.Long.reverseBytes($bits)} else bits).untyped
+
+        converted(sort, order, kind, loaded).narrow[element].expr
+
       // Worked out below, from the lanes which are there by then.
       case Extra.Lookup(_, _) | Extra.Running(_) =>
         nothing
@@ -2224,16 +2365,61 @@ object protointernal:
                 val write: Expr[Unit] = List.at(targets, store.lane).lay('{()}): target =>
                   // The array's own `update`, which is what `array(place) = value` is, of
                   // the value as one of the kind of the collection it is stored into.
-                  def put(place: Expr[Int]): Expr[Unit] =
+                  def single(place: Expr[Int]): Expr[Unit] =
                     val (sort, _) = laneKind(plan, store.lane)
                     val suited: Term = converted(kind, plan.unsigned, sort, value.untyped)
                     target.call("update".tt)(place.untyped, suited).narrow[Unit].expr
 
+                  // The bytes of the value, as an element of another kind, in the place of
+                  // a group: its bits as a whole number, turned about if the most
+                  // significant byte is to be first, and stored a byte at a time.
+                  def several(place: Expr[Int], sort: Kind, big: Boolean): Expr[Unit] =
+                    val suited: Term = converted(kind, plan.unsigned, sort, value.untyped)
+
+                    def short(bits: Expr[Short]): Term =
+                      (if big then '{java.lang.Short.reverseBytes($bits)} else bits).untyped
+
+                    def int(bits: Expr[Int]): Term =
+                      (if big then '{java.lang.Integer.reverseBytes($bits)} else bits).untyped
+
+                    def long(bits: Expr[Long]): Term =
+                      (if big then '{java.lang.Long.reverseBytes($bits)} else bits).untyped
+
+                    val bits: Term = sort match
+                      case Kind.Shorts =>
+                        short(suited.narrow[Short].expr)
+
+                      case Kind.Ints =>
+                        int(suited.narrow[Int].expr)
+
+                      case Kind.Floats =>
+                        int('{java.lang.Float.floatToRawIntBits(${suited.narrow[Float].expr})})
+
+                      case Kind.Doubles =>
+                        long('{java.lang.Double.doubleToRawLongBits(${suited.narrow[Double].expr})})
+
+                      case _ =>
+                        long(suited.narrow[Long].expr)
+
+                    val method: Text =
+                      if width(sort) == 16 then "store16".tt
+                      else if width(sort) == 32 then "store32".tt
+                      else "store64".tt
+
+                    '{phalanx.internal}.untyped.call(method)(target, place.untyped, bits)
+                    . narrow[Unit].expr
+
+                  def put(place: Expr[Int]): Expr[Unit] =
+                    store.packing.lay(single(place)): (sort, big) => several(place, sort, big)
+
                   // Where the element is: at the loop's position; or, in a collection
                   // which is taken in groups, at its place in the group at that position.
-                  val place: Expr[Int] = store.phase.lay('{$offset + $index}): phase =>
-                    val size: Expr[Int] = Expr(stride(plan, store.lane))
-                    '{$offset + $index*$size + ${Expr(phase)}}
+                  val size: Expr[Int] = Expr(stride(plan, store.lane))
+                  val start: Expr[Int] = Expr(store.phase.or(0))
+
+                  val place: Expr[Int] =
+                    if store.phase.absent && store.packing.absent then '{$offset + $index}
+                    else '{$offset + $index*$size + $start}
 
                   def placed: Expr[Unit] =
                     if store.condition.absent then put(place) else '{if $guard then ${put(place)}}
