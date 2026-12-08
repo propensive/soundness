@@ -642,6 +642,164 @@ object Tests extends Suite("simd", m"Phalanx tests"):
         else partwise((size, part) => Carried.vector(size, part) == Carried.reference(size))
       . assert(_ == List())
 
+    suite(m"Groups of elements"):
+      val digits: Data = Array.tabulate(16)(index => "0123456789abcdef".charAt(index).toByte)
+      def digit(nibble: Int): Byte = "0123456789abcdef".charAt(nibble & 15).toByte
+
+      // The two hexadecimal digits of each byte, the upper first.
+      def letter(index: Int): Byte =
+        if index%2 == 0 then digit((one(index/2) & 0xff) >>> 4) else digit(one(index/2))
+
+      def written(size: Int): Data = Array.tabulate(2*size)(letter(_))
+
+      test(m"Two digits of each pair become one byte"):
+        failures: size =>
+          val bytes: Data = written(size).simd: digit =>
+            val high = digit.every(2)
+            val low = digit.every(2, 1)
+            ((((high & 15) + (high >>> 6)*9) << 4) | ((low & 15) + (low >>> 6)*9)).sweep
+
+          bytes.to[List] == data(1, size).to[List]
+      . assert(_ == List())
+
+      test(m"One byte becomes the two digits of a pair"):
+        failures: size =>
+          val text: Array[Byte]^ = Array.allocate[Byte](2*size)
+
+          data(1, size).simd: byte =>
+            text.simd: digit =>
+              digit.every(2)() = (byte >>> 4).lookup(digits)
+              digit.every(2, 1)() = byte.lookup(digits)
+
+          Array.freeze(text).to[List] == written(size).to[List]
+      . assert(_ == List())
+
+      test(m"The elements of each pair change places, and one left over is left"):
+        failures: size =>
+          val bytes: Array[Byte]^ = fresh(1, size)
+
+          bytes.simd: byte =>
+            byte.every(2)() = byte.every(2, 1)
+            byte.every(2, 1)() = byte.every(2)
+
+          Array.freeze(bytes).to[List] == expected(size): index =>
+            if index == size - 1 && size%2 == 1 then one(index)
+            else if index%2 == 0 then one(index + 1)
+            else one(index - 1)
+      . assert(_ == List())
+
+      test(m"The elements of each three move round in place"):
+        failures: size =>
+          val bytes: Array[Byte]^ = fresh(1, size)
+
+          bytes.simd: byte =>
+            byte.every(3)() = byte.every(3, 1)
+            byte.every(3, 1)() = byte.every(3, 2)
+            byte.every(3, 2)() = byte.every(3)
+
+          Array.freeze(bytes).to[List] == expected(size): index =>
+            if index >= size/3*3 then one(index)
+            else if index%3 == 2 then one(index - 2)
+            else one(index + 1)
+      . assert(_ == List())
+
+      test(m"A later store into a place in a group is the one which is kept"):
+        failures: size =>
+          val bytes: Array[Byte]^ = fresh(1, size)
+
+          bytes.simd: byte =>
+            if byte.every(2) < 0 then byte.every(2)() = 1
+            byte.every(2)() = byte.every(2, 1)
+            byte.every(2, 1)() = 7
+            if byte.every(2) > 50 then byte.every(2, 1)() = 9
+
+          Array.freeze(bytes).to[List] == expected(size): index =>
+            if index >= size/2*2 then one(index)
+            else if index%2 == 0 then one(index + 1)
+            else if one(index - 1) > 50 then 9
+            else 7
+      . assert(_ == List())
+
+      test(m"The elements of each three are totaled as ints"):
+        failures: size =>
+          val totals: Array[Int]^{} = data(1, size).simd: byte =>
+            (byte.every(3).int + byte.every(3, 1).int + byte.every(3, 2).int).sweep
+
+          totals.to[List] ==
+            Array.tabulate(size/3)(index => one(3*index) + one(3*index + 1) + one(3*index + 2))
+            . to[List]
+      . assert(_ == List())
+
+      test(m"A search of groups gives the position of a group"):
+        failures: size =>
+          data(1, size).simd(byte => (byte.every(4, 3) > byte.every(4)).first) ==
+            earliest(size/4)(index => one(4*index + 3) > one(4*index))
+      . assert(_ == List())
+
+      test(m"The pairs whose elements are alike are counted"):
+        failures: size =>
+          def pair(index: Int): Byte = (one(index/2*2 + index%3%2) & 3).toByte
+          val pairs: Data = Array.tabulate(size)(pair(_))
+
+          pairs.simd(byte => (byte.every(2) == byte.every(2, 1)).count) ==
+            tally(size/2)(index => pair(2*index) == pair(2*index + 1))
+      . assert(_ == List())
+
+      test(m"A store into one of each group leaves the rest of the group"):
+        failures: size =>
+          val bytes: Array[Byte]^ = fresh(1, size)
+          bytes.simd(byte => byte.every(4, 2)() = 0)
+
+          Array.freeze(bytes).to[List] == expected(size): index =>
+            if index%4 == 2 && index < size/4*4 then 0 else one(index)
+      . assert(_ == List())
+
+      test(m"A store into one of each group is made where its condition holds"):
+        failures: size =>
+          val bytes: Array[Byte]^ = fresh(1, size)
+          bytes.simd(byte => if byte.every(2) < 0 then byte.every(2, 1)() = byte.every(2))
+
+          Array.freeze(bytes).to[List] == expected(size): index =>
+            if index%2 == 1 && one(index - 1) < 0 then one(index - 1) else one(index)
+      . assert(_ == List())
+
+      test(m"Pairs of ints are each the sum of two squares"):
+        failures: size =>
+          def int(index: Int): Int = (index*7919)%1000 - 300
+          val ints: Array[Int]^{} = Array.tabulate(size)(int(_))
+
+          val squares: Array[Int]^{} = ints.simd: x =>
+            (x.every(2)*x.every(2) + x.every(2, 1)*x.every(2, 1)).sweep
+
+          def square(index: Int): Int = int(index)*int(index)
+
+          squares.to[List] ==
+            Array.tabulate(size/2)(index => square(2*index) + square(2*index + 1)).to[List]
+      . assert(_ == List())
+
+      test(m"Each byte is stored as the first of a pair of ints"):
+        failures: size =>
+          val ints: Array[Int]^ = Array.allocate[Int](2*size)
+
+          data(1, size).simd: byte =>
+            ints.simd: pair =>
+              pair.every(2)() = byte.int*3
+
+          Array.freeze(ints).to[List] ==
+            Array.tabulate(2*size)(index => if index%2 == 0 then one(index/2)*3 else 0).to[List]
+      . assert(_ == List())
+
+      test(m"A collection in groups and one which is not share a loop"):
+        failures: size =>
+          val halves: Data = data(2, size/2)
+
+          val total: Byte = written(size/2).simd: digit =>
+            halves.simd: half =>
+              (digit.every(2) + digit.every(2, 1) + half).total
+
+          total == sum(size/2)(index => letter(2*index) + letter(2*index + 1) + two(index)).toByte
+      . assert(_ == List())
+
     suite(m"Index lanes"):
       test(m"The index numbers the elements of a collection"):
         failures: size =>
@@ -1716,6 +1874,46 @@ object Tests extends Suite("simd", m"Phalanx tests"):
           val doubles: Array[Double]^{} = Array.tabulate(8)(index => index.toDouble)
           doubles.simd(x => (x.totals > 10.0).count)
         . map(_.message.toString.contains("permitReassociation"))
+      . assert(_ == List(true))
+
+      test(m"A collection which is taken in groups is not read as a whole"):
+        demilitarize:
+          data(1, 8).simd(byte => (byte.every(2) + byte).total)
+        . map(_.message.toString.contains("is taken in groups of 2"))
+      . assert(_ == List(true))
+
+      test(m"A collection which is taken in groups is not stored into as a whole"):
+        demilitarize:
+          val bytes: Array[Byte]^ = fresh(1, 8)
+          bytes.simd(byte => byte() = byte.every(2))
+        . map(_.message.toString.contains("is taken in groups of 2"))
+      . assert(_ == List(true))
+
+      test(m"A collection is taken in groups of one size"):
+        demilitarize:
+          data(1, 8).simd(byte => (byte.every(2) + byte.every(3)).total)
+        . map(_.message.toString.contains("groups of one size"))
+      . assert(_ == List(true))
+
+      test(m"The size of a group and a place in it are written in the loop"):
+        demilitarize:
+          val size: Int = 2
+          data(1, 8).simd(byte => byte.every(size).total)
+          data(1, 8).simd(byte => byte.every(9).total)
+          data(1, 8).simd(byte => byte.every(2, 2).total)
+        . map(_.message.toString.contains("written in the loop"))
+      . assert(_ == List(true, true, true))
+
+      test(m"A source which arrives in parts is not taken in groups"):
+        demilitarize:
+          cursor(1, 8, 4).simd(byte => byte.every(2).total)
+        . map(_.message.toString.contains("cannot be taken in groups"))
+      . assert(_ == List(true))
+
+      test(m"The lambda of a duct cannot take its elements in groups"):
+        demilitarize:
+          Duct.simd[Byte](byte => byte.every(2))
+        . map(_.message.toString.contains("cannot take its elements in groups"))
       . assert(_ == List(true))
 
       test(m"The lambda of a duct cannot keep a running total"):

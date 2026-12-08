@@ -108,6 +108,12 @@ object protointernal:
     // a value after.
     case Neighbor(lane: Int, shift: Expr[Int])
 
+    // One of each group of a collection's elements: the element of the lane of that number
+    // which is `start` from the first of the group the loop is at. The collection is taken a
+    // group at a time, of as many elements as its binder's `stride`, and so is loaded as far
+    // along as that many times the loop's position.
+    case Phase(lane: Int, start: Int)
+
     // What a table has for each element: the entry which the low four bits of a value number,
     // of the table of that number. Unlike the two above, it is made from another value, so it
     // is worked out once the lanes it is made from are there, and takes its place then.
@@ -148,8 +154,14 @@ object protointernal:
   // `packed` store is of a filtered lane which is swept: its elements go next to one
   // another, each at the place given by the count of those before it, which is the
   // reduction of that number.
+  // A store into a collection which is taken a group at a time is of one of each group: the
+  // element which is `phase` from the first of it.
   case class Store
-    ( lane: Int, value: Value, condition: Optional[Condition], packed: Optional[Int] = Unset )
+    ( lane:      Int,
+      value:     Value,
+      condition: Optional[Condition],
+      packed:    Optional[Int] = Unset,
+      phase:     Optional[Int] = Unset )
 
   // The positions of the elements which satisfy a condition, which a loop gives as an array
   // of their own. Each is written into `target` at the place given by the count of those
@@ -195,7 +207,11 @@ object protointernal:
       updater:    Optional[Term] = Unset,
       kind:       Kind           = Kind.Bytes,
       unsigned:   Boolean        = false,
-      lane:       Optional[Type] = Unset )
+      lane:       Optional[Type] = Unset,
+
+      // How many of its elements the collection gives the loop at each position: one, unless
+      // the loop takes it a group at a time.
+      stride:     Int            = 1 )
 
   case class Plan
     ( kind:       Kind,
@@ -252,6 +268,7 @@ object protointernal:
     var laneType: Optional[Type] = Unset
     var unsigned: Boolean = false
     var sequential: Boolean = false
+    var strides: List[(Int, Int)] = List()
     var values: List[(Symbol, Value)] = List()
     var conditions: List[(Symbol, Condition)] = List()
 
@@ -259,6 +276,14 @@ object protointernal:
       entries match
         case (key, entry) :: tail => if key == symbol then entry else find(tail, symbol)
         case _                    => Unset
+
+    // The size of the groups which the collection of a lane is taken in, if it is.
+    def striding(lane: Int): Optional[Int] =
+      def recur(strides: List[(Int, Int)]): Optional[Int] = strides match
+        case (key, size) :: tail => if key == lane then size else recur(tail)
+        case _                   => Unset
+
+      recur(strides)
 
     def position(symbols: List[Symbol], symbol: Symbol, index: Int): Optional[Int] =
       symbols match
@@ -378,13 +403,78 @@ object protointernal:
         lane(ident).present
 
       case Term.Apply(Term.Select(receiver, name), _) =>
-        (name.s == "earlier" || name.s == "later") && lane(strip(receiver)).present
+        (name.s == "earlier" || name.s == "later" || name.s == "every") &&
+          lane(strip(receiver)).present
+
+      case Term.Apply(Term.Select(receiver, name), _, _) =>
+        name.s == "every" && lane(strip(receiver)).present
 
       case Term.Select(receiver, name) =>
         name.s == "index" && lane(strip(receiver)).present
 
       case _ =>
         false
+
+    // One of each group of a collection's elements, `x.every(count)` or
+    // `x.every(count, start)`, if a term is that: the lane, and which of each group it is.
+    // The size of the group and the place in it are numbers written in the loop, since the
+    // code of a loop depends upon them; and a collection is taken in groups of one size.
+    def grouped(term: Term): Optional[(Int, Int)] =
+      def literal(term: Term, least: Int, most: Int, what: Message): Int = strip(term) match
+        case Term.Literal(value: Int) if value >= least && value <= most =>
+          value
+
+        case other =>
+          val message = m"$what must be a number from $least to $most, written in the loop"
+          halt(151, 12, message, other.position)
+
+      def group(receiver: Term, count: Term, start: Optional[Term]): (Int, Int) =
+        val source: Int = lane(strip(receiver)).or:
+          val message =
+            m"""
+              only the elements of a collection are taken in groups, and this is a value made
+              from one: take the group first, as in `x.every(2) + 1`
+            """
+
+          halt(151, 12, message, receiver.position)
+
+        if duct then
+          val message = m"the lambda of a duct cannot take its elements in groups"
+          halt(151, 8, message, term.position)
+
+        if sequential then
+          val message = m"a source which arrives in parts cannot be taken in groups"
+          halt(151, 7, message, term.position)
+
+        val size: Int = literal(count, 2, 8, m"the size of a group")
+
+        val place: Int = start.lay(0): start =>
+          literal(start, 0, size - 1, m"the place of an element in a group of $size")
+
+        striding(source).let: known =>
+          if known != size then
+            val message =
+              m"""
+                a collection is taken in groups of one size, and this one is taken in groups
+                of $known elsewhere in the loop
+              """
+
+            halt(151, 12, message, term.position)
+
+        if striding(source).absent then strides = (source, size) :: strides
+        (source, place)
+
+      term match
+        case Term.Apply(Term.Select(receiver, name), count)
+        if laned(receiver) && name.s == "every" =>
+          group(receiver, count, Unset)
+
+        case Term.Apply(Term.Select(receiver, name), count, start)
+        if laned(receiver) && name.s == "every" =>
+          group(receiver, count, start)
+
+        case _ =>
+          Unset
 
     // An operand which is the same in every lane, and so is evaluated before the loop. A
     // literal is made a value of the lanes' type, if it is one; anything else must be of that
@@ -523,6 +613,13 @@ object protointernal:
           val shift: Expr[Int] = if name.s == "earlier" then '{-$reach} else reach
           extras = List.append(extras, Extra.Neighbor(source, shift))
           Value.Extra(List.size(extras) - 1)
+
+        case Term.Apply(Term.Select(receiver, name), _*)
+        if laned(receiver) && name.s == "every" =>
+          grouped(stripped).lay(halt(151, 12, m"this group cannot be read", stripped.position)):
+            (source, place) =>
+              extras = List.append(extras, Extra.Phase(source, place))
+              Value.Extra(List.size(extras) - 1)
 
         case Term.Apply(Term.Select(receiver, name), table)
         if laned(receiver) && name.s == "lookup" =>
@@ -728,10 +825,16 @@ object protointernal:
     def guarded(guard: Optional[Condition], condition: Condition): Condition =
       guard.lay(condition)(Condition.Conjunction(_, condition))
 
-    def store(lane: Int, value: Value, guard: Optional[Condition], term: Term): Unit =
+    def store
+      ( lane: Int, phase: Optional[Int], value: Value, guard: Optional[Condition], term: Term )
+    :   Unit =
+
       def unconditional(stores: List[Store]): Boolean = stores match
-        case head :: tail => (head.lane == lane && head.condition.absent) || unconditional(tail)
-        case _            => false
+        case head :: tail =>
+          (head.lane == lane && head.phase == phase && head.condition.absent) || unconditional(tail)
+
+        case _ =>
+          false
 
       if guard.absent && unconditional(stores)
       then halt(151, 5, m"this lane has already been stored into", term.position)
@@ -739,10 +842,11 @@ object protointernal:
       // A filtered lane is stored where its condition holds.
       value match
         case Value.Filtered(inner, condition) =>
-          stores = List.append(stores, Store(lane, inner, guarded(guard, condition)))
+          stores =
+            List.append(stores, Store(lane, inner, guarded(guard, condition), Unset, phase))
 
         case other =>
-          stores = List.append(stores, Store(lane, other, guard))
+          stores = List.append(stores, Store(lane, other, guard, Unset, phase))
 
     // Reads a statement, which gives nothing: a store, a conditional of statements, or a
     // sequence of them. Anything else is not a statement, and is left for the caller.
@@ -751,8 +855,16 @@ object protointernal:
 
       stripped match
         case Term.Apply(Term.Select(receiver, name), argument)
-        if name.s == "update" && lane(strip(receiver)).present =>
+        if name.s == "update" &&
+          (lane(strip(receiver)).present || grouped(strip(receiver)).present) =>
+
           val operand: Term = strip(argument)
+
+          // The lane which is stored into, and which of each of its groups, if it is taken
+          // in groups.
+          val group: Optional[(Int, Int)] = grouped(strip(receiver))
+          val target: Int = lane(strip(receiver)).or(group.lay(0)(_(0)))
+          val phase: Optional[Int] = group.let(_(1))
 
           // What is stored may be converted to its collection's type as it is stored: the
           // value is then what is converted, in the type the loop works in.
@@ -767,7 +879,7 @@ object protointernal:
               if !laned(operand) && kind.absent then work(strip(receiver))
               value(operand)
 
-          lane(strip(receiver)).let(store(_, stored, guard, stripped))
+          store(target, phase, stored, guard, stripped)
           true
 
         case Term.If(test, affirmative, negative) if stripped.tpe <:< Type[Unit] =>
@@ -1037,7 +1149,7 @@ object protointernal:
         val binder: Binder =
           if stored(lane, stores) then head.copy(updater = updater(head)) else head
 
-        binder :: written(tail, lane + 1)
+        binder.copy(stride = striding(lane).or(1)) :: written(tail, lane + 1)
 
       case _ =>
         List()
@@ -1080,11 +1192,40 @@ object protointernal:
       case _ =>
         List()
 
-    Plan
-      ( sort, written(binders, 0), constants, stores, List.concat(reductions, counts(reductions)),
-        List.size(reductions), tuple, sequential, swept, permit, dispatch,
-        located.let(Locating(_)), extras, Unset, laneType, unsigned, charted.let(Charting(_)),
-        tables )
+    val made: Plan =
+      Plan
+        ( sort, written(binders, 0), constants, stores,
+          List.concat(reductions, counts(reductions)), List.size(reductions), tuple, sequential,
+          swept, permit, dispatch, located.let(Locating(_)), extras, Unset, laneType, unsigned,
+          charted.let(Charting(_)), tables )
+
+    // A collection which is taken in groups gives the loop several elements at each position,
+    // so there is no one element which its lane is: it is read, and stored into, only as one
+    // of each group.
+    def wholly(lane: Int): Boolean =
+      def neighbor(extras: List[Extra]): Boolean = extras match
+        case Extra.Neighbor(source, _) :: tail => source == lane || neighbor(tail)
+        case _ :: tail                         => neighbor(tail)
+        case _                                 => false
+
+      def plainly(stores: List[Store]): Boolean = stores match
+        case head :: tail => (head.lane == lane && head.phase.absent) || plainly(tail)
+        case _            => false
+
+      List.has(used(made), lane) || neighbor(extras) || plainly(stores)
+
+    List.iterator(strides).foreach: (lane, size) =>
+      if wholly(lane) then
+        val message =
+          m"""
+            a collection which is taken in groups of $size has $size elements at each position
+            of the loop: its lane is read, and stored into, as one of each group, as in
+            `x.every($size)`, and has no neighbors
+          """
+
+        halt(151, 12, message, tree.position)
+
+    made
 
   // What is known of a kind: the type of its elements; the type of a variable wide enough
   // to accumulate them in, which for bytes and shorts is `Int`, as their arithmetic is; and
@@ -1666,6 +1807,22 @@ object protointernal:
 
     recur(plan.binders, lane)
 
+  // How many elements the collection of a lane gives the loop at each position.
+  def stride(plan: Plan, lane: Int): Int =
+    def recur(binders: List[Binder], index: Int): Int = binders match
+      case head :: tail => if index == 0 then head.stride else recur(tail, index - 1)
+      case _            => 1
+
+    recur(plan.binders, lane)
+
+  // Whether a loop takes any of its collections a group at a time.
+  def grouping(plan: Plan): Boolean =
+    def recur(binders: List[Binder]): Boolean = binders match
+      case head :: tail => head.stride > 1 || recur(tail)
+      case _            => false
+
+    recur(plan.binders)
+
   // Whether any collection of a loop is of another kind than the loop works in.
   def mixed(plan: Plan): Boolean =
     def recur(binders: List[Binder]): Boolean = binders match
@@ -1990,6 +2147,13 @@ object protointernal:
             else $nothing
           }
 
+      // One of each group: the group the loop is at begins as far along its collection as
+      // the position times the size of a group.
+      case Extra.Phase(lane, start) =>
+        val offset = List.at(offsets, lane)
+        val size: Expr[Int] = Expr(stride(plan, lane))
+        fetch(lane, List.at(arrays, lane), '{$offset + $index*$size + ${Expr(start)}})
+
       // Worked out below, from the lanes which are there by then.
       case Extra.Lookup(_, _) | Extra.Running(_) =>
         nothing
@@ -2065,9 +2229,14 @@ object protointernal:
                     val suited: Term = converted(kind, plan.unsigned, sort, value.untyped)
                     target.call("update".tt)(place.untyped, suited).narrow[Unit].expr
 
+                  // Where the element is: at the loop's position; or, in a collection
+                  // which is taken in groups, at its place in the group at that position.
+                  val place: Expr[Int] = store.phase.lay('{$offset + $index}): phase =>
+                    val size: Expr[Int] = Expr(stride(plan, store.lane))
+                    '{$offset + $index*$size + ${Expr(phase)}}
+
                   def placed: Expr[Unit] =
-                    if store.condition.absent then put('{$offset + $index})
-                    else '{if $guard then ${put('{$offset + $index})}}
+                    if store.condition.absent then put(place) else '{if $guard then ${put(place)}}
 
                   store.packed.lay(placed): slot =>
                     val kept: Expr[Int] = List.at(accumulators, slot).count
@@ -2567,12 +2736,16 @@ object protointernal:
           def within(array: Term, target: Optional[Term], offset: Expr[Int], length: Expr[Int])
           :   Expr[result] =
 
+            // A collection which is taken in groups has as many positions as whole groups.
+            val positions: Expr[Int] =
+              if binder.stride == 1 then length else '{$length/${Expr(binder.stride)}}
+
             nest
               ( rest,
                 List.append(arrays, array),
                 List.append(targets, target),
                 List.append(offsets, offset),
-                List.append(lengths, length),
+                List.append(lengths, positions),
                 constants )
 
           // A collection lends an array of its own elements, which need not be those the

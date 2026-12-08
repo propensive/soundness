@@ -133,6 +133,29 @@ object internal:
       target(count) = Ordinal.zerary(origin + java.lang.Long.numberOfTrailingZeros(bits))
       scatter(bits & (bits - 1L), origin, target, count + 1)
 
+  // For a store into a collection which a loop takes in groups of `size`: the number, for
+  // each lane of a vector of whole groups, of the group it is in, which is the lane of a
+  // vector of one of each group which goes there.
+  def spread(lanes: Int, size: Int): scala.Array[Int]^ =
+    val places: scala.Array[Int]^ = new scala.Array[Int](lanes)
+    number(places, 0, size)
+    places
+
+  @tailrec
+  private def number(places: scala.Array[Int]^, lane: Int, size: Int): Unit =
+    if lane < places.length then
+      places(lane) = lane/size
+      number(places, lane + 1, size)
+
+  // The lanes of a vector of whole groups of `size` which are the place `phase` in each of
+  // the first `groups` of them, as the bits of a mask.
+  def phased(groups: Int, size: Int, phase: Int): Long =
+    @tailrec
+    def recur(group: Int, bits: Long): Long =
+      if group >= groups then bits else recur(group + 1, bits | (1L << (group*size + phase)))
+
+    recur(0, 0L)
+
   // The first sixteen entries of a table, in an array of sixty-four: long enough to be loaded
   // as a vector of any width, and nought where the table has no entry.
   def padded[element <: AnyVal](table: Array[element]^{}, tag: scala.reflect.ClassTag[element])

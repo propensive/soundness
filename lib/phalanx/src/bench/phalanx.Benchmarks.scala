@@ -446,6 +446,72 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
 
     totals.length
 
+  // A conditional store: the case of every letter of a copy is changed, and the newlines are
+  // left. Both loops make the copy.
+  def togglePhalanx(): Int =
+    val scratch: Array[Byte]^ = Array.thaw(text)
+    scratch.simd(byte => if byte >= 'A' then byte() = byte ^ 0x20)
+    scratch.length
+
+  def togglePlain(): Int =
+    val scratch: Array[Byte]^ = Array.thaw(text)
+    var index = 0
+
+    while index < size do
+      val byte = scratch(index)
+      if byte >= 'A' then scratch(index) = (byte ^ 0x20).toByte
+      index += 1
+
+    scratch.length
+
+  // A change in the number of elements: the text as hexadecimal digits, two for each byte,
+  // and those digits as the bytes they stand for.
+  val encoded: Data = Array.tabulate(2*size): index =>
+    val byte: Int = text(index/2) & 0xff
+    "0123456789abcdef".charAt(if index%2 == 0 then byte >>> 4 else byte & 15).toByte
+
+  def decodePhalanx(): Int =
+    val bytes: Data = encoded.simd: digit =>
+      val high = digit.every(2)
+      val low = digit.every(2, 1)
+      ((((high & 15) + (high >>> 6)*9) << 4) | ((low & 15) + (low >>> 6)*9)).sweep
+
+    bytes.length
+
+  def decodePlain(): Int =
+    val bytes: Data = Data.build(size): array =>
+      var index = 0
+
+      while index < size do
+        val high: Int = encoded(2*index)
+        val low: Int = encoded(2*index + 1)
+        array(index) = ((((high & 15) + (high >>> 6)*9) << 4) | ((low & 15) + (low >>> 6)*9)).toByte
+        index += 1
+
+    bytes.length
+
+  def encodePhalanx(): Int =
+    val written: Array[Byte]^ = Array.allocate[Byte](2*size)
+
+    text.simd: byte =>
+      written.simd: digit =>
+        digit.every(2)() = (byte >>> 4).lookup(digits)
+        digit.every(2, 1)() = byte.lookup(digits)
+
+    written.length
+
+  def encodePlain(): Int =
+    val written: Data = Data.build(2*size): array =>
+      var index = 0
+
+      while index < size do
+        val byte: Int = text(index) & 0xff
+        array(2*index) = digits(byte >>> 4)
+        array(2*index + 1) = digits(byte & 15)
+        index += 1
+
+    written.length
+
   def run(): Unit =
     java.lang.System.out.nn.println:
       if Engine.vectorized then "Phalanx: the vector kernels are being measured."
@@ -629,3 +695,30 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
     . over(Loop):
         case Loop.Phalanx => '{ phalanx.Benchmarks.runningPhalanx() }
         case Loop.Plain   => '{ phalanx.Benchmarks.runningPlain() }
+
+    bench(m"Change the case of every letter of 64 KiB of text in place")
+      ( target = 1*Second,
+        baseline = Loop.Plain,
+        comparison = Baseline(compare = Min) )
+
+    . over(Loop):
+        case Loop.Phalanx => '{ phalanx.Benchmarks.togglePhalanx() }
+        case Loop.Plain   => '{ phalanx.Benchmarks.togglePlain() }
+
+    bench(m"Decode 128 KiB of hexadecimal digits")
+      ( target = 1*Second,
+        baseline = Loop.Plain,
+        comparison = Baseline(compare = Min) )
+
+    . over(Loop):
+        case Loop.Phalanx => '{ phalanx.Benchmarks.decodePhalanx() }
+        case Loop.Plain   => '{ phalanx.Benchmarks.decodePlain() }
+
+    bench(m"Encode 64 KiB of text as hexadecimal digits")
+      ( target = 1*Second,
+        baseline = Loop.Plain,
+        comparison = Baseline(compare = Min) )
+
+    . over(Loop):
+        case Loop.Phalanx => '{ phalanx.Benchmarks.encodePhalanx() }
+        case Loop.Plain   => '{ phalanx.Benchmarks.encodePlain() }

@@ -35,7 +35,7 @@ package phalanx
 import scala.quoted.{Expr, Quotes}
 
 import jdk.incubator.vector.{ByteVector, DoubleVector, FloatVector, IntVector, LongVector,
-    ShortVector, Vector, VectorMask, VectorOperators, VectorSpecies}
+    ShortVector, Vector, VectorMask, VectorOperators, VectorShuffle, VectorSpecies}
 
 import anticipation.*
 import gigantism.*
@@ -253,21 +253,20 @@ object Vectors:
     case Kind.Floats  => '{FloatVector.SPECIES_PREFERRED.nn.length()}
     case Kind.Doubles => '{DoubleVector.SPECIES_PREFERRED.nn.length()}
 
-  // How many elements a loop whose collections are of several kinds takes at each step: as
-  // many as a preferred vector of the widest of them holds, so that every kind has a vector
-  // of at least that many lanes; and no more than a vector of 512 bits holds of the widest,
-  // which is the largest there is a name for.
-  private def stride(kinds: List[Kind])(using Quotes): Expr[Int] =
-    def least(kinds: List[Kind]): Expr[Int] = kinds match
-      case kind :: Nil  => capacity(kind)
-      case kind :: tail => '{Math.min(${capacity(kind)}, ${least(tail)})}
-      case _            => '{1}
+  // How many positions a loop whose vectors are not all of one shape takes at each step. Each
+  // kind is given with the size of the largest groups in which a collection of it is taken,
+  // which is one if none is: a preferred vector of the kind holds that many groups, and the
+  // step is the least of those, so that every collection has a vector which holds a step's
+  // worth of it; and no more than a vector of 512 bits holds, which is the largest there is
+  // a name for.
+  private def step(kinds: List[(Kind, Int)])(using Quotes): Expr[Int] =
+    def held(kind: Kind, group: Int): Expr[Int] =
+      '{Math.min(${capacity(kind)}, ${Expr(512/width(kind))})/${Expr(group)}}
 
-    def widest(kinds: List[Kind], most: Int): Int = kinds match
-      case kind :: tail => widest(tail, if width(kind) > most then width(kind) else most)
-      case _            => most
-
-    '{Math.min(${least(kinds)}, ${Expr(512/widest(kinds, 8))})}
+    kinds match
+      case (kind, group) :: Nil  => held(kind, group)
+      case (kind, group) :: tail => '{Math.min(${held(kind, group)}, ${step(tail)})}
+      case _                     => '{1}
 
   // The smallest vector of a kind which has at least a number of lanes. It is chosen from
   // the ones which have names, by a number which is fixed for the machine, so that it is
@@ -434,11 +433,136 @@ object Vectors:
     // beyond its step the longest vector reaches, which the loop must stop short of the end
     // by; and `species` is the vector of each other kind.
     case class Mixing
-      ( lanes:   Expr[Int],
-        valid:   Expr[VectorMask[boxed]],
-        junk:    Expr[Boolean],
-        slack:   Expr[Int],
-        species: List[(Kind, Term)] )
+      ( lanes:    Expr[Int],
+        valid:    Expr[VectorMask[boxed]],
+        junk:     Expr[Boolean],
+        slack:    Expr[Int],
+        species:  List[(Kind, Term)],
+        gathers:  List[Gather]  = List(),
+        spreads:  List[Spread]  = List(),
+        placings: List[Placing] = List() )
+
+    // What a loop which takes a collection a group at a time has, made once before it runs.
+    // A vector of whole groups is loaded, and one of each group is brought to its first
+    // lanes by a `Gather`: the shuffle which has, in each lane, the number of the lane that
+    // one is in. A store is the reverse: a `Spread` is the shuffle which puts each of the
+    // first lanes where its group is, and a `Placing` the lanes which are one place in each
+    // group, as the bits of a mask and as the mask.
+    case class Gather(sort: Kind, size: Int, start: Int, shuffle: Term)
+    case class Spread(sort: Kind, size: Int, shuffle: Term)
+    case class Placing(sort: Kind, size: Int, phase: Int, bits: Expr[Long], mask: Term)
+
+    // The size of the largest groups in which a collection of a kind is taken.
+    def group(sort: Kind): Int =
+      def recur(binders: List[Binder], most: Int): Int = binders match
+        case head :: tail =>
+          recur(tail, if head.kind == sort && head.stride > most then head.stride else most)
+
+        case _ =>
+          most
+
+      recur(plan.binders, 1)
+
+    // The shuffles which the loop loads one of each group by: one for each kind, size of
+    // group and place in it which the loop reads.
+    def gathering(extras: List[protointernal.Extra], species: Kind => Term, done: List[Gather])
+      ( body: List[Gather] => Expr[Unit] )
+    :   Expr[Unit] =
+
+      def known(sort: Kind, size: Int, start: Int, gathers: List[Gather]): Boolean =
+        gathers match
+          case head :: tail =>
+            (head.sort == sort && head.size == size && head.start == start) ||
+              known(sort, size, start, tail)
+
+          case _ =>
+            false
+
+      extras match
+        case protointernal.Extra.Phase(lane, start) :: tail =>
+          val (sort, _) = protointernal.laneKind(plan, lane)
+          val size: Int = protointernal.stride(plan, lane)
+
+          if known(sort, size, start, done) then gathering(tail, species, done)(body)
+          else Vectors.boxed(sort).absolve match
+            case '[origin] =>
+              val from: Expr[VectorSpecies[origin]] =
+                species(sort).narrow[VectorSpecies[origin]].expr
+
+              val made: Expr[VectorShuffle[origin]] =
+                '{$from.iotaShuffle(${Expr(start)}, ${Expr(size)}, true).nn}
+
+              protointernal.let[VectorShuffle[origin], Unit](made): shuffle =>
+                gathering(tail, species, Gather(sort, size, start, shuffle.untyped) :: done)(body)
+
+        case _ :: tail =>
+          gathering(tail, species, done)(body)
+
+        case _ =>
+          body(done)
+
+    // The shuffles and masks which the loop stores one of each group by.
+    def spreading
+      ( stores:  List[Store],
+        species: Kind => Term,
+        lanes:   Expr[Int],
+        spreads: List[Spread],
+        done:    List[Placing] )
+      ( body: (List[Spread], List[Placing]) => Expr[Unit] )
+    :   Expr[Unit] =
+
+      def spread(sort: Kind, size: Int, spreads: List[Spread]): Boolean = spreads match
+        case head :: tail => (head.sort == sort && head.size == size) || spread(sort, size, tail)
+        case _            => false
+
+      def placed(sort: Kind, size: Int, phase: Int, placings: List[Placing]): Boolean =
+        placings match
+          case head :: tail =>
+            (head.sort == sort && head.size == size && head.phase == phase) ||
+              placed(sort, size, phase, tail)
+
+          case _ =>
+            false
+
+      stores match
+        case store :: tail =>
+          store.phase.lay(spreading(tail, species, lanes, spreads, done)(body)): phase =>
+            val (sort, _) = protointernal.laneKind(plan, store.lane)
+            val size: Int = protointernal.stride(plan, store.lane)
+
+            Vectors.boxed(sort).absolve match
+              case '[target] =>
+                val into: Expr[VectorSpecies[target]] =
+                  species(sort).narrow[VectorSpecies[target]].expr
+
+                def masks(spreads: List[Spread]): Expr[Unit] =
+                  if placed(sort, size, phase, done)
+                  then spreading(tail, species, lanes, spreads, done)(body)
+                  else
+                    val made: Expr[Long] =
+                      '{phalanx.internal.phased($lanes, ${Expr(size)}, ${Expr(phase)})}
+
+                    protointernal.let[Long, Unit](made): bits =>
+                      val mask: Expr[VectorMask[target]] = '{VectorMask.fromLong($into, $bits).nn}
+
+                      protointernal.let[VectorMask[target], Unit](mask): mask =>
+                        val placing = Placing(sort, size, phase, bits, mask.untyped)
+                        spreading(tail, species, lanes, spreads, placing :: done)(body)
+
+                if spread(sort, size, spreads) then masks(spreads) else
+                  val count: Expr[Int] = Expr(size)
+
+                  val made: Expr[VectorShuffle[target]] =
+                    ' {
+                        val places = phalanx.internal.spread($into.length(), $count)
+                        VectorShuffle.fromArray($into, places, 0).nn
+                      }
+
+                  protointernal.let[VectorShuffle[target], Unit](made): shuffle =>
+                    masks(Spread(sort, size, shuffle.untyped) :: spreads)
+
+        case _ =>
+          body(spreads, done)
 
     // The kinds of the collections which are not of the kind the loop works in.
     def foreign(binders: List[Binder], found: List[Kind]): List[Kind] = binders match
@@ -505,18 +629,25 @@ object Vectors:
 
       // A vector of a collection's elements, as one of the kind the loop works in: loaded
       // as a vector of their own kind and converted, if that is another.
-      def fetched(lane: Int, array: Term, place: Expr[Int]): Expr[Vector[boxed]] =
+      // If the collection is taken in groups, the vector is of whole groups, and `gather` is
+      // the shuffle which brings one of each group to its first lanes.
+      def fetched(lane: Int, array: Term, place: Expr[Int], gather: Optional[Term] = Unset)
+      :   Expr[Vector[boxed]] =
+
         val (sort, order) = protointernal.laneKind(plan, lane)
 
-        if sort == kind then '{$species.fromArray(${array.narrow[AnyRef].expr}, $place).nn}
-        else Vectors.boxed(sort).absolve match
+        Vectors.boxed(sort).absolve match
           case '[origin] =>
             val from: Expr[VectorSpecies[origin]] = other(sort).narrow[VectorSpecies[origin]].expr
 
             val loaded: Expr[Vector[origin]] =
               '{$from.fromArray(${array.narrow[AnyRef].expr}, $place).nn}
 
-            convert[origin, boxed](loaded, sort, order, kind, species)
+            val picked: Expr[Vector[origin]] = gather.lay(loaded): shuffle =>
+              '{$loaded.rearrange(${shuffle.narrow[VectorShuffle[origin]].expr}).nn}
+
+            if sort == kind then picked.untyped.narrow[Vector[boxed]].expr
+            else convert[origin, boxed](picked, sort, order, kind, species)
 
       def loads(lane: Int, arrays: List[Term], offsets: List[Expr[Int]])
       :   List[Expr[Vector[boxed]]] =
@@ -543,6 +674,24 @@ object Vectors:
 
         case protointernal.Extra.Neighbor(lane, shift) =>
           fetched(lane, List.at(arrays, lane), '{${List.at(offsets, lane)} + $position + $shift})
+
+        case protointernal.Extra.Phase(lane, start) =>
+          val (sort, _) = protointernal.laneKind(plan, lane)
+          val size: Int = protointernal.stride(plan, lane)
+
+          def gather(gathers: List[Gather]): Optional[Term] = gathers match
+            case head :: tail =>
+              if head.sort == sort && head.size == size && head.start == start then head.shuffle
+              else gather(tail)
+
+            case _ =>
+              Unset
+
+          fetched
+            ( lane,
+              List.at(arrays, lane),
+              '{${List.at(offsets, lane)} + $position*${Expr(size)}},
+              gather(mixing.lay(List())(_.gathers)) )
 
         // Worked out below, from the lanes which are there by then.
         case protointernal.Extra.Lookup(_, _) | protointernal.Extra.Running(_) =>
@@ -626,24 +775,204 @@ object Vectors:
 
         protointernal.lets[Vector[boxed], Unit](values): values =>
           protointernal.lets[VectorMask[boxed], Unit](guards): guards =>
+            val every: List[Expr[Vector[boxed]]] = values
+            val each: List[Expr[VectorMask[boxed]]] = guards
+
+            // Every store into a collection which is taken in groups, as one store of a
+            // vector of whole groups. It begins as what the array has there; each value is
+            // spread, so that each of its lanes is in every lane of the group it is for, and
+            // takes the lanes which are its place in each group; and the whole is stored.
+            // A store which has a condition takes those of them which its condition picks,
+            // which are the bits of the condition, each moved to its place in its group.
+            def grouped(lane: Int, mixing: Mixing): Expr[Unit] =
+              val (sort, _) = protointernal.laneKind(plan, lane)
+              val size: Int = protointernal.stride(plan, lane)
+              val array: Term = List.at(targets, lane).or(List.at(arrays, lane))
+              val place: Expr[Int] = '{${List.at(offsets, lane)} + $position*${Expr(size)}}
+
+              def spread(spreads: List[Spread]): Term = spreads match
+                case head :: tail =>
+                  if head.sort == sort && head.size == size then head.shuffle else spread(tail)
+
+                case _ =>
+                  species.untyped
+
+              def placing(phase: Int, placings: List[Placing]): Optional[Placing] =
+                placings match
+                  case head :: tail =>
+                    if head.sort == sort && head.size == size && head.phase == phase then head
+                    else placing(phase, tail)
+
+                  case _ =>
+                    Unset
+
+              Vectors.boxed(sort).absolve match
+                case '[target] =>
+                  val into: Expr[VectorSpecies[target]] =
+                    other(sort).narrow[VectorSpecies[target]].expr
+
+                  val shuffle: Expr[VectorShuffle[target]] =
+                    spread(mixing.spreads).narrow[VectorShuffle[target]].expr
+
+                  // A value, spread: each of its lanes in every lane of the group it is for.
+                  def spreading(value: Expr[Vector[boxed]]): Expr[Vector[target]] =
+                    val suited: Expr[Vector[target]] =
+                      if sort == kind then value.untyped.narrow[Vector[target]].expr
+                      else convert[boxed, target](value, kind, plan.unsigned, sort, into)
+
+                    '{$suited.rearrange($shuffle).nn}
+
+                  def blended
+                    ( current: Expr[Vector[target]],
+                      stores:  List[Store],
+                      values:  List[Expr[Vector[boxed]]],
+                      guards:  List[Expr[VectorMask[boxed]]],
+                      skipped: Store => Boolean )
+                  :   Expr[Vector[target]] =
+
+                    (stores, values, guards) match
+                      case (store :: stores, value :: values, guard :: guards) =>
+                        val chosen: Optional[Placing] =
+                          if store.lane != lane || skipped(store) then Unset
+                          else store.phase.let(placing(_, mixing.placings))
+
+                        chosen.lay(blended(current, stores, values, guards, skipped)): placing =>
+                          val mask: Expr[VectorMask[target]] =
+                            if store.condition.absent
+                            then placing.mask.narrow[VectorMask[target]].expr
+                            else
+                              val bits: Expr[Long] =
+                                '{java.lang.Long.expand($guard.toLong(), ${placing.bits})}
+
+                              '{VectorMask.fromLong($into, $bits).nn}
+
+                          blended
+                            ( '{$current.blend(${spreading(value)}, $mask).nn},
+                              stores,
+                              values,
+                              guards,
+                              skipped )
+
+                      case _ =>
+                        current
+
+                  // Whether every place in a group is stored into whatever the elements are.
+                  def settled(phase: Int, stores: List[Store]): Boolean = stores match
+                    case head :: tail =>
+                      val here: Boolean =
+                        head.lane == lane && head.condition.absent &&
+                          head.phase.lay(false)(_ == phase)
+
+                      here || settled(phase, tail)
+
+                    case _ =>
+                      false
+
+                  def covered(phase: Int): Boolean =
+                    phase >= size || settled(phase, plan.stores) && covered(phase + 1)
+
+                  // The first store into the collection which has no condition, and its value.
+                  def leading(stores: List[Store], values: List[Expr[Vector[boxed]]])
+                  :   Optional[(Store, Expr[Vector[boxed]])] =
+
+                    (stores, values) match
+                      case (store :: stores, value :: values) =>
+                        if store.lane == lane && store.condition.absent then (store, value)
+                        else leading(stores, values)
+
+                      case _ =>
+                        Unset
+
+                  def loaded: Expr[Vector[target]] =
+                    '{$into.fromArray(${array.narrow[AnyRef].expr}, $place).nn}
+
+                  // If no element of a group is left as it was, and the vector is of whole
+                  // groups which are all the loop's, it need not begin as what the array has:
+                  // it begins as the first value which is stored whatever the elements are,
+                  // spread, and the others take their places in it. A store which the loop
+                  // made before that one into the same place is written over by it.
+                  val whole: Optional[(Store, Expr[Vector[boxed]])] =
+                    if !covered(0) then Unset else leading(plan.stores, every)
+
+                  def mended: Expr[Vector[target]] =
+                    blended(loaded, plan.stores, every, each, _ => false)
+
+                  val made: Expr[Vector[target]] =
+                    whole.lay(mended):
+                      (lead, value) =>
+                        def before(stores: List[Store], found: List[Store]): List[Store] =
+                          stores match
+                            case head :: tail =>
+                              if head eq lead then head :: found
+                              else if head.lane == lane && head.phase == lead.phase
+                              then before(tail, head :: found)
+                              else before(tail, found)
+
+                            case _ =>
+                              found
+
+                        val passed: List[Store] = before(plan.stores, List())
+
+                        def skipped(store: Store): Boolean =
+                          def among(stores: List[Store]): Boolean = stores match
+                            case head :: tail => (head eq store) || among(tail)
+                            case _            => false
+
+                          among(passed)
+
+                        val exact: Expr[Boolean] =
+                          '{$into.length() == ${mixing.lanes}*${Expr(size)}}
+
+                        val afresh: Expr[Vector[target]] =
+                          blended(spreading(value), plan.stores, every, each, skipped)
+
+                        '{if $exact then $afresh else $mended}
+
+                  concrete[target](sort, made)
+                  . call("intoArray".tt)(array, place.untyped)
+                  . narrow[Unit].expr
+
             def writes
               ( stores: List[Store],
                 values: List[Expr[Vector[boxed]]],
-                guards: List[Expr[VectorMask[boxed]]] )
+                guards: List[Expr[VectorMask[boxed]]],
+                seen:   List[Int] = List() )
             :   List[Expr[Unit]] =
 
               (stores, values, guards) match
+                // The stores into a collection which is taken in groups are made together,
+                // where the first of them is.
+                case (store :: stores, value :: values, guard :: guards)
+                if store.phase.present =>
+                  if List.has(seen, store.lane) then writes(stores, values, guards, seen) else
+                    val write: Expr[Unit] =
+                      mixing.lay('{()})(grouped(store.lane, _))
+
+                    write :: writes(stores, values, guards, store.lane :: seen)
+
                 case (store :: stores, value :: values, guard :: guards) =>
                   val offset = List.at(offsets, store.lane)
-                  val place: Term = '{$offset + $position}.untyped
+                  val at: Expr[Int] = '{$offset + $position}
+                  val place: Term = at.untyped
 
                   val (sort, _) = protointernal.laneKind(plan, store.lane)
 
                   val write: Expr[Unit] = List.at(targets, store.lane).lay('{()}): array =>
                     def whole: Term = concrete(kind, value).call("intoArray".tt)(array, place)
 
+                    // A store of some lanes is a store of the whole vector, in which the
+                    // other lanes are what the array had there already: it is loaded, the
+                    // lanes are chosen, and all of it is stored. A store under a mask is an
+                    // instruction which only some processors have, and where it is not one
+                    // it is done an element at a time, and far slower than no vectors at
+                    // all. Every vector the loop takes is whole and within its array, so the
+                    // lanes which are left as they were are elements which are there.
                     def partial: Term =
-                      concrete(kind, value).call("intoArray".tt)(array, place, guard.untyped)
+                      val before: Expr[Vector[boxed]] =
+                        '{$species.fromArray(${array.narrow[AnyRef].expr}, $at).nn}
+
+                      concrete(kind, '{$before.blend($value, $guard).nn})
+                      . call("intoArray".tt)(array, place)
 
                     // A store into a collection of another kind is of the vector converted
                     // to that kind, under the same lanes of it. Its mask is made again from
@@ -664,9 +993,12 @@ object Vectors:
                           concrete[target](sort, suited).call("intoArray".tt)(array, place)
                           . narrow[Unit].expr
 
+                        val before: Expr[Vector[target]] =
+                          '{$into.fromArray(${array.narrow[AnyRef].expr}, $at).nn}
+
                         val some: Expr[Unit] =
-                          concrete[target](sort, suited)
-                          . call("intoArray".tt)(array, place, reach.untyped)
+                          concrete[target](sort, '{$before.blend($suited, $reach).nn})
+                          . call("intoArray".tt)(array, place)
                           . narrow[Unit].expr
 
                         if store.condition.present then some.untyped
@@ -697,7 +1029,7 @@ object Vectors:
 
                     stored.narrow[Unit].expr
 
-                  write :: writes(stores, values, guards)
+                  write :: writes(stores, values, guards, seen)
 
                 case _ =>
                   List()
@@ -832,10 +1164,11 @@ object Vectors:
         '{${index.read} + $step <= $length - $ahead}
 
       // A loop whose vectors are of several kinds stops short of the end by as much as the
-      // longest of them reaches beyond a step, too.
+      // longest of them reaches beyond a step, too. It takes no vectors at all if a vector
+      // does not hold one whole group of a collection which it takes in groups.
       mixing.lay(reaching): mixing =>
         val ahead: Expr[Int] = plan.margin.lay('{0})(_(1))
-        '{${index.read} + $step + ${mixing.slack} <= $length - $ahead}
+        '{$step > 0 && ${index.read} + $step + ${mixing.slack} <= $length - $ahead}
 
     // What the vector accumulators hold goes into the sequential loop's when the vectors run
     // out.
@@ -913,7 +1246,9 @@ object Vectors:
         case sort :: tail =>
           Vectors.boxed(sort).absolve match
             case '[other] =>
-              protointernal.let[VectorSpecies[other], Unit](narrowest[other](sort, lanes)):
+              val needed: Expr[Int] = '{$lanes*${Expr(group(sort))}}
+
+              protointernal.let[VectorSpecies[other], Unit](narrowest[other](sort, needed)):
                 species =>
                   others
                     ( tail,
@@ -925,7 +1260,7 @@ object Vectors:
         case _ =>
           body(done, longest)
 
-    if !protointernal.mixed(plan) then
+    if !protointernal.mixed(plan) && !protointernal.grouping(plan) then
       ' {
           val species: VectorSpecies[boxed] = ${preferred[boxed](kind)}
           val step: Int = species.length()
@@ -934,25 +1269,41 @@ object Vectors:
         }
     else
       val kinds: List[Kind] = foreign(plan.binders, List())
+      val groups: List[(Kind, Int)] = List.map(kind :: kinds, sort => (sort, group(sort)))
 
       ' {
-          val lanes: Int = ${stride(kind :: kinds)}
-          val species: VectorSpecies[boxed] = ${narrowest[boxed](kind, 'lanes)}
+          val lanes: Int = ${step(groups)}
+
+          val species: VectorSpecies[boxed] =
+            ${narrowest[boxed](kind, '{lanes*${Expr(group(kind))}})}
+
           val valid: VectorMask[boxed] = species.indexInRange(0, lanes).nn
           val junk: Boolean = species.length() > lanes
 
           $ {
               others(kinds, 'lanes, List(), '{species.length()}): (species0, longest) =>
-                ' {
-                    val slack: Int = $longest - lanes
+                // The vector of a kind, which is the one the loop works in if it is no other.
+                def shaped(sort: Kind): Term =
+                  def recur(known: List[(Kind, Term)]): Term = known match
+                    case (found, term) :: tail => if found == sort then term else recur(tail)
+                    case _                     => 'species.untyped
 
-                    $ {
-                        looping
-                          ( 'species,
-                            'lanes,
-                            '{0},
-                            Mixing('lanes, 'valid, 'junk, 'slack, species0) )
+                  recur(species0)
+
+                gathering(plan.extras, shaped, List()): gathers =>
+                  spreading(plan.stores, shaped, 'lanes, List(), List()): (spreads, placings) =>
+                    ' {
+                        val slack: Int = $longest - lanes
+
+                        $ {
+                            looping
+                              ( 'species,
+                                'lanes,
+                                '{0},
+                                Mixing
+                                  ( 'lanes, 'valid, 'junk, 'slack, species0, gathers, spreads,
+                                    placings ) )
+                          }
                       }
-                  }
             }
         }

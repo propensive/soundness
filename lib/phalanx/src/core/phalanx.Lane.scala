@@ -165,6 +165,17 @@ sealed abstract class Lane[element]:
   def earlier(distance: Int): Lane[element]
   def later(distance: Int): Lane[element]
 
+  // One of each group of the collection's elements: the lane of every `count`th element,
+  // beginning with the first, or with the one which is `start` after it. A loop which takes
+  // a collection so has one position for each whole group of `count` elements, and that many
+  // elements of it at each: `pairs.every(2)` and `pairs.every(2, 1)` are the first and the
+  // second of each pair. It is how a loop gives fewer elements than it reads, or more: two
+  // digits become one byte, or one byte two digits. A store into such a lane,
+  // `x.every(2)() = y`, is of that one of each group. Both numbers are written in the loop;
+  // a collection is taken in groups of one size, and then its lane is used only so.
+  def every(count: Int): Lane[element]
+  def every(count: Int, start: Int): Lane[element]
+
   // The lane of only those elements which satisfy a condition. It is not an operand: it is
   // reduced, to the sum, the least or the greatest of the elements which are there; or
   // swept, into an array of just those elements; or stored, where the condition holds.
