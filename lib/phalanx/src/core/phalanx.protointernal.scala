@@ -127,7 +127,7 @@ object protointernal:
     case Both(left: Scan, right: Scan)
   // A collection in the loop, with its instance, and whether the loop stores into it, which
   // is known once the whole of the loop has been read.
-  case class Binder(collection: Term, instance: Term, stored: Boolean = false)
+  case class Binder(collection: Term, instance: Term, updater: Optional[Term] = Unset)
 
   case class Plan
     ( kind:       Kind,
@@ -409,9 +409,6 @@ object protointernal:
       if guard.absent && unconditional(stores)
       then halt(m"this lane has already been stored into", term.position)
 
-      if sequential
-      then halt(m"a source which arrives in parts cannot be stored into", term.position)
-
       // A filtered lane is stored where its condition holds.
       value match
         case Value.Filtered(inner, condition) =>
@@ -602,11 +599,32 @@ object protointernal:
       case head :: tail => head.lane == lane || stored(lane, tail)
       case _            => false
 
-    def written(binders: List[Binder], lane: Int): List[Binder] = binders match
-      case head :: tail => head.copy(stored = stored(lane, stores)) :: written(tail, lane + 1)
-      case _            => List()
-
     val sort: Kind = kind.or(halt(m"this loop over lanes has no collection"))
+
+    // A collection which is stored into is lent to the loop by its `Updatable` instance, which
+    // is looked for only now that the loop is known to store into it.
+    def updater(collection: Term): Term =
+      collection.tpe.widen.absolve match
+        case '[collection] => element(sort).absolve match
+          case '[element] =>
+            Expr.summon[Updatable.For[collection, element]].map(_.untyped).getOrElse:
+              val message =
+                m"""
+                  this collection cannot be stored into: it is `Vectorizable`, so a loop may
+                  read it, but it is not `Updatable`
+                """
+
+              halt(message, collection.position)
+
+    def written(binders: List[Binder], lane: Int): List[Binder] = binders match
+      case head :: tail =>
+        val binder: Binder =
+          if stored(lane, stores) then head.copy(updater = updater(head.collection)) else head
+
+        binder :: written(tail, lane + 1)
+
+      case _ =>
+        List()
 
     // The sum of floats or doubles is not the same in every order of adding them, and a
     // vector loop adds them in another order than a loop of one at a time would.
@@ -1623,7 +1641,7 @@ object protointernal:
 
             . narrow[result].expr
 
-          if !binder.stored then reading else
+          binder.updater.lay(reading): updater =>
             val lambda =
               ' {
                   (array: scala.Array[element]^, offset: Int, length: Int) =>
@@ -1639,7 +1657,7 @@ object protointernal:
                 }
 
             Term.Apply
-              ( binder.instance.call("entrust".tt, Type[result])(binder.collection),
+              ( updater.call("entrust".tt, Type[result])(binder.collection),
                 lambda.untyped )
 
             . narrow[result].expr

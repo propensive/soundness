@@ -786,6 +786,28 @@ object Tests extends Suite("simd", m"Phalanx tests"):
         . map(_.message.toString.contains("cannot be stored into"))
       . assert(_ == List(true))
 
+      test(m"A collection which is only vectorizable can be read by a loop"):
+        failures: size =>
+          Folio(data(1, size)).simd(byte => (byte > 40).count) == tally(size)(one(_) > 40)
+      . assert(_ == List())
+
+      test(m"A collection which is not updatable cannot be stored into"):
+        demilitarize:
+          Folio(data(1, 8)).simd(byte => byte() = 0)
+        . map(_.message.toString.contains("cannot be stored into"))
+      . assert(_ == List(true))
+
+      test(m"A collection which is not updatable may share a loop with one which is stored"):
+        failures: size =>
+          val copy: Array[Byte]^ = Array.allocate[Byte](size)
+
+          Folio(data(1, size)).simd: x =>
+            copy.simd: y =>
+              y() = x + 1
+
+          Array.freeze(copy).to[List] == expected(size)(one(_) + 1)
+      . assert(_ == List())
+
       test(m"The elements of a source which arrives in parts cannot be swept"):
         demilitarize:
           cursor(1, 8, 4).simd(byte => (byte + 1).sweep)
@@ -922,6 +944,20 @@ object Backends:
       stored.to[List],
       cursor(1, size, part).simd(byte => (byte > 40).count),
       output.to[List] )
+
+// A collection which a loop can read, and cannot store into: it is `Vectorizable`, and has no
+// `Updatable`.
+case class Folio(data: Data)
+
+object Folio:
+  given vectorizable: Folio is Vectorizable.Contiguous:
+    type Operand = Byte
+
+    def lend[result](folio: Folio^{scala.caps.any.rd})
+      ( lambda: (scala.Array[Byte], Int, Int) => result )
+    :   result =
+
+      Vectorizable.primitives[Byte].lend[result](folio.data)(lambda)
 
 // A loop where no backend has been imported: what the compiler says of it.
 object Ungated:

@@ -74,14 +74,15 @@ detail
     them in another order.
 
     The library has a single component, `phalanx.core`, whose vector kernels are in a source
-    set for the JVM alone. `simd`, `Mask`, `Vectorizable`, `SimdBackend` and `Reassociation`
-    are exported to the `soundness` umbrella, with the choice packages `simdBackends` and
+    set for the JVM alone. `simd`, `Mask`, `Vectorizable`, `Updatable`, `SimdBackend` and
+    `Reassociation` are exported to the `soundness` umbrella, with the choice packages `simdBackends` and
     `simdPermits`. `Lane` is not, since parasite exports a `Lane` of its own, and a loop
     seldom needs to name the type.
 
 refer phalanx.Lane
 refer phalanx.Mask
 refer phalanx.SimdBackend
+refer phalanx.Updatable
 refer phalanx.Vectorizable
 
 entry .simd   takes a collection into a SIMD loop, naming one of its elements as a `Lane`
@@ -112,8 +113,8 @@ entry .simd   takes a collection into a SIMD loop, naming one of its elements as
       the lambda makes of the element at the same place in its input.
 
       A body which cannot be compiled into vector instructions is a compile error, at the
-      expression which cannot. A collection whose lane is stored into must be exclusive;
-      every other is only read.
+      expression which cannot. A collection whose lane is stored into must be `Updatable`
+      and exclusive; every other need only be `Vectorizable`, and is only read.
   refer phalanx.Lane
   refer phalanx.Mask
   refer phalanx.SimdBackend
@@ -199,18 +200,20 @@ entry .Mask   what a comparison of lanes gives: one truth for each element
       The search stops at the first register which holds such an element.
   entry #last   the position of the last element which satisfies the condition, or `Unset`
 
-entry .Vectorizable   what can be taken into a SIMD loop: a collection, or a source which arrives in parts
+entry .Vectorizable   what can be taken into a SIMD loop and read: a collection, or a source which arrives in parts
   detail
       An instance is one of two kinds, which say how the storage is reached and so what a
-      loop may do. A `Vectorizable.Contiguous` collection is all there at once, can share a
-      loop with others, and can be stored into through an exclusive reference. A
-      `Vectorizable.Sequential` source lends one part at a time, is the only collection of
-      its loop, and cannot be stored into. `Operand` is the element. Either kind takes the
-      array it lends from one of zephyrine's windows, a `Region` or a `Slate`, so that what
-      a loop is given is in range by construction.
+      loop may do. A `Vectorizable.Contiguous` collection is all there at once, and can
+      share a loop with others. A `Vectorizable.Sequential` source lends one part at a time,
+      and is the only collection of its loop. `Operand` is the element. Either kind takes
+      the array it lends from one of zephyrine's windows, a `Region`, so that what a loop is
+      given is in range by construction.
+
+      An instance lets a loop read. A collection whose lane is stored into must be
+      `Updatable` too.
+  refer phalanx.Updatable
   entry .Contiguous   a collection which is all there at once, lent whole for as long as the loop runs
     entry #lend   lends the collection's array, with the offset and length of what may be read, to a lambda
-    entry #entrust   lends an exclusive collection's array, with the offset and length of what may be written, to a lambda
   entry .Sequential   a source whose elements arrive in parts, each lent in turn
     entry #relay   lends each part, as an array with its offset and length, to a lambda which gives how many elements it took
         If the lambda takes fewer elements than it was lent, nothing more is asked of the
@@ -223,6 +226,30 @@ entry .Vectorizable   what can be taken into a SIMD loop: a collection, or a sou
   entry .stream   a stream of bytes, read a refill at a time
       A stream read to its end is closed. One whose loop was settled earlier is left open, at
       the first element the loop did not take.
+
+entry .Updatable   what a SIMD loop can store into: a collection whose lane is the target of `x() = value`
+  detail
+      It is asked for only where a loop stores into a lane, so a loop which just reads
+      needs none, and a type which can be read but not written, such as a cursor, has a
+      `Vectorizable` and no `Updatable`. A store into a lane of such a type is a compile
+      error. `Operand` is the element.
+
+      The reference to the collection must be exclusive. An array's type does not say
+      whether it is frozen, so a frozen array has the instance too, and it is capture
+      checking which rejects a store into one, where the array is lent to the loop.
+
+      ```scala
+      import soundness.*
+      import simdBackends.adaptiveSimd
+
+      val bytes = Array.thaw(Array.fill[Byte](8)(-1))
+
+      bytes.simd(byte => byte() = byte + 1)   // asks for `Array[Byte] is Updatable`
+      ```
+  refer phalanx.Vectorizable
+  entry #entrust   lends an exclusive collection's array, with the offset and length of what may be written, to a lambda
+  entry .For   the instance a store asks for: one for the collection's type, or for a type which that one refines
+  entry .primitives   an array of any primitive type
 
 entry .SimdBackend   how the loops of a scope are run: with the Vector API, without it, or with whichever is there
   detail

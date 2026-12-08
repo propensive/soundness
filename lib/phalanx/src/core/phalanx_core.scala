@@ -49,8 +49,9 @@ import zephyrine.*
 // The outermost binder is the macro. An inner one finds the `Scope` which the outer lambda
 // supplies, and leaves only a marker for the outer one to read.
 //
+// A collection whose lane is stored into must be `Updatable`, which is asked of it only then.
 // A frozen collection cannot be stored into: capture checking finds that where the collection
-// is lent to the loop, since the instance's `entrust` takes an exclusive reference.
+// is lent to the loop, since `Updatable#entrust` takes an exclusive reference.
 //
 // A loop is compiled for the `SimdBackend` in scope, which is one of `simdBackends`: there is
 // no loop without one.

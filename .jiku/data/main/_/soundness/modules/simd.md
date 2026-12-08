@@ -413,12 +413,15 @@ the imitation. `jdkIncubatorVector` uses the Vector API for it all the same.
 
 ### The collections of a loop
 
-A collection can be taken into a loop if it is `Vectorizable`. Its instance lends the
-collection's storage to the loop through the same bounds-safe windows that
-[streams](streams.md) are read through, so no loop reaches outside its collections.
+A collection can be taken into a loop if it is `Vectorizable`, and a loop can store into one
+of its lanes if the collection is `Updatable` as well. Each instance lends the collection's
+storage to the loop through the same bounds-safe windows that [streams](streams.md) are read
+through, so no loop reaches outside its collections.
 
-There are instances for arrays of every primitive type, frozen or exclusive, and for cursors
-and streams of bytes.
+Arrays of every primitive type are both. Cursors and streams of bytes are `Vectorizable`
+alone: what has been read from one is gone, so there is nothing to store into, and a loop
+which tries does not compile. The second instance is asked for only where a loop stores, so a
+type which can only ever be read needs just the first.
 
 ### Related
 
