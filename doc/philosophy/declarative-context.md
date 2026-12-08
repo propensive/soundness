@@ -1,12 +1,12 @@
 # Declarative Context
 
-Soundness configures behavior declaratively, through contextual values in scope rather
-than through arguments threaded by hand or flags consulted at runtime. Choosing an
-output format, an error strategy, a character encoding, or a particular implementation
-is a matter of bringing the right `given` into scope, after which the choice applies
-automatically to everything within that scope. Because the configuration is
-declarative, it is independent of control flow and easy to reason about: what is in
-scope determines what happens, wherever the affected code runs.
+A choice of behavior is made once, in one visible place, and applies to everything
+within reach of it. An output format, an error strategy, a character encoding or a
+particular implementation is never an argument threaded through a program by hand, and
+never a flag consulted at runtime. Soundness makes each one a contextual value: bringing
+the right `given` into scope makes the choice for all the code in that scope. Because
+the configuration is declarative, it is independent of control flow and easy to reason
+about: what is in scope determines what happens, wherever the affected code runs.
 
 The power of the approach is that scope is a precise instrument. A given imported at the
 top of a file configures the file; one declared inside a block configures only that

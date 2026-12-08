@@ -1,12 +1,12 @@
 jiku 2 language
 
-@ 0 6 0 06d8ac4ade8873e31baa17ea006153ac
-+ La concurrence dans Soundness est structurée : les tâches sont lancées au sein d'une portée qui les
-+ possède, et cette portée ne se termine pas avant ses tâches. Un échec dans une tâche atteint le code
-+ qui l'attend au lieu de disparaître inaperçu, et annuler une portée annule tout ce qui se trouve en
-+ dessous. Les durées de vie concurrentes s'imbriquent comme les blocs du code ordinaire ; le travail
-+ parallèle a donc un début et une fin aussi nets que le travail séquentiel, et aucune tâche ne survit
-+ à la portée qui l'a lancée.
+@ 0 6 0 117c3fccee64b15d17cb28b5383042eb
++ Aucune tâche ne survit au travail qui en avait besoin, et aucun échec dans une tâche ne disparaît
++ inaperçu. La concurrence dans Soundness est structurée : les tâches sont lancées au sein d'une
++ portée qui les possède, et cette portée ne se termine pas avant ses tâches. Un échec dans une tâche
++ atteint le code qui l'attend, et annuler une portée annule tout ce qui se trouve en dessous. Les
++ durées de vie concurrentes s'imbriquent comme les blocs du code ordinaire ; le travail parallèle a
++ donc un début et une fin aussi nets que le travail séquentiel.
 
 @ 0 4 0 019259e8d8f8e5b7113c3318476125fd
 + column  Un enfant encore en cours lorsque le corps se termine

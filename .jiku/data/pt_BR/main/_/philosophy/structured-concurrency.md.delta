@@ -1,12 +1,12 @@
 jiku 2 language
 
-@ 0 6 0 06d8ac4ade8873e31baa17ea006153ac
-+ A concorrência no Soundness é estruturada: as tarefas são criadas dentro de um escopo que é seu
-+ dono, e esse escopo não termina até que suas tarefas terminem. Uma falha em uma tarefa chega ao
-+ código que a aguarda, em vez de desaparecer sem ser notada, e cancelar um escopo cancela tudo o
-+ que está abaixo dele. Os tempos de vida concorrentes se aninham como os blocos de um código
-+ comum, então o trabalho paralelo tem o mesmo começo e o mesmo fim claros que o trabalho
-+ sequencial, e nenhuma tarefa sobrevive ao escopo que a lançou.
+@ 0 6 0 117c3fccee64b15d17cb28b5383042eb
++ Nenhuma tarefa sobrevive ao trabalho que precisava dela, e nenhuma falha em uma tarefa desaparece
++ sem ser notada. A concorrência no Soundness é estruturada: as tarefas são criadas dentro de um
++ escopo que é seu dono, e esse escopo não termina até que suas tarefas terminem. Uma falha em uma
++ tarefa chega ao código que a aguarda, e cancelar um escopo cancela tudo o que está abaixo dele.
++ Os tempos de vida concorrentes se aninham como os blocos de um código comum, então o trabalho
++ paralelo tem o mesmo começo e o mesmo fim claros que o trabalho sequencial.
 
 @ 0 5 0 11d214f00e0320fe003754b2fbbc91d8
 + column  Importação

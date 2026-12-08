@@ -1,13 +1,13 @@
 jiku 2 language
 
-@ 0 7 0 02187b91a1b9468800b6a8c71f687e7e
-+ Soundness configura el comportamiento de forma declarativa, mediante valores contextuales en el
-+ ámbito, en lugar de argumentos pasados a mano o indicadores consultados en tiempo de ejecución.
-+ Elegir un formato de salida, una estrategia de errores, una codificación de caracteres o una
-+ implementación concreta consiste en traer al ámbito el `given` adecuado, tras lo cual la elección se
-+ aplica automáticamente a todo lo que está dentro de ese ámbito. Como la configuración es declarativa,
-+ es independiente del flujo de control y fácil de razonar: lo que está en el ámbito determina lo que
-+ ocurre, dondequiera que se ejecute el código afectado.
+@ 0 7 0 0ab709aefabb7c4c02133d0b67cc1901
++ Una elección de comportamiento se hace una sola vez, en un único lugar visible, y se aplica a todo
++ lo que queda a su alcance. Un formato de salida, una estrategia de errores, una codificación de
++ caracteres o una implementación concreta nunca es un argumento pasado a mano por todo un programa,
++ ni un indicador consultado en tiempo de ejecución. Soundness hace de cada uno un valor contextual:
++ traer al ámbito el `given` adecuado hace la elección para todo el código de ese ámbito. Como la
++ configuración es declarativa, es independiente del flujo de control y fácil de razonar: lo que está
++ en el ámbito determina lo que ocurre, dondequiera que se ejecute el código afectado.
 
 @ 0 4 0 1bd3fad75da0c917098d8bf383270c31
 + **Refactorizar puede cambiar el comportamiento sin avisar.** Mover una función a otro fichero la saca

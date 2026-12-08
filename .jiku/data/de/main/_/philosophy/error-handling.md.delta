@@ -1,5 +1,16 @@
 jiku 2 language
 
+@ 0 9 0 049634a57b4e80a019abf669a4bfb6b5
++ Kein Fehlschlag bleibt unbemerkt, und keiner muss an der falschen Stelle behandelt werden. Eine
++ Operation deklariert in ihrem Typ die Fehler, die sie auslösen kann, und der Aufrufer wählt eine
++ Strategie — werfen, mit einer Vorgabe weitermachen, mehrere Fehlschläge sammeln oder den
++ Fehlschlag als geprüftes Ergebnis behandeln —, ohne dass die Operation wissen muss, welche.
++ Soundness trennt damit Code, der fehlschlagen kann, von der Entscheidung, was im Fehlerfall
++ geschehen soll. Fehlschläge sind in den Typen sichtbar, mit der Disziplin geprüfter Exceptions,
++ aber ohne deren Starrheit, und derselbe fehlbare Code lässt sich beim Prototyping unsicher
++ verwenden und später ohne Umschreiben vollständig sicher machen. Die Fehler selbst sind
++ [ausdrucksstarke, unveränderliche Werte](expressive-errors.md).
+
 % 0 1 0 15f4f0042e1d4f091299f95c67f99df4
 
 % 0 2 0 09378c90f2eff4750a2183251b648630

@@ -1,5 +1,15 @@
 jiku 2 language
 
+@ 0 8 0 09d3bfac2c5234cd0241c65ddd1a4c4f
++ Un valor que puede faltar lo dice en su tipo, y un valor que está presente no cuesta nada más por
++ ello. Soundness representa un valor ausente con un `Optional` plano, no con `null` ni con `Option`. A
++ diferencia de `null`, un `Optional` es visible en el tipo y no puede desreferenciarse por
++ accidente; a diferencia de `Option`, no añade ningún envoltorio alrededor del valor, así que un
++ valor presente es simplemente el propio valor y la opcionalidad no se apila en capas anidadas. La
++ ausencia se trata allí donde surge en lugar de arrastrarse por todo el programa, lo que mantiene
++ el caso habitual —un valor que está presente— directo y libre de estorbos. En Soundness, `null`
++ se considera a la vez irrepresentable e innecesario.
+
 @ 0 4 0 1bbac7a64ab7c6b613d54ec2151ebf69
 + `Optional` no puede apilarse. `Optional[value]` es la unión `Unset | value`, y una unión absorbe
 + un miembro repetido, así que `Optional[Optional[Int]]` *es* `Optional[Int]`: el mismo tipo, por

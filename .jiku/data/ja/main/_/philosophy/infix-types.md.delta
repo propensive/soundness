@@ -1,10 +1,10 @@
 jiku 2 language
 
-@ 0 12 0 09951465c4443a1e041d820d1e49d337
-+ Soundness は全体を通じて中置型を使うので、型は括弧のもつれではなく句として読める。
-+ 前置詞と動詞として書かれた型（`Path on Linux`、`Html of "br"`、`Text is Decodable in Json`、
-+ `Quantity is Multiplicable by Duration`、`raises Http.Error` や `logs Exec.Event` するメソッド）によって、シグネチャは値が何であり、
-+ 操作が何を必要とするかを平易な言葉で述べられる。これはコードを[優雅な散文](elegant-prose.md)のように読めるようにすることの一部である。
+@ 0 12 0 03cc4cb32a917cc603a155b6393d39da
++ 型は句として読め、値が何であり、操作が何を必要とするかを平易な言葉で述べる。
++ Soundness は全体を通じて型を中置で、前置詞と動詞として書く（`Path on Linux`、`Html of "br"`、`Text is Decodable in Json`、
++ `Quantity is Multiplicable by Duration`、`raises Http.Error` や `logs Exec.Event` するメソッド）。
++ 入れ子の括弧ではもつれてしまうところであり、これはコードを[優雅な散文](elegant-prose.md)のように読めるようにすることの一部である。
 + その本当の力は、[合成できる](composability.md)ことにある。それぞれが入れ子なしに型に節を一つ加えるので、
 + `Html.Element of "ul" over "li" in Whatwg` はちょうど英語の記述と同じように組み上がり、同じ `of`、`in`、`by`、
 + `over` は現れる場所にかかわらず同じ意味を運ぶ。

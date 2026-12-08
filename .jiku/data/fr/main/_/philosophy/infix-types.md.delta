@@ -1,16 +1,15 @@
 jiku 2 language
 
-@ 0 12 0 09951465c4443a1e041d820d1e49d337
-+ Soundness utilise partout des types infixes, afin qu'un type se lise comme une phrase plutôt que
-+ comme un enchevêtrement de crochets. Écrits sous forme de prépositions et de verbes —
-+ `Path on Linux`, `Html of "br"`, `Text is Decodable in Json`,
-+ `Quantity is Multiplicable by Duration`, une méthode qui `raises Http.Error` ou `logs Exec.Event` —,
-+ ils permettent à une signature de dire en mots simples ce qu'est une valeur et ce dont une
-+ opération a besoin, ce qui contribue à faire se lire le code comme une
-+ [prose élégante](elegant-prose.md). Leur véritable force est qu'ils se
-+ [composent](composability.md) : chacun ajoute une clause de plus à un type sans imbrication, si
-+ bien que `Html.Element of "ul" over "li" in Whatwg` se construit exactement comme le ferait une
-+ description en anglais, et que le même `of`, `in`, `by` ou `over` porte le même sens partout où
-+ il apparaît. Un lecteur qui a compris un tel type peut lire le suivant par analogie, et un
-+ auteur peut décrire un type précis en nommant ses parties tour à tour plutôt qu'en assemblant un
-+ type profondément paramétré.
+@ 0 12 0 03cc4cb32a917cc603a155b6393d39da
++ Un type se lit comme une phrase, et dit en mots simples ce qu'est une valeur et ce dont une
++ opération a besoin. Soundness écrit partout ses types sous forme infixe, comme des prépositions et
++ des verbes — `Path on Linux`, `Html of "br"`, `Text is Decodable in Json`,
++ `Quantity is Multiplicable by Duration`, une méthode qui `raises Http.Error` ou
++ `logs Exec.Event` —, là où des crochets imbriqués formeraient un enchevêtrement, ce qui contribue
++ à faire se lire le code comme une [prose élégante](elegant-prose.md). Leur véritable force est
++ qu'ils se [composent](composability.md) : chacun ajoute une clause de plus à un type sans
++ imbrication, si bien que `Html.Element of "ul" over "li" in Whatwg` se construit exactement comme
++ le ferait une description en anglais, et que le même `of`, `in`, `by` ou `over` porte le même sens
++ partout où il apparaît. Un lecteur qui a compris un tel type peut lire le suivant par analogie, et
++ un auteur peut décrire un type précis en nommant ses parties tour à tour plutôt qu'en assemblant
++ un type profondément paramétré.

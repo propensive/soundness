@@ -1,5 +1,13 @@
 jiku 2 language
 
+@ 0 6 0 06e40c4e91943e8416c2b5ff78b0a605
++ Eine Ressource, ein Fehler-Handler oder ein Nebenläufigkeitskontext kann nicht aus dem Block
++ entkommen, der ihn eingerichtet hat, und der Compiler beweist, dass er es nicht tut. Soundness
++ nutzt das Capture-Checking von Scala, um die Garantien zu verstärken, die seine
++ [bereichsgebundenen Capabilities](delimited-scopes.md) bereits ausdrücken. Capture-Checking
++ verfolgt, von welchen Capabilities ein Wert abhängt, sodass ein Entkommen ein Kompilierfehler
++ ist. Was die Bereichsbildung durch Struktur aussagt, erzwingt Capture-Checking durch den Typ.
+
 % 0 1 0 0d8d0636b697e0fd057b1ffb5b230a8d
 
 @ 0 5 0 1afe94bfff491cef07343a56dc646b3b

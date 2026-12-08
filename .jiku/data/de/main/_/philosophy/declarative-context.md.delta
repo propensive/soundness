@@ -1,11 +1,12 @@
 jiku 2 language
 
-@ 0 7 0 02187b91a1b9468800b6a8c71f687e7e
-+ Soundness konfiguriert Verhalten deklarativ, durch Kontextwerte im Geltungsbereich statt durch
-+ Argumente, die von Hand durchgereicht werden, oder Flags, die zur Laufzeit abgefragt werden. Ein
-+ Ausgabeformat, eine Fehlerstrategie, eine Zeichenkodierung oder eine bestimmte Implementierung zu
-+ wählen heißt, das richtige `given` in den Geltungsbereich zu bringen; danach gilt die Wahl
-+ automatisch für alles in diesem Geltungsbereich. Weil die Konfiguration deklarativ ist, ist sie
+@ 0 7 0 0ab709aefabb7c4c02133d0b67cc1901
++ Eine Wahl des Verhaltens wird einmal getroffen, an einer einzigen sichtbaren Stelle, und gilt für
++ alles in ihrer Reichweite. Ein Ausgabeformat, eine Fehlerstrategie, eine Zeichenkodierung oder
++ eine bestimmte Implementierung ist nie ein Argument, das von Hand durch ein Programm gereicht
++ wird, und nie ein Flag, das zur Laufzeit abgefragt wird. Soundness macht jedes davon zu einem
++ Kontextwert: Wer das richtige `given` in den Geltungsbereich bringt, trifft die Wahl für den
++ gesamten Code in diesem Geltungsbereich. Weil die Konfiguration deklarativ ist, ist sie
 + unabhängig vom Kontrollfluss und leicht zu durchschauen: Was im Geltungsbereich ist, bestimmt, was
 + geschieht, wo immer der betroffene Code läuft.
 

@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 7 0 1a910426be1349f60544ad479edebb2a
++ Um conjunto pequeno de partes cobre uma enorme variedade de usos quando as partes se combinam sem
++ casos especiais, e quando a combinação se comporta como as partes levam a esperar. Um leitor que
++ conhece as peças conhece então o todo, e não tem uma regra à parte a aprender para cada
++ combinação. O Soundness é construído para se compor dessa forma: o resultado de uma operação é a
++ entrada da próxima, os tipos combinam-se para descrever tipos mais ricos, e as capabilities
++ aninham-se dentro de capabilities. A composabilidade é uma restrição do design desde o início, e não
++ uma propriedade que se espera obter depois do facto.

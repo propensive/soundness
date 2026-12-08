@@ -1,5 +1,13 @@
 jiku 2 language
 
+@ 0 6 0 06e40c4e91943e8416c2b5ff78b0a605
++ Sebuah sumber daya, handler galat, atau konteks konkurensi tidak dapat lolos keluar dari blok yang
++ membentuknya, dan kompiler membuktikan bahwa hal itu memang tidak terjadi. Soundness menggunakan
++ pemeriksaan capture milik Scala untuk memperkuat jaminan yang sudah diungkapkan oleh
++ [kapabilitas bercakupan](delimited-scopes.md)-nya. Pemeriksaan capture melacak kapabilitas mana yang
++ menjadi tumpuan sebuah nilai, sehingga setiap pelolosan menjadi galat kompilasi. Apa yang dinyatakan
++ oleh cakupan melalui struktur, ditegakkan oleh pemeriksaan capture melalui tipe.
+
 % 0 1 0 0d8d0636b697e0fd057b1ffb5b230a8d
 
 @ 0 5 0 1afe94bfff491cef07343a56dc646b3b

@@ -1,4 +1,14 @@
 jiku 2 release
 
+@ 0 7 0 057fa356c476647d07100999bc971884
++ A value that exists is valid, so the code that receives it has nothing to check. This is
++ the first of Soundness's two golden rules: the types of a program should admit only
++ states that are valid, so that an impossible state cannot even be written down. A value
++ is not constructed and then checked for legality; its type makes an illegal value
++ impossible to construct, which moves the error from runtime to compiletime. The compiler
++ has already ruled out everything else, and no defensive check is needed downstream. This
++ pairs with the companion rule that transitions between states should be
++ [total](total-transitions.md).
+
 @ 0 1 0 1dfc0c2471f0476700d16ad075e9b8ff
 + `Int` now takes a `Port over Tcp`, and callers must produce one. That is the point — but it

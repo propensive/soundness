@@ -1,5 +1,15 @@
 jiku 2 language
 
+@ 0 8 0 09d3bfac2c5234cd0241c65ddd1a4c4f
++ Ein Wert, der fehlen kann, sagt das in seinem Typ, und ein vorhandener Wert kostet deswegen
++ nichts zusätzlich. Soundness stellt einen fehlenden Wert mit einem flachen `Optional` dar, nicht
++ mit `null` und nicht mit `Option`. Anders als `null` ist ein `Optional` im Typ sichtbar und kann
++ nicht versehentlich dereferenziert werden; anders als `Option` legt es keinen Wrapper um den Wert,
++ sodass ein vorhandener Wert einfach der Wert selbst ist und sich Optionalität nicht zu
++ verschachtelten Schichten stapelt. Abwesenheit wird dort behandelt, wo sie entsteht, statt durch
++ das ganze Programm gefädelt zu werden, und das hält den häufigen Fall – einen vorhandenen Wert –
++ direkt und unbelastet. In Soundness gilt `null` als nicht darstellbar und als unnötig.
+
 @ 0 4 0 1bbac7a64ab7c6b613d54ec2151ebf69
 + `Optional` kann sich nicht stapeln. `Optional[value]` ist die Union `Unset | value`, und eine
 + Union absorbiert ein wiederholtes Mitglied, sodass `Optional[Optional[Int]]` `Optional[Int]`

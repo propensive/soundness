@@ -1,15 +1,14 @@
 jiku 2 language
 
-@ 0 12 0 09951465c4443a1e041d820d1e49d337
-+ Soundness wszędzie używa typów infiksowych, tak aby typ czytał się jak fraza, a nie jak
-+ gąszcz nawiasów. Zapisywane jako przyimki i czasowniki – `Path on Linux`, `Html of
-+ "br"`, `Text is Decodable in Json`, `Quantity is Multiplicable by Duration`, metoda,
-+ która `raises Http.Error` lub `logs Exec.Event` – pozwalają sygnaturze powiedzieć prostymi
-+ słowami, czym jest wartość i czego potrzebuje operacja, co jest częścią tego, by kod
-+ czytał się jak [elegancka proza](elegant-prose.md). Ich prawdziwa siła polega na tym, że
-+ się [składają](composability.md): każdy dodaje do typu jeszcze jedną klauzulę bez
-+ zagnieżdżania, więc `Html.Element of "ul" over "li" in Whatwg` buduje się dokładnie tak
-+ jak opis po angielsku, a te same `of`, `in`, `by` czy `over` niosą to samo znaczenie,
-+ gdziekolwiek się pojawią. Czytelnik, który zrozumiał jeden taki typ, odczyta następny
-+ przez analogię, a piszący może opisać precyzyjny typ, nazywając po kolei jego części,
-+ zamiast składać głęboko sparametryzowany typ.
+@ 0 12 0 03cc4cb32a917cc603a155b6393d39da
++ Typ czyta się jak fraza i mówi prostymi słowami, czym jest wartość i czego potrzebuje operacja.
++ Soundness wszędzie zapisuje swoje typy infiksowo, jako przyimki i czasowniki – `Path on Linux`,
++ `Html of "br"`, `Text is Decodable in Json`, `Quantity is Multiplicable by Duration`, metoda,
++ która `raises Http.Error` lub `logs Exec.Event` – tam, gdzie zagnieżdżone nawiasy tworzyłyby
++ gąszcz, co jest częścią tego, by kod czytał się jak [elegancka proza](elegant-prose.md). Ich
++ prawdziwa siła polega na tym, że się [składają](composability.md): każdy dodaje do typu jeszcze
++ jedną klauzulę bez zagnieżdżania, więc `Html.Element of "ul" over "li" in Whatwg` buduje się
++ dokładnie tak jak opis po angielsku, a te same `of`, `in`, `by` czy `over` niosą to samo
++ znaczenie, gdziekolwiek się pojawią. Czytelnik, który zrozumiał jeden taki typ, odczyta następny
++ przez analogię, a piszący może opisać precyzyjny typ, nazywając po kolei jego części, zamiast
++ składać głęboko sparametryzowany typ.

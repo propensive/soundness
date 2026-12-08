@@ -1,4 +1,12 @@
 jiku 2 release
 
+@ 0 7 0 1e4d5aa9ab013e0c0bee47f1362dd0f9
++ The reach of a capability is visible in the shape of the code. A file is open, an error
++ is handled, or a task may be started exactly within one block, and nowhere beyond it.
++ Soundness uses context functions to delimit these blocks: entering one makes the
++ relevant contextual values available inside it, and they are withdrawn at its boundary.
++ This structural confinement is what [capture checking](capture-checking.md) then
++ enforces in the types.
+
 @ 0 1 0 1592fcc2ebdf7d2a1892364955fc0f40
 + lent secret. Recognizing it once means recognizing all of them:

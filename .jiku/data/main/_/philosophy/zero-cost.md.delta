@@ -1,5 +1,13 @@
 jiku 2 release
 
+@ 0 6 0 12893373d05452180d6a62cc944063cb
++ Code that is provably correct runs as fast as the unchecked version a careless
++ programmer would have written by hand. Soundness pays for its safety at compiletime, not
++ at runtime. Opaque types, inlining, and type-level computation mean that the guarantees
++ a type carries — the units on a quantity, a validated name, a checked path — usually
++ compile down to the bare value they wrap, with no wrapper object allocated and no check
++ left to run. Safety is therefore not a tax on performance.
+
 @ 0 1 0 1d0e2f7093269e5110e8e45071ec050a
 + removed, a typeclass method that no longer specializes, and the guarantee is quietly
 

@@ -1,5 +1,14 @@
 jiku 2 language
 
+@ 0 7 0 1cf40ceee8488cd711d464addac5a0d9
++ Un conjunto pequeño de piezas cubre una variedad enorme de usos cuando las piezas se combinan sin
++ casos especiales y cuando la combinación se comporta como las partes hacen esperar. Un lector
++ que conoce las piezas conoce entonces el conjunto, y no tiene que aprender una regla aparte para
++ cada emparejamiento. Soundness está construido para componerse de este modo: el resultado de una
++ operación es la entrada de la siguiente, los tipos se combinan para describir tipos más ricos, y
++ las capacidades se anidan dentro de capacidades. La componibilidad es una restricción del diseño
++ desde el principio, y no una propiedad que se espera conseguir a posteriori.
+
 @ 0 4 0 03327d91e199b4c10b6c13e101d670ff
 + Nada en esa línea tiene un caso especial para sus vecinos. La descompresión no sabe que está
 + leyendo de un fichero; el decodificador no sabe que su entrada estaba comprimida. Como cada

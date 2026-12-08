@@ -1,3 +1,12 @@
 jiku 2 language
 
+@ 0 7 0 1cc4d073dc6bc863070b7e97a3b181ef
++ Doğru bir durumda başlayan bir program asla doğru durumdan çıkamaz. Tüm başlangıç durumları geçerli
++ olduğunda ve bir değeri bir durumdan diğerine taşıyan her işlem eksiksiz, yani alabileceği her girdi
++ için tanımlı olduğunda sonuç budur. Bu, ikinci altın kuraldır;
++ [imkânsız durumları temsil edilemez kılmanın](impossible-states.md) eşidir. Kısmilik (bazı girdileri
++ için tanımsız olan bir işlem), geçersiz durumların geri sızdığı boşluktur; bu yüzden Soundness onu
++ tasarım yoluyla dışlar; bunu genellikle bir işleme, başka türlü ele alamayacağı durumları ifade
++ edecek kadar zengin bir dönüş türü vererek yapar.
+
 % 0 1 0 01900b053273edd0028956c556090432

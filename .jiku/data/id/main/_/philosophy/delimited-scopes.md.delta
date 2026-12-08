@@ -1,5 +1,13 @@
 jiku 2 language
 
+@ 0 6 0 003abe92187e86b815db8b9647e5bfd3
++ Jangkauan sebuah kapabilitas terlihat dalam bentuk kodenya. Sebuah berkas terbuka, sebuah galat
++ ditangani, atau sebuah tugas boleh dimulai tepat di dalam satu blok, dan tidak di mana pun di
++ luarnya. Soundness menggunakan fungsi konteks untuk membatasi blok-blok ini: memasuki sebuah blok
++ membuat nilai-nilai kontekstual yang relevan tersedia di dalamnya, dan nilai-nilai itu ditarik
++ kembali di batasnya. Pembatasan struktural inilah yang kemudian ditegakkan di dalam tipe oleh
++ [pemeriksaan capture](capture-checking.md).
+
 @ 0 2 0 041357adc9ce06910eb2b54437ef843f
 + Pola yang sama memperkenalkan sebuah sumber daya, handler galat, konteks konkurensi, dan rahasia
 + yang dipinjamkan. Mengenalinya sekali berarti mengenali semuanya:

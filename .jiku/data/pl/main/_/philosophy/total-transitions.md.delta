@@ -1,3 +1,13 @@
 jiku 2 language
 
+@ 0 7 0 1cc4d073dc6bc863070b7e97a3b181ef
++ Program rozpoczynający się w poprawnym stanie nigdy go nie opuści. Tak jest, gdy wszystkie stany
++ początkowe są poprawne, a każda operacja, która przenosi wartość z jednego stanu do drugiego,
++ jest totalna – zdefiniowana dla każdego wejścia, jakie może otrzymać. To druga złota reguła,
++ towarzysząca czynieniu [stanów niemożliwych niereprezentowalnymi](impossible-states.md).
++ Częściowość – operacja niezdefiniowana dla niektórych swoich wejść – to szczelina, przez którą
++ niepoprawne stany wkradają się z powrotem, dlatego Soundness eliminuje ją już na etapie projektu,
++ zwykle nadając operacji typ zwracany na tyle bogaty, by wyrażał przypadki, których inaczej nie
++ potrafi obsłużyć.
+
 % 0 1 0 01900b053273edd0028956c556090432

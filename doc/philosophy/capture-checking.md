@@ -1,10 +1,11 @@
 # Capture Checking
 
-Soundness uses Scala's capture checking to strengthen the guarantees that its
-[scoped capabilities](delimited-scopes.md) already express. Capture checking tracks
-which capabilities a value depends on, so the compiler can prove that a resource, an
-error handler, or a concurrency context does not escape the block that established it.
-What scoping states by structure, capture checking enforces by type.
+A resource, an error handler, or a concurrency context cannot escape the block that
+established it, and the compiler proves that it does not. Soundness uses Scala's capture
+checking to strengthen the guarantees that its [scoped
+capabilities](delimited-scopes.md) already express. Capture checking tracks which
+capabilities a value depends on, so an escape is a compile error. What scoping states by
+structure, capture checking enforces by type.
 
 What becomes impossible is the family of escape bugs that scoping alone cannot stop —
 each one a value smuggling a dead capability out of its block:

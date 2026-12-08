@@ -1,5 +1,14 @@
 jiku 2 language
 
+@ 0 7 0 0fec8c72490448c81b15243e32fac68e
++ De um programa que compila já se sabe que está certo sobre muita coisa. Esse é o fim a que servem
++ os outros princípios do Soundness: um programa deve ser restringido a se comportar corretamente,
++ e a linguagem deve ajudar a garantir que ele o faça. Onde a maioria das bibliotecas apenas torna
++ a correção possível, o Soundness tenta tornar a incorreção impossível, levando verificações para
++ o tempo de compilação, eliminando estados inválidos e tornando a falha visível nos tipos. É isso
++ que significa “correto por padrão”: a segurança é o ponto de partida, e não um extra a ser
++ acoplado depois.
+
 @ 0 4 0 0b6786896b3efd9b00c42d5cc938274b
 + É por isso que um casamento que deixa passar um caso é apontado pelo compilador, e não deixado
 + para a revisão, que um import não usado também é apontado, e que um casamento deliberadamente

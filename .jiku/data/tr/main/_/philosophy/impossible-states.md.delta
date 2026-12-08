@@ -1,5 +1,15 @@
 jiku 2 language
 
+@ 0 8 0 0cedf398425eb2be0f09cedae9d3831d
++ Var olan bir değer geçerlidir; bu yüzden onu alan kodun denetleyeceği bir şey yoktur. Bu,
++ Soundness'ın iki altın kuralından ilkidir: bir programın türleri yalnızca geçerli durumları
++ kabul etmelidir; böylece imkânsız bir durum yazılamaz bile.
++ Bir değer oluşturulup ardından geçerli olup olmadığı denetlenmez; türü geçersiz bir değerin
++ oluşturulmasını imkânsız kılar, bu da hatayı çalışma zamanından derleme zamanına taşır.
++ Derleyici geri kalan her şeyi zaten dışlamıştır ve aşağı akışta savunmacı bir denetime gerek
++ yoktur. Bu kural, durumlar arasındaki geçişlerin
++ [eksiksiz](total-transitions.md) olması gerektiği şeklindeki eş kuralla birlikte işler.
+
 @ 0 3 0 000347b3f28669ab049cfc4aa0696fe3
 + **Türler daha özgül hâle gelir ve çıkarım daha çok çalışır.** Eskiden bir `Int` alan bir metot artık
 + bir `Port over Tcp` alır ve çağıranlar bir tane üretmek zorundadır. Amaç da budur, ama bir yeniden

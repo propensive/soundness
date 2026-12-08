@@ -1,5 +1,13 @@
 jiku 2 language
 
+@ 0 6 0 0d5c578bbbdcb9120b5890e120b41de3
++ Bir kütüphane tek başına benimsenebilir ve diğerlerini rahatsız etmeden değişebilir.
++ İlgisiz Soundness modülleri, birlikte çalışmaları gerekse bile birbirlerine doğrudan bağımlı
++ değildir. Küçük paylaşılan soyutlamalar, yani yalnızca gerekeni tanımlayan tür sınıfları,
++ iki modülün, hiçbiri diğerini bilmeden işbirliği yapmasını sağlar. Kullanıcıların deneyimlediği kusursuz
++ bütünleşme, ayrı kalması gereken bileşenler arasındaki katı bağımlılıklar ağından değil,
++ bu ortak arayüzlerden gelir.
+
 @ 0 3 0 0d3be60cae26986f1930931d4c47a5d8
 + Bu işaretleyiciler küçüktür ve çok sayıda değildir: `Instants`, `Durations`, `Dates`,
 + `Paths`, `Urls`, `HttpStreams` ve birkaç tane daha. Her biri, birkaç kütüphanenin

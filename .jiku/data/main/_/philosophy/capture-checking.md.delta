@@ -1,5 +1,13 @@
 jiku 2 release
 
+@ 0 5 0 1a4af1972ab96dd91d21a3beaed99770
++ A resource, an error handler, or a concurrency context cannot escape the block that
++ established it, and the compiler proves that it does not. Soundness uses Scala's capture
++ checking to strengthen the guarantees that its [scoped
++ capabilities](delimited-scopes.md) already express. Capture checking tracks which
++ capabilities a value depends on, so an escape is a compile error. What scoping states by
++ structure, capture checking enforces by type.
+
 @ 0 1 0 02279e19d37c1c41190b1cd223689e5c
 + val lines = file.open[File]()(file.source[Text])
 

@@ -1,13 +1,14 @@
 jiku 2 language
 
-@ 0 7 0 02187b91a1b9468800b6a8c71f687e7e
-+ Soundness mengonfigurasi perilaku secara deklaratif, melalui nilai kontekstual dalam cakupan,
-+ bukan melalui argumen yang diteruskan secara manual atau flag yang dikonsultasikan pada waktu
-+ eksekusi. Memilih format output, strategi galat, pengodean karakter, atau implementasi tertentu
-+ adalah soal menghadirkan `given` yang tepat ke dalam cakupan, setelah itu pilihan tersebut berlaku
-+ secara otomatis untuk semua yang ada dalam cakupan itu. Karena konfigurasinya deklaratif,
-+ konfigurasi tersebut tidak bergantung pada alur kendali dan mudah dinalar: apa yang ada dalam
-+ cakupan menentukan apa yang terjadi, di mana pun kode yang terdampak berjalan.
+@ 0 7 0 0ab709aefabb7c4c02133d0b67cc1901
++ Sebuah pilihan perilaku dibuat satu kali, di satu tempat yang terlihat, dan berlaku untuk semua yang
++ berada dalam jangkauannya. Format output, strategi galat, pengodean karakter, atau implementasi
++ tertentu tidak pernah menjadi argumen yang diteruskan secara manual di sepanjang program, dan tidak
++ pernah menjadi flag yang dikonsultasikan pada waktu eksekusi. Soundness menjadikan masing-masing
++ sebagai nilai kontekstual: menghadirkan `given` yang tepat ke dalam cakupan menetapkan pilihan itu
++ bagi semua kode dalam cakupan tersebut. Karena konfigurasinya deklaratif, konfigurasi tersebut tidak
++ bergantung pada alur kendali dan mudah dinalar: apa yang ada dalam cakupan menentukan apa yang
++ terjadi, di mana pun kode yang terdampak berjalan.
 
 @ 0 4 0 1bd3fad75da0c917098d8bf383270c31
 + **Refactoring dapat mengubah perilaku secara diam-diam.** Memindahkan fungsi ke berkas lain

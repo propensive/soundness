@@ -1,5 +1,13 @@
 jiku 2 language
 
+@ 0 6 0 077fe11f7992f02415fec2b53e88f3b5
++ Una cosa ben nominata si legge correttamente e non ha bisogno di un commento che la spieghi, e una
++ nominata male oscura ogni riga che la usa. Per questo in Soundness i nomi si scelgono con cura.
++ Metodi, tipi e valori contestuali sono nominati in modo che le espressioni che formano si leggano
++ come linguaggio naturale, e convenzioni coerenti fanno sì che un nome porti lo stesso significato
++ ovunque compaia. Scegliere bene i nomi è inseparabile dal far leggere il codice come una
++ [prosa elegante](elegant-prose.md).
+
 @ 0 9 0 16a651a08cc9de6c0618de17568473be
 + I nomi sono anche unici in tutto Soundness. Ogni tipo pubblico ha un unico significato nel
 + namespace `soundness`: c'è un solo `Path`, un solo `Message`, un solo `Error`, e un modulo che ha

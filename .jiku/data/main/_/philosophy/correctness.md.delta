@@ -1,5 +1,14 @@
 jiku 2 release
 
+@ 0 7 0 0c5ec7bd955b5ff00f3ff6c626261577
++ A program which compiles is already known to be right about a great deal. That is the
++ end which Soundness's other principles serve: a program should be constrained to behave
++ correctly, and the language should help ensure that it does. Where most libraries make
++ correctness merely possible, Soundness tries to make incorrectness impossible, by moving
++ checks to compiletime, ruling out invalid states, and making failure visible in the
++ types. This is what "sound by default" means: safety is the starting point, not an extra
++ to be bolted on later.
+
 @ 0 3 0 00ad984ce4800d6512bcb7a69906e927
 + This is why a match that misses a case is reported by the compiler and not left to
 + review, why an unused import is reported too, and why a deliberately partial match must

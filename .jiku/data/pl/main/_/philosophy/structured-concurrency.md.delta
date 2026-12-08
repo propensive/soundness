@@ -1,12 +1,12 @@
 jiku 2 language
 
-@ 0 6 0 06d8ac4ade8873e31baa17ea006153ac
-+ Współbieżność w Soundness jest strukturalna: zadania uruchamia się w zasięgu, który jest ich
-+ właścicielem, a ten zasięg nie kończy się, dopóki nie zakończą się jego zadania. Niepowodzenie
-+ jednego zadania dociera do kodu, który na nie czeka, zamiast zniknąć niezauważone, a
-+ anulowanie zasięgu anuluje wszystko, co się pod nim znajduje. Współbieżne czasy życia
-+ zagnieżdżają się jak bloki zwykłego kodu, więc praca równoległa ma tak samo wyraźny początek i
-+ koniec jak praca sekwencyjna, i żadne zadanie nie przeżywa zasięgu, który je uruchomił.
+@ 0 6 0 117c3fccee64b15d17cb28b5383042eb
++ Żadne zadanie nie przeżywa pracy, która go potrzebowała, i żadne niepowodzenie zadania nie znika
++ niezauważone. Współbieżność w Soundness jest strukturalna: zadania uruchamia się w zasięgu, który
++ jest ich właścicielem, a ten zasięg nie kończy się, dopóki nie zakończą się jego zadania.
++ Niepowodzenie jednego zadania dociera do kodu, który na nie czeka, a anulowanie zasięgu anuluje
++ wszystko, co się pod nim znajduje. Współbieżne czasy życia zagnieżdżają się jak bloki zwykłego
++ kodu, więc praca równoległa ma tak samo wyraźny początek i koniec jak praca sekwencyjna.
 
 @ 0 4 0 019259e8d8f8e5b7113c3318476125fd
 + column  Dziecko wciąż działające, gdy ciało się kończy

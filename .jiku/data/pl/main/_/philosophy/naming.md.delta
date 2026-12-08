@@ -1,5 +1,13 @@
 jiku 2 language
 
+@ 0 6 0 077fe11f7992f02415fec2b53e88f3b5
++ Rzecz dobrze nazwana czyta się poprawnie i nie potrzebuje komentarza, który by ją wyjaśniał, a
++ źle nazwana zaciemnia każdy wiersz, który jej używa. Nazwy w Soundness są więc dobierane
++ starannie. Metody, typy i wartości kontekstowe nazywa się tak, by tworzone z nich wyrażenia
++ czytały się jak język naturalny, a spójne konwencje sprawiają, że nazwa niesie to samo znaczenie,
++ gdziekolwiek się pojawi. Dobre nazewnictwo jest nieodłączne od tego, by kod czytał się jak
++ [elegancka proza](elegant-prose.md).
+
 @ 0 9 0 16a651a08cc9de6c0618de17568473be
 + Nazwy są też unikatowe w całym Soundness. Każdy publiczny typ ma jedno znaczenie w przestrzeni
 + nazw `soundness`: jest jeden `Path`, jeden `Message`, jeden `Error`, a moduł potrzebujący

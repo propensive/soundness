@@ -1,5 +1,13 @@
 jiku 2 language
 
+@ 0 6 0 077fe11f7992f02415fec2b53e88f3b5
++ Algo bien nombrado se lee correctamente y no necesita un comentario que lo explique, y algo mal
++ nombrado oscurece cada línea que lo usa. Por eso los nombres de Soundness se eligen con cuidado.
++ Los métodos, los tipos y los valores contextuales se
++ nombran de modo que las expresiones que forman se lean como lenguaje natural, y unas convenciones
++ coherentes hacen que un nombre tenga el mismo significado dondequiera que aparezca. Nombrar bien es
++ inseparable de hacer que el código se lea como [prosa elegante](elegant-prose.md).
+
 @ 0 9 0 16a651a08cc9de6c0618de17568473be
 + Los nombres también son únicos en todo Soundness. Cada tipo público tiene un único significado en el
 + espacio de nombres `soundness`: hay un `Path`, un `Message`, un `Error`, y un módulo que necesita un

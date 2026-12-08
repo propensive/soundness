@@ -1,11 +1,11 @@
 jiku 2 language
 
-@ 0 12 0 09951465c4443a1e041d820d1e49d337
-+ Soundness verwendet überall Infix-Typen, sodass sich ein Typ wie eine Phrase liest statt wie ein
-+ Gewirr von Klammern. Als Präpositionen und Verben geschrieben — `Path on Linux`, `Html of
-+ "br"`, `Text is Decodable in Json`, `Quantity is Multiplicable by Duration`, eine Methode,
-+ die `raises Http.Error` oder `logs Exec.Event` —, lassen sie eine Signatur in einfachen Worten
-+ sagen, was ein Wert ist und was eine Operation braucht, und das gehört dazu, Code wie
+@ 0 12 0 03cc4cb32a917cc603a155b6393d39da
++ Ein Typ liest sich wie eine Phrase und sagt in einfachen Worten, was ein Wert ist und was eine
++ Operation braucht. Soundness schreibt seine Typen überall infix, als Präpositionen und Verben —
++ `Path on Linux`, `Html of "br"`, `Text is Decodable in Json`, `Quantity is Multiplicable by
++ Duration`, eine Methode, die `raises Http.Error` oder `logs Exec.Event` —, wo verschachtelte
++ Klammern ein Gewirr ergäben, und das gehört dazu, Code wie
 + [elegante Prosa](elegant-prose.md) lesbar zu machen. Ihre wirkliche Stärke ist, dass sie sich
 + [komponieren](composability.md) lassen: Jeder fügt einem Typ eine weitere Klausel hinzu, ohne zu
 + verschachteln, sodass sich `Html.Element of "ul" over "li" in Whatwg` genau so aufbaut, wie es

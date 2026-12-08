@@ -1,5 +1,13 @@
 jiku 2 release
 
+@ 0 6 0 192e4867caa6218b09533aa7127958ec
++ Someone who knows the domain can read a method aloud and understand what it does. Code
++ in Soundness should read like elegant prose, and this is the aim that several other
++ principles serve: [direct style](direct-style.md), careful [naming](naming.md), [small
++ APIs](small-apis.md), and [honest signatures](honest-signatures.md) all exist so that
++ the meaning of code rises to the surface and the machinery recedes. Clarity for the
++ reader is treated as a primary goal of design, not as a fortunate side effect of it.
+
 @ 0 2 0 0ddec22a910a85e718ef127f2ec6637e
 + that `bytes.read[Audio in Wave]` reads a WAV file, and that `text.read[Sheet]` reads
 + CSV — one verb, meaning the same thing across every format. The same analogy runs

@@ -1,5 +1,14 @@
 jiku 2 language
 
+@ 0 6 0 0fd575cf47b50f8f141050558f51d3f8
++ Code, der nachweislich korrekt ist, läuft so schnell wie die ungeprüfte Fassung, die ein
++ sorgloser Programmierer von Hand geschrieben hätte. Soundness bezahlt seine Sicherheit zur
++ Kompilierzeit, nicht zur Laufzeit. Opake Typen, Inlining
++ und Berechnungen auf Typebene bewirken, dass die Garantien eines Typs – die Einheiten einer Größe,
++ ein validierter Name, ein geprüfter Pfad – in der Regel auf den bloßen Wert herunterkompiliert
++ werden, den sie umhüllen, ohne dass ein Wrapper-Objekt allokiert wird oder eine Prüfung
++ übrig bleibt. Sicherheit ist deshalb keine Steuer auf die Performance.
+
 @ 0 3 0 03566b013a540b9118efea850ad75d97
 + Eine Performance-Behauptung, die nur aufgestellt wird, hört gern auf, wahr zu sein – eine
 + Inline-Annotation entfernt, eine Typklassenmethode, die nicht mehr spezialisiert wird, und die

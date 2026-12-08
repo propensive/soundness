@@ -1,5 +1,13 @@
 jiku 2 language
 
+@ 0 6 0 11ac58e4d0bc8095102810a2c6c328f1
++ Un URL, una data o un'espressione regolare malformati nel sorgente di un programma sono un errore di
++ compilazione, e mai un fallimento in agguato a runtime. Soundness rende i valori non validi
++ impossibili da costruire fin dall'inizio, verificandoli mentre il codice compila. Una convinzione
++ guida è che qualsiasi analisi statica possa fare un programmatore, il compilatore la può fare meglio
++ — e qualsiasi analisi possa fare il compilatore, la dovrebbe fare. Di un valore che esiste si sa
++ quindi che è ben formato, e il codice che lo riceve non deve verificarlo di nuovo.
+
 % 0 2 0 14723ae5d00edd620da70f3e19978f27
 
 @ 0 5 0 023469931accffe11058722446d595c5

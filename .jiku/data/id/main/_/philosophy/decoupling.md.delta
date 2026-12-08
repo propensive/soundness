@@ -1,5 +1,13 @@
 jiku 2 language
 
+@ 0 6 0 0d5c578bbbdcb9120b5890e120b41de3
++ Sebuah pustaka dapat diadopsi secara tersendiri, dan dapat berubah tanpa mengganggu pustaka lainnya.
++ Modul-modul Soundness yang tidak berhubungan tidak saling bergantung secara langsung, bahkan ketika
++ perlu bekerja bersama. Abstraksi bersama yang kecil, yaitu typeclass yang hanya mendeskripsikan apa
++ yang dibutuhkan, memungkinkan dua modul bekerja sama tanpa salah satunya mengetahui yang lain.
++ Integrasi mulus yang dirasakan pengguna berasal dari antarmuka bersama ini, bukan dari jaringan
++ dependensi keras antara komponen-komponen yang seharusnya tetap terpisah.
+
 @ 0 3 0 0d3be60cae26986f1930931d4c47a5d8
 + Penanda-penanda ini kecil dan jumlahnya tidak banyak: `Instants`, `Durations`, `Dates`, `Paths`,
 + `Urls`, `HttpStreams`, dan segelintir lainnya. Masing-masing menamai satu konsep yang

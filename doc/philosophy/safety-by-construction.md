@@ -1,10 +1,11 @@
 # Safety by Construction
 
-Soundness makes invalid values impossible to construct in the first place, checking
-them as the code compiles. A guiding conviction is that any static analysis a
-programmer can do, the compiler can do better — and any analysis the compiler can do,
-it should. A value that exists is therefore known to be well-formed, and the code that
-receives it need not check again.
+A malformed URL, date or regular expression in the source of a program is a compile
+error, and never a failure waiting at runtime. Soundness makes invalid values impossible
+to construct in the first place, checking them as the code compiles. A guiding
+conviction is that any static analysis a programmer can do, the compiler can do better —
+and any analysis the compiler can do, it should. A value that exists is therefore known
+to be well-formed, and the code that receives it need not check again.
 
 Interpolators express this most clearly. Each little language embedded in a program —
 URLs, paths, regular expressions, dates, media types, JSON — has a grammar, and its

@@ -1,12 +1,11 @@
 # Direct Style
 
-Soundness is written in direct style: code reads as a straightforward sequence of
-steps, not as a chain of combinators threading a value through a monad. Effects such
-as failure, asynchrony, and context are carried by capabilities and by types rather
-than by wrapper types that have to be mapped and flat-mapped together. The result
-composes as ordinary code composes — with calls, blocks, and local values — so the
-shape of a program follows the shape of the problem instead of the shape of an
-abstraction laid over it.
+A program reads as a straightforward sequence of steps, and its shape follows the shape
+of the problem. Failure, asynchrony and context are all present and all checked, yet no
+value sits inside a wrapper that has to be mapped and flat-mapped together with the
+others. Soundness carries these effects in capabilities and in types, so code composes
+as ordinary code composes, with calls, blocks and local values, and not as a chain of
+combinators threading a value through a monad.
 
 The difference shows in composition. Direct-style expressions nest: a fallible call can
 sit inside an argument list, inside an interpolated string, inside a condition —

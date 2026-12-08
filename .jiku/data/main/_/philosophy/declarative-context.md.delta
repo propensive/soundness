@@ -1,7 +1,13 @@
 jiku 2 release
 
-@ 0 1 0 0ad302910e45a56b0649c7b63d88208b
-+ Soundness configures behavior declaratively, through contextual values in scope rather
+@ 0 7 0 1d92e83ec686989c182a8572fbb330ee
++ A choice of behavior is made once, in one visible place, and applies to everything
++ within reach of it. An output format, an error strategy, a character encoding or a
++ particular implementation is never an argument threaded through a program by hand, and
++ never a flag consulted at runtime. Soundness makes each one a contextual value: bringing
++ the right `given` into scope makes the choice for all the code in that scope. Because
++ the configuration is declarative, it is independent of control flow and easy to reason
++ about: what is in scope determines what happens, wherever the affected code runs.
 
 @ 0 2 0 00c024d6c967d0da10def507626d9e0d
 + **Refactoring can silently change behavior.** Moving a function to another file moves it

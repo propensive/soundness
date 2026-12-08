@@ -1,16 +1,16 @@
 jiku 2 language
 
-@ 0 12 0 09951465c4443a1e041d820d1e49d337
-+ Soundness memakai tipe infiks di mana-mana, sehingga sebuah tipe terbaca sebagai frasa, bukan
-+ sebagai kekusutan kurung. Ditulis sebagai kata depan dan kata kerja — `Path on Linux`, `Html of
-+ "br"`, `Text is Decodable in Json`, `Quantity is Multiplicable by Duration`, sebuah metode yang
-+ `raises Http.Error` atau `logs Exec.Event` — tipe infiks memungkinkan sebuah signature menyatakan
-+ dengan kata-kata sederhana apa sebuah nilai itu dan apa yang dibutuhkan sebuah operasi, dan ini
-+ bagian dari upaya membuat kode terbaca seperti [prosa yang elegan](elegant-prose.md). Kekuatan
-+ sejatinya adalah bahwa tipe infiks dapat [dikomposisikan](composability.md): masing-masing
-+ menambahkan satu klausa lagi pada sebuah tipe tanpa penyarangan, sehingga
-+ `Html.Element of "ul" over "li" in Whatwg` tersusun persis seperti deskripsi dalam bahasa Inggris,
-+ dan `of`, `in`, `by`, atau `over` yang sama membawa makna yang sama di mana pun ia muncul. Pembaca
-+ yang telah memahami satu tipe semacam itu dapat membaca tipe berikutnya dengan analogi, dan penulis
-+ dapat mendeskripsikan tipe yang presisi dengan menyebut bagian-bagiannya satu per satu, alih-alih
-+ merakit tipe dengan parameter yang bersarang dalam.
+@ 0 12 0 03cc4cb32a917cc603a155b6393d39da
++ Sebuah tipe terbaca sebagai frasa, dan menyatakan dengan kata-kata sederhana apa sebuah nilai itu
++ dan apa yang dibutuhkan sebuah operasi. Soundness menulis tipe-tipenya secara infiks di mana-mana,
++ sebagai kata depan dan kata kerja — `Path on Linux`, `Html of "br"`, `Text is Decodable in Json`,
++ `Quantity is Multiplicable by Duration`, sebuah metode yang `raises Http.Error` atau
++ `logs Exec.Event` — di tempat kurung bersarang akan menjadi kekusutan, dan ini bagian dari upaya
++ membuat kode terbaca seperti [prosa yang elegan](elegant-prose.md). Kekuatan sejatinya adalah bahwa
++ tipe infiks dapat [dikomposisikan](composability.md): masing-masing menambahkan satu klausa lagi
++ pada sebuah tipe tanpa penyarangan, sehingga `Html.Element of "ul" over "li" in Whatwg` tersusun
++ persis seperti deskripsi dalam bahasa Inggris, dan `of`, `in`, `by`, atau `over` yang sama membawa
++ makna yang sama di mana pun ia muncul. Pembaca yang telah memahami satu tipe semacam itu dapat
++ membaca tipe berikutnya dengan analogi, dan penulis dapat mendeskripsikan tipe yang presisi dengan
++ menyebut bagian-bagiannya satu per satu, alih-alih merakit tipe dengan parameter yang bersarang
++ dalam.

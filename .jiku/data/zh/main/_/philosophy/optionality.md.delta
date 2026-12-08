@@ -1,5 +1,14 @@
 jiku 2 language
 
+@ 2 0 0 17aa982e09c727cd1f20a146a6cb8ff5
++ 可能缺失的值会在类型中表明这一点，而存在的值不必为此多付任何代价。
+
+@ 0 8 0 09d3bfac2c5234cd0241c65ddd1a4c4f
++ Soundness 用扁平的 `Optional` 表示缺失的值，既不用 `null`，也不用 `Option`。
++ 与 `null` 不同，`Optional` 在类型中可见，不会被意外解引用；与 `Option` 不同，它不在值外面加包装，因此存在的值就是值本身，可选性也不会叠成嵌套的层。
++ 缺失在其出现之处处理，而不是贯穿整个程序传递，这使常见情形——值存在——保持直接、毫无负担。
++ 在 Soundness 中，`null` 被视为既无法表示，也没有必要。
+
 @ 0 4 0 1bbac7a64ab7c6b613d54ec2151ebf69
 + `Optional` 不会叠加。
 + `Optional[value]` 是联合类型 `Unset | value`，而联合类型会吸收重复的成员，

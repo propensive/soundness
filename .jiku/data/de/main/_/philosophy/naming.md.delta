@@ -1,5 +1,14 @@
 jiku 2 language
 
+@ 0 6 0 077fe11f7992f02415fec2b53e88f3b5
++ Ein gut benanntes Ding liest sich richtig und braucht keinen erklärenden Kommentar, und ein
++ schlecht benanntes verdunkelt jede Zeile, die es verwendet. Namen werden in Soundness deshalb mit
++ Sorgfalt gewählt. Methoden, Typen und
++ Kontextwerte werden so benannt, dass die Ausdrücke, die sie bilden, sich wie natürliche Sprache
++ lesen, und einheitliche Konventionen sorgen dafür, dass ein Name überall, wo er erscheint,
++ dieselbe Bedeutung trägt. Gute Benennung ist untrennbar davon, Code wie
++ [elegante Prosa](elegant-prose.md) lesbar zu machen.
+
 @ 0 9 0 16a651a08cc9de6c0618de17568473be
 + Namen sind außerdem in ganz Soundness eindeutig. Jeder öffentliche Typ hat im Namensraum
 + `soundness` eine einzige Bedeutung: Es gibt ein `Path`, eine `Message`, einen `Error`, und ein

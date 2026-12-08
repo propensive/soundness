@@ -1,5 +1,13 @@
 jiku 2 language
 
+@ 0 6 0 01e61d5c1770285d015b2411d99741aa
++ Um leitor pode acreditar em uma assinatura. No Soundness, ela diz a verdade, toda a verdade e
++ nada além da verdade sobre aquilo de que uma operação precisa. A parte mais importante é o
++ *nada além*: uma assinatura não declara nenhum requisito a menos que ele seja sempre necessário.
++ Uma classe de tipos descreve a única capability que abstrai, sem alargar seus métodos para
++ acomodar o que alguma implementação poderia querer — nenhum parâmetro de contexto “só por
++ garantia”, nenhum erro declarado porque uma implementação pode falhar.
+
 @ 0 3 0 18f0220f4715505817d841918539e005
 + Nenhum erro, nenhum contexto, nenhuma capability — porque exibir um valor, em geral, não exige
 + nada disso. `Decodable` é igual, e não declara nenhum erro. Uma instância que *de fato* precisa

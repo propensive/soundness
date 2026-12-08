@@ -1,5 +1,17 @@
 jiku 2 language
 
+@ 0 9 0 049634a57b4e80a019abf669a4bfb6b5
++ Tidak ada kegagalan yang luput dari perhatian, dan tidak ada yang harus ditangani di tempat yang
++ salah. Sebuah operasi mendeklarasikan di dalam tipenya galat-galat yang dapat dimunculkannya, dan
++ pemanggil memilih sebuah strategi — melempar, memulihkan dengan nilai bawaan, mengakumulasi beberapa
++ kegagalan, atau memperlakukan kegagalan sebagai hasil yang diperiksa — tanpa operasi itu perlu
++ mengetahui yang mana. Dengan demikian Soundness memisahkan kode yang dapat gagal dari keputusan
++ tentang apa yang harus dilakukan ketika kode itu gagal. Kegagalan terlihat di dalam tipe, dengan
++ disiplin checked exception tetapi tanpa kekakuannya, dan kode yang sama yang dapat gagal dapat
++ digunakan secara tidak aman selama membuat prototipe lalu dijadikan aman sepenuhnya kemudian, tanpa
++ penulisan ulang. Galat-galat itu sendiri adalah
++ [nilai imutabel yang ekspresif](expressive-errors.md).
+
 % 0 1 0 15f4f0042e1d4f091299f95c67f99df4
 
 % 0 2 0 09378c90f2eff4750a2183251b648630

@@ -1,11 +1,11 @@
 # Honest Signatures
 
-A signature in Soundness tells the truth, the whole truth, and nothing but the truth
-about what an operation needs. The most important part is the *nothing but*: a
-signature declares no requirement unless it is always needed. A typeclass describes the
-single capability it abstracts, without widening its methods to accommodate what some
-implementation might want — no context parameter "just in case", no error declared
-because one implementation can fail.
+A reader can believe a signature. In Soundness it tells the truth, the whole truth, and
+nothing but the truth about what an operation needs. The most important part is the
+*nothing but*: a signature declares no requirement unless it is always needed. A
+typeclass describes the single capability it abstracts, without widening its methods to
+accommodate what some implementation might want — no context parameter "just in case",
+no error declared because one implementation can fail.
 
 Requirements that only certain implementations have belong on those implementations. A
 `given` declares in its own signature the capabilities its particular implementation

@@ -1,7 +1,15 @@
 jiku 2 release
 
-@ 0 1 0 1fb8ee3e366bee0703952465d0a30ff0
-+ that `raises Http.Error` or `logs Exec.Event` — they let a signature say in plain words
-
-@ 0 1 0 11a84c25204e1eea01be1ee940fb9784
-+ deeply parameterized one.
+@ 0 12 0 1b187bd43a1fdc9307a82dd2c06605f0
++ A type reads as a phrase, and says in plain words what a value is and what an operation
++ needs. Soundness writes its types infix throughout, as prepositions and verbs — `Path on
++ Linux`, `Html of "br"`, `Text is Decodable in Json`, `Quantity is Multiplicable by
++ Duration`, a method that `raises Http.Error` or `logs Exec.Event` — where nested
++ brackets would make a tangle, which is part of making code read like [elegant
++ prose](elegant-prose.md). Their real power is that they [compose](composability.md):
++ each adds one more clause to a type without nesting, so `Html.Element of "ul" over "li"
++ in Whatwg` builds up exactly as an English description would, and the same `of`, `in`,
++ `by`, or `over` carries the same meaning wherever it appears. A reader who has
++ understood one such type can read the next by analogy, and a writer can describe a
++ precise type by naming its parts in turn rather than assembling a deeply parameterized
++ one.

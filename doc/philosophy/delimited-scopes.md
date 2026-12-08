@@ -1,12 +1,11 @@
 # Delimited Scopes
 
-Soundness uses context functions to delimit the blocks within which an extra capability
-or piece of context is available. Entering such a block — to handle errors, to run
-concurrent tasks, to hold a resource open — makes the relevant contextual values
-available inside it and withdraws them at its boundary. The reach of a capability is
-therefore visible in the structure of the code itself: a capability applies exactly
-where the block says it does, and not beyond. This structural confinement is what
-[capture checking](capture-checking.md) then enforces in the types.
+The reach of a capability is visible in the shape of the code. A file is open, an error
+is handled, or a task may be started exactly within one block, and nowhere beyond it.
+Soundness uses context functions to delimit these blocks: entering one makes the
+relevant contextual values available inside it, and they are withdrawn at its boundary.
+This structural confinement is what [capture checking](capture-checking.md) then
+enforces in the types.
 
 ## One shape, everywhere
 

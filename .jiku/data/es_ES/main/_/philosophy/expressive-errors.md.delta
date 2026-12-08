@@ -1,5 +1,13 @@
 jiku 2 language
 
+@ 0 5 0 07bf979a0e4bb8780a20e0133d6cdd68
++ Un error dice exactamente lo que salió mal: lo que se esperaba, lo que se encontró y dónde. En
++ Soundness, un error es un valor inmutable que lleva ese detalle completo, y nunca un simple
++ mensaje o un código opaco. Como el detalle son datos estructurados,
++ puede inspeccionarse, representarse de forma legible para una persona o usarse en una coincidencia
++ de patrones en el código que lo trata, y la misma riqueza que ayuda a un desarrollador a
++ diagnosticar un fallo permite a un programa responder a él con precisión.
+
 @ 0 5 0 0d9fb50b0e765b46144f2f79a2990494
 + El compilador comprueba un manejador que hace coincidir la estructura —un motivo renombrado rompe
 + la coincidencia, no el comportamiento en producción— y puede discriminar exactamente tanto como

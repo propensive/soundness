@@ -1,5 +1,14 @@
 jiku 2 language
 
+@ 0 6 0 0d5c578bbbdcb9120b5890e120b41de3
++ Una biblioteca puede adoptarse por sí sola, y puede cambiar sin perturbar a las demás. Los módulos
++ de Soundness no relacionados no dependen directamente unos de otros, ni siquiera cuando necesitan
++ trabajar juntos. Pequeñas abstracciones compartidas, que son clases de tipos que describen solo lo
++ necesario, permiten que dos módulos cooperen sin que ninguno sepa del otro. La integración sin
++ fisuras que experimentan los usuarios procede de estas interfaces
++ comunes, no de una maraña de dependencias rígidas entre componentes que deberían permanecer
++ separados.
+
 @ 0 3 0 0d3be60cae26986f1930931d4c47a5d8
 + Estos marcadores son pequeños y no hay muchos: `Instants`, `Durations`, `Dates`, `Paths`, `Urls`,
 + `HttpStreams` y unos pocos más. Cada uno nombra un concepto sobre el que varias bibliotecas

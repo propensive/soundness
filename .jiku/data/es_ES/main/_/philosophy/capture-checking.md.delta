@@ -1,5 +1,13 @@
 jiku 2 language
 
+@ 0 6 0 06e40c4e91943e8416c2b5ff78b0a605
++ Un recurso, un manejador de errores o un contexto de concurrencia no puede escapar del bloque que
++ lo estableció, y el compilador demuestra que no lo hace. Soundness usa la comprobación de capturas
++ de Scala para reforzar las garantías que ya expresan sus
++ [capacidades con ámbito](delimited-scopes.md). La comprobación de capturas rastrea de qué
++ capacidades depende un valor, de modo que un escape es un error de compilación. Lo que
++ el ámbito declara mediante la estructura, la comprobación de capturas lo impone mediante el tipo.
+
 % 0 1 0 0d8d0636b697e0fd057b1ffb5b230a8d
 
 @ 0 5 0 1afe94bfff491cef07343a56dc646b3b

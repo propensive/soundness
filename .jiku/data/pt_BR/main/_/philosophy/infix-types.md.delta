@@ -1,11 +1,11 @@
 jiku 2 language
 
-@ 0 12 0 09951465c4443a1e041d820d1e49d337
-+ O Soundness usa tipos infixos em toda parte, para que um tipo se leia como uma frase, e não como
-+ um emaranhado de colchetes. Escritos como preposições e verbos — `Path on Linux`, `Html of
-+ "br"`, `Text is Decodable in Json`, `Quantity is Multiplicable by Duration`, um método que
-+ `raises Http.Error` ou `logs Exec.Event` —, eles permitem que uma assinatura diga em palavras
-+ simples o que um valor é e do que uma operação precisa, o que é parte de fazer o código se ler
+@ 0 12 0 03cc4cb32a917cc603a155b6393d39da
++ Um tipo se lê como uma frase, e diz em palavras simples o que um valor é e do que uma operação
++ precisa. O Soundness escreve seus tipos de forma infixa em toda parte, como preposições e
++ verbos — `Path on Linux`, `Html of "br"`, `Text is Decodable in Json`, `Quantity is Multiplicable
++ by Duration`, um método que `raises Http.Error` ou `logs Exec.Event` —, onde colchetes aninhados
++ formariam um emaranhado, o que é parte de fazer o código se ler
 + como [prosa elegante](elegant-prose.md). Seu verdadeiro poder está em que eles se
 + [compõem](composability.md): cada um acrescenta mais uma cláusula a um tipo sem aninhamento,
 + então `Html.Element of "ul" over "li" in Whatwg` se constrói exatamente como uma descrição em

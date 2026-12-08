@@ -1,5 +1,16 @@
 jiku 2 language
 
+@ 0 8 0 09d3bfac2c5234cd0241c65ddd1a4c4f
++ Nilai yang mungkin tidak ada menyatakan hal itu dalam tipenya, dan nilai yang ada tidak menanggung
++ biaya tambahan apa pun karenanya. Soundness merepresentasikan nilai yang tidak ada dengan `Optional`
++ yang datar, bukan dengan `null` dan bukan dengan `Option`. Berbeda dengan `null`, sebuah `Optional`
++ terlihat dalam tipe dan tidak dapat didereferensi secara tidak sengaja; berbeda dengan `Option`, ia
++ tidak menambahkan pembungkus di sekitar nilai, sehingga nilai yang ada hanyalah nilai itu sendiri,
++ dan opsionalitas tidak bertumpuk menjadi lapisan-lapisan bersarang. Ketiadaan ditangani di tempat ia
++ muncul, alih-alih diteruskan ke seluruh program, sehingga kasus yang umum — nilai yang ada — tetap
++ langsung dan tidak terbebani. Dalam Soundness, `null` diperlakukan sebagai sesuatu yang tidak dapat
++ direpresentasikan sekaligus tidak diperlukan.
+
 @ 0 4 0 1bbac7a64ab7c6b613d54ec2151ebf69
 + `Optional` tidak dapat bertumpuk. `Optional[value]`
 + adalah union `Unset | value`, dan sebuah union menyerap anggota yang berulang, sehingga
