@@ -80,6 +80,23 @@ A position is an `Ordinal`, which `inspect` writes as the place it names, so the
 is the sixth byte. A present optional value is written between corner brackets. A search stops
 at the first register which holds an answer, and does not read the rest of the collection.
 
+`positions` gives the position of every element which satisfies the condition, in order, as
+an array of their own. This is the index which a parser makes of the lines or the fields of a
+text:
+
+```scala
+val pauses: Array[Ordinal]^{} = speech.simd(byte => (byte == ',').positions)
+```
+
+```scala fuel
+run
+##
+Out.println(pauses.to[List].inspect)
+```
+
+The loop runs twice, once to count the positions and once to write them, so the array is
+made exactly as long as it must be.
+
 ### Reducing
 
 `total`, `minimum` and `maximum` reduce the elements themselves to one value: their sum, the
@@ -200,6 +217,20 @@ val samples = Array.tabulate(8)(index => index*2.0)
 val halved = weights.simd(x => (x/2).sweep)
 ```
 
+`index` is the position of each element, as a lane of the same type as the one it is asked
+of. It is an operand like any other, so it can number the elements of a collection, or weight
+them:
+
+```scala
+val ramp = Array.allocate[Int](8)
+ramp.simd(x => x() = x.index*10)
+
+val weighted: Int = readings.simd(x => (x*x.index).total)
+```
+
+The index is a number of the lane's own type. In a lane of bytes it wraps after 256 elements,
+as any byte does.
+
 The sum of floats or doubles depends on the order in which they are added, and a vector loop
 adds the elements of each lane before it adds the lanes together. Its result can differ in the
 last digits from that of a loop which takes one element at a time, and from its own result on
@@ -288,7 +319,7 @@ whose other end is waiting for a reply. `first`, `exists` and `all` stop like th
 reduction reads the source to its end, and a stream which has been read to its end is closed.
 
 A loop over such a source has no other collection, since the parts of two would not line up.
-It cannot store, and it cannot `sweep`.
+It cannot store, and it cannot make an array with `sweep` or `positions`.
 
 ### Ducts
 
@@ -346,6 +377,7 @@ row  `&`, `|`, `^`, `~`  lanes of whole numbers  a lane
 row  `==`, `!=`, `<`, `<=`, `>`, `>=`  lanes  a condition
 row  `&&`, `||`, `!`  conditions  a condition
 row  `if`…`then`…`else`  a condition and two lanes  a lane, chosen element by element
+row  `index`  a lane  the lane of the positions of its elements
 row  `filter`  a lane and a condition  the lane of the elements which satisfy the condition
 row  `total`  a lane  an element
 row  `minimum`, `maximum`  a lane  an optional element
@@ -353,6 +385,7 @@ row  `sweep`  a lane  a new frozen array
 row  `count`  a condition  an `Int`
 row  `exists`, `all`  a condition  a `Boolean`
 row  `first`, `last`  a condition  an optional `Ordinal`
+row  `positions`  a condition  a new frozen array of `Ordinal`s
 ```
 
 A lane cannot be used in any other way, since nothing else has a vector instruction. A loop

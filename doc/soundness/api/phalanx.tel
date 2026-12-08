@@ -145,6 +145,19 @@ entry .Lane   one element of a collection, in every position of a SIMD register 
   entry #<=   the condition that an element is no greater than another
   entry #>   the condition that an element is greater than another
   entry #>=   the condition that an element is no less than another
+  entry #index   the position of each element, counted from where the loop began, as a lane of the same type
+      It is an operand like any other lane. A position is made a number of the lane's type
+      as any number is, so in a lane of bytes it wraps after 256 elements. Over a cursor or
+      a stream it is counted across the parts; the lambda of a duct cannot use it.
+
+      ```scala
+      import soundness.*
+      import simdBackends.adaptiveSimd
+
+      val ramp = Array.allocate[Int](8)
+
+      ramp.simd(x => x() = x.index*10)   // 0, 10, 20, 30, 40, 50, 60, 70
+      ```
   entry #filter   the lane of only those elements which satisfy a condition
       A filtered lane is reduced, swept or stored, and is not an operand. Its `#total`,
       `#minimum` and `#maximum` are taken over the elements which are there; `#sweep` gives
@@ -177,7 +190,7 @@ entry .Mask   what a comparison of lanes gives: one truth for each element
   detail
       A `Mask` is used as the condition of an `if`, where it chooses between two lanes element
       by element, or decides which elements a store reaches. It is reduced to a value by
-      `#count`, `#exists`, `#all`, `#first` or `#last`. Like a `Lane`, it is never constructed.
+      `#count`, `#exists`, `#all`, `#first` or `#last`, and to an array by `#positions`. Like a `Lane`, it is never constructed.
 
       ```scala
       import soundness.*
@@ -199,6 +212,20 @@ entry .Mask   what a comparison of lanes gives: one truth for each element
   entry #first   the position of the first element which satisfies the condition, or `Unset`
       The search stops at the first register which holds such an element.
   entry #last   the position of the last element which satisfies the condition, or `Unset`
+  entry #positions   the position of every element which satisfies the condition, in order, as a new frozen array
+      It can only be the whole of what a loop gives, and not of a loop over a cursor or a
+      stream. The loop runs twice: once to count the positions, and once to write them into
+      an array of that length.
+
+      ```scala
+      import soundness.*
+      import codepages.utf8Codepage
+      import simdBackends.adaptiveSimd
+
+      val speech: Data = t"To be, or not to be, that is the question".in[Data]
+
+      speech.simd(byte => (byte == ',').positions)   // the sixth and twentieth bytes
+      ```
 
 entry .Vectorizable   what can be taken into a SIMD loop and read: a collection, or a source which arrives in parts
   detail
