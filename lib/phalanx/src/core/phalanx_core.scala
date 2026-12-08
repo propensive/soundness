@@ -81,7 +81,7 @@ extension (region: Region[Data])
     ( inline body: phalanx.internal.Scope ?=> Lane[Byte] => result )
   :   Any =
 
-    phalanx.Window.Reading(region)(range).simd[Byte, result](body)
+    phalanx.internal.Window.Reading(region)(range).simd[Byte, result](body)
 
 // The binder for a window of bytes which has been lent to be written: a `Slate` with the
 // interval of it which may be, as a duct is given for its output. A loop can store into it.
@@ -92,7 +92,7 @@ extension (slate: Slate[Data])
     ( inline body: phalanx.internal.Scope ?=> Lane[Byte] => result )
   :   Any =
 
-    phalanx.Window.Writing(slate)(space).simd[Byte, result](body)
+    phalanx.internal.Window.Writing(slate)(space).simd[Byte, result](body)
 
 // A duct made from a lambda: a stage of a stream, each element of whose output is what the
 // lambda makes of the element at the same place in its input. The lambda is read as a loop

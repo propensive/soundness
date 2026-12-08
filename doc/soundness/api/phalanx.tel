@@ -74,7 +74,7 @@ detail
     them in another order.
 
     The library has a single component, `phalanx.core`, whose vector kernels are in a source
-    set for the JVM alone. `simd`, `Mask`, `Vectorizable`, `Updatable`, `Broadcastable`, `Window`,
+    set for the JVM alone. `simd`, `Mask`, `Vectorizable`, `Updatable`, `Broadcastable`,
     `SimdBackend` and `Reassociation` are exported to the `soundness` umbrella, with the choice packages
     `simdBackends` and `simdPermits`. `Lane` is not, since parasite exports a `Lane` of its
     own, and a loop seldom needs to name the type.
@@ -111,7 +111,20 @@ entry .simd   takes a collection into a SIMD loop, naming one of its elements as
 
       A window of bytes is taken into a loop with its interval, as `region.simd(range)` for
       a `Region` which was lent to be read, and `slate.simd(space)` for a `Slate` which was
-      lent to be written.
+      lent to be written. Zephyrine lends a window as two values, the window and the branded
+      interval of it which may be used; these give them to a loop together. A loop can read
+      a `Region` and cannot store into it; it can do both with a `Slate`.
+
+      ```scala
+      import soundness.*
+      import codepages.utf8Codepage
+      import simdBackends.adaptiveSimd
+
+      val cursor = Cursor(t"To be,\nor not to be".in[Data])
+
+      cursor.lend[Optional[Ordinal]]: region =>
+        range => region.simd(range)(byte => (byte == '\n').first)   // the seventh byte
+      ```
 
       On `Duct`, `Duct.simd[Byte](lambda)` is a duct, each element of whose output is what
       the lambda makes of the element at the same place in its input.
@@ -280,7 +293,7 @@ entry .Vectorizable   what can be taken into a SIMD loop and read: a collection,
   detail
       An instance is one of two kinds, which say how the storage is reached and so what a
       loop may do. A `Vectorizable.Contiguous` collection is all there at once, and can
-      share a loop with others. A `Vectorizable.Sequential` source lends one part at a time,
+      share a loop with others. A `Vectorizable.Chunked` source lends one part at a time,
       and is the only collection of its loop. `Operand` is the element. Either kind takes
       the array it lends from one of zephyrine's windows, a `Region`, so that what a loop is
       given is in range by construction.
@@ -290,7 +303,7 @@ entry .Vectorizable   what can be taken into a SIMD loop and read: a collection,
   refer phalanx.Updatable
   entry .Contiguous   a collection which is all there at once, lent whole for as long as the loop runs
     entry #lend   lends the collection's array, with the offset and length of what may be read, to a lambda
-  entry .Sequential   a source whose elements arrive in parts, each lent in turn
+  entry .Chunked   a source whose elements arrive in parts, each lent in turn
     entry #relay   lends each part, as an array with its offset and length, to a lambda which gives how many elements it took
         If the lambda takes fewer elements than it was lent, nothing more is asked of the
         source, which is left at the first element not taken.
@@ -372,30 +385,6 @@ entry .Updatable   what a SIMD loop can store into: a collection whose lane is t
   entry .For   the instance a store asks for: one for the collection's type, or for a type which that one refines
   entry .primitives   an array of any primitive type
 
-entry .Window   a window of bytes as a collection of a loop: a `Region` or a `Slate`, with the interval lent with it
-  detail
-      Zephyrine lends a window as two values, the window and the branded interval of it
-      which may be used. `region.simd(range)` and `slate.simd(space)` give them to a loop
-      together, as one of these, which lasts only as long as the loop.
-
-      ```scala
-      import soundness.*
-      import codepages.utf8Codepage
-      import simdBackends.adaptiveSimd
-
-      val cursor = Cursor(t"To be,\nor not to be".in[Data])
-
-      cursor.lend[Optional[Ordinal]]: region =>
-        range => region.simd(range)(byte => (byte == '\n').first)   // the seventh byte
-      ```
-  refer phalanx.Vectorizable
-  refer phalanx.Updatable
-  entry .Reading   a `Region` and its interval: a window which a loop can read, and cannot store into
-    entry .vectorizable   lends the window's bytes to be read
-  entry .Writing   a `Slate` and its interval: a window which a loop can store into, and can read
-    entry .vectorizable   lends the window's bytes to be read
-    entry .updatable   lends the window's bytes to be written
-
 entry .SimdBackend   how the loops of a scope are run: with the Vector API, without it, or with whichever is there
   detail
       A loop is compiled where it is written, and its backend decides the code which is
@@ -464,7 +453,10 @@ entry .internal   the home of the markers the binders leave for the macro
       Not for direct use: `Scope` tells an inner `simd` from the outermost, `bound` is what
       an inner one expands to, and `Kernel` is the class a vector kernel is compiled into, so
       that a class which holds a loop still loads without the Vector API. `Stage` is the duct
-      which `Duct.simd` makes, and `Loop` its loop.
+      which `Duct.simd` makes, and `Loop` its loop. `Window` is a lent `Region` or `Slate`
+      together with its interval, which `region.simd(range)` and `slate.simd(space)` make
+      for as long as their loop runs: its `Reading` is `Vectorizable`, and its `Writing` is
+      `Updatable` too.
 
 entry .protointernal   the macro which reads a nest of `simd` lambdas and generates its loops
   hidden

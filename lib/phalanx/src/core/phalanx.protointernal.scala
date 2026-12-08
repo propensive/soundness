@@ -798,7 +798,7 @@ object protointernal:
       inner match
         case Term.Lambda(parameter :: Nil, inner) =>
           val (form, order, lane) = classify(parameter.info, collection)
-          val parts = instance.tpe <:< Type[Vectorizable.Sequential]
+          val parts = instance.tpe <:< Type[Vectorizable.Chunked]
 
           if parts && (form != Kind.Bytes || lane.present) then
             val message = m"a source which arrives in parts is one of bytes"

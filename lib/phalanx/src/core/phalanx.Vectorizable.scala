@@ -60,7 +60,7 @@ object Vectorizable:
   // was lent, the loop has all it needs: nothing more is asked of the source, which is left
   // at the first element not taken. A loop over such a source has no other collection, since
   // the parts of two would not line up.
-  trait Sequential extends Vectorizable:
+  trait Chunked extends Vectorizable:
     def relay(source: Self^)(lambda: (scala.Array[Operand], Int, Int) => Int): Unit
 
   // An array of any primitive type, frozen or not. Which of those types a loop can be
@@ -78,7 +78,7 @@ object Vectorizable:
   // A cursor is read from where it stands. What it has buffered is one part; the next is
   // asked for only when the loop has taken the whole of the last, so a search which finds
   // its element never waits for input which comes after it.
-  given cursor: [cap^] => Cursor[Data, cap] is Sequential:
+  given cursor: [cap^] => Cursor[Data, cap] is Chunked:
     type Operand = Byte
 
     def relay(source: Cursor[Data, cap]^)(lambda: (scala.Array[Byte], Int, Int) => Int): Unit =
@@ -94,7 +94,7 @@ object Vectorizable:
   // A stream is read from where it stands, a refill at a time. One which is read to its end
   // is closed. One whose loop was settled before the end is left open, at the first element
   // the loop did not take, for whatever reads it next.
-  given stream: (buffering: Buffering) => (Stream[Data] over Credit) is Sequential:
+  given stream: (buffering: Buffering) => (Stream[Data] over Credit) is Chunked:
     type Operand = Byte
 
     def relay(source: (Stream[Data] over Credit)^)
