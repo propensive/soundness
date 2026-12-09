@@ -32,6 +32,8 @@
                                                                                                   */
 package acyclicity
 
+import proscenium.{==, !=}  // SPIKE: a benchmark has the standard prelude, not proscenium's
+
 import java.lang.Integer
 
 import scala.collection.immutable.{List, Map, Set}

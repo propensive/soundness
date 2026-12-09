@@ -32,6 +32,8 @@
                                                                                                   */
 package parasite
 
+import proscenium.{==, !=}  // SPIKE: a benchmark has the standard prelude, not proscenium's
+
 import cats.effect.{Deferred, IO, Ref}
 import cats.effect.std.{Queue, Semaphore}
 import cats.effect.unsafe.implicits.global

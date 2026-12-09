@@ -31,6 +31,8 @@
                                                                                                   */
 package scintillate
 
+import proscenium.{==, !=}  // SPIKE: a benchmark has the standard prelude, not proscenium's
+
 import cats.effect.IO
 import cats.effect.unsafe.implicits.global
 import com.comcast.ip4s.*

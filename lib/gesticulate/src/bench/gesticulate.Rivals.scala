@@ -32,6 +32,8 @@
                                                                                                   */
 package gesticulate
 
+import proscenium.{==, !=}  // SPIKE: a benchmark has the standard prelude, not proscenium's
+
 import java.io.{InputStream, OutputStream}
 import java.nio.ByteBuffer
 import java.nio.charset.StandardCharsets.US_ASCII

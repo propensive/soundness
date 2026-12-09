@@ -31,6 +31,8 @@
                                                                                                   */
 package scintillate
 
+import proscenium.{==, !=}  // SPIKE: a benchmark has the standard prelude, not proscenium's
+
 import io.undertow.{Handlers, Undertow}
 import io.undertow.server.HttpServerExchange
 import io.undertow.util.Headers

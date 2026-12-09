@@ -31,6 +31,8 @@
                                                                                                   */
 package scintillate
 
+import proscenium.{==, !=}  // SPIKE: a benchmark has the standard prelude, not proscenium's
+
 import com.sun.net.httpserver.{HttpExchange, HttpServer}
 
 // The JDK's built-in `com.sun.net.httpserver`, handing each exchange to a virtual thread:
