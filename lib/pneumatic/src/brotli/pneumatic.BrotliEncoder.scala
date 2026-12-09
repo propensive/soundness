@@ -571,8 +571,7 @@ private[pneumatic] object BrotliEncoder:
           if bestLen == 0 ||
             (pos + bestLen < length && input(candidate + bestLen) == input(pos + bestLen))
           then
-            var len = 0
-            while pos + len < length && input(candidate + len) == input(pos + len) do len += 1
+            val len = Runs.common(input, candidate, pos, length - pos)
 
             if len > bestLen then
               bestLen = len
