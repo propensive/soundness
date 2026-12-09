@@ -4315,6 +4315,42 @@ object Tel extends Tel2, TelMutation, TelRevision:
     var arenaPos:      Int = 0
     var inFlightStart: Int = -1
 
+    // The bytes of the source atom which is being read: its lines are copied here as they
+    // are, and decoded together once the atom ends, where each used to be decoded by itself
+    // and appended to a builder of text.
+    private var sourceBytes: scala.Array[Byte]^ = new scala.Array[Byte](256)
+    private var sourceLength: Int = 0
+
+    // Room for `count` more bytes of the source atom.
+    private update def reserveSource(count: Int): Unit =
+      if sourceLength + count > sourceBytes.length then
+        val grown = new scala.Array[Byte]((sourceBytes.length*2).max(sourceLength + count))
+        System.arraycopy(sourceBytes, 0, grown, 0, sourceLength)
+        sourceBytes = grown
+
+    // `count` copies of `byte`, appended to the source atom.
+    private update def padSource(byte: Byte, count: Int): Unit =
+      if count > 0 then
+        reserveSource(count)
+        java.util.Arrays.fill(sourceBytes, sourceLength, sourceLength + count, byte)
+        sourceLength += count
+
+    // The bytes from `start` to the cursor, without the spaces they end with, appended to
+    // the source atom.
+    private update def appendSourceLine(start: Cursor.Mark): Unit =
+      syncTo()
+      val end = cursor.mark(using Cursor.shared)
+
+      cursor.slice(start, end): (storage, offset, length) =>
+        val bytes = Universal.cast[scala.Array[Byte]](storage)
+        var kept = length
+        while kept > 0 && bytes(offset + kept - 1) == SP do kept -= 1
+
+        if kept > 0 then
+          reserveSource(kept)
+          System.arraycopy(bytes, offset, sourceBytes, sourceLength, kept)
+          sourceLength += kept
+
     // Direct-primary-atom capture: when `directPrimaryOnly` is set (by the
     // primitive readers), `commit()` consumes the first inline atom's bytes
     // straight into the mode-appropriate slot and allocates no `Tel.Atom.Inline`
@@ -6519,7 +6555,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     private update def parseSourceAtom(sourceIndent: Int)
     :   (Tactic[Tel.Error]^) ?->{this} Tel.Atom.Source =
 
-      sb.clear()
+      sourceLength = 0
 
       // §14 "Convention A": the captured lines are joined with LF as a
       // separator with NO trailing LF, and trailing blank lines (those
@@ -6588,14 +6624,12 @@ object Tel extends Tel2, TelMutation, TelRevision:
           // The first segment is emitted bare (§14 join semantics, no leading
           // or trailing LF).
           if emitted then
-            while pendingBlanks > 0 do { sb.append('\n'); pendingBlanks -= 1 }
-            sb.append('\n')
+            padSource(LF, pendingBlanks + 1)
+            pendingBlanks = 0
           else
             emitted = true
 
-          val excess = head.leadingSpaces - sourceIndent
-          var i = 0
-          while i < excess do { sb.append(' '); i += 1 }
+          padSource(SP, head.leadingSpaces - sourceIndent)
 
           // Now read the line content (until LF/CR), tracking trailing spaces
           // so we can strip them. One hold per payload line so the cursor can
@@ -6607,11 +6641,8 @@ object Tel extends Tel2, TelMutation, TelRevision:
               scanUntil2(LF, CR, Parser.LfRepl, Parser.CrRepl)
               pos == bufEnd && more
             do ()
-            val payload = sliceText(mk)
-            // Strip trailing spaces.
-            var endIdx = payload.length
-            while endIdx > 0 && payload.charAt(endIdx - 1) == ' ' do endIdx -= 1
-            sb.append(payload.tt, 0, endIdx)
+            // Without its trailing spaces.
+            appendSourceLine(mk)
 
             consumeLineEnding()
 
@@ -6619,7 +6650,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         else
           done = true
 
-      Tel.Atom.Source(sb())
+      Tel.Atom.Source(new String(sourceBytes, 0, sourceLength, StandardCharsets.UTF_8).tt)
 
     // ── Literal atom ─────────────────────────────────────────────────────────
 

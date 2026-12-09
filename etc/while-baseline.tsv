@@ -205,7 +205,7 @@ lib/stratiform/src/core/stratiform.BintelParser.scala	1	0	0
 lib/stratiform/src/core/stratiform.Positional.scala	3	5	0
 lib/stratiform/src/core/stratiform.SchemaResolver.scala	1	4	0
 lib/stratiform/src/core/stratiform.SchemaSignature.scala	5	5	0
-lib/stratiform/src/core/stratiform.Tel.scala	107	64	14
+lib/stratiform/src/core/stratiform.Tel.scala	105	64	13
 lib/stratiform/src/core/stratiform.Tel2.scala	1	2	0
 lib/stratiform/src/core/stratiform.Tel4.scala	0	0	1
 lib/stratiform/src/core/stratiform.TelMutation.scala	28	45	15

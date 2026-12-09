@@ -222,6 +222,32 @@ object Tests extends Suite("tel", m"Stratiform Tests"):
         source(t"title\n    - a\n    !\n")
       . assert(_ == t"- a\n!")
 
+    // A source atom's lines are gathered as bytes and decoded together, once it ends.
+    suite(m"Source atoms of many lines"):
+      def block(text: Text): Text =
+        import strategies.throwUnsafely
+        text.read[Tel].childCompounds.to[List].head.let(_.atoms.to[List].last).lay(t""):
+          case Tel.Atom.Source(text) => text
+          case _                     => t""
+
+      test(m"a source atom longer than its first buffer is read whole"):
+        val lines = scala.List.fill(40)("To be, or not to be, that is the question")
+        val text = block(("speech\n"+lines.map("    "+_).mkString("\n")+"\n").tt)
+        text == lines.mkString("\n").tt
+      . assert(_ == true)
+
+      test(m"the spaces which end a line of a source atom are not its content"):
+        block(t"speech\n    To be,   \n    or not to be \n")
+      . assert(_ == t"To be,\nor not to be")
+
+      test(m"blank lines within a source atom and deeper indentation are its content"):
+        block(t"speech\n    To be,\n\n\n      or not\n    to be\n")
+      . assert(_ == t"To be,\n\n\n  or not\nto be")
+
+      test(m"a source atom holds characters which are not ASCII"):
+        block(t"speech\n    Être ou ne pas être,\n    telle est la question — 𝄞\n")
+      . assert(_ == t"Être ou ne pas être,\ntelle est la question — 𝄞")
+
     // An atom which follows two spaces holds its single spaces as content, and is read as one
     // run, a word at a time; these are the places where that run must end, or must not.
     suite(m"Spaced atoms"):
