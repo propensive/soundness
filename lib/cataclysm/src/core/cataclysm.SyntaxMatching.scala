@@ -350,7 +350,7 @@ trait SyntaxMatching:
 
     private def lengthLeaf(tokens: List[ValueToken]): List[List[ValueToken]] = tokens match
       case ValueToken.Dimension(_, unit, _) :: tail if lengthUnits(unit.lower) => List(tail)
-      case ValueToken.Number(value, _, _) :: tail if value == 0.0              => List(tail)
+      case ValueToken.Number(value, _, _) :: tail if value.coincides(0.0)              => List(tail)
       case _                                                                   => Nil
 
     private def percentageLeaf(tokens: List[ValueToken]): List[List[ValueToken]] = tokens match

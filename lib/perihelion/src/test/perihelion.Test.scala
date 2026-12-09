@@ -300,7 +300,7 @@ object Tests extends Suite("websocket", m"Perihelion tests"):
         val launch: Instant over Unix = Instant.of[Unix](newYear)
         val landing: Instant over Unix = Instant.of[Unix](newYear + 2000L)
         (landing.over[Tai] - launch.over[Tai]).value
-      . assert(_ == 2.0)
+      . assert(_.coincides(2.0))
 
       test(m"A value with no way to be transferred is tagged with its transport"):
         val ping: Ping over Json = Ping(7).over[Json]

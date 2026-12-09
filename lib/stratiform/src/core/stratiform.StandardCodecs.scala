@@ -170,9 +170,9 @@ private[stratiform] object StandardCodecs:
   // significand `d₁…d_k` and the exponent `n`, such that the value is `0.d₁…d_k × 10ⁿ`, are
   // kept, and laid out by the rules of the specification.
   private[stratiform] def render(value: Double): String =
-    if value == Double.PositiveInfinity then "Infinity"
-    else if value == Double.NegativeInfinity then "-Infinity"
-    else if value == 0.0 then (if 1.0/value < 0.0 then "-0" else "0")
+    if value.coincides(Double.PositiveInfinity) then "Infinity"
+    else if value.coincides(Double.NegativeInfinity) then "-Infinity"
+    else if value.coincides(0.0) then (if 1.0/value < 0.0 then "-0" else "0")
     else if value < 0.0 then "-"+render(-value)
     else
       val platform = Text(value).s.toLowerCase
@@ -212,7 +212,7 @@ private[stratiform] object StandardCodecs:
           if digit == 10 then ("1", n + 1) else (digit.tt.s, n)
         val text = single(0)+"e"+(single(1) - 1)
 
-        if java.lang.Double.parseDouble(text) != value then Unset
+        if !java.lang.Double.parseDouble(text).coincides(value) then Unset
         else (java.math.BigDecimal(text).subtract(exact).abs, single)
 
       candidate(low).lay(candidate(low + 1).lay((digits, n))(_(1))): lower =>

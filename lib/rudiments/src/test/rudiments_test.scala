@@ -1574,7 +1574,7 @@ object Tests extends Suite("core", m"Rudiments Tests"):
 
       test(m"Divide one `Memory` by another"):
         1024.b/128.b
-      . assert(_ == 8.0)
+      . assert(_.coincides(8.0))
 
       // test(m"Construct a simple Memory in kB"):
       //   4.kb: Memory

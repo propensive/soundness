@@ -75,7 +75,7 @@ object Tests extends Suite("types", m"Typonym tests"):
 
       test(m"Reify a double literal"):
         reify[3.5]
-      . assert(_ == 3.5)
+      . assert(_.coincides(3.5))
 
       test(m"Reify a list of booleans"):
         reify[TypeList[(true, false, true)]]

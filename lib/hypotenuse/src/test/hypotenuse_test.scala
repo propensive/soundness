@@ -113,23 +113,23 @@ object Tests extends Suite("arithmetic", m"Hypotenuse tests"):
     suite(m"Power tests"):
       test(m"Short ** beyond Short range does not truncate"):
         (200: Short) ** 2.0
-      . assert(_ == 40000.0)
+      . assert(_.coincides(40000.0))
 
       test(m"Short ** preserves fractional results"):
         (1000: Short) ** 1.5
-      . assert(_ == math.pow(1000.0, 1.5))
+      . assert(_.coincides(math.pow(1000.0, 1.5)))
 
       test(m"Byte ** beyond Byte range does not truncate"):
         (50: Byte) ** 2.0
-      . assert(_ == 2500.0)
+      . assert(_.coincides(2500.0))
 
       test(m"Int ** preserves fractional results"):
         2 ** 0.5
-      . assert(_ == math.sqrt(2.0))
+      . assert(_.coincides(math.sqrt(2.0)))
 
       test(m"Long ** preserves fractional results"):
         2L ** 0.5
-      . assert(_ == math.sqrt(2.0))
+      . assert(_.coincides(math.sqrt(2.0)))
 
     suite(m"Bit-pattern formatting"):
       test(m"Byte.hex of -1 is two characters"):
@@ -447,43 +447,43 @@ object Tests extends Suite("arithmetic", m"Hypotenuse tests"):
     suite(m"Floor-mod tests"):
       test(m"Float %% positive divisor with positive dividend"):
         7.0f %% 3.0f
-      . assert(_ == 1.0f)
+      . assert(_.coincides(1.0f))
 
       test(m"Float %% positive divisor with negative dividend"):
         -7.0f %% 3.0f
-      . assert(_ == 2.0f)
+      . assert(_.coincides(2.0f))
 
       test(m"Float %% negative divisor with positive dividend"):
         7.0f %% -3.0f
-      . assert(_ == -2.0f)
+      . assert(_.coincides(-2.0f))
 
       test(m"Float %% negative divisor with negative dividend"):
         -7.0f %% -3.0f
-      . assert(_ == -1.0f)
+      . assert(_.coincides(-1.0f))
 
       test(m"Float %% with exact zero remainder"):
         6.0f %% -3.0f
-      . assert(_ == 0.0f)
+      . assert(_.coincides(0.0f))
 
       test(m"Double %% positive divisor with positive dividend"):
         7.0 %% 3.0
-      . assert(_ == 1.0)
+      . assert(_.coincides(1.0))
 
       test(m"Double %% positive divisor with negative dividend"):
         -7.0 %% 3.0
-      . assert(_ == 2.0)
+      . assert(_.coincides(2.0))
 
       test(m"Double %% negative divisor with positive dividend"):
         7.0 %% -3.0
-      . assert(_ == -2.0)
+      . assert(_.coincides(-2.0))
 
       test(m"Double %% negative divisor with negative dividend"):
         -7.0 %% -3.0
-      . assert(_ == -1.0)
+      . assert(_.coincides(-1.0))
 
       test(m"Double %% with exact zero remainder"):
         6.0 %% -3.0
-      . assert(_ == 0.0)
+      . assert(_.coincides(0.0))
 
     suite(m"Inequality tests"):
       test(m"1.2 < x < 1.4"):
@@ -1097,7 +1097,7 @@ object Tests extends Suite("arithmetic", m"Hypotenuse tests"):
 
       test(m"double conversion is exact for representables"):
         Q64(1, 2).double
-      . assert(_ == 0.5)
+      . assert(_.coincides(0.5))
 
       test(m"doubles convert to exact rationals when possible"):
         Q64(0.375)
@@ -1243,14 +1243,14 @@ object Tests extends Suite("arithmetic", m"Hypotenuse tests"):
         failures(0L, 65535L, 1L): bits =>
           val ours: Float = Binary16.widen(bits.toShort)
           val theirs: Float = widened(bits.toShort)
-          if nan(bits.toShort) then ours != ours && theirs != theirs else raw(ours) == raw(theirs)
+          if nan(bits.toShort) then ours.isNaN && theirs.isNaN else raw(ours) == raw(theirs)
       . assert(_ == 0)
 
       test(m"Floats across their whole range are narrowed as Java narrows them"):
         failures(Int.MinValue.toLong, Int.MaxValue.toLong, 4099L): bits =>
           val single: Float = float(bits.toInt)
           val ours: Short = Binary16.narrow(single)
-          if single != single then nan(ours) && nan(narrowed(single)) else ours == narrowed(single)
+          if single.isNaN then nan(ours) && nan(narrowed(single)) else ours == narrowed(single)
       . assert(_ == 0)
 
       test(m"The floats about every binary16 number are narrowed as Java narrows them"):
@@ -1268,7 +1268,7 @@ object Tests extends Suite("arithmetic", m"Hypotenuse tests"):
       test(m"A double which is a float is narrowed as that float is"):
         failures(Int.MinValue.toLong, Int.MaxValue.toLong, 8191L): bits =>
           val single: Float = float(bits.toInt)
-          single != single || Binary16.narrow(single.toDouble) == narrowed(single)
+          single.isNaN || Binary16.narrow(single.toDouble) == narrowed(single)
       . assert(_ == 0)
 
       test(m"A double just above halfway is rounded up, though as a float it would not be"):

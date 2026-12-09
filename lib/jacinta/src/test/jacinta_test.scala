@@ -154,11 +154,11 @@ object Tests extends Suite("json", m"Jacinta Tests"):
 
       test(m"Parse float"):
         t"3.1415".read[Json].as[Float]
-      . assert(_ == 3.1415f)
+      . assert(_.coincides(3.1415f))
 
       test(m"Parse double"):
         t"3.1415926".read[Json].as[Double]
-      . assert(_ == 3.1415926)
+      . assert(_.coincides(3.1415926))
 
       test(m"Parse a long"):
         t"1234567890123".read[Json].as[Long]
@@ -941,11 +941,11 @@ object Tests extends Suite("json", m"Jacinta Tests"):
 
       test(m"Decode a Double from a number"):
         t"3.14".read[Json].as[Double]
-      . assert(_ == 3.14)
+      . assert(_.coincides(3.14))
 
       test(m"Decode a Double from an integer"):
         t"5".read[Json].as[Double]
-      . assert(_ == 5.0)
+      . assert(_.coincides(5.0))
 
       test(m"Decode a String"):
         t""""hello"""".read[Json].as[String]
@@ -1138,7 +1138,7 @@ object DirectTests extends Suite("json-direct", m"Jacinta direct parsing and for
 
       test(m"Read a Double directly"):
         t"3.1415926".read[Double in Json]
-      . assert(_ == 3.1415926)
+      . assert(_.coincides(3.1415926))
 
       test(m"Read a Boolean directly"):
         t"true".read[Boolean in Json]
@@ -1818,11 +1818,11 @@ object DirectTests extends Suite("json-direct", m"Jacinta direct parsing and for
 
       test(m"Decode a Duration from a Long of milliseconds"):
         t"5000".read[Json].as[Duration].value
-      . assert(_ == 5.0)
+      . assert(_.coincides(5.0))
 
       test(m"Round-trip a Duration"):
         Duration(60_000L).in[Json].as[Duration].value
-      . assert(_ == 60.0)
+      . assert(_.coincides(60.0))
 
     suite(m"JsonSchema tests"):
       test(m"Schematic for Int yields an Integer schema"):

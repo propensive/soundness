@@ -250,7 +250,7 @@ object Tests extends Suite("fonts", m"Phoenicia Tests"):
 
       test(m"The post table decodes the fixed-point italic angle"):
         ttf.post.italicAngle
-      . assert(_ == -11.5)
+      . assert(_.coincides(-11.5))
 
       test(m"The post table identifies a monospaced font"):
         ttf.post.monospaced

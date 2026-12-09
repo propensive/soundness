@@ -212,7 +212,7 @@ object Font:
       val slanting =
         axis(Variation.Axis.Italic).lay(false)(_.upper >= 1.0) || axis(Variation.Axis.Slant).present
 
-      val italic = os2.italic || safely(sfnt.post.italicAngle).or(0.0) != 0.0
+      val italic = os2.italic || !safely(sfnt.post.italicAngle).or(0.0).coincides(0.0)
 
       Entry
         ( weights, upright = !italic || slanting, italic = italic || slanting, stretches, ranges,

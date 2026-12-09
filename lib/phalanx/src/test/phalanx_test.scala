@@ -1656,7 +1656,7 @@ object Tests extends Suite("simd", m"Phalanx tests"):
           def total(index: Int, sum: Double): Double =
             if index >= size then sum else total(index + 1, sum + index%7)
 
-          doubles.simd(_.total) == total(0, 0.0)
+          doubles.simd(_.total).coincides(total(0, 0.0))
       . assert(_ == List())
 
     suite(m"Elements which are primitives underneath"):
@@ -1807,7 +1807,8 @@ object Tests extends Suite("simd", m"Phalanx tests"):
           val (count, greatest) = doubles.simd(x => ((x >= 2.5).count, x.maximum))
 
           count == tally(size)(index => (index%7)*0.5 >= 2.5) &&
-            greatest.lay(-1.0)(_.double) == (if size == 0 then -1.0 else if size < 7 then (size - 1)*0.5 else 3.0)
+            greatest.lay(-1.0)(_.double).coincides:
+              if size == 0 then -1.0 else if size < 7 then (size - 1)*0.5 else 3.0
       . assert(_ == List())
 
       test(m"The neighbors of unsigned bytes"):

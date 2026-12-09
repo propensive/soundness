@@ -87,15 +87,15 @@ object Tests extends Suite("operators", m"Symbolism Tests"):
 
       test(m"Add two Doubles through the typeclass"):
         Addable.double.add(0.25, 0.5)
-      . assert(_ == 0.75)
+      . assert(_.coincides(0.75))
 
       test(m"Adding an Int to a Double widens the result"):
         Addable.int2.add(3, 0.5)
-      . assert(_ == 3.5)
+      . assert(_.coincides(3.5))
 
       test(m"Adding a Double to an Int widens the result"):
         Addable.int3.add(0.5, 3)
-      . assert(_ == 3.5)
+      . assert(_.coincides(3.5))
 
       test(m"Adding two Shorts narrows back to a Short"):
         Addable.short.add(1, 2)
@@ -146,7 +146,7 @@ object Tests extends Suite("operators", m"Symbolism Tests"):
 
       test(m"Multiply two Doubles through the typeclass"):
         Multiplicable.double.multiply(1.5, 4.0)
-      . assert(_ == 6.0)
+      . assert(_.coincides(6.0))
 
       test(m"Multiplying two Shorts stays within Short range"):
         Multiplicable.short.multiply(100.toShort, 3.toShort)
@@ -175,7 +175,7 @@ object Tests extends Suite("operators", m"Symbolism Tests"):
 
       test(m"Dividing an Int by a Double widens the result"):
         Divisible.int2.divide(7, 2.0)
-      . assert(_ == 3.5)
+      . assert(_.coincides(3.5))
 
       test(m"Divide a user-defined value with the `/` operator"):
         Vector2(9, 12)/3
@@ -197,24 +197,24 @@ object Tests extends Suite("operators", m"Symbolism Tests"):
     suite(m"Rootable tests"):
       test(m"Take the square root of a Double"):
         16.0.sqrt
-      . assert(_ == 4.0)
+      . assert(_.coincides(4.0))
 
       test(m"Take the cube root of a Double"):
         27.0.cbrt
-      . assert(_ == 3.0)
+      . assert(_.coincides(3.0))
 
       test(m"Take the square root of a Float"):
         16.0f.sqrt
-      . assert(_ == 4.0f)
+      . assert(_.coincides(4.0f))
 
       test(m"Take the cube root of a Float"):
         (-27.0f).cbrt
-      . assert(_ == -3.0f)
+      . assert(_.coincides(-3.0f))
 
       test(m"A user-defined root can be summoned"):
         given fourth: Double is Rootable[4] to Double = Rootable(_.sqrt.sqrt)
         summon[Double is Rootable[4] to Double].root(81.0)
-      . assert(_ == 3.0)
+      . assert(_.coincides(3.0))
 
       test(m"There is no square root for Ints"):
         demilitarize:
@@ -228,7 +228,7 @@ object Tests extends Suite("operators", m"Symbolism Tests"):
 
       test(m"Zero for Double is 0.0"):
         zero[Double]
-      . assert(_ == 0.0)
+      . assert(_.coincides(0.0))
 
       test(m"Zero for String is empty"):
         zero[String]
@@ -244,7 +244,7 @@ object Tests extends Suite("operators", m"Symbolism Tests"):
 
       test(m"One for Float is 1.0"):
         summon[Float is Unital].one
-      . assert(_ == 1.0f)
+      . assert(_.coincides(1.0f))
 
       test(m"One for a user-defined type"):
         summon[Vector2 is Unital].one

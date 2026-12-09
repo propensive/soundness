@@ -181,7 +181,7 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
 
       test(m"Parse double-precision float"):
         Cbor.ast(Cbor.Ast.parse(hex("fb3ff199999999999a"))).as[Double]
-      . assert(_ == 1.1)
+      . assert(_.coincides(1.1))
 
       test(m"Parse single-precision float (3.4028235e38)"):
         // 0xfa 7f7fffff = max positive float
@@ -191,7 +191,7 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
 
       test(m"Parse half-precision float 1.0"):
         Cbor.ast(Cbor.Ast.parse(hex("f93c00"))).as[Double]
-      . assert(_ == 1.0)
+      . assert(_.coincides(1.0))
 
     suite(m"Parsing strings"):
       test(m"Parse empty text string"):
@@ -358,7 +358,7 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
 
       test(m"a double split mid-value reads whole"):
         chunked(hex("fb 3ff8000000000000"), 4).read[Cbor].as[Double]
-      . assert(_ == 1.5)
+      . assert(_.coincides(1.5))
 
       test(m"a long text string split across chunks reads whole"):
         chunked(hex("79 012c " + "78".repeat(300).nn), 7).read[Cbor].as[Text]

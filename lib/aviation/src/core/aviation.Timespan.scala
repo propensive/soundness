@@ -78,8 +78,8 @@ object Timespan:
     val seconds = span.seconds.value
 
     val secondsText =
-      if seconds == 0.0 then t""
-      else if seconds == seconds.toLong.toDouble then t"${seconds.toLong}S"
+      if seconds.coincides(0.0) then t""
+      else if seconds.coincides(seconds.toLong.toDouble) then t"${seconds.toLong}S"
       else t"${Text(seconds)}S"
 
     val date =

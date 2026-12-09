@@ -62,7 +62,7 @@ private[facsimile] object ContentWriter:
     def out(text: Text): Unit = builder.addAll(codepages.iso88591Codepage.encoded(text))
 
     def num(value: Double): Text =
-      if value == value.toLong.toDouble then value.toLong.show
+      if value.coincides(value.toLong.toDouble) then value.toLong.show
       else safely(Decimal(value).text).or(t"0")
 
     def nums(values: Double*): Text = values.map(num).join(t" ")

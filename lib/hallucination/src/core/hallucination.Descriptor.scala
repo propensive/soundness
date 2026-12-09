@@ -167,9 +167,9 @@ case class Descriptor(entries: List[Descriptor.Entry]):
     def cmyk: Long = cmykPositions.lay(grey): (cyanPos, magentaPos, yellowPos, keyPos) =>
       val key = 1.0 - color.red.max(color.green).max(color.blue)
       val white = 1.0 - key
-      val cyan = if white == 0.0 then 0.0 else (white - color.red)/white
-      val magenta = if white == 0.0 then 0.0 else (white - color.green)/white
-      val yellow = if white == 0.0 then 0.0 else (white - color.blue)/white
+      val cyan = if white.coincides(0.0) then 0.0 else (white - color.red)/white
+      val magenta = if white.coincides(0.0) then 0.0 else (white - color.green)/white
+      val yellow = if white.coincides(0.0) then 0.0 else (white - color.blue)/white
 
       scale(cyan, cyanPos) + scale(magenta, magentaPos) + scale(yellow, yellowPos) +
         scale(key, keyPos)

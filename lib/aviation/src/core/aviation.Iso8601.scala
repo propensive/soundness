@@ -85,7 +85,7 @@ object Iso8601 extends Date.Format(t"ISO 8601"):
     def fraction(value: Double = 0.0, part: Double = 0.1): Double =
       next()
 
-      if !digit then if part == 0.1 then fail(Digit) yet value else value
+      if !digit then if part.coincides(0.1) then fail(Digit) yet value else value
       else fraction(value + (focus - '0')*part, part/10.0)
 
     if !digit then fail(Digit)

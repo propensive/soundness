@@ -48,7 +48,7 @@ object Daub:
       // No paint of a color is not a faint wash of it: a daub of no parts takes no part in the
       // mix at all. Without this, `0*Red + 1*Blue` under `multiply` would still darken by red,
       // because the backdrop is consulted whatever its weight.
-      if left.parts == 0.0 then right else if right.parts == 0.0 then left else
+      if left.parts.coincides(0.0) then right else if right.parts.coincides(0.0) then left else
         val parts = left.parts + right.parts
         val share = right.parts/parts
 

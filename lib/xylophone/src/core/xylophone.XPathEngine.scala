@@ -185,7 +185,8 @@ private[xylophone] object XPathEngine:
 
     case (left, right) => (left, right) match
       case (Value.Truth(_), _) | (_, Value.Truth(_))     => (left.truth == right.truth) == equal
-      case (Value.Numeric(_), _) | (_, Value.Numeric(_)) => (left.number == right.number) == equal
+      case (Value.Numeric(_), _) | (_, Value.Numeric(_)) =>
+        left.number.coincides(right.number) == equal
       case _                                             => (left.text.s == right.text.s) == equal
 
   private def nodeSetTest(loci: List[Locus], other: Value, equal: Boolean): Boolean =
@@ -193,7 +194,7 @@ private[xylophone] object XPathEngine:
       case Value.Truth(value) => (!loci.nil == value) == equal
 
       case Value.Numeric(value) =>
-        loci.exists: locus => (XPath.parseNumber(locus.stringValue) == value) == equal
+        loci.exists: locus => XPath.parseNumber(locus.stringValue).coincides(value) == equal
 
       case Value.Textual(value) =>
         loci.exists: locus => (locus.stringValue.s == value.s) == equal
@@ -472,7 +473,7 @@ private[xylophone] object XPathEngine:
         val inner = Context(locus, ordinal.n1, size, context.variables, context.scope)
 
         evaluate(predicate, inner) match
-          case Value.Numeric(value) => value == ordinal.n1
+          case Value.Numeric(value) => value.coincides(ordinal.n1)
           case value                => value.truth
 
       . map(_(0))
@@ -520,7 +521,7 @@ private[xylophone] object XPathEngine:
   // The rounding used by `round()` and `substring()` (§4.2, §4.4):
   // floor(x + 0.5), with NaN and the infinities passing through.
   private def xpathRound(value: Double): Double =
-    if value != value || java.lang.Double.isInfinite(value) then value else Math.floor(value + 0.5)
+    if value.isNaN || java.lang.Double.isInfinite(value) then value else Math.floor(value + 0.5)
 
   // The core function library (§4). Zero-argument forms of `string`,
   // `number`, `string-length`, `normalize-space`, `name` and friends default

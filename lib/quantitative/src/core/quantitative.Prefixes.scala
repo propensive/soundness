@@ -46,7 +46,7 @@ object Prefixes:
 
 class Prefixes(val prefixes: List[MetricPrefix], val minimum: Double) extends Planar:
   def select(value: Double): MetricPrefix =
-    if value == 0.0 then NoPrefix else
+    if value.coincides(0.0) then NoPrefix else
       // A dozen prefixes at most, so walking the list for its last is cheap.
       import denominative.dysasymptotics.linearSize
 

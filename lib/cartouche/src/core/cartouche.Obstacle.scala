@@ -78,9 +78,9 @@ object Obstacle:
         val toBottom = bottom - y
         val least = toLeft.min(toRight).min(toTop).min(toBottom)
 
-        if least == toLeft then (left, y)
-        else if least == toRight then (right, y)
-        else if least == toTop then (x, top)
+        if least.coincides(toLeft) then (left, y)
+        else if least.coincides(toRight) then (right, y)
+        else if least.coincides(toTop) then (x, top)
         else (x, bottom)
 
   // A stroked segment, such as one edge of a plotted polyline or a leader line. Its overlap with
@@ -107,7 +107,7 @@ object Obstacle:
           acc.let: span =>
             val (p, q) = edge
 
-            if p == 0.0 then (if q < 0.0 then Unset else span)
+            if p.coincides(0.0) then (if q < 0.0 then Unset else span)
             else
               val t = q/p
 

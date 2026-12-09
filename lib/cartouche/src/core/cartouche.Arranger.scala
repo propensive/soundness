@@ -195,7 +195,7 @@ object Arranger:
 
     candidates.fold[Optional[(Candidate, Double)]](Unset): (best, candidate) =>
       best.lay((candidate, collision(candidate))): current =>
-        if current(1) == 0.0 then current
+        if current(1).coincides(0.0) then current
         else
           val score = collision(candidate)
           if score < current(1) then (candidate, score) else current

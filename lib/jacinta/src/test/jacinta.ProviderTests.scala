@@ -149,7 +149,7 @@ object ProviderTests extends Suite("json-provider", m"JSON Provider tests"):
 
       test(m"a bound is inclusive"):
         GeographicalLocationSchema.record(json(t"""{"latitude": -90, "longitude": 180}""")).latitude
-      . assert(_ == -90.0)
+      . assert(_.coincides(-90.0))
 
       test(m"a latitude above 90 is out of range"):
         capture[Json.Provider.Error]:

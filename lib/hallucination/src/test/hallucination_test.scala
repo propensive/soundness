@@ -482,7 +482,7 @@ object Tests extends Suite("image", m"Hallucination Tests"):
           val rightWord = right.word(index)
 
           left.descriptor.chroma(leftWord) == right.descriptor.chroma(rightWord) &&
-            left.descriptor.alpha(leftWord) == right.descriptor.alpha(rightWord)
+            left.descriptor.alpha(leftWord).coincides(right.descriptor.alpha(rightWord))
 
     def gradient: Raster = Raster(16, 16)((x, y) => Chroma(x*16, y*16, (x + y)*8))
 
@@ -686,7 +686,7 @@ object Tests extends Suite("image", m"Hallucination Tests"):
       (0 until 3).forall: y =>
         (0 until 5).forall: x =>
           raster(x, y) == Chroma(x*40, y*80, x*20 + y*10) &&
-            raster.descriptor.alpha(raster.word(y*5 + x)) == (255 - x*30)/255.0
+            raster.descriptor.alpha(raster.word(y*5 + x)).coincides((255 - x*30)/255.0)
     . assert(_ == true)
 
     val bmp4 = hex"""424d4e0000000000000046000000280000000400000002000000010004000000000008000000130b

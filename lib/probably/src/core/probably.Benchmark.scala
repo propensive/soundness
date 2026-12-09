@@ -56,7 +56,7 @@ object Benchmark:
             Metric.Most       -> benchmark.max,
             Metric.Deviation  -> benchmark.sd,
             Metric.Percentile -> (benchmark.confidence: Int).toDouble,
-            Metric.Confidence -> (if benchmark.mean == 0.0 then 0.0
+            Metric.Confidence -> (if benchmark.mean.coincides(0.0) then 0.0
                                   else benchmark.confidenceInterval/benchmark.mean),
             Metric.Throughput -> benchmark.throughput.toDouble )
 

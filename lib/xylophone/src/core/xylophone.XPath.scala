@@ -303,7 +303,7 @@ object XPath extends Format:
 
     def truth: Boolean = this match
       case Truth(value)   => value
-      case Numeric(value) => value == value && value != 0.0
+      case Numeric(value) => !value.isNaN && !value.coincides(0.0)
       case Textual(value) => value.length > 0
       case NodeSet(loci)  => !loci.nil
 
@@ -409,10 +409,10 @@ object XPath extends Format:
   // XPath 1.0 number syntax has no exponent, and the canonical form of an
   // integral value has no decimal point (`string(1.0)` is `1`).
   private[xylophone] def renderNumber(value: Double): Text =
-    if value != value then t"NaN"
+    if value.isNaN then t"NaN"
     else if java.lang.Double.isInfinite(value)
     then (if value > 0 then t"Infinity" else t"-Infinity")
-    else if value == Math.floor(value) && Math.abs(value) < 1e15
+    else if value.coincides(Math.floor(value)) && Math.abs(value) < 1e15
     then value.toLong.tt
     else Text(value)
 
@@ -634,7 +634,7 @@ derives CanEqual:
             recur(rest, Location.Element(local, 1) :: done)
 
           case List(Expression.Number(value)) =>
-            if value == Math.floor(value) && value >= 1
+            if value.coincides(Math.floor(value)) && value >= 1
             then recur(rest, Location.Element(local, value.toInt) :: done)
             else Unset
 
