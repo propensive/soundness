@@ -86,6 +86,11 @@ object Tag:
     . in[dom]
 
 
+  // The labels of the elements which a union of labels admits as children.
+  def admissible[children <: Label: Reifiable to List[String]]: Set[Text] =
+    children.reify.pipe: x => x.map(_.tt).to[Set]
+
+
   def container[label <: Label: ValueOf, children <: Label: Reifiable to List[String], dom <: Dom]
     ( autoclose:  Boolean                   = false,
       mode:       Html.Mode                 = Html.Mode.Normal,
@@ -94,10 +99,9 @@ object Tag:
       boundary:   Boolean                   = false )
   :   Container of label over children in dom =
 
-    val admissible: Set[Text] = children.reify.pipe: x => x.map(_.tt).to[Set]
-
     Container
-      ( valueOf[label].tt, autoclose, mode, presets, admissible, insertable, false, boundary )
+      ( valueOf[label].tt, autoclose, mode, presets, admissible[children], insertable, false,
+        boundary )
 
     . of[label]
     . over[children]

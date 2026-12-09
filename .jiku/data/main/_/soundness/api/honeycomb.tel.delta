@@ -1,7 +1,64 @@
 jiku 2 release
 
+@ 1 0 0 16c7d8f7fb2bdcb4179bdf565e77b771
++     entry .Method   the values of a `<form>`'s `method`: `Post`, `Get` or `Dialog`
++       detail
++           Shown lowercase. Passed as `method = Form.Method.Post.show` with
++           `attributives.textAttributive`, since the enum has no `Attributive`.
++       entry .showable   renders a value as its lowercase name
+
+@ 0 1 0 0bfb0ffc3fd8860909814c405d2beea0
++       The `Meta.HttpEquiv` enum has the four directives, passed as `.show`.
+
 @ 0 2 0 076280eb163242e40d7514c156de1f8d
 +       The `#Track` object offers each kind as a preset tag; its `Kind` enum has the values.
+
+@ 0 1 0 155b1a59c5adf322093c70358bbc038b
++       The `Form.Method` enum has the three values, passed as `.show`.
+
+@ 0 1 0 0de903f9bb5033150a5c69564a59dc8b
++       The `Iframe.Sandbox` enum has the tokens, passed as `.show`.
+
+@ 0 1 0 1f4d5c2a367312f0167e798a4ed0b051
++       The `Textarea.Wrap` enum has the two values, passed as `.show`.
+
+@ 1 0 0 1fa8c4800457bb5814562bc1157db975
++     entry .Shape   the values of an `<area>`'s `shape`: `Circle`, `Default`, `Poly` or `Rect`
++       detail
++           Shown lowercase. Each is also a preset tag (`Area.Rect`), which is the usual way
++           to write one; the enum has no `Attributive`.
++       entry .showable   renders a value as its lowercase name
+
+@ 1 0 0 17797eaa41683e0003362194a6aef587
++     entry .Sandbox   the tokens of an `<iframe>`'s `sandbox`
++       detail
++           `AllowForms`, `AllowPointerLock`, `AllowPopups`, `AllowPresentation`,
++           `AllowSameOrigin`, `AllowScripts` and `AllowTopNavigation`, shown in kebab case
++           (`allow-forms`). The attribute takes several, space-separated, as `Whatwg.Sandbox`;
++           the enum has no `Attributive`, so a list is joined and passed as text.
++       entry .showable   renders a value as its kebab-cased name
+
+@ 1 0 0 0f40eb0095fb3fa7168bfdb7b2f497ac
++     entry .Capture   the values of an `<input type="file">`'s `capture`: `Environment` or `User`
++       detail
++           Shown lowercase. No `capture` attribute given is declared in the WHATWG vocabulary,
++           so the enum is currently only a vocabulary of names.
++       entry .showable   renders a value as its lowercase name
+
+@ 1 0 0 17a57bb5f4f0724114223ccc2fdfa30e
++     entry .HttpEquiv   the values of a `<meta>`'s `http-equiv`: `ContentSecurityPolicy`, `ContentType`, `DefaultStyle` or `Refresh`
++       detail
++           Shown in kebab case (`content-security-policy`). Passed as `.show` with
++           `attributives.textAttributive`, since the enum has no `Attributive`.
++       entry .showable   renders a value as its kebab-cased name
+
+@ 1 0 0 1438b60a56c350d007d0bc076721e51a
++     entry .Wrap   the values of a `<textarea>`'s `wrap`: `Soft` or `Hard`
++       detail
++           Shown lowercase. The WHATWG attribute is typed `Whatwg.Softness` and the HTML 4 one
++           `Html4Transitional.Wrap` (any text); the enum has no `Attributive`, so it is passed
++           as `.show`.
++       entry .showable   renders a value as its lowercase name
 
 @ 1 0 0 1d85f62e91ec716b03cc397946d7ab97
 +     entry .Kind   the values of a `<track>`'s `kind`: `Subtitles`, `Captions`, `Descriptions`, `Chapters` or `Metadata`
@@ -10,4 +67,10 @@ jiku 2 release
 +           way to write one; the enum has no `Attributive`.
 +       entry .showable   renders a value as its lowercase name
 
-@ 0 6 0 09e117ad5636e3b303646c7f59bbdb93
+@ 0 6 0 15bd83f8618aed860acfd82ee3823311
+
+@ 0 18 0 1b6c70b08b899a9810b87e32670c688c
+
+@ 0 14 0 19ec7dcf154b32bd11aeaa575f4b9084
+
+@ 0 6 0 01a806c539c38b16011121a2419b6b2a

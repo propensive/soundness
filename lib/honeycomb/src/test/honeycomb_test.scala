@@ -594,6 +594,38 @@ object Tests extends Suite("html", m"Honeycombd Tests"):
           Track.Kind.Captions.show
         . assert(_ == t"captions")
 
+        test(m"a form's method is shown in lowercase"):
+          Form.Method.Post.show
+        . assert(_ == t"post")
+
+        test(m"an iframe's sandbox token is shown in kebab case"):
+          Iframe.Sandbox.AllowSameOrigin.show
+        . assert(_ == t"allow-same-origin")
+
+        test(m"a meta's http-equiv is shown in kebab case"):
+          Meta.HttpEquiv.ContentType.show
+        . assert(_ == t"content-type")
+
+        test(m"an area's shape is shown in lowercase"):
+          Area.Shape.Circle.show
+        . assert(_ == t"circle")
+
+        test(m"a textarea's wrap is shown in lowercase"):
+          Textarea.Wrap.Hard.show
+        . assert(_ == t"hard")
+
+        test(m"an input's capture is shown in lowercase"):
+          Input.Capture.Environment.show
+        . assert(_ == t"environment")
+
+        test(m"a form which is an object still has its children"):
+          Form(P(t"Hamlet")).show
+        . assert(_ == t"<form><p>Hamlet</p></form>")
+
+        test(m"a textarea which is an object keeps its text as it is"):
+          t"<textarea><b>Ophelia</b></textarea>".read[Html of "textarea"]
+        . assert(_ == Textarea(t"<b>Ophelia</b>"))
+
         test(m"wbr"):
           t"""<wbr>""".read[Html of "wbr"]
         . assert(_ == Wbr)
