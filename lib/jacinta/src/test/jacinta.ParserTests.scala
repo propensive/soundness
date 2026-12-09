@@ -154,7 +154,7 @@ object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
           t"-0.000000000000000000000000000000000000000000000000000000000000000000000000000001"
           . read[Json.Ast]
         Universal.cast[Bcd](raw).toDouble
-      . assert(_ == -1.0e-78)
+      . assert(_.coincides(-1.0e-78))
 
       test(m"Parse 20e1"):
         t"20e1".read[Json.Ast]
@@ -455,7 +455,7 @@ object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
       // stored as a raw packed BCD-Long that `double`/`long` then misread.
       test(m"Boxed fractional element decodes to its scalar Double"):
         t"""["x", 1016.865234375]""".read[Json].root.arrayElement(1).double
-      . assert(_ == 1016.865234375)
+      . assert(_.coincides(1016.865234375))
 
       test(m"Boxed multi-digit integer element decodes to its scalar Long"):
         t"""["x", 12345678901234]""".read[Json].root.arrayElement(1).long
@@ -465,13 +465,13 @@ object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
       // already correct — guard it against regressions.
       test(m"Pre-boxed fractional element decodes to its scalar Double"):
         t"""[1016.865234375, "x"]""".read[Json].root.arrayElement(0).double
-      . assert(_ == 1016.865234375)
+      . assert(_.coincides(1016.865234375))
 
       // The purely-numeric (unboxed Array[Long]) path was also already
       // correct — guard it too.
       test(m"Unboxed fractional array element decodes to its scalar Double"):
         t"""[1016.865234375]""".read[Json].root.arrayElement(0).double
-      . assert(_ == 1016.865234375)
+      . assert(_.coincides(1016.865234375))
 
     // Strings of every length up to 150 bytes, with one thing which is not plain ASCII at
     // every place in each, and each begun at each of eight alignments: every point at which a

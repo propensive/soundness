@@ -147,7 +147,8 @@ object Tests extends Suite("complex", m"Baroque tests"):
 
     test(m"Divide complex numbers"):
       Complex(3.0, 2.0)/Complex(1.0, -4.0)
-    . assert { c => c.real == -0.29411764705882354 && c.imaginary == 0.8235294117647058 }
+    . assert: c =>
+        c.real.coincides(-0.29411764705882354) && c.imaginary.coincides(0.8235294117647058)
 
     test(m"Divide complex quantities"):
       Complex(3.0*Metre, 2.0*Metre)/Complex(1.0*Foot, -4.0*Foot)

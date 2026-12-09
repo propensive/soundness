@@ -88,7 +88,7 @@ object Calibration:
 
     if tight then Scale(lower1, upper1, Scale.Transform.Linear, notation) else
       val span0 = upper1 - lower1
-      val span = if span0 > 0.0 then span0 else if upper1 != 0.0 then upper1.abs else 1.0
+      val span = if span0 > 0.0 then span0 else if !upper1.coincides(0.0) then upper1.abs else 1.0
 
       val step = notation.spacing match
         case Scale.Spacing.Decimal     => Scale.step(span/5.0)

@@ -87,8 +87,8 @@ object Stroke:
     _.absolve match
       case Move(shift)                          => t"m $shift"
       case MoveTo(point)                        => t"M $point"
-      case Draw(delta) if delta.dx == 0.0f      => t"v ${delta.dy.toDouble}"
-      case Draw(delta) if delta.dy == 0.0f      => t"h ${delta.dx.toDouble}"
+      case Draw(delta) if delta.dx.coincides(0.0f)      => t"v ${delta.dy.toDouble}"
+      case Draw(delta) if delta.dy.coincides(0.0f)      => t"h ${delta.dx.toDouble}"
       case Draw(shift)                          => t"l $shift"
       case DrawTo(point)                        => t"L $point"
       case Close                                => t"Z"

@@ -59,7 +59,7 @@ object Kalman:
   private def invert(m: Matrix): Matrix =
     val determinant = m(0)*m(3) - m(1)*m(2)
 
-    if determinant == 0.0 then (0.0, 0.0, 0.0, 0.0)
+    if determinant.coincides(0.0) then (0.0, 0.0, 0.0, 0.0)
     else (m(3)/determinant, -m(1)/determinant, -m(2)/determinant, m(0)/determinant)
 
   // The transition over one step, and the process noise of a unit white-noise acceleration.

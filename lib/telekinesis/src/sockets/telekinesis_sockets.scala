@@ -187,7 +187,7 @@ private def plaintextExchange
       header.key.lower == t"connection" && header.value.lower.contains(t"close")
 
     val reusable: Boolean =
-      framed && !serverClose && response.version == 1.1 &&
+      framed && !serverClose && response.version.coincides(1.1) &&
         !headers.exists(_.key.lower == t"connection")
 
     if reusable then surrender(duplex) else duplex.close()

@@ -149,7 +149,7 @@ object Scale:
       if minor < 0.5 then t"$sign${format(major, 0)}$majorUnit"
       else t"$sign${format(major, 0)}$majorUnit$padded$minorUnit"
 
-    if abs == 0.0 then t"0s"
+    if abs.coincides(0.0) then t"0s"
     else if abs < 0.000001 then t"$sign${trim(abs*1000000000.0)}ns"
     else if abs < 0.001 then t"$sign${trim(abs*1000000.0)}µs"
     else if abs < 1.0 then t"$sign${trim(abs*1000.0)}ms"
@@ -192,17 +192,17 @@ extends Ruler:
   // value at or below zero has no position, and is clipped to the axis's start.
   def unit(value: Double): Double = transform match
     case Transform.Linear =>
-      if upper == lower then 0.5 else (value - lower)/(upper - lower)
+      if upper.coincides(lower) then 0.5 else (value - lower)/(upper - lower)
 
     case Transform.Logarithmic =>
       if value <= 0.0 || lower <= 0.0 || upper <= lower then 0.0
       else (log10(value).double - log10(lower).double)/(log10(upper).double - log10(lower).double)
 
     case Transform.Exponential(curvature) =>
-      if upper == lower then 0.5 else
+      if upper.coincides(lower) then 0.5 else
         val fraction = (value - lower)/(upper - lower)
 
-        if curvature == 0.0 then fraction
+        if curvature.coincides(0.0) then fraction
         else (scala.math.exp(curvature*fraction) - 1.0)/(scala.math.exp(curvature) - 1.0)
 
   def accommodates(value: Double): Boolean = value >= lower && value <= upper

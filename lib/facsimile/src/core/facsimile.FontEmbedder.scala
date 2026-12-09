@@ -91,7 +91,8 @@ private[facsimile] object FontEmbedder:
       . or(integers(-200, -250, 1100, 1000))
 
     // Nonsymbolic, plus fixed-pitch and italic when the font declares them.
-    val flags = 32L | (if monospaced then 1L else 0L) | (if italicAngle != 0.0 then 64L else 0L)
+    val slanted = !italicAngle.coincides(0.0)
+    val flags = 32L | (if monospaced then 1L else 0L) | (if slanted then 64L else 0L)
 
     val descriptor =
       pdf.allocate:

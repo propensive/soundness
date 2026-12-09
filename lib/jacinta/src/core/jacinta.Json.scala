@@ -3934,7 +3934,7 @@ extends Dynamic, Topical, Original derives CanEqual:
         case right: Long => left.asMatchable match
           case left: Long                    => left == right
           case left: Int                     => left == right.toInt && left.toLong == right
-          case left: Double                  => left == right
+          case left: Double                  => left.coincides(right)
 
           case left: scala.Array[Double] @unchecked =>
             Universal.cast[Bcd](left).toBigDecimal == BigDecimal(right)
@@ -3952,9 +3952,9 @@ extends Dynamic, Topical, Original derives CanEqual:
           case _                             => false
 
         case right: Double => left.asMatchable match
-          case left: Long   => left == right
+          case left: Long   => left.toDouble.coincides(right)
           case left: Int    => BigDecimal(Bcd.bcdIntText(left)) == BigDecimal(right)
-          case left: Double => left == right
+          case left: Double => left.coincides(right)
 
           case left: scala.Array[Double] @unchecked =>
             Universal.cast[Bcd](left).toBigDecimal == BigDecimal(right)

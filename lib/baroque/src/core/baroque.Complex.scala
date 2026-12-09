@@ -54,7 +54,7 @@ object Complex:
   final class Doubles[component](val real: Double, val imaginary: Double)
   extends Complex[component]:
     override def equals(right: Any): Boolean = right.asMatchable match
-      case that: Doubles[?] => real == that.real && imaginary == that.imaginary
+      case that: Doubles[?] => real.coincides(that.real) && imaginary.coincides(that.imaginary)
       case _                => false
 
     override def hashCode: Int =

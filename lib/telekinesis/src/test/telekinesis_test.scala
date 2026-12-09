@@ -146,7 +146,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
           test(m"Parse HTTP/1.1 version at block size $blockSize"):
             Http.Response.parse(chunks(fixture, blockSize)).version
 
-          . assert(_ == 1.1)
+          . assert(_.coincides(1.1))
 
           test(m"Parse body at block size $blockSize"):
             bodyText(Http.Response.parse(chunks(fixture, blockSize)))
@@ -166,7 +166,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
           val fixture = t"HTTP/1.0 200 OK\r\n\r\n"
           Http.Response.parse(chunks(fixture, 4096)).version
 
-        . assert(_ == 1.0)
+        . assert(_.coincides(1.0))
 
         test(m"Parse status with long reason phrase"):
           val fixture = t"HTTP/1.1 503 Service Temporarily Unavailable, please try again later\r\n\r\n"
@@ -356,7 +356,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
         test(m"Parse version at block size $blockSize"):
           Http.Request.parse(chunks(fixture, blockSize)).version
 
-        . assert(_ == 1.1)
+        . assert(_.coincides(1.1))
 
         test(m"Parse host at block size $blockSize"):
           Http.Request.parse(chunks(fixture, blockSize)).host.show
@@ -405,7 +405,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
         val fixture = t"GET / HTTP/1.0\r\nHost: example.com\r\n\r\n"
         Http.Request.parse(chunks(fixture, 4096)).version
 
-      . assert(_ == 1.0)
+      . assert(_.coincides(1.0))
 
       test(m"Host header with port has the port stripped"):
         val fixture = t"GET / HTTP/1.1\r\nHost: example.com:8080\r\n\r\n"

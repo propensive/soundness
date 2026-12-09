@@ -315,7 +315,7 @@ private def editPage
   page.number.let(pdf.editDictionary(_)(transform))
 
 private def number(value: Double): Cos =
-  if value == value.toLong.toDouble then Cos.Integral(value.toLong) else Cos.Real(value)
+  if value.coincides(value.toLong.toDouble) then Cos.Integral(value.toLong) else Cos.Real(value)
 
 // Encodes text for a simple WinAnsi font, for a `ShowText` operand:
 // `ShowText(winAnsi(t"Hello"))`.

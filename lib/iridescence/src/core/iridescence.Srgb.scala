@@ -63,15 +63,15 @@ object Srgb:
       val delta = max - min
       val lightness = (max + min)/2
 
-      if delta == 0 then Hsl(Angle(0), 0, lightness) else
+      if delta.coincides(0) then Hsl(Angle(0), 0, lightness) else
         val saturation = if lightness < 0.5 then delta/(max + min) else delta/(2 - max - min)
         val dRed = ((max - color.red)/6 + delta/2)/delta
         val dGreen = ((max - color.green)/6 + delta/2)/delta
         val dBlue = ((max - color.blue)/6 + delta/2)/delta
 
         val hue =
-          if max == color.red then dBlue - dGreen
-          else if max == color.green then 1.0/3 + dRed - dBlue
+          if max.coincides(color.red) then dBlue - dGreen
+          else if max.coincides(color.green) then 1.0/3 + dRed - dBlue
           else 2.0/3 + dGreen - dRed
 
         Hsl(Angle.turns(hue).principal, saturation, lightness)
@@ -82,7 +82,7 @@ object Srgb:
       val value = color.red max color.green max color.blue
       val delta = value - min
 
-      if delta == 0 then Hsv(Angle(0), 0, value)
+      if delta.coincides(0) then Hsv(Angle(0), 0, value)
       else
         val saturation = delta/value
         val dr = ((value - color.red)/6 + delta/2)/delta
@@ -90,8 +90,8 @@ object Srgb:
         val db = ((value - color.blue)/6 + delta/2)/delta
 
         val hue =
-          if value == color.red then db - dg
-          else if value == color.green then 1.0/3 + dr - db
+          if value.coincides(color.red) then db - dg
+          else if value.coincides(color.green) then 1.0/3 + dr - db
           else 2.0/3 + dg - dr
 
         Hsv(Angle.turns(hue).principal, saturation, value)

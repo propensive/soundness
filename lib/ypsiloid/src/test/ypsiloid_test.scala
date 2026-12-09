@@ -122,23 +122,23 @@ object Tests extends Suite("yaml", m"Ypsiloid Tests"):
 
       test(m"Parse a float"):
         t"3.1415".read[Yaml].as[Float]
-      . assert(_ == 3.1415f)
+      . assert(_.coincides(3.1415f))
 
       test(m"Parse a double"):
         t"3.1415926".read[Yaml].as[Double]
-      . assert(_ == 3.1415926)
+      . assert(_.coincides(3.1415926))
 
       test(m"Parse a negative float"):
         t"-2.5".read[Yaml].as[Double]
-      . assert(_ == -2.5)
+      . assert(_.coincides(-2.5))
 
       test(m"Parse positive infinity"):
         t".inf".read[Yaml].as[Double]
-      . assert(_ == Double.PositiveInfinity)
+      . assert(_.coincides(Double.PositiveInfinity))
 
       test(m"Parse negative infinity"):
         t"-.inf".read[Yaml].as[Double]
-      . assert(_ == Double.NegativeInfinity)
+      . assert(_.coincides(Double.NegativeInfinity))
 
       test(m"Parse NaN"):
         t".nan".read[Yaml].as[Double]
@@ -624,11 +624,11 @@ object Tests extends Suite("yaml", m"Ypsiloid Tests"):
 
       test(m"!!float forces an integer value to a decimal"):
         t"!!float 7".read[Yaml].as[Double]
-      . assert(_ == 7.0)
+      . assert(_.coincides(7.0))
 
       test(m"!!float forces a quoted-string value to a decimal"):
         t"!!float \"3.14\"".read[Yaml].as[Double]
-      . assert(_ == 3.14)
+      . assert(_.coincides(3.14))
 
       test(m"!!bool forces a quoted-string value to a boolean"):
         t"!!bool \"true\"".read[Yaml].as[Boolean]
@@ -834,7 +834,7 @@ object Tests extends Suite("yaml", m"Ypsiloid Tests"):
 
       test(m"Encode a Double"):
         3.14.in[Yaml].as[Double]
-      . assert(_ == 3.14)
+      . assert(_.coincides(3.14))
 
       test(m"Encode a Boolean"):
         true.in[Yaml].as[Boolean]
