@@ -40,23 +40,23 @@ import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
 import denominative.dysasymptotics.linearSize
 
-case class VPerson(name: Text, age: Int, email: Text) derives CanEqual
-case class VAddress(street: Text, city: Text, zip: Text) derives CanEqual
-case class VContact(person: VPerson, address: VAddress) derives CanEqual
+case class VPerson(name: Text, age: Int, email: Text) derives Discernible
+case class VAddress(street: Text, city: Text, zip: Text) derives Discernible
+case class VContact(person: VPerson, address: VAddress) derives Discernible
 
 object VProbe:
   var constructions: Int = 0
 
 // The body statement observes construction: decoding must never construct from garbage
 // fallback values, so a decode with any failed field must leave the counter untouched.
-case class VChecked(name: Text, age: Int) derives CanEqual:
+case class VChecked(name: Text, age: Int) derives Discernible:
   VProbe.constructions += 1
 
-enum VShape derives CanEqual:
+enum VShape derives Discernible:
   case VCircle(radius: Int)
   case VSquare(side: Int)
 
-case class VMix(shape: VShape, name: Text) derives CanEqual
+case class VMix(shape: VShape, name: Text) derives Discernible
 
 case class Issues(items: List[(Text, Json.Error)] = Nil)(using Diagnostics)
 extends Error(m"${items.size} validation issues"):

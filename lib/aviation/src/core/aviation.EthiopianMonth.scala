@@ -42,6 +42,6 @@ object EthiopianMonth extends MonthRadix:
   given multiply: Int is Multiplicable by this.type to (Timespan of this.type) =
     Multiplicable: (n, _) => Timespan(this, n)
 
-enum EthiopianMonth derives CanEqual:
+enum EthiopianMonth derives Discernible:
   case Meskerem, Tekemt, Hedar, Tahsas, Ter, Yekatit, Megabit, Miyazya, Genbot, Sene, Hamle, Nehase,
     Pagume

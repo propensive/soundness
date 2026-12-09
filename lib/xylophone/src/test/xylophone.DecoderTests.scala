@@ -40,10 +40,10 @@ import errorDiagnostics.stackTracesDiagnostics
 import parsing.trackPositions
 import denominative.dysasymptotics.linearSize
 
-case class DPerson(name: Text, age: Int, email: Text) derives CanEqual
-case class DContact(person: DPerson, city: Text) derives CanEqual
+case class DPerson(name: Text, age: Int, email: Text) derives Discernible
+case class DContact(person: DPerson, city: Text) derives Discernible
 
-enum DShape derives CanEqual:
+enum DShape derives Discernible:
   case Circle(radius: Int)
   case Square(side: Int)
 
@@ -56,10 +56,10 @@ object XProbe:
 
 // The body statement observes construction: decoding must never construct from garbage
 // fallback values, so a decode with any failed field must leave the counter untouched.
-case class XChecked(name: Text, age: Int) derives CanEqual:
+case class XChecked(name: Text, age: Int) derives Discernible:
   XProbe.constructions += 1
 
-case class XMix(shape: DShape, name: Text) derives CanEqual
+case class XMix(shape: DShape, name: Text) derives Discernible
 
 // Wrapped in an object so the `given Default[DPerson]` is in lexical scope
 // *at the conjunction call site* — the `summonFrom` inside the inlined
@@ -75,7 +75,7 @@ object DefaultPersonScope:
       case error: Xml.Error => accrual + (prior.let(_.path.encode).or(t"#"), error)
     . protect(xml.as[DContact]).items.map(_(0).s).to[Set]
 
-case class DDrawing(shape: DShape, label: Text) derives CanEqual
+case class DDrawing(shape: DShape, label: Text) derives Discernible
 
 // Sealed-trait Default test: when the discriminator doesn't match any
 // variant, `Default[DShape]` lets the decode return a sentinel rather

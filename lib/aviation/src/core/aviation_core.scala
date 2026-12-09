@@ -629,13 +629,13 @@ given base24Extractable: [text <: Text] => (Text is Extractable to Int)
 // the same local time happens twice (clocks go back). `First` is the earlier instant (under the
 // offset before the transition); `Second` is the later one (after it). For unambiguous times it is
 // always `First`, and grounding ignores it.
-enum Occurrence derives CanEqual:
+enum Occurrence derives Discernible:
   case First, Second
 
 // Whether a `Moment` is the leap second inserted at the end of some UTC days (`23:59:60`). A
 // `Clockface` second is a `Base60` (0–59), so an inserted leap second is stored as `:59` with this
 // flag set; only a `Moment` grounds or renders it as the 61st second. `None` is every other moment.
-enum Leap derives CanEqual:
+enum Leap derives Discernible:
   case None, Inserted
 
 extension (inline double: Double)

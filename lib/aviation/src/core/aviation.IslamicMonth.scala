@@ -57,6 +57,6 @@ object IslamicMonth extends MonthRadix:
   given multiply: Int is Multiplicable by IslamicMonth.type to (Timespan of IslamicMonth.type) =
     Multiplicable: (n, _) => Timespan(IslamicMonth, n)
 
-enum IslamicMonth derives CanEqual:
+enum IslamicMonth derives Discernible:
   case Muharram, Safar, RabiAlAwwal, RabiAlThani, JumadaAlAwwal, JumadaAlThani, Rajab, Shaban,
     Ramadan, Shawwal, DhuAlQadah, DhuAlHijjah

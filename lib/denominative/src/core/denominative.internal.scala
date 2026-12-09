@@ -245,7 +245,7 @@ object internal:
       case _                => false
 
   object Span:
-    enum Mode derives CanEqual:
+    enum Mode derives Discernible:
       case Empty, Offset, Line, Lines, Area
 
     given equality: CanEqual[Span, Span] = CanEqual.derived

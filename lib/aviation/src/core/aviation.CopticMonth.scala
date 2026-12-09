@@ -42,6 +42,6 @@ object CopticMonth extends MonthRadix:
   given multiplicable: Int is Multiplicable by CopticMonth.type to (Timespan of CopticMonth.type) =
     Multiplicable: (n, _) => Timespan(CopticMonth, n)
 
-enum CopticMonth derives CanEqual:
+enum CopticMonth derives Discernible:
   case Thout, Paopi, Hathor, Koiak, Tobi, Meshir, Paremhat, Parmouti, Pashons, Paoni, Epip, Mesori,
     Nasie

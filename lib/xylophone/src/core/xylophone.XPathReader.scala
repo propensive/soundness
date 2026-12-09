@@ -52,7 +52,7 @@ import zephyrine.*
 private[xylophone] object XPathReader:
   import XPath.{Axis, Expression, NodeTest, Origin, Step}
 
-  private enum Token derives CanEqual:
+  private enum Token derives Discernible:
     case Slash, DoubleSlash, Pipe, Plus, Minus, Equals, Unequals, Less, LessOrEqual, Greater,
       GreaterOrEqual, Star, OrKeyword, AndKeyword, DivKeyword, ModKeyword,
       At, OpenParen, CloseParen, OpenBracket, CloseBracket, Comma, Dot, DotDot

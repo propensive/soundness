@@ -44,7 +44,7 @@ import rudiments.*
 import vacuous.*
 
 object Charset:
-  case class Focus(position: Int) derives CanEqual
+  case class Focus(position: Int) derives Discernible
 
   def system(using sanitizer: TextSanitizer): Charset =
     unapply(jnc.Charset.defaultCharset.nn.displayName.nn.tt).get
