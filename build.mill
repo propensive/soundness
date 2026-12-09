@@ -54,7 +54,7 @@ object settings:
   // below like the tools, and resolved from its GitHub release by crux, which also forces every
   // `org.scala-lang` artifact to it: the flare plugin names the release it was built with, and
   // the fork stays TASTy-compatible across its patch releases.
-  val scalaVersion = "3.11.0-6ea694122ce127de-pro-1.6.3"
+  val scalaVersion = "3.11.0-162bd4b902a4d7cc-pro-1.6.5"
 
   // The compiler *stream* — the major Scala version, without the patch level — which is what
   // decides the shape of the compiler-internal APIs a handful of modules wrap. Everything else
@@ -62,8 +62,6 @@ object settings:
   // (see the `Shim` component trait), this selects the sources that bridge it.
   // The 3.11 stream (upstream `main`) has the 3.10 shapes so far, and shares its sources.
   val scalaStream = if scalaVersion.startsWith("3.9") then "3.9" else "3.10"
-  // Empty by default → download `scalaVersion` from `scalaRelease`. Set to a local `release`
-  // directory to use its `lib` jars directly (fork-developer mode).
   val scalaJsVersion = "1.22.0-wasm.4"
   // Scala Native cross-compilation. The two parts of Scala Native which depend on the Scala
   // version — its compiler plugin, which is built against one compiler's internals, and the
