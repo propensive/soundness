@@ -1,6 +1,6 @@
 jiku 2 language
 
-@ 0 183 0 1dc6dc658d52c41b0869a9a8a1a90d0a
+@ 0 182 0 12c764e0a5b42d8814e9dfeb9942ae3b
 +   entry .globalAttribute   tworzy given dla atrybutu prawidłowego na każdym elemencie
 +       `globalAttribute["title", Textual]()` buduje `"title" is Attribute of Textual in
 +       Whatwg` bez zbioru elementów i z `global` równym true, więc `targets` każdy element.
@@ -40,7 +40,7 @@ jiku 2 language
 +   entry .HashName   znacznik wartości `usemap`: poprzedzone `#` odwołanie do nazwy elementu `<map>`
 +   entry .Hidden   znacznik wartości `hidden`: obecny lub `until-found`
 +   entry .HttpEquiv   znacznik wartości `http-equiv` elementu `<meta>`: nazwa dyrektywy pragma
-+       Wyliczenie `honeycomb.HttpEquiv` ma cztery dyrektywy, przekazywane jako `.show`.
++       Wyliczenie `Meta.HttpEquiv` ma cztery dyrektywy, przekazywane jako `.show`.
 +   entry .Id   znacznik wartości `id` oraz atrybutów, które wskazują jeden element przez jego id
 +       `for`, `form`, `list`, `commandfor` i `popovertarget` przyjmują `Id`.
 +       `Attributive.domId` przyjmuje dla niego `Name[DomId]`.
@@ -58,13 +58,12 @@ jiku 2 language
 +       `Attributive.int` przyjmuje dla niego `Int`.
 +   entry .ItemProp   znacznik wartości `itemprop`: nazwy właściwości mikrodanych
 +   entry .Kind   znacznik wartości `kind` elementu `<track>`: `subtitles`, `captions`, `descriptions`, `chapters` lub `metadata`
-+       Obiekt `#Track` oferuje każdy rodzaj jako tag predefiniowany; wyliczenie
-+       `honeycomb.Kind` ma te wartości.
++       Obiekt `#Track` oferuje każdy rodzaj jako tag predefiniowany; jego wyliczenie `Kind` ma te wartości.
 +   entry .Language   znacznik wartości `lang`, `hreflang` i `srclang`: tag języka BCP 47
 +   entry .Laziness   znacznik wartości `loading`: `lazy` lub `eager`
 +   entry .MediaQueryList   znacznik wartości `media`: lista zapytań o media CSS
 +   entry .Method   znacznik wartości `method` i `formmethod`: `get`, `post` lub `dialog`
-+       Wyliczenie `honeycomb.Method` ma te trzy wartości, przekazywane jako `.show`.
++       Wyliczenie `Form.Method` ma te trzy wartości, przekazywane jako `.show`.
 +   entry .Minmax   znacznik wartości `min` i `max` elementu `<input>`, których postać zależy od typu pola
 +   entry .MimeList   znacznik wartości `accept`: lista typów MIME i rozszerzeń rozdzielonych przecinkami
 +   entry .Mime   znacznik wartości pojedynczego typu MIME: `type` na `<a>`, `<link>`, `<embed>`, `<object>` i `<source>`
@@ -86,7 +85,7 @@ jiku 2 language
 +   entry .ReferrerPolicy   znacznik wartości `referrerpolicy`: nazwa polityki referrera
 +   entry .Regex   znacznik wartości `pattern` elementu `<input>`: wyrażenie regularne JavaScriptu
 +   entry .Sandbox   znacznik wartości `sandbox` elementu `<iframe>`: tokeny `allow-…` rozdzielone spacjami
-+       Wyliczenie `honeycomb.Sandbox` ma te tokeny, przekazywane jako `.show`.
++       Wyliczenie `Iframe.Sandbox` ma te tokeny, przekazywane jako `.show`.
 +   entry .ScriptType   znacznik wartości `type` elementu `<script>`: `module`, `importmap`, typ MIME lub typ bloku danych
 +   entry .Scripting   znacznik wartości atrybutu handlera zdarzeń, który przyjmuje skrypt, a nie tekst
 +       Celowo nie istnieje dla niego `Attributive` dla `Text`: handler podaje się
@@ -96,7 +95,7 @@ jiku 2 language
 +   entry .Shape   znacznik wartości `shape` elementu `<area>`: `circle`, `default`, `poly` lub `rect`
 +   entry .Sizes   znacznik wartości `sizes` elementu `<link rel="icon">`: `any` lub tokeny `WxH`
 +   entry .Softness   znacznik wartości `wrap` elementu `<textarea>`: `soft` lub `hard`
-+       Wyliczenie `honeycomb.Wrap` ma te dwie wartości, przekazywane jako `.show`.
++       Wyliczenie `Textarea.Wrap` ma te dwie wartości, przekazywane jako `.show`.
 +   entry .SourceSizeList   znacznik wartości `sizes` elementu `<img>` lub `<source>`
 +   entry .Srcdoc   znacznik wartości `srcdoc` elementu `<iframe>`: cały dokument HTML jako tekst
 +   entry .SrcSet   znacznik wartości `srcset`: kandydujące źródła obrazu z ich deskryptorami
@@ -186,79 +185,132 @@ jiku 2 language
 +   entry .form   `form` na kontrolce formularza: id formularza, do którego należy, jako `Id`
 +       Na `<button>`, `<fieldset>`, `<input>`, `<object>`, `<output>`, `<select>` i
 
-@ 0 7 0 1c1c60c582b199b601341bdd21a76bc5
+@ 0 12 0 007692e593602c0e14e6ed6807b1c1fc
 +         `Tag.Void`, którego `Topic` to `"area"`, przyjmujący `alt`, `coords`, `shape`,
 +         `href`, `target`, `download`, `ping`, `rel` i `referrerpolicy`. Jego cztery elementy
 +         ustawiają z góry atrybut `shape`, więc `Area.Rect` serializuje się jako
 +         `<area shape="rect">`.
++     entry .Shape   wartości `shape` elementu `<area>`: `Circle`, `Default`, `Poly` lub `Rect`
++       detail
++           Pokazywane małymi literami. Każda jest też tagiem predefiniowanym (`Area.Rect`), co
++           jest zwykłym sposobem jej zapisu; wyliczenie nie ma `Attributive`.
++       entry .showable   pokazuje wartość jako jej nazwę małymi literami
 +     entry .Default   obszar `shape="default"`: cały obraz
 +     entry .Rect   obszar `shape="rect"`, z `coords` jako lewa, górna, prawa, dolna krawędź
 +     entry .Circle   obszar `shape="circle"`, z `coords` jako x środka, y środka, promień
 +     entry .Poly   obszar `shape="poly"`, z `coords` jako listą par wierzchołków
 
-@ 0 35 0 0ed78316088a33af0884e883b801ebe5
-+   entry #Meter   `<meter>`: pomiar skalarny w znanym przedziale, nad treścią frazową
-+       Przyjmuje `value`, `min`, `max`, `low`, `high` i `optimum`, każdy jako `Decimal`.
-+   entry #Nav   `<nav>`: odnośniki nawigacyjne, nad treścią przepływową
-+   entry #Noscript   `<noscript>`: treść zastępcza, gdy skrypty są wyłączone; przezroczysty, plus dzieci `<link>`, `<style>` i `<meta>`
-+       W `<body>` przyjmuje to, co przyjmuje jego rodzic. Specyfikacja dopuszcza w `<head>` tylko
-+       `<link>`, `<style>` i `<meta>`, a `<head>` i tak nie dopuszcza niczego innego; te trzy są
-+       dopuszczane wszędzie, gdzie znajduje się element.
-+   entry #Object   `<object>`: zasób zewnętrzny; przezroczysty, z `data`, `type`, `name`, `form`, `width` i `height`
-+       Tag graniczny dla elementów formatujących.
-+   entry #Ol   `<ol>`: lista uporządkowana, nad elementami `<li>`; między nimi tylko białe znaki
-+       Przyjmuje `reversed`, `start` i `type`.
-+   entry #Optgroup   `<optgroup>`: grupa elementów `<option>` z `<legend>`; samozamykający, białe znaki pomiędzy
-+       Przyjmuje `disabled` i `label`.
-+   entry #Option   `<option>`: wybór w `<select>` lub `<datalist>`, nad tekstem; samozamykający
-+       Przyjmuje `disabled`, `label`, `selected` i `value`. Przesłania `scala.Option` w
-+       zasięgu `import htmlDoms.whatwg.*`, co jest jeszcze jednym powodem, by preferować
-+       `Optional`.
-+   entry #Output   `<output>`: wynik obliczenia, nad treścią frazową; `for` wskazuje jego dane wejściowe
-+   entry #P   `<p>`: akapit, nad treścią frazową; samozamykający
-+       Samozamykanie pozwala, by `<p>one<p>two` parsowało się jako dwa akapity; `P(Div(…))`
-+       się nie kompiluje, ponieważ `<div>` nie jest treścią frazową.
-+   entry #Picture   `<picture>`: obraz z alternatywnymi elementami `<source>`, nad `<source>` i `<img>`; białe znaki pomiędzy
-+   entry #Pre   `<pre>`: tekst sformatowany wstępnie, nad treścią frazową
-+       Białe znaki w jego wnętrzu są zachowywane przez serializator, podczas gdy gdzie indziej
-+       formatowanie z wcięciami może je przeformatować.
-+   entry #Progress   `<progress>`: postęp zadania, nad treścią frazową; `value` i `max`
-+   entry #Q   `<q>`: cytat w tekście, nad treścią frazową; `cite` podaje jego źródło
-+   entry #Rp   `<rp>`: nawiasy zastępcze dla adnotacji ruby, nad tekstem; samozamykający
-+   entry #Rt   `<rt>`: adnotacja ruby, nad treścią frazową; samozamykający
-+   entry #Ruby   `<ruby>`: tekst z adnotacjami ruby, nad treścią frazową z `<rt>` i `<rp>`
-+   entry #S   `<s>`: tekst, który nie jest już aktualny, nad treścią frazową
-+   entry #Samp   `<samp>`: przykładowe wyjście, nad treścią frazową
-+   entry #Script   `<script>`: skrypt, nad surowym tekstem
-+       `Html.Mode.Raw`: zawartość jest odczytywana do pierwszego `</script>` bez dekodowania
-+       encji ani rozpoznawania tagów i zapisywana bez zmian. Przyjmuje `src`, `type`, `async`,
-+       `defer`, `nomodule`, `crossorigin`, `integrity`, `referrerpolicy`, `blocking` i
+@ 0 88 0 039ddbeb47cff0801d683bf0f4792fb0
++   entry #Article   `<article>`: samodzielna kompozycja, nad treścią przepływową
++   entry #Aside   `<aside>`: treść poboczna, nad treścią przepływową
++   entry #Audio   `<audio>`: dźwięk; przezroczysty, z dodatkowymi dziećmi `<source>` i `<track>`
++       Przyjmuje `src`, `crossorigin`, `preload`, `autoplay`, `loop`, `muted` i `controls`.
++       Reguła specyfikacji, według której jego dzieci zależą od obecności `src`, nie jest
++       typem: obie postaci się kompilują.
++   entry #B   `<b>`: tekst przyciągający uwagę bez dodanej ważności, nad treścią frazową
++   entry #Base   `<base>`: bazowy URL dokumentu i domyślny cel odnośników; pusty, w `<head>`
++       Przyjmuje `href` i `target`; specyfikacja wymaga co najmniej jednego z nich, co nie
++       jest egzekwowane.
++   entry #Bdi   `<bdi>`: tekst wyizolowany na potrzeby formatowania dwukierunkowego, nad treścią frazową
++   entry #Bdo   `<bdo>`: tekst o jawnie określonym kierunku, nad treścią frazową; `dir` jest wymagany
++   entry #Blockquote   `<blockquote>`: cytowana sekcja, nad treścią przepływową; `cite` podaje jej źródło
++   entry #Body   `<body>`: zawartość dokumentu, nad treścią przepływową
++       Samozamykający i wstawialny: parser dodaje go wokół treści odczytywanej jako cały
++       dokument i zamyka na końcu danych wejściowych.
++   entry #Br   `<br>`: złamanie wiersza; pusty
++   entry #Button   `<button>`: przycisk, nad treścią frazową
++       Tag graniczny: parser nie pozwala, aby element formatujący otwarty poza nim był
++       kontynuowany w jego wnętrzu. Przyjmuje `type`, `disabled`, `form`, `formaction`,
++       `formenctype`, `formmethod`, `formnovalidate`, `formtarget`, `name`, `value`, `command`,
++       `commandfor`, `popovertarget` i `popovertargetaction`.
++   entry #Canvas   `<canvas>`: bitmapa sterowana skryptem; przezroczysty, więc zawiera treść zastępczą
++       Przyjmuje `width` i `height`.
++   entry #Caption   `<caption>`: tytuł tabeli, nad treścią przepływową; pierwsze dziecko `<table>`
++   entry #Cite   `<cite>`: tytuł dzieła, nad treścią frazową
++   entry #Code   `<code>`: fragment kodu komputerowego, nad treścią frazową
++   entry #Col   `<col>`: kolumna tabeli; pusty, wewnątrz `<colgroup>`; `span` obejmuje kilka kolumn
++   entry #Colgroup   `<colgroup>`: grupa kolumn, nad elementami `<col>`
++       Między jego dziećmi mogą wystąpić tylko białe znaki (`Html.Mode.Whitespace`), a jest on
++       wstawialny, więc `<col>` napotkany bezpośrednio w `<table>` otrzymuje taki element.
++   entry #Data   `<data>`: treść z czytelną dla maszyn wartością `value`, nad treścią frazową
++   entry #Datalist   `<datalist>`: predefiniowane opcje dla `<input list=…>`, nad treścią frazową i elementami `<option>`
++   entry #Dd   `<dd>`: opis w `<dl>`, nad treścią przepływową; samozamykający
++   entry #Del   `<del>`: usunięty tekst; przezroczysty, z `cite` i `datetime`
++   entry #Details   `<details>`: widżet rozwijany: `<summary>`, a po nim treść przepływowa
++       Przyjmuje `open` i `name`; ten drugi grupuje kilka takich elementów w akordeon wyłączny.
++   entry #Dfn   `<dfn>`: definiujące wystąpienie terminu, nad treścią frazową
++   entry #Dialog   `<dialog>`: okno dialogowe, nad treścią przepływową; przyjmuje `open` i `closedby`
++   entry #Div   `<div>`: ogólny kontener, nad treścią przepływową
++   entry #Dl   `<dl>`: lista opisów, nad grupami `<dt>`, `<dd>` i `<div>`
++       Między jego dziećmi mogą wystąpić tylko białe znaki, a sam jest samozamykający.
++   entry #Dt   `<dt>`: termin w `<dl>`, nad treścią przepływową; samozamykający
++   entry #Em   `<em>`: emfaza, nad treścią frazową
++   entry #Embed   `<embed>`: zewnętrzna aplikacja lub treść interaktywna; pusty
++       Przyjmuje `src`, `type`, `width` i `height`.
++   entry #Fieldset   `<fieldset>`: grupa kontrolek formularza: opcjonalny `<legend>`, a po nim treść przepływowa
++       Przyjmuje `disabled`, `form` i `name`.
++   entry #Figcaption   `<figcaption>`: podpis ilustracji, nad treścią przepływową
++   entry #Figure   `<figure>`: samodzielna treść z opcjonalnym `<figcaption>`, nad treścią przepływową
++   entry #Footer   `<footer>`: część końcowa najbliższej sekcji nadrzędnej, nad treścią przepływową
++   entry #Form   `<form>`: formularz, nad treścią przepływową
++       Przyjmuje `action`, `method`, `enctype`, `accept-charset` (jako `acceptCharset`),
++       `autocomplete`, `name`, `novalidate` i `target`.
++     entry .Method   wartości `method` elementu `<form>`: `Post`, `Get` lub `Dialog`
++       detail
++           Pokazywane małymi literami. Przekazywane jako `method = Form.Method.Post.show` z
++           `attributives.textAttributive`, ponieważ wyliczenie nie ma `Attributive`.
++       entry .showable   pokazuje wartość jako jej nazwę małymi literami
++   entry #H1   `<h1>`: nagłówek pierwszego stopnia, nad treścią frazową
++   entry #H2   `<h2>`: nagłówek drugiego stopnia, nad treścią frazową
++   entry #H3   `<h3>`: nagłówek trzeciego stopnia, nad treścią frazową
++   entry #H4   `<h4>`: nagłówek czwartego stopnia, nad treścią frazową
++   entry #H5   `<h5>`: nagłówek piątego stopnia, nad treścią frazową
++   entry #H6   `<h6>`: nagłówek szóstego stopnia, nad treścią frazową
++   entry #Head   `<head>`: metadane dokumentu, nad treścią `#Metadata`
++       Między jego dziećmi mogą wystąpić tylko białe znaki; jest samozamykający i wstawialny,
++       więc `<title>` napotkany na początku dokumentu otrzymuje wokół siebie `<head>`.
++   entry #Header   `<header>`: treść wprowadzająca najbliższej sekcji nadrzędnej, nad treścią przepływową; samozamykający
++   entry #Hgroup   `<hgroup>`: nagłówek wraz z podtytułami, nad `<p>` i elementami od `<h1>` do `<h6>`
++   entry #Hr   `<hr>`: przerwa tematyczna; pusty
++   entry #I   `<i>`: tekst w innym głosie, nad treścią frazową
++   entry #Iframe   `<iframe>`: zagnieżdżony kontekst przeglądania, bez zawartości
++       Przyjmuje `src`, `srcdoc`, `name`, `sandbox`, `allow`, `allowfullscreen`, `width`,
++       `height`, `referrerpolicy` i `loading`. Nie przyjmuje dzieci, ale nie jest elementem
++       pustym: serializuje się jako `<iframe …></iframe>`, z tagiem zamykającym, którego
++       wymaga specyfikacja.
++     entry .Sandbox   tokeny `sandbox` elementu `<iframe>`
++       detail
++           `AllowForms`, `AllowPointerLock`, `AllowPopups`, `AllowPresentation`,
++           `AllowSameOrigin`, `AllowScripts` i `AllowTopNavigation`, pokazywane w kebab case
++           (`allow-forms`). Atrybut przyjmuje kilka, rozdzielonych spacjami, jako `Whatwg.Sandbox`;
++           wyliczenie nie ma `Attributive`, więc listę łączy się i przekazuje jako tekst.
++       entry .showable   pokazuje wartość jako jej nazwę w kebab case
++   entry #Img   `<img>`: obraz; pusty
++       Przyjmuje `src`, `alt`, `srcset`, `sizes`, `crossorigin`, `usemap`, `ismap`, `width`,
++       `height`, `referrerpolicy`, `decoding`, `loading` i `fetchpriority`. `alt` odczytuje
++       się z powrotem przez `img.alt`, a `width` przez `img.width` (`Optional[Int]`), dzięki
 
-@ 0 22 0 10982e3f0557695c140a2ef99f94bdc0
-+   entry #Search   `<search>`: formularz wyszukiwania lub grupa kontrolek, nad treścią przepływową
-+   entry #Section   `<section>`: ogólna sekcja, nad treścią przepływową
-+   entry #Select   `<select>`: lista rozwijana, nad `<option>`, `<optgroup>`, `<hr>`, `<button>` i `<noscript>`
-+       Między dziećmi tylko białe znaki. Przyjmuje `name`, `multiple`, `size`, `disabled`,
-+       `required`, `form` i `autocomplete`.
-+   entry #Selectedcontent   `<selectedcontent>`: odzwierciedlona zawartość opcji wybranej w konfigurowalnym `<select>`; pusty
-+   entry #Slot   `<slot>`: punkt wstawienia w drzewie cienia; przezroczysty, z `name`
-+   entry #Small   `<small>`: uwagi poboczne i drobny druk, nad treścią frazową
-+   entry #Source   `<source>`: źródło multimediów lub obrazu; pusty
-+       Przyjmuje `src`, `type`, `srcset`, `sizes`, `media`, `width` i `height`.
-+   entry #Span   `<span>`: ogólny kontener frazowy
-+   entry #Strong   `<strong>`: duża ważność, nad treścią frazową
-+   entry #Style   `<style>`: osadzony CSS, nad surowym tekstem
-+       `Html.Mode.Raw`: `Style(".a { color: red }")` zapisuje swój tekst bez zmian, bez
-+       kodowania encji, a parser żadnych nie dekoduje. Przyjmuje `media` i `blocking`.
-+   entry #Sub   `<sub>`: indeks dolny, nad treścią frazową
-+   entry #Summary   `<summary>`: podpis elementu `<details>`, nad treścią frazową lub jednym nagłówkiem
-+   entry #Sup   `<sup>`: indeks górny, nad treścią frazową
-+   entry #Svg   `<svg>`: treść SVG, obca dla HTML
-+       Tag obcy: jego dzieci to węzły `Html.Element.foreign`, budowane przez parser dla
-+       każdego tagu w jego wnętrzu, z zachowaniem wielkości liter atrybutów i akceptacją
-+       `<![CDATA[…]]>`. Przyjmuje `width` i `height`.
+@ 0 1 0 0b72cedfc5ce16fe0b01d39d12821505
++     entry .Capture   wartości `capture` elementu `<input type="file">`: `Environment` lub `User`
 
-@ 0 26 0 013902ab6ca477ab02b8b5d721bf9736
+% 1 1 0 0c5d121255950b4001839fe2d7e85bd1
+
+@ 0 3 0 00add16fb13d90b909b70665dc4b190a
++           Pokazywane małymi literami. Słownik WHATWG nie deklaruje żadnego givena atrybutu `capture`,
++           więc wyliczenie jest obecnie jedynie słownikiem nazw.
++       entry .showable   pokazuje wartość jako jej nazwę małymi literami
+
+@ 0 1 0 1de9b7d00311652c088e3e4f9b25548f
++     entry .HttpEquiv   wartości `http-equiv` elementu `<meta>`: `ContentSecurityPolicy`, `ContentType`, `DefaultStyle` lub `Refresh`
+
+% 1 1 0 0c92c660440723d20e2e2aa6b75ffb95
+
+@ 0 3 0 0fb8b12042555f51169ea8a1e68e38fe
++           Pokazywane w kebab case (`content-security-policy`). Przekazywane jako `.show` z
++           `attributives.textAttributive`, ponieważ wyliczenie nie ma `Attributive`.
++       entry .showable   pokazuje wartość jako jej nazwę w kebab case
+
+@ 0 32 0 14806d34430082d80382f11c781ad3c6
 +   entry #Table   `<table>`: tabela, nad `<caption>`, `<colgroup>`, `<thead>`, `<tbody>` i `<tfoot>`
 +       Między dziećmi tylko białe znaki; jest też granicą dla elementów formatujących. `<tr>`
 +       przekazany bezpośrednio do `Table(…)` się nie kompiluje; parser natomiast wnioskuje
@@ -277,6 +329,12 @@ jiku 2 language
 +       więc `<textarea><div>x</div></textarea>` odczytuje się jako tekst `<div>x</div>`.
 +       Przyjmuje `name`, `rows`, `cols`, `wrap`, `placeholder`, `maxlength`, `minlength`,
 +       `required`, `readonly`, `disabled`, `dirname`, `form` i `autocomplete`.
++     entry .Wrap   wartości `wrap` elementu `<textarea>`: `Soft` lub `Hard`
++       detail
++           Pokazywane małymi literami. Atrybut WHATWG ma typ `Whatwg.Softness`, a atrybut HTML 4 –
++           `Html4Transitional.Wrap` (dowolny tekst); wyliczenie nie ma `Attributive`, więc
++           przekazuje się je jako `.show`.
++       entry .showable   pokazuje wartość jako jej nazwę małymi literami
 +   entry #Tfoot   `<tfoot>`: wiersze zamykające tabeli, nad `<tr>`; samozamykający, białe znaki pomiędzy
 +   entry #Th   `<th>`: komórka nagłówkowa, nad treścią przepływową; samozamykający i graniczny
 +       Przyjmuje `colspan`, `rowspan`, `headers`, `scope` i `abbr`.
@@ -287,202 +345,12 @@ jiku 2 language
 +   entry #Tr   `<tr>`: wiersz tabeli, nad `<td>` i `<th>`; samozamykający, wstawialny, białe znaki pomiędzy
 +   entry #Track   `<track>`: ścieżka tekstowa zsynchronizowana w czasie dla `<audio>` lub `<video>`; tag pusty z wariantem predefiniowanym dla każdego `kind`
 
-@ 0 5 0 135aa4ff7b9582480f5db335defd6632
-+       Atrybut tego dialektu to `Attribute in Html4Transitional`, odrębny od atrybutu WHATWG,
-+       więc tag jednego słownika nigdy nie przyjmuje atrybutów drugiego. Parser rozpoznaje
-+       doctype HTML 4, a `Html.Provenance(htmlDoms.html4Transitional)` to metadane dokumentu
-+       wczytanego przy nim. Tagi to `Tag.Container of "font" over Inline in Html4Transitional`
-+       i podobne.
+@ 0 1 0 192764fe7b28d18e1417311fa703576c
++     entry .Kind   wartości `kind` elementu `<track>`: `Subtitles`, `Captions`, `Descriptions`, `Chapters` lub `Metadata`
 
-@ 0 3 0 10a51e6769d5e2d31a78d8114d50c82b
-+   entry .globalAttribute   tworzy given dla atrybutu poprawnego na każdym elemencie tego dialektu
-+       Jak `Whatwg.globalAttribute`, ale typowany `in Html4Transitional`.
-+   entry .Color   `Whatwg.Color`: wartość koloru, jaką przyjmują `bgcolor`, `text`, `link` i `color`
+% 1 1 0 0797e3afb429560d1082da656c6c4c52
 
-@ 0 85 0 15c0b5439733e40c1aeb16ded5954049
-+   entry .value   `value` na `<input>`, `<option>`, `<param>` i `<button>`, jako `Textual`
-+   entry .valueLi   `value` na `<li>`: numer elementu, jako `PositiveInt`
-+   entry .rel   `rel` na `<a>` i `<link>`, jako `Tokens`
-+   entry .rev   `rev` na `<a>` i `<link>`: odwrotny typ odnośnika, jako `Tokens`
-+       Wyliczenie `honeycomb.Rev` zawiera typy odnośników HTML 4, przekazywane jako `.show`.
-+   entry .target   `target` na `<a>`, `<area>`, `<base>`, `<form>` i `<link>`, jako `Target`
-+   entry .action   `action` na `<form>`, jako `Url`
-+   entry .method   `method` na `<form>`, jako `Method`
-+   entry .enctype   `enctype` na `<form>`, jako `Enctype`
-+   entry .accept   `accept` na `<form>` i `<input>`, jako `MimeList`
-+   entry .acceptCharset   `accept-charset` na `<form>`, jako `Charset`
-+       Zapisywany jako `acceptCharset = …`; atrybut serializuje się jako `accept-charset`.
-+   entry .checked   `checked` na `<input>`: `Presence`
-+   entry .disabled   `disabled` na `<button>`, `<input>`, `<optgroup>`, `<option>`, `<select>` i `<textarea>`: `Presence`
-+   entry .readonly   `readonly` na `<input>` i `<textarea>`: `Presence`
-+   entry .multiple   `multiple` na `<select>`: `Presence`
-+   entry .selected   `selected` na `<option>`: `Presence`
-+   entry .maxlength   `maxlength` na `<input>`, jako `PositiveInt`
-+   entry .size   `size` na `<input>` i `<select>`, jako `PositiveInt`
-+   entry .sizeFont   `size` na `<basefont>`, `<font>` i `<hr>`: rozmiar czcionki (od `1` do `7` lub `+1`) albo wysokość linii poziomej, jako `Size`
-+   entry .rows   `rows` na `<textarea>`, jako `PositiveInt`
-+   entry .cols   `cols` na `<textarea>`, jako `PositiveInt`
-+   entry .wrap   `wrap` na `<textarea>`, jako `Wrap`
-+   entry .for   `for` na `<label>`: id opisywanej kontrolki, jako `Id`
-+       Zapisywany jako `` `for` = … ``, ponieważ `for` jest słowem kluczowym.
-+   entry .usemap   `usemap` na `<img>`, `<input>` i `<object>`: mapa obrazu, jako `Url`
-+   entry .ismap   `ismap` na `<img>` i `<input>`: `Presence`
-+   entry .longdesc   `longdesc` na `<img>` i `<iframe>`: URL długiego opisu, jako `Url`
-+   entry .shape   `shape` na `<a>` i `<area>`, jako `Shape`
-+   entry .coords   `coords` na `<a>` i `<area>`, jako `Coords`
-+   entry .nohref   `nohref` na `<area>`: `Presence`
-+   entry .hreflang   `hreflang` na `<a>` i `<link>`, jako `Language`
-+   entry .charset   `charset` na `<a>`, `<link>`, `<script>` i `<meta>`, jako `Charset`
-+   entry .media   `media` na `<link>` i `<style>`, jako `MediaQueryList`
-+   entry .defer   `defer` na `<script>`: `Presence`
-+   entry .language   `language` na `<script>`: nazwa języka skryptowego, jako `Textual`
-+   entry .httpEquiv   `http-equiv` na `<meta>`, jako `HttpEquiv`
-+       Zapisywany jako `httpEquiv = …`; atrybut serializuje się jako `http-equiv`.
-+   entry .content   `content` na `<meta>`, jako `Textual`
-+   entry .scheme   `scheme` na `<meta>`: schemat interpretujący `content`, jako `Textual`
-+   entry .cite   `cite` na `<blockquote>`, `<del>`, `<ins>` i `<q>`, jako `Url`
-+   entry .datetime   `datetime` na `<del>` i `<ins>`, jako `Datetime`
-+   entry .accesskey   `accesskey` na `<a>`, `<area>`, `<button>`, `<input>`, `<label>`, `<legend>` i `<textarea>`, jako `Textual`
-+   entry .tabindex   `tabindex` na `<a>`, `<area>`, `<button>`, `<input>`, `<object>`, `<select>` i `<textarea>`, jako `Integral`
-+   entry .profile   `profile` na `<head>`: URL profilu metadanych, jako `Url`
-+   entry .version   `version` na `<html>`: wersja DTD, jako `Textual`
-+   entry .prompt   `prompt` na `<isindex>`: tekst zachęty, jako `Textual`
-+   entry .xmlns   `xmlns` na `<html>`: przestrzeń nazw XHTML, jako `Url`
-+   entry .label   `label` na `<optgroup>` i `<option>`, jako `Textual`
-+   entry .standby   `standby` na `<object>`: tekst wyświetlany podczas ładowania, jako `Textual`
-+   entry .classid   `classid` na `<object>`: URL implementacji, jako `Url`
-+   entry .codebase   `codebase` na `<applet>` i `<object>`: bazowy URL dla `classid`, `data` i `archive`, jako `Url`
-+   entry .codetype   `codetype` na `<object>`: typ MIME implementacji, jako `Mime`
-+   entry .archive   `archive` na `<applet>` i `<object>`: URL-e archiwów, jako `Url`
-+   entry .declare   `declare` na `<object>`: `Presence`
-+   entry .data   `data` na `<object>`: URL zasobu, jako `Url`
-+   entry .code   `code` na `<applet>`: plik klasy apletu, jako `Textual`
-+   entry .mayscript   `mayscript` na `<applet>`: `Presence`
-+   entry .object   `object` na `<applet>`: zserializowany aplet, jako `Textual`
-+       Zapisywany jako `` `object` = … ``, ponieważ `object` jest słowem kluczowym.
-+   entry .valuetype   `valuetype` na `<param>`, jako `Valuetype`
-+   entry .frameborder   `frameborder` na `<iframe>`: `0` lub `1`, jako `Integral`
-+   entry .scrolling   `scrolling` na `<iframe>`: `yes`, `no` lub `auto`, jako `Textual`
-+   entry .marginheight   `marginheight` na `<iframe>`, jako `PositiveInt`
-+   entry .marginwidth   `marginwidth` na `<iframe>`, jako `PositiveInt`
-+   entry .summary   `summary` na `<table>`: opis do renderowania niewizualnego, jako `Textual`
-+   entry .border   `border` na `<img>`, `<object>` i `<table>`: szerokość obramowania, jako `PositiveInt`
-+   entry .cellpadding   `cellpadding` na `<table>`, jako `PositiveInt`
-+   entry .cellspacing   `cellspacing` na `<table>`, jako `PositiveInt`
-+   entry .frameTable   `frame` na `<table>`: które zewnętrzne krawędzie rysować, jako `Frame`
-+   entry .rules   `rules` na `<table>`: które wewnętrzne krawędzie rysować, jako `Rules`
-+   entry .colspan   `colspan` na `<td>` i `<th>`, jako `PositiveInt`
-+   entry .rowspan   `rowspan` na `<td>` i `<th>`, jako `PositiveInt`
-+   entry .headers   `headers` na `<td>` i `<th>`: id komórek nagłówkowych, jako `Tokens`
-+   entry .abbr   `abbr` na `<td>` i `<th>`, jako `Textual`
-+   entry .axis   `axis` na `<td>` i `<th>`: kategorie komórki, jako `Textual`
-+   entry .scope   `scope` na `<td>` i `<th>`, jako `Scope`
-+   entry .valign   `valign` na `<col>`, `<colgroup>`, `<tbody>`, `<td>`, `<tfoot>`, `<th>`, `<thead>` i `<tr>`, jako `Valign`
-+   entry .char   `char` na `<col>`, `<colgroup>`, `<tbody>`, `<td>`, `<tfoot>`, `<th>`, `<thead>` i `<tr>`: znak wyrównania, jako `Textual`
-+   entry .charoff   `charoff` na tych samych elementach co `char`: przesunięcie do znaku wyrównania, jako `Textual`
-+   entry .span   `span` na `<col>` i `<colgroup>`, jako `PositiveInt`
-+   entry .start   `start` na `<ol>`, jako `PositiveInt`
-+   entry .compact   `compact` na `<dir>`, `<dl>`, `<menu>`, `<ol>` i `<ul>`: `Presence`
-+   entry .align   `align` na podpisach, kolumnach, nagłówkach, `<div>`, `<p>`, `<hr>`, `<img>`, `<table>` i jej częściach oraz innych, jako `Align`
-+       Na `<applet>`, `<caption>`, `<col>`, `<colgroup>`, `<div>`, od `<h1>` do `<h6>`, `<hr>`,
-
-@ 0 17 0 1a53e8c4d5bfb51d1c50f5ec8b386fbd
-+       `<td>`, `<tfoot>`, `<th>`, `<thead>` i `<tr>`.
-+   entry .bgcolor   `bgcolor` na `<body>`, `<table>`, `<td>`, `<th>` i `<tr>`, jako `Color`
-+   entry .background   `background` na `<body>`: obraz tła, jako `Url`
-+   entry .text   `text` na `<body>`: kolor tekstu, jako `Color`
-+   entry .link   `link` na `<body>`: kolor nieodwiedzonego odnośnika, jako `Color`
-+   entry .vlink   `vlink` na `<body>`: kolor odwiedzonego odnośnika, jako `Color`
-+   entry .alink   `alink` na `<body>`: kolor aktywnego odnośnika, jako `Color`
-+   entry .color   `color` na `<basefont>` i `<font>`, jako `Color`
-+   entry .face   `face` na `<basefont>` i `<font>`: lista rodzin czcionek, jako `Textual`
-+   entry .noshade   `noshade` na `<hr>`: `Presence`
-+   entry .clear   `clear` na `<br>`: za które elementy pływające przejść, jako `Clear`
-+   entry .width   `width` na `<applet>`, `<col>`, `<colgroup>`, `<hr>`, `<iframe>`, `<img>`, `<object>`, `<pre>`, `<table>`, `<td>` i `<th>`, jako `PositiveInt`
-+   entry .height   `height` na `<applet>`, `<iframe>`, `<img>`, `<object>`, `<td>` i `<th>`, jako `PositiveInt`
-+   entry .hspace   `hspace` na `<applet>`, `<img>` i `<object>`: margines poziomy, jako `PositiveInt`
-+   entry .vspace   `vspace` na `<applet>`, `<img>` i `<object>`: margines pionowy, jako `PositiveInt`
-+   entry .nowrap   `nowrap` na `<td>` i `<th>`: `Presence`
-+   entry #doctype   doctype HTML 4.01 Transitional, z identyfikatorem publicznym i URL-em luźnego DTD
-
-@ 0 80 0 0c88ea51fb04da67149e0b9f725fb4b4
-+       `<q>`, `<sub>`, `<sup>`, `<span>`, `<bdo>` i `<iframe>`.
-+   entry #FormCtrl   kontrolki formularzy HTML 4: `<input>`, `<select>`, `<textarea>`, `<label>` i `<button>`
-+   entry #Inline   kategoria treści wierszowej: elementy frazowe, stylu czcionki, specjalne i kontrolek formularzy oraz tekst
-+       Odpowiednik `Phrasing` z WHATWG w HTML 4; obejmuje `"#text"`.
-+   entry #Lists   elementy list: `<ul>`, `<ol>`, `<dir>` i `<menu>`
-+   entry #Block   kategoria treści blokowej
-+       Nagłówki, listy, `<p>`, `<pre>`, `<dl>`, `<div>`, `<noscript>`, `<blockquote>`,
-+       `<form>`, `<hr>`, `<table>`, `<fieldset>`, `<address>`, `<center>`, `<isindex>`
-+       i `<noframes>`.
-+   entry #Flow   kategoria treści przepływowej: `#Block` lub `#Inline`
-+       Typ fragmentu treści ciała dokumentu: `Html of Flow`.
-+   entry #Metadata   co może zawierać `<head>`: `<title>`, `<base>`, `<script>`, `<style>`, `<meta>`, `<link>` i `<object>`
-+   entry #insertable   tagi, które parser może wstawić, choć nie zostały zapisane, między tagiem a dzieckiem
-+       Jak `Whatwg#insertable`: `<head>`, `<body>`, `<tbody>`, `<tr>` i `<colgroup>`.
-+   entry #infer   tag do wstawienia między rodzica a dziecko, którego rodzic nie może zawierać bezpośrednio
-+       Jak `Whatwg#infer`; kontrakt `Dom` wywoływany przez parser.
-+   entry #elements   każdy tag dialektu, według nazwy
-+   entry #entities   nazwane odwołania znakowe HTML 4, według nazwy
-+       252 encje z DTD HTML 4; dodatki z Living Standard nie są uwzględnione.
-+   entry #attributes   każdy atrybut dialektu, według nazwy, z połączonymi kilkoma givenami dla jednej nazwy
-+   entry #Html   element korzenia `<html>`, jako `honeycomb.Html`
-+       Leniwy alias, dzięki któremu `import htmlDoms.html4Transitional.*` wprowadza `Html` do
-+       zasięgu jako tag: `Html(Head(Title("x")), Body(P("y")))`.
-+   entry #A   `<a>`: hiperłącze lub, z `name`, kotwica; przezroczysty
-+   entry #Abbr   `<abbr>`: skrót, o treści wierszowej
-+   entry #Acronym   `<acronym>`: akronim, o treści wierszowej; nie ma go w Living Standard
-+   entry #Address   `<address>`: dane kontaktowe, o treści wierszowej i `<p>`
-+   entry #Applet   `<applet>`: aplet Javy, o treści z `<param>` i treści przepływowej; przestarzały w HTML 4
-+       Przyjmuje `code`, `codebase`, `archive`, `object`, `alt`, `name`, `width`, `height`,
-+       `align`, `hspace`, `vspace` i `mayscript`.
-+   entry #Area   `<area>`: obszar mapy obrazu; pusty
-+   entry #B   `<b>`: tekst pogrubiony, o treści wierszowej
-+   entry #Base   `<base>`: bazowy URL dokumentu; pusty
-+   entry #Basefont   `<basefont>`: bazowy rozmiar, kolor i krój czcionki; pusty, przestarzały w HTML 4
-+   entry #Bdo   `<bdo>`: tekst z jawnym kierunkiem, o treści wierszowej
-+   entry #Big   `<big>`: większy tekst, o treści wierszowej; nie ma go w Living Standard
-+   entry #Blockquote   `<blockquote>`: długi cytat, o treści przepływowej
-+   entry #Body   `<body>`: treść dokumentu, o treści przepływowej; samozamykający i wstawialny
-+       Przyjmuje prezentacyjne `bgcolor`, `background`, `text`, `link`, `vlink` i `alink` oraz
-+       `onload` i `onunload`.
-+   entry #Br   `<br>`: łamanie wiersza; pusty; `clear` przechodzi za elementy pływające
-+   entry #Button   `<button>`: przycisk, o treści przepływowej; granica dla elementów formatujących
-+   entry #Caption   `<caption>`: podpis tabeli, o treści wierszowej; granica
-+   entry #Center   `<center>`: wyśrodkowana treść przepływowa; przestarzały w HTML 4, nieobecny w Living Standard
-+   entry #Cite   `<cite>`: odwołanie do źródła, o treści wierszowej
-+   entry #Code   `<code>`: kod komputerowy, o treści wierszowej
-+   entry #Col   `<col>`: kolumna tabeli; pusty
-+   entry #Colgroup   `<colgroup>`: grupa kolumn, o treści z `<col>`; białe znaki pomiędzy, wstawialny
-+   entry #Dd   `<dd>`: definicja w `<dl>`, o treści przepływowej; samozamykający
-+   entry #Del   `<del>`: usunięty tekst; przezroczysty
-+   entry #Dfn   `<dfn>`: wystąpienie definiujące, o treści wierszowej
-+   entry #Dir   `<dir>`: lista katalogowa, o treści z `<li>`; przestarzały w HTML 4
-+       Tylko białe znaki między elementami. Nie mylić z atrybutem `dir` ani z wyliczeniem
-+       `HDir`.
-+   entry #Div   `<div>`: ogólny kontener blokowy, o treści przepływowej; `align` jest dozwolony
-+   entry #Dl   `<dl>`: lista definicji, o treści z `<dt>` i `<dd>`; samozamykający, białe znaki pomiędzy
-+   entry #Dt   `<dt>`: termin w `<dl>`, o treści wierszowej; samozamykający
-+   entry #Em   `<em>`: wyróżnienie, o treści wierszowej
-+   entry #Fieldset   `<fieldset>`: grupa kontrolek: opcjonalny `<legend>`, a potem treść przepływowa
-+   entry #Font   `<font>`: tekst z `color`, `face` lub `size`, o treści wierszowej; przestarzały w HTML 4
-+   entry #Form   `<form>`: formularz, o treści przepływowej
-+       Przyjmuje `action`, `method`, `enctype`, `accept`, `accept-charset` (jako `acceptCharset`),
-+       `name`, `target`, `onsubmit` i `onreset`.
-+   entry #H1   `<h1>`: nagłówek pierwszego stopnia, o treści wierszowej
-+   entry #H2   `<h2>`: nagłówek drugiego stopnia, o treści wierszowej
-+   entry #H3   `<h3>`: nagłówek trzeciego stopnia, o treści wierszowej
-+   entry #H4   `<h4>`: nagłówek czwartego stopnia, o treści wierszowej
-+   entry #H5   `<h5>`: nagłówek piątego stopnia, o treści wierszowej
-+   entry #H6   `<h6>`: nagłówek szóstego stopnia, o treści wierszowej
-+   entry #Head   `<head>`: metadane dokumentu, o treści `#Metadata`; samozamykający, wstawialny, białe znaki pomiędzy
-+   entry #Hr   `<hr>`: pozioma linia; pusty; przyjmuje `align`, `noshade`, `size` i `width`
-+   entry #I   `<i>`: tekst pochylony, o treści wierszowej
-+   entry #Iframe   `<iframe>`: ramka wierszowa, z treścią przepływową jako rezerwową
-+       W tym dialekcie kontener, w odróżnieniu od `Whatwg#Iframe`. Przyjmuje `src`, `name`,
-+       `longdesc`, `frameborder`, `scrolling`, `marginheight`, `marginwidth`, `width`, `height`
-+       i `align`.
-+   entry #Img   `<img>`: obraz; pusty
-+       Przyjmuje `src`, `alt`, `longdesc`, `name`, `usemap`, `ismap`, `width`, `height`,
-+       `border`, `align`, `hspace` i `vspace`.
-+   entry #Input   `<input>`: kontrolka formularza; tag pusty z gotowym wariantem dla każdego `type` z HTML 4
+@ 0 3 0 06709b35ff74444a10015ee48d66eb1e
++           Pokazywane małymi literami. Każda jest też tagiem predefiniowanym (`Track.Captions`),
++           co jest zwykłym sposobem jej zapisu; wyliczenie nie ma `Attributive`.
++       entry .showable   pokazuje wartość jako jej nazwę małymi literami

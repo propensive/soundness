@@ -38,7 +38,7 @@ import scala.reflect.TypeTest
 
 import dotty.tools.dotc.ast.tpd
 import dotty.tools.dotc.core.Symbols.toDenot
-import dotty.tools.dotc.core.{Constants, Contexts, Flags, Names, Symbols, Types}
+import dotty.tools.dotc.core.{Constants, Contexts, Flags, Names, Symbols, TypeOps, Types}
 
 import anticipation.*
 import murmuration.*
@@ -201,6 +201,41 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
 
     // Whether a type has exactly one value: the type of a stable path, or of a literal.
     def singleton(using Quotes): Boolean = tpe.rawType.isSingleton(using context)
+
+    // The kind of a type: `*` for a type which has values, whatever they are, and for a type
+    // constructor, its parameters with their variances and bounds. A type constructor's are
+    // its class's, or a type lambda's own, or, for an abstract type, those it is declared with.
+    def kind(using Quotes): Kind =
+      given Contexts.Context = context
+      wrapKind(kindOf(tpe.rawType))
+
+    // Whether the application of this type constructor to the given types is a type which
+    // could be written: whether they are as many as its parameters, each of its parameter's
+    // kind, and each within its parameter's bounds, as they are for these arguments.
+    // `Type.Applied` does not check.
+    def applicable(arguments: Type*)(using Quotes): Boolean =
+      given Contexts.Context = context
+      val constructor = tpe.rawType
+      val parameters = constructor.typeParams
+      val types = List.iterator(arguments).map(Universal.cast[Types.Type](_)).toList
+
+      parameters.nonEmpty && parameters.length == types.length && {
+        val application = constructor.appliedTo(types)
+        val bounds = parameters.map(_.paramInfoAsSeenFrom(application).bounds)
+
+        // As the compiler has it, where it checks an applied type which was written.
+        def instantiate(bound: Types.Type, arguments: scala.List[Types.Type]): Types.Type =
+          if !parameters.head.isInstanceOf[Types.LambdaParam] then bound
+          else Types.HKTypeLambda.fromParams(parameters, bound).appliedTo(arguments)
+
+        val kinded = types.lazyZip(bounds).forall: (argument, bound) =>
+          argument.isRef(Symbols.defn.NothingClass) || argument.hasSameKindAs(bound.hi)
+
+        def violations =
+          TypeOps.boundsViolations(types.map(typeTree(_)), bounds, instantiate, application)
+
+        kinded && violations.isEmpty
+      }
 
   // The shape of a type which refers to a named type through a prefix.
   opaque type Ref <: Type = Type

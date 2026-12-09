@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 5 0 11f8270e670b5c6f18dd5b6660e05103
++ Dieses Dokument legt die kanonischen Bedeutungen benannter Fabrik- und
++ Initialisierungsmethoden fest, die in der gesamten Codebasis einheitlich verwendet werden.
++ *Warum* Namen so gewählt werden, wie sie sind – Methoden, die Phrasen bilden, Typparameter in
++ Wortlänge und Eindeutigkeit im gesamten Namensraum –, erklären
++ [Benennung](../philosophy/naming.md) und [elegante Prosa](../philosophy/elegant-prose.md).
+
+@ 0 4 0 0484e717210618ea092088ebe3303f15
++ Wird nur als Instanzmethode verwendet, die einen Typ zu einer mit Phantomtyp parametrisierten
++ Form `X of Y` verengt. Der Rumpf ist immer ein Cast (`Universal.cast`), und der Rückgabetyp ist
++ wörtlich `this.type of topic`. Diese Methoden sind privat in ihren jeweiligen Paketen.

@@ -1,6 +1,6 @@
 jiku 2 language
 
-@ 0 183 0 1dc6dc658d52c41b0869a9a8a1a90d0a
+@ 0 182 0 12c764e0a5b42d8814e9dfeb9942ae3b
 +   entry .globalAttribute   membuat given untuk atribut yang sah pada setiap elemen
 +       `globalAttribute["title", Textual]()` membangun sebuah `"title" is Attribute of Textual in
 +       Whatwg` tanpa set elemen dan dengan `global` bernilai true, sehingga ia `targets` setiap
@@ -40,7 +40,7 @@ jiku 2 language
 +   entry .HashName   penanda nilai `usemap`: rujukan berawalan `#` ke nama sebuah `<map>`
 +   entry .Hidden   penanda nilai `hidden`: hadir, atau `until-found`
 +   entry .HttpEquiv   penanda nilai `http-equiv` sebuah `<meta>`: nama direktif pragma
-+       Enum `honeycomb.HttpEquiv` memiliki keempat direktif itu, yang diberikan sebagai `.show`.
++       Enum `Meta.HttpEquiv` memiliki keempat direktif itu, yang diberikan sebagai `.show`.
 +   entry .Id   penanda nilai `id`, dan atribut yang menamai satu elemen melalui id-nya
 +       `for`, `form`, `list`, `commandfor` dan `popovertarget` semuanya menerima sebuah `Id`.
 +       `Attributive.domId` menerima sebuah `Name[DomId]` untuknya.
@@ -58,13 +58,12 @@ jiku 2 language
 +       `Attributive.int` menerima sebuah `Int` untuknya.
 +   entry .ItemProp   penanda nilai `itemprop`: nama properti microdata
 +   entry .Kind   penanda nilai `kind` sebuah `<track>`: `subtitles`, `captions`, `descriptions`, `chapters` atau `metadata`
-+       Objek `#Track` menawarkan setiap jenis sebagai tag prasetel; enum `honeycomb.Kind`
-+       memiliki nilai-nilainya.
++       Objek `#Track` menawarkan setiap jenis sebagai tag prasetel; enum `Kind`-nya memiliki nilai-nilainya.
 +   entry .Language   penanda nilai `lang`, `hreflang` dan `srclang`: tag bahasa BCP 47
 +   entry .Laziness   penanda nilai `loading`: `lazy` atau `eager`
 +   entry .MediaQueryList   penanda nilai `media`: list media query CSS
 +   entry .Method   penanda nilai `method` dan `formmethod`: `get`, `post` atau `dialog`
-+       Enum `honeycomb.Method` memiliki ketiga nilai itu, yang diberikan sebagai `.show`.
++       Enum `Form.Method` memiliki ketiga nilai itu, yang diberikan sebagai `.show`.
 +   entry .Minmax   penanda nilai `min` dan `max` sebuah `<input>`, yang bentuknya bergantung pada tipe input
 +   entry .MimeList   penanda nilai `accept`: list tipe MIME dan ekstensi yang dipisahkan koma
 +   entry .Mime   penanda nilai satu tipe MIME: `type` pada `<a>`, `<link>`, `<embed>`, `<object>` dan `<source>`
@@ -86,7 +85,7 @@ jiku 2 language
 +   entry .ReferrerPolicy   penanda nilai `referrerpolicy`: nama kebijakan referrer
 +   entry .Regex   penanda nilai `pattern` sebuah `<input>`: ekspresi reguler JavaScript
 +   entry .Sandbox   penanda nilai `sandbox` sebuah `<iframe>`: token `allow-…` yang dipisahkan spasi
-+       Enum `honeycomb.Sandbox` memiliki token-tokennya, yang diberikan sebagai `.show`.
++       Enum `Iframe.Sandbox` memiliki token-tokennya, yang diberikan sebagai `.show`.
 +   entry .ScriptType   penanda nilai `type` sebuah `<script>`: `module`, `importmap`, tipe MIME, atau tipe blok data
 +   entry .Scripting   penanda nilai atribut handler peristiwa, yang menerima skrip alih-alih teks
 +       Tidak ada `Attributive` untuk `Text` baginya, dengan sengaja: handler diberikan sebagai
@@ -96,7 +95,7 @@ jiku 2 language
 +   entry .Shape   penanda nilai `shape` sebuah `<area>`: `circle`, `default`, `poly` atau `rect`
 +   entry .Sizes   penanda nilai `sizes` sebuah `<link rel="icon">`: `any` atau token `WxH`
 +   entry .Softness   penanda nilai `wrap` sebuah `<textarea>`: `soft` atau `hard`
-+       Enum `honeycomb.Wrap` memiliki kedua nilai itu, yang diberikan sebagai `.show`.
++       Enum `Textarea.Wrap` memiliki kedua nilai itu, yang diberikan sebagai `.show`.
 +   entry .SourceSizeList   penanda nilai `sizes` sebuah `<img>` atau `<source>`
 +   entry .Srcdoc   penanda nilai `srcdoc` sebuah `<iframe>`: seluruh dokumen HTML, sebagai teks
 +   entry .SrcSet   penanda nilai `srcset`: kandidat sumber gambar beserta deskriptornya
@@ -186,220 +185,22 @@ jiku 2 language
 +   entry .form   `form` pada kontrol formulir: id formulir tempatnya berada, sebagai `Id`
 +       Pada `<button>`, `<fieldset>`, `<input>`, `<object>`, `<output>`, `<select>` dan
 
-@ 0 22 0 036adf9cd75ce805082fded2a986bb1c
-+   entry .formaction   `formaction` pada `<input>` dan `<button>`, sebagai `Url`
-+   entry .formenctype   `formenctype` pada `<input>` dan `<button>`, sebagai `Enctype`
-+   entry .formmethod   `formmethod` pada `<input>` dan `<button>`, sebagai `Method`
-+   entry .formnovalidate   `formnovalidate` pada `<input>` dan `<button>`: sebuah `Presence`
-+   entry .formtarget   `formtarget` pada `<input>` dan `<button>`, sebagai `Target`
-+   entry .headers   `headers` pada `<td>` dan `<th>`: id sel-sel header milik sel itu, sebagai `Ids`
-+   entry .headingoffset   `headingoffset` pada setiap elemen: 0 sampai 8, sebagai `Upto8`
-+   entry .headingreset   `headingreset` pada setiap elemen, sebagai `Presence`
-+   entry .height   `height` pada `<canvas>`, `<embed>`, `<iframe>`, `<img>`, `<input>`, `<object>`, `<video>` dan `<svg>`, sebagai `PositiveInt`
-+   entry .hidden   `hidden` pada setiap elemen: hadir, atau `until-found`, sebagai `Hidden`
-+       Penandanya adalah `Hidden`, bukan `Presence`, sehingga `hidden = true` memerlukan given
-+       dari `Boolean` ke `Hidden`, yang tidak disediakan pustaka ini; dengan
-+       `attributives.textAttributive` dalam cakupan, `hidden = t""` menulis atribut polos.
-+   entry .high   `high` pada `<meter>`, sebagai `Decimal`
-+   entry .href   `href` pada `<a>` dan `<area>`: target tautan, sebagai `Url`
-+   entry .href2   `href` pada `<base>`: URL dasar dokumen, sebagai `Url`
-+   entry .href3   `href` pada `<link>`: sumber daya yang ditautkan, sebagai `Url`
-+   entry .hreflang   `hreflang` pada `<a>` dan `<link>`, sebagai `Language`
-+   entry .httpEquiv   `http-equiv` pada `<meta>`: direktif pragma, sebagai `HttpEquiv`
-+       Ditulis `httpEquiv = …`; atributnya diserialisasi sebagai `http-equiv`.
-+   entry .id   `id` pada setiap elemen, sebagai `Id`
-+       Menerima sebuah `Name[DomId]` melalui `Attributive.domId`, atau sebuah `Text` dengan
-
-@ 0 39 0 1ca117ea41dd5b441ef149459b185549
-+   entry .imagesizes   `imagesizes` pada `<link>`, sebagai `ImageSizes`
-+   entry .imagesrcset   `imagesrcset` pada `<link>`, sebagai `ImageSrcSet`
-+   entry .inert   `inert` pada setiap elemen: sebuah `Presence`
-+   entry .inputmode   `inputmode` pada setiap elemen, sebagai `InputMode`
-+   entry .integrity   `integrity` pada `<link>` dan `<script>`: hash integritas subresource, sebagai `Textual`
-+   entry .is   `is` pada setiap elemen: nama elemen kustom, sebagai `CustomElementName`
-+   entry .ismap   `ismap` pada `<img>`: sebuah `Presence`
-+   entry .itemid   `itemid` pada setiap elemen: identifier global sebuah item microdata, sebagai `Url`
-+   entry .itemprop   `itemprop` pada setiap elemen, sebagai `ItemProp`
-+   entry .itemref   `itemref` pada setiap elemen, sebagai `Ids`
-+   entry .itemscope   `itemscope` pada setiap elemen: sebuah `Presence`
-+   entry .itemtype   `itemtype` pada setiap elemen, sebagai `Urls`
-+   entry .kind   `kind` pada `<track>`, sebagai `Kind`
-+   entry .label   `label` pada `<optgroup>`, `<option>` dan `<track>`: label yang terlihat oleh pengguna, sebagai `Textual`
-+       Given bernama `label` juga diekspor oleh pustaka Soundness lain, sehingga di payung
-+       `soundness` nama itu dicapai melalui `Whatwg.label` ketika rujukan polos akan ambigu;
-+       resolusi atribut itu sendiri tidak pernah memerlukan nama itu.
-+   entry .lang   `lang` pada setiap elemen, sebagai `Language`
-+   entry .list   `list` pada `<input>`: id sebuah `<datalist>`, sebagai `Id`
-+   entry .loading   `loading` pada `<img>` dan `<iframe>`: `lazy` atau `eager`, sebagai `Laziness`
-+   entry .loop   `loop` pada `<audio>` dan `<video>`: sebuah `Presence`
-+   entry .low   `low` pada `<meter>`, sebagai `Decimal`
-+   entry .max   `max` pada `<input>`, sebagai `Minmax`
-+   entry .max2   `max` pada `<meter>` dan `<progress>`, sebagai `Decimal`
-+   entry .maxlength   `maxlength` pada `<input>` dan `<textarea>`, sebagai `PositiveInt`
-+   entry .media   `media` pada `<a>`, `<area>`, `<link>`, `<source>` dan `<style>`, sebagai `MediaQueryList`
-+   entry .method   `method` pada `<form>`: `get`, `post` atau `dialog`, sebagai `Method`
-+   entry .min   `min` pada `<input>`, sebagai `Minmax`
-+   entry .min2   `min` pada `<meter>`, sebagai `Decimal`
-+   entry .minlength   `minlength` pada `<input>` dan `<textarea>`, sebagai `PositiveInt`
-+   entry .multiple   `multiple` pada `<input>` dan `<select>`: sebuah `Presence`
-+   entry .muted   `muted` pada `<audio>` dan `<video>`: sebuah `Presence`
-+   entry .name   `name` pada `<button>`, `<fieldset>`, `<input>`, `<output>`, `<select>` dan `<textarea>`, sebagai `Name`
-+   entry .name2   `name` pada `<details>`: grup akordeon eksklusif, sebagai `Name`
-+   entry .name3   `name` pada `<form>`, sebagai `Name`
-+   entry .name4   `name` pada `<iframe>` dan `<object>`: nama konteks penjelajahan, sebagai `Target`
-+   entry .name5   `name` pada `<map>`, sebagai `Name`
-+   entry .name6   `name` pada `<meta>`: nama metadata, sebagai `Name`
-+       Objek `#Meta` menawarkan nama-nama standar sebagai tag prasetel (`Meta.Viewport`,
-
-@ 0 20 0 0d04a97c9d6e15a51812b2f7a51aa1e4
-+   entry .name7   `name` pada `<slot>`, sebagai `Name`
-+   entry .nomodule   `nomodule` pada `<script>`: sebuah `Presence`
-+   entry .nonce   `nonce` pada setiap elemen: nonce kriptografis, sebagai `Textual`
-+   entry .novalidate   `novalidate` pada `<form>`: sebuah `Presence`
-+   entry .open   `open` pada `<details>` dan `<dialog>`: sebuah `Presence`
-+   entry .optimum   `optimum` pada `<meter>`, sebagai `Decimal`
-+   entry .pattern   `pattern` pada `<input>`, sebagai `Regex`
-+   entry .ping   `ping` pada `<a>` dan `<area>`: URL yang diberi notifikasi, sebagai `Urls`
-+   entry .placeholder   `placeholder` pada `<input>` dan `<textarea>`, sebagai `Textual`
-+   entry .playsinline   `playsinline` pada `<video>`: sebuah `Presence`
-+   entry .popover   `popover` pada setiap elemen, sebagai `Popover`
-+   entry .popovertarget   `popovertarget` pada `<button>` dan `<input>`: id popover, sebagai `Id`
-+   entry .pta   `popovertargetaction` pada `<button>` dan `<input>`, sebagai `PopoverAction`
-+   entry .poster   `poster` pada `<video>`: gambar placeholder, sebagai `Url`
-+   entry .preload   `preload` pada `<audio>` dan `<video>`, sebagai `Preload`
-+   entry .readonly   `readonly` pada `<input>` dan `<textarea>`: sebuah `Presence`
-+   entry .referrerpolicy   `referrerpolicy` pada `<a>`, `<area>`, `<iframe>`, `<img>`, `<link>` dan `<script>`, sebagai `ReferrerPolicy`
-+   entry .rel   `rel` pada `<a>` dan `<area>`: tipe tautan, sebagai `Tokens`
-+   entry .rel2   `rel` pada `<link>`: tipe tautan, sebagai `Tokens`
-+       Objek `#Link` menawarkan setiap tipe tautan sebagai tag prasetel (`Link.Stylesheet`,
-
-@ 0 51 0 11a587250f6cc399068071e86e165254
-+   entry .required   `required` pada `<input>`, `<select>` dan `<textarea>`: sebuah `Presence`
-+   entry .reversed   `reversed` pada `<ol>`: sebuah `Presence`
-+   entry .rows   `rows` pada `<textarea>`, sebagai `PositiveInt`
-+   entry .rowspan   `rowspan` pada `<td>` dan `<th>`, sebagai `PositiveInt`
-+   entry .sandbox   `sandbox` pada `<iframe>`, sebagai `Sandbox`
-+   entry .scope   `scope` pada `<th>`, sebagai `ThScope`
-+   entry .selected   `selected` pada `<option>`: sebuah `Presence`
-+   entry .shadowrootclonable   `shadowrootclonable` pada `<template>`: sebuah `Presence`
-+   entry .srcer   `shadowrootcustomelementregistry` pada `<template>`: sebuah `Presence`
-+   entry .srdf   `shadowrootdelegatesfocus` pada `<template>`: sebuah `Presence`
-+   entry .shadowrootmode   `shadowrootmode` pada `<template>`: `open` atau `closed`, sebagai `Openness`
-+   entry .shadowrootserializable   `shadowrootserializable` pada `<template>`: sebuah `Presence`
-+   entry .shape   `shape` pada `<area>`, sebagai `Shape`
-+   entry .size   `size` pada `<input>` dan `<select>`, sebagai `PositiveInt`
-+   entry .sizes   `sizes` pada `<img>` dan `<source>`, sebagai `SourceSizeList`
-+   entry .sizes2   `sizes` pada `<link>`: ukuran ikon, sebagai `Sizes`
-+   entry .slot   `slot` pada setiap elemen: nama slot shadow tree, sebagai `Textual`
-+   entry .span   `span` pada `<col>` dan `<colgroup>`, sebagai `PositiveInt`
-+   entry .spellcheck   `spellcheck` pada setiap elemen: `true` atau `false`, sebagai `Truth`
-+   entry .src   `src` pada `<audio>`, `<embed>`, `<iframe>`, `<img>`, `<input>`, `<script>`, `<source>`, `<track>` dan `<video>`, sebagai `Url`
-+   entry .srcdoc   `srcdoc` pada `<iframe>`: dokumen inline, sebagai `Srcdoc`
-+   entry .srclang   `srclang` pada `<track>`, sebagai `Language`
-+   entry .srcset   `srcset` pada `<img>` dan `<source>`, sebagai `SrcSet`
-+   entry .start   `start` pada `<ol>`: nomor item pertama, sebagai `Integral`
-+   entry .step   `step` pada `<input>`, sebagai `Decimal`
-+   entry .style   `style` pada setiap elemen: CSS inline, sebagai `Css`
-+   entry .tabindex   `tabindex` pada setiap elemen, sebagai `Integral`
-+   entry .target   `target` pada `<a>` dan `<area>`, sebagai `Target`
-+   entry .target2   `target` pada `<base>`: konteks penjelajahan bawaan, sebagai `Target`
-+   entry .target3   `target` pada `<form>`, sebagai `Target`
-+   entry .title   `title` pada setiap elemen: teks keterangan, sebagai `Textual`
-+   entry .translate   `translate` pada setiap elemen: `yes` atau `no`, sebagai `Affirmation`
-+   entry .type   `type` pada `<a>` dan `<link>`: tipe MIME sumber daya yang ditautkan, sebagai `Mime`
-+       Ditulis sebagai `` `type` = … `` karena `type` adalah kata kunci.
-+   entry .type2   `type` pada `<button>`: `submit`, `reset` atau `button`, sebagai `ButtonType`
-+   entry .type3   `type` pada `<embed>`, `<object>` dan `<source>`, sebagai `Mime`
-+   entry .type4   `type` pada `<input>`, sebagai `InputType`
-+       Jarang ditulis: `#Input` memiliki tag prasetel untuk setiap tipe (`Input.Email`,
-+       `Input.Range`, …).
-+   entry .type5   `type` pada `<ol>`: gaya penomoran, sebagai `OlType`
-+   entry .type6   `type` pada `<script>`, sebagai `ScriptType`
-+   entry .usemap   `usemap` pada `<img>`, `<input>` dan `<object>`: rujukan image map, sebagai `HashName`
-+   entry .value   `value` pada `<button>` dan `<option>`, sebagai `Textual`
-+   entry .value2   `value` pada `<data>`: nilai yang dapat dibaca mesin, sebagai `Textual`
-+   entry .value3   `value` pada `<input>`, sebagai `InputValue`
-+   entry .value4   `value` pada `<li>`: nomor urut item, sebagai `Integral`
-+   entry .value5   `value` pada `<meter>` dan `<progress>`, sebagai `Decimal`
-+   entry .width   `width` pada `<canvas>`, `<embed>`, `<iframe>`, `<img>`, `<input>`, `<object>`, `<video>` dan `<svg>`, sebagai `PositiveInt`
-+   entry .wrap   `wrap` pada `<textarea>`: `soft` atau `hard`, sebagai `Softness`
-+   entry .writingsuggestions   `writingsuggestions` pada setiap elemen: `true` atau `false`, sebagai `Truth`
-+   entry #doctype   doctype `<!doctype html>` yang dibawa sebuah `Document[Html]` dari dialek ini
-+   entry #Interactive   kategori konten interaktif, sebagai union nama tag
-
-@ 0 8 0 085169188425db04026614111d70aede
-+       `<label>`, `<select>`, `<textarea>` dan `<video>`. Kategori-kategorinya adalah tipe,
-+       sehingga sebuah `Html of Interactive` adalah elemen interaktif apa pun.
-+   entry #Flow   kategori konten alir: semua yang boleh berada di dalam `<body>`, `<div>` atau `<li>`
-+       Setiap heading, setiap elemen frasa, elemen-elemen sectioning, dan elemen tingkat blok
-+       (`<address>`, `<blockquote>`, `<details>`, `<dialog>`, `<div>`, `<dl>`, `<fieldset>`,
-+       `<figure>`, `<footer>`, `<form>`, `<header>`, `<hr>`, `<main>`, `<menu>`, `<ol>`,
-+       `<p>`, `<pre>`, `<table>`, `<ul>`, `<search>`). `Html of Flow` adalah tipe yang
-+       diinginkan sebagian besar kode untuk sepotong konten halaman, dan `List[Html of Flow]`
-+       untuk beberapa.
-
-@ 0 10 0 1432dbc91150aee40cce0ca5b50b7ec3
-+   entry #Phrasing   kategori konten frasa: teks sebuah dokumen dan elemen-elemen yang menandainya
-+       Mencakup `"#text"`, sehingga teks dapat muncul di mana pun konten frasa boleh muncul, dan
-+       setiap elemen embedded dan elemen frasa interaktif selain elemen-elemen inline (`<abbr>`,
-+       `<b>`, `<code>`, `<em>`, `<span>`, `<time>`, …). Sebuah `<p>` atau heading adalah
-+       `over Phrasing`; sebuah `Renderable in Phrasing` dapat ditempatkan di dalam keduanya.
-+   entry #Embedded   kategori konten embedded: `<audio>`, `<canvas>`, `<embed>`, `<iframe>`, `<img>`, `<object>`, `<picture>`, `<video>`, `<math>` dan `<svg>`
-+   entry #Sectioning   kategori konten sectioning: `<article>`, `<aside>`, `<nav>` dan `<section>`
-+   entry #ScriptSupporting   `<script>` dan `<template>`, yang boleh muncul di mana pun anak-anak list atau tabel itu sendiri boleh muncul
-+   entry #Metadata   kategori konten metadata: apa yang boleh dimuat sebuah `<head>`
-+       `<base>`, `<link>`, `<meta>`, `<noscript>`, `<script>`, `<style>`, `<template>` dan
-
-@ 0 32 0 1e59f3e23eb1e08c17da04d721f3bbb5
-+   entry #Heading   `<h1>` sampai `<h6>` dan `<hgroup>`
-+   entry #insertable   tag yang boleh disisipkan parser tanpa ditulis di antara sebuah tag dan anaknya
-+       `insertable(tag)` adalah himpunan bagian dari anak-anak yang diterima `tag` yang ditandai
-+       `insertable`: `<head>` dan `<body>` milik `<html>`, `<tbody>` milik `<table>`, `<tr>`
-+       milik `<tbody>`, `<colgroup>`. Dipakai oleh `#infer`.
-+   entry #infer   tag yang disisipkan di antara induk dan anak yang tidak dapat dimuat induk itu secara langsung
-+       `infer(parent, child)` adalah anak `parent` yang dapat disisipkan yang melaluinya `child`
-+       dapat dicapai, atau `Unset`; dengan cara inilah `<table><tr>` diurai sebagai
-+       `<table><tbody><tr>` dan `<p>Hello` yang dibaca sebagai dokumen memperoleh `<html>` dan
-+       `<body>`-nya. Kontrak `Dom`; parser memanggilnya.
-+   entry #elements   setiap tag dialek ini, menurut namanya
-+       Sebuah `Dictionary[Tag]` yang dibangun dari anggota-anggota `Tag` instans ini; parser
-+       mencari tag pembuka di sini, dan `Dom#generic` mendaftar kunci-kuncinya.
-+   entry #entities   referensi karakter bernama HTML, menurut nama
-+       Set HTML 4 dan tambahan dari Living Standard, dari nama ke teks pengganti (`amp` ke `&`,
-+       `nbsp` ke spasi tak terputus, dan lebih dari dua ribu lainnya). Parser membacanya;
-+       referensi yang tidak dikenal (`&puck;`) dibiarkan apa adanya di dalam teks.
-+   entry #attributes   setiap atribut dialek ini, menurut namanya
-+       Sebuah `Dictionary[Attribute]` yang dibangun dari given atribut objek pendamping, dengan
-+       beberapa given untuk satu nama (`href`, `href2`, `href3`) digabung menjadi satu
-+       `Attribute` yang set elemennya adalah union-nya. Parser merujuknya untuk menolak atribut
-+       yang tidak dikenal pada elemen yang dikenal (`Html.Issue.UnknownAttribute`).
-+   entry #Html   elemen akar `<html>`, sebagai `honeycomb.Html`
-+       Alias lazy agar `import htmlDoms.whatwg.*` membawa `Html` ke dalam cakupan sebagai tag
-+       bersama yang lainnya: `Html(Head(Title("x")), Body(P("y")))` adalah seluruh pohon
-+       dokumen. Objek `Html` itu sendiri adalah objek pendamping tipe `Html`, dan merupakan
-+       sebuah `Tag.Container of "html" over "head" | "body"`.
-+   entry #A   `<a>`: hyperlink; transparan, sehingga ia memuat apa pun yang boleh dimuat induknya
-+       `Tag.Transparent of "a" over "" in Whatwg`. Ia menerima `href`, `target`, `download`,
-+       `rel`, `hreflang`, `type`, `referrerpolicy` dan `ping`. Karena transparan, sebuah
-+       `A(…)` di dalam `<p>` boleh memuat konten frasa dan yang di dalam `<div>` konten alir;
-+       parser menolak anak yang tidak dapat dimuat elemen yang melingkupinya
-
-@ 0 3 0 02fd797a09ffaeca1160c2f4506926c7
-+   entry #Abbr   `<abbr>`: singkatan, berisi konten frasa; `title` memberikan kepanjangannya
-+   entry #Address   `<address>`: informasi kontak, berisi konten alir tanpa heading, sectioning, dan address bersarang
-+   entry #Area   `<area>`: wilayah sebuah image map; tag void dengan bentuk-bentuk prasetel
-
-@ 0 7 0 1c1c60c582b199b601341bdd21a76bc5
+@ 0 12 0 007692e593602c0e14e6ed6807b1c1fc
 +         Sebuah `Tag.Void` yang `Topic`-nya adalah `"area"`, menerima `alt`, `coords`, `shape`,
 +         `href`, `target`, `download`, `ping`, `rel` dan `referrerpolicy`. Keempat anggotanya
 +         memprasetel atribut `shape`, sehingga `Area.Rect` diserialisasi sebagai
 +         `<area shape="rect">`.
++     entry .Shape   nilai-nilai `shape` sebuah `<area>`: `Circle`, `Default`, `Poly` atau `Rect`
++       detail
++           Ditampilkan dalam huruf kecil. Masing-masing juga merupakan tag prasetel (`Area.Rect`),
++           yang merupakan cara lazim untuk menulisnya; enum ini tidak memiliki `Attributive`.
++       entry .showable   merender sebuah nilai sebagai namanya dalam huruf kecil
 +     entry .Default   area `shape="default"`: seluruh gambar
 +     entry .Rect   area `shape="rect"`, dengan `coords` sebagai kiri, atas, kanan, bawah
 +     entry .Circle   area `shape="circle"`, dengan `coords` sebagai x pusat, y pusat, jari-jari
 +     entry .Poly   area `shape="poly"`, dengan `coords` sebagai list pasangan titik sudut
 
-@ 0 77 0 1c84463243d10d141ee48b48c9cf2901
+@ 0 89 0 14cd6d1e317eed001157656f90cf4fed
 +   entry #Article   `<article>`: komposisi yang berdiri sendiri, berisi konten alir
 +   entry #Aside   `<aside>`: konten sampingan, berisi konten alir
 +   entry #Audio   `<audio>`: suara; transparan, ditambah anak `<source>` dan `<track>`
@@ -456,6 +257,11 @@ jiku 2 language
 +   entry #Form   `<form>`: formulir, berisi konten alir
 +       Menerima `action`, `method`, `enctype`, `accept-charset` (sebagai `acceptCharset`),
 +       `autocomplete`, `name`, `novalidate` dan `target`.
++     entry .Method   nilai-nilai `method` sebuah `<form>`: `Post`, `Get` atau `Dialog`
++       detail
++           Ditampilkan dalam huruf kecil. Diberikan sebagai `method = Form.Method.Post.show` dengan
++           `attributives.textAttributive`, karena enum ini tidak memiliki `Attributive`.
++       entry .showable   merender sebuah nilai sebagai namanya dalam huruf kecil
 +   entry #H1   `<h1>`: heading tingkat pertama, berisi konten frasa
 +   entry #H2   `<h2>`: heading tingkat kedua, berisi konten frasa
 +   entry #H3   `<h3>`: heading tingkat ketiga, berisi konten frasa
@@ -475,111 +281,40 @@ jiku 2 language
 +       `height`, `referrerpolicy` dan `loading`. Ia tidak menerima anak, tetapi bukan elemen
 +       void: ia diserialisasi sebagai `<iframe …></iframe>`, dengan tag penutup yang diwajibkan
 +       spesifikasi.
++     entry .Sandbox   token-token `sandbox` sebuah `<iframe>`
++       detail
++           `AllowForms`, `AllowPointerLock`, `AllowPopups`, `AllowPresentation`,
++           `AllowSameOrigin`, `AllowScripts` dan `AllowTopNavigation`, ditampilkan dalam kebab case
++           (`allow-forms`). Atributnya menerima beberapa, dipisahkan spasi, sebagai `Whatwg.Sandbox`;
++           enum ini tidak memiliki `Attributive`, sehingga sebuah list digabung dan diberikan sebagai teks.
++       entry .showable   merender sebuah nilai sebagai namanya dalam kebab case
 +   entry #Img   `<img>`: gambar; void
 +       Menerima `src`, `alt`, `srcset`, `sizes`, `crossorigin`, `usemap`, `ismap`, `width`,
 +       `height`, `referrerpolicy`, `decoding`, `loading` dan `fetchpriority`. `alt` dibaca
 +       kembali dengan `img.alt` dan `width` dengan `img.width` (sebuah `Optional[Int]`), melalui
 +       `Unattributive`.
 
-@ 0 6 0 05d1a780c5a956330487759043b38ec8
-+   entry #Ins   `<ins>`: teks yang disisipkan; transparan, dengan `cite` dan `datetime`
-+   entry #Kbd   `<kbd>`: input pengguna, berisi konten frasa
-+   entry #Label   `<label>`: keterangan untuk kontrol formulir, berisi konten frasa; `for` menamai kontrolnya
-+   entry #Legend   `<legend>`: keterangan sebuah `<fieldset>`, berisi konten frasa dan heading
-+   entry #Li   `<li>`: item list, berisi konten alir; tertutup otomatis; `value` menetapkan nomor urutnya di dalam `<ol>`
-+   entry #Link   `<link>`: tautan ke sumber daya eksternal; tag void dengan prasetel untuk setiap `rel`
+@ 0 1 0 0b72cedfc5ce16fe0b01d39d12821505
++     entry .Capture   nilai-nilai `capture` sebuah `<input type="file">`: `Environment` atau `User`
 
-@ 0 6 0 1e9299e3c925f8f20f9e1dffad8a80f8
-+         Sebuah `Tag.Void` yang `Topic`-nya adalah `"link"`, menerima `href`, `rel`, `type`,
-+         `media`, `hreflang`, `sizes`, `as`, `crossorigin`, `integrity`, `referrerpolicy`,
-+         `blocking`, `disabled`, `color`, `imagesizes`, `imagesrcset` dan `fetchpriority`.
-+         Setiap anggota memprasetel `rel`, sehingga `Link.Stylesheet(href = t"/style.css")`
-+         adalah `<link rel="stylesheet" href="/style.css">`, dan parser membaca
-+         `<link rel="stylesheet">` kembali sebagai `Link.Stylesheet`.
+% 1 1 0 0c5d121255950b4001839fe2d7e85bd1
 
-@ 0 9 0 11c5a605c72a35930490d6e9534c029f
-+   entry #Main   `<main>`: konten utama dokumen, berisi konten alir
-+   entry #Map   `<map>`: image map; transparan, ditambah anak `<area>`; `name` wajib
-+   entry #Mark   `<mark>`: teks yang disorot, berisi konten frasa
-+   entry #Math   `<math>`: konten MathML, asing bagi HTML
-+       Tag asing: anak-anaknya bukan elemen HTML melainkan node `Html.Element.foreign`, yang
-+       dibangun parser untuk setiap tag di dalamnya, dengan mempertahankan huruf besar-kecil
-+       atribut dan menerima `<![CDATA[…]]>`. Pustaka archimedes merender sebuah nilai `Math`
-+       menjadi salah satunya.
-+   entry #Menu   `<menu>`: perintah-perintah toolbar, berisi elemen `<li>`; hanya spasi putih di antaranya
-+   entry #Meta   `<meta>`: metadata dokumen; tag void dengan prasetel untuk setiap `name` standar
+@ 0 3 0 00add16fb13d90b909b70665dc4b190a
++           Ditampilkan dalam huruf kecil. Tidak ada given atribut `capture` yang dideklarasikan dalam
++           kosakata WHATWG, sehingga enum ini saat ini hanyalah kosakata nama.
++       entry .showable   merender sebuah nilai sebagai namanya dalam huruf kecil
 
-@ 0 6 0 1f2a9ff600ed2cb809a34d3516b05b20
-+         Menerima `name`, `content`, `charset` dan `http-equiv` (sebagai `httpEquiv`). Setiap
-+         anggota memprasetel `name`, sehingga `Meta.Viewport(content = t"width=device-width")`
-+         adalah `<meta name="viewport" content="width=device-width">`, dan parser membaca
-+         `<meta name="viewport">` kembali sebagai `Meta.Viewport`. Berbeda dengan `#Area`,
-+         `#Input`, `#Link` dan `#Track`, objek ini tidak menetapkan anggota tipe `Topic`,
-+         `Transport` dan `Form`-nya.
+@ 0 1 0 1de9b7d00311652c088e3e4f9b25548f
++     entry .HttpEquiv   nilai-nilai `http-equiv` sebuah `<meta>`: `ContentSecurityPolicy`, `ContentType`, `DefaultStyle` atau `Refresh`
 
-@ 0 58 0 0744f0a96f0202a31ca32a6d5dfe19fd
-+   entry #Meter   `<meter>`: pengukuran skalar dalam rentang yang diketahui, berisi konten frasa
-+       Menerima `value`, `min`, `max`, `low`, `high` dan `optimum`, masing-masing sebuah
-+       `Decimal`.
-+   entry #Nav   `<nav>`: tautan navigasi, berisi konten alir
-+   entry #Noscript   `<noscript>`: cadangan ketika skrip dimatikan; transparan, ditambah anak `<link>`, `<style>` dan `<meta>`
-+       Di dalam `<body>` ia menerima apa yang diterima induknya. Spesifikasi hanya mengizinkan
-+       `<link>`, `<style>` dan `<meta>` di dalam `<head>`, yang memang tidak menerima hal lain;
-+       ketiganya diterima di mana pun elemen ini berada.
-+   entry #Object   `<object>`: sumber daya eksternal; transparan, dengan `data`, `type`, `name`, `form`, `width` dan `height`
-+       Tag batas bagi elemen pemformatan.
-+   entry #Ol   `<ol>`: list terurut, berisi elemen `<li>`; hanya spasi putih di antaranya
-+       Menerima `reversed`, `start` dan `type`.
-+   entry #Optgroup   `<optgroup>`: grup `<option>` dengan sebuah `<legend>`; tertutup otomatis, spasi putih di antaranya
-+       Menerima `disabled` dan `label`.
-+   entry #Option   `<option>`: pilihan di dalam `<select>` atau `<datalist>`, berisi teks; tertutup otomatis
-+       Menerima `disabled`, `label`, `selected` dan `value`. Membayangi `scala.Option` di
-+       dalam `import htmlDoms.whatwg.*`, yang menjadi satu alasan lagi untuk lebih memilih
-+       `Optional`.
-+   entry #Output   `<output>`: hasil sebuah perhitungan, berisi konten frasa; `for` menamai input-inputnya
-+   entry #P   `<p>`: paragraf, berisi konten frasa; tertutup otomatis
-+       Penutupan otomatis inilah yang membuat `<p>one<p>two` diurai sebagai dua paragraf;
-+       `P(Div(…))` tidak dapat dikompilasi, karena `<div>` bukan konten frasa.
-+   entry #Picture   `<picture>`: gambar dengan `<source>` alternatif, berisi `<source>` dan `<img>`; spasi putih di antaranya
-+   entry #Pre   `<pre>`: teks praformat, berisi konten frasa
-+       Spasi putih di dalamnya dipertahankan oleh serializer, sedangkan di tempat lain
-+       pemformatan berindentasi dapat mengalirkannya ulang.
-+   entry #Progress   `<progress>`: penyelesaian tugas, berisi konten frasa; `value` dan `max`
-+   entry #Q   `<q>`: kutipan inline, berisi konten frasa; `cite` memberikan sumbernya
-+   entry #Rp   `<rp>`: tanda kurung cadangan untuk anotasi ruby, berisi teks; tertutup otomatis
-+   entry #Rt   `<rt>`: anotasi ruby, berisi konten frasa; tertutup otomatis
-+   entry #Ruby   `<ruby>`: teks beranotasi ruby, berisi konten frasa dengan `<rt>` dan `<rp>`
-+   entry #S   `<s>`: teks yang tidak lagi akurat, berisi konten frasa
-+   entry #Samp   `<samp>`: contoh output, berisi konten frasa
-+   entry #Script   `<script>`: skrip, berisi teks mentah
-+       `Html.Mode.Raw`: kontennya dibaca hingga `</script>` pertama tanpa mendekode entitas atau
-+       mengenali tag, dan ditulis apa adanya. Menerima `src`, `type`, `async`, `defer`,
-+       `nomodule`, `crossorigin`, `integrity`, `referrerpolicy`, `blocking` dan
-+       `fetchpriority`.
-+   entry #Search   `<search>`: formulir pencarian atau grup kontrol, berisi konten alir
-+   entry #Section   `<section>`: section generik, berisi konten alir
-+   entry #Select   `<select>`: kontrol drop-down, berisi `<option>`, `<optgroup>`, `<hr>`, `<button>` dan `<noscript>`
-+       Hanya spasi putih di antara anak-anaknya. Menerima `name`, `multiple`, `size`,
-+       `disabled`, `required`, `form` dan `autocomplete`.
-+   entry #Selectedcontent   `<selectedcontent>`: cerminan konten opsi terpilih sebuah `<select>` yang dapat dikustomisasi; void
-+   entry #Slot   `<slot>`: titik penyisipan shadow tree; transparan, dengan `name`
-+   entry #Small   `<small>`: komentar sampingan dan cetakan kecil, berisi konten frasa
-+   entry #Source   `<source>`: sumber media atau gambar; void
-+       Menerima `src`, `type`, `srcset`, `sizes`, `media`, `width` dan `height`.
-+   entry #Span   `<span>`: wadah frasa generik
-+   entry #Strong   `<strong>`: kepentingan yang kuat, berisi konten frasa
-+   entry #Style   `<style>`: CSS tertanam, berisi teks mentah
-+       `Html.Mode.Raw`: `Style(".a { color: red }")` menulis teksnya apa adanya, tanpa
-+       pengodean entitas, dan parser tidak mendekode apa pun. Menerima `media` dan `blocking`.
-+   entry #Sub   `<sub>`: subskrip, berisi konten frasa
-+   entry #Summary   `<summary>`: keterangan sebuah `<details>`, berisi konten frasa atau satu heading
-+   entry #Sup   `<sup>`: superskrip, berisi konten frasa
-+   entry #Svg   `<svg>`: konten SVG, asing bagi HTML
-+       Tag asing: anak-anaknya adalah node `Html.Element.foreign`, yang dibangun parser untuk
-+       setiap tag di dalamnya dengan huruf besar-kecil atribut dipertahankan dan
-+       `<![CDATA[…]]>` diterima. Menerima `width` dan `height`.
+% 1 1 0 0c92c660440723d20e2e2aa6b75ffb95
 
-@ 0 26 0 013902ab6ca477ab02b8b5d721bf9736
+@ 0 3 0 0fb8b12042555f51169ea8a1e68e38fe
++           Ditampilkan dalam kebab case (`content-security-policy`). Diberikan sebagai `.show` dengan
++           `attributives.textAttributive`, karena enum ini tidak memiliki `Attributive`.
++       entry .showable   merender sebuah nilai sebagai namanya dalam kebab case
+
+@ 0 32 0 14806d34430082d80382f11c781ad3c6
 +   entry #Table   `<table>`: tabel, berisi `<caption>`, `<colgroup>`, `<thead>`, `<tbody>` dan `<tfoot>`
 +       Hanya spasi putih di antara anak-anaknya, dan merupakan pembatas bagi elemen
 +       pemformatan. Sebuah `<tr>` yang diberikan langsung kepada `Table(…)` tidak dapat
@@ -599,6 +334,12 @@ jiku 2 language
 +       dikenali, sehingga `<textarea><div>x</div></textarea>` dibaca sebagai teks
 +       `<div>x</div>`. Menerima `name`, `rows`, `cols`, `wrap`, `placeholder`, `maxlength`,
 +       `minlength`, `required`, `readonly`, `disabled`, `dirname`, `form` dan `autocomplete`.
++     entry .Wrap   nilai-nilai `wrap` sebuah `<textarea>`: `Soft` atau `Hard`
++       detail
++           Ditampilkan dalam huruf kecil. Atribut WHATWG bertipe `Whatwg.Softness` dan atribut HTML 4
++           bertipe `Html4Transitional.Wrap` (teks apa pun); enum ini tidak memiliki `Attributive`,
++           sehingga ia diberikan sebagai `.show`.
++       entry .showable   merender sebuah nilai sebagai namanya dalam huruf kecil
 +   entry #Tfoot   `<tfoot>`: baris-baris footer tabel, berisi `<tr>`; tertutup otomatis, spasi putih di antaranya
 +   entry #Th   `<th>`: sel header, berisi konten alir; tertutup otomatis, dan merupakan pembatas
 +       Menerima `colspan`, `rowspan`, `headers`, `scope` dan `abbr`.
@@ -609,334 +350,12 @@ jiku 2 language
 +   entry #Tr   `<tr>`: baris tabel, berisi `<td>` dan `<th>`; tertutup otomatis, dapat disisipkan, spasi putih di antaranya
 +   entry #Track   `<track>`: trek teks berwaktu untuk `<audio>` atau `<video>`; tag void dengan prasetel untuk setiap `kind`
 
-@ 0 2 0 07f26d93db7adb4611925465dea1c85d
-+         Sebuah `Tag.Void` yang `Topic`-nya adalah `"track"`, menerima `src`, `srclang`,
-+         `label`, `default` dan `kind`. Setiap anggota memprasetel `kind`.
+@ 0 1 0 192764fe7b28d18e1417311fa703576c
++     entry .Kind   nilai-nilai `kind` sebuah `<track>`: `Subtitles`, `Captions`, `Descriptions`, `Chapters` atau `Metadata`
 
-@ 0 7 0 0fbd4d2fe4204575098a90702dd46e4a
-+   entry #U   `<u>`: anotasi tanpa artikulasi, berisi konten frasa
-+   entry #Ul   `<ul>`: list tak terurut, berisi elemen `<li>`; hanya spasi putih di antaranya
-+   entry #Var   `<var>`: variabel, berisi konten frasa
-+   entry #Video   `<video>`: video; transparan, ditambah anak `<source>` dan `<track>`
-+       Menerima `src`, `poster`, `crossorigin`, `preload`, `autoplay`, `playsinline`, `loop`,
-+       `muted`, `controls`, `width` dan `height`.
-+   entry #Wbr   `<wbr>`: kesempatan pemisah baris; void
+% 1 1 0 0797e3afb429560d1082da656c6c4c52
 
-@ 0 5 0 135aa4ff7b9582480f5db335defd6632
-+       Atribut dialek ini adalah sebuah `Attribute in Html4Transitional`, berbeda dari atribut
-+       WHATWG, sehingga tag dari satu kosakata tidak pernah menerima atribut kosakata lainnya.
-+       Parser mengenali doctype HTML 4, dan `Html.Provenance(htmlDoms.html4Transitional)`
-+       adalah metadata dokumen yang dimuat di bawahnya. Tag-tagnya berupa
-+       `Tag.Container of "font" over Inline in Html4Transitional` dan sejenisnya.
-
-@ 0 3 0 045ada09866f0abd118a276e592441c1
-+   entry .Attribute   `honeycomb.Attribute in Html4Transitional`: atribut dialek ini
-+   entry .attribute   membuat given untuk atribut yang sah pada elemen-elemen bernama dari dialek ini
-+       Seperti `Whatwg.attribute`, tetapi bertipe `in Html4Transitional`:
-
-@ 0 3 0 10a51e6769d5e2d31a78d8114d50c82b
-+   entry .globalAttribute   membuat given untuk atribut yang sah pada setiap elemen dialek ini
-+       Seperti `Whatwg.globalAttribute`, tetapi bertipe `in Html4Transitional`.
-+   entry .Color   `Whatwg.Color`: nilai warna, sebagaimana diterima `bgcolor`, `text`, `link` dan `color`
-
-@ 0 150 0 034631901fe9b5630a5fb8f30bfb90ae
-+   entry .Align   penanda nilai `align`: `left`, `center`, `right` atau `justify`; teks apa pun diterima
-+   entry .Charset   penanda nilai `charset` dan `accept-charset`: nama pengodean karakter; teks apa pun diterima
-+   entry .Clear   penanda nilai `clear` sebuah `<br>`: `left`, `right`, `all` atau `none`; teks apa pun diterima
-+   entry .Frame   penanda nilai `frame` sebuah `<table>`: sisi-sisi border yang digambar; teks apa pun diterima
-+   entry .Rules   penanda nilai `rules` sebuah `<table>`: border dalam yang digambar; teks apa pun diterima
-+   entry .Scope   penanda nilai `scope` sebuah sel: `row`, `col`, `rowgroup` atau `colgroup`; teks apa pun diterima
-+   entry .Script   penanda nilai handler peristiwa intrinsik: `Whatwg.Scripting`, yang tidak dipenuhi teks polos
-+       `onclick = t"…"` tidak dapat dikompilasi, dengan sengaja: handler adalah nilai skrip
-+       bertipe yang untuknya sebuah pustaka skrip menyediakan `Attributive to Whatwg.Scripting`.
-+   entry .Size   penanda nilai `size` sebuah `<font>`, `<basefont>` atau `<hr>`; teks apa pun diterima
-+   entry .Valign   penanda nilai `valign`: `top`, `middle`, `bottom` atau `baseline`; teks apa pun diterima
-+   entry .Valuetype   penanda nilai `valuetype` sebuah `<param>`: `data`, `ref` atau `object`; teks apa pun diterima
-+   entry .Wrap   penanda nilai `wrap` sebuah `<textarea>`; teks apa pun diterima
-+   entry .id   `id` pada setiap elemen, sebagai `Id`
-+   entry .class   `class` pada setiap elemen, sebagai `CssClassList`
-+   entry .style   `style` pada setiap elemen, sebagai `Css`
-+   entry .title   `title` pada setiap elemen, sebagai `Textual`
-+   entry .lang   `lang` pada setiap elemen, sebagai `Language`
-+   entry .dir   `dir` pada setiap elemen, sebagai `Dir`
-+   entry .onclick   `onclick` pada setiap elemen, sebagai `Script`
-+   entry .ondblclick   `ondblclick` pada setiap elemen, sebagai `Script`
-+   entry .onmousedown   `onmousedown` pada setiap elemen, sebagai `Script`
-+   entry .onmouseup   `onmouseup` pada setiap elemen, sebagai `Script`
-+   entry .onmouseover   `onmouseover` pada setiap elemen, sebagai `Script`
-+   entry .onmousemove   `onmousemove` pada setiap elemen, sebagai `Script`
-+   entry .onmouseout   `onmouseout` pada setiap elemen, sebagai `Script`
-+   entry .onkeypress   `onkeypress` pada setiap elemen, sebagai `Script`
-+   entry .onkeydown   `onkeydown` pada setiap elemen, sebagai `Script`
-+   entry .onkeyup   `onkeyup` pada setiap elemen, sebagai `Script`
-+   entry .onload   `onload` pada `<body>` dan `<frameset>`, sebagai `Script`
-+   entry .onunload   `onunload` pada `<body>` dan `<frameset>`, sebagai `Script`
-+   entry .onfocus   `onfocus` pada `<a>`, `<area>`, `<label>`, `<input>`, `<select>`, `<textarea>` dan `<button>`, sebagai `Script`
-+   entry .onblur   `onblur` pada `<a>`, `<area>`, `<label>`, `<input>`, `<select>`, `<textarea>` dan `<button>`, sebagai `Script`
-+   entry .onsubmit   `onsubmit` pada `<form>`, sebagai `Script`
-+   entry .onreset   `onreset` pada `<form>`, sebagai `Script`
-+   entry .onchange   `onchange` pada `<input>`, `<select>` dan `<textarea>`, sebagai `Script`
-+   entry .onselect   `onselect` pada `<input>` dan `<textarea>`, sebagai `Script`
-+   entry .href   `href` pada `<a>`, `<area>`, `<base>` dan `<link>`, sebagai `Url`
-+   entry .src   `src` pada `<img>`, `<input>`, `<script>` dan `<iframe>`, sebagai `Url`
-+   entry .alt   `alt` pada `<applet>`, `<area>`, `<img>` dan `<input>`, sebagai `Textual`
-+   entry .type   `type` pada `<a>`, `<link>`, `<object>`, `<param>`, `<script>`, `<style>`, `<input>` dan `<button>`, sebagai `Mime`
-+       Ditulis sebagai `` `type` = … `` karena `type` adalah kata kunci; tipe sebuah `<input>`
-+       biasanya dipilih melalui prasetel `#Input`.
-+   entry .typeOl   `type` pada `<ol>`, `<ul>` dan `<li>`: gaya penanda list, sebagai `OlType`
-+   entry .name   `name` pada `<a>`, `<applet>`, `<button>`, `<form>`, `<iframe>`, `<img>`, `<input>`, `<map>`, `<meta>`, `<object>`, `<param>`, `<select>` dan `<textarea>`
-+       Bertipe `Name`. Sebuah `<a name=…>` adalah anchor HTML 4, yang digantikan oleh `id` di
-+       Living Standard.
-+   entry .value   `value` pada `<input>`, `<option>`, `<param>` dan `<button>`, sebagai `Textual`
-+   entry .valueLi   `value` pada `<li>`: nomor item, sebagai `PositiveInt`
-+   entry .rel   `rel` pada `<a>` dan `<link>`, sebagai `Tokens`
-+   entry .rev   `rev` pada `<a>` dan `<link>`: tipe tautan balik, sebagai `Tokens`
-+       Enum `honeycomb.Rev` memiliki tipe-tipe tautan HTML 4, yang diberikan sebagai `.show`.
-+   entry .target   `target` pada `<a>`, `<area>`, `<base>`, `<form>` dan `<link>`, sebagai `Target`
-+   entry .action   `action` pada `<form>`, sebagai `Url`
-+   entry .method   `method` pada `<form>`, sebagai `Method`
-+   entry .enctype   `enctype` pada `<form>`, sebagai `Enctype`
-+   entry .accept   `accept` pada `<form>` dan `<input>`, sebagai `MimeList`
-+   entry .acceptCharset   `accept-charset` pada `<form>`, sebagai `Charset`
-+       Ditulis `acceptCharset = …`; atributnya diserialisasi sebagai `accept-charset`.
-+   entry .checked   `checked` pada `<input>`: sebuah `Presence`
-+   entry .disabled   `disabled` pada `<button>`, `<input>`, `<optgroup>`, `<option>`, `<select>` dan `<textarea>`: sebuah `Presence`
-+   entry .readonly   `readonly` pada `<input>` dan `<textarea>`: sebuah `Presence`
-+   entry .multiple   `multiple` pada `<select>`: sebuah `Presence`
-+   entry .selected   `selected` pada `<option>`: sebuah `Presence`
-+   entry .maxlength   `maxlength` pada `<input>`, sebagai `PositiveInt`
-+   entry .size   `size` pada `<input>` dan `<select>`, sebagai `PositiveInt`
-+   entry .sizeFont   `size` pada `<basefont>`, `<font>` dan `<hr>`: ukuran fon (`1` sampai `7`, atau `+1`) atau tinggi garis, sebagai `Size`
-+   entry .rows   `rows` pada `<textarea>`, sebagai `PositiveInt`
-+   entry .cols   `cols` pada `<textarea>`, sebagai `PositiveInt`
-+   entry .wrap   `wrap` pada `<textarea>`, sebagai `Wrap`
-+   entry .for   `for` pada `<label>`: id kontrol yang diberi label, sebagai `Id`
-+       Ditulis sebagai `` `for` = … `` karena `for` adalah kata kunci.
-+   entry .usemap   `usemap` pada `<img>`, `<input>` dan `<object>`: image map-nya, sebagai `Url`
-+   entry .ismap   `ismap` pada `<img>` dan `<input>`: sebuah `Presence`
-+   entry .longdesc   `longdesc` pada `<img>` dan `<iframe>`: URL deskripsi panjang, sebagai `Url`
-+   entry .shape   `shape` pada `<a>` dan `<area>`, sebagai `Shape`
-+   entry .coords   `coords` pada `<a>` dan `<area>`, sebagai `Coords`
-+   entry .nohref   `nohref` pada `<area>`: sebuah `Presence`
-+   entry .hreflang   `hreflang` pada `<a>` dan `<link>`, sebagai `Language`
-+   entry .charset   `charset` pada `<a>`, `<link>`, `<script>` dan `<meta>`, sebagai `Charset`
-+   entry .media   `media` pada `<link>` dan `<style>`, sebagai `MediaQueryList`
-+   entry .defer   `defer` pada `<script>`: sebuah `Presence`
-+   entry .language   `language` pada `<script>`: nama bahasa skrip, sebagai `Textual`
-+   entry .httpEquiv   `http-equiv` pada `<meta>`, sebagai `HttpEquiv`
-+       Ditulis `httpEquiv = …`; atributnya diserialisasi sebagai `http-equiv`.
-+   entry .content   `content` pada `<meta>`, sebagai `Textual`
-+   entry .scheme   `scheme` pada `<meta>`: skema yang menafsirkan `content`, sebagai `Textual`
-+   entry .cite   `cite` pada `<blockquote>`, `<del>`, `<ins>` dan `<q>`, sebagai `Url`
-+   entry .datetime   `datetime` pada `<del>` dan `<ins>`, sebagai `Datetime`
-+   entry .accesskey   `accesskey` pada `<a>`, `<area>`, `<button>`, `<input>`, `<label>`, `<legend>` dan `<textarea>`, sebagai `Textual`
-+   entry .tabindex   `tabindex` pada `<a>`, `<area>`, `<button>`, `<input>`, `<object>`, `<select>` dan `<textarea>`, sebagai `Integral`
-+   entry .profile   `profile` pada `<head>`: URL profil metadata, sebagai `Url`
-+   entry .version   `version` pada `<html>`: versi DTD, sebagai `Textual`
-+   entry .prompt   `prompt` pada `<isindex>`: teks prompt, sebagai `Textual`
-+   entry .xmlns   `xmlns` pada `<html>`: namespace XHTML, sebagai `Url`
-+   entry .label   `label` pada `<optgroup>` dan `<option>`, sebagai `Textual`
-+   entry .standby   `standby` pada `<object>`: teks yang ditampilkan selama pemuatan, sebagai `Textual`
-+   entry .classid   `classid` pada `<object>`: URL implementasi, sebagai `Url`
-+   entry .codebase   `codebase` pada `<applet>` dan `<object>`: URL dasar untuk `classid`, `data` dan `archive`, sebagai `Url`
-+   entry .codetype   `codetype` pada `<object>`: tipe MIME implementasi, sebagai `Mime`
-+   entry .archive   `archive` pada `<applet>` dan `<object>`: URL arsip, sebagai `Url`
-+   entry .declare   `declare` pada `<object>`: sebuah `Presence`
-+   entry .data   `data` pada `<object>`: URL sumber daya, sebagai `Url`
-+   entry .code   `code` pada `<applet>`: berkas kelas applet, sebagai `Textual`
-+   entry .mayscript   `mayscript` pada `<applet>`: sebuah `Presence`
-+   entry .object   `object` pada `<applet>`: applet terserialisasi, sebagai `Textual`
-+       Ditulis sebagai `` `object` = … `` karena `object` adalah kata kunci.
-+   entry .valuetype   `valuetype` pada `<param>`, sebagai `Valuetype`
-+   entry .frameborder   `frameborder` pada `<iframe>`: `0` atau `1`, sebagai `Integral`
-+   entry .scrolling   `scrolling` pada `<iframe>`: `yes`, `no` atau `auto`, sebagai `Textual`
-+   entry .marginheight   `marginheight` pada `<iframe>`, sebagai `PositiveInt`
-+   entry .marginwidth   `marginwidth` pada `<iframe>`, sebagai `PositiveInt`
-+   entry .summary   `summary` pada `<table>`: deskripsi untuk perenderan non-visual, sebagai `Textual`
-+   entry .border   `border` pada `<img>`, `<object>` dan `<table>`: lebar border, sebagai `PositiveInt`
-+   entry .cellpadding   `cellpadding` pada `<table>`, sebagai `PositiveInt`
-+   entry .cellspacing   `cellspacing` pada `<table>`, sebagai `PositiveInt`
-+   entry .frameTable   `frame` pada `<table>`: border luar yang digambar, sebagai `Frame`
-+   entry .rules   `rules` pada `<table>`: border dalam yang digambar, sebagai `Rules`
-+   entry .colspan   `colspan` pada `<td>` dan `<th>`, sebagai `PositiveInt`
-+   entry .rowspan   `rowspan` pada `<td>` dan `<th>`, sebagai `PositiveInt`
-+   entry .headers   `headers` pada `<td>` dan `<th>`: id sel-sel header, sebagai `Tokens`
-+   entry .abbr   `abbr` pada `<td>` dan `<th>`, sebagai `Textual`
-+   entry .axis   `axis` pada `<td>` dan `<th>`: kategori-kategori sel, sebagai `Textual`
-+   entry .scope   `scope` pada `<td>` dan `<th>`, sebagai `Scope`
-+   entry .valign   `valign` pada `<col>`, `<colgroup>`, `<tbody>`, `<td>`, `<tfoot>`, `<th>`, `<thead>` dan `<tr>`, sebagai `Valign`
-+   entry .char   `char` pada `<col>`, `<colgroup>`, `<tbody>`, `<td>`, `<tfoot>`, `<th>`, `<thead>` dan `<tr>`: karakter perataan, sebagai `Textual`
-+   entry .charoff   `charoff` pada elemen-elemen yang sama dengan `char`: offset ke karakter perataan, sebagai `Textual`
-+   entry .span   `span` pada `<col>` dan `<colgroup>`, sebagai `PositiveInt`
-+   entry .start   `start` pada `<ol>`, sebagai `PositiveInt`
-+   entry .compact   `compact` pada `<dir>`, `<dl>`, `<menu>`, `<ol>` dan `<ul>`: sebuah `Presence`
-+   entry .align   `align` pada caption, kolom, heading, `<div>`, `<p>`, `<hr>`, `<img>`, `<table>` dan bagian-bagiannya, dan lainnya, sebagai `Align`
-+       Pada `<applet>`, `<caption>`, `<col>`, `<colgroup>`, `<div>`, `<h1>` sampai `<h6>`,
-+       `<hr>`, `<iframe>`, `<img>`, `<input>`, `<legend>`, `<object>`, `<p>`, `<table>`,
-+       `<tbody>`, `<td>`, `<tfoot>`, `<th>`, `<thead>` dan `<tr>`.
-+   entry .bgcolor   `bgcolor` pada `<body>`, `<table>`, `<td>`, `<th>` dan `<tr>`, sebagai `Color`
-+   entry .background   `background` pada `<body>`: gambar latar belakang, sebagai `Url`
-+   entry .text   `text` pada `<body>`: warna teks, sebagai `Color`
-+   entry .link   `link` pada `<body>`: warna tautan yang belum dikunjungi, sebagai `Color`
-+   entry .vlink   `vlink` pada `<body>`: warna tautan yang sudah dikunjungi, sebagai `Color`
-+   entry .alink   `alink` pada `<body>`: warna tautan aktif, sebagai `Color`
-+   entry .color   `color` pada `<basefont>` dan `<font>`, sebagai `Color`
-+   entry .face   `face` pada `<basefont>` dan `<font>`: list keluarga fon, sebagai `Textual`
-+   entry .noshade   `noshade` pada `<hr>`: sebuah `Presence`
-+   entry .clear   `clear` pada `<br>`: float mana yang dilewati, sebagai `Clear`
-+   entry .width   `width` pada `<applet>`, `<col>`, `<colgroup>`, `<hr>`, `<iframe>`, `<img>`, `<object>`, `<pre>`, `<table>`, `<td>` dan `<th>`, sebagai `PositiveInt`
-+   entry .height   `height` pada `<applet>`, `<iframe>`, `<img>`, `<object>`, `<td>` dan `<th>`, sebagai `PositiveInt`
-+   entry .hspace   `hspace` pada `<applet>`, `<img>` dan `<object>`: margin horizontal, sebagai `PositiveInt`
-+   entry .vspace   `vspace` pada `<applet>`, `<img>` dan `<object>`: margin vertikal, sebagai `PositiveInt`
-+   entry .nowrap   `nowrap` pada `<td>` dan `<th>`: sebuah `Presence`
-+   entry #doctype   doctype HTML 4.01 Transitional, dengan identifier publiknya dan URL DTD loose
-
-@ 0 15 0 1f704b76b87e316404877888a2f0d39b
-+       "http://www.w3.org/TR/html4/loose.dtd">`, yang dibawa sebuah `Document[Html]` yang dimuat
-+       atau dibangun di bawah dialek ini.
-+   entry #Heading   `<h1>` sampai `<h6>`
-+   entry #Phrase   elemen frasa HTML 4: `<em>`, `<strong>`, `<dfn>`, `<code>`, `<samp>`, `<kbd>`, `<var>`, `<cite>`, `<abbr>` dan `<acronym>`
-+   entry #FontStyle   elemen gaya fon HTML 4: `<tt>`, `<i>`, `<b>`, `<u>`, `<s>`, `<strike>`, `<big>` dan `<small>`
-+   entry #Special   elemen inline khusus HTML 4: tautan, gambar, objek, fon, pemisah baris, skrip, map, kutipan, dan lainnya
-+       `<a>`, `<img>`, `<applet>`, `<object>`, `<font>`, `<basefont>`, `<br>`, `<script>`,
-+       `<map>`, `<q>`, `<sub>`, `<sup>`, `<span>`, `<bdo>` dan `<iframe>`.
-+   entry #FormCtrl   kontrol formulir HTML 4: `<input>`, `<select>`, `<textarea>`, `<label>` dan `<button>`
-+   entry #Inline   kategori konten inline: elemen frasa, gaya fon, khusus, dan kontrol formulir, serta teks
-+       Padanan HTML 4 untuk `Phrasing` milik WHATWG; mencakup `"#text"`.
-+   entry #Lists   elemen list: `<ul>`, `<ol>`, `<dir>` dan `<menu>`
-+   entry #Block   kategori konten tingkat blok
-+       Heading, list, `<p>`, `<pre>`, `<dl>`, `<div>`, `<noscript>`, `<blockquote>`, `<form>`,
-+       `<hr>`, `<table>`, `<fieldset>`, `<address>`, `<center>`, `<isindex>` dan
-
-@ 0 71 0 168b5f3e8e5e7fb9120c94ea5c5da44a
-+   entry #Flow   kategori konten alir: `#Block` atau `#Inline`
-+       Tipe untuk sepotong konten body: `Html of Flow`.
-+   entry #Metadata   apa yang boleh dimuat sebuah `<head>`: `<title>`, `<base>`, `<script>`, `<style>`, `<meta>`, `<link>` dan `<object>`
-+   entry #insertable   tag yang boleh disisipkan parser tanpa ditulis di antara sebuah tag dan anaknya
-+       Seperti `Whatwg#insertable`: `<head>`, `<body>`, `<tbody>`, `<tr>` dan `<colgroup>`.
-+   entry #infer   tag yang disisipkan di antara induk dan anak yang tidak dapat dimuat induk itu secara langsung
-+       Seperti `Whatwg#infer`; kontrak `Dom` yang dipanggil parser.
-+   entry #elements   setiap tag dialek ini, menurut namanya
-+   entry #entities   referensi karakter bernama HTML 4, menurut nama
-+       252 entitas dari DTD HTML 4; tambahan dari Living Standard tidak disertakan.
-+   entry #attributes   setiap atribut dialek ini, menurut namanya, dengan beberapa given untuk satu nama digabung
-+   entry #Html   elemen akar `<html>`, sebagai `honeycomb.Html`
-+       Alias lazy agar `import htmlDoms.html4Transitional.*` membawa `Html` ke dalam cakupan
-+       sebagai tag: `Html(Head(Title("x")), Body(P("y")))`.
-+   entry #A   `<a>`: hyperlink atau, dengan `name`, sebuah anchor; transparan
-+   entry #Abbr   `<abbr>`: singkatan, berisi konten inline
-+   entry #Acronym   `<acronym>`: akronim, berisi konten inline; tidak ada di Living Standard
-+   entry #Address   `<address>`: informasi kontak, berisi konten inline dan `<p>`
-+   entry #Applet   `<applet>`: applet Java, berisi `<param>` dan konten alir; usang di HTML 4
-+       Menerima `code`, `codebase`, `archive`, `object`, `alt`, `name`, `width`, `height`,
-+       `align`, `hspace`, `vspace` dan `mayscript`.
-+   entry #Area   `<area>`: wilayah sebuah image map; void
-+   entry #B   `<b>`: teks tebal, berisi konten inline
-+   entry #Base   `<base>`: URL dasar dokumen; void
-+   entry #Basefont   `<basefont>`: ukuran, warna, dan face fon dasar; void, usang di HTML 4
-+   entry #Bdo   `<bdo>`: teks dengan arah eksplisit, berisi konten inline
-+   entry #Big   `<big>`: teks yang lebih besar, berisi konten inline; tidak ada di Living Standard
-+   entry #Blockquote   `<blockquote>`: kutipan panjang, berisi konten alir
-+   entry #Body   `<body>`: konten dokumen, berisi konten alir; tertutup otomatis dan dapat disisipkan
-+       Menerima atribut presentasional `bgcolor`, `background`, `text`, `link`, `vlink` dan
-+       `alink`, serta `onload` dan `onunload`.
-+   entry #Br   `<br>`: pemisah baris; void; `clear` melewati float
-+   entry #Button   `<button>`: tombol, berisi konten alir; pembatas bagi elemen pemformatan
-+   entry #Caption   `<caption>`: keterangan tabel, berisi konten inline; sebuah pembatas
-+   entry #Center   `<center>`: konten alir yang diratakan ke tengah; usang di HTML 4, tidak ada di Living Standard
-+   entry #Cite   `<cite>`: kutipan rujukan, berisi konten inline
-+   entry #Code   `<code>`: kode komputer, berisi konten inline
-+   entry #Col   `<col>`: kolom tabel; void
-+   entry #Colgroup   `<colgroup>`: grup kolom, berisi `<col>`; spasi putih di antaranya, dapat disisipkan
-+   entry #Dd   `<dd>`: definisi di dalam `<dl>`, berisi konten alir; tertutup otomatis
-+   entry #Del   `<del>`: teks yang dihapus; transparan
-+   entry #Dfn   `<dfn>`: instans pendefinisi, berisi konten inline
-+   entry #Dir   `<dir>`: list direktori, berisi `<li>`; usang di HTML 4
-+       Hanya spasi putih di antara item-itemnya. Jangan dikacaukan dengan atribut `dir` atau enum
-+       `HDir`.
-+   entry #Div   `<div>`: wadah blok generik, berisi konten alir; `align` diizinkan
-+   entry #Dl   `<dl>`: list definisi, berisi `<dt>` dan `<dd>`; tertutup otomatis, spasi putih di antaranya
-+   entry #Dt   `<dt>`: istilah di dalam `<dl>`, berisi konten inline; tertutup otomatis
-+   entry #Em   `<em>`: penekanan, berisi konten inline
-+   entry #Fieldset   `<fieldset>`: grup kontrol: sebuah `<legend>` opsional lalu konten alir
-+   entry #Font   `<font>`: teks dengan `color`, `face` atau `size`, berisi konten inline; usang di HTML 4
-+   entry #Form   `<form>`: formulir, berisi konten alir
-+       Menerima `action`, `method`, `enctype`, `accept`, `accept-charset` (sebagai
-+       `acceptCharset`), `name`, `target`, `onsubmit` dan `onreset`.
-+   entry #H1   `<h1>`: heading tingkat pertama, berisi konten inline
-+   entry #H2   `<h2>`: heading tingkat kedua, berisi konten inline
-+   entry #H3   `<h3>`: heading tingkat ketiga, berisi konten inline
-+   entry #H4   `<h4>`: heading tingkat keempat, berisi konten inline
-+   entry #H5   `<h5>`: heading tingkat kelima, berisi konten inline
-+   entry #H6   `<h6>`: heading tingkat keenam, berisi konten inline
-+   entry #Head   `<head>`: metadata dokumen, berisi `#Metadata`; tertutup otomatis, dapat disisipkan, spasi putih di antaranya
-+   entry #Hr   `<hr>`: garis horizontal; void; menerima `align`, `noshade`, `size` dan `width`
-+   entry #I   `<i>`: teks miring, berisi konten inline
-+   entry #Iframe   `<iframe>`: frame inline, berisi konten alir sebagai cadangan
-+       Sebuah container dalam dialek ini, berbeda dengan `Whatwg#Iframe`. Menerima `src`,
-+       `name`, `longdesc`, `frameborder`, `scrolling`, `marginheight`, `marginwidth`, `width`,
-+       `height` dan `align`.
-+   entry #Img   `<img>`: gambar; void
-+       Menerima `src`, `alt`, `longdesc`, `name`, `usemap`, `ismap`, `width`, `height`,
-+       `border`, `align`, `hspace` dan `vspace`.
-+   entry #Input   `<input>`: kontrol formulir; tag void dengan prasetel untuk setiap `type` HTML 4
-
-@ 0 2 0 0dab3e92b2ccda361eb1bd776a4ba09c
-+         Sebuah `Tag.Void` yang `Topic`-nya adalah `"input"`. Setiap anggota memprasetel
-+         `type`; `Input.Checkbox(name = t"terms", checked = true)` adalah
-
-@ 0 54 0 12bb8dcd495f1c9811ee36145bedde21
-+   entry #Ins   `<ins>`: teks yang disisipkan; transparan
-+   entry #Isindex   `<isindex>`: prompt pencarian satu baris; void, usang di HTML 4
-+   entry #Kbd   `<kbd>`: input papan ketik, berisi konten inline
-+   entry #Label   `<label>`: keterangan sebuah kontrol, berisi konten inline
-+   entry #Legend   `<legend>`: keterangan sebuah `<fieldset>`, berisi konten inline
-+   entry #Li   `<li>`: item list, berisi konten alir; tertutup otomatis
-+   entry #Link   `<link>`: tautan ke sumber daya eksternal; void
-+   entry #Map   `<map>`: image map, berisi konten blok dan `<area>`
-+   entry #Menu   `<menu>`: list menu, berisi `<li>`; usang di HTML 4; spasi putih di antaranya
-+   entry #Meta   `<meta>`: metadata dokumen; void
-+   entry #Noframes   `<noframes>`: konten untuk agen tanpa frame, berisi konten alir
-+   entry #Noscript   `<noscript>`: konten untuk agen tanpa skrip, berisi konten alir
-+   entry #Object   `<object>`: objek tertanam, berisi `<param>` dan konten alir; sebuah pembatas
-+   entry #Ol   `<ol>`: list terurut, berisi `<li>`; spasi putih di antaranya; menerima `start`, `type` dan `compact`
-+   entry #Optgroup   `<optgroup>`: grup opsi, berisi `<option>`; tertutup otomatis, spasi putih di antaranya
-+   entry #Option   `<option>`: pilihan di dalam `<select>`, berisi teks; tertutup otomatis
-+       Membayangi `scala.Option` di dalam `import htmlDoms.html4Transitional.*`.
-+   entry #P   `<p>`: paragraf, berisi konten inline; tertutup otomatis
-+   entry #Param   `<param>`: parameter untuk `<object>` atau `<applet>`; void
-+   entry #Pre   `<pre>`: teks praformat, berisi konten inline; `width` diizinkan
-+   entry #Q   `<q>`: kutipan pendek, berisi konten inline
-+   entry #S   `<s>`: teks yang dicoret, berisi konten inline; usang di HTML 4
-+   entry #Samp   `<samp>`: contoh output, berisi konten inline
-+   entry #Script   `<script>`: skrip, berisi teks mentah
-+       `Html.Mode.Raw`: dibaca hingga `</script>` tanpa dekode entitas. Menerima `src`, `type`,
-+       `language`, `charset` dan `defer`.
-+   entry #Select   `<select>`: kontrol menu, berisi `<option>` dan `<optgroup>`; spasi putih di antaranya
-+   entry #Small   `<small>`: teks yang lebih kecil, berisi konten inline
-+   entry #Span   `<span>`: wadah inline generik
-+   entry #Strike   `<strike>`: teks yang dicoret, berisi konten inline; usang di HTML 4
-+   entry #Strong   `<strong>`: penekanan kuat, berisi konten inline
-+   entry #Style   `<style>`: CSS tertanam, berisi teks mentah; menerima `type` dan `media`
-+   entry #Sub   `<sub>`: subskrip, berisi konten inline
-+   entry #Sup   `<sup>`: superskrip, berisi konten inline
-+   entry #Table   `<table>`: tabel, berisi `<caption>`, `<colgroup>`, `<thead>`, `<tbody>` dan `<tfoot>`
-+       Hanya spasi putih di antara anak-anaknya, dan merupakan pembatas. Menerima `summary`,
-+       `border`, `cellpadding`, `cellspacing`, `frame` (sebagai `frameTable`), `rules`,
-+       `width`, `align` dan `bgcolor`.
-+   entry #Tbody   `<tbody>`: baris-baris badan, berisi `<tr>`; tertutup otomatis, dapat disisipkan, spasi putih di antaranya
-+   entry #Td   `<td>`: sel data, berisi konten alir; tertutup otomatis, sebuah pembatas
-+       Menerima `colspan`, `rowspan`, `headers`, `abbr`, `axis`, `scope`, `align`, `valign`,
-+       `char`, `charoff`, `bgcolor`, `width`, `height` dan `nowrap`.
-+   entry #Textarea   `<textarea>`: kontrol teks multibaris, berisi teks (`Html.Mode.Rcdata`)
-+       Menerima `name`, `rows`, `cols`, `wrap`, `readonly`, `disabled`, `accesskey`,
-+       `tabindex` dan handler `onfocus`, `onblur`, `onselect` dan `onchange`.
-+   entry #Tfoot   `<tfoot>`: baris-baris footer, berisi `<tr>`; tertutup otomatis, spasi putih di antaranya
-+   entry #Th   `<th>`: sel header, berisi konten alir; tertutup otomatis, sebuah pembatas; menerima apa yang diterima `<td>`
-+   entry #Thead   `<thead>`: baris-baris header, berisi `<tr>`; tertutup otomatis, spasi putih di antaranya
-+   entry #Title   `<title>`: judul dokumen, berisi teks (`Html.Mode.Rcdata`)
-+   entry #Tr   `<tr>`: baris tabel, berisi `<td>` dan `<th>`; tertutup otomatis, dapat disisipkan, spasi putih di antaranya
-+   entry #Tt   `<tt>`: teks teletype, berisi konten inline; tidak ada di Living Standard
-+   entry #U   `<u>`: teks bergaris bawah, berisi konten inline; usang di HTML 4
-+   entry #Ul   `<ul>`: list tak terurut, berisi `<li>`; spasi putih di antaranya; menerima `type` dan `compact`
-+   entry #Var   `<var>`: variabel, berisi konten inline
+@ 0 3 0 06709b35ff74444a10015ee48d66eb1e
++           Ditampilkan dalam huruf kecil. Masing-masing juga merupakan tag prasetel (`Track.Captions`),
++           yang merupakan cara lazim untuk menulisnya; enum ini tidak memiliki `Attributive`.
++       entry .showable   merender sebuah nilai sebagai namanya dalam huruf kecil

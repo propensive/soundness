@@ -1,6 +1,6 @@
 jiku 2 language
 
-@ 0 331 0 1381e8c803ea121115f05fc1053efd45
+@ 0 330 0 0df89d76003dc3db0804fb4bd7071672
 +       given dataRole: ("data-role" is Whatwg.Attribute on "div" | "span" of Whatwg.Textual) =
 +         Whatwg.attribute()
 +       ```
@@ -43,7 +43,7 @@ jiku 2 language
 +   entry .HashName   le marqueur de valeur d'`usemap` : une référence au nom d'une `<map>`, préfixée par `#`
 +   entry .Hidden   le marqueur de valeur de `hidden` : présent, ou `until-found`
 +   entry .HttpEquiv   le marqueur de valeur du `http-equiv` d'un `<meta>` : un nom de directive pragma
-+       L'enum `honeycomb.HttpEquiv` a les quatre directives, passées avec `.show`.
++       L'enum `Meta.HttpEquiv` a les quatre directives, passées avec `.show`.
 +   entry .Id   le marqueur de valeur d'`id`, et des attributs qui nomment un élément par son id
 +       `for`, `form`, `list`, `commandfor` et `popovertarget` prennent tous un `Id`.
 +       `Attributive.domId` accepte un `Name[DomId]` pour lui.
@@ -61,13 +61,12 @@ jiku 2 language
 +       `Attributive.int` accepte un `Int` pour lui.
 +   entry .ItemProp   le marqueur de valeur d'`itemprop` : des noms de propriétés microdata
 +   entry .Kind   le marqueur de valeur du `kind` d'un `<track>` : `subtitles`, `captions`, `descriptions`, `chapters` ou `metadata`
-+       L'objet `#Track` offre chaque genre sous forme de balise préréglée ; l'enum
-+       `honeycomb.Kind` a les valeurs.
++       L'objet `#Track` offre chaque genre sous forme de balise préréglée ; son enum `Kind` a les valeurs.
 +   entry .Language   le marqueur de valeur de `lang`, `hreflang` et `srclang` : une étiquette de langue BCP 47
 +   entry .Laziness   le marqueur de valeur de `loading` : `lazy` ou `eager`
 +   entry .MediaQueryList   le marqueur de valeur de `media` : une liste de requêtes média CSS
 +   entry .Method   le marqueur de valeur de `method` et de `formmethod` : `get`, `post` ou `dialog`
-+       L'enum `honeycomb.Method` a les trois valeurs, passées avec `.show`.
++       L'enum `Form.Method` a les trois valeurs, passées avec `.show`.
 +   entry .Minmax   le marqueur de valeur du `min` et du `max` d'un `<input>`, dont la forme dépend du type de l'input
 +   entry .MimeList   le marqueur de valeur d'`accept` : une liste de types MIME et d'extensions séparés par des virgules
 +   entry .Mime   le marqueur de valeur d'un type MIME unique : `type` sur `<a>`, `<link>`, `<embed>`, `<object>` et `<source>`
@@ -89,7 +88,7 @@ jiku 2 language
 +   entry .ReferrerPolicy   le marqueur de valeur de `referrerpolicy` : un nom de politique de référent
 +   entry .Regex   le marqueur de valeur du `pattern` d'un `<input>` : une expression régulière JavaScript
 +   entry .Sandbox   le marqueur de valeur du `sandbox` d'une `<iframe>` : des jetons `allow-…` séparés par des espaces
-+       L'enum `honeycomb.Sandbox` a les jetons, passés avec `.show`.
++       L'enum `Iframe.Sandbox` a les jetons, passés avec `.show`.
 +   entry .ScriptType   le marqueur de valeur du `type` d'un `<script>` : `module`, `importmap`, un type MIME, ou un type de bloc de données
 +   entry .Scripting   le marqueur de valeur d'un attribut de gestionnaire d'événements, qui prend un script plutôt que du texte
 +       Il n'existe délibérément pas d'`Attributive` pour `Text` le concernant : un gestionnaire
@@ -100,7 +99,7 @@ jiku 2 language
 +   entry .Shape   le marqueur de valeur du `shape` d'une `<area>` : `circle`, `default`, `poly` ou `rect`
 +   entry .Sizes   le marqueur de valeur du `sizes` d'un `<link rel="icon">` : `any` ou des jetons `WxH`
 +   entry .Softness   le marqueur de valeur du `wrap` d'un `<textarea>` : `soft` ou `hard`
-+       L'enum `honeycomb.Wrap` a les deux valeurs, passées avec `.show`.
++       L'enum `Textarea.Wrap` a les deux valeurs, passées avec `.show`.
 +   entry .SourceSizeList   le marqueur de valeur du `sizes` d'une `<img>` ou d'une `<source>`
 +   entry .Srcdoc   le marqueur de valeur du `srcdoc` d'une `<iframe>` : un document HTML entier, sous forme de texte
 +   entry .SrcSet   le marqueur de valeur de `srcset` : des sources d'images candidates avec leurs descripteurs
@@ -336,12 +335,17 @@ jiku 2 language
 +       veut la plupart du code pour un fragment de contenu de page, et `List[Html of Flow]`
 +       pour plusieurs.
 
-@ 0 134 0 09f8661ee9d51641197cf0e4ff4b9456
+@ 0 151 0 0627970ee7cffae41752adb619a882e5
 +     detail
 +         Un `Tag.Void` dont le `Topic` est `"area"`, prenant `alt`, `coords`, `shape`, `href`,
 +         `target`, `download`, `ping`, `rel` et `referrerpolicy`. Ses quatre membres
 +         préréglent l'attribut `shape`, de sorte qu'`Area.Rect` se sérialise en
 +         `<area shape="rect">`.
++     entry .Shape   les valeurs du `shape` d'une `<area>` : `Circle`, `Default`, `Poly` ou `Rect`
++       detail
++           Affichées en minuscules. Chacune est aussi une balise préréglée (`Area.Rect`), ce qui est
++           la façon habituelle d'en écrire une ; l'énumération n'a pas d'`Attributive`.
++       entry .showable   rend une valeur par son nom en minuscules
 +     entry .Default   une zone `shape="default"` : l'image entière
 +     entry .Rect   une zone `shape="rect"`, avec `coords` comme gauche, haut, droite, bas
 +     entry .Circle   une zone `shape="circle"`, avec `coords` comme x du centre, y du centre, rayon
@@ -403,6 +407,11 @@ jiku 2 language
 +   entry #Form   `<form>` : un formulaire, sur du contenu de flux
 +       Prend `action`, `method`, `enctype`, `accept-charset` (sous le nom `acceptCharset`),
 +       `autocomplete`, `name`, `novalidate` et `target`.
++     entry .Method   les valeurs du `method` d'un `<form>` : `Post`, `Get` ou `Dialog`
++       detail
++           Affichées en minuscules. Passées sous la forme `method = Form.Method.Post.show` avec
++           `attributives.textAttributive`, puisque l'énumération n'a pas d'`Attributive`.
++       entry .showable   rend une valeur par son nom en minuscules
 +   entry #H1   `<h1>` : un titre de premier rang, sur du contenu phrastique
 +   entry #H2   `<h2>` : un titre de deuxième rang, sur du contenu phrastique
 +   entry #H3   `<h3>` : un titre de troisième rang, sur du contenu phrastique
@@ -422,30 +431,38 @@ jiku 2 language
 +       `height`, `referrerpolicy` et `loading`. Il n'admet aucun enfant, mais n'est pas un
 +       élément vide : il se sérialise en `<iframe …></iframe>`, avec la balise fermante
 +       qu'exige la spécification.
++     entry .Sandbox   les jetons du `sandbox` d'une `<iframe>`
++       detail
++           `AllowForms`, `AllowPointerLock`, `AllowPopups`, `AllowPresentation`,
++           `AllowSameOrigin`, `AllowScripts` et `AllowTopNavigation`, affichés en kebab case
++           (`allow-forms`). L'attribut en prend plusieurs, séparés par des espaces, en `Whatwg.Sandbox` ;
++           l'énumération n'a pas d'`Attributive` : une liste est donc jointe et passée comme texte.
++       entry .showable   rend une valeur par son nom en kebab case
 +   entry #Img   `<img>` : une image ; vide
 +       Prend `src`, `alt`, `srcset`, `sizes`, `crossorigin`, `usemap`, `ismap`, `width`,
 +       `height`, `referrerpolicy`, `decoding`, `loading` et `fetchpriority`. `alt` se relit
 +       avec `img.alt` et `width` avec `img.width` (un `Optional[Int]`), grâce à
 +       `Unattributive`.
 
-@ 0 4 0 12257c989de90a8b045eca6dc52cad05
-+     detail
-+         `Html.Mode.Raw` : le contenu est lu jusqu'au premier `</script>` sans décoder les entités
-+         ni reconnaître les balises, et écrit tel quel. Prend `src`, `type`, `async`, `defer`,
-+         `nomodule`, `crossorigin`, `integrity`, `referrerpolicy`, `blocking` et `fetchpriority`.
+@ 0 1 0 0b72cedfc5ce16fe0b01d39d12821505
++     entry .Capture   les valeurs du `capture` d'un `<input type="file">` : `Environment` ou `User`
 
-@ 0 1 0 1181671653e858ad190c3cc319e7626e
-+   entry #Selectedcontent
-+     info
-+         `<selectedcontent>` : le contenu reflété de l'option choisie d'un `<select>`
-+         personnalisable ; vide
+% 1 1 0 0c5d121255950b4001839fe2d7e85bd1
 
-@ 2 5 0 009c6f888da3561b0d853fb8d558aad7
-+         ```scala
-+         import soundness.*
-+         import htmlDoms.whatwg
-+         import htmlDoms.whatwg.*
-+         import strategies.throwUnsafely
+@ 0 3 0 00add16fb13d90b909b70665dc4b190a
++           Affichées en minuscules. Le vocabulaire WHATWG ne déclare aucun attribut `capture` :
++           l'énumération n'est donc pour l'instant qu'un vocabulaire de noms.
++       entry .showable   rend une valeur par son nom en minuscules
+
+@ 0 1 0 1de9b7d00311652c088e3e4f9b25548f
++     entry .HttpEquiv   les valeurs du `http-equiv` d'un `<meta>` : `ContentSecurityPolicy`, `ContentType`, `DefaultStyle` ou `Refresh`
+
+% 1 1 0 0c92c660440723d20e2e2aa6b75ffb95
+
+@ 0 3 0 0fb8b12042555f51169ea8a1e68e38fe
++           Affichées en kebab case (`content-security-policy`). Passées sous la forme `.show` avec
++           `attributives.textAttributive`, puisque l'énumération n'a pas d'`Attributive`.
++       entry .showable   rend une valeur par son nom en kebab case
 
 @ 0 4 0 1adc05f4664031a50a9620fefdd67e7b
 +         t"""<svg><circle r="1"/></svg>""".read[Html of Flow]
@@ -470,6 +487,12 @@ jiku 2 language
 +       reconnue, de sorte que `<textarea><div>x</div></textarea>` se lit comme le texte
 +       `<div>x</div>`. Prend `name`, `rows`, `cols`, `wrap`, `placeholder`, `maxlength`,
 +       `minlength`, `required`, `readonly`, `disabled`, `dirname`, `form` et `autocomplete`.
++     entry .Wrap   les valeurs du `wrap` d'un `<textarea>` : `Soft` ou `Hard`
++       detail
++           Affichées en minuscules. L'attribut WHATWG est typé `Whatwg.Softness` et celui de HTML 4
++           `Html4Transitional.Wrap` (tout texte) ; l'énumération n'a pas d'`Attributive` : on la
++           passe donc sous la forme `.show`.
++       entry .showable   rend une valeur par son nom en minuscules
 +   entry #Tfoot   `<tfoot>` : les lignes de pied d'un tableau, sur `<tr>` ; à fermeture automatique, espaces entre eux
 +   entry #Th   `<th>` : une cellule d'en-tête, sur du contenu de flux ; à fermeture automatique, et une frontière
 +       Prend `colspan`, `rowspan`, `headers`, `scope` et `abbr`.
@@ -480,50 +503,29 @@ jiku 2 language
 +   entry #Tr   `<tr>` : une ligne de tableau, sur `<td>` et `<th>` ; à fermeture automatique, insérable, espaces entre eux
 +   entry #Track   `<track>` : une piste de texte synchronisée pour `<audio>` ou `<video>` ; une balise vide avec un préréglage pour chaque `kind`
 
-@ 0 28 0 058ee08e1b32b7ba1bf5fe0570cc274c
+@ 0 34 0 0f50ac868e93e03804f6c14f439df301
 +     detail
 +         Un `Tag.Void` dont le `Topic` est `"track"`, prenant `src`, `srclang`, `label`, `default`
 +         et `kind`. Chaque membre prérègle `kind`.
 
-@ 0 5 0 135aa4ff7b9582480f5db335defd6632
-+       Un attribut de ce dialecte est un `Attribute in Html4Transitional`, distinct de celui du
-+       WHATWG, de sorte qu'une balise d'un vocabulaire ne prend jamais les attributs de l'autre.
-+       L'analyseur reconnaît le doctype HTML 4, et `Html.Provenance(htmlDoms.html4Transitional)`
-+       est la métadonnée d'un document chargé sous ce dialecte. Les balises sont des
-+       `Tag.Container of "font" over
-+       Inline in Html4Transitional` et semblables.
-
-@ 0 1 0 02689810d361771b1965d07f24d0cf85
-+   entry .Color
-+     info
-+         `Whatwg.Color` : une valeur de couleur, telle que la prennent `bgcolor`, `text`, `link` et
-+         `color`
-
-@ 1 1 0 07f18f91355a50df1a89a25310a25beb
-+   entry .for
-+     info
-+         `for` sur `<label>` : l'identifiant du contrôle étiqueté, en `Id`
-
-@ 0 4 0 1b185d7a8c25ebf71c76479647c220cc
-+   entry .text
-+     info
-+         `text` sur `<body>` : la couleur du texte, en `Color`
-+   entry .link
-+     info
-+         `link` sur `<body>` : la couleur des liens non visités, en `Color`
-+   entry .vlink
-+     info
-+         `vlink` sur `<body>` : la couleur des liens visités, en `Color`
-+   entry .alink
-+     info
-+         `alink` sur `<body>` : la couleur des liens actifs, en `Color`
-
-@ 0 1 0 121dca3e5076083b00d7ed663cba0d5b
-+   entry #Basefont
-+     info
-+         `<basefont>` : la taille, la couleur et la police de base ; vide, obsolète en HTML 4
-
-@ 0 1 0 103d55085c1546a5147f6018a0bfbc14
-+   entry #Center
-+     info
-+         `<center>` : du contenu de flux centré ; obsolète en HTML 4, absent du Living Standard
+@ 0 20 0 0a366ae258ef5365081d249ec05b9f31
++     entry .Captions   `<track kind="captions">`
++     entry .Chapters   `<track kind="chapters">`
++     entry .Descriptions   `<track kind="descriptions">`
++     entry .Metadata   `<track kind="metadata">`
++     entry .Subtitles   `<track kind="subtitles">`
++     entry .Kind   les valeurs du `kind` d'un `<track>` : `Subtitles`, `Captions`, `Descriptions`, `Chapters` ou `Metadata`
++       detail
++           Affichées en minuscules. Chacune est aussi une balise préréglée (`Track.Captions`), ce qui
++           est la façon habituelle d'en écrire une ; l'énumération n'a pas d'`Attributive`.
++       entry .showable   rend une valeur par son nom en minuscules
++     entry .Topic   `"track"`
++     entry .Transport   `""` : aucun enfant
++     entry .Form   `Whatwg`
++   entry #U   `<u>` : une annotation non articulée, sur du contenu phrastique
++   entry #Ul   `<ul>` : une liste non ordonnée, sur des éléments `<li>` ; seulement des espaces entre eux
++   entry #Var   `<var>` : une variable, sur du contenu phrastique
++   entry #Video   `<video>` : une vidéo ; transparent, plus des enfants `<source>` et `<track>`
++       Prend `src`, `poster`, `crossorigin`, `preload`, `autoplay`, `playsinline`, `loop`,
++       `muted`, `controls`, `width` et `height`.
++   entry #Wbr   `<wbr>` : une possibilité de saut de ligne ; vide

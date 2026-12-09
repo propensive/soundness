@@ -1118,7 +1118,7 @@ entry .Whatwg   the WHATWG HTML Living Standard: its tags as a `Dom` value, and 
   entry .HashName   the value marker of `usemap`: a `#`-prefixed reference to a `<map>`'s name
   entry .Hidden   the value marker of `hidden`: present, or `until-found`
   entry .HttpEquiv   the value marker of a `<meta>`'s `http-equiv`: a pragma directive name
-      The `honeycomb.HttpEquiv` enum has the four directives, passed as `.show`.
+      The `Meta.HttpEquiv` enum has the four directives, passed as `.show`.
   entry .Id   the value marker of `id`, and of attributes which name one element by its id
       `for`, `form`, `list`, `commandfor` and `popovertarget` all take an `Id`.
       `Attributive.domId` accepts a `Name[DomId]` for it.
@@ -1136,13 +1136,12 @@ entry .Whatwg   the WHATWG HTML Living Standard: its tags as a `Dom` value, and 
       `Attributive.int` accepts an `Int` for it.
   entry .ItemProp   the value marker of `itemprop`: microdata property names
   entry .Kind   the value marker of a `<track>`'s `kind`: `subtitles`, `captions`, `descriptions`, `chapters` or `metadata`
-      The `#Track` object offers each kind as a preset tag; the `honeycomb.Kind` enum has the
-      values.
+      The `#Track` object offers each kind as a preset tag; its `Kind` enum has the values.
   entry .Language   the value marker of `lang`, `hreflang` and `srclang`: a BCP 47 language tag
   entry .Laziness   the value marker of `loading`: `lazy` or `eager`
   entry .MediaQueryList   the value marker of `media`: a CSS media query list
   entry .Method   the value marker of `method` and `formmethod`: `get`, `post` or `dialog`
-      The `honeycomb.Method` enum has the three values, passed as `.show`.
+      The `Form.Method` enum has the three values, passed as `.show`.
   entry .Minmax   the value marker of an `<input>`'s `min` and `max`, whose form depends on the input's type
   entry .MimeList   the value marker of `accept`: a comma-separated list of MIME types and extensions
   entry .Mime   the value marker of a single MIME type: `type` on `<a>`, `<link>`, `<embed>`, `<object>` and `<source>`
@@ -1164,7 +1163,7 @@ entry .Whatwg   the WHATWG HTML Living Standard: its tags as a `Dom` value, and 
   entry .ReferrerPolicy   the value marker of `referrerpolicy`: a referrer policy name
   entry .Regex   the value marker of an `<input>`'s `pattern`: a JavaScript regular expression
   entry .Sandbox   the value marker of an `<iframe>`'s `sandbox`: space-separated `allow-…` tokens
-      The `honeycomb.Sandbox` enum has the tokens, passed as `.show`.
+      The `Iframe.Sandbox` enum has the tokens, passed as `.show`.
   entry .ScriptType   the value marker of a `<script>`'s `type`: `module`, `importmap`, a MIME type, or a data block type
   entry .Scripting   the value marker of an event-handler attribute, which takes a script rather than text
       No `Attributive` for `Text` exists for it, deliberately: a handler is supplied as a
@@ -1174,7 +1173,7 @@ entry .Whatwg   the WHATWG HTML Living Standard: its tags as a `Dom` value, and 
   entry .Shape   the value marker of an `<area>`'s `shape`: `circle`, `default`, `poly` or `rect`
   entry .Sizes   the value marker of a `<link rel="icon">`'s `sizes`: `any` or `WxH` tokens
   entry .Softness   the value marker of a `<textarea>`'s `wrap`: `soft` or `hard`
-      The `honeycomb.Wrap` enum has the two values, passed as `.show`.
+      The `Textarea.Wrap` enum has the two values, passed as `.show`.
   entry .SourceSizeList   the value marker of an `<img>` or `<source>`'s `sizes`
   entry .Srcdoc   the value marker of an `<iframe>`'s `srcdoc`: a whole HTML document, as text
   entry .SrcSet   the value marker of `srcset`: candidate image sources with their descriptors
@@ -1466,6 +1465,11 @@ entry .Whatwg   the WHATWG HTML Living Standard: its tags as a `Dom` value, and 
         A `Tag.Void` whose `Topic` is `"area"`, taking `alt`, `coords`, `shape`, `href`,
         `target`, `download`, `ping`, `rel` and `referrerpolicy`. Its four members preset
         the `shape` attribute, so `Area.Rect` serializes as `<area shape="rect">`.
+    entry .Shape   the values of an `<area>`'s `shape`: `Circle`, `Default`, `Poly` or `Rect`
+      detail
+          Shown lowercase. Each is also a preset tag (`Area.Rect`), which is the usual way
+          to write one; the enum has no `Attributive`.
+      entry .showable   renders a value as its lowercase name
     entry .Default   a `shape="default"` area: the whole image
     entry .Rect   a `shape="rect"` area, with `coords` as left, top, right, bottom
     entry .Circle   a `shape="circle"` area, with `coords` as center x, center y, radius
@@ -1527,6 +1531,11 @@ entry .Whatwg   the WHATWG HTML Living Standard: its tags as a `Dom` value, and 
   entry #Form   `<form>`: a form, over flow content
       Takes `action`, `method`, `enctype`, `accept-charset` (as `acceptCharset`),
       `autocomplete`, `name`, `novalidate` and `target`.
+    entry .Method   the values of a `<form>`'s `method`: `Post`, `Get` or `Dialog`
+      detail
+          Shown lowercase. Passed as `method = Form.Method.Post.show` with
+          `attributives.textAttributive`, since the enum has no `Attributive`.
+      entry .showable   renders a value as its lowercase name
   entry #H1   `<h1>`: a heading of the first rank, over phrasing content
   entry #H2   `<h2>`: a heading of the second rank, over phrasing content
   entry #H3   `<h3>`: a heading of the third rank, over phrasing content
@@ -1545,6 +1554,13 @@ entry .Whatwg   the WHATWG HTML Living Standard: its tags as a `Dom` value, and 
       `height`, `referrerpolicy` and `loading`. It admits no children, but it is not a void
       element: it serializes as `<iframe …></iframe>`, with the end tag the specification
       requires.
+    entry .Sandbox   the tokens of an `<iframe>`'s `sandbox`
+      detail
+          `AllowForms`, `AllowPointerLock`, `AllowPopups`, `AllowPresentation`,
+          `AllowSameOrigin`, `AllowScripts` and `AllowTopNavigation`, shown in kebab case
+          (`allow-forms`). The attribute takes several, space-separated, as `Whatwg.Sandbox`;
+          the enum has no `Attributive`, so a list is joined and passed as text.
+      entry .showable   renders a value as its kebab-cased name
   entry #Img   `<img>`: an image; void
       Takes `src`, `alt`, `srcset`, `sizes`, `crossorigin`, `usemap`, `ismap`, `width`,
       `height`, `referrerpolicy`, `decoding`, `loading` and `fetchpriority`. `alt` is read
@@ -1571,6 +1587,11 @@ entry .Whatwg   the WHATWG HTML Living Standard: its tags as a `Dom` value, and 
         `pattern`, `size`, `maxlength`, `minlength`, `multiple`, `accept`, `alt`, `src`,
         `width`, `height`, `form`, `formaction` and its siblings, `dirname`, `popovertarget`
         and `popovertargetaction`.
+    entry .Capture   the values of an `<input type="file">`'s `capture`: `Environment` or `User`
+      detail
+          Shown lowercase. No `capture` attribute given is declared in the WHATWG vocabulary,
+          so the enum is currently only a vocabulary of names.
+      entry .showable   renders a value as its lowercase name
 
         ```scala
         import soundness.*
@@ -1660,6 +1681,11 @@ entry .Whatwg   the WHATWG HTML Living Standard: its tags as a `Dom` value, and 
         `<meta name="viewport">` back as `Meta.Viewport`. Unlike `#Area`, `#Input`,
         `#Link` and `#Track`, this object does not fix its `Topic`, `Transport` and
         `Form` type members.
+    entry .HttpEquiv   the values of a `<meta>`'s `http-equiv`: `ContentSecurityPolicy`, `ContentType`, `DefaultStyle` or `Refresh`
+      detail
+          Shown in kebab case (`content-security-policy`). Passed as `.show` with
+          `attributives.textAttributive`, since the enum has no `Attributive`.
+      entry .showable   renders a value as its kebab-cased name
     entry .ApplicationName   `<meta name="application-name">`
     entry .Author   `<meta name="author">`
     entry .Description   `<meta name="description">`
@@ -1754,6 +1780,12 @@ entry .Whatwg   the WHATWG HTML Living Standard: its tags as a `Dom` value, and 
       `<textarea><div>x</div></textarea>` reads as the text `<div>x</div>`. Takes `name`,
       `rows`, `cols`, `wrap`, `placeholder`, `maxlength`, `minlength`, `required`,
       `readonly`, `disabled`, `dirname`, `form` and `autocomplete`.
+    entry .Wrap   the values of a `<textarea>`'s `wrap`: `Soft` or `Hard`
+      detail
+          Shown lowercase. The WHATWG attribute is typed `Whatwg.Softness` and the HTML 4 one
+          `Html4Transitional.Wrap` (any text); the enum has no `Attributive`, so it is passed
+          as `.show`.
+      entry .showable   renders a value as its lowercase name
   entry #Tfoot   `<tfoot>`: a table's footer rows, over `<tr>`; autoclosing, whitespace between
   entry #Th   `<th>`: a header cell, over flow content; autoclosing, and a boundary
       Takes `colspan`, `rowspan`, `headers`, `scope` and `abbr`.
@@ -1771,6 +1803,11 @@ entry .Whatwg   the WHATWG HTML Living Standard: its tags as a `Dom` value, and 
     entry .Descriptions   `<track kind="descriptions">`
     entry .Metadata   `<track kind="metadata">`
     entry .Subtitles   `<track kind="subtitles">`
+    entry .Kind   the values of a `<track>`'s `kind`: `Subtitles`, `Captions`, `Descriptions`, `Chapters` or `Metadata`
+      detail
+          Shown lowercase. Each is also a preset tag (`Track.Captions`), which is the usual
+          way to write one; the enum has no `Attributive`.
+      entry .showable   renders a value as its lowercase name
     entry .Topic   `"track"`
     entry .Transport   `""`: no children
     entry .Form   `Whatwg`
@@ -2586,12 +2623,6 @@ entry .Autocomplete   the values of `autocomplete`: `On` or `Off`
       `Attributive` of its own.
   entry .showable   renders a value as its lowercase name
 
-entry .Capture   the values of an `<input type="file">`'s `capture`: `Environment` or `User`
-  detail
-      Shown lowercase. No `capture` attribute given is declared in the WHATWG vocabulary,
-      so the enum is currently only a vocabulary of names.
-  entry .showable   renders a value as its lowercase name
-
 entry .Crossorigin   the values of `crossorigin`: `UseCredentials` or `Anonymous`
   detail
       Shown in kebab case, `use-credentials` and `anonymous`. The attribute is typed
@@ -2607,24 +2638,6 @@ entry .HDir   the values of `dir`: `Ltr`, `Rtl` or `Auto`
       leave room for the HTML 4 `<dir>` tag and other libraries' `Dir`.
   entry .showable   renders a value as its lowercase name
   entry .attributive   an `HDir` as a `Whatwg.Dir` attribute value
-
-entry .HttpEquiv   the values of a `<meta>`'s `http-equiv`: `ContentSecurityPolicy`, `ContentType`, `DefaultStyle` or `Refresh`
-  detail
-      Shown in kebab case (`content-security-policy`). Passed as `.show` with
-      `attributives.textAttributive`, since the enum has no `Attributive`.
-  entry .showable   renders a value as its kebab-cased name
-
-entry .Kind   the values of a `<track>`'s `kind`: `Subtitles`, `Captions`, `Descriptions`, `Chapters` or `Metadata`
-  detail
-      Shown lowercase. `Whatwg.Track` offers each as a preset tag (`Track.Captions`), which
-      is the usual way to write one; the enum has no `Attributive`.
-  entry .showable   renders a value as its lowercase name
-
-entry .Method   the values of a `<form>`'s `method`: `Post`, `Get` or `Dialog`
-  detail
-      Shown lowercase. Passed as `method = Method.Post.show` with
-      `attributives.textAttributive`, since the enum has no `Attributive`.
-  entry .showable   renders a value as its lowercase name
 
 entry .Preload   the values of `preload`: `None`, `Metadata` or `Auto`
   detail
@@ -2648,20 +2661,6 @@ entry .Rev   the HTML 4 reverse link types of `rev`, from `Alternate` to `Bookma
       shown lowercase. `rev` exists only in `Html4Transitional`.
   entry .showable   renders a value as its lowercase name
 
-entry .Sandbox   the tokens of an `<iframe>`'s `sandbox`
-  detail
-      `AllowForms`, `AllowPointerLock`, `AllowPopups`, `AllowPresentation`,
-      `AllowSameOrigin`, `AllowScripts` and `AllowTopNavigation`, shown in kebab case
-      (`allow-forms`). The attribute takes several, space-separated, as `Whatwg.Sandbox`;
-      the enum has no `Attributive`, so a list is joined and passed as text.
-  entry .showable   renders a value as its kebab-cased name
-
-entry .Shape   the values of an `<area>`'s `shape`: `Circle`, `Default`, `Poly` or `Rect`
-  detail
-      Shown lowercase. `Whatwg.Area` offers each as a preset tag; the enum has no
-      `Attributive`.
-  entry .showable   renders a value as its lowercase name
-
 entry .Target   the values of `target`: a named context, or `Self`, `Blank`, `Parent` or `Top`
   detail
       `Target.Browse(name)` is a named browsing context, shown as the name; the four
@@ -2670,9 +2669,3 @@ entry .Target   the values of `target`: a named context, or `Self`, `Blank`, `Pa
       with `attributives.textAttributive` in scope.
   entry .showable   renders a value as its keyword or its context name
 
-entry .Wrap   the values of a `<textarea>`'s `wrap`: `Soft` or `Hard`
-  detail
-      Shown lowercase. The WHATWG attribute is typed `Whatwg.Softness` and the HTML 4 one
-      `Html4Transitional.Wrap` (any text); the enum has no `Attributive`, so it is passed
-      as `.show`.
-  entry .showable   renders a value as its lowercase name

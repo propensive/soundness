@@ -34,9 +34,9 @@ package soundness
 
 export
   honeycomb
-  . { Attribute, Attribution, Attributive, Autocomplete, Capture, Crossorigin, Dom, h, HDir,
-      Html, html, Html4Transitional, HttpEquiv, Kind, Method, Preload, Rel, Renderable, Rev,
-      Sandbox, Shape, ClassList, Tag, Target, Unattributive, Whatwg, Wrap }
+  . { Attribute, Attribution, Attributive, Autocomplete, Crossorigin, Dom, h, HDir, Html, html,
+      Html4Transitional, Preload, Rel, Renderable, Rev, ClassList, Tag, Target, Unattributive,
+      Whatwg }
 
 package htmlDoms:
   export honeycomb.htmlDoms.whatwg

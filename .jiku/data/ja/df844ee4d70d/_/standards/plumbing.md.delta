@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 8 0 04144387835bffe00b5562200691ae16
++ `flare assess plumbing` がそれらを見つける。
++ `.pyrocosm/flare/config.tel` の規則 `plumbing` は、モデル、下の基準とその重み、そしてルーブリックとしてのこのファイルを名指しする。flare は構文木から候補となる定義を集め、モデルにバッチで基準に答えさせ、それぞれの判定を BinTEL として `refs/notes/flare-assess/plumbing` の下の git notes に記録する。
++ 定義はその*所在*、すなわちパス、それを囲む定義、シグネチャによって識別され、行によって識別されることはない。そしてその判定は正規化されたテキストのダイジェストをキーとするので、定義は、そのテキスト、このルーブリック、基準、モデルが変わらない限り一度だけ判定される。
++ `make plumbing` がそれを実行し、`flare assess plumbing --show HEAD` はコミットについて記録された順位を印字する。
+
+@ 0 6 0 1c86c77b7413df9e122e93401cf01785
++ row  手作業での `Option` から `Optional` への変換  `.optional`
++ row  `try … catch` から `Optional` への変換  `safely`
++ row  標準ライブラリのコレクションに届くための `Universal.cast`  `List.stdlib` のような、コレクションの `stdlib`
++ row  0 始まりと 1 始まりの添字の間の入れ替え  `.z`、`.u`、`.n0`、`.n1`
++ row  六つのアトマイザーにコピーされた同じ `tag(out, char) = out.append(char.toByte)`  `Scribe[Byte]` に対する一つの拡張メソッド
++ row  `given Conversion[Int, Expression] = int => Number(int.toDouble)`  `Expression.apply(Int)` または `Decodable`
+
+% 0 1 0 1d3d42bfc3e8c0df14e72ce547bd3dcf

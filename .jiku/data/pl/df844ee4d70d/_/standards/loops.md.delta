@@ -1,0 +1,32 @@
+jiku 2 language
+
+@ 0 9 0 1fe7faedeb25135a16fd2ea3dbe97cb4
++ column  Odbiorca
++ column  Do przekształcenia
++ column  Dlaczego nie
++ row  zamrożona `Array[element]^{}`, `Data`  tak
++ row  `Sequence`, `Text`, `IndexedSeq`, `Map`, `Set`  tak
++ row  `List`, `Chain`  za dysasymptotycznym potwierdzeniem
++ row  mutowalna `scala.Array`  nie  brak instancji `Countable` lub `Applicable`
++ row  varargs `Seq` (parametr klasy; powtarzany parametr metody jest `List`)  nie  brak instancji `Countable` lub `Applicable`
++ row  `IndexedSeq`, którego elementy niosą zdolności  nie  instancja `Countable` jest wolna od przechwytywania, a zdolność nie może do niej trafić
+
+@ 0 7 0 032257bb471503541b42dead1e8cd2f2
++ Implementacje dostarczają szybki rdzeń – `update def advance(): Boolean`, które przesuwa i
++ materializuje element w `var`, oraz `def current: element`, zwykły odczyt – a całą resztę
++ dziedziczą. Leniwe kombinatory (`map`, `filter`, `sweep`, `keep`, `skip`, `zip`, `indexed`,
++ `trace`, `excerpt`, `batched`, `distinct`, `concat`, `flatMap`) konsumują swojego odbiorcę i
++ zwracają świeży iterator, którego zbiór przechwyceń nazywa lambdę, więc lambda przechwytująca
++ wartość na wyłączność czyni na wyłączność także wynik; `flatMap` przyjmuje lambdę zwracającą
++ *kolekcję* (`Traversable`), nigdy iterator.
+
+@ 0 8 0 0e4ac7615cd3c51919013c120352c5e9
++ Składowe rozszerzające rozwiązują się na markowanej liczbie porządkowej: `i.n0`, `i.next`,
++ `i.within(ys)` i pozostałe działają na `Ordinal in xs.type` bez rzutowania w górę, a `i + 1`
++ oraz `i - j` przechodzą przez givens generyczne względem marki w obiekcie towarzyszącym
++ `Ordinal` (wynik jest zwykłym `Ordinal`, ponieważ arytmetyka opuszcza udowodniony zakres).
++ Rzutowanie w górę `(i: Ordinal).n0` nie jest już nigdzie potrzebne. To, co sprawia, że to
++ działa, znajduje się w `denominative.internal`: każde rozszerzenie inline poszerza tam swojego
++ odbiorcę wymazanym rzutowaniem (`Universal.cast[Int](ordinal)`), ponieważ mechanizm rozwijania
++ nie potrafi ponownie otypować gołego ani opatrzonego adnotacją odbiorcy względem marki, gdy
++ wywołanie przekracza jednostkę kompilacji. Tej dyscypliny należy przestrzegać, dodając nowe.

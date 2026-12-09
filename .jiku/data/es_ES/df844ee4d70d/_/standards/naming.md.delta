@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 5 0 11f8270e670b5c6f18dd5b6660e05103
++ Este documento define los significados canónicos de los métodos de factoría e inicialización con
++ nombre que se usan de forma coherente en todo el código. Para saber *por qué* los nombres se eligen
++ como se eligen —métodos que forman frases, parámetros de tipo con palabras completas y unicidad en
++ todo el espacio de nombres—, véanse [nombres](../philosophy/naming.md) y
++ [prosa elegante](../philosophy/elegant-prose.md).
+
+@ 0 4 0 0484e717210618ea092088ebe3303f15
++ Se usa solo como método de instancia que estrecha un tipo a una forma parametrizada con un tipo
++ fantasma, `X of Y`. El cuerpo es siempre una conversión forzada (`Universal.cast`), y el tipo de
++ retorno es literalmente `this.type of topic`. Estos métodos son privados de sus paquetes
++ respectivos.

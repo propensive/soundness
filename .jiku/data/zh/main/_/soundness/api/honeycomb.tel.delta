@@ -1,6 +1,6 @@
 jiku 2 language
 
-@ 0 328 0 191acbedb9f5ed59155a5e6848f1f448
+@ 0 327 0 0b0a53f0d33859950aa3c8b91cf4fd54
 +   entry .globalAttribute   为在所有元素上都有效的属性生成 given
 +       `globalAttribute["title", Textual]()` 构建一个没有元素集合、`global` 为 true 的 `"title" is Attribute of Textual in Whatwg`，因此它 `targets` 每个元素。
 +       规范中的全局属性（`id`、`class`、`style`、`title`、`lang`、`dir`、`hidden`、`tabindex`、`accesskey` 等）都用它定义。
@@ -33,7 +33,7 @@ jiku 2 language
 +   entry .HashName   `usemap` 的值标记：以 `#` 为前缀、对 `<map>` 名称的引用
 +   entry .Hidden   `hidden` 的值标记：存在，或 `until-found`
 +   entry .HttpEquiv   `<meta>` 的 `http-equiv` 的值标记：pragma 指令名
-+       `honeycomb.HttpEquiv` 枚举有这四个指令，以 `.show` 传入。
++       `Meta.HttpEquiv` 枚举有这四个指令，以 `.show` 传入。
 +   entry .Id   `id` 以及按 id 指名某个元素的属性的值标记
 +       `for`、`form`、`list`、`commandfor` 和 `popovertarget` 都接受 `Id`。
 +       `Attributive.domId` 为它接受 `Name[DomId]`。
@@ -49,12 +49,12 @@ jiku 2 language
 +       `Attributive.int` 为它接受 `Int`。
 +   entry .ItemProp   `itemprop` 的值标记：微数据属性名
 +   entry .Kind   `<track>` 的 `kind` 的值标记：`subtitles`、`captions`、`descriptions`、`chapters` 或 `metadata`
-+       `#Track` 对象将每种类型作为预设标签提供；`honeycomb.Kind` 枚举有这些值。
++       `#Track` 对象将每种类型作为预设标签提供；它的 `Kind` 枚举有这些值。
 +   entry .Language   `lang`、`hreflang` 和 `srclang` 的值标记：BCP 47 语言标签
 +   entry .Laziness   `loading` 的值标记：`lazy` 或 `eager`
 +   entry .MediaQueryList   `media` 的值标记：CSS 媒体查询列表
 +   entry .Method   `method` 和 `formmethod` 的值标记：`get`、`post` 或 `dialog`
-+       `honeycomb.Method` 枚举有这三个值，以 `.show` 传入。
++       `Form.Method` 枚举有这三个值，以 `.show` 传入。
 +   entry .Minmax   `<input>` 的 `min` 和 `max` 的值标记，其形式取决于输入的类型
 +   entry .MimeList   `accept` 的值标记：逗号分隔的 MIME 类型和扩展名列表
 +   entry .Mime   单个 MIME 类型的值标记：`<a>`、`<link>`、`<embed>`、`<object>` 和 `<source>` 上的 `type`
@@ -74,7 +74,7 @@ jiku 2 language
 +   entry .ReferrerPolicy   `referrerpolicy` 的值标记：referrer 策略名
 +   entry .Regex   `<input>` 的 `pattern` 的值标记：JavaScript 正则表达式
 +   entry .Sandbox   `<iframe>` 的 `sandbox` 的值标记：空格分隔的 `allow-…` 令牌
-+       `honeycomb.Sandbox` 枚举有这些令牌，以 `.show` 传入。
++       `Iframe.Sandbox` 枚举有这些令牌，以 `.show` 传入。
 +   entry .ScriptType   `<script>` 的 `type` 的值标记：`module`、`importmap`、MIME 类型或数据块类型
 +   entry .Scripting   事件处理属性的值标记，它接受脚本而不是文本
 +       刻意地不存在针对 `Text` 的 `Attributive`：处理函数以带类型的脚本值提供，例如 querencia 的外部 DOM 表达式，脚本库为其提供 `Attributive to Whatwg.Scripting`。
@@ -82,7 +82,7 @@ jiku 2 language
 +   entry .Shape   `<area>` 的 `shape` 的值标记：`circle`、`default`、`poly` 或 `rect`
 +   entry .Sizes   `<link rel="icon">` 的 `sizes` 的值标记：`any` 或 `WxH` 令牌
 +   entry .Softness   `<textarea>` 的 `wrap` 的值标记：`soft` 或 `hard`
-+       `honeycomb.Wrap` 枚举有这两个值，以 `.show` 传入。
++       `Textarea.Wrap` 枚举有这两个值，以 `.show` 传入。
 +   entry .SourceSizeList   `<img>` 或 `<source>` 的 `sizes` 的值标记
 +   entry .Srcdoc   `<iframe>` 的 `srcdoc` 的值标记：作为文本的完整 HTML 文档
 +   entry .SrcSet   `srcset` 的值标记：候选图像源及其描述符
@@ -296,69 +296,119 @@ jiku 2 language
 +       每个标题、每个短语元素、分节元素，以及块级元素（`<address>`、`<blockquote>`、`<details>`、`<dialog>`、`<div>`、`<dl>`、`<fieldset>`、`<figure>`、`<footer>`、`<form>`、`<header>`、`<hr>`、`<main>`、`<menu>`、`<ol>`、`<p>`、`<pre>`、`<table>`、`<ul>`、`<search>`）。
 +       `Html of Flow` 是大多数代码表示一段页面内容所需的类型，多段则用 `List[Html of Flow]`。
 
-@ 0 7 0 1c1c60c582b199b601341bdd21a76bc5
+@ 0 12 0 007692e593602c0e14e6ed6807b1c1fc
 +         `Topic` 为 `"area"` 的 `Tag.Void`，接受 `alt`、`coords`、`shape`、`href`、`target`、`download`、`ping`、`rel` 和 `referrerpolicy`。
 +         它的四个成员预设了 `shape` 属性，因此 `Area.Rect` 序列化为 `<area shape="rect">`。
++     entry .Shape   `<area>` 的 `shape` 的取值：`Circle`、`Default`、`Poly` 或 `Rect`
++       detail
++           以小写显示。每个值同时也是一个预设标签（`Area.Rect`），这是通常的
++           写法；这个枚举没有 `Attributive`。
++       entry .showable   把值渲染为它的小写名称
 +     entry .Default   `shape="default"` 区域：整幅图像
 +     entry .Rect   `shape="rect"` 区域，`coords` 为左、上、右、下
 +     entry .Circle   `shape="circle"` 区域，`coords` 为圆心 x、圆心 y、半径
 +     entry .Poly   `shape="poly"` 区域，`coords` 为顶点坐标对的列表
 
-@ 0 58 0 0744f0a96f0202a31ca32a6d5dfe19fd
-+   entry #Meter   `<meter>`：已知范围内的标量度量，包含短语内容
-+       接受 `value`、`min`、`max`、`low`、`high` 和 `optimum`，每个都是 `Decimal`。
-+   entry #Nav   `<nav>`：导航链接，包含流内容
-+   entry #Noscript   `<noscript>`：脚本关闭时的后备内容；透明的，另加 `<link>`、`<style>` 和 `<meta>` 子项
-+       在 `<body>` 中，它接受其父元素所接受的内容。规范在 `<head>` 中只允许 `<link>`、`<style>` 和
-+       `<meta>`，而 `<head>` 本来也不接受其他内容；无论该元素在哪里，这三者都被接受。
-+   entry #Object   `<object>`：外部资源；透明的，带有 `data`、`type`、`name`、`form`、`width` 和 `height`
-+       对格式化元素而言是边界标签。
-+   entry #Ol   `<ol>`：有序列表，包含 `<li>` 元素；它们之间只能有空白
-+       接受 `reversed`、`start` 和 `type`。
-+   entry #Optgroup   `<optgroup>`：带有 `<legend>` 的一组 `<option>`；自动闭合，其间只能有空白
-+       接受 `disabled` 和 `label`。
-+   entry #Option   `<option>`：`<select>` 或 `<datalist>` 中的选项，包含文本；自动闭合
-+       接受 `disabled`、`label`、`selected` 和 `value`。
-+       在 `import htmlDoms.whatwg.*` 之内会遮蔽 `scala.Option`，这又是一个优先使用 `Optional` 的理由。
-+   entry #Output   `<output>`：计算的结果，包含短语内容；`for` 指名其输入
-+   entry #P   `<p>`：段落，包含短语内容；自动闭合
-+       正是自动闭合使 `<p>one<p>two` 解析为两个段落；`P(Div(…))` 无法编译，因为 `<div>` 不是短语内容。
-+   entry #Picture   `<picture>`：带有备选 `<source>` 的图像，包含 `<source>` 和 `<img>`；其间只能有空白
-+   entry #Pre   `<pre>`：预格式化文本，包含短语内容
-+       其中的空白由序列化器保留，而在其他地方缩进格式可能会重排空白。
-+   entry #Progress   `<progress>`：任务完成度，包含短语内容；`value` 和 `max`
-+   entry #Q   `<q>`：行内引用，包含短语内容；`cite` 给出其来源
-+   entry #Rp   `<rp>`：ruby 注音的后备括号，包含文本；自动闭合
-+   entry #Rt   `<rt>`：ruby 注音，包含短语内容；自动闭合
-+   entry #Ruby   `<ruby>`：带 ruby 注音的文本，包含短语内容以及 `<rt>` 和 `<rp>`
-+   entry #S   `<s>`：不再准确的文本，包含短语内容
-+   entry #Samp   `<samp>`：示例输出，包含短语内容
-+   entry #Script   `<script>`：脚本，包含原始文本
-+       `Html.Mode.Raw`：内容读到第一个 `</script>` 为止，不解码实体、不识别标签，并按原样写出。
-+       接受 `src`、`type`、`async`、`defer`、`nomodule`、`crossorigin`、`integrity`、`referrerpolicy`、`blocking` 和 `fetchpriority`。
-+   entry #Search   `<search>`：搜索表单或控件组，包含流内容
-+   entry #Section   `<section>`：通用分节，包含流内容
-+   entry #Select   `<select>`：下拉控件，包含 `<option>`、`<optgroup>`、`<hr>`、`<button>` 和 `<noscript>`
-+       子项之间只能有空白。
-+       接受 `name`、`multiple`、`size`、`disabled`、`required`、`form` 和 `autocomplete`。
-+   entry #Selectedcontent   `<selectedcontent>`：可定制 `<select>` 所选选项的镜像内容；空标签
-+   entry #Slot   `<slot>`：影子树插入点；透明的，带有 `name`
-+   entry #Small   `<small>`：旁注和附属细则，包含短语内容
-+   entry #Source   `<source>`：媒体或图像源；空标签
-+       接受 `src`、`type`、`srcset`、`sizes`、`media`、`width` 和 `height`。
-+   entry #Span   `<span>`：通用短语容器
-+   entry #Strong   `<strong>`：重要性强，包含短语内容
-+   entry #Style   `<style>`：嵌入的 CSS，包含原始文本
-+       `Html.Mode.Raw`：`Style(".a { color: red }")` 按原样写出其文本，不做实体编码，解析器也不做任何解码。
-+       接受 `media` 和 `blocking`。
-+   entry #Sub   `<sub>`：下标，包含短语内容
-+   entry #Summary   `<summary>`：`<details>` 的说明，包含短语内容或一个标题
-+   entry #Sup   `<sup>`：上标，包含短语内容
-+   entry #Svg   `<svg>`：SVG 内容，对 HTML 而言是外来的
-+       外来标签：其子项是 `Html.Element.foreign` 节点，解析器为其中的任何标签构建这种节点，保留属性的大小写并接受 `<![CDATA[…]]>`。
+@ 0 89 0 14cd6d1e317eed001157656f90cf4fed
++   entry #Article   `<article>`：自成一体的作品，包含流内容
++   entry #Aside   `<aside>`：附带内容，包含流内容
++   entry #Audio   `<audio>`：声音；透明的，另加 `<source>` 和 `<track>` 子项
++       接受 `src`、`crossorigin`、`preload`、`autoplay`、`loop`、`muted` 和 `controls`。
++       规范中其子项取决于 `src` 是否存在的规则不是类型：两种形式都能编译。
++   entry #B   `<b>`：引人注意但不增加重要性的文本，包含短语内容
++   entry #Base   `<base>`：文档基础 URL 和默认链接目标；空标签，位于 `<head>` 中
++       接受 `href` 和 `target`；规范要求至少有一个，这一点未强制。
++   entry #Bdi   `<bdi>`：为双向格式化而隔离的文本，包含短语内容
++   entry #Bdo   `<bdo>`：具有显式方向的文本，包含短语内容；`dir` 是必需的
++   entry #Blockquote   `<blockquote>`：引用的段落，包含流内容；`cite` 给出其来源
++   entry #Body   `<body>`：文档的内容，包含流内容
++       自动闭合且可插入：解析器在作为整个文档读取的内容周围补上它，并在输入结束时闭合它。
++   entry #Br   `<br>`：换行；空标签
++   entry #Button   `<button>`：按钮，包含短语内容
++       边界标签：解析器不允许在其外部打开的格式化元素延续到其内部。
++       接受 `type`、`disabled`、`form`、`formaction`、`formenctype`、`formmethod`、`formnovalidate`、`formtarget`、`name`、`value`、`command`、`commandfor`、`popovertarget` 和 `popovertargetaction`。
++   entry #Canvas   `<canvas>`：可编写脚本的位图；透明的，因此可容纳后备内容
 +       接受 `width` 和 `height`。
++   entry #Caption   `<caption>`：表格的标题，包含流内容；是 `<table>` 的第一个子项
++   entry #Cite   `<cite>`：作品的标题，包含短语内容
++   entry #Code   `<code>`：一段计算机代码，包含短语内容
++   entry #Col   `<col>`：表格列；空标签，位于 `<colgroup>` 内；`span` 覆盖多列
++   entry #Colgroup   `<colgroup>`：一组列，包含 `<col>` 元素
++       其子项之间只能出现空白（`Html.Mode.Whitespace`），并且它是可插入的，因此直接出现在 `<table>` 中的 `<col>` 会获得一个。
++   entry #Data   `<data>`：带有机器可读 `value` 的内容，包含短语内容
++   entry #Datalist   `<datalist>`：`<input list=…>` 的预定义选项，包含短语内容和 `<option>`
++   entry #Dd   `<dd>`：`<dl>` 中的描述，包含流内容；自动闭合
++   entry #Del   `<del>`：被删除的文本；透明的，带有 `cite` 和 `datetime`
++   entry #Details   `<details>`：展开控件：一个 `<summary>`，然后是流内容
++       接受 `open` 和 `name`，后者将多个组合为互斥手风琴。
++   entry #Dfn   `<dfn>`：术语的定义实例，包含短语内容
++   entry #Dialog   `<dialog>`：对话框，包含流内容；接受 `open` 和 `closedby`
++   entry #Div   `<div>`：通用容器，包含流内容
++   entry #Dl   `<dl>`：描述列表，包含 `<dt>`、`<dd>` 和 `<div>` 组
++       其子项之间只能出现空白，并且它会自动闭合。
++   entry #Dt   `<dt>`：`<dl>` 中的术语，包含流内容；自动闭合
++   entry #Em   `<em>`：重读强调，包含短语内容
++   entry #Embed   `<embed>`：外部应用程序或交互内容；空标签
++       接受 `src`、`type`、`width` 和 `height`。
++   entry #Fieldset   `<fieldset>`：一组表单控件：一个可选的 `<legend>`，然后是流内容
++       接受 `disabled`、`form` 和 `name`。
++   entry #Figcaption   `<figcaption>`：插图的说明文字，包含流内容
++   entry #Figure   `<figure>`：带有可选 `<figcaption>` 的自成一体的内容，包含流内容
++   entry #Footer   `<footer>`：其最近祖先分节的页脚，包含流内容
++   entry #Form   `<form>`：表单，包含流内容
++       接受 `action`、`method`、`enctype`、`accept-charset`（写作 `acceptCharset`）、`autocomplete`、`name`、`novalidate` 和 `target`。
++     entry .Method   `<form>` 的 `method` 的取值：`Post`、`Get` 或 `Dialog`
++       detail
++           以小写显示。以 `method = Form.Method.Post.show` 传入，并需要
++           `attributives.textAttributive`，因为这个枚举没有 `Attributive`。
++       entry .showable   把值渲染为它的小写名称
++   entry #H1   `<h1>`：一级标题，包含短语内容
++   entry #H2   `<h2>`：二级标题，包含短语内容
++   entry #H3   `<h3>`：三级标题，包含短语内容
++   entry #H4   `<h4>`：四级标题，包含短语内容
++   entry #H5   `<h5>`：五级标题，包含短语内容
++   entry #H6   `<h6>`：六级标题，包含短语内容
++   entry #Head   `<head>`：文档的元数据，包含 `#Metadata` 内容
++       其子项之间只能出现空白；它会自动闭合，并且是可插入的，因此出现在文档开头的 `<title>` 会被包上一个 `<head>`。
++   entry #Header   `<header>`：其最近祖先分节的介绍性内容，包含流内容；自动闭合
++   entry #Hgroup   `<hgroup>`：带有副标题的标题，包含 `<p>` 以及 `<h1>` 到 `<h6>`
++   entry #Hr   `<hr>`：主题分隔；空标签
++   entry #I   `<i>`：以另一种语气表达的文本，包含短语内容
++   entry #Iframe   `<iframe>`：嵌套的浏览上下文，没有内容
++       接受 `src`、`srcdoc`、`name`、`sandbox`、`allow`、`allowfullscreen`、`width`、`height`、`referrerpolicy` 和 `loading`。
++       它不接受子项，但不是空元素：它序列化为 `<iframe …></iframe>`，带有规范要求的结束标签。
++     entry .Sandbox   `<iframe>` 的 `sandbox` 的令牌
++       detail
++           `AllowForms`、`AllowPointerLock`、`AllowPopups`、`AllowPresentation`、
++           `AllowSameOrigin`、`AllowScripts` 和 `AllowTopNavigation`，以 kebab 形式显示
++           （`allow-forms`）。该属性接受以空格分隔的多个令牌，类型为 `Whatwg.Sandbox`；
++           这个枚举没有 `Attributive`，因此要把列表连接起来，作为文本传入。
++       entry .showable   把值渲染为它的 kebab 形式名称
++   entry #Img   `<img>`：图像；空标签
++       接受 `src`、`alt`、`srcset`、`sizes`、`crossorigin`、`usemap`、`ismap`、`width`、`height`、`referrerpolicy`、`decoding`、`loading` 和 `fetchpriority`。
++       通过 `Unattributive`，`alt` 用 `img.alt` 读回，`width` 用 `img.width` 读回（一个 `Optional[Int]`）。
 
-@ 0 26 0 013902ab6ca477ab02b8b5d721bf9736
+@ 0 1 0 0b72cedfc5ce16fe0b01d39d12821505
++     entry .Capture   `<input type="file">` 的 `capture` 的取值：`Environment` 或 `User`
+
+% 1 1 0 0c5d121255950b4001839fe2d7e85bd1
+
+@ 0 3 0 00add16fb13d90b909b70665dc4b190a
++           以小写显示。WHATWG 词汇表中没有声明任何 `capture` 属性 given，
++           因此这个枚举目前只是一组名称的词汇。
++       entry .showable   把值渲染为它的小写名称
+
+@ 0 1 0 1de9b7d00311652c088e3e4f9b25548f
++     entry .HttpEquiv   `<meta>` 的 `http-equiv` 的取值：`ContentSecurityPolicy`、`ContentType`、`DefaultStyle` 或 `Refresh`
+
+% 1 1 0 0c92c660440723d20e2e2aa6b75ffb95
+
+@ 0 3 0 0fb8b12042555f51169ea8a1e68e38fe
++           以 kebab 形式显示（`content-security-policy`）。以 `.show` 传入，并需要
++           `attributives.textAttributive`，因为这个枚举没有 `Attributive`。
++       entry .showable   把值渲染为它的 kebab 形式名称
+
+@ 0 32 0 14806d34430082d80382f11c781ad3c6
 +   entry #Table   `<table>`：表格，包含 `<caption>`、`<colgroup>`、`<thead>`、`<tbody>` 和 `<tfoot>`
 +       子项之间只能有空白，且对格式化元素而言是边界。
 +       直接交给 `Table(…)` 的 `<tr>` 无法编译；而解析器则会推断出 `<tbody>`（`#infer`），因此 `<table><tr>…` 读作 `Table(Tbody(Tr(…)))`。
@@ -372,6 +422,12 @@ jiku 2 language
 +   entry #Textarea   `<textarea>`：多行文本控件，包含文本
 +       `Html.Mode.Rcdata`：其内容中的实体会被解码，但不识别任何标签，因此 `<textarea><div>x</div></textarea>` 读作文本 `<div>x</div>`。
 +       接受 `name`、`rows`、`cols`、`wrap`、`placeholder`、`maxlength`、`minlength`、`required`、`readonly`、`disabled`、`dirname`、`form` 和 `autocomplete`。
++     entry .Wrap   `<textarea>` 的 `wrap` 的取值：`Soft` 或 `Hard`
++       detail
++           以小写显示。WHATWG 属性的类型是 `Whatwg.Softness`，而 HTML 4 的属性的类型是
++           `Html4Transitional.Wrap`（任意文本）；这个枚举没有 `Attributive`，因此
++           以 `.show` 传入。
++       entry .showable   把值渲染为它的小写名称
 +   entry #Tfoot   `<tfoot>`：表格的页脚行，包含 `<tr>`；自动闭合，其间只能有空白
 +   entry #Th   `<th>`：表头单元格，包含流内容；自动闭合，且是边界
 +       接受 `colspan`、`rowspan`、`headers`、`scope` 和 `abbr`。
@@ -382,240 +438,12 @@ jiku 2 language
 +   entry #Tr   `<tr>`：表格行，包含 `<td>` 和 `<th>`；自动闭合、可插入，其间只能有空白
 +   entry #Track   `<track>`：`<audio>` 或 `<video>` 的定时文本轨道；为每种 `kind` 都带有预设的空标签
 
-@ 0 5 0 135aa4ff7b9582480f5db335defd6632
-+       这个方言的属性是 `Attribute in Html4Transitional`，有别于 WHATWG 的属性，因此一种词汇表的标签绝不会接受另一种词汇表的属性。
-+       解析器能识别 HTML 4 文档类型声明，而 `Html.Provenance(htmlDoms.html4Transitional)` 是在它之下加载的文档的元数据。
-+       标签的类型形如 `Tag.Container of "font" over Inline in Html4Transitional`。
+@ 0 1 0 192764fe7b28d18e1417311fa703576c
++     entry .Kind   `<track>` 的 `kind` 的取值：`Subtitles`、`Captions`、`Descriptions`、`Chapters` 或 `Metadata`
 
-@ 0 7 0 0d4a14eed12a66ef12d17963bd7ea130
-+   entry .Attribute   `honeycomb.Attribute in Html4Transitional`：这个方言的属性
-+   entry .attribute   为这个方言中在具名元素上有效的属性生成 given
-+       与 `Whatwg.attribute` 相同，但类型为 `in Html4Transitional`：`attribute["bgcolor", "body" | "table", Color]()`。
-+   entry .globalAttribute   为这个方言中在所有元素上都有效的属性生成 given
-+       与 `Whatwg.globalAttribute` 相同，但类型为 `in Html4Transitional`。
-+   entry .Color   `Whatwg.Color`：颜色值，`bgcolor`、`text`、`link` 和 `color` 接受它
+% 1 1 0 0797e3afb429560d1082da656c6c4c52
 
-@ 0 238 0 0ef93e4016fde43d0b6299becb9103e8
-+   entry .Align   `align` 的值标记：`left`、`center`、`right` 或 `justify`；接受任意文本
-+   entry .Charset   `charset` 和 `accept-charset` 的值标记：字符编码名称；接受任意文本
-+   entry .Clear   `<br>` 的 `clear` 的值标记：`left`、`right`、`all` 或 `none`；接受任意文本
-+   entry .Frame   `<table>` 的 `frame` 的值标记：要绘制边框的哪几边；接受任意文本
-+   entry .Rules   `<table>` 的 `rules` 的值标记：要绘制哪些内边框；接受任意文本
-+   entry .Scope   单元格的 `scope` 的值标记：`row`、`col`、`rowgroup` 或 `colgroup`；接受任意文本
-+   entry .Script   内在事件处理函数的值标记：`Whatwg.Scripting`，普通文本不满足它
-+       `onclick = t"…"` 是刻意设计成无法编译的：处理函数是一个类型化的脚本值，由某个脚本库为它提供 `Attributive to Whatwg.Scripting`。
-+   entry .Size   `<font>`、`<basefont>` 或 `<hr>` 的 `size` 的值标记；接受任意文本
-+   entry .Valign   `valign` 的值标记：`top`、`middle`、`bottom` 或 `baseline`；接受任意文本
-+   entry .Valuetype   `<param>` 的 `valuetype` 的值标记：`data`、`ref` 或 `object`；接受任意文本
-+   entry .Wrap   `<textarea>` 的 `wrap` 的值标记；接受任意文本
-+   entry .id   所有元素上的 `id`，作为 `Id`
-+   entry .class   所有元素上的 `class`，作为 `CssClassList`
-+   entry .style   所有元素 上的 `style`，作为 `Css`
-+   entry .title   所有元素 上的 `title`，作为 `Textual`
-+   entry .lang   所有元素 上的 `lang`，作为 `Language`
-+   entry .dir   所有元素 上的 `dir`，作为 `Dir`
-+   entry .onclick   所有元素 上的 `onclick`，作为 `Script`
-+   entry .ondblclick   所有元素 上的 `ondblclick`，作为 `Script`
-+   entry .onmousedown   所有元素 上的 `onmousedown`，作为 `Script`
-+   entry .onmouseup   所有元素 上的 `onmouseup`，作为 `Script`
-+   entry .onmouseover   所有元素 上的 `onmouseover`，作为 `Script`
-+   entry .onmousemove   所有元素 上的 `onmousemove`，作为 `Script`
-+   entry .onmouseout   所有元素 上的 `onmouseout`，作为 `Script`
-+   entry .onkeypress   所有元素 上的 `onkeypress`，作为 `Script`
-+   entry .onkeydown   所有元素 上的 `onkeydown`，作为 `Script`
-+   entry .onkeyup   所有元素 上的 `onkeyup`，作为 `Script`
-+   entry .onload   `<body>` 和 `<frameset>` 上的 `onload`，作为 `Script`
-+   entry .onunload   `<body>` 和 `<frameset>` 上的 `onunload`，作为 `Script`
-+   entry .onfocus   `<a>`、`<area>`、`<label>`、`<input>`、`<select>`、`<textarea>` 和 `<button>` 上的 `onfocus`，作为 `Script`
-+   entry .onblur   `<a>`、`<area>`、`<label>`、`<input>`、`<select>`、`<textarea>` 和 `<button>` 上的 `onblur`，作为 `Script`
-+   entry .onsubmit   `<form>` 上的 `onsubmit`，作为 `Script`
-+   entry .onreset   `<form>` 上的 `onreset`，作为 `Script`
-+   entry .onchange   `<input>`、`<select>` 和 `<textarea>` 上的 `onchange`，作为 `Script`
-+   entry .onselect   `<input>` 和 `<textarea>` 上的 `onselect`，作为 `Script`
-+   entry .href   `<a>`、`<area>`、`<base>` 和 `<link>` 上的 `href`，作为 `Url`
-+   entry .src   `<img>`、`<input>`、`<script>` 和 `<iframe>` 上的 `src`，作为 `Url`
-+   entry .alt   `<applet>`、`<area>`、`<img>` 和 `<input>` 上的 `alt`，作为 `Textual`
-+   entry .type   `<a>`、`<link>`、`<object>`、`<param>`、`<script>`、`<style>`、`<input>` 和 `<button>` 上的 `type`，作为 `Mime`
-+       写作 `` `type` = … ``，因为 `type` 是关键字；`<input>` 的类型通常改用 `#Input` 的预设来选择。
-+   entry .typeOl   `<ol>`、`<ul>` 和 `<li>` 上的 `type`：列表标记的样式，作为 `OlType`
-+   entry .name   `<a>`、`<applet>`、`<button>`、`<form>`、`<iframe>`、`<img>`、`<input>`、`<map>`、`<meta>`、`<object>`、`<param>`、`<select>` 和 `<textarea>` 上的 `name`
-+       类型为 `Name`。
-+       `<a name=…>` 是 HTML 4 的锚点，Living Standard 用 `id` 取代了它。
-+   entry .value   `<input>`、`<option>`、`<param>` 和 `<button>` 上的 `value`，作为 `Textual`
-+   entry .valueLi   `<li>` 上的 `value`：列表项的编号，作为 `PositiveInt`
-+   entry .rel   `<a>` 和 `<link>` 上的 `rel`，作为 `Tokens`
-+   entry .rev   `<a>` 和 `<link>` 上的 `rev`：反向链接类型，作为 `Tokens`
-+       `honeycomb.Rev` 枚举包含 HTML 4 的链接类型，以 `.show` 传入。
-+   entry .target   `<a>`、`<area>`、`<base>`、`<form>` 和 `<link>` 上的 `target`，作为 `Target`
-+   entry .action   `<form>` 上的 `action`，作为 `Url`
-+   entry .method   `<form>` 上的 `method`，作为 `Method`
-+   entry .enctype   `<form>` 上的 `enctype`，作为 `Enctype`
-+   entry .accept   `<form>` 和 `<input>` 上的 `accept`，作为 `MimeList`
-+   entry .acceptCharset   `<form>` 上的 `accept-charset`，作为 `Charset`
-+       写作 `acceptCharset = …`；该属性序列化为 `accept-charset`。
-+   entry .checked   `<input>` 上的 `checked`：`Presence`
-+   entry .disabled   `<button>`、`<input>`、`<optgroup>`、`<option>`、`<select>` 和 `<textarea>` 上的 `disabled`：`Presence`
-+   entry .readonly   `<input>` 和 `<textarea>` 上的 `readonly`：`Presence`
-+   entry .multiple   `<select>` 上的 `multiple`：`Presence`
-+   entry .selected   `<option>` 上的 `selected`：`Presence`
-+   entry .maxlength   `<input>` 上的 `maxlength`，作为 `PositiveInt`
-+   entry .size   `<input>` 和 `<select>` 上的 `size`，作为 `PositiveInt`
-+   entry .sizeFont   `<basefont>`、`<font>` 和 `<hr>` 上的 `size`：字号（`1` 到 `7`，或 `+1`）或水平线的高度，作为 `Size`
-+   entry .rows   `<textarea>` 上的 `rows`，作为 `PositiveInt`
-+   entry .cols   `<textarea>` 上的 `cols`，作为 `PositiveInt`
-+   entry .wrap   `<textarea>` 上的 `wrap`，作为 `Wrap`
-+   entry .for   `<label>` 上的 `for`：所标注控件的 id，作为 `Id`
-+       写作 `` `for` = … ``，因为 `for` 是关键字。
-+   entry .usemap   `<img>`、`<input>` 和 `<object>` 上的 `usemap`：图像映射，作为 `Url`
-+   entry .ismap   `<img>` 和 `<input>` 上的 `ismap`：`Presence`
-+   entry .longdesc   `<img>` 和 `<iframe>` 上的 `longdesc`：详细描述的 URL，作为 `Url`
-+   entry .shape   `<a>` 和 `<area>` 上的 `shape`，作为 `Shape`
-+   entry .coords   `<a>` 和 `<area>` 上的 `coords`，作为 `Coords`
-+   entry .nohref   `<area>` 上的 `nohref`：`Presence`
-+   entry .hreflang   `<a>` 和 `<link>` 上的 `hreflang`，作为 `Language`
-+   entry .charset   `<a>`、`<link>`、`<script>` 和 `<meta>` 上的 `charset`，作为 `Charset`
-+   entry .media   `<link>` 和 `<style>` 上的 `media`，作为 `MediaQueryList`
-+   entry .defer   `<script>` 上的 `defer`：`Presence`
-+   entry .language   `<script>` 上的 `language`：脚本语言的名称，作为 `Textual`
-+   entry .httpEquiv   `<meta>` 上的 `http-equiv`，作为 `HttpEquiv`
-+       写作 `httpEquiv = …`；该属性序列化为 `http-equiv`。
-+   entry .content   `<meta>` 上的 `content`，作为 `Textual`
-+   entry .scheme   `<meta>` 上的 `scheme`：解释 `content` 的方案，作为 `Textual`
-+   entry .cite   `<blockquote>`、`<del>`、`<ins>` 和 `<q>` 上的 `cite`，作为 `Url`
-+   entry .datetime   `<del>` 和 `<ins>` 上的 `datetime`，作为 `Datetime`
-+   entry .accesskey   `<a>`、`<area>`、`<button>`、`<input>`、`<label>`、`<legend>` 和 `<textarea>` 上的 `accesskey`，作为 `Textual`
-+   entry .tabindex   `<a>`、`<area>`、`<button>`、`<input>`、`<object>`、`<select>` 和 `<textarea>` 上的 `tabindex`，作为 `Integral`
-+   entry .profile   `<head>` 上的 `profile`：元数据配置文件的 URL，作为 `Url`
-+   entry .version   `<html>` 上的 `version`：DTD 版本，作为 `Textual`
-+   entry .prompt   `<isindex>` 上的 `prompt`：提示文本，作为 `Textual`
-+   entry .xmlns   `<html>` 上的 `xmlns`：XHTML 命名空间，作为 `Url`
-+   entry .label   `<optgroup>` 和 `<option>` 上的 `label`，作为 `Textual`
-+   entry .standby   `<object>` 上的 `standby`：加载时显示的文本，作为 `Textual`
-+   entry .classid   `<object>` 上的 `classid`：实现的 URL，作为 `Url`
-+   entry .codebase   `<applet>` 和 `<object>` 上的 `codebase`：`classid`、`data` 和 `archive` 的基础 URL，作为 `Url`
-+   entry .codetype   `<object>` 上的 `codetype`：实现的 MIME 类型，作为 `Mime`
-+   entry .archive   `<applet>` 和 `<object>` 上的 `archive`：归档的 URL，作为 `Url`
-+   entry .declare   `<object>` 上的 `declare`：`Presence`
-+   entry .data   `<object>` 上的 `data`：资源的 URL，作为 `Url`
-+   entry .code   `<applet>` 上的 `code`：applet 的类文件，作为 `Textual`
-+   entry .mayscript   `<applet>` 上的 `mayscript`：`Presence`
-+   entry .object   `<applet>` 上的 `object`：序列化的 applet，作为 `Textual`
-+       写作 `` `object` = … ``，因为 `object` 是关键字。
-+   entry .valuetype   `<param>` 上的 `valuetype`，作为 `Valuetype`
-+   entry .frameborder   `<iframe>` 上的 `frameborder`：`0` 或 `1`，作为 `Integral`
-+   entry .scrolling   `<iframe>` 上的 `scrolling`：`yes`、`no` 或 `auto`，作为 `Textual`
-+   entry .marginheight   `<iframe>` 上的 `marginheight`，作为 `PositiveInt`
-+   entry .marginwidth   `<iframe>` 上的 `marginwidth`，作为 `PositiveInt`
-+   entry .summary   `<table>` 上的 `summary`：供非视觉呈现使用的描述，作为 `Textual`
-+   entry .border   `<img>`、`<object>` 和 `<table>` 上的 `border`：边框宽度，作为 `PositiveInt`
-+   entry .cellpadding   `<table>` 上的 `cellpadding`，作为 `PositiveInt`
-+   entry .cellspacing   `<table>` 上的 `cellspacing`，作为 `PositiveInt`
-+   entry .frameTable   `<table>` 上的 `frame`：要绘制哪些外边框，作为 `Frame`
-+   entry .rules   `<table>` 上的 `rules`：要绘制哪些内边框，作为 `Rules`
-+   entry .colspan   `<td>` 和 `<th>` 上的 `colspan`，作为 `PositiveInt`
-+   entry .rowspan   `<td>` 和 `<th>` 上的 `rowspan`，作为 `PositiveInt`
-+   entry .headers   `<td>` 和 `<th>` 上的 `headers`：表头单元格的 id，作为 `Tokens`
-+   entry .abbr   `<td>` 和 `<th>` 上的 `abbr`，作为 `Textual`
-+   entry .axis   `<td>` 和 `<th>` 上的 `axis`：单元格的类别，作为 `Textual`
-+   entry .scope   `<td>` 和 `<th>` 上的 `scope`，作为 `Scope`
-+   entry .valign   `<col>`、`<colgroup>`、`<tbody>`、`<td>`、`<tfoot>`、`<th>`、`<thead>` 和 `<tr>` 上的 `valign`，作为 `Valign`
-+   entry .char   `<col>`、`<colgroup>`、`<tbody>`、`<td>`、`<tfoot>`、`<th>`、`<thead>` 和 `<tr>` 上的 `char`：对齐字符，作为 `Textual`
-+   entry .charoff   与 `char` 相同的元素上的 `charoff`：到对齐字符的偏移量，作为 `Textual`
-+   entry .span   `<col>` 和 `<colgroup>` 上的 `span`，作为 `PositiveInt`
-+   entry .start   `<ol>` 上的 `start`，作为 `PositiveInt`
-+   entry .compact   `<dir>`、`<dl>`、`<menu>`、`<ol>` 和 `<ul>` 上的 `compact`：`Presence`
-+   entry .align   表格标题、列、各级标题、`<div>`、`<p>`、`<hr>`、`<img>`、`<table>` 及其各部分等元素上的 `align`，作为 `Align`
-+       适用于 `<applet>`、`<caption>`、`<col>`、`<colgroup>`、`<div>`、`<h1>` 到 `<h6>`、`<hr>`、`<iframe>`、`<img>`、`<input>`、`<legend>`、`<object>`、`<p>`、`<table>`、`<tbody>`、`<td>`、`<tfoot>`、`<th>`、`<thead>` 和 `<tr>`。
-+   entry .bgcolor   `<body>`、`<table>`、`<td>`、`<th>` 和 `<tr>` 上的 `bgcolor`，作为 `Color`
-+   entry .background   `<body>` 上的 `background`：背景图像，作为 `Url`
-+   entry .text   `<body>` 上的 `text`：文本颜色，作为 `Color`
-+   entry .link   `<body>` 上的 `link`：未访问链接的颜色，作为 `Color`
-+   entry .vlink   `<body>` 上的 `vlink`：已访问链接的颜色，作为 `Color`
-+   entry .alink   `<body>` 上的 `alink`：活动链接的颜色，作为 `Color`
-+   entry .color   `<basefont>` 和 `<font>` 上的 `color`，作为 `Color`
-+   entry .face   `<basefont>` 和 `<font>` 上的 `face`：字体族列表，作为 `Textual`
-+   entry .noshade   `<hr>` 上的 `noshade`：`Presence`
-+   entry .clear   `<br>` 上的 `clear`：要越过哪些浮动元素，作为 `Clear`
-+   entry .width   `<applet>`、`<col>`、`<colgroup>`、`<hr>`、`<iframe>`、`<img>`、`<object>`、`<pre>`、`<table>`、`<td>` 和 `<th>` 上的 `width`，作为 `PositiveInt`
-+   entry .height   `<applet>`、`<iframe>`、`<img>`、`<object>`、`<td>` 和 `<th>` 上的 `height`，作为 `PositiveInt`
-+   entry .hspace   `<applet>`、`<img>` 和 `<object>` 上的 `hspace`：水平边距，作为 `PositiveInt`
-+   entry .vspace   `<applet>`、`<img>` 和 `<object>` 上的 `vspace`：垂直边距，作为 `PositiveInt`
-+   entry .nowrap   `<td>` 和 `<th>` 上的 `nowrap`：`Presence`
-+   entry #doctype   HTML 4.01 Transitional 文档类型声明，带有其公共标识符和宽松 DTD 的 URL
-+       `<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">`，在这个方言之下加载或构建的 `Document[Html]` 携带它。
-+   entry #Heading   `<h1>` 到 `<h6>`
-+   entry #Phrase   HTML 4 的短语元素：`<em>`、`<strong>`、`<dfn>`、`<code>`、`<samp>`、`<kbd>`、`<var>`、`<cite>`、`<abbr>` 和 `<acronym>`
-+   entry #FontStyle   HTML 4 的字体样式元素：`<tt>`、`<i>`、`<b>`、`<u>`、`<s>`、`<strike>`、`<big>` 和 `<small>`
-+   entry #Special   HTML 4 的特殊行内元素：链接、图像、对象、字体、换行、脚本、映射、引用等
-+       `<a>`、`<img>`、`<applet>`、`<object>`、`<font>`、`<basefont>`、`<br>`、`<script>`、`<map>`、`<q>`、`<sub>`、`<sup>`、`<span>`、`<bdo>` 和 `<iframe>`。
-+   entry #FormCtrl   HTML 4 的表单控件：`<input>`、`<select>`、`<textarea>`、`<label>` 和 `<button>`
-+   entry #Inline   行内内容类别：短语、字体样式、特殊和表单控件元素，以及文本
-+       WHATWG 的 `Phrasing` 在 HTML 4 中的对应物；包括 `"#text"`。
-+   entry #Lists   列表元素：`<ul>`、`<ol>`、`<dir>` 和 `<menu>`
-+   entry #Block   块级内容类别
-+       标题、列表、`<p>`、`<pre>`、`<dl>`、`<div>`、`<noscript>`、`<blockquote>`、`<form>`、`<hr>`、`<table>`、`<fieldset>`、`<address>`、`<center>`、`<isindex>` 和 `<noframes>`。
-+   entry #Flow   流内容类别：`#Block` 或 `#Inline`
-+       正文内容片段的类型：`Html of Flow`。
-+   entry #Metadata   `<head>` 可以包含的内容：`<title>`、`<base>`、`<script>`、`<style>`、`<meta>`、`<link>` 和 `<object>`
-+   entry #insertable   解析器可以在标签与子项之间插入的未写出的标签
-+       与 `Whatwg#insertable` 相同：`<head>`、`<body>`、`<tbody>`、`<tr>` 和 `<colgroup>`。
-+   entry #infer   要插入到父项与其无法直接容纳的子项之间的标签
-+       与 `Whatwg#infer` 相同；是解析器所调用的 `Dom` 契约。
-+   entry #elements   这个方言的每个标签，按名称索引
-+   entry #entities   HTML 4 的具名字符引用，按名称索引
-+       HTML 4 DTD 中的 252 个实体；不包括 Living Standard 新增的那些。
-+   entry #attributes   这个方言的每个属性，按名称索引，同名的多个 given 合并在一起
-+   entry #Html   `<html>` 根元素，作为 `honeycomb.Html`
-+       一个惰性别名，使 `import htmlDoms.html4Transitional.*` 把 `Html` 作为标签引入作用域：`Html(Head(Title("x")), Body(P("y")))`。
-+   entry #A   `<a>`：超链接，或带 `name` 时为锚点；透明的
-+   entry #Abbr   `<abbr>`：缩写，包含行内内容
-+   entry #Acronym   `<acronym>`：首字母缩略词，包含行内内容；不在 Living Standard 中
-+   entry #Address   `<address>`：联系信息，包含行内内容和 `<p>`
-+   entry #Applet   `<applet>`：Java applet，包含 `<param>` 和流内容；在 HTML 4 中已弃用
-+       接受 `code`、`codebase`、`archive`、`object`、`alt`、`name`、`width`、`height`、`align`、`hspace`、`vspace` 和 `mayscript`。
-+   entry #Area   `<area>`：图像映射中的一个区域；空标签
-+   entry #B   `<b>`：粗体文本，包含行内内容
-+   entry #Base   `<base>`：文档基础 URL；空标签
-+   entry #Basefont   `<basefont>`：基础字号、颜色和字体；空标签，在 HTML 4 中已弃用
-+   entry #Bdo   `<bdo>`：具有显式方向的文本，包含行内内容
-+   entry #Big   `<big>`：较大的文本，包含行内内容；不在 Living Standard 中
-+   entry #Blockquote   `<blockquote>`：长引文，包含流内容
-+   entry #Body   `<body>`：文档的内容，包含流内容；自动闭合且可插入
-+       接受表现性的 `bgcolor`、`background`、`text`、`link`、`vlink` 和 `alink`，以及 `onload` 和 `onunload`。
-+   entry #Br   `<br>`：换行；空标签；`clear` 越过浮动元素
-+   entry #Button   `<button>`：按钮，包含流内容；对格式化元素而言是边界
-+   entry #Caption   `<caption>`：表格的标题，包含行内内容；是边界
-+   entry #Center   `<center>`：居中的流内容；在 HTML 4 中已弃用，Living Standard 中没有
-+   entry #Cite   `<cite>`：引用出处，包含行内内容
-+   entry #Code   `<code>`：计算机代码，包含行内内容
-+   entry #Col   `<col>`：表格列；空标签
-+   entry #Colgroup   `<colgroup>`：一组列，包含 `<col>`；子项之间只能有空白，可插入
-+   entry #Dd   `<dd>`：`<dl>` 中的定义，包含流内容；自动闭合
-+   entry #Del   `<del>`：被删除的文本；透明的
-+   entry #Dfn   `<dfn>`：定义实例，包含行内内容
-+   entry #Dir   `<dir>`：目录列表，包含 `<li>`；在 HTML 4 中已弃用
-+       各项之间只能有空白。
-+       不要与 `dir` 属性或 `HDir` 枚举混淆。
-+   entry #Div   `<div>`：通用块容器，包含流内容；允许使用 `align`
-+   entry #Dl   `<dl>`：定义列表，包含 `<dt>` 和 `<dd>`；自动闭合，子项之间只能有空白
-+   entry #Dt   `<dt>`：`<dl>` 中的术语，包含行内内容；自动闭合
-+   entry #Em   `<em>`：强调，包含行内内容
-+   entry #Fieldset   `<fieldset>`：一组控件：可选的 `<legend>`，然后是流内容
-+   entry #Font   `<font>`：带有 `color`、`face` 或 `size` 的文本，包含行内内容；在 HTML 4 中已弃用
-+   entry #Form   `<form>`：表单，包含流内容
-+       接受 `action`、`method`、`enctype`、`accept`、`accept-charset`（写作 `acceptCharset`）、`name`、`target`、`onsubmit` 和 `onreset`。
-+   entry #H1   `<h1>`：第一级标题，包含行内内容
-+   entry #H2   `<h2>`：第二级标题，包含行内内容
-+   entry #H3   `<h3>`：第三级标题，包含行内内容
-+   entry #H4   `<h4>`：第四级标题，包含行内内容
-+   entry #H5   `<h5>`：第五级标题，包含行内内容
-+   entry #H6   `<h6>`：第六级标题，包含行内内容
-+   entry #Head   `<head>`：文档的元数据，包含 `#Metadata`；自动闭合，可插入，子项之间只能有空白
-+   entry #Hr   `<hr>`：水平线；空标签；接受 `align`、`noshade`、`size` 和 `width`
-+   entry #I   `<i>`：斜体文本，包含行内内容
-+   entry #Iframe   `<iframe>`：内联框架，包含作为后备内容的流内容
-+       与 `Whatwg#Iframe` 不同，它在这个方言中是一个容器。
-+       接受 `src`、`name`、`longdesc`、`frameborder`、`scrolling`、`marginheight`、`marginwidth`、`width`、`height` 和 `align`。
-+   entry #Img   `<img>`：图像；空标签
-+       接受 `src`、`alt`、`longdesc`、`name`、`usemap`、`ismap`、`width`、`height`、`border`、`align`、`hspace` 和 `vspace`。
-+   entry #Input   `<input>`：表单控件；一个空标签，为每种 HTML 4 `type` 提供预设
+@ 0 3 0 06709b35ff74444a10015ee48d66eb1e
++           以小写显示。每个值同时也是一个预设标签（`Track.Captions`），这是通常的
++           写法；这个枚举没有 `Attributive`。
++       entry .showable   把值渲染为它的小写名称

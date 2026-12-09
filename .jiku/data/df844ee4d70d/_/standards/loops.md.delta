@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 0f1f5694abfa54230de31b3c62ebe4f8
++ row  `List`, `Chain`  behind a dysasymptotic acknowledgment
+
+@ 0 1 0 0dbf3ae8fbc688611d1b1e4daef0c0ea
++ materializes the element into a `var`, and `def current: element`, a plain read — and
+
+@ 0 1 0 06d398eaa09306dc035461f9c2124597
++ its receiver with an erased cast (`Universal.cast[Int](ordinal)`), because the inliner cannot

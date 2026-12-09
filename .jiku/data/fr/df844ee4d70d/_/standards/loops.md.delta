@@ -1,0 +1,32 @@
+jiku 2 language
+
+@ 0 9 0 1fe7faedeb25135a16fd2ea3dbe97cb4
++ column  Receveur
++ column  Résorbable
++ column  Pourquoi pas
++ row  `Array[element]^{}` gelé, `Data`  oui
++ row  `Sequence`, `Text`, `IndexedSeq`, `Map`, `Set`  oui
++ row  `List`, `Chain`  derrière une reconnaissance dysasymptotique
++ row  `scala.Array` mutable  non  pas d'instance `Countable` ni `Applicable`
++ row  `Seq` variadique (un paramètre de classe ; le paramètre répété d'une méthode est une `List`)  non  pas d'instance `Countable` ni `Applicable`
++ row  `IndexedSeq` dont les éléments portent des capacités  non  l'instance `Countable` est sans capture, et une capacité ne peut pas y circuler
+
+@ 0 7 0 032257bb471503541b42dead1e8cd2f2
++ Les implémentations fournissent le cœur rapide — `update def advance(): Boolean`, qui avance et
++ matérialise l'élément dans une `var`, et `def current: element`, une simple lecture — et héritent
++ de tout le reste. Les combinateurs paresseux (`map`, `filter`, `sweep`, `keep`, `skip`, `zip`,
++ `indexed`, `trace`, `excerpt`, `batched`, `distinct`, `concat`, `flatMap`) consomment leur
++ receveur et renvoient un itérateur frais dont l'ensemble de capture nomme la lambda, si bien
++ qu'une lambda qui capture une valeur exclusive rend aussi le résultat exclusif ; `flatMap` reçoit
++ une lambda qui renvoie une *collection* (`Traversable`), jamais un itérateur.
+
+@ 0 8 0 0e4ac7615cd3c51919013c120352c5e9
++ Les membres d'extension se résolvent sur un ordinal marqué : `i.n0`, `i.next`, `i.within(ys)` et
++ les autres fonctionnent sur un `Ordinal in xs.type` sans conversion ascendante, et `i + 1` et
++ `i - j` passent par les givens génériques en marque du compagnon d'`Ordinal` (le résultat est un
++ simple `Ordinal`, puisque l'arithmétique quitte l'intervalle prouvé). La conversion ascendante
++ `(i: Ordinal).n0` n'est plus nécessaire nulle part. Ce qui fait fonctionner cela se trouve dans
++ `denominative.internal` : chaque extension inline y élargit son receveur par une conversion
++ effacée (`Universal.cast[Int](ordinal)`), car l'inliner ne peut pas retyper un receveur nu ou avec
++ ascription par rapport à la marque une fois que l'appel franchit une unité de compilation. Garder
++ cette discipline lorsqu'on en ajoute une.

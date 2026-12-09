@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 8 0 04144387835bffe00b5562200691ae16
++ `flare assess plumbing` findet sie. Die Regel `plumbing` in `.pyrocosm/flare/config.tel` benennt
++ das Modell, die unten stehenden Kriterien mit ihren Gewichten und diese Datei als Bewertungsschema;
++ flare sammelt die Kandidatendefinitionen aus dem Parsebaum, lässt das Modell die Kriterien in
++ Stapeln beantworten und hält jedes Urteil als BinTEL in Git-Notes unter
++ `refs/notes/flare-assess/plumbing` fest. Eine Definition wird durch ihren *Locus* identifiziert —
++ Pfad, umschließende Definitionen und Signatur, niemals eine Zeile —, und ihr Urteil ist unter einem
++ Hashwert ihres normalisierten Texts abgelegt, sodass eine Definition einmal beurteilt wird, solange
++ ihr Text, dieses Bewertungsschema, die Kriterien und das Modell bestehen. `make plumbing` führt es
++ aus; `flare assess plumbing --show HEAD` gibt die für einen Commit festgehaltene Rangfolge aus.
+
+@ 0 6 0 1c86c77b7413df9e122e93401cf01785
++ row  `Option` nach `Optional` von Hand  `.optional`
++ row  `try … catch` nach `Optional`  `safely`
++ row  `Universal.cast`, um eine Stdlib-Collection zu erreichen  `stdlib` auf der Collection, wie `List.stdlib`
++ row  Hin- und Herschieben zwischen 0- und 1-basierten Indizes  `.z`, `.u`, `.n0`, `.n1`
++ row  dasselbe `tag(out, char) = out.append(char.toByte)`, in sechs Atomisierer kopiert  eine Erweiterung auf `Scribe[Byte]`
++ row  `given Conversion[Int, Expression] = int => Number(int.toDouble)`  ein `Expression.apply(Int)` oder ein `Decodable`
+
+% 0 1 0 1d3d42bfc3e8c0df14e72ce547bd3dcf

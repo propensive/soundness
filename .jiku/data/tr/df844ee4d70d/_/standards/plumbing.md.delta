@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 8 0 04144387835bffe00b5562200691ae16
++ `flare assess plumbing` bunları bulur. `.pyrocosm/flare/config.tel` içindeki `plumbing` kuralı
++ modeli, aşağıdaki ölçütleri ağırlıklarıyla ve bu dosyayı değerlendirme yönergesi olarak adlandırır; flare
++ aday tanımları ayrıştırma ağacından toplar, modele ölçütleri gruplar halinde yanıtlatır ve
++ her kararı `refs/notes/flare-assess/plumbing` altında git notlarına BinTEL olarak kaydeder. Bir
++ tanım *yeriyle* tanımlanır — yol, çevreleyen tanımlar ve imza; asla bir satır
++ değil — ve kararı, normalleştirilmiş metninin bir özetiyle anahtarlanır; böylece bir tanım, metni, bu
++ yönerge, ölçütler ve model değişmediği sürece bir kez değerlendirilir. `make plumbing`
++ onu çalıştırır; `flare assess plumbing --show HEAD` bir commit için kaydedilen sıralamayı yazdırır.
+
+@ 0 6 0 1c86c77b7413df9e122e93401cf01785
++ row  elle `Option` türünden `Optional` türüne  `.optional`
++ row  `try … catch` ile `Optional` elde etmek  `safely`
++ row  bir stdlib koleksiyonuna ulaşmak için `Universal.cast`  koleksiyon üzerinde `stdlib`, `List.stdlib` gibi
++ row  0 ve 1 tabanlı indisler arasında gidip gelmek  `.z`, `.u`, `.n0`, `.n1`
++ row  altı atomlaştırıcıya kopyalanmış aynı `tag(out, char) = out.append(char.toByte)`  `Scribe[Byte]` üzerinde tek bir genişletme
++ row  `given Conversion[Int, Expression] = int => Number(int.toDouble)`  bir `Expression.apply(Int)` ya da bir `Decodable`
+
+% 0 1 0 1d3d42bfc3e8c0df14e72ce547bd3dcf

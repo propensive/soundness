@@ -39,6 +39,7 @@ import anticipation.*
 import gossamer.*
 import prepositional.*
 import rudiments.*
+import spectacular.*
 import typonym.*
 import vacuous.*
 
@@ -416,6 +417,13 @@ class Whatwg() extends Dom:
     type Transport = ""
     type Form = Whatwg
 
+    // The values of an area's `shape`, each of which is also a preset tag below.
+    object Shape:
+      given showable: Shape is Showable = _.identifier.lower
+
+    enum Shape:
+      case Circle, Default, Poly, Rect
+
     val Default = Tag.void["area", Whatwg](presets = proscenium.Map(t"shape" -> t"default"))
     val Rect = Tag.void["area", Whatwg](presets = proscenium.Map(t"shape" -> t"rect"))
     val Circle = Tag.void["area", Whatwg](presets = proscenium.Map(t"shape" -> t"circle"))
@@ -470,7 +478,19 @@ class Whatwg() extends Dom:
   val Figcaption = Tag.container["figcaption", Flow, Whatwg]()
   val Figure = Tag.container["figure", "figcaption" | Flow, Whatwg]()
   val Footer = Tag.container["footer", Flow, Whatwg]()
-  val Form = Tag.container["form", Flow, Whatwg]()
+
+  object Form extends Tag.Container(t"form", admissible = Tag.admissible[Flow]):
+    type Topic = "form"
+    type Transport = Flow
+    type Form = Whatwg
+
+    // The values of a form's `method`, and of the `formmethod` of a control which submits it.
+    object Method:
+      given showable: Method is Showable = _.identifier.lower
+
+    enum Method:
+      case Post, Get, Dialog
+
   val H1 = Tag.container["h1", Phrasing, Whatwg]()
   val H2 = Tag.container["h2", Phrasing, Whatwg]()
   val H3 = Tag.container["h3", Phrasing, Whatwg]()
@@ -489,13 +509,34 @@ class Whatwg() extends Dom:
   val I = Tag.container["i", Phrasing, Whatwg]()
   // An `iframe` has no content, but it is not a void element: it must be written with an end
   // tag, or a browser reads the rest of the document as its fallback text.
-  val Iframe = Tag.container["iframe", "", Whatwg]()
+
+  object Iframe extends Tag.Container(t"iframe", admissible = Tag.admissible[""]):
+    type Topic = "iframe"
+    type Transport = ""
+    type Form = Whatwg
+
+    // The tokens of an iframe's `sandbox`.
+    object Sandbox:
+      given showable: Sandbox is Showable = _.identifier.uncamel.kebab
+
+    enum Sandbox:
+      case
+        AllowForms, AllowPointerLock, AllowPopups, AllowPresentation, AllowSameOrigin,
+        AllowScripts, AllowTopNavigation
+
   val Img = Tag.void["img", Whatwg]()
 
   object Input extends Tag.Void("input", proscenium.Map(), false):
     type Topic = "input"
     type Transport = ""
     type Form = Whatwg
+
+    // The values of a file input's `capture`.
+    object Capture:
+      given showable: Capture is Showable = _.identifier.lower
+
+    enum Capture:
+      case Environment, User
 
     val Hidden = Tag.void["input", Whatwg](presets = proscenium.Map(t"type" -> t"hidden"))
     val Text = Tag.void["input", Whatwg](presets = proscenium.Map(t"type" -> t"text"))
@@ -575,6 +616,13 @@ class Whatwg() extends Dom:
     type Topic = "meta"
     type Transport = ""
     type Form = Whatwg
+
+    // The values of a `<meta>`'s `http-equiv`.
+    object HttpEquiv:
+      given showable: HttpEquiv is Showable = _.identifier.uncamel.kebab
+
+    enum HttpEquiv:
+      case ContentSecurityPolicy, ContentType, DefaultStyle, Refresh
 
     val ApplicationName =
       Tag.void["meta", Whatwg](presets = proscenium.Map(t"name" -> t"application-name"))
@@ -662,7 +710,18 @@ class Whatwg() extends Dom:
         Whatwg ]
       ( boundary = true )
 
-  val Textarea = Tag.container["textarea", "#text", Whatwg](mode = Html.Mode.Rcdata)
+  object Textarea
+  extends Tag.Container(t"textarea", mode = Html.Mode.Rcdata, admissible = Tag.admissible["#text"]):
+    type Topic = "textarea"
+    type Transport = "#text"
+    type Form = Whatwg
+
+    // The values of a textarea's `wrap`.
+    object Wrap:
+      given showable: Wrap is Showable = _.identifier.lower
+
+    enum Wrap:
+      case Soft, Hard
 
   val Tfoot = Tag.container["tfoot", "tr", Whatwg](autoclose = true, mode = Html.Mode.Whitespace)
 
@@ -691,6 +750,13 @@ class Whatwg() extends Dom:
 
     val Metadata = Tag.void["track", Whatwg](presets = proscenium.Map(t"kind" -> t"metadata"))
     val Subtitles = Tag.void["track", Whatwg](presets = proscenium.Map(t"kind" -> t"subtitles"))
+
+    // The values of a track's `kind`, each of which is also a preset tag above.
+    object Kind:
+      given showable: Kind is Showable = _.identifier.lower
+
+    enum Kind:
+      case Subtitles, Captions, Descriptions, Chapters, Metadata
 
   val U = Tag.container["u", Phrasing, Whatwg]()
   val Ul = Tag.container["ul", "li" | ScriptSupporting, Whatwg](mode = Html.Mode.Whitespace)

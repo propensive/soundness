@@ -1,6 +1,6 @@
 jiku 2 language
 
-@ 0 183 0 1dc6dc658d52c41b0869a9a8a1a90d0a
+@ 0 182 0 12c764e0a5b42d8814e9dfeb9942ae3b
 +   entry .globalAttribute   создаёт given для атрибута, допустимого на любом элементе
 +       `globalAttribute["title", Textual]()` строит `"title" is Attribute of Textual in
 +       Whatwg` без набора элементов и с `global`, равным true, так что он `targets` любой элемент.
@@ -40,7 +40,7 @@ jiku 2 language
 +   entry .HashName   маркер значения `usemap`: ссылка на имя `<map>` с префиксом `#`
 +   entry .Hidden   маркер значения `hidden`: присутствует или `until-found`
 +   entry .HttpEquiv   маркер значения `http-equiv` у `<meta>`: имя директивы-прагмы
-+       У перечисления `honeycomb.HttpEquiv` есть четыре директивы, передаваемые как `.show`.
++       У перечисления `Meta.HttpEquiv` есть четыре директивы, передаваемые как `.show`.
 +   entry .Id   маркер значения `id` и атрибутов, называющих один элемент по его id
 +       `for`, `form`, `list`, `commandfor` и `popovertarget` все принимают `Id`.
 +       `Attributive.domId` принимает для него `Name[DomId]`.
@@ -58,13 +58,12 @@ jiku 2 language
 +       `Attributive.int` принимает для него `Int`.
 +   entry .ItemProp   маркер значения `itemprop`: имена свойств микроданных
 +   entry .Kind   маркер значения `kind` у `<track>`: `subtitles`, `captions`, `descriptions`, `chapters` или `metadata`
-+       Объект `#Track` предлагает каждый вид как предустановленный тег; у перечисления
-+       `honeycomb.Kind` есть эти значения.
++       Объект `#Track` предлагает каждый вид как предустановленный тег; у его перечисления `Kind` есть эти значения.
 +   entry .Language   маркер значения `lang`, `hreflang` и `srclang`: языковой тег BCP 47
 +   entry .Laziness   маркер значения `loading`: `lazy` или `eager`
 +   entry .MediaQueryList   маркер значения `media`: список медиазапросов CSS
 +   entry .Method   маркер значения `method` и `formmethod`: `get`, `post` или `dialog`
-+       У перечисления `honeycomb.Method` есть три значения, передаваемые как `.show`.
++       У перечисления `Form.Method` есть три значения, передаваемые как `.show`.
 +   entry .Minmax   маркер значения `min` и `max` у `<input>`, чья форма зависит от типа поля ввода
 +   entry .MimeList   маркер значения `accept`: список MIME-типов и расширений через запятую
 +   entry .Mime   маркер значения одного MIME-типа: `type` у `<a>`, `<link>`, `<embed>`, `<object>` и `<source>`
@@ -86,7 +85,7 @@ jiku 2 language
 +   entry .ReferrerPolicy   маркер значения `referrerpolicy`: имя политики referrer
 +   entry .Regex   маркер значения `pattern` у `<input>`: регулярное выражение JavaScript
 +   entry .Sandbox   маркер значения `sandbox` у `<iframe>`: токены `allow-…` через пробел
-+       У перечисления `honeycomb.Sandbox` есть эти токены, передаваемые как `.show`.
++       У перечисления `Iframe.Sandbox` есть эти токены, передаваемые как `.show`.
 +   entry .ScriptType   маркер значения `type` у `<script>`: `module`, `importmap`, MIME-тип или тип блока данных
 +   entry .Scripting   маркер значения атрибута-обработчика событий, который принимает сценарий, а не текст
 +       `Attributive` для `Text` для него намеренно нет: обработчик передаётся как
@@ -96,7 +95,7 @@ jiku 2 language
 +   entry .Shape   маркер значения `shape` у `<area>`: `circle`, `default`, `poly` или `rect`
 +   entry .Sizes   маркер значения `sizes` у `<link rel="icon">`: `any` или токены `WxH`
 +   entry .Softness   маркер значения `wrap` у `<textarea>`: `soft` или `hard`
-+       У перечисления `honeycomb.Wrap` есть два значения, передаваемые как `.show`.
++       У перечисления `Textarea.Wrap` есть два значения, передаваемые как `.show`.
 +   entry .SourceSizeList   маркер значения `sizes` у `<img>` или `<source>`
 +   entry .Srcdoc   маркер значения `srcdoc` у `<iframe>`: целый документ HTML в виде текста
 +   entry .SrcSet   маркер значения `srcset`: источники-кандидаты изображения с их дескрипторами
@@ -186,76 +185,136 @@ jiku 2 language
 +   entry .form   `form` на элементе управления формы: id формы, к которой он относится, как `Id`
 +       На `<button>`, `<fieldset>`, `<input>`, `<object>`, `<output>`, `<select>` и
 
-@ 0 7 0 1c1c60c582b199b601341bdd21a76bc5
+@ 0 12 0 007692e593602c0e14e6ed6807b1c1fc
 +         `Tag.Void`, чей `Topic` — `"area"`; принимает `alt`, `coords`, `shape`, `href`,
 +         `target`, `download`, `ping`, `rel` и `referrerpolicy`. Четыре его члена
 +         предустанавливают атрибут `shape`, поэтому `Area.Rect` сериализуется как
 +         `<area shape="rect">`.
++     entry .Shape   значения `shape` у `<area>`: `Circle`, `Default`, `Poly` или `Rect`
++       detail
++           Отображается в нижнем регистре. Каждое также является предустановленным тегом (`Area.Rect`),
++           и так его обычно и пишут; у перечисления нет `Attributive`.
++       entry .showable   отображает значение как его имя в нижнем регистре
 +     entry .Default   область `shape="default"`: всё изображение
 +     entry .Rect   область `shape="rect"`, где `coords` — левая, верхняя, правая, нижняя границы
 +     entry .Circle   область `shape="circle"`, где `coords` — x центра, y центра, радиус
 +     entry .Poly   область `shape="poly"`, где `coords` — список пар вершин
 
-@ 0 58 0 0744f0a96f0202a31ca32a6d5dfe19fd
-+   entry #Meter   `<meter>`: скалярное измерение в известном диапазоне, над фразовым содержимым
-+       Принимает `value`, `min`, `max`, `low`, `high` и `optimum`, каждый как `Decimal`.
-+   entry #Nav   `<nav>`: навигационные ссылки, над потоковым содержимым
-+   entry #Noscript   `<noscript>`: запасное содержимое на случай отключённых скриптов; прозрачный, плюс дочерние `<link>`, `<style>` и `<meta>`
-+       В `<body>` он принимает то, что принимает его родитель. Спецификация разрешает в `<head>`
-+       только `<link>`, `<style>` и `<meta>`, а `<head>` в любом случае не допускает ничего другого;
-+       эти три допускаются, где бы ни находился элемент.
-+   entry #Object   `<object>`: внешний ресурс; прозрачен, с `data`, `type`, `name`, `form`, `width` и `height`
-+       Граничный тег для элементов форматирования.
-+   entry #Ol   `<ol>`: упорядоченный список, над элементами `<li>`; между ними только пробельные символы
-+       Принимает `reversed`, `start` и `type`.
-+   entry #Optgroup   `<optgroup>`: группа элементов `<option>` с `<legend>`; автозакрываемый, между ними пробельные символы
-+       Принимает `disabled` и `label`.
-+   entry #Option   `<option>`: вариант в `<select>` или `<datalist>`, над текстом; автозакрываемый
-+       Принимает `disabled`, `label`, `selected` и `value`. Затеняет `scala.Option` внутри
-+       `import htmlDoms.whatwg.*`, что лишний раз говорит в пользу `Optional`.
-+   entry #Output   `<output>`: результат вычисления, над фразовым содержимым; `for` называет его входные данные
-+   entry #P   `<p>`: абзац, над фразовым содержимым; автозакрываемый
-+       Автозакрытие позволяет `<p>one<p>two` разбираться как два абзаца; `P(Div(…))` не
-+       компилируется, поскольку `<div>` — не фразовое содержимое.
-+   entry #Picture   `<picture>`: изображение с альтернативными `<source>`, над `<source>` и `<img>`; между ними пробельные символы
-+   entry #Pre   `<pre>`: предварительно отформатированный текст, над фразовым содержимым
-+       Пробельные символы внутри него сериализатор сохраняет, тогда как в других местах
-+       раскладка с отступами может их переформатировать.
-+   entry #Progress   `<progress>`: степень выполнения задачи, над фразовым содержимым; `value` и `max`
-+   entry #Q   `<q>`: строчная цитата, над фразовым содержимым; `cite` указывает источник
-+   entry #Rp   `<rp>`: запасные скобки для аннотаций ruby, над текстом; автозакрываемый
-+   entry #Rt   `<rt>`: аннотация ruby, над фразовым содержимым; автозакрываемый
-+   entry #Ruby   `<ruby>`: текст с аннотациями ruby, над фразовым содержимым с `<rt>` и `<rp>`
-+   entry #S   `<s>`: текст, утративший точность, над фразовым содержимым
-+   entry #Samp   `<samp>`: пример вывода, над фразовым содержимым
-+   entry #Script   `<script>`: сценарий, над сырым текстом
-+       `Html.Mode.Raw`: содержимое читается до первого `</script>` без декодирования сущностей и
-+       распознавания тегов и записывается как есть. Принимает `src`, `type`, `async`, `defer`,
-+       `nomodule`, `crossorigin`, `integrity`, `referrerpolicy`, `blocking` и `fetchpriority`.
-+   entry #Search   `<search>`: форма поиска или группа элементов управления, над потоковым содержимым
-+   entry #Section   `<section>`: универсальный раздел, над потоковым содержимым
-+   entry #Select   `<select>`: выпадающий список, над `<option>`, `<optgroup>`, `<hr>`, `<button>` и `<noscript>`
-+       Между дочерними элементами только пробельные символы. Принимает `name`, `multiple`,
-+       `size`, `disabled`, `required`, `form` и `autocomplete`.
-+   entry #Selectedcontent   `<selectedcontent>`: отражённое содержимое выбранного варианта настраиваемого `<select>`; пустой
-+   entry #Slot   `<slot>`: точка вставки теневого дерева; прозрачен, с `name`
-+   entry #Small   `<small>`: побочные комментарии и мелкий шрифт, над фразовым содержимым
-+   entry #Source   `<source>`: источник медиа или изображения; пустой
-+       Принимает `src`, `type`, `srcset`, `sizes`, `media`, `width` и `height`.
-+   entry #Span   `<span>`: универсальный фразовый контейнер
-+   entry #Strong   `<strong>`: особая важность, над фразовым содержимым
-+   entry #Style   `<style>`: встроенный CSS, над сырым текстом
-+       `Html.Mode.Raw`: `Style(".a { color: red }")` записывает свой текст как есть, без
-+       кодирования сущностей, а парсер ничего не декодирует. Принимает `media` и `blocking`.
-+   entry #Sub   `<sub>`: нижний индекс, над фразовым содержимым
-+   entry #Summary   `<summary>`: подпись к `<details>`, над фразовым содержимым или одним заголовком
-+   entry #Sup   `<sup>`: верхний индекс, над фразовым содержимым
-+   entry #Svg   `<svg>`: содержимое SVG, чужеродное для HTML
-+       Чужеродный тег: его дочерние элементы — узлы `Html.Element.foreign`, которые парсер
-+       строит для любого тега внутри него, сохраняя регистр атрибутов и принимая
-+       `<![CDATA[…]]>`. Принимает `width` и `height`.
+@ 0 88 0 039ddbeb47cff0801d683bf0f4792fb0
++   entry #Article   `<article>`: самостоятельная композиция, над потоковым содержимым
++   entry #Aside   `<aside>`: побочное содержимое, над потоковым содержимым
++   entry #Audio   `<audio>`: звук; прозрачен, плюс дочерние `<source>` и `<track>`
++       Принимает `src`, `crossorigin`, `preload`, `autoplay`, `loop`, `muted` и `controls`.
++       Правило спецификации, по которому его дочерние элементы зависят от наличия `src`, не
++       выражено типом: компилируются обе формы.
++   entry #B   `<b>`: текст, привлекающий внимание без придания важности, над фразовым содержимым
++   entry #Base   `<base>`: базовый URL документа и цель ссылок по умолчанию; пустой, в `<head>`
++       Принимает `href` и `target`; спецификация требует хотя бы одного из них, но это не
++       проверяется.
++   entry #Bdi   `<bdi>`: текст, изолированный для двунаправленного форматирования, над фразовым содержимым
++   entry #Bdo   `<bdo>`: текст с явным направлением, над фразовым содержимым; `dir` обязателен
++   entry #Blockquote   `<blockquote>`: цитируемый раздел, над потоковым содержимым; `cite` указывает источник
++   entry #Body   `<body>`: содержимое документа, над потоковым содержимым
++       Автозакрываемый и вставляемый: парсер добавляет его вокруг содержимого, прочитанного как
++       целый документ, и закрывает его в конце входных данных.
++   entry #Br   `<br>`: разрыв строки; пустой
++   entry #Button   `<button>`: кнопка, над фразовым содержимым
++       Граничный тег: парсер не позволяет элементу форматирования, открытому снаружи,
++       продолжаться внутри него. Принимает `type`, `disabled`, `form`, `formaction`,
++       `formenctype`, `formmethod`, `formnovalidate`, `formtarget`, `name`, `value`, `command`,
++       `commandfor`, `popovertarget` и `popovertargetaction`.
++   entry #Canvas   `<canvas>`: программируемое растровое изображение; прозрачен, поэтому содержит запасное содержимое
++       Принимает `width` и `height`.
++   entry #Caption   `<caption>`: заголовок таблицы, над потоковым содержимым; первый дочерний элемент `<table>`
++   entry #Cite   `<cite>`: название произведения, над фразовым содержимым
++   entry #Code   `<code>`: фрагмент компьютерного кода, над фразовым содержимым
++   entry #Col   `<col>`: столбец таблицы; пустой, внутри `<colgroup>`; `span` охватывает несколько
++   entry #Colgroup   `<colgroup>`: группа столбцов, над элементами `<col>`
++       Между его дочерними элементами могут быть только пробельные символы
++       (`Html.Mode.Whitespace`), и он вставляемый, поэтому `<col>`, встреченный прямо в
++       `<table>`, получает его.
++   entry #Data   `<data>`: содержимое с машиночитаемым `value`, над фразовым содержимым
++   entry #Datalist   `<datalist>`: предопределённые варианты для `<input list=…>`, над фразовым содержимым и элементами `<option>`
++   entry #Dd   `<dd>`: описание в `<dl>`, над потоковым содержимым; автозакрываемый
++   entry #Del   `<del>`: удалённый текст; прозрачен, с `cite` и `datetime`
++   entry #Details   `<details>`: раскрывающийся виджет: `<summary>`, затем потоковое содержимое
++       Принимает `open` и `name`; последний объединяет несколько таких виджетов в эксклюзивный
++       аккордеон.
++   entry #Dfn   `<dfn>`: определяющее вхождение термина, над фразовым содержимым
++   entry #Dialog   `<dialog>`: диалоговое окно, над потоковым содержимым; принимает `open` и `closedby`
++   entry #Div   `<div>`: универсальный контейнер, над потоковым содержимым
++   entry #Dl   `<dl>`: список описаний, над группами `<dt>`, `<dd>` и `<div>`
++       Между его дочерними элементами могут быть только пробельные символы, и он
++       автозакрываемый.
++   entry #Dt   `<dt>`: термин в `<dl>`, над потоковым содержимым; автозакрываемый
++   entry #Em   `<em>`: логическое ударение, над фразовым содержимым
++   entry #Embed   `<embed>`: внешнее приложение или интерактивное содержимое; пустой
++       Принимает `src`, `type`, `width` и `height`.
++   entry #Fieldset   `<fieldset>`: группа элементов управления формы: необязательный `<legend>`, затем потоковое содержимое
++       Принимает `disabled`, `form` и `name`.
++   entry #Figcaption   `<figcaption>`: подпись к иллюстрации, над потоковым содержимым
++   entry #Figure   `<figure>`: самостоятельное содержимое с необязательным `<figcaption>`, над потоковым содержимым
++   entry #Footer   `<footer>`: нижний колонтитул ближайшего раздела-предка, над потоковым содержимым
++   entry #Form   `<form>`: форма, над потоковым содержимым
++       Принимает `action`, `method`, `enctype`, `accept-charset` (как `acceptCharset`),
++       `autocomplete`, `name`, `novalidate` и `target`.
++     entry .Method   значения `method` у `<form>`: `Post`, `Get` или `Dialog`
++       detail
++           Отображается в нижнем регистре. Передаётся как `method = Form.Method.Post.show` с
++           `attributives.textAttributive`, поскольку у перечисления нет `Attributive`.
++       entry .showable   отображает значение как его имя в нижнем регистре
++   entry #H1   `<h1>`: заголовок первого уровня, над фразовым содержимым
++   entry #H2   `<h2>`: заголовок второго уровня, над фразовым содержимым
++   entry #H3   `<h3>`: заголовок третьего уровня, над фразовым содержимым
++   entry #H4   `<h4>`: заголовок четвёртого уровня, над фразовым содержимым
++   entry #H5   `<h5>`: заголовок пятого уровня, над фразовым содержимым
++   entry #H6   `<h6>`: заголовок шестого уровня, над фразовым содержимым
++   entry #Head   `<head>`: метаданные документа, над содержимым `#Metadata`
++       Между его дочерними элементами могут быть только пробельные символы; он
++       автозакрываемый и вставляемый, поэтому `<title>`, встреченный в начале документа,
++       получает вокруг себя `<head>`.
++   entry #Header   `<header>`: вводное содержимое ближайшего раздела-предка, над потоковым содержимым; автозакрываемый
++   entry #Hgroup   `<hgroup>`: заголовок с подзаголовками, над `<p>` и от `<h1>` до `<h6>`
++   entry #Hr   `<hr>`: тематический разрыв; пустой
++   entry #I   `<i>`: текст другим голосом, над фразовым содержимым
++   entry #Iframe   `<iframe>`: вложенный контекст просмотра, без содержимого
++       Принимает `src`, `srcdoc`, `name`, `sandbox`, `allow`, `allowfullscreen`, `width`,
++       `height`, `referrerpolicy` и `loading`. Он не принимает дочерних элементов, но не
++       является пустым элементом: он сериализуется как `<iframe …></iframe>`, с закрывающим тегом,
++       которого требует спецификация.
++     entry .Sandbox   токены `sandbox` у `<iframe>`
++       detail
++           `AllowForms`, `AllowPointerLock`, `AllowPopups`, `AllowPresentation`,
++           `AllowSameOrigin`, `AllowScripts` и `AllowTopNavigation`, отображаемые в kebab case
++           (`allow-forms`). Атрибут принимает несколько, через пробел, как `Whatwg.Sandbox`;
++           у перечисления нет `Attributive`, поэтому список соединяется и передаётся как текст.
++       entry .showable   отображает значение как его имя в kebab case
++   entry #Img   `<img>`: изображение; пустой
++       Принимает `src`, `alt`, `srcset`, `sizes`, `crossorigin`, `usemap`, `ismap`, `width`,
++       `height`, `referrerpolicy`, `decoding`, `loading` и `fetchpriority`. `alt` читается
++       обратно через `img.alt`, а `width` — через `img.width` (`Optional[Int]`), посредством
 
-@ 0 26 0 013902ab6ca477ab02b8b5d721bf9736
+@ 0 1 0 0b72cedfc5ce16fe0b01d39d12821505
++     entry .Capture   значения `capture` у `<input type="file">`: `Environment` или `User`
+
+% 1 1 0 0c5d121255950b4001839fe2d7e85bd1
+
+@ 0 3 0 00add16fb13d90b909b70665dc4b190a
++           Отображается в нижнем регистре. В словаре WHATWG не объявлен given атрибута `capture`,
++           поэтому перечисление пока является лишь словарём имён.
++       entry .showable   отображает значение как его имя в нижнем регистре
+
+@ 0 1 0 1de9b7d00311652c088e3e4f9b25548f
++     entry .HttpEquiv   значения `http-equiv` у `<meta>`: `ContentSecurityPolicy`, `ContentType`, `DefaultStyle` или `Refresh`
+
+% 1 1 0 0c92c660440723d20e2e2aa6b75ffb95
+
+@ 0 3 0 0fb8b12042555f51169ea8a1e68e38fe
++           Отображается в kebab case (`content-security-policy`). Передаётся как `.show` с
++           `attributives.textAttributive`, поскольку у перечисления нет `Attributive`.
++       entry .showable   отображает значение как его имя в kebab case
+
+@ 0 32 0 14806d34430082d80382f11c781ad3c6
 +   entry #Table   `<table>`: таблица, над `<caption>`, `<colgroup>`, `<thead>`, `<tbody>` и `<tfoot>`
 +       Между дочерними элементами только пробельные символы; граничный тег для элементов
 +       форматирования. `<tr>`, переданный прямо в `Table(…)`, не компилируется; парсер же,
@@ -275,6 +334,12 @@ jiku 2 language
 +       что `<textarea><div>x</div></textarea>` читается как текст `<div>x</div>`. Принимает
 +       `name`, `rows`, `cols`, `wrap`, `placeholder`, `maxlength`, `minlength`, `required`,
 +       `readonly`, `disabled`, `dirname`, `form` и `autocomplete`.
++     entry .Wrap   значения `wrap` у `<textarea>`: `Soft` или `Hard`
++       detail
++           Отображается в нижнем регистре. Атрибут WHATWG имеет тип `Whatwg.Softness`, а атрибут HTML 4 —
++           `Html4Transitional.Wrap` (любой текст); у перечисления нет `Attributive`, поэтому оно
++           передаётся как `.show`.
++       entry .showable   отображает значение как его имя в нижнем регистре
 +   entry #Tfoot   `<tfoot>`: строки нижней части таблицы, над `<tr>`; автозакрываемый, между ними пробельные символы
 +   entry #Th   `<th>`: ячейка-заголовок, над потоковым содержимым; автозакрываемый и граничный
 +       Принимает `colspan`, `rowspan`, `headers`, `scope` и `abbr`.
@@ -285,188 +350,12 @@ jiku 2 language
 +   entry #Tr   `<tr>`: строка таблицы, над `<td>` и `<th>`; автозакрываемый, вставляемый, между ними пробельные символы
 +   entry #Track   `<track>`: синхронизированная текстовая дорожка для `<audio>` или `<video>`; пустой тег с предустановкой для каждого `kind`
 
-@ 0 5 0 135aa4ff7b9582480f5db335defd6632
-+       Атрибут этого диалекта — `Attribute in Html4Transitional`, отличный от атрибута WHATWG,
-+       поэтому тег одного словаря никогда не принимает атрибуты другого. Парсер распознаёт
-+       doctype HTML 4, а `Html.Provenance(htmlDoms.html4Transitional)` — метаданные документа,
-+       загруженного под ним. Теги имеют вид `Tag.Container of "font" over
-+       Inline in Html4Transitional` и тому подобный.
+@ 0 1 0 192764fe7b28d18e1417311fa703576c
++     entry .Kind   значения `kind` у `<track>`: `Subtitles`, `Captions`, `Descriptions`, `Chapters` или `Metadata`
 
-@ 0 3 0 10a51e6769d5e2d31a78d8114d50c82b
-+   entry .globalAttribute   создаёт given для атрибута, допустимого на любом элементе этого диалекта
-+       Как `Whatwg.globalAttribute`, но с типом `in Html4Transitional`.
-+   entry .Color   `Whatwg.Color`: значение цвета, которое принимают `bgcolor`, `text`, `link` и `color`
+% 1 1 0 0797e3afb429560d1082da656c6c4c52
 
-@ 0 85 0 15c0b5439733e40c1aeb16ded5954049
-+   entry .value   `value` на `<input>`, `<option>`, `<param>` и `<button>`, как `Textual`
-+   entry .valueLi   `value` на `<li>`: номер пункта, как `PositiveInt`
-+   entry .rel   `rel` на `<a>` и `<link>`, как `Tokens`
-+   entry .rev   `rev` на `<a>` и `<link>`: обратный тип ссылки, как `Tokens`
-+       Перечисление `honeycomb.Rev` содержит типы ссылок HTML 4, передаваемые как `.show`.
-+   entry .target   `target` на `<a>`, `<area>`, `<base>`, `<form>` и `<link>`, как `Target`
-+   entry .action   `action` на `<form>`, как `Url`
-+   entry .method   `method` на `<form>`, как `Method`
-+   entry .enctype   `enctype` на `<form>`, как `Enctype`
-+   entry .accept   `accept` на `<form>` и `<input>`, как `MimeList`
-+   entry .acceptCharset   `accept-charset` на `<form>`, как `Charset`
-+       Пишется `acceptCharset = …`; атрибут сериализуется как `accept-charset`.
-+   entry .checked   `checked` на `<input>`: `Presence`
-+   entry .disabled   `disabled` на `<button>`, `<input>`, `<optgroup>`, `<option>`, `<select>` и `<textarea>`: `Presence`
-+   entry .readonly   `readonly` на `<input>` и `<textarea>`: `Presence`
-+   entry .multiple   `multiple` на `<select>`: `Presence`
-+   entry .selected   `selected` на `<option>`: `Presence`
-+   entry .maxlength   `maxlength` на `<input>`, как `PositiveInt`
-+   entry .size   `size` на `<input>` и `<select>`, как `PositiveInt`
-+   entry .sizeFont   `size` на `<basefont>`, `<font>` и `<hr>`: размер шрифта (от `1` до `7` или `+1`) или высота линии, как `Size`
-+   entry .rows   `rows` на `<textarea>`, как `PositiveInt`
-+   entry .cols   `cols` на `<textarea>`, как `PositiveInt`
-+   entry .wrap   `wrap` на `<textarea>`, как `Wrap`
-+   entry .for   `for` на `<label>`: id подписываемого элемента управления, как `Id`
-+       Пишется как `` `for` = … ``, поскольку `for` — ключевое слово.
-+   entry .usemap   `usemap` на `<img>`, `<input>` и `<object>`: карта изображения, как `Url`
-+   entry .ismap   `ismap` на `<img>` и `<input>`: `Presence`
-+   entry .longdesc   `longdesc` на `<img>` и `<iframe>`: URL длинного описания, как `Url`
-+   entry .shape   `shape` на `<a>` и `<area>`, как `Shape`
-+   entry .coords   `coords` на `<a>` и `<area>`, как `Coords`
-+   entry .nohref   `nohref` на `<area>`: `Presence`
-+   entry .hreflang   `hreflang` на `<a>` и `<link>`, как `Language`
-+   entry .charset   `charset` на `<a>`, `<link>`, `<script>` и `<meta>`, как `Charset`
-+   entry .media   `media` на `<link>` и `<style>`, как `MediaQueryList`
-+   entry .defer   `defer` на `<script>`: `Presence`
-+   entry .language   `language` на `<script>`: имя языка сценариев, как `Textual`
-+   entry .httpEquiv   `http-equiv` на `<meta>`, как `HttpEquiv`
-+       Пишется `httpEquiv = …`; атрибут сериализуется как `http-equiv`.
-+   entry .content   `content` на `<meta>`, как `Textual`
-+   entry .scheme   `scheme` на `<meta>`: схема, по которой интерпретируется `content`, как `Textual`
-+   entry .cite   `cite` на `<blockquote>`, `<del>`, `<ins>` и `<q>`, как `Url`
-+   entry .datetime   `datetime` на `<del>` и `<ins>`, как `Datetime`
-+   entry .accesskey   `accesskey` на `<a>`, `<area>`, `<button>`, `<input>`, `<label>`, `<legend>` и `<textarea>`, как `Textual`
-+   entry .tabindex   `tabindex` на `<a>`, `<area>`, `<button>`, `<input>`, `<object>`, `<select>` и `<textarea>`, как `Integral`
-+   entry .profile   `profile` на `<head>`: URL профиля метаданных, как `Url`
-+   entry .version   `version` на `<html>`: версия DTD, как `Textual`
-+   entry .prompt   `prompt` на `<isindex>`: текст приглашения, как `Textual`
-+   entry .xmlns   `xmlns` на `<html>`: пространство имён XHTML, как `Url`
-+   entry .label   `label` на `<optgroup>` и `<option>`, как `Textual`
-+   entry .standby   `standby` на `<object>`: текст, показываемый во время загрузки, как `Textual`
-+   entry .classid   `classid` на `<object>`: URL реализации, как `Url`
-+   entry .codebase   `codebase` на `<applet>` и `<object>`: базовый URL для `classid`, `data` и `archive`, как `Url`
-+   entry .codetype   `codetype` на `<object>`: MIME-тип реализации, как `Mime`
-+   entry .archive   `archive` на `<applet>` и `<object>`: URL архивов, как `Url`
-+   entry .declare   `declare` на `<object>`: `Presence`
-+   entry .data   `data` на `<object>`: URL ресурса, как `Url`
-+   entry .code   `code` на `<applet>`: файл класса апплета, как `Textual`
-+   entry .mayscript   `mayscript` на `<applet>`: `Presence`
-+   entry .object   `object` на `<applet>`: сериализованный апплет, как `Textual`
-+       Пишется как `` `object` = … ``, поскольку `object` — ключевое слово.
-+   entry .valuetype   `valuetype` на `<param>`, как `Valuetype`
-+   entry .frameborder   `frameborder` на `<iframe>`: `0` или `1`, как `Integral`
-+   entry .scrolling   `scrolling` на `<iframe>`: `yes`, `no` или `auto`, как `Textual`
-+   entry .marginheight   `marginheight` на `<iframe>`, как `PositiveInt`
-+   entry .marginwidth   `marginwidth` на `<iframe>`, как `PositiveInt`
-+   entry .summary   `summary` на `<table>`: описание для невизуального отображения, как `Textual`
-+   entry .border   `border` на `<img>`, `<object>` и `<table>`: ширина рамки, как `PositiveInt`
-+   entry .cellpadding   `cellpadding` на `<table>`, как `PositiveInt`
-+   entry .cellspacing   `cellspacing` на `<table>`, как `PositiveInt`
-+   entry .frameTable   `frame` на `<table>`: какие внешние границы рисовать, как `Frame`
-+   entry .rules   `rules` на `<table>`: какие внутренние границы рисовать, как `Rules`
-+   entry .colspan   `colspan` на `<td>` и `<th>`, как `PositiveInt`
-+   entry .rowspan   `rowspan` на `<td>` и `<th>`, как `PositiveInt`
-+   entry .headers   `headers` на `<td>` и `<th>`: id ячеек заголовков, как `Tokens`
-+   entry .abbr   `abbr` на `<td>` и `<th>`, как `Textual`
-+   entry .axis   `axis` на `<td>` и `<th>`: категории ячейки, как `Textual`
-+   entry .scope   `scope` на `<td>` и `<th>`, как `Scope`
-+   entry .valign   `valign` на `<col>`, `<colgroup>`, `<tbody>`, `<td>`, `<tfoot>`, `<th>`, `<thead>` и `<tr>`, как `Valign`
-+   entry .char   `char` на `<col>`, `<colgroup>`, `<tbody>`, `<td>`, `<tfoot>`, `<th>`, `<thead>` и `<tr>`: символ выравнивания, как `Textual`
-+   entry .charoff   `charoff` на тех же элементах, что и `char`: смещение до символа выравнивания, как `Textual`
-+   entry .span   `span` на `<col>` и `<colgroup>`, как `PositiveInt`
-+   entry .start   `start` на `<ol>`, как `PositiveInt`
-+   entry .compact   `compact` на `<dir>`, `<dl>`, `<menu>`, `<ol>` и `<ul>`: `Presence`
-+   entry .align   `align` на подписях, столбцах, заголовках, `<div>`, `<p>`, `<hr>`, `<img>`, `<table>` и её частях и других элементах, как `Align`
-+       На `<applet>`, `<caption>`, `<col>`, `<colgroup>`, `<div>`, с `<h1>` по `<h6>`, `<hr>`,
-
-@ 0 17 0 1a53e8c4d5bfb51d1c50f5ec8b386fbd
-+       `<td>`, `<tfoot>`, `<th>`, `<thead>` и `<tr>`.
-+   entry .bgcolor   `bgcolor` на `<body>`, `<table>`, `<td>`, `<th>` и `<tr>`, как `Color`
-+   entry .background   `background` на `<body>`: фоновое изображение, как `Url`
-+   entry .text   `text` на `<body>`: цвет текста, как `Color`
-+   entry .link   `link` на `<body>`: цвет непосещённой ссылки, как `Color`
-+   entry .vlink   `vlink` на `<body>`: цвет посещённой ссылки, как `Color`
-+   entry .alink   `alink` на `<body>`: цвет активной ссылки, как `Color`
-+   entry .color   `color` на `<basefont>` и `<font>`, как `Color`
-+   entry .face   `face` на `<basefont>` и `<font>`: список семейств шрифтов, как `Textual`
-+   entry .noshade   `noshade` на `<hr>`: `Presence`
-+   entry .clear   `clear` на `<br>`: какие плавающие элементы обойти, как `Clear`
-+   entry .width   `width` на `<applet>`, `<col>`, `<colgroup>`, `<hr>`, `<iframe>`, `<img>`, `<object>`, `<pre>`, `<table>`, `<td>` и `<th>`, как `PositiveInt`
-+   entry .height   `height` на `<applet>`, `<iframe>`, `<img>`, `<object>`, `<td>` и `<th>`, как `PositiveInt`
-+   entry .hspace   `hspace` на `<applet>`, `<img>` и `<object>`: горизонтальный отступ, как `PositiveInt`
-+   entry .vspace   `vspace` на `<applet>`, `<img>` и `<object>`: вертикальный отступ, как `PositiveInt`
-+   entry .nowrap   `nowrap` на `<td>` и `<th>`: `Presence`
-+   entry #doctype   doctype HTML 4.01 Transitional, с его публичным идентификатором и URL нестрогого DTD
-
-@ 0 66 0 0d4d3d66c8c09e120595a1d3b95399ac
-+   entry #Flow   категория потокового содержимого: `#Block` или `#Inline`
-+       Тип фрагмента содержимого тела: `Html of Flow`.
-+   entry #Metadata   то, что может содержать `<head>`: `<title>`, `<base>`, `<script>`, `<style>`, `<meta>`, `<link>` и `<object>`
-+   entry #insertable   теги, которые парсер может вставить ненаписанными между тегом и дочерним элементом
-+       Как `Whatwg#insertable`: `<head>`, `<body>`, `<tbody>`, `<tr>` и `<colgroup>`.
-+   entry #infer   тег, вставляемый между родителем и дочерним элементом, который родитель не может содержать напрямую
-+       Как `Whatwg#infer`; контракт `Dom`, который вызывает парсер.
-+   entry #elements   каждый тег диалекта, по его имени
-+   entry #entities   именованные ссылки на символы HTML 4, по имени
-+       252 сущности DTD HTML 4; дополнения Living Standard не включены.
-+   entry #attributes   каждый атрибут диалекта, по его имени, причём несколько givens для одного имени слиты
-+   entry #Html   корневой элемент `<html>`, как `honeycomb.Html`
-+       Ленивый псевдоним, чтобы `import htmlDoms.html4Transitional.*` вводил `Html` в область
-+       видимости как тег: `Html(Head(Title("x")), Body(P("y")))`.
-+   entry #A   `<a>`: гиперссылка или, с `name`, якорь; прозрачен
-+   entry #Abbr   `<abbr>`: аббревиатура, над строчным содержимым
-+   entry #Acronym   `<acronym>`: акроним, над строчным содержимым; отсутствует в Living Standard
-+   entry #Address   `<address>`: контактная информация, над строчным содержимым и `<p>`
-+   entry #Applet   `<applet>`: Java-апплет, над `<param>` и потоковым содержимым; устарел в HTML 4
-+       Принимает `code`, `codebase`, `archive`, `object`, `alt`, `name`, `width`, `height`,
-+       `align`, `hspace`, `vspace` и `mayscript`.
-+   entry #Area   `<area>`: область карты изображения; пустой
-+   entry #B   `<b>`: полужирный текст, над строчным содержимым
-+   entry #Base   `<base>`: базовый URL документа; пустой
-+   entry #Basefont   `<basefont>`: базовый размер, цвет и гарнитура шрифта; пустой, устарел в HTML 4
-+   entry #Bdo   `<bdo>`: текст с явно заданным направлением, над строчным содержимым
-+   entry #Big   `<big>`: увеличенный текст, над строчным содержимым; отсутствует в Living Standard
-+   entry #Blockquote   `<blockquote>`: длинная цитата, над потоковым содержимым
-+   entry #Body   `<body>`: содержимое документа, над потоковым содержимым; автозакрываемый и вставляемый
-+       Принимает презентационные `bgcolor`, `background`, `text`, `link`, `vlink` и `alink`,
-+       а также `onload` и `onunload`.
-+   entry #Br   `<br>`: разрыв строки; пустой; `clear` обходит плавающие элементы
-+   entry #Button   `<button>`: кнопка, над потоковым содержимым; граница для элементов форматирования
-+   entry #Caption   `<caption>`: подпись таблицы, над строчным содержимым; граничный
-+   entry #Center   `<center>`: центрированное потоковое содержимое; устарел в HTML 4, отсутствует в Living Standard
-+   entry #Cite   `<cite>`: ссылка на источник, над строчным содержимым
-+   entry #Code   `<code>`: компьютерный код, над строчным содержимым
-+   entry #Col   `<col>`: столбец таблицы; пустой
-+   entry #Colgroup   `<colgroup>`: группа столбцов, над `<col>`; между ними только пробельные символы, вставляемый
-+   entry #Dd   `<dd>`: определение в `<dl>`, над потоковым содержимым; автозакрываемый
-+   entry #Del   `<del>`: удалённый текст; прозрачен
-+   entry #Dfn   `<dfn>`: определяющее вхождение, над строчным содержимым
-+   entry #Dir   `<dir>`: список каталога, над `<li>`; устарел в HTML 4
-+       Между пунктами только пробельные символы. Не путать с атрибутом `dir` и с перечислением
-+       `HDir`.
-+   entry #Div   `<div>`: обобщённый блочный контейнер, над потоковым содержимым; допускается `align`
-+   entry #Dl   `<dl>`: список определений, над `<dt>` и `<dd>`; автозакрываемый, между ними только пробельные символы
-+   entry #Dt   `<dt>`: термин в `<dl>`, над строчным содержимым; автозакрываемый
-+   entry #Em   `<em>`: выделение, над строчным содержимым
-+   entry #Fieldset   `<fieldset>`: группа элементов управления: необязательный `<legend>`, затем потоковое содержимое
-+   entry #Font   `<font>`: текст с `color`, `face` или `size`, над строчным содержимым; устарел в HTML 4
-+   entry #Form   `<form>`: форма, над потоковым содержимым
-+       Принимает `action`, `method`, `enctype`, `accept`, `accept-charset` (как `acceptCharset`),
-+       `name`, `target`, `onsubmit` и `onreset`.
-+   entry #H1   `<h1>`: заголовок первого уровня, над строчным содержимым
-+   entry #H2   `<h2>`: заголовок второго уровня, над строчным содержимым
-+   entry #H3   `<h3>`: заголовок третьего уровня, над строчным содержимым
-+   entry #H4   `<h4>`: заголовок четвёртого уровня, над строчным содержимым
-+   entry #H5   `<h5>`: заголовок пятого уровня, над строчным содержимым
-+   entry #H6   `<h6>`: заголовок шестого уровня, над строчным содержимым
-+   entry #Head   `<head>`: метаданные документа, над `#Metadata`; автозакрываемый, вставляемый, между дочерними только пробельные символы
-+   entry #Hr   `<hr>`: горизонтальная линия; пустой; принимает `align`, `noshade`, `size` и `width`
-+   entry #I   `<i>`: курсивный текст, над строчным содержимым
-+   entry #Iframe   `<iframe>`: встроенный фрейм, над потоковым содержимым как запасным вариантом
-+       В этом диалекте — контейнер, в отличие от `Whatwg#Iframe`. Принимает `src`, `name`,
-+       `longdesc`, `frameborder`, `scrolling`, `marginheight`, `marginwidth`, `width`, `height` и
+@ 0 3 0 06709b35ff74444a10015ee48d66eb1e
++           Отображается в нижнем регистре. Каждое также является предустановленным тегом (`Track.Captions`),
++           и так его обычно и пишут; у перечисления нет `Attributive`.
++       entry .showable   отображает значение как его имя в нижнем регистре

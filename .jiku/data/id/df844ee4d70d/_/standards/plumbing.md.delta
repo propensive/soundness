@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 8 0 04144387835bffe00b5562200691ae16
++ `flare assess plumbing` menemukannya. Aturan `plumbing` di `.pyrocosm/flare/config.tel` menyebutkan
++ modelnya, kriteria di bawah ini beserta bobotnya, dan berkas ini sebagai rubriknya; flare
++ mengumpulkan definisi-definisi kandidat dari pohon parse, meminta model menjawab kriteria secara
++ berkelompok, dan mencatat setiap putusan sebagai BinTEL di git notes di bawah
++ `refs/notes/flare-assess/plumbing`. Sebuah definisi diidentifikasi oleh *lokus*-nya — path,
++ definisi-definisi yang melingkupinya, dan signature, tidak pernah baris — dan putusannya dikunci
++ dengan digest dari teksnya yang dinormalisasi, sehingga sebuah definisi dinilai sekali selama
++ teksnya, rubrik ini, kriterianya, dan modelnya tidak berubah. `make plumbing` menjalankannya;
++ `flare assess plumbing --show HEAD` mencetak peringkat yang dicatat untuk sebuah commit.
+
+@ 0 6 0 1c86c77b7413df9e122e93401cf01785
++ row  `Option` ke `Optional` secara manual  `.optional`
++ row  `try … catch` ke `Optional`  `safely`
++ row  `Universal.cast` untuk menjangkau koleksi stdlib  `stdlib` pada koleksinya, seperti `List.stdlib`
++ row  bolak-balik antara indeks berbasis 0 dan berbasis 1  `.z`, `.u`, `.n0`, `.n1`
++ row  `tag(out, char) = out.append(char.toByte)` yang sama disalin ke enam atomizer  satu ekstensi pada `Scribe[Byte]`
++ row  `given Conversion[Int, Expression] = int => Number(int.toDouble)`  `Expression.apply(Int)` atau `Decodable`
+
+% 0 1 0 1d3d42bfc3e8c0df14e72ce547bd3dcf

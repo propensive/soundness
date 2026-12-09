@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 8 0 04144387835bffe00b5562200691ae16
++ `flare assess plumbing` 负责找出它们。
++ `.pyrocosm/flare/config.tel` 中的规则 `plumbing` 指定了模型、下面列出的各项标准及其权重，并以本文件作为评分细则；flare 从语法树中收集候选定义，让模型分批回答这些标准，并把每个判定以 BinTEL 形式记录在 `refs/notes/flare-assess/plumbing` 下的 git notes 中。
++ 定义由其*位点*标识——路径、外围定义和签名，从不使用行号——它的判定以其规范化文本的摘要为键，因此只要定义的文本、本细则、各项标准和模型保持不变，一个定义就只被评判一次。
++ `make plumbing` 运行它；`flare assess plumbing --show HEAD` 打印为某个提交记录的排名。
+
+@ 0 6 0 1c86c77b7413df9e122e93401cf01785
++ row  手工把 `Option` 转为 `Optional`  `.optional`
++ row  把 `try … catch` 转为 `Optional`  `safely`
++ row  用 `Universal.cast` 得到 stdlib 集合  集合上的 `stdlib`，如 `List.stdlib`
++ row  在从 0 开始和从 1 开始的索引之间来回转换  `.z`、`.u`、`.n0`、`.n1`
++ row  同一个 `tag(out, char) = out.append(char.toByte)` 被复制到六个原子化器中  `Scribe[Byte]` 上的一个扩展方法
++ row  `given Conversion[Int, Expression] = int => Number(int.toDouble)`  一个 `Expression.apply(Int)` 或一个 `Decodable`
+
+% 0 1 0 1d3d42bfc3e8c0df14e72ce547bd3dcf

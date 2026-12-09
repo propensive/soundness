@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 0bc6ac71cad9f56a0e19fb1a4f5961fd
++ cada extensão inline ali alarga o seu recetor com um cast apagado (`Universal.cast[Int](ordinal)`),
++ porque o inliner não consegue retipar um recetor nu ou anotado contra a marca depois de a
++ chamada atravessar uma unidade de compilação. Mantenha essa disciplina ao acrescentar uma.

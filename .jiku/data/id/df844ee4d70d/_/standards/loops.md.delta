@@ -1,0 +1,31 @@
+jiku 2 language
+
+@ 0 8 0 1d23befff15e84690450713f348148e8
++ column  Dapat dikuras
++ column  Mengapa tidak
++ row  `Array[element]^{}` beku, `Data`  ya
++ row  `Sequence`, `Text`, `IndexedSeq`, `Map`, `Set`  ya
++ row  `List`, `Chain`  di balik pengakuan disasimtotik
++ row  `scala.Array` mutabel  tidak  tidak ada instans `Countable` atau `Applicable`
++ row  `Seq` varargs (parameter kelas; parameter berulang sebuah metode adalah `List`)  tidak  tidak ada instans `Countable` atau `Applicable`
++ row  `IndexedSeq` yang elemennya membawa kapabilitas  tidak  instans `Countable` bebas capture, dan kapabilitas tidak dapat mengalir ke dalamnya
+
+@ 0 7 0 032257bb471503541b42dead1e8cd2f2
++ Implementasi menyediakan inti yang cepat — `update def advance(): Boolean`, yang bergerak dan
++ mewujudkan elemen ke dalam sebuah `var`, dan `def current: element`, pembacaan biasa — dan mewarisi
++ semua yang lain. Kombinator malas (`map`, `filter`, `sweep`, `keep`, `skip`, `zip`, `indexed`,
++ `trace`, `excerpt`, `batched`, `distinct`, `concat`, `flatMap`) mengonsumsi receiver-nya dan
++ mengembalikan iterator baru yang set capture-nya menyebutkan lambda tersebut, sehingga lambda yang
++ menangkap nilai eksklusif juga membuat hasilnya eksklusif; `flatMap` menerima lambda yang
++ mengembalikan sebuah *koleksi* (`Traversable`), tidak pernah iterator.
+
+@ 0 8 0 0e4ac7615cd3c51919013c120352c5e9
++ Anggota ekstensi di-resolve pada ordinal ber-brand: `i.n0`, `i.next`, `i.within(ys)`, dan
++ lainnya bekerja pada `Ordinal in xs.type` tanpa upcast, dan `i + 1` serta `i - j` melalui
++ given-given generik-brand di objek pendamping `Ordinal` (hasilnya adalah `Ordinal` polos, karena
++ aritmetika meninggalkan rentang yang terbukti). Upcast `(i: Ordinal).n0` tidak lagi diperlukan di
++ mana pun. Yang membuat ini berfungsi ada di dalam `denominative.internal`: setiap ekstensi inline
++ di sana memperlebar receiver-nya dengan cast yang di-erase (`Universal.cast[Int](ordinal)`), karena
++ inliner tidak dapat memberi tipe ulang pada receiver polos atau yang diberi anotasi tipe terhadap
++ brand begitu pemanggilannya melintasi unit kompilasi. Pertahankan disiplin itu saat
++ menambahkannya.
