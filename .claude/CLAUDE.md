@@ -31,6 +31,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   `import scala.collection` lines; `--tags` and `--stdlib` read the residue as a queue) and
   `etc/check-while-count.py` (`while`/`readUnchecked`/`charAt`, and it requires a comment on
   every `unsafeAttested` call). Roadmap item `safety-7` folds the latter into the former.
+- `python3 etc/check-equality-count.py` (run by `make build`) ratchets, per file against
+  `etc/equality-baseline.tsv`, what the migration from universal equality to `Discernible`
+  removes: `Universal.equal`/`Universal.hash` calls, `hashCode`/`##`, overridden `equals` and
+  `hashCode`, `CanEqual`, stdlib and Java hash collections, and one-key-at-a-time map
+  accumulators. `-Zbare-equality` is on only for the modules in `settings.bareEquality` in
+  `build.mill`; `--totals` prints the gauge and how many source sets are flagged.
 
 ## Benchmarks
 
