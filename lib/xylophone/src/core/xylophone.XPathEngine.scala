@@ -521,7 +521,7 @@ private[xylophone] object XPathEngine:
   // The rounding used by `round()` and `substring()` (§4.2, §4.4):
   // floor(x + 0.5), with NaN and the infinities passing through.
   private def xpathRound(value: Double): Double =
-    if value.isNaN || java.lang.Double.isInfinite(value) then value else Math.floor(value + 0.5)
+    if value.nan || java.lang.Double.isInfinite(value) then value else Math.floor(value + 0.5)
 
   // The core function library (§4). Zero-argument forms of `string`,
   // `number`, `string-length`, `normalize-space`, `name` and friends default

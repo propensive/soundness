@@ -128,13 +128,13 @@ object Inspectable extends Inspectable2:
   given float: [float <: Float] => float is Inspectable =
     case Float.PositiveInfinity => "Float.PositiveInfinity".tt
     case Float.NegativeInfinity => "Float.NegativeInfinity".tt
-    case float if float.isNaN   => "Float.NaN".tt
+    case float if float.nan      => "Float.NaN".tt
     case float                  => (Text(float).s+"F").tt
 
   given double: [double <: Double] => double is Inspectable =
     case Double.PositiveInfinity => "Double.PositiveInfinity".tt
     case Double.NegativeInfinity => "Double.NegativeInfinity".tt
-    case double if double.isNaN  => "Double.NaN".tt
+    case double if double.nan     => "Double.NaN".tt
     case double                  => Text(double)
 
   given boolean: [boolean <: Boolean] => boolean is Inspectable = boolean =>
@@ -292,11 +292,11 @@ object Inspectable extends Inspectable2:
 
   given f32: [f32 <: F32] => f32 is Inspectable = f32 =>
     val float: Float = (f32: F32).float
-    (floatingPoint(float.toDouble, float.isNaN)+"ᶠ³²").tt
+    (floatingPoint(float.toDouble, float.nan)+"ᶠ³²").tt
 
   given f64: [f64 <: F64] => f64 is Inspectable = f64 =>
     val double: Double = (f64: F64).double
-    (floatingPoint(double, double.isNaN)+"ᶠ⁶⁴").tt
+    (floatingPoint(double, double.nan)+"ᶠ⁶⁴").tt
 
   private def floatingPoint(double: Double, nan: Boolean): String =
     if nan then "NaN"

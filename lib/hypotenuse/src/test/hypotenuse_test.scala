@@ -1243,14 +1243,14 @@ object Tests extends Suite("arithmetic", m"Hypotenuse tests"):
         failures(0L, 65535L, 1L): bits =>
           val ours: Float = Binary16.widen(bits.toShort)
           val theirs: Float = widened(bits.toShort)
-          if nan(bits.toShort) then ours.isNaN && theirs.isNaN else raw(ours) == raw(theirs)
+          if nan(bits.toShort) then ours.nan && theirs.nan else raw(ours) == raw(theirs)
       . assert(_ == 0)
 
       test(m"Floats across their whole range are narrowed as Java narrows them"):
         failures(Int.MinValue.toLong, Int.MaxValue.toLong, 4099L): bits =>
           val single: Float = float(bits.toInt)
           val ours: Short = Binary16.narrow(single)
-          if single.isNaN then nan(ours) && nan(narrowed(single)) else ours == narrowed(single)
+          if single.nan then nan(ours) && nan(narrowed(single)) else ours == narrowed(single)
       . assert(_ == 0)
 
       test(m"The floats about every binary16 number are narrowed as Java narrows them"):
@@ -1268,7 +1268,7 @@ object Tests extends Suite("arithmetic", m"Hypotenuse tests"):
       test(m"A double which is a float is narrowed as that float is"):
         failures(Int.MinValue.toLong, Int.MaxValue.toLong, 8191L): bits =>
           val single: Float = float(bits.toInt)
-          single.isNaN || Binary16.narrow(single.toDouble) == narrowed(single)
+          single.nan || Binary16.narrow(single.toDouble) == narrowed(single)
       . assert(_ == 0)
 
       test(m"A double just above halfway is rounded up, though as a float it would not be"):
