@@ -7,12 +7,8 @@ jiku 2 language
 + benzersizlik — [adlandırma](../philosophy/naming.md) ve
 + [zarif düz yazı](../philosophy/elegant-prose.md) belgelerine bakın.
 
-! Used only as an instance method that narrows a type to a phantom-parameterized
-! form `X of Y`. The body is always a cast (`asInstanceOf`), and the return type
-! is literally `this.type of topic`. These methods are private to their
-! respective packages.
 @ 0 4 0 0484e717210618ea092088ebe3303f15
 + Yalnızca bir türü hayali parametreli `X of Y` biçimine daraltan bir örnek metodu olarak
-+ kullanılır. Gövde her zaman bir dönüşümdür (`asInstanceOf`) ve dönüş türü
++ kullanılır. Gövde her zaman bir dönüşümdür (`Universal.cast`) ve dönüş türü
 + tam olarak `this.type of topic` olur. Bu metotlar kendi paketlerine
 + özeldir.

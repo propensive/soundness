@@ -14,3 +14,9 @@ jiku 2 language
 @ 0 7 0 032257bb471503541b42dead1e8cd2f2
 + 実装は高速な中核、すなわち移動して要素を `var` に実体化する `update def advance(): Boolean` と、素の読み取りである `def current: element` を提供し、残りのすべてを継承する。
 + 遅延評価のコンビネーター（`map`、`filter`、`sweep`、`keep`、`skip`、`zip`、`indexed`、`trace`、`excerpt`、`batched`、`distinct`、`concat`、`flatMap`）はレシーバを消費し、キャプチャ集合がラムダを名指しする新しいイテレーターを返す。そのため、排他的な値を捕捉するラムダは結果も排他的にする。`flatMap` は、イテレーターではなく*コレクション*（`Traversable`）を返すラムダを取る。
+
+@ 0 8 0 0e4ac7615cd3c51919013c120352c5e9
++ 拡張メンバーはブランド付きの序数の上で解決される。`i.n0`、`i.next`、`i.within(ys)` などは、アップキャストなしに `Ordinal in xs.type` の上で働き、`i + 1` と `i - j` は `Ordinal` のコンパニオンにあるブランド汎用の given を通る（算術は証明された範囲を離れるので、結果は素の `Ordinal` である）。
++ アップキャスト `(i: Ordinal).n0` は、もはやどこでも必要ない。
++ これを可能にしているのは `denominative.internal` の中身である。そこにあるすべてのインライン拡張メソッドは、消去されるキャスト（`Universal.cast[Int](ordinal)`）でレシーバを拡大する。呼び出しがコンパイル単位をまたぐと、インライナーは素の、あるいは型注釈付きのレシーバをブランドに対して型付けし直せないからである。
++ 新しいものを加えるときも、その規律を守ること。

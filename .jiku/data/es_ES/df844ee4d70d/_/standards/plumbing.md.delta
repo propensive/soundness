@@ -10,3 +10,13 @@ jiku 2 language
 + normalizado, de modo que una definición se juzga una sola vez mientras se mantengan su texto, esta
 + rúbrica, los criterios y el modelo. `make plumbing` lo ejecuta;
 + `flare assess plumbing --show HEAD` imprime la clasificación registrada para un commit.
+
+@ 0 6 0 1c86c77b7413df9e122e93401cf01785
++ row  `Option` a `Optional` a mano  `.optional`
++ row  `try … catch` a `Optional`  `safely`
++ row  `Universal.cast` para llegar a una colección de la biblioteca estándar  `stdlib` sobre la colección, como `List.stdlib`
++ row  trasiego entre índices basados en 0 y en 1  `.z`, `.u`, `.n0`, `.n1`
++ row  el mismo `tag(out, char) = out.append(char.toByte)` copiado en seis atomizadores  una sola extensión sobre `Scribe[Byte]`
++ row  `given Conversion[Int, Expression] = int => Number(int.toDouble)`  un `Expression.apply(Int)` o un `Decodable`
+
+% 0 1 0 1d3d42bfc3e8c0df14e72ce547bd3dcf

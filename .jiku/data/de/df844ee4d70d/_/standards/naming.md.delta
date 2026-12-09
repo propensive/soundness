@@ -7,11 +7,7 @@ jiku 2 language
 + Wortlänge und Eindeutigkeit im gesamten Namensraum –, erklären
 + [Benennung](../philosophy/naming.md) und [elegante Prosa](../philosophy/elegant-prose.md).
 
-! Used only as an instance method that narrows a type to a phantom-parameterized
-! form `X of Y`. The body is always a cast (`asInstanceOf`), and the return type
-! is literally `this.type of topic`. These methods are private to their
-! respective packages.
 @ 0 4 0 0484e717210618ea092088ebe3303f15
 + Wird nur als Instanzmethode verwendet, die einen Typ zu einer mit Phantomtyp parametrisierten
-+ Form `X of Y` verengt. Der Rumpf ist immer ein Cast (`asInstanceOf`), und der Rückgabetyp ist
++ Form `X of Y` verengt. Der Rumpf ist immer ein Cast (`Universal.cast`), und der Rückgabetyp ist
 + wörtlich `this.type of topic`. Diese Methoden sind privat in ihren jeweiligen Paketen.

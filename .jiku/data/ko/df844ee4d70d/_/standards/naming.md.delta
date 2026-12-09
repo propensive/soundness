@@ -6,11 +6,7 @@ jiku 2 language
 + 유일성)는 [명명](../philosophy/naming.md)과 [우아한 산문](../philosophy/elegant-prose.md)을
 + 참고하십시오.
 
-! Used only as an instance method that narrows a type to a phantom-parameterized
-! form `X of Y`. The body is always a cast (`asInstanceOf`), and the return type
-! is literally `this.type of topic`. These methods are private to their
-! respective packages.
 @ 0 4 0 0484e717210618ea092088ebe3303f15
 + 타입을 팬텀 매개변수가 붙은 형태 `X of Y`로 좁히는 인스턴스 메서드로만 쓰입니다. 본문은 언제나
-+ 캐스트(`asInstanceOf`)이며, 반환 타입은 문자 그대로 `this.type of topic`입니다. 이 메서드들은 각자의
++ 캐스트(`Universal.cast`)이며, 반환 타입은 문자 그대로 `this.type of topic`입니다. 이 메서드들은 각자의
 + 패키지에 비공개입니다.

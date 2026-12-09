@@ -19,3 +19,13 @@ jiku 2 language
 + receptor e retornam um iterador novo cujo conjunto de capturas nomeia o lambda, de modo que um
 + lambda que captura um valor exclusivo torna o resultado exclusivo também; `flatMap` recebe um
 + lambda que retorna uma *coleção* (`Traversable`), nunca um iterador.
+
+@ 0 8 0 0e4ac7615cd3c51919013c120352c5e9
++ Os membros de extensão se resolvem sobre um ordinal com marca: `i.n0`, `i.next`, `i.within(ys)`
++ e os demais funcionam sobre um `Ordinal in xs.type` sem upcast, e `i + 1` e `i - j` passam
++ pelos givens genéricos quanto à marca no objeto companheiro de `Ordinal` (o resultado é um `Ordinal`
++ simples, já que a aritmética sai do intervalo provado). O upcast `(i: Ordinal).n0` não é mais
++ necessário em lugar nenhum. O que faz isso funcionar está dentro de `denominative.internal`:
++ toda extensão inline ali alarga seu receptor com um cast apagado (`Universal.cast[Int](ordinal)`),
++ porque o inliner não consegue retipar um receptor nu ou anotado contra a marca depois que a
++ chamada atravessa uma unidade de compilação. Mantenha essa disciplina ao acrescentar uma.

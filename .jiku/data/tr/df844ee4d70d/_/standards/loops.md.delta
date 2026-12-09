@@ -19,3 +19,13 @@ jiku 2 language
 + alıcılarını tüketir ve yakalama kümesi lambdayı adlandıran yeni bir yineleyici döndürür; böylece
 + özel bir değeri yakalayan bir lambda sonucu da özel kılar; `flatMap` asla bir yineleyici değil, bir
 + *koleksiyon* (`Traversable`) döndüren bir lambda alır.
+
+@ 0 8 0 0e4ac7615cd3c51919013c120352c5e9
++ Genişletme üyeleri damgalı bir sıra sayısı üzerinde çözümlenir: `i.n0`, `i.next`, `i.within(ys)` ve
++ diğerleri bir `Ordinal in xs.type` üzerinde yukarı dönüşüm olmadan çalışır; `i + 1` ve `i - j` ise
++ `Ordinal` companion nesnesindeki damgadan bağımsız given'lardan geçer (aritmetik kanıtlanmış aralığı
++ terk ettiğinden sonuç düz bir `Ordinal` olur). `(i: Ordinal).n0` yukarı dönüşümüne artık hiçbir yerde gerek yoktur.
++ Bunu çalıştıran şey `denominative.internal` içindedir: oradaki her inline genişletme, alıcısını
++ silinmiş bir dönüşümle (`Universal.cast[Int](ordinal)`) genişletir, çünkü çağrı bir derleme birimini
++ geçtiğinde inline eden, çıplak ya da tür belirtilmiş bir alıcıyı damgaya karşı yeniden türlendiremez.
++ Yeni bir tane eklerken bu disiplini koruyun.

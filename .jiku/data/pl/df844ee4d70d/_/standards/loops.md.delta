@@ -19,3 +19,14 @@ jiku 2 language
 + zwracają świeży iterator, którego zbiór przechwyceń nazywa lambdę, więc lambda przechwytująca
 + wartość na wyłączność czyni na wyłączność także wynik; `flatMap` przyjmuje lambdę zwracającą
 + *kolekcję* (`Traversable`), nigdy iterator.
+
+@ 0 8 0 0e4ac7615cd3c51919013c120352c5e9
++ Składowe rozszerzające rozwiązują się na markowanej liczbie porządkowej: `i.n0`, `i.next`,
++ `i.within(ys)` i pozostałe działają na `Ordinal in xs.type` bez rzutowania w górę, a `i + 1`
++ oraz `i - j` przechodzą przez givens generyczne względem marki w obiekcie towarzyszącym
++ `Ordinal` (wynik jest zwykłym `Ordinal`, ponieważ arytmetyka opuszcza udowodniony zakres).
++ Rzutowanie w górę `(i: Ordinal).n0` nie jest już nigdzie potrzebne. To, co sprawia, że to
++ działa, znajduje się w `denominative.internal`: każde rozszerzenie inline poszerza tam swojego
++ odbiorcę wymazanym rzutowaniem (`Universal.cast[Int](ordinal)`), ponieważ mechanizm rozwijania
++ nie potrafi ponownie otypować gołego ani opatrzonego adnotacją odbiorcy względem marki, gdy
++ wywołanie przekracza jednostkę kompilacji. Tej dyscypliny należy przestrzegać, dodając nowe.

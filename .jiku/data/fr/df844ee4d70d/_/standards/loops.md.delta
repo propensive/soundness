@@ -19,3 +19,14 @@ jiku 2 language
 + receveur et renvoient un itérateur frais dont l'ensemble de capture nomme la lambda, si bien
 + qu'une lambda qui capture une valeur exclusive rend aussi le résultat exclusif ; `flatMap` reçoit
 + une lambda qui renvoie une *collection* (`Traversable`), jamais un itérateur.
+
+@ 0 8 0 0e4ac7615cd3c51919013c120352c5e9
++ Les membres d'extension se résolvent sur un ordinal marqué : `i.n0`, `i.next`, `i.within(ys)` et
++ les autres fonctionnent sur un `Ordinal in xs.type` sans conversion ascendante, et `i + 1` et
++ `i - j` passent par les givens génériques en marque du compagnon d'`Ordinal` (le résultat est un
++ simple `Ordinal`, puisque l'arithmétique quitte l'intervalle prouvé). La conversion ascendante
++ `(i: Ordinal).n0` n'est plus nécessaire nulle part. Ce qui fait fonctionner cela se trouve dans
++ `denominative.internal` : chaque extension inline y élargit son receveur par une conversion
++ effacée (`Universal.cast[Int](ordinal)`), car l'inliner ne peut pas retyper un receveur nu ou avec
++ ascription par rapport à la marque une fois que l'appel franchit une unité de compilation. Garder
++ cette discipline lorsqu'on en ajoute une.

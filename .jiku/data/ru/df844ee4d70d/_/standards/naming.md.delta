@@ -7,11 +7,7 @@ jiku 2 language
 + уникальность во всём пространстве имён, — см. [именование](../philosophy/naming.md) и
 + [изящную прозу](../philosophy/elegant-prose.md).
 
-! Used only as an instance method that narrows a type to a phantom-parameterized
-! form `X of Y`. The body is always a cast (`asInstanceOf`), and the return type
-! is literally `this.type of topic`. These methods are private to their
-! respective packages.
 @ 0 4 0 0484e717210618ea092088ebe3303f15
 + Используется только как метод экземпляра, который сужает тип до фантомно параметризованной
-+ формы `X of Y`. Тело — всегда приведение (`asInstanceOf`), а возвращаемый тип — буквально
++ формы `X of Y`. Тело — всегда приведение (`Universal.cast`), а возвращаемый тип — буквально
 + `this.type of topic`. Эти методы приватны для своих пакетов.

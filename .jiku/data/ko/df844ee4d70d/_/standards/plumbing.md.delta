@@ -8,3 +8,13 @@ jiku 2 language
 + 식별되며, 판정은 정규화된 텍스트의 다이제스트를 키로 하므로, 정의는 그 텍스트, 이 평가 기준표, 기준,
 + 모델이 유지되는 한 한 번만 판정됩니다. `make plumbing`이 이를 실행하며,
 + `flare assess plumbing --show HEAD`는 커밋에 대해 기록된 순위를 출력합니다.
+
+@ 0 6 0 1c86c77b7413df9e122e93401cf01785
++ row  손으로 하는 `Option`에서 `Optional`로의 변환  `.optional`
++ row  `try … catch`에서 `Optional`로  `safely`
++ row  stdlib 컬렉션에 접근하려는 `Universal.cast`  컬렉션의 `stdlib`, 예: `List.stdlib`
++ row  0 기반과 1 기반 인덱스 사이의 변환  `.z`, `.u`, `.n0`, `.n1`
++ row  여섯 개의 원자화기에 복사된 같은 `tag(out, char) = out.append(char.toByte)`  `Scribe[Byte]`에 대한 확장 하나
++ row  `given Conversion[Int, Expression] = int => Number(int.toDouble)`  `Expression.apply(Int)` 또는 `Decodable`
+
+% 0 1 0 1d3d42bfc3e8c0df14e72ce547bd3dcf

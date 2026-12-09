@@ -7,11 +7,7 @@ jiku 2 language
 + wyjaśniają [nazewnictwo](../philosophy/naming.md) i
 + [elegancka proza](../philosophy/elegant-prose.md).
 
-! Used only as an instance method that narrows a type to a phantom-parameterized
-! form `X of Y`. The body is always a cast (`asInstanceOf`), and the return type
-! is literally `this.type of topic`. These methods are private to their
-! respective packages.
 @ 0 4 0 0484e717210618ea092088ebe3303f15
 + Używana tylko jako metoda instancji, która zawęża typ do postaci `X of Y`
-+ sparametryzowanej fantomowo. Ciało jest zawsze rzutowaniem (`asInstanceOf`), a typ
++ sparametryzowanej fantomowo. Ciało jest zawsze rzutowaniem (`Universal.cast`), a typ
 + zwracany to dosłownie `this.type of topic`. Metody te są prywatne w swoich pakietach.

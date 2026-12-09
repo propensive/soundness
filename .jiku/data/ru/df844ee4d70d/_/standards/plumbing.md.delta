@@ -10,3 +10,13 @@ jiku 2 language
 + оценивается один раз, пока неизменны его текст, эта рубрика, критерии и модель. Запускает его
 + `make plumbing`; `flare assess plumbing --show HEAD` печатает ранжирование, записанное для
 + коммита.
+
+@ 0 6 0 1c86c77b7413df9e122e93401cf01785
++ row  `Option` в `Optional` вручную  `.optional`
++ row  `try … catch` в `Optional`  `safely`
++ row  `Universal.cast`, чтобы добраться до коллекции стандартной библиотеки  `stdlib` на коллекции, как `List.stdlib`
++ row  перекладывание между индексами с отсчётом от 0 и от 1  `.z`, `.u`, `.n0`, `.n1`
++ row  один и тот же `tag(out, char) = out.append(char.toByte)`, скопированный в шесть атомизаторов  одно расширение для `Scribe[Byte]`
++ row  `given Conversion[Int, Expression] = int => Number(int.toDouble)`  `Expression.apply(Int)` или `Decodable`
+
+% 0 1 0 1d3d42bfc3e8c0df14e72ce547bd3dcf
