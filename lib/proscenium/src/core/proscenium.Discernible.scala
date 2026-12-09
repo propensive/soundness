@@ -325,6 +325,16 @@ object Discernible:
           case _ =>
             report.errorAndAbort(s"${head.tpe.widen.show} is not a type of values")
 
+    // Whether an instance which was found is the universal one.
+    private def universal(tree: Term): Boolean =
+      val fallback = Symbol.requiredModule("proscenium.Equatable").methodMember("universal")
+
+      val accumulator = new TreeAccumulator[Boolean]:
+        def foldTree(found: Boolean, tree: Tree)(owner: Symbol): Boolean =
+          found || fallback.contains(tree.symbol) || foldOverTree(found, tree)(owner)
+
+      accumulator.foldTree(false, tree)(Symbol.spliceOwner)
+
     private def search(tpe: TypeRepr): Term = tpe.asType match
       case '[part] =>
         Expr.summon[part is Discernible] match
@@ -456,8 +466,14 @@ object Discernible:
                     ${conjunction(members, 'left.asTerm, 'right.asTerm, true)}
               }
 
+    // A value which can change is not the same value from one moment to the next: it has no
+    // equality, and a hash of it would be stale as soon as it was kept.
     private def fields(tpe: TypeRepr): scala.List[Reader] =
       tpe.typeSymbol.caseFields.map: field =>
+        if field.flags.is(Flags.Mutable) then
+          val advice = "a type whose values can change cannot derive Discernible"
+          report.errorAndAbort(s"the field ${field.name} of ${tpe.show} is a `var`; $advice")
+
         new Reader(tpe.memberType(field).widen, Some(field), None)
 
     // The member for each variant which has contents, in the order of the variants.
@@ -538,7 +554,11 @@ object Discernible:
 
             val instance = variant.asType match
               case '[variant] =>
-                val existing = Expr.summon[variant is Discernible]
+                // A variant with no instance of its own is derived here, as the sum is. The
+                // universal instance is found for every type, and is never what compares one.
+                val existing =
+                  Expr.summon[variant is Discernible].filter { found => !universal(found.asTerm) }
+
                 existing.getOrElse(this.instance[variant](variant)).asTerm
 
               case _ =>
@@ -580,6 +600,10 @@ object Discernible:
 
     def instance[self: Type](tpe: TypeRepr): Expr[self is Discernible] =
       val symbol = tpe.typeSymbol
+
+      if tpe.baseClasses.contains(Symbol.requiredClass("scala.caps.Mutable")) then
+        val advice = "a type whose values can change cannot derive Discernible"
+        report.errorAndAbort(s"${tpe.show} is mutable; $advice")
 
       if symbol.flags.is(Flags.Case) && !symbol.flags.is(Flags.Abstract)
       then product[self](fields(tpe))
