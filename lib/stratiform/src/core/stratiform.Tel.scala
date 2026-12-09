@@ -4620,6 +4620,43 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
       while pos < bufEnd && cells(pos) != target1 && cells(pos) != target2 do pos += 1
 
+    // Advance pos over the content of an atom in which a single space is content: until a
+    // line ending, a space which another space follows, or a space which is the last byte of
+    // the buffer, where what follows it is not yet known; or to bufEnd. Seven bytes per
+    // step, of the eight which are loaded: the spaces of a word are found exactly
+    // (`Words.matches` is exact only in its first lane), so that two which are adjacent can be
+    // told from two which are not, and a word's last lane is the next word's first, so that a
+    // space there is seen beside its neighbour.
+    private update def scanSpacedRun(): Unit =
+      var stops = 0L
+
+      while pos + 8 <= bufEnd && {
+        val word = Words.load(cells, pos)
+        val other = word ^ Parser.SpRepl
+
+        val spaces =
+          ~((((other & 0x7F7F7F7F7F7F7F7FL) + 0x7F7F7F7F7F7F7F7FL) | other)) & Words.HighBits
+
+        stops =
+          (spaces & (spaces >>> 8)) | Words.matches(word, Parser.LfRepl) |
+            Words.matches(word, Parser.CrRepl)
+
+        stops == 0L
+      }
+      do pos += 7
+
+      if stops != 0L then pos += Words.first(stops)
+      else
+        // Within eight bytes of the end of the buffer, a byte at a time.
+        var scanning = true
+
+        while scanning && pos < bufEnd do
+          val byte = cells(pos)
+
+          if byte == LF || byte == CR then scanning = false
+          else if byte == SP && (pos + 1 == bufEnd || cells(pos + 1) == SP) then scanning = false
+          else pos += 1
+
     // Advance pos until cells(pos) ∈ {a, b, c}, or pos == bufEnd.
     private update def scanUntil3
       ( a: Byte, b: Byte, c: Byte,
@@ -6873,12 +6910,18 @@ object Tel extends Tel2, TelMutation, TelRevision:
               // because we read it out into our own arena before the next
               // refill can fire.
               val runStart = pos
-              while pos < bufEnd &&
-                cells(pos) != SP &&
-                cells(pos) != LF &&
-                cells(pos) != CR &&
-                (atomOpen || cells(pos) != sigil)
-              do pos += 1
+
+              // Where a single space is content, so are the words on either side of it, and
+              // the whole of it is one run. A sigil within it is content too: only the first
+              // byte of an atom can begin a remark.
+              if hardSpaceMode then scanSpacedRun()
+              else
+                while pos < bufEnd &&
+                  cells(pos) != SP &&
+                  cells(pos) != LF &&
+                  cells(pos) != CR &&
+                  (atomOpen || cells(pos) != sigil)
+                do pos += 1
 
               val runLen = pos - runStart
 
