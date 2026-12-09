@@ -1477,8 +1477,14 @@ object Json extends Json1, Dynamic:
           // nothing, so the hot loop skips it.
           val focused = foci.active
 
+          // The kinds are a lazy value, read once here and not once for each field: a read of
+          // one checks whether it has been initialized.
+          val fieldKinds = kinds
+
           reader.openObject()
-          var found = reader.keyIndex(table)
+          // Each key is expected to be the one declared after the last which was found.
+          var expected = 0
+          var found = reader.keyIndex(table, expected)
 
           while found != Json.KeyTable.End do
             if found < 0 then reader.skipValue()
@@ -1488,7 +1494,7 @@ object Json extends Json1, Dynamic:
                 focus(descend(prior, keys.readUnchecked(found).tt))
                   ( entries.readUnchecked(found)(1).parse(reader) )
               else
-                (kinds.readUnchecked(found): @scala.annotation.switch) match
+                (fieldKinds.readUnchecked(found): @scala.annotation.switch) match
                   case KindInt     => reader.long().toInt
                   case KindLong    => reader.long()
                   case KindDouble  => reader.double()
@@ -1498,7 +1504,8 @@ object Json extends Json1, Dynamic:
                   case KindBoolean => reader.boolean()
                   case _           => entries.readUnchecked(found)(1).parse(reader)
 
-            found = reader.keyIndex(table)
+            if found >= 0 then expected = found + 1
+            found = reader.keyIndex(table, expected)
 
           index = 0
           var failed = false
@@ -1568,6 +1575,17 @@ object Json extends Json1, Dynamic:
       val lows = Array.allocate[Long](count)
       val highs = Array.allocate[Long](count)
       val packable = Array.allocate[Boolean](count)
+
+      // What follows a key's opening quote when nothing separates the key from its colon: the
+      // key, its closing quote and the colon, as two words and the masks of the bytes of each
+      // which belong to it, with the count of those bytes, which is 0 for a key that cannot be
+      // packed. A parser which expects a key reads two words there and knows at once whether
+      // it has found it (`Parser.directKeyGuess`).
+      val guessLows = Array.allocate[Long](count)
+      val guessHighs = Array.allocate[Long](count)
+      val guessLowMasks = Array.allocate[Long](count)
+      val guessHighMasks = Array.allocate[Long](count)
+      val guessSizes = Array.allocate[Int](count)
       var index = 0
 
       while index < count do
@@ -1596,6 +1614,25 @@ object Json extends Json1, Dynamic:
           lows(index) = low
           highs(index) = high
           packable(index) = true
+
+          // The quote and the colon follow the key; a byte beyond the sixteenth is compared
+          // by itself.
+          val size = length + 2
+
+          if length < 8 then low |= 0x22L << (length*8)
+          else if length < 16 then high |= 0x22L << ((length - 8)*8)
+
+          if length < 7 then low |= 0x3AL << ((length + 1)*8)
+          else if length < 15 then high |= 0x3AL << ((length - 7)*8)
+
+          guessLows(index) = low
+          guessHighs(index) = high
+          guessLowMasks(index) = if size >= 8 then -1L else (1L << (size*8)) - 1
+
+          guessHighMasks(index) =
+            if size <= 8 then 0L else if size >= 16 then -1L else (1L << ((size - 8)*8)) - 1
+
+          guessSizes(index) = size
 
         index += 1
 
@@ -1639,7 +1676,12 @@ object Json extends Json1, Dynamic:
           highsFrozen,
           packableFrozen,
           table.lay(Array.freeze(Array.allocate[Int](0)))(_(0)),
-          table.lay(0)(_(1)) )
+          table.lay(0)(_(1)),
+          Array.freeze(guessLows),
+          Array.freeze(guessHighs),
+          Array.freeze(guessLowMasks),
+          Array.freeze(guessHighMasks),
+          Array.freeze(guessSizes) )
 
   // Precomputed packed-byte forms of a fixed key set (a derived product's
   // wire keys): matching a wire key against the table needs no `String`
@@ -1655,9 +1697,15 @@ object Json extends Json1, Dynamic:
       highs:    Array[Long]^{},
       packable: Array[Boolean]^{},
       slots:    Array[Int]^{},
-      capacity: Int ):
+      capacity: Int,
+      private[jacinta] val guessLows:      Array[Long]^{},
+      private[jacinta] val guessHighs:     Array[Long]^{},
+      private[jacinta] val guessLowMasks:  Array[Long]^{},
+      private[jacinta] val guessHighMasks: Array[Long]^{},
+      private[jacinta] val guessSizes:     Array[Int]^{} ):
 
     private val count = keys.length
+    private[jacinta] def size: Int = count
 
     def indexOf(low: Long, high: Long): Int =
       if capacity != 0 then
@@ -3564,6 +3612,15 @@ object Json extends Json1, Dynamic:
     update def keyIndex(table: Json.KeyTable): Int =
       val fast = parser.directKeyIndexFast(table)
       if fast != Int.MinValue then fast else parser.directKeyIndexGeneral(table)(using tactic)
+
+    // The same step for a parser which expects a particular key next, as the fields of a
+    // record most often arrive in the order they were declared: `expected` is the index of
+    // that key, and is only a guess. If it is right, and the key is written with nothing
+    // between it and its colon, it is recognized by comparing two words; if not, the step is
+    // `keyIndex`'s, and the result is the same.
+    update def keyIndex(table: Json.KeyTable, expected: Int): Int =
+      val guess = parser.directKeyGuess(table, expected)
+      if guess != Int.MinValue then guess else keyIndex(table)
 
     // The next key step in packed form, for parsers that compare keys against
     // literal constants (staged parsers compile field names to immediates):

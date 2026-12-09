@@ -63,6 +63,26 @@ case class Verse(line: Text)
 object Verse:
   given parsable: Verse is Json.Parsable = Json.Parsable.derived
 
+// A record whose keys are of the lengths at which the recognition of an expected key changes:
+// within one word with its quote and colon (4 and 6 bytes), with its colon or its quote in the
+// second word (7 and 8), across two words (9, 12 and 14), with a byte or two beyond them (15
+// and 16), and too long to be packed at all (17 and 18).
+case class Lengths
+  ( lear:               Int,
+    hamlet:             Int,
+    macbeth:            Int,
+    prospero:           Int,
+    cymbeline:          Int,
+    guildenstern:       Int,
+    romeoAndJuliet:     Int,
+    troilusCressida:    Int,
+    merchantOfVenice:   Int,
+    theTempestActFive:  Int,
+    loveLaboursLostTwo: Int )
+
+object Lengths:
+  given parsable: Lengths is Json.Parsable = Json.Parsable.derived
+
 object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
   def run(): Unit =
     val work: Path on Local = workingDirectory
@@ -607,3 +627,79 @@ object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
       test(m"Tabs and carriage returns after a line break are read"):
         Json.Ast.parse(bytes(t"\n\t\r\n  \t42"))
       . assert(_ == Json.Ast(42L))
+
+    // A derived parser expects each key to be the one declared after the last it found, and
+    // recognizes it by comparing words; any other key, and any key not written compactly, must
+    // be found as it was before.
+    suite(m"Expected keys"):
+      val names: scala.List[String] = scala.List
+        ( "lear", "hamlet", "macbeth", "prospero", "cymbeline", "guildenstern", "romeoAndJuliet",
+          "troilusCressida", "merchantOfVenice", "theTempestActFive", "loveLaboursLostTwo" )
+
+      val expected = Lengths(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)
+
+      def entries(separator: String): scala.List[String] =
+        names.zipWithIndex.map: (name, index) =>
+          "\""+name+"\""+separator+(index + 1)
+
+      def read(json: String): Lengths = bytes(json.tt).read[Lengths in Json]
+
+      test(m"Keys in the order they are declared are found"):
+        read(entries(":").mkString("{", ",", "}"))
+      . assert(_ == expected)
+
+      test(m"Keys in the reverse of the order they are declared are found"):
+        read(entries(":").reverse.mkString("{", ",", "}"))
+      . assert(_ == expected)
+
+      test(m"Keys with whitespace about them are found"):
+        read(entries(" : ").mkString("{ ", " , ", " }"))
+      . assert(_ == expected)
+
+      test(m"Keys on lines of their own are found"):
+        read(entries(": ").mkString("{\n  ", ",\n  ", "\n}"))
+      . assert(_ == expected)
+
+      test(m"A key which only begins as the expected one is passed over"):
+        val extended = names.map: name => "\""+name+"s\":0"
+
+        val both = extended.zip(entries(":")).flatMap: (unknown, known) =>
+          scala.List(unknown, known)
+
+        read(both.mkString("{", ",", "}"))
+      . assert(_ == expected)
+
+      test(m"A key which is only the start of the expected one is passed over"):
+        val shortened = names.map: name => "\""+name.substring(0, name.length - 1).nn+"\":0"
+
+        val both = shortened.zip(entries(":")).flatMap: (unknown, known) =>
+          scala.List(unknown, known)
+
+        read(both.mkString("{", ",", "}"))
+      . assert(_ == expected)
+
+      test(m"Records are found at every distance from the end of the input"):
+        val record = entries(":").mkString("{", ",", "}")
+        var failures = 0
+        var padding = 0
+
+        while padding <= 24 do
+          if read(record+" ".repeat(padding).nn) != expected then failures += 1
+          padding += 1
+
+        failures
+      . assert(_ == 0)
+
+      test(m"A record broken across two chunks at every place is read"):
+        val record = entries(":").mkString("{", ",", "}")
+        var failures = 0
+        var split = 1
+
+        while split < record.length do
+          val before = bytes(record.substring(0, split).nn.tt)
+          val after = bytes(record.substring(split).nn.tt)
+          if Chain(before, after).read[Lengths in Json] != expected then failures += 1
+          split += 1
+
+        failures
+      . assert(_ == 0)

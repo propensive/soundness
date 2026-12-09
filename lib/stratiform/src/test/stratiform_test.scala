@@ -222,6 +222,102 @@ object Tests extends Suite("tel", m"Stratiform Tests"):
         source(t"title\n    - a\n    !\n")
       . assert(_ == t"- a\n!")
 
+    // A source atom's lines are gathered as bytes and decoded together, once it ends.
+    suite(m"Source atoms of many lines"):
+      def block(text: Text): Text =
+        import strategies.throwUnsafely
+        text.read[Tel].childCompounds.to[List].head.let(_.atoms.to[List].last).lay(t""):
+          case Tel.Atom.Source(text) => text
+          case _                     => t""
+
+      test(m"a source atom longer than its first buffer is read whole"):
+        val lines = scala.List.fill(40)("To be, or not to be, that is the question")
+        val text = block(("speech\n"+lines.map("    "+_).mkString("\n")+"\n").tt)
+        text == lines.mkString("\n").tt
+      . assert(_ == true)
+
+      test(m"the spaces which end a line of a source atom are not its content"):
+        block(t"speech\n    To be,   \n    or not to be \n")
+      . assert(_ == t"To be,\nor not to be")
+
+      test(m"blank lines within a source atom and deeper indentation are its content"):
+        block(t"speech\n    To be,\n\n\n      or not\n    to be\n")
+      . assert(_ == t"To be,\n\n\n  or not\nto be")
+
+      test(m"a source atom holds characters which are not ASCII"):
+        block(t"speech\n    Être ou ne pas être,\n    telle est la question — 𝄞\n")
+      . assert(_ == t"Être ou ne pas être,\ntelle est la question — 𝄞")
+
+    // An atom which follows two spaces holds its single spaces as content, and is read as one
+    // run, a word at a time; these are the places where that run must end, or must not.
+    suite(m"Spaced atoms"):
+      def atoms(text: Text): List[Text] =
+        import strategies.throwUnsafely
+        text.read[Tel].childCompounds.to[List].head.lay(List[Text]()): compound =>
+          compound.atoms.to[List].map:
+            case Tel.Atom.Inline(text, _) => text
+            case _                        => t"?"
+
+      val speech =
+        "to be or not to be that is the question whether tis nobler in the mind to suffer"
+
+      test(m"a spaced atom is read whole"):
+        atoms(t"line  To be, or not to be\n")
+      . assert(_ == List(t"To be, or not to be"))
+
+      test(m"a spaced atom of every length is read whole, after a keyword of every length"):
+        var failures = 0
+        var length = 1
+
+        while length <= speech.length do
+          val value = speech.substring(0, length).nn
+
+          if !value.endsWith(" ") then
+            var width = 1
+
+            while width <= 9 do
+              val keyword = "guildenstern".substring(0, width).nn
+              val document = keyword+"  "+value+"\nnext  to be\n"
+              if atoms(document.tt) != List(value.tt) then failures += 1
+              width += 1
+
+          length += 1
+
+        failures
+      . assert(_ == 0)
+
+      test(m"two spaces at any place end a spaced atom and begin another"):
+        var failures = 0
+        var length = 1
+
+        while length <= 40 do
+          val first = speech.substring(0, length).nn
+
+          if !first.endsWith(" ") then
+            val document = "line  "+first+"  or not to be\n"
+            if atoms(document.tt) != List(first.tt, t"or not to be") then failures += 1
+
+          length += 1
+
+        failures
+      . assert(_ == 0)
+
+      test(m"a sigil within a spaced atom is content"):
+        atoms(t"line  see # the third act, and # the fifth\n")
+      . assert(_ == List(t"see # the third act, and # the fifth"))
+
+      test(m"a spaced atom ends at a carriage return and line feed"):
+        atoms(t"line  to be or not to be that is the question\r\nnext  to be\r\n")
+      . assert(_ == List(t"to be or not to be that is the question"))
+
+      test(m"a spaced atom ends at the end of the input"):
+        atoms(t"line  to be or not to be that is the question")
+      . assert(_ == List(t"to be or not to be that is the question"))
+
+      test(m"a spaced atom holds characters which are not ASCII"):
+        atoms(t"line  être ou ne pas être, telle est la question — Hamlet\n")
+      . assert(_ == List(t"être ou ne pas être, telle est la question — Hamlet"))
+
     suite(m"Byte-level serialization"):
       def lent(tel: Tel): scala.Array[Byte] =
         val out = new java.io.ByteArrayOutputStream()

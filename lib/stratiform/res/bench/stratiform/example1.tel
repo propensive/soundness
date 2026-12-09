@@ -12,7 +12,6 @@ web-app
       template-loader-class org.cofax.FilesTemplateLoader
       template-path templates
       template-override-path
-          
       default-list-template listTemplate.htm
       default-file-template articleTemplate.htm
       use-jsp false
@@ -66,11 +65,9 @@ web-app
       log 1
       log-location /usr/local/tomcat/logs/CofaxTools.log
       log-max-size
-          
       data-log 1
       data-log-location /usr/local/tomcat/logs/dataLog.log
       data-log-max-size
-          
       remove-page-cache /content/admin/remove?cache=pages&id=
       remove-template-cache /content/admin/remove?cache=templates&id=
       file-transfer-folder /usr/local/tomcat/webapps/content/fileTransferFolder

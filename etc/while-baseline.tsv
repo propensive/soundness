@@ -122,7 +122,7 @@ lib/hypotenuse/src/core/hypotenuse.internal.scala	4	14	0
 lib/hypotenuse/src/core/hypotenuse.rationalInternal.scala	33	0	19
 lib/hypotenuse/src/core/hypotenuse_core.scala	0	14	0
 lib/inimitable/src/core/inimitable.internal.scala	1	0	1
-lib/jacinta/src/core/jacinta.Json.Parser.scala	56	10	0
+lib/jacinta/src/core/jacinta.Json.Parser.scala	56	15	0
 lib/jacinta/src/core/jacinta.Json.scala	41	49	5
 lib/jacinta/src/core/jacinta.JsonPointer.scala	1	0	4
 lib/jacinta/src/core/jacinta.inlining.scala	3	0	1
@@ -205,7 +205,7 @@ lib/stratiform/src/core/stratiform.BintelParser.scala	1	0	0
 lib/stratiform/src/core/stratiform.Positional.scala	3	5	0
 lib/stratiform/src/core/stratiform.SchemaResolver.scala	1	4	0
 lib/stratiform/src/core/stratiform.SchemaSignature.scala	5	5	0
-lib/stratiform/src/core/stratiform.Tel.scala	105	64	14
+lib/stratiform/src/core/stratiform.Tel.scala	105	64	13
 lib/stratiform/src/core/stratiform.Tel2.scala	1	2	0
 lib/stratiform/src/core/stratiform.Tel4.scala	0	0	1
 lib/stratiform/src/core/stratiform.TelMutation.scala	28	45	15
