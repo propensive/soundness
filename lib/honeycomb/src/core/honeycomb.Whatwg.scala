@@ -39,6 +39,7 @@ import anticipation.*
 import gossamer.*
 import prepositional.*
 import rudiments.*
+import spectacular.*
 import typonym.*
 import vacuous.*
 
@@ -691,6 +692,13 @@ class Whatwg() extends Dom:
 
     val Metadata = Tag.void["track", Whatwg](presets = proscenium.Map(t"kind" -> t"metadata"))
     val Subtitles = Tag.void["track", Whatwg](presets = proscenium.Map(t"kind" -> t"subtitles"))
+
+    // The values of a track's `kind`, each of which is also a preset tag above.
+    object Kind:
+      given showable: Kind is Showable = _.identifier.lower
+
+    enum Kind:
+      case Subtitles, Captions, Descriptions, Chapters, Metadata
 
   val U = Tag.container["u", Phrasing, Whatwg]()
   val Ul = Tag.container["ul", "li" | ScriptSupporting, Whatwg](mode = Html.Mode.Whitespace)

@@ -590,6 +590,10 @@ object Tests extends Suite("html", m"Honeycombd Tests"):
           t"""<track src="https://example.com/x.vtt">""".read[Html of "track"]
         . assert(_ == Track(src = url"https://example.com/x.vtt"))
 
+        test(m"a track's kind is shown in lowercase"):
+          Track.Kind.Captions.show
+        . assert(_ == t"captions")
+
         test(m"wbr"):
           t"""<wbr>""".read[Html of "wbr"]
         . assert(_ == Wbr)
