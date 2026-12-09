@@ -43,6 +43,12 @@ import scala.collection.immutable as sci
 // value of a non-pure object type is a tracked capability, so `xs.to(Set)` — which passes the
 // companion as a factory — would otherwise capture the forwarder and freshen its result.
 object Set extends scala.caps.Pure:
+  // The same elements, in whatever order: what an element is, is each set's own account.
+  given discernible: [element] => (element: Aggregate.Part[element])
+  =>  (Set[element] is Discernible) =
+
+    new Aggregate.Unordered[Set[element]](element)
+
   // `of` is a plain method, not `inline`: inline expansion of the cast inside capturing
   // lambdas crashes the capture checker's boxer (boxDeeply assertion).
   private[proscenium] def of[element](set: sci.Set[element]): Set[element] =

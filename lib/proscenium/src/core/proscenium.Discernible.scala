@@ -57,7 +57,19 @@ import scala.quoted.*
 // A product is exact when it has one part which is, and also when its parts are primitives
 // which fit in sixty-four bits together — two `Int`s, or an `Int`, a `Short` and a `Boolean` —
 // since those are packed side by side into one word.
-object Discernible:
+object Discernible extends Aggregate:
+  // A type which has one value, and what that value is: an instance for a union of such types
+  // with one other type — `Unset | Text` — is made from that other type's instance, and
+  // knows the one value for itself and nothing else.
+  trait Sole extends scala.caps.Pure:
+    type Self
+    def value: Self
+
+  object Sole:
+    def apply[self](single: self): self is Sole = new Sole:
+      type Self = self
+      def value: self = single
+
   // One word folded into the state. For a fixed word it is a bijection of the state, and for
   // a fixed state a bijection of the word: `residual` depends on both.
   inline def step(state: Long, word: Long): Long =
@@ -180,6 +192,59 @@ object Discernible:
     case Primitive
     case Precise
     case Lossy
+
+  // What is found for a type which has no instance given for it. A union of types which have
+  // one value each (`null`, an object, a `Sole` type) with one other type has an instance
+  // made from that type's; anything else has the universal one.
+  def fallback[self: Type](using Quotes): Expr[self is Discernible] =
+    import quotes.reflect.*
+
+    def members(tpe: TypeRepr): scala.List[TypeRepr] = tpe.dealias match
+      case OrType(left, right)      => members(left) ++ members(right)
+      case AnnotatedType(parent, _) => members(parent)
+      case other                    => scala.List(other)
+
+    def singleton(tpe: TypeRepr): Option[Expr[AnyRef]] = tpe match
+      case reference: TermRef
+      if reference.termSymbol.flags.is(Flags.Module) || reference.termSymbol.flags.is(Flags.Enum) =>
+        Some('{scala.Universal.cast[AnyRef](${Ref.term(reference).asExpr})})
+
+      case tpe if tpe.typeSymbol.flags.is(Flags.Module) =>
+        Some('{scala.Universal.cast[AnyRef](${Ref(tpe.typeSymbol.companionModule).asExpr})})
+
+      case _ =>
+        None
+
+    def sole(tpe: TypeRepr): Option[Expr[Sole]] = tpe.asType match
+      case '[single] => Expr.summon[single is Sole]
+      case _         => None
+
+    val all = members(TypeRepr.of[self])
+    val nulls = all.filter(_ =:= TypeRepr.of[Null])
+    val objects = all.flatMap(singleton(_))
+    val soles = all.filter { tpe => !nulls.contains(tpe) && singleton(tpe).isEmpty }.flatMap(sole(_))
+
+    val others = all.filter: tpe =>
+      !nulls.contains(tpe) && singleton(tpe).isEmpty && sole(tpe).isEmpty
+
+    def universal: Expr[self is Discernible] =
+      '{scala.Universal.cast[self is Discernible](Equatable.Universal)}
+
+    if all.length < 2 || nulls.isEmpty && objects.isEmpty && soles.isEmpty then universal else
+      val objectList = '{scala.collection.immutable.Vector[AnyRef](${Varargs(objects)}*)}
+      val soleList = '{scala.collection.immutable.Vector[Sole](${Varargs(soles)}*)}
+      val nullable = Expr(nulls.nonEmpty)
+
+      if others.isEmpty
+      then '{new Aggregate.Alternative[self](null, $objectList, $soleList, $nullable)}
+      else others.reduce(OrType(_, _)).asType match
+        case '[rest] =>
+          Expr.summon[Discernible { type Self >: rest }] match
+            case Some(instance) =>
+              '{new Aggregate.Alternative[self]($instance, $objectList, $soleList, $nullable)}
+
+            case None =>
+              universal
 
   def derivation[self: Type](using Quotes): Expr[self is Discernible] =
     import quotes.reflect.*
@@ -328,10 +393,12 @@ object Discernible:
     // Whether an instance which was found is the universal one.
     private def universal(tree: Term): Boolean =
       val fallback = Symbol.requiredModule("proscenium.Equatable").methodMember("universal")
+      val instance = TypeRepr.of[Equatable.Universal.type].termSymbol
 
       val accumulator = new TreeAccumulator[Boolean]:
         def foldTree(found: Boolean, tree: Tree)(owner: Symbol): Boolean =
-          found || fallback.contains(tree.symbol) || foldOverTree(found, tree)(owner)
+          found || fallback.contains(tree.symbol) || tree.symbol == instance
+          || foldOverTree(found, tree)(owner)
 
       accumulator.foldTree(false, tree)(Symbol.spliceOwner)
 

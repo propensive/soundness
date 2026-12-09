@@ -54,8 +54,11 @@ object Equatable:
   // Typed as a `Discernible`, and not as the `Equatable` it also is: an instance given for a
   // type is then chosen over this one whichever of the two is asked for, where a universal
   // `Equatable` would be ambiguous with every `Discernible` given in a companion.
-  given universal: [value] => (value is Discernible) =
-    scala.Universal.cast[value is Discernible](Universal)
+  //
+  // It is inline, so that what is found can depend on the type: for a union of one type with
+  // types of a single value each, such as an `Optional`, it is an instance made from that
+  // one type's (see `Discernible.fallback`).
+  inline given universal: [value] => (value is Discernible) = ${Discernible.fallback[value]}
 
   def apply[value](lambda: (value, value) -> Boolean): value is Equatable = new Equatable:
     type Self = value
