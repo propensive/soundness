@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 1 0 1d59e9acd056997611dbd8335270a208
++ ### Regolazione per le stringhe lunghe
+
+@ 0 4 0 1f6da2fc5eeb66f31be9e0bb687e4ccd
++ Il parser può trovare la fine di una stringa lunga con istruzioni vettoriali, esaminando sedici o
++ più byte alla volta. È più veloce per i documenti di prosa, dove le stringhe arrivano a centinaia
++ di byte, e un po' più lento per i documenti di chiavi e valori brevi, perciò si sceglie con un
++ import nel punto in cui il JSON viene letto:
+
+% 0 3 0 1eb0c27561905cd51bcfa1d135eee9bf
+
+@ 0 3 0 14ae3c981b8c2fd11c75a4a830e7c610
++ Senza l'import, ogni parser scorre una parola alla volta, e il risultato è lo stesso in entrambi i
++ casi. I vettori si usano solo in una JVM avviata con `--add-modules jdk.incubator.vector`. Altrove
++ l'import non cambia nulla.

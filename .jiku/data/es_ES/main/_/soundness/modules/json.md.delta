@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 1 0 1d59e9acd056997611dbd8335270a208
++ ### Ajuste para cadenas largas
+
+@ 0 4 0 1f6da2fc5eeb66f31be9e0bb687e4ccd
++ El analizador puede encontrar el final de una cadena larga con instrucciones vectoriales, que
++ examinan dieciséis o más bytes a la vez. Eso es más rápido en documentos de prosa, donde las
++ cadenas llegan a cientos de bytes, y algo más lento en documentos de claves y valores cortos, así
++ que se elige con una importación allí donde se lee el JSON:
+
+% 0 3 0 1eb0c27561905cd51bcfa1d135eee9bf
+
+@ 0 3 0 14ae3c981b8c2fd11c75a4a830e7c610
++ Sin la importación, todos los analizadores recorren una palabra cada vez, y el resultado es el
++ mismo en ambos casos. Los vectores solo se usan en una JVM iniciada con `--add-modules
++ jdk.incubator.vector`. En cualquier otro lugar, la importación no cambia nada.

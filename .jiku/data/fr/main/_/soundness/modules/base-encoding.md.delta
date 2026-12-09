@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 1 0 1ca8d89a99e27ac50243c57d7378b833
++ ### Réglage de l'encodage hexadécimal
+
+@ 0 3 0 172b265dd7112c5b066ac661d64664ff
++ L'encodage d'un grand tampon en hexadécimal peut utiliser des instructions vectorielles, qui
++ traitent seize octets ou plus à la fois. Elles ne sont rentables que pour une entrée de quelques
++ centaines d'octets ou plus ; ce choix se fait donc par un import, là où `serialize[Hex]` est appelé :
+
+% 0 3 0 085d01d6f46952391b8cc89120795461
+
+@ 0 3 0 0cc55857821e7a420733926756506a27
++ Avec lui, une entrée de 512 octets ou plus est encodée avec des vecteurs, et une entrée plus courte
++ comme auparavant. Le résultat est identique. Les vecteurs ne servent que dans une JVM lancée avec
++ `--add-modules jdk.incubator.vector`.

@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 1 0 1ca8d89a99e27ac50243c57d7378b833
++ ### Ajuste da codificação hexadecimal
+
+@ 0 3 0 172b265dd7112c5b066ac661d64664ff
++ Codificar um buffer grande em hexadecimal pode usar instruções vetoriais, que processam dezesseis
++ ou mais bytes de uma vez. Elas só compensam para uma entrada de algumas centenas de bytes ou mais,
++ por isso são escolhidas por um import onde `serialize[Hex]` é chamado:
+
+% 0 3 0 085d01d6f46952391b8cc89120795461
+
+@ 0 3 0 0cc55857821e7a420733926756506a27
++ Com ele, uma entrada de 512 bytes ou mais é codificada com vetores, e uma mais curta como antes. A
++ saída é idêntica. Os vetores só são usados em uma JVM iniciada com
++ `--add-modules jdk.incubator.vector`.

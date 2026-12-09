@@ -769,6 +769,21 @@ a like-for-like comparison of speed, or for data known to fit in a `Double`. The
 speed at the price of treating long numbers as opaque. [Numbers](numbers.md) covers the numeric
 types a value can be decoded to.
 
+### Tuning for long strings
+
+The parser can find the end of a long string with vector instructions, examining sixteen or
+more bytes at a time. That is faster for documents of prose, where strings run to hundreds of
+bytes, and a little slower for documents of short keys and values, so it is chosen by an import
+where the JSON is read:
+
+```scala
+import performanceTuning.simdJsonParsing
+```
+
+Without the import, every parser scans one word at a time, and the result is the same either
+way. The vectors are used only in a JVM started with `--add-modules jdk.incubator.vector`.
+Elsewhere the import changes nothing.
+
 ### NDJSON
 
 [Newline-delimited JSON](https://en.wikipedia.org/wiki/JSON_streaming) is a stream of

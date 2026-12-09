@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 1 0 1d59e9acd056997611dbd8335270a208
++ ### Réglage pour les chaînes longues
+
+@ 0 4 0 1f6da2fc5eeb66f31be9e0bb687e4ccd
++ L'analyseur peut trouver la fin d'une longue chaîne avec des instructions vectorielles, en
++ examinant seize octets ou plus à la fois. C'est plus rapide pour des documents de prose, où les
++ chaînes atteignent des centaines d'octets, et un peu plus lent pour des documents de clés et de
++ valeurs courtes ; ce choix se fait donc par un import, là où le JSON est lu :
+
+% 0 3 0 1eb0c27561905cd51bcfa1d135eee9bf
+
+@ 0 3 0 14ae3c981b8c2fd11c75a4a830e7c610
++ Sans l'import, chaque analyseur parcourt un mot à la fois, et le résultat est le même dans les
++ deux cas. Les vecteurs ne servent que dans une JVM lancée avec `--add-modules jdk.incubator.vector`.
++ Ailleurs, l'import ne change rien.

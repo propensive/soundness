@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 1 0 1d59e9acd056997611dbd8335270a208
++ ### Uzun dizeler için ayar
+
+@ 0 4 0 1f6da2fc5eeb66f31be9e0bb687e4ccd
++ Ayrıştırıcı, uzun bir dizenin sonunu bir seferde on altı ya da daha fazla baytı inceleyen vektör
++ komutlarıyla bulabilir. Bu, dizelerin yüzlerce bayta ulaştığı düzyazı belgelerinde daha hızlı,
++ kısa anahtar ve değerlerden oluşan belgelerde ise biraz daha yavaştır; bu yüzden JSON'un okunduğu
++ yerdeki bir içe aktarmayla seçilir:
+
+% 0 3 0 1eb0c27561905cd51bcfa1d135eee9bf
+
+@ 0 3 0 14ae3c981b8c2fd11c75a4a830e7c610
++ İçe aktarma olmadan her ayrıştırıcı bir seferde bir sözcük tarar ve sonuç her iki durumda da
++ aynıdır. Vektörler yalnızca `--add-modules jdk.incubator.vector` ile başlatılmış bir JVM'de
++ kullanılır. Başka yerlerde içe aktarma hiçbir şeyi değiştirmez.

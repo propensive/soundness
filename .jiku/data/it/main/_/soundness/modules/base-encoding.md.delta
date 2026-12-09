@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 1 0 1ca8d89a99e27ac50243c57d7378b833
++ ### Regolazione della codifica esadecimale
+
+@ 0 3 0 172b265dd7112c5b066ac661d64664ff
++ La codifica di un grande buffer in esadecimale può usare istruzioni vettoriali, che elaborano
++ sedici o più byte alla volta. Convengono solo per un input di qualche centinaio di byte o più,
++ perciò si scelgono con un import nel punto in cui si chiama `serialize[Hex]`:
+
+% 0 3 0 085d01d6f46952391b8cc89120795461
+
+@ 0 3 0 0cc55857821e7a420733926756506a27
++ Con esso, un input di 512 byte o più viene codificato con i vettori, e uno più breve come prima.
++ L'output è identico. I vettori si usano solo in una JVM avviata con
++ `--add-modules jdk.incubator.vector`.

@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 1 0 1ca8d89a99e27ac50243c57d7378b833
++ ### Abstimmung der hexadezimalen Kodierung
+
+@ 0 3 0 172b265dd7112c5b066ac661d64664ff
++ Das Kodieren eines großen Puffers ins Hexadezimale kann Vektorinstruktionen verwenden, die sechzehn
++ oder mehr Bytes auf einmal verarbeiten. Sie lohnen sich erst ab einigen hundert Bytes Eingabe und
++ werden deshalb durch einen Import dort gewählt, wo `serialize[Hex]` aufgerufen wird:
+
+% 0 3 0 085d01d6f46952391b8cc89120795461
+
+@ 0 3 0 0cc55857821e7a420733926756506a27
++ Damit wird eine Eingabe ab 512 Bytes mit Vektoren kodiert und eine kürzere wie bisher. Die Ausgabe
++ ist identisch. Die Vektoren werden nur in einer JVM verwendet, die mit `--add-modules
++ jdk.incubator.vector` gestartet wurde.
