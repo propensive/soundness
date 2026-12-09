@@ -57,7 +57,7 @@ import scala.quoted.*
 // A product is exact when it has one part which is, and also when its parts are primitives
 // which fit in sixty-four bits together — two `Int`s, or an `Int`, a `Short` and a `Boolean` —
 // since those are packed side by side into one word.
-object Discernible:
+object Discernible extends StructuralInstances:  // SPIKE
   // One word folded into the state. For a fixed word it is a bijection of the state, and for
   // a fixed state a bijection of the word: `residual` depends on both.
   inline def step(state: Long, word: Long): Long =
