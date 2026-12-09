@@ -2713,6 +2713,51 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
     val fast = directKeyIndexFast(table)
     if fast != Int.MinValue then fast else directKeyIndexGeneral(table)
 
+  // The key step for a key which is expected: the key at `expected` in `table`, written with
+  // nothing between the separator before it and its quote, nor between it and its colon, as a
+  // compact document has every key. Two words are read after the quote and compared, under
+  // the key's masks, with the key, its closing quote and its colon. It returns `expected`,
+  // with `pos` after the colon, or `Int.MinValue`, with nothing changed, for anything else:
+  // another key, whitespace, the closing brace, a key too long to pack, or too few bytes left
+  // in the window to read two words and two more bytes.
+  private[jacinta] update def directKeyGuess(table: Json.KeyTable, expected: Int): Int =
+    if expected < 0 || expected >= table.size then return Int.MinValue
+    // `expected` is not negative and is less than the size of `table`, and so of each of its
+    // arrays, which are read at it without a check.
+    val size = table.guessSizes.readUnchecked(expected)
+    val lowMask = table.guessLowMasks.readUnchecked(expected)
+    val seen = directSeen()
+    // The quote is at `pos` for the first key of an object, and after a comma for the rest.
+    val quote = if seen then pos + 1 else pos
+    val start = quote + 1
+
+    // `start + 18 <= bufEnd` keeps both words and both further bytes within the window.
+    if size == 0 || start + 18 > bufEnd then return Int.MinValue
+    if seen && cells(pos) != Comma then return Int.MinValue
+    if cells(quote) != Quote then return Int.MinValue
+
+    val low: Long = Words.load(Universal.cast[scala.Array[Byte]](cells), start)
+
+    if (low & lowMask) != table.guessLows.readUnchecked(expected) then return Int.MinValue
+
+    if size > 8 then
+      val high: Long = Words.load(Universal.cast[scala.Array[Byte]](cells), start + 8)
+
+      if (high & table.guessHighMasks.readUnchecked(expected)) !=
+        table.guessHighs.readUnchecked(expected)
+      then return Int.MinValue
+
+      // A key of fifteen bytes has its colon, and one of sixteen its quote and its colon,
+      // beyond the two words.
+      if size == 17 && cells(start + 16) != Colon then return Int.MinValue
+
+      if size == 18 && (cells(start + 16) != Quote || cells(start + 17) != Colon)
+      then return Int.MinValue
+
+    if !seen then directMark()
+    pos = start + size
+    expected
+
   // The whole step — whitespace, separator, key, colon — as one scan of the
   // current window, committing no state until the outcome is certain, so
   // any interruption (the window's end, an escaped or oversized key, or
