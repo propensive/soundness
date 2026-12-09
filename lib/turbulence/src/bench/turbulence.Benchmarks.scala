@@ -100,6 +100,19 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
   // real but not trivial work to do.
   lazy val input: Data = Data.fill(4 << 20)(i => ((i*31 + (i >> 6)) & 0xff).toByte)
   lazy val inputArray: scala.Array[Byte] = Universal.cast[scala.Array[Byte]](input)
+  // The hex corpora: a digest, a page and the whole input, with their encodings.
+  lazy val hexDigest: Data = slice(0, 32)
+  lazy val hexLine: Data = slice(0, 256)
+  lazy val hexPage: Data = slice(0, 4096)
+  lazy val hexCorpus: Data = input
+  lazy val hexDigestArray: scala.Array[Byte] = Universal.cast[scala.Array[Byte]](hexDigest)
+  lazy val hexLineArray: scala.Array[Byte] = Universal.cast[scala.Array[Byte]](hexLine)
+  lazy val hexPageArray: scala.Array[Byte] = Universal.cast[scala.Array[Byte]](hexPage)
+  lazy val hexCorpusArray: scala.Array[Byte] = inputArray
+  lazy val hexDigestText: Text = hexDigest.serialize[Hex]
+  lazy val hexLineText: Text = hexLine.serialize[Hex]
+  lazy val hexPageText: Text = hexPage.serialize[Hex]
+  lazy val hexCorpusText: Text = hexCorpus.serialize[Hex]
   // Kyo's `Stream.init` wants a stdlib `Seq`; a zero-copy `ArraySeq` keeps the
   // comparison fair, so this deliberately stays a stdlib interop boundary.
   lazy val inputSeq: scala.collection.immutable.ArraySeq[Byte] =
@@ -875,6 +888,73 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
 
       bench(m"Soundness  serialize[Base32]")(target = 1*Second, operationSize = size):
         '{ turbulence.Benchmarks.input.serialize[Base32].s.length }
+
+    // Hex at three sizes, each way: a digest, a page and the whole corpus, against the JDK's
+    // `HexFormat`, which is not an intrinsic.
+    suite(m"Hex encode and decode by size"):
+      bench(m"Soundness  serialize[Hex]  32 B")
+        ( target = 1*Second, operationSize = turbulence.Benchmarks.hexDigest.length*Byte ):
+        '{ turbulence.Benchmarks.hexDigest.serialize[Hex].s.length }
+
+      bench(m"JDK  HexFormat.formatHex  32 B")
+        ( target = 1*Second, operationSize = turbulence.Benchmarks.hexDigest.length*Byte ):
+        '{ java.util.HexFormat.of.nn.formatHex(turbulence.Benchmarks.hexDigestArray).nn.length }
+
+      bench(m"Soundness  deserialize[Hex]  32 B")
+        ( target = 1*Second, operationSize = turbulence.Benchmarks.hexDigest.length*Byte ):
+        '{ turbulence.Benchmarks.hexDigestText.deserialize[Hex].length }
+
+      bench(m"JDK  HexFormat.parseHex  32 B")
+        ( target = 1*Second, operationSize = turbulence.Benchmarks.hexDigest.length*Byte ):
+        '{ java.util.HexFormat.of.nn.parseHex(turbulence.Benchmarks.hexDigestText.s).nn.length }
+
+      bench(m"Soundness  serialize[Hex]  256 B")
+        ( target = 1*Second, operationSize = turbulence.Benchmarks.hexLine.length*Byte ):
+        '{ turbulence.Benchmarks.hexLine.serialize[Hex].s.length }
+
+      bench(m"JDK  HexFormat.formatHex  256 B")
+        ( target = 1*Second, operationSize = turbulence.Benchmarks.hexLine.length*Byte ):
+        '{ java.util.HexFormat.of.nn.formatHex(turbulence.Benchmarks.hexLineArray).nn.length }
+
+      bench(m"Soundness  deserialize[Hex]  256 B")
+        ( target = 1*Second, operationSize = turbulence.Benchmarks.hexLine.length*Byte ):
+        '{ turbulence.Benchmarks.hexLineText.deserialize[Hex].length }
+
+      bench(m"JDK  HexFormat.parseHex  256 B")
+        ( target = 1*Second, operationSize = turbulence.Benchmarks.hexLine.length*Byte ):
+        '{ java.util.HexFormat.of.nn.parseHex(turbulence.Benchmarks.hexLineText.s).nn.length }
+
+      bench(m"Soundness  serialize[Hex]  4 KiB")
+        ( target = 1*Second, operationSize = turbulence.Benchmarks.hexPage.length*Byte ):
+        '{ turbulence.Benchmarks.hexPage.serialize[Hex].s.length }
+
+      bench(m"JDK  HexFormat.formatHex  4 KiB")
+        ( target = 1*Second, operationSize = turbulence.Benchmarks.hexPage.length*Byte ):
+        '{ java.util.HexFormat.of.nn.formatHex(turbulence.Benchmarks.hexPageArray).nn.length }
+
+      bench(m"Soundness  deserialize[Hex]  4 KiB")
+        ( target = 1*Second, operationSize = turbulence.Benchmarks.hexPage.length*Byte ):
+        '{ turbulence.Benchmarks.hexPageText.deserialize[Hex].length }
+
+      bench(m"JDK  HexFormat.parseHex  4 KiB")
+        ( target = 1*Second, operationSize = turbulence.Benchmarks.hexPage.length*Byte ):
+        '{ java.util.HexFormat.of.nn.parseHex(turbulence.Benchmarks.hexPageText.s).nn.length }
+
+      bench(m"Soundness  serialize[Hex]  4 MiB")
+        ( target = 1*Second, operationSize = turbulence.Benchmarks.hexCorpus.length*Byte ):
+        '{ turbulence.Benchmarks.hexCorpus.serialize[Hex].s.length }
+
+      bench(m"JDK  HexFormat.formatHex  4 MiB")
+        ( target = 1*Second, operationSize = turbulence.Benchmarks.hexCorpus.length*Byte ):
+        '{ java.util.HexFormat.of.nn.formatHex(turbulence.Benchmarks.hexCorpusArray).nn.length }
+
+      bench(m"Soundness  deserialize[Hex]  4 MiB")
+        ( target = 1*Second, operationSize = turbulence.Benchmarks.hexCorpus.length*Byte ):
+        '{ turbulence.Benchmarks.hexCorpusText.deserialize[Hex].length }
+
+      bench(m"JDK  HexFormat.parseHex  4 MiB")
+        ( target = 1*Second, operationSize = turbulence.Benchmarks.hexCorpus.length*Byte ):
+        '{ java.util.HexFormat.of.nn.parseHex(turbulence.Benchmarks.hexCorpusText.s).nn.length }
 
     // Example K: `pump` pump (pull -> push OutputStream sink) vs `memoize`.
     suite(m"pump pump vs memoize (4 MB)"):
