@@ -14,7 +14,7 @@ lib/anamnesis/src/core/anamnesis.Database.scala	0	0	0	0	0	0	2
 lib/anthology/src/apk/anthology.Axml.scala	0	0	0	0	0	4	0
 lib/anthology/src/core/anthology.Artifact.scala	0	0	1	2	0	0	0
 lib/anthology/src/core/anthology.Toolchain.scala	0	0	0	0	0	4	0
-lib/anthology/src/test/anthology_test.scala	0	0	2	0	0	0	0
+lib/anthology/src/test/anthology_test.scala	0	2	0	0	0	0	0
 lib/anticipation/src/text/anticipation.internal.scala	0	0	0	0	6	0	0
 lib/apoplexy/src/core/apoplexy.internal.scala	0	0	0	0	0	4	0
 lib/baroque/src/core/baroque.Complex.scala	0	0	4	4	0	0	0
@@ -91,11 +91,11 @@ lib/hyperbole/src/core/hyperbole.internal.scala	0	0	0	0	0	2	0
 lib/hyperbole/src/stacks/hyperbole.StackResolver.scala	0	0	0	0	0	6	0
 lib/hyperbole/src/tasty/hyperbole.tastyInternal.scala	0	0	0	0	0	1	0
 lib/hypotenuse/src/core/hypotenuse.internal.scala	0	0	0	0	22	0	0
-lib/hypotenuse/src/core/hypotenuse.rationalInternal.scala	0	0	0	0	4	0	0
+lib/hypotenuse/src/core/hypotenuse.rationalInternal.scala	4	0	0	0	4	0	0
 lib/jacinta/src/core/jacinta.Json.scala	0	0	10	2	2	0	0
 lib/jacinta/src/core/jacinta.Json4.scala	0	0	0	0	0	2	0
 lib/jacinta/src/core/jacinta.inlining.scala	0	0	0	0	0	4	0
-lib/jacinta/src/test/jacinta_test.scala	1	0	2	0	0	0	0
+lib/jacinta/src/test/jacinta_test.scala	1	2	0	0	0	0	0
 lib/kaleidoscope/src/core/kaleidoscope.Regex.scala	0	0	0	0	0	5	0
 lib/locomotion/src/core/locomotion.ProtobufParser.scala	0	0	0	0	0	1	0
 lib/locomotion/src/core/locomotion.inlining.scala	0	0	0	0	0	5	0
@@ -106,7 +106,7 @@ lib/mosquito/src/core/mosquito.internal.scala	0	0	1	2	0	0	0
 lib/murmuration/src/bench/murmuration.Benchmarks.scala	0	0	0	0	0	6	0
 lib/murmuration/src/bench/murmuration.MapBench.scala	0	0	2	0	0	6	1
 lib/murmuration/src/core/murmuration.Iterator.scala	0	0	0	0	4	1	0
-lib/murmuration/src/test/murmuration_test.scala	0	0	4	0	0	0	0
+lib/murmuration/src/test/murmuration_test.scala	0	4	0	0	0	0	0
 lib/obligatory/src/json/obligatory.JsonRpc.scala	0	0	0	0	0	4	0
 lib/octogenarian/src/core/octogenarian.Git.scala	0	0	1	2	0	0	0
 lib/octogenarian/src/native/octogenarian.Packs.scala	0	0	0	0	0	3	0
@@ -188,7 +188,7 @@ lib/telekinesis/src/jvm/telekinesis_jvm.scala	0	0	0	0	0	2	0
 lib/telekinesis/src/sockets/telekinesis_sockets.scala	0	0	0	0	0	2	0
 lib/ulysses/src/core/ulysses.BloomFilter.scala	0	0	1	2	0	0	0
 lib/urticose/src/dns/urticose.Dns.scala	0	0	4	8	0	3	0
-lib/urticose/src/test/urticose_test.scala	0	0	2	0	0	0	0
+lib/urticose/src/test/urticose_test.scala	0	2	0	0	0	0	0
 lib/vacuous/src/core/vacuous_core.scala	2	0	0	0	0	0	0
 lib/vacuous/src/optional/vacuous_optional.scala	0	0	0	0	4	0	0
 lib/vexillology/src/core/vexillology.Bitset.scala	0	0	1	2	0	0	0
@@ -213,8 +213,8 @@ lib/xylophone/src/core/xylophone.XmlSchema.scala	0	0	0	0	0	6	0
 lib/xylophone/src/core/xylophone.Xsd.scala	0	0	0	0	0	10	0
 lib/xylophone/src/core/xylophone.inlining.scala	0	0	0	0	0	7	0
 lib/xylophone/src/core/xylophone.internal.scala	0	0	2	0	0	0	0
-lib/ypsiloid/src/core/ypsiloid.Yaml.scala	1	0	5	2	1	0	0
-lib/ypsiloid/src/test/ypsiloid_test.scala	0	0	2	0	0	0	0
+lib/ypsiloid/src/core/ypsiloid.Yaml.scala	2	0	5	2	1	0	0
+lib/ypsiloid/src/test/ypsiloid_test.scala	0	2	0	0	0	0	0
 lib/zephyrine/src/core/zephyrine.Blockpool.scala	0	0	0	0	0	2	0
 lib/zephyrine/src/core/zephyrine.Producer.scala	0	1	0	0	0	0	0
 lib/zephyrine/src/core/zephyrine.internal.scala	0	0	0	0	5	0	0

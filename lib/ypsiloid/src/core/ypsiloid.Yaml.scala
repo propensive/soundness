@@ -410,7 +410,7 @@ trait Yaml2:
               focus(DecodableDerivation.slotFocus(prior, key)):
                 val encoded = contextual.encode(field).root
 
-                if !(encoded.absent) then
+                if !Universal.equal(encoded, Unset) then
                   entries += Universal.cast[Any](Yaml.Ast.Str(key))
                   entries += Universal.cast[Any](encoded)
 

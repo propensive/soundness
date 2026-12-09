@@ -170,6 +170,7 @@ object Discernible extends Aggregate:
   given byte: Bytes.type = Bytes
   given char: Chars.type = Chars
   given boolean: Booleans.type = Booleans
+  given unit: Aggregate.Units.type = Aggregate.Units
   given double: Doubles.type = Doubles
   given float: Floats.type = Floats
   given string: Strings.type = Strings

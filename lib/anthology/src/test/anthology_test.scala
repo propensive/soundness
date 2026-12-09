@@ -191,7 +191,7 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
     . assert(_ == (true, true, true, true))
 
     test(m"A declared format hashes as the built-in format it equals"):
-      Artifact.ir(t"classfile").hashCode == Universe.Classfile.hashCode
+      Universal.hashCode(Artifact.ir(t"classfile")) == Universal.hashCode(Universe.Classfile)
     . assert(identity)
 
     test(m"Formats of different kinds are distinct though their names agree"):

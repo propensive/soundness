@@ -811,7 +811,7 @@ object Tests extends Suite("yaml", m"Ypsiloid Tests"):
       . assert(!_)
 
       test(m"Equal sequences hash to the same value"):
-        t"[1, 2, 3]".read[Yaml].hashCode == t"[1, 2, 3]".read[Yaml].hashCode
+        Universal.hashCode(t"[1, 2, 3]".read[Yaml]) == Universal.hashCode(t"[1, 2, 3]".read[Yaml])
       . assert(identity)
 
     suite(m"Type errors"):

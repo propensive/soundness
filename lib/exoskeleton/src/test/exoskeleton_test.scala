@@ -1338,7 +1338,7 @@ object Tests extends Suite("cli", m"Exoskeleton Tests"):
 
           val (exit, invocation) = invoke(app)()
           (exit, invocation.missingRequisites.map(_.name), invocation.faults)
-        . check(_ == (Exit.Fail(2), List(t"count"), Nil))
+        . check(_ == (Exit.Fail(2), List(t"count"), List()))
 
         test(m"Validating a well-formed flag inside execute yields the value directly"):
           def app(using cli: Cli): Execution =

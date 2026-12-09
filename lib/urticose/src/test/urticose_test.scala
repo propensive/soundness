@@ -1064,7 +1064,8 @@ object Tests extends Suite("internet", m"Urticose tests"):
       . assert(_ == true)
 
       test(m"Case-insensitive names hash alike"):
-        Dns.Name.parse(t"Example.COM").hashCode == Dns.Name.parse(t"example.com").hashCode
+        Universal.hashCode(Dns.Name.parse(t"Example.COM"))
+        == Universal.hashCode(Dns.Name.parse(t"example.com"))
       . assert(_ == true)
 
       test(m"Labels keep the case they were written with"):
