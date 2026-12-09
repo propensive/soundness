@@ -836,8 +836,7 @@ entry .Flag   a named option, `--name` or `-n`, whose operand is read as a type
     entry #flag   the flag which was missing or invalid
     entry #reason   `Missing`, or `Invalid(detail)` with what the decoder reported
     entry .Reason   why the flag failed
-      detail
-          `Missing`: the flag was required but absent: _the required flag `--name` was not specified_
+      entry .Missing   the flag was required but absent: _the required flag `--name` was not specified_
       entry .Invalid   the flag's operand could not be decoded: _the value of `--name` is not valid: `detail`_
 
 entry .Switch   a flag which takes no operand: declared like a `Flag`, read as its presence
