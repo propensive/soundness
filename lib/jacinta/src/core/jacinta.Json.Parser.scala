@@ -91,22 +91,25 @@ private[jacinta] object Parser:
   // platform's word read: a byte-array view `VarHandle` on the JVM, shift-and-or on the
   // crosses) and classify the lanes with its masks.
 
-  // A string scan's stop bytes — quote, backslash, control, non-ASCII — in
-  // one mask; zero means all eight bytes are plain string content.
   // How much of a string is scanned a word at a time before the rest is given to a loop over
   // lanes, and the least which that loop is given.
   private inline val VectorAfter   = 64
   private inline val VectorAtLeast = 32
+
+  // Eight spaces, as a word.
+  private inline val IndentWord = 0x2020202020202020L
+
+  // A string scan's stop bytes — quote, backslash, control, non-ASCII — in
+  // one mask; zero means all eight bytes are plain string content.
+  private inline def stringStops(word: Long): Long =
+    Words.matches(word, Words.replicate('"')) | Words.matches(word, Words.replicate('\\')) |
+      Words.below(word, Words.replicate(0x20)) | Words.nonAscii(word)
 
   // The same without the bytes beyond ASCII: `below` never flags a lane whose high bit is set,
   // and the lowest flagged lane stays exact, since only a flagged lane can borrow.
   private inline def contentStops(word: Long): Long =
     Words.matches(word, Words.replicate('"')) | Words.matches(word, Words.replicate('\\')) |
       Words.below(word, Words.replicate(0x20))
-
-  private inline def stringStops(word: Long): Long =
-    Words.matches(word, Words.replicate('"')) | Words.matches(word, Words.replicate('\\')) |
-      Words.below(word, Words.replicate(0x20)) | Words.nonAscii(word)
 
   // Immutable (frozen) so class methods can index it without a global-mutable uses clause.
   private val TenPow: Array[Double]^{} =
@@ -811,7 +814,14 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
         // only for bytes at or below the space character.
         ch <= Space && (ch == Space || ch == Tab || ch == Newline || ch == Return)
       }
-    do advance()
+    do
+      // A line break is most often followed by indentation: the spaces among the next eight
+      // bytes are passed over as one word. The word differs from eight spaces first in its
+      // first byte which is not a space, and not at all (64 trailing zeros) if all are.
+      if peek == Newline && pos + 9 <= bufEnd then
+        val word: Long = Words.load(Universal.cast[scala.Array[Byte]](cells), pos + 1)
+        pos += 1 + (java.lang.Long.numberOfTrailingZeros(word ^ IndentWord) >> 3)
+      else advance()
 
   private update def fromHex(ch: Byte)(using Tactic[Parse.Error]): Int =
     if ch <= Num9 && ch >= Num0 then ch - Num0

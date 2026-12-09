@@ -523,3 +523,28 @@ object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
         test(m"The chunked parser reads strings with ${name.tt}"):
           failures(written, meant)(chunked)
         . assert(_ == 0)
+
+    // Indentation is passed over a word at a time after each line break.
+    suite(m"Indentation"):
+      test(m"Values indented by every width up to 40 spaces are read"):
+        var failures = 0
+        var width = 0
+
+        while width <= 40 do
+          val indent = " ".repeat(width).nn
+          val json = "[\n"+indent+"1,\n"+indent+"\"two\",\n"+indent+"[\n"+indent+"3\n"+indent+"]\n]"
+          val ast = Json.Ast.parse(bytes(json.tt))
+          given Json.Formatting = Json.Formatting(Unset, false)
+          if Universal.cast[Json.Ast](ast).show != t"[1,\"two\",[3]]" then failures += 1
+          width += 1
+
+        failures
+      . assert(_ == 0)
+
+      test(m"A line break at the very end of the input is read"):
+        Json.Ast.parse(bytes(t"42\n"))
+      . assert(_ == Json.Ast(42L))
+
+      test(m"Tabs and carriage returns after a line break are read"):
+        Json.Ast.parse(bytes(t"\n\t\r\n  \t42"))
+      . assert(_ == Json.Ast(42L))
