@@ -65,8 +65,121 @@ object Colours:
 object Shapes:
   given square: Shape = Shape(t"square")
 
+// A type constructor which is not known, but for its kind; and a type whose kind is not known.
+def troupe[stage[+_]]: Text = kinded[stage]
+def stranger[topic <: AnyKind]: Text = kinded[topic]
+
 object Tests extends Suite("macros", m"Gigantism Tests"):
   def run(): Unit =
+    suite(m"Kinds"):
+      test(m"A type which has values is of the proper kind"):
+        kinded[Int]
+      . assert(_ == t"*")
+
+      test(m"A class's kind has its parameter and its variance"):
+        kinded[scala.collection.immutable.List]
+      . assert(_ == t"[+A] =>> *")
+
+      test(m"A kind has a variance for each parameter"):
+        kinded[scala.Function1]
+      . assert(_ == t"[-T1, +R] =>> *")
+
+      test(m"A parameter which takes arguments is shown with them"):
+        kinded[Chorus]
+      . assert(_ == t"[stage[_]] =>> *")
+
+      test(m"A bounded parameter is shown with its bound"):
+        kinded[Sonnet]
+      . assert(_ == t"[line <: Text] =>> *")
+
+      test(m"A bound may refer to the parameter it bounds"):
+        kinded[Rival]
+      . assert(_ == t"[self <: Rival[self]] =>> *")
+
+      test(m"A type lambda varies as its body uses its parameter"):
+        kinded[[role] =>> scala.Either[Text, role]]
+      . assert(_ == t"[+role] =>> *")
+
+      test(m"An abstract type constructor has the kind it is declared with"):
+        troupe[Option]
+      . assert(_ == t"[+_] =>> *")
+
+      test(m"A type bounded by AnyKind has an indefinite kind"):
+        stranger[Int]
+      . assert(_ == t"?")
+
+      test(m"A kind is matched by its shape"):
+        shaped[scala.Function1]
+      . assert(_ == t"2: -T1, +R")
+
+      test(m"The kind of a type which has values is matched as proper"):
+        shaped[Text]
+      . assert(_ == t"proper")
+
+      test(m"A constructor is applicable to a type of its parameter's kind"):
+        applicable[scala.collection.immutable.List, Int]
+      . assert(_ == true)
+
+      test(m"A constructor is not applicable to a type of another kind"):
+        applicable[scala.collection.immutable.List, Option]
+      . assert(_ == false)
+
+      test(m"A constructor of a higher kind is applicable to a constructor"):
+        applicable[Chorus, Option]
+      . assert(_ == true)
+
+      test(m"A constructor of a higher kind is not applicable to a proper type"):
+        applicable[Chorus, Int]
+      . assert(_ == false)
+
+      test(m"A constructor is not applicable to one with more parameters"):
+        applicable[Chorus, scala.Either]
+      . assert(_ == false)
+
+      test(m"A constructor is not applicable to fewer arguments than it takes"):
+        applicable[scala.Either, Int]
+      . assert(_ == false)
+
+      test(m"A constructor is applicable to a type within its bounds"):
+        applicable[Sonnet, Text]
+      . assert(_ == true)
+
+      test(m"A constructor is not applicable to a type outside its bounds"):
+        applicable[Sonnet, Int]
+      . assert(_ == false)
+
+      test(m"A type which has values is not applicable"):
+        applicable[Int, Int]
+      . assert(_ == false)
+
+      test(m"A kind admits a type of the same kind"):
+        admitted[Option, scala.collection.immutable.List]
+      . assert(_ == true)
+
+      test(m"A constructor's kind does not admit a proper type"):
+        admitted[Option, Int]
+      . assert(_ == false)
+
+      test(m"A kind does not admit a type of another variance"):
+        admitted[scala.Function1, scala.Either]
+      . assert(_ == false)
+
+      test(m"An invariant kind admits a covariant constructor"):
+        admitted[scala.collection.mutable.Map, scala.Either]
+      . assert(_ == true)
+
+      test(m"A covariant kind does not admit an invariant constructor"):
+        admitted[scala.Either, scala.collection.mutable.Map]
+      . assert(_ == false)
+
+      test(m"A covariant kind is a subkind of an invariant one"):
+        subkind[scala.Either, scala.collection.mutable.Map]
+      . assert(_ == true)
+
+      test(m"An invariant kind is not a subkind of a covariant one"):
+        subkind[scala.collection.mutable.Map, scala.Either]
+      . assert(_ == false)
+
     suite(m"Summoning every instance"):
       test(m"No instances are found when none are in scope"):
         List.from(every[Missing].values)

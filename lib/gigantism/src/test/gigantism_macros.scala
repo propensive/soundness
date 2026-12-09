@@ -58,8 +58,53 @@ trait Charm extends scala.caps.Control:
   def strength: Int
   def cast(victim: Text): Text
 
+// Types of several kinds: one which takes a type constructor, one whose argument is bounded,
+// and one whose argument is bounded by its own application.
+trait Chorus[stage[_]]
+trait Sonnet[line <: Text]
+trait Rival[self <: Rival[self]]
+
 object Macros:
   private def lift(text: Text): Macro[Text] = '{${Term(text.s)}.tt}
+
+  // The kind of a type, as it is written.
+  def kinded[topic <: AnyKind: Lucid]: Macro[Text] = lift(Type[topic].kind.show)
+
+  // The kind of a type by its shape, with the names and the variances of its parameters.
+  def shaped[topic <: AnyKind: Lucid]: Macro[Text] =
+    val description: Text = Type[topic].kind match
+      case Kind.Indefinite() =>
+        t"indefinite"
+
+      case Kind.Proper(_, _) =>
+        t"proper"
+
+      case kind@Kind.Constructor(parameters, Kind.Proper(_, _)) =>
+        val variances = parameters.map: parameter =>
+          parameter.variance match
+            case Kind.Variance.Covariant     => t"+${parameter.name}"
+            case Kind.Variance.Contravariant => t"-${parameter.name}"
+            case Kind.Variance.Invariant     => parameter.name
+            case Kind.Variance.Bivariant     => t"±${parameter.name}"
+
+        t"${kind.arity}: ${variances.join(t", ")}"
+
+      case _ =>
+        t"other"
+
+    lift(description)
+
+  // Whether a type constructor may be applied to an argument.
+  def applicable[constructor <: AnyKind: Lucid, argument <: AnyKind: Lucid]: Macro[Boolean] =
+    Term(Type[constructor].applicable(Type[argument]))
+
+  // Whether a type is of the kind of another.
+  def admitted[model <: AnyKind: Lucid, topic <: AnyKind: Lucid]: Macro[Boolean] =
+    Term(Type[model].kind.admits(Type[topic]))
+
+  // Whether every type of the kind of one type is of the kind of another.
+  def subkind[topic <: AnyKind: Lucid, model <: AnyKind: Lucid]: Macro[Boolean] =
+    Term(Type[topic].kind <:< Type[model].kind)
 
   // Describes the shape of an expression, matching on the tree alone.
   def shape(term: Term of Int): Macro[Text] =
@@ -562,6 +607,17 @@ inline def bumped(inline value: Int): Int = ${Macros.bumped('value)}
 inline def forms(inline value: Any): Text = ${Macros.forms('value)}
 inline def arrows[first, second, result]: Boolean = ${Macros.arrows[first, second, result]}
 inline def constructed[topic]: Boolean = ${Macros.constructed[topic]}
+inline def kinded[topic <: AnyKind]: Text = ${Macros.kinded[topic]}
+inline def shaped[topic <: AnyKind]: Text = ${Macros.shaped[topic]}
+
+inline def applicable[constructor <: AnyKind, argument <: AnyKind]: Boolean =
+  ${Macros.applicable[constructor, argument]}
+
+inline def admitted[model <: AnyKind, topic <: AnyKind]: Boolean =
+  ${Macros.admitted[model, topic]}
+
+inline def subkind[topic <: AnyKind, model <: AnyKind]: Boolean =
+  ${Macros.subkind[topic, model]}
 inline def bounded[topic]: Boolean = ${Macros.bounded[topic]}
 inline def signature[topic](inline name: String): Text = ${Macros.signature[topic]('name)}
 inline def prefixed[topic]: Boolean = ${Macros.prefixed[topic]}
