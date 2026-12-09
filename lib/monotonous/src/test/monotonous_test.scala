@@ -223,6 +223,68 @@ object Tests extends Suite("serialization", m"Monotonous tests"):
           arb.serialize[Binary].deserialize[Binary].to[List]
         . assert(_ == arbList)
 
+    suite(m"Hex at every length"):
+      import strategies.throwUnsafely
+
+      // Lengths either side of the length from which hex is encoded a vector at a time, and of
+      // every vector width.
+      val lengths = (0 to 300).to(List)
+      def byte(index: Int): Byte = (index*37 + 11).toByte
+      def raw(length: Int): scala.Array[Byte] = scala.Array.tabulate(length)(byte)
+      def bytes(length: Int): Data = Array.from((0 until length).map(byte))
+      def jdk(length: Int): Text = java.util.HexFormat.of.nn.formatHex(raw(length)).nn.tt
+
+      test(m"Hex in lower case agrees with the JDK at every length"):
+        import alphabets.hexLowerCase
+        lengths.filter(length => bytes(length).serialize[Hex] != jdk(length))
+      . assert(_ == Nil)
+
+      test(m"Hex in upper case agrees with the JDK at every length"):
+        import alphabets.hexUpperCase
+        lengths.filter(length => bytes(length).serialize[Hex] != jdk(length).upper)
+      . assert(_ == Nil)
+
+      test(m"A custom hex alphabet round-trips at every length"):
+        given Alphabet[Hex] = Alphabet("ZYXWVUTSRQPONMLK", false)
+
+        lengths.filter: length =>
+          bytes(length).serialize[Hex].deserialize[Hex].to[List] != bytes(length).to[List]
+
+      . assert(_ == Nil)
+
+      test(m"Hex from the JDK decodes at every length"):
+        import alphabets.hexLowerCase
+        lengths.filter(length => jdk(length).deserialize[Hex].to[List] != bytes(length).to[List])
+      . assert(_ == Nil)
+
+      test(m"Tolerant hex reads both cases at every length"):
+        import alphabets.hexLowerCase
+
+        lengths.filter: length =>
+          jdk(length).upper.deserialize[Hex].to[List] != bytes(length).to[List]
+
+      . assert(_ == Nil)
+
+      test(m"A bad character is reported at each of its positions"):
+        import alphabets.hexLowerCase
+        val text = jdk(40)
+
+        (0 until 80).to(List).map: position =>
+          capture[Serialization.Error]:
+            (text.keep(position) + t"g" + text.skip(position + 1)).deserialize[Hex]
+
+      . assert(_ == (0 until 80).to(List).map(Serialization.Error(_, 'g')))
+
+      test(m"A character beyond Latin-1 is reported where it is"):
+        import alphabets.hexLowerCase
+        capture[Serialization.Error](t"0123Ω567".deserialize[Hex])
+      . assert(_ == Serialization.Error(4, 'Ω'))
+
+      test(m"Strict lower-case hex refuses an upper-case digit"):
+        import alphabets.hexStrictLowerCase
+        capture[Serialization.Error](t"00a0A0".deserialize[Hex])
+      . assert(_ == Serialization.Error(4, 'A'))
+
     suite(m"Streaming serialization tests"):
       import strategies.throwUnsafely
       import alphabets.hexUpperCase, alphabets.base64Standard

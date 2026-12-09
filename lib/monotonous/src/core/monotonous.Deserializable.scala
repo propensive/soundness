@@ -59,7 +59,37 @@ object Deserializable:
           if last then text.pinpoint(_ != padding, bidi = Rtl).let(_.n1).or(text.length)*base/8
           else ((text.length - index0)/atomicity)*atomicity*base/8
 
-        Array.build[Byte](length): array =>
+        // Hex with nothing carried over from a previous chunk: every byte is one pair of
+        // characters, so there is no bit accumulator to thread through the loop.
+        // The decoding table is read once, and both characters of a pair are checked with one
+        // test: an invalid character has no entry, or an entry of -1, which makes the `|` of
+        // the pair negative. Only then is `invert` asked, for the error it raises.
+        if base == 4 && index0 >= 0 then Array.build[Byte](length): array =>
+          val chars = text.s
+          val table = alphabet.inversions
+          val size = table.length
+
+          @scala.annotation.tailrec
+          def pairs(count: Int, index: Int): Unit = if count < length then
+            val first = chars.charAt(index)
+            val second = chars.charAt(index + 1)
+
+            // Both characters are below `size`, the length of `table`, by the test before.
+            val value =
+              if first < size && second < size
+              then (table.readUnchecked(first) << 4) | table.readUnchecked(second)
+              else -1
+
+            if value >= 0 then
+              array(count) = value.toByte
+              pairs(count + 1, index + 2)
+            else
+              alphabet.invert(index, first)
+              alphabet.invert(index + 1, second)
+
+          pairs(0, index0)
+
+        else Array.build[Byte](length): array =>
           var source = if index0 < 0 then previous else text
 
           def recur(buffer: Int = 0, bits: Int = 0, count: Int = 0, index0: Int = 0): Unit =
