@@ -230,8 +230,8 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
       . assert(_ == true)
 
       test(m"a built map hashes as the literal does"):
-        cast.hashCode
-      . assert(_ == literal.hashCode)
+        Universal.hashCode(cast)
+      . assert(_ == Universal.hashCode(literal))
 
       test(m"a built map reads a key that was written"):
         cast.at(t"Laertes")
@@ -907,7 +907,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
       test(m"an unboxed map equals the literal with the same entries"):
         val built = Map.build[Int, Int] { map => List(0, 1, 2, 3, 4, 5).each { n => map(n) = n*n } }
         val literal = Map(0 -> 0, 1 -> 1, 2 -> 4, 3 -> 9, 4 -> 16, 5 -> 25)
-        built == literal && literal == built && built.## == literal.##
+        built == literal && literal == built && Universal.hash(built) == Universal.hash(literal)
       . assert(_ == true)
 
       test(m"a key written twice to an unboxed map is one key"):
@@ -1225,4 +1225,48 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
           val table = Map.allocate[Int, Int]()
           val frozen = Map.freeze(table)
           table(1) = 2
+      . assert(!_.nil)
+
+      test(m"== compares a derived type by its instance"):
+        (Weight(Double.NaN) == Weight(Double.NaN), Weight(0.0) == Weight(-0.0))
+      . assert(_ == (true, false))
+
+      test(m"!= is the negation of =="):
+        (Weight(Double.NaN) != Weight(Double.NaN), Weight(1.0) != Weight(2.0))
+      . assert(_ == (false, true))
+
+      test(m"== is the same comparison either way round"):
+        val first: Lineage = Heir("Hal", Founder)
+        val second = Heir("Hal", Founder)
+        (first == second, second == first)
+      . assert(_ == (true, true))
+
+      test(m"== on integers of different widths widens the narrower"):
+        val byte: Byte = 7
+        val short: Short = 7
+        (byte == 7, short == byte, 'a' == 97, 7L == 7)
+      . assert(_ == (true, true, true, true))
+
+      test(m"a comparison with null narrows the type"):
+        val text: String | Null = "Hal"
+        if text != null then text.length else 0
+      . assert(_ == 3)
+
+      test(m"== on two lists compares their elements by their instances"):
+        List(Weight(Double.NaN)) == List(Weight(Double.NaN))
+      . assert(_ == true)
+
+      test(m"a Double has no =="):
+        demilitarize:
+          1.0 == 1.0
+      . assert(!_.nil)
+
+      test(m"a Float has no !="):
+        demilitarize:
+          1.0f != 1.0f
+      . assert(!_.nil)
+
+      test(m"a hash is not a member of a value"):
+        demilitarize:
+          "Hal".hashCode
       . assert(!_.nil)

@@ -61,7 +61,7 @@ object settings:
   // and is made by the `Discernible` instance of its operands' type. The list grows from the
   // bottom of the module graph until it is every module, when the flag moves into
   // `scalaOptions` and this goes.
-  val bareEquality: Set[String] = Set("proscenium.core")
+  val bareEquality: Set[String] = Set("proscenium.core", "proscenium.test")
 
   // The compiler *stream* — the major Scala version, without the patch level — which is what
   // decides the shape of the compiler-internal APIs a handful of modules wrap. Everything else
