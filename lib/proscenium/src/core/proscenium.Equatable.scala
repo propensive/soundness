@@ -41,14 +41,14 @@ object Equatable:
   // that the two agree for the type, as the language requires of every `equals` and
   // `hashCode`.
   object Universal extends Discernible.Derived[Any]:
-    def digest(value: Any): Long = value.##.toLong
-    def hash(value: Any): Long = Discernible.finish(value.##.toLong)
+    def digest(value: Any): Long = scala.Universal.hash(value).toLong
+    def hash(value: Any): Long = Discernible.finish(scala.Universal.hash(value).toLong)
 
     def hash(value: Any, seed: Long): Long =
-      Discernible.finish(Discernible.step(seed, value.##.toLong))
+      Discernible.finish(Discernible.step(seed, scala.Universal.hash(value).toLong))
 
-    def equal(left: Any, right: Any): Boolean = left == right
-    def residual(left: Any, right: Any): Boolean = left == right
+    def equal(left: Any, right: Any): Boolean = scala.Universal.equal(left, right)
+    def residual(left: Any, right: Any): Boolean = scala.Universal.equal(left, right)
     private[proscenium] override def native: Boolean = true
 
   // Typed as a `Discernible`, and not as the `Equatable` it also is: an instance given for a

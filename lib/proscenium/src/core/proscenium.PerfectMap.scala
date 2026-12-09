@@ -51,7 +51,7 @@ object PerfectMap extends caps.Pure:
     case _                      => null
 
   def word(key: Any): Long = key match
-    case text: String                => text.hashCode.toLong
+    case text: String                => scala.Universal.hashCode(text).toLong
     case number: java.lang.Integer   => number.intValue.toLong
     case number: java.lang.Long      => number.longValue
     case symbol: java.lang.Character => symbol.charValue.toLong
@@ -79,7 +79,7 @@ object PerfectMap extends caps.Pure:
       case Kind.Textual =>
         ' {
             $key match
-              case text: String => ${slot('{text.hashCode.toLong})}
+              case text: String => ${slot('{scala.Universal.hashCode(text).toLong})}
               case _            => -1
           }
 
