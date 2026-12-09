@@ -229,7 +229,7 @@ private[octogenarian] object Merging:
       else if textual(oursEntry) && textual(theirsEntry) then
         val oursPair = oursEntry.or(abort(Git.Error(Reason.Unexpected)))
         val theirsPair = theirsEntry.or(abort(Git.Error(Reason.Unexpected)))
-        val mode = if oursPair(0) == baseEntry.let(_(0)) then theirsPair(0) else oursPair(0)
+        val mode = if baseEntry.let(_(0)) == oursPair(0) then theirsPair(0) else oursPair(0)
         val baseData = if textual(baseEntry) then baseEntry.let(blob(objects, _)) else Unset
 
         val (merged, conflicted) =

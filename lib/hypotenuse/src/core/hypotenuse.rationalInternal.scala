@@ -763,7 +763,7 @@ object rationalInternal:
 
     def apply(value: Double): Q64 =
       if !JDouble.isFinite(value) then Nar
-      else if value == 0.0 then Zero
+      else if value.coincides(0.0) then Zero
       else
         val magnitude = doubleMagnitude(math.abs(value), Budget64)
 
@@ -1108,7 +1108,7 @@ object rationalInternal:
 
     def apply(value: Double): Q32 =
       if !JDouble.isFinite(value) then Nar
-      else if value == 0.0 then Zero
+      else if value.coincides(0.0) then Zero
       else
         val magnitude = doubleMagnitude(math.abs(value), Budget32)
 

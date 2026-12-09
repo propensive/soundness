@@ -93,7 +93,7 @@ package interpreters:
     // The word the cursor is in, if any; only a completion has one. (Compared, not `present`:
     // an extension search inside the lambda, under `seek`'s live type variables, trips dotc's
     // `wildApprox` assertion, scala/scala3#24824.)
-    val cursorArgument: Optional[Argument] = arguments.seek(_.cursor != Unset)
+    val cursorArgument: Optional[Argument] = arguments.seek(_.cursor.present)
 
     def recur
       ( todo:        List[Argument],

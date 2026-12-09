@@ -695,7 +695,7 @@ object Cbor extends Cbor1, Dynamic:
     // being top-level names whose generic spellings (`long`, `string`, `array`, `index`) would
     // clash in the umbrella.
     extension (cbor: Cbor.Ast)
-      inline def unset: Boolean = cbor == vacuous.Unset
+      inline def unset: Boolean = Universal.equal(cbor, vacuous.Unset)
       inline def isInteger: Boolean = cbor.isInstanceOf[Long]
       inline def isFloat: Boolean = cbor.isInstanceOf[Double]
       inline def isTextString: Boolean = cbor.isInstanceOf[String]
