@@ -57,6 +57,12 @@ import filesystemOptions.createParents
 import filesystemBackends.javaBaseFilesystem
 import denominative.dysasymptotics.linearSize
 
+// A record with one string, read directly, and never through the AST.
+case class Verse(line: Text)
+
+object Verse:
+  given parsable: Verse is Json.Parsable = Json.Parsable.derived
+
 object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
   def run(): Unit =
     val work: Path on Local = workingDirectory
@@ -194,18 +200,21 @@ object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
         t"\"\"".read[Json.Ast]
       . assert(_ == Json.Ast(""))
 
+    // The UTF-8 of a text, whole and in chunks of the given sizes.
+    def chunks(text: Text, sizes: Int*): Iterator[Data] =
+      val bytes = text.s.getBytes("UTF-8").nn
+      var offset = 0
+
+      sizes.iterator.flatMap: size =>
+        if offset >= bytes.length then List() else
+          val end = math.min(offset + size, bytes.length)
+          val slice: Data = Array.unsafeFrozen(bytes.slice(offset, end))
+          offset = end
+          List(slice)
+
+    def bytes(text: Text): Data = Array.unsafeFrozen(text.s.getBytes("UTF-8").nn)
+
     suite(m"Streaming over multi-block input"):
-      def chunks(text: Text, sizes: Int*): Iterator[Data] =
-        val bytes = text.s.getBytes("UTF-8").nn
-        var offset = 0
-
-        sizes.iterator.flatMap: size =>
-          if offset >= bytes.length then List() else
-            val end = math.min(offset + size, bytes.length)
-            val slice: Data = Array.unsafeFrozen(bytes.slice(offset, end))
-            offset = end
-            List(slice)
-
       test(m"Number split across two blocks"):
         Json.Ast.parse(chunks(t"123456", 3, 3))
       . assert(_ == Json.Ast(123456L))
@@ -239,7 +248,6 @@ object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
       . assert(_ == Json.Ast(42L))
 
     suite(m"Hole-mode parsing"):
-      def bytes(text: Text): Data = Array.unsafeFrozen(text.s.getBytes("UTF-8").nn)
 
       def shape(node: Any): Any = node.asMatchable match
         case nums: scala.Array[Double] @unchecked =>
@@ -445,5 +453,73 @@ object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
         t"""[1016.865234375]""".read[Json].root.arrayElement(0).double
       . assert(_ == 1016.865234375)
 
+    // Strings of every length up to 150 bytes, with one thing which is not plain ASCII at
+    // every place in each, and each begun at each of eight alignments: every point at which a
+    // scan changes from words to lanes and back, or gives way to the general path, is crossed.
+    suite(m"String content"):
+      def plain(length: Int): String =
+        val builder = new java.lang.StringBuilder
+        var index = 0
 
+        while index < length do
+          builder.append(('a' + index%26).toChar)
+          index += 1
 
+        Universal.toString(builder).nn
+
+      // How many strings, written with `written` at some place in them, are not read as the
+      // same string with `meant` there.
+      def failures(written: String, meant: String)(read: (Text, Int) => String): Int =
+        var count = 0
+        var length = 0
+
+        while length <= 150 do
+          var place = 0
+
+          while place <= length do
+            val text = plain(length)
+            val before = text.substring(0, place).nn
+            val after = text.substring(place).nn
+            val padding = " ".repeat(length%8).nn
+            val json = padding+"{\"line\":\""+before+written+after+"\"}"
+            if read(json.tt, padding.length + 9 + place) != before+meant+after then count += 1
+            place += 1
+
+          length += 1
+
+        count
+
+      def line(ast: Any): String = ast match
+        case fields: scala.Array[Any] => Universal.cast[String](fields(1))
+        case other                    => Universal.toString(other).nn
+
+      def tree(json: Text, split: Int): String = line(Json.Ast.parse(bytes(json)))
+      def direct(json: Text, split: Int): String = bytes(json).read[Verse in Json].line.s
+
+      // The same bytes in two chunks, parted just before the thing which is not plain.
+      def chunked(json: Text, split: Int): String =
+        line(Json.Ast.parse(chunks(json, split, json.s.length*4)))
+
+      val cases: scala.List[(String, String, String)] = scala.List
+        ( ("nothing but ASCII",          "",                ""),
+          ("a two-byte character",       "\u00e6",          "\u00e6"),
+          ("a three-byte character",     "\u2019",          "\u2019"),
+          ("a four-byte character",      "\ud834\udd1e",    "\ud834\udd1e"),
+          ("an escaped line break",      "\\n",             "\n"),
+          ("an escaped quote",           "\\\"",            "\""),
+          ("an escaped character",       "\\u00e6",         "\u00e6"),
+          ("an escaped surrogate pair",  "\\ud834\\udd1e",  "\ud834\udd1e"),
+          ("an escape and a character",  "\\n\u2019",       "\n\u2019") )
+
+      cases.foreach: (name, written, meant) =>
+        test(m"The AST parser reads strings with ${name.tt}"):
+          failures(written, meant)(tree)
+        . assert(_ == 0)
+
+        test(m"The direct parser reads strings with ${name.tt}"):
+          failures(written, meant)(direct)
+        . assert(_ == 0)
+
+        test(m"The chunked parser reads strings with ${name.tt}"):
+          failures(written, meant)(chunked)
+        . assert(_ == 0)
