@@ -410,7 +410,7 @@ trait Yaml2:
               focus(DecodableDerivation.slotFocus(prior, key)):
                 val encoded = contextual.encode(field).root
 
-                if !(encoded == Unset) then
+                if !(encoded.absent) then
                   entries += Universal.cast[Any](Yaml.Ast.Str(key))
                   entries += Universal.cast[Any](encoded)
 
@@ -1158,7 +1158,7 @@ object Yaml extends Yaml1, Dynamic:
     // from sequences (odd-length, with a trailing `arrayPad` sentinel when the
     // user-visible item count is even).
     extension (yaml: Yaml.Ast)
-      inline def isAbsent:  Boolean = yaml == Unset
+      inline def isAbsent:  Boolean = Universal.equal(yaml, Unset)
       inline def isNull:    Boolean = Universal.eq(Universal.cast[AnyRef](yaml), Yaml.YamlNull)
       inline def isLong:    Boolean = yaml.isInstanceOf[Long]
       inline def isDouble:  Boolean = yaml.isInstanceOf[Double]

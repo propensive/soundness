@@ -152,11 +152,11 @@ object internal:
       :   Term of Boolean =
 
         val encoding: Term of Boolean =
-          if pattern.encoding == Unset then '{$scrutinee.encoding == Unset}
+          if pattern.encoding.absent then '{$scrutinee.encoding.absent}
           else '{$scrutinee.encoding == ${Term(Universal.cast[Text](pattern.encoding))}}
 
         val standalone: Term of Boolean =
-          if pattern.standalone == Unset then '{$scrutinee.standalone == Unset}
+          if pattern.standalone.absent then '{$scrutinee.standalone.absent}
           else '{$scrutinee.standalone == ${Term(Universal.cast[Boolean](pattern.standalone))}}
 
         '{${Term(pattern.version)} == $scrutinee.version && $encoding && $standalone}
@@ -866,10 +866,10 @@ object internal:
 
           case Xml.Header(version, encoding, standalone, _) =>
             val encoding2: Term of (? <: Optional[Text]) =
-              if encoding == Unset then '{Unset} else Term(Universal.cast[Text](encoding))
+              if encoding.absent then '{Unset} else Term(Universal.cast[Text](encoding))
 
             val standalone2: Term of (? <: Optional[Boolean]) =
-              if standalone == Unset then '{Unset} else Term(Universal.cast[Boolean](standalone))
+              if standalone.absent then '{Unset} else Term(Universal.cast[Boolean](standalone))
 
             List[Term of (? <: Xml.Node)]:
               '{Xml.Header(${Term(version)}, $encoding2, $standalone2)}

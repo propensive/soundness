@@ -68,7 +68,7 @@ extension (help: Help)
     // (scala/scala3#24824).
     val ungrouped: List[Help] = help.subcommands.filter: sub =>
       val group: Optional[CommandGroup] = sub.group
-      group == Unset
+      group.absent
 
     val groupList: List[CommandGroup] =
       help.subcommands.bind: sub =>

@@ -196,7 +196,7 @@ object Conduit:
         val backing: Optional[addressable0.Storage]^{caps.any.rd} =
           if size >= block then addressable0.backing(source) else Unset
 
-        if backing == Unset then
+        if backing.absent then
           // The default coalescing copy loop, inlined: `super` calls on update
           // methods are not permitted, and the loop reads the minted block
           // directly in any case.

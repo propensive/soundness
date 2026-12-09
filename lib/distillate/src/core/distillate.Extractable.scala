@@ -115,31 +115,31 @@ object Extractable:
     long => long.toDouble.unless(_.toLong != long)
 
   given floatByte: [float <: Float] => float is Extractable to Byte =
-    float => float.toByte.unless(_.toFloat != float)
+    float => float.toByte.unless(!_.toFloat.coincides(float))
 
   given floatShort: [float <: Float] => float is Extractable to Short =
-    float => float.toShort.unless(_.toFloat != float)
+    float => float.toShort.unless(!_.toFloat.coincides(float))
 
   given floatInt: [float <: Float] => float is Extractable to Int =
-    float => float.toInt.unless(_.toFloat != float)
+    float => float.toInt.unless(!_.toFloat.coincides(float))
 
   given floatLong: [float <: Float] => float is Extractable to Long =
-    float => float.toLong.unless(_.toFloat != float)
+    float => float.toLong.unless(!_.toFloat.coincides(float))
 
   given doubleByte: [double <: Double] => double is Extractable to Byte =
-    double => double.toByte.unless(_.toDouble != double)
+    double => double.toByte.unless(!_.toDouble.coincides(double))
 
   given doubleShort: [double <: Double] => double is Extractable to Short =
-    double => double.toShort.unless(_.toDouble != double)
+    double => double.toShort.unless(!_.toDouble.coincides(double))
 
   given doubleInt: [double <: Double] => double is Extractable to Int =
-    double => double.toInt.unless(_.toDouble != double)
+    double => double.toInt.unless(!_.toDouble.coincides(double))
 
   given doubleLong: [double <: Double] => double is Extractable to Long =
-    double => double.toLong.unless(_.toDouble != double)
+    double => double.toLong.unless(!_.toDouble.coincides(double))
 
   given doubleFloat: [double <: Double] => double is Extractable to Float =
-    double => double.toFloat.unless(_.toDouble != double)
+    double => double.toFloat.unless(!_.toDouble.coincides(double))
 
   given valueOf: [enumeration <: Enum: Mirror.SumOf as mirror, text <: Text]
   =>  text is Extractable to enumeration =

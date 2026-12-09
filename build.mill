@@ -56,12 +56,24 @@ object settings:
   // the fork stays TASTy-compatible across its patch releases.
   val scalaVersion = "3.11.0-08ac21414d63b4ea-pro-1.6.6"
 
-  // The modules compiled with `-Zbare-equality`, under which `==`, `!=`, `hashCode` and `##`
-  // are members of no type: a comparison is the extension method `==` which Proscenium gives,
-  // and is made by the `Discernible` instance of its operands' type. The list grows from the
-  // bottom of the module graph until it is every module, when the flag moves into
-  // `scalaOptions` and this goes.
-  val bareEquality: Set[String] = Set("proscenium.core", "proscenium.test", "probably.test")
+  // Under `-Zbare-equality`, `==`, `!=`, `hashCode` and `##` are members of no type: a
+  // comparison is the extension method `==` which Proscenium gives, and is made by the
+  // `Discernible` instance of its operands' type. Every module is compiled with it but these,
+  // which still have universal equality, each for the reason its group gives; a name stands
+  // for the module and its platform variants. The set shrinks to nothing, and then the flag
+  // moves into `scalaOptions` and this goes.
+  val universalEquality: Set[String] = Set
+    ( // Compiled without Proscenium as a root import, so with no `==` in scope at all.
+      "abscission.engine", "beneficence.plugin", "larceny.plugin", "probably.coverage",
+      "probably.instrument", "umbrageous.plugin",
+      // A class here overrides `equals` or `hashCode`, which the flag forbids.
+      "acyclicity.core", "anthology.core", "baroque.core", "breviloquence.core", "caesura.core",
+      "enigmatic.asn1", "galilei.core", "gastronomy.core", "gastronomy.multihash",
+      "honeycomb.core", "jacinta.core", "mosquito.core", "octogenarian.core", "parasite.core",
+      "phoenicia.core", "plutocrat.core", "probably.core", "punctuation.core",
+      "quantitative.core", "revolution.semver", "serpentine.core", "stenography.core",
+      "stratiform.core", "ulysses.core", "urticose.dns", "vexillology.core", "xylophone.core",
+      "ypsiloid.core" )
 
   // The compiler *stream* — the major Scala version, without the patch level — which is what
   // decides the shape of the compiler-internal APIs a handful of modules wrap. Everything else
@@ -444,12 +456,14 @@ trait BaseScalaModule extends Fork:
   override def scalacOptions = settings.scalaOptions
   def consoleScalacOptions = scalacOptions()
 
-  // `-Zbare-equality` is turned on module by module, from the bottom of the graph (see
-  // `settings.bareEquality`). It is a mandatory option, so that it reaches a module however
-  // the module composes its own `scalacOptions`.
+  // `-Zbare-equality` is on for every module but those `settings.universalEquality` names. It
+  // is a mandatory option, so that it reaches a module however the module composes its own
+  // `scalacOptions`.
   override def mandatoryScalacOptions = Task:
-    super.mandatoryScalacOptions()
-      ++ (if settings.bareEquality(moduleSegments.render) then Seq("-Zbare-equality") else Nil)
+    val name = moduleSegments.render
+    val exempt = name.endsWith("bench") || settings.universalEquality.exists: entry =>
+      name == entry || name.startsWith(entry+".")
+    super.mandatoryScalacOptions() ++ (if exempt then Nil else Seq("-Zbare-equality"))
 
   override def assemblyRules = super.assemblyRules ++ mergeRules
 

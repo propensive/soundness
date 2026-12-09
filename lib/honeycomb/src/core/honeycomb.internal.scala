@@ -213,7 +213,7 @@ object internal:
           case head :: tail =>
             attributes(tail):
               val boolean: Term of Boolean = pattern.attributes(head).let(_.s).absolve match
-                case Unset      => '{$scrutinee.attributes(${Term(head)}) == Unset}
+                case Unset      => '{$scrutinee.attributes(${Term(head)}).absent}
 
                 case "\u0000" =>
                   index += 1
@@ -647,7 +647,7 @@ object internal:
               // `Optional[Text]`, and a literal attribute did not compile (#2574).
               val content: Term of Optional[Text] =
                 if value == "\u0000".tt then iterator.next().narrow[Optional[Text]]
-                else if value == Unset then '{Unset: Optional[Text]}
+                else if value.absent then '{Unset: Optional[Text]}
                 else '{(${Term(Universal.cast[Text](value).s)}.tt: Optional[Text])}
 
               '{(${Term(key)}, $content)}
