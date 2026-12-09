@@ -1,0 +1,11 @@
+jiku 2 release
+
+@ 1 0 0 00ed047931be1519184c5a69f7753c0f
++   entry .Detached   a collection of bytes which need not be in an array on the heap, read where it lies
++       An `Offheap`, such as a file mapped into memory: it is all there at once, and can share
++       a loop with others. The loop reads it through the `Offheap` itself, with vector
++       instructions wherever the `Offheap` lends its memory, and stores into it if it is a
++       `Holding`, which needs no instance of `Updatable`.
++   entry .offheap   bytes which lie wherever an `Offheap` has them
+
+@ 0 48 0 179a4e6a4e71ebf71e4170c1c1df7c9d

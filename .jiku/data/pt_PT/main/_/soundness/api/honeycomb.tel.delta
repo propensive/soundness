@@ -1,0 +1,16 @@
+jiku 2 language
+
+!       seus irmãos `shadowroot…`.
+!   entry #Textarea   `<textarea>`: um controle de texto de várias linhas, sobre texto
+!       `Html.Mode.Rcdata`: as entidades em seu conteúdo são decodificadas, mas nenhuma tag é
+!       reconhecida, de modo que `<textarea><div>x</div></textarea>` é lido como o texto
+!       `<div>x</div>`. Recebe `name`, `rows`, `cols`, `wrap`, `placeholder`, `maxlength`,
+!       `minlength`, `required`, `readonly`, `disabled`, `dirname`, `form` e `autocomplete`.
+@ 0 7 0 0da079b74ac489d60bf729346b52b254
++       os seus irmãos `shadowroot…`.
++   entry #Textarea   `<textarea>`: um controlo de texto de várias linhas, sobre texto
++     detail
++         `Html.Mode.Rcdata`: as entidades no seu conteúdo são descodificadas, mas nenhuma tag é
++         reconhecida, de modo que `<textarea><div>x</div></textarea>` é lido como o texto
++         `<div>x</div>`. Recebe `name`, `rows`, `cols`, `wrap`, `placeholder`, `maxlength`,
++         `minlength`, `required`, `readonly`, `disabled`, `dirname`, `form` e `autocomplete`.

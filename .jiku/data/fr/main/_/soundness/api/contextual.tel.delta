@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 3 0 0329d32470b161200e354f224e368551
++     detail
++         `Interpolation.decodeParts[parts]` nécessite un `Quotes` et un `Lucid[parts]`, et remet le
++         tuple au niveau des types dans l'ordre du source. Un élément du tuple qui n'est pas un
++         type littéral de chaîne interrompt l'expansion.

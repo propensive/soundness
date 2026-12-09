@@ -1,0 +1,9 @@
+jiku 2 language
+
+!   entry .explain   a macro que executa uma busca de novo e constrói e renderiza seu `Diagnostic`
+!   entry .NoCandidates   casa uma falha de busca implícita que não teve candidatos, dando sua explicação
+!     detail
+!         An extractor over `quotes.reflect.ImplicitSearchFailure`, used by the macro.
+!     entry .unapply   the explanation of a search failure with no candidates, if it is one
+@ 0 1 0 054dbb881e40fa1d1423e182f884814a
++   entry .explain   a macro que executa uma busca de novo e constrói e renderiza o seu `Diagnostic`

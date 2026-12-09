@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 4 0 0b9bc4403fa002e6077b21a026ef9734
++     detail
++         Prend le `Term` du lecteur ainsi que les `Quotes` et le `Lucid[Self]` de l'expansion, et
++         renvoie le `Term` de la valeur décodée, que la macro de dérivation insère sur place par
++         splice. Un `def` local ou une lambda dans le code généré capture l'analyseur exclusif en
++         lecture seule ; les corps générés lient donc l'analyseur une fois et lisent directement
++         par lui.
+
+@ 0 5 0 19586186f650a56c1408cae39e3d9415
++     detail
++         Prend la valeur et l'écrivain — qui voyage sous forme de porteur `AnyRef` neutre,
++         puisque le code généré est à captures effacées, et qui est réaffirmé à chaque usage — et
++         renvoie un `Term of Unit`. Le défaut interrompt l'expansion avec _the Inlinable for `T`
++         generates no printer_ ; une instance qui redéfinit `#prints` à `true` redéfinit aussi
++         celle-ci.

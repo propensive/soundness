@@ -1,5 +1,74 @@
 jiku 2 language
 
+@ 0 63 0 1b9cc4088882204f0bfdbb54fbb1474e
++   entry .apply   le terme d'une valeur connue lorsque la macro s'exécute : `Term(42)`
++       La valeur nécessite une instance de `ToExpr`. Le type statique du terme peut être
++       n'importe quel supertype de celui de la valeur : il prend donc le type qu'attend le
++       contexte.
++   entry .termIsExpr   la conversion d'un `Term of topic`, ou d'un terme borné par `topic`, en une `Expr[topic]`
++       C'est pourquoi un terme est inséré par splice dans une quote sans qu'aucune conversion ne
++       soit écrite.
++   entry .exprIsTerm   la conversion d'une `Expr[topic]` en un `Term of topic`
++       C'est pourquoi une quote se place partout où un `Term` est attendu.
++   entry .summon   l'instance given d'un type dans la portée où la macro est développée, ou `Unset`
++       `Term.summon[topic]` donne un `Optional[Term of (? <: topic)]` : ce qui est trouvé est une
++       instance du type, dont le propre type est souvent plus étroit. `Term.summon(tpe,
++       ignoring*)` prend le type sous forme de valeur et donne un `Optional[Term]`, issu d'une
++       recherche qui passe outre les définitions given qu'on lui dit d'ignorer.
++   entry .summonAll   toutes les instances given d'un type dans la portée, dans l'ordre que préfère le compilateur
++       Chaque recherche ignore les instances déjà trouvées. Deux instances ambiguës l'une avec
++       l'autre sont toutes deux trouvées. C'est ce dont est fait `every`.
++   entry .search   l'instance given d'un type tenu sous forme de valeur, ou un `Term.Failure` là où il n'y en a pas
++       Comme `.summon(tpe, ignoring*)`, mais une recherche qui échoue laisse ce que le
++       compilateur avait assemblé au moment où il a abandonné, un `Term.Failure`, dont
++       l'`explanation` est le compte rendu de l'échec par le compilateur.
++   entry .unavailable   le compte rendu par le compilateur de la raison pour laquelle une recherche ne trouve pas d'instance given, ou `Unset` si elle en trouve une
++   entry .assuming   l'instance given que trouverait une recherche si des instances de certains autres types étaient dans la portée
++       `Term.assuming(givens*)(tpe)` n'a pas d'équivalent dans l'API standard. Le terme trouvé
++       peut faire référence aux instances supposées, et ne peut alors qu'être examiné, et non
++       inséré par splice.
++   entry .list   le terme d'une `List` de termes
++       `Term.list[element](terms)` prend une `List[Term of (? <: element)]` et est un `Term of
++       List[element]`. Le type des éléments n'est pas inféré à partir d'une liste de termes
++       bornés : il est donc écrit.
++   entry .varargs   une liste de termes sous forme d'argument répété
++       `Term.varargs[element](terms)` est un `Term of scala.Seq[element]`, inséré par splice sous
++       la forme `${…}*`. Une seconde forme, `Term.varargs(element, terms)`, prend le type des
++       éléments sous forme de `Type`, pour un paramètre d'une méthode que la macro a recherchée.
++   entry .tuple   le terme d'un tuple de termes, dans l'ordre, quel que soit le type de chacun
++   entry .lambda   le terme d'une fonction à un paramètre ou à deux, chacun étant un nom et un type
++       Le corps est construit à partir des termes qui font référence aux paramètres.
++       `Term.Lambda` construit une fonction à un nombre quelconque de paramètres.
++   entry .classOf   la classe des valeurs d'un type, telle que la donne `classOf`
++   entry .construct   le terme qui crée une nouvelle instance d'une classe à partir des arguments de son constructeur
++       `Term.construct(tpe, arguments*)` utilise le constructeur principal ;
++       `Term.construct(tpe, constructor, arguments*)` utilise l'un des `constructors` de la
++       classe, comme l'exige une classe Java.
++   entry .expr   un `Term of topic` sous forme d'`Expr[topic]`
++   entry .value   la valeur d'un terme qui est une constante, ou `Unset`
++       Nécessite une instance de `FromExpr` pour le type du terme. Une macro qui a besoin de la
++       valeur dit ce qui ne va pas là où il n'y en a pas : `count.value.or(halt(m"the count must
++       be a literal"))`.
++   entry .narrow   le même terme, à un type statique dont on vérifie qu'il l'a : `term.narrow[Int]`
++       Un terme qui n'a pas ce type est une erreur dans la macro, signalée là où elle est
++       développée. C'est ainsi qu'un terme construit par une macro, comme un `Term.Block`,
++       devient un `Term of Int` à renvoyer.
++   entry .tpe   le type d'un terme, sous forme de `Type`
++   entry .show   le terme sous forme de texte source
++   entry .symbol   la définition à laquelle un terme fait référence, s'il fait référence à une définition
++   entry .position   l'endroit où le terme a été écrit, sous forme de `Position`
++   entry .underlying   le terme que représente un argument, chaque nom local étant remplacé par ce qui le définit
++   entry .uninlined   le terme situé sous les enveloppes `Inlined` dans lesquelles arrive l'argument d'une méthode inline
++       Ce que l'on sait du type statique du terme est conservé ; sa forme ne l'est pas.
++   entry .select   le terme qui sélectionne un membre de celui-ci, par son symbole ou par son nom
++       Par nom, le type du terme doit avoir un seul membre de ce nom ; l'une de plusieurs
++       surcharges est sélectionnée par son symbole, ou résolue à partir de ses arguments avec
++       `.call`.
++   entry .call   l'application d'un membre d'un nom donné, la surcharge étant résolue à partir des arguments
++   entry .betaReduce   le même terme, où un littéral de fonction appliqué là où il est écrit est remplacé par son corps
++   entry .parts   les parties littérales d'une chaîne interpolée, chacune un `Term.Literal of String` avec sa propre position
++   entry .Varargs   filtre un argument répété qui a été écrit en toutes lettres, en donnant ses termes sous forme de `List`
+
 % 0 1 0 1e582d8079b328ad0e5451134b140128
 
 @ 0 41 0 0ed46aed1d43011a0d1c5b706c707ef4
@@ -50,7 +119,31 @@ jiku 2 language
 
 % 1 1 0 085d4f79c432df3513888986d9a869b9
 
-@ 0 24 0 180fe88e01bdb20104cfe340c7f675d4
+!       Neither the compiler nor the stock API has kinds as such. A `Kind` is the compiler's own
+!       bounds for a type of that kind, so the bounds of one parameter may refer to another. It
+!       is what `kind` gives for a `Type`.
+!   entry .show   the kind as it would be written: `*`, `[+A] =>> *`, `[stage[_]] =>> *`, or `?`
+!   entry .admits   whether a type is of this kind
+!   entry .<:<   whether every type of this kind is a type of another
+!   entry .Proper   the shape of the kind of a type which has values, `*`: `Kind.Proper(lower, upper)`
+!       The bounds are `Nothing` and `Any` unless it is the kind of a bounded parameter.
+!       `Kind.Proper()` is `*`.
+!     entry .lower   the type which every type of the kind is above
+!     entry .upper   the type which every type of the kind is below
+!   entry .Constructor   the shape of the kind of a type which takes arguments: `Kind.Constructor(parameters, result)`
+!     entry .parameters   the parameters of a type of the kind
+!     entry .arity   the number of arguments a type of the kind takes
+!     entry .result   the kind of a type of this kind, applied
+!   entry .Indefinite   the shape of the kind of a type which is known only to be bounded by `AnyKind`
+!       A type of any kind is of this one.
+!   entry .Parameter   a parameter of a type constructor, as its kind has it
+!     entry .name   the name the parameter was declared with
+!     entry .variance   how the constructor varies with the parameter
+!     entry .kind   the kind which an argument for the parameter must be of
+!   entry .Variance   how a type constructor varies with one of its parameters
+!       `Covariant`, `Invariant` or `Contravariant`; or `Bivariant`, for a parameter which a
+!       type lambda does not use in its body.
+@ 0 25 0 050ac87a82d3a39600d2d41d723c9ead
 +       Ni le compilateur ni l'API standard n'ont de sortes en tant que telles. Un `Kind`, ce sont
 +       les bornes mêmes du compilateur pour un type de cette sorte : les bornes d'un paramètre
 +       peuvent donc faire référence à un autre. C'est ce que `kind` donne pour un `Type`.
@@ -58,8 +151,9 @@ jiku 2 language
 +   entry .admits   si un type est de cette sorte
 +   entry .<:<   si tout type de cette sorte est un type d'une autre
 +   entry .Proper   la forme de la sorte d'un type qui a des valeurs, `*` : `Kind.Proper(lower, upper)`
-+       Les bornes sont `Nothing` et `Any`, sauf s'il s'agit de la sorte d'un paramètre borné.
-+       `Kind.Proper()` est `*`.
++     detail
++         Les bornes sont `Nothing` et `Any`, sauf s'il s'agit de la sorte d'un paramètre borné.
++         `Kind.Proper()` est `*`.
 +     entry .lower   le type au-dessus duquel se trouve tout type de la sorte
 +     entry .upper   le type au-dessous duquel se trouve tout type de la sorte
 +   entry .Constructor   la forme de la sorte d'un type qui prend des arguments : `Kind.Constructor(parameters, result)`
@@ -75,3 +169,9 @@ jiku 2 language
 +   entry .Variance   la façon dont un constructeur de type varie avec l'un de ses paramètres
 +       `Covariant`, `Invariant` ou `Contravariant` ; ou `Bivariant`, pour un paramètre qu'un
 +       lambda de type n'utilise pas dans son corps.
+
+@ 0 3 0 10930b135c8d21881b92bd6ff71a1851
++     detail
++         L'implémentation derrière `every` et `.default` : `Every.summonAll[value]` prend un
++         `Lucid[value]` et un `Quotes`, et est un `Term of Every[value]`. Les instances sont celles
++         que trouve `Term.summonAll`, passées à `Every` sous forme d'argument répété.

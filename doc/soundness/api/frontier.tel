@@ -178,7 +178,3 @@ entry .internal   the macro behind `explainMissingContext`
       none would be given.
   entry .explanation   the transparent inline entry point of the explaining macro
   entry .explain   the macro which re-runs a search and builds and renders its `Diagnostic`
-  entry .NoCandidates   matches an implicit search failure which had no candidates, giving its explanation
-    detail
-        An extractor over `quotes.reflect.ImplicitSearchFailure`, used by the macro.
-    entry .unapply   the explanation of a search failure with no candidates, if it is one

@@ -655,6 +655,43 @@ entry .Textualizable   a typeclass converting a value to `Text`, for APIs which 
   entry #textual   the value as `Text`: `value.textual`
   entry #contramap   an instance for another type, by first mapping it to this one
 
+entry .Builder   a mutable accumulator which builds a textual value from appended pieces
+  detail
+      `Builder[textual]` is the abstract class behind `TextBuilder`, and behind Gossamer's
+      `AsciiBuilder`, `WritingBuilder` and the builders of other textual types, each obtained
+      from its `Textual#builder`. Pieces are added with `#append` (a value of the type, or a
+      single `Char`), and the result is read with `#apply`. Gossamer's `build` runs a block in
+      which the package-level `append` and `appendln` write to the builder as a contextual
+      value.
+
+      ```scala
+      import soundness.*
+
+      val builder = TextBuilder()
+      builder.append(t"Hello").append(',').append(t" world")
+      builder.length   // 12
+      builder()        // t"Hello, world"
+      ```
+
+      A builder is mutable state and is not safe to share between threads; for text, prefer
+      `Text.build`, which scopes one to a block.
+  refer anticipation.TextBuilder
+  refer gossamer.append
+  refer gossamer.build
+  entry #append   adds a value of the textual type, or a single `Char`; returns the builder
+  entry #apply   the accumulated value
+  entry #clear   discards everything appended so far; returns the builder
+  entry #nil   whether nothing has been appended
+  entry #length   the number of elements appended so far
+
+entry .TextBuilder   the `Builder` for `Text`, over a `StringBuilder`
+  detail
+      `TextBuilder(size)` makes room for `size` characters at first, and `TextBuilder()` for
+      16. Gossamer's `Textual.text.builder` returns one, and `Text.build` scopes one to a
+      block.
+  entry #put   appends one character
+  entry #length   the number of characters appended so far
+
 entry .Durable   the classifier of shared capabilities which may be retained across a thread boundary
     A capture-checking classifier (a `caps.SharedCapability`) for monitors, running
     processes, connections, channels, loggers and log sinks. A task's body runs on another

@@ -1,0 +1,21 @@
+jiku 2 language
+
+!       Not for direct use: `catalog`, `Proxy.derived`, `Proxy#selectDynamic` and `specifically`
+!       splice these. The path helpers flatten a case class's fields depth-first with the root,
+!       `""`, at index 0.
+!   entry .catalog   builds a `Catalog` from a value and a polymorphic function
+!   entry .fieldNames   the dotted paths of a product's fields, depth-first, under a prefix
+!   entry .paths   every flattened path of a product, with the root path `""` first
+!   entry .fieldReprs   the type at every flattened path of a product, aligned with `.paths`
+!   entry .dereference   resolves a field selection on a proxy to the proxy for the extended path
+!   entry .specific   builds a `Specific` from the `case`s of a partial function of paths
+!   entry .proxy   builds the refined root proxy for a key type
+@ 0 8 0 16b0c09556795b0117ca0c1545ebc61f
++       No son para uso directo: `catalog`, `Proxy.derived`, `Proxy#selectDynamic` y
++       `specifically` las insertan. Las funciones auxiliares de rutas aplanan en profundidad los
++       campos de una case class con la raíz, `""`, en el índice 0.
++   entry .catalog   construye un `Catalog` a partir de un valor y una función polimórfica
++   entry .paths   todas las rutas aplanadas de un producto, con la ruta raíz `""` primero
++   entry .dereference   resuelve una selección de campo sobre un proxy en el proxy de la ruta extendida
++   entry .specific   construye un `Specific` a partir de los `case` de una función parcial de rutas
++   entry .proxy   construye el proxy raíz refinado de un tipo clave

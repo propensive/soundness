@@ -1,0 +1,75 @@
+jiku 2 language
+
+@ 0 1 0 1ac752278bd32b61170011d7fd666351
++ entry .Offheap   `Expanse`, którego bajty są w pamięci i czyta się je tam, gdzie leżą: plik odwzorowany w pamięci albo bajty na stercie
+
+@ 0 19 0 11e9cadec8a5547a099cb621780b1799
++       Liczby całkowite ładuje się spod dowolnego przesunięcia, w porządku little-endian, bez
++       kopiowania, a `slice` to węższy widok tej samej pamięci. Teren należy do zasięgu – plik
++       jest odwzorowywany na czas trwania bloku – więc jest pożyczany jako śledzony `Offheap^`
++       i nic nie ładuje danych z pamięci, która nie jest już odwzorowana. `Offheap(data)` to
++       teren nad bajtami, które już są na stercie.
++   entry #u8   bajt bez znaku pod przesunięciem, jako `Int`
++   entry #u16   16-bitowa liczba całkowita bez znaku pod przesunięciem, jako `Int`
++   entry #u32   32-bitowa liczba całkowita bez znaku pod przesunięciem, jako `Long`
++   entry #u64   64-bitowa liczba całkowita pod przesunięciem, jako `Long`
++   entry #i32   32 bity pod przesunięciem jako `Int` ze znakiem
++   entry #slice   widok części pamięci, współdzielący ją i jej czas życia
++   entry #same   czy bajty pod przesunięciem są bajtami pewnych `Data`, porównywane na miejscu
++   entry #compare   porządek pewnych bajtów względem pewnych `Data`, porównywanych na miejscu, przy czym właściwy prefiks sortuje się jako pierwszy
+
+@ 0 5 0 1e11750bfe1c9bba0966577b4e4973af
++ entry .unpack   czyta rekord o stałym układzie z `Data` albo z `Expanse` pod przesunięciem
++     `data.unpack[T](offset)` sprawdza raz, czy cały rekord jest obecny, zgłaszając
++     `Structural.Error`, jeśli go nie ma, a następnie go ładuje. `data.unpack[T](offset, count)`
++     czyta powtarzaną sekcję `count` rekordów jako tablicę. Na `Expanse`, takim jak `Offheap`
++     pamięci odwzorowanej, przesunięcie jest typu `Long` i czytane są tylko własne bajty rekordu.
+
+@ 0 1 0 167dfbbeabec2e8e013d8390bb3a5d78
++ entry .Segment   własny typ platformy dla pamięci, która nie musi leżeć na stercie, zwracany przez `Offheap#memory`
+
+@ 0 1 0 1e5a451d5db60c600b8cd71a4380af13
++ entry .Holding   `Offheap`, który można zmieniać tam, gdzie leży: zapisywany pod przesunięciem i rozszerzany
+
+@ 0 1 0 06b3ac7c0361c22316a1a93ef7fcbe54
++ entry .Viewable   klasa typów wartości, której bajty można pożyczyć jako `Offheap` na czas trwania bloku
+
+@ 0 8 0 0eb7dce539e8365c1a298515ac9c5c86
++       Ścieżka jest `Viewable`, a jej plik jest odwzorowywany na czas bloku; tak samo obraz,
++       który jest już na stercie, i teren, który jest już pod ręką. Format czytany na miejscu
++       otwiera się z każdego z nich tak samo.
++   entry #view   pożycza bajty wartości jako `Offheap`
++   entry #hold   pożycza bajty wartości do zmiany jako `Holding` albo zwraca `otherwise`, jeśli nie da się ich zmienić
++       Plik jest odwzorowywany do zapisu pod blokadą na wyłączność, a posiadane przytrzymanie
++       jest pożyczane takie, jakie jest; bajty niemutowalne, jak wszystko, co nie stanowi
++       inaczej, zwracają `otherwise`.
+
+@ 0 25 0 1aea0562029e87760d5ec4b865c68ce6
++   entry .over   zaufany konstruktor: pożycza region nad pamięcią, z rozciągłością przyciętą do prawdziwej rozciągłości pamięci
++       `Region.over[medium, result](storage, offset, limit)(lambda)`, wymagający `Addressable`
++       medium: region jest wiązany ze stabilną nazwą, a lambda otrzymuje go wraz z jego
++       przedziałem z marką, `offset until limit` przyciętym do pamięci, więc niezmiennik
++       całkowitości jest ustanawiany przez konstrukcję.
++   entry .apply   element przy liczbie porządkowej z marką: całkowite, bez sprawdzania granic
++   entry .visit   uruchamia lambdę dla każdej liczby porządkowej z marką w zakresie, po kolei
++   entry .visit8   uruchamia lambdę na ośmiu kolejnych liczbach porządkowych naraz, z drugą dla końcówki
++       Odpowiedź z indeksem wyprowadzonym dla rozwiniętych gorących pętli: arytmetyka `+1`..`+7`
++       jest tu dowodzona raz, a kod użytkownika widzi zawsze tylko liczby porządkowe z marką.
++   entry .materialize   nowa wartość medium skopiowana z zakresu
++   entry .cloneTo   kopiuje zakres do budowniczego typu `Target` medium
++   entry .transfer   kopiuje tyle z zakresu, ile zmieści się w miejscu tabliczki, zwracając liczbę
++   entry .unsafeRaw   surowa pamięć, za `Unsafe`, dla jąder, których arytmetyka indeksów wykracza poza kombinatory
++       Odwołania wsteczne kompresora i podobne: wywołujący przejmuje z powrotem
++       odpowiedzialność za granice.
++   entry .borrow   pożycza surową tablicę regionu bajtowego z przesunięciem i długością zakresu, dla API `(array, offset, length)`
++       Rozszerzenie dla `Region[Data]`: `OutputStream.write`, `ByteBuffer.wrap`,
++       `Deflater.setInput` i `update` skrótu przyjmują trójkę, która mieści się w zakresie z
++       konstrukcji, więc `Unsafe` nie jest potrzebne; tablica jest widoczna tylko na czas
++       wywołania, które nie może jej zachować ani indeksować poza trójką.
+
+@ 0 6 0 054688019592ce8719d45e42302b7f4c
++   entry .over   pożycza tabliczkę nad pamięcią na wyłączność, z rozciągłością przyciętą do prawdziwej rozciągłości pamięci
++   entry .update   zapisuje element przy liczbie porządkowej z marką
++   entry .visit   uruchamia lambdę dla każdej liczby porządkowej z marką w zakresie, po kolei
++   entry .unsafeRaw   surowa pamięć na wyłączność, za `Unsafe`
++   entry .borrow   pożycza na wyłączność surową tablicę tabliczki bajtowej z przesunięciem i długością miejsca

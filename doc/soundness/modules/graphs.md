@@ -324,7 +324,7 @@ A `Topology` is a mutable value with one exclusive owner. It is edited through i
 which do not produce new values:
 
 ```scala
-val topology = Topology[Text]()
+val topology: Topology[Text]^ = Topology[Text]()
 topology.add(t"app", t"lib")
 topology.add(t"lib", t"core")
 ```

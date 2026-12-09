@@ -200,7 +200,96 @@ jiku 2 language
 +     entry .Circle   area `shape="circle"`, dengan `coords` sebagai x pusat, y pusat, jari-jari
 +     entry .Poly   area `shape="poly"`, dengan `coords` sebagai list pasangan titik sudut
 
-@ 0 89 0 14cd6d1e317eed001157656f90cf4fed
+!   entry #Article   `<article>`: a self-contained composition, over flow content
+!   entry #Aside   `<aside>`: tangential content, over flow content
+!   entry #Audio   `<audio>`: a sound; transparent, plus `<source>` and `<track>` children
+!       Takes `src`, `crossorigin`, `preload`, `autoplay`, `loop`, `muted` and `controls`.
+!       The specification's rule that its children depend on whether `src` is present is not a
+!       type: both forms compile.
+!   entry #B   `<b>`: text drawn to attention without added importance, over phrasing content
+!   entry #Base   `<base>`: the document base URL and default link target; void, in `<head>`
+!       Takes `href` and `target`; the specification requires at least one, which is not
+!       enforced.
+!   entry #Bdi   `<bdi>`: text isolated for bidirectional formatting, over phrasing content
+!   entry #Bdo   `<bdo>`: text with an explicit direction, over phrasing content; `dir` is required
+!   entry #Blockquote   `<blockquote>`: a quoted section, over flow content; `cite` gives its source
+!   entry #Body   `<body>`: the document's content, over flow content
+!       Autoclosing and insertable: the parser supplies it around content read as a whole
+!       document, and closes it at the end of input.
+!   entry #Br   `<br>`: a line break; void
+!   entry #Button   `<button>`: a button, over phrasing content
+!       A boundary tag: the parser does not let a formatting element opened outside it
+!       continue inside it. Takes `type`, `disabled`, `form`, `formaction`, `formenctype`,
+!       `formmethod`, `formnovalidate`, `formtarget`, `name`, `value`, `command`, `commandfor`,
+!       `popovertarget` and `popovertargetaction`.
+!   entry #Canvas   `<canvas>`: a scriptable bitmap; transparent, so it holds fallback content
+!       Takes `width` and `height`.
+!   entry #Caption   `<caption>`: a table's title, over flow content; first child of `<table>`
+!   entry #Cite   `<cite>`: the title of a work, over phrasing content
+!   entry #Code   `<code>`: a fragment of computer code, over phrasing content
+!   entry #Col   `<col>`: a table column; void, inside `<colgroup>`; `span` covers several
+!   entry #Colgroup   `<colgroup>`: a group of columns, over `<col>` elements
+!       Only whitespace may appear between its children (`Html.Mode.Whitespace`), and it is
+!       insertable, so a `<col>` met directly in a `<table>` gets one.
+!   entry #Data   `<data>`: content with a machine-readable `value`, over phrasing content
+!   entry #Datalist   `<datalist>`: predefined options for an `<input list=…>`, over phrasing content and `<option>`s
+!   entry #Dd   `<dd>`: a description in a `<dl>`, over flow content; autoclosing
+!   entry #Del   `<del>`: removed text; transparent, with `cite` and `datetime`
+!   entry #Details   `<details>`: a disclosure widget: a `<summary>` then flow content
+!       Takes `open` and `name`, the latter grouping several into an exclusive accordion.
+!   entry #Dfn   `<dfn>`: the defining instance of a term, over phrasing content
+!   entry #Dialog   `<dialog>`: a dialog box, over flow content; takes `open` and `closedby`
+!   entry #Div   `<div>`: a generic container, over flow content
+!   entry #Dl   `<dl>`: a description list, over `<dt>`, `<dd>` and `<div>` groups
+!       Only whitespace may appear between its children, and it autocloses.
+!   entry #Dt   `<dt>`: a term in a `<dl>`, over flow content; autoclosing
+!   entry #Em   `<em>`: stress emphasis, over phrasing content
+!   entry #Embed   `<embed>`: an external application or interactive content; void
+!       Takes `src`, `type`, `width` and `height`.
+!   entry #Fieldset   `<fieldset>`: a group of form controls: an optional `<legend>` then flow content
+!       Takes `disabled`, `form` and `name`.
+!   entry #Figcaption   `<figcaption>`: a figure's caption, over flow content
+!   entry #Figure   `<figure>`: self-contained content with an optional `<figcaption>`, over flow content
+!   entry #Footer   `<footer>`: a footer for its nearest ancestor section, over flow content
+!   entry #Form   `<form>`: a form, over flow content
+!       Takes `action`, `method`, `enctype`, `accept-charset` (as `acceptCharset`),
+!       `autocomplete`, `name`, `novalidate` and `target`.
+!     entry .Method   the values of a `<form>`'s `method`: `Post`, `Get` or `Dialog`
+!       detail
+!           Shown lowercase. Passed as `method = Form.Method.Post.show` with
+!           `attributives.textAttributive`, since the enum has no `Attributive`.
+!       entry .showable   renders a value as its lowercase name
+!   entry #H1   `<h1>`: a heading of the first rank, over phrasing content
+!   entry #H2   `<h2>`: a heading of the second rank, over phrasing content
+!   entry #H3   `<h3>`: a heading of the third rank, over phrasing content
+!   entry #H4   `<h4>`: a heading of the fourth rank, over phrasing content
+!   entry #H5   `<h5>`: a heading of the fifth rank, over phrasing content
+!   entry #H6   `<h6>`: a heading of the sixth rank, over phrasing content
+!   entry #Head   `<head>`: the document's metadata, over `#Metadata` content
+!       Only whitespace may appear between its children; it autocloses, and is insertable, so
+!       a `<title>` met at the start of a document gets a `<head>` around it.
+!   entry #Header   `<header>`: introductory content for its nearest ancestor section, over flow content; autoclosing
+!   entry #Hgroup   `<hgroup>`: a heading with its subheadings, over `<p>` and `<h1>` to `<h6>`
+!   entry #Hr   `<hr>`: a thematic break; void
+!   entry #I   `<i>`: text in an alternate voice, over phrasing content
+!   entry #Iframe   `<iframe>`: a nested browsing context, with no content
+!       Takes `src`, `srcdoc`, `name`, `sandbox`, `allow`, `allowfullscreen`, `width`,
+!       `height`, `referrerpolicy` and `loading`. It admits no children, but it is not a void
+!       element: it serializes as `<iframe …></iframe>`, with the end tag the specification
+!       requires.
+!     entry .Sandbox   the tokens of an `<iframe>`'s `sandbox`
+!       detail
+!           `AllowForms`, `AllowPointerLock`, `AllowPopups`, `AllowPresentation`,
+!           `AllowSameOrigin`, `AllowScripts` and `AllowTopNavigation`, shown in kebab case
+!           (`allow-forms`). The attribute takes several, space-separated, as `Whatwg.Sandbox`;
+!           the enum has no `Attributive`, so a list is joined and passed as text.
+!       entry .showable   renders a value as its kebab-cased name
+!   entry #Img   `<img>`: an image; void
+!       Takes `src`, `alt`, `srcset`, `sizes`, `crossorigin`, `usemap`, `ismap`, `width`,
+!       `height`, `referrerpolicy`, `decoding`, `loading` and `fetchpriority`. `alt` is read
+!       back with `img.alt` and `width` with `img.width` (an `Optional[Int]`), through
+!       `Unattributive`.
+@ 0 91 0 0f6f4e71df846f5e1838acc8da1ac522
 +   entry #Article   `<article>`: komposisi yang berdiri sendiri, berisi konten alir
 +   entry #Aside   `<aside>`: konten sampingan, berisi konten alir
 +   entry #Audio   `<audio>`: suara; transparan, ditambah anak `<source>` dan `<track>`
@@ -255,8 +344,9 @@ jiku 2 language
 +   entry #Figure   `<figure>`: konten yang berdiri sendiri dengan `<figcaption>` opsional, berisi konten alir
 +   entry #Footer   `<footer>`: footer untuk section leluhur terdekatnya, berisi konten alir
 +   entry #Form   `<form>`: formulir, berisi konten alir
-+       Menerima `action`, `method`, `enctype`, `accept-charset` (sebagai `acceptCharset`),
-+       `autocomplete`, `name`, `novalidate` dan `target`.
++     detail
++         Menerima `action`, `method`, `enctype`, `accept-charset` (sebagai `acceptCharset`),
++         `autocomplete`, `name`, `novalidate` dan `target`.
 +     entry .Method   nilai-nilai `method` sebuah `<form>`: `Post`, `Get` atau `Dialog`
 +       detail
 +           Ditampilkan dalam huruf kecil. Diberikan sebagai `method = Form.Method.Post.show` dengan
@@ -277,10 +367,11 @@ jiku 2 language
 +   entry #Hr   `<hr>`: jeda tematik; void
 +   entry #I   `<i>`: teks dengan suara alternatif, berisi konten frasa
 +   entry #Iframe   `<iframe>`: konteks penjelajahan bersarang, tanpa konten
-+       Menerima `src`, `srcdoc`, `name`, `sandbox`, `allow`, `allowfullscreen`, `width`,
-+       `height`, `referrerpolicy` dan `loading`. Ia tidak menerima anak, tetapi bukan elemen
-+       void: ia diserialisasi sebagai `<iframe …></iframe>`, dengan tag penutup yang diwajibkan
-+       spesifikasi.
++     detail
++         Menerima `src`, `srcdoc`, `name`, `sandbox`, `allow`, `allowfullscreen`, `width`,
++         `height`, `referrerpolicy` dan `loading`. Ia tidak menerima anak, tetapi bukan elemen
++         void: ia diserialisasi sebagai `<iframe …></iframe>`, dengan tag penutup yang diwajibkan
++         spesifikasi.
 +     entry .Sandbox   token-token `sandbox` sebuah `<iframe>`
 +       detail
 +           `AllowForms`, `AllowPointerLock`, `AllowPopups`, `AllowPresentation`,
@@ -294,16 +385,6 @@ jiku 2 language
 +       kembali dengan `img.alt` dan `width` dengan `img.width` (sebuah `Optional[Int]`), melalui
 +       `Unattributive`.
 
-@ 0 1 0 0b72cedfc5ce16fe0b01d39d12821505
-+     entry .Capture   nilai-nilai `capture` sebuah `<input type="file">`: `Environment` atau `User`
-
-% 1 1 0 0c5d121255950b4001839fe2d7e85bd1
-
-@ 0 3 0 00add16fb13d90b909b70665dc4b190a
-+           Ditampilkan dalam huruf kecil. Tidak ada given atribut `capture` yang dideklarasikan dalam
-+           kosakata WHATWG, sehingga enum ini saat ini hanyalah kosakata nama.
-+       entry .showable   merender sebuah nilai sebagai namanya dalam huruf kecil
-
 @ 0 1 0 1de9b7d00311652c088e3e4f9b25548f
 +     entry .HttpEquiv   nilai-nilai `http-equiv` sebuah `<meta>`: `ContentSecurityPolicy`, `ContentType`, `DefaultStyle` atau `Refresh`
 
@@ -314,7 +395,39 @@ jiku 2 language
 +           `attributives.textAttributive`, karena enum ini tidak memiliki `Attributive`.
 +       entry .showable   merender sebuah nilai sebagai namanya dalam kebab case
 
-@ 0 32 0 14806d34430082d80382f11c781ad3c6
+!   entry #Table   `<table>`: a table, over `<caption>`, `<colgroup>`, `<thead>`, `<tbody>` and `<tfoot>`
+!       Whitespace only between children, and a boundary for formatting elements. A `<tr>`
+!       given directly to a `Table(…)` does not compile; the parser, by contrast, infers the
+!       `<tbody>` (`#infer`), so `<table><tr>…` reads as `Table(Tbody(Tr(…)))`.
+!   entry #Tbody   `<tbody>`: a table's body rows, over `<tr>`; autoclosing, insertable, whitespace between
+!   entry #Td   `<td>`: a data cell, over flow content; autoclosing, and a boundary
+!       Takes `colspan`, `rowspan` and `headers`.
+!   entry #Template   `<template>`: an inert fragment, over flow and metadata content and every in-situ child
+!       Since its contents are never rendered in place, it admits what is otherwise valid only
+!       inside a list, table, row, ruby or `<select>`: `<li>`, `<tr>`, `<td>`, `<option>`,
+!       `<source>`, and so on. Serialized as `<template></template>` when empty; parsed up to
+!       a required `</template>`. Takes `shadowrootmode` and its `shadowroot…` siblings.
+!   entry #Textarea   `<textarea>`: a multi-line text control, over text
+!       `Html.Mode.Rcdata`: entities in its content are decoded but no tags recognized, so
+!       `<textarea><div>x</div></textarea>` reads as the text `<div>x</div>`. Takes `name`,
+!       `rows`, `cols`, `wrap`, `placeholder`, `maxlength`, `minlength`, `required`,
+!       `readonly`, `disabled`, `dirname`, `form` and `autocomplete`.
+!     entry .Wrap   the values of a `<textarea>`'s `wrap`: `Soft` or `Hard`
+!       detail
+!           Shown lowercase. The WHATWG attribute is typed `Whatwg.Softness` and the HTML 4 one
+!           `Html4Transitional.Wrap` (any text); the enum has no `Attributive`, so it is passed
+!           as `.show`.
+!       entry .showable   renders a value as its lowercase name
+!   entry #Tfoot   `<tfoot>`: a table's footer rows, over `<tr>`; autoclosing, whitespace between
+!   entry #Th   `<th>`: a header cell, over flow content; autoclosing, and a boundary
+!       Takes `colspan`, `rowspan`, `headers`, `scope` and `abbr`.
+!   entry #Thead   `<thead>`: a table's header rows, over `<tr>`; autoclosing, whitespace between
+!   entry #Time   `<time>`: a date or time, over phrasing content; `datetime` gives the machine form
+!   entry #Title   `<title>`: the document's title, over text; in `<head>`
+!       `Html.Mode.Rcdata`: `<title>a &amp; <b></title>` reads as the text `a & <b>`.
+!   entry #Tr   `<tr>`: a table row, over `<td>` and `<th>`; autoclosing, insertable, whitespace between
+!   entry #Track   `<track>`: a timed text track for `<audio>` or `<video>`; a void tag with a preset for every `kind`
+@ 0 33 0 1761f9676e336743085ffe85d5f8ce31
 +   entry #Table   `<table>`: tabel, berisi `<caption>`, `<colgroup>`, `<thead>`, `<tbody>` dan `<tfoot>`
 +       Hanya spasi putih di antara anak-anaknya, dan merupakan pembatas bagi elemen
 +       pemformatan. Sebuah `<tr>` yang diberikan langsung kepada `Table(…)` tidak dapat
@@ -330,10 +443,11 @@ jiku 2 language
 +       diurai hingga `</template>` yang wajib ada. Menerima `shadowrootmode` dan
 +       saudara-saudara `shadowroot…`-nya.
 +   entry #Textarea   `<textarea>`: kontrol teks multibaris, berisi teks
-+       `Html.Mode.Rcdata`: entitas di dalam kontennya didekode tetapi tidak ada tag yang
-+       dikenali, sehingga `<textarea><div>x</div></textarea>` dibaca sebagai teks
-+       `<div>x</div>`. Menerima `name`, `rows`, `cols`, `wrap`, `placeholder`, `maxlength`,
-+       `minlength`, `required`, `readonly`, `disabled`, `dirname`, `form` dan `autocomplete`.
++     detail
++         `Html.Mode.Rcdata`: entitas di dalam kontennya didekode tetapi tidak ada tag yang
++         dikenali, sehingga `<textarea><div>x</div></textarea>` dibaca sebagai teks
++         `<div>x</div>`. Menerima `name`, `rows`, `cols`, `wrap`, `placeholder`, `maxlength`,
++         `minlength`, `required`, `readonly`, `disabled`, `dirname`, `form` dan `autocomplete`.
 +     entry .Wrap   nilai-nilai `wrap` sebuah `<textarea>`: `Soft` atau `Hard`
 +       detail
 +           Ditampilkan dalam huruf kecil. Atribut WHATWG bertipe `Whatwg.Softness` dan atribut HTML 4

@@ -1,0 +1,77 @@
+jiku 2 language
+
+@ 0 1 0 1ac752278bd32b61170011d7fd666351
++ entry .Offheap   ein `Expanse`, dessen Bytes im Speicher liegen und dort gelesen werden, wo sie liegen: eine abgebildete Datei oder Bytes auf dem Heap
+
+@ 0 19 0 11e9cadec8a5547a099cb621780b1799
++       Ganzzahlen werden an jedem Offset geladen, Little-Endian und ohne Kopie, und ein `slice`
++       ist eine schmalere Sicht auf denselben Speicher. Ein Offheap gehört zu einem
++       Geltungsbereich -- eine Datei wird für die Dauer eines Blocks abgebildet --, daher wird
++       es als verfolgtes `Offheap^` verliehen, und nichts lädt aus Speicher, der nicht mehr
++       abgebildet ist. `Offheap(data)` ist eines über Bytes, die bereits auf dem Heap liegen.
++   entry #u8   das vorzeichenlose Byte an einem Offset, als `Int`
++   entry #u16   die vorzeichenlose 16-Bit-Ganzzahl an einem Offset, als `Int`
++   entry #u32   die vorzeichenlose 32-Bit-Ganzzahl an einem Offset, als `Long`
++   entry #u64   die 64-Bit-Ganzzahl an einem Offset, als `Long`
++   entry #i32   die 32 Bit an einem Offset als vorzeichenbehafteter `Int`
++   entry #slice   eine Sicht auf einen Teil des Speichers, die ihn und seine Lebensdauer teilt
++   entry #same   ob die Bytes an einem Offset die von bestimmten `Data` sind, an Ort und Stelle verglichen
++   entry #compare   die Ordnung bestimmter Bytes relativ zu bestimmten `Data`, an Ort und Stelle verglichen, wobei ein echtes Präfix zuerst einsortiert wird
+
+@ 0 5 0 1e11750bfe1c9bba0966577b4e4973af
++ entry .unpack   liest einen Datensatz mit festem Layout aus `Data` oder aus einem `Expanse` an einem Offset
++     `data.unpack[T](offset)` prüft einmal, dass der ganze Datensatz vorhanden ist, löst
++     `Structural.Error` aus, wenn nicht, und lädt ihn dann. `data.unpack[T](offset, count)` liest
++     einen wiederholten Abschnitt von `count` Datensätzen als Array. Auf einem `Expanse`, etwa
++     einem `Offheap` aus abgebildetem Speicher, ist der Offset ein `Long`, und es werden nur die
++     eigenen Bytes des Datensatzes gelesen.
+
+@ 0 1 0 167dfbbeabec2e8e013d8390bb3a5d78
++ entry .Segment   der plattformeigene Typ für Speicher, der nicht auf dem Heap liegen muss, den `Offheap#memory` liefert
+
+@ 0 1 0 1e5a451d5db60c600b8cd71a4380af13
++ entry .Holding   ein `Offheap`, das dort geändert werden kann, wo es liegt: an einem Offset beschrieben und erweitert
+
+@ 0 1 0 06b3ac7c0361c22316a1a93ef7fcbe54
++ entry .Viewable   die Typklasse eines Wertes, dessen Bytes für die Dauer eines Blocks als `Offheap` verliehen werden können
+
+@ 0 8 0 0eb7dce539e8365c1a298515ac9c5c86
++       Ein Pfad ist `Viewable`, wobei seine Datei für den Block abgebildet wird; ebenso ein
++       Image, das bereits auf dem Heap liegt, und ein Offheap, das bereits vorliegt. Ein Format,
++       das an Ort und Stelle gelesen wird, wird aus jedem davon gleichermaßen geöffnet.
++   entry #view   verleiht die Bytes des Wertes als `Offheap`
++   entry #hold   verleiht die Bytes des Wertes zum Ändern, als `Holding`, oder antwortet mit `otherwise`, wenn sie nicht geändert werden können
++       Eine Datei wird unter einer exklusiven Sperre zum Schreiben abgebildet, und ein
++       vorliegendes Holding wird so verliehen, wie es ist; unveränderliche Bytes antworten, wie
++       alles, was nichts anderes angibt, mit `otherwise`.
+
+@ 0 25 0 1aea0562029e87760d5ec4b865c68ce6
++   entry .over   der vertrauenswürdige Konstruktor: verleiht eine Region über einem Speicher, deren Ausdehnung auf die wahre des Speichers begrenzt wird
++       `Region.over[medium, result](storage, offset, limit)(lambda)`, das das `Addressable` des
++       Mediums braucht: Die Region wird an einen stabilen Namen gebunden, und das Lambda erhält
++       sie mit ihrem markierten Intervall, `offset until limit`, begrenzt auf den Speicher,
++       sodass die Invariante der Totalität durch die Konstruktion hergestellt wird.
++   entry .apply   das Element an einer markierten Ordinalzahl: total, ohne Grenzprüfung
++   entry .visit   führt ein Lambda auf jeder markierten Ordinalzahl eines Bereichs aus, der Reihe nach
++   entry .visit8   führt ein Lambda auf jeweils acht aufeinanderfolgenden Ordinalzahlen aus, mit einem zweiten für den Rest
++       Die Antwort mit abgeleitetem Index für ausgerollte heiße Schleifen: Die Arithmetik `+1`..`+7`
++       wird hier einmal bewiesen, und Benutzercode sieht immer nur markierte Ordinalzahlen.
++   entry .materialize   ein neuer Wert des Mediums, aus einem Bereich kopiert
++   entry .cloneTo   kopiert einen Bereich in einen Builder des `Target`-Typs des Mediums
++   entry .transfer   kopiert so viel eines Bereichs, wie in den Platz einer Slate passt, und gibt die Anzahl zurück
++   entry .unsafeRaw   der rohe Speicher, hinter `Unsafe`, für Kernels, deren Indexarithmetik über die Kombinatoren hinausgeht
++       Rückverweise von Kompressoren und Ähnliches: Der Aufrufer übernimmt wieder die
++       Verantwortung für die Grenzen.
++   entry .borrow   verleiht das rohe Array einer Byte-Region mit Offset und Länge des Bereichs, für APIs mit `(array, offset, length)`
++       Eine Erweiterung auf `Region[Data]`: `OutputStream.write`, `ByteBuffer.wrap`,
++       `Deflater.setInput` und das `update` eines Hashverfahrens nehmen ein Tripel, das durch
++       die Konstruktion im gültigen Bereich liegt, daher ist kein `Unsafe` nötig; das Array ist
++       nur für den Aufruf sichtbar, der es weder behalten noch außerhalb des Tripels indizieren
++       darf.
+
+@ 0 6 0 054688019592ce8719d45e42302b7f4c
++   entry .over   verleiht eine Slate über exklusivem Speicher, deren Ausdehnung auf die wahre Ausdehnung des Speichers begrenzt wird
++   entry .update   schreibt ein Element an einer markierten Ordinalzahl
++   entry .visit   führt ein Lambda auf jeder markierten Ordinalzahl eines Bereichs aus, der Reihe nach
++   entry .unsafeRaw   der rohe exklusive Speicher, hinter `Unsafe`
++   entry .borrow   verleiht das rohe Array einer Byte-Slate exklusiv, mit Offset und Länge des Platzes

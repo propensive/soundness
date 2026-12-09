@@ -85,7 +85,7 @@ an array of their own. This is the index which a parser makes of the lines or th
 text:
 
 ```scala
-val pauses: Array[Ordinal]^{} = speech.simd(byte => (byte == ',').positions)
+val pauses: Array[Ordinal] = speech.simd(byte => (byte == ',').positions)
 ```
 
 ```scala fuel
@@ -103,7 +103,7 @@ first. A map of this kind is what a parser scans for the next quote or the next 
 looking at the text again:
 
 ```scala
-val marks: Array[B64]^{} = speech.simd(byte => (byte == ',').bitmap)
+val marks: Array[B64] = speech.simd(byte => (byte == ',').bitmap)
 ```
 
 ### Reducing
@@ -231,7 +231,7 @@ A lane may also be of a type which is one of those numbers underneath, such as t
 of 200 is greater than one of 100, which the bytes they are would not be:
 
 ```scala
-val levels: Array[U8]^{} = Array.tabulate(256)(index => U8(index.toByte.bits))
+val levels: Array[U8] = Array.tabulate(256)(index => U8(index.toByte.bits))
 
 val loud: Int = levels.simd(level => (level > 200).count)
 val (quietest, loudest) = levels.simd(level => (level.minimum, level.maximum))
@@ -423,7 +423,7 @@ to and including the one at that position. It is how a loop carries something fr
 element to the next:
 
 ```scala
-val cumulative: Array[Int]^{} = readings.simd(_.totals.sweep)
+val cumulative: Array[Int] = readings.simd(_.totals.sweep)
 val crossing: Optional[Ordinal] = readings.simd(x => (x.totals > 10000).first)
 ```
 
@@ -486,7 +486,7 @@ copied into an array of the wider type:
 ```scala
 val packet: Data = Array[Byte](0, 0, 1, 0, 0, 0, 0, 2, 0, 0, 3, 0)
 
-val words: Array[Int]^{} = packet.simd(_.bigEndian[Int].sweep)
+val words: Array[Int] = packet.simd(_.bigEndian[Int].sweep)
 val sum: Int = packet.simd(_.littleEndian[Short].int.total)
 ```
 

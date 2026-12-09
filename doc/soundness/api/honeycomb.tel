@@ -1529,8 +1529,9 @@ entry .Whatwg   the WHATWG HTML Living Standard: its tags as a `Dom` value, and 
   entry #Figure   `<figure>`: self-contained content with an optional `<figcaption>`, over flow content
   entry #Footer   `<footer>`: a footer for its nearest ancestor section, over flow content
   entry #Form   `<form>`: a form, over flow content
-      Takes `action`, `method`, `enctype`, `accept-charset` (as `acceptCharset`),
-      `autocomplete`, `name`, `novalidate` and `target`.
+    detail
+        Takes `action`, `method`, `enctype`, `accept-charset` (as `acceptCharset`),
+        `autocomplete`, `name`, `novalidate` and `target`.
     entry .Method   the values of a `<form>`'s `method`: `Post`, `Get` or `Dialog`
       detail
           Shown lowercase. Passed as `method = Form.Method.Post.show` with
@@ -1550,10 +1551,11 @@ entry .Whatwg   the WHATWG HTML Living Standard: its tags as a `Dom` value, and 
   entry #Hr   `<hr>`: a thematic break; void
   entry #I   `<i>`: text in an alternate voice, over phrasing content
   entry #Iframe   `<iframe>`: a nested browsing context, with no content
-      Takes `src`, `srcdoc`, `name`, `sandbox`, `allow`, `allowfullscreen`, `width`,
-      `height`, `referrerpolicy` and `loading`. It admits no children, but it is not a void
-      element: it serializes as `<iframe …></iframe>`, with the end tag the specification
-      requires.
+    detail
+        Takes `src`, `srcdoc`, `name`, `sandbox`, `allow`, `allowfullscreen`, `width`,
+        `height`, `referrerpolicy` and `loading`. It admits no children, but it is not a void
+        element: it serializes as `<iframe …></iframe>`, with the end tag the specification
+        requires.
     entry .Sandbox   the tokens of an `<iframe>`'s `sandbox`
       detail
           `AllowForms`, `AllowPointerLock`, `AllowPopups`, `AllowPresentation`,
@@ -1587,11 +1589,6 @@ entry .Whatwg   the WHATWG HTML Living Standard: its tags as a `Dom` value, and 
         `pattern`, `size`, `maxlength`, `minlength`, `multiple`, `accept`, `alt`, `src`,
         `width`, `height`, `form`, `formaction` and its siblings, `dirname`, `popovertarget`
         and `popovertargetaction`.
-    entry .Capture   the values of an `<input type="file">`'s `capture`: `Environment` or `User`
-      detail
-          Shown lowercase. No `capture` attribute given is declared in the WHATWG vocabulary,
-          so the enum is currently only a vocabulary of names.
-      entry .showable   renders a value as its lowercase name
 
         ```scala
         import soundness.*
@@ -1605,6 +1602,12 @@ entry .Whatwg   the WHATWG HTML Living Standard: its tags as a `Dom` value, and 
             Input.Checkbox(name = t"terms", checked = true),
             Input.Submit(value = t"Sign up") )
         ```
+
+    entry .Capture   the values of an `<input type="file">`'s `capture`: `Environment` or `User`
+      detail
+          Shown lowercase. No `capture` attribute given is declared in the WHATWG vocabulary,
+          so the enum is currently only a vocabulary of names.
+      entry .showable   renders a value as its lowercase name
     entry .Hidden   `<input type="hidden">`
     entry .Text   `<input type="text">`
     entry .Search   `<input type="search">`
@@ -1776,10 +1779,11 @@ entry .Whatwg   the WHATWG HTML Living Standard: its tags as a `Dom` value, and 
       `<source>`, and so on. Serialized as `<template></template>` when empty; parsed up to
       a required `</template>`. Takes `shadowrootmode` and its `shadowroot…` siblings.
   entry #Textarea   `<textarea>`: a multi-line text control, over text
-      `Html.Mode.Rcdata`: entities in its content are decoded but no tags recognized, so
-      `<textarea><div>x</div></textarea>` reads as the text `<div>x</div>`. Takes `name`,
-      `rows`, `cols`, `wrap`, `placeholder`, `maxlength`, `minlength`, `required`,
-      `readonly`, `disabled`, `dirname`, `form` and `autocomplete`.
+    detail
+        `Html.Mode.Rcdata`: entities in its content are decoded but no tags recognized, so
+        `<textarea><div>x</div></textarea>` reads as the text `<div>x</div>`. Takes `name`,
+        `rows`, `cols`, `wrap`, `placeholder`, `maxlength`, `minlength`, `required`,
+        `readonly`, `disabled`, `dirname`, `form` and `autocomplete`.
     entry .Wrap   the values of a `<textarea>`'s `wrap`: `Soft` or `Hard`
       detail
           Shown lowercase. The WHATWG attribute is typed `Whatwg.Softness` and the HTML 4 one

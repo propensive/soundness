@@ -21,8 +21,9 @@ jiku 2 release
 +   entry .admits   whether a type is of this kind
 +   entry .<:<   whether every type of this kind is a type of another
 +   entry .Proper   the shape of the kind of a type which has values, `*`: `Kind.Proper(lower, upper)`
-+       The bounds are `Nothing` and `Any` unless it is the kind of a bounded parameter.
-+       `Kind.Proper()` is `*`.
++     detail
++         The bounds are `Nothing` and `Any` unless it is the kind of a bounded parameter.
++         `Kind.Proper()` is `*`.
 +     entry .lower   the type which every type of the kind is above
 +     entry .upper   the type which every type of the kind is below
 +   entry .Constructor   the shape of the kind of a type which takes arguments: `Kind.Constructor(parameters, result)`

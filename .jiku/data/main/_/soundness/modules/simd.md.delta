@@ -1,0 +1,16 @@
+jiku 2 release
+
+@ 0 1 0 02d1f3ed078e6e4115e49b39de933083
++ val pauses: Array[Ordinal] = speech.simd(byte => (byte == ',').positions)
+
+@ 0 1 0 14f2624d6c3131fd00fee9a445a66179
++ val marks: Array[B64] = speech.simd(byte => (byte == ',').bitmap)
+
+@ 0 1 0 1e045b3a8dbf9edd1f3d1b1ec8bec02c
++ val levels: Array[U8] = Array.tabulate(256)(index => U8(index.toByte.bits))
+
+@ 0 1 0 098fb6d4d97b59ff06140bc0ee3143ba
++ val cumulative: Array[Int] = readings.simd(_.totals.sweep)
+
+@ 0 1 0 10c3409ffdbf34b711e9ea94c39a8215
++ val words: Array[Int] = packet.simd(_.bigEndian[Int].sweep)

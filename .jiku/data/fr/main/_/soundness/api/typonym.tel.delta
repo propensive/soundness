@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 4 0 094684805e7b9aac069d1c7e7e74c6ac
++       La seconde surcharge, `reify(phantomType)`, prend un `Lucid[T]` — la preuve qu'une macro peut
++       voir ce qu'est `T` — et donne un `Macro[Any]` : un terme dont le type statique n'est connu
++       que par une borne, construit là où un `Quotes` est dans la portée. Elle sert dans
++       l'implémentation d'une autre macro, où le type n'est connu qu'abstraitement :
+
+@ 2 2 0 10bcc349ce4a6ac11dc15fcdafa7fb22
++         ```scala
++         import soundness.*
+
+@ 0 2 0 1312ae49fc0c6d680ec1fab706e1ffc7
++       def names[T: Lucid]: Macro[Any] = reify(summon[Lucid[T]])
++         ```

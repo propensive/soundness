@@ -1,0 +1,17 @@
+jiku 2 language
+
+!       Not for direct use. Every step from the catch-all to its macro must be `transparent
+!       inline`: only transparent inline calls are expanded during typing, so a non-transparent
+!       step would leave the macro unexpanded when the compiler asks for an explanation, and
+!       none would be given.
+!   entry .explanation   the transparent inline entry point of the explaining macro
+!   entry .explain   the macro which re-runs a search and builds and renders its `Diagnostic`
+!   entry .NoCandidates   matches an implicit search failure which had no candidates, giving its explanation
+!     detail
+!         An extractor over `quotes.reflect.ImplicitSearchFailure`, used by the macro.
+!     entry .unapply   the explanation of a search failure with no candidates, if it is one
+@ 0 6 0 113f1bf23df51e860889dd1ea7eed121
++       直接使うためのものではない。
++       包括的な given からそのマクロまでのすべての段階は `transparent inline` でなければならない。型付けの間に展開されるのは transparent inline の呼び出しだけなので、transparent でない段階があると、コンパイラが説明を求めたときにマクロが展開されないまま残り、説明は何も与えられない。
++   entry .explanation   説明するマクロの、transparent inline の入口
++   entry .explain   探索をやり直し、その `Diagnostic` を組み立てて描画するマクロ

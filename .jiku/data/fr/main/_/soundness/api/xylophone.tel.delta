@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 2 0 0d1e7015bdc4578605ae1cd442db63ac
++     detail
++         Réfléchit `Self` lorsque `parse` est invoqué, si bien qu'aucune macro n'est nécessaire :
++         `Lucid[Self]` arrive avec l'appel.

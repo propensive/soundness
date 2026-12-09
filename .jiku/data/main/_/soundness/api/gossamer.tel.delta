@@ -1,0 +1,22 @@
+jiku 2 release
+
+@ 0 1 0 160617c1c45eb5e71dc1a6962087e48f
++   refer anticipation.Builder
+
+@ 0 39 0 050f81bbcb2a52e014a871dad3922590
+
+@ 0 1 0 024bf5e9920ecfd80d8a1947126773f9
++     or `builder.build` block is writing to, for the operations `append` does not cover, such
+
+@ 0 1 0 14e6de4d8353c0b41b3fc95326e3543a
++     Three extensions share the name. `Text.build { … }` runs the block with a new `TextBuilder`
+
+@ 0 2 0 04dd17536bd4a03905c5a6bba188d8b1
++     builder — and returns the text built, as `builder.build { … }` does with a `Builder` in
++     hand, so a text assembled from many pieces is written without a visible mutable value:
+
+@ 0 3 0 0cbecc7348d766ad0f7ad0f37cc14e93
++ entry .text   a frozen `Array[Char]` as a `Text`
++     `chars.text` is the inverse of `chars`.
+
+@ 0 5 0 0ae066454a745382034ff8e80e5cced5

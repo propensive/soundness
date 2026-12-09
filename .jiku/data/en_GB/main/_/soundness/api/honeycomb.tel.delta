@@ -1,0 +1,23 @@
+jiku 2 language
+
+!       Takes `src`, `srcdoc`, `name`, `sandbox`, `allow`, `allowfullscreen`, `width`,
+!       `height`, `referrerpolicy` and `loading`. It admits no children, but it is not a void
+!       element: it serializes as `<iframe …></iframe>`, with the end tag the specification
+!       requires.
+@ 0 5 0 0b6aa4a803908d57044e0c52b60ff8fd
++     detail
++         Takes `src`, `srcdoc`, `name`, `sandbox`, `allow`, `allowfullscreen`, `width`,
++         `height`, `referrerpolicy` and `loading`. It admits no children, but it is not a void
++         element: it serialises as `<iframe …></iframe>`, with the end tag the specification
++         requires.
+
+!       `Html.Mode.Rcdata`: entities in its content are decoded but no tags recognized, so
+!       `<textarea><div>x</div></textarea>` reads as the text `<div>x</div>`. Takes `name`,
+!       `rows`, `cols`, `wrap`, `placeholder`, `maxlength`, `minlength`, `required`,
+!       `readonly`, `disabled`, `dirname`, `form` and `autocomplete`.
+@ 0 5 0 1f32fc866309bbf704215d89bb9bcab8
++     detail
++         `Html.Mode.Rcdata`: entities in its content are decoded but no tags recognised, so
++         `<textarea><div>x</div></textarea>` reads as the text `<div>x</div>`. Takes `name`,
++         `rows`, `cols`, `wrap`, `placeholder`, `maxlength`, `minlength`, `required`,
++         `readonly`, `disabled`, `dirname`, `form` and `autocomplete`.
