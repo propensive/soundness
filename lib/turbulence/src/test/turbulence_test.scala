@@ -820,6 +820,22 @@ object Tests extends Suite("streams", m"Turbulence tests"):
             splitBytes(long + t"\n" + long, 3) == List(long, long)
           . assert(_ == true)
 
+        // The byte duct searches eight bytes at a time, and the last seven bytes of a window one
+        // at a time: lines of every length up to forty, so that each separator falls at every
+        // offset in a word, with every separator, whole and fragmented at thirteen bytes, so
+        // that it also falls at every offset from a window's end. The character duct is the
+        // reference.
+        val lengths = (0 to 40).to(List)
+        val verse = t"Now is the winter of our discontent, made glorious summer"
+
+        for (separator, name) <- List((t"\n", t"LF"), (t"\r\n", t"CRLF"), (t"\r", t"CR")) do
+          val input = lengths.map(verse.keep(_)).join(separator) + separator + t"é"
+
+          for chunk <- List(0, 13) do
+            test(m"$name after lines of every length matches the char duct, chunk $chunk"):
+              splitBytes(input, chunk) == splitLines(input, 0)
+            . assert(_ == true)
+
         test(m"lines of an empty byte stream is empty"):
           Iterator.empty[Data].stream.delineate.records.to[List]
         . assert(_ == List())
