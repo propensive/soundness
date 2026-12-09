@@ -119,7 +119,8 @@ object Tests extends Suite("testing", m"Probably Tests"):
       def path(line: Text): List[(Text, Text)] = line.cut(t"\t") match
         case t"test" :: t"probe" :: t"" :: groups :: _ :: name :: _ =>
           val above: List[Text] = t"probe" :: groups.cut(t"/").filter(_ != t"")
-          val hash: Int = above.fold(0) { (sum, name) => sum + name.s.hashCode } ^ name.s.hashCode
+          def hashOf(text: Text): Int = Universal.hashCode(text.s)
+          val hash: Int = above.fold(0) { (sum, name) => sum + hashOf(name) } ^ hashOf(name)
 
           List
             ( ( (above :+ name).join(t"/"),
@@ -198,10 +199,11 @@ object Tests extends Suite("testing", m"Probably Tests"):
       . assert(_ == t"The index of tests")
 
       test(m"a test's id is the low 24 bits of its hash over the texts of the names"):
-        val hash = (t"Probably Tests".s.hashCode + t"group".s.hashCode) ^ t"a quoted name".s.hashCode
+        def hashOf(text: Text): Int = Universal.hashCode(text.s)
+        val hash = (hashOf(t"Probably Tests") + hashOf(t"group")) ^ hashOf(t"a quoted name")
         val group = Testable.of[Impromptu](m"group", Testable.of[Impromptu](m"Probably Tests"))
-        Test.Id(m"a `quoted` name", group, summon[Codepoint]).id
-        == String.format("%06x", Int.box(hash & 0xffffff)).nn.tt
+        val expected: Text = String.format("%06x", Int.box(hash & 0xffffff)).nn.tt
+        Test.Id(m"a `quoted` name", group, summon[Codepoint]).id == expected
       . assert(_ == true)
 
     suite(m"Coverage"):
@@ -403,6 +405,11 @@ object Tests extends Suite("testing", m"Probably Tests"):
           case _ =>
             Nil
       . assert(_ == List((t"age", t"30", t"31")))
+
+      test(m"a failed coincidence of two numbers is contrasted too"):
+        details(t"--diagnose=contrast,inspect").collect:
+          case (t"coincidence", TestEvent.DetailCompare(_, left, right, _)) => (left, right)
+      . assert(_ == scala.List((t"2.5", t"1.5")))
 
       test(m"a rendering supplied by a companion is found without the suite naming it"):
         rows(t"--diagnose=dissect,inspect", t"companion").map(_(2))
