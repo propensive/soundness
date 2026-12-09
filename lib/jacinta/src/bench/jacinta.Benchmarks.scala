@@ -106,11 +106,54 @@ case class BenchPlays(plays: List[BenchPlay])
 case class JsoniterUser(id: Int, username: String, email: String, active: Boolean, role: String)
 case class JsoniterUsers(users: scala.collection.immutable.List[JsoniterUser])
 
+// Records whose weight is in one long string, for the documents which a vector scan can speed
+// up: most of a speech's bytes are the content of `lines`.
+case class BenchSpeech
+  ( speaker: Text, play: Text, act: Int, scene: Int, aside: Boolean, lines: Text )
+
+object BenchSpeech:
+  given parsable: BenchSpeech is Json.Parsable = Json.Parsable.derived
+
+case class BenchSpeeches(speeches: List[BenchSpeech])
+
+object BenchSpeeches:
+  given parsable: BenchSpeeches is Json.Parsable = Json.Parsable.derived
+
+case class JsoniterSpeech
+  ( speaker: String, play: String, act: Int, scene: Int, aside: Boolean, lines: String )
+
+case class JsoniterSpeeches(speeches: scala.collection.immutable.List[JsoniterSpeech])
+
+// simdjson-java's view of the same records, as its schema-based parser wants them: classes with
+// one constructor, whose parameters are named by annotation since `scalac` does not record
+// parameter names for reflection, and a `java.util.List` for the array.
+final class SimdjsonSpeech
+  ( @org.simdjson.annotations.JsonFieldName("speaker") val speaker: String,
+    @org.simdjson.annotations.JsonFieldName("play")    val play:    String,
+    @org.simdjson.annotations.JsonFieldName("act")     val act:     Int,
+    @org.simdjson.annotations.JsonFieldName("scene")   val scene:   Int,
+    @org.simdjson.annotations.JsonFieldName("aside")   val aside:   Boolean,
+    @org.simdjson.annotations.JsonFieldName("lines")   val lines:   String )
+
+final class SimdjsonSpeeches
+  ( @org.simdjson.annotations.JsonFieldName("speeches")
+    val speeches: java.util.List[SimdjsonSpeech] )
+
+final class SimdjsonUser
+  ( @org.simdjson.annotations.JsonFieldName("id")       val id:       Int,
+    @org.simdjson.annotations.JsonFieldName("username") val username: String,
+    @org.simdjson.annotations.JsonFieldName("email")    val email:    String,
+    @org.simdjson.annotations.JsonFieldName("active")   val active:   Boolean,
+    @org.simdjson.annotations.JsonFieldName("role")     val role:     String )
+
+final class SimdjsonUsers
+  ( @org.simdjson.annotations.JsonFieldName("users") val users: java.util.List[SimdjsonUser] )
+
 enum JsonParser:
   case Merino, MerinoTracking, Jawn, Circe, Jsoniter, Jackson
 
 enum Document:
-  case Example1, Example2, Example3, Users, Logs, Integers, Decimals
+  case Example1, Example2, Example3, Users, Logs, Integers, Decimals, Prose, Indented, Accented
 
 object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks"):
   given decimalizer: Decimalizer     = Decimalizer(2)
@@ -467,6 +510,55 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
   val jsoniterUsersCodec: com.github.plokhotnyuk.jsoniter_scala.core.JsonValueCodec[JsoniterUsers] =
     com.github.plokhotnyuk.jsoniter_scala.macros.JsonCodecMaker.make
 
+  val jsoniterSpeechesCodec
+  :   com.github.plokhotnyuk.jsoniter_scala.core.JsonValueCodec[JsoniterSpeeches] =
+
+    com.github.plokhotnyuk.jsoniter_scala.macros.JsonCodecMaker.make
+
+  // simdjson-java, the Vector API parser. One parser is kept, as its documentation advises: it
+  // owns the buffers which every parse reuses. Its untyped result is a view of the tape it
+  // has built and of one buffer of string bytes, not a tree of objects, so that arm does less
+  // than the others' do: no `String` is made for any value until it is asked for.
+  //
+  // It needs vectors of 256 or 512 bits, and refuses to load where the widest are 128, as on
+  // every Apple and most other ARM processors (and without the Vector API at all); its rows
+  // are left out there, and `run` says so.
+  lazy val simdjsonParser: org.simdjson.SimdJsonParser = new org.simdjson.SimdJsonParser()
+
+  lazy val simdjsonAvailable: Boolean =
+    try
+      simdjsonParser
+      true
+    catch case _: LinkageError => false
+
+  // The rivals read arrays of the JVM's own.
+  lazy val proseArray: scala.Array[Byte] = proseText.getBytes("UTF-8").nn
+  lazy val accentedArray: scala.Array[Byte] = accentedText.getBytes("UTF-8").nn
+
+  private var tapeKey: String | Null = null
+  private var tapeBytes: scala.Array[Byte] = new scala.Array[Byte](0)
+
+  // The document's bytes are kept from one call to the next, as `utf8` keeps them.
+  def simdjsonTape(text: String): org.simdjson.JsonValue =
+    if !Universal.eq(tapeKey, text) then
+      tapeKey = text
+      tapeBytes = text.getBytes("UTF-8").nn
+
+    simdjsonParser.parse(tapeBytes, tapeBytes.length).nn
+
+  def simdjsonSpeeches(bytes: scala.Array[Byte]): SimdjsonSpeeches =
+    simdjsonParser.parse(bytes, bytes.length, classOf[SimdjsonSpeeches]).nn
+
+  def simdjsonUsers(): SimdjsonUsers =
+    simdjsonParser.parse(jsonArray4, jsonArray4.length, classOf[SimdjsonUsers]).nn
+
+  def decodeProseDirect(): BenchSpeeches = utf8(proseText).read[BenchSpeeches in Json]
+  def decodeAccentedDirect(): BenchSpeeches = utf8(accentedText).read[BenchSpeeches in Json]
+
+  def decodeSpeechesJsoniter(bytes: scala.Array[Byte]): JsoniterSpeeches =
+    com.github.plokhotnyuk.jsoniter_scala.core.readFromArray[JsoniterSpeeches](bytes)
+      ( using jsoniterSpeechesCodec )
+
   def textFor(document: Document): String = document match
     case Document.Example1 => jsonText1
     case Document.Example2 => jsonText2
@@ -475,6 +567,9 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
     case Document.Logs     => jsonText5
     case Document.Integers => jsonText7
     case Document.Decimals => jsonText8
+    case Document.Prose    => proseText
+    case Document.Indented => indentedText
+    case Document.Accented => accentedText
 
   // Byte-array transport has no JSON codec, so Merino's cells receive the document as
   // text and re-encode it in the measuring JVM — through a single-slot cache keyed by
@@ -493,6 +588,10 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
   def run(): Unit =
     // The spike must agree with the production decoder before being timed.
     assert(decodeUsersFused() == decodeUsersDirectData(), "fused spike disagrees")
+
+    if !simdjsonAvailable then
+      java.lang.System.out.nn.println:
+        "simdjson-java needs vectors of 256 bits or more; its rows are left out."
 
     val bench = Bench()
 
@@ -541,6 +640,19 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
 
             case JsonParser.Jackson =>
               '{ jacinta.Benchmarks.jacksonMapper.readTree($text).nn }
+
+    if simdjsonAvailable then
+      bench(m"Parse JSON documents with simdjson-java")(target = 1*Second)
+
+      . sized: (document: Document) =>
+          val size: OperationSize =
+            jacinta.Benchmarks.textFor(document).getBytes("UTF-8").nn.length*Byte
+
+          size
+
+      . over(Axis(Document)): document =>
+          val text: String = jacinta.Benchmarks.textFor(document)
+          '{ jacinta.Benchmarks.simdjsonTape($text) }
 
     suite(m"Decode wide records (200 records of 20 fields)"):
       bench(m"Decode wide records with a staged Parsable")
@@ -620,6 +732,47 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
             com.github.plokhotnyuk.jsoniter_scala.core.readFromArray[JsoniterUsers]
               ( Array.unsafeJvm(jacinta.Benchmarks.jsonBytes4) )
               ( using jacinta.Benchmarks.jsoniterUsersCodec )
+        }
+
+      if simdjsonAvailable then
+        bench(m"Decode directly with simdjson-java")(target = 1*Second, operationSize = size4):
+          '{ jacinta.Benchmarks.simdjsonUsers() }
+
+    // Long strings, with and without bytes beyond ASCII and escapes: the documents in which
+    // finding the end of a string is most of the work.
+    suite(m"Decode speeches into records (600 plain, 300 accented)"):
+      bench(m"Decode plain speeches directly with Parsable")
+        ( target = 1*Second, operationSize = jacinta.Benchmarks.proseArray.length*Byte ):
+        '{ jacinta.Benchmarks.decodeProseDirect() }
+
+      bench(m"Decode plain speeches with Jsoniter")
+        ( target = 1*Second, operationSize = jacinta.Benchmarks.proseArray.length*Byte ):
+        '{ jacinta.Benchmarks.decodeSpeechesJsoniter(jacinta.Benchmarks.proseArray) }
+
+      if simdjsonAvailable then
+        bench(m"Decode plain speeches with simdjson-java")
+          ( target = 1*Second, operationSize = jacinta.Benchmarks.proseArray.length*Byte ):
+          '{ jacinta.Benchmarks.simdjsonSpeeches(jacinta.Benchmarks.proseArray) }
+
+      bench(m"Decode accented speeches directly with Parsable")
+        ( target = 1*Second, operationSize = jacinta.Benchmarks.accentedArray.length*Byte ):
+        '{ jacinta.Benchmarks.decodeAccentedDirect() }
+
+      bench(m"Decode accented speeches with Jsoniter")
+        ( target = 1*Second, operationSize = jacinta.Benchmarks.accentedArray.length*Byte ):
+        '{ jacinta.Benchmarks.decodeSpeechesJsoniter(jacinta.Benchmarks.accentedArray) }
+
+      if simdjsonAvailable then
+        bench(m"Decode accented speeches with simdjson-java")
+          ( target = 1*Second, operationSize = jacinta.Benchmarks.accentedArray.length*Byte ):
+          '{ jacinta.Benchmarks.simdjsonSpeeches(jacinta.Benchmarks.accentedArray) }
+
+      // Every value is skipped, so the long strings are scanned and never copied.
+      bench(m"Skim plain speeches, materialize nothing")
+        ( target = 1*Second, operationSize = jacinta.Benchmarks.proseArray.length*Byte ):
+        '{
+            given Unit is Json.Parsable = jacinta.Benchmarks.skimParsable
+            jacinta.Benchmarks.utf8(jacinta.Benchmarks.proseText).read[Unit in Json]
         }
 
     suite(m"Parse example 6 (50 high-precision blockchain transactions)"):
@@ -819,6 +972,100 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
     Universal.toString(sb).nn
 
   lazy val jsonBytes5: Data = Array.unsafeFrozen(jsonText5.getBytes("UTF-8").nn)
+
+  // The same 500 entries as a pretty-printer would write them: a line for each value, two more
+  // spaces of indentation at each level, and a space after each colon, so that about a third
+  // of the document is whitespace.
+  lazy val indentedText: String =
+    val sb = new _root_.java.lang.StringBuilder
+    sb.append("{\n  \"logs\": [")
+    val levels = scala.Array("info", "debug", "warn", "error")
+    val services = scala.Array("auth", "api", "db", "cache", "worker")
+    var i = 0
+    while i < 500 do
+      if i > 0 then sb.append(',')
+      val ts = 1700000000L + i
+      val level = levels(i & 3)
+      val service = services(i % 5)
+      val userId = 1000 + (i % 50)
+      sb.append("\n    {")
+      sb.append(s"\n      \"timestamp\": $ts,")
+      sb.append(s"\n      \"level\": \"$level\",")
+      sb.append(s"\n      \"service\": \"$service\",")
+      sb.append(s"\n      \"requestId\": \"req-$i\",")
+      sb.append(s"\n      \"userId\": $userId,")
+      sb.append(s"\n      \"message\": \"event $i processed\"")
+      sb.append("\n    }")
+      i += 1
+    sb.append("\n  ]\n}\n")
+    Universal.toString(sb).nn
+
+  // Six speeches, each a single line of printable ASCII with no quote or backslash in it.
+  val speeches: scala.Array[(String, String, Int, Int, String)] = scala.Array
+    ( ( "Hamlet", "Hamlet", 3, 1,
+        "To be, or not to be, that is the question: Whether 'tis nobler in the mind to suffer "+
+        "The slings and arrows of outrageous fortune, Or to take arms against a sea of troubles "+
+        "And by opposing end them. To die, to sleep; No more; and by a sleep to say we end The "+
+        "heart-ache and the thousand natural shocks That flesh is heir to: 'tis a consummation "+
+        "Devoutly to be wish'd. To die, to sleep; To sleep, perchance to dream: ay, there's the "+
+        "rub; For in that sleep of death what dreams may come, When we have shuffled off this "+
+        "mortal coil, Must give us pause." ),
+      ( "Macbeth", "Macbeth", 5, 5,
+        "To-morrow, and to-morrow, and to-morrow, Creeps in this petty pace from day to day, To "+
+        "the last syllable of recorded time; And all our yesterdays have lighted fools The way "+
+        "to dusty death. Out, out, brief candle! Life's but a walking shadow, a poor player, "+
+        "That struts and frets his hour upon the stage, And then is heard no more. It is a tale "+
+        "Told by an idiot, full of sound and fury, Signifying nothing." ),
+      ( "Portia", "The Merchant of Venice", 4, 1,
+        "The quality of mercy is not strain'd, It droppeth as the gentle rain from heaven Upon "+
+        "the place beneath: it is twice blest; It blesseth him that gives and him that takes: "+
+        "'Tis mightiest in the mightiest: it becomes The throned monarch better than his crown." ),
+      ( "Jaques", "As You Like It", 2, 7,
+        "All the world's a stage, And all the men and women merely players: They have their "+
+        "exits and their entrances; And one man in his time plays many parts, His acts being "+
+        "seven ages." ),
+      ( "Prospero", "The Tempest", 4, 1,
+        "Our revels now are ended. These our actors, As I foretold you, were all spirits and "+
+        "Are melted into air, into thin air: And, like the baseless fabric of this vision, The "+
+        "cloud-capp'd towers, the gorgeous palaces, The solemn temples, the great globe itself, "+
+        "Yea, all which it inherit, shall dissolve And, like this insubstantial pageant faded, "+
+        "Leave not a rack behind. We are such stuff As dreams are made on, and our little life "+
+        "Is rounded with a sleep." ),
+      ( "King Henry", "Henry V", 3, 1,
+        "Once more unto the breach, dear friends, once more; Or close the wall up with our "+
+        "English dead. In peace there's nothing so becomes a man As modest stillness and "+
+        "humility: But when the blast of war blows in our ears, Then imitate the action of the "+
+        "tiger; Stiffen the sinews, summon up the blood, Disguise fair nature with hard-favour'd "+
+        "rage." ) )
+
+  // `count` speeches in turn, every third of them run on into the next so that the lengths
+  // vary; `rewrite` is applied to each string value before it is written.
+  def speechesText(count: Int)(rewrite: String => String): String =
+    val sb = new _root_.java.lang.StringBuilder
+    sb.append("{\"speeches\":[")
+    var i = 0
+    while i < count do
+      if i > 0 then sb.append(',')
+      val (speaker, play, act, scene, words) = speeches(i%speeches.length)
+      val lines = if i%3 == 2 then words+" "+speeches((i + 1)%speeches.length)(4) else words
+      val aside = if i%7 == 0 then "true" else "false"
+      sb.append(s"""{"speaker":"${rewrite(speaker)}","play":"${rewrite(play)}","act":$act,""")
+      sb.append(s"""\"scene":$scene,"aside":$aside,"lines":"${rewrite(lines)}"}""")
+      i += 1
+    sb.append("]}")
+    Universal.toString(sb).nn
+
+  // 600 speeches of plain ASCII: about 300 kB, nearly all of it inside long strings.
+  lazy val proseText: String = speechesText(600)(identity)
+
+  // 300 speeches as a careful typesetter would have them: a curled apostrophe (three bytes of
+  // UTF-8) for each straight one, the Folio's ligature (two bytes) in a name, an escaped line
+  // break after each colon and semicolon, and a clef (four bytes) to end each speech.
+  lazy val accentedText: String = speechesText(300): text =>
+    text.replace("'", "\u2019").nn.replace("Hamlet", "Hamlet, Prince of D\u00e6nmark").nn
+    . replace(": ", ":\\n").nn.replace("; ", ";\\n").nn
+    + (if text.length > 100 then " \ud834\udd1e" else "")
+
 
   // Example 6: 50 blockchain-style transaction records exercising high-
   // precision numbers — wei values are 25-digit integers (overflowing

@@ -2676,7 +2676,8 @@ object jacinta extends Library:
       mvn"com.github.plokhotnyuk.jsoniter-scala::jsoniter-scala-core:2.35.3",
       mvn"com.github.plokhotnyuk.jsoniter-scala::jsoniter-scala-circe:2.35.3",
       mvn"com.github.plokhotnyuk.jsoniter-scala::jsoniter-scala-macros:2.35.3",
-      mvn"com.fasterxml.jackson.core:jackson-databind:2.21.3"
+      mvn"com.fasterxml.jackson.core:jackson-databind:2.21.3",
+      mvn"org.simdjson:simdjson-java:0.4.0"
     )
 
 object kaleidoscope extends Library:
