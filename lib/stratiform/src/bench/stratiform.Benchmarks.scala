@@ -89,6 +89,12 @@ case class BLog
 
 case class BLogs(logs: List[BLog])
 
+// The long-text corpus: speeches, most of whose bytes are the content of `lines`. The other
+// documents are short tokens throughout, so they say nothing of how fast long content is
+// passed over.
+case class BSpeech(speaker: Text, play: Text, act: Int, scene: Int, lines: Text)
+case class BSpeeches(speeches: List[BSpeech])
+
 object Benchmarks extends Suite("tel-bench", m"Stratiform parser benchmarks"):
   given decimalizer: Decimalizer     = Decimalizer(2)
   given device:      BenchmarkDevice = LocalhostDevice
@@ -184,6 +190,67 @@ object Benchmarks extends Suite("tel-bench", m"Stratiform parser benchmarks"):
           ("req-"+index).tt, 1000 + index%50, ("event "+index+" processed").tt )
 
     BLogs(List.tabulate(500)(log(_))).encode
+
+  // ── Long text ──────────────────────────────────────────────────────────
+  //
+  // Speeches as an encoder writes them, parsed back: each speech on one line of prose, and
+  // each broken into lines of verse, so that a value is a single long line in one document
+  // and a block of several lines in the other.
+  val speeches: scala.Array[(String, String, Int, Int, String)] =
+    scala.Array
+      ( ( "Hamlet", "Hamlet", 3, 1,
+          "To be, or not to be, that is the question: Whether 'tis nobler in the mind to "+
+          "suffer The slings and arrows of outrageous fortune, Or to take arms against a sea "+
+          "of troubles And by opposing end them." ),
+        ( "Portia", "The Merchant of Venice", 4, 1,
+          "The quality of mercy is not strain'd, It droppeth as the gentle rain from heaven "+
+          "Upon the place beneath: it is twice blest; It blesseth him that gives and him "+
+          "that takes: 'Tis mightiest in the mightiest: it becomes The throned monarch "+
+          "better than his crown." ),
+        ( "Jaques", "As You Like It", 2, 7,
+          "All the world's a stage, And all the men and women merely players: They have "+
+          "their exits and their entrances; And one man in his time plays many parts, His "+
+          "acts being seven ages." ),
+        ( "Prospero", "The Tempest", 4, 1,
+          "Our revels now are ended. These our actors, As I foretold you, were all spirits "+
+          "and Are melted into air, into thin air: And, like the baseless fabric of this "+
+          "vision, The cloud-capp'd towers, the gorgeous palaces, The solemn temples, the "+
+          "great globe itself, Yea, all which it inherit, shall dissolve And, like this "+
+          "insubstantial pageant faded, Leave not a rack behind." ),
+        ( "King Henry", "Henry V", 3, 1,
+          "Once more unto the breach, dear friends, once more; Or close the wall up with our "+
+          "English dead. In peace there's nothing so becomes a man As modest stillness and "+
+          "humility: But when the blast of war blows in our ears, Then imitate the action of "+
+          "the tiger." ) )
+
+  // A speech's words as lines of verse: a line is ended at the first space after its
+  // fortieth character.
+  def verse(words: String): String =
+    val sb = new _root_.java.lang.StringBuilder
+    var column = 0
+    var index = 0
+
+    while index < words.length do
+      val char = words.charAt(index)
+      if char == ' ' && column >= 40 then { sb.append('\n'); column = 0 }
+      else { sb.append(char); column += 1 }
+      index += 1
+
+    Universal.toString(sb).nn
+
+  def speechesBytes(count: Int)(rewrite: String => String): Data =
+    import Tel.given
+
+    def speech(index: Int): BSpeech =
+      val (speaker, play, act, scene, words) = speeches(index%speeches.length)
+      val next = speeches((index + 1)%speeches.length)(4)
+      val lines = if index%3 == 2 then words+" "+next else words
+      BSpeech(speaker.tt, play.tt, act, scene, rewrite(lines).tt)
+
+    BSpeeches(List.tabulate(count)(speech(_))).encode.show.in[Data]
+
+  lazy val proseBytes: Data = speechesBytes(300)(identity)
+  lazy val verseBytes: Data = speechesBytes(300)(verse)
 
   // Called by the agreement checks in `run()` as well as by the staged bodies.
   def decodeBintelAst(): BOrders = Bintel.read[BOrders](bintelData)
@@ -398,3 +465,13 @@ object Benchmarks extends Suite("tel-bench", m"Stratiform parser benchmarks"):
             Tel.parse
              ( stratiform.Benchmarks.example8Bytes, stratiform.Benchmarks.example8Schema )
           }
+
+    suite(m"300 speeches, each on one line"):
+      bench(m"Parse (no schema)")
+       ( target = 1*Second, operationSize = proseBytes.length*Byte ):
+        '{ Tel.parse(stratiform.Benchmarks.proseBytes) }
+
+    suite(m"300 speeches, each in lines of verse"):
+      bench(m"Parse (no schema)")
+       ( target = 1*Second, operationSize = verseBytes.length*Byte ):
+        '{ Tel.parse(stratiform.Benchmarks.verseBytes) }
