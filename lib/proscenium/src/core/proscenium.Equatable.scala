@@ -54,8 +54,8 @@ object Equatable:
   // Typed as a `Discernible`, and not as the `Equatable` it also is: an instance given for a
   // type is then chosen over this one whichever of the two is asked for, where a universal
   // `Equatable` would be ambiguous with every `Discernible` given in a companion.
-  given universal: [value] => (value is Discernible) =
-    scala.Universal.cast[value is Discernible](Universal)
+  // SPIKE: reports each use, with the type it is used for
+  inline given universal: [value] => (value is Discernible) = ${Spike.universal[value]}
 
   def apply[value](lambda: (value, value) -> Boolean): value is Equatable = new Equatable:
     type Self = value

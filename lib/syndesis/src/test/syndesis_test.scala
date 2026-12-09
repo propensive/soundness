@@ -184,7 +184,7 @@ object Tests extends Suite("mdns", m"Syndesis tests"):
         cache.absorb(List(a(120)), 0L)
         cache.absorb(List(a(0)), 10*second)
         (cache.sweep(10*second + second/2), cache.sweep(12*second))
-      . assert(_ == (Nil, List(Mdns.Cache.Transition.Removed(a(120)))))
+      . assert(_ == (List(), List(Mdns.Cache.Transition.Removed(a(120)))))  // SPIKE
 
       test(m"A cache-flush record retires older records of its name and type"):
         val cache = Mdns.Cache()
@@ -204,7 +204,7 @@ object Tests extends Suite("mdns", m"Syndesis tests"):
         val cache = Mdns.Cache()
         cache.absorb(List(a(120)), 0L)
         (cache.knownAnswers(name, Dns.Type.A, 50*second), cache.knownAnswers(name, Dns.Type.A, 70*second))
-      . assert(_ == (List(a(70)), Nil))
+      . assert(_ == (List(a(70)), List()))  // SPIKE
 
       test(m"Lookup yields the unexpired records of a name and type"):
         val cache = Mdns.Cache()

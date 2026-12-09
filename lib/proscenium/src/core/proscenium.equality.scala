@@ -69,18 +69,30 @@ extension (inline left: Char)
   transparent inline def ==(inline right: Int): Boolean = scala.Universal.equal(left, right)
   transparent inline def !=(inline right: Int): Boolean = !scala.Universal.equal(left, right)
 
-// A floating-point number has two equalities, and `==` is neither: its bits, by which a NaN is
-// itself and zero is not negative zero, and its value, by which the reverse.
+// A floating-point number has two equalities, and `==` is neither. Two numbers are `identical`
+// if they are the same number: a NaN is itself, and zero is not negative zero; this is the
+// equality of `Double is Discernible`, and the one a map or a set keys by. Two numbers
+// `coincide` if IEEE 754 compares them equal: zero coincides with negative zero, and a NaN with
+// nothing, itself included, so it is not an equivalence.
 
-// SPIKE: permissive for the census; the ruling is a compile error (see git history of this file)
+// SPIKE: `==` warns for the census; the ruling is a compile error naming the two operations
 extension (inline left: Double)
-  transparent inline def ==(inline right: Double): Boolean = scala.Universal.equal(left, right)
-  transparent inline def !=(inline right: Double): Boolean = !scala.Universal.equal(left, right)
+  inline def ==(inline right: Double): Boolean = ${Spike.float('left, 'right)}
+  inline def !=(inline right: Double): Boolean = ${Spike.unfloat('left, 'right)}
 
-// SPIKE: permissive for the census; the ruling is a compile error (see git history of this file)
+  inline def identical(inline right: Double): Boolean =
+    scala.Universal.equal(Discernible.word(left), Discernible.word(right))
+
+  inline def coincides(inline right: Double): Boolean = scala.Universal.equal(left, right)
+
 extension (inline left: Float)
-  transparent inline def ==(inline right: Float): Boolean = scala.Universal.equal(left, right)
-  transparent inline def !=(inline right: Float): Boolean = !scala.Universal.equal(left, right)
+  inline def ==(inline right: Float): Boolean = ${Spike.float('left, 'right)}
+  inline def !=(inline right: Float): Boolean = ${Spike.unfloat('left, 'right)}
+
+  inline def identical(inline right: Float): Boolean =
+    scala.Universal.equal(Discernible.word(left), Discernible.word(right))
+
+  inline def coincides(inline right: Float): Boolean = scala.Universal.equal(left, right)
 
 // The instance may be one for a supertype of the operands' type, so that two values of a variant
 // are compared as the sum they belong to.

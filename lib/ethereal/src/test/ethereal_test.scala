@@ -298,7 +298,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests"):
                         SignalResponse.Accept
 
                     val raw: Text | Null = received.poll(2L, juc.TimeUnit.SECONDS)
-                    val text: Text = if raw == null then t"(timeout)" else raw
+                    val text: Text = if raw == null then t"(timeout)" else raw.nn  // SPIKE
                     Out.print(text) yet Exit.Ok
 
                 case Argument("trap-reject") :: Nil =>
@@ -318,7 +318,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests"):
                     trap { case Signal(_: UnixSignal, _, _, _) => SignalResponse.Defer }
 
                     val raw: Text | Null = received.poll(2L, juc.TimeUnit.SECONDS)
-                    val text: Text = if raw == null then t"(timeout)" else raw
+                    val text: Text = if raw == null then t"(timeout)" else raw.nn  // SPIKE
                     Out.print(text) yet Exit.Ok
 
                 case Argument("trap-undefined") :: Nil =>
@@ -1677,7 +1677,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests"):
 
             cli:
               arguments match
-                case _ => execute(Out.print(if progress == null then t"" else progress.tt) yet Exit.Ok)
+                case _ => execute(Out.print(if progress == null then t"" else progress.nn.tt) yet Exit.Ok)
 
             t"finished"
           }

@@ -218,7 +218,7 @@ object Tests extends Suite("email", m"Caduceus tests"):
         given sender: Sender = Sender(romeo)
         t"hello".send(subject = t"Greetings", to = juliet)
         courier.envelopes.head.lay((List[EmailAddress](), List[EmailAddress](), List[EmailAddress]())) { envelope => (envelope.cc, envelope.bcc, envelope.replyTo) }
-      . assert(_ == (Nil, Nil, Nil))
+      . assert(_ == (List(), List(), List()))  // SPIKE: exported `Nil` in a tuple
 
       test(m"The sent email carries the body"):
         given courier: TestCourier = TestCourier()

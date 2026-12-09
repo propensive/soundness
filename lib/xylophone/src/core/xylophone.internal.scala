@@ -231,7 +231,7 @@ object internal:
                         Attributes.pick
                           ( Universal.cast[Attributes]($scrutinee.attributes),
                             ${Term(head)} ) ==
-                        ${Term(text)}
+                        ${Term(text.s)}.tt  // SPIKE: a `Text` literal is a `String` where it is spliced
                     }
 
               '{$expr && $boolean}

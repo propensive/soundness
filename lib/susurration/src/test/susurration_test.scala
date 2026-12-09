@@ -122,7 +122,7 @@ object Tests extends Suite("ssh", m"Susurration tests"):
         fields
       . assert(_ == (20.toByte, true, -1, 1L << 40, true, t"ssh-userauth",
           BigInt("123456789012345678901234567890"), BigInt(0), BigInt(-1),
-          List(t"curve25519-sha256", t"ecdh-sha2-nistp256"), Nil))
+          List(t"curve25519-sha256", t"ecdh-sha2-nistp256"), List()))  // SPIKE: exported `Nil` in a tuple
 
       test(m"An mpint is encoded as RFC 4251 prescribes"):
         val writer = Wire.Writer()

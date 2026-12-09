@@ -801,7 +801,9 @@ object rationalInternal:
         ( inline left: Q64, inline right: Q64, inline strict: Boolean, inline greater: Boolean )
       :   Boolean =
 
-        if left == Long.MinValue || right == Long.MinValue then false else
+        // SPIKE: proscala#110, `==` in an inline body is typed where the type is opaque
+        if Universal.equal(left, Long.MinValue) || Universal.equal(right, Long.MinValue) then false
+        else
           val result = comparison(left, right)
 
           if greater then (if strict then result > 0 else result >= 0)
@@ -1143,7 +1145,9 @@ object rationalInternal:
         ( inline left: Q32, inline right: Q32, inline strict: Boolean, inline greater: Boolean )
       :   Boolean =
 
-        if left == Int.MinValue || right == Int.MinValue then false else
+        // SPIKE: proscala#110, `==` in an inline body is typed where the type is opaque
+        if Universal.equal(left, Int.MinValue) || Universal.equal(right, Int.MinValue) then false
+        else
           val result = comparison(left, right)
 
           if greater then (if strict then result > 0 else result >= 0)

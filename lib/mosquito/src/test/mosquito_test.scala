@@ -338,8 +338,8 @@ object Tests extends Suite("matrix", m"Mosquito tests"):
       . assert(_ == (7.0, 10.0))
 
       test(m"Composition with the identity is the transformation"):
-        val affine = Affine[Double](2.0, 1.0, 3.0, 4.0, 5.0, 6.0)
-        affine.andThen(Affine.identity[Double]) == affine
+        val affine: Affine[Double] = Affine[Double](2.0, 1.0, 3.0, 4.0, 5.0, 6.0)
+        affine == affine.andThen(Affine.identity[Double])  // SPIKE: the narrower type on the left
       . assert(_ == true)
 
     suite(m"Rational elements"):
