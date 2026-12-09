@@ -596,6 +596,45 @@ object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
 
       . assert(_ == scala.List(true, true, true, true))
 
+      test(m"The tuning import reaches the derived and strict codecs"):
+        import performanceTuning.simdJsonParsing
+
+        scala.List
+          ( tuned { import codecs.derived; bytes(json).read[Verse in Json] },
+            tuned { import codecs.strict; bytes(json).read[Verse in Json] } )
+
+      . assert(_ == scala.List(true, true))
+
+      // The same for the number mode, which the read givens once resolved where they were
+      // defined, so that an import of `numberModes` never reached `read`.
+      def moded(read: => Unit): NumberMode =
+        read
+        Parser.borrow().numberMode
+
+      def everyParser: scala.List[NumberMode] = scala.List
+        ( moded(Json.Ast.parse(bytes(json))),
+          moded(bytes(json).read[Verse in Json]),
+          moded(bytes(json).read[Json]),
+          moded(Json.Ast.parse(chunks(json, 9, 64))) )
+
+      test(m"Without an import, every parser reads numbers in full"):
+        everyParser
+
+      . assert(_ == scala.List.fill(4)(NumberMode.Full))
+
+      test(m"The number-mode import reaches every parser"):
+        import numberModes.doubleNumberMode
+
+        scala.List
+          ( moded(Json.Ast.parse(bytes(json))),
+            moded(bytes(json).read[Verse in Json]),
+            moded(bytes(json).read[Json]),
+            moded(Json.Ast.parse(chunks(json, 9, 64))),
+            moded { import codecs.derived; bytes(json).read[Verse in Json] },
+            moded { import codecs.strict; bytes(json).read[Verse in Json] } )
+
+      . assert(_ == scala.List.fill(6)(NumberMode.Double))
+
     // Numbers of the shape which is read in one pass from the window, and of the shapes which
     // it leaves to the state machine: at fourteen nibbles and beyond, with a leading zero, with
     // an exponent, and broken across two chunks at every place.

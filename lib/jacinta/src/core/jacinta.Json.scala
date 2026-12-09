@@ -279,6 +279,7 @@ trait Json2 extends Json3:
   =>  ( tactic:     Tactic[Parse.Error],
         jsonTactic: Tactic[Json.Error],
         tracking:   PositionTracking,
+        mode:       NumberMode,
         tuning:     Json.Tuning )
   =>  ( (value in Json) is Aggregable by Data ) =
 
@@ -603,7 +604,8 @@ trait Json1 extends Json2:
   // resolves exactly as before. Captures what it parses with, like `aggregable` above.
   given aggregableParsed: [value]
   =>  ( parsable: (value is Json.Parsable)^ )
-  =>  ( tactic: Tactic[Parse.Error], tracking: PositionTracking, tuning: Json.Tuning )
+  =>  ( tactic: Tactic[Parse.Error], tracking: PositionTracking )
+  =>  ( mode: NumberMode, tuning: Json.Tuning )
   =>  ( ((value in Json) is Aggregable by Data)^{parsable, tactic} ) =
 
     new Aggregable:
@@ -631,7 +633,8 @@ trait Json1 extends Json2:
   // `aggregableParsed` above.
   given readableParsed: [value]
   =>  ( parsable: (value is Json.Parsable)^ )
-  =>  ( tactic: Tactic[Parse.Error], tracking: PositionTracking, tuning: Json.Tuning )
+  =>  ( tactic: Tactic[Parse.Error], tracking: PositionTracking )
+  =>  ( mode: NumberMode, tuning: Json.Tuning )
   =>  ( (Data is Readable to (value in Json))^{parsable, tactic} ) =
 
     data => Universal.cast[value in Json](parseDirect(data, parsable))
@@ -751,6 +754,7 @@ object Json extends Json1, Dynamic:
   given aggregableDerived: [value: distillate.Decodable in Json]
   =>  ( derived: Codecs.Derived, parsable: (value is Json.Parsable)^ )
   =>  ( tactic: Tactic[Parse.Error], jsonTactic: Tactic[Json.Error], tracking: PositionTracking )
+  =>  ( mode: NumberMode, tuning: Json.Tuning )
   =>  ( (value in Json) is Aggregable by Data ) =
 
     aggregableDirect[value]
@@ -758,6 +762,7 @@ object Json extends Json1, Dynamic:
   given readableDerived: [value: distillate.Decodable in Json]
   =>  ( derived: Codecs.Derived, parsable: (value is Json.Parsable)^ )
   =>  ( tactic: Tactic[Parse.Error], jsonTactic: Tactic[Json.Error], tracking: PositionTracking )
+  =>  ( mode: NumberMode, tuning: Json.Tuning )
   =>  ( Data is Readable to (value in Json) ) =
 
     // Sealed as `aggregableDirect` is: besides its tactics, the instance reaches `Json` through
@@ -781,6 +786,7 @@ object Json extends Json1, Dynamic:
   given aggregableStrict: [value]
   =>  ( strict: Codecs.Strict, parsable: (value is Json.Parsable)^ )
   =>  ( tactic: Tactic[Parse.Error], tracking: PositionTracking )
+  =>  ( mode: NumberMode, tuning: Json.Tuning )
   =>  ( ((value in Json) is Aggregable by Data)^{parsable, tactic} ) =
 
     aggregableParsed[value]
@@ -1801,7 +1807,7 @@ object Json extends Json1, Dynamic:
     def name: Text = "JSON"
 
     // Captures the tactic it raises through, as `Json.aggregable` does.
-    given parserAggregable: (tactic: Tactic[Parse.Error], tuning: Json.Tuning)
+    given parserAggregable: (tactic: Tactic[Parse.Error], mode: NumberMode, tuning: Json.Tuning)
     =>  ( (Json.Ast is Aggregable by Data)^{tactic} ) =
 
       new Aggregable:
@@ -2787,7 +2793,7 @@ object Json extends Json1, Dynamic:
   // `Positionable`); when off, the throughput path is unchanged. This is the
   // single place the `read`/`load` givens branch on tracking.
   private[jacinta] def readJson(consume input: Iterator[Data]^)
-    ( using Tactic[Parse.Error], PositionTracking, Json.Tuning )
+    ( using Tactic[Parse.Error], PositionTracking, NumberMode, Json.Tuning )
   :   Json =
 
     summon[PositionTracking] match
@@ -2805,7 +2811,7 @@ object Json extends Json1, Dynamic:
   // stream crosses to the consuming parser as a neutral reference — each accept
   // call delivers a stream that is used exactly once, by construction.
   private[jacinta] def readJson(input: (Stream[Data] over Credit)^)
-    ( using Tactic[Parse.Error], PositionTracking, Json.Tuning )
+    ( using Tactic[Parse.Error], PositionTracking, NumberMode, Json.Tuning )
   :   Json =
 
     val ref: AnyRef = Universal.cast[AnyRef](input)
@@ -3331,7 +3337,9 @@ object Json extends Json1, Dynamic:
     json.root.show
 
   // Captures the parse tactic it raises through, and declares so.
-  given aggregable: (tactic: Tactic[Parse.Error], tracking: PositionTracking, tuning: Json.Tuning)
+  given aggregable
+  :   ( tactic: Tactic[Parse.Error], tracking: PositionTracking )
+  =>  ( mode: NumberMode, tuning: Json.Tuning )
   =>  ( (Json is Aggregable by Data)^{tactic} ) =
 
     new Aggregable:
