@@ -358,6 +358,16 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
   case class Flesh(pound: Opaque) extends Bond
   case class Ducats(sum: Text) extends Bond
 
+  // A covariant list in the manner of the standard library's, whose cell names its own type
+  // parameter in a field with `@uncheckedVariance`.
+  sealed trait Trail[+element]
+
+  case class Step[+element]
+    ( head: element, next: Trail[element @scala.annotation.unchecked.uncheckedVariance] )
+  extends Trail[element]
+
+  case object Halt extends Trail[Nothing]
+
   // ===== Tests =====
 
   def run(): Unit =
@@ -679,6 +689,17 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
 
         wisteria.internal.overridePaths[Eq, Duel]
       . assert(_ == Nil)
+
+    suite(m"A field with an unchecked variance"):
+      val trail: Trail[Int] = Step(1, Step(2, Halt))
+
+      test(m"A sum whose variant refers to it through `@uncheckedVariance` is derived"):
+        Display.derived[Trail[Int]].display(trail)
+      . assert(_ == t"1,2,")
+
+      test(m"A variant is derived once where its own field reaches it again"):
+        Display.derived[Step[Int]].display(Step(1, Step(2, Halt)))
+      . assert(_ == t"1,2,")
 
     suite(m"Specific override in derivation"):
       val duel = Duel(Fencer(t"laertes", 25), Fencer(t"hamlet", 30))
