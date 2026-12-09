@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 0 2 0 076280eb163242e40d7514c156de1f8d
++       The `#Track` object offers each kind as a preset tag; its `Kind` enum has the values.
+
+@ 1 0 0 1d85f62e91ec716b03cc397946d7ab97
++     entry .Kind   the values of a `<track>`'s `kind`: `Subtitles`, `Captions`, `Descriptions`, `Chapters` or `Metadata`
++       detail
++           Shown lowercase. Each is also a preset tag (`Track.Captions`), which is the usual
++           way to write one; the enum has no `Attributive`.
++       entry .showable   renders a value as its lowercase name
+
+@ 0 6 0 09e117ad5636e3b303646c7f59bbdb93

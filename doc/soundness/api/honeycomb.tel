@@ -1136,8 +1136,7 @@ entry .Whatwg   the WHATWG HTML Living Standard: its tags as a `Dom` value, and 
       `Attributive.int` accepts an `Int` for it.
   entry .ItemProp   the value marker of `itemprop`: microdata property names
   entry .Kind   the value marker of a `<track>`'s `kind`: `subtitles`, `captions`, `descriptions`, `chapters` or `metadata`
-      The `#Track` object offers each kind as a preset tag; the `honeycomb.Kind` enum has the
-      values.
+      The `#Track` object offers each kind as a preset tag; its `Kind` enum has the values.
   entry .Language   the value marker of `lang`, `hreflang` and `srclang`: a BCP 47 language tag
   entry .Laziness   the value marker of `loading`: `lazy` or `eager`
   entry .MediaQueryList   the value marker of `media`: a CSS media query list
@@ -1771,6 +1770,11 @@ entry .Whatwg   the WHATWG HTML Living Standard: its tags as a `Dom` value, and 
     entry .Descriptions   `<track kind="descriptions">`
     entry .Metadata   `<track kind="metadata">`
     entry .Subtitles   `<track kind="subtitles">`
+    entry .Kind   the values of a `<track>`'s `kind`: `Subtitles`, `Captions`, `Descriptions`, `Chapters` or `Metadata`
+      detail
+          Shown lowercase. Each is also a preset tag (`Track.Captions`), which is the usual
+          way to write one; the enum has no `Attributive`.
+      entry .showable   renders a value as its lowercase name
     entry .Topic   `"track"`
     entry .Transport   `""`: no children
     entry .Form   `Whatwg`
@@ -2613,12 +2617,6 @@ entry .HttpEquiv   the values of a `<meta>`'s `http-equiv`: `ContentSecurityPoli
       Shown in kebab case (`content-security-policy`). Passed as `.show` with
       `attributives.textAttributive`, since the enum has no `Attributive`.
   entry .showable   renders a value as its kebab-cased name
-
-entry .Kind   the values of a `<track>`'s `kind`: `Subtitles`, `Captions`, `Descriptions`, `Chapters` or `Metadata`
-  detail
-      Shown lowercase. `Whatwg.Track` offers each as a preset tag (`Track.Captions`), which
-      is the usual way to write one; the enum has no `Attributive`.
-  entry .showable   renders a value as its lowercase name
 
 entry .Method   the values of a `<form>`'s `method`: `Post`, `Get` or `Dialog`
   detail

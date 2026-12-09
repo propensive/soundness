@@ -1,0 +1,34 @@
+jiku 2 release
+
+@ 2 0 0 05c9aff73da838c1082d0d6f3533b863
++ ### The kind of a type
++
++ A type which has values, such as `Text`, differs from one which must be given arguments first,
++ such as `List`, in its _kind_. A `Type` may be of any kind, and `kind` says which, as a
++ `Kind`, whose shapes are patterns as a type's are:
++
++ ```scala fuel
++ typecheck
++ ##
++ def anatomy[topic <: AnyKind: Lucid]: Macro[Text] =
++   val description: Text = Type[topic].kind match
++     case kind@Kind.Constructor(_, _) => t"takes ${kind.arity} of ${kind.show}"
++     case Kind.Proper(_, _)           => t"has values"
++     case _                                => t"is not known"
++
++   textTerm(description)
++ ```
++
++ A `Kind.Proper` is the kind of a type which has values, written `*`. A
++ `Kind.Constructor` has `parameters` and a `result`, the kind of its application, and each
++ `Kind.Parameter` has a `name`, a `variance` and a `kind` of its own, the kind an argument
++ for it must be of: so `List` is shown as `[+A] =>> *`, `Function1` as `[-T1, +R] =>> *`, and
++ `trait Chorus[stage[_]]` as `[stage[_]] =>> *`. A `Kind.Indefinite` is the kind of a type
++ which is known only to be bounded by `AnyKind`.
++
++ `Type.Applied` makes an application without checking it. Whether it would be one which could be
++ written is asked first, with `applicable`: `Type[List].applicable(Type[Text])` is true, and
++ `Type[List].applicable(Type[Option])` is not, since `Option` has no values to be the elements of
++ a list. A kind `admits` a type which is of it, and one kind is `<:<` another when every type of
++ the first is of the second, as the kind of a covariant constructor is of an invariant one's.
++
