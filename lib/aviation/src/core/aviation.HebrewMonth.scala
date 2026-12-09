@@ -49,6 +49,6 @@ object HebrewMonth extends MonthRadix:
   given multiply: Int is Multiplicable by this.type to (Timespan of this.type) =
     Multiplicable: (n, _) => Timespan(this, n)
 
-enum HebrewMonth derives CanEqual:
+enum HebrewMonth derives Discernible:
   case Tishrei, Cheshvan, Kislev, Tevet, Shevat, Adar, AdarSheni, Nisan, Iyar, Sivan, Tammuz, Av,
     Elul

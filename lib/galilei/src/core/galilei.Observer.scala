@@ -66,7 +66,7 @@ import zephyrine.{Surveyable, Offheap}
 
 // The identity of one published version: which file the name led to, and when it was written.
 // Two editions are the same version exactly when they are equal; they carry no order.
-case class Edition(identity: Stat.Identity, modified: Long) derives CanEqual
+case class Edition(identity: Stat.Identity, modified: Long) derives Discernible
 
 // Ownership of a name, for the scope of `path.claim`: the capability to publish versions of
 // `record` under it. Confined to its scope, at whose end the name is released.

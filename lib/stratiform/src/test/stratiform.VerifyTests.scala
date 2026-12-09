@@ -48,17 +48,17 @@ import Tel.given
 // NB: `dynamicAccess.dynamicTel` is deliberately *not* imported here — verified
 // `Tel of T` navigation must work without it.
 
-case class Person(name: Text, age: Int) derives CanEqual
-case class Duel(challenger: Person, opponent: Person) derives CanEqual
-case class Troupe(name: Text, players: List[Person]) derives CanEqual
-case class TextAge(name: Text, age: Text) derives CanEqual
-case class Nicked(name: Text, nick: Optional[Text]) derives CanEqual
-case class Config(name: Text, prefs: Map[Text, Int]) derives CanEqual
+case class Person(name: Text, age: Int) derives Discernible
+case class Duel(challenger: Person, opponent: Person) derives Discernible
+case class Troupe(name: Text, players: List[Person]) derives Discernible
+case class TextAge(name: Text, age: Text) derives Discernible
+case class Nicked(name: Text, nick: Optional[Text]) derives Discernible
+case class Config(name: Text, prefs: Map[Text, Int]) derives Discernible
 
 // A type whose TEL codec routes through its `… in Text` codec (a scalar atom),
 // although structurally it would derive a `Struct`. Used to check the fused TEL
 // schema is coherent with the codec (a `Scalar`), not the derived structure.
-enum Tint derives CanEqual:
+enum Tint derives Discernible:
   case Pale, Deep
 
 object Tint:

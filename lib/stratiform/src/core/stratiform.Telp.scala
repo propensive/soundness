@@ -284,7 +284,7 @@ object Telp:
 
     . to[List]
 
-case class Telp(components: List[Text]) derives CanEqual:
+case class Telp(components: List[Text]) derives Discernible:
   // Push a component onto the root (front) of the path. The product
   // derivation's outer `focus` blocks run *after* the inner ones
   // (contingency's try/finally order), so each level prepends its own

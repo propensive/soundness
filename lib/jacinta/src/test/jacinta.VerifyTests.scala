@@ -41,17 +41,17 @@ import strategies.throwUnsafely
 // NB: `dynamicAccess.dynamicJson` is deliberately *not* imported here — verified
 // `Json of T` navigation must work without it.
 
-case class Contact(name: Text, age: Int, email: Text) derives CanEqual
-case class Address(street: Text, city: Text) derives CanEqual
-case class Lodging(guest: Contact, address: Address) derives CanEqual
-case class VTroupe(name: Text, players: List[Contact]) derives CanEqual
+case class Contact(name: Text, age: Int, email: Text) derives Discernible
+case class Address(street: Text, city: Text) derives Discernible
+case class Lodging(guest: Contact, address: Address) derives Discernible
+case class VTroupe(name: Text, players: List[Contact]) derives Discernible
 
 // A type whose JSON codec routes through its `… in Text` codec (it encodes as a
 // string), even though structurally it would derive an object/`oneOf` schema.
 // Used to demonstrate that the *fused* schema is coherent with the codec — a
 // string — rather than the independently-derived object that the old fusion
 // (which summoned `Schematic` separately) would have paired with it.
-enum Hue derives CanEqual:
+enum Hue derives Discernible:
   case Crimson, Viridian
 
 object Hue:

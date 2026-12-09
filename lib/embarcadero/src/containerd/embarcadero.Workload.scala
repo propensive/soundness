@@ -158,6 +158,6 @@ case class Workload
     @field(4)  status:      Int       = 0,
     @field(9)  exitStatus:  Int       = 0,
     @field(10) exitedAt:    Timestamp = Timestamp() )
-derives CanEqual:
+derives Discernible:
 
   def state: ProcessStatus = ProcessStatus.of(status).or(ProcessStatus.Unknown)

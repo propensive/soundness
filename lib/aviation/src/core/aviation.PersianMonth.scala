@@ -41,6 +41,6 @@ object PersianMonth extends MonthRadix:
   given multiply: Int is Multiplicable by this.type to (Timespan of this.type) =
     Multiplicable: (n, _) => Timespan(this, n)
 
-enum PersianMonth derives CanEqual:
+enum PersianMonth derives Discernible:
   case Farvardin, Ordibehesht, Khordad, Tir, Mordad, Shahrivar, Mehr, Aban, Azar, Dey, Bahman,
     Esfand

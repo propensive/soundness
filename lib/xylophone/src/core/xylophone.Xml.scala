@@ -2952,7 +2952,7 @@ object Xml extends Tag.Container
   // line/column/length, populated when the document was loaded with
   // `parsing.trackPositions` in scope and `Unset` otherwise.
   case class Focus(path: XPath, position: Optional[Xml.Position] = Unset)
-  derives CanEqual:
+  derives Discernible:
 
     def withPosition(document: Document[Xml]): Focus =
       copy(position = document.locate(path))

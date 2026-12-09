@@ -43,8 +43,8 @@ import probates.cancelProbate
 case class Person(name: Text, age: Int)
 case class Play(title: Text, hero: Person)
 
-case class Book(title: Text, @attribute isbn: Text) derives CanEqual
-case class Bibliography(author: Text, book: Book) derives CanEqual
+case class Book(title: Text, @attribute isbn: Text) derives Discernible
+case class Bibliography(author: Text, book: Book) derives Discernible
 
 enum ColorVal:
   case Rgb(red: Int, green: Int, blue: Int)

@@ -39,9 +39,9 @@ import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
 import denominative.dysasymptotics.linearSize
 
-case class FPerson(name: Text, age: Int, email: Text) derives CanEqual
-case class FAddress(street: Text, city: Text, zip: Text) derives CanEqual
-case class FContact(person: FPerson, address: FAddress) derives CanEqual
+case class FPerson(name: Text, age: Int, email: Text) derives Discernible
+case class FAddress(street: Text, city: Text, zip: Text) derives Discernible
+case class FContact(person: FPerson, address: FAddress) derives Discernible
 
 object FocusTests extends Suite("yaml-focus", m"Ypsiloid focus + position tests"):
 

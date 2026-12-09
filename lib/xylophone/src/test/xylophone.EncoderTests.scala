@@ -57,11 +57,11 @@ case class Labelled
     @name(t"writer")              author: Text,
     @name[OtherFormat](t"n")      note:   Text,
                                   pages:  Int)
-derives CanEqual
+derives Discernible
 
 // `Stop` is renamed for XML only; `Go` for all formats (a bare `@name`); `Wait`
 // is unannotated.
-enum Light derives CanEqual:
+enum Light derives Discernible:
   @name[Xml](t"red") case Stop(seconds: Int)
   @name(t"green")    case Go(seconds: Int)
                      case Wait(seconds: Int)
@@ -69,14 +69,14 @@ enum Light derives CanEqual:
 // `Optional` fields: an absent value is no child element (or, for an
 // `@attribute` field, no attribute) at all, and a present one is encoded as
 // the inner type would be.
-case class Profile(name: Text, nickname: Optional[Text], age: Optional[Int]) derives CanEqual
-case class Tagged(@attribute id: Text, @attribute lang: Optional[Text], body: Text) derives CanEqual
-case class Household(name: Text, head: Optional[DPerson]) derives CanEqual
+case class Profile(name: Text, nickname: Optional[Text], age: Optional[Int]) derives Discernible
+case class Tagged(@attribute id: Text, @attribute lang: Optional[Text], body: Text) derives Discernible
+case class Household(name: Text, head: Optional[DPerson]) derives Discernible
 
 // `Map` fields: one child element per entry, each holding a `<key>` and a
 // `<value>` child, so keys need not be valid element names.
-case class Inventory(name: Text, stock: Map[Text, Int]) derives CanEqual
-case class Roster(members: Map[Int, DPerson]) derives CanEqual
+case class Inventory(name: Text, stock: Map[Text, Int]) derives Discernible
+case class Roster(members: Map[Int, DPerson]) derives Discernible
 
 object EncoderTests extends Suite("xml-encoder", m"Xylophone case-class encoder tests"):
   def run(): Unit =

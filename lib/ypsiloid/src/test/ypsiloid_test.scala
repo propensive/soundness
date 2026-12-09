@@ -39,29 +39,29 @@ import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
 import denominative.dysasymptotics.linearSize
 
-case class Person(name: Text, age: Int) derives CanEqual
-case class Inner(n: Int) derives CanEqual
-case class Outer(inner: Inner) derives CanEqual
-case class NamedOuter(name: Text, inner: Inner) derives CanEqual
-case class WithDefault(name: Text, age: Int = 18) derives CanEqual
-case class WithOption(name: Text, age: Option[Int]) derives CanEqual
-case class WithOptional(name: Text, age: Optional[Int]) derives CanEqual
+case class Person(name: Text, age: Int) derives Discernible
+case class Inner(n: Int) derives Discernible
+case class Outer(inner: Inner) derives Discernible
+case class NamedOuter(name: Text, inner: Inner) derives Discernible
+case class WithDefault(name: Text, age: Int = 18) derives Discernible
+case class WithOption(name: Text, age: Option[Int]) derives Discernible
+case class WithOptional(name: Text, age: Optional[Int]) derives Discernible
 case class YRenamed(@name[Yaml](t"full_name") fullName: Text, @name(t"yob") year: Int)
-derives CanEqual
+derives Discernible
 
-enum Shape derives CanEqual:
+enum Shape derives Discernible:
   case Circle(radius: Double)
   case Square(side: Double)
   case Triangle(a: Double, b: Double, c: Double)
 
-enum YStatus derives CanEqual:
+enum YStatus derives Discernible:
   @name[Yaml](t"ok") case Active(since: Int)
   @name(t"gone")     case Removed(at: Int)
                      case Pending(at: Int)
 
 // Recursion through a collection (#1429) and a generic product used over a recursive type.
-case class Tree(value: Text, children: List[Tree]) derives CanEqual
-case class Boxed[value](value: value) derives CanEqual
+case class Tree(value: Text, children: List[Tree]) derives Discernible
+case class Boxed[value](value: value) derives Discernible
 
 // Fixtures for the direct codecs: every field kind a derived parser and printer handle.
 case class YTroupe
@@ -72,9 +72,9 @@ case class YTroupe
     spare:   List[Int],
     lead:    Optional[Person],
     note:    Option[Text] )
-derives CanEqual
+derives Discernible
 
-case class YDeclared(n: Int, name: Text) derives Yaml.Direct, CanEqual
+case class YDeclared(n: Int, name: Text) derives Yaml.Direct, Discernible
 
 object Tests extends Suite("yaml", m"Ypsiloid Tests"):
   def run(): Unit =

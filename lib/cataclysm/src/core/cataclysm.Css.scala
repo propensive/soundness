@@ -77,7 +77,7 @@ object Css:
     def newlines: Boolean
     def spaces: Boolean
 
-  enum Node derives CanEqual:
+  enum Node derives Discernible:
     case Rule(selector: SelectorList, body: List[Node])
     case Declaration(property: Text, value: Text)
     case At(name: Text, prelude: Text, body: Optional[List[Node]])
@@ -216,10 +216,10 @@ object Css:
   // typed values for `Css.Style(…)` and `css"…"`, e.g. `Css.Style(color = Css.inherit)`
   // or `css"a { color: ${Css.transparent} }"`. The lowercase accessors avoid the
   // clash a bare `Unset` would have with `vacuous.Unset`.
-  enum Keyword derives CanEqual:
+  enum Keyword derives Discernible:
     case Inherit, Initial, Unset, Revert, RevertLayer
 
-  enum ColorKeyword derives CanEqual:
+  enum ColorKeyword derives Discernible:
     case Transparent, CurrentColor
 
   val inherit: Keyword = Keyword.Inherit
@@ -364,7 +364,7 @@ object Css:
   // grammar string such as `<line-width> || <line-style> || <color>`; it is what a
   // later step matches a concrete value against. Nesting it under `Css` resolves the
   // clash with stenography's `Syntax` that kept it unexported.
-  enum Syntax derives CanEqual:
+  enum Syntax derives Discernible:
     case Keyword(name: Text)                        // a literal identifier, e.g. `auto`
     case Literal(token: Text)                       // a literal token, e.g. `/` `,` or quoted `'+'`
     case Type(name: Text, bounds: Optional[Text])   // `<length>`, `<integer [1,4]>` (bounds raw)
@@ -381,11 +381,11 @@ object Css:
   // The result of checking a property value against its grammar. `Unsupported`
   // carries the names of the value types the matcher does not yet implement and so
   // could not verify against.
-  enum Outcome derives CanEqual:
+  enum Outcome derives Discernible:
     import anticipation.*
 
     case Valid
     case Invalid
     case Unsupported(types: List[Text])
 
-case class Css(rules: List[Css.Node]) derives CanEqual
+case class Css(rules: List[Css.Node]) derives Discernible

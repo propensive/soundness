@@ -43,45 +43,45 @@ import denominative.dysasymptotics.linearSize
 // `@attribute` fields (plain and `@name`-renamed), `@name`-renamed elements,
 // a declared default, a sum dispatched by element label, and a type with
 // only a custom decoder (read through the AST bridge).
-case class PPerson(name: Text, age: Int) derives CanEqual
-case class PPlay(title: Text, hero: PPerson) derives CanEqual
+case class PPerson(name: Text, age: Int) derives Discernible
+case class PPlay(title: Text, hero: PPerson) derives Discernible
 
 // Wide enough that a generated parser finds its fields by a perfect hash of their names rather
 // than by comparing with each in turn.
 case class PCensus
   ( acts: Int, scenes: Int, lines: Int, songs: Int, deaths: Int, duels: Int, ghosts: Int, fools: Int )
-derives CanEqual
-case class PBook(title: Text, @attribute isbn: Text) derives CanEqual
-case class PTagged(@name[Xml](t"ISBN") @attribute isbn: Text, title: Text) derives CanEqual
-case class PLabelled(@name[Xml](t"Title") title: Text, pages: Int) derives CanEqual
-case class PDefaulted(name: Text, age: Int = 18) derives CanEqual
+derives Discernible
+case class PBook(title: Text, @attribute isbn: Text) derives Discernible
+case class PTagged(@name[Xml](t"ISBN") @attribute isbn: Text, title: Text) derives Discernible
+case class PLabelled(@name[Xml](t"Title") title: Text, pages: Int) derives Discernible
+case class PDefaulted(name: Text, age: Int = 18) derives Discernible
 
-enum PShape derives CanEqual:
+enum PShape derives Discernible:
   case Circle(radius: Int)
   case Square(side: Int)
 
-case class PTemperature(celsius: Int) derives CanEqual
-case class PBoxed[value](value: value) derives CanEqual
-case class PReading(temp: PTemperature, station: Text) derives CanEqual
+case class PTemperature(celsius: Int) derives Discernible
+case class PBoxed[value](value: value) derives Discernible
+case class PReading(temp: PTemperature, station: Text) derives Discernible
 
 // Collection fixtures: a `List` field decodes from *all* same-label children,
 // in document order — one with a leaf-element list, one with a nested-record
 // list.
-case class PPlaylist(name: Text, songs: List[Text]) derives CanEqual
-case class PTree(value: Text, children: List[PTree]) derives CanEqual
-case class PTroupe(name: Text, players: List[PPerson]) derives CanEqual
+case class PPlaylist(name: Text, songs: List[Text]) derives Discernible
+case class PTree(value: Text, children: List[PTree]) derives Discernible
+case class PTroupe(name: Text, players: List[PPerson]) derives Discernible
 
 // For the codec modes: a record that generates its codec once with `derives`, a pair of
 // mutually recursive records, optional and map fields, and records with no children to write.
-case class XDeclared(id: Int, name: Text) derives Xml.Direct, CanEqual
-case class XPing(n: Int, pongs: List[XPong]) derives CanEqual
-case class XPong(n: Int, pings: List[XPing]) derives CanEqual
-case class XOpt(name: Text, nick: Optional[Text], heir: Optional[PPerson]) derives CanEqual
-case class XNick(nick: Optional[Text]) derives CanEqual
-case class XHolder(label: Text, inner: XNick, empty: XEmpty) derives CanEqual
-case class XEmpty() derives CanEqual
-case class XMapped(name: Text, counts: Map[Text, Int]) derives CanEqual
-case class XMixed(ok: Boolean, ratio: Double, big: Long, text: Text) derives CanEqual
+case class XDeclared(id: Int, name: Text) derives Xml.Direct, Discernible
+case class XPing(n: Int, pongs: List[XPong]) derives Discernible
+case class XPong(n: Int, pings: List[XPing]) derives Discernible
+case class XOpt(name: Text, nick: Optional[Text], heir: Optional[PPerson]) derives Discernible
+case class XNick(nick: Optional[Text]) derives Discernible
+case class XHolder(label: Text, inner: XNick, empty: XEmpty) derives Discernible
+case class XEmpty() derives Discernible
+case class XMapped(name: Text, counts: Map[Text, Int]) derives Discernible
+case class XMixed(ok: Boolean, ratio: Double, big: Long, text: Text) derives Discernible
 
 case class PIssues(items: List[(Text, Xml.Error)] = Nil)(using Diagnostics)
 extends Error(m"${items.size} XML decoding issues"):

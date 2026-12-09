@@ -598,7 +598,7 @@ object Yaml extends Yaml1, Dynamic:
   case class Focus
     ( pointer:  YamlPath,
       position: Optional[Yaml.Ast.Position] = Unset )
-  derives CanEqual:
+  derives Discernible:
 
     def withPosition(yaml: Yaml): Focus = copy(position = yaml.locate(pointer))
 

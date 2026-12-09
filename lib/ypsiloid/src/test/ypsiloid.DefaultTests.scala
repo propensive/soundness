@@ -40,10 +40,10 @@ import errorDiagnostics.stackTracesDiagnostics
 import discriminables.yamlByTypeDiscriminable
 import denominative.dysasymptotics.linearSize
 
-case class DPerson(name: Text, age: Int, email: Text) derives CanEqual
-case class DContact(person: DPerson, city: Text) derives CanEqual
+case class DPerson(name: Text, age: Int, email: Text) derives Discernible
+case class DContact(person: DPerson, city: Text) derives Discernible
 
-enum DShape derives CanEqual:
+enum DShape derives Discernible:
   case Circle(radius: Int)
   case Square(side: Int)
 
@@ -56,10 +56,10 @@ object YProbe:
 
 // The body statement observes construction: decoding must never construct from garbage
 // fallback values, so a decode with any failed field must leave the counter untouched.
-case class YChecked(name: Text, age: Int) derives CanEqual:
+case class YChecked(name: Text, age: Int) derives Discernible:
   YProbe.constructions += 1
 
-case class YMix(shape: DShape, name: Text) derives CanEqual
+case class YMix(shape: DShape, name: Text) derives Discernible
 
 object DefaultPersonScope:
   given Default[DPerson] = () => DPerson(t"", 0, t"")

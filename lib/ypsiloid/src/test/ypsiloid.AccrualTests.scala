@@ -39,8 +39,8 @@ import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
 import denominative.dysasymptotics.linearSize
 
-case class APerson(name: Text, age: Int, email: Text) derives CanEqual
-case class AContact(person: APerson, city: Text) derives CanEqual
+case class APerson(name: Text, age: Int, email: Text) derives Discernible
+case class AContact(person: APerson, city: Text) derives Discernible
 
 object AccrualTests extends Suite("yaml-accrual", m"Ypsiloid multi-error accrual tests"):
 

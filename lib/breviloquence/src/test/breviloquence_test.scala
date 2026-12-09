@@ -43,7 +43,7 @@ import supervisors.globalSupervisor
 import threads.virtualThreads
 import probates.panicProbate
 
-case class BadPerson(name: Int, age: Text) derives CanEqual
+case class BadPerson(name: Int, age: Text) derives Discernible
 
 object BProbe:
   // [test-harness] test construction-counter object var
@@ -52,50 +52,50 @@ object BProbe:
 
 // The body statement observes construction: decoding must never construct from garbage
 // fallback values, so a decode with any failed field must leave the counter untouched.
-case class BChecked(name: Text, age: Int) derives CanEqual:
+case class BChecked(name: Text, age: Int) derives Discernible:
   BProbe.constructions += 1
 
-case class Point(x: Int, y: Int) derives CanEqual
-case class Person(name: Text, age: Int) derives CanEqual
-case class Wrapper(values: List[Int], label: Text) derives CanEqual
+case class Point(x: Int, y: Int) derives Discernible
+case class Person(name: Text, age: Int) derives Discernible
+case class Wrapper(values: List[Int], label: Text) derives Discernible
 
 // Recursion through a collection (#1429) and a generic product used over a recursive type.
-case class Tree(value: Text, children: List[Tree]) derives CanEqual
-case class Boxed[value](value: value) derives CanEqual
-case class Play(hero: Person, year: Int) derives CanEqual
-case class OptPerson(name: Text, age: Optional[Int]) derives CanEqual
-case class OptionPerson(name: Text, age: Option[Int]) derives CanEqual
+case class Tree(value: Text, children: List[Tree]) derives Discernible
+case class Boxed[value](value: value) derives Discernible
+case class Play(hero: Person, year: Int) derives Discernible
+case class OptPerson(name: Text, age: Optional[Int]) derives Discernible
+case class OptionPerson(name: Text, age: Option[Int]) derives Discernible
 case class Renamed
    (@name[Cbor](t"data_files")  dataFiles:  List[Long],
     @name[Cbor](t"index_files") indexFiles: List[Long])
-derives CanEqual
+derives Discernible
 
-enum Shape derives CanEqual:
+enum Shape derives Discernible:
   case Circle(radius: Double)
   case Square(side: Double)
 
 // Model types for the direct-parsing (`Inlinable`) suite. Same-run types
 // stay on the structural ladder: the staging summon refuses them, which is
 // exactly the degradation the suite exercises.
-case class Defaulted(x: Int, y: Int = 7) derives CanEqual
-case class Wide(seventeenCharacter: Int, y: Int) derives CanEqual
+case class Defaulted(x: Int, y: Int = 7) derives Discernible
+case class Wide(seventeenCharacter: Int, y: Int) derives Discernible
 
 // Wide enough that a generated parser finds its fields by a perfect hash of their names rather
 // than by comparing with each in turn.
 case class Census
   ( acts: Int, scenes: Int, lines: Int, songs: Int, deaths: Int, duels: Int, ghosts: Int, fools: Int )
-derives CanEqual
+derives Discernible
 case class Blob(data: Data)
-case class Nums(values: List[Int]) derives CanEqual
-case class Mixed(a: Double, b: Boolean, c: Text) derives CanEqual
+case class Nums(values: List[Int]) derives Discernible
+case class Mixed(a: Double, b: Boolean, c: Text) derives Discernible
 
 // For the codec modes: a record that generates its codec once with `derives`, and a pair of
 // mutually recursive records.
-case class CDeclared(id: Int, name: Text) derives Cbor.Direct, CanEqual
-case class CPing(n: Int, pongs: List[CPong]) derives CanEqual
-case class CPong(n: Int, pings: List[CPing]) derives CanEqual
+case class CDeclared(id: Int, name: Text) derives Cbor.Direct, Discernible
+case class CPing(n: Int, pongs: List[CPong]) derives Discernible
+case class CPong(n: Int, pings: List[CPing]) derives Discernible
 
-enum CStatus derives CanEqual:
+enum CStatus derives Discernible:
   @name[Cbor](t"ok") case Active(since: Int)
   @name(t"gone")     case Removed(at: Int)
                      case Pending(at: Int)

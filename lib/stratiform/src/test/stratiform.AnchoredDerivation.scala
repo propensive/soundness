@@ -38,7 +38,7 @@ import soundness.*
 
 // An enum with a singleton case whose derived `Tel.Decodable` is anchored as a companion given,
 // rather than summoned in place (#1972).
-enum Anchored derives CanEqual:
+enum Anchored derives Discernible:
   case Measure(value: Double)
   case Blank
 

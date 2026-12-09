@@ -623,11 +623,11 @@ object Html extends Tag.Container
   // and an optional final step names one of the last element's attributes:
   // `Html.Path().element(t"html").element(t"body").element(t"p", 2).attribute(t"class")`.
   object Path:
-    enum Step derives CanEqual:
+    enum Step derives Discernible:
       case Element(label: BaseText, rank: Int)
       case Attribute(name: BaseText)
 
-  case class Path(steps: List[Path.Step] = Nil) derives CanEqual:
+  case class Path(steps: List[Path.Step] = Nil) derives Discernible:
     def element(label: BaseText, ordinal: Int = 1): Path =
       Path(steps :+ Path.Step.Element(label, ordinal))
 

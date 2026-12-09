@@ -135,7 +135,7 @@ object Containerd:
       @field(8)  createdAt:   Timestamp       = Timestamp(),
       @field(9)  updatedAt:   Timestamp       = Timestamp(),
       @field(11) sandbox:     Text            = t"" )
-  derives CanEqual
+  derives Discernible
 
   // containerd's protobuf content descriptor (`containerd.types.Descriptor`): a typed,
   // digest-addressed pointer to a blob. Named `ContentDescriptor` to avoid clashing with
@@ -145,7 +145,7 @@ object Containerd:
       @field(2) digest:      Text            = t"",
       @field(3) size:        Long            = 0L,
       @field(5) annotations: Map[Text, Text] = Map() )
-  derives CanEqual
+  derives Discernible
 
   // The request for `Containers.Create`: the full container record to register.
   case class CreateContainerRequest(@field(1) container: Container = Container(t""))
@@ -169,11 +169,11 @@ object Containerd:
       @field(6)  stderr:      Text        = t"",
       @field(7)  terminal:    Boolean     = false,
       @field(10) options:     AnyMessage  = AnyMessage() )
-  derives CanEqual
+  derives Discernible
 
   // The reply from `Tasks.Create`: the container id and the host pid of the new task.
   case class CreateTaskResponse(@field(1) containerId: Text = t"", @field(2) pid: Int = 0)
-  derives CanEqual
+  derives Discernible
 
   // The request for `Containers.Delete`: the id of the container to remove.
   case class DeleteContainerRequest(@field(1) id: Text)
@@ -187,7 +187,7 @@ object Containerd:
 
   // The request for `Tasks.Delete`: the task (and optional exec process) to remove.
   case class DeleteTaskRequest(@field(1) containerId: Text = t"", @field(2) execId: Text = t"")
-  derives CanEqual
+  derives Discernible
 
   // The reply from `Tasks.Delete`: the removed task's exec `id`, host `pid`, and the
   // `exitStatus`/`exitedAt` it stopped with.
@@ -196,7 +196,7 @@ object Containerd:
       @field(2) pid:        Int       = 0,
       @field(3) exitStatus: Int       = 0,
       @field(4) exitedAt:   Timestamp = Timestamp() )
-  derives CanEqual
+  derives Discernible
 
   object Event:
     given communicable: Event is Communicable =
@@ -235,10 +235,10 @@ object Containerd:
 
   // The request for `Tasks.Get`: the task (or exec process) to look up.
   case class GetTaskRequest(@field(1) containerId: Text = t"", @field(2) execId: Text = t"")
-  derives CanEqual
+  derives Discernible
 
   // The reply from `Tasks.Get`: the requested process state.
-  case class GetTaskResponse(@field(1) process: Workload = Workload()) derives CanEqual
+  case class GetTaskResponse(@field(1) process: Workload = Workload()) derives Discernible
 
   // A containerd image metadata record (`containerd.services.images.v1`): a `name`
   // (the image reference) pointing at content via `target`, plus labels and timestamps.
@@ -249,7 +249,7 @@ object Containerd:
       @field(3) target:    ContentDescriptor   = ContentDescriptor(),
       @field(7) createdAt: Timestamp           = Timestamp(),
       @field(8) updatedAt: Timestamp           = Timestamp() )
-  derives CanEqual
+  derives Discernible
 
   // The request for `Tasks.Kill`: send `signal` to the task (or a specific exec process),
   // or to `all` processes in the container.
@@ -258,7 +258,7 @@ object Containerd:
       @field(2) execId:      Text    = t"",
       @field(3) signal:      Int     = 0,
       @field(4) all:         Boolean = false )
-  derives CanEqual
+  derives Discernible
 
   // The request for `Containers.List`: optional `filters` narrow the result (containerd
   // filter expressions, e.g. `labels."tier"==db`); an empty list returns everything.
@@ -281,10 +281,10 @@ object Containerd:
 
   // The request for `Tasks.List`: an optional containerd filter expression.
   case class ListTasksRequest(@field(1) filter: Text = t"")
-  derives CanEqual
+  derives Discernible
 
   // The reply from `Tasks.List`: the matching task processes.
-  case class ListTasksResponse(@field(1) tasks: List[Workload] = Nil) derives CanEqual
+  case class ListTasksResponse(@field(1) tasks: List[Workload] = Nil) derives Discernible
 
   // A mount in a task's root filesystem (`containerd.types.Mount`): a `source` mounted at
   // `target` with a filesystem `mountType` (proto `type`) and mount `options`.
@@ -293,18 +293,18 @@ object Containerd:
       @field(2) source:    Text       = t"",
       @field(3) target:    Text       = t"",
       @field(4) options:   List[Text] = Nil )
-  derives CanEqual
+  derives Discernible
 
   // A containerd namespace (`containerd.services.namespaces.v1`): an isolation scope for
   // containers, images and the rest, identified by `name` and carrying free-form `labels`.
   case class Namespace(@field(1) name: Text, @field(2) labels: Map[Text, Text] = Map())
-  derives CanEqual
+  derives Discernible
 
   object ProcessStatus:
     // The status code carried in a `Workload` (a protobuf enum, encoded as its number).
     def of(code: Int): Optional[ProcessStatus] = values.find(_.code == code).optional
 
-  enum ProcessStatus(val code: Int) derives CanEqual:
+  enum ProcessStatus(val code: Int) derives Discernible:
     case Unknown extends ProcessStatus(0)
     case Created extends ProcessStatus(1)
     case Running extends ProcessStatus(2)
@@ -318,10 +318,10 @@ object Containerd:
 
   // The request for `Tasks.Start`: the task (and optional exec process) to start.
   case class StartRequest(@field(1) containerId: Text = t"", @field(2) execId: Text = t"")
-  derives CanEqual
+  derives Discernible
 
   // The reply from `Tasks.Start`: the host pid of the started process.
-  case class StartResponse(@field(1) pid: Int = 0) derives CanEqual
+  case class StartResponse(@field(1) pid: Int = 0) derives Discernible
 
   object Timestamp:
     // Build a protobuf timestamp from any instant type — e.g. Aviation's `Instant` —
@@ -335,7 +335,7 @@ object Containerd:
   // The protobuf well-known `google.protobuf.Timestamp`: whole seconds and the
   // nanosecond fraction since the Unix epoch.
   case class Timestamp(@field(1) seconds: Long = 0L, @field(2) nanos: Int = 0)
-  derives CanEqual:
+  derives Discernible:
 
     // Convert to any instant type — e.g. Aviation's `Instant` — at millisecond
     // precision, via the same generic time abstraction.
@@ -348,12 +348,12 @@ object Containerd:
 
   // The request for `Tasks.Wait`: the task (or exec process) to wait for.
   case class WaitRequest(@field(1) containerId: Text = t"", @field(2) execId: Text = t"")
-  derives CanEqual
+  derives Discernible
 
   // The reply from `Tasks.Wait`: the task's exit status and the time it exited.
   case class WaitResponse
     ( @field(1) exitStatus: Int = 0, @field(2) exitedAt: Timestamp = Timestamp() )
-  derives CanEqual
+  derives Discernible
 
 // A connected containerd client. Each method maps to one gRPC call over the shared
 // channel; the namespace travels in the channel's default metadata.

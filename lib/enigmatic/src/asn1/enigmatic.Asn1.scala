@@ -730,7 +730,7 @@ object Asn1:
   extends fulminate.Error(105, 4, reason.number)
     ( m"could not process the ASN.1 value because $reason" )
 
-enum Asn1 derives CanEqual:
+enum Asn1 derives Discernible:
   case Boolean(value: scala.Boolean)
   case Integer(value: BigInt)
   case BitString(bytes: Data, unusedBits: Int)
