@@ -964,7 +964,7 @@ object Http:
       // Chunked transfer-encoding is an HTTP/1.1 feature; a streaming body to an
       // HTTP/1.0 client must instead be delimited by closing the connection (the
       // server adds `Connection: close`), so its body is written raw.
-      val chunkable: Boolean = version != 1.0 && version != 0.9
+      val chunkable: Boolean = !version.coincides(1.0) && !version.coincides(0.9)
 
       // Case-insensitive on the raw strings: `.lower` would allocate a fresh `Text` per
       // header per response on this hot path.

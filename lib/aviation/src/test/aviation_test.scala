@@ -1488,7 +1488,7 @@ object Tests extends Suite("time", m"Aviation Tests"):
       test(m"Instant - Instant gives Duration in seconds"):
         val d: Quantity[Seconds[1]] = Instant(3600000L) - Instant(0L)
         d.value
-      . assert(_ == 3600.0)
+      . assert(_.coincides(3600.0))
 
       test(m"Instant - Quantity gives Instant"):
         Instant(3600000L) - 1*Hour
@@ -1515,7 +1515,7 @@ object Tests extends Suite("time", m"Aviation Tests"):
 
       test(m"A bare number is seconds"):
         t"90".as[Duration].value
-      . assert(_ == 90.0)
+      . assert(_.coincides(90.0))
 
       test(m"A unit scales the number"):
         List(t"10m", t"2h", t"1d", t"250ms", t"1.5m").map(_.as[Duration].value)
@@ -1523,11 +1523,11 @@ object Tests extends Suite("time", m"Aviation Tests"):
 
       test(m"Surrounding space is ignored"):
         t" 30 s ".as[Duration].value
-      . assert(_ == 30.0)
+      . assert(_.coincides(30.0))
 
       test(m"Zero is a zero duration"):
         t"0".as[Duration].value
-      . assert(_ == 0.0)
+      . assert(_.coincides(0.0))
 
       test(m"A negative duration is an error"):
         capture(t"-5s".as[Duration])
@@ -1555,21 +1555,21 @@ object Tests extends Suite("time", m"Aviation Tests"):
     suite(m"Duration construction"):
       test(m"Duration(1000L) is one second"):
         Duration(1000L).value
-      . assert(_ == 1.0)
+      . assert(_.coincides(1.0))
 
       test(m"Duration(0L) is zero"):
         Duration(0L).value
-      . assert(_ == 0.0)
+      . assert(_.coincides(0.0))
 
       test(m"Duration round-trip via 60_000 ms is 60 s"):
         Duration(60_000L).value
-      . assert(_ == 60.0)
+      . assert(_.coincides(60.0))
 
     suite(m"Regular radices and timespans as quantity operands"):
       test(m"A quantity divided by a radix of its dimension is a number"):
         val ratio: Double = Second/Minute
         ratio
-      . assert(_ == 1.0/60)
+      . assert(_.coincides(1.0/60))
 
       test(m"A length divided by a radix is a speed"):
         val speed: Quantity[Metres[1] & Seconds[-1]] = (120*Metre)/Minute
@@ -1584,7 +1584,7 @@ object Tests extends Suite("time", m"Aviation Tests"):
       test(m"A radix divided by a quantity"):
         val ratio: Double = Minute/Second
         ratio
-      . assert(_ == 60.0)
+      . assert(_.coincides(60.0))
 
       test(m"A radix multiplied by a quantity"):
         val distance: Quantity[Metres[1]] = Hour*(Metre/Second)
@@ -1594,17 +1594,17 @@ object Tests extends Suite("time", m"Aviation Tests"):
       test(m"A radix divided by a radix"):
         val ratio: Double = Hour/Minute
         ratio
-      . assert(_ == 60.0)
+      . assert(_.coincides(60.0))
 
       test(m"A week divided by a day"):
         val ratio: Double = Week/Day
         ratio
-      . assert(_ == 7.0)
+      . assert(_.coincides(7.0))
 
       test(m"A quantity divided by a timespan of its dimension"):
         val ratio: Double = Second/(3*Minute)
         ratio
-      . assert(_ == 1.0/180)
+      . assert(_.coincides(1.0/180))
 
       test(m"A length divided by a compound timespan is a speed"):
         val speed: Quantity[Metres[1] & Seconds[-1]] = (9000*Metre)/(2*Hour + 30*Minute)
@@ -1614,22 +1614,22 @@ object Tests extends Suite("time", m"Aviation Tests"):
       test(m"A timespan divided by a quantity"):
         val ratio: Double = (3*Minute)/Second
         ratio
-      . assert(_ == 180.0)
+      . assert(_.coincides(180.0))
 
       test(m"A timespan divided by a timespan"):
         val ratio: Double = (2*Hour)/(30*Minute)
         ratio
-      . assert(_ == 4.0)
+      . assert(_.coincides(4.0))
 
       test(m"A timespan divided by a radix"):
         val ratio: Double = (90*Minute)/Hour
         ratio
-      . assert(_ == 1.5)
+      . assert(_.coincides(1.5))
 
       test(m"A radix divided by a timespan"):
         val ratio: Double = Hour/(30*Minute)
         ratio
-      . assert(_ == 2.0)
+      . assert(_.coincides(2.0))
 
       test(m"A timespan multiplied by a quantity"):
         val distance: Quantity[Metres[1]] = (2*Minute)*(Metre/Second)
@@ -1955,13 +1955,13 @@ object Tests extends Suite("time", m"Aviation Tests"):
         val landing: Instant over Tai = Instant(newYear + 1000L).over[Tai]
         val converted: Instant over Tai = launch.over[Tai]
         (landing - converted).value
-      . assert(_ == 1.0)
+      . assert(_.coincides(1.0))
 
       test(m"Two instants converted to TAI are subtracted"):
         val first = Instant(newYear).over[Tai]
         val second = Instant(newYear + 2000L).over[Tai]
         (second - first).value
-      . assert(_ == 2.0)
+      . assert(_.coincides(2.0))
 
       test(m"Adding a month to a date with no policy says how one is chosen"):
         demilitarize:
@@ -2081,12 +2081,12 @@ object Tests extends Suite("time", m"Aviation Tests"):
       test(m"Period.duration returns the time difference"):
         val period = Instant(0L) ~ Instant(3_600_000L)
         period.duration.value
-      . assert(_ == 3600.0)
+      . assert(_.coincides(3600.0))
 
       test(m"Period.duration is zero for zero-length period"):
         val period = Instant(1000L) ~ Instant(1000L)
         period.duration.value
-      . assert(_ == 0.0)
+      . assert(_.coincides(0.0))
 
       test(m"Period constructed via Period(start, finish)"):
         val duration: Duration = 3600*Second
@@ -2216,7 +2216,7 @@ object Tests extends Suite("time", m"Aviation Tests"):
       test(m"The difference of two monotonic readings is a Duration in seconds"):
         val t0 = monotonic()
         ((t0 + 90*Second) - t0).value
-      . assert(_ == 90.0)
+      . assert(_.coincides(90.0))
 
       test(m"Monotonic readings are ordered"):
         val t0 = monotonic()
@@ -2541,7 +2541,7 @@ object Tests extends Suite("time", m"Aviation Tests"):
         val later = Moment(2024-Jan-1, Clockface(1, 0, 0), tz"UTC")
         val earlier = Moment(2024-Jan-1, Clockface(0, 0, 0), tz"UTC")
         (later - earlier).value
-      . assert(_ == 3600.0)
+      . assert(_.coincides(3600.0))
 
     // A leap second was inserted at 2016-12-31T23:59:60 UTC, so 23:00 + 2h crosses it.
     suite(m"Leap-exact moment arithmetic"):

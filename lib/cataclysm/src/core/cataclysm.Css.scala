@@ -210,7 +210,7 @@ object Css:
     if !value.isFinite then Text(value)
     else
       val rounded = Math.rint(value*1000000.0)/1000000.0
-      if rounded == rounded.floor then rounded.toLong.show else Text(rounded)
+      if rounded.coincides(rounded.floor) then rounded.toLong.show else Text(rounded)
 
   // The CSS-wide keywords (valid for every property) and the colour keywords, as
   // typed values for `Css.Style(…)` and `css"…"`, e.g. `Css.Style(color = Css.inherit)`

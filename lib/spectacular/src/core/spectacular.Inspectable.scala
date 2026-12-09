@@ -300,8 +300,8 @@ object Inspectable extends Inspectable2:
 
   private def floatingPoint(double: Double, nan: Boolean): String =
     if nan then "NaN"
-    else if double == Double.PositiveInfinity then "∞"
-    else if double == Double.NegativeInfinity then "-∞"
+    else if double.coincides(Double.PositiveInfinity) then "∞"
+    else if double.coincides(Double.NegativeInfinity) then "-∞"
     else Text(double).s
 
   // The remaining hypotenuse numerics: two rationals, which render as a fraction, and two

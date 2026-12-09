@@ -892,7 +892,7 @@ object Svg:
     import vacuous.*
     import xylophone.*
 
-    def circle: Boolean = xRadius == yRadius
+    def circle: Boolean = xRadius.coincides(yRadius)
 
     private[savagery] def markup: Xml =
       val attrs = VectorMap.newBuilder[Text, Text]

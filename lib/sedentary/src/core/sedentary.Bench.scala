@@ -72,7 +72,7 @@ object Bench:
   // an absurdly small factor still leaves something measurable rather than a zero-length
   // batch (which would divide by zero in `measured`).
   private[sedentary] def scaled(target: Long, scale: Double): Long =
-    if scale == 1.0 then target else ((target*scale).toLong).max(1000L)
+    if scale.coincides(1.0) then target else ((target*scale).toLong).max(1000L)
 
   // The expected measuring time of one cell, from its declared metadata: `warmups` then
   // `iterations` batches, each of `target/iterations`. The calibration phase (doubling until

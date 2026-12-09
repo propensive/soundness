@@ -610,8 +610,8 @@ object Cbor extends Cbor1, Dynamic:
           val double = Universal.cast[Double](cbor)
 
           if double.isNaN then builder.append(t"NaN")
-          else if double == Double.PositiveInfinity then builder.append(t"Infinity")
-          else if double == Double.NegativeInfinity then builder.append(t"-Infinity")
+          else if double.coincides(Double.PositiveInfinity) then builder.append(t"Infinity")
+          else if double.coincides(Double.NegativeInfinity) then builder.append(t"-Infinity")
           else builder.append(Text(double))
 
         else if cbor.isTextString then
@@ -1568,7 +1568,7 @@ class Cbor(private[breviloquence] val root: Cbor.Ast) extends Dynamic derives Ca
   private def recur(left: Cbor.Ast, right: Cbor.Ast): Boolean =
     if left.isInteger && right.isInteger then Universal.cast[Long](left) == Universal.cast[Long](right)
     else if left.isFloat && right.isFloat
-    then Universal.cast[Double](left) == Universal.cast[Double](right)
+    then Universal.cast[Double](left).coincides(Universal.cast[Double](right))
     else if left.isTextString && right.isTextString
     then Universal.cast[String](left) == Universal.cast[String](right)
     else if left.isBoolean && right.isBoolean
