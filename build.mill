@@ -56,6 +56,13 @@ object settings:
   // the fork stays TASTy-compatible across its patch releases.
   val scalaVersion = "3.11.0-08ac21414d63b4ea-pro-1.6.6"
 
+  // The modules compiled with `-Zbare-equality`, under which `==`, `!=`, `hashCode` and `##`
+  // are members of no type: a comparison is the extension method `==` which Proscenium gives,
+  // and is made by the `Discernible` instance of its operands' type. The list grows from the
+  // bottom of the module graph until it is every module, when the flag moves into
+  // `scalaOptions` and this goes.
+  val bareEquality: Set[String] = Set("proscenium.core")
+
   // The compiler *stream* — the major Scala version, without the patch level — which is what
   // decides the shape of the compiler-internal APIs a handful of modules wrap. Everything else
   // in Soundness is written once and compiles on every stream; where an API genuinely differs
@@ -436,6 +443,13 @@ trait BaseScalaModule extends Fork:
   override def scalaVersion = settings.scalaVersion
   override def scalacOptions = settings.scalaOptions
   def consoleScalacOptions = scalacOptions()
+
+  // `-Zbare-equality` is turned on module by module, from the bottom of the graph (see
+  // `settings.bareEquality`). It is a mandatory option, so that it reaches a module however
+  // the module composes its own `scalacOptions`.
+  override def mandatoryScalacOptions = Task:
+    super.mandatoryScalacOptions()
+      ++ (if settings.bareEquality(moduleSegments.render) then Seq("-Zbare-equality") else Nil)
 
   override def assemblyRules = super.assemblyRules ++ mergeRules
 

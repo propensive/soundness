@@ -291,7 +291,7 @@ object PerfectHash extends caps.Pure:
         val entry = rest.head
         results(position) = entry(0)
         texts(position) = entry(1)
-        words(position) = entry(1).hashCode.toLong
+        words(position) = scala.Universal.hashCode(entry(1)).toLong
         position += 1
         rest = rest.tail
 
@@ -299,7 +299,7 @@ object PerfectHash extends caps.Pure:
 
       if hash == null then null else
         ' {
-            val code = $key.hashCode.toLong
+            val code = scala.Universal.hashCode($key).toLong
 
             $ {
                 switch(hash, words, 1, results, List.of(sci.List('code)), miss): index =>
