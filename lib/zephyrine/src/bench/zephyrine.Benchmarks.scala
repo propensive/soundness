@@ -91,6 +91,18 @@ object Benchmarks extends Suite("parsing-bench", m"Zephyrine benchmarks"):
     i = 0; while i < 999 do { sb.append('a'); i += 1 }
     Text(Universal.toString(sb).nn)
 
+  // 64 KiB of bytes with a space every `spacing` bytes, for seeking from one delimiter to the
+  // next: at 10 bytes the cost is each call's setup, at 9000 it is the scan.
+  def spaced(spacing: Int): Data =
+    Array.from
+      ( scala.Array.tabulate[Byte](65536)(index => if index%spacing == spacing - 1 then 32 else 97)
+        . iterator )
+
+  lazy val spaced10:   Data = spaced(10)
+  lazy val spaced60:   Data = spaced(60)
+  lazy val spaced600:  Data = spaced(600)
+  lazy val spaced9000: Data = spaced(9000)
+
   // A short input whose first three chars match the literal "xml" used by
   // `Cursor.consume` — measures the inline `consume` macro on a hit.
   lazy val xmlInput: Text = Text("xml...........................................")
@@ -103,6 +115,7 @@ object Benchmarks extends Suite("parsing-bench", m"Zephyrine benchmarks"):
     val text10kSize:        Quantity[Bytes[1]] = 10000*Byte
     val xmlInputSize:       Quantity[Bytes[1]] = 47*Byte
     val textWithSpaceSize:  Quantity[Bytes[1]] = 10000*Byte
+    val spacedSize:         Quantity[Bytes[1]] = 65536*Byte
 
     suite(m"Linear iteration"):
       bench(m"java.lang.String charAt loop (baseline)")
@@ -226,6 +239,89 @@ object Benchmarks extends Suite("parsing-bench", m"Zephyrine benchmarks"):
         '{
             val c = Cursor(Iterator(zephyrine.Benchmarks.text10k))
             c.take(t"")(64).s.length
+        }
+
+    // Every delimiter in 64 KiB of bytes, found one call at a time, at four distances apart, by
+    // `seek` and by `scan`.
+    suite(m"Seek and scan by distance (64 KiB of bytes)"):
+      bench(m"seek, a delimiter every 10 bytes")
+        ( target = 1*Second, operationSize = spacedSize ):
+        '{
+            val c = Cursor[Data](Iterator(zephyrine.Benchmarks.spaced10))
+            val space = Universal.cast[c.addressable.Operand](32.toByte)
+            var count = 0
+            while c.seek(space) do { count += 1; c.advance() }
+            count
+        }
+
+      bench(m"seek, a delimiter every 60 bytes")
+        ( target = 1*Second, operationSize = spacedSize ):
+        '{
+            val c = Cursor[Data](Iterator(zephyrine.Benchmarks.spaced60))
+            val space = Universal.cast[c.addressable.Operand](32.toByte)
+            var count = 0
+            while c.seek(space) do { count += 1; c.advance() }
+            count
+        }
+
+      bench(m"seek, a delimiter every 600 bytes")
+        ( target = 1*Second, operationSize = spacedSize ):
+        '{
+            val c = Cursor[Data](Iterator(zephyrine.Benchmarks.spaced600))
+            val space = Universal.cast[c.addressable.Operand](32.toByte)
+            var count = 0
+            while c.seek(space) do { count += 1; c.advance() }
+            count
+        }
+
+      bench(m"seek, a delimiter every 9000 bytes")
+        ( target = 1*Second, operationSize = spacedSize ):
+        '{
+            val c = Cursor[Data](Iterator(zephyrine.Benchmarks.spaced9000))
+            val space = Universal.cast[c.addressable.Operand](32.toByte)
+            var count = 0
+            while c.seek(space) do { count += 1; c.advance() }
+            count
+        }
+
+      bench(m"scan, a delimiter every 10 bytes")
+        ( target = 1*Second, operationSize = spacedSize ):
+        '{
+            val c = Cursor[Data](Iterator(zephyrine.Benchmarks.spaced10))
+            val space = Universal.cast[c.addressable.Operand](32.toByte)
+            var count = 0
+            while c.scan(space) do { count += 1; c.advance() }
+            count
+        }
+
+      bench(m"scan, a delimiter every 60 bytes")
+        ( target = 1*Second, operationSize = spacedSize ):
+        '{
+            val c = Cursor[Data](Iterator(zephyrine.Benchmarks.spaced60))
+            val space = Universal.cast[c.addressable.Operand](32.toByte)
+            var count = 0
+            while c.scan(space) do { count += 1; c.advance() }
+            count
+        }
+
+      bench(m"scan, a delimiter every 600 bytes")
+        ( target = 1*Second, operationSize = spacedSize ):
+        '{
+            val c = Cursor[Data](Iterator(zephyrine.Benchmarks.spaced600))
+            val space = Universal.cast[c.addressable.Operand](32.toByte)
+            var count = 0
+            while c.scan(space) do { count += 1; c.advance() }
+            count
+        }
+
+      bench(m"scan, a delimiter every 9000 bytes")
+        ( target = 1*Second, operationSize = spacedSize ):
+        '{
+            val c = Cursor[Data](Iterator(zephyrine.Benchmarks.spaced9000))
+            val space = Universal.cast[c.addressable.Operand](32.toByte)
+            var count = 0
+            while c.scan(space) do { count += 1; c.advance() }
+            count
         }
 
     // The safe `peek` extension against the hand-rolled `if finished then -1 else

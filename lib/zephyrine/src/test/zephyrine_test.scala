@@ -577,6 +577,75 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
 
       . assert(_.map(_.toInt) == List(4, 5, 6, 7, 8))
 
+    // `scan` and `seek`: the positions of every space, found one call at a time, whole and
+    // split into chunks of several sizes, with the spaces near and far apart and at every offset
+    // either side of the bytes which `scan` compares one at a time before it compares words.
+    suite(m"scan tests"):
+      def input(length: Int)(space: Int => Boolean): scala.Array[Byte] =
+        scala.Array.tabulate[Byte](length)(index => if space(index) then 32 else 97)
+
+      def found(bytes: scala.Array[Byte], chunk: Int, scanning: Boolean): scala.List[Ordinal] =
+        val blocks: scala.List[Data] =
+          if chunk == 0 then scala.List(Array.from(bytes.iterator))
+          else bytes.grouped(chunk).map(block => Array.from(block.iterator)).to(scala.List)
+
+        val cursor = Cursor[Data](Iterator.from(blocks.iterator))
+        val space = Universal.cast[cursor.addressable.Operand](32.toByte)
+        var positions: scala.List[Ordinal] = Nil
+
+        while (if scanning then cursor.scan(space) else cursor.seek(space)) do
+          positions = cursor.position :: positions
+          cursor.advance()
+
+        positions.reverse
+
+      val chunks = scala.List(0, 1, 7, 8, 64, 100, 4096)
+
+      // With `periodic`, a space every `value` bytes; otherwise one space, at offset `value`.
+      def disagreements(length: Int, periodic: Boolean, values: scala.List[Int]): Int =
+        values.flatMap: value =>
+          def space(index: Int): Boolean =
+            if periodic then index%value == value - 1 else index == value
+
+          val expected = (0 until length).to(scala.List).filter(space).map(_.z)
+
+          chunks.filter: chunk =>
+            found(input(length)(space), chunk, true) != expected
+            || found(input(length)(space), chunk, false) != expected
+        . length
+
+      test(m"scan and seek find one space at every offset"):
+        disagreements(320, false, (0 to 300).to(scala.List))
+      . assert(_ == 0)
+
+      test(m"scan and seek find spaces at every spacing"):
+        val spacings = scala.List(1, 2, 3, 7, 8, 9, 63, 64, 65, 70, 130, 600)
+        disagreements(2000, true, spacings)
+      . assert(_ == 0)
+
+      test(m"scan finds nothing in bytes without a space"):
+        chunks.map(found(input(500)(_ => false), _, true))
+      . assert(_.forall(_.isEmpty))
+
+      test(m"scan finds the last byte of a long input"):
+        found(input(10000)(_ == 9999), 0, true)
+      . assert(_ == scala.List(9999.z))
+
+      test(m"scan keeps a held region across refills"):
+        val bytes = input(3000)(_ == 2500)
+        val cursor = Cursor[Data](Iterator.from(bytes.grouped(100).map(block => Array.from(block.iterator))))
+        cursor.hold:
+          val start = cursor.mark
+          cursor.scan(Universal.cast[cursor.addressable.Operand](32.toByte))
+          cursor.grab(start, cursor.mark).length
+      . assert(_ == 2500)
+
+      test(m"scan finds a char target in text"):
+        val cursor = Cursor(Iterator(Text("a".repeat(700).nn+" b")))
+        cursor.scan(Universal.cast[cursor.addressable.Operand](' '))
+        cursor.position
+      . assert(_ == 700.z)
+
     suite(m"Datum tests"):
       test(m"Datum from ASCII byte equals same Byte literal"):
         Datum('-'.toByte) == '-'.toByte

@@ -49,6 +49,10 @@ import symbolism.*
 import vacuous.*
 
 object Cursor:
+  // How many bytes `scan` compares one at a time before it compares words: past the
+  // distance at which a word's setup costs less than the bytes it saves.
+  private[zephyrine] final val nearby = 16
+
   opaque type Mark = Long
   opaque type Offset = Long
 
@@ -1114,8 +1118,9 @@ extends caps.Mutable:
   // Boxed media compare as references.
   update def seek(target: addressable.Operand): Boolean = substrate match
     case Substrate.Bytes => (target: Any) match
-      case byte: Byte => seekByte(byte)
-      case char: Char => char <= 127 && seekByte(char.toByte)
+      case byte: Byte => if lineationActive then seekTracked(byte) else seekByte(byte)
+      case char: Char =>
+        char <= 127 && (if lineationActive then seekTracked(char.toByte) else seekByte(char.toByte))
       case other      => seekBoxed(target)
 
     case Substrate.Chars => (target: Any) match
@@ -1125,13 +1130,86 @@ extends caps.Mutable:
 
     case Substrate.Boxes => seekBoxed(target)
 
-  private update def seekByte(target: Byte): Boolean =
+  // `seek`, for a target which may be far away. The first `Cursor.nearby` bytes are compared one
+  // at a time, as `seek` compares them, so a near target costs what it costs there, and the rest
+  // eight at a time with `Words`. A tracked cursor needs every byte for its lineation, and
+  // `Words` reads only bytes, so a tracked cursor and every other medium seek as `seek` does.
+  update def scan(target: addressable.Operand): Boolean = substrate match
+    case Substrate.Bytes if !lineationActive => (target: Any) match
+      case byte: Byte => scanByte(byte)
+      case char: Char => char <= 127 && scanByte(char.toByte)
+      case other      => seekBoxed(target)
+
+    case _ => seek(target)
+
+  // A tracked cursor counts lines through `next()`.
+  private update def seekTracked(target: Byte): Boolean =
     var found = false
     var continue = more
 
     while continue do
       found = Universal.cast[scala.Array[Byte]](buffer)(pos) == target
       continue = !found && next()
+
+    found
+
+  // An untracked cursor reads each buffer from a local index, which is three times as fast as
+  // stepping with `next()`, and leaves `pos` on the match or at `writeEnd`, where `more`
+  // refills as `next()` would.
+  private update def seekByte(target: Byte): Boolean =
+    var found = false
+    var continue = more
+
+    while continue do
+      val bytes = Universal.cast[scala.Array[Byte]](buffer)
+      var index = pos
+      while index < writeEnd && bytes(index) != target do index += 1
+      found = index < writeEnd
+      pos = index
+      continue = !found && more
+
+    found
+
+  // The first `Cursor.nearby` bytes of the buffer, one at a time, then `scanWords`. Kept apart
+  // from `seekByte`'s loop and from `scanWords`: one loop doing both was a third slower than
+  // either.
+  private update def scanByte(target: Byte): Boolean =
+    more && {
+      val bytes = Universal.cast[scala.Array[Byte]](buffer)
+      val stop = if Cursor.nearby < writeEnd - pos then pos + Cursor.nearby else writeEnd
+      var index = pos
+      while index < stop && bytes(index) != target do index += 1
+      pos = index
+      index < stop || scanWords(target)
+    }
+
+  // Each pass reads the buffer up to `writeEnd`: the words wholly inside it, then the bytes
+  // after the last whole word. `matches` is exact in the lowest lane it marks, which `first`
+  // selects, so the match it reports is the first. Without one, `pos` is left at `writeEnd`,
+  // where `more` refills.
+  private update def scanWords(target: Byte): Boolean =
+    val replicated = Words.replicate(target)
+    var found = false
+    var continue = more
+
+    while continue do
+      val bytes = Universal.cast[scala.Array[Byte]](buffer)
+      val last = writeEnd - 8
+      var index = pos
+      var mask = 0L
+
+      while index <= last && { mask = Words.matches(Words.load(bytes, index), replicated); mask == 0L }
+      do index += 8
+
+      if mask != 0L then
+        index += Words.first(mask)
+        found = true
+      else
+        while index < writeEnd && bytes(index) != target do index += 1
+        found = index < writeEnd
+
+      pos = index
+      continue = !found && more
 
     found
 
