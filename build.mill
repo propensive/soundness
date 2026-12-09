@@ -2777,7 +2777,7 @@ object metamorphose extends Library:
       settings.sep(super.scalacOptions())
 
 object monotonous extends Library:
-  object core extends Component(gossamer.core, zephyrine.core, distillate.core):
+  object core extends Component(gossamer.core, zephyrine.core, distillate.core, phalanx.core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object test extends Tests(core, capricious.core):
