@@ -45,6 +45,12 @@ import scala.collection.immutable as sci
 // value of a non-pure object type is a tracked capability, so `xs.to(Sequence)` — which passes the
 // companion as a factory — would otherwise capture the forwarder and freshen its result.
 object Sequence extends scala.caps.Pure:
+  // Element by element, in order, by the instance of the elements or of a supertype of them.
+  given discernible: [element] => (element: Aggregate.Part[element])
+  =>  (Sequence[element] is Discernible) =
+
+    new Aggregate.Sequential[Sequence[element]](element)
+
   // `of` is a plain method, not `inline`: inline expansion of the cast inside capturing
   // lambdas crashes the capture checker's boxer (boxDeeply assertion).
   private[proscenium] def of[element](vector: sci.Vector[element]): Sequence[element] =
