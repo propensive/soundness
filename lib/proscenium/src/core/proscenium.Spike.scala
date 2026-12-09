@@ -37,6 +37,9 @@ import scala.quoted.*
 // SPIKE: census instruments. Each reports a warning where it is expanded, so that one build
 // counts the comparisons of floating-point numbers and the uses of the universal instance.
 object Spike:
+  // Set while a derivation looks for an instance it will not use if it is the universal one.
+  val quiet: java.util.concurrent.atomic.AtomicBoolean = java.util.concurrent.atomic.AtomicBoolean(false)
+
   def float[value: Type](left: Expr[value], right: Expr[value])(using Quotes): Expr[Boolean] =
     import quotes.reflect.*
     report.warning("SPIKE-FLOAT "+TypeRepr.of[value].show)
@@ -76,7 +79,7 @@ object Spike:
     val others = all.filter { tpe => !absent(tpe) && single(tpe).isEmpty }
 
     def fallback: Expr[value is Discernible] =
-      report.warning("SPIKE-UNIVERSAL "+TypeRepr.of[value].widen.show)
+      if !quiet.get then report.warning("SPIKE-UNIVERSAL "+TypeRepr.of[value].widen.show)
       '{scala.Universal.cast[value is Discernible](Equatable.Universal)}
 
     if singles.isEmpty && !nullable then fallback else

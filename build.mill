@@ -687,7 +687,9 @@ trait Benchmarks(dependencies: PublishModule*) extends BaseScalaModule:
   // `fume run`/`fume list`, and there is no main class to fall back on.
   def checking: Seq[String] => Seq[String] = settings.sep
   override def scalacOptions = Task:
-    checking(super.scalacOptions()) :+ s"-Xplugin:${beneficence.plugin.assembly().path}"
+    // SPIKE: a benchmark is compiled without `-Zbare-equality` for now (ruling of 2026-12-09)
+    checking(super.scalacOptions().filterNot(_ == "-Zbare-equality"))
+      :+ s"-Xplugin:${beneficence.plugin.assembly().path}"
 
 // ------------------------ BUNDLES ------------------------
 

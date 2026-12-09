@@ -31,8 +31,6 @@
                                                                                                   */
 package scintillate
 
-import proscenium.{==, !=}  // SPIKE: a benchmark has the standard prelude, not proscenium's
-
 import io.vertx.core.Vertx
 import io.vertx.core.buffer.Buffer
 import io.vertx.core.json.JsonObject

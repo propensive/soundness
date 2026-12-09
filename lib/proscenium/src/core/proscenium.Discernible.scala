@@ -325,6 +325,18 @@ object Discernible extends StructuralInstances:  // SPIKE
           case _ =>
             report.errorAndAbort(s"${head.tpe.widen.show} is not a type of values")
 
+    // Whether an instance which was found is the universal one, or is made with it.
+    private def universal(tree: Term): Boolean =
+      val fallback = TypeRepr.of[Equatable.Universal.type].termSymbol
+
+      val accumulator = new TreeAccumulator[Boolean]:
+        def foldTree(found: Boolean, tree: Tree)(owner: Symbol): Boolean =
+          found || tree.symbol == fallback
+          || (tree.symbol.name == "universal" && tree.symbol.maybeOwner.name == "Equatable$")
+          || foldOverTree(found, tree)(owner)
+
+      accumulator.foldTree(false, tree)(Symbol.spliceOwner)
+
     private def search(tpe: TypeRepr): Term = tpe.asType match
       case '[part] =>
         Expr.summon[part is Discernible] match
@@ -538,7 +550,14 @@ object Discernible extends StructuralInstances:  // SPIKE
 
             val instance = variant.asType match
               case '[variant] =>
-                val existing = Expr.summon[variant is Discernible]
+                // A variant with no instance of its own is derived here, as the sum is: the
+                // universal instance is never what compares it.
+                Spike.quiet.set(true)
+
+                val existing =
+                  try Expr.summon[variant is Discernible].filter { found => !universal(found.asTerm) }
+                  finally Spike.quiet.set(false)
+
                 existing.getOrElse(this.instance[variant](variant)).asTerm
 
               case _ =>

@@ -31,8 +31,6 @@
                                                                                                   */
 package scintillate
 
-import proscenium.{==, !=}  // SPIKE: a benchmark has the standard prelude, not proscenium's
-
 // The real-socket HTTP comparison: scintillate's servers against the JVM's mainstream
 // (raw Netty, Undertow, Jetty), its virtual-thread servers (Helidon SE, the JDK's own
 // `HttpServer`) and the Scala ecosystems' (http4s ember, zio-http, Pekko HTTP, Cask,

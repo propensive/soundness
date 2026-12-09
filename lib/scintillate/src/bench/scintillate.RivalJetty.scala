@@ -31,8 +31,6 @@
                                                                                                   */
 package scintillate
 
-import proscenium.{==, !=}  // SPIKE: a benchmark has the standard prelude, not proscenium's
-
 import org.eclipse.jetty.http.HttpHeader
 import org.eclipse.jetty.io.Content
 import org.eclipse.jetty.server.{Handler, Request, Response, Server, ServerConnector}

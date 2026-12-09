@@ -31,8 +31,6 @@
                                                                                                   */
 package scintillate
 
-import proscenium.{==, !=}  // SPIKE: a benchmark has the standard prelude, not proscenium's
-
 import io.netty.buffer.{ByteBuf, Unpooled}
 import io.netty.channel.embedded.EmbeddedChannel
 import io.netty.handler.codec.http as netty
