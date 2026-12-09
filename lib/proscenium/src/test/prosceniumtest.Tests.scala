@@ -71,6 +71,12 @@ sealed trait Lineage derives Discernible
 case object Founder extends Lineage
 case class Heir(name: String, parent: Lineage) extends Lineage
 
+// A sum whose variant has no instance of its own, and a field which `==` and the bits of it
+// tell apart differently.
+enum Omen derives Discernible:
+  case Unread
+  case Read(weight: Double)
+
 // One with no instance of its own, for which the universal one is found.
 case class Prop(name: String)
 
@@ -442,6 +448,27 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
         ( discernible.equal(first, second), discernible.hash(first) == discernible.hash(second),
           discernible.equal(first, third), lawful(first, third) )
       . assert(_ == (true, true, false, true))
+
+      test(m"a variant with no instance of its own is derived, not compared by `==`"):
+        val discernible = summon[Omen is Discernible]
+
+        ( discernible.equal(Omen.Read(Double.NaN), Omen.Read(Double.NaN)),
+          discernible.equal(Omen.Read(0.0), Omen.Read(-0.0)),
+          discernible.hash(Omen.Read(Double.NaN)) == discernible.hash(Omen.Read(Double.NaN)),
+          discernible.equal(Omen.Unread, Omen.Read(0.0)) )
+      . assert(_ == (true, false, true, false))
+
+      test(m"a record with a `var` field cannot derive an instance"):
+        demilitarize:
+          case class Tally(var count: Int) derives Discernible
+        . map(_.message)
+      . assert(_.exists(_.contains("is a `var`")))
+
+      test(m"a mutable class cannot derive an instance"):
+        demilitarize:
+          case class Ledger(entries: Int) extends scala.caps.Mutable derives Discernible
+        . map(_.message)
+      . assert(_.exists(_.contains("is mutable")))
 
       test(m"floating-point fields are compared by their bits"):
         val discernible = summon[Weight is Discernible]
