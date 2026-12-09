@@ -213,7 +213,7 @@ def anatomy[topic <: AnyKind: Lucid]: Macro[Text] =
   val description: Text = Type[topic].kind match
     case kind@Kind.Constructor(_, _) => t"takes ${kind.arity} of ${kind.show}"
     case Kind.Proper(_, _)           => t"has values"
-    case _                                => t"is not known"
+    case _                           => t"is not known"
 
   textTerm(description)
 ```

@@ -1,0 +1,77 @@
+jiku 2 language
+
+% 0 1 0 1e582d8079b328ad0e5451134b140128
+
+@ 0 41 0 0ed46aed1d43011a0d1c5b706c707ef4
++   entry .apply   `Type[topic]`: il tipo di un parametro di tipo `Lucid`, come valore
++       Un'annotazione `@scala.caps.internal.inferred` più esterna, che nasconderebbe la forma del
++       tipo a ogni pattern, viene rimossa. `Type(repr)` crea un `Type` da un
++       `quotes.reflect.TypeRepr`, per una macro scritta solo in parte in questo vocabolario, e
++       non la rimuove.
++   entry .untyped   `Type.untyped[topic]`: lo stesso tipo, come `Type` che non dice che cosa sia
++       Per un tipo che cattura, come `value => result`, che non può essere un topic.
++   entry .typeFromQuoted   un `Type of topic` come given, ovunque `topic` sia `Lucid`
++   entry .typeIsQuoted   la conversione di un `Type of topic` in uno `scala.quoted.Type[topic]`
++   entry .quoted   la prova che `topic` è `Lucid`, per un tipo conservato solo come valore
++   entry .tuple   il tipo di una tupla i cui elementi hanno i tipi dati, in ordine
++   entry .show   il tipo come lo si scriverebbe, con ogni nome per esteso
++       Due tipi mostrati allo stesso modo sono lo stesso tipo.
++   entry .short   il tipo come lo si scriverebbe dove ogni nome che contiene è nell'ambito
++   entry .dealias   il tipo che un alias rappresenta
++   entry .widen   il tipo del valore di un tipo singleton
++   entry .simplified   lo stesso tipo, scritto nel modo più semplice di cui il compilatore è capace
++   entry .repr   il tipo come `quotes.reflect.TypeRepr`, per un chiamato ancora scritto con l'API standard
++   entry .arguments   i tipi a cui un costruttore di tipo è applicato in questo tipo; nessuno, dove non è un'applicazione
++   entry .symbol   la definizione a cui un tipo fa riferimento, se fa riferimento a una: la sua classe, o l'alias che nomina
++   entry .termSymbol   la definizione del cui valore un tipo singleton è il tipo, se è il tipo del valore di una
++   entry .classSymbol   la classe dei valori di un tipo, vista attraverso i suoi alias, se ne ha una
++   entry .companion   l'oggetto compagno di un tipo, se ne ha uno
++   entry .methods   i metodi che ha un valore di questo tipo, quelli propri della sua classe e quelli che eredita
++   entry .memberType   il tipo che un membro ha in un valore di questo tipo
++       Il tipo con cui è dichiarato, con gli argomenti di questo tipo al posto dei parametri
++       della sua classe. Per un metodo è un `Type.Method`.
++   entry .baseType   questo tipo come istanza di una classe che estende: `Iterable[Text]`, per `List[Text]`
++   entry .typeMember   il tipo che è, in un valore di questo tipo, un membro di tipo con un dato nome, se ne ha uno
++   entry .term   il termine di cui un tipo singleton è il tipo, dove vi si può fare riferimento
++   entry .singleton   se un tipo ha esattamente un valore: il tipo di un percorso stabile, o di un letterale
++   entry .kind   il kind di un tipo, come `Kind`: `*` per un tipo che ha valori, e i parametri di un costruttore
++       I parametri di un costruttore di tipo sono quelli della sua classe, o quelli propri di una
++       lambda di tipo, o, per un tipo astratto, quelli con cui è dichiarato.
++   entry .applicable   se l'applicazione di un costruttore di tipo ai tipi dati si potrebbe scrivere
++       Devono essere tanti quanti i suoi parametri, ciascuno del kind del proprio parametro, e
++       ciascuno entro i limiti del proprio parametro. `Type.Applied` non lo verifica.
++   entry .Ref   la forma di un tipo che fa riferimento a un tipo con nome: `Type.Ref(name)`
++     entry .name   il nome del tipo
++     entry .prefix   il tipo di cui il nome è membro, che un tipo locale o un parametro di tipo non ha
++   entry .Applied   la forma di un tipo che applica un costruttore di tipo a degli argomenti
+
+@ 0 1 0 101c669ea3f3ef680368d8515f309759
++ entry .Kind   il kind di un tipo: se ha valori, o se prende prima altri tipi come argomenti
+
+% 1 1 0 085d4f79c432df3513888986d9a869b9
+
+@ 0 24 0 180fe88e01bdb20104cfe340c7f675d4
++       Né il compilatore né l'API standard hanno i kind in quanto tali. Un `Kind` è costituito dai
++       limiti che il compilatore stesso dà a un tipo di quel kind, quindi i limiti di un parametro
++       possono riferirsi a un altro. È ciò che `kind` dà per un `Type`.
++   entry .show   il kind come lo si scriverebbe: `*`, `[+A] =>> *`, `[stage[_]] =>> *`, oppure `?`
++   entry .admits   se un tipo è di questo kind
++   entry .<:<   se ogni tipo di questo kind è un tipo di un altro
++   entry .Proper   la forma del kind di un tipo che ha valori, `*`: `Kind.Proper(lower, upper)`
++       I limiti sono `Nothing` e `Any`, a meno che non sia il kind di un parametro limitato.
++       `Kind.Proper()` è `*`.
++     entry .lower   il tipo al di sopra del quale sta ogni tipo del kind
++     entry .upper   il tipo al di sotto del quale sta ogni tipo del kind
++   entry .Constructor   la forma del kind di un tipo che prende argomenti: `Kind.Constructor(parameters, result)`
++     entry .parameters   i parametri di un tipo del kind
++     entry .arity   il numero di argomenti che un tipo del kind prende
++     entry .result   il kind di un tipo di questo kind, una volta applicato
++   entry .Indefinite   la forma del kind di un tipo di cui si sa soltanto che è limitato da `AnyKind`
++       Un tipo di qualunque kind è di questo.
++   entry .Parameter   un parametro di un costruttore di tipo, come lo ha il suo kind
++     entry .name   il nome con cui il parametro è stato dichiarato
++     entry .variance   come il costruttore varia con il parametro
++     entry .kind   il kind di cui deve essere un argomento per il parametro
++   entry .Variance   come un costruttore di tipo varia con uno dei suoi parametri
++       `Covariant`, `Invariant` o `Contravariant`; oppure `Bivariant`, per un parametro che una
++       lambda di tipo non usa nel proprio corpo.

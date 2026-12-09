@@ -1,0 +1,77 @@
+jiku 2 language
+
+% 0 1 0 1e582d8079b328ad0e5451134b140128
+
+@ 0 41 0 0ed46aed1d43011a0d1c5b706c707ef4
++   entry .apply   `Type[topic]`: tipe dari sebuah parameter tipe yang `Lucid`, sebagai nilai
++       Anotasi `@scala.caps.internal.inferred` terluar, yang akan menyembunyikan bentuk tipe itu
++       dari setiap pola, dihapus. `Type(repr)` membuat `Type` dari sebuah
++       `quotes.reflect.TypeRepr`, untuk makro yang hanya sebagian ditulis dalam kosakata ini, dan
++       tidak menghapus anotasi itu.
++   entry .untyped   `Type.untyped[topic]`: tipe yang sama, sebagai `Type` yang tidak menyebutkan tipe apa ia
++       Untuk tipe yang melakukan capture, seperti `value => result`, yang tidak dapat menjadi topic.
++   entry .typeFromQuoted   `Type of topic` sebagai given, di mana pun `topic` adalah `Lucid`
++   entry .typeIsQuoted   konversi `Type of topic` menjadi `scala.quoted.Type[topic]`
++   entry .quoted   bukti bahwa `topic` adalah `Lucid`, untuk tipe yang hanya dipegang sebagai nilai
++   entry .tuple   tipe dari tuple yang elemen-elemennya memiliki tipe-tipe yang diberikan, berurutan
++   entry .show   tipe itu sebagaimana akan ditulis, dengan setiap nama secara lengkap
++       Dua tipe yang ditampilkan sama adalah tipe yang sama.
++   entry .short   tipe itu sebagaimana akan ditulis di tempat setiap nama di dalamnya berada dalam cakupan
++   entry .dealias   tipe yang diwakili sebuah alias
++   entry .widen   tipe dari nilai sebuah tipe singleton
++   entry .simplified   tipe yang sama, ditulis sesederhana yang dapat dilakukan kompiler
++   entry .repr   tipe itu sebagai `quotes.reflect.TypeRepr`, untuk pemanggil yang masih ditulis terhadap API standar
++   entry .arguments   tipe-tipe yang menjadi argumen konstruktor tipe dalam tipe ini; tidak ada, bila tipe ini bukan aplikasi
++   entry .symbol   definisi yang dirujuk sebuah tipe, jika tipe itu merujuk ke suatu definisi: kelasnya, atau alias yang dinamainya
++   entry .termSymbol   definisi yang nilainya memiliki tipe singleton ini, jika memang ada
++   entry .classSymbol   kelas dari nilai-nilai sebuah tipe, dilihat menembus alias-aliasnya, jika ada
++   entry .companion   objek pendamping (companion) sebuah tipe, jika ada
++   entry .methods   metode-metode yang dimiliki nilai bertipe ini, milik kelasnya sendiri dan yang diwarisinya
++   entry .memberType   tipe yang dimiliki sebuah anggota dalam nilai bertipe ini
++       Tipe yang dipakai untuk mendeklarasikannya, dengan argumen-argumen tipe ini menggantikan
++       parameter-parameter kelasnya. Untuk metode, tipe itu berupa `Type.Method`.
++   entry .baseType   tipe ini sebagai instans dari kelas yang diperluasnya: `Iterable[Text]`, untuk `List[Text]`
++   entry .typeMember   tipe yang dimiliki anggota tipe bernama tertentu dalam nilai bertipe ini, jika ada
++   entry .term   term yang tipenya adalah tipe singleton ini, di tempat term itu dapat dirujuk
++   entry .singleton   apakah sebuah tipe memiliki tepat satu nilai: tipe dari path stabil, atau dari literal
++   entry .kind   kind sebuah tipe, sebagai `Kind`: `*` untuk tipe yang memiliki nilai, dan parameter-parameter sebuah konstruktor
++       Parameter sebuah konstruktor tipe adalah parameter kelasnya, atau milik sebuah type lambda
++       sendiri, atau, untuk tipe abstrak, parameter yang dideklarasikan bersamanya.
++   entry .applicable   apakah aplikasi sebuah konstruktor tipe pada tipe-tipe yang diberikan dapat ditulis
++       Jumlahnya harus sama dengan parameternya, masing-masing ber-kind parameternya, dan
++       masing-masing berada dalam batas parameternya. `Type.Applied` tidak memeriksanya.
++   entry .Ref   bentuk tipe yang merujuk ke tipe bernama: `Type.Ref(name)`
++     entry .name   nama tipe itu
++     entry .prefix   tipe tempat nama itu menjadi anggota, yang tidak dimiliki tipe lokal atau parameter tipe
++   entry .Applied   bentuk tipe yang mengaplikasikan konstruktor tipe pada argumen-argumen
+
+@ 0 1 0 101c669ea3f3ef680368d8515f309759
++ entry .Kind   kind sebuah tipe: apakah ia memiliki nilai, atau menerima tipe lain sebagai argumen terlebih dahulu
+
+% 1 1 0 085d4f79c432df3513888986d9a869b9
+
+@ 0 24 0 180fe88e01bdb20104cfe340c7f675d4
++       Baik kompiler maupun API bawaan tidak memiliki kind sebagai konsep tersendiri. Sebuah `Kind`
++       adalah batas milik kompiler sendiri untuk tipe ber-kind itu, sehingga batas satu parameter
++       dapat merujuk parameter lain. Inilah yang diberikan `kind` untuk sebuah `Type`.
++   entry .show   kind sebagaimana akan ditulis: `*`, `[+A] =>> *`, `[stage[_]] =>> *`, atau `?`
++   entry .admits   apakah sebuah tipe ber-kind ini
++   entry .<:<   apakah setiap tipe ber-kind ini adalah tipe ber-kind lain
++   entry .Proper   bentuk kind dari tipe yang memiliki nilai, `*`: `Kind.Proper(lower, upper)`
++       Batasnya adalah `Nothing` dan `Any` kecuali bila ia adalah kind sebuah parameter berbatas.
++       `Kind.Proper()` adalah `*`.
++     entry .lower   tipe yang berada di bawah setiap tipe ber-kind itu
++     entry .upper   tipe yang berada di atas setiap tipe ber-kind itu
++   entry .Constructor   bentuk kind dari tipe yang menerima argumen: `Kind.Constructor(parameters, result)`
++     entry .parameters   parameter-parameter sebuah tipe ber-kind itu
++     entry .arity   jumlah argumen yang diterima sebuah tipe ber-kind itu
++     entry .result   kind sebuah tipe ber-kind ini, setelah diaplikasikan
++   entry .Indefinite   bentuk kind dari tipe yang hanya diketahui dibatasi oleh `AnyKind`
++       Tipe dengan kind apa pun ber-kind ini.
++   entry .Parameter   parameter sebuah konstruktor tipe, sebagaimana dimiliki kind-nya
++     entry .name   nama yang dipakai untuk mendeklarasikan parameter itu
++     entry .variance   bagaimana konstruktor itu bervariasi terhadap parameter tersebut
++     entry .kind   kind yang harus dimiliki argumen untuk parameter itu
++   entry .Variance   bagaimana sebuah konstruktor tipe bervariasi terhadap salah satu parameternya
++       `Covariant`, `Invariant` atau `Contravariant`; atau `Bivariant`, untuk parameter yang
++       tidak dipakai sebuah type lambda dalam body-nya.

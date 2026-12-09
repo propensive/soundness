@@ -1,0 +1,28 @@
+jiku 2 language
+
+@ 0 1 0 00df217c341f739d1d8f28cac614b449
++ ### La sorte d'un type
+
+@ 0 3 0 1c75d9a9a906957003498fa19369fb0d
++ Un type qui a des valeurs, tel que `Text`, diffère d'un type auquel il faut d'abord donner des
++ arguments, tel que `List`, par sa _sorte_. Un `Type` peut être de n'importe quelle sorte, et `kind`
++ dit laquelle, sous forme de `Kind`, dont les formes sont des motifs comme celles d'un type :
+
+% 0 8 0 12a12ef198fd9b29058b22e1d29951ac
+
+% 2 2 0 1e070dd0583494a21b9223cbde190925
+
+@ 0 6 0 181ecb783efc601d04626ee265cdcd75
++ Un `Kind.Proper` est la sorte d'un type qui a des valeurs, écrite `*`. Un
++ `Kind.Constructor` a des `parameters` et un `result`, la sorte de son application, et chaque
++ `Kind.Parameter` a un `name`, une `variance` et un `kind` qui lui est propre, la sorte dont doit
++ être un argument pour lui : `List` s'affiche donc `[+A] =>> *`, `Function1` `[-T1, +R] =>> *`, et
++ `trait Chorus[stage[_]]` `[stage[_]] =>> *`. Un `Kind.Indefinite` est la sorte d'un type
++ dont on sait seulement qu'il est borné par `AnyKind`.
+
+@ 0 5 0 10f12fc84f103b020fd7fcc397e6781b
++ `Type.Applied` construit une application sans la vérifier. On demande d'abord si elle pourrait
++ s'écrire, avec `applicable` : `Type[List].applicable(Type[Text])` est vrai, et
++ `Type[List].applicable(Type[Option])` ne l'est pas, puisque `Option` n'a pas de valeurs pour être
++ les éléments d'une liste. Une sorte admet (`admits`) un type qui en est, et l'une est `<:<` une autre
++ quand tout type de la première est de la seconde : ainsi d'un constructeur covariant et d'un invariant.

@@ -1,0 +1,44 @@
+jiku 2 language
+
+@ 0 1 0 00df217c341f739d1d8f28cac614b449
++ ### Kind sebuah tipe
+
+@ 0 3 0 1c75d9a9a906957003498fa19369fb0d
++ Tipe yang memiliki nilai, seperti `Text`, berbeda dari tipe yang harus diberi argumen terlebih
++ dahulu, seperti `List`, dalam _kind_-nya. Sebuah `Type` dapat berupa kind apa pun, dan `kind`
++ menyebutkan yang mana, sebagai `Kind`, yang bentuk-bentuknya adalah pola seperti bentuk tipe:
+
+% 2 1 0 116ea47c5360e75b07d7ebcb873456be
+
+% 3 1 0 1f6128af1e8f8fcf1f5b38a5a6a56e6c
+
+% 4 1 0 0611187a6efa86a70ae3c89905079a3e
+
+% 0 1 0 0c762efc91062755138a194b7dc8ace6
+
+% 0 1 0 0fe3a3d8853c865c1cfd1f40f39b12b1
+
+% 0 1 0 0b614ba129e7930904a60c9b50db4af6
+
+% 0 1 0 078c6741bab5477f1bf1f57682e5ab85
+
+% 0 1 0 128fca11b733060d0132e925c32c08d1
+
+% 2 1 0 1bb174b16a23f6d11ad97b0e0a988323
+
+% 3 1 0 1e070dd0583494a21b9223cbde190925
+
+@ 0 6 0 181ecb783efc601d04626ee265cdcd75
++ `Kind.Proper` adalah kind dari tipe yang memiliki nilai, ditulis `*`. Sebuah
++ `Kind.Constructor` memiliki `parameters` dan sebuah `result`, yaitu kind dari aplikasinya, dan
++ setiap `Kind.Parameter` memiliki `name`, `variance`, dan `kind` miliknya sendiri, yaitu kind yang
++ harus dimiliki argumennya: maka `List` ditampilkan sebagai `[+A] =>> *`, `Function1` sebagai `[-T1, +R] =>> *`,
++ dan `trait Chorus[stage[_]]` sebagai `[stage[_]] =>> *`. `Kind.Indefinite` adalah kind dari tipe
++ yang hanya diketahui dibatasi oleh `AnyKind`.
+
+@ 0 5 0 10f12fc84f103b020fd7fcc397e6781b
++ `Type.Applied` membuat sebuah aplikasi tanpa memeriksanya. Apakah aplikasi itu dapat ditulis
++ ditanyakan terlebih dahulu, dengan `applicable`: `Type[List].applicable(Type[Text])` bernilai true,
++ dan `Type[List].applicable(Type[Option])` tidak, karena `Option` tidak memiliki nilai untuk menjadi
++ elemen sebuah list. Sebuah kind `admits` tipe yang ber-kind itu, dan satu kind `<:<` kind lain bila
++ setiap tipe dari yang pertama juga dari yang kedua, seperti kind konstruktor kovarian terhadap yang invarian.

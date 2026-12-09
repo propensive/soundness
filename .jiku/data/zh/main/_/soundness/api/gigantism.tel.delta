@@ -1,0 +1,75 @@
+jiku 2 language
+
+% 0 1 0 1e582d8079b328ad0e5451134b140128
+
+@ 0 41 0 0ed46aed1d43011a0d1c5b706c707ef4
++   entry .apply   `Type[topic]`：`Lucid` 类型参数的类型，作为一个值
++       最外层的 `@scala.caps.internal.inferred` 注解会对每个模式隐藏该类型的形状，因此会被移除。
++       `Type(repr)` 由 `quotes.reflect.TypeRepr` 构造一个 `Type`，用于只有部分用这套词汇编写的宏，它不会移除该注解。
++   entry .untyped   `Type.untyped[topic]`：同一个类型，作为不说明自身是什么的 `Type`
++       用于会进行捕获的类型，例如 `value => result`，它不能作为主题。
++   entry .typeFromQuoted   作为 given 的 `Type of topic`，只要 `topic` 是 `Lucid`
++   entry .typeIsQuoted   把 `Type of topic` 转换为 `scala.quoted.Type[topic]`
++   entry .quoted   `topic` 是 `Lucid` 的证据，用于只以值的形式持有的类型
++   entry .tuple   元素依次具有给定类型的元组的类型
++   entry .show   按书写形式表示的类型，每个名称都写全
++       显示相同的两个类型就是同一个类型。
++   entry .short   在其中每个名称都处于作用域内的地方，按书写形式表示的类型
++   entry .dealias   别名所代表的类型
++   entry .widen   单例类型的值的类型
++   entry .simplified   同一个类型，以编译器所能做到的最简形式写出
++   entry .repr   作为 `quotes.reflect.TypeRepr` 的类型，用于仍针对原有 API 编写的被调用方
++   entry .arguments   此类型中类型构造器所应用的类型；不是应用时则没有
++   entry .symbol   类型所引用的定义，如果它引用了一个定义的话：它的类，或它所指名的别名
++   entry .termSymbol   单例类型作为其类型的那个值的定义，如果它是某个定义的值的类型的话
++   entry .classSymbol   类型的值所属的类，透过其别名来看，如果有的话
++   entry .companion   类型的伴生对象，如果有的话
++   entry .methods   此类型的值所具有的方法，包括其类自身的方法和继承来的方法
++   entry .memberType   某个成员在此类型的值中所具有的类型
++       即它声明时的类型，其中该成员所属类的参数被替换为此类型的实参。
++       对于方法，它是一个 `Type.Method`。
++   entry .baseType   此类型作为它所扩展的某个类的实例：对于 `List[Text]`，是 `Iterable[Text]`
++   entry .typeMember   给定名称的类型成员在此类型的值中所是的类型，如果有的话
++   entry .term   单例类型作为其类型的那个项，在可以引用它的地方
++   entry .singleton   类型是否恰好只有一个值：稳定路径的类型，或字面量的类型
++   entry .kind   类型的种类，作为一个 `Kind`：有值的类型为 `*`，构造器则为它的参数
++       类型构造器的参数是它的类的参数，或类型 lambda 自己的参数，
++       或者，对于抽象类型，是它声明时所带的参数。
++   entry .applicable   把类型构造器应用于给定类型的应用是否可以写出来
++       这些类型的数量必须与它的参数一样多，每个都属于对应参数的种类，
++       并且都在对应参数的界之内。`Type.Applied` 不作检查。
++   entry .Ref   引用一个具名类型的类型的形状：`Type.Ref(name)`
++     entry .name   该类型的名称
++     entry .prefix   该名称作为其成员的类型，局部类型或类型参数没有这一项
++   entry .Applied   把类型构造器应用于实参的类型的形状
+
+@ 0 1 0 101c669ea3f3ef680368d8515f309759
++ entry .Kind   类型的种类：它是有值，还是要先接受其他类型作为实参
+
+% 1 1 0 085d4f79c432df3513888986d9a869b9
+
+@ 0 24 0 180fe88e01bdb20104cfe340c7f675d4
++       编译器和原生 API 都没有种类本身这样的东西。`Kind` 是编译器自己为
++       该种类的类型所用的界，因此一个参数的界可以引用另一个参数。
++       它就是 `kind` 为一个 `Type` 所给出的东西。
++   entry .show   按书写形式给出的种类：`*`、`[+A] =>> *`、`[stage[_]] =>> *` 或 `?`
++   entry .admits   一个类型是否属于此种类
++   entry .<:<   此种类的每个类型是否都是另一个种类的类型
++   entry .Proper   有值的类型的种类 `*` 的形状：`Kind.Proper(lower, upper)`
++       界是 `Nothing` 和 `Any`，除非它是有界参数的种类。
++       `Kind.Proper()` 就是 `*`。
++     entry .lower   该种类的每个类型都在其之上的类型
++     entry .upper   该种类的每个类型都在其之下的类型
++   entry .Constructor   接受实参的类型的种类的形状：`Kind.Constructor(parameters, result)`
++     entry .parameters   该种类的类型的参数
++     entry .arity   该种类的类型所接受的实参个数
++     entry .result   此种类的类型被应用后的种类
++   entry .Indefinite   只知道以 `AnyKind` 为界的类型的种类的形状
++       任何种类的类型都属于此种类。
++   entry .Parameter   类型构造器的一个参数，如其种类所记载的那样
++     entry .name   声明该参数时所用的名称
++     entry .variance   构造器如何随该参数型变
++     entry .kind   该参数的实参必须属于的种类
++   entry .Variance   类型构造器如何随它的某个参数型变
++       `Covariant`、`Invariant` 或 `Contravariant`；或者 `Bivariant`，用于
++       类型 lambda 在其主体中没有用到的参数。

@@ -1,0 +1,77 @@
+jiku 2 language
+
+% 0 1 0 1e582d8079b328ad0e5451134b140128
+
+@ 0 41 0 0ed46aed1d43011a0d1c5b706c707ef4
++   entry .apply   `Type[topic]`: typ parametru typu `Lucid`, jako wartość
++       Zewnętrzna adnotacja `@scala.caps.internal.inferred`, która ukrywałaby kształt typu
++       przed każdym wzorcem, zostaje usunięta. `Type(repr)` tworzy `Type` z
++       `quotes.reflect.TypeRepr`, dla makra napisanego w tym słownictwie tylko częściowo, i
++       tej adnotacji nie usuwa.
++   entry .untyped   `Type.untyped[topic]`: ten sam typ, jako `Type`, który nie mówi, czym jest
++       Dla typu, który przechwytuje, takiego jak `value => result`, i który nie może być tematem.
++   entry .typeFromQuoted   `Type of topic` jako given, wszędzie tam, gdzie `topic` jest `Lucid`
++   entry .typeIsQuoted   konwersja `Type of topic` na `scala.quoted.Type[topic]`
++   entry .quoted   dowód, że `topic` jest `Lucid`, dla typu przechowywanego tylko jako wartość
++   entry .tuple   typ krotki, której elementy mają podane typy, w podanej kolejności
++   entry .show   typ tak, jak zostałby zapisany, z każdą nazwą w pełnej postaci
++       Dwa typy, które są pokazywane jednakowo, są tym samym typem.
++   entry .short   typ tak, jak zostałby zapisany tam, gdzie każda występująca w nim nazwa jest w zasięgu
++   entry .dealias   typ, za którym stoi alias
++   entry .widen   typ wartości typu singletonowego
++   entry .simplified   ten sam typ, zapisany tak prosto, jak potrafi kompilator
++   entry .repr   typ jako `quotes.reflect.TypeRepr`, dla wywoływanego kodu wciąż napisanego względem standardowego API
++   entry .arguments   typy, do których w tym typie zaaplikowano konstruktor typu; żadne, gdy nie jest to aplikacja
++   entry .symbol   definicja, do której odwołuje się typ, jeśli się do jakiejś odwołuje: jego klasa albo alias, który nazywa
++   entry .termSymbol   definicja, której wartości typem jest typ singletonowy, jeśli jest on typem wartości jakiejś definicji
++   entry .classSymbol   klasa wartości typu, widziana przez jego aliasy, jeśli typ ją ma
++   entry .companion   obiekt towarzyszący typu, jeśli typ go ma
++   entry .methods   metody, które ma wartość tego typu: własne metody jej klasy i te, które klasa dziedziczy
++   entry .memberType   typ, jaki ma składowa w wartości tego typu
++       Typ, z którym jest zadeklarowana, z argumentami tego typu w miejscu parametrów jego
++       klasy. Dla metody jest to `Type.Method`.
++   entry .baseType   ten typ jako instancja klasy, którą rozszerza: `Iterable[Text]` dla `List[Text]`
++   entry .typeMember   typ, którym jest składowa typowa o danej nazwie w wartości tego typu, jeśli typ ją ma
++   entry .term   term, którego typem jest typ singletonowy, tam, gdzie można się do niego odwołać
++   entry .singleton   czy typ ma dokładnie jedną wartość: typ stabilnej ścieżki albo literału
++   entry .kind   rodzaj typu jako `Kind`: `*` dla typu, który ma wartości, oraz parametry konstruktora
++       Parametry konstruktora typu to parametry jego klasy albo własne parametry lambdy typu,
++       albo – dla typu abstrakcyjnego – te, z którymi został zadeklarowany.
++   entry .applicable   czy aplikację konstruktora typu do podanych typów dałoby się zapisać
++       Musi ich być tyle, ile jego parametrów, każdy rodzaju swojego parametru i każdy w
++       ograniczeniach swojego parametru. `Type.Applied` tego nie sprawdza.
++   entry .Ref   kształt typu, który odwołuje się do nazwanego typu: `Type.Ref(name)`
++     entry .name   nazwa typu
++     entry .prefix   typ, którego składową jest nazwa; nie ma go typ lokalny ani parametr typu
++   entry .Applied   kształt typu, który aplikuje konstruktor typu do argumentów
+
+@ 0 1 0 101c669ea3f3ef680368d8515f309759
++ entry .Kind   rodzaj typu: czy ma on wartości, czy najpierw przyjmuje inne typy jako argumenty
+
+% 1 1 0 085d4f79c432df3513888986d9a869b9
+
+@ 0 24 0 180fe88e01bdb20104cfe340c7f675d4
++       Ani kompilator, ani standardowe API nie mają rodzajów jako takich. `Kind` to własne
++       ograniczenia kompilatora dla typu tego rodzaju, więc ograniczenia jednego parametru mogą
++       odwoływać się do innego. To właśnie daje `kind` dla `Type`.
++   entry .show   rodzaj tak, jak zostałby zapisany: `*`, `[+A] =>> *`, `[stage[_]] =>> *` lub `?`
++   entry .admits   czy typ jest tego rodzaju
++   entry .<:<   czy każdy typ tego rodzaju jest typem innego rodzaju
++   entry .Proper   kształt rodzaju typu, który ma wartości, `*`: `Kind.Proper(lower, upper)`
++       Ograniczeniami są `Nothing` i `Any`, chyba że jest to rodzaj ograniczonego parametru.
++       `Kind.Proper()` to `*`.
++     entry .lower   typ, powyżej którego jest każdy typ tego rodzaju
++     entry .upper   typ, poniżej którego jest każdy typ tego rodzaju
++   entry .Constructor   kształt rodzaju typu, który przyjmuje argumenty: `Kind.Constructor(parameters, result)`
++     entry .parameters   parametry typu tego rodzaju
++     entry .arity   liczba argumentów, które przyjmuje typ tego rodzaju
++     entry .result   rodzaj typu tego rodzaju po zaaplikowaniu
++   entry .Indefinite   kształt rodzaju typu, o którym wiadomo tylko, że jest ograniczony przez `AnyKind`
++       Typ dowolnego rodzaju jest tego rodzaju.
++   entry .Parameter   parametr konstruktora typu w postaci, w jakiej ma go jego rodzaj
++     entry .name   nazwa, z którą parametr został zadeklarowany
++     entry .variance   jak konstruktor zmienia się wraz z parametrem
++     entry .kind   rodzaj, którego musi być argument dla parametru
++   entry .Variance   jak konstruktor typu zmienia się wraz z jednym ze swoich parametrów
++       `Covariant`, `Invariant` lub `Contravariant`; albo `Bivariant` dla parametru, którego
++       lambda typu nie używa w swoim ciele.

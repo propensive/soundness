@@ -1,0 +1,44 @@
+jiku 2 language
+
+@ 0 1 0 00df217c341f739d1d8f28cac614b449
++ ### 타입의 카인드
+
+@ 0 3 0 1c75d9a9a906957003498fa19369fb0d
++ `Text`처럼 값을 갖는 타입과, 먼저 인자를 주어야 하는
++ `List` 같은 타입은 그 _카인드_가 다릅니다. `Type`은 어떤 카인드든 될 수 있으며, `kind`가 어느 것인지를
++ `Kind`로 알려 줍니다. `Kind`의 형태는 타입의 형태와 마찬가지로 패턴입니다:
+
+% 2 1 0 116ea47c5360e75b07d7ebcb873456be
+
+% 3 1 0 1f6128af1e8f8fcf1f5b38a5a6a56e6c
+
+% 4 1 0 0611187a6efa86a70ae3c89905079a3e
+
+% 0 1 0 0c762efc91062755138a194b7dc8ace6
+
+% 0 1 0 0fe3a3d8853c865c1cfd1f40f39b12b1
+
+% 0 1 0 0b614ba129e7930904a60c9b50db4af6
+
+% 0 1 0 078c6741bab5477f1bf1f57682e5ab85
+
+% 0 1 0 128fca11b733060d0132e925c32c08d1
+
+% 2 1 0 1bb174b16a23f6d11ad97b0e0a988323
+
+% 3 1 0 1e070dd0583494a21b9223cbde190925
+
+@ 0 6 0 181ecb783efc601d04626ee265cdcd75
++ `Kind.Proper`는 값을 갖는 타입의 카인드이며, `*`로 씁니다.
++ `Kind.Constructor`에는 `parameters`와, 그것을 적용한 것의 카인드인 `result`가 있고, 각
++ `Kind.Parameter`에는 `name`, `variance`, 그리고 그 인자가 속해야 하는 카인드인 자신의 `kind`가 있습니다.
++ 그래서 `List`는 `[+A] =>> *`로, `Function1`은 `[-T1, +R] =>> *`로,
++ `trait Chorus[stage[_]]`는 `[stage[_]] =>> *`로 표시됩니다. `Kind.Indefinite`는
++ `AnyKind`로 바운드된다는 것만 알려진 타입의 카인드입니다.
+
+@ 0 5 0 10f12fc84f103b020fd7fcc397e6781b
++ `Type.Applied`는 검사하지 않고 적용을 만듭니다. 그 적용이 실제로 쓸 수 있는 것인지는
++ 먼저 `applicable`로 묻습니다. `Type[List].applicable(Type[Text])`는 참이고,
++ `Type[List].applicable(Type[Option])`은 참이 아닌데, `Option`에는 리스트의 원소가 될 값이
++ 없기 때문입니다. 카인드는 자신에 속하는 타입을 `admits`하며, 한 카인드의 모든 타입이 다른 카인드에도 속할 때 앞의 것은 뒤의 것에 `<:<`인데,
++ 공변 생성자의 카인드가 무공변 생성자의 카인드에 대해 그러합니다.

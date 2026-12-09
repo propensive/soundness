@@ -1,0 +1,76 @@
+jiku 2 language
+
+% 0 1 0 1e582d8079b328ad0e5451134b140128
+
+@ 0 41 0 0ed46aed1d43011a0d1c5b706c707ef4
++   entry .apply   `Type[topic]`: `Lucid` 타입 매개변수의 타입, 값으로
++       타입의 형태를 모든 패턴에서 가릴 가장 바깥쪽 `@scala.caps.internal.inferred`
++       애너테이션은 제거됩니다. `Type(repr)`은 이 어휘로 일부만 작성된 매크로를 위해
++       `quotes.reflect.TypeRepr`로부터 `Type`을 만들며, 그 애너테이션을 제거하지 않습니다.
++   entry .untyped   `Type.untyped[topic]`: 같은 타입을, 자신이 무엇인지 말하지 않는 `Type`으로
++       `value => result`처럼 캡처하는 타입, 곧 topic이 될 수 없는 타입을 위한 것입니다.
++   entry .typeFromQuoted   `topic`이 `Lucid`인 곳 어디서나 given으로 주어지는 `Type of topic`
++   entry .typeIsQuoted   `Type of topic`을 `scala.quoted.Type[topic]`으로 바꾸는 변환
++   entry .quoted   값으로만 보유한 타입에 대해, `topic`이 `Lucid`라는 증거
++   entry .tuple   주어진 타입들을 순서대로 요소 타입으로 갖는 튜플의 타입
++   entry .show   모든 이름을 완전하게 쓴, 작성될 모습 그대로의 타입
++       똑같이 보이는 두 타입은 같은 타입입니다.
++   entry .short   그 안의 모든 이름이 스코프에 있는 곳에서 작성될 모습 그대로의 타입
++   entry .dealias   별칭이 나타내는 타입
++   entry .widen   싱글턴 타입의 값의 타입
++   entry .simplified   같은 타입을, 컴파일러가 할 수 있는 가장 단순한 형태로 쓴 것
++   entry .repr   기본 API를 대상으로 아직 작성된 피호출자를 위한, `quotes.reflect.TypeRepr`로서의 타입
++   entry .arguments   이 타입에서 타입 생성자가 적용된 타입들, 적용이 아니면 없음
++   entry .symbol   타입이 참조하는 정의, 참조하는 것이 있다면: 그 클래스, 또는 그것이 명명하는 별칭
++   entry .termSymbol   싱글턴 타입이 그 값의 타입인 정의, 그런 정의가 있다면
++   entry .classSymbol   별칭을 꿰뚫어 본, 타입의 값들의 클래스, 있다면
++   entry .companion   타입의 컴패니언 객체, 있다면
++   entry .methods   이 타입의 값이 가진 메서드들, 클래스 자신의 것과 상속한 것
++   entry .memberType   이 타입의 값에서 멤버가 갖는 타입
++       멤버가 선언된 타입에서, 그 클래스의 매개변수 자리에 이 타입의 인자를 넣은 것입니다.
++       메서드라면 `Type.Method`입니다.
++   entry .baseType   이 타입이 확장하는 클래스의 인스턴스로 본 이 타입: `List[Text]`에 대해 `Iterable[Text]`
++   entry .typeMember   주어진 이름의 타입 멤버가 이 타입의 값에서 되는 타입, 있다면
++   entry .term   싱글턴 타입이 그 타입인 항, 그 항을 참조할 수 있는 곳에서
++   entry .singleton   타입이 정확히 하나의 값을 갖는지 여부: 안정된 경로의 타입이나 리터럴의 타입
++   entry .kind   타입의 카인드를 `Kind`로 나타낸 것: 값을 갖는 타입은 `*`, 생성자는 그 매개변수들
++       타입 생성자의 매개변수는 그 클래스의 매개변수이거나, 타입 람다 자신의 매개변수이거나,
++       추상 타입의 경우 그것이 선언될 때 함께 선언된 매개변수입니다.
++   entry .applicable   타입 생성자를 주어진 타입들에 적용한 것을 쓸 수 있는지 여부
++       그 타입들은 매개변수와 개수가 같아야 하고, 각각 해당 매개변수의 카인드여야 하며, 해당
++       매개변수의 바운드 안에 있어야 합니다. `Type.Applied`는 검사하지 않습니다.
++   entry .Ref   이름 있는 타입을 참조하는 타입의 형태: `Type.Ref(name)`
++     entry .name   타입의 이름
++     entry .prefix   그 이름이 멤버로 속한 타입, 지역 타입이나 타입 매개변수에는 없음
++   entry .Applied   타입 생성자를 인자에 적용하는 타입의 형태
+
+@ 0 1 0 101c669ea3f3ef680368d8515f309759
++ entry .Kind   타입의 카인드: 값을 갖는지, 아니면 먼저 다른 타입들을 인자로 받는지
+
+% 1 1 0 085d4f79c432df3513888986d9a869b9
+
+@ 0 24 0 180fe88e01bdb20104cfe340c7f675d4
++       컴파일러에도 표준 API에도 카인드 그 자체는 없습니다. `Kind`는 그 카인드의 타입에 대한
++       컴파일러 자신의 바운드이므로, 한 매개변수의 바운드가 다른 매개변수를 가리킬 수 있습니다.
++       `Type`에 대해 `kind`가 주는 것이 이것입니다.
++   entry .show   카인드를 쓰는 그대로 나타낸 것: `*`, `[+A] =>> *`, `[stage[_]] =>> *` 또는 `?`
++   entry .admits   타입이 이 카인드에 속하는지 여부
++   entry .<:<   이 카인드의 모든 타입이 다른 카인드의 타입이기도 한지 여부
++   entry .Proper   값을 갖는 타입의 카인드 `*`의 형태: `Kind.Proper(lower, upper)`
++       바운드된 매개변수의 카인드가 아니라면 바운드는 `Nothing`과 `Any`입니다.
++       `Kind.Proper()`는 `*`입니다.
++     entry .lower   그 카인드의 모든 타입이 그 위에 놓이는 타입
++     entry .upper   그 카인드의 모든 타입이 그 아래에 놓이는 타입
++   entry .Constructor   인자를 받는 타입의 카인드의 형태: `Kind.Constructor(parameters, result)`
++     entry .parameters   그 카인드의 타입이 갖는 매개변수들
++     entry .arity   그 카인드의 타입이 받는 인자의 수
++     entry .result   이 카인드의 타입을 적용한 것의 카인드
++   entry .Indefinite   `AnyKind`로 바운드된다는 것만 알려진 타입의 카인드의 형태
++       어떤 카인드의 타입이든 이 카인드에 속합니다.
++   entry .Parameter   타입 생성자의 매개변수를 그 카인드가 지닌 대로 나타낸 것
++     entry .name   매개변수가 선언될 때 붙은 이름
++     entry .variance   생성자가 그 매개변수에 따라 어떻게 변하는지
++     entry .kind   그 매개변수의 인자가 속해야 하는 카인드
++   entry .Variance   타입 생성자가 자신의 매개변수 하나에 따라 어떻게 변하는지
++       `Covariant`, `Invariant` 또는 `Contravariant`이며, `Bivariant`는 타입 람다가 본문에서
++       쓰지 않는 매개변수에 대한 것입니다.

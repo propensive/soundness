@@ -1,0 +1,473 @@
+jiku 2 language
+
+@ 0 318 0 14f98dc5d69f4df41cd6c6753be6df07
++   entry .globalAttribute   모든 요소에서 유효한 속성의 given을 만듦
++       `globalAttribute["title", Textual]()`는 요소 집합이 없고 `global`이 참인
++       `"title" is Attribute of Textual in Whatwg`를 만들므로, 이 속성은 모든 요소를
++       `targets`합니다. 명세의 전역 속성(`id`,
++       `class`, `style`, `title`, `lang`, `dir`, `hidden`, `tabindex`, `accesskey` 등)은
++       모두 이것으로 정의됩니다.
++   entry .AccessKeys   `accesskey`의 값 마커: 키 레이블의 순서 있는 집합
++   entry .Affirmation   `translate`의 값 마커: `yes` 또는 `no`
++   entry .Autocapitalization   `autocapitalize`의 값 마커: `off`, `none`, `on`, `sentences`, `words` 또는 `characters`
++   entry .ButtonType   `<button>`의 `type`의 값 마커: `submit`, `reset` 또는 `button`
++   entry .Closedby   `<dialog>`의 `closedby`의 값 마커: `any`, `closerequest` 또는 `none`
++   entry .Color   `<link color>`가 받는 CSS 색상의 값 마커
++   entry .Colorspace   `<input type="color">`의 `colorspace`의 값 마커
++   entry .Command   `<button>`의 `command`의 값 마커: 내장 명령 이름 또는 사용자 정의 `--name`
++   entry .ContentEditable   `contenteditable`의 값 마커: `true`, `false`, `plaintext-only` 또는 빈 값
++   entry .Coords   `<area>`의 `coords`의 값 마커: 쉼표로 구분한 숫자 목록
++   entry .Crossorigin   `crossorigin`의 값 마커: `anonymous` 또는 `use-credentials`
++       마커일 뿐입니다. `honeycomb.Crossorigin` 열거형에 두 값이 있지만 자체 `Attributive`가
++       없으므로, `attributives.textAttributive`를 스코프에 두고 `.show`로 전달합니다.
++   entry .CustomElementName   `is`의 값 마커: 하이픈을 포함하는 사용자 정의 요소 이름
++   entry .Css   `style`의 값 마커: 인라인 CSS 선언
++       `Attributive.style`이 이 마커에 `Text`를 받아들입니다.
++   entry .CssClassList   `class`의 값 마커: 공백으로 구분한 CSS 클래스 이름
++       `Name[CssClass]`, `List[Name[CssClass]]` 또는 `ClassList`를 받아들이며
++       (`Attributive.cssClass`, `.cssClassList`, `.classList`), 빈 목록이면 속성 자체를
++       생략합니다.
++   entry .Datetime   `<del>`이나 `<ins>`의 `datetime`의 값 마커: 날짜, 또는 날짜와 시각
++   entry .Decimal   부동소수점 속성의 값 마커: `step`, `min`, `max`, `<meter>`의 `value`, `high`, `low`, `optimum`
++       `Attributive.double`이 이 마커에 `Double`을 받아들입니다.
++   entry .Decoding   `<img>`의 `decoding`의 값 마커: `sync`, `async` 또는 `auto`
++   entry .Dir   `dir`의 값 마커: `ltr`, `rtl` 또는 `auto`
++       `HDir`은 이 값들의 열거형이며 자체 `Attributive`를 지니므로, `Body(dir = HDir.Rtl)`은
++       별도의 임포트 없이 컴파일됩니다.
++   entry .Enctype   `enctype`과 `formenctype`의 값 마커: 폼 인코딩 MIME 타입
++   entry .EnterKeyHint   `enterkeyhint`의 값 마커: `enter`, `done`, `go`, `next`, `previous`, `search` 또는 `send`
++   entry .FetchPriority   `fetchpriority`의 값 마커: `high`, `low` 또는 `auto`
++   entry .HashName   `usemap`의 값 마커: `<map>`의 이름을 `#` 접두사로 가리키는 참조
++   entry .Hidden   `hidden`의 값 마커: 존재하거나 `until-found`
++   entry .HttpEquiv   `<meta>`의 `http-equiv`의 값 마커: 프래그마 지시어 이름
++       `Meta.HttpEquiv` 열거형에 네 지시어가 있으며, `.show`로 전달합니다.
++   entry .Id   `id`의 값 마커이자, 요소 하나를 id로 가리키는 속성의 값 마커
++       `for`, `form`, `list`, `commandfor`, `popovertarget`는 모두 `Id`를 받습니다.
++       `Attributive.domId`가 이 마커에 `Name[DomId]`를 받아들입니다.
++   entry .Ids   공백으로 구분한 id 목록의 값 마커: `headers`, `itemref`, `<output>`의 `for`
++       `Attributive.domIds`가 `List[Name[DomId]]`를 받아들이며, 목록이 비면 속성을
++       생략합니다.
++   entry .ImageSizes   `<link>`의 `imagesizes`의 값 마커: 미리 불러올 이미지의 소스 크기 목록
++   entry .ImageSrcSet   `<link>`의 `imagesrcset`의 값 마커: 미리 불러올 이미지의 srcset
++   entry .InputMode   `inputmode`의 값 마커: `none`, `text`, `tel`, `url`, `email`, `numeric`, `decimal` 또는 `search`
++   entry .InputType   `<input>`의 `type`의 값 마커
++       `#Input` 객체가 각 타입을 미리 설정된 태그로 제공하므로(`Input.Email`, `Input.Checkbox`,
++       …) 이 속성을 직접 쓰는 일은 드뭅니다.
++   entry .InputValue   `<input>`의 `value`의 값 마커로, 형식은 입력의 타입에 따라 달라짐
++   entry .Integral   부호 있는 정수 속성의 값 마커: `tabindex`, `start`, `<li>`의 `value`
++       `Attributive.int`가 이 마커에 `Int`를 받아들입니다.
++   entry .ItemProp   `itemprop`의 값 마커: 마이크로데이터 속성 이름
++   entry .Kind   `<track>`의 `kind`의 값 마커: `subtitles`, `captions`, `descriptions`, `chapters` 또는 `metadata`
++       `#Track` 객체가 각 종류를 미리 설정된 태그로 제공하며, 그 `Kind` 열거형에 그 값들이 있습니다.
++   entry .Language   `lang`, `hreflang`, `srclang`의 값 마커: BCP 47 언어 태그
++   entry .Laziness   `loading`의 값 마커: `lazy` 또는 `eager`
++   entry .MediaQueryList   `media`의 값 마커: CSS 미디어 쿼리 목록
++   entry .Method   `method`와 `formmethod`의 값 마커: `get`, `post` 또는 `dialog`
++       `Form.Method` 열거형에 세 값이 있으며, `.show`로 전달합니다.
++   entry .Minmax   `<input>`의 `min`과 `max`의 값 마커로, 형식은 입력의 타입에 따라 달라짐
++   entry .MimeList   `accept`의 값 마커: 쉼표로 구분한 MIME 타입과 확장자 목록
++   entry .Mime   단일 MIME 타입의 값 마커: `<a>`, `<link>`, `<embed>`, `<object>`, `<source>`의 `type`
++   entry .Name   `name`의 값 마커: 폼 컨트롤, 폼, 맵, 메타 또는 슬롯의 이름
++   entry .OlType   `<ol>`의 `type`의 값 마커: `1`, `a`, `A`, `i` 또는 `I`
++   entry .Openness   `<template>`의 `shadowrootmode`의 값 마커: `open` 또는 `closed`
++   entry .PermissionsPolicy   `<iframe>`의 `allow`의 값 마커: 권한 정책
++   entry .Popover   `popover`의 값 마커: `auto`, `manual` 또는 `hint`
++   entry .PopoverAction   `popovertargetaction`의 값 마커: `toggle`, `show` 또는 `hide`
++   entry .PositiveInt   음이 아닌 정수 속성의 값 마커: `width`, `height`, `rows`, `cols`, `colspan`, `span`, `size`, …
++       `Attributive.posInt`가 이 마커에 `Int`를 받아들이며, 값의 부호는 검사하지 않습니다.
++   entry .Presence   불리언 속성의 값 마커: 값 없이 존재하거나 부재함
++       `disabled`, `checked`, `hidden`의 단순한 형태, `required`, `autofocus`, `controls`,
++       `open`, 그리고 존재 자체가 의미인 그 밖의 모든 속성입니다. `Attributive.boolean`이
++       `Boolean`을 받아들입니다. `true`는 값 없는 속성(`<input disabled>`)을 쓰고 `false`는
++       속성을 생략합니다.
++   entry .Preload   `preload`의 값 마커: `none`, `metadata` 또는 `auto`
++       `honeycomb.Preload` 열거형에 그 값들이 있으며, `.show`로 전달합니다.
++   entry .ReferrerPolicy   `referrerpolicy`의 값 마커: 리퍼러 정책 이름
++   entry .Regex   `<input>`의 `pattern`의 값 마커: JavaScript 정규 표현식
++   entry .Sandbox   `<iframe>`의 `sandbox`의 값 마커: 공백으로 구분한 `allow-…` 토큰
++       `Iframe.Sandbox` 열거형에 그 토큰들이 있으며, `.show`로 전달합니다.
++   entry .ScriptType   `<script>`의 `type`의 값 마커: `module`, `importmap`, MIME 타입 또는 데이터 블록 타입
++   entry .Scripting   이벤트 핸들러 속성의 값 마커로, 텍스트가 아니라 스크립트를 받음
++       이 마커에 대한 `Text`의 `Attributive`는 의도적으로 존재하지 않습니다. 핸들러는 querencia의
++       외부 DOM 표현식 같은 타입 있는 스크립팅 값으로 제공되며, 그런 값에 대한
++       `Attributive to Whatwg.Scripting`은 스크립팅 라이브러리가 제공합니다. WHATWG 어휘는
++       `on…` 속성 given을 스스로 선언하지 않습니다. `Html4Transitional`은 선언합니다.
++   entry .Shape   `<area>`의 `shape`의 값 마커: `circle`, `default`, `poly` 또는 `rect`
++   entry .Sizes   `<link rel="icon">`의 `sizes`의 값 마커: `any` 또는 `WxH` 토큰
++   entry .Softness   `<textarea>`의 `wrap`의 값 마커: `soft` 또는 `hard`
++       `Textarea.Wrap` 열거형에 두 값이 있으며, `.show`로 전달합니다.
++   entry .SourceSizeList   `<img>`나 `<source>`의 `sizes`의 값 마커
++   entry .Srcdoc   `<iframe>`의 `srcdoc`의 값 마커: 텍스트로 된 HTML 문서 전체
++   entry .SrcSet   `srcset`의 값 마커: 서술자를 붙인 후보 이미지 소스
++   entry .Switch   `autocomplete`의 값 마커: `on` 또는 `off`
++       `Attributive.switch`가 `Boolean`을 받아들여 `on` 또는 `off`로 씁니다.
++       `honeycomb.Autocomplete` 열거형에도 같은 두 값이 있습니다.
++   entry .Target   `target`과 `formtarget`의 값 마커: 브라우징 컨텍스트 이름 또는 키워드
++       `honeycomb.Target` 열거형에 `_self`, `_blank`, `_parent`, `_top`, 그리고 이름 붙은
++       컨텍스트가 있으며, `.show`로 전달합니다.
++   entry .Temporal   `<time>`의 `datetime`의 값 마커: 명세의 날짜, 시각, 지속 시간 형식 중 어느 것이든
++   entry .Textual   임의의 텍스트를 받는 속성의 값 마커
++       `alt`, `title`, `placeholder`, `content`, `label`, `slot`, `nonce`, `integrity` 등입니다.
++       `Attributive.textTextual`과 `.stringTextual`이 아무 임포트 없이 이 마커에 `Text`나
++       `String`을 받아들이며, `attributives.textAttributive` 선택 given은 같은 수용을 다른
++       모든 마커로 넓힙니다.
++   entry .ThScope   `<th>`의 `scope`의 값 마커: `row`, `col`, `rowgroup` 또는 `colgroup`
++   entry .Tokens   공백으로 구분한 토큰 목록의 값 마커: `rel`, `blocking`
++       `honeycomb.Rel` 열거형에 링크 유형들이 있으며, `.show`로 전달합니다.
++   entry .Truth   `true` 또는 `false`로 쓰는 속성의 값 마커: `draggable`, `spellcheck`, `writingsuggestions`
++       `Attributive.truth`가 `Boolean`을 받아들여 `true` 또는 `false`라는 단어로 씁니다.
++       쓰이거나 생략되는 `Presence` 속성과는 다릅니다.
++   entry .Upto8   `headingoffset`의 값 마커: 0부터 8까지의 정수
++   entry .Url   URL 값 속성의 값 마커: `href`, `src`, `action`, `cite`, `poster`, `data`, `itemid`, …
++       `Attributive.url`은 `Abstractable across Urls to Text`인 모든 값, 즉 `HttpUrl`이나
++       타입 있는 모든 URL을 받아들이며, `attributives.textAttributive`가 스코프에 있으면
++       `Text`도 받아들입니다.
++   entry .Urls   공백으로 구분한 URL 목록의 값 마커: `ping`, `itemtype`
++   entry .Utf8   `charset`과 `accept-charset`의 값 마커로, 유효한 값은 `utf-8`뿐임
++   entry .abbr   `<th>`의 `abbr`: 축약된 머리글 (`Textual`)
++   entry .accept   `<input>`의 `accept`: 받아들이는 파일 형식 (`MimeList`)
++   entry .acceptCharset   `<form>`의 `accept-charset`: 폼이 받아들이는 인코딩 (`Utf8`)
++       given의 이름은 `acceptCharset`이며, 등록하는 속성은 `accept-charset`입니다.
++   entry .accesskey   모든 요소의 `accesskey`: 키보드 단축키 레이블 (`AccessKeys`)
++   entry .action   `<form>`의 `action`: 폼을 제출할 URL (`Url`)
++   entry .allow   `<iframe>`의 `allow`: 프레임의 권한 정책 (`PermissionsPolicy`)
++   entry .allowfullscreen   `<iframe>`의 `allowfullscreen`: `Presence`
++   entry .alpha   `<input>`의 `alpha`: 색상 입력에 알파 채널이 있는지 여부 (`Presence`)
++   entry .alt   `<area>`, `<img>`, `<input>`의 `alt`: 대체 텍스트 (`Textual`)
++   entry .as   `<link>`의 `as`: 미리 불러오기의 대상 유형 (`Textual`)
++   entry .async   `<script>`의 `async`: `Presence`
++   entry .autocapitalize   모든 요소의 `autocapitalize` (`Autocapitalization`)
++   entry .autocomplete   `<form>`의 `autocomplete`: `on` 또는 `off` (`Switch`)
++   entry .autocomplete2   `<input>`, `<select>`, `<textarea>`의 `autocomplete` (`Switch`)
++   entry .autocorrect   모든 요소의 `autocorrect` (`Textual`)
++   entry .autofocus   모든 요소의 `autofocus`: `Presence`
++   entry .autoplay   `<audio>`와 `<video>`의 `autoplay`: `Presence`
++   entry .blocking   `<link>`, `<script>`, `<style>`의 `blocking`: 렌더링을 막는 토큰 (`Tokens`)
++   entry .charset   `<meta>`의 `charset`: 문서 인코딩 (`Utf8`)
++   entry .checked   `<input>`의 `checked`: `Presence`
++   entry .cite   `<blockquote>`, `<del>`, `<ins>`, `<q>`의 `cite`: 출처 URL (`Url`)
++   entry .class   모든 요소의 `class`: CSS 클래스 이름 (`CssClassList`)
++       `class`가 키워드이므로 `` `class` = … ``로 씁니다. 일반적인 방법은
++       `Tag.name(children)` 형태(`Div.panel(…)`)이며, 스코프의 `Attribution`이 이를 허용합니다.
++   entry .closedby   `<dialog>`의 `closedby` (`Closedby`)
++   entry .color   `<link>`의 `color`: 마스크 아이콘의 색상 (`Color`)
++   entry .colorspace   `<input>`의 `colorspace` (`Colorspace`)
++   entry .cols   `<textarea>`의 `cols`: 문자 단위로 센 보이는 너비 (`PositiveInt`)
++   entry .colspan   `<td>`와 `<th>`의 `colspan` (`PositiveInt`)
++   entry .command   `<button>`의 `command`: 호출할 명령 (`Command`)
++   entry .commandfor   `<button>`의 `commandfor`: 대상 요소의 id (`Id`)
++   entry .content   `<meta>`의 `content`: 메타데이터 값 (`Textual`)
++   entry .contenteditable   모든 요소의 `contenteditable` (`ContentEditable`)
++   entry .controls   `<audio>`와 `<video>`의 `controls`: `Presence`
++   entry .coords   `<area>`의 `coords` (`Coords`)
++   entry .crossorigin   `<audio>`, `<img>`, `<link>`, `<script>`, `<video>`의 `crossorigin` (`Crossorigin`)
++   entry .data   `<object>`의 `data`: 리소스 URL (`Url`)
++   entry .datetime   `<del>`과 `<ins>`의 `datetime`: 변경이 이루어진 때 (`Datetime`)
++   entry .datetime2   `<time>`의 `datetime`: 기계가 읽을 수 있는 형식 (`Temporal`)
++   entry .decoding   `<img>`의 `decoding` (`Decoding`)
++   entry .default   `<track>`의 `default`: `Presence`
++   entry .defer   `<script>`의 `defer`: `Presence`
++   entry .dir   모든 요소의 `dir`: 텍스트 방향 (`Dir`)
++       `Body(dir = HDir.Rtl)`은 `HDir.attributive`를 통해 임포트 없이 컴파일됩니다.
++   entry .dirname   `<input>`과 `<textarea>`의 `dirname`: 방향을 담을 필드 이름 (`Textual`)
++   entry .disabled   `<button>`, `<input>`, `<optgroup>`, `<option>`, `<select>`, `<textarea>`의 `disabled`: `Presence`
++   entry .disabled2   `<fieldset>`의 `disabled`: `Presence`
++   entry .disabled3   `<link>`의 `disabled`: `Presence`
++   entry .download4   `<a>`와 `<area>`의 `download`: 제안하는 파일 이름 (`Textual`)
++   entry .draggable   모든 요소의 `draggable`: `true` 또는 `false` (`Truth`)
++   entry .enctype   `<form>`의 `enctype` (`Enctype`)
++   entry .enterkeyhint   모든 요소의 `enterkeyhint` (`EnterKeyHint`)
++   entry .fetchpriority   `<img>`, `<link>`, `<script>`의 `fetchpriority` (`FetchPriority`)
++   entry .for   `<label>`의 `for`: 레이블이 붙은 컨트롤의 id (`Id`)
++       `for`가 키워드이므로 `` `for` = … ``로 씁니다.
++   entry .for2   `<output>`의 `for`: 기여하는 컨트롤들의 id (`Ids`)
++   entry .form   폼 컨트롤의 `form`: 컨트롤이 속한 폼의 id (`Id`)
++       `<button>`, `<fieldset>`, `<input>`, `<object>`, `<output>`, `<select>`,
++       `<textarea>`에 붙습니다.
++   entry .formaction   `<input>`과 `<button>`의 `formaction` (`Url`)
++   entry .formenctype   `<input>`과 `<button>`의 `formenctype` (`Enctype`)
++   entry .formmethod   `<input>`과 `<button>`의 `formmethod` (`Method`)
++   entry .formnovalidate   `<input>`과 `<button>`의 `formnovalidate`: `Presence`
++   entry .formtarget   `<input>`과 `<button>`의 `formtarget` (`Target`)
++   entry .headers   `<td>`와 `<th>`의 `headers`: 셀의 머리글 셀들의 id (`Ids`)
++   entry .headingoffset   모든 요소의 `headingoffset`: 0부터 8까지 (`Upto8`)
++   entry .headingreset   모든 요소의 `headingreset` (`Presence`)
++   entry .height   `<canvas>`, `<embed>`, `<iframe>`, `<img>`, `<input>`, `<object>`, `<video>`, `<svg>`의 `height` (`PositiveInt`)
++   entry .hidden   모든 요소의 `hidden`: 존재하거나 `until-found` (`Hidden`)
++       마커가 `Presence`가 아니라 `Hidden`이므로, `hidden = true`에는 `Boolean`에서
++       `Hidden`으로 가는 given이 필요한데 라이브러리는 이를 제공하지 않습니다.
++       `attributives.textAttributive`가 스코프에 있으면 `hidden = t""`가 값 없는 속성을 씁니다.
++   entry .high   `<meter>`의 `high` (`Decimal`)
++   entry .href   `<a>`와 `<area>`의 `href`: 링크 대상 (`Url`)
++   entry .href2   `<base>`의 `href`: 문서의 기준 URL (`Url`)
++   entry .href3   `<link>`의 `href`: 연결된 리소스 (`Url`)
++   entry .hreflang   `<a>`와 `<link>`의 `hreflang` (`Language`)
++   entry .httpEquiv   `<meta>`의 `http-equiv`: 프래그마 지시어 (`HttpEquiv`)
++       `httpEquiv = …`로 쓰며, 속성은 `http-equiv`로 직렬화됩니다.
++   entry .id   모든 요소의 `id` (`Id`)
++       `Attributive.domId`를 통해 `Name[DomId]`를 받거나,
++       `attributives.textAttributive`와 함께 `Text`를 받습니다.
++   entry .imagesizes   `<link>`의 `imagesizes` (`ImageSizes`)
++   entry .imagesrcset   `<link>`의 `imagesrcset` (`ImageSrcSet`)
++   entry .inert   모든 요소의 `inert`: `Presence`
++   entry .inputmode   모든 요소의 `inputmode` (`InputMode`)
++   entry .integrity   `<link>`와 `<script>`의 `integrity`: 하위 리소스 무결성 해시 (`Textual`)
++   entry .is   모든 요소의 `is`: 사용자 정의 요소 이름 (`CustomElementName`)
++   entry .ismap   `<img>`의 `ismap`: `Presence`
++   entry .itemid   모든 요소의 `itemid`: 마이크로데이터 항목의 전역 식별자 (`Url`)
++   entry .itemprop   모든 요소의 `itemprop` (`ItemProp`)
++   entry .itemref   모든 요소의 `itemref` (`Ids`)
++   entry .itemscope   모든 요소의 `itemscope`: `Presence`
++   entry .itemtype   모든 요소의 `itemtype` (`Urls`)
++   entry .kind   `<track>`의 `kind` (`Kind`)
++   entry .label   `<optgroup>`, `<option>`, `<track>`의 `label`: 사용자에게 보이는 레이블 (`Textual`)
++       `label`이라는 이름의 given은 다른 Soundness 라이브러리도 내보내므로, `soundness`
++       우산 패키지에서 이름만 쓰면 모호해지는 곳에서는 `Whatwg.label`로 이 이름에 접근합니다.
++       속성 해석 자체에는 이 이름이 전혀 필요하지 않습니다.
++   entry .lang   모든 요소의 `lang` (`Language`)
++   entry .list   `<input>`의 `list`: `<datalist>`의 id (`Id`)
++   entry .loading   `<img>`와 `<iframe>`의 `loading`: `lazy` 또는 `eager` (`Laziness`)
++   entry .loop   `<audio>`와 `<video>`의 `loop`: `Presence`
++   entry .low   `<meter>`의 `low` (`Decimal`)
++   entry .max   `<input>`의 `max` (`Minmax`)
++   entry .max2   `<meter>`와 `<progress>`의 `max` (`Decimal`)
++   entry .maxlength   `<input>`과 `<textarea>`의 `maxlength` (`PositiveInt`)
++   entry .media   `<a>`, `<area>`, `<link>`, `<source>`, `<style>`의 `media` (`MediaQueryList`)
++   entry .method   `<form>`의 `method`: `get`, `post` 또는 `dialog` (`Method`)
++   entry .min   `<input>`의 `min` (`Minmax`)
++   entry .min2   `<meter>`의 `min` (`Decimal`)
++   entry .minlength   `<input>`과 `<textarea>`의 `minlength` (`PositiveInt`)
++   entry .multiple   `<input>`과 `<select>`의 `multiple`: `Presence`
++   entry .muted   `<audio>`와 `<video>`의 `muted`: `Presence`
++   entry .name   `<button>`, `<fieldset>`, `<input>`, `<output>`, `<select>`, `<textarea>`의 `name` (`Name`)
++   entry .name2   `<details>`의 `name`: 배타적 아코디언 그룹 (`Name`)
++   entry .name3   `<form>`의 `name` (`Name`)
++   entry .name4   `<iframe>`과 `<object>`의 `name`: 브라우징 컨텍스트 이름 (`Target`)
++   entry .name5   `<map>`의 `name` (`Name`)
++   entry .name6   `<meta>`의 `name`: 메타데이터 이름 (`Name`)
++       `#Meta` 객체가 표준 이름들을 미리 설정된 태그로 제공합니다(`Meta.Viewport`,
++       `Meta.Description`, …).
++   entry .name7   `<slot>`의 `name` (`Name`)
++   entry .nomodule   `<script>`의 `nomodule`: `Presence`
++   entry .nonce   모든 요소의 `nonce`: 암호학적 논스 (`Textual`)
++   entry .novalidate   `<form>`의 `novalidate`: `Presence`
++   entry .open   `<details>`와 `<dialog>`의 `open`: `Presence`
++   entry .optimum   `<meter>`의 `optimum` (`Decimal`)
++   entry .pattern   `<input>`의 `pattern` (`Regex`)
++   entry .ping   `<a>`와 `<area>`의 `ping`: 알림을 보낼 URL들 (`Urls`)
++   entry .placeholder   `<input>`과 `<textarea>`의 `placeholder` (`Textual`)
++   entry .playsinline   `<video>`의 `playsinline`: `Presence`
++   entry .popover   모든 요소의 `popover` (`Popover`)
++   entry .popovertarget   `<button>`과 `<input>`의 `popovertarget`: 팝오버의 id (`Id`)
++   entry .pta   `<button>`과 `<input>`의 `popovertargetaction` (`PopoverAction`)
++   entry .poster   `<video>`의 `poster`: 자리표시자 이미지 (`Url`)
++   entry .preload   `<audio>`와 `<video>`의 `preload` (`Preload`)
++   entry .readonly   `<input>`과 `<textarea>`의 `readonly`: `Presence`
++   entry .referrerpolicy   `<a>`, `<area>`, `<iframe>`, `<img>`, `<link>`, `<script>`의 `referrerpolicy` (`ReferrerPolicy`)
++   entry .rel   `<a>`와 `<area>`의 `rel`: 링크 유형 (`Tokens`)
++   entry .rel2   `<link>`의 `rel`: 링크 유형 (`Tokens`)
++       `#Link` 객체가 각 링크 유형을 미리 설정된 태그로 제공합니다(`Link.Stylesheet`,
++       `Link.Icon`, …).
++   entry .required   `<input>`, `<select>`, `<textarea>`의 `required`: `Presence`
++   entry .reversed   `<ol>`의 `reversed`: `Presence`
++   entry .rows   `<textarea>`의 `rows` (`PositiveInt`)
++   entry .rowspan   `<td>`와 `<th>`의 `rowspan` (`PositiveInt`)
++   entry .sandbox   `<iframe>`의 `sandbox` (`Sandbox`)
++   entry .scope   `<th>`의 `scope` (`ThScope`)
++   entry .selected   `<option>`의 `selected`: `Presence`
++   entry .shadowrootclonable   `<template>`의 `shadowrootclonable`: `Presence`
++   entry .srcer   `<template>`의 `shadowrootcustomelementregistry`: `Presence`
++   entry .srdf   `<template>`의 `shadowrootdelegatesfocus`: `Presence`
++   entry .shadowrootmode   `<template>`의 `shadowrootmode`: `open` 또는 `closed` (`Openness`)
++   entry .shadowrootserializable   `<template>`의 `shadowrootserializable`: `Presence`
++   entry .shape   `<area>`의 `shape` (`Shape`)
++   entry .size   `<input>`과 `<select>`의 `size` (`PositiveInt`)
++   entry .sizes   `<img>`와 `<source>`의 `sizes` (`SourceSizeList`)
++   entry .sizes2   `<link>`의 `sizes`: 아이콘 크기 (`Sizes`)
++   entry .slot   모든 요소의 `slot`: 섀도 트리 슬롯 이름 (`Textual`)
++   entry .span   `<col>`과 `<colgroup>`의 `span` (`PositiveInt`)
++   entry .spellcheck   모든 요소의 `spellcheck`: `true` 또는 `false` (`Truth`)
++   entry .src   `<audio>`, `<embed>`, `<iframe>`, `<img>`, `<input>`, `<script>`, `<source>`, `<track>`, `<video>`의 `src` (`Url`)
++   entry .srcdoc   `<iframe>`의 `srcdoc`: 인라인 문서 (`Srcdoc`)
++   entry .srclang   `<track>`의 `srclang` (`Language`)
++   entry .srcset   `<img>`와 `<source>`의 `srcset` (`SrcSet`)
++   entry .start   `<ol>`의 `start`: 첫 항목의 번호 (`Integral`)
++   entry .step   `<input>`의 `step` (`Decimal`)
++   entry .style   모든 요소의 `style`: 인라인 CSS (`Css`)
++   entry .tabindex   모든 요소의 `tabindex` (`Integral`)
++   entry .target   `<a>`와 `<area>`의 `target` (`Target`)
++   entry .target2   `<base>`의 `target`: 기본 브라우징 컨텍스트 (`Target`)
++   entry .target3   `<form>`의 `target` (`Target`)
++   entry .title   모든 요소의 `title`: 참고용 텍스트 (`Textual`)
++   entry .translate   모든 요소의 `translate`: `yes` 또는 `no` (`Affirmation`)
++   entry .type   `<a>`와 `<link>`의 `type`: 연결된 리소스의 MIME 타입 (`Mime`)
++       `type`이 키워드이므로 `` `type` = … ``로 씁니다.
++   entry .type2   `<button>`의 `type`: `submit`, `reset` 또는 `button` (`ButtonType`)
++   entry .type3   `<embed>`, `<object>`, `<source>`의 `type` (`Mime`)
++   entry .type4   `<input>`의 `type` (`InputType`)
++       직접 쓰는 일은 드뭅니다. `#Input`에 타입마다 미리 설정된 태그가 있습니다(`Input.Email`, `Input.Range`, …).
++   entry .type5   `<ol>`의 `type`: 번호 매기기 스타일 (`OlType`)
++   entry .type6   `<script>`의 `type` (`ScriptType`)
++   entry .usemap   `<img>`, `<input>`, `<object>`의 `usemap`: 이미지 맵 참조 (`HashName`)
++   entry .value   `<button>`과 `<option>`의 `value` (`Textual`)
++   entry .value2   `<data>`의 `value`: 기계가 읽을 수 있는 값 (`Textual`)
++   entry .value3   `<input>`의 `value` (`InputValue`)
++   entry .value4   `<li>`의 `value`: 항목의 서수 (`Integral`)
++   entry .value5   `<meter>`와 `<progress>`의 `value` (`Decimal`)
++   entry .width   `<canvas>`, `<embed>`, `<iframe>`, `<img>`, `<input>`, `<object>`, `<video>`, `<svg>`의 `width` (`PositiveInt`)
++   entry .wrap   `<textarea>`의 `wrap`: `soft` 또는 `hard` (`Softness`)
++   entry .writingsuggestions   모든 요소의 `writingsuggestions`: `true` 또는 `false` (`Truth`)
++   entry #doctype   이 방언의 `Document[Html]`이 지니는 `<!doctype html>` 문서 형식 선언
++   entry #Interactive   대화형 콘텐츠 범주로, 태그 이름의 유니언
+
+@ 0 12 0 007692e593602c0e14e6ed6807b1c1fc
++         `Topic`이 `"area"`인 `Tag.Void`로, `alt`, `coords`, `shape`, `href`, `target`,
++         `download`, `ping`, `rel`, `referrerpolicy`를 받습니다. 네 멤버가 `shape` 속성을
++         미리 설정하므로, `Area.Rect`는 `<area shape="rect">`로 직렬화됩니다.
++     entry .Shape   `<area>`의 `shape`의 값: `Circle`, `Default`, `Poly` 또는 `Rect`
++       detail
++           소문자로 표시됩니다. 각각은 미리 설정된 태그(`Area.Rect`)이기도 하며, 보통은 그렇게
++           씁니다. 이 열거형에는 `Attributive`가 없습니다.
++       entry .showable   값을 소문자 이름으로 렌더링함
++     entry .Default   `shape="default"` 영역: 이미지 전체
++     entry .Rect   `shape="rect"` 영역. `coords`는 왼쪽, 위, 오른쪽, 아래
++     entry .Circle   `shape="circle"` 영역. `coords`는 중심 x, 중심 y, 반지름
++     entry .Poly   `shape="poly"` 영역. `coords`는 꼭짓점 쌍의 목록
+
+@ 0 89 0 14cd6d1e317eed001157656f90cf4fed
++   entry #Article   `<article>`: 자기 완결적인 구성물. 흐름 콘텐츠를 담음
++   entry #Aside   `<aside>`: 부차적인 콘텐츠. 흐름 콘텐츠를 담음
++   entry #Audio   `<audio>`: 소리. 투명하며 `<source>`와 `<track>` 자식도 담음
++       `src`, `crossorigin`, `preload`, `autoplay`, `loop`, `muted`, `controls`를 받습니다.
++       자식이 `src`의 유무에 따라 달라진다는 명세의 규칙은 타입으로 표현되지 않으므로 두
++       형태 모두 컴파일됩니다.
++   entry #B   `<b>`: 중요도를 더하지 않고 주의를 끄는 텍스트. 구문 콘텐츠를 담음
++   entry #Base   `<base>`: 문서의 기준 URL과 기본 링크 대상. 빈 태그이며 `<head>` 안에 옴
++       `href`와 `target`을 받습니다. 명세는 적어도 하나를 요구하지만, 이는 강제되지
++       않습니다.
++   entry #Bdi   `<bdi>`: 양방향 서식에서 격리된 텍스트. 구문 콘텐츠를 담음
++   entry #Bdo   `<bdo>`: 방향을 명시한 텍스트. 구문 콘텐츠를 담으며 `dir`이 필수임
++   entry #Blockquote   `<blockquote>`: 인용된 부분. 흐름 콘텐츠를 담으며 `cite`가 출처를 제공함
++   entry #Body   `<body>`: 문서의 콘텐츠. 흐름 콘텐츠를 담음
++       자동으로 닫히며 삽입 가능합니다. 파서는 문서 전체로 읽은 콘텐츠를 이것으로 감싸고,
++       입력이 끝나면 닫습니다.
++   entry #Br   `<br>`: 줄 바꿈. 빈 태그
++   entry #Button   `<button>`: 버튼. 구문 콘텐츠를 담음
++       경계 태그입니다. 파서는 바깥에서 열린 서식 요소가 그 안으로 이어지지 않게 합니다.
++       `type`, `disabled`, `form`, `formaction`, `formenctype`, `formmethod`,
++       `formnovalidate`, `formtarget`, `name`, `value`, `command`, `commandfor`,
++       `popovertarget`, `popovertargetaction`을 받습니다.
++   entry #Canvas   `<canvas>`: 스크립트로 다룰 수 있는 비트맵. 투명하므로 대체 콘텐츠를 담음
++       `width`와 `height`를 받습니다.
++   entry #Caption   `<caption>`: 표의 제목. 흐름 콘텐츠를 담으며 `<table>`의 첫 자식임
++   entry #Cite   `<cite>`: 작품의 제목. 구문 콘텐츠를 담음
++   entry #Code   `<code>`: 컴퓨터 코드 조각. 구문 콘텐츠를 담음
++   entry #Col   `<col>`: 표의 열. 빈 태그이며 `<colgroup>` 안에 오고, `span`으로 여러 열을 덮음
++   entry #Colgroup   `<colgroup>`: 열의 그룹. `<col>` 요소를 담음
++       자식 사이에는 공백만 올 수 있고(`Html.Mode.Whitespace`), 삽입 가능하므로 `<table>`
++       안에서 바로 만난 `<col>`은 이것을 얻습니다.
++   entry #Data   `<data>`: 기계가 읽을 수 있는 `value`를 지닌 콘텐츠. 구문 콘텐츠를 담음
++   entry #Datalist   `<datalist>`: `<input list=…>`에 미리 정의된 선택지. 구문 콘텐츠와 `<option>`을 담음
++   entry #Dd   `<dd>`: `<dl>` 안의 설명. 흐름 콘텐츠를 담으며 자동으로 닫힘
++   entry #Del   `<del>`: 삭제된 텍스트. 투명하며 `cite`와 `datetime`을 받음
++   entry #Details   `<details>`: 펼침 위젯. `<summary>` 다음에 흐름 콘텐츠가 옴
++       `open`과 `name`을 받으며, 후자는 여러 개를 묶어 배타적 아코디언을 만듭니다.
++   entry #Dfn   `<dfn>`: 용어를 정의하는 사례. 구문 콘텐츠를 담음
++   entry #Dialog   `<dialog>`: 대화 상자. 흐름 콘텐츠를 담으며 `open`과 `closedby`를 받음
++   entry #Div   `<div>`: 범용 컨테이너. 흐름 콘텐츠를 담음
++   entry #Dl   `<dl>`: 설명 목록. `<dt>`, `<dd>`, `<div>` 그룹을 담음
++       자식 사이에는 공백만 올 수 있으며, 자동으로 닫힙니다.
++   entry #Dt   `<dt>`: `<dl>` 안의 용어. 흐름 콘텐츠를 담으며 자동으로 닫힘
++   entry #Em   `<em>`: 강세 강조. 구문 콘텐츠를 담음
++   entry #Embed   `<embed>`: 외부 애플리케이션이나 대화형 콘텐츠. 빈 태그
++       `src`, `type`, `width`, `height`를 받습니다.
++   entry #Fieldset   `<fieldset>`: 폼 컨트롤의 그룹. 선택적인 `<legend>` 다음에 흐름 콘텐츠가 옴
++       `disabled`, `form`, `name`을 받습니다.
++   entry #Figcaption   `<figcaption>`: 그림의 캡션. 흐름 콘텐츠를 담음
++   entry #Figure   `<figure>`: 선택적인 `<figcaption>`을 지닌 자기 완결적 콘텐츠. 흐름 콘텐츠를 담음
++   entry #Footer   `<footer>`: 가장 가까운 조상 섹션의 바닥글. 흐름 콘텐츠를 담음
++   entry #Form   `<form>`: 폼. 흐름 콘텐츠를 담음
++       `action`, `method`, `enctype`, `accept-charset`(`acceptCharset`로), `autocomplete`,
++       `name`, `novalidate`, `target`을 받습니다.
++     entry .Method   `<form>`의 `method`의 값: `Post`, `Get` 또는 `Dialog`
++       detail
++           소문자로 표시됩니다. `method = Form.Method.Post.show`처럼 전달하되
++           `attributives.textAttributive`와 함께 씁니다. 이 열거형에는 `Attributive`가 없기 때문입니다.
++       entry .showable   값을 소문자 이름으로 렌더링함
++   entry #H1   `<h1>`: 첫째 단계의 제목. 구문 콘텐츠를 담음
++   entry #H2   `<h2>`: 둘째 단계의 제목. 구문 콘텐츠를 담음
++   entry #H3   `<h3>`: 셋째 단계의 제목. 구문 콘텐츠를 담음
++   entry #H4   `<h4>`: 넷째 단계의 제목. 구문 콘텐츠를 담음
++   entry #H5   `<h5>`: 다섯째 단계의 제목. 구문 콘텐츠를 담음
++   entry #H6   `<h6>`: 여섯째 단계의 제목. 구문 콘텐츠를 담음
++   entry #Head   `<head>`: 문서의 메타데이터. `#Metadata` 콘텐츠를 담음
++       자식 사이에는 공백만 올 수 있습니다. 자동으로 닫히고 삽입 가능하므로, 문서 첫머리에서
++       만난 `<title>`은 그 둘레에 `<head>`를 얻습니다.
++   entry #Header   `<header>`: 가장 가까운 조상 섹션의 머리 콘텐츠. 흐름 콘텐츠를 담으며 자동으로 닫힘
++   entry #Hgroup   `<hgroup>`: 부제목을 거느린 제목. `<p>`와 `<h1>`부터 `<h6>`까지를 담음
++   entry #Hr   `<hr>`: 주제의 전환. 빈 태그
++   entry #I   `<i>`: 다른 목소리의 텍스트. 구문 콘텐츠를 담음
++   entry #Iframe   `<iframe>`: 중첩된 브라우징 컨텍스트. 콘텐츠 없음
++       `src`, `srcdoc`, `name`, `sandbox`, `allow`, `allowfullscreen`, `width`, `height`,
++       `referrerpolicy`, `loading`을 받습니다. 자식을 허용하지 않지만 빈 요소는 아닙니다.
++       명세가 요구하는 끝 태그와 함께 `<iframe …></iframe>`으로 직렬화됩니다.
++     entry .Sandbox   `<iframe>`의 `sandbox`의 토큰
++       detail
++           `AllowForms`, `AllowPointerLock`, `AllowPopups`, `AllowPresentation`,
++           `AllowSameOrigin`, `AllowScripts`, `AllowTopNavigation`이며, 케밥 케이스로 표시됩니다
++           (`allow-forms`). 이 속성은 여러 토큰을 공백으로 구분하여 `Whatwg.Sandbox`로 받습니다.
++           이 열거형에는 `Attributive`가 없으므로, 리스트를 이어 붙여 텍스트로 전달합니다.
++       entry .showable   값을 케밥 케이스 이름으로 렌더링함
++   entry #Img   `<img>`: 이미지. 빈 태그
++       `src`, `alt`, `srcset`, `sizes`, `crossorigin`, `usemap`, `ismap`, `width`, `height`,
++       `referrerpolicy`, `decoding`, `loading`, `fetchpriority`를 받습니다. `alt`는
++       `img.alt`로, `width`는 `img.width`(`Optional[Int]`)로 `Unattributive`를 통해 다시
++       읽습니다.
+
+@ 0 1 0 0b72cedfc5ce16fe0b01d39d12821505
++     entry .Capture   `<input type="file">`의 `capture`의 값: `Environment` 또는 `User`
+
+% 1 1 0 0c5d121255950b4001839fe2d7e85bd1
+
+@ 0 3 0 00add16fb13d90b909b70665dc4b190a
++           소문자로 표시됩니다. WHATWG 어휘에는 `capture` 속성 given이 선언되어 있지 않으므로,
++           이 열거형은 현재 이름들의 어휘일 뿐입니다.
++       entry .showable   값을 소문자 이름으로 렌더링함
+
+@ 0 1 0 1de9b7d00311652c088e3e4f9b25548f
++     entry .HttpEquiv   `<meta>`의 `http-equiv`의 값: `ContentSecurityPolicy`, `ContentType`, `DefaultStyle` 또는 `Refresh`
+
+% 1 1 0 0c92c660440723d20e2e2aa6b75ffb95
+
+@ 0 3 0 0fb8b12042555f51169ea8a1e68e38fe
++           케밥 케이스로 표시됩니다(`content-security-policy`). `.show`로 전달하되
++           `attributives.textAttributive`와 함께 씁니다. 이 열거형에는 `Attributive`가 없기 때문입니다.
++       entry .showable   값을 케밥 케이스 이름으로 렌더링함
+
+@ 0 16 0 054da50e3073173d13611417df742c1a
++       `readonly`, `disabled`, `dirname`, `form`, `autocomplete`를 받습니다.
++     entry .Wrap   `<textarea>`의 `wrap`의 값: `Soft` 또는 `Hard`
++       detail
++           소문자로 표시됩니다. WHATWG 속성의 타입은 `Whatwg.Softness`이고 HTML 4 속성의 타입은
++           `Html4Transitional.Wrap`(임의의 텍스트)입니다. 이 열거형에는 `Attributive`가 없으므로
++           `.show`로 전달합니다.
++       entry .showable   값을 소문자 이름으로 렌더링함
++   entry #Tfoot   `<tfoot>`: 표의 바닥글 행. `<tr>`을 담고, 자동으로 닫히며, 사이에는 공백
++   entry #Th   `<th>`: 머리글 셀. 흐름 콘텐츠를 담고, 자동으로 닫히며 경계임
++       `colspan`, `rowspan`, `headers`, `scope`, `abbr`를 받습니다.
++   entry #Thead   `<thead>`: 표의 머리글 행. `<tr>`을 담고, 자동으로 닫히며, 사이에는 공백
++   entry #Time   `<time>`: 날짜나 시각. 구문 콘텐츠를 담으며 `datetime`이 기계용 형식을 제공함
++   entry #Title   `<title>`: 문서의 제목. 텍스트를 담으며 `<head>` 안에 옴
++       `Html.Mode.Rcdata`: `<title>a &amp; <b></title>`는 텍스트 `a & <b>`로 읽힙니다.
++   entry #Tr   `<tr>`: 표의 행. `<td>`와 `<th>`를 담고, 자동으로 닫히며 삽입 가능하고, 사이에는 공백
++   entry #Track   `<track>`: `<audio>`나 `<video>`의 시간 맞춤 텍스트 트랙. `kind`마다 미리 설정된 태그를 갖춘 빈 태그
+
+@ 0 1 0 192764fe7b28d18e1417311fa703576c
++     entry .Kind   `<track>`의 `kind`의 값: `Subtitles`, `Captions`, `Descriptions`, `Chapters` 또는 `Metadata`
+
+% 1 1 0 0797e3afb429560d1082da656c6c4c52
+
+@ 0 3 0 06709b35ff74444a10015ee48d66eb1e
++           소문자로 표시됩니다. 각각은 미리 설정된 태그(`Track.Captions`)이기도 하며, 보통은
++           그렇게 씁니다. 이 열거형에는 `Attributive`가 없습니다.
++       entry .showable   값을 소문자 이름으로 렌더링함

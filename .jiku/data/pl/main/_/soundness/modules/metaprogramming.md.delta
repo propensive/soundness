@@ -1,0 +1,44 @@
+jiku 2 language
+
+@ 0 1 0 00df217c341f739d1d8f28cac614b449
++ ### Rodzaj typu
+
+@ 0 3 0 1c75d9a9a906957003498fa19369fb0d
++ Typ, który ma wartości, taki jak `Text`, różni się od typu, któremu trzeba najpierw podać
++ argumenty, jak `List`, swoim _rodzajem_. `Type` może być dowolnego rodzaju, a `kind` mówi,
++ którego, jako `Kind`, którego kształty są wzorcami, tak jak kształty typu:
+
+% 2 1 0 116ea47c5360e75b07d7ebcb873456be
+
+% 3 1 0 1f6128af1e8f8fcf1f5b38a5a6a56e6c
+
+% 4 1 0 0611187a6efa86a70ae3c89905079a3e
+
+% 0 1 0 0c762efc91062755138a194b7dc8ace6
+
+% 0 1 0 0fe3a3d8853c865c1cfd1f40f39b12b1
+
+% 0 1 0 0b614ba129e7930904a60c9b50db4af6
+
+% 0 1 0 078c6741bab5477f1bf1f57682e5ab85
+
+% 0 1 0 128fca11b733060d0132e925c32c08d1
+
+% 2 1 0 1bb174b16a23f6d11ad97b0e0a988323
+
+% 3 1 0 1e070dd0583494a21b9223cbde190925
+
+@ 0 6 0 181ecb783efc601d04626ee265cdcd75
++ `Kind.Proper` to rodzaj typu, który ma wartości, zapisywany jako `*`.
++ `Kind.Constructor` ma `parameters` oraz `result`, czyli rodzaj jego aplikacji, a każdy
++ `Kind.Parameter` ma `name`, `variance` i własny `kind`, czyli rodzaj, którego musi być argument
++ dla niego: `List` jest więc pokazywany jako `[+A] =>> *`, `Function1` jako `[-T1, +R] =>> *`, a
++ `trait Chorus[stage[_]]` jako `[stage[_]] =>> *`. `Kind.Indefinite` to rodzaj typu, o którym
++ wiadomo tylko, że jest ograniczony przez `AnyKind`.
+
+@ 0 5 0 10f12fc84f103b020fd7fcc397e6781b
++ `Type.Applied` tworzy aplikację, nie sprawdzając jej. O to, czy dałoby się ją zapisać, pyta się
++ najpierw za pomocą `applicable`: `Type[List].applicable(Type[Text])` jest prawdą, a
++ `Type[List].applicable(Type[Option])` nie, ponieważ `Option` nie ma wartości, które mogłyby być elementami
++ listy. Rodzaj dopuszcza (`admits`) typ, który jest tego rodzaju, a jeden rodzaj jest `<:<` drugiego,
++ gdy każdy typ pierwszego jest typem drugiego, jak rodzaj konstruktora kowariantnego wobec inwariantnego.

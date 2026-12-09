@@ -1,0 +1,77 @@
+jiku 2 language
+
+% 0 1 0 1e582d8079b328ad0e5451134b140128
+
+@ 0 41 0 0ed46aed1d43011a0d1c5b706c707ef4
++   entry .apply   `Type[topic]`: bir değer olarak, `Lucid` olan bir tür parametresinin türü
++       Türün biçimini her örüntüden gizleyecek olan en dıştaki bir
++       `@scala.caps.internal.inferred` ek açıklaması kaldırılır. `Type(repr)`, yalnızca bir kısmı bu
++       sözcük dağarcığıyla yazılmış bir makro için bir `quotes.reflect.TypeRepr`'dan bir `Type`
++       yapar ve onu kaldırmaz.
++   entry .untyped   `Type.untyped[topic]`: aynı tür, ne olduğunu söylemeyen bir `Type` olarak
++       `value => result` gibi yakalayan bir tür için; böyle bir tür bir konu olamaz.
++   entry .typeFromQuoted   `topic`'in `Lucid` olduğu her yerde, given olarak bir `Type of topic`
++   entry .typeIsQuoted   bir `Type of topic`'in bir `scala.quoted.Type[topic]`'e dönüşümü
++   entry .quoted   yalnızca bir değer olarak tutulan bir tür için, `topic`'in `Lucid` olduğunun kanıtı
++   entry .tuple   öğeleri sırasıyla verilen türlerde olan bir demetin türü
++   entry .show   her adı tam olarak yazılmış hâliyle, yazılacağı biçimde tür
++       Aynı gösterilen iki tür aynı türdür.
++   entry .short   içindeki her adın kapsamda olduğu yerde yazılacağı biçimde tür
++   entry .dealias   bir takma adın yerine geçtiği tür
++   entry .widen   bir tekil türün değerinin türü
++   entry .simplified   aynı tür, derleyicinin yazabileceği en basit biçimde
++   entry .repr   hâlâ standart API'ye karşı yazılmış bir çağrılan için, bir `quotes.reflect.TypeRepr` olarak tür
++   entry .arguments   bu türde bir tür kurucusunun uygulandığı türler; tür bir uygulama değilse hiçbiri
++   entry .symbol   bir tür bir tanıma başvuruyorsa başvurduğu tanım: sınıfı ya da adlandırdığı takma ad
++   entry .termSymbol   bir tekil tür bir tanımın değerinin türüyse, o tanım
++   entry .classSymbol   varsa, takma adlarının ardından görülen, bir türün değerlerinin sınıfı
++   entry .companion   varsa, bir türün companion nesnesi
++   entry .methods   bu türdeki bir değerin sahip olduğu metotlar: sınıfının kendi metotları ve kalıttıkları
++   entry .memberType   bir üyenin bu türdeki bir değerde sahip olduğu tür
++       Üyenin bildirildiği tür; sınıfının parametrelerinin yerinde bu türün argümanlarıyla. Bir
++       metot için bu bir `Type.Method`'dur.
++   entry .baseType   genişlettiği bir sınıfın örneği olarak bu tür: `List[Text]` için `Iterable[Text]`
++   entry .typeMember   varsa, verilen addaki bir tür üyesinin bu türdeki bir değerde olduğu tür
++   entry .term   bir tekil türün türü olduğu terim, ona başvurulabildiği yerde
++   entry .singleton   bir türün tam olarak bir değeri olup olmadığı: kararlı bir yolun ya da bir sabitin türü
++   entry .kind   bir türün çeşidi, bir `Kind` olarak: değerleri olan bir tür için `*`, bir kurucu için ise parametreleri
++       Bir tür kurucusunun parametreleri, sınıfının parametreleri ya da bir tür lambdasının kendi
++       parametreleridir; soyut bir tür içinse birlikte bildirildiği parametrelerdir.
++   entry .applicable   bir tür kurucusunun verilen türlere uygulanmasının yazılıp yazılamayacağı
++       Sayıları parametrelerinin sayısı kadar olmalı, her biri parametresinin çeşidinden olmalı ve
++       parametresinin sınırları içinde kalmalıdır. `Type.Applied` denetlemez.
++   entry .Ref   adlandırılmış bir türe başvuran bir türün biçimi: `Type.Ref(name)`
++     entry .name   türün adı
++     entry .prefix   adın üyesi olduğu tür; yerel bir türde ya da bir tür parametresinde bu yoktur
++   entry .Applied   bir tür kurucusunu argümanlara uygulayan bir türün biçimi
+
+@ 0 1 0 101c669ea3f3ef680368d8515f309759
++ entry .Kind   bir türün çeşidi: değerleri mi olduğu, yoksa önce başka türleri argüman olarak mı aldığı
+
+% 1 1 0 085d4f79c432df3513888986d9a869b9
+
+@ 0 24 0 180fe88e01bdb20104cfe340c7f675d4
++       Ne derleyicide ne de standart API'de çeşitler bu hâliyle vardır. Bir `Kind`, derleyicinin o
++       çeşitten bir tür için kendi sınırlarıdır; bu yüzden bir parametrenin sınırları bir başkasına
++       başvurabilir. Bir `Type` için `kind`'ın verdiği şeydir.
++   entry .show   yazılacağı hâliyle çeşit: `*`, `[+A] =>> *`, `[stage[_]] =>> *` ya da `?`
++   entry .admits   bir türün bu çeşitten olup olmadığı
++   entry .<:<   bu çeşitten her türün bir başka çeşitten de bir tür olup olmadığı
++   entry .Proper   değerleri olan bir türün çeşidinin biçimi, `*`: `Kind.Proper(lower, upper)`
++       Sınırlar, sınırlı bir parametrenin çeşidi olmadıkça `Nothing` ve `Any`'dir.
++       `Kind.Proper()`, `*`'dır.
++     entry .lower   çeşidin her türünün üstünde olduğu tür
++     entry .upper   çeşidin her türünün altında olduğu tür
++   entry .Constructor   argüman alan bir türün çeşidinin biçimi: `Kind.Constructor(parameters, result)`
++     entry .parameters   bu çeşitten bir türün parametreleri
++     entry .arity   bu çeşitten bir türün aldığı argüman sayısı
++     entry .result   bu çeşitten bir türün, uygulandığındaki çeşidi
++   entry .Indefinite   yalnızca `AnyKind` ile sınırlandığı bilinen bir türün çeşidinin biçimi
++       Herhangi bir çeşitten bir tür bu çeşittendir.
++   entry .Parameter   bir tür kurucusunun, çeşidinde yer aldığı hâliyle bir parametresi
++     entry .name   parametrenin bildirildiği ad
++     entry .variance   kurucunun parametreyle nasıl değiştiği
++     entry .kind   parametre için verilen bir argümanın olması gereken çeşit
++   entry .Variance   bir tür kurucusunun parametrelerinden biriyle nasıl değiştiği
++       `Covariant`, `Invariant` ya da `Contravariant`; ya da `Bivariant`: bir tür lambdasının
++       gövdesinde kullanmadığı bir parametre için.

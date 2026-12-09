@@ -1,0 +1,77 @@
+jiku 2 language
+
+% 0 1 0 1e582d8079b328ad0e5451134b140128
+
+@ 0 41 0 0ed46aed1d43011a0d1c5b706c707ef4
++   entry .apply   `Type[topic]` : le type d'un paramètre de type `Lucid`, sous forme de valeur
++       Une annotation `@scala.caps.internal.inferred` la plus externe, qui cacherait la forme du
++       type à tout motif, est retirée. `Type(repr)` construit un `Type` à partir d'un
++       `quotes.reflect.TypeRepr`, pour une macro qui n'est écrite qu'en partie dans ce
++       vocabulaire, et ne la retire pas.
++   entry .untyped   `Type.untyped[topic]` : le même type, sous forme de `Type` qui ne dit pas ce qu'il est
++       Pour un type qui capture, comme `value => result`, qui ne peut pas être un sujet.
++   entry .typeFromQuoted   un `Type of topic` sous forme de given, partout où `topic` est `Lucid`
++   entry .typeIsQuoted   la conversion d'un `Type of topic` en un `scala.quoted.Type[topic]`
++   entry .quoted   la preuve que `topic` est `Lucid`, pour un type qui n'est tenu que sous forme de valeur
++   entry .tuple   le type d'un tuple dont les éléments ont les types donnés, dans l'ordre
++   entry .show   le type tel qu'il s'écrirait, avec chaque nom complet
++       Deux types qui s'affichent de la même façon sont le même type.
++   entry .short   le type tel qu'il s'écrirait là où chacun des noms qu'il contient est dans la portée
++   entry .dealias   le type que représente un alias
++   entry .widen   le type de la valeur d'un type singleton
++   entry .simplified   le même type, écrit aussi simplement que le compilateur le peut
++   entry .repr   le type sous forme de `quotes.reflect.TypeRepr`, pour un appelé encore écrit avec l'API standard
++   entry .arguments   les types auxquels un constructeur de type est appliqué dans ce type ; aucun, là où ce n'est pas une application
++   entry .symbol   la définition à laquelle un type fait référence, s'il fait référence à une définition : sa classe, ou l'alias qu'il nomme
++   entry .termSymbol   la définition dont un type singleton est le type de la valeur, s'il est celui de l'une d'elles
++   entry .classSymbol   la classe des valeurs d'un type, vue à travers ses alias, s'il en a une
++   entry .companion   l'objet compagnon d'un type, s'il en a un
++   entry .methods   les méthodes que possède une valeur de ce type, celles de sa classe et celles dont elle hérite
++   entry .memberType   le type qu'a un membre dans une valeur de ce type
++       Le type avec lequel il est déclaré, les arguments de ce type remplaçant les paramètres de
++       sa classe. Pour une méthode, c'est un `Type.Method`.
++   entry .baseType   ce type en tant qu'instance d'une classe qu'il étend : `Iterable[Text]`, pour `List[Text]`
++   entry .typeMember   le type qu'est un membre de type d'un nom donné dans une valeur de ce type, s'il en a un
++   entry .term   le terme dont un type singleton est le type, là où l'on peut y faire référence
++   entry .singleton   indique si un type a exactement une valeur : le type d'un chemin stable, ou d'un littéral
++   entry .kind   la sorte d'un type, sous forme de `Kind` : `*` pour un type qui a des valeurs, et les paramètres d'un constructeur
++       Les paramètres d'un constructeur de type sont ceux de sa classe, ou ceux, propres, d'un
++       lambda de type, ou, pour un type abstrait, ceux avec lesquels il est déclaré.
++   entry .applicable   si l'application d'un constructeur de type aux types donnés pourrait s'écrire
++       Ils doivent être aussi nombreux que ses paramètres, chacun de la sorte de son paramètre, et
++       chacun dans les bornes de son paramètre. `Type.Applied` ne vérifie pas.
++   entry .Ref   la forme d'un type qui fait référence à un type nommé : `Type.Ref(name)`
++     entry .name   le nom du type
++     entry .prefix   le type dont le nom est un membre, qu'un type local ou un paramètre de type n'a pas
++   entry .Applied   la forme d'un type qui applique un constructeur de type à des arguments
+
+@ 0 1 0 101c669ea3f3ef680368d8515f309759
++ entry .Kind   la sorte d'un type : s'il a des valeurs, ou s'il prend d'abord d'autres types en arguments
+
+% 1 1 0 085d4f79c432df3513888986d9a869b9
+
+@ 0 24 0 180fe88e01bdb20104cfe340c7f675d4
++       Ni le compilateur ni l'API standard n'ont de sortes en tant que telles. Un `Kind`, ce sont
++       les bornes mêmes du compilateur pour un type de cette sorte : les bornes d'un paramètre
++       peuvent donc faire référence à un autre. C'est ce que `kind` donne pour un `Type`.
++   entry .show   la sorte telle qu'elle s'écrirait : `*`, `[+A] =>> *`, `[stage[_]] =>> *`, ou `?`
++   entry .admits   si un type est de cette sorte
++   entry .<:<   si tout type de cette sorte est un type d'une autre
++   entry .Proper   la forme de la sorte d'un type qui a des valeurs, `*` : `Kind.Proper(lower, upper)`
++       Les bornes sont `Nothing` et `Any`, sauf s'il s'agit de la sorte d'un paramètre borné.
++       `Kind.Proper()` est `*`.
++     entry .lower   le type au-dessus duquel se trouve tout type de la sorte
++     entry .upper   le type au-dessous duquel se trouve tout type de la sorte
++   entry .Constructor   la forme de la sorte d'un type qui prend des arguments : `Kind.Constructor(parameters, result)`
++     entry .parameters   les paramètres d'un type de la sorte
++     entry .arity   le nombre d'arguments que prend un type de la sorte
++     entry .result   la sorte d'un type de cette sorte, une fois appliqué
++   entry .Indefinite   la forme de la sorte d'un type dont on sait seulement qu'il est borné par `AnyKind`
++       Un type de n'importe quelle sorte est de celle-ci.
++   entry .Parameter   un paramètre d'un constructeur de type, tel que sa sorte le décrit
++     entry .name   le nom avec lequel le paramètre a été déclaré
++     entry .variance   la façon dont le constructeur varie avec le paramètre
++     entry .kind   la sorte dont doit être un argument destiné au paramètre
++   entry .Variance   la façon dont un constructeur de type varie avec l'un de ses paramètres
++       `Covariant`, `Invariant` ou `Contravariant` ; ou `Bivariant`, pour un paramètre qu'un
++       lambda de type n'utilise pas dans son corps.

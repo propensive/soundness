@@ -1,0 +1,44 @@
+jiku 2 language
+
+@ 0 1 0 00df217c341f739d1d8f28cac614b449
++ ### 型のカインド
+
+@ 0 3 0 1c75d9a9a906957003498fa19369fb0d
++ `Text` のように値を持つ型は、先に引数を与えなければならない
++ `List` のような型とは、_カインド_ が異なる。`Type` は任意のカインドでありえ、`kind` がそれを
++ `Kind` として答える。その形は、型の形と同じくパターンである。
+
+% 2 1 0 116ea47c5360e75b07d7ebcb873456be
+
+% 3 1 0 1f6128af1e8f8fcf1f5b38a5a6a56e6c
+
+% 4 1 0 0611187a6efa86a70ae3c89905079a3e
+
+% 0 1 0 0c762efc91062755138a194b7dc8ace6
+
+% 0 1 0 0fe3a3d8853c865c1cfd1f40f39b12b1
+
+% 0 1 0 0b614ba129e7930904a60c9b50db4af6
+
+% 0 1 0 078c6741bab5477f1bf1f57682e5ab85
+
+% 0 1 0 128fca11b733060d0132e925c32c08d1
+
+% 2 1 0 1bb174b16a23f6d11ad97b0e0a988323
+
+% 3 1 0 1e070dd0583494a21b9223cbde190925
+
+@ 0 6 0 181ecb783efc601d04626ee265cdcd75
++ `Kind.Proper` は値を持つ型のカインドで、`*` と書く。
++ `Kind.Constructor` は `parameters` と、その適用のカインドである `result` を持ち、
++ 各 `Kind.Parameter` は `name`、`variance`、そしてそれ自身の `kind`、つまり引数が属すべきカインドを持つ。
++ したがって `List` は `[+A] =>> *`、`Function1` は `[-T1, +R] =>> *`、
++ `trait Chorus[stage[_]]` は `[stage[_]] =>> *` と表示される。`Kind.Indefinite` は、
++ `AnyKind` で抑えられていることしかわからない型のカインドである。
+
+@ 0 5 0 10f12fc84f103b020fd7fcc397e6781b
++ `Type.Applied` は、検査なしに適用を作る。それが書くことのできる適用であるかどうかは、
++ 先に `applicable` で問う。`Type[List].applicable(Type[Text])` は真であり、
++ `Type[List].applicable(Type[Option])` は真ではない。`Option` はリストの要素となる値を
++ 持たないからである。カインドはそれに属する型を `admits` し、あるカインドが別のカインドに対して `<:<` であるのは、
++ 前者のすべての型が後者の型でもあるときで、共変なコンストラクターのカインドは非変なコンストラクターのカインドに対してそうである。

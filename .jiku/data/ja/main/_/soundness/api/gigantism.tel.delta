@@ -1,0 +1,75 @@
+jiku 2 language
+
+% 0 1 0 1e582d8079b328ad0e5451134b140128
+
+@ 0 41 0 0ed46aed1d43011a0d1c5b706c707ef4
++   entry .apply   `Type[topic]`：`Lucid` である型パラメーターの型を、値として
++       最も外側の `@scala.caps.internal.inferred` 注釈は、型の形をあらゆるパターンから隠してしまうので、取り除かれる。
++       `Type(repr)` は `quotes.reflect.TypeRepr` から `Type` を作る。一部だけがこの語彙で書かれたマクロのためのものであり、注釈は取り除かない。
++   entry .untyped   `Type.untyped[topic]`：同じ型を、それが何であるかを述べない `Type` として
++       `value => result` のように、キャプチャを持ち、トピックにはなれない型のためのものである。
++   entry .typeFromQuoted   `topic` が `Lucid` であるあらゆる場所で、given としての `Type of topic`
++   entry .typeIsQuoted   `Type of topic` から `scala.quoted.Type[topic]` への変換
++   entry .quoted   値としてのみ保持されている型について、`topic` が `Lucid` であるという証拠
++   entry .tuple   要素が与えられた型を順に持つタプルの型
++   entry .show   すべての名前を完全に書いた、書かれるとおりの型
++       同じように表示される二つの型は同じ型である。
++   entry .short   その中のすべての名前がスコープにある場所で書かれるとおりの型
++   entry .dealias   エイリアスが表す型
++   entry .widen   シングルトン型の値の型
++   entry .simplified   コンパイラにできる限り単純に書いた、同じ型
++   entry .repr   `quotes.reflect.TypeRepr` としての型。まだ標準の API に対して書かれている呼び出し先のためのもの
++   entry .arguments   この型で型コンストラクターが適用されている型。適用でなければ何もない
++   entry .symbol   型が参照する定義。参照している場合：そのクラス、またはそれが名指すエイリアス
++   entry .termSymbol   シングルトン型がその値の型であるような定義。そうである場合
++   entry .classSymbol   エイリアスを通して見た、型の値のクラス。ある場合
++   entry .companion   型のコンパニオンオブジェクト。ある場合
++   entry .methods   この型の値が持つメソッド。そのクラス自身のものと、継承したもの
++   entry .memberType   この型の値においてメンバーが持つ型
++       宣言された型の、そのクラスのパラメーターをこの型の引数で置き換えたものである。
++       メソッドの場合は `Type.Method` である。
++   entry .baseType   この型を、それが拡張するクラスのインスタンスとして見たもの：`List[Text]` に対する `Iterable[Text]`
++   entry .typeMember   与えられた名前の型メンバーが、この型の値において表す型。ある場合
++   entry .term   シングルトン型がその型であるような項。参照できる場合
++   entry .singleton   型がちょうど一つの値を持つかどうか：安定したパスの型、またはリテラルの型
++   entry .kind   型のカインド。`Kind` として：値を持つ型なら `*`、コンストラクターならそのパラメーター
++       型コンストラクターのパラメーターは、そのクラスのパラメーターか、型ラムダ自身のパラメーターか、
++       抽象型の場合は、それが宣言されたときのパラメーターである。
++   entry .applicable   型コンストラクターを与えられた型に適用したものが書けるかどうか
++       型の数はパラメーターの数と同じで、それぞれが対応するパラメーターのカインドに属し、かつ
++       そのパラメーターの境界の内になければならない。`Type.Applied` は検査しない。
++   entry .Ref   名前付きの型を参照する型の形：`Type.Ref(name)`
++     entry .name   型の名前
++     entry .prefix   その名前がメンバーである型。ローカルな型や型パラメーターにはない
++   entry .Applied   型コンストラクターを引数に適用する型の形
+
+@ 0 1 0 101c669ea3f3ef680368d8515f309759
++ entry .Kind   型のカインド：値を持つか、先に他の型を引数として取るか
+
+% 1 1 0 085d4f79c432df3513888986d9a869b9
+
+@ 0 24 0 180fe88e01bdb20104cfe340c7f675d4
++       コンパイラにも標準の API にも、カインドそのものはない。`Kind` は、そのカインドの型に対する
++       コンパイラ自身の境界であり、したがってあるパラメーターの境界が別のパラメーターを参照してよい。
++       `Type` に対して `kind` が与えるものである。
++   entry .show   書かれるとおりのカインド：`*`、`[+A] =>> *`、`[stage[_]] =>> *`、または `?`
++   entry .admits   型がこのカインドに属するかどうか
++   entry .<:<   このカインドのすべての型が別のカインドの型であるかどうか
++   entry .Proper   値を持つ型のカインド `*` の形：`Kind.Proper(lower, upper)`
++       境界は、境界のあるパラメーターのカインドでないかぎり、`Nothing` と `Any` である。
++       `Kind.Proper()` は `*` である。
++     entry .lower   このカインドのすべての型がその上にある型
++     entry .upper   このカインドのすべての型がその下にある型
++   entry .Constructor   引数を取る型のカインドの形：`Kind.Constructor(parameters, result)`
++     entry .parameters   このカインドの型のパラメーター
++     entry .arity   このカインドの型が取る引数の数
++     entry .result   このカインドの型を適用したもののカインド
++   entry .Indefinite   `AnyKind` で抑えられていることしかわからない型のカインドの形
++       どのカインドの型も、このカインドに属する。
++   entry .Parameter   型コンストラクターのパラメーター。そのカインドが持つとおりの
++     entry .name   パラメーターが宣言されたときの名前
++     entry .variance   コンストラクターがそのパラメーターに関してどう変化するか
++     entry .kind   そのパラメーターへの引数が属さなければならないカインド
++   entry .Variance   型コンストラクターがそのパラメーターの一つに関してどう変化するか
++       `Covariant`、`Invariant`、`Contravariant` のいずれか。または `Bivariant` で、これは
++       型ラムダが本体で使わないパラメーターに対するものである。

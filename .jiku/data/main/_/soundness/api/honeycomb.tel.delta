@@ -1,12 +1,5 @@
 jiku 2 release
 
-@ 1 0 0 16c7d8f7fb2bdcb4179bdf565e77b771
-+     entry .Method   the values of a `<form>`'s `method`: `Post`, `Get` or `Dialog`
-+       detail
-+           Shown lowercase. Passed as `method = Form.Method.Post.show` with
-+           `attributives.textAttributive`, since the enum has no `Attributive`.
-+       entry .showable   renders a value as its lowercase name
-
 @ 0 1 0 0bfb0ffc3fd8860909814c405d2beea0
 +       The `Meta.HttpEquiv` enum has the four directives, passed as `.show`.
 
@@ -27,6 +20,13 @@ jiku 2 release
 +       detail
 +           Shown lowercase. Each is also a preset tag (`Area.Rect`), which is the usual way
 +           to write one; the enum has no `Attributive`.
++       entry .showable   renders a value as its lowercase name
+
+@ 1 0 0 091c601e0b9faaec038f30e0ce27dc10
++     entry .Method   the values of a `<form>`'s `method`: `Post`, `Get` or `Dialog`
++       detail
++           Shown lowercase. Passed as `method = Form.Method.Post.show` with
++           `attributives.textAttributive`, since the enum has no `Attributive`.
 +       entry .showable   renders a value as its lowercase name
 
 @ 1 0 0 17797eaa41683e0003362194a6aef587

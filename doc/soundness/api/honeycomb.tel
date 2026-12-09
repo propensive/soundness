@@ -644,11 +644,6 @@ entry .Html   an HTML value: one node or a sequence of nodes, typed by tag, cont
   entry #Transport   what the value may contain, as a union of tag names
       `"li"` for a `<ul>`, `Phrasing` for a `<p>`, `"head" | "body"` for `<html>`.
   entry #Form   the `Dom` the value conforms to: `Whatwg` or `Html4Transitional`
-    entry .Method   the values of a `<form>`'s `method`: `Post`, `Get` or `Dialog`
-      detail
-          Shown lowercase. Passed as `method = Form.Method.Post.show` with
-          `attributives.textAttributive`, since the enum has no `Attributive`.
-      entry .showable   renders a value as its lowercase name
   entry #Metadata   `Html.Provenance`, what a `Document[Html]` carries beside its root
   entry #Chunks   `Text`: a document of HTML streams as text
   entry #/   `html / tag`: the child elements with that tag, as a fragment typed by the tag
@@ -1536,6 +1531,11 @@ entry .Whatwg   the WHATWG HTML Living Standard: its tags as a `Dom` value, and 
   entry #Form   `<form>`: a form, over flow content
       Takes `action`, `method`, `enctype`, `accept-charset` (as `acceptCharset`),
       `autocomplete`, `name`, `novalidate` and `target`.
+    entry .Method   the values of a `<form>`'s `method`: `Post`, `Get` or `Dialog`
+      detail
+          Shown lowercase. Passed as `method = Form.Method.Post.show` with
+          `attributives.textAttributive`, since the enum has no `Attributive`.
+      entry .showable   renders a value as its lowercase name
   entry #H1   `<h1>`: a heading of the first rank, over phrasing content
   entry #H2   `<h2>`: a heading of the second rank, over phrasing content
   entry #H3   `<h3>`: a heading of the third rank, over phrasing content

@@ -1,0 +1,77 @@
+jiku 2 language
+
+% 0 1 0 1e582d8079b328ad0e5451134b140128
+
+@ 0 41 0 0ed46aed1d43011a0d1c5b706c707ef4
++   entry .apply   `Type[topic]`: der Typ eines `Lucid`-Typparameters, als Wert
++       Eine äußerste Annotation `@scala.caps.internal.inferred`, die die Form des Typs vor
++       jedem Muster verbergen würde, wird entfernt. `Type(repr)` macht aus einem
++       `quotes.reflect.TypeRepr` einen `Type`, für ein Makro, das nur teilweise in diesem
++       Vokabular geschrieben ist, und entfernt sie nicht.
++   entry .untyped   `Type.untyped[topic]`: derselbe Typ, als `Type`, der nicht sagt, was er ist
++       Für einen Typ, der erfasst, etwa `value => result`, und daher kein Thema sein kann.
++   entry .typeFromQuoted   ein `Type of topic` als Given, überall dort, wo `topic` `Lucid` ist
++   entry .typeIsQuoted   die Umwandlung eines `Type of topic` in einen `scala.quoted.Type[topic]`
++   entry .quoted   der Nachweis, dass `topic` `Lucid` ist, für einen Typ, der nur als Wert gehalten wird
++   entry .tuple   der Typ eines Tupels, dessen Elemente die gegebenen Typen haben, in Reihenfolge
++   entry .show   der Typ, wie er geschrieben würde, mit jedem Namen voll ausgeschrieben
++       Zwei Typen, die gleich dargestellt werden, sind derselbe Typ.
++   entry .short   der Typ, wie er dort geschrieben würde, wo jeder Name darin im Geltungsbereich ist
++   entry .dealias   der Typ, für den ein Alias steht
++   entry .widen   der Typ des Werts eines Singleton-Typs
++   entry .simplified   derselbe Typ, so einfach geschrieben, wie der Compiler es vermag
++   entry .repr   der Typ als `quotes.reflect.TypeRepr`, für einen Aufgerufenen, der noch gegen die Standard-API geschrieben ist
++   entry .arguments   die Typen, auf die ein Typkonstruktor in diesem Typ angewendet wird; keine, wo er keine Anwendung ist
++   entry .symbol   die Definition, auf die sich ein Typ bezieht, falls er sich auf eine bezieht: seine Klasse oder der Alias, den er nennt
++   entry .termSymbol   die Definition, deren Wert ein Singleton-Typ als Typ hat, falls er der Typ des Werts einer solchen ist
++   entry .classSymbol   die Klasse der Werte eines Typs, durch seine Aliase hindurch gesehen, falls er eine hat
++   entry .companion   das Begleitobjekt eines Typs, falls er eines hat
++   entry .methods   die Methoden, die ein Wert dieses Typs hat, die eigenen seiner Klasse und die geerbten
++   entry .memberType   der Typ, den ein Member in einem Wert dieses Typs hat
++       Der Typ, mit dem es deklariert ist, mit den Argumenten dieses Typs an Stelle der
++       Parameter seiner Klasse. Für eine Methode ist es ein `Type.Method`.
++   entry .baseType   dieser Typ als Instanz einer Klasse, die er erweitert: `Iterable[Text]` für `List[Text]`
++   entry .typeMember   der Typ, der ein Typ-Member eines gegebenen Namens in einem Wert dieses Typs ist, falls er eines hat
++   entry .term   der Term, dessen Typ ein Singleton-Typ ist, wo sich auf ihn verweisen lässt
++   entry .singleton   ob ein Typ genau einen Wert hat: der Typ eines stabilen Pfads oder eines Literals
++   entry .kind   der Kind eines Typs, als `Kind`: `*` für einen Typ, der Werte hat, und die Parameter eines Konstruktors
++       Die Parameter eines Typkonstruktors sind die seiner Klasse oder die eigenen eines
++       Typ-Lambdas oder, bei einem abstrakten Typ, die, mit denen er deklariert ist.
++   entry .applicable   ob sich die Anwendung eines Typkonstruktors auf die gegebenen Typen schreiben ließe
++       Es müssen so viele sein wie seine Parameter, jeder vom Kind seines Parameters und jeder
++       innerhalb der Schranken seines Parameters. `Type.Applied` prüft das nicht.
++   entry .Ref   die Form eines Typs, der sich auf einen benannten Typ bezieht: `Type.Ref(name)`
++     entry .name   der Name des Typs
++     entry .prefix   der Typ, dessen Member der Name ist, den ein lokaler Typ oder ein Typparameter nicht hat
++   entry .Applied   die Form eines Typs, der einen Typkonstruktor auf Argumente anwendet
+
+@ 0 1 0 101c669ea3f3ef680368d8515f309759
++ entry .Kind   der Kind eines Typs: ob er Werte hat oder erst andere Typen als Argumente nimmt
+
+% 1 1 0 085d4f79c432df3513888986d9a869b9
+
+@ 0 24 0 180fe88e01bdb20104cfe340c7f675d4
++       Weder der Compiler noch die Standard-API kennt Kinds als solche. Ein `Kind` sind die eigenen
++       Schranken des Compilers für einen Typ dieses Kinds, sodass die Schranken eines Parameters auf
++       einen anderen verweisen können. Er ist das, was `kind` für einen `Type` liefert.
++   entry .show   der Kind, wie er geschrieben würde: `*`, `[+A] =>> *`, `[stage[_]] =>> *` oder `?`
++   entry .admits   ob ein Typ von diesem Kind ist
++   entry .<:<   ob jeder Typ dieses Kinds ein Typ eines anderen ist
++   entry .Proper   die Form des Kinds eines Typs, der Werte hat, `*`: `Kind.Proper(lower, upper)`
++       Die Schranken sind `Nothing` und `Any`, sofern er nicht der Kind eines beschränkten
++       Parameters ist. `Kind.Proper()` ist `*`.
++     entry .lower   der Typ, über dem jeder Typ des Kinds liegt
++     entry .upper   der Typ, unter dem jeder Typ des Kinds liegt
++   entry .Constructor   die Form des Kinds eines Typs, der Argumente nimmt: `Kind.Constructor(parameters, result)`
++     entry .parameters   die Parameter eines Typs des Kinds
++     entry .arity   die Anzahl der Argumente, die ein Typ des Kinds nimmt
++     entry .result   der Kind eines Typs dieses Kinds, angewendet
++   entry .Indefinite   die Form des Kinds eines Typs, von dem nur bekannt ist, dass er durch `AnyKind` beschränkt ist
++       Ein Typ von jedem Kind ist von diesem.
++   entry .Parameter   ein Parameter eines Typkonstruktors, wie sein Kind ihn hat
++     entry .name   der Name, mit dem der Parameter deklariert wurde
++     entry .variance   wie der Konstruktor mit dem Parameter variiert
++     entry .kind   der Kind, von dem ein Argument für den Parameter sein muss
++   entry .Variance   wie ein Typkonstruktor mit einem seiner Parameter variiert
++       `Covariant`, `Invariant` oder `Contravariant`; oder `Bivariant`, für einen Parameter, den
++       ein Typ-Lambda in seinem Rumpf nicht verwendet.

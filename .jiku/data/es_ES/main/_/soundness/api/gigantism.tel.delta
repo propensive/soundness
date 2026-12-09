@@ -1,0 +1,77 @@
+jiku 2 language
+
+% 0 1 0 1e582d8079b328ad0e5451134b140128
+
+@ 0 41 0 0ed46aed1d43011a0d1c5b706c707ef4
++   entry .apply   `Type[topic]`: el tipo de un parámetro de tipo `Lucid`, como un valor
++       Se elimina una anotación `@scala.caps.internal.inferred` exterior, que ocultaría la
++       forma del tipo a todo patrón. `Type(repr)` construye un `Type` a partir de un
++       `quotes.reflect.TypeRepr`, para una macro que solo está escrita en parte en este
++       vocabulario, y no la elimina.
++   entry .untyped   `Type.untyped[topic]`: el mismo tipo, como un `Type` que no dice cuál es
++       Para un tipo que captura, como `value => result`, que no puede ser un topic.
++   entry .typeFromQuoted   un `Type of topic` como given, allí donde `topic` es `Lucid`
++   entry .typeIsQuoted   la conversión de un `Type of topic` en un `scala.quoted.Type[topic]`
++   entry .quoted   la evidencia de que `topic` es `Lucid`, para un tipo que solo se tiene como valor
++   entry .tuple   el tipo de una tupla cuyos elementos tienen los tipos dados, en orden
++   entry .show   el tipo tal como se escribiría, con cada nombre completo
++       Dos tipos que se muestran igual son el mismo tipo.
++   entry .short   el tipo tal como se escribiría allí donde todos los nombres que contiene están en el ámbito
++   entry .dealias   el tipo que representa un alias
++   entry .widen   el tipo del valor de un tipo singleton
++   entry .simplified   el mismo tipo, escrito tan sencillamente como puede el compilador
++   entry .repr   el tipo como un `quotes.reflect.TypeRepr`, para un destinatario aún escrito contra la API estándar
++   entry .arguments   los tipos a los que se aplica un constructor de tipos en este tipo; ninguno, donde no es una aplicación
++   entry .symbol   la definición a la que hace referencia un tipo, si hace referencia a una: su clase, o el alias que nombra
++   entry .termSymbol   la definición de cuyo valor es tipo un tipo singleton, si lo es de alguna
++   entry .classSymbol   la clase de los valores de un tipo, vista a través de sus alias, si la tiene
++   entry .companion   el objeto compañero de un tipo, si lo tiene
++   entry .methods   los métodos que tiene un valor de este tipo, los propios de su clase y los que hereda
++   entry .memberType   el tipo que tiene un miembro en un valor de este tipo
++       El tipo con el que se declara, con los argumentos de este tipo en lugar de los parámetros
++       de su clase. Para un método es un `Type.Method`.
++   entry .baseType   este tipo como instancia de una clase que extiende: `Iterable[Text]`, para `List[Text]`
++   entry .typeMember   el tipo que es un miembro de tipo con un nombre dado en un valor de este tipo, si lo tiene
++   entry .term   el término del que un tipo singleton es el tipo, allí donde puede hacerse referencia a él
++   entry .singleton   si un tipo tiene exactamente un valor: el tipo de una ruta estable, o de un literal
++   entry .kind   el género de un tipo, como un `Kind`: `*` para un tipo que tiene valores, y los parámetros de un constructor
++       Los parámetros de un constructor de tipos son los de su clase, o los propios de una lambda de
++       tipos, o, para un tipo abstracto, aquellos con los que se declara.
++   entry .applicable   si podría escribirse la aplicación de un constructor de tipos a los tipos dados
++       Deben ser tantos como sus parámetros, cada uno del género de su parámetro, y cada uno dentro
++       de las cotas de su parámetro. `Type.Applied` no lo comprueba.
++   entry .Ref   la forma de un tipo que hace referencia a un tipo con nombre: `Type.Ref(name)`
++     entry .name   el nombre del tipo
++     entry .prefix   el tipo del que el nombre es miembro, que un tipo local o un parámetro de tipo no tiene
++   entry .Applied   la forma de un tipo que aplica un constructor de tipos a unos argumentos
+
+@ 0 1 0 101c669ea3f3ef680368d8515f309759
++ entry .Kind   el género de un tipo: si tiene valores, o si antes toma otros tipos como argumentos
+
+% 1 1 0 085d4f79c432df3513888986d9a869b9
+
+@ 0 24 0 180fe88e01bdb20104cfe340c7f675d4
++       Ni el compilador ni la API estándar tienen géneros como tales. Un `Kind` son las cotas propias
++       del compilador para un tipo de ese género, de modo que las cotas de un parámetro pueden
++       referirse a otro. Es lo que `kind` da para un `Type`.
++   entry .show   el género tal como se escribiría: `*`, `[+A] =>> *`, `[stage[_]] =>> *` o `?`
++   entry .admits   si un tipo es de este género
++   entry .<:<   si todo tipo de este género es un tipo de otro
++   entry .Proper   la forma del género de un tipo que tiene valores, `*`: `Kind.Proper(lower, upper)`
++       Las cotas son `Nothing` y `Any` salvo que sea el género de un parámetro acotado.
++       `Kind.Proper()` es `*`.
++     entry .lower   el tipo por encima del cual está todo tipo del género
++     entry .upper   el tipo por debajo del cual está todo tipo del género
++   entry .Constructor   la forma del género de un tipo que toma argumentos: `Kind.Constructor(parameters, result)`
++     entry .parameters   los parámetros de un tipo del género
++     entry .arity   el número de argumentos que toma un tipo del género
++     entry .result   el género de un tipo de este género, una vez aplicado
++   entry .Indefinite   la forma del género de un tipo del que solo se sabe que está acotado por `AnyKind`
++       Un tipo de cualquier género es de este.
++   entry .Parameter   un parámetro de un constructor de tipos, tal como lo tiene su género
++     entry .name   el nombre con el que se declaró el parámetro
++     entry .variance   cómo varía el constructor con el parámetro
++     entry .kind   el género del que debe ser un argumento para el parámetro
++   entry .Variance   cómo varía un constructor de tipos con uno de sus parámetros
++       `Covariant`, `Invariant` o `Contravariant`; o `Bivariant`, para un parámetro que una
++       lambda de tipos no usa en su cuerpo.
