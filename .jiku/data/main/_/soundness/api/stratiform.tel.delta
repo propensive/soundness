@@ -1,0 +1,6 @@
+jiku 2 release
+
+@ 0 2 0 0e40cf4f403b04121ad841b3ea5e7187
+
+@ 1 0 0 08db43ea7e5f107f080ab3ff1d575e63
++     entry .Absent   a member which is not there

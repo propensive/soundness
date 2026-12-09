@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 2 0 12960d634a17ffc61290d6c3fbc6996f
++       entry .Missing   the flag was required but absent: _the required flag `--name` was not specified_
