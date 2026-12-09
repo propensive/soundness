@@ -1,7 +1,0 @@
-jiku 2 release
-
-@ 0 1 0 062af12bcffcfac91b0d1d918b07c9ae
-+ This document defines the canonical meanings of named factory and initialization
-
-@ 0 1 0 1aa245e4d634572c1a5be8f9b6ebdabd
-+ Used only as an instance method that narrows a type to a phantom-parameterized

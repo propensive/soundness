@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 5 0 11f8270e670b5c6f18dd5b6660e05103
++ Этот документ определяет канонические значения именованных фабричных методов и методов
++ инициализации, которые единообразно используются во всей кодовой базе. О том, *почему* имена
++ выбраны так, как выбраны, — методы, образующие фразы, параметры типов длиной в слово и
++ уникальность во всём пространстве имён, — см. [именование](../philosophy/naming.md) и
++ [изящную прозу](../philosophy/elegant-prose.md).
+
+! Used only as an instance method that narrows a type to a phantom-parameterized
+! form `X of Y`. The body is always a cast (`asInstanceOf`), and the return type
+! is literally `this.type of topic`. These methods are private to their
+! respective packages.
+@ 0 4 0 0484e717210618ea092088ebe3303f15
++ Используется только как метод экземпляра, который сужает тип до фантомно параметризованной
++ формы `X of Y`. Тело — всегда приведение (`asInstanceOf`), а возвращаемый тип — буквально
++ `this.type of topic`. Эти методы приватны для своих пакетов.

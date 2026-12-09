@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 5 0 11f8270e670b5c6f18dd5b6660e05103
++ 이 문서는 코드베이스 전체에서 일관되게 쓰이는, 이름 있는 팩토리 메서드와 초기화 메서드의 표준 의미를
++ 정합니다. 이름을 *왜* 그렇게 짓는지(구를 이루는 메서드, 단어 길이의 타입 매개변수, 네임스페이스 전체에서의
++ 유일성)는 [명명](../philosophy/naming.md)과 [우아한 산문](../philosophy/elegant-prose.md)을
++ 참고하십시오.
+
+! Used only as an instance method that narrows a type to a phantom-parameterized
+! form `X of Y`. The body is always a cast (`asInstanceOf`), and the return type
+! is literally `this.type of topic`. These methods are private to their
+! respective packages.
+@ 0 4 0 0484e717210618ea092088ebe3303f15
++ 타입을 팬텀 매개변수가 붙은 형태 `X of Y`로 좁히는 인스턴스 메서드로만 쓰입니다. 본문은 언제나
++ 캐스트(`asInstanceOf`)이며, 반환 타입은 문자 그대로 `this.type of topic`입니다. 이 메서드들은 각자의
++ 패키지에 비공개입니다.

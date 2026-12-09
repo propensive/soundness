@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 016bc9640742163413817053e1f0b2d3
++ line — and its verdict is keyed by a digest of its normalized text, so a definition is judged
+
+@ 0 1 0 1ffb9403d080847117476003183061b3
++ row  `Universal.cast` to reach a stdlib collection  `stdlib` on the collection, as `List.stdlib`
+
+@ 0 1 0 04214ae8929ab5470786a3eccae258b2
++ Array.unsafeJvm(…) Universal.cast[…]

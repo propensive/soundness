@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 5 0 11f8270e670b5c6f18dd5b6660e05103
++ Questo documento definisce i significati canonici dei metodi factory e di inizializzazione con
++ nome usati in modo coerente in tutto il codice. Per il *perché* i nomi sono scelti come sono —
++ metodi che formano frasi, parametri di tipo lunghi una parola e unicità nell'intero namespace —
++ vedi [denominazione](../philosophy/naming.md) e [prosa elegante](../philosophy/elegant-prose.md).
+
+! Used only as an instance method that narrows a type to a phantom-parameterized
+! form `X of Y`. The body is always a cast (`asInstanceOf`), and the return type
+! is literally `this.type of topic`. These methods are private to their
+! respective packages.
+@ 0 4 0 0484e717210618ea092088ebe3303f15
++ Si usa solo come metodo d'istanza che restringe un tipo a una forma `X of Y` parametrizzata da un
++ fantasma. Il corpo è sempre un cast (`asInstanceOf`), e il tipo di ritorno è letteralmente
++ `this.type of topic`. Questi metodi sono privati nei rispettivi package.

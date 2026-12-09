@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 5 0 11f8270e670b5c6f18dd5b6660e05103
++ Bu belge, kod tabanı genelinde tutarlı biçimde kullanılan adlandırılmış fabrika ve ilklendirme
++ metotlarının kanonik anlamlarını tanımlar. Adların *neden* oldukları gibi seçildiği için —
++ öbek oluşturan metotlar, sözcük uzunluğunda tür parametreleri ve tüm ad alanı genelinde
++ benzersizlik — [adlandırma](../philosophy/naming.md) ve
++ [zarif düz yazı](../philosophy/elegant-prose.md) belgelerine bakın.
+
+! Used only as an instance method that narrows a type to a phantom-parameterized
+! form `X of Y`. The body is always a cast (`asInstanceOf`), and the return type
+! is literally `this.type of topic`. These methods are private to their
+! respective packages.
+@ 0 4 0 0484e717210618ea092088ebe3303f15
++ Yalnızca bir türü hayali parametreli `X of Y` biçimine daraltan bir örnek metodu olarak
++ kullanılır. Gövde her zaman bir dönüşümdür (`asInstanceOf`) ve dönüş türü
++ tam olarak `this.type of topic` olur. Bu metotlar kendi paketlerine
++ özeldir.

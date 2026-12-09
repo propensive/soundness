@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 5 0 11f8270e670b5c6f18dd5b6660e05103
++ Ce document définit le sens canonique des méthodes de fabrique et d'initialisation
++ nommées, utilisées de façon cohérente dans tout le code. Pour savoir *pourquoi* les
++ noms sont choisis comme ils le sont — méthodes qui forment des phrases, paramètres de
++ type en mots entiers, et unicité dans tout l'espace de noms — voir
++ [le nommage](../philosophy/naming.md) et [la prose élégante](../philosophy/elegant-prose.md).
+
+! Used only as an instance method that narrows a type to a phantom-parameterized
+! form `X of Y`. The body is always a cast (`asInstanceOf`), and the return type
+! is literally `this.type of topic`. These methods are private to their
+! respective packages.
+@ 0 4 0 0484e717210618ea092088ebe3303f15
++ Utilisé uniquement comme méthode d'instance qui restreint un type à une forme à
++ paramètre fantôme `X of Y`. Le corps est toujours une conversion forcée
++ (`asInstanceOf`), et le type de retour est littéralement `this.type of topic`. Ces
++ méthodes sont privées à leurs packages respectifs.

@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 5 0 11f8270e670b5c6f18dd5b6660e05103
++ 本文档定义了在整个代码库中一致使用的具名工厂方法和初始化方法的规范含义。
++ 至于名称*为何*如此选择，包括构成短语的方法、单词长度的类型参数以及在整个命名空间中的唯一性，参见[命名](../philosophy/naming.md)和[优雅的行文](../philosophy/elegant-prose.md)。
+
+! Used only as an instance method that narrows a type to a phantom-parameterized
+! form `X of Y`. The body is always a cast (`asInstanceOf`), and the return type
+! is literally `this.type of topic`. These methods are private to their
+! respective packages.
+@ 0 4 0 0484e717210618ea092088ebe3303f15
++ 仅用作将类型收窄为幻影参数化形式 `X of Y` 的实例方法。
++ 其方法体总是一次强制转换（`asInstanceOf`），返回类型字面上就是 `this.type of topic`。
++ 这些方法对各自的包是私有的。
