@@ -524,6 +524,65 @@ object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
           failures(written, meant)(chunked)
         . assert(_ == 0)
 
+    // Numbers of the shape which is read in one pass from the window, and of the shapes which
+    // it leaves to the state machine: at fourteen nibbles and beyond, with a leading zero, with
+    // an exponent, and broken across two chunks at every place.
+    suite(m"Plain numbers"):
+      given Json.Formatting = Json.Formatting(Unset, false)
+
+      val plain: scala.List[String] = scala.List
+        ( "0", "7", "-7", "10", "0.5", "-0.5", "1.5", "123456", "1234567", "12345678",
+          "7001.337", "-7001.337", "0.001", "1234567.890123", "12345678901234",
+          "123456789012345", "1234567890123456", "12345678.9012345", "-12345678901234567890" )
+
+      val others: scala.List[String] = scala.List("1e2", "2.5e-3", "-1E+5", "0e0", "1.25E10")
+
+      def show(ast: Any): Text = Universal.cast[Json.Ast](ast).show
+
+      test(m"An array of plain numbers is printed as it was written"):
+        val json = plain.mkString("[", ",", "]")
+        show(Json.Ast.parse(bytes(json.tt))).s
+      . assert(_ == plain.mkString("[", ",", "]"))
+
+      test(m"Plain numbers as the values of an object are printed as written"):
+        plain.filter: number =>
+          val json = "{\"n\":"+number+",\"m\":"+number+"}"
+          show(Json.Ast.parse(bytes(json.tt))).s != json
+      . assert(_ == scala.Nil)
+
+      test(m"A plain number alone is printed as written"):
+        plain.filter: number =>
+          show(Json.Ast.parse(bytes(number.tt))).s != number
+      . assert(_ == scala.Nil)
+
+      test(m"Numbers broken across two chunks are read as they are whole"):
+        val json = (plain ++ others).mkString("[", ", ", "]")
+        val whole = show(Json.Ast.parse(bytes(json.tt)))
+        var failures = 0
+        var split = 1
+
+        while split < json.length do
+          if show(Json.Ast.parse(chunks(json.tt, split, json.length))) != whole then failures += 1
+          split += 1
+
+        failures
+      . assert(_ == 0)
+
+      test(m"A digit after a leading zero is refused in an array"):
+        capture[Parse.Error](Json.Ast.parse(bytes(t"[01]")))
+      . matches:
+          case Parse.Error(_, _, _) => true
+
+      test(m"A point with no digit after it is refused in an array"):
+        capture[Parse.Error](Json.Ast.parse(bytes(t"[1.]")))
+      . matches:
+          case Parse.Error(_, _, _) => true
+
+      test(m"Two points in a number are refused in an array"):
+        capture[Parse.Error](Json.Ast.parse(bytes(t"[1.2.3]")))
+      . matches:
+          case Parse.Error(_, _, _) => true
+
     // Indentation is passed over a word at a time after each line break.
     suite(m"Indentation"):
       test(m"Values indented by every width up to 40 spaces are read"):

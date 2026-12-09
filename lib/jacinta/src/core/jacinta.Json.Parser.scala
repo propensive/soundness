@@ -96,6 +96,10 @@ private[jacinta] object Parser:
   private inline val VectorAfter   = 64
   private inline val VectorAtLeast = 32
 
+  // What `plainNumber` returns for a number it leaves to the state machine: no packing has a
+  // count of 0x7F nibbles.
+  private inline val NotPlain = -1L
+
   // Eight spaces, as a word.
   private inline val IndentWord = 0x2020202020202020L
 
@@ -273,6 +277,8 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
   // The bytes of a string with escapes, as UTF-8 with each escape resolved (`richString`).
   private var scratch:               scala.Array[Byte]^ = new scala.Array(256)
   private var scratchCursor:         Int = 0
+  // Whether the number which `plainNumber` last read had a point.
+  private var plainPoint:            Boolean = false
   protected var arrayBufferId:       Int = -1
   protected val arrayBuffers:        ArrayBuffer[ArrayBuffer[Any]]  = ArrayBuffer.empty
   protected var bcdLongBufferId:     Int = -1
@@ -1121,6 +1127,60 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
       advance()
       Json.JsonNull
 
+  // A number of the common shape, read straight from the window with nothing but locals:
+  // digits, then perhaps a point and more digits, of no more than fourteen nibbles in all,
+  // ended inside the window by a byte which could not continue a number. `first` is its first
+  // digit, which `pos` is just beyond. It is returned as the unsigned single-`Long` BCD
+  // packing, with `pos` after it and `plainPoint` saying whether it had a point. Anything else
+  // (an exponent, a fifteenth nibble, a digit after a leading zero, a point with no digit
+  // after it, the window's end) is `NotPlain`, and `pos` is not moved: the state machine in
+  // `parseNumber`, which reads across windows and reports the errors, takes it from there.
+  private update def plainNumber(first: Int): Long =
+    val limit = bufEnd
+    var i = pos
+    var packed: Long = first.toLong
+    var count: Int = 1
+    var point: Boolean = false
+    var plain: Boolean = true
+
+    // `i` stays within `[pos, limit)`, which is within the window.
+    if first != 0 then
+      while i < limit && count < 14 && { val digit = cells(i) - Num0; digit >= 0 && digit <= 9 }
+      do
+        packed = (packed << 4) | (cells(i) & 0xF).toLong
+        count += 1
+        i += 1
+
+    if i < limit && cells(i) == Period && count < 14 then
+      // "0.5" keeps no nibble for its zero, as in `parseNumber`.
+      if first == 0 then count = 0
+      packed = (packed << 4) | 0xAL
+      count += 1
+      i += 1
+      point = true
+      val fraction = i
+
+      while i < limit && count < 14 && { val digit = cells(i) - Num0; digit >= 0 && digit <= 9 }
+      do
+        packed = (packed << 4) | (cells(i) & 0xF).toLong
+        count += 1
+        i += 1
+
+      if i == fraction then plain = false
+
+    if i >= limit then plain = false
+    else
+      val after = cells(i)
+
+      if after == LowerE || after == UpperE || after == Period || after >= Num0 && after <= Num9
+      then plain = false
+
+    if plain then
+      pos = i
+      plainPoint = point
+      Bcd.packBcdLong(packed, count, false)
+    else NotPlain
+
   private update def parseNumber(first: Int, negative: Boolean, bcdOnly: Boolean = false)
     ( using Tactic[Parse.Error] )
   :   Double | Long | Bcd =
@@ -1165,6 +1225,15 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
 
     inline def rewriteEAsNeg(): Unit =
       if bcdValid then content = (content & ~0xFL) | 0xCL else bcdBuilder.overwriteLast(0xC)
+
+    val quick = plainNumber(first)
+
+    if quick != NotPlain then
+      content = quick & 0x00FF_FFFF_FFFF_FFFFL
+      nibbles = Bcd.bcdLongNibbleCount(quick)
+      floating = plainPoint
+      state = if floating then NumFrac else NumInt
+      continue = false
 
     while continue && more do
       val ch = peek
@@ -1506,6 +1575,45 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
       anyItems = dst
       mode = ModeBoxed
 
+    inline def appendBcd(bcdLong: Long): Unit =
+      val nibbles = ((bcdLong >>> 56) & 0x7FL).toInt
+
+      if first then
+        first = false
+
+        if nibbles <= Bcd.MaxBcdIntNibbles then
+          mode = ModeBcdInt
+          val buf = getBcdIntBuffer()
+          intItems = buf
+          buf.append(Bcd.packBcdIntFromLong(bcdLong))
+        else
+          mode = ModeBcdLong
+          val buf = getBcdLongBuffer()
+          longItems = buf
+          buf.append(bcdLong)
+      else
+        (mode: @switch) match
+          case ModeBcdInt =>
+            if nibbles <= Bcd.MaxBcdIntNibbles then
+              intItems.nn.append(Bcd.packBcdIntFromLong(bcdLong))
+            else
+              migrateIntToLong()
+              longItems.nn.append(bcdLong)
+
+          case ModeBcdLong =>
+            longItems.nn.append(bcdLong)
+
+          case _ =>
+            // Boxed mode — surface the value as a JsonNumber. For ≤7
+            // nibbles the small-BCD `Int` is a self-describing
+            // `JsonNumber` (accessors decode it via `bcdIntToDouble`);
+            // a larger BCD-Long must be decoded to a scalar, never
+            // stored raw (see #1576).
+            if nibbles <= Bcd.MaxBcdIntNibbles then
+              anyItems.nn += Bcd.packBcdIntFromLong(bcdLong)
+            else
+              anyItems.nn += decodeBcdLongToScalar(bcdLong)
+
     while continue do
       skip()
 
@@ -1514,8 +1622,25 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
           if !first then errorAt(Issue.ExpectedSomeValue(']'))
           continue = false
 
-        case _ =>
-          val value = parseValue(bcdOnly = true)
+        case start =>
+          // A plain number, the usual element of an array of numbers, is read without the
+          // dispatch of `parseValue` and without a box for its `Long`.
+          var quick: Long = NotPlain
+          val digit = start - Num0
+
+          if digit >= 0 && digit <= 9 then
+            pos += 1
+            quick = plainNumber(digit)
+            if quick == NotPlain then pos -= 1
+          else if start == Minus && pos + 1 < bufEnd then
+            val second = cells(pos + 1) - Num0
+
+            if second >= 0 && second <= 9 then
+              pos += 2
+              quick = plainNumber(second)
+              if quick == NotPlain then pos -= 2 else quick |= 0x8000_0000_0000_0000L
+
+          val value: Raw = if quick != NotPlain then Unset else parseValue(bcdOnly = true)
           skip()
 
           val terminator: Byte = must()
@@ -1529,45 +1654,8 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
           //               packed sign+count+nibbles into a single Long.
           //   nonNumber:  anything else (Bcd, String, Boolean, Null,
           //               Array[Any]^{}, etc.) — goes to boxed mode.
-          value match
-            case bcdLong: Long =>
-              val nibbles = ((bcdLong >>> 56) & 0x7FL).toInt
-
-              if first then
-                first = false
-
-                if nibbles <= Bcd.MaxBcdIntNibbles then
-                  mode = ModeBcdInt
-                  val buf = getBcdIntBuffer()
-                  intItems = buf
-                  buf.append(Bcd.packBcdIntFromLong(bcdLong))
-                else
-                  mode = ModeBcdLong
-                  val buf = getBcdLongBuffer()
-                  longItems = buf
-                  buf.append(bcdLong)
-              else
-                (mode: @switch) match
-                  case ModeBcdInt =>
-                    if nibbles <= Bcd.MaxBcdIntNibbles then
-                      intItems.nn.append(Bcd.packBcdIntFromLong(bcdLong))
-                    else
-                      migrateIntToLong()
-                      longItems.nn.append(bcdLong)
-
-                  case ModeBcdLong =>
-                    longItems.nn.append(bcdLong)
-
-                  case _ =>
-                    // Boxed mode — surface the value as a JsonNumber. For ≤7
-                    // nibbles the small-BCD `Int` is a self-describing
-                    // `JsonNumber` (accessors decode it via `bcdIntToDouble`);
-                    // a larger BCD-Long must be decoded to a scalar, never
-                    // stored raw (see #1576).
-                    if nibbles <= Bcd.MaxBcdIntNibbles then
-                      anyItems.nn += Bcd.packBcdIntFromLong(bcdLong)
-                    else
-                      anyItems.nn += decodeBcdLongToScalar(bcdLong)
+          if quick != NotPlain then appendBcd(quick) else value match
+            case bcdLong: Long => appendBcd(bcdLong)
 
             case _ =>
               if first then
