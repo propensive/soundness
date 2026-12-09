@@ -231,6 +231,68 @@ object Tests extends Suite("xml", m"Xylophone tests"):
             case _: Xml.Issue.Unexpected => true
             case _                       => false
 
+    // A name which has been read before is recognized from the words it begins, without its
+    // bytes being examined; these are the cases in which that must give what examining them
+    // would.
+    suite(m"Repeated names"):
+      test(m"A name of every length from 1 to 18 is read again and again"):
+        var failures = 0
+        var length = 1
+
+        while length <= 18 do
+          val name = "rosencrantzguildenstern".substring(0, length).nn
+          val element = "<"+name+">x</"+name+">"
+          val document = "<play>"+element+element+element+element+"</play>"
+          if document.tt.read[Xml].show != document.tt then failures += 1
+          length += 1
+
+        failures
+      . assert(_ == 0)
+
+      test(m"A name which begins or extends one read before is its own name"):
+        val document =
+          t"<play><lear>a</lear><lea>b</lea><lears>c</lears><lear>d</lear><lea>e</lea>"
+          + t"<lears>f</lears><lear>g</lear></play>"
+
+        document.read[Xml].show
+      . assert: shown =>
+          shown == t"<play><lear>a</lear><lea>b</lea><lears>c</lears><lear>d</lear><lea>e</lea>"
+          + t"<lears>f</lears><lear>g</lear></play>"
+
+      test(m"A repeated name is ended by whitespace, a slash or a closing bracket"):
+        t"<play><lear\n>a</lear\t><lear >b</lear ><lear/><lear\r\n/><lear /></play>"
+        . read[Xml].show
+      . assert(_ == t"<play><lear>a</lear><lear>b</lear><lear/><lear/><lear/></play>")
+
+      test(m"A repeated attribute name is ended by an equals sign or by whitespace"):
+        t"""<play><lear act="1"/><lear act ="2"/><lear act="3" acts="5"/></play>""".read[Xml].show
+      . assert(_ == t"""<play><lear act="1"/><lear act="2"/><lear act="3" acts="5"/></play>""")
+
+      test(m"Names which differ only after a point, a hyphen or a colon are distinct"):
+        val document =
+          t"<play><lear/><lear.i/><lear-i/><lear_i/><lear/><lear.i/><lear-i/><lear_i/></play>"
+
+        document.read[Xml].show == document
+      . assert(_ == true)
+
+      test(m"A name with an accent is read among repeated names without one"):
+        t"<play><lear/><léar/><lear/><léar/><lear/><léar>x</léar></play>".read[Xml].show
+      . assert(_ == t"<play><lear/><léar/><lear/><léar/><lear/><léar>x</léar></play>")
+
+      test(m"A character no name may hold is refused after a repeated name"):
+        capture[Parse.Error](t"<play><lear/><lear/><lear!/><lear/></play>".read[Xml]).issue
+      . assert: issue =>
+          issue match
+            case _: Xml.Issue.Unexpected => true
+            case _                       => false
+
+      test(m"A repeated closing name which does not match its opening one is refused"):
+        capture[Parse.Error](t"<play><lear>a</lear><lear>b</lea><lear>c</lear></play>".read[Xml])
+        . issue
+      . assert: issue =>
+          issue match
+            case _: Xml.Issue.MismatchedTag => true
+            case _                          => false
 
     suite(m"Attribute parsing"):
       test(m"Single attribute with double quotes"):

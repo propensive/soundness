@@ -3166,6 +3166,9 @@ object Xml extends Tag.Container
     // The stop bytes of the SWAR scans, replicated into every lane (see `zephyrine.Words`).
     private[xylophone] val LtRepl:       Long = Words.replicate('<')
     private[xylophone] val GtRepl:       Long = Words.replicate('>')
+    private[xylophone] val SlashRepl:    Long = Words.replicate('/')
+    private[xylophone] val EqualsRepl:   Long = Words.replicate('=')
+    private[xylophone] val BangRepl:     Long = Words.replicate('!')
     private[xylophone] val AmpRepl:      Long = Words.replicate('&')
     private[xylophone] val BracketRepl:  Long = Words.replicate(']')
     private[xylophone] val DashRepl:     Long = Words.replicate('-')
@@ -3649,7 +3652,63 @@ object Xml extends Tag.Container
       if peek != chr then fail(Issue.Unexpected(peekChar))
       advance()
 
+    // The lanes of a word which hold a byte that ends most names: `>`, `/`, `=` or anything
+    // below `!`, which is whitespace. The first such lane is exact; later ones may not be.
+    private inline def nameStops(word: Long): Long =
+      Words.matches(word, XmlParser.GtRepl) | Words.matches(word, XmlParser.SlashRepl) |
+        Words.matches(word, XmlParser.EqualsRepl) | Words.below(word, XmlParser.BangRepl)
+
+    // A name which has been read before, recognized without examining its bytes one at a time:
+    // the bytes up to the first which ends most names are packed as the cache's key is, and a
+    // name the cache holds under that key was read by `readName`'s loop, so it is a name, and
+    // the byte which ended it there ends it here. The cache holds nothing which that loop
+    // would have ended sooner, or which is not ASCII, so anything else is not found, and is
+    // left, unconsumed, for the loop. Null if the name is not found, or is within sixteen
+    // bytes of the end of the buffer.
+    private update def cachedName(): BaseText | Null =
+      var found: BaseText | Null = null
+
+      if pos + 16 <= bufEnd then
+        val low = Words.load(cells, pos)
+        val lowStops = nameStops(low)
+        var length = 0
+        var packedLow = low
+        var packedHigh = 0L
+
+        if lowStops != 0L then
+          length = Words.first(lowStops)
+          packedLow = low & ((1L << (length << 3)) - 1)
+        else
+          val high = Words.load(cells, pos + 8)
+          val highStops = nameStops(high)
+
+          if highStops != 0L then
+            val extra = Words.first(highStops)
+            length = 8 + extra
+            packedHigh = high & ((1L << (extra << 3)) - 1)
+
+        if length > 0 then
+          val idx =
+            ((packedLow.toInt ^ (packedLow >>> 32).toInt) ^
+              (packedHigh.toInt ^ (packedHigh >>> 32).toInt)) & (TagCacheSize - 1)
+
+          val cached = tagCache(idx)
+
+          if cached != null && tagCacheLow(idx) == packedLow && tagCacheHigh(idx) == packedHigh
+          then
+            pos += length
+            nameLow = packedLow
+            nameHigh = packedHigh
+            namePackable = true
+            found = cached
+
+      found
+
     protected update def readName()(using Tactic[Parse.Error]): BaseText =
+      val known = cachedName()
+      if known != null then known.nn else scanName()
+
+    private update def scanName()(using Tactic[Parse.Error]): BaseText =
       val start = begin()
       if !more then fail(Issue.ExpectedMore, start)
       val first = peek
