@@ -9,7 +9,7 @@ compile
 feature experimental.captureChecking
 frame
   label A response whose body would be read from a closed connection
-  errors ignore
+  errors show
   highlight session.fetch(request)
   code
       import soundness.httpUrlSessional

@@ -10,7 +10,7 @@ compile
 feature experimental.captureChecking
 frame
   label A stream which would be read after the socket had closed
-  errors ignore
+  errors show
   highlight connection.source
   code
       import socketBackends.javaBaseSockets, strategies.throwUnsafely, logging.silentLogging

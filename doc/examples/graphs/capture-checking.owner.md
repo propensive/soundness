@@ -10,7 +10,7 @@ feature experimental.captureChecking
 feature experimental.separationChecking
 frame
   label An edit through a name which has been consumed
-  errors ignore
+  errors show
   highlight court.add
     occurrence 2
   code

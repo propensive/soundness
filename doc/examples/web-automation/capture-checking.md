@@ -9,7 +9,7 @@ compile
 feature experimental.captureChecking
 frame
   label A function which would drive a closed browser
-  errors ignore
+  errors show
   highlight browser.title()  would drive the browser later
   code
       import environments.javaBaseEnvironment, workingDirectories.javaBaseWorkingDirectory

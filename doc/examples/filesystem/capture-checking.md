@@ -9,7 +9,7 @@ compile
 feature experimental.captureChecking
 frame
   label A function which would read after the file had closed
-  errors ignore
+  errors show
   highlight handle.stream.read[Text]  would read when the function is called
   code
       import filesystemBackends.javaBaseFilesystem, pathInterfaces.pathOnLocal

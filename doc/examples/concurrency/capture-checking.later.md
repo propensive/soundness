@@ -10,7 +10,7 @@ compile
 feature experimental.captureChecking
 frame
   label A function which would spawn later
-  errors ignore
+  errors show
   highlight async(6*7)  spawns when the function is called
   code
       import threads.virtualThreads, probates.cancelProbate, strategies.throwUnsafely
