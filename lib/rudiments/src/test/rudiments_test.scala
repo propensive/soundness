@@ -1205,8 +1205,8 @@ object Tests extends Suite("core", m"Rudiments Tests"):
 
         data.lattice(3, 4, 0): lattice =>
           val hit = lattice.point(2, 1).let { i => data.at(i) }
-          (hit, lattice.point(3, 1), lattice.point(0, 3), lattice.height)
-      . assert(_ == ((6, Unset, Unset, 3)))
+          (hit, lattice.point(3, 1).absent, lattice.point(0, 3).absent, lattice.height)
+      . assert(_ == ((6, true, true, 3)))
 
       test(m"a lattice with an offset addresses a sub-plane"):
         val data = Array(9, 9, 0, 1, 2, 3)

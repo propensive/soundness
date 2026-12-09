@@ -227,7 +227,7 @@ object Tests extends Suite("bloom", m"Ulysses tests"):
       given bibliography: Bibliography = Bibliography(numbers)
       Palimpsest(numbers.skip(1).keep(3).to[Sequence]).resolve
 
-    . assert(_ == numbers.skip(1).keep(3).to[Sequence])
+    . assert(_ == numbers.skip(1).keep(3))
 
     def bytes(values: Int*): Data = values.map(_.toByte).to[Array]
 

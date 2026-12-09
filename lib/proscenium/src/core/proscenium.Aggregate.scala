@@ -289,8 +289,6 @@ object Aggregate:
 trait Aggregate:
   import Aggregate.{Part, Fieldwise}
 
-  given unit: Aggregate.Units.type = Aggregate.Units
-
   given tuple2: [a, b] => (a: Part[a], b: Part[b]) => ((a, b) is Discernible) =
     Fieldwise(sci.Vector(a, b))
 

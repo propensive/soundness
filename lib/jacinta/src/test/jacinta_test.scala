@@ -843,8 +843,8 @@ object Tests extends Suite("json", m"Jacinta Tests"):
       . assert(identity)
 
       test(m"Equal primitive JSON values have the same hashCode"):
-        val a = t"42".read[Json].hashCode
-        val b = t"42".read[Json].hashCode
+        val a = Universal.hashCode(t"42".read[Json])
+        val b = Universal.hashCode(t"42".read[Json])
         a == b
       . assert(identity)
 

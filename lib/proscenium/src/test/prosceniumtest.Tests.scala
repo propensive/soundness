@@ -1270,3 +1270,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
         demilitarize:
           "Hal".hashCode
       . assert(!_.nil)
+
+      test(m"== on the unit value needs no evidence but its own"):
+        (() == (), List(()) == List(()))
+      . assert(_ == (true, true))
