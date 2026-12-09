@@ -48,7 +48,9 @@ object Serializable:
   // The length of input from which hex is encoded a vector at a time.
   private val vectorHex: Int = 512
 
-  def base[base <: Serialization](bits: Int)(using alphabet: Alphabet[base]): Serializable in base =
+  def base[base <: Serialization](bits: Int, simd: Boolean = false)(using alphabet: Alphabet[base])
+  :   Serializable in base =
+
     new:
       // The ASCII bytes of the `2^bits` data characters, held by the alphabet. Encoding writes
       // bytes (not chars) into an ASCII `Array[Byte]` so the result `Text` is built directly from
@@ -76,9 +78,10 @@ object Serializable:
       // of the alphabet's pair table, so a short input takes one table load and two stores for
       // each byte. A longer one is looked up a vector at a time: its high and low four bits are
       // each looked up in the sixteen data characters and stored to alternate lanes of the
-      // output. Below `vectorHex` bytes, setting up the vector loop costs more than it saves.
+      // output, but only with `Hex.Tuning.Simd`. Below `vectorHex` bytes, setting up the vector
+      // loop costs more than it saves.
       private def hex(src: Data): Array[Byte]^{} =
-        if src.length < vectorHex then
+        if !simd || src.length < vectorHex then
           // The one raw gate of this kernel: the pair table is indexed by *value* (`& 0xff`
           // confines it to the table's 256 entries), which branding cannot express.
           val pairTable = Array.unsafeJvm(alphabet.pairs)
@@ -250,7 +253,8 @@ object Serializable:
   given binary: Alphabet[Binary] => Serializable in Binary = base(1)
   given quaternary: Alphabet[Quaternary] => Serializable in Quaternary = base(2)
   given octal: Alphabet[Octal] => Serializable in Octal = base(3)
-  given hex: Alphabet[Hex] => Serializable in Hex = base(4)
+  given hex: (alphabet: Alphabet[Hex], tuning: Hex.Tuning) => Serializable in Hex =
+    base(4, tuning == Hex.Tuning.Simd)
   given base32: Alphabet[Base32] => Serializable in Base32 = base(5)
   given base64: Alphabet[Base64] => Serializable in Base64 = base(6)
 

@@ -38,6 +38,13 @@ import prepositional.*
 import symbolism.`+`
 import zephyrine.*
 
+// Whether hex encoding looks up a long input a vector at a time (see `Hex.Tuning`). Scalar is
+// the default; `scalarHexEncoding` restores it within a scope which has imported
+// `simdHexEncoding`.
+package performanceTuning:
+  given simdHexEncoding:   Hex.Tuning = Hex.Tuning.Simd
+  given scalarHexEncoding: Hex.Tuning = Hex.Tuning.Scalar
+
 package alphabets:
   given binaryStandard: Alphabet[Binary] = Alphabet("01", false)
 

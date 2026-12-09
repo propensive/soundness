@@ -37,6 +37,14 @@ import distillate.*
 import vacuous.*
 
 object Hex:
+  // Whether hex encoding looks up a long input a vector at a time: from 512 bytes, and only
+  // with `Simd`, which `performanceTuning.simdHexEncoding` selects. `Scalar` is the default.
+  object Tuning:
+    given default: Tuning = Scalar
+
+  enum Tuning derives CanEqual:
+    case Scalar, Simd
+
   def unapply(text: Text): Option[Int] =
     Numerals.int(text, 16)(Unset).option
 

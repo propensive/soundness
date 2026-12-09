@@ -226,9 +226,9 @@ object Tests extends Suite("serialization", m"Monotonous tests"):
     suite(m"Hex at every length"):
       import strategies.throwUnsafely
 
-      // Lengths either side of the length from which hex is encoded a vector at a time, and of
-      // every vector width.
-      val lengths = (0 to 300).to(List)
+      // Lengths either side of the length from which hex may be encoded a vector at a time, and
+      // of every vector width.
+      val lengths = ((0 to 300) ++ (500 to 530) ++ (4096 to 4096)).to(List)
       def byte(index: Int): Byte = (index*37 + 11).toByte
       def raw(length: Int): scala.Array[Byte] = scala.Array.tabulate(length)(byte)
       def bytes(length: Int): Data = Array.from((0 until length).map(byte))
@@ -241,6 +241,16 @@ object Tests extends Suite("serialization", m"Monotonous tests"):
 
       test(m"Hex in upper case agrees with the JDK at every length"):
         import alphabets.hexUpperCase
+        lengths.filter(length => bytes(length).serialize[Hex] != jdk(length).upper)
+      . assert(_ == Nil)
+
+      test(m"Hex tuned for vectors agrees with the JDK at every length"):
+        import alphabets.hexLowerCase, performanceTuning.simdHexEncoding
+        lengths.filter(length => bytes(length).serialize[Hex] != jdk(length))
+      . assert(_ == Nil)
+
+      test(m"Upper-case hex tuned for vectors agrees with the JDK"):
+        import alphabets.hexUpperCase, performanceTuning.simdHexEncoding
         lengths.filter(length => bytes(length).serialize[Hex] != jdk(length).upper)
       . assert(_ == Nil)
 

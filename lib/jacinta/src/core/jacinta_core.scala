@@ -71,6 +71,13 @@ package discriminables:
   given jsonEnvelopeDiscriminable: [value] => value is Discriminable in Json =
     Json.DiscriminantEnvelope[value]("type", "value")
 
+// Whether the JSON parser searches what is left of a long string with vectors (see
+// `Json.Tuning`). Scalar is the default; `scalarJsonParsing` restores it within a scope which
+// has imported `simdJsonParsing`.
+package performanceTuning:
+  given simdJsonParsing:   Json.Tuning = Json.Tuning.Simd
+  given scalarJsonParsing: Json.Tuning = Json.Tuning.Scalar
+
 package numberModes:
   given fullNumberMode:   NumberMode = NumberMode.Full
   given bcdNumberMode:    NumberMode = NumberMode.Bcd
