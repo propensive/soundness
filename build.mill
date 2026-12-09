@@ -2637,8 +2637,8 @@ object iridescence extends Library:
 
 object jacinta extends Library:
   object core extends Component(zephyrine.core, turbulence.core, serpentine.core, adversaria.core,
-      hypotenuse.core, polyvinyl.core, parasite.core, panopticon.core, anticipation.url,
-      anticipation.time, anticipation.net, anticipation.uuid):
+      hypotenuse.core, phalanx.core, polyvinyl.core, parasite.core, panopticon.core,
+      anticipation.url, anticipation.time, anticipation.net, anticipation.uuid):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object time extends Component(core, aviation.core):
@@ -2676,7 +2676,8 @@ object jacinta extends Library:
       mvn"com.github.plokhotnyuk.jsoniter-scala::jsoniter-scala-core:2.35.3",
       mvn"com.github.plokhotnyuk.jsoniter-scala::jsoniter-scala-circe:2.35.3",
       mvn"com.github.plokhotnyuk.jsoniter-scala::jsoniter-scala-macros:2.35.3",
-      mvn"com.fasterxml.jackson.core:jackson-databind:2.21.3"
+      mvn"com.fasterxml.jackson.core:jackson-databind:2.21.3",
+      mvn"org.simdjson:simdjson-java:0.4.0"
     )
 
 object kaleidoscope extends Library:

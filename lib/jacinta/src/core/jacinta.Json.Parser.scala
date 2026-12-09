@@ -43,6 +43,7 @@ import contingency.*
 import denominative.*
 import distillate.*
 import hypotenuse.Bcd
+import phalanx.*, simdBackends.adaptiveSimd
 import prepositional.*
 import proscenium.*
 import rudiments.*
@@ -90,11 +91,29 @@ private[jacinta] object Parser:
   // platform's word read: a byte-array view `VarHandle` on the JVM, shift-and-or on the
   // crosses) and classify the lanes with its masks.
 
+  // How much of a string is scanned a word at a time before the rest is given to a loop over
+  // lanes, and the least which that loop is given.
+  private inline val VectorAfter   = 64
+  private inline val VectorAtLeast = 32
+
+  // What `plainNumber` returns for a number it leaves to the state machine: no packing has a
+  // count of 0x7F nibbles.
+  private inline val NotPlain = -1L
+
+  // Eight spaces, as a word.
+  private inline val IndentWord = 0x2020202020202020L
+
   // A string scan's stop bytes — quote, backslash, control, non-ASCII — in
   // one mask; zero means all eight bytes are plain string content.
   private inline def stringStops(word: Long): Long =
     Words.matches(word, Words.replicate('"')) | Words.matches(word, Words.replicate('\\')) |
       Words.below(word, Words.replicate(0x20)) | Words.nonAscii(word)
+
+  // The same without the bytes beyond ASCII: `below` never flags a lane whose high bit is set,
+  // and the lowest flagged lane stays exact, since only a flagged lane can borrow.
+  private inline def contentStops(word: Long): Long =
+    Words.matches(word, Words.replicate('"')) | Words.matches(word, Words.replicate('\\')) |
+      Words.below(word, Words.replicate(0x20))
 
   // Immutable (frozen) so class methods can index it without a global-mutable uses clause.
   private val TenPow: Array[Double]^{} =
@@ -255,6 +274,11 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
   // the scope (see `reconcileLineation`).
   protected var chars:               scala.Array[Char]^ = new scala.Array(arraySize)
   protected var stringCursor:        Int = 0
+  // The bytes of a string with escapes, as UTF-8 with each escape resolved (`richString`).
+  private var scratch:               scala.Array[Byte]^ = new scala.Array(256)
+  private var scratchCursor:         Int = 0
+  // Whether the number which `plainNumber` last read had a point.
+  private var plainPoint:            Boolean = false
   protected var arrayBufferId:       Int = -1
   protected val arrayBuffers:        ArrayBuffer[ArrayBuffer[Any]]  = ArrayBuffer.empty
   protected var bcdLongBufferId:     Int = -1
@@ -613,6 +637,181 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
     advance()
     if more then peek else errorAt(Issue.PrematureEnd)
 
+  // The rest of a long plain string, as a loop over lanes, whose signed `byte < ' '` is true
+  // of the bytes from 0x80 as well as of the control characters. It is a method of its own,
+  // and not part of `scanEnd`, because a loop's type is only known once its lambda has been
+  // read, which is not until an `inline` method that holds it has been inlined.
+  private def longStringEnd(start: Int, limit: Int): Int =
+    val found: Optional[Ordinal] =
+      Region.over[Data, Optional[Ordinal]]
+        ( Universal.cast[scala.Array[Byte]](cells), start, limit ): window =>
+        extent => window.simd(extent)(byte => (byte == '"' || byte == '\\' || byte < ' ').first)
+
+    found.lay(limit)(start + _.n0)
+
+  // Where a string's content stops in `cells[start, limit)`, or `limit` if it does not. With
+  // `ascii`, it is the plain content: the stop is the first quote, backslash, control or
+  // non-ASCII byte. Without, bytes beyond ASCII are content too. The first `VectorAfter` bytes
+  // are scanned a word at a time, which is quickest for the short strings that most are; a
+  // string which runs on beyond them is handed to a loop over lanes.
+  private inline def scanEnd(start: Int, limit: Int, inline ascii: Boolean): Int =
+    var i = start
+    var scanning = true
+    val near = math.min(limit, start + VectorAfter)
+
+    while scanning && i <= near - 8 do
+      val word: Long = Words.load(Universal.cast[scala.Array[Byte]](cells), i)
+      val stops = if ascii then stringStops(word) else contentStops(word)
+
+      if stops == 0L then i += 8
+      else
+        i += java.lang.Long.numberOfTrailingZeros(stops) >> 3
+        scanning = false
+
+    if scanning then
+      if limit - i >= VectorAtLeast then
+        i = if ascii then longStringEnd(i, limit) else longContentEnd(i, limit)
+      else
+        while scanning && i <= limit - 8 do
+          val word: Long = Words.load(Universal.cast[scala.Array[Byte]](cells), i)
+          val stops = if ascii then stringStops(word) else contentStops(word)
+
+          if stops == 0L then i += 8
+          else
+            i += java.lang.Long.numberOfTrailingZeros(stops) >> 3
+            scanning = false
+
+        // `i` stays within `[start, limit)`, which is within the window.
+        if scanning then
+          while i < limit && {
+            if ascii then StringScanContinue.readUnchecked(cells(i) & 0xFF) != 0
+            else
+              val byte = cells(i)
+              byte != Quote && byte != Backslash && (byte < 0 || byte >= Space)
+          }
+          do i += 1
+
+    i
+
+  private inline def stringEnd(start: Int, limit: Int): Int = scanEnd(start, limit, true)
+  private def contentEnd(start: Int, limit: Int): Int = scanEnd(start, limit, false)
+
+  // The rest of a long string whose bytes beyond ASCII are content: `byte >= 0` keeps them
+  // out of the signed `byte < ' '`.
+  private def longContentEnd(start: Int, limit: Int): Int =
+    val found: Optional[Ordinal] =
+      Region.over[Data, Optional[Ordinal]]
+        ( Universal.cast[scala.Array[Byte]](cells), start, limit ): window =>
+        extent =>
+          window.simd(extent): byte =>
+            (byte == '"' || byte == '\\' || byte >= 0 && byte < ' ').first
+
+    found.lay(limit)(start + _.n0)
+
+  private inline def hexDigit(byte: Byte): Int =
+    if byte >= Num0 && byte <= Num9 then byte - Num0
+    else if byte >= LowerA && byte <= LowerF then byte - LowerA + 10
+    else if byte >= UpperA && byte <= UpperF then byte - UpperA + 10
+    else -1
+
+  // Copies `cells[from, to)` onto the end of the scratch bytes.
+  private update def appendBytes(from: Int, to: Int): Unit =
+    val length = to - from
+
+    if length > 0 then
+      ensureScratchSpace(length)
+      System.arraycopy(cells, from, scratch, scratchCursor, length)
+      scratchCursor += length
+
+  private update def appendByte(byte: Int): Unit =
+    ensureScratchSpace(1)
+    scratch(scratchCursor) = byte.toByte
+    scratchCursor += 1
+
+  private update def ensureScratchSpace(count: Int): Unit =
+    if scratchCursor + count > scratch.length then
+      var size = scratch.length*2
+      while scratchCursor + count > size do size *= 2
+      val larger = new scala.Array[Byte](size)
+      System.arraycopy(scratch, 0, larger, 0, scratchCursor)
+      scratch = larger
+
+  // A string which is not plain ASCII, but which closes inside the window: `stop` is where
+  // `stringEnd` stopped, at a byte beyond ASCII or a backslash. A string with no escape is
+  // decoded straight from the window. Otherwise the runs between its escapes are found a vector
+  // at a time and copied as they are, each escape is written as the UTF-8 of what it stands
+  // for, and the whole is decoded once; the JDK's decoder does that, vectorized, and writes
+  // U+FFFD for bytes which are not UTF-8. It leaves `pos` after the closing quote, or, for
+  // anything it will not decide (the window's end, a control character, an escape which is
+  // not well formed or is half of a surrogate pair), leaves `pos` alone and returns `null`,
+  // and the general path, which reads across windows and reports errors, begins again.
+  private update def richString(start: Int, stop: Int, limit: Int): String | Null =
+    var i = contentEnd(stop, limit)
+
+    if i < limit && cells(i) == Quote then
+      pos = i + 1
+      new String(cells, start, i - start, java.nio.charset.StandardCharsets.UTF_8)
+    else
+      scratchCursor = 0
+      var from = start
+      var state = 0 // 0 while reading, 1 once closed, 2 to give up
+
+      while state == 0 do
+        if i >= limit then state = 2
+        else
+          appendBytes(from, i)
+          val byte = cells(i)
+
+          if byte == Quote then state = 1
+          else if byte != Backslash || i + 1 >= limit then state = 2
+          else
+            val escape = cells(i + 1)
+
+            if escape == LowerU then
+              if i + 6 > limit then state = 2
+              else
+                val point =
+                  hexDigit(cells(i + 2)) << 12 | hexDigit(cells(i + 3)) << 8 |
+                    hexDigit(cells(i + 4)) << 4 | hexDigit(cells(i + 5))
+
+                if point < 0 || point >= 0xD800 && point < 0xE000 then state = 2
+                else
+                  if point < 0x80 then appendByte(point)
+                  else if point < 0x800 then
+                    appendByte(0xC0 | point >> 6)
+                    appendByte(0x80 | point & 0x3F)
+                  else
+                    appendByte(0xE0 | point >> 12)
+                    appendByte(0x80 | point >> 6 & 0x3F)
+                    appendByte(0x80 | point & 0x3F)
+
+                  i += 6
+            else
+              val char: Int = (escape: @switch) match
+                case Quote     => '"'
+                case Slash     => '/'
+                case Backslash => '\\'
+                case LowerB    => '\b'
+                case LowerF    => '\f'
+                case LowerN    => '\n'
+                case LowerR    => '\r'
+                case LowerT    => '\t'
+                case _         => -1
+
+              if char < 0 then state = 2
+              else
+                appendByte(char)
+                i += 2
+
+            if state == 0 then
+              from = i
+              i = contentEnd(i, limit)
+
+      if state == 1 then
+        pos = i + 1
+        new String(scratch, 0, scratchCursor, java.nio.charset.StandardCharsets.UTF_8)
+      else null
+
   private update def skip(): Unit =
     while
       more && {
@@ -621,7 +820,14 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
         // only for bytes at or below the space character.
         ch <= Space && (ch == Space || ch == Tab || ch == Newline || ch == Return)
       }
-    do advance()
+    do
+      // A line break is most often followed by indentation: the spaces among the next eight
+      // bytes are passed over as one word. The word differs from eight spaces first in its
+      // first byte which is not a space, and not at all (64 trailing zeros) if all are.
+      if peek == Newline && pos + 9 <= bufEnd then
+        val word: Long = Words.load(Universal.cast[scala.Array[Byte]](cells), pos + 1)
+        pos += 1 + (java.lang.Long.numberOfTrailingZeros(word ^ IndentWord) >> 3)
+      else advance()
 
   private update def fromHex(ch: Byte)(using Tactic[Parse.Error]): Int =
     if ch <= Num9 && ch >= Num0 then ch - Num0
@@ -644,27 +850,15 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
     // non-ASCII cells, and the window's end.
     val start = pos
     val limit = bufEnd
-    var i = start
-    var scanning = true
-
-    while scanning && i <= limit - 8 do
-      val word: Long = Words.load(Universal.cast[scala.Array[Byte]](cells), i)
-      val stops = stringStops(word)
-
-      if stops == 0L then i += 8
-      else
-        i += java.lang.Long.numberOfTrailingZeros(stops) >> 3
-        scanning = false
-
-    if scanning then
-      while i < limit && StringScanContinue.readUnchecked(cells(i) & 0xFF) != 0 do i += 1
+    val i = stringEnd(start, limit)
 
     if i < limit && cells(i) == Quote then
       val out = new String(cells, start, i - start, java.nio.charset.StandardCharsets.ISO_8859_1)
       pos = i + 1
       out
     else
-      parseStringGeneral()
+      val rich = if i < limit then richString(start, i, limit) else null
+      if rich != null then rich else parseStringGeneral()
 
   private update def parseStringGeneral()(using Tactic[Parse.Error]): String = holding:
     val region = begin()
@@ -701,20 +895,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
     // `reconcileLineation`).
     val start = pos
     val limit = bufEnd
-    var i = start
-    var scanning = true
-
-    while scanning && i <= limit - 8 do
-      val word: Long = Words.load(Universal.cast[scala.Array[Byte]](cells), i)
-      val stops = stringStops(word)
-
-      if stops == 0L then i += 8
-      else
-        i += java.lang.Long.numberOfTrailingZeros(stops) >> 3
-        scanning = false
-
-    if scanning then
-      while i < limit && StringScanContinue.readUnchecked(cells(i) & 0xFF) != 0 do i += 1
+    val i = stringEnd(start, limit)
 
     if i < limit && cells(i) == Quote then
       val length = i - start
@@ -873,7 +1054,11 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
                 char |= (next() & 0x3F) << 12
                 char |= (next() & 0x3F) << 6
                 char |= next() & 0x3F
-                appendChar(char.toChar)
+                // Beyond the basic plane: a `Char` holds 16 bits, so the code point is
+                // written as its surrogate pair.
+                val supplementary = char - 0x10000
+                appendChar((0xD800 + (supplementary >> 10)).toChar)
+                appendChar((0xDC00 + (supplementary & 0x3FF)).toChar)
 
       if continue then advance()
 
@@ -942,6 +1127,60 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
       advance()
       Json.JsonNull
 
+  // A number of the common shape, read straight from the window with nothing but locals:
+  // digits, then perhaps a point and more digits, of no more than fourteen nibbles in all,
+  // ended inside the window by a byte which could not continue a number. `first` is its first
+  // digit, which `pos` is just beyond. It is returned as the unsigned single-`Long` BCD
+  // packing, with `pos` after it and `plainPoint` saying whether it had a point. Anything else
+  // (an exponent, a fifteenth nibble, a digit after a leading zero, a point with no digit
+  // after it, the window's end) is `NotPlain`, and `pos` is not moved: the state machine in
+  // `parseNumber`, which reads across windows and reports the errors, takes it from there.
+  private update def plainNumber(first: Int): Long =
+    val limit = bufEnd
+    var i = pos
+    var packed: Long = first.toLong
+    var count: Int = 1
+    var point: Boolean = false
+    var plain: Boolean = true
+
+    // `i` stays within `[pos, limit)`, which is within the window.
+    if first != 0 then
+      while i < limit && count < 14 && { val digit = cells(i) - Num0; digit >= 0 && digit <= 9 }
+      do
+        packed = (packed << 4) | (cells(i) & 0xF).toLong
+        count += 1
+        i += 1
+
+    if i < limit && cells(i) == Period && count < 14 then
+      // "0.5" keeps no nibble for its zero, as in `parseNumber`.
+      if first == 0 then count = 0
+      packed = (packed << 4) | 0xAL
+      count += 1
+      i += 1
+      point = true
+      val fraction = i
+
+      while i < limit && count < 14 && { val digit = cells(i) - Num0; digit >= 0 && digit <= 9 }
+      do
+        packed = (packed << 4) | (cells(i) & 0xF).toLong
+        count += 1
+        i += 1
+
+      if i == fraction then plain = false
+
+    if i >= limit then plain = false
+    else
+      val after = cells(i)
+
+      if after == LowerE || after == UpperE || after == Period || after >= Num0 && after <= Num9
+      then plain = false
+
+    if plain then
+      pos = i
+      plainPoint = point
+      Bcd.packBcdLong(packed, count, false)
+    else NotPlain
+
   private update def parseNumber(first: Int, negative: Boolean, bcdOnly: Boolean = false)
     ( using Tactic[Parse.Error] )
   :   Double | Long | Bcd =
@@ -986,6 +1225,15 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
 
     inline def rewriteEAsNeg(): Unit =
       if bcdValid then content = (content & ~0xFL) | 0xCL else bcdBuilder.overwriteLast(0xC)
+
+    val quick = plainNumber(first)
+
+    if quick != NotPlain then
+      content = quick & 0x00FF_FFFF_FFFF_FFFFL
+      nibbles = Bcd.bcdLongNibbleCount(quick)
+      floating = plainPoint
+      state = if floating then NumFrac else NumInt
+      continue = false
 
     while continue && more do
       val ch = peek
@@ -1327,6 +1575,45 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
       anyItems = dst
       mode = ModeBoxed
 
+    inline def appendBcd(bcdLong: Long): Unit =
+      val nibbles = ((bcdLong >>> 56) & 0x7FL).toInt
+
+      if first then
+        first = false
+
+        if nibbles <= Bcd.MaxBcdIntNibbles then
+          mode = ModeBcdInt
+          val buf = getBcdIntBuffer()
+          intItems = buf
+          buf.append(Bcd.packBcdIntFromLong(bcdLong))
+        else
+          mode = ModeBcdLong
+          val buf = getBcdLongBuffer()
+          longItems = buf
+          buf.append(bcdLong)
+      else
+        (mode: @switch) match
+          case ModeBcdInt =>
+            if nibbles <= Bcd.MaxBcdIntNibbles then
+              intItems.nn.append(Bcd.packBcdIntFromLong(bcdLong))
+            else
+              migrateIntToLong()
+              longItems.nn.append(bcdLong)
+
+          case ModeBcdLong =>
+            longItems.nn.append(bcdLong)
+
+          case _ =>
+            // Boxed mode — surface the value as a JsonNumber. For ≤7
+            // nibbles the small-BCD `Int` is a self-describing
+            // `JsonNumber` (accessors decode it via `bcdIntToDouble`);
+            // a larger BCD-Long must be decoded to a scalar, never
+            // stored raw (see #1576).
+            if nibbles <= Bcd.MaxBcdIntNibbles then
+              anyItems.nn += Bcd.packBcdIntFromLong(bcdLong)
+            else
+              anyItems.nn += decodeBcdLongToScalar(bcdLong)
+
     while continue do
       skip()
 
@@ -1335,8 +1622,25 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
           if !first then errorAt(Issue.ExpectedSomeValue(']'))
           continue = false
 
-        case _ =>
-          val value = parseValue(bcdOnly = true)
+        case start =>
+          // A plain number, the usual element of an array of numbers, is read without the
+          // dispatch of `parseValue` and without a box for its `Long`.
+          var quick: Long = NotPlain
+          val digit = start - Num0
+
+          if digit >= 0 && digit <= 9 then
+            pos += 1
+            quick = plainNumber(digit)
+            if quick == NotPlain then pos -= 1
+          else if start == Minus && pos + 1 < bufEnd then
+            val second = cells(pos + 1) - Num0
+
+            if second >= 0 && second <= 9 then
+              pos += 2
+              quick = plainNumber(second)
+              if quick == NotPlain then pos -= 2 else quick |= 0x8000_0000_0000_0000L
+
+          val value: Raw = if quick != NotPlain then Unset else parseValue(bcdOnly = true)
           skip()
 
           val terminator: Byte = must()
@@ -1350,45 +1654,8 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
           //               packed sign+count+nibbles into a single Long.
           //   nonNumber:  anything else (Bcd, String, Boolean, Null,
           //               Array[Any]^{}, etc.) — goes to boxed mode.
-          value match
-            case bcdLong: Long =>
-              val nibbles = ((bcdLong >>> 56) & 0x7FL).toInt
-
-              if first then
-                first = false
-
-                if nibbles <= Bcd.MaxBcdIntNibbles then
-                  mode = ModeBcdInt
-                  val buf = getBcdIntBuffer()
-                  intItems = buf
-                  buf.append(Bcd.packBcdIntFromLong(bcdLong))
-                else
-                  mode = ModeBcdLong
-                  val buf = getBcdLongBuffer()
-                  longItems = buf
-                  buf.append(bcdLong)
-              else
-                (mode: @switch) match
-                  case ModeBcdInt =>
-                    if nibbles <= Bcd.MaxBcdIntNibbles then
-                      intItems.nn.append(Bcd.packBcdIntFromLong(bcdLong))
-                    else
-                      migrateIntToLong()
-                      longItems.nn.append(bcdLong)
-
-                  case ModeBcdLong =>
-                    longItems.nn.append(bcdLong)
-
-                  case _ =>
-                    // Boxed mode — surface the value as a JsonNumber. For ≤7
-                    // nibbles the small-BCD `Int` is a self-describing
-                    // `JsonNumber` (accessors decode it via `bcdIntToDouble`);
-                    // a larger BCD-Long must be decoded to a scalar, never
-                    // stored raw (see #1576).
-                    if nibbles <= Bcd.MaxBcdIntNibbles then
-                      anyItems.nn += Bcd.packBcdIntFromLong(bcdLong)
-                    else
-                      anyItems.nn += decodeBcdLongToScalar(bcdLong)
+          if quick != NotPlain then appendBcd(quick) else value match
+            case bcdLong: Long => appendBcd(bcdLong)
 
             case _ =>
               if first then
@@ -2097,20 +2364,8 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
     while continue do
       // SWAR within the window, then the general per-byte loop across
       // refills.
-      var i = pos
-      val limit = bufEnd
-      var scanning = true
-
-      while scanning && i <= limit - 8 do
-        val word: Long = Words.load(Universal.cast[scala.Array[Byte]](cells), i)
-        val stops = stringStops(word)
-
-        if stops == 0L then i += 8
-        else
-          i += java.lang.Long.numberOfTrailingZeros(stops) >> 3
-          scanning = false
-
-      pos = i
+      pos = stringEnd(pos, bufEnd)
+      if pos < bufEnd && cells(pos) < 0 then pos = contentEnd(pos, bufEnd)
       while more && StringScanContinue.readUnchecked(peek & 0xFF) != 0 do advance()
       if !more then errorAt(Issue.PrematureEnd)
       val ch = peek
@@ -2161,27 +2416,15 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
       // cells, and the window's end.
       val start = pos
       val limit = bufEnd
-      var i = start
-      var scanning = true
-
-      while scanning && i <= limit - 8 do
-        val word: Long = Words.load(Universal.cast[scala.Array[Byte]](cells), i)
-        val stops = stringStops(word)
-
-        if stops == 0L then i += 8
-        else
-          i += java.lang.Long.numberOfTrailingZeros(stops) >> 3
-          scanning = false
-
-      if scanning then
-        while i < limit && StringScanContinue.readUnchecked(cells(i) & 0xFF) != 0 do i += 1
+      val i = stringEnd(start, limit)
 
       if i < limit && cells(i) == Quote then
         val out = new String(cells, start, i - start, java.nio.charset.StandardCharsets.ISO_8859_1)
         pos = i + 1
         out
       else
-        parseString()
+        val rich = if i < limit then richString(start, i, limit) else null
+        if rich != null then rich else parseStringGeneral()
     else
       errorAt(Issue.ExpectedString(peek.toChar))
 
