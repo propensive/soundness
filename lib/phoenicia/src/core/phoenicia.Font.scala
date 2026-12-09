@@ -266,7 +266,7 @@ object Font:
       case head :: tail => head.absent || anyAbsent(tail)
       case _            => false
 
-  enum Coverage derives CanEqual:
+  enum Coverage derives Discernible:
     // Nothing is known of the faces a source offers, so every face is admitted.
     case Unknown
     case Entries(entries: List[Coverage.Entry])

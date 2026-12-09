@@ -1739,7 +1739,7 @@ object Json extends Json1, Dynamic:
   case class Focus
     ( pointer:  JsonPointer,
       position: Optional[Json.Ast.Position] = Unset )
-  derives CanEqual:
+  derives Discernible:
 
     def withPosition(json: Json): Focus = copy(position = json.locate(pointer))
 

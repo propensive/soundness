@@ -41,17 +41,17 @@ import supervisors.globalSupervisor
 import threads.virtualThreads
 import probates.panicProbate
 
-case class Sample(@field(1) value: Int) derives CanEqual
-case class Point(@field(1) x: Int, @field(2) y: Int) derives CanEqual
-case class Person(@field(1) name: Text, @field(2) age: Int) derives CanEqual
-case class Wrapper(@field(1) point: Point, @field(2) label: Text) derives CanEqual
-case class Tags(@field(1) tags: List[Text]) derives CanEqual
-case class Numbers(@field(1) values: List[Int]) derives CanEqual
-case class MaybeName(@field(1) name: Optional[Text]) derives CanEqual
-case class Unnumbered(first: Int, second: Int) derives CanEqual
-case class Sparse(@field(3) a: Int, @field(7) b: Text) derives CanEqual
+case class Sample(@field(1) value: Int) derives Discernible
+case class Point(@field(1) x: Int, @field(2) y: Int) derives Discernible
+case class Person(@field(1) name: Text, @field(2) age: Int) derives Discernible
+case class Wrapper(@field(1) point: Point, @field(2) label: Text) derives Discernible
+case class Tags(@field(1) tags: List[Text]) derives Discernible
+case class Numbers(@field(1) values: List[Int]) derives Discernible
+case class MaybeName(@field(1) name: Optional[Text]) derives Discernible
+case class Unnumbered(first: Int, second: Int) derives Discernible
+case class Sparse(@field(3) a: Int, @field(7) b: Text) derives Discernible
 
-enum Shape derives CanEqual:
+enum Shape derives Discernible:
   case Circle(radius: Int)
   case Rectangle(width: Int, height: Int)
 
@@ -62,28 +62,28 @@ case class Typed
      @field(4) signed64:  S64,
      @field(5) fixed:     B32,
      @field(6) fixed64:   B64 )
-derives CanEqual
+derives Discernible
 
-case class Signed(@field(3) value: S32) derives CanEqual
-case class Fixed(@field(5) value: B32) derives CanEqual
+case class Signed(@field(3) value: S32) derives Discernible
+case class Fixed(@field(5) value: B32) derives Discernible
 
-case class Labels(@field(1) entries: Map[Text, Text]) derives CanEqual
-case class Counts(@field(1) counts: Map[Text, Int]) derives CanEqual
+case class Labels(@field(1) entries: Map[Text, Text]) derives Discernible
+case class Counts(@field(1) counts: Map[Text, Int]) derives Discernible
 
 // Recursion through a collection (#1429) and a generic product used over a recursive type.
-case class Tree(@field(1) value: Text, @field(2) children: List[Tree]) derives CanEqual
+case class Tree(@field(1) value: Text, @field(2) children: List[Tree]) derives Discernible
 
 // The other prelude collections a repeated field may gather into, and a repeated nested
 // message for the no-materialization probe.
-case class Names(@field(1) names: Set[Text]) derives CanEqual
-case class Longs(@field(1) values: Sequence[Long]) derives CanEqual
-case class Item(@field(1) id: Int, @field(2) name: Text) derives CanEqual
-case class Batch(@field(1) items: List[Item]) derives CanEqual
+case class Names(@field(1) names: Set[Text]) derives Discernible
+case class Longs(@field(1) values: Sequence[Long]) derives Discernible
+case class Item(@field(1) id: Int, @field(2) name: Text) derives Discernible
+case class Batch(@field(1) items: List[Item]) derives Discernible
 
 // Encodings at the printer's size boundaries: a two-byte tag, and nested payloads.
-case class HighField(@field(16) value: Int) derives CanEqual
-case class Envelope(@field(1) person: Person) derives CanEqual
-case class TagsEnvelope(@field(1) tags: Tags) derives CanEqual
+case class HighField(@field(16) value: Int) derives Discernible
+case class Envelope(@field(1) person: Person) derives Discernible
+case class TagsEnvelope(@field(1) tags: Tags) derives Discernible
 
 // Shapes the direct printer must write byte for byte as the derivation does: every scalar kind
 // in one message, text beyond ASCII, a oneof in a field position, and an optional message.
@@ -95,32 +95,32 @@ case class Scalars
      @field(5) float:   Float,
      @field(6) text:    Text,
      @field(7) data:    Data )
-derives CanEqual
+derives Discernible
 
-case class Doubles(@field(1) values: List[Double]) derives CanEqual
+case class Doubles(@field(1) values: List[Double]) derives Discernible
 
 // The unboxed repeated representation: a frozen array of packable scalars, read and written
 // both through the derived codecs and through generated parsers and printers.
-case class LongArray(@field(1) values: Array[Long]^{}) derives CanEqual
-case class DoubleArray(@field(1) values: Array[Double]^{}) derives CanEqual
-case class ItemArray(@field(1) items: Array[Item]^{}) derives CanEqual
-case class Inventory(@field(1) items: Map[Text, Item]) derives CanEqual
-case class NameArray(@field(1) names: Array[Text]^{}) derives CanEqual
-case class Shaped(@field(1) name: Text, @field(2) shape: Shape) derives CanEqual
-case class MaybePoint(@field(1) point: Optional[Point]) derives CanEqual
+case class LongArray(@field(1) values: Array[Long]^{}) derives Discernible
+case class DoubleArray(@field(1) values: Array[Double]^{}) derives Discernible
+case class ItemArray(@field(1) items: Array[Item]^{}) derives Discernible
+case class Inventory(@field(1) items: Map[Text, Item]) derives Discernible
+case class NameArray(@field(1) names: Array[Text]^{}) derives Discernible
+case class Shaped(@field(1) name: Text, @field(2) shape: Shape) derives Discernible
+case class MaybePoint(@field(1) point: Optional[Point]) derives Discernible
 
-case class Defaulted(@field(1) a: Int, @field(2) b: Int = 7) derives CanEqual
+case class Defaulted(@field(1) a: Int, @field(2) b: Int = 7) derives Discernible
 
 // For the codec modes: a message that generates its codec once with `derives`, and a pair of
 // mutually recursive messages.
-case class Declared(@field(1) id: Int, @field(2) name: Text) derives Protobuf.Direct, CanEqual
-case class Ping(@field(1) n: Int, @field(2) pongs: List[Pong]) derives CanEqual
-case class Pong(@field(1) n: Int, @field(2) pings: List[Ping]) derives CanEqual
-case class Boxed[value](@field(1) value: value) derives CanEqual
+case class Declared(@field(1) id: Int, @field(2) name: Text) derives Protobuf.Direct, Discernible
+case class Ping(@field(1) n: Int, @field(2) pongs: List[Pong]) derives Discernible
+case class Pong(@field(1) n: Int, @field(2) pings: List[Ping]) derives Discernible
+case class Boxed[value](@field(1) value: value) derives Discernible
 
 // A singular nested field whose type parses through the runtime seam (`Tree` has a
 // `Parsable` but no `Inlinable`), for the absent-nested-value window.
-case class Holder(@field(1) label: Text, @field(2) inner: Tree) derives CanEqual
+case class Holder(@field(1) label: Text, @field(2) inner: Tree) derives Discernible
 
 // The bytes as a chain of `size`-byte chunks, so every multi-byte value whose
 // length is not a multiple of `size` straddles a chunk boundary somewhere.

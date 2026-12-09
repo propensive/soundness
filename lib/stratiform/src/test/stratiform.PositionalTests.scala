@@ -42,18 +42,18 @@ import Tel.given
 // Positional-assignment fixtures (§19.2, issue #1694). The positional cases
 // nest the record one level down, because the document root never carries
 // atoms (§20.2).
-case class PRecipient(name: Text, address: Optional[Text]) derives CanEqual
-case class PDelivery(recipient: Optional[PRecipient]) derives CanEqual
-case class PTriple(one: Text, two: Optional[Text]) derives CanEqual
-case class PHolder(item: PTriple) derives CanEqual
-case class PLog(label: Text, values: List[Int]) derives CanEqual
-case class PLogBook(log: PLog) derives CanEqual
-case class PFlags(active: Boolean, verbose: Optional[Boolean]) derives CanEqual
-case class PPair(first: Optional[Text], second: Optional[Text]) derives CanEqual
-case class PPairBox(pair: PPair) derives CanEqual
-case class PNote(body: Text) derives CanEqual
-case class PGuard(flag: Boolean, word: Text) derives CanEqual
-case class PGuardBox(item: PGuard) derives CanEqual
+case class PRecipient(name: Text, address: Optional[Text]) derives Discernible
+case class PDelivery(recipient: Optional[PRecipient]) derives Discernible
+case class PTriple(one: Text, two: Optional[Text]) derives Discernible
+case class PHolder(item: PTriple) derives Discernible
+case class PLog(label: Text, values: List[Int]) derives Discernible
+case class PLogBook(log: PLog) derives Discernible
+case class PFlags(active: Boolean, verbose: Optional[Boolean]) derives Discernible
+case class PPair(first: Optional[Text], second: Optional[Text]) derives Discernible
+case class PPairBox(pair: PPair) derives Discernible
+case class PNote(body: Text) derives Discernible
+case class PGuard(flag: Boolean, word: Text) derives Discernible
+case class PGuardBox(item: PGuard) derives Discernible
 
 object PositionalTests extends Suite("tel-positional", m"Stratiform positional assignment tests"):
   def run(): Unit =

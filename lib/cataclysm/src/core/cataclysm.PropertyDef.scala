@@ -95,6 +95,6 @@ object PropertyDef:
 // bundled MDN `mdn/data` dataset (`css/properties.json` and `css/at-rules.json`, CC0).
 // `syntax` is the raw value grammar (CSS Value Definition Syntax); `grammar` is its parsed
 // form, computed on demand.
-case class PropertyDef(name: Text, syntax: Text) derives CanEqual:
+case class PropertyDef(name: Text, syntax: Text) derives Discernible:
   // The bundled dataset's grammars all parse (the test suite checks every entry).
   lazy val grammar: Css.Syntax = unsafely(SyntaxParser.parse(syntax))

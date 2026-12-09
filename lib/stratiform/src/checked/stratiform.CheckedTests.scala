@@ -47,7 +47,7 @@ object CheckedTests extends Suite("tel-checked", m"Stratiform capture-checked de
   case class Table(entries: Map[Text, Int])
   case class Counted(name: Text, count: Optional[Int])
 
-  enum Shape derives CanEqual:
+  enum Shape derives Discernible:
     case Circle(radius: Double)
     case Square(side: Double)
 

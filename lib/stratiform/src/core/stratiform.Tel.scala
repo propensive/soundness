@@ -109,7 +109,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
   // position tracking (hence no `positionIndex`) leaves `span` empty and the
   // success path pays nothing.
   case class Focus(pointer: Telp = Telp.Root, span: Span = Span.empty)
-  derives CanEqual:
+  derives Discernible:
     def withSpan(tel: Tel): Focus = copy(span = tel.locate(pointer).lay(Span.empty)(_.span))
 
     def withKeySpan(tel: Tel): Focus =
@@ -3187,7 +3187,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
   // and the source region to highlight — the inline-atom run when the
   // coordinate falls within it, the keyword otherwise (the same two regions
   // `locate` and `locateKey` name).
-  case class Enclosure(path: Telp, position: Tel.Error.Position) derives CanEqual
+  case class Enclosure(path: Telp, position: Tel.Error.Position) derives Discernible
 
   // The reverse of `walkIndex` (#1463): resolve a 1-indexed source coordinate
   // to the innermost compound enclosing it. Descriptors are laid out in
@@ -7870,7 +7870,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         column:              Int,
         override val offset: Optional[Int] = Unset,
         override val length: Optional[Int] = Unset )
-    extends Format.Position derives CanEqual:
+    extends Format.Position derives Discernible:
       def describe: Text = t"line $line, column $column"
 
       override def span: Span =

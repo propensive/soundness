@@ -73,43 +73,43 @@ import probates.cancelProbate
 import Tel.given
 
 object Tests extends Suite("tel", m"Stratiform Tests"):
-  case class Person(name: Text, age: Int) derives CanEqual
+  case class Person(name: Text, age: Int) derives Discernible
   case class Renamed(@name[Tel](t"full_name") fullName: Text, @name(t"yob") year: Int)
-  derives CanEqual
-  case class PersonAge(name: Text, age: Int) derives CanEqual
-  case class Troupe(name: Text, players: List[Person]) derives CanEqual
+  derives Discernible
+  case class PersonAge(name: Text, age: Int) derives Discernible
+  case class Troupe(name: Text, players: List[Person]) derives Discernible
 
   // Recursion through a collection (#1429), direct recursion via Optional, and a generic product
   // used over a recursive type (which must stay structurally derived, not mis-read as a codec).
-  case class Tree(value: Text, children: List[Tree]) derives CanEqual
-  case class TreeOpt(value: Text, child: Optional[TreeOpt]) derives CanEqual
-  case class Boxed[value](value: value) derives CanEqual
+  case class Tree(value: Text, children: List[Tree]) derives Discernible
+  case class TreeOpt(value: Text, child: Optional[TreeOpt]) derives Discernible
+  case class Boxed[value](value: value) derives Discernible
 
   // Fixtures for the direct-parsing suite: a declared default, camel→kebab
   // keywords, a nested record, an `Optional` field, and a type with only a
   // custom decoder (read through the AST bridge).
-  case class WithDefault(name: Text, age: Int = 18) derives CanEqual
-  case class KebabRecord(firstName: Text, shoeSize: Int) derives CanEqual
-  case class Play(title: Text, hero: Person) derives CanEqual
-  case class OptField(x: Int, note: Optional[Text]) derives CanEqual
+  case class WithDefault(name: Text, age: Int = 18) derives Discernible
+  case class KebabRecord(firstName: Text, shoeSize: Int) derives Discernible
+  case class Play(title: Text, hero: Person) derives Discernible
+  case class OptField(x: Int, note: Optional[Text]) derives Discernible
 
   // Wide enough that a generated parser finds its fields by a perfect hash of their keywords
   // rather than by comparing with each in turn.
   case class Census
     ( acts: Int, scenes: Int, lines: Int, songs: Int, deaths: Int, duels: Int, ghosts: Int, fools: Int )
-  derives CanEqual
-  case class Scene(place: Text, number: Int) derives CanEqual
-  case class Act(scene: Scene, size: Int) derives CanEqual
+  derives Discernible
+  case class Scene(place: Text, number: Int) derives Discernible
+  case class Act(scene: Scene, size: Int) derives Discernible
 
   // Model types for the BinTEL direct-parsing suite: a scalar list, and a
   // sum without singleton variants (which the generator does not support).
-  case class Readings(values: List[Int], label: Text) derives CanEqual
+  case class Readings(values: List[Int], label: Text) derives Discernible
 
-  enum BShape derives CanEqual:
+  enum BShape derives Discernible:
     case BCircle(radius: Int)
     case BRect(width: Int, height: Int)
 
-  enum Shape2 derives CanEqual:
+  enum Shape2 derives Discernible:
     case Circle(radius: Int)
     case Rectangle(width: Int, height: Int)
     case Dot
@@ -1805,7 +1805,7 @@ object Tests extends Suite("tel", m"Stratiform Tests"):
       . assert(_ == t"Percy")
 
       test(m"camelCase → kebab-case keyword lookup"):
-        case class CamelCase(firstName: Text, lastName: Text) derives CanEqual
+        case class CamelCase(firstName: Text, lastName: Text) derives Discernible
         val cc = CamelCase(t"Nick", t"Bottom").encode
         cc.firstName.as[Text]
       . assert(_ == t"Nick")

@@ -59,7 +59,7 @@ object SelectorList:
   // that, so rebuilding the rule's selector at runtime cannot fail.
   def unsafeRead(text: Text)(using erased unsafe: Unsafe): SelectorList = unsafely(parse(text))
 
-case class SelectorList(selectors: List[Selector]) derives CanEqual
+case class SelectorList(selectors: List[Selector]) derives Discernible
 
 object Selector:
   given showable: Selector is Showable = selector =>
@@ -83,11 +83,11 @@ object Selector:
 
   // A compound selector: a run of simple selectors bound together with no
   // combinator (hence no whitespace) between them.
-  case class Compound(parts: List[Simple]) derives CanEqual
+  case class Compound(parts: List[Simple]) derives Discernible
 
   // The right-hand side of an attribute selector, e.g. the `^= "x" i` part.
   case class AttributeTest(matcher: AttributeMatcher, value: Text, modifier: Optional[Char])
-  derives CanEqual
+  derives Discernible
 
   object Combinator:
     given showable: Combinator is Showable =
@@ -97,14 +97,14 @@ object Selector:
       case SubsequentSibling => t"~"
       case Column            => t"||"
 
-  enum Combinator derives CanEqual:
+  enum Combinator derives Discernible:
     case Descendant         //
     case Child              // >
     case NextSibling        // +
     case SubsequentSibling  // ~
     case Column             // ||
 
-  enum AttributeMatcher derives CanEqual:
+  enum AttributeMatcher derives Discernible:
     case Exact      // =
     case Includes   // ~=
     case DashMatch  // |=
@@ -112,7 +112,7 @@ object Selector:
     case Suffix     // $=
     case Substring  // *=
 
-  enum Prefix derives CanEqual:
+  enum Prefix derives Discernible:
     case Any                    // *|
     case Default                // |
     case Named(prefix: Text)    // ns|
@@ -166,7 +166,7 @@ object Selector:
 
         t"$coefficient$offset"
 
-  enum Simple derives CanEqual:
+  enum Simple derives Discernible:
     case Universal(namespace: Optional[Prefix])                                  // *
     case Type(namespace: Optional[Prefix], name: Text)                           // div
     case Id(name: Name[DomId])                                                      // #id
@@ -176,7 +176,7 @@ object Selector:
     case PseudoClass(name: Text, argument: Optional[PseudoArgument])                // :hover
     case PseudoElement(name: Text, argument: Optional[PseudoArgument])              // ::before
 
-  enum PseudoArgument derives CanEqual:
+  enum PseudoArgument derives Discernible:
     case Selectors(list: SelectorList)                     // :is(…) :where(…) :not(…) :has(…)
     case Nth(a: Int, b: Int, of: Optional[SelectorList])   // :nth-child(an+b [of S])
     case Raw(text: Text)                                   // :lang(en), unrecognized functions
@@ -187,4 +187,4 @@ case class Selector
   ( lead: Optional[Selector.Combinator],
     head: Selector.Compound,
     rest: List[(Selector.Combinator, Selector.Compound)] )
-derives CanEqual
+derives Discernible

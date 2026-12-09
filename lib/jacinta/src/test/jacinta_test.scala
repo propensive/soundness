@@ -46,7 +46,7 @@ import discriminables.jsonByKindDiscriminable
 import errorDiagnostics.stackTracesDiagnostics
 import denominative.dysasymptotics.linearSize
 
-case class Sonnet(number: Int, firstLine: Text) derives CanEqual
+case class Sonnet(number: Int, firstLine: Text) derives Discernible
 
 case class InvalidState(name: String) extends Exception("Not a valid state: "+name)
 
@@ -59,10 +59,10 @@ case class OptionalLine(line: Optional[Int])
 case class OptInner(inner: Optional[Inner] = Unset)
 case class Song(number: Int, title: Text)
 case class SongOpt(number: Int, title: Optional[Text])
-case class WithDefault(name: Text, age: Int = 18) derives CanEqual
+case class WithDefault(name: Text, age: Int = 18) derives Discernible
 case class Marked(@memo(t"the count") n: Int)
 case class Renamed(@name[Json](t"first_name") firstName: Text, @name(t"yob") year: Int)
-derives CanEqual
+derives Discernible
 
 enum Choice:
   case First(value: Int)
@@ -72,7 +72,7 @@ enum Shape:
   case Circle(radius: Double)
   case Square(side: Double)
 
-enum Status derives CanEqual:
+enum Status derives Discernible:
   @name[Json](t"ok") case Active(since: Int)
   @name(t"gone")     case Removed(at: Int)
                      case Pending(at: Int)
@@ -109,27 +109,27 @@ enum Animal:
   case Dog(name: Text)
   case Cat(name: Text)
 
-case class Noble(name: Text, age: Int) derives CanEqual
-case class Duel(hero: Noble, rival: Noble) derives CanEqual
+case class Noble(name: Text, age: Int) derives Discernible
+case class Duel(hero: Noble, rival: Noble) derives Discernible
 
-case class Cabal(head: Noble, members: List[Noble]) derives CanEqual
+case class Cabal(head: Noble, members: List[Noble]) derives Discernible
 
 // Recursion through a collection (#1429), direct recursion, recursion through a map, and a generic
 // product used over a recursive type (which must stay structurally derived, not mis-read as a codec).
-case class Tree(value: Text, children: List[Tree]) derives CanEqual
-case class Counts(counts: Map[Text, Int], tag: Text) derives CanEqual
-case class TreeOpt(value: Text, child: Optional[TreeOpt]) derives CanEqual
-case class Forest(trees: Map[Text, Tree]) derives CanEqual
-case class Boxed[value](value: value) derives CanEqual
+case class Tree(value: Text, children: List[Tree]) derives Discernible
+case class Counts(counts: Map[Text, Int], tag: Text) derives Discernible
+case class TreeOpt(value: Text, child: Optional[TreeOpt]) derives Discernible
+case class Forest(trees: Map[Text, Tree]) derives Discernible
+case class Boxed[value](value: value) derives Discernible
 
 // Read by a hand-written `Json.Parsable` in the direct-parsing tests.
-case class DirectPoint(x: Int, y: Int) derives CanEqual
+case class DirectPoint(x: Int, y: Int) derives Discernible
 
 // For the codec modes: a record that generates its codec once with `derives`, and a pair of
 // mutually recursive records.
-case class JDeclared(id: Int, name: Text) derives Json.Direct, CanEqual
-case class JPing(n: Int, pongs: List[JPong]) derives CanEqual
-case class JPong(n: Int, pings: List[JPing]) derives CanEqual
+case class JDeclared(id: Int, name: Text) derives Json.Direct, Discernible
+case class JPing(n: Int, pongs: List[JPong]) derives Discernible
+case class JPong(n: Int, pings: List[JPing]) derives Discernible
 
 
 object Tests extends Suite("json", m"Jacinta Tests"):

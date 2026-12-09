@@ -48,9 +48,9 @@ case class BenchUser
      email:    Text,
      active:   Boolean,
      role:     Text )
-derives CanEqual
+derives Discernible
 
-case class BenchUsers(users: List[BenchUser]) derives CanEqual
+case class BenchUsers(users: List[BenchUser]) derives Discernible
 
 case class LogEntry
    ( timestamp: Long,
@@ -59,9 +59,9 @@ case class LogEntry
      requestId: Text,
      userId:    Long,
      message:   Text )
-derives CanEqual
+derives Discernible
 
-case class Logs(logs: List[LogEntry]) derives CanEqual
+case class Logs(logs: List[LogEntry]) derives Discernible
 
 // Generated once, here, and brought into scope *inside* the staged bodies that measure them
 // (`given … = breviloquence.benchUsersParsable`), so the AST rows keep resolving to the AST

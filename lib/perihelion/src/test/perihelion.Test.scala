@@ -50,7 +50,7 @@ import textSanitizers.skipSanitizer
 import Control.*
 import perihelion.Websocket.{Channel, Reader}
 
-case class Ping(value: Int) derives CanEqual
+case class Ping(value: Int) derives Discernible
 
 object Tests extends Suite("websocket", m"Perihelion tests"):
   def run(): Unit =

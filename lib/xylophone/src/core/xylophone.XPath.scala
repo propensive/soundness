@@ -69,7 +69,7 @@ object XPath extends Format:
 
   // The thirteen XPath 1.0 axes (§2.2). `keyword` is the spelling used in the
   // unabbreviated `axis::test` syntax.
-  enum Axis(val keyword: Text) derives CanEqual:
+  enum Axis(val keyword: Text) derives Discernible:
     case Ancestor          extends Axis(t"ancestor")
     case AncestorOrSelf    extends Axis(t"ancestor-or-self")
     case Attribute         extends Axis(t"attribute")
@@ -86,7 +86,7 @@ object XPath extends Format:
 
   // A node test (§2.3). `Textual` rather than `Text`, which would shadow
   // gossamer's `Text` throughout this file.
-  enum NodeTest derives CanEqual:
+  enum NodeTest derives Discernible:
     case Name(prefix: Optional[Text], local: Text)
     case Wildcard                                    // *
     case PrefixWildcard(prefix: Text)                // prefix:*
@@ -101,11 +101,11 @@ object XPath extends Format:
   // `self::node()`, `..` is `parent::node()` and `@name` is
   // `attribute::name`; the encoder re-sugars them.
   case class Step(axis: Axis, test: NodeTest, predicates: List[Expression] = Nil)
-  derives CanEqual
+  derives Discernible
 
   // Where a path starts: the document root (absolute paths), the context node
   // (relative paths), or a filter expression (`(//a)[1]/b`).
-  enum Origin derives CanEqual:
+  enum Origin derives Discernible:
     case Root
     case Here
     case Filter(expression: Expression, predicates: List[Expression])
@@ -113,7 +113,7 @@ object XPath extends Format:
   // The XPath 1.0 expression language (§3). `Route` is any location path or
   // path expression; `Substitution` marks an `xp"…"` interpolator insertion
   // and never appears in a decoded or evaluated expression.
-  enum Expression derives CanEqual:
+  enum Expression derives Discernible:
     case Or(left: Expression, right: Expression)
     case And(left: Expression, right: Expression)
     case Equal(left: Expression, right: Expression)
@@ -162,7 +162,7 @@ object XPath extends Format:
   // The simple positional view of a path: what `Xml`'s position `Locator` can
   // resolve against a `PositionIndex`, and what the Wisteria-derived decoders
   // produce for diagnostics.
-  enum Location derives CanEqual:
+  enum Location derives Discernible:
     case Element(name: Text, rank: Int)
     case Attribute(name: Text)
 
@@ -295,7 +295,7 @@ object XPath extends Format:
   // The four XPath 1.0 value types (§1), with the conversion rules of §3.2,
   // §4.2 and §4.3 as members. A node-set is always in document order without
   // duplicates.
-  enum Value derives CanEqual:
+  enum Value derives Discernible:
     case NodeSet(loci: List[Locus])
     case Truth(value: Boolean)
     case Numeric(value: Double)
@@ -539,7 +539,7 @@ object XPath extends Format:
 case class XPath
   ( expression: XPath.Expression = XPath.Expression.Route(XPath.Origin.Root, Nil),
     scope:      Scope = Scope.xml )
-derives CanEqual:
+derives Discernible:
 
   def in(scope: Scope): XPath = copy(scope = scope)
 

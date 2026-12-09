@@ -58,7 +58,7 @@ object Oci:
       config:        Descriptor,
       layers:        List[Descriptor],
       annotations:   Optional[Map[Text, Text]] = Unset )
-  derives CanEqual
+  derives Discernible
 
   // OciError → Oci.Error
   object Error:
@@ -230,7 +230,7 @@ object Oci:
         history:      Optional[List[History]]   = Unset,
         created:      Optional[Text]            = Unset,
         author:       Optional[Text]            = Unset )
-    derives CanEqual
+    derives Discernible
 
     // ImageHandle → Image.Handle
     // The scoped capability provided by opening an oci-archive as `Image`:
@@ -475,7 +475,7 @@ object Oci:
       mediaType:     MediaType,
       manifests:     List[Descriptor],
       annotations:   Optional[Map[Text, Text]] = Unset )
-  derives CanEqual
+  derives Discernible
 
   // A single image layer. A layer carries two distinct digests: the `diff_id` is the
   // SHA-256 of the *unstored* content (recorded in the image config's `rootfs.diff_ids`),
@@ -523,7 +523,7 @@ object Oci:
       size:        Long,
       annotations: Optional[Map[Text, Text]] = Unset,
       urls:        Optional[List[Text]]      = Unset )
-  derives CanEqual
+  derives Discernible
 
   // One entry in an image config's `history` array, describing how a layer (or an
   // empty change) was produced.
@@ -533,11 +533,11 @@ object Oci:
       author:      Optional[Text]    = Unset,
       comment:     Optional[Text]    = Unset,
       empty_layer: Optional[Boolean] = Unset )
-  derives CanEqual
+  derives Discernible
 
   // The `rootfs` member of an image config: the ordered list of layer `diff_id`s
   // (digests of the *uncompressed* layer tarballs). `type` is always `"layers"`.
-  case class RootFs(`type`: Text, diff_ids: List[Text]) derives CanEqual
+  case class RootFs(`type`: Text, diff_ids: List[Text]) derives Discernible
 
   // The execution parameters embedded in an image config (its `config` member).
   // The field names are capitalised to match the wire format inherited from the
@@ -550,7 +550,7 @@ object Oci:
       WorkingDir: Optional[Text]            = Unset,
       Labels:     Optional[Map[Text, Text]] = Unset,
       StopSignal: Optional[Text]            = Unset )
-  derives CanEqual
+  derives Discernible
 
   // A Wasm artifact config document (media type `application/vnd.wasm.config.v0+json`): the
   // config blob of a Wasm OCI Artifact. It stands where an `Image.Config` would, but describes
@@ -568,7 +568,7 @@ object Oci:
       os:           Text                    = t"wasip2",
       layerDigests: List[Text],
       component:    Optional[WasmComponent] = Unset )
-  derives CanEqual
+  derives Discernible
 
   // The `component` member of a Wasm artifact config: the Component Model interfaces the
   // component exports and imports, and — where it targets a standard world, such as
@@ -579,4 +579,4 @@ object Oci:
     ( exports: List[Text],
       imports: List[Text],
       target:  Optional[Text] = Unset )
-  derives CanEqual
+  derives Discernible

@@ -41,6 +41,6 @@ object IndianMonth extends MonthRadix:
   given multiply: Int is Multiplicable by this.type to (Timespan of this.type) =
     Multiplicable: (n, _) => Timespan(this, n)
 
-enum IndianMonth derives CanEqual:
+enum IndianMonth derives Discernible:
   case Chaitra, Vaishakha, Jyeshtha, Ashadha, Shravana, Bhadra, Ashwin, Kartika, Agrahayana, Pausha,
     Magha, Phalguna
