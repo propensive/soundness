@@ -9,7 +9,7 @@ compile
 feature experimental.captureChecking
 frame
   label A query kept for later
-  errors ignore
+  errors show
   highlight worktree.head().value  would ask after the repository had closed
   code
       import gitBackends.commandlineGit, gitCommands.searchpathGitCommand, logging.silentLogging

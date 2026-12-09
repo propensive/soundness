@@ -9,7 +9,7 @@ compile
 feature experimental.captureChecking
 frame
   label A function which keeps the key in use
-  errors ignore
+  errors show
   highlight text.encrypt..random)  would encrypt after the block had ended
   code
       import cloaks.heapCloak, providers.javaBaseProvider, strategies.throwUnsafely

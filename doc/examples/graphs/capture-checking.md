@@ -10,7 +10,7 @@ compile
 feature experimental.captureChecking
 frame
   label An edge added after freezing
-  errors ignore
+  errors show
   highlight frozen.add
   code
       import strategies.throwUnsafely

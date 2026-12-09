@@ -9,7 +9,7 @@ compile
 feature experimental.captureChecking
 frame
   label A slice of memory which will be unmapped
-  errors ignore
+  errors show
   highlight view.slice..6L)
   code
       import filesystemBackends.javaBaseFilesystem, pathInterfaces.pathOnLocal

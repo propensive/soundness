@@ -11,7 +11,7 @@ feature experimental.captureChecking
 feature experimental.separationChecking
 frame
   label One stream, drained twice
-  errors ignore
+  errors show
   highlight stream.memoize
     line 6
   code

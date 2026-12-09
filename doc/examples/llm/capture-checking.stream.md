@@ -10,7 +10,7 @@ compile
 feature experimental.captureChecking
 frame
   label Fragments which would be pulled from a closed connection
-  errors ignore
+  errors show
   highlight .text
   code
       import httpBackends.javaNetHttp, internetAccess.online, logging.silentLogging
