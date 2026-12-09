@@ -44,8 +44,13 @@ extension (inline left: Double)
 
   inline def coincides(inline right: Double): Boolean = left == right
 
+  // Whether the number is a NaN, which is the one number that does not coincide with itself.
+  inline def nan: Boolean = java.lang.Double.isNaN(left)
+
 extension (inline left: Float)
   inline def identical(inline right: Float): Boolean =
     Discernible.word(left) == Discernible.word(right)
 
   inline def coincides(inline right: Float): Boolean = left == right
+
+  inline def nan: Boolean = java.lang.Float.isNaN(left)

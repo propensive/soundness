@@ -609,7 +609,7 @@ object Cbor extends Cbor1, Dynamic:
         else if cbor.isFloat then
           val double = Universal.cast[Double](cbor)
 
-          if double.isNaN then builder.append(t"NaN")
+          if double.nan then builder.append(t"NaN")
           else if double.coincides(Double.PositiveInfinity) then builder.append(t"Infinity")
           else if double.coincides(Double.NegativeInfinity) then builder.append(t"-Infinity")
           else builder.append(Text(double))

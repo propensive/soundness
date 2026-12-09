@@ -201,9 +201,6 @@ extension (float: Float)
   @targetName("infiniteFloat")
   inline def infinite: Boolean = java.lang.Float.isInfinite(float)
 
-  @targetName("nanFloat")
-  inline def nan: Boolean = java.lang.Float.isNaN(float)
-
   @targetName("successorFloat")
   inline def successor: Float = Math.nextUp(float)
 
@@ -265,9 +262,6 @@ extension (double: Double)
 
   @targetName("infiniteDouble")
   inline def infinite: Boolean = java.lang.Double.isInfinite(double)
-
-  @targetName("nanDouble")
-  inline def nan: Boolean = java.lang.Double.isNaN(double)
 
   @targetName("successorDouble")
   inline def successor: Double = Math.nextUp(double)

@@ -142,7 +142,7 @@ object Tests extends Suite("yaml", m"Ypsiloid Tests"):
 
       test(m"Parse NaN"):
         t".nan".read[Yaml].as[Double]
-      . assert(_.isNaN)
+      . assert(_.nan)
 
       test(m"Parse true"):
         t"true".read[Yaml].as[Boolean]

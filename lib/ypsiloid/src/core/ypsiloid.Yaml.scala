@@ -6481,7 +6481,7 @@ object Yaml extends Yaml1, Dynamic:
     update def double(value: Double): Unit =
       lead()
 
-      if value.isNaN then builder.append(t".nan")
+      if value.nan then builder.append(t".nan")
       else if value.coincides(Double.PositiveInfinity) then builder.append(t".inf")
       else if value.coincides(Double.NegativeInfinity) then builder.append(t"-.inf")
       else builder.append(Text(value))

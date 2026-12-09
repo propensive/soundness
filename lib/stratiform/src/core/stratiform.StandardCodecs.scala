@@ -162,7 +162,7 @@ private[stratiform] object StandardCodecs:
         val bits = if ordered < 0L then ordered ^ Long.MinValue else ~ordered
         val value = java.lang.Double.longBitsToDouble(bits)
 
-        if value.isNaN then Decoded.Failure(t"the bytes are a NaN, which has no text")
+        if value.nan then Decoded.Failure(t"the bytes are a NaN, which has no text")
         else Decoded.Value(render(value).tt)
 
   // §6.2: the canonical rendering of a value which is not a NaN. The shortest digits which

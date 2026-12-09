@@ -48,6 +48,7 @@ export proscenium.Comparison
 export proscenium.Sized
 export proscenium.PerfectHash
 export proscenium.{Discernible, Equatable}
+export proscenium.{coincides, identical, nan}
 export Predef.runtimeChecked as absolve
 export scala.reflect.{ClassTag, Typeable}
 type Set[element] = proscenium.Set[element]

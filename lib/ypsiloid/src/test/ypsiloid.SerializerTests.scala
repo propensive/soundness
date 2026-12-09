@@ -83,7 +83,7 @@ object SerializerTests extends Suite("yaml-serializer", m"Ypsiloid serializer te
 
       test(m"Roundtrip NaN"):
         roundtrip(Double.NaN)
-      . assert(_.isNaN)
+      . assert(_.nan)
 
       test(m"Roundtrip true"):
         roundtrip(true)

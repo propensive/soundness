@@ -170,7 +170,7 @@ extends DecimalConverter:
           Text(new String(chars))
 
       render(baseScale, abs*(10 ** -baseScale))
-    else if double.isNaN then
+    else if double.nan then
       nan
     else if double.isNegInfinity then
       t"$minusSign$infinity"

@@ -348,7 +348,7 @@ object Conformance:
       // Doubles whose value is a whole integer (e.g. 450.0 from a YAML
       // float literal `450.00`) render in integer form to match the
       // canonical JSON the test fixtures produce.
-      if !d.isNaN && !d.isInfinity && d.coincides(d.toLong.toDouble)
+      if !d.nan && !d.isInfinity && d.coincides(d.toLong.toDouble)
       then String.valueOf(d.toLong).nn
       else Text(d).s
     case s: String         => "\"" + s + "\""
