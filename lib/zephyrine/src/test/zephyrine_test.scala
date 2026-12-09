@@ -1374,6 +1374,38 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
         Universal.toString(builder).tt
       . assert(_ == exotic)
 
+      // Each ASCII run is tested eight bytes at a time: a multi-byte character at every offset
+      // either side of a word, in chunks and windows of several sizes.
+      test(m"char decoder duct decodes every offset of a multi-byte character"):
+        def decoded(text: String, chunk: Int, credit: Int): String =
+          val bytes = text.getBytes("UTF-8").nn
+          val chunks = bytes.grouped(chunk).map(block => Array.from(block.iterator)).to(scala.List)
+          val stream = Iterator.from(chunks.iterator).stream.via(summon[Charset])
+          val builder = StringBuilder()
+
+          def recur(stream: (Stream[Text] over Credit)^): Unit =
+            stream.refill(Credit(credit)) match
+              case count: Int =>
+                val window = Universal.cast[scala.Array[Char]](unsafely(stream.unsafeStorage))
+                builder.append(String(window, stream.start, count))
+                stream.skip(count)
+                recur(stream)
+
+              case _ => ()
+
+          recur(stream)
+          Universal.toString(builder)
+
+        val texts = (0 to 40).to(scala.List).flatMap: offset =>
+          scala.List("é", "→", "🎉").map: character =>
+            "a".repeat(offset).nn+character+"b".repeat(17).nn+character+"c".repeat(offset%9).nn
+
+        texts.flatMap: text =>
+          scala.List((1, 8), (7, 64), (9, 3), (4096, 4096)).filter: (chunk, credit) =>
+            decoded(text, chunk, credit) != text
+        . length
+      . assert(_ == 0)
+
       test(m"char encoder duct emits UTF-8 for supplementary characters"):
         val gathered = Gather().ingest(exotic.stream.via(summon[Codepage]))
         gathered.data.to[List]

@@ -175,9 +175,9 @@ object Ductile:
             var mode: Int = 0
 
             while mode == 0 && src < srcEnd && dst < dstEnd do
-              while src + 8 <= srcEnd && dst + 8 <= dstEnd &&
-                (bytes(src) | bytes(src + 1) | bytes(src + 2) | bytes(src + 3) |
-                  bytes(src + 4) | bytes(src + 5) | bytes(src + 6) | bytes(src + 7)) >= 0
+              // One load tests eight bytes for ASCII, where eight loads were OR-ed together.
+              while src + 8 <= srcEnd && dst + 8 <= dstEnd
+                && Words.nonAscii(Words.load(bytes, src)) == 0L
               do
                 chars(dst) = bytes(src).toChar
                 chars(dst + 1) = bytes(src + 1).toChar
