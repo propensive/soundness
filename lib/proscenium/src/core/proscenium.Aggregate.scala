@@ -1,0 +1,314 @@
+                                                                                                  /*
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃                                                                                                  ┃
+┃                                                   ╭───╮                                          ┃
+┃                                                   │   │                                          ┃
+┃                                                   │   │                                          ┃
+┃   ╭───────╮╭─────────╮╭───╮ ╭───╮╭───╮╌────╮╭────╌┤   │╭───╮╌────╮╭────────╮╭───────╮╭───────╮   ┃
+┃   │   ╭───╯│   ╭─╮   ││   │ │   ││   ╭─╮   ││   ╭─╮   ││   ╭─╮   ││   ╭─╮  ││   ╭───╯│   ╭───╯   ┃
+┃   │   ╰───╮│   │ │   ││   │ │   ││   │ │   ││   │ │   ││   │ │   ││   ╰─╯  ││   ╰───╮│   ╰───╮   ┃
+┃   ╰───╮   ││   │ │   ││   │ │   ││   │ │   ││   │ │   ││   │ │   ││   ╭────╯╰───╮   │╰───╮   │   ┃
+┃   ╭───╯   ││   ╰─╯   ││   ╰─╯   ││   │ │   ││   ╰─╯   ││   │ │   ││   ╰────╮╭───╯   │╭───╯   │   ┃
+┃   ╰───────╯╰─────────╯╰────╌╰───╯╰───╯ ╰───╯╰────╌╰───╯╰───╯ ╰───╯╰────────╯╰───────╯╰───────╯   ┃
+┃                                                                                                  ┃
+┃    Soundness, version 0.63.0.                                                                    ┃
+┃    © Copyright 2021-25 Jon Pretty, Propensive OÜ.                                                ┃
+┃                                                                                                  ┃
+┃    The primary distribution site is:                                                             ┃
+┃                                                                                                  ┃
+┃        https://soundness.dev/                                                                    ┃
+┃                                                                                                  ┃
+┃    Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file     ┃
+┃    except in compliance with the License. You may obtain a copy of the License at                ┃
+┃                                                                                                  ┃
+┃        https://www.apache.org/licenses/LICENSE-2.0                                               ┃
+┃                                                                                                  ┃
+┃    Unless required by applicable law or agreed to in writing,  software distributed under the    ┃
+┃    License is distributed on an "AS IS" BASIS,  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,    ┃
+┃    either express or implied. See the License for the specific language governing permissions    ┃
+┃    and limitations under the License.                                                            ┃
+┃                                                                                                  ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+                                                                                                  */
+package proscenium
+
+import scala.collection.immutable as sci
+
+// The instances for values made of other values: a list or a sequence, compared element by
+// element in order; a set or a map, compared without regard to order; a tuple, compared field
+// by field; and a union of one type with types which have a single value each, such as an
+// `Optional` or a nullable type. Each is made from the instances of its parts, which may be
+// those of supertypes of the parts' types, so that a list of one variant of a sum is compared
+// by the sum's instance.
+//
+// The canonical form of each is the words of its parts and then how many there were, so that
+// one structure is never a prefix of another; a set's or a map's parts are summed, and not
+// folded, since they come in no order. An instance all of whose parts agree with `==` and `##`
+// agrees with them itself, and says so, so that a map keyed by such structures is the table
+// it would be without them.
+object Aggregate:
+  type Part[part] = Discernible { type Self >: part }
+
+  private inline def erased(instance: Discernible): Discernible.Derived[Any] =
+    scala.Universal.cast[Discernible.Derived[Any]](instance)
+
+  // A `List` or a `Sequence`: both are the standard library's sequences beneath.
+  final class Sequential[self] private[proscenium] (part: Discernible)
+  extends Discernible.Derived[self]:
+    private val each = erased(part)
+
+    private def elements(value: self): Iterator[Any] =
+      scala.Universal.cast[sci.Seq[Any]](value).iterator
+
+    def digest(value: self): Long =
+      val iterator = elements(value)
+      var state = 0L
+      var count = 0L
+
+      while iterator.hasNext do
+        state = Discernible.step(state, each.digest(iterator.next()))
+        count += 1L
+
+      Discernible.step(state, count)
+
+    def hash(value: self): Long = Discernible.finish(digest(value))
+
+    def hash(value: self, seed: Long): Long =
+      val iterator = elements(value)
+      var state = seed
+      var count = 0L
+
+      while iterator.hasNext do
+        state = Discernible.step(state, each.hash(iterator.next(), seed))
+        count += 1L
+
+      Discernible.finish(Discernible.step(state, count))
+
+    def equal(left: self, right: self): Boolean =
+      scala.Universal.eq(scala.Universal.cast[AnyRef](left), scala.Universal.cast[AnyRef](right))
+      || locally:
+        val lefts = elements(left)
+        val rights = elements(right)
+        var same = true
+        while same && lefts.hasNext && rights.hasNext do same = each.equal(lefts.next(), rights.next())
+        same && !lefts.hasNext && !rights.hasNext
+
+    def residual(left: self, right: self): Boolean = equal(left, right)
+    private[proscenium] override def native: Boolean = each.native
+
+  // A `Set`. Whether a set has an element is the set's own answer: the two sets are the same
+  // if they are the same size and each element of one is an element of the other.
+  final class Unordered[self] private[proscenium] (part: Discernible)
+  extends Discernible.Derived[self]:
+    private val each = erased(part)
+    private def elements(value: self): sci.Set[Any] = scala.Universal.cast[sci.Set[Any]](value)
+
+    def digest(value: self): Long =
+      val iterator = elements(value).iterator
+      var sum = 0L
+      var count = 0L
+
+      while iterator.hasNext do
+        sum += each.hash(iterator.next())
+        count += 1L
+
+      Discernible.step(sum, count)
+
+    def hash(value: self): Long = Discernible.finish(digest(value))
+
+    def hash(value: self, seed: Long): Long =
+      val iterator = elements(value).iterator
+      var sum = 0L
+      var count = 0L
+
+      while iterator.hasNext do
+        sum += each.hash(iterator.next(), seed)
+        count += 1L
+
+      Discernible.finish(Discernible.step(Discernible.step(seed, sum), count))
+
+    def equal(left: self, right: self): Boolean =
+      val lefts = elements(left)
+      val rights = elements(right)
+      lefts.size == rights.size && lefts.forall(rights.contains(_))
+
+    def residual(left: self, right: self): Boolean = equal(left, right)
+    private[proscenium] override def native: Boolean = each.native
+
+  // A `Map`: the same keys, by the maps' own account of what a key is, each with the same
+  // value.
+  final class Keyed[self] private[proscenium] (key: Discernible, value: Discernible)
+  extends Discernible.Derived[self]:
+    private val keys = erased(key)
+    private val values = erased(value)
+    private def entries(map: self): sci.Map[Any, Any] = scala.Universal.cast[sci.Map[Any, Any]](map)
+
+    def digest(map: self): Long =
+      val iterator = entries(map).iterator
+      var sum = 0L
+      var count = 0L
+
+      while iterator.hasNext do
+        val entry = iterator.next()
+        val state = Discernible.step(Discernible.step(0L, keys.digest(entry(0))), values.digest(entry(1)))
+        sum += Discernible.finish(state)
+        count += 1L
+
+      Discernible.step(sum, count)
+
+    def hash(map: self): Long = Discernible.finish(digest(map))
+
+    def hash(map: self, seed: Long): Long =
+      val iterator = entries(map).iterator
+      var sum = 0L
+      var count = 0L
+
+      while iterator.hasNext do
+        val entry = iterator.next()
+
+        val state =
+          Discernible.step(Discernible.step(seed, keys.hash(entry(0), seed)), values.hash(entry(1), seed))
+
+        sum += Discernible.finish(state)
+        count += 1L
+
+      Discernible.finish(Discernible.step(Discernible.step(seed, sum), count))
+
+    def equal(left: self, right: self): Boolean =
+      val lefts = entries(left)
+      val rights = entries(right)
+
+      lefts.size == rights.size && lefts.forall: entry =>
+        rights.get(entry(0)) match
+          case scala.Some(other) => values.equal(entry(1), other)
+          case _                 => false
+
+    def residual(left: self, right: self): Boolean = equal(left, right)
+    private[proscenium] override def native: Boolean = keys.native && values.native
+
+  // A tuple, by the instance of each of its fields in turn.
+  final class Fieldwise[self] private[proscenium] (parts: sci.Vector[Discernible])
+  extends Discernible.Derived[self]:
+    private val each: sci.Vector[Discernible.Derived[Any]] = parts.map(erased(_))
+    private def field(value: self, index: Int): Any =
+      scala.Universal.cast[scala.Product](value).productElement(index)
+
+    def digest(value: self): Long =
+      var state = 0L
+      var index = 0
+
+      while index < each.length do
+        state = Discernible.step(state, each(index).digest(field(value, index)))
+        index += 1
+
+      state
+
+    def hash(value: self): Long = Discernible.finish(digest(value))
+
+    def hash(value: self, seed: Long): Long =
+      var state = seed
+      var index = 0
+
+      while index < each.length do
+        state = Discernible.step(state, each(index).hash(field(value, index), seed))
+        index += 1
+
+      Discernible.finish(state)
+
+    def equal(left: self, right: self): Boolean =
+      var same = true
+      var index = 0
+
+      while same && index < each.length do
+        same = each(index).equal(field(left, index), field(right, index))
+        index += 1
+
+      same
+
+    def residual(left: self, right: self): Boolean = equal(left, right)
+    private[proscenium] override def native: Boolean = each.forall(_.native)
+
+  // A union of types which have one value each — `null`, an object, the value of a type which
+  // is `Sole` — and at most one other type, which has an instance, `rest`. A value which is
+  // one of the single values is itself and nothing else; any other is compared as `rest`
+  // compares it.
+  final class Alternative[self] @scala.annotation.publicInBinary private[proscenium]
+    ( rest: Discernible | Null, objects: sci.Vector[AnyRef], soles: sci.Vector[Discernible.Sole],
+      nulls: Boolean )
+  extends Discernible.Derived[self]:
+    private val other: Discernible.Derived[Any] | Null =
+      scala.Universal.cast[Discernible.Derived[Any] | Null](rest)
+
+    private val singles: sci.Vector[AnyRef | Null] =
+      objects ++ soles.map { sole => scala.Universal.cast[AnyRef | Null](sole.value) }
+
+    private val nullable: Boolean = nulls || singles.exists(_ == null)
+
+    private def single(value: Any): Boolean =
+      val reference = scala.Universal.cast[AnyRef | Null](value)
+      var found = nullable && reference == null
+      var index = 0
+
+      while !found && index < singles.length do
+        found = scala.Universal.eq(reference, singles(index))
+        index += 1
+
+      found
+
+    private def identity(value: Any): Long =
+      Discernible.step(1L, System.identityHashCode(value).toLong)
+
+    def digest(value: self): Long =
+      if other == null || single(value) then identity(value) else other.nn.digest(value)
+
+    def hash(value: self): Long = Discernible.finish(digest(value))
+
+    def hash(value: self, seed: Long): Long =
+      if other == null || single(value) then Discernible.finish(Discernible.step(seed, identity(value)))
+      else other.nn.hash(value, seed)
+
+    def equal(left: self, right: self): Boolean =
+      if other == null || single(left) || single(right)
+      then
+        scala.Universal.eq
+          ( scala.Universal.cast[AnyRef | Null](left), scala.Universal.cast[AnyRef | Null](right) )
+      else other.nn.equal(left, right)
+
+    def residual(left: self, right: self): Boolean = equal(left, right)
+
+    // A single value is equal to itself by `==` too, and the table for `==` and `##` never
+    // asks this instance for a hash: it agrees with them exactly when `rest` does.
+    private[proscenium] override def native: Boolean = other == null || other.nn.native
+
+  object Units extends Discernible.Exact[Unit]:
+    def word(value: Unit): Long = 0L
+    private[proscenium] override def native: Boolean = true
+
+// The tuples' instances and `Unit`'s, which have no companion of their own to be given in:
+// `Discernible`'s companion inherits them, and prefers what it gives itself.
+trait Aggregate:
+  import Aggregate.{Part, Fieldwise}
+
+  given unit: Aggregate.Units.type = Aggregate.Units
+
+  given tuple2: [a, b] => (a: Part[a], b: Part[b]) => ((a, b) is Discernible) =
+    Fieldwise(sci.Vector(a, b))
+
+  given tuple3: [a, b, c] => (a: Part[a], b: Part[b], c: Part[c]) => ((a, b, c) is Discernible) =
+    Fieldwise(sci.Vector(a, b, c))
+
+  given tuple4: [a, b, c, d] => (a: Part[a], b: Part[b], c: Part[c], d: Part[d])
+  =>  ((a, b, c, d) is Discernible) =
+
+    Fieldwise(sci.Vector(a, b, c, d))
+
+  given tuple5: [a, b, c, d, e] => (a: Part[a], b: Part[b], c: Part[c], d: Part[d], e: Part[e])
+  =>  ((a, b, c, d, e) is Discernible) =
+
+    Fieldwise(sci.Vector(a, b, c, d, e))
+
+  given tuple6: [a, b, c, d, e, f]
+  =>  ( a: Part[a], b: Part[b], c: Part[c], d: Part[d], e: Part[e], f: Part[f] )
+  =>  ((a, b, c, d, e, f) is Discernible) =
+
+    Fieldwise(sci.Vector(a, b, c, d, e, f))

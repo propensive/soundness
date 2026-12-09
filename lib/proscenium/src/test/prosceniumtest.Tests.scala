@@ -417,6 +417,113 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
         && exits.forall { left => exits.forall(lawful(left, _)) }
       . assert(_ == true)
 
+      test(m"lists are the same element by element, in order"):
+        val discernible = summon[List[Role] is Discernible]
+        val cast = List(Role("Viola", 1), Role("Feste", 2))
+
+        ( discernible.equal(cast, List(Role("Viola", 1), Role("Feste", 2))),
+          discernible.equal(cast, List(Role("Feste", 2), Role("Viola", 1))),
+          discernible.equal(cast, List(Role("Viola", 1))),
+          lawful(cast, List(Role("Viola", 1), Role("Feste", 2))), lawful(cast, List(Role("Viola", 1))) )
+      . assert(_ == (true, false, false, true, true))
+
+      test(m"a list of lists differs from the list of their elements"):
+        val discernible = summon[List[List[Int]] is Discernible]
+        val nested = List(List(1), List(2, 3))
+        val shifted = List(List(1, 2), List(3))
+        (discernible.equal(nested, shifted), discernible.hash(nested) == discernible.hash(shifted))
+      . assert(_ == (false, false))
+
+      test(m"a list of a sum's variant is compared by the sum's instance"):
+        def same[value](left: value, right: value)(using discernible: Discernible { type Self >: value })
+        :   Boolean =
+
+          discernible.equal(left, right)
+
+        val heirs: List[Heir] = List(Heir("Hal", Founder))
+        (same(heirs, List(Heir("Hal", Founder))), same(heirs, List(Heir("Hotspur", Founder))))
+      . assert(_ == (true, false))
+
+      test(m"sequences are the same element by element"):
+        val discernible = summon[Sequence[Weight] is Discernible]
+
+        ( discernible.equal(Sequence(Weight(Double.NaN)), Sequence(Weight(Double.NaN))),
+          discernible.equal(Sequence(Weight(0.0)), Sequence(Weight(-0.0))) )
+      . assert(_ == (true, false))
+
+      test(m"sets are the same whatever order they were made in"):
+        val discernible = summon[Set[Int] is Discernible]
+        val first = Set(1, 2, 3, 4, 5, 6)
+        val second = Set(6, 5, 4, 3, 2, 1)
+
+        ( discernible.equal(first, second), discernible.hash(first) == discernible.hash(second),
+          discernible.hash(first, 7L) == discernible.hash(second, 7L),
+          discernible.equal(first, Set(1, 2, 3)) )
+      . assert(_ == (true, true, true, false))
+
+      test(m"maps are the same if each key has the same value"):
+        val discernible = summon[Map[Int, Weight] is Discernible]
+        val first = Map(1 -> Weight(1.0), 2 -> Weight(Double.NaN))
+        val second = Map(2 -> Weight(Double.NaN), 1 -> Weight(1.0))
+
+        ( discernible.equal(first, second), discernible.hash(first) == discernible.hash(second),
+          discernible.equal(first, Map(1 -> Weight(1.0), 2 -> Weight(2.0))),
+          discernible.equal(first, Map(1 -> Weight(1.0))) )
+      . assert(_ == (true, true, false, false))
+
+      test(m"tuples are the same field by field"):
+        val discernible = summon[(Int, Role, Weight) is Discernible]
+        val first = (1, Role("Viola", 1), Weight(Double.NaN))
+
+        ( discernible.equal(first, (1, Role("Viola", 1), Weight(Double.NaN))),
+          discernible.equal(first, (2, Role("Viola", 1), Weight(Double.NaN))),
+          lawful(first, (1, Role("Viola", 1), Weight(Double.NaN))),
+          summon[(Int, Int) is Discernible].equal((1, 2), (1, 2)),
+          summon[(Int, Int, Int, Int, Int, Int) is Discernible].equal((1, 2, 3, 4, 5, 6), (1, 2, 3, 4, 5, 7)) )
+      . assert(_ == (true, false, true, true, false))
+
+      test(m"an optional value is compared by its type's instance, and Unset is itself"):
+        val discernible = summon[Optional[Weight] is Discernible]
+        val absent: Optional[Weight] = Unset
+
+        ( discernible.equal(Weight(Double.NaN), Weight(Double.NaN)), discernible.equal(absent, Unset),
+          discernible.equal(absent, Weight(0.0)), discernible.equal(Weight(0.0), absent),
+          discernible.hash(absent) == discernible.hash(Unset), lawful(absent, Weight(1.0)) )
+      . assert(_ == (true, true, false, false, true, true))
+
+      test(m"a nullable value is compared by its type's instance, and null is itself"):
+        val discernible = summon[(Weight | Null) is Discernible]
+
+        ( discernible.equal(Weight(Double.NaN), Weight(Double.NaN)), discernible.equal(null, null),
+          discernible.equal(null, Weight(0.0)), discernible.equal(Weight(0.0), null) )
+      . assert(_ == (true, true, false, false))
+
+      test(m"an object in a union is itself and nothing else"):
+        val discernible = summon[(Weight | Founder.type) is Discernible]
+
+        ( discernible.equal(Founder, Founder), discernible.equal(Founder, Weight(0.0)),
+          discernible.equal(Weight(Double.NaN), Weight(Double.NaN)) )
+      . assert(_ == (true, false, true))
+
+      test(m"structures of keys which agree with `==` keep the table for `==`"):
+        val pairs = Map.build[(Int, String), Int]: map =>
+          for index <- 1 to 9 do map((index, "a")) = index
+
+        val lists = Map.build[List[Optional[Int]], Int]: map =>
+          for index <- 1 to 9 do map(List(index, Unset)) = index
+
+        ( pairs.at((3, "a")), lists.at(List(4, Unset)),
+          runtimeClass(pairs.stdlib).getSimpleName.nn.tt, runtimeClass(lists.stdlib).getSimpleName.nn.tt )
+      . assert(_ == (3, 4, t"FlatMap", t"FlatMap"))
+
+      test(m"a structure of keys with an instance of their own is kept by it"):
+        val weights = Map.build[List[Weight], Int]: map =>
+          for index <- 1 to 9 do map(List(Weight(index.toDouble), Weight(Double.NaN))) = index
+
+        ( weights.at(List(Weight(3.0), Weight(Double.NaN))),
+          runtimeClass(weights.stdlib).getSimpleName.nn.tt )
+      . assert(_ == (3, t"DiscernedMap"))
+
       test(m"a product of one exact field is exact"):
         summon[Act is Discernible].isInstanceOf[Discernible.Exact[?]]
       . assert(_ == true)
