@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 4 0 1e3343046d9b323f075cc116f3a30d99
++     detail
++         Appelée par la macro de dérivation avec un `Term of String` pour le texte du champ, là où
++         un `Quotes` est dans la portée ; le `Macro[Self]` qu'elle donne est inséré par splice dans
++         le lecteur généré à la place de tout appel. Une quote est un `Term` là où l'on en attend
++         un : le corps s'écrit donc sous forme de quote.

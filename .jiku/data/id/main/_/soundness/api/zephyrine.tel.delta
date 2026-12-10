@@ -1,0 +1,78 @@
+jiku 2 language
+
+@ 0 1 0 1ac752278bd32b61170011d7fd666351
++ entry .Offheap   `Expanse` yang byte-nya ada di memori, dan dibaca di tempatnya: berkas yang dipetakan, atau byte di heap
+
+@ 0 19 0 11e9cadec8a5547a099cb621780b1799
++       Bilangan bulat dimuat pada offset mana pun, little-endian, tanpa salinan, dan `slice`
++       adalah view yang lebih sempit atas memori yang sama. Sebuah offheap dimiliki oleh suatu
++       cakupan -- sebuah berkas dipetakan selama sebuah blok berlangsung -- sehingga ia
++       dipinjamkan sebagai `Offheap^` yang terlacak, dan tidak ada yang dimuat dari memori yang
++       sudah tidak dipetakan lagi. `Offheap(data)` adalah offheap atas byte yang sudah ada di
++       heap.
++   entry #u8   byte tak bertanda pada sebuah offset, sebagai `Int`
++   entry #u16   bilangan bulat 16-bit tak bertanda pada sebuah offset, sebagai `Int`
++   entry #u32   bilangan bulat 32-bit tak bertanda pada sebuah offset, sebagai `Long`
++   entry #u64   bilangan bulat 64-bit pada sebuah offset, sebagai `Long`
++   entry #i32   32 bit pada sebuah offset sebagai `Int` bertanda
++   entry #slice   view atas sebagian memori, berbagi memori itu beserta masa hidupnya
++   entry #same   apakah byte pada sebuah offset sama dengan byte sebuah `Data`, dibandingkan di tempat
++   entry #compare   urutan sejumlah byte relatif terhadap sebuah `Data`, dibandingkan di tempat, dengan prefiks sejati diurutkan lebih dulu
+
+@ 0 5 0 1e11750bfe1c9bba0966577b4e4973af
++ entry .unpack   membaca rekaman bertata letak tetap dari `Data`, atau dari sebuah `Expanse`, pada sebuah offset
++     `data.unpack[T](offset)` memeriksa sekali bahwa seluruh rekaman ada di sana, memunculkan
++     `Structural.Error` jika tidak, lalu memuatnya. `data.unpack[T](offset, count)` membaca
++     bagian berulang berisi `count` rekaman sebagai sebuah array. Pada sebuah `Expanse`, seperti
++     `Offheap` atas memori yang dipetakan, offset-nya berupa `Long`, dan hanya byte milik rekaman
++     itu sendiri yang dibaca.
+
+@ 0 1 0 167dfbbeabec2e8e013d8390bb3a5d78
++ entry .Segment   tipe milik platform untuk memori yang tidak harus berada di heap, yang diberikan oleh `Offheap#memory`
+
+@ 0 1 0 1e5a451d5db60c600b8cd71a4380af13
++ entry .Holding   `Offheap` yang dapat diubah di tempatnya: disimpan pada sebuah offset, dan diperbesar
+
+@ 0 1 0 06b3ac7c0361c22316a1a93ef7fcbe54
++ entry .Viewable   typeclass bagi nilai yang byte-nya dapat dipinjamkan sebagai `Offheap` selama sebuah blok berlangsung
+
+@ 0 8 0 0eb7dce539e8365c1a298515ac9c5c86
++       Sebuah path adalah `Viewable`, dengan berkasnya dipetakan selama blok; begitu pula image
++       yang sudah ada di heap, dan offheap yang sudah di tangan. Format yang dibaca di tempat
++       dibuka dari mana pun di antaranya dengan cara yang sama.
++   entry #view   meminjamkan byte-byte nilai sebagai `Offheap`
++   entry #hold   meminjamkan byte-byte nilai untuk diubah, sebagai `Holding`, atau menjawab `otherwise` jika byte itu tidak dapat diubah
++       Sebuah berkas dipetakan untuk ditulis di bawah kunci eksklusif, dan holding yang sudah di
++       tangan dipinjamkan apa adanya; byte yang imutabel, seperti apa pun yang tidak menyatakan
++       sebaliknya, menjawab `otherwise`.
+
+@ 0 25 0 1aea0562029e87760d5ec4b865c68ce6
++   entry .over   konstruktor tepercaya: meminjamkan wilayah atas sebuah storage, dengan bentangan yang dijepit ke bentangan sebenarnya dari storage itu
++       `Region.over[medium, result](storage, offset, limit)(lambda)`, yang membutuhkan
++       `Addressable` milik medium: wilayah itu diikat ke nama yang stabil dan lambda menerimanya
++       beserta interval ber-brand-nya, `offset until limit` yang dijepit ke dalam storage,
++       sehingga invarian totalitas ditegakkan melalui konstruksi.
++   entry .apply   elemen pada sebuah ordinal ber-brand: total, tanpa pemeriksaan batas
++   entry .visit   menjalankan lambda pada setiap ordinal ber-brand dalam sebuah rentang, secara berurutan
++   entry .visit8   menjalankan lambda pada delapan ordinal berurutan sekaligus, dengan lambda kedua untuk ekornya
++       Jawaban indeks-turunan untuk loop panas yang di-unroll: aritmetika `+1`..`+7` dibuktikan
++       sekali di sini, dan kode pengguna hanya pernah melihat ordinal ber-brand.
++   entry .materialize   nilai baru dari medium yang disalin dari sebuah rentang
++   entry .cloneTo   menyalin sebuah rentang ke dalam builder bertipe `Target` milik medium
++   entry .transfer   menyalin sebanyak mungkin dari sebuah rentang yang muat di ruang sebuah slate, mengembalikan jumlahnya
++   entry .unsafeRaw   storage mentah, di balik `Unsafe`, untuk kernel yang aritmetika indeksnya melampaui kombinator
++       Back-reference kompresor dan sejenisnya: pemanggil mengambil kembali tanggung jawab atas
++       batas.
++   entry .borrow   meminjamkan array mentah sebuah wilayah byte beserta offset dan panjang rentangnya, untuk API `(array, offset, length)`
++       Ekstensi pada `Region[Data]`: `OutputStream.write`, `ByteBuffer.wrap`,
++       `Deflater.setInput` dan `update` milik sebuah digest menerima triplet yang berada di dalam
++       jangkauan melalui konstruksi, sehingga `Unsafe` tidak diperlukan; array itu hanya
++       terlihat selama panggilan, yang tidak boleh menyimpannya ataupun mengindeks di luar
++       triplet.
+
+@ 0 6 0 054688019592ce8719d45e42302b7f4c
++   entry .over   meminjamkan slate atas storage eksklusif, dengan bentangan yang dijepit ke bentangan sebenarnya dari storage itu
++   entry .update   menulis sebuah elemen pada sebuah ordinal ber-brand
++   entry .visit   menjalankan lambda pada setiap ordinal ber-brand dalam sebuah rentang, secara berurutan
++   entry .unsafeRaw   storage eksklusif mentah, di balik `Unsafe`
++   entry .borrow   meminjamkan array mentah sebuah slate byte, secara eksklusif, beserta offset dan panjang ruangnya

@@ -1,0 +1,33 @@
+jiku 2 language
+
+@ 0 13 0 1714b8db2a5ad1680d5ae55b0d48429d
++   detail
++       Pour les implémentations de macros, avec `Quotes` dans la portée. `halt(message)` signale le
++       texte du `Message` (en couleur, au moyen de `Message#colorText`, lorsque le réglage `-color`
++       du compilateur est activé) avec `report.errorAndAbort` ; `halt(message, position)` y attache
++       une `Position`, celle de Gigantism, que l'on obtient de `Position.expansion`, de la
++       `position` d'un `Term`, ou du `span` d'une autre position. Le `Quotes` est la dernière
++       clause de paramètres de chacune. Les surcharges numérotées préfixent le diagnostic par le code
++       de l'erreur sous la forme `↯/s.25.1 ` — `halt(module, number, message)`,
++       `halt(module, number, message, position)` — ou par le numéro de sa raison sous la forme
++       `↯/s.25.1.2 ` : `halt(module, number, reason, message)` et
++       `halt(module, number, reason, message, position)`, où `reason` est une `Clarification`. Le
++       paramètre de position des formes numérotées est `Matchable` : il accepte une `Position` de
++       Gigantism ou une `quotes.reflect.Position`, et une valeur qui n'est ni l'une ni l'autre (ou
++       `null`) signale sans position. Chaque code levé par une macro a une page dans `doc/errors`,
++       comme celui d'une erreur à l'exécution.
+
+@ 2 2 0 0f5a51c74283bfb01e202aaebfd8c2e9
++         ```scala
++         import soundness.*
+
+@ 0 4 0 0703530041ff264614ad83926d6ca437
++       def check(count: Term of Int): Macro[Int] =
++         val value: Int = count.value.or(halt(m"the count must be a literal", count.position))
++         if value > 0 then count else halt(m"the count must be positive", count.position)
++         ```
+
+@ 0 2 0 003a54a1a6f71e711f73f89ef05fae3f
++         `HaltTactic`, de `contingency`, transforme une `Error` levée en un `halt` de son message
++         `labelled` ; un analyseur qui lève à l'exécution signale donc la même erreur à la
++         compilation.

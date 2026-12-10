@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 1 0 18e9101e819e8bae01ffbfbe4ad4bc90
++ entry .Offheap   um `Expanse` cujos bytes estão na memória e são lidos onde estão: um ficheiro mapeado, ou bytes no heap
+
+@ 0 3 0 162b70669e3bfbd31f3c90b25c0c1892
++       `slice` é uma visão mais estreita da mesma memória. Um offheap pertence a um âmbito -- um
++       ficheiro é mapeado durante um bloco -- por isso é emprestado como um `Offheap^` rastreado, e
++       nada carrega de memória que já não está mapeada. `Offheap(data)` é um sobre bytes que já
+
+@ 0 5 0 0c439c16f1ddef0e10e2a7bc4a2cc4c4
++ entry .unpack   lê um registo de layout fixo de `Data`, ou de um `Expanse`, num deslocamento
++     `data.unpack[T](offset)` verifica uma vez que o registo inteiro está presente, lançando
++     `Structural.Error` se não estiver, e então carrega-o. `data.unpack[T](offset, count)` lê uma
++     secção repetida de `count` registos como um array. Num `Expanse`, como um `Offheap` de
++     memória mapeada, o deslocamento é um `Long`, e apenas os bytes do próprio registo são lidos.
+
+@ 0 1 0 140ce548616d708b019d3a54ce24b9bb
++ entry .Segment   o tipo próprio da plataforma para memória que não precisa de estar no heap, que `Offheap#memory` fornece
+
+@ 0 1 0 068fe8bb724121510d1a12319a1759a6
++ entry .Holding   um `Offheap` que pode ser alterado onde está: gravado num deslocamento, e expandido

@@ -1,0 +1,4 @@
+jiku 2 language
+
+!           elements => Bag(List.from(Reshapable.build(elements, scala.collection.immutable.List.newBuilder[Text])))
+% 0 1 0 091df203ff49052a04255ef4c4a436b9

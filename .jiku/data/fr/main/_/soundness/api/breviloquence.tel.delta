@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 2 0 1616b22feda0f22c04389c033e309622
++     detail
++         `Inlinable.derived[T]` n'a besoin d'aucune macro propre : le `Lucid[T]` arrive avec l'appel
++         à `parse` ou à `write`. C'est ce que `derives Inlinable.ForCbor` place dans un objet
++         compagnon.
+
+@ 0 4 0 1ddb845b687301cc1be6ca74d4d47ba5
++     detail
++         Reçoit un `Term of (? <: Cbor.Reader)`, les `Quotes` et le `Lucid[Self]`, et renvoie le
++         `Term of Self` que la macro génératrice insère. Le corps d'une instance écrite à la main est
++         du code quoté ordinaire sur les méthodes du lecteur (`'{$reader.int()}`), et n'est consulté
++         au moment de l'expansion que si `breviloquence.staged` est dans le classpath de compilation.
+
+@ 0 4 0 148cc0ed667474b10d574a24fb9baf19
++     detail
++         Le producteur voyage sous forme de `Term of AnyRef`, puisque le code généré a ses captures
++         effacées ; les méthodes `write…` de `Cbor.Printable` le réaffirment. Par défaut, une
++         erreur de compilation est signalée, _the Inlinable for `T` generates no printer_ ; une
++         instance qui la redéfinit redéfinit aussi `#prints`.

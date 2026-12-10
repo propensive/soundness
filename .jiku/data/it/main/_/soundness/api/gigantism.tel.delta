@@ -50,7 +50,31 @@ jiku 2 language
 
 % 1 1 0 085d4f79c432df3513888986d9a869b9
 
-@ 0 24 0 180fe88e01bdb20104cfe340c7f675d4
+!       Neither the compiler nor the stock API has kinds as such. A `Kind` is the compiler's own
+!       bounds for a type of that kind, so the bounds of one parameter may refer to another. It
+!       is what `kind` gives for a `Type`.
+!   entry .show   the kind as it would be written: `*`, `[+A] =>> *`, `[stage[_]] =>> *`, or `?`
+!   entry .admits   whether a type is of this kind
+!   entry .<:<   whether every type of this kind is a type of another
+!   entry .Proper   the shape of the kind of a type which has values, `*`: `Kind.Proper(lower, upper)`
+!       The bounds are `Nothing` and `Any` unless it is the kind of a bounded parameter.
+!       `Kind.Proper()` is `*`.
+!     entry .lower   the type which every type of the kind is above
+!     entry .upper   the type which every type of the kind is below
+!   entry .Constructor   the shape of the kind of a type which takes arguments: `Kind.Constructor(parameters, result)`
+!     entry .parameters   the parameters of a type of the kind
+!     entry .arity   the number of arguments a type of the kind takes
+!     entry .result   the kind of a type of this kind, applied
+!   entry .Indefinite   the shape of the kind of a type which is known only to be bounded by `AnyKind`
+!       A type of any kind is of this one.
+!   entry .Parameter   a parameter of a type constructor, as its kind has it
+!     entry .name   the name the parameter was declared with
+!     entry .variance   how the constructor varies with the parameter
+!     entry .kind   the kind which an argument for the parameter must be of
+!   entry .Variance   how a type constructor varies with one of its parameters
+!       `Covariant`, `Invariant` or `Contravariant`; or `Bivariant`, for a parameter which a
+!       type lambda does not use in its body.
+@ 0 25 0 050ac87a82d3a39600d2d41d723c9ead
 +       Né il compilatore né l'API standard hanno i kind in quanto tali. Un `Kind` è costituito dai
 +       limiti che il compilatore stesso dà a un tipo di quel kind, quindi i limiti di un parametro
 +       possono riferirsi a un altro. È ciò che `kind` dà per un `Type`.
@@ -58,8 +82,9 @@ jiku 2 language
 +   entry .admits   se un tipo è di questo kind
 +   entry .<:<   se ogni tipo di questo kind è un tipo di un altro
 +   entry .Proper   la forma del kind di un tipo che ha valori, `*`: `Kind.Proper(lower, upper)`
-+       I limiti sono `Nothing` e `Any`, a meno che non sia il kind di un parametro limitato.
-+       `Kind.Proper()` è `*`.
++     detail
++         I limiti sono `Nothing` e `Any`, a meno che non sia il kind di un parametro limitato.
++         `Kind.Proper()` è `*`.
 +     entry .lower   il tipo al di sopra del quale sta ogni tipo del kind
 +     entry .upper   il tipo al di sotto del quale sta ogni tipo del kind
 +   entry .Constructor   la forma del kind di un tipo che prende argomenti: `Kind.Constructor(parameters, result)`

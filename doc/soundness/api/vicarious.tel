@@ -295,9 +295,7 @@ entry .internal   the macros behind `catalog`, `Proxy` and `specifically`
       splice these. The path helpers flatten a case class's fields depth-first with the root,
       `""`, at index 0.
   entry .catalog   builds a `Catalog` from a value and a polymorphic function
-  entry .fieldNames   the dotted paths of a product's fields, depth-first, under a prefix
   entry .paths   every flattened path of a product, with the root path `""` first
-  entry .fieldReprs   the type at every flattened path of a product, aligned with `.paths`
   entry .dereference   resolves a field selection on a proxy to the proxy for the extended path
   entry .specific   builds a `Specific` from the `case`s of a partial function of paths
   entry .proxy   builds the refined root proxy for a key type

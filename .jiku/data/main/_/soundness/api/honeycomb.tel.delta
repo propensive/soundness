@@ -22,12 +22,24 @@ jiku 2 release
 +           to write one; the enum has no `Attributive`.
 +       entry .showable   renders a value as its lowercase name
 
+@ 0 2 0 1923d6e1f6a76f5a1e7c89b8283c0018
++     detail
++         Takes `action`, `method`, `enctype`, `accept-charset` (as `acceptCharset`),
++         `autocomplete`, `name`, `novalidate` and `target`.
+
 @ 1 0 0 091c601e0b9faaec038f30e0ce27dc10
 +     entry .Method   the values of a `<form>`'s `method`: `Post`, `Get` or `Dialog`
 +       detail
 +           Shown lowercase. Passed as `method = Form.Method.Post.show` with
 +           `attributives.textAttributive`, since the enum has no `Attributive`.
 +       entry .showable   renders a value as its lowercase name
+
+@ 0 4 0 1cca36317079c68200f4e7d148335cf8
++     detail
++         Takes `src`, `srcdoc`, `name`, `sandbox`, `allow`, `allowfullscreen`, `width`,
++         `height`, `referrerpolicy` and `loading`. It admits no children, but it is not a void
++         element: it serializes as `<iframe …></iframe>`, with the end tag the specification
++         requires.
 
 @ 1 0 0 17797eaa41683e0003362194a6aef587
 +     entry .Sandbox   the tokens of an `<iframe>`'s `sandbox`
@@ -38,7 +50,8 @@ jiku 2 release
 +           the enum has no `Attributive`, so a list is joined and passed as text.
 +       entry .showable   renders a value as its kebab-cased name
 
-@ 1 0 0 0f40eb0095fb3fa7168bfdb7b2f497ac
+@ 2 0 0 1cfb63396a67ea8913a7cb1babbf4cf3
++
 +     entry .Capture   the values of an `<input type="file">`'s `capture`: `Environment` or `User`
 +       detail
 +           Shown lowercase. No `capture` attribute given is declared in the WHATWG vocabulary,
@@ -51,6 +64,13 @@ jiku 2 release
 +           Shown in kebab case (`content-security-policy`). Passed as `.show` with
 +           `attributives.textAttributive`, since the enum has no `Attributive`.
 +       entry .showable   renders a value as its kebab-cased name
+
+@ 0 4 0 08566bbd3ef96adc0759aede7ffe8e60
++     detail
++         `Html.Mode.Rcdata`: entities in its content are decoded but no tags recognized, so
++         `<textarea><div>x</div></textarea>` reads as the text `<div>x</div>`. Takes `name`,
++         `rows`, `cols`, `wrap`, `placeholder`, `maxlength`, `minlength`, `required`,
++         `readonly`, `disabled`, `dirname`, `form` and `autocomplete`.
 
 @ 1 0 0 1438b60a56c350d007d0bc076721e51a
 +     entry .Wrap   the values of a `<textarea>`'s `wrap`: `Soft` or `Hard`

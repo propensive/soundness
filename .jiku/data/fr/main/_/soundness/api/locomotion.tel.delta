@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 3 0 132d3ed2dfffc96a1601736b04e9a7d6
++     detail
++         Par défaut, c'est une erreur de compilation, _the Inlinable for `T` generates no printer_ ;
++         une instance qui redéfinit `prints` doit redéfinir cette méthode et `#write`. La table
++         circule sous forme de `Term of AnyRef`, réaffirmé avec `ProtobufSizes.of`.
+
+@ 0 2 0 1dbdbdb48c784b5303be4d63642d8550
++     detail
++         L'afficheur et la table circulent sous forme de `Term of AnyRef`, réaffirmés avec
++         `ProtobufPrinter.of` et `ProtobufSizes.of`, puisque le code généré a ses captures effacées.

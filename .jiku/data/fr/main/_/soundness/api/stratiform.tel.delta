@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 2 0 1c40989f55cbeb070aaf5e5963cb9959
++     detail
++         Pas de macro : `Lucid[Self]` arrive avec l'appel `#parse`. C'est ce qu'enveloppe
++         `ForBintel.derived` pour une clause `derives`.

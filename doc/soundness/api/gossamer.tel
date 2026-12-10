@@ -199,7 +199,7 @@ entry .Textual   the typeclass which makes a type textual: `Text`, `Ascii`, `Wri
       companion, since a blanket given could not be found from `rudiments`.
   refer gossamer.reversibleTextual
   refer gossamer.traversableTextual
-  refer gossamer.Builder
+  refer anticipation.Builder
   refer gossamer.Writing
   refer gossamer.Ascii
   entry .apply   `Textual[textual](text)`: converts a `Text` into any textual type
@@ -242,45 +242,6 @@ entry .Textual   the typeclass which makes a type textual: `Text`, `Ascii`, `Wri
       rather than either failing.
   entry #zero   the empty value, as the `Zeroic` typeclass names it
 
-entry .Builder   a mutable accumulator which builds a textual value from appended pieces
-  detail
-      `Builder[textual]` is the abstract class behind `TextBuilder`, `AsciiBuilder`,
-      `WritingBuilder` and the builders of other textual types, each obtained from its
-      `Textual#builder`. Pieces are added with `#append` (a value of the type, or a single
-      `Char`), the result is read with `#apply`, and `#build` runs a block in which the
-      package-level `append` and `appendln` write to it as a contextual value.
-
-      ```scala
-      import soundness.*
-
-      val builder = TextBuilder()
-      builder.append(t"Hello").append(',').append(t" world")
-      builder.length   // 12
-      builder()        // t"Hello, world"
-      ```
-
-      A builder is mutable state and is not safe to share between threads; for text, prefer
-      `Text.build`, which scopes one to a block.
-  refer gossamer.TextBuilder
-  refer gossamer.append
-  refer gossamer.build
-  entry #append   adds a value of the textual type, or a single `Char`; returns the builder
-  entry #build   runs a block with this builder as the contextual `builder`, then returns the result
-      Inside the block, `append(value)`, `appendln(value)` and `builder` refer to this
-      builder. The block cannot outlive the call, which is why the builder is handed in as a
-      pure contextual value despite being mutable.
-  entry #apply   the accumulated value
-  entry #clear   discards everything appended so far; returns the builder
-  entry #nil   whether nothing has been appended
-  entry #length   the number of elements appended so far
-
-entry .TextBuilder   the `Builder` for `Text`, over a `StringBuilder`
-  detail
-      `TextBuilder(size)` sizes the underlying buffer, as a hint, when the length is known.
-      `Textual.text.builder` returns one, and `Text.build` scopes one to a block.
-  entry #put   appends one character
-  entry #length   the number of characters appended so far
-
 entry .AsciiBuilder   the `Builder` for `Ascii`, accumulating bytes
   detail
       Each appended `Char` is truncated to its low byte; an appended `Ascii` contributes its
@@ -317,14 +278,14 @@ entry .appendln   appends a value and then a newline to the contextual `Builder`
 
 entry .builder   the contextual `Builder` inside a `build` block, as a value
     `builder[TextBuilder]` (or `builder[Builder[Text]]`) retrieves the builder a `Text.build`
-    or `Builder#build` block is writing to, for the operations `append` does not cover, such
+    or `builder.build` block is writing to, for the operations `append` does not cover, such
     as `clear()` or reading `length`.
 
 entry .build   `Text.build` scopes a `TextBuilder` to a block; `Array.build` fills a fresh array
-    Two extensions share the name. `Text.build { … }` runs the block with a new `TextBuilder`
+    Three extensions share the name. `Text.build { … }` runs the block with a new `TextBuilder`
     as its contextual builder — `append`, `appendln` and `builder` inside it refer to that
-    builder — and returns the text built, so a text assembled from many pieces is written
-    without a visible mutable value:
+    builder — and returns the text built, as `builder.build { … }` does with a `Builder` in
+    hand, so a text assembled from many pieces is written without a visible mutable value:
 
     ```scala
     import soundness.*
@@ -571,14 +532,8 @@ entry .chars   the characters of a textual value as a frozen `Array[Char]`
     text's characters, whatever the textual type. `text` on a frozen `Array[Char]` is the
     inverse.
 
-entry .text   a frozen `Array[Char]` as a `Text`; and the contents of a `StringBuilder` as a `Text`
-    `chars.text` is the inverse of `chars`. On a `StringBuilder`, `builder.text` reads the
-    accumulated text, as the companion of `add`.
-
-entry .add   appends a `Text` or a `Char` to a `StringBuilder`
-    For code which works with a raw `StringBuilder`: `builder.add(t"…")` and `builder.add('x')`
-    append without a `String` conversion at the call site, and `builder.text` reads the
-    result. `TextBuilder` and `Text.build` are the typed alternatives.
+entry .text   a frozen `Array[Char]` as a `Text`
+    `chars.text` is the inverse of `chars`.
 
 entry .slices   a textual value divided into pieces of a fixed size
     `t"abcdefg".slices(3)` is `List(t"abc", t"def", t"g")`: every piece but the last has

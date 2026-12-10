@@ -1,0 +1,75 @@
+jiku 2 language
+
+@ 0 1 0 1ac752278bd32b61170011d7fd666351
++ entry .Offheap   baytları bellekte bulunan ve bulundukları yerde okunan bir `Expanse`: eşlenmiş bir dosya ya da heap üzerindeki baytlar
+
+@ 0 19 0 11e9cadec8a5547a099cb621780b1799
++       Tamsayılar her konumda, little-endian olarak, kopyalanmadan yüklenir ve bir `slice` aynı belleğin
++       daha dar bir görünümüdür. Bir offheap bir kapsama aittir -- bir dosya bir bloğun
++       süresince eşlenir -- bu nedenle izlenen bir `Offheap^` olarak ödünç verilir ve artık eşlenmemiş
++       bellekten hiçbir şey yüklenmez. `Offheap(data)`, zaten heap üzerinde bulunan baytlar üzerinde
++       bir offheap oluşturur.
++   entry #u8   bir konumdaki işaretsiz bayt, `Int` olarak
++   entry #u16   bir konumdaki işaretsiz 16 bitlik tamsayı, `Int` olarak
++   entry #u32   bir konumdaki işaretsiz 32 bitlik tamsayı, `Long` olarak
++   entry #u64   bir konumdaki 64 bitlik tamsayı, `Long` olarak
++   entry #i32   bir konumdaki 32 bit, işaretli bir `Int` olarak
++   entry #slice   belleğin bir bölümünün, onu ve ömrünü paylaşan bir görünümü
++   entry #same   bir konumdaki baytların bir `Data` değerininkilerle aynı olup olmadığı, yerinde karşılaştırılır
++   entry #compare   bazı baytların bir `Data` değerine göre sırası, yerinde karşılaştırılır; uygun bir önek önce sıralanır
+
+@ 0 5 0 1e11750bfe1c9bba0966577b4e4973af
++ entry .unpack   `Data` değerinden ya da bir `Expanse` değerinden bir konumda sabit yerleşimli bir kayıt okur
++     `data.unpack[T](offset)` kaydın tamamının orada olduğunu bir kez denetler, değilse
++     `Structural.Error` bildirir ve ardından onu yükler. `data.unpack[T](offset, count)`, `count` kayıttan
++     oluşan yinelenen bir bölümü bir dizi olarak okur. Eşlenmiş belleğin bir `Offheap` değeri gibi bir `Expanse`
++     üzerinde konum bir `Long` olur ve yalnızca kaydın kendi baytları okunur.
+
+@ 0 1 0 167dfbbeabec2e8e013d8390bb3a5d78
++ entry .Segment   heap üzerinde olması gerekmeyen bellek için platformun kendi türü; `Offheap#memory` bunu verir
+
+@ 0 1 0 1e5a451d5db60c600b8cd71a4380af13
++ entry .Holding   bulunduğu yerde değiştirilebilen bir `Offheap`: bir konuma saklanır ve genişletilir
+
+@ 0 1 0 06b3ac7c0361c22316a1a93ef7fcbe54
++ entry .Viewable   baytları bir bloğun süresince bir `Offheap` olarak ödünç verilebilen bir değerin tür sınıfı
+
+@ 0 8 0 0eb7dce539e8365c1a298515ac9c5c86
++       Bir yol `Viewable` olur, dosyası blok süresince eşlenir; zaten heap üzerinde olan bir
++       görüntü ve zaten elde olan bir offheap de öyledir. Yerinde okunan bir biçim
++       bunların herhangi birinden aynı şekilde açılır.
++   entry #view   değerin baytlarını bir `Offheap` olarak ödünç verir
++   entry #hold   değerin baytlarını değiştirmek için bir `Holding` olarak ödünç verir ya da değiştirilemiyorlarsa `otherwise` döndürür
++       Bir dosya özel bir kilit altında yazmak için eşlenir ve eldeki bir tutamak olduğu gibi ödünç
++       verilir; değişmez baytlar, aksini söylemeyen her şey gibi,
++       `otherwise` döndürür.
+
+@ 0 25 0 1aea0562029e87760d5ec4b865c68ce6
++   entry .over   güvenilir kurucu: bir depolama üzerinde, kapsamı depolamanın gerçek kapsamına kırpılmış bir bölge ödünç verir
++       `Region.over[medium, result](storage, offset, limit)(lambda)`, ortamın
++       `Addressable` örneğini gerektirir: bölge kararlı bir ada bağlanır ve lambda onu, depolamaya kırpılmış
++       damgalı aralığı `offset until limit` ile birlikte alır; böylece toplamlık
++       değişmezi yapı gereği kurulmuş olur.
++   entry .apply   damgalı bir sıra sayısındaki öğe: toplam, sınır denetimi olmadan
++   entry .visit   bir aralığın her damgalı sıra sayısı üzerinde sırayla bir lambda çalıştırır
++   entry .visit8   bir lambdayı aynı anda sekiz ardışık sıra sayısı üzerinde, kalan kuyruk için de ikinci bir lambdayı çalıştırır
++       Açılmış sıcak döngüler için türetilmiş indis yanıtı: `+1`..`+7` aritmetiği burada bir kez
++       kanıtlanır ve kullanıcı kodu yalnızca damgalı sıra sayılarını görür.
++   entry .materialize   bir aralıktan kopyalanmış, ortamın türünde yeni bir değer
++   entry .cloneTo   bir aralığı ortamın `Target` türünde bir oluşturucuya kopyalar
++   entry .transfer   bir aralığın bir kayrağın alanına sığan kısmını kopyalar ve sayısını döndürür
++   entry .unsafeRaw   ham depolama, `Unsafe` arkasında; indis aritmetiği birleştiricileri aşan çekirdekler için
++       Sıkıştırıcı geri başvuruları ve benzerleri: çağıran, sınırların sorumluluğunu
++       geri üstlenir.
++   entry .borrow   bir bayt bölgesinin ham dizisini aralığın konumu ve uzunluğuyla ödünç verir; `(array, offset, length)` API'leri için
++       `Region[Data]` üzerinde bir genişletme: `OutputStream.write`, `ByteBuffer.wrap`,
++       `Deflater.setInput` ve bir özetin `update` metodu yapı gereği aralık içinde olan bir
++       üçlü alır, bu yüzden `Unsafe` gerekmez; dizi yalnızca çağrı süresince görünürdür ve çağrı
++       onu ne saklamalı ne de üçlünün dışında indislemelidir.
+
+@ 0 6 0 054688019592ce8719d45e42302b7f4c
++   entry .over   özel bir depolama üzerinde, kapsamı depolamanın gerçek kapsamına kırpılmış bir kayrak ödünç verir
++   entry .update   damgalı bir sıra sayısına bir öğe yazar
++   entry .visit   bir aralığın her damgalı sıra sayısı üzerinde sırayla bir lambda çalıştırır
++   entry .unsafeRaw   ham özel depolama, `Unsafe` arkasında
++   entry .borrow   bir bayt kayrağının ham dizisini, alanın konumu ve uzunluğuyla özel olarak ödünç verir

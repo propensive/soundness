@@ -1,0 +1,18 @@
+jiku 2 language
+
+!           elements => Bag(List.from(Reshapable.build(elements, scala.collection.immutable.List.newBuilder[Text])))
+% 0 1 0 091df203ff49052a04255ef4c4a436b9
+
+!         The parent of `.Fallback`, holding the instance that must lose to every other `Map`
+!         instance.
+!     entry #mapToList   a `Map` rebuilt from non-pair elements is a `List` (stable)
+!         `ages.remap { (name, age) => name }` is a `List[Text]` — a more precise result than the
+!         standard library's `Iterable`.
+!   entry .build   drains an iterator into a stdlib `Builder` and returns what it built
+!       The strict rebuild, for writing an instance of your own over a standard-library
+!       builder: `Reshapable.build(elements, sci.Vector.newBuilder[e])`. Public only because the
+!       instances in the companion are lambdas; it is the one place the layer meets a builder.
+@ 0 5 0 09f4af9b02320a091ad617159f6145cd
++         `.Fallback` 的父特质，持有必须输给其他所有 `Map` 实例的实例。
++     entry #mapToList   由非对元素重建的 `Map` 是 `List`（稳定）
++         `ages.remap { (name, age) => name }` 是 `List[Text]`——比标准库的 `Iterable` 更精确的结果。

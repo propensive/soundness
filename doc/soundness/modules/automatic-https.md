@@ -174,7 +174,6 @@ for a wildcard:
 
 ```scala fuel
 typecheck
-feature experimental.captureChecking
 substitute Acme.Account  Acme.Account^
 ##
 def wildcard(account: Acme.Account): Unit =

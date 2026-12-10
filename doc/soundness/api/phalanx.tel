@@ -391,54 +391,12 @@ entry .Vectorizable   what can be taken into a SIMD loop and read: a collection,
   entry .stream   a stream of bytes, read a refill at a time
       A stream read to its end is closed. One whose loop was settled earlier is left open, at
       the first element the loop did not take.
-
-entry .Offheap   a collection of bytes which need not be on the heap, and lends the segment of memory they lie in
-  detail
-      It is a kind of `Vectorizable`, so a loop takes such a collection as it takes any
-      other collection of bytes, with every operation a lane of bytes has. What the loop is
-      lent is not an array but a `java.lang.foreign.MemorySegment`, which it reads where it
-      lies: a file mapped into memory, or memory which another language allocated, is not
-      copied onto the heap. A `MemorySegment` is itself such a collection. A loop takes a
-      segment of fewer than 2³¹ bytes; a longer one is taken a slice at a time.
-
-      It is on the JVM alone.
-
-      ```scala
-      import soundness.*
-      import simdBackends.adaptiveSimd
-
-      val segment: java.lang.foreign.MemorySegment =
-        java.lang.foreign.Arena.ofAuto().nn.allocate(1024L).nn
-
-      segment.simd(byte => byte() = byte.index)
-      segment.simd(byte => (byte == 0).count)        // 4
-      segment.simd(_.littleEndian[Int].maximum)      // the greatest of the ints its bytes are
-      ```
-  refer phalanx.Vectorizable
-  entry #lend   lends the segment of memory which holds the collection's bytes to a lambda
-  entry .Updatable   what a loop can store into, of the collections which lend a segment of memory
-      The twin of `phalanx.Updatable`, which lends an array. It is asked for only where a
-      loop stores into the collection's lane.
-    entry #entrust   lends an exclusive collection's segment of memory to a lambda, to be written
-    entry .segment   a segment of memory, which is stored into unless it is read-only
-        Whether it is read-only is the segment's to say, so a store into one which is fails
-        when the loop runs.
-  entry .load8   the byte of a segment at a place
-      This and the seven after it are what a loop which takes one element at a time reads
-      and writes a segment with. They are for the macro.
-  entry .load16   the two bytes of a segment from a place, as a short, least significant byte first
-  entry .load32   the four bytes of a segment from a place, as an int, least significant byte first
-  entry .load64   the eight bytes of a segment from a place, as a long, least significant byte first
-  entry .store8   stores a byte into a segment at a place
-  entry .store16   stores the two bytes of a short into a segment, least significant byte first
-  entry .store32   stores the four bytes of an int into a segment, least significant byte first
-  entry .store64   stores the eight bytes of a long into a segment, least significant byte first
-
-entry .VectorizablePlatform   the collections which only one platform has, whose instances are found as those of `Vectorizable` are
-  detail
-      The companion of `Vectorizable` extends it. On the JVM it holds the instance for a
-      segment of memory; on Scala.js and Scala Native it is empty.
-  entry .segment   a segment of memory is a collection of its bytes, and lends itself
+  entry .Detached   a collection of bytes which need not be in an array on the heap, read where it lies
+      An `Offheap`, such as a file mapped into memory: it is all there at once, and can share
+      a loop with others. The loop reads it through the `Offheap` itself, with vector
+      instructions wherever the `Offheap` lends its memory, and stores into it if it is a
+      `Holding`, which needs no instance of `Updatable`.
+  entry .offheap   bytes which lie wherever an `Offheap` has them
 
 entry .Broadcastable   what can be the element of a lane, beside the primitive numbers: a type which is one of them underneath
   detail

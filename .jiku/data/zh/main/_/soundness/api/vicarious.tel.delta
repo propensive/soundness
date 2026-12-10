@@ -1,0 +1,20 @@
+jiku 2 language
+
+!       Not for direct use: `catalog`, `Proxy.derived`, `Proxy#selectDynamic` and `specifically`
+!       splice these. The path helpers flatten a case class's fields depth-first with the root,
+!       `""`, at index 0.
+!   entry .catalog   builds a `Catalog` from a value and a polymorphic function
+!   entry .fieldNames   the dotted paths of a product's fields, depth-first, under a prefix
+!   entry .paths   every flattened path of a product, with the root path `""` first
+!   entry .fieldReprs   the type at every flattened path of a product, aligned with `.paths`
+!   entry .dereference   resolves a field selection on a proxy to the proxy for the extended path
+!   entry .specific   builds a `Specific` from the `case`s of a partial function of paths
+!   entry .proxy   builds the refined root proxy for a key type
+@ 0 8 0 16b0c09556795b0117ca0c1545ebc61f
++       不供直接使用：`catalog`、`Proxy.derived`、`Proxy#selectDynamic` 和 `specifically` 会拼接它们。
++       路径辅助函数以深度优先方式展平 case class 的字段，根 `""` 位于索引 0。
++   entry .catalog   由一个值和一个多态函数构建 `Catalog`
++   entry .paths   积类型的每条展平路径，根路径 `""` 在前
++   entry .dereference   把代理对象上的字段选择解析为扩展后路径的代理对象
++   entry .specific   由一个关于路径的偏函数的各 `case` 构建 `Specific`
++   entry .proxy   为键类型构建细化后的根代理对象

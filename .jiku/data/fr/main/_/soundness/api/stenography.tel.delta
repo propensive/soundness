@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 6 1 0 178a0d6a0c0749fd119da6abce39bf5b
++         import scala.quoted.Quotes
+
+@ 0 1 0 01eafb63a6cce20e07d03e4c9995b85e
++         def rendered[T: Lucid](using Quotes): Text = Syntax(Type[T].repr).qualified
+
+@ 0 2 0 00b68de8ca4640090a30cd90f363417e
++     detail
++         Prend un `Type`, un `quotes.reflect.TypeRepr`, ou un argument de type avec un `Quotes`
++         dans la portée, et renvoie le texte qu'aurait produit `Syntax.name` au site d'expansion.

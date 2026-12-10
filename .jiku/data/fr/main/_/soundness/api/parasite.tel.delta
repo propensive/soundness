@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 8 0 0875f5ca52b98fe214671ee9d3d777ef
++     detail
++         Met en attente le brin appelant sur `#promise`, sous le `Monitor` dans la portée, et rend
++         la main quand la portée s'est terminée, a échoué ou a été annulée. Lève une
++         `InterruptedException` si la tâche appelante est annulée entre-temps.
++   entry #ready   indique si la portée s'est terminée, a échoué ou a été annulée
++   entry #delegate   applique une politique à chaque enfant vivant non démon, en annulant les enfants démons
++       `monitor.delegate(child => …)` est la façon dont un `Probate#cleanup` atteint les enfants
++       qu'un parent terminé a laissés en cours d'exécution : chaque enfant démon est annulé, et la
++       lambda décide du sort de chacun des autres (`probates.awaitProbate` l'attend,
++       `probates.cancelProbate` l'annule).

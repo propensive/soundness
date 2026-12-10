@@ -1,0 +1,77 @@
+jiku 2 language
+
+@ 0 1 0 1ac752278bd32b61170011d7fd666351
++ entry .Offheap   un `Expanse` cuyos bytes están en memoria y se leen allí donde están: un fichero proyectado, o bytes en el heap
+
+@ 0 19 0 11e9cadec8a5547a099cb621780b1799
++       Los enteros se cargan en cualquier desplazamiento, en little-endian y sin copia, y un
++       `slice` es una vista más estrecha de la misma memoria. Un offheap pertenece a un ámbito
++       —un fichero se proyecta durante un bloque—, así que se presta como un `Offheap^`
++       rastreado, y nada carga desde una memoria que ya no está proyectada. `Offheap(data)` es
++       uno sobre bytes que ya están en el heap.
++   entry #u8   el byte sin signo en un desplazamiento, como `Int`
++   entry #u16   el entero sin signo de 16 bits en un desplazamiento, como `Int`
++   entry #u32   el entero sin signo de 32 bits en un desplazamiento, como `Long`
++   entry #u64   el entero de 64 bits en un desplazamiento, como `Long`
++   entry #i32   los 32 bits en un desplazamiento como un `Int` con signo
++   entry #slice   una vista de parte de la memoria, que la comparte junto con su tiempo de vida
++   entry #same   si los bytes en un desplazamiento son los de algún `Data`, comparados en su sitio
++   entry #compare   el orden de unos bytes respecto a algún `Data`, comparados en su sitio; un prefijo propio va primero
+
+@ 0 5 0 1e11750bfe1c9bba0966577b4e4973af
++ entry .unpack   lee un registro de disposición fija de `Data`, o de un `Expanse`, en un desplazamiento
++     `data.unpack[T](offset)` comprueba una vez que todo el registro está ahí, lanzando
++     `Structural.Error` si no lo está, y después lo carga. `data.unpack[T](offset, count)` lee
++     una sección repetida de `count` registros como un array. Sobre un `Expanse`, como un
++     `Offheap` de memoria proyectada, el desplazamiento es un `Long`, y solo se leen los bytes
++     del propio registro.
+
+@ 0 1 0 167dfbbeabec2e8e013d8390bb3a5d78
++ entry .Segment   el tipo propio de la plataforma para la memoria que no tiene por qué estar en el heap, que da `Offheap#memory`
+
+@ 0 1 0 1e5a451d5db60c600b8cd71a4380af13
++ entry .Holding   un `Offheap` que se puede modificar allí donde está: se almacena en un desplazamiento, y se amplía
+
+@ 0 1 0 06b3ac7c0361c22316a1a93ef7fcbe54
++ entry .Viewable   la clase de tipos de un valor cuyos bytes se pueden prestar como un `Offheap` durante un bloque
+
+@ 0 8 0 0eb7dce539e8365c1a298515ac9c5c86
++       Una ruta es `Viewable`, y su fichero se proyecta durante el bloque; también lo son una
++       imagen que ya está en el heap y un offheap que ya se tiene a mano. Un formato que se lee
++       en su sitio se abre igual desde cualquiera de ellos.
++   entry #view   presta los bytes del valor como un `Offheap`
++   entry #hold   presta los bytes del valor para modificarlos, como un `Holding`, o responde `otherwise` si no se pueden modificar
++       Un fichero se proyecta para escritura bajo un bloqueo exclusivo, y un holding a mano se
++       presta tal cual; los bytes inmutables, como todo lo que no indique lo contrario,
++       responden `otherwise`.
+
+@ 0 25 0 1aea0562029e87760d5ec4b865c68ce6
++   entry .over   el constructor de confianza: presta una región sobre un almacenamiento, con su extensión recortada a la extensión real del almacenamiento
++       `Region.over[medium, result](storage, offset, limit)(lambda)`, que necesita el
++       `Addressable` del medio: la región se liga a un nombre estable y la lambda la recibe
++       con su intervalo con marca, `offset until limit` recortado al almacenamiento, así que
++       el invariante de totalidad queda establecido por construcción.
++   entry .apply   el elemento en un ordinal con marca: total, sin comprobación de límites
++   entry .visit   ejecuta una lambda sobre cada ordinal con marca de un rango, en orden
++   entry .visit8   ejecuta una lambda sobre ocho ordinales consecutivos cada vez, con una segunda para el resto
++       La respuesta de índices derivados para los bucles críticos desenrollados: la
++       aritmética de `+1`..`+7` se demuestra aquí una sola vez, y el código de usuario solo ve
++       ordinales con marca.
++   entry .materialize   un valor nuevo del medio copiado de un rango
++   entry .cloneTo   copia un rango en un builder del tipo `Target` del medio
++   entry .transfer   copia tanto de un rango como quepa en el espacio de una pizarra, y devuelve la cuenta
++   entry .unsafeRaw   el almacenamiento en bruto, tras `Unsafe`, para núcleos cuya aritmética de índices va más allá de los combinadores
++       Las referencias hacia atrás de un compresor y similares: quien llama vuelve a asumir la
++       responsabilidad de los límites.
++   entry .borrow   presta el array en bruto de una región de bytes con el desplazamiento y la longitud del rango, para las API de `(array, offset, length)`
++       Una extensión sobre `Region[Data]`: `OutputStream.write`, `ByteBuffer.wrap`,
++       `Deflater.setInput` y el `update` de un resumen toman una terna que está dentro del
++       rango por construcción, así que no hace falta `Unsafe`; el array solo es visible durante
++       la llamada, que no debe retenerlo ni indexar fuera de la terna.
+
+@ 0 6 0 054688019592ce8719d45e42302b7f4c
++   entry .over   presta una pizarra sobre un almacenamiento exclusivo, con su extensión recortada a la extensión real del almacenamiento
++   entry .update   escribe un elemento en un ordinal con marca
++   entry .visit   ejecuta una lambda sobre cada ordinal con marca de un rango, en orden
++   entry .unsafeRaw   el almacenamiento exclusivo en bruto, tras `Unsafe`
++   entry .borrow   presta, en exclusiva, el array en bruto de una pizarra de bytes con el desplazamiento y la longitud del espacio

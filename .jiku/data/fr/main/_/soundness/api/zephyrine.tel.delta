@@ -1,0 +1,62 @@
+jiku 2 language
+
+@ 0 1 0 1ac752278bd32b61170011d7fd666351
++ entry .Offheap   une `Expanse` dont les octets sont en mémoire, et se lisent là où ils se trouvent : un fichier projeté, ou des octets sur le tas
+
+@ 0 6 0 11a1fe57b71b79cc12eee86337d01dbe
++   detail
++       Les entiers sont chargés à n'importe quel décalage, en petit-boutiste, sans copie, et une
++       `slice` est une vue plus étroite de la même mémoire. Un offheap appartient à une portée --
++       un fichier est projeté pendant la durée d'un bloc -- si bien qu'il est prêté comme
++       `Offheap^` suivi, et que rien ne charge depuis une mémoire qui n'est plus projetée.
++       `Offheap(data)` en est un sur des octets qui sont déjà sur le tas.
+
+@ 0 14 0 033e114f13f4a62407a871a69ef9a3b0
++   entry #u8   l'octet non signé à un décalage, comme `Int`
++   entry #u16   l'entier non signé de 16 bits à un décalage, comme `Int`
++   entry #u32   l'entier non signé de 32 bits à un décalage, comme `Long`
++   entry #u64   l'entier de 64 bits à un décalage, comme `Long`
++   entry #i32   les 32 bits à un décalage comme `Int` signé
++   entry #slice   une vue d'une partie de la mémoire, qui la partage ainsi que sa durée de vie
++   entry #same   si les octets à un décalage sont ceux de certaines `Data`, comparés sur place
++   entry #compare   l'ordre de certains octets par rapport à des `Data`, comparés sur place, un préfixe propre venant en premier
+
+@ 0 5 0 1e11750bfe1c9bba0966577b4e4973af
++ entry .unpack   lit un enregistrement de disposition fixe depuis des `Data`, ou depuis un `Expanse`, à un décalage
++     `data.unpack[T](offset)` vérifie une seule fois que l'enregistrement entier est présent, en
++     levant `Structural.Error` s'il ne l'est pas, puis le charge. `data.unpack[T](offset, count)`
++     lit une section répétée de `count` enregistrements sous forme de tableau. Sur un
++     `Expanse`, comme un `Offheap` de mémoire projetée, le décalage est un `Long`, et seuls les
++     octets propres à l'enregistrement sont lus.
+
+@ 0 1 0 167dfbbeabec2e8e013d8390bb3a5d78
++ entry .Segment   le type propre à la plateforme pour une mémoire qui n'est pas forcément sur le tas, que donne `Offheap#memory`
+
+@ 0 11 0 0ce5694e44422a7c1bd811613888fde2
++   detail
++       Sur la JVM, c'est `java.lang.foreign.MemorySegment`. Sur Scala.js et Scala Native,
++       ce type n'existe pas, et il n'a pas de valeurs.
++
++ entry .Holding   un `Offheap` qui peut être modifié là où il se trouve : on y stocke à un décalage, et on l'étend
++   detail
++       Ce par quoi un format conservé et modifié sur place est modifié : un fichier projeté en
++       écriture par le seul processus qui le possède (le `hold` de galilei), ou des octets sur
++       le tas (`Holding(size)`, `Holding(data)`). Chaque stockage se fait à un décalage, et aucune
++       adresse dans sa mémoire n'est donnée, puisque `expand` peut la déplacer ; une `slice` lit
++       à travers la tenure dont elle provient, et reste valable après une extension.
+
+@ 0 1 0 06b3ac7c0361c22316a1a93ef7fcbe54
++ entry .Viewable   la classe de types d'une valeur dont les octets peuvent être prêtés comme `Offheap` pendant la durée d'un bloc
+
+@ 0 4 0 068ca217293001a002386cb5fe03855b
++   detail
++       Un chemin est `Viewable`, son fichier étant projeté pour le bloc ; le sont aussi une image
++       déjà sur le tas, et un offheap déjà en main. Un format qui se lit sur place s'ouvre de la
++       même façon depuis chacun d'eux.
+
+@ 0 5 0 11096ba6f9f11d54038d3a770b2d81fb
++   entry #view   prête les octets de la valeur comme `Offheap`
++   entry #hold   prête les octets de la valeur pour modification, comme `Holding`, ou renvoie `otherwise` s'ils ne peuvent pas être modifiés
++       Un fichier est projeté en écriture sous un verrou exclusif, et une tenure en main est
++       prêtée telle quelle ; des octets immuables, comme tout ce qui ne dit pas le contraire,
++       renvoient `otherwise`.

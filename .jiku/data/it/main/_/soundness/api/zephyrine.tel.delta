@@ -1,0 +1,76 @@
+jiku 2 language
+
+@ 0 1 0 1ac752278bd32b61170011d7fd666351
++ entry .Offheap   un `Expanse` i cui byte sono in memoria e si leggono dove si trovano: un file mappato, o byte sull'heap
+
+@ 0 19 0 11e9cadec8a5547a099cb621780b1799
++       Gli interi si caricano a qualsiasi offset, in little-endian, senza copia, e uno `slice` è
++       una vista più ristretta della stessa memoria. Un offheap appartiene a un ambito -- un file
++       è mappato per la durata di un blocco -- quindi viene prestato come `Offheap^` tracciato, e
++       nulla si carica da una memoria che non è più mappata. `Offheap(data)` ne crea uno su byte
++       che sono già sull'heap.
++   entry #u8   il byte senza segno a un offset, come `Int`
++   entry #u16   l'intero a 16 bit senza segno a un offset, come `Int`
++   entry #u32   l'intero a 32 bit senza segno a un offset, come `Long`
++   entry #u64   l'intero a 64 bit a un offset, come `Long`
++   entry #i32   i 32 bit a un offset come `Int` con segno
++   entry #slice   una vista di una parte della memoria, che ne condivide la memoria e la durata
++   entry #same   se i byte a un offset sono quelli di un certo `Data`, confrontati sul posto
++   entry #compare   l'ordine di alcuni byte rispetto a un certo `Data`, confrontati sul posto, con un prefisso proprio ordinato per primo
+
+@ 0 5 0 1e11750bfe1c9bba0966577b4e4973af
++ entry .unpack   legge un record di layout fisso da `Data`, o da un `Expanse`, a un offset
++     `data.unpack[T](offset)` controlla una sola volta che l'intero record sia presente,
++     sollevando `Structural.Error` se non lo è, e poi lo carica. `data.unpack[T](offset, count)`
++     legge una sezione ripetuta di `count` record come array. Su un `Expanse`, come un `Offheap`
++     di memoria mappata, l'offset è un `Long`, e si leggono solo i byte del record stesso.
+
+@ 0 1 0 167dfbbeabec2e8e013d8390bb3a5d78
++ entry .Segment   il tipo proprio della piattaforma per la memoria che non deve per forza stare sull'heap, che `Offheap#memory` fornisce
+
+@ 0 1 0 1e5a451d5db60c600b8cd71a4380af13
++ entry .Holding   un `Offheap` che si può modificare dove si trova: scritto a un offset ed espanso
+
+@ 0 1 0 06b3ac7c0361c22316a1a93ef7fcbe54
++ entry .Viewable   la typeclass di un valore i cui byte si possono prestare come `Offheap` per la durata di un blocco
+
+@ 0 8 0 0eb7dce539e8365c1a298515ac9c5c86
++       Un percorso è `Viewable`, e il suo file viene mappato per il blocco; lo sono anche
++       un'immagine che è già sull'heap e un offheap che è già a disposizione. Un formato che si
++       legge sul posto si apre allo stesso modo da ciascuno di essi.
++   entry #view   presta i byte del valore come `Offheap`
++   entry #hold   presta i byte del valore per modificarli, come `Holding`, o risponde `otherwise` se non si possono modificare
++       Un file viene mappato in scrittura sotto un lock esclusivo, e un holding a disposizione
++       viene prestato così com'è; i byte immutabili, come qualsiasi cosa che non dica
++       altrimenti, rispondono `otherwise`.
+
+@ 0 25 0 1aea0562029e87760d5ec4b865c68ce6
++   entry .over   il costruttore fidato: presta una regione su una memoria, con l'estensione limitata all'estensione reale della memoria
++       `Region.over[medium, result](storage, offset, limit)(lambda)`, che richiede
++       l'`Addressable` del mezzo: la regione viene legata a un nome stabile e la lambda la riceve
++       con il suo intervallo con marchio, `offset until limit` limitato entro la memoria, così
++       l'invariante di totalità è stabilita per costruzione.
++   entry .apply   l'elemento a un ordinale con marchio: totale, senza controllo dei limiti
++   entry .visit   esegue una lambda su ciascun ordinale con marchio di un intervallo, in ordine
++   entry .visit8   esegue una lambda su otto ordinali consecutivi alla volta, con una seconda per la coda
++       La risposta a indice derivato per i cicli critici srotolati: l'aritmetica da `+1` a `+7`
++       viene dimostrata una volta qui, e il codice utente vede sempre e solo ordinali con
++       marchio.
++   entry .materialize   un nuovo valore del mezzo copiato da un intervallo
++   entry .cloneTo   copia un intervallo in un builder del tipo `Target` del mezzo
++   entry .transfer   copia quanto di un intervallo entra nello spazio di uno slate, restituendone il conteggio
++   entry .unsafeRaw   la memoria grezza, dietro `Unsafe`, per i kernel la cui aritmetica degli indici va oltre i combinatori
++       Riferimenti all'indietro dei compressori e simili: il chiamante si riprende la
++       responsabilità dei limiti.
++   entry .borrow   presta l'array grezzo di una regione di byte con l'offset e la lunghezza dell'intervallo, per le API `(array, offset, length)`
++       Un'estensione su `Region[Data]`: `OutputStream.write`, `ByteBuffer.wrap`,
++       `Deflater.setInput` e l'`update` di un digest prendono una tripla che è nei limiti per
++       costruzione, quindi non serve `Unsafe`; l'array è visibile solo per la durata della
++       chiamata, che non deve né trattenerlo né indicizzare al di fuori della tripla.
+
+@ 0 6 0 054688019592ce8719d45e42302b7f4c
++   entry .over   presta uno slate su una memoria esclusiva, con l'estensione limitata all'estensione reale della memoria
++   entry .update   scrive un elemento a un ordinale con marchio
++   entry .visit   esegue una lambda su ciascun ordinale con marchio di un intervallo, in ordine
++   entry .unsafeRaw   la memoria esclusiva grezza, dietro `Unsafe`
++   entry .borrow   presta in esclusiva l'array grezzo di uno slate di byte, con l'offset e la lunghezza dello spazio

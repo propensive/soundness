@@ -1,0 +1,9 @@
+jiku 2 release
+
+@ 0 1 0 1860c24f38bd8ba01a12a693abb8de0b
++       laziness. A strict instance of your own drains it into a builder, as `List.build` gives:
+
+@ 0 1 0 1534c12fe50da5591ab15e5c407956f6
++           elements => Bag(List.build[Text](list => elements.each(list.add(_))))
+
+@ 0 4 0 1ba80598cc682aea041cbbf90f74625d

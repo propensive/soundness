@@ -226,7 +226,7 @@ entry .Reshapable   how a source shape rebuilds itself from new elements, as `Se
       `reshape` takes a *capturing* iterator (`Iterator[Operand]^`), because the iterators the
       operations produce capture the caller's lambda. Every instance but `.chain` drains it
       eagerly, so nothing escapes; the chain is the deliberate exception and keeps the source's
-      laziness. A strict instance of your own is a one-liner through `.build`:
+      laziness. A strict instance of your own drains it into a builder, as `List.build` gives:
 
       ```scala
       import soundness.*
@@ -235,7 +235,7 @@ entry .Reshapable   how a source shape rebuilds itself from new elements, as `Se
 
       object Bag:
         given reshapable: Bag is Reshapable by Text to Bag =
-          elements => Bag(List.from(Reshapable.build(elements, scala.collection.immutable.List.newBuilder[Text])))
+          elements => Bag(List.build[Text](list => elements.each(list.add(_))))
       ```
   refer murmuration.Traversable
   refer murmuration.Mappable
@@ -287,10 +287,6 @@ entry .Reshapable   how a source shape rebuilds itself from new elements, as `Se
     entry #mapToList   a `Map` rebuilt from non-pair elements is a `List` (stable)
         `ages.remap { (name, age) => name }` is a `List[Text]` — a more precise result than the
         standard library's `Iterable`.
-  entry .build   drains an iterator into a stdlib `Builder` and returns what it built
-      The strict rebuild, for writing an instance of your own over a standard-library
-      builder: `Reshapable.build(elements, sci.Vector.newBuilder[e])`. Public only because the
-      instances in the companion are lambdas; it is the one place the layer meets a builder.
 
 entry .Mappable   the shape-preserving `map`: a container, what its lambda sees, and the mapped container
   detail
