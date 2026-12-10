@@ -38,13 +38,68 @@ package proscenium
 // makes. Both operands are of one type, so that a comparison written either way round is the
 // same comparison.
 
+// The integers are compared with one another whatever their widths, since every value of the
+// narrower type is one of the wider: both sides are compared as `Int`s, or as `Long`s if either
+// is one. Each operator takes the right operand at its own type, bounded by the integers, and
+// compares the two as they are written: two `Int`s with nothing between, and two constants
+// to a constant. A `Char` is compared with them, and they with it, as the number of its code
+// unit, which is how a parser asks whether a byte is a given character. A floating-point number
+// is not among them: it is converted explicitly where the comparison is written.
+
 extension (inline left: Int)
-  transparent inline def ==(inline right: Int): Boolean = scala.Universal.equal(left, right)
-  transparent inline def !=(inline right: Int): Boolean = !scala.Universal.equal(left, right)
+  transparent inline def == [right <: Byte | Short | Int | Long | Char](inline right: right)
+  :   Boolean =
+
+    scala.Universal.equal(left, right)
+
+  transparent inline def != [right <: Byte | Short | Int | Long | Char](inline right: right)
+  :   Boolean =
+
+    !scala.Universal.equal(left, right)
 
 extension (inline left: Long)
-  transparent inline def ==(inline right: Long): Boolean = scala.Universal.equal(left, right)
-  transparent inline def !=(inline right: Long): Boolean = !scala.Universal.equal(left, right)
+  transparent inline def == [right <: Byte | Short | Int | Long | Char](inline right: right)
+  :   Boolean =
+
+    scala.Universal.equal(left, right)
+
+  transparent inline def != [right <: Byte | Short | Int | Long | Char](inline right: right)
+  :   Boolean =
+
+    !scala.Universal.equal(left, right)
+
+extension (inline left: Short)
+  transparent inline def == [right <: Byte | Short | Int | Long | Char](inline right: right)
+  :   Boolean =
+
+    scala.Universal.equal(left, right)
+
+  transparent inline def != [right <: Byte | Short | Int | Long | Char](inline right: right)
+  :   Boolean =
+
+    !scala.Universal.equal(left, right)
+
+extension (inline left: Byte)
+  transparent inline def == [right <: Byte | Short | Int | Long | Char](inline right: right)
+  :   Boolean =
+
+    scala.Universal.equal(left, right)
+
+  transparent inline def != [right <: Byte | Short | Int | Long | Char](inline right: right)
+  :   Boolean =
+
+    !scala.Universal.equal(left, right)
+
+extension (inline left: Char)
+  transparent inline def == [right <: Byte | Short | Int | Long | Char](inline right: right)
+  :   Boolean =
+
+    scala.Universal.equal(left, right)
+
+  transparent inline def != [right <: Byte | Short | Int | Long | Char](inline right: right)
+  :   Boolean =
+
+    !scala.Universal.equal(left, right)
 
 extension (inline left: Boolean)
   transparent inline def ==(inline right: Boolean): Boolean = scala.Universal.equal(left, right)
@@ -53,21 +108,6 @@ extension (inline left: Boolean)
 extension (inline left: String)
   transparent inline def ==(inline right: String): Boolean = scala.Universal.equal(left, right)
   transparent inline def !=(inline right: String): Boolean = !scala.Universal.equal(left, right)
-
-// A value narrower than an `Int` is compared as an `Int`, with whatever widens to one, as the
-// members allowed; a second overload for its own type would be ambiguous for a literal.
-
-extension (inline left: Short)
-  transparent inline def ==(inline right: Int): Boolean = scala.Universal.equal(left, right)
-  transparent inline def !=(inline right: Int): Boolean = !scala.Universal.equal(left, right)
-
-extension (inline left: Byte)
-  transparent inline def ==(inline right: Int): Boolean = scala.Universal.equal(left, right)
-  transparent inline def !=(inline right: Int): Boolean = !scala.Universal.equal(left, right)
-
-extension (inline left: Char)
-  transparent inline def ==(inline right: Int): Boolean = scala.Universal.equal(left, right)
-  transparent inline def !=(inline right: Int): Boolean = !scala.Universal.equal(left, right)
 
 // A floating-point number has two equalities, and `==` is neither. Two numbers are `identical`
 // if they are the same number: a NaN is itself, and zero is not negative zero; this is the

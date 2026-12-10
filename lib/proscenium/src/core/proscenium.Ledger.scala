@@ -43,6 +43,14 @@ import scala.collection.immutable as sci
 // compat surface, construction and the greppable `stdlib` bridge in the companion, casts at
 // the boundary, and deliberately NO `Conversion` to a stdlib supertype.
 object Ledger:
+  // The same entries in the same order: the order is what a ledger is for, so two ledgers
+  // which hold the same entries in different orders are different ledgers.
+  given discernible: [key, value] => (key: Aggregate.Part[key], value: Aggregate.Part[value])
+  =>  (Ledger[key, value] is Discernible) =
+
+    new Aggregate.Sequential[Ledger[key, value]]
+      ( new Aggregate.Fieldwise[(key, value)](sci.Vector(key, value)), false )
+
   // `of` is a plain method, not `inline`: inline expansion of the cast inside capturing
   // lambdas crashes the capture checker's boxer (boxDeeply assertion).
   private[proscenium] def of[key, value](map: sci.VectorMap[key, value]): Ledger[key, value] =
