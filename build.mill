@@ -69,10 +69,10 @@ object settings:
       "probably.instrument", "umbrageous.plugin",
       // A class here overrides `equals` or `hashCode`, which the flag forbids.
       "acyclicity.core", "anthology.core", "baroque.core", "breviloquence.core", "caesura.core",
-      "enigmatic.asn1", "galilei.core", "gastronomy.core", "gastronomy.multihash",
-      "honeycomb.core", "jacinta.core", "mosquito.core", "octogenarian.core", "parasite.core",
+      "enigmatic.asn1", "gastronomy.core", "gastronomy.multihash",
+      "honeycomb.core", "jacinta.core", "mosquito.core", "parasite.core",
       "phoenicia.core", "plutocrat.core", "probably.core", "punctuation.core",
-      "quantitative.core", "revolution.semver", "serpentine.core", "stenography.core",
+      "quantitative.core", "revolution.semver", "stenography.core",
       "stratiform.core", "ulysses.core", "urticose.dns", "vexillology.core", "xylophone.core",
       "ypsiloid.core" )
 

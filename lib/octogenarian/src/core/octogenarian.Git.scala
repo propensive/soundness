@@ -392,12 +392,6 @@ object Git:
     type Plane = Notes
     type Limit = Git.Hash
 
-    override def hashCode: Int = text.##
-
-    override def equals(any: Any): Boolean = any match
-      case other: Git.Hash => text == other.text
-      case _               => false
-
   // ─────────────────────────────────────────── Identities ─────────────────────────────────────
 
   case class Identity(name: Text, email: Text):

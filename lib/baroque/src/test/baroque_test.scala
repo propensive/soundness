@@ -166,6 +166,28 @@ object Tests extends Suite("complex", m"Baroque tests"):
       -Complex(10*Inch, 7*Inch)
     . assert(_ == Complex(-10*Inch, -7*Inch))
 
+    suite(m"Equality"):
+      test(m"A complex number with a part which is not a number is itself"):
+        val discernible = summon[Complex[Double] is Discernible]
+        val first = Complex(0.0/0.0, 1.0)
+        val second = Complex(0.0/0.0, 1.0)
+
+        ( discernible.equal(first, second), discernible.hash(first) == discernible.hash(second),
+          Universal.equal(first, second), Universal.hashCode(first) == Universal.hashCode(second) )
+      . assert(_ == (true, true, true, true))
+
+      test(m"The two zeros are different parts, as their hashes are"):
+        val discernible = summon[Complex[Double] is Discernible]
+        val positive = Complex(0.0, 1.0)
+        val negative = Complex(-0.0, 1.0)
+
+        (discernible.equal(positive, negative), Universal.equal(positive, negative))
+      . assert(_ == (false, false))
+
+      test(m"Complex numbers with parts of another type are compared by their parts"):
+        (Complex(1, 3) == Complex(1, 3), Complex(1, 3) == Complex(1, 4))
+      . assert(_ == (true, false))
+
     suite(m"Native-rendering coverage"):
       test(m"baroque's types inspect natively"):
         Inspectable.fallbacks(Complex(1, 3).inspect, Complex(1.0, -3.0).inspect)
