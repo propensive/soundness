@@ -100,6 +100,11 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
   // real but not trivial work to do.
   lazy val input: Data = Data.fill(4 << 20)(i => ((i*31 + (i >> 6)) & 0xff).toByte)
   lazy val inputArray: scala.Array[Byte] = Universal.cast[scala.Array[Byte]](input)
+
+  // The 4 MB input as Base64, for the decoding rows: as `Text` for Soundness and as the `String`
+  // a user of `java.util.Base64` would hold.
+  lazy val inputBase64: Text = input.serialize[Base64]
+  lazy val inputBase64String: String = inputBase64.s
   // Kyo's `Stream.init` wants a stdlib `Seq`; a zero-copy `ArraySeq` keeps the
   // comparison fair, so this deliberately stays a stdlib interop boundary.
   lazy val inputSeq: scala.collection.immutable.ArraySeq[Byte] =
@@ -807,6 +812,15 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
 
       bench(m"JDK  java.util.Base64")(target = 1*Second, operationSize = size):
         '{ java.util.Base64.getEncoder.encodeToString(turbulence.Benchmarks.inputArray).length }
+
+    // Example D, reversed: a whole Base64 value decoded at once, against the JDK's decoder.
+    suite(m"Base64 decode (4 MB)"):
+      bench(m"Soundness  deserialize[Base64]")
+        ( target = 1*Second, operationSize = size ):
+        '{ turbulence.Benchmarks.inputBase64.deserialize[Base64].length }
+
+      bench(m"JDK  java.util.Base64")(target = 1*Second, operationSize = size):
+        '{ java.util.Base64.getDecoder.decode(turbulence.Benchmarks.inputBase64String).length }
 
     // Isolated streaming base64 encode+decode roundtrip, measuring the duct
     // directly (Data -> Text -> Data) against FS2's native base64 pipes.
