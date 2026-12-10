@@ -128,7 +128,7 @@ jiku 2 language
 +       flags.simd(_.exclusion)     // 93, the bits which an odd number of elements have
 +       ```
 +   entry #disjunction   disjungsi bitwise setiap elemen: bit-bit yang dimiliki elemen mana pun, atau tidak satu pun jika loop tidak memiliki elemen
-+   entry #exclusion   disjungsi eksklusif bitwise setiap elemen: bit-bit yang dimiliki elemen dalam jumlah ganjil, atau tidak satu pun jika loop tidak memiliki elemen
++   entry #exclusion   disjungsi eksklusif bitwise setiap elemen: bit yang dimiliki elemen dalam jumlah ganjil, atau tidak ada jika loop kosong
 +   entry #sweep   nilai-nilai lane sebagai array beku baru, sepanjang loop
 +       Ia hanya dapat menjadi keseluruhan hasil sebuah loop.
 

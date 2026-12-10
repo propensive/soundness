@@ -128,7 +128,7 @@ jiku 2 language
 +       flags.simd(_.exclusion)     // 93, the bits which an odd number of elements have
 +       ```
 +   entry #disjunction   la disyunción a nivel de bits de todos los elementos: los bits que tiene alguno de ellos, o ninguno si el bucle no tiene elementos
-+   entry #exclusion   la disyunción exclusiva a nivel de bits de todos los elementos: los bits que tiene un número impar de ellos, o ninguno si el bucle no tiene elementos
++   entry #exclusion   la disyunción exclusiva bit a bit de los elementos: los bits que tiene un número impar de ellos, o ninguno si el bucle está vacío
 +   entry #sweep   los valores del carril como un array congelado nuevo, tan largo como el bucle
 +       Solo puede ser la totalidad de lo que da un bucle.
 
