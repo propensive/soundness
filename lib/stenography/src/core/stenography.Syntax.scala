@@ -807,7 +807,7 @@ enum Syntax:
   // can make it first.
   private def infixed(using imports: Imports): Syntax = this match
     case Application(Simple(Designator.Type(parent, name)), List(first, second), true)
-    if imports.has(parent) || imports.hasDirect(Designator.Type(parent, name)) =>
+    if imports.has(parent) || imports.hasDirect(Designator.member(parent, name)) =>
       Infix(first, name, second)
 
     case other =>
