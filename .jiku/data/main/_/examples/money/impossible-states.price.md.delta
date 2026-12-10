@@ -1,0 +1,28 @@
+jiku 2 release
+
+@ 0 2 0 150ba7d88a048b6211d10398d7364bef
++ is a valid amount of money. A `Price` holds the principal and the tax separately, so either is
++ exact, and is shown as the amount the buyer pays. Prices add principal to principal and tax to
++ tax, and only in one currency.
+
+@ 0 1 0 07ca8382e371e32103fbbb0a8211a49e
++   label Prices in two currencies, added
+
+@ 2 1 0 197957e053cfa1b1047a755a5c71862b
++       import currencies.{Gbp, Eur}, currencyStyles.localCurrencyStyle
+
+@ 0 2 0 0658d2cb0b6516801c8cf2e9a2ece18e
++       val basket = Gbp(2.30).tax(0.2) + Eur(1.00).tax(0.2)
++       val label: Text = basket.show
+
+@ 0 2 0 0e7d3168171b67111eae468ae37faeb0
++   label Prices in one currency, added and shown
++   highlight show  the amount the buyer pays, tax included
+
+@ 0 2 0 10edc82578ebd63e09f3be346ff9e5d1
++       val basket = Gbp(2.30).tax(0.2) + Gbp(1.00).tax(0.2)
++       val label: Text = basket.show
+
+@ 0 2 0 01b38729f22ae7f30085de46c0befb0b
++ Out.println(basket.principal.show)
++ Out.println(basket.tax.show)

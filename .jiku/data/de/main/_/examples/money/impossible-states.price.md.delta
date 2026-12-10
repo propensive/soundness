@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 4 0 14452631ab61b8560e400061aef35edb
++ Verkäufer, Käufer und Steuerbehörde sehen in einem Preis drei verschiedene Zahlen, und jede ist
++ ein gültiger Geldbetrag. Ein `Price` hält den Nettobetrag und die Steuer getrennt, sodass beide
++ exakt sind, und wird als der Betrag angezeigt, den der Käufer zahlt. Preise addieren sich
++ Nettobetrag zu Nettobetrag und Steuer zu Steuer, und nur in einer Währung.
+
+@ 0 1 0 12fadd735a9825340e86ade059a119c4
++   label Preise in zwei Währungen, addiert
+
+% 0 1 0 0705e68fc9ef0c2409001b22002fc7c1
+
+% 0 2 0 0382a714403cc843001b8d398deabb9d
+
+@ 0 2 0 16289f41b5db216813cab4108b17d336
++   label Preise in einer Währung, addiert und angezeigt
++   highlight show  der Betrag, den der Käufer zahlt, mit Steuer
+
+% 0 2 0 19612dc2ef81c5500828b29ab273c767
+
+% 0 2 0 0634de1715242b760809e0970bb7d4c5

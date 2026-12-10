@@ -1,0 +1,8 @@
+jiku 2 release
+
+@ 0 2 0 1883b30928d55817060709e1bee12290
++       the companion). A price is shown as its `#inclusive` amount, in the `Currency.Style` in
++       scope; show `#principal` or `#tax` for the amount without tax, or the tax alone.
+
+@ 1 0 0 10537d97ea6703b7043fe9b1991b4bb6
++   entry .showable   shows a price as its inclusive amount, in the currency style in scope

@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 5 0 15d5bba0c8b6eede1293627c429a7a1c
++       Vergi, ana tutar çarpı orandır ve en yakın alt birime (yarım yukarı) yuvarlanır; böylece
++       2,94 £'un yüzde yirmisi olan 0,588 £, 0,59 £ olur. Aynı para birimindeki fiyatlar bileşen
++       bileşen toplanır, çıkarılır ve negatiflenir ve bir `Double`'a bölünür (companion
++       nesnesindeki anonim bir given). Bir fiyat, kapsamdaki `Currency.Style` ile `#inclusive`
++       tutarı olarak gösterilir; vergi hariç tutar ya da yalnızca vergi için `#principal` ya da
++       `#tax` gösterilir.
+
+@ 0 10 0 1d5190194e10fa8c144c9d30051d8ff1
++   entry .apply   aynı para biriminden bir ana tutar ve bir vergiden bir fiyat
++   entry .addable   aynı para biriminden iki fiyatı, ana tutarı ana tutara ve vergiyi vergiye ekleyerek toplar
++   entry .subtractable   bir fiyatı aynı para biriminden bir başkasından bileşen bileşen çıkarır
++   entry .negatable   bir fiyatın hem ana tutarını hem vergisini negatifler
++   entry .showable   bir fiyatı, kapsamdaki para birimi stiliyle vergi dahil tutarı olarak gösterir
++   entry #Form   değişmez ISO kodu olarak para birimi
++   entry #principal   vergi hariç tutar
++   entry #tax   ana tutar üzerindeki vergi
++   entry #effectiveTaxRate   ana tutarın kesri olarak vergi
++   entry #inclusive   vergi dahil tutar: ana tutar artı vergi

@@ -190,11 +190,15 @@ object internal:
     given showable: [currency: Currency] => (currencyStyle: Currency.Style)
     =>  Money in currency is Showable =
 
+      // A negative amount is shown as its magnitude, with the sign before it, so that neither
+      // the units nor the subunits carry a sign of their own.
       money =>
-        val units = (money.value/currency.modulus).show
-        val subunit = (money.value%currency.modulus).show.pad(2, Rtl, '0')
+        val magnitude = money.value.abs
+        val units = (magnitude/currency.modulus).show
+        val subunit = (magnitude%currency.modulus).show.pad(2, Rtl, '0')
+        val shown = currencyStyle.format(currency.code, currency.symbol, units, subunit)
 
-        currencyStyle.format(currency.code, currency.symbol, units, subunit)
+        if money.value < 0 then t"-$shown" else shown
 
     // Unlike `showable`, this needs neither a `Currency` nor a `Currency.Style`: the currency
     // code is packed into the value, and the amount is shown exactly, in minor units, since the

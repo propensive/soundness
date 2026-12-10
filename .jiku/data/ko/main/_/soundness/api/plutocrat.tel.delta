@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 5 0 15d5bba0c8b6eede1293627c429a7a1c
++       세금은 원금에 세율을 곱해 가장 가까운 보조 단위로 반올림(절반은 올림)한
++       값이므로, £2.94의 20퍼센트인 £0.588은 £0.59입니다. 한 통화의
++       가격은 성분별로 더하고, 빼고, 부호를 바꿀 수 있으며, `Double`로 나눌 수
++       있습니다(컴패니언의 익명 given). 가격은 범위 안의
++       `Currency.Style`로 `#inclusive` 금액으로 표시됩니다. 세금을
++       제외한 금액이나 세금만 표시하려면 `#principal`이나 `#tax`를
++       표시합니다.
+
+@ 0 10 0 1d5190194e10fa8c144c9d30051d8ff1
++   entry .apply   같은 통화의 원금과 세금으로 만든 가격
++   entry .addable   한 통화의 두 가격을 원금끼리, 세금끼리 더함
++   entry .subtractable   같은 통화의 다른 가격에서 한 가격을 성분별로 뺌
++   entry .negatable   가격의 원금과 세금의 부호를 모두 바꿈
++   entry .showable   범위 안의 통화 스타일로 가격을 세금 포함 금액으로 표시함
++   entry #Form   리터럴 ISO 코드로 나타낸 통화
++   entry #principal   세금을 제외한 금액
++   entry #tax   원금에 붙는 세금
++   entry #effectiveTaxRate   원금에 대한 비율로 나타낸 세금
++   entry #inclusive   세금을 포함한 금액: 원금 더하기 세금

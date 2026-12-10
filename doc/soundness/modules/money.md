@@ -164,8 +164,15 @@ run
 Out.println(Gbp(2.94).tax(0.2).tax.show)
 ```
 
-A `Price` deliberately has no `show`. Whether to display the amount with or without tax is a
-decision the application must make explicitly, by showing the member it means.
+A `Price` is shown as the amount the buyer pays, its `inclusive` amount, through the currency
+style in scope. To show the amount without tax, or the tax alone, show the member which is meant:
+
+```scala fuel
+run
+##
+Out.println(priced.show)
+Out.println(priced.principal.show)
+```
 
 ### Rendering
 

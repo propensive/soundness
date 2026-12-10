@@ -1,0 +1,23 @@
+jiku 2 release
+
+@ 3 0 0 16719dcb2d27a34400d3b6ca3f2012e6
++ Tax is rounded to the nearest minor unit, with a half rounded up. Twenty per cent of £2.94 is
++ £0.588, which is charged as £0.59:
++
++ ```scala fuel
++ run
++ ##
++ Out.println(Gbp(2.94).tax(0.2).tax.show)
++ ```
++
++ A `Price` is shown as the amount the buyer pays, its `inclusive` amount, through the currency
++ style in scope. To show the amount without tax, or the tax alone, show the member which is meant:
++
+
+@ 0 3 0 1ddf67498ad2aecd03fa7a9101171cd5
+
+@ 0 1 0 0b8c8262d9388b22173e770041d43f07
++ Out.println(priced.show)
++ Out.println(priced.principal.show)
+
+@ 0 3 0 0643341dd8a545320a0c1a2cd145c807

@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 5 0 15d5bba0c8b6eede1293627c429a7a1c
++       La taxe est le principal multiplié par le taux, arrondi à l'unité divisionnaire la plus
++       proche (au demi supérieur) : vingt pour cent de 2,94 £, soit 0,588 £, donnent 0,59 £. Les
++       prix d'une même devise s'additionnent, se soustraient et s'opposent, composante par
++       composante, et se divisent par un `Double` (un given anonyme dans l'objet compagnon). Un
++       prix s'affiche comme son montant `#inclusive`, dans le `Currency.Style` de la portée ; on
++       affiche `#principal` ou `#tax` pour le montant hors taxe, ou la taxe seule.
+
+@ 0 10 0 1d5190194e10fa8c144c9d30051d8ff1
++   entry .apply   un prix à partir d'un principal et d'une taxe dans la même devise
++   entry .addable   additionne deux prix d'une même devise, principal avec principal et taxe avec taxe
++   entry .subtractable   soustrait un prix d'un autre de la même devise, composante par composante
++   entry .negatable   prend l'opposé du principal et de la taxe d'un prix
++   entry .showable   affiche un prix comme son montant toutes taxes comprises, dans le style de devise de la portée
++   entry #Form   la devise, sous forme de son code ISO littéral
++   entry #principal   le montant hors taxe
++   entry #tax   la taxe sur le principal
++   entry #effectiveTaxRate   la taxe en tant que fraction du principal
++   entry #inclusive   le montant toutes taxes comprises : principal plus taxe
