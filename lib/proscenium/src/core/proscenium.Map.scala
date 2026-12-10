@@ -492,6 +492,19 @@ extends scala.caps.Mutable:
 
       at >= 0
 
+  // Removes the entry for `key`, and gives the value it had, or `absent` if it had none.
+  update def pull[absent](key: key, absent: absent): value | absent =
+    if !holds(key) then absent else
+      val found = lookup(key, Universal.cast[value](null))
+      discard(key)
+      found
+
+  // Writes `value` for `key` only if it has none, and says whether it did.
+  update def claim(key: key, value: value): Boolean =
+    if holds(key) then false else
+      put(key, value)
+      true
+
   // Empties the map, which is then as it was when it was made.
   update def clear(): Unit =
     if filler != null then filler.reset() else

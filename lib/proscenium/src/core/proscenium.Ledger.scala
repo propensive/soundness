@@ -229,6 +229,21 @@ extends scala.caps.Mutable:
 
     at >= 0
 
+  // Removes the entry for `key`, and gives the value it had, or `absent` if it had none.
+  update def pull[absent](key: key, absent: absent): value | absent =
+    val at = index.lookup(key, -1)
+
+    if at < 0 then absent else
+      val found = Universal.cast[value](row((at << 1) + 1))
+      remove(key)
+      found
+
+  // Writes `value` for `key` only if it has none, and says whether it did.
+  update def claim(key: key, value: value): Boolean =
+    if index.holds(key) then false else
+      update(key, value)
+      true
+
   // Empties the register, which is then as it was when it was made.
   update def clear(): Unit =
     index.clear()

@@ -55,6 +55,4 @@ class Ceremonies() extends Findable:
   // Ends the session's ceremony, giving the challenge its answer must echo — or `Unset` if
   // the session has none pending, which is the case for an answer offered a second time.
   def conclude(session: Session): Optional[WebAuthn.Challenge] = pending: pending =>
-    val challenge = pending.at(session)
-    pending.remove(session)
-    challenge
+    pending.pull(session, Unset)

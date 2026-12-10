@@ -1475,6 +1475,17 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
         ages(_.keys)
       . assert(_ == List(t"Lear", t"Kent"))
 
+      test(m"pull removes an entry and gives its value, and claim writes once"):
+        val ages = Registry[Text, Int]()
+        val order = Register[Int, Int]()
+        ages(t"Lear") = 80
+        order(1) = 10
+
+        ( ages.pull(t"Lear", -1), ages.pull(t"Lear", -1), ages.size, ages.claim(t"Kent", 48),
+          ages.claim(t"Kent", 49), ages.fetch(t"Kent", 0), order.pull(1, -1), order.pull(1, -1),
+          order.claim(2, 20), order.claim(2, 21), order.keys )
+      . assert(_ == (80, -1, 0, true, false, 48, 10, -1, true, false, List(2)))
+
       test(m"a frozen builder cannot be written to again"):
         demilitarize:
           val table = Registry[Int, Int]()

@@ -713,9 +713,7 @@ object Mcp:
     // `GET` finishes. Answers whether there was one.
     private[synesthesia] def evict(sessionId: Text): Boolean =
       val evicted = cache: cache =>
-        val interface = cache.at(sessionId)
-        cache.remove(sessionId)
-        interface
+        cache.pull(sessionId, Unset)
 
       evicted.lay(false): interface =>
         interface.stop()

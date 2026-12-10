@@ -245,10 +245,7 @@ object Tls:
     def remove(host: Hostname): Optional[Identity] =
       val name = host.show.lower
 
-      val previous = entries: entries =>
-        val previous = entries.at(name)
-        entries.remove(name)
-        previous
+      val previous: Optional[Identity] = entries(_.pull(name, Unset))
 
       retire(previous)
       previous

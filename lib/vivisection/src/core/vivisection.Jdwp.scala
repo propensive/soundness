@@ -985,9 +985,7 @@ object Jdwp:
     private[vivisection] def dispatch(packet: Packet): Unit =
       if packet.reply then
         val settled = pending: promises =>
-          val promise = promises.at(packet.id)
-          promises.remove(packet.id)
-          promise
+          promises.pull(packet.id, Unset)
 
         settled.let: promise =>
           promise.offer:
