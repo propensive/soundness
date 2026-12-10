@@ -138,7 +138,7 @@ object Benchmarks extends Suite("discernible-bench", m"Proscenium key benchmarks
   // The plain keys by the universal instance, in the table that is hashed by an instance.
   def trusted[key](keys: Array[key]^{}): sci.Map[key, Int] =
     val policy = Hashtable.policy(Equatable.universal[key])
-    val builder: Map.Builder[key, Int]^ = new Map.Builder[key, Int](policy)
+    val builder: Registry[key, Int]^ = new Registry[key, Int](policy)
     var index = 0
 
     // Bounded by the keys.
