@@ -59,8 +59,13 @@ object protointernal:
   enum Kind:
     case Bytes, Shorts, Ints, Longs, Floats, Doubles
 
+  // The operations of two elements. The lesser and greater are of the order of the loop's
+  // elements, which is that of unsigned numbers for the `Unsigned` cases; the saturating sums
+  // and differences stop at the ends of the signed or unsigned range of the element's width.
   enum Operator:
     case Add, Subtract, Multiply, Divide, And, Or, Xor
+    case Least, Greatest, UnsignedLeast, UnsignedGreatest
+    case SaturatingAdd, SaturatingSubtract, UnsignedSaturatingAdd, UnsignedSaturatingSubtract
 
   // How two elements are compared. The last four are the order of elements which are
   // unsigned: that of the numbers their bits are when no bit is a sign.
@@ -86,6 +91,9 @@ object protointernal:
     case Binary(operator: Operator, left: Value, right: Value)
     case Negation(value: Value)
     case Complement(value: Value)
+
+    // The size of each element: itself, or its negation if it is negative.
+    case Absolute(value: Value)
     case Blend(condition: Condition, affirmative: Value, negative: Value)
 
     // The bits of each element moved up or down by a number of places which is written in
@@ -136,9 +144,10 @@ object protointernal:
     ( collection: Term, array: Optional[Term] = Unset, offset: Optional[Expr[Int]] = Unset )
 
   // Which way an element's bits are moved: up; down, with the sign bit kept in the places
-  // left empty; or down, with noughts there.
+  // left empty; or down, with noughts there; or round, up or down, with the bits moved out of
+  // one end coming back in at the other.
   enum Shift:
-    case Left, Right, Logical
+    case Left, Right, Logical, RotateLeft, RotateRight
 
   enum Condition:
     case Compare(comparison: Comparison, left: Value, right: Value)
@@ -732,7 +741,8 @@ object protointernal:
           Value.Extra(List.size(extras) - 1)
 
         case Term.Apply(Term.Select(receiver, name), count)
-        if laned(receiver) && (name.s == "<<" || name.s == ">>" || name.s == ">>>") =>
+        if laned(receiver) && (name.s == "<<" || name.s == ">>" || name.s == ">>>"
+            || name.s == "rotateLeft" || name.s == "rotateRight") =>
           val operand: Value = whole(receiver)
 
           val sort: Kind = kind.or:
@@ -749,15 +759,18 @@ object protointernal:
             case _ =>
               val message =
                 m"""
-                  a lane of ${plural(sort)} is shifted by a number of places which is written
-                  in the loop, from nought to ${width(sort) - 1}
+                  a lane of ${plural(sort)} is shifted or rotated by a number of places which is
+                  written in the loop, from nought to ${width(sort) - 1}
                 """
 
               halt(151, 3, message, count.position)
 
-          val shift: Shift =
-            if name.s == "<<" then Shift.Left else if name.s == ">>" then Shift.Right
-            else Shift.Logical
+          val shift: Shift = name.s match
+            case "<<"          => Shift.Left
+            case ">>"          => Shift.Right
+            case "rotateLeft"  => Shift.RotateLeft
+            case "rotateRight" => Shift.RotateRight
+            case _             => Shift.Logical
 
           Value.Shifted(shift, operand, places)
 
@@ -777,14 +790,27 @@ object protointernal:
           ident.symbol.let(find(values, _)).or(constant(ident))
 
         case Term.Apply(Term.Select(receiver, name), argument) if laned(receiver) =>
+          // The receiver is read first, since it may be what says how the loop's elements are
+          // ordered, which chooses between the signed and unsigned forms below.
+          val left: Value = whole(receiver)
+
           val operator: Operator = name.s match
-            case "+" => Operator.Add
-            case "-" => Operator.Subtract
-            case "*" => Operator.Multiply
-            case "/" => Operator.Divide
-            case "&" => Operator.And
-            case "|" => Operator.Or
-            case "^" => Operator.Xor
+            case "+"   => Operator.Add
+            case "-"   => Operator.Subtract
+            case "*"   => Operator.Multiply
+            case "/"   => Operator.Divide
+            case "&"   => Operator.And
+            case "|"   => Operator.Or
+            case "^"   => Operator.Xor
+            case "min" => if unsigned then Operator.UnsignedLeast else Operator.Least
+            case "max" => if unsigned then Operator.UnsignedGreatest else Operator.Greatest
+
+            case "saturatingAdd" =>
+              if unsigned then Operator.UnsignedSaturatingAdd else Operator.SaturatingAdd
+
+            case "saturatingSubtract" =>
+              if unsigned then Operator.UnsignedSaturatingSubtract
+              else Operator.SaturatingSubtract
 
             case _ =>
               halt(151, 1, m"the operation $name cannot make a lane", stripped.position)
@@ -792,11 +818,11 @@ object protointernal:
           val fractional: Boolean = kind.lay(false)(floating(_))
 
           operator match
-            case Operator.Add | Operator.Subtract | Operator.Multiply | Operator.Divide =>
-              numeric(stripped)
+            case Operator.And | Operator.Or | Operator.Xor =>
+              ()
 
             case _ =>
-              ()
+              numeric(stripped)
 
           operator match
             case Operator.Divide if !fractional =>
@@ -807,14 +833,32 @@ object protointernal:
               val message = m"lanes of floats and doubles have no bitwise operations"
               halt(151, 4, message, stripped.position)
 
+            case Operator.SaturatingAdd | Operator.SaturatingSubtract if fractional =>
+              val message =
+                m"only lanes of whole numbers have saturating additions and subtractions"
+
+              halt(151, 4, message, stripped.position)
+
             case _ =>
               ()
 
-          Value.Binary(operator, whole(receiver), whole(argument))
+          Value.Binary(operator, left, whole(argument))
 
         case Term.Select(receiver, name) if laned(receiver) && name.s == "unary_-" =>
           numeric(stripped)
           Value.Negation(whole(receiver))
+
+        case Term.Select(receiver, name) if laned(receiver) && name.s == "abs" =>
+          numeric(stripped)
+          val operand: Value = whole(receiver)
+
+          if unsigned then
+            val message =
+              m"an element of an unsigned type is its own size, so a lane of them has no `abs`"
+
+            halt(151, 4, message, stripped.position)
+
+          Value.Absolute(operand)
 
         case Term.Select(receiver, name) if laned(receiver) && name.s == "unary_~" =>
           if kind.lay(false)(floating(_)) then
@@ -1414,6 +1458,14 @@ object protointernal:
           case Shift.Right   => '{($byte >> $count).toByte}.untyped
           case Shift.Logical => '{(($byte & 0xff) >>> $count).toByte}.untyped
 
+          case Shift.RotateLeft =>
+            '{((($byte & 0xff) << $count) | (($byte & 0xff) >>> ((8 - $count) & 7))).toByte}
+            . untyped
+
+          case Shift.RotateRight =>
+            '{((($byte & 0xff) >>> $count) | (($byte & 0xff) << ((8 - $count) & 7))).toByte}
+            . untyped
+
       case Kind.Shorts =>
         val short = term.narrow[Short].expr
 
@@ -1422,6 +1474,20 @@ object protointernal:
           case Shift.Right   => '{($short >> $count).toShort}.untyped
           case Shift.Logical => '{(($short & 0xffff) >>> $count).toShort}.untyped
 
+          case Shift.RotateLeft =>
+            ' {
+                ((($short & 0xffff) << $count) | (($short & 0xffff) >>> ((16 - $count) & 15)))
+                . toShort
+              }
+            . untyped
+
+          case Shift.RotateRight =>
+            ' {
+                ((($short & 0xffff) >>> $count) | (($short & 0xffff) << ((16 - $count) & 15)))
+                . toShort
+              }
+            . untyped
+
       case Kind.Ints =>
         val int = term.narrow[Int].expr
 
@@ -1429,6 +1495,8 @@ object protointernal:
           case Shift.Left    => '{$int << $count}.untyped
           case Shift.Right   => '{$int >> $count}.untyped
           case Shift.Logical => '{$int >>> $count}.untyped
+          case Shift.RotateLeft  => '{Integer.rotateLeft($int, $count)}.untyped
+          case Shift.RotateRight => '{Integer.rotateRight($int, $count)}.untyped
 
       case Kind.Longs =>
         val long = term.narrow[Long].expr
@@ -1437,6 +1505,8 @@ object protointernal:
           case Shift.Left    => '{$long << $count}.untyped
           case Shift.Right   => '{$long >> $count}.untyped
           case Shift.Logical => '{$long >>> $count}.untyped
+          case Shift.RotateLeft  => '{java.lang.Long.rotateLeft($long, $count)}.untyped
+          case Shift.RotateRight => '{java.lang.Long.rotateRight($long, $count)}.untyped
 
       case _ =>
         term
@@ -1830,6 +1900,9 @@ object protointernal:
       case Value.Complement(inner) =>
         read(inner)
 
+      case Value.Absolute(inner) =>
+        read(inner)
+
       case Value.Blend(test, affirmative, negative) =>
         tested(test)
         read(affirmative)
@@ -2134,6 +2207,86 @@ object protointernal:
         if greater then '{Math.max($first, $second)}.untyped
         else '{Math.min($first, $second)}.untyped
 
+  // The sum or difference of two elements which stops at the ends of the range of the element's
+  // width, signed or unsigned as the operator is, instead of wrapping. It is worked out in a
+  // wider type where there is one, and from the signs of the operands and the result where
+  // there is not. The operands are widened, as `widened` makes them: a byte or a short is an
+  // `Int`.
+  def saturated(kind: Kind, operator: Operator, left: Term, right: Term)(using Quotes): Term =
+    def clamped(low: Expr[Int], high: Expr[Int], value: Expr[Int]): Expr[Int] =
+      '{Math.min($high, Math.max($low, $value))}
+
+    kind match
+      case Kind.Bytes | Kind.Shorts =>
+        val bits = if kind == Kind.Bytes then 8 else 16
+        val (first, second) = (left.narrow[Int].expr, right.narrow[Int].expr)
+        val mask: Expr[Int] = Expr((1 << bits) - 1)
+        val top: Expr[Int] = Expr((1 << (bits - 1)) - 1)
+        val bottom: Expr[Int] = Expr(-(1 << (bits - 1)))
+
+        val made: Expr[Int] = operator match
+          case Operator.SaturatingAdd      => clamped(bottom, top, '{$first + $second})
+          case Operator.SaturatingSubtract => clamped(bottom, top, '{$first - $second})
+
+          case Operator.UnsignedSaturatingAdd =>
+            clamped('{0}, mask, '{($first & $mask) + ($second & $mask)})
+
+          case _ =>
+            clamped('{0}, mask, '{($first & $mask) - ($second & $mask)})
+
+        made.untyped
+
+      case Kind.Ints =>
+        val (first, second) = (left.narrow[Int].expr, right.narrow[Int].expr)
+
+        val made: Expr[Long] = operator match
+          case Operator.SaturatingAdd =>
+            '{Math.min(Int.MaxValue.toLong, Math.max(Int.MinValue.toLong, $first.toLong + $second))}
+
+          case Operator.SaturatingSubtract =>
+            '{Math.min(Int.MaxValue.toLong, Math.max(Int.MinValue.toLong, $first.toLong - $second))}
+
+          case Operator.UnsignedSaturatingAdd =>
+            '{Math.min(0xffffffffL, ($first & 0xffffffffL) + ($second & 0xffffffffL))}
+
+          case _ =>
+            '{Math.max(0L, ($first & 0xffffffffL) - ($second & 0xffffffffL))}
+
+        '{$made.toInt}.untyped
+
+      case _ =>
+        val (first, second) = (left.narrow[Long].expr, right.narrow[Long].expr)
+
+        val made: Expr[Long] = operator match
+          case Operator.SaturatingAdd =>
+            ' {
+                val sum = $first + $second
+
+                if (($first ^ sum) & ($second ^ sum)) < 0
+                then (if $first < 0 then Long.MinValue else Long.MaxValue)
+                else sum
+              }
+
+          case Operator.SaturatingSubtract =>
+            ' {
+                val difference = $first - $second
+
+                if (($first ^ $second) & ($first ^ difference)) < 0
+                then (if $first < 0 then Long.MinValue else Long.MaxValue)
+                else difference
+              }
+
+          case Operator.UnsignedSaturatingAdd =>
+            ' {
+                val sum = $first + $second
+                if java.lang.Long.compareUnsigned(sum, $first) < 0 then -1L else sum
+              }
+
+          case _ =>
+            '{if java.lang.Long.compareUnsigned($first, $second) < 0 then 0L else $first - $second}
+
+        made.untyped
+
   private def negated[element: Lucid](kind: Kind, value: Expr[element])(using Quotes)
   :   Expr[element] =
 
@@ -2180,16 +2333,35 @@ object protointernal:
         val left = scalar(kind, left0, lanes, constants).untyped
         val right = scalar(kind, right0, lanes, constants).untyped
 
-        val name: Text = operator match
-          case Operator.Add      => "+".tt
-          case Operator.Subtract => "-".tt
-          case Operator.Multiply => "*".tt
-          case Operator.Divide   => "/".tt
-          case Operator.And      => "&".tt
-          case Operator.Or       => "|".tt
-          case Operator.Xor      => "^".tt
+        def called(name: Text): Expr[element] = narrowed[element](kind, left.call(name)(right))
 
-        narrowed[element](kind, left.call(name)(right))
+        operator match
+          case Operator.Add      => called("+".tt)
+          case Operator.Subtract => called("-".tt)
+          case Operator.Multiply => called("*".tt)
+          case Operator.Divide   => called("/".tt)
+          case Operator.And      => called("&".tt)
+          case Operator.Or       => called("|".tt)
+          case Operator.Xor      => called("^".tt)
+
+          case Operator.Least | Operator.Greatest =>
+            val greater = operator == Operator.Greatest
+            narrowed[element](kind, extreme(kind, greater, widened(kind, left), widened(kind, right)))
+
+          case Operator.UnsignedLeast | Operator.UnsignedGreatest =>
+            val greater = operator == Operator.UnsignedGreatest
+            val ranks = (ranked(kind, true, left), ranked(kind, true, right))
+            unranked[element](kind, true, extreme(kind, greater, ranks(0), ranks(1)))
+
+          case _ =>
+            val made = saturated(kind, operator, widened(kind, left), widened(kind, right))
+            narrowed[element](kind, made)
+
+      case Value.Absolute(inner) =>
+        val element = scalar(kind, inner, lanes, constants)
+        val positive = widened(kind, element.untyped)
+        val negative = widened(kind, negated(kind, element).untyped)
+        narrowed[element](kind, extreme(kind, true, positive, negative))
 
       case Value.Negation(inner) =>
         negated(kind, scalar(kind, inner, lanes, constants))

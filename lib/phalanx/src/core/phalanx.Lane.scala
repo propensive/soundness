@@ -98,6 +98,41 @@ sealed abstract class Lane[element]:
   def >> (places: Int): Lane[element]
   def >>> (places: Int): Lane[element]
 
+  // The bits of each element turned round by a number of places, which is written in the loop:
+  // those moved out of one end come back in at the other, within the element's own width, so
+  // `x.rotateRight(8)` on ints moves the lowest byte to the top. Only lanes with bitwise
+  // operations are rotated.
+  def rotateLeft(places: Int): Lane[element]
+  def rotateRight(places: Int): Lane[element]
+
+  // The lesser and the greater of two elements, in the order of the element's type, which is
+  // that of unsigned numbers for an unsigned type; and the size of each element, which is its
+  // negation if it is negative. The size of the most negative number wraps to itself, as its
+  // negation does, and the elements of an unsigned type have no size other than themselves, so
+  // `abs` is not for them.
+  def min(right: Lane.Operand[element]): Lane[element]
+  def max(right: Lane.Operand[element]): Lane[element]
+
+  @targetName("minElement")
+  def min(right: element): Lane[element]
+
+  @targetName("maxElement")
+  def max(right: element): Lane[element]
+
+  def abs: Lane[element]
+
+  // Addition and subtraction which stop at the least and the greatest number the element's type
+  // has, instead of wrapping past them: `250 + 10` is 255 in a lane of unsigned bytes. Signed or
+  // unsigned as the type is; only for lanes of whole numbers.
+  def saturatingAdd(right: Lane.Operand[element]): Lane[element]
+  def saturatingSubtract(right: Lane.Operand[element]): Lane[element]
+
+  @targetName("saturatingAddElement")
+  def saturatingAdd(right: element): Lane[element]
+
+  @targetName("saturatingSubtractElement")
+  def saturatingSubtract(right: element): Lane[element]
+
   def == (right: Lane.Operand[element]): Mask
   def != (right: Lane.Operand[element]): Mask
   def < (right: Lane.Operand[element]): Mask
@@ -133,6 +168,11 @@ sealed abstract class Lane[element]:
   // one with more is not read beyond its sixteenth. The table is the same for every element.
   // Only a lane of bytes is looked up.
   def lookup(table: Array[element]^{}): Lane[element]
+
+  // The same, of a table of `2^bits` entries, numbered by the element's low `bits` bits: a
+  // number from one to six, written in the loop, so `x.lookup(alphabet, 6)` maps each of 64
+  // values to the entry of a table of 64.
+  def lookup(table: Array[element]^{}, bits: Int): Lane[element]
 
   // The lane of another type which each element is as a number of that type: what the same
   // conversion of the element gives, so a whole number which is too large for the type loses
@@ -205,6 +245,13 @@ sealed abstract class Lane[element]:
   def total: element
   def minimum: Optional[element]
   def maximum: Optional[element]
+
+  // The bitwise reductions: the `&`, the `|` and the `^` of every element. Of no elements, they
+  // are what changes nothing: every bit set, for `conjunction`, and none, for the others. Only
+  // lanes with bitwise operations are reduced so.
+  def conjunction: element
+  def disjunction: element
+  def exclusion: element
 
   // The lane's values as a collection of their own, as long as the shortest in the loop. It
   // can only be the whole of what the lambda gives.

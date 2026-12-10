@@ -521,6 +521,152 @@ object Tests extends Suite("simd", m"Phalanx tests"):
             none.to[List] == Array.tabulate((size + 63)/64)(index => B64(0L)).to[List]
       . assert(_ == List())
 
+    suite(m"Rotations, extremes and saturation"):
+      def int(index: Int): Int = index*0x9e3779b9 - 7
+      def long(index: Int): Long = index*0x9e3779b97f4a7c15L + 3
+      def short(index: Int): Short = (index*1237 + 5).toShort
+      def number(index: Int): Int = (index*37 + 11)%256
+      def u8(value: Int): U8 = U8(value.toByte.bits)
+      def shown(value: U8): Int = value.text.s.toInt
+
+      // Each of these is in reach of the overflows: a sum of two bytes from `one` and `two` is
+      // outside a byte's range for a fifth of the positions.
+      def clamped(low: Long, high: Long, value: Long): Long = value.max(low).min(high)
+
+      def longSum(left: Long, right: Long): Long =
+        try Math.addExact(left, right)
+        catch case _: ArithmeticException => if left < 0 then Long.MinValue else Long.MaxValue
+
+      test(m"The bits of an int are rotated as an int's are"):
+        failures: size =>
+          val ints: Array[Int]^{} = Array.tabulate(size)(int(_))
+
+          ints.simd(x => (x.rotateLeft(7) ^ x.rotateRight(16) ^ x.rotateLeft(0)).sweep).to[List] ==
+            Array.tabulate(size): index =>
+              Integer.rotateLeft(int(index), 7) ^ Integer.rotateRight(int(index), 16) ^ int(index)
+            . to[List]
+      . assert(_ == List())
+
+      test(m"The bits of a byte are rotated within the byte"):
+        failures: size =>
+          val bytes: Array[Byte]^ = fresh(1, size)
+          bytes.simd(byte => byte() = byte.rotateLeft(3) ^ byte.rotateRight(1))
+
+          Array.freeze(bytes).to[List] == expected(size): index =>
+            val bits = one(index) & 0xff
+            (((bits << 3) | (bits >>> 5)) ^ ((bits >>> 1) | (bits << 7)))
+      . assert(_ == List())
+
+      test(m"The bits of shorts and longs are rotated within their widths"):
+        failures: size =>
+          val shorts: Array[Short]^{} = Array.tabulate(size)(short(_))
+          val longs: Array[Long]^{} = Array.tabulate(size)(long(_))
+
+          def rotated(value: Short): Short =
+            val bits = value & 0xffff
+            ((bits << 5) | (bits >>> 11)).toShort
+
+          shorts.simd(x => x.rotateLeft(5).sweep).to[List] ==
+            Array.tabulate(size)(index => rotated(short(index))).to[List] &&
+            longs.simd(x => x.rotateRight(13).sweep).to[List] ==
+              Array.tabulate(size)(index => java.lang.Long.rotateRight(long(index), 13)).to[List]
+      . assert(_ == List())
+
+      test(m"The lesser and greater of two lanes of bytes"):
+        failures: size =>
+          val (least, greatest) =
+            ( data(1, size).simd(x => data(2, size).simd(y => x.min(y).sweep)),
+              data(1, size).simd(x => data(2, size).simd(y => x.max(y).sweep)) )
+
+          least.to[List] == expected(size)(index => one(index).min(two(index))) &&
+            greatest.to[List] == expected(size)(index => one(index).max(two(index)))
+      . assert(_ == List())
+
+      test(m"The lesser and greater of a lane and an operand"):
+        failures: size =>
+          val limit: Byte = 20
+
+          data(1, size).simd(x => x.max(-30).min(limit).sweep).to[List] ==
+            expected(size)(index => one(index).toInt.max(-30).min(20))
+      . assert(_ == List())
+
+      test(m"The lesser and greater of unsigned bytes are as unsigned numbers"):
+        failures: size =>
+          val octets: Array[U8]^{} = Array.tabulate(size)(index => u8(number(index)))
+          val others: Array[U8]^{} = Array.tabulate(size)(index => u8(number(index + 70)))
+
+          octets.simd(x => others.simd(y => x.min(y).sweep)).to[List].map(shown(_)) ==
+            Array.tabulate(size)(index => number(index).min(number(index + 70))).to[List] &&
+            octets.simd(x => others.simd(y => x.max(y).sweep)).to[List].map(shown(_)) ==
+              Array.tabulate(size)(index => number(index).max(number(index + 70))).to[List]
+      . assert(_ == List())
+
+      test(m"The size of bytes and ints, and of the most negative byte"):
+        failures: size =>
+          val ints: Array[Int]^{} = Array.tabulate(size)(int(_))
+
+          data(1, size).simd(x => x.abs.sweep).to[List] ==
+            expected(size)(index => Math.abs(one(index).toInt)) &&
+            ints.simd(x => x.abs.sweep).to[List] ==
+              Array.tabulate(size)(index => Math.abs(int(index))).to[List] &&
+            Array.same
+              ( Array[Byte](-128, -1, 0, 127).simd(x => x.abs.sweep),
+                Array[Byte](-128, 1, 0, 127) )
+      . assert(_ == List())
+
+      test(m"The extremes and size of floats"):
+        failures: size =>
+          def float(index: Int): Float = (index*7919%1000 - 500)/8.0f
+          val floats: Array[Float]^{} = Array.tabulate(size)(float(_))
+
+          floats.simd(x => (x.abs.max(10.5f) + x.min(0.0f)).sweep).to[List] ==
+            Array.tabulate(size): index =>
+              Math.max(Math.abs(float(index)), 10.5f) + Math.min(float(index), 0.0f)
+            . to[List]
+      . assert(_ == List())
+
+      test(m"Bytes are added and subtracted with saturation"):
+        failures: size =>
+          val sums: Data = data(1, size).simd(x => data(2, size).simd(y => x.saturatingAdd(y).sweep))
+
+          val differences: Data =
+            data(1, size).simd(x => data(2, size).simd(y => x.saturatingSubtract(y).sweep))
+
+          sums.to[List] == expected(size)(i => clamped(-128, 127, one(i) + two(i)).toInt) &&
+            differences.to[List] == expected(size)(i => clamped(-128, 127, one(i) - two(i)).toInt)
+      . assert(_ == List())
+
+      test(m"Unsigned bytes saturate at nought and 255"):
+        failures: size =>
+          val octets: Array[U8]^{} = Array.tabulate(size)(index => u8(number(index)))
+          val others: Array[U8]^{} = Array.tabulate(size)(index => u8(number(index + 70)))
+
+          octets.simd(x => others.simd(y => x.saturatingAdd(y).sweep)).to[List].map(shown(_)) ==
+            Array.tabulate(size)(index => (number(index) + number(index + 70)).min(255))
+            . to[List] &&
+            octets.simd(x => others.simd(y => x.saturatingSubtract(y).sweep)).to[List]
+            . map(shown(_)) ==
+              Array.tabulate(size)(index => (number(index) - number(index + 70)).max(0)).to[List]
+      . assert(_ == List())
+
+      test(m"Shorts, ints and longs are added with saturation"):
+        failures: size =>
+          val shorts: Array[Short]^{} = Array.tabulate(size)(index => (short(index)*7).toShort)
+          val ints: Array[Int]^{} = Array.tabulate(size)(int(_))
+          val longs: Array[Long]^{} = Array.tabulate(size)(long(_))
+
+          shorts.simd(x => x.saturatingAdd(x).sweep).to[List] ==
+            Array.tabulate(size): index =>
+              clamped(-32768, 32767, 2L*(short(index)*7).toShort).toShort
+            . to[List] &&
+            ints.simd(x => x.saturatingSubtract(1500000000).sweep).to[List] ==
+              Array.tabulate(size): index =>
+                clamped(Int.MinValue, Int.MaxValue, int(index).toLong - 1500000000L).toInt
+              . to[List] &&
+            longs.simd(x => x.saturatingAdd(x).sweep).to[List] ==
+              Array.tabulate(size)(index => longSum(long(index), long(index))).to[List]
+      . assert(_ == List())
+
     suite(m"Lookup tables"):
       // The hexadecimal digit of a number from nought to fifteen.
       val digits: Data = Array.tabulate(16)(index => "0123456789abcdef".charAt(index).toByte)
@@ -1949,6 +2095,30 @@ object Tests extends Suite("simd", m"Phalanx tests"):
         demilitarize:
           cursor(1, 8, 4).simd(byte => byte() = 0)
         . map(_.message.contains("cannot be stored into"))
+      . assert(_ == List(true))
+
+      test(m"A rotation is by a number of places within the width"):
+        demilitarize:
+          Array.tabulate(8)(index => index).simd(x => x.rotateLeft(32).sweep)
+        . map(_.message.contains("shifted or rotated by a number of places"))
+      . assert(_ == List(true))
+
+      test(m"Lanes of floats are not rotated"):
+        demilitarize:
+          Array.tabulate(8)(index => index.toFloat).simd(x => x.rotateLeft(3).sweep)
+        . map(_.message.contains("no bitwise operations"))
+      . assert(_ == List(true))
+
+      test(m"Lanes of floats have no saturating additions"):
+        demilitarize:
+          Array.tabulate(8)(index => index.toFloat).simd(x => x.saturatingAdd(x).sweep)
+        . map(_.message.contains("saturating"))
+      . assert(_ == List(true))
+
+      test(m"Lanes of an unsigned type have no size"):
+        demilitarize:
+          Array.tabulate(8)(index => U8(index.toByte.bits)).simd(x => x.abs.sweep)
+        . map(_.message.contains("is its own size"))
       . assert(_ == List(true))
 
       test(m"A region cannot be stored into"):

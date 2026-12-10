@@ -163,6 +163,12 @@ object Vectors:
           case protointernal.Shift.Logical =>
             '{$operand.lanewise(VectorOperators.LSHR.nn, $count).nn}
 
+          case protointernal.Shift.RotateLeft =>
+            '{$operand.lanewise(VectorOperators.ROL.nn, $count).nn}
+
+          case protointernal.Shift.RotateRight =>
+            '{$operand.lanewise(VectorOperators.ROR.nn, $count).nn}
+
       case Value.Binary(operator, left0, right0) =>
         val left = vector(left0, lanes, constants)
         val right = vector(right0, lanes, constants)
@@ -175,12 +181,35 @@ object Vectors:
           case Operator.And      => '{$left.lanewise(VectorOperators.AND.nn, $right).nn}
           case Operator.Or       => '{$left.lanewise(VectorOperators.OR.nn, $right).nn}
           case Operator.Xor      => '{$left.lanewise(VectorOperators.XOR.nn, $right).nn}
+          case Operator.Least    => '{$left.lanewise(VectorOperators.MIN.nn, $right).nn}
+          case Operator.Greatest => '{$left.lanewise(VectorOperators.MAX.nn, $right).nn}
+
+          case Operator.UnsignedLeast =>
+            '{$left.lanewise(VectorOperators.UMIN.nn, $right).nn}
+
+          case Operator.UnsignedGreatest =>
+            '{$left.lanewise(VectorOperators.UMAX.nn, $right).nn}
+
+          case Operator.SaturatingAdd =>
+            '{$left.lanewise(VectorOperators.SADD.nn, $right).nn}
+
+          case Operator.SaturatingSubtract =>
+            '{$left.lanewise(VectorOperators.SSUB.nn, $right).nn}
+
+          case Operator.UnsignedSaturatingAdd =>
+            '{$left.lanewise(VectorOperators.SUADD.nn, $right).nn}
+
+          case Operator.UnsignedSaturatingSubtract =>
+            '{$left.lanewise(VectorOperators.SUSUB.nn, $right).nn}
 
       case Value.Negation(inner) =>
         '{${vector(inner, lanes, constants)}.neg().nn}
 
       case Value.Complement(inner) =>
         '{${vector(inner, lanes, constants)}.lanewise(VectorOperators.NOT.nn).nn}
+
+      case Value.Absolute(inner) =>
+        '{${vector(inner, lanes, constants)}.lanewise(VectorOperators.ABS.nn).nn}
 
       case Value.Blend(condition, affirmative, negative) =>
         ' {
