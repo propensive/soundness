@@ -1,0 +1,46 @@
+jiku 2 language
+
+@ 0 1 0 09cc06b47891ae6217a8589ce63330ab
++ # `↯/s.151.4` — Tipe lane sebuah loop tidak dapat dikompilasi
+
+@ 0 3 0 001a0a8356e0d85000a1e2c302787d0e
++ Dimunculkan pada waktu kompilasi oleh makro `simd` milik Phalanx ketika elemen koleksi-koleksi
++ sebuah loop bertipe yang tidak memiliki instruksi vektor, tidak semuanya bertipe sama, atau
++ dikenai operasi yang tidak dimiliki tipenya.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Penyebab
+
+@ 0 9 0 13de9cb7e1d5db7a1f482449205ae25b
++ Loop dikompilasi atas lane berisi byte, short, int, long, float, atau double, atau atas tipe
++ yang `Broadcastable` sebagai salah satunya. Sebuah loop bekerja dalam satu tipe: setiap lane yang
++ dipakainya bertipe itu, dan koleksi bertipe lain ikut serta dengan cara
++ dikonversi, elemennya saat dimuat, `x.int`, dan apa yang disimpan saat disimpan,
++ `x() = y.byte`. Tidak ada hal lain yang dikonversi. Hanya lane float dan double yang dapat dibagi,
++ dan hanya lane bilangan bulat yang memiliki operasi bitwise dan pergeseran. Hanya lane byte yang
++ dapat dicari dalam tabel. Lane berisi pola bit, seperti
++ `B8`, hanya memiliki operasi bitwise dan kesamaan: ia bukan bilangan, sehingga tidak dapat
++ dijumlahkan, diurutkan, ditotal, atau dikonversi.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## Contoh pesan
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 10935fe2cf660d2f0bc8221c2a24c81d
+
+% 1 1 0 1812a5e10647f8a50cdd0f418d12d203
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Penyelesaian
+
+@ 0 3 0 1aea5656e95d638313110a07bfbeacd5
++ Konversikan elemen setiap koleksi ke tipe tempat loop bekerja saat elemen itu dimuat, dan apa
++ yang disimpan loop ke tipe koleksi tempat ia disimpan; dan gunakan hanya
++ operasi yang dimiliki tipe tersebut.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Lihat juga
+
+@ 0 1 0 04cc89feef81754b0197b65f5a9bc51e
++ - Sumber: `lib/phalanx/src/core/phalanx.protointernal.scala`

@@ -1,0 +1,40 @@
+jiku 2 language
+
+@ 0 1 0 177ec5e3cd1951ba158e9a6f7feef606
++ # `↯/s.151.1` — O corpo de um laço não pode ser compilado em um laço sobre lanes
+
+@ 0 2 0 08b0a3737b0cce8c0b0825e70b10b594
++ Lançado em tempo de compilação pela macro `simd` do Phalanx quando o corpo de um laço contém algo
++ que não faz parte do vocabulário das lanes.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Causa
+
+@ 0 5 0 05c90c46d4602c77044627a5299cd74d
++ A lambda de um laço nunca é executada: ela é lida e compilada em instruções vetoriais. Por isso,
++ só pode conter o que tem uma instrução: os operadores de uma lane e de uma condição, um `if`
++ que escolhe entre duas lanes ou protege uma gravação, um `val` que nomeia uma lane intermediária,
++ uma gravação e as reduções. Uma chamada a qualquer outro método de uma lane, uma instrução que não é
++ uma gravação, ou uma definição que não é um `val` não pode ser lida.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## Mensagem de exemplo
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 0147683ef1eb814c19fffaab6e5755d6
+
+% 1 1 0 00eac086f931f10005ed6c5b776a04e7
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Resolução
+
+@ 0 2 0 0bad118b01f9770315789b245d3df1d4
++ Escreva o corpo apenas com as operações de `Lane` e `Mask`. Um valor que não depende
++ de uma lane pode ser qualquer expressão, e é avaliado uma vez, antes do laço.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Veja também
+
+@ 0 1 0 04cc89feef81754b0197b65f5a9bc51e
++ - Código-fonte: `lib/phalanx/src/core/phalanx.protointernal.scala`

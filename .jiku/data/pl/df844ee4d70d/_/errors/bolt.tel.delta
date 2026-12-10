@@ -5,3 +5,89 @@ jiku 2 language
 % 0 1 0 0aecd99671b1db0c1fe4a747f59eac76
 
 % 0 1 0 05559fea54c34631137c5db3283ffe2a
+
+% 0 1 0 16c79ca7212056d50886b9cb13469b77
+
+% 1 1 0 17d2febf0b1d4a6003bf09481b6abe0b
+
+@ 0 1 0 136dc043188922820c4f62e37c04316f
++       summary  Ciała pętli nie da się skompilować do pętli po pasach
+
+% 1 1 0 12f7ec830fc759be00d263738cd842b5
+
+% 1 1 0 18b6d95588a837f7178e19b2c5e71518
+
+@ 0 1 0 0dfcbeb96bf4de7315e41751e16fa03c
++       summary  Pas opuszcza swoją pętlę
+
+% 1 1 0 08ea601e93d6b01e11eeafd0674f62ea
+
+% 1 1 0 18b6d95588a837f8178e19b2c5e71519
+
+@ 0 1 0 1de65ff359efea4f18736722a1012f2e
++       summary  Operand nie pasuje do pasów swojej pętli
+
+% 1 1 0 1b5ef68e03d6ed290ca9cf2bc167ea3a
+
+% 1 1 0 18b6d95588a837f9178e19b2c5e7151a
+
+@ 0 1 0 1dce3bfd6933a649104760d4de089a8e
++       summary  Pasy pętli nie są typu, dla którego można ją skompilować
+
+% 1 1 0 0b759b93f8294411036f90b143b04c04
+
+% 1 1 0 18b6d95588a837fa178e19b2c5e7151b
+
+@ 0 1 0 06bf224299e3aee617a2e47b5e88abc4
++       summary  Do pasa nie da się zapisać
+
+% 1 1 0 1ce955c415d4b20a10931c0a12f41c0c
+
+% 1 1 0 18b6d95588a837fb178e19b2c5e7151c
+
+@ 0 1 0 06e2d43c8ad0c697064f8d58a7b74621
++       summary  Pętla nie daje wyniku, który może dać
+
+% 1 1 0 16b6c20c31ea254a0bcc4bcad6309bb6
+
+% 1 1 0 18b6d95588a837fc178e19b2c5e7151d
+
+@ 0 1 0 117a7bfdd5653b5911e4d722104a6d7b
++       summary  Od źródła, które nadchodzi w częściach, oczekuje się więcej, niż może dać
+
+% 1 1 0 04741b3ed78b2e1d1286db00edbf2148
+
+% 1 1 0 18b6d95588a837fd178e19b2c5e7151e
+
+@ 0 1 0 1f26038b81256df7063f4b0373edd2a0
++       summary  Z lambdy przewodu nie da się utworzyć przewodu
+
+% 1 1 0 12247adb86169b3401cea57109ffc6de
+
+% 1 1 0 18b6d95588a837fe178e19b2c5e7151f
+
+@ 0 1 0 05647301feb042170984a2a51c686b7f
++       summary  Suma wartości float lub double wymaga zezwolenia
+
+% 1 1 0 099f7cebe647654e1071c5ebd4b31f2c
+
+% 1 1 0 0624e23a7baa59fa0d86294762bb14c9
+
+@ 0 1 0 1355fbc2885b10300ace3c042fc41206
++       summary  Pętla nie ma backendu, dla którego można by ją skompilować
+
+% 1 1 0 09155c9b8e79c6f311fa59ca6ef62c85
+
+% 1 1 0 0624e23a7baa59fb0d86294762bb14ca
+
+@ 0 1 0 1c6a5c0f4464dc6413115960e3d9242c
++       summary  Nie da się odczytać sąsiada
+
+% 1 1 0 06ca4f5665e3a2d70bb7429b74f3fd14
+
+% 1 1 0 0624e23a7baa59fc0d86294762bb14cb
+
+@ 0 1 0 04f91a983fce674f007f1e9230a35b4f
++       summary  Kolekcji nie da się w ten sposób brać grupami
+
+% 1 1 0 1a4b569c46c0d23b1fe97f448bff103e

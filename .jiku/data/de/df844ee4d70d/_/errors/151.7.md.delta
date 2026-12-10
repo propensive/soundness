@@ -1,0 +1,40 @@
+jiku 2 language
+
+@ 0 1 0 0d9bfa9555f9abf41ce12c7fc6e05768
++ # `↯/s.151.7` — Von einer Quelle, die in Teilen eintrifft, wird mehr verlangt, als sie liefern kann
+
+@ 0 2 0 07253be053f39a8c18aa112302c06bbb
++ Wird zur Kompilierzeit vom Makro `simd` von Phalanx ausgelöst, wenn eine Schleife über einen Cursor oder einen Stream
++ ihre Elemente vollständig braucht.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Ursache
+
+@ 0 5 0 1d1f626c91f1b78019b8d4bdcf9bb354
++ Ein Cursor oder ein Stream verleiht jeweils einen Teil. Eine Schleife über einen davon hat daher keine andere
++ Collection, da die Teile zweier Quellen nicht übereinanderlägen; sie kann mit `sweep`,
++ `positions` oder `bitmap` kein Array erzeugen, dessen Länge erst feststeht, wenn die Quelle erschöpft ist; und ihre
++ Elemente haben keine lesbaren Nachbarn und werden nicht in Gruppen genommen, da ein Nachbar oder der
++ Rest einer Gruppe in einem Teil liegen kann, der schon vorbei oder noch nicht gekommen ist.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## Beispielmeldung
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 0023134c6822be0b1ce27e059757fc03
+
+% 1 1 0 0ba08ea7e826145b0352520e93dcf0b0
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Behebung
+
+@ 0 2 0 0ac98b606708c14f0a71b9c3908fe0f0
++ Reduzieren oder durchsuchen Sie die Quelle allein. Um mehr zu tun, lesen Sie sie zuerst in ein Array, oder nehmen Sie das
++ Fenster, das sie verleiht, mit `region.simd(range)`.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Siehe auch
+
+@ 0 1 0 04cc89feef81754b0197b65f5a9bc51e
++ - Quelle: `lib/phalanx/src/core/phalanx.protointernal.scala`

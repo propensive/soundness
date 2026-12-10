@@ -1,0 +1,804 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 05e889b51e25976409796c10af1bd431
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 18966f7cd82ba4c01a73a7cc29c61e05
++ info   boucles SIMD sur des collections, écrites comme des lambdas et compilées en instructions vectorielles
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 5 0 01e41d3e9ea8cda20da6849415e3d2b0
++     _Phalanx_ compile une boucle sur une ou plusieurs collections en instructions SIMD. La boucle est
++     écrite comme une lambda sur un élément de chaque collection, une `Lane`, et la lambda est lue
++     par une macro : elle n'est jamais exécutée. Chaque opération sur une voie devient une instruction de la
++     Vector API de la JVM, `jdk.incubator.vector`, appliquée à tout un registre d'éléments à chaque
++     étape.
+
+% 2 1 0 0e41d657cc91d9911d6f309fd4a96be3
+
+% 3 1 0 1b9551eccd44979d17dbbc989603f5e5
+
+% 4 1 0 1a1fb8cd0ee0f41e09ea6400820bba83
+
+% 5 1 0 0e2781cbab2ce10d17ae2b6d205ac2e1
+
+% 0 1 0 1379f4dbe3e7bbaf16da8223808ce162
+
+% 0 1 0 116240d1f228aa3313cecaf5c63a0bdd
+
+% 0 1 0 1926208f74cac9b70dd98d2912e200a1
+
+% 1 1 0 1de1b1cd406a733304d66d0d52457777
+
+@ 0 3 0 0be6299c074c51280fa5c66150518df2
++     Un `simd` dans la lambda d'un autre ajoute sa collection à la même boucle, et `x() = value`
++     écrit dans la collection d'une voie. Les collections dans lesquelles une boucle écrit se lisent dans son corps,
++     et seules celles-ci doivent être exclusives :
+
+% 2 1 0 0d7a9add9dca49d1198cb3190b3c4d93
+
+% 3 1 0 09255f65135dca7c1a2d48699c26ffc3
+
+% 1 1 0 0ebb36858022482d0ca3365d6f71e091
+
+% 0 1 0 07b4e91d250760f019be46acf058c300
+
+% 0 1 0 06fb717305947ac20c09f884990d7d24
+
+% 0 1 0 141dab621b70139d14bffe0cc33be467
+
+% 0 1 0 1a7b5131c48ff1e91a768f20d8aacb1b
+
+% 0 1 0 18aa9ceb9cb81d611c5a72ec2a003db5
+
+% 0 1 0 146e468b21c59bdb0d6d85d8021f644f
+
+% 0 1 0 09fbc92d278f356b0fceb8ec9bb7c278
+
+% 1 1 0 196462ddaa7bac9a02934e9b8a297813
+
+@ 0 3 0 0f3ff11732e1902208d7de8ffe388a2f
++     Un curseur ou un flux peut aussi être la source d'une boucle : la boucle parcourt ses remplissages successifs,
++     et une boucle qui ne fait que rechercher laisse la source à l'élément trouvé. `Duct.simd` fabrique
++     une étape d'un flux à partir d'une lambda.
+
+% 2 1 0 182d6c814cb499031ee56eb3103b1a1c
+
+% 3 1 0 0eca16fc03a2b6af005a55cd59cb0717
+
+% 4 1 0 10308f6c70d5a92c16d1fc3cbd8c3ba0
+
+% 5 1 0 06f0c705effae9d60df2783227991262
+
+% 0 1 0 08bac152d6e7ec3202170ba456f2c035
+
+% 0 1 0 01e30adc2dd902520b43409ea553cb66
+
+% 0 1 0 0fc547df38301db814724c9ce0010315
+
+% 0 1 0 1567c03f776ffd99129e651e606cdf53
+
+% 1 1 0 1945af19331566410aa565a2bf2d8faf
+
+@ 0 5 0 013b500c57be3a181a489b5b410ebda5
++     La même lambda est aussi compilée en une boucle séquentielle, qui s'exécute sur une JVM lancée
++     sans `--add-modules jdk.incubator.vector`, ainsi que sur Scala.js et Scala Native. Les deux
++     donnent les mêmes résultats, et une recherche se fait huit octets à la fois dans la boucle séquentielle
++     partout où sa condition le permet. Le stockage n'est atteint que par la `Region` et la
++     `Slate` de zephyrine : aucune boucle n'a donc besoin d'`Unsafe`.
+
+@ 0 5 0 10ea3ab6b0bb51b5198f93baebe28396
++     Laquelle des deux est une boucle relève du choix d'un `SimdBackend`, importé de
++     `simdBackends` là où la boucle est écrite : `adaptiveSimd` génère les deux, et chaque boucle
++     exécute ses instructions vectorielles là où la Vector API est présente ; `jdkIncubatorVector`
++     ne génère que les instructions vectorielles ; et `soundnessSimd` que la boucle séquentielle.
++     Il n'y a pas de défaut : une boucle ne compile donc pas tant qu'aucun n'est dans la portée.
+
+@ 0 4 0 1f3c40c8548749d206121b74e5e3743a
++     Une voie est faite d'octets, de shorts, d'ints, de longs, de floats ou de doubles : les collections sont des tableaux de
++     ceux-ci, gelés ou exclusifs, et les sources sont des curseurs et des flux d'octets. Un total de
++     floats ou de doubles nécessite `simdPermits.permitReassociation`, puisqu'une boucle vectorielle les additionne
++     dans un autre ordre.
+
+@ 0 5 0 051a104d0e0c9ab1117e064c24e7a6c4
++     La bibliothèque a un seul composant, `phalanx.core`, dont les noyaux vectoriels se trouvent dans un ensemble de
++     sources propre à la JVM. `simd`, `Mask`, `Vectorizable`, `Updatable`, `Broadcastable`,
++     `SimdBackend` et `Reassociation` sont exportés vers le package parapluie `soundness`, avec les
++     packages de choix `simdBackends` et `simdPermits`, et, sur la JVM, `Offheap`. `Lane` ne l'est pas, puisque parasite exporte sa propre `Lane`,
++     et qu'une boucle a rarement besoin de nommer le type.
+
+% 0 1 0 0d83dc0e77a0a71815fb2b2a10cfc182
+
+% 0 1 0 00af8c01220d18e70cb58a71710acfa3
+
+% 0 1 0 01151169ee9673670781c08282c04a7f
+
+% 0 1 0 09281f654306f55b1bec0eaf9e20a4d3
+
+% 0 1 0 1efc22511bc4696b1676bba09c456fc1
+
+@ 0 1 0 07c46b74e01c7edc0283e63586bf179a
++ entry .simd   prend une collection dans une boucle SIMD, en nommant l'un de ses éléments comme une `Lane`
+
+% 1 1 0 114b21da59906fc00c29b8eb3b1ebb8c
+
+@ 0 4 0 0bf8415301558dd30dc6f5a63accd3ba
++       `collection.simd(lane => body)` est une boucle sur la collection. Le corps est une expression
++       de la voie, et ce que donne la boucle est ce que donne le corps : rien, quand le corps ne fait
++       qu'écrire ; une réduction comme `lane.total` ou `(lane == 0).first` ; un tuple de réductions,
++       calculé en une passe ; ou le tableau de `sweep`.
+
+@ 0 2 0 074df04eb763bd1b07d86aef18afffbf
++       La boucle est compilée pour le `SimdBackend` qui est dans la portée, et ne compile pas
++       là où il n'y en a aucun.
+
+@ 0 2 0 04405cfc042f1fcb1fe92b6e21dc13ff
++       Un `simd` dans le corps ajoute une autre collection à la même boucle. La boucle parcourt autant
++       d'éléments qu'en contient la plus courte de ses collections.
+
+% 2 1 0 169d6d50ef1fcae908a05a63cc5077cf
+
+% 3 1 0 00ee5f4dec6dfd7612e950b276b70a38
+
+% 4 1 0 0b4810728da7f63d113dbd6cb0aaf49f
+
+% 5 1 0 176408ecb7d7063a0749c68a98c6dfec
+
+% 0 1 0 06886f8adca32d0f04a0012473fca8c2
+
+% 0 1 0 0f2c592911fb2a5906cf5644078c396d
+
+% 0 1 0 1fc8b60820dc56f31ab1081af9c978cb
+
+% 1 1 0 013458cc7cea331a0a5bc41bc6a36e66
+
+@ 0 5 0 09993a56995792691b1b198b9f94a752
++       Une fenêtre d'octets est prise dans une boucle avec son intervalle, avec `region.simd(range)` pour
++       une `Region` prêtée pour être lue, et `slate.simd(space)` pour une `Slate`
++       prêtée pour être écrite. Zephyrine prête une fenêtre sous forme de deux valeurs, la fenêtre et
++       l'intervalle marqué de celle-ci qui peut être utilisé ; ces méthodes les donnent ensemble à une boucle. Une boucle peut lire
++       une `Region` mais ne peut pas y écrire ; elle peut faire les deux avec une `Slate`.
+
+% 2 1 0 15d0c793b915d5791b1d07a07a7b6ebc
+
+% 3 1 0 14b56d2e7b4e4aef13baaa66190203b0
+
+% 4 1 0 1682527380677090095ff0de1ea48fc6
+
+% 5 1 0 1d5933077cffcb2301f3fb4ce3815370
+
+% 0 1 0 0410ac9da8fe24de09c6359616afb979
+
+% 0 1 0 00b03dc55700cfde1cbfdec3bf7cbb1d
+
+% 0 1 0 0afbb85d4616770b1bf5189d2f22dd6a
+
+% 1 1 0 1ae6ddaeff03f6a205d616955c832461
+
+@ 0 2 0 093f6329a56f9e0b11e9e45e4a41a3d0
++       Sur `Duct`, `Duct.simd[Byte](lambda)` est un duct dont chaque élément de la sortie est ce que
++       la lambda fait de l'élément situé à la même place dans son entrée.
+
+@ 0 3 0 0260534e105d5275020522cf6e83e7c7
++       Un corps qui ne peut pas être compilé en instructions vectorielles est une erreur de compilation, à
++       l'expression qui ne le peut pas. Une collection dans la voie de laquelle on écrit doit être `Updatable`
++       et exclusive ; toutes les autres n'ont besoin que d'être `Vectorizable`, et sont seulement lues.
+
+% 1 1 0 00f0bcf55eea26df03f4fd164967680b
+
+% 1 1 0 04f4ab43dcd9a79f0b671227aadefc15
+
+% 0 1 0 0337830178adaef80f41a2fd5e04eeb9
+
+@ 0 1 0 1eeacc6ea38be62104c8ab4b3cb90ea1
++ entry .Lane   un élément d'une collection, à toutes les positions d'un registre SIMD à la fois
+
+% 1 1 0 00323b9d06f8e76c19fa443fa2137903
+
+@ 0 4 0 1b1d1467ad7c3a510f39eda09328da46
++       Une `Lane[element]` est le paramètre d'une lambda `simd`. Elle n'est jamais construite, et ses
++       méthodes ne sont jamais appelées : elles sont le vocabulaire d'un corps de boucle, que la macro
++       compile. L'arithmétique reboucle à la largeur de l'élément, comme le font les instructions : ainsi,
++       `x*2` sur une voie d'octets est une voie d'octets.
+
+@ 0 3 0 0846227ecd97c5dc09f977694c376f59
++       L'opérande droit d'un opérateur est une autre voie, ou une valeur venue de l'extérieur de la boucle,
++       qui est évaluée une fois et est la même pour chaque élément. Chaque opérateur a deux
++       formes : l'une pour une voie ou un nombre, et l'autre pour une valeur du type propre de l'élément.
+
+@ 0 1 0 00fbce09aad1374b02c69ace87131d0a
++       L'élément est un nombre primitif, ou un type qui est `Broadcastable` comme l'un d'eux.
+
+% 1 1 0 01207cd70adca1e90c23b7a1670261ab
+
+@ 0 28 0 08b5f7106cd2a7ec07bde9ffd0417381
++   entry .Operand   ce qui peut se trouver à droite d'un opérateur : une voie, ou un nombre qui est le même pour chaque élément
++   entry #+   la somme de deux voies, élément par élément, qui reboucle à la largeur de l'élément
++   entry #-   la différence de deux voies, élément par élément, qui reboucle à la largeur de l'élément
++   entry #*   le produit de deux voies, élément par élément, qui reboucle à la largeur de l'élément
++   entry #/   le quotient de deux voies de floats ou de doubles, élément par élément
++   entry #&   la conjonction bit à bit de deux voies de nombres entiers
++   entry #|   la disjonction bit à bit de deux voies de nombres entiers
++   entry #^   la disjonction exclusive bit à bit de deux voies de nombres entiers
++   entry #<<   chaque élément dont les bits sont déplacés vers le haut d'un nombre de places
++       Le nombre de places est écrit dans la boucle, et est inférieur à la largeur d'un élément.
++       Les voies de floats et de doubles n'ont pas de décalages.
++   entry #>>   chaque élément dont les bits sont déplacés vers le bas d'un nombre de places, en conservant son signe
++   entry #>>>   chaque élément dont les bits sont déplacés vers le bas d'un nombre de places, en remplissant de zéros
++   entry #unary_-   l'opposé de chaque élément
++   entry #unary_~   le complément bit à bit de chaque élément
++   entry #==   la condition qu'un élément est égal à un autre
++   entry #!=   la condition qu'un élément diffère d'un autre
++   entry #<   la condition qu'un élément est inférieur à un autre
++   entry #<=   la condition qu'un élément n'est pas supérieur à un autre
++   entry #>   la condition qu'un élément est supérieur à un autre
++   entry #>=   la condition qu'un élément n'est pas inférieur à un autre
++   entry #byte   la voie d'octets que forme chaque élément converti en octet
++       Une boucle travaille dans un seul type, et une conversion est la façon dont une collection d'un autre type y prend
++       part. Un élément, un voisin ou un index est converti au moment où il est chargé, et ce qu'une boucle
++       écrit est converti au moment où il est écrit dans une collection d'un autre type ; une expression
++       au milieu d'une boucle ne l'est pas. La conversion est celle de la primitive : un nombre entier
++       trop grand pour le type perd ses bits de poids fort, et une partie fractionnaire est tronquée. Un élément d'un
++       type non signé est converti en tant que le nombre qu'il représente.
+
+% 2 1 0 0692f6cfd6d007c0089a2e3e2be52bad
+
+% 3 1 0 00ecafa03917bbd20b7609b89a3a4a0a
+
+% 4 1 0 1a1912ad37a430a6034c6067676ef587
+
+% 5 1 0 1e222b22bf2973041a236eb7ecab972a
+
+% 2 1 0 0af47b672f693ac119b38bc8cbedf348
+
+% 0 1 0 14998b767e078bc00a24434541556eb0
+
+% 1 1 0 0149689d6cfac76a08f93c0bea13157d
+
+@ 0 9 0 021fddacd683a65a1fbd69bc01791953
++   entry #short   la voie de shorts que forme chaque élément converti en short
++   entry #int   la voie d'ints que forme chaque élément converti en int
++   entry #long   la voie de longs que forme chaque élément converti en long
++   entry #float   la voie de floats que forme chaque élément converti en float
++   entry #double   la voie de doubles que forme chaque élément converti en double
++   entry #index   la position de chaque élément, comptée depuis le début de la boucle, sous forme d'une voie du même type
++       C'est un opérande comme toute autre voie. Une position devient un nombre du type de la voie
++       comme tout nombre : dans une voie d'octets, elle reboucle donc après 256 éléments. Sur un curseur ou
++       un flux, elle est comptée à travers les parties ; la lambda d'un duct ne peut pas l'utiliser.
+
+% 2 1 0 10e47bf0d0da69b712c5ab345a156b8c
+
+% 3 1 0 1ef654e4033b2af71abbd2563e4d81ff
+
+% 4 1 0 147d1b485f3365df1a91a6f25f2a5af5
+
+% 0 1 0 1ae31808ba159f240d7a883dfa9cea4f
+
+% 0 1 0 1a6b9f678fda98490c1dfe1d77164011
+
+% 1 1 0 0eb231f79fa6c26a10c3f2f656eac842
+
+@ 0 6 0 12e788f420c55c32195d6c909545018d
++   entry #earlier   le voisin de chaque élément situé à une distance donnée avant lui dans sa collection
++       Là où il se trouverait avant le premier élément de la boucle, le voisin vaut zéro.
++       La distance est évaluée une fois, et est la même pour chaque élément. Seul un élément
++       d'une collection a des voisins, et non une valeur calculée à partir de lui ; une collection dont on lit
++       les voisins ne peut pas être écrite par la même boucle ; et un curseur, un flux et la lambda
++       d'un duct n'en ont aucun à lire.
+
+% 2 1 0 0879af823172cb6410dad3b80e3f0e6b
+
+% 3 1 0 12727f67d3f8596a00b84b97ba77dce3
+
+% 4 1 0 199010d4d0712e9c067a98f86148111d
+
+% 6 1 0 086a8e9aa7f3576e1f824035da911537
+
+% 0 1 0 018dafc93344e08c18b7696eed0e1429
+
+% 0 1 0 13a76b4879dc026d01cebc32f95e92f2
+
+% 0 1 0 15a92692c631bd8e11e9b27602f52076
+
+% 0 1 0 022cdd408c6954601648ef016d0e3358
+
+% 1 1 0 1c9ce1fd758645f30bbc00467d1246ab
+
+@ 0 10 0 1084f4b1d53eb26506d45d041d326900
++   entry #later   le voisin de chaque élément situé à une distance donnée après lui dans sa collection
++       Là où il se trouverait après le dernier élément de la boucle, le voisin vaut zéro.
++   entry #every   un élément de chaque groupe d'éléments de la collection : la voie d'un élément sur `count`
++       `x.every(2)` est le premier élément de chaque paire, et `x.every(2, 1)` le second. Une
++       boucle qui prend ainsi une collection a une position par groupe entier, et autant
++       de ses éléments à chacune ; elle donne donc moins d'éléments qu'elle n'en lit ; une écriture dans un élément de
++       chaque groupe, `x.every(2)() = y`, en donne plus. La taille d'un groupe, de deux à huit, et
++       la place dans celui-ci sont écrites dans la boucle. Une collection est prise par groupes d'une seule taille,
++       et sa voie n'est alors utilisée que de cette façon ; un curseur, un flux et la lambda d'un duct ne sont pas
++       pris par groupes.
+
+% 2 1 0 1d7a9146e3bfb26111c750d6d69be862
+
+% 3 1 0 1e62d30573c2edd60ac1fdf1c75b1fec
+
+% 4 1 0 0ca9d65b29622ebd07cbde2350270832
+
+% 5 1 0 01e40718cc5dfede189a2535b08cd1f0
+
+% 0 1 0 131140bd30c9f0d41e7f7392a0a2ad38
+
+% 0 1 0 194268362e6808fb14f0d18f3628f7da
+
+% 0 1 0 1e0254f44d2b98f51076357fc8d9d98f
+
+% 0 1 0 0e1dad6f9b8b8ac10d0e3de79f6f08fb
+
+% 0 1 0 10d71f36db191b171daaf840a35b46de
+
+% 1 1 0 09409355b68e14a10937041cd44275be
+
+@ 0 5 0 185a1475d6da6e59125d11084fcbecfb
++   entry #littleEndian   la voie des éléments d'un autre type que forment les octets d'une collection, octet de poids faible en premier
++       Chaque groupe de deux, quatre ou huit octets d'une collection d'octets, selon le type, forme un
++       élément. La boucle prend la collection par groupes d'autant d'octets, comme le fait `#every`.
++       L'élément est converti au moment où il est chargé, comme dans `x.littleEndian[Short].int`, et une
++       écriture dans la voie, `x.littleEndian[Int]() = y`, écrit les octets de chaque élément.
+
+% 2 1 0 1a80ae99d9a3ceed10c4c4bd520981fe
+
+% 3 1 0 1df61b803187f516022853642f6ee090
+
+% 4 1 0 011dbc3b1c463fb0088da05a3892051f
+
+% 0 1 0 1aab3f1f8dc2dadb06c6b48e9aebc7dd
+
+% 0 1 0 1fce5af129067247188c5918044372fb
+
+% 0 1 0 13cfbc7eb161197a0bb951e71847490d
+
+% 1 1 0 0d5b1c1de97a20e01f56d9ddce5cac1c
+
+@ 0 4 0 11aa925226b999e313b452d35a616842
++   entry #bigEndian   la voie des éléments d'un autre type que forment les octets d'une collection, octet de poids fort en premier
++   entry #lookup   ce qu'une table contient pour chaque élément : l'entrée que désignent ses quatre bits de poids faible
++       La table a seize entrées ; une table plus petite vaut zéro au-delà de sa fin. Elle est la même
++       pour chaque élément, et seule une voie d'octets peut être recherchée dans une table.
+
+% 2 1 0 1e299cbd6cede2c0028781dda9b9bbc8
+
+% 3 1 0 0a89b5811bf910941393b74e967d7550
+
+% 4 1 0 1350fce037acf8ee0175b7a120ad20a8
+
+% 5 1 0 06ba07c73c230e9c13e8afe3dab81731
+
+% 0 1 0 0743cf9552b138610dd2189dbee98162
+
+% 0 1 0 0ca60997f7f7214012f2eaac13f4c499
+
+% 0 1 0 161c1c1dca84dff309b77cec0b6f674c
+
+% 0 1 0 086f6a8f4bed4d11181d5a39346cc908
+
+% 1 1 0 0141b94bde83ef441edd650847a10079
+
+@ 0 4 0 0ef9a49bda3d2e0f091517e93d07260c
++   entry #totals   le total cumulé : la voie des totaux des éléments jusqu'à chacun d'eux, inclus
++       Il reboucle comme le fait l'arithmétique de l'élément. Un total cumulé de floats ou de doubles nécessite
++       `simdPermits.permitReassociation`, comme leur total. Sur un curseur ou un flux, il
++       est transporté à travers les parties ; la lambda d'un duct ne peut pas en tenir un.
+
+% 2 1 0 146170026c594066121fa53458b9c760
+
+% 3 1 0 167151223be1447e154acf217cf8abe8
+
+% 4 1 0 10ba9709847cc2b81277bf69f93ac69e
+
+% 6 1 0 0d15c816ed4502ab12686cf699d446ab
+
+% 0 1 0 150168dd62b9b69f1fb1b78013ca2296
+
+% 0 1 0 0371587481d08c3919523f29b0a815d0
+
+% 1 1 0 1e1fb0ef6328fc0700fdc875c6322e43
+
+@ 0 5 0 09d7398bc88251391828bf1524cb49c4
++   entry #filter   la voie des seuls éléments qui satisfont une condition
++       Une voie filtrée est réduite, balayée ou écrite, et n'est pas un opérande. Ses `#total`,
++       `#minimum` et `#maximum` portent sur les éléments présents ; `#sweep` donne
++       un tableau de ces seuls éléments, placés les uns à côté des autres ; et écrite, elle n'est écrite que là où
++       la condition est vraie.
+
+% 2 1 0 0c19157083b03fed1b26dc4a5c3b4fe0
+
+% 3 1 0 1b9644bd010eaef606da2989cdb31f29
+
+% 4 1 0 06465f97c7bbfb8905c62a89da2cc6a1
+
+% 6 1 0 0a4f70b30ebae55810a9a66c22498db7
+
+% 0 1 0 159272823fd595910cbe91dd8e9f169e
+
+% 0 1 0 08373aaee4b2fceb1e2b3a6fbf31e69c
+
+% 1 1 0 04e45fefe4689008057dd7606e115292
+
+@ 0 12 0 16efd7896c6a90af12a6106e64043583
++   entry #update   écrit une valeur dans la collection de la voie : `x() = x + y`
++       L'élément de la collection de la voie devient la valeur, à chaque position de la boucle.
++       Sous un `if`, seuls les éléments qui satisfont la condition sont écrits. La voie représente
++       toujours l'élément qui a été chargé : l'ordre des instructions d'une boucle n'a donc pas
++       d'importance. On ne peut pas écrire deux fois dans une voie sans condition.
++   entry #total   la somme de tous les éléments, qui reboucle à la largeur de l'élément
++       Un total de floats ou de doubles dépend de l'ordre des additions, qu'une boucle vectorielle
++       modifie ; il ne compile donc que là où `simdPermits.permitReassociation` est importé.
++   entry #minimum   le plus petit élément, ou `Unset` si la boucle n'a aucun élément
++   entry #maximum   le plus grand élément, ou `Unset` si la boucle n'a aucun élément
++   entry #sweep   les valeurs de la voie sous forme d'un nouveau tableau gelé, aussi long que la boucle
++       Il ne peut être que la totalité de ce que donne une boucle.
+
+@ 0 1 0 1957124a52a1644a06a65a4374cc8ba3
++ entry .Mask   ce que donne une comparaison de voies : une valeur de vérité pour chaque élément
+
+% 1 1 0 0b36e104f3c1d62a1d3d022230698091
+
+@ 0 4 0 19cbd114018ae7381eb1df4283036cc8
++       Un `Mask` sert de condition à un `if`, où il choisit entre deux voies élément
++       par élément, ou décide quels éléments une écriture atteint. Il est réduit à une valeur par
++       `#count`, `#exists`, `#all`, `#first` ou `#last`, et à un tableau par `#positions` ou
++       `#bitmap`. Comme une `Lane`, il n'est jamais construit.
+
+% 2 1 0 1dbc34a0d47544731828c268433d58ff
+
+% 3 1 0 1b20f60eb6bfc86c08f0f54172870055
+
+% 4 1 0 06eeb1df528e4ec91df5a3ac72685d22
+
+% 6 1 0 19bc2f208d623a8017694b51aa9133d9
+
+% 0 1 0 0867136e9f3529e717e8ab7855306779
+
+% 0 1 0 19ebdbfcd0604f1e1d6387f66926e227
+
+% 1 1 0 0db23cf7e33f527410ebcb6ac40fc4cb
+
+% 2 1 0 090540e78b1d790611c7ea4d5e47cead
+
+@ 0 14 0 173f9fe2a1cc303402e1cf00f77750bb
++   entry .condition   permet à un `Mask` de servir de condition à un `if` dans un corps de boucle
++   entry #&&   la condition que les deux conditions sont vraies
++   entry #||   la condition que l'une ou l'autre condition est vraie
++   entry #unary_!   la condition qu'une condition n'est pas vraie
++   entry #count   le nombre d'éléments qui satisfont la condition
++   entry #exists   si un élément au moins satisfait la condition
++   entry #all   si chaque élément satisfait la condition
++   entry #first   la position du premier élément qui satisfait la condition, ou `Unset`
++       La recherche s'arrête au premier registre qui contient un tel élément.
++   entry #last   la position du dernier élément qui satisfait la condition, ou `Unset`
++   entry #positions   la position de chaque élément qui satisfait la condition, dans l'ordre, sous forme d'un nouveau tableau gelé
++       Il ne peut être que la totalité de ce que donne une boucle, et pas d'une boucle sur un curseur ou un
++       flux. La boucle s'exécute deux fois : une fois pour compter les positions, et une fois pour les écrire dans
++       un tableau de cette longueur.
+
+% 2 1 0 014d88fbeb057f7607e5f42fd39d4fe7
+
+% 3 1 0 1520845bde9677ff13b7d5a31f328b27
+
+% 4 1 0 061b0e4094ac67eb04e25e1d1f8f8440
+
+% 5 1 0 0568ccba96b505be19e83770c033b667
+
+% 0 1 0 12f0bc4177b1cd9e067955431d995bc1
+
+% 0 1 0 155f51f5135ac7970cf821713b796df1
+
+% 1 1 0 0c4ee9abdd5e9e061d213c3ac18d067b
+
+@ 0 3 0 099d3781467d434a022d734e97d809a3
++   entry #bitmap   un bit pour chaque élément, mis à un là où il satisfait la condition, sous forme d'un nouveau tableau gelé de mots de 64 bits
++       Le bit le plus faible de chaque mot est le premier de ses éléments. Il ne peut être que la totalité de
++       ce que donne une boucle, et pas d'une boucle sur un curseur ou un flux.
+
+@ 0 1 0 0f1ab678d7acbbd2169b7c2acb33469b
++ entry .Vectorizable   ce qui peut être pris dans une boucle SIMD et lu : une collection, ou une source qui arrive par parties
+
+% 1 1 0 11f182ffcdc86b910616b01e4911653e
+
+@ 0 7 0 08235c3c4f28135e1e02b241010ff589
++       Une instance est de l'une de trois sortes, qui disent comment le stockage est atteint et donc ce qu'une
++       boucle peut faire. Une collection `Vectorizable.Contiguous` est présente tout entière à la fois, et peut
++       partager une boucle avec d'autres. Une source `Vectorizable.Chunked` prête une partie à la fois,
++       et est la seule collection de sa boucle. Une collection `Offheap`, sur la JVM, est elle aussi présente
++       tout entière à la fois, et prête un segment de mémoire au lieu d'un tableau. `Operand` est l'élément. Chacune de ces sortes prend
++       le tableau qu'elle prête dans l'une des fenêtres de zephyrine, une `Region`, de sorte que ce que reçoit une boucle
++       est dans les bornes par construction.
+
+@ 0 2 0 138974d7071dec770a0d6f0abd3a99f2
++       Une instance permet à une boucle de lire. Une collection dans la voie de laquelle on écrit doit aussi être
++       `Updatable`.
+
+% 0 1 0 0a29c59726301aa418bdecba36b69920
+
+@ 0 14 0 1b909df4dbffa6d60c3fd709dcbc3eac
++   entry .Contiguous   une collection présente tout entière à la fois, prêtée en entier aussi longtemps que la boucle s'exécute
++     entry #lend   prête le tableau de la collection, avec le décalage et la longueur de ce qui peut être lu, à une lambda
++   entry .Chunked   une source dont les éléments arrivent par parties, chacune prêtée à son tour
++     entry #relay   prête chaque partie, sous forme d'un tableau avec son décalage et sa longueur, à une lambda qui indique combien d'éléments elle a pris
++         Si la lambda prend moins d'éléments qu'on ne lui en a prêté, rien de plus n'est demandé à la
++         source, qui reste au premier élément non pris.
++   entry .For   l'instance que demande un lieur : une pour le type de la collection, ou pour un type que celui-ci raffine
++   entry .primitives   un tableau de n'importe quel type primitif, gelé ou exclusif
++   entry .cursor   un curseur sur des octets, lu depuis l'endroit où il se trouve
++       Ce que le curseur a mis en tampon forme une partie. La suivante n'est demandée que lorsque la boucle a
++       pris la totalité de la précédente : une recherche n'attend donc jamais d'entrée après son élément.
++   entry .stream   un flux d'octets, lu un remplissage à la fois
++       Un flux lu jusqu'au bout est fermé. Un flux dont la boucle a été tranchée plus tôt reste ouvert, au
++       premier élément que la boucle n'a pas pris.
+
+@ 0 1 0 0769d4a7318d2d3d114cbd65f62efaab
++ entry .Offheap   une collection d'octets qui n'ont pas besoin d'être sur le tas, et qui prête le segment de mémoire où ils se trouvent
+
+% 1 1 0 1298d12be574ad270eedc0a616ca90a2
+
+@ 0 6 0 12eb8c0b5fa323ad1b0bcc4a7c92ba99
++       C'est une sorte de `Vectorizable` : une boucle prend donc une telle collection comme elle prend toute
++       autre collection d'octets, avec toutes les opérations qu'a une voie d'octets. Ce que reçoit la boucle
++       n'est pas un tableau mais un `java.lang.foreign.MemorySegment`, qu'elle lit là où il
++       se trouve : un fichier projeté en mémoire, ou une mémoire allouée par un autre langage, n'est pas
++       copié sur le tas. Un `MemorySegment` est lui-même une telle collection. Une boucle prend un
++       segment de moins de 2³¹ octets ; un plus long est pris une tranche à la fois.
+
+@ 0 1 0 1a4aa2445e94b3870f81fc8e421cd404
++       Il n'existe que sur la JVM.
+
+% 2 1 0 1ac03b14c668012400b1df21d0d1bbaa
+
+% 3 1 0 08c1f7c477906f5106acf283413655c1
+
+% 4 1 0 06cc23759aa5d5871558672ff63d8af3
+
+% 0 1 0 0233d97d312ad10710960e7e3f90aa07
+
+% 0 1 0 1c916fde9452e93917372170e8247992
+
+% 0 1 0 094b790272eee3ce0af81095318e2280
+
+% 0 1 0 1c45602040555d79107fe0f3f13ce86a
+
+% 0 1 0 14cb7d4e9e5b35eb1d1b09ed0b5a1e4f
+
+% 1 1 0 0b710ef3ed9bf6b011e949b72b0aa268
+
+% 2 1 0 0fb6cb94c40290281841f4eb8a6ea423
+
+@ 0 18 0 1bff0bd621f3e0cc105d9c37937c6b18
++   entry #lend   prête à une lambda le segment de mémoire qui contient les octets de la collection
++   entry .Updatable   ce dans quoi une boucle peut écrire, parmi les collections qui prêtent un segment de mémoire
++       Le jumeau de `phalanx.Updatable`, qui prête un tableau. Il n'est demandé que là où une
++       boucle écrit dans la voie de la collection.
++     entry #entrust   prête à une lambda le segment de mémoire d'une collection exclusive, pour qu'elle y écrive
++     entry .segment   un segment de mémoire, dans lequel on écrit sauf s'il est en lecture seule
++         C'est au segment de dire s'il est en lecture seule : une écriture dans un segment qui l'est échoue donc
++         à l'exécution de la boucle.
++   entry .load8   l'octet d'un segment à une place
++       Cette fonction et les sept suivantes sont ce avec quoi une boucle qui prend un élément à la fois lit
++       et écrit un segment. Elles sont destinées à la macro.
++   entry .load16   les deux octets d'un segment à partir d'une place, sous forme d'un short, octet de poids faible en premier
++   entry .load32   les quatre octets d'un segment à partir d'une place, sous forme d'un int, octet de poids faible en premier
++   entry .load64   les huit octets d'un segment à partir d'une place, sous forme d'un long, octet de poids faible en premier
++   entry .store8   écrit un octet dans un segment à une place
++   entry .store16   écrit les deux octets d'un short dans un segment, octet de poids faible en premier
++   entry .store32   écrit les quatre octets d'un int dans un segment, octet de poids faible en premier
++   entry .store64   écrit les huit octets d'un long dans un segment, octet de poids faible en premier
+
+@ 0 1 0 068bd00efcfdb1b51b1e7fbf141ab32b
++ entry .VectorizablePlatform   les collections propres à une seule plateforme, dont les instances se trouvent comme celles de `Vectorizable`
+
+% 1 1 0 0e682af172528ac50c8e2de21592a914
+
+@ 0 3 0 0a8b5cbbd9ab13d114cf49321b229ad6
++       Le compagnon de `Vectorizable` l'étend. Sur la JVM, il contient l'instance pour un
++       segment de mémoire ; sur Scala.js et Scala Native, il est vide.
++   entry .segment   un segment de mémoire est une collection de ses octets, et se prête lui-même
+
+@ 0 1 0 0ee10b14c0f544a20e54abe1f34c7a14
++ entry .Broadcastable   ce qui peut être l'élément d'une voie, outre les nombres primitifs : un type qui est, en dessous, l'un d'eux
+
+% 1 1 0 075300e0a399cd7b0bf2d05833bdf493
+
+@ 0 8 0 1843237faf7b25f307b8186b9a329581
++       `Form` est la primitive qu'est le type, comme dans `U8 is Broadcastable in Byte`. Une
++       instance est de l'une de trois sortes, qui disent ce que sont les valeurs du type : des nombres
++       `Signed`, ordonnés comme ceux de la primitive ; des nombres `Unsigned`, ordonnés comme leurs bits
++       quand aucun bit n'est un signe ; ou `Bitwise`, des motifs de bits qui ne sont pas du tout des nombres. Une
++       boucle sur un tableau du type est compilée comme une boucle sur la primitive, dont les
++       comparaisons, le plus petit et le plus grand sont les instructions non signées si le type est
++       non signé, et qui n'a que les opérations bit à bit et l'égalité si le type est fait de
++       motifs de bits.
+
+@ 0 3 0 09271607ab59a0b607505955b3a78eaa
++       Une instance promet que le type est effacé vers sa forme, comme l'est un alias opaque d'une
++       primitive, et qu'il est borné par `AnyVal`, de sorte qu'un tableau de ce type est un tableau
++       qui peut être prêté à une boucle.
+
+% 2 1 0 0ead38c2e0d9d0c10a9fec5d3f207d96
+
+% 3 1 0 0ec41f42c898a0e21989040445890e56
+
+% 4 1 0 055358f819b957841ac3954e99aa63d3
+
+% 0 1 0 053624475b423e780984087b61303adf
+
+% 0 1 0 0af78ae14a55bb35093c6beec3752922
+
+% 1 1 0 0443a9a90027c1b714d424b11462522c
+
+% 2 1 0 17fd8a5d7cc2b7ab13c46cd17cc9051d
+
+@ 0 20 0 0a65494b4d6a717c00a2cd5aa2975999
++   entry .Signed   un type dont les valeurs sont ordonnées comme celles de sa primitive
++   entry .Unsigned   un type dont les valeurs sont ordonnées comme des nombres non signés
++   entry .Bitwise   un type dont les valeurs sont des motifs de bits, et non des nombres
++       Une voie d'un tel type a `&`, `|`, `^`, `~`, `==` et `!=`, et peut être écrite,
++       filtrée, balayée et parcourue. L'arithmétique, une comparaison d'ordre, `total`, `minimum`,
++       `maximum`, `index` et une conversion en nombre sont chacun une erreur de compilation.
++   entry .u8   `U8` est un octet non signé
++   entry .u16   `U16` est un short non signé
++   entry .u32   `U32` est un int non signé
++   entry .u64   `U64` est un long non signé
++   entry .s8   `S8` est un octet
++   entry .s16   `S16` est un short
++   entry .s32   `S32` est un int
++   entry .s64   `S64` est un long
++   entry .b8   `B8` est huit bits, contenus dans un octet
++   entry .b16   `B16` est seize bits, contenus dans un short
++   entry .b32   `B32` est trente-deux bits, contenus dans un int
++   entry .b64   `B64` est soixante-quatre bits, contenus dans un long
++   entry .f32   `F32` est un float
++   entry .f64   `F64` est un double
+
+@ 0 1 0 0ae93b4334480dfb025c09d490ca775c
++ entry .Updatable   ce dans quoi une boucle SIMD peut écrire : une collection dont la voie est la cible de `x() = value`
+
+% 1 1 0 0130048af20472a814a98a953ba57195
+
+@ 0 4 0 07a3049cd9693f780066a020cd6c3075
++       Il n'est demandé que là où une boucle écrit dans une voie : une boucle qui ne fait que lire
++       n'en a donc pas besoin, et un type qui peut être lu mais pas écrit, comme un curseur, a un
++       `Vectorizable` et pas d'`Updatable`. Une écriture dans une voie d'un tel type est une erreur
++       de compilation. `Operand` est l'élément.
+
+@ 0 3 0 1b505ecfd5c9681e0e00580b5bff6181
++       La référence à la collection doit être exclusive. Le type d'un tableau ne dit pas
++       s'il est gelé : un tableau gelé a donc aussi l'instance, et c'est le contrôle
++       des captures qui rejette une écriture dans un tel tableau, là où il est prêté à la boucle.
+
+% 2 1 0 032eb8c05d660c0a1fb91ceed80a71f0
+
+% 3 1 0 08942a9a5eb5a8e20aeff2010faac148
+
+% 4 1 0 13cc7f413416cb0f051f1eec493cecf4
+
+% 6 1 0 0525f3dc2ce285480a97e823fa8d0ba5
+
+% 0 1 0 0270606c7ae8f4eb025bd26c9be81293
+
+% 1 1 0 0a0bae9f741369d4187fad90eee3850d
+
+% 2 1 0 031e19179c67bda61733d8ce647824a1
+
+@ 0 3 0 051202ad537a459306687f9985c03199
++   entry #entrust   prête à une lambda le tableau d'une collection exclusive, avec le décalage et la longueur de ce qui peut être écrit
++   entry .For   l'instance que demande une écriture : une pour le type de la collection, ou pour un type que celui-ci raffine
++   entry .primitives   un tableau de n'importe quel type primitif
+
+@ 0 1 0 03f03c15d3382a250e2d7f1728206b55
++ entry .SimdBackend   la façon dont s'exécutent les boucles d'une portée : avec la Vector API, sans elle, ou avec celle qui est présente
+
+% 1 1 0 12f3f727a17fd4c1101478f8714a0870
+
+@ 0 5 0 00a170fbddc79fa919be57b0c51d4a3b
++       Une boucle est compilée là où elle est écrite, et son backend décide du code qui est
++       généré pour elle. Le backend est donc celui qui est dans la portée à la boucle, choisi en important
++       un membre de `simdBackends`, et il doit être l'un des trois types d'ici : un backend qui
++       n'est connu qu'à l'exécution de la boucle, comme un paramètre `using` de type `SimdBackend`,
++       est une erreur de compilation.
+
+% 2 1 0 0b604330c552bd500600db4b85f24d56
+
+% 3 1 0 117f0721db98f2121fdeb3bd3924816f
+
+% 4 1 0 13a8e1b788b626f11d794d1a056bcece
+
+% 0 1 0 0aaf825d1845d4361b6da36ddec370b5
+
+% 2 1 0 0012a2fce69fb7e70712a9c55fd0e366
+
+% 0 1 0 16bb71efe6371198123da2f04bc87f6f
+
+% 1 1 0 017d1aec7ea87f6315b98cb57323123f
+
+% 0 1 0 0772a0b2e15e352e1d10e72440b33d3c
+
+@ 0 9 0 01aa0381a0f95da00ce1ac7669b2279d
++   entry .Adaptive   le backend dont les boucles contiennent à la fois des instructions vectorielles et une boucle séquentielle, et choisissent à l'exécution
++       Une boucle exécute ses instructions vectorielles là où `jdk.incubator.vector` a été trouvé et où
++       il y a au moins un registre de travail à faire, et sa boucle séquentielle sinon. Le balayage
++       d'une voie filtrée s'exécute toujours séquentiellement, de même qu'une boucle qui tient un total cumulé.
++       Sur Scala.js et Scala Native, chaque boucle est la boucle séquentielle.
++   entry .JdkIncubatorVector   le backend dont les boucles ne sont que les instructions vectorielles de `jdk.incubator.vector`
++       Ses boucles échouent à l'édition de liens sur une JVM lancée sans `--add-modules jdk.incubator.vector`,
++       et il est une erreur de compilation sur Scala.js et Scala Native.
++   entry .Soundness   le backend dont les boucles sont séquentielles, et ne nomment rien de la Vector API
+
+@ 0 4 0 1954d03d80fe751815c8714fde834c7c
++ entry .simdBackends   le package de choix des backends des boucles SIMD
++   entry .adaptiveSimd   exécute chaque boucle avec la Vector API là où la JVM l'a, et séquentiellement là où elle ne l'a pas
++   entry .jdkIncubatorVector   exécute chaque boucle avec la Vector API, que la JVM doit avoir
++   entry .soundnessSimd   exécute chaque boucle séquentiellement, dans le code propre de Soundness
+
+@ 0 1 0 1b15f10b8c094e9b069ff1993f589b79
++ entry .Reassociation   le permis pour une boucle d'additionner des floats ou des doubles dans un autre ordre que le leur
+
+% 1 1 0 0743596aadc1e9c30b96c54194e431b0
+
+@ 0 4 0 1ea74a30dfe696c209c31bec70f6d55f
++       Une boucle vectorielle additionne les éléments de chaque voie avant d'additionner les voies entre elles : sa
++       somme de floats ou de doubles peut donc différer dans les derniers chiffres de la somme d'une boucle qui
++       prend un élément à la fois, et de sa propre somme sur une machine dont les registres sont plus
++       larges. Une boucle qui calcule une telle somme ne compile que là où le permis est dans la portée.
+
+% 2 1 0 1dddef93c9a596e3077215458822c287
+
+% 3 1 0 19e416916f80e1df048165e708cc50b8
+
+% 4 1 0 1793608041364030191378bf6e90962d
+
+% 0 1 0 04d7033909c2220900baa5f3c76c16b3
+
+% 0 1 0 1306a0d8ed9b232d07868f741b2e7395
+
+% 0 1 0 170d1bbfad5dbb11180abd14f21d3dbe
+
+% 0 1 0 11a94d0cdaab90231c7746b4e16765de
+
+% 1 1 0 1538a5b659233d28056dd6a8d4efe355
+
+@ 0 2 0 1d92540323c1d8fa03cb8baefb7c27c2
++ entry .simdPermits   le package de choix des permis pour les boucles SIMD
++   entry .permitReassociation   permet aux boucles d'additionner des floats ou des doubles dans un ordre qui leur est propre
+
+@ 0 4 0 177ae6d08d1974841aa552908faf40ab
++ entry .Engine   si la Vector API de la JVM est présente pour que les boucles l'utilisent
++   entry .vectorized   si `jdk.incubator.vector` a pu être chargé : toujours `false` sur Scala.js et Scala Native
++       La question est posée une fois, à l'exécution de la première boucle. Une boucle compilée pour le backend `Adaptive`
++       exécute ses instructions vectorielles si la valeur est `true`, et sa boucle séquentielle sinon.
+
+@ 0 1 0 08a9beb55b0afa540715a8dc3e43aea3
++ entry .Vectors   le générateur du noyau vectoriel d'une boucle, pour la macro
+
+% 1 1 0 1dffcea9f30e61cb1fd2d97f07b3560b
+
+@ 0 1 0 194a909025762feb062326c31f319acc
++ entry .internal   le foyer des marqueurs que les lieurs laissent pour la macro
+
+% 1 1 0 00822007f5c9c8de1fe0bcf11bf7c92c
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 7 0 0d476652c4de7a50179f05f839954fcf
++       Pas pour un usage direct : `Scope` distingue un `simd` intérieur du plus extérieur, `bound` est ce
++       en quoi un `simd` intérieur se développe, et `Kernel` est la classe dans laquelle un noyau vectoriel est compilé, de
++       sorte qu'une classe qui contient une boucle se charge encore sans la Vector API. `Stage` est le duct
++       que fabrique `Duct.simd`, et `Loop` sa boucle. `Window` est une `Region` ou une `Slate` prêtée,
++       accompagnée de son intervalle, que `region.simd(range)` et `slate.simd(space)` fabriquent
++       aussi longtemps que s'exécute leur boucle : son `Reading` est `Vectorizable`, et son `Writing` est
++       aussi `Updatable`.
+
+@ 0 1 0 06409c04b16667281429734155439dae
++ entry .protointernal   la macro qui lit une imbrication de lambdas `simd` et génère leurs boucles
+
+% 1 1 0 0d2413e3c26662311b8693a29bb717b7

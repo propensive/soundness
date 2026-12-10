@@ -1,0 +1,804 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 05e889b51e25976409796c10af1bd431
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 18966f7cd82ba4c01a73a7cc29c61e05
++ info   基于集合的 SIMD 循环，写成 lambda，编译为向量指令
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 5 0 01e41d3e9ea8cda20da6849415e3d2b0
++     _Phalanx_ 把基于一个或多个集合的循环编译为 SIMD 指令。循环
++     写成作用于每个集合中一个元素（即一个 `Lane`）的 lambda，而这个 lambda
++     由宏读取：它从不运行。对通道的每个操作都成为
++     JVM 的 Vector API（`jdk.incubator.vector`）的一条指令，在每一步中应用到
++     整个寄存器的元素上。
+
+% 2 1 0 0e41d657cc91d9911d6f309fd4a96be3
+
+% 3 1 0 1b9551eccd44979d17dbbc989603f5e5
+
+% 4 1 0 1a1fb8cd0ee0f41e09ea6400820bba83
+
+% 5 1 0 0e2781cbab2ce10d17ae2b6d205ac2e1
+
+% 0 1 0 1379f4dbe3e7bbaf16da8223808ce162
+
+% 0 1 0 116240d1f228aa3313cecaf5c63a0bdd
+
+% 0 1 0 1926208f74cac9b70dd98d2912e200a1
+
+% 1 1 0 1de1b1cd406a733304d66d0d52457777
+
+@ 0 3 0 0be6299c074c51280fa5c66150518df2
++     在另一个 `simd` 的 lambda 内部的 `simd` 会把它的集合加入同一个循环，而 `x() = value`
++     写入通道所属的集合。循环写入哪些集合，是从它的循环体中读出来的，
++     只有这些集合必须是独占的：
+
+% 2 1 0 0d7a9add9dca49d1198cb3190b3c4d93
+
+% 3 1 0 09255f65135dca7c1a2d48699c26ffc3
+
+% 1 1 0 0ebb36858022482d0ca3365d6f71e091
+
+% 0 1 0 07b4e91d250760f019be46acf058c300
+
+% 0 1 0 06fb717305947ac20c09f884990d7d24
+
+% 0 1 0 141dab621b70139d14bffe0cc33be467
+
+% 0 1 0 1a7b5131c48ff1e91a768f20d8aacb1b
+
+% 0 1 0 18aa9ceb9cb81d611c5a72ec2a003db5
+
+% 0 1 0 146e468b21c59bdb0d6d85d8021f644f
+
+% 0 1 0 09fbc92d278f356b0fceb8ec9bb7c278
+
+% 1 1 0 196462ddaa7bac9a02934e9b8a297813
+
+@ 0 3 0 0f3ff11732e1902208d7de8ffe388a2f
++     游标或流也可以作为循环的来源：循环跨越它的各次重新填充运行，
++     只做搜索的循环会让来源停留在它找到的元素处。`Duct.simd` 由一个 lambda
++     构造流的一个阶段。
+
+% 2 1 0 182d6c814cb499031ee56eb3103b1a1c
+
+% 3 1 0 0eca16fc03a2b6af005a55cd59cb0717
+
+% 4 1 0 10308f6c70d5a92c16d1fc3cbd8c3ba0
+
+% 5 1 0 06f0c705effae9d60df2783227991262
+
+% 0 1 0 08bac152d6e7ec3202170ba456f2c035
+
+% 0 1 0 01e30adc2dd902520b43409ea553cb66
+
+% 0 1 0 0fc547df38301db814724c9ce0010315
+
+% 0 1 0 1567c03f776ffd99129e651e606cdf53
+
+% 1 1 0 1945af19331566410aa565a2bf2d8faf
+
+@ 0 5 0 013b500c57be3a181a489b5b410ebda5
++     同一个 lambda 还会被编译为一个顺序循环，它在启动时未带
++     `--add-modules jdk.incubator.vector` 的 JVM 上运行，也在 Scala.js 和 Scala Native 上运行。两者
++     给出相同的结果，并且只要条件允许，顺序循环中的搜索
++     会一次处理八个字节。存储只能通过 zephyrine 的 `Region` 和
++     `Slate` 访问，因此没有循环需要 `Unsafe`。
+
+@ 0 5 0 10ea3ab6b0bb51b5198f93baebe28396
++     循环是这两者中的哪一种，由一个 `SimdBackend` 决定，它在编写循环的地方从
++     `simdBackends` 导入：`adaptiveSimd` 两者都生成，每个循环
++     在找到 Vector API 的地方运行它的向量指令；`jdkIncubatorVector`
++     只生成向量指令；`soundnessSimd` 只生成顺序循环。
++     没有默认值，因此在作用域中有一个后端之前，循环无法通过编译。
+
+@ 0 4 0 1f3c40c8548749d206121b74e5e3743a
++     通道的元素是 byte、short、int、long、float 或 double：集合是这些类型的数组，
++     冻结的或独占的，来源则是字节的游标和流。float 或 double 的
++     总和需要 `simdPermits.permitReassociation`，因为向量循环
++     以另一种顺序把它们相加。
+
+@ 0 5 0 051a104d0e0c9ab1117e064c24e7a6c4
++     该库只有一个组件 `phalanx.core`，其向量内核位于一个
++     仅供 JVM 使用的源码集中。`simd`、`Mask`、`Vectorizable`、`Updatable`、`Broadcastable`、
++     `SimdBackend` 和 `Reassociation` 都导出到 `soundness` 总括包，连同
++     选择包 `simdBackends` 和 `simdPermits`，以及在 JVM 上的 `Offheap`。`Lane` 则没有导出，因为 parasite 导出了它自己的
++     `Lane`，而且循环很少需要写出这个类型的名称。
+
+% 0 1 0 0d83dc0e77a0a71815fb2b2a10cfc182
+
+% 0 1 0 00af8c01220d18e70cb58a71710acfa3
+
+% 0 1 0 01151169ee9673670781c08282c04a7f
+
+% 0 1 0 09281f654306f55b1bec0eaf9e20a4d3
+
+% 0 1 0 1efc22511bc4696b1676bba09c456fc1
+
+@ 0 1 0 07c46b74e01c7edc0283e63586bf179a
++ entry .simd   把一个集合带入 SIMD 循环，并把它的一个元素命名为 `Lane`
+
+% 1 1 0 114b21da59906fc00c29b8eb3b1ebb8c
+
+@ 0 4 0 0bf8415301558dd30dc6f5a63accd3ba
++       `collection.simd(lane => body)` 是基于该集合的循环。循环体是一个
++       关于该通道的表达式，循环给出的就是循环体给出的东西：循环体只做写入时
++       什么也不给出；一个归约，例如 `lane.total` 或 `(lane == 0).first`；一个归约元组，
++       在一趟之内计算完成；或者 `sweep` 的数组。
+
+@ 0 2 0 074df04eb763bd1b07d86aef18afffbf
++       循环针对作用域中的 `SimdBackend` 编译，在没有后端的地方
++       无法通过编译。
+
+@ 0 2 0 04405cfc042f1fcb1fe92b6e21dc13ff
++       循环体中的 `simd` 会把另一个集合加入同一个循环。循环遍历的元素数
++       等于其各集合中最短者所含的元素数。
+
+% 2 1 0 169d6d50ef1fcae908a05a63cc5077cf
+
+% 3 1 0 00ee5f4dec6dfd7612e950b276b70a38
+
+% 4 1 0 0b4810728da7f63d113dbd6cb0aaf49f
+
+% 5 1 0 176408ecb7d7063a0749c68a98c6dfec
+
+% 0 1 0 06886f8adca32d0f04a0012473fca8c2
+
+% 0 1 0 0f2c592911fb2a5906cf5644078c396d
+
+% 0 1 0 1fc8b60820dc56f31ab1081af9c978cb
+
+% 1 1 0 013458cc7cea331a0a5bc41bc6a36e66
+
+@ 0 5 0 09993a56995792691b1b198b9f94a752
++       字节窗口连同它的区间一起被带入循环：对于借出以供读取的 `Region`，写作 `region.simd(range)`；
++       对于借出以供写入的 `Slate`，写作
++       `slate.simd(space)`。Zephyrine 把一个窗口作为两个值借出：窗口本身，以及其中
++       可供使用、带有品牌标记的区间；这两种写法把它们一起交给循环。循环可以读取
++       `Region`，但不能写入它；对 `Slate` 则两者都可以。
+
+% 2 1 0 15d0c793b915d5791b1d07a07a7b6ebc
+
+% 3 1 0 14b56d2e7b4e4aef13baaa66190203b0
+
+% 4 1 0 1682527380677090095ff0de1ea48fc6
+
+% 5 1 0 1d5933077cffcb2301f3fb4ce3815370
+
+% 0 1 0 0410ac9da8fe24de09c6359616afb979
+
+% 0 1 0 00b03dc55700cfde1cbfdec3bf7cbb1d
+
+% 0 1 0 0afbb85d4616770b1bf5189d2f22dd6a
+
+% 1 1 0 1ae6ddaeff03f6a205d616955c832461
+
+@ 0 2 0 093f6329a56f9e0b11e9e45e4a41a3d0
++       在 `Duct` 上，`Duct.simd[Byte](lambda)` 是一个管道，其输出的每个元素都是
++       lambda 对其输入中同一位置的元素所得出的东西。
+
+@ 0 3 0 0260534e105d5275020522cf6e83e7c7
++       无法编译为向量指令的循环体是一个编译错误，报告在
++       无法编译的表达式处。其通道被写入的集合必须是 `Updatable`
++       且独占的；其他每个集合只需是 `Vectorizable` 的，并且只被读取。
+
+% 1 1 0 00f0bcf55eea26df03f4fd164967680b
+
+% 1 1 0 04f4ab43dcd9a79f0b671227aadefc15
+
+% 0 1 0 0337830178adaef80f41a2fd5e04eeb9
+
+@ 0 1 0 1eeacc6ea38be62104c8ab4b3cb90ea1
++ entry .Lane   集合中的一个元素，同时位于 SIMD 寄存器的每个位置上
+
+% 1 1 0 00323b9d06f8e76c19fa443fa2137903
+
+@ 0 4 0 1b1d1467ad7c3a510f39eda09328da46
++       `Lane[element]` 是 `simd` lambda 的参数。它从不被构造，它的
++       方法也从不被调用：它们是循环体的词汇，由宏
++       编译。算术按元素的宽度回绕，与指令一致，因此
++       对 byte 通道做 `x*2` 得到的是 byte 通道。
+
+@ 0 3 0 0846227ecd97c5dc09f977694c376f59
++       运算符的右操作数是另一个通道，或来自循环外部的值，
++       后者只求值一次，并且对每个元素都相同。每个运算符有两种
++       形式：一种用于通道或数，一种用于元素自身类型的值。
+
+@ 0 1 0 00fbce09aad1374b02c69ace87131d0a
++       元素是基本数值类型，或作为某种基本数值类型 `Broadcastable` 的类型。
+
+% 1 1 0 01207cd70adca1e90c23b7a1670261ab
+
+@ 0 28 0 08b5f7106cd2a7ec07bde9ffd0417381
++   entry .Operand   可以出现在运算符右侧的东西：一个通道，或对每个元素都相同的数
++   entry #+   两个通道逐元素的和，按元素的宽度回绕
++   entry #-   两个通道逐元素的差，按元素的宽度回绕
++   entry #*   两个通道逐元素的积，按元素的宽度回绕
++   entry #/   两个 float 或 double 通道逐元素的商
++   entry #&   两个整数通道的按位与
++   entry #|   两个整数通道的按位或
++   entry #^   两个整数通道的按位异或
++   entry #<<   每个元素的位左移若干位
++       移动的位数写在循环中，并且小于元素的宽度。
++       float 和 double 的通道没有移位。
++   entry #>>   每个元素的位右移若干位，保留其符号
++   entry #>>>   每个元素的位右移若干位，以零填充
++   entry #unary_-   每个元素取负
++   entry #unary_~   每个元素按位取反
++   entry #==   一个元素等于另一个元素的条件
++   entry #!=   一个元素不同于另一个元素的条件
++   entry #<   一个元素小于另一个元素的条件
++   entry #<=   一个元素不大于另一个元素的条件
++   entry #>   一个元素大于另一个元素的条件
++   entry #>=   一个元素不小于另一个元素的条件
++   entry #byte   每个元素作为 byte 所构成的 byte 通道
++       一个循环只在一种类型中工作，而转换就是另一种类型的集合参与其中的方式。
++       元素、相邻元素或索引在加载时转换，循环
++       要写入的内容在写入另一种类型的集合时转换；循环中间的表达式
++       则不转换。转换就是基本类型自身的转换：对该类型而言过大的整数
++       会丢失高位，小数部分会被截去。无符号类型的元素
++       按它所代表的数来转换。
+
+% 2 1 0 0692f6cfd6d007c0089a2e3e2be52bad
+
+% 3 1 0 00ecafa03917bbd20b7609b89a3a4a0a
+
+% 4 1 0 1a1912ad37a430a6034c6067676ef587
+
+% 5 1 0 1e222b22bf2973041a236eb7ecab972a
+
+% 2 1 0 0af47b672f693ac119b38bc8cbedf348
+
+% 0 1 0 14998b767e078bc00a24434541556eb0
+
+% 1 1 0 0149689d6cfac76a08f93c0bea13157d
+
+@ 0 9 0 021fddacd683a65a1fbd69bc01791953
++   entry #short   每个元素作为 short 所构成的 short 通道
++   entry #int   每个元素作为 int 所构成的 int 通道
++   entry #long   每个元素作为 long 所构成的 long 通道
++   entry #float   每个元素作为 float 所构成的 float 通道
++   entry #double   每个元素作为 double 所构成的 double 通道
++   entry #index   每个元素的位置，从循环开始处计数，以同类型的通道给出
++       它和其他通道一样是操作数。位置像任何数一样被转换为通道类型的数，
++       因此在 byte 通道中，它在 256 个元素之后回绕。对于游标或
++       流，它跨越各段计数；管道的 lambda 不能使用它。
+
+% 2 1 0 10e47bf0d0da69b712c5ab345a156b8c
+
+% 3 1 0 1ef654e4033b2af71abbd2563e4d81ff
+
+% 4 1 0 147d1b485f3365df1a91a6f25f2a5af5
+
+% 0 1 0 1ae31808ba159f240d7a883dfa9cea4f
+
+% 0 1 0 1a6b9f678fda98490c1dfe1d77164011
+
+% 1 1 0 0eb231f79fa6c26a10c3f2f656eac842
+
+@ 0 6 0 12e788f420c55c32195d6c909545018d
++   entry #earlier   每个元素在其集合中向前一定距离处的相邻元素
++       如果那会落在循环第一个元素之前，相邻元素就是零。
++       距离只求值一次，并且对每个元素都相同。只有集合的元素
++       才有相邻元素，由元素算出的值则没有；读取其相邻元素的集合
++       不能被同一个循环写入；而游标、流和管道的 lambda
++       没有可读的相邻元素。
+
+% 2 1 0 0879af823172cb6410dad3b80e3f0e6b
+
+% 3 1 0 12727f67d3f8596a00b84b97ba77dce3
+
+% 4 1 0 199010d4d0712e9c067a98f86148111d
+
+% 6 1 0 086a8e9aa7f3576e1f824035da911537
+
+% 0 1 0 018dafc93344e08c18b7696eed0e1429
+
+% 0 1 0 13a76b4879dc026d01cebc32f95e92f2
+
+% 0 1 0 15a92692c631bd8e11e9b27602f52076
+
+% 0 1 0 022cdd408c6954601648ef016d0e3358
+
+% 1 1 0 1c9ce1fd758645f30bbc00467d1246ab
+
+@ 0 10 0 1084f4b1d53eb26506d45d041d326900
++   entry #later   每个元素在其集合中向后一定距离处的相邻元素
++       如果那会落在循环最后一个元素之后，相邻元素就是零。
++   entry #every   集合元素每组中的一个：由每第 `count` 个元素构成的通道
++       `x.every(2)` 是每对元素中的第一个，`x.every(2, 1)` 是第二个。
++       这样获取集合的循环，每个完整的组对应一个位置，每个位置上有该集合的那么多个
++       元素，因此它给出的元素少于读取的元素；写入每组中的
++       一个，即 `x.every(2)() = y`，则给出更多。组的大小（从二到八）以及
++       在组中的位置都写在循环中。一个集合只以一种大小分组获取，
++       此后它的通道只能这样使用；游标、流和管道的 lambda 不能
++       分组获取。
+
+% 2 1 0 1d7a9146e3bfb26111c750d6d69be862
+
+% 3 1 0 1e62d30573c2edd60ac1fdf1c75b1fec
+
+% 4 1 0 0ca9d65b29622ebd07cbde2350270832
+
+% 5 1 0 01e40718cc5dfede189a2535b08cd1f0
+
+% 0 1 0 131140bd30c9f0d41e7f7392a0a2ad38
+
+% 0 1 0 194268362e6808fb14f0d18f3628f7da
+
+% 0 1 0 1e0254f44d2b98f51076357fc8d9d98f
+
+% 0 1 0 0e1dad6f9b8b8ac10d0e3de79f6f08fb
+
+% 0 1 0 10d71f36db191b171daaf840a35b46de
+
+% 1 1 0 09409355b68e14a10937041cd44275be
+
+@ 0 5 0 185a1475d6da6e59125d11084fcbecfb
++   entry #littleEndian   由集合的字节构成的另一种类型元素的通道，最低有效字节在前
++       byte 集合中每两、四或八个字节（视该类型而定）构成一个
++       元素。循环以这么多字节为一组获取该集合，就像 `#every` 那样。
++       元素在加载时转换，例如 `x.littleEndian[Short].int`，而
++       写入该通道，即 `x.littleEndian[Int]() = y`，会写入每个元素的字节。
+
+% 2 1 0 1a80ae99d9a3ceed10c4c4bd520981fe
+
+% 3 1 0 1df61b803187f516022853642f6ee090
+
+% 4 1 0 011dbc3b1c463fb0088da05a3892051f
+
+% 0 1 0 1aab3f1f8dc2dadb06c6b48e9aebc7dd
+
+% 0 1 0 1fce5af129067247188c5918044372fb
+
+% 0 1 0 13cfbc7eb161197a0bb951e71847490d
+
+% 1 1 0 0d5b1c1de97a20e01f56d9ddce5cac1c
+
+@ 0 4 0 11aa925226b999e313b452d35a616842
++   entry #bigEndian   由集合的字节构成的另一种类型元素的通道，最高有效字节在前
++   entry #lookup   表中对应每个元素的内容：以元素的低四位为编号的条目
++       表有十六个条目；条目更少的表在其末尾之外为零。表对每个元素
++       都相同，并且只有 byte 通道可以查表。
+
+% 2 1 0 1e299cbd6cede2c0028781dda9b9bbc8
+
+% 3 1 0 0a89b5811bf910941393b74e967d7550
+
+% 4 1 0 1350fce037acf8ee0175b7a120ad20a8
+
+% 5 1 0 06ba07c73c230e9c13e8afe3dab81731
+
+% 0 1 0 0743cf9552b138610dd2189dbee98162
+
+% 0 1 0 0ca60997f7f7214012f2eaac13f4c499
+
+% 0 1 0 161c1c1dca84dff309b77cec0b6f674c
+
+% 0 1 0 086f6a8f4bed4d11181d5a39346cc908
+
+% 1 1 0 0141b94bde83ef441edd650847a10079
+
+@ 0 4 0 0ef9a49bda3d2e0f091517e93d07260c
++   entry #totals   累计和：由截至并包括每个元素的各元素总和所构成的通道
++       它像元素的算术一样回绕。float 或 double 的累计和需要
++       `simdPermits.permitReassociation`，与它们的总和一样。对于游标或流，它
++       跨越各段传递；管道的 lambda 不能维护累计和。
+
+% 2 1 0 146170026c594066121fa53458b9c760
+
+% 3 1 0 167151223be1447e154acf217cf8abe8
+
+% 4 1 0 10ba9709847cc2b81277bf69f93ac69e
+
+% 6 1 0 0d15c816ed4502ab12686cf699d446ab
+
+% 0 1 0 150168dd62b9b69f1fb1b78013ca2296
+
+% 0 1 0 0371587481d08c3919523f29b0a815d0
+
+% 1 1 0 1e1fb0ef6328fc0700fdc875c6322e43
+
+@ 0 5 0 09d7398bc88251391828bf1524cb49c4
++   entry #filter   仅由满足条件的元素构成的通道
++       经过过滤的通道只能被归约、用 `sweep` 收集或写入，不能作为操作数。它的 `#total`、
++       `#minimum` 和 `#maximum` 只针对存在的元素计算；`#sweep` 给出
++       只由这些元素紧挨着排列而成的数组；而写入它，就是在
++       条件成立的地方写入。
+
+% 2 1 0 0c19157083b03fed1b26dc4a5c3b4fe0
+
+% 3 1 0 1b9644bd010eaef606da2989cdb31f29
+
+% 4 1 0 06465f97c7bbfb8905c62a89da2cc6a1
+
+% 6 1 0 0a4f70b30ebae55810a9a66c22498db7
+
+% 0 1 0 159272823fd595910cbe91dd8e9f169e
+
+% 0 1 0 08373aaee4b2fceb1e2b3a6fbf31e69c
+
+% 1 1 0 04e45fefe4689008057dd7606e115292
+
+@ 0 12 0 16efd7896c6a90af12a6106e64043583
++   entry #update   把一个值写入通道所属的集合：`x() = x + y`
++       在循环的每个位置上，通道所属集合中的元素都变为该值。
++       在 `if` 之下，只有满足条件的元素才被写入。通道仍然
++       代表被加载的那个元素，因此循环中语句的顺序无关
++       紧要。一个通道不能在无条件的情况下被写入两次。
++   entry #total   每个元素的和，按元素的宽度回绕
++       float 或 double 的总和取决于加法的顺序，而向量
++       循环会改变这一顺序，因此它只在导入了 `simdPermits.permitReassociation` 的地方才能通过编译。
++   entry #minimum   最小的元素，循环没有元素时为 `Unset`
++   entry #maximum   最大的元素，循环没有元素时为 `Unset`
++   entry #sweep   通道的值作为一个新的冻结数组，长度与循环相同
++       它只能是循环所给出的全部内容。
+
+@ 0 1 0 1957124a52a1644a06a65a4374cc8ba3
++ entry .Mask   通道比较所得的东西：每个元素一个真值
+
+% 1 1 0 0b36e104f3c1d62a1d3d022230698091
+
+@ 0 4 0 19cbd114018ae7381eb1df4283036cc8
++       `Mask` 用作 `if` 的条件，在那里它逐元素地在两个通道之间
++       选取，或决定写入能到达哪些元素。它可以用
++       `#count`、`#exists`、`#all`、`#first` 或 `#last` 归约为一个值，用 `#positions` 或
++       `#bitmap` 归约为一个数组。它和 `Lane` 一样从不被构造。
+
+% 2 1 0 1dbc34a0d47544731828c268433d58ff
+
+% 3 1 0 1b20f60eb6bfc86c08f0f54172870055
+
+% 4 1 0 06eeb1df528e4ec91df5a3ac72685d22
+
+% 6 1 0 19bc2f208d623a8017694b51aa9133d9
+
+% 0 1 0 0867136e9f3529e717e8ab7855306779
+
+% 0 1 0 19ebdbfcd0604f1e1d6387f66926e227
+
+% 1 1 0 0db23cf7e33f527410ebcb6ac40fc4cb
+
+% 2 1 0 090540e78b1d790611c7ea4d5e47cead
+
+@ 0 14 0 173f9fe2a1cc303402e1cf00f77750bb
++   entry .condition   让 `Mask` 在循环体中充当 `if` 的条件
++   entry #&&   两个条件都成立的条件
++   entry #||   任一条件成立的条件
++   entry #unary_!   某个条件不成立的条件
++   entry #count   满足条件的元素数量
++   entry #exists   是否有任何元素满足条件
++   entry #all   是否每个元素都满足条件
++   entry #first   第一个满足条件的元素的位置，或 `Unset`
++       搜索在第一个含有这种元素的寄存器处停止。
++   entry #last   最后一个满足条件的元素的位置，或 `Unset`
++   entry #positions   每个满足条件的元素的位置，按顺序排列，作为一个新的冻结数组
++       它只能是循环所给出的全部内容，并且不能用于基于游标或
++       流的循环。循环运行两次：一次计算位置的数量，一次把它们写入
++       该长度的数组。
+
+% 2 1 0 014d88fbeb057f7607e5f42fd39d4fe7
+
+% 3 1 0 1520845bde9677ff13b7d5a31f328b27
+
+% 4 1 0 061b0e4094ac67eb04e25e1d1f8f8440
+
+% 5 1 0 0568ccba96b505be19e83770c033b667
+
+% 0 1 0 12f0bc4177b1cd9e067955431d995bc1
+
+% 0 1 0 155f51f5135ac7970cf821713b796df1
+
+% 1 1 0 0c4ee9abdd5e9e061d213c3ac18d067b
+
+@ 0 3 0 099d3781467d434a022d734e97d809a3
++   entry #bitmap   每个元素一位，元素满足条件时该位置位，作为一个由 64 位字组成的新冻结数组
++       每个字的最低位对应其中的第一个元素。它只能是循环所给出的
++       全部内容，并且不能用于基于游标或流的循环。
+
+@ 0 1 0 0f1ab678d7acbbd2169b7c2acb33469b
++ entry .Vectorizable   可以被带入 SIMD 循环并被读取的东西：一个集合，或一个分段到达的来源
+
+% 1 1 0 11f182ffcdc86b910616b01e4911653e
+
+@ 0 7 0 08235c3c4f28135e1e02b241010ff589
++       实例分为三种，它们说明存储如何访问，因而说明循环
++       可以做什么。`Vectorizable.Contiguous` 集合一次全部就位，可以
++       与其他集合共享一个循环。`Vectorizable.Chunked` 来源一次借出一段，
++       并且是其循环中唯一的集合。`Offheap` 集合（在 JVM 上）同样一次全部
++       就位，它借出的是一段内存而不是数组。`Operand` 是元素类型。这两种都从
++       zephyrine 的某个窗口（即 `Region`）获取它所借出的数组，因此循环
++       得到的东西在构造上就处于范围之内。
+
+@ 0 2 0 138974d7071dec770a0d6f0abd3a99f2
++       实例让循环可以读取。其通道被写入的集合还必须是
++       `Updatable` 的。
+
+% 0 1 0 0a29c59726301aa418bdecba36b69920
+
+@ 0 14 0 1b909df4dbffa6d60c3fd709dcbc3eac
++   entry .Contiguous   一次全部就位的集合，在循环运行期间整个借出
++     entry #lend   把集合的数组，连同可读部分的偏移量和长度，借给一个 lambda
++   entry .Chunked   元素分段到达的来源，各段依次借出
++     entry #relay   把每一段作为数组连同其偏移量和长度借给一个 lambda，该 lambda 给出它取用了多少个元素
++         如果 lambda 取用的元素少于借给它的元素，就不再向
++         来源索取更多，来源停留在第一个未被取用的元素处。
++   entry .For   绑定器所要求的实例：针对集合类型的实例，或针对该类型所细化的类型的实例
++   entry .primitives   任何基本类型的数组，冻结的或独占的
++   entry .cursor   字节游标，从它所在的位置读取
++       游标已缓冲的内容是一段。只有在循环取完了上一段的全部内容时
++       才会索取下一段，因此搜索永远不会在找到元素之后还等待输入。
++   entry .stream   字节流，每次读取一次重新填充的内容
++       被读到末尾的流会被关闭。循环提前得出结果的流则保持打开，停留在
++       循环未取用的第一个元素处。
+
+@ 0 1 0 0769d4a7318d2d3d114cbd65f62efaab
++ entry .Offheap   不必位于堆上的字节集合，它借出字节所在的那段内存
+
+% 1 1 0 1298d12be574ad270eedc0a616ca90a2
+
+@ 0 6 0 12eb8c0b5fa323ad1b0bcc4a7c92ba99
++       它是一种 `Vectorizable`，因此循环获取这种集合就像获取任何
++       其他字节集合一样，并具备 byte 通道的所有操作。循环
++       得到的不是数组，而是一个 `java.lang.foreign.MemorySegment`，循环在它所在之处
++       读取它：映射到内存中的文件，或由另一种语言分配的内存，都不会被
++       复制到堆上。`MemorySegment` 本身也是这样的集合。循环获取
++       少于 2³¹ 字节的段；更长的段则一次获取一个切片。
+
+@ 0 1 0 1a4aa2445e94b3870f81fc8e421cd404
++       它仅在 JVM 上可用。
+
+% 2 1 0 1ac03b14c668012400b1df21d0d1bbaa
+
+% 3 1 0 08c1f7c477906f5106acf283413655c1
+
+% 4 1 0 06cc23759aa5d5871558672ff63d8af3
+
+% 0 1 0 0233d97d312ad10710960e7e3f90aa07
+
+% 0 1 0 1c916fde9452e93917372170e8247992
+
+% 0 1 0 094b790272eee3ce0af81095318e2280
+
+% 0 1 0 1c45602040555d79107fe0f3f13ce86a
+
+% 0 1 0 14cb7d4e9e5b35eb1d1b09ed0b5a1e4f
+
+% 1 1 0 0b710ef3ed9bf6b011e949b72b0aa268
+
+% 2 1 0 0fb6cb94c40290281841f4eb8a6ea423
+
+@ 0 18 0 1bff0bd621f3e0cc105d9c37937c6b18
++   entry #lend   把存放集合字节的那段内存借给一个 lambda
++   entry .Updatable   在借出一段内存的集合中，循环可以写入的东西
++       它是 `phalanx.Updatable` 的孪生，后者借出数组。只有在
++       循环写入集合的通道时才需要它。
++     entry #entrust   把独占集合的那段内存借给一个 lambda，以供写入
++     entry .segment   一段内存，除非它是只读的，否则可以写入
++         它是否只读由该段自己说明，因此写入只读段会在
++         循环运行时失败。
++   entry .load8   段中某处的字节
++       这一项和其后的七项，是一次处理一个元素的循环用来读写
++       段的方法。它们供宏使用。
++   entry .load16   段中从某处起的两个字节，作为 short，最低有效字节在前
++   entry .load32   段中从某处起的四个字节，作为 int，最低有效字节在前
++   entry .load64   段中从某处起的八个字节，作为 long，最低有效字节在前
++   entry .store8   把一个字节写入段中某处
++   entry .store16   把 short 的两个字节写入段中，最低有效字节在前
++   entry .store32   把 int 的四个字节写入段中，最低有效字节在前
++   entry .store64   把 long 的八个字节写入段中，最低有效字节在前
+
+@ 0 1 0 068bd00efcfdb1b51b1e7fbf141ab32b
++ entry .VectorizablePlatform   只有某一个平台才有的集合，其实例与 `Vectorizable` 的实例以同样方式找到
+
+% 1 1 0 0e682af172528ac50c8e2de21592a914
+
+@ 0 3 0 0a8b5cbbd9ab13d114cf49321b229ad6
++       `Vectorizable` 的伴生对象扩展了它。在 JVM 上，它持有针对
++       内存段的实例；在 Scala.js 和 Scala Native 上，它是空的。
++   entry .segment   内存段是由其字节构成的集合，并借出它自己
+
+@ 0 1 0 0ee10b14c0f544a20e54abe1f34c7a14
++ entry .Broadcastable   除基本数值类型之外，可以作为通道元素的东西：底层是某种基本数值类型的类型
+
+% 1 1 0 075300e0a399cd7b0bf2d05833bdf493
+
+@ 0 8 0 1843237faf7b25f307b8186b9a329581
++       `Form` 是该类型所对应的基本类型，例如 `U8 is Broadcastable in Byte`。
++       实例分为三种，它们说明该类型的值是什么：`Signed`
++       数，与基本类型一样排序；`Unsigned` 数，按没有符号位时其位的顺序
++       排序；或者 `Bitwise`，即根本不是数的位模式。
++       基于该类型数组的循环被编译为基于该基本类型的循环，
++       如果该类型是无符号的，其比较、最小值和最大值使用无符号指令；
++       如果该类型是位模式，
++       则只有按位运算和相等比较。
+
+@ 0 3 0 09271607ab59a0b607505955b3a78eaa
++       实例承诺该类型会被擦除为它的形式，就像基本类型的不透明别名那样，
++       并且它以 `AnyVal` 为上界，因此它的数组是
++       可以借给循环的数组。
+
+% 2 1 0 0ead38c2e0d9d0c10a9fec5d3f207d96
+
+% 3 1 0 0ec41f42c898a0e21989040445890e56
+
+% 4 1 0 055358f819b957841ac3954e99aa63d3
+
+% 0 1 0 053624475b423e780984087b61303adf
+
+% 0 1 0 0af78ae14a55bb35093c6beec3752922
+
+% 1 1 0 0443a9a90027c1b714d424b11462522c
+
+% 2 1 0 17fd8a5d7cc2b7ab13c46cd17cc9051d
+
+@ 0 20 0 0a65494b4d6a717c00a2cd5aa2975999
++   entry .Signed   其值与其基本类型一样排序的类型
++   entry .Unsigned   其值按无符号数排序的类型
++   entry .Bitwise   其值是位模式而不是数的类型
++       这种类型的通道有 `&`、`|`、`^`、`~`、`==` 和 `!=`，可以被写入、
++       过滤、用 `sweep` 收集和搜索。算术、大小比较、`total`、`minimum`、
++       `maximum`、`index` 以及转换为数，都是编译错误。
++   entry .u8   `U8` 是无符号 byte
++   entry .u16   `U16` 是无符号 short
++   entry .u32   `U32` 是无符号 int
++   entry .u64   `U64` 是无符号 long
++   entry .s8   `S8` 是 byte
++   entry .s16   `S16` 是 short
++   entry .s32   `S32` 是 int
++   entry .s64   `S64` 是 long
++   entry .b8   `B8` 是八位，存放在 byte 中
++   entry .b16   `B16` 是十六位，存放在 short 中
++   entry .b32   `B32` 是三十二位，存放在 int 中
++   entry .b64   `B64` 是六十四位，存放在 long 中
++   entry .f32   `F32` 是 float
++   entry .f64   `F64` 是 double
+
+@ 0 1 0 0ae93b4334480dfb025c09d490ca775c
++ entry .Updatable   SIMD 循环可以写入的东西：其通道是 `x() = value` 目标的集合
+
+% 1 1 0 0130048af20472a814a98a953ba57195
+
+@ 0 4 0 07a3049cd9693f780066a020cd6c3075
++       只有在循环写入通道的地方才需要它，因此只做读取的循环
++       不需要它，而可读不可写的类型，例如游标，有
++       `Vectorizable` 而没有 `Updatable`。写入这种类型的通道是一个编译
++       错误。`Operand` 是元素类型。
+
+@ 0 3 0 1b505ecfd5c9681e0e00580b5bff6181
++       对集合的引用必须是独占的。数组的类型并不说明它
++       是否被冻结，因此冻结数组也有这个实例，而拒绝写入冻结数组的是
++       捕获检查，发生在数组被借给循环的地方。
+
+% 2 1 0 032eb8c05d660c0a1fb91ceed80a71f0
+
+% 3 1 0 08942a9a5eb5a8e20aeff2010faac148
+
+% 4 1 0 13cc7f413416cb0f051f1eec493cecf4
+
+% 6 1 0 0525f3dc2ce285480a97e823fa8d0ba5
+
+% 0 1 0 0270606c7ae8f4eb025bd26c9be81293
+
+% 1 1 0 0a0bae9f741369d4187fad90eee3850d
+
+% 2 1 0 031e19179c67bda61733d8ce647824a1
+
+@ 0 3 0 051202ad537a459306687f9985c03199
++   entry #entrust   把独占集合的数组，连同可写部分的偏移量和长度，借给一个 lambda
++   entry .For   写入所要求的实例：针对集合类型的实例，或针对该类型所细化的类型的实例
++   entry .primitives   任何基本类型的数组
+
+@ 0 1 0 03f03c15d3382a250e2d7f1728206b55
++ entry .SimdBackend   一个作用域中的循环如何运行：使用 Vector API、不使用它，或者使用现有的那一种
+
+% 1 1 0 12f3f727a17fd4c1101478f8714a0870
+
+@ 0 5 0 00a170fbddc79fa919be57b0c51d4a3b
++       循环在编写它的地方编译，它的后端决定为它生成的
++       代码。因此后端就是循环处作用域中的那一个，通过导入
++       `simdBackends` 的成员来选择，并且它必须是这里的三种类型之一：只有在循环运行时
++       才能知道的后端，例如类型为 `SimdBackend` 的 `using` 参数，
++       是一个编译错误。
+
+% 2 1 0 0b604330c552bd500600db4b85f24d56
+
+% 3 1 0 117f0721db98f2121fdeb3bd3924816f
+
+% 4 1 0 13a8e1b788b626f11d794d1a056bcece
+
+% 0 1 0 0aaf825d1845d4361b6da36ddec370b5
+
+% 2 1 0 0012a2fce69fb7e70712a9c55fd0e366
+
+% 0 1 0 16bb71efe6371198123da2f04bc87f6f
+
+% 1 1 0 017d1aec7ea87f6315b98cb57323123f
+
+% 0 1 0 0772a0b2e15e352e1d10e72440b33d3c
+
+@ 0 9 0 01aa0381a0f95da00ce1ac7669b2279d
++   entry .Adaptive   其循环同时包含向量指令和顺序循环、并在运行时作出选择的后端
++       在找到了 `jdk.incubator.vector` 且至少有一个寄存器的工作量时，
++       循环运行它的向量指令，否则运行它的顺序循环。对经过过滤的通道
++       进行 `sweep` 总是顺序运行，维护累计和的循环也是如此。
++       在 Scala.js 和 Scala Native 上，每个循环都是顺序循环。
++   entry .JdkIncubatorVector   其循环只由 `jdk.incubator.vector` 的向量指令构成的后端
++       在启动时未带 `--add-modules jdk.incubator.vector` 的 JVM 上，它的循环会链接失败，
++       在 Scala.js 和 Scala Native 上，它是一个编译错误。
++   entry .Soundness   其循环是顺序循环、完全不提及 Vector API 的后端
+
+@ 0 4 0 1954d03d80fe751815c8714fde834c7c
++ entry .simdBackends   SIMD 循环后端的选择包
++   entry .adaptiveSimd   在 JVM 具备 Vector API 的地方用它运行每个循环，不具备时顺序运行
++   entry .jdkIncubatorVector   用 Vector API 运行每个循环，JVM 必须具备它
++   entry .soundnessSimd   以 Soundness 自己的代码顺序运行每个循环
+
+@ 0 1 0 1b15f10b8c094e9b069ff1993f589b79
++ entry .Reassociation   允许循环以不同于其排列顺序的顺序相加 float 或 double 的许可
+
+% 1 1 0 0743596aadc1e9c30b96c54194e431b0
+
+@ 0 4 0 1ea74a30dfe696c209c31bec70f6d55f
++       向量循环先把每个通道内的元素相加，再把各通道加在一起，因此它的
++       float 或 double 之和可能在最后几位上不同于一次处理一个元素的循环的和，
++       也可能不同于它自己在寄存器更宽的机器上
++       的和。求这种和的循环只在作用域中有该许可的地方才能通过编译。
+
+% 2 1 0 1dddef93c9a596e3077215458822c287
+
+% 3 1 0 19e416916f80e1df048165e708cc50b8
+
+% 4 1 0 1793608041364030191378bf6e90962d
+
+% 0 1 0 04d7033909c2220900baa5f3c76c16b3
+
+% 0 1 0 1306a0d8ed9b232d07868f741b2e7395
+
+% 0 1 0 170d1bbfad5dbb11180abd14f21d3dbe
+
+% 0 1 0 11a94d0cdaab90231c7746b4e16765de
+
+% 1 1 0 1538a5b659233d28056dd6a8d4efe355
+
+@ 0 2 0 1d92540323c1d8fa03cb8baefb7c27c2
++ entry .simdPermits   SIMD 循环许可的选择包
++   entry .permitReassociation   允许以自己的顺序对 float 或 double 求和的循环
+
+@ 0 4 0 177ae6d08d1974841aa552908faf40ab
++ entry .Engine   JVM 的 Vector API 是否可供循环使用
++   entry .vectorized   `jdk.incubator.vector` 能否被加载：在 Scala.js 和 Scala Native 上始终为 `false`
++       它只询问一次，在第一个循环运行时。为 `Adaptive` 后端编译的循环
++       在它为 `true` 时运行向量指令，否则运行顺序循环。
+
+@ 0 1 0 08a9beb55b0afa540715a8dc3e43aea3
++ entry .Vectors   循环向量内核的生成器，供宏使用
+
+% 1 1 0 1dffcea9f30e61cb1fd2d97f07b3560b
+
+@ 0 1 0 194a909025762feb062326c31f319acc
++ entry .internal   绑定器留给宏的标记所在之处
+
+% 1 1 0 00822007f5c9c8de1fe0bcf11bf7c92c
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 7 0 0d476652c4de7a50179f05f839954fcf
++       不供直接使用：`Scope` 区分内层 `simd` 和最外层的 `simd`，`bound` 是
++       内层 `simd` 展开后的结果，`Kernel` 是向量内核被编译成的类，因此
++       含有循环的类在没有 Vector API 时仍能加载。`Stage` 是 `Duct.simd` 构造的
++       管道，`Loop` 是它的循环。`Window` 是借出的 `Region` 或 `Slate`
++       连同其区间，由 `region.simd(range)` 和 `slate.simd(space)` 在其循环运行期间
++       构造：它的 `Reading` 是 `Vectorizable` 的，它的 `Writing` 也是
++       `Updatable` 的。
+
+@ 0 1 0 06409c04b16667281429734155439dae
++ entry .protointernal   读取嵌套的 `simd` lambda 并生成其循环的宏
+
+% 1 1 0 0d2413e3c26662311b8693a29bb717b7

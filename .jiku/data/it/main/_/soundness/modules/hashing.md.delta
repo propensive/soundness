@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 4 0 127b79c914905f431b38aac01442e39c
++ BLAKE3 divide il suo input in chunk da un kilobyte, che vengono compressi indipendentemente e poi
++ combinati, così molti chunk si possono comprimere insieme con istruzioni vettoriali, un chunk per
++ ciascuna corsia. Conviene solo per un input di diversi chunk, quindi si sceglie con un import dove
++ si calcola l'hash:
+
+% 2 1 0 0344eb96ec0973621a3fd3de070ee479
+
+% 0 1 0 1a0a5dcbe6cff8bc0a582fe6cf09f6f5
+
+% 1 1 0 1c9ecccb1791675f13cc1acceb35e38a
+
+@ 0 3 0 0b6b695ab9954cc6085f4b7f2f1989e6
++ Con questo import, i chunk interi di un input lungo vengono compressi insieme, sedici o più alla volta,
++ mentre un input breve si sottopone a hashing come prima. Il digest è identico. I vettori si usano solo in
++ una JVM avviata con `--add-modules jdk.incubator.vector`.

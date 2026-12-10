@@ -1,0 +1,42 @@
+jiku 2 language
+
+@ 0 1 0 04c5f27522b961290f3b47f89c2ac086
++ # `↯/s.151.5` — In eine Lane kann nicht gespeichert werden
+
+@ 0 2 0 101b2280f3717ad91ef162b810dbac4b
++ Wird zur Kompilierzeit vom Makro `simd` von Phalanx ausgelöst, wenn eine Speicherung, `x() = value`, nicht
++ vorgenommen werden kann.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Ursache
+
+@ 0 6 0 13dd232f42a526f41f7757b5d7295ff9
++ In eine Lane wird ohne Bedingung höchstens einmal gespeichert. Ihre Collection muss `Updatable` sein:
++ Eine Collection, die nur `Vectorizable` ist, etwa ein Cursor, ein Stream oder eine `Region`, kann
++ von einer Schleife gelesen, aber nicht beschrieben werden. Und in eine Collection, deren Nachbarn mit `earlier` oder
++ `later` gelesen werden, kann dieselbe Schleife nicht speichern. In einen `Offheap` wird nur gespeichert,
++ wenn er ein `Holding` ist, und eine Schleife, die die Nachbarn eines `Offheap` liest, speichert in
++ nichts, da sich ein `Offheap` nicht von einem anderen unterscheiden lässt, der seinen Speicher teilt.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## Beispielmeldung
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 17f87886737cf65e101a602af85053ca
+
+% 1 1 0 147b978c49684fda1014427c603a60f0
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Behebung
+
+@ 0 3 0 14d7874386599b7b0070b6322d714a3c
++ Speichern Sie in eine Collection, die `Updatable` ist, etwa ein exklusives Array oder ein `Slate`; speichern Sie
++ jede Lane einmal oder unter Bedingungen; und geben Sie einer Schleife, die Nachbarn liest, eine andere
++ Collection für ihre Ergebnisse.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Siehe auch
+
+@ 0 1 0 04cc89feef81754b0197b65f5a9bc51e
++ - Quelle: `lib/phalanx/src/core/phalanx.protointernal.scala`

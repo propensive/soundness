@@ -1,0 +1,51 @@
+jiku 2 language
+
+@ 0 28 0 153e74766f423f4d15104f1dd857bf14
++   entry .hash   `Hash in Blake3`, d'un fournisseur doté de `blake3` : le fournisseur Soundness
++       Nommé `BLAKE3`, avec le nom HMAC `HMAC-BLAKE3`, qu'aucun fournisseur JCE n'implémente ; un
++       BLAKE3 à clé est `.keyedHash`, pas un HMAC. Avec `Tuning.Simd` dans la portée, son calcul
++       compresse les morceaux d'une longue entrée dans des vecteurs.
++   entry .digestion   une `Digestion` BLAKE3 neuve et exclusive, de sortie de 32 octets
++       Ce que fournit `SoundnessHashing.blake3` : ajoutez des octets par fenêtres quelconques et appelez `digest()` une fois.
++       Elle prend un `Tuning`, comme le font `.hashOf`, `.keyedHash` et `.deriveKey`.
++   entry .Tuning   si les morceaux d'une longue entrée sont compressés un par un ou plusieurs à la fois dans des vecteurs
++       `Scalar`, le défaut, ou `Simd`, choisi avec `import performanceTuning.simdBlake3Hashing`.
++       Avec `Simd`, chaque fois que seize morceaux entiers d'un kilo-octet ou plus précèdent le dernier octet d'une
++       entrée, ils sont compressés ensemble, un morceau par voie d'une boucle Phalanx, et rattachés
++       à l'arbre dans l'ordre ; le dernier morceau, qui peut être la racine, est compressé seul. Le
++       condensé est le même dans les deux cas. Les vecteurs ne servent que dans une JVM lancée avec
++       `--add-modules jdk.incubator.vector`.
++   entry .hashOf   le hachage BLAKE3 d'un tableau d'octets gelé, à toute longueur de sortie
++       `Blake3.hashOf(input, length)` : le hachage simple, de 32 octets sauf si `length` en décide autrement.
++       La sortie de BLAKE3 est un flux extensible : une longueur plus grande est donc un préfixe plus long du
++       même flux, et non un autre hachage.
++   entry .keyedHash   le hachage BLAKE3 à clé d'une entrée sous une clé de 32 octets, à toute longueur de sortie
++       `Blake3.keyedHash(key, input, length)` : l'authentification de messages, où la clé remplace
++       l'état initial de l'algorithme. La clé doit faire exactement 32 octets ; toute autre longueur provoque une
++       panique, _BLAKE3 key must be 32 bytes_.
++   entry .deriveKey   dérive du matériel de clé d'une chaîne de contexte et d'une entrée, à toute longueur de sortie
++       `Blake3.deriveKey(context, material, length)` : le contexte — un texte unique et propre à
++       l'application, comme `t"myapp 2026-01-01 session key"` — est haché en mode derive-key-context pour
++       donner une clé sous laquelle le matériel est ensuite haché, de sorte que les clés dérivées à des fins différentes du
++       même matériel sont sans rapport entre elles.
++   entry #Bits   256
+
+@ 0 1 0 1a1379b0fe18ff48067f00a6eb391851
++ entry .performanceTuning   réglages de vitesse qui laissent chaque condensé inchangé, chacun un given à importer par son nom
+
+% 1 1 0 19201b4e83c226771ae98d3985506135
+
+@ 0 1 0 17f2c2ac696d0b760bf5489d61bf64b0
++       Le même package, fusionné dans le package parapluie, contient le `simdHexEncoding` de monotonous.
+
+% 2 1 0 1f88b9f2675c43bd0737703a1207996d
+
+% 3 1 0 015d4efb3883f50214206bfb81553669
+
+% 0 1 0 1f8f1a8aaac2f0500ff6949c29bb87c1
+
+% 1 1 0 1b37065c59bc85e70334f82a3ef5f552
+
+@ 0 2 0 19df2b0a5103baff12a3cac2b824c535
++   entry .simdBlake3Hashing   `Blake3.Tuning.Simd` : les morceaux d'une longue entrée compressés dans des vecteurs
++   entry .scalarBlake3Hashing   `Blake3.Tuning.Scalar`, le défaut : un morceau après l'autre

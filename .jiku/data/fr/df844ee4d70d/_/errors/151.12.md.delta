@@ -1,0 +1,45 @@
+jiku 2 language
+
+@ 0 1 0 1c18272d96936f240f347ca767fe6050
++ # `↯/s.151.12` — Une collection ne peut pas être prise par groupes de cette façon
+
+@ 0 2 0 114208853a0041b015c79063016db17a
++ Levée à la compilation par la macro `simd` de Phalanx lorsque `every`, `littleEndian` ou `bigEndian`
++ est demandé pour quelque chose qu'une boucle ne peut pas donner.
+
+% 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
+
+@ 0 10 0 07725effbcfb41910997fdbac9f2c286
++ Une boucle qui prend une collection par groupes en a plusieurs éléments à chaque position.
++ `every` nomme l'un des éléments de chaque groupe, et `littleEndian` et `bigEndian` prennent les octets
++ de chaque groupe comme un seul élément d'un autre type. Le code d'une telle boucle dépend de la taille
++ d'un groupe et de la place d'un élément dans celui-ci ; ce sont donc deux nombres écrits dans la boucle :
++ une taille de 2 à 8, et une place inférieure à la taille. Une collection est prise par groupes d'une seule taille.
++ Sa voie n'a alors pas d'élément unique à une position ; on la lit, et on y écrit, uniquement
++ comme l'un des éléments de chaque groupe ou comme leurs octets, et elle n'a pas de voisins. Seuls les
++ éléments d'une collection sont pris par groupes, et non une valeur calculée à partir d'eux. Seule une
++ collection d'octets est prise comme éléments d'un autre type, de plus d'un octet. Et une boucle écrit
++ dans une collection comme l'un des éléments de chaque groupe, ou comme les octets d'éléments d'un autre type, mais pas les deux.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## Exemple de message
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 0c5e2ab96d4d6d460d2f41dac72c4d69
+
+% 1 1 0 0a4797a33e02c4be1bef71f914f4c243
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Résolution
+
+@ 0 3 0 0aa1d70267cf067c11bf4d12c8346e5f
++ Écrivez la taille du groupe et la place dans celui-ci sous forme de nombres ; utilisez une seule
++ taille pour une collection dans toute sa boucle ; et ne lisez sa voie que par `every`, `littleEndian` ou `bigEndian`.
++ Pour utiliser aussi les éléments un par un, prenez la collection dans une seconde boucle.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Voir aussi
+
+@ 0 1 0 04cc89feef81754b0197b65f5a9bc51e
++ - Source : `lib/phalanx/src/core/phalanx.protointernal.scala`

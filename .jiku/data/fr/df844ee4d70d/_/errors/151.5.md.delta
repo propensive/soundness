@@ -1,0 +1,41 @@
+jiku 2 language
+
+@ 0 1 0 04c5f27522b961290f3b47f89c2ac086
++ # `↯/s.151.5` — On ne peut pas écrire dans une voie
+
+@ 0 2 0 101b2280f3717ad91ef162b810dbac4b
++ Levée à la compilation par la macro `simd` de Phalanx lorsqu'une écriture, `x() = value`, ne peut pas
++ être faite.
+
+% 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
+
+@ 0 6 0 13dd232f42a526f41f7757b5d7295ff9
++ On écrit au plus une fois sans condition dans une voie. Sa collection doit être `Updatable` :
++ une collection qui n'est que `Vectorizable`, comme un curseur, un flux ou une `Region`, peut être
++ lue par une boucle mais pas écrite. Et une collection dont les voisins sont lus avec `earlier` ou
++ `later` ne peut pas être écrite par la même boucle. On n'écrit dans un `Offheap` que
++ s'il est un `Holding`, et une boucle qui lit les voisins d'un `Offheap` n'écrit dans
++ rien, puisqu'un `Offheap` ne peut pas être distingué d'un autre qui partage sa mémoire.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## Exemple de message
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 17f87886737cf65e101a602af85053ca
+
+% 1 1 0 147b978c49684fda1014427c603a60f0
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Résolution
+
+@ 0 3 0 14d7874386599b7b0070b6322d714a3c
++ Écrivez dans une collection qui est `Updatable`, comme un tableau exclusif ou une `Slate` ; écrivez
++ chaque voie une seule fois, ou sous conditions ; et donnez à une boucle qui lit des voisins une autre
++ collection pour ses résultats.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Voir aussi
+
+@ 0 1 0 04cc89feef81754b0197b65f5a9bc51e
++ - Source : `lib/phalanx/src/core/phalanx.protointernal.scala`

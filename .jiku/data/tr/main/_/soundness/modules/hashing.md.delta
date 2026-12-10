@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 4 0 127b79c914905f431b38aac01442e39c
++ BLAKE3 girdisini bir kilobaytlık öbeklere böler; bunlar birbirinden bağımsız olarak sıkıştırılır ve sonra
++ birleştirilir, bu yüzden birçok öbek vektör komutlarıyla aynı anda, her şeride bir öbek düşecek biçimde
++ sıkıştırılabilir. Bu yalnızca birkaç öbekten oluşan bir girdi için kazanç sağlar; bu yüzden karmanın
++ alındığı yerdeki bir içe aktarmayla seçilir:
+
+% 2 1 0 0344eb96ec0973621a3fd3de070ee479
+
+% 0 1 0 1a0a5dcbe6cff8bc0a582fe6cf09f6f5
+
+% 1 1 0 1c9ecccb1791675f13cc1acceb35e38a
+
+@ 0 3 0 0b6b695ab9954cc6085f4b7f2f1989e6
++ Bununla uzun bir girdinin tam öbekleri bir seferde on altı ya da daha fazla olmak üzere birlikte sıkıştırılır,
++ kısa bir girdinin karması ise eskisi gibi alınır. Özet aynıdır. Vektörler yalnızca
++ `--add-modules jdk.incubator.vector` ile başlatılmış bir JVM'de kullanılır.

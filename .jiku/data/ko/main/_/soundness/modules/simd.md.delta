@@ -1,0 +1,101 @@
+jiku 2 language
+
+% 0 1 0 1354529986ab15d905ce6767f3073d55
+
+% 0 1 0 0ab81f49072ea1071bd23ec0be74413a
+
+@ 0 3 0 152c16122ecd2a110874f263c284e7eb
++ `conjunction`, `disjunction`, `exclusion`은 정수의 레인을 비트 단위로 축약합니다. 각각
++ 모든 요소가 가진 비트, 어느 요소든 가진 비트, 홀수 개의 요소가 가진 비트로 축약합니다. 모든 바이트의
++ 배타적 논리합인 체크섬이 그 한 예입니다:
+
+% 2 1 0 1954ca788098d15f18f6ad5dee46e594
+
+% 0 1 0 1a5e4c0f93d8d25c08df9b60a95a32b7
+
+% 1 1 0 159cb876de046099067923d98c3f32be
+
+@ 0 1 0 10505bb4a10bcd4514d19beaa569739c
++ 요소가 없는 루프는 `conjunction`에서는 모든 비트가 설정된 값을, 나머지 둘에서는 비트가 하나도 없는 값을 내놓습니다.
+
+% 0 1 0 02cb4802e75f55a91b9dea5a2adeea0f
+
+@ 0 4 0 1cefbd5622dbe1901ea158e04887baf0
++ `min`과 `max`는 두 레인 중에서 요소별로, 그 타입 자신의 순서에 따라 고르므로,
++ 함께 쓰면 각 요소를 두 경계 사이에 묶어 둡니다. `abs`는 부호 있는 타입의 각 요소의
++ 크기입니다. `saturatingAdd`와 `saturatingSubtract`는 정수의 합과 차이며, `+`와 `-`가
++ 순환할 곳에서 그 타입의 가장 작은 요소나 가장 큰 요소에 머뭅니다:
+
+% 2 1 0 1be68388a6caa55a04d7750d421c5304
+
+% 0 1 0 1fe094813a5d203d093a54a4e07ebd01
+
+% 0 1 0 1305c4865dc7f919093ec98f9b6ed179
+
+% 1 1 0 15d05cbf00f99de410997c3483082601
+
+@ 0 2 0 1871d6e6f2b524f00930b6f7c5688f5f
++ 어떤 타입의 가장 작은 음수에는 같은 폭의 양수 짝이 없으므로, `abs`는 `Math.abs`와
++ 마찬가지로 그것을 그대로 둡니다.
+
+@ 0 5 0 17ad6aa1cc8197d1137b0b722e8a861f
++ 정수 레인의 각 요소의 비트는 `Int`의 비트와 마찬가지로 `<<`, `>>`, `>>>`로 옮겨집니다.
++ 각각 위로, 부호를 유지하며 아래로, 0으로 채우며 아래로 옮깁니다. `rotateLeft`와
++ `rotateRight`는 비트를 회전시켜, 한쪽 끝으로 밀려난 비트가 다른 쪽 끝으로 다시 들어오게 합니다.
++ 해시의 섞는 단계에 필요한 연산입니다. 옮기는 자릿수는 루프 안에 적으며, 요소의 폭보다
++ 작아야 합니다. byte나 short는 자기 폭 안에서 회전합니다.
+
+@ 0 3 0 1dc0ef3bb41a8e36115fa9c37c7aa8a0
++ `lookup(table, bits)`는 요소의 하위 `bits`비트로 번호를 매기는, 항목이 `2^bits`개인 더 큰
++ 테이블에서 조회합니다. `bits`는 1부터 6까지의 수이며 루프 안에 적습니다. Base64의 숫자처럼
++ 항목이 64개인 테이블에는 6을 씁니다:
+
+% 2 1 0 075c8bbc7c0f1de91247c719fea8f3e7
+
+% 0 1 0 068abeda61d598921ec1f30a74b7a3db
+
+% 0 1 0 1ade52124132d7f604d839def247fad3
+
+% 0 1 0 1406b19dc4700aaa1cc28200c254fadb
+
+% 1 1 0 1d4f9c860390909e17e8cfea20a2758a
+
+@ 0 2 0 053afdccf4cd02dd003c31cc0d760fec
++ 항목이 16개인 테이블은 명령 하나입니다. 더 큰 테이블은 벡터의 레인이 16개인 기계에서
++ 한 번에 16개 항목씩 골라내며, 비용은 대략 두 배입니다.
+
+% 0 1 0 1c08e69f8a2b1a0d099258d38fb5571b
+
+% 0 1 0 1c5dcca819f0cd0a188b3894a928511b
+
+@ 0 30 0 009e7f46534166780aa0fdc9712d4b08
++ column  연산
++ column  적용 대상
++ column  결과
++ row  `+`, `-`, `*`, 단항 `-`  레인  레인, 요소의 폭에서 순환함
++ row  `/`  float나 double의 레인  레인
++ row  `&`, `|`, `^`, `~`  정수의 레인  레인
++ row  `<<`, `>>`, `>>>`, `rotateLeft`, `rotateRight`  정수의 레인과 자릿수  레인
++ row  `min`, `max`  레인  요소별로 고른 레인
++ row  `abs`  부호 있는 타입의 레인  레인
++ row  `saturatingAdd`, `saturatingSubtract`  정수의 레인  레인, 타입의 경계에서 머묾
++ row  `==`, `!=`, `<`, `<=`, `>`, `>=`  레인  조건
++ row  `&&`, `||`, `!`  조건  조건
++ row  `if`…`then`…`else`  조건과 두 레인  요소별로 고른 레인
++ row  `byte`, `short`, `int`, `long`, `float`, `double`  로드될 때의 요소, 또는 저장되는 것  그 타입의 레인
++ row  `index`  레인  요소들의 위치로 이루어진 레인
++ row  `earlier`, `later`  요소와 거리  이웃들의 레인
++ row  `every`  요소, 그룹의 크기, 그룹 안의 자리  각 그룹에서 하나씩 취한 레인
++ row  `littleEndian`, `bigEndian`  바이트 컬렉션의 요소  바이트가 이루는 다른 타입의 요소들의 레인
++ row  `lookup`  바이트의 레인, 테이블, 그리고 선택적으로 비트 수  테이블 항목들의 레인
++ row  `totals`  레인  누적 합계의 레인
++ row  `filter`  레인과 조건  조건을 만족하는 요소들의 레인
++ row  `total`  레인  요소
++ row  `conjunction`, `disjunction`, `exclusion`  정수의 레인  요소
++ row  `minimum`, `maximum`  레인  선택적 요소
++ row  `sweep`  레인  새로운 동결된 배열
++ row  `count`  조건  `Int`
++ row  `exists`, `all`  조건  `Boolean`
++ row  `first`, `last`  조건  선택적 `Ordinal`
++ row  `positions`  조건  `Ordinal`의 새로운 동결된 배열
++ row  `bitmap`  조건  `B64`의 새로운 동결된 배열

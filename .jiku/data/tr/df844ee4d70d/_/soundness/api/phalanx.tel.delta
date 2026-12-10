@@ -1,0 +1,804 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 05e889b51e25976409796c10af1bd431
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 18966f7cd82ba4c01a73a7cc29c61e05
++ info   koleksiyonlar üzerinde lambda olarak yazılan ve vektör komutlarına derlenen SIMD döngüleri
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 5 0 01e41d3e9ea8cda20da6849415e3d2b0
++     _Phalanx_ bir ya da daha çok koleksiyon üzerindeki bir döngüyü SIMD komutlarına derler. Döngü,
++     her koleksiyonun tek bir öğesi, yani bir `Lane` üzerinde bir lambda olarak yazılır ve lambda bir makro
++     tarafından okunur: hiçbir zaman çalıştırılmaz. Bir şerit üzerindeki her işlem, JVM'nin Vector API'si
++     `jdk.incubator.vector`'ın, her adımda öğelerle dolu bir yazmacın tamamına uygulanan tek bir komutu
++     olur.
+
+% 2 1 0 0e41d657cc91d9911d6f309fd4a96be3
+
+% 3 1 0 1b9551eccd44979d17dbbc989603f5e5
+
+% 4 1 0 1a1fb8cd0ee0f41e09ea6400820bba83
+
+% 5 1 0 0e2781cbab2ce10d17ae2b6d205ac2e1
+
+% 0 1 0 1379f4dbe3e7bbaf16da8223808ce162
+
+% 0 1 0 116240d1f228aa3313cecaf5c63a0bdd
+
+% 0 1 0 1926208f74cac9b70dd98d2912e200a1
+
+% 1 1 0 1de1b1cd406a733304d66d0d52457777
+
+@ 0 3 0 0be6299c074c51280fa5c66150518df2
++     Başka bir `simd`'in lambdası içindeki bir `simd` kendi koleksiyonunu aynı döngüye ekler; `x() = value`
++     ise bir şeridin koleksiyonuna yazar. Bir döngünün hangi koleksiyonlara yazdığı gövdesinden okunur
++     ve yalnızca bunların dışlayıcı olması gerekir:
+
+% 2 1 0 0d7a9add9dca49d1198cb3190b3c4d93
+
+% 3 1 0 09255f65135dca7c1a2d48699c26ffc3
+
+% 1 1 0 0ebb36858022482d0ca3365d6f71e091
+
+% 0 1 0 07b4e91d250760f019be46acf058c300
+
+% 0 1 0 06fb717305947ac20c09f884990d7d24
+
+% 0 1 0 141dab621b70139d14bffe0cc33be467
+
+% 0 1 0 1a7b5131c48ff1e91a768f20d8aacb1b
+
+% 0 1 0 18aa9ceb9cb81d611c5a72ec2a003db5
+
+% 0 1 0 146e468b21c59bdb0d6d85d8021f644f
+
+% 0 1 0 09fbc92d278f356b0fceb8ec9bb7c278
+
+% 1 1 0 196462ddaa7bac9a02934e9b8a297813
+
+@ 0 3 0 0f3ff11732e1902208d7de8ffe388a2f
++     Bir imleç ya da akış da bir döngünün kaynağı olabilir: döngü onun yeniden doldurmaları boyunca çalışır
++     ve yalnızca arama yapan bir döngü kaynağı bulduğu öğede bırakır. `Duct.simd` bir lambdadan
++     bir akış aşaması oluşturur.
+
+% 2 1 0 182d6c814cb499031ee56eb3103b1a1c
+
+% 3 1 0 0eca16fc03a2b6af005a55cd59cb0717
+
+% 4 1 0 10308f6c70d5a92c16d1fc3cbd8c3ba0
+
+% 5 1 0 06f0c705effae9d60df2783227991262
+
+% 0 1 0 08bac152d6e7ec3202170ba456f2c035
+
+% 0 1 0 01e30adc2dd902520b43409ea553cb66
+
+% 0 1 0 0fc547df38301db814724c9ce0010315
+
+% 0 1 0 1567c03f776ffd99129e651e606cdf53
+
+% 1 1 0 1945af19331566410aa565a2bf2d8faf
+
+@ 0 5 0 013b500c57be3a181a489b5b410ebda5
++     Aynı lambda sıralı bir döngüye de derlenir; bu döngü `--add-modules jdk.incubator.vector`
++     olmadan başlatılmış bir JVM'de ve Scala.js ile Scala Native'de çalışır. İkisi
++     aynı sonuçları verir ve sıralı döngüde bir arama, koşulu izin verdiği her yerde her seferinde
++     sekiz bayt ile yapılır. Depolamaya yalnızca zephyrine'in `Region` ve `Slate` türleri
++     üzerinden erişilir, bu yüzden hiçbir döngü `Unsafe` gerektirmez.
+
+@ 0 5 0 10ea3ab6b0bb51b5198f93baebe28396
++     Bir döngünün bu ikisinden hangisi olduğu, döngünün yazıldığı yerde `simdBackends` paketinden
++     içe aktarılan bir `SimdBackend`'in seçimidir: `adaptiveSimd` ikisini de üretir ve her döngü
++     Vector API'nin bulunduğu yerde vektör komutlarını çalıştırır; `jdkIncubatorVector`
++     yalnızca vektör komutlarını, `soundnessSimd` ise yalnızca sıralı döngüyü üretir.
++     Varsayılan yoktur, bu yüzden kapsamda bir arka uç olana kadar bir döngü derlenmez.
+
+@ 0 4 0 1f3c40c8548749d206121b74e5e3743a
++     Bir şerit byte, short, int, long, float ya da double değerlerden oluşur: koleksiyonlar bunların
++     dondurulmuş ya da dışlayıcı dizileri, kaynaklar ise bayt imleçleri ve akışlarıdır. Float ya da double
++     değerlerin toplamı `simdPermits.permitReassociation` gerektirir, çünkü bir vektör döngüsü
++     onları başka bir sırayla toplar.
+
+@ 0 5 0 051a104d0e0c9ab1117e064c24e7a6c4
++     Kütüphanenin tek bir bileşeni vardır: vektör çekirdekleri yalnızca JVM'e ait bir kaynak kümesinde
++     bulunan `phalanx.core`. `simd`, `Mask`, `Vectorizable`, `Updatable`, `Broadcastable`,
++     `SimdBackend` ve `Reassociation`, `simdBackends` ve `simdPermits` seçim paketleriyle ve JVM'de
++     `Offheap` ile birlikte `soundness` şemsiye modülüne dışa aktarılır. `Lane` aktarılmaz, çünkü parasite kendine ait bir `Lane`
++     dışa aktarır ve bir döngünün bu türü adlandırması nadiren gerekir.
+
+% 0 1 0 0d83dc0e77a0a71815fb2b2a10cfc182
+
+% 0 1 0 00af8c01220d18e70cb58a71710acfa3
+
+% 0 1 0 01151169ee9673670781c08282c04a7f
+
+% 0 1 0 09281f654306f55b1bec0eaf9e20a4d3
+
+% 0 1 0 1efc22511bc4696b1676bba09c456fc1
+
+@ 0 1 0 07c46b74e01c7edc0283e63586bf179a
++ entry .simd   bir koleksiyonu bir SIMD döngüsüne alır ve öğelerinden birini bir `Lane` olarak adlandırır
+
+% 1 1 0 114b21da59906fc00c29b8eb3b1ebb8c
+
+@ 0 4 0 0bf8415301558dd30dc6f5a63accd3ba
++       `collection.simd(lane => body)` koleksiyon üzerinde bir döngüdür. Gövde şeridin bir
++       ifadesidir ve döngünün verdiği şey gövdenin verdiği şeydir: gövde yalnızca yazıyorsa
++       hiçbir şey; `lane.total` ya da `(lane == 0).first` gibi bir indirgeme; tek bir geçişte
++       hesaplanan bir indirgeme demeti; ya da `sweep`'in dizisi.
+
+@ 0 2 0 074df04eb763bd1b07d86aef18afffbf
++       Döngü kapsamdaki `SimdBackend` için derlenir ve hiçbir arka uç olmayan yerde
++       derlenmez.
+
+@ 0 2 0 04405cfc042f1fcb1fe92b6e21dc13ff
++       Gövdedeki bir `simd`, aynı döngüye başka bir koleksiyon ekler. Döngü, koleksiyonlarının
++       en kısasının tuttuğu kadar öğe üzerinde çalışır.
+
+% 2 1 0 169d6d50ef1fcae908a05a63cc5077cf
+
+% 3 1 0 00ee5f4dec6dfd7612e950b276b70a38
+
+% 4 1 0 0b4810728da7f63d113dbd6cb0aaf49f
+
+% 5 1 0 176408ecb7d7063a0749c68a98c6dfec
+
+% 0 1 0 06886f8adca32d0f04a0012473fca8c2
+
+% 0 1 0 0f2c592911fb2a5906cf5644078c396d
+
+% 0 1 0 1fc8b60820dc56f31ab1081af9c978cb
+
+% 1 1 0 013458cc7cea331a0a5bc41bc6a36e66
+
+@ 0 5 0 09993a56995792691b1b198b9f94a752
++       Bir bayt penceresi bir döngüye aralığıyla birlikte alınır: okunmak üzere ödünç verilmiş
++       bir `Region` için `region.simd(range)`, yazılmak üzere ödünç verilmiş bir `Slate` için
++       `slate.simd(space)`. Zephyrine bir pencereyi iki değer olarak ödünç verir: pencere ve onun
++       kullanılabilecek, markalı aralığı; bunlar ikisini döngüye birlikte verir. Bir döngü
++       bir `Region`'ı okuyabilir ama ona yazamaz; bir `Slate` ile ikisini de yapabilir.
+
+% 2 1 0 15d0c793b915d5791b1d07a07a7b6ebc
+
+% 3 1 0 14b56d2e7b4e4aef13baaa66190203b0
+
+% 4 1 0 1682527380677090095ff0de1ea48fc6
+
+% 5 1 0 1d5933077cffcb2301f3fb4ce3815370
+
+% 0 1 0 0410ac9da8fe24de09c6359616afb979
+
+% 0 1 0 00b03dc55700cfde1cbfdec3bf7cbb1d
+
+% 0 1 0 0afbb85d4616770b1bf5189d2f22dd6a
+
+% 1 1 0 1ae6ddaeff03f6a205d616955c832461
+
+@ 0 2 0 093f6329a56f9e0b11e9e45e4a41a3d0
++       `Duct` üzerinde `Duct.simd[Byte](lambda)` bir kanaldır; çıktısının her öğesi, lambdanın
++       girdisinde aynı yerdeki öğeden ürettiği şeydir.
+
+@ 0 3 0 0260534e105d5275020522cf6e83e7c7
++       Vektör komutlarına derlenemeyen bir gövde, derlenemeyen ifadenin yerinde bir
++       derleme hatasıdır. Şeridine yazılan bir koleksiyon `Updatable` ve dışlayıcı
++       olmalıdır; diğer her koleksiyonun yalnızca `Vectorizable` olması yeterlidir ve yalnızca okunur.
+
+% 1 1 0 00f0bcf55eea26df03f4fd164967680b
+
+% 1 1 0 04f4ab43dcd9a79f0b671227aadefc15
+
+% 0 1 0 0337830178adaef80f41a2fd5e04eeb9
+
+@ 0 1 0 1eeacc6ea38be62104c8ab4b3cb90ea1
++ entry .Lane   bir koleksiyonun bir SIMD yazmacının her konumunda aynı anda bulunan tek bir öğesi
+
+% 1 1 0 00323b9d06f8e76c19fa443fa2137903
+
+@ 0 4 0 1b1d1467ad7c3a510f39eda09328da46
++       Bir `Lane[element]`, bir `simd` lambdasının parametresidir. Hiçbir zaman oluşturulmaz ve
++       metotları hiçbir zaman çağrılmaz: bunlar makronun derlediği bir döngü gövdesinin
++       sözcük dağarcığıdır. Aritmetik, komutların yaptığı gibi öğenin genişliğinde başa sarar; bu yüzden
++       bir bayt şeridi üzerinde `x*2` bir bayt şerididir.
+
+@ 0 3 0 0846227ecd97c5dc09f977694c376f59
++       Bir işlecin sağ işleneni başka bir şerit ya da döngünün dışından gelen bir değerdir;
++       bu değer bir kez değerlendirilir ve her öğe için aynıdır. Her işlecin iki
++       biçimi vardır: biri bir şerit ya da sayı için, diğeri öğenin kendi türünden bir değer için.
+
+@ 0 1 0 00fbce09aad1374b02c69ace87131d0a
++       Öğe ilkel bir sayı ya da bunlardan biri olarak `Broadcastable` olan bir türdür.
+
+% 1 1 0 01207cd70adca1e90c23b7a1670261ab
+
+@ 0 28 0 08b5f7106cd2a7ec07bde9ffd0417381
++   entry .Operand   bir işlecin sağında bulunabilecek şey: bir şerit ya da her öğe için aynı olan bir sayı
++   entry #+   iki şeridin öğe öğe toplamı; öğenin genişliğinde başa sarar
++   entry #-   iki şeridin öğe öğe farkı; öğenin genişliğinde başa sarar
++   entry #*   iki şeridin öğe öğe çarpımı; öğenin genişliğinde başa sarar
++   entry #/   iki float ya da double şeridinin öğe öğe bölümü
++   entry #&   iki tam sayı şeridinin bit düzeyinde VE'si
++   entry #|   iki tam sayı şeridinin bit düzeyinde VEYA'sı
++   entry #^   iki tam sayı şeridinin bit düzeyinde dışlayıcı VEYA'sı
++   entry #<<   her öğe, bitleri belli sayıda basamak yukarı kaydırılmış olarak
++       Basamak sayısı döngüde yazılıdır ve bir öğenin genişliğinden küçüktür.
++       Float ve double şeritlerinin kaydırmaları yoktur.
++   entry #>>   her öğe, bitleri belli sayıda basamak aşağı kaydırılmış ve işareti korunmuş olarak
++   entry #>>>   her öğe, bitleri belli sayıda basamak aşağı kaydırılmış ve boşalan yerler sıfırlarla doldurulmuş olarak
++   entry #unary_-   her öğenin olumsuzu
++   entry #unary_~   her öğenin bit düzeyinde tümleyeni
++   entry #==   bir öğenin diğerine eşit olması koşulu
++   entry #!=   bir öğenin diğerinden farklı olması koşulu
++   entry #<   bir öğenin diğerinden küçük olması koşulu
++   entry #<=   bir öğenin diğerinden büyük olmaması koşulu
++   entry #>   bir öğenin diğerinden büyük olması koşulu
++   entry #>=   bir öğenin diğerinden küçük olmaması koşulu
++   entry #byte   her öğenin byte olarak karşılığından oluşan bayt şeridi
++       Bir döngü tek bir türde çalışır ve başka türden bir koleksiyon ona bir dönüşümle
++       katılır. Bir öğe, bir komşu ya da bir dizin yüklenirken dönüştürülür; bir döngünün yazdığı
++       şey de başka türden bir koleksiyona yazılırken dönüştürülür; bir döngünün ortasındaki
++       bir ifade ise dönüştürülmez. Dönüşüm ilkel türün kendi dönüşümüdür: tür için fazla büyük
++       bir tam sayı üst bitlerini yitirir, bir kesir ise atılır. İşaretsiz bir türün öğesi,
++       temsil ettiği sayı olarak dönüştürülür.
+
+% 2 1 0 0692f6cfd6d007c0089a2e3e2be52bad
+
+% 3 1 0 00ecafa03917bbd20b7609b89a3a4a0a
+
+% 4 1 0 1a1912ad37a430a6034c6067676ef587
+
+% 5 1 0 1e222b22bf2973041a236eb7ecab972a
+
+% 2 1 0 0af47b672f693ac119b38bc8cbedf348
+
+% 0 1 0 14998b767e078bc00a24434541556eb0
+
+% 1 1 0 0149689d6cfac76a08f93c0bea13157d
+
+@ 0 9 0 021fddacd683a65a1fbd69bc01791953
++   entry #short   her öğenin short olarak karşılığından oluşan short şeridi
++   entry #int   her öğenin int olarak karşılığından oluşan int şeridi
++   entry #long   her öğenin long olarak karşılığından oluşan long şeridi
++   entry #float   her öğenin float olarak karşılığından oluşan float şeridi
++   entry #double   her öğenin double olarak karşılığından oluşan double şeridi
++   entry #index   döngünün başladığı yerden sayılan, her öğenin konumu; aynı türden bir şerit olarak
++       Diğer her şerit gibi bir işlenendir. Bir konum, her sayı gibi şeridin türünden bir sayıya
++       dönüştürülür; bu yüzden bir bayt şeridinde 256 öğeden sonra başa sarar. Bir imleç ya da
++       akış üzerinde parçalar boyunca sayılır; bir kanalın lambdası onu kullanamaz.
+
+% 2 1 0 10e47bf0d0da69b712c5ab345a156b8c
+
+% 3 1 0 1ef654e4033b2af71abbd2563e4d81ff
+
+% 4 1 0 147d1b485f3365df1a91a6f25f2a5af5
+
+% 0 1 0 1ae31808ba159f240d7a883dfa9cea4f
+
+% 0 1 0 1a6b9f678fda98490c1dfe1d77164011
+
+% 1 1 0 0eb231f79fa6c26a10c3f2f656eac842
+
+@ 0 6 0 12e788f420c55c32195d6c909545018d
++   entry #earlier   her öğenin, koleksiyonunda kendisinden belli bir uzaklık önce gelen komşusu
++       Bu, döngünün ilk öğesinden önceye düşecekse komşu sıfırdır.
++       Uzaklık bir kez değerlendirilir ve her öğe için aynıdır. Yalnızca bir koleksiyonun
++       öğesinin komşuları vardır, ondan üretilmiş bir değerin değil; komşuları okunan bir
++       koleksiyona aynı döngü yazamaz; bir imlecin, bir akışın ve bir kanalın lambdasının
++       ise okunacak komşusu yoktur.
+
+% 2 1 0 0879af823172cb6410dad3b80e3f0e6b
+
+% 3 1 0 12727f67d3f8596a00b84b97ba77dce3
+
+% 4 1 0 199010d4d0712e9c067a98f86148111d
+
+% 6 1 0 086a8e9aa7f3576e1f824035da911537
+
+% 0 1 0 018dafc93344e08c18b7696eed0e1429
+
+% 0 1 0 13a76b4879dc026d01cebc32f95e92f2
+
+% 0 1 0 15a92692c631bd8e11e9b27602f52076
+
+% 0 1 0 022cdd408c6954601648ef016d0e3358
+
+% 1 1 0 1c9ce1fd758645f30bbc00467d1246ab
+
+@ 0 10 0 1084f4b1d53eb26506d45d041d326900
++   entry #later   her öğenin, koleksiyonunda kendisinden belli bir uzaklık sonra gelen komşusu
++       Bu, döngünün son öğesinden sonraya düşecekse komşu sıfırdır.
++   entry #every   koleksiyonun öğelerinin her grubundan biri: her `count`'uncu öğenin şeridi
++       `x.every(2)` her öğe çiftinin ilki, `x.every(2, 1)` ise ikincisidir. Bir koleksiyonu
++       böyle alan bir döngünün her tam grup için bir konumu ve her konumda o koleksiyonun
++       o kadar öğesi vardır; bu yüzden okuduğundan daha az öğe verir; her gruptan birine yazmak,
++       `x.every(2)() = y`, ise daha çok öğe verir. İkiden sekize kadar olan grup boyutu ve
++       gruptaki yer döngüde yazılıdır. Bir koleksiyon tek bir boyuttaki gruplar hâlinde alınır
++       ve şeridi bundan sonra yalnızca böyle kullanılır; bir imleç, bir akış ve bir kanalın lambdası
++       gruplar hâlinde alınmaz.
+
+% 2 1 0 1d7a9146e3bfb26111c750d6d69be862
+
+% 3 1 0 1e62d30573c2edd60ac1fdf1c75b1fec
+
+% 4 1 0 0ca9d65b29622ebd07cbde2350270832
+
+% 5 1 0 01e40718cc5dfede189a2535b08cd1f0
+
+% 0 1 0 131140bd30c9f0d41e7f7392a0a2ad38
+
+% 0 1 0 194268362e6808fb14f0d18f3628f7da
+
+% 0 1 0 1e0254f44d2b98f51076357fc8d9d98f
+
+% 0 1 0 0e1dad6f9b8b8ac10d0e3de79f6f08fb
+
+% 0 1 0 10d71f36db191b171daaf840a35b46de
+
+% 1 1 0 09409355b68e14a10937041cd44275be
+
+@ 0 5 0 185a1475d6da6e59125d11084fcbecfb
++   entry #littleEndian   bir koleksiyonun baytlarının oluşturduğu başka türdeki öğelerin şeridi; en anlamsız bayt önce
++       Bir bayt koleksiyonunun, türün sahip olduğu kadar, her iki, dört ya da sekiz baytı tek bir
++       öğedir. Döngü koleksiyonu, `#every`'nin yaptığı gibi, o sayıda bayttan oluşan gruplar hâlinde alır.
++       Öğe, `x.littleEndian[Short].int`'te olduğu gibi yüklenirken dönüştürülür ve şeride
++       yazmak, `x.littleEndian[Int]() = y`, her öğenin baytlarını yazar.
+
+% 2 1 0 1a80ae99d9a3ceed10c4c4bd520981fe
+
+% 3 1 0 1df61b803187f516022853642f6ee090
+
+% 4 1 0 011dbc3b1c463fb0088da05a3892051f
+
+% 0 1 0 1aab3f1f8dc2dadb06c6b48e9aebc7dd
+
+% 0 1 0 1fce5af129067247188c5918044372fb
+
+% 0 1 0 13cfbc7eb161197a0bb951e71847490d
+
+% 1 1 0 0d5b1c1de97a20e01f56d9ddce5cac1c
+
+@ 0 4 0 11aa925226b999e313b452d35a616842
++   entry #bigEndian   bir koleksiyonun baytlarının oluşturduğu başka türdeki öğelerin şeridi; en anlamlı bayt önce
++   entry #lookup   bir tablonun her öğe için tuttuğu şey: öğenin en düşük dört bitinin numaraladığı girdi
++       Tablonun on altı girdisi vardır; daha az girdili bir tablo sonunun ötesinde sıfırdır. Tablo
++       her öğe için aynıdır ve yalnızca bir bayt şeridi tabloda aranır.
+
+% 2 1 0 1e299cbd6cede2c0028781dda9b9bbc8
+
+% 3 1 0 0a89b5811bf910941393b74e967d7550
+
+% 4 1 0 1350fce037acf8ee0175b7a120ad20a8
+
+% 5 1 0 06ba07c73c230e9c13e8afe3dab81731
+
+% 0 1 0 0743cf9552b138610dd2189dbee98162
+
+% 0 1 0 0ca60997f7f7214012f2eaac13f4c499
+
+% 0 1 0 161c1c1dca84dff309b77cec0b6f674c
+
+% 0 1 0 086f6a8f4bed4d11181d5a39346cc908
+
+% 1 1 0 0141b94bde83ef441edd650847a10079
+
+@ 0 4 0 0ef9a49bda3d2e0f091517e93d07260c
++   entry #totals   birikimli toplam: her öğe de dahil olmak üzere oraya kadarki öğelerin toplamlarından oluşan şerit
++       Öğenin aritmetiğinin yaptığı gibi başa sarar. Float ya da double değerlerin birikimli toplamı,
++       toplamlarında olduğu gibi `simdPermits.permitReassociation` gerektirir. Bir imleç ya da akış üzerinde
++       parçalar boyunca taşınır; bir kanalın lambdası birikimli toplam tutamaz.
+
+% 2 1 0 146170026c594066121fa53458b9c760
+
+% 3 1 0 167151223be1447e154acf217cf8abe8
+
+% 4 1 0 10ba9709847cc2b81277bf69f93ac69e
+
+% 6 1 0 0d15c816ed4502ab12686cf699d446ab
+
+% 0 1 0 150168dd62b9b69f1fb1b78013ca2296
+
+% 0 1 0 0371587481d08c3919523f29b0a815d0
+
+% 1 1 0 1e1fb0ef6328fc0700fdc875c6322e43
+
+@ 0 5 0 09d7398bc88251391828bf1524cb49c4
++   entry #filter   yalnızca bir koşulu sağlayan öğelerin şeridi
++       Süzülmüş bir şerit indirgenir, süpürülür ya da yazılır; bir işlenen değildir. `#total`,
++       `#minimum` ve `#maximum` değerleri yalnızca orada bulunan öğeler üzerinden alınır; `#sweep`
++       yalnızca bu öğelerden, yan yana dizilmiş bir dizi verir; yazıldığında ise yalnızca
++       koşulun sağlandığı yerlere yazılır.
+
+% 2 1 0 0c19157083b03fed1b26dc4a5c3b4fe0
+
+% 3 1 0 1b9644bd010eaef606da2989cdb31f29
+
+% 4 1 0 06465f97c7bbfb8905c62a89da2cc6a1
+
+% 6 1 0 0a4f70b30ebae55810a9a66c22498db7
+
+% 0 1 0 159272823fd595910cbe91dd8e9f169e
+
+% 0 1 0 08373aaee4b2fceb1e2b3a6fbf31e69c
+
+% 1 1 0 04e45fefe4689008057dd7606e115292
+
+@ 0 12 0 16efd7896c6a90af12a6106e64043583
++   entry #update   şeridin koleksiyonuna bir değer yazar: `x() = x + y`
++       Şeridin koleksiyonundaki öğe, döngünün her konumunda bu değer olur.
++       Bir `if` altında yalnızca koşulu sağlayan öğelere yazılır. Şerit yine de
++       yüklenen öğeyi temsil eder, bu yüzden bir döngünün deyimlerinin sırası
++       önemli değildir. Bir şeride koşulsuz olarak iki kez yazılamaz.
++   entry #total   her öğenin toplamı; öğenin genişliğinde başa sarar
++       Float ya da double değerlerin toplamı, bir vektör döngüsünün değiştirdiği toplama sırasına
++       bağlıdır; bu yüzden yalnızca `simdPermits.permitReassociation`'ın içe aktarıldığı yerde derlenir.
++   entry #minimum   en küçük öğe ya da döngünün hiç öğesi yoksa `Unset`
++   entry #maximum   en büyük öğe ya da döngünün hiç öğesi yoksa `Unset`
++   entry #sweep   şeridin değerleri, döngü uzunluğunda yeni, dondurulmuş bir dizi olarak
++       Yalnızca bir döngünün verdiği şeyin tamamı olabilir.
+
+@ 0 1 0 1957124a52a1644a06a65a4374cc8ba3
++ entry .Mask   şeritlerin karşılaştırmasının verdiği şey: her öğe için bir doğruluk değeri
+
+% 1 1 0 0b36e104f3c1d62a1d3d022230698091
+
+@ 0 4 0 19cbd114018ae7381eb1df4283036cc8
++       Bir `Mask` bir `if`'in koşulu olarak kullanılır; orada iki şerit arasında öğe öğe seçim
++       yapar ya da bir yazmanın hangi öğelere ulaşacağını belirler. `#count`, `#exists`,
++       `#all`, `#first` ya da `#last` ile bir değere, `#positions` ya da `#bitmap` ile bir diziye
++       indirgenir. Bir `Lane` gibi hiçbir zaman oluşturulmaz.
+
+% 2 1 0 1dbc34a0d47544731828c268433d58ff
+
+% 3 1 0 1b20f60eb6bfc86c08f0f54172870055
+
+% 4 1 0 06eeb1df528e4ec91df5a3ac72685d22
+
+% 6 1 0 19bc2f208d623a8017694b51aa9133d9
+
+% 0 1 0 0867136e9f3529e717e8ab7855306779
+
+% 0 1 0 19ebdbfcd0604f1e1d6387f66926e227
+
+% 1 1 0 0db23cf7e33f527410ebcb6ac40fc4cb
+
+% 2 1 0 090540e78b1d790611c7ea4d5e47cead
+
+@ 0 14 0 173f9fe2a1cc303402e1cf00f77750bb
++   entry .condition   bir `Mask`'in bir döngü gövdesindeki bir `if`'in koşulu olarak durmasını sağlar
++   entry #&&   iki koşulun da sağlanması koşulu
++   entry #||   koşullardan birinin sağlanması koşulu
++   entry #unary_!   bir koşulun sağlanmaması koşulu
++   entry #count   koşulu sağlayan öğelerin sayısı
++   entry #exists   herhangi bir öğenin koşulu sağlayıp sağlamadığı
++   entry #all   her öğenin koşulu sağlayıp sağlamadığı
++   entry #first   koşulu sağlayan ilk öğenin konumu ya da `Unset`
++       Arama, böyle bir öğe içeren ilk yazmaçta durur.
++   entry #last   koşulu sağlayan son öğenin konumu ya da `Unset`
++   entry #positions   koşulu sağlayan her öğenin konumu, sırayla, yeni, dondurulmuş bir dizi olarak
++       Yalnızca bir döngünün verdiği şeyin tamamı olabilir ve bir imleç ya da akış üzerindeki
++       bir döngünün sonucu olamaz. Döngü iki kez çalışır: bir kez konumları saymak, bir kez de onları
++       o uzunlukta bir diziye yazmak için.
+
+% 2 1 0 014d88fbeb057f7607e5f42fd39d4fe7
+
+% 3 1 0 1520845bde9677ff13b7d5a31f328b27
+
+% 4 1 0 061b0e4094ac67eb04e25e1d1f8f8440
+
+% 5 1 0 0568ccba96b505be19e83770c033b667
+
+% 0 1 0 12f0bc4177b1cd9e067955431d995bc1
+
+% 0 1 0 155f51f5135ac7970cf821713b796df1
+
+% 1 1 0 0c4ee9abdd5e9e061d213c3ac18d067b
+
+@ 0 3 0 099d3781467d434a022d734e97d809a3
++   entry #bitmap   her öğe için, öğe koşulu sağlıyorsa ayarlı bir bit; 64 bitlik sözcüklerden oluşan yeni, dondurulmuş bir dizi olarak
++       Her sözcüğün en düşük biti, öğelerinin ilkidir. Yalnızca bir döngünün verdiği şeyin
++       tamamı olabilir ve bir imleç ya da akış üzerindeki bir döngünün sonucu olamaz.
+
+@ 0 1 0 0f1ab678d7acbbd2169b7c2acb33469b
++ entry .Vectorizable   bir SIMD döngüsüne alınıp okunabilen şey: bir koleksiyon ya da parça parça gelen bir kaynak
+
+% 1 1 0 11f182ffcdc86b910616b01e4911653e
+
+@ 0 7 0 08235c3c4f28135e1e02b241010ff589
++       Bir örnek, depolamaya nasıl erişildiğini ve dolayısıyla bir döngünün ne yapabileceğini belirten
++       üç türden biridir. Bir `Vectorizable.Contiguous` koleksiyonun tamamı aynı anda oradadır ve
++       bir döngüyü başkalarıyla paylaşabilir. Bir `Vectorizable.Chunked` kaynak her seferinde bir parça ödünç verir
++       ve döngüsünün tek koleksiyonudur. JVM'de bir `Offheap` koleksiyonun da tamamı aynı anda
++       oradadır ve bir dizi yerine bir bellek kesimi ödünç verir. `Operand` öğedir. Her iki tür de
++       ödünç verdiği diziyi zephyrine'in pencerelerinden biri olan bir `Region`'dan alır; böylece bir döngüye
++       verilen şey, yapısı gereği aralık içindedir.
+
+@ 0 2 0 138974d7071dec770a0d6f0abd3a99f2
++       Bir örnek bir döngünün okumasını sağlar. Şeridine yazılan bir koleksiyon
++       aynı zamanda `Updatable` olmalıdır.
+
+% 0 1 0 0a29c59726301aa418bdecba36b69920
+
+@ 0 14 0 1b909df4dbffa6d60c3fd709dcbc3eac
++   entry .Contiguous   tamamı aynı anda orada olan ve döngü çalıştığı sürece bütünüyle ödünç verilen bir koleksiyon
++     entry #lend   koleksiyonun dizisini, okunabilecek kısmın başlangıç konumu ve uzunluğuyla birlikte bir lambdaya ödünç verir
++   entry .Chunked   öğeleri parça parça gelen ve her parçası sırayla ödünç verilen bir kaynak
++     entry #relay   her parçayı, başlangıç konumu ve uzunluğuyla bir dizi olarak, kaç öğe aldığını veren bir lambdaya ödünç verir
++         Lambda kendisine ödünç verilenden daha az öğe alırsa kaynaktan başka bir şey
++         istenmez ve kaynak alınmayan ilk öğede bırakılır.
++   entry .For   bir bağlayıcının istediği örnek: koleksiyonun türü ya da o türün inceltmesi olduğu bir tür için
++   entry .primitives   dondurulmuş ya da dışlayıcı, herhangi bir ilkel türden bir dizi
++   entry .cursor   bulunduğu yerden okunan, baytlar üzerinde bir imleç
++       İmlecin arabelleğe aldığı şey bir parçadır. Bir sonraki parça ancak döngü bir öncekinin
++       tamamını aldığında istenir; bu yüzden bir arama asla öğesinden sonraki girdiyi beklemez.
++   entry .stream   her seferinde bir yeniden doldurma okunan bir bayt akışı
++       Sonuna kadar okunan bir akış kapatılır. Döngüsü daha erken sonuçlanan bir akış ise
++       döngünün almadığı ilk öğede açık bırakılır.
+
+@ 0 1 0 0769d4a7318d2d3d114cbd65f62efaab
++ entry .Offheap   yığında olması gerekmeyen ve bulundukları bellek kesimini ödünç veren bir bayt koleksiyonu
+
+% 1 1 0 1298d12be574ad270eedc0a616ca90a2
+
+@ 0 6 0 12eb8c0b5fa323ad1b0bcc4a7c92ba99
++       Bir `Vectorizable` türüdür; bu yüzden bir döngü böyle bir koleksiyonu diğer her bayt
++       koleksiyonu gibi, bir bayt şeridinin sahip olduğu her işlemle alır. Döngüye ödünç
++       verilen şey bir dizi değil, bulunduğu yerde okuduğu bir `java.lang.foreign.MemorySegment`'tir:
++       belleğe eşlenmiş bir dosya ya da başka bir dilin ayırdığı bellek yığına
++       kopyalanmaz. Bir `MemorySegment`'in kendisi de böyle bir koleksiyondur. Bir döngü
++       2³¹ bayttan küçük bir kesim alır; daha uzunu dilim dilim alınır.
+
+@ 0 1 0 1a4aa2445e94b3870f81fc8e421cd404
++       Yalnızca JVM'dedir.
+
+% 2 1 0 1ac03b14c668012400b1df21d0d1bbaa
+
+% 3 1 0 08c1f7c477906f5106acf283413655c1
+
+% 4 1 0 06cc23759aa5d5871558672ff63d8af3
+
+% 0 1 0 0233d97d312ad10710960e7e3f90aa07
+
+% 0 1 0 1c916fde9452e93917372170e8247992
+
+% 0 1 0 094b790272eee3ce0af81095318e2280
+
+% 0 1 0 1c45602040555d79107fe0f3f13ce86a
+
+% 0 1 0 14cb7d4e9e5b35eb1d1b09ed0b5a1e4f
+
+% 1 1 0 0b710ef3ed9bf6b011e949b72b0aa268
+
+% 2 1 0 0fb6cb94c40290281841f4eb8a6ea423
+
+@ 0 18 0 1bff0bd621f3e0cc105d9c37937c6b18
++   entry #lend   koleksiyonun baytlarını tutan bellek kesimini bir lambdaya ödünç verir
++   entry .Updatable   bellek kesimi ödünç veren koleksiyonlardan bir döngünün yazabildikleri
++       Dizi ödünç veren `phalanx.Updatable`'ın ikizi. Yalnızca bir döngünün koleksiyonun
++       şeridine yazdığı yerde istenir.
++     entry #entrust   dışlayıcı bir koleksiyonun bellek kesimini, yazılmak üzere bir lambdaya ödünç verir
++     entry .segment   salt okunur olmadıkça yazılan bir bellek kesimi
++         Salt okunur olup olmadığını kesimin kendisi belirler; bu yüzden salt okunur bir kesime yazmak
++         döngü çalışırken başarısız olur.
++   entry .load8   bir kesimin bir yerdeki baytı
++       Bu ve ardından gelen yedi metot, öğeleri tek tek alan bir döngünün bir kesimi okumak
++       ve ona yazmak için kullandıklarıdır. Makro içindir.
++   entry .load16   bir kesimin bir yerden başlayan iki baytı, short olarak; en anlamsız bayt önce
++   entry .load32   bir kesimin bir yerden başlayan dört baytı, int olarak; en anlamsız bayt önce
++   entry .load64   bir kesimin bir yerden başlayan sekiz baytı, long olarak; en anlamsız bayt önce
++   entry .store8   bir kesimin bir yerine bir bayt yazar
++   entry .store16   bir short'un iki baytını bir kesime yazar; en anlamsız bayt önce
++   entry .store32   bir int'in dört baytını bir kesime yazar; en anlamsız bayt önce
++   entry .store64   bir long'un sekiz baytını bir kesime yazar; en anlamsız bayt önce
+
+@ 0 1 0 068bd00efcfdb1b51b1e7fbf141ab32b
++ entry .VectorizablePlatform   yalnızca tek bir platformda bulunan ve örnekleri `Vectorizable` örnekleri gibi bulunan koleksiyonlar
+
+% 1 1 0 0e682af172528ac50c8e2de21592a914
+
+@ 0 3 0 0a8b5cbbd9ab13d114cf49321b229ad6
++       `Vectorizable`'ın eşlik eden nesnesi onu genişletir. JVM'de bir bellek kesimi için
++       örneği barındırır; Scala.js ve Scala Native'de boştur.
++   entry .segment   bir bellek kesimi kendi baytlarının bir koleksiyonudur ve kendini ödünç verir
+
+@ 0 1 0 0ee10b14c0f544a20e54abe1f34c7a14
++ entry .Broadcastable   ilkel sayıların yanı sıra bir şeridin öğesi olabilen şey: altında bunlardan biri olan bir tür
+
+% 1 1 0 075300e0a399cd7b0bf2d05833bdf493
+
+@ 0 8 0 1843237faf7b25f307b8186b9a329581
++       `Form`, türün karşılığı olan ilkeldir; `U8 is Broadcastable in Byte` gibi. Bir
++       örnek, türün değerlerinin ne olduğunu belirten üç türden biridir: ilkelinkiler gibi sıralanan
++       `Signed` sayılar; hiçbir bit işaret biti değilken bitlerinin sıralandığı gibi sıralanan
++       `Unsigned` sayılar; ya da hiç sayı olmayan bit örüntüleri, `Bitwise`. Türden bir dizi
++       üzerindeki bir döngü, ilkel üzerinde bir döngü olarak derlenir; bu döngünün
++       karşılaştırmaları, en küçüğü ve en büyüğü tür işaretsizse işaretsiz komutlardır;
++       tür bit örüntülerinden oluşuyorsa yalnızca bit düzeyinde işlemleri ve
++       eşitliği vardır.
+
+@ 0 3 0 09271607ab59a0b607505955b3a78eaa
++       Bir örnek, türün bir ilkelin opak takma adı gibi kendi biçimine silindiğini ve
++       `AnyVal` ile sınırlandığını güvence altına alır; böylece ondan bir dizi, bir döngüye
++       ödünç verilebilecek bir dizidir.
+
+% 2 1 0 0ead38c2e0d9d0c10a9fec5d3f207d96
+
+% 3 1 0 0ec41f42c898a0e21989040445890e56
+
+% 4 1 0 055358f819b957841ac3954e99aa63d3
+
+% 0 1 0 053624475b423e780984087b61303adf
+
+% 0 1 0 0af78ae14a55bb35093c6beec3752922
+
+% 1 1 0 0443a9a90027c1b714d424b11462522c
+
+% 2 1 0 17fd8a5d7cc2b7ab13c46cd17cc9051d
+
+@ 0 20 0 0a65494b4d6a717c00a2cd5aa2975999
++   entry .Signed   değerleri ilkelininkiler gibi sıralanan bir tür
++   entry .Unsigned   değerleri işaretsiz sayılar olarak sıralanan bir tür
++   entry .Bitwise   değerleri sayı değil, bit örüntüleri olan bir tür
++       Böyle bir türün şeridinde `&`, `|`, `^`, `~`, `==` ve `!=` vardır; şerit yazılabilir,
++       süzülebilir, süpürülebilir ve içinde arama yapılabilir. Aritmetik, sıralı bir karşılaştırma, `total`, `minimum`,
++       `maximum`, `index` ve bir sayıya dönüşüm ise her biri bir derleme hatasıdır.
++   entry .u8   `U8` işaretsiz bir byte'tır
++   entry .u16   `U16` işaretsiz bir short'tur
++   entry .u32   `U32` işaretsiz bir int'tir
++   entry .u64   `U64` işaretsiz bir long'dur
++   entry .s8   `S8` bir byte'tır
++   entry .s16   `S16` bir short'tur
++   entry .s32   `S32` bir int'tir
++   entry .s64   `S64` bir long'dur
++   entry .b8   `B8` bir byte içinde tutulan sekiz bittir
++   entry .b16   `B16` bir short içinde tutulan on altı bittir
++   entry .b32   `B32` bir int içinde tutulan otuz iki bittir
++   entry .b64   `B64` bir long içinde tutulan altmış dört bittir
++   entry .f32   `F32` bir float'tır
++   entry .f64   `F64` bir double'dır
+
+@ 0 1 0 0ae93b4334480dfb025c09d490ca775c
++ entry .Updatable   bir SIMD döngüsünün yazabildiği şey: şeridi `x() = value` işleminin hedefi olan bir koleksiyon
+
+% 1 1 0 0130048af20472a814a98a953ba57195
+
+@ 0 4 0 07a3049cd9693f780066a020cd6c3075
++       Yalnızca bir döngünün bir şeride yazdığı yerde istenir; bu yüzden yalnızca okuyan bir döngü
++       buna ihtiyaç duymaz ve imleç gibi okunabilen ama yazılamayan bir türün bir
++       `Vectorizable` örneği vardır, `Updatable` örneği yoktur. Böyle bir türün şeridine yazmak bir derleme
++       hatasıdır. `Operand` öğedir.
+
+@ 0 3 0 1b505ecfd5c9681e0e00580b5bff6181
++       Koleksiyona yönelik başvuru dışlayıcı olmalıdır. Bir dizinin türü dondurulmuş olup olmadığını
++       söylemez, bu yüzden dondurulmuş bir dizinin de örneği vardır; ona yazmayı, dizinin döngüye
++       ödünç verildiği yerde reddeden yakalama denetimidir.
+
+% 2 1 0 032eb8c05d660c0a1fb91ceed80a71f0
+
+% 3 1 0 08942a9a5eb5a8e20aeff2010faac148
+
+% 4 1 0 13cc7f413416cb0f051f1eec493cecf4
+
+% 6 1 0 0525f3dc2ce285480a97e823fa8d0ba5
+
+% 0 1 0 0270606c7ae8f4eb025bd26c9be81293
+
+% 1 1 0 0a0bae9f741369d4187fad90eee3850d
+
+% 2 1 0 031e19179c67bda61733d8ce647824a1
+
+@ 0 3 0 051202ad537a459306687f9985c03199
++   entry #entrust   dışlayıcı bir koleksiyonun dizisini, yazılabilecek kısmın başlangıç konumu ve uzunluğuyla birlikte bir lambdaya ödünç verir
++   entry .For   bir yazmanın istediği örnek: koleksiyonun türü ya da o türün inceltmesi olduğu bir tür için
++   entry .primitives   herhangi bir ilkel türden bir dizi
+
+@ 0 1 0 03f03c15d3382a250e2d7f1728206b55
++ entry .SimdBackend   bir kapsamdaki döngülerin nasıl çalıştırılacağı: Vector API ile, onsuz ya da hangisi varsa onunla
+
+% 1 1 0 12f3f727a17fd4c1101478f8714a0870
+
+@ 0 5 0 00a170fbddc79fa919be57b0c51d4a3b
++       Bir döngü yazıldığı yerde derlenir ve arka ucu onun için üretilen kodu
++       belirler. Bu yüzden arka uç, döngünün bulunduğu yerde kapsamda olan ve `simdBackends`'in bir
++       üyesi içe aktarılarak seçilen arka uçtur; ayrıca buradaki üç türden biri olmalıdır: `SimdBackend`
++       türünde bir `using` parametresi gibi ancak döngü çalışırken bilinen bir arka uç
++       bir derleme hatasıdır.
+
+% 2 1 0 0b604330c552bd500600db4b85f24d56
+
+% 3 1 0 117f0721db98f2121fdeb3bd3924816f
+
+% 4 1 0 13a8e1b788b626f11d794d1a056bcece
+
+% 0 1 0 0aaf825d1845d4361b6da36ddec370b5
+
+% 2 1 0 0012a2fce69fb7e70712a9c55fd0e366
+
+% 0 1 0 16bb71efe6371198123da2f04bc87f6f
+
+% 1 1 0 017d1aec7ea87f6315b98cb57323123f
+
+% 0 1 0 0772a0b2e15e352e1d10e72440b33d3c
+
+@ 0 9 0 01aa0381a0f95da00ce1ac7669b2279d
++   entry .Adaptive   döngüleri hem vektör komutlarını hem de sıralı bir döngüyü içeren ve çalışırken seçen arka uç
++       Bir döngü, `jdk.incubator.vector` bulunduğunda ve yapılacak en az bir yazmaçlık
++       iş olduğunda vektör komutlarını, aksi takdirde sıralı döngüsünü çalıştırır. Süzülmüş bir şeridin
++       süpürülmesi, birikimli toplam tutan bir döngü gibi her zaman sıralı olarak çalışır.
++       Scala.js ve Scala Native'de her döngü sıralı olanıdır.
++   entry .JdkIncubatorVector   döngüleri yalnızca `jdk.incubator.vector`'ın vektör komutlarından oluşan arka uç
++       Döngüleri `--add-modules jdk.incubator.vector` olmadan başlatılmış bir JVM'de bağlanamaz
++       ve Scala.js ile Scala Native'de bir derleme hatasıdır.
++   entry .Soundness   döngüleri sıralı olan ve Vector API'den hiçbir şeyi anmayan arka uç
+
+@ 0 4 0 1954d03d80fe751815c8714fde834c7c
++ entry .simdBackends   SIMD döngüleri için arka uçların seçim paketi
++   entry .adaptiveSimd   her döngüyü JVM'de Vector API varsa onunla, yoksa sıralı olarak çalıştırır
++   entry .jdkIncubatorVector   her döngüyü, JVM'de bulunması gereken Vector API ile çalıştırır
++   entry .soundnessSimd   her döngüyü Soundness'ın kendi kodunda sıralı olarak çalıştırır
+
+@ 0 1 0 1b15f10b8c094e9b069ff1993f589b79
++ entry .Reassociation   bir döngünün float ya da double değerleri bulundukları sıradan farklı bir sırayla toplaması için izin
+
+% 1 1 0 0743596aadc1e9c30b96c54194e431b0
+
+@ 0 4 0 1ea74a30dfe696c209c31bec70f6d55f
++       Bir vektör döngüsü şeritleri birbirine eklemeden önce her şeridin öğelerini toplar; bu yüzden
++       float ya da double değerlerin toplamı, öğeleri tek tek alan bir döngünün toplamından ve
++       yazmaçları daha geniş bir makinede kendi toplamından son basamaklarda farklı
++       olabilir. Böyle bir toplam hesaplayan bir döngü yalnızca iznin kapsamda olduğu yerde derlenir.
+
+% 2 1 0 1dddef93c9a596e3077215458822c287
+
+% 3 1 0 19e416916f80e1df048165e708cc50b8
+
+% 4 1 0 1793608041364030191378bf6e90962d
+
+% 0 1 0 04d7033909c2220900baa5f3c76c16b3
+
+% 0 1 0 1306a0d8ed9b232d07868f741b2e7395
+
+% 0 1 0 170d1bbfad5dbb11180abd14f21d3dbe
+
+% 0 1 0 11a94d0cdaab90231c7746b4e16765de
+
+% 1 1 0 1538a5b659233d28056dd6a8d4efe355
+
+@ 0 2 0 1d92540323c1d8fa03cb8baefb7c27c2
++ entry .simdPermits   SIMD döngüleri için izinlerin seçim paketi
++   entry .permitReassociation   float ya da double değerleri kendilerine özgü bir sırayla toplayan döngülere izin verir
+
+@ 0 4 0 177ae6d08d1974841aa552908faf40ab
++ entry .Engine   JVM'nin Vector API'sinin döngülerin kullanımı için orada olup olmadığı
++   entry .vectorized   `jdk.incubator.vector`'ın yüklenip yüklenemediği: Scala.js ve Scala Native'de her zaman `false`
++       İlk döngü çalıştığında bir kez sorulur. `Adaptive` arka ucu için derlenmiş bir döngü,
++       bu değer `true` ise vektör komutlarını, aksi takdirde sıralı döngüsünü çalıştırır.
+
+@ 0 1 0 08a9beb55b0afa540715a8dc3e43aea3
++ entry .Vectors   bir döngünün vektör çekirdeğinin üreticisi, makro için
+
+% 1 1 0 1dffcea9f30e61cb1fd2d97f07b3560b
+
+@ 0 1 0 194a909025762feb062326c31f319acc
++ entry .internal   bağlayıcıların makro için bıraktığı işaretçilerin yeri
+
+% 1 1 0 00822007f5c9c8de1fe0bcf11bf7c92c
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 7 0 0d476652c4de7a50179f05f839954fcf
++       Doğrudan kullanım için değildir: `Scope` içteki bir `simd`'i en dıştakinden ayırt eder, `bound` içteki
++       bir `simd`'in genişlediği şeydir, `Kernel` ise bir vektör çekirdeğinin derlendiği sınıftır; böylece
++       bir döngü içeren bir sınıf Vector API olmadan da yüklenir. `Stage`, `Duct.simd`'in oluşturduğu
++       kanal, `Loop` ise onun döngüsüdür. `Window`, ödünç verilmiş bir `Region` ya da `Slate` ile
++       aralığıdır; `region.simd(range)` ve `slate.simd(space)` bunu döngüleri
++       çalıştığı sürece oluşturur: `Reading`'i `Vectorizable`, `Writing`'i ise
++       aynı zamanda `Updatable`'dır.
+
+@ 0 1 0 06409c04b16667281429734155439dae
++ entry .protointernal   iç içe `simd` lambdalarını okuyup döngülerini üreten makro
+
+% 1 1 0 0d2413e3c26662311b8693a29bb717b7

@@ -1,0 +1,41 @@
+jiku 2 language
+
+@ 0 1 0 19acf57ef2cd8a081c4abf146f4e6c62
++ # `↯/s.151.10` — Un bucle no tiene ningún backend para el que se pueda compilar
+
+@ 0 2 0 04e5f8a7c8a0a6300f626a5b22d20951
++ Lo lanza en tiempo de compilación la macro `simd` de Phalanx cuando el `SimdBackend` del ámbito no
++ es uno que pueda decidir el código del bucle.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Causa
+
+@ 0 5 0 189109b988f8b3630f618dcced1a2e2e
++ Un bucle se compila allí donde se escribe, para el backend que está en el ámbito en ese punto, así que el
++ backend debe ser, por su tipo, uno de los tres de `simdBackends`: un parámetro `using` de tipo
++ `SimdBackend` solo se conoce cuando el bucle se ejecuta. Además, `simdBackends.jdkIncubatorVector`
++ genera únicamente las instrucciones vectoriales de la JVM, así que no puede ser el backend de un bucle
++ compilado para Scala.js o Scala Native.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## Mensaje de ejemplo
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 07aac19f82a6bbe813ab0a6b6cdab616
+
+% 1 1 0 1de0e666adf48db60c1fa07d38471011
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Solución
+
+@ 0 3 0 1d6aba8393c0418a162200edc0107c2c
++ Importa `simdBackends.adaptiveSimd`, `simdBackends.jdkIncubatorVector` o
++ `simdBackends.soundnessSimd` allí donde se escribe el bucle; en Scala.js y Scala Native, el
++ primero o el último.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Véase también
+
+@ 0 1 0 04cc89feef81754b0197b65f5a9bc51e
++ - Código fuente: `lib/phalanx/src/core/phalanx.protointernal.scala`

@@ -1,0 +1,46 @@
+jiku 2 language
+
+@ 0 1 0 1c18272d96936f240f347ca767fe6050
++ # `↯/s.151.12` — Uma coleção não pode ser pega em grupos dessa forma
+
+@ 0 2 0 114208853a0041b015c79063016db17a
++ Lançado em tempo de compilação pela macro `simd` do Phalanx quando `every`, `littleEndian` ou `bigEndian`
++ pede algo que um laço não pode dar.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Causa
+
+@ 0 10 0 07725effbcfb41910997fdbac9f2c286
++ Um laço que pega uma coleção em grupos tem vários de seus elementos em cada posição.
++ `every` nomeia um de cada grupo, e `littleEndian` e `bigEndian` pegam os bytes de cada
++ grupo como um elemento de outro tipo. O código de um laço assim depende do tamanho de um grupo
++ e do lugar de um elemento nele, então ambos são números escritos no laço: um tamanho de 2
++ a 8, e um lugar menor que o tamanho. Uma coleção é pega em grupos de um único tamanho.
++ Sua lane, então, não tem um único elemento em uma posição, de modo que é lida, e gravada, apenas como
++ um de cada grupo ou como seus bytes, e não tem vizinhos. Só os elementos de uma coleção
++ são pegos em grupos, e não um valor feito a partir deles. Só uma coleção de bytes é pega como
++ elementos de outro tipo, que tenha mais de um byte. E um laço grava em uma coleção
++ como um de cada grupo, ou como os bytes de elementos de outro tipo, e não das duas formas.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## Mensagem de exemplo
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 0c5e2ab96d4d6d460d2f41dac72c4d69
+
+% 1 1 0 0a4797a33e02c4be1bef71f914f4c243
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Resolução
+
+@ 0 3 0 0aa1d70267cf067c11bf4d12c8346e5f
++ Escreva o tamanho do grupo e o lugar nele como números; use um único tamanho para uma coleção
++ em todo o seu laço; e leia sua lane apenas por meio de `every`, `littleEndian` ou `bigEndian`.
++ Para usar também os elementos um por vez, leve a coleção para um segundo laço.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Veja também
+
+@ 0 1 0 04cc89feef81754b0197b65f5a9bc51e
++ - Código-fonte: `lib/phalanx/src/core/phalanx.protointernal.scala`

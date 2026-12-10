@@ -1,0 +1,39 @@
+jiku 2 language
+
+@ 0 1 0 0d9bfa9555f9abf41ce12c7fc6e05768
++ # `↯/s.151.7` — On demande à une source qui arrive par parties plus qu'elle ne peut donner
+
+@ 0 2 0 07253be053f39a8c18aa112302c06bbb
++ Levée à la compilation par la macro `simd` de Phalanx lorsqu'une boucle sur un curseur ou un flux
++ a besoin que tous ses éléments soient présents.
+
+% 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
+
+@ 0 5 0 1d1f626c91f1b78019b8d4bdcf9bb354
++ Un curseur ou un flux prête une partie à la fois. Une boucle sur l'un d'eux n'a donc pas d'autre
++ collection, puisque les parties de deux d'entre elles ne coïncideraient pas ; elle ne peut pas produire de tableau avec `sweep`,
++ `positions` ou `bitmap`, dont la longueur n'est pas connue avant que la source soit épuisée ; et ses
++ éléments n'ont pas de voisins à lire et ne sont pas pris par groupes, puisqu'un voisin, ou le
++ reste d'un groupe, peut se trouver dans une partie déjà passée ou pas encore arrivée.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## Exemple de message
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 0023134c6822be0b1ce27e059757fc03
+
+% 1 1 0 0ba08ea7e826145b0352520e93dcf0b0
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Résolution
+
+@ 0 2 0 0ac98b606708c14f0a71b9c3908fe0f0
++ Réduisez ou parcourez la source seule. Pour faire davantage, lisez-la d'abord dans un tableau, ou prenez la
++ fenêtre qu'elle prête avec `region.simd(range)`.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Voir aussi
+
+@ 0 1 0 04cc89feef81754b0197b65f5a9bc51e
++ - Source : `lib/phalanx/src/core/phalanx.protointernal.scala`

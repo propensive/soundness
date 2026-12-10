@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 4 0 127b79c914905f431b38aac01442e39c
++ BLAKE3 divide su entrada en fragmentos de un kilobyte, que se comprimen de forma independiente y luego
++ se combinan, así que muchos fragmentos pueden comprimirse a la vez con instrucciones vectoriales, un fragmento
++ en cada carril. Eso solo compensa con una entrada de varios fragmentos, así que se elige con una importación allí donde
++ se calcula el hash:
+
+% 2 1 0 0344eb96ec0973621a3fd3de070ee479
+
+% 0 1 0 1a0a5dcbe6cff8bc0a582fe6cf09f6f5
+
+% 1 1 0 1c9ecccb1791675f13cc1acceb35e38a
+
+@ 0 3 0 0b6b695ab9954cc6085f4b7f2f1989e6
++ Con ella, los fragmentos completos de una entrada larga se comprimen juntos, dieciséis o más cada vez,
++ mientras que una entrada corta se procesa como antes. El resumen es idéntico. Los vectores solo se usan en
++ una JVM iniciada con `--add-modules jdk.incubator.vector`.

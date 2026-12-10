@@ -1,0 +1,40 @@
+jiku 2 language
+
+@ 0 1 0 0e0eee02830cb9991ef538dcfd104bab
++ # `↯/s.151.3` — Un opérande ne convient pas aux voies de sa boucle
+
+@ 0 2 0 13833e5f9426d7390e49b6059aa0bab4
++ Levée à la compilation par la macro `simd` de Phalanx lorsqu'une valeur venue de l'extérieur d'une
++ boucle ne peut pas être un élément des voies de la boucle.
+
+% 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
+
+@ 0 6 0 1439729d38b5b48e1594d5b2e3f799f3
++ Une valeur qui ne dépend d'aucune voie est évaluée une fois et est la même pour chaque élément ;
++ elle doit donc être une valeur du type des voies. Un littéral est converti s'il tient : un nombre trop
++ grand pour le type, ou un nombre à virgule dans une boucle sur des nombres entiers, ne tient pas.
++ Tout le reste doit déjà être de ce type. Le nombre de places dont une voie est décalée est
++ écrit dans la boucle, et est inférieur à la largeur d'un élément ; et la table dans laquelle une voie
++ est recherchée est la même pour chaque élément.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## Exemple de message
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 0e389739f4d35b861f2ad7d001b637c8
+
+% 1 1 0 0070741804a2bd1e0bf45b5ce71b8e4b
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Résolution
+
+@ 0 2 0 10a7f2766807e98e1b7c45180bf215b0
++ Utilisez un littéral qui tient dans le type des éléments, ou convertissez la valeur dans ce type avant la
++ boucle.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Voir aussi
+
+@ 0 1 0 04cc89feef81754b0197b65f5a9bc51e
++ - Source : `lib/phalanx/src/core/phalanx.protointernal.scala`

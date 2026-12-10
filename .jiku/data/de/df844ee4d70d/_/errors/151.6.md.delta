@@ -1,0 +1,38 @@
+jiku 2 language
+
+@ 0 1 0 0ef6667c4f01590b19ed8e0c647f5f04
++ # `↯/s.151.6` — Eine Schleife liefert kein Ergebnis, das sie liefern kann
+
+@ 0 2 0 06d8ab5ca02c6dd60768709209ef5436
++ Wird zur Kompilierzeit vom Makro `simd` von Phalanx ausgelöst, wenn das, was das Lambda einer Schleife liefert,
++ weder eine Reduktion noch ein Tupel von Reduktionen noch ein einzelnes Array ist.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Ursache
+
+@ 0 3 0 1ac35582f41ccb5f1c404d9b3c74b8a5
++ Jedes Element eines Tupels, das eine Schleife liefert, muss eine Reduktion sein. `sweep`, `positions` und
++ `bitmap` erzeugen ein Array und können nur das Ganze dessen sein, was eine Schleife liefert. Eine gefilterte Lane wird reduziert,
++ gesweept oder gespeichert und ist kein Operand von etwas anderem.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## Beispielmeldung
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 01d9712c7c3a1ce315c2f391c8c2e975
+
+% 1 1 0 06d213fc96411c9b0f55f85b24cb69a1
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Behebung
+
+@ 0 2 0 03d8c063249ff2a706cc02c18ae9ad16
++ Liefern Sie eine Reduktion, ein Tupel von Reduktionen oder ein einzelnes `sweep` oder `positions`. Um eine gefilterte
++ Lane in Arithmetik zu verwenden, rechnen Sie zuerst und filtern dann das Ergebnis.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Siehe auch
+
+@ 0 1 0 04cc89feef81754b0197b65f5a9bc51e
++ - Quelle: `lib/phalanx/src/core/phalanx.protointernal.scala`

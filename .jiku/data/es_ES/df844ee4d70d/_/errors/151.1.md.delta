@@ -1,0 +1,40 @@
+jiku 2 language
+
+@ 0 1 0 177ec5e3cd1951ba158e9a6f7feef606
++ # `↯/s.151.1` — El cuerpo de un bucle no se puede compilar en un bucle sobre carriles
+
+@ 0 2 0 08b0a3737b0cce8c0b0825e70b10b594
++ Lo lanza en tiempo de compilación la macro `simd` de Phalanx cuando el cuerpo de un bucle contiene
++ algo que no forma parte del vocabulario de los carriles.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Causa
+
+@ 0 5 0 05c90c46d4602c77044627a5299cd74d
++ La lambda de un bucle nunca se ejecuta: se lee y se compila en instrucciones vectoriales. Por eso
++ solo puede contener lo que tiene instrucción: los operadores de un carril y de una condición, un `if`
++ que elige entre dos carriles o protege un almacenamiento, un `val` que nombra un carril intermedio,
++ un almacenamiento y las reducciones. Una llamada a cualquier otro método de un carril, una sentencia
++ que no sea un almacenamiento o una definición que no sea un `val` no se pueden leer.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## Mensaje de ejemplo
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 0147683ef1eb814c19fffaab6e5755d6
+
+% 1 1 0 00eac086f931f10005ed6c5b776a04e7
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Solución
+
+@ 0 2 0 0bad118b01f9770315789b245d3df1d4
++ Escribe el cuerpo solo con las operaciones de `Lane` y `Mask`. Un valor que no depende
++ de un carril puede ser cualquier expresión, y se evalúa una sola vez, antes del bucle.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Véase también
+
+@ 0 1 0 04cc89feef81754b0197b65f5a9bc51e
++ - Código fuente: `lib/phalanx/src/core/phalanx.protointernal.scala`

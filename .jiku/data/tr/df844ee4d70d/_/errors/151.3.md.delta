@@ -1,0 +1,41 @@
+jiku 2 language
+
+@ 0 1 0 0e0eee02830cb9991ef538dcfd104bab
++ # `↯/s.151.3` — Bir işlenen, döngüsünün şeritlerine uymuyor
+
+@ 0 2 0 13833e5f9426d7390e49b6059aa0bab4
++ Phalanx'ın `simd` makrosu tarafından, döngünün dışından gelen bir değer döngünün şeritlerinin
++ bir öğesi olamadığında derleme zamanında bildirilir.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Neden
+
+@ 0 6 0 1439729d38b5b48e1594d5b2e3f799f3
++ Bir şeride bağlı olmayan bir değer bir kez değerlendirilir ve her öğe için aynıdır,
++ bu yüzden şeritlerin türünden bir değer olmalıdır. Bir literal, sığıyorsa bu türe dönüştürülür: tür için
++ fazla büyük bir sayı ya da tam sayılar üzerindeki bir döngüde kesirli bir sayı sığmaz.
++ Başka her şey zaten o türden olmalıdır. Bir şeridin kaydırıldığı basamak sayısı döngüde
++ yazılıdır ve bir öğenin genişliğinden küçüktür; bir şeridin içinde arandığı tablo da
++ her öğe için aynıdır.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## Örnek ileti
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 0e389739f4d35b861f2ad7d001b637c8
+
+% 1 1 0 0070741804a2bd1e0bf45b5ce71b8e4b
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Çözüm
+
+@ 0 2 0 10a7f2766807e98e1b7c45180bf215b0
++ Öğelerin türüne sığan bir literal kullanın ya da değeri döngüden önce o türe
++ dönüştürün.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Ayrıca bakınız
+
+@ 0 1 0 04cc89feef81754b0197b65f5a9bc51e
++ - Kaynak: `lib/phalanx/src/core/phalanx.protointernal.scala`

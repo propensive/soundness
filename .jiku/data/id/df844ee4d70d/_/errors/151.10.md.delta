@@ -1,0 +1,41 @@
+jiku 2 language
+
+@ 0 1 0 19acf57ef2cd8a081c4abf146f4e6c62
++ # `↯/s.151.10` — Loop tidak memiliki backend yang dapat menjadi sasaran kompilasinya
+
+@ 0 2 0 04e5f8a7c8a0a6300f626a5b22d20951
++ Dimunculkan pada waktu kompilasi oleh makro `simd` milik Phalanx ketika `SimdBackend` dalam cakupan bukan
++ backend yang dapat menentukan kode loop tersebut.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Penyebab
+
+@ 0 5 0 189109b988f8b3630f618dcced1a2e2e
++ Loop dikompilasi di tempat ia ditulis, untuk backend yang ada dalam cakupan di sana, sehingga
++ backend itu harus salah satu dari tiga backend di `simdBackends`, menurut tipenya: parameter `using` bertipe
++ `SimdBackend` baru diketahui saat loop berjalan. Lagi pula, `simdBackends.jdkIncubatorVector`
++ hanya menghasilkan instruksi vektor JVM, sehingga tidak dapat menjadi backend loop yang
++ dikompilasi untuk Scala.js atau Scala Native.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## Contoh pesan
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 07aac19f82a6bbe813ab0a6b6cdab616
+
+% 1 1 0 1de0e666adf48db60c1fa07d38471011
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Penyelesaian
+
+@ 0 3 0 1d6aba8393c0418a162200edc0107c2c
++ Impor salah satu dari `simdBackends.adaptiveSimd`, `simdBackends.jdkIncubatorVector`, dan
++ `simdBackends.soundnessSimd` di tempat loop ditulis; di Scala.js dan Scala Native, salah satu dari
++ yang pertama dan yang terakhir.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Lihat juga
+
+@ 0 1 0 04cc89feef81754b0197b65f5a9bc51e
++ - Sumber: `lib/phalanx/src/core/phalanx.protointernal.scala`

@@ -1,0 +1,141 @@
+jiku 2 language
+
+@ 0 77 0 1994d5f7b91ae3cd0663c7835d42c3ba
++   entry .Operand   ciò che può stare a destra di un operatore: una corsia, o un numero che è lo stesso per ogni elemento
++   entry #+   la somma di due corsie, elemento per elemento, che si avvolge all'ampiezza dell'elemento
++   entry #-   la differenza di due corsie, elemento per elemento, che si avvolge all'ampiezza dell'elemento
++   entry #*   il prodotto di due corsie, elemento per elemento, che si avvolge all'ampiezza dell'elemento
++   entry #/   il quoziente di due corsie di float o double, elemento per elemento
++   entry #&   la congiunzione bit a bit di due corsie di interi
++   entry #|   la disgiunzione bit a bit di due corsie di interi
++   entry #^   la disgiunzione esclusiva bit a bit di due corsie di interi
++   entry #<<   ogni elemento con i bit spostati verso l'alto di un certo numero di posizioni
++       Il numero di posizioni è scritto nel ciclo, ed è minore dell'ampiezza di un elemento.
++       Le corsie di float e double non hanno scorrimenti.
++   entry #>>   ogni elemento con i bit spostati verso il basso di un certo numero di posizioni, conservando il segno
++   entry #>>>   ogni elemento con i bit spostati verso il basso di un certo numero di posizioni, riempiendo di zeri
++   entry #rotateLeft   ogni elemento con i bit spostati verso l'alto di un certo numero di posizioni, e quelli usciti in cima che rientrano dal fondo
++       Il numero di posizioni è scritto nel ciclo, ed è minore dell'ampiezza di un elemento.
++       Un byte o uno short ruota entro la propria ampiezza. Le corsie di float e double non
++       ruotano. Hash come BLAKE3 mescolano le loro parole con rotazioni.
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       val words = Array[Int](1, 2, 3)
++
++       words.simd(_.rotateRight(1).sweep)   // -2147483648, 1, -2147483647
++       ```
++   entry #rotateRight   ogni elemento con i bit spostati verso il basso di un certo numero di posizioni, e quelli usciti dal fondo che rientrano in cima
++   entry #unary_-   la negazione di ciascun elemento
++   entry #unary_~   il complemento bit a bit di ciascun elemento
++   entry #min   il minore di due elementi, elemento per elemento
++       Un elemento di un tipo senza segno si confronta come il numero che rappresenta. L'altro
++       operando è una corsia o un valore che è lo stesso per ogni elemento, come per `#+`.
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       val readings = Array.tabulate(1000)(index => (index*7919)%1000)
++
++       readings.simd(x => x.max(100).min(900).sweep)   // each reading held between 100 and 900
++       ```
++   entry #max   il maggiore di due elementi, elemento per elemento
++   entry #abs   la grandezza di ciascun elemento, senza il segno
++       Il numero più negativo di un tipo non ha un corrispondente positivo della stessa ampiezza, ed è la
++       propria grandezza, come lo tratta `Math.abs`. Un elemento di un tipo senza segno è la propria grandezza, quindi una
++       corsia di questi non ha `abs`.
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       Array[Byte](-128, -5, 7).simd(_.abs.sweep)   // -128, 5, 7
++       ```
++   entry #saturatingAdd   la somma di due corsie di interi, bloccata all'elemento minimo o massimo del tipo invece di avvolgersi
++       Un elemento di un tipo senza segno resta tra zero e il suo massimo. Le corsie di float
++       e double non hanno aritmetica a saturazione.
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       Array[Byte](100, -100, 20).simd(x => x.saturatingAdd(x).sweep)   // 127, -128, 40
++       ```
++   entry #saturatingSubtract   la differenza di due corsie di interi, bloccata all'elemento minimo o massimo del tipo invece di avvolgersi
++   entry #==   la condizione che un elemento sia uguale a un altro
++   entry #!=   la condizione che un elemento sia diverso da un altro
++   entry #<   la condizione che un elemento sia minore di un altro
++   entry #<=   la condizione che un elemento non sia maggiore di un altro
++   entry #>   la condizione che un elemento sia maggiore di un altro
++   entry #>=   la condizione che un elemento non sia minore di un altro
++   entry #byte   la corsia di byte che ciascun elemento è in quanto byte
++       Un ciclo lavora in un solo tipo, e una conversione è il modo in cui una collezione di un altro vi
++       partecipa. Un elemento, un vicino o un indice si converte mentre viene caricato, e ciò che un ciclo
++       scrive si converte mentre viene scritto in una collezione di un altro tipo; un'espressione
++       a metà di un ciclo no. La conversione è quella propria del primitivo: un intero
++       troppo grande per il tipo perde i bit più alti, e una parte frazionaria viene troncata. Un elemento di
++       un tipo senza segno si converte come il numero che rappresenta.
+
+@ 0 7 0 13cf069ec0f06abd0094be1dd806276a
++   entry #bigEndian   la corsia degli elementi di un altro tipo che formano i byte di una collezione, con il byte più significativo per primo
++   entry #lookup   ciò che una tabella ha per ciascun elemento: la voce indicata dai suoi quattro bit meno significativi
++       La tabella ha sedici voci; una con meno voci vale zero oltre la fine. È la stessa
++       per ogni elemento, e solo una corsia di byte si cerca in una tabella. `x.lookup(table, bits)` cerca
++       invece in una tabella di `2^bits` voci, numerate dai `bits` bit meno significativi dell'elemento: un
++       numero da uno a sei scritto nel ciclo, quindi in una tabella di sessantaquattro voci, come le
++       cifre di Base64, si cerca con `x.lookup(alphabet, 6)`.
+
+% 0 1 0 09f423af1119413a0d0b6b332939d36f
+
+% 0 1 0 02101b1f0eb577910f1f273b8ab97585
+
+% 0 1 0 0e5f6c8d540025bb0f1a4b15a48ea25c
+
+@ 0 6 0 0098b1d3e380c11011abdac930121c76
++   entry #filter   la corsia dei soli elementi che soddisfano una condizione
++       Una corsia filtrata si riduce, si raccoglie con `sweep` o si scrive, e non è un operando. I suoi `#total`,
++       `#minimum`, `#maximum`, `#conjunction`, `#disjunction` ed `#exclusion` si calcolano sui
++       soli elementi presenti; `#sweep` dà
++       un array di quei soli elementi, uno accanto all'altro; e scriverla significa scrivere dove
++       vale la condizione.
+
+@ 0 28 0 0069075b2c5a53b50444a02dc5a66963
++   entry #update   scrive un valore nella collezione della corsia: `x() = x + y`
++       L'elemento della collezione della corsia diventa il valore, in ogni posizione del ciclo.
++       Sotto un `if`, si scrivono solo gli elementi che soddisfano la condizione. La corsia continua
++       a rappresentare l'elemento che è stato caricato, quindi l'ordine delle istruzioni di un ciclo non
++       conta. In una corsia non si può scrivere due volte senza condizione.
++   entry #total   la somma di tutti gli elementi, che si avvolge all'ampiezza dell'elemento
++       Un totale di float o double dipende dall'ordine delle somme, che un ciclo
++       vettoriale cambia, quindi compila solo dove è importato `simdPermits.permitReassociation`.
++   entry #minimum   l'elemento minimo, o `Unset` se il ciclo non ha elementi
++   entry #maximum   l'elemento massimo, o `Unset` se il ciclo non ha elementi
++   entry #conjunction   la congiunzione bit a bit di tutti gli elementi: i bit che hanno tutti gli elementi
++       Un ciclo senza elementi dà tutti i bit impostati. Le corsie di float e double non hanno
++       riduzioni bit a bit.
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       val flags = Array[Byte](0x1f, 0x3c, 0x7e)
++
++       flags.simd(_.conjunction)   // 28, the bits which every element has
++       flags.simd(_.disjunction)   // 127, the bits which any element has
++       flags.simd(_.exclusion)     // 93, the bits which an odd number of elements have
++       ```
++   entry #disjunction   la disgiunzione bit a bit di tutti gli elementi: i bit che ha almeno un elemento, o nessuno se il ciclo non ha elementi
++   entry #exclusion   la disgiunzione esclusiva bit a bit di tutti gli elementi: i bit che ha un numero dispari di elementi, o nessuno se il ciclo non ha elementi
++   entry #sweep   i valori della corsia come un nuovo array congelato, lungo quanto il ciclo
++       Può essere solo l'intero risultato di un ciclo.
+
+@ 0 6 0 0b656bbe18de7c2e0de6e8de1f799ddd
++   entry .Detached   una collezione di byte che non deve per forza stare in un array sullo heap, letta dove si trova
++       Un `Offheap`, come un file mappato in memoria: è tutto presente in una volta, e può condividere
++       un ciclo con altre collezioni. Il ciclo lo legge tramite l'`Offheap` stesso, con istruzioni
++       vettoriali ovunque l'`Offheap` presti la propria memoria, e vi scrive se è un
++       `Holding`, che non richiede un'istanza di `Updatable`.
++   entry .offheap   byte che si trovano ovunque li tenga un `Offheap`

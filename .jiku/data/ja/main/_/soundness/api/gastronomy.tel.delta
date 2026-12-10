@@ -1,0 +1,50 @@
+jiku 2 language
+
+@ 0 27 0 170dfaef9bbe626c063e2bd53d3fcead
++   entry .hash   `blake3` を持つプロバイダーからの `Hash in Blake3`：Soundness プロバイダー
++       名前は `BLAKE3` で、HMAC 名は `HMAC-BLAKE3` だが、これを実装する JCE プロバイダーはない。
++       鍵付きの BLAKE3 は HMAC ではなく `.keyedHash` である。`Tuning.Simd` がスコープにあれば、
++       そのダイジェスト処理は長い入力のチャンクをベクトルで圧縮する。
++   entry .digestion   新しい排他的な BLAKE3 の `Digestion`。32 バイトの出力
++       `SoundnessHashing.blake3` が供給するものである。任意のウィンドウでバイト列を追加し、一度だけ `digest()` する。
++       `.hashOf`、`.keyedHash`、`.deriveKey` と同じく、`Tuning` を取る。
++   entry .Tuning   長い入力のチャンクを一つずつ圧縮するか、ベクトルで多数を一度に圧縮するか
++       既定の `Scalar` か、`import performanceTuning.simdBlake3Hashing` で選ぶ `Simd` である。
++       `Simd` では、入力の最後のバイトより前に 1 キロバイトの完全なチャンクが 16 個以上あれば、
++       それらはまとめて圧縮される。Phalanx のループの各レーンに一つずつチャンクを割り当て、順に
++       木に繋ぐ。最後のチャンクは根になりうるので、単独で圧縮される。
++       ダイジェストはどちらでも同じである。ベクトルが使われるのは
++       `--add-modules jdk.incubator.vector` を付けて起動した JVM の中だけである。
++   entry .hashOf   凍結済みのバイト配列の BLAKE3 ハッシュ。任意の出力長で
++       `Blake3.hashOf(input, length)`：通常のハッシュであり、`length` が別に指定しない限り 32 バイトである。
++       BLAKE3 の出力は拡張可能なストリームなので、長さを長くすると同じストリームのより長い接頭辞になるのであって、
++       別のハッシュになるわけではない。
++   entry .keyedHash   32 バイトの鍵のもとでの入力の鍵付き BLAKE3 ハッシュ。任意の出力長で
++       `Blake3.keyedHash(key, input, length)`：鍵がアルゴリズムの初期状態に取って代わるメッセージ認証である。
++       鍵はちょうど 32 バイトでなければならず、それ以外の長さは
++       パニック _BLAKE3 key must be 32 bytes_ になる。
++   entry .deriveKey   コンテキスト文字列と入力から鍵の素材を導出する。任意の出力長で
++       `Blake3.deriveKey(context, material, length)`：コンテキスト（`t"myapp 2026-01-01 session key"` のような、
++       一意でアプリケーション固有のテキスト）は鍵導出コンテキストモードでハッシュ化されて鍵となり、
++       そのもとで素材がハッシュ化される。そのため同じ素材から異なる目的のために導出された鍵は、
++       互いに無関係である。
+
+@ 0 1 0 1a1379b0fe18ff48067f00a6eb391851
++ entry .performanceTuning   ダイジェストを一切変えない速度のためのチューニング。それぞれ名前で import する given
+
+% 1 1 0 19201b4e83c226771ae98d3985506135
+
+@ 0 1 0 17f2c2ac696d0b760bf5489d61bf64b0
++       アンブレラで統合されたこのパッケージには、monotonous の `simdHexEncoding` もある。
+
+% 2 1 0 1f88b9f2675c43bd0737703a1207996d
+
+% 3 1 0 015d4efb3883f50214206bfb81553669
+
+% 0 1 0 1f8f1a8aaac2f0500ff6949c29bb87c1
+
+% 1 1 0 1b37065c59bc85e70334f82a3ef5f552
+
+@ 0 2 0 19df2b0a5103baff12a3cac2b824c535
++   entry .simdBlake3Hashing   `Blake3.Tuning.Simd`：長い入力のチャンクをベクトルで圧縮する
++   entry .scalarBlake3Hashing   `Blake3.Tuning.Scalar`。既定：チャンクを一つずつ順に圧縮する

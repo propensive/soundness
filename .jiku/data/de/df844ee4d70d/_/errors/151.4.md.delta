@@ -1,0 +1,46 @@
+jiku 2 language
+
+@ 0 1 0 09cc06b47891ae6217a8589ce63330ab
++ # `↯/s.151.4` — Die Lanes einer Schleife haben keinen Typ, für den sie kompiliert werden kann
+
+@ 0 3 0 001a0a8356e0d85000a1e2c302787d0e
++ Wird zur Kompilierzeit vom Makro `simd` von Phalanx ausgelöst, wenn die Elemente der Collections einer
++ Schleife einen Typ ohne Vektorinstruktionen haben, nicht alle denselben Typ haben oder eine Operation
++ erhalten, die ihr Typ nicht hat.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Ursache
+
+@ 0 9 0 13de9cb7e1d5db7a1f482449205ae25b
++ Eine Schleife wird über Lanes von Bytes, Shorts, Ints, Longs, Floats oder Doubles kompiliert oder über einen Typ,
++ der als einer davon `Broadcastable` ist. Eine Schleife arbeitet in einem Typ: Jede Lane, mit der sie
++ etwas tut, hat diesen Typ, und eine Collection eines anderen Typs nimmt teil, indem sie
++ umgewandelt wird, ein Element beim Laden, `x.int`, und was gespeichert wird, beim Speichern,
++ `x() = y.byte`. Sonst wird nichts umgewandelt. Nur Lanes von Floats und Doubles werden dividiert,
++ und nur Lanes ganzer Zahlen haben bitweise Operationen und Shifts. Nur eine Lane von Bytes wird
++ in einer Tabelle nachgeschlagen. Eine Lane von Bitmustern, etwa
++ `B8`, hat allein die bitweisen Operationen und die Gleichheit: Sie ist keine Zahl, wird also weder addiert
++ noch geordnet, summiert oder umgewandelt.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## Beispielmeldung
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 10935fe2cf660d2f0bc8221c2a24c81d
+
+% 1 1 0 1812a5e10647f8a50cdd0f418d12d203
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Behebung
+
+@ 0 3 0 1aea5656e95d638313110a07bfbeacd5
++ Wandeln Sie die Elemente jeder Collection beim Laden in den Typ um, in dem die Schleife arbeitet,
++ und was die Schleife speichert, in den Typ der Collection, in die es gespeichert wird; und verwenden Sie nur die
++ Operationen, die der Typ hat.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Siehe auch
+
+@ 0 1 0 04cc89feef81754b0197b65f5a9bc51e
++ - Quelle: `lib/phalanx/src/core/phalanx.protointernal.scala`

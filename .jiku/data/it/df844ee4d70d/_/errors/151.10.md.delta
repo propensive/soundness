@@ -1,0 +1,41 @@
+jiku 2 language
+
+@ 0 1 0 19acf57ef2cd8a081c4abf146f4e6c62
++ # `↯/s.151.10` — Un ciclo non ha un backend per cui si possa compilare
+
+@ 0 2 0 04e5f8a7c8a0a6300f626a5b22d20951
++ Sollevato in fase di compilazione dalla macro `simd` di Phalanx quando il `SimdBackend` nell'ambito non è
++ uno che possa decidere il codice del ciclo.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Causa
+
+@ 0 5 0 189109b988f8b3630f618dcced1a2e2e
++ Un ciclo si compila dove è scritto, per il backend che è nell'ambito in quel punto, quindi il
++ backend deve essere uno dei tre di `simdBackends`, in base al suo tipo: un parametro `using` di tipo
++ `SimdBackend` è noto solo quando il ciclo viene eseguito. E `simdBackends.jdkIncubatorVector`
++ genera soltanto le istruzioni vettoriali della JVM, quindi non può essere il backend di un ciclo
++ compilato per Scala.js o Scala Native.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## Messaggio di esempio
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 07aac19f82a6bbe813ab0a6b6cdab616
+
+% 1 1 0 1de0e666adf48db60c1fa07d38471011
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Soluzione
+
+@ 0 3 0 1d6aba8393c0418a162200edc0107c2c
++ Importa uno tra `simdBackends.adaptiveSimd`, `simdBackends.jdkIncubatorVector` e
++ `simdBackends.soundnessSimd` dove è scritto il ciclo; su Scala.js e Scala Native, uno tra
++ il primo e l'ultimo.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Vedi anche
+
+@ 0 1 0 04cc89feef81754b0197b65f5a9bc51e
++ - Sorgente: `lib/phalanx/src/core/phalanx.protointernal.scala`

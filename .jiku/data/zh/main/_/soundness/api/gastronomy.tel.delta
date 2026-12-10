@@ -1,0 +1,50 @@
+jiku 2 language
+
+@ 0 27 0 170dfaef9bbe626c063e2bd53d3fcead
++   entry .hash   `Hash in Blake3`，来自具有 `blake3` 的提供者：即 Soundness 提供者
++       名为 `BLAKE3`，HMAC 名称为 `HMAC-BLAKE3`，但没有任何 JCE 提供者实现它；
++       带密钥的 BLAKE3 是 `.keyedHash`，而不是 HMAC。作用域中有 `Tuning.Simd` 时，它的摘要计算
++       会以向量方式压缩长输入的块。
++   entry .digestion   一个新的、独占的 BLAKE3 `Digestion`，输出 32 字节
++       即 `SoundnessHashing.blake3` 所提供的东西：以任意窗口追加字节，并调用一次 `digest()`。
++       它接受一个 `Tuning`，`.hashOf`、`.keyedHash` 和 `.deriveKey` 也是如此。
++   entry .Tuning   长输入的块是逐个压缩，还是以向量方式一次压缩许多
++       `Scalar` 为默认值，`Simd` 则通过 `import performanceTuning.simdBlake3Hashing` 选择。
++       使用 `Simd` 时，只要输入的最后一个字节之前有十六个或更多完整的一千字节块，
++       它们就会一起压缩，每块占 Phalanx 循环的一个通道，再按顺序
++       并入树中；最后一块可能是根，单独压缩。无论哪种方式，
++       摘要都相同。只有在以
++       `--add-modules jdk.incubator.vector` 启动的 JVM 中才会用到向量。
++   entry .hashOf   冻结字节数组的 BLAKE3 哈希，可采用任意输出长度
++       `Blake3.hashOf(input, length)`：普通哈希，除非 `length` 另有指定，否则为 32 字节。
++       BLAKE3 的输出是一个可扩展的流，因此更长的长度是
++       同一个流更长的前缀，而不是另一个哈希。
++   entry .keyedHash   输入在 32 字节密钥下的带密钥 BLAKE3 哈希，可采用任意输出长度
++       `Blake3.keyedHash(key, input, length)`：消息认证，其中密钥取代
++       算法的初始状态。密钥必须正好是 32 字节；任何其他长度都会引发
++       panic，即 _BLAKE3 key must be 32 bytes_。
++   entry .deriveKey   从上下文字符串和输入派生密钥材料，可采用任意输出长度
++       `Blake3.deriveKey(context, material, length)`：上下文（一段唯一的、特定于应用的
++       文本，例如 `t"myapp 2026-01-01 session key"`）以派生密钥上下文模式进行哈希，
++       得到一个密钥，然后在该密钥下对材料进行哈希，因此从同一材料为不同目的
++       派生的密钥互不相关。
+
+@ 0 1 0 1a1379b0fe18ff48067f00a6eb391851
++ entry .performanceTuning   不改变任何摘要的速度调优，每一项都是按名称导入的 given
+
+% 1 1 0 19201b4e83c226771ae98d3985506135
+
+@ 0 1 0 17f2c2ac696d0b760bf5489d61bf64b0
++       同一个包在总括包中合并后，还包含 monotonous 的 `simdHexEncoding`。
+
+% 2 1 0 1f88b9f2675c43bd0737703a1207996d
+
+% 3 1 0 015d4efb3883f50214206bfb81553669
+
+% 0 1 0 1f8f1a8aaac2f0500ff6949c29bb87c1
+
+% 1 1 0 1b37065c59bc85e70334f82a3ef5f552
+
+@ 0 2 0 19df2b0a5103baff12a3cac2b824c535
++   entry .simdBlake3Hashing   `Blake3.Tuning.Simd`：长输入的块以向量方式压缩
++   entry .scalarBlake3Hashing   `Blake3.Tuning.Scalar`，默认值：逐块压缩

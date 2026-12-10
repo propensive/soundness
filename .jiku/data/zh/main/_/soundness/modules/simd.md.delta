@@ -1,0 +1,101 @@
+jiku 2 language
+
+% 0 1 0 1354529986ab15d905ce6767f3073d55
+
+% 0 1 0 0ab81f49072ea1071bd23ec0be74413a
+
+@ 0 3 0 152c16122ecd2a110874f263c284e7eb
++ `conjunction`、`disjunction` 和 `exclusion` 逐位归约整数的通道：分别得到
++ 每个元素都有的位、任一元素有的位，以及有奇数个元素具有的位。对每个字节
++ 求异或得到的校验和就是其中之一：
+
+% 2 1 0 1954ca788098d15f18f6ad5dee46e594
+
+% 0 1 0 1a5e4c0f93d8d25c08df9b60a95a32b7
+
+% 1 1 0 159cb876de046099067923d98c3f32be
+
+@ 0 1 0 10505bb4a10bcd4514d19beaa569739c
++ 没有元素的循环，`conjunction` 给出所有位都置位的值，另外两者则不置任何位。
+
+% 0 1 0 02cb4802e75f55a91b9dea5a2adeea0f
+
+@ 0 4 0 1cefbd5622dbe1901ea158e04887baf0
++ `min` 和 `max` 按该类型自身的顺序逐元素地在两个通道之间选取，因此
++ 两者合用可以把每个元素限定在两个界限之间；`abs` 是有符号类型每个元素的
++ 绝对值。`saturatingAdd` 和 `saturatingSubtract` 是整数的和与差，
++ 在 `+` 和 `-` 会回绕的地方，限定在该类型的最小或最大元素上：
+
+% 2 1 0 1be68388a6caa55a04d7750d421c5304
+
+% 0 1 0 1fe094813a5d203d093a54a4e07ebd01
+
+% 0 1 0 1305c4865dc7f919093ec98f9b6ed179
+
+% 1 1 0 15d05cbf00f99de410997c3483082601
+
+@ 0 2 0 1871d6e6f2b524f00930b6f7c5688f5f
++ 一种类型中最小的负数在同样宽度下没有对应的正数，因此 `abs` 让它保持
++ 原样，`Math.abs` 也是如此。
+
+@ 0 5 0 17ad6aa1cc8197d1137b0b722e8a861f
++ 整数通道中每个元素的位由 `<<`、`>>` 和 `>>>` 移动，与
++ `Int` 的位一样：分别是左移；保留符号的右移；以及以零填充的右移。`rotateLeft` 和
++ `rotateRight` 循环移动它们，从一端移出的位从另一端移回，这正是
++ 哈希的混合步骤所需要的。移动的位数写在循环中，并且小于
++ 元素的宽度；byte 或 short 在其自身宽度内循环移位。
+
+@ 0 3 0 1dc0ef3bb41a8e36115fa9c37c7aa8a0
++ `lookup(table, bits)` 在更大的表中查找，表有 `2^bits` 个条目，以元素的低
++ `bits` 位编号：`bits` 是一到六之间的数，写在循环中。有
++ 六十四个条目的表，例如 Base64 的数字，需要六位：
+
+% 2 1 0 075c8bbc7c0f1de91247c719fea8f3e7
+
+% 0 1 0 068abeda61d598921ec1f30a74b7a3db
+
+% 0 1 0 1ade52124132d7f604d839def247fad3
+
+% 0 1 0 1406b19dc4700aaa1cc28200c254fadb
+
+% 1 1 0 1d4f9c860390909e17e8cfea20a2758a
+
+@ 0 2 0 053afdccf4cd02dd003c31cc0d760fec
++ 有十六个条目的表只需一条指令。更大的表在向量有十六个通道的机器上
++ 一次从十六个条目中选取，代价约为两倍。
+
+% 0 1 0 1c08e69f8a2b1a0d099258d38fb5571b
+
+% 0 1 0 1c5dcca819f0cd0a188b3894a928511b
+
+@ 0 30 0 009e7f46534166780aa0fdc9712d4b08
++ column  操作
++ column  作用于
++ column  得到
++ row  `+`, `-`, `*`, 一元 `-`  通道  一个通道，按元素的宽度回绕
++ row  `/`  float 或 double 的通道  一个通道
++ row  `&`, `|`, `^`, `~`  整数的通道  一个通道
++ row  `<<`, `>>`, `>>>`, `rotateLeft`, `rotateRight`  整数的通道和位数  一个通道
++ row  `min`, `max`  通道  一个通道，逐元素选取
++ row  `abs`  有符号类型的通道  一个通道
++ row  `saturatingAdd`, `saturatingSubtract`  整数的通道  一个通道，限定在该类型的界限之内
++ row  `==`, `!=`, `<`, `<=`, `>`, `>=`  通道  一个条件
++ row  `&&`, `||`, `!`  条件  一个条件
++ row  `if`…`then`…`else`  一个条件和两个通道  一个通道，逐元素选取
++ row  `byte`, `short`, `int`, `long`, `float`, `double`  加载时的元素，或要写入的内容  该类型的通道
++ row  `index`  一个通道  其各元素位置的通道
++ row  `earlier`, `later`  一个元素和一个距离  其相邻元素的通道
++ row  `every`  一个元素、组的大小以及在组中的位置  由每组中的一个元素构成的通道
++ row  `littleEndian`, `bigEndian`  byte 集合的一个元素  由这些字节构成的另一种类型的元素的通道
++ row  `lookup`  byte 通道、一张表，以及可选的位数  表中条目的通道
++ row  `totals`  一个通道  其累计和的通道
++ row  `filter`  一个通道和一个条件  满足该条件的元素的通道
++ row  `total`  一个通道  一个元素
++ row  `conjunction`, `disjunction`, `exclusion`  整数的通道  一个元素
++ row  `minimum`, `maximum`  一个通道  一个可选的元素
++ row  `sweep`  一个通道  一个新的冻结数组
++ row  `count`  一个条件  一个 `Int`
++ row  `exists`, `all`  一个条件  一个 `Boolean`
++ row  `first`, `last`  一个条件  一个可选的 `Ordinal`
++ row  `positions`  一个条件  一个由 `Ordinal` 组成的新冻结数组
++ row  `bitmap`  一个条件  一个由 `B64` 组成的新冻结数组

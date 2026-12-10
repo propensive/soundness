@@ -1,0 +1,804 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 05e889b51e25976409796c10af1bd431
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 18966f7cd82ba4c01a73a7cc29c61e05
++ info   SIMD-Schleifen über Collections, als Lambdas geschrieben und zu Vektorinstruktionen kompiliert
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 5 0 01e41d3e9ea8cda20da6849415e3d2b0
++     _Phalanx_ kompiliert eine Schleife über eine oder mehrere Collections zu SIMD-Instruktionen. Die Schleife wird
++     als Lambda über ein Element jeder Collection geschrieben, eine `Lane`, und das Lambda wird
++     von einem Makro gelesen: Es wird nie ausgeführt. Jede Operation auf einer Lane wird zu einer Instruktion der
++     Vector API der JVM, `jdk.incubator.vector`, die bei jedem Schritt auf ein ganzes Register von Elementen
++     angewendet wird.
+
+% 2 1 0 0e41d657cc91d9911d6f309fd4a96be3
+
+% 3 1 0 1b9551eccd44979d17dbbc989603f5e5
+
+% 4 1 0 1a1fb8cd0ee0f41e09ea6400820bba83
+
+% 5 1 0 0e2781cbab2ce10d17ae2b6d205ac2e1
+
+% 0 1 0 1379f4dbe3e7bbaf16da8223808ce162
+
+% 0 1 0 116240d1f228aa3313cecaf5c63a0bdd
+
+% 0 1 0 1926208f74cac9b70dd98d2912e200a1
+
+% 1 1 0 1de1b1cd406a733304d66d0d52457777
+
+@ 0 3 0 0be6299c074c51280fa5c66150518df2
++     Ein `simd` im Lambda eines anderen fügt seine Collection derselben Schleife hinzu, und `x() = value`
++     speichert in die Collection einer Lane. Welche Collections eine Schleife beschreibt, wird aus ihrem Rumpf gelesen,
++     und nur diese müssen exklusiv sein:
+
+% 2 1 0 0d7a9add9dca49d1198cb3190b3c4d93
+
+% 3 1 0 09255f65135dca7c1a2d48699c26ffc3
+
+% 1 1 0 0ebb36858022482d0ca3365d6f71e091
+
+% 0 1 0 07b4e91d250760f019be46acf058c300
+
+% 0 1 0 06fb717305947ac20c09f884990d7d24
+
+% 0 1 0 141dab621b70139d14bffe0cc33be467
+
+% 0 1 0 1a7b5131c48ff1e91a768f20d8aacb1b
+
+% 0 1 0 18aa9ceb9cb81d611c5a72ec2a003db5
+
+% 0 1 0 146e468b21c59bdb0d6d85d8021f644f
+
+% 0 1 0 09fbc92d278f356b0fceb8ec9bb7c278
+
+% 1 1 0 196462ddaa7bac9a02934e9b8a297813
+
+@ 0 3 0 0f3ff11732e1902208d7de8ffe388a2f
++     Auch ein Cursor oder ein Stream kann die Quelle einer Schleife sein: Die Schleife läuft über seine Nachfüllungen,
++     und eine, die nur sucht, lässt die Quelle bei dem gefundenen Element stehen. `Duct.simd` erzeugt
++     aus einem Lambda eine Stufe eines Streams.
+
+% 2 1 0 182d6c814cb499031ee56eb3103b1a1c
+
+% 3 1 0 0eca16fc03a2b6af005a55cd59cb0717
+
+% 4 1 0 10308f6c70d5a92c16d1fc3cbd8c3ba0
+
+% 5 1 0 06f0c705effae9d60df2783227991262
+
+% 0 1 0 08bac152d6e7ec3202170ba456f2c035
+
+% 0 1 0 01e30adc2dd902520b43409ea553cb66
+
+% 0 1 0 0fc547df38301db814724c9ce0010315
+
+% 0 1 0 1567c03f776ffd99129e651e606cdf53
+
+% 1 1 0 1945af19331566410aa565a2bf2d8faf
+
+@ 0 5 0 013b500c57be3a181a489b5b410ebda5
++     Dasselbe Lambda wird außerdem zu einer sequenziellen Schleife kompiliert, die auf einer JVM läuft, die
++     ohne `--add-modules jdk.incubator.vector` gestartet wurde, sowie auf Scala.js und Scala Native. Beide
++     liefern dieselben Ergebnisse, und in der sequenziellen Schleife wird eine Suche mit acht Bytes auf einmal durchgeführt,
++     wo immer ihre Bedingung es zulässt. Der Speicher wird nur über `Region` und
++     `Slate` aus zephyrine erreicht, sodass keine Schleife `Unsafe` braucht.
+
+@ 0 5 0 10ea3ab6b0bb51b5198f93baebe28396
++     Welche der beiden eine Schleife ist, entscheidet ein `SimdBackend`, das aus
++     `simdBackends` dort importiert wird, wo die Schleife steht: `adaptiveSimd` erzeugt beide, und jede Schleife
++     führt ihre Vektorinstruktionen aus, wo die Vector API gefunden wird; `jdkIncubatorVector`
++     erzeugt allein die Vektorinstruktionen; und `soundnessSimd` allein die sequenzielle Schleife.
++     Es gibt keine Vorgabe, eine Schleife kompiliert also nicht, bis eines im Geltungsbereich ist.
+
+@ 0 4 0 1f3c40c8548749d206121b74e5e3743a
++     Eine Lane besteht aus Bytes, Shorts, Ints, Longs, Floats oder Doubles: Die Collections sind Arrays davon,
++     eingefroren oder exklusiv, und die Quellen sind Cursor und Streams von Bytes. Eine Summe von
++     Floats oder Doubles braucht `simdPermits.permitReassociation`, da eine Vektorschleife
++     sie in einer anderen Reihenfolge addiert.
+
+@ 0 5 0 051a104d0e0c9ab1117e064c24e7a6c4
++     Die Bibliothek hat eine einzige Komponente, `phalanx.core`, deren Vektorkernel in einem Source-Set
++     allein für die JVM liegen. `simd`, `Mask`, `Vectorizable`, `Updatable`, `Broadcastable`,
++     `SimdBackend` und `Reassociation` werden in den `soundness`-Umbrella exportiert, zusammen mit den
++     Auswahlpaketen `simdBackends` und `simdPermits` und auf der JVM `Offheap`. `Lane` nicht, da parasite ein eigenes `Lane`
++     exportiert und eine Schleife den Typ selten nennen muss.
+
+% 0 1 0 0d83dc0e77a0a71815fb2b2a10cfc182
+
+% 0 1 0 00af8c01220d18e70cb58a71710acfa3
+
+% 0 1 0 01151169ee9673670781c08282c04a7f
+
+% 0 1 0 09281f654306f55b1bec0eaf9e20a4d3
+
+% 0 1 0 1efc22511bc4696b1676bba09c456fc1
+
+@ 0 1 0 07c46b74e01c7edc0283e63586bf179a
++ entry .simd   nimmt eine Collection in eine SIMD-Schleife und benennt eines ihrer Elemente als `Lane`
+
+% 1 1 0 114b21da59906fc00c29b8eb3b1ebb8c
+
+@ 0 4 0 0bf8415301558dd30dc6f5a63accd3ba
++       `collection.simd(lane => body)` ist eine Schleife über die Collection. Der Rumpf ist ein Ausdruck
++       der Lane, und was die Schleife liefert, ist das, was der Rumpf liefert: nichts, wenn der Rumpf nur
++       speichert; eine Reduktion wie `lane.total` oder `(lane == 0).first`; ein Tupel von Reduktionen,
++       in einem Durchlauf berechnet; oder das Array von `sweep`.
+
+@ 0 2 0 074df04eb763bd1b07d86aef18afffbf
++       Die Schleife wird für das `SimdBackend` kompiliert, das im Geltungsbereich ist, und kompiliert nicht,
++       wo keines ist.
+
+@ 0 2 0 04405cfc042f1fcb1fe92b6e21dc13ff
++       Ein `simd` im Rumpf fügt derselben Schleife eine weitere Collection hinzu. Die Schleife läuft über so
++       viele Elemente, wie die kürzeste ihrer Collections enthält.
+
+% 2 1 0 169d6d50ef1fcae908a05a63cc5077cf
+
+% 3 1 0 00ee5f4dec6dfd7612e950b276b70a38
+
+% 4 1 0 0b4810728da7f63d113dbd6cb0aaf49f
+
+% 5 1 0 176408ecb7d7063a0749c68a98c6dfec
+
+% 0 1 0 06886f8adca32d0f04a0012473fca8c2
+
+% 0 1 0 0f2c592911fb2a5906cf5644078c396d
+
+% 0 1 0 1fc8b60820dc56f31ab1081af9c978cb
+
+% 1 1 0 013458cc7cea331a0a5bc41bc6a36e66
+
+@ 0 5 0 09993a56995792691b1b198b9f94a752
++       Ein Fenster von Bytes wird mit seinem Intervall in eine Schleife genommen, als `region.simd(range)` für
++       eine `Region`, die zum Lesen verliehen wurde, und als `slate.simd(space)` für ein `Slate`, das
++       zum Schreiben verliehen wurde. Zephyrine verleiht ein Fenster als zwei Werte, das Fenster und das markierte
++       Intervall daraus, das verwendet werden darf; diese übergeben beide zusammen an eine Schleife. Eine Schleife kann
++       eine `Region` lesen, aber nicht in sie speichern; mit einem `Slate` kann sie beides.
+
+% 2 1 0 15d0c793b915d5791b1d07a07a7b6ebc
+
+% 3 1 0 14b56d2e7b4e4aef13baaa66190203b0
+
+% 4 1 0 1682527380677090095ff0de1ea48fc6
+
+% 5 1 0 1d5933077cffcb2301f3fb4ce3815370
+
+% 0 1 0 0410ac9da8fe24de09c6359616afb979
+
+% 0 1 0 00b03dc55700cfde1cbfdec3bf7cbb1d
+
+% 0 1 0 0afbb85d4616770b1bf5189d2f22dd6a
+
+% 1 1 0 1ae6ddaeff03f6a205d616955c832461
+
+@ 0 2 0 093f6329a56f9e0b11e9e45e4a41a3d0
++       Auf `Duct` ist `Duct.simd[Byte](lambda)` ein Duct, dessen Ausgabe in jedem Element das ist, was
++       das Lambda aus dem Element an derselben Stelle seiner Eingabe macht.
+
+@ 0 3 0 0260534e105d5275020522cf6e83e7c7
++       Ein Rumpf, der nicht zu Vektorinstruktionen kompiliert werden kann, ist ein Kompilierfehler, an dem
++       Ausdruck, der es nicht kann. Eine Collection, in deren Lane gespeichert wird, muss `Updatable`
++       und exklusiv sein; jede andere muss nur `Vectorizable` sein und wird nur gelesen.
+
+% 1 1 0 00f0bcf55eea26df03f4fd164967680b
+
+% 1 1 0 04f4ab43dcd9a79f0b671227aadefc15
+
+% 0 1 0 0337830178adaef80f41a2fd5e04eeb9
+
+@ 0 1 0 1eeacc6ea38be62104c8ab4b3cb90ea1
++ entry .Lane   ein Element einer Collection, an jeder Position eines SIMD-Registers zugleich
+
+% 1 1 0 00323b9d06f8e76c19fa443fa2137903
+
+@ 0 4 0 1b1d1467ad7c3a510f39eda09328da46
++       Eine `Lane[element]` ist der Parameter eines `simd`-Lambdas. Sie wird nie konstruiert, und ihre
++       Methoden werden nie aufgerufen: Sie sind das Vokabular eines Schleifenrumpfs, den das Makro
++       kompiliert. Die Arithmetik läuft bei der Breite des Elements über, wie die Instruktionen es tun, sodass
++       `x*2` auf einer Lane von Bytes eine Lane von Bytes ist.
+
+@ 0 3 0 0846227ecd97c5dc09f977694c376f59
++       Der rechte Operand eines Operators ist eine andere Lane oder ein Wert von außerhalb der Schleife,
++       der einmal ausgewertet wird und für jedes Element derselbe ist. Jeder Operator hat zwei
++       Formen: eine für eine Lane oder eine Zahl und eine für einen Wert vom eigenen Typ des Elements.
+
+@ 0 1 0 00fbce09aad1374b02c69ace87131d0a
++       Das Element ist eine primitive Zahl oder ein Typ, der als eine solche `Broadcastable` ist.
+
+% 1 1 0 01207cd70adca1e90c23b7a1670261ab
+
+@ 0 28 0 08b5f7106cd2a7ec07bde9ffd0417381
++   entry .Operand   was rechts von einem Operator stehen darf: eine Lane oder eine Zahl, die für jedes Element dieselbe ist
++   entry #+   die Summe zweier Lanes, Element für Element, überlaufend bei der Breite des Elements
++   entry #-   die Differenz zweier Lanes, Element für Element, überlaufend bei der Breite des Elements
++   entry #*   das Produkt zweier Lanes, Element für Element, überlaufend bei der Breite des Elements
++   entry #/   der Quotient zweier Lanes von Floats oder Doubles, Element für Element
++   entry #&   die bitweise Konjunktion zweier Lanes ganzer Zahlen
++   entry #|   die bitweise Disjunktion zweier Lanes ganzer Zahlen
++   entry #^   die bitweise exklusive Disjunktion zweier Lanes ganzer Zahlen
++   entry #<<   jedes Element mit seinen Bits um eine Zahl von Stellen nach oben verschoben
++       Die Zahl der Stellen steht in der Schleife und ist kleiner als die Breite eines Elements.
++       Lanes von Floats und Doubles haben keine Shifts.
++   entry #>>   jedes Element mit seinen Bits um eine Zahl von Stellen nach unten verschoben, unter Erhalt des Vorzeichens
++   entry #>>>   jedes Element mit seinen Bits um eine Zahl von Stellen nach unten verschoben, mit Nullen aufgefüllt
++   entry #unary_-   die Negation jedes Elements
++   entry #unary_~   das bitweise Komplement jedes Elements
++   entry #==   die Bedingung, dass ein Element einem anderen gleicht
++   entry #!=   die Bedingung, dass ein Element sich von einem anderen unterscheidet
++   entry #<   die Bedingung, dass ein Element kleiner als ein anderes ist
++   entry #<=   die Bedingung, dass ein Element nicht größer als ein anderes ist
++   entry #>   die Bedingung, dass ein Element größer als ein anderes ist
++   entry #>=   die Bedingung, dass ein Element nicht kleiner als ein anderes ist
++   entry #byte   die Lane von Bytes, die jedes Element als Byte ist
++       Eine Schleife arbeitet in einem Typ, und eine Umwandlung ist die Art, wie eine Collection eines anderen Typs
++       an ihr teilnimmt. Ein Element, ein Nachbar oder ein Index wird beim Laden umgewandelt, und was eine Schleife
++       speichert, wird beim Speichern in eine Collection eines anderen Typs umgewandelt; ein Ausdruck
++       mitten in einer Schleife nicht. Die Umwandlung ist die des Primitivs selbst: Eine ganze Zahl,
++       die für den Typ zu groß ist, verliert ihre oberen Bits, und Nachkommastellen werden abgeschnitten. Ein Element
++       eines vorzeichenlosen Typs wird als die Zahl umgewandelt, für die es steht.
+
+% 2 1 0 0692f6cfd6d007c0089a2e3e2be52bad
+
+% 3 1 0 00ecafa03917bbd20b7609b89a3a4a0a
+
+% 4 1 0 1a1912ad37a430a6034c6067676ef587
+
+% 5 1 0 1e222b22bf2973041a236eb7ecab972a
+
+% 2 1 0 0af47b672f693ac119b38bc8cbedf348
+
+% 0 1 0 14998b767e078bc00a24434541556eb0
+
+% 1 1 0 0149689d6cfac76a08f93c0bea13157d
+
+@ 0 9 0 021fddacd683a65a1fbd69bc01791953
++   entry #short   die Lane von Shorts, die jedes Element als Short ist
++   entry #int   die Lane von Ints, die jedes Element als Int ist
++   entry #long   die Lane von Longs, die jedes Element als Long ist
++   entry #float   die Lane von Floats, die jedes Element als Float ist
++   entry #double   die Lane von Doubles, die jedes Element als Double ist
++   entry #index   die Position jedes Elements, gezählt ab dem Beginn der Schleife, als Lane desselben Typs
++       Er ist ein Operand wie jede andere Lane. Eine Position wird zu einer Zahl vom Typ der Lane gemacht
++       wie jede Zahl, daher läuft er in einer Lane von Bytes nach 256 Elementen über. Über einem Cursor oder
++       einem Stream wird er über die Teile hinweg gezählt; das Lambda eines Ducts kann ihn nicht verwenden.
+
+% 2 1 0 10e47bf0d0da69b712c5ab345a156b8c
+
+% 3 1 0 1ef654e4033b2af71abbd2563e4d81ff
+
+% 4 1 0 147d1b485f3365df1a91a6f25f2a5af5
+
+% 0 1 0 1ae31808ba159f240d7a883dfa9cea4f
+
+% 0 1 0 1a6b9f678fda98490c1dfe1d77164011
+
+% 1 1 0 0eb231f79fa6c26a10c3f2f656eac842
+
+@ 0 6 0 12e788f420c55c32195d6c909545018d
++   entry #earlier   der Nachbar jedes Elements, der in seiner Collection einen gegebenen Abstand davor liegt
++       Wo das vor dem ersten Element der Schleife läge, ist der Nachbar null.
++       Der Abstand wird einmal ausgewertet und ist für jedes Element derselbe. Nur ein Element
++       einer Collection hat Nachbarn, kein daraus gebildeter Wert; in eine Collection, deren Nachbarn
++       gelesen werden, kann dieselbe Schleife nicht speichern; und ein Cursor, ein Stream und das Lambda
++       eines Ducts haben keine lesbaren.
+
+% 2 1 0 0879af823172cb6410dad3b80e3f0e6b
+
+% 3 1 0 12727f67d3f8596a00b84b97ba77dce3
+
+% 4 1 0 199010d4d0712e9c067a98f86148111d
+
+% 6 1 0 086a8e9aa7f3576e1f824035da911537
+
+% 0 1 0 018dafc93344e08c18b7696eed0e1429
+
+% 0 1 0 13a76b4879dc026d01cebc32f95e92f2
+
+% 0 1 0 15a92692c631bd8e11e9b27602f52076
+
+% 0 1 0 022cdd408c6954601648ef016d0e3358
+
+% 1 1 0 1c9ce1fd758645f30bbc00467d1246ab
+
+@ 0 10 0 1084f4b1d53eb26506d45d041d326900
++   entry #later   der Nachbar jedes Elements, der in seiner Collection einen gegebenen Abstand danach liegt
++       Wo das nach dem letzten Element der Schleife läge, ist der Nachbar null.
++   entry #every   eines aus jeder Gruppe der Elemente der Collection: die Lane jedes `count`-ten
++       `x.every(2)` ist das erste Element jedes Paars und `x.every(2, 1)` das zweite. Eine
++       Schleife, die eine Collection so nimmt, hat eine Position für jede ganze Gruppe und so viele
++       Elemente davon an jeder, liefert also weniger Elemente, als sie liest; eine Speicherung in eines aus
++       jeder Gruppe, `x.every(2)() = y`, liefert mehr. Die Größe einer Gruppe, von zwei bis acht, und
++       die Stelle darin stehen in der Schleife. Eine Collection wird in Gruppen einer Größe genommen,
++       und ihre Lane wird dann nur so verwendet; ein Cursor, ein Stream und das Lambda eines Ducts werden nicht
++       in Gruppen genommen.
+
+% 2 1 0 1d7a9146e3bfb26111c750d6d69be862
+
+% 3 1 0 1e62d30573c2edd60ac1fdf1c75b1fec
+
+% 4 1 0 0ca9d65b29622ebd07cbde2350270832
+
+% 5 1 0 01e40718cc5dfede189a2535b08cd1f0
+
+% 0 1 0 131140bd30c9f0d41e7f7392a0a2ad38
+
+% 0 1 0 194268362e6808fb14f0d18f3628f7da
+
+% 0 1 0 1e0254f44d2b98f51076357fc8d9d98f
+
+% 0 1 0 0e1dad6f9b8b8ac10d0e3de79f6f08fb
+
+% 0 1 0 10d71f36db191b171daaf840a35b46de
+
+% 1 1 0 09409355b68e14a10937041cd44275be
+
+@ 0 5 0 185a1475d6da6e59125d11084fcbecfb
++   entry #littleEndian   die Lane der Elemente eines anderen Typs, die die Bytes einer Collection darstellen, niedrigstwertiges Byte zuerst
++       Je zwei, vier oder acht Bytes einer Collection von Bytes, so viele wie der Typ hat, sind ein
++       Element. Die Schleife nimmt die Collection in Gruppen so vieler Bytes, wie `#every` es tut.
++       Das Element wird beim Laden umgewandelt, wie in `x.littleEndian[Short].int`, und eine
++       Speicherung in die Lane, `x.littleEndian[Int]() = y`, schreibt die Bytes jedes Elements.
+
+% 2 1 0 1a80ae99d9a3ceed10c4c4bd520981fe
+
+% 3 1 0 1df61b803187f516022853642f6ee090
+
+% 4 1 0 011dbc3b1c463fb0088da05a3892051f
+
+% 0 1 0 1aab3f1f8dc2dadb06c6b48e9aebc7dd
+
+% 0 1 0 1fce5af129067247188c5918044372fb
+
+% 0 1 0 13cfbc7eb161197a0bb951e71847490d
+
+% 1 1 0 0d5b1c1de97a20e01f56d9ddce5cac1c
+
+@ 0 4 0 11aa925226b999e313b452d35a616842
++   entry #bigEndian   die Lane der Elemente eines anderen Typs, die die Bytes einer Collection darstellen, höchstwertiges Byte zuerst
++   entry #lookup   was eine Tabelle für jedes Element hat: den Eintrag, den seine unteren vier Bits nummerieren
++       Die Tabelle hat sechzehn Einträge; eine mit weniger ist jenseits ihres Endes null. Sie ist für
++       jedes Element dieselbe, und nachgeschlagen wird nur eine Lane von Bytes.
+
+% 2 1 0 1e299cbd6cede2c0028781dda9b9bbc8
+
+% 3 1 0 0a89b5811bf910941393b74e967d7550
+
+% 4 1 0 1350fce037acf8ee0175b7a120ad20a8
+
+% 5 1 0 06ba07c73c230e9c13e8afe3dab81731
+
+% 0 1 0 0743cf9552b138610dd2189dbee98162
+
+% 0 1 0 0ca60997f7f7214012f2eaac13f4c499
+
+% 0 1 0 161c1c1dca84dff309b77cec0b6f674c
+
+% 0 1 0 086f6a8f4bed4d11181d5a39346cc908
+
+% 1 1 0 0141b94bde83ef441edd650847a10079
+
+@ 0 4 0 0ef9a49bda3d2e0f091517e93d07260c
++   entry #totals   die laufende Summe: die Lane der Summen der Elemente bis einschließlich jedes einzelnen
++       Sie läuft über, wie die Arithmetik des Elements es tut. Eine laufende Summe von Floats oder Doubles braucht
++       `simdPermits.permitReassociation`, wie ihre Summe. Über einem Cursor oder einem Stream wird sie
++       über die Teile hinweg getragen; das Lambda eines Ducts kann keine führen.
+
+% 2 1 0 146170026c594066121fa53458b9c760
+
+% 3 1 0 167151223be1447e154acf217cf8abe8
+
+% 4 1 0 10ba9709847cc2b81277bf69f93ac69e
+
+% 6 1 0 0d15c816ed4502ab12686cf699d446ab
+
+% 0 1 0 150168dd62b9b69f1fb1b78013ca2296
+
+% 0 1 0 0371587481d08c3919523f29b0a815d0
+
+% 1 1 0 1e1fb0ef6328fc0700fdc875c6322e43
+
+@ 0 5 0 09d7398bc88251391828bf1524cb49c4
++   entry #filter   die Lane nur jener Elemente, die eine Bedingung erfüllen
++       Eine gefilterte Lane wird reduziert, gesweept oder gespeichert und ist kein Operand. Ihr `#total`,
++       `#minimum` und `#maximum` werden über die vorhandenen Elemente genommen; `#sweep` liefert
++       ein Array genau dieser Elemente, dicht nebeneinander; und gespeichert ist sie eine Speicherung dort, wo
++       die Bedingung gilt.
+
+% 2 1 0 0c19157083b03fed1b26dc4a5c3b4fe0
+
+% 3 1 0 1b9644bd010eaef606da2989cdb31f29
+
+% 4 1 0 06465f97c7bbfb8905c62a89da2cc6a1
+
+% 6 1 0 0a4f70b30ebae55810a9a66c22498db7
+
+% 0 1 0 159272823fd595910cbe91dd8e9f169e
+
+% 0 1 0 08373aaee4b2fceb1e2b3a6fbf31e69c
+
+% 1 1 0 04e45fefe4689008057dd7606e115292
+
+@ 0 12 0 16efd7896c6a90af12a6106e64043583
++   entry #update   speichert einen Wert in die Collection der Lane: `x() = x + y`
++       Das Element der Collection der Lane wird an jeder Position der Schleife zu dem Wert.
++       Unter einem `if` werden nur die Elemente gespeichert, die die Bedingung erfüllen. Die Lane steht weiterhin
++       für das Element, das geladen wurde, sodass die Reihenfolge der Anweisungen einer Schleife keine Rolle
++       spielt. In eine Lane kann ohne Bedingung nicht zweimal gespeichert werden.
++   entry #total   die Summe aller Elemente, überlaufend bei der Breite des Elements
++       Eine Summe von Floats oder Doubles hängt von der Reihenfolge der Additionen ab, die eine
++       Vektorschleife ändert, daher kompiliert sie nur, wo `simdPermits.permitReassociation` importiert ist.
++   entry #minimum   das kleinste Element oder `Unset`, wenn die Schleife keine Elemente hat
++   entry #maximum   das größte Element oder `Unset`, wenn die Schleife keine Elemente hat
++   entry #sweep   die Werte der Lane als neues eingefrorenes Array, so lang wie die Schleife
++       Es kann nur das Ganze dessen sein, was eine Schleife liefert.
+
+@ 0 1 0 1957124a52a1644a06a65a4374cc8ba3
++ entry .Mask   was ein Vergleich von Lanes liefert: einen Wahrheitswert für jedes Element
+
+% 1 1 0 0b36e104f3c1d62a1d3d022230698091
+
+@ 0 4 0 19cbd114018ae7381eb1df4283036cc8
++       Eine `Mask` dient als Bedingung eines `if`, wo sie Element für Element zwischen zwei Lanes
++       wählt oder entscheidet, welche Elemente eine Speicherung erreicht. Sie wird durch
++       `#count`, `#exists`, `#all`, `#first` oder `#last` auf einen Wert reduziert und durch `#positions` oder
++       `#bitmap` auf ein Array. Wie eine `Lane` wird sie nie konstruiert.
+
+% 2 1 0 1dbc34a0d47544731828c268433d58ff
+
+% 3 1 0 1b20f60eb6bfc86c08f0f54172870055
+
+% 4 1 0 06eeb1df528e4ec91df5a3ac72685d22
+
+% 6 1 0 19bc2f208d623a8017694b51aa9133d9
+
+% 0 1 0 0867136e9f3529e717e8ab7855306779
+
+% 0 1 0 19ebdbfcd0604f1e1d6387f66926e227
+
+% 1 1 0 0db23cf7e33f527410ebcb6ac40fc4cb
+
+% 2 1 0 090540e78b1d790611c7ea4d5e47cead
+
+@ 0 14 0 173f9fe2a1cc303402e1cf00f77750bb
++   entry .condition   lässt eine `Mask` als Bedingung eines `if` in einem Schleifenrumpf stehen
++   entry #&&   die Bedingung, dass beide Bedingungen gelten
++   entry #||   die Bedingung, dass eine der Bedingungen gilt
++   entry #unary_!   die Bedingung, dass eine Bedingung nicht gilt
++   entry #count   die Zahl der Elemente, die die Bedingung erfüllen
++   entry #exists   ob irgendein Element die Bedingung erfüllt
++   entry #all   ob jedes Element die Bedingung erfüllt
++   entry #first   die Position des ersten Elements, das die Bedingung erfüllt, oder `Unset`
++       Die Suche endet beim ersten Register, das ein solches Element enthält.
++   entry #last   die Position des letzten Elements, das die Bedingung erfüllt, oder `Unset`
++   entry #positions   die Position jedes Elements, das die Bedingung erfüllt, der Reihe nach, als neues eingefrorenes Array
++       Sie kann nur das Ganze dessen sein, was eine Schleife liefert, und nicht bei einer Schleife über einen Cursor oder einen
++       Stream. Die Schleife läuft zweimal: einmal, um die Positionen zu zählen, und einmal, um sie in
++       ein Array dieser Länge zu schreiben.
+
+% 2 1 0 014d88fbeb057f7607e5f42fd39d4fe7
+
+% 3 1 0 1520845bde9677ff13b7d5a31f328b27
+
+% 4 1 0 061b0e4094ac67eb04e25e1d1f8f8440
+
+% 5 1 0 0568ccba96b505be19e83770c033b667
+
+% 0 1 0 12f0bc4177b1cd9e067955431d995bc1
+
+% 0 1 0 155f51f5135ac7970cf821713b796df1
+
+% 1 1 0 0c4ee9abdd5e9e061d213c3ac18d067b
+
+@ 0 3 0 099d3781467d434a022d734e97d809a3
++   entry #bitmap   ein Bit für jedes Element, gesetzt, wo es die Bedingung erfüllt, als neues eingefrorenes Array von 64-Bit-Wörtern
++       Das niedrigste Bit jedes Worts ist das erste seiner Elemente. Es kann nur das Ganze dessen sein,
++       was eine Schleife liefert, und nicht bei einer Schleife über einen Cursor oder einen Stream.
+
+@ 0 1 0 0f1ab678d7acbbd2169b7c2acb33469b
++ entry .Vectorizable   was in eine SIMD-Schleife genommen und gelesen werden kann: eine Collection oder eine Quelle, die in Teilen eintrifft
+
+% 1 1 0 11f182ffcdc86b910616b01e4911653e
+
+@ 0 7 0 08235c3c4f28135e1e02b241010ff589
++       Eine Instanz ist eine von drei Arten, die angeben, wie der Speicher erreicht wird und damit, was eine
++       Schleife tun darf. Eine `Vectorizable.Contiguous`-Collection ist ganz auf einmal da und kann
++       eine Schleife mit anderen teilen. Eine `Vectorizable.Chunked`-Quelle verleiht jeweils einen Teil
++       und ist die einzige Collection ihrer Schleife. Eine `Offheap`-Collection ist auf der JVM ebenfalls ganz
++       auf einmal da und verleiht statt eines Arrays ein Speichersegment. `Operand` ist das Element. Jede der beiden Arten nimmt
++       das Array, das sie verleiht, aus einem der Fenster von zephyrine, einer `Region`, sodass das, was eine Schleife
++       erhält, durch Konstruktion im gültigen Bereich liegt.
+
+@ 0 2 0 138974d7071dec770a0d6f0abd3a99f2
++       Eine Instanz erlaubt einer Schleife das Lesen. Eine Collection, in deren Lane gespeichert wird, muss
++       zudem `Updatable` sein.
+
+% 0 1 0 0a29c59726301aa418bdecba36b69920
+
+@ 0 14 0 1b909df4dbffa6d60c3fd709dcbc3eac
++   entry .Contiguous   eine Collection, die ganz auf einmal da ist, als Ganzes verliehen, solange die Schleife läuft
++     entry #lend   verleiht das Array der Collection mit Offset und Länge dessen, was gelesen werden darf, an ein Lambda
++   entry .Chunked   eine Quelle, deren Elemente in Teilen eintreffen, die der Reihe nach verliehen werden
++     entry #relay   verleiht jeden Teil, als Array mit Offset und Länge, an ein Lambda, das angibt, wie viele Elemente es genommen hat
++         Nimmt das Lambda weniger Elemente, als ihm verliehen wurden, wird von der Quelle nichts weiter
++         verlangt, und sie bleibt beim ersten nicht genommenen Element stehen.
++   entry .For   die Instanz, die ein Binder verlangt: eine für den Typ der Collection oder für einen Typ, den dieser verfeinert
++   entry .primitives   ein Array eines beliebigen primitiven Typs, eingefroren oder exklusiv
++   entry .cursor   ein Cursor über Bytes, gelesen ab der Stelle, an der er steht
++       Was der Cursor gepuffert hat, ist ein Teil. Der nächste wird erst verlangt, wenn die Schleife
++       den ganzen letzten genommen hat, sodass eine Suche nie auf Eingabe nach ihrem Element wartet.
++   entry .stream   ein Stream von Bytes, jeweils eine Nachfüllung auf einmal gelesen
++       Ein bis zum Ende gelesener Stream wird geschlossen. Einer, dessen Schleife früher entschieden war, bleibt offen, beim
++       ersten Element, das die Schleife nicht genommen hat.
+
+@ 0 1 0 0769d4a7318d2d3d114cbd65f62efaab
++ entry .Offheap   eine Collection von Bytes, die nicht auf dem Heap liegen müssen, und verleiht das Speichersegment, in dem sie liegen
+
+% 1 1 0 1298d12be574ad270eedc0a616ca90a2
+
+@ 0 6 0 12eb8c0b5fa323ad1b0bcc4a7c92ba99
++       Sie ist eine Art von `Vectorizable`, sodass eine Schleife eine solche Collection wie jede andere
++       Collection von Bytes nimmt, mit jeder Operation, die eine Lane von Bytes hat. Was der Schleife
++       verliehen wird, ist kein Array, sondern ein `java.lang.foreign.MemorySegment`, das sie dort liest, wo es
++       liegt: Eine in den Speicher gemappte Datei oder Speicher, den eine andere Sprache allokiert hat, wird nicht
++       auf den Heap kopiert. Ein `MemorySegment` ist selbst eine solche Collection. Eine Schleife nimmt ein
++       Segment mit weniger als 2³¹ Bytes; ein längeres wird Stück für Stück genommen.
+
+@ 0 1 0 1a4aa2445e94b3870f81fc8e421cd404
++       Sie gibt es nur auf der JVM.
+
+% 2 1 0 1ac03b14c668012400b1df21d0d1bbaa
+
+% 3 1 0 08c1f7c477906f5106acf283413655c1
+
+% 4 1 0 06cc23759aa5d5871558672ff63d8af3
+
+% 0 1 0 0233d97d312ad10710960e7e3f90aa07
+
+% 0 1 0 1c916fde9452e93917372170e8247992
+
+% 0 1 0 094b790272eee3ce0af81095318e2280
+
+% 0 1 0 1c45602040555d79107fe0f3f13ce86a
+
+% 0 1 0 14cb7d4e9e5b35eb1d1b09ed0b5a1e4f
+
+% 1 1 0 0b710ef3ed9bf6b011e949b72b0aa268
+
+% 2 1 0 0fb6cb94c40290281841f4eb8a6ea423
+
+@ 0 18 0 1bff0bd621f3e0cc105d9c37937c6b18
++   entry #lend   verleiht das Speichersegment, das die Bytes der Collection enthält, an ein Lambda
++   entry .Updatable   wohinein eine Schleife speichern kann, unter den Collections, die ein Speichersegment verleihen
++       Das Gegenstück zu `phalanx.Updatable`, das ein Array verleiht. Es wird nur verlangt, wo eine
++       Schleife in die Lane der Collection speichert.
++     entry #entrust   verleiht das Speichersegment einer exklusiven Collection zum Beschreiben an ein Lambda
++     entry .segment   ein Speichersegment, in das gespeichert wird, sofern es nicht schreibgeschützt ist
++         Ob es schreibgeschützt ist, bestimmt das Segment, sodass eine Speicherung in ein schreibgeschütztes fehlschlägt,
++         wenn die Schleife läuft.
++   entry .load8   das Byte eines Segments an einer Stelle
++       Diese und die sieben folgenden sind das, womit eine Schleife, die ein Element nach dem anderen nimmt, ein Segment liest
++       und beschreibt. Sie sind für das Makro bestimmt.
++   entry .load16   die zwei Bytes eines Segments ab einer Stelle, als Short, niedrigstwertiges Byte zuerst
++   entry .load32   die vier Bytes eines Segments ab einer Stelle, als Int, niedrigstwertiges Byte zuerst
++   entry .load64   die acht Bytes eines Segments ab einer Stelle, als Long, niedrigstwertiges Byte zuerst
++   entry .store8   speichert ein Byte an einer Stelle in ein Segment
++   entry .store16   speichert die zwei Bytes eines Shorts in ein Segment, niedrigstwertiges Byte zuerst
++   entry .store32   speichert die vier Bytes eines Ints in ein Segment, niedrigstwertiges Byte zuerst
++   entry .store64   speichert die acht Bytes eines Longs in ein Segment, niedrigstwertiges Byte zuerst
+
+@ 0 1 0 068bd00efcfdb1b51b1e7fbf141ab32b
++ entry .VectorizablePlatform   die Collections, die nur eine Plattform hat, deren Instanzen wie die von `Vectorizable` gefunden werden
+
+% 1 1 0 0e682af172528ac50c8e2de21592a914
+
+@ 0 3 0 0a8b5cbbd9ab13d114cf49321b229ad6
++       Das Begleitobjekt von `Vectorizable` erweitert es. Auf der JVM enthält es die Instanz für ein
++       Speichersegment; auf Scala.js und Scala Native ist es leer.
++   entry .segment   ein Speichersegment ist eine Collection seiner Bytes und verleiht sich selbst
+
+@ 0 1 0 0ee10b14c0f544a20e54abe1f34c7a14
++ entry .Broadcastable   was neben den primitiven Zahlen das Element einer Lane sein kann: ein Typ, der darunter eine davon ist
+
+% 1 1 0 075300e0a399cd7b0bf2d05833bdf493
+
+@ 0 8 0 1843237faf7b25f307b8186b9a329581
++       `Form` ist das Primitiv, das der Typ ist, wie in `U8 is Broadcastable in Byte`. Eine
++       Instanz ist eine von drei Arten, die angeben, was die Werte des Typs sind: `Signed`,
++       Zahlen, geordnet wie die des Primitivs; `Unsigned`, Zahlen, geordnet wie ihre Bits,
++       wenn kein Bit ein Vorzeichen ist; oder `Bitwise`, Bitmuster, die überhaupt keine Zahlen sind. Eine
++       Schleife über ein Array des Typs wird als Schleife über das Primitiv kompiliert, deren
++       Vergleiche, kleinstes und größtes Element die vorzeichenlosen Instruktionen sind, wenn der Typ
++       vorzeichenlos ist, und die nur die bitweisen Operationen und die Gleichheit hat, wenn der Typ aus
++       Bitmustern besteht.
+
+@ 0 3 0 09271607ab59a0b607505955b3a78eaa
++       Eine Instanz verspricht, dass der Typ zu seiner Form gelöscht wird, wie es ein opaker Alias eines
++       Primitivs wird, und dass er durch `AnyVal` beschränkt ist, sodass ein Array davon ein Array ist,
++       das einer Schleife verliehen werden kann.
+
+% 2 1 0 0ead38c2e0d9d0c10a9fec5d3f207d96
+
+% 3 1 0 0ec41f42c898a0e21989040445890e56
+
+% 4 1 0 055358f819b957841ac3954e99aa63d3
+
+% 0 1 0 053624475b423e780984087b61303adf
+
+% 0 1 0 0af78ae14a55bb35093c6beec3752922
+
+% 1 1 0 0443a9a90027c1b714d424b11462522c
+
+% 2 1 0 17fd8a5d7cc2b7ab13c46cd17cc9051d
+
+@ 0 20 0 0a65494b4d6a717c00a2cd5aa2975999
++   entry .Signed   ein Typ, dessen Werte geordnet sind wie die seines Primitivs
++   entry .Unsigned   ein Typ, dessen Werte als vorzeichenlose Zahlen geordnet sind
++   entry .Bitwise   ein Typ, dessen Werte Bitmuster und keine Zahlen sind
++       Eine Lane eines solchen Typs hat `&`, `|`, `^`, `~`, `==` und `!=` und kann gespeichert,
++       gefiltert, gesweept und durchsucht werden. Arithmetik, ein ordnender Vergleich, `total`, `minimum`,
++       `maximum`, `index` und eine Umwandlung in eine Zahl sind jeweils ein Kompilierfehler.
++   entry .u8   `U8` ist ein vorzeichenloses Byte
++   entry .u16   `U16` ist ein vorzeichenloser Short
++   entry .u32   `U32` ist ein vorzeichenloser Int
++   entry .u64   `U64` ist ein vorzeichenloser Long
++   entry .s8   `S8` ist ein Byte
++   entry .s16   `S16` ist ein Short
++   entry .s32   `S32` ist ein Int
++   entry .s64   `S64` ist ein Long
++   entry .b8   `B8` sind acht Bits, in einem Byte gehalten
++   entry .b16   `B16` sind sechzehn Bits, in einem Short gehalten
++   entry .b32   `B32` sind zweiunddreißig Bits, in einem Int gehalten
++   entry .b64   `B64` sind vierundsechzig Bits, in einem Long gehalten
++   entry .f32   `F32` ist ein Float
++   entry .f64   `F64` ist ein Double
+
+@ 0 1 0 0ae93b4334480dfb025c09d490ca775c
++ entry .Updatable   wohinein eine SIMD-Schleife speichern kann: eine Collection, deren Lane das Ziel von `x() = value` ist
+
+% 1 1 0 0130048af20472a814a98a953ba57195
+
+@ 0 4 0 07a3049cd9693f780066a020cd6c3075
++       Es wird nur verlangt, wo eine Schleife in eine Lane speichert, sodass eine Schleife, die nur liest,
++       keines braucht, und ein Typ, der gelesen, aber nicht beschrieben werden kann, etwa ein Cursor, hat ein
++       `Vectorizable` und kein `Updatable`. Eine Speicherung in eine Lane eines solchen Typs ist ein
++       Kompilierfehler. `Operand` ist das Element.
+
+@ 0 3 0 1b505ecfd5c9681e0e00580b5bff6181
++       Die Referenz auf die Collection muss exklusiv sein. Der Typ eines Arrays sagt nicht,
++       ob es eingefroren ist, daher hat auch ein eingefrorenes Array die Instanz, und es ist
++       das Capture-Checking, das eine Speicherung in ein solches zurückweist, wo das Array der Schleife verliehen wird.
+
+% 2 1 0 032eb8c05d660c0a1fb91ceed80a71f0
+
+% 3 1 0 08942a9a5eb5a8e20aeff2010faac148
+
+% 4 1 0 13cc7f413416cb0f051f1eec493cecf4
+
+% 6 1 0 0525f3dc2ce285480a97e823fa8d0ba5
+
+% 0 1 0 0270606c7ae8f4eb025bd26c9be81293
+
+% 1 1 0 0a0bae9f741369d4187fad90eee3850d
+
+% 2 1 0 031e19179c67bda61733d8ce647824a1
+
+@ 0 3 0 051202ad537a459306687f9985c03199
++   entry #entrust   verleiht das Array einer exklusiven Collection mit Offset und Länge dessen, was beschrieben werden darf, an ein Lambda
++   entry .For   die Instanz, die eine Speicherung verlangt: eine für den Typ der Collection oder für einen Typ, den dieser verfeinert
++   entry .primitives   ein Array eines beliebigen primitiven Typs
+
+@ 0 1 0 03f03c15d3382a250e2d7f1728206b55
++ entry .SimdBackend   wie die Schleifen eines Geltungsbereichs ausgeführt werden: mit der Vector API, ohne sie oder mit dem, was vorhanden ist
+
+% 1 1 0 12f3f727a17fd4c1101478f8714a0870
+
+@ 0 5 0 00a170fbddc79fa919be57b0c51d4a3b
++       Eine Schleife wird dort kompiliert, wo sie steht, und ihr Backend entscheidet über den Code, der
++       für sie erzeugt wird. Das Backend ist also dasjenige im Geltungsbereich der Schleife, gewählt durch den Import
++       eines Members von `simdBackends`, und es muss einer der drei Typen hier sein: Ein Backend, das
++       erst bekannt ist, wenn die Schleife läuft, etwa ein `using`-Parameter vom Typ `SimdBackend`,
++       ist ein Kompilierfehler.
+
+% 2 1 0 0b604330c552bd500600db4b85f24d56
+
+% 3 1 0 117f0721db98f2121fdeb3bd3924816f
+
+% 4 1 0 13a8e1b788b626f11d794d1a056bcece
+
+% 0 1 0 0aaf825d1845d4361b6da36ddec370b5
+
+% 2 1 0 0012a2fce69fb7e70712a9c55fd0e366
+
+% 0 1 0 16bb71efe6371198123da2f04bc87f6f
+
+% 1 1 0 017d1aec7ea87f6315b98cb57323123f
+
+% 0 1 0 0772a0b2e15e352e1d10e72440b33d3c
+
+@ 0 9 0 01aa0381a0f95da00ce1ac7669b2279d
++   entry .Adaptive   das Backend, dessen Schleifen sowohl Vektorinstruktionen als auch eine sequenzielle Schleife enthalten und beim Lauf wählen
++       Eine Schleife führt ihre Vektorinstruktionen aus, wo `jdk.incubator.vector` gefunden wurde und
++       mindestens ein Register voll Arbeit anfällt, und sonst ihre sequenzielle Schleife. Das Sweepen
++       einer gefilterten Lane läuft immer sequenziell, ebenso eine Schleife, die eine laufende Summe führt.
++       Auf Scala.js und Scala Native ist jede Schleife die sequenzielle.
++   entry .JdkIncubatorVector   das Backend, dessen Schleifen allein die Vektorinstruktionen von `jdk.incubator.vector` sind
++       Seine Schleifen lassen sich auf einer JVM, die ohne `--add-modules jdk.incubator.vector` gestartet wurde, nicht linken,
++       und auf Scala.js und Scala Native ist es ein Kompilierfehler.
++   entry .Soundness   das Backend, dessen Schleifen sequenziell sind und nichts von der Vector API nennen
+
+@ 0 4 0 1954d03d80fe751815c8714fde834c7c
++ entry .simdBackends   das Auswahlpaket der Backends für SIMD-Schleifen
++   entry .adaptiveSimd   führt jede Schleife mit der Vector API aus, wo die JVM sie hat, und sequenziell, wo nicht
++   entry .jdkIncubatorVector   führt jede Schleife mit der Vector API aus, die die JVM haben muss
++   entry .soundnessSimd   führt jede Schleife sequenziell aus, in Soundness' eigenem Code
+
+@ 0 1 0 1b15f10b8c094e9b069ff1993f589b79
++ entry .Reassociation   die Erlaubnis für eine Schleife, Floats oder Doubles in einer anderen Reihenfolge zu addieren, als sie stehen
+
+% 1 1 0 0743596aadc1e9c30b96c54194e431b0
+
+@ 0 4 0 1ea74a30dfe696c209c31bec70f6d55f
++       Eine Vektorschleife addiert die Elemente jeder Lane, bevor sie die Lanes zusammenzählt, sodass ihre
++       Summe von Floats oder Doubles sich in den letzten Stellen von der Summe einer Schleife unterscheiden kann, die
++       ein Element nach dem anderen nimmt, und von ihrer eigenen Summe auf einer Maschine mit breiteren
++       Registern. Eine Schleife, die eine solche Summe bildet, kompiliert nur, wo die Erlaubnis im Geltungsbereich ist.
+
+% 2 1 0 1dddef93c9a596e3077215458822c287
+
+% 3 1 0 19e416916f80e1df048165e708cc50b8
+
+% 4 1 0 1793608041364030191378bf6e90962d
+
+% 0 1 0 04d7033909c2220900baa5f3c76c16b3
+
+% 0 1 0 1306a0d8ed9b232d07868f741b2e7395
+
+% 0 1 0 170d1bbfad5dbb11180abd14f21d3dbe
+
+% 0 1 0 11a94d0cdaab90231c7746b4e16765de
+
+% 1 1 0 1538a5b659233d28056dd6a8d4efe355
+
+@ 0 2 0 1d92540323c1d8fa03cb8baefb7c27c2
++ entry .simdPermits   das Auswahlpaket der Erlaubnisse für SIMD-Schleifen
++   entry .permitReassociation   erlaubt Schleifen, die Floats oder Doubles in einer eigenen Reihenfolge summieren
+
+@ 0 4 0 177ae6d08d1974841aa552908faf40ab
++ entry .Engine   ob die Vector API der JVM für Schleifen zur Verfügung steht
++   entry .vectorized   ob `jdk.incubator.vector` geladen werden konnte: auf Scala.js und Scala Native immer `false`
++       Das wird einmal gefragt, wenn die erste Schleife läuft. Eine für das Backend `Adaptive` kompilierte Schleife
++       führt ihre Vektorinstruktionen aus, wenn es `true` ist, und sonst ihre sequenzielle Schleife.
+
+@ 0 1 0 08a9beb55b0afa540715a8dc3e43aea3
++ entry .Vectors   der Generator des Vektorkernels einer Schleife, für das Makro
+
+% 1 1 0 1dffcea9f30e61cb1fd2d97f07b3560b
+
+@ 0 1 0 194a909025762feb062326c31f319acc
++ entry .internal   die Heimat der Marker, die die Binder für das Makro hinterlassen
+
+% 1 1 0 00822007f5c9c8de1fe0bcf11bf7c92c
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 7 0 0d476652c4de7a50179f05f839954fcf
++       Nicht zur direkten Verwendung: `Scope` unterscheidet ein inneres `simd` vom äußersten, `bound` ist das, wozu
++       ein inneres expandiert, und `Kernel` ist die Klasse, in die ein Vektorkernel kompiliert wird, sodass
++       eine Klasse, die eine Schleife enthält, auch ohne die Vector API geladen wird. `Stage` ist der Duct,
++       den `Duct.simd` erzeugt, und `Loop` seine Schleife. `Window` ist eine verliehene `Region` oder ein verliehenes `Slate`
++       zusammen mit seinem Intervall, das `region.simd(range)` und `slate.simd(space)` erzeugen,
++       solange ihre Schleife läuft: Sein `Reading` ist `Vectorizable`, und sein `Writing` ist
++       auch `Updatable`.
+
+@ 0 1 0 06409c04b16667281429734155439dae
++ entry .protointernal   das Makro, das eine Verschachtelung von `simd`-Lambdas liest und ihre Schleifen erzeugt
+
+% 1 1 0 0d2413e3c26662311b8693a29bb717b7

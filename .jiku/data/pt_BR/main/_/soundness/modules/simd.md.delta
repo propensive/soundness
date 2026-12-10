@@ -1,0 +1,101 @@
+jiku 2 language
+
+% 0 1 0 1354529986ab15d905ce6767f3073d55
+
+% 0 1 0 0ab81f49072ea1071bd23ec0be74413a
+
+@ 0 3 0 152c16122ecd2a110874f263c284e7eb
++ `conjunction`, `disjunction` e `exclusion` reduzem uma lane de números inteiros bit a bit: aos
++ bits que todo elemento tem, que algum tem, e que um número ímpar tem. Um checksum que
++ é o ou exclusivo de todos os bytes é uma delas:
+
+% 2 1 0 1954ca788098d15f18f6ad5dee46e594
+
+% 0 1 0 1a5e4c0f93d8d25c08df9b60a95a32b7
+
+% 1 1 0 159cb876de046099067923d98c3f32be
+
+@ 0 1 0 10505bb4a10bcd4514d19beaa569739c
++ Um laço sem elementos dá todos os bits ligados para `conjunction`, e nenhum para as outras duas.
+
+% 0 1 0 02cb4802e75f55a91b9dea5a2adeea0f
+
+@ 0 4 0 1cefbd5622dbe1901ea158e04887baf0
++ `min` e `max` escolhem entre duas lanes elemento a elemento, na ordem do próprio tipo, de modo que
++ juntos mantêm cada elemento entre dois limites; `abs` é a magnitude de cada elemento de um
++ tipo com sinal. `saturatingAdd` e `saturatingSubtract` são a soma e a diferença de números
++ inteiros, mantidas no menor ou no maior elemento que o tipo tem onde `+` e `-` dariam a volta:
+
+% 2 1 0 1be68388a6caa55a04d7750d421c5304
+
+% 0 1 0 1fe094813a5d203d093a54a4e07ebd01
+
+% 0 1 0 1305c4865dc7f919093ec98f9b6ed179
+
+% 1 1 0 15d05cbf00f99de410997c3483082601
+
+@ 0 2 0 1871d6e6f2b524f00930b6f7c5688f5f
++ O número mais negativo de um tipo não tem um positivo correspondente na mesma largura, então `abs` o deixa
++ como está, como faz `Math.abs`.
+
+@ 0 5 0 17ad6aa1cc8197d1137b0b722e8a861f
++ Os bits de cada elemento de uma lane de números inteiros são deslocados por `<<`, `>>` e `>>>`, como os de um
++ `Int`: para cima; para baixo, mantendo o sinal; e para baixo, preenchendo com zeros. `rotateLeft` e
++ `rotateRight` os fazem girar, com os bits que saem por uma ponta voltando pela outra, como
++ precisam as etapas de mistura dos hashes. O número de posições é escrito no laço, e é menor
++ que a largura de um elemento; um byte ou um short é rotacionado dentro da sua própria largura.
+
+@ 0 3 0 1dc0ef3bb41a8e36115fa9c37c7aa8a0
++ `lookup(table, bits)` consulta uma tabela maior, de `2^bits` entradas, numeradas pelos
++ `bits` bits mais baixos do elemento: um número de um a seis, escrito no laço. Uma tabela de
++ sessenta e quatro, como os dígitos do Base64, usa seis:
+
+% 2 1 0 075c8bbc7c0f1de91247c719fea8f3e7
+
+% 0 1 0 068abeda61d598921ec1f30a74b7a3db
+
+% 0 1 0 1ade52124132d7f604d839def247fad3
+
+% 0 1 0 1406b19dc4700aaa1cc28200c254fadb
+
+% 1 1 0 1d4f9c860390909e17e8cfea20a2758a
+
+@ 0 2 0 053afdccf4cd02dd003c31cc0d760fec
++ Uma tabela de dezesseis entradas é uma única instrução. Uma maior é escolhida dezesseis entradas por
++ vez em uma máquina cujos vetores têm dezesseis lanes, e custa cerca do dobro.
+
+% 0 1 0 1c08e69f8a2b1a0d099258d38fb5571b
+
+% 0 1 0 1c5dcca819f0cd0a188b3894a928511b
+
+@ 0 30 0 009e7f46534166780aa0fdc9712d4b08
++ column  Operação
++ column  Aplica-se a
++ column  Dá
++ row  `+`, `-`, `*`, `-` unário  lanes  uma lane, dando a volta na largura do elemento
++ row  `/`  lanes de floats ou doubles  uma lane
++ row  `&`, `|`, `^`, `~`  lanes de números inteiros  uma lane
++ row  `<<`, `>>`, `>>>`, `rotateLeft`, `rotateRight`  uma lane de números inteiros e um número de posições  uma lane
++ row  `min`, `max`  lanes  uma lane, escolhida elemento a elemento
++ row  `abs`  uma lane de um tipo com sinal  uma lane
++ row  `saturatingAdd`, `saturatingSubtract`  lanes de números inteiros  uma lane, mantida nos limites do tipo
++ row  `==`, `!=`, `<`, `<=`, `>`, `>=`  lanes  uma condição
++ row  `&&`, `||`, `!`  condições  uma condição
++ row  `if`…`then`…`else`  uma condição e duas lanes  uma lane, escolhida elemento a elemento
++ row  `byte`, `short`, `int`, `long`, `float`, `double`  um elemento, à medida que é carregado, ou o que é gravado  uma lane desse tipo
++ row  `index`  uma lane  a lane das posições de seus elementos
++ row  `earlier`, `later`  um elemento e uma distância  a lane de seus vizinhos
++ row  `every`  um elemento, o tamanho de um grupo e um lugar nele  a lane de um de cada grupo
++ row  `littleEndian`, `bigEndian`  um elemento de uma coleção de bytes  a lane dos elementos de outro tipo que os bytes formam
++ row  `lookup`  uma lane de bytes, uma tabela e, opcionalmente, um número de bits  a lane das entradas da tabela
++ row  `totals`  uma lane  a lane de seus totais acumulados
++ row  `filter`  uma lane e uma condição  a lane dos elementos que satisfazem a condição
++ row  `total`  uma lane  um elemento
++ row  `conjunction`, `disjunction`, `exclusion`  uma lane de números inteiros  um elemento
++ row  `minimum`, `maximum`  uma lane  um elemento opcional
++ row  `sweep`  uma lane  um novo array congelado
++ row  `count`  uma condição  um `Int`
++ row  `exists`, `all`  uma condição  um `Boolean`
++ row  `first`, `last`  uma condição  um `Ordinal` opcional
++ row  `positions`  uma condição  um novo array congelado de `Ordinal`s
++ row  `bitmap`  uma condição  um novo array congelado de `B64`s

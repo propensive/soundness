@@ -1,0 +1,1048 @@
+jiku 2 language
+
+% 0 1 0 00079f32da60de59066448e39aa4f86f
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Présentation
+
+@ 0 4 0 14764cb4bbfbb8f712b7408596d8596e
++ Un processeur peut appliquer une instruction à seize, trente-deux ou soixante-quatre octets à la fois. C'est
++ le [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data), et il rend une
++ recherche dans un tableau d'octets, ou leur décompte, plusieurs fois plus rapide qu'une boucle qui
++ prend un octet à la fois.
+
+@ 0 3 0 0f57fcf0112d1a1111a203f7d3c675bb
++ Une boucle SIMD s'écrit comme une lambda sur un élément d'une collection. La lambda n'est jamais exécutée. Elle
++ est lue pendant la compilation du code, et compilée en une boucle d'instructions vectorielles : le corps est donc
++ écrit une seule fois, pour un élément, et appliqué à tout un registre d'éléments à chaque étape.
+
+@ 0 4 0 0aa6b26e5e277dd402106fbe96d9b509
++ Les instructions vectorielles sont celles de la [Vector API](https://openjdk.org/jeps/537) de la JVM. La
++ même lambda est aussi compilée en une boucle ordinaire, qui s'exécute partout où la Vector API n'est pas
++ disponible, et donne les mêmes résultats. Laquelle des deux sont les boucles d'un programme relève du choix
++ d'un [backend](#backends), fait par un import.
+
+@ 0 1 0 05625bf9496e22a8118e1e8ff10e38e9
++ ### Des boucles vectorielles
+
+@ 0 5 0 1e59e08a358975a909f30a231a22d2be
++ Une boucle SIMD écrite à la main a plus de façons de mal tourner que la boucle qu'elle remplace. Le tableau
++ doit être découpé en registres entiers et en quelques éléments restants. Chaque opération doit être
++ choisie pour la largeur de l'élément. Une recherche doit transformer un registre de réponses en une seule
++ position. Et le même code doit encore s'exécuter sur une machine, ou une JVM, qui n'a aucune instruction
++ vectorielle à offrir.
+
+@ 0 5 0 093fc8d7fc164e721948b7def91c8443
++ Rien de tout cela ne s'écrit ici. Le paramètre de la lambda est une *voie* : une valeur qui représente
++ un élément à toutes les positions du registre à la fois. Ses opérateurs sont le vocabulaire
++ des instructions vectorielles et rien de plus ; une expression qui ne pourrait pas devenir des instructions
++ vectorielles ne compile donc pas. Le découpage en registres, les éléments restants, et la
++ boucle pour une JVM sans Vector API sont tous générés à partir de la seule lambda.
+
+@ 0 3 0 0bfefa3261eac8bf0fe39ba22341fd03
++ La JVM transforme déjà d'elle-même les boucles les plus simples en instructions vectorielles. Elle ne le fait pas
++ pour une boucle qui s'arrête tôt, comme une recherche, ni pour une boucle qui compte sous une condition, et
++ ce sont ces boucles-là qui gagnent le plus.
+
+@ 0 3 0 0802a45c77b70f16093936cd19a39340
++ Tout vient du package `soundness`. Le deuxième import choisit l'encodage du
++ texte des exemples, le troisième choisit le [backend](#backends) de leurs boucles, et le dernier
++ leur permet d'afficher leurs résultats :
+
+% 2 1 0 016f67236a34079f156c7975f8688d53
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 0d72380027637f36161a75b41303b8f1
+
+% 0 1 0 0ad8c67fd8bef5980269c09c59d9841c
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 1 1 0 02a8d4cb9fa86f7a19de906d90204517
+
+@ 0 1 0 09a64d8db38bf26b1bd5da855d003864
++ ### Compter et rechercher
+
+@ 0 3 0 1871c163aa9fb9df1d75204625c60571
++ `simd` prend une collection dans une boucle, et nomme l'un de ses éléments pour la lambda. Une
++ comparaison de cet élément donne une condition, et `count` est le nombre d'éléments qui
++ la satisfont :
+
+% 2 1 0 05607fb4501a061f15def912fc22f40c
+
+% 0 1 0 074e34776adcae30091447954094816f
+
+% 0 1 0 1069a8481a8e284c08d962d0d6ef9177
+
+% 1 1 0 133da4b3181ba03f0731f3b2d8b08e7a
+
+@ 0 3 0 05b27aa916eeecc802dd456081aceead
++ `first` et `last` recherchent. Chacun donne la position d'un élément qui satisfait la
++ condition, ou `Unset` s'il n'y en a aucun. `exists` demande seulement s'il y en a un, et `all`
++ si chaque élément en est un :
+
+% 2 1 0 1f7c634247ccec111e186b8186fd7ed0
+
+% 0 1 0 17c08d9b6f181a730dea3724233d2e65
+
+% 0 1 0 0eb54662f56c5b2000cb0f4c1414fd91
+
+% 0 1 0 0359494d0bf8ebda1ecf9b9beec56b70
+
+% 1 1 0 01cbaf053071b47405f8d083c14b1f0c
+
+% 3 1 0 1f53913f011d0ebc11df70a1934a48e6
+
+% 4 1 0 024f6521ed7e30bf103a573872232098
+
+% 5 1 0 035234cbddfd04ef0a2d479544b6f217
+
+% 0 1 0 07f588d9bd1220441c7f28b625db43f3
+
+% 0 1 0 1cab5d1ae4558b4109954594c4c8d248
+
+% 0 1 0 1696a426445ab646170e70317e0bccb8
+
+% 0 1 0 02767b9f18f7be851d96fe1768e77ac3
+
+% 1 1 0 1104efd74fa62a7a12396d93f6c2581a
+
+@ 0 3 0 094cc663660cdac20f9828f7472b127a
++ Une position est un `Ordinal`, que `inspect` écrit comme la place qu'il désigne : la première virgule
++ est donc le sixième octet. Une valeur optionnelle présente s'écrit entre crochets d'angle. Une recherche s'arrête
++ au premier registre qui contient une réponse, et ne lit pas le reste de la collection.
+
+@ 0 3 0 04b2c1db8d5fa10f068a245e2170d0e3
++ `positions` donne la position de chaque élément qui satisfait la condition, dans l'ordre, sous forme
++ d'un tableau qui leur est propre. C'est l'index qu'un analyseur construit des lignes ou des champs d'un
++ texte :
+
+% 2 1 0 1f77f6fefa6a885707bf22e845d7f439
+
+% 0 1 0 02d1f3ed078e6e4115e49b39de933083
+
+% 1 1 0 1516ebec4b690d180b00b91bd338d50e
+
+% 3 1 0 1f01ff6a8974483f19b46d2a8537a09f
+
+% 4 1 0 0ab9e5a770bc621d0655443bf5519e6b
+
+% 5 1 0 0fd28432525355740a7165b7984f13e2
+
+% 0 1 0 15e45898b543db050eb2f65715648037
+
+% 1 1 0 05efa3016ce4516e15ed9a12be4cd2c8
+
+@ 0 2 0 0d06e0b20f3270e5104af590505b30db
++ La boucle s'exécute deux fois, une fois pour compter les positions et une fois pour les écrire : le tableau est
++ donc exactement aussi long qu'il doit l'être.
+
+@ 0 4 0 1b5972468a6372600a3434cd7604adeb
++ `bitmap` donne la même réponse sous une autre forme : un bit pour chaque élément, mis à un là où
++ l'élément satisfait la condition, dans un tableau de mots de 64 bits, le bit le plus faible de chaque mot
++ en premier. Une carte de ce genre est ce qu'un analyseur parcourt pour trouver le prochain guillemet ou la prochaine virgule sans
++ regarder de nouveau le texte :
+
+% 2 1 0 11930364febe1e411497480274481299
+
+% 0 1 0 14f2624d6c3131fd00fee9a445a66179
+
+% 1 1 0 0ee205a117c5696618abe059c21552c6
+
+@ 0 1 0 0567eda95afa9a5e058203739e896b81
++ ### Réduire
+
+@ 0 4 0 0ca1f7b70ebc9c6105ca63e959fadc0d
++ `total`, `minimum` et `maximum` réduisent les éléments eux-mêmes à une seule valeur : leur somme, le
++ plus petit et le plus grand. L'arithmétique est celle des instructions vectorielles : un élément
++ d'une collection d'octets est un octet, donc le total reboucle à huit bits, comme le fait `x*2`. `minimum`
++ et `maximum` valent `Unset` pour une collection sans éléments.
+
+@ 0 1 0 0c77548c857e6682158067cfed22a966
++ Un tuple de réductions est calculé en une seule passe :
+
+% 2 1 0 05d595f830b9f9da0865cb8c3fb9e7c3
+
+% 0 1 0 102b406bf2f9ed310f1d725487830a97
+
+% 1 1 0 1bfc2b2b5457fb861a44f20bdaac6578
+
+% 3 1 0 1c7c2c64fa8cb8c105157ea87da3c41f
+
+% 4 1 0 065f75cec6af97731ca8398cc7cf5511
+
+% 5 1 0 0192d79327e12d2b038cdf6b99751098
+
+% 0 1 0 0bbd541682de53e208a9203a6e47259d
+
+% 0 1 0 077bc243785dc2d01613d1a146811e35
+
+% 1 1 0 0af477c908db09c70bf680831f57eed2
+
+@ 0 1 0 05a2c03003271a1811bd2a6546f77bcd
++ ### Plusieurs collections
+
+@ 0 2 0 0e6ca6b374886fac1bd43a56efac7ded
++ Un `simd` à l'intérieur de la lambda d'un autre ajoute sa collection à la même boucle. L'imbrication forme un seul
++ corps de boucle, dans lequel chaque lambda nomme un élément de sa propre collection, à la même position :
+
+% 2 1 0 013914f7516a35190374f1e0bbf704e8
+
+% 0 1 0 16c8f0bd89b393181f5964549c90a14e
+
+% 0 1 0 163c5f1477b1c7c5124ba14cda3eca15
+
+% 0 1 0 1a658d56209d1e4b0c0c9c815c9b17fd
+
+% 0 1 0 1a4830b00b0bb9a519589d4ed0db171a
+
+% 0 1 0 0df770b8c26cd6a30645c2c18b988d3c
+
+% 0 1 0 01f02bab6e06c94d03cbd2dd2224fea6
+
+% 1 1 0 1730d11579f2f1e41cc92fca44c726d8
+
+% 3 1 0 1a3c76638bdbbc3007e01d27131cdfe8
+
+% 4 1 0 0b0456359c1daacc1e312cf5693615f4
+
+% 5 1 0 0e1b06d55dd2749809c1e026ae39261c
+
+% 0 1 0 130987ac5a3ebb861860d6a2e51d791e
+
+% 1 1 0 076327c94f26041506137b11c64a104d
+
+@ 0 1 0 07e54458719ca8c319085b2cc6c5aca9
++ La boucle parcourt autant d'éléments qu'en contient la plus courte de ses collections.
+
+@ 0 1 0 069605434eebde7b180c61c4220aeb3d
++ ### Écrire
+
+@ 0 2 0 07c636eaf562ebf10b29030607b5a807
++ On écrit dans une voie avec `x() = value`, qui réécrit l'élément dans sa propre collection.
++ Une écriture sous condition laisse les autres éléments tels qu'ils étaient :
+
+% 2 1 0 0039ed49b6d8f01a1092a36cefde9912
+
+% 0 1 0 03786b612d63400512ec65e5a335e2f3
+
+% 0 1 0 162703044bda36941cc27e88eb5b4c7a
+
+% 1 1 0 1cb3749db3b93a7812e979b4c9776160
+
+% 0 1 0 113985515d47d2e311cfd2624cbd0c27
+
+% 1 1 0 1f431733ef11875f0acbd4c80ff7f5e2
+
+% 3 1 0 0df1a0e1c21aadf4126a2d85d2a93c94
+
+% 4 1 0 1e02e1afed68ba7a0de0a5e42470b679
+
+% 5 1 0 0c85b65ca3b0a04f0a50826b90a09aa6
+
+% 0 1 0 15fbf129e851f327185fc3ff8f79b1f2
+
+% 1 1 0 1f06f9c17d7b72841d4505a893455b8b
+
+@ 0 2 0 0fdf4cae08b874ad0bba97ddffa58efa
++ Le résultat peut être écrit dans n'importe quelle collection de la boucle : la première, la deuxième, ou une troisième
++ qui n'est pas lue du tout. Ici, deux tableaux sont additionnés, et aucun des deux n'est modifié :
+
+% 2 1 0 0610657a2880c273020a8fe5351dd6aa
+
+% 0 1 0 009a57e5a02e64b515adc3196d238e49
+
+% 0 1 0 1fe0e03b80bb7e8607f974f115d8486d
+
+% 0 1 0 0648ae3f05a268ea1054849227a42274
+
+% 0 1 0 0e3c1faeeec69f0802d0c6d3209f391d
+
+% 0 1 0 0389123e5f754863060d5d834ef4c3f7
+
+% 0 1 0 077f1ff3aa0d995408d6e40f79d0adb5
+
+% 0 1 0 14da3e7fea4c606c1981a383c0ac48b9
+
+% 1 1 0 05a1ad6c45392c6807a7062a09646991
+
+@ 0 3 0 1134c5766ae7223a1f0e97bd5bb955f3
++ Une voie représente toujours l'élément qui a été chargé, même après une écriture dans celle-ci. L'ordre
++ des instructions d'une boucle n'a donc pas d'importance, et deux résultats peuvent être écrits en une seule
++ passe, chacun calculé à partir des éléments d'origine :
+
+% 2 1 0 030815247143fd181a37ba3d493aaa1a
+
+% 0 1 0 0394dd6a5109ef9d0392dda06780e830
+
+% 0 1 0 060e166edc0f9f59131e2c4b4415554a
+
+% 0 1 0 13a67f033247379e1930c4c533661ba6
+
+% 0 1 0 0e1f83f4eb4591af141a5ffa9120d791
+
+% 0 1 0 014f9f3acc3267850adcd355e03ebc3a
+
+% 0 1 0 017d2bbe2d80358e1a3d5bf923c19a7e
+
+% 1 1 0 131ced3a9242ae6009230b5628018b32
+
+@ 0 1 0 01d489ad86e6ac6308ea7dd56d5137f5
++ `sweep` donne le résultat sous forme d'un nouveau tableau, sans qu'il ait fallu en créer un pour lui :
+
+% 2 1 0 103b4ab838045af4105858f594dc4929
+
+% 0 1 0 0c47a8270db5700f11bd231dabaef1dc
+
+% 1 1 0 0a414558e53e74911bed60cb57fc8a46
+
+@ 0 1 0 1b0aa8579bdb15441c061be469a6523b
++ ### Nombres
+
+@ 0 3 0 02aa0c8b340b08e010f2754686f8ccb0
++ Une voie est du type que contient sa collection : octets, shorts, ints, longs, floats ou doubles.
++ Une boucle travaille dans un seul type, et son arithmétique est celle de ce type ; une voie d'ints reboucle donc comme le fait
++ un `Int` :
+
+% 2 1 0 1dbbc419d1db36eb1ffd5904c1f84845
+
+% 0 1 0 0512f2a387b966cb146846ad41c80cd3
+
+% 0 1 0 0ca58bc6994a4f750e4e72b1e91ca173
+
+% 0 1 0 0bbf2b883773fbdf1e977a711680e52a
+
+% 1 1 0 08ace9bf1bc286411b117c6db7a2f43d
+
+@ 0 2 0 119591eaf5ba55091d00656c044540f7
++ Les voies de floats et de doubles se divisent, ce que les autres ne font pas, et n'ont pas d'opérations
++ bit à bit :
+
+% 2 1 0 140868359a49722d156122da85d50bf6
+
+% 0 1 0 17970f7ca48ea00f0dfacfbaa06a574f
+
+% 0 1 0 1f4982168224f6b00fb9ed23459ef4dd
+
+% 0 1 0 0316696cdfd343260c1c4f6b8fd58747
+
+% 1 1 0 130a35dd3503e78d0238c592afea5568
+
+@ 0 3 0 1d97269b15ce1da517c21d4b0d910b65
++ Une voie peut aussi être d'un type qui est, en dessous, l'un de ces nombres, comme les types non signés
++ `U8` et `U32`. Son arithmétique est celle de la primitive, et son ordre est celui du type lui-même : un `U8`
++ de 200 est donc plus grand qu'un `U8` de 100, ce que ne seraient pas les octets qu'ils sont :
+
+% 2 1 0 0afeaf18c654d91c07ab0b87b173be3b
+
+% 0 1 0 1e045b3a8dbf9edd1f3d1b1ec8bec02c
+
+% 0 1 0 0b667aced3ceeb7e073b7332b5042ed4
+
+% 0 1 0 105b5f1eea6b3a970f874c77b26c64cf
+
+% 1 1 0 0a54dbf4e2ed8bd7100b0a6cb001e5e9
+
+% 3 1 0 13e12e90c4cb1c230d01b639608e01b7
+
+% 4 1 0 01d4fe5d1fca52c50f69dbb7551c8cf7
+
+% 5 1 0 18b9dcf12e80abca07319c9a14d1c0bc
+
+% 0 1 0 19cf8f04a3bc6a7e1f88477fd1039e51
+
+% 0 1 0 08af1560f6e457a01c3cfc083394915c
+
+% 1 1 0 0a09cef17f87d35e106192def8bce272
+
+@ 0 2 0 0da9e7972446447917ed1c382c6b7087
++ Un opérande venu de l'extérieur d'une telle boucle est un littéral que le type peut contenir, ou une valeur du
++ type lui-même.
+
+@ 0 3 0 14a7703b74aa3c91021920442f934c83
++ `index` est la position de chaque élément, sous forme d'une voie du même type que celle à laquelle on le
++ demande. C'est un opérande comme un autre : il peut donc numéroter les éléments d'une collection, ou les
++ pondérer :
+
+% 2 1 0 1cdf499e775738301064073102c77ad8
+
+% 0 1 0 14a7112a3bdb7a9b1b01f9f30e9ae9cc
+
+% 0 1 0 137650362846d7340cae3f22f9b76e51
+
+% 0 1 0 132ace01bcd1ea1b1e2a6413280e90c7
+
+% 1 1 0 1db26b123122f03d16a02869fbff0879
+
+@ 0 2 0 01921a983c2b250617bcd1ebbc96a4c5
++ L'index est un nombre du type propre de la voie. Dans une voie d'octets, il reboucle après 256 éléments,
++ comme tout octet.
+
+@ 0 5 0 021cb7875bf0faf50d593a40e133760b
++ La somme de floats ou de doubles dépend de l'ordre dans lequel ils sont additionnés, et une boucle vectorielle
++ additionne les éléments de chaque voie avant d'additionner les voies entre elles. Son résultat peut différer dans les
++ derniers chiffres de celui d'une boucle qui prend un élément à la fois, et de son propre résultat sur
++ une machine dont les registres sont plus larges. Une boucle qui calcule une telle somme ne
++ compile donc pas :
+
+% 2 1 0 0de3aac86eb97922073bc5a5b588d48e
+
+% 3 1 0 168f34baf5fa13fd1646af1ad5aa1fca
+
+% 4 1 0 1caee222f77facb409b4ac55b5fe7e64
+
+% 5 1 0 0055039d0e25cf320edbff5bfdbdbbf9
+
+% 0 1 0 138579e8cad8c38d1a579b68ff7a0f07
+
+% 1 1 0 118d60517e7e29570c8cde431162b6de
+
+@ 0 2 0 1988d8faa855b98c154919893fc78099
++ Un import indique que la différence est acceptable. Les sommes de nombres entiers sont exactes et n'en ont
++ pas besoin :
+
+% 2 1 0 1a7c79ff01f8314707924e8b5ca86bec
+
+% 0 1 0 1081a698db1fbc8a129c714cd595b2a7
+
+% 0 1 0 19f5822b3d624808014d5a919cd47b0b
+
+% 1 1 0 042754076ad85fd21fa151d73319541b
+
+% 3 1 0 1da41bc4d774e4a30a7b96b90da3a7f4
+
+% 4 1 0 161547679481ab390a5298afb764f72b
+
+% 5 1 0 0f750ef59771808d1280c7c53415fc8e
+
+% 0 1 0 06eb0385bc47115f1ac494cfb949ce17
+
+% 0 1 0 1655fa393637fe5e00756126e7403b8b
+
+% 0 1 0 07ffa8decd4d113305102655f5f91ca5
+
+% 0 1 0 1c3f9b550efcc7de1286cc8d047cbe8f
+
+% 1 1 0 1c036afb6276b6581594b8f4b8b39b90
+
+% 0 1 0 08737c6c96eea49e0c59a8cbd3b7f115
+
+@ 0 5 0 1af7984a095fbf201fc17632c27d11de
++ Une boucle travaille dans un seul type, qui est le type de toutes ses opérations. Une collection d'un autre
++ type y participe en étant convertie. Un élément est converti au moment où il est chargé, avec `byte`,
++ `short`, `int`, `long`, `float` ou `double`, qui donnent ce que donne la conversion d'un nombre dans
++ ce type. Les octets d'un texte peuvent donc être totalisés comme des ints, et le total ne reboucle pas à
++ huit bits :
+
+% 2 1 0 1d0192aee5fa878e03d392c038d0e068
+
+% 0 1 0 0dcb1cc4402dba2a059f9ae5a653fa28
+
+% 1 1 0 146d5619632b04e11b4c543a412368a0
+
+@ 0 2 0 174611874be40001024ee92a85fe5451
++ Ce qu'une boucle écrit est converti au moment de l'écriture, lorsqu'il est écrit dans une collection d'un
++ autre type que celui dans lequel travaille la boucle :
+
+% 2 1 0 111dadd3b4c97a220b0f679010306760
+
+% 0 1 0 1c0732d83cf77706144beee6399be881
+
+% 0 1 0 04ff83f34da9f6d80a10fb128cb63a9f
+
+% 2 1 0 1247312d0c203a97171603b2e9893d4d
+
+% 0 1 0 09d5010af455ac211b70759cb974f858
+
+% 0 1 0 068f58bc8632785e115c2c6d03ce3887
+
+% 0 1 0 096732266165478e0b997bda644e89c1
+
+% 0 1 0 068e79610df9e7e9013dcae7f8391fc9
+
+% 0 1 0 085c5112645d03b00e962dfc8c774d18
+
+% 1 1 0 0922804dc022d4a307d3cfb53329b983
+
+% 3 1 0 1de4007323371e510ececebe61954c32
+
+% 4 1 0 02b7627e2f51850f179d624d756d288e
+
+% 5 1 0 1186435e2f17ab13061ce42aba4192dc
+
+% 0 1 0 19dd48d78f0b068d1aa8c11b055184d3
+
+% 1 1 0 145ad1819e82d430193576eb37322c55
+
+@ 0 4 0 0dac2f01292bdb8f00c2ce6a1cf41787
++ Ce sont les seules conversions : celle d'un élément, d'un voisin ou d'un index au moment où il est chargé, et celle de
++ la totalité de ce qui est écrit. Une expression au milieu d'une boucle n'est pas convertie : on écrit donc
++ `a.int + b.int`, et non `(a + b).int`. Un élément d'un type non signé, comme
++ `U8`, est converti en tant que le nombre qu'il représente.
+
+@ 0 3 0 00f3228a62a79ccc02c487a56b5b1ca2
++ Avec la Vector API, chaque étape d'une telle boucle prend autant d'éléments que peut en contenir un registre du
++ type le plus large qu'elle utilise : quatre à la fois pour des octets et des ints, quand un registre contient seize octets
++ ou quatre ints.
+
+@ 0 1 0 04607ee45d47a9fe1b354eae6f50bf50
++ ### Filtrer
+
+@ 0 4 0 18b2883319fd608208084ad1690bca92
++ `filter` donne la voie des seuls éléments qui satisfont une condition. Le total, le
++ plus petit et le plus grand d'une voie filtrée portent sur ces seuls éléments, et le plus petit
++ ou le plus grand d'aucun élément vaut `Unset`. Balayée, une voie filtrée est un tableau de ces seuls éléments,
++ placés les uns à côté des autres :
+
+% 2 1 0 15d0cfbd7086f4b017b90390963b7424
+
+% 0 1 0 1b2f71143189557d02de7d5225e1fbb4
+
+% 0 1 0 0f9923581e3d7f1502745ba9c06600b3
+
+% 1 1 0 0925433893bc20830784f16f0f788135
+
+% 3 1 0 10d654ba6e646d671a221b3eeef48d73
+
+% 4 1 0 10814d54565da69b17d21e121bd95255
+
+% 5 1 0 09678bac61decded0bb76299a5a1cc93
+
+% 0 1 0 02431a8bd1139e70035c3cabce27646b
+
+% 0 1 0 08a85ea417f87afe143833bc73d798e3
+
+% 1 1 0 1f4f5db27819f58112d72337d759e221
+
+@ 0 2 0 14180405d616c0f418032e77fb3ed596
++ Une voie filtrée n'est pas un opérande, puisque ses éléments ne sont plus un par position. Elle
++ peut être écrite, ce qui ne l'écrit que là où sa condition est vraie.
+
+@ 0 1 0 16f95e353f4a140201050a2df6ba1943
++ ### Voisins
+
+@ 0 3 0 10b9d9c50e5eebad11d9cdca8aa963e4
++ `earlier` et `later` donnent les voisins d'un élément : l'élément de la même collection
++ qui se trouve à une certaine distance avant lui, ou après lui. Une boucle qui les utilise calcule chaque résultat
++ à partir de plusieurs éléments, comme le fait une différence ou une somme glissante :
+
+% 2 1 0 1839a81defceda080ef976f963f79236
+
+% 0 1 0 0c9bb0d49ead25d3135b7678b7680687
+
+% 0 1 0 0fd1574e5ca5e98811092a61d46f5abd
+
+% 0 1 0 06978e63c4627f7605932e329f61c5a2
+
+% 0 1 0 15b15aa3e756df2d14417442cb766d25
+
+% 0 1 0 1acd02253df7edc502a9aa8c790094d9
+
+% 1 1 0 10fe06f102f3dbe20bed42dcc761745b
+
+% 3 1 0 11da3cbf4531661c094ef260f1926a15
+
+% 4 1 0 149d636f55a472b61059a28a57c903f1
+
+% 5 1 0 0ba04596919a9dfb1de5f10a48a56f55
+
+% 0 1 0 09a5eb07133a964504e644c3d45dd3db
+
+% 1 1 0 074626aa34bcce4c0656bde6b9151799
+
+@ 0 3 0 0daba49dab01b9361ea8eb849887f0bd
++ Là où il n'y a pas de voisin, parce qu'il se trouverait avant le premier élément de la boucle ou
++ après le dernier, le voisin vaut zéro. Le premier des `steps` est donc la première mesure
++ elle-même. La distance est évaluée une fois, avant la boucle, et est la même pour chaque élément.
+
+@ 0 4 0 12b59cf7b2483f851da17f246a9b14c6
++ Seul un élément d'une collection a des voisins : on écrit donc `x.earlier(1) + 1`, et non
++ `(x + 1).earlier(1)`. Une collection dont on lit les voisins ne peut pas être écrite par la
++ même boucle, puisqu'un voisin déjà écrasé ne serait plus l'élément
++ qui s'y trouvait : les résultats vont dans une autre collection.
+
+@ 0 1 0 11a8d4ff66254d56186d1e1f38e0e62d
++ ### Bits et tables
+
+@ 0 3 0 1249e57ebc7471f5145faf6a4a70f739
++ Les bits de chaque élément d'une voie de nombres entiers sont déplacés par `<<`, `>>` et `>>>`, comme ceux
++ d'un `Int` : vers le haut ; vers le bas, en conservant le signe ; et vers le bas, en remplissant de zéros. Le nombre de places
++ est écrit dans la boucle, et est inférieur à la largeur d'un élément.
+
+@ 0 4 0 0e7ff24de1d88f9a02a442bdf00e613b
++ `lookup` remplace chaque élément par une entrée d'une table. La table a seize entrées, et
++ l'entrée est choisie par les quatre bits de poids faible de l'élément. C'est une seule instruction, et de nombreuses
++ transformations d'octets en sont construites : ici, chaque octet est écrit sous forme de deux chiffres
++ hexadécimaux, l'un trouvé à partir de sa moitié haute et l'autre de sa moitié basse :
+
+% 2 1 0 1e8cf1414238b5d504b9b9960a7ca326
+
+% 0 1 0 0e76cd58d5f515011f572589481ddaa9
+
+% 0 1 0 1bbec1c9c90a58640000f13b10f7b7df
+
+% 0 1 0 1659a769b4966e38098f39acbeafb703
+
+% 1 1 0 180cfbf857b1e0ef0de3f81b48a24953
+
+% 3 1 0 1bf548aa3c67a2fa1d06e474c6d3082a
+
+% 4 1 0 0fff3667c6f77b9c101c665e80dcea66
+
+% 5 1 0 156c50778dcb6aca0c1689f3bdb2a504
+
+% 0 1 0 11213625c69049590bc7d038807e1863
+
+% 0 1 0 0b3f6377260137941d1dfb8c96930157
+
+% 1 1 0 0e4848097bd7c8ce11f0087733221b99
+
+@ 0 2 0 00025db4322eda8918a52d9cb8df8238
++ Une table de moins de seize entrées vaut zéro au-delà de sa fin, et seule une voie d'octets peut être
++ recherchée dans une table. La table est la même pour chaque élément.
+
+@ 0 1 0 0d34132e853b6ad7098dc9c9bf075892
++ ### Totaux cumulés
+
+@ 0 3 0 090daeff3b49bbc0037d161dfe65b46a
++ `totals` est la voie des totaux jusque-là : chacun de ses éléments est la somme des éléments jusqu'à
++ celui de cette position, inclus. C'est ainsi qu'une boucle transporte quelque chose de chaque
++ élément au suivant :
+
+% 2 1 0 03e891183915841d1527f4f6bfc72b0d
+
+% 0 1 0 098fb6d4d97b59ff06140bc0ee3143ba
+
+% 0 1 0 17a9176a6b8b294d0beb1f568dc9245c
+
+% 1 1 0 081bb2f666928065151854bd048a782a
+
+% 3 1 0 0e99a239510def6e08be58280665bedc
+
+% 4 1 0 120d0c88df9010ea1da3f2b898c50bfb
+
+% 5 1 0 0f128e5dbc460640012f224bf63d39f0
+
+% 0 1 0 0f336c1d0f4be88311d2726c91929e90
+
+% 1 1 0 1326589cf3391b6f08f5cf9196d9c0f6
+
+@ 0 3 0 07e5cb8c5e44e16416ff8829a71d1a15
++ Un total cumulé est une voie comme une autre : il peut donc être un opérande, être comparé ou écrit. Le
++ total cumulé de floats ou de doubles nécessite le même permis que leur total. Une source qui
++ arrive par parties transporte ses totaux cumulés de chaque partie à la suivante.
+
+@ 0 1 0 1bfa323b444a311514a70f445f5e9c01
++ ### Groupes d'éléments
+
+@ 0 4 0 0b7b41a157d660fb0d04e39f91fb0b98
++ Jusqu'ici, chaque boucle a donné un élément pour chaque élément lu. `every` prend une collection par
++ groupes : `x.every(2)` est la voie du premier élément de chaque paire, et `x.every(2, 1)`
++ la voie du second. Une boucle qui prend ainsi une collection a une position par groupe
++ entier : elle donne donc moins d'éléments qu'elle n'en lit. Ici, deux chiffres hexadécimaux deviennent un octet :
+
+% 2 1 0 1fbe6a2a781d20d00dfb76e7b592c752
+
+% 0 1 0 11ad273847469b371d5050c3a9318b29
+
+% 0 1 0 0236cc806ddc6cea167c0029e10e5f16
+
+% 0 1 0 0a9250c7f4bb8a231bc48ce4c34530d0
+
+% 0 1 0 15c82eb95f2e84bc123231e043acea19
+
+% 0 1 0 0b76fc1f3fcd700a1b87566858c48ca0
+
+% 1 1 0 09dc8b35f8dfb71a0ec7348fcda38631
+
+% 3 1 0 0261f824de52857306b392d9af3c6852
+
+% 4 1 0 10c135e6e9579fff080acde9cefe35b2
+
+% 5 1 0 0db8f1dc65a4e58413b7e68d3fff40d8
+
+% 0 1 0 0b8c5aa305de4a2a1a4391b0fe48f3f6
+
+% 1 1 0 09f7f0cf4439b32307e69c6ee704654c
+
+@ 0 2 0 0400405a0839d5da18480cbf236c7758
++ Une écriture dans un élément de chaque groupe va dans l'autre sens, et donne plus d'éléments que la boucle
++ n'en lit. Chaque octet de `speech` devient deux chiffres :
+
+% 2 1 0 1c1d42a77f2e272b1c917561f5b039d3
+
+% 0 1 0 17a5e71d51bca1b3056c1240ccdda101
+
+% 2 1 0 12e3475ceeddac97063e3dd78101e78e
+
+% 0 1 0 1760cf20053df1ce066ce4a123a29cbb
+
+% 0 1 0 0c9ec2e6b3705cc90d508ba3a03de12f
+
+% 0 1 0 18fa4fc63d9f97af18b8763e001a1349
+
+% 1 1 0 0408725c1fe3c4960aca5b9eccfb9a64
+
+@ 0 4 0 145d5b363385a391156aa2661c47245b
++ La taille d'un groupe, de deux à huit, et la place d'un élément dans celui-ci sont écrites dans la
++ boucle. Une collection est prise par groupes d'une seule taille, et sa voie n'est alors utilisée que par
++ `every`. Les éléments restants à la fin, qui ne forment pas un groupe entier, ne font pas partie de la
++ boucle. Une écriture à une place de chaque groupe laisse les autres telles qu'elles étaient.
+
+@ 0 1 0 0984fe3524b0152f0e8b7846f4d793a5
++ ### Des octets vus comme d'autres types
+
+@ 0 4 0 1fffd18bbbe19cd101f60f6bb937198f
++ Un format binaire contient ses nombres sous forme d'octets. `littleEndian` et `bigEndian` prennent les octets
++ d'une collection d'octets comme des éléments d'un autre type, de deux, quatre ou huit octets chacun, avec
++ l'octet de poids faible en premier ou celui de poids fort. La collection est lue là où elle se trouve, sans être
++ copiée dans un tableau du type plus large :
+
+% 2 1 0 03f494bcaac9b59d024dec32bd4dd261
+
+% 0 1 0 1e4f57e6c9b9791203fe7ce6d4cada4d
+
+% 0 1 0 10c3409ffdbf34b711e9ea94c39a8215
+
+% 0 1 0 1293d3dddb41ef2e06733dd9c6b2e0b9
+
+% 1 1 0 0751f1e3e1b65262054d7f882cda573c
+
+% 3 1 0 19406139aacca964148948cfa5e96e3c
+
+% 4 1 0 1aaf035e228082ec1a9d60c21f7adf68
+
+% 5 1 0 111f52de0251d9f01d6b999f6f6fb06b
+
+% 0 1 0 0e140d9a4b0d78fa0369d08683da7727
+
+% 0 1 0 1d11ee3d6c6efe391c3d80e782df876a
+
+% 1 1 0 186b3d59cfd8252b112a0dcacd4cc69c
+
+@ 0 3 0 0eeb56280364c9790b41f3ab91246280
++ C'est une boucle sur des groupes, comme ceux que produit `every`, d'autant d'octets qu'en a un élément. L'élément
++ est converti au moment où il est chargé, comme tout autre : les shorts ci-dessus sont donc totalisés comme des
++ ints. Une écriture dans une telle voie, `x.bigEndian[Int]() = y`, écrit les octets de chaque élément.
+
+@ 0 1 0 11dc8ee42a94f4151809c63e71725428
++ ### Curseurs et flux
+
+@ 0 3 0 152dc100e2d29d551eb3a381eb2c0a49
++ Un [curseur](streams.md#parsing-with-a-cursor) ou un flux est une source dont les éléments arrivent
++ par parties. Une boucle sur l'un d'eux parcourt les parties comme si elles formaient une seule collection, et ce qu'elle
++ a accumulé est transporté de chaque partie à la suivante :
+
+% 2 1 0 184c9dee1149ca1d152c055c98f909e1
+
+% 0 1 0 1a069177d314c50d17245165bae6c3d9
+
+% 0 1 0 0dbb21f304a1bc520b5cff628eb54917
+
+% 1 1 0 19391d743a66bee7019a59c0c80bd923
+
+@ 0 2 0 0ed631d27d4e5cb201cf8ee92d4df88f
++ Une boucle qui ne fait que rechercher ne lit pas plus loin qu'il ne faut. Elle s'arrête à l'élément qui
++ la tranche, et y laisse la source : une recherche dans un curseur est donc une façon de le déplacer :
+
+% 2 1 0 0de9ae3a09f09f6b133834c8253982a6
+
+% 0 1 0 14763a09c69ace3a0ef106f9bf686f62
+
+% 0 1 0 0693c0aa80b0048512d4c618034600aa
+
+% 0 1 0 073d00e7bae489910e3c5fb91082a7d2
+
+% 1 1 0 1dc368e74e6a69590097336d1b963fd1
+
+% 3 1 0 1378304051ef32ce12ab0d345b979f48
+
+% 4 1 0 193294bb6a891f0b12b671b93729039d
+
+% 5 1 0 1083f07b50efd6e5115d9824b16b7e45
+
+% 0 1 0 11aaae7fcfff4e831b29106f5341c955
+
+% 0 1 0 18444df8fe544c7d168bbb5e8625ee7a
+
+% 0 1 0 12388578082ea768173683a54322594f
+
+% 1 1 0 04d035e275a314dd1725e18ab14e602c
+
+@ 0 4 0 040020f5fa7c920b187c851505de37bf
++ Une position est comptée à partir de l'endroit où se trouvait la source au début de la boucle. Rien au-delà de
++ l'élément trouvé n'est demandé à la source, ce qui importe à un analyseur qui lit depuis une connexion
++ dont l'autre bout attend une réponse. `first`, `exists` et `all` s'arrêtent ainsi. Toute autre
++ réduction lit la source jusqu'au bout, et un flux lu jusqu'au bout est fermé.
+
+@ 0 3 0 0f14bd5c040b737f19ce7d1259cc30ca
++ Une boucle sur une telle source n'a pas d'autre collection, puisque les parties de deux d'entre elles ne coïncideraient pas.
++ Elle ne peut pas écrire, elle ne peut pas produire de tableau avec `sweep`, `positions` ou `bitmap`, et ses
++ éléments n'ont pas de voisins à lire et ne sont pas pris par groupes.
+
+% 0 1 0 1a670f9437d7383a0a39ec766e840bbe
+
+@ 0 3 0 149b75a7113098e806435c0b9aedc9d4
++ Un [duct](streams.md#composing-a-pipeline) est une étape d'un flux. `Duct.simd` en fabrique un à partir
++ d'une lambda, qui donne chaque élément de la sortie à partir de l'élément situé à la même place dans
++ l'entrée. Son argument de type est l'élément :
+
+% 2 1 0 0f65714d6df61a620ae9ebf8728ec0cc
+
+% 0 1 0 086a4635549dcb910679ea4f2b054fe5
+
+% 0 1 0 0f456e1d78857bbe1a09fec8dbdd2c5f
+
+% 1 1 0 0e355bb38fd315b3168e85f0e9fbf091
+
+% 3 1 0 1613847d9c52732e0cd8e12860d8444e
+
+% 4 1 0 107992432c81e01608f9c43302e07942
+
+% 5 1 0 07a8a3256304f49c1212d4ba7ebbb21a
+
+% 0 1 0 03a60e1df8407b8710f118de001bed84
+
+% 1 1 0 0f7f6825f13789a70f4a872d8819d844
+
+@ 0 1 0 1a7bc212d33638b819ab8d4d923e1451
++ L'étape exécute une boucle pour chaque partie du flux qui la traverse.
+
+@ 0 1 0 1ad5eaaa472462cb03930817004296f3
++ ### Tableaux exclusifs et gelés
+
+@ 0 4 0 04956ac26ebdb2240f94bef1480eb177
++ Les collections dans lesquelles une boucle écrit se lisent dans son corps. Seule une collection dans la voie de laquelle on écrit
++ doit être *exclusive* : un tableau qui appartient au code qui l'a créé, comme un tableau tout juste sorti
++ de `Array.allocate` ou de `Array.thaw`. Toute autre collection de la boucle est seulement lue, et peut
++ être partagée.
+
+@ 0 3 0 0efb35ab85c424cc017b7b320910d038
++ On ne peut jamais écrire dans un tableau gelé, comme une `Data`, et le contrôle des captures rejette une
++ boucle qui s'y essaie. C'est la même discipline que partout ailleurs où l'on écrit dans un tableau,
++ la [mutation contrôlée](../../philosophy/checked-mutation.md).
+
+@ 0 1 0 036076c25e2f4f1e06968c4480d4829e
++ ### Le vocabulaire d'une boucle
+
+@ 0 3 0 196579a22ccd27c808293ca35257d2db
++ Un corps de boucle est une expression de voies. Une valeur venue de l'extérieur de la boucle peut y être utilisée
++ partout où une voie peut l'être : elle est évaluée une fois, avant la boucle, et est la même pour chaque élément.
++ Un `val` dans le corps nomme un résultat intermédiaire :
+
+% 2 1 0 1bc1bdf50f9a3021194782e839267b38
+
+% 0 1 0 0a83351219b79b820e39f22f87e1bc49
+
+% 0 1 0 0b8ca96d07094e611f9b0085d6fc57d3
+
+% 0 1 0 04644178516e15cd0458e5f3025844b5
+
+% 0 1 0 152440c496893dee1c0f9037af9fba44
+
+% 1 1 0 169494564ea3ee4e01a039d696903111
+
+@ 0 1 0 00c2ad85500b37731cec014d237e07fb
++ Les opérations d'une voie et d'une condition :
+
+% 2 1 0 139dccfa3e71623c047f3517292b0fb4
+
+@ 0 26 0 02f04f0ae8fae3991d2d63e940694a6c
++ column  Opération
++ column  S'applique à
++ column  Donne
++ row  `+`, `-`, `*`, `-` unaire  des voies  une voie, qui reboucle à la largeur de l'élément
++ row  `/`  des voies de floats ou de doubles  une voie
++ row  `&`, `|`, `^`, `~`  des voies de nombres entiers  une voie
++ row  `<<`, `>>`, `>>>`  une voie de nombres entiers et un nombre de places  une voie
++ row  `==`, `!=`, `<`, `<=`, `>`, `>=`  des voies  une condition
++ row  `&&`, `||`, `!`  des conditions  une condition
++ row  `if`…`then`…`else`  une condition et deux voies  une voie, choisie élément par élément
++ row  `byte`, `short`, `int`, `long`, `float`, `double`  un élément, au moment où il est chargé, ou ce qui est écrit  une voie de ce type
++ row  `index`  une voie  la voie des positions de ses éléments
++ row  `earlier`, `later`  un élément et une distance  la voie de ses voisins
++ row  `every`  un élément, la taille d'un groupe et une place dans celui-ci  la voie d'un élément de chaque groupe
++ row  `littleEndian`, `bigEndian`  un élément d'une collection d'octets  la voie des éléments d'un autre type que forment les octets
++ row  `lookup`  une voie d'octets et une table  la voie des entrées de la table
++ row  `totals`  une voie  la voie de ses totaux cumulés
++ row  `filter`  une voie et une condition  la voie des éléments qui satisfont la condition
++ row  `total`  une voie  un élément
++ row  `minimum`, `maximum`  une voie  un élément optionnel
++ row  `sweep`  une voie  un nouveau tableau gelé
++ row  `count`  une condition  un `Int`
++ row  `exists`, `all`  une condition  un `Boolean`
++ row  `first`, `last`  une condition  un `Ordinal` optionnel
++ row  `positions`  une condition  un nouveau tableau gelé d'`Ordinal`
++ row  `bitmap`  une condition  un nouveau tableau gelé de `B64`
+
+% 1 1 0 19b0de048141493517f794dedac512f0
+
+@ 0 3 0 0d1439dfe83fa9500f60c4775d5107c1
++ Une voie ne peut être utilisée d'aucune autre façon, puisque rien d'autre n'a d'instruction vectorielle. Une boucle
++ qui donnerait une voie comme résultat n'a pas de sens non plus, puisque la voie n'existe qu'à
++ l'intérieur de la boucle :
+
+% 2 1 0 0c26175524ab18a51e59a51a2c37899a
+
+% 3 1 0 0435ae1897c827a505083d9876a09b3a
+
+% 4 1 0 1180cc709200e25e02acefafb03254f1
+
+% 5 1 0 1f253a60e4a6a504020ada07625e3db3
+
+% 0 1 0 0666fb94660f7d3a05518d56e193957d
+
+% 1 1 0 0759a8c7a91261aa0194cee30e444cd6
+
+% 0 1 0 0b6d14acc17da9fe1a29b138b4752d3a
+
+@ 0 3 0 1046e39b5fe9971d1d3ebf877bbe7353
++ Une boucle est compilée là où elle est écrite, pour le *backend* qui y est dans la portée. Un backend
++ se choisit par un import, et il n'y a pas de défaut : une boucle ne compile pas tant que l'un des
++ trois n'a pas été importé.
+
+% 2 1 0 1b0411d74fbc4ad50927fc553bc54328
+
+% 0 1 0 045ed05bf2334f7915bbdf3e5346fef9
+
+@ 0 4 0 07001ffb9be31243126015e874a501f3
++ column  Ce qu'est chaque boucle
++ row  `simdBackends.adaptiveSimd`  les deux boucles, dont les instructions vectorielles s'exécutent là où la JVM a la Vector API, et la boucle ordinaire là où elle ne l'a pas
++ row  `simdBackends.jdkIncubatorVector`  les instructions vectorielles seules
++ row  `simdBackends.soundnessSimd`  la boucle ordinaire seule
+
+% 1 1 0 09359dd084dd341c1721f5fdf7c19950
+
+@ 0 5 0 045f2aa6d581c6f40ba1e6f3ce0d7705
++ La Vector API est un module en incubation de la JVM, et une JVM ne la propose que lorsqu'elle est lancée
++ avec `--add-modules jdk.incubator.vector`. Avec `adaptiveSimd`, un programme n'a pas besoin d'être compilé
++ différemment pour elle. Chaque boucle demande, à son démarrage, si le module est présent, et exécute ses
++ instructions vectorielles s'il l'est, et sa boucle ordinaire s'il ne l'est pas. Sur Scala.js et Scala Native,
++ il n'y a que la boucle ordinaire.
+
+@ 0 4 0 12425a7c0b9c967609bfa8643e1f3a58
++ `jdkIncubatorVector` est destiné à un programme toujours lancé avec le module. Ses boucles ne demandent
++ rien et ne contiennent aucune boucle ordinaire : une boucle qui s'exécute sur une JVM sans le module échoue donc à
++ l'édition de liens, et le backend ne compile pas pour Scala.js ni pour Scala Native. `soundnessSimd` est son
++ opposé : aucune boucle ne nomme du tout la Vector API.
+
+@ 0 3 0 1a241c5142d5c52f078863457f37e31b
++ Un backend doit être connu là où sa boucle est écrite, puisqu'il décide du code qui est
++ généré. Une méthode qui prend un `SimdBackend` comme paramètre `using` ne peut pas transmettre le choix
++ à une boucle de son corps.
+
+@ 0 5 0 19ce6ec6d17698ec00592e0c27c21a93
++ Les backends donnent les mêmes résultats, puisque les deux boucles sont compilées à partir de la même lambda. Seule
++ la vitesse diffère. Avec la Vector API, un décompte, une recherche ou une paire de réductions sur des octets s'exécute
++ plusieurs fois plus vite qu'une boucle écrite à la main. Une boucle qui ne fait qu'écrire une valeur calculée
++ à partir de chaque élément gagne peu, parce que la JVM transforme cette boucle en instructions vectorielles
++ quel que soit son auteur.
+
+@ 0 4 0 1f7148484b94b5801bfb1771f82d3da7
++ Une recherche d'octets est rapide même sans la Vector API. Là où sa condition est faite
++ d'égalités et de bornes supérieures, comme `byte == '"' || byte < ' '`, la boucle ordinaire teste
++ huit octets à la fois avec l'arithmétique d'un mot de 64 bits, et n'examine un octet que lorsque le
++ test indique qu'il peut être le bon.
+
+@ 0 7 0 13e2e33b41fbd19b01ce885be0e48f31
++ Il y a deux boucles qu'`adaptiveSimd` exécute toujours comme une boucle ordinaire. L'une est le balayage
++ d'une voie filtrée. Rassembler les éléments d'un registre qui sont conservés est une seule
++ instruction sur certains processeurs et une lente imitation d'instruction sur d'autres, et la boucle ordinaire
++ est plus rapide que l'imitation. L'autre est une boucle qui tient un total cumulé : chaque total
++ dépend du précédent, si bien qu'un registre de totaux demande plusieurs instructions, et
++ un élément à la fois est plus rapide. `jdkIncubatorVector` utilise malgré tout la Vector API pour les deux
++ cas.
+
+@ 0 1 0 05f3f8b9dfadef6906b65f030c83668f
++ ### Les collections d'une boucle
+
+@ 0 4 0 0f622f58e55c96b90a69a46733309841
++ Une collection peut être prise dans une boucle si elle est `Vectorizable`, et une boucle peut écrire dans l'une
++ de ses voies si la collection est aussi `Updatable`. Chaque instance prête le stockage de la collection
++ à la boucle par les mêmes fenêtres sûres vis-à-vis des bornes par lesquelles on lit les [flux](streams.md) ;
++ aucune boucle ne déborde donc de ses collections.
+
+@ 0 3 0 1e9abf1afe71d4e7182790f94123ec02
++ Une fenêtre d'octets qu'un curseur, un flux ou un duct a prêtée est aussi une collection. Une telle
++ fenêtre se présente comme une `Region` et l'intervalle de celle-ci qui peut être lu, et les deux sont donnés à
++ la boucle ensemble :
+
+% 2 1 0 0f7b5a61bcd5da3c035aeecae8f1053b
+
+% 0 1 0 04b376a4244def20195ad07523fe95a3
+
+% 0 1 0 1b87bc1d58eec5a31331bc02c4439d3f
+
+% 0 1 0 1946132075d79b5a070fa38d57977396
+
+% 1 1 0 0f4fc6c24f76482e05318f097cc2770c
+
+@ 0 3 0 1e1a33e8a2ece4650957740b00b76a38
++ La boucle ne lit que ce qui a été prêté, et ne déplace pas le curseur. Une `Slate`, la fenêtre que reçoit un duct
++ pour sa sortie, est prise dans une boucle de la même façon, avec `slate.simd(space)`, et
++ on peut y écrire ; pas dans une `Region`.
+
+@ 0 4 0 0a220e49f0ca362f0ba25734330600ed
++ Les octets qui ne sont pas sur le tas forment aussi une collection. Un `Offheap` est une vue d'octets
++ où qu'ils se trouvent : ceux d'un [fichier projeté en mémoire](filesystem.md), avant tout. Une
++ boucle en prend un comme elle prend un tableau d'octets, et le lit sur place, sans en copier quoi que ce soit
++ sur le tas :
+
+% 2 1 0 1a79ce0c4d45a0690d6faccf29aefa90
+
+% 0 1 0 1cb8c06e7b5c8c311928a7e5695e7a84
+
+% 0 1 0 0fcab198c9759bbe0c8dfbb4d26e5f72
+
+% 0 1 0 00309f6efe49e1ed0ff3b7f310eac39a
+
+% 1 1 0 0dfc79fd6161a7ef064c25c5fe44b087
+
+@ 0 3 0 0447d905fa5520711805eec82c671d56
++ Un `Offheap` est en lecture seule. Un `Holding` est un `Offheap` qui peut être modifié là où il se trouve, et
++ une boucle y écrit comme elle écrit dans un tableau exclusif. Aucune instance d'`Updatable` n'est
++ demandée : il suffit que la collection soit un `Holding`.
+
+% 2 1 0 1135c265b99737a2150d8498c1c7e572
+
+% 0 1 0 00d4a75ed3da68c717992c868db90719
+
+% 0 1 0 15ba8a1fedd714be11a90d1c6f358e3d
+
+% 1 1 0 0423a3ec9a71c3cd08f435543e7fcb8c
+
+% 1 1 0 0757833e56576a3d18abd98792667f20
+
+@ 0 5 0 1f420d9c1663c55d0373371ddca8b40a
++ Là où un `Offheap` peut fournir la mémoire où se trouvent ses octets, comme le fait un fichier projeté sur la JVM,
++ la boucle exécute ses instructions vectorielles sur cette mémoire. Là où il ne le peut pas, comme sur Scala.js et
++ Scala Native, ou pour les vues ci-dessus, qui portent sur des octets du tas, la boucle prend un
++ élément à la fois. Une boucle prend un `Offheap` de moins de 2³¹ octets, et un plus long est
++ pris une tranche à la fois.
+
+@ 0 4 0 1bc68b6cbe51633a1a9be5d63d963b35
++ Un type qui est en dessous une primitive peut être l'élément d'une voie s'il est `Broadcastable`,
++ ce qui indique de quelle primitive il s'agit, et si ses valeurs sont des nombres signés, des nombres non signés
++ ou des motifs de bits. Chacun des types à largeur fixe, `U8` à `U64`, `S8` à `S64`, `B8` à
++ `B64`, `F32` et `F64`, l'est.
+
+@ 0 4 0 0347ddb61f69737413ad69668cf598d4
++ Un motif de bits n'est pas un nombre. Une voie de `B8` à `B64` a les opérations bit à bit et
++ l'égalité, et peut être écrite, filtrée, balayée et parcourue ; elle n'a pas d'arithmétique, pas d'ordre, pas de
++ total, ni de plus petit ou de plus grand élément, ni de conversion en nombre, et une boucle qui en demande un ne
++ compile pas.
+
+@ 0 4 0 11fbf77d29e1975b0d3f66ab3dc48370
++ Les tableaux de chaque type primitif sont les deux. Les curseurs et les flux d'octets sont seulement `Vectorizable` :
++ ce qui a été lu de l'un d'eux a disparu, il n'y a donc rien où écrire, et une boucle
++ qui s'y essaie ne compile pas. La seconde instance n'est demandée que là où une boucle écrit : un
++ type qui ne peut jamais être que lu n'a besoin que de la première.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### Voir aussi
+
+@ 0 3 0 17b547a3b88605d21a37dee23d4482b3
++ - Les [données binaires](binary-data.md) lisent des enregistrements à largeur fixe dans les mêmes tableaux d'octets.
++ - Les [flux](streams.md) traitent des octets qui arrivent par parties, et ne sont pas tous dans un même tableau.
++ - Les [collections](collections.md) décrivent les tableaux, et la façon dont un tableau exclusif est gelé.

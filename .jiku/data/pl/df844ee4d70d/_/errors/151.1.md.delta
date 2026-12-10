@@ -1,0 +1,40 @@
+jiku 2 language
+
+@ 0 1 0 177ec5e3cd1951ba158e9a6f7feef606
++ # `↯/s.151.1` – Ciała pętli nie da się skompilować do pętli po pasach
+
+@ 0 2 0 08b0a3737b0cce8c0b0825e70b10b594
++ Zgłaszany w czasie kompilacji przez makro `simd` z Phalanx, gdy ciało pętli zawiera coś,
++ co nie należy do słownictwa pasów.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Przyczyna
+
+@ 0 5 0 05c90c46d4602c77044627a5299cd74d
++ Lambda pętli nigdy nie jest wykonywana: jest odczytywana i kompilowana do instrukcji wektorowych. Może
++ więc zawierać tylko to, co ma swoją instrukcję: operatory pasa i warunku, `if`,
++ który wybiera między dwoma pasami lub osłania zapis, `val`, który nazywa pośredni pas,
++ zapis oraz redukcje. Wywołania jakiejkolwiek innej metody na pasie, instrukcji, która nie jest
++ zapisem, ani definicji, która nie jest `val`, nie da się odczytać.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## Przykładowy komunikat
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 0147683ef1eb814c19fffaab6e5755d6
+
+% 1 1 0 00eac086f931f10005ed6c5b776a04e7
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Rozwiązanie
+
+@ 0 2 0 0bad118b01f9770315789b245d3df1d4
++ Ciało należy napisać wyłącznie za pomocą operacji `Lane` i `Mask`. Wartość, która nie zależy
++ od pasa, może być dowolnym wyrażeniem i jest obliczana raz, przed pętlą.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Zobacz też
+
+@ 0 1 0 04cc89feef81754b0197b65f5a9bc51e
++ - Źródło: `lib/phalanx/src/core/phalanx.protointernal.scala`

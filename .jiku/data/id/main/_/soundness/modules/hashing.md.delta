@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 4 0 127b79c914905f431b38aac01442e39c
++ BLAKE3 membagi inputnya menjadi chunk berukuran satu kilobyte, yang dikompresi secara terpisah lalu
++ digabungkan, sehingga banyak chunk dapat dikompresi sekaligus dengan instruksi vektor, satu chunk untuk setiap
++ lane. Hal itu hanya menguntungkan untuk input yang terdiri dari beberapa chunk, sehingga dipilih melalui impor di tempat
++ hash itu dihitung:
+
+% 2 1 0 0344eb96ec0973621a3fd3de070ee479
+
+% 0 1 0 1a0a5dcbe6cff8bc0a582fe6cf09f6f5
+
+% 1 1 0 1c9ecccb1791675f13cc1acceb35e38a
+
+@ 0 3 0 0b6b695ab9954cc6085f4b7f2f1989e6
++ Dengan impor itu, chunk-chunk utuh dari input yang panjang dikompresi bersama, enam belas atau lebih sekaligus,
++ sedangkan input pendek di-hash seperti sebelumnya. Digest-nya identik. Vektor hanya dipakai di
++ JVM yang dijalankan dengan `--add-modules jdk.incubator.vector`.

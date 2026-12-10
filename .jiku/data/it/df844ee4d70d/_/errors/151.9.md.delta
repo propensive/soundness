@@ -1,0 +1,40 @@
+jiku 2 language
+
+@ 0 1 0 1ad67729deb2c2031025476f049df5f1
++ # `↯/s.151.9` — Un totale di float o double richiede un'autorizzazione
+
+@ 0 3 0 0f1c792e2ce8ec5612d1fe0bc0db4b25
++ Sollevato in fase di compilazione dalla macro `simd` di Phalanx quando un ciclo calcola un `total` di corsie di
++ float o double, o ne tiene i `totals` progressivi, e `simdPermits.permitReassociation`
++ non è nell'ambito.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Causa
+
+@ 0 4 0 0c3fd8cab929bb0d132a54321eead8ad
++ La somma di float o double dipende dall'ordine in cui vengono sommati. Un ciclo vettoriale
++ somma gli elementi di ciascuna corsia prima di sommare le corsie tra loro, quindi il suo totale può differire
++ nelle ultime cifre da quello di un ciclo che prende un elemento alla volta, e dal proprio su una
++ macchina con registri più ampi.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## Messaggio di esempio
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 0a78f92623c296bd133c28140b3e1ebf
+
+% 1 1 0 0de38d1f42b1b0191a2c5c4a0aeb48e7
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Soluzione
+
+@ 0 2 0 197cfcb7185e12b40bad220511a7cc80
++ Importa `simdPermits.permitReassociation` dove è scritto il ciclo, se la differenza è
++ accettabile. I totali di interi sono esatti, e non richiedono alcuna autorizzazione.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Vedi anche
+
+@ 0 1 0 04cc89feef81754b0197b65f5a9bc51e
++ - Sorgente: `lib/phalanx/src/core/phalanx.protointernal.scala`

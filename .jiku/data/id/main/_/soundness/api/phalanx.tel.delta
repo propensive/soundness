@@ -1,0 +1,141 @@
+jiku 2 language
+
+@ 0 77 0 1994d5f7b91ae3cd0663c7835d42c3ba
++   entry .Operand   apa yang boleh berada di sebelah kanan operator: lane, atau bilangan yang sama untuk setiap elemen
++   entry #+   jumlah dua lane, elemen demi elemen, berputar pada lebar elemen
++   entry #-   selisih dua lane, elemen demi elemen, berputar pada lebar elemen
++   entry #*   hasil kali dua lane, elemen demi elemen, berputar pada lebar elemen
++   entry #/   hasil bagi dua lane float atau double, elemen demi elemen
++   entry #&   konjungsi bitwise dua lane bilangan bulat
++   entry #|   disjungsi bitwise dua lane bilangan bulat
++   entry #^   disjungsi eksklusif bitwise dua lane bilangan bulat
++   entry #<<   setiap elemen dengan bit-bitnya digeser ke atas sejumlah posisi
++       Jumlah posisinya ditulis di dalam loop, dan lebih kecil daripada lebar elemen.
++       Lane float dan double tidak memiliki pergeseran.
++   entry #>>   setiap elemen dengan bit-bitnya digeser ke bawah sejumlah posisi, dengan mempertahankan tandanya
++   entry #>>>   setiap elemen dengan bit-bitnya digeser ke bawah sejumlah posisi, dengan mengisi nol
++   entry #rotateLeft   setiap elemen dengan bit-bitnya diputar ke atas sejumlah posisi, sehingga bit yang keluar di atas masuk kembali di bawah
++       Jumlah posisinya ditulis di dalam loop, dan lebih kecil daripada lebar elemen.
++       Byte atau short diputar di dalam lebarnya sendiri. Lane float dan double tidak dapat
++       diputar. Hash seperti BLAKE3 mencampur word-word-nya dengan rotasi.
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       val words = Array[Int](1, 2, 3)
++
++       words.simd(_.rotateRight(1).sweep)   // -2147483648, 1, -2147483647
++       ```
++   entry #rotateRight   setiap elemen dengan bit-bitnya diputar ke bawah sejumlah posisi, sehingga bit yang keluar di bawah masuk kembali di atas
++   entry #unary_-   negasi setiap elemen
++   entry #unary_~   komplemen bitwise setiap elemen
++   entry #min   yang lebih kecil dari dua elemen, elemen demi elemen
++       Elemen bertipe tak bertanda dibandingkan sebagai bilangan yang diwakilinya. Operan
++       lainnya adalah lane atau nilai yang sama untuk setiap elemen, seperti pada `#+`.
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       val readings = Array.tabulate(1000)(index => (index*7919)%1000)
++
++       readings.simd(x => x.max(100).min(900).sweep)   // each reading held between 100 and 900
++       ```
++   entry #max   yang lebih besar dari dua elemen, elemen demi elemen
++   entry #abs   besar setiap elemen, tanpa tandanya
++       Bilangan paling negatif sebuah tipe tidak memiliki padanan positif dengan lebar yang sama, dan merupakan
++       besarnya sendiri, seperti pada `Math.abs`. Elemen bertipe tak bertanda adalah besarnya sendiri, sehingga
++       lane bertipe itu tidak memiliki `abs`.
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       Array[Byte](-128, -5, 7).simd(_.abs.sweep)   // -128, 5, 7
++       ```
++   entry #saturatingAdd   jumlah dua lane bilangan bulat, yang ditahan pada elemen terkecil atau terbesar yang dimiliki tipe itu alih-alih berputar
++       Elemen bertipe tak bertanda ditahan di antara nol dan nilai terbesarnya. Lane float
++       dan double tidak memiliki aritmetika saturasi.
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       Array[Byte](100, -100, 20).simd(x => x.saturatingAdd(x).sweep)   // 127, -128, 40
++       ```
++   entry #saturatingSubtract   selisih dua lane bilangan bulat, yang ditahan pada elemen terkecil atau terbesar yang dimiliki tipe itu alih-alih berputar
++   entry #==   kondisi bahwa sebuah elemen sama dengan elemen lain
++   entry #!=   kondisi bahwa sebuah elemen berbeda dari elemen lain
++   entry #<   kondisi bahwa sebuah elemen lebih kecil daripada elemen lain
++   entry #<=   kondisi bahwa sebuah elemen tidak lebih besar daripada elemen lain
++   entry #>   kondisi bahwa sebuah elemen lebih besar daripada elemen lain
++   entry #>=   kondisi bahwa sebuah elemen tidak lebih kecil daripada elemen lain
++   entry #byte   lane berisi byte yang merupakan setiap elemen sebagai byte
++       Sebuah loop bekerja dalam satu tipe, dan konversi adalah cara koleksi bertipe lain ikut serta
++       di dalamnya. Elemen, tetangga, atau indeks dikonversi saat dimuat, dan apa yang disimpan loop
++       dikonversi saat disimpan ke dalam koleksi bertipe lain; ekspresi
++       di tengah loop tidak dikonversi. Konversinya adalah konversi milik primitif itu sendiri: bilangan bulat
++       yang terlalu besar untuk tipenya kehilangan bit-bit atasnya, dan pecahan dipotong. Elemen
++       bertipe tak bertanda dikonversi sebagai bilangan yang diwakilinya.
+
+@ 0 7 0 13cf069ec0f06abd0094be1dd806276a
++   entry #bigEndian   lane berisi elemen bertipe lain yang dibentuk byte-byte sebuah koleksi, dengan byte paling signifikan lebih dulu
++   entry #lookup   apa yang dimiliki tabel untuk setiap elemen: entri yang dinomori oleh empat bit terendahnya
++       Tabelnya memiliki enam belas entri; tabel dengan entri lebih sedikit bernilai nol di luar ujungnya. Tabel itu sama
++       untuk setiap elemen, dan hanya lane byte yang dapat dicari dalam tabel. `x.lookup(table, bits)` justru mencari
++       dalam tabel berisi `2^bits` entri, yang dinomori oleh `bits` bit terendah elemen: sebuah
++       bilangan dari satu sampai enam yang ditulis di dalam loop, sehingga tabel berisi enam puluh empat entri, seperti
++       digit-digit Base64, dicari dengan `x.lookup(alphabet, 6)`.
+
+% 0 1 0 09f423af1119413a0d0b6b332939d36f
+
+% 0 1 0 02101b1f0eb577910f1f273b8ab97585
+
+% 0 1 0 0e5f6c8d540025bb0f1a4b15a48ea25c
+
+@ 0 6 0 0098b1d3e380c11011abdac930121c76
++   entry #filter   lane yang hanya berisi elemen-elemen yang memenuhi sebuah kondisi
++       Lane yang difilter direduksi, di-sweep, atau disimpan, dan bukan operan. `#total`,
++       `#minimum`, `#maximum`, `#conjunction`, `#disjunction`, dan `#exclusion`-nya diambil atas
++       elemen-elemen yang ada; `#sweep` memberikan
++       array yang hanya berisi elemen-elemen itu, bersebelahan satu sama lain; dan bila disimpan, lane itu menjadi penyimpanan di tempat
++       kondisinya terpenuhi.
+
+@ 0 28 0 0069075b2c5a53b50444a02dc5a66963
++   entry #update   menyimpan nilai ke dalam koleksi lane: `x() = x + y`
++       Elemen koleksi lane itu menjadi nilai tersebut, di setiap posisi loop.
++       Di bawah `if`, hanya elemen yang memenuhi kondisi yang disimpan. Lane itu tetap
++       mewakili elemen yang dimuat, sehingga urutan pernyataan dalam loop tidak
++       berpengaruh. Lane tidak dapat disimpan dua kali tanpa kondisi.
++   entry #total   jumlah setiap elemen, berputar pada lebar elemen
++       Total float atau double bergantung pada urutan penjumlahannya, yang diubah oleh loop
++       vektor, sehingga hanya dapat dikompilasi di tempat `simdPermits.permitReassociation` diimpor.
++   entry #minimum   elemen terkecil, atau `Unset` jika loop tidak memiliki elemen
++   entry #maximum   elemen terbesar, atau `Unset` jika loop tidak memiliki elemen
++   entry #conjunction   konjungsi bitwise setiap elemen: bit-bit yang dimiliki setiap elemen
++       Loop tanpa elemen memberikan semua bit menyala. Lane float dan double tidak memiliki
++       reduksi bitwise.
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       val flags = Array[Byte](0x1f, 0x3c, 0x7e)
++
++       flags.simd(_.conjunction)   // 28, the bits which every element has
++       flags.simd(_.disjunction)   // 127, the bits which any element has
++       flags.simd(_.exclusion)     // 93, the bits which an odd number of elements have
++       ```
++   entry #disjunction   disjungsi bitwise setiap elemen: bit-bit yang dimiliki elemen mana pun, atau tidak satu pun jika loop tidak memiliki elemen
++   entry #exclusion   disjungsi eksklusif bitwise setiap elemen: bit-bit yang dimiliki elemen dalam jumlah ganjil, atau tidak satu pun jika loop tidak memiliki elemen
++   entry #sweep   nilai-nilai lane sebagai array beku baru, sepanjang loop
++       Ia hanya dapat menjadi keseluruhan hasil sebuah loop.
+
+@ 0 6 0 0b656bbe18de7c2e0de6e8de1f799ddd
++   entry .Detached   koleksi byte yang tidak harus berada dalam array di heap, dibaca di tempatnya berada
++       Sebuah `Offheap`, seperti berkas yang dipetakan ke memori: ia tersedia seluruhnya sekaligus, dan dapat berbagi
++       loop dengan koleksi lain. Loop membacanya melalui `Offheap` itu sendiri, dengan instruksi
++       vektor di mana pun `Offheap` meminjamkan memorinya, dan menyimpan ke dalamnya jika ia sebuah
++       `Holding`, yang tidak memerlukan instans `Updatable`.
++   entry .offheap   byte yang berada di mana pun sebuah `Offheap` menyimpannya

@@ -1,0 +1,141 @@
+jiku 2 language
+
+@ 0 77 0 1994d5f7b91ae3cd0663c7835d42c3ba
++   entry .Operand   ce qui peut se trouver à droite d'un opérateur : une voie, ou un nombre qui est le même pour chaque élément
++   entry #+   la somme de deux voies, élément par élément, qui reboucle à la largeur de l'élément
++   entry #-   la différence de deux voies, élément par élément, qui reboucle à la largeur de l'élément
++   entry #*   le produit de deux voies, élément par élément, qui reboucle à la largeur de l'élément
++   entry #/   le quotient de deux voies de floats ou de doubles, élément par élément
++   entry #&   la conjonction bit à bit de deux voies de nombres entiers
++   entry #|   la disjonction bit à bit de deux voies de nombres entiers
++   entry #^   la disjonction exclusive bit à bit de deux voies de nombres entiers
++   entry #<<   chaque élément dont les bits sont déplacés vers le haut d'un nombre de places
++       Le nombre de places est écrit dans la boucle, et est inférieur à la largeur d'un élément.
++       Les voies de floats et de doubles n'ont pas de décalages.
++   entry #>>   chaque élément dont les bits sont déplacés vers le bas d'un nombre de places, en conservant son signe
++   entry #>>>   chaque élément dont les bits sont déplacés vers le bas d'un nombre de places, en remplissant de zéros
++   entry #rotateLeft   chaque élément dont les bits tournent vers le haut d'un nombre de places, ceux qui sortent en haut revenant en bas
++       Le nombre de places est écrit dans la boucle, et est inférieur à la largeur d'un élément.
++       Un octet ou un short tourne dans sa propre largeur. Les voies de floats et de doubles ne
++       tournent pas. Les fonctions de hachage comme BLAKE3 mélangent leurs mots par rotations.
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       val words = Array[Int](1, 2, 3)
++
++       words.simd(_.rotateRight(1).sweep)   // -2147483648, 1, -2147483647
++       ```
++   entry #rotateRight   chaque élément dont les bits tournent vers le bas d'un nombre de places, ceux qui sortent en bas revenant en haut
++   entry #unary_-   l'opposé de chaque élément
++   entry #unary_~   le complément bit à bit de chaque élément
++   entry #min   le plus petit de deux éléments, élément par élément
++       Un élément d'un type non signé est comparé en tant que le nombre qu'il représente. L'autre
++       opérande est une voie ou une valeur qui est la même pour chaque élément, comme pour `#+`.
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       val readings = Array.tabulate(1000)(index => (index*7919)%1000)
++
++       readings.simd(x => x.max(100).min(900).sweep)   // each reading held between 100 and 900
++       ```
++   entry #max   le plus grand de deux éléments, élément par élément
++   entry #abs   la grandeur de chaque élément, sans son signe
++       Le nombre le plus négatif d'un type n'a pas de positif de même largeur, et est sa
++       propre grandeur, comme le veut `Math.abs`. Un élément d'un type non signé est sa propre grandeur : une
++       voie de tels éléments n'a donc pas d'`abs`.
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       Array[Byte](-128, -5, 7).simd(_.abs.sweep)   // -128, 5, 7
++       ```
++   entry #saturatingAdd   la somme de deux voies de nombres entiers, bloquée au plus petit ou au plus grand élément du type au lieu de reboucler
++       Un élément d'un type non signé est bloqué entre zéro et son maximum. Les voies de floats
++       et de doubles n'ont pas d'arithmétique saturée.
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       Array[Byte](100, -100, 20).simd(x => x.saturatingAdd(x).sweep)   // 127, -128, 40
++       ```
++   entry #saturatingSubtract   la différence de deux voies de nombres entiers, bloquée au plus petit ou au plus grand élément du type au lieu de reboucler
++   entry #==   la condition qu'un élément est égal à un autre
++   entry #!=   la condition qu'un élément diffère d'un autre
++   entry #<   la condition qu'un élément est inférieur à un autre
++   entry #<=   la condition qu'un élément n'est pas supérieur à un autre
++   entry #>   la condition qu'un élément est supérieur à un autre
++   entry #>=   la condition qu'un élément n'est pas inférieur à un autre
++   entry #byte   la voie d'octets que forme chaque élément converti en octet
++       Une boucle travaille dans un seul type, et une conversion est la façon dont une collection d'un autre type y prend
++       part. Un élément, un voisin ou un index est converti au moment où il est chargé, et ce qu'une boucle
++       écrit est converti au moment où il est écrit dans une collection d'un autre type ; une expression
++       au milieu d'une boucle ne l'est pas. La conversion est celle de la primitive : un nombre entier
++       trop grand pour le type perd ses bits de poids fort, et une partie fractionnaire est tronquée. Un élément d'un
++       type non signé est converti en tant que le nombre qu'il représente.
+
+@ 0 7 0 13cf069ec0f06abd0094be1dd806276a
++   entry #bigEndian   la voie des éléments d'un autre type que forment les octets d'une collection, octet de poids fort en premier
++   entry #lookup   ce qu'une table contient pour chaque élément : l'entrée que désignent ses quatre bits de poids faible
++       La table a seize entrées ; une table plus petite vaut zéro au-delà de sa fin. Elle est la même
++       pour chaque élément, et seule une voie d'octets peut être recherchée dans une table. `x.lookup(table, bits)` recherche
++       plutôt dans une table de `2^bits` entrées, numérotées par les `bits` bits de poids faible de l'élément : un
++       nombre de un à six écrit dans la boucle ; une table de soixante-quatre entrées, comme les
++       chiffres de Base64, est donc consultée avec `x.lookup(alphabet, 6)`.
+
+% 0 1 0 09f423af1119413a0d0b6b332939d36f
+
+% 0 1 0 02101b1f0eb577910f1f273b8ab97585
+
+% 0 1 0 0e5f6c8d540025bb0f1a4b15a48ea25c
+
+@ 0 6 0 0098b1d3e380c11011abdac930121c76
++   entry #filter   la voie des seuls éléments qui satisfont une condition
++       Une voie filtrée est réduite, balayée ou écrite, et n'est pas un opérande. Ses `#total`,
++       `#minimum`, `#maximum`, `#conjunction`, `#disjunction` et `#exclusion` portent sur
++       les éléments présents ; `#sweep` donne
++       un tableau de ces seuls éléments, placés les uns à côté des autres ; et écrite, elle n'est écrite que là où
++       la condition est vraie.
+
+@ 0 28 0 0069075b2c5a53b50444a02dc5a66963
++   entry #update   écrit une valeur dans la collection de la voie : `x() = x + y`
++       L'élément de la collection de la voie devient la valeur, à chaque position de la boucle.
++       Sous un `if`, seuls les éléments qui satisfont la condition sont écrits. La voie représente
++       toujours l'élément qui a été chargé : l'ordre des instructions d'une boucle n'a donc pas
++       d'importance. On ne peut pas écrire deux fois dans une voie sans condition.
++   entry #total   la somme de tous les éléments, qui reboucle à la largeur de l'élément
++       Un total de floats ou de doubles dépend de l'ordre des additions, qu'une boucle vectorielle
++       modifie ; il ne compile donc que là où `simdPermits.permitReassociation` est importé.
++   entry #minimum   le plus petit élément, ou `Unset` si la boucle n'a aucun élément
++   entry #maximum   le plus grand élément, ou `Unset` si la boucle n'a aucun élément
++   entry #conjunction   la conjonction bit à bit de tous les éléments : les bits que possède chaque élément
++       Une boucle sans éléments donne tous les bits à un. Les voies de floats et de doubles n'ont pas de
++       réductions bit à bit.
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       val flags = Array[Byte](0x1f, 0x3c, 0x7e)
++
++       flags.simd(_.conjunction)   // 28, the bits which every element has
++       flags.simd(_.disjunction)   // 127, the bits which any element has
++       flags.simd(_.exclusion)     // 93, the bits which an odd number of elements have
++       ```
++   entry #disjunction   la disjonction bit à bit de tous les éléments : les bits que possède au moins un élément, ou aucun si la boucle n'a aucun élément
++   entry #exclusion   la disjonction exclusive bit à bit de tous les éléments : les bits que possède un nombre impair d'éléments, ou aucun si la boucle n'a aucun élément
++   entry #sweep   les valeurs de la voie sous forme d'un nouveau tableau gelé, aussi long que la boucle
++       Il ne peut être que la totalité de ce que donne une boucle.
+
+@ 0 6 0 0b656bbe18de7c2e0de6e8de1f799ddd
++   entry .Detached   une collection d'octets qui n'a pas besoin d'être dans un tableau sur le tas, lue là où elle se trouve
++       Un `Offheap`, comme un fichier projeté en mémoire : il est présent tout entier à la fois, et peut partager
++       une boucle avec d'autres. La boucle le lit par l'`Offheap` lui-même, avec des instructions
++       vectorielles partout où l'`Offheap` prête sa mémoire, et y écrit s'il est un
++       `Holding`, ce qui ne nécessite aucune instance d'`Updatable`.
++   entry .offheap   des octets qui se trouvent là où un `Offheap` les a
