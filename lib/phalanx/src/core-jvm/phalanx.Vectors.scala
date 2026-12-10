@@ -70,6 +70,17 @@ object Vectors:
     case Kind.Floats  => Type[java.lang.Float]
     case Kind.Doubles => Type[java.lang.Double]
 
+  // How many vectors a table is loaded as.
+  private def pieces(table: protointernal.Table): Int = if table.bits <= 4 then 1 else 4
+
+  // Where the vectors of a loop's table of that number start, among those of all its tables.
+  private def placed(plan: protointernal.Plan, table: Int): Int =
+    def recur(index: Int, total: Int): Int =
+      if index >= table then total
+      else recur(index + 1, total + pieces(List.at(plan.tables, index)))
+
+    recur(0, 0)
+
   private def preferred[boxed: Lucid](kind: Kind)(using Quotes): Expr[VectorSpecies[boxed]] =
     val species: Term = kind match
       case Kind.Bytes   => '{ByteVector.SPECIES_PREFERRED.nn}.untyped
@@ -128,6 +139,14 @@ object Vectors:
 
   // What a vector's lanes reduce to under an operator, as a value of the type its kind is
   // accumulated in.
+  // The instruction which combines lanes as a bitwise reduction does: one which is associative,
+  // and so also folds a vector into one element.
+  private def bitwise(operator: Operator)(using Quotes): Expr[VectorOperators.Associative] =
+    operator match
+      case Operator.And => '{VectorOperators.AND.nn}
+      case Operator.Or  => '{VectorOperators.OR.nn}
+      case _            => '{VectorOperators.XOR.nn}
+
   private def reduced[boxed: Lucid]
     ( kind:     Kind,
       vector:   Expr[Vector[boxed]],
@@ -163,6 +182,12 @@ object Vectors:
           case protointernal.Shift.Logical =>
             '{$operand.lanewise(VectorOperators.LSHR.nn, $count).nn}
 
+          case protointernal.Shift.RotateLeft =>
+            '{$operand.lanewise(VectorOperators.ROL.nn, $count).nn}
+
+          case protointernal.Shift.RotateRight =>
+            '{$operand.lanewise(VectorOperators.ROR.nn, $count).nn}
+
       case Value.Binary(operator, left0, right0) =>
         val left = vector(left0, lanes, constants)
         val right = vector(right0, lanes, constants)
@@ -175,12 +200,35 @@ object Vectors:
           case Operator.And      => '{$left.lanewise(VectorOperators.AND.nn, $right).nn}
           case Operator.Or       => '{$left.lanewise(VectorOperators.OR.nn, $right).nn}
           case Operator.Xor      => '{$left.lanewise(VectorOperators.XOR.nn, $right).nn}
+          case Operator.Least    => '{$left.lanewise(VectorOperators.MIN.nn, $right).nn}
+          case Operator.Greatest => '{$left.lanewise(VectorOperators.MAX.nn, $right).nn}
+
+          case Operator.UnsignedLeast =>
+            '{$left.lanewise(VectorOperators.UMIN.nn, $right).nn}
+
+          case Operator.UnsignedGreatest =>
+            '{$left.lanewise(VectorOperators.UMAX.nn, $right).nn}
+
+          case Operator.SaturatingAdd =>
+            '{$left.lanewise(VectorOperators.SADD.nn, $right).nn}
+
+          case Operator.SaturatingSubtract =>
+            '{$left.lanewise(VectorOperators.SSUB.nn, $right).nn}
+
+          case Operator.UnsignedSaturatingAdd =>
+            '{$left.lanewise(VectorOperators.SUADD.nn, $right).nn}
+
+          case Operator.UnsignedSaturatingSubtract =>
+            '{$left.lanewise(VectorOperators.SUSUB.nn, $right).nn}
 
       case Value.Negation(inner) =>
         '{${vector(inner, lanes, constants)}.neg().nn}
 
       case Value.Complement(inner) =>
         '{${vector(inner, lanes, constants)}.lanewise(VectorOperators.NOT.nn).nn}
+
+      case Value.Absolute(inner) =>
+        '{${vector(inner, lanes, constants)}.lanewise(VectorOperators.ABS.nn).nn}
 
       case Value.Blend(condition, affirmative, negative) =>
         ' {
@@ -677,6 +725,10 @@ object Vectors:
             case Reduction.Sum(_) =>
               broadcast(kind, species, protointernal.integral(kind, 0))
 
+            case Reduction.Combined(operator, _) =>
+              val neutral = protointernal.integral(kind, protointernal.identity(operator))
+              broadcast(kind, species, neutral)
+
             case Reduction.Minimum(_) =>
               broadcast(kind, species, protointernal.extremity(kind, true, plan.unsigned))
 
@@ -841,7 +893,8 @@ object Vectors:
               else convert[origin, boxed](viewed, sort, order, kind, species)
 
         // Worked out below, from the lanes which are there by then.
-        case protointernal.Extra.Lookup(_, _) | protointernal.Extra.Running(_) =>
+        case protointernal.Extra.Lookup(_, _) | protointernal.Extra.Running(_)
+        |    protointernal.Extra.Local(_) =>
           broadcast(kind, species, protointernal.integral(kind, 0))
 
       val every: List[Expr[Vector[boxed]]] =
@@ -884,11 +937,53 @@ object Vectors:
                 totals
               }
 
+          // A table of more than sixteen entries is in as many vectors as it fills, each
+          // chosen from by the bits of an element below the vector's width, and the choices
+          // blended by which vector the rest of its bits number. (The `selectFrom` of two
+          // vectors at once would need fewer steps, but the JDK compiles it to no instruction
+          // on every machine, and it is then many times slower.)
+          case protointernal.Extra.Local(value) =>
+            vector(value, lanes, constants)
+
           case protointernal.Extra.Lookup(table, index) =>
-            val entries: Expr[Vector[boxed]] = List.at(tables, table)
+            val found: protointernal.Table = List.at(plan.tables, table)
+            val start: Int = placed(plan, table)
             val operand: Expr[Vector[boxed]] = vector(index, lanes, constants)
-            val nibbles = '{$operand.lanewise(VectorOperators.AND.nn, 15L).nn}
-            '{$nibbles.selectFrom($entries).nn}
+            val size: Int = 1 << found.bits
+            val numbers = '{$operand.lanewise(VectorOperators.AND.nn, ${Expr(size - 1L)}).nn}
+            val first: Expr[Vector[boxed]] = List.at(tables, start)
+
+            if found.bits <= 4 then '{$numbers.selectFrom($first).nn} else
+              val second: Expr[Vector[boxed]] = List.at(tables, start + 1)
+              val third: Expr[Vector[boxed]] = List.at(tables, start + 2)
+              val fourth: Expr[Vector[boxed]] = List.at(tables, start + 3)
+
+              ' {
+                  val numbered: Vector[boxed] = $numbers
+                  val length: Int = $species.length()
+
+                  val low: Vector[boxed] =
+                    numbered.lanewise(VectorOperators.AND.nn, length - 1L).nn
+
+                  val one: Vector[boxed] = low.selectFrom($first).nn
+
+                  val two: Vector[boxed] =
+                    if ${Expr(size)} <= length then one
+                    else
+                      val above = numbered.compare(VectorOperators.GE.nn, length.toLong).nn
+                      one.blend(low.selectFrom($second).nn, above).nn
+
+                  val three: Vector[boxed] =
+                    if ${Expr(size)} <= 2*length then two
+                    else
+                      val above = numbered.compare(VectorOperators.GE.nn, 2L*length).nn
+                      two.blend(low.selectFrom($third).nn, above).nn
+
+                  if ${Expr(size)} <= 3*length then three
+                  else
+                    val above = numbered.compare(VectorOperators.GE.nn, 3L*length).nn
+                    three.blend(low.selectFrom($fourth).nn, above).nn
+                }
 
           case _ =>
             Unset
@@ -897,20 +992,28 @@ object Vectors:
         ( body: List[Expr[Vector[boxed]]] => Expr[Unit] )
       :   Expr[Unit] =
 
-        def recur(extras: List[protointernal.Extra], slot: Int, lanes: List[Expr[Vector[boxed]]])
+        def recur
+          ( extras: List[protointernal.Extra],
+            slot:   Int,
+            lanes:  List[Expr[Vector[boxed]]],
+            made:   List[Statement] )
         :   Expr[Unit] =
 
           extras match
             case extra :: tail =>
-              derived(extra, slot, lanes).lay(recur(tail, slot + 1, lanes)): made =>
-                protointernal.let[Vector[boxed], Unit](made): value =>
-                  val place: Int = List.size(lanes) - 1 - slot
-                  recur(tail, slot + 1, protointernal.replaced(lanes, place, value))
+              derived(extra, slot, lanes).lay(recur(tail, slot + 1, lanes, made)): value =>
+                val name: Text = s"derived$slot".tt
+                val local: Definition.Val = Definition.Val(name, Type[Vector[boxed]], value.untyped)
+                val place: Int = List.size(lanes) - 1 - slot
+                val read: Expr[Vector[boxed]] = local.ref.narrow[Vector[boxed]].expr
+                recur(tail, slot + 1, protointernal.replaced(lanes, place, read), local :: made)
 
             case _ =>
-              body(lanes)
+              protointernal.flat(made, body(lanes))
 
-        protointernal.lets[Vector[boxed], Unit](basic)(recur(plan.extras, 0, _))
+        val locals: List[Definition.Val] = protointernal.locally[Vector[boxed]](basic, 0)
+        val reads: List[Expr[Vector[boxed]]] = List.map(locals, _.ref.narrow[Vector[boxed]].expr)
+        recur(plan.extras, 0, reads, protointernal.reversed(locals, List()))
 
       staged(every): lanes =>
         val values = List.map(plan.stores, store => vector(store.value, lanes, constants))
@@ -1316,6 +1419,13 @@ object Vectors:
                         val operand = sieved(value, protointernal.integral(kind, 0))
                         held.assign('{${held.read}.add($operand).nn})
 
+                    case Reduction.Combined(operator, value) =>
+                      held.lay('{()}): held =>
+                        val neutral = protointernal.integral(kind, protointernal.identity(operator))
+                        val operand = sieved(value, neutral)
+                        val instruction = bitwise(operator)
+                        held.assign('{${held.read}.lanewise($instruction, $operand).nn})
+
                     // The least and greatest of unsigned elements have instructions of
                     // their own.
                     case Reduction.Minimum(value) =>
@@ -1433,6 +1543,11 @@ object Vectors:
                 val sum: Term = reduced(kind, held.read, '{VectorOperators.ADD.nn})
                 accumulator.hold(accumulator.held.call("+".tt)(sum))
 
+              case Reduction.Combined(operator, _) =>
+                val combined: Term = reduced(kind, held.read, bitwise(operator))
+                val symbol = protointernal.symbol(operator)
+                accumulator.hold(accumulator.held.call(symbol)(combined))
+
               case Reduction.Minimum(_) =>
                 val least: Term =
                   if !plan.unsigned then reduced(kind, held.read, '{VectorOperators.MIN.nn})
@@ -1466,15 +1581,27 @@ object Vectors:
         List.map(constants, constant => broadcast(kind, species, constant.untyped))
 
       // Each table is a vector, loaded once: its array is long enough for one of any width.
-      def entries(table: protointernal.Table): Expr[Vector[boxed]] =
-        val loaded: Optional[Expr[Vector[boxed]]] = table.array.let: array =>
-          table.offset.let: offset =>
-            '{$species.fromArray(${array.narrow[AnyRef].expr}, $offset).nn}
+      // A table of more than sixteen entries is four, one after another, which is as many as
+      // a vector of sixteen lanes, the narrowest a lookup has, needs for sixty-four; a wider
+      // vector uses fewer of them.
+      def entries(table: protointernal.Table): List[Expr[Vector[boxed]]] =
+        def recur(piece: Int): List[Expr[Vector[boxed]]] =
+          if piece >= pieces(table) then List() else
+            val loaded: Optional[Expr[Vector[boxed]]] = table.array.let: array =>
+              table.offset.let: offset =>
+                val start: Expr[Int] = '{$offset + $species.length()*${Expr(piece)}}
+                '{$species.fromArray(${array.narrow[AnyRef].expr}, $start).nn}
 
-        loaded.or(broadcast(kind, species, protointernal.integral(kind, 0)))
+            loaded.or(broadcast(kind, species, protointernal.integral(kind, 0))) :: recur(piece + 1)
+
+        recur(0)
+
+      def flat(tables: List[protointernal.Table]): List[Expr[Vector[boxed]]] = tables match
+        case table :: tail => List.concat(entries(table), flat(tail))
+        case _             => List()
 
       protointernal.lets[Vector[boxed], Unit](broadcasts): constants =>
-        protointernal.lets[Vector[boxed], Unit](List.map(plan.tables, entries)): tables =>
+        protointernal.lets[Vector[boxed], Unit](flat(plan.tables)): tables =>
           accumulate(plan.reductions, species): vectors =>
             ' {
                 while ${more(bound, step, mixing)} && $proceed do

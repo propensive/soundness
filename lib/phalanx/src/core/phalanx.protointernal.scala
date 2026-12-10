@@ -59,8 +59,13 @@ object protointernal:
   enum Kind:
     case Bytes, Shorts, Ints, Longs, Floats, Doubles
 
+  // The operations of two elements. The lesser and greater are of the order of the loop's
+  // elements, which is that of unsigned numbers for the `Unsigned` cases; the saturating sums
+  // and differences stop at the ends of the signed or unsigned range of the element's width.
   enum Operator:
     case Add, Subtract, Multiply, Divide, And, Or, Xor
+    case Least, Greatest, UnsignedLeast, UnsignedGreatest
+    case SaturatingAdd, SaturatingSubtract, UnsignedSaturatingAdd, UnsignedSaturatingSubtract
 
   // How two elements are compared. The last four are the order of elements which are
   // unsigned: that of the numbers their bits are when no bit is a sign.
@@ -86,6 +91,9 @@ object protointernal:
     case Binary(operator: Operator, left: Value, right: Value)
     case Negation(value: Value)
     case Complement(value: Value)
+
+    // The size of each element: itself, or its negation if it is negative.
+    case Absolute(value: Value)
     case Blend(condition: Condition, affirmative: Value, negative: Value)
 
     // The bits of each element moved up or down by a number of places which is written in
@@ -120,10 +128,17 @@ object protointernal:
     // one the loop works in as an element of a collection of that kind would be.
     case Packed(lane: Int, kind: Kind, unsigned: Boolean, big: Boolean)
 
-    // What a table has for each element: the entry which the low four bits of a value number,
-    // of the table of that number. Unlike the two above, it is made from another value, so it
-    // is worked out once the lanes it is made from are there, and takes its place then.
+    // What a table has for each element: the entry which the low bits of a value number, as
+    // many as the table has, of the table of that number. Unlike the two above, it is made
+    // from another value, so it is worked out once the lanes it is made from are there, and
+    // takes its place then.
     case Lookup(table: Int, index: Value)
+
+    // A value which the lambda names with a `val`, worked out once at each position, as the
+    // two above are, and then read wherever the name is. Without it, a value used twice would
+    // be written out twice, and a chain of them, each used twice by the next, as the mixing
+    // of a hash is, would double in size at every step.
+    case Local(value: Value)
 
     // The total of a value so far: of its elements up to and including the one at the loop's
     // position. What it has come to is kept from each element to the next, in a variable of
@@ -132,13 +147,18 @@ object protointernal:
 
   // A table which a loop looks elements up in: sixteen entries, lent to the loop as an array
   // which is long enough to be loaded as a vector of any width.
+  // A table of `2^bits` entries, numbered by the low `bits` bits of an element.
   case class Table
-    ( collection: Term, array: Optional[Term] = Unset, offset: Optional[Expr[Int]] = Unset )
+    ( collection: Term,
+      bits:       Int                 = 4,
+      array:      Optional[Term]      = Unset,
+      offset:     Optional[Expr[Int]] = Unset )
 
   // Which way an element's bits are moved: up; down, with the sign bit kept in the places
-  // left empty; or down, with noughts there.
+  // left empty; or down, with noughts there; or round, up or down, with the bits moved out of
+  // one end coming back in at the other.
   enum Shift:
-    case Left, Right, Logical
+    case Left, Right, Logical, RotateLeft, RotateRight
 
   enum Condition:
     case Compare(comparison: Comparison, left: Value, right: Value)
@@ -148,6 +168,9 @@ object protointernal:
 
   enum Reduction:
     case Sum(value: Value)
+
+    // The `&`, `|` or `^` of every element, which is all the operator can be.
+    case Combined(operator: Operator, value: Value)
     case Minimum(value: Value)
     case Maximum(value: Value)
     case Count(condition: Condition)
@@ -618,6 +641,26 @@ object protointernal:
       case other =>
         other
 
+    // The entry of a table of `2^bits` entries for each element of a lane of bytes.
+    def lookup(receiver: Term, table: Term, bits: Int, term: Term): Value =
+      val operand: Value = whole(receiver)
+
+      if kind.lay(true)(_ != Kind.Bytes) then
+        val message = m"only lanes of bytes are looked up in a table"
+        halt(151, 4, message, term.position)
+
+      if duct then
+        val message = m"the lambda of a duct cannot look an element up in a table"
+        halt(151, 8, message, term.position)
+
+      if mentions(table) then
+        val message = m"a table is the same for every element of a loop"
+        halt(151, 3, message, table.position)
+
+      tables = List.append(tables, Table(table, bits))
+      extras = List.append(extras, Extra.Lookup(List.size(tables) - 1, operand))
+      Value.Extra(List.size(extras) - 1)
+
     // A value, which is of the type the loop works in; or a conversion to that type of
     // something a kernel loads, which is of its collection's.
     def value(term: Term): Value =
@@ -702,23 +745,24 @@ object protointernal:
 
         case Term.Apply(Term.Select(receiver, name), table)
         if laned(receiver) && name.s == "lookup" =>
-          val operand: Value = whole(receiver)
+          lookup(receiver, table, 4, stripped)
 
-          if kind.lay(true)(_ != Kind.Bytes) then
-            val message = m"only lanes of bytes are looked up in a table"
-            halt(151, 4, message, stripped.position)
+        case Term.Apply(Term.Select(receiver, name), table, bits)
+        if laned(receiver) && name.s == "lookup" =>
+          val size: Int = strip(bits) match
+            case Term.Literal(value: Int) if value >= 1 && value <= 6 =>
+              value
 
-          if duct then
-            val message = m"the lambda of a duct cannot look an element up in a table"
-            halt(151, 8, message, stripped.position)
+            case _ =>
+              val message =
+                m"""
+                  the bits which number an entry of a table are from one to six, written in the
+                  loop
+                """
 
-          if mentions(table) then
-            val message = m"a table is the same for every element of a loop"
-            halt(151, 3, message, table.position)
+              halt(151, 3, message, bits.position)
 
-          tables = List.append(tables, Table(table))
-          extras = List.append(extras, Extra.Lookup(List.size(tables) - 1, operand))
-          Value.Extra(List.size(extras) - 1)
+          lookup(receiver, table, size, stripped)
 
         case Term.Select(receiver, name) if laned(receiver) && name.s == "totals" =>
           numeric(stripped)
@@ -732,7 +776,8 @@ object protointernal:
           Value.Extra(List.size(extras) - 1)
 
         case Term.Apply(Term.Select(receiver, name), count)
-        if laned(receiver) && (name.s == "<<" || name.s == ">>" || name.s == ">>>") =>
+        if laned(receiver) && (name.s == "<<" || name.s == ">>" || name.s == ">>>" ||
+          name.s == "rotateLeft" || name.s == "rotateRight") =>
           val operand: Value = whole(receiver)
 
           val sort: Kind = kind.or:
@@ -749,15 +794,18 @@ object protointernal:
             case _ =>
               val message =
                 m"""
-                  a lane of ${plural(sort)} is shifted by a number of places which is written
-                  in the loop, from nought to ${width(sort) - 1}
+                  a lane of ${plural(sort)} is shifted or rotated by a number of places which is
+                  written in the loop, from nought to ${width(sort) - 1}
                 """
 
               halt(151, 3, message, count.position)
 
-          val shift: Shift =
-            if name.s == "<<" then Shift.Left else if name.s == ">>" then Shift.Right
-            else Shift.Logical
+          val shift: Shift = name.s match
+            case "<<"          => Shift.Left
+            case ">>"          => Shift.Right
+            case "rotateLeft"  => Shift.RotateLeft
+            case "rotateRight" => Shift.RotateRight
+            case _             => Shift.Logical
 
           Value.Shifted(shift, operand, places)
 
@@ -777,14 +825,26 @@ object protointernal:
           ident.symbol.let(find(values, _)).or(constant(ident))
 
         case Term.Apply(Term.Select(receiver, name), argument) if laned(receiver) =>
+          // The receiver is read first, since it may be what says how the loop's elements are
+          // ordered, which chooses between the signed and unsigned forms below.
+          val left: Value = whole(receiver)
+
           val operator: Operator = name.s match
-            case "+" => Operator.Add
-            case "-" => Operator.Subtract
-            case "*" => Operator.Multiply
-            case "/" => Operator.Divide
-            case "&" => Operator.And
-            case "|" => Operator.Or
-            case "^" => Operator.Xor
+            case "+"   => Operator.Add
+            case "-"   => Operator.Subtract
+            case "*"   => Operator.Multiply
+            case "/"   => Operator.Divide
+            case "&"   => Operator.And
+            case "|"   => Operator.Or
+            case "^"   => Operator.Xor
+            case "min" => if unsigned then Operator.UnsignedLeast else Operator.Least
+            case "max" => if unsigned then Operator.UnsignedGreatest else Operator.Greatest
+
+            case "saturatingAdd" =>
+              if unsigned then Operator.UnsignedSaturatingAdd else Operator.SaturatingAdd
+
+            case "saturatingSubtract" =>
+              if unsigned then Operator.UnsignedSaturatingSubtract else Operator.SaturatingSubtract
 
             case _ =>
               halt(151, 1, m"the operation $name cannot make a lane", stripped.position)
@@ -792,11 +852,11 @@ object protointernal:
           val fractional: Boolean = kind.lay(false)(floating(_))
 
           operator match
-            case Operator.Add | Operator.Subtract | Operator.Multiply | Operator.Divide =>
-              numeric(stripped)
+            case Operator.And | Operator.Or | Operator.Xor =>
+              ()
 
             case _ =>
-              ()
+              numeric(stripped)
 
           operator match
             case Operator.Divide if !fractional =>
@@ -807,14 +867,32 @@ object protointernal:
               val message = m"lanes of floats and doubles have no bitwise operations"
               halt(151, 4, message, stripped.position)
 
+            case Operator.SaturatingAdd | Operator.SaturatingSubtract if fractional =>
+              val message =
+                m"only lanes of whole numbers have saturating additions and subtractions"
+
+              halt(151, 4, message, stripped.position)
+
             case _ =>
               ()
 
-          Value.Binary(operator, whole(receiver), whole(argument))
+          Value.Binary(operator, left, whole(argument))
 
         case Term.Select(receiver, name) if laned(receiver) && name.s == "unary_-" =>
           numeric(stripped)
           Value.Negation(whole(receiver))
+
+        case Term.Select(receiver, name) if laned(receiver) && name.s == "abs" =>
+          numeric(stripped)
+          val operand: Value = whole(receiver)
+
+          if unsigned then
+            val message =
+              m"an element of an unsigned type is its own size, so a lane of them has no `abs`"
+
+            halt(151, 4, message, stripped.position)
+
+          Value.Absolute(operand)
 
         case Term.Select(receiver, name) if laned(receiver) && name.s == "unary_~" =>
           if kind.lay(false)(floating(_)) then
@@ -884,11 +962,24 @@ object protointernal:
         if name.s == "total" || name.s == "minimum" || name.s == "maximum"
         then numeric(strip(receiver))
 
+        // The receiver is read first, since reading it is what settles the loop's kind.
+        def combined(operator: Operator): Reduction =
+          val operand: Value = value(receiver)
+
+          if kind.lay(false)(floating(_)) then
+            val message = m"lanes of floats and doubles have no bitwise operations"
+            halt(151, 4, message, term.position)
+
+          Reduction.Combined(operator, operand)
+
         name.s match
-          case "total"   => Reduction.Sum(value(receiver))
-          case "minimum" => Reduction.Minimum(value(receiver))
-          case "maximum" => Reduction.Maximum(value(receiver))
-          case _         => Unset
+          case "total"       => Reduction.Sum(value(receiver))
+          case "minimum"     => Reduction.Minimum(value(receiver))
+          case "maximum"     => Reduction.Maximum(value(receiver))
+          case "conjunction" => combined(Operator.And)
+          case "disjunction" => combined(Operator.Or)
+          case "exclusion"   => combined(Operator.Xor)
+          case _             => Unset
 
       case Term.Select(receiver, name) if masked(receiver) => name.s match
         case "count"  => Reduction.Count(condition(receiver))
@@ -1022,7 +1113,20 @@ object protointernal:
 
     def define(symbol: Symbol, body: Term): Unit =
       if masked(body) then conditions = (symbol, condition(body)) :: conditions
-      else values = (symbol, value(body)) :: values
+      else
+        val found: Value = value(body)
+
+        // A value which is already one lane, or which is not an operand, is read as it is.
+        val named: Value = found match
+          case Value.Element(_) | Value.Constant(_) | Value.Extra(_) | Value.Filtered(_, _) =>
+            found
+
+          case _ =>
+            if duct then found else
+              extras = List.append(extras, Extra.Local(found))
+              Value.Extra(List.size(extras) - 1)
+
+        values = (symbol, named) :: values
 
     def reduce(found: List[Reduction], several: Boolean, term: Term): Unit =
       if reduced then halt(151, 6, m"a loop can give only one result", term.position)
@@ -1414,6 +1518,14 @@ object protointernal:
           case Shift.Right   => '{($byte >> $count).toByte}.untyped
           case Shift.Logical => '{(($byte & 0xff) >>> $count).toByte}.untyped
 
+          case Shift.RotateLeft =>
+            '{((($byte & 0xff) << $count) | (($byte & 0xff) >>> ((8 - $count) & 7))).toByte}
+            . untyped
+
+          case Shift.RotateRight =>
+            '{((($byte & 0xff) >>> $count) | (($byte & 0xff) << ((8 - $count) & 7))).toByte}
+            . untyped
+
       case Kind.Shorts =>
         val short = term.narrow[Short].expr
 
@@ -1422,21 +1534,33 @@ object protointernal:
           case Shift.Right   => '{($short >> $count).toShort}.untyped
           case Shift.Logical => '{(($short & 0xffff) >>> $count).toShort}.untyped
 
+          case Shift.RotateLeft =>
+            val bits = '{$short & 0xffff}
+            '{(($bits << $count) | ($bits >>> ((16 - $count) & 15))).toShort}.untyped
+
+          case Shift.RotateRight =>
+            val bits = '{$short & 0xffff}
+            '{(($bits >>> $count) | ($bits << ((16 - $count) & 15))).toShort}.untyped
+
       case Kind.Ints =>
         val int = term.narrow[Int].expr
 
         shift match
-          case Shift.Left    => '{$int << $count}.untyped
-          case Shift.Right   => '{$int >> $count}.untyped
-          case Shift.Logical => '{$int >>> $count}.untyped
+          case Shift.Left        => '{$int << $count}.untyped
+          case Shift.Right       => '{$int >> $count}.untyped
+          case Shift.Logical     => '{$int >>> $count}.untyped
+          case Shift.RotateLeft  => '{Integer.rotateLeft($int, $count)}.untyped
+          case Shift.RotateRight => '{Integer.rotateRight($int, $count)}.untyped
 
       case Kind.Longs =>
         val long = term.narrow[Long].expr
 
         shift match
-          case Shift.Left    => '{$long << $count}.untyped
-          case Shift.Right   => '{$long >> $count}.untyped
-          case Shift.Logical => '{$long >>> $count}.untyped
+          case Shift.Left        => '{$long << $count}.untyped
+          case Shift.Right       => '{$long >> $count}.untyped
+          case Shift.Logical     => '{$long >>> $count}.untyped
+          case Shift.RotateLeft  => '{java.lang.Long.rotateLeft($long, $count)}.untyped
+          case Shift.RotateRight => '{java.lang.Long.rotateRight($long, $count)}.untyped
 
       case _ =>
         term
@@ -1571,7 +1695,9 @@ object protointernal:
 
     def vectors: Expr[result] =
       ' {
-          val vectors: phalanx.internal.Kernel[result] = new phalanx.internal.Kernel[result]:
+          // It captures what the loop does: the arrays it stores into, now that they are lent
+          // inline, where they were the parameters of a lambda.
+          val vectors: phalanx.internal.Kernel[result]^ = new phalanx.internal.Kernel[result]:
             def run(): result = ${kernel(true)}
 
           vectors.run()
@@ -1679,14 +1805,15 @@ object protointernal:
 
   private def resultType[element: Lucid](reduction: Reduction)(using Quotes): Type =
     reduction match
-      case Reduction.Sum(_)     => Type[element]
-      case Reduction.Minimum(_) => Type[Optional[element]]
-      case Reduction.Maximum(_) => Type[Optional[element]]
-      case Reduction.Count(_)   => Type[Int]
-      case Reduction.Exists(_)  => Type[Boolean]
-      case Reduction.Forall(_)  => Type[Boolean]
-      case Reduction.First(_)   => Type[Optional[Ordinal]]
-      case Reduction.Last(_)    => Type[Optional[Ordinal]]
+      case Reduction.Sum(_)         => Type[element]
+      case Reduction.Combined(_, _) => Type[element]
+      case Reduction.Minimum(_)     => Type[Optional[element]]
+      case Reduction.Maximum(_)     => Type[Optional[element]]
+      case Reduction.Count(_)       => Type[Int]
+      case Reduction.Exists(_)      => Type[Boolean]
+      case Reduction.Forall(_)      => Type[Boolean]
+      case Reduction.First(_)       => Type[Optional[Ordinal]]
+      case Reduction.Last(_)        => Type[Optional[Ordinal]]
 
   // The pieces of generated code: a value bound once, several of them, a variable, and a
   // sequence of statements.
@@ -1771,6 +1898,9 @@ object protointernal:
       case Reduction.Sum(_) =>
         (widened(plan.kind, integral(plan.kind, 0)), wide(plan.kind))
 
+      case Reduction.Combined(operator, _) =>
+        (widened(plan.kind, integral(plan.kind, identity(operator))), wide(plan.kind))
+
       case Reduction.Minimum(_) =>
         ( ranked(plan.kind, plan.unsigned, extremity(plan.kind, true, plan.unsigned)),
           wide(plan.kind) )
@@ -1830,6 +1960,9 @@ object protointernal:
       case Value.Complement(inner) =>
         read(inner)
 
+      case Value.Absolute(inner) =>
+        read(inner)
+
       case Value.Blend(test, affirmative, negative) =>
         tested(test)
         read(affirmative)
@@ -1865,17 +1998,19 @@ object protointernal:
     List.iterator(plan.extras).foreach:
       case Extra.Lookup(_, index) => read(index)
       case Extra.Running(value)   => read(value)
+      case Extra.Local(value)     => read(value)
       case _                      => ()
 
     List.iterator(plan.reductions).foreach:
-      case Reduction.Sum(inner)     => read(inner)
-      case Reduction.Minimum(inner) => read(inner)
-      case Reduction.Maximum(inner) => read(inner)
-      case Reduction.Count(inner)   => tested(inner)
-      case Reduction.Exists(inner)  => tested(inner)
-      case Reduction.Forall(inner)  => tested(inner)
-      case Reduction.First(inner)   => tested(inner)
-      case Reduction.Last(inner)    => tested(inner)
+      case Reduction.Sum(inner)         => read(inner)
+      case Reduction.Combined(_, inner) => read(inner)
+      case Reduction.Minimum(inner)     => read(inner)
+      case Reduction.Maximum(inner)     => read(inner)
+      case Reduction.Count(inner)       => tested(inner)
+      case Reduction.Exists(inner)      => tested(inner)
+      case Reduction.Forall(inner)      => tested(inner)
+      case Reduction.First(inner)       => tested(inner)
+      case Reduction.Last(inner)        => tested(inner)
 
     found
 
@@ -1903,6 +2038,23 @@ object protointernal:
 
     if List.size(plan.stores) > 0 || List.size(plan.reductions) == 0 then Unset
     else recur(plan.reductions, accumulators)
+
+  // The definitions of the lanes and the extras, made in turn, as the statements of one block
+  // before its result: as many nested blocks as a loop has lanes and `val`s would be deeper
+  // than the compiler goes.
+  def flat(made: List[Statement], result: Expr[Unit])(using Quotes): Expr[Unit] =
+    Term.Block(reversed(made, List()), result.untyped).narrow[Unit].expr
+
+  // A new `val` for each of a list of values, to be the statements of one block.
+  def locally[value: Lucid](values: List[Expr[value]], index: Int)(using Quotes)
+  :   List[Definition.Val] =
+
+    values match
+      case head :: tail =>
+        Definition.Val(s"lane$index".tt, Type[value], head.untyped) :: locally(tail, index + 1)
+
+      case _ =>
+        List()
 
   def reversed[entry](entries: List[entry], done: List[entry]): List[entry] = entries match
     case head :: tail => reversed(tail, head :: done)
@@ -2106,6 +2258,16 @@ object protointernal:
       case Kind.Longs => '{${term.narrow[Long].expr} ^ Long.MinValue}.untyped.narrow[element].expr
       case _          => narrowed[element](kind, term)
 
+  // What a bitwise reduction begins at, which changes nothing it is combined with: every bit
+  // set, for `&`, and none, for `|` and `^`.
+  def identity(operator: Operator): Long = if operator == Operator.And then -1L else 0L
+
+  // The name of the method which a bitwise reduction combines two accumulated values with.
+  def symbol(operator: Operator): Text = operator match
+    case Operator.And => "&".tt
+    case Operator.Or  => "|".tt
+    case _            => "^".tt
+
   // The lesser or the greater of two accumulated values, as `Math.min` and `Math.max` have
   // it, which is how the vector instructions have it too.
   def extreme(kind: Kind, greater: Boolean, left: Term, right: Term)(using Quotes): Term =
@@ -2133,6 +2295,86 @@ object protointernal:
 
         if greater then '{Math.max($first, $second)}.untyped
         else '{Math.min($first, $second)}.untyped
+
+  // The sum or difference of two elements which stops at the ends of the range of the element's
+  // width, signed or unsigned as the operator is, instead of wrapping. It is worked out in a
+  // wider type where there is one, and from the signs of the operands and the result where
+  // there is not. The operands are widened, as `widened` makes them: a byte or a short is an
+  // `Int`.
+  def saturated(kind: Kind, operator: Operator, left: Term, right: Term)(using Quotes): Term =
+    def clamped(low: Expr[Int], high: Expr[Int], value: Expr[Int]): Expr[Int] =
+      '{Math.min($high, Math.max($low, $value))}
+
+    kind match
+      case Kind.Bytes | Kind.Shorts =>
+        val bits = if kind == Kind.Bytes then 8 else 16
+        val (first, second) = (left.narrow[Int].expr, right.narrow[Int].expr)
+        val mask: Expr[Int] = Expr((1 << bits) - 1)
+        val top: Expr[Int] = Expr((1 << (bits - 1)) - 1)
+        val bottom: Expr[Int] = Expr(-(1 << (bits - 1)))
+
+        val made: Expr[Int] = operator match
+          case Operator.SaturatingAdd      => clamped(bottom, top, '{$first + $second})
+          case Operator.SaturatingSubtract => clamped(bottom, top, '{$first - $second})
+
+          case Operator.UnsignedSaturatingAdd =>
+            clamped('{0}, mask, '{($first & $mask) + ($second & $mask)})
+
+          case _ =>
+            clamped('{0}, mask, '{($first & $mask) - ($second & $mask)})
+
+        made.untyped
+
+      case Kind.Ints =>
+        val (first, second) = (left.narrow[Int].expr, right.narrow[Int].expr)
+
+        val made: Expr[Long] = operator match
+          case Operator.SaturatingAdd =>
+            '{Math.min(Int.MaxValue.toLong, Math.max(Int.MinValue.toLong, $first.toLong + $second))}
+
+          case Operator.SaturatingSubtract =>
+            '{Math.min(Int.MaxValue.toLong, Math.max(Int.MinValue.toLong, $first.toLong - $second))}
+
+          case Operator.UnsignedSaturatingAdd =>
+            '{Math.min(0xffffffffL, ($first & 0xffffffffL) + ($second & 0xffffffffL))}
+
+          case _ =>
+            '{Math.max(0L, ($first & 0xffffffffL) - ($second & 0xffffffffL))}
+
+        '{$made.toInt}.untyped
+
+      case _ =>
+        val (first, second) = (left.narrow[Long].expr, right.narrow[Long].expr)
+
+        val made: Expr[Long] = operator match
+          case Operator.SaturatingAdd =>
+            ' {
+                val sum = $first + $second
+
+                if (($first ^ sum) & ($second ^ sum)) < 0
+                then (if $first < 0 then Long.MinValue else Long.MaxValue)
+                else sum
+              }
+
+          case Operator.SaturatingSubtract =>
+            ' {
+                val difference = $first - $second
+
+                if (($first ^ $second) & ($first ^ difference)) < 0
+                then (if $first < 0 then Long.MinValue else Long.MaxValue)
+                else difference
+              }
+
+          case Operator.UnsignedSaturatingAdd =>
+            ' {
+                val sum = $first + $second
+                if java.lang.Long.compareUnsigned(sum, $first) < 0 then -1L else sum
+              }
+
+          case _ =>
+            '{if java.lang.Long.compareUnsigned($first, $second) < 0 then 0L else $first - $second}
+
+        made.untyped
 
   private def negated[element: Lucid](kind: Kind, value: Expr[element])(using Quotes)
   :   Expr[element] =
@@ -2180,16 +2422,36 @@ object protointernal:
         val left = scalar(kind, left0, lanes, constants).untyped
         val right = scalar(kind, right0, lanes, constants).untyped
 
-        val name: Text = operator match
-          case Operator.Add      => "+".tt
-          case Operator.Subtract => "-".tt
-          case Operator.Multiply => "*".tt
-          case Operator.Divide   => "/".tt
-          case Operator.And      => "&".tt
-          case Operator.Or       => "|".tt
-          case Operator.Xor      => "^".tt
+        def called(name: Text): Expr[element] = narrowed[element](kind, left.call(name)(right))
 
-        narrowed[element](kind, left.call(name)(right))
+        operator match
+          case Operator.Add      => called("+".tt)
+          case Operator.Subtract => called("-".tt)
+          case Operator.Multiply => called("*".tt)
+          case Operator.Divide   => called("/".tt)
+          case Operator.And      => called("&".tt)
+          case Operator.Or       => called("|".tt)
+          case Operator.Xor      => called("^".tt)
+
+          case Operator.Least | Operator.Greatest =>
+            val greater = operator == Operator.Greatest
+            val extremum = extreme(kind, greater, widened(kind, left), widened(kind, right))
+            narrowed[element](kind, extremum)
+
+          case Operator.UnsignedLeast | Operator.UnsignedGreatest =>
+            val greater = operator == Operator.UnsignedGreatest
+            val ranks = (ranked(kind, true, left), ranked(kind, true, right))
+            unranked[element](kind, true, extreme(kind, greater, ranks(0), ranks(1)))
+
+          case _ =>
+            val made = saturated(kind, operator, widened(kind, left), widened(kind, right))
+            narrowed[element](kind, made)
+
+      case Value.Absolute(inner) =>
+        val element = scalar(kind, inner, lanes, constants)
+        val positive = widened(kind, element.untyped)
+        val negative = widened(kind, negated(kind, element).untyped)
+        narrowed[element](kind, extreme(kind, true, positive, negative))
 
       case Value.Negation(inner) =>
         negated(kind, scalar(kind, inner, lanes, constants))
@@ -2361,7 +2623,7 @@ object protointernal:
         converted(sort, order, kind, loaded).narrow[element].expr
 
       // Worked out below, from the lanes which are there by then.
-      case Extra.Lookup(_, _) | Extra.Running(_) =>
+      case Extra.Lookup(_, _) | Extra.Running(_) | Extra.Local(_) =>
         nothing
 
     val every: List[Expr[element]] =
@@ -2382,6 +2644,9 @@ object protointernal:
             next
           }
 
+      case Extra.Local(value) =>
+        scalar(kind, value, lanes, constants).untyped.narrow[element].expr
+
       case Extra.Lookup(table, index) =>
         val found: Table = List.at(plan.tables, table)
         val operand: Expr[Byte] = scalar(kind, index, lanes, constants).untyped.narrow[Byte].expr
@@ -2389,7 +2654,8 @@ object protointernal:
         found.array.let: array =>
           found.offset.let: offset =>
             val entries: Expr[scala.Array[Byte]] = array.narrow[scala.Array[Byte]].expr
-            '{$entries($offset + ($operand & 15))}.untyped.narrow[element].expr
+            val mask: Expr[Int] = Expr((1 << found.bits) - 1)
+            '{$entries($offset + ($operand & $mask))}.untyped.narrow[element].expr
 
       case _ =>
         Unset
@@ -2397,17 +2663,24 @@ object protointernal:
     // The lanes, each extra which is made from others having been worked out in its turn and
     // put in its place among them.
     def staged(basic: List[Expr[element]])(body: List[Expr[element]] => Expr[Unit]): Expr[Unit] =
-      def recur(extras: List[Extra], slot: Int, lanes: List[Expr[element]]): Expr[Unit] =
+      def recur(extras: List[Extra], slot: Int, lanes: List[Expr[element]], made: List[Statement])
+      :   Expr[Unit] =
+
         extras match
           case extra :: tail =>
-            derived(extra, slot, lanes).lay(recur(tail, slot + 1, lanes)): made =>
-              let[element, Unit](made): value =>
-                recur(tail, slot + 1, replaced(lanes, List.size(lanes) - 1 - slot, value))
+            derived(extra, slot, lanes).lay(recur(tail, slot + 1, lanes, made)): value =>
+              val name: Text = s"derived$slot".tt
+              val local: Definition.Val = Definition.Val(name, Type[element], value.untyped)
+              val place: Int = List.size(lanes) - 1 - slot
+              val read: Expr[element] = local.ref.narrow[element].expr
+              recur(tail, slot + 1, replaced(lanes, place, read), local :: made)
 
           case _ =>
-            body(lanes)
+            flat(made, body(lanes))
 
-      lets[element, Unit](basic)(recur(plan.extras, 0, _))
+      val locals: List[Definition.Val] = locally[element](basic, 0)
+      val reads: List[Expr[element]] = List.map(locals, _.ref.narrow[element].expr)
+      recur(plan.extras, 0, reads, reversed(locals, List()))
 
     staged(every): lanes =>
       val values = List.map(plan.stores, store => scalar(kind, store.value, lanes, constants))
@@ -2531,6 +2804,10 @@ object protointernal:
                   case Reduction.Sum(value) =>
                     sifting(value, accumulator.hold(accumulator.held.call("+".tt)(wider(value))))
 
+                  case Reduction.Combined(operator, value) =>
+                    val combined = accumulator.held.call(symbol(operator))(wider(value))
+                    sifting(value, accumulator.hold(combined))
+
                   case Reduction.Minimum(value) =>
                     sifting(value, bounded(value, false))
 
@@ -2627,7 +2904,7 @@ object protointernal:
           val found: (Term, Int) = reduction match
             // Ascribed, since a tuple is made of its elements' types, and that of a bare
             // conversion is the method's, not the element's.
-            case Reduction.Sum(_) =>
+            case Reduction.Sum(_) | Reduction.Combined(_, _) =>
               ('{$narrow: element}, count)
 
             case Reduction.Minimum(value) =>
@@ -3095,18 +3372,75 @@ object protointernal:
 
               binder.lane.lay(plain)(viewed(_))
 
-          def reading: Expr[result] =
-            Term.Apply
-              ( binder.instance.call("lend".tt, Type[result])(binder.collection),
-                lending(false) )
+          // An array which the instances for arrays would lend is taken directly instead,
+          // whole, through `internal.readable` or `internal.writable`, and the rest of the
+          // loop follows in the same block.
+          def primitive(instance: Term, owner: Text): Boolean =
+            binder.lane.absent && strip(instance).symbol.lay(false): symbol =>
+              symbol.name.s == "primitives" &&
+                symbol.owner.lay(false)(_.fullName.s.startsWith(owner.s))
 
-            . narrow[result].expr
+          def direct(exclusive: Boolean): Expr[result] =
+            protointernal.element(binder.kind).absolve match
+              case '[form] =>
+                val method: Text = if exclusive then "writable".tt else "readable".tt
+
+                val taken: Term =
+                  '{phalanx.internal}.untyped.call(method, Type[form])(binder.collection)
+
+                // `writable` has checked that the reference is exclusive; the expression is
+                // only typed here, and its value is held as the exclusive array it is.
+                if exclusive then
+                  val array: Expr[scala.Array[form]] = taken.narrow[scala.Array[form]].expr
+
+                  ' {
+                      val lent: scala.Array[form]^ = $array
+                      ${within('lent.untyped, 'lent.untyped, '{0}, '{lent.length})}
+                    }
+                else
+                  val array: Expr[scala.Array[form]] = taken.narrow[scala.Array[form]].expr
+
+                  ' {
+                      val lent: scala.Array[form] = $array
+                      ${within('lent.untyped, Unset, '{0}, '{lent.length})}
+                    }
+
+          // A window of bytes, which `region.simd(range)` makes, gives its array, offset and
+          // length directly too.
+          def windowed: Boolean =
+            strip(binder.instance).symbol.lay(false): symbol =>
+              symbol.name.s == "vectorizable" &&
+                symbol.owner.lay(false): owner =>
+                  owner.fullName.s.replace("$", "").nn.startsWith("phalanx.internal.Window.Reading")
+
+          def window: Expr[result] =
+            val collection: Expr[phalanx.internal.Window.Reading] =
+              binder.collection.narrow[phalanx.internal.Window.Reading].expr
+
+            ' {
+                val window: phalanx.internal.Window.Reading = $collection
+                val lent: scala.Array[Byte] = window.array
+                val start: Int = window.offset
+                val size: Int = window.length
+                ${within('lent.untyped, Unset, 'start, 'size)}
+              }
+
+          def reading: Expr[result] =
+            if primitive(binder.instance, "phalanx.Vectorizable".tt) then direct(false)
+            else if windowed then window
+            else
+              Term.Apply
+                ( binder.instance.call("lend".tt, Type[result])(binder.collection),
+                  lending(false) )
+
+              . narrow[result].expr
 
           def entrusted(updater: Term): Expr[result] =
-            Term.Apply
-              ( updater.call("entrust".tt, Type[result])(binder.collection), lending(true) )
+            if primitive(updater, "phalanx.Updatable".tt) then direct(true) else
+              Term.Apply
+                ( updater.call("entrust".tt, Type[result])(binder.collection), lending(true) )
 
-            . narrow[result].expr
+              . narrow[result].expr
 
           // An `Offheap` stands for itself in the loop, whole: the loop begins at its first
           // byte. It is lent as a `Holding` if the loop stores into it.
@@ -3141,8 +3475,9 @@ object protointernal:
             neighboring[element, result](plan, arrays, targets):
               leaf(length, targets, offsets, constants)
 
-    // The tables of a loop, each lent as its first sixteen entries in an array of sixty-four:
-    // the padding is nought, which is what a table has beyond its end.
+    // The tables of a loop, each lent as its first `2^bits` entries in an array long enough
+    // for every vector a lookup loads: the padding is nought, which is what a table has
+    // beyond its end.
     def tabled(tables: List[Table], done: List[Table])(body: List[Table] => Expr[result])
     :   Expr[result] =
 
@@ -3169,7 +3504,8 @@ object protointernal:
 
               val lender: Term =
                 '{phalanx.internal}.untyped
-                . call("tabled".tt, lane, Type[result])(table.collection, tag.untyped)
+                . call("tabled".tt, lane, Type[result])
+                  ( table.collection, tag.untyped, Expr(table.bits).untyped )
 
               Term.Apply(lender, lambda.untyped).narrow[result].expr
 

@@ -85,6 +85,12 @@ object Tests extends Suite("simd", m"Phalanx tests"):
     recur(0, 0)
 
   // The positions at which a predicate holds, in order.
+  def folded(size: Int, start: Long)(combine: (Long, Long) => Long)(lambda: Int => Long): Long =
+    def recur(index: Int, bits: Long): Long =
+      if index >= size then bits else recur(index + 1, combine(bits, lambda(index)))
+
+    recur(0, start)
+
   def places(size: Int)(predicate: Int => Boolean): List[Ordinal] =
     def recur(index: Int): List[Ordinal] =
       if index >= size then List()
@@ -130,6 +136,49 @@ object Tests extends Suite("simd", m"Phalanx tests"):
           val bytes: Array[Byte]^ = fresh(1, size)
           bytes.simd(byte => byte() = byte*3 + 1)
           Array.freeze(bytes).to[List] == expected(size)(one(_)*3 + 1)
+      . assert(_ == List())
+
+      // Each value is used twice by the next, so written out in full the last would be the
+      // first sixteen million times over: a name is worked out once, and read where it is used.
+      test(m"A chain of named values, each used twice, is worked out once each"):
+        failures: size =>
+          val ints: Array[Int]^{} = Array.tabulate(size)(index => index*0x9e3779b9)
+
+          def mixed(start: Int): Int =
+            def recur(step: Int, value: Int): Int =
+              if step > 24 then value
+              else recur(step + 1, (value ^ Integer.rotateLeft(value, 3)) + step)
+
+            recur(2, start + 1)
+
+          val found = ints.simd: x =>
+            val a1 = x + 1
+            val a2 = (a1 ^ a1.rotateLeft(3)) + 2
+            val a3 = (a2 ^ a2.rotateLeft(3)) + 3
+            val a4 = (a3 ^ a3.rotateLeft(3)) + 4
+            val a5 = (a4 ^ a4.rotateLeft(3)) + 5
+            val a6 = (a5 ^ a5.rotateLeft(3)) + 6
+            val a7 = (a6 ^ a6.rotateLeft(3)) + 7
+            val a8 = (a7 ^ a7.rotateLeft(3)) + 8
+            val a9 = (a8 ^ a8.rotateLeft(3)) + 9
+            val a10 = (a9 ^ a9.rotateLeft(3)) + 10
+            val a11 = (a10 ^ a10.rotateLeft(3)) + 11
+            val a12 = (a11 ^ a11.rotateLeft(3)) + 12
+            val a13 = (a12 ^ a12.rotateLeft(3)) + 13
+            val a14 = (a13 ^ a13.rotateLeft(3)) + 14
+            val a15 = (a14 ^ a14.rotateLeft(3)) + 15
+            val a16 = (a15 ^ a15.rotateLeft(3)) + 16
+            val a17 = (a16 ^ a16.rotateLeft(3)) + 17
+            val a18 = (a17 ^ a17.rotateLeft(3)) + 18
+            val a19 = (a18 ^ a18.rotateLeft(3)) + 19
+            val a20 = (a19 ^ a19.rotateLeft(3)) + 20
+            val a21 = (a20 ^ a20.rotateLeft(3)) + 21
+            val a22 = (a21 ^ a21.rotateLeft(3)) + 22
+            val a23 = (a22 ^ a22.rotateLeft(3)) + 23
+            val a24 = (a23 ^ a23.rotateLeft(3)) + 24
+            a24.sweep
+
+          found.to[List] == Array.tabulate(size)(index => mixed(index*0x9e3779b9)).to[List]
       . assert(_ == List())
 
       test(m"Two collections may be stored into the first"):
@@ -308,6 +357,64 @@ object Tests extends Suite("simd", m"Phalanx tests"):
           val (least, greatest) = bytes.simd(byte => (byte.minimum, byte.maximum))
 
           least == extreme(size)(_.min(_))(one(_)) && greatest == extreme(size)(_.max(_))(one(_))
+      . assert(_ == List())
+
+      test(m"The bitwise conjunction, disjunction and exclusion of bytes"):
+        failures: size =>
+          def fold(combine: (Long, Long) => Long, start: Long): Byte =
+            folded(size, start)(combine)(one(_)).toByte
+
+          val (all, any, odd) =
+            data(1, size).simd(byte => (byte.conjunction, byte.disjunction, byte.exclusion))
+
+          all == fold(_ & _, -1) && any == fold(_ | _, 0) && odd == fold(_ ^ _, 0)
+      . assert(_ == List())
+
+      test(m"The bitwise reductions of ints, of a computed lane"):
+        failures: size =>
+          def int(index: Int): Int = index*0x9e3779b9 + 0x1234567
+          val ints: Array[Int]^{} = Array.tabulate(size)(int(_))
+
+          def fold(combine: (Long, Long) => Long, start: Long): Int =
+            folded(size, start)(combine)(int(_) | 1 << 30).toInt
+
+          val (all, any, odd) = ints.simd: x =>
+            val y = x | 1 << 30
+            (y.conjunction, y.disjunction, y.exclusion)
+
+          all == fold(_ & _, -1) && any == fold(_ | _, 0) && odd == fold(_ ^ _, 0)
+      . assert(_ == List())
+
+      test(m"The bitwise reductions of unsigned bytes and of longs"):
+        failures: size =>
+          def number(index: Int): Int = (index*37 + 11)%256
+          def long(index: Int): Long = index*0x9e3779b97f4a7c15L - 1
+          val octets: Array[U8]^{} = Array.tabulate(size)(index => U8(number(index).toByte.bits))
+          val longs: Array[Long]^{} = Array.tabulate(size)(long(_))
+
+          octets.simd(_.disjunction).text.s.toInt == folded(size, 0)(_ | _)(number(_)) &&
+            longs.simd(_.exclusion) == folded(size, 0)(_ ^ _)(long(_))
+      . assert(_ == List())
+
+      test(m"A bitwise reduction of only the elements which satisfy a condition"):
+        failures: size =>
+          def fold(combine: (Long, Long) => Long, start: Long): Byte =
+            // An element which is not there contributes the identity, `start`.
+            folded(size, start)(combine)(index => if one(index) > 50 then one(index) else start)
+            . toByte
+
+          val (all, any) =
+            data(1, size).simd: byte =>
+              (byte.filter(byte > 50).conjunction, byte.filter(byte > 50).disjunction)
+
+          all == fold(_ & _, -1) && any == fold(_ | _, 0)
+      . assert(_ == List())
+
+      test(m"A bitwise reduction is carried from one part of a source to the next"):
+        partwise: (size, part) =>
+          cursor(1, size, part).simd(byte => (byte.exclusion, byte.conjunction)) ==
+            ( folded(size, 0)(_ ^ _)(one(_)).toByte,
+              folded(size, -1)(_ & _)(one(_)).toByte )
       . assert(_ == List())
 
       test(m"The number of elements which satisfy a condition"):
@@ -521,6 +628,152 @@ object Tests extends Suite("simd", m"Phalanx tests"):
             none.to[List] == Array.tabulate((size + 63)/64)(index => B64(0L)).to[List]
       . assert(_ == List())
 
+    suite(m"Rotations, extremes and saturation"):
+      def int(index: Int): Int = index*0x9e3779b9 - 7
+      def long(index: Int): Long = index*0x9e3779b97f4a7c15L + 3
+      def short(index: Int): Short = (index*1237 + 5).toShort
+      def number(index: Int): Int = (index*37 + 11)%256
+      def u8(value: Int): U8 = U8(value.toByte.bits)
+      def shown(value: U8): Int = value.text.s.toInt
+
+      // Each of these is in reach of the overflows: a sum of two bytes from `one` and `two` is
+      // outside a byte's range for a fifth of the positions.
+      def clamped(low: Long, high: Long, value: Long): Long = value.max(low).min(high)
+
+      def longSum(left: Long, right: Long): Long =
+        try Math.addExact(left, right)
+        catch case _: ArithmeticException => if left < 0 then Long.MinValue else Long.MaxValue
+
+      test(m"The bits of an int are rotated as an int's are"):
+        failures: size =>
+          val ints: Array[Int]^{} = Array.tabulate(size)(int(_))
+
+          ints.simd(x => (x.rotateLeft(7) ^ x.rotateRight(16) ^ x.rotateLeft(0)).sweep).to[List] ==
+            Array.tabulate(size): index =>
+              Integer.rotateLeft(int(index), 7) ^ Integer.rotateRight(int(index), 16) ^ int(index)
+            . to[List]
+      . assert(_ == List())
+
+      test(m"The bits of a byte are rotated within the byte"):
+        failures: size =>
+          val bytes: Array[Byte]^ = fresh(1, size)
+          bytes.simd(byte => byte() = byte.rotateLeft(3) ^ byte.rotateRight(1))
+
+          Array.freeze(bytes).to[List] == expected(size): index =>
+            val bits = one(index) & 0xff
+            (((bits << 3) | (bits >>> 5)) ^ ((bits >>> 1) | (bits << 7)))
+      . assert(_ == List())
+
+      test(m"The bits of shorts and longs are rotated within their widths"):
+        failures: size =>
+          val shorts: Array[Short]^{} = Array.tabulate(size)(short(_))
+          val longs: Array[Long]^{} = Array.tabulate(size)(long(_))
+
+          def rotated(value: Short): Short =
+            val bits = value & 0xffff
+            ((bits << 5) | (bits >>> 11)).toShort
+
+          shorts.simd(x => x.rotateLeft(5).sweep).to[List] ==
+            Array.tabulate(size)(index => rotated(short(index))).to[List] &&
+            longs.simd(x => x.rotateRight(13).sweep).to[List] ==
+              Array.tabulate(size)(index => java.lang.Long.rotateRight(long(index), 13)).to[List]
+      . assert(_ == List())
+
+      test(m"The lesser and greater of two lanes of bytes"):
+        failures: size =>
+          val (least, greatest) =
+            ( data(1, size).simd(x => data(2, size).simd(y => x.min(y).sweep)),
+              data(1, size).simd(x => data(2, size).simd(y => x.max(y).sweep)) )
+
+          least.to[List] == expected(size)(index => one(index).min(two(index))) &&
+            greatest.to[List] == expected(size)(index => one(index).max(two(index)))
+      . assert(_ == List())
+
+      test(m"The lesser and greater of a lane and an operand"):
+        failures: size =>
+          val limit: Byte = 20
+
+          data(1, size).simd(x => x.max(-30).min(limit).sweep).to[List] ==
+            expected(size)(index => one(index).toInt.max(-30).min(20))
+      . assert(_ == List())
+
+      test(m"The lesser and greater of unsigned bytes are as unsigned numbers"):
+        failures: size =>
+          val octets: Array[U8]^{} = Array.tabulate(size)(index => u8(number(index)))
+          val others: Array[U8]^{} = Array.tabulate(size)(index => u8(number(index + 70)))
+
+          octets.simd(x => others.simd(y => x.min(y).sweep)).to[List].map(shown(_)) ==
+            Array.tabulate(size)(index => number(index).min(number(index + 70))).to[List] &&
+            octets.simd(x => others.simd(y => x.max(y).sweep)).to[List].map(shown(_)) ==
+              Array.tabulate(size)(index => number(index).max(number(index + 70))).to[List]
+      . assert(_ == List())
+
+      test(m"The size of bytes and ints, and of the most negative byte"):
+        failures: size =>
+          val ints: Array[Int]^{} = Array.tabulate(size)(int(_))
+
+          data(1, size).simd(x => x.abs.sweep).to[List] ==
+            expected(size)(index => Math.abs(one(index).toInt)) &&
+            ints.simd(x => x.abs.sweep).to[List] ==
+              Array.tabulate(size)(index => Math.abs(int(index))).to[List] &&
+            Array.same
+              ( Array[Byte](-128, -1, 0, 127).simd(x => x.abs.sweep),
+                Array[Byte](-128, 1, 0, 127) )
+      . assert(_ == List())
+
+      test(m"The extremes and size of floats"):
+        failures: size =>
+          def float(index: Int): Float = (index*7919%1000 - 500)/8.0f
+          val floats: Array[Float]^{} = Array.tabulate(size)(float(_))
+
+          floats.simd(x => (x.abs.max(10.5f) + x.min(0.0f)).sweep).to[List] ==
+            Array.tabulate(size): index =>
+              Math.max(Math.abs(float(index)), 10.5f) + Math.min(float(index), 0.0f)
+            . to[List]
+      . assert(_ == List())
+
+      test(m"Bytes are added and subtracted with saturation"):
+        failures: size =>
+          val sums: Data = data(1, size).simd(x => data(2, size).simd(y => x.saturatingAdd(y).sweep))
+
+          val differences: Data =
+            data(1, size).simd(x => data(2, size).simd(y => x.saturatingSubtract(y).sweep))
+
+          sums.to[List] == expected(size)(i => clamped(-128, 127, one(i) + two(i)).toInt) &&
+            differences.to[List] == expected(size)(i => clamped(-128, 127, one(i) - two(i)).toInt)
+      . assert(_ == List())
+
+      test(m"Unsigned bytes saturate at nought and 255"):
+        failures: size =>
+          val octets: Array[U8]^{} = Array.tabulate(size)(index => u8(number(index)))
+          val others: Array[U8]^{} = Array.tabulate(size)(index => u8(number(index + 70)))
+
+          octets.simd(x => others.simd(y => x.saturatingAdd(y).sweep)).to[List].map(shown(_)) ==
+            Array.tabulate(size)(index => (number(index) + number(index + 70)).min(255))
+            . to[List] &&
+            octets.simd(x => others.simd(y => x.saturatingSubtract(y).sweep)).to[List]
+            . map(shown(_)) ==
+              Array.tabulate(size)(index => (number(index) - number(index + 70)).max(0)).to[List]
+      . assert(_ == List())
+
+      test(m"Shorts, ints and longs are added with saturation"):
+        failures: size =>
+          val shorts: Array[Short]^{} = Array.tabulate(size)(index => (short(index)*7).toShort)
+          val ints: Array[Int]^{} = Array.tabulate(size)(int(_))
+          val longs: Array[Long]^{} = Array.tabulate(size)(long(_))
+
+          shorts.simd(x => x.saturatingAdd(x).sweep).to[List] ==
+            Array.tabulate(size): index =>
+              clamped(-32768, 32767, 2L*(short(index)*7).toShort).toShort
+            . to[List] &&
+            ints.simd(x => x.saturatingSubtract(1500000000).sweep).to[List] ==
+              Array.tabulate(size): index =>
+                clamped(Int.MinValue, Int.MaxValue, int(index).toLong - 1500000000L).toInt
+              . to[List] &&
+            longs.simd(x => x.saturatingAdd(x).sweep).to[List] ==
+              Array.tabulate(size)(index => longSum(long(index), long(index))).to[List]
+      . assert(_ == List())
+
     suite(m"Lookup tables"):
       // The hexadecimal digit of a number from nought to fifteen.
       val digits: Data = Array.tabulate(16)(index => "0123456789abcdef".charAt(index).toByte)
@@ -571,6 +824,73 @@ object Tests extends Suite("simd", m"Phalanx tests"):
 
           patterns.simd(x => (x.lookup(reversed) == 0x0f).count) ==
             tally(size)(index => (one(index) & 15) == 0)
+      . assert(_ == List())
+
+      // The Base64 digit of a number from nought to sixty-three.
+      def letter(number: Int): Byte =
+        val sextet = number & 63
+
+        if sextet < 26 then ('A' + sextet).toByte
+        else if sextet < 52 then ('a' + sextet - 26).toByte
+        else if sextet < 62 then ('0' + sextet - 52).toByte
+        else if sextet == 62 then '+'.toByte
+        else '/'.toByte
+
+      val alphabet: Data = Array.tabulate(64)(letter(_))
+
+      test(m"Each element is looked up in a table of 64 by its low six bits"):
+        failures: size =>
+          data(1, size).simd(byte => byte.lookup(alphabet, 6).sweep).to[List] ==
+            expected(size)(index => letter(one(index)))
+      . assert(_ == List())
+
+      test(m"Tables of two, eight and thirty-two entries take as many bits"):
+        failures: size =>
+          val squares: Data = Array.tabulate(32)(index => (index*index + 1).toByte)
+
+          data(1, size).simd: byte =>
+            (byte.lookup(squares, 1) + byte.lookup(squares, 3) + byte.lookup(squares, 5)).sweep
+          . to[List] ==
+            expected(size): index =>
+              def square(bits: Int): Int = (one(index) & bits)*(one(index) & bits) + 1
+              square(1) + square(7) + square(31)
+      . assert(_ == List())
+
+      test(m"Tables of sixteen and sixty-four entries are looked up in one loop"):
+        failures: size =>
+          data(1, size).simd(byte => (byte.lookup(digits) ^ byte.lookup(alphabet, 6)).sweep)
+          . to[List] ==
+            expected(size)(index => digit(one(index)) ^ letter(one(index)))
+      . assert(_ == List())
+
+      test(m"A table of 64 with fewer entries is nought beyond its end"):
+        failures: size =>
+          val short: Data = Array.tabulate(40)(index => (index + 1).toByte)
+
+          data(1, size).simd(byte => (byte.lookup(short, 6) == 0).count) ==
+            tally(size)(index => (one(index) & 63) >= 40)
+      . assert(_ == List())
+
+      test(m"Each three bytes become the four Base64 digits of their bits"):
+        failures: size =>
+          val groups: Int = size/3
+          val target: Array[Byte]^ = Array.allocate[Byte](4*groups)
+
+          data(1, size).simd: byte =>
+            target.simd: digit =>
+              val first = byte.every(3)
+              val second = byte.every(3, 1)
+              val third = byte.every(3, 2)
+              digit.every(4)() = (first >>> 2).lookup(alphabet, 6)
+              digit.every(4, 1)() = ((first << 4) | (second >>> 4)).lookup(alphabet, 6)
+              digit.every(4, 2)() = ((second << 2) | (third >>> 6)).lookup(alphabet, 6)
+              digit.every(4, 3)() = third.lookup(alphabet, 6)
+
+          Array.freeze(target).to[List] == expected(4*groups): index =>
+            val start = index/4*3
+            def octet(place: Int): Int = one(start + place) & 0xff
+            val bits = (octet(0) << 16) | (octet(1) << 8) | octet(2)
+            letter(bits >>> (18 - 6*(index%4)))
       . assert(_ == List())
 
     suite(m"Running totals"):
@@ -701,6 +1021,28 @@ object Tests extends Suite("simd", m"Phalanx tests"):
             if index >= size/3*3 then one(index)
             else if index%3 == 2 then one(index - 2)
             else one(index + 1)
+      . assert(_ == List())
+
+      test(m"Each three bytes become four, a group of three to a group of four"):
+        failures: size =>
+          val groups: Int = size/3
+          val target: Array[Byte]^ = Array.allocate[Byte](4*groups)
+
+          data(1, size).simd: byte =>
+            target.simd: quad =>
+              quad.every(4)() = byte.every(3, 2)
+              quad.every(4, 1)() = byte.every(3) + byte.every(3, 1)
+              quad.every(4, 2)() = byte.every(3)
+              quad.every(4, 3)() = byte.every(3, 1) ^ 0x5a
+
+          Array.freeze(target).to[List] == expected(4*groups): index =>
+            val start = index/4*3
+
+            index%4 match
+              case 0 => one(start + 2)
+              case 1 => one(start) + one(start + 1)
+              case 2 => one(start)
+              case _ => one(start + 1) ^ 0x5a
       . assert(_ == List())
 
       test(m"A later store into a place in a group is the one which is kept"):
@@ -1949,6 +2291,45 @@ object Tests extends Suite("simd", m"Phalanx tests"):
         demilitarize:
           cursor(1, 8, 4).simd(byte => byte() = 0)
         . map(_.message.contains("cannot be stored into"))
+      . assert(_ == List(true))
+
+      test(m"A rotation is by a number of places within the width"):
+        demilitarize:
+          Array.tabulate(8)(index => index).simd(x => x.rotateLeft(32).sweep)
+        . map(_.message.contains("shifted or rotated by a number of places"))
+      . assert(_ == List(true))
+
+      test(m"Lanes of floats are not rotated"):
+        demilitarize:
+          Array.tabulate(8)(index => index.toFloat).simd(x => x.rotateLeft(3).sweep)
+        . map(_.message.contains("no bitwise operations"))
+      . assert(_ == List(true))
+
+      test(m"Lanes of floats have no bitwise reductions"):
+        demilitarize:
+          Array.tabulate(8)(index => index.toFloat).simd(_.disjunction)
+        . map(_.message.contains("no bitwise operations"))
+      . assert(_ == List(true))
+
+      test(m"A table is numbered by one to six bits, written in the loop"):
+        demilitarize:
+          val table: Data = Array.tabulate(64)(_.toByte)
+          val bits: Int = 6
+          Array.tabulate(8)(_.toByte).simd(x => x.lookup(table, 7).sweep)
+          Array.tabulate(8)(_.toByte).simd(x => x.lookup(table, bits).sweep)
+        . map(_.message.contains("from one to six"))
+      . assert(_ == List(true, true))
+
+      test(m"Lanes of floats have no saturating additions"):
+        demilitarize:
+          Array.tabulate(8)(index => index.toFloat).simd(x => x.saturatingAdd(x).sweep)
+        . map(_.message.contains("saturating"))
+      . assert(_ == List(true))
+
+      test(m"Lanes of an unsigned type have no size"):
+        demilitarize:
+          Array.tabulate(8)(index => U8(index.toByte.bits)).simd(x => x.abs.sweep)
+        . map(_.message.contains("is its own size"))
       . assert(_ == List(true))
 
       test(m"A region cannot be stored into"):

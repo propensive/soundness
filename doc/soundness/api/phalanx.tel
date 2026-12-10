@@ -162,8 +162,57 @@ entry .Lane   one element of a collection, in every position of a SIMD register 
       Lanes of floats and doubles have no shifts.
   entry #>>   each element with its bits moved down by a number of places, keeping its sign
   entry #>>>   each element with its bits moved down by a number of places, filling with noughts
+  entry #rotateLeft   each element with its bits moved up by a number of places, those moved out at the top coming back in at the bottom
+      The number of places is written in the loop, and is less than the width of an element.
+      A byte or a short is rotated within its own width. Lanes of floats and doubles are not
+      rotated. Hashes such as BLAKE3 mix their words with rotations.
+
+      ```scala
+      import soundness.*
+      import simdBackends.adaptiveSimd
+
+      val words = Array[Int](1, 2, 3)
+
+      words.simd(_.rotateRight(1).sweep)   // -2147483648, 1, -2147483647
+      ```
+  entry #rotateRight   each element with its bits moved down by a number of places, those moved out at the bottom coming back in at the top
   entry #unary_-   the negation of each element
   entry #unary_~   the bitwise complement of each element
+  entry #min   the lesser of two elements, element by element
+      An element of an unsigned type is compared as the number it stands for. The other
+      operand is a lane or a value which is the same for every element, as for `#+`.
+
+      ```scala
+      import soundness.*
+      import simdBackends.adaptiveSimd
+
+      val readings = Array.tabulate(1000)(index => (index*7919)%1000)
+
+      readings.simd(x => x.max(100).min(900).sweep)   // each reading held between 100 and 900
+      ```
+  entry #max   the greater of two elements, element by element
+  entry #abs   the size of each element, without its sign
+      The most negative number of a type has no positive one of the same width, and is its
+      own size, as `Math.abs` has it. An element of an unsigned type is its own size, so a
+      lane of them has no `abs`.
+
+      ```scala
+      import soundness.*
+      import simdBackends.adaptiveSimd
+
+      Array[Byte](-128, -5, 7).simd(_.abs.sweep)   // -128, 5, 7
+      ```
+  entry #saturatingAdd   the sum of two lanes of whole numbers, held at the least or greatest element the type has instead of wrapping
+      An element of an unsigned type is held between nought and its greatest. Lanes of floats
+      and doubles have no saturating arithmetic.
+
+      ```scala
+      import soundness.*
+      import simdBackends.adaptiveSimd
+
+      Array[Byte](100, -100, 20).simd(x => x.saturatingAdd(x).sweep)   // 127, -128, 40
+      ```
+  entry #saturatingSubtract   the difference of two lanes of whole numbers, held at the least or greatest element the type has instead of wrapping
   entry #==   the condition that an element equals another
   entry #!=   the condition that an element differs from another
   entry #<   the condition that an element is less than another
@@ -264,7 +313,10 @@ entry .Lane   one element of a collection, in every position of a SIMD register 
   entry #bigEndian   the lane of the elements of another type which a collection's bytes are, most significant byte first
   entry #lookup   what a table has for each element: the entry which its low four bits number
       The table has sixteen entries; one with fewer is nought beyond its end. It is the same
-      for every element, and only a lane of bytes is looked up.
+      for every element, and only a lane of bytes is looked up. `x.lookup(table, bits)` looks
+      up in a table of `2^bits` entries instead, numbered by the element's low `bits` bits: a
+      number from one to six written in the loop, so a table of sixty-four, such as the
+      digits of Base64, is looked up with `x.lookup(alphabet, 6)`.
 
       ```scala
       import soundness.*
@@ -276,6 +328,11 @@ entry .Lane   one element of a collection, in every position of a SIMD register 
 
       speech.simd(byte => (byte >>> 4).lookup(digits).sweep)   // 56266
       speech.simd(byte => byte.lookup(digits).sweep)           // 4f025
+
+      val alphabet: Data =
+        t"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/".in[Data]
+
+      speech.simd(byte => byte.lookup(alphabet, 6).sweep)      // Uvgil
       ```
   entry #totals   the running total: the lane of the totals of the elements up to and including each one
       It wraps as the element's arithmetic does. A running total of floats or doubles needs
@@ -293,7 +350,8 @@ entry .Lane   one element of a collection, in every position of a SIMD register 
       ```
   entry #filter   the lane of only those elements which satisfy a condition
       A filtered lane is reduced, swept or stored, and is not an operand. Its `#total`,
-      `#minimum` and `#maximum` are taken over the elements which are there; `#sweep` gives
+      `#minimum`, `#maximum`, `#conjunction`, `#disjunction` and `#exclusion` are taken over
+      the elements which are there; `#sweep` gives
       an array of just those elements, next to one another; and stored, it is a store where
       the condition holds.
 
@@ -316,6 +374,22 @@ entry .Lane   one element of a collection, in every position of a SIMD register 
       loop changes, so it compiles only where `simdPermits.permitReassociation` is imported.
   entry #minimum   the least element, or `Unset` if the loop has no elements
   entry #maximum   the greatest element, or `Unset` if the loop has no elements
+  entry #conjunction   the bitwise conjunction of every element: the bits which every element has
+      A loop with no elements gives every bit set. Lanes of floats and doubles have no
+      bitwise reductions.
+
+      ```scala
+      import soundness.*
+      import simdBackends.adaptiveSimd
+
+      val flags = Array[Byte](0x1f, 0x3c, 0x7e)
+
+      flags.simd(_.conjunction)   // 28, the bits which every element has
+      flags.simd(_.disjunction)   // 127, the bits which any element has
+      flags.simd(_.exclusion)     // 93, the bits which an odd number of elements have
+      ```
+  entry #disjunction   the bitwise disjunction of every element: the bits which any element has, or none if the loop has no elements
+  entry #exclusion   the bitwise exclusive disjunction of every element: the bits which an odd number of elements have, or none if the loop has no elements
   entry #sweep   the lane's values as a new frozen array, as long as the loop
       It can only be the whole of what a loop gives.
 

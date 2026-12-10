@@ -291,6 +291,19 @@ covers, so the implementation is verified, and not merely tested for consistency
 Its output is extendable. A BLAKE3 digest may be taken at any length, not only at 256 bits,
 which is what makes it usable for deriving keys as well as for hashing.
 
+BLAKE3 divides its input into chunks of a kilobyte, which are compressed independently and then
+combined, so many chunks can be compressed at once with vector instructions, one chunk to each
+lane. That pays only for an input of several chunks, so it is chosen by an import where the
+hash is taken:
+
+```scala
+import performanceTuning.simdBlake3Hashing
+```
+
+With it, the whole chunks of a long input are compressed together, sixteen or more at a time,
+while a short input is hashed as before. The digest is identical. The vectors are used only in
+a JVM started with `--add-modules jdk.incubator.vector`.
+
 ### Related
 
 - [UUIDs](uuid.md), [packaging](packaging.md) and [containers](docker.md) identify values by their digests.

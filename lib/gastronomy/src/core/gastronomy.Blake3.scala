@@ -39,9 +39,12 @@ import scala.{caps, math}
 
 import anticipation.*
 import corpuscular.*
+import denominative.*
 import fulminate.*
 import gossamer.*
 import prepositional.*
+import rudiments.*
+import vacuous.*
 
 object Blake3:
   private final val OutLen   = 32
@@ -56,6 +59,21 @@ object Blake3:
   private final val KeyedHashFlag     = 16
   private final val DeriveKeyContext  = 32
   private final val DeriveKeyMaterial = 64
+
+  // With `Tuning.Simd`, the whole chunks of a long input are compressed together, one to each
+  // lane, `Batch` at most at a time, and only when there are at least `Together`: below that,
+  // filling the lanes costs more than compressing one chunk after another.
+  private final val Together = 16
+  private final val Batch    = 64
+
+  // Whether a long input's chunks are compressed one after another, with `Scalar`, or many at
+  // once in vectors, with `Simd`, which `performanceTuning.simdBlake3Hashing` selects. The hash
+  // is the same either way. `Scalar` is the default.
+  object Tuning:
+    given default: Tuning = Scalar
+
+  enum Tuning derives CanEqual:
+    case Scalar, Simd
 
   private final val Iv: Array[Int]^{} =
     Universal.cast[Array[Int]^{}]:
@@ -333,7 +351,8 @@ object Blake3:
           flags | startFlag | ChunkEnd )
 
   // The key words are frozen, so the hasher, its chunks and its outputs share them uncopied.
-  private final class Hasher(keyWords: Array[Int]^{}, val flags: Int) extends caps.Mutable:
+  private final class Hasher(keyWords: Array[Int]^{}, val flags: Int, lanes: Boolean)
+  extends caps.Mutable:
     private var chunkState: ChunkState^ = ChunkState(keyWords, 0L, flags)
     // The stack of chaining values, one per level of the tree, so at most 54 deep; grown on
     // demand, since an input of one chunk — a key, a path, a short message — never pushes.
@@ -365,9 +384,16 @@ object Blake3:
 
     update def update(data: Array[Byte]^{}): Unit = update(data, 0, data.length)
 
+    // How many whole chunks of `remaining` bytes to compress together: those before the last
+    // byte, which may end the root chunk, `Batch` at most, and none unless there are `Together`;
+    // and never so many that the low word of a chunk's counter would carry into the high one.
+    private def together(remaining: Int): Int =
+      val whole = ((remaining - 1)/ChunkLen).min(Batch)
+      val room = 0x100000000L - (chunkState.chunkCounter & 0xffffffffL)
+      val count = room.min(whole.toLong).toInt
+      if lanes && chunkState.len == 0 && count >= Together then count else 0
+
     update def update(input: Array[Byte]^{caps.any.rd}, start: Int, end: Int): Unit =
-      // SIMD: AVX2 / AVX-512 backends process 4 / 8 / 16 chunks at a time here using interleaved
-      //       state; the scalar path below handles one chunk per iteration.
       var pos = start
 
       while pos < end do
@@ -377,10 +403,36 @@ object Blake3:
           addChunkCv(chunkCv, totalChunks)
           chunkState = ChunkState(keyWords, totalChunks, flags)
 
-        val want = ChunkLen - chunkState.len
-        val take = math.min(want, end - pos)
-        chunkState.update(input, pos, pos + take)
-        pos += take
+        val whole = together(end - pos)
+
+        if whole > 0 then
+          val counter = chunkState.chunkCounter
+
+          val (cv0, cv1, cv2, cv3, cv4, cv5, cv6, cv7) =
+            Blake3Lanes.chunks(input, pos, whole, keyWords, counter, flags)
+
+          // Each chunk's chaining value joins the tree in order, as if compressed alone.
+          cv0.iterate: chunk =>
+            val chunkCv = Array.scribe[Int](8): scribe =>
+              _ =>
+                scribe.append(cv0.at(chunk))
+                scribe.append(cv1.at(chunk).or(0))
+                scribe.append(cv2.at(chunk).or(0))
+                scribe.append(cv3.at(chunk).or(0))
+                scribe.append(cv4.at(chunk).or(0))
+                scribe.append(cv5.at(chunk).or(0))
+                scribe.append(cv6.at(chunk).or(0))
+                scribe.append(cv7.at(chunk).or(0))
+
+            addChunkCv(chunkCv, counter + chunk.n0 + 1L)
+
+          chunkState = ChunkState(keyWords, counter + whole, flags)
+          pos += whole*ChunkLen
+        else
+          val want = ChunkLen - chunkState.len
+          val take = math.min(want, end - pos)
+          chunkState.update(input, pos, pos + take)
+          pos += take
 
     update def complete(outLen: Int): Array[Byte]^{} =
       var current = chunkState.output()
@@ -392,12 +444,20 @@ object Blake3:
 
       current.rootOutputBytes(outLen)
 
-  given hash: (hashing: Hashing { def blake3: Hashing.Function }) => Hash in Blake3 =
-    Hash(t"BLAKE3", t"HMAC-BLAKE3", hashing.blake3)
+  // BLAKE3 has one implementation, Soundness's own, so `Tuning.Simd` names it directly: the
+  // provider must still offer BLAKE3, but its digestion is the one compressing in vectors.
+  given hash: (hashing: Hashing { def blake3: Hashing.Function }, tuning: Tuning)
+  =>  Hash in Blake3 =
+
+    if tuning == Tuning.Simd then Hash(t"BLAKE3", t"HMAC-BLAKE3", lanes)
+    else Hash(t"BLAKE3", t"HMAC-BLAKE3", hashing.blake3)
+
+  private val lanes: Hashing.Function = new Hashing.Function:
+    def digestion(): Digestion^ = Blake3.digestion()(using Tuning.Simd)
 
   // The pure-Scala BLAKE3 `Digestion`, used by the Soundness hashing provider.
-  def digestion(): Digestion^ = new Digestion:
-    private var hasher: Hasher^ = Hasher(Iv, 0)
+  def digestion()(using tuning: Tuning): Digestion^ = new Digestion:
+    private var hasher: Hasher^ = Hasher(Iv, 0, tuning == Tuning.Simd)
     update def append(bytes: Data): Unit = hasher.update(bytes)
 
     override update def append(array: Array[Byte]^{caps.any.rd}, start: Int, count: Int): Unit =
@@ -405,32 +465,42 @@ object Blake3:
 
     update def digest(): Data = hasher.complete(OutLen)
 
-  def hashOf(input: Array[Byte]^{}, length: Int = OutLen): Array[Byte]^{} =
-    val hasher: Hasher^ = Hasher(Iv, 0)
+  def hashOf(input: Array[Byte]^{}, length: Int = OutLen)(using tuning: Tuning)
+  :   Array[Byte]^{} =
+
+    val hasher: Hasher^ = Hasher(Iv, 0, tuning == Tuning.Simd)
     hasher.update(input)
     hasher.complete(length)
 
-  def keyedHash(key: Array[Byte]^{}, input: Array[Byte]^{}, length: Int = OutLen): Array[Byte]^{} =
+  def keyedHash(key: Array[Byte]^{}, input: Array[Byte]^{}, length: Int = OutLen)
+    ( using tuning: Tuning )
+  :   Array[Byte]^{} =
+
     if key.length != KeyLen then panic(m"BLAKE3 key must be $KeyLen bytes (got ${key.length})")
 
     val keyWords = Array.allocate[Int](8)
     // `wordsFromBytes` only reads its bytes.
     wordsFromBytes(Array.unsafeJvm(key), 0, keyWords.raw)
 
-    val hasher: Hasher^ = Hasher(Array.freeze(keyWords), KeyedHashFlag)
+    val hasher: Hasher^ = Hasher(Array.freeze(keyWords), KeyedHashFlag, tuning == Tuning.Simd)
     hasher.update(input)
     hasher.complete(length)
 
-  def deriveKey(context: Text, material: Array[Byte]^{}, length: Int = OutLen): Array[Byte]^{} =
+  def deriveKey(context: Text, material: Array[Byte]^{}, length: Int = OutLen)
+    ( using tuning: Tuning )
+  :   Array[Byte]^{} =
+
     val ctxBytes = Array.unsafeFrozen(context.s.getBytes(StandardCharsets.UTF_8).nn)
-    val ctxHasher: Hasher^ = Hasher(Iv, DeriveKeyContext)
+    val ctxHasher: Hasher^ = Hasher(Iv, DeriveKeyContext, false)
     ctxHasher.update(ctxBytes)
 
     val ctxKey = ctxHasher.complete(KeyLen)
     val ctxKeyWords = Array.allocate[Int](8)
     wordsFromBytes(Array.unsafeJvm(ctxKey), 0, ctxKeyWords.raw)
 
-    val matHasher: Hasher^ = Hasher(Array.freeze(ctxKeyWords), DeriveKeyMaterial)
+    val matHasher: Hasher^ =
+      Hasher(Array.freeze(ctxKeyWords), DeriveKeyMaterial, tuning == Tuning.Simd)
+
     matHasher.update(material)
     matHasher.complete(length)
 

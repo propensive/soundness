@@ -126,6 +126,16 @@ Out.println(least.inspect)
 Out.println(greatest.inspect)
 ```
 
+`conjunction`, `disjunction` and `exclusion` reduce a lane of whole numbers bit by bit: to the
+bits which every element has, which any has, and which an odd number have. A checksum which
+is the exclusive or of every byte is one of them:
+
+```scala
+val parity: Byte = speech.simd(_.exclusion)
+```
+
+A loop with no elements gives every bit set for `conjunction`, and none for the other two.
+
 ### Several collections
 
 A `simd` inside the lambda of another adds its collection to the same loop. The nest is one
@@ -246,6 +256,19 @@ Out.println(loudest.let(_.text).inspect)
 
 An operand from outside such a loop is a literal which the type can hold, or a value of the
 type itself.
+
+`min` and `max` choose between two lanes element by element, in the type's own order, so
+together they hold each element between two bounds; `abs` is the size of each element of a
+signed type. `saturatingAdd` and `saturatingSubtract` are the sum and difference of whole
+numbers, held at the least or greatest element the type has where `+` and `-` would wrap:
+
+```scala
+val clamped: Array[Int] = readings.simd(x => x.max(100).min(900).sweep)
+val brighter: Array[U8] = levels.simd(level => level.saturatingAdd(U8(60.toByte.bits)).sweep)
+```
+
+The most negative number of a type has no positive one of the same width, so `abs` leaves it
+as it is, as `Math.abs` does.
 
 `index` is the position of each element, as a lane of the same type as the one it is asked
 of. It is an operand like any other, so it can number the elements of a collection, or weight
@@ -391,8 +414,10 @@ element that was there: the results go into another collection.
 ### Bits and tables
 
 The bits of each element of a lane of whole numbers are moved by `<<`, `>>` and `>>>`, as an
-`Int`'s are: up; down, keeping the sign; and down, filling with noughts. The number of places
-is written in the loop, and is less than the width of an element.
+`Int`'s are: up; down, keeping the sign; and down, filling with noughts. `rotateLeft` and
+`rotateRight` move them round, the bits moved out at one end coming back in at the other, as
+the mixing steps of hashes need. The number of places is written in the loop, and is less
+than the width of an element; a byte or a short is rotated within its own width.
 
 `lookup` replaces each element with an entry of a table. The table has sixteen entries, and
 the entry is chosen by the low four bits of the element. This is one instruction, and many
@@ -415,6 +440,20 @@ Out.println(lowers.ascii)
 
 A table with fewer than sixteen entries is nought beyond its end, and only a lane of bytes is
 looked up. The table is the same for every element.
+
+`lookup(table, bits)` looks up in a larger table, of `2^bits` entries, numbered by the low
+`bits` bits of the element: a number from one to six, written in the loop. A table of
+sixty-four, such as the digits of Base64, takes six:
+
+```scala
+val alphabet: Data =
+  t"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/".in[Data]
+
+val sextets: Data = speech.simd(byte => byte.lookup(alphabet, 6).sweep)
+```
+
+A table of sixteen entries is one instruction. A larger one is chosen from sixteen entries at
+a time on a machine whose vectors have sixteen lanes, and costs about twice as much.
 
 ### Running totals
 
@@ -592,7 +631,10 @@ column  Yields
 row  `+`, `-`, `*`, unary `-`  lanes  a lane, wrapping at the element's width
 row  `/`  lanes of floats or doubles  a lane
 row  `&`, `|`, `^`, `~`  lanes of whole numbers  a lane
-row  `<<`, `>>`, `>>>`  a lane of whole numbers and a number of places  a lane
+row  `<<`, `>>`, `>>>`, `rotateLeft`, `rotateRight`  a lane of whole numbers and a number of places  a lane
+row  `min`, `max`  lanes  a lane, chosen element by element
+row  `abs`  a lane of a signed type  a lane
+row  `saturatingAdd`, `saturatingSubtract`  lanes of whole numbers  a lane, held at the type's bounds
 row  `==`, `!=`, `<`, `<=`, `>`, `>=`  lanes  a condition
 row  `&&`, `||`, `!`  conditions  a condition
 row  `if`…`then`…`else`  a condition and two lanes  a lane, chosen element by element
@@ -601,10 +643,11 @@ row  `index`  a lane  the lane of the positions of its elements
 row  `earlier`, `later`  an element and a distance  the lane of its neighbors
 row  `every`  an element, the size of a group, and a place in it  the lane of one of each group
 row  `littleEndian`, `bigEndian`  an element of a collection of bytes  the lane of the elements of another type which the bytes are
-row  `lookup`  a lane of bytes and a table  the lane of the table's entries
+row  `lookup`  a lane of bytes, a table, and optionally a number of bits  the lane of the table's entries
 row  `totals`  a lane  the lane of its running totals
 row  `filter`  a lane and a condition  the lane of the elements which satisfy the condition
 row  `total`  a lane  an element
+row  `conjunction`, `disjunction`, `exclusion`  a lane of whole numbers  an element
 row  `minimum`, `maximum`  a lane  an optional element
 row  `sweep`  a lane  a new frozen array
 row  `count`  a condition  an `Int`

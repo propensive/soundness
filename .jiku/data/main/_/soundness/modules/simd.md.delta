@@ -6,11 +6,72 @@ jiku 2 release
 @ 0 1 0 14f2624d6c3131fd00fee9a445a66179
 + val marks: Array[B64] = speech.simd(byte => (byte == ',').bitmap)
 
+@ 3 0 0 1671ee0565b4b5d70634c531b6588966
++ `conjunction`, `disjunction` and `exclusion` reduce a lane of whole numbers bit by bit: to the
++ bits which every element has, which any has, and which an odd number have. A checksum which
++ is the exclusive or of every byte is one of them:
++
++ ```scala
++ val parity: Byte = speech.simd(_.exclusion)
++ ```
++
++ A loop with no elements gives every bit set for `conjunction`, and none for the other two.
++
+
 @ 0 1 0 1e045b3a8dbf9edd1f3d1b1ec8bec02c
 + val levels: Array[U8] = Array.tabulate(256)(index => U8(index.toByte.bits))
+
+@ 2 0 0 129b313aa963cf37138f9931fcd5bc5b
++ `min` and `max` choose between two lanes element by element, in the type's own order, so
++ together they hold each element between two bounds; `abs` is the size of each element of a
++ signed type. `saturatingAdd` and `saturatingSubtract` are the sum and difference of whole
++ numbers, held at the least or greatest element the type has where `+` and `-` would wrap:
++
++ ```scala
++ val clamped: Array[Int] = readings.simd(x => x.max(100).min(900).sweep)
++ val brighter: Array[U8] = levels.simd(level => level.saturatingAdd(U8(60.toByte.bits)).sweep)
++ ```
++
++ The most negative number of a type has no positive one of the same width, so `abs` leaves it
++ as it is, as `Math.abs` does.
++
+
+@ 0 2 0 1979cbb196c579cd04cce9dec26b218b
++ `Int`'s are: up; down, keeping the sign; and down, filling with noughts. `rotateLeft` and
++ `rotateRight` move them round, the bits moved out at one end coming back in at the other, as
++ the mixing steps of hashes need. The number of places is written in the loop, and is less
++ than the width of an element; a byte or a short is rotated within its own width.
+
+@ 2 0 0 1ef2fe74dc74dde513cc805b9def36b0
++ `lookup(table, bits)` looks up in a larger table, of `2^bits` entries, numbered by the low
++ `bits` bits of the element: a number from one to six, written in the loop. A table of
++ sixty-four, such as the digits of Base64, takes six:
++
++ ```scala
++ val alphabet: Data =
++   t"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/".in[Data]
++
++ val sextets: Data = speech.simd(byte => byte.lookup(alphabet, 6).sweep)
++ ```
++
++ A table of sixteen entries is one instruction. A larger one is chosen from sixteen entries at
++ a time on a machine whose vectors have sixteen lanes, and costs about twice as much.
++
 
 @ 0 1 0 098fb6d4d97b59ff06140bc0ee3143ba
 + val cumulative: Array[Int] = readings.simd(_.totals.sweep)
 
 @ 0 1 0 10c3409ffdbf34b711e9ea94c39a8215
 + val words: Array[Int] = packet.simd(_.bigEndian[Int].sweep)
+
+@ 0 1 0 0fa423a4edf8fdb200b7d00a899fe912
++ row  `<<`, `>>`, `>>>`, `rotateLeft`, `rotateRight`  a lane of whole numbers and a number of places  a lane
++ row  `min`, `max`  lanes  a lane, chosen element by element
++ row  `abs`  a lane of a signed type  a lane
++ row  `saturatingAdd`, `saturatingSubtract`  lanes of whole numbers  a lane, held at the type's bounds
+
+@ 0 1 0 0e8011494100e56f02fe270adf335116
++ row  `lookup`  a lane of bytes, a table, and optionally a number of bits  the lane of the table's entries
+
+@ 1 0 0 017ae9955253cc7b0d8cd26316f6cd90
++ row  `conjunction`, `disjunction`, `exclusion`  a lane of whole numbers  an element
