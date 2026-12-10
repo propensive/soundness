@@ -52,6 +52,14 @@ extension [self, result[_]](self: self)
   def map[element2](lambda: mappable.Operand => element2): result[element2] =
     mappable.map(self, lambda)
 
+// A set maps to a set of other elements, which is gathered by the instance found for them
+// here; it is beside the `map` above, which it overloads. The primitive, not a conversion:
+// the conversion route lets the lambda's capture contaminate the result, where the
+// primitive's result type is pure.
+extension [element](set: Set[element])
+  def map[element2](lambda: element => element2)(using element2 is Discernible): Set[element2] =
+    Set.map(set, lambda)
+
 // The transforming operations over any `Traversable`, rebuilt through `Reshapable`. `remap` is the
 // pairwise/entry map (a `Map`'s entries as `(key, value)` pairs, reshaped into whatever the
 // lambda's result implies). The `Ordinal`-indexed `each` and `Optional`-returning `seek`/`where`
