@@ -560,6 +560,26 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
           discernible.equal(first, third), lawful(first, third) )
       . assert(_ == (true, true, false, true))
 
+      test(m"frozen arrays of bytes are the same when their bytes are"):
+        val first: Array[Byte]^{} = Array[Byte](1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
+        val second: Array[Byte]^{} = Array[Byte](1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
+        val third: Array[Byte]^{} = Array[Byte](1, 2, 3, 4, 5, 6, 7, 8, 9, 11)
+        val prefix: Array[Byte]^{} = Array[Byte](1, 2, 3, 4, 5, 6, 7, 8, 9)
+        val discernible = summon[(Array[Byte]^{}) is Discernible]
+
+        ( first == second, discernible.hash(first) == discernible.hash(second), first == third,
+          first == prefix, lawful(first, third), lawful(first, prefix) )
+      . assert(_ == (true, true, false, false, true, true))
+
+      test(m"frozen arrays of records are compared by the records' instance"):
+        val first: Array[Heir]^{} = Array(Heir("Hal", Founder), Heir("Poins", Founder))
+        val second: Array[Heir]^{} = Array(Heir("Hal", Founder), Heir("Poins", Founder))
+        val third: Array[Heir]^{} = Array(Heir("Hal", Founder), Heir("Humphrey", Founder))
+        val empty: Array[Heir]^{} = Array[Heir]()
+
+        (first == second, first == third, first == empty, empty == Array[Heir](), lawful(first, third))
+      . assert(_ == (true, false, false, true, true))
+
       test(m"two records which hold each other are each compared"):
         val discernible = summon[Montague is Discernible]
         val first = Montague("Romeo", List(Capulet("Tybalt", List(Montague("Mercutio", List())))))
