@@ -39,28 +39,57 @@ import symbolism.*
 import vacuous.*
 
 object Designator:
-  // Every designator made through `top`, `term` and `member` (and so through `apply`, `child`,
-  // `companionObject` and `companionType`) is interned, so that equal designators are usually
-  // the same instance and compare by reference. Rendering a name looks designators up in the
-  // sets of an `Imports` many times over, and comparing nested designators structurally was
-  // prominent in the cost of explaining a missing given (#2318). The table holds its entries
-  // weakly, so it keeps no designator alive.
-  private val interned: java.util.WeakHashMap[Designator, java.lang.ref.WeakReference[Designator]] =
-    java.util.WeakHashMap()
+  // Every designator is interned: the constructors of its cases are private, and `top`, `term`
+  // and `member` (and so `apply`, `child`, `companionObject` and `companionType`) are the only
+  // ways to one. So two designators which are the same name are the same instance, and each
+  // is told apart by the serial number it was given when it was first made. Rendering a name
+  // looks designators up in the sets of an `Imports` many times over, and comparing nested
+  // designators structurally was prominent in the cost of explaining a missing given (#2318).
+  //
+  // A designator is found by what it is made of: which case it is, its parent's number and
+  // its name. The table holds each weakly, so it keeps no designator alive, and forgets the
+  // key of one which has been collected. A number is never used twice, and is not the same
+  // from one run to the next.
+  given discernible: Designator is Discernible = Discernible.by[Designator](_.id)
 
+  private case class Key(form: Int, parent: Long, name: Text)
+
+  private final class Entry
+    ( designator: Designator, val key: Key, queue: java.lang.ref.ReferenceQueue[Designator] )
+  extends java.lang.ref.WeakReference[Designator](designator, queue)
+
+  private val interned: java.util.HashMap[Key, Entry] = java.util.HashMap()
+  private val collected: java.lang.ref.ReferenceQueue[Designator] = java.lang.ref.ReferenceQueue()
+  private val serial: java.util.concurrent.atomic.AtomicLong = java.util.concurrent.atomic.AtomicLong()
   private val mutex: Mutex = Mutex()
 
-  private def intern(designator: Designator): Designator = mutex:
-    val existing = interned.get(designator)
+  private[stenography] def next(): Long = serial.incrementAndGet()
+
+  private def intern(form: Int, parent: Long, name: Text)(make: => Designator): Designator = mutex:
+    var stale = collected.poll()
+
+    // Terminated by the queue's own state.
+    while stale != null do
+      val entry = Universal.cast[Entry](stale)
+      interned.remove(entry.key, entry)
+      stale = collected.poll()
+
+    val key = Key(form, parent, name)
+    val existing = interned.get(key)
     val instance = if existing == null then null else existing.get()
 
     if instance != null then instance else
-      interned.put(designator, java.lang.ref.WeakReference(designator))
+      val designator = make
+      interned.put(key, Entry(designator, key, collected))
       designator
 
-  def top(name: Text): Designator = intern(Top(name))
-  def term(parent: Designator, name: Text): Designator = intern(Term(parent, name))
-  def member(parent: Designator, name: Text): Designator = intern(Type(parent, name))
+  def top(name: Text): Designator = intern(0, 0L, name)(new Top(name))
+
+  def term(parent: Designator, name: Text): Designator =
+    intern(1, parent.id, name)(new Term(parent, name))
+
+  def member(parent: Designator, name: Text): Designator =
+    intern(2, parent.id, name)(new Type(parent, name))
 
   def apply(text: Text): Designator =
     def recur(i: Ordinal, start: Ordinal, designator: Optional[Designator]): Designator =
@@ -75,28 +104,18 @@ object Designator:
     recur(Prim, Prim, Unset)
 
 enum Designator:
-  case Top(name: Text)
-  case Term(parent0: Designator, name: Text)
-  case Type(parent0: Designator, name: Text)
+  case Top private[stenography] (name: Text)
+  case Term private[stenography] (parent0: Designator, name: Text)
+  case Type private[stenography] (parent0: Designator, name: Text)
 
-  // The hash is computed once, and equality tries the reference and the hash before the
-  // structure, which is exact for a designator made with the case constructors rather than
-  // interned, and fast for one which was.
-  override lazy val hashCode: Int = this match
-    case Top(name)          => name.##
-    case Term(parent, name) => (parent.hashCode*31 + name.##)*31 + 1
-    case Type(parent, name) => (parent.hashCode*31 + name.##)*31 + 2
+  // The number this designator was given when it was made, which no other has.
+  val id: Long = Designator.next()
 
-  override def equals(that: Any): Boolean = that match
-    case that: Designator =>
-      Universal.eq(this, that) || hashCode == that.hashCode && ((this, that) match
-        case (Top(name), Top(name2))                    => name == name2
-        case (Term(parent, name), Term(parent2, name2)) => name == name2 && parent == parent2
-        case (Type(parent, name), Type(parent2, name2)) => name == name2 && parent == parent2
-        case _                                          => false)
-
-    case _ =>
-      false
+  // Interning makes a designator the only one of its name, so it is equal to itself alone.
+  // The overrides serve the standard library's sets and maps which are still keyed by
+  // designators, and go when those do.
+  override def hashCode: Int = java.lang.Long.hashCode(id*0x9E3779B97F4A7C15L)
+  override def equals(that: Any): Boolean = Universal.eq(this, Universal.cast[AnyRef](that))
 
   def name: Text
 

@@ -165,7 +165,7 @@ lib/sedentary/src/core/sedentary.Profile.scala	0	0	0	0	0	2	0
 lib/sedentary/src/core/sedentary.StressSearch.scala	0	0	0	0	0	2	0
 lib/serpentine/src/core/serpentine.Case.scala	0	1	0	0	0	0	0
 lib/stenography/src/core/stenography.Bindings.scala	0	0	0	0	0	5	0
-lib/stenography/src/core/stenography.Designator.scala	0	0	6	1	0	2	0
+lib/stenography/src/core/stenography.Designator.scala	0	0	1	2	0	2	0
 lib/stenography/src/core/stenography.internal.scala	0	0	0	0	0	6	0
 lib/stratiform/src/binaryStaged/stratiform.bintelInternal.scala	0	0	0	0	0	2	0
 lib/stratiform/src/core/stratiform.Patterns.scala	0	0	0	0	0	3	0

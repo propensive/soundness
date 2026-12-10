@@ -203,6 +203,7 @@ lib/sedentary/src/core/sedentary.Profile.scala	3	0	0
 lib/sedentary/src/core/sedentary.Stress.scala	15	0	0
 lib/sibylline/src/core/sibylline.Llm.scala	1	0	0
 lib/spectacular/src/core/spectacular.Inspectable.scala	2	1	2
+lib/stenography/src/core/stenography.Designator.scala	1	0	0
 lib/stratiform/src/core/stratiform.Bintel.scala	15	18	0
 lib/stratiform/src/core/stratiform.BintelParser.scala	1	0	0
 lib/stratiform/src/core/stratiform.Positional.scala	3	5	0
