@@ -1266,6 +1266,79 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
         (held, set.size, set.has(t"key-1"))
       . assert(_ == ((50, true, false), 0, false))
 
+      test(m"each visits every entry of a registry once, whatever its table"):
+        def visited[key: Discernible](count: Int)(make: Int => key)
+          ( using Map.Shape[key, Int] )
+        :   (Int, Long) =
+
+          val table = Registry[key, Int]()
+          for number <- 0 until count do table(make(number)) = number
+          var entries = 0
+          var total = 0L
+
+          table.each: (key, value) =>
+            entries += 1
+            total += value
+
+          (entries, total)
+
+        ( visited[Int](3)(identity), visited[Int](1000)(identity),
+          visited[Text](3)(number => ("key-"+number).tt),
+          visited[Text](1000)(number => ("key-"+number).tt),
+          visited[Role](3)(number => Role("role-"+number, number)),
+          visited[Role](1000)(number => Role("role-"+number, number)) )
+      . assert(_ == ((3, 3L), (1000, 499500L), (3, 3L), (1000, 499500L), (3, 3L), (1000, 499500L)))
+
+      test(m"establish keeps the first value made for a key"):
+        val table = Registry[Text, Int]()
+        var made = 0
+
+        def length(text: Text): Int = table.establish(text):
+          made += 1
+          text.s.length
+
+        (length(t"Hamlet"), length(t"Hamlet"), length(t"Lear"), made, table.size)
+      . assert(_ == (6, 6, 4, 2, 2))
+
+      test(m"establish in an unboxed registry"):
+        val table = Registry[Int, Int]()
+        (table.establish(0)(7), table.establish(0)(8), table.establish(5)(9), table.size)
+      . assert(_ == (7, 7, 9, 2))
+
+      test(m"a snapshot is unchanged by later writes to its registry"):
+        def snapped[key: Discernible](count: Int)(make: Int => key)
+          ( using Map.Shape[key, Int] )
+        :   (Int, Int, Boolean) =
+
+          val table = Registry[key, Int]()
+          for number <- 0 until count do table(make(number)) = number
+          val snapshot = table.snapshot()
+          for number <- 0 until count do table(make(number)) = -1
+          table(make(count)) = count
+          (Map.size(snapshot), table.size, Map.at(snapshot, make(count - 1)) == count - 1)
+
+        ( snapped[Int](3)(identity), snapped[Int](1000)(identity),
+          snapped[Text](3)(number => ("key-"+number).tt),
+          snapped[Text](1000)(number => ("key-"+number).tt),
+          snapped[Role](3)(number => Role("role-"+number, number)),
+          snapped[Role](1000)(number => Role("role-"+number, number)) )
+      . assert(_ == ((3, 4, true), (1000, 1001, true), (3, 4, true), (1000, 1001, true), (3, 4, true), (1000, 1001, true)))
+
+      test(m"a pool is visited and snapshotted as a registry is"):
+        val numbers = Pool[Int]()
+        val texts = Pool[Text]()
+        for number <- 0 until 100 do numbers.add(number)
+        for number <- 0 until 100 do texts.add(("key-"+number).tt)
+        var total = 0
+        var count = 0
+        numbers.each(total += _)
+        texts.each(text => count += 1)
+        val frozen = (numbers.snapshot(), texts.snapshot())
+        numbers.clear()
+        texts.clear()
+        (total, count, Set.size(frozen(0)), Set.size(frozen(1)), Set.has(frozen(1), t"key-7"))
+      . assert(_ == (4950, 100, 100, 100, true))
+
       test(m"a frozen builder cannot be written to again"):
         demilitarize:
           val table = Registry[Int, Int]()

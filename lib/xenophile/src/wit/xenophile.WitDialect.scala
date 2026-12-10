@@ -92,8 +92,8 @@ object WitDialect extends Dialect:
   private def parse0(source: Text)(using Tactic[Wit.Error]): Map[Text, Map[Text, Prototype]] =
     val documents: List[Wit.Document] = Wit.Parser.parse(source)
 
-    var types = Map[Text, Map[Text, Prototype]]()
-    var typedefs = Map[Text, Foreign.Type]()
+    val types: Registry[Text, Map[Text, Prototype]]^ = Registry()
+    val typedefs: Registry[Text, Foreign.Type]^ = Registry()
 
     for
       document  <- documents
@@ -101,7 +101,7 @@ object WitDialect extends Dialect:
     do
       val pkg = packageOf(document)
       val module = moduleId(pkg, interface.name)
-      val functions = scala.collection.mutable.LinkedHashMap[Text, Prototype]()
+      val functions: Registry[Text, Prototype]^ = Registry()
 
       def signature(fn: Wit.Function, resource: Optional[Text]): Prototype =
         // The `Optional` result is bound to a typed local before it is read (`wildApprox`).
@@ -122,14 +122,14 @@ object WitDialect extends Dialect:
         case Wit.Item.Record(name, fields) =>
           val members = fields.map: (field, typed) => field -> Prototype(Unset, project(typed))
 
-          types = types.define(name, members.to[Map])
+          types(name) = members.to[Map]
 
         // An `enum` collapses to the unsigned discriminant that holds its cases, and `flags`
         // to the bit-vector that holds its members, so the FFM layouts stay correct.
         case Wit.Item.Enumeration(name, cases) =>
           val count = cases.size
           val topic = if count <= 256 then t"u8" else if count <= 65536 then t"u16" else t"u32"
-          typedefs = typedefs.define(name, Foreign.Type.Named(topic))
+          typedefs(name) = Foreign.Type.Named(topic)
 
         case Wit.Item.Flags(name, names) =>
           val count = names.size
@@ -138,24 +138,24 @@ object WitDialect extends Dialect:
             if count <= 8 then t"b8" else if count <= 16 then t"b16"
             else if count <= 32 then t"b32" else t"b64"
 
-          typedefs = typedefs.define(name, Foreign.Type.Named(topic))
+          typedefs(name) = Foreign.Type.Named(topic)
 
         case Wit.Item.Alias(name, target) =>
-          typedefs = typedefs.define(name, project(target))
+          typedefs(name) = project(target)
 
         // A variant (or a bodyless resource) has no navigable members, but must still record
         // which module defines it, so functions in *other* interfaces that mention it (e.g. in
         // a `result` error arm) resolve its facade class: a single unnameable member carries
         // the module.
         case Wit.Item.Variant(name, _) =>
-          types = types.define(name, declaration(name, module))
+          types(name) = declaration(name, module)
 
         case Wit.Item.Resource(name, methods) =>
-          if methods.nil then types = types.define(name, declaration(name, module))
+          if methods.nil then types(name) = declaration(name, module)
           else
             val members = methods.map: method => method.name -> signature(method, name)
 
-            types = types.define(name, members.to[Map])
+            types(name) = members.to[Map]
 
         case Wit.Item.Use(_, _) => ()
 
@@ -163,11 +163,10 @@ object WitDialect extends Dialect:
       // (e.g. the `network` resource in `interface network`) has already recorded its module
       // under this key, which a plain overwrite with the interface's (possibly empty)
       // functions would discard.
-      val declared: Map[Text, Prototype] = functions.to(Map)
-      val merged = types.at(interface.name).lay(declared)(_ + declared)
-      types = types.define(interface.name, merged)
+      val declared: Map[Text, Prototype] = Map.freeze(functions)
+      types(interface.name) = types.fetch(interface.name, Map()) + declared
 
-    resolve(types, typedefs)
+    resolve(Map.freeze(types), Map.freeze(typedefs))
 
   // Collapses the parser's faithful types to the marshalling vocabulary: `option<T>` is the
   // union `T | none` (an `Optional`), and a `result` always carries exactly two arms.

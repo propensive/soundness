@@ -60,15 +60,14 @@ object WebIdlDialect extends Dialect:
   private def parse0(source: Text)(using Tactic[WebIdl.Error]): Map[Text, Map[Text, Prototype]] =
     val definitions: List[WebIdl.Definition] = WebIdl.Parser.parse(source)
 
-    var types = Map[Text, Map[Text, Prototype]]()
-    var parents = Map[Text, Text]()
-    var includes = Map[Text, List[Text]]()
-    var typedefs = Map[Text, Foreign.Type]()
+    val types: Registry[Text, Map[Text, Prototype]]^ = Registry()
+    val parents: Registry[Text, Text]^ = Registry()
+    val includes: Registry[Text, List[Text]]^ = Registry()
+    val typedefs: Registry[Text, Foreign.Type]^ = Registry()
 
     def record(name: Text, parent: Optional[Text], members: Map[Text, Prototype]): Unit =
-      val merged = types.at(name).lay(members)(_ + members)
-      types = types.define(name, merged)
-      parent.let: base => parents = parents.define(name, base)
+      types(name) = types.fetch(name, Map()) + members
+      parent.let: base => parents(name) = base
 
     def navigable(members: List[WebIdl.Member]): Map[Text, Prototype] =
       members.bind: member =>
@@ -103,17 +102,19 @@ object WebIdlDialect extends Dialect:
         record(name, Unset, navigable(members))
 
       case WebIdl.Definition.Enumeration(name, _) =>
-        typedefs = typedefs.define(name, Foreign.Type.Named(t"string"))
+        typedefs(name) = Foreign.Type.Named(t"string")
 
       case WebIdl.Definition.Alias(name, typed) =>
-        typedefs = typedefs.define(name, typed)
+        typedefs(name) = typed
 
       case WebIdl.Definition.Includes(target, mixin) =>
-        includes = includes.define(target, includes.at(target).or(Nil) + List(mixin))
+        includes(target) = includes.fetch(target, Nil) + List(mixin)
 
       case WebIdl.Definition.CallbackFunction(_, _, _) => ()
 
-    resolve(flatten(types, parents, includes), typedefs)
+    resolve
+      ( flatten(Map.freeze(types), Map.freeze(parents), Map.freeze(includes)),
+        Map.freeze(typedefs) )
 
   // Flattens inheritance: each type's members are those of its base chain, then of every
   // applied mixin, then its own (so a type's own members override inherited ones of the same
