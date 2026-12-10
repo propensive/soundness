@@ -512,6 +512,91 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
 
     written.length
 
+  // Rotation: a step of a hash, each int rotated and mixed with itself, then totalled.
+  val words: Array[Int]^{} = Array.tabulate(16384)(index => index*0x9e3779b9)
+
+  def rotatePhalanx(): Int = words.simd(x => (x.rotateRight(7) ^ x.rotateRight(12) ^ x).total)
+
+  def rotatePlain(): Int =
+    var total = 0
+    var index = 0
+
+    while index < 16384 do
+      val word = words(index)
+      total += Integer.rotateRight(word, 7) ^ Integer.rotateRight(word, 12) ^ word
+      index += 1
+
+    total
+
+  // Extremes lane by lane: each reading clamped between two bounds, then totalled.
+  def clampPhalanx(): Int = readings.simd(x => x.max(100).min(900).total)
+
+  def clampPlain(): Int =
+    var total = 0
+    var index = 0
+
+    while index < 16384 do
+      total += Math.min(Math.max(readings(index), 100), 900)
+      index += 1
+
+    total
+
+  // A bitwise reduction: the exclusive or of every byte of the text.
+  def parityPhalanx(): Byte = text.simd(_.exclusion)
+
+  def parityPlain(): Byte =
+    var bits = 0
+    var index = 0
+
+    while index < size do
+      bits ^= text(index)
+      index += 1
+
+    bits.toByte
+
+  // A table of sixty-four: each three bytes of the text as four Base64 digits.
+  val alphabet: Data =
+    Array.tabulate(64): index =>
+      if index < 26 then ('A' + index).toByte
+      else if index < 52 then ('a' + index - 26).toByte
+      else if index < 62 then ('0' + index - 52).toByte
+      else if index == 62 then '+'.toByte
+      else '/'.toByte
+
+  val groups: Int = size/3
+
+  def base64Phalanx(): Int =
+    val written: Array[Byte]^ = Array.allocate[Byte](4*groups)
+
+    text.simd: byte =>
+      written.simd: digit =>
+        val first = byte.every(3)
+        val second = byte.every(3, 1)
+        val third = byte.every(3, 2)
+        digit.every(4)() = (first >>> 2).lookup(alphabet, 6)
+        digit.every(4, 1)() = ((first << 4) | (second >>> 4)).lookup(alphabet, 6)
+        digit.every(4, 2)() = ((second << 2) | (third >>> 6)).lookup(alphabet, 6)
+        digit.every(4, 3)() = third.lookup(alphabet, 6)
+
+    Array.freeze(written).simd(_.int.total)
+
+  def base64Plain(): Int =
+    val written: Data = Data.build(4*groups): array =>
+      var index = 0
+
+      while index < groups do
+        val bits =
+          ((text(3*index) & 0xff) << 16) | ((text(3*index + 1) & 0xff) << 8) |
+            (text(3*index + 2) & 0xff)
+
+        array(4*index) = alphabet(bits >>> 18)
+        array(4*index + 1) = alphabet((bits >>> 12) & 63)
+        array(4*index + 2) = alphabet((bits >>> 6) & 63)
+        array(4*index + 3) = alphabet(bits & 63)
+        index += 1
+
+    written.simd(_.int.total)
+
   // Reinterpretation: the text as the ints which its bytes are, four at a time, the most
   // significant byte first, as a binary format would hold them.
   def wordsPhalanx(): Int = text.simd(_.bigEndian[Int].total)
@@ -592,6 +677,10 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
     assert(wordsPhalanx() == wordsPlain(), "the totals of the big-endian ints differ")
     assert(remotePhalanx() == newlinesPlain(), "the counts of newlines off the heap differ")
     assert(decodePhalanx() == decodePlain(), "the lengths of the decoded bytes differ")
+    assert(rotatePhalanx() == rotatePlain(), "the totals of the rotated ints differ")
+    assert(clampPhalanx() == clampPlain(), "the totals of the clamped readings differ")
+    assert(parityPhalanx() == parityPlain(), "the exclusive ors of the text differ")
+    assert(base64Phalanx() == base64Plain(), "the Base64 digits differ")
 
     val bench = Bench()
 
@@ -802,3 +891,39 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
     . over(Loop):
         case Loop.Phalanx => '{ phalanx.Benchmarks.remotePhalanx() }
         case Loop.Plain   => '{ phalanx.Benchmarks.remotePlain() }
+
+    bench(m"Rotate and mix 16384 ints, as a step of a hash does")
+      ( target = 1*Second,
+        baseline = Loop.Plain,
+        comparison = Baseline(compare = Min) )
+
+    . over(Loop):
+        case Loop.Phalanx => '{ phalanx.Benchmarks.rotatePhalanx() }
+        case Loop.Plain   => '{ phalanx.Benchmarks.rotatePlain() }
+
+    bench(m"Clamp 16384 ints between two bounds")
+      ( target = 1*Second,
+        baseline = Loop.Plain,
+        comparison = Baseline(compare = Min) )
+
+    . over(Loop):
+        case Loop.Phalanx => '{ phalanx.Benchmarks.clampPhalanx() }
+        case Loop.Plain   => '{ phalanx.Benchmarks.clampPlain() }
+
+    bench(m"Take the exclusive or of every byte of 64 KiB")
+      ( target = 1*Second,
+        baseline = Loop.Plain,
+        comparison = Baseline(compare = Min) )
+
+    . over(Loop):
+        case Loop.Phalanx => '{ phalanx.Benchmarks.parityPhalanx() }
+        case Loop.Plain   => '{ phalanx.Benchmarks.parityPlain() }
+
+    bench(m"Encode 64 KiB of text as Base64 digits")
+      ( target = 1*Second,
+        baseline = Loop.Plain,
+        comparison = Baseline(compare = Min) )
+
+    . over(Loop):
+        case Loop.Phalanx => '{ phalanx.Benchmarks.base64Phalanx() }
+        case Loop.Plain   => '{ phalanx.Benchmarks.base64Plain() }
