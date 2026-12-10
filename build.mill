@@ -3119,6 +3119,12 @@ object prepositional extends Library:
 object proscenium extends Library:
   object core extends Component:
     override def moduleDeps = Seq(beneficence.core)
+    // The word reads and writes behind `readWordUnchecked` and `writeWord`: the JVM variant is a
+    // byte-array view `VarHandle`, which neither Scala.js nor Scala Native provides, so the
+    // crosses compile the portable shift-and-or variant instead.
+    override def sources = Task.Sources(moduleDir, moduleDir / os.up / "core-jvm")
+    override def jsSources = Task.Sources(moduleDir, moduleDir / os.up / "core-portable")
+    override def nativeSources = Task.Sources(moduleDir, moduleDir / os.up / "core-portable")
     // Without `-Zgatherable-varargs`: proscenium is the boundary with the stdlib, and its
     // variadic constructors (`Sequence(a, b)`, `Map(k -> v)`) build straight from the `Seq` the
     // language passes. Gathering that into a `List` first would copy every literal twice.

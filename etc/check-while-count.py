@@ -17,7 +17,7 @@ SETS = ['lib/*/src/core']
 
 COLUMNS = [
   ('while',         r'\bwhile\b'),
-  ('readUnchecked', r'\breadUnchecked\b'),
+  ('readUnchecked', r'\bread(?:Word)?Unchecked\b'),
   ('charAt',        r'\.charAt\('),
 ]
 

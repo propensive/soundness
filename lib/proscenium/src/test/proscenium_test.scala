@@ -213,6 +213,49 @@ object Tests extends Suite("prelude", m"Proscenium Tests"):
 
       . assert(_ == 0)
 
+    suite(m"Array words"):
+      def byte(index: Int): Byte = (index*37 + 11).toByte
+
+      // The word at `index`, assembled a byte at a time, lowest byte first.
+      def assembled(index: Int): Long =
+        (0 until 8).foldRight(0L)((offset, word) => (word << 8) | (byte(index + offset) & 0xffL))
+
+      test(m"a word is read with its lowest byte first"):
+        Array[Byte](1, 2, 3, 4, 5, 6, 7, 8).readWordUnchecked(0)
+      . assert(_ == 0x0807060504030201L)
+
+      test(m"a word is read at every offset"):
+        val bytes = Array.tabulate[Byte](24)(byte)
+        (0 to 16).to(List).filter(index => bytes.readWordUnchecked(index) != assembled(index))
+      . assert(_ == Nil)
+
+      test(m"a word is written with its lowest byte first"):
+        val buffer = Array.allocate[Byte](10)
+        buffer.writeWord(1, 0x0807060504030201L)
+        Array.same(Array.freeze(buffer), Array[Byte](0, 1, 2, 3, 4, 5, 6, 7, 8, 0))
+      . assert(_ == true)
+
+      test(m"a word written at every offset reads back"):
+        (0 to 16).to(List).filter: index =>
+          val buffer = Array.allocate[Byte](24)
+          buffer.writeWord(index, assembled(index))
+          Array.freeze(buffer).readWordUnchecked(index) != assembled(index)
+
+      . assert(_ == Nil)
+
+      test(m"a word reaching past the end is not written at all"):
+        val buffer = Array.allocate[Byte](12)
+
+        val raised =
+          try
+            buffer.writeWord(5, -1L)
+            false
+          catch case _: IndexOutOfBoundsException => true
+
+        (raised, Array.same(Array.freeze(buffer), Array.allocate[Byte](12)))
+
+      . assert(_ == (true, true))
+
     suite(m"Array transformation"):
       test(m"mapping a frozen array gives a frozen array"):
         Array(1, 2, 3).map(_*2).to[List]
