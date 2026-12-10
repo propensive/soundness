@@ -68,6 +68,9 @@ object Dns:
 
   // ── Names ───────────────────────────────────────────────────────────────────────────────────
   object Name:
+    // A name's labels with their ASCII case folded, as DNS compares names (RFC 4343).
+    given discernible: Name is Discernible = Discernible.by[Name](_.folded)
+
     val Root: Name = new Name(Nil)
     val local: Name = new Name(List(t"local"))
 
