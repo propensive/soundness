@@ -62,14 +62,11 @@ class SourceBreakpoint private[vivisection] (debug: Debug, prepare: Int):
     !closed() && !bindings(_.defines(location))
 
   // Removes a binding and gives its request, in one step: of two threads, one gets it.
-  private def withdraw(location: Jdwp.Location): Optional[Int] = bindings: bindings =>
-    val request = bindings.at(location)
-    bindings.remove(location)
-    request
+  private def withdraw(location: Jdwp.Location): Optional[Int] = bindings(_.pull(location, Unset))
 
   // Binds `location` to `request` unless it is bound already, and says whether it was.
-  private def claimed(location: Jdwp.Location, request: Int): Boolean = bindings: bindings =>
-    bindings.defines(location) || { bindings(location) = request; false }
+  private def claimed(location: Jdwp.Location, request: Int): Boolean =
+    !bindings(_.claim(location, request))
 
   private[vivisection] def record(location: Jdwp.Location, request: Int): Optional[Int] =
     if closed() then request

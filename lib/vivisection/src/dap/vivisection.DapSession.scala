@@ -345,9 +345,7 @@ private[vivisection] class DapSession(emit: Json => Unit)
         withDebug(request): debug =>
           val adapter = self
           val replaced = bySource: slots =>
-            val previous = slots.at(source)
-            slots.remove(source)
-            previous
+            slots.pull(source, Unset)
 
           replaced.let(_.each { slot => safely(slot.handle.clear()) })
 

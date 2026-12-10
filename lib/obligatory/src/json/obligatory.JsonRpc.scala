@@ -68,9 +68,7 @@ object JsonRpc:
   private val faults: Registry.Shared[Text | Int, Failure] = Registry.Shared()
 
   private def claim(id: Text | Int): Optional[Promise[Json]] = promises: promises =>
-    val promise = promises.at(id)
-    promises.remove(id)
-    promise
+    promises.pull(id, Unset)
 
   // The dispatcher closes over the interface alone, so it may be called from a task when the
   // interface is pure or shared.
@@ -143,9 +141,7 @@ object JsonRpc:
         given Diagnostics = async.diagnostics
 
         val fault = faults: faults =>
-          val failure = faults.at(pending.id)
-          faults.remove(pending.id)
-          failure
+          faults.pull(pending.id, Unset)
 
         fault.lay(JsonRpc.Error(JsonRpc.Error.Reason.Abandoned)): failure =>
           JsonRpc.Error(JsonRpc.Error.Reason.Failed, failure.code, failure.message)
