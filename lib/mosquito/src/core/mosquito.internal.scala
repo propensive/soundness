@@ -129,6 +129,11 @@ object internal:
     Array.freeze(buffer)
 
   object Vector:
+    given discernible: [value, size <: Int] => (value is Discernible)
+    =>  Vector[value, size] is Discernible =
+
+      Discernible.by[Vector[value, size]](_.data)
+
     // The elements' common type gives the storage its class: a `Vector(1.0, 2.0)` is a
     // `double[]`, a vector of quantities (opaquely `Double`) likewise, so element reads and the
     // arithmetic below never box. A tuple of mixed types has no `ClassTag` and is rejected.

@@ -131,6 +131,30 @@ private def chunked(bytes: Data, size: Int): Chain[Data] =
 object Tests extends Suite("cbor", m"Breviloquence Tests"):
   def run(): Unit =
     suite(m"Parsing primitives"):
+      test(m"Equal values which hold byte strings have the same hash"):
+        val first = Cbor.ast(Cbor.Ast.parse(hex("82430102036161")))
+        val second = Cbor.ast(Cbor.Ast.parse(hex("82430102036161")))
+        val third = Cbor.ast(Cbor.Ast.parse(hex("82430102046161")))
+
+        ( first == second, Universal.hashCode(first) == Universal.hashCode(second),
+          Universal.equal(first, second), first == third )
+      . assert(_ == (true, true, true, false))
+
+      test(m"A value which holds a number which is not a number is itself"):
+        val first = Cbor.ast(Cbor.Ast.parse(hex("81f97e00")))
+        val second = Cbor.ast(Cbor.Ast.parse(hex("81f97e00")))
+
+        (first == second, Universal.equal(first, second))
+      . assert(_ == (true, true))
+
+      test(m"A tagged byte string is compared by its bytes"):
+        val first = Cbor.ast(Cbor.Ast.parse(hex("c243010203")))
+        val second = Cbor.ast(Cbor.Ast.parse(hex("c243010203")))
+
+        ( first == second, Universal.hashCode(first) == Universal.hashCode(second),
+          first == Cbor.ast(Cbor.Ast.parse(hex("c243010204"))) )
+      . assert(_ == (true, true, false))
+
       test(m"Parse 0"):
         Cbor.ast(Cbor.Ast.parse(hex("00"))).as[Int]
       . assert(_ == 0)
