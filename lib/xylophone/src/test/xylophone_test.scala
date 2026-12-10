@@ -92,6 +92,25 @@ object Tests extends Suite("xml", m"Xylophone tests"):
            Attributes(t"id" -> t"x").inspect )
       . assert(_ == Nil)
 
+    suite(m"Equality"):
+      test(m"Elements are the same with their attributes in another order"):
+        val first = t"""<play title="Hamlet" acts="5"><act/></play>""".read[Xml]
+        val second = t"""<play acts="5" title="Hamlet"><act/></play>""".read[Xml]
+        val third = t"""<play acts="4" title="Hamlet"><act/></play>""".read[Xml]
+        val discernible = summon[Xml is Discernible]
+
+        ( first == second, discernible.hash(first) == discernible.hash(second), first == third,
+          Universal.equal(first, second) )
+      . assert(_ == (true, true, false, true))
+
+      test(m"The order of an element's attributes can be made significant"):
+        import equalities.representationalXmlEquality
+        val first = t"""<play title="Hamlet" acts="5"/>""".read[Xml]
+
+        ( first == t"""<play acts="5" title="Hamlet"/>""".read[Xml],
+          first == t"""<play title="Hamlet" acts="5"/>""".read[Xml] )
+      . assert(_ == (false, true))
+
     suite(m"Interpolator tests"):
       test(m"Simple interpolator"):
         x"<message>1</message>"

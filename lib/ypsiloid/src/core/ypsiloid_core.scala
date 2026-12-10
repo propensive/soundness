@@ -241,6 +241,13 @@ package optionalityOptions:
   given strictYamlFaults:   Fault in Yaml   = Fault(true)
   given lenientYamlFaults:  Fault in Yaml   = Fault(false)
 
+// How two `Yaml` values are compared, other than as YAML compares them.
+package equalities:
+  // A number is what it is held as — an integer, a floating-point number, or the digits it
+  // was written with — and a mapping is its entries in the order they are in.
+  given representationalYamlEquality: Yaml is Discernible =
+    Discernible.by[Yaml](yaml => Yaml.form(yaml.root, false))
+
 package formatting:
   // Block-style serializer. The default (and currently only) printer; flow
   // style may be added later. Mirrors jacinta's `formatting.indentedJsonFormatting`.

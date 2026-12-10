@@ -37,6 +37,9 @@ export
   . { Yaml,
       y, yp, YamlPath }
 
+package equalities:
+  export ypsiloid.equalities.representationalYamlEquality
+
 package formatting:
   export ypsiloid.formatting.blockYamlFormatting
 

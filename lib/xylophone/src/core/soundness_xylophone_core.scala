@@ -46,6 +46,9 @@ export xylophone.Xml.{xmlns, unqualified}
 // annotation needs only the type.
 type attribute = xylophone.Xml.attribute
 
+package equalities:
+  export xylophone.equalities.representationalXmlEquality
+
 package namespaceOptions:
   export xylophone.namespaceOptions.{lenientNamespaces, strictNamespaces}
 

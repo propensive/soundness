@@ -54,6 +54,13 @@ package attributives:
 extension (inline context: StringContext)
   transparent inline def h: Interpolation = interpolation[Html](context)
 
+// How two HTML nodes or fragments are compared, other than as the content they are.
+package equalities:
+  // An element is its attributes in the order they are in, and a fragment of one node is not
+  // that node.
+  given representationalHtmlEquality: Html is Discernible =
+    Discernible.by[Html](html => Html.shape(html, false))
+
 package htmlDoms:
   given whatwg: Whatwg = Whatwg()
   given html4Transitional: Html4Transitional = Html4Transitional()

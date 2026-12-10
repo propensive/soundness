@@ -672,6 +672,73 @@ trait Json1 extends Json2:
     Codecs.strictFailure[value]("jacinta")
 
 object Json extends Json1, Dynamic:
+  // What a value is, in a form in which two values can be compared and hashed. JSON says what
+  // a document may be written as, and not when two are the same, so there are two answers. In
+  // the canonical form, a number is its value, however it was written or is held — `1`, `1.0`
+  // and `1e0` are one number — and an object is its members in no order, the last of those
+  // with one name: these are the values JSON Schema calls equal. In the literal form, a
+  // number is what it is held as, and an object is its members in the order they are in.
+  private[jacinta] enum Form derives Discernible:
+    case Number(value: String)
+    case Whole(value: Long)
+    case Real(value: Double)
+    case Decimal(digits: String)
+    case Words(value: String)
+    case Flag(value: Boolean)
+    case Null
+    case Absent
+    case Items(values: List[Form])
+    case Members(values: Map[String, Form])
+    case Entries(names: List[String], values: List[Form])
+
+  // A number's value, written one way: its digits without the zeros which end them, and the
+  // power of ten they are multiplied by.
+  private def decimal(number: java.math.BigDecimal): Form =
+    Form.Number(Universal.toString(number.stripTrailingZeros.nn))
+
+  private[jacinta] def form(ast: Ast, canonical: Boolean): Form =
+    import Ast.*
+
+    if ast.isString then Form.Words(Universal.cast[String](ast))
+    else if ast.isBoolean then Form.Flag(Universal.cast[Boolean](ast))
+    else if ast.isLong then
+      val value = Universal.cast[Long](ast)
+      if canonical then decimal(java.math.BigDecimal.valueOf(value).nn) else Form.Whole(value)
+    else if ast.isDouble then
+      val value = Universal.cast[Double](ast)
+
+      if !canonical || value.nan || java.lang.Double.isInfinite(value) then Form.Real(value)
+      else decimal(new java.math.BigDecimal(java.lang.Double.toString(value)))
+    else if ast.isSmallBcd then
+      val digits = hypotenuse.Bcd.bcdIntText(Universal.cast[Int](ast))
+      if canonical then decimal(new java.math.BigDecimal(digits)) else Form.Decimal(digits)
+    else if ast.isBcd then
+      val digits = hypotenuse.Bcd.adopt(Universal.cast[scala.Array[Double]](ast)).text
+      if canonical then decimal(new java.math.BigDecimal(digits)) else Form.Decimal(digits)
+    else if ast.isNull then Form.Null
+    else if ast.isArray then
+      Form.Items(List.tabulate(ast.arrayLength) { index => form(ast.arrayElement(index), canonical) })
+    else if ast.isObject then
+      val size = ast.objectSize
+
+      if canonical then
+        Form.Members:
+          Map.build[String, Form]: entries =>
+            var index = 0
+
+            while index < size do
+              entries(ast.objectKey(index)) = form(ast.objectValue(index), true)
+              index += 1
+      else
+        Form.Entries
+          ( List.tabulate(size)(ast.objectKey(_)),
+            List.tabulate(size) { index => form(ast.objectValue(index), false) } )
+    else Form.Absent
+
+  // Two values are the same when they are the same JSON value, whatever they were written as:
+  // see `equalities.representationalJsonEquality` for the instance which tells them apart.
+  given discernible: Json is Discernible = Discernible.by[Json](json => form(json.root, true))
+
   // The lens and optics of a `Json`, in its companion, so that `json.lens(…)` finds them with no
   // import. Dynamic access to a `Json` is still a permission (`dynamicAccess.dynamicJson`), and
   // a field which is absent or of another kind is still an error the lens needs a tactic for.
@@ -3813,233 +3880,12 @@ extends Dynamic, Topical, Original derives CanEqual:
       case -1    => Json.ast(Json.Ast(Unset))
       case index => Json(root.objectValue(index))
 
-  override def hashCode: Int =
-    def recur(value: Json.Ast): Int = value.asMatchable match
-      case value: Long       => value.##
-      case value: Double     => value.##
-      case value: String     => value.hashCode
-      case value: Boolean    => value.##
-
-      case value: Int =>
-        // Small-BCD number — hash through the BigDecimal projection so
-        // it stays consistent with the `Bcd` / `Long` / `Double` paths.
-        BigDecimal(Bcd.bcdIntText(value)).hashCode
-
-      case value: scala.Array[Long] @unchecked =>
-        // BCD-packed number array — same recursion as `Array[Double]` so
-        // arrays of equal values hash identically regardless of which
-        // backing representation the parser picked.
-        val ast = Universal.cast[Json.Ast](value)
-        val n = value.length
-        var acc = n.##
-        var i = 0
-
-        while i < n do
-          acc = acc*31 ^ recur(ast.arrayElement(i))
-          i += 1
-
-        acc
-
-      case value: scala.Array[Double] @unchecked =>
-        // High-precision number (`Bcd`) — hash via the BigDecimal
-        // projection so a Bcd whose value equals a BigDecimal literal has
-        // a consistent hash.
-        Bcd.adopt(value).toBigDecimal.hashCode
-
-      case value: scala.Array[Int] @unchecked =>
-        // Number array in single-Int small-BCD form — recurse per element
-        // for cross-form equality with the boxed/Double/Long array shapes.
-        val ast = Universal.cast[Json.Ast](value)
-        val n = value.length
-        var acc = n.##
-        var i = 0
-
-        while i < n do
-          acc = acc*31 ^ recur(ast.arrayElement(i))
-          i += 1
-
-        acc
-
-      case value: (Array[Any]^{}) @unchecked =>
-        // Heterogeneous array or object, distinguished by parity.
-        val ast = Universal.cast[Json.Ast](value)
-
-        if ast.isObject then
-          val n = ast.objectSize
-
-          val hashes = Map.build[String, Int]: entries =>
-            var i = 0
-
-            while i < n do
-              entries(ast.objectKey(i)) = recur(ast.objectValue(i))
-              i += 1
-
-          hashes.##
-        else
-          val n = ast.arrayLength
-          var acc = n.##
-          var i = 0
-
-          while i < n do
-            acc = acc*31 ^ recur(ast.arrayElement(i))
-            i += 1
-
-          acc
-
-      case _ =>
-        0
-
-    recur(root)
+  // By the canonical form, as the `Discernible` instance in the companion compares and hashes.
+  override def hashCode: Int = Json.discernible.hash(this).toInt
 
   override def equals(right: Any): Boolean = right.asMatchable match
-    case right: Json =>
-      def arrayEq(leftAst: Json.Ast, rightAst: Json.Ast): Boolean =
-        val rn = rightAst.arrayLength
-        val ln = leftAst.arrayLength
-
-        rn == ln &&
-          { var i = 0
-            var eq = true
-
-            while i < rn && eq do
-              if !recur(leftAst.arrayElement(i), rightAst.arrayElement(i)) then eq = false
-              i += 1
-
-            eq }
-
-      def objectEq(leftAst: Json.Ast, rightAst: Json.Ast): Boolean =
-        val rn = rightAst.objectSize
-        val ln = leftAst.objectSize
-
-        if rn != ln then false
-        else
-          val leftMap = Map.build[String, Json.Ast]: entries =>
-            var i = 0
-
-            while i < ln do
-              entries(leftAst.objectKey(i)) = leftAst.objectValue(i)
-              i += 1
-
-          val rightMap = Map.build[String, Json.Ast]: entries =>
-            var i = 0
-
-            while i < rn do
-              entries(rightAst.objectKey(i)) = rightAst.objectValue(i)
-              i += 1
-
-          leftMap.size == rightMap.size && leftMap.all: (key, leftValue) =>
-            rightMap(key).lay(false)(recur(leftValue, _))
-
-      def recur(left: Json.Ast, right: Json.Ast): Boolean = right.asMatchable match
-        case right: Long => left.asMatchable match
-          case left: Long                    => left == right
-          case left: Int                     => left == right.toInt && left.toLong == right
-          case left: Double                  => left.coincides(right)
-
-          case left: scala.Array[Double] @unchecked =>
-            Universal.cast[Bcd](left).toBigDecimal == BigDecimal(right)
-
-          case _                             => false
-
-        case right: Int => left.asMatchable match
-          case left: Int    => left == right
-          case left: Long   => BigDecimal(Bcd.bcdIntText(right)) == BigDecimal(left)
-          case left: Double => BigDecimal(Bcd.bcdIntText(right)) == BigDecimal(left)
-
-          case left: scala.Array[Double] @unchecked =>
-            Universal.cast[Bcd](left).toBigDecimal == BigDecimal(Bcd.bcdIntText(right))
-
-          case _                             => false
-
-        case right: Double => left.asMatchable match
-          case left: Long   => left.toDouble.coincides(right)
-          case left: Int    => BigDecimal(Bcd.bcdIntText(left)) == BigDecimal(right)
-          case left: Double => left.coincides(right)
-
-          case left: scala.Array[Double] @unchecked =>
-            Universal.cast[Bcd](left).toBigDecimal == BigDecimal(right)
-
-          case _                             => false
-
-        case right: String => left.asMatchable match
-          case left: String => left == right
-          case _            => false
-
-        case right: Boolean => left.asMatchable match
-          case left: Boolean => left == right
-          case _             => false
-
-        case right: scala.Array[Long] @unchecked =>
-          // BCD-Long-packed number array.
-          val rightAst = Universal.cast[Json.Ast](right)
-
-          left.asMatchable match
-            case _: scala.Array[Long] @unchecked => arrayEq(left, rightAst)
-            case _: scala.Array[Int] @unchecked  => arrayEq(left, rightAst)
-
-            case _: scala.Array[AnyRef] @unchecked if Universal.cast[Json.Ast](left).isArray =>
-              arrayEq(left, rightAst)
-
-            case _ => false
-
-        case right: scala.Array[Double] @unchecked =>
-          // High-precision number (`Bcd`).
-          val rb = Universal.cast[Bcd](right)
-
-          left.asMatchable match
-            case left: Long   => BigDecimal(left) == rb.toBigDecimal
-            case left: Int    => BigDecimal(Bcd.bcdIntText(left)) == rb.toBigDecimal
-            case left: Double => BigDecimal(left) == rb.toBigDecimal
-
-            case left: scala.Array[Double] @unchecked =>
-              Universal.cast[Bcd](left).toBigDecimal == rb.toBigDecimal
-
-            case _                             => false
-
-        case right: scala.Array[Int] @unchecked =>
-          // Number array in single-Int small-BCD form.
-          val rightAst = Universal.cast[Json.Ast](right)
-
-          left.asMatchable match
-            case _: scala.Array[Int] @unchecked  => arrayEq(left, rightAst)
-            case _: scala.Array[Long] @unchecked => arrayEq(left, rightAst)
-
-            case _: scala.Array[AnyRef] @unchecked if Universal.cast[Json.Ast](left).isArray =>
-              arrayEq(left, rightAst)
-
-            case _ => false
-
-        case right: (Array[Any]^{}) @unchecked =>
-          // Heterogeneous array or object, distinguished by parity.
-          val rightAst = Universal.cast[Json.Ast](right)
-          val rightIsObject = rightAst.isObject
-
-          left.asMatchable match
-            case _: scala.Array[AnyRef] @unchecked =>
-              val leftAst = Universal.cast[Json.Ast](left)
-
-              if rightIsObject then
-                if leftAst.isObject then objectEq(leftAst, rightAst) else false
-              else if leftAst.isArray then
-                arrayEq(leftAst, rightAst)
-              else
-                false
-
-            case _: scala.Array[Long] @unchecked if !rightIsObject =>
-              arrayEq(left, rightAst)
-
-            case _: scala.Array[Int] @unchecked if !rightIsObject =>
-              arrayEq(left, rightAst)
-
-            case _ => false
-
-        case _ =>
-          false
-
-      recur(root, right.root)
-
-    case _ =>
-      false
+    case right: Json => Json.discernible.equal(this, right)
+    case _           => false
 
   // Plain using-parameters, de-sugared from `raises`/`tracks`: a context-function
   // result may not hide the capability-typed evidence.
