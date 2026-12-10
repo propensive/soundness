@@ -51,6 +51,8 @@ import vacuous.*
 // contrast, goes through `Multicodec`, so only an algorithm with a registered code can be
 // enveloped.
 object Multihash:
+  given discernible: Multihash is Discernible = Discernible.by[Multihash](_.code, _.digest)
+
   // The unsigned-varint of the multiformats specification: LEB128, low-order group first, the
   // high bit of each byte marking continuation. The spec caps a value at 63 bits — nine groups —
   // so a longer run is malformed rather than merely large.
