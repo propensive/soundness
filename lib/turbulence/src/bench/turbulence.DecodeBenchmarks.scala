@@ -72,7 +72,7 @@ object DecodeBenchmarks extends Suite("decode-bench", m"UTF-8 decoding by conten
   // ~4 MB of Katharine's lesson from Henry V, III.iv: mostly ASCII, an accent every line or two.
   lazy val accentedData: Data =
     val lines = scala.List
-      ( "Alice, tu as été en Angleterre, et tu parles bien le langage.",
+      ( "Comment appelez-vous les ongles? Les ongles? nous les appelons de nails.",
         "Un peu, madame.",
         "Je te prie, m'enseignez; il faut que j'apprenne à parler.",
         "Comment appelez-vous la main en Anglois?",
