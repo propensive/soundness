@@ -41,6 +41,9 @@ import spectacular.*
 import anthology.Toolchain.Triple
 
 object Artifact:
+  // A format's kind and its `id`, whether it is built in or declared as data.
+  given discernible: Artifact is Discernible = Discernible.by[Artifact](_.kind.ordinal, _.id)
+
   // The tiers of a toolchain's nodes, as data: the kind a format is declared with.
   enum Kind:
     case Source, Ir, Application
