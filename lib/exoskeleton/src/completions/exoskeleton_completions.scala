@@ -110,7 +110,7 @@ case class Probe
     flags:       List[Flag],
     globals:     Set[Flag],
     required:    Set[Flag],
-    operands:    scala.collection.Map[Flag, Text],
+    operands:    Map[Flag, Text],
     statuses:    List[Status],
     variables:   List[Text] )
 
@@ -161,11 +161,11 @@ def helpTree
 
     Probe
       ( completion.cursorSuggestions,
-        completion.flags.keySet.to(List),
-        completion.globalFlags.foldLeft(Set[Flag]())(_ :+ _),
-        completion.requiredFlags.foldLeft(Set[Flag]())(_ :+ _),
-        completion.operandNames,
-        completion.statuses.to(scala.List).to(List),
+        completion.flags(_.keys).to[List],
+        completion.globalFlags(_.snapshot()),
+        completion.requiredFlags(_.snapshot()),
+        completion.operandNames(_.snapshot()),
+        completion.statuses(_.keys),
         variables.to(scala.List).to(List) )
 
   def build
@@ -192,7 +192,7 @@ def helpTree
             flag.description,
             flag.repeatable,
             globals.has(flag),
-            operands.get(flag).optional,
+            operands.at(flag),
             required.has(flag) )
 
       val known = flags.fold(inherited)(_ :+ _)

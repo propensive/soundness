@@ -55,11 +55,9 @@ lib/ethereal/src/core/ethereal_core.scala	0	0	0	0	0	2	0
 lib/eucalyptus/src/core/eucalyptus.Logger.scala	0	0	0	0	0	2	0
 lib/exegesis/src/core/exegesis.Lsp.scala	0	0	0	0	0	8	0
 lib/exegesis/src/core/exegesis.LspSession.scala	0	0	0	0	0	2	0
-lib/exoskeleton/src/completions/exoskeleton.Completion.scala	0	0	0	0	0	12	0
 lib/exoskeleton/src/completions/exoskeleton.Completions.scala	0	0	0	0	0	2	0
 lib/exoskeleton/src/completions/exoskeleton_completions.scala	0	0	0	0	0	2	0
 lib/exoskeleton/src/test/exoskeleton.SettingTests.scala	0	0	0	0	0	2	0
-lib/facsimile/src/core/facsimile.Pdf.scala	0	0	0	0	0	16	0
 lib/facsimile/src/core/facsimile_editing.scala	0	0	0	0	0	0	12
 lib/frontier/src/core/frontier.Diagnostic.scala	0	0	0	0	0	2	0
 lib/frontier/src/core/frontier.internal.scala	0	0	0	0	0	5	0
