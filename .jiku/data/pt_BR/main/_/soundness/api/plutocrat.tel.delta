@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 5 0 15d5bba0c8b6eede1293627c429a7a1c
++       O imposto é o principal vezes a taxa, arredondado para a unidade menor mais próxima (meio
++       para cima), então vinte por cento de £2,94, £0,588, é £0,59. Preços de uma mesma moeda se
++       somam, se subtraem e se negam, componente a componente, e se dividem por um `Double` (um
++       given anônimo no objeto companheiro). Um preço é exibido como sua quantia `#inclusive`, no
++       `Currency.Style` do escopo; exibe-se `#principal` ou `#tax` para a quantia sem imposto, ou
++       só o imposto.
+
+@ 0 10 0 1d5190194e10fa8c144c9d30051d8ff1
++   entry .apply   um preço a partir de um principal e de um imposto na mesma moeda
++   entry .addable   soma dois preços de uma mesma moeda, principal com principal e imposto com imposto
++   entry .subtractable   subtrai um preço de outro da mesma moeda, componente a componente
++   entry .negatable   nega tanto o principal quanto o imposto de um preço
++   entry .showable   exibe um preço como sua quantia com imposto, no estilo de moeda do escopo
++   entry #Form   a moeda, como seu código ISO literal
++   entry #principal   a quantia sem imposto
++   entry #tax   o imposto sobre o principal
++   entry #effectiveTaxRate   o imposto como fração do principal
++   entry #inclusive   a quantia com imposto: principal mais imposto

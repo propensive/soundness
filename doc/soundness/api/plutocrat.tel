@@ -194,13 +194,14 @@ entry .Price   an amount with the tax on it kept separate: a principal and a tax
       The tax is the principal times the rate, rounded to the nearest minor unit (half up),
       so twenty per cent of £2.94, £0.588, is £0.59. Prices of one currency add, subtract
       and negate, component by component, and divide by a `Double` (an anonymous given in
-      the companion). A price has no `Showable`: whether to display the inclusive or the
-      exclusive amount is for the program to say, by showing `#inclusive` or `#principal`.
+      the companion). A price is shown as its `#inclusive` amount, in the `Currency.Style` in
+      scope; show `#principal` or `#tax` for the amount without tax, or the tax alone.
   refer plutocrat.Money
   entry .apply   a price from a principal and a tax in the same currency
   entry .addable   adds two prices of one currency, principal to principal and tax to tax
   entry .subtractable   subtracts one price from another of the same currency, component by component
   entry .negatable   negates both the principal and the tax of a price
+  entry .showable   shows a price as its inclusive amount, in the currency style in scope
   entry #Form   the currency, as its literal ISO code
   entry #principal   the amount excluding tax
   entry #tax   the tax on the principal

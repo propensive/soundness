@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 5 0 15d5bba0c8b6eede1293627c429a7a1c
++       L'imposta è il principale moltiplicato per l'aliquota, arrotondato all'unità minore più
++       vicina (per eccesso a metà), così il venti per cento di £2,94, £0,588, è £0,59. I prezzi di
++       una stessa valuta si sommano, si sottraggono e si negano, componente per componente, e si
++       dividono per un `Double` (un given anonimo nell'oggetto compagno). Un prezzo si mostra come
++       il suo importo `#inclusive`, nel `Currency.Style` dell'ambito; si mostra `#principal` o
++       `#tax` per l'importo senza imposta, o solo l'imposta.
+
+@ 0 10 0 1d5190194e10fa8c144c9d30051d8ff1
++   entry .apply   un prezzo da un principale e da un'imposta nella stessa valuta
++   entry .addable   somma due prezzi di una stessa valuta, principale con principale e imposta con imposta
++   entry .subtractable   sottrae un prezzo da un altro della stessa valuta, componente per componente
++   entry .negatable   nega sia il principale sia l'imposta di un prezzo
++   entry .showable   mostra un prezzo come il suo importo lordo, nello stile di valuta dell'ambito
++   entry #Form   la valuta, come il suo codice ISO letterale
++   entry #principal   l'importo al netto dell'imposta
++   entry #tax   l'imposta sul principale
++   entry #effectiveTaxRate   l'imposta come frazione del principale
++   entry #inclusive   l'importo comprensivo dell'imposta: principale più imposta
