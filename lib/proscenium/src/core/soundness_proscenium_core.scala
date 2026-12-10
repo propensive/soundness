@@ -51,7 +51,7 @@ export proscenium.{Discernible, Equatable}
 export proscenium.{coincides, identical, nan, `==`, `!=`}
 export Predef.runtimeChecked as absolve
 export scala.reflect.{ClassTag, Typeable}
-export proscenium.{Pool, Registry}
+export proscenium.{Pool, Register, Registry}
 type Set[element] = proscenium.Set[element]
 val Set: proscenium.Set.type = proscenium.Set
 type Map[key, +value] = proscenium.Map[key, value]

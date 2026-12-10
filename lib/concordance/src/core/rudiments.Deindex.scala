@@ -192,3 +192,6 @@ extension [key, value](map: scala.collection.Map[key, value])
 // found in one scope hides those of the same name in the scopes outside it.
 extension [key, value](registry: Registry[key, value]^)
   inline def at(key: key): Optional[value] = registry.probe(key, Unset)
+
+extension [key, value](register: Register[key, value]^)
+  inline def at(key: key): Optional[value] = register.probe(key, Unset)

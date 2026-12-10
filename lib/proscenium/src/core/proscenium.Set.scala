@@ -203,6 +203,32 @@ extends scala.caps.Mutable:
     else new KeyedSet[element](entries.result(), policy)
 
 object Pool:
+  object Shared:
+    // A new pool, as `Pool()` makes one, inside the cell which lends it.
+    def apply[element]()(using element is Discernible, Map.Shape[element, Any]): Shared[element] =
+      // [construction-fresh] the pool is made here, and only the cell ever holds it
+      new Shared[element](scala.caps.unsafe.unsafeAssumePure(Pool[element]()))
+
+  // A pool which any number may hold at once, as `Registry.Shared` is a registry which they
+  // may: it is reached only in a block, which is lent it while a lock is held.
+  final class Shared[element] private[proscenium] (pool: Pool[element]^{}):
+    private val lock: java.util.concurrent.locks.ReentrantLock =
+      java.util.concurrent.locks.ReentrantLock()
+
+    def apply[result](block: Pool[element]^ => result): result =
+      if lock.isHeldByCurrentThread then
+        throw new java.lang.IllegalStateException("a shared pool was entered by its own block")
+
+      lock.lock()
+
+      try
+        block:
+          // [synchronized] the lock is held, and not by a block further out, so this is the
+          // only reference to the pool in use
+          scala.caps.unsafe.unsafeAssumeSeparate(Universal.cast[Pool[element]^](pool))
+
+      finally lock.unlock()
+
   // A new pool, which is the kind of table `Set.build` would make for the same type.
   def apply[element]()(using discernible: element is Discernible, shape: Map.Shape[element, Any])
   :   Pool[element]^ =
