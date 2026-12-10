@@ -106,7 +106,44 @@ object Deserializable:
               else
                 recur(next, bits + base, count, index0 + 1)
 
-          recur(index0 = index0)
+          // Base64 with nothing carried over: four characters are three bytes, so whole groups
+          // are decoded from the table without the bit accumulator, as hex pairs are above. A
+          // value outside `0..63` in any of the four (no entry, -1, or the padding character's
+          // 64) shows in their `|`, and the group is left to `recur`, which raises the error or
+          // reads the padding.
+          val decoded =
+            if base != 6 || index0 < 0 then 0 else
+              val chars = text.s
+              val table = alphabet.inversions
+              val size = table.length
+
+              @scala.annotation.tailrec
+              def groups(count: Int, index: Int): Int =
+                if count + 3 > length then count else
+                  val first = chars.charAt(index)
+                  val second = chars.charAt(index + 1)
+                  val third = chars.charAt(index + 2)
+                  val fourth = chars.charAt(index + 3)
+
+                  // All four characters are below `size`, the length of `table`, by this test.
+                  if first < size && second < size && third < size && fourth < size then
+                    val a = table.readUnchecked(first)
+                    val b = table.readUnchecked(second)
+                    val c = table.readUnchecked(third)
+                    val d = table.readUnchecked(fourth)
+
+                    if (a | b | c | d) >>> 6 == 0 then
+                      val group = (a << 18) | (b << 12) | (c << 6) | d
+                      array(count) = (group >>> 16).toByte
+                      array(count + 1) = (group >>> 8).toByte
+                      array(count + 2) = group.toByte
+                      groups(count + 3, index + 4)
+                    else count
+                  else count
+
+              groups(0, index0)
+
+          recur(count = decoded, index0 = index0 + decoded/3*4)
 
   given base64: Alphabet[Base64] => Deserializable in Base64 = base(6)
   given base32: Alphabet[Base32] => Deserializable in Base32 = base(5)

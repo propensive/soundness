@@ -295,6 +295,48 @@ object Tests extends Suite("serialization", m"Monotonous tests"):
         capture[Serialization.Error](t"00a0A0".deserialize[Hex])
       . assert(_ == Serialization.Error(4, 'A'))
 
+    suite(m"Base64 at every length"):
+      import strategies.throwUnsafely
+
+      // Every remainder of three, either side of the groups a decoder reads four characters at a
+      // time, and with the padding a whole group or two characters long.
+      val lengths = ((0 to 100) ++ (4093 to 4099)).to(List)
+      def byte(index: Int): Byte = (index*37 + 11).toByte
+      def raw(length: Int): scala.Array[Byte] = scala.Array.tabulate(length)(byte)
+      def bytes(length: Int): Data = Array.from((0 until length).map(byte))
+      def jdk(length: Int): Text = java.util.Base64.getEncoder.nn.encodeToString(raw(length)).nn.tt
+
+      def unpadded(length: Int): Text =
+        java.util.Base64.getEncoder.nn.withoutPadding.nn.encodeToString(raw(length)).nn.tt
+
+      test(m"Base64 from the JDK decodes at every length"):
+        import alphabets.base64Standard
+        lengths.filter(length => jdk(length).deserialize[Base64].to[List] != bytes(length).to[List])
+      . assert(_ == Nil)
+
+      test(m"Unpadded Base64 from the JDK decodes at every length"):
+        import alphabets.base64Unpadded
+
+        lengths.filter: length =>
+          unpadded(length).deserialize[Base64].to[List] != bytes(length).to[List]
+
+      . assert(_ == Nil)
+
+      test(m"A bad Base64 character is reported at each of its positions"):
+        import alphabets.base64Standard
+        val text = jdk(60)
+
+        (0 until 80).to(List).map: position =>
+          capture[Serialization.Error]:
+            (text.keep(position) + t"!" + text.skip(position + 1)).deserialize[Base64]
+
+      . assert(_ == (0 until 80).to(List).map(Serialization.Error(_, '!')))
+
+      test(m"A Base64 character beyond Latin-1 is reported where it is"):
+        import alphabets.base64Standard
+        capture[Serialization.Error](t"QUJDREΩGSA==".deserialize[Base64])
+      . assert(_ == Serialization.Error(6, 'Ω'))
+
     suite(m"Streaming serialization tests"):
       import strategies.throwUnsafely
       import alphabets.hexUpperCase, alphabets.base64Standard
