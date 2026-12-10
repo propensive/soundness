@@ -203,31 +203,31 @@ object Unboxed:
     def updated[value2 >: value](key: key, value: value2): sci.Map[key, value2] =
       persistent.updated(key, value)
 
-  // The table while it is being filled: `Map.Builder`, for these types. It starts at sixteen
+  // The table while it is being filled: `Registry`, for these types. It starts at sixteen
   // slots and doubles whenever one more key would leave it more than half full.
   //
   // A specialized trait cannot be a tracked capability, since the interface generated for
   // each specialization has an empty capture set, so a filler's state is untracked. It is
-  // sound because a filler is only ever held by a `Map.Builder`, which is tracked, and which
+  // sound because a filler is only ever held by a `Registry`, which is tracked, and which
   // is the only thing that writes to it.
   inline trait Filler[key: Specialized, value: Specialized] extends Boxed:
-    // [specialized-interface] held only by a tracked `Map.Builder`, which alone writes to it
+    // [specialized-interface] held only by a tracked `Registry`, which alone writes to it
     @scala.caps.unsafe.untrackedCaptures
     private var keys: scala.Array[key]^ = array[key](17)
 
-    // [specialized-interface] held only by a tracked `Map.Builder`, which alone writes to it
+    // [specialized-interface] held only by a tracked `Registry`, which alone writes to it
     @scala.caps.unsafe.untrackedCaptures
     private var values: scala.Array[value]^ = array[value](17)
 
-    // [specialized-interface] held only by a tracked `Map.Builder`, which alone writes to it
+    // [specialized-interface] held only by a tracked `Registry`, which alone writes to it
     @scala.caps.unsafe.untrackedCaptures
     private var shift: Int = 28
 
-    // [specialized-interface] held only by a tracked `Map.Builder`, which alone writes to it
+    // [specialized-interface] held only by a tracked `Registry`, which alone writes to it
     @scala.caps.unsafe.untrackedCaptures
     private var count: Int = 0
 
-    // [specialized-interface] held only by a tracked `Map.Builder`, which alone writes to it
+    // [specialized-interface] held only by a tracked `Registry`, which alone writes to it
     @scala.caps.unsafe.untrackedCaptures
     private var zeroed: Boolean = false
 
@@ -465,21 +465,21 @@ object Unboxed:
       if contains(element) then persistent.excl(element) else this
 
   // The set's table while it is being filled: `Filler`, without the values. Its state is
-  // untracked for the same reason, and is held only by a `Set.Builder`.
+  // untracked for the same reason, and is held only by a `Pool`.
   inline trait Gatherer[element: Specialized] extends BoxedSet:
-    // [specialized-interface] held only by a tracked `Set.Builder`, which alone writes to it
+    // [specialized-interface] held only by a tracked `Pool`, which alone writes to it
     @scala.caps.unsafe.untrackedCaptures
     private var keys: scala.Array[element]^ = array[element](16)
 
-    // [specialized-interface] held only by a tracked `Set.Builder`, which alone writes to it
+    // [specialized-interface] held only by a tracked `Pool`, which alone writes to it
     @scala.caps.unsafe.untrackedCaptures
     private var shift: Int = 28
 
-    // [specialized-interface] held only by a tracked `Set.Builder`, which alone writes to it
+    // [specialized-interface] held only by a tracked `Pool`, which alone writes to it
     @scala.caps.unsafe.untrackedCaptures
     private var count: Int = 0
 
-    // [specialized-interface] held only by a tracked `Set.Builder`, which alone writes to it
+    // [specialized-interface] held only by a tracked `Pool`, which alone writes to it
     @scala.caps.unsafe.untrackedCaptures
     private var zeroed: Boolean = false
 

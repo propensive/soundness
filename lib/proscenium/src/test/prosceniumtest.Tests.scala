@@ -1139,7 +1139,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
         ( using Map.Shape[key, Int] )
       :   (Boolean, Text) =
 
-        val table = Map.allocate[key, Int]()
+        val table = Registry[key, Int]()
         val reference = new java.util.HashMap[key, java.lang.Integer]()
         var state = 88172645463325252L
         var agreed = true
@@ -1203,7 +1203,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
       . assert(_(0) == true)
 
       test(m"a map which was cleared is as it was when it was made"):
-        val table = Map.allocate[Int, Int]()
+        val table = Registry[Int, Int]()
         for number <- 0 until 1000 do table(number) = number
         val before = (table.size, table.fetch(0, -1), table.fetch(999, -1))
         table.clear()
@@ -1213,7 +1213,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
       . assert(_ == ((1000, 0, 999), (0, -1, false), 1, 49, true))
 
       test(m"a map emptied key by key freezes to the empty map"):
-        val table = Map.allocate[Text, Int]()
+        val table = Registry[Text, Int]()
         for number <- 0 until 100 do table(("key-"+number).tt) = number
         for number <- 0 until 100 do table.remove(("key-"+number).tt)
         val frozen = Map.freeze(table)
@@ -1221,7 +1221,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
       . assert(_ == (0, true, true))
 
       test(m"a set filled and emptied in place agrees with a reference"):
-        val set = Set.allocate[Int]()
+        val set = Pool[Int]()
         val reference = new java.util.HashSet[java.lang.Integer]()
         var state = 2463534242L
         var agreed = true
@@ -1248,7 +1248,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
       . assert(_ == (true, true, true))
 
       test(m"a set of texts filled and emptied in place agrees too"):
-        val set = Set.allocate[Text]()
+        val set = Pool[Text]()
         for number <- 0 until 100 do set.add(("key-"+number).tt)
         for number <- 0 until 100 by 2 do set.remove(("key-"+number).tt)
         val held = (set.size, set.has(t"key-1"), set.has(t"key-2"))
@@ -1258,7 +1258,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
 
       test(m"a frozen builder cannot be written to again"):
         demilitarize:
-          val table = Map.allocate[Int, Int]()
+          val table = Registry[Int, Int]()
           val frozen = Map.freeze(table)
           table(1) = 2
       . assert(!_.nil)
