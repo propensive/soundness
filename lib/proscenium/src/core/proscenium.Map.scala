@@ -708,6 +708,17 @@ extends scala.caps.Mutable:
   // leave as it was.
   def snapshot(): Map[key, value] = Map.of(duplicate())
 
+  // The keys as they stand, as an immutable set: a copy, as `snapshot` is.
+  def keys: Set[key] =
+    if filler != null then Set.of(Universal.cast[sci.Set[key]](filler.copy().keySet))
+    else Set.of(new KeyedSet[key](Universal.cast[sci.Map[key, Any]](duplicate()), policy))
+
+  // The values as they stand, in no particular order: a copy, as `snapshot` is.
+  def values: List[value] =
+    val builder = sci.List.newBuilder[value]
+    each { (key, value) => builder.addOne(value) }
+    List.of(builder.result())
+
   private[proscenium] def duplicate(): sci.Map[key, value] =
     if filler != null then Universal.cast[sci.Map[key, value]](filler.copy())
     else if policy != null then
@@ -757,6 +768,39 @@ extends scala.caps.Mutable:
       new FlatMap[key, value](table, stored, shift, count)
 
 object Registry:
+  object Shared:
+    // A new registry, as `Registry()` makes one, inside the cell which lends it.
+    def apply[key, value]()(using key is Discernible, Map.Shape[key, value]): Shared[key, value] =
+      // [construction-fresh] the registry is made here, and only the cell ever holds it
+      new Shared[key, value](scala.caps.unsafe.unsafeAssumePure(Registry[key, value]()))
+
+  // A registry which any number may hold at once, as a class may in a field without becoming
+  // a capability itself. The registry is reached only in a block, which is lent it while a
+  // lock is held, so one thread reads or writes at a time —
+  //     val seen = Registry.Shared[Text, Int]()
+  //     seen(_(t"first") = 1)
+  //     seen(_.snapshot())
+  // The registry cannot leave its block: the compiler rejects a block which returns it or
+  // keeps it. A block which enters the same cell again would hold a second exclusive
+  // reference to the one registry, so that is an error when it runs.
+  final class Shared[key, value] private[proscenium] (registry: Registry[key, value]^{}):
+    private val lock: java.util.concurrent.locks.ReentrantLock =
+      java.util.concurrent.locks.ReentrantLock()
+
+    def apply[result](block: Registry[key, value]^ => result): result =
+      if lock.isHeldByCurrentThread then
+        throw new java.lang.IllegalStateException("a shared registry was entered by its own block")
+
+      lock.lock()
+
+      try
+        block:
+          // [synchronized] the lock is held, and not by a block further out, so this is the
+          // only reference to the registry in use
+          scala.caps.unsafe.unsafeAssumeSeparate(Universal.cast[Registry[key, value]^](registry))
+
+      finally lock.unlock()
+
   // A new registry, which is the kind of table `Map.build` would make for the same types.
   def apply[key, value]()(using discernible: key is Discernible, shape: Map.Shape[key, value])
   :   Registry[key, value]^ =
