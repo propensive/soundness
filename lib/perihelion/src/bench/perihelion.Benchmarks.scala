@@ -39,6 +39,7 @@ import anticipation.*
 import contingency.*, strategies.throwUnsafely
 import fulminate.*
 import gossamer.*
+import phalanx.*, simdBackends.adaptiveSimd
 import hellenism.*, classloaders.threadContextClassloader
 import probably.*
 import proscenium.*
@@ -80,7 +81,50 @@ object Benchmarks extends Suite("websocket-bench", m"WebSocket frame masking"):
 
       (payload.readUnchecked(index) ^ key).toByte
 
+  // Spike: masking through Phalanx, to learn whether vectors beat the word loop. In byte lanes,
+  // each byte is XOR-ed with the key's byte at its index modulo four, looked up in a table of
+  // the key four times over, so there is no tail; in `Long` lanes, eight bytes at a time with the
+  // key repeated twice, and the bytes after the last whole word one at a time.
+  def lanes(payload: Data, mask: Data): Data =
+    val table: Data = Data.fill(16)(index => mask.readUnchecked(index & 3))
+    val out: Array[Byte]^ = Array.allocate[Byte](payload.length)
+
+    payload.simd: byte =>
+      out.simd: target =>
+        target() = byte ^ byte.index.lookup(table)
+
+    Array.freeze(out)
+
+  def longLanes(payload: Data, mask: Data): Data =
+    val key =
+      (mask.readUnchecked(0) & 0xff) | ((mask.readUnchecked(1) & 0xff) << 8)
+      | ((mask.readUnchecked(2) & 0xff) << 16) | ((mask.readUnchecked(3) & 0xff) << 24)
+
+    val repeated = (key & 0xffffffffL) | (key.toLong << 32)
+    val length = payload.length
+    val out: Array[Byte]^ = Array.allocate[Byte](length)
+
+    payload.simd: word =>
+      out.simd: target =>
+        target.littleEndian[Long]() = word.littleEndian[Long] ^ repeated
+
+    var index = length & ~7
+
+    while index < length do
+      out(index) = (payload.readUnchecked(index) ^ (key >>> ((index & 3)*8))).toByte
+      index += 1
+
+    Array.freeze(out)
+
   def run(): Unit =
+    // Pre-flight: the spike's variants must agree with `unmask` before they are timed. Plain
+    // checks, since a benchmark run skips test rows.
+    for size <- scala.List(0, 1, 7, 64, 4099, 1 << 20) do
+      val payload = bytes(size)
+      val expected = perihelion.Websocket.Frame.unmask(payload, maskKey)
+      if !Array.same(lanes(payload, maskKey), expected) then throw IllegalStateException(s"lanes: $size")
+      if !Array.same(longLanes(payload, maskKey), expected) then throw IllegalStateException(s"longs: $size")
+
     val bench = Bench()
 
     suite(m"Unmask a payload of 64 B"):
@@ -88,6 +132,15 @@ object Benchmarks extends Suite("websocket-bench", m"WebSocket frame masking"):
         '{
             perihelion.Websocket.Frame
             . unmask(perihelion.Benchmarks.message, perihelion.Benchmarks.maskKey)
+            . length
+        }
+
+      bench(m"Phalanx byte lanes, 64 B")(target = 1*Second, operationSize = 64*Byte):
+        '{ perihelion.Benchmarks.lanes(perihelion.Benchmarks.message, perihelion.Benchmarks.maskKey).length }
+
+      bench(m"Phalanx Long lanes, 64 B")(target = 1*Second, operationSize = 64*Byte):
+        '{
+            perihelion.Benchmarks.longLanes(perihelion.Benchmarks.message, perihelion.Benchmarks.maskKey)
             . length
         }
 
@@ -105,6 +158,15 @@ object Benchmarks extends Suite("websocket-bench", m"WebSocket frame masking"):
             . length
         }
 
+      bench(m"Phalanx byte lanes, 4 KiB")(target = 1*Second, operationSize = 4096*Byte):
+        '{ perihelion.Benchmarks.lanes(perihelion.Benchmarks.page, perihelion.Benchmarks.maskKey).length }
+
+      bench(m"Phalanx Long lanes, 4 KiB")(target = 1*Second, operationSize = 4096*Byte):
+        '{
+            perihelion.Benchmarks.longLanes(perihelion.Benchmarks.page, perihelion.Benchmarks.maskKey)
+            . length
+        }
+
       bench(m"Byte loop, key in locals, 4 KiB")(target = 1*Second, operationSize = 4096*Byte):
         '{
             perihelion.Benchmarks.scalar(perihelion.Benchmarks.page, perihelion.Benchmarks.maskKey)
@@ -116,6 +178,15 @@ object Benchmarks extends Suite("websocket-bench", m"WebSocket frame masking"):
         '{
             perihelion.Websocket.Frame
             . unmask(perihelion.Benchmarks.file, perihelion.Benchmarks.maskKey)
+            . length
+        }
+
+      bench(m"Phalanx byte lanes, 1 MiB")(target = 1*Second, operationSize = (1 << 20)*Byte):
+        '{ perihelion.Benchmarks.lanes(perihelion.Benchmarks.file, perihelion.Benchmarks.maskKey).length }
+
+      bench(m"Phalanx Long lanes, 1 MiB")(target = 1*Second, operationSize = (1 << 20)*Byte):
+        '{
+            perihelion.Benchmarks.longLanes(perihelion.Benchmarks.file, perihelion.Benchmarks.maskKey)
             . length
         }
 

@@ -150,7 +150,7 @@ lib/panopticon/src/core/panopticon.internal.scala	1	0	0
 lib/parasite/src/core/parasite.PoolingSupervisor.scala	5	0	0
 lib/parasite/src/core/parasite.Timeout.scala	1	0	0
 lib/parasite/src/core/parasite_core.scala	2	0	0
-lib/perihelion/src/core/perihelion.Websocket.scala	2	7	0
+lib/perihelion/src/core/perihelion.Websocket.scala	2	9	0
 lib/perihelion/src/core/perihelion_core.scala	0	4	0
 lib/phalanx/src/core/phalanx.protointernal.scala	2	0	0
 lib/phoenicia/src/core/phoenicia.Sfnt.scala	1	9	0
@@ -172,7 +172,7 @@ lib/probably/src/core/probably.Runner.scala	1	0	0
 lib/probably/src/core/probably.Selection.scala	0	0	1
 lib/profanity/src/core/profanity.InlineBoard.scala	1	0	1
 lib/profanity/src/core/profanity.LineEditor.scala	1	3	1
-lib/proscenium/src/core/proscenium.Array.scala	6	1	0
+lib/proscenium/src/core/proscenium.Array.scala	6	2	0
 lib/proscenium/src/core/proscenium.Discernible.scala	0	0	1
 lib/proscenium/src/core/proscenium.Hashtable.scala	17	0	0
 lib/proscenium/src/core/proscenium.KeyedMap.scala	4	0	0

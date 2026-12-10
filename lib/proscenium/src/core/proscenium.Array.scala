@@ -319,6 +319,13 @@ object Array:
     // wherever readers alias.
     inline def readUnchecked(index: Int): element = buffer(index)
 
+  // Eight bytes at a time, as one little-endian `Long` on every platform: the byte at `index` is
+  // the word's lowest. For SWAR loops, which test or combine eight bytes in one operation. The
+  // shared read is bounds-partial in the same way as `readUnchecked`, and a word reaching past
+  // the end raises as an element would; the JVM reads the word in one load.
+  extension [C^](bytes: Array[Byte]^{C})
+    inline def readWordUnchecked(index: Int): Long = ByteWords.read(bytes, index)
+
   // An exclusive reference has sole ownership, so it may also read without the `Optional`
   // guard: nobody else can have resized or replaced the content. Inline, so that a call with a
   // concrete element type compiles to the JVM's own array access rather than the boxing
@@ -366,6 +373,12 @@ object Array:
     // `stream.read`, `System.arraycopy` from external sources). The result aliases the
     // array, so it shares the array's exclusivity rather than escaping it.
     def raw: scala.Array[element]^ = buffer
+
+  // The exclusive counterpart of `readWordUnchecked`: eight bytes written as one little-endian
+  // `Long`, in one store on the JVM. A word reaching past the end raises before any of it is
+  // written.
+  extension (buffer: Array[Byte]^)
+    def writeWord(index: Int, word: Long): Unit = ByteWords.write(buffer, index, word)
 
   extension [element](array: Array[element]^{caps.any.rd})
     // The greppable stdlib bridge, as `List.stdlib`: a zero-copy, read-only `ArraySeq` view
