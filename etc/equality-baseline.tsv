@@ -25,7 +25,6 @@ lib/breviloquence/src/core/breviloquence.inlining.scala	0	0	0	0	0	4	0
 lib/breviloquence/src/test/breviloquence_test.scala	2	4	0	0	0	0	0
 lib/caesura/src/core/caesura.Dsv.scala	0	0	1	2	0	0	0
 lib/caesura/src/core/caesura.Sheet.scala	0	0	3	2	0	0	0
-lib/camouflage/src/core/camouflage.LruCache.scala	0	0	0	0	0	4	0
 lib/chaparral/src/test/chaparral.Notary.scala	0	0	0	0	0	18	0
 lib/chaparral/src/test/chaparral_test.scala	0	0	0	0	0	2	0
 lib/degustation/src/tasty/degustation.Universe.scala	0	0	0	0	0	1	0

@@ -218,8 +218,11 @@ object Sequence extends scala.caps.Pure:
 
     sequence.updated(index, value)
 
-  def has[element](sequence: Sequence[element], value: element): Boolean =
-    sequence.contains(value)
+  def has[element](sequence: Sequence[element], value: element)
+    ( using discernible: element is Discernible )
+  :   Boolean =
+
+    sequence.exists(discernible.equal(_, value))
 
   def drop[element](sequence: Sequence[element], count: Int): Sequence[element] =
     sequence.drop(count)
@@ -235,11 +238,17 @@ object Sequence extends scala.caps.Pure:
 
   // Multiset intersection and difference, in the left operand's order: an element of `right`
   // accounts for at most one equal element of `left`.
-  def intersect[element](left: Sequence[element], right: Sequence[element]): Sequence[element] =
-    left.intersect(right)
+  def intersect[element](left: Sequence[element], right: Sequence[element])
+    ( using element is Discernible )
+  :   Sequence[element] =
 
-  def except[element](left: Sequence[element], right: Sequence[element]): Sequence[element] =
-    left.diff(right)
+    Multiset.select(left.iterator, right.iterator, true, sci.Vector.newBuilder[element])
+
+  def except[element](left: Sequence[element], right: Sequence[element])
+    ( using element is Discernible )
+  :   Sequence[element] =
+
+    Multiset.select(left.iterator, right.iterator, false, sci.Vector.newBuilder[element])
 
   def invert[element](sequence: Sequence[element]): Sequence[element] = sequence.reverse
 

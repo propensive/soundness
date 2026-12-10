@@ -37,41 +37,44 @@ import scala.collection.mutable as scm
 import rudiments.*
 import vacuous.*
 
-class LruCache[key, value](maxSize: Int):
+// The keys are told apart by their `Discernible`, which is found where the cache is made.
+class LruCache[key, value](maxSize: Int)(using key is Discernible):
   private val counter: Atomic[Int] = Atomic(0)
-  private val values: scm.HashMap[Int, value] = scm.HashMap()
-  private val ids: scm.HashMap[key, Int] = scm.HashMap()
+  private val values: Registry.Shared[Int, value] = Registry.Shared()
+  private val ids: Registry.Shared[key, Int] = Registry.Shared()
   private val keys: scm.TreeMap[Int, key] = scm.TreeMap()
 
-  protected def evict(): Unit = while values.size > maxSize do
+  protected def evict(): Unit = while values(_.size) > maxSize do
     val id = keys.firstKey
     val key = keys(id)
-    ids -= key
+    ids(_.remove(key))
     keys -= id
-    values -= id
+    values(_.remove(id))
 
   protected def touch(oldId: Int, newId: Int, key: key, value: value): Unit =
     keys(newId) = key
-    values(newId) = value
-    ids(key) = newId
+    values(_(newId) = value)
+    ids(_(key) = newId)
     keys -= oldId
-    values -= oldId
+    values(_.remove(oldId))
 
-  def contains(key: key): Boolean = ids.contains(key)
+  def contains(key: key): Boolean = ids(_.defines(key))
 
   def remove(key: key): Unit =
-    ids.getOrElse(key, Unset).let: id =>
-      values -= id
-      ids -= key
+    ids(_.at(key)).let: id =>
+      values(_.remove(id))
+      ids(_.remove(key))
       keys -= id
 
   def apply(key: key)(value: => value): value =
     val newId = counter.ere(_ + 1)
 
-    ids.getOrElse(key, Unset).let: oldId => values(oldId).tap(touch(oldId, newId, key, _))
+    ids(_.at(key)).let: oldId =>
+      values(_.at(oldId)).let(_.tap(touch(oldId, newId, key, _)))
+
     . or:
         value.tap: value =>
-          values(newId) = value
-          ids(key) = newId
+          values(_(newId) = value)
+          ids(_(key) = newId)
           keys(newId) = key
           evict()

@@ -488,11 +488,16 @@ trait Iterator[+element] extends Stateful:
     skip(from).keep((until - from).max(0))
 
   // The first occurrence of each key, in first-occurrence order.
-  consume def deduplicate[key](lambda: element => key): Iterator[element]^{lambda, caps.any} =
+  consume def deduplicate[key](lambda: element => key)(using key is Discernible)
+  :   Iterator[element]^{lambda, caps.any} =
+
     val seen = Pool[key]()
     filter: element => seen.admit(lambda(element))
 
-  consume def distinct: Iterator[element]^ = deduplicate(identity(_))
+  consume def distinct[element2 >: element](using element2 is Discernible)
+  :   Iterator[element]^ =
+
+    deduplicate[element2](element => element)
 
   // Consecutive batches of at most `size` elements; the last may be shorter.
   consume def batched(length: Int): Iterator[List[element]]^ =

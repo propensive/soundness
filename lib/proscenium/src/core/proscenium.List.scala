@@ -249,7 +249,11 @@ object List extends scala.caps.Pure:
   def define[element](list: List[element], index: Int, value: element): List[element] =
     list.updated(index, value)
 
-  def has[element](list: List[element], value: element): Boolean = list.contains(value)
+  def has[element](list: List[element], value: element)(using discernible: element is Discernible)
+  :   Boolean =
+
+    list.exists(discernible.equal(_, value))
+
   def drop[element](list: List[element], count: Int): List[element] = list.drop(count)
   // Appending or prepending an element makes the list non-empty, so both brand their result:
   // the construction *is* the proof, as with the literal constructors above.
@@ -263,11 +267,16 @@ object List extends scala.caps.Pure:
 
   // Multiset intersection and difference, in the left operand's order: an element of `right`
   // accounts for at most one equal element of `left`.
-  def intersect[element](left: List[element], right: List[element]): List[element] =
-    left.intersect(right)
+  def intersect[element](left: List[element], right: List[element])
+    ( using element is Discernible )
+  :   List[element] =
 
-  def except[element](left: List[element], right: List[element]): List[element] =
-    left.diff(right)
+    Multiset.select(left.iterator, right.iterator, true, sci.List.newBuilder[element])
+
+  def except[element](left: List[element], right: List[element])(using element is Discernible)
+  :   List[element] =
+
+    Multiset.select(left.iterator, right.iterator, false, sci.List.newBuilder[element])
 
   def invert[element](list: List[element]): List[element] = list.reverse
 
