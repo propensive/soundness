@@ -2444,6 +2444,9 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // `0x79`. Which hashes it names is a question for a library holding
     // them (`SchemaSignature.decode`), not for the value.
     object Signature:
+      // The count is read from the bytes, which are therefore the whole of a signature.
+      given discernible: Signature is Discernible = Discernible.by[Signature](_.data)
+
       given showable: Signature is Showable = signature => t"Signature(${signature.text})"
 
       def parse(data: Data): Optional[Signature] =
@@ -2470,6 +2473,8 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // prefix denotes the one component of the writer's lineage whose hash
     // begins with it; one matching none or several denotes nothing (§8.4).
     object Component:
+      given discernible: Component is Discernible = Discernible.by[Component](_.prefix)
+
       given showable: Component is Showable = component => t"Component(${component.text})"
 
       def parse(data: Data): Optional[Component] =

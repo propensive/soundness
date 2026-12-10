@@ -52,6 +52,8 @@ import zephyrine.*
 // A distinct type, rather than an alias for `Data`, so that `value.in[Der]` and `bytes.read[Der]`
 // are unambiguous, and so that DER documents compare by their bytes rather than by identity.
 object Der:
+  given discernible: Der is Discernible = Discernible.by[Der](_.data)
+
   given encodable: Der is Encodable in Data = _.data
   given streamable: Der is Streamable by Data over Credit = der => Stream(der.data)
   given aggregable: Der is Aggregable by Data = Aggregable.bytesData.map(Der(_))

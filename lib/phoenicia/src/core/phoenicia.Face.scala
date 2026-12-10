@@ -54,6 +54,8 @@ object Face:
       type Enabled = enabled
 
   object Feature:
+    given discernible: Feature is Discernible = Discernible.by[Feature](_.tag)
+
     // An OpenType layout feature is a four-character tag, which is also the feature's `Topic`:
     // `Feature.OldstyleNumerals` is a `Feature of "onum"`, so a face that enables it records the
     // tag in its type. The common registered features have names, stylistic sets and character

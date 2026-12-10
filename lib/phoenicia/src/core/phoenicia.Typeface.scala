@@ -40,6 +40,8 @@ import prepositional.*
 import spectacular.*
 
 object Typeface:
+  given discernible: Typeface is Discernible = Discernible.by[Typeface](_.name)
+
   // A typeface is named by its family name, which is also its `Topic`: the value
   // `Typeface["Inter"]` has the type `Typeface of "Inter"`, so a provision for one typeface is
   // distinguishable from a provision for another at compile time. The name is what a document
