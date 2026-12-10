@@ -893,7 +893,8 @@ object Vectors:
               else convert[origin, boxed](viewed, sort, order, kind, species)
 
         // Worked out below, from the lanes which are there by then.
-        case protointernal.Extra.Lookup(_, _) | protointernal.Extra.Running(_) =>
+        case protointernal.Extra.Lookup(_, _) | protointernal.Extra.Running(_)
+        |    protointernal.Extra.Local(_) =>
           broadcast(kind, species, protointernal.integral(kind, 0))
 
       val every: List[Expr[Vector[boxed]]] =
@@ -941,6 +942,9 @@ object Vectors:
           // blended by which vector the rest of its bits number. (The `selectFrom` of two
           // vectors at once would need fewer steps, but the JDK compiles it to no instruction
           // on every machine, and it is then many times slower.)
+          case protointernal.Extra.Local(value) =>
+            vector(value, lanes, constants)
+
           case protointernal.Extra.Lookup(table, index) =>
             val found: protointernal.Table = List.at(plan.tables, table)
             val start: Int = placed(plan, table)
@@ -988,20 +992,28 @@ object Vectors:
         ( body: List[Expr[Vector[boxed]]] => Expr[Unit] )
       :   Expr[Unit] =
 
-        def recur(extras: List[protointernal.Extra], slot: Int, lanes: List[Expr[Vector[boxed]]])
+        def recur
+          ( extras: List[protointernal.Extra],
+            slot:   Int,
+            lanes:  List[Expr[Vector[boxed]]],
+            made:   List[Statement] )
         :   Expr[Unit] =
 
           extras match
             case extra :: tail =>
-              derived(extra, slot, lanes).lay(recur(tail, slot + 1, lanes)): made =>
-                protointernal.let[Vector[boxed], Unit](made): value =>
-                  val place: Int = List.size(lanes) - 1 - slot
-                  recur(tail, slot + 1, protointernal.replaced(lanes, place, value))
+              derived(extra, slot, lanes).lay(recur(tail, slot + 1, lanes, made)): value =>
+                val name: Text = s"derived$slot".tt
+                val local: Definition.Val = Definition.Val(name, Type[Vector[boxed]], value.untyped)
+                val place: Int = List.size(lanes) - 1 - slot
+                val read: Expr[Vector[boxed]] = local.ref.narrow[Vector[boxed]].expr
+                recur(tail, slot + 1, protointernal.replaced(lanes, place, read), local :: made)
 
             case _ =>
-              body(lanes)
+              protointernal.flat(made, body(lanes))
 
-        protointernal.lets[Vector[boxed], Unit](basic)(recur(plan.extras, 0, _))
+        val locals: List[Definition.Val] = protointernal.locally[Vector[boxed]](basic, 0)
+        val reads: List[Expr[Vector[boxed]]] = List.map(locals, _.ref.narrow[Vector[boxed]].expr)
+        recur(plan.extras, 0, reads, protointernal.reversed(locals, List()))
 
       staged(every): lanes =>
         val values = List.map(plan.stores, store => vector(store.value, lanes, constants))

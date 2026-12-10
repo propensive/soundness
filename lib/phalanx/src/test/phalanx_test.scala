@@ -138,6 +138,49 @@ object Tests extends Suite("simd", m"Phalanx tests"):
           Array.freeze(bytes).to[List] == expected(size)(one(_)*3 + 1)
       . assert(_ == List())
 
+      // Each value is used twice by the next, so written out in full the last would be the
+      // first sixteen million times over: a name is worked out once, and read where it is used.
+      test(m"A chain of named values, each used twice, is worked out once each"):
+        failures: size =>
+          val ints: Array[Int]^{} = Array.tabulate(size)(index => index*0x9e3779b9)
+
+          def mixed(start: Int): Int =
+            def recur(step: Int, value: Int): Int =
+              if step > 24 then value
+              else recur(step + 1, (value ^ Integer.rotateLeft(value, 3)) + step)
+
+            recur(2, start + 1)
+
+          val found = ints.simd: x =>
+            val a1 = x + 1
+            val a2 = (a1 ^ a1.rotateLeft(3)) + 2
+            val a3 = (a2 ^ a2.rotateLeft(3)) + 3
+            val a4 = (a3 ^ a3.rotateLeft(3)) + 4
+            val a5 = (a4 ^ a4.rotateLeft(3)) + 5
+            val a6 = (a5 ^ a5.rotateLeft(3)) + 6
+            val a7 = (a6 ^ a6.rotateLeft(3)) + 7
+            val a8 = (a7 ^ a7.rotateLeft(3)) + 8
+            val a9 = (a8 ^ a8.rotateLeft(3)) + 9
+            val a10 = (a9 ^ a9.rotateLeft(3)) + 10
+            val a11 = (a10 ^ a10.rotateLeft(3)) + 11
+            val a12 = (a11 ^ a11.rotateLeft(3)) + 12
+            val a13 = (a12 ^ a12.rotateLeft(3)) + 13
+            val a14 = (a13 ^ a13.rotateLeft(3)) + 14
+            val a15 = (a14 ^ a14.rotateLeft(3)) + 15
+            val a16 = (a15 ^ a15.rotateLeft(3)) + 16
+            val a17 = (a16 ^ a16.rotateLeft(3)) + 17
+            val a18 = (a17 ^ a17.rotateLeft(3)) + 18
+            val a19 = (a18 ^ a18.rotateLeft(3)) + 19
+            val a20 = (a19 ^ a19.rotateLeft(3)) + 20
+            val a21 = (a20 ^ a20.rotateLeft(3)) + 21
+            val a22 = (a21 ^ a21.rotateLeft(3)) + 22
+            val a23 = (a22 ^ a22.rotateLeft(3)) + 23
+            val a24 = (a23 ^ a23.rotateLeft(3)) + 24
+            a24.sweep
+
+          found.to[List] == Array.tabulate(size)(index => mixed(index*0x9e3779b9)).to[List]
+      . assert(_ == List())
+
       test(m"Two collections may be stored into the first"):
         failures: size =>
           val left: Array[Byte]^ = fresh(1, size)

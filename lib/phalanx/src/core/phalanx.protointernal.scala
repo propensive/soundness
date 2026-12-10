@@ -134,6 +134,12 @@ object protointernal:
     // takes its place then.
     case Lookup(table: Int, index: Value)
 
+    // A value which the lambda names with a `val`, worked out once at each position, as the
+    // two above are, and then read wherever the name is. Without it, a value used twice would
+    // be written out twice, and a chain of them, each used twice by the next, as the mixing
+    // of a hash is, would double in size at every step.
+    case Local(value: Value)
+
     // The total of a value so far: of its elements up to and including the one at the loop's
     // position. What it has come to is kept from each element to the next, in a variable of
     // its own after those of the loop's reductions.
@@ -1107,7 +1113,20 @@ object protointernal:
 
     def define(symbol: Symbol, body: Term): Unit =
       if masked(body) then conditions = (symbol, condition(body)) :: conditions
-      else values = (symbol, value(body)) :: values
+      else
+        val found: Value = value(body)
+
+        // A value which is already one lane, or which is not an operand, is read as it is.
+        val named: Value = found match
+          case Value.Element(_) | Value.Constant(_) | Value.Extra(_) | Value.Filtered(_, _) =>
+            found
+
+          case _ =>
+            if duct then found else
+              extras = List.append(extras, Extra.Local(found))
+              Value.Extra(List.size(extras) - 1)
+
+        values = (symbol, named) :: values
 
     def reduce(found: List[Reduction], several: Boolean, term: Term): Unit =
       if reduced then halt(151, 6, m"a loop can give only one result", term.position)
@@ -1977,6 +1996,7 @@ object protointernal:
     List.iterator(plan.extras).foreach:
       case Extra.Lookup(_, index) => read(index)
       case Extra.Running(value)   => read(value)
+      case Extra.Local(value)     => read(value)
       case _                      => ()
 
     List.iterator(plan.reductions).foreach:
@@ -2016,6 +2036,23 @@ object protointernal:
 
     if List.size(plan.stores) > 0 || List.size(plan.reductions) == 0 then Unset
     else recur(plan.reductions, accumulators)
+
+  // The definitions of the lanes and the extras, made in turn, as the statements of one block
+  // before its result: as many nested blocks as a loop has lanes and `val`s would be deeper
+  // than the compiler goes.
+  def flat(made: List[Statement], result: Expr[Unit])(using Quotes): Expr[Unit] =
+    Term.Block(reversed(made, List()), result.untyped).narrow[Unit].expr
+
+  // A new `val` for each of a list of values, to be the statements of one block.
+  def locally[value: Lucid](values: List[Expr[value]], index: Int)(using Quotes)
+  :   List[Definition.Val] =
+
+    values match
+      case head :: tail =>
+        Definition.Val(s"lane$index".tt, Type[value], head.untyped) :: locally(tail, index + 1)
+
+      case _ =>
+        List()
 
   def reversed[entry](entries: List[entry], done: List[entry]): List[entry] = entries match
     case head :: tail => reversed(tail, head :: done)
@@ -2584,7 +2621,7 @@ object protointernal:
         converted(sort, order, kind, loaded).narrow[element].expr
 
       // Worked out below, from the lanes which are there by then.
-      case Extra.Lookup(_, _) | Extra.Running(_) =>
+      case Extra.Lookup(_, _) | Extra.Running(_) | Extra.Local(_) =>
         nothing
 
     val every: List[Expr[element]] =
@@ -2605,6 +2642,9 @@ object protointernal:
             next
           }
 
+      case Extra.Local(value) =>
+        scalar(kind, value, lanes, constants).untyped.narrow[element].expr
+
       case Extra.Lookup(table, index) =>
         val found: Table = List.at(plan.tables, table)
         val operand: Expr[Byte] = scalar(kind, index, lanes, constants).untyped.narrow[Byte].expr
@@ -2621,17 +2661,24 @@ object protointernal:
     // The lanes, each extra which is made from others having been worked out in its turn and
     // put in its place among them.
     def staged(basic: List[Expr[element]])(body: List[Expr[element]] => Expr[Unit]): Expr[Unit] =
-      def recur(extras: List[Extra], slot: Int, lanes: List[Expr[element]]): Expr[Unit] =
+      def recur(extras: List[Extra], slot: Int, lanes: List[Expr[element]], made: List[Statement])
+      :   Expr[Unit] =
+
         extras match
           case extra :: tail =>
-            derived(extra, slot, lanes).lay(recur(tail, slot + 1, lanes)): made =>
-              let[element, Unit](made): value =>
-                recur(tail, slot + 1, replaced(lanes, List.size(lanes) - 1 - slot, value))
+            derived(extra, slot, lanes).lay(recur(tail, slot + 1, lanes, made)): value =>
+              val name: Text = s"derived$slot".tt
+              val local: Definition.Val = Definition.Val(name, Type[element], value.untyped)
+              val place: Int = List.size(lanes) - 1 - slot
+              val read: Expr[element] = local.ref.narrow[element].expr
+              recur(tail, slot + 1, replaced(lanes, place, read), local :: made)
 
           case _ =>
-            body(lanes)
+            flat(made, body(lanes))
 
-      lets[element, Unit](basic)(recur(plan.extras, 0, _))
+      val locals: List[Definition.Val] = locally[element](basic, 0)
+      val reads: List[Expr[element]] = List.map(locals, _.ref.narrow[element].expr)
+      recur(plan.extras, 0, reads, reversed(locals, List()))
 
     staged(every): lanes =>
       val values = List.map(plan.stores, store => scalar(kind, store.value, lanes, constants))
