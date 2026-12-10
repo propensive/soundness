@@ -460,11 +460,16 @@ trait BaseScalaModule extends Fork:
   // `-Zbare-equality` is on for every module but those `settings.universalEquality` names. It
   // is a mandatory option, so that it reaches a module however the module composes its own
   // `scalacOptions`.
-  override def mandatoryScalacOptions = Task:
+  // `-Zbare-equality`, unless the module is exempt: also given to a module's Scala.js and Scala
+  // Native variants, which are not `BaseScalaModule`s and compile the same sources.
+  def equalityOptions: T[Seq[String]] = Task:
     val name = moduleSegments.render
     val exempt = name.endsWith("bench") || settings.universalEquality.exists: entry =>
       name == entry || name.startsWith(entry+".")
-    super.mandatoryScalacOptions() ++ (if exempt then Nil else Seq("-Zbare-equality"))
+    if exempt then Nil else Seq("-Zbare-equality")
+
+  override def mandatoryScalacOptions = Task:
+    super.mandatoryScalacOptions() ++ equalityOptions()
 
   override def assemblyRules = super.assemblyRules ++ mergeRules
 
@@ -547,7 +552,7 @@ trait PlatformCross extends BaseScalaModule:
   object js extends ScalaJSModule, Fork, SonatypeCentralPublishModule:
     def scalaVersion = settings.scalaVersion
     def scalaJSVersion = settings.scalaJsVersion
-    def scalacOptions = jvm.scalacOptions
+    def scalacOptions = Task { jvm.scalacOptions() ++ jvm.equalityOptions() }
     def sources = jvm.jsSources
     def generatedSources = jvm.generatedSources
     def resources = jvm.resources
@@ -566,7 +571,8 @@ trait PlatformCross extends BaseScalaModule:
   object native extends ScalaModule, Fork, SonatypeCentralPublishModule:
     def scalaVersion = settings.scalaVersion
     def scalacOptions = Task:
-      jvm.scalacOptions() :+ s"-Xplugin:${nativeToolchain.nscplugin().path}"
+      (jvm.scalacOptions() ++ jvm.equalityOptions()) :+
+        s"-Xplugin:${nativeToolchain.nscplugin().path}"
     def sources = jvm.nativeSources
     def generatedSources = jvm.generatedSources
     def resources = jvm.resources
