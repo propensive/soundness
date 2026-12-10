@@ -209,7 +209,7 @@ lib/exegesis/src/demo/exegesis_demoserver.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	
 lib/exegesis/src/test/exegesis_test.scala	0	0	0	0	0	0	0	0	2	0	0	0	0	0	1	0	0
 lib/exoskeleton/src/args/exoskeleton.Cli.scala	0	0	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/exoskeleton/src/args/exoskeleton_args.scala	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0
-lib/exoskeleton/src/completions/exoskeleton.Completion.scala	0	0	3	0	0	0	0	0	0	0	0	0	0	0	1	0	0
+lib/exoskeleton/src/completions/exoskeleton.Completion.scala	0	0	3	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/exoskeleton/src/completions/exoskeleton.Completions.scala	0	1	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0
 lib/exoskeleton/src/completions/exoskeleton.Pathname.scala	0	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/exoskeleton/src/completions/exoskeleton_completions.scala	0	0	0	0	0	0	0	1	0	0	1	0	0	0	1	0	0

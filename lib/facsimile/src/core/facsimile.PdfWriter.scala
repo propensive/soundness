@@ -39,6 +39,7 @@ import contingency.*
 import denominative.*
 import denominative.dysasymptotics.linearSize
 import facsimile.Guard
+import fulminate.*
 import gossamer.*
 import hieroglyph.*
 import rudiments.*
@@ -75,7 +76,7 @@ private[facsimile] object PdfWriter:
     (1 to maxNumber).each: number =>
       val value = pdf.apply(number)
 
-      if value != Cos.Nil && !pdf.freed.contains(number) then
+      if value != Cos.Nil && !pdf.freed(_.has(number)) then
         offsets(number) = length
         ascii(t"$number 0 obj\n")
         // The writer thunks share only this append pass's own accumulators.
@@ -94,7 +95,7 @@ private[facsimile] object PdfWriter:
     ascii(t"trailer\n<< /Size ${maxNumber + 1}")
 
     List(t"Root", t"Info", t"ID").each: (key: Text) =>
-      pdf.trailerOverrides.at(key).or(pdf.trailer(key)).let: value =>
+      pdf.trailerOverrides(_.at(key)).or(pdf.trailer(key)).let: value =>
         ascii(t" /$key ")
         // The writer thunks share only this append pass's own accumulators.
         // [by-name-receiver] writer thunk arguments share append accumulators
@@ -119,7 +120,7 @@ private[facsimile] object PdfWriter:
     // A leading end-of-line guards against the original file not ending in one.
     ascii(t"\n")
 
-    val changed = pdf.overlay.keys.to(scala.List).sorted
+    val changed = pdf.overlay(_.keys).to[List].sort
     val offsets = Registry[Int, Long]()
 
     changed.each: (number: Int) =>
@@ -135,8 +136,10 @@ private[facsimile] object PdfWriter:
       // are encrypted with their own per-object key as they are written.
       val encryption = pdf.guard().let((_, number, generation))
 
-      val value = pdf.guard().lay(pdf.overlay(number)):
-        guard => encryptStrings(pdf.overlay(number), guard, number, generation)
+      val plain = pdf.overlay(_.at(number)).or(panic(m"object $number left the overlay"))
+
+      val value = pdf.guard().lay(plain):
+        guard => encryptStrings(plain, guard, number, generation)
 
       // The writer thunks share only this append pass's own accumulators.
       // [by-name-receiver] writer thunk arguments share append accumulators
@@ -144,12 +147,12 @@ private[facsimile] object PdfWriter:
       ascii(t"\nendobj\n")
 
     val xrefOffset = baseOffset + length
-    val freed = pdf.freed.to(scala.List).sorted
+    val freed = pdf.freed(_.snapshot()).to[List].sort
 
     // Group the updated and freed object numbers (plus object 0, the free-list head, when
     // anything is freed) into ascending consecutive subsections.
-    val zero = if freed.isEmpty then scala.List[Int]() else scala.List(0)
-    val numbers = ((changed ::: freed ::: zero).distinct.sorted).to(List)
+    val zero = if freed.nil then List[Int]() else List(0)
+    val numbers = (changed + freed + zero).distinct.sort
 
     // The trailer carries forward the original `/Root`, `/Info`, `/Encrypt` and `/ID`, with
     // any write-scope overrides (e.g. a newly-created `/Info`) taking precedence.
@@ -159,7 +162,7 @@ private[facsimile] object PdfWriter:
     // Through a `Map` so a write-scope override replaces the carried-forward entry of the same
     // key rather than joining it.
     val entries: List[(Text, Cos)] =
-      (carried + List.from(pdf.trailerOverrides)).to[Map].to[List]
+      (carried + pdf.trailerOverrides(_.snapshot()).to[List]).to[Map].to[List]
 
     // A file whose newest cross-reference section is a stream takes a stream for its update too.
     // The two forms cannot be chained through `/Prev`, which is defined to address a section of
@@ -178,7 +181,7 @@ private[facsimile] object PdfWriter:
 
         run.each: number =>
           if number == 0 then ascii(t"0000000000 65535 f \n")
-          else if pdf.freed.contains(number) then
+          else if pdf.freed(_.has(number)) then
             val generation = pdf.xref.entries(number) match
               case Xref.Entry.Direct(_, gen) => gen + 1
               case _                         => 1
@@ -189,7 +192,8 @@ private[facsimile] object PdfWriter:
               case Xref.Entry.Direct(_, gen) => gen
               case _                         => 0
 
-            ascii(t"${pad(offsets.fetch(number, 0L), 10)} ${pad(generation, 5)} n \n")
+            val offset = offsets.at(number).or(panic(m"object $number was listed but not written"))
+            ascii(t"${pad(offset, 10)} ${pad(generation, 5)} n \n")
 
       ascii(t"trailer\n<< /Size ${pdf.nextNumber()}")
 
@@ -254,7 +258,7 @@ private[facsimile] object PdfWriter:
     rows.each: entry =>
       if entry == number then row(1, offset, 0)
       else if entry == 0 then row(0, 0, 65535)
-      else if pdf.freed.contains(entry) then
+      else if pdf.freed(_.has(entry)) then
         val generation = pdf.xref.entries(entry) match
           case Xref.Entry.Direct(_, gen) => gen + 1
           case _                         => 1
@@ -265,7 +269,8 @@ private[facsimile] object PdfWriter:
           case Xref.Entry.Direct(_, gen) => gen
           case _                         => 0
 
-        row(1, offsets.fetch(entry, 0L), generation)
+        val written = offsets.at(entry).or(panic(m"object $entry was listed but not written"))
+        row(1, written, generation)
 
     ascii(t"\nendstream\nendobj\nstartxref\n$offset\n%%EOF\n")
 

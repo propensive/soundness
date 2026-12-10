@@ -155,7 +155,10 @@ private[hallucination] object GifLzw:
         val next = indices(index)&0xff
         val key = prefix << 8 | next
 
-        if dictionary.defines(key) then prefix = dictionary.fetch(key, 0)
+        // Every code is positive, so a negative one stands for a key which is not there.
+        val known = dictionary.fetch(key, -1)
+
+        if known >= 0 then prefix = known
         else
           write(prefix)
 
